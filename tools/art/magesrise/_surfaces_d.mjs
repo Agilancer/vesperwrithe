@@ -1,4 +1,4 @@
-// Mages' Rise surfaces, part D: floors 16..19 (quarried bedrock, loggia pavement, grated ward channel, crystal-and-slate gravel)
+// Mages' Rise surfaces, part D: floors 16..19 (quarried bedrock, loggia pavement, ward culvert, crystal-and-slate gravel)
 // and ceiling 20 (coffers). Roster: _surfaces_a.mjs. Floors: the top 32 rows are what the game shows; ceilings: the bottom 32 rows.
 import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, blot, ring, field, RUNES, RUNES_S, cut, wardCut, deadCut, stud,
   prism, cluster, chip, settle, PL, ST, DP, IR, AU, BZ, GV, GB, IC, OC, MB, WD, E } from './_surfaces_kit.mjs';
@@ -57,34 +57,43 @@ function loggiaPaving() {
   return im;
 }
 
-// 18. grated ward channel (64): a kerb of ward-stone cut across every 64 by a channel 16 wide that runs back into the floor;
-// the ward water stands in it brim-full, level 2 px under the iron grate bar that carries the walking line across (its surface
-// one cool sheen row, the water under it glowing a faint violet that fades with depth); where the water slops over, a pale lime
-// bloom runs down the kerb either side; under the kerb a roll moulding, then the dark footing
+// 18. ward culvert (128): the floor's kerb course, and under it, once a bay, the low arch of the culvert that carries the ward
+// water under the floor: opaque voussoirs with radial joints and a proud keystone, imposts at the springing, the walling's blocks
+// cut at the extrados; in the dark of the culvert the water lies level, its surface one cool sheen row, a faint violet in it that
+// fades with depth, the jambs catching a thin lift of the glow just over it; the walling is dark ward-stone, the footing darker
 function wardChannel() {
-  const S = 64, im = mkI(S, DP, 1), C0 = 24, C1 = 40, W0 = 4, BOT = 19, KB = 24, J = 6;
-  for (let y = 0; y < KB; y++) for (let x = 0; x < S; x++) { const kx = wrap(x - C1, S), sx = kx < J ? kx + S - 16 : kx - J, sw = S - 16;
-    let t = 2.5; if (y === 0) t = 5; else if (y === 1) t = 4; else if (y === 2) t = 3.2; else if (y === KB - 1) t = 1.6;
-    if (kx === J && y > 1) t = 0.6; else if (kx === J - 1 && y > 1) t += 0.6;
-    T(im, x, y, PL, t); }
-  // lime bloom where the water slopped over the rim: pale runs down the kerb, longest by the channel
-  for (const [x, len, w] of [[C0 - 4, 11, 3], [C0 - 8, 6, 2], [C1 + 1, 13, 3], [C1 + 5, 7, 2], [C1 + 9, 4, 2]]) for (let j = 3; j < 3 + len; j++) for (let i = 0; i < w - (j > len ? 1 : 0); i++) T(im, x + i, j, MB, j < 3 + len - 2 ? 2.6 : 2);
-  for (let x = 0; x < S; x++) { T(im, x, KB, PL, 4); T(im, x, KB + 1, PL, 3); T(im, x, KB + 2, PL, 1.6); T(im, x, KB + 3, DP, 0.4); }
-  for (let y = KB + 4, j = 0; y < S - 1; j++) { const h = 9 + Math.floor(h3(j, 1, 172) * 6), hh = Math.min(h, S - 1 - y);
-    for (let x = Math.floor(h3(j, 2, 172) * S), n = 0, done = 0; done < S; n++) { let w = 14 + Math.floor(h3(n, j, 173) * 16); if (done + w > S - 8) w = S - done;
-      const b = 1.2 + h3(n, j, 174) * 0.8; for (let jj = 0; jj < hh; jj++) for (let i = 0; i < w; i++) T(im, x + i, y + jj, DP, i === 0 || jj === 0 ? 0.3 : jj === 1 ? b + 0.8 : i === w - 1 ? b + 0.5 : jj === hh - 1 ? b - 0.4 : b);
+  const S = 128, im = mkI(S, DP, 1), CX = 64, SPR = 26, RI = 8, RE = 14, KB = 9, WL = 29, BED = 35;
+  const arch = (x, y) => { const dx = x + 0.5 - CX, dy = y + 0.5 - SPR; if (y < SPR) { const r = Math.hypot(dx, dy); return r < RI ? 'open' : r < RE ? 'vous' : 'wall'; } return Math.abs(dx) < RI ? (y < BED ? 'open' : 'wall') : Math.abs(dx) < RE - 2 && y < BED + 2 ? 'jamb' : 'wall'; };
+  // the kerb course: long kerbs, a lit crust, joints well clear of the crown
+  for (let y = 0; y < KB; y++) for (let x = 0; x < S; x++) { const kx = wrap(x - 18, S) % 64; let t = 2.6 + (wrap(x - 18, S) >= 64 ? -0.2 : 0);
+    if (y === 0) t = 5; else if (y === 1) t = 4; else if (y === 2) t = 3.2; else if (y === KB - 1) t = 1.6; if (kx === 0 && y > 1) t = 0.6; else if (kx === 63 && y > 1) t += 0.6; T(im, x, y, PL, t); }
+  for (let x = 0; x < S; x++) T(im, x, KB, DP, 0.3);
+  // the walling: two courses of dark ward-stone, blocks of every length, cut where they meet the arch
+  for (const [y0, h, sd] of [[KB + 1, 12, 1], [KB + 13, 13, 2], [KB + 26, 11, 3]]) for (let x = Math.floor(h3(sd, 1, 175) * S), n = 0, done = 0; done < S; n++) { let w = 18 + Math.floor(h3(n, sd, 176) * 22); if (done + w > S - 10) w = S - done;
+    const b = 1.5 + h3(n, sd, 177) * 0.6; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const xx = wrap(x + i, S), yy = y0 + j; if (arch(xx, yy) !== 'wall') continue; T(im, xx, yy, DP, i === 0 || j === 0 ? 0.4 : j === 1 ? b + 0.9 : i === w - 1 ? b + 0.5 : j === h - 1 ? b - 0.4 : b); }
+    x += w; done += w; }
+  // the voussoirs: nine, the keystone proud and lighter; the extrados cut dark against the walling
+  for (let y = SPR - RE - 1; y < SPR; y++) for (let x = CX - RE - 1; x <= CX + RE; x++) { if (arch(x, y) !== 'vous') continue; const dx = x + 0.5 - CX, dy = y + 0.5 - SPR, r = Math.hypot(dx, dy), th = Math.atan2(-dy, -dx), f = (th / Math.PI) * 9, k = Math.floor(f), fr = f - k;
+    let t = 2.9 + (k >= 5 ? 0.4 : k <= 2 ? -0.3 : 0); if (k === 4) t = 3.4; if (r > RE - 1.1) t = 0.6; else if (r < RI + 0.9) t = k >= 4 ? 2 : 1.6; else if (r > RE - 2.1) t += 0.7; if (fr < 0.09 && k > 0) t = 0.6; T(im, x, y, PL, t); }
+  for (let x = CX - 2; x < CX + 2; x++) { T(im, x, SPR - RE - 1, PL, 4); T(im, x, SPR - RE, PL, 3.6); }
+  // the imposts and the jambs
+  for (const s of [-1, 1]) { const x0 = s < 0 ? CX - RE : CX + RI, x1 = s < 0 ? CX - RI : CX + RE;
+    for (let x = x0 - (s < 0 ? 1 : 0); x < x1 + (s > 0 ? 1 : 0); x++) { T(im, x, SPR, PL, 4.2); T(im, x, SPR + 1, PL, 3); T(im, x, SPR + 2, PL, 1.4); }
+    for (let y = SPR + 3; y < BED + 2; y++) for (let x = x0; x < x1 - 2 + (s > 0 ? 2 : 0); x++) { if (arch(x, y) !== 'jamb') continue; T(im, x, y, PL, (s < 0 ? x === x1 - 3 : x === x0) ? (s < 0 ? 3.2 : 1.6) : y === SPR + 3 ? 3 : 2.4); } }
+  // the culvert: dark, the water level, its glow fading down, the jamb faces lifted just over it
+  for (let y = SPR - RI; y < BED; y++) for (let x = CX - RI; x < CX + RI; x++) { if (arch(x, y) !== 'open') continue; const d = y - WL; let c = idx(DP, y < SPR ? 0 : 0.3);
+    if (d === 0) c = (x - CX + 40) % 11 < 8 ? idx(IC, 3.6) : idx(IC, 2.8); else if (d === 1) c = idx(GV, 1.6); else if (d > 1) c = idx(d < 4 ? GV : DP, d < 4 ? 1 : 0.8);
+    if (d < 0 && d >= -2 && (x === CX - RI || x === CX + RI - 1)) c = idx(GV, 1);
+    P(im, x, y, c); }
+  for (const [x0, len] of [[CX - 5, 5], [CX + 2, 3]]) for (let i = 0; i < len; i++) T(im, x0 + i, WL + 2, GV, 1.6);
+  for (let x = CX - RI; x < CX + RI; x++) { T(im, x, BED, PL, 1.6); T(im, x, BED + 1, PL, 1); }
+  // the footing
+  for (let y = KB + 37, j = 0; y < S - 1; j++) { const h = 12 + Math.floor(h3(j, 1, 172) * 8), hh = Math.min(h, S - 1 - y);
+    for (let x = Math.floor(h3(j, 2, 172) * S), n = 0, done = 0; done < S; n++) { let w = 20 + Math.floor(h3(n, j, 173) * 24); if (done + w > S - 10) w = S - done;
+      const b = 0.9 + h3(n, j, 174) * 0.6; for (let jj = 0; jj < hh; jj++) for (let i = 0; i < w; i++) T(im, x + i, y + jj, DP, i === 0 || jj === 0 ? 0.2 : jj === 1 ? b + 0.7 : i === w - 1 ? b + 0.4 : b);
       x += w; done += w; }
     y += hh; }
-  for (let x = 0; x < S; x++) T(im, x, S - 1, x >= C0 - 2 && x <= C1 + 1 ? IR : PL, x >= C0 - 2 && x <= C1 + 1 ? 4.4 : 5);
-  // the channel: the gap under the bar, the sheen, the water glowing faintly and darkening with depth, the channel's bed
-  for (let y = 0; y < BOT; y++) for (let x = C0; x < C1; x++) { const d = y - W0; let c;
-    if (d < 0) c = idx(DP, 0); else if (d === 0) c = (x - C0) % 11 < 8 ? idx(IC, 4) : idx(IC, 3); else if (d === 1) c = idx(GV, 2); else if (d < 5) c = idx(GV, 1.4); else if (d < 9) c = idx(GV, 1); else c = idx(DP, 1);
-    if ((x === C0 || x === C1 - 1) && d > 0) c = idx(x === C0 ? DP : PL, x === C0 ? 0.6 : 1.4);
-    P(im, x, y, c); }
-  // ripple bands in the water: two long lighter runs, as the flow catches the glow
-  for (const [y, x0, len] of [[W0 + 3, C0 + 2, 7], [W0 + 6, C0 + 6, 8]]) for (let i = 0; i < len; i++) T(im, x0 + i, y, GV, 2);
-  for (let x = C0; x < C1; x++) { T(im, x, BOT, PL, 1.4); T(im, x, BOT + 1, PL, 2); }
-  for (let x = C0 - 2; x <= C1 + 1; x++) { T(im, x, 0, IR, 4.4); T(im, x, 1, IR, 3.2); T(im, x, 2, IR, 1.6); }
+  for (let x = 0; x < S; x++) { T(im, x, S - 2, PL, 3); T(im, x, S - 1, PL, 5); }
   return im;
 }
 
@@ -127,7 +136,7 @@ function ceilCoffers() {
 export const ITEMS = [
   { k: 'mr_crystal_bedrock', title: 'Quarried bedrock in lifts, cut geodes', kind: 'floor', paint: crystalBedrock },
   { k: 'mr_loggia_paving', title: 'Loggia pavement of banded onyx slabs', kind: 'floor', paint: loggiaPaving },
-  { k: 'mr_ward_channel', title: 'Grated ward channel with level ward water', kind: 'floor', paint: wardChannel },
+  { k: 'mr_ward_channel', title: 'Ward culvert arch under the kerb, level ward water', kind: 'floor', paint: wardChannel },
   { k: 'mr_crystal_gravel', title: 'Gravel of crushed crystal and slate flakes', kind: 'floor', paint: crystalGravel },
   { k: 'mr_ceil_coffers', title: 'Coffered ceiling with ward-sigil rosettes', kind: 'ceiling', paint: ceilCoffers },
 ];

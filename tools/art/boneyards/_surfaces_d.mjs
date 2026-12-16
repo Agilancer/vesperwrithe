@@ -17,7 +17,7 @@ export const ITEMS = [
     const S = 64, im = mkI(S, LM, 1);
     let y = S - 14; const hs = [6, 6, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3]; let c = 0;
     while (y > 0) { const h = hs[Math.min(c, hs.length - 1)], y0 = y - h, sw = h > 4 ? 16 : 8, off = (c * 5) % sw;
-      for (let j = 0; j < h; j++) for (let x = 0; x < S; x++) { const k = Math.floor(((x + off) % S) / sw), q = hash(k, c, 3), xi = (x + off) % sw; let t = 0.9 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.4 : 0);
+      for (let j = 0; j < h; j++) for (let x = 0; x < S; x++) { const k = Math.floor(((x + off) % S) / sw), q = hash(k, c, 3), xi = (x + off) % sw; let t = 0.5 + (q < 0.3 ? -0.3 : q > 0.75 ? 0.4 : 0);
         if (j === h - 1) t += 1; else if (j === 0) t -= 0.8; if (xi === 0 && j < h - 1) t -= 1; P(im, x, y0 + j, idx(LM, t)); }
       y = y0; c++; }
     for (let x = 0; x < S; x++) for (let j = 0; j < 4; j++) P(im, x, S - 14 + j, idx(DP, j === 0 ? 0.6 : 1));
@@ -31,7 +31,7 @@ export const ITEMS = [
   { k: 'by_ceil_charnel_vault', title: 'Charnel vault: clunch ribs, flint web, smoke-stained', kind: 'ceiling', paint() {
     const S = 128, im = mkI(S, LM, 1);
     limeGround(im, 1, 91); rubble(im, { seed: 47, tries: 260, w: (f, q) => (f < 0.5 ? 6 : 4) + Math.floor(q * 5), h: (f, q) => (f < 0.5 ? 5 : 3) + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 47)), seed: 4700 + k, cortex: 0.2, gl: 0.5 }) }); jointShade(im, -1);
-    const Pf = field(93, S, 7, 7), pl = (x, y) => Pf(x, y) > 0.12;
+    const Pf = field(93, S, 7, 7), pl = (x, y) => Pf(x, y) > 0.38;
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (pl(x, y)) { let t = 1.5 + (Pf(x, y) > 0.5 ? 0.3 : 0); if (!pl(x, y + 1) || !pl(x, y + 2)) t = 2.4; else if (!pl(x, y - 1)) t = 0.6; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
     for (const rx of [10, 74]) for (let y = 0; y < S; y++) for (let i = 0; i < 12; i++) { const j = y % 16; let t = 2.2 + (hash(Math.floor(y / 16), rx, 95) < 0.4 ? -0.3 : 0.2);
       if (i < 2) t = i === 0 ? 0.6 : 1.4; else if (i > 9) t = i === 11 ? 2.4 : 3; if (j === 15) t = 1; P(im, rx + i, y, idx(BN, t * 0.62 + 0.4)); tagSet(im, rx + i, y, 2); }

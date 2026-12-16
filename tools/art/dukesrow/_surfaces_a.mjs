@@ -126,7 +126,128 @@ function stuccoQuoins() {
   return im;
 }
 
+// 3. an espaliered pear trained as a five-armed candelabrum on wires, on a warm narrow-brick garden wall (English garden-wall bond:
+// three stretcher courses to one of headers); spurs, leaves and a few pears; one water shoot nobody has pruned
+function espalier() {
+  const S = 128, im = mkI(S, LM, 1);
+  // the wall: courses of 4 (brick 3 + joint 1); every fourth course is headers
+  const BRK = [[FS, 3], [FS, 4], [FS, 3], [FC, 2], [FS, 3], [FS, 2], [FS, 4], [FC, 2], [FS, 3], [FC, 3]];
+  for (let c = 0; c < S / 4; c++) { const hdr = c % 4 === 3, ws = fit(S, hdr ? [5] : [10, 9, 10, 11, 10], c + 3), off = hdr ? (c % 8 === 3 ? 0 : 2) : (c % 2) * 5 + 1; let x = off;
+    ws.forEach((w, k) => { const [R, t0] = BRK[Math.floor(h3(c, k, 5) * BRK.length)], burnt = h3(c, k, 6) < 0.12;
+      for (let i = 0; i < w - 1; i++) for (let j = 0; j < 3; j++) { let t = t0; if (j === 0 && h3(c, k, 7) < 0.5) t += 0.6; if (j === 2 && burnt) t -= 1; if (i === w - 2 && j < 2) t += 0.4; T(im, x + i, c * 4 + j, R, t); }
+      T(im, x + w - 1, c * 4, LM, 0); T(im, x + w - 1, c * 4 + 1, LM, 0); T(im, x + w - 1, c * 4 + 2, LM, 1);
+      x += w; });
+    for (let x2 = 0; x2 < S; x2++) T(im, x2, c * 4 + 3, LM, h3(x2 >> 2, c, 8) < 0.15 ? 0 : 1); }
+  // the training wires, every 24, on vine-eyes driven into the joints
+  const WIRES = [6, 30, 54, 78, 102, 126];
+  for (const wy of WIRES) { for (let x = 0; x < S; x++) T(im, x, wy, IR, 2); for (let x = 9; x < S; x += 40) glyph(im, x, wy - 1, 'ab|cd', { a: IR[3], b: IR[4], c: IR[1], d: IR[2] }); }
+  // the tree: a leader up the middle; two tiers of arms that leave it, run out level and turn up into uprights 16 apart
+  const cx = 64, bark = (x, y, w, i, horiz, j) => T(im, x, y, BK, horiz ? (j === 0 ? 4 : j === w - 1 ? 1.4 : 3) : (i === 0 ? 1.6 : i === w - 1 ? 4 : 3));
+  const up = (x, y0, y1, w) => { for (let y = y0; y < y1; y++) for (let i = 0; i < w; i++) bark(x + i, y, w, i, false); };
+  const arm = (x0, x1, y, w) => { for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let j = 0; j < w; j++) bark(x, y + j, w, 0, true, j); };
+  const elbow = (x, y, dir, w, r) => { for (let a = 0; a <= 16; a++) { const th = (a / 16) * Math.PI / 2, ex = x + dir * Math.round(Math.sin(th) * r), ey = y - Math.round((1 - Math.cos(th)) * r);
+      for (let k = 0; k < w; k++) T(im, ex + (dir > 0 ? -k : k) * 0 + (dir > 0 ? 0 : 0), ey + k, BK, k === 0 ? 4 : k === w - 1 ? 1.4 : 3); } };
+  up(cx - 2, 0, S, 4);
+  for (let y = 0; y < S; y += 5) T(im, cx - 1 + (y % 2), y + 2, BK, 1); for (let y = 3; y < S; y += 7) T(im, cx, y, BK, 1);   // fissures in the old leader
+  const tiers = [[114, 32, 8], [98, 16, 14]];
+  for (const [ay, dx, top] of tiers) for (const dir of [-1, 1]) {
+    const ux = cx + dir * dx; arm(cx + dir * 2, ux - dir * 4, ay, 3);
+    elbow(ux - dir * 4, ay, dir, 3, 4); up(ux - 1, top, ay - 3, 3);
+    for (let i = 0; i < 3; i++) T(im, ux - 1 + i, top - 1, BK, i === 2 ? 3 : 2);                           // the cut back leader of each upright
+  }
+  // ties of bast where an upright crosses a wire
+  for (const wy of WIRES) for (const x of [32, 48, 80, 96, 64]) { if (x !== 64 && (wy < 10 || wy > 100)) continue; glyph(im, x - 2 + (x === 64 ? -1 : 0), wy, x === 64 ? 'abbbba' : 'abbba', { a: GM[1], b: GM[3] }); }
+  // spurs, leaves and pears along every upright: knobbly fruiting spurs, alternate leaves, a few hanging fruit
+  const UPR = [[32, 8, 111], [48, 14, 95], [80, 14, 95], [96, 8, 111], [64, 0, 128]];
+  UPR.forEach(([ux, y0, y1], u) => { for (let y = y0 + 3, k = 0; y < y1 - 2; y += 6 + (k % 2), k++) { const side = k % 2 ? 1 : -1, sx = ux + (side > 0 ? 2 : -3) + (ux === 64 ? side : 0);
+      glyph(im, sx, y, side > 0 ? 'ab|.c' : 'ba|c.', { a: BK[2], b: BK[3], c: BK[1] });
+      if (h3(u, k, 31) < 0.8) leaf3(im, sx + side * 2 - (side < 0 ? 1 : 0), y - 2, LF, GR, 3, side < 0);
+      if (h3(u, k, 32) < 0.45) leaf3(im, sx + side * 3 - (side < 0 ? 2 : 0), y + 2, LF, GR, 2.6, side > 0);
+      if (h3(u, k, 33) < 0.16 && y < y1 - 12) glyph(im, sx + side * 2 - 1, y + 2, '.a..|.bb.|bccd|bccd|.dd.', { a: BK[1], b: CR[1], c: CR[2], d: FC[1] }); } });
+  // the arms carry spurs too, leaves above them
+  for (const [ay, dx] of tiers) for (const dir of [-1, 1]) for (let x = cx + dir * 6; dir > 0 ? x < cx + dx - 5 : x > cx - dx + 5; x += dir * 6) { glyph(im, x, ay - 2, 'ab', { a: BK[2], b: BK[3] }); leaf3(im, x - 1, ay - 4, LF, GR, 3, dir < 0); }
+  // the water shoot: a whippy unpruned shoot off the west outer arm, leafy, leaning out
+  for (let j = 0; j < 30; j++) { const x = 40 - Math.round(j * 0.45), y = 111 - j; T(im, x, y, WD, j < 6 ? 2 : 3); if (j < 18) T(im, x + 1, y, WD, 1); if (j % 5 === 2) leaf3(im, x + (j % 10 === 2 ? 1 : -3), y - 1, LF, GR, 3.4, j % 10 !== 2); }
+  return im;
+}
+
+// 4. a clipped yew hedge (256): the face clipped in passes (each pass a band that leans out at its foot), a few sprigs left unclipped,
+// one round-headed niche with a lit west reveal, a dark soffit and an empty honey plinth on its clipped sill
+function yewNiche() {
+  const S = 256, im = mkI(S, LF, 1), und = fbm(S, 83, 2, 3, 0.5);
+  const nx = 108, nw = 40, ny = 150, nr = 20, sill = 214;           // niche: west edge, inner width, springing, radius, sill
+  const inN = (x, y) => { x = wrap(x, S); y = wrap(y, S); if (x < nx || x >= nx + nw || y >= sill) return false; if (y >= ny) return true; return Math.hypot(x + 0.5 - (nx + nw / 2), y + 0.5 - ny) <= nr; };
+  // the shear passes: bands 16..26 tall, each lit at its head and falling off toward its foot
+  const bands = fit(S, (k, q) => 16 + Math.floor(q * 11), 9), bandAt = []; { let y = 0; bands.forEach((h) => { for (let j = 0; j < h; j++) bandAt[y + j] = j / h; y += h; }); }
+  const light = (x, y) => 0.5 - 0.9 * bandAt[wrap(y, S)] + 0.45 * und(x, y);
+  foliage(im, S, (x, y) => !inN(x, y), light, 5, { pitch: 3, hi: 3 });
+  // the niche: its back is hedge in deep shade; the arch casts a deeper shadow under its head; the west reveal catches the moon
+  foliage(im, S, inN, (x, y) => { const d = x - nx; return (d < 5 && y > ny - 8 ? 0.7 : -0.7) - (y < ny + 10 ? 0.8 : 0); }, 7, { pitch: 3, hi: 2, base: 1 });
+  for (let y = ny - nr; y < sill; y++) for (let x = nx; x < nx + nw; x++) { if (!inN(x, y)) continue; const e = x === nx + nw - 1 || !inN(x + 1, y) || !inN(x, y - 1);
+    if (e) T(im, x, y, LF, 0); }
+  // the arris of the opening: the clipped edge on the east and over the head catches the light; the west edge is in shade
+  for (let y = ny - nr - 1; y < sill; y++) for (let x = nx - 1; x <= nx + nw; x++) { if (inN(x, y)) continue; const nIn = inN(x - 1, y) || inN(x, y + 1) || inN(x + 1, y);
+    if (!nIn) continue; if (inN(x - 1, y) || (inN(x, y + 1) && x > nx + nw / 2 - 4)) T(im, x, y, GR, 3); else T(im, x, y, LF, 3); }
+  // the clipped sill: a flat lit top, the hedge face under it; an empty pedestal on it (the statue sold)
+  for (let x = nx - 2; x < nx + nw + 2; x++) { T(im, x, sill, GR, x > nx + nw - 8 ? 3 : 2); T(im, x, sill + 1, LF, 3); T(im, x, sill + 2, LF, 1); }
+  { const px = nx + 9, pw = 22; mould(im, px - 1, px + pw + 1, sill - 14, [[LS, 6], [LS, 5]]); for (let j = 0; j < 10; j++) for (let i = 0; i < pw; i++) T(im, px + i, sill - 12 + j, LS, i === 0 ? 3 : i === pw - 1 ? 5 : j === 9 ? 3 : 4);
+    mould(im, px - 1, px + pw + 1, sill - 2, [[LS, 5], [LS, 2]]); for (let i = 3; i < 8; i++) T(im, px + i, sill - 9, LF, 2); T(im, px + 4, sill - 8, GR, 2); }
+  // sprigs the shears missed: little upward tufts standing proud of the face, brighter, on their own stems
+  for (const [x, y, h] of [[34, 22, 7], [190, 60, 6], [76, 104, 5], [226, 170, 7], [160, 18, 5]]) {
+    for (let j = 0; j < h; j++) T(im, x + (j > h - 3 ? 1 : 0), y - j, BK, 3);
+    for (let j = 1; j < h; j += 2) { glyph(im, x - 2, y - j - 1, 'ab.', { a: GR[3], b: GR[4] }); glyph(im, x + 1, y - j, '.ab', { a: GR[2], b: GR[4] }); } glyph(im, x, y - h - 1, 'ab|cb', { a: GR[4], b: GR[5], c: GR[3] }); }
+  return im;
+}
+
+// 5. grey-and-gold boiserie: painted panelling in the livery grey with gilt beads; rococo-headed panels with a cartouche each, narrow
+// panels with gilt husk drops, a dado and a skirting; one panel shrunk from its frame (a raw line of wood), the gilt rubbed on a stile
+function boiserie() {
+  const S = 128, im = mkI(S, ST, 4);
+  // the cornice, frieze rail, dado rail and skirting, right across
+  mould(im, 0, S, 0, [[ST, 6], [ST, 5], [ST, 5], [AU, 2], [AU, 1], [ST, 5], [ST, 4], [ST, 3], [ST, 2], [ST, 3], [ST, 4], [ST, 4], [ST, 4], [ST, 4], [ST, 3]]);
+  beadRow(im, 0, S, 3, { pitch: 4 });
+  mould(im, 0, S, 90, [[ST, 6], [ST, 5], [AU, 2], [AU, 1], [ST, 5], [ST, 3], [ST, 2]]); beadRow(im, 0, S, 92, { pitch: 3 });
+  mould(im, 0, S, 120, [[ST, 5], [ST, 3], [ST, 3], [ST, 3], [ST, 2], [ST, 2], [ST, 1], [ST, 1]]); fillet(im, 0, S, 121, { b: 1.6, quirk: false });
+  // panels: [x, y, w, h, shaped]
+  const PAN = [];
+  for (const ox of [0, 64]) { PAN.push([ox + 6, 17, 40, 71, 1, ox], [ox + 52, 17, 12, 71, 0, ox], [ox + 6, 99, 40, 18, 0, ox], [ox + 52, 99, 12, 18, 0, ox]); }
+  const inPanel = (p, x, y) => { const [px, py, pw, ph, shaped] = p, i = x - px, j = y - py; if (i < 0 || j < 0 || i >= pw || j >= ph) return false; if (!shaped) return true;
+    const r = 6; for (const [cx, cy] of [[0, 0], [pw, 0], [0, ph], [pw, ph]]) if (Math.hypot(i + 0.5 - cx, j + 0.5 - cy) < r) return false;      // re-entrant rounded corners
+    if (j < 4 && Math.abs(i + 0.5 - pw / 2) > 14 - j * 1.5) return false;                                                                 // the raised hat at the head
+    return true; };
+  for (const p of PAN) { const [px, py, pw, ph, shaped] = p, D = (x, y) => { let d = 0; while (d < 4 && inPanel(p, x, y) && inPanel(p, x - d, y) && inPanel(p, x + d, y) && inPanel(p, x, y - d) && inPanel(p, x, y + d)) d++; return d; };
+    for (let y = py - 4; y < py + ph + 1; y++) for (let x = px - 1; x < px + pw + 1; x++) { if (!inPanel(p, x, y)) continue; const d = D(x, y);
+      const litSide = !inPanel(p, x, y - d) || !inPanel(p, x + d, y), shadeSide = !inPanel(p, x, y + d) || !inPanel(p, x - d, y);
+      if (d === 1) T(im, x, y, ST, litSide && !shadeSide ? 6 : shadeSide && !litSide ? 2 : 4);
+      else if (d === 2) T(im, x, y, ST, litSide && !shadeSide ? 5 : 3);
+      else if (d === 3) T(im, x, y, AU, litSide ? 2 : 1);
+      else T(im, x, y, ST, !inPanel(p, x, y - 4) || !inPanel(p, x + 4, y) ? 3 : 4); }
+    // the gilt bead runs on the third ring: break it into beads
+    for (let y = py - 4; y < py + ph; y++) for (let x = px; x < px + pw; x++) if (G(im, x, y) === AU[2] && (x + y) % 3 === 0) T(im, x, y, AU, 3); }
+  // the cartouches at the head of the two wide panels: a scallop shell over a pair of C-scrolls (A), a mask of acanthus and a ring (B)
+  const cart = (cx, cy, v) => {
+    for (let a = 0; a <= 12; a++) { const th = Math.PI + (a / 12) * Math.PI, r = 6; for (let k = 2; k <= r; k++) { const x = Math.round(cx + Math.cos(th) * k), y = Math.round(cy + Math.sin(th) * k * 0.8); T(im, x, y, AU, a % 3 === 0 ? 1 : a > 6 ? 3 : 2); } }
+    glyph(im, cx - 1, cy, 'ab|cd', { a: AU[2], b: AU[3], c: AU[1], d: AU[2] });
+    const scroll = (x, y, d) => glyph(im, x, y, d > 0 ? '.ab.|a..b|.cb.|..c.' : '.ba.|b..a|.bc.|.c..', { a: AU[3], b: AU[2], c: AU[1] });
+    if (v) { scroll(cx - 9, cy - 1, 1); scroll(cx + 6, cy - 1, -1); glyph(im, cx - 4, cy + 3, 'abbbbbbbc', { a: AU[1], b: AU[2], c: AU[3] }); }
+    else { scroll(cx - 9, cy + 1, -1); scroll(cx + 6, cy - 2, 1); for (let i = -6; i <= 6; i++) T(im, cx + i, cy + 4 + Math.round(Math.abs(i) / 3), AU, i > 0 ? 2 : 1); glyph(im, cx - 1, cy + 6, 'ab|ba', { a: AU[1], b: AU[3] }); }
+  };
+  cart(26, 30, 1); cart(90, 30, 0);
+  // gilt husk drops in the narrow panels, from a ribbon bow
+  for (const ox of [52, 116]) { const cx = ox + 6; glyph(im, cx - 3, 22, 'ab.ba|.bcb.|a.c.a', { a: AU[1], b: AU[3], c: AU[2] });
+    let y = 26; for (const w of [4, 4, 3, 3, 3, 2, 2]) { glyph(im, cx - (w >> 1), y, w === 4 ? 'abba|.cb.' : w === 3 ? 'abb|.c.' : 'ab|c.', { a: AU[1], b: AU[3], c: AU[2] }); y += w >= 3 ? 4 : 3; } }
+  // a rosette in each narrow dado
+  for (const ox of [52, 116]) glyph(im, ox + 4, 105, '.ab.|acdb|bdca|.ba.', { a: AU[1], b: AU[2], c: AU[3], d: AU[1] });
+  // the wear: a wide panel shrunk from its moulding (a raw line of wood along its head), the gilt bead rubbed through on a stile
+  for (let x = 74; x < 104; x++) T(im, x, 22, WD, 3);
+  for (let y = 56; y < 72; y++) T(im, 63, y, ST, 5);
+  return im;
+}
+
 export const ITEMS = [
   { k: 'dr_vermiculated', title: 'Vermiculated rustication: worm-tracked honey blocks', kind: 'wall', paint: vermiculated },
   { k: 'dr_stucco_quoins', title: 'Honey stucco with painted quoins and a gilt string course', kind: 'wall', paint: stuccoQuoins },
+  { k: 'dr_espalier', title: 'Pear espaliered as a candelabrum on a narrow-brick garden wall', kind: 'wall', paint: espalier },
+  { k: 'dr_yew_niche', title: 'Clipped yew hedge with a round-headed niche', kind: 'wall', paint: yewNiche },
+  { k: 'dr_boiserie', title: 'Grey-and-gold boiserie with rococo panels', kind: 'wall', paint: boiserie },
 ];
