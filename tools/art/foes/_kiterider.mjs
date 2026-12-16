@@ -30,15 +30,15 @@ const HEAD = { at: [5, 11], shear: 0.2, g: [
   '.12333oOOO....',
   '.1233oLLlO....',
   '12233oOOOTT...',
-  '12233sSTTTTs..',
-  '1223asSSekTT..',
-  '1223asSSSSTTTU',
-  '.122asSSSssTT.',
-  '.112asnwnnn...',
-  '..11asSSs.....',
+  '12233sSnnnTs..',
+  '1223TUasekST..',
+  '1223sTassSTTTU',
+  '.122aasTUsaST.',
+  '.112asnwnns...',
+  '..11aasTS.....',
   '....asSs......'] };
 const HEADPAL = { 1: LT[1], 2: LT[2], 3: LT[3], 4: LT[4], 5: LT[5], o: BR[1], O: BR[3], y: BR[4], l: GA[1], L: GA[3],
-  a: GR[1], s: GR[2], S: GR[3], T: GR[4], U: GR[5], e: BR[4], k: VOID, n: GR[0], w: CR[3] };
+  a: GR[1], s: GR[2], S: GR[3], T: GR[4], U: GR[5], e: BR[5], k: VOID, n: GR[0], w: CR[3] };
 // the mouth wide open (struck, falling)
 const GASP = { ...HEAD, g: HEAD.g.map((r, i) => (i === 9 ? '.112asnnnnn...' : i === 10 ? '..11asnnns....' : i === 11 ? '....asSs......' : r)) };
 
