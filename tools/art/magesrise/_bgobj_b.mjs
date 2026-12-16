@@ -18,11 +18,7 @@ export const crystalShrine = () => mk(310, 240, (T) => { const yb = 239, x0 = 6,
   for (const [x, y, len, ang, w] of [[52, yb - 36, 22, -0.75, 6], [24, yb - 30, 14, -0.5, 5], [296, yb - 44, 16, 0.6, 5]]) K.prism(T, x, y, len, ang, w, { R: Gv, b: 1.0, inner: w >= 6 });
   // the shrine niche in the right flank: an aedicule of ablaq on two colonnettes, the niche dark, a capped ward-stone inside it
   const sx = 240, sw = 40, sy = yb - 12;
-  K.ablaq(T, sx - sw / 2 - 12, sy - 96, sx + sw / 2 + 12, sy, { ref: sy, seed: 31 });
-  for (let x = sx - sw / 2 - 14; x < sx + sw / 2 + 14; x++) for (let j = 0; j < 6; j++) T.px(x, sy - 102 + j, at(Mb, 2.6 + (j === 0 ? 1.2 : j === 5 ? -1.2 : 0) + (x >= sx + sw / 2 + 12 ? 0.5 : 0)));
-  const A = K.voussoirs(T, sx, sy - 58, sw, { t: 8, n: 11, hs: 5, inset: 2, r: sw * 0.85, keyRune: 2 }); K.recess(T, A, sy);
-  for (const s of [-1, 1]) K.colonnette(T, sx + s * (sw / 2 + 4), A.yImp, sy, { sw: 4 });
-  K.wardStone(T, sx, sy - 2, 40, 14, { kind: 'capped', seed: 12, b: 2.5 });
+  K.shrineNiche(T, sx, sy, sw);
   for (let k = 0; k < 3; k++) { const y = yb - 12 + k * 4, w = sw + 36 + k * 12; for (let yy = y; yy < y + 4; yy++) for (let x = Math.round(sx - w / 2); x < sx + w / 2; x++) T.px(x, yy, at(Mb, 2.4 + (yy === y ? 1.2 : 0) + (x >= sx + w / 2 - 2 ? 0.5 : 0))); }
   K.streaks(T, sx - sw / 2 - 12, sx + sw / 2 + 12, sy - 96, 12, { seed: 9 }); });
 

@@ -87,9 +87,9 @@ export const ITEMS = [
     // the flint under the render
     limeGround(im, 1, 51); rubble(im, { seed: 23, tries: 4000, w: (f, q) => 6 + Math.floor(q * 5), h: (f, q) => 5 + Math.floor(q * 4), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 23)), seed: 2300 + k }) }); jointShade(im, -1);
     // the lime render over it: rough-cast in small 2 x 2 clusters, fallen away in three ragged patches that show the flint
-    const holes = [[26, 30, 16, 9, 3], [150, 52, 12, 7, 5], [58, 180, 18, 8, 8], [200, 222, 14, 8, 6]], bare = (x, y) => holes.some(([hx, hy, rx, ry, sd]) => { const dx = ((((x - hx) % S) + S + S / 2) % S) - S / 2, dy = ((((y - hy) % S) + S + S / 2) % S) - S / 2, a = Math.atan2(dy / ry, dx / rx); return Math.hypot(dx / rx, dy / ry) * (1 + 0.22 * Math.sin(a * 3 + sd) + 0.14 * Math.sin(a * 5 + sd * 2)) < 1; });
+    const holes = [[26, 30, 26, 14, 3], [170, 40, 18, 10, 5], [58, 190, 30, 16, 8], [200, 222, 20, 12, 6]], bare = (x, y) => holes.some(([hx, hy, rx, ry, sd]) => { const dx = ((((x - hx) % S) + S + S / 2) % S) - S / 2, dy = ((((y - hy) % S) + S + S / 2) % S) - S / 2, a = Math.atan2(dy / ry, dx / rx); return Math.hypot(dx / rx, dy / ry) * (1 + 0.22 * Math.sin(a * 3 + sd) + 0.14 * Math.sin(a * 5 + sd * 2)) < 1; });
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (bare(x, y)) { if (!bare(x, y - 1)) P(im, x, y, idx(LM, 0.4)); else if (!bare(x - 1, y)) P(im, x, y, idx(LM, 0.7)); continue; }
-      const q = hash(Math.floor(x / 3), y >> 1, 57); let t = 1.25 + (q < 0.05 ? -0.6 : q > 0.96 ? 0.5 : 0) + (F(x, y) < -0.5 ? -0.4 : 0); if (bare(x, y + 1) || bare(x + 1, y)) t = 2.8; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
+      let t = 1.25 + (F(x, y) < -0.5 ? -0.4 : 0) + (y > 108 && y < 150 && hash(x >> 2, 1, 57) < 0.3 && hash(x >> 2, 2, 57) * 42 > y - 108 ? -0.5 : 0); if (bare(x, y + 1) || bare(x + 1, y)) t = 2.8; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
     // the frieze, y 78..106: cornice, sunk field, astragal
     const fy = 78;
     for (let x = 0; x < S; x++) { [3, 2.4, 1.6, 1].forEach((t, j) => P(im, x, fy + j, idx(LM, t))); for (let j = 4; j < 25; j++) P(im, x, fy + j, idx(LM, j === 4 ? 0.6 : 1.3 + (hash(x >> 2, j >> 2, 3) < 0.1 ? -0.5 : 0))); [2.6, 2, 1, 0.4].forEach((t, j) => P(im, x, fy + 25 + j, idx(LM, t))); lift(im, x, fy + 29, -1); lift(im, x - 1, fy + 30, -1); }
@@ -121,7 +121,7 @@ export const ITEMS = [
     // three bands of tile lacing at uneven heights (three courses of thin tile each), herringbone flint between, each course leaning the other way
     const lace = [20, 106, 190], LH = 9; let lean = 1;
     for (let b = 0; b < 3; b++) { let y = lace[b] + LH; const end = (b < 2 ? lace[b + 1] : lace[0] + S);
-      while (y < end) { const h = Math.min(end - y, 10 + Math.floor(hash(y, b, 62) * 3)); if (h >= 6) herring(im, y % S, h, lean, 31 + b); lean = -lean; y += h; } }
+      while (y < end) { const h = Math.min(end - y, 14 + Math.floor(hash(y, b, 62) * 4)); if (h >= 8) herring(im, y % S, h, lean, 31 + b); lean = -lean; y += h; } }
     const tile = (x, y, w, q) => { for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { if (i === w - 1 || j === 2) { P(im, x + i, y + j, idx(LM, 0.6)); tagSet(im, x + i, y + j, 0); continue; }
       P(im, x + i, y + j, idx(HL, 2.6 + (q < 0.3 ? -0.5 : q > 0.75 ? 0.4 : 0) + (j === 0 ? 0.7 : 0) + (i === w - 2 ? 0.3 : 0))); tagSet(im, x + i, y + j, 2); } };
     for (const ly of lace) for (let c = 0; c < 3; c++) for (let x = -((c % 2) * 7), k = 0; x < S; x += 14, k++) tile(x, ly + c * 3, 14, hash(k, ly + c, 63));

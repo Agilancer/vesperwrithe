@@ -207,10 +207,10 @@ export function rubble(im, o) {
 // lit along the upper edge that faces the light, the odd one short or broken. A course from y0, h tall, lean +1 ( / ) or -1 ( \ ).
 export function herring(im, y0, h, lean, seed) {
   const S = im.w; let x = Math.floor(hash(y0, 1, seed) * 5), k = 0;
-  while (x < S) { const th = 2 + Math.floor(hash(k, y0, seed) * 2.4), q = hash(k, y0, seed + 1), ft = flintTone(q), cut = hash(k, y0, seed + 2) < 0.18 ? 2 + Math.floor(hash(k, y0, seed + 3) * 3) : 0;
+  while (x < S) { const th = 4 + Math.floor(hash(k, y0, seed) * 2.6), q = hash(k, y0, seed + 1), ft = flintTone(q), cut = hash(k, y0, seed + 2) < 0.18 ? 2 + Math.floor(hash(k, y0, seed + 3) * 3) : 0;
     for (let j = 1; j < h - 1 - cut; j++) { const sx = x + (lean > 0 ? h - 2 - j : j - 1);
       for (let t = 0; t < th; t++) { const edgeLit = lean > 0 ? t === th - 1 : t === 0, edgeDk = lean > 0 ? t === 0 : t === th - 1;
         let v = ft.b + (edgeLit ? 1 : edgeDk ? -1 : 0) + (j === 1 ? 0.5 : 0) + (j > h * 0.6 ? -0.4 : 0);
-        const R = (t === th - 1 || t === 0) && hash(k, j, seed + 4) < 0.12 ? BN : ft.R; P(im, sx + t, y0 + j, idx(R, R === BN ? 1.6 : v)); tagSet(im, sx + t, y0 + j, 1); } }
-    x += th + 1 + (hash(k, y0, seed + 5) < 0.3 ? 1 : 0); k++; }
+        const R = t === th - 1 && j < 4 && hash(k, 0, seed + 4) < 0.3 ? BN : ft.R; P(im, sx + t, y0 + j, idx(R, R === BN ? 1.6 : v)); tagSet(im, sx + t, y0 + j, 1); } }
+    x += th + 2 + (hash(k, y0, seed + 5) < 0.3 ? 1 : 0); k++; }
 }

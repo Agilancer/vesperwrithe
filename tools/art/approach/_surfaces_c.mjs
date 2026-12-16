@@ -111,12 +111,12 @@ export const ITEMS = [
     // the rock: clints between grikes; each grike wanders down from the top, 3 wide at its mouth closing to a hairline
     const gr = fit(S, (k, q) => 11 + Math.floor(q * 9), 193, 8), gx = []; let x = 4; for (const w of gr) { gx.push(x); x += w; }
     for (let y = 0; y < S; y++) for (let xx = 0; xx < S; xx++) { let k = gx.findIndex((g, i) => xx >= g && xx < (gx[i + 1] ?? S + 4)); if (k < 0) k = gx.length - 1;
-      T.set(xx, y, BAS, [2.5, 2.9, 3.3][Math.floor(hash(k, 1, 194) * 3)] + band3(G(xx, y), -0.45, 0.45) * 0.3); }
+      T.set(xx, y, BAS, [2.5, 2.9, 3.3][Math.floor(hash(k, 1, 194) * 3)] + (xx === gx[k] + 3 ? 0.4 : 0)); }
     for (const yp of [30, 50]) for (let xx = 0; xx < S; xx++) { const y = yp + Math.round(F(xx, yp) * 2.5); T.set(xx, y, BAS, 0.9); T.add(xx, y + 1, 0.8); }   // two bedding partings
-    gx.forEach((g, k) => { const dpt = 12 + Math.floor(hash(k, 2, 194) * 8), wm = 4 + Math.floor(hash(k, 3, 194) * 2), lean = hash(k, 4, 194) < 0.5 ? -1 : 1;   // a grike: a V opening upward,
-      for (let y = 0; y < 30; y++) { const f = Math.max(0, 1 - y / dpt), w = y < dpt ? Math.max(1, Math.round(wm * f ** 1.4 + 0.6)) : 1, cx = g + Math.round((y / dpt) * lean * 1.5) - (w >> 1);   // the clints' shoulders rounding into it
+    gx.forEach((g, k) => { const dpt = 13 + Math.floor(hash(k, 2, 194) * 7), wm = 6 + Math.floor(hash(k, 3, 194) * 2), lean = hash(k, 4, 194) < 0.5 ? -1 : 1;   // a grike: a V opening upward,
+      for (let y = 0; y < 30; y++) { const f = Math.max(0, 1 - y / dpt), w = y < dpt ? Math.max(1, Math.round(wm * f ** 1.15 + 0.4)) : 1, cx = g + Math.round((y / dpt) * lean * 1.5) - (w >> 1);   // the clints' shoulders rounding into it
         if (y >= dpt && hash(k, 5, 194) < 0.5) break;                                                                                   // the crack below it, to the parting, or not
-        for (let i = 0; i < w; i++) T.set(cx + i, y, y < 6 && w > 1 ? E.earth : BAS, y < 6 && w > 1 ? 1.6 - (y > 3 ? 0.5 : 0) : 0.5);
+        for (let i = 0; i < w; i++) T.set(cx + i, y, y < 7 && w > 1 ? E.earth : BAS, y < 7 && w > 1 ? 2.2 - (y > 4 ? 0.8 : 0) - (i === 0 ? 0.5 : 0) : 0.5);
         T.add(cx - 1, y, 1.0); T.add(cx + w, y, -0.6); } });
     // the mat: 2..5 deep; bundles of fibres lying toward the west (each bundle its own tone), the top lit, a dark root line under it
     const bare = (xx) => { const u = wrap(xx, S); return (u >= 21 && u < 30) || (u >= 49 && u < 54); };

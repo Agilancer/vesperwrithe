@@ -41,7 +41,7 @@
 //   dr_ceil_trellis     Treillage tunnel              the inside of a trellis barrel: hoops, diamond laths closing toward the crown, jasmine
 //   dr_ceil_porch       Gilt-ribbed porch soffit      a porch's arcade of segmental arch heads in grey stone, gilt-ribbed intrados, keystones
 //   dr_ceil_canopy      Velvet canopy, tassels        a plum velvet canopy gathered to a gilt valance rail, swags with gilt fringe and tassels
-import { P, G, T, glyph, h3, fit, bandNoise, mask, mi, despeckle, emboss, crack, streak, moss, beadRow, fillet, mould, mouldV, foliage, leaf3,
+import { Z, P, G, T, glyph, h3, fit, bandNoise, mask, mi, despeckle, emboss, crack, streak, moss, beadRow, fillet, mould, mouldV, foliage, leaf3,
   barV, barH, cyl, pebble, lift, roll, fbm, streakNoise, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
 
 // 1. vermiculated rustication: four courses of 32, blocks of 48..80 breaking joint, each a drafted margin round a worm-tracked face
@@ -91,7 +91,13 @@ function stuccoQuoins() {
     for (let i = 0; i < w; i++) { const LL = L + Math.round((h3(k, i, 44) - 0.5) * 6) - (i === 0 || i === w - 1 ? 4 : 0);
       for (let j = 0; j < LL + 5; j++) { const y = sc + 13 + j; if (j > LL - 6 && rag(rx + i, y) + (j - LL) / 6 > 0.15) continue; T(im, rx + i, y, LS, 4); } }
     rx += w + 6 + Math.floor(h3(k, 3, 43) * 22); }
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (wash(x, y) > 0.62 && damp(x, y) > 0.2 && G(im, x, y) === LS[5]) T(im, x, y, CR, 2);
+  // where the colourwash has weathered thin, the cool lime render (a few, near the runs' feet)
+  for (let y = sc + 40; y < sc + 110; y++) for (let x = 0; x < S; x++) if (wash(x, y) > 0.6 && damp(x, y) > 0.15 && G(im, x, y) === LS[5]) T(im, x, y, CR, 2);
+  // an iron pattress plate where a tie-rod is anchored through the wall: an S of wrought iron, a square nut, rust run under it
+  { const px = 132, py = 150;
+    glyph(im, px, py, '.aab..|abccb.|bc..a.|.bcca.|...bca|.abbca|.dddd.', { a: IR[3], b: IR[2], c: IR[1], d: IR[0] });
+    glyph(im, px + 1, py + 2, '..', {}); glyph(im, px + 2, py + 2, 'ef|gh', { e: IR[4], f: IR[3], g: IR[2], h: IR[1] });
+    for (let j = 7; j < 30; j++) { if (j > 24 && h3(j, 1, 3) < 0.5) continue; T(im, px + 3, py + j, Z.rust, j < 14 ? 2 : 1); if (j < 20) T(im, px + 2, py + j, LS, 4); } }
   // rain off the course where its drip has failed: the colour washed off (pale) between dirt edges, tapering
   for (const [x, len, w] of [[75, 84, 4]]) {
     for (let j = 0; j < len; j++) { const ww = Math.max(1, Math.round(w * (1 - (j / len) ** 2 * 0.7))), off = Math.round(Math.sin(j * 0.11 + x) * 0.8);

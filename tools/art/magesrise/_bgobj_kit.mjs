@@ -419,3 +419,45 @@ export function dome(T, cx, yb, R0, o = {}) { const k = o.k ?? 1.3, rho = k * R0
   for (let x = Math.round(cx - R0 - 2); x < cx + R0 + 2; x++) { const u = (x + 0.5 - cx) / (R0 + 2), sh = drumShade(u); for (let j = 0; j < 7; j++) T.px(x, yb + j, at(Mb, 2.6 + sh + (j === 0 ? 1.2 : j === 6 ? -1.3 : 0))); }
   if (o.runes !== false) for (let x = Math.round(cx - R0) + 4, q = 0; x + 3 < cx + R0 - 3; x += 7, q++) { const sh = drumShade((x + 1.5 - cx) / R0); if (sh > -0.8) rune(T, x, yb + 1, q + 3, { small: true, c: sh < -0.3 ? Gv[1] : Gv[2], core: Gv[3] }); }
   return { apex: yb - H }; }
+
+// a SHRINE NICHE cut into the rock: an aedicule of ablaq under a moulded cornice, a horseshoe arch on two colonnettes round a dark niche, a capped ward-stone in it
+export function shrineNiche(T, sx, sy, sw = 40) {
+  ablaq(T, sx - sw / 2 - 12, sy - 96, sx + sw / 2 + 12, sy, { ref: sy, seed: 31 });
+  for (let x = sx - sw / 2 - 14; x < sx + sw / 2 + 14; x++) for (let j = 0; j < 6; j++) T.px(x, sy - 102 + j, at(Mb, 2.6 + (j === 0 ? 1.2 : j === 5 ? -1.2 : 0) + (x >= sx + sw / 2 + 12 ? 0.5 : 0)));
+  const A = voussoirs(T, sx, sy - 58, sw, { t: 8, n: 11, hs: 5, inset: 2, r: sw * 0.85, keyRune: 2 }); recess(T, A, sy);
+  for (const s of [-1, 1]) colonnette(T, sx + s * (sw / 2 + 4), A.yImp, sy, { sw: 4 });
+  wardStone(T, sx, sy - 2, 40, 14, { kind: 'capped', seed: 12, b: 2.5 }); }
+// a RING OF WARD-STONES on a stepped round platform: slabs standing along the ring (so toward its sides they turn edge-on and narrow), the far half darker
+// and its runes unseen (cut on the outer faces), a tall needle at the centre, a low altar before it with a nail constellation let into its face
+export function stoneRing(T, cx, yb, R, o = {}) { const pw = 2 * R + 56;
+  for (const [w, b, dy] of [[pw, 2.2, 7], [pw - 32, 2.4, 14]]) { const y0 = yb - dy; for (let y = y0; y < y0 + 7; y++) for (let x = Math.round(cx - w / 2); x < cx + w / 2; x++) { const u = (x + 0.5 - cx) / (w / 2); T.px(x, y, at(Mb, b + drumShade(u) * 0.8 + (y === y0 ? 1.2 : y === y0 + 6 ? -0.8 : 0))); } }
+  const fy = yb - 14, kinds = o.kinds ?? ['blade', 'rough', 'holed', 'blade', 'needle', 'rough', 'blade', 'holed', 'twin', 'blade', 'rough', 'blade', 'needle', 'holed'], n = kinds.length, L = [], hk = o.hk ?? 1;
+  for (let i = 0; i < n; i++) { const phi = (i + 0.5) / n * Math.PI * 2 + 0.13, s = Math.sin(phi), c = Math.cos(phi); L.push({ i, x: cx + s * R, s, c, kind: kinds[i] }); }
+  L.sort((a, b) => a.c - b.c);
+  const stone = (q) => { const far = q.c < 0, h = Math.round(((far ? 70 : 82) + hash(q.i, 1, 4) * 22) * hk), w = Math.max(9, Math.round((24 + hash(q.i, 2, 4) * 6) * Math.abs(q.c) + 9 * Math.abs(q.s)));
+    wardStone(T, q.x, fy, h, w, { kind: w < 14 && (q.kind === 'holed' || q.kind === 'twin') ? 'blade' : q.kind, seed: 30 + q.i, b: far ? 1.2 : 2.6, runes: !far && w >= 14, c: Gv[1] }); };
+  for (const q of L) if (q.c < 0) stone(q);
+  wardStone(T, cx, fy, Math.round(150 * hk), 26, { kind: 'needle', seed: 3, b: 2.1 });
+  for (const q of L) if (q.c >= 0) stone(q);
+  const aw = 54, ah = 26; for (let y = fy - ah; y < fy; y++) for (let x = cx - aw / 2; x < cx + aw / 2; x++) T.px(x, y, at(Pl, 2.4 + (y === fy - ah ? 1.3 : y === fy - ah + 1 ? 0.5 : 0) + (x >= cx + aw / 2 - 3 ? 0.8 : x < cx - aw / 2 + 2 ? -0.8 : 0)));
+  for (let x = cx - aw / 2 - 3; x < cx + aw / 2 + 3; x++) for (let j = 0; j < 4; j++) T.px(x, fy - ah - 4 + j, at(Mb, 2.7 + (j === 0 ? 1.2 : j === 3 ? -1.2 : 0) + (x > cx + aw / 2 ? 0.5 : 0)));
+  nails(T, cx - 20, fy - ah + 6, cx + 20, fy - 6, { n: 6, seed: 8 });
+  damp(T, cx - pw / 2, cx + pw / 2, yb, 6, { seed: 2 }); }
+// a BLASTED WARD-TOWER: a ward-tower whose crown a ward-strike tore away. The break runs low in front and high behind, both edges stepping along whole blocks and
+// courses; between them the inside face of the far wall shows (darker, level courses, lit on its left); the front edge fused to a dark glassy lip; scorch rings
+// near the strike, a crack running down from the break, a prism grown in the wound. Clears only inside the tower's own columns.
+export function blastTower(T, cx, yb, o = {}) { const w = o.w ?? 94, r = w / 2, h = o.h ?? 300, sd = o.seed ?? 91, top = o.top ?? 266, deep = o.deep ?? 46;
+  wardTower(T, cx, yb, { w, h, cap: 40, storeys: o.storeys ?? [96, 88], wins: o.wins ?? [], door: o.door ?? true, seed: sd, ring: 0 });
+  const qx = (x) => Math.floor((x - cx + 200) / 9) * 9 + 4.5 + cx - 200, qy = (y) => { const C = courseAt(yb - 14 - y, ABLAQ.chs); return y + C.ry - C.ch + 1; };
+  const be0 = (x) => yb - top + pn(x * 4, 64, sd + 5) * 30 + pn(x * 4, 16, sd + 6) * 10 + (x - cx) * 0.25, be = (x) => qy(Math.round(be0(qx(x))));
+  const fe = (x) => { const u = (qx(x) - cx) / r; if (Math.abs(u) >= 1) return be(x); const dep = Math.sqrt(1 - u * u) * (40 + deep * Math.exp(-(((u - 0.22) / 0.42) ** 2))) + pn(x * 4, 32, sd + 4) * 5; return Math.max(be(x), qy(Math.round(be0(qx(x)) + dep))); };
+  for (let x = Math.floor(cx - r - 14); x <= cx + r + 14; x++) { const bk = be(x), f = fe(x); for (let y = 0; y < yb - 100; y++) {
+    if (y < bk) T.px(x, y, 0); else if (y < f && Math.abs(x + 0.5 - cx) < r) { const u = (x + 0.5 - cx) / r, C = courseAt(yb - 14 - y, ABLAQ.chs), pale = (C.row & 1) === 0; T.px(x, y, C.ry === 0 ? Dp[0] : at(pale ? Pl : Dp, (pale ? 1.1 : 1.3) - u * 0.6 + (y === bk ? 1 : 0) - (f - y < 8 ? 0.8 : 0))); } } }
+  for (let x = Math.round(cx - r) + 1; x < cx + r - 1; x++) { const f = fe(x); if (T.a(x, f) === 0) continue; const up = fe(x + 1) < f; T.px(x, f, up || x > cx + r * 0.3 ? Gv[1] : Pl[0]); T.px(x, f + 1, Dp[0]); T.px(x, f + 2, Pl[0]); }
+  let x = cx + 20; for (let y = fe(cx + 20) + 2; y < yb - 120; y++) { x += hash(y, 2, 7) > 0.66 ? 1 : hash(y, 3, 7) > 0.7 ? -1 : 0; T.px(x, y, Dp[0]); T.px(x + 1, y, Pl[1]); }
+  seared(T, cx - 22, fe(cx - 22) + 22, 10); seared(T, cx + 26, fe(cx + 26) + 34, 8);
+  cluster(T, cx - 10, fe(cx - 10) + 4, 34, { n: 4, seed: 6, spread: 0.9, lean: -0.15, R: Gv, b: 1.0 });
+  return { fe, be }; }
+// fallen blocks heaped at a foot: [dx from cx (beyond the radius r when positive, before it when negative), height above yb, w, h, pale]; corners broken
+export function rubble(T, cx, yb, r, L) { for (const [dx, up, bw, bh, pale] of L) { const bx = dx >= 0 ? cx + r + dx : cx - r + dx, by = yb - up, ck = 2 + Math.round(hash(bx, by, 2) * 4);
+    for (let y = by; y < by + bh; y++) for (let xx = bx; xx < bx + bw; xx++) { if (xx - bx + (y - by) < ck || (bx + bw - 1 - xx) + (y - by) < ck - 2) continue; T.px(xx, y, at(pale ? Mb : Pl, (pale ? 2.4 : 1.6) + (y === by ? 1.2 : 0) + (xx >= bx + bw - 2 ? 0.6 : xx === bx ? -0.6 : 0) + (pale && (y - by) === 6 ? -1.4 : 0))); } } }

@@ -81,13 +81,13 @@ export const ITEMS = [
     const S = 128, im = mkI(S, LM, 1.4);
     limeGround(im, 1.4, 21);
     // field flints picked off the plough, laid whole and uncoursed: rounded cobbles in their grey-white skins, a knapped scar on some
-    rubble(im, { seed: 9, joint: 3, tries: 1600, w: (f, q) => Math.round((f < 0.3 ? 11 : 8) + q * 5), h: (f, q) => Math.round((f < 0.3 ? 8 : 6) + q * 4),
+    rubble(im, { seed: 9, joint: 2, tries: 4000, w: (f, q) => Math.round((f < 0.3 ? 12 : f < 0.7 ? 9 : 6) + q * 5), h: (f, q) => Math.round((f < 0.3 ? 9 : f < 0.7 ? 7 : 5) + q * 4),
       draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 9)), seed: 900 + k, whole: hash(k, 6, 9) < 0.55, cortex: 0.35 }) });
     // the gallets: slivers of flint pressed edge-out into the joints, 3 or 4 long, tilted this way and that, the upper end catching light
     const CH = [[[0, 1, 'x'], [1, 1, 'x'], [2, 0, 'X']], [[0, 0, 'x'], [1, 0, 'x'], [2, 0, 'X'], [0, 1, 'k'], [1, 1, 'k']], [[0, 0, 'X'], [1, 1, 'x'], [2, 1, 'x']],
       [[0, 0, 'X'], [0, 1, 'x'], [0, 2, 'x']], [[0, 0, 'x'], [1, 0, 'X'], [0, 1, 'x'], [1, 1, 'k']], [[0, 2, 'x'], [1, 1, 'x'], [2, 1, 'x'], [3, 0, 'X']]];
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      if (hash(x, y, 77) > 0.2) continue;
+      if (hash(x, y, 77) > 0.12) continue;
       const g = CH[Math.floor(hash(x, y, 78) * CH.length)]; let ok = true, near = false;
       for (const [i, j] of g) for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (tagAt(im, x + i + u, y + j + v)) ok = false;
       for (const [i, j] of g) for (const [u, v] of [[0, -2], [0, 2], [-2, 0], [2, 0], [0, -3], [0, 3]]) if (tagAt(im, x + i + u, y + j + v) === 1) near = true;
@@ -102,7 +102,7 @@ export const ITEMS = [
     const S = 256, im = mkI(S, LM, 0.6);
     limeGround(im, 0.8, 31);
     // the wall they are set in: small dark flints laid at random, tight in the lime (not coursed)
-    rubble(im, { seed: 13, tries: 5200, w: (f, q) => 4 + Math.floor(q * (f < 0.4 ? 6 : 4)), h: (f, q) => 4 + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { R: ST, b: 1.5, seed: 1300 + k, cortex: 0.12, gl: 0.3 }) });
+    rubble(im, { seed: 13, tries: 7000, w: (f, q) => (f < 0.4 ? 8 : 5) + Math.floor(q * 5), h: (f, q) => (f < 0.4 ? 6 : 4) + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { R: ST, b: 1.5, seed: 1300 + k, cortex: 0.12, gl: 0.3 }) });
     jointShade(im, -1);
     for (const ys of [196]) for (let x = 0; x < S; x++) { [3, 2.2, 1.6, 0.6].forEach((t, j) => { P(im, x, ys + j, idx(LM, t + (j === 0 && x % 32 === 31 ? -1 : 0))); tagSet(im, x, ys + j, 2); }); for (let j = 0; j < 2; j++) lift(im, x - 1, ys + 4 + j, j ? -1 : -2); }
     // a tablet standing on yb; kind: rect | arch | gable | eared | oval; mat: slate | free

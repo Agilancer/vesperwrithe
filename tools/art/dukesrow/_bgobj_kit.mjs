@@ -50,7 +50,7 @@ export class Cv extends Img {
 export const shade = (T, x0, y0, x1, y1, d = 1) => T.map(x0, y0, x1, y1, (c) => lit(c, -d));
 // the shadow a projecting member (cornice, string course, sill, hood) casts on the wall under it: the moon is upper right, so it falls down and to the LEFT;
 // a band h deep from x0 - h to x1 - 2, darkening wall and dressing a step (never glass or gilt)
-const NOSH = new Set(); export const noShadow = (R) => R.forEach((c) => NOSH.add(c));
+const NOSH = new Set(); export const noShadow = (R) => R.forEach((c) => NOSH.add(c)); [E.gold, E.glassG, E.sky, E.deep, E.carpetPool, E.iron, E.hall].forEach(noShadow);
 export function castShadow(T, x0, x1, y, h = 3) { for (let j = 0; j < h; j++) for (let x = x0 - h + j; x < x1 - 2 - j; x++) { const c = T.get(x, y + j); if (c >>> 24 && !NOSH.has(c)) T.px(x, y + j, lit(c, -1)); } }
 
 // ---- masks (for clipped shapes, domes, statues) -----------------------------------------------------------------------------------------------------------------------
@@ -106,7 +106,7 @@ export function hedgeMask(M, x0, x1, yb, h, o = {}) { const v = o.v ?? 1; M.rect
 // damp rising from the foot in a ragged tide (o.damp px), and rain streaks under whatever is passed in o.drips [[x0, x1, y]] (the sills and cornices)
 export function stucco(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, b = o.b ?? 3, R = o.R ?? STU, ox = o.ox ?? 0, damp = o.damp ?? 0;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let t = b; const n = pn2(x + ox, y, 64, 24, sd), m = pn2(x + ox, y, 16, 8, sd + 5);
-    if (n > 0.74 && m > 0.5) t -= 1; else if (n < 0.2 && m < 0.45) t += 1;
+    if (n > 0.8 && m > 0.48) t -= 1; else if (n < 0.15 && m < 0.42) t += 1;
     if (damp && y > y1 - damp - Math.round(pn(x + ox, 16, sd + 2) * damp * 0.6)) t -= y > y1 - 3 ? 2 : 1;
     if ((y - y0) > (y1 - y0) * 0.6 && hash((x + ox) >> 1, y >> 1, sd + 9) > 0.992 && (x & 1) === 0 && (y & 1) === 0) { for (const [i, j] of [[0, 0], [1, 0], [0, 1]]) T.px(x + i, y + j, at(R, t - 1)); continue; }
     T.px(x, y, at(R, t)); }
@@ -143,7 +143,7 @@ export function band(T, x0, x1, y, prof = 'string', o = {}) { const P = typeof p
       if (r.g) c = o.gilt === false ? at(R, b - 0.6) : vnoise(x / 5, yy, sd) > 0.78 ? Gd[1] : (x % 11 === 3 ? Gd[3] : Gd[2]);
       else if (r.d) { const [p, w] = r.d, lx = (((x - xa) % p) + p) % p; c = lx < w ? at(R, b + r.t + (lx === w - 1 ? 0.8 : lx === 0 ? -0.6 : 0)) : at(R, b - 2); }
       else c = at(R, b + r.t + (x >= xb - 1 ? 0.6 : x === xa ? -0.6 : 0));
-      T.px(x, yy, c); } }); return y + P.length; }
+      T.px(x, yy, c); } }); if (o.shadow !== false) castShadow(T, x0 - ov, x1 + ov, y + P.length, o.sh ?? ({ cornice: 5, dentil: 3, string: 2, plain: 2, sill: 2 }[prof] ?? 2)); return y + P.length; }
 
 // ---- openings ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // a glazed sash: o.lit (a dim lamp somewhere inside: glassG 0..1, the plum curtains drawn to the sides, a gilt tie-back) or dark (night glass with the sky's
@@ -171,6 +171,7 @@ export function sash(T, cx, y0, w = 24, h = 36, o = {}) { const x0 = Math.round(
   else if (head === 'tri') { const yb = y0 - A, rise = Math.round((w + 2 * A + 6) * 0.22); band(T, x0 - A, x1 + A, yb - 3, 'sill', { R, b, ov: 2 }); pedimentTri(T, x0 - A - 2, x1 + A + 2, yb - 3, rise, { R, b, lean: true }); }
   else if (head === 'seg') { const yb = y0 - A, ww = w + 2 * A + 4, r = (ww * ww / 4 + 64) / 16; band(T, x0 - A, x1 + A, yb - 3, 'sill', { R, b, ov: 2 }); for (let y = yb - 12; y < yb - 3; y++) for (let x = x0 - A - 2; x < x1 + A + 2; x++) { const dd = Math.hypot(x + 0.5 - cx, y + 0.5 - (yb - 3 - 8 + r)); if (dd > r || y >= yb - 3) continue; T.px(x, y, at(R, b + (dd > r - 1.5 ? 1.1 : dd > r - 3 ? 0.3 : -0.8) + (x > cx + ww * 0.3 ? 0.3 : 0))); } }
   else if (head === 'hood') band(T, x0 - A, x1 + A, y0 - A - 5, 'plain', { R, b, ov: 3 });
+  castShadow(T, x0 - A - 2, x1 + A + 2, y1 + 7, 2);
   if (o.balc) railing(T, x0 - A - 2, x1 + A + 2, y1 + 1, 12, { pitch: 4, finial: false, top: true, collars: true });
   return { x0, x1, y0, y1 }; }
 // a doorway FRAME round a dark opening exactly w x h (default 42 x 72) inside its jambs; never a leaf. kind 'aedicule' (pilasters with gilt capitals, an
