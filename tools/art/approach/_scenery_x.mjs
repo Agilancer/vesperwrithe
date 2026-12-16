@@ -1,5 +1,5 @@
 // The Castle Approach scenery: WALL pieces 7 to 11 (the roster is in _scenery_w.mjs). Kit: _scenery_kit2.mjs.
-import { mk, item, lift, over, shift, Shape, render, block, bar, bolt, spikeHead, rustRun, rustSpot, ring, chainPath, path, rope, twine, fray, whip, pole, strand,
+import { mk, item, lift, basalt, over, shift, Shape, render, block, bar, bolt, spikeHead, rustRun, rustSpot, ring, chainPath, path, rope, twine, fray, whip, pole, strand,
   rime, shade, lichen, horns, thorn, leaf, H, idx, cl, lerp, cylTone, OL, ST, DP, LS, LH, CP, BL, I, BK, LF, WD, CL, MB, CR, BZ, EA, GR, BN, RG, RB, RU, DT, CY } from './_scenery_kit2.mjs';
 
 // ------------------------------------------------------------ sw_drag_shoe
@@ -43,7 +43,7 @@ const roadMarker = () => mk(32, 42, (img) => {
     const inner = !sh.get(x, y - 2) || !sh.get(x + 2, y) || !sh.get(x - 2, y) || !sh.get(x, y + 2); if (inner && rim) img.px(x, y, CY[2]); }
   // cut letters: each stroke 2 px, the groove's upper-east wall in shadow, its floor painted red (flaking to the stone), a lit lip below-west
   const cut = new Set(); const put = (x, y) => cut.add(y * 64 + x);
-  horns(16, 7, 's', put);
+  horns(16, 8, 's', put);
   let gx = 7; for (const ch of 'VII') { const g = glyphs[ch]; g.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === 'X') { put(gx + i, 19 + j); if (ch === 'V') put(gx + i + 1, 19 + j); } }); gx += (ch === 'V' ? 8 : 2) + 2; }
   glyphs.A.forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === 'X') put(12 + i, 30 + j); });
   for (const k of cut) { const x = k % 64, y = Math.floor(k / 64), shadow = !cut.has((y - 1) * 64 + x) || !cut.has(y * 64 + x + 1), flaked = H(x >> 1, y >> 1, 12) > 0.7;
@@ -63,13 +63,14 @@ const thornCurtain = () => mk(66, 68, (img) => {
   // the crack the thorn grows in: a dark ragged split, wider where the stems come out
   for (let x = 24; x <= 50; x++) { const y = 18 + Math.round(Math.sin(x / 4.2) * 1.1 + (x > 38 ? 1 : 0)), wide = x > 31 && x < 45; img.px(x, y, DP[0]); if (wide) img.px(x, y - 1, DP[0]); if (H(x >> 1, 2, 5) > 0.4) img.px(x, y + 1, DP[1]); }
   // the roots: many, wiry, hanging down the face in a loose curtain, some crossing, forking once; thin brown-black, lit on the east
-  const roots = [[25, 19, -3.4, 26, 2], [27, 20, -2.2, 40, 2.4], [30, 20, -1.2, 31, 1.4], [32, 20, -0.4, 46, 2.6], [35, 20, 0.6, 24, 1.4], [37, 20, 1.2, 42, 2.4],
-    [40, 21, 2, 47, 2.4], [43, 21, 2.8, 30, 1.4], [46, 21, 3.4, 38, 2.2], [49, 20, 4.2, 26, 1.6]];
-  roots.forEach(([x, y, lean, len, w], i) => { const pts = []; for (let k = 0; k <= 7; k++) { const v = k / 7; pts.push([x + lean * v * 3 + Math.sin(v * 4.4 + i * 2.3) * 1.2 * v, y + len * v]); }
+  const roots = [[26, 19, -4.6, 24, 2], [30, 20, -2.4, 40, 2.6], [35, 20, -0.2, 30, 1.6], [39, 21, 1.6, 45, 2.6], [44, 21, 3.6, 33, 2.2], [48, 20, 5.4, 22, 1.6]];
+  roots.forEach(([x, y, lean, len, w], i) => { const pts = []; for (let k = 0; k <= 8; k++) { const v = k / 8; pts.push([x + lean * v * 3 + Math.sin(v * 5.2 + i * 2.3) * 1.8 * v, y + len * v]); }
     const P = strand(img, pts, w, 1, DT, w > 2.2 ? 2 : 1, { lit: 1, tone: (s, L) => (s > L * 0.75 ? -1 : 0) });
-    if (w >= 2) { const f = P[Math.floor(P.length * (0.3 + (i % 3) * 0.15))], fl = 5 + (i % 4) * 3, dir = i % 2 ? 1 : -1;
-      strand(img, [[f[0], f[1]], [f[0] + dir * 2, f[1] + fl * 0.55], [f[0] + dir * 2.4, f[1] + fl]], 1, 1, DT, 1); }
-    if (i % 3 === 1) { const e = P[P.length - 1]; img.px(Math.round(e[0]) + 1, Math.round(e[1]) + 1, DT[1]); } });
+    // each root forks once or twice, the forks splaying away from the root and thinning to hair
+    for (const [fr, dir] of [[0.38 + (i % 2) * 0.12, i % 2 ? 1 : -1], [0.7, i % 2 ? -1 : 1]]) { if (w < 2 && fr > 0.6) continue; const f = P[Math.floor(P.length * fr)], fl = 6 + ((i * 5 + Math.round(fr * 10)) % 4) * 2.5;
+      strand(img, [[f[0], f[1]], [f[0] + dir * 2.5, f[1] + fl * 0.5], [f[0] + dir * 3.5, f[1] + fl]], 1, 1, DT, 1); } });
+  // a lip of the rock under the crack, broken out by the roots: a few chips of basalt caught in them
+  basalt(img, 31, 20, 5, 3); basalt(img, 41, 21, 4, 3);
   // the stems: thrown out of the crack and combed to the left by the wind, black, thorned
   const stems = [[[40, 18], [32, 13], [21, 9], [10, 7], [3, 8]], [[36, 18], [30, 15], [22, 14.5], [14, 16], [7, 18.5]], [[42, 17], [38, 10], [30, 5], [20, 2.5], [12, 2.5]], [[45, 18], [44, 12], [40, 7], [33, 4]], [[38, 18], [33, 17], [27, 19.5], [21, 23]]];
   stems.forEach((pts, i) => { const P = thorn(img, pts, i < 3 ? 3 : 2.2, { seed: i + 3, every: 5 }); const m = P[Math.floor(P.length * 0.5)];
@@ -117,7 +118,7 @@ const tollBox = () => mk(34, 46, (img) => {
   const sh = new Shape(34, 46); sh.poly([[2, 3], [31, 1], [32, 13], [3, 14]], 1); sh.rect(3, 14, 5, 29, 2); sh.rect(26, 14, 6, 29, 2); sh.poly([[2, 42], [32, 41], [32, 45], [2, 45]], 2);
   render(img, sh, { 1: { R: CY, b: 4, mode: 'box', hi: 1, rt: 1, lf: 1, lo: 1, tone: (x, y) => (H(x >> 2, y >> 1, 3) > 0.82 ? -1 : 0) }, 2: { R: CY, b: 3, mode: 'box', hi: 1, rt: 1, lf: 1, lo: 1, tone: (x, y) => (H(x >> 1, y >> 2, 9) > 0.8 ? -1 : 0) } });
   // the horns carved in relief on the lintel: raised, lit on top and east, a shadow under and west
-  const R = new Set(); horns(17, 3, 's', (x, y) => R.add(y * 64 + x));
+  const R = new Set(); horns(17, 4, 's', (x, y) => R.add(y * 64 + x));
   for (const k of R) { const x = k % 64, y = Math.floor(k / 64), top = !R.has((y - 1) * 64 + x), east = !R.has(y * 64 + x + 1); img.px(x, y, top || east ? CY[6] : CY[5]); if (!R.has((y + 1) * 64 + x)) img.px(x, y + 1, CY[2]); if (!R.has(y * 64 + x - 1)) img.px(x - 1, y, CY[3]); }
   // the recess (deep shade) and the box in it
   for (let y = 14; y <= 41; y++) for (let x = 8; x <= 25; x++) img.px(x, y, y < 16 || x < 10 ? DP[0] : DP[1]);

@@ -14,8 +14,8 @@
 //                                 a winch drum with crank and pawl; a strap cage (46) hung with its foot at 90
 //  lg_broken_cart       ~196x72  a supply cart on the switchback: its front wheel shed (leaning on a boulder, two spokes snapped), the bed nosed down
 //                                 onto the axle stump, sacks slid out (one split), a cask, a bundle of bolts, the shaft on the road, a chock stone
-// EXTRAS (prefix ex_): decals (10) lichen_streaks, frost_rime, brazier_scorch, paint_flaking, cart_ruts, drill_holes, spike_rust, flamehorn_mark,
-//   bird_lime, water_stain | trims (5) gate_passage_frame (72 x 42 opening, black rock-faced voussoirs), cyclopean_coping_end, spiked_coping,
+// EXTRAS (prefix ex_): decals (10) lichen_crust, frost_rime, brazier_scorch, paint_flaking, cart_ruts, drill_holes, spike_rust, flamehorn_mark,
+//   bird_lime, ice_seep | trims (5) gate_passage_frame (72 x 42 opening, black rock-faced voussoirs), cyclopean_coping_end, spiked_coping,
 //   kerb_bollard, banner_rod_bracket | columns (4) basalt_prism (120), cyclopean_pier (112), banner_pole (128, a hung banner), gallery_post (122, a
 //   brazier cradle) | lights (2) wall_brazier (a cresset on a forged bracket), storm_lantern_crook (a horn lantern on a timber crook in a cairn)
 import { mk, lg, Img, Shape, idx, hash, E, Z, FB, ST, DP, LS, I, WD, BK, CP, BL, LF, GR, FL, BZ, HM, RB, BAS, CYC, H, cl, P, hl, vl, rc, over, shift, shade,

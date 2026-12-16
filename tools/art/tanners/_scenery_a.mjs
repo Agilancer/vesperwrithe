@@ -44,8 +44,8 @@
 //                                                               bark slabs (grey outer, tan inner), shafts and a prop leg
 //  d  sf_bark_quern      a bark quern                    40 x 36  a pair of granite quernstones on a squared oak stand (top 30), a handle peg,
 //                                                               bark in the eye, ground bark in a tray under the spout
-//  d  sf_sumac_stook     a stook of sumac                34 x 42  leafy sumac branches tied in bundles and stood together to dry, dull red-
-//                                                               brown leaf clusters, withy ties, a scoop of crushed leaf
+//  d  sf_sumac_sack      a sack of sumac                 42 x 36  an open hessian sack of crushed sumac leaf, the mouth rolled into a collar,
+//                                                               a scoop stuck in, a merchant's mark, a drift spilled at its foot
 //  d  sf_watch_lantern   a Lantern Watch post lamp       32 x 110 a tarred black post with oxblood bands on a stone foot, a gallows arm and brace,
 //                                                               a broad-hooded lantern on a chain, its lowest edge at 88 (flames)
 //  d  sf_curfew_board    the Watch's curfew board        30 x 82  a black board with an oxblood border under a gable hood on a post: a painted
@@ -178,24 +178,28 @@ const stoneTub = () => mk(60, 25, (img) => {
 
 // ---------------------------------------------------------------- sf_paddle_cistern
 const paddleCistern = () => mk(56, 72, (img) => {
-  // two dye paddles standing in the cistern at different leans: plain oak poles, rounded ends, a hand-dark grip; stained to the dip line
-  pole(img, 18, 60, 8, 6, WD, 3, 3); for (let i = 0; i < 3; i++) img.px(8 + i, 5, WD[i === 2 ? 4 : 3]); shade(img, 8, 12, 6, 9, -1);
-  pole(img, 32, 60, 29, 16, WD, 3, 3); for (let i = 0; i < 3; i++) img.px(29 + i, 15, WD[i === 2 ? 4 : 3]); shade(img, 28, 20, 5, 8, -1);
-  dip(img, WD, CP, -3, (x, y) => x < 25 && y > 33 + ((x * 5) % 3) && y < 60);
-  dip(img, WD, GL, -3, (x, y) => x >= 25 && y > 38 + ((x * 7) % 3) && y < 60);
+  // a dye paddle standing in the bath, leant left: a plain oak pole with a rounded end, stained woad up to the dip line
+  pole(img, 21, 58, 9, 6, WD, 3, 3); for (let i = 0; i < 3; i++) img.px(9 + i, 5, WD[i === 2 ? 4 : 3]); shade(img, 9, 12, 6, 9, -1);
+  dip(img, WD, GL, -3, (x, y) => x < 26 && y > 37 + ((x * 5) % 3) && y < 60);
   // the lead cistern: cast in one, a raised border, two sunk panels each with a cast lozenge, white oxide where it weeps
   shape(img, (s) => s.rect(9, 52, 36, 20, 1), { 1: bx(I, 2, { hi: 1 }) });
   for (let x = 9; x < 45; x++) { img.px(x, 52, I[4]); img.px(x, 53, I[3]); img.px(x, 70, I[1]); }
   for (const px of [12, 28]) { for (let y = 56; y < 68; y++) for (let x = px; x < px + 14; x++) img.px(x, y, (y === 56 || x === px) ? I[1] : (y === 67 || x === px + 13) ? I[3] : I[2]);
     for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (Math.abs(i) + Math.abs(j) <= 3) img.px(px + 7 + i, 61 + j, Math.abs(i) + Math.abs(j) === 3 ? (i - j > 0 ? I[4] : I[1]) : I[3]); }
-  crust(img, 11, 66, 12, 4, 9, 0.45, [BN[0], BN[1], BN[1]]); crust(img, 40, 62, 4, 6, 3, 0.5, [BN[0], BN[1], BN[1]]);
-  // the woad rinse brimming, seen a little from above; the paddles stand in front of the far lip
+  crust(img, 11, 66, 12, 4, 9, 0.45, [BN[0], BN[1], BN[1]]); crust(img, 38, 62, 4, 6, 3, 0.5, [BN[0], BN[1], BN[1]]);
+  // the woad rinse brimming, seen a little from above, and the standing paddle where it goes into it
   for (let x = 10; x < 44; x++) { img.px(x, 50, I[3]); img.px(x, 51, x > 32 && x < 38 ? GL[1] : GL[0]); }
-  for (const [x0, x1, y1, R] of [[18, 8, 6, CP], [32, 29, 16, GL]]) { const t = (51 - 60) / (y1 - 60), x = Math.round(x0 + (x1 - x0) * t); for (let j = 50; j < 52; j++) for (let i = 0; i < 3; i++) img.px(x + i, j, R[i === 2 ? 1 : 0]); }
-  // the third paddle laid across the rim, its long blade stained madder over the bath, its handle over the end
+  { const x = Math.round(21 + (9 - 21) * (51 - 58) / (6 - 58)); for (let j = 50; j < 52; j++) for (let i = 0; i < 3; i++) img.px(x + i, j, GL[i === 2 ? 1 : 0]); }
+  // a second paddle laid across the rim from the left: a round handle, a broad flat blade, its far half stained madder
   pole(img, 1, 50, 22, 49, WD, 3, 2); img.px(1, 50, WD[2]); img.px(1, 51, WD[1]);
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 20; i++) { if (i > 17 && (j === 0 || j === 3)) continue; if (i < 2 && (j === 0 || j === 3)) continue; img.px(22 + i, 47 + j, CP[j === 0 ? 1 : 0]); }
-  for (let i = 0; i < 6; i++) { img.px(17 + i, 49, CP[1]); img.px(17 + i, 50, CP[0]); }
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 19; i++) { if ((i === 0 || i === 18) && (j === 0 || j === 3)) continue;
+    img.px(22 + i, 47 + j, WD[i === 18 ? 4 : j === 0 ? 4 : j === 3 ? 2 : 3]); }
+  dip(img, WD, CP, -3, (x, y) => y >= 47 && y <= 50 && x > 30 + ((y * 3) % 2));
+  // the third leant against the cistern's end, blade down on the floor in front, handle up over the bath; stained weld
+  pole(img, 46, 55, 35, 17, WD, 3, 3); for (let i = 0; i < 3; i++) img.px(35 + i, 16, WD[i === 2 ? 4 : 3]); shade(img, 35, 21, 6, 8, -1);
+  for (let y = 54; y < 72; y++) { const c = 47.3 + (y - 55) * 0.29, hw = y < 56 ? 1.5 : y < 58 ? 2.5 : y > 69 ? 2 : 3; const x0 = Math.round(c - hw), x1 = Math.round(c + hw);
+    for (let x = x0; x <= x1; x++) { if (y === 71 && (x === x0 || x === x1)) continue; img.px(x, y, WD[x === x0 ? 2 : x >= x1 - (y < 58 ? 0 : 1) ? (x === x1 ? 4 : 3) : y < 58 ? 4 : 3]); } }
+  dip(img, WD, RB, -1, (x, y) => y > 59 + ((x * 3) % 2) && x > 42);
   return []; });
 
 // ---------------------------------------------------------------- sf_dye_kettle
@@ -225,6 +229,6 @@ export const ITEMS = [
   item('sf_leather_buckets', 'Two sewn and tarred leather buckets (17 and 14): white lime under a rope bail with splashes down its side, brown bate with a paddle stood in it; a lime splash between them', leatherBuckets),
   item('sf_lime_barrow', 'A box barrow of slaked lime: plank box with its top at 24, raked over a plank-built iron-tyred wheel, two shafts and a leg, lime heaped in it and crusted white over the lip and the wheel', limeBarrow),
   item('sf_stone_tub', 'A hewn stone soak tub (22 high) brimming with tan liquor: a wet band and tide line, liquor runs, an iron cramp over an old crack, a bung, lime bloom at the foot, a hide\'s wet corner hauled over the lip', stoneTub),
-  item('sf_paddle_cistern', 'A cast lead cistern (20 high, raised panels, white oxide) of woad rinse; two dye paddles with crutch grips lean out of it stained to the dip line (madder, woad), a third laid across its rim with its madder blade over the bath', paddleCistern),
+  item('sf_paddle_cistern', 'A cast lead cistern (20 high, raised panels, white oxide) of woad rinse; one paddle stands in the bath stained woad to the dip line, one lies across its rim with a madder-stained blade, one leans on its end blade-down, stained weld', paddleCistern),
   item('sf_dye_kettle', 'A bellied copper dye kettle of woad (verdigris only along the rim, sooted belly) on an iron trivet over a split-oak and bark fire in a ring of stones, a stained stirring stick leant in it', dyeKettle),
 ];

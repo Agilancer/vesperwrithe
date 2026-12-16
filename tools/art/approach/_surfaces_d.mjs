@@ -3,29 +3,28 @@
 import { roll, rockBeds, Tx, BAS, CYC, IR, RU, THORN, OAK, WA, RIME, field, band3, fit, pvor, scatter, blocks, facets, stain, hash, wd, wrap, L, clamp } from './_surfaces_kit.mjs';
 
 export const ITEMS = [
-  // 18. the underside of a basalt overhang: thick strata stepping out, each lip rounded and catching a little light, the face under it
-  //     streaked dark where water runs back along the stone, beads of water hanging at the drip line
+  // 18. the underside of a basalt overhang: thick strata stepping out, each lip a ragged rock edge whose front takes the moon, its
+  //     underside black, the face under it streaked where water runs back along the stone, beads hanging at the drip line
   { k: 'ap_ceil_overhang', title: 'Basalt overhang: strata lips, drip stains and hanging water beads', kind: 'ceiling', paint() {
-    const S = 64, T = new Tx(S, BAS, 2.6), F = field(221, S, 4, 2), G = field(222, S, 5, 4);
-    for (const [y0, h, sd] of [[0, 32, 1], [32, 32, 2]]) for (let x = 0; x < S; x++) { const wob = Math.round(F(x + sd * 20, sd * 9) * 1.5);
-      for (let j = 0; j < h; j++) { const y = y0 + j; let t = 2.6 + 0.5 * band3(G(x, y + sd * 7), -0.3, 0.4) + (j > h * 0.5 ? -0.3 : 0.2);
-        const lip = h - 7 + wob; if (j === lip) t = 4.4; else if (j === lip + 1) t = 3.8; else if (j === lip + 2) t = 3.2; else if (j === lip + 3) t = 2.0; else if (j > lip + 3) t = 1.2; if (j < 2) t = 1.4 + j * 0.5;   // the rounded lip, the wet shadow under it
-        T.set(x, y, BAS, t); } }
-    for (const [x, y, l] of [[6, 2, 22], [20, 4, 18], [41, 0, 24], [55, 6, 16], [13, 34, 20], [33, 36, 22], [49, 33, 24]]) stain(T, x, y, l, 2, -0.9, x);
-    for (const [x, y] of [[9, 29], [27, 28], [46, 29], [17, 61], [38, 60], [58, 61]]) { T.set(x, y, WA, 3); T.set(x + 1, y, WA, 2); T.set(x, y + 1, RIME, 1.6); T.set(x + 1, y + 1, WA, 3); }
+    const S = 64, T = new Tx(S, BAS, 2.6), F = field(221, S, 4, 2);
+    rockBeds(T, S, 0, S, 223, [2.2, 2.6, 3.0]);
+    for (const [y0, sd] of [[20, 1], [52, 2]]) for (let x = 0; x < S; x++) { const top = y0 + Math.round(F(x + sd * 20, sd * 9) * 2.2), bot = top + 6 + (hash(x >> 2, sd, 224) < 0.35 ? 1 : 0);
+      for (let y = top; y <= bot + 3; y++) { const j = y - top; T.set(x, y, BAS, j === 0 ? 5.2 : j === 1 ? 4.6 : j < 4 ? 4.0 - (x % 9 < 3 ? 0.5 : 0) : j < 6 ? 3.2 : y <= bot ? 1.4 : 0.6 + (y - bot) * 0.5); } }
+    for (const [x, y, l] of [[6, 30, 18], [20, 31, 16], [41, 30, 20], [55, 32, 14], [13, 62, 18], [33, 63, 20], [49, 62, 16]]) stain(T, x, y, l, 2, -0.9, x);
+    for (const [x, y] of [[9, 28], [27, 28], [46, 29], [17, 60], [38, 60], [58, 61]]) { T.set(x, y, WA, 3); T.set(x + 1, y, RIME, 1.4); T.set(x, y + 1, WA, 2); T.set(x + 1, y + 1, WA, 3); }
     return T.img();
   } },
 
   // 19. the roof of a cut tunnel: bands of pick marks in herringbone (each band struck the other way), the rock's planes between, and a
   //     cloud of soot where a torch burned under it for years
   { k: 'ap_ceil_cut_tunnel', title: 'Hewn tunnel roof: herringbone pick marks and torch soot', kind: 'ceiling', paint() {
-    const S = 64, T = new Tx(S, BAS, 3.2), G = field(231, S, 4, 3);
-    const V = pvor(S, scatter(S, 8, 18, 232)), FC = facets(V, 2, 0.4, 233);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 3.2 + FC(x, y, V.id[y * S + x]) + 0.3 * band3(G(x, y)));
-    for (let band = 0; band < 6; band++) { const y0 = band * 10.67 + 2, dir = band % 2 ? 1 : -1;
-      for (let k = 0; k < 16; k++) { const x0 = k * 4 + Math.floor(hash(k, band, 234) * 2) + (band % 2) * 2, ln = 4 + Math.floor(hash(k, band, 235) * 2), yy = Math.round(y0 + hash(k, band, 236) * 2);
+    const S = 128, T = new Tx(S, BAS, 3.2), G = field(231, S, 4, 3);
+    const V = pvor(S, scatter(S, 16, 24, 232)), FC = facets(V, 2, 0.4, 233);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 3.2 + FC(x, y, V.id[y * S + x]) + (V.d[y * S + x] < 0.8 ? -0.6 : 0));
+    for (let band = 0; band < 12; band++) { const y0 = band * 10.67 + 2, dir = band % 2 ? 1 : -1;
+      for (let k = 0; k < 32; k++) { if (hash(k, band, 237) < 0.12) continue; const x0 = k * 4 + Math.floor(hash(k, band, 234) * 2) + (band % 2) * 2, ln = 4 + Math.floor(hash(k, band, 235) * 2), yy = Math.round(y0 + hash(k, band, 236) * 2);
         for (let s = 0; s < ln; s++) { const x = x0 + s * dir, y = yy + s; T.add(x, y, -1.3); T.add(x + 1, y, 0.8); } } }
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const dx = wd(x - 30, S) / 20, dy = wd(y - 50, S) / 13, e = dx * dx + dy * dy * (dy > 0 ? 1.6 : 1); if (e < 1) T.add(x, y, e < 0.35 ? -1.6 : e < 0.7 ? -1.0 : -0.5); }   // torch soot
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const dx = wd(x - 70, S) / 34, dy = wd(y - 112, S) / 20, e = dx * dx + dy * dy * (dy > 0 ? 2.2 : 1) + 0.15 * band3(G(x * 2, y)); if (e < 1) T.add(x, y, e < 0.3 ? -1.6 : e < 0.65 ? -1.0 : -0.5); }   // torch soot
     return T.img();
   } },
 

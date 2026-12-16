@@ -64,34 +64,45 @@ export const gullyBridge = strip(224, { top: 0.4, bot: 3.8, moon: [96, 26, 9], s
 export const quarryBench = strip(208, { top: 0.5, bot: 3.9, moon: [470, 28, 8], stars: 12, starsY: 24 }, (ctx, H, T) => {
   P.stormHead(T, 120, 88, 70, 70, { seed: 33, base: 0.3, shear: -22 }); const lights = []; ctx.layer(0.62, (B) => lights.push(...castle(B, 316, 58, 0.3, { seed: 14, litP: 0.85 }))); castleLights(T, lights);
   ctx.layer(0.48, (B) => P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => 66 + Math.round(20 * pn(x, 64, 21) + 8 * pn(x, 16, 22)), step: 12, cleft: false, t: -0.5, tiers: [110] }], H, { seed: 81, w: [8, 12], jmin: 6, jmax: 16 }));
-  const yb = H - 6, benches = [[0, 96, 92], [96, 176, 124], [176, 330, 168], [330, 392, 136], [392, 448, 108], [448, 512, 84]];
+  const yb = H - 6, benches = [[-60, 40, 88], [40, 110, 108], [110, 176, 128], [176, 330, 168], [330, 392, 138], [392, 452, 112]];
   ctx.layer(0.24, (B) => { const face = (x0, x1, top, sd) => { for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const n = vnoise(x / 9, y / 7, sd), n2 = vnoise(x / 3, y / 14, sd + 1); let v = 2.6 + (n > 0.66 ? 0.6 : n < 0.3 ? -0.6 : 0) + (n2 > 0.78 ? -0.7 : 0) + (x >= x1 - 2 ? 1 : 0) + (x === x0 ? -1 : 0); if (((y - top) % 26) === 25 && hash(x >> 4, y, sd) > 0.3) v = 0; B.px(x, y, at(BS, v)); }
         for (let x = x0 + 4; x < x1 - 4; x += 7) { B.rect(x, top + 1, 2, 7, Dp[0]); B.px(x + 2, top + 1, at(BS, 4)); B.vline(x + 2, top + 2, top + 7, at(BS, 3.4)); } for (let x = x0; x < x1; x++) { B.px(x, top, St[4]); B.px(x, top + 1, at(BS, 4.4)); } };
     for (const [x0, x1, top] of benches) face(x0, x1, top, x0 + 3); for (const [x0, x1, top] of benches) { B.vline(x0, top, yb, Dp[0]); }
     const block = (x, w, h, sd) => { const top = benches.find(([a, b]) => x >= a && x < b)[2]; P.rockface(B, x, top - h, x + w, top, { seed: sd, ch: h, bw: w + 2, t: 2.5, ref: top, m: 2 }); };
-    block(20, 30, 18, 1); block(54, 22, 14, 2); block(410, 26, 16, 3); block(358, 20, 12, 4); block(108, 34, 20, 5);
+    block(20, 30, 18, 1); block(54, 22, 14, 2); block(410, 26, 16, 3); block(358, 20, 12, 4); block(124, 30, 20, 5);
     // the sledge with its block on the working floor; the shear-legs over the floor with a block slung from the pulley
     const fl = 168; B.rect(196, fl - 5, 52, 3, at(Wd, 2.6)); B.rect(196, fl - 2, 52, 2, Wd[1]); B.poly([[192, fl - 5], [196, fl - 5], [196, fl - 1]], Wd[2]); P.rockface(B, 204, fl - 27, 240, fl - 5, { seed: 6, ch: 22, bw: 38, t: 2.6, ref: fl - 5, m: 2 });
-    const ax = 292, ay = 56; B.seg(268, fl - 1, ax, ay, 3, (x, y, j) => at(Wd, j === 2 ? 3 : j === 0 ? 1.2 : 2)); B.seg(318, fl - 1, ax + 1, ay, 3, (x, y, j) => at(Wd, j === 2 ? 3.2 : j === 0 ? 1.4 : 2.2)); B.seg(ax, ay, 372, benches[3][2], 1, Bk[2]);
+    const ax = 292, ay = 56; B.seg(268, fl - 1, ax, ay, 3, (x, y, j) => at(Wd, j === 2 ? 3 : j === 0 ? 1.2 : 2)); B.seg(318, fl - 1, ax + 1, ay, 3, (x, y, j) => at(Wd, j === 2 ? 3.2 : j === 0 ? 1.4 : 2.2)); B.seg(ax, ay, 372, benches[4][2], 1, Bk[2]);
     B.rect(ax - 3, ay - 2, 7, 4, Ir[2]); B.px(ax + 2, ay - 2, Ir[4]); P.horns && B.rect(ax - 1, ay + 2, 3, 5, Ir[1]); B.vline(ax, ay + 7, fl - 70, Bk[3]); B.vline(ax + 1, ay + 7, fl - 70, Bk[1]);
     for (const dx of [-8, 8]) B.seg(ax, fl - 70, ax + dx, fl - 62, 1, Bk[3]); P.rockface(B, ax - 13, fl - 62, ax + 13, fl - 44, { seed: 7, ch: 18, bw: 28, t: 2.5, ref: fl - 44, m: 2 }); B.hline(ax - 14, ax + 13, fl - 62, Bk[3]);
-    for (const [x, y] of [[300, fl - 3], [308, fl - 2], [140, 122]]) { B.rect(x, y - 3, 4, 3, Ir[2]); B.px(x + 3, y - 3, Ir[4]); }
-    B.L.push((T) => coals(T, 470, 82)); P.tripod(B, 470, 84, 20); }); });
+    for (const [x, y] of [[300, fl - 3], [308, fl - 2], [140, 128]]) { B.rect(x, y - 3, 4, 3, Ir[2]); B.px(x + 3, y - 3, Ir[4]); }
+    B.L.push((T) => coals(T, 480, 86)); P.tripod(B, 480, 88, 20); }); });
 
 // 12: the far wall of the gorge: lava flows banded over colonnades (a red-brown baked bole between flows), a WATERFALL in two leaps from a notch, a road ledge cut across with
 // a tunnel mouth 60 x 38 and a parapet, the castle high on the rim above
 export const gorgeWall = strip(232, { top: 0.4, bot: 3.8, moon: [56, 24, 9], stars: 12, starsY: 22 }, (ctx, H, T) => {
   P.shelf(T, 180, 420, 22, 7, { seed: 6, base: 0.3 }); const lights = []; ctx.layer(0.58, (B) => lights.push(...castle(B, 356, 56, 0.32, { seed: 15, litP: 0.84 }))); castleLights(T, lights);
-  const rimY = (x) => 54 + Math.round(10 * pn(x, 32, 5) + 4 * pn(x, 8, 6)), flows = [[54, 104], [104, 150], [150, 196], [196, H]], wx = 150;
-  ctx.layer(0.36, (B) => { flows.forEach(([ya, yb2], k) => { const col = k % 2 === 1; P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => Math.max(ya, rimY(x)), step: 4, cleft: false, t: -0.3 - k * 0.1 }], yb2, { seed: 90 + k * 5, w: col ? [10, 15] : [4, 7], jmin: col ? 14 : 4, jmax: col ? 34 : 9 });
-      if (k > 0) for (let x = 0; x < W; x++) { const y = ya + Math.round(2 * (pn(x, 16, k) - 0.5)); for (let j = -2; j < 2; j++) B.px(x, y + j, j === -2 ? at(CY, 3) : at(P.Ea, 2 + (j === 1 ? -1 : 0) + (pn(x, 8, k + 3) > 0.6 ? 0.6 : 0))); } });
-    // the road ledge and its tunnel mouth
-    const ry = 150; for (let x = 0; x < W; x++) for (let y = ry - 50; y < ry; y++) { const c = B.get(x, y); if (c >>> 24) B.px(x, y, lit(c, -1)); } P.parapet(B, 0, W, ry + 2, 10, { seed: 97, period: W, sz: 10 });
+  const rimY = (x) => 50 + Math.round(12 * pn(x, 64, 5) + 5 * pn(x, 16, 6)), wx = 156, ry = 156, bole = (x) => 92 + Math.round(4 * (pn(x, 32, 7) - 0.5));
+  ctx.layer(0.34, (B) => {
+    // the upper flow: an ENTABLATURE of thin crooked prisms (a hackly black band), then a red-brown baked bole, then the great COLONNADE of broad straight prisms
+    P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => rimY(x), step: 6, cleft: false, t: -0.6 }], 98, { seed: 90, w: [4, 7], jmin: 4, jmax: 10 });
+    P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => bole(x) + 3, step: 2, cleft: false, t: 0.1 }], ry, { seed: 95, w: [12, 19], jmin: 18, jmax: 40 });
+    for (let x = 0; x < W; x++) { const y = bole(x); B.px(x, y - 1, at(CY, 3)); for (let j = 0; j < 3; j++) B.px(x, y + j, at(P.Ea, 2.2 - j * 0.6 + (pn(x, 8, 9) > 0.6 ? 0.6 : 0))); }
+    // the road ledge cut across the colonnade: the cut face above it in shadow, a coped parapet, the tunnel mouth
+    for (let x = 0; x < W; x++) for (let y = ry - 44; y < ry; y++) { const c = B.get(x, y); if (c >>> 24) B.px(x, y, lit(c, y > ry - 14 ? -2 : -1)); }
+    // under the road: the talus, a steep slope of fallen prisms and blocks down into the gorge's mist
+    P.scree(B, 0, W, H, (x) => ry + 1 + Math.round(3 * pn(x, 16, 8)), { seed: 96, sz: 13, szy: 7, t: 2.1, period: W });
+    P.parapet(B, 0, W, ry + 2, 10, { seed: 97, period: W, sz: 10 });
     P.voussoir(B, 438, ry - 8, { w: 38, h: 60, j: 6, ring: 8, t: 2.6, nv: 9 }); for (const px of [60, 250, 330]) { pole(B, px, ry - 66, ry - 10, { w: 2, band: 14 }); banner(B, px + 3, ry - 62, 9, 26, { tail: 'swallow', dull: 1.2, seed: px, sway: -2, rod: false }); }
-    // the waterfall: a notch in the rim, a first leap to a ledge pool, a second leap to the gorge floor; water in bands of the water ramp, a lit edge on its right
-    for (let y = rimY(wx) - 2; y < H; y++) { const w2 = y < 104 ? 6 : 9, x0 = wx - (y < 104 ? 0 : 2) + (y > 110 && y < 150 ? 1 : 0); for (let i = 0; i < w2; i++) { const st = ((y + i * 5 + (i & 1) * 7) >> 2) % 4; B.px(x0 + i, y, at(Wt, 1.5 + (i >= w2 - 2 ? 1.5 : 0) + (st === 0 ? 1 : 0) - (i === 0 ? 1 : 0))); } }
-    P.mono(B, wx - 8, 104, wx + 16, 108, { R: BS, t: 3.4 }); for (let i = 0; i < 26; i++) B.px(wx - 8 + i, 103, at(Wt, 3)); });
-  mist(T, H - 46, H, { k: 1.4, seed: 4 }); mist(T, 98, 114, { k: 0.7, seed: 7 }); });
+    // the WATERFALL from a notch in the rim: a first leap down the entablature to a ledge pool on the bole, a broad second leap down the colonnade behind the road, the
+    // plunge lost in the talus spray. Water in falling streaks of the water ramp (streaks offset per column, so they read as sheets), a lit right edge, a dark left edge
+    const fall = (ya, yb2, x0, w2, sd) => { for (let y = ya; y < yb2; y++) { const sp = Math.min(3, (y - ya) / 14); for (let i = -Math.floor(sp); i < w2 + Math.floor(sp); i++) { const st = ((y + Math.floor(hash(i + 9, 1, sd) * 9)) >> 2) % 5, edge = i <= 0 ? -1.2 : i >= w2 - 1 ? 1.2 : 0; B.px(x0 + i, y, at(Wt, 2 + edge + (st === 0 ? 1.2 : st === 3 ? -0.6 : 0))); } } };
+    for (let x = wx - 4; x < wx + 12; x++) for (let y = rimY(wx) - 3; y < rimY(wx) + 6; y++) B.px(x, y, Dp[0]);   // the notch
+    fall(rimY(wx) - 2, bole(wx) - 1, wx, 8, 1);
+    B.rect(wx - 8, bole(wx) - 3, 26, 3, at(Wt, 2.4)); B.hline(wx - 8, wx + 17, bole(wx) - 3, Wt[4]); B.hline(wx - 9, wx + 18, bole(wx), Dp[0]);   // the ledge pool's lip
+    fall(bole(wx), ry - 12, wx - 2, 14, 2); });
+  // spray at the foot of each leap, and the gorge's mist rising
+  mist(T, H - 52, H, { k: 1.5, seed: 4 }); mist(T, 86, 104, { k: 0.8, seed: 7 }); mist(T, ry - 22, ry - 6, { k: 0.5, seed: 9 }); });
 
 export const ITEMS = [
   { k: 'par_shrine_terrace', title: 'Wayside bell-shrines on a terrace: a gabled niche with a bell in its cote, a pillar shrine and a cairn with bells, rags on thorn', paint: shrineTerrace },

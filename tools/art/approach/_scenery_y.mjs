@@ -52,10 +52,10 @@ const gateStandard = () => mk(58, 86, (img) => {
   const sh = new Shape(58, 86), x0 = 9, x1 = 49, top = 26, bot = 70;
   const tail = (x) => { const u = (x - x0) / (x1 - x0), d = Math.abs(u - 0.5) * 2; return bot + 12 * d - 2 + (H(x, 3, 7) > 0.7 ? -1 : 0) + ((x % 5) === 1 ? 1 : 0); };
   for (let y = top; y < 86; y++) for (let x = x0; x <= x1; x++) { if (y > tail(x)) continue; const bord = x < x0 + 3 || x > x1 - 3 || y > tail(x) - 3 || y < top + 2; sh.set(x, y, bord ? 2 : 1); }
-  horns(cx, 31, 'xl', (x, y) => sh.set(x, y, 3));
+  horns(cx, 33, 'xl', (x, y, ch) => sh.set(x, y, ch === 'f' || ch === 'F' ? 4 : 3));
   const fold = (x, y) => { const v = cl((y - top) / 14, 0, 1), lean = y > 60 ? -(y - 60) * 0.25 : 0;
     return (1 - v) * 0.8 * Math.cos(((x - 11) * 2 * Math.PI) / 8) + v * Math.sin(((x - x0 + lean) * 2 * Math.PI) / 13 + 1.2) + (x > x1 - 2 ? 0.3 : 0) - (x < x0 + 1 ? 0.4 : 0); };
-  cloth(img, sh, { 1: { R: BK, b: 2, min: 1, max: 3 }, 2: { R: CP, b: 2, min: 1, max: 3 }, 3: { R: CP, b: 2, min: 1, max: 3 } }, fold);
+  cloth(img, sh, { 1: { R: BK, b: 2, min: 1, max: 3 }, 2: { R: CP, b: 2, min: 1, max: 3 }, 3: { R: CP, b: 2, min: 1, max: 3 }, 4: { R: CP, b: 3, min: 2, max: 4 } }, fold);
   shade(img, x0, 60, x1 - x0 + 1, 26, 1, (x, y) => sh.get(x, y) === 1 && H(x >> 1, y >> 2, 4) > 0.5);
   for (let x = x0 + 3; x < x1 - 2; x++) { const y = tail(x) - 4; if (sh.get(x, y) === 1 && H(x >> 1, 9, 2) > 0.45) img.px(x, y, RG[1]); }   // the hem weathered brown
   // bolt holes

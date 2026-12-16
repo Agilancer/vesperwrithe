@@ -114,17 +114,20 @@ export function shade(img, x, y, w, h, d = 1, test) { for (let j = 0; j < h; j++
 export function lichen(img, x, y, len, seed = 1) { for (let j = 0; j < len; j++) { if (H(j >> 1, seed, 3) > 0.78) continue; const X = x + (j > len * 0.55 ? 1 : 0); over(img, X, y + j, j < 2 ? RB[3] : RB[2]); } }
 
 // ---------------------------------------------------------------- Velscour's mark: two FLAME HORNS
-// two horns stand on their roots and curve in toward each other, tongues of flame licking up off their outer edges. Pixelled by hand at four sizes.
-const sym = (L) => L.map((r) => r + '.' + [...r].reverse().join(''));
+// drawn one way across the area (the floor kit's `horns`, the large kit's `flameHorns`): two horns sweep up and out from a boss, thin at the
+// tips and thick at the root, a flame rising between them clear of both. x horn, X the moonlit ridge of the east horn, f flame, F its lit core.
+// s and m are the floor kit's own grids (11 x 8, 15 x 11); l (19 x 15) and xl (25 x 18) are the same construction pixelled larger.
 export const HORNS = {
-  s: sym(['....X', '...XX', 'X.XX.', 'XXX..', 'XXX..', '.XX..', '.XXX.', '..XXX', '..XXX', '..XXX']),
-  m: sym(['.....X.', '....XX.', '...XX..', 'X..XX..', 'XXXXX..', '.XXX...', 'XXXX...', 'XXXX...', '.XXXX..', '.XXXXX.', '..XXXX.', '..XXXX.', '..XXXX.']),
-  l: sym(['.......X.', '......XX.', '.....XX..', '....XXX..', 'X...XXX..', 'XX.XXX...', '.XXXXX...', '.XXXX....', 'XXXXX....', 'XXXXX....', '.XXXX....', '.XXXXX...', '.XXXXXX..', '..XXXXXX.', '...XXXXX.', '...XXXXX.', '...XXXXX.']),
-  xl: sym(['..........X.', '.........XX.', '........XX..', '.......XXX..', '......XXX...', 'X.....XXX...', 'XX...XXX....', '.XX.XXXX....', '.XXXXXX.....', '..XXXXX.....', 'X.XXXX......', 'XXXXXX......', 'XXXXXX......', '.XXXXX......', '.XXXXXX.....',
-    '..XXXXXX....', '..XXXXXXX...', '...XXXXXXX..', '....XXXXXX..', '....XXXXXX..', '....XXXXXX..']),
+  s: ['x.........x', 'x....f....x', 'x...fFf...x', 'xx..fFf..xx', '.xx..f..xX.', '..xxx.xXx..', '...xxxXx...', '....xXx....'],
+  m: ['x.............x', 'x.............x', 'x......f......x', 'xx....fff....xx', '.x....fFf....X.', '.xx..ffFff..xX.', '..xx..fFf..xX..', '..xxx.....xXx..', '...xxxx.xxXx...', '....xxxxxXx....', '......xXx......'],
+  l: ['x.................X', 'x.................X', 'x........f........X', 'xx.......f.......xX', '.xx.....fFf.....xX.', '.xx.....fFf.....xX.', '.xx....ffFff....xX.', '..xx...ffFff...xX..',
+    '..xx...ffFff...xX..', '...xxx..fff..xXx...', '...xxx...f...xXx...', '....xxxx...xxXx....', '.....xxxx.xxXx.....', '......xxxxxXx......', '........xXx........'],
+  xl: ['x.......................X', 'x.......................X', 'x...........f...........X', 'xx..........f..........xX', 'xx.........fFf.........xX', '.xx........fFf........xX.', '.xx.......ffFff.......xX.',
+    '.xxx......ffFff......xXx.', '..xxx....fffFfff....xXx..', '..xxx....fffFfff....xXx..', '...xxx...fffFfff...xXx...', '...xxxx...ffFff...xxXx...', '....xxxx...fff...xxXx....', '.....xxxx...f...xxXx.....',
+    '......xxxxx...xxxXx......', '.......xxxxx.xxxXx.......', '.........xxxxxXx.........', '...........xXx...........'],
 };
-// put(x, y) for every cell of the mark at size sz, centred on cx with its top at y
-export function horns(cx, y, sz, put) { const g = HORNS[sz], w = g[0].length, x0 = cx - (w >> 1); g.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] === 'X') put(x0 + i, y + j, i, j); }); return { w, h: g.length }; }
+// put(x, y, ch) for every cell of the mark at size sz (ch: x horn, X lit ridge, f flame, F flame core), centred on cx with its top at y
+export function horns(cx, y, sz, put) { const g = HORNS[sz], w = g[0].length, x0 = cx - (w >> 1); g.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] !== '.') put(x0 + i, y + j, row[i]); }); return { w, h: g.length }; }
 export const hornsSize = (sz) => ({ w: HORNS[sz][0].length, h: HORNS[sz].length });
 
 // ---------------------------------------------------------------- cloth

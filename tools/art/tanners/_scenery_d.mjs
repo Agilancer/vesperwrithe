@@ -1,4 +1,4 @@
-// Tanners' Steps scenery, FLOOR builder, part D: bark, the Watch and the terrace (a handcart of bark, a bark quern, a stook of sumac,
+// Tanners' Steps scenery, FLOOR builder, part D: bark, the Watch and the terrace (a handcart of bark, a bark quern, a sack of sumac,
 // a Lantern Watch post lamp, the Watch's curfew board, a terrace-edge rail). Roster: _scenery_a.mjs.
 import { mk, item, shape, bx, cy, cH, ba, fl, post, beam, boards, pole, cord, strap, nail, stone, run, crust, shade, tide, vessel, skein, wheel, fire,
   H, cl, idx, up, dn, Img, WD, EA, BK, I, ST, LS, HL, CP, CPP, GL, PO, GD, GR, LM, CRM, DP, FL, WT, MS, BZ, FC, GB, BN, RB, RG, DT, BT, CU, HLM, LT, VG } from './_scenery_kit.mjs';
@@ -46,20 +46,34 @@ const barkQuern = () => mk(42, 36, (img) => {
   pole(img, 9, 12, 4, 22, WD, 2, 3); for (let y = 23; y < 29; y += 2) img.px(5, y, BZ[3]);
   return []; });
 
-// ---------------------------------------------------------------- sf_sumac_stook
-// a bundle of sumac: stems from a butt at the floor to a crown, the upper two thirds clothed in dried leaflet clusters
-function bundle(img, bx0, by, tx, ty, seed) { const n = 4, L = [EA[1], BT[1], BT[2], RB[2], RB[3], LT[3]];
-  for (let k = 0; k < n; k++) pole(img, bx0 + k * 2 - 3, by, tx + k - 2, ty + 4, k % 2 ? WD : BK, 2, 1);
-  for (let s = 0; s < 26; s++) { const u = H(s, seed, 1) * 0.7, x = Math.round(tx + (bx0 - tx) * u * 0.5 + (H(s, seed, 2) - 0.5) * 11 * (1 - u * 0.7)), y = Math.round(ty + (by - ty) * u * 0.62);
-    const t = 1 + (H(s, seed, 3) > 0.5 ? 1 : 0) + (H(s, seed, 4) > 0.8 ? 1 : 0) + (u < 0.35 && x > tx ? 1 : 0), w = 3 + (s % 2);
-    for (let i = 0; i < w; i++) { img.px(x + i, y, L[cl(t + (i === w - 1 ? 1 : 0), 0, 5)]); img.px(x + i, y + 1, L[cl(t - 1, 0, 5)]); } img.px(x + 1, y - 1, L[cl(t + 1, 0, 5)]); if (s % 7 === 3) { img.px(x, y, CP[1]); img.px(x + 1, y, CP[1]); } } }
-const sumacStook = () => mk(36, 44, (img) => {
-  // three bundles leaned together into a stook, butts spread on the floor, crowns meeting; withy ties round each
-  bundle(img, 8, 43, 15, 3, 1); bundle(img, 28, 43, 20, 4, 2); bundle(img, 18, 43, 17, 2, 3);
-  for (const [x, y, w] of [[10, 26, 7], [21, 27, 7], [15, 25, 6]]) for (let i = 0; i < w; i++) { img.px(x + i, y, RB[i > w - 3 ? 3 : 2]); }
-  // a shallow wooden scoop of crushed leaf on the floor beside it
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 9 - (j === 3 ? 2 : 0); i++) img.px(26 + i + (j === 3 ? 1 : 0), 40 + j, WD[j === 0 ? 3 : i > 6 ? 2 : 1]);
-  for (let i = 0; i < 7; i++) img.px(27 + i, 39, i % 3 === 0 ? CP[0] : LT[2]); img.px(29, 38, LT[3]); img.px(30, 38, LT[2]);
+// ---------------------------------------------------------------- sf_sumac_sack
+// an open hessian sack of crushed sumac leaf: the mouth rolled down into a fat collar, the rust-brown leaf heaped above it, a scoop
+// stuck in, a seam up its side, a merchant's mark stencilled on its belly, a little spilled at its foot
+const sumacSack = () => mk(44, 37, (img) => {
+  // the sack: full and sagging, ears at its bottom corners
+  shape(img, (s) => s.poly([[3, 36], [4, 33], [5, 24], [7, 15], [8, 12], [29, 12], [31, 16], [32, 25], [33, 33], [34, 36]], 1), { 1: ba([FC[0], FC[1], FC[2], FC[3], FC[3]], 2) });
+  for (const [x, y] of [[2, 35], [3, 34], [34, 35], [35, 34]]) img.px(x, y, FC[x > 20 ? 2 : 1]);
+  for (let x = 4; x < 34; x++) img.px(x, 36, FC[x > 28 ? 1 : 0]);
+  // creases falling from the collar, the side seam, a crease where it sags on the floor
+  for (const [x0, y0, x1, y1] of [[12, 15, 9, 27], [24, 15, 27, 24], [18, 16, 17, 21]]) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let t = 0; t <= n; t++) { const x = Math.round(x0 + (x1 - x0) * t / n), y = Math.round(y0 + (y1 - y0) * t / n); if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), 1)); if (img.a(x + 1, y)) img.px(x + 1, y, up(img.get(x + 1, y), 1)); } }
+  for (let y = 16; y < 34; y++) if (y % 2 === 0) img.px(30 + (y > 27 ? 1 : 0), y, dn(img.get(30 + (y > 27 ? 1 : 0), y), 1));
+  for (const [x0, x1, y] of [[7, 13, 33], [12, 18, 32], [22, 27, 33]]) for (let x = x0; x < x1; x++) img.px(x, y, dn(img.get(x, y), 1));
+  // a merchant's mark stencilled on its belly in lamp-black: a staff with a four-head and a forked foot
+  { const K = (x, y) => img.px(x, y, dn(img.get(x, y), 2)); for (let y = 19; y < 29; y++) K(18, y); for (let t = 1; t < 5; t++) K(18 - t, 19 + t); for (let x = 14; x < 21; x++) if (x !== 18) K(x, 24);
+    K(17, 29); K(16, 30); K(19, 29); K(20, 30); }
+  // the crushed leaf heaped in the mouth: rust-brown, clotted into small lumps, lit on its right
+  shape(img, (s) => s.ell(18.5, 11, 11, 5.5, 1), { 1: ba(BT, 2) });
+  for (const [x, y, w, c] of [[11, 9, 3, 1], [16, 7, 2, 1], [22, 8, 3, 1], [13, 12, 2, 1], [25, 11, 2, 1], [19, 10, 3, 4], [24, 7, 2, 4], [14, 8, 2, 3], [27, 9, 2, 4]]) for (let i = 0; i < w; i++) if (img.a(x + i, y)) img.px(x + i, y, BT[c]);
+  // the collar: the mouth rolled down into a fat hessian roll, round in section
+  shape(img, (s) => { s.rect(6, 12, 26, 4, 1); s.rect(5, 13, 1, 2, 1); s.rect(32, 13, 1, 2, 1); }, { 1: cH(FC, 1) });
+  for (let x = 7; x < 31; x += 4) { img.px(x, 13, dn(img.get(x, 13), 1)); img.px(x + 1, 14, dn(img.get(x + 1, 14), 1)); }
+  for (let x = 6; x < 32; x++) if (img.a(x, 16)) img.px(x, 16, dn(img.get(x, 16), 2));
+  // a wooden scoop stuck in the heap, its handle up to the right
+  pole(img, 21, 8, 29, 1, WD, 3, 2); for (let i = 0; i < 4; i++) img.px(19 + i, 9, WD[i > 2 ? 4 : 3]); img.px(19, 10, WD[2]); img.px(20, 10, WD[2]); img.px(21, 10, WD[3]);
+  // a little spilled at its foot: a low drift of the same leaf
+  shape(img, (s) => s.poly([[33, 36], [35, 33], [38, 32], [41, 34], [42, 36]], 1), { 1: ba(BT, 2) });
+  for (const [x, y, c] of [[36, 34, 1], [39, 33, 4], [40, 35, 1]]) { img.px(x, y, BT[c]); img.px(x + 1, y, BT[c]); }
   return []; });
 
 // ---------------------------------------------------------------- sf_watch_lantern
@@ -117,7 +131,7 @@ const terraceRail = () => mk(72, 40, (img) => {
 export const ITEMS = [
   item('sf_bark_cart', 'A handcart of oak bark: a plank bed with a stake rack and two rails, heaped high with curled bark slabs (grey fissured outside, tan inside) poking through the stakes, a spoked wheel 28 across, shafts to the right, a prop leg; 48 high', barkCart),
   item('sf_bark_quern', 'A bark quern: a granite bedstone and runner (pecked dressing, a grinding seam) on a squared oak stand, top 32, bark in the eye, a handle peg, a spout down to a tray of ground bark on the floor', barkQuern),
-  item('sf_sumac_stook', 'A stook of sumac drying: three bundles of leafy branches (dull red-brown leaflet clusters, withy ties) leaned together, 42 high, a wooden scoop of crushed leaf on the floor', sumacStook),
+  item('sf_sumac_sack', "An open hessian sack of crushed sumac leaf (32 high): the mouth rolled down into a fat collar, the rust-brown leaf heaped in it with a wooden scoop stuck in, a side seam, a merchant's mark stencilled in lamp-black, a drift spilled at its foot", sumacSack),
   item('sf_watch_lantern', 'A Lantern Watch post lamp: a tarred post with two oxblood bands and a tether ring on a dressed stone foot, a gallows arm and brace at 107, a broad-hooded iron lantern with dim horn panes on a short chain, its lowest edge at 88 (flames)', watchLantern),
   item('sf_curfew_board', "The Watch's curfew board: a black board with an oxblood frame under a gable hood on a tarred post (top 83, board centre at 60), painted in dull lime with the Watch's lantern, the curfew bell and nine hour strokes, a Quiet Watch chalk cross scrawled over it", curfewBoard),
   item('sf_terrace_rail', 'A terrace-edge rail: a course of dressed rubble coping, three iron standards leaded in, a lower bar and a round rail at 37 with scrolled ends, a dull woad rag hung over it to dry, rust runs down the coping', terraceRail),

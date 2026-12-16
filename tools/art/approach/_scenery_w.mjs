@@ -57,13 +57,13 @@ const hornShield = () => mk(32, 46, (img) => {
   strand(img, [[8, y0], [10, 10], [13.5, 5]], 2, 2, WD, 1); strand(img, [[22, y0], [20, 10], [16, 5]], 2, 2, WD, 2);
   spikeHead(img, 13, 2, I, 2);
   // the face: curved across (dark west band, lit east band), paint over the boards, the iron binding round it
-  const dev = new Set(); horns(cx, y0 + 3, 'm', (x, y) => dev.add(y * 64 + x));
+  const dev = new Map(); horns(cx, y0 + 4, 'm', (x, y, ch) => dev.set(y * 64 + x, ch));
   const chips = new Set(); for (const [x, y] of [[5, 21], [5, 22], [5, 23], [6, 22], [6, 31], [7, 32], [7, 33], [8, 33], [13, 39], [14, 39], [14, 40], [15, 40], [16, 40], [25, 20], [25, 21], [24, 21], [10, 16], [11, 16], [10, 17], [22, 36], [21, 37], [22, 37]]) chips.add(y * 64 + x);
   for (let y = y0; y <= y1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { if (!inS(x, y)) continue; const edge = !inS(x - 1, y) || !inS(x + 1, y) || !inS(x, y - 1) || !inS(x, y + 1);
     const u = (x - x0 + 0.5) / W, cur = u < 0.17 ? -1 : u > 0.8 ? 1 : 0;
     if (edge) { const top = !inS(x, y - 1), east = !inS(x + 1, y), cut = hacked(x - 1, y) || hacked(x, y - 1); img.px(x, y, cut ? WD[3] : I[top ? (u > 0.55 ? 4 : 3) : east ? 3 : 1]); continue; }
     if (chips.has(y * 64 + x)) { img.px(x, y, WD[cl(2 + cur, 1, 3)]); continue; }
-    if (dev.has(y * 64 + x)) { img.px(x, y, BK[cl(1 + cur, 0, 2)]); continue; }
+    if (dev.has(y * 64 + x)) { const ch = dev.get(y * 64 + x); img.px(x, y, ch === 'f' || ch === 'F' ? BK[cl(2 + cur + (ch === 'F' ? 1 : 0), 1, 3)] : BK[cl(1 + cur + (ch === 'X' ? 1 : 0), 0, 2)]); continue; }
     img.px(x, y, CP[cl(2 + cur, 1, 3)]); }
   // the hacked corner: raw boards along the cut, a splinter or two
   for (let k = 0; k < 5; k++) { const X = x0 + 4 - k, Y = y0 + Math.round(k * 0.85); if (inS(X + 1, Y)) img.px(X + 1, Y, WD[2]); }
@@ -93,10 +93,10 @@ const bannerRod = () => mk(42, 72, (img) => {
     if (y < body) { sh.set(x, y, y >= body - 2 ? 2 : 1); continue; }
     const t = at(x, y); if (!t) continue; if (t.c0 > 27 && t.v > 0.32 && t.v < 0.5 && x + 0.5 > t.c) continue;   // a tear in the east tongue
     sh.set(x, y, Math.abs(x + 0.5 - t.c) > t.hw - 1 || t.v > 0.82 ? 2 : 1); }
-  horns(20, 13, 'l', (x, y) => sh.set(x, y, 3));
+  horns(20, 14, 'l', (x, y, ch) => sh.set(x, y, ch === 'f' || ch === 'F' ? 4 : 3));
   const fold = (x, y) => { const m = cl((y - top) / 12, 0, 1), mm = m * m * (3 - 2 * m), lean = y > body ? -(y - body) * 0.3 : 0;
     let f = (1 - mm) * 0.9 * Math.cos(((x - rings[0]) * 2 * Math.PI) / 5) + mm * Math.sin(((x - xl + lean) * 2 * Math.PI) / 9 + 0.9); if (x <= xl) f -= 0.5; if (x >= xr) f += 0.3; return f; };
-  cloth(img, sh, { 1: { R: CP, b: 2, min: 1, max: 3 }, 2: { R: BK, b: 1, min: 0, max: 2 }, 3: { R: BK, b: 1, min: 0, max: 1 } }, fold);
+  cloth(img, sh, { 1: { R: CP, b: 2, min: 1, max: 3 }, 2: { R: BK, b: 1, min: 0, max: 2 }, 3: { R: BK, b: 1, min: 0, max: 1 }, 4: { R: BK, b: 2, min: 2, max: 3 } }, fold);
   // weather: damp in the cloth over the hem, a bolt hole with frayed lips
   shade(img, xl, body - 8, xr - xl + 1, 6, 1, (x, y) => sh.get(x, y) === 1 && H(x >> 1, y >> 1, 17) > 0.62);
   for (const [x, y, c] of [[27, 34, OL], [28, 34, OL], [27, 35, OL], [28, 35, BK[0]], [26, 36, CP[3]], [29, 33, CP[3]], [26, 35, CP[1]]]) img.px(x, y, c);
@@ -181,7 +181,7 @@ const gateNotice = () => mk(48, 58, (img) => {
   // iron straps top and bottom with bolts
   for (const y of [9, 51]) { for (let x = 4; x <= 43; x++) { img.px(x, y, I[x > 30 ? 4 : 3]); img.px(x, y + 1, I[1]); } for (let x = 7; x <= 40; x += 8) bolt(img, x, y, I, 3); }
   // the red horns, brushed on
-  horns(24, 13, 'm', (x, y) => img.px(x, y, CP[(x + y) % 5 === 0 ? 2 : x > 26 ? 3 : 2]));
+  horns(24, 14, 'm', (x, y, ch) => img.px(x, y, ch === 'f' || ch === 'F' ? CP[ch === 'F' ? 4 : 3] : CP[ch === 'X' ? 3 : 2]));
   // the edict: parchment nailed at its head, lines of hand, its foot curling up; the seal and its tails
   for (let y = 28; y <= 47; y++) for (let x = 7; x <= 27; x++) { if (y === 47 && x > 24) continue; if (y === 46 && x > 26) continue; const curl = x > 22 && y > 44 && x - 22 > 47 - y;
     let c = curl ? CR[2] : (H(x >> 2, y >> 2, 4) > 0.8 ? CR[2] : CR[3]); if (x === 27 || y === 28) c = CR[4]; if (x === 7) c = CR[2]; img.px(x, y, c); }

@@ -129,6 +129,9 @@ export function castleSil(S, cx, yb, s = 1, o = {}) { const v = o.v ?? 1, vb = o
     else if (p.k === 'arcade') { S.rect(cx + p.x0, yb - p.y - 3 * s, cx + p.x1, yb - p.y, val); } } }
 // shaded: each part in its own value bands (round drums by column, flat fronts with a lit right edge, caps lit on the right half), string courses, slits, the belfry open
 export function castle(B, cx, yb, s = 1, o = {}) { const R = o.R ?? BS, t0 = o.t ?? 2.2, lights = [], dark = Dp[0];
+  // the crag it stands on (default on): a basalt massif under the curtain falling away steeply at both ends, so the castle never sits on a cloud
+  if (o.crag !== false) { const hw0 = 196 * s + 6, J = (x) => Math.round(3 * (pn(x, 16, (o.seed ?? 1) + 40) - 0.5));
+    cragMasses(B, [{ x0: Math.round(cx - hw0 - 60), x1: Math.round(cx + hw0 + 60), top: (x) => yb - 3 + Math.round(Math.max(0, Math.abs(wrapd(x, cx)) - hw0 + 14) * 1.3) + J(x), step: 4, cleft: false, t: -0.5 }], B.h, { seed: (o.seed ?? 1) + 50, w: [Math.max(3, Math.round(9 * s)), Math.max(5, Math.round(15 * s))], soft: true, jmin: 5, jmax: 14 }); }
   for (const p of castleParts(s)) { const tb = t0 - (p.back ? 0.8 : 0);
     if (p.k === 'tower') { const x0 = Math.round(cx + p.x - p.w / 2), yt = Math.round(yb - p.h), xc = cx + p.x;
       for (let y = yt; y < yb + 4; y++) for (let x = x0; x < x0 + p.w; x++) { const u = (x - x0 + 0.5) / p.w; let v = p.round ? tb + (u < 0.22 ? -1 : u < 0.55 ? 0 : u < 0.84 ? 0.9 : 1.6) : tb + (x >= x0 + p.w - Math.max(2, Math.round(2 * s)) ? 1.1 : x === x0 ? -1 : 0);
