@@ -12,7 +12,7 @@
 //   <kind>_boxes    (3x) every frame of every clip that strikes, shoots or throws, original over revised, with the
 //                   origin (gold), the body box w x h (green), the blow's box (red) and an event's point (cyan)
 //   <kind>_clips    (2x) every clip frame by frame, original over revised, each frame moved on by the root motion
-//                   the clip has carried it (adv), over a ruler: a planted foot must not creep along it
+//                   the clip has carried it (adv, or speed x dur), over a ruler: a planted foot must not creep along it
 // and with more than one kind, group_lineup: Straker and every kind's revised idle on one ground line, over the hall
 import fs from 'node:fs';
 import path from 'node:path';
@@ -125,14 +125,14 @@ for (const kind of kinds) {
   {
     const S = 2, rows = [];
     for (const an of Object.keys(now.clips)) { if (old && old.clips[an]) rows.push(['ORIG ' + an, old.clips[an]]); rows.push(['NEW ' + an, now.clips[an]]); }
-    const lay = rows.map(([t, c]) => { let go = 0; const at = c.fr.map((_, i) => { const g = go; go += (c.adv && c.adv[i]) || 0; return g; }); const lw = Math.max(...c.fr.map((f) => f.ox)), rw = Math.max(...c.fr.map((f, i) => f.img.w - f.ox + at[i])), up = Math.max(...c.fr.map((f) => f.oy)), dn = Math.max(4, ...c.fr.map((f) => f.img.h - f.oy)); return { t, c, at, lw, cw: lw + rw + 6, up, h: up + dn + 16 }; });
+    const lay = rows.map(([t, c]) => { let go = 0; const at = c.fr.map((_, i) => { const g = go; go += c.adv ? c.adv[i] || 0 : (c.speed || 0) * (c.dur[i] || 0); return g; }); const lw = Math.max(...c.fr.map((f) => f.ox)), rw = Math.max(...c.fr.map((f, i) => f.img.w - f.ox + at[i])), up = Math.max(...c.fr.map((f) => f.oy)), dn = Math.max(4, ...c.fr.map((f) => f.img.h - f.oy)); return { t, c, at, lw, cw: lw + rw + 6, up, h: up + dn + 16 }; });
     const perRow = (l) => Math.max(1, Math.min(l.c.fr.length, Math.floor(1100 / l.cw)));
     const W = Math.max(...lay.map((l) => perRow(l) * l.cw + 8)), H = lay.reduce((a, l) => a + l.h * Math.ceil(l.c.fr.length / perRow(l)), 0);
     const img = new Img(W, H); img.rect(0, 0, W, H, C('#2b2840')); let y = 0;
     for (const l of lay) {
       const n = perRow(l);
       for (let r = 0; r < Math.ceil(l.c.fr.length / n); r++) {
-        const fy = y + l.up + 2; if (r === 0) label(img, 2, y + 1, l.t + (l.c.adv ? ' ADV ' + l.c.adv.join(' ') : ''), TXT);
+        const fy = y + l.up + 2; if (r === 0) label(img, 2, y + 1, l.t + (l.c.adv ? ' ADV ' + l.c.adv.join(' ') : l.c.speed ? ' SPEED ' + +l.c.speed.toFixed(3) : ''), TXT);
         for (let x = 0; x < W; x++) img.px(x, fy, x % 8 === 0 ? C('#8a7fae') : x % 2 === 0 ? C('#4a4466') : 0);
         for (let i = r * n; i < Math.min(l.c.fr.length, (r + 1) * n); i++) { const x0 = 4 + (i - r * n) * l.cw, ox = x0 + l.lw + Math.round(l.at[i]); img.vline(x0 + l.lw, fy + 1, fy + 3, GOLD); put(img, l.c.fr[i], ox, fy); label(img, x0, fy + 6, `${i}:${l.c.dur[i]}${l.c.hit && l.c.hit[i] ? ' H' : ''}${l.c.ev && l.c.ev[i] ? ' ' + l.c.ev[i] : ''}`, DIM); }
         y += l.h;
