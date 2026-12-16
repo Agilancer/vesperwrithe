@@ -7,28 +7,20 @@ import { dressMarket } from './_market.mjs';
 // of General Varkoth's Iron Ward (grey and gold) who plants the standard and rallies the Ward round it, a lich in robes
 // and rot who floats above the ground, the black knight with a great axe, the Chain Duke's champion with ball and
 // chain, and the skull knights of the Ossuary Guard in white plate.
-import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, gait, add, ball, glow, seg, band, metal, solid, R, D2R, VOID } from './_phobos.mjs';
+import { PH, ENV, HERO, Z, W, hipH, headPal, bakeFamily, add, ball, glow, seg, metal, solid, R, VOID } from './_phobos.mjs';
 import { soldier, LIVERY } from './soldiery.mjs';
 import * as M from './_moves.mjs';
 import { Img } from '../px.mjs';
 import { bakeFamily as bakePlate } from './_garrison.mjs';
+import { kind as knightcaptain } from './_knightcaptain.mjs';
+import { kind as blackknight } from './_blackknight.mjs';
 
 const P = (st, d) => ({ ...st, ...d }), GOLD = ENV.gold;
 const h0 = (b, k = 0.96) => -hipH(b, k);
-// a charge: head down, the weapon levelled ahead, long fast strides; every frame strikes
-const charge = (b, st, o = {}) => { const g = gait(b, { stride: o.stride ?? 22, n: 8, dur: 3, lift: 5, bob: 1.6, lean: 18, cape: 34, bend: 0.92,
-  pose: (p, i, sw) => ({ ...st, ...p, hn: o.hn || [12, 4], w: o.w ?? 6, cape: 30 }) });
-  return { ...g, frames: g.frames.map(([d, p]) => [d, p, { hit: true }]) }; };
 const plate = (R0, o = {}) => ({ chest: { R: R0, d: o.d }, greave: R0, kneeCop: true, glove: R0, armMetal: true, arm: R0, boot: R0, bootKind: 'sabaton', bootTop: 0.4 });
 
 export const DEFS = (() => {
   const D = {};
-  // ---- the knight-captain: blood-red tabard over plate, a great helm crested red, the two-handed sword
-  { const L = soldier({ livery: 'blood', head: 'greathelm', build: 'knight', metal: PH.plate, wpn: W.great({ len: 44 }), greave: true, tab: 15, cloak: { R: PH.blood, len: 30, inner: PH.blood[1] }, more: plate(PH.plate) });
-    const b = L.b, st = { hip: [0, h0(b)], lean: 4, fn: [6, 0], ff: [-7, 0], hn: [7, 8], w: 60, grip2: true, cape: 6 };
-    D.knightcaptain = { look: L, anims: { idle: M.idle(st), walk: M.walk(b, st, { stride: 13, dur: 6 }), attack: M.chop(st, { hold: 14, heave: 1.2 }),
-      charge: charge(b, { ...st, grip2: true }, { hn: [11, 6], w: 4 }), brace: { frames: [[14, P(st, { hip: [-2, st.hip[1] + 3], lean: 12, fn: [8, 0], ff: [-10, 0], hn: [9, 6], w: 6 }), { tell: 1 }]] },
-      hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the duellist duke: a slashed doublet in violet and gold, a coronet, rapier and main-gauche, a short black cloak
   { const L = soldier({ head: 'duke', build: 'man', wpn: W.rapier({ len: 40, guard: GOLD }), wpnF: W.dagger({ len: 13, guard: GOLD }), pauldron: false, mailArms: false, glove: PH.leather,
       more: { tabard: null, torso: { R: PH.violet, i: 2 }, arm: PH.violet, armI: 2, collar: PH.bone, sash: GOLD, cuff: PH.bone, leg: PH.black, boot: PH.black, bootKind: 'boot', bootTop: 0.7,
@@ -83,12 +75,6 @@ export const DEFS = (() => {
       hurt: M.hurt(st), death: { frames: [[6, P(st, { lean: -12, hn: [2, -4], hf: [0, -4] })], [8, P(st, { hip: [0, h0(b) + 8], lean: 4, fn: [4, 0, 'tip'], ff: [-4, 0, 'tip'], hn: [8, 10], hf: [6, 12], gone: true, cape: 6 })],
         [10, P(st, { hip: [0, h0(b) + 18], lean: 8, fn: [5, 0, 'tip'], ff: [-5, 0, 'tip'], hn: [9, 6], hf: [7, 8], gone: true, nod: 3, cape: -4 })], [16, P(st, { hip: [0, h0(b) + 24], lean: 30, fn: [5, 0, 'tip'], ff: [-6, 0, 'tip'], hn: [10, 3], hf: [8, 4], gone: true, nod: 4, cape: -20 })],
         [5, P(st, { hip: [0, h0(b) + 24], lean: 30, fn: [5, 0, 'tip'], ff: [-6, 0, 'tip'], hn: [10, 3], hf: [8, 4], gone: true, nod: 4, cape: -20, dissolve: 0.35 })], [5, P(st, { hip: [0, h0(b) + 24], lean: 30, fn: [5, 0, 'tip'], ff: [-6, 0, 'tip'], hn: [10, 3], hf: [8, 4], gone: true, nod: 4, cape: -20, dissolve: 0.7 })]] } } }; }
-  // ---- the black knight: black plate, a horned helm, the great axe brought over the top with both hands
-  { const L = soldier({ head: 'horned', build: 'knight', metal: PH.black, wpn: W.axe({ len: 42, bh: 12, spike: true }), greave: true, tab: 0, cloak: { R: PH.black, len: 34, inner: PH.blood[1] }, more: { ...plate(PH.black), tabard: null } });
-    const b = L.b, st = { hip: [0, h0(b)], lean: 5, fn: [6, 0], ff: [-7, 0], hn: [6, 7], w: 70, grip2: true, cape: 6 };
-    D.blackknight = { look: L, anims: { idle: M.idle(st, { d: 16, d2: 10 }), walk: M.walk(b, st, { stride: 12, dur: 7 }), attack: M.chop(st, { hold: 16, heave: 1.3 }),
-      charge: charge(b, st, { hn: [10, 5], w: 30 }), brace: { frames: [[14, P(st, { hip: [-2, st.hip[1] + 3], lean: 14, fn: [8, 0], ff: [-10, 0], hn: [9, 5], w: 30 }), { tell: 1 }]] },
-      hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the Chain Duke's champion: a huge bare-armed man in a mail shirt, the ochre sash, an iron ball on a chain
   { const L = soldier({ head: 'kettle', build: 'big', metal: ENV.iron, wpn: W.chain({ len: 30, ball: 4.5 }), mailArms: false, pauldron: false, glove: PH.leather,
       more: { tabard: null, torso: { R: ENV.iron, i: 2 }, sash: PH.ochre, arm: HERO.skin, sleeve: 'short', belly: 3, leg: PH.leather, bootKind: 'boot', bootTop: 0.6 } });
@@ -106,9 +92,9 @@ export const DEFS = (() => {
     D.skullknight = { look: L, anims: { idle: M.idle(st), walk: M.walk(b, st, { stride: 12, dur: 6 }), attack: M.swing(st, { hold: 10 }),
       block: { frames: [[6, P(st, { hf: [12, 4], lean: 8, hip: [1, st.hip[1] + 2], fn: [8, 0], ff: [-8, 0] })]], loop: true }, hurt: M.hurt(st), death: M.death(b, st) } }; }
   for (const id of ["chainchampion"]) dressMarket(D[id].look, id);
-  for (const id of ["knightcaptain","standardbearer","lich"]) ward(D[id].look,id);
+  for (const id of ["standardbearer","lich"]) ward(D[id].look,id);
   for (const id of ["skullknight"]) dressWharf(D[id].look,id);
-  for(const id of ['blackknight','duellistduke']) dressCourt(D[id].look,id);
+  for(const id of ['duellistduke']) dressCourt(D[id].look,id);
   return D;
 })();
 function mid2(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
@@ -118,6 +104,8 @@ function mid2(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
 // ({ tell: 1 }, { shake: 1 }...), a missile's point is `rel` (the frame option `rel: [x, y]`), the walk's pace is
 // `speed` (root motion `adv` may be used to plant the feet, but is not kept), and there is no `pt`.
 export const PLATE = {};
+PLATE.knightcaptain = knightcaptain();
+PLATE.blackknight = blackknight();
 function bakePlated(atlas, meta) {
   if (!Object.keys(PLATE).length) return;
   const r = bakePlate('lo', PLATE, atlas);
@@ -139,5 +127,5 @@ export function bake() {
     // the lich's bolt: a skull in grave-light
     shots.skull = []; for (let i = 0; i < 4; i++) { const L = new Img(30, 22); glow(L, [12, 11], 7 + (i & 1), PH.necro, { min: 1 }); ball(L, [18, 10], 4.4, PH.bone, { min: 1 }); L.rect(17, 10, 2, 2, VOID); L.rect(20, 10, 1, 2, VOID); L.hline(16, 20, 14, PH.bone[2]); L.outline(VOID, { only: (x) => x > 13 }); atlas.add('lo_skull_' + i, L, { ox: 18, oy: 11 }); shots.skull.push('lo_skull_' + i); }
     meta.shots = shots;
-  });
+  }, 1536);   // the plate lords are big: a narrower sheet keeps it under 2048 on a side
 }

@@ -235,24 +235,29 @@ export function setts(P, x0 = 0, x1 = P.W, o = {}) {
 // Clay is laid as pantiles (pantiles()), not as slates in a clay colour, which read as brick.
 const MOSS = [['...xxxx...', '.xxxxxxxx.', 'xxxxxxxxxxx', '.xxxxxxxxx.'], ['..xxx....', '.xxxxxx..', 'xxxxxxxxx', 'xxxxxxxx.', '..xxxx...'], ['.xxxxx.', 'xxxxxxx', '.xxxxx.'], ['....xx....', '..xxxxxx..', '.xxxxxxxxx', 'xxxxxxxxxxx', '.xxxxxxxxx.']].map((rows) => ({ rows, w: Math.max(...rows.map((r) => r.length)), h: rows.length }));
 // Clay pantiles: each tile an S in section, so they lie in columns up the roof (a tile laps the one beside it, not the
-// joint below, as slates and bricks do). Across a tile, an S: the trough, the roll's west flank turned from the moon,
-// its east flank lit; no seam drawn between tiles (a seam ruled up the roof reads as brick). Each course ends in a
-// scalloped nose, the rolls' lips lit and the troughs' set back in shade, and the course above casts a line of shadow
-// across the next, so the courses read and not only the columns. A column's width (7..9) holds all the way up; a course now and then slips a
-// px sideways, a tile here and there is a shade off, and the upper courses are a step lighter.
+// joint below, as slates and bricks do). Across a tile: the trough, the roll's west flank turned from the moon, its east
+// flank lit, the whole exposed height, so the rolls line up as ribs; no seam is drawn between tiles (a seam ruled up the
+// roof reads as brick). The course above casts its shadow across the rolls under it, so the courses read too, and the
+// troughs run on under it; each roll's lip is lit. A column's width (7..9) holds all the way up; a course now and then
+// slips a px sideways, about one tile in eight is a shade off, and the upper courses lighten tile by tile.
 function pantiles(img, x, y, w, h, R, o, seed) {
   const ch = 5, top = R.length - 1, cols = [];
   for (let a = -((seed * 3) % 8), n = 0; a < w + 10; n++) { const sw = 7 + Math.floor(hash(n, seed, 61) * 3); cols.push([a, sw, n]); a += sw; }
   const at = (k, c) => { const sh = hash(c, seed, 62) > 0.78 ? 1 : 0; for (const [a, sw, n] of cols) if (k - sh < a + sw) return [n, k - sh - a, sw]; return [0, 0, 8]; };
-  const base = (n, c, j) => { const hv = hash(n, c, seed + 63); return (j < h * 0.34 ? 3 : 2) + (hv > 0.96 ? -1 : hv < 0.03 ? 1 : 0); };
+  // the upper courses lighter by the tile, not by a ruled line: across a band each tile is lighter the more likely
+  // the higher its course; about one tile in eight is a shade off, either way
+  const base = (n, c) => { const hv = hash(n, c, seed + 63), jc = (c * ch + ch / 2) / h, p = Math.max(0, Math.min(1, (0.46 - jc) / 0.24));
+    return 2 + (hash(n, c, seed + 64) < p ? 1 : 0) + (hv > 0.93 ? -1 : hv < 0.05 ? 1 : 0); };
   for (let j = 0; j < h; j++) {
     const yy = y - h + j, c = Math.floor(j / ch), lj = j % ch, inset = o.hip ? Math.round((1 - j / h) * o.hip) : 0;
     for (let k = inset; k < w - inset; k++) {
-      const [n, lk, sw] = at(k, c), u = lk / (sw - 1), crest = u > 0.4 && u < 0.85; let t = base(n, c, j);
-      if (lj === 0) t = 1;
-      else if (lj === ch - 1) t = crest ? t + 1 : t - 1;
+      // ribs: the west flank in shade and the east flank lit the whole exposed height, so they line up course on
+      // course; under the course above, its shadow lies across the rolls only (the troughs run on); the nose's lip lit
+      const [n, lk, sw] = at(k, c), u = lk / (sw - 1), roll = u > 0.2 && u < 0.92; let t = base(n, c);
+      if (lj === 0) t = roll ? t - 1 : t;
       else if (u > 0.2 && u <= 0.42) t -= 1;
-      else if (u > 0.62 && u < 0.92 && lj < 3) t += 1;
+      else if (u > 0.62 && u < 0.92) t += 1;
+      else if (lj === ch - 1 && u > 0.42) t += 1;
       if (hash(n, c, seed + 53) > 0.996 && j > h * 0.2 && lj > 0 && lj < ch - 1) { img.px(x + k, yy, lj === 2 ? W[1] : idx(R, 0)); continue; }
       img.px(x + k, yy, idx(R, Math.max(1, Math.min(t, top))));
     }

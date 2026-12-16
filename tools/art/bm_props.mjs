@@ -58,9 +58,9 @@ export function cart(img, x, y0, o = {}) {
   if (!o.flat) { for (let k = 6; k < w - 4; k += 14) { post(img, x + k, bed - 14, 3, 14, 2); } beam(img, x + 2, bed - 15, w - 4, 3, 2); beam(img, x + 2, bed - 8, w - 4, 2, 2); }
   if (o.load) o.load(img, x, bed, w);
   planks(img, x, bed, w, 9, W, 3, 9, true, x); rect(img, x, bed, w, 1, W[5]); rect(img, x, bed + 8, w, 1, W[1]); rect(img, x + (w >> 1) - 5, bed + 9, 10, 3, W[1]);
-  if (o.drape) o.drape(img, x, bed, w);   // over the side board, after it: cloth hung down from the bed's edge
-  wheel(img, x + (w >> 1), y0 - r, r);
   rect(img, x + (dir > 0 ? 3 : w - 6), bed + 9, 3, y0 - bed - 9, W[1]);   // the prop leg under the tail
+  if (o.drape) o.drape(img, x, bed, w);   // over the side board and the leg: cloth hung down from the bed's edge
+  wheel(img, x + (w >> 1), y0 - r, r);
 }
 // Malakor's wagon: a tall boxed wagon under a hooped canvas tilt, four wheels, a driving seat, a lantern at the tail,
 // his wares hung along its side. x is its left end; it stands some 150 px long and 124 high.

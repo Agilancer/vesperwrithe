@@ -8,6 +8,7 @@ import { CW, CH, ABILITIES, testArena } from './castle.js';
 import './town.js';   // Bellmourn, where the journey starts
 import { drawTownFront } from './folk.js';
 import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
+import { drawHearths } from './hearths.js';
 import { enterRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
@@ -227,6 +228,7 @@ function render() {
   const w = wctx;   // the world, on the lower canvas
   drawSky(w, cx, cy);
   drawLayer(w, 'back', cx, cy);
+  drawHearths(w, cx, cy);
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
   drawDecals(w, G.wallDecals, cx, cy);
   drawLayer(w, 'tiles', cx, cy);

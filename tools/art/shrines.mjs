@@ -19,11 +19,13 @@ function block(img, x, y, w, h, R, b) {
 // Bellmourn's own frames lay their stone as the town's walls are (tools/art/bm_mat.mjs): a course of stones 9 to 16 wide
 // with joints a step under, each with its top arris lit and one corner of it worn away, its east edge lit on about half,
 // the foot in shade, and here and there a pair of pits low on the face (never a lone px).
-function blockT(img, x, y, w, h, R, b, seed = 0) {
+// tread: a step's course, its nosing one lit line the whole length, two steps up as the castle's (the joints only on
+// the riser under it).
+function blockT(img, x, y, w, h, R, b, seed = 0, tread = false) {
   for (let a = 0, n = 0; a < w; n++) { const sw = Math.min(w - a, 9 + Math.floor(hash(n, seed, 31) * 8)), worn = hash(n, seed, 32) > 0.5, east = hash(n, seed, 33) > 0.45, end = a + sw >= w;
     for (let j = 0; j < h; j++) for (let i = 0; i < sw; i++) {
-      let t = (i === sw - 1 && !end) || j === h - 1 || (i === 0 && a === 0) ? b - 1 : j === 0 ? b + 1 : (end && i === sw - 1) || (east && i === sw - 2 && h > 3) ? b + 1 : b;
-      if (j === 0 && (worn ? i === 0 && a > 0 : i === sw - 2 && !end)) t = b - 1;
+      let t = tread && j === 0 ? b + 2 : (i === sw - 1 && !end) || j === h - 1 || (i === 0 && a === 0) ? b - 1 : j === 0 ? b + 1 : (end && i === sw - 1) || (east && i === sw - 2 && h > 3) ? b + 1 : b;
+      if (j === 0 && !tread && (worn ? i === 0 && a > 0 : i === sw - 2 && !end)) t = b - 1;
       img.px(x + a + i, y + j, ix(R, t)); }
     if (h >= 4 && hash(n, seed, 34) < 0.5) { const px = x + a + 2 + Math.floor(hash(n, seed, 35) * Math.max(1, sw - 5)); img.px(px, y + h - 2, ix(R, b - 1)); img.px(px + 1, y + h - 2, ix(R, b - 1)); }
     a += sw; }
@@ -53,7 +55,7 @@ function heart(f) {
 // rise from the rim and bend in towards the shard that hangs between their points
 function font(img, cx, y0, o = {}) {
   const bk = o.town ? blockT : block;
-  bk(img, cx - 22, y0 - 4, 44, 4, S, 3, 1); bk(img, cx - 17, y0 - 8, 34, 4, S, 4, 2);
+  bk(img, cx - 22, y0 - 4, 44, 4, S, 3, 1, true); bk(img, cx - 17, y0 - 8, 34, 4, S, 4, 2, true);
   for (let y = y0 - 24; y < y0 - 8; y++) for (let x = cx - 6; x < cx + 6; x++) { const i = x - (cx - 6); img.px(x, y, ix(S, i < 2 ? 2 : i < 5 ? 3 : i < 9 ? 4 : i < 11 ? 5 : 3)); }   // the stem's facets
   bk(img, cx - 9, y0 - 14, 18, 3, S, 4, 3); rune(img, 0, cx - 1, y0 - 22, B[2], B[3]);
   // the bowl: a deep dish, darker under its lip
@@ -67,7 +69,7 @@ function saveCastle() { const img = new Img(64, 72); font(img, 32, 72); img.outl
 // Bellmourn's: the font stands before a stele of the town's grey stone, gabled, with a hollow cut for the shard
 function saveTown() {
   const img = new Img(72, 104), cx = 36, y0 = 104;
-  blockT(img, cx - 30, y0 - 4, 60, 4, S, 3, 4); blockT(img, cx - 26, y0 - 8, 52, 4, S, 4, 5);
+  blockT(img, cx - 30, y0 - 4, 60, 4, S, 3, 4, true); blockT(img, cx - 26, y0 - 8, 52, 4, S, 4, 5, true);
   // the stele in courses of 12, two stones to a course or three, alternately: each stone's top arris lit (the west half
   // only where the moon is behind it), a worn corner, and pairs of pits on the lowest courses
   for (let y = 8; y < y0 - 8; y++) for (let x = cx - 16; x < cx + 16; x++) {
@@ -106,7 +108,7 @@ function saveRoom() {
 // either end to mark where to stand. lit 0..3: how awake the runes are.
 function dais(img, cx, y0, lit, o = {}) {
   const c0 = ix(ICE, 1 + lit), c1 = ix(ICE, 3 + lit);
-  const bk = o.town ? blockT : block; bk(img, cx - 36, y0 - 3, 72, 3, S, 3, 6); bk(img, cx - 30, y0 - 7, 60, 4, S, 4, 7);
+  const bk = o.town ? blockT : block; bk(img, cx - 36, y0 - 3, 72, 3, S, 3, 6, true); bk(img, cx - 30, y0 - 7, 60, 4, S, 4, 7, true);
   for (let x = cx - 22; x < cx + 22; x++) img.px(x, y0 - 7, lit ? c1 : ICE[2]);                    // the band of light in the tread
   for (let k = 0; k < 7; k++) rune(img, k, cx - 26 + k * 8, y0 - 5, c0, c0);                       // three rows of the riser hold the runes
   for (const s of [-1, 1]) for (let k = 0; k < 20; k++) {                                         // the horns: thick at the root, curling out and back in

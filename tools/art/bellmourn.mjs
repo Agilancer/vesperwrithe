@@ -119,10 +119,14 @@ function paintMarket(room) {
     rail(P, x0, x1, by); for (const [k, R, hh] of [[14, RED, 20], [40, F.indigo, 16], [62, A.jade, 21]]) for (let j = 0; j < hh; j++) for (let i = 0; i < 16; i++) f.px(x0 + k + i, by - 24 + j, idx(R, j < 3 ? 4 : i === 0 ? 1 : i % 5 === 4 ? 2 : 3)); }
   // crates (solid) and the cart beside them (its bed a platform)
   for (const [cx, cy] of [[560, 0], [584, 0], [560, 16], [584, 16]]) crate(t, cx, y0 - cy, 24, 16, cx + cy);
-  // the bed is exactly the platform and carries nothing above it; the merchant's cloth hangs over its near side
-  cart(t, 38 * TILE, y0, { w: 48, bed: 21 * TILE, flat: true, drape: (img, x, bed) => { for (const [k, R, cw, hh] of [[0, RED, 8, 15], [40, F.indigo, 8, 12]]) for (let j = 0; j < hh; j++) for (let i = 0; i < cw; i++) {
-    const hem = j === hh - 1 - ((i * 7 + k) % 3 === 0 ? 1 : 0); if (j > hh - 1 - ((i * 7 + k) % 3 === 0 ? 1 : 0)) continue;
-    img.px(x + k + i, bed + j, idx(R, j === 0 ? 4 : hem ? 1 : i === 0 || i === cw - 1 ? 2 : (i + (j >> 2)) % 5 === 2 ? 2 : 3)); } } });
+  // the bed is exactly the platform and carries nothing above it; the merchant's cloth hangs over its near side, two
+  // lengths folded over the rim (the fold lit along its top, its underside in shade), two folds down each, hanging
+  // toward the axle behind the wheel, the hem uneven
+  cart(t, 38 * TILE, y0, { w: 48, bed: 21 * TILE, flat: true, drape: (img, x, bed) => { for (const [k, R, cw, hh] of [[1, RED, 13, 18], [33, F.indigo, 12, 15]]) {
+    const f1 = 3 + (k & 1), f2 = cw - 5;
+    for (let j = 0; j < hh; j++) for (let i = 0; i < cw; i++) {
+      const foot = hh - 1 - ((i * 7 + k) % 3 === 0 ? 1 : 0) - (i === f1 || i === f2 ? 0 : (i * 5 + k) % 4 === 0 ? 1 : 0); if (j > foot) continue;
+      img.px(x + k + i, bed + j, idx(R, j === 0 ? 4 : j === 1 ? 3 : j === 2 ? 1 : j === foot ? 1 : i === 0 ? 1 : i === cw - 1 || i === f1 || i === f2 ? 2 : i === f1 + 1 || i === f2 + 1 ? 4 : 3)); } } } });
   // the guildhall's gallery (a platform of stone) and its balustrade; the tun stood before the arcade (solid)
   boards(P, 67, 78, 17, { stone: 1 }); balustrade(P, 67 * TILE - 2, 79 * TILE + 2, 17 * TILE);
   barrel(t, 70 * TILE + 2, y0, { w: 28, h: 32, tap: 1 });
@@ -426,13 +430,12 @@ function paintLodge(room) {
   { const cx0 = 24, cw = 92, hx = cx0 + cw / 2; P.planes.push([cx0, 32, cx0 + cw, y0]); coursed(b, cx0, 32, cw, y0 - 32, S, { bh: 9, bw: 18, base: 3, seed: 54, gy: y0, arris: 1, shade: (xx) => (xx < cx0 + 3 ? -1 : xx > cx0 + cw - 3 ? 1 : 0) });
     for (let k = cx0 - 5; k < cx0 + cw + 5; k++) for (let j = 0; j < 7; j++) b.px(k, y0 - 82 + j, S[j === 0 ? 7 : j === 1 ? 6 : j === 6 ? 2 : 5]);                         // the mantel
     for (let yy = y0 - 66; yy < y0; yy++) for (let xx = hx - 34; xx < hx + 34; xx++) { const d = archD(xx, yy, hx, y0, 54, 58, 0.6); if (d > 6) continue; b.px(xx, yy, d > 0 ? S[d > 5 ? 6 : d < 1.2 ? 2 : Math.floor(Math.atan2(y0 - 20 - yy, xx - hx) * 4 + 30) % 2 ? 5 : 4] : F.black[yy > y0 - 6 ? 2 : 0]); }
-    // the fire: an iron basket, three logs, flame in hard bands (two of the game's flames play over it)
+    // Iron basket and logs. The live fire is drawn by src/hearths.js.
     for (let k = -18; k < 18; k++) { b.px(hx + k, y0 - 9, IR[3]); if ((k + 18) % 6 === 0) for (let j = 0; j < 9; j++) b.px(hx + k, y0 - 9 + j, IR[2]); }
     for (const [lx, ly, lw] of [[-16, 13, 22], [-4, 12, 20], [-9, 17, 18]]) for (let k = 0; k < lw; k++) for (let j = 0; j < 5; j++) b.px(hx + lx + k, y0 - ly + j, j === 0 ? A.ember[3] : k === lw - 1 ? W[4] : BK[j === 4 ? 1 : 2]);
-    for (const [fx, fh, fw] of [[-9, 20, 6], [0, 28, 7], [8, 17, 5], [-3, 14, 4]]) for (let j = 0; j < fh; j++) { const hw = Math.max(0.6, fw * (1 - j / fh) * (0.6 + 0.4 * Math.sin(j / 3 + fx))); for (let k = -Math.ceil(hw); k <= hw; k++) b.px(hx + fx + k + Math.round(Math.sin(j / 4 + fx) * 1.5), y0 - 17 - j, GL[j < fh * 0.25 ? 4 : j < fh * 0.6 ? 3 : Math.abs(k) < 1 ? 2 : 1]); }
-    P.lights.push({ x: hx - 6, y: y0 - 36 }, { x: hx + 6, y: y0 - 32 });
     glow(P, hx, y0 - 26, [[30, 2], [70, 1]], 0.9, P.lm, { fire: 1 });
-    // the arch's intrados faces the fire: its inner course takes the fire's ramp, orange-gold, the next a step
+    // the arch's intrados faces the fire all round (so it is the one stone past the fire's fifth step, by the kit's rule
+    // in poolOn): its inner course takes the fire's ramp, orange-gold, the next a step
     lightRegion(P, hx - 34, y0 - 66, hx + 34, y0 - 1, (xx, yy) => { const d = archD(xx, yy, hx, y0, 54, 58, 0.6); return d > 0 && d < 1.2 ? 4 : d >= 1.2 && d < 2.4 ? 1 : 0; }, 2); lightRegion(P, hx - 60, y0, hx + 90, y0 + 3, (xx, yy) => (Math.abs(xx - hx - 12) < 72 - (yy - y0) * 12 ? 1 : 0), 2);
     // the pot crane and kettle, the fire irons, things on the mantel
     rect(b, hx - 24, y0 - 52, 2, 40, IR[2]); rect(b, hx - 24, y0 - 52, 18, 2, IR[3]); rect(b, hx - 9, y0 - 50, 1, 9, IR[3]); b.ellipse(hx - 8.5, y0 - 35, 6, 6, (xx, yy, u, v) => (v < -0.6 ? IR[4] : u - v > 0.6 ? IR[4] : IR[1]));

@@ -105,7 +105,8 @@ function poolOn(P, L, cx, cy, bands, sy, o = {}) {
     const sc = si >= 0 ? stoneAt(img, x, y, c) : null;
     const d = sc ? Math.hypot(sc[0] + 0.5 - cx, (sc[1] + 0.5 - cy) / sy) : Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); if (d > rw) continue;
     // stone by a fire stays stone: only the stones at its heart take the fire's ramp, a step up and never past the
-    // fifth (under the flames' own); round them the warm grey a step up, then warmth alone out to the edge. Brick,
+    // fifth (under the flames' own; the one exception is a hearth arch's own ring, laid by hand with lightRegion in
+    // paintLodge, which faces the fire all round); round them the warm grey a step up, then warmth alone out to the edge. Brick,
     // plaster and wood take the fire's ramps: a core two up, a band one, then the ember's tint alone.
     // (stone that is no stone's face, a moulding or a shadow line, takes nothing past the middle band: a pool's edge
     // judged by the pixel would draw a compass arc across it)
@@ -215,9 +216,10 @@ export function win(P, x, y, w, h, o = {}) {
     if (o.spill) { P.lm.region(Math.round(cx - 26), P.FLY, Math.round(cx + 26), P.FLY + 3, (xx, yy) => (Math.abs(xx - cx) < 26 - (yy - P.FLY) * 5 ? 1 : 0)); for (let xx = Math.round(cx - 26); xx <= cx + 26; xx++) for (let yy = P.FLY; yy < P.FLY + 4; yy++) P.lm.cool(xx, yy); } }
   if (MODE.town) (P.wins ||= []).push([x - 2, y - 2, w + 4, h + 4 + (o.nosill ? 0 : 5)]);
 }
-// A lit window's light out of doors: the sill a step up and warm, then three rows under it warm, the first a step up
-// on timber and limewash only, narrowing (no stamp down the wall). ys: the sill's top row, sh its height.
-export function spill(P, x, ys, w, sh = 2) { for (let r = 0; r < sh + 3; r++) { const u = r - sh, hw = w / 2 + 2 - Math.max(0, u) * 1.5, cx = x + w / 2; for (let xx = Math.floor(cx - hw); xx < cx + hw; xx++) { const c = P.back.get(xx, ys + r); if (u < 0 || (u === 0 && !SI.has(c))) P.lm.add(xx, ys + r, 1); P.lm.cool(xx, ys + r); } } }
+// A lit window's light out of doors: the sill a step up and warm (its own width, no further: the caller passes it),
+// then three rows under it warm, the first a step up on timber and limewash only, narrowing (no stamp down the wall).
+// ys: the sill's top row, sh its height.
+export function spill(P, x, ys, w, sh = 2) { for (let r = 0; r < sh + 3; r++) { const u = r - sh, hw = u < 0 ? w / 2 : w / 2 + 2 - u * 1.5, cx = x + w / 2; for (let xx = Math.floor(cx - hw); xx < cx + hw; xx++) { const c = P.back.get(xx, ys + r); if (u < 0 || (u === 0 && !SI.has(c))) P.lm.add(xx, ys + r, 1); P.lm.cool(xx, ys + r); } } }
 export function flowerBox(img, x, y, w, kind = 1) {
   box(img, x, y, w, 6, W, 2, { flat: 1 }); rect(img, x + 2, y + 6, 2, 3, IR[1]); rect(img, x + w - 4, y + 6, 2, 3, IR[1]);
   const FLW = kind === 2 ? [E.gold[4], A.plum[3], E.gold[4]] : kind === 3 ? [A.linen[4], A.plum[4], A.linen[4]] : [A.crimson[3], A.crimson[4], E.gold[4]];

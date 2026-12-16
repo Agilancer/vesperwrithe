@@ -35,21 +35,24 @@ order:
   The town paints in about 0.9 s (0.3 s before); strip sizes, so GPU memory, unchanged.
 - **Bellmourn's leftovers** (the pass after, from main 3185f66). The props' stone: the well's drum laid by the angle
   round it and registered as stone (`markStone()` in bm_mat.mjs, so lamps light whole stones of it); the Heartfont's
-  plinth and steps, its stele (coursed), and the Wayring's dais and kerbs in town use `blockT()` in shrines.mjs (only
-  the gates atlas frames `save_town` and `warp_town_*` change; the castle's are byte-identical); the bell monument's
-  steps dressed and its cap in three stones. `ENV.lampstone` re-picked toward amber. The window spill is the sill and
-  three rows under it (`spill()`), no stamp down the wall. The fire's heart takes the fire ramp on stone, so the lodge's
-  arch ring reads orange-gold, and the arc under its mantel is gone. The ashlar's stepped blocks cut to about one in
-  twenty (the cathedral's tower face). Clay is laid as pantiles (`pantiles()`: columns, an S across each tile, a
-  scalloped nose per course), not as slates in clay colours. The made ground's stones take heights of their own, so no
-  bed line runs on. The gate's far tower has quoins, a string course and a second loop. The lodge stair is worn by hands
-  and feet (the rail polished at its head and foot, the newels' knobs, the treads' middles). Collision: the market
-  cart's bed is exactly its platform (no goods above it, the cloth hung over its side: `cart()` `o.flat`, `o.drape`),
-  the straw lies in the floor's top rows, the smithy's log pile tops out on its platform's line; every platform's and
-  the street's top row is on its line in all six rooms (the cart's wheel and shaft and the bales stand on the street).
-  Left: the forge does not light the smith's sprite (runtime, not level art); the lamp pools on the inn's upper
-  limewash read as soft half-discs at 1x; `weather()` and the streaks judge bare stone when called, so a room that
-  paints over a wall after them should move them into `finish()`.
+  plinth and steps (each tread's nosing lit its whole length), its stele (coursed), and the Wayring's dais and kerbs
+  in town use `blockT()` in shrines.mjs (only the gates atlas frames `save_town` and `warp_town_*` change; the
+  castle's are byte-identical); the bell monument's steps dressed and its cap in three stones. `ENV.lampstone`
+  re-picked toward amber. The window spill is the sill and three rows under it (`spill()`), no stamp down the wall.
+  The fire's heart takes the fire ramp on stone, so the lodge's arch ring reads orange-gold, and the arc under its
+  mantel is gone. The ashlar's stepped blocks cut to about one in twenty (the cathedral's tower face). Clay is laid as
+  pantiles (`pantiles()`: an S across each tile, the rolls lined up as ribs, a shadow under each course, the upper
+  courses lightening tile by tile), not as slates in clay colours. The made ground's stones take heights of their own,
+  so no bed line runs on. The gate's far tower has quoins, a string course and a second loop. The lodge stair is worn
+  by hands and feet (the rail polished at its head and foot, the newels' knobs, the treads' middles). Collision: the
+  market cart's bed is exactly its platform (no goods above it, two lengths of cloth folded over its side: `cart()`
+  `o.flat`, `o.drape`), the straw lies in the floor's top rows, the smithy's log pile tops out on its platform's line;
+  every platform's and the street's top row is on its line in all six rooms (the cart's wheel and shaft and the bales
+  stand on the street). Both critics APPROVED in the first round; their notes were applied. Left: the forge does not
+  light the smith's sprite (runtime, not level art); the lamp pools on the inn's upper limewash read as soft
+  half-discs at 1x, and the one on the pale gatehouse pier by the lamp (inC) as a hard-edged half-disc (light it stone
+  by stone); `weather()` and the streaks judge bare stone when called, so a room that paints over a wall after them
+  should move them into `finish()`.
 
 ### The world directive pass · 15 December 2026 (branch `claude/friendly-einstein-ntzuos`)
 

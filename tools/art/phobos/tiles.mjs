@@ -57,7 +57,7 @@ function furniture(id, L) {
   out.push(() => { const img = new Img(48, 64), sh = new Shape(48, 64), St = L.trim[0], b = L.trim[1];   // a hearth: hood, fire, pot
     sh.rect(2, 26, 44, 38, 1); sh.rect(0, 22, 48, 5, 2); sh.poly([[6, 22], [42, 22], [34, 0], [14, 0]], 3); sh.rect(10, 36, 28, 28, 4);
     render(img, sh, { 1: { R: St, b, mode: 'box' }, 2: { R: St, b: b + 1, mode: 'box' }, 3: { R: St, b: b - 1, mode: 'box' }, 4: { R: E.deep, b: 0, mode: 'flat' } });
-    flame(img, 24, 63, 14); flame(img, 18, 63, 8); flame(img, 30, 63, 9); for (let j = 0; j < 8; j++) for (let i = -5; i <= 5; i++) if (Math.hypot(i, j - 4) < 5.5) img.px(24 + i, 44 + j, T(I, 2 + (i > 1 ? 1 : 0))); chainV(img, 24, 36, 44, I); ol(img, OL); return { img, light: [0, -10] }; });
+    for (let j = 0; j < 8; j++) for (let i = -5; i <= 5; i++) if (Math.hypot(i, j - 4) < 5.5) img.px(24 + i, 44 + j, T(I, 2 + (i > 1 ? 1 : 0))); chainV(img, 24, 36, 44, I); ol(img, OL); return { img, light: [0, -10] }; });
   out.push(() => { const img = new Img(30, 40), sh = new Shape(30, 40); sh.rect(2, 4, 26, 36, 1); sh.rect(0, 0, 30, 5, 2); render(img, sh, { 1: { R: Wd, b: 2, mode: 'box' }, 2: { R: Wd, b: 3, mode: 'box' } });   // a press, its doors
     for (let y = 8; y < 38; y++) img.px(15, y, T(Wd, 0)); for (const x of [12, 18]) { img.px(x, 22, T(E.gold, 3)); img.px(x, 23, T(E.gold, 1)); } ol(img, OL); return img; });
   // the district's own

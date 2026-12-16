@@ -1,4 +1,5 @@
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
+import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
@@ -120,10 +121,15 @@ export function composeRoom(r) {
       if (f.atlas) continue;   // woods: a set piece from an atlas of its own is painted with `own`, above
       const fr = has(f.k); if (!fr) continue;
       const x0 = f.x - fr.ox, x1 = x0 + fr.w; if (!clear(x0, f.y - fr.oy, x1, f.y) || taken.some(([a, c, y]) => y === f.y && a < x1 && c > x0)) continue;
+      // Register only accepted furnishings, once even across a strip boundary.
+      if (f.x >= sx && f.x < sx + sw) {
+        const fire = furnitureFire(r.theme, f, fr);
+        if (fire) (out.hearths ||= []).push(fire);
+      }
       taken.push([x0, x1, f.y]); if (x1 >= sx && x0 <= sx + sw) draw(b, at, f.k, f.x - sx, f.y);
     }
     // the area's props on the back wall and the floor (src/world.js placeDeco), over the furnishings and under the masonry
-    for (const d of deco) if (d.layer !== 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(b, dk, d.k, d.x - sx, d.y);
+    for (const d of deco) if (d.layer !== 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(out.hearths ? t : b, dk, d.k, d.x - sx, d.y);
     if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) || own.some((o) => o.layer === 'front' && ownIn(o, sx, sw))) {
       const fc = canvasFor(sw, ph), f = fc.getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0, 0, sw, ph);
       for (const d of deco) if (d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(f, dk, d.k, d.x - sx, d.y);
