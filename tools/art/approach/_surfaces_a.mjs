@@ -75,31 +75,46 @@ export const ITEMS = [
     return T.img();
   } },
 
-  // 3. the switchback's retaining wall: random rubble of basalt in rough lifts, a blind arcade of two bays (each recessed under a ring of
-  //    warm grey voussoirs with a keystone), a footing course of long blocks under it with a weep hole draining each bay
-  { k: 'ap_revetment_arches', title: 'Rubble revetment with a blind arcade of relieving arches and weep holes', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, BAS, 3.4), SP = 64, FOOT = 116;
-    // random rubble in rough lifts: seeds on rows 12 apart, cells squat (a stretched metric), each stone hewn in facets
-    const seeds = []; for (let r = 0; r < S / 12.8; r++) { let x = hash(r, 1, 31) * 12; while (x < S - 4) { seeds.push({ x, y: r * 12.8 + 6 + (hash(x, r, 32) - 0.5) * 5, w: (hash(x, r, 33) - 0.5) * 30 }); x += 10 + hash(x, r, 34) * 12; } }
-    const V = pvor(S, seeds, (dx, dy) => [dx * 0.75, dy * 1.35]), FC = facets(V, 2, 0.5, 35, 0.8);
-    blocks(T, V, BAS, (i) => [3.0, 3.5, 4.0][Math.floor(hash(i, 1, 36) * 3)], { jw: 0.7, jt: 1.3, lit: 1.3, shade: 0.9, bev: 1.6, f: (x, y, i) => FC(x, y, i) });
+  // 3. the switchback's retaining wall, built the old way in herringbone: thin basalt slabs set on edge and leaning, each course the
+  //    other way to the one under it, a levelling course of long flat stones every two; a blind relieving arch of warm grey voussoirs
+  //    over a bay set back in shadow, a footing course of long blocks under it with a weep hole draining the bay
+  { k: 'ap_revetment_arches', title: 'Herringbone basalt revetment with a relieving arch and weep holes', kind: 'wall', paint() {
+    const S = 128, T = new Tx(S, BAS, 2.6), SP = 64, FOOT = 116;
+    const plan = []; for (let g = 0; g < 4; g++) plan.push(['L', 5], ['H', 12, g % 2 ? 1 : -1], ['H', 12, g % 2 ? -1 : 1]);
+    let y0 = 0;
+    plan.forEach(([kind, h, s], c) => {
+      if (kind === 'L') { const ls = fit(S, (k, q) => 14 + Math.floor(q * 24), 300 + c, 8); let x = Math.floor(hash(c, 1, 301) * 20);   // the levelling course
+        ls.forEach((w, n) => { const b = [2.3, 2.7, 3.1][Math.floor(hash(n, c, 302) * 3)];
+          for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b; if (j === h - 1 || i === 0) t = 0.7; else if (j === 0) t = b + 1.2; else if (i === w - 1) t += 0.6; else if (j === h - 2) t -= 0.4; T.set(x + i, y0 + j, BAS, t); }
+          x += w; });
+      } else {   // slabs on edge along u = x + s * j: a joint, the slab's low side (shaded when it faces down-left), its body, its high side
+        const ws = fit(S, (k, q) => 4 + Math.floor(q * 3), 310 + c, 3), off = Math.floor(hash(c, 2, 311) * S), at = new Int16Array(S), pos = new Int16Array(S); let u = 0;
+        ws.forEach((w, k) => { for (let p = 0; p < w; p++) { at[u + p] = k; pos[u + p] = p; } u += w; });
+        const dl = s < 0 ? 1 : 0.35;   // a '\\' slab faces the moon on one side and away on the other; a '/' slab only a little
+        for (let j = 0; j < h; j++) for (let x = 0; x < S; x++) { const uu = wrap(x + s * j + off, S), k = at[uu], p = pos[uu], w = ws[k], b = [2.2, 2.6, 3.0, 2.8][Math.floor(hash(k, c, 312) * 4)];
+          let t = b; if (p === 0) t = 0.8; else if (p === 1) t -= 0.7 * dl; else if (p === w - 1) t += 1.1 * dl;
+          if (j === 0) t = p === 0 ? 0.6 : t + 0.9; else if (j === h - 1) t = Math.min(t, 1.2);
+          T.set(x, y0 + j, BAS, t); }
+      }
+      y0 += h;
+    });
     for (const [cx, bw] of [[64, 76]]) {
       const r0 = bw / 2, r1 = r0 + 11, x0 = cx - r0;
-      // the bay, set back: its rubble in shadow, darker still under the ring and down its right side (the pier there stands in the light)
+      // the bay, set back: its slabs in shadow, darker still under the ring and down its right side (the pier there stands in the light)
       for (let y = SP - r0; y < FOOT; y++) for (let x = x0; x < x0 + bw; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - SP); if (y < SP && d >= r0) continue;
-        T.add(x, y, -1.1); if ((y < SP && d > r0 - 3.5) || (y >= SP && y < SP + 3)) T.add(x, y, -1.1); if (x >= x0 + bw - 3) T.add(x, y, -0.9); if (x === x0) T.add(x, y, 0.8); }
+        T.add(x, y, -0.9); if ((y < SP && d > r0 - 3.5) || (y >= SP && y < SP + 3)) T.add(x, y, -0.9); if (x >= x0 + bw - 3) T.add(x, y, -0.8); if (x === x0) T.add(x, y, 0.8); }
       // the ring: voussoirs on radial joints, a keystone a hair proud, the extrados lit where it faces the moon
       const n = 17;
       for (let y = SP - r1 - 1; y < SP; y++) for (let x = cx - r1 - 1; x <= cx + r1 + 1; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - SP, d = Math.hypot(dx, dy); if (d < r0 || d >= r1) continue;
         const a = Math.atan2(-dy, dx), u = (a / Math.PI) * n, vi = Math.min(n - 1, Math.floor(u)), fr = u - vi, key = vi === (n >> 1), na = (vi + 0.5) * Math.PI / n, lit = Math.cos(na) * L[0] - Math.sin(na) * L[1];
-        let t = 4.5 + (hash(vi, cx, 55) - 0.5) * 0.9 + (key ? 0.6 : 0);
-        if (fr < 0.07 || fr > 0.95) t = 0.6; else { if (d > r1 - 1.4) t += lit > 0.1 ? 1.4 : -0.5; else if (d < r0 + 1.3) t -= 1.1; if (fr > 0.82) t += 0.6; }
+        let t = 3.9 + (hash(vi, cx, 55) - 0.5) * 0.9 + (key ? 0.6 : 0);
+        if (fr < 0.07 || fr > 0.95) t = 0.6; else { if (d > r1 - 1.4) t += lit > 0.1 ? 1.3 : -0.5; else if (d < r0 + 1.3) t -= 1.1; if (fr > 0.82) t += 0.5; }
         T.set(x, y, CYC, t); }
-      for (const sx of [x0 - 11, x0 + bw]) T.rect(sx, SP, 11, 5, CYC, (i, j) => 4.3 + (j === 0 ? 1.4 : 0) + (i === 10 ? 0.6 : 0) - (j === 4 ? 1.2 : 0) - (i === 0 ? 0.5 : 0));   // impost blocks
+      for (const sx of [x0 - 11, x0 + bw]) T.rect(sx, SP, 11, 5, CYC, (i, j) => 3.8 + (j === 0 ? 1.3 : 0) + (i === 10 ? 0.6 : 0) - (j === 4 ? 1.2 : 0) - (i === 0 ? 0.5 : 0));   // impost blocks
     }
-    // the footing course: long warm blocks with a lit top, a weep hole at the foot of each bay, its wet stain running on down
+    // the footing course: long warm blocks with a lit top, a weep hole at the foot of the bay and one in the pier, a wet stain under each
     const fl = fit(S, [30, 22, 36, 18, 22], 37, 10); let x = 3;
-    fl.forEach((w, n) => { for (let j = 0; j < S - FOOT; j++) for (let i = 0; i < w; i++) T.set(x + i, FOOT + j, CYC, i === 0 ? 0.7 : 4.2 + (j === 0 ? 1.6 : j === 1 ? 0.6 : 0) + (i === w - 1 ? 0.6 : 0) - (j === S - FOOT - 1 ? 1.4 : 0) + (hash(n, 2, 38) - 0.5) * 0.8); x += w; });
+    fl.forEach((w, n) => { for (let j = 0; j < S - FOOT; j++) for (let i = 0; i < w; i++) T.set(x + i, FOOT + j, CYC, i === 0 ? 0.7 : 3.6 + (j === 0 ? 1.4 : j === 1 ? 0.6 : 0) + (i === w - 1 ? 0.6 : 0) - (j === S - FOOT - 1 ? 1.4 : 0) + (hash(n, 2, 38) - 0.5) * 0.8); x += w; });
     for (const cx of [64, 20]) { T.rect(cx - 2, FOOT + 4, 4, 4, BAS, (i, j) => (j === 0 ? 1.4 : 0.2)); stain(T, cx, FOOT + 8, 26, 4, -1.1, cx); }
     return T.img();
   } },
