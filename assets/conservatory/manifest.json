@@ -1,0 +1,1745 @@
+{
+ "note": "The conservatory art library; see docs/CONSERVATORY_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_palm_nave": {
+    "title": "Palm house nave: the far side in bays, gallery, palms",
+    "w": 512,
+    "h": 256
+   },
+   "par_far_glass": {
+    "title": "Far glass: the end wall, the moon and Velscour through it",
+    "w": 512,
+    "h": 256
+   },
+   "par_lean_to_wall": {
+    "title": "Lean-to on the curtain wall: weeping, blocked lancet, dead peach",
+    "w": 512,
+    "h": 256
+   },
+   "par_stove_house": {
+    "title": "Stove house: flue wall, stoves, hot pipes, banana",
+    "w": 512,
+    "h": 224
+   },
+   "par_glass_range": {
+    "title": "The range from the court: ridge-and-furrow, briar",
+    "w": 512,
+    "h": 224
+   },
+   "par_potting_range": {
+    "title": "Potting range: bench, stacked pots, riddles, window into the glass",
+    "w": 512,
+    "h": 208
+   },
+   "par_fernery": {
+    "title": "Fernery: Pulhamite rock, grottoes, cascade, ferns",
+    "w": 512,
+    "h": 224
+   },
+   "par_vinery": {
+    "title": "Vinery: limewashed wall, old rods, shrivelled bunches",
+    "w": 512,
+    "h": 224
+   },
+   "par_orchid_house": {
+    "title": "Orchid house: staging, Wardian cases, baskets, blinds",
+    "w": 512,
+    "h": 208
+   },
+   "par_seed_store": {
+    "title": "Seed store: drawers, jars, sacks, heads hung to dry",
+    "w": 512,
+    "h": 192
+   },
+   "par_boiler_room": {
+    "title": "Boiler room under the glass: girders, grating, saddle boilers",
+    "w": 512,
+    "h": 240
+   },
+   "par_briar_corridor": {
+    "title": "Briar-choked corridor: glass pressed solid, canes in through the holes",
+    "w": 512,
+    "h": 224
+   },
+   "par_nettle_bed": {
+    "title": "Nettle bed: garden wall with piers, cold frames, nettles",
+    "w": 512,
+    "h": 192
+   },
+   "par_gardener_office": {
+    "title": "Head gardener's office: plan of the palm house, house bells, stove",
+    "w": 512,
+    "h": 192
+   },
+   "par_sil_roofs": {
+    "title": "Silhouette: glass roofs and iron ribs of the ranges",
+    "w": 512,
+    "h": 224
+   },
+   "par_sil_briar_roof": {
+    "title": "Silhouette: a broken roof, briar arching up through it",
+    "w": 512,
+    "h": 208
+   },
+   "par_sil_dome": {
+    "title": "Silhouette: the palm house dome and the campanile chimney",
+    "w": 512,
+    "h": 240
+   },
+   "par_sil_castle": {
+    "title": "Silhouette: the castle beyond the gardens, Velscour's towers",
+    "w": 512,
+    "h": 256
+   },
+   "par_sil_palms": {
+    "title": "Silhouette: palms and tree ferns pressed on the glass",
+    "w": 512,
+    "h": 240
+   },
+   "par_sil_water_tower": {
+    "title": "Silhouette: water tower, campanile chimney, bell-house",
+    "w": 512,
+    "h": 240
+   },
+   "par_sil_thorns": {
+    "title": "Silhouette: thorn thickets, old canes arching",
+    "w": 512,
+    "h": 192
+   },
+   "par_sil_gable": {
+    "title": "Silhouette: a broken glass gable end, briar through it",
+    "w": 512,
+    "h": 224
+   }
+  },
+  "surfaces": {
+   "cv_glazing": {
+    "title": "Horticultural glazing: lapped panes in white cast-iron bars, palms pressed dark outside",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_briar_burst": {
+    "title": "Briar-burst sash: smashed panes, briar thrust through the holes",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_algae_glass": {
+    "title": "Algae-furred lights in timber sash bars, one arc wiped clean",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_torn_trellis": {
+    "title": "Torn trellis on a brick back wall, dragged out of true by briar",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_pot_bank": {
+    "title": "Pot-bank: terracotta pots on their sides and nested stacks on plank shelves",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_flue_wall": {
+    "title": "Flue wall: brick flue in 8 px courses, flow and return pipes on saddle brackets, a soot door",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_pulhamite": {
+    "title": "Pulhamite fernery: cast-cement rockwork strata with fern pockets",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_fret_spandrel": {
+    "title": "Cast-iron fret spandrels between fluted columns, a bell at one crown",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "cv_staging_wall": {
+    "title": "Slatted staging with seed trays and pots against the potting shed boards",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_nettle_bramble": {
+    "title": "Nettle and bramble mass",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_wardian_shelves": {
+    "title": "Wardian cases of ferns on angle-iron shelves",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cv_quarry_basket": {
+    "title": "Basketweave terracotta quarry tiles in lime joints, salt bloom and moss",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "cv_pipe_trench": {
+    "title": "Hot-pipe trench: a cast grating flush with the walk over the pipes and ferns",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "cv_gravel_moss": {
+    "title": "Pea gravel with star-moss cushions over hoggin and a cinder bed",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "cv_compost_shards": {
+    "title": "Potting compost with crock shards and a root thread",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "cv_duckboards": {
+    "title": "Duckboards on battens and brick piers over the soak trough",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "cv_glass_tiles": {
+    "title": "Broken glass lying on square quarry tiles",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "cv_root_heave": {
+    "title": "Quarry tiles heaved and split by a briar root",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "cv_brick_edging": {
+    "title": "Terracotta rope-top edging over a soldier course of bricks",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "cv_ceil_glass_roof": {
+    "title": "The curved glass roof from below: bars, pierced ribs, purlins and the eaves plate",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "cv_ceil_briar_rafters": {
+    "title": "Vinery rafters strangled by an old vine and briar",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "cv_ceil_purlins": {
+    "title": "Rusted iron purlins with crossed tie-rods and turnbuckles",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "cv_ceil_broken_sky": {
+    "title": "Broken glass roof open to the night, briar let down through it",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "cv_ceil_shade_blinds": {
+    "title": "Lath shade blinds let down under the glass, one askew",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "cv_ceil_lantern_ridge": {
+    "title": "Ventilating lantern ridge: hinged lights on quadrant arms",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "cvp_gallery_scroll": {
+    "title": "Cast-iron gallery: pierced fascia on S-scroll brackets",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_pipe_catwalk": {
+    "title": "Iron grating over the hot-water mains, on saddle chairs",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_wardian_top": {
+    "title": "Wardian case top: fogged panes with ferns, on angle brackets",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_gutter_walk": {
+    "title": "Ogee box gutter on its fascia, cast quadrants under",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_cistern_rim": {
+    "title": "Panelled cast-iron cistern on pierced cantilevers",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_lattice_girder": {
+    "title": "Riveted lattice girder, open between its diagonals",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_flue_top": {
+    "title": "Brick flue top: terracotta coping, sooty courses, brick corbels",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_kerb_coping": {
+    "title": "Terracotta rope-top kerb over a lozenge frieze, on brick corbels",
+    "h": 33,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_slate_shelf": {
+    "title": "Slate propagating shelf on an iron bearer and cast quadrants",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_staging_top": {
+    "title": "Slatted timber staging on white-painted knee braces",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_potting_bench": {
+    "title": "Potting bench: zinc-nosed top, a drawer in every bay, knee braces",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_fernery_shelf": {
+    "title": "Pulhamite rock shelf with hart's-tongue ferns, swelling to the wall",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_briar_beam": {
+    "title": "Timber beam bound with briar, on iron knee braces",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cvp_chain_planter_trough": {
+    "title": "Hung galvanised planter trough, riveted and raked",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cvp_chain_slatted_cradle": {
+    "title": "Hung slatted pot shelf in iron straps",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cvp_chain_blind_roller": {
+    "title": "Hung shade-blind box, the canvas rolled under it",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cvp_chain_glazier_plank": {
+    "title": "Hung glazier's scaffold board, hoop-iron bound",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "cvp_chain_glass_crate": {
+    "title": "Hung crate of new panes, straw and green glass edges between its slats",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "cvb_palm_dome": {
+    "title": "The great palm house: curvilinear aisles, the ribbed glass dome and its lantern, palms pressing on the glass, briar bursting out",
+    "w": 382,
+    "h": 265,
+    "anchor": [
+     191,
+     265
+    ],
+    "strakers": 4.14
+   },
+   "cvb_stove_chimney": {
+    "title": "The stove-house chimney in flue brick, smoking to the left, the stoke-hole shed at its foot with the boiler's fire door",
+    "w": 186,
+    "h": 349,
+    "anchor": [
+     93,
+     349
+    ],
+    "strakers": 5.45
+   },
+   "cvb_fernery_arch": {
+    "title": "The fernery grotto: a pulhamite arch of false strata, ferns in its pockets, water falling from its lip into a level pool",
+    "w": 262,
+    "h": 193,
+    "anchor": [
+     131,
+     193
+    ],
+    "strakers": 3.02
+   },
+   "cvb_water_tower": {
+    "title": "The water tower: a sectional tank of flanged iron plates on four battered cast-iron legs, tie-rods, a caged ladder",
+    "w": 152,
+    "h": 282,
+    "anchor": [
+     76,
+     282
+    ],
+    "strakers": 4.41
+   },
+   "cvb_briar_gable": {
+    "title": "A span house end-on, its glass gable swallowed by briar: canes through the smashed panes, over the barge ribs, round the door",
+    "w": 264,
+    "h": 206,
+    "anchor": [
+     132,
+     206
+    ],
+    "strakers": 3.22
+   },
+   "cvb_fountain": {
+    "title": "The dry cast-iron fountain of the glass court: a moulded stone basin, two gadrooned tazzas, a bell-flower finial, briar up its stem",
+    "w": 187,
+    "h": 192,
+    "anchor": [
+     93,
+     192
+    ],
+    "strakers": 3
+   },
+   "cvb_vinery": {
+    "title": "A lean-to vinery end-on against its high back wall: the old rods led in through the front wall, up and along under the sloping glass",
+    "w": 242,
+    "h": 202,
+    "anchor": [
+     121,
+     202
+    ],
+    "strakers": 3.16
+   },
+   "cvb_tree_fern": {
+    "title": "A giant tree fern on its rock-edged bed, a younger one behind, croziers unrolling at the crown, ferns at its foot",
+    "w": 197,
+    "h": 224,
+    "anchor": [
+     98,
+     224
+    ],
+    "strakers": 3.5
+   },
+   "cvb_broken_palm": {
+    "title": "A fan palm grown through the glass roof: the ribs bent up round its trunk, panes shattered, its crown in the night above",
+    "w": 238,
+    "h": 252,
+    "anchor": [
+     119,
+     252
+    ],
+    "strakers": 3.94
+   },
+   "cvb_orchid_house": {
+    "title": "The orchid house: a long low span house, its roof under slatted lath blinds rolled to different depths, Wardian cases inside, a glazed porch",
+    "w": 378,
+    "h": 152,
+    "anchor": [
+     189,
+     152
+    ],
+    "strakers": 2.38
+   },
+   "cvb_thorn_arch": {
+    "title": "The thorn arch: an iron hoop pergola end-on, choked in briar, the tunnel dark through it",
+    "w": 204,
+    "h": 164,
+    "anchor": [
+     102,
+     164
+    ],
+    "strakers": 2.56
+   },
+   "cvb_bell_house": {
+    "title": "The bell-house: a glazed ventilating tower, its louvres, the frost bell in the open cote under an ogee cap, a vane into the wind",
+    "w": 108,
+    "h": 293,
+    "anchor": [
+     54,
+     293
+    ],
+    "strakers": 4.58
+   },
+   "cvb_cold_frames": {
+    "title": "The cold-frame terrace: three tiers of frames on brick kerbs, a flight up the middle, lights shut, slid down, smashed and gone to nettles",
+    "w": 322,
+    "h": 152,
+    "anchor": [
+     161,
+     152
+    ],
+    "strakers": 2.38
+   }
+  },
+  "scenery": {
+   "sf_fan_palm": {
+    "title": "A fountain palm (Livistona) in a coopered teak tub: pleated fans on long slender stalks, their split ribs drooping at the tips, the oldest fan hanging brown; two iron hoops and a drop ring on the tub (2.3 m)",
+    "w": 66,
+    "h": 86,
+    "at": "floor",
+    "anchor": [
+     33,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "sf_cycad": {
+    "title": "A sago cycad in a wide low pan: a short fat trunk shingled with old leaf-bases in diamond rows, a crown of stiff dark comb fronds and a paler new flush upright, salt bloom and green on the pan",
+    "w": 58,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     29,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_banana": {
+    "title": "A banana in a great rolled-rim pot: a pseudostem of wrapped sheaths, paddle leaves torn into strips along their veins, a furled new leaf upright, a brown leaf hung down the stem, the pot cracked from the rim (2.8 m)",
+    "w": 69,
+    "h": 104,
+    "at": "floor",
+    "anchor": [
+     34,
+     104
+    ],
+    "strakers": 1.63
+   },
+   "sf_aspidistra": {
+    "title": "An aspidistra in an indigo-glazed jardiniere with a raised band of leaves: broad dark lance leaves each on its own stalk from the soil, one split, one browning at the tip",
+    "w": 42,
+    "h": 50,
+    "at": "floor",
+    "anchor": [
+     21,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "sf_fern_pan": {
+    "title": "A sword fern in a shallow pan: a fountain of pinnate fronds arching over and down past the rim, two fiddleheads unrolling at the heart",
+    "w": 57,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     28,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_bromeliad_log": {
+    "title": "Bromeliads on a cork-bark log: a length of thick corky bark lying on the floor with a hollow end, moss in its splits; a Vriesea with a flat sword of dull pink bracts (its top at 38), a silver-banded urn plant and a curling grey air-plant rooted along its top",
+    "w": 53,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     26,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sf_papyrus_tub": {
+    "title": "Papyrus in a galvanised zinc tub: slender stems topped with mop-head umbels of rays, one umbel gone brown, brown sheaths at the foot; the tub with a rolled rim, a riveted seam, drop handles and a dent",
+    "w": 50,
+    "h": 79,
+    "at": "floor",
+    "anchor": [
+     25,
+     79
+    ],
+    "strakers": 1.23
+   },
+   "sf_spider_stand": {
+    "title": "A spider plant on a white cast-iron plant stand (flaking to rust): a column on scroll legs with a stretcher and a pot ring at 33; arching strap leaves, pale runners with plantlets dangling",
+    "w": 46,
+    "h": 53,
+    "at": "floor",
+    "anchor": [
+     23,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sf_nettle_clump": {
+    "title": "A clump of stinging nettles up through the quarry tiles (90 cm): square stems, opposite pairs of toothed leaves large below and small above, green catkins hanging from the upper axils, the tiles heaved round the root",
+    "w": 36,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     18,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_bramble_clump": {
+    "title": "Bramble loops: black-red canes arching up and over to root again at their tips, small hooked thorns along them, five-leaflet dark leaves (a few turned wine-dark), a few dull black berries and one hard red one high on the canes",
+    "w": 62,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     31,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_briar_stump": {
+    "title": "An old briar crown heaving the quarry tiles: a gnarled knot of black-red wood gripping between the tiles, whips rising to 1.7 m and nodding over with hooked thorns and dark leaves, a cluster of dull hips at the top, two pruned stubs and a cut cane lying on the tiles",
+    "w": 48,
+    "h": 66,
+    "at": "floor",
+    "anchor": [
+     24,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "sf_briar_jar": {
+    "title": "A big rope-banded terracotta oil jar burst by briar: canes out of its mouth arching over and down its sides to the floor, a crack from the lip, a shard fallen out of the belly showing the root mass and lying at its foot",
+    "w": 48,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     24,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sf_briar_staging": {
+    "title": "A run of slatted deal staging fallen to the briar: the right trestle still stands with its top at 34, the left legs gave way so the top slopes to the floor, the broken leg under it; pots standing, slid and smashed with their soil spilt; briar canes up through the slats and round the leg",
+    "w": 67,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     33,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sf_long_toms": {
+    "title": "Long toms: three tall narrow pots of graded size (23, 19, 15), one cracked and bound with wire, one chipped, salt-bloomed and green at the foot; a fourth lying on its side with its rim to the right",
+    "w": 47,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     23,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_rhubarb_forcer": {
+    "title": "A rhubarb forcer, the castle bell gently: a tall clay forcing bell (26) with a flared foot and its lid off, lying beside it; pale forced leaves crumpled up out of its mouth on pink stalks, straw at its foot",
+    "w": 34,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     17,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_crock_heap": {
+    "title": "A heap of crocks kept for drainage: curved shards of broken pots and rims piled against the bottom half of a pot, a rim piece standing out of the heap and a whole saucer on top",
+    "w": 41,
+    "h": 15,
+    "at": "floor",
+    "anchor": [
+     20,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sf_cane_pipe": {
+    "title": "Bamboo canes in a stood drainpipe: a salt-glazed socket pipe on end holding a bundle of canes (to 2.2 m) with their nodes, a ball of tarred twine pushed on one, two more canes leant against the pipe",
+    "w": 22,
+    "h": 84,
+    "at": "floor",
+    "anchor": [
+     11,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "sf_seed_trays": {
+    "title": "Seed trays: shallow deal flats stacked a little askew on two bricks, their end cleats standing proud, seedlings of uneven heights up in the top one, a dibber laid across it and a blank zinc label stuck in",
+    "w": 40,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     20,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_loam_sack": {
+    "title": "A sack of loam: hessian slumped wide at its foot, the collar rolled down in a thick band, loam heaped over it with a trowel stuck in, a spill of loam at its foot (70 cm)",
+    "w": 31,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     15,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_riddle_heap": {
+    "title": "A riddle on its edge leant on a heap of sifted loam: a bent beech rim with a lapped joint and copper tacks, wire mesh at 3 px with the loam seen through it, stones riddled out in a little pile",
+    "w": 38,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     19,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_besom_trug": {
+    "title": "A birch besom leant to the wall (1.4 m), its head bound with three withy bands, and a Sussex trug of willow boards in a cleft-chestnut rim with a hoop handle, holding briar prunings and a pruning knife",
+    "w": 40,
+    "h": 56,
+    "at": "floor",
+    "anchor": [
+     20,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "sf_hessian_rolls": {
+    "title": "Rolls of shading hessian: two stood on end tied with tarred twine, the loose outer end lifting off one, one lying with the spiral of its rolled cloth to us and a loose length slumped over it; a hank of twine",
+    "w": 48,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     24,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_pipe_stack": {
+    "title": "Spare hot-water pipes: a pyramid of cast-iron pipes on bearers with their sockets to us, a long one lying along the floor, a bend and a tee lying on it; black paint gone to rust",
+    "w": 68,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     34,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sf_coke_heap": {
+    "title": "The stove's coke heap: grey porous coke in lumps heaped in a bunker behind two old boards between short posts, spilling over its low end onto the floor, a D-handled stoker's shovel stuck in it with its blade half buried",
+    "w": 45,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     22,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_standpipe": {
+    "title": "A standpipe and pail: a slim iron pipe on a cast foot over a drain grating, a can hook, a brass bib tap at 37 with its crutch handle up and spout down, a drip falling; a galvanised pail with ribs and its bail raised under it",
+    "w": 28,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     14,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_hose_reel": {
+    "title": "A hose reel: a two-wheeled iron reel with the black rubber hose wound on its drum, its coils seen as rings between the spokes, a U handle with a wooden grip (36) and an iron leg, the hose run out along the floor to its brass branch-pipe",
+    "w": 42,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     21,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sf_tip_barrow": {
+    "title": "A two-wheeled tip barrow: a flared deal box body with iron corner straps over an axle and an iron-tyred wheel (66 cm), long handles out to the left on a shod leg, loaded with loam and briar prunings, loam spilled under its tail",
+    "w": 66,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     33,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_cold_frame": {
+    "title": "A cold frame on brick: two courses of dark brick, a deal frame and front board, three glazed lights sloping back (glass held dim, algae at the foot of each pane), the middle light propped open on a notched stick over seedlings",
+    "w": 62,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     31,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_glazing_lights": {
+    "title": "Spare glazed lights: a white-painted sash of three panes stood upright (the top pane cracked, the middle one gone but for teeth of glass in the putty, the bottom one green) and a deal sash leant on it, grimy; a putty tin with its lid off and a putty knife",
+    "w": 46,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     23,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sf_fallen_column": {
+    "title": "A fallen glasshouse column: a length of hollow cast iron once painted white, flaking to rust, its water-leaf capital and square abacus holding up one end, broken off ragged at the other with the dark bore showing; dull glass and a glazing bar on the floor by it",
+    "w": 63,
+    "h": 15,
+    "at": "floor",
+    "anchor": [
+     31,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sf_syringe_pail": {
+    "title": "A garden syringe in a pail: a long brass syringe with its plunger drawn and a wooden T handle, leant in a galvanised pail with its bail dropped; the rose taken off on the rim, water slopped on the floor",
+    "w": 26,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     13,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_carboy": {
+    "title": "A carboy of wash: a great round glass bottle of dark liquid (its level flat), corked, in a woven willow cradle with two iron hoops and rope handles, a moon line on its shoulder; a zinc funnel lying by it",
+    "w": 36,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     18,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_lead_tank": {
+    "title": "A lead dipping tank: an open cast-lead cistern on a brick plinth with a thin rolled lip, its front cast in three beaded panels, the castle's bell in relief in the middle one and a lozenge in each side one, a dent, white oxide bloom and a wet run; brim-full, duckweed on the still water, a long-handled dipper standing in it",
+    "w": 56,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     28,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sw_riser_valve": {
+    "title": "Flow-and-return risers: two socketed cast-iron hot-water pipes up out of the floor grating and back through the wall through a cast plate, strap clips, a gate valve with a rust-red handwheel weeping lime, an air cock and a drain cock, a fern at their foot",
+    "w": 32,
+    "h": 71,
+    "at": "wall",
+    "anchor": [
+     16,
+     23
+    ],
+    "strakers": 1.11
+   },
+   "sw_pipe_run": {
+    "title": "A pipe run low on the wall: the flow over the return on cast pipe-stands with rollers, a cast return bend with its air cock, an evaporating trough of still water on the flow; flaking paint, rust at the sockets",
+    "w": 70,
+    "h": 26,
+    "at": "wall",
+    "anchor": [
+     35,
+     -10
+    ],
+    "strakers": 0.41
+   },
+   "sw_altitude_gauge": {
+    "title": "The boiler's altitude gauge: a brass bezel round a yellowed dial of ticks (no numerals), needle and dull red set hand, on a pigtail syphon with a plug cock and lever, out of a wall flange",
+    "w": 25,
+    "h": 49,
+    "at": "wall",
+    "anchor": [
+     12,
+     43
+    ],
+    "strakers": 0.77
+   },
+   "sw_six_thermo": {
+    "title": "A Six's maximum-and-minimum thermometer on an arched boxwood board hung on a ring: the U-tube, spirit and expansion bulbs, mercury at two levels, the steel indices, tick scales",
+    "w": 16,
+    "h": 52,
+    "at": "wall",
+    "anchor": [
+     8,
+     44
+    ],
+    "strakers": 0.81
+   },
+   "sw_stoker_bell": {
+    "title": "The stoker's bell: a bronze bell on a coiled flat spring off a painted wall plate, a bell crank, the pull wire through a guide staple to an iron ring pull at hand height (the castle's bell)",
+    "w": 27,
+    "h": 66,
+    "at": "wall",
+    "anchor": [
+     13,
+     54
+    ],
+    "strakers": 1.03
+   },
+   "sw_wheel_light": {
+    "title": "A round cast-iron light: moulded frame, radial and ring glazing bars about a cast boss, old green panes fogged and furred, briar pressing dark behind and one pane smashed where a cane has come through",
+    "w": 46,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     23,
+     42
+    ],
+    "strakers": 0.72
+   },
+   "sw_hose_coil": {
+    "title": "A brass bib tap with a crutch handle out of a wall flange, a canvas hose clipped to its nose and coiled over a cast saddle bracket, the free end hanging with its brass branch pipe",
+    "w": 32,
+    "h": 55,
+    "at": "wall",
+    "anchor": [
+     16,
+     37
+    ],
+    "strakers": 0.86
+   },
+   "sw_briar_fan": {
+    "title": "An old briar once fan-trained on three wall wires through vine-eyes, gone wild: a black stool with pruned stubs, thick canes tied with bast, new canes arching free, hooked thorns, dark leaves, a few dull hips; a zinc label on the lowest wire",
+    "w": 68,
+    "h": 68,
+    "at": "wall",
+    "anchor": [
+     34,
+     20
+    ],
+    "strakers": 1.06
+   },
+   "sw_cactus_pot": {
+    "title": "A terracotta pot held in the ring of a cast scroll bracket on the wall, an old Christmas cactus in it: jointed flat stems arching out and hanging over the rim in chains of notched segments, a few dull madder buds",
+    "w": 44,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     22,
+     42
+    ],
+    "strakers": 0.59
+   },
+   "sw_glazier_shelf": {
+    "title": "The glazier's shelf: a deal shelf on cast scroll brackets, spare panes of old glass leaning on the wall, a tin of putty with its lid off, a tin of sprigs, a putty knife, a diamond cutter hung by its loop",
+    "w": 52,
+    "h": 35,
+    "at": "wall",
+    "anchor": [
+     26,
+     39
+    ],
+    "strakers": 0.55
+   },
+   "sw_seed_rack": {
+    "title": "A deal seed-packet rack of pigeon-holes under a little cornice: paper packets with dull pictures and worn print, a seed tin, one hole empty and a packet fallen; a bundle of new wooden labels on a nail",
+    "w": 44,
+    "h": 36,
+    "at": "wall",
+    "anchor": [
+     22,
+     32
+    ],
+    "strakers": 0.56
+   },
+   "sw_grafting_case": {
+    "title": "A leather knife roll hung open on a nail, grafting and budding knives in its pockets (one gone); a ball of tarred twine in a cast holder, its end out through an eye; a hank of raffia on a peg",
+    "w": 39,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     19,
+     38
+    ],
+    "strakers": 0.66
+   },
+   "sw_shade_roll": {
+    "title": "A canvas shading blind rolled on a wooden roller in two cast bearings high on the wall, tied with cords; one tie gone and the cloth slipped into a sagging fold, its cord hanging with a toggle",
+    "w": 72,
+    "h": 32,
+    "at": "wall",
+    "anchor": [
+     36,
+     70
+    ],
+    "strakers": 0.5
+   },
+   "sc_fern_basket": {
+    "title": "A sword fern in a hemispherical wire basket lined with moss, on three chains from a ceiling eye, its long fronds arching up and over and hanging past the basket",
+    "w": 46,
+    "h": 81,
+    "at": "ceil",
+    "anchor": [
+     23,
+     81
+    ],
+    "strakers": 1.27
+   },
+   "sc_hung_pan": {
+    "title": "A terracotta pan in an iron hoop on three scrolled straps from a ring and chain, a striped tradescantia trailing over its rim, the stems hanging with their tips turned up",
+    "w": 48,
+    "h": 85,
+    "at": "ceil",
+    "anchor": [
+     24,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "sc_briar_bar": {
+    "title": "A glazing bar torn from the roof, still bolted to its purlin cleat and snapped at its foot, a shard of glass in its putty; briar canes come down through the gap, loop over it and curl back up",
+    "w": 56,
+    "h": 51,
+    "at": "ceil",
+    "anchor": [
+     28,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sc_rise_lamp": {
+    "title": "A rise-and-fall paraffin lamp on a chain over two ceiling pulleys: a dim green glass shade, a brass font, the flame low in its chimney; its counterweight a little bronze bell (flames)",
+    "w": 44,
+    "h": 82,
+    "flames": [
+     [
+      13,
+      62
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     22,
+     82
+    ],
+    "strakers": 1.28
+   },
+   "sc_pipe_loop": {
+    "title": "The heating main dropping out of the vault in an expansion loop on two roller hangers, painted marker rings on its legs, a socket on its foot weeping lime and dripping",
+    "w": 58,
+    "h": 65,
+    "at": "ceil",
+    "anchor": [
+     29,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "sc_seedling_shelf": {
+    "title": "A plank slung on four iron rods from the roof: a seed pan of pricked-out seedlings with a label stick, three thumb pots (one seedling leggy and flopped), a pan with a pane laid on it",
+    "w": 62,
+    "h": 52,
+    "at": "ceil",
+    "anchor": [
+     31,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sc_tie_boss": {
+    "title": "The cast boss where the roof's tie-rods meet, a pierced quatrefoil with an acorn drop, painted and flaking; an old nest of twigs and moss in the crook above it, a dead briar cane caught on a rod",
+    "w": 60,
+    "h": 45,
+    "at": "ceil",
+    "anchor": [
+     30,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sx_nettles": {
+    "title": "A clump of stinging nettles: square stems, opposite heart-shaped toothed leaves drooping off them, thin flower tassels hanging from the upper axils",
+    "w": 40,
+    "h": 30,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     20,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sx_briar_low": {
+    "title": "Briar canes arching low out of an old black stool and rooting at their tips, a new cane rising off a rooted tip; bark-dark near the floor",
+    "w": 58,
+    "h": 24,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     29,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sx_pot_shards": {
+    "title": "A long tom fallen and broken: the root-ball still standing in its foot ring with pot-bound roots round it and a cut stem; curved shards, the rim on one, and crocks",
+    "w": 41,
+    "h": 22,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     20,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sx_glass_shards": {
+    "title": "Slivers of old glass lying flat on the floor, dull green with a glint on one edge, crumbs of putty among them",
+    "w": 39,
+    "h": 4,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     4
+    ],
+    "strakers": 0.06
+   },
+   "sx_moss_lumps": {
+    "title": "Two flue bricks fallen from the stove's flue (one sooted) and a quarry tile, moss cushions on them with a few fruiting stalks",
+    "w": 44,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sx_fallen_bar": {
+    "title": "A painted glazing bar fallen aslant onto a brick, the paint gone in patches, a strip of its glass lying in front of it with crumbs of putty",
+    "w": 54,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     27,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "sx_croziers": {
+    "title": "Young fern croziers coiled tight on scaly stems, coming up through a cracked quarry tile with moss in the crack, one half unrolled",
+    "w": 28,
+    "h": 18,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     14,
+     18
+    ],
+    "strakers": 0.28
+   }
+  },
+  "large": {
+   "lg_hotwater_boiler": {
+    "title": "The stove-house boiler: an upright cast-iron sectional boiler of five bolted, flanged sections under a domed top with a feed lid, on a brick hearth; a fire door with a mica window (the fire behind it) and a draught slide, a spinner damper on the ash door; the smoke pipe up through a roof thimble, the flow pipe out of the top through a gate valve past a dial gauge, an open vent with a swan neck, the return pipe into the foot, both pipes down into the floor trench on a pipe standard; a drain cock, a coke heap and a shovel (flames)",
+    "w": 166,
+    "h": 128,
+    "flames": [
+     [
+      57,
+      92
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     83,
+     128
+    ],
+    "strakers": 2
+   },
+   "lg_wardian_case": {
+    "title": "A Wardian case on its cast-iron stand (top rail 34): a mahogany tray, glazed sides of three fogged panes (algae at their feet, one cracked) under a hipped glass roof with ridge cresting and two finials; filmy ferns inside seen through the glass; a briar cane up the near leg",
+    "w": 73,
+    "h": 97,
+    "at": "floor",
+    "anchor": [
+     36,
+     97
+    ],
+    "strakers": 1.52
+   },
+   "lg_briar_arch_gate": {
+    "title": "A briar-wrapped iron arch-trellis round a 46 x 78 gate frame: lattice piers on brick footings, a lattice arch with a ball finial, gate pintles and a latch keeper (no leaf), the gardener's bronze gate bell hung under the crown (lowest edge 89) with its cord looped up to the pier; briar spirals up both piers and smothers the arch",
+    "w": 118,
+    "h": 129,
+    "at": "floor",
+    "anchor": [
+     59,
+     129
+    ],
+    "strakers": 2.02
+   },
+   "lg_potting_bench": {
+    "title": "A deal potting bench (top 36) with a splashboard and a high shelf on shaped brackets: a riddle leant upright on the board, seed trays (one sown), dibbers in a holed block, compost and a tin scoop, nested pots; pots and a jar of blank labels on the shelf; pans on the slatted low shelf and a sloped compost bin with its lid propped; a briar cane over the board",
+    "w": 145,
+    "h": 85,
+    "at": "floor",
+    "anchor": [
+     72,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "lg_cistern_pump": {
+    "title": "A slate cistern (rim 40) bolted with iron tie rods, a deal lid over half of it, fed by a hollow cast-iron column that is also the downpipe (a lead hopper head with a cast fern at its top, a branch into the cistern at its foot) and drawn by a fluted cast-iron hand pump on a slate block: a long lever on a link, a spout over a zinc pail, a lead suction pipe over the rim into the water; a briar cane along its foot",
+    "w": 130,
+    "h": 122,
+    "at": "floor",
+    "anchor": [
+     65,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "lg_fern_stand": {
+    "title": "A tiered cast-iron fern stand: a stem on a tripod of scroll legs, three round trays with pierced galleries on scroll brackets, an acorn finial; maidenhair, hart's-tongue, bird's-nest and sword ferns in pots and pans, a dead frond dropped, a briar cane up the stem",
+    "w": 86,
+    "h": 108,
+    "at": "floor",
+    "anchor": [
+     43,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "lg_seed_cabinet": {
+    "title": "A mahogany seed cabinet: thirty small drawers with blank cards in brass frames and brass cup pulls (one drawer out: its slot dark, the drawer on the cornice with seed packets standing in it), a cupboard of two fielded doors, a moulded cornice; a brass seed balance and a stoppered jar of seed on top",
+    "w": 64,
+    "h": 102,
+    "at": "floor",
+    "anchor": [
+     32,
+     102
+    ],
+    "strakers": 1.59
+   },
+   "lg_propagation_case": {
+    "title": "A propagating case on a hot-bed: brick walls with a slate coping and an iron grating over the pipe chamber (the flow and return pipes run through it from the boiler); a deal case of four sloping glass lights fogged with the heat, one propped on its notched stay over pans of seedlings",
+    "w": 148,
+    "h": 71,
+    "at": "floor",
+    "anchor": [
+     74,
+     71
+    ],
+    "strakers": 1.11
+   },
+   "lg_thorn_mother": {
+    "title": "The Mother-of-thorns: a briar mass grown round a fallen roof light (190 x 40, its painted bars flaked, two bent and one snapped, most panes smashed), lifted at one end by canes thick as a wrist in coils and arches from three root crowns, dark leaves and dull hips at their tips; shards of the glass, putty and dead leaves in the litter at its foot",
+    "w": 220,
+    "h": 148,
+    "at": "floor",
+    "anchor": [
+     110,
+     148
+    ],
+    "strakers": 2.31
+   }
+  },
+  "extras": {
+   "ex_algae_streaks": {
+    "title": "Algae streaks under a split flashing",
+    "w": 40,
+    "h": 52,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "ex_rust_weep_bolt": {
+    "title": "Rust weeping from a bolt",
+    "w": 13,
+    "h": 39,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "ex_condensation_runs": {
+    "title": "Condensation runs off a glazing rail",
+    "w": 38,
+    "h": 46,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     19,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "ex_flaking_paint": {
+    "title": "Flaking white paint on iron",
+    "w": 42,
+    "h": 33,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     21,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "ex_soil_spill": {
+    "title": "Soil spilled from a broken pot",
+    "w": 43,
+    "h": 12,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     21,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "ex_pane_crack": {
+    "title": "A crack across a pane",
+    "w": 30,
+    "h": 39,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "ex_joint_moss": {
+    "title": "Moss in the tile joints",
+    "w": 60,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     30,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "ex_water_stain": {
+    "title": "Water stain under a torn flashing",
+    "w": 33,
+    "h": 47,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     16,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "ex_stove_scorch": {
+    "title": "Scorch over a stove door",
+    "w": 25,
+    "h": 46,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "ex_frond_drift": {
+    "title": "Drift of shed fronds and glass grit",
+    "w": 63,
+    "h": 10,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     31,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "ex_iron_door_frame": {
+    "title": "Cast-iron door frame with fanlight",
+    "w": 58,
+    "h": 106,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     29,
+     106
+    ],
+    "strakers": 1.66
+   },
+   "ex_ridge_cresting": {
+    "title": "Glazing ridge cresting",
+    "w": 92,
+    "h": 24,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     46,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_gutter_downpipe": {
+    "title": "Gutter length with downpipe",
+    "w": 51,
+    "h": 96,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     25,
+     96
+    ],
+    "strakers": 1.5
+   },
+   "ex_edging_end": {
+    "title": "Terracotta edging with end post",
+    "w": 46,
+    "h": 18,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_pipe_flange_run": {
+    "title": "Hot-water pipe on its chairs",
+    "w": 96,
+    "h": 16,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     48,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_bracket_cap": {
+    "title": "A column's bracket cap",
+    "w": 62,
+    "h": 26,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     31,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "ex_leaf_column": {
+    "title": "Slim iron column with a leaf capital",
+    "w": 20,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_briar_column": {
+    "title": "Briar-wrapped iron column",
+    "w": 34,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "ex_flue_pier": {
+    "title": "Brick flue pier",
+    "w": 28,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_lattice_pier": {
+    "title": "Iron lattice pier",
+    "w": 22,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "ex_standpipe_column": {
+    "title": "Water standpipe with tap and hose",
+    "w": 38,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "ex_glasshouse_lamp": {
+    "title": "Glasshouse oil lamp on a bracket",
+    "w": 25,
+    "h": 46,
+    "flames": [
+     [
+      19,
+      16
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "ex_stoker_lantern": {
+    "title": "Stoker's lantern on a purlin hook",
+    "w": 26,
+    "h": 44,
+    "flames": [
+     [
+      13,
+      35
+     ]
+    ],
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     13,
+     44
+    ],
+    "strakers": 0.69
+   }
+  }
+ }
+}

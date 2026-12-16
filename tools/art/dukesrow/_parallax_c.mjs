@@ -32,17 +32,26 @@ const orangery = strip(240, { nStars: 18, starY: 40, seed: 31 }, [
 // lantern with the night in it
 const stairHall = strip(256, { nStars: 10, starY: 30, seed: 33, bot: 2.2, y1: 40 }, [
   { t: 0, sheen: false, fn: (B, H) => { const gl = H - 112, cove = 34, sd = 101;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const crs = Math.floor((H - y) / 16), off = (crs & 1) * 32; let t = 2.6; if ((H - y) % 16 === 0) t = 1.6; else if (((x + off) % 64) === 0) t = 1.8; else if (hash((x + off) >> 5, crs, sd) > 0.93) t = 2.3; B.px(x, y, at(St, t)); }
-    // the cove and the lantern: an oval eye in the ceiling, its gilt ring, the night through its glazing (left clear)
-    for (let y = 0; y < cove; y++) for (let x = 0; x < W; x++) B.px(x, y, at(St, 1.2 + y / cove * 1.3));
-    for (let x = 0; x < W; x++) { B.px(x, cove, Gd[1]); B.px(x, cove + 1, Gd[2]); for (let j = 2; j < 8; j++) B.px(x, cove + j, at(St, 3 + (j === 2 ? 0.8 : j === 7 ? -1 : 0) + ((j === 4 || j === 5) && x % 8 === 0 ? -1.2 : 0))); }
-    for (let y = 0; y < cove; y++) for (let x = 196; x < 316; x++) { const u = (x + 0.5 - 256) / 60, v = (y + 0.5) / cove; const e = u * u + (v * 0.95) ** 2; if (e > 1) continue; B.px(x, y, e > 0.86 ? (e > 0.93 ? Gd[1] : Gd[2]) : 0); }
-    for (let y = 0; y < cove - 3; y++) for (let x = 200; x < 312; x++) { const u = (x + 0.5 - 256) / 60, v = (y + 0.5) / cove; if (u * u + (v * 0.95) ** 2 > 0.86) continue; if ((x - 256) % 14 === 0 || y % 9 === 8) B.px(x, y, Ir[1]); }
-    // the gallery and its doorcases
-    for (const cx of [128, 384]) { K.doorway(B, cx, gl - 6, { kind: 'aedicule', w: 42, h: 72, R: St, b: 3, fan: 0 }); }
-    for (const px of [0, 256]) { for (let y = cove + 24; y < gl - 14; y++) for (let x = px - 30; x < px + 30; x++) { const lx = x - px + 30, e = lx === 0 || lx === 59 || y === cove + 24 || y === gl - 15; if (e) B.px(x, y, lx === 59 || y === cove + 24 ? at(St, 4) : at(St, 1.4)); } }
+    // honey stucco walls (the Row's own render, not the Barbican's slate ashlar), the cove over them in the same honey shading up into the dark
+    K.stucco(B, 0, cove, W, H, { b: 2.8, seed: sd });
+    for (let y = 0; y < cove; y++) for (let x = 0; x < W; x++) B.px(x, y, at(STU, 0.6 + y / cove * 2));
+    for (let x = 0; x < W; x++) { B.px(x, cove, Gd[1]); B.px(x, cove + 1, Gd[2]); for (let j = 2; j < 8; j++) B.px(x, cove + j, at(DR, 2.8 + (j === 2 ? 0.8 : j === 7 ? -1.2 : 0) + ((j === 4 || j === 5) && x % 8 === 0 ? -1 : 0))); }
+    // gilt-lined panels between the doorcases: a sunk field, its gilt fillet lit on the top and right, the shadow inside on the left and under the top
+    const panel = (x0, y0, x1, y1) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const e = x === x0 || x === x1 - 1 || y === y0 || y === y1 - 1; if (e) B.px(x, y, y === y0 || x === x1 - 1 ? Gd[2] : Gd[1]); else if (x === x0 + 1 || y === y0 + 1) B.px(x, y, K.lit(B.get(x, y), -1)); else if (x === x1 - 2 || y === y1 - 2) B.px(x, y, K.lit(B.get(x, y), 1)); } };
+    panel(-30, cove + 24, 30, gl - 14); panel(226, cove + 70, 286, gl - 14);
+    // a flat LUNETTE high in the middle wall: a half-round window on a sill, a moulded frame with a keystone, radial glazing bars, the night in its glass
+    { const lx = 256, lb = cove + 58, r = 34; for (let y = lb - r - 6; y < lb; y++) for (let x = lx - r - 6; x < lx + r + 6; x++) { const d = Math.hypot(x + 0.5 - lx, y + 0.5 - lb); if (d > r + 5) continue;
+        if (d < r) { const a = Math.atan2(lb - y - 0.5, x + 0.5 - lx), s2 = (a / Math.PI) * 6, bar = Math.abs(s2 - Math.round(s2)) * d < 0.55 || Math.abs(d - r * 0.45) < 0.5; B.px(x, y, bar ? Ir[1] : d < r * 0.45 ? Dp[1] : y < lb - r * 0.55 ? (x > lx ? Sk[3] : Sk[2]) : Sk[2]); }
+        else B.px(x, y, d > r + 4 ? at(DR, 4 + (x > lx ? 0.4 : 0)) : d < r + 1 ? Gd[x > lx ? 2 : 1] : at(DR, 2.9 + (x > lx + 4 ? 0.5 : x < lx - 4 ? -0.5 : 0))); }
+      B.poly([[lx - 4, lb - r - 8], [lx + 4, lb - r - 8], [lx + 3, lb - r + 2], [lx - 3, lb - r + 2]], (x, y) => at(DR, 3 + (x >= lx + 1 ? 1 : 0.2) + (y === lb - r - 8 ? 0.7 : 0)));
+      B.rect(lx + 12, lb - r + 10, 2, 2, Cd[3]); B.px(lx + 14, lb - r + 10, Cd[2]);
+      for (let y = lb; y < lb + 4; y++) for (let x = lx - r - 8; x < lx + r + 8; x++) B.px(x, y, at(DR, 3 + (y === lb ? 1.2 : y === lb + 3 ? -1.2 : 0.2) + (x >= lx + r + 7 ? 0.5 : 0))); K.castShadow(B, lx - r - 8, lx + r + 8, lb + 4, 2); }
+    // the doorcases on the gallery
+    for (const cx of [128, 384]) { K.doorway(B, cx, gl - 6, { kind: 'aedicule', w: 42, h: 72, R: DR, b: 2.9, fan: 0 }); }
+    // the gallery's floor band and rail, the rail OPEN over the landing where the flights arrive, between two newels with pineapple finials
     for (let x = 0; x < W; x++) for (let j = 0; j < 8; j++) B.px(x, gl - 6 + j, at(St, 3 + (j === 0 ? 1 : j === 1 ? 0.4 : j === 7 ? -1.4 : 0)));
-    K.railing(B, 0, W, gl - 6, 30, { pitch: 8, std: 64 });
+    K.railing(B, 316, W + 196, gl - 6, 30, { pitch: 8, std: 64 });
+    for (const nx of [196, 316]) { for (let y = gl - 40; y < gl - 6; y++) for (let x = nx - 4; x < nx + 4; x++) B.px(x, y, at(St, 2.8 + (x === nx + 3 ? 1 : x === nx - 4 ? -1 : 0) + (y === gl - 40 ? 1 : y === gl - 37 ? -1 : 0))); K.pineapple(B, nx, gl - 40, 12, { gilt: true }); }
     // under the landing: a shell-headed niche with a bronze urn on a pedestal
     { const cx = 256, nb = H, nt = nb - 74, r = 18; for (let y = nt; y < nb - 4; y++) for (let x = cx - r; x < cx + r; x++) { const dy = y - (nt + r); if (dy < 0 && Math.hypot(x + 0.5 - cx, dy + 0.5) > r) continue; const sh = dy < 0 ? Math.atan2(-dy, x + 0.5 - cx) : 0; let c = at(St, 1.4 + (x > cx + 10 ? -0.6 : 0)); if (dy < -3 && Math.abs(((sh / Math.PI) * 9) % 1 - 0.5) < 0.16) c = at(St, 2.6); B.px(x, y, c); }
       for (let y = nb - 30; y < nb - 4; y++) for (let x = cx - 7; x < cx + 7; x++) B.px(x, y, at(St, 2.6 + (x === cx + 6 ? 0.9 : x === cx - 7 ? -0.8 : 0) + (y === nb - 30 ? 1 : 0))); K.urn(B, cx, nb - 30, 22, { R: Wd, b: 2.2 }); }
@@ -64,15 +73,26 @@ const grotto = strip(224, { nStars: 18, starY: 40, seed: 35 }, [
     for (let i = 0; i < 4; i++) { const cx = 64 + i * 128, r = 22, nt = top + 22, nb = g - tr - 2, inN = (x, y) => y >= nt && y < nb && x >= cx - r && x < cx + r && (y >= nt + r || Math.hypot(x + 0.5 - cx, y + 0.5 - (nt + r)) <= r);
       K.tufa(B, cx - r, nt, cx + r, nb, inN, sd + i, { b: 0.9 }); for (let y = nt; y < nb; y++) for (let x = cx - r; x < cx + r; x++) if (inN(x, y) && (x < cx - r + 4 || (y < nt + r && Math.hypot(x + 0.5 - cx, y + 0.5 - (nt + r)) > r - 4))) B.px(x, y, K.lit(B.get(x, y), -1));
       for (let k = 0; k <= 12; k++) { const a = Math.PI + k * Math.PI / 12; for (let rr = r; rr < r + 9; rr++) for (let s2 = -0.12; s2 < 0.13; s2 += 0.02) { const x = Math.round(cx + Math.cos(a + s2) * rr), y = Math.round(nt + r + Math.sin(a + s2) * rr); if (y > nt + r) continue; B.px(x, y, Math.abs(s2) > 0.1 ? at(DR, 1.2) : at(DR, 2.6 + (rr === r + 8 ? 0.8 : rr === r ? -0.8 : 0) + (Math.cos(a) > 0.3 ? 0.4 : 0))); } }
-      K.lionMask(B, cx, nt + 26, 8, {}); const my = nt + 31; for (let y = my; y < g - tr + 3; y++) { const c = (y - my) % 6 < 4 ? Mi[2] : Mi[1]; B.px(cx, y, c); if (y > g - tr - 4) B.px(cx - 1, y, Mi[1]); } }
+      // two masks by turns, the lion and the river god, in a dulled gilt (gold 1..3); each spouts into its own scallop basin on a baluster stem, which spills
+      // into the trough
+      const god = i & 1, [, my] = god ? K.godMask(B, cx, nt + 23, 9, { b: 1.7 }) : K.lionMask(B, cx, nt + 26, 8, { b: 1.7 });
+      B.map(cx - 14, nt + 10, cx + 14, nt + 46, (c) => (c === Gd[0] ? Gd[1] : c === Gd[4] || c === Gd[5] ? Gd[3] : c));
+      const by = g - tr - 30; for (let y = by + 8; y < g - tr - 1; y++) { const q = (y - by - 8) / (g - tr - 9 - by), hw = 3 + (q < 0.15 ? 1 : q > 0.8 ? 2 : Math.sin(q * Math.PI) * 1.5); for (let x = Math.round(cx - hw); x < cx + hw; x++) B.px(x, y, at(DR, 2.5 + (x > cx + hw * 0.3 ? 0.8 : x < cx - hw * 0.5 ? -0.8 : 0))); }
+      K.basin(B, cx, by, god ? 30 : 26, 9, { b: 2.6 });
+      K.stream(B, cx, my, by + 1, god ? 3 : 2, { seed: sd + i * 7, splash: false });
+      for (const [sx, w] of god ? [[1, 2], [-1, 1]] : [[1, 2]]) { const lx = cx + sx * ((god ? 15 : 13) - 1); K.stream(B, lx, by + 4, g - tr - 1, w, { seed: sd + i * 11 + sx, spread: sx * 3 }); } }
     // the trough: its front a long stone slab with a lit lip; water a pixel under the lip, one cool sheen row, ripples where each thread falls
     for (let y = g - tr; y < g; y++) for (let x = 0; x < W; x++) { const j = y - (g - tr); B.px(x, y, at(DR, 2.5 + (j === 0 ? 1.4 : j === 1 ? 0.6 : j === tr - 1 ? -1 : 0) + ((x % 128) === 0 && j > 2 ? -1 : 0))); }
-    for (let x = 0; x < W; x++) { B.px(x, g - tr - 1, at(Wt, 2 + ((x % 128 > 58 && x % 128 < 70) ? 1 : 0))); B.px(x, g - tr - 2, DR[3]); }
+    for (let x = 0; x < W; x++) { B.px(x, g - tr - 1, at(Wt, 2 + (Math.abs((x % 128) - 64) > 12 && Math.abs((x % 128) - 64) < 20 ? 1 : 0))); B.px(x, g - tr - 2, DR[3]); }
     for (let x = 0; x < W; x += 3) if (hash(x >> 1, 1, sd) < 0.4) { const l = 2 + Math.floor(hash(x, 2, sd) * 6); for (let j = 0; j < l; j++) B.px(x, g - tr + 2 + j, j < 2 ? Gr[1] : K.Lf[2]); }
     // the cornice with frost-work icicles hanging from it (stone drips in clumps), the terrace coping and balustrade
     K.band(B, -4, W + 4, top - 10, 'cornice', { ov: 3, seed: sd }); for (let x = 0; x < W; x++) { const n = pn(x, 8, sd + 3), l = n > 0.55 ? Math.round((n - 0.55) * 22) : 0; for (let j = 0; j < l; j++) B.px(x, top + 1 + j, at(DR, 2.4 + (j === l - 1 ? -0.8 : 0) + (x % 3 === 2 ? 0.6 : 0))); }
     const dies = K.balustrade(B, -3, 515, top - 10, { h: 30, dw: 14, n: 6, pitch: 8, seed: sd }); dies.forEach((dx, i) => { if (i % 2 === 0) K.urn(B, dx, top - 40, 16, {}); });
     K.moss(B, 0, top - 14, W, top + 4, 0.08, 8); K.moss(B, 0, g - tr - 30, W, g - tr - 2, 0.04, 9); } },
+  // after the rim and fog: the masks' gilt held dull (gold 1..2), one gold-3 glint each on the upper-right-most lit pixel
+  { post: (T, H) => { const nt = H - 132 + 22; for (let i = 0; i < 4; i++) { const cx = 64 + i * 128, x0 = cx - 14, x1 = cx + 14, y0 = nt + 6, y1 = nt + 46; let best = null, bs = -1e9;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = T.get(x, y), k = Gd.indexOf(c); if (k < 0) continue; const nc = k === 0 ? Gd[1] : k >= 3 ? Gd[2] : c; T.px(x, y, nc); if (nc === Gd[2] && x - y > bs) { bs = x - y; best = [x, y]; } }
+    if (best) T.px(best[0], best[1], Gd[3]); } } },
 ]);
 
 // 12: THE GAZEBO TERRACE: on a low terrace wall, two garden pavilions on 256, each a pair of grey columns with gilt capitals under a lead ogee dome and a gilt

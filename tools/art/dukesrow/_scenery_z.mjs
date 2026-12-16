@@ -18,27 +18,21 @@ function gravel(img, x0, x1, yb, top, seed = 1) {
       for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y - j; if (Y < Math.round(top(X)) || X > x1) continue; img.px(X, Y, idx(R, b + (j === hh - 1 && i === w - 1 ? 1 : j === 0 && i === 0 && hh > 1 ? -1 : 0))); } } } }
 
 // ------------------------------------------------------------ sx_camellia_fall
-// camellias drop their flowers whole: three heads lying on the gravel under the bush. A rose one landed face up, its cup of petals open on the
-// gold boss of stamens; a plum one face down, the green calyx on top; a small one gone brown at its petal edges; loose petals, and a snapped
-// sprig of the glossy dark leaves with the moon's gleam on them
-// a head face up, seen from the side, open like a water-lily: its petals fan out from the base, the inner ones upright and darker behind, then
-// the gold boss of stamens, then the middle ones at a slant and the outer ones lying out flat over the gravel; each petal a broad-tipped shell lit
-// along its upper edge; R/b its ramp and base; o.brown: how many petals have browned; o.boss: show the stamens
-function openHead(img, cx, yb, sc, R, b, o = {}) { const oy = yb - 1;
-  const petal = (ang, len, w, bb, k) => { const ex = cx + Math.cos(ang) * len * sc, ey = oy - Math.sin(ang) * len * sc;
-    const brown = o.brown && H(k, 3, o.seed || 1) < o.brown; blade(img, [[ex, ey], [lerp(ex, cx, 0.5), lerp(ey, oy, 0.5)], [cx + Math.cos(ang) * 0.6, oy - Math.sin(ang) * 0.6]], w * sc, brown ? WD : R, brown ? 3 : bb, { base: true, rib: false });
-    // the rounded tip catches the light
-    img.px(Math.round(ex), Math.round(ey), brown ? WD[4] : idx(R, bb + (Math.cos(ang) > -0.2 ? 2 : 1))); };
-  [[1.75, 4.2, 1.5, b - 1], [1.4, 4.4, 1.5, b - 1], [2.05, 4, 1.4, b - 1]].forEach(([a, l, w, bb], k) => petal(a, l, w, bb, k));
-  if (o.boss !== false) { const bx = Math.round(cx - 1.5), by = Math.round(oy - 3 * sc); img.px(bx, by + 1, CR[0]); img.px(bx + 1, by + 1, CR[1]); img.px(bx + 2, by + 1, CR[1]);
-    img.px(bx, by, G[2]); img.px(bx + 1, by, G[2]); img.px(bx + 2, by, G[3]); img.px(bx + 1, by - 1, G[2]); img.px(bx + 2, by - 1, G[3]); }
-  [[2.45, 5, 1.8, b], [0.7, 5, 1.8, b + 1], [2.85, 5.6, 1.7, b], [0.3, 5.6, 1.7, b + 1], [3.1, 5.4, 1.5, b - 1], [0.05, 5.4, 1.5, b]].forEach(([a, l, w, bb], k) => petal(a, l, w, bb, k + 3)); }
-// a head face down: a low dome of the petals' backs in broad overlapping scallops, the calyx of green-brown sepals on its crown
-function downHead(img, cx, yb, w, h, R, b) { const hw0 = w / 2;
-  for (let y = yb - h; y <= yb; y++) { const v = (yb - y + 0.3) / (h + 0.6), hw = hw0 * Math.sqrt(Math.max(0, 1 - v * v)) + (y === yb ? 1 : 0); const row = Math.floor((yb - y) / 2), off = row * 2.1;
-    for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const pos = x + 0.5 - cx, q = (pos + hw0 + off) / 4.2, f = q - Math.floor(q), rim = (yb - y) % 2 === 1;
-      let t = b + (pos > hw * 0.3 ? 1 : pos < -hw * 0.5 ? -1 : 0); if (rim && f > 0.2) t += 1; if (!rim && f < 0.2) t -= 1; if (y === yb) t -= 1; img.px(x, y, idx(R, cl(t, b - 2, b + 2))); } }
-  const ty = yb - h; for (const [dx, dy, c] of [[-2, 0, GR[2]], [-1, -1, GR[3]], [0, -1, RB[2]], [1, -1, GR[3]], [0, 0, GR[2]], [1, 0, GR[2]], [2, 0, LF[3]], [-1, 0, LF[3]]]) img.px(Math.round(cx + dx), ty + dy, c); }
+// camellias drop their flowers whole: three heads lying face up on the gravel under the bush, rose, plum and one gone brown at its petal
+// edges, a few loose petals, and a snapped sprig of the glossy dark leaves with the moon's gleam on them
+// a head face up, seen low across the ground (a squashed rosette): an outer ring of broad petals with scalloped tips, a crease between each two
+// and their rims catching the light; an inner ring set half a petal round, raised and lighter; the pale cream boss of stamens in its heart.
+// R/b its ramp and base; o.brown: how many outer petals have browned at the rim
+function rosette(img, cx, cy, rx, ry, R, b, o = {}) { const n = 7, m = 5, TAU = 2 * Math.PI;
+  for (let y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 1); y++) for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
+    const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, r = Math.hypot(u, v), a = Math.atan2(v, u), q = (a + TAU) % TAU;
+    const rim = 0.8 + 0.2 * Math.abs(Math.cos(n * q / 2)); if (r > rim) continue; let c;
+    if (r > 0.56) { const k = q / (TAU / n), p = Math.round(k) % n, ph = k - Math.floor(k), ca = p * TAU / n, lit = Math.cos(ca) * LX + Math.sin(ca) * LY;
+      let t = b + (lit > 0.3 ? 1 : lit < -0.45 ? -1 : 0); if (r > rim - 0.2) t += 1; if ((ph < 0.14 || ph > 0.86) && r > 0.6) t = b - 2;
+      c = idx(R, cl(t, b - 2, b + 2)); if (o.brown && r > rim - 0.24 && H(p, 7, o.seed || 1) < o.brown) c = WD[lit > 0 ? 4 : 3]; }
+    else if (r > 0.27) { const k = q / (TAU / m) + 0.5, ph = k - Math.floor(k), lit = u * LX + v * LY; let t = b + 1 + (lit > 0.15 ? 1 : 0); if (ph < 0.16 || ph > 0.84) t = b; if (v > 0.2 && r < 0.4) t = b; c = idx(R, cl(t, b - 1, b + 2)); }
+    else c = CR[u * LX + v * LY > 0.05 ? 2 : u * LX + v * LY < -0.1 ? 0 : 1];
+    img.px(x, y, c); } }
 // a glossy leaf: a pointed oval along pts, dark green, the moon's gleam in a hard streak along its lit half
 function cleaf(img, pts, w) { const P = blade(img, pts, w, LF, 2, {}); const L = P[P.length - 1][2];
   for (const [x, y, s, tx, ty] of P) { const t = s / L; if (t < 0.25 || t > 0.62) continue; let nx = -ty, ny = tx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; } over(img, Math.round(x + nx * 0.9), Math.round(y + ny * 0.9), t > 0.35 && t < 0.52 ? GR[4] : GR[3]); } }
@@ -47,9 +41,9 @@ const camelliaFall = () => mk(46, 14, (img) => { const yb = 13;
   line1(img, [[25, 12], [31, 9.5], [38, 8], [42, 6]], (i) => (i % 3 === 0 ? BK[2] : BK[3]));
   cleaf(img, [[31, 9.5], [33, 5], [36, 2.5]], 2.1); cleaf(img, [[38, 8], [41, 9.5], [44, 12]], 1.8); cleaf(img, [[42, 6], [42.5, 3], [41, 1.5]], 1.6);
   // the heads
-  openHead(img, 9, yb, 1.3, CP, 3);
-  downHead(img, 22, yb, 10, 5, CP, 2);
-  openHead(img, 34, yb, 1.05, CP, 2, { brown: 0.3, seed: 5 });
+  rosette(img, 8, 8.6, 6.6, 3.9, CP, 3);
+  rosette(img, 21, 9.6, 5.2, 3.1, CP, 2);
+  rosette(img, 34, 9.9, 4.8, 2.9, CP, 3, { brown: 0.45, seed: 4 });
   // loose petals: shells of colour lying cupped on the gravel
   for (const [x, y, b] of [[16, 12, 3], [27, 12, 2], [39, 12, 3], [2, 12, 2]]) { img.px(x, y, CP[b + 1]); img.px(x + 1, y, CP[b + 1]); img.px(x - 1, y + 1, CP[b - 1]); img.px(x, y + 1, CP[b]); img.px(x + 1, y + 1, CP[b]); }
   return []; });
@@ -117,9 +111,9 @@ const pineappleDown = () => mk(38, 18, (img) => { const yb = 17, cx = 19, cy = 1
   return []; });
 
 // ------------------------------------------------------------ sx_smashed_lamp
-// a coach lamp torn off its bracket and smashed on the stones, lying on its side, cold (no flame): the black japanned box with its gilt beading,
-// the glass of its face broken in and the candle tube seen inside, the domed cap stove in, its finial ball knocked off and rolled clear, the cone
-// and gilt acorn of its foot, the bracket's stub snapped off with a bright break, and the glass in shards round it
+// a coach lamp torn off its bracket and smashed on the stones, lying on its side, cold (no flame): the black japanned box with its gilt beading
+// (the only gilt on it), the glass of its face broken in and the candle tube seen inside, the domed cap stove in, its iron finial ball knocked off and rolled clear, the
+// cone and acorn of its foot, the bracket's stub snapped off with a bright break, and the glass in shards round it
 const smashedLamp = () => mk(38, 16, (img) => { const yb = 15, y0 = 5, y1 = 14, x0 = 10, x1 = 23;
   // the box: frame bars and end posts, black iron, gilt beading down the end posts
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const fr = y <= y0 + 1 || y >= y1 - 1 || x <= x0 + 1 || x >= x1 - 1; if (!fr) continue;
@@ -129,7 +123,7 @@ const smashedLamp = () => mk(38, 16, (img) => { const yb = 15, y0 = 5, y1 = 14, 
   for (let y = y0 + 2; y <= y1 - 2; y++) for (let x = x0 + 2; x <= x1 - 2; x++) { const edge = x - (x0 + 2) + (y % 3 === 0 ? 1 : y % 3 === 1 ? -1 : 0); let c;
     if (edge < 5) { const band = (x - x0) + (y - y0) * 0.9; c = band > 7 && band < 9.5 ? CL[3] : band > 9.5 && band < 10.5 ? CL[2] : I[1]; } else c = HL[1]; img.px(x, y, c); }
   // inside: the candle tube lying along the box, a gilt ring on it, the candle stub fallen out against the frame
-  for (let x = x0 + 6; x <= x1 - 2; x++) { img.px(x, y0 + 5, x === x0 + 9 ? G[2] : I[3]); img.px(x, y0 + 6, x === x0 + 9 ? G[1] : I[2]); }
+  for (let x = x0 + 6; x <= x1 - 2; x++) { img.px(x, y0 + 5, x === x0 + 9 ? BZ[3] : I[3]); img.px(x, y0 + 6, x === x0 + 9 ? BZ[2] : I[2]); }
   for (let x = x1 - 5; x <= x1 - 3; x++) { img.px(x, y1 - 2, WX[0]); } img.px(x1 - 2, y1 - 2, I[1]);
   // shards left standing in the frame, points in toward the hole
   for (const [x, y, c] of [[x0 + 7, y0 + 2, CL[4]], [x0 + 8, y0 + 2, CL[3]], [x0 + 7, y0 + 3, CL[3]], [x1 - 3, y1 - 3, CL[3]], [x1 - 2, y1 - 3, CL[4]], [x1 - 2, y1 - 4, CL[3]]]) img.px(x, y, c);
@@ -137,16 +131,16 @@ const smashedLamp = () => mk(38, 16, (img) => { const yb = 15, y0 = 5, y1 = 14, 
   for (let x = x0 + 2; x <= x1 - 2; x++) img.px(x, y0 - 1, (x - x0) % 3 === 0 ? G[2] : G[1]);
   // the cap, east: a dome bulging east, stove in on its upper side; vents; the finial's pin standing bare
   for (let x = x1 + 1; x <= x1 + 6; x++) { const k = (x - x1 - 0.5) / 6.2, hh = 4.6 * Math.sqrt(Math.max(0, 1 - k * k)), dent = x >= x1 + 2 && x <= x1 + 4 ? 1.6 : 0;
-    for (let y = Math.round(9.5 - hh + dent); y <= Math.round(9.5 + hh); y++) { const v = (y - 9.5) / Math.max(1, hh); let c = I[v < -0.45 ? 3 : v > 0.5 ? 1 : 2]; if (x === x1 + 1) c = G[v < -0.3 ? 2 : 1]; if (dent && y === Math.round(9.5 - hh + dent)) c = I[1]; if (x === x1 + 5 && v < 0) c = I[3]; img.px(x, y, c); } }
+    for (let y = Math.round(9.5 - hh + dent); y <= Math.round(9.5 + hh); y++) { const v = (y - 9.5) / Math.max(1, hh); let c = I[v < -0.45 ? 3 : v > 0.5 ? 1 : 2]; if (x === x1 + 1) c = I[v < -0.3 ? 3 : 1]; if (dent && y === Math.round(9.5 - hh + dent)) c = I[1]; if (x === x1 + 5 && v < 0) c = I[3]; img.px(x, y, c); } }
   for (const y of [8, 11]) img.px(x1 + 3, y, HL[0]);
   img.px(x1 + 7, 9, I[3]); img.px(x1 + 7, 10, I[2]);
   // the foot, west: a cone to a gilt acorn
-  for (let x = x0 - 5; x < x0; x++) { const hh = lerp(1.2, 3.6, (x - x0 + 5) / 5); for (let y = Math.round(9.5 - hh); y <= Math.round(9.5 + hh); y++) { const v = (y - 9.5) / hh; img.px(x, y, x === x0 - 1 ? G[v < 0 ? 2 : 1] : I[v < -0.4 ? 3 : v > 0.5 ? 1 : 2]); } }
-  ball(img, x0 - 7, 9.8, 1.9, G, 1);
+  for (let x = x0 - 5; x < x0; x++) { const hh = lerp(1.2, 3.6, (x - x0 + 5) / 5); for (let y = Math.round(9.5 - hh); y <= Math.round(9.5 + hh); y++) { const v = (y - 9.5) / hh; img.px(x, y, x === x0 - 1 ? I[v < 0 ? 3 : 1] : I[v < -0.4 ? 3 : v > 0.5 ? 1 : 2]); } }
+  ball(img, x0 - 7, 9.8, 1.9, I, 2);
   // the bracket's stub torn off the box's back, standing up, its gilt collar and a bright break
-  for (let y = 2; y <= 4; y++) { img.px(16, y, I[2]); img.px(17, y, I[3]); } img.px(16, 3, G[1]); img.px(17, 3, G[2]); for (let x = 18; x <= 20; x++) { img.px(x, 1, I[3]); img.px(x, 2, I[1]); } img.px(17, 1, I[3]); img.px(21, 1, I[4]); img.px(21, 2, I[3]);
+  for (let y = 2; y <= 4; y++) { img.px(16, y, I[2]); img.px(17, y, I[3]); } img.px(16, 3, I[1]); img.px(17, 3, I[4]); for (let x = 18; x <= 20; x++) { img.px(x, 1, I[3]); img.px(x, 2, I[1]); } img.px(17, 1, I[3]); img.px(21, 1, I[4]); img.px(21, 2, I[3]);
   // the finial ball rolled clear, and the glass in shards
-  ball(img, 33.5, 13.5, 1.8, G, 1);
+  ball(img, 33.5, 13.5, 1.8, I, 1);
   for (const [x, y] of [[26, 15], [29, 14], [36, 15], [3, 15], [7, 15]]) { img.px(x, y, CL[3]); img.px(x + 1, y, CL[4]); if (H(x, y, 3) > 0.4) img.px(x + 1, y - 1, MO[0]); }
   return []; });
 
@@ -234,10 +228,10 @@ const gateCrest = () => mk(42, 28, (img) => { const yb = 27, th = -0.21, cs = Ma
   return []; });
 
 export const ITEMS = [
-  front('sx_camellia_fall', 'Fallen camellias: three formal-double heads dropped whole on the gravel, rose, plum and one browned at its edges, loose petals, and a snapped sprig of glossy dark leaves with the moon on them', camelliaFall),
+  front('sx_camellia_fall', 'Fallen camellias: three heads dropped whole and lying face up on the gravel, petal rosettes round cream bosses, rose, plum and one browned at its edges, loose petals, and a snapped sprig of glossy dark leaves with the moon on them', camelliaFall),
   front('sx_gravel_kerb', 'A length of the walk\'s kerb: two honey-stone kerbs with rounded noses, the west one broken short, a fresh chip at the joint, tyre scores, lichen and moss, the gravel spilled over their foot', gravelKerb),
   front('sx_pineapple_down', 'A carved pineapple fallen off a gate pier: honey stone cut in diamond scales, its crown of stiff leaves tipped with worn gilt (one snapped), the stub of its socle and a rusted iron dowel, moss under it', pineappleDown),
-  front('sx_smashed_lamp', 'A coach lamp torn off its bracket and smashed on its side, cold: black japanned box with gilt beading, its glass broken in, the cap stove in and its finial ball rolled clear, glass shards round it', smashedLamp),
+  front('sx_smashed_lamp', 'A coach lamp torn off its bracket and smashed on its side, cold: black japanned box with gilt beading, its glass broken in, the cap stove in and its iron finial rolled clear, glass shards round it', smashedLamp),
   front('sx_pot_stack', 'The gardener\'s terracotta pots nested in a leaning stack, rims stepping up, lime bloom and moss on the lower ones; one pot rolled off on its side and a shard of another', potStack),
   front('sx_spent_link', 'A link-boy\'s torch dropped burnt out: twisted tow bound with cord, soaked black with pitch toward its charred head, cold ash on the head and its pitch run out into a small level pool', spentLink),
   front('sx_gate_crest', 'The gilt crest of a garden gate snapped off and fallen aslant on a broken coping stone: black iron C-scrolls back to back with gilt tips, an acanthus at the join and a strawberry-leaf coronet, one scroll snapped', gateCrest),

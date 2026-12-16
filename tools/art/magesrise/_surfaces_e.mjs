@@ -6,8 +6,9 @@ import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, field, disc, stud
 
 // 21. the loggia's ribbed vault (64), in section along the walk: each bay a slightly pointed cell (two-centred, a little drop) cut up
 // into the ceiling; its rib a ring of opaque voussoirs with radial joints, a round boss at the apex carved with a ward cross whose
-// cut glows; the ribs spring from a moulded impost over a short corbel at the soffit; inside each cell the web in shade, laid in small
-// courses; the spandrels between the cells in long thin ward-stone tiles bedded in pale lime, cut at the ribs' extrados
+// cut glows; the ribs spring from a moulded impost over a short corbel at the soffit; inside each cell the web, a plain recessed
+// fill a step darker than the walling round it; the spandrels between the cells in long thin ward-stone tiles bedded in
+// pale lime, cut at the ribs' extrados
 function ceilRibs() {
   const S = 64, im = mkI(S, PL, 2), SP = 59, A = 19, H = 23, C = (H * H - A * A) / (2 * A), RI = A + C, RW = 5, CX = 32;
   const where = (x, y) => { const u = x + 0.5 - CX; if (y >= SP) return Math.abs(u) < A ? 'cell' : 'pier'; const cen = u < 0 ? C : -C, r = Math.hypot(u - cen, y + 0.5 - SP);
@@ -16,9 +17,9 @@ function ceilRibs() {
   for (let y = 0, j = 0; y < S; y += 5, j++) for (let x = Math.floor(h3(j, 1, 211) * S), n = 0, done = 0; done < S; n++) { let w = 12 + Math.floor(h3(n, j, 212) * 15); if (done + w > S - 6) w = S - done;
     const b = 2.1 + h3(n, j, 213) * 0.7; for (let jj = 0; jj < 5; jj++) for (let i = 0; i < w; i++) { const xx = wrap(x + i, S); if (where(xx, y + jj) !== 'span') continue; T(im, xx, y + jj, i === 0 || jj === 0 ? MB : PL, i === 0 || jj === 0 ? 1.6 : jj === 1 ? b + 0.6 : jj === 4 ? b - 0.4 : b); }
     x += w; done += w; }
-  // the web: small courses inside the cell, in shade, darker toward the crown
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (where(x, y) !== 'cell') continue; const cj = (S - 1 - y) % 4, cr = Math.floor((S - 1 - y) / 4), jn = wrap(x + (cr % 2) * 5, 10) === 0;
-    let t = 2.2 - (SP - y) * 0.03 + (x + 0.5 - CX < 0 ? 0.3 : -0.2); if (cj === 3 || jn) t -= 0.8; else if (cj === 2) t += 0.3; T(im, x, y, PL, t); }
+  // the web: a plain recessed fill, a step darker than the spandrels, its west side turned to the moon, a shadow under the rib
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (where(x, y) !== 'cell') continue; const u = x + 0.5 - CX, cen = u < 0 ? C : -C, r = Math.hypot(u - cen, y + 0.5 - SP);
+    let t = 1.5 + (u < 0 ? 0.4 : -0.2) - (SP - y) * 0.012; if (y < SP && r > RI - 2) t = 0.6; T(im, x, y, PL, t); }
   // the ribs: voussoirs by angle on each side, a lit band on the face, the extrados joint dark, the intrados arris in shade
   for (let y = 0; y < SP; y++) for (let x = 0; x < S; x++) { if (where(x, y) !== 'rib') continue; const u = x + 0.5 - CX, cen = u < 0 ? C : -C, du = u - cen, dv = y + 0.5 - SP, r = Math.hypot(du, dv), th = Math.atan2(-dv, Math.abs(du)), k = Math.floor(th / 0.24), fr = th / 0.24 - k;
     let t = 3 + (u > 0 ? 0.3 : 0); if (r > RI + RW - 1) t = 0.8; else if (r < RI + 1) t = 2.1; else if (r > RI + RW - 2.2) t += 0.8; if (fr < 0.14 && k > 0 && r < RI + RW - 1) t = 1; T(im, x, y, PL, t); }
@@ -33,30 +34,29 @@ function ceilRibs() {
   return im;
 }
 
-// 22. a tower's cone of rafters, from inside (128): the boarding of the cone laid in rings, darker as it rises; five principal
-// rafters climb from the wall plate to the iron hub ring at the apex, the four between them stop short on an iron ring-band, as a
-// cone is framed; each rafter lit on its east side; a second iron collar strapped round low down, a rivet on every rafter; at the
-// soffit the oak wall plate on the tower's stone cornice, its under-arris in shade
+// 22. a tower roof's ring-beam, from inside (64): the heavy oak curb that runs round the top of the tower wall, and the rafter
+// heels seated in it, every 16 px: each rafter's foot is notched down over the beam (a birdsmouth), a dark seat line west of it, an
+// iron dog clenched across the joint; boarding laid in rings behind the rafters, darker as it rises; under the beam the tower's
+// stone cornice, its under-arris in shade at the soffit. Near its foot a cone's rafters run near parallel: no apex is ever shown.
 function ceilCone() {
-  const S = 128, im = mkI(S, BK, 1.2), HY = 6, PY = 112, N = 9, FEET = [], RB = 46;
-  for (let k = 0; k < N; k++) FEET.push(7 + k * 14);
-  const xAt = (f, y) => 64 + ((f - 64) * (y - HY)) / (PY - HY);
-  for (let y = 0; y < PY; y++) { const ring = Math.floor((PY - y) / 5), bj = (PY - y) % 5, deep = (PY - y) / PY;
-    for (let x = 0; x < S; x++) { let t = 2.4 - deep * 1.2 + (h3(ring, Math.floor((x + ring * 7) / 23), 221) - 0.5) * 0.4; if (bj === 0) t -= 0.9; else if (bj === 1) t += 0.5; T(im, x, y, BK, t); } }
-  for (let x = 0; x < S; x++) { T(im, x, 0, BK, 0.6); T(im, x, 1, BK, 0.8); }
-  // rafters: the principals (even k) to the hub, the others from the ring-band down
-  for (let y = HY; y < PY; y++) FEET.forEach((f, k) => { if (k % 2 && y < RB) return; const w = 2 + Math.round((2 * (y - HY)) / (PY - HY)), x0 = Math.round(xAt(f, y) - w / 2);
-    for (let i = 0; i < w; i++) T(im, x0 + i, y, BK, i === 0 ? 2.2 : i === w - 1 ? 4 : 3); T(im, x0 - 1, y, BK, 0.8); });
-  // the ring-band the short rafters stop on, and the collar ring low down: flat iron, a rivet where each rafter crosses
-  for (const [cy, all] of [[RB - 3, 0], [92, 1]]) { const x0 = Math.round(xAt(FEET[0], cy)) - 3, x1 = Math.round(xAt(FEET[N - 1], cy)) + 3;
-    for (let x = x0; x <= x1; x++) { T(im, x, cy, IR, 3.4); T(im, x, cy + 1, IR, 2.4); T(im, x, cy + 2, IR, 1.2); }
-    FEET.forEach((f, k) => { if (!all && k % 2) return; glyph(im, Math.round(xAt(f, cy + 1)) - 1, cy, 'ab|cd', { a: idx(IR, 3), b: idx(IR, 4.4), c: idx(IR, 1.4), d: idx(IR, 2.6) }); }); }
-  disc(im, 64, HY, 5, (l, d) => (d < 0.42 ? idx(DP, 0) : idx(IR, d > 0.85 ? 1 : 2.4 + (l > 0.3 ? 1.2 : l < -0.3 ? -0.6 : 0))));
-  for (let x = 0; x < S; x++) { T(im, x, PY, BK, 4); for (let y = PY + 1; y < PY + 6; y++) T(im, x, y, BK, y === PY + 5 ? 1.4 : 2.8); T(im, x, PY + 6, DP, 0.4);
-    for (let y = PY + 7; y < S; y++) T(im, x, y, PL, y === PY + 7 ? 4 : y === PY + 8 ? 3.4 : y === S - 1 ? 1 : y === S - 2 ? 1.8 : 2.8); }
-  for (const f of FEET) glyph(im, f - 2, PY - 3, 'abbc|abbc|deef', { a: idx(BK, 2.2), b: idx(BK, 3), c: idx(BK, 4), d: idx(BK, 1.4), e: idx(BK, 2.2), f: idx(BK, 3) });
-  for (const x of [38, 101]) for (let y = PY; y < PY + 6; y++) T(im, x + (y > PY + 2 ? 2 : 0), y, BK, 0.8);
-  for (let x = 20; x < S; x += 44) for (let y = PY + 7; y < S - 2; y++) T(im, x, y, PL, 1.2);
+  const S = 64, im = mkI(S, BK, 1.2), RB = 44, RH = 10, CY = RB + RH + 1;
+  // the boarding: rings 5 px high, darker as it rises
+  for (let y = 0; y < RB; y++) { const ring = Math.floor((RB - y) / 5), bj = (RB - y) % 5, deep = (RB - y) / RB;
+    for (let x = 0; x < S; x++) { let t = 2.2 - deep * 1.1 + (h3(ring, Math.floor((x + ring * 7) / 16), 221) - 0.5) * 0.4; if (bj === 0) t -= 0.8; else if (bj === 1) t += 0.4; T(im, x, y, BK, t); } }
+  // the rafters: 5 px, a dark west arris, lit east, each throwing a 1 px shadow on the boarding west of it
+  for (let y = 0; y < RB + 2; y++) for (let k = 0; k < 4; k++) { const x0 = k * 16 + 6; T(im, x0 - 1, y, BK, 0.6);
+    for (let i = 0; i < 5; i++) T(im, x0 + i, y, BK, (i === 0 ? 2 : i === 4 ? 3.8 : 2.8) - (y < 6 ? 0.4 : 0)); }
+  // the ring-beam: oak, its top arris lit, a scarf joint once a tile, its lower arris in shade; the rafter seats notched into its top
+  for (let y = RB; y < RB + RH; y++) for (let x = 0; x < S; x++) { const j = y - RB; let t = j === 0 ? 4 : j === 1 ? 3.2 : j === RH - 1 ? 1.2 : j === RH - 2 ? 2 : 2.6;
+    if (wrap(x - 38 + Math.round(j * 0.6), S) === 0 && j > 0) t = 0.8; T(im, x, y, WD, t); }
+  for (let k = 0; k < 4; k++) { const x0 = k * 16 + 6;
+    for (let i = -1; i < 5; i++) { T(im, x0 + i, RB, BK, i < 0 ? 0.6 : i === 0 ? 2 : i === 4 ? 3.8 : 2.8); T(im, x0 + i, RB + 1, BK, i < 0 ? 0.6 : i === 0 ? 1.4 : i === 4 ? 3 : 2.2); }   // the heel down in its seat
+    T(im, x0 - 1, RB + 2, WD, 0.8); for (let i = 0; i < 5; i++) T(im, x0 + i, RB + 2, WD, 1.6);                                     // the seat's shadow line
+    glyph(im, x0 + 4, RB - 3, 'ab|.b|.b|ab|.b', { a: idx(IR, 2), b: idx(IR, 3.4) }); }                                              // the iron dog over the heel
+  // the cornice under the beam, and the soffit
+  for (let x = 0; x < S; x++) { T(im, x, RB + RH, DP, 0.4); for (let y = CY; y < S; y++) { const j = y - CY; T(im, x, y, PL, j === 0 ? 3.6 : j === 1 ? 3 : y === S - 1 ? 1 : y === S - 2 ? 1.8 : 2.6); } }
+  for (const x of [20, 52]) for (let y = CY + 2; y < S - 2; y++) T(im, x, y, PL, 1.2);
+  for (let x = 0; x < S; x++) { T(im, x, 0, BK, 0.8); }
   return im;
 }
 
@@ -69,10 +69,10 @@ function ceilOrbVault() {
   // the floor above: thick dark courses
   for (let y = -4, j = 0; y < RIM; y += 10, j++) for (let x = Math.floor(h3(j, 1, 231) * S), n = 0, done = 0; done < S; n++) { let w = 24 + Math.floor(h3(n, j, 232) * 30); if (done + w > S - 12) w = S - done;
     const b = 1.1 + h3(n, j, 233) * 0.5; for (let jj = 0; jj < 10; jj++) for (let i = 0; i < w; i++) T(im, x + i, y + jj, DP, i === 0 || jj === 0 ? 0.4 : jj === 1 ? b + 0.6 : b); x += w; done += w; }
-  // the dome: an ellipse's lower half cut up from the rim; rings of stone, concave, lit on its west, in shade on its east and crown
+  // the dome: an ellipse's lower half cut up from the rim, smooth plaster, concave, lit on its west, in shade on its east and crown
   const inDome = (x, y) => { const u = (x + 0.5 - CX) / R, v = (RIM - (y + 0.5)) / H; return v > 0 && u * u + v * v < 1; };
-  for (let y = RIM - H - 1; y < RIM; y++) for (let x = CX - R - 1; x <= CX + R; x++) { if (!inDome(x, y)) continue; const u = (x + 0.5 - CX) / R, v = (RIM - (y + 0.5)) / H, e = Math.hypot(u, v), rg = Math.floor(e * 7), rf = e * 7 - rg;
-    let t = 3 - v * 0.8 - u * 0.7; if (rf < 0.12) t -= 0.8; else if (rf > 0.86) t += 0.3; if (e > 0.93) t = 0.8; T(im, x, y, PL, t); }
+  for (let y = RIM - H - 1; y < RIM; y++) for (let x = CX - R - 1; x <= CX + R; x++) { if (!inDome(x, y)) continue; const u = (x + 0.5 - CX) / R, v = (RIM - (y + 0.5)) / H, e = Math.hypot(u, v);
+    let t = 3 - v * 0.8 - u * 0.7; if (e > 0.93) t = 0.8; T(im, x, y, PL, t); }
   // the oculus at the crown: a dark round opening into the lantern above, its ring lit on the west
   for (let y = RIM - H - 6; y < RIM - H + 2; y++) for (let x = CX - OC; x < CX + OC; x++) { const d = Math.hypot((x + 0.5 - CX) / OC, (y + 0.5 - (RIM - H - 2)) / 4); if (d > 1) continue; T(im, x, y, d > 0.8 ? PL : DP, d > 0.8 ? (x < CX ? 3 : 1.4) : 0.2); }
   // the bar across the oculus, the chain, the orb
@@ -143,7 +143,7 @@ function ceilBeamEnds() {
 
 export const ITEMS = [
   { k: 'mr_ceil_ribs', title: 'The loggia\'s ribbed vault, glyph bosses at the apexes', kind: 'ceiling', paint: ceilRibs },
-  { k: 'mr_ceil_cone', title: 'A tower\'s cone of rafters from inside, iron collar ring', kind: 'ceiling', paint: ceilCone },
+  { k: 'mr_ceil_cone', title: 'A tower roof\'s oak ring-beam, the rafter heels seated in it', kind: 'ceiling', paint: ceilCone },
   { k: 'mr_ceil_orb_vault', title: 'Lantern vault with a hung ward-orb', kind: 'ceiling', paint: ceilOrbVault },
   { k: 'mr_ceil_star', title: 'Pierced-star stone soffit, dark behind', kind: 'ceiling', paint: ceilStar },
   { k: 'mr_ceil_beam_ends', title: 'Interlace-carved oak beam ends under the boarding', kind: 'ceiling', paint: ceilBeamEnds },

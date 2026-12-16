@@ -12,7 +12,7 @@
 //                                       panel with a gilt rinceau each way from a gilt medallion, bossage end pedestals with dull gilt balls
 //  _large_b lg_peacock_topiary ~60x108  a box peacock (body, curved neck, crest of three shoots, a long clipped train) on a clipped drum over a
 //                                       bare stem, in an oak-boarded Versailles caisse framed in iron with gilt acorn finials
-//  _large_b lg_sundial         ~44x68   a horizontal bronze dial on a turned honey baluster, two round steps; the gnomon's style rises to the
+//  _large_b lg_sundial         ~44x48   a horizontal bronze dial (39 up) on a turned honey baluster on one round step; the gnomon's style rises to the
 //                                       north (left) so its sloped edge faces the moon (upper right); verdigris runs, lichen on the step
 //  _large_b lg_coach_lamps     ~52x100  a carriage-sweep lamp post: a honey stone pedestal, a cast-iron fluted standard with gilt collars, a
 //                                       scrolled cross-arm carrying a pair of coach lamps (one lit; one cold with a cracked pane), flame at 78
@@ -114,7 +114,7 @@ const sedan = () => mk(132, 70, (img) => { const F = 69, x0 = 49, x1 = 83, w = x
 });
 
 // ---------------------------------------------------------------- the lead urn on its pedestal
-const urn = () => mk(64, 86, (img) => { const F = 85, cx = 32;
+const urn = () => mk(64, 78, (img) => { const F = 77, cx = 32;
   // the pedestal: base moulding, a die with a sunk panel and a carved laurel festoon hung from two paterae, a cornice
   mould(img, cx - 15, F - 5, 30, 'tFFFf', LS, 4); mould(img, cx - 14, F - 6, 28, 'T', LS, 4);
   for (let j = F - 27; j < F - 6; j++) for (let i = 0; i < 24; i++) img.px(cx - 12 + i, j, idx(LS, 4 + (i === 23 ? 1 : i === 0 ? -1 : 0)));
@@ -162,7 +162,7 @@ const exedra = () => mk(180, 78, (img) => { const F = 77, xL = 6, xR = 174;
   for (let j = y0; j < y1; j++) for (let i = bx0; i < bx1; i++) img.px(i, j, idx(LIV, j === y0 ? 1 : j === y0 + 1 ? 2 : j === y1 - 1 ? 4 : 3));
   for (let j = y0; j < y1; j++) { img.px(bx0, j, LIV[2]); img.px(bx1 - 1, j, LIV[4]); }
   const mx = Math.round((bx0 + bx1) / 2), mid = Math.round((y0 + y1) / 2), P = 24, A = 2.4;
-  for (const sg of [1, -1]) { const xa = mx + sg * 12, len = Math.round(bw / 2) - 16, X = (u) => xa + sg * u, Y = (u) => mid - A * Math.sin((2 * Math.PI * u) / P);
+  for (const sg of [1, -1]) { const xa = mx + sg * 7, len = Math.round(bw / 2) - 11, X = (u) => xa + sg * u, Y = (u) => mid - A * Math.sin((2 * Math.PI * u) / P);
     const stem = []; for (let u = 0; u <= len; u++) stem.push([X(u), Y(u)]); giltStroke(img, stem, 1, GILT, 2);
     for (let u0 = P / 4, n = 0; u0 < len - 4; u0 += P / 2, n++) { const up = n % 2 === 0, d = up ? -1 : 1, xc = X(u0 + 4.5), yc = mid + d * 4.4;
       // the branch leaves the stem just before the crest and rolls back over itself into a curl
@@ -172,9 +172,15 @@ const exedra = () => mk(180, 78, (img) => { const F = 77, xL = 6, xR = 174;
     // the stem ends in a last tight curl at the pedestal
     giltStroke(img, curlEnd([[X(len - 4), Y(len - 4)], [X(len - 2), Y(len - 2)], [X(len), Y(len)]], 2, 0.9, 0.3), 1, GILT, 1); }
   for (const [x, y] of [[bx0 + 7, y1 - 1], [bx0 + 8, y1 - 1], [bx1 - 23, y1 - 1]]) over(img, x, y, GR[3]);          // moss on the lower rail
-  giltStroke(img, cscroll([mx - 8, y0 + 1], [mx - 8, y1 - 2], -3.5, 2), 1); giltStroke(img, cscroll([mx + 8, y1 - 2], [mx + 8, y0 + 1], -3.5, 2), 1);
   const md = (y0 + y1) / 2;
-  for (let j = y0 + 2; j < y1 - 2; j++) for (let i = -5; i <= 5; i++) { const u = (i + 0.5) / 5.6, v = (j + 0.5 - md) / ((y1 - y0) / 2 - 1.6); if (u * u + v * v > 1) continue; const nz = Math.sqrt(Math.max(0, 1 - u * u - v * v)), l = u * 0.48 - v * 0.62 + nz * 0.62; img.px(mx + i, j, GILT[l > 0.95 ? 3 : l > 0.6 ? 2 : l > 0.2 ? 1 : 0]); }
+  // the medallion: a gilt patera in relief, an oval of eight fluted petals round a raised boss inside a rolled rim; each petal is lit by
+  // how it faces the moon (upper right), the flutes between them sunk, the boss's lit cap the brightest gilt on the panel
+  const ry = (y1 - y0) / 2 - 1.2;
+  for (let j = y0 + 1; j < y1 - 1; j++) for (let i = -6; i <= 6; i++) { const u = (i + 0.5) / 6.2, v = (j + 0.5 - md) / ry, d = Math.hypot(u, v); if (d > 1) continue;
+    const up = (u * 0.6 - v * 0.8) / (d || 1), a = Math.atan2(v, u), ph = ((a / (Math.PI / 4)) % 1 + 1) % 1, groove = ph < 0.22 || ph > 0.9;
+    let c; if (d > 0.8) c = GILT[up > 0.3 ? 3 : up > -0.3 ? 2 : 1]; else if (d > 0.7) c = GILT[0]; else if (d < 0.3) c = GILT[up > 0 ? 3 : 2];
+    else if (groove) c = GILT[0]; else c = GILT[up > 0.4 ? 2 : up > -0.4 ? 2 : 1];
+    img.px(mx + i, j, c); }
   // the cresting over the middle: a die carrying a gilt scallop shell
   mould(img, mx - 12, top - 3, 24, 'TF', LS, 4); for (let j = top - 8; j < top - 3; j++) for (let i = -8; i < 8; i++) img.px(mx + i, j, idx(LS, 4 + (i === 7 ? 1 : i === -8 ? -1 : 0) + (j === top - 8 ? 2 : 0)));
   shell(img, mx, top - 8, 15, 10, GILT, 1);

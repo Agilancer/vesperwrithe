@@ -8,6 +8,9 @@ export const STONE = [[LS, LS, 1]], GILT_TOP = [[[GD[3]], [GD[2]], 0]], SETTLE_P
 // damp are not objects: they take no outline); under 8 px tall it is set on the foot of an 8 px strip
 export const D = (k, title, at, w, h, fn, extra = {}) => { const { ol = true, settle: _s, ...rest } = extra; return { k, title, at, layer: 'back', ...rest, paint: () => { let img = new Img(w, h); const r = fn(img); if (extra.settle) settle(img, extra.settle); if (ol) outline(img, OL, extra.olo || {});
   if (h < 8) { const o = new Img(w, 8); o.blit(img, 0, 8 - h); img = o; } return Array.isArray(r) ? { img, flames: r } : img; } }; };
+// hang a wall piece so its lowest edge is `foot` px over the floor (the default mount is 48): the anchor point the room builder reads,
+// as the district's wall builder sets it (x the middle, y measured down from the piece's top past its foot to the 48 mount)
+export function lift(it, foot) { const r = it.paint(), im = r.img || r, b = im.bounds(); return { ...it, foot, anchor: [Math.floor(b.w / 2), b.h + (foot - 48)] }; }
 // an irregular blob: fn(x, y, d, u, v), d 0 at the heart to 1 at the ragged edge (the rag in 2 px steps, so the edge never frays to single pixels)
 export function blob(img, cx, cy, rx, ry, seed, fn, rag = 0.3) {
   for (let y = Math.floor(cy - ry - 2); y <= Math.ceil(cy + ry + 2); y++) for (let x = Math.floor(cx - rx - 2); x <= Math.ceil(cx + rx + 2); x++) {

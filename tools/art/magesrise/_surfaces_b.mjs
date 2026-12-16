@@ -87,7 +87,7 @@ function chainSealed() {
   swag(im, 60, 152, 150, 188, 10, H); swag(im, 150, 188, 226, 152, 12, H); swag(im, 226, 152, 316, 152, 30, { heavy: true, b: 1.8 });
   padlock(im, 101, 62); padlock(im, 147, 190); padlock(im, 15, 56, { b: 1.8 });
   chainDown(im, 178, 53, 28, { heavy: true, b: 1.8 });
-  return roll(im, 32, 16);
+  return roll(im, 16, 16);
 }
 
 // 9. ward-bell wall (256): a wall of thin dark slate-stone laid dry in long beds, and across it once a storey a bell rack: two iron

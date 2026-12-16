@@ -1,7 +1,7 @@
 // Mages' Rise ledges, part C: the five slung on iron chains (roster: _plats_a.mjs). Each is made fast to its chains by eye plates at
 // x 2 and W - 6 just under the walking line; whatever hangs under one is round or blunt, never a point.
 import { mk, fillR, rc, gl, idx, P, h3, legRole, top, bolt, eyes, rune, brace, block,
-  PL, ST, DP, IR, AU, BZ, GV, GB, IC, OC, MB, WD, BK, OL, E } from './_plats_kit.mjs';
+  PL, ST, DP, IR, AU, BZ, GV, GB, IC, OC, MB, WD, BK, OL, E, Z } from './_plats_kit.mjs';
 const CL = E.cloud;
 
 export const ITEMS = [];
@@ -21,20 +21,26 @@ ITEMS.push(mk('mrp_chain_bell_gallery', 'Oak walk on an iron frame, ward-bells h
   eyes(img, W, 1);
 }, { chain: true }));
 
-// 15. an iron lattice gantry on chains: a plate deck (cool, the walking line), a girder under it of two chords and a Warren web (open
-// in every triangle), and at the middle of the run a ward-orb lamp hung under the girder: two links, an iron cap, a glass ball faintly
-// violet inside with a cold glint
-ITEMS.push(mk('mrp_chain_orb_gantry', 'Iron lattice gantry, a ward-orb lamp hung at its middle', 30, OL, (img, n, W, T) => {
+// 15. a gantry on chains: an iron plate deck (cool, the walking line) on one squared oak beam, strapped round with flat iron at every
+// tile (two bolts through each strap), and at the middle of the run a ward-orb lamp hung under the beam: a link, an iron cap, a dull
+// frosted orb (violet-white, brightest a little up and east) held in a cage of an equator band and two curved ribs, a knop under
+const SH = Z.shroud;                                                                                 // the frosted orb's violet-white
+ITEMS.push(mk('mrp_chain_orb_gantry', 'Iron-decked oak gantry beam, a caged frosted orb lamp hung at its middle', 31, OL, (img, n, W, T) => {
   for (let x = 0; x < W; x++) { P(img, x, 0, IR, 4.6); P(img, x, 1, IR, 3.6); P(img, x, 2, DP, 0.7); P(img, x, 3, IR, 2.4); P(img, x, 4, DP, 0.5); }
-  fillR(img, 0, W, 5, [3.2, 2], IR); fillR(img, 0, W, 13, [3, 1.4], IR);
-  T((x0) => { for (let s = 0; s <= 6; s++) { const yy = 7 + s; for (const [x, d] of [[x0 + 1 + s, 0], [x0 + 14 - s, 1]]) { P(img, x, yy, IR, d ? 3.4 : 2); P(img, x + (d ? -1 : 1), yy, IR, d ? 2.2 : 3); } }
-    for (let yy = 7; yy < 13; yy++) { P(img, x0 + 7, yy, IR, 2); P(img, x0 + 8, yy, IR, 3.2); } bolt(img, x0 + 7, 5, IR, 2.8); });
-  T((x0, role) => { if (role !== 'c') return; const cx = x0 + 8;
-    gl(img, cx - 1, 15, 'ab|c.|.a|.b', { a: idx(IR, 2.4), b: idx(IR, 3.4), c: idx(IR, 1.2) });
-    gl(img, cx - 3, 19, '.abbc.|dbbbbe', { a: idx(IR, 2.4), b: idx(IR, 3.2), c: idx(IR, 4), d: idx(IR, 1.4), e: idx(IR, 3) });
-    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const r = Math.hypot(i + 0.5, j + 0.5); if (r > 4.4) continue; const l = (i + 0.5) * 0.6 - (j + 0.5) * 0.6;
-      P(img, cx + i, 25 + j, GV, r > 3.5 ? (l > 0.5 ? 2 : 0.6) : r < 1.6 ? 2.6 : 1.2 + (l < -1 ? -0.4 : 0)); }
-    gl(img, cx + 1, 22, 'ab|b.', { a: idx(IC, 4), b: idx(IC, 3) }); });
+  for (let x = 0; x < W; x++) for (let j = 0; j < 8; j++) P(img, x, 5 + j, WD, j === 0 ? 3 : j === 7 ? 1 : j === 6 ? 1.6 : 2.2 - (x === 0 ? 0.8 : 0) + (x === W - 1 ? 0.6 : 0));
+  T((x0, role, t) => { for (let i = 0; i < 5; i++) P(img, x0 + 1 + ((t * 5) % 4) + i, 7 + (t % 3), WD, 1.4);                                   // a check in the oak
+    for (let j = 4; j < 13; j++) { P(img, x0 + 10, j, IR, 1.4); P(img, x0 + 11, j, IR, j === 4 ? 3.6 : j === 12 ? 1.6 : 2.6); P(img, x0 + 12, j, IR, j === 4 ? 4 : j === 12 ? 2 : 3.2); }   // the strap, round the beam
+    bolt(img, x0 + 11, 6, IR, 2.8); bolt(img, x0 + 11, 10, IR, 2.8); });
+  T((x0, role) => { if (role !== 'c') return; const cx = x0 + 8;                                       // centred: the orb and its outline stay in its own frame
+    gl(img, cx - 1, 13, 'ab|c.|.a', { a: idx(IR, 2.4), b: idx(IR, 3.4), c: idx(IR, 1.2) });                                                         // the link
+    gl(img, cx - 3, 16, '.abbc.|dbbbbe', { a: idx(IR, 2.4), b: idx(IR, 3), c: idx(IR, 3.8), d: idx(IR, 1.4), e: idx(IR, 2.6) });                  // the cap
+    const oy = 23.5, R = 5.6;
+    for (let y = 17; y < 30; y++) for (let x = cx - 6; x < cx + 6; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - oy, d = Math.hypot(dx, dy); if (d > R) continue; const c = Math.hypot(dx - 1.4, dy + 1.4), m = 0.6 * Math.sqrt(Math.max(0, R * R - dy * dy));
+      let col = idx(SH, c < 2.2 ? 3 : d > R - 1 ? (dx - dy > 0 ? 2 : 1) : 2);
+      if (Math.abs(Math.abs(dx) - m) < 0.5 && Math.abs(dy) < R - 1.2) col = idx(IR, dx > 0 ? 3 : 1.8);                                             // the cage's two ribs
+      if (y === 23) col = idx(IR, dx > 2 ? 3.6 : 2.6); else if (y === 24) col = idx(IR, 1.6);                                                          // its equator band
+      img.px(x, y, col); }
+    gl(img, cx - 1, 29, 'ab|.c', { a: idx(IR, 1.6), b: idx(IR, 3), c: idx(IR, 2) }); });                                                              // the knop
   eyes(img, W, 1);
 }, { chain: true }));
 
@@ -53,19 +59,20 @@ ITEMS.push(mk('mrp_chain_gate_bar', 'Iron-banded oak drop-bar, the Duke\'s ochre
   eyes(img, W, 1);
 }, { chain: true }));
 
-// 17. a hung reading platform: a round oak floor (its edge turned and beaded), seen edge-on, the cold light on its top; under the middle
-// of the run a shallow turned bowl that carries it, with a flattened boss under it (a lone tile: a shorter bowl, flat under); its
-// ends eased round under
-ITEMS.push(mk('mrp_chain_lectern', 'Hung reading platform: turned oak floor on a bowl with a rounded boss', 24, OL, (img, n, W, T) => {
-  for (let x = 0; x < W; x++) { P(img, x, 0, CL, 4.2); P(img, x, 1, WD, 3.4); P(img, x, 2, DP, 0.7); for (let j = 3; j < 6; j++) P(img, x, j, WD, j === 3 ? 2.6 : j === 5 ? 1.2 : 2.2); }
-  for (let x = 1; x < W - 1; x++) { const u = x % 4; P(img, x, 6, BK, u === 1 ? 3.8 : u === 2 ? 3 : 2); P(img, x, 7, BK, 1.4); }
-  for (let x = 2; x < W - 2; x++) { P(img, x, 8, WD, 2); P(img, x, 9, WD, 1); }
-  for (const [x, y] of [[0, 4], [0, 5], [1, 5], [W - 1, 4], [W - 1, 5], [W - 2, 5]]) img.px(x, y, 0);
-  T((x0, role) => { if (role !== 'c' && role !== 's') return; const cx = x0 + 8;
-    // the bowl: shallow, turned (a groove round it), broad and flat under; then a flattened knob, the boss
-    const lone = role === 's', rows = lone ? [7, 7, 6.8, 6.5, 6.1] : [7, 7, 6.8, 6.5, 6.1, 5.6, 5, 4.4];
-    for (let j = 0; j < rows.length; j++) { const half = rows[j]; for (let i = Math.round(cx - half); i < Math.round(cx + half); i++) { const u = (i + 0.5 - cx) / half; P(img, i, 10 + j, WD, (j === rows.length - 1 ? 1.2 : 2.2) + (u > 0.45 ? 1.1 : u > 0 ? 0.3 : u < -0.55 ? -1 : -0.3) + (j === 3 ? -0.6 : 0)); } }
-    if (!lone) for (let j = 0; j < 3; j++) { const half = [3, 3.5, 3][j]; for (let i = Math.round(cx - half); i < Math.round(cx + half); i++) { const u = (i + 0.5 - cx) / half; P(img, i, 18 + j, WD, (j === 0 ? 2.6 : j === 2 ? 1.2 : 2.2) + (u > 0.3 ? 1 : u < -0.4 ? -0.8 : 0)); } } });
+// 17. a hung reading platform: a flat oak deck (the cold light on its top, a beaded edge under it), and under the middle of the run
+// (or a lone tile) a slanted book-rest: a small oak desk box, flat below, its lid sloping down to the east with a lip to stop the
+// book, hung from the deck on two iron straps bolted to its sides
+ITEMS.push(mk('mrp_chain_lectern', 'Hung reading platform: flat oak deck, a slanted book-rest on two straps', 24, OL, (img, n, W, T) => {
+  for (let x = 0; x < W; x++) { P(img, x, 0, CL, 4.2); P(img, x, 1, WD, 3.4); P(img, x, 2, DP, 0.7); for (let j = 3; j < 6; j++) P(img, x, j, WD, j === 3 ? 2.6 : j === 5 ? 1.2 : 2.2 - (x % 16 === 15 && x < W - 1 ? 1 : 0)); }
+  for (let x = 0; x < W; x++) { const u = x % 4; P(img, x, 6, BK, u === 1 ? 3.6 : u === 2 ? 3 : 2); P(img, x, 7, BK, 1.2); }
+  T((x0, role) => { if (role !== 'c' && role !== 's') return; const xa = x0 + 2, xb = x0 + 13;
+    for (const sx of [xa, xb]) for (let y = 8; y < 22; y++) { P(img, sx, y, IR, sx === xb ? 3.2 : 1.8); }                                     // the two straps
+    // the desk box: a sloping lid (high at the west, low at the east), its lip, a plain front, flat below
+    for (let x = xa + 1; x < xb; x++) { const i = x - xa - 1, lid = 12 + Math.round(i * 0.35);
+      P(img, x, lid, CL, 3.6); P(img, x, lid + 1, WD, 3);
+      for (let y = lid + 2; y < 22; y++) P(img, x, y, WD, y === 21 ? 1.2 : y === lid + 2 ? 1.6 : 2.2 + (x === xb - 1 ? 0.6 : 0)); }
+    for (let y = 14; y < 17; y++) P(img, xb - 1, y, BK, y === 14 ? 3.4 : 2.4);                                                                     // the book stop at the low end
+    for (const sx of [xa, xb]) bolt(img, sx - (sx === xa ? 0 : 1), 18, IR, 2.6); });
   eyes(img, W, 1);
 }, { chain: true }));
 

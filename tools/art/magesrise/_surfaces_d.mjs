@@ -108,21 +108,22 @@ function crystalGravel() {
   return im;
 }
 
-// 20. coffered ceiling (64): stone beams in a square grid, each with a rounded bead down its middle catching the light; each coffer
-// sunk in two stepped frames (lit on the faces turned up and east, in shade on those turned down and west), its back panel
-// painted royal blue with a ward quatrefoil carved in it: four stone lobes round a violet boss. Beams fall on the tile's edges,
-// so the soffit's bead runs along its last rows.
+// 20. coffered ceiling (64): dim stone beams in a square grid, each with a rounded bead down its middle catching the light; each coffer
+// sunk in two stepped frames (lit on the faces turned up and east, in shade on those turned down and west), its back panel a dark
+// royal blue with a ward ring carved in it, and in the ring a rune, each coffer its own, glowing faintly. Beams fall on the tile's
+// edges, so the soffit's bead runs along its last rows.
 function ceilCoffers() {
-  const S = 64, im = mkI(S, PL, 3), BW = 6, PROF = [2.2, 3.4, 4.6, 4.6, 3.4, 2.6];
+  const S = 64, im = mkI(S, PL, 3), BW = 6, PROF = [1.6, 2.6, 3.6, 3.6, 2.6, 2];
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const cy = wrap(y + 3, 32), cx = wrap(x + 3, 32);
     if (cx < BW || cy < BW) { const t = cy < BW && cx < BW ? Math.max(PROF[cy], PROF[cx]) : cy < BW ? PROF[cy] : PROF[cx] - 0.2; T(im, x, y, PL, t); continue; }
     const i = cx - BW, j = cy - BW, n = 32 - BW, d = Math.min(i, j, n - 1 - i, n - 1 - j), side = d === j ? 'T' : d === n - 1 - j ? 'B' : d === i ? 'L' : 'R';
-    if (d < 4) { let t = side === 'T' ? 1 : side === 'B' ? 3.8 : side === 'L' ? 3.2 : 1.6; if (d >= 2) t -= 0.6; if (d === 1 || d === 3) t -= 0.3; T(im, x, y, PL, t); }
+    if (d < 4) { let t = side === 'T' ? 0.8 : side === 'B' ? 3 : side === 'L' ? 2.6 : 1.4; if (d >= 2) t -= 0.6; if (d === 1 || d === 3) t -= 0.3; T(im, x, y, PL, t); }
     else T(im, x, y, GB, 1 + (j < 7 ? -0.6 : 0)); }
   for (let gy = 0; gy < 2; gy++) for (let gx = 0; gx < 2; gx++) { const cx = gx * 32 + 16, cy = gy * 32 + 16;
-    for (const [ox, oy] of [[0, -4], [4, 0], [0, 4], [-4, 0]]) for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const r = Math.hypot(x, y); if (r > 3.2) continue;
-      const t = r > 2.2 ? ((x - y) > 0 ? 4.4 : 2.6) : 3.4; T(im, cx - 1 + ox + x, cy - 1 + oy + y, MB, t); }
-    glyph(im, cx - 2, cy - 2, '.ab.|cdef|ghij|.kl.', { a: idx(GV, 2), b: idx(GV, 3), c: idx(GV, 1), d: idx(GV, 3), e: idx(GV, 4), f: idx(GV, 3), g: idx(GV, 1), h: idx(GV, 2), i: idx(GV, 3), j: idx(GV, 2), k: idx(GV, 1), l: idx(GV, 1) }); }
+    for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const dx = x + 0.5, dy = y + 0.5, r = Math.hypot(dx, dy); if (r < 5.4 || r > 6.9) continue;   // the ward ring, carved proud
+      const l = (dx - dy) / r; T(im, cx - 1 + x, cy - 1 + y, MB, r > 6.2 ? (l > 0.4 ? 3 : 1.4) : (l > 0.3 ? 2.6 : l < -0.5 ? 1.2 : 2)); }
+    const rows = RUNES[[0, 6, 8, 3][gy * 2 + gx]].split('|');                               // its rune, the glow low in the cut
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 5; i++) if (rows[j][i] === '#') T(im, cx - 3 + i, cy - 4 + j, GV, j === 0 || j === 6 ? 1 : 1.6); }
   return im;
 }
 
@@ -131,5 +132,5 @@ export const ITEMS = [
   { k: 'mr_loggia_paving', title: 'Loggia pavement of banded onyx slabs', kind: 'floor', paint: loggiaPaving },
   { k: 'mr_ward_channel', title: 'Iron-grated ward channel cut into the floor, its grate flush', kind: 'floor', paint: wardChannel },
   { k: 'mr_crystal_gravel', title: 'Gravel of crushed crystal and slate flakes', kind: 'floor', paint: crystalGravel },
-  { k: 'mr_ceil_coffers', title: 'Coffered ceiling with ward-sigil rosettes', kind: 'ceiling', paint: ceilCoffers },
+  { k: 'mr_ceil_coffers', title: 'Coffered ceiling, a carved ward ring and rune in each coffer', kind: 'ceiling', paint: ceilCoffers },
 ];

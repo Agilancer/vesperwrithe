@@ -163,3 +163,15 @@ export function cscroll(im, cx, cy, r, dir, R = AU) {
   for (let i = 0; i <= 80; i++) { const t = i / 80, th = (dir > 0 ? Math.PI * 0.85 : Math.PI * 0.15) + dir * -t * Math.PI * 1.75, rr = r * (1 - 0.55 * t), x = cx + Math.cos(th) * rr, y = cy - Math.sin(th) * rr, lit = Math.cos(th) * 0.6 + Math.sin(th) * 0.8;
     T(im, Math.round(x), Math.round(y), R, lit > 0.2 ? 3 : 2); if (t < 0.6) { const ix = cx + Math.cos(th) * (rr - 1), iy = cy - Math.sin(th) * (rr - 1); T(im, Math.round(ix), Math.round(iy), R, lit > 0.2 ? 2 : 1); } }
   T(im, cx, cy, R, 3); }
+// a finished picture taken down toward the night: every colour moved down its own ramp to the step whose brightness is nearest k times
+// its own (never up), so the bands and their order are kept
+const lumaOf = (c) => 0.299 * (c & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * ((c >> 16) & 255);
+export function darken(im, k) {
+  const memo = new Map();
+  for (let i = 0; i < im.d.length; i++) { const c = im.d[i]; let o = memo.get(c);
+    if (o === undefined) { const e = tone(c); o = c; if (e) { const [R, j0] = e, L = lumaOf(c) * k; let best = j0, bd = 1e9; for (let j = 0; j <= j0; j++) { const d = Math.abs(lumaOf(R[j]) - L); if (d < bd) { bd = d; best = j; } } o = R[best]; } memo.set(c, o); }
+    im.d[i] = o; }
+  return im;
+}
+// recolour a finished picture: pairs of [[R, i], [R2, j]] move every pixel of R[i] to R2[j]
+export function recolour(im, pairs) { const m = new Map(pairs.map(([[R, i], [Q, j]]) => [R[i], Q[j]])); for (let k = 0; k < im.d.length; k++) { const o = m.get(im.d[k]); if (o !== undefined) im.d[k] = o; } return im; }

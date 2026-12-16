@@ -12,44 +12,48 @@ const retaining = (B, top, yb, o = {}) => { K.ablaq(B, 0, top, W, yb, { ref: yb,
     for (let x = x0; x < x0 + 5; x++) { const L = 6 + Math.round(hash(x, 1, 3) * 7); for (let j = 0; j < L; j++) { const c = B.get(x, wy + 5 + j); if (c >>> 24) B.px(x, wy + 5 + j, K.lit(c, -1)); } } }
   K.damp(B, 0, W, yb, 8, { seed: 6 }); };
 
-// B1: the Rise's bedrock breaking out of the terraces, prisms in its seams, the shrine niche cut into it (one design with mrb_crystal_shrine)
-export const crystalOutcrop = strip(224, { stars: [80, 18], clouds: [[60, 4, 11, 100, 220]] }, [
+// B1: the Rise's own rock: fractured crystalline masses (two joint sets crossing at 30..60 degrees, each block two faces, the one up to the moon lit), dim
+// violet prisms breaking out of its joints in radiating groups and outnumbering the rock on the skyline; the shrine niche cut into it (one design with
+// mrb_crystal_shrine); towers above
+export const crystalOutcrop = strip(224, { stars: [80, 18] }, [
   { t: 0.62, fn: (B) => farRise(B, 92, { towers: [[60, 0], [150, 30], [420, 12]] }) },
-  { t: 0.2, fn: (B, H) => { const yb = H - 10, top = (x) => yb - 30 - pn(x, 256, 4) * 110 - pn(x, 64, 5) * 34 - pn(x, 16, 6) * 10;
-      K.bedrock(B, 0, W, top, yb, { seed: 7, b: 1.6, bed: 11, warp: (x) => 16 * Math.sin(x / W * Math.PI * 2) + 7 * Math.sin(x / W * Math.PI * 6 + 1) });
-      for (const [x, n, sz, ln] of [[96, 6, 66, 0.3], [236, 4, 44, -0.35], [470, 4, 36, 0.2]]) { const y = Math.round(top(x)) + 10; for (let j = 0; j < 18; j++) { B.px(x + Math.round(pn(j * 16, 32, x) * 3), y + j, Dp[0]); } K.cluster(B, x, y, sz, { n, seed: x, spread: 1, lean: ln, R: Gv, b: 1.0, wk: 0.17 }); }
+  { t: 0.2, fn: (B, H) => { const yb = H - 10, top = (x) => yb - 46 - pn(x, 256, 4) * 70 - pn(x, 64, 5) * 30;
+      const C = K.crag(B, 0, W, top, yb, { seed: 7, b: 1.8 });
+      const at2 = (x) => C.top(x);
+      K.outbreak(B, [[66, at2(66) + 12, 120, -0.08, 7, 3], [190, at2(190) + 10, 82, 0.3, 5, 5], [262, at2(262) + 10, 70, -0.3, 4, 9], [462, at2(462) + 12, 112, 0.12, 6, 11],
+        [126, yb - 44, 40, 0.5, 3, 13], [220, yb - 30, 34, -0.45, 3, 17], [430, yb - 40, 36, -0.4, 3, 19], [500, yb - 56, 30, 0.45, 3, 23]], { R: Gv, b: 1.05 });
       K.shrineNiche(B, 360, yb, 40); } },
   { t: 0.04, fn: (B, H) => { const y0 = H - 10; K.ablaq(B, 0, y0 - 8, W, y0, { ref: y0, seed: 9 }); for (let x = 0; x < W; x++) { B.px(x, y0 - 9, Mb[4]); B.px(x, y0 - 8, Mb[3]); } paving(B, y0, H); } },
 ]);
 
 // B2: a terrace of ward-stones (one design with mrb_stone_ring) on its retaining wall, the moon low over the far towers
-export const stoneTerrace = strip(192, { moon: [86, 30, 9], stars: [70, 16], clouds: [[58, 4, 13, 300, 180]] }, [
+export const stoneTerrace = strip(192, { moon: [86, 30, 9], stars: [70, 16] }, [
   { t: 0.64, fn: (B) => farRise(B, 96, { dx: 40, towers: [[150, 20], [230, 4], [420, 30]] }) },
   { t: 0.2, fn: (B) => { K.stoneRing(B, 300, 152, 128, { hk: 0.72 }); for (const x of [40, 120]) K.wardStone(B, x, 152, 44, 16, { kind: x < 100 ? 'needle' : 'blade', seed: x }); } },
   { t: 0.05, fn: (B, H) => { retaining(B, 152, H - 4, { p: 64, wy: 18, seed: 14 }); for (let y = H - 4; y < H; y++) for (let x = 0; x < W; x++) B.px(x, y, at(Mb, 1.8 + (y === H - 4 ? 1 : 0))); } },
 ]);
 
-// a FLIGHT of steps built against a wall, rising from (xa, ya) to (xb, yt): each step a dressed block of pale stone (its tread lit, its riser a step darker) on
-// a solid mass of the same stone coursed with the steps down to the ground (gy); the mass casts its shadow down and to the left onto the wall behind (T, already
+// a FLIGHT of steps built against a wall, rising from (xa, ya) to (xb, yt): each step a dressed block (its tread lit, its riser a step darker) on a solid
+// mass coursed with the steps down to the ground (gy) in ablaq, pale and dark courses by turns; the mass casts its shadow down and to the left onto the wall behind (T, already
 // composited); a ward-stone newel at its foot and at its head, nothing else: no rail to end against
 function flight(B, T, xa, ya, xb, yt, gy, o = {}) { const n = Math.round((ya - yt) / 6), g = (xb - xa) / n, prof = (x) => { const k = Math.floor((x - xa) / g); return ya - (k + 1) * 6; };
   for (let x = Math.floor(xa) - 6; x < xb - 6; x++) { const px = x + 6; if (px < xa) continue; const ty = prof(Math.min(px, xb - 1)) + 4; for (let y = ty; y < gy; y++) { const c = T.get(x, y); if (c >>> 24) T.px(x, y, K.lit(c, -1)); } }
   for (let x = Math.floor(xa); x < xb; x++) { const k = Math.floor((x - xa) / g), ty = ya - (k + 1) * 6, sx = Math.floor(xa + k * g), ex = Math.floor(xa + (k + 1) * g) - 1;
     for (let y = ty; y < gy; y++) { const d = y - ty, row = Math.floor((gy - y) / 6), joint = (gy - y) % 6 === 0, vj = K.pmod(x - sx + row * 7, 22) === 0;
-      B.px(x, y, d === 0 ? Mb[5] : d === 1 ? Mb[4] : joint || vj ? Mb[1] : at(Mb, 2.7 + (x === ex && d < 6 ? 0.6 : 0) - (y > gy - 10 ? 0.6 : 0))); }
+      const pale = (row & 1) === 0; B.px(x, y, d === 0 ? Mb[5] : d === 1 ? Mb[4] : joint || vj ? (pale ? Mb[1] : Dp[0]) : pale ? at(Mb, 2.7 + (x === ex && d < 6 ? 0.6 : 0) - (y > gy - 10 ? 0.6 : 0)) : at(Pl, 1.6 + (x === ex && d < 6 ? 0.6 : 0) - (y > gy - 10 ? 0.4 : 0))); }
     if (x === sx) for (let y = ty; y < ty + 6; y++) B.px(x, y, Mb[2]); }
   for (const [x, y] of [[xa + 5, ya], [xb - 5, yt]]) K.wardStone(B, x, Math.round(y), 26, 10, { kind: 'blade', seed: Math.round(x), small: true }); }
 // a landing: a level block of the same pale stone from x0 to x1 at y down to the ground, its edge moulded, its end lit
 function landing(B, T, x0, x1, y, gy) { for (let x = x0 - 6; x < x1 - 6; x++) for (let yy = y + 4; yy < gy; yy++) { const c = T.get(x, yy); if ((c >>> 24) && x < x0) T.px(x, yy, K.lit(c, -1)); }
-  for (let x = x0; x < x1; x++) for (let yy = y; yy < gy; yy++) { const d = yy - y, joint = (gy - yy) % 6 === 0, vj = K.pmod(x + Math.floor((gy - yy) / 6) * 7, 22) === 0; B.px(x, yy, d === 0 ? Mb[5] : d === 1 ? Mb[4] : joint || vj ? Mb[1] : at(Mb, 2.7 + (x >= x1 - 2 ? 0.6 : 0) - (yy > gy - 10 ? 0.6 : 0))); } }
+  for (let x = x0; x < x1; x++) for (let yy = y; yy < gy; yy++) { const d = yy - y, joint = (gy - yy) % 6 === 0, vj = K.pmod(x + Math.floor((gy - yy) / 6) * 7, 22) === 0; const pale = (Math.floor((gy - yy) / 6) & 1) === 0; B.px(x, yy, d === 0 ? Mb[5] : d === 1 ? Mb[4] : joint || vj ? (pale ? Mb[1] : Dp[0]) : pale ? at(Mb, 2.7 + (x >= x1 - 2 ? 0.6 : 0) - (yy > gy - 10 ? 0.6 : 0)) : at(Pl, 1.6 + (x >= x1 - 2 ? 0.6 : 0) - (yy > gy - 10 ? 0.4 : 0))); } }
 
 // B3: the great stair of the Rise: two flights against the retaining wall, each from the ground or a landing to a landing at a doorway, an arched way under the
 // upper landing at street level
 export const riseStair = strip(256, { stars: [24, 8] }, [
   { t: 0.62, fn: (B) => { for (const [x, h] of [[100, 0], [300, 20]]) K.wardTower(B, x, 210 + h, { w: 56, h: 200, cap: 64, storeys: [96], wins: [], door: false, seed: x, ring: 8, ringW: 9 }); } },
-  { t: 0.18, fn: (B, H) => { const gy = H - 8; K.ablaq(B, 0, 30, W, gy, { ref: gy, seed: 61 }); for (let x = 0; x < W; x++) for (let j = 0; j < 7; j++) B.px(x, 23 + j, at(Mb, 2.6 + (j === 0 ? 1.4 : j === 6 ? -1.3 : 0)));
+  { t: 0.18, keep: true, fn: (B, H) => { const gy = H - 8; K.ablaq(B, 0, 30, W, gy, { ref: gy, seed: 61 }); for (let x = 0; x < W; x++) for (let j = 0; j < 7; j++) B.px(x, 23 + j, at(Mb, 2.6 + (j === 0 ? 1.4 : j === 6 ? -1.3 : 0)));
       K.streaks(B, 0, W, 30, 14, { seed: 4, dens: 0.2 });
-      K.doorway(B, 196, 184, { seed: 5, relieve: false }); K.doorway(B, 424, 120, { seed: 8, relieve: false }); K.damp(B, 0, W, gy, 10, { seed: 2 });
+      K.doorway(B, 196, 184, { seed: 5, relieve: false, head: 'joggle' }); K.doorway(B, 424, 120, { seed: 8, relieve: false }); K.damp(B, 0, W, gy, 10, { seed: 2 });
       for (const x of [64, 300]) K.lancet(B, x, 62, 24, 34, { grille: false, lit: x === 300 }); } },
   { t: 0.04, fn: (B, H, T) => { const gy = H - 8;
       flight(B, T, 24, gy, 152, 184, gy); landing(B, T, 152, 244, 184, gy);
@@ -58,8 +62,8 @@ export const riseStair = strip(256, { stars: [24, 8] }, [
       paving(B, gy, H); } },
 ]);
 
-// B4: the wardwrights' yard: the workshop range (arched shop-fronts, paired lancets over them), ward-stones being dressed on bankers, sheer-legs over a block
-export const wardwrightCourt = strip(240, { stars: [40, 10], clouds: [[34, 4, 17, 40, 200]] }, [
+// B4: the wardwrights' yard: the workshop range (arched shop-fronts, paired lancets over them), ward-stones being dressed on skids, a block stack, a banker
+export const wardwrightCourt = strip(240, { stars: [40, 10] }, [
   { t: 0.62, fn: (B) => farRise(B, 70, { dx: -120, towers: [[300, 10], [470, 28]] }) },
   { t: 0.2, fn: (B, H) => { const gy = H - 8, g = 96, u = 80, top = gy - g - u; K.ablaq(B, 0, top, W, gy, { ref: gy, seed: 71 }); K.stringCourse(B, 0, W, gy - g - 9, { h: 9, seed: 6, span: 128, off: 100 });
       for (const cx of [64, 192, 320, 448]) { K.archway(B, cx, gy, 60, 62, { t: 9, n: 15, hs: 8, inset: 2, r: 60 * 0.86, keyRune: cx % 7 }); for (const dx of [-10, 10]) K.lancet(B, cx + dx, gy - g - 40 - 32, 14, 32, { t: 3, grille: false, lit: cx === 320 && dx > 0 }); }
@@ -83,7 +87,7 @@ export const wardwrightCourt = strip(240, { stars: [40, 10], clouds: [[34, 4, 17
 // B5: the walk where the wards fought: a seared parapet wall, the stump of a blasted tower (one design with mrb_blasted_tower), fallen blocks along the walk
 export const scorchedWalk = strip(208, { stars: [50, 12] }, [
   { t: 0.62, fn: (B) => { for (const [x, h] of [[60, 0], [470, 26]]) K.wardTower(B, x, 210 + h, { w: 56, h: 196, cap: 64, storeys: [96], wins: [], door: false, seed: x, ring: 8, ringW: 9 }); } },
-  { t: 0.2, fn: (B, H) => { const gy = H - 8; K.ablaq(B, 0, 92, W, gy, { ref: gy, seed: 81 }); for (let x = 0; x < W; x++) for (let j = 0; j < 7; j++) B.px(x, 85 + j, at(Mb, 2.6 + (j === 0 ? 1.4 : j === 6 ? -1.3 : 0)));
+  { t: 0.2, keep: true, fn: (B, H) => { const gy = H - 8; K.ablaq(B, 0, 92, W, gy, { ref: gy, seed: 81 }); for (let x = 0; x < W; x++) for (let j = 0; j < 7; j++) B.px(x, 85 + j, at(Mb, 2.6 + (j === 0 ? 1.4 : j === 6 ? -1.3 : 0)));
       for (const [x, y, r] of [[70, 130, 12], [160, 150, 9], [430, 124, 11]]) { K.seared(B, x, y, r); K.rune(B, x - 2, y - 3, x); }
       K.blastTower(B, 290, gy, { w: 84, h: 200, top: 194, deep: 16, seed: 7, door: false, wins: [[0, 0, false]] });
       // a bite blown out of the parapet: the wall torn down in whole blocks, its torn top fused dark
@@ -95,9 +99,9 @@ export const scorchedWalk = strip(208, { stars: [50, 12] }, [
 ]);
 
 export const ITEMS = [
-  { k: 'par_crystal_outcrop', title: 'The Rise\'s bedrock breaking out of the terraces, dim violet prisms in its seams, a shrine niche cut into it, towers above', paint: crystalOutcrop },
+  { k: 'par_crystal_outcrop', title: 'The Rise\'s fractured crystalline rock, radiating groups of dim violet prisms breaking out of its joints, a shrine niche cut into it, towers above', paint: crystalOutcrop },
   { k: 'par_stone_terrace', title: 'A terrace of ward-stones on a stepped round platform above its retaining wall, the moon low over the far towers', paint: stoneTerrace },
   { k: 'par_rise_stair', title: 'The great stair of the Rise: two flights against the wall, each from a landing to a landing at a doorway, an arched way under', paint: riseStair },
-  { k: 'par_wardwright_court', title: 'The wardwrights\' yard: arched shop-fronts, ward-stones half dressed on stone bankers, sheer-legs over a block', paint: wardwrightCourt },
+  { k: 'par_wardwright_court', title: 'The wardwrights\' yard: arched shop-fronts, ward-stones half dressed on oak skids, a stack of ablaq blocks, a mason\'s banker', paint: wardwrightCourt },
   { k: 'par_scorched_walk', title: 'The walk where the wards fought: a seared parapet, the stump of a blasted ward-tower, fallen blocks along the walk', paint: scorchedWalk },
 ];

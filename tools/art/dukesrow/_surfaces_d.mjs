@@ -34,49 +34,50 @@ function coffers() {
   return cap(im);
 }
 
-// 21. pleached limes overhead: the limbs of the lime walk trained flat along an iron frame (a bar on hangers), lashed to it with bast,
-// half lost in their own leaves; under them the leaves clipped dead flat, the cut plane in shade with the shears' nicks along it
+// 21. pleached limes overhead: the leaf of the lime walk in small clusters (3..4 px, each lit along its top, a step darker under),
+// the trained limbs under them laid flat along an iron bar and lashed to it with bast, laterals rising off the limbs into the leaf;
+// under the bar the clipped flat underside of the leaf in shade, cut level at the last row
 function pleached() {
-  const im = mkI(S, LF, 1), pass = passes(S, 133, 18, 10);
-  clipped(im, S, () => true, (x, y) => (y > 112 ? -0.5 : -0.1 + (pass(y) < 0.3 ? 0.4 : 0)) + 0.3 * Math.sin(x * 0.11 + y * 0.05), 137, { pw: 6, ph: 4, rx: 3, ry: 2, c: { hi: GR[4], lit: GR[3], mid: GR[2], lo: LF[3], dk: LF[2] } });
-  // the iron frame: a flat bar along at row 108 on hangers every 64
-  for (const hx of [20, 84]) for (let y = 88; y < 108; y++) { T(im, hx, y, IR, 1); T(im, hx + 1, y, IR, 2.6); }
-  for (let x = 0; x < S; x++) { T(im, x, 108, IR, 3); T(im, x, 109, IR, 2); T(im, x, 110, IR, 0.6); }
-  // the limbs laid along it, bark lit on top; laterals rising off them into the leaves; bast ties at every hanger and between
-  for (let x = 0; x < S; x++) { const yy = 104 + Math.round(Math.sin((x / S) * Math.PI * 4) * 1.4); T(im, x, yy, BK, 4); T(im, x, yy + 1, BK, 3); T(im, x, yy + 2, BK, 2); T(im, x, yy + 3, BK, 1); }
-  for (const lx of [10, 42, 74, 106]) for (let j = 0; j < 12; j++) { const x = lx + Math.round(j * 0.4); T(im, x, 103 - j, BK, 3); T(im, x + 1, 103 - j, BK, 1.6); }
-  for (const tx of [6, 21, 38, 54, 70, 85, 102, 118]) glyph(im, tx, 103, 'ab|ab|ab|ab|ab|ab|ab', { a: CR[2], b: CR[1] });
-  // leaves grown back over the limbs here and there
-  for (let k = 0; k < 10; k++) { const x = Math.floor(h3(k, 1, 141) * S), y = 100 + Math.floor(h3(k, 2, 141) * 6); glyph(im, x, y, '.ab.|abbc|.cc.', { a: GR[3], b: GR[2], c: LF[2] }); }
-  // the clipped underside: the cut plane in shade, nicks where the shears bit, its lip the last row
-  rows(im, 116, S, LF, (x, y) => (y === 116 ? 2.6 : y < 120 ? 2 : y < S - 1 ? 1.6 : 0.6));
-  for (let x = 0; x < S; x += 5 + (x % 3)) { T(im, x, 116, GR, 2); T(im, x + 1, 116, GR, 2); T(im, x, 117, LF, 3); }
-  for (let k = 0; k < 14; k++) glyph(im, Math.floor(h3(k, 1, 143) * S), 120 + Math.floor(h3(k, 2, 143) * 5), 'ab', { a: LF[3], b: LF[1] });
+  const im = mkI(S, LF, 1);
+  // a cluster: four across, three down; lit top pair, the body, the shaded foot pair
+  const cluster = (x, y, c) => glyph(im, x, y, '.aa.|abbc|.cc.', c);
+  const LIT = { a: GR[3], b: GR[2], c: LF[3] }, HI = { a: GR[4], b: GR[3], c: GR[2] }, SHD = { a: LF[3], b: LF[2], c: LF[1] };
+  // the leaf over the limbs: clusters on a jittered grid, lighter where the canopy's upper surface turns to the moon, in shade lower
+  for (let gy = -2; gy < 114; gy += 3) for (let gx = 0; gx < S; gx += 4) { const x = gx + Math.floor(h3(gx, gy, 151) * 3) + ((gy / 3) & 1) * 2, y = gy + Math.floor(h3(gy, gx, 152) * 2);
+    const lift = Math.sin(x * 0.09 + y * 0.05) * 0.3 + h3(x, y, 153) * 0.5 - (y > 96 ? 0.35 : 0); cluster(x, y, lift > 0.45 ? HI : lift > -0.05 ? LIT : SHD); }
+  // the iron bar the limbs are trained along, on hangers every 64 coming down through the leaf
+  for (const hx of [20, 84]) for (let y = 96; y < 119; y++) { T(im, hx, y, IR, 1); T(im, hx + 1, y, IR, 3); }
+  for (let x = 0; x < S; x++) { T(im, x, 119, IR, 3); T(im, x, 120, IR, 2); T(im, x, 121, IR, 1); }
+  // the limbs laid along it (bark lit on top), the laterals rising off them into the leaf, bast ties at every hanger and between
+  for (let x = 0; x < S; x++) { const yy = 115 + Math.round(Math.sin((x / S) * Math.PI * 4) * 1.2); T(im, x, yy, BK, 4); T(im, x, yy + 1, BK, 3); T(im, x, yy + 2, BK, 2); for (let y = yy + 3; y < 119; y++) T(im, x, y, BK, 1); }
+  for (const lx of [10, 42, 74, 106]) for (let j = 0; j < 14; j++) { const x = lx + Math.round(j * 0.45); T(im, x, 114 - j, BK, 3); T(im, x + 1, 114 - j, BK, 2); }
+  for (const tx of [6, 21, 38, 54, 70, 85, 102, 118]) glyph(im, tx, 115, 'ab|ab|ab|ab|ab|ab', { a: LM[1], b: LM[0] });
+  // the clipped underside under the bar: small dark clusters, cut level along the last rows
+  for (let y = 122; y < S; y++) for (let x = 0; x < S; x++) T(im, x, y, LF, 1);
+  for (let gx = 0; gx < S; gx += 4) cluster(gx + ((gx >> 2) & 1), 122 + ((gx >> 3) & 1), SHD);
+  for (let x = 0; x < S; x++) { T(im, x, S - 2, LF, 2); T(im, x, S - 1, LF, 1); }
+  // no lone pixel in the leaf: a pixel none of whose four neighbours matches it takes the colour of the one under it
+  for (let y = 1; y < S - 2; y++) for (let x = 0; x < S; x++) { const c = G(im, x, y); if (c !== G(im, x - 1, y) && c !== G(im, x + 1, y) && c !== G(im, x, y - 1) && c !== G(im, x, y + 1)) P(im, x, y, G(im, x, y + 1)); }
   return cap(im);
 }
-
-// 22. a plaster ceiling painted as the night sky: painted dusk deepening upward in bands, a painted crescent with its painted glow, flat
-// painted clouds edged with that light; a crack across it with the paint lifting in a few flakes along it; framed at its edge by a
-// cove with a dull gilt rim and a gilt bead
+// 22. a plaster ceiling painted as a day sky, gone dim with the years and the night: the painted blue deepening upward in two flat
+// bands, flat lobed clouds a step lighter along their tops, a settlement crack across it and one flake of paint off it back to the
+// plaster; a gilt cove rim under it
 function paintedSky() {
   const im = mkI(S, SK, 1);
-  for (let y = 0; y < 116; y++) for (let x = 0; x < S; x++) T(im, x, y, SK, y < 64 ? 1 : y < 90 ? 2 : 3);
-  // the painted moon and its glow (painted rings, flat)
-  for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) { const d = Math.hypot(x, y); if (d < 10 && d >= 6) T(im, 98 + x, 96 + y, SK, d < 8 ? 4 : 3.6); }
-  for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y), e = Math.hypot(x + 2.5, y - 1.5); if (d <= 5 && e > 4) T(im, 98 + x, 96 + y, MO, x > 1 ? 3 : 2); }
-  // painted clouds: flat lobed banks, their tops lit by the painted moon, their bellies a step down
-  for (const [cx, cy, w, lob] of [[8, 108, 44, 5], [58, 102, 30, 4], [110, 112, 34, 5], [30, 84, 36, 6]]) for (let i = 0; i < w; i++) {
+  for (let y = 0; y < 116; y++) for (let x = 0; x < S; x++) T(im, x, y, SK, y < 92 ? 1 : 2);
+  // painted clouds: flat lobed banks, their tops a step lighter, their bellies in the cloud's own shade
+  for (const [cx, cy, w, lob] of [[8, 110, 44, 5], [58, 104, 30, 4], [96, 112, 34, 5], [30, 86, 36, 6]]) for (let i = 0; i < w; i++) {
     const u = i / w, h = Math.round(3 + 4 * Math.sin(u * Math.PI) + 2 * Math.abs(Math.sin(u * Math.PI * lob)));
-    for (let j = 0; j < h; j++) T(im, cx + i, cy - j, CL, j === h - 1 ? 3 : j >= h - 3 ? 2 : 1); T(im, cx + i, cy + 1, CL, 0); }
-  // the crack, and the paint lifting off along it back to the plaster in a few small flakes
-  { let x = 14, y = 74; for (let i = 0; i < 90 && y < 116; i++) { T(im, x, y, SK, 0); if (h3(i, 1, 149) < 0.55) x++; else y++;
-      if (i % 17 === 8) { glyph(im, x + 1, y - 1, 'aab|abb', { a: LM[1], b: LM[0] }); } } }
+    for (let j = 0; j < h; j++) T(im, cx + i, cy - j, CL, j >= h - 2 ? 2 : 1); }
+  // the crack, and one flake of the paint off beside it, back to the plaster, its lifted edge throwing a hair of shadow
+  { let x = 14, y = 74; for (let i = 0; i < 90 && y < 116; i++) { T(im, x, y, SK, 0); if (h3(i, 1, 149) < 0.55) x++; else y++; } }
+  glyph(im, 40, 96, '.aaaab.|aaaaabb|.caaab.|..cc...', { a: LM[0], b: LM[1], c: SK[0] });
   // the cove: a gilt fillet, the concave cove (shade at its top, lit low), a gilt bead, the dark quirk under
   mould(im, 0, S, 116, [[AU, 1], [AU, 2], [LS, 2], [LS, 2.4], [LS, 3], [LS, 3.4], [LS, 3.6], [LS, 3], [HL, 1]]);
   beadRow(im, 0, S, 125, { pitch: 4, b: 1.8 }); for (let x = 0; x < S; x++) T(im, x, S - 1, HL, 0);
   return cap(im);
 }
-
 // 23. a treillage tunnel seen from the side: its green-painted barrel of laths, hoops every 32 (lit east), the
 // diamond laths in two layers; jasmine trained over it in leafy sprays with small white stars;
 // at its foot the moulded wall plate it springs from
@@ -140,7 +141,7 @@ function canopy() {
 export const ITEMS = [
   { k: 'dr_ceil_coffers', title: 'Coffered stucco in section, gilt rosettes', kind: 'ceiling', paint: coffers },
   { k: 'dr_ceil_pleached', title: 'Pleached limes overhead on an iron frame', kind: 'ceiling', paint: pleached },
-  { k: 'dr_ceil_painted_sky', title: 'Painted night sky, cracked, a gilt cove rim', kind: 'ceiling', paint: paintedSky },
+  { k: 'dr_ceil_painted_sky', title: 'Painted day sky gone dim, cracked, a gilt cove rim', kind: 'ceiling', paint: paintedSky },
   { k: 'dr_ceil_trellis', title: 'Treillage tunnel with jasmine, from the side', kind: 'ceiling', paint: trellisTunnel },
   { k: 'dr_ceil_porch', title: 'Porch soffit: segmental arch heads, gilt-ribbed', kind: 'ceiling', paint: porch },
   { k: 'dr_ceil_canopy', title: 'Plum velvet canopy, gilt valance, swags and tassels', kind: 'ceiling', paint: canopy },

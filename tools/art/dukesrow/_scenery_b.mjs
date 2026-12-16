@@ -125,18 +125,17 @@ const bootScraper = () => mk(20, 20, (img) => {
   for (const [x, y, t] of [[7, 13, 2], [8, 13, 3], [9, 13, 2], [11, 13, 3]]) img.px(x, y, DT[t]);
 });
 
-// ---------------------------------------------------------------- 15 a carriage guard stone (chasse-roue)
-const wheelGuard = () => mk(22, 32, (img) => {
-  const yb = 31, path = [[13, 31], [12.6, 24], [11.4, 17], [9.8, 11], [8.6, 6], [8.4, 3.5]], wid = [12, 11, 9.6, 8, 6.4, 5.4];
-  for (let k = 0; k + 1 < path.length; k++) limb(img, path[k][0], path[k][1], path[k + 1][0], path[k + 1][1], wid[k], wid[k + 1], ST, 3, { tone: (x, y) => (y > yb - 3 ? -1 : 0) });
-  // its rounded head
-  for (let y = 0; y < 6; y++) for (let x = 5; x < 12; x++) { const dx = x + 0.5 - 8.4, dy = y + 0.5 - 4.4; if (dx * dx + dy * dy > 8.5) continue; img.px(x, y, idx(ST, 3 + band(lit(dx / 3, dy / 3, 0.6)))); }
-  // an iron band round its neck, rust run from it
-  for (let x = 4; x < 15; x++) for (const [j, t] of [[0, 3], [1, 2]]) { const y = 10 + j + (x > 10 ? 0 : 0); if (img.a(x, y)) img.px(x, y, IR[t + (x > 10 ? 1 : 0)]); }
-  streak(img, 6, 12, 5, 1, 1, 2); for (let j = 12; j < 16; j++) if (img.a(12, j)) img.px(12, j, RU[1]);
-  // the hubs have scored its west face at their height: pale scrapes in short raking runs
-  for (const [x, y, l] of [[6, 16, 4], [7, 19, 3], [6, 21, 4], [8, 17, 2]]) for (let i = 0; i < l; i++) if (img.a(x + i, y - (i >> 1))) img.px(x + i, y - (i >> 1), ST[i === 0 ? 4 : 5]);
-  moss(img, 6, 26, 12, 6, 0.45, 4, { foot: true }); for (let x = 3; x < 20; x++) if (H(x, 2, 3) > 0.5 && !img.a(x, yb)) img.px(x, yb, GR[2]);
+// ---------------------------------------------------------------- 15 a cast-iron carriage guard (a wheel guard at a gate pier)
+// a squat turned post of cast iron, its body plain and black-painted, a moulded flange at the foot, a dull gilt collar under a flat cap
+const wheelGuard = () => mk(16, 21, (img) => {
+  const yb = 20, cx = 8;
+  const rOf = (y) => (y >= yb - 1 ? 6.6 : y >= yb - 3 ? 6 : y >= yb - 4 ? 5.2 : y >= 8 ? 4.1 + ((y - 8) / (yb - 12)) * 0.9 : y >= 6 ? 4.9 : y >= 5 ? 4.3 : y >= 2 ? 5.6 : 5);
+  lathe(img, cx, 1, yb, rOf, (x, y, l, u) => { if (y === 6 || y === 7) return GILT[u > 0 ? 2 : 1]; let t = u > 0.22 && u < 0.62 ? 3 : u > -0.45 ? 2 : 1; if (y === 1 || y === 2) t += 1; if (y >= yb - 1) t -= 1; return idx(IR, cl(t, 0, 4)); });
+  // the cap's flat top lit along its whole length, its underside a dark line over the neck
+  for (let x = cx - 4; x < cx + 4; x++) if (img.a(x, 1)) img.px(x, 1, IR[x >= cx ? 4 : 3]);
+  for (let x = cx - 5; x < cx + 5; x++) if (img.a(x, 4)) img.px(x, 4, IR[x >= cx + 2 ? 2 : 1]);
+  // the flange's upper edge catching the light
+  for (let x = cx - 6; x < cx + 6; x++) if (img.a(x, yb - 4) && !img.a(x, yb - 5)) img.px(x, yb - 4, IR[x >= cx ? 4 : 3]);
 });
 
 // ---------------------------------------------------------------- 16 an area railing with a lamp standard

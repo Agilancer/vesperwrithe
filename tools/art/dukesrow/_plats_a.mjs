@@ -44,18 +44,19 @@ ITEMS.push(mk('drp_balustrade', 'Grey stone terrace balustrade: rail, vase balus
   });
 }));
 
-// 2. a garden-wall coping: the honey coping (its bevel the walk), a creasing of two thin tile courses under it, the wall in narrow
-// brick (three stretcher courses to a header course), stone corbels carrying it off the face; at each end a kneeler stone with a
+// 2. a garden-wall coping: the honey coping (its bevel the walk), a creasing of two thin tile courses under it, four courses of narrow
+// brick, a flat stone plinth course under them, stepped stone corbels carrying the plinth off the wall; at each end a kneeler stone with a
 // ball worked on its face
-ITEMS.push(mk('drp_wall_coping', 'Garden-wall coping, tile creasing, narrow brick, ball kneelers', 40, OL, (img, n, W, T) => {
+ITEMS.push(mk('drp_wall_coping', 'Garden-wall coping, tile creasing, narrow brick, a stone plinth course on corbels', 44, OL, (img, n, W, T) => {
   edge(img, W, LS, 6, 5, LS, 2);
   band(img, 0, W, 3, [[LS, 4], [LS, 4], [LS, 3]]);
   band(img, 0, W, 6, [[FS, 3], [FS, 2], [CR, 0], [FS, 3], [FS, 2]], (x, j) => (j !== 2 && x % 6 === 5 ? -1 : 0));
-  for (let y = 11; y < 35; y++) { const c = Math.floor((y - 11) / 4), j = (y - 11) % 4, hdr = c % 4 === 3, len = hdr ? 4 : 8, off = hdr ? 2 : (c % 2) * 4;
+  for (let y = 11; y < 27; y++) { const c = Math.floor((y - 11) / 4), j = (y - 11) % 4, hdr = c % 4 === 3, len = hdr ? 4 : 8, off = hdr ? 2 : (c % 2) * 4;
     for (let x = 0; x < W; x++) { const u = ((x + off) % len + len) % len, k = Math.floor((x + off) / len); if (j === 3 || u === len - 1) { P(img, x, y, CR, 0); continue; }
       const tint = h3(k, c, 3) < 0.25 ? -0.5 : h3(k, c, 3) > 0.8 ? 0.4 : 0; P(img, x, y, FS, 2.6 + tint + (hdr ? -0.3 : 0) + (j === 0 ? 0.5 : 0) + (u === len - 2 ? 0.3 : 0)); } }
+  band(img, 0, W, 27, [[LS, 5], [LS, 4], [LS, 3.6], [LS, 3.2], [LS, 2]]);
   T((x0, role) => {
-    if (legRole(role)) corbel(img, x0 + 8, 35, role === 's' ? 14 : 10, 1, 5, 1, LS, 3.6);
+    if (legRole(role)) corbel(img, x0 + 8, 32, 14, 3, 4, 1, LS, 3.6);
     // kneelers: a squared stone at the run's end, its face carrying a ball worked in relief
     const kn = (kx) => { for (let y = 3; y < 18; y++) for (let i = 0; i < 6; i++) P(img, kx + i, y, LS, y === 3 ? 5.6 : i === 5 ? 5 : i === 0 ? 3.6 : y === 17 ? 3 : 4.4);
       for (let yy = -2; yy <= 2; yy++) for (let xx = -2; xx <= 2; xx++) { const d = Math.hypot(xx, yy); if (d > 2.5) continue; P(img, kx + 3 + xx, 10 + yy, LS, d > 1.8 ? (xx - yy > 0 ? 5.4 : 3) : xx - yy > 0 ? 6.2 : 5); } P(img, kx + 1, 13, LS, 2.6); P(img, kx + 2, 13, LS, 2.6); P(img, kx + 3, 13, LS, 3); };
@@ -67,7 +68,7 @@ ITEMS.push(mk('drp_wall_coping', 'Garden-wall coping, tile creasing, narrow bric
 // clumps, the honey planter with a moulded rim and a sunk panel to each tile, scroll consoles under it
 ITEMS.push(mk('drp_hedge_planter', 'Clipped yew in a stone planter on consoles', 42, OL, (img, n, W, T) => {
   clippedBox(img, 0, 3, W, 11, 31, { c: { hi: GR[3], lit: GR[2], mid: LF[3], lo: LF[2], dk: LF[1] } });
-  for (let x = 0; x < W; x++) { P(img, x, 0, GR, 3); P(img, x, 1, GR, 2); P(img, x, 2, LF, 1); }
+  for (let x = 0; x < W; x++) { P(img, x, 0, GR, 5); P(img, x, 1, GR, x % 7 === 3 ? 4.6 : 5); P(img, x, 2, LF, 0.6); }
   band(img, 0, W, 14, [[LS, 5], [LS, 4.4], [LS, 2.4], [LS, 4], [LS, 4], [LS, 4], [LS, 4], [LS, 4], [LS, 4], [LS, 4], [LS, 4], [LS, 3], [LS, 3.4], [LS, 2]]);
   T((x0, role) => {
     for (let y = 18; y < 25; y++) for (let i = 2; i < 14; i++) P(img, x0 + i, y, LS, i === 2 || y === 18 ? 2.4 : i === 13 || y === 24 ? 4.8 : 3.4);
@@ -76,22 +77,24 @@ ITEMS.push(mk('drp_hedge_planter', 'Clipped yew in a stone planter on consoles',
 }));
 
 // 4. a balcony: the honey slab (its bevel the walk, a moulded fascia), acanthus scroll consoles under it, and between them a wrought
-// -iron apron of running scrolls, the eyes touched with dull gilt, a straight iron bar its foot
+// -iron apron (1 px uprights with gilt collars, paired C-scrolls between them), a straight iron bar its foot
 ITEMS.push(mk('drp_balcony', 'Balcony slab on acanthus consoles, gilded iron apron', 36, OL, (img, n, W, T) => {
   edge(img, W, LS, 6, 5, LS, 2);
   band(img, 0, W, 3, [[LS, 4.4], [LS, 4], [LS, 3.6], [LS, 2.4], [LS, 1.4]]);
   T((x0, role) => {
-    // the apron: a running wave of iron scrolls between two bars, one curl to every 8 px, the curls' eyes dull gilt
-    for (let x = x0; x < x0 + 16; x++) { P(img, x, 8, IR, 2.6); P(img, x, 9, IR, 1.2); P(img, x, 16, IR, 2.8); P(img, x, 17, IR, 1.2); }
-    for (let k = 0; k < 2; k++) { const cx = x0 + 4 + k * 8; for (let s2 = 0; s2 <= 40; s2++) { const t = s2 / 40, a = Math.PI * (0.5 + 1.7 * t), r = 3.2 * (1 - 0.55 * t); P(img, Math.round(cx + Math.cos(a) * r), Math.round(12.5 - Math.sin(a) * r), IR, Math.sin(a) > 0 ? 3 : 2); }
-      for (let x = cx; x < cx + 5; x++) P(img, x, Math.round(15 - (x - cx) * 0.9), IR, 2.4); P(img, cx, 12, AU, 2); }
+    // the apron: a top and a bottom bar, 1 px uprights every 8, between each pair a pair of C-scrolls back to back, a 2 px gilt
+    // collar on each upright at mid-height
+    for (let x = x0; x < x0 + 16; x++) { P(img, x, 8, IR, 2.6); P(img, x, 9, IR, 1.2); P(img, x, 17, IR, 2.8); P(img, x, 18, IR, 1.2); }
+    for (const bx of [x0, x0 + 8]) { for (let y = 10; y < 17; y++) P(img, bx, y, IR, 2.2); P(img, bx, 12, AU, 2); P(img, bx, 13, AU, 1.6);
+      gl(img, bx + 1, 10, '.ab.ba.|a..a..a|...a...|...a...|a..a..a|.ab.ba.|.......', { a: idx(IR, 2.6), b: idx(IR, 1.6) }); }
     if (legRole(role)) supports(img, x0, role, 8, 28, LS, 3.6, { wt: 10, wb: 5 });
   });
 }));
 
 // 5. a pergola beam: oak (its lit bevel the walk), checks and grain along its face, jasmine trained over it with small white stars;
-// wrought-iron scroll brackets from the wall under its ends and middle, a honey corbel under a lone length
-ITEMS.push(mk('drp_pergola_beam', 'Oak pergola beam with jasmine, iron scroll brackets', 32, OL, (img, n, W, T) => {
+// oak knee braces under its ends and middle, from the beam's underside down to a wall plate ending in an iron scroll; a honey corbel
+// under a lone length
+ITEMS.push(mk('drp_pergola_beam', 'Oak pergola beam with jasmine on oak knee braces', 32, OL, (img, n, W, T) => {
   edge(img, W, WD, 4.4, 3.6, WD, 1.4);
   band(img, 0, W, 3, [[WD, 3], [WD, 2.8], [WD, 2.6], [WD, 2.6], [WD, 2.4], [WD, 2], [WD, 1]]);
   T((x0, role, t) => {
@@ -100,20 +103,25 @@ ITEMS.push(mk('drp_pergola_beam', 'Oak pergola beam with jasmine, iron scroll br
     for (let i = 0; i < 16; i += 3) { const lx = x0 + i, ly = 4 + Math.round(Math.sin((i + t * 16) * 0.4) * 1.5) + 2; gl(img, lx, ly, '.ab|cb.', { a: idx(GR, 3), b: idx(GR, 2), c: idx(LF, 2) }); }
     if (h3(t, 3, 52) < 0.7) gl(img, x0 + 4 + Math.floor(h3(t, 4, 52) * 7), 3, '.a.|aba', { a: idx(LM, 3), b: idx(LM, 2) });
     if (!legRole(role)) return;
-    if (role === 's') { corbel(img, x0 + 8, 10, 14, 2, 4, 1, LS, 3.6); return; }
-    if (role === 'w') ironBracket(img, x0 + 2, 10, 20, 12, 1); else if (role === 'e') ironBracket(img, x0 + 13, 10, 20, 12, -1);
-    else ironBracket(img, x0 + 3, 10, 20, 11, 1);
+    if (role === 's') { corbel(img, x0 + 8, 10, 14, 3, 4, 1, LS, 3.6); return; }
+    // the knee: an oak wall plate down the wall (its foot curled into a scroll) and a brace from it up to the beam's underside
+    // (the brace is kept inside its own tile: a run lays its tiles in many orders, so nothing may reach into the next one)
+    const knee = (wx, dir, sl = 0.75) => { for (let y = 10; y < 27; y++) { P(img, wx, y, WD, dir > 0 ? 1.6 : 3); P(img, wx + dir, y, WD, 2.4); P(img, wx + dir * 2, y, WD, dir > 0 ? 3 : 1.6); }
+      for (let s2 = 0; s2 <= 12; s2++) { const x = wx + dir * (3 + s2 * sl), y = Math.round(23 - s2); for (let k = 0; k < 2; k++) P(img, Math.round(x) + dir * k, y, WD, k ? 2 : 3); P(img, Math.round(x), y + 1, WD, 1.2); }
+      gl(img, dir > 0 ? wx - 1 : wx - 2, 27, dir > 0 ? '.abb|a..c|.bc.' : 'bba.|c..a|.cb.', { a: idx(IR, 3), b: idx(IR, 2.4), c: idx(IR, 1.4) });
+      bolt(img, dir > 0 ? wx : wx - 1, 13, IR, 2.6); };
+    if (role === 'w') knee(x0 + 1, 1, 0.7); else if (role === 'e') knee(x0 + 14, -1, 0.7); else knee(x0 + 3, 1, 0.55);
   });
 }));
 
 // 6. a gazebo cornice in green-painted wood: the corona (its bevel the walk), a bed mould, a frieze of key fret, a fillet; small scroll
 // brackets under it at the ends and middle
-ITEMS.push(mk('drp_gazebo_cornice', 'Green-painted gazebo cornice, key-fret frieze, small brackets', 30, OL, (img, n, W, T) => {
-  edge(img, W, CU, 2, 1, VG, 0);
-  band(img, 0, W, 3, [[VG, 2], [VG, 2], [VG, 1.6], [VG, 0.6], [CU, 1], [VG, 1.4], [VG, 0.4]]);
+ITEMS.push(mk('drp_gazebo_cornice', 'Treillage-green gazebo cornice, key-fret frieze, small brackets', 30, OL, (img, n, W, T) => {
+  edge(img, W, GR, 4, 3, LF, 1);
+  band(img, 0, W, 3, [[LF, 3], [LF, 3], [LF, 2.6], [LF, 1], [GR, 3], [LF, 2.6], [LF, 1]]);
   // the key fret, one key to a tile: a pale band turned in a square spiral on the dark ground
   const KEY = ['aaaaaaaaaaaaaaaa', 'a..............a', 'a.aaaaaaaaaa...a', 'a.a........a...a', 'a.a.aaaaa..a...a', 'a.a.a...a..a...a', 'a...a......a...a', 'aaaaaaaaaaaaaaaa'];
-  for (let y = 0; y < 8; y++) for (let x = 0; x < W; x++) { const c = KEY[y][x % 16]; P(img, x, 10 + y, VG, c === 'a' ? (y === 0 ? 2 : 1.6) : 0); }
-  band(img, 0, W, 18, [[CU, 1], [VG, 0.6]]);
-  T((x0, role) => { if (legRole(role)) supports(img, x0, role, 20, 10, VG, 1.4, { wt: 6, wb: 3 }); });
+  for (let y = 0; y < 8; y++) for (let x = 0; x < W; x++) { const c = KEY[y][x % 16]; P(img, x, 10 + y, c === 'a' ? GR : LF, c === 'a' ? (y === 0 ? 3 : 2.4) : 0.6); }
+  band(img, 0, W, 18, [[GR, 3], [LF, 1]]);
+  T((x0, role) => { if (legRole(role)) supports(img, x0, role, 20, 10, LF, 2.6, { wt: 6, wb: 3 }); });
 }));

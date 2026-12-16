@@ -104,6 +104,12 @@ export const shapes = {
   houndRun(M, cx, yb, s, v = 1, dir = 1) { const k = s / 30, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v), S = (a, b, c, d, w) => M.seg(X(a), Y(b), X(c), Y(d), Math.max(2, w * k), v);
     M.ell(X(-2), Y(15), 15 * k, 6 * k, v); M.ell(X(9), Y(15), 8 * k, 7.5 * k, v); P([[12, 18], [20, 23], [27, 23], [31, 20], [29, 18], [23, 18], [16, 12]]); P([[20, 23], [18, 27], [23, 24]]);
     S(11, 10, 22, 4, 3.2); S(9, 9, 18, 1, 3); S(-12, 12, -22, 3, 3.4); S(-9, 11, -16, 0, 3); S(-15, 17, -23, 25, 2.6); },
+  // a hound standing and baying (head and muzzle thrown up, tail up), four square legs; s = its height over yb
+  houndStand(M, cx, yb, s, v = 1, dir = 1) { const k = s / 40, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v), S = (a, b, c, d, w) => M.seg(X(a), Y(b), X(c), Y(d), Math.max(2, w * k), v);
+    M.ell(X(0), Y(19), 12 * k, 5.5 * k, v); M.ell(X(9), Y(19), 6.5 * k, 7 * k, v); M.ell(X(-9), Y(19), 6 * k, 6.5 * k, v);
+    S(10, 14, 11, 1, 3.8); S(5, 14, 6, 1, 3.4); S(-10, 14, -12, 1, 4); S(-5, 14, -5, 1, 3.4); M.rect(X(-14), Y(2), X(14) + dir, Y(0), v);
+    P([[8, 23], [14, 33], [20, 32], [16, 19]]); M.ell(X(17), Y(33), 5 * k, 4 * k, v); P([[19, 35], [27, 36], [27, 32], [20, 30]]); M.ell(X(14), Y(31), 2.4 * k, 3.4 * k, v);
+    S(-14, 22, -20, 30, 2.4); S(-20, 30, -18, 36, 2); },
   // a stag leaping (the quarry): the body arched, neck and head up, stubby clipped tines (yew will not hold thin antlers), the fore legs tucked, one hind leg
   // still on the hedge it springs from
   stag(M, cx, yb, s, v = 1, dir = 1) { const k = s / 50, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v), S = (a, b, c, d, w) => M.seg(X(a), Y(b), X(c), Y(d), Math.max(2, w * k), v);
@@ -297,10 +303,26 @@ export function espalier(T, cx, yb, h, w, o = {}) { const sd = o.seed ?? 3, tier
 // ---- trees -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // a PLEACHED LIME: a clean grey-brown stem to the stilt height, the trained branches running out flat at the canopy's foot, and the canopy a flat-clipped box
 // (`ch` tall) that joins its neighbours into one hedge on stilts; call limeStem for each tree, then limeBox for the run
-export function limeStem(T, cx, yb, top, o = {}) { const w = o.w ?? 5; for (let y = top; y < yb; y++) { const flare = y > yb - 5 ? (yb - y < 2 ? 2 : 1) : 0; for (let x = Math.round(cx - w / 2) - flare; x < Math.round(cx + w / 2) + flare; x++) { const u = (x + 0.5 - cx) / (w / 2 + flare); T.px(x, y, at(Bk, 2.4 + (u > 0.35 ? 1.2 : u < -0.4 ? -0.8 : 0.2) + (((y + (x * 3)) % 13) < 2 && u > -0.3 && u < 0.3 ? -0.8 : 0))); } }
+export function limeStem(T, cx, yb, top, o = {}) { const w = o.w ?? 5, fh = o.flare ?? 0, fw = o.flareW ?? 4; for (let y = top; y < yb; y++) { const flare = fh ? (y > yb - fh ? Math.round(fw * ((y - (yb - fh)) / fh) ** 2) : 0) : y > yb - 5 ? (yb - y < 2 ? 2 : 1) : 0; for (let x = Math.round(cx - w / 2) - flare; x < Math.round(cx + w / 2) + flare; x++) { const u = (x + 0.5 - cx) / (w / 2 + flare); T.px(x, y, at(Bk, 2.4 + (u > 0.35 ? 1.2 : u < -0.4 ? -0.8 : 0.2) + (((y + (x * 3)) % 13) < 2 && u > -0.3 && u < 0.3 ? -0.8 : 0))); } }
   for (const s of [-1, 1]) for (let i = 0; i < (o.reach ?? 20); i++) { const yy = top + (i > 8 ? 0 : Math.round(3 - i * 0.35)); T.px(cx + s * (w / 2 + i), yy, Bk[2 + (i & 1)]); T.px(cx + s * (w / 2 + i), yy + 1, Bk[1]); } }
 export function limeBox(T, x0, x1, ytop, ch, o = {}) { const M = new Mask(T.w, T.h, T.wrap), sd = o.seed ?? 9; for (let x = x0; x < x1; x++) { const lip = Math.round(pn(x, 8, sd) * 2), top = ytop + (hash(x >> 3, 1, sd) > 0.9 ? 1 : 0); M.rect(x, top, x + 1, ytop + ch - lip, 1); }
+  if (o.clusters) return leafClusters(T, M, x0 - 1, ytop - 3, x1 + 1, ytop + ch + 2, { R: o.R ?? BOX, b: o.b ?? 1.8, seed: sd, cell: o.cell, tiers: o.tiers });
   clipped(T, M, x0 - 1, ytop - 4, x1 + 1, ytop + ch + 2, { R: o.R ?? BOX, b: o.b ?? 1.8, seed: sd, rough: o.rough ?? 0.06 }); }
+// LEAF CLUSTERS over a mask (a pleached lime's box seen near): a dark ground of leaf-shade with the trained branches showing in it every o.tiers px, then clumps of
+// leaves 4..5 px wide and 3..4 tall laid on a jittered grid from the bottom up, each lit on its upper right and casting a 1 px shadow under-left onto the clumps
+// below; the top row lifts a step (the moon on the crown), the bottom row sinks one; clumps on the edge break the outline by a pixel or two
+export function leafClusters(T, M, x0, y0, x1, y1, o = {}) { const R = o.R ?? BOX, b = o.b ?? 1.8, sd = o.seed ?? 9, cw = o.cell?.[0] ?? 5, chh = o.cell?.[1] ?? 4, tiers = o.tiers ?? 14;
+  let mt = 1e9, mb = -1; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (M.get(x, y)) { mt = Math.min(mt, y); mb = Math.max(mb, y); }
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!M.get(x, y)) continue; const fromB = mb - y; const tr = fromB > 2 && y - mt > 4; T.px(x, y, tr && fromB % tiers === 0 ? Bk[2] : tr && fromB % tiers === tiers - 1 ? Bk[1] : at(R, b - 1.2)); }
+  const C = []; for (let gy = Math.floor(y0 / chh) - 1; gy <= Math.ceil(y1 / chh); gy++) for (let gx = Math.floor(x0 / cw) - 1; gx <= Math.ceil(x1 / cw); gx++) { const off = (gy & 1) * Math.floor(cw / 2), x = gx * cw + off + Math.floor(hash(gx, gy, sd) * (cw - 1)), y = gy * chh + Math.floor(hash(gx, gy, sd + 1) * (chh - 1));
+    if (!M.get(x, y) || hash(gx, gy, sd + 2) < 0.08) continue; C.push([x, M.get(x, y - chh) ? y : y - 1, 2 + (hash(gx, gy, sd + 3) > 0.5 ? 0.5 : 0), 1.5 + (hash(gx, gy, sd + 4) > 0.6 ? 0.5 : 0)]); }
+  C.sort((p, q) => q[1] - p[1]);
+  const inE = (x, y, c, dx = 0, dy = 0) => { const u = (x + 0.5 - c[0] - 0.5 - dx) / c[2], v = (y + 0.5 - c[1] - 0.5 - dy) / c[3]; return u * u + v * v <= 1; };
+  const near = (x, y) => M.get(x, y) || M.get(x - 1, y) || M.get(x + 1, y) || M.get(x, y + 1) || M.get(x, y + 2);
+  for (const c of C) { const X0 = Math.floor(c[0] - c[2] - 2), X1 = Math.ceil(c[0] + c[2] + 2), Y0 = Math.floor(c[1] - c[3] - 2), Y1 = Math.ceil(c[1] + c[3] + 2), row = (c[1] - mt) / Math.max(1, mb - mt);
+    const lobe = pn2(c[0], c[1], 32, 16, sd + 7), base = b + (c[1] - mt < chh ? 0.9 : row > 0.82 ? -0.7 : 0) + (lobe > 0.6 ? 0.6 : lobe < 0.32 ? -0.6 : 0);
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { if (!near(x, y)) continue; if (!inE(x, y, c) && inE(x, y, c, -1, 1) && M.get(x, y)) T.px(x, y, at(R, b - 1.4)); }
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { if (!near(x, y) || !inE(x, y, c)) continue; const u = (x + 0.5 - c[0] - 0.5) / c[2], v = (y + 0.5 - c[1] - 0.5) / c[3]; T.px(x, y, at(R, base + (u - v > 0.7 ? 1 : u - v < -0.6 ? -0.7 : 0.1))); } } }
 // a free lime or chestnut crown (unclipped, for far rows): a cloud of rounded lobes over a short trunk, lit upper right; returns the mask
 export function crown(T, cx, yb, h, w, o = {}) { const M = new Mask(T.w, T.h, T.wrap), sd = o.seed ?? 4, top = yb - h, tr = Math.round(h * 0.3);
   const ln = (o.lean ?? 1) * WIND * w * 0.16; for (let i = 0; i < 9; i++) { const a = hash(i, 1, sd), b2 = hash(i, 2, sd), rx = w * (0.18 + 0.12 * hash(i, 3, sd)), cy = top + rx + b2 * (h - tr - 2 * rx); M.ell(cx + (a - 0.5) * w * 0.7 + ln * (1 - (cy - top) / (h - tr)), cy, rx, rx * 0.9, 1); }
@@ -387,6 +409,29 @@ export function bow(T, o) { const { cx, r, yb } = o, st = o.st ?? [96, 104], yG 
   T.map(cx - r - 4, yN - 11, cx + r + 4, yb, (c, x) => { if (NOSH.has(c)) return c; const tt = tone(Math.max(cx - r, Math.min(cx + r - 1, x))); return tt ? lit(c, tt) : c; });
   return { yG, yN, top: yN - 11, tone }; }
 
+// a CANTED bay (three faces of a half-octagon seen square-on): a front face fw wide between two narrow side faces sw wide, each face painted in its own tone (the
+// right face turned to the moon a step up, the left a step down; nothing laid over it after), each with its own windows; its own plinth (2 px lit bevel, 1 px
+// dark lip) projecting at the foot, a string course and a cornice that break forward round it with returns at both ends, the arrises a lit or dark line
+export function cantedBay(T, o) { const { cx, yb } = o, fw = o.fw ?? 76, sw = o.sw ?? 22, st = o.st ?? [96, 104], yG = yb - st[0], yN = yG - 5 - st[1], sd = o.seed ?? 3, b = o.b ?? 3, plH = 8;
+  const xL = Math.round(cx - fw / 2 - sw), xa = Math.round(cx - fw / 2), xb = Math.round(cx + fw / 2), xR = xb + sw, F = [[xL, xa, -1], [xa, xb, 0], [xb, xR, 1]], yC = yN - 13;
+  for (const [x0, x1, d] of F) { vermic(T, x0, yG, x1, yb - plH, { ch: 12, bl: d ? 11 : 30, seed: sd + d, b: 2.8 + (d < 0 ? -0.7 : d * 0.5), plain: true, ref: yb - plH, boff: d ? 3 : 0 });
+    stucco(T, x0, yC + PROFILES.cornice.length, x1, yG - 5, { b: b + 1.2 * d, seed: sd + 1, ox: x0 * 3 });
+    // the plinth: a plain projecting course
+    for (let y = yb - plH; y < yb; y++) for (let x = x0 - (d < 0 ? 3 : 0); x < x1 + (d > 0 ? 3 : 0); x++) { const j = y - (yb - plH), end = (d < 0 && x < x0) || (d > 0 && x >= x1); T.px(x, y, at(Ls, 2.6 + (d < 0 ? -0.8 : d * 0.4) + (j < 2 ? 1.2 - j * 0.4 : j === 2 ? -1.2 : 0) + (end ? d * 0.6 - (d < 0 ? 0.4 : 0) : 0))); }
+    band(T, x0, x1, yG - 5, 'string', { b: b + (d < 0 ? -0.7 : d * 0.3), ov: 0, seed: sd, shadow: false });
+    band(T, x0, x1, yC, 'cornice', { b: b + (d < 0 ? -0.7 : d * 0.3), ov: 0, seed: sd + 2, shadow: false }); }
+  // the returns of the string course and cornice at the bay's ends (the left one in shade, the right one lit), then their shadows
+  for (const [x, d] of [[xL - 3, -1], [xR, 1]]) { band(T, x, x + 3, yG - 5, 'string', { b: b + d * 1.4, ov: 0, gilt: false, shadow: false }); band(T, x - (d < 0 ? 1 : 0), x + 3 + (d > 0 ? 1 : 0), yC, 'cornice', { b: b + d * 1.4, ov: 0, gilt: false, shadow: false }); }
+  castShadow(T, xL - 3, xR + 3, yG, 2); castShadow(T, xL - 4, xR + 4, yC + PROFILES.cornice.length, 5);
+  // the windows: the front a full sash on each storey, the side faces a narrow light each, foreshortened (two panes across)
+  const lt = o.lit ?? {}, ww = o.ww ?? 24, sww = Math.max(8, sw - 10);
+  for (const [x0, x1, d] of F) { const wx = (x0 + x1) / 2, w = d ? sww : ww, A = d ? 2 : 3, k = d < 0 ? 'L' : d > 0 ? 'R' : 'F', bb = b + (d < 0 ? -0.6 : d * 0.3);
+    sash(T, wx, yG - 5 - 40 - 40, w, 40, { head: d ? 'hood' : 'tri', lit: lt[k + 'n'], nx: d ? 2 : 3, arch: A, b: bb, balc: !d && o.balc, seed: sd + 7 + d });
+    sash(T, wx, yb - plH - 34 - 8, w, 34, { head: d ? 'hood' : 'key', lit: lt[k + 'g'], nx: d ? 2 : 3, arch: A, b: bb, seed: sd + 9 + d }); }
+  // the arrises: the shaded face's last column a step darker, the lit face's first a step lighter (glass and gilt kept)
+  for (let y = yC + 2; y < yb; y++) { for (const [x, dd] of [[xa - 1, -1], [xb, 1]]) { const c = T.get(x, y); if (c >>> 24 && !NOSH.has(c)) T.px(x, y, lit(c, dd)); } }
+  return { xL, xR, yG, yN, top: yC, plH }; }
+
 // ---- stairs, newels, the coronet, moss ----------------------------------------------------------------------------------------------------------------------------------------
 // a straight stair flight seen side-on against the wall: n steps of `rise` x `go` rising from its foot (fx at yb) toward dir (+1 right), solid masonry under the
 // treads (bossaged flank), each nosing lit, a raking gilt-collared iron rail along its outer edge; returns the top tread's end x
@@ -419,6 +464,23 @@ export function lionMask(T, cx, cy, s = 10, o = {}) { const R = o.R ?? Gd, b = o
   T.hline(Math.round(cx - s * 0.4), Math.round(cx + s * 0.4), ey - 2, at(R, b + 1)); T.rect(Math.round(cx - s * 0.12), Math.round(cy + s * 0.05), Math.max(2, Math.round(s * 0.26)), 2, at(R, b - 0.6));
   const my = Math.round(cy + s * 0.38), mw = Math.max(2, Math.round(s * 0.3)); T.rect(Math.round(cx - mw / 2), my, mw, 3, Dp[0]); T.hline(Math.round(cx - mw / 2) - 1, Math.round(cx + mw / 2), my - 1, at(R, b + 0.6)); T.rect(cx - 1, my + 1, 2, 2, Ir[2]);
   return [cx, my + 3]; }
+// a RIVER-GOD mask (the lion's partner on a grotto wall): an oval face under a wreath of swept-back locks, a heavy brow, a long beard of three wavy locks and a
+// drooping moustache round the open mouth the water comes from; returns [x, y] under the mouth
+export function godMask(T, cx, cy, s = 10, o = {}) { const R = o.R ?? Gd, b = o.b ?? 1.6, M = new Mask(T.w, T.h, T.wrap);
+  for (let k = 0; k < 9; k++) { const a = Math.PI * (1.05 + k * 0.11), rr = s * 0.78; M.ell(cx + Math.cos(a) * rr, cy - s * 0.1 + Math.sin(a) * rr * 0.9, s * 0.26, s * 0.34, 1); }
+  for (const sx of [-1, 1]) M.ell(cx + sx * s * 0.62, cy + s * 0.25, s * 0.22, s * 0.5, 1);
+  for (const [dx, l] of [[-0.3, 1.25], [0, 1.55], [0.3, 1.25]]) M.ell(cx + dx * s, cy + s * 0.55 + l * s * 0.4, s * 0.2, l * s * 0.48, 1);
+  M.ell(cx, cy, s * 0.5, s * 0.6, 2); M.ell(cx, cy + s * 0.48, s * 0.42, s * 0.16, 1);
+  const x0 = Math.floor(cx - s * 1.2), x1 = Math.ceil(cx + s * 1.2), y0 = Math.floor(cy - s * 1.4), y1 = Math.ceil(cy + s * 1.9);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = M.get(x, y); if (!v) continue; const u = (x + 0.5 - cx) / s, w = (y + 0.5 - cy) / s;
+    let t = b + (u > 0.25 ? 0.7 : u < -0.3 ? -0.6 : 0.1);
+    if (v === 1) { const groove = (Math.floor((x - cx + Math.sin(y * 0.55) * 1.6 + 60) / 3) % 2 === 0) && w > 0.5; if (groove) t -= 0.6; if (!M.get(x + 1, y - 1)) t += 0.6; if (!M.get(x - 1, y + 1)) t -= 0.6; }
+    T.px(x, y, at(R, t)); }
+  const ey = Math.round(cy - s * 0.15); T.hline(Math.round(cx - s * 0.42), Math.round(cx + s * 0.42), ey - 2, at(R, b + 1)); T.hline(Math.round(cx - s * 0.42), Math.round(cx + s * 0.42), ey - 1, at(R, b - 0.8));
+  for (const ex of [Math.round(cx - s * 0.24) - 1, Math.round(cx + s * 0.24)]) T.rect(ex, ey, 2, 2, at(R, b - 1.4));
+  T.rect(cx, ey + 1, 2, Math.max(3, Math.round(s * 0.3)), at(R, b + 0.8)); T.px(cx - 1, ey + Math.round(s * 0.3), at(R, b - 0.8));
+  const my = Math.round(cy + s * 0.36); T.rect(cx - 1, my, 3, 3, Dp[0]); T.hline(cx - 2, cx + 2, my - 1, at(R, b + 0.8)); T.rect(cx, my + 1, 1, 2, Ir[2]);
+  return [cx, my + 3]; }
 // a dome (lead, or stone) seen square: a half ellipse banded across its width (lit right of centre), ribs that crowd to both edges, a moonlit crown
 export function dome(T, cx, yb, r, h, o = {}) { const R = o.R ?? Ir, b = o.b ?? 2.2, ribs = o.ribs ?? 8, RR = o.ribR ?? Gd;
   for (let y = Math.floor(yb - h); y < yb; y++) for (let x = Math.floor(cx - r); x < cx + r; x++) { const u = (x + 0.5 - cx) / r, v = (yb - y - 0.5) / h; if (u * u + v * v > 1) continue; const a = Math.asin(cl(u / Math.sqrt(Math.max(1e-6, 1 - v * v)), -1, 1)), k = (a / Math.PI + 0.5) * ribs;
@@ -449,7 +511,7 @@ export function carve(T, M, x0, y0, x1, y1, parts) { for (let y = y0; y < y1; y+
 // ---- the DOVECOTE, one design for the bgobj (drb_dovecote) and the far silhouette (par_sil_dovecote_vane) -------------------------------------------------------------
 // a round drum of garden brick r 54 x 150 on a stone plinth, two stone rat courses, three tiers of ledged holes under a dentil eave, a lead OGEE cap 56 high with
 // rolls, an open glover (the pigeons' lantern) 22 high, its own little ogee, a gilt ball and the gilt DOVE VANE (a dove flying over an arrow, compass arms)
-export const DOVE = { r: 54, plinth: 10, drum: 150, rats: [40, 96], eave: 8, cap: 56, glR: 12, glover: 22, cap2: 14, ball: 5, vane: 34 };
+export const DOVE = { r: 54, plinth: 10, drum: 150, rats: [82, 100], eave: 8, cap: 56, glR: 12, glover: 22, cap2: 14, ball: 5, vane: 34 };
 export const ogeeW = (q) => 1 - q * q * (3 - 2 * q);
 // the heights of each stage over yb (scaled), shared by both painters
 export function doveStages(yb, s = 1) { const D = DOVE, Rd = (v) => Math.round(v * s); const p = yb - Rd(D.plinth), d = p - Rd(D.drum), e = d - Rd(D.eave), c = e - Rd(D.cap), g = c - Rd(D.glover), c2 = g - Rd(D.cap2), b = c2 - Rd(D.ball), v = b - Rd(D.vane);
@@ -465,7 +527,16 @@ export function vaneDraw(set, cx, foot, s = 1) { const h = Math.round(DOVE.vane 
 
 // TUFA: the grotto's rough lining (vermiculate lumps lit upper right, a few shells set in it); o.b darkens it where it lies deep in shade
 export function tufa(T, x0, y0, x1, y1, inside, sd = 6, o = {}) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; const n = vnoise(x / 5, y / 4, sd), m = vnoise((x + 3) / 5, (y - 3) / 4, sd); T.px(x, y, at(Ls, (o.b ?? 1.2) + (n > 0.62 ? 1 : n < 0.3 ? -0.6 : 0.3) + (m < n - 0.12 ? 0.6 : 0))); }
-  for (let i = 0; i < 14; i++) { const x = Math.floor(x0 + 4 + hash(i, 1, sd) * (x1 - x0 - 8)), y = Math.floor(y0 + 6 + hash(i, 2, sd) * (y1 - y0 - 10)); if (!inside(x, y) || !inside(x + 4, y + 3)) continue; for (let k = 0; k < 5; k++) T.px(x + k, y + 2 - (k === 2 ? 2 : k === 1 || k === 3 ? 1 : 0), (o.b ?? 1.2) < 1 ? (k < 3 ? Ls[3] : Bn[0]) : Bn[k < 3 ? 1 : 2]); T.hline(x + 1, x + 3, y + 3, (o.b ?? 1.2) < 1 ? Ls[1] : Bn[0]); T.px(x + 2, y + 1, Bn[0]); } }
+  if (o.shells) for (let i = 0; i < 14; i++) { const x = Math.floor(x0 + 4 + hash(i, 1, sd) * (x1 - x0 - 8)), y = Math.floor(y0 + 6 + hash(i, 2, sd) * (y1 - y0 - 10)); if (!inside(x, y) || !inside(x + 4, y + 3)) continue; for (let k = 0; k < 5; k++) T.px(x + k, y + 2 - (k === 2 ? 2 : k === 1 || k === 3 ? 1 : 0), (o.b ?? 1.2) < 1 ? (k < 3 ? Ls[3] : Bn[0]) : Bn[k < 3 ? 1 : 2]); T.hline(x + 1, x + 3, y + 3, (o.b ?? 1.2) < 1 ? Ls[1] : Bn[0]); T.px(x + 2, y + 1, Bn[0]); } }
+
+// a falling THREAD of water from a lip (y0) to the water below (y1): w0 px wide at the lip, tapering as it falls, the moon down its right edge (a brighter
+// glint in short runs, never dots), the left edge a step darker, breaking into short runs only in its last fifth; a low splash where it lands
+export function stream(T, x, y0, y1, w0 = 3, o = {}) { const sd = o.seed ?? 3, L = Math.max(1, y1 - y0);
+  const sp = o.spread ?? 0; T.hline(x - Math.floor(w0 / 2) - 1, x + Math.ceil(w0 / 2), y0 - 1, Mi[2]);
+  for (let y = y0; y < y1; y++) { const t = (y - y0) / L, w = Math.max(1, Math.round(w0 * (1 - 0.6 * t))), xc = x + Math.round(sp * Math.sqrt(Math.min(1, t * 2.2))), xl = xc - Math.floor((w - 1) / 2);
+    if (t > 0.8 && hash(x, y >> 1, sd) > 0.55) continue;
+    for (let i = 0; i < w; i++) { let c = w > 1 && i === 0 ? Mi[1] : Mi[2]; if (i === w - 1 && w > 1 && hash(x, (y + x) >> 2, sd + 1) > 0.62) c = Cd[4]; T.px(xl + i, y, c); } }
+  x += sp; if (o.splash !== false) { T.hline(x - 2, x + 2, y1 - 1, Mi[1]); T.hline(x - 1, x + 1, y1 - 2, Mi[2]); T.px(x + 2, y1 - 2, Mi[1]); for (const s of [-1, 1]) { const dx = x + s * 4; T.px(dx, y1 - 4, Mi[2]); T.px(dx + s, y1 - 4, Mi[1]); } } }
 
 // the CLOCK TURRET of the coach house (one design for drb_coach_house and par_coach_yard): a stucco base with a plum dial and gilt ticks, an open lantern,
 // a little lead dome and the gilt vane, a running horse over the arrow (pointing into the wind, from the right); tb = the ridge it stands on

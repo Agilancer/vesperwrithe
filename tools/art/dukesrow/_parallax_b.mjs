@@ -68,9 +68,22 @@ const salon = strip(256, { nStars: 26, starY: 200, seed: 25 }, [
 // 8: THE COACH YARD: a single-storey range of bossaged coach houses, 108 high under a cornice and a balustrade (dies 64, urns 128), two wide segmental
 // arches on 256 with the Duke's coaches standing dim inside, plain stable doors between them on 256 (lanterns over them at 96), the clock turret (the coach
 // house's own) over the middle door; far roofs; setts underfoot
-function bigArch(B, ax, yb, aw, spring, rise, sd) { const R = (aw * aw / 4 + rise * rise) / (2 * rise), ay = yb - spring, yc = ay - rise + R, inA = (x, y) => x >= ax - aw / 2 && x < ax + aw / 2 && (y >= ay ? y < yb : Math.hypot(x + 0.5 - ax, y + 0.5 - yc) < R);
+// the empty bay's back wall: a peg rail with the coach horses' harness hung on it (two collars, bridles, traces looped up), a saddle on its tree, a bucket
+function harness(B, ax, yb) { const ry = yb - 52; for (let x = ax - 62; x < ax + 62; x++) { B.px(x, ry, at(Wd, 2.4)); B.px(x, ry + 1, at(Wd, 1.4)); B.px(x, ry + 2, Wd[0]); }
+  for (const [px, kind] of [[-50, 'col'], [-26, 'bri'], [-6, 'col'], [18, 'trace'], [42, 'bri']]) { const x = ax + px; B.rect(x, ry - 2, 2, 3, at(Wd, 3));
+    if (kind === 'col') { for (let y = ry - 1; y < ry + 22; y++) for (let xx = x - 9; xx < x + 10; xx++) { const u = (xx + 0.5 - x) / 9, v = (y + 0.5 - ry - 10) / 11, d = u * u + v * v; if (d > 1 || d < 0.3) continue; B.px(xx, y, at(Bk, 2.2 + (u - v > 0.6 ? 1 : u - v < -0.5 ? -0.8 : 0) + (d > 0.85 ? -0.4 : 0))); }
+      for (const s2 of [-1, 1]) { B.rect(x + s2 * 6 - (s2 < 0 ? 1 : 0), ry + 3, 2, 3, Gd[1]); B.px(x + s2 * 6, ry + 3, Gd[2]); } }
+    else if (kind === 'bri') { for (let y = ry + 1; y < ry + 30; y++) { B.px(x - 2, y, at(Bk, 1.6)); B.px(x + 2, y, at(Bk, 2.2)); } B.rect(x - 3, ry + 30, 7, 2, Gd[1]); B.px(x + 2, ry + 30, Gd[2]); B.hline(x - 2, x + 2, ry + 12, at(Bk, 2)); }
+    else { for (let k = 0; k < 2; k++) { const sag = 26 + k * 8; for (let i = -10; i <= 10; i++) { const y = ry + Math.round(sag * (1 - (i / 10) ** 2)), xx = x + i; B.px(xx, y, at(Bk, 2 + (k ? -0.4 : 0.4))); B.px(xx, y + 1, at(Bk, 1.2)); } } } }
+  // the saddle on its tree, a bucket under it
+  { const sx = ax + 30, st = yb - 26; for (let y = st; y < yb; y++) { B.px(sx - 4, y, at(Wd, 1.6)); B.px(sx + 4, y, at(Wd, 2.2)); } B.hline(sx - 6, sx + 6, st, at(Wd, 2.6));
+    for (let x = sx - 11; x < sx + 12; x++) { const u = (x + 0.5 - sx) / 11, top = Math.round(st - 3 - (u < 0 ? 6 * u * u * u * u : 4 * u * u * u * u) - (u < -0.85 ? 1 : 0)); for (let y = top; y < st + 1; y++) B.px(x, y, at(Bk, 2.3 + (y === top ? 1 : 0) + (u > 0.5 ? 0.5 : u < -0.6 ? -0.5 : 0))); }
+    for (let y = st + 1; y < st + 11; y++) for (let x = sx - 3; x < sx + 5 - (y > st + 8 ? 1 : 0); x++) B.px(x, y, at(Bk, 1.8 + (x === sx + 4 ? 0.8 : 0) + (y === st + 10 ? -0.6 : 0)));
+    for (let y = st + 1; y < st + 15; y++) B.px(sx + 6, y, at(Bk, 1.4)); for (const [dx, dy] of [[5, 15], [6, 15], [7, 15], [5, 16], [7, 16], [5, 17], [6, 17], [7, 17]]) B.px(sx + dx, st + dy, Ir[3]);
+    const bx = ax - 30; for (let y = yb - 12; y < yb; y++) { const q = (y - yb + 12) / 12, hw = 6 - q * 1.5; for (let x = Math.round(bx - hw); x < bx + hw; x++) B.px(x, y, (y - yb + 12) % 5 === 1 ? Ir[2] : at(Wd, 2 + (x > bx + 2 ? 0.8 : x < bx - 3 ? -0.6 : 0))); } } }
+function bigArch(B, ax, yb, aw, spring, rise, sd, empty = false) { const R = (aw * aw / 4 + rise * rise) / (2 * rise), ay = yb - spring, yc = ay - rise + R, inA = (x, y) => x >= ax - aw / 2 && x < ax + aw / 2 && (y >= ay ? y < yb : Math.hypot(x + 0.5 - ax, y + 0.5 - yc) < R);
   for (let y = ay - rise; y < yb; y++) for (let x = ax - aw / 2; x < ax + aw / 2; x++) if (inA(x, y)) B.px(x, y, at(Dp, y > yb - 6 ? 1.6 : y < ay - 10 ? 0 : 0.8));
-  coach(B, ax - 78, yb - 1); B.map(ax - aw / 2, ay - rise, ax + aw / 2, yb, (c) => (Dp.includes(c) ? c : K.lit(c, -1)));
+  if (empty) harness(B, ax, yb); else coach(B, ax - 78, yb - 1); B.map(ax - aw / 2, ay - rise, ax + aw / 2, yb, (c) => (Dp.includes(c) ? c : K.lit(c, -1)));
   const n = 15; for (let k = 0; k < n; k++) { const a0 = Math.PI + Math.asin((aw / 2) / R) * 0 + 0, th0 = -Math.PI / 2 - Math.asin(aw / 2 / R), th1 = -Math.PI / 2 + Math.asin(aw / 2 / R), a = th0 + (th1 - th0) * (k / n), b2 = th0 + (th1 - th0) * ((k + 1) / n); void a0;
     for (let s = 0; s < 1; s += 0.01) { const th = a + (b2 - a) * s; for (let rr = R; rr < R + (k === 7 ? 15 : 11); rr++) { const x = Math.round(ax + Math.cos(th) * rr), y = Math.round(yc + Math.sin(th) * rr); B.px(x, y, s < 0.06 ? at(DR, 1.2) : at(DR, 2.7 + (rr === R ? -0.8 : rr >= R + 10 ? 0.8 : 0) + (k === 7 ? 0.4 : 0) + (Math.cos(th) > 0.3 ? 0.3 : 0))); } } }
   for (let y = ay; y < yb; y++) { B.px(ax - aw / 2 - 1, y, at(DR, 1.4)); B.px(ax + aw / 2, y, at(DR, 3.4)); } }
@@ -79,7 +92,7 @@ const coachYard = strip(240, { nStars: 22, starY: 90, seed: 27, clouds: [[70, 6,
   { t: 0.04, fn: (B, H) => { const g = H - 4, top = g - 108;
     for (let x = 0; x < W; x++) for (let y = g; y < H; y++) B.px(x, y, ((x + (y & 1) * 4) % 8 === 0) ? St[1] : at(St, 2.4 + (hash(x >> 3, y, 3) > 0.7 ? 0.6 : 0)));
     K.vermic(B, 0, top, W, g, { ch: 12, bl: 32, seed: 81, b: 2.7, plain: true });
-    for (const ax of [128, 384]) bigArch(B, ax, g, 164, 72, 24, 81 + ax);
+    for (const ax of [128, 384]) bigArch(B, ax, g, 164, 72, 24, 81 + ax, ax === 384);
     for (const dx of [0, 256]) { K.doorway(B, dx, g, { kind: 'plain', w: 42, h: 72 }); const ly = g - 98; for (let x = dx - 6; x < dx + 7; x++) B.px(x, ly, Ir[2]); B.px(dx, ly - 1, Ir[3]); B.px(dx, ly + 1, Ir[2]); for (let y = ly + 2; y < ly + 12; y++) for (let x = dx - 3; x < dx + 4; x++) { const e = x === dx - 3 || x === dx + 3 || y === ly + 2 || y === ly + 11; B.px(x, y, e ? (x === dx + 3 ? Ir[3] : Ir[1]) : dx === 0 ? (y < ly + 6 ? GG[1] : GG[0]) : Dp[1]); } }
     K.band(B, -4, W + 4, top, 'cornice', { ov: 3, seed: 82 }); const dies = K.balustrade(B, -3, 515, top - 2, { h: 28, dw: 14, n: 6, pitch: 8, seed: 83 }); dies.forEach((dx, i) => { if (i % 2 === 1) K.urn(B, dx, top - 30, 16, {}); });
     for (let y = top - 2; y < top + 12; y++) for (let x = 236; x < 276; x++) B.px(x, y, at(DR, 2.6 + (x === 275 ? 0.8 : x === 236 ? -0.8 : 0) + (y === top - 2 ? 1 : 0)));
@@ -90,5 +103,5 @@ export const ITEMS = [
   { k: 'par_topiary_walk', title: 'A topiary walk: a yew hedge with arches cut through it, hounds and peacocks clipped on its top, cones in Versailles boxes', paint: topiaryWalk },
   { k: 'par_lime_allee', title: 'The lime allée: two ranks of pleached limes on their stilts, the far one finer, box edging and stone benches along the walk', paint: limeAllee },
   { k: 'par_boiserie_salon', title: 'A salon at night: grey-and-gold boiserie and plum damask, tall French windows onto the roofs, pier glasses over gilt consoles', paint: salon },
-  { k: 'par_coach_yard', title: "The coach yard: bossaged coach houses with the Duke's coaches dim in their arches, stable doors, the clock turret over the middle", paint: coachYard },
+  { k: 'par_coach_yard', title: "The coach yard: bossaged coach houses, the Duke's coach dim in one arch and the harness hung in the empty other, stable doors, the clock turret", paint: coachYard },
 ];

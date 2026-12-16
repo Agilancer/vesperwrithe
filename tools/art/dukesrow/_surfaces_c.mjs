@@ -35,157 +35,165 @@ function deep(im, y0, seed) {
 }
 const rows = (im, y0, y1, R, t) => { for (let y = y0; y < y1; y++) for (let x = 0; x < S; x++) T(im, x, y, R, typeof t === 'function' ? t(x, y) : t); };
 
-// 12. raked gravel: the raked crust (the rake's ridges catching the moon, the furrows in shade), pea gravel, a hoggin binding course,
-// a hardcore of broken brick and stone, loam under; a clay land drain in its gravel pack once a tile
+// 12. raked gravel by a box edging: the raked crust (the rake's ridges catching the moon, the furrows in shade) seen over the clipped
+// box that edges the walk on the near side (a lit crest, a sheared face, a dark foot), the box's roots in loam, a hardcore of broken
+// brick and stone, earth under
 function rakedGravel() {
   const im = mkI(S, EA, 2);
   rows(im, 27, 34, EA, (x, y) => (y < 29 ? 3 : 2)); deep(im, 34, 7);
-  pack(im, 30, 40, { ph: 6, pw: 12, w: [4, 6], h: [3, 4], seed: 11, shape: 'angular', pick: (k) => [[EA, 3.6], [LS, 2.6], [ST, 2.6]][k % 3] });
-  rows(im, 16, 27, EA, 1);
-  pack(im, 16, 27, { ph: 5, pw: 8, w: [4, 8], h: [3, 6], seed: 13, shape: 'angular', gap: 1, pick: (k, x) => [[FC, 1.6], [ST, 3], [LS, 2.8], [FS, 2.6], [ST, 2.4]][(k * 3 + (x >> 4)) % 5] });
-  // the land drain: a pack of pea gravel round a clay pipe, the bore dark
-  for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y <= 81) T(im, 92 + x, 22 + y, EA, 1);
-  for (let k = 0; k < 40; k++) { const a = h3(k, 1, 17) * 6.283, r = 6 + h3(k, 2, 17) * 2.5; stone(im, 92 + Math.round(Math.cos(a) * r) - 1, 22 + Math.round(Math.sin(a) * r) - 1, 3, 2, ...[[CR, 1.6], [LM, 1.4], [LS, 3.4]][k % 3], { y0: 12, y1: 32 }); }
-  for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d > 5.4) continue; T(im, 92 + x, 22 + y, d > 3.2 ? FS : DP, d > 3.2 ? 3 + (x - y > 3 ? 1 : x - y < -3 ? -1 : 0) : 0); }
-  // the hoggin: a hard ochre binding course in thin rolled layers, a few small stones in it
-  rows(im, 10, 16, LS, (x, y) => (y === 10 ? 3.6 : y === 15 ? 2.4 : (y & 1 ? 3 : 3.3)));
-  for (let k = 0; k < 14; k++) stone(im, Math.floor(h3(k, 1, 19) * S), 11 + Math.floor(h3(k, 2, 19) * 3), 3, 2, CR, 1.4, { y0: 10, y1: 16 });
-  // the pea gravel: small rounded stones, buff, grey and honey, packed on a dusty bed
-  rows(im, 2, 10, CR, 0.6);
-  pack(im, 2, 10, { ph: 3, pw: 4, w: [3, 4], h: [2, 3], seed: 23, pick: (k, x, y) => [[LS, 4], [LS, 4.4], [CR, 0.7], [LM, 0.6], [LS, 3.6], [CR, 0.4]][Math.floor(h3(x, y, 29) * 6)] });
-  // the raked crust: ridges and furrows every 16 px across the walk, the ridge tops lit, the furrows a step down
-  for (let x = 0; x < S; x++) { const u = x % 16, ridge = u < 10; T(im, x, 0, CR, ridge ? (u > 6 ? 3 : 2.6) : 2); T(im, x, 1, ridge ? LS : CR, ridge ? 5 : 1); if (!ridge && u > 11) T(im, x, 2, CR, 0.6); }
+  rows(im, 18, 27, EA, 1);
+  pack(im, 18, 30, { ph: 5, pw: 9, w: [3, 7], h: [3, 5], seed: 13, shape: 'angular', gap: 2, pick: (k, x) => [[FS, 3], [FC, 1.6], [LS, 2.8], [FS, 2.4], [EA, 4]][(k * 3 + (x >> 4)) % 5] });
+  // the loam the box roots in: dark, a few roots running down and across, a pale grit or two
+  rows(im, 10, 18, EA, (x, y) => (y < 12 ? 4 : 3.6));
+  for (let k = 0; k < 16; k++) { const x = Math.floor(h3(k, 1, 15) * S), L = 3 + Math.floor(h3(k, 2, 15) * 5); for (let j = 0; j < L; j++) T(im, x + (j > 2 && k & 1 ? 1 : 0), 10 + j, BK, 3); }
+  for (let k = 0; k < 8; k++) glyph(im, Math.floor(h3(k, 1, 16) * S), 13 + Math.floor(h3(k, 2, 16) * 4), 'ab', { a: CR[1], b: CR[0] });
+  // the box edging's clipped face: a lit crest where the shears ran level, the face in tight 2 px leaf, a shear line, a dark foot
+  for (let x = 0; x < S; x++) for (let y = 2; y < 10; y++) { const j = y - 2, r = h3((x + (y & 1)) >> 1, y, 17);
+    let t = j === 0 ? 4 : j === 1 ? 3.4 : j === 7 ? 1 : j === 6 ? 2 : 3 - (r < 0.3 ? 1 : 0); if (j === 4 && r < 0.6) t = 2; T(im, x, y, j === 7 ? LF : GR, j === 7 ? 1 : t); }
+  // the raked crust over it: ridges and furrows every 16 px, the ridge tops lit, the furrows a step down
+  for (let x = 0; x < S; x++) { const u = x % 16, ridge = u < 10; T(im, x, 0, ridge ? LS : CR, ridge ? (u > 6 ? 5 : 4.6) : 1); T(im, x, 1, ridge ? LS : CR, ridge ? 3.6 : 0.6); }
   crust(im, 0);
   return im;
 }
 
-// 13. pebble mosaic: long pebbles set on edge in a lime bed and ground flush; dark slate runs and pale flint runs, each run leaning
-// along its scroll (the lean turns at the run's end, an upright pebble at each turn); the bed, the sand under it, the hardcore
+// 13. pebble mosaic: pebbles set on end in dark lime mortar and ground flush; their rounded ends (3..5 px) lit on top only; a pale
+// scroll of flints weaving through a ground of dark slate ends, curling every 64 px; the lime bed, the sand, a bed of cobbles
 function pebbleMosaic() {
   const im = mkI(S, EA, 2);
   rows(im, 25, 34, EA, (x, y) => (y < 27 ? 3 : 2)); deep(im, 34, 14);
-  pack(im, 23, 34, { ph: 6, pw: 10, w: [5, 8], h: [4, 6], seed: 31, shape: 'angular', gap: 1, pick: (k) => [[ST, 2.6], [LS, 2.6], [FC, 1.4]][k % 3] });
-  rows(im, 15, 23, CR, (x, y) => [1.4, 1, 1, 1.4, 1, 0.6, 1, 0.4][y - 15]);
-  for (let k = 0; k < 12; k++) glyph(im, Math.floor(h3(k, 1, 35) * S), 16 + Math.floor(h3(k, 2, 35) * 5), 'aab', { a: CR[2], b: CR[1] });
-  rows(im, 0, 15, LM, (x, y) => (y < 13 ? 0.4 : y === 14 ? 0 : 0.6));
-  // the runs: [length, dark?, lean]; 128 px a tile
-  const runs = [[22, 1, 0.2], [20, 0, -0.2], [20, 1, -0.2], [24, 0, 0.2], [20, 1, 0.2], [22, 0, -0.2]]; let x = 0;
-  for (const [L, dark, lean] of runs) { let px = x; const end = x + L;
-    while (px < end - 3) { const w = Math.min(end - 1 - px, 4 + (h3(px, 1, 37) < 0.3 ? 1 : 0)), h = 11 + Math.floor(h3(px, 2, 37) * 2), ln = px === x || px + w + 4 >= end ? 0 : lean;
-      if (w < 3) break; const R = dark ? ST : BN, b = dark ? 3 + (h3(px, 3, 37) < 0.4 ? 0.5 : 0) : 0.8 + (h3(px, 3, 37) < 0.4 ? 0.4 : 0);
-      stone(im, px, -2, w, h + 2, R, b, { y0: 0, y1: 13, lean: -ln, seed: px });
-      for (let i = 0; i < w; i++) T(im, px + i, 0, R, dark ? 4.4 : 2);                     // the crown, ground flush and lit
-      px += w + 1; }
-    x = end; }
-  for (let x = 0; x < S; x++) if (G(im, x, 0) === LM[0]) T(im, x, 0, LM, 1.6);                  // the lime between the crowns, lit
+  rows(im, 22, 25, EA, 1);
+  pack(im, 21, 30, { ph: 5, pw: 9, w: [4, 7], h: [3, 4], seed: 31, gap: 2, pick: (k) => [[LS, 3], [FC, 1.6], [EA, 4]][k % 3] });
+  rows(im, 15, 22, CR, (x, y) => [1, 1, 0.6, 1, 0.6, 0.4, 0.4][y - 15]);
+  for (let k = 0; k < 12; k++) glyph(im, Math.floor(h3(k, 1, 35) * S), 16 + Math.floor(h3(k, 2, 35) * 4), 'ab', { a: CR[1], b: CR[0] });
+  // the mortar the ends are set in
+  rows(im, 0, 15, LM, (x, y) => (y === 14 ? 0 : 0.4)); rows(im, 0, 14, LS, 2);
+  // the scroll: a curve through the three courses of ends, curling round at each 64 px
+  const scrollY = (x) => { const u = ((x % 64) + 64) % 64; return 6.5 + 4.5 * Math.sin((u / 64) * Math.PI * 2) + (u > 40 && u < 56 ? -2 * Math.sin(((u - 40) / 16) * Math.PI) : 0); };
+  // the ends: three courses, rows 0..4, 5..9, 10..13; each a rounded end 3..5 wide, lit on its top only
+  const end = (x, y, w, h, pale) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1; if (u * u + v * v > 1.2 && !(j === 0 && y === 0)) continue;
+      const R = pale ? BN : ST, t = pale ? (j === 0 ? 1 : 0) : (j === 0 ? 3 : j === h - 1 ? 1 : 2); T(im, x + i, y + j, R, t); } };
+  for (const [y0, h, sd] of [[0, 5, 1], [5, 5, 2], [10, 4, 3]]) { let x = Math.floor(h3(sd, 1, 36) * 4);
+    while (x < S) { const w = 3 + Math.floor(h3(x, sd, 37) * 3), ww = Math.min(w, S - x); if (ww < 3) break;
+      end(x, y0, ww, h, Math.abs(scrollY(x + ww / 2) - (y0 + h / 2)) < 3.4); x += ww + 1; } }
+  // the crown row is ground flush: the mortar between the ends lit with it, so the walk is one line
+  for (let x = 0; x < S; x++) if (G(im, x, 0) === LS[2]) T(im, x, 0, LM, 1);
   crust(im, 0);
   return im;
 }
 
-// 14. a carriage sweep's kerb, the face of it along the walk: long dressed kerbs of grey-buff stone with a bullnosed arris (lit along
-// its roll), a sunk draft round a smooth face, fine joints, a wheel-scuff; the lime haunch it is set in; the Telford bed of stones
-// pitched on edge under it
+// 14. a carriage sweep's kerb along the walk: long dressed kerbs of honey lampstone, the top moulded as a bullnose (its roll lit, a
+// quirk under it), seen behind the band of rolled gravel that is the sweep's edge; the kerb's straight foot on its lime haunch; a
+// bed of rounded stones under, lying on their beds
 function carriageKerb() {
   const im = mkI(S, EA, 2);
   rows(im, 28, 34, EA, (x, y) => (y < 30 ? 3 : 2)); deep(im, 34, 21);
-  rows(im, 20, 28, EA, 1);
-  pack(im, 20, 30, { ph: 11, pw: 7, w: [5, 7], h: [9, 11], seed: 41, shape: 'angular', gap: 1, pick: (k, x) => [[ST, 2.8], [LS, 2.7], [ST, 2.2], [EA, 4]][(k + (x >> 3)) % 4] });
-  // the lime-concrete haunch with its gravel aggregate
-  rows(im, 16, 20, LM, (x, y) => (y === 16 ? 0.3 : 0.7));
-  for (let k = 0; k < 20; k++) glyph(im, Math.floor(h3(k, 1, 43) * S), 17 + Math.floor(h3(k, 2, 43) * 2), 'ab|cc', { a: CR[1], b: CR[0], c: LM[0] });
-  // the kerbs: 72 and 56 long
+  rows(im, 21, 28, EA, 1);
+  pack(im, 21, 30, { ph: 5, pw: 10, w: [5, 8], h: [3, 4], seed: 41, gap: 2, pick: (k, x) => [[LS, 3], [FC, 1.6], [LS, 2.6], [EA, 4]][(k + (x >> 3)) % 4] });
+  // the lime-concrete haunch, its gravel aggregate
+  rows(im, 16, 21, LM, (x, y) => (y === 16 ? 0 : 0.4)); rows(im, 17, 21, LS, 2);
+  for (let k = 0; k < 18; k++) glyph(im, Math.floor(h3(k, 1, 43) * S), 17 + Math.floor(h3(k, 2, 43) * 3), 'ab', { a: LS[3], b: LS[2] });
+  // the kerbs (72 and 56 long): the bullnose (rows 0..4: the roll's crown lit, falling to a dark quirk), a fillet, the dressed face
+  // down to a straight foot at row 15; a joint between kerbs; a chip off the roll where a wheel bit
   let x = 0; for (const w of [72, 56]) {
-    for (let i = 0; i < w; i++) for (let j = 0; j < 16; j++) { let t;
-      if (j < 5) t = [5, 5.6, 4.8, 4.4, 4][j];                                              // the roll: its crown takes the moon
-      else if (j === 15) t = 2; else if (j === 14) t = 2.8;
-      else { const d = i === 3 || i === w - 4 || j === 6 || j === 12, marg = i < 3 || i > w - 4 || j < 6 || j > 12; t = d ? 3 : marg ? 4.2 : 3.8; if (d && (i === w - 4 || j === 12) && i > 3 && j > 6) t = 4.6; }
-      if (i === 0 && j > 0) t = Math.min(t, j < 5 ? 4 : 3); if (i === w - 1 && j > 0) t = Math.min(t + 0.6, 5.2);
-      T(im, x + i, j, ST, t); }
-    for (let j = 0; j < 16; j++) T(im, x + w - 1, j, DP, j < 1 ? 2 : 1);                    // the joint
+    for (let i = 0; i < w; i++) for (let j = 0; j < 16; j++) T(im, x + i, j, LS, [4, 5, 4, 3, 1, 4, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1][j] - (i === 0 && j > 0 && j < 14 ? 1 : 0));
+    for (let j = 0; j < 16; j++) T(im, x + w - 1, j, DP, 1);
     x += w; }
-  // wheel-bitten arris: chips out of the roll, shaded inside; a scuff along the face where a tyre ran
-  for (const cx of [31, 101]) glyph(im, cx, 2, 'abba|.cc.', { a: ST[4], b: ST[3], c: ST[3] });
-  for (let i = 0; i < 26; i++) T(im, 40 + i, 8 + (i > 12 ? 1 : 0), ST, 3.2);
+  glyph(im, 31, 0, 'abba|.cc.', { a: LS[3], b: LS[2], c: LS[3] }); glyph(im, 101, 1, 'abb|.c.', { a: LS[3], b: LS[2], c: LS[3] });
+  // the band of rolled gravel in front of the kerb's face (rows 6..13): small rounded stones rolled into a binding of sand,
+  // the band's rolled top lit
+  rows(im, 6, 14, CR, 0); for (let x2 = 0; x2 < S; x2++) T(im, x2, 6, CR, 1);
+  for (let gy = 7; gy < 14; gy += 2) for (let gx = (gy * 3) % 5; gx < S; gx += 4 + Math.floor(h3(gx, gy, 44) * 2)) {
+    const [R, t] = [[LS, 4], [FC, 2], [LS, 3], [CR, 1], [FC, 1]][Math.floor(h3(gx, gy, 45) * 5)];
+    T(im, gx, gy, R, t); T(im, gx + 1, gy, R, t); T(im, gx, gy + 1, R, t - 1); T(im, gx + 1, gy + 1, R, t - 1); }
+  for (let x2 = 0; x2 < S; x2++) T(im, x2, 14, LS, 2);                                                 // the band's foot against the kerb
   crust(im, 0);
   return roll(im, 30, 0);
 }
 
 // 15. terrace flags: thick honey flags on a mortar bed, the arris lit, bedding lines in their faces; once a tile a gilt-bronze grate
-// over a stone gully: the walked edge of the grate bronze, its gilt bead on the frame's face below that, the gully a narrow U cut in
-// the stone under it with a thread of water and silt at its foot
+// let in flush with the flags (its walked edge level with theirs, a gilt fillet under it, the bars end-on), a stone channel under it
+// with a thread of water
 function terraceFlags() {
   const im = mkI(S, EA, 2);
   rows(im, 26, 34, EA, (x, y) => (y < 28 ? 3 : 2)); deep(im, 34, 28);
   rows(im, 18, 26, EA, 1);
-  pack(im, 18, 28, { ph: 5, pw: 8, w: [5, 8], h: [3, 5], seed: 51, shape: 'angular', gap: 1, pick: (k) => [[ST, 2.6], [LS, 2.6], [FC, 1.4], [EA, 4]][k % 4] });
+  pack(im, 18, 28, { ph: 4, pw: 12, w: [8, 12], h: [3, 4], seed: 51, gap: 1, pick: (k) => [[LS, 2.6], [FC, 1.4], [LS, 3], [EA, 4]][k % 4] });
   rows(im, 13, 18, CR, (x, y) => [1.4, 1.1, 1.4, 1.1, 0.6][y - 13]);
   rows(im, 10, 13, LM, (x, y) => (y === 10 ? 0.3 : 0.9));
   let x = 0; const ws = [44, 34, 50];
   ws.forEach((w, k) => { const tint = [0, -0.3, 0.25][k];
-    for (let i = 0; i < w; i++) for (let j = 0; j < 10; j++) { let t = j === 0 ? 5.6 : j === 1 ? 4.8 : j === 9 ? 2 : j === 8 ? 3 : 3.8 + tint; if (i === w - 1 && j > 0 && j < 9) t += 0.5; if (i === 0 && j > 0) t = Math.min(t, 3); T(im, x + i, j, LS, t); }
+    for (let i = 0; i < w; i++) for (let j = 0; j < 10; j++) { let t = j === 0 ? 5 : j === 1 ? 4.4 : j === 9 ? 2 : j === 8 ? 3 : 3.6 + tint; if (i === w - 1 && j > 0 && j < 9) t += 0.5; if (i === 0 && j > 0) t = Math.min(t, 3); T(im, x + i, j, LS, t); }
     const by = 4 + k % 3; for (let i = 3; i < w - 6; i++) if (h3(i >> 3, k, 53) > 0.2) T(im, x + i, by + ((i >> 4) & 1 ? 1 : 0), LS, 3 + tint);       // a bedding line
-    for (let j = 0; j < 10; j++) T(im, x + w - 1, j, LM, j ? 0.3 : 1);                                                                          // the pointing
+    for (let j = 1; j < 10; j++) T(im, x + w - 1, j, LM, 0.3);                                                                                   // the pointing
     x += w; });
-  // the gully: a narrow U cut down through the flags' bed, lined with a lip of stone (its west wall in shade, its east wall lit), a
-  // thread of water and silt at its foot; the flags stop either side at a rebate for the grate
+  // the grate, let into the flag at 88..105: its walked edge level with the flags (bronze, lit), a dull gilt fillet under it, the
+  // bars end-on with narrow slots between, the frame's foot; under it the stone channel, its walls dressed, a thread of water
   const gx = 88, gw = 18;
-  for (let j = 4; j < 20; j++) for (let i = 0; i < gw; i++) { const r = i < 2 || i >= gw - 2 || j >= 17; if (!r) T(im, gx + i, j, DP, j < 7 ? 0 : 1); else T(im, gx + i, j, LS, i >= gw - 2 ? 4 - (i === gw - 1 ? 1 : 0) : j >= 17 ? (j === 17 ? 2.4 : 3) : i === 1 ? 2 : 3); }
-  for (let i = 2; i < gw - 2; i++) { T(im, gx + i, 15, PO, i > gw - 6 ? 2 : 1); T(im, gx + i, 16, EA, 2); }
-  // the grate across the gully's mouth: its walked edge bronze, a dull gilt fillet, then the bars end-on with the dark between them
-  for (let i = -1; i <= gw; i++) { T(im, gx + i, 0, BZ, 3); T(im, gx + i, 1, BZ, 2); T(im, gx + i, 2, AU, 1); T(im, gx + i, 3, (i + 1) % 3 === 2 ? DP : BZ, (i + 1) % 3 === 2 ? 0 : 2); T(im, gx + i, 4, (i + 1) % 3 === 2 ? DP : BZ, (i + 1) % 3 === 2 ? 0 : 1); }
+  for (let i = 0; i < gw; i++) { const slot = i > 1 && i < gw - 2 && i % 3 === 1;
+    T(im, gx + i, 0, BZ, 4); T(im, gx + i, 1, BZ, 3); T(im, gx + i, 2, AU, i > gw - 6 ? 2 : 1);
+    for (let j = 3; j < 9; j++) T(im, gx + i, j, slot ? EA : BZ, slot ? 1 : i === 0 || i === gw - 1 ? 2 : i % 3 === 2 ? 4 : 3);
+    T(im, gx + i, 9, BZ, 1); }
+  for (let i = -2; i < gw + 2; i++) for (let j = 10; j < 18; j++) { const wall = i < 1 || i >= gw - 1; T(im, gx + i, j, wall ? LS : EA, wall ? (i >= gw - 1 ? 3 : 2) : j === 10 ? 2 : 3); }
+  for (let i = 1; i < gw - 1; i++) { T(im, gx + i, 15, PO, i > gw - 6 ? 2 : 1); T(im, gx + i, 17, LS, 2); }
   crust(im, 0);
   return im;
 }
 
-// 16. a marquetry floor in section: the polished face, a border of interlaced strapwork in pale satinwood over walnut along its
-// edge, the oak boards it is laid on, the joists end-on with lime-ash pugging between, and under them the lath-and-plaster ceiling
-// of the room below with a gilt bead on its cornice; that room dark under it
+// 16. a marquetry floor in section: the polished face; on the board's edge an inlaid strapwork (a chain of oblong straps 4 px deep
+// in pale satinwood, each laid over the next and under the one after, their fields in a mid wood) between ebony strings; the oak
+// boards under it; the joists end-on every 32, deep and narrow, carrying the boards, with lime-ash pugging between; under them the
+// lath-and-plaster ceiling of the room below with a gilt bead on its cornice; that room dark under it
 function marquetry() {
   const im = mkI(S, HL, 0);
   // the ceiling below: laths, plaster keys, the plaster, a gilt bead at the cornice
-  for (let x = 0; x < S; x++) { T(im, x, 24, x % 4 === 3 ? LM : WD, x % 4 === 3 ? 1 : 2); T(im, x, 25, x % 4 === 3 ? LM : WD, x % 4 === 3 ? 1.4 : 1.4); }
-  rows(im, 26, 30, LM, (x, y) => [1.6, 1.4, 1.2, 0.8][y - 26]);
+  for (let x = 0; x < S; x++) { T(im, x, 25, x % 4 === 3 ? LM : WD, x % 4 === 3 ? 1 : 2); T(im, x, 26, x % 4 === 3 ? LM : WD, 1.4); }
+  rows(im, 27, 30, LM, (x, y) => [1.4, 1.2, 0.8][y - 27]);
   beadRow(im, 0, S, 30, { pitch: 4, b: 1.6 }); rows(im, 32, 34, HL, (x, y) => (y === 32 ? 2 : 1));
-  // the joists end-on every 32, lime-ash pugging on boards between them, the void under the pugging
-  rows(im, 13, 24, DP, 1);
-  for (let x = 0; x < S; x++) for (let y = 13; y < 19; y++) T(im, x, y, LM, y === 13 ? 0.2 : 0.6);
-  for (let k = 0; k < 14; k++) glyph(im, Math.floor(h3(k, 1, 91) * S), 14 + Math.floor(h3(k, 2, 91) * 3), 'ab|bb', { a: LM[1], b: LM[0] });
-  for (let x = 0; x < S; x++) { T(im, x, 19, WD, 2.4); T(im, x, 20, WD, 1.6); }
-  for (let jx = 9; jx < S; jx += 32) { for (let i = 0; i < 12; i++) for (let j = 0; j < 11; j++) { const r = Math.hypot(i - 5.5, j - 12), ring = Math.floor(r / 2.2) % 2; let t = 3 + (ring ? -0.5 : 0); if (j === 0) t = 3.8; if (i === 11) t += 0.5; if (i === 0) t -= 0.8; if (j === 10) t = 1.6; T(im, jx + i, 13 + j, WD, t); }
-    for (const fx of [jx - 2, jx + 12]) { T(im, fx, 18, WD, 3); T(im, fx + 1, 18, WD, 3); T(im, fx, 19, WD, 2); T(im, fx + 1, 19, WD, 2); } }
+  // between the joists: a dark board closing the gap under the floor boards, the pugging laid on boards under it
+  rows(im, 12, 25, DP, 1); rows(im, 12, 17, WD, (x, y) => (y === 12 ? 2 : y === 16 ? 0.6 : 1)); for (let x = 5; x < S; x += 32) for (let y = 13; y < 16; y++) T(im, x, y, WD, 0);
+  for (let x = 0; x < S; x++) for (let y = 17; y < 22; y++) T(im, x, y, LM, y === 17 ? 0.6 : 0.2);
+  for (let k = 0; k < 12; k++) glyph(im, Math.floor(h3(k, 1, 91) * S), 18 + Math.floor(h3(k, 2, 91) * 2), 'ab', { a: LM[1], b: LM[0] });
+  for (let x = 0; x < S; x++) { T(im, x, 22, WD, 2.4); T(im, x, 23, WD, 1.4); }
+  // the joists: 6 wide, from under the boards down to the laths; the end grain lit on top and east, the rings in it
+  for (let jx = 13; jx < S; jx += 32) for (let i = 0; i < 6; i++) for (let j = 12; j < 25; j++) { let t = i === 5 ? 4 : i === 0 ? 2 : 3; if (j === 12) t = 4; if (j === 24) t = 1.6; if (i > 0 && i < 5 && j > 13 && j < 23 && (j + (i >> 1)) % 4 === 0) t -= 1; T(im, jx + i, j, WD, t); }
   // the oak boards: tongued joints, a run of grain
-  rows(im, 10, 13, WD, (x, y) => (y === 10 ? 3.4 : y === 12 ? 2 : 2.8 + ((x >> 3) % 5 === 1 ? -0.4 : 0)));
-  for (const bx of [22, 63, 101]) for (let j = 10; j < 13; j++) T(im, bx, j, WD, j === 11 ? 3.4 : 1.2);
-  // the strapwork border (rows 2..9): a guilloche of two pale satinwood straps crossing over and under every 16 px on walnut, each
-  // eye between the crossings holding an ebony pip; ebony stringing above and below
-  rows(im, 2, 10, BK, 1.4); for (let x = 0; x < S; x++) { T(im, x, 2, HL, 1); T(im, x, 9, HL, 1); }
-  for (let x = 0; x < S; x++) for (const ph of [0, 1]) { const a = ((x + ph * 16) / 32) * Math.PI * 2, y = Math.round(5.5 + Math.sin(a) * 2.3), k = Math.floor((x + 8) / 16), over = (k + ph) % 2 === 0, near = Math.abs(((x + 8) % 16) - 8) < 2;
-    if (near && !over) continue; T(im, x, y - 1, CR, Math.cos(a) > 0.3 ? 1.6 : 1.2); T(im, x, y, CR, 0.6); }
-  for (let ex = 0; ex < S; ex += 16) glyph(im, ex - 1, 5, 'ab|bc', { a: WD[3], b: WD[2], c: BK[0] });
+  rows(im, 8, 12, WD, (x, y) => (y === 8 ? 3.4 : y === 11 ? 2 : 2.8 + ((x >> 3) % 5 === 1 ? -0.4 : 0)));
+  for (const bx of [22, 63, 101]) for (let j = 8; j < 12; j++) T(im, bx, j, WD, j === 9 ? 3.4 : 1.2);
+  // the strapwork (rows 3..6) between ebony strings (rows 2 and 7): two satinwood straps zigzagging across each other every 8 px,
+  // laid over and under by turns (the strap that dives under dulled where it crosses); the lozenges between them filled in a mid wood,
+  // the triangles outside in walnut
+  rows(im, 2, 8, WD, 1); for (let x = 0; x < S; x++) { T(im, x, 2, BK, 0); T(im, x, 7, BK, 0); }
+  for (let x = 0; x < S; x++) { const ya = [0, 1, 2, 3, 3, 2, 1, 0][x % 8], yb = 3 - ya, cross = [1, 2, 5, 6].includes(x % 8), aOver = (x % 16) < 8;
+    for (let j = 0; j < 4; j++) { let R = WD, t = j > Math.min(ya, yb) && j < Math.max(ya, yb) ? 3 : 1;
+      if (j === ya) { R = CR; t = cross && !aOver ? 0 : 1; } else if (j === yb) { R = CR; t = cross && aOver ? 0 : 1; }
+      T(im, x, 3 + j, R, t); } }
   // the polished face: one sheen row, then the face of the polish
   for (let x = 0; x < S; x++) { T(im, x, 0, WD, 5); T(im, x, 1, WD, 3.6); }
   crust(im, 0);
   return im;
 }
 
-// 17. mown turf: the close-mown sward striped by the roller (lit and shaded bands), the blades, the root thatch, the topsoil with fine
-// roots going down, then loam and sand in ruled, rolled layers; a mole's run through them once a tile
+// 17. mown turf: the close-mown sward as blade clusters six rows deep (each cluster a tuft of blades, the tips lit, the shade
+// between the tufts), the roller's stripes 32 wide; the root thatch, the topsoil with fine roots, then loam and sand in ruled,
+// rolled layers
 function mownTurf() {
   const im = mkI(S, EA, 2);
-  const lay = [[EA, 3], [EA, 3], [EA, 2.4], [CR, 0.8], [CR, 1.2], [EA, 3.4], [EA, 3], [EA, 3], [LS, 3], [LS, 2.6], [EA, 2.4], [EA, 2.4], [EA, 3], [CR, 0.6], [CR, 1], [EA, 2.6], [EA, 2.6], [EA, 2], [EA, 2]];
-  deep(im, 32, 61); for (let y = 13; y < 32; y++) { const [R, t] = lay[y - 13]; for (let x = 0; x < S; x++) T(im, x, y, R, t); }
-  // the topsoil: dark, a few pale grits in it
-  rows(im, 6, 13, EA, (x, y) => (y < 9 ? 4 : 3.6));
-  for (let k = 0; k < 10; k++) glyph(im, Math.floor(h3(k, 1, 61) * S), 7 + Math.floor(h3(k, 2, 61) * 5), 'ab', { a: CR[1], b: CR[0] });
+  const lay = [[EA, 3], [EA, 3], [EA, 2.4], [CR, 0.8], [CR, 1.2], [EA, 3.4], [EA, 3], [EA, 3], [LS, 3], [LS, 2.6], [EA, 2.4], [EA, 2.4], [EA, 3], [CR, 0.6], [CR, 1], [EA, 2.6], [EA, 2.6]];
+  deep(im, 32, 61); for (let y = 15; y < 32; y++) { const [R, t] = lay[y - 15]; for (let x = 0; x < S; x++) T(im, x, y, R, t); }
+  // the topsoil: dark, fine roots going down, a few pale grits
+  rows(im, 8, 15, EA, (x, y) => (y < 10 ? 4 : 3.6));
+  for (let k = 0; k < 22; k++) { const x = Math.floor(h3(k, 1, 63) * S), L = 2 + Math.floor(h3(k, 2, 63) * 5); for (let j = 0; j < L; j++) T(im, x + (j > 2 && k & 1 ? 1 : 0), 8 + j, BK, 3); }
+  for (let k = 0; k < 10; k++) glyph(im, Math.floor(h3(k, 1, 61) * S), 10 + Math.floor(h3(k, 2, 61) * 4), 'ab', { a: CR[1], b: CR[0] });
   // the thatch: matted runners and dead blades
-  rows(im, 4, 6, BK, 1.4); for (let k = 0; k < 30; k++) { const x = Math.floor(h3(k, 1, 65) * S), y = 4 + (k & 1), L = 3 + Math.floor(h3(k, 2, 65) * 4); for (let i = 0; i < L; i++) T(im, x, y, BK, 2.6); }
-  // the sward: blades in tufts, the tips lit, the shade between; the roller's stripes 32 wide
-  for (let x = 0; x < S; x++) { const lit = Math.floor(x / 32) % 2 === 0, h = 2 + Math.floor(h3(x >> 1, 1, 67) * 2);
-    for (let j = 0; j < 4; j++) T(im, x, j, j < 4 - h ? GR : (j === 3 ? LF : GR), j === 0 ? (lit ? 4.6 : 3.8) : j < 4 - h ? (lit ? 3.8 : 3) : j === 3 ? 1.6 : lit ? 3 : 2.4); }
-  // a mole's run through the topsoil and the first layers: an oval dark tunnel, loose crumbs on its floor, the layers it cut ragged
-  const mx = 66, my = 15;
-  for (let y = -4; y <= 4; y++) for (let x = -10; x <= 10; x++) { const e = (x / 10) ** 2 + (y / 4) ** 2; if (e > 1) continue; T(im, mx + x, my + y, DP, e > 0.6 && y < 0 ? 1 : 0); if (e > 0.6 && y > 0 && x > 0) T(im, mx + x, my + y, EA, 3); }
-  for (let k = 0; k < 6; k++) glyph(im, mx - 7 + k * 3, my + 2 + (k % 2), 'ab', { a: EA[4], b: EA[3] });
+  rows(im, 6, 8, BK, (x, y) => (y === 6 ? 2 : 1.4)); for (let k = 0; k < 24; k++) { const x = Math.floor(h3(k, 1, 65) * S), L = 3 + Math.floor(h3(k, 2, 65) * 4); for (let i = 0; i < L; i++) T(im, x + i, 6 + (k & 1), BK, 3); }
+  // the sward: tufts 3..6 wide; in each the middle blades stand tallest; the tips lit (more in the lit stripe), the blade bodies, the
+  // shade at the foot and between the tufts; row 0 is all blade tips so the walk is one line
+  rows(im, 0, 6, LF, (x, y) => (y < 3 ? 3 : 2));
+  let x = 0, k = 0; while (x < S) { const w = Math.min(3 + Math.floor(h3(k, 1, 67) * 4), S - x), lit = Math.floor(x / 32) % 2 === 0;
+    for (let i = 0; i < w; i++) { const mid = 1 - Math.abs(i - (w - 1) / 2) / ((w + 1) / 2), top = mid > 0.5 ? 0 : 1 + (h3(k, i, 68) < 0.4 ? 1 : 0);
+      for (let j = top; j < 6; j++) { const t = j === top ? (lit ? 4 : 3.4) : j === top + 1 ? (lit ? 3.4 : 3) : j < 4 ? 3 : j < 5 ? 2 : 1; T(im, x + i, j, j < 5 ? GR : LF, j < 5 ? t : 3); } }
+    x += w; k++; }
+  for (let x2 = 0; x2 < S; x2++) if (G(im, x2, 0) === LF[3]) T(im, x2, 0, GR, Math.floor(x2 / 32) % 2 === 0 ? 3 : 2.6);
   crust(im, 0);
   return im;
 }
@@ -206,7 +214,7 @@ function orangeryTiles() {
   rows(im, 4, 6, LM, (x, y) => (y === 4 ? 1 : 0.6));
   // the tiles: 16 square, 4 thick, a lime joint; the walked faces lit
   for (let tx = 0; tx < S; tx += 16) { const tint = [0, 0.3, -0.25, 0, 0.2, -0.3, 0.1, 0][tx >> 4];
-    for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) T(im, tx + i, j, FS, i === 15 ? (j ? 0.6 : 1.6) : j === 0 ? 4.2 : j === 3 ? 2.4 : 3 + tint + (i === 14 ? 0.4 : 0)); }
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) T(im, tx + i, j, FS, i === 15 ? (j ? 0.6 : 1.6) : j === 0 ? 5 : j === 3 ? 3 : 4 + tint + (i === 14 ? 0.4 : 0)); }
   crust(im, 0);
   return im;
 }
@@ -221,10 +229,10 @@ function crushedBrick() {
   rows(im, 12, 18, LS, (x, y) => (y === 12 ? 2.4 : y & 1 ? 3 : 3.3));
   const cells = [[0, 46, 0], [46, 38, 1], [84, 44, 0]];
   for (const [x0, w, coal] of cells) {
-    for (let y = 0; y < 12; y++) for (let i = 0; i < w; i++) T(im, x0 + i, y, coal ? DP : FS, coal ? 0 : 1.6);
+    for (let y = 0; y < 12; y++) for (let i = 0; i < w; i++) T(im, x0 + i, y, coal ? DP : FS, coal ? 0 : 2.6);
     pack(im, 1, 12, { ph: 4, pw: 6, w: [4, 6], h: [3, 4], seed: 87 + x0, shape: 'angular', gap: 1, clip: [x0 + 3, x0 + w],
-      pick: (k, x, y) => coal ? [DP, 2 + (h3(x, y, 88) < 0.4 ? 0.6 : 0)] : h3(x, y, 83) < 0.3 ? [FC, 1.6] : [FS, 2.6 + (h3(x, y, 84) < 0.4 ? 0.5 : 0)] });
-    for (let i = 0; i < w; i++) { T(im, x0 + i, 0, coal ? ST : FS, coal ? 4 : 4); T(im, x0 + i, 1, coal ? DP : FS, coal ? 3 : 3); }
+      pick: (k, x, y) => coal ? [DP, 2 + (h3(x, y, 88) < 0.4 ? 0.6 : 0)] : h3(x, y, 83) < 0.3 ? [FC, 2] : [FS, 3.4 + (h3(x, y, 84) < 0.4 ? 0.5 : 0)] });
+    for (let i = 0; i < w; i++) { T(im, x0 + i, 0, coal ? ST : FS, coal ? 4 : 5); T(im, x0 + i, 1, coal ? DP : FS, coal ? 3 : 4); }
     // the lead edging: rolled at the top, a dull grey strip down the compartment's side
     for (let j = 0; j < 13; j++) { T(im, x0, j, ST, j === 0 ? 5 : j < 2 ? 4.4 : 3.4); T(im, x0 + 1, j, ST, j === 0 ? 5.4 : j < 2 ? 4.6 : 4); T(im, x0 + 2, j, ST, j === 0 ? 4.6 : j === 1 ? 3.6 : 2.4); }
   }
@@ -233,12 +241,12 @@ function crushedBrick() {
 }
 
 export const ITEMS = [
-  { k: 'dr_raked_gravel', title: 'Raked gravel on hoggin, a land drain', kind: 'floor', paint: rakedGravel },
+  { k: 'dr_raked_gravel', title: 'Raked gravel by a clipped box edging', kind: 'floor', paint: rakedGravel },
   { k: 'dr_pebble_mosaic', title: 'Pebble mosaic set on edge in a lime bed', kind: 'floor', paint: pebbleMosaic },
-  { k: 'dr_carriage_kerb', title: 'Carriage-sweep kerb: dressed granite, bullnosed, on a Telford bed', kind: 'floor', paint: carriageKerb },
+  { k: 'dr_carriage_kerb', title: 'Carriage-sweep kerb: honey lampstone bullnose behind rolled gravel', kind: 'floor', paint: carriageKerb },
   { k: 'dr_terrace_flags', title: 'Honey terrace flags, a gilt-bronze grate over a channel', kind: 'floor', paint: terraceFlags },
   { k: 'dr_marquetry', title: 'Marquetry floor in section: strapwork border, joists, the gilt-beaded ceiling below', kind: 'floor', paint: marquetry },
-  { k: 'dr_mown_turf', title: "Striped mown turf over rolled layers, a mole's run", kind: 'floor', paint: mownTurf },
+  { k: 'dr_mown_turf', title: 'Striped mown turf over rolled layers', kind: 'floor', paint: mownTurf },
   { k: 'dr_orangery_tiles', title: 'Orangery tiles over a cold hypocaust', kind: 'floor', paint: orangeryTiles },
   { k: 'dr_crushed_brick', title: 'Lead-edged compartments of crushed brick and coal', kind: 'floor', paint: crushedBrick },
 ];

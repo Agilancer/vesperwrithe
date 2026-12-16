@@ -10,7 +10,7 @@ export { mk, slab, fillR, rc, gl, roleOf, idx, hash, E, Z, HP };
 
 export const LS = E.lampstone, CR = E.creamH, LM = E.limeH, AU = E.gold, IR = E.iron, CP = E.carpetPool, GV = E.glassV, ST = E.stone,
   LF = E.leaf, GR = E.grass, BK = E.bark, WD = E.wood, FS = E.firestone, FC = Z.fleshC, BN = Z.bone, GG = E.glassG, HL = E.hall,
-  DP = E.deep, VG = E.verdigris, CU = HP.verdigris, RU = Z.rust, EA = E.earth;
+  DP = E.deep, VG = E.verdigris, CU = HP.verdigris, RU = Z.rust, EA = E.earth, CL = E.cloud;
 export const OL = E.hall[0];                                    // the Row's outline ink
 export const P = (img, x, y, R, t) => img.px(x, y, idx(R, t));
 export const h3 = (a, b, s) => hash(a, b, s);

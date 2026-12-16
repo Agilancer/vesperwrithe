@@ -14,12 +14,12 @@
 //  b  sf_stone_pineapple stone pineapple on a pedestal      28 x 54  a carved honey-stone pineapple, its crown tipped with worn gilt, on a moulded square pedestal
 //  b  sf_mounting_block  carriage mounting block           36 x 28  three honey-stone steps, their treads dished by boots, an iron hand-rail post
 //  b  sf_boot_scraper    boot scraper                      18 x 18  a wrought lyre scraper with gilt knobs leaded into a stone block, mud on its blade
-//  b  sf_wheel_guard     carriage guard stone              20 x 30  a curved stone chasse-roue at a gate's foot, an iron band, scored by hubs
+//  b  sf_wheel_guard     cast-iron carriage guard          16 x 20  a squat cast-iron guard post, flat cap, a dull gilt collar, its face plain
 //  b  sf_rail_lamp       area railing with a lamp standard 64 x 96  spear railing UP on a dwarf wall, gilt collars, a standard with a dark lamp (unlit) and a link snuffer
 //  b  sf_iron_settee     wrought-iron garden settee        58 x 42  a scrolled iron seat and back with gilt tips, slatted seat, legs on pad feet
 //  c  sf_garden_engine   garden engine                     54 x 46  a watering engine: an oak tub on two wheels with copper hoops, a brass pump and a branch pipe
 //  c  sf_tripod_ladder   gardener's tripod ladder          34 x 100 an orchard tripod ladder for the tall clipping, a pair of shears on a rung, a line reel
-//  c  sf_coach_wheel     spare coach wheel                 52 x 56  a carriage wheel leant on a chock: grey-painted spokes lined in gold, iron tyre, gilt hub cap
+//  c  sf_coach_wheel     spare coach wheel                 52 x 56  a carriage wheel hung on an oak wheelwright's stand: grey spokes lined in gold, iron tyre, gilt hub cap
 //  c  sf_sedan_poles     sedan chair poles in a rack       24 x 108 the two long carrying poles of a sedan chair stood in an oak rack, leather loops, brass ferrules
 //  c  sf_cut_frame       empty gilt frame                  36 x 52  a carved gilt picture frame leant on its blocks, the canvas cut out of it (the wall shows)
 //  c  sf_ormolu_jar      lidded jar with ormolu mounts     26 x 48  a tall covered jar glazed plum-black, gilt-bronze collar, lid knob and foot, on a carved gilt stand
@@ -34,7 +34,7 @@
 //  d  sf_bird_cage       bird cage on a stand              26 x 78  an empty domed cage of gilt wire on a turned stand, its little door open
 //  d  sf_folding_screen  painted folding screen            60 x 62  three leaves of grey-and-gold painted canvas, topiary painted on them, one leaf torn
 // Light: the moon, upper right. Outline: ENV.hall[0]. Gilt dull (gold 1..3) and never on the walking row.
-import { mk, item, Shape, render, box, cyl, cylH, flat, lathe, solid, foliage, leafTone, rimLit, sprig, shag, block, moulding, moss, streak, crack, pebbles, bed,
+import { mk, item, Shape, render, box, cyl, cylH, flat, lathe, solid, foliage, leafTone, rimLit, clipRim, sprig, shag, block, moulding, moss, streak, crack, pebbles, bed,
   giltLine, bead, giltV, giltBall, limb, arcBar, stroke, wire, bar, lit, band, up, dn, idx, cylTone, H, cl, lerp, tp,
   LS, CR, LM, GD, IR, CP, ST, LF, GR, BK, WD, FS, DT, FC, BN, DP, VG, RB, YEW, BOX, GILT, BOLE, LEAD, EA } from './_scenery_kit.mjs';
 
@@ -74,7 +74,7 @@ const spiralCaisse = () => mk(30, 96, (img) => {
   spiralYew(img, cx, 9, y + 1, (yy) => lerp(2.6, 11.5, Math.pow((yy - 9) / (y + 1 - 9), 0.92)), 12, 0.7, YEW, 3, 7);
   // the clipped tip: a small knob over the last turn
   lathe(img, cx, 4, 10, (yy) => Math.sqrt(Math.max(0, 9 - (yy - 7) * (yy - 7))) * 0.95, foliage(YEW, 3, 9));
-  rimLit(img, 0, 0, 29, y, YEW, 1, { right: cx });
+  clipRim(img, 0, 0, 29, y, YEW, 1, { right: cx, rim: [GR[5], GR[4]] });
   sprig(img, 6, 57, -1, -1, 4, YEW, 3); sprig(img, 5, 34, -1.2, -0.6, 3, YEW, 3);
   caisse(img, 2, y, 26, yb, { paint: [ST, 4], seed: 3, peel: 0.35 });
 });
@@ -105,7 +105,7 @@ const tierLead = () => mk(40, 70, (img) => {
   const drum = (yt, h, R, c) => lathe(img, cx, yt, yt + h - 1, (yy) => { const d = Math.min(yy - yt, yt + h - yy), k = c; return d >= k ? R : R - k + Math.sqrt(Math.max(0, k * k - (k - d) * (k - d))); }, foliage(BOX, 3, 11 + yt, { k: 0.9 }));
   drum(40, 10, 15, 4); drum(26, 8, 11, 3.5); drum(14, 7, 7.5, 3);
   lathe(img, cx, 2, 11, (yy) => Math.sqrt(Math.max(0, 20.25 - (yy - 6.5) * (yy - 6.5))), foliage(BOX, 3, 5));
-  rimLit(img, 0, 0, 39, 52, BOX, 1, { right: cx - 2 });
+  clipRim(img, 0, 0, 39, 52, BOX, 1, { right: cx - 2, rim: [GR[5], GR[4]] });
   sprig(img, 8, 41, -1, -1.4, 4, BOX, 3); sprig(img, 31, 27, 1.2, -1, 3, BOX, 3);
   // the earth just over the lip and the tub
   bed(img, 9, 52, 22, 2, 5);
@@ -129,7 +129,7 @@ const pompomPot = () => mk(30, 60, (img) => {
   for (let y = 8; y < 44; y++) { const s = Math.round(Math.sin(y * 0.55) * 1.2); img.px(cx - 1 + s, y, BK[3]); img.px(cx + s, y, BK[4]); img.px(cx - 1 - s, y, BK[2]); }
   const ballAt = (cy, r, seed) => lathe(img, cx, Math.round(cy - r), Math.round(cy + r), (yy) => Math.sqrt(Math.max(0, r * r - (yy - cy) * (yy - cy))), foliage(BOX, 3, seed, { k: 1 }));
   ballAt(37, 8.6, 3); ballAt(22.5, 6.8, 4); ballAt(9.5, 5.4, 5);
-  rimLit(img, 0, 0, 29, 46, BOX, 1, { right: cx });
+  clipRim(img, 0, 0, 29, 46, BOX, 1, { right: cx, rim: [GR[5], GR[4]] });
   sprig(img, 7, 33, -1, -0.8, 3, BOX, 3); sprig(img, 11, 3, -0.6, -1, 3, BOX, 3);
   bed(img, 7, 45, 16, 2, 6);
   garlandPot(img, cx, 44, yb, 11, 7.5, 3);
@@ -147,7 +147,7 @@ const coneVase = () => mk(28, 60, (img) => {
   lathe(img, cx, 30, 32, () => 10.6, (x, y, l) => idx(LS, 4 + band(l) + (y === 30 ? 1 : y === 32 ? -1 : 0) + (y === 31 && (x & 1) ? -1 : 0)));
   // the cone, clipped to a crisp point; earth showing at the lip
   lathe(img, cx, 3, 30, (yy) => (yy - 3) / 27 * 9.2 + 0.4, foliage(BOX, 3, 8, { k: 0.9 }));
-  rimLit(img, 0, 0, 27, 30, BOX, 1, { right: cx });
+  clipRim(img, 0, 0, 27, 30, BOX, 1, { right: cx, rim: [GR[5], GR[4]] });
   bed(img, 6, 30, 16, 1, 3);
   streak(img, 20, 34, 6, 1, 1, 3); crack(img, 9, 35, 6, 2); moss(img, 4, 30, 20, 2, 0.25, 7);
   sprig(img, 7, 16, -1, -1, 3, BOX, 3);
@@ -168,7 +168,7 @@ const ballShaggy = () => mk(44, 50, (img) => {
   // a season without the shears: leafy lumps stand out of the shade side and over the crown, long shoots out of them
   shag(img, cx, cy, R + 1, Math.PI * 0.78, Math.PI * 1.7, BOX, 3, 13, 15); shag(img, cx, cy, R - 0.5, Math.PI * 0.9, Math.PI * 1.55, BOX, 3, 17, 10);
   lathe(img, cx, Math.round(cy - R), Math.round(cy + R), (yy) => Math.sqrt(Math.max(0, R * R - (yy - cy) * (yy - cy))), foliage(BOX, 3, 12, { k: 1 }));
-  rimLit(img, 0, 0, 43, 34, BOX, 1, { right: cx + 3 });
+  clipRim(img, 0, 0, 43, 34, BOX, 1, { right: cx + 3, rim: [GR[5], GR[4]] });
   for (const [x, y, dx, dy, l] of [[7, 11, -1, -1.1, 5], [13, 4, -0.5, -1.4, 5], [21, 2, 0.2, -1.5, 4], [5, 19, -1.4, -0.2, 4]]) sprig(img, x, y, dx, dy, l, BOX, 3);
   bed(img, 10, 35, 24, 2, 8);
   plumTub(img, cx, 34, yb, 15, 10.5, 9);
@@ -184,7 +184,7 @@ const yewFinial = () => mk(34, 108, (img) => {
   lathe(img, cx, 2, 103, rOf, foliage(YEW, 3, 21, { k: 0.9, shear: 0 }));
   // the cut lines that part the ball from the neck and the collar from the waist: a dark groove with a lit lip under it
   for (const gy of [33, 44]) for (let x = 0; x < 34; x++) if (img.a(x, gy)) { img.px(x, gy, idx(YEW, 1)); if (img.a(x, gy + 1)) img.px(x, gy + 1, idx(YEW, x > cx ? 4 : 3)); }
-  rimLit(img, 0, 0, 33, 100, YEW, 1, { right: cx });
+  clipRim(img, 0, 0, 33, 100, YEW, 1, { right: cx, rim: [GR[5], GR[4]] });
   sprig(img, 3, 80, -1, -0.5, 3, YEW, 3); sprig(img, 11, 13, -1, -1, 3, YEW, 3); sprig(img, 7, 60, -1, -1, 3, YEW, 3);
   // the box edging in front: a low clipped band with a soft crown; one plant died back, its brown twigs standing in a dip
   for (let x = 1; x < 33; x++) { const dead = x >= 9 && x < 13, t = 6 - (x === 1 || x === 32 ? 1 : 0) - (dead ? 2 + (x === 10 || x === 11 ? 1 : 0) : 0); for (let j = 0; j < t; j++) { const y = yb - j, l = j === t - 1 ? 0.95 : j === t - 2 ? 0.7 : x > 26 ? 0.55 : 0.3;
@@ -204,7 +204,7 @@ const parterreEdge = () => mk(70, 28, (img) => {
   // the corner ball, sitting on a clipped shoulder at the east end
   const R = 7.4, cx = 61.5, cy = top - 2; lathe(img, cx, Math.round(cy - R), Math.round(cy + R) + 1, (yy) => (yy > cy + R ? 0 : Math.sqrt(Math.max(0, R * R - (yy - cy) * (yy - cy)))), foliage(BOX, 3, 43));
   for (let x = 55; x < 69; x++) for (let y = top + 4; y <= yb - 2; y++) img.px(x, y, idx(BOX, 3 + leafTone(x, y, x > 66 ? 0.62 : 0.3, 44)));
-  rimLit(img, 0, 0, 69, yb - 3, BOX, 1);
+  clipRim(img, 0, 0, 69, yb - 3, BOX, 1, { rim: [GR[5], GR[4]] });
   sprig(img, 12, top, -0.3, -1, 3, BOX, 3); sprig(img, 40, top, 0.4, -1, 4, BOX, 3); sprig(img, 56, 7, -1, -0.8, 3, BOX, 3);
   // the lead edging strip and the pebble walk at the foot
   for (let x = 1; x < 69; x++) { img.px(x, yb - 1, LEAD[x % 13 === 0 ? 1 : 3]); img.px(x, yb, LEAD[1]); }
