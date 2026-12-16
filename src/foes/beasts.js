@@ -45,6 +45,8 @@ function rankOf(e, F, p, side = Math.sign(e.x - p.x) || 1) {
   }
   return { n, ahead: ad < 60 ? ahead : null, same, other };
 }
+// another body on its floor within a stride of it, on the side away from him or level with it
+const crowded = (e, F) => F.G.enemies.some((o) => o !== e && !o.dead && !o.dying && o.ground !== false && Math.abs(o.y - e.y) < 20 && Math.abs(o.x - e.x) < 20 && Math.abs(o.x - F.p.x) <= Math.abs(e.x - F.p.x) + 4);
 // a hound held back waits on its length: a slow to-and-fro, facing him
 function prowl(e, F, p, hold) {
   const sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.05) * 10, tx = p.x + (Math.sign(e.x - p.x) || 1) * (hold + sway), d = tx - e.x;
@@ -183,10 +185,11 @@ export default {
       case 'howl': if (F.done(e)) go(e, 'circle', F, 'walk'); return;
       case 'circle': {
         // its ring: the nearer it stands among the pack on its side, the tighter; it prowls to and fro across it
-        const k = rankOf(e, F, p, e.side), ring = 58 + 38 * k.n + (e.jit ?? (e.jit = F.irnd(0, 10))), sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.045) * 12;
+        if (crowded(e, F)) e.wide = F.G.tick + 40;   // a body at its shoulder: it takes the ring a stride wider a while
+        const k = rankOf(e, F, p, e.side), ring = 58 + 38 * k.n + (e.jit ?? (e.jit = F.irnd(0, 10))) + (e.wide > F.G.tick ? 30 : 0), sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.05) * 18;
         if (k.same - k.other >= 2 && k.n === 0 && ad < 120 && F.vault(e, p.x - e.side * ring)) { e.side = -e.side; return; }   // the side is crowded: over him to the other
         const tx = F.clamp(p.x + e.side * (ring + sway), 24, F.G.rw - 24), d = tx - e.x;
-        if (Math.abs(d) > 4) { e.face = Math.sign(d); F.anim(e, Math.abs(d) > 70 ? 'run' : 'walk'); if (F.navStep(e, e.face * spd(e, F, 1) * (Math.abs(d) > 70 ? 1.6 : 1)) && !e.mv) e.side = -e.side; }
+        if (Math.abs(d) > 2) { e.face = Math.sign(d); F.anim(e, Math.abs(d) > 70 ? 'run' : 'walk'); if (F.navStep(e, e.face * spd(e, F, 1) * (Math.abs(d) > 70 ? 1.6 : 1)) && !e.mv) e.side = -e.side; }
         else { F.face(e); F.anim(e, 'idle'); }
         return;
       }

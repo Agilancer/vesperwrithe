@@ -176,7 +176,7 @@ B.redspear = { poise: 0.15,
     const i = F.frame(e);
     if (i === 2 && !e.sp && !e.tg) { tell(e, F, 'glint', F.irnd(14, 24), SPEAR); e.sp = -1; }
     if (i >= 3 && i <= 4) { if (e.sp <= 0) { e.sp = 3.4; F.trail(e, 12); F.sfx('dash'); } stepBy(e, F, e.face * e.sp); e.sp *= 0.88; }
-    if (F.done(e)) rest(e, F);
+    if (F.done(e)) rest(e, F, Math.max(e.cd, F.irnd(40, 65)));
   },
   // the hop thrust: the point held back (its tell on the ground), then up off his feet into the thrust
   aa(e, F) {
@@ -200,7 +200,9 @@ B.redshield = { poise: 0.3,
   },
   guard(e, dmg, a, F) {
     const front = sgn(F.p.x - e.x) === e.face, up = IDLE[e.state] || e.state === 'block';
-    if (!front || !up || a.cls === 'heavy' || a.kind === 'crush' || a.el) return true;
+    if (!front || a.cls === 'heavy' || a.kind === 'crush' || a.el) return true;
+    if (e.state === 'gbreak' && F.frame(e) < 2) return false;   // the shield is up in the counter's tell too: get clear of it
+    if (!up) return true;
     play(e, F, 'block'); e.blocks = (e.blocks || 0) + 1; e.kb = -e.face * 1.2; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false;
   },
   block(e, F) { if (e.at > 14) { if (e.counter) bulwark(e, F); else rest(e, F); } },

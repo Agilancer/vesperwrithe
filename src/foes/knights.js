@@ -156,7 +156,9 @@ B.shieldknight = {
   poise: 0.22,
   guard(e, dmg, a, F) {
     const front = sgn(F.p.x - e.x) === e.face, up = e.state === 'idle' || e.state === 'walk' || e.state === 'block';
-    if (!front || !up || a.cls === 'heavy' || a.el || a.kind === 'crush') return true;
+    if (!front || a.cls === 'heavy' || a.el || a.kind === 'crush') return true;
+    if (e.state === 'gbreak' && F.frame(e) < 1) return false;   // the shield is up in the counter's tell too: get clear of it
+    if (!up) return true;
     play(e, F, 'block'); e.blocks = (e.blocks || 0) + 1; e.kb = -e.face * 1.2; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false;
   },
   free(e, F) {
@@ -192,7 +194,7 @@ B.halberdier = {
     if (close(e, F, th - 8)) return; F.face(e);
     if (e.cd > 0) return;
     if (dy < -36 && adx < sw + 10) { play(e, F, 'sweep'); e.cd = F.irnd(50, 80); }
-    else if (adx < th + 2 && dy > -36 && dy < 24) { if (adx < 30) play(e, F, 'sweep'); else if (play(e, F, 'thrust', 'poke')) e.at = 9; e.cd = F.irnd(55, 85); }
+    else if (adx < th + 12 && dy > -36 && dy < 24) { if (adx < 30) play(e, F, 'sweep'); else if (play(e, F, 'thrust', 'poke')) e.at = 9; e.cd = F.irnd(55, 85); }
   },
   // the thrust as two: a quick poke, drawn back, then a held breath and the long lunge
   poke(e, F) { if (F.frame(e) < 4) return; F.face(e); if (level(e, F, 40) && Math.abs(F.dx(e)) < reach(e, F, 'thrust') + 30) { force(e, 'thrust', 'lunge'); e.sp = 0; } else rest(e, F); },
@@ -203,7 +205,7 @@ function lunging(e, F, w, h0, h1, tip) {
   const i = F.frame(e);
   if (i === w && !e.sp && !e.tg) { tell(e, F, 'glint', F.irnd(14, 24), tip); e.sp = -1; }
   if (i >= h0 && i <= h1) { if (e.sp <= 0) { e.sp = 3.4; F.trail(e, 12); F.sfx('dash'); } stepBy(e, F, e.face * e.sp); e.sp *= 0.88; }
-  if (F.done(e)) rest(e, F);
+  if (F.done(e)) rest(e, F, Math.max(e.cd, F.irnd(40, 65)));   // the long recovery is his to punish
 }
 // Great Knight: a greatsword in both hands and the plate to carry it. Nothing short of a heavy blow stops a swing.
 B.greatknight = {

@@ -81,14 +81,14 @@ function kit(e, F) {
         if (!tok(e, F)) { go(e, F, 'idle'); return busy(e, F), true; }
         const p = F.p, T = 35, tx = p.x + F.clamp((p.vx || 0) * T * 0.8, -90, 90), vx = F.clamp((tx - e.x) / T, -4, 4), fy = F.floorAt(tx, p.y - 30, p.y + 120);
         if (fy !== null) F.rune(tx, fy, T, { w: 18 });
-        F.jump(e, 4.4, vx); go(e, F, 'air'); F.sfx('jump'); F.trail(e, 16);
+        F.jump(e, 4.4, vx); go(e, F, 'air'); F.sfx('jump'); F.trail(e, 9);
       }
       return true;
     case 'aa':   // the crouch under him (its tell), then up
       F.face(e); if (since(e) >= 10) { go(e, F, 'rise', 'attack'); e.at = 16; e.rose = false; }
       return true;
     case 'rise':
-      if (!e.rose && F.frame(e) >= 3 && e.ground) { e.rose = true; F.jump(e, 4.8, e.face * 0.8); F.sfx('swing'); F.trail(e, 12, 'ghostR'); }
+      if (!e.rose && F.frame(e) >= 3 && e.ground) { e.rose = true; F.jump(e, 4.8, e.face * 0.8); F.sfx('swing'); F.trail(e, 6, 'ghostR'); }
       blow(e, F); if (e.rose && e.ground && since(e) > 8 && F.done(e)) { go(e, F, 'land'); F.sfx('land'); }
       return true;
   }
@@ -123,7 +123,7 @@ function shockwave(e, F) {
   s.draw = (ctx, q, sx, sy) => {
     const r = 12 + (R - 12) * (q.t / 24), X = Math.round(sx - (q.x - cx)), Y = Math.round(sy - (q.y - cy)), n = Math.max(10, Math.round(r * 0.45));
     for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, px = Math.round(X + Math.cos(a) * r), py = Math.round(Y + Math.sin(a) * r * 0.7); if (py > Y + 40) continue;
-      ctx.fillStyle = i & 1 ? '#c9cbc4' : '#fff7d6'; ctx.fillRect(px - 1, py - 1, q.t > 16 ? 2 : 3, 2); }
+      const k = q.t > 16 ? 2 : 3; ctx.fillStyle = '#161837'; ctx.fillRect(px - 2, py - 1, k + 2, 4); ctx.fillStyle = i & 1 ? '#c9cbc4' : '#fff7d6'; ctx.fillRect(px - 1, py, k, 2); }
   };
   F.spawnFx('dust', cx - 16, e.y); F.spawnFx('dust', cx + 16, e.y);
 }
@@ -135,7 +135,7 @@ function leapSlam(e, F) {
   switch (e.state) {
     case 'slam': { F.face(e); const vx = F.clamp(F.dx(e) * 0.5 / 32, -3, 3); F.jump(e, 4, vx); go(e, F, 'arc1', 'air'); F.sfx('jump'); return true; }
     case 'arc1': if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'arc1land', 'crouch'); F.sfx('land'); F.spawnFx('dust', e.x, e.y); F.face(e); e.slamX = p.x; const fy = F.floorAt(p.x, p.y - 30, p.y + 60); if (fy !== null) F.rune(p.x, fy, 50, { w: 24 }); } return true;
-    case 'arc1land': if (since(e) >= 10) { F.face(e); F.jump(e, 5, F.clamp((e.slamX - e.x) / 40, -4, 4)); go(e, F, 'arc2', 'air'); F.sfx('jump'); F.trail(e, 30, 'ghostR'); } return true;
+    case 'arc1land': if (since(e) >= 10) { F.face(e); F.jump(e, 5, F.clamp((e.slamX - e.x) / 40, -4, 4)); go(e, F, 'arc2', 'air'); F.sfx('jump'); F.trail(e, 6, 'ghostR'); } return true;
     case 'arc2': blow(e, F);
       if (e.ground && since(e) > 4) {
         e.vx = 0; go(e, F, 'slamland', 'land'); F.shake(5); F.sfx('slam'); F.spawnFx('dust', e.x - 18, e.y); F.spawnFx('dust', e.x + 18, e.y);
@@ -199,7 +199,6 @@ export default family('lycans', 'The Lycans', {
         if (r < 0.65) { go(e, F, 'slam', 'crouch'); F.telegraph(e, 'heavy', 30); return; }
         return go(e, F, 'crouch');
       }
-      if (e.cd > 0 && e.ground && dx < 130 && level(e, F, 50) && F.weave(e, 56, 110)) return;
       if (e.cd > 0 && dx < 140 && level(e, F, 50)) return stalk(e, F, 80);
       hunt(e, F, 34, 2.8);
     },
