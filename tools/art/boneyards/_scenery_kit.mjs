@@ -89,7 +89,7 @@ export function flint(img, cx, cy, rx, ry, o = {}) { const seed = o.seed ?? 1, k
     let c;
     if (knap) {
       const rindHere = e > 1 - rind && H(Math.floor((a + 3.2) * 2.2), seed, 4) > (o.rindLess ?? 0.28);
-      if (rindHere) c = BN[lit > 0.2 ? 3 : lit > -0.4 ? 2 : 1];
+      const RT = o.rind || [1, 2, 3]; if (rindHere) c = BN[lit > 0.2 ? RT[2] : lit > -0.4 ? RT[1] : RT[0]];
       else { const rip = Math.floor(Math.hypot(x + 0.5 - bxp, (y + 0.5 - byp) * 1.2) / 2.2) % 3; let t = 1 + (lit * d > 0.35 ? 2 : lit * d > 0 ? 1 : 0) - (rip === 0 && e < 0.9 ? 1 : 0); c = t <= 0 ? DP[2] : ST[cl(t, 1, 4)]; }
     } else { const kn = H(Math.floor(x / 2), Math.floor(y / 2), seed + 3); let t = 2 + (lit * d > 0.4 ? 1 : lit * d < -0.35 ? -1 : 0) - (kn > 0.82 ? 1 : 0); c = BN[cl(t, 0, 3)]; if (e > 0.92 && lit < 0) c = BN[0]; }
     img.px(x, y, c); }

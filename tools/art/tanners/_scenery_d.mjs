@@ -3,11 +3,11 @@
 import { mk, item, shape, bx, cy, cH, ba, fl, post, beam, boards, pole, cord, strap, nail, stone, run, crust, shade, tide, vessel, skein, wheel, fire,
   H, cl, idx, up, dn, Img, WD, EA, BK, I, ST, LS, HL, CP, CPP, GL, PO, GD, GR, LM, CRM, DP, FL, WT, MS, BZ, FC, GB, BN, RB, RG, DT, BT, CU, HLM, LT, VG } from './_scenery_kit.mjs';
 
-// a slab of oak bark lying in a heap: a long bowed strip, the grey fissured outer face on top, the tan inner face showing along its
+// a slab of oak bark lying in a heap: a long bowed strip, the grey outer face lit on top with fissures down it, the tan inner face along its
 // curled lower edge; from (x0, y0) to (x1, y1), th thick
 function slab(img, x0, y0, x1, y1, th, seed) { const n = Math.max(2, Math.abs(x1 - x0));
   for (let s = 0; s <= n; s++) { const u = s / n, x = Math.round(x0 + (x1 - x0) * u), y = Math.round(y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 1.5);
-    for (let j = 0; j < th; j++) { let c; if (j === th - 1) c = BZ[(s >> 1) % 3 === 0 ? 4 : 3]; else if (j === 0) c = BK[(H(s >> 1, seed, 1) > 0.6) ? 4 : 3]; else c = BK[(H(s >> 2, j + seed, 2) > 0.7) ? 1 : 2];
+    for (let j = 0; j < th; j++) { let c; if (j === th - 1) c = BZ[u > 0.55 ? 4 : 3]; else if (j === 0) c = BK[(s + seed * 3) % 9 === 0 ? 3 : 4]; else c = BK[(s + seed * 2) % 5 === 0 ? 1 : 2];
       img.px(x, y + j, c); } }
   // the quill end: the slab's curl seen end-on, grey outside, tan inside, a dark hollow
   const ex = Math.min(x0, x1) === x0 ? x0 : x1, ey = ex === x0 ? y0 : y1; if (th >= 3) { img.px(ex - 1, ey, BK[4]); img.px(ex - 2, ey + 1, BK[3]); img.px(ex - 2, ey + 2, BK[3]); img.px(ex - 1, ey + 3, BZ[3]); img.px(ex, ey + 3, BZ[4]); img.px(ex - 1, ey + 1, EA[0]); img.px(ex - 1, ey + 2, EA[0]); } }
@@ -17,7 +17,7 @@ const barkCart = () => mk(72, 48, (img) => {
   // the far shaft a step darker, the bed, the prop leg at the tail
   pole(img, 50, 25, 70, 20, WD, 1, 2); post(img, 5, 29, 3, 19, WD, 2, { seed: 4 });
   // the bark load heaped high over the rack: slabs crossed every way, some poking out through the stakes and over the tail
-  const S = [[5, 11, 24, 8, 3], [22, 8, 46, 10, 3], [9, 6, 30, 3, 3], [31, 5, 52, 8, 3], [15, 2, 36, 1, 3], [37, 2, 50, 4, 2], [3, 15, 15, 13, 3], [41, 12, 56, 15, 3], [25, 12, 40, 14, 3]];
+  const S = [[10, 4, 32, 3, 4], [33, 5, 51, 7, 4], [6, 10, 26, 8, 4], [25, 8, 47, 10, 4], [4, 15, 18, 13, 4], [22, 13, 38, 14, 4], [40, 12, 56, 15, 4]];
   S.forEach(([x0, y0, x1, y1, th], k) => slab(img, x0, y0, x1, y1, th, k));
   // the rack: stakes in the bed and two rails, the bed of boards on its frame
   for (let x = 5; x < 54; x += 8) post(img, x, 12, 2, 15, WD, 2, { seed: x, top: false });

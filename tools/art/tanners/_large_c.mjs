@@ -99,8 +99,8 @@ const currierBench = () => mk(200, 76, (img) => {
   for (const x of [4, 50]) { box(img, x - 2, F - 3, 11, 4, ST, 3, { hi: 2 }); timber(img, x, F - 68, 6, 65, WD, 2, { vert: true, seed: x, checks: 2, wet: 4 }); }
   pole(img, 3, F - 65.5, 59, F - 65.5, 4, WD, 3, { grain: true, cap: true });
   const hp = [[14, F - 67], [46, F - 67], [48, F - 61], [47, F - 50], [49, F - 38], [51, F - 30], [53, F - 24], [50, F - 22], [46, F - 25], [40, F - 21], [30, F - 20], [21, F - 21], [15, F - 25], [11, F - 22], [8, F - 24], [10, F - 31], [12, F - 40], [11, F - 52], [12, F - 61]];
-  hide(img, hp, FC, 3, { seed: 4, veins: 5, tone: (x, y) => (y < F - 64 ? 1 : 0) + (x > 23 && x < 41 && y < F - 28 ? 1 : 0) + (x < 16 ? -1 : 0) + (y > F - 26 ? -1 : 0) });
-  for (const [x0, y0] of [[26, F - 58], [31, F - 52], [35, F - 46], [28, F - 42], [33, F - 36]]) for (let i = 0; i < 6; i++) img.px(x0 + i, y0 + (i >> 2), FC[4]);    // fresh-shaved strokes
+  hide(img, hp, FC, 2, { seed: 4, veins: 5, tone: (x, y) => (y < F - 64 ? 1 : 0) + (x > 23 && x < 41 && y < F - 28 ? 1 : 0) + (x < 16 ? -1 : 0) + (y > F - 26 ? -1 : 0) });
+  for (const [x0, y0] of [[26, F - 58], [31, F - 52], [35, F - 46], [28, F - 42], [33, F - 36]]) for (let i = 0; i < 6; i++) img.px(x0 + i, y0 + (i >> 2), FC[3]);    // fresh-shaved strokes
   pole(img, 8, F - 19, 52, F - 19, 3, WD, 2, { cap: true }); for (const x of [14, 46]) { rope(img, x, F - 18, x, F - 4, WE, 2); box(img, x - 2, F - 5, 5, 5, ST, 2, { hi: 1 }); }
   // the moon knife on a peg on the near post: a round blade, a hole, a crossbar grip through it
   nail(img, 6, F - 44); for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d > 5.2 || d < 2) continue; img.px(7 + x, F - 37 + y, d > 4.4 ? I[x - y > 2 ? 5 : 3] : I[x - y > 1 ? 4 : 2]); } pole(img, 3, F - 37, 11, F - 37, 2, WD, 3, { cap: true });

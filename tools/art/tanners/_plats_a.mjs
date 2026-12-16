@@ -60,7 +60,7 @@ export const ITEMS = [
   //    the middle the firebox's arched mouth with its iron frame and the embers low in it; soot climbs the brick over the mouth
   mk('tnp_boiler_setting', "Dye boiler's brick setting, the firebox mouth glowing low", 40, OL, (img, n, W, T) => {
     for (let x = 0; x < W; x++) for (let j = 0; j < 5; j++) { const xi = x % 4, q = hash((x % 16) >> 2, 0, 41); let t = [5.6, 5, 4.6, 4.2, 3.6][j] + (q < 0.3 ? -0.3 : q > 0.75 ? 0.3 : 0);
-      if (j > 0 && xi === 0) t = 2.4; if (j > 0 && xi === 3 && j < 4) t += 0.5; if (x === 0 && j > 0) t -= 0.8; img.px(x, j, idx(HL, t)); }
+      if (j > 0 && xi === 0) t = j === 1 ? 3.6 : 3; if (j > 0 && xi === 3 && j < 4) t += 0.5; if (x === 0 && j > 0) t -= 0.8; img.px(x, j, idx(HL, t)); }
     fillR(img, 0, W, 5, [2], HL);
     for (let y = 6; y < 34; y++) for (let x = 0; x < W; x++) { const c = Math.floor((y - 6) / 4), j = (y - 6) % 4, off = (c % 2) * 4, xi = (x + off) % 8, q = hash(((x + off) % 16) >> 3, c, 43);
       img.px(x, y, xi === 0 || j === 3 ? idx(HL, 2.2) : idx(HL, 3.6 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.4 : 0) + (j === 0 ? 0.6 : 0) + (xi === 7 ? 0.4 : 0) + (x === 0 ? -0.6 : 0) + (x === W - 1 ? 0.6 : 0))); }

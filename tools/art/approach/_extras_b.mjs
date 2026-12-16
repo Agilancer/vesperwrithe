@@ -26,15 +26,18 @@ const gateFrame = (img) => { const CX = 33, YS = 36, R0 = 23, KW = 0.2, N = 5, s
   for (const [x, w] of [[50, 3], [45, 2]]) for (let i = 0; i < w; i++) { let y = 0; while (y < 37 && !img.a(x + i, y)) y++; if (y < 37) img.px(x + i, y, i === 1 ? IC[6] : IC[5]); }
   for (const [x, y] of [[3, 82], [6, 84], [58, 83]]) { img.px(x, y, LI[2]); img.px(x + 1, y, LI[3]); img.px(x, y + 1, LI[1]); } };
 
-// ---------------------------------------------------------------- cyclopean_coping_end (46 x 32)
-// Where a cyclopean wall stops: two long capstones on its head, the end one cut back on a slant, an iron cramp leaded into the joint between
-// them; under them the polygonal blocks battered in at the wall's end.
-const copingEnd = (img) => { cyclo(img, 1, 10, 44, 22, { cs: 15, sy: 0.85, seed: 7, b: 2, inside: (x, y) => x >= 2 + Math.round((31 - y) * 0.12) && x <= 44 });
-  stone(img, 1, 1, 28, 9, { R: CYC, b: 3, seed: 5, pts: [[8, 1], [29, 1], [29, 10], [1, 10], [1, 7]] });
-  stone(img, 30, 1, 15, 9, { R: CYC, b: 3, seed: 6, pts: [[30, 1], [44, 1], [44, 10], [30, 10]] });
-  hl(img, 2, 10, 43, DP[0]); vl(img, 29, 2, 8, DP[0]); hl(img, 2, 11, 42, CYC[1]);
-  rc(img, 26, 1, 7, 2, I[2]); hl(img, 26, 1, 7, I[4]); vl(img, 26, 1, 3, I[3]); vl(img, 32, 1, 3, I[3]); img.px(29, 2, I[1]); for (let j = 0; j < 4; j++) img.px(28, 3 + j, j < 2 ? RU[1] : RU[0]);
-  for (const [x, y] of [[13, 5], [38, 6]]) { img.px(x, y, LI[2]); img.px(x + 1, y, LI[3]); img.px(x + 1, y + 1, LI[2]); } };
+// ---------------------------------------------------------------- cyclopean_coping_end (46 x 20)
+// Where a cyclopean wall's coping stops: two long saddleback capstones (the ridge lit, a drip groove under the weathering, the overhang's
+// shadow line at the foot) ending in a kneeler that slopes down to the wall's end; an iron cramp leaded across the joint, rust run from it.
+const copingEnd = (img) => { const ridge = (x) => (x < 14 ? 13 - Math.round(x * 0.62) : 4);
+  for (let x = 1; x < 45; x++) { const r = ridge(x), id = x < 14 ? 0 : x < 30 ? 1 : 2, jt = x === 14 || x === 30;
+    for (let y = r; y < 19; y++) { let t; if (jt) { img.px(x, y, DP[0]); continue; }
+      if (id === 0) t = y === r ? 6 : y === r + 1 ? 5 : y >= 17 ? 2 : 3; else t = y === r ? 6 : y < r + 3 ? 5 : y < r + 5 ? 4 : y === 14 ? 2 : y >= 17 ? 2 : 3;
+      if (y === 18) t = 1; if (x === 1 || (id === 0 && y === r + 1 && x < 3)) t -= 1; if (x === 44 && y > r) t += 1;
+      if (y > r + 2 && y < 17 && H((x + id * 7) >> 2, y >> 1, 5 + id) > 0.86) t -= 1;
+      img.px(x, y, CYC[cl(t, 0, 6)]); } }
+  rc(img, 27, 3, 7, 2, I[2]); hl(img, 27, 3, 7, I[4]); vl(img, 27, 3, 3, I[3]); vl(img, 33, 3, 3, I[3]); img.px(30, 4, I[1]); for (let j = 0; j < 4; j++) img.px(29, 6 + j, j < 2 ? RU[1] : RU[0]);
+  for (const [x, y] of [[18, 8], [38, 10], [6, 12]]) { img.px(x, y, LI[2]); img.px(x + 1, y, LI[3]); img.px(x + 1, y + 1, LI[2]); } };
 
 // ---------------------------------------------------------------- spiked_coping (64 x 22)
 // A length of basalt saddleback coping set with forged spikes in lead collars; every other spike forked into the two horns. Rust has run
@@ -50,15 +53,16 @@ const spikedCoping = (img) => { const top = 11;
 // ---------------------------------------------------------------- kerb_bollard (52 x 24)
 // The road's edge at a turn: a kerb of long cyclopean stones, and at its end a basalt guard-stone with a domed head, hooped in iron where
 // the wheels strike, the scores of the hubs on its road side.
-const kerbBollard = (img) => { const KY = 15, joints = [13, 27];
-  cells(img, 1, KY, 39, 8, (x, y) => (joints.includes(x) ? -1 : x < 13 ? 0 : x < 27 ? 1 : 2), CYC, 2, { seed: 2, tone: (c) => (c === 1 ? 1 : 0) });
-  hl(img, 1, 23, 39, CYC[0]);
+const kerbBollard = (img) => { const KY = 15;
+  stone(img, 1, KY + 3, 15, 6, { R: CYC, b: 3, seed: 21, pts: [[1, 21], [5, 18], [15, 17], [16, 23], [1, 23]] });
+  stone(img, 17, KY, 21, 8, { R: CYC, b: 3, seed: 22, pts: [[17, 17], [20, 15], [36, 15], [38, 17], [38, 23], [17, 23]] });
+  vl(img, 16, KY + 3, 6, DP[0]);
   const cx = 44.5, top = 2, bot = 23; for (let y = top; y <= bot; y++) { const v = y - top, hw = v < 4 ? Math.sqrt(Math.max(0, 25 - (4 - v) * (4 - v) * 1.5)) : 5 + (v - 4) * 0.06;
     for (let x = Math.floor(cx - hw); x <= Math.ceil(cx + hw) - 1; x++) { const u = (x + 0.5 - cx) / hw; let t = 3 + (u > 0.55 ? 1 : u < -0.5 ? -1 : 0); if (u > 0.8) t = 5; if (v < 4 && u > -0.5) t += v < 2 ? 2 : 1; if (y === bot) t = 1; img.px(x, y, BAS[cl(t, 0, 7)]); } }
   for (let x = 39; x < 50; x++) { const u = (x + 0.5 - cx) / 5.4; img.px(x, 11, I[u > 0.5 ? 4 : u < -0.5 ? 2 : 3]); img.px(x, 12, I[u > 0.5 ? 3 : 1]); }
   rivet(img, 45, 11);
-  for (const [y, w] of [[15, 3], [17, 4], [19, 2]]) { hl(img, 39, y, w, BAS[6]); hl(img, 39, y + 1, w - 1, DP[1]); }
-  scree(img, 30, KY + 1, 10, 3, { seed: 5, cs: 3 }); };
+  for (const [x, y, c] of [[39, 16, 6], [40, 16, 6], [41, 17, 6], [42, 17, 5], [39, 17, 1], [40, 17, 1], [41, 18, 1]]) img.px(x, y, BAS[c]);
+  scree(img, 36, 24, 5, 3, { seed: 5, cs: 3 }); };
 
 // ---------------------------------------------------------------- banner_rod_bracket (40 x 24)
 // A forged bracket for a banner rod, drawn in profile as a sign bracket is: a wall plate on two spikes, the arm out from it on a scrolled stay,
@@ -74,7 +78,7 @@ const rodBracket = (img) => { rc(img, 1, 3, 5, 18, I[2]); vl(img, 5, 3, 18, I[3]
 
 export const ITEMS = [
   ex('ex_gate_passage_frame', 'A gate passage frame: a round arch of long-and-short rock-faced basalt voussoirs with the horns cut in its keystone, on cyclopean imposts and monolith prism jambs scored by cart hubs (opening 44 x 72)', 'floor', 66, 86, gateFrame),
-  ex('ex_cyclopean_coping_end', 'The end of a cyclopean wall: two capstones on its head, the end one cut back on a slant, an iron cramp leaded into their joint', 'wall', 46, 32, copingEnd),
+  ex('ex_cyclopean_coping_end', 'The end of a cyclopean wall\'s coping: two saddleback capstones ending in a sloped kneeler, an iron cramp leaded across their joint', 'wall', 46, 20, copingEnd),
   ex('ex_spiked_coping', 'Spiked coping: basalt saddleback coping set with forged spikes in lead collars, every other one forked into the horns, rust run down', 'wall', 64, 22, spikedCoping),
   ex('ex_kerb_bollard', 'Kerb and guard-stone at a turn: long cyclopean kerb stones and a domed basalt guard-stone hooped in iron, scored by wheel hubs', 'floor', 52, 24, kerbBollard),
   ex('ex_banner_rod_bracket', 'A forged banner-rod bracket in profile: wall plate, arm on a scrolled stay, a cradle holding the square rod\'s end, the horns curled up at the tip', 'wall', 40, 24, rodBracket),

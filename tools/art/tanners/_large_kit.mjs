@@ -151,7 +151,7 @@ export function skein(img, cx, y, len, w, R, b, o = {}) { const tw = o.twist ?? 
     for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw), band = (((x - cx) * dir + j * 0.75 + 50) % tw) / tw; let t = b + (u > 0.7 ? 1 : u < 0.25 ? -1 : 0);
       if (band < 0.32) t -= 1; else if (band > 0.75 && u > 0.3) t += 1; if (j === 0) t += 1; if (rem < 2) t -= 1;
       img.px(x, y + j, idx(R, t)); } }
-  if (o.tie) { const ty = y + Math.round(len * 0.18); for (let x = Math.round(cx - w / 2); x < Math.round(cx + w / 2); x++) img.px(x, ty, x > cx ? o.tie[1] : o.tie[0]); }
+  if (o.tie) { const ty = y + 2; for (let x = Math.round(cx - w / 2); x < Math.round(cx + w / 2); x++) img.px(x, ty, x > cx ? o.tie[1] : o.tie[0]); }
 }
 // a roll of finished leather seen end-on: a spiral of the hide's edge, the flesh side pale, a cord round it
 export function roll(img, cx, cy, r, R, b, o = {}) { for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {

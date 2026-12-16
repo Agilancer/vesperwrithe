@@ -120,10 +120,14 @@ export function weed(T, x0, x1, y, len = 8, o = {}) { const sd = o.seed ?? 4, de
   for (let x = x0; x < x1; x++) { if (pn(x, 4, sd) < 1 - dens) continue; const L = Math.round(2 + (len - 2) * pn(x, 8, sd + 1) * (0.6 + 0.4 * hash(x, 0, sd))); const R = hash(x >> 1, 1, sd) > 0.45 ? Lf : Gr, b = R === Lf ? 2.4 : 2;
     for (let j = 0; j < L; j++) { const xx = x + (j > 4 && hash(x, 3, sd) > 0.6 ? 1 : 0); if (!T.a(xx, y + j) && !o.free) continue; T.px(xx, y + j, at(R, b - (j > L * 0.6 ? 1 : 0) + (j === 0 ? 0.5 : 0))); }
     if (L > 6 && hash(x, 5, sd) > 0.75) { T.px(x, y + L - 2, Sl[2]); T.px(x + 1, y + L - 2, Sl[1]); } } }
-// barnacles: 2..4 px clusters (a lit cap and a dark mouth), thicker near the tide line at y0, thinning downward
-export function barnacles(T, x0, x1, y0, y1, o = {}) { const sd = o.seed ?? 6, dens = (o.dens ?? 0.35) * 0.7;
-  for (let y = y0; y < y1; y += 3) for (let x = x0; x < x1; x += 4) { const q = (y - y0) / Math.max(1, y1 - y0); if (hash(x, y, sd) > dens * (1 - q) * (1 - q) * (0.5 + pn(x, 16, sd + 5))) continue; const xx = x + Math.floor(hash(x, y, sd + 1) * 2); if (!T.a(xx, y) || !T.a(xx + 1, y + 1)) continue;
-    const big = hash(x, y, sd + 2) > 0.6, lt = hash(x, y, sd + 4) > 0.5; T.px(xx, y, Bn[0]); T.px(xx + 1, y, lt ? Bn[1] : Bn[0]); T.px(xx, y + 1, Sl[0]); T.px(xx + 1, y + 1, Sl[1]); if (big) { T.px(xx + 2, y, Bn[1]); T.px(xx + 2, y + 1, Bn[0]); } } }
+// barnacles: 2..4 px clusters (a lit cap and a dark mouth) set only in the joints, laps and checks of what is painted (a pixel darker than its neighbours
+// across), thicker near the tide line at y0 and thinning downward; the faces between stay clean
+const LUM = (c) => (c >>> 24) ? 0.3 * (c & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * ((c >> 16) & 255) : 999;
+export function barnacles(T, x0, x1, y0, y1, o = {}) { const sd = o.seed ?? 6, dens = Math.min(1, (o.dens ?? 0.35) * 1.6);
+  const joint = (x, y) => { const c = LUM(T.get(x, y)); if (c > 900) return false; return c + 12 < Math.min(LUM(T.get(x, y - 2)), LUM(T.get(x, y + 2))) || c + 12 < Math.min(LUM(T.get(x - 2, y)), LUM(T.get(x + 2, y))); };
+  const out = []; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x += 2) { const q = (y - y0) / Math.max(1, y1 - y0); if (hash(x >> 1, y, sd) > dens * (1 - q) * (1 - q) * (0.4 + pn(x, 16, sd + 5)) * 0.5) continue; if (!joint(x, y)) continue; out.push([x, y, Math.floor(hash(x, y, sd + 2) * 3)]); }
+  for (const [x, y, k] of out) { const P = k === 0 ? [[0, -1, Bn[0]], [1, -1, Bn[1]], [0, 0, Sl[0]]] : k === 1 ? [[-1, -1, Bn[0]], [0, -1, Bn[1]], [1, -1, Bn[0]], [0, 0, Sl[0]]] : [[0, -1, Bn[1]], [1, -1, Bn[0]], [0, 0, Sl[0]], [1, 0, Sl[1]]];
+    for (const [dx, dy, c] of P) if (T.a(x + dx, y + dy)) T.px(x + dx, y + dy, c); } }
 // a level tide line across a painted face: a thin salt-pale line at y with a slime-dark band under it (only over what is painted)
 export function tideLine(T, x0, x1, y, o = {}) { const band = o.band ?? 5; for (let x = x0; x < x1; x++) { if (T.a(x, y)) T.px(x, y, o.salt ?? Bn[0]); for (let j = 1; j <= band; j++) { const c = T.get(x, y + j); if (c >>> 24) T.px(x, y + j, lit(c, -1)); } } }
 // green the slime zone of a face between y0 and y1: each colour pushed toward the flesh/leaf greens by its value
@@ -249,3 +253,34 @@ export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); if (
   let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
   if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
   return f.length ? { img: out, flames: f } : out; }
+
+// ---- THE GREAT WHEEL: one design wherever it is drawn (wb_sluice_wheel, par_sluice_house, par_sil_wheel_rim) ----------------------------------------------------------
+// a lifting wheel: twelve tarred oak spokes from a hooped nave with its ratchet ring, twelve felloes under a grooved iron tyre; the endless hauling chain lies in
+// the groove over the top and hangs from both sides; the chain drum on the axle behind winds the gate chains. Proportions are fractions of the tyre's radius R.
+export const GW = { n: 12, hub: 0.15, rat: 0.22, drum: 0.3, fel: 0.105, ty: 0.045, sw0: 0.07, sw1: 0.045, teeth: 24 };
+export const gwAng = (i) => (i + 0.25) / GW.n * Math.PI * 2;
+export const gwR = (R) => { const ty = Math.max(4, Math.round(R * GW.ty)), fe = Math.round(R * GW.fel); return { ty, fe, rIn: R - ty - fe, hub: Math.round(R * GW.hub), rat: Math.round(R * GW.rat), drum: Math.round(R * GW.drum) }; };
+// the drum behind the wheel (seen end on): a tarred barrel under an iron flange with dark bolts; returns the x where the gate chains leave it (its left side)
+export function gwDrum(T, cx, cy, R, o = {}) { const { drum: r } = gwR(R), clipY = o.clipY ?? 1e9;
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r || cy + y >= clipY) continue; const u = (x - y) / r; T.px(cx + x, cy + y, d > r - 3 ? at(Ir, 1 + (u > 0.9 && d > r - 1 ? 1 : 0)) : at(Bk, 1 + (u > 0.6 ? 0.6 : u < -0.6 ? -0.6 : 0) + ((Math.round(d) % 7) === 0 ? -0.6 : 0))); }
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, x = Math.round(cx + Math.cos(a) * (r - 1.5)), y = Math.round(cy + Math.sin(a) * (r - 1.5)); if (y < clipY) { T.px(x, y, Ir[2]); T.px(x - 1, y, Ir[0]); } }
+  return cx - r + 3; }
+// the wheel in front of it: spokes, felloes, the grooved tyre with the chain in its upper half and the moon on its rim (its only light), the nave, the ratchet, the pawl
+export function gwWheel(T, cx, cy, R, o = {}) { const { ty, fe, rIn, hub, rat } = gwR(R), clipY = o.clipY ?? 1e9, P = (x, y, c) => { if (y < clipY) T.px(x, y, c); }, sh = o.shift ?? 0, A = (Rm, t) => at(Rm, t + sh);
+  for (let i = 0; i < GW.n; i++) { const a = gwAng(i), ca = Math.cos(a), sa = Math.sin(a), sg = (-sa - ca) > 0 ? 1 : -1, w0 = Math.max(4, R * GW.sw0), w1 = Math.max(3, R * GW.sw1);
+    for (let r = rat - 2; r < rIn + 2; r += 0.5) { const w = w0 + (w1 - w0) * (r - rat) / (rIn - rat); for (let k = -w / 2; k <= w / 2; k += 0.5) { const e = sg * k / (w / 2); P(cx + ca * r - sa * k, cy + sa * r + ca * k, e > 0.55 ? A(Wd, 2) : e < -0.55 ? Bk[0] : A(Wd, 1)); } } }
+  for (let y = Math.floor(cy - R - 1); y <= cy + R + 1; y++) for (let x = Math.floor(cx - R - 1); x <= cx + R + 1; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > R || d < rIn) continue;
+    const ang = Math.atan2(y + 0.5 - cy, x + 0.5 - cx), u = Math.cos(ang) - Math.sin(ang), sf = (((ang + Math.PI) / (Math.PI * 2)) * 12) % 1; let c;
+    if (d >= R - ty) { const j = R - d; if (j < 1) c = u > 1.15 ? Ir[5] : u > 0.55 ? Ir[4] : u > 0.1 ? Ir[2] : Ir[1]; else if (j < 2) c = u > 0.8 ? Ir[2] : Ir[1]; else if (j < ty - 1.2) { if (o.chain !== false && y + 0.5 < cy + 1) { const lk = Math.floor(((ang + Math.PI) * (R - 3)) / 3); c = (lk & 1) ? Ir[2] : Ir[1]; if (j > ty - 2 && !(lk & 1)) c = Dp[0]; } else c = Dp[0]; } else c = Ir[1]; }
+    else { let t = 1.1 + (d < rIn + 1.5 ? (u < -0.5 ? 0.9 : -0.7) : 0) + (d > R - ty - 1.5 ? -0.8 : 0); if (K_vn(x / 7, y / 7) > 0.78) t -= 0.5; c = (sf < 0.012 || sf > 0.988) ? Bk[0] : A(Wd, Math.min(2, t)); }
+    P(x, y, c); }
+  for (let s = 0; s < 12; s++) for (const f of [0.1, 0.9]) { const a = (s + f) / 12 * Math.PI * 2 - Math.PI, r = R - ty - fe / 2, x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r); P(x, y, Ir[2]); P(x + 1, y, Ir[1]); P(x, y + 1, Ir[0]); }
+  for (let y = -rat; y <= rat; y++) for (let x = -rat; x <= rat; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > rat) continue; const ang = Math.atan2(y + 0.5, x + 0.5), u = (x - y) / rat; let c = null;
+    if (d > hub) { const f = (((ang + Math.PI) / (Math.PI * 2)) * GW.teeth) % 1; if (d <= hub + 1 + (rat - hub - 1) * f) c = f > 0.8 ? Ir[2] : Ir[1]; }
+    else if (d > hub - 2 || (d > hub * 0.55 && d < hub * 0.55 + 1.5)) c = u > 0.5 ? Ir[2] : Ir[1]; else if (Math.abs(x + 0.5) < hub * 0.28 && Math.abs(y + 0.5) < hub * 0.28) c = u > 0.2 ? Ir[2] : Ir[1]; else c = A(Bk, 1.4 + (u > 0.4 ? 0.6 : u < -0.4 ? -0.6 : 0));
+    if (c) P(cx + x, cy + y, c); }
+  if (o.pawl !== false) { const px = Math.round(cx + rat * 0.95), py = Math.round(cy - rat * 1.3), ta = -Math.PI * 0.32, tx = cx + Math.cos(ta) * (rat - 1), tyy = cy + Math.sin(ta) * (rat - 1), n = Math.ceil(Math.hypot(tx - px, tyy - py));
+    for (let i = 0; i <= n; i++) { const x = Math.round(px + (tx - px) * i / n), y = Math.round(py + (tyy - py) * i / n); P(x, y, Ir[2]); P(x + 1, y, Ir[1]); }
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) P(px + x, py + y, Math.abs(x) + Math.abs(y) < 2 ? Ir[2] : Ir[1]); P(px, py, Ir[0]); } }
+const K_vn = (x, y) => vnoise(x, y, 3);
+

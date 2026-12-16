@@ -10,12 +10,14 @@ import { D, H, cl, BN, LF, GR, FS, WT, MS, MO, TAR, CL, IR, RU, EA, DT, DP, BK, 
 const LM = E.limeH;
 
 // ---- the tide line: a level salt crust line, the wet stain under it in a ragged band with a slime lip, runs dripping lower
-const tideLine = (img) => { const W = 48, y0 = 3;
-  for (let x = 0; x < W; x++) { const e = Math.min(x, W - 1 - x), n = H(x >> 2, 1, 4) * 0.6 + H((x + 2) >> 3, 2, 4) * 0.4, d = Math.round(2 + n * 7) - (e < 4 ? 4 - e : 0);
-    if (e > 0 || H(x, 3, 1) > 0.5) { img.px(x, y0, H(x >> 1, 5, 2) > 0.72 ? BN[2] : BN[1]); if (H(x >> 2, 6, 2) > 0.4 && e > 1) img.px(x, y0 - 1, BN[1]); }
-    if (e > 1) img.px(x, y0 + 1, H(x >> 2, 8, 3) > 0.5 ? FS[1] : LF[2]); for (let j = 2; j <= d; j++) img.px(x, y0 + j, j < 3 ? LF[2] : (H(x >> 1, j >> 1, 9) > 0.78 && j < d ? FS[1] : LF[1])); }
-  for (const [x, l] of [[6, 8], [14, 4], [23, 9], [33, 6], [40, 8]]) { const st = 3 + Math.round((H(x >> 2, 1, 4) * 0.6 + H((x + 2) >> 3, 2, 4) * 0.4) * 7); for (let j = 0; j < l; j++) { img.px(x, y0 + st + j, LF[1]); if (j < l - 3) img.px(x + 1, y0 + st + j, LF[1]); } }
-  for (const [x, y, w] of [[8, 0, 2], [26, 1, 3], [35, 0, 2]]) { hl(img, x, y, w, BN[1]); } };
+const tideLine = (img) => { const W = 48, y0 = 4;
+  // wet streaks hanging from the level of the flood, a step darker than the wall, broken, 1 or 2 px wide, the odd one slimed at its root
+  for (let x = 1; x < W - 1; x += 2) { const r = H(x >> 1, 3, 4); if (r < 0.28) continue; const l = 2 + Math.floor(H(x, 5, 4) * 8) - (Math.min(x, W - 1 - x) < 5 ? 3 : 0), w = H(x, 6, 4) > 0.55 ? 2 : 1, gap = 1 + Math.floor(H(x, 7, 4) * Math.max(1, l - 1));
+    for (let j = 0; j < l; j++) { if (j === gap && l > 4) continue; for (let i = 0; i < w; i++) img.px(x + i, y0 + 1 + j, j < 2 && H(x, 9, 4) > 0.8 ? LF[1] : j < l - 1 ? ST[1] : TAR[1]); } }
+  // salt along the line itself, in clusters of 3..6 px with gaps between, lit on their tops
+  let x = 1 + Math.floor(H(1, 2, 3) * 2); for (let k = 0; x < W - 3; k++) { const w = 3 + Math.floor(H(k, 1, 3) * 4); for (let i = 0; i < w && x + i < W - 1; i++) { const e = i === 0 || i === w - 1, up = !e && H(k, i, 5) > 0.55;
+      img.px(x + i, y0, e ? BN[0] : BN[1]); if (up) img.px(x + i, y0 - 1, i > w / 2 ? BN[2] : BN[1]); if (!e && H(k, i, 6) > 0.6) img.px(x + i, y0 + 1, BN[0]); }
+    x += w + 2 + Math.floor(H(k, 3, 3) * 4); } };
 // ---- a weed beard: a slimed root band, then ribbons of wrack hanging, the longest with a lit edge and a bladder or two
 const weedBeard = (img) => { for (let x = 1; x < 31; x++) { img.px(x, 0, FS[1]); img.px(x, 1, LF[2]); img.px(x, 2, x % 5 === 0 ? FS[1] : LF[1]); }
   weed(img, 1, 31, 3, 18, { seed: 4, gap: 0.12 });
@@ -24,10 +26,12 @@ const weedBeard = (img) => { for (let x = 1; x < 31; x++) { img.px(x, 0, FS[1]);
 
 // ---- barnacle crust: a wet dark patch crowded with barnacles, a knot of blue-black mussels in it
 const barnacleCrust = (img) => { const W = 28, Hh = 16;
-  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const u = (x + 0.5 - W / 2) / (W / 2), v = (y + 0.5 - Hh / 2) / (Hh / 2), r = Math.hypot(u, v * 0.95) / (0.82 + 0.25 * H(Math.round(Math.atan2(v, u) * 3), 1, 5)); if (r < 1) img.px(x, y, r > 0.8 ? LF[1] : LF[2]); }
-  barnacles(img, 2, 2, 24, 12, { seed: 7, n: 7 });
-  for (const [x, y, f] of [[15, 7, 0], [18, 8, 1], [16, 10, 0], [20, 6, 1]]) { rc(img, x, y, 4, 2, WT[1]); hl(img, x + (f ? 0 : 1), y, 3, WT[3]); img.px(x + (f ? 3 : 0), y + 1, BK[0]); hl(img, x, y + 2, 4, BK[0]); } };
-
+  // the wet ground of it: three lumps run together, ragged at the edge (no rim), darker where the water lies longest
+  const lumps = [[9, 9, 7.5, 5.5], [17, 7, 7, 5.5], [22, 10, 4.5, 3.5], [5, 11, 3.5, 3]];
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { let m = 0; for (const [cx, cy, rx, ry] of lumps) { const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry); m = Math.max(m, 1 - d); }
+    const rag = H(x >> 1, y >> 1, 4) * 0.22; if (m > rag) img.px(x, y, m > 0.45 && H(x >> 2, y >> 1, 6) > 0.35 ? LF[1] : LF[2]); }
+  barnacles(img, 1, 1, 26, 13, { seed: 7, n: 7, free: false });
+  for (const [x, y] of [[0, 3], [25, 2], [26, 13]]) { rc(img, x, y, 2, 1, BN[1]); img.px(x + 1, y, BN[2]); img.px(x, y + 1, BN[0]); }
 // ---- salt bloom: a hairline crack, salt crust feathering out of it in clumps (2 and 3 px), the crust lit on its upper edges
 const saltBloom = (img) => { const pts = [[1, 11], [6, 10], [11, 12], [16, 11], [21, 9], [25, 10]], cy = (x) => { for (let i = 0; i + 1 < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; if (x >= x0 && x <= x1) return Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); } return 10; };
   const blob = (bx, by, r) => { for (let y = Math.floor(by - r); y <= Math.ceil(by + r); y++) for (let x = Math.floor(bx - r); x <= Math.ceil(bx + r); x++) { const dx = x - bx, dy = y - by; if (dx * dx + dy * dy > r * r + 0.3) continue; const l = (dx - dy * 1.3) / r; img.px(x, y, l > 0.9 ? BN[2] : l > -0.5 ? BN[1] : BN[0]); } };

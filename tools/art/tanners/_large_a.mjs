@@ -64,10 +64,10 @@ const fleshingBeam = () => mk(156, 80, (img) => {
   pts.push([86, F - 40.5], [88.5, F - 39.5], [90.5, F - 37], [91.5, F - 33], [92, F - 27], [93.5, F - 21], [95, F - 16], [94, F - 13], [91, F - 13], [90, F - 9], [91, F - 4], [89, F - 2], [87, F - 4], [87, F - 10], [85, F - 15],
     [81, F - 17], [77, F - 16], [73, F - 18], [70, F - 15], [69, F - 8], [67, F - 5], [65, F - 7], [66, F - 14], [64, F - 17], [60, F - 15], [56, F - 16], [53, F - 18]);
   const fold = (x) => Math.sin(x * 0.7 + 0.8);
-  const msk = hide(fg, pts, FC, 3, { seed: 2, veins: 4, mottle: false, tone: (x, y) => { const top = cy(x) - 6.5, f = fold(x); if (x < 88 && y < top + 1) return 1; if (x < 88 && y < cy(x) + 2) return 0; if (x < 88 && y < cy(x) + 5) return -1;
+  const msk = hide(fg, pts, FC, 2, { seed: 2, veins: 4, mottle: false, tone: (x, y) => { const top = cy(x) - 6.5, f = fold(x); if (x < 88 && y < top + 1) return 1; if (x < 88 && y < cy(x) + 2) return 0; if (x < 88 && y < cy(x) + 5) return -1;
     if (x >= 86 && y < F - 37) return x > 88 ? 0 : 1; if ((x >= 87 && x <= 91 && y > F - 13) || (x >= 65 && x <= 70 && y > F - 15)) return y > F - 4 ? -1 : 0; return (f > 0.45 ? 0 : f < -0.45 ? -2 : -1) + (x > 91 ? 1 : 0); } });
   for (let y = 0; y < fg.h; y++) for (let x = 0; x < 70; x++) if (msk.get(x, y) && x < 64 + Math.round(2 * Math.sin(y * 0.5)) && !(x >= 65 && y > F - 15)) shift(fg, x, y, -1);   // unscraped: darker, still fleshy
-  for (const [x0, len] of [[66, 8], [75, 7]]) for (let s = 0; s < len; s++) { const x = x0 + s; fg.px(x, Math.round(cy(x) - 5), FC[4]); }                // knife strokes down the beam
+  for (const [x0, len] of [[66, 8], [75, 7]]) for (let s = 0; s < len; s++) { const x = x0 + s; fg.px(x, Math.round(cy(x) - 5), FC[3]); }                // knife strokes down the beam
   for (const [x, y] of [[57, F - 22], [58, F - 22], [61, F - 24], [62, F - 24], [59, F - 17], [60, F - 17], [60, F - 16]]) fg.px(x, y, MP[1]);       // flesh left on
   for (let x = 47; x < 96; x++) for (let y = F - 30; y < F; y++) if (msk.get(x, y) && !msk.get(x, y + 1)) { fg.px(x, y, FC[1]); }                    // the hide's thick edge
   // fleshings and hair under the beam (glue-stock): dull pink-brown lumps and dark hanks
@@ -77,7 +77,7 @@ const fleshingBeam = () => mk(156, 80, (img) => {
   // a heap of limed pelts waiting for the beam, folded over one another on two battens: the folded edges as dark creases, a shank hanging
   for (const x of [121, 143]) box(fg, x, F - 2, 5, 3, WD, 1, { hi: 1 });
   const heap = [[117, F - 2], [118, F - 6], [121, F - 9], [125, F - 10], [128, F - 13], [134, F - 14], [139, F - 12], [143, F - 11], [147, F - 8], [149, F - 5], [148, F - 2]];
-  const hm = hide(fg, heap, GB, 2, { seed: 7, mottle: false, tone: (x, y) => (y < F - 11 ? 1 : 0) + (x > 144 ? 1 : 0) + (y > F - 4 ? -1 : 0) });
+  const hm = hide(fg, heap, GB, 1, { seed: 7, mottle: false, tone: (x, y) => (y < F - 11 ? 1 : 0) + (x > 144 ? 1 : 0) + (y > F - 4 ? -1 : 0) });
   for (const [x0, y0, len, d] of [[120, F - 6, 9, 0], [133, F - 5, 11, 1], [126, F - 9, 8, -1], [138, F - 10, 7, 1], [129, F - 12, 5, 0]]) for (let i = 0; i < len; i++) { const x = x0 + i, y = y0 + Math.round(Math.sin(i / len * Math.PI) * d); if (hm.get(x, y) && hm.get(x, y - 1)) { fg.px(x, y, GB[0]); fg.px(x, y - 1, GB[3]); } }
   hide(fg, [[116, F - 7], [119, F - 6], [119, F - 2], [117, F], [115, F - 2]], GB, 1, { mottle: false });
   overlay(img, fg);
@@ -98,12 +98,14 @@ const tanningPits = () => mk(230, 74, (img) => {
   // three wet hides hung over a pole laid on the two piers of the handler pit, going down into the liquor
   const fg = layer(img);
   pole(fg, 70, back - 6.5, 138, back - 6.5, 3, WD, 3, { grain: true, cap: true });
-  // each hide hangs by its two foreshanks tied with cord to the pole, the neck sagging between them; heavy and wet, darker where it was dipped
-  const tied = (x0, w, R, b, s, drop) => { const y0 = back - 5, lx = x0 + 2, rx = x0 + w - 2, ty = y0 + 3, mid = x0 + w / 2;
-    rope(fg, lx, y0 - 2, lx, ty, WE, 3); rope(fg, rx, y0 - 2, rx, ty, WE, 2);
-    const pts = [[lx - 1, ty], [lx + 1, ty], [lx + 2, ty + 2], [mid - 2, ty + 4 + drop], [mid + 2, ty + 4 + drop], [rx - 2, ty + 2], [rx - 1, ty], [rx + 1, ty], [rx + 1, ty + 4], [x0 + w + 2, ty + 9], [x0 + w + 1, top - 1], [x0 - 1, top - 1], [x0 - 2, ty + 10], [lx - 2, ty + 4]];
-    hide(fg, pts, R, b, { seed: s, mottle: false, veins: 2, tone: (x, y) => { const f = Math.sin(x * 0.8 + s * 2); return (y > top - 7 ? -1 : 0) + (f > 0.55 ? 1 : f < -0.6 ? -1 : 0); } }); };
-  tied(80, 16, FC, 3, 1, 1); tied(99, 14, LE, 4, 2, 2); tied(116, 15, FC, 2, 3, 0);
+  // two hides thrown over the pole lengthwise to drain, spine along the pole: the fold over it lit, the belly edge curving up between the
+  // fore and hind shanks that hang down into the liquor; tanned brown in front, a red-brown one behind it. Drips off the belly
+  const draped = (x0, x1, R, b, s, yb) => { const y0 = back - 8, yl = top - 1, xm = (x0 + x1) / 2;
+    const pts = [[x0 + 1, y0], [x1 - 1, y0], [x1 + 1, y0 + 3], [x1 + 2, yl - 4], [x1 + 1, yl], [x1 - 4, yl], [x1 - 6, yb + 3], [x1 - 9, yb + 1], [xm + 3, yb], [xm - 3, yb + 1],
+      [x0 + 9, yb + 1], [x0 + 6, yb + 3], [x0 + 5, yl], [x0, yl], [x0 - 2, yl - 3], [x0 - 1, y0 + 3]];
+    hide(fg, pts, R, b, { seed: s, mottle: true, veins: 2, tone: (x, y) => (y < y0 + 2 ? 1 : y === y0 + 2 ? -1 : 0) + (y > yb + 4 ? -1 : 0) + (x > x1 - 3 && y > y0 + 2 ? 1 : 0) });
+    for (const [dx, l] of [[xm - 1, 3], [xm + 6, 2]]) for (let j = 1; j <= l; j++) fg.px(Math.round(dx), yb + 1 + j + (dx > xm ? 0 : 1), j === l ? WD[2] : T(R, b - 1)); };
+  draped(101, 131, LE, 3, 2, back + 6); draped(76, 108, BT, 3, 1, back + 8);
   overlay(img, fg);
   // the liquors' level surfaces, the sliver seen over the front coping: milky lime with scum, tan liquor round the hides, strong liquor under bark
   const liq = [[BN, 1], [WD, 1], [EA, 1]];
@@ -114,7 +116,7 @@ const tanningPits = () => mk(230, 74, (img) => {
   // the front kerb: rubble under a dressed coping, liquor slopped over it and down the face, lime crust round the lime pit
   rubble(img, 4, top + 5, 200, 9, { seed: 21, ch: 5, sw: 12, b: 2 });
   kerb(img, 3, top, 202, 5, { L: 26, seed: 6, b: 3 });
-  for (const [x, len, R] of [[22, 8, LM], [47, 6, LM], [86, 9, WD], [103, 6, WD], [121, 9, WD], [156, 8, EA], [181, 9, EA]]) run(img, x, top + 1, len, R, { w: 3, d: 0, seed: x });
+  for (const [x, R] of [[24, LM], [92, WD], [118, WD], [164, EA]]) soak(img, x, top + 7, 7, 2.5, R, 0, x, 0.45);
   crust(img, 34, top + 8, 10, 3, 5, LM, 1);
   const f2 = layer(img);
   // a cleated plank laid across the lime pit from the end pier to the next
@@ -134,5 +136,5 @@ const tanningPits = () => mk(230, 74, (img) => {
 
 export const ITEMS = [
   lg('lg_fleshing_beam', 'The fleshing beam: an oak half-log at 30 degrees on a splayed trestle (head 38 over the floor) with a big limed hide thrown over it, scraped pale at the top and still fleshy below; the two-handled knife on two pins and a leather apron on the terrace wall behind (mixed rubble, dressed coping, weep-holes bleeding madder and woad), fleshings and hair under the beam, a leather bucket of lime-water, a stack of folded pelts', 'floor', fleshingBeam),
-  lg('lg_tanning_pits', 'Three stone-lined tanning pits in one dressed kerb (coping 14 over the floor), their wet back lining ringed with the level tide marks of each liquor: milky lime under a cleated plank, a handler pit with three wet hides hung over a pole on its piers, strong liquor under a crust of spent bark with the pole-hook leant in it; an iron-banded oak liquor pump at the end draws through a lead pipe, a bucket hung under its spout', 'floor', tanningPits),
+  lg('lg_tanning_pits', 'Three stone-lined tanning pits in one dressed kerb (coping 14 over the floor), their wet back lining ringed with the level tide marks of each liquor: milky lime under a cleated plank, a handler pit with two wet hides thrown lengthwise over a pole on its piers to drain, strong liquor under a crust of spent bark with the pole-hook leant in it; an iron-banded oak liquor pump at the end draws through a lead pipe, a bucket hung under its spout', 'floor', tanningPits),
 ];

@@ -2,7 +2,7 @@
 // its load the way it would: a salvaged mast stepped in stone under a bolster, a worm-eaten pile under a sole plate, a cast-iron quay column on
 // a bollard foot, a stone pier with a timber fender pile strapped to its face. Fire is never baked in: lights carry `flames`.
 import { D, H, cl, idx, cylTone, BN, LF, GR, FS, WT, TAR, BLE, CL, IR, RU, RB, RG, ST, BZ, FL, BK, DT, EA, hl, vl, rc, over, line, timber, pole, spar,
-  strap, bolt, weep, quay, cramp, weed, barnacles, tideGreen, silt, shipLantern, chain, rope, lash } from './_extras_kit.mjs';
+  strap, bolt, weep, quay, cramp, crampJoints, fender, weed, barnacles, tideGreen, silt, shipLantern, chain, rope, lash } from './_extras_kit.mjs';
 
 // a round upright of ramp R, w wide, from height h0 to h1 (Y maps heights), shaded across its width; o.sheen puts the wet-tar moon line on it
 function round(img, Y, x, w, h0, h1, R, b, o = {}) { const seed = o.seed ?? 1;
@@ -11,10 +11,11 @@ function round(img, Y, x, w, h0, h1, R, b, o = {}) { const seed = o.seed ?? 1;
 // a band round a round upright, 1 px proud each side, lit east and on its top row
 function band(img, Y, x, w, h, hh, R, b) { for (let j = 0; j < hh; j++) for (let i = -1; i <= w; i++) { const u = (i + 1.5) / (w + 2); img.px(x + i, Y(h + j), idx(R, b + cylTone(u) + (j === hh - 1 ? 1 : j === 0 ? -1 : 0))); } }
 
-// ---- a ship's lower mast stepped as a column: a stone step with oak wedges driven round the heel, three wooden sail hoops slid down to rest
+// ---- a ship's lower mast stepped as a column: an iron-strapped oak step (the keelson block it came out of) with oak wedges driven round the heel, three wooden sail hoops slid down to rest
 // on them, iron mast bands, the hounds' cheeks and a crosstree near the head, and a bolster across the masthead carrying the floor above.
 const mastColumn = (img) => { const W = 22, HH = 128, Y = (h) => HH - 1 - h, mx = 4, mw = 14;
-  quay(img, 0, Y(7), W, 8, { ch: 8, bw: 22, seed: 4 }); tideGreen(img, 0, Y(5), W, 6);
+  timber(img, 0, Y(7), W, 8, TAR, 2, { seed: 6, checks: 2 });
+  for (const sx of [1, W - 4]) { strap(img, sx, Y(7), 3, 8, { b: 2 }); img.px(sx + 1, Y(5), IR[5]); img.px(sx + 1, Y(4), IR[1]); img.px(sx + 1, Y(2), IR[5]); img.px(sx + 1, Y(1), IR[1]); }
   round(img, Y, mx, mw, 8, 117, TAR, 2, { seed: 3, sheen: true });
   // the wedges round the heel
   for (let i = -2; i < mw + 2; i++) { const k = (i + 2) % 4; img.px(mx + i, Y(10), k === 3 ? TAR[0] : idx(BLE, 1 + (i > mw / 2 ? 1 : 0))); img.px(mx + i, Y(9), k === 3 ? TAR[0] : BLE[0]); img.px(mx + i, Y(8), TAR[0]); }
@@ -28,7 +29,7 @@ const mastColumn = (img) => { const W = 22, HH = 128, Y = (h) => HH - 1 - h, mx 
   timber(img, 0, Y(112), W, 4, TAR, 3, { seed: 7, checks: 1 }); bolt(img, 2, Y(110)); bolt(img, W - 4, Y(110));
   timber(img, 0, Y(127), W, 10, TAR, 3, { seed: 9, checks: 2 }); hl(img, mx, Y(117), mw, TAR[0]);
   for (const x of [0, W - 1]) { img.px(x, Y(118), TAR[0]); } strap(img, 3, Y(124), 16, 3, { b: 2, bp: 6 });
-  barnacles(img, 0, Y(5), W, 5, { seed: 3, n: 2, dim: true }); };
+};
 
 // ---- a timber pile as a column: tarred, the worm has eaten its waist thin at the old water line, barnacles below, weed at the line, iron dogs
 // driven in where a brace once was, the head bleached and split under a sole plate bolted down with a strap; silt heaped at its foot.
@@ -66,13 +67,13 @@ const ironColumn = (img) => { const W = 26, HH = 126, Y = (h) => HH - 1 - h, cx 
   rc(img, cx - 1, Y(84), 3, 3, IR[2]); img.px(cx + 1, Y(84), IR[4]);
   for (let y = Y(82); y < Y(70); y++) for (let x = cx - 6; x <= cx + 6; x++) { const dx = x + 0.5 - (cx + 0.5), dy = y + 0.5 - (Y(76) + 0.5), r = Math.hypot(dx, dy); if (r >= 3.4 && r < 5.5) { const lit = dx - dy; img.px(x, y, r < 4.4 ? (lit > 2 ? IR[3] : lit > -2 ? IR[2] : IR[1]) : (lit > 3 ? IR[4] : lit > -1 ? IR[3] : WT[0])); } }
   weep(img, cx + 2, Y(81), 9); weep(img, cx - 4, Y(57), 7); weep(img, cx + 5, Y(13), 8);
-  tideGreen(img, 0, Y(7), W, 8); barnacles(img, 2, Y(7), 22, 6, { seed: 2, n: 2, dim: true }); };
+  for (const bx of [3, 20]) { rc(img, bx, Y(1), 3, 2, IR[3]); hl(img, bx, Y(1), 3, IR[4]); } };
 
 // ---- a fendered stone pier: ashlar on a plinth under an impost stone; a heavy timber fender pile strapped to its face with three iron bands,
-// chafed bright where hulls bear on it, barnacled low, a rope fender on it; tide-green under the line.
+// chafed bright where hulls bear on it, a rope fender on it; iron dog-bone cramps tie the ashlar across its joints.
 const fenderedPier = (img) => { const W = 38, HH = 126, Y = (h) => HH - 1 - h;
-  quay(img, 0, Y(9), W, 10, { ch: 10, bw: 19, seed: 2 });
-  quay(img, 4, Y(117), 30, 108, { ch: 12, bw: 16, seed: 6 });
+  const pj0 = quay(img, 0, Y(9), W, 10, { ch: 10, bw: 19, seed: 2 });
+  const pj = quay(img, 4, Y(117), 30, 108, { ch: 12, bw: 16, seed: 6 });
   for (let h = 10; h <= 117; h++) img.px(4, Y(h), ST[1]);
   rc(img, 0, Y(125), W, 8, ST[3]); hl(img, 0, Y(125), W, ST[5]); hl(img, 0, Y(124), W, ST[4]); hl(img, 0, Y(118), W, ST[1]); vl(img, W - 1, Y(124), 6, ST[4]); vl(img, 0, Y(124), 6, ST[2]);
   for (const x of [13, 29]) vl(img, x, Y(124), 6, ST[1]); hl(img, 4, Y(117), 30, ST[0]);
@@ -85,8 +86,7 @@ const fenderedPier = (img) => { const W = 38, HH = 126, Y = (h) => HH - 1 - h;
   for (let j = 0; j < 6; j++) { img.px(10, Y(84 - j), RG[2]); img.px(11, Y(84 - j), RG[3]); }
   for (let h = 64; h <= 78; h++) { const v = (h - 64) / 14, hw = 4 - (v < 0.12 || v > 0.88 ? 1 : 0); for (let x = 11 - hw; x < 11 + hw; x++) { const u = (x + 0.5 - (11 - hw)) / (2 * hw), wv = ((x + h) >> 1) % 2 ? -1 : 0; img.px(x, Y(h), idx(RG, 2 + cylTone(u) + wv)); } }
   for (let x = 8; x < 14; x++) img.px(x, Y(71), RG[1]);
-  tideGreen(img, 0, Y(30), W, 31); weed(img, 4, 34, Y(31) + 1, 8, { seed: 9, gap: 0.25 }); for (let x = 4; x < 34; x++) if (img.a(x, Y(31))) img.px(x, Y(31), BN[1]);
-  barnacles(img, fx, Y(29), fw, 26, { seed: 5, n: 4, dim: true }); barnacles(img, 4, Y(22), 16, 18, { seed: 8, n: 2, dim: true }); };
+  crampJoints(img, pj.filter((j) => j[0] < 18 || j[0] > 30), (j, k) => j[3] % 3 === 1); crampJoints(img, pj0, () => true); };
 
 // ---- a ship's lantern on a davit: a swan-necked iron davit post held off the wall by two clamp brackets, a sheave in its head; the lantern hangs
 // on its halyard, which runs back over the sheave and down the post to a cleat (the way it is lowered to trim the wick). Flame 75 over the floor.
@@ -107,39 +107,45 @@ const davitLantern = (img) => { const Hh = 48, px = 4;
   const f = shipLantern(img, 25, 9, { w: 9, gh: 7 });
   return [f]; };
 
-// ---- a tar-barrel beacon on a pole: a tarred pole stepped in a stone socket with oak wedges, two iron stays to ring bolts in the socket stone,
-// an iron cresset at the head (bars and hoops) holding a tar barrel whose top is burnt open and holds embers; tar has run down the pole and the
-// smoke has blackened its head. The flame sits on the barrel.
-const tarBeacon = (img) => { const W = 26, HH = 126, Y = (h) => HH - 1 - h, cx = 13, pw = 6, px = cx - pw / 2;
-  quay(img, 1, Y(9), 24, 10, { ch: 10, bw: 24, seed: 8 }); tideGreen(img, 1, Y(4), 24, 5);
-  round(img, Y, px, pw, 10, 103, TAR, 2, { seed: 2, sheen: true });
-  for (let i = -2; i < pw + 2; i++) { img.px(px + i, Y(10), (i + 2) % 3 === 2 ? TAR[0] : BLE[1 + (i > 2 ? 1 : 0)]); img.px(px + i, Y(11), (i + 2) % 3 === 2 ? TAR[0] : BLE[0]); }
+// ---- a tar-barrel beacon on a pole: a tarred pole stepped between the oak cheeks of a tabernacle on a sole timber, bolted through, two iron
+// stays from ring bolts in the sole; an iron cresset at the head (bars and hoops) holding a tar barrel burnt open at the top, a tongue of
+// flame on the tar in it; tar has run down the pole and the smoke has blackened its head. The game's flame sits on the barrel.
+const tarBeacon = (img) => { const W = 26, HH = 126, Y = (h) => HH - 1 - h, cx = 13, pw = 6, px = cx - pw / 2, T = 95;   // T: the pole's head
+  // the tabernacle: a sole timber, two cheeks clasping the pole's heel, two bolts through, a band round the cheeks' heads
+  timber(img, 1, Y(4), 24, 5, TAR, 2, { seed: 3, checks: 1 });
+  round(img, Y, px, pw, 5, T, TAR, 2, { seed: 2, sheen: true });
+  for (const [x0, sd] of [[px - 5, 4], [px + pw, 7]]) { timber(img, x0, Y(26), 5, 22, TAR, 3, { seed: sd, checks: 1, top: false }); for (let i = 0; i < 5; i++) img.px(x0 + i, Y(26), TAR[i > 2 ? 5 : 4]); }
+  for (const h of [10, 19]) { bolt(img, px - 4, Y(h)); bolt(img, px + pw + 1, Y(h) - 1, { nut: true }); }
+  strap(img, px - 6, Y(24), pw + 12, 3, { b: 2 });
   // soot on the pole's head, tar runs down it
-  for (let h = 88; h <= 103; h++) for (let i = 0; i < pw; i++) if (H(i, h >> 2, 5) < (h - 86) / 18) img.px(px + i, Y(h), i === pw - 2 ? BK[1] : BK[0]);
-  for (const [x, l] of [[px + 1, 22], [px + 4, 14]]) for (let j = 0; j < l; j++) { img.px(x, Y(102 - j), j % 6 < 4 ? TAR[0] : TAR[1]); if (j === l - 1) img.px(x, Y(102 - j - 1), TAR[0]); }
-  // the stays: ring bolts in the socket stone, a turnbuckle on each
-  for (const [x0, x1] of [[3, px], [W - 4, px + pw - 1]]) { line(img, x0, Y(10), x1, Y(46), IR[2]); rc(img, x0 - 1, Y(10), 3, 2, IR[3]); img.px(x0 + 1, Y(10), IR[4]);
-    const tx = Math.round(x0 + (x1 - x0) * 0.4), ty = Math.round(Y(10) + (Y(46) - Y(10)) * 0.4); rc(img, tx - 1, ty - 2, 2, 4, IR[3]); img.px(tx, ty - 2, IR[4]); }
+  for (let h = T - 15; h <= T; h++) for (let i = 0; i < pw; i++) if (H(i, h >> 2, 5) < (h - T + 17) / 18) img.px(px + i, Y(h), i === pw - 2 ? BK[1] : BK[0]);
+  for (const [x, l] of [[px + 1, 22], [px + 4, 14]]) for (let j = 0; j < l; j++) { img.px(x, Y(T - 1 - j), j % 6 < 4 ? TAR[0] : TAR[1]); if (j === l - 1) img.px(x, Y(T - 2 - j), TAR[0]); }
+  // the stays: ring bolts in the sole's ends, a turnbuckle on each, a collar on the pole
+  for (const [x0, x1] of [[2, px], [W - 3, px + pw - 1]]) { line(img, x0, Y(5), x1, Y(46), IR[2]); rc(img, x0 - 1, Y(6), 3, 2, IR[3]); img.px(x0 + 1, Y(6), IR[4]);
+    const tx = Math.round(x0 + (x1 - x0) * 0.45), ty = Math.round(Y(5) + (Y(46) - Y(5)) * 0.45); rc(img, tx - 1, ty - 2, 2, 4, IR[3]); img.px(tx, ty - 2, IR[4]); }
   rc(img, px - 1, Y(47), pw + 2, 2, IR[2]); hl(img, px - 1, Y(47), pw + 2, IR[4]);
-  // the cresset: a collar on the pole, arms out, six bars rising, two hoops; the barrel inside it
-  rc(img, px - 1, Y(105), pw + 2, 3, IR[2]); hl(img, px - 1, Y(105), pw + 2, IR[4]);
-  for (const [x0, x1] of [[px, 2], [px + pw - 1, W - 3]]) line(img, x0, Y(103), x1, Y(108), IR[2]);
-  const by0 = 107, by1 = 121, bx = 4, bw = 18;
+  // the cresset: a collar on the pole, arms out, the barrel inside its bars and hoops
+  rc(img, px - 1, Y(T + 2), pw + 2, 3, IR[2]); hl(img, px - 1, Y(T + 2), pw + 2, IR[4]);
+  for (const [x0, x1] of [[px, 2], [px + pw - 1, W - 3]]) line(img, x0, Y(T), x1, Y(T + 5), IR[2]);
+  const by0 = T + 4, by1 = T + 18, bx = 4, bw = 18;
   for (let h = by0; h <= by1; h++) { const v = (h - by0) / (by1 - by0), bulge = Math.round(Math.sin(v * Math.PI) * 1.2); for (let x = bx - bulge; x < bx + bw + bulge; x++) { const u = (x + 0.5 - (bx - bulge)) / (bw + 2 * bulge), st = (x - bx + 40) % 4 === 0;
     let t = 2 + cylTone(u) + (st ? -1 : 0) + (h > by1 - 3 ? -1 : 0); img.px(x, Y(h), h > by1 - 2 ? (H(x, h, 3) > 0.5 ? BK[0] : BK[1]) : idx(TAR, t)); } }
-  for (const h of [109, 118]) for (let x = bx - 1; x < bx + bw + 1; x++) { const u = (x + 0.5 - (bx - 1)) / (bw + 2); img.px(x, Y(h), idx(IR, 2 + cylTone(u))); }
-  // the burnt-open top: charred stave ends, embers lying in the tar
-  for (let x = bx; x < bx + bw; x++) { const e = H(x >> 1, 4, 2); img.px(x, Y(122), x % 4 === 0 || e > 0.7 ? BK[0] : e > 0.35 ? FL[1] : FL[0]); if (x > bx + 2 && x < bx + bw - 3 && e > 0.45) img.px(x, Y(123), e > 0.8 ? FL[2] : FL[1]); }
-  for (const x of [bx + 3, bx + 9, bx + 15]) { img.px(x, Y(123), BK[0]); img.px(x, Y(124), BK[1]); }
+  for (const h of [by0 + 2, by0 + 11]) for (let x = bx - 1; x < bx + bw + 1; x++) { const u = (x + 0.5 - (bx - 1)) / (bw + 2); img.px(x, Y(h), idx(IR, 2 + cylTone(u))); }
+  // the burnt-open top: charred stave ends, the tar alight in it
+  const tp = by1 + 1; for (let x = bx; x < bx + bw; x++) { const e = H(x >> 1, 4, 2); img.px(x, Y(tp), x % 4 === 0 ? BK[0] : e > 0.6 ? FL[1] : FL[0]); }
+  for (const x of [bx + 1, bx + 5, bx + 12, bx + 16]) { img.px(x, Y(tp + 1), BK[0]); img.px(x, Y(tp + 2), BK[1]); }
+  // the flame: one tongue off the tar, leaning a little with the draught, hot at its root
+  const fw = [6, 6, 5, 5, 4, 3, 2, 1], fx = 12; for (let j = 0; j < fw.length; j++) { const w = fw[j], x0 = fx - (w >> 1) + (j > 4 ? 1 : 0); for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1;
+    img.px(x0 + i, Y(tp + 1 + j), e ? FL[j < 3 ? 2 : 1] : j < 2 ? FL[4] : j < 5 ? FL[3] : FL[2]); } }
   // the cresset bars over the barrel
-  for (const x of [2, 7, 13, 18, 23]) for (let h = 107; h <= 125; h++) { if (h > 122 && (x === 7 || x === 18)) continue; img.px(x, Y(h), x > 15 ? IR[3] : IR[2]); if (h === 125) img.px(x, Y(h), IR[4]); }
-  return [[cx, 3]]; };
+  for (const x of [2, 7, 18, 23]) for (let h = by0; h <= tp + 3; h++) { img.px(x, Y(h), x > 15 ? IR[3] : IR[2]); if (h === tp + 3) img.px(x, Y(h), IR[4]); }
+  return [[fx, Y(tp + 1)]]; };
 
 export const ITEMS = [
-  D('ex_mast_column', 'A ship\'s lower mast stepped in stone as a column: oak wedges round the heel, sail hoops slid down to rest on them, iron bands, the hounds and crosstree, a bolster across the head', 'floor', 22, 128, mastColumn),
+  D('ex_mast_column', 'A ship\'s lower mast stepped as a column in an iron-strapped oak block: oak wedges round the heel, sail hoops slid down to rest on them, iron bands, the hounds and crosstree, a bolster across the head', 'floor', 22, 128, mastColumn),
   D('ex_pile_column', 'A tarred timber pile as a column, its waist eaten thin by the worm at the old water line, barnacled and weeded below, iron dogs, its head bleached and split under a strapped sole plate', 'floor', 20, 122, pileColumn),
   D('ex_iron_quay_column', 'A cast-iron quay column on a bollard foot, its shaft girt with three mouldings cast like laid rope, a mooring ring on a lug, a bell capital under a square abacus', 'floor', 26, 126, ironColumn),
-  D('ex_fendered_pier', 'A stone pier on a plinth under an impost, a timber fender pile strapped to its face and chafed bright by hulls, a woven rope fender on a lanyard, tide-green and barnacled low', 'floor', 38, 126, fenderedPier),
+  D('ex_fendered_pier', 'A stone pier on a plinth under an impost, a timber fender pile strapped to its face and chafed bright by hulls, a woven rope fender on a lanyard, iron cramps across the ashlar\'s joints', 'floor', 38, 126, fenderedPier),
   D('ex_davit_lantern', 'A ship\'s lantern on a swan-necked iron davit clamped to the wall, hung on its halyard over a sheave in the head and made fast to a cleat on the post', 'wall', 30, 48, davitLantern),
-  D('ex_tar_barrel_beacon', 'A tar-barrel beacon: a tarred pole in a stone socket with iron stays, an iron cresset at its head holding a tar barrel burnt open at the top, tar runs and soot down the pole', 'floor', 26, 126, tarBeacon),
+  D('ex_tar_barrel_beacon', 'A tar-barrel beacon: a tarred pole in an oak tabernacle with iron stays, an iron cresset at its head holding a tar barrel burnt open and alight, tar runs and soot down the pole', 'floor', 26, 126, tarBeacon),
 ];

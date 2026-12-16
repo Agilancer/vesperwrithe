@@ -62,7 +62,7 @@ const hideFrame = () => mk(124, 112, (img) => {
   // the hide, flesh side out: neck up, forelegs to the top corners, hind legs to the bottom corners, the tail down; laced on rawhide thongs
   const hp = [[53, F - 96], [67, F - 96], [69, F - 91], [75, F - 88], [84, F - 91], [91, F - 96], [95, F - 97], [95, F - 93], [90, F - 86], [93, F - 79], [95, F - 67], [95, F - 53], [92, F - 44], [95, F - 38], [99, F - 31], [100, F - 27], [97, F - 27], [90, F - 33], [80, F - 35],
     [67, F - 33], [62, F - 26], [59, F - 26], [55, F - 33], [41, F - 35], [31, F - 33], [24, F - 27], [21, F - 27], [22, F - 31], [26, F - 38], [28, F - 44], [25, F - 53], [25, F - 67], [27, F - 79], [30, F - 86], [25, F - 93], [25, F - 97], [29, F - 96], [36, F - 91], [45, F - 88], [51, F - 91]];
-  const msk = hide(img, hp, FC, 3, { seed: 9, veins: 7, tone: (x, y) => { const d = Math.abs(x + 0.5 - 60); return (d < 2 ? -1 : d < 4 ? 1 : 0) + (x > 84 ? 1 : 0) + (x < 32 ? -1 : 0); } });
+  const msk = hide(img, hp, FC, 2, { seed: 9, veins: 7, tone: (x, y) => { const d = Math.abs(x + 0.5 - 60); return (d < 2 ? -1 : d < 4 ? 1 : 0) + (x > 84 ? 1 : 0) + (x < 32 ? -1 : 0); } });
   // the edge: thin and dark, the lacing holes in it; thongs from each hole to the rail or post nearest it
   const edge = []; for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (msk.get(x, y) && (!msk.get(x - 1, y) || !msk.get(x + 1, y) || !msk.get(x, y - 1) || !msk.get(x, y + 1))) edge.push([x, y]);
   const cxh = 60, cyh = F - 62; edge.sort((a, b) => Math.atan2(a[1] - cyh, a[0] - cxh) - Math.atan2(b[1] - cyh, b[0] - cxh));

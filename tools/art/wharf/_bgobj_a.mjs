@@ -1,7 +1,7 @@
 // The Drowned Wharf background objects, 10 monumental landmarks (alpha, foot at the bottom centre, a step darker than what he touches). Roster:
-//  A  wb_sluice_wheel     ~420x360  THE GREAT SLUICE WHEEL on its tarred oak gantry: a LIFTING wheel (iron tyre on oak felloes, oak spokes, hand-pegs to haul on)
-//                                   overhung on its shaft from the bearing beam; behind it the pinion drives the toothed oak rack (the gate's lifting bar) that
-//                                   runs from the head beam down through the deck, where an iron dog holds it, to the shut gate leaf in its guides. Not a mill wheel.
+//  A  wb_sluice_wheel     ~420x360  THE GREAT SLUICE WHEEL (268 across) on its tarred oak gantry: a LIFTING wheel, one design everywhere (K.gwWheel): grooved
+//                                   iron tyre, twelve tar-dark spokes, ratchet ring and pawl at the nave; the endless hauling chain hangs from both sides to the
+//                                   deck; the drum on the axle winds the two gate chains down to the shut leaf. Not a mill wheel, not a helm.
 //  A  wb_tread_crane      ~300x330  a treadwheel dock crane: a timber crane-house on a stone pier, the walking wheel, the jib raking out, rope to a hook and a bale
 //  A  wb_drowned_house    ~220x340  a tall warehouse leaning in the silt: loophole stack under the hoist beam at the gable, the ground storey under the silt
 //  B  wb_net_tower        ~130x330  a tall tarred net-loft tower: three lofts, a davit arm, nets drying on its outrigger poles, a ladder, a lean-to
@@ -15,55 +15,32 @@
 import * as K from './_bgobj_kit.mjs';
 const { mk, Cv, at, hash, pn, Bk, Wd, Dp, Cd, Ir, Ea, Rg, Rb, Bn, Dt } = K;
 
-// the great lifting wheel, face on: an iron tyre on twelve oak felloes (joints and clench bolts), oak spokes tapering from a hooped nave, round hand-pegs standing
-// out past the tyre with swelled ends. Light from the upper right: the tyre's outer edge and the felloes' inner edge catch it on opposite sides, as a ring does.
-export function greatWheel(T, cx, cy, R, o = {}) { const ft = o.ft ?? 14, ty = 4, nS = o.spokes ?? 12, nP = o.pegs ?? 20, hubR = o.hub ?? 18, pL = o.pegL ?? 10, b = o.b ?? 1.5, rIn = R - ty - ft;
-  for (let i = 0; i < nS; i++) { const a = (i + 0.25) / nS * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), sg = (-sa - ca) > 0 ? 1 : -1;
-    for (let r = hubR - 2; r < rIn + 3; r += 0.5) { const w = 9 - 4 * (r - hubR) / (rIn - hubR); for (let k = -w / 2; k <= w / 2; k += 0.5) { const e = sg * k / (w / 2); T.px(cx + ca * r - sa * k, cy + sa * r + ca * k, at(Wd, b + (e > 0.5 ? 1 : e < -0.5 ? -0.9 : 0.15))); } } }
-  for (let y = Math.floor(cy - R - 1); y <= cy + R + 1; y++) for (let x = Math.floor(cx - R - 1); x <= cx + R + 1; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > R || d < rIn) continue;
-    const ang = Math.atan2(y + 0.5 - cy, x + 0.5 - cx), u = Math.cos(ang) - Math.sin(ang), seg = ((ang + Math.PI) / (Math.PI * 2)) * 12, sf = seg - Math.floor(seg);
-    if (d > R - ty) T.px(x, y, at(Ir, 1.8 + (d > R - 1 ? (u > 1.1 ? 3.2 : u > 0.5 ? 2.2 : u < -0.7 ? -0.8 : 0.4) : d > R - 2 && u > 0.8 ? 1.4 : d < R - ty + 1 ? -0.6 : 0.3)));
-    else { let t = b + 0.2 + (u > 0.7 ? 0.6 : u < -0.7 ? -0.5 : 0); if (d < rIn + 1.5) t += u < -0.6 ? 1.1 : -0.8; else if (d > R - ty - 1.5) t -= 0.9; if (sf < 0.01 || sf > 0.99) t = 0.2; if (K.vnoise(x / 6, y / 6, 3) > 0.78) t -= 0.6; T.px(x, y, at(Wd, t)); } }
-  for (let s = 0; s < 12; s++) for (const f of [0.08, 0.92]) { const a = (s + f) / 12 * Math.PI * 2 - Math.PI, r = R - ty - ft / 2; K.bolt(T, Math.round(cx + Math.cos(a) * r) - 1, Math.round(cy + Math.sin(a) * r) - 1); }
-  for (let i = 0; i < nP; i++) { const a = (i + 0.5) / nP * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), sg = (-sa - ca) > 0 ? 1 : -1;
-    for (let r = R; r < R + pL; r += 0.5) for (let k = -1.5; k <= 1.5; k += 0.5) { const e = sg * k / 1.5; T.px(cx + ca * r - sa * k, cy + sa * r + ca * k, at(Wd, b + 0.4 + (e > 0.4 ? 1 : e < -0.4 ? -0.9 : 0))); }
-    const ex = cx + ca * (R + pL), ey = cy + sa * (R + pL); for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= 4.5) T.px(ex + x, ey + y, at(Wd, b + 0.6 + (x - y > 1 ? 1.1 : x - y < -1 ? -0.9 : 0))); }
-  for (let y = -hubR; y <= hubR; y++) for (let x = -hubR; x <= hubR; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > hubR) continue; const u = (x - y) / hubR; let c;
-    if (d > hubR - 3 || (d > 9 && d < 11)) c = at(Ir, 1.7 + (u > 0.5 ? 1.4 : u < -0.6 ? -0.7 : 0)); else if (d > 7) c = at(Wd, b + 0.3 + (u > 0.4 ? 0.9 : u < -0.5 ? -0.8 : 0)); else if (Math.abs(x + 0.5) < 4 && Math.abs(y + 0.5) < 4) c = at(Ir, 2.5 + (u > 0.2 ? 1 : u < -0.3 ? -1 : 0)); else c = Ir[1]; T.px(cx + x, cy + y, c); }
-  for (let a = 0; a < 6; a++) K.bolt(T, Math.round(cx + Math.cos(a * Math.PI / 3 + 0.3) * 13) - 1, Math.round(cy + Math.sin(a * Math.PI / 3 + 0.3) * 13) - 1); }
-
-// the lifting bar: a squared oak rack with iron teeth along its right side (where the pinion bites), iron shoes every so often
-function rack(T, x, y0, y1) { for (let y = y0; y < y1; y++) { for (let i = 0; i < 8; i++) T.px(x - 5 + i, y, at(Wd, 1.3 + (i === 7 ? 1 : i === 6 ? 0.5 : i === 0 ? -0.9 : 0))); const k = (y - y0) % 6; if (k < 4) { const len = k === 0 || k === 3 ? 2 : 3; for (let i = 0; i < len; i++) T.px(x + 3 + i, y, k === 0 ? Ir[4] : at(Ir, 2.2 - i * 0.4)); } if ((y - y0) % 44 < 4) for (let i = 0; i < 8; i++) T.px(x - 5 + i, y, at(Ir, (y - y0) % 44 === 0 ? 3.4 : 1.8 + (i > 5 ? 1 : 0))); } }
-
-export const sluiceWheel = () => mk(420, 358, (T) => { const cx = 214, cy = 146, R = 106, yW = 326, yb = 357, dk = 264, L0 = 40, L1 = 382, pw = 18, rx = cx - 22, g0 = rx - 66, g1 = rx + 66, gt = 286, tide = 312;
-  // raking shores from high on the posts down to piles in the river, then the flat gable roof, the eave band, the head beam and the posts
-  for (const [xa, xb, s] of [[L0 + 8, 10, 1], [L1 - 8, 410, -1]]) { K.brace(T, xa, 98, xb, yW + 6, 11, { R: Bk, b: 2.1, seed: xa }); K.pile(T, xb + s * 1, yW - 16, yb + 1, { w: 12, tide, top: 'cut', seed: xb, R: Bk, b: 2.2 }); }
+// 1: THE GREAT SLUICE WHEEL (K.gwWheel, the one design used everywhere) overhung on its tarred oak gantry: the endless hauling chain in the tyre's groove hangs
+// from both sides through iron collars in the deck where the haulers stand; behind the wheel the drum on the axle winds the two gate chains down to the shut leaf
+// in its iron-shod guides; the ratchet ring at the nave and its pawl hold the load. Tar-dark timber; the moon on the tyre's rim is its only light.
+export const sluiceWheel = () => mk(420, 358, (T) => { const cx = 212, cy = 150, R = 134, yW = 336, yb = 357, dk = 290, L0 = 34, L1 = 390, pw = 18, tide = 320, gt = 308, { drum } = K.gwR(R);
+  for (const [xa, xb, s] of [[L0 + 8, 10, 1], [L1 - 8, 410, -1]]) { K.brace(T, xa, 96, xb, yW + 6, 11, { R: Bk, b: 1.6, seed: xa }); K.pile(T, xb + s, yW - 16, yb + 1, { w: 12, tide, top: 'cut', seed: xb, R: Bk, b: 1.6 }); }
   K.gable(T, L0 - 12, L1 + 12, 44, 30, { fill: 'boards', bw: 6, seed: 3 }); K.eave(T, L0 - 14, L1 + 14, 41, 5);
-  for (const x0 of [L0, L1 - pw]) K.timber(T, x0, 46, x0 + pw, yb + 1, { R: Bk, b: 2.3, seed: x0 });
-  K.timber(T, L0 - 6, 46, L1 + 6, 60, { R: Bk, b: 2.4, end: true }); for (const x of [L0 + 4, L1 - pw + 4]) { K.strap(T, x, 47, x + 10, 59, { step: 5 }); }
-  for (const s of [-1, 1]) { const px = s < 0 ? L0 + pw : L1 - pw; K.brace(T, px, 112, px - s * 48, 60, 8, { R: Bk, b: 2.2, seed: px }); K.brace(T, px, cy + 52, px - s * 40, cy + 7, 7, { R: Bk, b: 2, seed: px + 1 }); }
-  // the bearing beam the shaft runs in (behind the wheel) and the bearing block strapped to it
-  K.timber(T, L0 + pw, cy - 7, L1 - pw, cy + 7, { R: Bk, b: 1.8, end: true }); K.timber(T, cx - 30, cy - 14, cx + 30, cy + 14, { R: Bk, b: 1.6, end: true }); for (const x of [cx - 26, cx + 20]) K.strap(T, x, cy - 14, x + 6, cy + 14, { step: 7 });
-  // the rack: from its guide under the head beam down past the pinion to the gate's stirrup; the pinion's teeth just show behind the nave
-  rack(T, rx, 66, gt + 4); for (let y = 62; y < 70; y++) for (let x = rx - 9; x < rx + 9; x++) T.px(x, y, at(Ir, 1.6 + (y === 62 ? 1.6 : 0) + (x === rx + 8 ? 0.8 : 0))); K.bolt(T, rx - 8, 64); K.bolt(T, rx + 6, 64);
-  for (let a = 0; a < 22; a++) { const an = a / 22 * Math.PI * 2, r = (a & 1) ? 22 : 25; for (let q = 18; q < r; q++) T.px(cx + Math.round(Math.cos(an) * q), cy + Math.round(Math.sin(an) * q), at(Ir, 1.6 + (Math.cos(an) - Math.sin(an) > 0.6 ? 1.3 : 0))); }
-  // the gate: tarred guide posts with iron channels, the leaf of heavy planks between them, iron straps, the top rail and the rack's stirrup
-  for (const [gx, s] of [[g0 - 16, 1], [g1, -1]]) { K.timber(T, gx, dk + 6, gx + 16, yb + 1, { R: Bk, b: 2.1, seed: gx }); for (let y = dk + 8; y < yb + 1; y++) { T.px(s > 0 ? gx + 15 : gx, y, Ir[3]); T.px(s > 0 ? gx + 14 : gx + 1, y, Ir[1]); } }
-  for (let y = gt; y < yb + 1; y++) for (let x = g0; x < g1; x++) { const d = (y - gt) % 10; T.px(x, y, at(Wd, 1.1 + (d === 0 ? 1 : d === 9 ? -0.9 : d === 1 ? 0.3 : 0) + (x >= g1 - 2 ? 0.6 : x < g0 + 2 ? -0.6 : 0) + (K.vnoise(x / 9, y / 4, 6) > 0.8 ? -0.6 : 0))); }
-  K.brace(T, g0 + 6, yW - 2, g1 - 8, gt + 6, 8, { R: Wd, b: 1.6, seed: 9 }); K.timber(T, g0 - 2, gt - 6, g1 + 2, gt + 2, { R: Wd, b: 1.6, end: true });
-  for (const bx of [g0 + 4, g1 - 8]) K.strap(T, bx, gt + 2, bx + 4, yb + 1, { step: 10 }); K.strap(T, g0, gt + 20, g1, gt + 23, { step: 16 });
-  T.rect(rx - 8, gt - 12, 16, 8, Ir[2]); T.hline(rx - 8, rx + 7, gt - 12, Ir[4]); T.vline(rx + 7, gt - 11, gt - 5, Ir[3]); K.bolt(T, rx - 6, gt - 10); K.bolt(T, rx + 4, gt - 10);
-  // the deck the haulers stand on: plank edge, beam, joist ends; the rack through it in its iron collar, the dog (pawl) on its pin biting the teeth
-  K.timber(T, L0 + pw, dk, L1 - pw, dk + 6, { R: Wd, b: 1.5, end: true }); K.timber(T, L0 + pw, dk + 6, L1 - pw, dk + 13, { R: Bk, b: 2 }); for (let x = L0 + pw + 6; x < L1 - pw - 4; x += 15) { T.rect(x, dk + 7, 5, 5, at(Wd, 2)); T.px(x + 4, dk + 7, Wd[3]); }
-  rack(T, rx, dk - 4, dk + 14); T.rect(rx - 8, dk - 4, 17, 5, Ir[2]); T.hline(rx - 8, rx + 8, dk - 4, Ir[4]);
-  { const px = rx + 18, py = dk - 6; T.rect(px - 3, py - 1, 7, 7, Ir[1]); T.hline(px - 3, px + 3, py - 1, Ir[3]); T.px(px, py + 2, Ir[4]); for (let i = 0; i <= 11; i++) { const x = px - Math.round(i * 0.7), y = py + 1 - Math.round(i * 1.0); T.px(x, y, Ir[3]); T.px(x - 1, y, Ir[2]); T.px(x + 1, y, Ir[1]); } }
-  // tide and weed on everything standing in the river
+  for (const x0 of [L0, L1 - pw]) K.timber(T, x0, 46, x0 + pw, yb + 1, { R: Bk, b: 1.7, seed: x0 });
+  K.timber(T, L0 - 6, 46, L1 + 6, 60, { R: Bk, b: 1.8, end: true }); for (const x of [L0 + 4, L1 - pw + 4]) K.strap(T, x, 47, x + 10, 59, { step: 5 });
+  for (const s of [-1, 1]) { const px = s < 0 ? L0 + pw : L1 - pw; K.brace(T, px, 112, px - s * 48, 60, 8, { R: Bk, b: 1.6, seed: px }); K.brace(T, px, cy + 52, px - s * 40, cy + 8, 7, { R: Bk, b: 1.5, seed: px + 1 }); }
+  K.timber(T, L0 + pw, cy - 8, L1 - pw, cy + 8, { R: Bk, b: 1.4, end: true });
+  // the deck and its rails, the gate guides, the leaf
+  for (const [xa, xb] of [[L0 + pw, 130], [294, L1 - pw - 22]]) { for (let x = xa + 6; x < xb; x += 26) K.timber(T, x, dk - 26, x + 4, dk, { R: Bk, b: 1.7 }); K.timber(T, xa, dk - 28, xb, dk - 24, { R: Bk, b: 1.8, end: true }); K.timber(T, xa, dk - 14, xb, dk - 12, { R: Bk, b: 1.4 }); }
+  const lc = cx - drum + 3, g0 = lc - 52, g1 = lc + 60;
+  for (const [gx, s] of [[g0 - 16, 1], [g1, -1]]) { K.timber(T, gx, dk + 6, gx + 16, yb + 1, { R: Bk, b: 1.7, seed: gx }); for (let y = dk + 8; y < yb + 1; y++) { T.px(s > 0 ? gx + 15 : gx, y, Ir[2]); T.px(s > 0 ? gx + 14 : gx + 1, y, Ir[1]); } }
+  for (let y = gt; y < yb + 1; y++) for (let x = g0; x < g1; x++) { const d = (y - gt) % 9; T.px(x, y, at(Bk, 1.5 + (d === 0 ? 0.9 : d === 8 ? -1 : 0) + (x >= g1 - 2 ? 0.5 : x < g0 + 2 ? -0.5 : 0) + (K.vnoise(x / 9, y / 4, 6) > 0.8 ? 0.5 : 0))); }
+  K.timber(T, g0 - 2, gt - 6, g1 + 2, gt + 1, { R: Bk, b: 1.9, end: true }); for (const bx of [g0 + 6, g1 - 10]) K.strap(T, bx, gt + 1, bx + 4, yb + 1, { step: 9 }); K.strap(T, g0, gt + 12, g1, gt + 15, { step: 14 });
+  for (const ex of [lc, lc + 9]) { T.rect(ex - 3, gt - 12, 7, 6, Ir[1]); T.rect(ex - 1, gt - 10, 3, 2, Dp[0]); T.hline(ex - 3, ex + 3, gt - 12, Ir[2]); }
+  K.timber(T, L0 + pw, dk, L1 - pw, dk + 6, { R: Wd, b: 1.1, end: true }); K.timber(T, L0 + pw, dk + 6, L1 - pw, dk + 13, { R: Bk, b: 1.5 }); for (let x = L0 + pw + 6; x < L1 - pw - 4; x += 15) { T.rect(x, dk + 7, 5, 5, Wd[1]); T.px(x + 4, dk + 7, Wd[2]); }
   for (const [x0, x1] of [[L0, L0 + pw], [L1 - pw, L1], [g0 - 16, g1 + 16]]) { K.tideLine(T, x0, x1, tide, { band: 4 }); K.weed(T, x0, x1, tide + 1, 9, { seed: x0, dens: 0.7 }); K.barnacles(T, x0, x1, tide + 3, yW, { seed: x0, dens: 0.5 }); }
-  for (const [xa, xb] of [[L0 + pw, cx - 78], [cx + 80, L1 - pw - 18]]) { for (let x = xa + 6; x < xb; x += 30) K.timber(T, x, dk - 26, x + 4, dk, { R: Bk, b: 2.2 }); K.timber(T, xa, dk - 28, xb, dk - 24, { R: Bk, b: 2.4, end: true }); K.timber(T, xa, dk - 14, xb, dk - 12, { R: Bk, b: 1.8 }); }
-  K.lantern(T, L0 + pw + 22, 60); K.lantern(T, L1 - pw - 22, 60, { lit: false });
-  // the wheel, standing proud of all of it, then the ladder up the right post, then the river
-  greatWheel(T, cx, cy, R, { spokes: 12, pegs: 20, hub: 18, pegL: 10, b: 1.5 });
-  { const lx = L1 - pw - 16; for (let y = dk - 2; y < yW; y++) { T.px(lx, y, Wd[1]); T.px(lx + 1, y, Wd[2]); T.px(lx + 10, y, Wd[2]); T.px(lx + 11, y, Wd[3]); if ((y - dk) % 9 === 4) T.hline(lx + 2, lx + 9, y, Wd[3]); } }
+  // the two gate chains off the drum's left side down through the deck to the leaf's eyes, then the drum (its flange hides where they wind on), then the wheel
+  for (const x of [lc, lc + 9]) { K.chainV(T, x, cy, gt - 11, { s: 6, b: 1.3 }); T.rect(x - 4, dk - 3, 9, 4, Ir[1]); T.hline(x - 4, x + 4, dk - 3, Ir[2]); }
+  K.gwDrum(T, cx, cy, R);
+  K.gwWheel(T, cx, cy, R);
+  // the hauling chain hanging from both sides of the tyre into the deck's collars
+  for (const x of [cx - R + 3, cx + R - 4]) { K.chainV(T, x, cy + 1, dk - 2, { s: 5, b: 1.3 }); T.rect(x - 4, dk - 3, 9, 4, Ir[1]); T.hline(x - 4, x + 4, dk - 3, Ir[2]); }
+  { const lx = L1 - pw - 16; for (let y = dk - 2; y < yW; y++) { T.px(lx, y, Bk[1]); T.px(lx + 1, y, Bk[2]); T.px(lx + 10, y, Bk[2]); T.px(lx + 11, y, Bk[3]); if ((y - dk) % 9 === 4) T.hline(lx + 2, lx + 9, y, Bk[3]); } }
   K.water(T, 4, 416, yW, yb + 1, { seed: 4, moonX: 330 }); K.reflect(T, 4, 416, yW, yb + 1 - yW, { seed: 3 }); });
 
 // 2: a treadwheel dock crane on a staging of piles: the crane-house boarded and tarred, open at the front where the walking wheel turns (twin rims, the treads
@@ -113,7 +90,7 @@ export const drownedHouse = () => mk(240, 340, (T) => { const S = new Cv(240, 34
   K.water(T, 0, 240, 328, 340, { seed: 5 }); for (const [px, h] of [[10, 74], [230, 50]]) K.pile(T, px, 328 - h, 340, { w: 9, tide: 318, top: px > 100 ? 'broken' : 'round', seed: px, b: 1.3 }); });
 
 export const ITEMS = [
-  { k: 'wb_sluice_wheel', title: 'THE GREAT SLUICE WHEEL on its tarred gantry: a lifting wheel with hand-pegs driving the toothed rack that lifts the shut gate, an iron dog on the deck holding it', paint: sluiceWheel },
+  { k: 'wb_sluice_wheel', title: 'THE GREAT SLUICE WHEEL on its tarred gantry: a lifting wheel hauled by an endless chain from its grooved tyre, its drum winding the gate chains, ratchet and pawl', paint: sluiceWheel },
   { k: 'wb_tread_crane', title: 'A treadwheel dock crane on a pile staging: the walking wheel in a tarred crane-house, the jib raking out, rope to a hook and a slung bale', paint: treadCrane },
   { k: 'wb_drowned_house', title: 'A drowned warehouse leaning in the silt: loophole stack under the hoist at the gable, silt to the first-floor sills, a tide line', paint: drownedHouse },
 ];
