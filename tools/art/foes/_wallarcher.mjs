@@ -50,7 +50,7 @@ const BARE = { at: HEAD.at, shear: HEAD.shear, g: [
   '...aarrrRRRRR....',
   '..aarrrRRRRpqs...',
   ...HEAD.g.slice(7)] };
-const HEADPAL = { a: RD[1], r: RD[2], R: RD[3], p: SK[0], q: SK[1], s: SK[2], t: SK[3], k: VOID };
+const HEADPAL = { a: RD[1], r: RD[2], R: RD[3], L: RD[4], p: SK[0], q: SK[1], s: SK[2], t: SK[3], k: VOID };
 // the kettle hat alone, knocked loose: as worn, and turned over on its crown
 const HAT = { at: [9, 6], g: HEAD.g.slice(0, 6).map((r) => r.slice(0, 17)) };
 const HATS = { up: HAT, tilt: shear(HAT, -0.4), over: { at: [9, 6], g: [...HAT.g].reverse().map((r) => r.replace(/[0-6]/g, (c) => String(clamp(7 - +c - 1, 0, 6)))) } };
@@ -275,14 +275,40 @@ function stringOf(L, B, ctx, under) {
 const looseGeo = ({ T, p }) => { const [x, h, a, d = 0] = p.bowAt; return bowGeo(T([x, -h]), a, d); };
 function bowLoose(L, ctx) { drawBow(L, looseGeo(ctx)); }
 const HATI = Object.fromEntries(Object.entries(HATS).map(([k, v]) => [k, grid(v.g, { ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((i) => [String(i), ST[i]])), ...HEADPAL })]));
-function hatAt(L, T, [x, h, key]) { const S = HATS[key], q = T([x, -h]); L.blit(HATI[key], Math.round(q[0] - S.at[0]), Math.round(q[1] - S.at[1])); }
+function hatAt(L, T, [x, h, key, ang]) { const q = T([x, -h]); if (key === 'fall') { hatFall(L, q, ang); return; } const S = HATS[key]; L.blit(HATI[key], Math.round(q[0] - S.at[0]), Math.round(q[1] - S.at[1])); }
+// the kettle hat knocked loose and tipping, painted at its angle (deg, + its crown tipped forward) about the middle of its
+// brim: the crown a dome lit along its top toward the light, the brim a thin band under it, darker beneath; no glint
+function hatFall(L, q, ang) {
+  const r = (ang * Math.PI) / 180, u = [Math.cos(r), Math.sin(r)], n = [Math.sin(r), -Math.cos(r)];
+  local(L, q, u, n, 10, (a, b) => {
+    if (b > -0.3) {
+      const e = (a / 4.8) ** 2 + (b / 5.6) ** 2; if (e > 1) return 0;
+      const nx = a / 4.8, ny = b / 5.6, l = (nx * u[0] + ny * n[0]) * L2[0] + (nx * u[1] + ny * n[1]) * L2[1];
+      return e > 0.7 ? ST[l > 0.3 ? 3 : 1] : ST[l > 0.3 ? 4 : l > -0.15 ? 3 : 2];
+    }
+    // the brim, turned down past the crown as a kettle hat's is
+    const dr = Math.max(0, Math.abs(a) - 4.2) * 0.55;
+    if (Math.abs(a) < 6.4 && b < -0.3 - dr + 0.6 && b > -2.0 - dr) return ST[b > -1.2 - dr ? 3 : 2];
+    return 0;
+  });
+}
 
 R.HELMS.bare = BARE; R.HELMS.bareNod = shear(BARE, 0.2); R.HELMS.bareBack = shear(BARE, -0.3);
 { const q = quarter(BARE.g); R.HELMS.bareLie = { g: q, at: [BARE.g.length, 8] }; }
 // the back of the hood, his face turned from us (the hood's red where the face was), bowed, and laid face down
-const HOODB = { at: BARE.at, shear: BARE.shear, g: BARE.g.map((r) => r.replace(/[pqk]/g, 'a').replace(/[st]/g, 'r')) };
 R.HELMS.bareDrop = shear(BARE, 0.45);
-{ const q = quarter(quarter(quarter(HOODB.g))); R.HELMS.hoodDown = { g: q, at: [0, 8] }; }
+// his head laid face down, the crown forward, seen from behind: the back of the hood a solid dome lit along its top, an
+// ink seam where it meets the shoulders, a sliver of jaw at the floor where the face turns down into it
+R.HELMS.hoodDown = { at: [0, 4], g: [
+  '...rrRRRr....',
+  'k.rRRRLLRr...',
+  'krRRRLLLLRr..',
+  'krRRRRLLLRRr.',
+  'krRRRRRRRRRr.',
+  'krRRRRRRRRRr.',
+  'krrRRRRRRRrr.',
+  'k.rrRRRRRrr..',
+  '..qsrrrrr....'] };
 
 // a planted foot stays on its pixel of the floor; the heel lifts about the toe on the last planted frame
 const planter = (W) => (i) => { const j = ((i % 8) + 8) % 8, q = stepFoot(j, W), x = W.x0 - Math.round(W.adv * j); return j < W.pl - 1 ? [x, q[1], q[2]] : j === W.pl - 1 ? [x + 2, q[1], q[2]] : q; };
@@ -331,16 +357,16 @@ function anims() {
   // sliding off his bowed head; then he slumps over onto his side, face down and turned from us, the quiver on his back
   // spilling its arrows onto the floor before him. The Spearman beside him goes over flat on his back; he crumples
   const free = { nk: 0, ar: 0, hn: 'open', anT: [5.5, 43.5] };
-  const kneel = { fn: [-8, 6, -80], ff: [-11, 6, -80] };
-  const down = { ...free, noBow: 1, hf: 'open', helm: 'hoodDown', hip: [-3, 7], lean: 94, curl: 4, ht: 0, anT: [10, 2], afT: [16, 1], fn: [-24, 2, -80], ff: [-21, 4, -70], skDir: [-0.2, 1], skl: 9, bowAt: [62, 1.5, 90, 0.4], hat: [33, 0, 'up'], qn: 0, qOut: [[52, 11], [70, 13]] };
-  const spilt = [[31, 1, -88, 15]];
+  const kneel = { fn: [-8, 2.5, -80], ff: [-11, 2.5, -80] };
+  const down = { ...free, noBow: 1, hf: 'open', helm: 'hoodDown', hip: [-3, 7], lean: 94, curl: 4, ht: 0, anT: [10, 2], afT: [16, 1], fn: [-24, 2, -80], ff: [-21, 4, -70], skDir: [-0.2, 1], skl: 9, bowAt: [62, 1.5, 90, 0.4], hat: [33, 0, 'up'], qn: 0, qOut: [[84, 7], [90, 10]] };
+  const spilt = [[-31, 1.5, -84, 14]];
   const rest = P({ ...down, spill: spilt });
   const death = { loop: false, frames: [
     f(5, P({ ...free, hip: [1, 31], lean: 9, curl: 9, ht: 12, afT: [13.5, 37], ba: 20, bd: 0, fn: [7, 0, 0], ff: [-7, 1, 12] })),
     f(6, P({ ...free, hf: 'open', noBow: 1, bowAt: [30, 20, 25], hip: [2, 26], lean: 12, curl: 11, ht: 16, afT: [12, 30], fn: [7, 0, 0], ff: [-6, 0, 18] })),
-    f(7, P({ ...free, hf: 'open', noBow: 1, bowAt: [44, 12, 60, 0.05], helm: 'bareDrop', hat: [17, 22, 'tilt'], hip: [-1, 17], lean: 14, curl: 14, ht: 24, anT: [6, 29], afT: [10, 8], ...kneel })),
-    f(5, P({ ...free, hf: 'open', noBow: 1, bowAt: [62, 1.5, 90, 0.4], helm: 'bareDrop', hat: [31, 0, 'up'], qn: 1, hip: [-2, 12], lean: 58, curl: 10, ht: 20, anT: [10, 14], afT: [16, 6], ...kneel, qOut: [[30, 5]] })),
-    f(3, P({ ...down, hip: [-3, 8], lean: 90, qOut: [[56, 9], [74, 10]], spill: spilt })),
+    f(7, P({ ...free, hf: 'open', noBow: 1, bowAt: [44, 12, 60, 0.05], helm: 'bareDrop', hat: [18, 22, 'fall', 35], hip: [-1, 16], lean: 14, curl: 14, ht: 24, anT: [6, 29], afT: [10, 8], ...kneel })),
+    f(5, P({ ...free, hf: 'open', noBow: 1, bowAt: [62, 1.5, 90, 0.4], helm: 'bareDrop', hat: [31, 0, 'up'], qn: 1, hip: [-4, 13], lean: 58, curl: 10, ht: 20, anT: [10, 14], afT: [16, 6], ...kneel, qOut: [[30, 5]] })),
+    f(3, P({ ...down, hip: [-3, 8], lean: 90, qOut: [[80, 6], [86, 8]], spill: spilt })),
     f(18, rest),
     ...[0.3, 0.55, 0.8].map((d) => f(5, rest, { o: { dissolve: d } })),
   ] };
