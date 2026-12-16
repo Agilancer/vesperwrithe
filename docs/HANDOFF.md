@@ -64,10 +64,14 @@ order:
   (`HEARTH`: 54 x 40 under a depressed arch, the bell on its keystone; `src/hearths.js` lodge fire lowered to match;
   the fender and firedogs are on the tiles layer so the fire burns behind them); a tester bed; arched bookcases with a
   reading man's things; a brass corona, sconces and mantel candlesticks (baked flames: `P.lights`); a writing table,
-  a longcase clock whose pendulum swings (`src/hearths.js`), a globe, his trunks, his hat and sword by the door;
+  a longcase clock, a globe, his trunks, his hat and sword by the door;
   Castle Velscour in oils, his forebear over the mantel, the chart of the Long Road. Light: `lampPool` is the one
   rule for every candle (a cut octagon and a small heart; on the damask judged by the quarter lozenge of the weave);
   cold moon bars fall from each window light; shade is laid in hard bands and follows the braces under the cornice.
+  The map on the stair wall is a chart of the Long Road on vellum between two rollers (`roadMap`: Bellmourn, the
+  Gallowswood, Phobos, Castle Velscour ringed in red). The longcase clock has a glazed door; its pendulum is the
+  game's (`drawPendulum` in src/hearths.js, called from src/main.js after the candle pools; geometry in
+  `LODGE_CLOCK`, src/town.js, which src/hearths.js must not import: the town's import graph is circular with it).
   Three breakable candles on the ground floor and one by the bed (src/town.js). **Both critics (art director,
   environmental technical artist) APPROVED in round 2 of 3**; their optional notes were applied unreviewed. Left: on a
   phone the D-pad covers the hearth's west jamb (a HUD matter); the damask's light still shows a 6 px tooth along
