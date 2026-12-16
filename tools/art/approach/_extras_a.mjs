@@ -64,8 +64,8 @@ const mark = (img) => { const dev = flameHorns(new Img(24, 24), 12, 17, 12, () =
 // a black feather caught at the lip
 const lime = (img) => { for (let x = 1; x < 14; x++) { const e = x < 3 || x > 11; img.px(x, 2, e ? DP[1] : DP[0]); if (!e) img.px(x, 1, DP[1]); }
   for (let x = 2; x < 13; x++) { img.px(x, 3, x > 9 ? BN[2] : x > 4 ? BN[1] : BAS[5]); if (x > 4 && x < 12) img.px(x, 4, x > 8 ? BN[1] : FB[2]); if (x > 6 && x < 11) img.px(x, 5, x > 8 ? BN[2] : BN[1]); }
-  for (let j = 0; j < 14; j++) { const x = 8 + (j > 4 ? 1 : 0) - (j > 10 ? 1 : 0), w = j < 6 ? 2 : 1; for (let i = 0; i < w; i++) img.px(x + i, 6 + j, i === w - 1 && w > 1 && j < 5 ? BN[2] : BN[1]); }
-  img.px(8, 20, FB[2]); img.px(9, 20, FB[2]);
+  for (let j = 0; j < 12; j++) { const x = 8 + (j > 5 ? 1 : 0); for (let i = 0; i < 2; i++) img.px(x + i, 6 + j, i === 1 && j < 5 ? BN[2] : BN[1]); }
+  img.px(9, 18, FB[2]); img.px(10, 18, FB[2]);
   for (const [x, y] of [[3, 7], [12, 9], [5, 13], [12, 15]]) { img.px(x, y, BN[1]); img.px(x + 1, y, BN[1]); img.px(x, y + 1, FB[2]); img.px(x + 1, y + 1, FB[2]); }
   for (let i = 0; i < 5; i++) img.px(1 + i, 1 - (i >> 2) + (i === 0 ? 1 : 0), i === 4 ? DP[3] : DP[2]); };
 
