@@ -34,8 +34,8 @@ const HEAD = { at: [7, 13], mt: [6, 0], shear: 0.2, g: [
   '.hhjjh.asSbB..',
   '..hhh..aasbB..',
   '.......aasbb..',
-  '.cCCwwCasCwwC.',
-  'ccCCCCCCCCCCwc',
+  '.cCCwwCCwwwwC.',
+  'ccCCCCwCCwwwwc',
   '.ccccCCCCCCcc.'] };
 // his head bare, the coronet gone
 const BARE = { ...HEAD, g: HEAD.g.map((r, i) => (i === 0 ? '.'.repeat(r.length) : i === 1 ? '....jjjHHjj...' : i === 2 ? '..jjjHHHjjjj..' : r)) };
@@ -107,19 +107,20 @@ function leg(L, T, g, lg, far) {
         if (pane) return VI[far ? (dl < 1.2 ? 2 : 1) : dl < 1.2 ? 4 : dd < 1 ? 1 : 2];
         return dl < 1 ? 3 : dd < 1 ? 0 : 1;
       }
-      return dl < 1 ? 4 : dd < 1 ? 1 : 2;
+      if (far) return dl < 1 ? 4 : dd < 1 ? 1 : 2;
+      return dl < 1.7 ? BN[2] : dl < 2.8 ? BN[1] : dd < 1 ? 1 : 2;                             // silk hose: its lit front plane
     },
   });
   // the boot: the shin in black leather, lit down its front; the bucket cuff turned down below the knee
   R.piece(L, kn, an, fr, (t) => [lerp(2.4, 1.9, t), -(lerp(2.3, 1.8, t) + Math.sin(clamp(t / 0.78) * Math.PI) * 1.0)], {
     far, ramp: BK, a0: -0.2, a1: 1,
-    extra: (aa, b, t, dl, dd) => (dl < 1 ? 4 : dd < 1 ? 1 : 2),
+    extra: (aa, b, t, dl, dd) => (dl < 1 ? 5 : far ? (dd < 1 ? 1 : 2) : dd < 1 ? 2 : 3),
   });
   { const ux = unit(kn, an), n = perp(ux), c = add(kn, ux, 2.6), lf = litSide(n);
     local(L, c, ux, n, 6, (aa, b) => {
       const hw = 3.3 + aa * 0.45; if (aa < -1.6 || aa > 1.4 || Math.abs(b) > hw) return 0;
-      if (aa < -0.7) return col(LT, b * lf > 0 ? 4 : 3, far);                                                   // the tan lining at the turn
-      return col(BK, b * lf > hw - 1.2 ? 5 : aa > 0.7 ? 1 : 3, far);
+      if (aa < -0.7) return col(LT, b * lf > 0 ? 5 : 4, far);                                                   // the tan lining at the turn
+      return col(BK, b * lf > hw - 1.2 ? 5 : aa > 0.7 ? 2 : 4, far);
     }); }
   const key = lg.pitch < -60 ? 'down' : lg.pitch > 14 ? 'tip' : lg.pitch < -10 ? 'heel' : 'flat', ft = BOOT[key];
   L.blit(bootImg(key, far ? 1 : 0), Math.round(an[0] - ft.at[0]), Math.round(an[1] - ft.at[1]));
@@ -162,19 +163,28 @@ const R = plateRig({
   // the cloak: short, black, over the shoulders and down the back to the hips, lined violet; it flies a beat behind him
   back: (L, { T, g, p }) => cloak(L, T, g, p),
   backSep: BK[0],
-  front: (L, { T, p }) => { loose(L, T, p); },
+  front: (L, ctx) => { ruffFront(L, ctx); loose(L, ctx.T, ctx.p); },
 });
 const { P, solve, tipOf, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
 R.HELMS.bare = BARE; R.HELMS.bareNod = shear(BARE, 0.2); R.HELMS.bareBack = shear(BARE, -0.2);
-{ const q = quarter(BARE.g); R.HELMS.bareSide = { g: q, at: [Math.floor(q[0].length / 2), q.length - 1] }; }
+// lying on his back: the ruff seen end-on between the head and the shoulders, a short tapered roll, not a board
+{ const n = BARE.g.length, q = quarter(BARE.g.map((r, i) => (i === n - 3 ? '.....CwwC.....' : i === n - 2 ? '....cCwwCc....' : i === n - 1 ? '.....cCCc.....' : r)));
+  R.HELMS.bareSide = { g: q, at: [Math.floor(q[0].length / 2), q.length - 1] }; }
+// the ruff's front, under the jaw, laid again over the near shoulder (the ruff sits on it); sheared with the head it
+// belongs to
+const RUFF = (() => { const n = HEAD.g.length, g = HEAD.g.map((r, i) => (i < n - 3 ? '.'.repeat(r.length) : '.'.repeat(7) + r.slice(7))), out = new Map();
+  for (const [key, kk] of [['level', 0], ['nod', 0.2], ['back', -0.2], ['bare', 0], ['bareNod', 0.2], ['bareBack', -0.2]]) out.set(R.HELMS[key], grid(kk ? shear({ g, at: HEAD.at }, kk).g : g, HEADPAL));
+  return out; })();
+function ruffFront(L, { head, p }) { const im = head && !p.ruffUnder && RUFF.get(head.H); if (im) L.blit(im, head.x, head.y); }
 
 function cloak(L, T, g, p) {
   const a = clamp(p.cl || 0, -10, 30) * 1.6, top = g.at(16.8, -2.6 * WIDE), d1 = dir(-a * 0.5 - 4), d2 = dir(-a - 8), ln = p.cloakLen ?? 21;
   const m = add(add(top, d1, ln * 0.5), [-1.4, 0]), b = add(m, d2, ln * 0.5);
   ribbon(L, [T(top), T(m), T(b)], [5.5, 8.5, 10.5], (s, uu) => {
-    if (uu > ln - 1.3) return s < 0 ? VI[2] : BK[1];                // the hem, the violet lining turned at the front
-    if (s < -0.6) return VI[uu < 6 ? 3 : 2];                         // the lining showing down its leading edge
+    if (uu > ln - 1.6) return VI[s < -0.2 ? 4 : 3];                  // the hem: the violet lining turned up along it
+    if (s < -0.8) return VI[4];                                      // the lining showing down its leading edge, lit
+    if (s < -0.58) return VI[3];
     if (s > 0.62) return BK[1];
     if (uu < 3.5) return BK[s < -0.1 ? 4 : 3];
     if (Math.abs(s - 0.15) < 0.13 && uu > 6) return BK[1];          // a fold
@@ -183,7 +193,7 @@ function cloak(L, T, g, p) {
 }
 // ---- the rapier: a long narrow blade of bright steel, one edge lit; a gilt swept hilt: the ring of the ricasso, a
 // straight cross, the knuckle-bow sweeping back over the fist to the pommel; the grip bound in wire
-const BLADE = 40;
+const BLADE = 43;
 function rapier(L, h, u, p) {
   const n = p.lying ? [u[1], -u[0]] : perp(u), lt = litSide(n), flash = p.flash;
   bar(L, h, u, -4.4, 1.2, 0.7, (t, s) => (Math.abs(t + 2.2) < 0.4 ? GD[2] : LT[s > 0 ? 4 : 3]));      // the grip
@@ -221,7 +231,7 @@ const dirSnap = (w) => snapU(dir(w));
 
 // a planted foot stays on its pixel of the floor (the distance carried is placed rounded); the heel lifts on the last
 // planted frame about the toe
-const planter = (W) => (i) => { const j = ((i % 8) + 8) % 8, q = stepFoot(j, W), x = W.x0 - Math.round(W.adv * j); return j < W.pl - 1 ? [x, q[1], q[2]] : j === W.pl - 1 ? [x + 2, q[1], q[2]] : q; };
+const planter = (W) => (i) => { const j = ((i % 8) + 8) % 8, q = stepFoot(j, W), x = W.x0 - Math.round(W.adv * j); return j < W.pl - 1 ? [x, 0, 0] : j === W.pl - 1 ? [x, 2, 16] : q; };
 
 function anims() {
   // idle: side-on at the guard, the rapier out before him at the level of your eyes, the main-gauche held up at his
@@ -234,7 +244,7 @@ function anims() {
   ] };
   // walk: a fencer's advance: the front foot steps out (its heel then toe), the rear foot follows up, the feet never
   // crossing; each planted four frames of eight against the pace (3.5 px a frame); the guard held level through it
-  const WF = { adv: 3.5, x0: 12, n: 8, pl: 4, lift: [2.2, 3.6, 2.2, 1] }, WR = { adv: 3.5, x0: -4, n: 8, pl: 4, lift: [1.6, 2.6, 1.6, 0.8] };
+  const WF = { adv: 3.5, x0: 12, n: 8, pl: 4, lift: [4, 5, 4.5, 4] }, WR = { adv: 3.5, x0: -4, n: 8, pl: 4, lift: [4, 5, 4.5, 4] };
   const pF = planter(WF), pR = planter(WR), dip = [0, 0.5, 1, 0.5, 0, -0.5, -0.5, 0];
   const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(4, P({ hip: [0, 30 - dip[i]], lean: 4, fn: pF(i), ff: pR(i + 4), anT: [17, 40 - dip[i] * 0.5], w: 84, afT: [9, 33 - dip[i] * 0.5] }), { adv: 3.5 })) };
 
@@ -244,10 +254,10 @@ function anims() {
   const RF = [-8, 0, 0], FN = GUARD.fn;
   const a0 = P({ hip: [-1, 29], lean: 2, anT: [14, 41], w: 84, afT: [8, 33], fn: FN, ff: RF });
   const a1 = P({ hip: [-4, 26], lean: -4, curl: -2, tw: -0.6, anT: [6, 40.5], w: 95, afT: [12, 36], wf: 70, fn: FN, ff: [-8, 0, 0], ht: -2 });
-  const a2 = P({ hip: [3, 27], lean: 6, curl: 2, anT: [27, 40], w: 90, afT: [-6, 38], wf: 130, fn: [18, 3, -10], ff: RF, ht: 1 });
+  const a2 = P({ hip: [3, 27], lean: 6, curl: 2, anT: [27, 40], w: 90, afT: [-6, 38], wf: 130, fn: [18, 4.5, -10], ff: RF, ht: 1 });
   const a3 = P({ hip: [14, 20.5], lean: 16, curl: 4, anT: [50, 39], w: 90, af: [-120, 10], fn: [34, 0, 0], ff: [-8, 0, 0], ht: 4, flash: 1 });
   const a4 = P({ hip: [14, 21], lean: 15, curl: 4, anT: [50, 39.5], w: 90, af: [-115, 12], fn: [34, 0, 0], ff: [-8, 0, 0], ht: 3 });
-  const a5 = P({ hip: [6, 25.5], lean: 7, curl: 2, anT: [30, 40], w: 88, afT: [-2, 40], wf: 120, fn: [22, 2.5, -10], ff: RF, ht: 1 });
+  const a5 = P({ hip: [6, 25.5], lean: 7, curl: 2, anT: [30, 40], w: 88, afT: [-2, 40], wf: 120, fn: [22, 4.5, -10], ff: RF, ht: 1 });
   const a6 = { ...mix(a5, GUARD, 0.7), anT: [18, 40], w: 84, afT: [9, 33], fn: FN, ff: RF };
   const attack = { loop: false, frames: [
     f(5, a0), f(7, a1, { ev: { tell: 1 } }), f(2, a2),
@@ -260,10 +270,10 @@ function anims() {
   const p1 = P({ hip: [-2, 29], lean: -3, curl: -1, anT: [7, 36], w: 76, afT: [15, 53], wf: 22, ht: -3, catchAt: 1 });
   const parry = { loop: false, frames: [f(2, p0), f(10, p1, { ev: { parry: 1 } }), f(3, { ...mix(p1, GUARD, 0.5), anT: [12, 38], w: 80, afT: [12, 47], wf: 40 })] };
   // riposte: from the parry straight in, a short lunge high at your face, held, and back
-  const r0 = P({ hip: [0, 29], lean: 2, anT: [11, 41], w: 84, afT: [13, 50], wf: 30, fn: [11, 1.5, -6], ff: RF });
+  const r0 = P({ hip: [0, 29], lean: 2, anT: [11, 41], w: 84, afT: [13, 50], wf: 30, fn: [12, 4, -6], ff: RF });
   const r1 = P({ hip: [10, 24], lean: 15, curl: 4, anT: [42, 43], w: 90, afT: [15, 45], wf: 40, fn: [25, 0, 0], ff: [-8, 0, 0], ht: 4, flash: 1 });
   const r2 = P({ hip: [10, 24.5], lean: 14, curl: 4, anT: [42, 43.5], w: 90, afT: [14, 44.5], wf: 44, fn: [25, 0, 0], ff: [-8, 0, 0], ht: 3 });
-  const r3 = { ...mix(r2, GUARD, 0.6), fn: [15, 2.5, -8], ff: RF, anT: [21, 41], w: 85, afT: [11, 38], wf: 56 };
+  const r3 = { ...mix(r2, GUARD, 0.6), fn: [15, 4.5, -8], ff: RF, anT: [21, 41], w: 85, afT: [11, 38], wf: 56 };
   const riposte = { loop: false, frames: [f(3, r0), f(2, r1, { hit: [37, -47, 38, 8] }), f(7, r2, { hit: [38, -46, 38, 8] }), f(6, r3)] };
   // hurt: the touch rocks him back on his heels, the point flung up and wide, the head snapped back
   const hurt = { loop: false, frames: [
@@ -274,9 +284,9 @@ function anims() {
   // he steps back, bowed over the wound, the rapier hanging from his fingers; it falls; his knees give and he sits down
   // on the floor; he sinks over onto his side and lies curled, the coronet rolled from his head
   const DD = [16, 1, 90], DR = [20, 1, 90];
-  const d0 = P({ hip: [-2, 31], lean: -12, curl: -8, anT: [24, 36], w: 120, afT: [6, 40], wf: undefined, hf: 'open', ht: -16, fn: [9, 2, -14], dropD: [15, 18, 170] });
-  const d1 = P({ hip: [-6, 29], lean: 12, curl: 12, anT: [14, 26], w: 56, afT: [3, 40], hf: 'open', wf: undefined, fn: [-2, 0, 0], ff: [-10, 0, 0], ht: 18, dropD: DD });
-  const d2 = P({ hip: [-7, 18], lean: 16, curl: 14, an: [40, 10], hn: 'open', wn: null, afT: [2, 30], hf: 'open', wf: undefined, fn: [4, 0, 0], ff: [-14, 0.5, 40], ht: 22, dropD: DD, dropR: [10, 14, 70] });
+  const d0 = P({ hip: [-2, 31], lean: -12, curl: -8, anT: [24, 36], w: 120, afT: [6, 40], wf: undefined, hf: 'open', ht: -16, fn: [7, 4.5, -14], dropD: [15, 18, 170] });
+  const d1 = P({ hip: [-6, 29], lean: 12, curl: 12, anT: [14, 26], w: 56, afT: [3, 40], hf: 'open', wf: undefined, fn: [-2, 0, 0], ff: [-8, 0, 0], ht: 18, dropD: DD });
+  const d2 = P({ hip: [-7, 18], lean: 16, curl: 14, an: [40, 10], hn: 'open', wn: null, afT: [2, 30], hf: 'open', wf: undefined, fn: [-2, 0, 0], ff: [-8, 1.5, 40], ht: 22, dropD: DD, dropR: [10, 14, 70] });
   const d3 = P({ hip: [-8, 7], lean: 4, curl: 16, an: [30, 30], hn: 'open', wn: null, afT: [0, 22], hf: 'open', wf: undefined, fn: [8, 0, 0], ff: [3, 0, 10], ht: 20, dropD: DD, dropR: DR });
   const d4 = P({ hip: [-8, 5], lean: -50, curl: 6, an: [60, 40], hn: 'open', wn: null, afT: [2, 14], hf: 'open', wf: undefined, fn: [6, 3, 0], ff: [0, 1, 0], ht: 10, helm: 'bare', crown: [-24, 8], dropD: DD, dropR: DR, cloakLen: 18 });
   const d5 = P({ hip: [-9, 4], lean: -86, curl: 4, an: [-40, 50], hn: 'open', wn: null, af: [80, 60], hf: 'open', wf: undefined, fn: [4, 6, 0], ff: [1, 4, 0], helm: 'bareSide', hx: -3, crown: [-30, 0], dropD: DD, dropR: DR, cloakLen: 16 });
