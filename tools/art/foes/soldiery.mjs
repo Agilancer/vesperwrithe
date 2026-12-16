@@ -9,7 +9,7 @@ import { dressMarket } from './_market.mjs';
 // Guard of the Wharf and the Steps. Royal blue and grey-with-gold are never in one district.
 import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, unit, ball, seg, band, metal, solid, glow } from './_phobos.mjs';
 import * as M from './_moves.mjs';
-import { bakePlated, unplated } from './_plated.mjs';
+import { bakePlated, unplated, keepTone } from './_plated.mjs';
 import { ironhalberd } from './_ironhalberd.mjs';
 import { kind as ironsword } from './_ironsword.mjs';
 import { kind as redspear } from './_redspear.mjs';
@@ -97,6 +97,8 @@ export const DEFS = (() => {
   for (const id of ["redbow"]) dressMarket(D[id].look, id);
   for (const id of ["ironsword","redspear","ironhalberd","sergeant","boneguard"]) ward(D[id].look,id);
   for (const id of ["sluiceguard","risewarden"]) dressWharf(D[id].look,id);
+  // the soldiers in mail and plate barely leave the floor (the kinds on the plate rig get theirs in their own files)
+  M.traverse(D, [], { sergeant: { k: 0.7 }, watchman: { k: 0.85 }, boneguard: { k: 0.8 }, risewarden: { k: 0.85 }, sluiceguard: { k: 0.8 } });
   return D;
 })();
 
@@ -138,7 +140,7 @@ PLATE.redsword = redsword();
 PLATE.redbow = redbow();
 
 export function bake() {
-  return bakeFamily('so', unplated(DEFS, PLATE), (atlas, meta) => { bakePlated('so', PLATE, atlas, meta); meta.shots = missiles(atlas); }, 1536);
+  return bakeFamily('so', unplated(DEFS, PLATE), (atlas, meta) => { bakePlated('so', PLATE, atlas, meta); meta.shots = missiles(atlas); keepTone(meta); }, 1536);
 }
 import { Img } from '../px.mjs';
 import { ribbon } from '../rig.mjs';

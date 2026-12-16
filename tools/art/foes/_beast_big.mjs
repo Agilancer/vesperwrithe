@@ -54,6 +54,7 @@ boar.draw = (F, p) => quadruped(F, p, boar);
   const rake = (n) => ({ hip: [-14, -20], sp: 0, arch: 1.5, nk: -22, hd: -26, fluff: 1, ear: 1, tl: 30, jaw: n ? 0.5 : 0, fn: n ? [17, -4, 0.7] : [9, 0, 0.2], ff: [10, 0, 0] });
   const sat = { hip: [-15, -12], sp: 26, nk: 10, eye: 0, ear: 1, bn: [-10, 0, 0], bf: [-6, 0, 0], fn: [11, 0, 0], ff: [8, 0, 0] };
   boar.anims = {
+    jump: S.jump, land: S.land,
     idle: { loop: true, frames: [[10, {}], [8, { br: 1 }], [6, { br: 1, nk: -16, hd: -24 }], [5, { nk: -18, hd: -28, jaw: 0.5 }], [6, { nk: -16, hd: -22, br: 0.5 }], [12, { sw: 2, tl: 20 }]] },
     walk: S.walk({ dur: 4, stride: 15, lift: [3.4, 3], nk: -12, hd: -18, bob: 0.7 }),
     // the wind-up: head down, hackles up, a forefoot raking the floor twice, then it goes
@@ -116,6 +117,7 @@ bear.draw = (F, p) => quadruped(F, p, bear);
   const rear = { hip: [-10, -37], sp: 74, arch: 2, nk: 14, hd: -4, jaw: 1, ear: 1, fn: [14, -116, 0.1], ff: [-14, -110, 0.2], farD: 1, bn: [-13, 0, 0], bf: [-5, 0, 0] };
   const slam = { hip: [-16, -36], sp: -8, arch: -1, nk: -14, hd: -20, jaw: 0.5, ear: 1, fn: [38, 0, 0], ff: [31, 0, 0], bn: [-22, 0, 0], bf: [-15, 0, 0] };
   bear.anims = {
+    jump: S.jump, land: S.land,
     idle: { loop: true, frames: [[12, {}], [10, { br: 1, nk: -6 }], [12, { br: 1.5, nk: -2, hd: -8 }], [10, { br: 0.6, nk: -4, hd: -12, jaw: 0.5 }], [10, { nk: -10, hd: -20 }]] },
     // the roll: each side's feet fall nearly together and the shoulders rock over them, the head swinging low
     walk: S.walk({ dur: 6, stride: 25, ph: [0.88, 0.38, 0, 0.5], lift: [7, 5], bob: 1.2, rock: 2.2, nk: -10, hd: -16, pose: (t) => ({ scn: 3.4 * Math.max(0, Math.cos(TAU * (t - 0.44))), scf: 3.4 * Math.max(0, Math.cos(TAU * (t - 0.94))), nk: -10 + 4 * Math.cos(TAU * (t - 0.2)) }) }),
@@ -171,6 +173,7 @@ cat.draw = (F, p) => quadruped(F, p, cat);
   const fly = { hip: [-10, -30], sp: 14, arch: -3, nk: 0, hd: -12, ear: 1, jaw: 1, tl: 50, tc: 20, fn: [34, -24, 0.1], ff: [31, -20, 0.2], bn: [-40, -12, 0.7], bf: [-36, -9, 0.6] };
   const claw = (x, y, fo) => ({ fn: [x, y, fo] });
   cat.anims = {
+    jump: S.jump, land: S.land,
     idle: { loop: true, frames: [[8, { sw: 0 }], [8, { sw: 1.2, tc: 110, br: 1 }], [8, { sw: 2.4, tc: 84, br: 1 }], [8, { sw: 3.6, tc: 110, nk: 24, hd: 0 }], [8, { sw: 4.8, tc: 90, nk: 24, hd: 0, br: 1 }], [6, { eye: 0, sw: 5.6, tc: 100 }]] },
     // the stalk: belly to the floor, each paw set down as if the ground might break, the blades working over the spine
     walk: S.walk({ nk: 2, hd: 2, bob: 0.5, rock: 1, lift: [4, 3], pose: (t) => ({ hip: [-18, -19 - 0.5 * Math.cos(2 * TAU * (t - 0.31))], ear: 1, tl: -6, tc: 80, scn: 3 * Math.max(0, Math.cos(TAU * (t - 0.56))), scf: 3 * Math.max(0, Math.cos(TAU * (t - 0.06))) }) }),

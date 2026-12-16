@@ -121,7 +121,7 @@ function arm(k, K, a, far, p, g) {
     if (K.cuff && !far) cuff(k, K, a, d, p);
     const im = handImg(K, shape, d, far ? 1 : 0);
     if (shape === 'plant') blit(k, im, a.hand, ...(K.plantAt || [3, 3])); else { const c = k.P(add(a.hand, d, 3.4 * (K.handK ?? 1))); k.L.blit(im, Math.round(c[0] - im.w / 2), Math.round(c[1] - im.h / 2)); }
-  }, { sep, sepAll: !far && shape !== 'plant' });
+  }, { sep: (!far && p.armRim && K.rim) || sep, sepAll: !far && shape !== 'plant' });   // armRim: a moonlit edge parts the near arm from the chest
   // the mantle of the shoulder lies over the top of the near arm
   if (!far && g && !K.pup) cape(k, K, g, p);
 }

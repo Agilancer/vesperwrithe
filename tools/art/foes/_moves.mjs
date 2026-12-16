@@ -170,3 +170,38 @@ export function bow(st, o = {}) {
     [6, P(st, {})],
   ] };
 }
+
+// ---- getting about: a jump in three drawn frames and the landing in two, for every body on this rig (the core plays
+// them for each hop, ledge climb, gap jump, drop, vault and backstep: [0] while it gathers, [1] rising, [2] falling,
+// then land). The feet stay the frame's anchor; the weapon keeps the stance's grip. o.k: how far the body gives (a man
+// in plate 0.6 barely leaves the floor; a light runner 1.3), o.arms: the free hands swing for balance
+export function jump(b, st, o = {}) {
+  const h = st.hip, k = o.k ?? 1, ln = st.lean || 0, sh = (q, d) => q && [q[0] + d[0], q[1] + d[1]], free = o.arms ?? !st.grip2;
+  const crouch = P(st, { hip: [h[0] - 1.5, h[1] + 7 * k], lean: ln + 14 * k, fn: [st.fn[0] + 1, 0], ff: [st.ff[0] - 1, 0, 'tip'],
+    hn: sh(st.hn, free ? [-4, 3] : [-1, 2]), hf: st.hf && !st.grip2 ? sh(st.hf, free ? [-5, 4] : [-1, 2]) : st.hf, nod: 1, cape: 2, rise: 0 });   // rise 0: a staff's foot goes no deeper than the floor
+  const rise = P(st, { hip: [h[0] + 1, h[1] - 1.5 * k], lean: ln + 6 * k, fn: [st.fn[0] + 3, -9 * k, 'air'], ff: [st.ff[0] - 2, -5 * k, 'air'],
+    hn: sh(st.hn, free ? [3, -5] : [1, -2]), hf: st.hf && !st.grip2 ? sh(st.hf, free ? [4, -6] : [1, -2]) : st.hf, nod: -1, cape: 8 });
+  const fall = P(st, { hip: [h[0], h[1] - 0.5 * k], lean: ln - 3 * k, fn: [st.fn[0] + 4, -2.5 * k, 'tip'], ff: [st.ff[0] - 3, -6 * k, 'air'],
+    hn: sh(st.hn, free ? [2, -7] : [1, -3]), hf: st.hf && !st.grip2 ? sh(st.hf, free ? [-3, -8] : [0, -3]) : st.hf, nod: 0, cape: -14 });
+  const map = o.map || ((q) => q);
+  return { frames: [[6, map(crouch, 0)], [8, map(rise, 1)], [8, map(fall, 2)]] };
+}
+export function land(b, st, o = {}) {
+  const h = st.hip, k = o.k ?? 1, ln = st.lean || 0, sh = (q, d) => q && [q[0] + d[0], q[1] + d[1]], free = o.arms ?? !st.grip2;
+  const squash = P(st, { hip: [h[0] + 1, h[1] + 8 * k], lean: ln + 16 * k, fn: [st.fn[0] + 2, 0], ff: [st.ff[0] - 2, 0, 'tip'],
+    hn: sh(st.hn, free ? [3, 4] : [1, 3]), hf: st.hf && !st.grip2 ? sh(st.hf, free ? [4, 5] : [1, 3]) : st.hf, nod: 1, cape: 12, rise: 0 });
+  const rec = P(st, { hip: [h[0] + 0.5, h[1] + 3 * k], lean: ln + 6 * k, hn: sh(st.hn, [0, 1]), hf: st.hf && !st.grip2 ? sh(st.hf, [0, 1]) : st.hf, cape: 14, rise: 0 });
+  const map = o.map || ((q) => q);
+  return { frames: [[4, map(squash, 0)], [6, map(rec, 1)]] };
+}
+// every kind of a family that walks gets the pair, from its idle's first pose (its guard) unless it has its own;
+// skip: kinds that never touch a floor, o[kind]: options
+export function traverse(D, skip = [], o = {}) {
+  for (const [id, K] of Object.entries(D)) {
+    if (skip.includes(id) || !K.anims || !K.anims.idle || !K.look || !K.look.b) continue;
+    const st = K.anims.idle.frames[0][1], q = o[id] || {};
+    if (!K.anims.jump) K.anims.jump = jump(K.look.b, st, q);
+    if (!K.anims.land) K.anims.land = land(K.look.b, st, q);
+  }
+  return D;
+}

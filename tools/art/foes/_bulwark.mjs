@@ -4,7 +4,7 @@
 // bone it rides on (plates as contours with banded metal light, helm, shield, gauntlets and sabatons pixelled by hand as
 // grids), so trim never slides off its plate. The clips keep the old timing, root motion, blows and events exactly
 // (src/foes/knights.js reads them); only the drawing and the poses are new.
-import { FG, ENV, HERO, C, clamp, lerp, hash, bayer, grid, Img, Frame, ribbon, dir, add, sub, len, ikp, blend, LIGHT, R, unit, perp, mid, dissolve, paintHead, inE, inPoly, f } from './_garrison.mjs';
+import { FG, ENV, HERO, C, clamp, lerp, hash, bayer, grid, Img, Frame, ribbon, dir, add, sub, len, ikp, blend, LIGHT, R, unit, perp, mid, dissolve, paintHead, inE, inPoly, f, airOf } from './_garrison.mjs';
 
 const S = FG.steel, NB = FG.nightblue, O = FG.oath, GD = ENV.gold, LE = HERO.leather, WN = FG.wine, WD = ENV.wood, SM = HERO.smear;
 const VOID = C('#0e0814'), INKD = C('#140d1f');
@@ -500,6 +500,16 @@ export function anims() {
   const b2 = P({ ...COCK, hip: [0, 26], lean: 14, curl: 3, tw: -0.6, drive: 1.6, sd: [15, 31], st: 'fwd', ht: 6, fn: [4, 0, 0], ff: [-14, 2, 22] });
   const b3 = { ...mix(b2, GUARD, 0.65), st: 'up', wBack: 0, w: 125, fn: [4, 0, 0], ff: [-6, 2, 16] };
   const bash = { loop: false, frames: [f(7, b0), f(3, b1, { adv: 4, hit: [8, -46, 16, 36] }), f(10, b2), f(8, b3)] };
+  // the guard-break (bashBreak, his answer after two blows rung off the shield): he sinks and turns his shield shoulder
+  // in, the helm tucked down behind the rim and the sword cocked well back, the weight all on the back leg (the drill
+  // holds this under the crimson tell); then he drives off it, the whole shoulder behind the shield's face, the front
+  // foot stamped a long pace on; he is left overreached, chest over the front knee, and comes back to guard slowly
+  const g0 = P({ ...COCK, hip: [-4, 25], lean: -1, curl: -3, tw: -1.1, drive: 0.6, sd: [7, 30], st: 'fwd', ht: 15, hy: -1, eye: 1, fn: [6, 0, 0], ff: [-13, 0, 0] });
+  const g1 = P({ ...COCK, hip: [6, 24], lean: 24, curl: 5, tw: -1.3, drive: 3.4, sd: [23, 29], st: 'fwd', ht: 12, fn: [13, 0, 0], ff: [-11, 2.6, 30] });
+  const g2 = P({ ...COCK, hip: [5, 23], lean: 26, curl: 6, tw: -1.1, drive: 3, sd: [21, 27], st: 'fwd', ht: 10, fn: [12, 0, 0], ff: [-15, 1.4, 28], eye: 1 });
+  const g3 = { ...mix(g2, GUARD, 0.45), st: 'fwd', wBack: 1, w: 200, fn: [9, 0, 0], ff: [-10, 1, 16] };
+  const g4 = { ...mix(g2, GUARD, 0.8), st: 'up', wBack: 0, w: 140, fn: [6, 0, 0], ff: [-6, 0, 0] };
+  const bashBreak = { loop: false, frames: [f(12, g0), f(3, g1, { adv: 6, hit: [10, -48, 18, 40] }), f(4, g1, { adv: 2, hit: [12, -48, 16, 40] }), f(12, g2), f(9, g3), f(8, g4)] };
   // the block: the blow rings off the shield, which is knocked back to him with its top tipped back; the helm follows a
   // beat late; he braces on a straight back leg for the slide the blow gives him
   const BL = { an: [20, 120], w: 175 };
@@ -535,7 +545,10 @@ export function anims() {
     f(30, { ...heap, ...rest }),
     ...[0.3, 0.55, 0.8].map((d) => f(5, { ...heap, ...rest }, { o: { dissolve: d } })),
   ] };
-  const A0 = { idle, walk, cut, bash, block, hurt, death };
+  // the air: a wall barely leaves the floor. Down on his knees behind the shield, a short heave up with the shield kept
+  // square and the point over its rim, both sabatons reaching for the flags; he lands low and braced
+  const { jump, land } = airOf(P({ sd: [14, 33] }), { ride: ['sd'], tuck: 0.42, sq: 0.8, an: [[-6, 6], [10, -6], [14, -6], [4, 6], [2, 2]] });
+  const A0 = { idle, walk, cut, bash, bashBreak, block, hurt, death, jump, land };
   for (const an of Object.values(A0)) secondary(an.frames, an.loop);
   return A0;
 }

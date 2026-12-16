@@ -16,7 +16,7 @@ function hunt(e, F, stop, fast = 2.6, far = 110) {
 // the spring: a crouch (the tell), the leap at where he is, the claws out all the way down, the landing
 function spring(e, F, vy, vmax) {
   if (e.state === 'crouch') { if (F.done(e)) { F.face(e); F.jump(e, vy, e.face * Math.min(vmax, Math.abs(F.dx(e)) / 30 + 0.8)); go(e, F, 'air'); F.sfx('jump'); } return true; }
-  if (e.state === 'air') { blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land'); F.sfx('land'); } return true; }
+  if (e.state === 'air') { blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land', 'pland'); F.sfx('land'); } return true; }
   if (e.state === 'land') { done(e, F, 50); return true; }
   return false;
 }
@@ -69,9 +69,9 @@ function kit(e, F) {
       if (F.done(e)) { if (Math.abs(F.dx(e)) < 80 && level(e, F, 30)) { go(e, F, 'gather', 'crouch'); F.face(e); F.telegraph(e, 'glint', 16, { tip: [12, -36, 12, 12] }); } else { go(e, F, 'idle'); e.cd = 40; } }
       return true;
     case 'gather': {
-      F.face(e); F.anim(e, 'run'); const st = F.st(e);
+      F.face(e); F.anim(e, 'dash', true); const st = F.st(e);   // flat out along the floor, claws first (its own drawing)
       if (!F.lunge(e, 6.2, 24, { box: [-6, -52, 40, 48], dmg: Math.ceil(st.atk * 0.9), dec: 0.95, tint: 'ghostR' })) { go(e, F, 'idle'); e.cd = 30; return true; }
-      F.sfx('dash'); e.mv.after = (q) => { go(q, F, 'land'); q.cd = 60; F.spawnFx('dust', q.x, q.y); };
+      F.sfx('dash'); e.mv.after = (q) => { go(q, F, 'land', 'pland'); q.cd = 60; F.spawnFx('dust', q.x, q.y); };
       return true;
     }
     case 'feint':   // the half-step in: a short burst at him, no claws
@@ -87,12 +87,12 @@ function kit(e, F) {
         F.jump(e, 4.4, vx); go(e, F, 'air'); F.sfx('jump'); F.trail(e, 9);
       }
       return true;
-    case 'aa':   // the crouch under him (its tell), then up
-      F.face(e); if (since(e) >= 10) { go(e, F, 'rise', 'attack'); e.at = 16; e.rose = false; }
-      return true;
-    case 'rise':
-      if (!e.rose && F.frame(e) >= 3 && e.ground) { e.rose = true; F.jump(e, 4.8, e.face * 0.8); F.sfx('swing'); F.trail(e, 6, 'ghostR'); }
-      blow(e, F); if (e.rose && e.ground && since(e) > 8 && F.done(e)) { go(e, F, 'land'); F.sfx('land'); }
+    case 'aa':   // (an older state name) straight into the rising claw
+      go(e, F, 'rise', 'upclaw'); e.rose = false; return true;
+    case 'rise':   // its own drawing: sunk under him looking up, the claws cocked at the hip (the tell), then up through him
+      if (!e.rose) F.face(e);
+      if (!e.rose && F.frame(e) >= 1 && e.ground) { e.rose = true; F.jump(e, 4.8, e.face * 0.8); F.sfx('swing'); F.trail(e, 6, 'ghostR'); }
+      blow(e, F); if (e.rose && e.ground && since(e) > 8 && F.done(e)) { go(e, F, 'land'); F.sfx('land'); } else if (!e.rose && F.done(e)) { go(e, F, 'idle'); e.cd = 30; }
       return true;
   }
   return false;
@@ -113,20 +113,28 @@ function callWolves(e, F) {
   for (let j = 0; j < n; j++) { const sd = (j ? -1 : 1) * (Math.sign(e.x - F.p.x) || 1); for (const k of [0.6, 0.7, 0.8, 0.95, 0.5, 0.4, 0.3]) { const x = F.p.x + sd * F.G.ww * k; if (x < 16 || x > F.G.rw - 16 || wet(x)) continue;
     const y = F.floorAt(x, F.p.y - 80, F.p.y + 80, false); if (y !== null) { const w = F.spawn('wolf', x, y, { lv: e.lv, pack: P, side: sd }); if (w) e.pups.push(w); break; } } }
 }
-// the ring of the howl: it spreads from the throat to a little past arm's length; where it meets him it hurts a little
-// and shoves him back along the floor. Drawn as a ring of pale dots, squashed to the ground's plane
+// the ring of the howl: a wave along the ground from his feet out to a little past arm's length, in four hard steps.
+// Where it meets him while he stands on that floor it hurts a little and shoves him back (a jump clears it). Drawn as
+// a true ellipse on the ground's plane, of 2 x 2 dashes on the even grid (never a lone pixel): the near arc pale, the
+// far arc a step darker behind his legs, and the last step breaking up
 function shockwave(e, F) {
-  const cx = e.x, cy = e.y - 40, st = F.st(e), R = 92;
-  const s = F.shoot(e, { x: cx, y: -150, ghost: true, pierce: true, life: 24, r: 1, dmg: 0 });
+  const cx = e.x, cy = e.y, st = F.st(e), R = 96, N = 24, STEPS = 4;
+  const rAt = (t) => 16 + (R - 16) * Math.min(STEPS - 1, Math.floor((t / N) * STEPS)) / (STEPS - 1);
+  const s = F.shoot(e, { x: cx, y: -150, ghost: true, pierce: true, life: N, r: 1, dmg: 0 });
   s.think = (q) => {
-    q.x = cx; q.y = -150; const r = 12 + (R - 12) * (q.t / 24), p = F.p, d = Math.hypot(p.x - cx, (p.y - 30 - cy) * 1.4);
-    if (!q.hit && !p.dead && Math.abs(d - r) < 10) { q.hit = true; q.away = Math.sign(p.x - cx) || -p.face; F.hurt(Math.ceil(st.atk * 0.35), cx); }
-    if (q.hit && q.t < 24 && !p.dead) { const nx = p.x + q.away * 2.6; if (!F.solid(nx + q.away * 9, p.y - 12) && !F.solid(nx + q.away * 9, p.y - 44)) p.x = nx; }
+    q.x = cx; q.y = -150; const r = 16 + (R - 16) * (q.t / N), p = F.p, d = Math.abs(p.x - cx);
+    if (!q.hit && !p.dead && Math.abs(p.y - cy) < 18 && d < r + 6 && d > r - 18) { q.hit = true; q.away = Math.sign(p.x - cx) || -p.face; F.hurt(Math.ceil(st.atk * 0.35), cx); }
+    if (q.hit && q.t < N && !p.dead) { const nx = p.x + q.away * 2.6; if (!F.solid(nx + q.away * 9, p.y - 12) && !F.solid(nx + q.away * 9, p.y - 44)) p.x = nx; }
   };
   s.draw = (ctx, q, sx, sy) => {
-    const r = 12 + (R - 12) * (q.t / 24), X = Math.round(sx - (q.x - cx)), Y = Math.round(sy - (q.y - cy)), n = Math.max(10, Math.round(r * 0.45));
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, px = Math.round(X + Math.cos(a) * r), py = Math.round(Y + Math.sin(a) * r * 0.7); if (py > Y + 40) continue;
-      const k = q.t > 16 ? 2 : 3; ctx.fillStyle = '#161837'; ctx.fillRect(px - 2, py - 1, k + 2, 4); ctx.fillStyle = i & 1 ? '#c9cbc4' : '#fff7d6'; ctx.fillRect(px - 1, py, k, 2); }
+    const step = Math.min(STEPS - 1, Math.floor((q.t / N) * STEPS)), r = rAt(q.t), ry = Math.max(3, r * 0.16), X = sx - (q.x - cx), Y = sy - (q.y - cy) - 2;
+    const n = Math.round(r * 0.32) * 2, seen = new Set();
+    for (let i = 0; i < n; i++) {
+      if (step === STEPS - 1 && i % 3 === 1) continue;   // the last step breaks up in whole dashes
+      const a = (i / n) * Math.PI * 2, x = Math.round((X + Math.cos(a) * r) / 2) * 2, y = Math.round((Y + Math.sin(a) * ry) / 2) * 2, k = x + ',' + y;
+      if (seen.has(k)) continue; seen.add(k);
+      const near = Math.sin(a) > 0; ctx.fillStyle = near ? (step < 2 ? '#fff7d6' : '#c9cbc4') : '#5e748e'; ctx.fillRect(x, y, 2, 2);
+    }
   };
   F.spawnFx('dust', cx - 16, e.y); F.spawnFx('dust', cx + 16, e.y);
 }
@@ -141,7 +149,7 @@ function leapSlam(e, F) {
     case 'arc1land': if (since(e) >= 10) { F.face(e); F.jump(e, 5, F.clamp((e.slamX - e.x) / 40, -4, 4)); go(e, F, 'arc2', 'air'); F.sfx('jump'); F.trail(e, 6, 'ghostR'); } return true;
     case 'arc2': blow(e, F);
       if (e.ground && since(e) > 4) {
-        e.vx = 0; go(e, F, 'slamland', 'land'); F.shake(5); F.sfx('slam'); F.spawnFx('dust', e.x - 18, e.y); F.spawnFx('dust', e.x + 18, e.y);
+        e.vx = 0; go(e, F, 'slamland', 'pland'); F.shake(5); F.sfx('slam'); F.spawnFx('dust', e.x - 18, e.y); F.spawnFx('dust', e.x + 18, e.y);
         F.strike(e, [-30, -26, 60, 26], Math.ceil(F.st(e).atk * 1.1)); tremor(e, F, 1); tremor(e, F, -1);
       }
       return true;
@@ -166,7 +174,7 @@ export default family('lycans', 'The Lycans', {
       if (sighted(e, F)) return;
       const dx = Math.abs(F.dx(e)), dy = F.dy(e), fast = e.rally > F.G.tick ? 3 : 2.6;
       // he jumps over its head: the rising claw
-      if (e.ground && e.cd <= 12 && dy < -36 && dx < 56) { if (tok(e, F)) { F.face(e); return go(e, F, 'aa', 'crouch'); } }
+      if (e.ground && e.cd <= 12 && dy < -36 && dx < 56) { if (tok(e, F)) { F.face(e); e.rose = false; return go(e, F, 'rise', 'upclaw'); } }
       // he swings at it: it is not there (a hop back out of the blade) and crouches to pounce
       if (e.ground && F.atkBox() && dx < 70 && level(e, F, 30) && !(e.baitT > F.G.tick) && F.hopBack(e, 1.1)) { e.baitT = F.G.tick + 150; e.mv.after = (q) => lurk(q, F); return; }
       if (e.cd <= 0 && near(e, F, 56, 30)) {
@@ -211,7 +219,7 @@ export default family('lycans', 'The Lycans', {
     // all fours always: it darts in, snaps and skips back out of reach
     think(e, F) {
       if (perched(e, F) || spring(e, F, 3.4, 2.6)) return;
-      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) F.sfx('stab'); if (F.done(e)) { F.face(e); F.jump(e, 2.4, -e.face * 2); go(e, F, 'skip', 'air'); e.cd = 50; } return; }
+      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) F.sfx('stab'); if (F.done(e)) { F.face(e); F.jump(e, 2.4, -e.face * 2); go(e, F, 'skip', 'jump'); e.at = 6; e.cd = 50; } return; }
       if (e.state === 'skip') { if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land'); } return; }
       if (e.state === 'howl') { done(e, F, 20); return; }
       const dx = Math.abs(F.dx(e));

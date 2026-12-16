@@ -151,6 +151,11 @@ export class Pack {
     this.log.push({ kind: '_fx', anim: name, frames: Fs.map((F) => ({ img: F.img, ox: F.ox, oy: F.oy, dur: o.dur || 4 })) });
   }
   name(kind, s) { this.names[kind] = s; }
+  // clips added to kinds that were already painted (jump and land everywhere, plus `more`: { kind: [clip names] }) are
+  // polished with their kind but do not weigh in on its tones, so its old frames bake exactly as they were
+  keepTones(more = {}) {
+    for (const [id, k] of Object.entries(this.meta.kinds)) { if (id.startsWith('_') || k._polish === false) continue; const skip = ['jump', 'land', ...(more[id] || [])].filter((n) => k[n]); if (skip.length) k._polish = { ...(k._polish || {}), skip }; }
+  }
   bake() { return { atlas: this.atlas, meta: this.meta }; }
 
   // contact sheets: one per kind (every frame of every animation, its ticks under it, blow frames marked red, the

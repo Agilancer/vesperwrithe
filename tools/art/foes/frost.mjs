@@ -2,7 +2,7 @@
 // comets of starlight, a golem of old snow, archers and a knight in ice, a crystal spider, a wolf with a mane of
 // icicles, the astronomer who called them, and the small cold things that came with them.
 import { Pen, E, ENV, HERO, INK, WHITE, biped, quad, ikp, chain, wing, fr, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
-  add, sub, vlerp, len, unit, perp, ray, loc, bez, down, bipedDeath, mid, band, lerp, clamp, bayer, S, Cc } from './_elements.mjs';
+  add, sub, vlerp, len, unit, perp, ray, loc, bez, down, bipedDeath, mid, band, lerp, clamp, bayer, S, Cc , leapBiped, leapQuad } from './_elements.mjs';
 import { bakePlatedAs, unplated } from './_plated.mjs';
 import { kind as glacialknight } from './_glacialknight.mjs';
 import { kind as astronomer } from './_astronomer.mjs';
@@ -252,7 +252,7 @@ export const KINDS = {
     },
   },
   snowgolem: {
-    name: 'Snow Golem', cell: [128, 112, 56, 100], base: golBase, draw: (k, p) => biped(k, GOLEM, p),
+    name: 'Snow Golem', cell: [128, 112, 56, 100], base: golBase, draw: (k, p) => biped(k, GOLEM, p), leap: (b) => leapBiped(b, { k: 0.5 }),
     anims() {
       const b = golBase, H = b.hip[1];
       return {
@@ -275,6 +275,8 @@ export const KINDS = {
   },
   crystalspider: {
     name: 'Crystal Spider', cell: [80, 56, 40, 44], base: {}, draw: spiderDraw,
+    // a hop on eight legs: down on the bent joints, up with the legs drawn in, down with them spread for the floor
+    leap: () => ({ jump: { frames: [fr(6, { y: -1.5, fg: 0.3 }), fr(6, { y: 3, lift: 3, ph: 0.25, walk: 1 }), fr(6, { y: 2, lift: 1, ph: 0.75, walk: 1, fg: 0.4 })] }, land: { frames: [fr(4, { y: -2, fg: 0.6 }), fr(6, { y: -0.5 })] } }),
     anims() {
       return {
         hang: { loop: true, frames: [fr(20, { hang: 1, y: 2 }), fr(20, { hang: 1, y: 2.5, fg: 0.3 })] },
@@ -289,7 +291,7 @@ export const KINDS = {
     shots: { thread: { n: 1, cell: [4, 32, 2, 0], draw: threadShot } },
   },
   rimewolf: {
-    name: 'Rime Wolf', cell: [128, 72, 52, 60], base: wfBase, draw: (k, p) => quad(k, WOLF, p),
+    name: 'Rime Wolf', cell: [128, 72, 52, 60], base: wfBase, draw: (k, p) => quad(k, WOLF, p), leap: leapQuad,
     anims() {
       const b = wfBase, H = b.hip[1], dn = { hip: [0, 5], tilt: -2, neck: -6, hy: 2, jaw: 10, nb: [-5, 0], fb: [-8, 0], nf: [22, 0], ff: [20, 0], tail: [4, 2, 0, 0] };
       return {
@@ -359,6 +361,8 @@ export const KINDS = {
   },
   shardling: {
     name: 'Shardling', cell: [56, 48, 28, 40], base: {}, draw: shardDraw,
+    // it leaps curled: the bristle drawn up, a ball of shards through the air, and open again on the floor
+    leap: () => ({ jump: { frames: [fr(6, { br: 0.6 }), fr(6, { roll: 0 }), fr(6, { roll: 25.7 })] }, land: { frames: [fr(4, { roll: 20 }), fr(6, { br: 0.4 })] } }),
     anims() {
       return {
         idle: { loop: true, frames: [fr(16, {}), fr(14, { br: 0.2 })] },

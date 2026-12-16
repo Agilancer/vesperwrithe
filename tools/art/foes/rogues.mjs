@@ -4,7 +4,7 @@
 // They are men of Lord Straker's make (tools/art/foes/_folk.mjs man: his skeleton, his three-quarter view, heads pixelled
 // on his skull) and they swing his swings: the cudgel is his one-handed cut (slash_stand), the knife his throw, the
 // snatch his jab, the crossbow his kneeling shot, each slowed, with the wind-up held so it can be read.
-import { FG, ENV, HERO, clamp, lerp, ribbon, dir, add, sub, R, perp, f, bakeFamily, angles, frames, contact } from './_garrison.mjs';
+import { FG, ENV, HERO, clamp, lerp, ribbon, dir, add, sub, R, perp, f, bakeFamily, angles, frames, contact, withAir, keepTones } from './_garrison.mjs';
 import { man, drawMan, headOf, swing, lend, STANDM, breathe, stride, drape, cloakOf, planes, belt, bodyPt, rb, mix, band, drawWrap, heroAnim, snapA } from './_folk.mjs';
 import { Atlas } from '../px.mjs';
 import { ZOMBIE as Z } from '../palette.mjs';
@@ -262,7 +262,11 @@ const knife = angles(16, (L, c, u) => { ribbon(L, [add(c, u, -6), add(c, u, -2)]
 const bolt = angles(16, (L, c, u) => { ribbon(L, [add(c, u, -6), add(c, u, 4)], [1, 1], () => WD[3], { flat: true }); ribbon(L, [add(c, u, 3), add(c, u, 6)], [2, 0.4], () => IR[4], { flat: true }); for (const s of [-1, 1]) L.px(R(add(add(c, u, -6), perp(u), s)[0]), R(add(add(c, u, -6), perp(u), s)[1]), MO[4]); }, 18);
 const coins = frames(4, (L, c, i) => { L.ellipse(c[0], c[1], [3, 2, 1, 2][i], 3, (x, y, a, b) => ENV.gold[b < -0.3 ? 5 : a > 0.3 ? 2 : 4]); }, 10);
 
-export function bake() { return bakeFamily('rg', KINDS, new Atlas(1024), { shots: { knife, bolt, coin: coins } }); }
+// ---- the air: the road's men jump and land on his own skeleton (tools/art/foes/_garrison.mjs airOf: a planted ankle stands
+// 3 px up on it), the cloaks of the two that wear one swinging after them
+for (const id of ['footpad', 'hedgeknife', 'waylayer', 'poacher']) KINDS[id] = withAir(KINDS[id], { ank: 3, tuck: id === 'waylayer' ? 1.2 : 1, strip: ['ck'], after: (an) => (id === 'footpad' || id === 'hedgeknife' ? drape(an, { rest: 10, k: 4 }) : an) });
+
+export function bake() { return keepTones(bakeFamily('rg', KINDS, new Atlas(1024), { shots: { knife, bolt, coin: coins } })); }
 if (process.argv[1] && process.argv[1].endsWith('rogues.mjs')) {
   const { preview, atlas } = bake(), out = process.env.OUT || '/tmp/', only = process.argv[2];
   contact(preview.filter((p) => !only || p.kind === only || p.kind.startsWith('~')), `${out}sheet_rogues${only ? '_' + only : ''}.png`, { scale: 3 });

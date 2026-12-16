@@ -10,6 +10,7 @@
 // off a wall: thrown back off his feet, the bow flung from his hand, he goes over backwards and lands flat; the hat
 // rolls off and lies upturned beyond his head. Timing and events are the old clip's to the tick (src/foes/soldiery.js reads them;
 // soldiery.mjs puts them in the family's form): the arrow leaves from rel [15, -51] on the loose.
+import { traversal } from './_plated.mjs';
 import { plateRig, snapU, GD, f, add, sub, len, lerp, clamp, local, px, ribbon, unit, perp, dot2, neg, L2, VOID, litSide, shear, quarter, bayer } from './_plate.mjs';
 import { grid } from '../px.mjs';
 import { PHOBOS as PH, ENV, HERO } from '../palette.mjs';
@@ -372,6 +373,6 @@ function anims() {
   ] };
   return { idle, walk, attack, hurt, death };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 1 }));   // jump and land: tools/art/foes/_plated.mjs
 export const wallarcher = kind;
 export const rig = R;

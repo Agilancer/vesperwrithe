@@ -9,6 +9,7 @@
 // sword arm up and out, the blade drops behind him, he goes to his knees and pitches forward onto his shield, the rim
 // showing under his chest; the morion flies off ahead and rocks on its brim. Timing, boxes and events are the old clips' to the tick
 // (src/foes/soldiery.js reads them; soldiery.mjs puts them in the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, ENV, HERO, f, ribbon, add, sub, len, perp, unit, clamp, local, bar, blend, shear, quarter, bayer, VOID, GD, LE } from './_plate.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
 
@@ -276,6 +277,6 @@ function anims() {
   ] };
   return { idle, walk, attack, hurt, death, block };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.7 }));   // jump and land: tools/art/foes/_plated.mjs
 export const ironsword = kind;
 export const rig = R;

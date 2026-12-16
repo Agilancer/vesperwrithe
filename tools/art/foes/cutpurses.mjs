@@ -8,6 +8,7 @@ import { dressMarket } from './_market.mjs';
 // weighted chain, pitch-pot lobbers in the burnt streets, and dock-hooks on the Wharf.
 import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, gait, add } from './_phobos.mjs';
 import * as M from './_moves.mjs';
+import { keepTone } from './_plated.mjs';
 
 const GOLD = ENV.gold;
 function thief(o) {
@@ -47,7 +48,7 @@ export const DEFS = (() => {
     D.roofrunner = { look: L, anims: { idle: M.idle(st, { d: 8, d2: 6 }), walk: run(b, st, { stride: 20 }),
       crouch: { frames: [[8, crouch, { tell: 1 }]] }, leap: { frames: [[4, tuck], [4, { ...tuck, lean: 12, fn: [6, -12, 'air'], ff: [-6, -8, 'air'] }]], loop: true },
       drop: { frames: [[4, drop]], loop: true },
-      land: { frames: [[3, { ...crouch, hn: [14, 4], w: -10, smear: [140, -10] }, { hit: true }], [8, { ...crouch, hn: [14, 6], w: -14 }, { hit: true }], [6, { ...st, hip: [h[0], h[1] + 4] }]] },
+      pounce: { frames: [[3, { ...crouch, hn: [14, 4], w: -10, smear: [140, -10] }, { hit: true }], [8, { ...crouch, hn: [14, 6], w: -14 }, { hit: true }], [6, { ...st, hip: [h[0], h[1] + 4] }]] },   // down off the roofs blade first
       attack: M.swing(st, { hold: 7 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the garrotter: waits in a doorway with the wire coiled; it comes up taut between his fists, and he lunges
   { const L = thief({ head: 'hood', hood: PH.ash, mask: PH.ash, jerkin: PH.rag, sleeve: PH.ash, glove: PH.leather, cloak: { R: PH.ash, len: 30 } }), b = L.b;
@@ -99,6 +100,8 @@ export const DEFS = (() => {
     D.dockhook = { look: L, anims: { idle: M.idle(st), walk: M.walk(b, st, { stride: 13 }), attack: M.swing(st, { hold: 9 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
   for (const id of ["snatcher","bravo","chainman","roofrunner","pitchlobber","bruiser"]) dressMarket(D[id].look, id);
   for (const id of ["garrotter"]) dressWharf(D[id].look,id);
+  // every one of them climbs and drops: the small quick ones spring, the bruiser barely leaves the floor
+  M.traverse(D, [], { snatcher: { k: 1.25 }, roofrunner: { k: 1.3 }, garrotter: { k: 1.1 }, bruiser: { k: 0.7 } });
   return D;
 })();
 
@@ -116,6 +119,6 @@ export function bake() {
     shots.pot = []; for (let i = 0; i < 4; i++) { const L = new Img(16, 16); ball(L, [8, 9], 3.4, ENV.earth.slice(2), {}); L.hline(7, 9, 5, PH.rag[1]); glow(L, [8 + (i & 1), 3 - (i >> 1)], 2.4, ENV.flame.slice(2)); L.outline(Z.dirt[0], { only: (x, y) => y > 5 }); atlas.add('cp_pot_' + i, L, { ox: 8, oy: 9 }); shots.pot.push('cp_pot_' + i); }
     // burning pitch on the ground
     shots.pitch = []; for (let i = 0; i < 4; i++) { const L = new Img(28, 22); for (let k = 0; k < 4; k++) { const x = 5 + k * 6, hgt = 8 + ((i + k * 3) % 4) * 3; glow(L, [x, 20 - hgt * 0.45], hgt * 0.55, ENV.flame, { sy: 1.6 }); } L.rect(2, 19, 24, 2, PH.char[2]); atlas.add('cp_pitch_' + i, L, { ox: 14, oy: 20 }); shots.pitch.push('cp_pitch_' + i); }
-    meta.shots = shots;
+    meta.shots = shots; keepTone(meta);   // new clips do not retone the old frames (_plated.mjs)
   });
 }

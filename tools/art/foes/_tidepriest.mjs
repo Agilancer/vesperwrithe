@@ -11,6 +11,7 @@
 // Clip timing and points are the old clips' to the tick, in the deep family's form (`meta`; see bakePlatedAs); the
 // geyser is still the old def's missile (deep.mjs keeps it).
 import { plateRig, f, add, sub, len, dir, perp, lerp, clamp, local, px, unit, bayer, dot2, neg, L2, VOID, shear, snapU, quarter } from './_plate.mjs';
+import { plateLeap } from './_elements.mjs';
 import { grid, hash } from '../px.mjs';
 import { FOES_ELEMENTS as E, FOLK, PHOBOS as PH, FOES_DEAD, ZOMBIE } from '../palette.mjs';
 
@@ -421,7 +422,7 @@ function anims() {
     f(30, P({ ...lying, heap: {}, spill: {} })),
     ...[0.3, 0.55, 0.8].map((d) => f(5, P({ ...lying, heap: {}, spill: {} }), { o: { dissolve: d } })),
   ] };
-  return { idle, move, attack, hurt, death };
+  return { idle, move, attack, hurt, death, ...plateLeap(R.cfg.stand, P, f, { k: 0.7 }) };
 }
 export const kind = () => R.kindOf(anims);
 export const rig = R;

@@ -16,7 +16,7 @@ export default family('deep', 'The Drowned', {
       const dx = Math.abs(F.dx(e)), dy = F.dy(e);
       if (e.state === 'spit') { if (once(e, F) >= 0) { const [x, y] = from(e, F), vx = e.face * 2.4; missile(e, F, 'glob', { x, y, vx, vy: lob(F.p.x - x, F.p.y - 24 - y, vx, 0.12), g: 0.12, r: 4, parry: true }); F.sfx('jump'); } done(e, F, 70); return; }
       if (e.state === 'crouch') { if (F.done(e)) { F.face(e); F.jump(e, 4.6, e.face * Math.min(2.6, dx / 26)); go(e, F, 'air'); F.sfx('jump'); } return; }
-      if (e.state === 'air') { if (e.ground) { go(e, F, 'land'); F.sfx('land'); } return; }
+      if (e.state === 'air') { if (e.ground) { go(e, F, 'land', 'pland'); F.sfx('land'); } return; }
       if (e.state === 'land') { done(e, F, 60); return; }
       if (e.cd <= 0 && F.seen(e) && Math.abs(dy) < 40) { F.face(e); if (dx < 70 && e.ground) return go(e, F, 'crouch'); if (dx < 170) return go(e, F, 'spit'); }
       stroll(e, F, 30);
@@ -53,8 +53,8 @@ export default family('deep', 'The Drowned', {
     think(e, F) {
       const dx = Math.abs(F.dx(e)), dy = F.dy(e);
       if (e.state === 'attack') { blow(e, F); done(e, F, 70); return; }
-      if (e.state === 'crouch') { if (F.done(e)) { F.jump(e, 3.6, e.face * 1.7); go(e, F, 'air'); F.sfx('jump'); } return; }
-      if (e.state === 'air') { if (e.ground) { go(e, F, 'land'); F.sfx('thud'); } return; }
+      if (e.state === 'crouch') { if (F.done(e)) { F.jump(e, dy < -8 ? Math.min(5.6, Math.sqrt(0.5 * (14 - dy))) : 3.6, e.face * 1.7); /* higher when he is up on a ledge */ go(e, F, 'air'); F.sfx('jump'); } return; }
+      if (e.state === 'air') { if (e.ground) { go(e, F, 'land', 'pland'); F.sfx('thud'); } return; }
       if (e.state === 'land') { done(e, F, 30); return; }
       F.face(e);
       if (e.cd <= 0 && dx > 24 && dx < 74 && Math.abs(dy) < 22) return go(e, F, 'attack');

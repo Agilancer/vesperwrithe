@@ -13,6 +13,7 @@
 // glass. Frame counts, timings and the clips' own fields (hit, at, speed) are the old ones (src/foes/frost.js reads
 // them); each clip's `meta` carries them in the frost family's form (tools/art/foes/_plated.mjs bakePlatedAs).
 import { plateRig, ENV, HERO, f, add, sub, len, dir, perp, lerp, clamp, local, px, unit, bayer, dot2, neg, L2, VOID, snapU, shear } from './_plate.mjs';
+import { plateLeap } from './_elements.mjs';
 import { grid } from '../px.mjs';
 import { FOES_ELEMENTS as E } from '../palette.mjs';
 
@@ -355,7 +356,7 @@ function anims() {
     f(30, P({ ...lay, thread: { t: 0 } })),
     ...[0.3, 0.55, 0.8].map((d, i) => f(5, P({ ...lay, ...(i === 0 ? { thread: { t: 0.6 } } : {}) }), { o: { dissolve: d } })),
   ] };
-  return { idle, move, attack, hurt, death };
+  return { idle, move, attack, hurt, death, ...plateLeap(R.cfg.stand, P, f, { k: 0.7 }) };
 }
 export const kind = () => R.kindOf(anims);
 export const rig = R;

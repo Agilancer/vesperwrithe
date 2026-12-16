@@ -8,6 +8,7 @@
 // leaned forward in both fists; thrusts it level with a long lunge; and to rally the Ward lifts it high, drives its butt
 // into the floor and calls. Timing, boxes and events are the old clips' to the tick (src/foes/lords.js reads them;
 // lords.mjs puts them in the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, snapU, GD, WD, SM, L2, f, add, dir, perp, lerp, clamp, local, px, blend, litSide, unit, dot2, neg } from './_plate.mjs';
 import { PHOBOS as PH, ENV } from '../palette.mjs';
 
@@ -293,5 +294,5 @@ function anims() {
   ] };
   return { idle, walk, attack, rally, hurt, death };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.7 }));   // jump and land: tools/art/foes/_plated.mjs
 export const rig = R;

@@ -165,7 +165,12 @@ export const KINDS = {
         under: { loop: true, frames: [fr(20, { hip: [0, -40] })] },
         crouch: { frames: [fr(6, { ...crouch, hip: [-1, 8] }), fr(8, crouch)] },
         air: { loop: true, hit: [0, 1], box: [-2, -26, 24, 24], frames: [fr(5, fly), fr(5, { ...fly, an: [108, -12], af: [94, -6], jaw: 30 })] },
-        land: { frames: [fr(4, { ...crouch, hip: [1, 5], lean: 60, anT: [14, 0, 1], afT: [11, 0, 1] }), fr(8, { ...crouch, hip: [0, 7] }), fr(6, {})] },
+        pland: { frames: [fr(4, { ...crouch, hip: [1, 5], lean: 60, anT: [14, 0, 1], afT: [11, 0, 1] }), fr(8, { ...crouch, hip: [0, 7] }), fr(6, {})] },
+        // the traversal leap, a frog's: down on its hocks, the arms back; up with the knees tucked and the webbed hands
+        // before it; falling, arms up and the long feet reaching down. Landing: knuckles down, then up
+        jump: { frames: [fr(6, { ...crouch, hip: [-1, 5.4], lean: 52, an: [-30, 40], af: [-20, 40] }), fr(6, { ...fly, hip: [0, 15], lean: 34, jaw: 10, claw: 0, an: [96, 10], af: [80, 16], fn: [4, 8, 50], ff: [-3, 6, 70], drip: 0.4 }),
+          fr(6, { ...fly, hip: [0, 12.5], lean: 22, curl: 8, jaw: 8, claw: 0, an: [140, -20], af: [120, -10], fn: [5, 1, -12], ff: [-4, 3, 12], drip: 0.6 })] },
+        land: { frames: [fr(4, { ...crouch, hip: [1, 5], lean: 60, anT: [14, 0, 1], afT: [11, 0, 1] }), fr(6, { ...crouch, hip: [0, 8], lean: 46 })] },
         // the spring-rake, the river imp's own: it gathers itself into a low coil, knees up, arms tucked to its chest, eyes on
         // him (the tell, held), then uncoils upward and the long arm rakes up from the ground in one smear; it hangs at the
         // top of the blow at full stretch before it drops back on to its knuckles. The ticks are the old ones.

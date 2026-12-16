@@ -11,7 +11,7 @@ import { PH, ENV, Z, BUILD, hipH, headPal, bakeFamily, add, sub, ball, glow, seg
 import * as M from './_moves.mjs';
 import { Frame, ikp, ribbon } from '../rig.mjs';
 import { Img } from '../px.mjs';
-import { bakePlated, unplated } from './_plated.mjs';
+import { bakePlated, unplated, keepTone } from './_plated.mjs';
 import { kind as charnelknight } from './_charnelknight.mjs';
 
 // plague bile: the sick olive of the plague-flesh into the grave-light green
@@ -98,6 +98,8 @@ export const DEFS = (() => {
   for (const id of ["ashrisen"]) dressMarket(D[id].look, id);
   for (const id of ["hanged"]) ward(D[id].look,id);
   for (const id of ["drowned","plaguedead"]) dressWharf(D[id].look,id);
+  // the walking dead climb and drop too, slack and heavy: they barely spring; the hanged man keeps his own landing
+  M.traverse(D, [], { risen: { k: 0.8, arms: false }, ashrisen: { k: 0.8, arms: false }, plaguedead: { k: 0.6, arms: false }, hanged: { k: 0.8, arms: false }, burnt: { k: 0.8, arms: false }, drowned: { k: 0.7, arms: false } });
   return D;
 })();
 
@@ -160,6 +162,17 @@ function hound() {
     rise: { frames: [[8, S({ body: [2, 8], tilt: -30, fn: [12, -2], ff: [10, -4], rn: [-6, 20], rf: [-6, 20], neck: [5, -5], rise: 0 })], [8, S({ body: [0, 0], tilt: -22, fn: [12, 0], ff: [10, 0], rn: [-8, 12], rf: [-8, 12], neck: [5, -4], rise: 0 })], [8, S({ body: [0, -12], tilt: -10, rn: [-8, 0], rf: [-10, 0], rise: 0 })], [6, S({})]] },
     attack: { frames: [[14, crouch, { tell: 1 }], [5, leap], [3, bite, { hit: [8, -30, 26, 22] }], [8, P(bite, { head: 'level' }), { hit: [8, -30, 26, 22] }], [8, S({ body: [4, -19] })]] },
     hurt: { frames: [[4, S({ body: [-3, -18], tilt: -8, neck: [4, -5], tail: -5, rn: [-10, 0] })], [8, S({ body: [-2, -19], tilt: -3 })]] },
+    // over a gap or up a ledge: it bunches with the hind feet under it, stretches out off them (the forelegs folded, the
+    // hind ones trailing), reaches down with the forefeet, and takes the landing in its shoulders
+    jump: { frames: [
+      [6, S({ body: [-1, -14], tilt: -6, fn: [10, 0], ff: [7, 0], rn: [-3, 0], rf: [-5, 0], tail: 0, neck: [5, 0] })],
+      [8, S({ body: [2, -23], tilt: -12, fn: [15, -12], ff: [12, -13], rn: [-19, -4], rf: [-16, -7], tail: 38, neck: [7, -4], head: 'open' })],
+      [8, S({ body: [1, -21], tilt: 8, fn: [17, -2], ff: [13, -4], rn: [-8, -9], rf: [-5, -10], tail: 30, neck: [6, -1] })],
+    ] },
+    land: { frames: [
+      [4, S({ body: [2, -14], tilt: 7, fn: [15, 0], ff: [12, 0], rn: [-9, 0], rf: [-12, 0], tail: 5, neck: [6, 1] })],
+      [6, S({ body: [1, -18], tilt: 2, tail: 14 })],
+    ] },
     death: { frames: [[5, S({ body: [-3, -17], tilt: -10, neck: [4, -6], tail: -5 })], [6, S({ body: [-1, -12], tilt: 6, fn: [14, 0], ff: [10, 0], rn: [-10, 0], rf: [-13, 0], neck: [6, 2] })], [20, lie],
       [5, P(lie, { dissolve: 0.3 })], [5, P(lie, { dissolve: 0.56 })], [5, P(lie, { dissolve: 0.8 })]] },
   } };
@@ -178,7 +191,7 @@ export function bake() {
     // a gout of plague bile, and its splash where it lands
     shots.bile = []; for (let i = 0; i < 3; i++) { const L = new Img(20, 16); glow(L, [11, 8], 4.6 + (i & 1), BILE, { k: 1.3 }); glow(L, [6, 9 - i], 2.4, BILE, { min: 1 }); shots.bile.push('cd_bile_' + i); atlas.add('cd_bile_' + i, L, { ox: 11, oy: 8 }); }
     shots.splash = []; for (let i = 0; i < 4; i++) { const L = new Img(36, 14); for (let k = 0; k < 4; k++) glow(L, [6 + k * 8, 12 - ((k + i) % 3)], 3 + ((k * 7 + i) % 3) - i * 0.4, BILE, { sy: 0.8 }); L.rect(3, 12, 30, 2, BILE[0]); shots.splash.push('cd_splash_' + i); atlas.add('cd_splash_' + i, L, { ox: 18, oy: 13 }); }
-    meta.shots = shots;
+    meta.shots = shots; keepTone(meta);   // new clips do not retone the old frames (_plated.mjs)
     meta.rope = [PH.rope[1], PH.rope[2], PH.rope[3]].map((c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join(''));
   }, 1536);   // a fixed width: the sheet grows down as plate-rig kinds join it
 }

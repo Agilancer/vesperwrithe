@@ -6,7 +6,7 @@
 // each (_<kind>.mjs), and baked in this family's form through _plated.mjs; the lich's bolt is painted below.
 import { PH, bakeFamily, ball, glow, VOID } from './_phobos.mjs';
 import { Img } from '../px.mjs';
-import { bakePlated } from './_plated.mjs';
+import { bakePlated, keepTone } from './_plated.mjs';
 import { kind as knightcaptain } from './_knightcaptain.mjs';
 import { kind as blackknight } from './_blackknight.mjs';
 import { kind as skullknight } from './_skullknight.mjs';
@@ -30,6 +30,6 @@ export function bake() {
     const shots = {};
     // the lich's bolt: a skull in grave-light
     shots.skull = []; for (let i = 0; i < 4; i++) { const L = new Img(30, 22); glow(L, [12, 11], 7 + (i & 1), PH.necro, { min: 1 }); ball(L, [18, 10], 4.4, PH.bone, { min: 1 }); L.rect(17, 10, 2, 2, VOID); L.rect(20, 10, 1, 2, VOID); L.hline(16, 20, 14, PH.bone[2]); L.outline(VOID, { only: (x) => x > 13 }); atlas.add('lo_skull_' + i, L, { ox: 18, oy: 11 }); shots.skull.push('lo_skull_' + i); }
-    meta.shots = shots;
+    meta.shots = shots; keepTone(meta);   // new clips do not retone the old frames (_plated.mjs)
   }, 1536);   // the plate lords are big: a narrower sheet keeps it under 2048 on a side
 }
