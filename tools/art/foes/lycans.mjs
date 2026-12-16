@@ -139,8 +139,11 @@ function anims(o) {
     // reaching down for the floor. The landing: the knees give and a hand goes to the ground, then he comes up
     jump: { frames: [
       fr(6, { hip: [-3, H - 12], lean: 36, curl: 22, nk: 68, head: 'level', jaw: 1, ears: 'back', hack: 1.4, an: [-52, 34], af: [-34, 40], hn: 'hang', hf: 'hang', fn: [9, 0, 0], ff: [-7, 0, 0], tl: [164, 6] }),
+      ...(o.old ? [   // the old one's mane would swallow arms thrown up: his are carried out under the chin, the head thrust out ahead
+        fr(6, { hip: [0, H + 6], lean: 34, curl: 10, nk: 70, head: 'level', jaw: 1, ears: 'flat', hack: 1.2, an: [28, 44], af: [16, 52], hn: 'splay', hf: 'splay', fn: [14, 24, 64], ff: [-6, 17, 92], tl: [200, -4], armRim: 1 }),
+        fr(6, { hip: [0, H + 1], lean: 24, curl: 10, nk: 70, head: 'level', jaw: 1, ears: 'back', hack: 1.4, an: [56, -4], af: [40, 6], hn: 'splay', hf: 'splay', fn: [10, 2, -16], ff: [-6, 6, 14], tl: [136, 10], armRim: 1 })] : [
       fr(6, { hip: [0, H + 6], lean: 30, curl: 12, nk: 62, head: 'level', jaw: 1, ears: 'flat', hack: 1.6, an: [104, 24], af: [84, 34], hn: 'splay', hf: 'splay', fn: [14, 24, 64], ff: [-6, 17, 92], tl: [200, -4] }),
-      fr(6, { hip: [0, H + 1], lean: 6, curl: 10, nk: 48, head: 'level', jaw: 1, ears: 'back', hack: 2, an: [146, -34], af: [122, -24], hn: 'splay', hf: 'splay', fn: [10, 2, -16], ff: [-6, 6, 14], tl: [136, 10] })] },
+      fr(6, { hip: [0, H + 1], lean: 6, curl: 10, nk: 48, head: 'level', jaw: 1, ears: 'back', hack: 2, an: [146, -34], af: [122, -24], hn: 'splay', hf: 'splay', fn: [10, 2, -16], ff: [-6, 6, 14], tl: [136, 10] })])] },
     land: { frames: [
       fr(4, { hip: [-2, H - 14], lean: 46, curl: 22, nk: 72, head: 'level', jaw: 1, ears: 'flat', hack: 2, anT: [21, 3, 1], afT: [26, 6, 1], hn: 'splay', hf: 'splay', fn: [11, 0, 0], ff: [-8, 0, 0], tl: [190, 4] }),
       fr(6, { hip: [-1, H - 5], lean: 26, curl: 22, nk: 64, jaw: 1, ears: 'back', hack: 1, an: [10, 40], af: [36, 36], fn: [8, 0, 0], ff: [-7, 0, 0], tl: [132, 8] })] },

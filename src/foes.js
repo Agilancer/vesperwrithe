@@ -431,13 +431,20 @@ function airSpace(e, st) {
   for (const o of G.enemies) { if (o === e || o.dead || o.dying || !o.fam || !fst(o).fly || o.hang) continue; const dx = e.x - o.x, dy = e.y - o.y, d = Math.hypot(dx, dy); if (d >= 28) continue; const k = (28 - d) / 28; px += (dx ? Math.sign(dx) : e.sid || 1) * k; py += (dy ? Math.sign(dy) : -(e.sid || 1)) * k; }
   if (!px && !py) return; const nx = e.x + clamp(px, -1, 1), ny = e.y + clamp(py, -1, 1); if (st.ghost || !solid(nx, ny - st.h / 2)) { e.x = nx; e.y = ny; }
 }
+// his own space: no foe on his floor stands inside him (half its width and 8 px), but one in the middle of a blow
+function standOff(e, st) {
+  const p = G.player; if (p.dead || noPush(e) || e.ground === false || Math.abs(p.y - e.y) > 30) return;
+  if (ATK_RE.test(e.state || '') || ATK_RE.test(e.anim || '') || e.tg) return;
+  const dx = e.x - p.x, s = Math.sign(dx) || e.sid || 1, ad = Math.abs(dx), gap = halfW(e) + 8;
+  if (ad < gap) F.nudge(e, s * Math.min(1.5, gap - ad));
+}
 // every tick, for every foe of a family: spacing, a stuck walker set free, the pack's flanker sent over
 function choreo(e, st) {
   if (e.trail > 0) { e.trail--; if (e.trail % 2 === 0) F.afterimage(e, e.trailTint || 'ghost', 10); } else e.gx = undefined;
   if (e.hyper > 0) e.hyper--;
   if (st.fly && !e.boss && !e.hang) airSpace(e, st);
   if (e.mv || st.fly || e.boss) return;
-  F.separate(e, 24);
+  F.separate(e, 24); standOff(e, st);
   if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0 && (Math.abs(e.x - (e.px0 ?? 1e9)) < 3 || (Math.abs(F.dy(e)) >= 40 && Math.abs(F.dx(e)) < 100))) pathfind(e, st);   // standing, or milling about under (or over) him
   if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0) e.px0 = e.x;
   // stuck: walking 18 ticks for under a pixel of way

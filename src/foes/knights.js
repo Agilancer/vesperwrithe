@@ -220,7 +220,8 @@ B.greatknight = {
   poise: 0.3, firm: true, heavy: true,
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), dy = F.dy(e);
-    if (close(e, F, reach(e, F, 'cleave') - 10)) return; F.face(e);
+    if (close(e, F, reach(e, F, 'cleave') - 10)) { if (e.state === 'walk' && adx > e.want + 40) e.at += 0.7; return; }   // far off he marches: the same planted steps, quicker
+    F.face(e);
     if (e.cd > 0) return;
     if (dy < -30 && adx < reach(e, F, 'rise')) { play(e, F, 'rise'); e.cd = F.irnd(60, 90); }
     else if (dy > -40 && dy < 30) { if (play(e, F, 'cleave')) e.dl = 0; e.cd = F.irnd(70, 100); }

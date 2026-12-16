@@ -848,16 +848,15 @@ export function zombieAnims(kind) {
   ] };
   // ---- the dead do not jump: they clamber up a step and topple off a ledge (src/enemies.js plays these while it
   // carries the body). climb is drawn as the feet rise: [0] at the foot of the step, both hands on a lip about 18 px
-  // above the feet; [1] halfway up, the near knee on the lip and the far leg hanging below the feet (drawn under the
-  // floor line, not clipped); [2] up on the lip, crouched, hauling the trailing leg after (no root motion: the game
+  // above the feet; [1] the near knee up on the lip, hands pushing, the far toe still on the floor; [2] up on the lip, crouched, hauling the trailing leg after (no root motion: the game
   // lifts the body). fall: [0] pitched off the edge, [1] dropping, arms flung up and legs kicking (held to the floor).
-  const free = { o: { clip: false } }, lip = { walker: 20, mourner: 26, guard: 28 }[kind], hl = lip / 2;
+  const lip = { walker: 20, mourner: 26, guard: 28 }[kind], hl = lip / 2;
   // both hands pushing off the near knee as it stands up on the lip
   const onKnee = (p) => { const g = solve(k, { ...B, ...p }), q = g.legN.knee; return { ...p, anT: [q[0] + 1.5, -q[1] + 1], afT: [q[0] + 3.5, -q[1] + 0.5] }; };
   if (kind === 'walker') {
     A.climb = { loop: false, frames: [
       f(9, { hip: [-4, H - 1], lean: 30, curl: 18, head: 'back', anT: [15, lip + 1], afT: [18, lip], hn: 'plant', hf: 'plant', fn: [1, 0, 0], ff: [-6, 0, 0], sway: 2 }),
-      f(9, { hip: [1, hl + 3], lean: 62, curl: 18, head: 'hang', anT: [13, hl], afT: [16, hl], hn: 'plant', hf: 'plant', fn: [8, hl, 0], ff: [-5, -7, 30, 1], sway: -2 }, free),
+      f(9, { hip: [1, hl + 3], lean: 62, curl: 18, head: 'hang', anT: [13, hl], afT: [16, hl], hn: 'plant', hf: 'plant', fn: [8, hl, 0], ff: [-6, 0, 30, 1], sway: -2 }),
       f(9, onKnee({ hip: [1, H - 6], lean: 50, curl: 24, head: 'level', hn: 'plant', hf: 'plant', fn: [7, 0, 0], ff: [-7, 0, 30, 1], sway: 1 })),
     ] };
     A.fall = { loop: false, frames: [
@@ -867,7 +866,7 @@ export function zombieAnims(kind) {
   } else if (kind === 'mourner') {
     A.climb = { loop: false, frames: [
       f(9, { hip: [-3, H - 1], lean: 18, curl: 16, head: 'hang', anT: [13, lip + 1], afT: [16, lip], hn: 'plant', hf: 'plant', fn: [2, 0, 0], ff: [-5, 0, 0], sway: -2 }),
-      f(9, { hip: [1, hl + 5], lean: 48, curl: 20, head: 'hang', anT: [13, hl], afT: [16, hl], hn: 'plant', hf: 'plant', fn: [8, hl, 0], ff: [-4, -9, 30, 1], sway: 3 }, free),
+      f(9, { hip: [1, hl + 5], lean: 48, curl: 20, head: 'hang', anT: [13, hl], afT: [16, hl], hn: 'plant', hf: 'plant', fn: [8, hl, 0], ff: [-5, 0, 30, 1], sway: 3 }),
       f(9, onKnee({ hip: [1, H - 11], lean: 34, curl: 22, head: 'hang', hn: 'plant', hf: 'plant', fn: [7, 0, 0], ff: [-7, 0, 30, 1], sway: -1 })),
     ] };
     A.fall = { loop: false, frames: [
@@ -878,7 +877,7 @@ export function zombieAnims(kind) {
     // the gate corpse lays its haft on the step and climbs over it; the far hand takes the lip
     A.climb = { loop: false, frames: [
       f(10, { hip: [-4, H - 2], lean: 14, curl: 12, head: 'back', anT: [13, lip + 1], afT: [16, lip], hn: 'plant', hf: 'plant', haft: { a: 92, g: 6 }, fn: [2, 0, 0], ff: [-6, 0, 0], sway: 1 }),
-      f(10, { hip: [1, hl + 6], lean: 46, curl: 18, head: 'hang', anT: [14, hl], afT: [17, hl], hn: 'plant', hf: 'plant', haft: { a: 92, g: 8 }, fn: [9, hl, 0], ff: [-5, -10, 30, 1], sway: -2 }, free),
+      f(10, { hip: [1, hl + 6], lean: 46, curl: 18, head: 'hang', anT: [14, hl], afT: [17, hl], hn: 'plant', hf: 'plant', haft: { a: 92, g: 8 }, fn: [9, hl, 0], ff: [-6, 0, 30, 1], sway: -2 }),
       f(10, { ...onKnee({ hip: [1, H - 13], lean: 32, curl: 18, head: 'level', hn: 'plant', hf: 'plant', fn: [8, 0, 0], ff: [-8, 0, 30, 1], sway: 0 }), haft: { a: 100, g: 8 } }),
     ] };
     A.fall = { loop: false, frames: [

@@ -403,7 +403,7 @@ function updateZombies() {
       if (Math.random() < 0.002) sfx('groan');
       if (Math.abs(dx) > 420 && !z.boss && !z.slot && !z.scen) { z.dead = true; z.zone.alive--; }
     }
-    if (!/^(rise|attack|climb|fall)$/.test(z.state)) F.separate(z, 24);   // a horde fans out rather than stacking on one pixel
+    if (!/^(rise|attack|climb|fall)$/.test(z.state)) F.separate(z, 24);   if (!/^(rise|attack|climb|fall|brace)$/.test(z.state) && Math.abs(p.y - z.y) < 30 && Math.abs(z.x - p.x) < st.hw + 8) F.nudge(z, (Math.sign(z.x - p.x) || -z.face) * 1.2);   // never stands inside him   // a horde fans out rather than stacking on one pixel
     // touching the dead hurts, but less than being struck
     if (!/^(rise|hurt|climb|fall)$/.test(z.state) && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
   }

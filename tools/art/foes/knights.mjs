@@ -85,10 +85,13 @@ KINDS.javelineer = javelineer();
 
 // ---- the air: every one of them jumps and lands on his own rig (tools/art/foes/_garrison.mjs airOf); the heavy plate
 // barely leaves the floor, the squire and the champion tuck high. The Bulwark draws his own (tools/art/foes/_bulwark.mjs)
+// the pole-arms jump from the order (the pole upright in the fist, its butt by the front foot): the grip goes down and
+// up with the body to the pixel, and where he sinks the pole is tipped forward so its butt rides clear of the floor
+const POLE = { carry: (A) => A.idle.frames[0].p, lift: false, sq: 0.6, w: [-30, -10, -6, -32, -10] };
 const AIR = {
-  axeknight: [axeknightR], halberdier: [halberdierR], greatknight: [greatknightR, { tuck: 0.42, sq: 0.8 }], lancer: [lancerR, { arms: false }],
+  axeknight: [axeknightR], halberdier: [halberdierR, POLE], greatknight: [greatknightR, { tuck: 0.42, sq: 0.8 }], lancer: [lancerR, { ...POLE, arms: false }],
   flailknight: [flailknightR, { tuck: 0.7 }], crossbowman: [arbalestR], hollowchamp: [hollowchampR, { tuck: 1.15 }],
-  executioner: [executionerR, { tuck: 0.42, sq: 0.8, w: [0, 26, 20, 0, 0] }], bannerknight: [bannerknightR, { arms: false }], bellwarden: [bellwardenR, { tuck: 0.42, sq: 0.8, w: [0, 20, 16, 0, 0] }],
+  executioner: [executionerR, { tuck: 0.42, sq: 0.8, w: [0, 26, 20, 0, 0] }], bannerknight: [bannerknightR, { ...POLE, arms: false }], bellwarden: [bellwardenR, { tuck: 0.42, sq: 0.8, w: [0, 20, 16, 0, 0] }],
   squire: [squireR, { tuck: 1.2 }], hammerknight: [hammerknightR, { tuck: 0.4, sq: 0.8, w: [0, 26, 20, 0, 0] }], javelineer: [javelineerR],
 };
 for (const [id, [rg, o]] of Object.entries(AIR)) KINDS[id] = rg.air(KINDS[id], o);
