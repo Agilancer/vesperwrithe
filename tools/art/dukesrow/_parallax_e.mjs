@@ -38,11 +38,13 @@ const dovecote = silTx(256, (S, T, H) => { const wt = H - 60;
   S.rect(0, wt, W, H, 2); S.rect(0, wt - 4, W, wt, 2); for (let px = 0; px < W; px += 128) { S.rect(px - 10, wt - 14, px + 10, H, 2); S.rect(px - 12, wt - 18, px + 12, wt - 14, 2); S.ell(px, wt - 24, 5, 5, 2); } });
 
 // 21 (silhouette): THE FOUNTAIN JETS of the long canal: jets on 64, tall and short in turn, each a column of water that opens at its top into a crown falling
-// back both ways in threads that break into drops; the canal's balustrade (dies 64, urns 128) at the foot; a far hedge with cones
+// back both ways in two unbroken tapering threads that break into drops only at the foot; the canal's balustrade (dies 64, urns 128) at the foot; a far hedge with cones
 const jets = silTx(224, (S, T, H) => { const cb = H - 40;
   S.rect(0, cb - 30, W, cb, 4); for (let i = 0; i < 8; i++) K.shapes.cone(S, i * 64, cb - 29, 22, 60 + (i % 3) * 12, 4);
   for (let i = 0; i < 8; i++) { const cx = 32 + i * 64, hgt = i & 1 ? 84 : 128, top = cb - hgt; for (let y = top; y < cb; y++) { const w = y < top + 10 ? 1 : y < cb - 30 ? 2 : 3; S.rect(cx - Math.floor(w / 2), y, cx + Math.ceil(w / 2), y + 1, 8); }
-    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const span = (i & 1 ? 7 : 10) + k * 3, drop = cb - top - 4; for (let t = 0; t <= 1; t += 0.005) { const x = cx + s * span * Math.sqrt(t) * (1 + t * 0.2), y = top + 1 - (1 - t) * t * 10 + t * t * drop; if (t > 0.78 && Math.floor(t * 90 + k * 2) % 4 === 0) continue; S.set(Math.round(x), Math.round(y), 8); } } }
+    // the crown falls back each way in two unbroken threads, 2 px near the top and tapering to 1, breaking into short drops only at the foot
+    for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { const span = (i & 1 ? 7 : 10) + k * 5 + (s > 0 ? 1 : 0), drop = cb - top - 4, pt = (t) => [cx + s * span * Math.sqrt(t) * (1 + t * 0.2), top + 1 - (1 - t) * t * 10 + t * t * drop];
+      for (let t = 0; t < 1; t += 0.02) { if (t > 0.86 && Math.floor(t * 50 + k) % 3 === 0) continue; const [x0, y0] = pt(t), [x1, y1] = pt(t + 0.02); S.seg(x0, y0, x1, y1, t < 0.45 - k * 0.15 ? 2 : 1, t < 0.12 ? 8 : 13); } } }
   S.rect(0, cb, W, H, 2); S.rect(0, cb - 4, W, cb, 2); for (let x = 0; x < W; x += 8) { if (x % 64 === 0) { S.rect(x - 6, cb - 28, x + 7, cb, 2); continue; } S.rect(x - 1, cb - 22, x + 2, cb - 4, 2); S.ell(x + 0.5, cb - 13, 2.4, 4, 2); } S.rect(0, cb - 28, W, cb - 23, 2);
   for (let x = 64; x < W + 64; x += 128) { S.ell(x, cb - 38, 6, 8, 2); S.rect(x - 3, cb - 31, x + 3, cb - 28, 2); S.rect(x - 1, cb - 48, x + 2, cb - 45, 2); } });
 

@@ -31,21 +31,56 @@ const { K, W, room, floor, vaultBand, deepGallery, at, hash, hx, pn, TU, BN, PL,
 // 1: the long gallery of loculi
 const loculiGallery = room(256, (c, H) => { const yf = H - 10;
   c.layer(0, (B) => { K.tufa(B, 0, 0, W, H, { b: 3, seed: 11, ref: yf, damp: 10 }); vaultBand(B, 20, { luc: [[392, 14]] });
-    const m1 = K.mouth(B, 150, yf, 58, 88, { kind: 'segment', deep: deepGallery({ seed: 21, far: true, farX: 4 }) }), m2 = K.mouth(B, 404, yf, 50, 80, { kind: 'flat', deep: deepGallery({ seed: 22 }) });
-    for (const [x0, x1] of [[0, 114], [186, 372], [436, 630]]) K.loculi(B, x0 + 4, x1 - 4, 30, yf - 6, { h: 16, gap: 10, seed: x0 + 3, wmin: 34, wmax: 52 });
-    floor(B, yf, H); K.shaft(B, 392, 20, yf, 10, { k: 0.9 }); });
+    K.mouth(B, 150, yf, 62, 92, { kind: 'segment', deep: deepGallery({ seed: 21, far: true, farX: 4 }) }); K.mouth(B, 404, yf, 54, 84, { kind: 'flat', deep: deepGallery({ seed: 22 }) });
+    for (const [x0, x1] of [[184, 374], [434, 630]]) K.loculi(B, x0 + 4, x1 - 4, 30, yf - 6, { h: 16, gap: 10, seed: x0 + 3, wmin: 34, wmax: 52 });
+    K.loculi(B, 120, 182, 30, yf - 104, { h: 16, gap: 10, seed: 71, wmin: 26, wmax: 40 });
+    floor(B, yf, H); K.shaft(B, 392, 20, yf, 10, { k: 0.9 }); pool(B, 392 - (yf - 20) * 0.22, yf, 16); });
 });
-// 2: a crossing of four galleries, arcosolia at the turnings
+// 2: a crossing of four galleries: two great mouths into the cross galleries, arcosolia in the piers of the turning, loculi over all, a lucernarium over the crossing
 const crossing = room(256, (c, H) => { const yf = H - 10;
   c.layer(0, (B) => { K.tufa(B, 0, 0, W, H, { b: 3, seed: 13, ref: yf, damp: 12 }); vaultBand(B, 24, { luc: [[256, 16]] });
-    for (const cx of [128, 384]) K.mouth(B, cx, yf, 74, 112, { kind: 'round', deep: deepGallery({ seed: cx, far: true, farKind: 'round' }) });
-    K.arcosolium(B, 256, yf, 64, 96, { seed: 4, motif: 'doves' }); K.arcosolium(B, 0, yf, 60, 90, { seed: 7 });
-    for (const x of [214, 298]) { K.loculi(B, x - 22, x + 20, 34, 70, { h: 14, gap: 8, wmin: 30, wmax: 36, seed: x }); }
-    K.loculi(B, 30, 90, 34, 70, { h: 14, gap: 8, wmin: 30, wmax: 40, seed: 31 }); K.loculi(B, 422, 482, 34, 70, { h: 14, gap: 8, wmin: 30, wmax: 40, seed: 33 });
-    floor(B, yf, H); K.shaft(B, 256, 24, yf - 28, 12, { k: 0.8 }); });
+    for (const cx of [128, 384]) K.mouth(B, cx, yf, 76, 116, { kind: 'round', deep: deepGallery({ seed: cx, far: true, farKind: 'round' }) });
+    K.loculi(B, -60, 60, 36, 106, { h: 15, gap: 9, seed: 31, wmin: 30, wmax: 46 }); K.loculi(B, 196, 316, 36, 92, { h: 15, gap: 9, seed: 37, wmin: 30, wmax: 46 });
+    K.loculi(B, 96, 160, 36, 52, { h: 15, gap: 9, seed: 39, wmin: 28, wmax: 40 }); K.loculi(B, 352, 416, 36, 52, { h: 15, gap: 9, seed: 43, wmin: 28, wmax: 40 });
+    K.arcosolium(B, 256, yf, 70, 104, { seed: 4, motif: 'doves' }); K.arcosolium(B, 0, yf, 66, 98, { seed: 7 });
+    floor(B, yf, H); K.shaft(B, 256, 24, yf - 6, 12, { k: 0.8 }); pool(B, 256 - (yf - 30) * 0.22, yf, 18); });
+});
+// the lit patch where a shaft lands on the floor: the top rows of the floor lifted a step, dithered at its ends (haze)
+const pool = (B, cx, yf, w) => { for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { const e = Math.abs(x + 0.5 - cx) / (w / 2); if (e > 0.6 && P.bayer(x, yf) > (1 - e) * 2.2) continue; for (let y = yf; y < yf + 2; y++) { const c = B.get(x, y); B.px(x, y, y === yf ? K.Mb[3] : K.lit(c, 1)); } } };
+// 3: the bone chapel's nave: an arcade of bone-clad piers and arches of radial long bones, a chandelier in every bay, the aisle wall beyond in the dark
+const boneNave = room(256, (c, H) => { const yf = H - 8, cap = 120;
+  c.layer(0.45, (B) => { K.boneWall(B, 0, 0, W, H, { ch: 6, skulls: 7, seed: 51, ref: yf, period: W }); for (const x of [64, 192, 320, 448]) K.cut(B, K.archHole(x, 120, 20, yf), x - 21, 98, x + 21, yf, { R: BN, b: 4, fill: () => Dp[0] }); });
+  c.layer(0, (B) => { for (let i = 0; i < 4; i++) { const x = i * 128; K.boneWall(B, x - 26, 18, x + 26, cap, { ch: 6, skulls: 6, seed: 60 + i, ref: cap }); K.bonePier(B, x - 13, x + 13, cap, yf, { seed: 70 + i }); }
+    for (let i = 0; i < 4; i++) { const cx = i * 128 + 64; K.boneArch(B, cx, cap, 51, 12, { v: 0 }); }
+    K.skullBand(B, 0, W, 6, { s: 'm', seed: 91, period: W }); K.boneStack(B, 0, 16, W, 22, { th: 5, bl: 16 }); for (let x = 0; x < W; x++) { B.px(x, 0, BN[1]); for (let y = 1; y < 6; y++) B.px(x, y, at(BN, 2)); }
+    for (let i = 0; i < 4; i++) K.chandelier(B, i * 128 + 64, 22, 92, 0.75, { lit: true });
+    for (let x = 0; x < W; x++) for (let y = yf; y < H; y++) B.px(x, y, at(TU, y === yf ? 3 : 2 - (y > yf + 3 ? 1 : 0))); });
+});
+// 4: the skull-and-bone wall with the castle's arms laid in bone, the BELL at its heart
+const armsWall = room(240, (c, H) => { const yf = H - 8;
+  c.layer(0, (B) => { K.boneWall(B, 0, 0, W, yf - 22, { ch: 6, skulls: 6, seed: 81, ref: yf - 22, period: W, soot: 0.3 }); K.boneStack(B, 0, yf - 22, W, yf, { th: 5, bl: 16, v: -0.4 }); K.skullBand(B, 0, W, yf - 34, { s: 'm', seed: 83, period: W });
+    // the arms in a shallow arched recess, swags of vertebrae to either side
+    K.cut(B, K.archHole(256, 70, 50, yf - 36), 205, 18, 307, yf - 36, { R: BN, b: 4, fill: (x, y, e) => e === 'soffit' ? BN[0] : at(BN, e === 'reveal' ? 2 : 1) }); K.boneArch(B, 256, 70, 50, 10, { key: true });
+    K.boneArms(B, 256, 64, 56, {}); for (const [xa, xb] of [[310, 384], [384, 458], [54, 128], [128, 202]]) { K.garland(B, xa, 60, xb, 60, 12, { pend: 6 }); K.boneEnd(B, xa - 2, 56, 5, 5, { kind: 'knob' }); }
+    K.boneEnd(B, 456, 56, 5, 5, { kind: 'knob' }); K.bonePier(B, 0 - 10, 0 + 10, 18, yf - 36, { seed: 5, base: 4 });
+    for (let x = 0; x < W; x++) for (let y = yf; y < H; y++) B.px(x, y, at(TU, y === yf ? 3 : 2 - (y > yf + 3 ? 1 : 0))); });
+});
+// 5: the painted gallery: plaster panels of vines and doves framed in red ochre, faded and flaking to the tufa; arcosolia between
+const frescoGallery = room(224, (c, H) => { const yf = H - 10;
+  c.layer(0, (B) => { K.tufa(B, 0, 0, W, H, { b: 3, seed: 17, ref: yf, damp: 14 }); vaultBand(B, 18);
+    for (const [x0, x1, m] of [[16, 150, 'vine'], [214, 346, 'doves'], [410, 540, 'vine2']]) { const has = K.plaster(B, x0, 30, x1, yf - 8, { seed: x0 + 1, keep: 0.34 }); K.frameLine(B, x0 + 4, 36, x1 - 5, yf - 30, has, Cp[1]); K.frameLine(B, x0 + 7, 39, x1 - 8, yf - 33, has, Rb[1]);
+      for (let x = x0 + 2; x < x1 - 2; x++) for (let y = yf - 26; y < yf - 9; y++) if (has(x, y)) B.px(x, y, at(Cp, (y === yf - 26 ? 2 : 1) - (P.pn(x, y, 16, 4, 3) > 0.7 ? 0.6 : 0)));
+      if (m === 'doves') { K.kantharos(B, (x0 + x1) >> 1, yf - 40, has); K.dove(B, ((x0 + x1) >> 1) - 22, yf - 48, 1, has); K.dove(B, ((x0 + x1) >> 1) + 14, yf - 48, -1, has); K.vine(B, x0 + 12, x1 - 12, 70, 6, has, { seed: x0, per: 16 }); K.vine(B, x0 + 12, x1 - 12, 110, 5, has, { seed: x0 + 1, per: 12 }); }
+      else { K.vine(B, x0 + 12, x1 - 12, 62, 7, has, { seed: x0, per: 18 }); K.vine(B, x0 + 12, x1 - 12, 100, 6, has, { seed: x0 + 2, per: 14 }); K.dove(B, x0 + (m === 'vine' ? 40 : 80), 126, m === 'vine' ? 1 : -1, has); K.vine(B, x0 + 12, x1 - 12, 140, 4, has, { seed: x0 + 3, per: 11 }); }
+      K.graffiti(B, x0 + 10, yf - 70, x1 - 10, yf - 34, { seed: x0, n: 5, b: 3 }); }
+    K.arcosolium(B, 182, yf, 56, 92, { seed: 11, motif: 'doves' }); K.arcosolium(B, 378, yf, 56, 92, { seed: 12 });
+    floor(B, yf, H); });
 });
 
 export const ITEMS = [
   { k: 'par_loculi_gallery', title: 'The long gallery of loculi', paint: loculiGallery },
   { k: 'par_crossing', title: 'A crossing of four galleries with arcosolia', paint: crossing },
+  { k: 'par_bone_nave', title: "The bone chapel's nave", paint: boneNave },
+  { k: 'par_arms_wall', title: 'The skull-and-bone wall with the arms in bone', paint: armsWall },
+  { k: 'par_fresco_gallery', title: 'The painted gallery of vines and doves', paint: frescoGallery },
 ];

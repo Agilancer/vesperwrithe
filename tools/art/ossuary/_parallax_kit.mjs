@@ -34,7 +34,8 @@ export function vaultBand(T, yb, o = {}) { const b = o.b ?? 2; K.tufa(T, 0, 0, W
 export const deepGallery = (o = {}) => (B, w, h) => { const b = o.b ?? 1.6; K.tufa(B, 0, 0, w, h, { b, seed: o.seed ?? 5, picks: 0.6, ref: h });
   if (o.loc !== false) K.loculi(B, 2, w - 2, Math.round(h * 0.2), h - 14, { h: 9, gap: 6, wmin: 16, wmax: 26, sep: 4, b, v: -1.5, seed: o.seed ?? 5 });
   if (o.far) K.mouth(B, w / 2 + (o.farX ?? 0), h - 4, Math.round(w * 0.42), Math.round(h * 0.6), { b: b - 0.6, kind: o.farKind ?? 'round' });
-  for (let x = 0; x < w; x++) { B.px(x, h - 4, at(TU, b)); for (let y = h - 3; y < h; y++) B.px(x, y, at(TU, b - 1)); } };
+  for (let x = 0; x < w; x++) { B.px(x, h - 4, at(TU, b)); for (let y = h - 3; y < h; y++) B.px(x, y, at(TU, b - 1)); }
+  fog(B, o.fog ?? 0.4); };
 
 // ---- silhouettes: a wrapping mask coloured in one pass; values 1 middle, 2 far, 3 near, 4 a hollow (sockets, niches: darker than the mass), a cold rim on tops and
 // right edges against anything farther; `lights` are painted after (a dim wick); `shafts` are laid over the alpha as cold haze in thin bands

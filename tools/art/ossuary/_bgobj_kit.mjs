@@ -67,7 +67,7 @@ export const shade = (T, x0, y0, x1, y1, d = -1) => T.map(x0, y0, x1, y1, (c) =>
 // never a uniform hatch), damp darkening the foot. o.b base index on TU, o.ref the floor the lifts count up from, o.mask clip, o.picks 0..1.5 tooling density
 export function tufa(T, x0, y0, x1, y1, o = {}) { const b = o.b ?? 3, sd = o.seed ?? 1, ref = o.ref ?? y1, R = o.R ?? TU, damp = o.damp ?? 0, picks = o.picks ?? 1, M = (x, y) => !o.mask || o.mask(x, y);
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!M(x, y)) continue;
-    const m = pn(x, y + Math.round(3 * pn(x, 0, 64, 1, sd + 2)), 64, 9, sd) * 0.7 + pn(x, y, 16, 5, sd + 5) * 0.3; let v = b + (m > 0.68 ? 0.7 : m < 0.3 ? -0.8 : 0);
+    const m = pn(x, y + Math.round(3 * pn(x, 0, 64, 1, sd + 2)), 64, 9, sd) * 0.7 + pn(x, y, 16, 5, sd + 5) * 0.3; let v = b + (m > 0.74 ? 0.7 : m < 0.3 ? -0.8 : 0);
     const lx = Math.floor(x / 8), ly = Math.floor(y / 5), lh = hx(lx * 8, ly, sd + 21); if (lh > 0.86) { const ox = Math.floor(hx(lx * 8, ly, sd + 22) * 6), oy = Math.floor(hx(lx * 8, ly, sd + 23) * 3), ix = x - lx * 8 - ox, iy = y - ly * 5 - oy;
       if (ix >= 0 && ix < 2 && iy === 0) v += lh > 0.95 ? 1 : -1.6; else if (lh <= 0.95 && ix >= 0 && ix < 2 && iy === 1) v += 0.6; }
     if (damp && y >= ref - damp + Math.floor(pn(x, 0, 16, 1, sd + 31) * 6)) v -= 0.8;
@@ -150,15 +150,15 @@ export function garland(T, xa, ya, xb, yb, sag, o = {}) { const v = o.v ?? 0, le
 function tiles(T, x0, y0, w, h, o = {}) { const n = Math.max(2, Math.round(w / (o.tw ?? 12))), sd = o.seed ?? 1, v = o.v ?? 0;
   for (let i = 0; i < n; i++) { const a = x0 + Math.round(i * w / n), b = x0 + Math.round((i + 1) * w / n) - 1; if (o.gone && o.gone.includes(i)) continue; const crack = hash(i, 2, sd) > 0.72, cx = a + 2 + Math.floor(hash(i, 3, sd) * Math.max(1, b - a - 4));
     const tv = hash(i, 4, sd) > 0.55 ? -0.6 : 0, ck = hash(i, 6, sd) > 0.5 ? 0.5 : -0.4;
-    for (let y = y0; y < y0 + h; y++) for (let x = a; x < b; x++) { let t = 1.7 + v + tv; if (y === y0) t += 1.1; else if (x === b - 1) t += 0.6; if (x === a) t -= 0.7; if (y === y0 + h - 1) t -= 0.8;
+    for (let y = y0; y < y0 + h; y++) for (let x = a; x < b; x++) { let t = 1.3 + v + tv; if (y === y0) t += 1.2; else if (x === b - 1) t += 0.6; if (x === a) t -= 0.7; if (y === y0 + h - 1) t -= 0.8;
       if (crack && x === cx + Math.round((y - y0) * ck) && y > y0 + 1 && y < y0 + h - 2) t = 0; T.px(x, y, at(TL, t)); }
     if (hash(i, 7, sd) > 0.55) { const my = y0 + 2 + Math.floor(hash(i, 8, sd) * (h - 4)); T.rect(b - 1, my, 2, 2, at(PL, 1 + v)); }
     T.vline(b, y0, y0 + h - 1, at(PL, 0.6 + v)); if (hash(i, 5, sd) > 0.7) { T.rect(b - 3, y0, 3, 2, Dp[0]); T.px(b - 2, y0 + 2, Dp[0]); } } }
 // a marble slab with worn lettering (strokes, never legible) and an incised palm or dove-and-branch sign; o.broken knocks a corner off
 function slab(T, x0, y0, w, h, o = {}) { const sd = o.seed ?? 1, v = o.v ?? 0;
-  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { let t = 2.2 + v; if (y === y0) t += 1; if (x === x0 + w - 1) t += 0.6; if (x === x0) t -= 0.6; if (y === y0 + h - 1) t -= 0.8; if (pn(x, y, 16, 8, sd) > 0.66) t -= 0.7; T.px(x, y, at(Mb, t)); }
-  const rows = h >= 12 ? 2 : 1; for (let r = 0; r < rows; r++) { const y = y0 + 3 + r * 5; let x = x0 + 4; while (x < x0 + w - 6) { const l = 2 + Math.floor(hash(x, y, sd) * 3); if (hash(x, y, sd + 1) > 0.3) for (let i = 0; i < l; i++) { T.px(x + i, y, at(Mb, 0.8 + v)); if (i === 0 && hash(x, y, sd + 2) > 0.5) T.px(x + i, y + 1, at(Mb, 0.8 + v)); } x += l + 2 + Math.floor(hash(x, y, sd + 3) * 2); } }
-  if (o.sign && w > 20) { const sx = x0 + w - 7, sy = y0 + 2; T.vline(sx, sy, sy + h - 5, at(Mb, 0.8 + v)); for (let k = 0; k < 3; k++) { T.px(sx - 1 - (k & 1), sy + 1 + k * 2, at(Mb, 0.8 + v)); T.px(sx + 1 + (k & 1), sy + 1 + k * 2, at(Mb, 0.8 + v)); } }
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { let t = 2.6 + v; if (y === y0) t += 1; if (x === x0 + w - 1) t += 0.6; if (x === x0) t -= 0.6; if (y === y0 + h - 1) t -= 0.8; if (pn(x, y, 16, 8, sd) > 0.66) t -= 0.7; T.px(x, y, at(OS, t)); }
+  const rows = h >= 12 ? 2 : 1; for (let r = 0; r < rows; r++) { const y = y0 + 3 + r * 5; let x = x0 + 4; while (x < x0 + w - 6) { const l = 2 + Math.floor(hash(x, y, sd) * 3); if (hash(x, y, sd + 1) > 0.3) for (let i = 0; i < l; i++) { T.px(x + i, y, at(OS, 1.4 + v)); if (i === 0 && hash(x, y, sd + 2) > 0.5) T.px(x + i, y + 1, at(OS, 1.4 + v)); } x += l + 2 + Math.floor(hash(x, y, sd + 3) * 2); } }
+  if (o.sign && w > 20) { const sx = x0 + w - 7, sy = y0 + 2; T.vline(sx, sy, sy + h - 5, at(OS, 1.4 + v)); for (let k = 0; k < 3; k++) { T.px(sx - 1 - (k & 1), sy + 1 + k * 2, at(OS, 1.4 + v)); T.px(sx + 1 + (k & 1), sy + 1 + k * 2, at(OS, 1.4 + v)); } }
   if (o.broken) { const bx = x0 + w - 1, by = y0 + h - 1; for (let j = 0; j < 5; j++) for (let i = 0; i < 6 - j; i++) T.px(bx - i, by - j, Dp[0]); } }
 // a LOCULUS cut in the tufa at (x, y), w x h: kind 'tiles' | 'slab' | 'open' | 'broken'; bones show dull in an open one
 export function loculus(T, x, y, w, h, o = {}) { const kind = o.kind ?? 'tiles', sd = o.seed ?? (x * 7 + y), b = o.b ?? 3, v = o.v ?? 0;
@@ -169,11 +169,13 @@ export function loculus(T, x, y, w, h, o = {}) { const kind = o.kind ?? 'tiles',
     const nb = 2 + Math.floor(hash(sd, 6, 1) * 2); for (let i = 0; i < nb; i++) { const bl = Math.min(w - 8, 12 + Math.floor(hash(i, 7, sd) * 8)), bx = x + 3 + Math.floor(hash(i, 8, sd) * Math.max(1, w - 6 - bl)), by = yb - 2 - (i === nb - 1 && nb > 2 ? 2 : 0) - (i % 2), tilt = hash(i, 9, sd) > 0.6 ? 1 : 0; longBone(T, bx, by, bx + bl, by - tilt, { v: v - 2 - (i % 2) * 0.5, knob: 1.5 }); }
     if (h >= 12 && hash(sd, 4, 1) > 0.4) skull(T, x + Math.floor(w * (0.55 + hash(sd, 5, 1) * 0.3)) - 3, yb - 7, 's', { v: v - 2 });
     if (kind === 'broken') tiles(T, x + 1, y + 1, Math.max(8, Math.round((w - 2) * 0.45)), h - 1, { seed: sd, v, tw: o.tw ?? 12, gone: [] }); } }
-// tiers of loculi along a wall (x0..x1, from yTop down to yBot), niches w x h with gaps; kinds by hash (open ones fewer up high, where robbers' ladders did not reach)
+// tiers of loculi along a wall (x0..x1, from yTop down to yBot): each tier cut a little out of true, an adult's niche 36..56 long, a child's short and low, a
+// double (bisomus) now and then, rock left uncut here and there; kinds by hash (fewer broken open up high, where the robbers' ladders did not reach)
 export function loculi(T, x0, x1, yTop, yBot, o = {}) { const lh = o.h ?? 16, gap = o.gap ?? 10, sd = o.seed ?? 3, rows = Math.max(1, Math.floor((yBot - yTop + gap) / (lh + gap)));
-  for (let r = 0; r < rows; r++) { const y = yTop + r * (lh + gap); let x = x0 + Math.floor(hash(r, 1, sd) * 10), i = 0;
-    while (x < x1 - 20) { const w = (o.wmin ?? 36) + Math.floor(hash(i, r, sd + 1) * ((o.wmax ?? 56) - (o.wmin ?? 36))), k = hash(i, r, sd + 2), kind = k < (o.open ?? 0.22) ? 'open' : k < (o.open ?? 0.22) + 0.12 ? 'broken' : k < 0.72 ? 'tiles' : 'slab';
-      if (x + w > x1 && !o.period) break; loculus(T, x, y + (hash(i, r, sd + 3) > 0.7 ? 1 : 0), Math.min(w, o.period ? w : x1 - x), lh - (hash(i, r, sd + 4) > 0.75 ? 2 : 0), { kind, seed: sd * 31 + r * 7 + i, b: o.b ?? 3, v: o.v ?? 0 });
+  for (let r = 0; r < rows; r++) { const y = yTop + r * (lh + gap), op = (o.open ?? 0.22) * (0.5 + r / rows); let x = x0 + Math.floor(hash(r, 1, sd) * 10), i = 0;
+    while (x < x1 - 16) { const k0 = hash(i, r, sd + 6), child = k0 < 0.16 && !o.noChild, dbl = k0 > 0.92; let w = child ? 18 + Math.floor(hash(i, r, sd + 1) * 8) : (o.wmin ?? 36) + Math.floor(hash(i, r, sd + 1) * ((o.wmax ?? 56) - (o.wmin ?? 36))); if (dbl) w = Math.round(w * 1.5);
+      if (x + w > x1) { if (x1 - x < 18) break; w = x1 - x; } const k = hash(i, r, sd + 2), kind = k < op ? 'open' : k < op + 0.12 ? 'broken' : k < 0.72 ? 'tiles' : 'slab', hh = child ? Math.max(9, lh - 6) : lh - (hash(i, r, sd + 4) > 0.75 ? 2 : 0);
+      if (hash(i, r, sd + 7) > 0.08) loculus(T, x, y + (child ? lh - hh : 0) + Math.round((hash(i, r, sd + 3) - 0.5) * 3), w, hh, { kind, seed: sd * 31 + r * 7 + i, b: o.b ?? 3, v: o.v ?? 0 });
       x += w + (o.sep ?? 6) + Math.floor(hash(i, r, sd + 5) * 8); i++; } } }
 
 // ---- PLASTER and FRESCO --------------------------------------------------------------------------------------------------------------------------------------------
@@ -213,18 +215,19 @@ export function lampNiche(T, cx, yb, o = {}) { const w = o.w ?? 8, h = o.h ?? 10
 // a clay oil lamp side-on: a flat body with a nozzle to the right and a ring handle to the left; the flame only at the wick (2 px), dim
 export function lamp(T, x, yb, o = {}) { T.rect(x - 3, yb - 2, 6, 2, Bt[2]); T.rect(x - 2, yb - 3, 4, 1, Bt[3]); T.px(x + 1, yb - 3, Bt[4]); T.rect(x + 3, yb - 2, 2, 1, Bt[3]); T.px(x - 4, yb - 3, Bt[1]); T.px(x - 4, yb - 2, Bt[1]); T.hline(x - 3, x + 2, yb - 1, Bt[1]);
   if (o.lit !== false) { const f = o.dim ? [Fl[0], Fl[1]] : [Fl[1], Fl[2]]; T.px(x + 4, yb - 3, f[1]); T.px(x + 4, yb - 4, f[0]); if (!o.dim) T.px(x + 4, yb - 5, Fl[0]); T.flames.push([x + 4, yb - 4]); } }
-// the moon's SHAFT from a lucernarium: from its mouth (xm, ym) a band w wide falls toward the lower left (the moon is upper right), cold; it lifts what is there toward
-// the mist ramp, densest at the mouth and thinning as it falls, its edges dithered (haze), a few 2 px dust motes in it; the lit pool where it lands
-export function shaft(T, xm, ym, yEnd, w, o = {}) { const sl = o.slant ?? 0.22, k0 = o.k ?? 1, cache = new Map(), sd = o.seed ?? 3;
-  const lift = (c, n) => { const key = c * 4 + n; let r = cache.get(key); if (r !== undefined) return r; const l = L(c), tl = Math.min(118, l + 16 * n + 6); let best = 1e9; r = c; for (const q of COLD) { const d = Math.abs(L(q) - tl) * 3 + Math.abs(((q >> 16) & 255) - (q & 255) - 30); if (d < best) { best = d; r = q; } } cache.set(key, r); return r; };
-  for (let y = ym; y < yEnd; y++) { const q = (y - ym) / Math.max(1, yEnd - ym), cx = xm - (y - ym) * sl, hw = w / 2 * (1 + q * 0.35), str = k0 * (1 - q * 0.55);
-    for (let x = Math.floor(cx - hw - 2); x <= cx + hw + 2; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const e = Math.abs(x + 0.5 - cx) / hw; let n = e < 0.35 ? 2 : e < 1 ? 1 : 0; if (e >= 1 && e < 1.25 && bayer(x, y) < 0.5 * str) n = 1;
-      if (e >= 0.35 && e < 0.6 && bayer(x, y) > str) n = 1; if (n === 1 && e < 1 && bayer(x, y) > 0.35 + str * 0.6) n = 0; if (q > 0.7 && n && bayer(x + 1, y) > (1 - q) * 3.2) n--; if (n > 0) T.px(x, y, lift(c, n * str)); } }
-  for (let i = 0; i < (o.motes ?? 6); i++) { const y = ym + 6 + Math.floor(hash(i, 1, sd) * (yEnd - ym - 12)), cx = xm - (y - ym) * sl + (hash(i, 2, sd) - 0.5) * w * 0.8; T.px(cx, y, Mi[2]); T.px(cx + 1, y, Mi[1]); } }
-const COLD = [Dp[1], Dp[2], Dp[3], Dp[4], Dp[5], St[2], St[3], St[4], St[5], Mi[0], Mi[1], Mi[2], Mb[2], Mb[3], Mb[4], Po[3], Po[4]];
+// the moon's SHAFT from a lucernarium: from its mouth (xm, ym) a few THIN RAYS (1..2 px) and a sparse haze between them fall toward the lower left (the moon is upper
+// right), cold; each lifts what is there one step toward the cool greys (two at the core near the mouth), thinning as it falls (the dust takes it); 2 px dust motes
+export function shaft(T, xm, ym, yEnd, w, o = {}) { const sl = o.slant ?? 0.22, k0 = o.k ?? 1, cache = new Map(), sd = o.seed ?? 3, rays = o.rays ?? [[-0.55, 1], [-0.1, 2], [0.35, 1], [0.7, 1]];
+  const lift = (c, n) => { const key = c * 4 + n; let r = cache.get(key); if (r !== undefined) return r; const l = L(c), tl = Math.min(110, l + 13 * n + 4); let best = 1e9; r = c; for (const q of COLD) { const d = Math.abs(L(q) - tl) * 3 + Math.abs(((q >> 16) & 255) - (q & 255) - 22) * 0.8; if (d < best) { best = d; r = q; } } cache.set(key, r); return r; };
+  for (let y = ym; y < yEnd; y++) { const q = (y - ym) / Math.max(1, yEnd - ym), cx = xm - (y - ym) * sl, hw = w / 2 * (1 + q * 0.4), str = k0 * (1 - q * 0.6);
+    for (let x = Math.floor(cx - hw - 1); x <= cx + hw + 1; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const u = (x + 0.5 - cx) / hw; let n = 0;
+      for (const [ro, rw] of rays) { const d = Math.abs(u - ro) * hw; if (d < rw * 0.5 + 0.01) { n = Math.max(n, (rw > 1 && q < 0.45 && k0 >= 0.8) ? 2 : 1); } }
+      if (!n && Math.abs(u) < 1 && bayer(x, y) < 0.28 * str) n = 1; if (n && bayer(x + 2, y + 1) > str * 1.25) n--; if (n > 0) T.px(x, y, lift(c, n)); } }
+  for (let i = 0; i < (o.motes ?? 5); i++) { const y = ym + 6 + Math.floor(hash(i, 1, sd) * (yEnd - ym - 12)), cx = xm - (y - ym) * sl + (hash(i, 2, sd) - 0.5) * w * 0.8; T.px(cx, y, Mi[1]); T.px(cx + 1, y, Mi[1]); } }
+const COLD = [Dp[1], Dp[2], Dp[3], Dp[4], Dp[5], St[2], St[3], St[4], Mi[0], Mi[1], Mb[1], Mb[2], Mb[3], Mb[4], Fb[0], Fb[1], Lm[0], Hl[3]];
 // the lucernarium's MOUTH in a vault (cx, y): a square shaft cut up through the rock, its far walls catching the moon, a grate of iron bars across it
 export function lucMouth(T, cx, yTop, yb, w, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w;
-  for (let y = yTop; y < yb; y++) for (let x = x0; x < x1; x++) { const q = (y - yTop) / (yb - yTop), e = (x - x0) / w; T.px(x, y, q < 0.3 ? (e > 0.55 ? Mi[2] : Mi[1]) : q < 0.6 ? (e > 0.6 ? Mi[1] : St[3]) : (e < 0.25 ? Dp[2] : Mi[0])); }
+  for (let y = yTop; y < yb; y++) for (let x = x0; x < x1; x++) { const q = (y - yTop) / (yb - yTop), e = (x - x0) / w; T.px(x, y, q < 0.3 ? (e > 0.55 ? Mb[4] : Mb[3]) : q < 0.6 ? (e > 0.6 ? Mb[3] : Mb[2]) : (e < 0.3 ? Dp[2] : Mb[1])); }
   for (let x = x0; x < x1; x++) { T.px(x, yb, Dp[0]); } for (let y = yTop; y <= yb; y++) { T.px(x0 - 1, y, at(TU, 2)); T.px(x1, y, at(TU, 4)); }
   if (o.grate !== false) { for (let x = x0 + 2; x < x1 - 1; x += 4) T.vline(x, yTop + 2, yb - 1, Ir[1]); T.hline(x0, x1 - 1, Math.round(yTop + (yb - yTop) * 0.45), Ir[2]); } }
 
@@ -255,21 +258,24 @@ export function mouth(T, cx, yb, w, h, o = {}) { const hw = w / 2, kind = o.kind
   if (o.deep) { const B = new Cv(x1 - x0, h + 2); o.deep(B, x1 - x0, h + 2); cut(T, inside, x0, yb - h - 1, x1, yb, { b, fill: (x, y, e) => { const c = B.get(x - x0, y - (yb - h - 1)); return e === 'soffit' ? Dp[0] : e === 'reveal' ? at(TU, b - 2) : (c >>> 24 ? c : Dp[0]); } }); }
   else cut(T, inside, x0, yb - h - 1, x1, yb, { b });
   return { x0, x1, ys }; }
+// a kantharos (the two-handled cup the vine grows from) painted in ochre, foot at (cx, yb)
+export function kantharos(T, cx, yb, has = () => true) { const g = ['3.33333.3', '3.32223.3', '.3.322.3.', '...323...', '....3....', '...333...'];
+  for (let j = 0; j < g.length; j++) for (let i = 0; i < 9; i++) { const ch = g[j][i]; if (ch === '.') continue; const x = cx - 4 + i, y = yb - g.length + j; if (has(x, y)) T.px(x, y, at(Rb, +ch - (i < 4 ? 0.6 : 0))); } }
 // an ARCOSOLIUM: an arched tomb niche cut over a rock-cut chest; the chest's front a marble panel (strigils or a lettered tabula), the lunette frescoed and flaking
 export function arcosolium(T, cx, yb, w, h, o = {}) { const hw = w / 2, chH = o.chest ?? 26, yc = yb - chH, ys = yc - Math.round((h - chH - hw) ), b = o.b ?? 3, sd = o.seed ?? 5, v = o.v ?? 0;
   const yTop = ys - hw; // the arch's crown
   // the incised archivolt: a 2 px groove 3 px outside the arch
   for (let a = 0; a <= 180; a += 0.7) { const r = hw + 3, x = Math.round(cx + Math.cos(a * Math.PI / 180) * r), y = Math.round(ys - Math.sin(a * Math.PI / 180) * r); const c = T.get(x, y); if (c >>> 24) { T.px(x, y, lit(c, -1)); const c2 = T.get(x + 1, y - 1); if (a < 90 && c2 >>> 24) T.px(x + 1, y - 1, lit(c2, 1)); } }
   const hole = (x, y) => { const dx = Math.abs(x + 0.5 - cx); if (dx > hw || y >= yc) return false; if (y >= ys) return true; const dy = ys - (y + 0.5); return dx * dx + dy * dy <= hw * hw; };
-  const has = (x, y) => hole(x, y) && pn(x, y, 8, 6, sd + 2) > 0.36;
+  const has = (x, y) => hole(x, y) && (pn(x, y, 16, 12, sd + 2) * 0.75 + pn(x, y, 4, 4, sd + 3) * 0.25) > (o.flake ?? 0.3);
   cut(T, hole, Math.floor(cx - hw), yTop - 1, Math.ceil(cx + hw), yc, { b, fill: (x, y, e) => e === 'soffit' ? at(TU, b - 2) : e === 'reveal' ? at(TU, b - 1) : e === 'sill' ? at(TU, b + 1) : at(TU, b - 2 + (pn(x, y, 8, 8, sd) > 0.6 ? 1 : 0)) });
   // the lunette's fresco: a faded field, a garland or a dove pair, flaking to the tufa
   if (o.fresco !== false) { const fy0 = yTop + 3, fy1 = yc - 2, inL = (x, y) => hole(x, y) && hole(x - 2, y) && hole(x + 2, y) && hole(x, y - 2) && y < fy1; const hasF = (x, y) => inL(x, y) && has(x, y);
     for (let y = fy0; y < fy1; y++) for (let x = Math.floor(cx - hw); x < cx + hw; x++) if (hasF(x, y)) T.px(x, y, at(PL, 1 + v + (y === fy0 || !hasF(x, y - 1) ? 1 : 0) + (pn(x, y, 8, 4, sd + 4) > 0.72 ? -0.7 : 0)));
-    if (o.motif === 'doves') { dove(T, Math.round(cx - 12), fy1 - 12, 1, hasF, { fade: 1 }); dove(T, Math.round(cx + 4), fy1 - 12, -1, hasF, { fade: 1 }); for (let j = 0; j < 7; j++) if (hasF(cx, fy1 - 4 - j)) T.px(cx, fy1 - 4 - j, Rb[2]); }
+    if (o.motif === 'doves') { kantharos(T, Math.round(cx), fy1 - 2, hasF); dove(T, Math.round(cx - 15), fy1 - 9, 1, hasF, { fade: 0 }); dove(T, Math.round(cx + 7), fy1 - 9, -1, hasF, { fade: 0 }); vine(T, Math.round(cx - hw + 5), Math.round(cx + hw - 5), Math.round(ys - 4), 2, hasF, { seed: sd, fade: 1, per: 10 }); }
     else vine(T, Math.round(cx - hw + 4), Math.round(cx + hw - 4), Math.round(ys - 2), 3, hasF, { seed: sd, fade: 1 }); }
   // the chest front: a marble panel set in the rock, strigil flutes either side of a tabula
-  const px0 = Math.round(cx - hw + 3), px1 = Math.round(cx + hw - 3), py0 = yc + 3, py1 = yb - 3; sarcFront(T, px0, py0, px1 - px0, py1 - py0, { seed: sd, v: v - 0.5 });
+  const px0 = Math.round(cx - hw + 3), px1 = Math.round(cx + hw - 3), py0 = yc + 3, py1 = yb - 3; sarcFront(T, px0, py0, px1 - px0, py1 - py0, { seed: sd, v: v - 1.2 });
   return { yTop, ys, yc }; }
 // a sarcophagus FRONT (marble): the lid's edge lit, STRIGIL flutes (S-curved grooves) to either side of a central tabula with worn letters
 export function sarcFront(T, x0, y0, w, h, o = {}) { const v = o.v ?? 0, sd = o.seed ?? 1, tw = Math.max(10, Math.round(w * 0.3)), tx0 = x0 + Math.round((w - tw) / 2), tx1 = tx0 + tw;
@@ -388,3 +394,19 @@ export function mk(Wd0, Hd0, fn, o = {}) { const T = new Cv(Wd0, Hd0); fn(T, Wd0
   let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
   if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
   return f.length ? { img: out, flames: f } : out; }
+
+// an ARCH OF BONE: long bones laid RADIALLY as voussoirs (shafts on the radius, knuckles out), over a plum bed, from springing to springing (ys) round cx;
+// an extrados ring of knuckle ends; a skull at the crown in the keystone's place (a building unit). r = the intrados radius, t = the ring's depth
+export function boneArch(T, cx, ys, r, t = 12, o = {}) { const v = o.v ?? 0, R0 = r, R1 = r + t;
+  for (let y = Math.floor(ys - R1 - 4); y <= ys; y++) for (let x = Math.floor(cx - R1 - 4); x <= cx + R1 + 4; x++) { const d = Math.hypot(x + 0.5 - cx, ys - y - 0.5); if (d >= R0 && d <= R1 + 3 && y <= ys) T.px(x, y, BN[1]); }
+  const n = Math.max(6, Math.round(Math.PI * (R0 + t / 2) / 3.2)); for (let i = 0; i <= n; i++) { const a = Math.PI * i / n, ca = Math.cos(a), sa = Math.sin(a); if (o.key !== false && Math.abs(i - n / 2) < 1.6) continue;
+    longBone(T, cx + ca * (R0 + 1), ys - sa * (R0 + 1), cx + ca * (R1 - 1), ys - sa * (R1 - 1), { v: v + (ca > 0.3 ? 0.3 : ca < -0.5 ? -0.5 : 0) + (hash(i, 1, 7) > 0.8 ? -0.6 : 0), knob: 1.5 }); }
+  const m = Math.round(Math.PI * (R1 + 2) / 4.5); for (let i = 0; i <= m; i++) { const a = Math.PI * i / m, x = Math.round(cx + Math.cos(a) * (R1 + 1.5)) - 2, y = Math.round(ys - Math.sin(a) * (R1 + 1.5)) - 2; boneEnd(T, x, y, 4, 4, { kind: 'knob', v: v - 0.4, seed: i }); }
+  if (o.key !== false) skull(T, Math.round(cx) - 4, Math.round(ys - R1 + 1), 'm', { v }); }
+// a PIER clad in bone: knuckle-end courses, a capital of one skull band under a lit ledge of stacked bone, a base of long bones laid side-on; lit right edge
+export function bonePier(T, x0, x1, yTop, yb, o = {}) { const v = o.v ?? 0, cap = o.cap ?? yTop + 14, base = Math.min(yb - 4, yb - (o.base ?? 14));
+  boneWall(T, x0, cap + 10, x1, base, { ch: 6, v, seed: o.seed ?? x0, ref: base, soot: o.soot });
+  if (cap > yTop) boneWall(T, x0, yTop, x1, cap, { ch: 6, v: v - 0.3, seed: (o.seed ?? x0) + 1, ref: cap });
+  skullBand(T, x0 - 2, x1 + 2, cap, { s: 'm', v, seed: (o.seed ?? x0) + 3 }); boneStack(T, x0 - 3, cap - 4, x1 + 3, cap, { th: 4, bl: 14, v: v + 0.3 });
+  boneStack(T, x0 - 3, base, x1 + 3, yb, { th: 4, bl: 16, v: v - 0.4, seed: (o.seed ?? x0) + 5 });
+  for (let y = cap + 10; y < base; y++) { const c = T.get(x1 - 1, y); if (c >>> 24) T.px(x1 - 1, y, lit(c, 1)); const c0 = T.get(x0, y); if (c0 >>> 24) T.px(x0, y, lit(c0, -1)); } }

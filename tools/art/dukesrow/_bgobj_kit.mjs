@@ -414,18 +414,18 @@ export function bow(T, o) { const { cx, r, yb } = o, st = o.st ?? [96, 104], yG 
 // dark lip) projecting at the foot, a string course and a cornice that break forward round it with returns at both ends, the arrises a lit or dark line
 export function cantedBay(T, o) { const { cx, yb } = o, fw = o.fw ?? 76, sw = o.sw ?? 22, st = o.st ?? [96, 104], yG = yb - st[0], yN = yG - 5 - st[1], sd = o.seed ?? 3, b = o.b ?? 3, plH = 8;
   const xL = Math.round(cx - fw / 2 - sw), xa = Math.round(cx - fw / 2), xb = Math.round(cx + fw / 2), xR = xb + sw, F = [[xL, xa, -1], [xa, xb, 0], [xb, xR, 1]], yC = yN - 13;
-  for (const [x0, x1, d] of F) { vermic(T, x0, yG, x1, yb - plH, { ch: 12, bl: d ? 11 : 30, seed: sd + d, b: 2.8 + d, plain: true, ref: yb - plH, boff: d ? 3 : 0 });
-    stucco(T, x0, yC + PROFILES.cornice.length, x1, yG - 5, { b: b + 2 * d, seed: sd + 1, ox: x0 * 3 });
+  for (const [x0, x1, d] of F) { vermic(T, x0, yG, x1, yb - plH, { ch: 12, bl: d ? 11 : 30, seed: sd + d, b: 2.8 + (d < 0 ? -0.7 : d * 0.5), plain: true, ref: yb - plH, boff: d ? 3 : 0 });
+    stucco(T, x0, yC + PROFILES.cornice.length, x1, yG - 5, { b: b + 1.2 * d, seed: sd + 1, ox: x0 * 3 });
     // the plinth: a plain projecting course
-    for (let y = yb - plH; y < yb; y++) for (let x = x0 - (d < 0 ? 3 : 0); x < x1 + (d > 0 ? 3 : 0); x++) { const j = y - (yb - plH), end = (d < 0 && x < x0) || (d > 0 && x >= x1); T.px(x, y, at(Ls, 2.6 + d + (j < 2 ? 1.2 - j * 0.4 : j === 2 ? -1.2 : 0) + (end ? d * 0.6 - (d < 0 ? 0.4 : 0) : 0))); }
-    band(T, x0, x1, yG - 5, 'string', { b: b + d * 0.8, ov: 0, seed: sd, shadow: false });
-    band(T, x0, x1, yC, 'cornice', { b: b + d * 0.8, ov: 0, seed: sd + 2, shadow: false }); }
+    for (let y = yb - plH; y < yb; y++) for (let x = x0 - (d < 0 ? 3 : 0); x < x1 + (d > 0 ? 3 : 0); x++) { const j = y - (yb - plH), end = (d < 0 && x < x0) || (d > 0 && x >= x1); T.px(x, y, at(Ls, 2.6 + (d < 0 ? -0.8 : d * 0.4) + (j < 2 ? 1.2 - j * 0.4 : j === 2 ? -1.2 : 0) + (end ? d * 0.6 - (d < 0 ? 0.4 : 0) : 0))); }
+    band(T, x0, x1, yG - 5, 'string', { b: b + (d < 0 ? -0.7 : d * 0.3), ov: 0, seed: sd, shadow: false });
+    band(T, x0, x1, yC, 'cornice', { b: b + (d < 0 ? -0.7 : d * 0.3), ov: 0, seed: sd + 2, shadow: false }); }
   // the returns of the string course and cornice at the bay's ends (the left one in shade, the right one lit), then their shadows
   for (const [x, d] of [[xL - 3, -1], [xR, 1]]) { band(T, x, x + 3, yG - 5, 'string', { b: b + d * 1.4, ov: 0, gilt: false, shadow: false }); band(T, x - (d < 0 ? 1 : 0), x + 3 + (d > 0 ? 1 : 0), yC, 'cornice', { b: b + d * 1.4, ov: 0, gilt: false, shadow: false }); }
   castShadow(T, xL - 3, xR + 3, yG, 2); castShadow(T, xL - 4, xR + 4, yC + PROFILES.cornice.length, 5);
   // the windows: the front a full sash on each storey, the side faces a narrow light each, foreshortened (two panes across)
   const lt = o.lit ?? {}, ww = o.ww ?? 24, sww = Math.max(8, sw - 10);
-  for (const [x0, x1, d] of F) { const wx = (x0 + x1) / 2, w = d ? sww : ww, A = d ? 2 : 3, k = d < 0 ? 'L' : d > 0 ? 'R' : 'F', bb = b + d * 0.7;
+  for (const [x0, x1, d] of F) { const wx = (x0 + x1) / 2, w = d ? sww : ww, A = d ? 2 : 3, k = d < 0 ? 'L' : d > 0 ? 'R' : 'F', bb = b + (d < 0 ? -0.6 : d * 0.3);
     sash(T, wx, yG - 5 - 40 - 40, w, 40, { head: d ? 'hood' : 'tri', lit: lt[k + 'n'], nx: d ? 2 : 3, arch: A, b: bb, balc: !d && o.balc, seed: sd + 7 + d });
     sash(T, wx, yb - plH - 34 - 8, w, 34, { head: d ? 'hood' : 'key', lit: lt[k + 'g'], nx: d ? 2 : 3, arch: A, b: bb, seed: sd + 9 + d }); }
   // the arrises: the shaded face's last column a step darker, the lit face's first a step lighter (glass and gilt kept)

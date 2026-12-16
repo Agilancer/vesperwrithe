@@ -8,12 +8,12 @@
 //                                                              collars, femur struts to a tufa socket, a bronze pan and a lit clay lamp on top
 //  a  sf_amphora_rack   amphorae in a sand trough    46 x 38  three oil amphorae of three kinds (a globular one, a tall slender one, a small
 //                                                              one) stood toe-down in a sand-filled oak trough, leant on a rail, pitch stoppers
-//  a  sf_amphora_broken a broken amphora            46 x 18  a globular oil amphora lying on its side, its belly broken open, neck and
-//                                                              handle whole, three sherds before it
+//  a  sf_amphora_broken a broken amphora            46 x 16  a slender amphora lying on its side, snapped across the belly, the toe end
+//                                                              rolled apart, neck and handle whole, three sherds before it
 //  a  sf_oil_jar        the lamp-oil jar            36 x 40  a great coarse storage jar on a ring of tufa stones, a board lid weighted with a
 //                                                              stone, a bronze dipper hooked on the rim, a trefoil jug at its foot
-//  a  sf_lamp_board     the lamp-filler's board     52 x 15  a plank on two tufa chocks with six cold lamps of five forms, an oil filler and a
-//                                                              coil of wick: the lamps of the galleries waiting to be filled
+//  a  sf_lamp_steps     the lamp-filler's steps     38 x 31  a three-tier oak stand of cold lamps of five forms, a bronze filler and a coil
+//                                                              of wick: the lamps of the galleries waiting to be filled
 //  a  sf_situla_stand   a holy-water situla         28 x 50  a bronze bucket with a flared lip and incised arcades hung by its bail from a
 //                                                              bronze crook stand in a tufa socket, its sprinkler leant in it
 //  a  sf_drip_basin     a basin under a seep        42 x 22  a trough cut from one tufa block on two chocks, the water lying level, lime crust
@@ -95,15 +95,15 @@ const boneLamp = () => mk(24, 86, (img) => {
   tufa(img, 5, yb - 7, 15, 8, { seed: 7, band: 3 });
   // the struts: a femur each side from the column's foot down to the socket's ends
   longBone(img, 8, 62, 3, yb - 3, { cond: true, w: 1, e: 1.8 }); longBone(img, 16, 62, 21, yb - 3, { cond: true, w: 1, e: 1.8 });
-  // the column: stages of two long bones side by side (a third, in shade, behind them), their knuckles meeting at the joints
+  // the column: stages of two long bones side by side with a dark gap between (a third, in shade, behind), their knuckles meeting at
+  // the joints and swelling out past the twine lashed round each joint
   const joints = [78, 62, 46, 30, 14];
   for (let k = 0; k < 4; k++) { const y1 = joints[k] - 2, y0 = joints[k + 1] + 2;
-    longBone(img, cx + 0.5, y0 + 1, cx + 0.5, y1 - 1, { w: 0.8, e: 1.4, b: 1, crown: false });
-    longBone(img, cx - 2, y0, cx - 2, y1, { w: 1, e: 1.9, cond: k % 2 === 0 });
-    longBone(img, cx + 3, y0, cx + 3, y1, { w: 1, e: 1.9, cond: k % 2 === 1 }); }
-  // twine lashed round every joint, three turns, the ends of the knuckles swelling out above and below it
-  for (const y of joints.slice(1, 4)) for (let k = 0; k < 2; k++) for (let i = -4; i <= 5; i++) img.px(cx + i, y - 1 + k, idx(RB, 2 + (i > 2 ? 1 : 0) - k + ((i + k) % 3 === 0 ? -1 : 0)));
-  for (let k = 0; k < 2; k++) for (let i = -5; i <= 6; i++) img.px(cx + i, 76 + k, idx(RB, 2 + (i > 3 ? 1 : 0) - k));
+    longBone(img, cx + 0.5, y0 + 2, cx + 0.5, y1 - 2, { w: 0.7, e: 1.2, b: 1, crown: false });
+    longBone(img, cx - 2.5, y0, cx - 2.5, y1, { w: 0.9, e: 2.3, cond: k % 2 === 0 });
+    longBone(img, cx + 3.5, y0, cx + 3.5, y1, { w: 0.9, e: 2.3, cond: k % 2 === 1 }); }
+  for (const y of joints.slice(1, 4)) for (let k = 0; k < 2; k++) for (let i = -3; i <= 4; i++) img.px(cx + i, y - 1 + k, idx(RB, 2 + (i > 2 ? 1 : 0) - k + ((i + k) % 3 === 0 ? -1 : 0)));
+  for (let k = 0; k < 2; k++) for (let i = -4; i <= 5; i++) img.px(cx + i, 76 + k, idx(RB, 2 + (i > 3 ? 1 : 0) - k));
   lash(img, 7, 63, 3); lash(img, 15, 63, 3);
   // the crown: a bronze pan on the top knuckles, a lamp on it, lit
   for (let i = -5; i <= 6; i++) { img.px(cx + i, 12, BZ[i > 3 ? 5 : 4]); if (i > -5 && i < 6) img.px(cx + i, 13, BZ[i > 3 ? 3 : 2]); } for (let i = -2; i <= 3; i++) img.px(cx + i, 14, BZ[1]);
@@ -136,26 +136,27 @@ const amphoraRack = () => mk(46, 40, (img) => {
   for (let i = 2; i < 44; i++) { const t = 1 + Math.round(Math.sin(i / 3.3) * 0.6 + 0.5); for (let j = 0; j < t; j++) img.px(i, 33 - j, j === t - 1 ? TU[3] : TU[2]); }
   return []; });
 
-// 4 a broken amphora lying on its side: the globular body broken open on top, neck and handle whole, three sherds before it
-const amphoraBroken = () => mk(48, 19, (img) => {
-  const yb = 18, cyy = 10;
-  // the body lies along x: a round belly from x 12 to 36, the toe stub to the right, the neck to the left (banded top to bottom)
-  const prof = (x) => x < 10 ? (x < 4 ? 0 : 2.2) : x < 14 ? 2.2 + (x - 10) * 1.2 : x <= 36 ? 7.5 * Math.sqrt(Math.max(0, 1 - ((x - 25) / 12) ** 2)) + (x < 18 ? 0 : 0) : x <= 40 ? 1.5 : 0;
-  for (let x = 4; x <= 40; x++) { const r = x >= 14 ? Math.max(prof(x), 1.5) : prof(x); if (r <= 0) continue; const y0 = Math.round(cyy - r), y1 = Math.round(cyy + r);
-    for (let y = y0; y <= y1; y++) { const v = (y - y0 + 0.5) / (y1 - y0 + 1); img.px(x, y, idx(RU, 2 + (v < 0.16 ? 1 : v < 0.45 ? 1 : v < 0.75 ? 0 : -1) + (v < 0.16 && x > 22 ? 0 : 0))); } }
-  // the mouth: a rolled rim at the neck's end, dark inside; the handle a loop from neck to shoulder
-  for (let y = cyy - 3; y <= cyy + 3; y++) { img.px(3, y, RU[y < cyy ? 3 : 2]); img.px(4, y, RU[y < cyy ? 2 : 1]); } img.px(2, cyy - 1, DP[1]); img.px(2, cyy, DP[1]); img.px(2, cyy + 1, DP[1]);
-  for (const [x, y, c] of [[6, cyy - 3, RU[3]], [7, cyy - 4, RU[3]], [8, cyy - 5, RU[3]], [9, cyy - 5, RU[2]], [10, cyy - 5, RU[2]], [11, cyy - 4, RU[2]], [12, cyy - 4, RU[1]]]) img.px(x, y, c);
-  // the break: a ragged hole in the upper belly, the inside dark, the wall's thickness a lit rim round it
-  const holeTop = (x) => cyy - 7 + Math.round(H(x, 2, 4) * 2) + (x > 30 ? x - 30 : 0) + (x < 20 ? 20 - x : 0);
-  for (let x = 17; x <= 33; x++) { const ht = holeTop(x); for (let y = Math.max(0, Math.round(cyy - 8)); y < ht + 3; y++) img.px(x, y, 0); for (let y = ht + 1; y < cyy + 2 - (x > 28 || x < 21 ? 2 : 0); y++) if (y >= ht + 1) img.px(x, y, y < ht + 3 ? DP[0] : DP[1]); img.px(x, ht + 1, idx(RU, 3)); }
-  // the inside lip lit along the far wall, oil gone black on the floor of the inside
-  for (let x = 19; x < 32; x++) on(img, x, cyy + 1, DT[2]);
-  // the toe stub to the right, a little knob
-  img.px(41, cyy - 1, RU[3]); img.px(41, cyy, RU[2]); img.px(42, cyy, RU[2]); img.px(41, cyy + 1, RU[1]);
+// 4 a broken amphora lying on its side: a slender amphora snapped across the belly, the toe end rolled a little apart, the inside dark
+//   through the break; its neck, handle and mouth whole; three sherds before it
+const amphoraBroken = () => mk(48, 17, (img) => {
+  const yb = 16, ay = 9;
+  // the profile along its length: mouth, neck, shoulder, a long body tapering to a spike toe
+  const prof = (x) => x < 3 ? 0 : x < 5 ? 2 : x < 10 ? 1.5 : x < 14 ? 1.5 + (x - 10) * 1.0 : x < 30 ? 5.5 - (x - 14) * 0.06 : x < 39 ? 4.5 - (x - 30) * 0.38 : x < 45 ? 1 : 0;
+  const drawPiece = (xa, xb, dy) => { for (let x = xa; x < xb; x++) { const r = prof(x); if (r <= 0) continue; const y0 = Math.round(ay + dy - r), y1 = Math.round(ay + dy + r);
+    for (let y = y0; y <= y1; y++) { const v = (y - y0 + 0.5) / (y1 - y0 + 1); img.px(x, y, idx(RU, 2 + (v < 0.2 ? 1 : v < 0.45 ? 1 : v < 0.75 ? 0 : -1) + (x === xb - 1 && xb < 45 ? 0 : 0))); } } };
+  drawPiece(3, 25, 0); drawPiece(28, 45, 1);
+  // the rolled mouth and the handle: a loop from under the mouth arching to the shoulder
+  for (let y = ay - 2; y <= ay + 2; y++) { img.px(3, y, HL[y < ay ? 6 : 4]); img.px(4, y, HL[y < ay ? 5 : 3]); } img.px(2, ay, DP[1]); img.px(2, ay - 1, DP[1]);
+  for (const [x, y, c] of [[5, ay - 2, RU[2]], [6, ay - 3, RU[3]], [6, ay - 4, RU[3]], [7, ay - 5, RU[4]], [8, ay - 6, RU[3]], [9, ay - 6, RU[3]], [10, ay - 6, RU[3]], [11, ay - 5, RU[2]], [12, ay - 4, RU[2]], [13, ay - 4, RU[1]]]) img.px(x, y, c);
+  // the break: jagged ends facing each other, the wall's thickness lit on the near piece, the inside black through the gap
+  for (let y = ay - 5; y <= ay + 5; y++) { const j = Math.round(H(y, 3, 7) * 1.6); for (let k = 0; k < j; k++) img.px(24 - k, y, 0); if (img.a(24 - j, y)) img.px(24 - j, y, RU[4]); if (img.a(23 - j, y) && y < ay + 2) img.px(23 - j, y, DP[1]); }
+  for (let y = ay - 4; y <= ay + 6; y++) { const j = Math.round(H(y, 5, 9) * 1.6); for (let k = 0; k < j; k++) img.px(28 + k, y, 0); if (img.a(28 + j, y)) img.px(28 + j, y, y < ay + 2 ? DP[1] : RU[1]); }
+  for (let x = 19; x < 23; x++) for (let y = ay - 3; y <= ay; y++) if (img.a(x, y) && (x - 19) + (ay - y) > 3) img.px(x, y, DP[x === 22 ? 1 : 0]);
+  // painted marks gone to worn strokes on the shoulder (no letters), lime freckling the belly where it lay in the seep
+  for (const [x, y, n] of [[15, ay - 2, 3], [16, ay, 2]]) for (let i = 0; i < n; i++) on(img, x + i, y, RU[1]);
+  for (const [x, y] of [[33, ay + 3], [34, ay + 3], [36, ay + 2]]) on(img, x, y, LM[1]);
   // three sherds on the floor in front: curved pieces, convex side up, lit on top
-  for (const [x, w, h] of [[14, 6, 2], [30, 8, 3], [41, 5, 2]]) for (let i = 0; i < w; i++) { const t = Math.round(h * Math.sin((i + 0.5) / w * Math.PI)); for (let j = 0; j <= t; j++) img.px(x + i, yb - j, j === t ? RU[3] : j === 0 ? RU[1] : RU[2]); }
-  for (let x = 4; x <= 41; x++) if (img.a(x, yb) === 0 && img.a(x, yb - 1)) img.px(x, yb, RU[1]);
+  for (const [x, w, h] of [[12, 5, 2], [25, 6, 2], [40, 5, 1]]) for (let i = 0; i < w; i++) { const t = Math.round(h * Math.sin((i + 0.5) / w * Math.PI)); for (let j = 0; j <= t; j++) img.px(x + i, yb - j, j === t ? RU[3] : j === 0 ? RU[1] : RU[2]); }
   return []; });
 
 // 5 the lamp-oil jar: a great coarse jar sunk in a ring of tufa stones, a board lid and a weight stone, a dipper hooked over the rim, a jug
@@ -181,21 +182,26 @@ const oilJar = () => mk(38, 41, (img) => {
   for (const [x, y, c] of [[31, 27, HL[5]], [32, 26, HL[5]], [34, 26, HL[6]], [35, 27, HL[5]], [30, 29, HL[3]], [29, 30, HL[3]], [29, 31, HL[3]], [30, 32, HL[2]]]) img.px(x, y, c);
   return []; });
 
-// 6 the lamp-filler's board: a plank on two tufa chocks with five cold lamps of five forms, an oil filler and a coil of wick
-const lampBoard = () => mk(58, 16, (img) => {
-  const yb = 15, py = 10;
-  tufa(img, 5, py + 2, 7, 4, { pick: false, pores: false, seed: 2 }); tufa(img, 45, py + 2, 8, 4, { pick: false, pores: false, seed: 3 });
-  beam(img, 1, py, 56, 2, WD, 1, { seed: 5 });
-  // the lamps, all cold, nozzles black with soot: a small round one, a big pink-ware one, a long slipper lamp, a leaf-handled one, a bronze one
-  clayLamp(img, 6, py, { dir: 1 });
-  clayLamp(img, 19, py, { dir: 1, big: true, R: HL, b: 4 });
-  for (let i = 0; i < 9; i++) { const h = i < 1 ? 2 : i > 6 ? 2 : 3; for (let j = 0; j < h; j++) img.px(29 + i, py - 1 - j, idx(CL, 3 + (j === h - 1 ? 1 : 0) + (i > 5 ? 1 : 0) - (j === 0 ? 1 : 0))); } img.px(37, py - 2, DP[0]); img.px(31, py - 3, CL[1]);
-  clayLamp(img, 43, py, { dir: 1, R: BT, b: 3 }); for (let j = 0; j < 3; j++) img.px(39, py - 3 - j, BT[j === 2 ? 4 : 3]); img.px(38, py - 4, BT[2]);
-  // the oil filler: a round bronze flask with a spout to the right and a lid knob
-  shape(img, (s) => s.turn(53, [[py - 6, 1.5], [py - 5, 3], [py - 2, 3.5], [py, 2.5]], 1), { 1: cy(BZ, 3) }); img.px(56, py - 4, BZ[4]); img.px(57, py - 5, BZ[4]); img.px(53, py - 7, BZ[5]);
-  for (const [x, y] of [[10, py - 3], [24, py - 3], [47, py - 3]]) { on(img, x, y, DT[1]); on(img, x + 1, y, DT[2]); }
-  // a coil of wick on the plank at the left end
-  for (let i = 0; i < 3; i++) { img.px(1 + i, py - 1, RB[i % 2 ? 3 : 2]); img.px(1 + i, py - 2, RB[i === 2 ? 3 : 2]); }
+// 6 the lamp-filler's steps: a little three-tier oak stand of cold lamps waiting to be filled, each tier a lamp of another form, the
+//   bronze filler on the top step, a coil of wick on the floor tier
+const lampSteps = () => mk(40, 31, (img) => {
+  const yb = 30;
+  // the stand: three treads stepping up to the right on two sides boards, the boards cut in steps
+  const T = [[2, 38, yb - 7], [12, 38, yb - 16], [22, 38, yb - 25]];
+  for (const [x0, x1, y] of T) { beam(img, x0, y, x1 - x0, 3, WD, 2, { seed: y }); }
+  for (const [x0, , y] of T) { post(img, x0 + 1, y + 3, 2, yb - y - 3, WD, 1, { top: false }); }
+  post(img, 35, yb - 22, 3, 22, WD, 2, { seed: 4, top: false });
+  for (let i = 2; i < 38; i++) img.px(i, yb, WD[0]);
+  // the lamps: on the floor tier a big pink-ware one and a small round one; a long slipper lamp and a leaf-handled one on the middle;
+  // a bronze lamp with a lid knob and the oil filler on the top
+  clayLamp(img, 10, yb - 7, { dir: 1, big: true, R: HL, b: 4 }); clayLamp(img, 25, yb - 7, { dir: 1 });
+  for (let i = 0; i < 9; i++) { const h = i < 1 ? 2 : i > 6 ? 2 : 3; for (let j = 0; j < h; j++) img.px(16 + i, yb - 17 - j, idx(CL, 3 + (j === h - 1 ? 1 : 0) + (i > 5 ? 1 : 0) - (j === 0 ? 1 : 0))); } img.px(24, yb - 18, DP[0]); img.px(18, yb - 19, CL[1]);
+  clayLamp(img, 30, yb - 16, { dir: 1, R: BT, b: 3 }); for (let j = 0; j < 3; j++) img.px(26, yb - 19 - j, BT[j === 2 ? 4 : 3]); img.px(25, yb - 20, BT[2]);
+  clayLamp(img, 27, yb - 25, { dir: 1, R: BZ, b: 3 }); img.px(27, yb - 30, BZ[5]); img.px(26, yb - 30, BZ[4]);
+  // soot black on the nozzles
+  for (const [x, y] of [[16, yb - 10], [29, yb - 10], [34, yb - 19]]) { on(img, x, y, DT[1]); on(img, x + 1, y, DT[2]); }
+  // a coil of wick on the floor tier's left end
+  for (let i = 0; i < 3; i++) { img.px(3 + i, yb - 8, RB[i % 2 ? 3 : 2]); img.px(3 + i, yb - 9, RB[i === 2 ? 3 : 2]); }
   return []; });
 
 // 7 a holy-water situla hung by its bail from the hook of a bronze crook stand in a tufa socket, its sprinkler leant in it
@@ -242,9 +248,9 @@ export const ITEMS = [
   item('sf_lamp_tree', 'A bronze lamp tree (88): a slender turned shaft with knops on three lion-paw legs, two scrolled arms and a top dish each carrying a clay lamp; the left and top lamps burn (flames at ~78 and ~88 over the floor), the right one has gone out; verdigris where the oil runs', lampTree),
   item('sf_bone_lamp', "The monks' bone lampstand (84): a column of four stages of three long bones each, the knuckles staggered, bound with bronze collars at the joints, two femur struts lashed to it down to a pick-marked tufa socket; a bronze pan and a lit clay lamp crown it (flame ~82)", boneLamp),
   item('sf_amphora_rack', 'Three oil amphorae of three kinds stood toe-down in a sand-filled oak trough and leant on a rail between two posts: a globular rust-red one, a tall slender one with long handles, a small spatheion; pitch stoppers, worn painted marks, a black oil run', amphoraRack),
-  item('sf_amphora_broken', 'A globular oil amphora lying on its side, the upper belly broken open (the wall thickness lit round a dark hole), its neck, rolled mouth and handle whole, the toe stub at the far end; three curved sherds on the floor before it', amphoraBroken),
+  item('sf_amphora_broken', 'A slender amphora lying on its side, snapped across the belly, the toe end rolled a little apart, the inside black through the jagged break, the wall thickness lit; its neck, rolled mouth and handle whole; three curved sherds before it', amphoraBroken),
   item('sf_oil_jar', 'The lamp-oil store: a great coarse storage jar set in a ring of tufa stones, cord-impressed shoulder and a combed wave, a board lid weighted with a stone, a bronze dipper hooked over the rim, oil runs down its lit side; a trefoil jug at its foot', oilJar),
-  item('sf_lamp_board', "The lamp-filler's board: a plank on two tufa chocks with six cold lamps of five forms (round, big, a long slipper lamp, a leaf-handled one, a bronze one with a lid knob), their nozzles black with soot, a coil of wick", lampBoard),
+  item('sf_lamp_steps', "The lamp-filler's steps: a little three-tier oak stand (top tread 25) of cold clay lamps of five forms waiting to be filled (a big pink-ware one, a small round one, a long slipper lamp, a leaf-handled one, a bronze one with a lid knob), nozzles black with soot, a coil of wick", lampSteps),
   item('sf_situla_stand', 'A holy-water situla: a waisted bronze bucket with a flared lip and two incised bands of little arcades, hung by its bail from a bronze crook stand set in a tufa socket (crook at 46), its sprinkler leant in it, verdigris where the water slops', situlaStand),
   item('sf_drip_basin', 'A basin under a seep: a trough cut from one tufa block on two chocks, the water lying level under the rim, a cake of lime crust grown over its right lip where the drip falls and running down its face, the stone dark with damp there; a bronze cup on the left rim', dripBasin),
 ];

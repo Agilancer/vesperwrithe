@@ -12,8 +12,8 @@ export const TF = E.lampstone, TG = Z.fleshC, DT = Z.dirt, BN = Z.bone, CR = E.c
   FS = E.firestone, BT = Z.boot, MO = E.moon, OC = Z.ragB, CP = E.carpet, CPP = E.carpetPool, HL = E.hall, EA = E.earth, PO = E.pool, WA = E.water,
   WD = E.wood, IR = E.iron, ST = E.stone, MB = E.marble, VG = E.verdigris, GF = Z.flesh, SH = Z.shroud, BZ = E.bronze;
 // bone as the wall shows it: plum hollow, plum-grey shade, aged cream body, ivory crown (composite ramps, every step a master colour)
-export const BW = [EA[1], HL[2], BN[0], CR[1], CR[2], BN[2], BN[3]];        // warm aged bone (most of the walls)
-export const BC = [DP[1], FB[0], FB[1], FB[2], BN[1], BN[2], BN[3]];        // cool grey bone (older, damp)
+export const BW = [HL[1], HL[2], CR[0], CR[1], CR[2], BN[2], BN[3]];        // warm aged bone (most of the walls)
+export const BC = [DP[1], FB[0], BN[0], FB[2], BN[1], BN[2], BN[3]];        // cool grey bone (older, damp)
 
 // ---- the torus
 export const wrap = (a, n) => ((Math.round(a) % n) + n) % n;
@@ -78,26 +78,26 @@ export function pickMark(im, x, y, len, dx, dy, d = -2, curve = 0) {
   lift(im, x + (dx > 0 ? -1 : 1), y, d + 1); seen.add(key(x + (dx > 0 ? -1 : 1), y));                                    // the bite: 2 px wide where it went in
   for (const [px, py, t] of pts) if (t < 0.85 && !seen.has(key(px, py + 1))) { lift(im, px, py + 1, 1); seen.add(key(px, py + 1)); }
 }
-// a band of pick work, rows y0..y0+h: marks spaced 3..7 along it, all leaning one way (sgn), each 3..7 long, the band a step darker
-// in hard-edged patches (the dressed band reads darker than the smoother rock between bands). o.dark: darken the band; o.slope
+// a band of pick work: its top edge wavers (top(x)), the upper part of the band a step darker in organic patches where the point bit
+// hardest; marks start just under the top and run down-and-across 4..8 px, all leaning one way (sgn), 4..8 apart; o.dark, o.every
 export function pickBand(im, y0, h, sgn, seed, o = {}) {
-  const S = im.w, r = rng(seed * 131 + 7), slope = o.slope ?? 1.2, dk = o.dark ?? true;
-  if (dk) { const F = field(seed + 40, S, 4, 4, 2); for (let j = 1; j < h - 1; j++) for (let x = 0; x < S; x++) if (F(x, y0 + j) > -0.25 - (j === 1 || j === h - 2 ? -0.35 : 0)) lift(im, x, y0 + j, -1); }
+  const S = im.w, r = rng(seed * 131 + 7), Fw = field(seed + 3, S, 3, 3, 1), Fd = field(seed + 40, S, 4, 5, 3), top = (x) => y0 + Math.round(Fw(x, 0) * 1.6);
+  if (o.dark !== false) for (let x = 0; x < S; x++) { const t0 = top(x); for (let j = 1; j < h; j++) { const f = j / h; if (Fd(x, t0 + j) > -0.15 + f * 0.9) lift(im, x, t0 + j, -1); } }
   let x = Math.floor(r() * 6);
-  while (x < S) { const len = Math.min(h - 2, 3 + Math.floor(r() * 5)), y = y0 + 1 + Math.floor(r() * Math.max(1, h - len - 1));
-    pickMark(im, x, y, len, sgn * (0.55 + r() * 0.35) / slope, 1, -2, (r() - 0.5) * 1.4);
-    if (r() < 0.22) pickMark(im, x + 2 * sgn, y + 2, Math.max(2, len - 2), sgn * 0.6, 1, -1);              // a second blow beside it
-    x += 3 + Math.floor(r() * 5); }
+  while (x < S) { const len = Math.min(h - 2, 4 + Math.floor(r() * 5)), y = top(x) + 1 + Math.floor(r() * 3);
+    pickMark(im, x, y, len, sgn * (0.5 + r() * 0.45), 1, -2, (r() - 0.5) * 1.6);
+    if (r() < 0.25) pickMark(im, x + 2 * sgn, y + 2, Math.max(3, len - 2), sgn * 0.6, 1, -1);
+    x += (o.every ?? 4) + Math.floor(r() * 4); }
 }
-// the line between two lifts of the dig: a soft ridge (lit row, a shadow row under it), wavering a pixel
+// the line between two lifts of the dig: a soft ridge lit in broken lengths, a shadow under it, wavering a pixel
 export function liftLine(im, y, seed, o = {}) {
-  const S = im.w, F = field(seed, S, 3, 3, 1);
-  for (let x = 0; x < S; x++) { const dy = F(x, 0) > 0.3 ? 1 : F(x, 0) < -0.4 ? -1 : 0; lift(im, x, y + dy, o.hi ?? 1); lift(im, x, y + dy + 1, o.lo ?? -2); if (o.wide) lift(im, x, y + dy + 2, -1); }
+  const S = im.w, F = field(seed, S, 3, 3, 1), Fs = field(seed + 5, S, 3, 6, 1);
+  for (let x = 0; x < S; x++) { const dy = Math.round(F(x, 0) * 1.6); if (Fs(x, 0) > -0.35) lift(im, x, y + dy - 1, o.hi ?? 1); lift(im, x, y + dy, o.lo ?? -1); }
 }
-// pick-cut tufa, whole: rock plus bands of pick marks between lift lines (rows heights), lean of each band from hash
+// pick-cut tufa, whole: the rock, soft swells, then bands of pick work between lift ridges (rows: band heights)
 export function pickWall(im, b, seed, rows, o = {}) {
-  const S = im.w; tufa(im, 0, 0, S, S, b, seed, o);
-  let y = o.y0 ?? 0; rows.forEach((h, k) => { pickBand(im, y + 1, h - 1, hash(k, 3, seed) < 0.62 ? 1 : -1, seed * 7 + k, o); liftLine(im, y, seed + k * 3); y += h; });
+  const S = im.w; tufa(im, 0, 0, S, S, b, seed, { pores: 3, grey: 0.15, ...o });
+  let y = o.y0 ?? 0; rows.forEach((h, k) => { pickBand(im, y, h, hash(k, 3, seed) < 0.62 ? 1 : -1, seed * 7 + k, o); liftLine(im, y, seed + k * 3); y += h; });
 }
 
 // ---- BONE. One end of a long bone seen end-on in a wall (w x h at x, y), R a bone ramp (BW / BC), b its body step:

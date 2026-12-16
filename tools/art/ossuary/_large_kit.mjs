@@ -117,11 +117,11 @@ export function boneCourses(img, x, y, w, h, o = {}) { const ch = o.ch ?? 6, see
 // to its left (our right), 3 the same turned the other way, 4 a small one (8 x 8). The sockets are always dark: never a lit eye.
 // o.d shifts the tones, o.dim takes the ivory off. Returns { w, h }.
 export const SKULLS = [
-  ['...soooxx.', '.sooooooxx', 'sooooooxx*', 'soooooooxx', 'skkkoskkkx', 'shkkoshkko', '.soohkoxx.', '..sxsxsx..', '..h.h.h...'],
-  ['..soooxx.', '.soooooxx', 'soooooxx*', 'skkkokkkx', 'shkkshkko', '.sohkhox.', '..xsxsx..', '..h.h.h..'],
-  ['...ssooxx.', '.sooooooxx', 'sooooooox*', 'soooooooxx', 'sskkoskkkx', 'sshkoshkkx', '.sooohkox.', '..ssxsxsx.', '...h.h.h..'],
-  ['..sooxxx..', '.soooooxx.', 'sooooooox*', 'soooooooxx', 'skkksokkox', 'shkkshkoox', '.sohkooox.', '.sxsxsoo..', '..h.h.h...'],
-  ['..soox..', '.sooooxx', 'soooooxx', 'skkoskkx', 'shkshkko', '.sohkox.', '..xsxs..', '..h.h...'],
+  ['...soooxx.', '.sooooxxxx', 'soooooxx*x', 'sooooooxxx', 'skkkoskkkx', 'shkkoshkko', '.soohkoxx.', '..sxsxsx..', '..h.h.h...'],
+  ['..sooxxx.', '.sooooxx*', 'sooooooxx', 'skkkokkkx', 'shkkshkko', '.sohkhox.', '..xsxsx..', '..h.h.h..'],
+  ['...ssoxxx.', '.sooooxxxx', 'soooooxx*x', 'sooooooxxx', 'sskkoskkkx', 'sshkoshkkx', '.sooohkox.', '..ssxsxsx.', '...h.h.h..'],
+  ['..sooxxx..', '.sooooxxx.', 'soooooox*x', 'soooooooxx', 'skkksokkox', 'shkkshkoox', '.sohkooox.', '.sxsxsoo..', '..h.h.h...'],
+  ['..soxx..', '.sooxxx*', 'soooooxx', 'skkoskkx', 'shkshkko', '.sohkox.', '..xsxs..', '..h.h...'],
 ];
 export function skull(img, x, y, o = {}) { const v = o.v ?? 0, g = SKULLS[v % SKULLS.length]; boneGrid(img, g, x, y, { d: o.d ?? 0, dim: o.dim, R: o.R });
   return { w: g[0].length, h: g.length }; }
@@ -148,6 +148,19 @@ export function longBone(img, x0, y0, x1, y1, o = {}) { const b = o.b ?? 4, sw =
     if (a < 0 || a > L) { if (!ends) continue; const ea = a < 0 ? -a : a - L; half = Math.sqrt(Math.max(0, 2.2 * 2.2 - (ea * 1.4) ** 2)) * (a > L ? 1.05 : 0.9); }
     if (c < -half || c >= half) continue; const u = (c + half) / (2 * half); let tn = b + (u > 0.7 ? 1 : u < 0.3 ? -1 : 0);
     if (ends && u > 0.6 && (a < 1.8 || a > L - 1.8) && (o.crown ?? true)) tn = b + 2; img.px(X, Y, idx(R, tn)); }
+  return img; }
+// a curved bone (an arm of a chandelier, a rib): a smooth stroke through pts (Catmull-Rom), o.w 2..3 thick, the side facing the light
+// a step up, the other a step down; o.knuckles adds a small knuckle at each inner point
+export function boneCurve(img, pts, o = {}) { const b = o.b ?? 4, w = o.w ?? 2, R = o.R || BN, samples = [];
+  for (let i = 0; i + 1 < pts.length; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let s = 0; s < 24; s++) { const t = s / 24, t2 = t * t, t3 = t2 * t, f = (a, b2, c, d) => 0.5 * (2 * b2 + (-a + c) * t + (2 * a - 5 * b2 + 4 * c - d) * t2 + (-a + 3 * b2 - 3 * c + d) * t3); samples.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); } }
+  samples.push(pts[pts.length - 1]);
+  const done = new Map();
+  for (let k = 0; k < samples.length; k++) { const a = samples[Math.max(0, k - 1)], c = samples[Math.min(samples.length - 1, k + 1)], dx = c[0] - a[0], dy = c[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const sg = ny * -0.8 + nx * 0.6 > 0 ? 1 : -1;                                                                    // +normal faces the light?
+    for (let q = 0; q < w; q++) { const off = q - (w - 1) / 2, X = Math.round(samples[k][0] + nx * off), Y = Math.round(samples[k][1] + ny * off), side = off * sg, key = X + ',' + Y, t = b + (side > 0.2 ? 1 : side < -0.2 ? -1 : 0);
+      if (!done.has(key) || t > done.get(key)) { done.set(key, t); img.px(X, Y, idx(R, t)); } } }
+  if (o.knuckles) for (let i = 1; i + 1 < pts.length; i++) boneGrid(img, ['.sx.', 'soxx', '.ss.'], Math.round(pts[i][0]) - 2, Math.round(pts[i][1]) - 1, { d: b - 4 });
   return img; }
 // a vertebra seen from the front: a round body with its two transverse wings and the spine's point under it, 7 x 4; o.s 1 a small one 5 x 3
 export const VERT = [['.sxox.', 'soxxxx', '.soox.', '..s...'], ['.sox.', 'sooxx', '.ss..']];

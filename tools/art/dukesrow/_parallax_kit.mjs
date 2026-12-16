@@ -54,7 +54,7 @@ export const wm = (H) => new K.Mask(W, H, true);
 
 // ---- silhouettes: wrapping masks in depth values, a cold rim on top and right edges, alpha sky above, an opaque foot -----------------------------------------------------
 // 1 far masonry, 2 middle, 3 near; 4 far clipped green, 5 near clipped green; 6 dull gilt; 7 a dim lit pane (no rim); 8 water; 9 a thin line (no rim); 10 lead
-export const SILPAL = { 1: [Dp[2], Cd[2], Cd[1]], 2: [Dp[1], Cd[3], Cd[2]], 3: [Dp[0], Cd[3], Cd[1]], 4: [Lf[2], Gr[3], Gr[2]], 5: [Lf[0], Gr[2], Gr[1]], 6: [Gd[1], Gd[2], Gd[1]], 7: [GG[0], 0, 0], 8: [Mi[0], Mi[2], Mi[1]], 9: [Dp[1], 0, 0], 10: [Ir[1], Ir[3], Ir[2]], 11: [Dp[3], Cd[3], Cd[2]], 12: [Lf[1], Gr[2], Gr[1]] };
+export const SILPAL = { 1: [Dp[2], Cd[2], Cd[1]], 2: [Dp[1], Cd[3], Cd[2]], 3: [Dp[0], Cd[3], Cd[1]], 4: [Lf[2], Gr[3], Gr[2]], 5: [Lf[0], Gr[2], Gr[1]], 6: [Gd[1], Gd[2], Gd[1]], 7: [GG[0], 0, 0], 8: [Mi[0], Mi[2], Mi[1]], 9: [Dp[1], 0, 0], 10: [Ir[1], Ir[3], Ir[2]], 11: [Dp[3], Cd[3], Cd[2]], 12: [Lf[1], Gr[2], Gr[1]], 13: [Mi[1], 0, 0] };
 export class Sil extends K.Mask {
   constructor(H) { super(W, H, true); }
   paint(T, pal = SILPAL) { for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const v = this.m[y * W + x]; if (!v) continue; const P = pal[v] ?? pal[1]; let c = P[0];

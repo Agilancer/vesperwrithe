@@ -42,7 +42,7 @@
 //   dr_ceil_porch       Gilt-ribbed porch soffit      a porch's arcade of segmental arch heads in grey stone, gilt-ribbed intrados, keystones
 //   dr_ceil_canopy      Velvet canopy, tassels        a plum velvet canopy gathered to a gilt valance rail, swags with gilt fringe and tassels
 import { recolour, darken, Z, P, G, T, glyph, h3, fit, bandNoise, mask, mi, despeckle, emboss, crack, streak, moss, beadRow, fillet, mould, mouldV, foliage, leaf3,
-  barV, barH, cyl, pebble, lift, roll, fbm, streakNoise, clipped, passes, shell, cscroll, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
+  barV, barH, cyl, pebble, lift, roll, fbm, streakNoise, clipped, passes, shell, cscroll, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM, BZ } from './_surfaces_kit.mjs';
 
 // 1. vermiculated rustication: four courses of 32, blocks of 48..80 breaking joint, each a drafted margin round a face cut back into a
 // dense maze of 2 px channels round 2..3 px raised ribs (the ribs lit upper right)
@@ -135,76 +135,85 @@ function stuccoQuoins() {
 // 3. an espaliered pear trained as a five-armed candelabrum on wires, on a warm narrow-brick garden wall (English garden-wall bond:
 // three stretcher courses to one of headers); spurs in leaf, a few pears; one water shoot nobody has pruned
 function espalier() {
-  const S = 128, im = mkI(S, LM, 0);
-  // the wall: courses of 4 (brick 3 + joint 1); every fourth course is headers; mellow, a narrow family of warm browns
-  const BRK = [[FS, 3], [FS, 3], [FS, 2.6], [FC, 1.6], [FS, 3], [FC, 2], [FS, 3.4], [FS, 2.6]];
+  const S = 128, im = mkI(S, LS, 2);
+  // the wall: courses of 4 (brick 3 + joint 1); every fourth course is headers; mellow, a narrow family of warm browns at the night's
+  // value, a few bricks lit along their top arris, a few burnt
+  const BRK = [[FS, 3], [FS, 3], [FS, 3], [FS, 2], [FC, 1], [FS, 3], [LS, 3], [FS, 3]];
   for (let c = 0; c < S / 4; c++) { const hdr = c % 4 === 3, ws = fit(S, hdr ? [5] : [10, 9, 10, 11, 10], c + 3), off = hdr ? (c % 8 === 3 ? 0 : 2) : (c % 2) * 5 + 1; let x = off;
     ws.forEach((w, k) => { const [R, t0] = BRK[Math.floor(h3(c, k, 5) * BRK.length)], burnt = h3(c, k, 6) < 0.15, lit = h3(c, k, 7) < 0.3;
-      for (let i = 0; i < w - 1; i++) for (let j = 0; j < 3; j++) { let t = t0; if (j === 0 && lit && i > 0) t += 0.7; if (burnt && j > 0 && i < w - 3) t -= 0.8; T(im, x + i, c * 4 + j, R, t); }
-      T(im, x + w - 1, c * 4, LM, 0); T(im, x + w - 1, c * 4 + 1, LM, 0); T(im, x + w - 1, c * 4 + 2, LM, 0);
+      for (let i = 0; i < w - 1; i++) for (let j = 0; j < 3; j++) { let t = t0; if (j === 0 && lit && i > 0) t += 1; if (burnt && j > 0 && i < w - 3) t -= 1; T(im, x + i, c * 4 + j, R, t); }
+      for (let j = 0; j < 3; j++) T(im, x + w - 1, c * 4 + j, LS, 2);
       x += w; });
-    for (let x2 = 0; x2 < S; x2++) T(im, x2, c * 4 + 3, LM, h3(x2 >> 2, c, 8) < 0.7 ? 1 : 0); }
+    for (let x2 = 0; x2 < S; x2++) T(im, x2, c * 4 + 3, h3(x2 >> 2, c, 8) < 0.7 ? LM : LS, h3(x2 >> 2, c, 8) < 0.7 ? 0 : 2); }
   // the training wires, every 24, on vine-eyes driven into the joints
   const WIRES = [6, 30, 54, 78, 102, 126];
   for (const wy of WIRES) { for (let x = 0; x < S; x++) T(im, x, wy, IR, 2); for (let x = 9; x < S; x += 40) glyph(im, x, wy - 1, 'ab|cd', { a: IR[3], b: IR[4], c: IR[1], d: IR[2] }); }
-  // the tree: an old gnarled leader up the middle; two tiers of arms that leave it, run out level and turn up into uprights 16 apart
-  const cx = 64, gn = bandNoise(S, 121, 5, 9, 8);
-  const up = (x, y0, y1, w, old) => { for (let y = y0; y < y1; y++) { const bul = old ? (gn(x, y) > 0.45 ? 1 : 0) : (y % 6 === 2 ? 1 : 0); for (let i = -bul; i < w; i++) T(im, x + i, y, HL, i <= 0 ? 1.4 : i === w - 1 ? 5 : i === w - 2 ? 4 : 3); } };
-  const arm = (x0, x1, y, w) => { for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let j = 0; j < w; j++) T(im, x, y + j, HL, j === 0 ? 5 : j === w - 1 ? 1.4 : 3); };
-  const elbow = (x, y, dir, r) => { for (let a = 0; a <= 20; a++) { const th = (a / 20) * Math.PI / 2, ex = x + dir * Math.round(Math.sin(th) * r), ey = y + r - Math.round(Math.cos(th) * r) - r;
-      for (let k = 0; k < 3; k++) T(im, ex, ey + k, HL, k === 0 ? 5 : k === 2 ? 1.4 : 3); } };
+  // the tree, trained as a joined candelabrum: the old leader up the middle; at 98 an arm each way to the inner uprights (48, 80);
+  // at 114 an arm out of each inner upright to the outer uprights (32, 96); every upright runs on up into the elbow of the tier above,
+  // so no arm stops short and the lattice closes. Bark lit on its east side and top, dark on its west and foot
+  const cx = 64, gn = bandNoise(S, 121, 5, 9, 8), BKC = [LS[1], GM[0], GM[1]];
+  const up = (x, y0, y1, w, old) => { for (let y = y0; y < y1; y++) { const bul = old ? (gn(x, y) > 0.45 ? 1 : 0) : 0; for (let i = -bul; i < w; i++) P(im, x + i, y, BKC[i <= 0 ? 0 : i === w - 1 ? 2 : 1]); } };
+  const arm = (x0, x1, y, w) => { for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let j = 0; j < w; j++) P(im, x, y + j, BKC[j === 0 ? 2 : j === w - 1 ? 0 : 1]); };
+  const elbow = (x, y, dir, r) => { for (let a = 0; a <= 20; a++) { const th = (a / 20) * Math.PI / 2, ex = x + dir * Math.round(Math.sin(th) * r), ey = y - Math.round(Math.cos(th) * r);
+      for (let k = 0; k < 3; k++) P(im, ex, ey + k, BKC[k === 0 ? 2 : k === 2 ? 0 : 1]); } };
+  for (const ux of [31, 47, 79, 95]) up(ux, 0, S, 3, false);
   up(cx - 2, 0, S, 5, true);
-  for (let y = 1; y < S; y += 6) { T(im, cx, y, HL, 1.6); T(im, cx, y + 1, HL, 1.6); T(im, cx + 1, y + 3, HL, 2); }        // fissures in the old leader
-  const tiers = [[114, 32, 8], [98, 16, 14]];
-  for (const [ay, dx, top] of tiers) for (const dir of [-1, 1]) {
-    const ux = cx + dir * dx; arm(cx + dir * 3, ux - dir * 4, ay, 3); elbow(ux - dir * 4, ay, dir, 4); up(ux - 1, top, ay - 2, 3, false);
-    for (let i = 0; i < 3; i++) T(im, ux - 1 + i, top - 1, HL, i === 2 ? 5 : 3);                       // each upright's leader, cut back
-  }
+  for (let y = 1; y < S; y += 6) { T(im, cx, y, LS, 1); T(im, cx, y + 1, LS, 1); }                                    // fissures in the old leader
+  for (const dir of [-1, 1]) { arm(cx + dir * 3, cx + dir * 12, 98, 3); elbow(cx + dir * 12, 98, dir, 4);             // tier one, off the leader
+    arm(cx + dir * 18, cx + dir * 28, 114, 3); elbow(cx + dir * 28, 114, dir, 4); }                                    // tier two, off the inner uprights
   // ties of bast where an upright crosses a wire
-  for (const wy of WIRES) for (const x of [32, 48, 80, 96, 64]) { if (x !== 64 && (wy < 10 || wy > 100)) continue; glyph(im, x - 2 + (x === 64 ? -1 : 0), wy, x === 64 ? 'abbbbba' : 'abbba', { a: GM[1], b: GM[3] }); }
-  // spurs in leaf along every upright and arm: a knobbly spur, a rosette of three to five leaves on it, now and then a pear
-  // a rosette of leaves on a spur: lit leaves to the upper right, dark ones under; R side +1 leans east, -1 west
-  const ROS = { 1: '...ab.|.aabbe|cdabe.|.cdd..', [-1]: '.ba...|ebbaa.|.ebadc|..ddc.' };
-  const rosette = (x, y, side, b = 0) => glyph(im, x, y, ROS[side], { a: GR[Math.min(5, 4 + b)], b: GR[3 + b], e: GR[2], c: LF[1], d: LF[3] });
-  const pear = (x, y) => glyph(im, x, y, '.a...|.bb..|bccd.|bccd.|.dd..', { a: HL[1], b: CR[2], c: CR[1], d: FC[1] });
-  const UPR = [[32, 10, 109], [48, 16, 94], [80, 16, 94], [96, 10, 109], [64, 0, 128]];
-  UPR.forEach(([ux, y0, y1], u) => { for (let y = y0 + 1, k = 0; y < y1 - 3; y += 3 + Math.floor(h3(u, k, 36) * 4), k++) { if (h3(u, k, 37) < 0.12) continue; const side = h3(u, k, 38) < 0.5 ? 1 : -1, off = (ux === 64 ? 3 : 1) + (h3(u, k, 39) < 0.3 ? 1 : 0), sx = ux + (side > 0 ? off + 1 : -off - 6);
-      glyph(im, ux + (side > 0 ? 2 : -2) + (ux === 64 ? side : 0), y + 2, 'a', { a: HL[2] });
-      rosette(sx, y, side, h3(u, k, 35) < 0.3 ? -1 : 0);
-      if (h3(u, k, 33) < 0.13 && y < y1 - 14 && y > y0 + 6) pear(sx + (side > 0 ? 2 : 1), y + 4); } });
-  for (const [ay, dx] of tiers) for (const dir of [-1, 1]) for (let x = cx + dir * 7, k = 0; dir > 0 ? x < cx + dx - 6 : x > cx - dx + 6; x += dir * 5, k++) {
-    rosette(x - 3, ay - 4, k % 2 ? 1 : -1, k % 3 === 0 ? -1 : 0); }
-  // the water shoot: a whippy unpruned shoot off the west outer arm, leaning out, leafy to its tip
-  for (let j = 0; j < 32; j++) { const x = 38 - Math.round(j * 0.5 + (j / 32) ** 2 * 4), y = 112 - j; T(im, x, y, WD, j < 6 ? 2 : 3); if (j < 16) T(im, x + 1, y, WD, 1); if (j % 4 === 1) leaf3(im, x + (j % 8 === 1 ? 1 : -3), y - 1, LF, GR, 3.8, j % 8 !== 1); }
+  for (const wy of WIRES) for (const x of [32, 48, 80, 96, 64]) glyph(im, x - 2 + (x === 64 ? -1 : 0), wy, x === 64 ? 'abbbbba' : 'abbba', { a: GM[0], b: GM[1] });
+  // pear leaves: alternate on short spurs, each an oval 3 x 2 lit along its upper edge, a step darker under; the stub of the spur in bark
+  const leaf = (x, y) => { T(im, x, y, GR, 4); T(im, x + 1, y, GR, 5); T(im, x + 2, y, GR, 4); T(im, x, y + 1, GR, 2); T(im, x + 1, y + 1, GR, 3); T(im, x + 2, y + 1, GR, 3); };
+  const busy = (y) => WIRES.some((wy) => Math.abs(wy - y) < 2) || (y > 93 && y < 102) || (y > 109 && y < 118);
+  for (const [ux, w, ph] of [[31, 3, 0], [47, 3, 3], [62, 5, 1], [79, 3, 4], [95, 3, 2]]) for (let y = ph, k = 0; y < S; y += 4, k++) { if (busy(y) || busy(y + 1)) continue;
+    if (k % 2) { T(im, ux + w, y + 1, GM, 0); leaf(ux + w + 1, y); if (k % 4 === 1 && !busy(y - 2)) leaf(ux + w + 3, y - 2); } else { T(im, ux - 1, y + 1, GM, 0); leaf(ux - 4, y); if (k % 4 === 2 && !busy(y - 2)) leaf(ux - 6, y - 2); } }
+  for (const [x0, x1, ay] of [[52, 60, 98], [68, 76, 98], [36, 44, 114], [84, 92, 114]]) for (let x = x0, k = 0; x <= x1; x += 4, k++) { T(im, x, ay - 1, GM, 0); leaf(x - (k % 2 ? 0 : 2), ay - 3); }
+  // the pears, dull and russet, hanging from spurs: three on the first tier, two on the second
+  const pear = (x, y) => glyph(im, x, y, '.s..|.bl.|bbbl|dbbl|.dd.', { s: LS[1], b: BZ[3], l: BZ[4], d: BZ[2] });
+  for (const [x, y] of [[50, 101], [74, 101], [66, 66], [34, 117], [90, 117]]) pear(x, y);
+  // the water shoot: a whippy unpruned shoot off the west outer upright, leaning out, leafy to its tip
+  for (let j = 0; j < 30; j++) { const x = 30 - Math.round(j * 0.45 + (j / 30) ** 2 * 4), y = 88 - j; T(im, x, y, WD, j < 6 ? 2 : 3); if (j < 14) T(im, x + 1, y, WD, 1); if (j % 5 === 2) leaf(x + (j % 10 === 2 ? 1 : -3), y - 1); }
   return im;
 }
 
-// 4. a clipped yew hedge (256): the face clipped in passes (each pass a band, crisp at its head and falling back toward its foot), a few
-// sprigs left unclipped, one round-headed niche with a lit west reveal, a dark soffit and an empty honey pedestal on its clipped sill
+// 4. a clipped yew hedge (256): the face clipped in passes, each pass a band of planes (shear facets, each its own tone, the planes
+// turned toward the upper right a step lighter), a lit crest where the blade turned at the band's head and a shadowed foot where
+// the pass falls back; the leaf a tight 2 px texture (pairs, never a lone pixel); a few sprigs left unclipped; one round-headed
+// niche with a lit west reveal, a dark soffit and an empty honey plinth on its clipped sill
 function yewNiche() {
-  const S = 256, im = mkI(S, LF, 1), und = fbm(S, 83, 2, 3, 0.5), band = passes(S, 9);
+  const S = 256, im = mkI(S, LF, 1), band = passes(S, 9), YW = [LF[0], LF[1], LF[2], LF[3], GR[3], GR[4]];
   const nx = 113, nw = 30, ny = 170, nr = 15, sill = 214;           // niche: west edge, inner width, springing, radius, sill
   const inN = (x, y) => { x = wrap(x, S); y = wrap(y, S); if (x < nx || x >= nx + nw || y >= sill) return false; if (y >= ny) return true; return Math.hypot(x + 0.5 - (nx + nw / 2), y + 0.5 - ny) <= nr; };
-  clipped(im, S, (x, y) => !inN(x, y), (x, y) => 0.55 - 1.15 * band(y) + 0.4 * und(x, y), 5);
-  // the head of each pass: the shears leave a crisp lit line where the blade turned
-  for (let y = 0; y < S; y++) if (band(y) === 0) for (let x = 0; x < S; x++) if (!inN(x, y) && h3(x >> 2, y, 3) < 0.55) T(im, x, y, GR, h3(x >> 3, y, 4) < 0.5 ? 3 : 2);
-  // the niche: hedge in deep shade at its back (lit only along the west reveal), the arch head casting a deeper shadow
-  clipped(im, S, inN, (x, y) => (x - nx < 6 && y > ny - 6 ? 0.1 : -0.75) - (y < ny + 8 ? 0.5 : 0), 7, { c: { hi: GR[3], lit: GR[2], mid: LF[2], lo: LF[1], dk: LF[0] } });
-  for (let y = ny - nr; y < sill; y++) for (let x = nx; x < nx + nw; x++) if (inN(x, y) && (!inN(x + 1, y) || !inN(x, y - 1) || !inN(x + 2, y))) T(im, x, y, LF, 0);
-  // the arris of the opening: the clipped edge east of the opening and over its head catches the moon; the west edge is in shade
+  // the bands' starts, and each band's facets (widths 18..34, a tone each)
+  const starts = []; for (let y = 0; y < S; y++) if (band(y) === 0) starts.push(y);
+  const facetT = (x, y) => { const bi = starts.findIndex((s0, i) => y >= s0 && (i === starts.length - 1 || y < starts[i + 1])), b = bi < 0 ? starts.length - 1 : bi;
+    let fx = (b * 37) % S, k = 0; const xs = []; while (xs.length < 20) { xs.push(fx); fx += 18 + Math.floor(h3(b, k++, 91) * 17); if (fx - xs[0] >= S) break; }
+    const rx = wrap(x - xs[0] + Math.round((y - starts[b]) * (h3(b, 7, 94) < 0.5 ? 0.6 : -0.6)), S); let f = 0; for (let i = 0; i < xs.length; i++) if (rx >= xs[i] - xs[0]) f = i;
+    const o = h3(b, f, 92); return o < 0.3 ? 1 : o < 0.75 ? 0 : -1; };
+  const level = (x, y, deep) => { const v = band(y), crest = v < 0.06, foot = v > 0.86; let L = deep ? 1 : 3 + facetT(x, y) * 0.5;
+    if (!deep) { if (crest) L = 5 - (v < 0.03 ? 0 : 1); else if (foot) L = 1.5; else L -= v * 1.2; }
+    // the 2 px texture: dark pairs and, on the upper part of a band, lit pairs, offset row to row
+    const cx2 = (x + (y & 1)) >> 1, r = h3(cx2, y, 93); if (r < 0.26) L -= 1; else if (r > 0.86 && v < 0.5 && !deep) L += 1;
+    return Math.max(0, Math.min(5, Math.round(L))); };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, YW[level(x, y, inN(x, y))]);
+  // the niche: hedge in deep shade at its back, the west reveal lit, the arch head casting a deeper shadow
+  for (let y = ny - nr; y < sill; y++) for (let x = nx; x < nx + nw; x++) { if (!inN(x, y)) continue;
+    if (!inN(x + 1, y) || !inN(x, y - 1) || !inN(x + 2, y) || !inN(x, y - 2)) T(im, x, y, LF, 0); else if (x - nx < 3 && y > ny - 4) P(im, x, y, YW[3 - ((x + y) & 1 && x - nx === 2 ? 1 : 0)]); }
+  // the arris of the opening: the clipped edge west of the opening and over its head faces the light; the east edge is in shade
   for (let y = ny - nr - 1; y < sill; y++) for (let x = nx - 1; x <= nx + nw; x++) { if (inN(x, y)) continue; const e = inN(x - 1, y), h = inN(x, y + 1), w = inN(x + 1, y);
-    if (e || (h && x >= nx + nw / 2 - 6)) T(im, x, y, GR, 3); else if (w || h) T(im, x, y, LF, 2); }
+    if (w || (h && x >= nx + nw / 2 - 6)) T(im, x, y, GR, 3); else if (e || h) T(im, x, y, LF, 2); }
   // the clipped sill: a flat lit top, the hedge face falling under it
-  for (let x = nx - 2; x < nx + nw + 2; x++) { T(im, x, sill, GR, x > nx + nw - 10 ? 4 : 3); T(im, x, sill + 1, GR, 2); T(im, x, sill + 2, LF, 1); }
-  // an empty pedestal on the sill (the statue sold): a square shaft with a moulded cap and base, honey stone
-  { const px = nx + 10, pw = 10; mould(im, px - 2, px + pw + 2, sill - 24, [[LM, 2], [LS, 5], [LS, 3]]);
-    for (let j = 0; j < 16; j++) for (let i = 0; i < pw; i++) T(im, px + i, sill - 21 + j, LS, i === 0 ? 2.6 : i === pw - 1 ? 5 : i === pw - 2 ? 4.6 : 4);
-    mould(im, px - 1, px + pw + 1, sill - 5, [[LS, 5], [LS, 4]]); mould(im, px - 2, px + pw + 2, sill - 3, [[LS, 5], [LS, 4], [LS, 2]]);
-    for (let i = 2; i < 6; i++) T(im, px + i, sill - 23, LF, 3); T(im, px + 3, sill - 24, GR, 2); T(im, px + 4, sill - 24, GR, 3); }   // moss where the statue's foot stood
+  for (let x = nx - 2; x < nx + nw + 2; x++) { T(im, x, sill, GR, x > nx + nw - 10 ? 4 : 3); T(im, x, sill + 1, GR, 3); T(im, x, sill + 2, LF, 1); }
+  // an empty pedestal on the sill (the statue sold): a square shaft with a moulded cap and base, honey stone in the niche's shade
+  { const px = nx + 10, pw = 10; mould(im, px - 2, px + pw + 2, sill - 24, [[LS, 4], [LS, 3], [LS, 2]]);
+    for (let j = 0; j < 16; j++) for (let i = 0; i < pw; i++) T(im, px + i, sill - 21 + j, LS, i === 0 ? 1 : i >= pw - 2 ? 3 : 2);
+    mould(im, px - 1, px + pw + 1, sill - 5, [[LS, 3], [LS, 2]]); mould(im, px - 2, px + pw + 2, sill - 3, [[LS, 4], [LS, 3], [LS, 1]]);
+    for (let i = 2; i < 6; i++) T(im, px + i, sill - 25, LF, 3); T(im, px + 3, sill - 26, GR, 2); T(im, px + 4, sill - 26, GR, 3); }   // moss where the statue's foot stood
   // sprigs the shears missed: little upward tufts standing proud of the face, on their own stems
   for (const [x, y, h] of [[34, 22, 9], [190, 60, 8], [76, 104, 7], [226, 170, 9], [160, 18, 7]]) {
-    for (let j = 0; j < h; j++) T(im, x + (j > h - 3 ? 1 : 0), y - j, WD, j < 2 ? 2 : 3);
-    for (let j = 1; j < h; j += 2) { glyph(im, x - 3, y - j - 1, 'abb', { a: GR[2], b: GR[4] }); glyph(im, x + 1, y - j, 'bba', { a: GR[3], b: GR[4] }); } glyph(im, x - 1, y - h - 1, '.a.|abc', { a: GR[5], b: GR[4], c: GR[3] }); }
+    for (let j = 0; j < h; j++) { T(im, x + (j > h - 3 ? 1 : 0), y - j, WD, j < 2 ? 2 : 3); }
+    for (let j = 1; j < h; j += 2) { glyph(im, x - 3, y - j - 1, 'abb', { a: GR[2], b: GR[4] }); glyph(im, x + 1, y - j, 'bba', { a: GR[3], b: GR[4] }); } glyph(im, x, y - h - 1, 'ab|bc', { a: GR[4], b: GR[4], c: GR[3] }); }
   return im;
 }
 

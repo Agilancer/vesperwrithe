@@ -92,26 +92,31 @@ function treillage() {
   return im;
 }
 
-// 8. a gilded railing screen before the dark garden: round bars every 8, a frieze between two rails (a running Vitruvian scroll),
-// dog bars between the bars standing UP from the top rail with gilt spear finials, gilt collars where the bars pass the rails
+// 8. a gilded railing screen before the dark garden (256): a honey dwarf wall with a coping at the foot; on it round bars every 8 with
+// a bottom rail, a frieze between two rails (a running scroll), gilt collars where the bars pass the rails; the bars stop in gilt spear
+// finials about 110 px over the coping, short dog bars between them with their own small points; above the finials only the dark yews
 function railingScreen() {
-  const S = 128, im = mkI(S, LF, 0), und = fbm(S, 131, 2, 3, 0.5);
+  const S = 256, im = mkI(S, LF, 0), und = fbm(S, 131, 2, 3, 0.5);
   // the garden behind: dark masses of clipped yew and tree, the moon on their upper edges only
-  clipped(im, S, () => true, (x, y) => -0.35 + 0.7 * und(x, y), 13, { pw: 8, ph: 5, rx: 4, ry: 3, c: { hi: LF[3], lit: LF[2], mid: LF[1], lo: LF[1], dk: LF[0] } });
-  const r0 = 92, r1 = 108;                                                  // the frieze's top and bottom rails
+  clipped(im, S, () => true, (x, y) => -0.45 + 0.7 * und(x, y), 13, { pw: 8, ph: 5, rx: 4, ry: 3, c: { hi: LF[3], lit: LF[2], mid: LF[1], lo: LF[1], dk: LF[0] } });
+  const cop = 228, top = 118, r0 = 146, r1 = 160, rb = 216;                  // coping, finial tips, the frieze's rails, the bottom rail
+  // the dwarf wall: a lit coping with its drip, dressed courses under it
+  for (let x = 0; x < S; x++) { [[LS, 4], [LS, 4], [LS, 3], [LS, 3], [LS, 2], [LS, 1]].forEach(([R, t], j) => T(im, x, cop + j, R, t));
+    for (let y = cop + 6; y < S; y++) { const c = Math.floor((y - cop - 6) / 11), jx = (x + c * 17) % 34; T(im, x, y, LS, (y - cop - 6) % 11 === 10 || jx === 0 ? 1 : (y - cop - 6) % 11 === 0 || jx === 1 ? 3 : 2); } }
   // the running scroll in the frieze (a wave that curls at each crest), iron with a gilt eye
-  for (let x = 0; x < S; x++) { const y = Math.round(100 + 3.2 * Math.sin((2 * Math.PI * x) / 16)); T(im, x, y, IR, 3); T(im, x, y + 1, IR, 1); }
-  for (let x = 0; x < S; x += 16) { cscroll(im, x + 4, 99, 2.4, 1, IR); cscroll(im, x + 12, 102, 2.4, -1, IR); T(im, x + 4, 99, AU, 2); T(im, x + 12, 102, AU, 2); }
-  // the main bars, round, the whole height
-  for (let x = 2; x < S; x += 8) barV(im, x, 0, S, 2, IR, 2.6);
-  // the rails: flat bars, lit top, a dark foot; a rust run under one
-  barH(im, 0, S, r0, 4, IR, 2); barH(im, 0, S, r1, 3, IR, 2);
-  for (let j = 0; j < 9; j++) { T(im, 34, r1 + 3 + j, RU, j < 5 ? 2 : 1); }
+  for (let x = 0; x < S; x++) { const y = Math.round(153 + 3.2 * Math.sin((2 * Math.PI * x) / 16)); T(im, x, y, IR, 3); T(im, x, y + 1, IR, 1); }
+  for (let x = 0; x < S; x += 16) { cscroll(im, x + 4, 152, 2.4, 1, IR); cscroll(im, x + 12, 155, 2.4, -1, IR); T(im, x + 4, 152, AU, 2); T(im, x + 12, 155, AU, 2); }
+  // the main bars, round, from the coping up to their finials
+  for (let x = 2; x < S; x += 8) barV(im, x, top + 8, cop, 2, IR, 2.6);
+  // the rails: flat bars, lit top, a dark foot; a rust run under the bottom rail
+  barH(im, 0, S, r0, 4, IR, 2); barH(im, 0, S, r1, 3, IR, 2); barH(im, 0, S, rb, 3, IR, 2);
+  for (let j = 0; j < 8; j++) T(im, 34, rb + 3 + j, RU, j < 4 ? 2 : 1);
   // gilt collars where each bar passes a rail
-  for (let x = 2; x < S; x += 8) { glyph(im, x - 1, r0 - 2, 'abbc|cbbd', { a: AU[1], b: AU[2], c: AU[3], d: AU[1] }); glyph(im, x - 1, r1 + 3, 'abbc|cbbd', { a: AU[1], b: AU[2], c: AU[3], d: AU[1] }); }
-  // dog bars between the main bars, standing up from the top rail, each ending in a gilt spear point (pointing UP)
-  for (let x = 6; x < S; x += 8) { barV(im, x, r0 - 14, r0, 2, IR, 2.6);
-    glyph(im, x - 2, r0 - 22, '..a..|.aab.|.abb.|abbbc|.bbc.|..c..|.ddd.|..e..', { a: AU[3], b: AU[2], c: AU[1], d: AU[2], e: IR[2] }); }
+  for (let x = 2; x < S; x += 8) for (const y of [r0 - 2, r1 + 3, rb - 2]) glyph(im, x - 1, y, 'abbc|cbbd', { a: AU[1], b: AU[2], c: AU[2], d: AU[1] });
+  // the finials: a gilt spear point on each bar, pointing UP
+  for (let x = 2; x < S; x += 8) glyph(im, x - 2, top, '..a...|.aab..|.abbc.|abbbcc|.bbc..|..c...|.dd...|.ee...', { a: AU[2], b: AU[2], c: AU[1], d: AU[1], e: IR[3] });
+  // the dog bars between them, standing up from the top rail, each with a small gilt point
+  for (let x = 6; x < S; x += 8) { barV(im, x, r0 - 14, r0, 2, IR, 2.6); glyph(im, x - 1, r0 - 19, '.a..|aab.|.bc.|.dd.', { a: AU[2], b: AU[1], c: AU[1], d: IR[3] }); }
   return im;
 }
 

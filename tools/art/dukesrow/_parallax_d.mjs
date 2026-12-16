@@ -48,13 +48,15 @@ const topiarySky = silTx(192, (S, T, H) => { const gf = H - 48, gn = H - 30;
   K.shapes.houndStand(S, 446, plinth(446, 34), 44, 5, 1);
 });
 
-// 16 (silhouette): THE TALL YEWS: a far rank of Irish yews on 32 (clipped columns, round-topped, tapering a little), and before it a near rank on 128 of great
-// columns and cones with squat clipped drums between them; a hedge foot
+// 16 (silhouette): THE TALL YEWS: a far rank of Irish yews in uneven clumps (clipped columns, round-topped, each its own height), and before it a near rank of
+// great columns and cones at an uneven pitch with squat clipped drums between them; a hedge foot
 const yews = silTx(224, (S, T, H) => { const g = H - 20;
-  for (let i = 0; i < 16; i++) { const cx = 16 + i * 32, h = 96 + Math.floor(hash(i, 1, 51) * 50), w = 16 + (i & 1) * 3; S.poly([[cx - w / 2, g], [cx - w / 2 + 1, g - h + w / 2], [cx + w / 2 - 1, g - h + w / 2], [cx + w / 2, g]], 4); S.ell(cx, g - h + w / 2, w / 2 - 1, w / 2, 4); }
-  for (let i = 0; i < 4; i++) { const cx = 64 + i * 128; if (i % 2 === 0) { const h = 170 - i * 6, w = 30; S.poly([[cx - w / 2, g], [cx - w / 2 + 2, g - h + w / 2], [cx + w / 2 - 2, g - h + w / 2], [cx + w / 2, g]], 5); S.ell(cx, g - h + w / 2, w / 2 - 2, w / 2 + 2, 5); }
-    else K.shapes.cone(S, cx, g + 1, 44, 150, 5);
-    const dx = cx + 64; S.ell(dx, g - 16, 24, 18, 5); S.rect(dx - 24, g - 16, dx + 24, g, 5); }
+  // the far rank in uneven clumps (two or three columns close, then a gap), each its own height and girth
+  const far = [[10, 17, 120], [30, 15, 92], [74, 20, 146], [96, 16, 104], [114, 14, 78], [168, 18, 130], [190, 15, 98], [246, 21, 150], [266, 16, 112], [318, 17, 88], [338, 19, 136], [360, 14, 96], [414, 18, 124], [436, 15, 84], [478, 20, 140], [498, 15, 100]];
+  for (const [cx, w, h] of far) { S.poly([[cx - w / 2, g], [cx - w / 2 + 1, g - h + w / 2], [cx + w / 2 - 1, g - h + w / 2], [cx + w / 2, g]], 4); S.ell(cx, g - h + w / 2, w / 2 - 1, w / 2, 4); }
+  // the near rank: two great columns and two cones at an uneven pitch, squat clipped drums between them
+  for (const [cx, kind, h, w] of [[52, 'col', 172, 30], [176, 'cone', 136, 40], [300, 'col', 150, 26], [424, 'cone', 162, 46]]) { if (kind === 'col') { S.poly([[cx - w / 2, g], [cx - w / 2 + 2, g - h + w / 2], [cx + w / 2 - 2, g - h + w / 2], [cx + w / 2, g]], 5); S.ell(cx, g - h + w / 2, w / 2 - 2, w / 2 + 2, 5); } else K.shapes.cone(S, cx, g + 1, w, h, 5); }
+  for (const [dx, rx, ry] of [[118, 22, 16], [240, 18, 13], [362, 26, 19], [486, 16, 12]]) { S.ell(dx, g - ry, rx, ry, 5); S.rect(dx - rx, g - ry, dx + rx, g, 5); }
   S.rect(0, g, W, H, 5);
 });
 

@@ -14,8 +14,8 @@ export const DP = E.deep, ST = E.stone, I = E.iron, WD = E.wood, BK = E.bark, BZ
 export const TF = Z.fleshC, DT = Z.dirt, BN = Z.bone, GB = Z.gambeson, AS = Z.fleshB, RU = Z.rust, BT = Z.boot, RB = Z.ragB, RG = Z.rag, SH = Z.shroud;
 // TUFA, the soft golden-brown rock of the galleries, as one ramp: dirt gap, fleshC shade, lampstone body and light, fleshC crowns
 export const TU = [DT[1], TF[1], LS[3], LS[4], TF[3], TF[4]];
-// BONE as the monks left it, held down: plum gap, plum-grey shade, warm grey body, grey light, ivory crown (lit edges only)
-export const OB = [DT[1], BN[0], GB[1], BN[1], BN[2]];
+// BONE as the monks left it, held down: a plum gap, then the old-ivory gambeson steps (shade, body, light, a crown on lit edges only)
+export const OB = [DT[1], GB[0], GB[1], GB[2], GB[3]];
 // terracotta of the lamps and jars: boot browns, a rust light on the crown
 export const CL = [BT[0], BT[1], BT[2], BT[3], BT[4], RU[3]];
 export const OL = DT[0];
