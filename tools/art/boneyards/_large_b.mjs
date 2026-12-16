@@ -8,14 +8,14 @@ import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, ba, shade, post, beam, 
 // coffin a herse: four iron uprights and a ridge rail (two seen) that hold the black pall off the lid; the pall falls in folds nearly to the
 // ground, a pale border and fringe at its hem and a long cross on its side; a wreath of yew laid on top
 const bierHerse = () => mk(132, 76, (img) => {
-  const yb = 75, top = 14;
+  const yb = 75, top = 25;
   // the bier: legs and stretcher, side rails with grips
   for (const x of [24, 102]) { post(img, x, 46, 5, 29, WD, 2, { seed: x }); rc(img, x - 1, 73, 7, 2, WD[1]); }
   beam(img, 24, 64, 83, 3, WD, 2, { seed: 4 });
   for (const [x0, x1, flip] of [[2, 24, 0], [107, 130, 1]]) for (let x = x0; x < x1; x++) { const fromEnd = flip ? x1 - 1 - x : x - x0, th = fromEnd < 6 ? 2 : 3, y0 = 43 + (th === 2 ? 1 : 0); for (let j = 0; j < th; j++) img.px(x, y0 + j, WD[j === 0 ? 4 : j === th - 1 ? 2 : 3]); if (fromEnd === 0) for (let j = 0; j < th; j++) img.px(x, y0 + j, WD[flip ? 4 : 2]); }
   // the pall: hung from the ridge between two finialled uprights, sagging between them; it falls in folds that fan out as they drop, so its
   // sides flare, and its hem hangs lowest at the four corners, a bone-pale border and a fringe along it
-  const cxp = 66, hwT = 45, hwB = 50, yT = 22, yH = 58, hwAt = (y) => lerp(hwT, hwB, cl((y - yT) / (yH - yT), 0, 1)), hem = (x) => yH + Math.round(4 * Math.pow(cl(Math.abs(x + 0.5 - cxp) / hwB, 0, 1), 3));
+  const cxp = 66, hwT = 45, hwB = 50, yT = 30, yH = 58, hwAt = (y) => lerp(hwT, hwB, cl((y - yT) / (yH - yT), 0, 1)), hem = (x) => yH + Math.round(4 * Math.pow(cl(Math.abs(x + 0.5 - cxp) / hwB, 0, 1), 3));
   const sag = (x) => top + Math.round(3 * Math.sin(Math.max(0, Math.min(1, (x - 28) / 76)) * Math.PI)), ridge = (x) => x < 28 ? top + Math.round((28 - x) * 0.5) : x > 104 ? top + Math.round((x - 104) * 0.5) : sag(x);
   const folds = []; for (let p = 0, k = 0; p < 2 * hwT; k++) { const w = 6 + Math.floor(H(k, 2, 7) * 5); folds.push([p, Math.min(w, 2 * hwT - p)]); p += w; }
   for (let y = yT; y < yH + 6; y++) for (let x = 14; x < 118; x++) { const hw = hwAt(y), u = (x + 0.5 - cxp) / hw; if (Math.abs(u) > 1 || y >= hem(x)) continue;
@@ -27,9 +27,9 @@ const bierHerse = () => mk(132, 76, (img) => {
     for (let j = 0; j < 5; j++) img.px(x, y0 + j, LM[j === 0 ? 2 : j === 4 ? 0 : u > 0.8 ? 2 : 1]); if (x % 4 < 2) img.px(x, y0 + 2, CP[1]);
     const fl = 3 + ((x >> 1) % 3 === 1 ? 1 : 0); for (let j = 0; j < fl; j++) img.px(x, y0 + 5 + j, (x % 2 === 0) ? LM[j < 2 ? 1 : 0] : (j < 2 ? BK[1] : 0)); }
   // the long cross worked on its side
-  for (let y = 26; y < 52; y++) { img.px(65, y, LM[1]); img.px(66, y, LM[2]); img.px(67, y, LM[1]); } for (let x = 57; x < 76; x++) { img.px(x, 33, LM[2]); img.px(x, 34, LM[1]); img.px(x, 35, BK[1]); }
-  // the herse uprights pierce the pall at its corners: iron knobs, and the tented cloth falling off them
-  for (const x of [27, 104]) { rc(img, x, top - 6, 2, 8, I[3]); img.px(x + 1, top - 6, I[4]); ba && shape(img, (s) => s.ell(x + 1, top - 8, 2.5, 2.5, 1), { 1: { R: I, b: 3, mode: 'ball' } }); for (let j = 0; j < 8; j++) { img.px(x - 1, top + 2 + j, BK[1]); img.px(x + 2, top + 2 + j, BK[3]); } }
+  for (let y = 33; y < 53; y++) { img.px(65, y, LM[1]); img.px(66, y, LM[2]); img.px(67, y, LM[1]); } for (let x = 58; x < 75; x++) { img.px(x, 38, LM[2]); img.px(x, 39, LM[1]); img.px(x, 40, BK[1]); }
+  // the herse uprights pierce the pall at its corners: dark iron finials, and the tented cloth falling off them
+  for (const x of [27, 104]) { rc(img, x, top - 6, 2, 8, I[2]); img.px(x + 1, top - 6, I[3]); shape(img, (s) => s.ell(x + 1, top - 8, 2, 2.5, 1), { 1: { R: I, b: 1, mode: 'ball' } }); img.px(x, top - 11, I[2]); img.px(x + 1, top - 11, I[2]); for (let j = 0; j < 8; j++) { img.px(x - 1, top + 2 + j, BK[1]); img.px(x + 2, top + 2 + j, BK[3]); } }
   // a wreath of yew sprigs laid on the pall's ridge
   for (let i = 0; i < 18; i++) { const hgt = Math.round(3.5 * Math.sin((i + 0.5) / 18 * Math.PI)); for (let j = 0; j < hgt; j++) img.px(54 + i, top + 2 - j + (i > 4 && i < 13 ? 0 : 0), j === hgt - 1 ? (i > 9 ? E_GR(4) : E_GR(3)) : (i + j) % 3 === 0 ? LF[2] : E_GR(2)); }
   for (const [x, y, t] of [[60, top - 1, 1], [61, top - 1, 0], [62, top - 1, 1], [61, top, 0], [60, top, 0], [63, top + 1, 0]]) img.px(x, y, CP[t]);

@@ -156,7 +156,7 @@ const poleScreen = () => mk(24, 62, (img) => {
   // the shield: a gilt frame with a shaped head round grey silk, a key worked in gold thread on it; the silk faded and torn at one corner
   const sx0 = 3, sx1 = 21, sy0 = 12, sy1 = 40, inS = (x, y) => { if (x < sx0 || x > sx1 || y < sy0 || y > sy1) return false; const u = (x + 0.5 - (sx0 + sx1 + 1) / 2) / ((sx1 - sx0 + 1) / 2); if (y < sy0 + 4) return Math.abs(u) <= 0.55 + (y - sy0) * 0.12; if (y > sy1 - 7) return Math.abs(u) <= 1 - Math.pow((y - (sy1 - 7)) / 7.5, 1.6); return true; };
   for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) { if (!inS(x, y)) continue; const edge = !inS(x - 1, y) || !inS(x + 1, y) || !inS(x, y - 1) || !inS(x, y + 1); if (edge) { img.px(x, y, GILT[(!inS(x + 1, y) || !inS(x, y - 1)) ? 3 : 1]); continue; }
-    const f = Math.sin((x - sx0) * 0.75); img.px(x, y, idx(ST, 4 + (x > 16 ? 1 : 0) - (y > 35 ? 1 : 0) + (f > 0.8 && y > 15 && y < 36 ? 1 : 0))); }
+    const f = Math.sin((x - sx0) * 0.75); img.px(x, y, idx(ST, 3 + (x > 12 ? 1 : 0) - (y > 35 ? 1 : 0) + (f > 0.8 && y > 15 && y < 36 ? 1 : 0))); }
   // worked on it in gold thread: a laurel wreath, its two branches tied at the foot with a plum bow
   const wx = cx + 1, wy = 25.5, wr = 5.6;
   for (let y = Math.floor(wy - wr * 1.15 - 2); y <= wy + wr * 1.15 + 2; y++) for (let x = wx - 8; x <= wx + 8; x++) { const u = (x + 0.5 - wx + 0.5) / wr, v = (y + 0.5 - wy) / (wr * 1.15), d = Math.hypot(u, v); if (d < 0.8 || d > 1.18) continue;

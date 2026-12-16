@@ -55,8 +55,8 @@ export const charnelFronts = strip(256, { top: 0.6, bot: 4.0, stars: 36, wisps: 
 // 3: the ash yard: two pyre houses, their chimneys smoking pale ash, heaps of bone-pale ash before them
 export const ashYard = strip(256, { top: 0.6, bot: 3.8, stars: 26, wisps: [[40, 120, 60, 4]] }, (c, H) => { const yb = H - 6;
   c.layer(0.32, (B) => {
-    const a = pyreHouse(B, 14, yb, { w: 200, h: 86, ch: 196, cw: 22, stack: 'l', seed: 41, arches: [[96, 32, 38, false], [146, 32, 38, false]], door: 186 }); smoke(B, a.cxs, a.cy, 110, { drift: 1.3, r0: 4, r1: 14, seed: 2, b: 1.8 });
-    const b = pyreHouse(B, 278, yb, { w: 190, h: 80, ch: 150, cw: 20, stack: 'r', seed: 51, arches: [[310, 30, 36, false], [356, 30, 36, false]], door: 410 }); smoke(B, b.cxs, b.cy, 120, { drift: 1.4, r0: 4, r1: 13, seed: 7, b: 1.7 });
+    const a = pyreHouse(B, 14, yb, { w: 200, h: 86, ch: 196, cw: 22, stack: 'l', seed: 41, arches: [[96, 32, 38, false], [146, 32, 38, false]], door: 186 }); smoke(B, a.cxs, a.cy - 10, 100, { drift: -1, r0: 4, r1: 12, seed: 2, b: 1.8 });
+    const b = pyreHouse(B, 278, yb, { w: 190, h: 80, ch: 150, cw: 20, stack: 'r', seed: 51, arches: [[310, 30, 36, false], [356, 30, 36, false]], door: 410 }); smoke(B, b.cxs, b.cy - 10, 96, { drift: -1, r0: 4, r1: 12, seed: 7, b: 1.7 });
     turf(B, 0, W, yb, H, { flat: true });
     for (const [x, w, h] of [[230, 44, 14], [256, 26, 9], [494, 30, 10], [480, 18, 6]]) ashHeap(B, x, yb, w, h, { seed: x, b: 2.4 });
     for (const ax of [96, 146, 310, 356]) B.L.push((T) => { T.rect(ax - 5, yb - 20, 3, 2, Hl[3]); T.rect(ax + 1, yb - 21, 3, 2, Fl[0]); }); });
