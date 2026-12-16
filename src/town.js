@@ -32,6 +32,12 @@ export const SMITHY = {
   anvilTop: [26 * TILE + 58, -28], water: [26 * TILE + 110, -14], hooks: [26 * TILE + 158, -40],
 };
 
+// The longcase clock in the room where he wakes, in px from the room's corner: its pendulum's pivot (x, y, just under
+// the head of the glazed door), the rod's length to the middle of the bob, the bob's throw either side, and the beat
+// (ticks for one swing there and back: a seconds pendulum). Shared by the painter, which leaves the glass clear
+// (tools/art/bm_chamber.mjs longcase), and by the game, which swings it (src/hearths.js).
+export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
+
 // ---------------------------------------------------------------- where he wakes
 {
   const r = town('bellmourn_lodge', 'The Tolling Bell', 40, 25, 0, 1, 1, 1, { start: [8 * TILE + 8, 12 * TILE], inside: true });

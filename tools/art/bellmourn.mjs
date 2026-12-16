@@ -6,11 +6,11 @@ import { Img, clamp, hash, vnoise, grid } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
 import { candlePools, archD, archRing, archReveal, bellDevice, idx, column, deadTree, chain, cylTone, earth, tuft, fir, rock } from './env.mjs';
 import { TILE } from '../../src/rooms.js';
-import { SMITHY } from '../../src/town.js';
+import { SMITHY, LODGE_CLOCK } from '../../src/town.js';
 import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, SH, h2, coursed, dressed, rect, box, line, planks, beam, post, brace, plaster, frame, finish, street, drain, win, door, wallLantern, roofEave, gable, dormer, chimney, house, backRow, alley, hangSign, ICON, cat, flowerBox, glow, warmth, flushGlows, WARM, applyLM, bakeFire, castShade, lightRegion } from './bm_kit.mjs';
 import { MODE, grain, streaks, panels } from './bm_mat.mjs';
 import { earth as woodsEarth } from './woods_ground.mjs';
-import { HEARTH, lampPool, townView, cobweb, corona, chimneypiece, hearthstone, candlestick, panel, panelRow, lozengeBand, wallPost, archBrace, gothicWindow, moulding, cornice, damask, bookcase, curtain, pole, castleView, portrait, testerBed, trunk, wingChair, wineTable, longcase, globe, desk, deskChair, chart, pegRail, fireIrons, sconce, mantelClock, rug } from './bm_chamber.mjs';
+import { HEARTH, lampPool, townView, cobweb, corona, chimneypiece, hearthstone, candlestick, panel, panelRow, lozengeBand, wallPost, archBrace, gothicWindow, moulding, cornice, damask, bookcase, curtain, pole, castleView, portrait, testerBed, trunk, wingChair, wineTable, longcase, globe, desk, deskChair, roadMap, pegRail, fireIrons, sconce, mantelClock, rug } from './bm_chamber.mjs';
 import { lamp, barrel, crate, sack, produce, bucket, wheel, cart, wagon, wheelbarrow, well, tree, bush, hay, bale, bench, stool, table, ladder, notice, woodpile, pump, trough, fence, paling, lowWall, milestone, mountingBlock, hitch, signpost, crow, broom, washing, stall, GOODS } from './bm_props.mjs';
 
 // a platform's boards (one-way) on the tiles layer. Its top is the line he stands on, to the pixel. Timber: the deck
@@ -479,7 +479,8 @@ function paintLodge(room) {
     newel(b, sx + n * 8 + 1, y0, 38); newel(f, sx - 8, gy, 38); }
   balusters(f, 152, 265, gy, 28);
   // under the stair: the clock, the globe, his trunks as they came off the coach; the chart of the road on the stair's wall
-  longcase(b, 289, y0, 84); globe(b, 348, y0, 50); trunk(b, 374, y0, 36, 15); trunk(b, 379, y0 - 15, 24, 10); chart(b, 394, gy + 26, 54, 36);
+  { const ck = {}; longcase(b, LODGE_CLOCK.x - 11, y0, ck); if (ck.x !== LODGE_CLOCK.x || ck.y !== LODGE_CLOCK.y) throw new Error(`LODGE_CLOCK (src/town.js) should be { x: ${ck.x}, y: ${ck.y} }`); }
+  globe(b, 348, y0, 50); trunk(b, 374, y0, 36, 15); trunk(b, 379, y0 - 15, 24, 10); roadMap(b, 374, gy + 22, 78, 54);
   // ---- east of the stair: the writing table and its chair under the great window; his hat and his sword by the door
   deskChair(b, 480, y0, 1); desk(b, 504, y0, 64, 31); pegRail(b, 572, y0 - 64);
   // the door to the street: a moulded case, its head carved with the lozenge band, the porch's boards in the dark
@@ -506,7 +507,7 @@ function paintLodge(room) {
   shade(126, gy + 14, 265, gy + 40);
   for (let x = 276; x < 448; x++) shade(x, gy + (x - 272) + 22, x, Math.min(y0 - 1, gy + (x - 272) + 31));
   for (const px of POSTS) shade(px - 5, 64, px - 1, px === 614 ? 18 * TILE - 20 : y0 - 13);
-  shade(324, 118, 327, 172); shade(390, gy + 28, 393, gy + 64); shade(285, y0 - 78, 288, y0 - 1); shade(498, y0 - 30, 503, y0 - 1); for (let x = 144; x < 149; x++) shade(x, y0 - 28 - (x - 144) * 5, x, y0 - 1);
+  shade(324, 118, 327, 172); shade(370, gy + 24, 373, gy + 78); shade(374, gy + 76, 448, gy + 78); shade(285, y0 - 82, 288, y0 - 1); shade(498, y0 - 30, 503, y0 - 1); for (let x = 144; x < 149; x++) shade(x, y0 - 28 - (x - 144) * 5, x, y0 - 1);
   for (const [x0, x1] of [[146, 208], [288, 312], [334, 364], [372, 412], [478, 570]]) shade(x0, y0, x1, y0);
   // ---- candles are the game's; their pools are patches, by the same rule as every other flame's
   const candles = room.ents.filter((e) => e.type === 'candle');
