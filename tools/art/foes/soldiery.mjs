@@ -10,6 +10,8 @@ import { dressMarket } from './_market.mjs';
 import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, unit, ball, seg, band, metal, solid, glow } from './_phobos.mjs';
 import * as M from './_moves.mjs';
 import { bakePlated, unplated } from './_plated.mjs';
+import { ironhalberd } from './_ironhalberd.mjs';
+import { kind as ironsword } from './_ironsword.mjs';
 
 const GOLD = ENV.gold;
 // the five liveries: tabard ramp, trim pair, the device and its colours
@@ -120,9 +122,11 @@ dress(DEFS.redshield, 'redshield');
 
 // the soldiers painted on the plate rig (see _plated.mjs): `PLATE.<id> = kind()`
 export const PLATE = {};
+PLATE.ironhalberd = ironhalberd();
+PLATE.ironsword = ironsword();
 
 export function bake() {
-  return bakeFamily('so', unplated(DEFS, PLATE), (atlas, meta) => { bakePlated('so', PLATE, atlas, meta); meta.shots = missiles(atlas); });
+  return bakeFamily('so', unplated(DEFS, PLATE), (atlas, meta) => { bakePlated('so', PLATE, atlas, meta); meta.shots = missiles(atlas); }, 1536);
 }
 import { Img } from '../px.mjs';
 import { ribbon } from '../rig.mjs';

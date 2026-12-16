@@ -682,3 +682,54 @@ node tools/check_enemy_art.mjs 632ef966 glacialknight barnacleknight hellknight
 
 The check covers 17 clips, 92 timeline entries and 1131 unchanged frame keys. Next set: the Hollow Harness (the
 spectres' Pack takes plate-rig kinds through `bakePlatedAs` too), the Iron Ward Halberdier and the Iron Ward Swordsman.
+
+## The empty harness and the Iron Ward · set 9 · Hollow Harness, Iron Ward Halberdier, Iron Ward Swordsman · 16 December 2026
+
+`_hollowplate.mjs` is the first plate-rig kind in the spectres' Pack (`_dead.mjs`): `spectres.mjs` has `PLATE` and bakes
+it in its place in the kind order through `bakePlatedAs`, its clips in the Pack's own form (`fire`, `at`, `blink`,
+`adv`). A stub keeps the count of frame names the old painter took (`plated: 28`), so every later spectre keeps its
+frame names; drop it when the rest of the family moves to the rig. His thrown sword (`_fx.sword`) is repainted as his
+own blade at eight headings. `_ironhalberd.mjs` and `_ironsword.mjs` are the first soldiers on the rig (`PLATE` in
+`soldiery.mjs`, through `bakePlated`); the soldiery now packs 1536 wide. `tools/check_enemy_art.mjs` takes
+`<kind>.<clip>` for one clip whose pictures change while its timing and meta may not (`_fx.sword`).
+
+- Hollow Harness: an empty suit of dark marble-grey steel, a step down its ramp. An egg-shaped armet with a lit ridge
+  and a beaked visor floats two rows over an open gorget, broad pauldrons over a short cuirass, three rows of nothing
+  at the waist, faint teal light only in the slit. The pieces hang apart and settle a step behind each foot. He draws
+  the blade behind the armet, hurls it end over end, waits empty-handed and catches it point up before his face. To
+  die the harness bursts and falls as separate pieces, the armet coming to rest on its back.
+- Iron Ward Halberdier: a drilled foot soldier of General Varkoth's Ward in grey plate with gilt, a sallet with a
+  swept tail, bevor and gilt comb, the Ward's chevron, tassets over hose and a lit knee, tall brown boots, a Swiss
+  halberd carried slanted across. Cocked over the shoulder, over the top, level through the chest and down to the
+  knee. To die he reels, the halberd slips and topples across his shins, he sits hard and lies back.
+- Iron Ward Swordsman: the same company and ramp, a comb morion over a face with a chin strap, a kite shield with the
+  gilt V, an arming sword. The tell lays the sword behind his head with the shield thrust out; the cut goes over the
+  rim and down. He blocks with the shield to the brim. To die he flings the arm up, drops the sword, kneels on the
+  shield's point and pitches face-down onto it as the morion rolls ahead.
+
+What the reviews taught, beyond set 8:
+
+- A round helm as wide as the cuirass is a bobble-head; an empty harness needs its helm smaller than the shoulders,
+  taller than wide, with a ridge and a visor that projects. On the floor it must read as a shell, not a head.
+- Two men of one company share one ramp and one set of body lines: hip, shoulder and knee at the same rows. A 16-row
+  helm over a 4-row stretch of hose reads as a dwarf.
+- A projectile the hero must dodge needs a near-white edge at every heading.
+- Two men of one company dying side by side must not die alike: vary the beat, not only the props.
+- A death's first frame must not repeat the tell's silhouette.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on the Harness (the round head) and the Halberdier
+(the dwarf proportions) and approved the Swordsman with should-fixes (too bright, the Halberdier's death); the
+animation critic approved all three with should-fixes (a sliding throw, a death that copied the tell). Round 2 both
+approved all three.
+
+Known open items: a 1 px seam between the Harness's pauldron and cuirass would part the top into two plates; the
+Swordsman's dropped sword lands about 18 px behind his hand in six ticks, as if flung; the Halberdier's last blow
+stops at the knee because his box allows no lower. Live review was each spawned next to the hero in the Barracks on
+desktop and phone size; the roster reports spectres 11 and soldiery 13 moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 62a51d55 hollowplate _fx.sword ironhalberd ironsword
+```
+
+The check covers 19 clips, 101 timeline entries and 642 unchanged frame keys. Next set: the Blood-red Spearman, the
+Wall Archer and the Blood-red Shield-bearer, the first soldiers he meets in the Barbican.
