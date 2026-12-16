@@ -527,3 +527,48 @@ node tools/check_enemy_art.mjs a4b183d9 javelineer knightcaptain blackknight
 
 The check covers 20 clips, 120 timeline entries and 774 unchanged frame keys. Next set: the Skull Knight, the Chain
 Duke's Champion and the Iron Ward Standard-bearer, the rest of the plate lords.
+
+## The plate lords · set 6 · Skull Knight, Chain Duke's Champion, Iron Ward Standard-bearer · 16 December 2026
+
+`_skullknight.mjs`, `_chainchampion.mjs`, `_standardbearer.mjs`, through `PLATE` in `lords.mjs`. The adapter that bakes
+plate-rig kinds into a Phobos family is shared (`_plated.mjs`: `unplated(DEFS, PLATE)` and `bakePlated(prefix, PLATE,
+atlas, meta)`); the city's dead use it too. The plate rig takes a kind's own limbs and torso outline (`cfg.arm`, `leg`,
+`hand`, `prof`) for a fighter who is not in plate.
+
+- Skull Knight: the Ossuary Guard, a living death-cult knight in bone-white plate warmed to ivory, a great helm with
+  one slit broken by a nasal bar, a black kite shield with the Guard's skull, an arming sword held on the shoulder by
+  its hilt. He falls back like a felled tree, the shield stuck point-down like a headstone, and lies as a tomb effigy.
+- Chain Duke's Champion: the pit fighter, bare-armed in a sleeveless mail shirt over a gut, the ochre sash, a kettle
+  helm over a beard, an iron ball on a chain of rings and bars that keeps its length (the painter clamps it). He
+  whirls it overhead (four frames of tell) and slams it into the floor on the held frame. He falls on his face with
+  his head on his outstretched arm, the ball past his hand.
+- Standard-bearer: grey plate edged in gilt, a sallet with a bevor, a spear-standard with a gold flag laced along the
+  pole. He thrusts it couched, and rallies by driving the butt into the floor. To die he stays on his feet clinging to
+  the pole as it tips, and goes over backward with the colours.
+
+What the reviews taught, beyond set 5:
+
+- A white pointed helm with two eye holes reads as a hood with a real-world meaning. Give it one horizontal sight with
+  a nasal bar, a band at sight level and a blunted point, and warm the white.
+- The impact frame holds the weapon on the floor; a ball that lands a frame late never lands.
+- Measure a chain from the fist the arm actually reaches, not from the target it was asked for.
+- A prone figure needs a side-on head, an arm with planes and a hand, and its weapon clear of the head.
+- Bright plate is darker in its body than at its edges; keep the hero the brightest thing on screen.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on all three and the animation critic approved the
+Skull Knight and asked for revisions on the other two; round 2 both approved all three. Changed after the last review
+and not re-reviewed: the Champion's recovery frame lifts its feet (front 3 px, rear 2 px) so it steps, and the
+Standard-bearer's rally tell puts his toes on the floor.
+
+Known open items: the Skull Knight is brighter than the hero (mean about 103 against 62), his hilt is small at 1x, and
+his raised arm crosses the face on the 2-tick attack f2; the Champion's hanging ball sits over his near shin in idle
+and walk, and his gut is only just visible; the Standard-bearer's fallen flag lies flat as a gold strip rather than
+draping, his upturned helm reads round, and his rally fist only reaches the crown (the rig's limit). Live review was a
+short fight with the three, desktop and phone size; the roster reports lords 7 moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 465335c5 skullknight chainchampion standardbearer
+```
+
+The check covers 17 clips, 100 timeline entries and 142 unchanged frame keys. Next set: the Duellist Duke and the Lich
+(the last lords) and the Charnel Knight (the first of the city's dead on the plate rig).
