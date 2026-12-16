@@ -50,7 +50,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 
 // a room he is about to be carried to (a warp, which takes its time): its tileset and props start loading now, so the
 // ground isn't bare for a frame when he arrives
-export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }
+export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }
 
 export function enterRoom(id) {
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
@@ -163,6 +163,7 @@ export function composeRoom(r) {
         if (q) { const n = q.x1 - q.x0 + 1, i = x - q.x0, k = 'q' + q.k;
           draw(t, at, k + (n === 1 ? 's' : i === 0 ? 'l' : i === n - 1 ? 'r' : n % 2 && i === (n - 1) / 2 ? 'c' : i % 2 ? 'm' : 'a'), X, Y);
           if (q.chain && (i === 0 || i === n - 1)) for (const cx of n === 1 ? [2, 10] : [i ? 10 : 2]) for (let yy = y - 1; yy >= q.chain; yy--) draw(t, at, 'qchain', X + cx, yy * TILE); }
+        else if (r.bk && r.bk[y * W + x] && has(V(r.bk[y * W + x]))) draw(t, at, V(r.bk[y * W + x]), X, Y);   // woods: a limb grown out of its bole, deep at its root (src/woods.js r.bk)
         else if (has('pm')) { let pk = V(l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1'); if (l && rr) { const v = vAt(x, y, 2, 3); if (v && has(pk + v)) pk += v; } draw(t, at, pk, X, Y); } else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }   // a bough's middle in up to three variants (pm, pm1, pm2: the woods)
       } else if (g === T.UP || g === T.DOWN) {
         if (r.lipN) for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }   // woods: the room's own earth under a slope, in steps, so it runs on into the ground beside it; the slope is only its lip

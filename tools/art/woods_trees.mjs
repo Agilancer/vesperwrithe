@@ -35,32 +35,26 @@ export function trunkSet(style, o = {}) {
   // the limb that carries a bough: out of the bole and up to the bough's underside, 50 px out (the room lays it under a
   // bough that stands well clear of the ground, mirrored for a bough to the west: src/woods.js)
   F.br = () => { const img = new Img(56, 36); branch(img, [[2, 30], [22, 22], [38, 9], [51, 5]], 9, 5, { R: o.R, b: o.b }); outline(img, o.ol ?? OL); return [img, 0, 0]; };
-  // Where a bough meets its bole. The room draws the bole again over the bough's root (src/woods.js r.reback), so a limb
-  // comes out of the bole's side as limbs do, and lays one of these over that, its origin the bole's middle on the
-  // walk's row: the node, a swelling of the bark across the bole's face at the walk (its top lit, mossed where the
-  // boughs are, the shadow it throws on the bark under it), so what he stands on is still seen where the bole hides the
-  // limb; and the collar where the limb leaves the bole's edge, its belly flaring down into the bark. bjX: a bough that
-  // crosses the bole (the node the whole face, a collar either side); bjE a bough going east whose walk starts on the
-  // bole's face west of its middle (a@ the bole's column), bjE1 one that starts east of it (the next column); bjW, bjW1
-  // the same going west. The moon upper right in all of them (the west ones painted, not mirrored).
   const BARKED = { oak: 1, alder: 1, char: 1 }, TR = o.R || (style === 'yew' ? RT : style === 'char' ? CHAR : BK), tb = o.b ?? (style === 'alder' || style === 'char' ? 1 : 2), RB = style === 'char' ? CHAR : BK, OLc = o.ol ?? OL, hw = Math.round(w / 2);
-  const joint = (sides, from) => { const W = w + 40, H = 30, OX = W >> 1, OY = 6, img = new Img(W, H), P = (dx, dy, c) => img.px(OX + dx, OY + dy, c), x0 = -hw - 1, x1 = hw;
-    // the node: across the whole face, or from where the walk starts on it (`from`) to the edge the limb leaves by,
-    // thinning to nothing at that start; lit to the east as the bole is
-    const span = from === undefined ? [x0 - 1, x1 + 1] : sides[0] > 0 ? [from, x1 + 1] : [x0 - 1, from], top = (dx) => o.LR ? MO[hash(dx >> 1, 3, w) > 0.4 ? 5 : 4] : style === 'char' ? CHAR[3 + (hash(dx >> 1, 3, w) > 0.6 ? 1 : 0)] : idx(TR, tb + 3);
-    // (its depth swells and dips along it, and the bole's own fissures run on over it: bark() where pieces meet)
-    for (let dx = span[0]; dx <= span[1]; dx++) { const fe = from === undefined ? 99 : Math.abs(dx - from), u = clamp((dx - x0) / (x1 - x0), 0, 1), k = dx - x0 - 1;
-      const th = fe < 5 ? Math.round(1 + fe * 0.7) : 4 + (hash(dx >> 2, 7, w) > 0.55 ? 1 : 0) - (hash(dx >> 1, 8, w) > 0.85 ? 1 : 0), fis = BARKED[style] && k >= 0 && k < w && bark(style, k, 0, w, 20).t <= -2;
-      for (let j = 0; j <= th; j++) P(dx, j, j === 0 ? top(dx) : j === th ? idx(TR, tb - 2) : idx(TR, tb + (j === 1 ? 1 : j === 2 ? 0 : -1) + (u > 0.8 ? 1 : u < 0.2 ? -1 : 0) - (fis && j > 1 ? 2 : 0)));
-      if (th >= 3 && (dx & 1)) P(dx, th + 1, idx(TR, tb - 2)); }   // its shadow on the bark under it, dithered
-    // a collar where the limb leaves the bole's edge: its belly flares from the limb's own (row 7) down to row 13 at
-    // the bark, shaded round as the limb is, outlined under; its top is the node's
-    for (const s of sides) { const e = s > 0 ? x1 : x0; for (let d = 0; d < 11; d++) { const dx = e + s * d, dep = Math.round(6 * Math.pow(1 - d / 11, 1.8)), bot = 7 + dep;
-        for (let y = 3; y < bot; y++) { const q = y / (bot - 1); P(dx, y, idx(RB, 3 + (q < 0.5 ? 0 : q < 0.8 ? -1 : -2))); } P(dx, bot, OLc);
-        if (d >= 0 && d < 3) { P(dx, 0, top(dx)); P(dx, 1, idx(RB, 4)); P(dx, 2, idx(RB, 3)); } }
-      P(e, 0, top(e)); }
+  // Where a limb leaves the bole (src/woods.js puts one at every bough's root, the bole having been drawn over the limb's
+  // root first, r.reback, all but the limb's top two rows, which run on across the bole's face: what he stands on): the
+  // limb swells as it meets the bark, its belly rounding down the bole's edge (convex, never a straight gusset), its top
+  // on the walk line and no higher; in the limb's own bark, shaded round as the limb is, its furrows running on into it.
+  // No two sides alike: one with the bark's ridge creased up the bole over it, one bellied deeper, moss on one, a knot
+  // in one (a bough through a bole is two limbs, not a crossarm).
+  const joint = (sides) => { const W = w + 40, H = 32, OX = W >> 1, OY = 8, img = new Img(W, H), P = (dx, dy, c) => img.px(OX + dx, OY + dy, c), x0 = -hw - 1, x1 = hw;
+    const top = (dx, moss) => moss && o.LR ? MO[hash(dx >> 1, 3, w) > 0.4 ? 4 : 3] : moss ? MO[hash(dx >> 1, 3, w) > 0.5 ? 3 : 2] : style === 'char' ? CHAR[3 + (hash(dx >> 1, 3, w) > 0.6 ? 1 : 0)] : idx(RB, 5);
+    for (const [s, B, ridge, moss, kn] of sides) { const e = s > 0 ? x1 : x0;
+      for (let d = -2; d < 11; d++) { const dx = e + s * d, f = Math.cos(Math.min(1, Math.max(0, d) / 10) * Math.PI / 2), bot = 12 + Math.round(B * f);
+        for (let y = 0; y < bot; y++) { const q = y / (bot - 1); P(dx, y, y === 0 ? top(dx, moss && d > 0 && d < 8) : idx(RB, 3 + (q < 0.2 ? 1 : q < 0.55 ? 0 : q < 0.8 ? -1 : -2) - (d < 0 && hash(dx, y, w) > 0.6 ? 1 : 0))); }
+        P(dx, bot, OLc); if (d >= 0) P(dx, bot + 1, OLc);
+        for (const fy of [2, 4, 7]) if (fy < bot - 2 && hash(dx >> 1, fy, w) > 0.25) { P(dx, fy + (d > 1 && d < 6 && fy === 4 ? 1 : 0), idx(RB, 1)); if (fy > 2) P(dx, fy - 1, idx(RB, 4)); } }   // the furrows
+      if (ridge) for (let k = 1; k < 7; k++) { const dx = e - s * k, y = -1 - Math.round(k * 0.8 + (k > 3 ? (k - 3) * 0.5 : 0)); P(dx, y, idx(RB, 1)); P(dx, y - 1, idx(RB, s > 0 ? 4 : 3)); }   // the bark's ridge over the limb, up the bole
+      if (kn) { const kx = e + s * 5; for (const [a, b, c] of [[-1, 0, 1], [0, 0, 0], [1, 0, 1], [0, 1, 1], [0, -1, 4], [1, -1, 4]]) P(kx + a, 6 + b, idx(RB, c)); } }   // a knot
     return [img, OX, OY]; };
-  F.bjX = () => joint([-1, 1]); F.bjE = () => joint([1], -8); F.bjE1 = () => joint([1], 8); F.bjW = () => joint([-1], 8); F.bjW1 = () => joint([-1], -8);
+  // [side, belly, ridge, moss, knot]
+  F.bjX = () => joint([[-1, 4, true, false, false], [1, 7, false, true, true]]); F.bjE = () => joint([[1, 6, true, false, false]]); F.bjE1 = () => joint([[1, 5, false, true, true]]);
+  F.bjW = () => joint([[-1, 6, true, true, false]]); F.bjW1 = () => joint([[-1, 4, false, false, true]]);
   // a limb off a bare length of bole, rising from behind its edge (src/woods.js gives one to a trunk that would stand a
   // bare pole between its boughs): no bough, it climbs too steep and thin to stand on, and ends in twigs (and in a leafy
   // stretch, o.LR, a spray of leaves). Its origin is its root; the room mirrors it for the west side.
@@ -253,13 +247,18 @@ export function hangTree() { const W = 400, H = 346, img = new Img(W, H), cx = 1
   branch(img, [[cx + 150, G - 206], [cx + 176, G - 250], [cx + 168, G - 290]], 8, 2, {}); branch(img, [[cx + 84, G - 212], [cx + 100, G - 262], [cx + 126, G - 292]], 7, 2, {});
   branch(img, [[cx - 4, G - 240], [cx - 50, G - 270], [cx - 104, G - 280]], 15, 4, {}); branch(img, [[cx - 50, G - 270], [cx - 62, G - 312], [cx - 46, G - 338]], 7, 2, {}); branch(img, [[cx - 88, G - 278], [cx - 124, G - 304]], 5, 2, {});
   branch(img, [[cx, G - 250], [cx + 12, G - 300], [cx + 2, G - 340]], 18, 4, {}); branch(img, [[cx + 10, G - 296], [cx + 44, G - 326]], 6, 2, {}); branch(img, [[cx + 6, G - 280], [cx - 24, G - 322]], 6, 2, {});
-  // the perches: thick, nearly level, each with an elbow down to the bole
-  branch(img, [[cx - 6, G - 56], [cx - 40, G - 72], [cx - 90, G - 72], [cx - 134, G - 74]], 18, 9, {}); branch(img, [[cx - 100, G - 72], [cx - 122, G - 100]], 5, 2, {});
-  branch(img, [[cx + 6, G - 100], [cx + 36, G - 120], [cx + 80, G - 120], [cx + 116, G - 122]], 18, 9, {}); branch(img, [[cx + 90, G - 120], [cx + 110, G - 150]], 5, 2, {});
+  // the perches he walks (src/woods.js lays them as collision only, k.perch, rows 13 and 10 over the foot at row 18):
+  // thick at the bole and thinning out, their tops on the walk lines, G - 82 west and G - 130 east, a twig up off each
+  const WW = G - 82, WE = G - 130, along = (y0, pts) => pts.map(([x, r]) => [x, y0 + r]);
+  branch(img, along(WW, [[cx - 6, 9], [cx - 40, 7.8], [cx - 90, 6], [cx - 132, 4.6]]), 18, 9, {}); branch(img, [[cx - 100, WW + 4], [cx - 122, WW - 26]], 5, 2, {});
+  branch(img, along(WE, [[cx + 6, 9], [cx + 40, 7.6], [cx + 80, 6], [cx + 116, 4.6]]), 18, 9, {}); branch(img, [[cx + 90, WE + 4], [cx + 110, WE - 26]], 5, 2, {});
   trunk(img, cx, G - 256, G, bw * 0.78, { wf: (v) => bw * (0.78 + 0.22 * v) + (v > 0.82 ? Math.pow((v - 0.82) / 0.18, 2) * bw * 0.5 : 0), seed: 5, lean: (v) => Math.sin(v * 3) * 4 });
   roots(img, cx, G, bw * 1.4, { seed: 5, n: 3, len: 30, rise: 28 });
   img.ellipse(cx + 2, G - 150, 9, 15, (x, y, u, v) => (Math.hypot(u, v) > 0.76 ? idx(BK, u > 0 ? 4 : 1) : EA[0]));   // a hollow like a mouth
-  knot(img, cx - 10, G - 80); knot(img, cx + 8, G - 210);
+  knot(img, cx - 10, G - 60); knot(img, cx + 8, G - 210);
+  // where the perches meet the bole, their tops run on across its face to the middle (his footing there), a lit row and
+  // a shade row under it, broken where the bark's furrows cross
+  for (const [y0, xa, xb] of [[WW, cx - 30, cx - 1], [WE, cx, cx + 30]]) for (let x = xa; x <= xb; x++) { if (!img.a(x, y0) && !img.a(x, y0 + 1)) continue; img.px(x, y0, idx(BK, 5 - (hash(x, 1, 7) > 0.85 ? 1 : 0))); img.px(x, y0 + 1, hash(x >> 1, 2, 7) > 0.8 ? BK[1] : BK[3]); }
   for (const [x, len] of [[cx + 110, 56], [cx + 160, 84], [cx + 206, 44]]) noose(img, x, G - 202, G - 202 + len);
   for (let y = G - 204; y < G - 180; y++) { img.px(cx + 62, y, RT[3]); img.px(cx + 63, y, RT[1]); }   // one rope cut short
   crow(img, cx + 190, G - 218, true); crow(img, cx - 80, G - 288);

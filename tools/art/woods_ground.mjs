@@ -286,14 +286,17 @@ export function slopeTile(s, rise) {
 // Leaves hang under the leafy ones in clumps lit on their upper right; nothing grows above the walk. The middle piece
 // comes in three variants (pm, pm1, pm2: src/world.js) and every piece shares its edge columns, so they join in any
 // order. kind: pl (its west end free), pr (east end free), pm (both joined), p1 (both free).
+// A limb grown out of its bole (src/woods.js r.bk) is deep at its root and thins toward its tip: o.d0 and o.d1 its depth
+// at this piece's west and east edges (pm, a pixel a piece), o.th the depth a free end (pl, pr) tapers from; the free
+// end then splits, a twig hanging off it.
 export function boughTile(kind, v, o = {}) {
-  const img = new Img(16, 24), R = o.R || BK, burnt = R === CHAR, leafy = !!o.leafy, LR = o.LR || FOL, sd = 7300 + v * 31 + kind.charCodeAt(1) * 7, r = rng(sd);
-  const fl = kind === 'pl' || kind === 'p1', fr = kind === 'pr' || kind === 'p1', TH = 7, P = (x, y, c) => img.px(x, y, c);
+  const img = new Img(16, 24), R = o.R || BK, burnt = R === CHAR, leafy = !!o.leafy, LR = o.LR || FOL, sd = 7300 + v * 31 + kind.charCodeAt(1) * 7 + (o.d0 ?? o.th ?? 0) * 101, r = rng(sd);
+  const fl = kind === 'pl' || kind === 'p1', fr = kind === 'pr' || kind === 'p1', TH = o.th ?? 7, P = (x, y, c) => img.px(x, y, c), tap = o.d0 !== undefined, TB = tap ? (o.d0 + o.d1) / 2 : TH;
   // The underside's line. Two middles meet at TH, so a run joins; inside, each variant has its own shape (v0 sags a
   // little and then more, v1 swells round a knot, v2 pinches to a waist where a dead twig leaves it), and they fall in
   // no order (world.js), so the limb is never a plank. A free end tapers to a point, the last third of it thinning fast.
   const mid = (x) => v === 0 ? TH + (x >= 4 && x <= 11 ? 1 : 0) : v === 1 ? TH + (x >= 8 && x <= 13 ? 1 : 0) : TH - (x >= 5 && x <= 10 ? 1 : 0);
-  const th = (x) => { const dl = fl ? x : 99, dr = fr ? 15 - x : 99, d = Math.min(dl, dr); return d < 9 ? Math.max(2, Math.round(2 + d * 0.62)) : fl || fr ? TH : mid(x); };
+  const th = (x) => { if (tap) return Math.round(o.d0 + (o.d1 - o.d0) * (x + 0.5) / 16); const dl = fl ? x : 99, dr = fr ? 15 - x : 99, d = Math.min(dl, dr); return d < 9 ? Math.max(2, Math.round(2 + d * (TH - 2) / 8)) : fl || fr ? TH : mid(x); };
   // the leaves first, under the limb (it is painted over them, so its top is never hidden): sprays of unequal size,
   // none at all under some lengths
   // (each spray is a few small clumps lit from the moon's side, every one kept inside x0..x1, so no clump is cut where a
@@ -304,9 +307,9 @@ export function boughTile(kind, v, o = {}) {
   // (v0 one great spray the width of the tile, v1 a lesser one where it falls, v2 none but a sprig: laid in no order and
   // never twice running, a run of bough reads as sprays of their own sizes with gaps between)
   if (leafy) { const sprays = fl || fr ? [] : v === 0 ? [[7.5, 5]] : v === 1 ? [[4 + r() * 7, 2.6 + r()]] : [];
-    for (const [cx, rx] of sprays) spray(cx, TH + 1.6 + r() * 0.8, rx, sd + Math.round(cx * 7), 2, 13);
-    if (v === 2 && !fl && !fr) { const x = 9 + Math.floor(r() * 3); for (let j = 0; j < 3; j++) P(x + (j > 1 ? 1 : 0), TH + j, idx(LR, 0)); spray(x + 1, TH + 4, 1.2, sd + 9, x - 2, x + 4); }   // a sprig hung on a thread of stalk
-    if (fl) spray(4, TH - 0.5, 3, sd + 21, 0, 8); if (fr) spray(11, TH - 0.5, 3, sd + 23, 7, 15);
+    for (const [cx, rx] of sprays) spray(cx, TB + 1.6 + r() * 0.8, rx, sd + Math.round(cx * 7), 2, 13);
+    if (v === 2 && !fl && !fr) { const x = 9 + Math.floor(r() * 3); for (let j = 0; j < 3; j++) P(x + (j > 1 ? 1 : 0), Math.round(TB) + j, idx(LR, 0)); spray(x + 1, TB + 4, 1.2, sd + 9, x - 2, x + 4); }   // a sprig hung on a thread of stalk
+    if (fl) spray(4, TH - 0.5, 3, sd + 21, 0, 8); if (fr) spray(11, TH - 0.5, 3, sd + 23, 7, 15);   // (TH: a free end's own depth)
     for (let x = 0; x < 16; x++) for (let y = 0; y < 3; y++) img.px(x, y, 0); }
   // a dead twig off the waist of v2 (bare and burnt limbs too): two pixels thick where it leaves, one at its end
   if (v === 2 && !fl && !fr) { const x0 = 6 + Math.floor(r() * 3); for (let k = 0; k < 6; k++) { const x = x0 - Math.floor(k * 0.9), y = th(x0) - 1 + Math.ceil(k * 0.6); P(x, y, idx(R, k < 3 ? 2 : 1)); if (k < 3) P(x, y + 1, idx(R, 0)); } }
@@ -321,20 +324,29 @@ export function boughTile(kind, v, o = {}) {
   // tile to tile), each wandering a row up or down inside it and broken where a plate of bark bridges it; the lip
   // over a furrow lit where it faces the moon; here and there a crack across a plate
   const gaps = (f) => { const g = new Set(); for (let n = 0; n < 1 + (r() < 0.5 ? 1 : 0); n++) { const x = 2 + Math.floor(r() * 11), L = 2 + Math.floor(r() * 2); for (let i = 0; i < L; i++) g.add(x + i); } return g; };
-  for (const [f, base] of [[0, 2], [1, 4]]) { const G = gaps(f), a = 3 + Math.floor(r() * 4), b = a + 3 + Math.floor(r() * 5), dy = (v + f) % 3 === 1 ? -1 : 1;
+  for (const [f, base] of [[0, 2], [1, 4], ...(Math.min(th(0), th(15)) >= 10 ? [[2, 7]] : [])]) { const G = gaps(f), a = 3 + Math.floor(r() * 4), b = a + 3 + Math.floor(r() * 5), dy = (v + f) % 3 === 1 ? -1 : 1;
     for (let x = 0; x < 16; x++) { const row = base + (x >= a && x <= b ? dy : 0); if (G.has(x) || row < 2 || row >= th(x) - 1) continue; P(x, row, idx(R, burnt ? 0 : 1)); if (row > 1 && hash(x >> 1, f + 3, sd) > 0.45 && !G.has(x - 1)) P(x, row - 1, idx(R, burnt ? 2 : 4)); } }
   for (let n = 0; n < 2; n++) { const x = 2 + Math.floor(r() * 12); if (th(x) < 6) continue; P(x, 3, idx(R, 1)); }   // a crack across a plate
   if (v === 1 && !fl && !fr) knot(img, 10, 3, R, 3);   // the knot the limb swells round
-  if (leafy && v === 0 && !fl && !fr) spray(5 + r() * 5, TH - 0.5, 2, sd + 77, 3, 12, 5);   // a clump in front of the belly (off the walking line: rows 5 and down)
+  if (leafy && v === 0 && !fl && !fr) spray(5 + r() * 5, TB - 0.5, 2, sd + 77, 3, 12, 5);   // a clump in front of the belly (off the walking line: rows 5 and down)
   if (burnt) for (let x = 2; x < 14; x++) if (hash(x >> 2, 9, sd) > 0.55 && hash(x, 10, sd) > 0.3) P(x, 1, CHAR[5]);   // the char's glassy sheen along its upper flank
   // a free end: the point it tapers to, sawn (its rings in the end grain) where a woodman took it, snapped where it broke
   const end = (x, dir) => { const t = th(x); if (!burnt && hash(v, x, sd) < 0.4) { for (let j = 0; j < t; j++) P(x, j, j === 0 ? idx(R, 4) : RT[j === t - 1 ? 2 : 3]); }
     else { if (t > 2) P(x, t - 1, 0); P(x - dir, 1, idx(R, 4)); } };
   if (fl) end(0, -1); if (fr) end(15, 1);
+  // a grown limb's free end splits: a twig leaves its underside a little short of the end and hangs off past it
+  if (o.th !== undefined) for (const [on, x0, dir] of [[fr, 10, 1], [fl, 5, -1]]) { if (!on) continue; const y0 = th(x0) - 1;
+    for (let k = 0; k < 6; k++) { const x = x0 + dir * Math.round(k * 0.8), y = y0 + 1 + Math.round(k * 0.7); if (x < 0 || x > 15) break; P(x, y, idx(R, k < 2 ? 2 : 1)); if (k < 3) P(x, y + 1, idx(R, 0)); } }
   return img;
 }
 // every bough frame of a stretch: { pl, pm, pm1, pm2, pr, p1 }
 export function boughSet(o = {}) { const B = {}; for (const k of ['pl', 'pr', 'p1']) B[k] = boughTile(k, 0, o); for (let v = 0; v < 3; v++) B['pm' + (v || '')] = boughTile('pm', v, o); return B; }
+// the pieces of a limb grown out of its bole (src/woods.js r.bk): ptE<d> thins from d+1 at its west edge to d at its
+// east (the bole to the west), ptW<d> the other way; peE<d> a free end to the east from depth d, peW<d> to the west
+export function grownSet(o = {}) { const B = {};
+  for (let d = 7; d <= 11; d++) { B['ptE' + d] = boughTile('pm', d % 3, { ...o, d0: d + 1, d1: d }); B['ptW' + d] = boughTile('pm', (d + 1) % 3, { ...o, d0: d, d1: d + 1 }); }
+  for (let d = 7; d <= 12; d++) { B['peE' + d] = boughTile('pr', 0, { ...o, th: d }); B['peW' + d] = boughTile('pl', 0, { ...o, th: d }); }
+  return B; }
 
 // ---------------------------------------------------------------- previews: node tools/art/woods_ground.mjs <dir>
 if (import.meta.url === `file://${process.argv[1]}`) {

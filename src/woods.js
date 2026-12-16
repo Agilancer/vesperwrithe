@@ -88,7 +88,7 @@ const SKY = {
 const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop || []).includes(l.s)).map((l) => (l.moon ? { ...l, ...(o.moon || {}) } : o.glow && /^woods_glow/.test(l.s) ? { ...l, s: 'woods_glow' + o.glow } : l));
   for (const a of o.add || []) L.splice(L.findIndex((l) => l.s === a.after) + 1, 0, a); return L; };
 // where a set piece burns: the game's own flame stands there (src/world.js), over its foot at (dx, dy)
-const FLAMES = { firering: [[0, -10]], crook: [[18, -104]], burnhut: [[34, -55]], pier6: [[22, -76]], plamp: [[0, -27]] };
+const FLAMES = { firering: [[0, -10]], crook: [[18, -104]], crookW: [[-18, -104]], burnhut: [[34, -55]], pier6: [[22, -76]], plamp: [[0, -27]] };
 // pictures every stretch shares (the tileset's own atlas); every other picture is in the stretch's atlas
 const COMMON = /^(shaft|rk\d|sk\d|cr\d|lg|lp|fg|pk|eave|ld[LMR]|ub|fglow|mistf|bank|cf\d|tf|fn|rd|ht|dg|cs|og|lr|lt|ec|es|er|bl)/;
 
@@ -166,6 +166,8 @@ function kit(r) {
         feat('fc' + kind + (post ? 'P' : 'N') + ((x * 7 + x0) % 3), x * TILE, (r.surf[x] - (kind === 'd' ? 1 : 0)) * TILE, { z: o.z ?? -1 }); }
       if (o.end !== false) { const s = r.slope[x1]; feat('fcE', (x1 + 1) * TILE, (r.surf[x1] - (s === 'u' ? 1 : 0)) * TILE, { z: o.z ?? -1 }); } },
     // a ledge of stone jutting from a rock face: one-way
+    // a walk along a limb that a set piece paints in its own picture (the hanging tree's perches): collision only
+    perch(x0, x1, y) { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); } },
     ledge(x0, x1, y) { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); feat(x === x0 ? 'ldL' : x === x1 ? 'ldR' : 'ldM', x * TILE, y * TILE, { z: 8 }); } },
     // planks (the lookout's deck, the lodge's porch roof): one-way, painted by their own pictures
     planks(x0, x1, y, pic = 'pk') { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); feat(pic + ((x * 5) % 3), x * TILE, (y + 1) * TILE, { z: 9 }); } },
@@ -193,7 +195,7 @@ function kit(r) {
         if (py + D[v % 3] > top * TILE - 96) { if (o.lower) continue; py = top * TILE - 96 - D[v % 3]; }
         feat('cn' + v, px, py, { z: 4 });
       }
-      for (let px = (o.x0 ?? 0) + 60; px < (o.x1 ?? W * TILE); px += 200 + Math.floor(Rn() * 160)) if (Rn() < gap) feat('shaft' + Math.floor(Rn() * 2), px, (y + 1) * TILE, { z: 6 });
+      for (let px = (o.x0 ?? 0) + 60; px < (o.x1 ?? W * TILE); px += 200 + Math.floor(Rn() * 160)) if (Rn() < gap) feat('shaft' + Math.floor(Rn() * 2), px, (y + 1) * TILE, { z: -0.5 });
     },
     // a picture standing on the ground at column x (its foot on the surface, two pixels into the lip)
     stand(pic, x, o = {}) { return feat(pic, x * TILE + (o.dx ?? 8), (o.foot ?? r.surf[x]) * TILE + (o.dy ?? 2), { z: o.z ?? 5, ...(o.layer ? { layer: o.layer } : {}), ...(o.flip ? { flip: true } : {}) }); },
@@ -229,7 +231,7 @@ const BUILD = {
   woods_0(k) {
     k.ground([['f', 10], ['u', 2], ['f', 9], ['d', 1], ['f', 14], ['u', 1], ['f', 12], ['d', 2], ['f', 8], ['u', 1], ['f', 10], ['d', 1], ['f', 9], ['u', 1], ['f', 3], ['d', 1]], 20);
     // the fields behind the hedge
-    k.stand('scarecrow', 31, { z: -3 }); for (const x of [26, 28, 34]) k.stand('stook', x, { z: -3 });
+    k.stand('scarecrow', 31, { z: -3 }); for (const [v, x] of [[0, 25], [1, 28], [2, 35]]) k.stand('stook' + v, x, { z: -1.5 });   // stood apart, a gap of stubble between; on this side of the hedge (a stook stands lower than it) and behind the fence
     k.stand('hedge0', 1, { z: -2, dx: 0 }); k.stand('hedge2', 36, { z: -2 }); k.stand('hedge1', 42, { z: -2 });
     // the field's fence along the road, from the first hedge down to the foot of the bank and up it, the gate hung in it
     // at the bank's brow (its posts on the level), and on past the cross to the next hedge
@@ -339,7 +341,7 @@ const BUILD = {
     k.stand('thorn0', 4, { z: 0 }); k.stand('hangTree', 20, { dx: 0, z: 1 }); r(k).trunks.push([19, 0, 18], [20, 0, 18]);
     // a pack in the tree: still till he passes under, then down on him (src/foes/lycans.js perched)
     k.foe('lycan', 16, 13, { opt: { perch: { range: 56 } } }); k.foe('lycanwhelp', 13, 13, { opt: { perch: { range: 40 } } }); k.foe('lycanwhelp', 23, 10, { opt: { perch: { range: 72 } } });
-    k.bough(12, 19, 13); k.bough(20, 26, 10);
+    k.perch(12, 19, 13); k.perch(20, 26, 10);   // its two perches, painted in the tree (tools/art/woods_trees.mjs hangTree)
     k.stand('lodge', 37, { z: 3 }); k.stand('porchpost', 30, { z: 4, dx: 6 }); k.stand('porchpost', 44, { z: 4, dx: 10 });
     k.planks(30, 44, 14, 'eave'); k.feat('fglowW', 37 * TILE + 8 + 58, 19 * TILE, { layer: 'over' });   // the lit window's share of the ground
     k.block(28, 29, 17, 18, 'barrels');
@@ -351,7 +353,9 @@ const BUILD = {
   },
   // the lookout, up in the crowns over the lodge: a hunter's platform, and a perch only the Raven Step reaches
   woods_lookout(k) {
-    for (let x = 0; x < k.W; x++) k.feat('cnb' + (x % 3), x * TILE + 8, k.H * TILE + 8, { z: 7 });
+    // the crowns of the wood below him: those further off a step down, then the near ones, each its own width apart
+    for (let x = -20, i = 0; x < k.W * TILE + 60; i++) { k.feat('cnd' + (i % 3), x, k.H * TILE + 4, { z: 6 }); x += 74 + ((i * 53) % 37); }
+    for (let x = 30, i = 0; x < k.W * TILE + 80; i++) { k.feat('cnc' + ((i * 3) % 4), x, k.H * TILE + 14, { z: 7 }); x += 96 + ((i * 71) % 43); }
     // every trunk's own crown over it, its limbs met on the bole (no crown hung in the sky with nothing under it): a
     // small and a great one by turns, at heights that leave gaps between them for the moon
     for (const [x, cy, ck] of [[11, 3, 1], [20, 1, 3], [28, 3, 2], [36, 1, 5], [52, 2, 0], [58, 1, 4], [66, 3, 2]]) k.tree(x, { foot: 26, crownY: cy, crownK: ck });
@@ -381,7 +385,7 @@ const BUILD = {
     k.ground([['f', 19], ['s', 25], ['f', 76], ['u', 4], ['f', 2], ['s', -3], ['f', 2], ['u', 3], ['f', 2], ['s', -3], ['f', 1], ['u', 3], ['f', 1], ['s', -3], ['f', 1], ['u', 3], ['s', -3]], 20);
     k.carve(0, 41, 18, 44); k.carve(16, 40, 18, 40);                  // the barrow's passage to the crypt, its mouth a row higher
     k.backfill(0, 40, 18, 44); for (const px of [0, 64, 128, 192, 240]) k.feat('ortho', px, 45 * TILE, { z: -8 });
-    k.stand('portal', 20, { foot: 45, dx: 8, z: 6 }); k.stand('offer', 24, { foot: 45 });
+    k.stand('portal', 20, { foot: 45, dx: 8, z: 1.5 });   // (behind the yew's bole, z 2: its capstone must not jut across the trunk) k.stand('offer', 24, { foot: 45 });
     // the stones on the barrow's crown
     k.stand('mound', 9, { z: -2 }); k.stand('men0', 2, { z: 1 }); k.stand('trili', 9, { z: 2 }); k.stand('men2', 16, { z: 1 });
     // a yew grown up the ravine's side: its boughs are the way out
@@ -433,7 +437,7 @@ const BUILD = {
     k.ground([['f', 7], ['d', 2], ['f', 23], ['u', 2]], 20);   // a dell: the stones stand down out of the wind
     k.stand('burnt0', 3, { z: 0 }); k.stand('burnt2', 36, { z: 0 }); k.stand('stump1', 33);
     k.stand('men3', 6, { z: 3 }); k.stand('ringst0', 13, { z: 4 }); k.stand('ringst2', 26, { z: 4 }); k.stand('ringst1', 31, { flip: true }); k.stand('recum', 22, { z: 1, dx: 0 });
-    k.stand('crook', 10, { z: 6 }); k.stand('crook', 28, { z: 6, flip: true });
+    k.stand('crook', 10, { z: 6 }); k.stand('crookW', 28, { z: 6 });   // (its crook reaching west; never a mirrored post, lit from the wrong side)
     k.ent('save', 19.5, 22, { id: 'woods_rest' });
     k.sign(34, 'THE HEARTFONT. THE OLD STONES KEPT THE FIRE FROM THIS GROUND. REST: PHOBOS IS A MILE ON.');
   },
@@ -461,6 +465,7 @@ const BUILD = {
   // the sett under the roots of Rootfall Hollow: what the badgers left, and what the thieves hid
   woods_sett(k) {
     k.ground([['f', 40]], 20); k.solid(0, 0, 39, 9); k.solid(0, 10, 4, 15); k.solid(33, 10, 39, 13);
+    k.feat('settback', 5 * TILE, 10 * TILE + 1, { z: -9 });   // the chamber's own walls and roof rounding behind the cut, its runs and bedding
     k.ent('vessel', 9.5, 20, { what: 'mana', id: 'woods_vessel_sett' }); k.ent('chest', 18, 20, { item: 'gold', id: 'woods_sett:gold' });
     k.stand('bones', 25, { dy: 0 }); k.stand('rootcurtain', 30, { foot: 14, dy: 0 });
     for (const [px, v] of [[102, 3], [171, 0], [214, 5], [296, 2], [351, 4], [398, 1]]) k.feat('rooth' + v, px, 10 * TILE);   // roots through the roof
@@ -536,16 +541,25 @@ function build(r) {
   if (S && r.st !== 4 && r.st !== 6) for (const [a, b, y] of r.boughs) { const t = r.trunks.find(([x, top, g]) => x >= a - 1 && x <= b + 1 && y < g - 6 && y >= top); if (!t) continue; const cx = t[0] * TILE + 8;
     if (b - t[0] >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9 }); if (t[0] - a >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9, flip: true }); }
   // Every bough grows out of its bole: the bole is drawn again over the bough's root (src/world.js r.reback: the bole
-  // and whatever stands in front of it, the leaves along the bough hidden behind it), so the limb comes out of its
-  // side; the bough's end there is joined (its tile runs on full thick to the bark, where a free end would taper:
-  // src/world.js reads r.bj); and over that the joint (tools/art/woods_trees.mjs bjX, bjE, bjE1, bjW, bjW1): the node
-  // across the bole's face that shows the walk where the bole hides the limb, and the collar where it leaves the bole.
+  // and whatever stands in front of it, the leaves along the bough hidden behind it), all but the limb's top two rows,
+  // which run on across the face (what he stands on there), so the limb comes out of its side; the bough's end there is
+  // joined (its tile runs on full thick to the bark, where a free end would taper: src/world.js reads r.bj); and over
+  // that the joint (tools/art/woods_trees.mjs bjX, bjE, bjE1, bjW, bjW1): the limb's swelling where it leaves the bole,
+  // no two sides alike.
   r.bj = {}; r.reback = [];
   if (S) for (const [a, b, y] of r.boughs) for (const [x, top, g, own] of r.trunks) { if (!own || x < a - 1 || x > b + 1 || y >= g || y < top) continue;
     const cx = x * TILE + 8, hw = Math.round(S.tw / 2), Y = y * TILE;
-    r.reback.push([cx - hw - 1, Y - 1, hw * 2 + 2, Math.min(25, g * TILE - 8 - Y)]);   // (never down over the ground's lip)
+    r.reback.push([cx - hw - 1, Y + 2, hw * 2 + 2, Math.min(22, g * TILE - 10 - Y)]);   // (from the limb's third row: its top two run on across the face, his footing; never down over the ground's lip)
     if (x <= a) r.bj[y * W + a] = 'l'; else if (x >= b) r.bj[y * W + b] = 'r';
     k.feat(x === a ? 'bjE' : x < a ? 'bjE1' : x === b ? 'bjW' : x > b ? 'bjW1' : 'bjX', cx, Y, { layer: 'over' }); }
+  // each limb grown out of a bole is deep at its root and thins a pixel a piece toward its tip, where it splits
+  // (tools/art/woods_ground.mjs grownSet): r.bk names the piece at each column; a bough across a bole is two limbs, one
+  // out of each side (the bole drawn over where they'd cross)
+  r.bk = {};
+  if (S) for (const [a, b, y] of r.boughs) { const xs = r.trunks.filter(([x, top, g, own]) => own && x >= a - 1 && x <= b + 1 && y < g && y >= top).map(([x]) => x); if (!xs.length) continue;
+    for (let x = a; x <= b; x++) { const xt = xs.reduce((m, q) => (Math.abs(q - x) < Math.abs(m - x) ? q : m)), dir = x >= xt ? 'E' : 'W', Lr = Math.max(7, 13 - Math.max(1, Math.abs(x - xt)));
+      const free = (dir === 'E' && x === b && xt < b && !xs.some((q) => q >= b)) || (dir === 'W' && x === a && xt > a && !xs.some((q) => q <= a));
+      if (free) r.bk[y * W + x] = 'pe' + dir + Lr; else if (Lr > 7) r.bk[y * W + x] = 'pt' + dir + (Lr - 1); } }
   // and no bole stands a bare pole between its boughs: a length of it with none takes a limb, too steep and thin to stand
   // on, rising from behind its edge (lb0, lb1), on the side away from the last; never at his head's height over the
   // ground, nor up under its crown's fork (tools/art/woods.mjs crowns: 123 or 162 px)

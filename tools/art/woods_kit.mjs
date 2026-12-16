@@ -51,8 +51,8 @@ export function trunk(img, cx, y0, y1, w, o = {}) {
     for (let x = x0; x < x1; x++) {
       const u = (x - x0 + 0.5) / (x1 - x0), k = x - x0; let t = b + cylTone(u), c = 0;
       if (st === 'oak' || st === 'alder' || st === 'pine' || st === 'char') { const q = bark(st, k, y + (o.phase ?? 0), x1 - x0, seed); t += q.t; if (q.c === 'moss' && u > 0.45) c = idx(MO, 2 + (u > 0.7 ? 1 : 0)); }
-      else if (st === 'birch') { if (v > 0.86) { t = 1 + (u > 0.6 ? 1 : 0) - (hash(k >> 1, y >> 2, seed) < 0.35 ? 1 : 0); } else { const band = Math.floor(y / 5), h = hash(band, 1, seed), s0 = Math.floor(hash(band, 2, seed) * (x1 - x0 - 3)), len = 3 + Math.floor(h * 5);
-          if (h > 0.45 && y % 5 < (h > 0.85 ? 2 : 1) && k >= s0 && k < s0 + len) t = 0; else if (h < 0.12 && y % 5 === 2 && u > 0.2 && u < 0.7) t -= 1; } }
+      else if (st === 'birch') { if (v > 0.86) { t = 1 + (u > 0.6 ? 1 : 0) - (hash(k >> 1, y >> 2, seed) < 0.35 ? 1 : 0); } else { const m = birchMark(y, seed);
+          if (m && k >= Math.floor(m[0] * (x1 - x0 - 3)) && k < Math.floor(m[0] * (x1 - x0 - 3)) + Math.max(2, Math.round(m[1] * (x1 - x0)))) t = 0; else if (hash(y, 11, seed) > 0.93 && u > 0.2 && u < 0.7) t -= 1; } }
       else if (st === 'yew') { const ph = (((y + (o.phase ?? 0)) % 32) + 32) % 32, fl = (((u * 2.8 + Math.sin((ph / 32) * 6.283) * 0.025 + Math.sin((Math.PI * ph) / 32) * (hash(seed, 1, 5) - 0.5) * 0.4 + Math.sin((Math.PI * ph) / 16) * (hash(seed, 2, 5) - 0.5) * 0.12) % 1) + 1) % 1; t = b + (fl < 0.14 ? -2 : fl < 0.34 ? -1 : fl < 0.7 ? 0 : fl < 0.9 ? 1 : -1) + (u > 0.7 ? 1 : u < 0.15 ? -1 : 0); if (hash(k >> 1, y >> 3, seed) > 0.9) t -= 1; }
       c = c || idx(R, t);
       if (x === x1 - 1 && o.rim !== false) c = st === 'birch' ? BIR[5] : (y + seed) % 7 < 5 ? CL[3] : CL[2];
@@ -93,6 +93,12 @@ export function bark(st, k, y, W, seed) {
 export function knot(img, x, y, R = BK, b = 2) { for (const [i, j, t] of [[0, 0, -2], [1, 0, -2], [0, 1, -1], [1, 1, -2], [-1, 0, 0], [2, 0, 1], [0, 2, 1], [1, 2, 1], [0, -1, 0], [1, -1, 0]]) img.px(x + i, y + j, idx(R, b + t)); }
 // a limb along a polyline, w0 wide at its root and w1 at its tip: lit along its top, dark under (rasterised where it
 // lies, never a turned bitmap). o.rim: a moon rim along the top of the thick part.
+// a birch's black marks: at rows of no rhythm (none closer than four rows to the last, the most of them five to
+// twelve apart), one row or two, each its own start across the stem and its own length. [start, length] as parts of
+// the stem's width, or null
+export function birchMark(y, seed) { const on = (q) => hash(q, 7, seed) > 0.84 && !(hash(q - 1, 7, seed) > 0.84) && !(hash(q - 2, 7, seed) > 0.84) && !(hash(q - 3, 7, seed) > 0.84);
+  for (let d = 0; d < 2; d++) { const q = y - d; if (on(q)) return d === 1 && hash(q, 8, seed) < 0.5 ? null : [hash(q, 9, seed), 0.25 + hash(q, 10, seed) * 0.6]; }
+  return null; }
 export function branch(img, pts, w0, w1, o = {}) {
   const R = o.R || BK, b = o.b ?? 2; let total = 0; const L = []; for (let i = 0; i + 1 < pts.length; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); L.push(l); total += l; }
   let acc = 0;
