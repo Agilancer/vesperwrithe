@@ -1,7 +1,7 @@
 // The Bone Yards scenery: WALL pieces, second part (roster in _scenery_w.mjs). Kit: _scenery_kit2.mjs.
 // An urn niche and a shelf of the Ashwardens' urns, the sexton's dead-bell, old man's beard on the wall, the grave-register desk, a chapel lancet.
 import { mk, item, lift, over, Shape, render, block, bar, bolt, rustRun, rustSpot, ring, hook, nail, path, rope, twine, pole, board, freestone, flint, letters,
-  yew, shade, step, folds, H, idx, cl, OL, FS, ST, DP, LM, CR, EA, GR, LF, WD, BK, I, CP, BZ, FL, LS, CL, MO, VG, HL, BN, DT, RU, FB, RG, RB, HR, SR, RT, HP } from './_scenery_kit2.mjs';
+  yew, shade, step, folds, H, idx, cl, OL, FS, ST, DP, LM, CR, EA, GR, LF, WD, BK, I, CP, CQ, BZ, FL, LS, CL, MO, VG, HL, BN, DT, RU, FB, RG, RB, HR, SR, RT, HP } from './_scenery_kit2.mjs';
 const LE = HP.leather;
 // a turned vessel about cx: prof [[y, halfWidth], ...] from the top down, rendered rounded across its width (cylTone) under the moon
 const turned = (img, cx, prof, R, b, o = {}) => { const sh = new Shape(img.w, img.h); sh.turn(cx, prof, 1); render(img, sh, { 1: { R, b, mode: 'cyl', hi: o.hi ?? 1, lo: o.lo ?? 1 } }); };
@@ -139,7 +139,7 @@ const registerBox = () => mk(44, 54, (img) => {
   for (let x = 3; x <= 36; x++) img.px(x, 23, WD[1]);
   for (let y = 24; y <= 28; y++) for (let x = 3; x <= 36; x++) img.px(x, y, x < 6 || x > 33 ? (y === 24 ? WD[3] : WD[2]) : x < 7 || x > 32 ? LE[2] : (x === 19 || x === 20) ? CR[0] : y === 28 ? CR[1] : x > 20 ? (y === 24 ? CR[3] : CR[2]) : CR[1]);
   for (const y of [25, 27]) { for (let x = 8; x <= 17; x++) if (x % 5) img.px(x, y, CR[0]); for (let x = 22; x <= 31; x++) if (x % 5) img.px(x, y, CR[1]); }
-  rope(img, [[26, 28], [26.2, 31], [25.8, 34]], { w: 1, R: CP, b: 2, lay: 99 });
+  rope(img, [[26, 28], [26.2, 31], [25.8, 34]], { w: 1, R: CQ, b: 2, lay: 99 });
   // the box front: a frame and a fielded panel, the lock-plate with its keyhole
   board(img, 3, 29, 34, 12, WD, 1, { seed: 24 }); for (let x = 3; x <= 36; x++) img.px(x, 29, WD[3]);
   for (let y = 31; y <= 38; y++) for (let x = 7; x <= 32; x++) img.px(x, y, y === 31 ? WD[0] : y === 38 ? WD[3] : x === 7 ? WD[0] : x === 32 ? WD[3] : (y > 32 && y < 37 && x > 9 && x < 30) ? WD[2] : WD[1]);

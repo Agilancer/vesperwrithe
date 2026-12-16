@@ -78,7 +78,7 @@ export const ITEMS = [
     const S = 128, im = mkI(S, EA, 1);
     // a dark board wall behind (it is all but hidden)
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const b = Math.floor(x / 16); P(im, x, y, idx(EA, x % 16 === 0 ? 0.4 : 1.4 + (hash(b, 1, 3) < 0.4 ? 0.5 : 0) + ((x % 16) === 15 ? 0.4 : 0))); }
-    const BATCH = [[CP[0], CP[1], HL[4]], [HL[2], HL[3], HL[4]], [GL[0], GL[1], PO[3]], [PO[1], PO[2], PO[3]], [GD[0], RB[2], RB[3]], [GD[0], GD[1], RB[2]], [GM[0], GM[1], GM[2]], [BN[0], BN[1], LM[2]]];
+    const BATCH = [[CPP[1], CPP[2], CPP[3]], [HL[2], HL[3], HL[4]], [GL[0], GL[1], PO[3]], [PO[1], PO[2], PO[3]], [GD[0], RB[2], RB[3]], [GD[0], GD[1], RB[2]], [GM[0], GM[1], GM[2]], [BN[0], BN[1], LM[2]]];
     for (const [py, sd] of [[4, 1], [68, 2]]) {
       // the pole: round, 4 rows, oak, carried on iron brackets every 64 (a strap down to a spike in the wall)
       for (let x2 = 0; x2 < S; x2++) for (let j = 0; j < 4; j++) P(im, x2, py + 1 + j, idx(WD, [3.6, 3, 2.4, 1.2][j]));

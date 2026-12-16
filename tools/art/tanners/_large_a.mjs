@@ -29,32 +29,34 @@ export function leatherBucket(img, cx, yb, h = 15, top = [BN[2], BN[3]]) { for (
   rope(img, cx - 7, yb - h, cx + 6, yb - h, WE, 2, -7); }
 
 // ---------------------------------------------------------------- 1. the fleshing beam
-const fleshingBeam = () => mk(156, 80, (img) => {
-  const F = 79;
-  // the terrace wall behind, stepping down at x 96: mixed rubble, dressed coping, weep-holes bleeding madder and woad, lime bloom at the foot
-  rubble(img, 2, 10, 96, F - 9, { seed: 11 }); rubble(img, 96, 26, 34, F - 25, { seed: 12 });
-  kerb(img, 1, 5, 98, 5, { L: 25, seed: 3, b: 3 }); kerb(img, 95, 21, 36, 5, { L: 18, seed: 4, off: 6, b: 3 });
-  for (let j = 10; j < 26; j++) img.px(97, j, ST[3]);
-  weep(img, 36, 34); bleed(img, 38, 38, F - 39, MP, { seed: 4, fan: 3.5, max: 3, strands: [[0, 1, 2], [-3, 0.45, 1], [2, 0.7, 1], [4, 0.3, 1]] }); bleed(img, 38, 38, 9, MD, { seed: 5, fan: 2, d: -1, strands: [[0, 1, 1]] });
-  weep(img, 110, 42); bleed(img, 112, 46, F - 48, PO, { seed: 6, fan: 2.5, max: 3, strands: [[0, 1, 2], [2, 0.6, 1], [-2, 0.35, 1]] });
-  crust(img, 16, F - 2, 13, 3, 3); crust(img, 124, F - 1, 6, 2, 8);
-  // a leather apron hung on a nail by its neck strap: bib, waist ties, a pocket; wet dark at the hem, splashed with lime
-  nail(img, 17, 17); rope(img, 12, 26, 17, 18, LE, 2); rope(img, 22, 26, 18, 18, LE, 3);
+const fleshingBeam = () => mk(156, 84, (img) => {
+  const F = 83;
+  // the beam stand's tool post: black oak on a stone pad at the head of a sill that runs to the shoe the beam's foot butts against, braced
+  // to the sill; the two-handled knife hangs on two pins down its face, the leather apron on a peg under it
+  for (const [x, y, w, c] of [[9, F - 2, 12, LS[3]], [10, F - 3, 10, LS[4]], [9, F, 12, LS[1]], [8, F - 1, 14, LS[2]]]) hl(img, x, y, w, c);
+  img.px(19, F - 3, LS[5]); img.px(20, F - 2, LS[4]);
+  timber(img, 11, F - 80, 8, 77, WD, 1, { vert: true, seed: 8, checks: 3, wet: 5 });
+  for (let i = 0; i < 8; i++) img.px(11 + i, F - 81, i < 1 || i > 6 ? 0 : WD[3]);
+  timber(img, 19, F - 3, 22, 3, WD, 2, { seed: 10, end: true }); peg(img, 21, F - 2, WD, 2);
+  pole(img, 19, F - 24, 31, F - 3, 3, WD, 2, { grain: true, seed: 11 }); peg(img, 28, F - 3, WD, 3);
+  box(img, 36, F - 6, 6, 3, WD, 2, { hi: 1 });
+  // the knife: leather-bound grips with iron ferrules, the long bowed blade, its honed edge catching the moon; hung on two pins
+  pole(img, 22, F - 79, 22, F - 73, 3, BT, 3, { cap: true }); pole(img, 22, F - 53, 22, F - 47, 3, BT, 3, { cap: true });
+  hl(img, 21, F - 72, 3, I[4]); hl(img, 21, F - 54, 3, I[4]);
+  for (let y = F - 71; y < F - 54; y++) { const x = 22 + Math.round(2 * Math.sin(Math.PI * (y - (F - 71)) / 17)); img.px(x - 1, y, I[2]); img.px(x, y, I[3]); img.px(x + 1, y, I[4]); img.px(x + 2, y, I[5]); }
+  for (const y of [F - 73, F - 55]) { hl(img, 19, y, 2, I[3]); img.px(19, y + 1, I[1]); }
+  // the apron on its peg by the neck strap: a long bib apron to the knee, its waist ties hanging; wet dark at the hem, splashed with lime
+  pole(img, 17, F - 44, 22, F - 44, 2, WD, 3, { cap: true });
   const ap = layer(img);
-  hide(ap, [[12, 26], [22, 26], [23, 35], [26, 36], [27, 55], [24, 57], [11, 57], [8, 55], [9, 36], [11, 35]], BT, 2, { seed: 5, mottle: false,
-    tone: (x, y) => (y < 29 ? 1 : 0) + (y > 36 ? (Math.sin(x * 0.95 + 1) > 0.5 ? 1 : Math.sin(x * 0.95 + 1) < -0.55 ? -1 : 0) : 0) + (y > 52 ? -1 : 0) });
-  hl(ap, 13, 40, 8, BT[1]); vl(ap, 13, 40, 6, BT[1]); vl(ap, 20, 40, 6, BT[3]); hl(ap, 13, 46, 8, BT[1]);
-  rope(ap, 9, 36, 7, 45, LE, 2); rope(ap, 26, 36, 28, 44, LE, 3);
-  for (const [x, y] of [[14, 49], [15, 49], [15, 50], [22, 33], [23, 33], [10, 53], [11, 53]]) ap.px(x, y, GB[2]);
+  rope(ap, 12, F - 38, 18, F - 44, LE, 2); rope(ap, 19, F - 38, 19, F - 44, LE, 3);
+  hide(ap, [[12, F - 38], [19, F - 38], [20, F - 31], [22, F - 30], [23, F - 10], [21, F - 8], [10, F - 8], [8, F - 10], [9, F - 30], [11, F - 31]], BT, 2, { seed: 5, mottle: false,
+    tone: (x, y) => (y < F - 36 ? 1 : 0) + (y > F - 30 ? (Math.sin(x * 0.8 + 1) > 0.55 ? 1 : Math.sin(x * 0.8 + 1) < -0.6 ? -1 : 0) : 0) + (y > F - 12 ? -1 : 0) });
+  hl(ap, 10, F - 31, 11, BT[1]);
+  rope(ap, 9, F - 30, 6, F - 21, LE, 2); rope(ap, 22, F - 30, 25, F - 22, LE, 3);
+  for (const [x, y] of [[13, F - 20], [14, F - 20], [14, F - 19], [18, F - 34], [19, F - 34], [10, F - 13], [11, F - 13]]) ap.px(x, y, GB[2]);
   overlay(img, ap);
-  // the two-handled fleshing knife on two iron pins: a long bowed blade with a honed edge, oak handles with ferrules
-  const kn = layer(img);
-  for (let x = 53; x < 74; x++) { const y = 19 + Math.round(1.8 * Math.sin(Math.PI * (x - 53) / 20)); kn.px(x, y, I[4]); kn.px(x, y + 1, I[3]); kn.px(x, y + 2, I[2]); kn.px(x, y + 3, I[5]); }
-  pole(kn, 44, 20.5, 53, 20.5, 3, WD, 3, { cap: true }); pole(kn, 74, 20.5, 83, 20.5, 3, WD, 3, { cap: true }); vl(kn, 52, 19, 3, I[4]); vl(kn, 74, 19, 3, I[4]);
-  overlay(img, kn); for (const x of [48, 79]) bolt(img, x, 23);
-  // ---- the beam set, in front of the wall
+  // ---- the beam set
   const fg = layer(img);
-  box(fg, 26, F - 3, 14, 4, ST, 3, { hi: 2 });                                             // the stone shoe the beam's foot rests against
   pole(fg, 77, F - 30, 92, F, 4, WD, 1, { grain: true, seed: 3 }); pole(fg, 79, F - 30, 70, F, 4, WD, 2, { grain: true, seed: 4 });   // the splayed trestle
   timber(fg, 72, F - 12, 17, 3, WD, 2, { seed: 9 }); peg(fg, 73, F - 11, WD, 3); peg(fg, 86, F - 11, WD, 3);
   pole(fg, 34, F - 6, 84, F - 34, 10, WD, 2, { grain: true, seed: 7 });                    // the beam: an oak half-log, its head 38 over the floor

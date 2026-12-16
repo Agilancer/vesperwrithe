@@ -8,8 +8,8 @@ export const LS = E.lampstone, ST = E.stone, WD = E.wood, EA = E.earth, BK = E.b
 export const CP = E.carpet, CPP = E.carpetPool, GL = E.glass, PO = E.pool, GD = E.gold, GR = E.grass;
 export const BN = Z.bone, FC = Z.fleshC, GM = Z.gambeson, RB = Z.ragB, DT = Z.dirt, LT = HP.leather, CU = HP.rust, VG = HP.verdigris;
 export const OL = EA[0];
-// dyes as four values, darkest first (soaked into a face they keep its value band)
-export const MADDER = [CP[0], CP[1], HL[3], HL[4]], WOAD = [GL[0], PO[1], GL[1], PO[3]], WELD = [GD[0], RB[1], GD[1], RB[2]], LIQUOR = [EA[1], WD[1], WD[2], WD[3]];
+// dyes as four values, darkest first (soaked into a face they keep its value band); madder is carpetPool (carpet is the blood ramp)
+export const MADDER = [CPP[0], CPP[1], CPP[2], CPP[3]], WOAD = [GL[0], PO[1], GL[1], PO[3]], WELD = [GD[0], RB[1], GD[1], RB[2]], LIQUOR = [EA[1], WD[1], WD[2], WD[3]];
 export { mk, slab, fillR, rc, idx, hash, E, Z, HP };
 
 const lum = (c) => 0.3 * (c & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * ((c >> 16) & 255);
@@ -67,3 +67,14 @@ export function eyes(img, W, y = 1) { for (const x of [2, W - 6]) { rc(img, x, y
 export function brace(img, x0, y0, x1, y1, t = 2, R = WD, b = 2.6) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n); for (let k = 0; k < t; k++) img.px(x + k, y, idx(R, b + (k === t - 1 ? 0.8 : k === 0 ? -0.7 : 0))); } }
 // a faint joint every 16 on the top rows of a slab
 export const jt = (x, y) => (x % 16 === 15 && y > 0 && y < 3 ? -1.2 : 0);
+// a bolt head 2 x 2 in iron 2..3, lit on its upper right
+export const bolt = (img, x, y) => { img.px(x, y, IR[2]); img.px(x + 1, y, IR[3]); img.px(x, y + 1, IR[2]); img.px(x + 1, y + 1, IR[2]); };
+// a raking bracket where a run meets the wall at its end: a plate on the wall (3 wide, two bolts), and a strut raking up from the
+// plate's foot to the underside of the ledge `reach` px out. east: the wall is at the run's east end. y0 is the ledge's underside.
+export function rake(img, x0, y0, east, o = {}) {
+  const R = o.R || WD, b = o.b ?? 2.4, H = o.h ?? 12, reach = o.reach ?? 11, wx = east ? x0 + 13 : x0;
+  for (let y = y0; y < y0 + H; y++) for (let i = 0; i < 3; i++) img.px(wx + i, y, idx(R, b + (i === 2 ? 0.8 : i === 0 ? -0.8 : 0) - (y === y0 + H - 1 ? 0.8 : 0)));
+  bolt(img, wx + 1, y0 + 2); bolt(img, wx, y0 + H - 5);
+  const fx = east ? wx - 1 : wx + 3, tx = east ? wx - reach : wx + reach, n = H - 3;
+  for (let k = 0; k <= n; k++) { const y = y0 + H - 3 - k, x = Math.round(fx + ((tx - fx) * k) / n); for (let q = 0; q < 3; q++) img.px(x + (east ? -q : q), y, idx(R, b + (q === 0 ? 0.6 : q === 2 ? -0.7 : 0) + (k === 0 ? -0.4 : 0))); }
+}

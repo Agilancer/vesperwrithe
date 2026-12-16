@@ -1,6 +1,6 @@
 // The Bone Yards: kit for the wall, ceiling and front-layer scenery (parts _scenery_w / _x / _y / _z). Read-only for everyone else.
 // The look (docs/briefs/art-boneyards.md): open-air burial ground of KNAPPED FLINT, freestone and lime, yew, turf and grave clay, weathered oak,
-// black iron, pyre ash; the Lantern Watch's oxblood only on cloth. One light, the moon, upper right: tops +2, east +1, west and feet -1. Outline
+// black iron, pyre ash; the Lantern Watch's madder (CQ = carpetPool 1..3, never ENV.carpet: it reads as blood) only on cloth. One light, the moon, upper right: tops +2, east +1, west and feet -1. Outline
 // ink E.earth[0], selective (deco/_brush outline). Never single-pixel noise: grain, wear, lichen, needles and letters run in 2..6 px clusters.
 import { Img, Shape, render, outline, idx, hash, cylTone, E, Z, HP, lerp, clamp } from '../deco/_brush.mjs';
 export { Img, Shape, render, outline, idx, hash, cylTone, E, Z, HP, lerp, clamp };
@@ -10,6 +10,8 @@ export const ST = E.stone, DP = E.deep, LM = E.limeH, CR = E.creamH, EA = E.eart
   CP = E.carpet, BZ = E.bronze, FL = E.flame, LS = E.lampstone, CL = E.cloud, MO = E.moon, VG = E.verdigris, HL = E.hall;
 export const BN = Z.bone, DT = Z.dirt, RU = Z.rust, FB = Z.fleshB, RG = Z.rag, RB = Z.ragB, HR = Z.hair, SR = Z.shroud, RT = Z.rot, TB = Z.tabard;
 // freestone in moonlight: one step under the limeH ramp so a pale monument never outshines Straker (the top value only on arrises)
+// madder and wine for cloth (never ENV.carpet, which reads as blood)
+export const CQ = E.carpetPool;
 export const FS = [E.bark[2], E.limeH[0], E.limeH[1], E.limeH[2], E.limeH[3]];
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));

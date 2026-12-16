@@ -3,14 +3,14 @@
 // dark glassy split face (deep / stone 0..3) rippled round its bulb, a 2..3 px conchoidal gleam (stone 5..6) and a broken white cortex rind
 // (bone 1..3) where the nodule's skin curls round the edge; it sits proud of a lime mortar (limeH 1..2). Freestone dressings are limeH 2..3,
 // the top step only on a lit arris. Grave clay and topsoil are dirt / earth; turf grass 1..3; slate iron / stone; oak wood; silvered old oak
-// gambeson; pyre ash bone-pale with a violet cast (fleshB); black cloth bark; the Watch's oxblood (carpet 0..2) only on cloth. One light, the
+// gambeson; pyre ash bone-pale with a violet cast (fleshB); black cloth bark; the Watch's oxblood is wine-dark madder (carpetPool 1..3, never the blood-red carpet ramp) and only on cloth. One light, the
 // MOON, upper right: tops +2, right faces +1, left faces and feet -1, hard bands. Outline ink ENV.earth[0], selective. Texture in 2..4 px
 // clusters placed with intent (where rain runs, where spades cut, where hands wear), never single-pixel noise. Master ramps only.
 import { Img, Shape, render, outline, idx, hash, cylTone, E, Z, lerp } from '../deco/_brush.mjs';
 export { Img, Shape, render, outline, idx, hash, cylTone, E, Z, lerp };
 
 export const DP = E.deep, ST = E.stone, EA = E.earth, GR = E.grass, LF = E.leaf, BK = E.bark, WD = E.wood, I = E.iron, LM = E.limeH,
-  CRM = E.creamH, HL = E.hall, LS = E.lampstone, FS = E.firestone, BZ = E.bronze, CP = E.carpet, FL = E.flame, MS = E.mist, WT = E.water, GD = E.gold;
+  CRM = E.creamH, HL = E.hall, LS = E.lampstone, FS = E.firestone, BZ = E.bronze, CP = E.carpetPool.slice(1), FL = E.flame, MS = E.mist, WT = E.water, GD = E.gold;
 export const BN = Z.bone, DT = Z.dirt, AS = Z.fleshB, RU = Z.rust, GB = Z.gambeson, RB = Z.ragB, SH = Z.shroud;
 export const OL = EA[0];
 export const H = (x, y, s = 0) => hash(x, y, s);

@@ -14,7 +14,7 @@ export const BN = Z.bone, FC = Z.fleshC, GM = Z.gambeson, LT = HP.leather, RB = 
 export const PO = E.pool, GD = E.gold, CU = HP.rust, VG = HP.verdigris, GR = E.grass, SK = E.sky, WA = E.water, HL = E.hall, MI = E.mist;
 // the three dull dyes and spent tan liquor, four values each (darkest, dark, mid, lit) ordered by value so a soak keeps the light:
 // madder (wine to dusky rose), woad (indigo to slate), weld (umber to khaki), liquor (bark brown)
-export const MADDER = [CP[0], CP[1], HL[3], HL[4]], WOAD = [GL[0], PO[1], GL[1], PO[3]], WELD = [GD[0], RB[1], GD[1], RB[2]], LIQUOR = [EA[1], WD[1], WD[2], WD[3]];
+export const MADDER = [CPP[0], CPP[1], CPP[2], CPP[3]],   /* madder is carpetPool: carpet is the blood ramp */ WOAD = [GL[0], PO[1], GL[1], PO[3]], WELD = [GD[0], RB[1], GD[1], RB[2]], LIQUOR = [EA[1], WD[1], WD[2], WD[3]];
 export const MADDER_P = [CPP[0], CPP[1], CPP[2], CPP[3]];   // madder gone violet with alum, where a run meets a lime crust
 // the same dyes long dried into the stone: duller and browner (an old stain under a fresh run)
 export const MADDER_O = [EA[1], HL[2], HL[3], HL[4]], WOAD_O = [DP[1], PO[1], PO[2], PO[3]], WELD_O = [EA[2], RB[0], RB[1], RB[2]], LIQUOR_O = [EA[1], EA[2], WD[2], DT[3]];   // madder gone violet with alum, where a run meets a lime crust

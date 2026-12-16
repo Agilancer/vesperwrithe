@@ -3,7 +3,7 @@
 //  part B, timber:           tnp_loft_gallery | tnp_louvre_balcony | tnp_skein_rack_top | tnp_fleshing_beam | tnp_watch_porch
 //  part C, on chains:        tnp_hoist_cradle | tnp_pit_lid | tnp_drying_pole_rack | tnp_lantern_gantry
 // The walking row is quiet and lit stone, oak, lead or brick; dye only ever soaks the faces under it; nothing points down.
-import { mk, slab, fillR, rc, idx, hash, course, board, endGrain, upright, nail, strap, run, soak, step, jt, LS, ST, WD, EA, IR, LM, HL, DT, BN, MADDER, WOAD, WELD, LIQUOR, GD, CU, OL } from './_plats_kit.mjs';
+import { mk, slab, fillR, rc, idx, hash, course, board, endGrain, upright, nail, bolt, strap, run, soak, step, jt, LS, ST, WD, EA, IR, LM, HL, DT, BN, CPP, MADDER, WOAD, WELD, LIQUOR, GD, CU, OL } from './_plats_kit.mjs';
 
 // which of the two middle patterns a middle tile takes (m is tile 1 of a run of five, a is tile 3)
 const alt = (t) => Math.floor(t / 2) % 2;
@@ -12,6 +12,13 @@ function weep(img, x, y) {
   for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) { if ((i === 0 || i === 5) && (j === 0 || j === 4)) continue;
     const ring = i === 0 || i === 5 || j === 0 || j === 4; img.px(x + i, y + j, ring ? idx(DT, 2.6 + (j === 0 ? 1.2 : 0) + (i === 5 ? 1 : 0) - (i === 0 ? 0.8 : 0) - (j === 4 ? 0.8 : 0)) : EA[0]); }
   img.px(x + 3, y + 1, EA[1]); img.px(x + 4, y + 1, EA[1]); img.px(x + 1, y + 3, idx(DT, 1.2));
+}
+
+// madder out of a weep-pipe: a sheet fanning from the lip (5 to 7 wide, carpetPool 1..3), then splitting into three paler runs
+function fan(img, cx, y0, len) {
+  const D = [CPP[1], CPP[1], CPP[2], CPP[3]];
+  for (let j = 0; j < 3; j++) { const hw = 2.5 + j * 0.5; for (let i = -Math.ceil(hw); i < Math.ceil(hw); i++) if (Math.abs(i + 0.5) <= hw) soak(img, cx + i, y0 + j, D, Math.abs(i + 0.5) < 1.2 ? -1 : 0); }
+  for (const [dx, l, bias] of [[-3, len - 4, 1], [0, len - 3, 0], [2, len - 5, 1]]) for (let j = 3; j < l + 3; j++) { soak(img, cx + dx, y0 + j, D, bias); if (dx === 0 && j < l) soak(img, cx + 1, y0 + j, D, 1); }
 }
 
 export const ITEMS = [
@@ -24,7 +31,7 @@ export const ITEMS = [
                 c: [[[2, 12], [5, 11], [3, 9]], [[0.2, 0], [-0.2, 0.3], [0.3, -0.3]], [null, null, ST]] };
     T((x0, role, t) => { const p = role === 'm' ? P[alt(t)] : P.c, west = role === 'w' || role === 's', east = role === 'e' || role === 's';
       [[6, 5], [11, 6], [17, 5]].forEach(([y, h], c) => course(img, x0, y, h, p[0][c], { R: LS, b: 3.2, tones: p[1][c], Rs: p[2][c] && [p[2][c], null, p[2][c]], west, east, MR: LS, m: 1.2, rough: true, seed: c * 3 + (role === 'm' ? alt(t) : 2) }));
-      if (role === 'c' || role === 's') { run(img, x0 + 8, 15, 7, 6, MADDER, 3); weep(img, x0 + 5, 11); }
+      if (role === 'c' || role === 's') { fan(img, x0 + 8, 14, 8); weep(img, x0 + 5, 9); for (let i = 0; i < 6; i++) img.px(x0 + 5 + i, 13, idx(LM, i === 5 ? 2.4 : i === 0 ? 1.2 : 1.8)); img.px(x0 + 4, 13, idx(LM, 1)); }
       if (role === 'm' && alt(t) === 1) run(img, x0 + 9, 6, 10, 5, WELD, 7);          // an old run from the terrace above, faded
     });
   }),
@@ -58,7 +65,7 @@ export const ITEMS = [
   }),
   // 4. the top of a dye boiler's brick setting: a soldier course on edge for its cap, stretcher bond under, a stone footing; in
   //    the middle the firebox's arched mouth with its iron frame and the embers low in it; soot climbs the brick over the mouth
-  mk('tnp_boiler_setting', "Dye boiler's brick setting, the firebox mouth glowing low", 40, OL, (img, n, W, T) => {
+  mk('tnp_boiler_setting', "Dye boiler's brick setting, embers banked in the firebox", 40, OL, (img, n, W, T) => {
     for (let x = 0; x < W; x++) for (let j = 0; j < 5; j++) { const xi = x % 4, q = hash((x % 16) >> 2, 0, 41); let t = [5.6, 5, 4.6, 4.2, 3.6][j] + (q < 0.3 ? -0.3 : q > 0.75 ? 0.3 : 0);
       if (j > 0 && xi === 0) t = j === 1 ? 3.6 : 3; if (j > 0 && xi === 3 && j < 4) t += 0.5; if (x === 0 && j > 0) t -= 0.8; img.px(x, j, idx(HL, t)); }
     fillR(img, 0, W, 5, [2], HL);
@@ -73,24 +80,22 @@ export const ITEMS = [
       for (let j = 20; j < 34; j++) for (let i = 2; i < 14; i++) img.px(x0 + i, j, i === 2 ? idx(IR, 1.6) : i === 13 ? idx(IR, 3.6) : idx(IR, 2.4));
       for (let i = 3; i < 13; i++) for (let j = 18; j < 20; j++) if (Math.hypot(i - 7.5, (j - 21) * 1.6) < 4.6) img.px(x0 + i, j, idx(IR, 2.4 + (i > 9 ? 0.8 : 0)));
       for (let j = 20; j < 33; j++) for (let i = 3; i < 13; i++) img.px(x0 + i, j, EA[0]);
-      for (const [i, j, c] of [[4, 31, CU[0]], [5, 31, CU[1]], [6, 31, GD[1]], [7, 31, CU[1]], [8, 31, GD[1]], [9, 31, GD[2]], [10, 31, CU[1]], [11, 31, CU[0]],
-        [4, 32, EA[1]], [5, 32, CU[0]], [6, 32, CU[1]], [7, 32, GD[2]], [8, 32, GD[3]], [9, 32, GD[2]], [10, 32, CU[1]], [11, 32, CU[0]], [6, 30, CU[0]], [8, 30, CU[1]], [9, 30, CU[0]], [8, 29, CU[0]]]) img.px(x0 + i, j, c);
+      for (const [i, j, c] of [[4, 32, CU[0]], [5, 32, CU[0]], [6, 32, CU[1]], [7, 32, CU[0]], [8, 32, CU[1]], [9, 32, CU[1]], [10, 32, CU[0]], [11, 32, EA[2]], [6, 31, CU[0]], [8, 31, CU[0]], [9, 31, CU[0]], [5, 31, EA[2]], [10, 31, EA[2]]]) img.px(x0 + i, j, c);   // embers, banked low
       rc(img, x0 + 2, 33, 12, 1, (i) => idx(IR, 3 + (i > 8 ? 0.8 : 0)));
     });
   }),
   // 5. a plank bridge over a dye culvert: the deck boards along their length on a stringer, both carried on stone knees corbelled
-  //    out of the culvert's walls; the knees stained at the foot where the dyed water runs
+  //    out of the culvert's walls, each knee standing on a broad stone footing
   mk('tnp_culvert_bridge', 'Plank bridge on stone knees over a dye culvert', 32, OL, (img, n, W, T) => {
     T((x0, role, t) => { const b = role === 'm' ? (alt(t) ? [6] : [11]) : role === 'c' ? [3] : role === 'w' ? [12] : role === 'e' ? [4] : [];
       board(img, x0, x0 + 16, 0, 4, { b: 3.3, seed: 11 + (role === 'm' ? alt(t) : 2), butts: b, west: role === 'w' || role === 's', east: role === 'e' || role === 's' }); });
     board(img, 0, W, 4, 6, { b: 2.2, seed: 5, west: true, east: true }); fillR(img, 0, W, 4, [1.4], WD);
     T((x0, role) => {
-      if (role === 'c' || role === 'm') { nail(img, x0 + 7, 6, 3.2); return; }
+      if (role === 'c' || role === 'm') { bolt(img, x0 + 7, 6); return; }
       // a knee: three courses stepping out of the wall at the run's end (west knee from x 0, east knee from the east edge)
-      const knee = (east) => [[12, 6], [9, 6], [7, 6], [7, 4]].forEach(([w, h], k) => { const y = 10 + k * 6, xs = east ? x0 + 16 - w : x0;
+      const knee = (east) => [[12, 6], [9, 6], [7, 6], [11, 4]].forEach(([w, h], k) => { const y = 10 + k * 6, xs = east ? x0 + 16 - w : x0;
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const wall = east ? i === w - 1 : i === 0, lip = east ? i === 0 : i === w - 1;
-          img.px(xs + i, y + j, j === h - 1 && k < 3 ? idx(EA, 1) : idx(LS, 3.4 - k * 0.3 + (j === 0 ? 0.8 : 0) + (lip && !east ? 0.7 : 0) + (lip && east ? -0.7 : 0) + (wall && !east ? -0.6 : 0))); }
-        if (k >= 2) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (j + k * 6 > 15) soak(img, xs + i, y + j, WOAD, j === h - 1 ? -1 : 0); });
+          img.px(xs + i, y + j, j === h - 1 ? idx(EA, 1) : idx(LS, (k === 3 ? 2.6 : 3.4 - k * 0.3) + (j === 0 ? 0.8 : 0) + (lip && !east ? 0.7 : 0) + (lip && east ? -0.7 : 0) + (wall && !east ? -0.6 : 0) + (k === 3 && (i + (east ? 1 : 0)) % 5 === 4 && j > 0 ? -1 : 0))); } });
       if (role === 'w' || role === 's') knee(false); if (role === 'e' || role === 's') knee(true);
     });
   }),

@@ -35,18 +35,24 @@ const hidePole = () => { const W = 72, Hh = 68, py = 24;
   }); };
 
 // ------------------------------------------------------------ sc_skein_pole
-// a dyer's stick slung on two chains from ceiling eyes; open skeins of madder wool just lifted from the bath hang over it, heavy with liquor,
-// each with its lea tie of undyed thread showing pale, the deepest still running at the foot
+// a dyer's stick slung on two chains from ceiling eyes; twisted hanks of madder wool just lifted from the bath hang over it, each tied with
+// undyed thread right under the stick, twisted in two tones of a dull plum madder (never the red of blood), a hank of weld among them; each
+// folded end a blunt loop, a bead of liquor swelling under two of them
 const skeinPoleC = () => mk(66, 54, (img) => {
   for (const x of [7, 58]) { ceilEye(img, x); chain(img, x, 9, 19, { s: 5, sp: 3 }); }
   pole(img, 2, 20, 63, 20, 3, EA, 3, { grain: true, seed: 3 }); img.px(2, 19, EA[3]); img.px(2, 20, EA[2]); img.px(2, 21, EA[1]);
   for (const x of [7, 58]) { for (let j = 18; j < 23; j++) { img.px(x - 1, j, I[2]); img.px(x + 1, j, I[3]); } img.px(x, 18, I[4]); img.px(x, 22, I[1]); }
-  [[12, 28, 1, 0.6, 2, CP], [22, 31, 1, -1, 0, CP], [32, 25, 4, 0.8, 3, HL], [42, 30, 1, 1.2, 0, CP], [52, 27, 0, -0.8, 2, CP]].forEach(([x, len, b, sw, dl, R], k) => {
-    skein(img, x, 22, len, 6, R, b, { seed: k + 3, sway: sw, gap: 2, T: GB, tb: 1 }); const CP_ = R;
-    // the fold over the stick: the front of the skein crosses in front of the pole, its round shoulder lit, so it hangs OVER it, not from it
-    for (let yy = 18; yy <= 21; yy++) for (let i = -3; i <= 2; i++) { if (yy === 18 && (i === -3 || i === 2)) continue; const u = (i + 3.5) / 6;
-      const t = b + (yy === 18 ? 1 : 0) + (u > 0.7 ? 1 : u < 0.25 ? -1 : 0) + (H(i + 7, yy, k + 3) > 0.78 ? -1 : 0); img.px(x + i, yy, idx(R, cl(t, b - 1, b + 1))); }
-    if (dl) { const X = x + Math.round(sw), Y = 22 + len; img.px(X, Y, CP_[b + 1]); img.px(X - 1, Y, CP_[b]); img.px(X, Y + 1, CP_[b]); if (dl > 2) { img.px(X, Y + 3, CP_[b + 1]); img.px(X, Y + 4, CP_[b]); } } });
+  const lots = [[14, CPP, 1, 26, 0.5, 3, 1], [23, CPP, 1, 29, -0.5, 3, 0], [32, RB, 2, 24, 0.7, 4, 0], [41, CPP, 1, 28, 0.2, 3, 1], [50, CPP, 1, 25, -0.6, 3, 0]];
+  lots.forEach(([x, R, b, len, sw, mx, bead], k) => { hank(img, x, 22, len, 6, R, b, { per: 6, seed: k + 5, sway: sw, max: mx });
+    // madder keeps to carpetPool 1..3: the twist in two tones (1 and 2), its lit edge 3, nothing in the near-black of the ramp's foot
+    if (R === CPP) for (let y = 18; y < 24 + len; y++) for (let i = -5; i <= 5; i++) if (img.get(x + i, y) === CPP[0]) img.px(x + i, y, CPP[1]);
+    // the tie at the stick: undyed thread wound twice round both legs, just under the pole
+    for (let i = -3; i < 3; i++) { img.px(x + i, 23, idx(GB, i > 0 ? 2 : 1)); img.px(x + i, 24, idx(R, Math.max(1, b - 1))); }
+    // the blunt folded end: the hank's foot squared off and turned back on itself as a loop, a dark eye in it, lit on its right shoulder
+    const X = x + Math.round(sw), Y = 22 + len, lo = Math.max(1, b - 1); for (let j = -4; j <= 0; j++) { const hw = j === 0 ? 1 : 2;
+      for (let i = -hw - 1; i <= hw; i++) img.px(X + i, Y + j, idx(R, cl(b + (i >= hw - 1 && j < -1 ? 1 : 0) + (i <= -hw ? -1 : 0) + (j === 0 ? -1 : 0), lo, mx))); }
+    img.px(X - 1, Y - 2, R === CPP ? EA[1] : idx(R, b - 2)); img.px(X, Y - 2, R === CPP ? EA[1] : idx(R, b - 2)); img.px(X - 1, Y - 3, idx(R, lo));
+    if (bead) { img.px(X, Y + 1, idx(R, Math.max(1, b - 1))); img.px(X + 1, Y + 1, idx(R, b + 1)); } });
   return []; });
 
 // ------------------------------------------------------------ sc_gin_wheel
@@ -154,7 +160,7 @@ const ladleRack = () => mk(62, 66, (img) => {
 
 export const ITEMS = [
   item('sc_hide_pole', 'Hides drying over a heavy oak pole slung level on two ropes from ceiling hooks, lashed at the ends: a bark-tanned hide, a brown hide with the hair on and a limed pelt still dripping, each folded over with its back half hanging longer', 'ceil', hidePole),
-  item('sc_skein_pole', 'Open skeins of madder wool just lifted from the bath, hung heavy over a dyer\'s stick slung on two chains from ceiling eyes; pale lea ties where the dye did not take, the deepest still running', 'ceil', skeinPoleC),
+  item('sc_skein_pole', 'Twisted hanks of madder wool just lifted from the bath, a dull plum in two tones, with one of weld yellow, hung over a dyer\'s stick slung on two chains from ceiling eyes; each tied with undyed thread under the stick, its folded end a blunt loop with a bead of liquor', 'ceil', skeinPoleC),
   item('sc_gin_wheel', 'The hide hoist: a spoked iron gin wheel turning in its fork under a ceiling plate and swivel, the fall over it to a three-pronged hide hook on a ring, the other part\'s tail hitched up in a coil', 'ceil', ginWheel),
   item('sc_watch_lantern', 'The Lantern Watch\'s hanging lantern on a chain and S-hook from a ceiling eye: a hexagonal lantern with an oxblood dome under a pierced crown, three horn faces, black posts, a burning font, a turned finial (flames)', 'ceil', watchLanternC),
   item('sc_bark_bundle', 'A sheaf of oak-bark strips hung up to dry from a ceiling hook: gathered and lashed at the head, bound lower with a twisted withy, the ends fanning; grey furrowed rind with lichen, tan inner bark where a strip has turned', 'ceil', barkBundle),

@@ -2,7 +2,7 @@
 // a ceiling under the masonry, the mock its top: so each is a 128 x 32 band repeated four times down the torus (identical bands),
 // its foot (rows 24..31) the edge that faces the room.
 //  tn_ceil_loft_hides | tn_ceil_skein_poles | tn_ceil_louvre_roof | tn_ceil_steam_vault | tn_ceil_watch_beams
-import { Img, P, G, idx, hash, lift, soak, mkI, rect, line, fit, cellMap, cid, cset, paintCells, rubbleMap, stud, skein, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CP, GL, PO, GD, HL, SK, DP, MI } from './_surfaces_kit.mjs';
+import { Img, P, G, idx, hash, lift, soak, mkI, rect, line, fit, cellMap, cid, cset, paintCells, rubbleMap, stud, skein, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CP, CPP, GL, PO, GD, HL, SK, DP, MI } from './_surfaces_kit.mjs';
 
 const W = 128, B = 32;
 // paint one band with f(band) and stack it four times
@@ -46,7 +46,7 @@ export const ITEMS = [
       for (let x = 0; x < W; x++) for (let j = 0; j < 7; j++) Pb(b, x, 4 + j, idx(WD, [3, 2.6, 2.4, 2.2, 2, 1.6, 1][j] + (hash(Math.floor(x / 9), j, 3) < 0.15 && j > 0 && j < 6 ? -0.6 : 0)));   // the purlin
       for (const hx of [10, 74]) { for (let j = 11; j < 17; j++) { Pb(b, hx, j, idx(IR, 1.6)); Pb(b, hx + 1, j, idx(IR, 2.8)); } Pb(b, hx - 1, 11, idx(IR, 2)); Pb(b, hx + 2, 11, idx(IR, 2)); }
       for (let x = 0; x < W; x++) for (let j = 0; j < 3; j++) Pb(b, x, 16 + j, idx(WD, [3, 2.2, 1.2][j]));                                      // the pole
-      const D = [[CP[0], CP[1], HL[4]], [GL[0], GL[1], PO[3]], [GD[0], RB[2], RB[3]], [GM[0], GM[1], GM[2]], [HL[2], HL[3], HL[4]]];
+      const D = [[CPP[1], CPP[2], CPP[3]], [GL[0], GL[1], PO[3]], [GD[0], RB[2], RB[3]], [GM[0], GM[1], GM[2]], [HL[2], HL[3], HL[4]]];
       let x = 14, bi = 0;
       while (x < W - 8) { const n = 4 + Math.floor(hash(x, 1, 4) * 3), d = D[bi % D.length];
         for (let k = 0; k < n && x < W - 6; k++) { if (x >= 70 && x <= 76) { x = 78; } const w = 5, len = 11 + Math.floor(hash(x, 2, 4) * 4);

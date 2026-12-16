@@ -326,9 +326,10 @@ export function pyreHouse(T, x0, yb, o = {}) { const w = o.w ?? 230, h = o.h ?? 
     soot(T, ax, tf(ax) - 4, aw * 1.15, 44, ax); // the soot lick over the mouth
     for (let y = tf(ax) - 5; y < yb; y++) for (let x = Math.round(ax - hw - 5); x < ax + hw + 5; x++) { const r = Math.hypot(x + 0.5 - ax, Math.max(0, ys - y) * hw / (hw * 0.55)); if (y < ys && r > hw + 5) continue; if (y >= ys && Math.abs(x + 0.5 - ax) > hw + 5) continue; const inA = y >= tf(x) && Math.abs(x + 0.5 - ax) < hw; if (inA) continue;
       const ang = Math.atan2(ys - y, x + 0.5 - ax), seam = y < ys && Math.abs(ang * 6 / Math.PI - Math.round(ang * 6 / Math.PI)) < 0.08; T.px(x, y, seam ? Dp[1] : at(Hl, 2.4 + (x > ax + hw ? 0.6 : 0))); }
-    for (let y = tf(ax); y < yb; y++) for (let x = Math.round(ax - hw); x < ax + hw; x++) { if (y < tf(x)) continue; const q = (yb - y) / ah; T.px(x, y, q < 0.22 && lt ? at(Hl, 1.6 - q * 3) : at(Dp, q > 0.6 ? 0 : 0.6)); }
-    T.rect(Math.round(ax - hw), yb - 7, aw, 2, Ir[2]); for (let x = Math.round(ax - hw) + 2; x < ax + hw - 1; x += 4) T.rect(x, yb - 5, 2, 5, Ir[1]); // the grate bars
-    if (lt) { T.rect(Math.round(ax) - 6, yb - 9, 3, 2, Fl[0]); T.rect(Math.round(ax) + 2, yb - 10, 4, 2, Fl[1]); T.rect(Math.round(ax) - 1, yb - 9, 2, 2, Cp[2]); T.flames.push([Math.round(ax), yb - 10]); } }
+    for (let y = tf(ax); y < yb; y++) for (let x = Math.round(ax - hw); x < ax + hw; x++) { if (y < tf(x)) continue; const q = (yb - y) / ah; T.px(x, y, q > 0.3 && q < 0.48 && lt ? at(Hl, 1.8 - (q - 0.3) * 5) : at(Dp, q > 0.6 ? 0 : 0.6)); }
+    brick(T, Math.round(ax - hw) - 2, yb - 14, Math.round(ax + hw) + 2, yb, { ref: yb, b: 2.2 }); T.hline(Math.round(ax - hw) - 2, Math.round(ax + hw) + 1, yb - 14, Hl[4]); // the raised hearth sill
+    T.rect(Math.round(ax - hw), yb - 18, aw, 2, Ir[2]); for (let x = Math.round(ax - hw) + 2; x < ax + hw - 1; x += 4) T.rect(x, yb - 16, 2, 2, Ir[1]); // the grate bars on the sill
+    if (lt) { T.rect(Math.round(ax) - 6, yb - 20, 3, 2, Fl[0]); T.rect(Math.round(ax) + 2, yb - 21, 4, 2, Fl[1]); T.rect(Math.round(ax) - 1, yb - 20, 2, 2, Fl[2]); T.flames.push([Math.round(ax), yb - 21]); } }
   const dx = o.door ?? x1 - 60; const dr = doorway(T, dx, yb, { kind: 'round', rise: 10, vw: 6, R: Hl, b: 2.4, vn: 9 }); return { x1, yE, cy, cxs, door: dr }; }
 
 // a grave-robbers' WATCH TOWER: a small ROUND flint tower (shaded as a drum), a doorway 72 x 42, a string course, an upper window looking over the rows (a dim Watch light),
@@ -368,6 +369,7 @@ export function columbarium(T, x0, x1, yb, o = {}) { const tiers = o.tiers ?? 4,
       if (kk < 0.22) { for (let y = ny; y < ny + nh; y++) for (let x = nx; x < nx + nw; x++) T.px(x, y, at(Ir, 1.8 + (y === ny ? 1 : 0) + (x === nx + nw - 1 ? 0.6 : 0) + ((y - ny) % 3 === 2 && x > nx + 2 && x < nx + nw - 3 && hash(x >> 1, y, sd) > 0.3 ? -1 : 0))); T.rect(nx + 1, ny + 1, 1, 1, Ir[3]); T.rect(nx + nw - 2, ny + nh - 2, 1, 1, Ir[3]); } // a sealed slate plate with lettering
       else { darkIn(T, nx, ny, nx + nw, ny + nh); if (kk < 0.88) urn(T, nx + nw / 2, ny + nh, Math.floor(hash(c, r + k * 5, sd + 3) * 4)); } } }
   for (let k = 0; k <= bays; k++) { const px = Math.round(x0 + k * bwid); for (let y = top; y < yb - base; y++) for (let i = 0; i < pil; i++) T.px(px + i, y, at(Lm, 1.3 + (i === pil - 1 ? 0.9 : i === 0 ? -0.7 : 0) + (i === 3 || i === 6 ? -0.6 : 0))); T.rect(px - 1, yb - base - 6, pil + 2, 3, Lm[2]); T.rect(px - 1, top + 2, pil + 2, 3, Lm[2]); }
+  for (let k = 0; k < Math.round((x1 - x0) / 24); k++) { const sx = x0 + 4 + Math.floor(hash(k, 1, sd) * (x1 - x0 - 8)), len = 10 + Math.floor(hash(k, 2, sd) * 26); for (let j = 0; j < len; j++) for (let i = 0; i < 2; i++) { const c = T.get(sx + i, top + j); if (c >>> 24 && WH.get(c)?.[0] === Lm) T.px(sx + i, top + j, lit(c, -1)); } }
   band(T, x0 - 3, x1 + 3, top - 4, 4, { b: 1.6 }); for (let x = x0 - 2; x < x1 + 2; x += 6) T.rect(x, top - 7, 3, 3, at(Lm, 1.5 + (x % 12 === 0 ? 0.5 : 0))); band(T, x0 - 5, x1 + 5, top - 10, 3, { b: 1.7 });
   slates(T, x0 - 6, x1 + 6, top - (o.pent ?? 22), top - 10, { seed: sd + 2, moss: true }); return { top }; }
 
@@ -447,6 +449,25 @@ export function charnel(T, cx, yb, o = {}) { const w = o.w ?? 150, h = o.h ?? 16
   gable(T, x0 - 3, x1 + 3, yE, Math.round(w * 0.45), { finial: 'cross', seed: sd + 1 });
   flush(T, x0, yb - 80, x1, yb - 72, { sz: 4, ref: yb - 72 }); band(T, x0 - 1, x1 + 1, yb - 82, 2, { b: 1.5 });
   doorway(T, cx, yb, { kind: 'tudor' }); for (const gx of [x0 + 20, x1 - 20]) { sqWin(T, gx, yb - 24, 18, 12, {}); }
-  const wy = yE + 18; for (const s of [-1, 1]) lancet(T, cx + s * 11, wy, 14, 54, { lit: o.lit && s > 0, dim: true, hood: false }); const hf = archTop('pointed', cx, 26, wy + 26, { k: 0.75 }); for (let x = Math.round(cx) - 26; x < cx + 26; x++) { const y = hf(x); T.px(x, y, Lm[3]); T.px(x, y + 1, Lm[0]); }
+  const wh = o.wh ?? 54, wy = yb - 100 - wh; for (const s of [-1, 1]) lancet(T, cx + s * 11, wy, 14, wh, { lit: o.lit && s > 0, dim: true, hood: false }); const hf = archTop('pointed', cx, 26, wy + 26, { k: 0.75 }); for (let x = Math.round(cx) - 26; x < cx + 26; x++) { const y = hf(x); T.px(x, y, Lm[3]); T.px(x, y + 1, Lm[0]); }
   buttress(T, x0 + 4, yE + 24, yb, { w: 12, stages: 2, seed: sd + 2 }); buttress(T, x1 - 4, yE + 24, yb, { w: 12, stages: 2, seed: sd + 3 });
   return { x0, x1, yE }; }
+
+// an Irish (fastigiate) yew: a tall upright column of sprays, rounded crown, lit on the moon side
+export function yewCol(T, cx, yb, h, w, o = {}) { const sd = o.seed ?? cx, top = yb - h, prof = (q) => q < 0.12 ? Math.sqrt(q / 0.12) * 0.8 : q < 0.7 ? 0.8 + (q - 0.12) * 0.35 : 1 - (q - 0.7) * 0.7;
+  for (let y = top + 4; y < yb - 6; y++) { const q = (y - top) / h, hw = w / 2 * prof(q) - 2; for (let x = Math.round(cx - hw); x < cx + hw; x++) T.px(x, y, Lf[0]); }
+  for (let i = 0; i < Math.round(h * w / 70); i++) { const q = 0.04 + hash(i, 1, sd) * 0.88, hw = w / 2 * prof(q), u = (hash(i, 2, sd) * 2 - 1) * 0.85, sx = cx + u * hw, sy = top + q * h;
+    spray(T, sx, sy, 4 + hash(i, 3, sd) * 4, 3 + hash(i, 4, sd) * 3, { seed: sd + i, b: 1.3 + (u > 0.3 ? 0.6 : u < -0.4 ? -0.4 : 0) - q * 0.4 }); }
+  for (let y = yb - 8; y < yb; y++) for (let x = Math.round(cx - 3); x < cx + 3; x++) T.px(x, y, at(YB, 2.5 + (x > cx ? 1 : -0.5))); }
+// the LYCH-GATE end-on, as a far view from inside the yards (the same build as `lychgate`: oak posts on pads, curved tudor braces, stone slates, finials): the passage
+// through it is dark, at least 60 x 40
+export function lychEnd(T, cx, yb, o = {}) { const w = o.w ?? 58, pw = 7, x0 = Math.round(cx - w / 2), x1 = x0 + w, tb = yb - (o.tb ?? 92), rise = o.rise ?? 40;
+  const oak = (x, y, ww, hh, vert) => { for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) T.px(x + i, y + j, at(Wd, 2 + (vert ? (i === ww - 1 ? 1 : i === 0 ? -0.8 : 0) : (j === 0 ? 1 : j === hh - 1 ? -0.9 : 0)))); };
+  darkIn(T, x0 + pw, tb, x1 - pw, yb); for (const px of [x0, x1 - pw]) { oak(px, tb, pw, yb - tb - 5, true); ashlar(T, px - 2, yb - 5, px + pw + 2, yb, { ch: 5, bw: pw + 4, b: 1.1 }); }
+  const acx = cx, hw = w / 2 - pw, ys = tb + 30, tf = archTop('tudor', acx, hw, ys, { rise: 20 }); for (let x = x0 + pw; x < x1 - pw; x++) { const y = tf(x); for (let j = 0; j < 5; j++) T.px(x, y - j, at(Wd, j === 0 ? 0.6 : j === 4 ? 2.8 : 2)); for (let y2 = tb + 7; y2 < y - 4; y2++) T.px(x, y2, at(Wd, 1)); }
+  oak(x0 - 5, tb, w + 10, 7, false); gable(T, x0 - 12, x1 + 12, tb, rise, { cope: 2, fill: (a, b, c, d, m) => slates(T, a, b, c, d + 1, { mask: m, ridge: false, eave: false, seed: 13, moss: true }) });
+  for (let x = x0 - 12; x < x1 + 12; x++) { const ye = tb - rise + Math.abs(x + 0.5 - cx) / ((w + 24) / 2) * rise; T.px(x, Math.round(ye) - 3, Wd[3]); T.px(x, Math.round(ye) - 2, Wd[2]); T.px(x, Math.round(ye) - 1, Wd[1]); }
+  T.rect(Math.round(cx) - 1, tb - rise - 14, 3, 12, at(Wd, 2)); T.rect(Math.round(cx) - 2, tb - rise - 16, 5, 3, Wd[3]); T.doors.push({ cx, yb, w: w - 2 * pw, h: yb - tf(cx), x0: x0 + pw, x1: x1 - pw, y0: tf(cx) }); return { tb }; }
+// a flight of stone steps up a retaining wall, side-on: treads `run` deep, risers `rise` high, from (x0, yb) up to the top at yTop (dir +1 climbs to the right)
+export function flight(T, x0, yb, yTop, o = {}) { const rise = o.rise ?? 7, run = o.run ?? 9, n = Math.ceil((yb - yTop) / rise), dir = o.dir ?? 1;
+  for (let i = 0; i < n; i++) { const y = yb - (i + 1) * rise, xs = x0 + dir * i * run; for (let k = 0; k < run + 2; k++) { const x = dir > 0 ? xs + k : xs - k; for (let yy = Math.max(yTop, y); yy < yb; yy++) T.px(x, yy, yy === Math.max(yTop, y) ? Lm[2] : yy === Math.max(yTop, y) + 1 ? Lm[1] : at(Lm, (yy - y) % rise === rise - 1 ? 0 : 1)); } } }

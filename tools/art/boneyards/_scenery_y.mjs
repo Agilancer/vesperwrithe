@@ -2,13 +2,13 @@
 // The Watch's pierced lantern, the lych bell on its beam, the sexton's lowering webs, rue and rosemary drying, a funeral pall, a yew bough out of the
 // canopy, the Ashwardens' fire-pot. Every hung thing hangs from an eye, a hook or a bolted strap at the top row.
 import { mk, item, over, Shape, render, block, bar, bolt, rustRun, rustSpot, ring, link, chain, ceilEye, hook, nail, path, rope, twine, pole, board, letters,
-  yew, shade, step, folds, H, idx, cl, OL, FS, ST, DP, LM, CR, EA, GR, LF, WD, BK, I, CP, BZ, FL, LS, CL, MO, VG, HL, BN, DT, RU, FB, RG, RB, HR, SR, RT, HP } from './_scenery_kit2.mjs';
+  yew, shade, step, folds, H, idx, cl, OL, FS, ST, DP, LM, CR, EA, GR, LF, WD, BK, I, CP, CQ, BZ, FL, LS, CL, MO, VG, HL, BN, DT, RU, FB, RG, RB, HR, SR, RT, HP } from './_scenery_kit2.mjs';
 const turned = (img, cx, prof, R, b, o = {}) => { const sh = new Shape(img.w, img.h); sh.turn(cx, prof, 1); render(img, sh, { 1: { R, b, mode: 'cyl', hi: o.hi ?? 1, lo: o.lo ?? 1 } }); };
 // a small ceiling plate with a forged hook under it at x (opening right), returns the y of the hook's bowl
 const ceilHook = (img, x) => { block(img, x - 3, 0, 7, 2, I, 2, { hi: 1 }); bolt(img, x - 2, 0, I, 3); hook(img, x, 2, 2); return 7; };
 
 // ------------------------------------------------------------ sc_watch_lantern
-// a ceiling eye and a chain; the Watch's oxblood rag knotted on the lantern's ring; a pierced-iron drum lantern: finial, conical roof with vent slots,
+// a ceiling eye and a chain; the Watch's madder rag knotted on the lantern's ring; a pierced-iron drum lantern: finial, conical roof with vent slots,
 // a rim, the drum pierced in staggered slits that let the light out, a horn door glowing round the flame, a dished base and a drip knob
 const watchLanternHung = () => mk(24, 74, (img) => { const cx = 12;
   ceilEye(img, cx); chain(img, cx, 10, 38, { s: 6 });
@@ -28,7 +28,7 @@ const watchLanternHung = () => mk(24, 74, (img) => { const cx = 12;
   for (let x = cx - 8; x < cx + 8; x++) { img.px(x, 67, I[x > cx + 3 ? 4 : 3]); img.px(x, 68, I[1]); }
   for (let x = cx - 5; x < cx + 5; x++) img.px(x, 69, x > cx + 1 ? I[3] : I[2]); for (let x = cx - 1; x < cx + 1; x++) { img.px(x, 70, I[x >= cx ? 3 : 2]); img.px(x, 71, I[2]); }
   // the Watch's rag on the ring: a knot and two ends lying down the roof
-  block(img, cx + 1, 40, 3, 3, CP, 1, { hi: 1 }); rope(img, [[cx + 3, 43], [cx + 4.5, 46], [cx + 5.5, 49]], { w: 2, R: CP, b: 1, lay: 99 }); rope(img, [[cx + 2, 43], [cx + 2.5, 45.5]], { w: 2, R: CP, b: 0, lay: 99 });
+  block(img, cx + 1, 40, 3, 3, CQ, 2, { hi: 1 }); rope(img, [[cx + 3, 43], [cx + 4.5, 46], [cx + 5.5, 49]], { w: 2, R: CQ, b: 2, lay: 99 }); rope(img, [[cx + 2, 43], [cx + 2.5, 45.5]], { w: 2, R: CQ, b: 1, lay: 99 });
   rustSpot(img, cx - 6, 63);
   return [[cx, 60]]; });
 
@@ -169,7 +169,7 @@ const emberPot = () => mk(30, 68, (img) => { const cx = 14;
   return [[cx, 48]]; });
 
 export const ITEMS = [
-  item('sc_watch_lantern', 'The Lantern Watch\'s hung lantern: a pierced-iron drum lantern with a conical roof on a chain from a ceiling eye, light through its slits, a horn door glowing round the flame, the Watch\'s oxblood rag on its ring (flames)', 'ceil', watchLanternHung),
+  item('sc_watch_lantern', 'The Lantern Watch\'s hung lantern: a pierced-iron drum lantern with a conical roof on a chain from a ceiling eye, light through its slits, a horn door glowing round the flame, the Watch\'s madder rag on its ring (flames)', 'ceil', watchLanternHung),
   item('sc_bell_beam', 'A lych bell on its beam: an oak bell-beam strapped to the vault, hangers and bearings, an oak headstock, a cast bronze bell with an inscription band and verdigris, the clapper, a lever and the bell rope to a whipped tail', 'ceil', bellBeam),
   item('sc_lowering_webs', 'The sexton\'s lowering webs on an S-hook from a ceiling eye: canvas webs folded in a hank of long loops with their oak toggles, a coil of lowering rope in front, clay dried on the bights', 'ceil', loweringWebs),
   item('sc_herb_bunches', 'Rue and rosemary drying: a lath slung on two cords from ceiling hooks, five bunches hung head down by twine, each tapering to one tail: silver-green rosemary, blue-green rue with dry yellow heads', 'ceil', herbBunches),

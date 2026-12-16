@@ -32,19 +32,18 @@ export const ITEMS = [
     T((x0) => nail(img, x0 + 7, 7, 3.2));
     eyes(img, W, 1);
   }), chain },
-  // 13. a drying rack let down on chains: a squared top rail, iron stirrups under it carrying a round pole, and over the pole
-  //     sides of leather and undyed cloth folded to dry, their cut edges straight
-  { ...mk('tnp_drying_pole_rack', 'Drying rack on chains: leather sides and cloth over a pole', 22, OL, (img, n, W, T) => {
+  // 13. a drying rack let down on chains: a squared top rail, iron stirrups under it carrying a round pole, and over the pole whole
+  //     hides folded to dry (tanned and undyed), hanging as long flat tongues, their cut edges straight, the corners eased
+  { ...mk('tnp_drying_pole_rack', 'Drying rack on chains: hides folded over a pole', 34, OL, (img, n, W, T) => {
     board(img, 0, W, 0, 4, { b: 3.2, seed: 23, west: true, east: true });
-    T((x0, role, t) => {
-      for (const sx of [2, 12]) { for (let y = 4; y < 11; y++) { img.px(x0 + sx, y, idx(IR, 1.6)); img.px(x0 + sx + 1, y, idx(IR, 3.2)); } }
-      const what = role === 'm' ? (alt(t) ? 'cloth' : 'leather') : role === 'c' ? 'leather' : role === 's' ? 'cloth' : null;
-      if (what) { const [R, b] = what === 'leather' ? [LT, 2.6] : [GM, 1.8];
-        for (let i = 1; i < 15; i++) { const L = 10 - (i === 1 || i === 14 ? 1 : 0) - (hash(Math.floor(i / 3), 2, t + 3) < 0.35 ? 1 : 0);
-          for (let j = 0; j < L; j++) img.px(x0 + i, 9 + j, idx(R, b + (j === 0 ? 0.9 : 0) + (i === 14 ? 0.6 : i === 1 ? -0.6 : 0) - (j === L - 1 ? 0.9 : 0) - ((i === 5 || i === 10) && j > 2 && j < L - 1 ? 0.7 : 0) + ((i === 6 || i === 11) && j > 2 && j < L - 1 ? 0.3 : 0))); } }
-    });
-    // the pole, round, in front of the stirrups' feet
-    for (let x = 0; x < W; x++) [3.4, 2.6, 1.4].forEach((t, j) => img.px(x, 8 + j, idx(WD, t + (x === 0 ? -0.6 : 0))));
+    T((x0, role, t) => { for (const sx of [2, 12]) { for (let y = 4; y < 9; y++) { img.px(x0 + sx, y, idx(IR, 1.6)); img.px(x0 + sx + 1, y, idx(IR, 3.2)); } } });
+    // the hides: one to a tile, 15 wide, 21 to 25 long, alternately tanned (fleshC) and undyed (gambeson), each fold lit over the pole
+    T((x0, role, t) => { const tan = role === 'm' ? !alt(t) : role !== 'c', R = tan ? FC : GM, b = tan ? 2.2 : 1.8, len = role === 'm' ? (alt(t) ? 22 : 25) : role === 'c' ? 24 : role === 'w' ? 21 : role === 'e' ? 23 : 24;
+      for (let i = 0; i < 15; i++) { const L = len - (i === 0 || i === 14 ? 1 : 0) - (hash(Math.floor((i + t) / 4), 2, t + 3) < 0.4 ? 1 : 0);
+        for (let j = 0; j < L; j++) { let v = b + (j === 0 ? 1 : j === 1 ? 0.5 : j === 3 ? -0.6 : 0) + (i === 14 ? 0.6 : i === 0 ? -0.6 : 0) - (j === L - 1 ? 0.9 : 0);
+          if (j > 4 && j < L - 1 && (i === 4 || i === 10)) v -= 0.6; if (j > 4 && j < L - 1 && (i === 5 || i === 11)) v += 0.3; img.px(x0 + i, 9 + j, idx(R, v)); } } });
+    // the pole, round, the hides folded over it
+    for (let x = 0; x < W; x++) [3.4, 2.6, 1.4].forEach((tt, j) => img.px(x, 8 + j, idx(WD, tt + (x === 0 ? -0.6 : 0))));
     eyes(img, W, 1);
   }), chain },
   // 14. a Lantern Watch gantry: a tarred plank walk with an oxblood edge on an iron truss of flats, a lattice of Vs between its
