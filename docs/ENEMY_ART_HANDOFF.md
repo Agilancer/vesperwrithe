@@ -624,3 +624,61 @@ node tools/check_enemy_art.mjs d9a9f130 duellistduke charnelknight lich
 
 The check covers 19 clips, 102 timeline entries and 398 unchanged frame keys. Next set: the Glacier Knight, the
 Barnacle Knight and the Hell Knight, through `bakePlatedAs` in their own families.
+
+## The elements' knights · set 8 · Glacier Knight, Barnacle Knight, Hell Knight · 16 December 2026
+
+`_glacialknight.mjs`, `_barnacleknight.mjs` and `_hellknight.mjs` are the first plate-rig kinds in the elements'
+families (frost, deep, demons), through `bakePlatedAs`: each clip gives that family's own form (`hit` as a list of
+frames, one `box`, `at` points) in its `meta`. A plated kind that still throws the family's own missile keeps a
+shots-only stub in its place (`unplated`), so the Hell Knight's wave of fire bakes pixel for pixel as it did. A kind's
+finishing-pass setting rides on its own `extra` (`meta.kinds[id]._polish`), which `bakePlatedAs` now keeps. The review
+sheets (`tools/foe_sheets.mjs`) read the elements' clip form and a `move` clip for the walk, and name the Phobos form's
+events.
+
+- Glacier Knight: plate glazed in pale ice a step short of white, a frozen surcoat hung with icicles, a square great
+  helm with rime on the crown, a breath ridge and one sight, a violet crystal boss inside the cheek; a kite shield of
+  dark clear ice and a rimed lance with a crystal head. He gathers behind the shield to brace, thrusts with one streak
+  laid off the shaft, and charges in a skater's lunge kicking up snow. To die he freezes white, the ice bursts off,
+  the shield breaks in three and the bare plate topples like a statue, the helm flying ahead to lie on its side.
+- Barnacle Knight: a drowned knight in blue-grey iron, verdigris and slime only in the hollows and the lower legs,
+  barnacle cones with dark mouths clustered toward the back, weed at the nape, belt and skirt, one yellow-green
+  fish-eye in a bucket helm's slit. He hauls his anchor across, heaves it overhead and brings it down crown first, a
+  smear swept round his shoulder. To die the water pours straight down out of the visor, the gorget and the elbows
+  and he sinks into his pool, the helm last.
+- Hell Knight: black plate read by its cool lit edges and ink seams, coals glowing in the gorget, elbows, waist and
+  knees, a furnace helm with three slits and a ribbed ram's horn curling low, a greatsword with a red-hot edge. The
+  sword goes up behind the helm and comes over in one ember smear to bite the floor where his wave of fire runs on.
+  He does not give ground when hurt. To die the coals gutter, the plate sinks into a heap of cooling ash under a
+  wavering wisp of smoke and the helm tumbles off in front.
+
+What the reviews taught, beyond set 7:
+
+- Black plate reads by its edges, not by its glow: a 1–2 px cool lit edge on every upper-front plane, an ink gorget
+  gap and an ink seam round the arm. Put the heat in the joints so it parts the pieces too.
+- Paint a fouled knight's metal first; the sea, the slime and the weed go in the hollows. A figure that is all green
+  on its lit planes is a fish-man.
+- A crystal or a fin standing off the back of a helm at sight height is an ear. Keep it inside the outline.
+- A heavy weapon that falls 70 px between two frames needs a smear swept about the shoulder through both positions;
+  a fan about the fists shades only the corner ahead of them.
+- The finishing pass lifts a kind's lightest tone a step. A kind painted short of white, or meant dark, opts out.
+- Water out of a visor falls; an arc reads as vomiting.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on all three (the Glacier's fin read as an ear, the
+Barnacle as a fish-man, the Hell Knight's plate as one dark mass) and the animation critic approved the Glacier and
+the Hell Knight and asked for a revision on the Barnacle (a hit-frame smear that did not read, a 180° flip into the
+tell); round 2 both approved all three.
+
+Known open items, the critics' optional polish: the Glacier Knight is still a little brighter than the hero (ice; the
+greaves and shield face could go a step down) and pops from charge to idle (no frame for it in the contract); the
+Barnacle Knight's anchor ring and stock sit at chin and chest height in the plate's own grey, a tangle at 1x (lower
+it 3–4 px, a step darker), and the cones at the front of his crown can read as two spikes; the Hell Knight's horn is
+a closed round coil that can read as an earmuff at 1x (open the tip forward and down, notch the ridge), his upper body
+is busy with stacked plate lines, and the near arm hides the waist coal at idle. Live review was each spawned next to
+the hero on desktop and phone size; the roster reports frost 11, deep 12 and demons 10 moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 632ef966 glacialknight barnacleknight hellknight
+```
+
+The check covers 17 clips, 92 timeline entries and 1131 unchanged frame keys. Next set: the Hollow Harness (the
+spectres' Pack takes plate-rig kinds through `bakePlatedAs` too), the Iron Ward Halberdier and the Iron Ward Swordsman.
