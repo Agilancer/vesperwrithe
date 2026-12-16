@@ -464,7 +464,15 @@ What the reviews taught, beyond sets 1 to 3:
 - A floor impact's frame is the one the event fires on: the weapon meets the floor there, not a frame later.
 - A buckler is a rim, a face and a boss; a plain ellipse reads as bread.
 
-REVIEW_LINE
+Reviews: two rounds. Round 1 both critics asked for revisions on all three; round 2 both approved all three. Changed
+after the last review and not re-reviewed: the Hammer Knight's pound f6 sets the hammer down where idle has it (it
+popped 3 px), and his horn tapers to a 1 px tip.
+
+Known open items: the Bell Warden's toll f3 fan reaches 8 px past the box (the ring covers that floor); the Squire's
+nasal reads more as the helm's edge than as a bar at 1x, and his head and torso lead the 8 px body box on the stab
+(the pelvis stays inside); the Hammer Knight's pound f2 band still hints at a scythe across the haft at 1x, its
+trailing dither reaches 10 px behind the box, and his rear sabaton slides 2 px from f1 to f2. Live review was by
+frozen frames in real rooms and a short fight in the cloister, desktop and phone size.
 
 ```sh
 node tools/check_enemy_art.mjs 0a109acf bellwarden squire hammerknight
