@@ -191,7 +191,7 @@ export function pavise(img, x, y, w, h, o = {}) { const seed = o.seed ?? 1, sp =
     else { t = fb + (u < 0.16 ? -1 : u > 0.72 && u < 0.92 ? 1 : 0); if (i === s0 - 1) t -= 1; }
     if (j === t0 + 2) t += 1;
     img.px(x + i, y + j, idx(F, cl(t, 0, 4))); } }
-  if (o.device !== false) flameHorns(img, x + Math.round(w / 2), y + Math.round(h * 0.5), o.dsz ?? Math.max(9, Math.round(Math.min((w - 6) / 1.25, h * 0.34))), (X, Y, e, fl) => { img.px(X, Y, fl ? (e === 'r' ? DP[2] : DP[1]) : e === 'r' || e === 't' ? DP[2] : DP[0]); });
+  if (o.device !== false) flameHorns(img, x + Math.round(w / 2), y + Math.round(h * 0.5), o.dsz ?? Math.max(9, Math.round(Math.min((w - 6) / 1.25, h * 0.34))), (X, Y, e, fl) => { const D = o.dev; if (D) img.px(X, Y, idx(D, (fl ? 3 : 2) + (e === 'r' || e === 't' ? 1 : 0))); else img.px(X, Y, fl ? (e === 'r' ? DP[2] : DP[1]) : e === 'r' || e === 't' ? DP[2] : DP[0]); });
   if (o.band !== false) for (let i = 2; i < w - 2; i++) { img.px(x + i, y + Math.round(h * 0.7), DP[1]); img.px(x + i, y + Math.round(h * 0.7) + 1, DP[0]); img.px(x + i, y + Math.round(h * 0.7) + 3, DP[1]); }
   for (let k = 0; k < (o.wear ?? 3); k++) { const ex = x + 2 + Math.floor(H(k, seed, 3) * (w - 6)), ey = y + 4 + Math.floor(H(k, seed, 5) * (h - 9)), ww = 2 + Math.floor(H(k, seed, 7) * 2);
     for (let i = 0; i < ww; i++) { over(img, ex + i, ey, HM[2]); if (i < ww - 1) over(img, ex + i, ey + 1, HM[1]); } }
@@ -228,3 +228,34 @@ export function coals(img, cx, y, w, o = {}) { const n = Math.max(3, Math.round(
   for (let k = 0; k < n; k++) { const lx = Math.round(cx - w / 2 + k * (w / n) + H(k, y, 3) * 1.5), lh = 2 + (Math.abs(k - n / 2) < n / 3 ? 1 : 0); for (let j = 0; j < lh; j++) for (let i = 0; i < 3; i++) img.px(lx + i, y - j, j === lh - 1 ? (H(k, i, 7) > 0.5 ? EA[2] : BK[2]) : BK[1]); }
   for (let k = 0; k < Math.max(2, n >> 1); k++) { const ex = Math.round(cx - w / 2 + 2 + H(k, y, 11) * (w - 5)); img.px(ex, y - 1, CP[1]); img.px(ex + 1, y - 1, FL[0]); if (k % 2 === 0) img.px(ex, y, CP[0]); }
   return [Math.round(cx), y - 3]; }
+
+// ---------------------------------------------------------------- single stones, carving, things laid at an angle
+// one irregular stone (a footing block, a cap, a boulder) inside the rect x, y, w, h: its corners cut at random so it has five to seven
+// sides, lit top and right edges, dark foot and left, pocks in 2 px groups. Returns the Shape mask.
+export function stone(img, x, y, w, h, o = {}) { const R = o.R ?? CYC, b = o.b ?? 2, seed = o.seed ?? 1, c = (k, m) => Math.round(H(k, seed, 31) * m);
+  const pts = o.pts ?? [[x + c(1, w * 0.3), y], [x + w - c(2, w * 0.25), y + c(3, h * 0.2)], [x + w, y + c(4, h * 0.45) + 1], [x + w - c(5, 2), y + h], [x + c(6, 3), y + h], [x, y + h - c(7, h * 0.4)], [x, y + c(8, h * 0.35)]];
+  const sh = new Shape(img.w, img.h); sh.poly(pts, 1);
+  for (let j = y - 1; j <= y + h + 1; j++) for (let i = x - 1; i <= x + w + 1; i++) { if (!sh.get(i, j)) continue; let t = b + (H(i >> 2, j >> 2, seed) > 0.8 ? -1 : 0);
+    if (!sh.get(i, j - 1)) t = b + 2; else if (!sh.get(i, j - 2)) t = b + 1; else if (!sh.get(i + 1, j) || !sh.get(i + 1, j - 1)) t = b + 1; else if (!sh.get(i, j + 1)) t = b - 1; else if (!sh.get(i - 1, j)) t = b - 1;
+    img.px(i, j, idx(R, cl(t, 0, R.length - 1))); }
+  return sh; }
+// carve a mask into stone: pixels where m(x, y) holds become a groove (the wall facing up or right lit, the wall facing down or left in shade)
+export function incise(img, m, R = BAS, b = 3) { const pts = []; for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (m(x, y)) pts.push([x, y]);
+  for (const [x, y] of pts) { const top = !m(x, y - 1), right = !m(x + 1, y), left = !m(x - 1, y), bot = !m(x, y + 1); let t = b - 2; if (bot && !top) t = b; else if (left && !right) t = b; if (top || right) t = b - 2; img.px(x, y, idx(R, cl(t, 0, R.length - 1))); } }
+// paint a rectangle w x h laid at an angle (a tilted cart bed, a sloping beam): fn(u, v) colours the cell at (u, v) of the rectangle; (ox, oy)
+// is its corner u = v = 0 and ang its slope in radians. Rasterised at the angle, pixel by pixel (never a rotated bitmap).
+export function tilted(img, ox, oy, ang, w, h, fn) { const c = Math.cos(ang), s = Math.sin(ang), xs = [ox, ox + w * c, ox - h * s, ox + w * c - h * s], ys = [oy, oy + w * s, oy + h * c, oy + w * s + h * c];
+  for (let y = Math.floor(Math.min(...ys)) - 1; y <= Math.ceil(Math.max(...ys)) + 1; y++) for (let x = Math.floor(Math.min(...xs)) - 1; x <= Math.ceil(Math.max(...xs)) + 1; x++) {
+    const dx = x + 0.5 - ox, dy = y + 0.5 - oy, u = dx * c + dy * s, v = -dx * s + dy * c; if (u < 0 || v < 0 || u >= w || v >= h) continue; const col = fn(Math.floor(u), Math.floor(v)); if (col) img.px(x, y, col); } }
+// split billets stacked end-on: pie-slice faces of pale end grain with a ring, bark on the round side, in rows of n from (x, yb)
+export function billets(img, x, yb, rows, seed = 1) { for (let r = 0; r < rows.length; r++) { const n = rows[r], off = (r % 2) * 4 + r * 2, y0 = yb - (r + 1) * 7;
+    for (let k = 0; k < n; k++) { const bx = x + off + k * 8, kind = Math.floor(H(k, r, seed) * 3);
+      for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) { const u = (i + 0.5) / 8 - 0.5, v = (j + 0.5) / 7 - 0.5, d = Math.hypot(u, v * 1.1); if (d > 0.5) continue;
+        const ang = Math.atan2(v, u), inSlice = kind === 0 ? true : kind === 1 ? v < 0.1 : u > -0.15; if (!inSlice) continue;
+        let c = d > 0.42 ? BK[2 + (u > 0.2 ? 1 : 0)] : d > 0.36 ? WD[2] : (Math.abs(d - 0.2) < 0.05 ? WD[3] : WD[4]); if (j === 0 && d <= 0.36) c = WD[5]; if (i === 7 || ang > 1.2 && d > 0.3) c = d > 0.42 ? BK[1] : c; img.px(bx + i, y0 + j, c); } } } }
+// a kettle hat (a brimmed iron war hat) side-on, its brim at y; w wide at the brim
+export function kettleHat(img, cx, y, w = 12) { const hw = w / 2;
+  for (let j = 0; j < 6; j++) { const r = (hw - 2.5) * Math.sqrt(1 - Math.pow((5.5 - j) / 6, 2)); for (let i = Math.round(-r); i < Math.round(r); i++) img.px(cx + i, y - 6 + j, I[cl(2 + (i > r * 0.2 ? 1 : 0) + (i > r * 0.55 && j < 4 ? 1 : 0) - (i < -r * 0.6 ? 1 : 0), 0, 5)]); }
+  for (let i = Math.round(-hw); i < Math.round(hw); i++) { img.px(cx + i, y, I[i > 0 ? 4 : 3]); img.px(cx + i, y + 1, I[1]); } img.px(cx - 1, y - 7, I[4]); }
+// a crossbow bolt (quarrel) lying from (x, y) pointing in direction d (+1 right, -1 left), len long: a square iron head, an ash shaft, two vanes
+export function bolt(img, x, y, d = 1, len = 16, o = {}) { const V = o.vane ?? CP; for (let i = 0; i < len; i++) { const X = x + d * i; if (i < 3) { img.px(X, y, I[i === 0 ? 3 : 4]); if (i === 1) { img.px(X, y - 1, I[3]); img.px(X, y + 1, I[1]); } } else if (i > len - 5) { img.px(X, y, WD[3]); img.px(X, y - 1, idx(V, 3 - (i > len - 3 ? 1 : 0))); img.px(X, y + 1, idx(V, 1)); } else img.px(X, y, WD[(i & 3) === 1 ? 3 : 4]); } }

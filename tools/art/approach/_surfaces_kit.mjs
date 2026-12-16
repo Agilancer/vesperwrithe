@@ -191,3 +191,20 @@ export function spike(T, x, yb, h, lean = 0, broken = false) {
   head.forEach(([a, w], k) => { const yy = top + k; for (let i = a; i < a + w + 1; i++) T.set(hx + i, yy, IR, i <= 0 ? 2.4 : 4.2); });
   T.set(hx, top - 1, IR, 4); T.set(hx + 1, top - 1, IR, 4.8);
 }
+
+// ---- hewn faces: each block of a power diagram split into k flat facets (a second, tiny diagram inside it); a facet turned toward
+// the light is a band lighter, one turned away a band darker. Returns f(x, y, i) -> tone offset (hard steps, planar, never blotchy).
+export function facets(V, k = 3, amp = 0.6, sd = 1, spread = 0.7) {
+  const S = V.S, n = V.seeds.length, cnt = new Float32Array(n), sx = new Float32Array(n), sy = new Float32Array(n);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = V.id[y * S + x]; cnt[i]++; }
+  const F = []; for (let i = 0; i < n; i++) { const r = Math.sqrt(cnt[i] / 3.14) * spread, list = [];
+    for (let f = 0; f < k; f++) { const a = hash(i, f, sd) * 6.2832, rr = r * (0.25 + 0.75 * hash(i, f, sd + 1)), q = hash(i, f, sd + 2) * 2 - 1;
+      list.push([V.seeds[i].x + Math.cos(a) * rr, V.seeds[i].y + Math.sin(a) * rr, q > 0.35 ? amp : q < -0.35 ? -amp : 0]); } F.push(list); }
+  return (x, y, i) => { let b = Infinity, o = 0; for (const [fx, fy, t] of F[i]) { const d = wd(fx - x, S) ** 2 + wd(fy - y, S) ** 2; if (d < b) { b = d; o = t; } } return o; };
+}
+// seeds scattered with a minimum spacing (a dart throw on the torus), weights w(k, q)
+export function scatter(S, n, minD, sd, w = () => 0) {
+  const out = []; for (let k = 0, tries = 0; out.length < n && tries < n * 60; tries++, k++) { const x = hash(k, 1, sd) * S, y = hash(k, 2, sd) * S;
+    if (out.every((p) => wd(p.x - x, S) ** 2 + wd(p.y - y, S) ** 2 >= minD * minD)) out.push({ x, y, w: w(out.length, hash(k, 3, sd)) }); }
+  return out;
+}

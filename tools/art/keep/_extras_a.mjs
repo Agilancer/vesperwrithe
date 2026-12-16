@@ -1,6 +1,6 @@
 // THE KEEP'S EXTRAS ROSTER (22; the earlier library had none). Sizes in px; Straker is 64 tall, a door 72 x 42, a course 8.
 // Decals and weathering, 10 (_extras_a; overlays, no outline):
-//   ex_wax_drips        Wax run down the stone under a sconce          wall   24 x 26  a crust over a course's lip, six drips of old yellowed wax with beads
+//   ex_limewash_patch   Limewash over a repaired course                wall   44 x 24  new stones in one course washed to match, brush-streaked, flaking at its spill, runs
 //   ex_wine_stain       Wine spilt across the flags                    floor  40 x 10  a level pool of wine-dark lees, splashes up the wall foot
 //   ex_sconce_scorch    Scorch above a sconce                          wall   22 x 34  a banded soot fan, darkest and narrowest where the flame stood
 //   ex_portrait_ghost   Where a portrait hung                          wall   34 x 42  a clean rectangle in smoked stone, the nail and its snapped cord, scuffs
@@ -21,22 +21,24 @@
 //   ex_pier_banner      Clustered pier with a banner band              32 x 128  hall-stone shafts in 8 px drums, an oxblood band and its hanging banner with the bell
 //   ex_oak_post_antlers Carved oak post with a hound-and-antler capital 38 x 126  a chamfered oak post on a stone pad, two hound heads and a stag's antlers under the bolster
 //   ex_marble_bell_column Marble column with a gilt bell collar        28 x 124  dark veined marble on an attic base, the castle's bell as a gilt collar under the capital
-//   ex_hood_springer    Half-pier with a hearth-hood springer          40 x 120  an engaged pier in 8 px courses, a corbel of three courses and the hood's sloping springer
+//   ex_hood_springer    Fireplace jamb and hood springer               40 x 120  a roll-moulded hall-stone jamb, a capital carved with the bell, three corbel courses, the hood's foot
 // Light fixtures, 2 (_extras_c; with flames):
 //   ex_torch_bracket    Wrought-iron hall torch bracket                wall   26 x 44  a scrolled wall plate, a twisted arm, a cup ring holding a pitch-wrapped torch (flame 84 up)
-//   ex_candle_corona    Candle corona of the hall                      ceil   64 x 68  an iron crown on four chains from a ring, seven candles each in its cup, a bell pendant
+//   ex_lamp_corona      Lamp corona of the hall                        ceil   64 x 72  an iron hoop on four chains from a ring on a ceiling hook, seven bronze oil lamps in cups, a bell pendant
 import { X, idx, hash, W, CP, CPo, HL, DP, LM, Wd, G, GD, Z, ASH, I, Lt, E, rc, hl, vl, over, blob, cell2, seg, tassel, bellG } from './_extras_kit.mjs';
 
-// ---- wax drips: the crust where wax ran over the lip of a course, drips of old yellowed wax (lit on their right) each ending in a bead
-const waxDrips = (img) => {
-  const CH = E.creamH;
-  for (let x = 2; x < 22; x++) { const th = (x < 4 || x > 19 ? 1 : 2) + Math.round(hash(x >> 1, 3) * 2) + (x > 11 && x < 16 ? 1 : 0);
-    for (let j = 0; j < th; j++) img.px(x, 4 - th + 1 + j, j === 0 ? CH[3] : CH[2]); img.px(x, 5, CH[1]); }
-  for (const x of [5, 6, 13, 14, 15]) img.px(x, 1, CH[3]); img.px(15, 1, W[1]); img.px(21, 3, CH[3]);             // humps of older runs; one catches the light
-  for (const [x, len, ww] of [[3, 4, 1], [6, 11, 2], [10, 3, 1], [12, 14, 3], [17, 7, 2], [20, 3, 1]]) {
-    for (let j = 0; j < len; j++) { const w2 = j > len * 0.6 && ww === 3 ? 2 : ww; for (let i = 0; i < w2; i++) img.px(x + i, 6 + j, w2 === 1 ? CH[2] : i === w2 - 1 ? CH[3] : i === 0 && w2 === 3 ? CH[1] : CH[2]); }
-    const by = 6 + len, bw = Math.min(ww, 2) + 1; rc(img, x, by, bw, 2, CH[2]); img.px(x + bw - 1, by, W[0]); hl(img, x, by + 2, bw, CH[1]); }
-  rc(img, 13, 10, 1, 3, CH[1]); img.px(7, 9, CH[1]);                                                                 // grime caught in the runs
+// ---- a limewashed patch over a repaired course: new stones set in one course and washed over to match, the wash streaked by the brush,
+// thin and flaking where it spills onto the old courses above and below, the new joints showing through, a few runs of wash under it
+const limePatch = (img) => {
+  const yT = (x) => 7 - 1 - Math.round(hash(x >> 2, 3) * 3), yB = (x) => 14 + 1 + Math.round(hash(x >> 2, 5) * 3);
+  const xL = (y) => 4 - Math.round(hash(y >> 1, 7) * 3), xR = (y) => 39 + Math.round(hash(y >> 1, 9) * 3);
+  for (let y = 0; y < 22; y++) for (let x = 0; x < 44; x++) { if (y < yT(x) || y > yB(x) || x < xL(y) || x > xR(y)) continue;
+    const core = y >= 7 && y <= 14, edge = y === yT(x) || y === yB(x) || x === xL(y) || x === xR(y);
+    if (!core && (edge || cell2(x, y, 4) < 0.22)) { if (cell2(x, y, 2) > 0.45) img.px(x, y, LM[1]); continue; }          // thin and flaking off the old stone
+    const stroke = (y + (x >> 3)) % 3 === 0 && cell2(x, y, 6) > 0.35; img.px(x, y, stroke ? LM[3] : LM[2]); }        // brush strokes run along the course
+  for (let x = 2; x < 42; x++) for (const y of [6, 15]) if (img.a(x, y)) img.px(x, y, LM[1]);                      // the bed joints of the new course, through the wash
+  for (const [x, y0, y1] of [[15, 7, 14], [30, 7, 14], [9, 2, 5], [24, 2, 5], [21, 16, 19], [37, 16, 19]]) for (let y = y0; y <= y1; y++) if (img.a(x, y)) img.px(x, y, LM[1]);   // and the perpends
+  for (const [x, len] of [[11, 3], [26, 2], [34, 3]]) { const y0 = yB(x) + 1; for (let j = 0; j < len; j++) img.px(x, y0 + j, j === len - 1 ? LM[1] : LM[2]); }   // runs of wash
 };
 
 // ---- wine stain: lees spilt across the flags, the pool's surface level, its ends thin; a few drops thrown up the wall foot
@@ -133,7 +135,7 @@ const runner = (img) => {
 };
 
 export const ITEMS = [
-  X('ex_wax_drips', 'Wax run down the stone under a sconce', 'wall', 24, 26, waxDrips),
+  X('ex_limewash_patch', 'A limewashed patch over a repaired course of the hall stone', 'wall', 44, 24, limePatch),
   X('ex_wine_stain', 'Wine spilt across the flags', 'floor', 40, 10, wine),
   X('ex_sconce_scorch', 'Scorch above a sconce', 'wall', 22, 34, scorch),
   X('ex_portrait_ghost', 'Where a portrait hung', 'wall', 34, 42, ghost),

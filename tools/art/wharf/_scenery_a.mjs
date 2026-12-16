@@ -1,31 +1,31 @@
 // The Drowned Wharf, FLOOR scenery (26 pieces, all at: 'floor', back layer; parts _scenery_a.._d.mjs, kit _scenery_kit.mjs).
 // ROSTER (key, title, size w x h, what and why). Heights against Straker (64): 1 m is about 37 px.
 //  a  sf_iron_bitts      cast-iron twin bollard        46 x 27  a pair of cast bitts on an oak sill, rope polish on the necks, a level tide line, barnacles
-//  a  sf_oak_bollard     oak bollard with a rope wrap  38 x 32  a squat oak post, bleached above and tarred below, three round turns and the slack coiled down
-//  a  sf_hawser_coil     hawser coil                   46 x 15  four layers of laid hemp hawser faked down flat, its eye and thimble hung over the front
-//  a  sf_anchor          stocked anchor                48 x 60  an oak-stocked iron anchor stood on its crown against the wall, river mud on the palms
-//  a  sf_grapnel         grapnel and its line          46 x 24  a four-armed grapnel standing on its arms, its tarred line coiled beside it
-//  a  sf_crab_pots       crab pots                     50 x 33  three netted creels on oak bases, two side-on stacked and one end-on, eyes and weights showing
-//  a  sf_eel_trap        eel trap of slats             62 x 21  a long tapering trap of split-oak slats on iron hoops, lying on its belly, its tail bunged
-//  b  sf_fish_swills     swills of herring and eels    48 x 20  two oak-spelk swills (wide-strip baskets), one heaped with herring, one with eels over the rim
-//  b  sf_herring_barrel  open salt-herring barrel      28 x 35  a herring cask on hazel hoops, salt heaped over the brim, a wooden scoop, brine and salt bloom
-//  b  sf_sea_chest       sea chest                     40 x 23  a sailor's chest with sloped sides, rope beckets in cleats, a faded painted ship on its panel
-//  b  sf_ballast_barrow  ballast hand-barrow           70 x 21  a stretcher barrow of deal on an ash pole, heaped with river shingle for a barge's ballast
-//  b  sf_boathooks       boat-hook and gaffs           70 x 58  a boat-hook, a gaff and a sweep resting in a forked crutch post, butts on the ground
-//  b  sf_harpoon_rack    harpoons in a rack            34 x 88  three harpoons stood points UP in a notched rack over the tub their line is coiled in
-//  c  sf_tar_kettle      tar kettle over a fire        44 x 40  an iron tar pot on a trivet over a driftwood fire (flames), tar drips, a tar mop
-//  c  sf_caulk_bench     caulker's bench               60 x 30  a low oak bench (seat 24) with a rack of caulking irons, a long-headed mallet, oakum
-//  c  sf_rope_jack       rope-maker's hook wheel       66 x 54  a ropewalk's spinning wheel in its frame with a crank, the band to three whirl hooks, yarn
-//  c  sf_gut_table       gutting table                 68 x 40  a trestle table at belt height (top 36), a split cod, a knife, a gut tub underneath
-//  c  sf_salt_sacks      salt sacks                    46 x 28  three hessian sacks of salt, one stood, two lying, one split and running salt
-//  c  sf_sunk_cart       mud-sunk cart                 72 x 44  a two-wheeled hand cart sunk to its hubs in silt, shafts in the air, a tide line on it
-//  c  sf_oar_rack        oars and sculls in a rack     40 x 110 a tarred rack of oars (110) and sculls stood blades down, leathers and rope polish
-//  d  sf_rudder          barge rudder and tiller       60 x 74  a barge's rudder leant up: oak blade tarred below, iron straps and pintles, its tiller shipped, copper heel
-//  d  sf_cork_floats     a seine heaped with its floats 48 x 18 a tanned net heaped in two lumps, its cork line across it, lead sinkers, keg float
-//  d  sf_guard_lantern   guard's lantern post          26 x 98  a tarred post with a caged ship's lantern on a bracket (flame at ~84), forest-green rag
-//  d  sf_cask_buoy       cask buoy on chocks           36 x 34  a hooped barrel buoy hauled out for scraping: banded, weeded and barnacled below its line
-//  d  sf_net_horse       net-mending horse             56 x 42  an A-trestle with a net hung over its bar, corks on the head-rope, a netting needle
-//  d  sf_knee_stack      salvaged ship's knees         60 x 26  grown-oak hanging knees and a hull strake stacked, trenail holes, copper nails
+//  a  sf_oak_bollard     oak bollard with a rope wrap  32 x 32  a squat oak mooring post, bleached cap, tarred below, three round turns and the standing part run off
+//  a  sf_hawser_coil     hawser coil                   41 x 15  four layers of laid hemp hawser faked down flat, its spliced eye and thimble over the top
+//  a  sf_anchor          stocked anchor                48 x 59  an oak-stocked iron anchor stood on its crown, arrowhead palms, river mud and weed on them
+//  a  sf_grapnel         grapnel and its line          45 x 25  a four-armed grapnel standing on its arms, its line coiled beside it
+//  a  sf_crab_pots       crab pots                     50 x 36  netted creels on oak runners, two side-on stacked and one end-on, eyes, weights, a cork float
+//  a  sf_eel_trap        eel trap of slats             63 x 21  a long tapering trap of bleached slats on iron hoops, lying on its belly, its tail bunged, wrack on it
+//  b  sf_fish_swills     swills of herring and eels    50 x 21  two oak-spelk swills (wide-strip baskets), one heaped with herring, one with eels over the rim
+//  b  sf_herring_barrel  open salt-herring barrel      25 x 35  a herring cask on hazel hoops, salt heaped over the brim, a wooden scoop, brine and salt bloom
+//  b  sf_sea_chest       sea chest                     40 x 22  a sailor's chest with sloped sides, rope beckets in cleats, a padlock, a faded painted ship
+//  b  sf_ballast_barrow  ballast hand-barrow           70 x 22  a stretcher barrow of deal on an ash pole, heaped with river shingle for a barge's ballast
+//  b  sf_boathooks       boat-hook and gaff            70 x 58  a boat-hook and a gaff resting in a forked crutch post, a heaving line on its peg, butts on the ground
+//  b  sf_harpoon_rack    harpoons in a rack            32 x 85  three harpoons stood points UP in a notched rack over the tub their line is coiled in
+//  c  sf_tar_kettle      tar kettle over a fire        37 x 41  an iron tar pot on a trivet over a driftwood fire (flame at ~8 over the floor), tar drips, a mop
+//  c  sf_caulk_bench     caulker's bench               57 x 30  a low oak bench (seat 24) with a rack of caulking irons, a long-headed mallet, oakum
+//  c  sf_rope_jack       rope-maker's hook wheel       65 x 53  a ropewalk's spinning wheel in its frame with a crank, the band to three whirl hooks, yarn
+//  c  sf_gut_table       gutting table                 66 x 44  a trestle table at belt height (top 36), a split cod, a knife, herring heads, a gut tub underneath
+//  c  sf_salt_sacks      salt sacks                    46 x 30  jute sacks of salt: one stood open with a scoop in it, two lying tied, one split and running salt
+//  c  sf_sunk_cart       mud-sunk cart                 72 x 45  a hand cart tipped back and sunk to its hub in black silt, its shaft in the air, a tide line on it
+//  c  sf_oar_rack        oars and sculls in a rack     40 x 109 a tarred rack of oars (103..110) and sculls stood blades up, leathers and worn tips
+//  d  sf_rudder          barge rudder and tiller       55 x 84  a barge's rudder leant up: oak blade tarred below, iron straps and pintles, its tiller raked up, copper heel
+//  d  sf_cork_floats     a seine heaped with its floats 47 x 14 a tanned net heaped in two lumps, its cork line across it, lead sinkers, a keg float
+//  d  sf_guard_lantern   guard's lantern post          28 x 94  a tarred spar with a caged ship's lantern on a bracket (flame at ~76), forest-green rag
+//  d  sf_cask_buoy       cask buoy on chocks           37 x 27  a hooped cask buoy hauled out on chocks, half tar, half lime, fouled below its line, chain
+//  d  sf_net_horse       net-mending horse             56 x 42  a pole on two sawbucks with a tanned net thrown over it, a hole being mended, the slack heaped
+//  d  sf_quay_pump       quay pump and its trough      50 x 58  a bored oak pump-stock bound in iron, lever raised, a spout over a stone trough, a tin cup on a chain
 // Light: the moon, upper right. Outline: night-water ink (ENV.water[0]).
 import { mk, item, Shape, render, box, cyl, cylH, flat, beam, post, sheen, rope, whip, limb, arcBar, strap, bolt, rustRun, rustBloom, barnacle, barnacles, tide,
   weed, salt, tarDrip, silt, siltBed, mesh, ROPE, TARL, BLE, lay, up, dn, idx, cylTone, H, cl, lerp, tp, BK, WD, IR, EA, LF, GR, WT, MS, CD, ST, DP, RU, RG, RB, BN, FS, DT, GB } from './_scenery_kit.mjs';

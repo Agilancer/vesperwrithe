@@ -1,17 +1,18 @@
 // The Drowned Wharf, floor scenery part D (roster in _scenery_a.mjs): salvage, floats, nets and the guard's light.
-//  sf_rudder  sf_cork_floats  sf_guard_lantern  sf_cask_buoy  sf_net_horse  sf_knee_stack
-import { Img, mk, item, Shape, render, box, cyl, cylH, flat, beam, post, sheen, rope, stroke, whip, limb, arcBar, strap, bolt, rustRun, rustBloom, barnacle, barnacles, tide,
+//  sf_rudder  sf_cork_floats  sf_guard_lantern  sf_cask_buoy  sf_net_horse  sf_quay_pump
+import { Img, mk, shifted, item, Shape, render, box, cyl, cylH, flat, beam, post, sheen, rope, stroke, whip, limb, arcBar, strap, bolt, rustRun, rustBloom, barnacle, barnacles, tide,
   weed, salt, tarDrip, silt, siltBed, mesh, cask, ROPE, TARL, BLE, lay, up, dn, idx, cylTone, H, cl, lerp, tp, BK, WD, IR, EA, LF, GR, WT, MS, MN, CD, ST, DP, HL, CP, FL, RU, RG, RB, BN, FS, DT, GB, VG, E } from './_scenery_kit.mjs';
 const GG = E.glassG;
 
 // ---------------------------------------------------------------- 21 a barge's rudder leant up against the wall
-const rudder = () => mk(64, 75, (img) => {
+const rudder = () => mk(64, 85, (img0) => {
+  const img = shifted(img0, 10);                                                                      // headroom for the raked tiller
   const sk = (y) => (74 - y) * 0.07;                                                                  // the lean: the head stands right of the heel
   // the blade: four oak planks edge-joined behind the stock, widening to a raked heel; tarred, the heel sheathed in copper
   for (let y = 18; y <= 73; y++) { const w = Math.round(lerp(7, 23, (y - 18) / 55)), heel = y > 70 ? (y - 70) * 2 : 0, x0 = Math.round(10 + sk(y));
     for (let i = 0; i < w - heel; i++) { const pl = Math.floor(i / 6), p = i % 6; let t = 2 + (p === 5 ? -1 : p === 0 ? 1 : 0) + (i === w - heel - 1 ? 1 : 0) + (y === 18 ? 2 : 0); if (H(pl, (y + pl * 7) >> 2, 3) > 0.88) t -= 1; img.px(x0 + i, y, idx(y < 46 ? WD : BK, t - (y < 46 ? 0 : 0))); } }
   for (let y = 17; y < 74; y++) { const x0 = Math.round(10 + sk(y)), w = Math.round(lerp(7, 23, (y - 18) / 55)); if (y >= 18 && y === Math.round(lerp(18, 73, 0))) continue; img.px(x0 + w - 1 - (y > 70 ? (y - 70) * 2 : 0), y, y < 46 ? WD[4] : BK[4]); }   // the lit trailing edge
-  for (let y = 69; y <= 73; y++) { const x0 = Math.round(10 + sk(y)), w = Math.round(lerp(7, 23, (y - 18) / 55)) - (y > 70 ? (y - 70) * 2 : 0); for (let i = 0; i < w; i++) img.px(x0 + i, y, y === 69 ? VG[1] : (i % 8 === 4 && y === 71) ? VG[1] : i % 8 === 7 ? FS[0] : (Math.floor(i / 8) + (y > 71 ? 1 : 0)) % 2 ? FS[1] : VG[0]); }
+  for (let y = 69; y <= 73; y++) { const x0 = Math.round(10 + sk(y)), w = Math.round(lerp(7, 23, (y - 18) / 55)) - (y > 70 ? (y - 70) * 2 : 0); for (let i = 0; i < w; i++) img.px(x0 + i, y, y === 69 ? VG[0] : (i % 8 === 4 && y === 71) ? VG[0] : i % 8 === 7 ? FS[0] : (Math.floor(i / 8) + (y > 71 ? 1 : 0)) % 2 ? FS[1] : FS[2]); }
   // the stock: a squared oak post down its fore edge, the head with the tiller's mortise and an iron band
   for (let y = 2; y <= 73; y++) { const x0 = Math.round(5 + sk(y)), w = y < 12 ? 6 : 5; for (let i = 0; i < w; i++) img.px(x0 + i, y, idx(WD, 2 + (i === w - 1 ? 1 : i === 0 ? -1 : 0) + (y === 2 ? 2 : 0) + (H(i, y >> 2, 5) > 0.9 ? -1 : 0))); }
   for (let j = 4; j < 8; j++) for (let i = 1; i < 4; i++) img.px(Math.round(5 + sk(j)) + i, j, DP[0]);
@@ -21,8 +22,8 @@ const rudder = () => mk(64, 75, (img) => {
   // the river: weed on the blade above the copper, salt on the lit edge
   for (let y = 44; y < 46; y++) for (let x = 0; x < 36; x++) if (img.get(x, y) && WD.includes(img.get(x, y)) && H(x >> 1, y, 3) > 0.4) img.px(x, y, BK[2]);   // the tar's ragged top
   tide(img, 0, 35, 54, 66, 5, 0.45);
-  // the tiller shipped through the head's mortise, run out to the right with its end turned up to the hand
-  limb(img, Math.round(5 + sk(5)) + 2, 5.5, 52, 6.5, 3, 2.4, WD, 3, { flatEnds: true }); limb(img, 52, 6.5, 59, 3, 2.4, 2, WD, 3); for (let i = 50; i < 58; i++) if (img.a(i, 5)) img.px(i, 5, WD[5]);
+  // the tiller shipped through the head's mortise, raked up to the right as it would sit in the boat, its grip worn pale
+  limb(img, Math.round(5 + sk(5)) + 2, 5.5, 49, -5, 3, 2.3, WD, 3, { flatEnds: true }); limb(img, 49, -5, 56, -7, 2.3, 2.6, WD, 4);   // its grip polished by hands
   for (let j = 4; j < 8; j++) img.px(Math.round(5 + sk(j)) + 4, j, IR[2]);
   sheen(img, Math.round(5 + sk(2)), 2, 6, 3);
 });
@@ -126,33 +127,31 @@ const netHorse = () => mk(56, 42, (img) => {
   rope(img, [[37, 21], [35, 23], [33, 24]], GB, 2, 1, { curve: true });
 });
 
-// ---------------------------------------------------------------- 26 salvaged ship's knees and a strake
-// a grown-oak knee standing as an L: its arm along the ground to the right, its leg up at the left, the throat rounded; the grain runs with the bend
-function knee(img, x, yb, a, b2, t, r, seed) {
-  // the arm tapers toward its toe, the leg toward its head; the throat is a big grown curve; the grain runs along the arm, round the bend, up the leg
-  const armT = (X) => Math.round(lerp(t, t - 2, cl((X - x) / a, 0, 1))), legT = (Y) => Math.round(lerp(t, t - 2, cl((yb - Y) / b2, 0, 1)));
-  for (let Y = yb - b2 + 1; Y <= yb; Y++) for (let X = x; X < x + a; X++) { const lt = legT(Y), at = armT(X), inLeg = X < x + lt, inArm = Y > yb - at; let inside = inLeg || inArm, gr = 0;
-    const cx = x + t + r, cy = yb - t - r, d = Math.hypot(X + 0.5 - cx, Y + 0.5 - cy);
-    if (!inside && X < cx && Y > cy && d > r) inside = true;
-    if (!inside) continue;
-    if (X < cx && Y > cy) gr = d - r; else if (inLeg) gr = x + lt - X; else gr = Y - (yb - at);
-    let tn = 2 + (Math.floor(gr + seed * 0.5) % 3 === 2 ? -1 : 0);
-    const top = !(Y - 1 >= yb - b2 + 1) || (() => { const lt2 = legT(Y - 1), at2 = armT(X); const in2 = X < x + lt2 || Y - 1 > yb - at2 || (X < cx && Y - 1 > cy && Math.hypot(X + 0.5 - cx, Y - 0.5 - cy) > r); return !in2; })();
-    if (top) tn += 2; else if (X === x + a - 1 || (inLeg && X === x + lt - 1 && Y < cy)) tn += 1; if (X === x) tn -= 1; if (Y === yb) tn -= 1; img.px(X, Y, idx(WD, tn)); }
-  for (const [X, Y] of [[x + 2, yb - b2 + 5], [x + 2, yb - b2 + 11], [x + t + r + 6, yb - 3], [x + t + r + 14, yb - 3]]) { img.px(X, Y, DP[0]); img.px(X + 1, Y, WD[1]); } }
-const kneeStack = () => mk(60, 30, (img) => {
-  // the strake: a long hull plank on two blocks, tarred, its lower edge fouled from below the water
-  for (const x of [8, 44]) beam(img, x, 25, 7, 5, WD, 2, { seed: x });
-  const sy = (i) => 19 + Math.round(Math.pow((i - 28) / 28, 2) * -2 + 2);
-  for (let i = 0; i < 56; i++) for (let j = 0; j < 6; j++) img.px(2 + i, sy(i) + j, idx(BK, 2 + (j === 0 ? 2 : j === 5 ? -1 : 0) + (i === 55 ? 1 : i === 0 ? -1 : 0) + (H(i >> 2, j, 5) > 0.9 ? -1 : 0)));
-  for (let i = 4; i < 56; i += 8) { img.px(2 + i, sy(i) + 2, RU[2]); img.px(2 + i, sy(i) + 3, RU[1]); }
-  for (let i = 0; i < 56; i++) if (H(i >> 1, 3, 4) > 0.45) img.px(2 + i, sy(i) + 5, FS[1]);
-  barnacle(img, 12, sy(10) + 4, 1); barnacle(img, 33, sy(31) + 4); barnacle(img, 47, sy(45) + 4, 1);
-  // the big knee stood on the strake, and a curved futtock leant on its leg
-  knee(img, 6, sy(8) - 1, 32, 20, 6, 9, 1);
-  for (let k = 0; k < 14; k++) { const t0 = k / 14, t1 = (k + 1) / 14, P = (t) => [50 + Math.sin(t * 1.1) * 7 - t * 2, sy(50) - 1 - t * 15]; const [x0, y0] = P(t0), [x1, y1] = P(t1); limb(img, x0, y0, x1, y1, 4.2, 4.2, WD, 2); }
-  knee(img, 40, sy(44) - 1, 14, 10, 4, 4, 2);
-  sheen(img, 4, sy(4), 52, 9); salt(img, 8, sy(10) - 18, 32, 6, 0.1, 7);
+// ---------------------------------------------------------------- 26 the quay pump and its trough
+const quayPump = () => mk(50, 58, (img) => {
+  // the trough: one dressed block of cold stone with a drafted margin, water standing in it, its front stained where it overflows
+  beam(img, 21, 46, 28, 12, ST, 3, { seed: 4, run: 7 });
+  for (let x = 21; x <= 48; x++) { img.px(x, 44, ST[x > 40 ? 5 : 4]); img.px(x, 45, x < 23 || x > 46 ? ST[4] : (x > 34 && x < 39) || (x > 41 && x < 44) ? CD[3] : WT[1]); }
+  for (let x = 23; x <= 46; x++) { img.px(x, 48, ST[2]); img.px(x, 55, ST[4]); } for (let y = 48; y <= 55; y++) { img.px(23, y, ST[2]); img.px(46, y, ST[4]); }
+  for (let y = 46; y <= 57; y++) for (const x of [27, 28, 29]) if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), 1)); for (const y of [47, 48, 51, 52]) img.px(28, y, FS[1]);
+  // the pump-stock: a squared oak trunk, bored, tarred to the water line and bleached above it, bound in iron, the rod going in at its head
+  beam(img, 7, 9, 11, 49, WD, 2, { vert: true, seed: 2 }); for (let x = 8; x < 18; x++) { const d = 10 + Math.round(H(x >> 1, 1, 21) * 16 + (x > 13 ? 4 : 0)); for (let y = 10; y < 9 + d && y < 38; y++) img.px(x, y, idx(BLE, 2 + (x === 17 ? 1 : x === 8 ? -1 : 0) + (y > 9 + d - 3 ? -1 : 0) + (H(x, y >> 2, 23) > 0.9 ? -1 : 0))); }
+  beam(img, 7, 40, 11, 18, BK, 2, { vert: true, hi: 0, seed: 3 }); for (let x = 7; x < 18; x++) if (H(x >> 1, 6, 22) > 0.4) { img.px(x, 39, BK[2]); if (H(x >> 1, 7, 22) > 0.6) img.px(x, 38, BK[2]); }
+  for (let y = 15; y < 24; y++) img.px(11, y, y < 20 ? RB[0] : WD[1]); for (let y = 29; y < 37; y++) img.px(14, y, WD[1]); for (let y = 11; y < 17; y++) img.px(15, y, RB[1]);
+  for (const y of [13, 27, 41]) { strap(img, 6, y, 13, 2, 2); bolt(img, 8, y, IR, 4); bolt(img, 16, y, IR, 4); }
+  rustRun(img, 9, 15, 5, 1, 1); rustRun(img, 15, 29, 6, 1, 2); rustRun(img, 12, 43, 4, 1, 3);
+  // the spout out of its right face over the trough, turned down at the lip, a thin water still running
+  limb(img, 17, 33.5, 27.5, 35, 3, 2.2, IR, 2, { flatEnds: true }); for (let j = 0; j < 3; j++) { img.px(27, 35 + j, IR[2]); img.px(28, 35 + j, IR[3]); }
+  for (const [y, c] of [[38, MS[2]], [39, MS[2]], [41, WT[3]], [42, WT[3]]]) img.px(28, y, c);
+  // the handle: an iron lever pivoted in a fork on the head, the long arm raised to the left, its oak grip worn pale by hands; the short arm works the rod
+  for (const x of [9, 13]) for (let y = 5; y < 9; y++) img.px(x, y, IR[y === 5 ? 4 : x === 13 ? 3 : 2]);
+  limb(img, 11, 6.5, 4, 3.5, 2, 1.8, IR, 2); limb(img, 4.5, 3.5, 1.5, 1.5, 2.2, 2.2, BLE, 3); img.px(2, 1, WD[5]);
+  limb(img, 11, 6.5, 15.5, 8, 2, 2, IR, 2, { flatEnds: true }); for (let y = 8; y < 10; y++) img.px(15, y, IR[3]); bolt(img, 11, 6, IR, 4);
+  // the tin cup on its chain from a hook on the stock
+  img.px(18, 19, IR[3]); img.px(19, 19, IR[4]); for (let j = 0; j < 5; j++) img.px(19, 20 + j, j % 2 ? IR[1] : IR[3]);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(18 + i, 25 + j, j === 0 ? IR[i > 1 ? 4 : 3] : IR[i === 3 ? 3 : j === 2 ? 1 : 2]);
+  // the flood's line across both, slime and barnacles below it, salt on the rim
+  tide(img, 7, 48, 50, 57, 5, 0.5); barnacles(img, 8, 52, 9, 5, 4, 3); salt(img, 21, 44, 28, 2, 0.25, 3);
 });
 
 export const ITEMS = [
@@ -161,5 +160,5 @@ export const ITEMS = [
   item('sf_guard_lantern', "the guard's lantern post", guardLantern),
   item('sf_cask_buoy', 'cask buoy on chocks', caskBuoy),
   item('sf_net_horse', 'net-mending horse', netHorse),
-  item('sf_knee_stack', "salvaged ship's knees", kneeStack),
+  item('sf_quay_pump', 'the quay pump and its trough', quayPump),
 ];

@@ -1,6 +1,6 @@
-// The Keep's columns and piers (floor) and two lights: a hall torch bracket and a candle corona. Roster in _extras_a.mjs.
-// Flames are the game's: a light flags each flame with `flames` and paints only the wick or the pitch's glowing crown.
-import { X, idx, hash, cylTone, E, Z, Wd, HL, I, CP, G, GD, MB, W, DP, BN, rc, hl, vl, gridHit, relief, houndHead, bellBig, bellS, bellG, postV, rod, seg } from './_extras_kit.mjs';
+// The Keep's columns and piers (floor) and two lights: a hall torch bracket and a lamp corona. Roster in _extras_a.mjs.
+// Flames are the game's: a light flags each flame with `flames` and paints only the wick or the pitch's glowing crown. No candles (the game's are pickups).
+import { X, idx, hash, cylTone, E, Z, Wd, HL, I, CP, G, GD, MB, BR, DP, BN, rc, hl, vl, gridHit, relief, houndHead, bellBig, bellS, bellG, postV, rod, seg } from './_extras_kit.mjs';
 import { ringF, chainS, chainV, cloth, hoop, beamH } from './_scenery_kit.mjs';
 
 const ct = cylTone;
@@ -65,16 +65,23 @@ const column = (img) => {
   return img;
 };
 
-// ---------------------------------------------------------------- ex_hood_springer: an engaged pier in courses, a corbel of three courses, the hood's sloping springer
+// ---------------------------------------------------------------- ex_hood_springer: a fireplace's moulded stone jamb, its carved capital, the hood's corbelled courses stepping out over it
+// In the Keep's hall stone at the wall's own pitch (base 3, 8-row courses); the fire opening is to the east, so the corbels step out that way.
+const JP = [2, 3, 3, 3, 3, 3, 4, 1, 2, 3, 4, 5, 1, 4, 3, 3, 3, 4];                                                // west to east: fascia, fillet, hollow, the roll (lit east), hollow, fillet, reveal
 const springer = (img) => {
-  courses(img, 8, 31, 40, 72, HL, 4, 3);
-  vl(img, 9, 40, 72, HL[2]); vl(img, 30, 40, 72, HL[5]);                                                           // the chamfered arrises
-  rc(img, 5, 112, 30, 8, HL[3]); hl(img, 5, 112, 30, HL[5]); hl(img, 6, 113, 28, HL[4]); vl(img, 34, 114, 5, HL[4]); vl(img, 5, 114, 5, HL[2]); hl(img, 5, 119, 30, HL[1]);   // the base
-  for (const [y, x1] of [[34, 33], [28, 36], [22, 39]]) { rc(img, 8, y, x1 - 7, 6, HL[4]); hl(img, 8, y, x1 - 7, HL[6]); hl(img, 8, y + 4, x1 - 7, HL[3]); hl(img, 8, y + 5, x1 - 7, HL[1]); vl(img, x1, y + 1, 3, HL[5]); vl(img, x1, y + 4, 1, HL[3]); }   // the corbel courses, each a roll on its lower edge
-  // the springer: the hood's first stones, their west face rising in to the flue
-  for (let y = 0; y < 22; y++) { const xw = Math.round(8 + (21 - y) * 0 + (y < 22 ? (21 - y) * 0.75 : 0)); for (let x = xw; x < 40; x++) { const c = y < 11 ? 0 : 1, r = y - (c ? 11 : 0);
-    let t = 4 + (c ? 0 : 1) - (x > 30 ? 0 : 0); if (r === 10) t = 2; else if (r === 0) t += 1; if (x === xw) t = 6; else if (x === xw + 1) t = 5; if (x === 27 + c * 6) t = 2; img.px(x, y, idx(HL, t)); } }
-  hl(img, 8, 21, 32, HL[1]);
+  for (let y = 44; y < 104; y++) { const r = (y - 44) % 8, stop = y >= 100;
+    JP.forEach((t, i) => { let tt = t; if (stop && (i === 7 || i === 12)) tt = y === 100 ? 2 : 3; if (stop && i >= 9 && i <= 11) tt = y === 100 ? 4 : 3; if (r === 7 && !stop) tt = i >= 9 && i <= 11 ? 2 : 1; img.px(10 + i, y, idx(HL, tt)); }); }   // the jamb in drums; the roll dies into a stop
+  rc(img, 8, 104, 22, 16, HL[3]); hl(img, 9, 104, 20, HL[5]); hl(img, 8, 105, 22, HL[4]); vl(img, 29, 106, 13, HL[4]); vl(img, 8, 106, 13, HL[2]); hl(img, 8, 111, 22, HL[1]); hl(img, 8, 119, 22, HL[1]);   // the base, two courses
+  // the capital: an abacus, a bell carved with the castle's bell between two knots of stiff leaf, the astragal
+  rc(img, 9, 42, 20, 2, HL[3]); for (let x = 9; x < 29; x++) { img.px(x, 42, idx(HL, 4 + ct((x - 9 + 0.5) / 20))); img.px(x, 43, HL[1]); }
+  for (let y = 36; y < 42; y++) { const w = 22 - Math.round((y - 36) * 0.8), x0 = Math.round(19 - w / 2); for (let i = 0; i < w; i++) img.px(x0 + i, y, idx(HL, 3 + ct((i + 0.5) / w))); }
+  for (const kx of [11, 26]) { for (const [dx, dy, t] of [[0, 0, 5], [1, 0, 5], [-1, 1, 4], [0, 1, 5], [1, 1, 4], [2, 1, 4], [0, 2, 4], [1, 2, 3], [-1, 3, 2], [0, 3, 2], [1, 3, 2]]) img.px(kx + dx, 36 + dy, HL[t]); }   // stiff-leaf knots
+  bellS(img, 19, 35, HL, 4);                                                                                        // the bell, carved
+  rc(img, 7, 32, 24, 4, HL[3]); hl(img, 7, 32, 24, HL[5]); hl(img, 7, 33, 24, HL[4]); hl(img, 7, 35, 24, HL[1]); vl(img, 30, 33, 2, HL[4]);   // the abacus
+  // the hood's corbelling: three courses, each stepping out east over the one below, an ovolo on its lower edge
+  for (const [y, x1, jx] of [[24, 33, 21], [16, 36, 14], [8, 39, 27]]) { for (let j = 0; j < 8; j++) for (let x = 7; x <= x1; x++) { let t = j === 0 ? 4 : j === 5 ? 4 : j === 6 ? 2 : j === 7 ? 1 : 3; if (x === x1 && j < 6) t = 4; else if (x === 7 && j > 0 && j < 6) t = 2; if (x === jx && j < 6) t = 1; img.px(x, y + j, HL[t]); } }
+  // above them, the foot of the hood: its moulded lower edge and the first stones of its face, leaning in to the flue
+  for (let y = 0; y < 8; y++) { const xw = y >= 5 ? 7 : 7 + Math.round((5 - y) * 0.8); for (let x = xw; x < 40; x++) { let t = y === 5 ? 5 : y === 6 ? 4 : y === 7 ? 1 : 3; if (x === xw && y < 5) t = 4; if (x === 24 && y < 5) t = 1; img.px(x, y, HL[t]); } }
   return img;
 };
 
@@ -99,25 +106,25 @@ const torch = (img) => {
   return { img, flames: [[20, 2]] };
 };
 
-// ---------------------------------------------------------------- ex_candle_corona: an iron crown on four chains from a ring, seven candles each in its cup, a gilt bell pendant
+// ---------------------------------------------------------------- ex_lamp_corona: an iron hoop on four chains from a ring on a ceiling hook, seven bronze oil lamps seated in cups on it, a gilt bell pendant
+// Each lamp is a cruse: a squat bronze body, a filling knob, a handle and a spout turned outward with its wick; the flames are the game's, flagged at the spouts.
 const corona = (img) => {
-  ringF(img, 32, 3, 3, I, 3, 1);
-  const top = 42, rx = 28, ry = 4, cx = 32;
-  for (const ax of [6, 21, 43, 58]) chainS(img, 32, 6, ax, top - (ax === 21 || ax === 43 ? ry : 0) - 1, I, 0);   // the chains to the crown's rim
-  const pos = [0, 1, 2, 3].map((k) => ({ x: Math.round(cx - Math.cos(Math.PI * (k + 0.5) / 4) * (rx - 1)) }));   // four on the near rim
-  const back = [0, 1, 2].map((k) => ({ x: Math.round(cx - Math.cos(Math.PI * (k + 1) / 4) * (rx - 4)) }));         // three on the far rim, between them
-  // the far half of the crown's band (seen over the near half), then the near band with its cresting
-  for (let x = cx - rx; x <= cx + rx; x++) { const u = (x - cx) / rx, yb = Math.round(top - ry * Math.sqrt(Math.max(0, 1 - u * u))); img.px(x, yb, I[1]); img.px(x, yb - 1, I[2]); }
-  const flames = [], candle = (x, yb, len) => { rc(img, x - 2, yb, 5, 1, I[3]); img.px(x + 2, yb, I[4]); img.px(x - 2, yb, I[2]); hl(img, x - 1, yb - 1, 3, I[2]); img.px(x + 1, yb - 1, I[3]);   // the drip pan, the cup
-    for (let j = 0; j < len; j++) { img.px(x - 1, yb - 2 - j, W[0]); img.px(x, yb - 2 - j, W[1]); img.px(x + 1, yb - 2 - j, j === len - 1 ? W[1] : W[2]); }
-    img.px(x, yb - 2 - len, DP[0]); flames.push([x, yb - 3 - len]); };
-  for (const b of back) candle(b.x, top - ry - 2, 6);                                                              // the far candles stand on the far rim
-  for (let x = cx - rx; x <= cx + rx; x++) { const u = (x - cx) / rx, yb = Math.round(top + ry * Math.sqrt(Math.max(0, 1 - u * u)) * 0.5);
-    for (let j = 0; j < 4; j++) img.px(x, yb + j - 1, idx(I, 2 + ct((x - (cx - rx) + 0.5) / (2 * rx + 1)) + (j === 0 ? 1 : j === 3 ? -1 : 0))); }
-  for (let x = cx - rx + 2; x < cx + rx - 1; x += 4) { const u = (x - cx) / rx, yb = Math.round(top + ry * Math.sqrt(Math.max(0, 1 - u * u)) * 0.5) - 2; img.px(x, yb, I[3]); img.px(x - 1, yb + 1, I[2]); img.px(x + 1, yb + 1, I[3]); }   // the cresting, little points
-  for (const p of pos) { const u = (p.x - cx) / rx, yb = Math.round(top + ry * Math.sqrt(Math.max(0, 1 - u * u)) * 0.5) - 2; candle(p.x, yb - 1, 8); }
-  // the pendant: a short chain from the crown's heart to a gilt bell
-  chainV(img, cx, top + 5, top + 12); bellBig(img, cx, top + 13, 9, GD, 2);
+  hl(img, 29, 0, 7, I[3]); img.px(35, 0, I[4]); vl(img, 32, 1, 3, I[3]); img.px(33, 1, I[2]); img.px(31, 5, I[3]); img.px(30, 4, I[2]);   // the ceiling plate and its hook
+  ringF(img, 32, 7, 3, I, 3, 1);
+  const top = 46, rx = 28, ry = 4, cx = 32, rimNear = (x) => Math.round(top + ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2)) * 0.5);
+  for (const ax of [6, 21, 43, 58]) chainS(img, 32, 10, ax, top - (ax === 21 || ax === 43 ? ry : 0) - 1, I, 0);   // the chains to the hoop
+  for (let x = cx - rx; x <= cx + rx; x++) { const u = (x - cx) / rx, yb = Math.round(top - ry * Math.sqrt(Math.max(0, 1 - u * u))); img.px(x, yb, I[1]); img.px(x, yb - 1, I[2]); }   // the far half of the hoop
+  const flames = [], lamp = (x, yb, dir, b) => {
+    rc(img, x - 2, yb, 5, 1, I[2]); img.px(x + 2, yb, I[3]); img.px(x - 2, yb, I[1]);                            // the iron cup it sits in
+    for (const [y, hw] of [[yb - 1, 2], [yb - 2, 3], [yb - 3, 2]]) for (let i = -hw; i <= hw; i++) img.px(x + i, y, idx(BR, b + ct((i + hw + 0.5) / (2 * hw + 1)) + (y === yb - 3 ? 1 : 0)));   // the body
+    img.px(x, yb - 4, BR[b + 2]); img.px(x - dir * 4, yb - 2, BR[b - 1]); img.px(x - dir * 4, yb - 3, BR[b]);     // the filling knob, the handle
+    img.px(x + dir * 4, yb - 2, BR[b + 1]); img.px(x + dir * 5, yb - 3, BR[b + (dir > 0 ? 2 : 1)]); img.px(x + dir * 5, yb - 4, DP[0]);   // the spout, its wick
+    flames.push([x + dir * 5, yb - 5]); };
+  for (const k of [0, 1, 2]) { const x = Math.round(cx - Math.cos(Math.PI * (k + 1) / 4) * (rx - 4)); lamp(x, top - ry - 1, x < cx ? -1 : 1, 2); }   // three on the far side of the hoop
+  for (let x = cx - rx; x <= cx + rx; x++) { const yb = rimNear(x); for (let j = 0; j < 4; j++) img.px(x, yb + j - 1, idx(I, 2 + ct((x - (cx - rx) + 0.5) / (2 * rx + 1)) + (j === 0 ? 1 : j === 3 ? -1 : 0))); }   // the near band
+  for (let x = cx - rx + 2; x < cx + rx - 1; x += 4) { const yb = rimNear(x) - 2; img.px(x, yb, I[3]); img.px(x - 1, yb + 1, I[2]); img.px(x + 1, yb + 1, I[3]); }   // the cresting
+  for (const k of [0, 1, 2, 3]) { const x = Math.round(cx - Math.cos(Math.PI * (k + 0.5) / 4) * (rx - 1)); lamp(x, rimNear(x) - 3, x < cx ? -1 : 1, 3); }   // four on the near side
+  chainV(img, cx, top + 5, top + 12); bellBig(img, cx, top + 13, 9, GD, 2);                                        // the pendant: a chain from the hoop's heart to a gilt bell
   return { img, flames };
 };
 
@@ -125,7 +132,7 @@ export const ITEMS = [
   X('ex_pier_banner', 'Clustered stone pier, an oxblood band round it and its banner with the bell', 'floor', 32, 128, pier, { ol: true }),
   X('ex_oak_post_antlers', 'Carved oak post: hounds on its capital, a stag\'s antlers on its face', 'floor', 38, 126, post, { ol: true }),
   X('ex_marble_bell_column', 'Dark marble column with a gilt collar cast as the castle bell', 'floor', 28, 124, column, { ol: true }),
-  X('ex_hood_springer', 'Half-pier with a corbel and the springer of a hearth hood', 'floor', 40, 120, springer, { ol: true }),
+  X('ex_hood_springer', 'Fireplace jamb with a carved capital and the hood\'s corbelled springer over it', 'floor', 40, 120, springer, { ol: true }),
   X('ex_torch_bracket', 'Wrought-iron hall torch bracket with a pitch-wrapped torch', 'wall', 26, 44, torch, { ol: true }),
-  X('ex_candle_corona', 'Candle corona: an iron crown of seven candles in cups, a gilt bell pendant', 'ceil', 64, 68, corona, { ol: true }),
+  X('ex_lamp_corona', 'Lamp corona: an iron hoop of seven bronze oil lamps in cups, on a ceiling hook, a gilt bell pendant', 'ceil', 64, 72, corona, { ol: true }),
 ];

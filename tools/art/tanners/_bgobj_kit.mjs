@@ -112,6 +112,8 @@ export function loftWall(T, x0, y0, x1, y1, o = {}) { const sp = o.span ?? 30; l
   for (let x = x0; x <= x1 - 4; x += sp) post(T, x, y0, x + 4, y1, { seed: x, b: o.pb ?? 1.6 }); post(T, x1 - 4, y0, x1, y1, { seed: x1, b: o.pb ?? 1.6 });
   beam(T, x0 - 2, y0, x1 + 2, y0 + 4, { seed: y0 }); beam(T, x0 - 2, y1 - 4, x1 + 2, y1, { seed: y1, b: 1.5 }); }
 
+// a dim warm pane (a lamp inside): two warm values, the lower half warmer, a glazing cross; painted after a strip's fog (T.L) so it is never greyed
+export function ember(T, x, y, w = 6, h = 9, o = {}) { const d = o.dim ?? 0.4; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.px(x + i, y + j, at(Wd, (j > h * 0.55 ? 3.1 : 2.3) - d + (j > h * 0.8 && i > 1 && i < w - 2 ? 0.7 : 0))); if (w >= 8) { for (let j = 0; j < h; j++) T.px(x + (w >> 1), y + j, Dp[1]); T.hline(x, x + w - 1, y + (h >> 1), Dp[1]); } else if (w >= 5) for (let j = 0; j < h; j++) T.px(x + (w >> 1), y + j, Dp[1]); }
 // ---- openings ------------------------------------------------------------------------------------------------------------------------------------------------
 const opening = (T, x0, y0, x1, y1, topFn) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (topFn && y < topFn(x)) continue; T.px(x, y, at(Dp, (y - y0) / (y1 - y0) * 1.3 - 0.2 + (x < x0 + 4 ? -0.4 : 0))); } };
 // a doorway FRAME round an opening exactly w x h inside the jambs (never a leaf). kind: lintel (dressed-stone jambs and one long lintel stone under a rough
@@ -221,6 +223,29 @@ export function flight(T, xa, ya, xb, yb, o = {}) { const rise = o.rise ?? 14, n
     const [p0x, p0y] = nose(0), [p1x, p1y] = nose(n - 1); T.seg(p0x - dir * 3, p0y - rh + rz * 3 / go, p1x + dir * 3, p1y - rh, (j) => (j === 0 ? at(R, 4) : at(R, 2)), 2); } }
 const K_shade = (c) => lit(c, -1);
 
+// ---- bark, the mill and the yards -------------------------------------------------------------------------------------------------------------------------------
+// stacked tanbark: oak bark slabs laid convex side up in rows 5 tall, each slab 9..22 long: rough dark bark on its back, the pale tan inner face under its curl,
+// a shadow gap beneath, the ends rounded; rows offset, a slab here and there curled up proud
+export function barkStack(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1;
+  for (let y = y0; y < y1; y++) { const d = y1 - 1 - y, row = Math.floor(d / 5), ry = 4 - (d - row * 5); let s = (wrapS(T, x0) + Math.floor(H0(row, 1, sd) * 13)), k = 0;
+    for (let x = x0; x < x1; x++) { const sx = wrapS(T, x) + Math.floor(H0(row, 1, sd) * 13) + 4096, cell = Math.floor(sx / 16), j = Math.round((H0(cell, row, sd + 2) - 0.5) * 8), loc = sx - cell * 16;
+      let a = j, idx = cell; if (loc < a) { idx = cell - 1; a = Math.round((H0(cell - 1, row, sd + 2) - 0.5) * 8) - 16; } const nb = 16 + Math.round((H0(idx + 1, row, sd + 2) - 0.5) * 8), lx = (loc - a), sw = nb - a; const hv = H0(idx, row, sd + 3), curl = hv > 0.86;
+      let c; const end = lx <= 0 || lx >= sw - 1, corner = (lx === 1 || lx === sw - 2) && (ry === 0 || ry === 3);
+      if (end || ry === 4 || corner) c = Dp[0]; else if (ry === 0) c = at(Bk, 3 + (curl ? 0.6 : 0) + (lx > sw * 0.7 ? 0.5 : 0)); else if (ry === 1) c = at(Bk, 1.8 + (H0(Math.floor(x / 3), row, sd + 4) > 0.7 ? 0.8 : 0)); else c = at(o.inner ?? Wd, (ry === 2 ? 2.4 : 1.6) + (lx > sw * 0.6 ? 0.6 : 0) - (hv < 0.25 ? 0.6 : 0));
+      T.px(x, y, c); } } }
+// a runner stone seen face-on: a dressed gritstone disc of radius r (furrow rings, a lit upper-right edge), an iron hub plate and the axle's square end
+export function runner(T, cx, cy, r, o = {}) { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d > r) continue; const l = (dx - dy) / r, ring = Math.abs(d - r * 0.62) < 0.7 || Math.abs(d - r * 0.36) < 0.6;
+    T.px(x, y, d > r - 1.2 ? at(St, l > 0.3 ? 5 : l < -0.5 ? 2 : 3) : ring ? at(St, 2.2) : at(St, 3 + (l > 0.5 ? 0.8 : l < -0.4 ? -0.7 : 0) + (H0(Math.floor(x / 3), Math.floor(y / 3), 6) > 0.82 ? -0.6 : 0))); }
+  for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if (x * x + y * y <= 26) T.px(cx + x, cy + y, at(Ir, 2 + (x - y > 2 ? 1 : 0))); T.rect(Math.round(cx) - 2, Math.round(cy) - 2, 4, 4, Ir[1]); T.rect(Math.round(cx) - 1, Math.round(cy) - 2, 3, 1, Ir[3]); }
+// a heap (lime / spent bark / hair) with a lumpy profile and a lit top
+export function heap(T, cx, yb, w, h, o = {}) { const sd = o.seed ?? 1, R = o.R ?? Lm, b = o.b ?? 1.6; for (let x = Math.round(cx - w / 2); x < Math.round(cx + w / 2); x++) { const q = (x - (cx - w / 2)) / w, hh = Math.round(h * Math.pow(Math.sin(q * Math.PI), 0.8) * (0.85 + 0.15 * vnoise(x / 5, 0, sd)));
+    for (let y = yb - hh; y < yb; y++) { const cell = H0(Math.floor((x + (Math.floor(y / 3) & 1) * 2) / 4), Math.floor(y / 3), sd); T.px(x, y, at(R, b + (y < yb - hh + 2 ? 1.2 : 0) + (q > 0.6 ? 0.5 : q < 0.25 ? -0.5 : 0) + (cell > 0.8 ? -0.7 : cell < 0.15 ? 0.5 : 0))); } } }
+// a tanning or lime pit's stone kerb standing `h` over the yard, a plank across part of it, a pole-hook leaning in
+export function pitKerb(T, x0, x1, yb, h = 14, o = {}) { for (let y = yb - h; y < yb; y++) for (let x = x0; x < x1; x++) { const j = y - (yb - h), blk = Math.floor((wrapS(T, x) + 5) / 19); T.px(x, y, j === 0 ? Ls[5] : j === 1 ? Ls[4] : (wrapS(T, x) + 5) % 19 === 0 ? Ls[1] : y === yb - 1 ? Ls[1] : at(Ls, 2.8 + (H0(blk, 1, 3) > 0.7 ? 0.5 : 0) - (j > h - 4 ? 0.6 : 0))); }
+  if (o.liquor) for (let x = x0 + 2; x < x1 - 2; x++) T.px(x, yb - h - 1, o.liquor); if (o.plank) beam(T, o.plank[0], yb - h - 4, o.plank[1], yb - h, { b: 1.8 }); if (o.hook) { const hx = o.hook; T.seg(hx, yb - h - 2, hx + 16, yb - h - 74, (j) => (j === 0 ? Wd[3] : Wd[1]), 2); T.rect(hx + 15, yb - h - 78, 2, 5, Ir[3]); T.px(hx + 17, yb - h - 74, Ir[3]); } }
+// a skein-hung bracket pole run: iron brackets out from a wall at x0 and x1, a pole between them at y, loaded with hanks
+export function skeinRun(T, x0, x1, y, o = {}) { for (const bx of [x0, x1]) { T.rect(bx - 1, y - 10, 3, 14, Ir[2]); T.vline(bx + 1, y - 10, y + 3, Ir[3]); T.seg(bx - 1, y + 4, bx + (bx === x0 ? 8 : -8), y - 4, Ir[2]); } skeinPole(T, x0 + 3, x1 - 3, y, o); }
+
 // ---- roofs and loft gear --------------------------------------------------------------------------------------------------------------------------------------------
 // a flat gable end seen square: a triangle on x0..x1 at y rising `rise`, filled with louvres / rubble / boards, barge boards 3 thick on both slopes (the right one lit)
 export function gable(T, x0, x1, y, rise, o = {}) { const xc = (x0 + x1) / 2, hw = (x1 - x0) / 2, fill = o.fill ?? 'louvre', sd = o.seed ?? 2;
@@ -240,7 +265,7 @@ export function hoist(T, x, y, len, dir, yHook, o = {}) { const xa = dir > 0 ? x
 // a ridge vent, or a flat eave; a loading hatch and hoist in the top loft. o: x0 w yb g lofts:[h..] roof door:[dx, kind, stoop] wins:[[dx, kind]] hatch:dx hoist:dir far
 export function tannery(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ?? 90, sd = o.seed ?? 1, far = o.far ?? 0, dh = far ? (far > 1 ? 60 : 64) : 72, dw = far ? (far > 1 ? 34 : 38) : 42;
   rubble(T, x0, yb - g, x1, yb, { ref: yb, seed: sd, base: o.base ?? 2.3 }); quoins(T, x0, yb - g, yb, 1); quoins(T, x1 - 1, yb - g, yb, -1);
-  for (const [dx, kd, lt] of o.wins ?? []) win(T, x0 + dx, yb - g + (far ? 20 : 24), far ? 20 : 24, far ? 28 : 32, { kind: kd === 'lit' ? 'dark' : kd }), lt && T.L.push(((cx) => (TT) => TT.rect(cx - (far ? 9 : 11), yb - g + (far ? 21 : 25), far ? 18 : 22, far ? 26 : 30, (xx, yy) => at(Wd, (yy > yb - g + (far ? 34 : 40) ? 2.6 : 2) - 0.5)))(x0 + dx));
+  for (const [dx, kd, lt] of o.wins ?? []) win(T, x0 + dx, yb - g + (far ? 20 : 24), far ? 20 : 24, far ? 28 : 32, { kind: kd === 'lit' ? 'dark' : kd }), lt && T.L.push(((cx) => (TT) => ember(TT, cx - (far ? 10 : 12), yb - g + (far ? 20 : 24), far ? 20 : 24, far ? 28 : 32))(x0 + dx));
   if (o.door) door(T, x0 + o.door[0], yb, { kind: o.door[1] ?? 'lintel', w: dw, h: dh, stoop: o.door[2] ? { h: 4, d: 9 } : undefined });
   let y = yb - g; beam(T, x0 - 3, y - 5, x1 + 3, y, { b: 1.7, seed: sd }); y -= 5; const L = o.lofts ?? [70];
   L.forEach((h, i) => { loftWall(T, x0, y - h, x1, y, { seed: sd + i * 7, span: o.span ?? (far ? 24 : 30), pitch: o.pitch ?? (far ? 4 : 5), hides: o.hides ?? 0.35, b: o.lb ?? 1.4 }); y -= h; });
@@ -251,7 +276,7 @@ export function tannery(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ??
 export function house(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ?? 90, u = o.u ?? 82, sd = o.seed ?? 5, far = o.far ?? 0, dh = far ? (far > 1 ? 60 : 64) : 72, dw = far ? (far > 1 ? 34 : 38) : 42, top = yb - g - 4 - (o.u === 0 ? -4 : u);
   rubble(T, x0, top, x1, yb, { ref: yb, seed: sd, base: o.base ?? 2.2 }); quoins(T, x0, top, yb, 1); quoins(T, x1 - 1, top, yb, -1); if (o.u !== 0) coping(T, x0, x1, yb - g - 4, 3, { base: 2.8 });
   if (o.render) { const [ra, rb] = o.render; render(T, x0 + ra, top, x0 + rb, yb - g - 4, { seed: sd }); }
-  for (const [dx, kd, lt, st] of o.wins ?? []) { const ty = st ? yb - g - 4 - u + (far ? 22 : 26) : yb - g + (far ? 20 : 24); win(T, x0 + dx, ty, far ? 20 : 24, far ? 28 : 32, { kind: kd }); if (lt) T.L.push(((cx) => (TT) => TT.rect(cx - (far ? 9 : 11), ty + 1, far ? 18 : 22, far ? 26 : 30, (xx, yy) => at(Wd, (yy > ty + (far ? 14 : 16) ? 2.6 : 2) - 0.5)))(x0 + dx)); }
+  for (const [dx, kd, lt, st] of o.wins ?? []) { const ty = st ? yb - g - 4 - u + (far ? 22 : 26) : yb - g + (far ? 20 : 24); win(T, x0 + dx, ty, far ? 20 : 24, far ? 28 : 32, { kind: kd }); if (lt) T.L.push(((cx) => (TT) => ember(TT, cx - (far ? 10 : 12), ty, far ? 20 : 24, far ? 28 : 32))(x0 + dx)); }
   if (o.door) door(T, x0 + o.door[0], yb, { kind: o.door[1] ?? 'lintel', w: dw, h: dh, stoop: o.door[2] ? { h: 4, d: 9 } : undefined });
   if (o.roof === 'eave') eave(T, x0 - 4, x1 + 4, top - 5, 5); else gable(T, x0 - 2, x1 + 2, top, o.rise ?? Math.round(w * 0.3), { fill: o.gfill ?? 'rubble', seed: sd + 2, finial: false });
   if (o.stack) stack(T, x0 + o.stack[0], top - (o.roof === 'eave' ? 4 : Math.round((o.rise ?? w * 0.3) * (1 - Math.abs(o.stack[0] - w / 2) / (w / 2)))) + 6, o.stack[2] ?? 14, o.stack[1], { seed: sd, band: 24 }); return top; }
@@ -262,6 +287,35 @@ export function render(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, hole
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (hole(x, y)) { if (!hole(x, y - 1)) T.px(x, y, Ls[1]); continue; } const q = (y - y0) / (y1 - y0); let t = (o.b ?? 1.3) + (x > x1 - 3 ? 0.5 : 0) - (q > 0.7 ? 0.5 : 0) - (vnoise(x / 3, y / 18, sd + 2) > 0.72 ? 0.6 : 0); if (hole(x, y + 1)) t += 0.9; T.px(x, y, at(Lm, t)); }
   if (o.splash) { const [sy0, sy1] = o.splash, D = DYE[o.dye ?? 'madder']; for (let y = sy0; y < sy1; y++) for (let x = x0; x < x1; x++) { if (!T.a(x, y)) continue; const n = vnoise(x / 3, y / 2.5, sd + 5); if (n > 0.68) T.px(x, y, D[n > 0.8 ? 1 : 0]); }
     for (let k = 0; k < (x1 - x0) / 9; k++) { const dx = x0 + 3 + Math.floor(H0(k, 1, sd) * (x1 - x0 - 6)), l = 6 + Math.floor(H0(k, 2, sd) * 14); for (let j = 0; j < l; j++) T.px(dx + (j > l * 0.6 && H0(k, 3, sd) > 0.5 ? 1 : 0), sy1 + j, D[j < l * 0.5 ? 1 : 0]); } } }
+// a segmental brick arch opening (cx, yb, w wide, h to the crown): a ring of burnt headers (radial joints), the inside dark, returns the springing y
+export function brickArch(T, cx, yb, w, h, o = {}) { const hw = w / 2, rise = o.rise ?? Math.round(w * 0.22), R = (hw * hw + rise * rise) / (2 * rise), cy = yb - h + R, spring = yb - h + rise, ring = 6;
+  for (let y = yb - h - ring - 1; y < yb; y++) for (let x = Math.floor(cx - hw - ring); x < cx + hw + ring; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), inArc = y < spring;
+    if (inArc) { if (d <= R) { if (Math.abs(dx) < hw) T.px(x, y, at(Dp, 0.2 + (y - (yb - h)) / h * 0.6)); } else if (d <= R + ring && Math.abs(dx) < hw + ring * 0.9) { const ang = Math.atan2(dx, -dy), k = Math.round(ang * R / 5.2), seam = Math.abs(ang * R / 5.2 - k) < 0.18; T.px(x, y, seam || d > R + ring - 1 ? Ls[2] : at(Hl, 1.6 + (k & 1 ? 0.7 : 0) + (dx > hw * 0.5 ? 0.6 : 0))); } }
+    else if (Math.abs(dx) < hw) T.px(x, y, at(Dp, 0.3 + (y - (yb - h)) / h * 0.9 - (Math.abs(dx) > hw - 4 ? 0.3 : 0))); } return spring; }
+// the dye works' boiler house front: Flemish brick, an arcade of segmental arches each holding a copper in its setting (o.bays [[cx, w, fire]]), a louvred
+// clerestory band, an eave and a long ridge vent breathing steam, an optional door and a square stack behind
+export function dyeHouse(T, o) { const { x0, w, yb } = o, x1 = x0 + w, h = o.h ?? 104, ah = o.ah ?? 66, sd = o.seed ?? 3;
+  if (o.stack) stack(T, x0 + o.stack[0], yb - h + 8, o.stack[2] ?? 18, o.stack[1] + h - 8, { seed: sd + 1, band: 36 });
+  brick(T, x0, yb - h, x1, yb, { ref: yb, seed: sd, soot: true }); for (let y = yb - h; y < yb; y++) { T.px(x0, y, Dp[1]); T.px(x1 - 1, y, lit(T.get(x1 - 1, y), 1)); }
+  for (const [cx, bw, fire] of o.bays ?? []) { brickArch(T, x0 + cx, yb, bw, ah); boiler(T, x0 + cx, yb, bw - 14, 38, { fire, seed: sd + cx, pole: !fire }); }
+  if (o.door) door(T, x0 + o.door[0], yb, { kind: o.door[1] ?? 'lintel', w: o.far ? 38 : 42, h: o.far ? 64 : 72 });
+  const cy = yb - h + 8; for (let x = x0 + 8; x < x1 - 8; x += 26) { louvres(T, x, cy, Math.min(x + 18, x1 - 8), cy + 12, { pitch: 4, hides: 0, seed: x, b: 1.2 }); T.hline(x - 1, Math.min(x + 18, x1 - 8), cy + 12, Ls[3]); }
+  if (o.splash) render(T, x0 + 2, yb - 52, x1 - 2, yb - 2, { seed: sd + 9, loss: 0.5, splash: [yb - 44, yb - 30], dye: o.splash });
+  eave(T, x0 - 5, x1 + 5, yb - h - 5, 5); if (o.vent !== false) { const vw = Math.round(w * 0.55); louvres(T, x0 + (w - vw) / 2, yb - h - 19, x0 + (w + vw) / 2, yb - h - 5, { pitch: 4, hides: 0, b: 1.3 }); eave(T, x0 + (w - vw) / 2 - 4, x0 + (w + vw) / 2 + 4, yb - h - 24, 4);
+    if (o.steam !== false) for (let k = 0; k < 3; k++) steam(T, x0 + (w - vw) / 2 + vw * (0.2 + k * 0.3), yb - h - 26, 34 + k * 8, { seed: sd + k, drift: 0.35, r0: 4, r1: 10, base: 3 }); } }
+// the Lantern Watch house: tarred black planking with oxblood corner boards and frames, an oxblood string rail with iron studs between storeys, the door frame
+// (oak, oxblood lintel) with the great lantern on its crook over it, windows (o.wins [[dx, lit, storey]]), and a lantern tower on the roof (o.tower [dx, w, h])
+export function watchHouse(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ?? 92, u = o.u ?? 84, top = yb - g - (u ? u + 6 : 0), sd = o.seed ?? 4;
+  if (o.tower) { const [tx, tw, th] = o.tower, ta = x0 + tx, tb = ta + tw, ty = top - th, ly = ty + 5; tar(T, ta, ty, tb, top, { seed: sd + 3 }); for (const px of [ta, tb - 4]) { post(T, px, ty, px + 4, top, { R: Cp, b: 1.3 }); }
+    T.rect(ta + 4, ly, tw - 8, 26, (x, y) => at(Dp, 0.3 + (y - ly) / 40)); post(T, ta + (tw >> 1) - 1, ly, ta + (tw >> 1) + 1, ly + 3, { R: Ir, b: 2 }); beam(T, ta - 2, ly + 26, tb + 2, ly + 30, { R: Cp, b: 1.4 }); for (let x = ta + 6; x < tb - 4; x += 5) T.vline(x, ly + 30, ly + 36, Ir[2]); beam(T, ta - 2, ly + 36, tb + 2, ly + 39, { R: Ir, b: 1.6 });
+    const lc = ta + (tw >> 1); T.L.push((TT) => { for (let y = ly + 6; y < ly + 22; y++) for (let x = lc - 5; x < lc + 5; x++) TT.px(x, y, at(Wd, (y > ly + 14 ? 3 : 2.3) - (o.far ? 0.6 : 0))); TT.vline(lc, ly + 6, ly + 21, Cp[1]); TT.hline(lc - 6, lc + 5, ly + 5, Ir[2]); TT.hline(lc - 6, lc + 5, ly + 22, Ir[2]); TT.vline(lc, ly + 3, ly + 5, Ir[3]); });
+    if (!o.far) T.flames.push([lc, ly + 14]); gable(T, ta - 4, tb + 4, ty, o.trise ?? 12, { fill: 'tar', R: Ir, finial: true }); }
+  tar(T, x0, top, x1, yb, { seed: sd }); for (const px of [x0, x1 - 4]) post(T, px, top, px + 4, yb, { R: Cp, b: 1.2, seed: px });
+  if (u) { beam(T, x0 - 2, yb - g - 6, x1 + 2, yb - g, { R: Cp, b: 1.4 }); studs(T, x0 + 4, x1 - 4, yb - g - 4, 9); }
+  for (const [dx, lt, st] of o.wins ?? []) { const ty = st ? yb - g - 6 - u + 26 : yb - g + 26, cx = x0 + dx, ww = o.far ? 20 : 24, wh = o.far ? 28 : 32, wx = Math.round(cx - ww / 2);
+    for (let y = ty - 3; y < ty + wh + 3; y++) for (let x = wx - 3; x < wx + ww + 3; x++) T.px(x, y, at(Cp, 1.2 + (x >= wx + ww ? 0.8 : 0) + (y < ty ? 0.6 : 0))); T.rect(wx, ty, ww, wh, (x, y) => at(Dp, 0.3 + (y - ty) / wh)); for (let x = wx + 3; x < wx + ww - 2; x += 5) T.vline(x, ty, ty + wh - 1, Ir[2]); if (lt) T.L.push((TT) => ember(TT, wx, ty, ww, wh, { dim: o.far ? 0.8 : 0.4 })); }
+  if (o.door != null) { door(T, x0 + o.door, yb, { kind: 'oak', w: o.far ? 38 : 42, h: o.far ? 64 : 72, stoop: o.far ? undefined : { h: 4, d: 9 } }); if (!o.far) crookLantern(T, x0 + o.door + 26, yb - 92, { side: 1, reach: 18 }); }
+  if (o.roof === 'gable') gable(T, x0 - 3, x1 + 3, top, o.rise ?? Math.round(w * 0.22), { fill: 'tar', R: Ir }); else eave(T, x0 - 6, x1 + 6, top - 6, 6, { R: Ir }); }
 // a run of terrace retaining wall from y (its coping) down to yb, weep-holes every ~40 along a row near the foot, each with its dye run; dyes cycle
 export function terrace(T, x0, x1, y, yb, o = {}) { rubble(T, x0, y + 5, x1, yb, { ref: yb, seed: o.seed ?? 7, base: o.base ?? 2.4 }); coping(T, x0, x1, y, 5, { base: o.cb ?? 3.1 });
   const dyes = o.dyes ?? ['madder', 'woad', 'weld', 'murrey']; let i = 0; for (let x = x0 + (o.wo ?? 14); x < x1 - 8; x += o.wstep ?? 38, i++) { const wy = y + 5 + Math.round((yb - y - 5) * (o.wq ?? 0.45)) + (i % 2) * 7; if (wy > yb - 10) continue; weep(T, x, wy, Math.min(yb - wy - 6, 16 + Math.floor(hash(i, x, 3) * 26)), DYE[dyes[i % dyes.length]], { seed: x }); } }
@@ -269,7 +323,7 @@ export function terrace(T, x0, x1, y, yb, o = {}) { rubble(T, x0, y + 5, x1, yb,
 // ---- moon rim, outline and the object wrapper --------------------------------------------------------------------------------------------------------------------
 export function rim(T, x0, y0, x1, y1) { for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) { if (!T.a(x, y)) continue; if (!T.a(x, y - 1)) T.px(x, y, lit(T.get(x, y), 2)); else if (!T.a(x + 1, y)) T.px(x, y, lit(T.get(x, y), 1)); } }
 // paint on a canvas, crop to the bounds, outline in the area's ink (earth 0), pad to at least 100 x 100 with the foot kept at the bottom centre
-export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, Ea[0]);
+export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); for (const l of T.L) l(T); const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, Ea[0]);
   let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
   if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
   out.doorList = T.doors.map((d) => ({ ...d, x0: d.x0 - b.x + 1, x1: d.x1 - b.x + 1, y0: d.y0 - b.y + 1 })); return f.length ? { img: out, flames: f } : out; }

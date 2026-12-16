@@ -80,7 +80,10 @@ export function tide(img, x, y, w, d = 1) { for (let i = 0; i < w; i++) { if (im
 
 // ---------------------------------------------------------------- vessels
 // a turned vessel: profile pts = [[y, halfWidth], ...] from the top down about cx, banded across like any round thing
-export function vessel(img, cx, pts, R, b, o = {}) { const sh = new Shape(img.w, img.h); sh.turn(cx, pts, 1); render(img, sh, { 1: { R, b, mode: 'cyl', hi: o.hi ?? 1, lo: o.lo ?? 1, tone: o.tone } }); return sh; }
+export function vessel(img, cx, pts, R, b, o = {}) { const sh = new Shape(img.w, img.h); sh.turn(cx, pts, 1);
+  // o.band(u) -> tone offset across the width replaces the stock banding (for metals whose light must stay in a narrow streak)
+  const P = o.band ? { R, b, mode: 'flat', tone: (x, y, lx, w) => o.band((lx + 0.5) / w) + (sh.get(x, y - 1) !== 1 ? (o.hi ?? 1) : sh.get(x, y + 1) !== 1 ? -(o.lo ?? 1) : 0) } : { R, b, mode: 'cyl', hi: o.hi ?? 1, lo: o.lo ?? 1, tone: o.tone };
+  render(img, sh, { 1: P }); return sh; }
 
 // ---------------------------------------------------------------- wool, hide
 // a dyed skein (a twisted hank) hung over a pole whose top is at y, w wide, falling len px: the doubled strands go over the pole as a
@@ -113,10 +116,11 @@ export function wheel(img, cx, cy, r, o = {}) { const n = o.n ?? 10, R = o.R || 
   return img; }
 // a small fire of split oak and bark slabs crossed in a ring of stones; returns the flame point (the engine lights it; nothing glows here)
 export function fire(img, cx, yb, w = 16, o = {}) {
-  // the stones: four lumps of rubble, the near ones lit on top
-  for (const [dx, sw, sh] of [[-w / 2 - 2, 5, 4], [-w / 2 + 4, 6, 3], [w / 2 - 9, 6, 3], [w / 2 - 3, 5, 4]]) { const x0 = Math.round(cx + dx); for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) { if ((i === 0 || i === sw - 1) && j === 0) continue; img.px(x0 + i, yb - sh + j, idx(LS, 2 + (j === 0 ? 2 : i === sw - 1 ? 1 : 0) - (j === sh - 1 ? 1 : 0))); } }
-  // two split billets crossed, charred at their inner ends, bark on their backs
-  pole(img, cx - w / 2 + 1, yb - 3, cx + 2, yb - 8, BK, 2, 2); pole(img, cx + w / 2 - 1, yb - 3, cx - 2, yb - 8, WD, 2, 2);
-  for (let i = -3; i <= 3; i++) { img.px(cx + i, yb - 7 - (Math.abs(i) < 2 ? 1 : 0), EA[1]); img.px(cx + i, yb - 6, i % 2 ? CP[0] : EA[1]); }
-  img.px(cx - 1, yb - 8, CP[1]); img.px(cx, yb - 8, CP[1]); img.px(cx + 1, yb - 7, CP[0]);
-  return [cx, yb - 9]; }
+  // two split oak billets crossed over the embers, lit along their tops, bark on their backs, charred where they cross
+  pole(img, cx - w / 2 - 1, yb - 2, cx + 3, yb - 9, WD, 3, 3); pole(img, cx + w / 2 + 1, yb - 2, cx - 3, yb - 9, BK, 3, 3);
+  for (let i = -3; i <= 3; i++) for (let j = 0; j < 2; j++) img.px(cx + i, yb - 8 + j, j === 0 ? (Math.abs(i) < 2 ? CP[1] : EA[1]) : EA[1]);
+  img.px(cx - 1, yb - 9, CP[0]); img.px(cx, yb - 9, CP[1]); img.px(cx + 1, yb - 9, CP[0]);
+  // the hearth stones: lumps of rubble, lit on top, a bed of ash between them
+  for (let i = -w / 2 + 2; i < w / 2 - 1; i++) img.px(cx + i, yb - 1, i % 3 === 0 ? BK[3] : BK[2]);
+  for (const [dx, sw, sh] of [[-w / 2 - 4, 6, 5], [-w / 2 + 3, 5, 3], [w / 2 - 7, 5, 3], [w / 2 - 1, 6, 5]]) { const x0 = Math.round(cx + dx); for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) { if ((i === 0 || i === sw - 1) && j === 0) continue; img.px(x0 + i, yb - sh + j, idx(LS, 3 + (j === 0 ? 2 : i === sw - 1 ? 1 : i === 0 ? -1 : 0) - (j === sh - 1 ? 1 : 0))); } }
+  return [cx, yb - 10]; }

@@ -31,7 +31,7 @@ export const lg = (k, title, at, paint, extra = {}) => ({ k, title, at, ...extra
 const lum = (c) => 0.3 * (c & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * ((c >> 16) & 255);
 export function near(R, c) { const l = lum(c); let k = 0, d = 1e9; for (let i = 0; i < R.length; i++) { const e = Math.abs(lum(R[i]) - l); if (e < d) { d = e; k = i; } } return k; }
 // re-colour one painted pixel into ramp R at its own value + d (a translucent stain, a wet patch, a dye soak)
-export function tint(img, x, y, R, d = 0) { const c = img.get(x, y); if (!(c >>> 24)) return; img.px(x, y, idx(R, near(R, c) + d)); }
+export function tint(img, x, y, R, d = 0, max = 99) { const c = img.get(x, y); if (!(c >>> 24)) return; img.px(x, y, idx(R, Math.min(max, near(R, c) + d))); }
 // darken (or lighten) a painted pixel within whatever ramp it already belongs to
 const ALL = [...Object.values(E), ...Object.values(Z).filter(Array.isArray), ...Object.values(HP).filter(Array.isArray)];
 const RAMP = new Map(); for (const R of ALL) R.forEach((c, i) => { if (!RAMP.has(c)) RAMP.set(c, [R, i]); });
@@ -121,25 +121,27 @@ export function soak(img, cx, cy, rx, ry, R, d = 0, seed = 1, rag = 0.35) {
   for (let y = Math.floor(cy - ry - 2); y <= Math.ceil(cy + ry + 2); y++) for (let x = Math.floor(cx - rx - 2); x <= Math.ceil(cx + rx + 2); x++) {
     const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, a = Math.atan2(v, u), n = H(Math.round(a * 2.5), seed, 3) * 0.6 + H(Math.round(a * 5.5), seed, 9) * 0.4, r = Math.hypot(u, v) / (1 - rag + rag * 2 * n);
     if (r < 1) tint(img, x, y, R, d + (r > 0.8 ? -1 : 0)); } }
-// lime crust: a pale bloom in 2..3 px crystal groups, densest at its heart, laid over the face
-export function crust(img, cx, cy, rx, ry, seed = 1, R = BN) {
-  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, r = Math.hypot(u, v); if (r > 1 || !img.a(x, y)) continue;
-    const g = H(x >> 1, y >> 1, seed), g2 = H((x + 1) >> 1, y, seed + 1); if (r < 0.45 || g > 0.25 + r * 0.6) img.px(x, y, R[r < 0.35 ? 2 : g2 > 0.5 ? 2 : 1]); } }
+// lime crust (efflorescence): pale crystal groups of 2..3 px, densest at the heart of the patch and thinning out, laid over the face
+export function crust(img, cx, cy, rx, ry, seed = 1, R = LM, b = 1) {
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x += 1) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, r = Math.hypot(u, v); if (r > 1 || !img.a(x, y)) continue;
+    const g = H(x >> 1, y, seed); if (g > 0.78 - r * 0.55) continue; img.px(x, y, idx(R, b + (g < 0.12 && r < 0.6 ? 1 : 0))); } }
 // a level tide line across a face (liquor dried at that height): a pale crust line over a dark line, broken where H says
 export function tide(img, x, y, w, R = BN, seed = 1) { for (let i = 0; i < w; i++) { if (H(i >> 2, y, seed) < 0.14) continue; if (img.a(x + i, y)) img.px(x + i, y, R[H(i >> 1, y, seed + 1) > 0.5 ? 1 : 0]); tint(img, x + i, y + 1, EA, -1); } }
 
 // ---------------------------------------------------------------- hides and leather
-// fill a closed outline (points) with a hide: R the ramp, b base. Edges: lit on the upper right, -1 on the lower left; the thin belly and shank
-// edges a step darker; veins as darker branching runs; o.tone(x, y) adds folds. Returns the Shape mask (1 inside).
+// fill a closed outline (points) with a hide: R the ramp, b base. The edge (the hide's thick cut edge) lit on the upper right and dark on
+// the lower left; broad soft patches (8 px) a step up or down, never spots; o.veins draws that many faint branching veins; o.tone(x, y)
+// adds folds. Returns the Shape mask (1 inside).
 export function hide(img, pts, R, b, o = {}) { const sh = new Shape(img.w, img.h); sh.poly(pts, 1); const seed = o.seed ?? 1;
   const inside = (x, y) => sh.get(x, y) === 1;
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!inside(x, y)) continue; let t = b;
-    const eT = !inside(x, y - 1), eR = !inside(x + 1, y), eB = !inside(x, y + 1), eL = !inside(x - 1, y);
-    let edge = 0; for (let k = 1; k <= 2; k++) if (!inside(x - k, y) || !inside(x + k, y) || !inside(x, y - k) || !inside(x, y + k)) { edge = k; break; }
-    if (edge === 1) t += (eT || eR) && !(eB || eL) ? 1 : -1; else if (edge === 2) t += 0;
-    if (o.mottle !== false) { const m = H(x >> 2, y >> 2, seed), m2 = H((x + 2) >> 2, (y + 1) >> 2, seed + 1); if (m < 0.18 && m2 < 0.5 && !edge) t -= 1; else if (m > 0.86 && !edge) t += 1; }
+    const eT = !inside(x, y - 1), eR = !inside(x + 1, y), eB = !inside(x, y + 1), eL = !inside(x - 1, y), edge = eT || eR || eB || eL;
+    if (edge) t += (eT || eR) && !(eB || eL) ? 1 : -1;
+    if (o.mottle !== false && !edge) { const m = H((x + 3) >> 3, (y + 2) >> 3, seed), m2 = H(x >> 2, y >> 2, seed + 1); if (m < 0.2 && m2 < 0.7) t -= 1; else if (m > 0.85 && m2 > 0.3) t += 1; }
     if (o.tone) t += o.tone(x, y) || 0;
     img.px(x, y, idx(R, t)); }
+  for (let v = 0; v < (o.veins ?? 0); v++) { let x = 0, y = 0, k = 0; do { x = Math.floor(H(v, k, seed + 5) * img.w); y = Math.floor(H(k, v, seed + 6) * img.h); k++; } while (!inside(x, y) && k < 60); if (k >= 60) continue;
+    const dir = H(v, 3, seed) > 0.5 ? 1 : -1; for (let s = 0; s < 9 + (v % 4) * 2; s++) { if (!inside(x, y) || !inside(x + 1, y) || !inside(x - 1, y)) break; shift(img, x, y, -1); x += H(s, v, seed + 7) > 0.55 ? dir : 0; y += H(s, v, seed + 8) > 0.35 ? 1 : 0; if (s === 5) { let bx = x, by = y; for (let q = 0; q < 4; q++) { bx -= dir; by += q % 2; if (inside(bx, by)) shift(img, bx, by, -1); } } } }
   return sh; }
 // a twisted hank of dyed wool hung from a stick at (cx, y): len long, w wide, a fold over the stick at the top, the loop's round end at the
 // foot, the twist as diagonal bands in three tones, lit on the right. o.tie: a binding thread colour
@@ -177,10 +179,10 @@ export function overlay(img, fg, o = {}) { const dx = o.dx ?? -3, dy = o.dy ?? 3
   if (o.line !== false) for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (fg.a(x, y) || !img.a(x, y)) continue; const n = fg.a(x + 1, y) ? fg.get(x + 1, y) : fg.a(x, y - 1) ? fg.get(x, y - 1) : 0; if (!n) continue; const e = RAMP.get(n); img.px(x, y, e ? e[0][0] : OL); }
   img.blit(fg, 0, 0); return img; }
 export const layer = (img) => new Img(img.w, img.h);
-// a dye bleeding from a source at (x, y) down a face: a soaked tongue under the source, then strands [dx, length share, width] that wander
-// a little and end in a bead; laid as a translucent tint so the stone shows through. R the dye ramp, d its value offset
-export function bleed(img, x, y, len, R, o = {}) { const seed = o.seed ?? 1, d = o.d ?? 0, fan = o.fan ?? 3.5;
-  for (let j = 0; j < 7; j++) { const hw = fan * (1 - j / 9); for (let i = -Math.ceil(hw); i <= Math.ceil(hw); i++) if (Math.abs(i) <= hw) tint(img, x + i, y + j, R, d + (Math.abs(i) > hw - 1 ? -1 : 0)); }
-  for (const [dx, lf, w] of o.strands || [[0, 1, 3], [-3, 0.55, 2], [3, 0.75, 1]]) { let ox = dx; const L = Math.round(len * lf);
-    for (let j = 5; j < L; j++) { if (H(j >> 2, seed + dx * 7, 7) > 0.8) ox += H(j, seed + dx, 2) > 0.5 ? 1 : -1; const ww = j > L - 4 ? Math.max(1, w - 1) : w; for (let i = 0; i < ww; i++) tint(img, x + ox + i - (ww >> 1), y + j, R, d + (i === 0 && ww > 1 ? -1 : 0)); }
-    tint(img, x + ox, y + L, R, d); tint(img, x + ox + 1, y + L, R, d - 1); tint(img, x + ox, y + L + 1, R, d - 1); } }
+// a dye bleeding from a source at (x, y) down a face: a soaked tongue under the source that narrows fast, then strands [dx, length share,
+// width] that wander and end in a bead; laid as a translucent tint (the stone shows through). R the dye ramp, d its value offset, max a ceiling
+export function bleed(img, x, y, len, R, o = {}) { const seed = o.seed ?? 1, d = o.d ?? 0, mx = o.max ?? 2, fan = o.fan ?? 3;
+  for (let j = 0; j < 6; j++) { const hw = fan * (1 - j / 6) + 0.6; for (let i = -Math.ceil(hw); i <= Math.ceil(hw); i++) if (Math.abs(i + 0.5) <= hw && H(i + 9, j, seed) > (Math.abs(i) > hw - 1.5 ? 0.45 : 0)) tint(img, x + i, y + j, R, d + (Math.abs(i) > hw - 1.5 ? -1 : 0), mx); }
+  for (const [dx, lf, w] of o.strands || [[0, 1, 2], [-2, 0.5, 1], [2, 0.72, 1]]) { let ox = dx > 0 ? 1 : dx < 0 ? -1 : 0; const L = Math.round(len * lf);
+    for (let j = 3; j < L; j++) { if (j < 7 && dx) ox += dx > 0 ? (j % 2) : -(j % 2); else if (H(j >> 1, seed + dx * 7, 7) > 0.84) ox += H(j, seed + dx, 2) > 0.5 ? 1 : -1; const ww = j > L - 5 ? 1 : w + (H(j >> 2, dx, seed) > 0.8 ? 1 : 0); for (let i = 0; i < ww; i++) tint(img, x + ox + i, y + j, R, d + (i === ww - 1 && ww > 1 ? 0 : -1) + (j > L * 0.7 ? -1 : 0), mx); }
+    tint(img, x + ox, y + L, R, d, mx); tint(img, x + ox + 1, y + L, R, d - 1, mx); tint(img, x + ox, y + L + 1, R, d - 1, mx); } }

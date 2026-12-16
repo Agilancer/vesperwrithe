@@ -6,7 +6,7 @@
 import * as K from './_bgobj_kit.mjs';
 export * from './_bgobj_kit.mjs';
 export { K };
-const { Cv, at, hash, lit, mix, bayer, vnoise, Dp, St, Sk, Cd, Mo, Ir, Bk, Wd, Cp, Bl, Br, Fl, Mi, BS, CY, Lf, Gl } = K;
+const { Cv, at, hash, lit, mix, bayer, vnoise, Dp, St, Sk, Cd, Mo, Ir, Bk, Wd, Cp, Bl, Br, Fl, Mi, BS, CY, Lf, Gl, Mb } = K;
 export const W = 512;
 
 // periodic value noise over the 512 wrap (scale must divide 512)
@@ -25,14 +25,29 @@ export function moon(T, cx, cy, r) { const halo = r * 2.6;
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (Math.hypot(x + 0.5, y + 0.5) > r) continue; const sh = (x - y * 0.4) / r; let t = 1.1 + sh * 0.7; if ([[r * 0.25, r * 0.35, r * 0.24], [-r * 0.2, -r * 0.4, r * 0.18], [-r * 0.5, r * 0.15, r * 0.14]].some(([a, b, c]) => Math.hypot(x - a, y - b) < c)) t -= 0.9; T.px(cx + x, cy + y, at(Mo, t)); } }
 // storm clouds: a bank of puffs (cauliflower heads) laid back to front; each puff in hard bands: the moon side (upper right) lit, the underside dark; flat dark bases.
 // c = { y (base line), h (height of the heads), seed, base (tone 0..3), x0, x1 (default the whole ring), step, lit (how bright the rims), anvil }
-export function clouds(T, c) { const sd = c.seed ?? 1, base = c.base ?? 1.2, R = c.R ?? Cd, x0 = c.x0 ?? 0, x1 = c.x1 ?? W, step = c.step ?? 12, puffs = [];
+export function clouds(T, c) { const sd = c.seed ?? 1, x0 = c.x0 ?? 0, x1 = c.x1 ?? W, step = c.step ?? 12, puffs = [];
   for (let x = x0, i = 0; x < x1; x += step * (0.6 + hash(i, 1, sd) * 0.8), i++) { const env = c.env ? c.env(x) : 1, hh = c.h * env * (0.35 + 0.65 * fb(x, sd)), r = Math.max(4, hh * (0.45 + hash(i, 2, sd) * 0.3));
     puffs.push({ cx: x, cy: c.y - hh + r * 0.9, r, z: hash(i, 3, sd) }); if (hh > 14) puffs.push({ cx: x + (hash(i, 4, sd) - 0.5) * r, cy: c.y - hh * 0.55 + r * 0.6, r: r * 0.85, z: hash(i, 5, sd) + 1 }); }
-  puffs.sort((a, b) => a.z - b.z);
-  for (const p of puffs) for (let y = Math.floor(p.cy - p.r); y <= Math.min(c.y - 1, p.cy + p.r); y++) for (let dx = -Math.ceil(p.r); dx <= Math.ceil(p.r); dx++) { const dy = y + 0.5 - p.cy; if (dx * dx + dy * dy > p.r * p.r) continue;
-    const l = (dx * 0.62 - dy * 0.78) / p.r, low = (y - (c.y - 6)) / 6; let v = base + (l > 0.62 ? 1.9 * (c.lit ?? 1) : l > 0.28 ? 1.0 : l > -0.3 ? 0 : -0.8) - (low > 0 ? 0.8 : 0);
+  puffsDraw(T, puffs, c); }
+// a towering storm head: a column of puffs narrowing upward from a flat dark base at `base`, h tall, w wide, its top spread into an anvil sheared downwind (o.shear)
+export function stormHead(T, cx, base, h, w, c = {}) { const sd = c.seed ?? 1, puffs = []; let i = 0;
+  for (let y = base - w * 0.2; y > base - h; y -= w * 0.16, i++) { const q = (base - y) / h, r = w * (0.34 - q * 0.12) * (0.8 + hash(i, 1, sd) * 0.4), n = q < 0.5 ? 3 : 2;
+    for (let k = 0; k < n; k++) puffs.push({ cx: cx + (k - (n - 1) / 2) * r * 0.9 + (hash(i, k + 2, sd) - 0.5) * r * 0.8 + q * q * (c.shear ?? 0), cy: y, r: r * (0.75 + hash(i, k + 5, sd) * 0.4), z: q + hash(i, k, sd) * 0.2 }); }
+  if (c.anvil !== false) for (let k = 0; k < 7; k++) { const u = (k - 3) / 3, r = w * 0.16 * (1.1 - Math.abs(u) * 0.5); puffs.push({ cx: cx + u * w * 0.85 + (c.shear ?? 0), cy: base - h + r * 0.4 + Math.abs(u) * r * 0.6, r, z: 2 + hash(k, 9, sd) }); }
+  puffsDraw(T, puffs, { ...c, y: base }); }
+export function puffsDraw(T, puffs, c) { const base = c.base ?? 1.2, R = c.R ?? Cd, yMax = c.y ?? 1e9; puffs.sort((a, b) => a.z - b.z);
+  for (const p of puffs) for (let y = Math.floor(p.cy - p.r); y <= Math.min(yMax - 1, p.cy + p.r); y++) for (let dx = -Math.ceil(p.r); dx <= Math.ceil(p.r); dx++) { const dy = y + 0.5 - p.cy; if (dx * dx + dy * dy > p.r * p.r) continue;
+    const l = (dx * 0.62 - dy * 0.78) / p.r, low = (y - (yMax - 6)) / 6; let v = base + (l > 0.62 ? 1.9 * (c.lit ?? 1) : l > 0.28 ? 1.0 : l > -0.3 ? 0 : -0.8) - (low > 0 ? 0.8 : 0);
     T.px(p.cx + dx, y, at(R, v)); }
-  if (c.under !== false) for (let x = x0; x < x1; x++) for (let y = c.y; y < c.y + (c.skirt ?? 3); y++) { if (fb(x, sd + 5) > 0.55 && (y - c.y) < 2 + (fb(x, sd + 9) > 0.6 ? 1 : 0)) T.px(x, y, at(R, base - 0.8)); } }
+  if (c.under !== false && c.x0 !== undefined) for (let x = c.x0; x < c.x1; x++) for (let y = c.y; y < c.y + 2; y++) if (fb(x, (c.seed ?? 1) + 5) > 0.55) T.px(x, y, at(R, base - 0.8)); }
+// the crag in masses: each mass a buttress of columnar basalt { x0, x1, top(x) } laid back to front, its right third lit by the moon and its left side in shadow, the heads
+// of its prisms stepping in groups of two to four, a dark cleft between masses; o.t value, o.w prism widths
+export function cragMasses(B, masses, H, o = {}) { const [wmin, wmax] = o.w ?? [4, 7];
+  masses.forEach((m, k) => { const span = m.x1 - m.x0, inside = (x) => { const d = ((x - m.x0) % W + W) % W; return d < span; }, ux = (x) => (((x - m.x0) % W + W) % W) / span;
+    basalt(B, m.x0, 0, m.x1, H, { period: W, seed: (o.seed ?? 3) + k * 7, wmin, wmax, t: (o.t ?? 0) + (m.t ?? 0), jmin: o.jmin ?? 5, jmax: o.jmax ?? 14, mask: (x, y) => inside(x) && y >= m.top(x),
+      top: (i, x, c) => m.top(x) + Math.floor(hash(Math.floor(i / (2 + (i % 3))), 7, k + (o.seed ?? 3)) * (m.step ?? 8)), lean: m.lean, vol: (x, y) => { const u = ux(x); return (u > 0.7 ? 1 : u > 0.45 ? 0.3 : u < 0.15 ? -1 : -0.3) - (y > H - 30 ? 0.5 : 0); } });
+    if (m.cleft !== false) for (let y = 0; y < H; y++) { const x = m.x0; if (y >= m.top(x) + 4) { B.px(x, y, Dp[0]); B.px(x + 1, y, Dp[1]); } } }); }
+
 // a haze band: lift what is under it by a dithered step (mist, value not blur)
 export function mist(T, y0, y1, o = {}) { const k = o.k ?? 1.2, R = o.R ?? null; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.55 + fb(x, o.seed ?? 4, y >> 3) * 0.9), s = Math.floor(v + bayer(x, y) * 0.9); if (s > 0) T.px(x, y, R ? at(R, s - 1 + (o.r0 ?? 0)) : lit(c, s)); } } }
 
@@ -76,21 +91,21 @@ export const coals = (T, x, y) => { T.rect(x - 2, y, 5, 2, Dp[0]); T.rect(x - 1,
 // clock (a dim face). lit: indices of slits lit from within (a few, dim); red: the throne-room window high in the spire.
 export function castleParts(s = 1) { const P = [];
   const tw = (x, w, h, cap, ch, o = {}) => P.push({ k: 'tower', x: x * s, w: Math.max(3, Math.round(w * s)), h: h * s, cap, ch: ch * s, ...o });
-  // back rank (seen over the walls)
-  tw(-118, 14, 74, 'cone', 26, { round: true, back: true }); tw(96, 16, 90, 'cone', 30, { round: true, back: true, wins: [[30, 1]] }); tw(-12, 30, 120, 'pyr', 18, { back: true });
-  P.push({ k: 'hall', x0: -104 * s, x1: -50 * s, h: 52 * s, rise: 30 * s, wins: 5 });
-  P.push({ k: 'hall', x0: 30 * s, x1: 74 * s, h: 44 * s, rise: 14 * s, glass: true });
-  // the keep and the Throne Spire
-  tw(6, 52, 104, 'flat', 0, { wins: [[24, 3], [54, 3], [80, 2]], turrets: true });
-  tw(10, 18, 196, 'needle', 54, { wins: [[120, 1], [150, 1]], red: 172, finial: 'horns' });
-  // the bell tower (the castle's device: its bell hangs in the open belfry) and the clock tower
-  tw(-40, 24, 150, 'pyr', 30, { bel: [118, 22], wins: [[40, 1], [70, 1]], finial: 'bell' });
-  tw(58, 18, 120, 'cone', 26, { clock: [92, 6], wins: [[40, 1]] });
-  tw(84, 26, 70, 'dome', 13, { round: true, slit: true });
-  P.push({ k: 'arcade', x0: 30 * s, x1: 46 * s, y: 70 * s, h: 14 * s, n: 2 });
-  // the curtain on the crag edge and its drum towers
-  P.push({ k: 'wall', x0: -150 * s, x1: 140 * s, h: 26 * s });
-  tw(-148, 22, 50, 'cone', 26, { round: true, wins: [[20, 1]] }); tw(-86, 18, 40, 'cone', 20, { round: true }); tw(34, 20, 44, 'cone', 22, { round: true, wins: [[16, 1]] }); tw(136, 22, 54, 'cone', 28, { round: true, wins: [[22, 1]] });
+  // back rank (seen over the walls): two far drums, the high block of the old keep, the great hall and the glass house
+  tw(-150, 14, 70, 'cone', 24, { round: true, back: true }); tw(122, 16, 84, 'cone', 28, { round: true, back: true, wins: [[30, 1]] }); tw(-16, 34, 112, 'pyr', 16, { back: true, wins: [[20, 2]] });
+  P.push({ k: 'hall', x0: -132 * s, x1: -64 * s, h: 50 * s, rise: 30 * s, wins: 5 });
+  P.push({ k: 'hall', x0: 40 * s, x1: 98 * s, h: 40 * s, rise: 16 * s, glass: true });
+  // the keep and the Throne Spire over it (the throne-room window a dull red)
+  tw(8, 56, 92, 'flat', 0, { wins: [[22, 3], [50, 3], [74, 2]], turrets: true });
+  tw(12, 18, 150, 'needle', 44, { wins: [[34, 1], [64, 1]], red: 136, finial: 'horns' });
+  // the bell tower (the castle's device: its bell hangs in the open belfry, a bell finial) and the clock tower; the observatory drum with its dome
+  tw(-50, 24, 120, 'pyr', 26, { bel: [98, 20], wins: [[40, 1], [66, 1]], finial: 'bell' });
+  tw(70, 18, 104, 'cone', 24, { clock: [82, 6], wins: [[40, 1]] });
+  tw(106, 26, 62, 'dome', 13, { round: true, slit: true });
+  P.push({ k: 'arcade', x0: 36 * s, x1: 61 * s, y: 62 * s, h: 14 * s, n: 2 });
+  // the curtain on the crag edge, spiked, and its drum towers
+  P.push({ k: 'wall', x0: -192 * s, x1: 182 * s, h: 24 * s });
+  tw(-188, 22, 50, 'cone', 26, { round: true, wins: [[20, 1]] }); tw(-104, 18, 38, 'cone', 20, { round: true }); tw(40, 20, 42, 'cone', 22, { round: true, wins: [[16, 1]] }); tw(178, 22, 54, 'cone', 28, { round: true, wins: [[22, 1]] });
   return P; }
 // the cap of a tower as a flat shape: returns the polygon over the tower top (y up negative from top yt)
 const capPoly = (p, cx, yt) => { const hw = p.w / 2, ov = Math.max(1, Math.round(p.w * 0.12)); if (p.cap === 'cone' || p.cap === 'pyr') return [[cx - hw - ov, yt], [cx, yt - p.ch], [cx + hw + ov, yt]]; if (p.cap === 'needle') return [[cx - hw - 1, yt], [cx - 1, yt - p.ch], [cx + 1, yt - p.ch], [cx + hw + 1, yt]]; return null; };

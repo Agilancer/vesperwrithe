@@ -63,10 +63,11 @@ const guardStones = () => mk(54, 22, (img) => {
   for (let x = 4; x < 15; x++) if (img.a(x, 11)) { img.px(x, 11, idx(I, 3 + (x > 10 ? 1 : 0))); img.px(x, 12, idx(I, 2 + (x > 10 ? 1 : 0))); }
   for (const [x, y] of [[11, 13], [11, 14], [12, 14], [12, 15]]) img.px(x, y, EA[3]);                        // rust run from the band
   for (const [x, y, w] of [[5, 9, 3], [6, 15, 4]]) for (let i = 0; i < w; i++) nudge(img, x + i, y, 1);    // hub scars
-  // a squared boundary stone with the flame horns cut in it: the end of the city's road, the start of his
-  pillow(img, [[36, 21], [36, 7], [38, 5], [48, 5], [50, 7], [50, 21]], CYC, 3, { m: 3 });
-  const g = new Img0(11, 7); horns(g, 0, 0, 1, 1, 1); for (let j = 0; j < 7; j++) for (let i = 0; i < 11; i++) if (g.a(i, j)) cut(img, 38 + i, 9 + j, CYC);
-  chips(img, 37, 17, 12, 3, 2, -1, 4); streak(img, 37, 8, 10, -1, 1, 3);
+  // a boundary stone, its head weathered to a slope, a deep V (his) cut in its face: where the city's road ends and his begins
+  pillow(img, [[34, 21], [34, 12], [37, 9], [47, 8], [51, 11], [52, 21]], CYC, 3, { m: 2 });
+  const V = ['x.....x', 'x.....x', '.x...x.', '.x...x.', '..x.x..', '..x.x..', '...x...']; V.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] === 'x') { cut(img, 40 + i, 12 + j, CYC); if (j < 2) cut(img, 40 + i + (i < 3 ? 1 : -1), 12 + j, CYC); } });
+  for (const i of [-1, 0, 1, 5, 6, 7]) cut(img, 40 + i, 11, CYC);
+  chips(img, 36, 18, 14, 3, 2, -1, 4); streak(img, 35, 12, 8, -1, 1, 3);
   turf(img, 32, 22, 4, 6); turf(img, 50, 22, 4, 8);
 });
 
@@ -83,17 +84,18 @@ const basaltStumps = () => mk(48, 36, (img) => {
 });
 
 const fallenBlock = () => mk(50, 32, (img) => {
-  pillow(img, [[2, 31], [2, 21], [7, 14], [14, 15], [15, 31]], CYC, 2, { m: 2 });                           // a wedge stone behind (west)
-  // the block's east flank, showing as it came to rest a little turned, then its dressed outer face
-  pillow(img, [[36, 3], [41, 3], [47, 10], [48, 23], [44, 31], [40, 31]], CYC, 4, { m: 2 });
-  const tm = (x, y) => ((x + 2 * y) % 7 === 0 && (y % 4) < 2 ? -1 : 0);
-  const inF = pillow(img, [[9, 15], [18, 6], [36, 3], [42, 9], [41, 31], [12, 31], [8, 23]], CYC, 3, { m: 4, flat: (x, y) => (x > 12 && x < 38 && y > 10 && y < 28 ? tm(x, y) : 0) });
-  // the lewis hole (the slot the lifting dog bit into) on the top bed, now facing east as it lies
-  for (let j = 0; j < 4; j++) { img.px(44, 13 + j, DP[0]); img.px(45, 13 + j, DP[1]); } img.px(43, 13, CYC[5]);
-  // a fresh fracture off the upper west corner (paler), a crack, grit at the foot
-  for (const [x, y] of [[17, 8], [18, 8], [16, 9], [17, 9], [19, 7]]) img.px(x, y, CYC[5]);
-  for (const [x, y] of [[30, 20], [31, 21], [31, 22], [32, 23], [32, 24], [33, 25]]) { img.px(x, y, CYC[1]); nudge(img, x - 1, y, 1); }
-  rock(img, [[22, 32], [24, 29], [28, 29], [30, 32]], BAS, 3, { n: 1, seed: 8 }); rock(img, [[45, 32], [46, 30], [49, 31], [49, 32]], BAS, 2, { n: 1, seed: 9 });
+  pillow(img, [[2, 31], [2, 22], [5, 16], [11, 15], [13, 31]], CYC, 2, { m: 2 });                           // a wedge stone behind (west)
+  // the block, a many-sided stone of the revetment, come to rest on its edge: its thickness shows as an east flank (a bed face)
+  pillow(img, [[34, 4], [39, 3], [46, 14], [45, 30], [40, 31], [39, 17]], CYC, 4, { m: 1 });
+  for (let y = 8; y < 29; y += 3) for (let x = 40; x < 46; x++) if ((x + y) % 4 === 0 && img.a(x + 1, y) && img.a(x - 1, y)) { nudge(img, x, y, -1); nudge(img, x + 1, y, -1); }   // the bed, claw-tooled flat
+  const inF = pillow(img, [[7, 31], [6, 19], [17, 6], [34, 4], [39, 17], [40, 31]], CYC, 3, { m: 1 });
+  for (let y = 5; y < 31; y++) for (let x = 33; x < 42; x++) if (inF(x, y) && !inF(x + 1, y)) { img.px(x, y, CYC[5]); break; }                  // the arris: face meets bed
+  // the rough face: hard spall scars (a pale lit lip over a dark hollow), as the quarryman left it, and the claw's strokes
+  for (const [x, y, w] of [[15, 12, 5], [25, 9, 6], [20, 18, 5], [29, 16, 4], [14, 25, 4], [31, 24, 4]]) for (let i = 0; i < w; i++) { img.px(x + i, y, CYC[4]); img.px(x + i - 1, y + 1, CYC[2]); if (i > 0 && i < w - 1) img.px(x + i - 1, y + 2, CYC[2]); }
+  // the lewis hole (the slot the lifting dog bit into) in the bed
+  for (let j = 0; j < 4; j++) { img.px(42, 14 + j, DP[0]); img.px(43, 14 + j, DP[1]); } img.px(41, 14, CYC[5]);
+  for (const [x, y] of [[24, 21], [25, 22], [25, 23], [26, 24], [26, 25], [27, 26]]) { img.px(x, y, CYC[1]); nudge(img, x - 1, y, 1); }
+  rock(img, [[20, 32], [22, 29], [26, 29], [28, 32]], BAS, 3, { n: 1, seed: 8 }); rock(img, [[44, 32], [45, 30], [49, 31], [49, 32]], BAS, 2, { n: 1, seed: 9 });
 });
 
 const screeHeap = () => mk(60, 24, (img) => {
@@ -114,8 +116,9 @@ const screeHeap = () => mk(60, 24, (img) => {
 
 const frostBoulder = () => mk(42, 30, (img) => {
   // two halves of a basalt boulder, prised apart by the ice that froze in the crack
-  pillow(img, [[2, 29], [1, 19], [5, 10], [12, 5], [19, 4], [20, 29]], BAS, 3, { m: 4 });
-  pillow(img, [[23, 29], [23, 7], [31, 5], [38, 10], [41, 19], [40, 29]], BAS, 3, { m: 4 });
+  pillow(img, [[2, 29], [1, 20], [4, 12], [10, 6], [19, 4], [20, 29]], BAS, 3, { m: 2 });
+  pillow(img, [[23, 29], [23, 7], [32, 5], [37, 8], [41, 18], [40, 29]], BAS, 3, { m: 2 });
+  for (const [x, y, w] of [[6, 16, 5], [12, 22, 4], [27, 14, 5], [31, 21, 4]]) for (let i = 0; i < w; i++) { img.px(x + i, y, BAS[4]); img.px(x + i - 1, y + 1, BAS[2]); }   // fracture steps across the faces
   for (let y = 5; y < 29; y++) for (let x = 19; x < 24; x++) if (!img.a(x, y) && y > 6) img.px(x, y, y < 18 ? DP[0] : DP[1]);
   // the ice wedge in the crack's mouth (pale, lit east), and rime crust along the tops in runs
   for (let y = 5; y < 14; y++) { const hw = Math.max(0, (14 - y) * 0.28); for (let x = Math.round(21.5 - hw); x <= Math.round(21.5 + hw); x++) img.px(x, y, IC[x > 21 ? 5 : y < 8 ? 4 : 3]); }
@@ -123,15 +126,20 @@ const frostBoulder = () => mk(42, 30, (img) => {
   chips(img, 4, 18, 14, 10, 4, -1, 3); chips(img, 26, 18, 12, 10, 4, -1, 5); turf(img, 0, 30, 4, 2); turf(img, 38, 30, 4, 7);
 });
 
-const cairn = () => mk(32, 50, (img) => {
-  const yb = 50; let y = yb;
-  const st = [[3, 26, 7, BAS, 3, 'p', 0], [5, 21, 6, CYC, 3, 'p', 1], [3, 18, 5, BAS, 3, 's', 3], [7, 17, 6, CYC, 3, 'p', -1], [6, 13, 4, BAS, 3, 's', 1], [9, 12, 6, CYC, 3, 'p', 0], [10, 9, 4, BAS, 4, 's', -1], [12, 7, 4, CYC, 3, 'p', 0]];
-  st.forEach(([x, w, h, R, b, kind, dx]) => { y -= h; if (kind === 's') slab(img, x + dx, y, w, h, R, b, { chip: 2, seed: x + w });
-    else pillow(img, [[x + dx, y + h], [x + dx, y + 2], [x + dx + 3, y], [x + dx + w - 3, y], [x + dx + w, y + 3], [x + dx + w, y + h]], R, b, { m: 2 }); });
+const cairn = () => mk(32, 58, (img) => {
+  const yb = 58;
+  // the foot course: two stones side by side, then slabs and rounded stones stepping in, no two alike
+  pillow(img, [[2, 58], [2, 52], [5, 49], [12, 49], [15, 52], [15, 58]], CYC, 3, { m: 2 }); slab(img, 15, 51, 13, 7, BAS, 3, { chip: 2, seed: 4 });
+  slab(img, 4, 45, 22, 6, BAS, 3, { chip: 2, seed: 6 });
+  pillow(img, [[6, 45], [6, 41], [9, 38], [17, 38], [19, 41], [19, 45]], CYC, 3, { m: 2 }); slab(img, 18, 40, 7, 5, BAS, 4, { chip: 1, seed: 7 });
+  slab(img, 7, 35, 17, 5, BAS, 3, { chip: 2, seed: 8 });
+  pillow(img, [[9, 35], [9, 31], [12, 28], [18, 28], [21, 31], [21, 35]], CYC, 3, { m: 2 });
+  slab(img, 10, 24, 11, 4, BAS, 4, { chip: 1, seed: 9 });
+  pillow(img, [[12, 24], [12, 21], [14, 19], [18, 19], [19, 21], [19, 24]], CYC, 3, { m: 2 });
   // a stick wedged in the top, a blood-red rag knotted on it streaming west in the wind
-  post(img, 15, y - 12, 2, 13, WD, 2, { seed: 3 });
-  cloth(img, 5, y - 12, 10, 6, CP, 2, { fw: 3, foot: (i) => (i < 3 ? 3 : i < 6 ? 4 : i < 8 ? 5 : 6), seed: 2 }); for (const [x, yy] of [[15, y - 12], [15, y - 11]]) img.px(x, yy, CP[1]);
-  chips(img, 5, yb - 14, 20, 12, 3, -1, 9);
+  post(img, 15, 6, 2, 14, WD, 2, { seed: 3 });
+  cloth(img, 4, 6, 11, 6, CP, 2, { fw: 3, foot: (i) => (i < 3 ? 3 : i < 6 ? 4 : i < 9 ? 5 : 6), seed: 2 }); for (const yy of [6, 7]) img.px(15, yy, CP[1]);
+  chips(img, 5, 40, 20, 14, 3, -1, 9);
 });
 
 const prismTrough = () => mk(62, 22, (img) => {
@@ -150,11 +158,11 @@ const prismTrough = () => mk(62, 22, (img) => {
 
 export const ITEMS = [
   item('sf_milestone', 'A warm-grey column milestone (39) under a cap moulding on its squared footing, III cut deep in it, a frost spall off the cap', milestone),
-  item('sf_guard_stones', 'A road kerb of basalt prisms laid on their side, a nosed guard stone (20) with an iron hub band, and a squared boundary stone cut with the flame horns', guardStones),
+  item('sf_guard_stones', 'A road kerb of basalt prisms laid on their side, a nosed guard stone (20) with an iron hub band, and a weathered boundary stone cut with a deep V', guardStones),
   item('sf_basalt_stumps', 'Four broken six-sided basalt column stumps (33, 25, 21, 14 tall), faceted and cross-jointed, left where the road was cut', basaltStumps),
   item('sf_fallen_block', 'A pillowed cyclopean block tumbled out of a revetment, punch-dressed, its lewis hole showing, a wedge stone behind it', fallenBlock),
   item('sf_scree_heap', 'A heap of flat, angular basalt shards at the angle of repose with a broken prism end in it', screeHeap),
   item('sf_frost_boulder', 'A basalt boulder split in two by frost, the ice wedge still in the crack and rime along its tops', frostBoulder),
-  item('sf_cairn', 'A way-cairn of stacked basalt and grey stones (34) with a stick and a blood-red rag streaming from its top', cairn),
+  item('sf_cairn', 'A way-cairn of stacked basalt slabs and grey stones (39) with a stick and a blood-red rag streaming from its top (52)', cairn),
   item('sf_prism_trough', 'A basalt prism laid on two chock stones and hollowed into a horse trough (17), water level in it, a wet patch at one end', prismTrough),
 ];

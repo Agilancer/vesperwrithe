@@ -24,149 +24,139 @@
 //  20 ap_ceil_gallery_planks    64  the crossbow gallery's plank roof from below: boards over joist ends in iron stirrups, the wall plate
 //  21 ap_ceil_thorn_roots       64  a natural rock arch, black thorn roots creeping along its cracks and hanging in loops
 //  22 ap_ceil_niche_lintels     64  a guard niche roofed with monolithic lintel slabs (their ends seen), the corbelled course over them, lamp soot
-import { Tx, BAS, CYC, IR, RU, RIME, field, band3, fit, pvor, seedGrid, blocks, prisms, stain, rime, chip, line, hash, wd, wrap, L } from './_surfaces_kit.mjs';
+import { Tx, BAS, CYC, IR, RU, RIME, field, band3, fit, pvor, seedGrid, scatter, blocks, facets, stain, rime, chip, hash, wd, L } from './_surfaces_kit.mjs';
 
 export const ITEMS = [
-  // 1. columnar basalt: the crag the road is cut into
-  { k: 'ap_basalt_columns', title: 'Columnar basalt: faceted prisms, cup joints, segments fallen out', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, BAS, 3.5), ws = fit(S, (k, q) => 10 + Math.floor(q * 8), 17), sd = 7;
-    let x0 = 0; const lips = [];
+  // 1. columnar basalt, the crag the road is cut into: each prism shows either its corner (two faces meeting at a lit arris) or a face
+  //    (a broad front between two narrow slanted faces); cross joints at random heights, each with a lit lip only where the face takes
+  //    the light; a few segments have dropped out of the face and left a hole whose floor holds frost
+  { k: 'ap_basalt_columns', title: 'Columnar basalt: faceted prisms, cross joints, segments fallen out', kind: 'wall', paint() {
+    const S = 128, T = new Tx(S, BAS, 3.5), ws = fit(S, (k, q) => 9 + Math.floor(q * 9), 17), sd = 7, holes = [];
+    let x0 = 5;
     ws.forEach((w, c) => {
-      const b = [3.1, 3.6, 4.1][Math.floor(hash(c, 1, sd) * 3)], fl = Math.max(2, Math.round(w * 0.2)), fr = Math.max(2, Math.round(w * 0.26));
-      const lens = fit(S, (k, q) => 13 + Math.floor(q * 30), sd * 31 + c * 7, 9), ys = []; let y = Math.floor(hash(c, 2, sd) * S); for (const h of lens) { ys.push(y); y += h; }
-      const cup = lens.map((h, s) => (hash(c, s, sd + 9) < 0.5 ? 1 : -1));
-      const bump = (i) => { const u = (i - w / 2) / (w / 2); return Math.round((w > 13 ? 1.6 : 1.1) * (1 - u * u)); };
-      for (let i = 0; i < w; i++) {
-        const x = x0 + i;
-        lens.forEach((h, s) => {
-          const ya = ys[s] - cup[s] * bump(i), yb = ys[s] + h - cup[(s + 1) % lens.length] * bump(i), off = (hash(c, s, sd + 3) - 0.5) * 0.8, gone = hash(c, s, sd + 4) < 0.07 && h > 14;
-          for (let y = ya; y < yb; y++) { const j = y - ya, hh = yb - ya; let t;
-            if (i === 0) t = 0.6; else if (j === 0) t = 0.8;
-            else { t = i <= fl ? b - 1.1 : i >= w - fr ? b + (i === w - fr && (y + c * 5) % 13 < 9 ? 1.9 : 1.0) : b;
-              if (j === 1 && i > 1) t += 1.0; if (j === hh - 1) t -= 0.7; t += off;
-              if (gone) { t = b - 1.7; if (j >= hh - 3) t = b + 1.3 - (j === hh - 1 ? 0.9 : 0); else if (j < 4) t = b - 2.4; if (i >= w - 3 && j < hh - 3) t = b - 2.5; if (i === 1 && j >= 4 && j < hh - 3) t = b + 0.5; } }
-            T.set(x, y, BAS, t); }
-          if (gone && i === 2) lips.push([x0 + 2, ys[s] + h - 4, w - 5]);
-        });
-      }
+      const b = [3.0, 3.5, 4.0][Math.floor(hash(c, 1, sd) * 3)], corner = hash(c, 5, sd) < 0.45;
+      const faceT = (i) => { if (corner) { const m = Math.round(w * (0.4 + hash(c, 6, sd) * 0.2)); return i < m ? [b - 0.7, false] : i === m ? [b + 2.0, true] : [b + 0.9, true]; }
+        const fl = Math.max(2, Math.round(w * 0.18)), fr = Math.max(2, Math.round(w * 0.22)); return i <= fl ? [b - 1.3, false] : i >= w - fr ? [b + (i === w - fr ? 1.9 : 1.1), true] : [b, false]; };
+      const lens = fit(S, (k, q) => 12 + Math.floor(q * 34), sd * 31 + c * 7, 9), tilt = hash(c, 7, sd) < 0.5 ? 0 : hash(c, 8, sd) < 0.5 ? 1 : -1;
+      let y = Math.floor(hash(c, 2, sd) * S);
+      lens.forEach((h, s) => {
+        const off = (hash(c, s, sd + 3) - 0.5) * 0.7, gone = hash(c, s, sd + 4) < 0.08 && h > 15, ty = (i) => (tilt ? Math.round(((i - w / 2) / w) * tilt * 2) : 0);
+        for (let i = 0; i < w; i++) { const xx = x0 + i, ya = y + ty(i), yb = y + h + ty(i), [fb, lit] = faceT(i);
+          for (let yy = ya; yy < yb; yy++) { const j = yy - ya; let t;
+            if (i === 0) t = 0.5; else if (j === 0) t = 0.9;
+            else { t = fb + off; if (j === 1 && lit) t += 0.9; if (j === h - 1) t -= 0.6; if (i === 1) t -= 0.4;
+              if (gone) { t = b - 1.8; if (j >= h - 3) t = b + 1.2 - (j === h - 1 ? 0.9 : 0); else if (j < 4) t = b - 2.6; if (i >= w - 3 && j < h - 3) t = b - 2.6; } }
+            T.set(xx, yy, BAS, t); } }
+        if (gone) holes.push([x0 + 2, y + h - 3, w - 5]);
+        if (!gone && hash(c, s, sd + 5) < 0.18) { const cx = x0 + w - 4; for (let k = 0; k < 3; k++) for (let q = 0; q < 3 - k; q++) T.add(cx + q + k, y + 1 + k, -1.4); }   // a spall off the arris
+        y += h;
+      });
       x0 += w;
     });
-    for (const [x, y, w] of lips) rime(T, x, y + 1, Math.min(w, 7), 0.9);                       // frost lying on the floor of each hole
-    for (const [x, y, l] of [[22, 30, 34], [70, 84, 30], [104, 8, 26]]) stain(T, x, y, l, 3, -0.9, x);   // seep from the joints, running down
+    for (const [x, y, w] of holes) rime(T, x, y, Math.min(w, 8), 0.8);
+    for (const [x, y, l] of [[26, 30, 38], [74, 84, 32], [108, 8, 28]]) stain(T, x, y, l, 3, -0.9, x);
     return T.img();
   } },
 
-  // 2. cyclopean polygonal masonry: huge blocks fitted tight without mortar, no courses at all
+  // 2. cyclopean polygonal masonry: a dozen huge blocks of five to seven straight sides in a tile, fitted dry and tight, small chinking
+  //    stones wedged where three meet; every face hewn in a few flat facets, the arris toward the moon lit, the one away from it dark
   { k: 'ap_cyclopean_polygons', title: 'Cyclopean polygonal masonry: huge many-sided blocks fitted dry', kind: 'wall', paint() {
     const S = 128, T = new Tx(S, CYC, 4.5);
-    const seeds = seedGrid(S, 32, 30, 21, 0.85, (k, q) => (q < 0.25 ? -60 : q > 0.75 ? 220 : 60));
-    for (const [x, y] of [[14, 50], [58, 100], [96, 22], [40, 8], [118, 76], [76, 60]]) seeds.push({ x, y, w: -140 });   // the small chinking stones
-    const V = pvor(S, seeds), F = field(44, S, 6, 4), G = field(45, S, 4, 2);
-    blocks(T, V, CYC, (i) => [4.1, 4.6, 5.1][Math.floor(hash(i, 1, 21) * 3)] - (V.seeds[i].w < -100 ? 0.4 : 0), {
-      jw: 0.6, jt: 0.5, lit: 1.7, shade: 1.2, bev: 2.4, pillow: 0.45,
-      f: (x, y, i) => 0.4 * band3(F(x + i * 37, y + i * 53), -0.35, 0.4) + (G(x, y) < -0.55 ? -0.4 : 0) });
-    // corner chips where blocks were knocked in the setting, a wet weep under two joints
-    for (const [x, y] of [[30, 40], [88, 92], [108, 12], [12, 112]]) chip(T, x, y, 4, 3, -1.3);
-    for (const [x, y, l] of [[46, 70, 28], [100, 30, 22]]) stain(T, x, y, l, 3, -0.8, y);
+    const seeds = scatter(S, 13, 30, 23, (k, q) => (q < 0.2 ? -120 : q > 0.7 ? 420 : 120));
+    const V0 = pvor(S, seeds);
+    // chink stones: one small seed at each of a few triple meetings (the pixels farthest into three blocks' corners)
+    for (const [x, y] of [[0.2, 0.3], [0.6, 0.15], [0.85, 0.6], [0.4, 0.75], [0.1, 0.9]]) { let bx = 0, by = 0, bd = Infinity; const x1 = Math.floor(x * S), y1 = Math.floor(y * S);
+      for (let j = -14; j < 14; j++) for (let i = -14; i < 14; i++) { const k = ((y1 + j + S) % S) * S + ((x1 + i + S) % S); if (V0.d[k] < bd && V0.d[k] >= 0) { const a = V0.id[k], b = V0.nb[k]; let third = false; for (const [di, dj] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) { const id2 = V0.id[((y1 + j + dj + S) % S) * S + ((x1 + i + di + S) % S)]; if (id2 !== a && id2 !== b) third = true; } if (third) { bd = V0.d[k]; bx = x1 + i; by = y1 + j; } } }
+      seeds.push({ x: (bx + S) % S, y: (by + S) % S, w: -60 }); }
+    const V = pvor(S, seeds), FC = facets(V, 3, 0.55, 29, 0.75), G = field(45, S, 4, 2);
+    blocks(T, V, CYC, (i) => (i >= 13 ? 3.6 : [4.0, 4.5, 5.0][Math.floor(hash(i, 1, 23) * 3)]), {
+      jw: 0.6, jt: 0.5, lit: 1.6, shade: 1.0, bev: 2.0, f: (x, y, i) => FC(x, y, i) + (G(x, y) < -0.6 ? -0.4 : 0) });
+    for (const [x, y, l] of [[46, 70, 26], [100, 30, 22], [16, 4, 20]]) stain(T, x, y, l, 3, -0.8, y);
     return T.img();
   } },
 
-  // 3. the switchback's retaining wall: coursed basalt rubble, two blind relieving arches of warm grey voussoirs over set-back infill, weep holes at the foot
-  { k: 'ap_revetment_arches', title: 'Rubble revetment with blind relieving arches and weep holes', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, BAS, 3.4), F = field(51, S, 5, 4);
-    // coursed rubble: courses 8..12, stones 9..22 long, each with its own rough face; the mortar a dark lime-grey
-    const rows = fit(S, [10, 9, 12, 8, 11, 10, 9, 11, 10, 12, 9, 10, 7], 5, 7); let y = 0;
-    rows.forEach((h, r) => { const lens = fit(S, (k, q) => 9 + Math.floor(q * 14), r * 13 + 3, 6); let x = Math.floor(hash(r, 4, 51) * 12);
-      lens.forEach((w, n) => { const b = [3.0, 3.5, 4.0][Math.floor(hash(n, r, 52) * 3)], dip = Math.floor(hash(n, r, 53) * 2);
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t;
-          if (i === 0 || j === h - 1 || (j === 0 && dip && (i < 2 || i > w - 3))) t = 1.2;
-          else { t = b + (j === 0 || (j === 1 && dip) ? 1.1 : 0) + (i === w - 1 ? 0.7 : 0) - (j === h - 2 ? 0.6 : 0) + 0.45 * band3(F(x + i + n * 29, y + j), -0.3, 0.45); }
-          T.set(x + i, y + j, BAS, t); }
-        x += w; });
-      y += h; });
-    // two arches of unequal span: the ring of long warm voussoirs with a keystone, the infill under it set back in small dark stones
-    for (const [cx, r0, r1, spring] of [[32, 18, 27, 70], [96, 22, 32, 74]]) {
-      for (let yy = spring - r1 - 1; yy <= spring + 2; yy++) for (let xx = cx - r1 - 1; xx <= cx + r1 + 1; xx++) {
-        const dx = xx + 0.5 - cx, dy = yy + 0.5 - spring, d = Math.hypot(dx, dy);
-        if (yy < spring && d < r0) { // the tympanum: small squared stones set back a hand's breadth, in the ring's shadow under the intrados
-          const cr = Math.floor((yy - (spring - r0)) / 5), cc = Math.floor((xx + (cr % 2) * 3) / 6), j = (yy - (spring - r0)) % 5, i = (xx + (cr % 2) * 3) % 6;
-          let t = 2.4 + (hash(cc, cr, cx) < 0.4 ? -0.3 : 0.3); if (j === 4 || i === 0) t = 0.9; else if (j === 0) t += 0.6;
-          if (d > r0 - 3) t -= 1.1; if (d > r0 - 1.5) t = 0.6;
-          T.set(xx, yy, BAS, t);
-        } else if (yy < spring && d >= r0 && d < r1) { // the ring: voussoirs cut on radial joints, the keystone wider and proud
-          const a = Math.atan2(-dy, dx), n = Math.round(((r0 + r1) * Math.PI) / 2 / 7), u = (a / Math.PI) * n, vi = Math.floor(u), fr = u - vi, key = vi === Math.floor(n / 2);
-          const nxv = Math.cos((vi + 0.5) * Math.PI / n), nyv = -Math.sin((vi + 0.5) * Math.PI / n), lit = nxv * L[0] + nyv * L[1];
-          let t = 4.6 + (hash(vi, cx, 55) - 0.5) * 0.8 + (key ? 0.5 : 0);
-          if ((fr < 0.09 || fr > 0.93) && !(key && false)) t = 0.7;
-          else { if (d > r1 - 1.3) t += lit > 0 ? 1.4 : -0.6; else if (d < r0 + 1.2) t -= 1.0; if (fr > 0.8) t += 0.6; }
-          T.set(xx, yy, CYC, t);
-        }
-      }
-      // the impost blocks the arch springs from
-      for (const sx of [cx - r1 - 2, cx + r0 - 1]) T.rect(sx, spring, r1 - r0 + 3, 5, CYC, (i, j) => 4.4 + (j === 0 ? 1.3 : 0) + (i === r1 - r0 + 2 ? 0.7 : 0) - (j === 4 ? 1.3 : 0) - (i === 0 ? 0.5 : 0));
-      // a weep hole under the bay, and the dark wet stain it leaves
-      T.rect(cx - 1, spring + 22, 4, 3, BAS, (i, j) => (j === 0 ? 1.4 : 0.2)); T.rect(cx - 1, spring + 25, 4, 1, BAS, 4.6);
-      stain(T, cx + 1, spring + 26, 22, 4, -1.1, cx);
+  // 3. the switchback's retaining wall: random rubble of basalt in rough lifts, a blind arcade of two bays (each recessed under a ring of
+  //    warm grey voussoirs with a keystone), a footing course of long blocks under it with a weep hole draining each bay
+  { k: 'ap_revetment_arches', title: 'Rubble revetment with a blind arcade of relieving arches and weep holes', kind: 'wall', paint() {
+    const S = 128, T = new Tx(S, BAS, 3.4), SP = 62, FOOT = 116;
+    // random rubble in rough lifts: seeds on rows 12 apart, cells squat (a stretched metric), each stone hewn in facets
+    const seeds = []; for (let r = 0; r < S / 12.8; r++) { let x = hash(r, 1, 31) * 12; while (x < S - 4) { seeds.push({ x, y: r * 12.8 + 6 + (hash(x, r, 32) - 0.5) * 5, w: (hash(x, r, 33) - 0.5) * 30 }); x += 10 + hash(x, r, 34) * 12; } }
+    const V = pvor(S, seeds, (dx, dy) => [dx * 0.75, dy * 1.35]), FC = facets(V, 2, 0.5, 35, 0.8);
+    blocks(T, V, BAS, (i) => [3.0, 3.5, 4.0][Math.floor(hash(i, 1, 36) * 3)], { jw: 0.7, jt: 1.3, lit: 1.3, shade: 0.9, bev: 1.6, f: (x, y, i) => FC(x, y, i) });
+    for (const [cx, bw] of [[32, 44], [96, 44]]) {
+      const r0 = bw / 2, r1 = r0 + 9, x0 = cx - r0;
+      // the bay, set back: its rubble in shadow, darker still under the ring and down its right side (the pier there stands in the light)
+      for (let y = SP - r0; y < FOOT; y++) for (let x = x0; x < x0 + bw; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - SP); if (y < SP && d >= r0) continue;
+        T.add(x, y, -1.1); if ((y < SP && d > r0 - 3.5) || (y >= SP && y < SP + 3)) T.add(x, y, -1.1); if (x >= x0 + bw - 3) T.add(x, y, -0.9); if (x === x0) T.add(x, y, 0.8); }
+      // the ring: voussoirs on radial joints, a keystone a hair proud, the extrados lit where it faces the moon
+      const n = 11;
+      for (let y = SP - r1 - 1; y < SP; y++) for (let x = cx - r1 - 1; x <= cx + r1 + 1; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - SP, d = Math.hypot(dx, dy); if (d < r0 || d >= r1) continue;
+        const a = Math.atan2(-dy, dx), u = (a / Math.PI) * n, vi = Math.min(n - 1, Math.floor(u)), fr = u - vi, key = vi === (n >> 1), na = (vi + 0.5) * Math.PI / n, lit = Math.cos(na) * L[0] - Math.sin(na) * L[1];
+        let t = 4.5 + (hash(vi, cx, 55) - 0.5) * 0.9 + (key ? 0.6 : 0);
+        if (fr < 0.07 || fr > 0.95) t = 0.6; else { if (d > r1 - 1.4) t += lit > 0.1 ? 1.4 : -0.5; else if (d < r0 + 1.3) t -= 1.1; if (fr > 0.82) t += 0.6; }
+        T.set(x, y, CYC, t); }
+      for (const sx of [x0 - 9, x0 + bw]) T.rect(sx, SP, 9, 4, CYC, (i, j) => 4.3 + (j === 0 ? 1.4 : 0) + (i === 8 ? 0.6 : 0) - (j === 3 ? 1.2 : 0) - (i === 0 ? 0.5 : 0));   // impost blocks
     }
+    // the footing course: long warm blocks with a lit top, a weep hole at the foot of each bay, its wet stain running on down
+    const fl = fit(S, [30, 22, 36, 18, 22], 37, 10); let x = 3;
+    fl.forEach((w, n) => { for (let j = 0; j < S - FOOT; j++) for (let i = 0; i < w; i++) T.set(x + i, FOOT + j, CYC, i === 0 ? 0.7 : 4.2 + (j === 0 ? 1.6 : j === 1 ? 0.6 : 0) + (i === w - 1 ? 0.6 : 0) - (j === S - FOOT - 1 ? 1.4 : 0) + (hash(n, 2, 38) - 0.5) * 0.8); x += w; });
+    for (const cx of [32, 96]) { T.rect(cx - 2, FOOT + 4, 4, 4, BAS, (i, j) => (j === 0 ? 1.4 : 0.2)); stain(T, cx, FOOT + 8, 26, 4, -1.1, cx); }
     return T.img();
   } },
 
-  // 4. the quarry face of the crag: benches cut flat, split lines, the half drill-holes of plug-and-feather work, one row with its wedges left in
+  // 4. the quarry face of the crag: benches cut flat and split into plates along drilled lines; every split edge keeps its row of half
+  //    drill-holes; one row split only part way, the plug-and-feather wedges still driven in; chisel striations where a face was dressed
   { k: 'ap_quarry_face', title: 'Quarry face: split benches with half drill-holes and iron wedges', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, BAS, 4.0), F = field(61, S, 5, 3);
-    const benches = [[0, 44], [44, 40], [84, 44]];
-    benches.forEach(([y0, h], bi) => {
-      const cuts = fit(S, (k, q) => 26 + Math.floor(q * 30), bi * 7 + 1, 14); let x = Math.floor(hash(bi, 2, 61) * 30);
-      cuts.forEach((w, n) => { const b = [3.7, 4.2, 4.6][Math.floor(hash(n, bi, 62) * 3)], back = hash(n, bi, 63) < 0.3;   // a plate taken out deeper than its neighbours
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b + 0.4 * band3(F(x + i, y0 + j), -0.4, 0.5);
-          if (back) { t -= 1.0; if (j < 3) t = b - 2.1; if (i >= w - 3) t -= 0.9; }
-          if (j === 0) t = 0.8; else if (j === 1) t = back ? t : b + 1.5; else if (j === h - 1) t -= 0.5;
-          if (i === 0) t = 1.0; else if (i === 1) t += 0.9;
+    const S = 128, T = new Tx(S, BAS, 4.2);
+    [[0, 44], [44, 40], [84, 44]].forEach(([y0, h], bi) => {
+      const cuts = fit(S, (k, q) => 28 + Math.floor(q * 30), bi * 7 + 1, 14); let x = Math.floor(hash(bi, 2, 61) * 30);
+      cuts.forEach((w, n) => { const b = [3.8, 4.3, 4.7][Math.floor(hash(n, bi, 62) * 3)], back = hash(n, bi, 63) < 0.3, fx = 4 + Math.floor(hash(n, bi, 68) * (w - 8)), fy = 8 + Math.floor(hash(n, bi, 69) * (h - 16)), slope = hash(n, bi, 70) - 0.5;
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b;
+          const fct = (i - fx) + (j - fy) * slope * 3; t += fct > 0 ? 0.35 : -0.25;                       // the plate broke in two flat planes
+          if (back) { t -= 1.1; if (j < 3) t = b - 2.2; if (i >= w - 3) t -= 0.9; }
+          if (j === 0) t = 0.8; else if (j === 1 && !back) t = b + 1.5; else if (j === h - 1) t -= 0.5;
+          if (i === 0) t = 0.9; else if (i === 1) t += 0.8;
           T.set(x + i, y0 + j, BAS, t); }
-        // the half drill-holes hanging from the split line along the plate's top: a groove, dark in, lit on its right lip
-        for (let gx = 4 + (n % 2) * 2; gx < w - 3; gx += 6) { const gl = 7 + Math.floor(hash(gx, n, bi + 64) * 4); for (let j = 2; j < 2 + gl; j++) { T.set(x + gx, y0 + j, BAS, back ? 1.1 : 2.0); T.set(x + gx + 1, y0 + j, BAS, (back ? 3.2 : 5.0) - (j === 1 + gl ? 1 : 0)); } }
-        // chisel striations in a patch: short diagonal cuts, three or four together
-        if (!back && hash(n, bi, 65) < 0.6) { const px = x + 6 + Math.floor(hash(n, bi, 66) * (w - 16)), py = y0 + 16 + Math.floor(hash(n, bi, 67) * (h - 26));
-          for (let s = 0; s < 4; s++) for (let k = 0; k < 4; k++) { T.add(px + s * 3 + k, py + k, -1.1); T.add(px + s * 3 + k + 1, py + k, 0.6); } }
+        for (let gx = 3 + (n % 2) * 2; gx < w - 4; gx += 5) { const gl = 9 + Math.floor(hash(gx, n, bi + 64) * 3);   // half drill-holes from the split edge down
+          for (let j = 2; j < 2 + gl; j++) { const end = j === 1 + gl; T.set(x + gx, y0 + j, BAS, back ? 1.2 : 2.0); T.set(x + gx + 1, y0 + j, BAS, (back ? 2.2 : 3.0) + (end ? 0.6 : 0)); T.set(x + gx + 2, y0 + j, BAS, (back ? 3.4 : 5.4) - (end ? 1.2 : 0)); } }
+        if (!back && hash(n, bi, 65) < 0.65) { const px = x + 6 + Math.floor(hash(n, bi, 66) * (w - 20)), py = y0 + 17 + Math.floor(hash(n, bi, 67) * (h - 27));   // chisel striations
+          for (let s = 0; s < 4; s++) for (let k = 0; k < 5; k++) { T.add(px + s * 3 + k, py + k, -1.2); T.add(px + s * 3 + k + 1, py + k, 0.6); } }
         x += w; });
     });
-    // a row split part way: a hairline crack across a plate, three drilled holes with iron wedges (plug and feathers) still driven in
-    for (let i = 0; i < 34; i++) { T.set(70 + i, 64 + (i > 20 ? 1 : 0), BAS, 1.2); T.add(70 + i, 65 + (i > 20 ? 1 : 0), 0.8); }
-    for (const wx of [76, 86, 96]) { T.rect(wx, 61, 3, 3, IR, (i, j) => 2.6 + (j === 0 ? 1.4 : 0) + (i === 2 ? 0.6 : 0) - (i === 0 ? 0.6 : 0)); T.rect(wx - 1, 64, 5, 2, IR, (i, j) => 1.6 + (j === 0 ? 1 : 0)); T.rect(wx, 66, 3, 3, RU, (i, j) => 1.6 - j * 0.3); }
-    stain(T, 20, 46, 24, 4, -0.8, 3); stain(T, 112, 88, 20, 3, -0.8, 9);
+    for (let i = 0; i < 36; i++) { const yy = 66 + (i > 22 ? 1 : 0) - (i < 6 ? 1 : 0); T.set(68 + i, yy, BAS, 1.0); T.add(68 + i, yy + 1, 0.8); }   // the half-made split
+    for (const wx of [74, 84, 94]) { T.rect(wx, 62, 3, 4, IR, (i, j) => 2.4 + (j === 0 ? 1.6 : 0) + (i === 2 ? 0.8 : 0) - (i === 0 ? 0.6 : 0)); T.rect(wx - 1, 66, 5, 2, IR, (i, j) => 1.4 + (j === 0 ? 1 : 0) + (i === 4 ? 0.6 : 0)); T.rect(wx + 1, 68, 2, 4, RU, (i, j) => 2 - j * 0.4); }
+    stain(T, 20, 46, 26, 4, -0.8, 3); stain(T, 112, 88, 22, 3, -0.8, 9);
     return T.img();
   } },
 
-  // 5. a tier of the switchback's parapet: snecked basalt rubble under a saddleback coping set with iron spikes, rust weeping from their sockets
-  { k: 'ap_spiked_parapet', title: 'Spiked parapet: iron spikes in a saddleback coping over snecked rubble', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, BAS, 3.4), F = field(71, S, 5, 4), CY = 56;
-    // snecked rubble on a 16-row module: a riser (one tall stone), two levellers, or a leveller over a sneck and a short stone
-    for (let m = 0; m < S / 16; m++) { const cols = fit(S, (k, q) => 10 + Math.floor(q * 14), m * 11 + 2, 8); let x = Math.floor(hash(m, 3, 71) * 16) + (m % 2) * 7;
-      cols.forEach((w, n) => { const kind = Math.floor(hash(n, m, 72) * 3), y0 = m * 16, far = y0 < CY;   // the tier above sits further back: a shade darker
-        const stone = (sx, sy, sw, sh, b) => { for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) { let t = (i === 0 || j === sh - 1) ? 1.1 : b + (j === 0 ? 1.0 : 0) + (i === sw - 1 ? 0.7 : 0) - (j === sh - 2 ? 0.5 : 0) + 0.4 * band3(F(sx + i + n * 13, sy + j), -0.3, 0.45); T.set(sx + i, sy + j, BAS, t - (far ? 0.5 : 0)); } };
-        const b = [3.1, 3.6, 4.1][Math.floor(hash(n, m, 73) * 3)];
-        if (kind === 0) stone(x, y0, w, 16, b);
-        else if (kind === 1) { stone(x, y0, w, 8, b); stone(x, y0 + 8, w, 8, [3.1, 3.6, 4.1][Math.floor(hash(n, m, 74) * 3)]); }
-        else { stone(x, y0, w, 9, b); const sw = Math.min(5, w - 4); stone(x, y0 + 9, sw, 7, b - 0.5); stone(x + sw, y0 + 9, w - sw, 7, b + 0.4); }
-        x += w; }); }
-    // the coping: saddleback stones 18..30 long, lit along the ridge, a drip throated under its lip, its shadow on the wall below
-    const cl = fit(S, (k, q) => 18 + Math.floor(q * 13), 75, 10); let x = 6;
-    cl.forEach((w, n) => { const b = [4.6, 5.0, 5.4][Math.floor(hash(n, 1, 76) * 3)];
-      for (let i = 0; i < w; i++) { const xx = x + i, edge = i === 0; const col = [b + 1.6, b + 1.0, b + 0.3, b, b - 0.2, b - 0.5, b + 0.9, b - 1.6];
-        col.forEach((t, j) => T.set(xx, CY + j, CYC, edge ? 0.8 : t + (i === w - 1 && j < 6 ? 0.5 : 0)));
-        T.set(xx, CY + 8, BAS, 0.9); T.set(xx, CY + 9, BAS, 1.6); T.add(xx, CY + 10, -0.8); }
+  // 5. a tier of the switchback's parapet: basalt prisms laid as headers (their many-sided ends in a lime mortar), under a saddleback
+  //    coping that carries an iron rail of spear-headed spikes pointing UP; rust weeps from the rail's straps
+  { k: 'ap_spiked_parapet', title: 'Spiked parapet: a rail of iron spikes on a saddleback coping over prism-end headers', kind: 'wall', paint() {
+    const S = 128, T = new Tx(S, CYC, 4.4), CY = 58, CH = 14;
+    // prism ends: a hex lattice of seeds 12 apart, jittered (real columns run to four, five, six and seven sides)
+    const seeds = []; for (let r = 0; r < 12; r++) for (let q = 0; q < 11; q++) seeds.push({ x: (q * 11.64 + (r % 2) * 5.82 + (hash(q, r, 81) - 0.5) * 3.5 + S) % S, y: (r * 10.67 + (hash(q, r, 82) - 0.5) * 3 + S) % S, w: (hash(q, r, 83) - 0.5) * 24 });
+    const V = pvor(S, seeds), FC = facets(V, 2, 0.5, 84, 0.6);
+    blocks(T, V, BAS, (i) => [2.6, 3.1, 3.6][Math.floor(hash(i, 1, 85) * 3)], { JR: CYC, jw: 1.1, jt: (x, y) => 3.4 + ((x + y) % 7 === 0 ? -0.6 : 0), lit: 1.4, shade: 0.9, bev: 1.6, f: (x, y, i) => FC(x, y, i) - (y < CY ? 0.4 : 0) });
+    // the coping: a ridge, the weathered front slope in three steps, the throat, the fillet and its shadow on the headers below
+    const cl = fit(S, (k, q) => 24 + Math.floor(q * 16), 86, 12); let x = 9;
+    cl.forEach((w, n) => { const b = [4.6, 5.0, 5.4][Math.floor(hash(n, 1, 87) * 3)];
+      for (let i = 0; i < w; i++) { const xx = x + i, col = [b + 2.0, b + 1.3, b + 1.3, b + 0.7, b + 0.7, b + 0.2, b + 0.2, b - 0.3, b - 0.3, 0.9, b + 0.6, b - 0.8];
+        col.forEach((t, j) => T.set(xx, CY + j, CYC, i === 0 && j > 0 ? 0.8 : t + (i === w - 1 && j > 0 && j < 9 ? 0.5 : 0) + (i === 1 && j > 0 ? -0.4 : 0)));
+        T.set(xx, CY + 12, BAS, 0.6); T.set(xx, CY + 13, BAS, 1.2); }
+      if (hash(n, 2, 87) < 0.5) { const cx = x + 4 + Math.floor(hash(n, 3, 87) * (w - 8)); for (let k = 0; k < 3; k++) T.add(cx + k, CY + 1 + k, -1.3); }   // a chipped arris
       x += w; });
-    // the spikes: square iron bars leaded into the coping every 8, leaf heads, some bent by a blow, one snapped; rust weeping down
-    for (let k = 0; k < S / 8; k++) { const sx = k * 8 + 3, h = 11 + Math.floor(hash(k, 1, 77) * 4), lean = hash(k, 2, 77) < 0.15 ? 1 : hash(k, 2, 77) > 0.9 ? -1 : 0, snapped = k === 5 || k === 12;
-      const top = CY - (snapped ? 5 : h);
-      for (let y = CY - 1; y > top + (snapped ? 0 : 3); y--) { const dx = lean && y < CY - h * 0.5 ? lean : 0; T.set(sx + dx, y, IR, 2.0); T.set(sx + dx + 1, y, IR, 3.4); }
-      if (snapped) { T.set(sx, top, IR, 3.6); T.set(sx + 1, top, IR, 2.4); }
-      else { const hx = sx + lean; T.set(hx, top, IR, 4.0); T.set(hx + 1, top, IR, 4.8); T.set(hx - 1, top + 1, IR, 2.4); T.set(hx, top + 1, IR, 3.4); T.set(hx + 1, top + 1, IR, 4.6); T.set(hx + 2, top + 1, IR, 3.8);
-        T.set(hx - 1, top + 2, IR, 2.0); T.set(hx, top + 2, IR, 3.0); T.set(hx + 1, top + 2, IR, 4.0); T.set(hx + 2, top + 2, IR, 3.2); T.set(hx, top + 3, IR, 2.2); T.set(hx + 1, top + 3, IR, 3.4); }
-      T.rect(sx - 1, CY, 4, 1, IR, (i) => 2.4 + (i === 3 ? 1 : 0));                             // the lead socket
-      if (hash(k, 3, 77) < 0.6) { const rl = 3 + Math.floor(hash(k, 4, 77) * 4); for (let j = 1; j < 1 + rl; j++) { T.set(sx, CY + j, RU, 1.6 - (j > rl - 1 ? 0.6 : 0)); T.set(sx + 1, CY + j, RU, 2.2 - (j > rl - 1 ? 0.6 : 0)); } }
+    // the rail on the ridge and its spikes: square bars every 6, tall and short in turn, spear heads; two bent by a blow, one gone
+    for (let i = 0; i < S; i++) { T.set(i, CY - 2, IR, 3.6); T.set(i, CY - 1, IR, 1.8); }
+    for (let k = 0; k < S / 6.4; k++) { const sx = Math.round(k * 6.4) + 2, h = k % 2 ? 13 : 18, lean = k === 4 ? 1 : k === 13 ? -1 : 0, gone = k === 9;
+      if (gone) { T.set(sx, CY - 3, IR, 3.4); T.set(sx + 1, CY - 3, IR, 2.4); continue; }
+      const top = CY - 2 - h;
+      for (let y = CY - 3; y > top + 4; y--) { const dx = lean && y < CY - 2 - h * 0.5 ? lean : 0; T.set(sx + dx, y, IR, 2.2); T.set(sx + dx + 1, y, IR, 3.8); }
+      const hx = sx + lean, HD = [[0, 2, 4.4, 4.9], [-1, 4, 2.4, 4.4], [-1, 4, 2.0, 3.8], [0, 2, 2.2, 3.4]];   // the head: a leaf 4 wide over a collar
+      T.set(hx, top, IR, 3.6); T.set(hx + 1, top, IR, 4.8);
+      HD.forEach(([a, w, t0, t1], j) => { for (let i = 0; i < w; i++) T.set(hx + a + i, top + 1 + j, IR, i < w / 2 ? t0 : t1); });
+      T.set(hx - 1, top + 5, IR, 2.6); T.set(hx, top + 5, IR, 3.0); T.set(hx + 1, top + 5, IR, 4.2); T.set(hx + 2, top + 5, IR, 3.0);
     }
-    for (const [x2, y2] of [[30, 68], [86, 70]]) stain(T, x2, y2, 30, 3, -0.8, x2);
+    for (const sx of [14, 46, 78, 110]) { T.rect(sx, CY - 2, 3, 6, IR, (i, j) => 2.4 + (i === 2 ? 1 : 0) + (j === 0 ? 0.8 : 0)); for (let j = 4; j < 10; j++) { T.set(sx, CY + j, RU, 1.4 - (j > 7 ? 0.6 : 0)); T.set(sx + 1, CY + j, RU, 2.2 - (j > 7 ? 0.8 : 0)); } }
     return T.img();
   } },
 ];

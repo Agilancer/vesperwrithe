@@ -3,36 +3,29 @@ import { mk, item, lift, over, redye, blob, Shape, board, pole, bar, block, bolt
   H, idx, cl, OL, WD, EA, BK, I, CP, CPP, GL, PL, GD, ST, LS, LM, FL, GR, LF, HL, DP, FC, GB, RB, RG, BN, DT, ZR, LE, CU, MO, CL } from './_scenery_kit2.mjs';
 
 // ------------------------------------------------------------ sw_watch_board
-// the Lantern Watch's call-board: a round-headed board painted oxblood in a tarred black frame, the Watch's device (a crook with its great
-// lantern hung from the curl) painted on it in lime white, flaked; the watchman's rattle hangs by its thong from a nail (handle up, the cog,
-// the frame and its clapper), and a cow horn on a cord from another, to call the Watch out
-const watchBoard = () => mk(28, 44, (img) => {
-  const x0 = 3, y0 = 4, w = 21, h = 28, cx = x0 + 10;
-  const inB = (x, y, m = 0) => { if (x < x0 + m || x >= x0 + w - m || y >= y0 + h - m) return false; if (y >= y0 + 6) return true; const dx = (x + 0.5 - cx - 0.5) / (w / 2 - m), dy = (y + 0.5 - (y0 + 6)) / (6 - m * 0.8); return dx * dx + dy * dy <= 1; };
-  for (let y = y0 - 1; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { if (!inB(x, y)) continue; const fr = !inB(x, y, 2); let c;
-    if (fr) c = BK[(!inB(x, y - 1) || !inB(x + 1, y)) ? 3 : !inB(x - 1, y) || !inB(x, y + 1) ? 1 : 2];
-    else { const g = H(x, y >> 2, 5); c = CP[(!inB(x, y - 1, 2) || !inB(x + 1, y, 2)) ? 2 : g > 0.82 ? 0 : 1]; }
+// the Lantern Watch's call-board: a round-headed board painted oxblood in a tarred black frame, the Watch's device (its great lantern: ring,
+// hood, a barred pane, the pan) painted on it in lime white and flaking; the watchman's rattle hangs by its thong from a nail at its foot (the
+// frame of two slats with the clapper in its slot, the ratchet cog, the turned handle), to call the Watch out
+const watchBoard = () => mk(30, 50, (img) => {
+  const x0 = 2, y0 = 1, w = 21, h = 30, cx = x0 + 10;
+  const inB = (x, y, m = 0) => { if (x < x0 + m || x >= x0 + w - m || y >= y0 + h - m) return false; if (y >= y0 + 7) return true; const dx = (x + 0.5 - (cx + 0.5)) / (w / 2 - m), dy = (y + 0.5 - (y0 + 7)) / (7 - m * 0.8); return dx * dx + dy * dy <= 1; };
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { if (!inB(x, y)) continue; const fr = !inB(x, y, 2); let c;
+    if (fr) c = BK[(!inB(x, y - 1) || !inB(x + 1, y)) ? 4 : !inB(x - 1, y) || !inB(x, y + 1) ? 1 : 2];
+    else { const g = H(x >> 1, y >> 2, 5); c = CP[(!inB(x, y - 1, 2) || !inB(x + 1, y, 2)) ? 2 : (!inB(x - 1, y, 2)) ? 0 : g > 0.84 ? 0 : 1]; }
     img.px(x, y, c); }
-  // the device: the crook (staff and curl), the lantern hung from it: hood, pane, base; painted lime white, flaked where the rain hits
-  const paint = (x, y, c = LM[2]) => { if (H(x >> 1, y >> 1, 9) > 0.86) return; img.px(x, y, c); };
-  for (let y = 12; y < 29; y++) paint(cx - 4, y, LM[y < 20 ? 2 : 1]);
-  for (const [x, y] of [[cx - 4, 11], [cx - 3, 10], [cx - 2, 9], [cx - 1, 9], [cx, 9], [cx + 1, 10], [cx + 2, 11], [cx + 2, 12], [cx + 1, 13]]) paint(x, y, LM[3]);
-  paint(cx + 1, 14, LM[2]); paint(cx + 1, 15, LM[2]);
-  for (let i = -2; i <= 2; i++) paint(cx + 1 + i, 16 + (Math.abs(i) > 1 ? 1 : 0), LM[3]); for (let i = -3; i <= 3; i++) paint(cx + 1 + i, 18, LM[2]);
-  for (let y = 19; y < 24; y++) { paint(cx - 2, y, LM[2]); paint(cx + 4, y, LM[2]); if (y > 19 && y < 23) { paint(cx, y, GD[3]); paint(cx + 1, y, GD[4]); paint(cx + 2, y, GD[3]); } }
-  for (let i = -3; i <= 3; i++) paint(cx + 1 + i, 24, LM[2]);
-  // the nails, the rattle on the east one (thong, turned handle, cog box, frame of two slats and the clapper between), the horn on the west one
-  nail(img, x0 + 15, y0 + 18); nail(img, x0 + 3, y0 + 19);
-  twine(img, [[x0 + 16, y0 + 19], [x0 + 15, y0 + 21], [x0 + 16, y0 + 23]], LE, 2);
-  const rx = x0 + 16; block(img, rx - 1, y0 + 23, 3, 5, WD, 3, { hi: 1 }); block(img, rx - 2, y0 + 28, 5, 4, WD, 2, { hi: 1 }); img.px(rx - 2, y0 + 29, WD[4]); img.px(rx + 2, y0 + 30, WD[4]); img.px(rx - 2, y0 + 31, WD[4]);
-  for (let y = y0 + 32; y < y0 + 40; y++) { img.px(rx - 2, y, WD[2]); img.px(rx + 2, y, WD[4]); img.px(rx, y, y < y0 + 38 ? WD[3] : WD[2]); img.px(rx - 1, y, EA[0]); img.px(rx + 1, y, EA[0]); }
-  for (let i = -2; i <= 2; i++) img.px(rx + i, y0 + 40, WD[i > 0 ? 3 : 1]);
-  // the horn: a cow horn curving down and round, banded at the mouth, hung by its cord
-  twine(img, [[x0 + 4, y0 + 20], [x0 + 2, y0 + 24], [x0 + 3, y0 + 28]], LE, 2); twine(img, [[x0 + 4, y0 + 20], [x0 + 8, y0 + 25], [x0 + 9, y0 + 31]], LE, 2);
-  const P = path([[x0 + 2, y0 + 28], [x0 + 3, y0 + 33], [x0 + 6, y0 + 36], [x0 + 10, y0 + 35], [x0 + 11, y0 + 32]]);
-  for (const [x, y, s, tx, ty] of P) { const L = P[P.length - 1][2], r = 0.6 + (s / L) * 2.1; let nx = -ty, ny = tx; if (nx * 0.6 - ny * 0.8 < 0) { nx = -nx; ny = -ny; }
-    for (let k = -r; k <= r; k += 0.5) { const u = (k + r) / (2 * r); img.px(Math.round(x + nx * k), Math.round(y + ny * k), BN[s > L - 2.5 ? 1 : u > 0.65 ? 3 : u < 0.3 ? 1 : 2]); } }
-  for (const [x, y] of [[x0 + 9, y0 + 33], [x0 + 10, y0 + 33], [x0 + 11, y0 + 34]]) img.px(x, y, I[3]);
+  for (const [x, y] of [[x0 + 2, y0 + h - 3], [x0 + w - 4, y0 + h - 3], [cx, y0 + 1]]) bolt(img, x, y, I, 2);
+  // the device: a bold lantern in lime white, flaked where the rain runs
+  const G = ['...xxx...', '...x.x...', '...xxx...', '..xxXxx..', '.xxxxXXx.', 'xxxxxxxXx', '.x.....x.', '.x.x.x.x.', '.x.....x.', '.xxxxxxx.', '.x.x.x.x.', '.x.....x.', '.x.x.x.x.', '.x.....x.', 'xxxxxxxxx', '.xxxxxxx.', '...xxx...'];
+  G.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; const X = cx - 4 + i, Y = y0 + 6 + j; if (H(X >> 1, (Y + 1) >> 1, 13) > 0.84 && j > 3) continue; img.px(X, Y, LM[ch === 'X' ? 3 : i > 5 ? 2 : j > 12 ? 1 : 2]); } });
+  for (let j = 7; j < 13; j++) for (let i = -2; i <= 2; i++) { const X = cx + i, Y = y0 + 6 + j; if (img.get(X, Y) === CP[1] || img.get(X, Y) === CP[0]) img.px(X, Y, j > 9 && Math.abs(i) < 2 ? CP[2] : CP[1]); }
+  // the nail and the rattle, hung beside the board's foot: thong, the frame of two slats with the clapper in its slot, the toothed cog, the handle
+  const rx = x0 + w + 2, ry = y0 + h - 10; nail(img, x0 + w - 3, ry - 3); twine(img, [[x0 + w - 1, ry - 2], [rx + 1, ry - 2], [rx, ry]], LE, 2);
+  for (let j = 0; j < 10; j++) { img.px(rx - 2, ry + j, WD[2]); img.px(rx - 1, ry + j, WD[3]); img.px(rx, ry + j, j > 0 && j < 8 ? EA[0] : WD[3]); img.px(rx + 1, ry + j, WD[3]); img.px(rx + 2, ry + j, WD[4]); }
+  for (let j = 2; j < 8; j++) img.px(rx, ry + j, j > 3 ? WD[4] : WD[3]);
+  for (let i = -2; i <= 2; i++) img.px(rx + i, ry, WD[i > 0 ? 5 : 4]);
+  const cg = ry + 10; for (let j = 0; j < 5; j++) for (let i = -2; i <= 2; i++) { if (Math.abs(i) === 2 && (j === 0 || j === 4)) continue; img.px(rx + i, cg + j, I[(i > 0 || j === 0) ? 4 : j === 4 || i < -1 ? 2 : 3]); }
+  for (const [x, y] of [[rx - 3, cg + 1], [rx + 3, cg + 1], [rx - 3, cg + 3], [rx + 3, cg + 3], [rx, cg - 1]]) img.px(x, y, I[x > rx ? 4 : 2]); img.px(rx, cg + 2, I[1]);
+  for (let j = 0; j < 7; j++) { img.px(rx - 1, cg + 5 + j, WD[j === 6 ? 2 : 3]); img.px(rx, cg + 5 + j, WD[j === 2 ? 5 : 4]); } img.px(rx - 1, cg + 8, WD[2]); img.px(rx, cg + 8, WD[3]);
   return []; });
 
 // ------------------------------------------------------------ sw_tally_slate
@@ -48,18 +41,18 @@ const tallySlate = () => mk(28, 46, (img) => {
   // the crack, running from the broken corner up and across
   for (const [x, y] of path([[x0 + 4, y0 + h - 2], [x0 + 8, y0 + 21], [x0 + 11, y0 + 17], [x0 + 15, y0 + 15]]).map((p) => [Math.round(p[0]), Math.round(p[1])])) { over(img, x, y, ST[0]); over(img, x + 1, y, ST[3]); }
   // the nail through the head's peg hole; the string hole
-  img.px(x0 + 10, y0 + 2, ST[0]); img.px(x0 + 11, y0 + 2, ST[0]); nail(img, x0 + 10, y0 + 1); img.px(x0 + 18, y0 + 8, ST[0]);
+  img.px(x0 + 10, y0 + 2, ST[0]); img.px(x0 + 11, y0 + 2, ST[0]); nail(img, x0 + 10, y0 + 1);
   // chalk: three pit marks (a ring, a ring with a bar, a ring with two bars), then the tallies: four strokes and a slash, in rows
-  const ch = (x, y, c = BN[2]) => over(img, x, y, c);
-  [x0 + 4, x0 + 10, x0 + 16].forEach((px, k) => { for (const [dx, dy] of [[0, 0], [1, 0], [2, 1], [2, 2], [1, 3], [0, 3], [-1, 2], [-1, 1]]) ch(px + dx, y0 + 6 + dy, BN[3]);
-    for (let b = 0; b < k; b++) for (let j = 0; j < 4; j++) ch(px + 3 + b * 2, y0 + 6 + j); });
-  const tally = (x, y, n) => { for (let s = 0; s < Math.min(4, n); s++) for (let j = 0; j < 5; j++) ch(x + s * 1 + s, y + j); if (n >= 5) for (let j = 0; j < 5; j++) ch(x - 1 + Math.round(j * 1.6), y + 4 - j, BN[3]); };
-  tally(x0 + 3, y0 + 12, 5); tally(x0 + 9, y0 + 12, 5); tally(x0 + 15, y0 + 12, 3);
-  tally(x0 + 3, y0 + 19, 5); tally(x0 + 9, y0 + 19, 2);
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 9; i++) if (H(i >> 1, j, 3) > 0.35) ch(x0 + 6 + i, y0 + 25 + j, j === 0 || j === 3 ? ST[3] : BN[0]);   // a rubbed-out row
+  const ch = (x, y, c = BN[1]) => over(img, x, y, c);
+  [x0 + 3, x0 + 9, x0 + 15].forEach((px, k) => { for (const [dx, dy] of [[0, 0], [1, 0], [2, 1], [2, 2], [1, 3], [0, 3], [-1, 2], [-1, 1]]) ch(px + dx, y0 + 6 + dy, dx > 0 && dy < 2 ? BN[2] : BN[1]);
+    for (let b = 0; b < k; b++) for (let j = 0; j < 4; j++) ch(px + 4 + b * 2, y0 + 6 + j); });
+  const tally = (x, y, n) => { for (let s = 0; s < Math.min(4, n); s++) for (let j = 0; j < 5; j++) ch(x + s * 2, y + j, j === 0 ? BN[2] : BN[1]); if (n >= 5) for (let k = 0; k < 9; k++) ch(x - 1 + k, y + 4 - Math.floor(k / 2), BN[2]); };
+  tally(x0 + 3, y0 + 13, 5); tally(x0 + 13, y0 + 13, 3);
+  tally(x0 + 3, y0 + 20, 5); tally(x0 + 13, y0 + 20, 5);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 10; i++) if (H(i >> 1, j, 3) > 0.4) ch(x0 + 6 + i, y0 + 27 + j, j === 1 ? BN[0] : ST[3]);        // a rubbed-out row
   // the chalk on its string
-  twine(img, [[x0 + 18, y0 + 8], [x0 + 21, y0 + 16], [x0 + 22, y0 + 28], [x0 + 22, y0 + 36]], RG, 3);
-  block(img, x0 + 21, y0 + 36, 3, 5, BN, 2, { hi: 1 }); img.px(x0 + 21, y0 + 40, BN[1]);
+  twine(img, [[x0 + 12, y0], [x0 + 18, y0 + 1], [x0 + 22, y0 + 6], [x0 + 23, y0 + 16], [x0 + 23, y0 + 35]], RG, 3);
+  img.px(x0 + 22, y0 + 36, BN[1]); img.px(x0 + 23, y0 + 36, BN[2]); img.px(x0 + 22, y0 + 37, BN[1]); img.px(x0 + 23, y0 + 37, BN[2]); img.px(x0 + 22, y0 + 38, BN[0]); img.px(x0 + 23, y0 + 38, BN[1]);
   return []; });
 
 // ------------------------------------------------------------ sw_green_banner
@@ -75,7 +68,7 @@ const greenBanner = () => mk(46, 58, (img) => {
   pole(img, 9, 11, 41, 11, 2, WD, 3); for (const x of [8, 42]) { img.px(x, 10, WD[4]); img.px(x, 11, WD[3]); img.px(x, 12, WD[2]); }
   // the banner: sleeve at the top, the cloth falling in folds, the foot in three tongues
   const x0 = 12, x1 = 38, top = 10, foot = 50, tongue = (x) => { const u = (x - x0) / (x1 - x0), k = (u * 3) % 1; return foot + 5 - Math.abs(k - 0.5) * 12; };
-  for (let x = x0; x <= x1; x++) for (let y = top; y < tongue(x); y++) { const f = Math.sin((x - x0) * 2 * Math.PI / 8.5 + 0.8 + (y - top) * 0.015), u = (x - x0) / (x1 - x0);
+  for (let x = x0; x <= x1; x++) for (let y = top; y < tongue(x); y++) { const f = Math.sin((x - x0) * 2 * Math.PI / 8.5 + 0.8 + Math.sin((x - x0) / 4.3) * 0.9 + (y - top) * 0.02 * Math.sin(x / 3)), u = (x - x0) / (x1 - x0);
     let t = 3 + (f > 0.45 ? 1 : f < -0.55 ? -1 : 0); if (y < top + 3) t = y === top ? 4 : 3; if (y === top + 3) t = 1; if (x === x1) t += 1; if (x === x0) t -= 1; if (y >= tongue(x) - 1) t -= 1;
     if (y < top + 8 && f < -0.55) t -= 1; img.px(x, y, GR[cl(t, 1, 4)]); }
   // the device in undyed wool, taking the folds: the hide pegged out (a lozenge with four shanks) and the fleshing knife over it
@@ -94,12 +87,13 @@ const greenBanner = () => mk(46, 58, (img) => {
 // and below it the wall is stained where it splashes back
 const wasteSpout = () => mk(26, 64, (img) => {
   const cx = 9, wd = 7;
-  // the wall hole, pointed round with lime mortar
-  for (let j = 0; j < 6; j++) for (let i = -6; i <= 6; i++) { if (Math.abs(i) + Math.abs(j - 2.5) * 1.2 > 7.5) continue; img.px(cx + i, j + 1, LM[(j === 0 || i === 6) ? 2 : j > 4 ? 0 : 1]); }
+  // the wall hole: a dressed stone surround pointed with lime, the dark of the hole showing round the pipe
+  for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) { if (Math.abs(i) + Math.abs(j - 3) * 1.3 > 8) continue; const edge = Math.abs(i) + Math.abs(j - 3) * 1.3 > 6.4; img.px(cx + i, j, edge ? LM[j < 3 || i > 3 ? 2 : 1] : DP[0]); }
   // the pipe lengths, the sockets standing proud
   const pipe = (y0, y1) => { for (let y = y0; y < y1; y++) for (let i = 0; i < wd; i++) { const u = (i + 0.5) / wd; let t = 3 + (u < 0.15 ? -2 : u < 0.35 ? -1 : u > 0.7 && u < 0.86 ? 1 : u >= 0.86 ? 0 : 0); if (u > 0.55 && u < 0.72 && H(y >> 2, 1, 3) > 0.5) t += 1; img.px(cx - 3 + i, y, LS[cl(t, 0, 6)]); } };
   const sock = (y) => { for (let j = 0; j < 4; j++) for (let i = -1; i <= wd; i++) { const u = (i + 1.5) / (wd + 2); img.px(cx - 3 + i, y + j, LS[cl(3 + (u < 0.15 ? -2 : u < 0.35 ? -1 : u > 0.7 ? 1 : 0) + (j === 0 ? 1 : j === 3 ? -1 : 0), 0, 6)]); } };
-  pipe(3, 46); sock(3); sock(24);
+  pipe(2, 46); sock(2); sock(24);
+  for (let y = 6; y < 44; y += 3) { const X = cx - 1 + Math.floor(H(y, 2, 6) * 4), Y = y + Math.floor(H(y, 3, 6) * 2); if (H(y, 4, 6) > 0.45) { over(img, X, Y, LS[X > cx ? 5 : 4]); over(img, X + 1, Y, LS[X > cx ? 5 : 4]); } }
   // leaks under the socket: the glaze darkened in a run
   shade(img, cx - 1, 28, 3, 9, 1); shade(img, cx, 37, 2, 4, 1); crust(img, cx - 3, 27, 7, 2, 2, 0.5, LM);
   // holdfasts: an iron band round the pipe, its ears nailed to the wall
@@ -108,9 +102,9 @@ const wasteSpout = () => mk(26, 64, (img) => {
   pole(img, cx + 0.5, 45, cx + 7.5, 51, wd, LS, 3);
   for (let k = 0; k < 6; k++) { const X = cx + 9 + Math.round(k * 0.55) - 2, Y = 49 + k - 3; img.px(X, Y, LS[1]); img.px(X + 1, Y, LS[0]); }
   crust(img, cx + 3, 50, 9, 4, 7, 0.55, LM); crust(img, cx + 9, 48, 4, 4, 3, 0.6, LM);
-  // a bead of madder at the lip; the wall stained below where it splashes back
+  // a bead of madder at the lip; the wall stained below it where the waste splashes back: a dark fan in clusters, deepest at the top
   img.px(cx + 9, 55, CP[1]); img.px(cx + 10, 55, CP[2]); img.px(cx + 9, 56, CP[0]); img.px(cx + 10, 56, CP[1]);
-  for (let j = 0; j < 6; j++) { const w = 2 + (j > 2 ? 1 : 0); for (let i = 0; i < w; i++) if (H(i, j, 4) > 0.25) img.px(cx + 8 + i - (j >> 2), 58 + j, j < 3 ? CP[0] : CPP[1]); }
+  for (let j = 0; j < 7; j++) { const w = 2 + (j >> 1); for (let i = 0; i < w; i++) { const X = cx + 9 - (j >> 2) + i - (j >> 1) + (j >> 2), Y = 58 + j; if (H(X >> 1, Y >> 1, 4) > 0.3) img.px(X, Y, j < 3 ? CP[0] : CPP[0]); } }
   return []; });
 
 // ------------------------------------------------------------ sw_pit_tools
@@ -128,17 +122,18 @@ const pitTools = () => mk(72, 36, (img) => {
     for (const y of [6, 18]) { for (let i = 0; i < 4; i++) { img.px(hx + 3 + i, y + 1, I[3]); img.px(hx + 3 + i, y + 2, I[1]); } img.px(hx + 6, y, I[4]); img.px(hx + 6, y - 1, I[3]); } }
   // the pit-hook: ash pole across the upper crooks, iron ferrule, a spike forward and a back-hook curling up
   pole(img, 10, 5, 70, 5, 3, WD, 3, { grain: true, seed: 3 }); img.px(70, 4, WD[3]); img.px(70, 5, WD[2]); img.px(70, 6, WD[1]);
-  block(img, 6, 4, 5, 3, I, 2, { hi: 1 }); for (let x = 1; x < 6; x++) { img.px(x, 5, I[x < 3 ? 3 : 4]); } img.px(1, 6, I[1]); img.px(0, 5, I[3]);
-  for (const [x, y, c] of [[6, 7, 2], [5, 8, 3], [5, 9, 3], [6, 10, 3], [7, 10, 4], [8, 9, 4], [8, 8, 5]]) img.px(x, y, I[c]);
+  block(img, 8, 4, 4, 3, I, 2, { hi: 1 }); bolt(img, 9, 4, I, 3);                                                     // the ferrule
+  for (let x = 1; x < 8; x++) { img.px(x, 5, I[x < 3 ? 3 : 4]); img.px(x, 4, x > 3 ? I[3] : 0); } img.px(0, 5, I[2]); img.px(1, 4, 0); img.px(2, 4, 0); img.px(3, 4, 0);
+  for (const [x, y, c] of [[7, 7, 2], [6, 8, 2], [5, 9, 3], [5, 10, 3], [6, 11, 3], [7, 11, 4], [8, 11, 4], [9, 10, 4], [9, 9, 5], [8, 8, 3]]) img.px(x, y, I[c]);
   // the plunger: a shorter pole across the lower crooks, a pierced oak head hanging off its west end
   pole(img, 12, 17, 66, 17, 3, WD, 2, { grain: true, seed: 8 }); img.px(66, 16, WD[2]); img.px(66, 17, WD[1]);
-  block(img, 2, 13, 11, 10, WD, 2, { hi: 2 }); for (let j = 0; j < 10; j++) img.px(7, 13 + j, WD[j === 0 ? 4 : 1]);
-  for (const [x, y] of [[4, 16], [9, 16], [4, 20], [9, 20]]) { img.px(x, y, EA[0]); img.px(x + 1, y, EA[0]); img.px(x, y + 1, EA[0]); img.px(x + 1, y + 1, EA[1]); }
-  bar(img, 11, 15, 3, 5, 2); crust(img, 2, 19, 11, 4, 5, 0.5, LM); shade(img, 2, 21, 11, 2, 1);
+  block(img, 1, 13, 12, 10, WD, 2, { hi: 2 }); for (let j = 1; j < 10; j++) img.px(6, 13 + j, WD[1]);
+  for (const x of [3, 8, 10]) for (let j = 0; j < 5; j++) { img.px(x, 15 + j, EA[0]); if (j < 4) img.px(x, 16 + j - 1, EA[j === 0 ? 1 : 0]); }
+  bar(img, 13, 15, 2, 5, 2); shade(img, 1, 21, 12, 2, 1); for (const [x, y] of [[2, 21], [5, 22], [10, 21]]) { over(img, x, y, LM[1]); over(img, x + 1, y, LM[2]); }
   return []; });
 
 export const ITEMS = [
-  lift(item('sw_watch_board', 'The Lantern Watch\'s call-board: a round-headed oxblood board in a tarred black frame, the Watch\'s crook-and-lantern device painted on it in flaking lime white; the watchman\'s rattle hung by its thong from a nail, a cow horn on a cord from another', 'wall', watchBoard), 48),
+  lift(item('sw_watch_board', 'The Lantern Watch\'s call-board: a round-headed oxblood board in a tarred black frame, the Watch\'s great-lantern device painted on it in flaking lime white; the watchman\'s rattle (slats, clapper, cog, handle) hung by its thong from a nail beside its foot', 'wall', watchBoard), 44),
   lift(item('sw_tally_slate', 'A cracked roof slate reused as the pit-tally, hung on a nail through its peg hole, head chipped round, a corner broken off: three pit marks and five-bar tallies of hides in chalk, a row rubbed out, a stub of chalk on a string', 'wall', tallySlate), 50),
   lift(item('sw_green_banner', 'The Steps\' guard banner: forest-green wool sleeved over a turned crossbar, hung on two cords from a forged arm with a scrolled brace, its foot in three tongues; the tanner\'s two-handled fleshing knife over a pegged-out hide in undyed wool', 'wall', greenBanner), 72),
   lift(item('sw_waste_spout', 'A salt-glazed stoneware waste pipe out of a lime-pointed wall hole, two socketed lengths in iron holdfasts, a shoe kicking the waste clear; leak stains at the socket, lime bearding the lip, a bead of madder, the wall stained below', 'wall', wasteSpout), 8),

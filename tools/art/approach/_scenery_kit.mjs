@@ -12,7 +12,7 @@ export const BN = Z.bone, DI = Z.dirt, GA = Z.gambeson, HM = Z.helm, RB = Z.ragB
 // basalt: black with blue-violet facets, the moon on its arrises (index 5..7 are ENV.stone 4..6)
 export const BAS = [DP[0], DP[1], DP[2], DP[3], DP[4], ST[4], ST[5], ST[6]];
 // the cyclopean work's warm grey (bark darks rising into a dry grey), so it reads apart from the basalt
-export const CYC = [BK[0], BK[1], BK[2], BK[3], BK[4], GA[1], GA[2]];
+export const CYC = [BK[0], BK[1], BK[2], GA[0], GA[1], GA[2], GA[3]];
 export const OL = DP[0];
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));

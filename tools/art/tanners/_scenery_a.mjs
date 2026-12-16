@@ -54,8 +54,8 @@
 //                                                               ends, a dye rag over the rail, rust runs
 //
 // Part A: the vessels (jars, crock, buckets, barrow, tub, cistern, kettle).
-import { mk, item, shape, bx, cy, cH, post, beam, boards, pole, cord, strap, nail, stone, run, crust, shade, tide, vessel, fire, wheel,
-  H, cl, idx, up, dn, WD, EA, BK, I, ST, LS, HL, CP, GL, PO, GD, LM, DP, WT, MS, FC, GB, BN, RB, DT, CU, LT, VG } from './_scenery_kit.mjs';
+import { mk, item, shape, bx, cy, cH, ba, fl, post, beam, boards, pole, cord, strap, nail, stone, run, crust, shade, tide, vessel, skein, wheel, fire,
+  H, cl, idx, up, dn, Img, WD, EA, BK, I, ST, LS, HL, CP, CPP, GL, PO, GD, GR, LM, CRM, DP, FL, WT, MS, BZ, FC, GB, BN, RB, RG, DT, BT, CU, HLM, LT, VG } from './_scenery_kit.mjs';
 
 // recolour a part of the image from one ramp to another, keeping each pixel's step (a glaze dip, a dye stain): test(x, y) picks the pixels
 function dip(img, from, to, d, test) { for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!img.a(x, y) || !test(x, y)) continue; const k = from.indexOf(img.get(x, y)); if (k >= 0) img.px(x, y, idx(to, k + d)); } }
@@ -64,14 +64,14 @@ function dip(img, from, to, d, test) { for (let y = 0; y < img.h; y++) for (let 
 function shifted(img, dx) { return new Proxy(img, { get(t, k) { if (k === 'px') return (x, y, c) => t.px(x + dx, y, c); if (k === 'get') return (x, y) => t.get(x + dx, y); if (k === 'a') return (x, y) => t.a(x + dx, y); const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } }); }
 
 // ---------------------------------------------------------------- sf_alum_jars
-const alumJars = () => mk(48, 26, (img) => {
-  img = shifted(img, 1);
+const alumJars = () => mk(50, 26, (img) => {
+  img = shifted(img, 2);
   // jar A (back): a tall storage jar, grey-buff salt glaze, its shoulder dipped in brown; a wooden bung in its collar
   const A = vessel(img, 9, [[2, 3.5], [4, 3.5], [5, 3], [6, 4], [8, 6.5], [10, 8], [13, 8.5], [20, 8], [23, 7], [25, 6.5]], GB, 1);
   dip(img, GB, WD, 1, (x, y) => A.get(x, y) === 1 && y < 11 + (x === 4 || x === 5 ? 4 : x === 11 || x === 12 ? 3 : x > 14 ? 1 : 0));
   for (let x = 6; x < 13; x++) img.px(x, 2, WD[x > 9 ? 4 : 3]); img.px(8, 1, WD[3]); img.px(9, 1, WD[4]); img.px(10, 1, WD[4]);
   for (let x = 2; x < 17; x++) if (A.get(x, 22) === 1) img.px(x, 22, GB[0]);                                    // the foot ring
-  shape(img, (sh) => sh.curve([[4, 5], [1, 6], [1, 10], [2, 13]], 1, 2, 24), { 1: cy(WD, 2) });                          // a pulled strap handle
+  shape(img, (sh) => sh.curve([[3, 5], [0, 6], [-1, 9], [0, 12]], 1, 2, 24), { 1: cy(WD, 2) });                          // a pulled strap handle
   // jar B (front): squat and wide-mouthed, tan stoneware; a leather cap tied over its mouth, the skirt ragged under the cord
   const B = vessel(img, 23, [[10, 6], [11, 6], [12, 5.5], [13, 7], [15, 8.5], [19, 8.5], [23, 7.5], [25, 7]], LS, 3);
   for (let y = 10; y < 26; y++) img.px(15, y, B.get(15, y) === 1 ? LS[1] : img.get(15, y));                    // its shadow edge over jar A
@@ -145,8 +145,7 @@ const limeBarrow = () => mk(70, 31, (img) => {
   strap(img, 24, 7, 2, 15, 2); strap(img, 41, 7, 2, 15, 2); for (const y of [10, 17]) { nail(img, 24, y, I, 2); nail(img, 41, y, I, 2); }
   // slaked lime heaped in it: lumps lit on their upper right, the heap peaking toward the back
   for (let x = 13; x < 51; x++) { const u = (x - 13) / 38, hh = Math.round(1 + 5 * Math.sin(u * Math.PI) ** 0.7 + 0.8 * Math.sin(x * 0.55)); for (let j = 0; j < hh; j++) { const t = 2 + (j === hh - 1 ? 1 : 0) + (u > 0.55 && j > hh - 3 ? 1 : 0) - (u < 0.2 ? 1 : 0) - (j === 0 ? 1 : 0); img.px(x, 6 - j, LM[cl(t, 0, 3)]); } }
-  // a lime shovel stuck in the heap, its blade buried
-  pole(img, 36, 3, 44, -8 + 9, WD, 3, 2);
+
   // lime slopped over the lip in crust, a splash on the wheel
   crust(img, 14, 8, 36, 4, 11, 0.5, [LM[1], LM[2], LM[3]]); crust(img, 20, 12, 20, 6, 12, 0.18, [LM[0], LM[1], LM[2]]);
   // a spoked wheel on an iron fork under the box's raked front
@@ -169,7 +168,7 @@ const stoneTub = () => mk(60, 25, (img) => {
   // a hide hauled over the near lip: the flesh side pale where it folds over, the hair side hanging in a broad ragged skirt, two shanks
   shape(img, (sh) => sh.poly([[9, 2], [35, 2], [36, 5], [35, 10], [37, 13], [36, 15], [33, 14], [31, 18], [27, 17], [25, 21], [22, 21], [21, 17], [17, 16], [14, 13], [10, 15], [8, 13], [10, 9], [9, 5]], 1), { 1: bx(DT, 2, { hi: 0, lo: 1 }) });
   for (let x = 9; x < 36; x++) { img.px(x, 2, FC[x > 28 ? 4 : 3]); img.px(x, 3, FC[x > 28 ? 3 : 2]); img.px(x, 4, FC[1]); }
-  for (let y = 6; y < 21; y += 3) for (let x = 11 + ((y / 3) % 2) * 2; x < 36; x += 4) if (img.get(x, y) === DT[2] && img.get(x, y + 1) === DT[2]) { img.px(x, y, DT[1]); img.px(x, y + 1, DT[1]); }
+  for (const [fx, top, bot, k] of [[14, 6, 13, 1], [19, 6, 15, 1], [27, 6, 16, 2], [32, 6, 12, 1]]) for (let y = top; y < bot; y++) { const X = fx + Math.round(Math.sin((y - top) * 0.35) * 0.8 * k); if (img.get(X, y) === DT[2]) { img.px(X, y, DT[1]); if (img.get(X + 1, y) === DT[2]) img.px(X + 1, y, DT[3]); } }
   for (const [x0, y0, w, h] of [[24, 7, 7, 5], [13, 8, 4, 4]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (img.get(x0 + i, y0 + j) === DT[2] && !((i === 0 || i === w - 1) && (j === 0 || j === h - 1))) img.px(x0 + i, y0 + j, DT[3]);
   for (let y = 5; y < 14; y++) { const X = 35 - (y > 10 ? 1 : 0); if (img.a(X, y)) img.px(X, y, DT[4]); }
   // the bung at the low end and its dark run; lime bloom at the foot
@@ -181,7 +180,7 @@ const stoneTub = () => mk(60, 25, (img) => {
 const paddleCistern = () => mk(56, 72, (img) => {
   // two dye paddles standing in the cistern at different leans: plain oak poles, rounded ends, a hand-dark grip; stained to the dip line
   pole(img, 18, 60, 8, 6, WD, 3, 3); for (let i = 0; i < 3; i++) img.px(8 + i, 5, WD[i === 2 ? 4 : 3]); shade(img, 8, 12, 6, 9, -1);
-  pole(img, 31, 60, 36, 16, WD, 3, 3); for (let i = 0; i < 3; i++) img.px(36 + i, 15, WD[i === 2 ? 4 : 3]); shade(img, 34, 20, 6, 8, -1);
+  pole(img, 32, 60, 29, 16, WD, 3, 3); for (let i = 0; i < 3; i++) img.px(29 + i, 15, WD[i === 2 ? 4 : 3]); shade(img, 28, 20, 5, 8, -1);
   dip(img, WD, CP, -3, (x, y) => x < 25 && y > 33 + ((x * 5) % 3) && y < 60);
   dip(img, WD, GL, -3, (x, y) => x >= 25 && y > 38 + ((x * 7) % 3) && y < 60);
   // the lead cistern: cast in one, a raised border, two sunk panels each with a cast lozenge, white oxide where it weeps
@@ -192,7 +191,7 @@ const paddleCistern = () => mk(56, 72, (img) => {
   crust(img, 11, 66, 12, 4, 9, 0.45, [BN[0], BN[1], BN[1]]); crust(img, 40, 62, 4, 6, 3, 0.5, [BN[0], BN[1], BN[1]]);
   // the woad rinse brimming, seen a little from above; the paddles stand in front of the far lip
   for (let x = 10; x < 44; x++) { img.px(x, 50, I[3]); img.px(x, 51, x > 32 && x < 38 ? GL[1] : GL[0]); }
-  for (const [x0, x1, y1, R] of [[18, 8, 6, CP], [31, 36, 16, GL]]) { const t = (51 - 60) / (y1 - 60), x = Math.round(x0 + (x1 - x0) * t); for (let j = 50; j < 52; j++) for (let i = 0; i < 3; i++) img.px(x + i, j, R[i === 2 ? 1 : 0]); }
+  for (const [x0, x1, y1, R] of [[18, 8, 6, CP], [32, 29, 16, GL]]) { const t = (51 - 60) / (y1 - 60), x = Math.round(x0 + (x1 - x0) * t); for (let j = 50; j < 52; j++) for (let i = 0; i < 3; i++) img.px(x + i, j, R[i === 2 ? 1 : 0]); }
   // the third paddle laid across the rim, its long blade stained madder over the bath, its handle over the end
   pole(img, 1, 50, 22, 49, WD, 3, 2); img.px(1, 50, WD[2]); img.px(1, 51, WD[1]);
   for (let j = 0; j < 4; j++) for (let i = 0; i < 20; i++) { if (i > 17 && (j === 0 || j === 3)) continue; if (i < 2 && (j === 0 || j === 3)) continue; img.px(22 + i, 47 + j, CP[j === 0 ? 1 : 0]); }
@@ -203,11 +202,11 @@ const paddleCistern = () => mk(56, 72, (img) => {
 const dyeKettle = () => mk(46, 46, (img) => {
   // the trivet's back leg behind the fire, the fire in its stone ring
   pole(img, 22, 31, 22, 43, I, 1, 2);
-  const f = fire(img, 21, 46, 24);
+  const f = fire(img, 21, 46, 22);
   // trivet: two splayed front legs with turned-out feet
   pole(img, 10, 31, 5, 44, I, 2, 2); pole(img, 32, 31, 37, 44, I, 2, 2); img.px(3, 45, I[1]); img.px(4, 45, I[2]); img.px(38, 45, I[3]); img.px(39, 45, I[2]);
   // the kettle: dark hammered copper, a hard soot band on the belly, verdigris only along the rim; two iron ear rings
-  const K = vessel(img, 21, [[14, 11], [15, 12], [17, 12], [20, 13], [24, 13.5], [28, 12], [31, 9], [33, 6]], CU, 1);
+  const K = vessel(img, 21, [[14, 11], [15, 12], [17, 12], [20, 13], [24, 13.5], [28, 12], [31, 9], [33, 6]], CU, 1, { band: (u) => (u < 0.14 ? -1 : u < 0.6 ? 0 : u < 0.8 ? 1 : u < 0.88 ? 2 : 0) });
   for (let y = 25; y < 34; y++) for (let x = 0; x < 46; x++) if (K.get(x, y) === 1 && y > 27 - ((x >> 1) % 3 === 0 ? 2 : 0)) img.px(x, y, (x > 26 && y < 29) ? CU[1] : CU[0]);
   for (const [x, y] of [[25, 18], [28, 21], [26, 24]]) if (K.get(x, y) === 1) { img.px(x, y, CU[3]); img.px(x + 1, y, CU[2]); }
   for (let x = 8; x < 35; x++) { img.px(x, 14, x > 27 ? CU[3] : CU[2]); img.px(x, 15, x > 26 ? CU[2] : CU[1]); } img.px(30, 14, CU[4]); img.px(31, 14, CU[4]);

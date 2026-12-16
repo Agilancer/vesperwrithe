@@ -52,9 +52,9 @@ export function basalt(T, x0, y0, x1, yb, o = {}) { const sd = o.seed ?? 1, R = 
   const find = (s) => { if (o.period) s = ((s % o.period) + o.period) % o.period; let lo = 0, hi = cols.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cols[m].x <= s) lo = m; else hi = m - 1; } return cols[lo]; };
   const jointsOf = (c) => { if (c.J) return c.J; const J = []; let y = yb - (6 + Math.floor(hash(c.i, 9, sd) * 30)); let k = 0; while (y > y0 - 60) { J.push(y); y -= (o.jmin ?? 14) + Math.floor(hash(c.i, 10 + k, sd) * ((o.jmax ?? 42) - (o.jmin ?? 14))); k++; } return (c.J = J); };
   for (let y = y0; y < yb; y++) for (let x = x0; x < x1; x++) { const s = x - (lean ? lean(x, y) : 0), c = find(Math.floor(s)), lx = Math.floor(s) - c.x - (o.period ? 0 : 0); const lxx = ((lx % (o.period || 1e9)) + (o.period || 1e9)) % (o.period || 1e9);
-    const tp = top ? top(c.i, x) : y0; if (y < tp) continue; const J = jointsOf(c); let jt = 0, jd = 99;
+    if (o.mask && !o.mask(x, y)) continue; const tp = top ? top(c.i, x, c) : y0; if (y < tp) continue; const J = jointsOf(c); let jt = 0, jd = 99;
     const dip = lxx > c.w * 0.3 && lxx < c.w * 0.7 ? 1 : 0; let seg = 0; for (const jy of J) { const dy = y - (jy + dip); if (dy >= -2 && dy <= 2 && Math.abs(dy) < Math.abs(jd)) jd = dy; if (y < jy + dip) seg++; }
-    let v = t0 + c.tv - (c.rec ? 0.9 : 0) + (hash(c.i, seg, sd + 8) - 0.5) * 0.9; if (lxx === 0 || (c.rec && lxx === 1)) { T.px(x, y, R[0]); continue; }
+    let v = t0 + c.tv - (c.rec ? 0.9 : 0) + (hash(c.i, seg, sd + 8) - 0.5) * 0.9 + (o.vol ? o.vol(x, y, c) : 0); if (lxx === 0 || (c.rec && lxx === 1)) { T.px(x, y, R[0]); continue; }
     if (lxx < c.lf) v -= 1.25; else if (lxx >= c.w - c.rf) v += 1.1; if (c.arris && lxx === c.w - c.rf) v += 1.1; if (lxx === c.lf) v -= 0.4;
     if (jd === 0) { T.px(x, y, R[0]); continue; } if (jd === 1) v += 1.2; else if (jd === -1) v -= 0.8;
     if (y - tp < 2) v = lxx >= c.w - c.rf ? t0 + 3 : t0 + 2; if (y === tp && (lxx === 1)) continue;
