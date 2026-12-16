@@ -61,7 +61,7 @@ export const basaltCrag = strip(240, { top: 0.4, bot: 3.8, moon: [470, 30, 9], s
       { x0: 40, x1: 200, top: (x) => ty(x) + 2, step: 10, tiers: [140] }], roadY, { seed: 11, w: [10, 16], jmin: 12, jmax: 34 });
     // the road ledge: cut face above it in shadow, the parapet of the road wall, the wall below to the foot
     for (let x = 0; x < W; x++) for (let y = roadY - 30; y < roadY; y++) if (B.a(x, y)) B.px(x, y, P.lit(B.get(x, y), -1));
-    cyclo(B, 0, roadY - 2, W, H, { sz: 34, szy: 24, seed: 21, period: W, base: 2.2 }); P.parapet(B, 0, W, roadY + 2, 18, { seed: 22, period: W });
+    basalt(B, 0, roadY - 2, W, H, { period: W, seed: 21, wmin: 12, wmax: 19, jmin: 14, jmax: 34, t: -0.4, top: () => roadY - 2 });   // the road cut across the heads of the prisms P.parapet(B, 0, W, roadY + 2, 18, { seed: 22, period: W });
     for (const [px, tail, sw] of [[70, 'swallow', 2], [250, 'point', 3], [430, 'swallow', 1]]) { pole(B, px, roadY - 120, roadY - 14, { w: 4 }); banner(B, px + 6, roadY - 112, 18, 58, { tail, dull: 1, sway: -sw, seed: px }); B.hline(px + 4, px + 26, roadY - 113, Ir[2]); }
     for (const [x, y, l, w, sd] of [[150, 136, 14, 3, 2], [356, 104, 18, 3, 5], [486, 160, 12, 2, 7], [212, 120, 10, 2, 9]]) P.thorn(B, x, y, { len: l, w, seed: sd, depth: 2, limbs: 3 }); });
   mist(T, H - 30, H, { k: 0.6, seed: 3 }); });
@@ -87,12 +87,13 @@ export const switchbackTiers = strip(224, { top: 0.5, bot: 3.8, moon: [430, 26, 
 // parapet with a milestone and banner poles; drain spouts with their stains; thorn rooted in the joints; scree at the foot
 export const relievingArches = strip(200, { top: 0.6, bot: 3.9, moon: [60, 30, 8], stars: 10, starsY: 26 }, (ctx, H, T) => {
   P.stormHead(T, 330, 84, 70, 80, { seed: 14, base: 0.3, shear: -26 }); const top = 58, plinth = H - 26;
-  ctx.layer(0.3, (B) => { cyclo(B, 0, top, W, H, { sz: 40, szy: 26, seed: 31, period: W, base: 2.3, vol: (x, y) => (y > plinth - 30 ? -0.5 : 0) });
-    for (let x = 0; x < W; x++) for (let y = plinth; y < plinth + 5; y++) B.px(x, y, y === plinth ? at(CY, 4.2) : y === plinth + 4 ? Dp[0] : at(CY, 2.9 + (x % 47 === 0 ? -2 : 0)));
-    [[52, 70, 0], [150, 58, 1], [262, 84, 0], [372, 64, 1], [462, 56, 0]].forEach(([cx, w, pt], i) => P.reliefArch(B, cx, plinth - (pt ? 22 : 14), w, { pointed: !!pt, rw: 12, nv: pt ? 8 : 7, seed: i * 5, base: 2.3, yb: plinth, period: W }));
+  const fy = plinth - 34;   // the arches spring from a STEPPED FOOTING of great slabs, four courses each standing proud of the one above
+  ctx.layer(0.3, (B) => { cyclo(B, 0, top, W, fy + 2, { sz: 40, szy: 26, seed: 31, period: W, base: 2.3 });
+    [[52, 70, 0], [150, 58, 1], [262, 84, 0], [372, 64, 1], [462, 56, 0]].forEach(([cx, w, pt], i) => P.reliefArch(B, cx, fy - (pt ? 8 : 0), w, { pointed: !!pt, rw: 12, nv: pt ? 8 : 7, seed: i * 5, base: 2.3, yb: fy, period: W }));
+    P.footing(B, fy, H - 6, { n: 4, seed: 32, t: 2.1 });
     P.parapet(B, 0, W, top + 2, 20, { seed: 33, period: W, sz: 16 });
     for (const sx of [104, 212, 318, 420]) { const sl = top + 24; B.rect(sx - 3, sl - 4, 9, 4, at(CY, 3.2)); B.hline(sx - 3, sx + 5, sl - 4, at(CY, 4.6)); B.rect(sx - 1, sl, 4, 2, Dp[0]); B.px(sx + 2, sl, Dp[1]);
-      for (let y = sl + 2; y < plinth; y++) { const spread = Math.min(3, 1 + ((y - sl) >> 4)), ox = Math.round(2 * Math.sin((y - sl) / 13 + sx)); for (let i = -spread; i <= spread; i++) { if (Math.abs(i) === spread && P.hash(sx + i, y >> 2, 4) < 0.5) continue; const c = B.get(sx + 1 + i + ox, y); if (c >>> 24 && c !== Dp[0]) B.px(sx + 1 + i + ox, y, P.lit(c, i === 0 ? -2 : -1)); } } }
+      for (let y = sl + 2; y < fy; y++) { const spread = Math.min(3, 1 + ((y - sl) >> 4)), ox = Math.round(2 * Math.sin((y - sl) / 13 + sx)); for (let i = -spread; i <= spread; i++) { if (Math.abs(i) === spread && P.hash(sx + i, y >> 2, 4) < 0.5) continue; const c = B.get(sx + 1 + i + ox, y); if (c >>> 24 && c !== Dp[0]) B.px(sx + 1 + i + ox, y, P.lit(c, i === 0 ? -2 : -1)); } } }
     P.milestone && 0; const mx = 360; B.rect(mx - 6, top - 30, 12, 14, at(CY, 2.8)); B.poly([[mx - 6, top - 30], [mx, top - 36], [mx + 6, top - 30]], at(CY, 3.4)); B.rect(mx + 3, top - 30, 3, 14, at(CY, 3.6)); B.rect(mx - 3, top - 26, 2, 5, Dp[0]); B.rect(mx + 1, top - 26, 1, 5, Dp[0]);
     for (const [px, sd] of [[24, 1], [196, 2], [440, 3]]) { pole(B, px, top - 92, top - 18, { w: 3 }); banner(B, px + 5, top - 86, 14, 44, { tail: 'swallow', dull: 1, seed: sd, sway: -2 }); B.hline(px + 3, px + 20, top - 87, Ir[2]); }
     for (const [x, y, sd] of [[124, 112, 4], [300, 92, 6], [492, 126, 8]]) P.thorn(B, x, y, { len: 10, w: 2, seed: sd, depth: 2, limbs: 3 });

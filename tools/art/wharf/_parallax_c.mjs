@@ -57,7 +57,10 @@ export const saltStore = strip(208, { top: 0.6, bot: 1.2 }, [
 export const ropewalk = strip(160, { top: 0.6, bot: 1.2 }, [
   { t: 0.36, rim: false, fn: (B, H) => { const fl = 150; for (let y = 0; y < 28; y++) for (let x = 0; x < W; x++) B.px(x, y, at(Bk, 1 + ((x % 20) < 6 ? 0.8 : 0) + ((x % 20) === 5 ? 0.6 : 0) + (y > 24 ? -0.6 : 0)));
     K.boards(B, 0, 28, W, fl, { seed: 51, bw: 7, b: 1.2 }); for (let x = 0; x < W; x += 64) { K.timber(B, x - 4, 34, x + 4, fl, { R: Wd, b: 1.5, seed: x }); K.timber(B, x - 30, 28, x + 30, 34, { R: Wd, b: 1.8 }); K.brace(B, x - 4, 56, x - 22, 34, 4, { R: Wd }); K.brace(B, x + 4, 56, x + 22, 34, 4, { R: Wd }); }
-    for (let cx = 32; cx < W; cx += 64) { K.window(B, cx, 44, 18, 20, {}); B.L.push((T) => { for (let y = 44; y < 64; y++) for (let x = cx - 9; x < cx + 9; x++) T.px(x, y, at(Mi, (y - 44) / 20 * 1.3 + 0.4)); T.vline(cx, 44, 63, Dp[1]); }); }
+    for (let cx = 32; cx < W; cx += 64) { if (cx === 160) { K.doorway(B, cx, fl, { w: 38, h: 60, j: 5, lh: 6 }); continue; }
+      if (cx === 416) { K.window(B, cx, 44, 18, 20, {}); K.boards(B, cx - 9, 44, cx + 9, 64, { bw: 6, seed: cx, b: 1.6, R: Wd }); B.hline(cx - 9, cx + 8, 48, Ir[1]); B.hline(cx - 9, cx + 8, 59, Ir[1]);
+        for (const px of [cx - 14, cx + 6]) { B.rect(px, 74, 3, 3, Wd[2]); for (let r = 0; r < 5; r++) for (let x = px - 5 + (r >> 1); x < px + 8 - (r >> 1); x++) B.px(x, 77 + r * 2, at(Rg, 1.8 + (((x + r) % 3) === 0 ? 0.7 : 0) - (r === 4 ? 0.6 : 0))); } continue; }
+      K.window(B, cx, 44, 18, 20, {}); B.L.push((T) => { for (let y = 44; y < 64; y++) for (let x = cx - 9; x < cx + 9; x++) T.px(x, y, at(Mi, (y - 44) / 20 * 1.3 + 0.4)); T.vline(cx, 44, 63, Dp[1]); }); }
     for (let x = 0; x < W; x++) for (let y = fl; y < H; y++) B.px(x, y, at(Ea, y === fl ? 2.6 : 1.4 + (((x >> 2) + y) % 6 === 0 ? -0.5 : 0))); } },
   { t: 0.08, rim: false, fn: (B, H) => { const fl = 150, ys = [96, 102, 108, 114];
     for (let sx = 16; sx < W; sx += 64) { K.timber(B, sx - 2, 90, sx + 3, fl, { R: Wd, b: 1.9 }); K.timber(B, sx - 14, 90, sx + 15, 94, { R: Wd, b: 2.2, end: true }); for (const y of ys) { B.rect(sx - 8, y - 1, 2, 3, Wd[3]); B.rect(sx + 7, y - 1, 2, 3, Wd[3]); } }
@@ -73,7 +76,7 @@ export const ropewalk = strip(160, { top: 0.6, bot: 1.2 }, [
     for (const cx of [330, 380, 452]) for (let r = 0; r < 4; r++) { const y = fl - 3 - r * 3; for (let x = cx - 14 + r; x < cx + 14 - r; x++) { B.px(x, y, at(Rg, 2.4 + (((x + r) % 3) === 0 ? 0.7 : 0))); B.px(x, y + 1, at(Rg, 1.6)); } B.px(cx + 14 - r, y, Rg[1]); } } },
 ]);
 
-// 12: inside the sluice-gate tower: dark stone walls, the winding drum across the top (iron hoops, the chain wound on it, a ratchet ring and a pawl), the two
+// 12: inside the sluice-gate tower: dark stone walls, THE GREAT WHEEL's shaft across the top (its rim edge-on in the wall slot, a ratchet ring and pawl, two chain wheels), the two
 // great chains falling through the oak galleries to the gate's top rail in its slot, a counterweight box on its own chain, ladders, a lantern
 export const gateTower = strip(256, { top: 0.6, bot: 1.0 }, [
   { t: 0.38, rim: false, fn: (B, H) => { K.quay(B, 0, 0, W, H, { ref: H, fp: 0, ch: 22, bw: 56, seed: 41, R: St, b: 1.6, cdens: 0.3 });
@@ -88,15 +91,19 @@ export const gateTower = strip(256, { top: 0.6, bot: 1.0 }, [
       for (let x = 0; x < W; x += 64) { K.timber(B, x, gy - 34, x + 3, gy, { R: Wd, b: 1.8 }); } K.timber(B, 0, gy - 36, W, gy - 33, { R: Wd, b: 2 }); K.timber(B, 0, gy - 18, W, gy - 16, { R: Wd, b: 1.6 }); }
     for (const px of [120, 392]) { K.timber(B, px - 6, g1 + 17, px + 6, H, { R: Wd, b: 1.6, seed: px }); K.knee(B, px + 6, g1 + 17, 10, 1); K.knee(B, px - 7, g1 + 17, 10, -1); K.knee(B, px + 6, g2 + 17, 10, 1); K.knee(B, px - 7, g2 + 17, 10, -1); }
     for (const [lx, y0, y1] of [[60, g1, g2], [440, g2, yW]]) for (let y = y0 - 34; y < y1; y++) { B.px(lx, y, Wd[2]); B.px(lx + 1, y, Wd[1]); B.px(lx + 12, y, Wd[3]); B.px(lx + 13, y, Wd[1]); if (((y - y0) % 10) === 5) B.hline(lx + 1, lx + 12, y, Wd[3]); }
-    // the winding drum across the top: a hooped oak barrel with the chains wound on it, a ratchet ring at its end, a pawl on a post
-    const dy = 22, dh = 34; for (let y = dy; y < dy + dh; y++) for (let x = 140; x < 372; x++) { const v = (y - dy) / dh; B.px(x, y, at(Wd, 1.2 + (v < 0.2 ? 1.6 : v < 0.45 ? 0.8 : v > 0.85 ? -0.8 : 0) + (((x - 140) % 6) === 0 ? -0.6 : 0))); }
-    for (const hx of [148, 196, 316, 364]) for (let y = dy - 1; y < dy + dh + 1; y++) { B.px(hx, y, Ir[2]); B.px(hx + 1, y, Ir[3]); B.px(hx + 2, y, Ir[1]); }
-    for (const cx of [cL, cR]) for (let k = -3; k <= 3; k++) { const x0 = cx + k * 6; for (let y = dy - 1; y < dy + dh + 1; y++) { const v = (y - dy) / dh; B.px(x0, y, at(Ir, 1.8 + (v < 0.3 ? 1.4 : v > 0.8 ? -0.8 : 0))); B.px(x0 + 1, y, at(Ir, 2.4 + (v < 0.3 ? 1.2 : 0))); if ((y & 3) === 0) { B.px(x0 + 2, y, Ir[3]); B.px(x0 - 1, y, Ir[2]); } } }
-    for (let y = dy - 6; y < dy + dh + 6; y++) for (let x = 372; x < 380; x++) { const k = (y - dy + 60) % 6; B.px(x, y, at(Ir, 1.6 + (x > 377 ? 1 : 0) + (k < 2 ? 0.8 : 0))); B.px(380 + (k < 3 ? k : 5 - k), y, Ir[2]); }
-    K.timber(B, 382, dy - 14, 390, g1, { R: Wd, b: 1.8 }); K.brace(B, 386, dy - 6, 380, dy + 6, 3, { R: Ir, b: 2.4 });
-    K.timber(B, 128, dy - 10, 140, g1, { R: Wd, b: 1.7 }); K.timber(B, 380, dy + dh + 6, 396, dy + dh + 12, { R: Wd, b: 2 }); K.timber(B, 118, dy + dh + 6, 140, dy + dh + 12, { R: Wd, b: 2 });
-    // the great chains, and a counterweight box hung on its own chain in a timber chase
-    for (const cx of [cL, cR]) K.chainV(B, cx, dy + dh, 220, { s: 8 });
+    // THE GREAT WHEEL's shaft through the tower, seen from the side: the wheel's rim edge-on in its slot at the left (iron tyre faces, the chain groove down its
+    // middle with the hauling chain in it), the squared oak shaft hooped with iron, running in oak plummer blocks on posts; on it the ratchet ring and its pawl,
+    // and the two pocketed chain wheels the gate chains run off, down through the galleries to the gate's top rail
+    const sy = 40, sh = 14, sc = sy + 7, gr = 24;
+    for (let y = 0; y < g1; y++) for (let x = 14; x < 42; x++) B.px(x, y, Dp[0]);
+    for (let y = 0; y < g1 + 17; y++) for (let x = 20; x < 36; x++) { const i = x - 20; let c = i < 2 ? (i === 0 ? Ir[1] : Ir[2]) : i > 13 ? (i === 15 ? Ir[3] : Ir[2]) : i === 7 || i === 8 ? (((y >> 2) & 1) ? Ir[2] : Ir[1]) : at(Bk, 1.4 + (i > 10 ? 0.6 : i < 4 ? -0.4 : 0) + ((y % 23) === 0 ? -1 : 0)); B.px(x, y, c); }
+    for (let y = sy; y < sy + sh; y++) for (let x = 36; x < 404; x++) { const v = (y - sy) / sh; B.px(x, y, at(v < 0.2 ? Wd : v < 0.8 ? Wd : Bk, v < 0.2 ? 2 : v < 0.5 ? 1.4 : v < 0.8 ? 0.9 : 1.6)); }
+    for (const hx of [44, 104, 300, 396]) for (let y = sy - 1; y < sy + sh + 1; y++) { B.px(hx, y, Ir[1]); B.px(hx + 1, y, Ir[2]); B.px(hx + 2, y, Ir[1]); }
+    for (const px of [128, 384]) { K.timber(B, px - 5, sy + sh + 4, px + 5, g1, { R: Wd, b: 1.6, seed: px }); K.timber(B, px - 10, sy - 4, px + 10, sy + sh + 4, { R: Wd, b: 1.8, end: true }); K.strap(B, px - 10, sy - 4, px + 10, sy - 1, { step: 8 }); K.strap(B, px - 10, sy + sh + 1, px + 10, sy + sh + 4, { step: 8 }); }
+    { const rx = 156; for (let y = sc - 30; y < sc + 30; y++) { const t = ((y - sc + 30) % 6), d = t < 3 ? t : 0; for (let x = rx - d; x < rx + 6; x++) B.px(x, y, at(Ir, 1.4 + (x > rx + 3 ? 0.8 : 0) + (t === 0 ? 0.6 : 0))); }
+      K.timber(B, rx + 14, sc - 50, rx + 20, sy - 4, { R: Wd, b: 1.7 }); B.rect(rx + 12, sc - 46, 8, 6, Ir[1]); for (let i = 0; i < 12; i++) { B.px(rx + 14 - i, sc - 44 + Math.round(i * 1.2), Ir[2]); B.px(rx + 14 - i, sc - 43 + Math.round(i * 1.2), Ir[1]); } }
+    for (const cx of [cL, cR]) { for (let y = sc - gr; y < sc + gr; y++) { const e = Math.abs(y - sc) > gr - 5, pocket = e && (((y + 40) % 6) < 3); for (let x = cx - 6; x < cx + 6; x++) { if (pocket && (x === cx - 6 || x === cx + 5)) continue; B.px(x, y, at(Ir, 1.3 + (x > cx + 2 ? 0.9 : x < cx - 4 ? -0.4 : 0) + (e ? 0.4 : 0))); } } B.rect(cx - 2, sc - 2, 5, 5, Ir[2]); for (let y = sc - gr - 2; y < sc - gr + 2; y++) for (let x = cx - 3; x < cx + 4; x++) if (((x + y) & 1) === 0) B.px(x, y, Ir[2]); }
+    for (const cx of [cL, cR]) K.chainV(B, cx, sc + gr, 220, { s: 8 });
     K.chainV(B, 470, 0, 120, { s: 6 }); for (let y = 120; y < 160; y++) for (let x = 452; x < 488; x++) { const e = y === 120 || y === 159 || x === 452 || x === 487; B.px(x, y, e ? Ir[1] : at(Wd, 1.6 + (((y - 120) % 8) === 0 ? -0.8 : 0) + (x > 484 ? 0.8 : 0))); } for (const sy of [126, 152]) K.strap(B, 452, sy, 488, sy + 3, { step: 8 }); B.rect(466, 114, 9, 6, Ir[3]);
     B.vline(256, g2 + 17, g2 + 24, Ir[2]); K.lantern(B, 256, g2 + 24, { lit: false }); B.L.push((T) => { T.rect(254, g2 + 29, 5, 7, at(Wd, 3)); T.rect(255, g2 + 31, 3, 4, at(Wd, 4)); T.vline(256, g2 + 29, g2 + 35, Ir[2]); }); } },
   { water: { y: 244, depth: 12, seed: 13 } },
@@ -106,5 +113,5 @@ export const ITEMS = [
   { k: 'par_lock_wall', title: 'A lock wall half emptied: a stair cut in the stone, strapping hooks, a balance beam on the coping, hand-hold chains over the water', paint: lockWall },
   { k: 'par_salt_store', title: 'Inside the salt store: tabby walls flaking to the shell, ranks of herring barrels on stepped stages, salt heaps and a weighing frame', paint: saltStore },
   { k: 'par_ropewalk', title: 'Inside the long low ropewalk: strands on T-stakes the whole length, the jack and its crank wheel, the top, coils on the floor', paint: ropewalk },
-  { k: 'par_gate_tower', title: 'Inside the sluice-gate tower: the winding drum with its chain and pawl, the great chains down to the gate, galleries and ladders', paint: gateTower },
+  { k: 'par_gate_tower', title: 'Inside the sluice-gate tower: the great wheel\'s shaft with its ratchet, pawl and chain wheels, the great chains down to the gate, galleries and ladders', paint: gateTower },
 ];

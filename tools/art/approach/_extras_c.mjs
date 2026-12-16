@@ -37,14 +37,15 @@ const cyclopeanPier = (img) => { const top = 13, foot = 103;
 
 // ---------------------------------------------------------------- banner_pole (36 x 128)
 // A tarred pole stepped in a cairn of basalt and wedged tight, bound with iron bands; at its head a crossbar with the horns as finial,
-// and from the crossbar a swallow-tailed gonfalon of Velscour's red with his mark in black, its tails clear at 88 over the road.
+// and from the crossbar a gonfalon of Velscour's red with his mark in black and three tails (the scenery's gonfalon, shorter so its tails
+// clear 88 over the road).
 const bannerPole = (img) => { const foot = 127, px = 16;
   timber(img, px, 8, 4, foot - 12, { vert: true, seed: 5, b: 2 });
   for (const y of [34, 70, 104]) { hl(img, px - 1, y, 6, I[3]); hl(img, px - 1, y + 1, 6, I[2]); img.px(px + 4, y, I[4]); hl(img, px - 1, y + 2, 6, I[1]); }
   timber(img, 4, 13, 28, 3, { vert: false, seed: 7, b: 2 }); for (const x of [4, 30]) { img.px(x, 13, I[3]); img.px(x, 14, I[2]); img.px(x, 15, I[1]); img.px(x + 1, 13, I[4]); }
   hornsIron(img, px + 2, 8, 9);
   for (const x of [6, 29]) { img.px(x, 16, I[3]); img.px(x, 17, I[2]); }
-  banner(img, 6, 17, 24, 24, { device: true, dsz: 11, dy: 3, tail: 'swallow', notch: 6, per: 6, seed: 3, sway: (j) => (j > 14 ? -1 : 0) });
+  banner(img, 6, 17, 24, 24, { device: true, dsz: 11, dy: 3, tail: 'dag', per: 6, seed: 3, sway: (j) => (j > 14 ? -1 : 0) });
   // the cairn and its wedges
   stone(img, 5, foot - 10, 11, 10, { R: BAS, b: 3, seed: 31 }); stone(img, 20, foot - 9, 12, 9, { R: CYC, b: 3, seed: 32 }); stone(img, 11, foot - 16, 6, 7, { R: CYC, b: 2, seed: 33 }); stone(img, 19, foot - 15, 6, 6, { R: BAS, b: 4, seed: 34 });
   stone(img, 1, foot - 5, 7, 5, { R: BAS, b: 2, seed: 35 }); stone(img, 29, foot - 4, 6, 4, { R: BAS, b: 3, seed: 36 });
@@ -88,7 +89,8 @@ const wallBrazier = (img) => { rc(img, 1, 12, 4, 28, I[2]); vl(img, 4, 12, 28, I
 
 // ---------------------------------------------------------------- storm_lantern_crook (40 x 104)
 // A guard's storm lantern on a crook: a tarred pole planted leaning in a cairn of basalt and propped by a lashed stake, its head bent over
-// in a tight shepherd's hook; from the hook's end the lantern hangs on two links: a vented conical hood, horn panes a dull amber between
+// in a tight shepherd's hook; from the hook's end the lantern hangs on two links: a hood cast like a bell in dull bronze (the guards'
+// storm lantern, as the hung one in the scenery), horn panes a dull amber between
 // iron frames, a drip cup under. Flame ~80 over the floor. (Not the Barbican's upright iron crook-post: timber, leaning, a tight hook.)
 const lanternCrook = (img) => { const foot = 103, X0 = 9, X1 = 17, Y1 = 9;
   for (let y = Y1; y <= foot - 6; y++) { const xc = X0 + (X1 - X0) * (foot - y) / (foot - Y1); for (let i = 0; i < 4; i++) img.px(Math.round(xc - 1.5 + i), y, WD[i === 3 ? 3 : i === 0 ? 1 : (H(i, y >> 3, 21) > 0.85 ? 1 : 2)]); }
@@ -100,8 +102,8 @@ const lanternCrook = (img) => { const foot = 103, X0 = 9, X1 = 17, Y1 = 9;
   for (const y of [24, 46]) { const xc = Math.round(X0 + (X1 - X0) * (foot - y) / (foot - Y1)); for (let i = -2; i < 3; i++) { img.px(xc + i, y, I[i > 0 ? 4 : 2]); img.px(xc + i, y + 1, I[1]); } }
   // two links from the hook's end, then the lantern
   const lx = 26, ly = 17; img.px(lx, 13, I[3]); img.px(lx + 1, 13, I[4]); img.px(lx, 14, I[2]); img.px(lx, 15, I[3]); img.px(lx + 1, 16, I[4]); img.px(lx, 16, I[2]);
-  for (let j = 0; j < 5; j++) { const w = 2 + j * 2; for (let i = 0; i < w; i++) img.px(lx - (w >> 1) + i + 1, ly + j, j === 4 ? I[1] : i >= w - 2 ? I[4] : i < 1 ? I[2] : I[3]); }
-  img.px(lx - 1, ly + 2, DP[0]); img.px(lx + 2, ly + 2, DP[0]);
+  [2, 4, 4, 6, 8, 12].forEach((w, j) => { for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; img.px(lx - (w >> 1) + i + 1, ly + j - 1, j === 5 ? (u > 0.7 ? BZ[4] : BZ[2]) : u > 0.75 ? BZ[4] : u < 0.3 ? BZ[2] : BZ[3]); } });
+  img.px(lx - 1, ly + 2, DP[0]); img.px(lx + 2, ly + 2, DP[0]); hl(img, lx - 4, ly + 5, 10, BZ[1]);
   for (let j = 0; j < 12; j++) for (let i = 0; i < 10; i++) { const x = lx - 4 + i, y = ly + 5 + j, frame = i === 0 || i === 9 || i === 4 || i === 5 || j === 0 || j === 11; img.px(x, y, frame ? (i >= 8 ? I[3] : i === 5 ? I[3] : I[2]) : j < 3 ? LS_[4] : j > 8 ? LS_[3] : (i === 2 || i === 7) && j > 3 && j < 8 ? LS_[6] : LS_[5]); }
   rc(img, lx - 2, ly + 17, 6, 2, I[2]); hl(img, lx - 2, ly + 17, 6, I[3]); img.px(lx + 3, ly + 17, I[4]); hl(img, lx - 1, ly + 19, 4, I[1]);
   // the cairn
@@ -112,8 +114,8 @@ const RB_ = (t) => Z.ragB[t], LS_ = E.lampstone;
 export const ITEMS = [
   ex('ex_basalt_prism', 'A basalt prism standing free where the road was cut past it: cross-jointed, its head broken off in a step with rime in the break, a fallen drum in the scree', 'floor', 30, 125, basaltPrism),
   ex('ex_cyclopean_pier', 'A cyclopean pier battered in as it rises, on two basalt slabs, an overhanging rock-faced capstone, an iron tethering ring on a staple', 'floor', 46, 113, cyclopeanPier),
-  ex('ex_banner_pole', 'A banner pole stepped in a cairn and wedged, banded in iron, a crossbar with the horns for finial and a swallow-tailed red gonfalon with the mark, its tails at 88', 'floor', 36, 128, bannerPole),
+  ex('ex_banner_pole', 'A banner pole stepped in a cairn and wedged, banded in iron, a crossbar with the horns for finial and a three-tailed red gonfalon with the mark, its tails at 88', 'floor', 36, 128, bannerPole),
   ex('ex_gallery_post', 'A crossbow-gallery post on a basalt pad, strapped in iron, a bolster with horn-curled ends on knee braces, a strap cradle of dull coals on an arm (flames at 84)', 'floor', 42, 122, galleryPost),
   ex('ex_wall_brazier', 'A guard brazier on a wall bracket: a round-bellied cresset of bars curling out like the horns, on an arm and strut, dull coals, a drip pan (flames ~82)', 'wall', 34, 42, wallBrazier),
-  ex('ex_storm_lantern_crook', 'A storm lantern on a timber crook stepped in a cairn: a vented hood, dull amber horn panes in iron frames, hung on a chain from the crook\'s hook (flame ~78)', 'floor', 40, 104, lanternCrook),
+  ex('ex_storm_lantern_crook', 'A guard\'s storm lantern on a leaning timber crook propped in a cairn: a bell-cast bronze hood, dull amber horn panes in iron frames, hung by two links from the hook (flame ~80)', 'floor', 40, 104, lanternCrook),
 ];

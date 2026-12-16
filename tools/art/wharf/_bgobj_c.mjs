@@ -61,13 +61,13 @@ export const fishHall = () => mk(404, 228, (T) => { const fl = 210, yb = 227, tb
 // 10: a sunk cog's bow rearing out of the silt: tarred clinker below the tide line, the strakes above it bleached by sun and salt, the straight raked stem with its
 // head, the cog's through-beams standing out of her side, the forecastle on top with its battlemented rail, a hole stove in her planking showing the frames,
 // a broken mast stump with a shroud trailing; barnacles and weed on a LEVEL tide band across the tilted hull; silt heaped round her and water in front
-export const cogBow = () => mk(300, 300, (T) => { const yb = 299, yW = 278, tide = 214, ox = 2, oy = 318, a = Math.atan2(1, 1.9), ca = Math.cos(a), sa = Math.sin(a), N = 12;
+export const cogBow = () => mk(340, 300, (T) => { const yb = 299, yW = 278, tide = 214, ox = 73, oy = 342, uMin = 60, a = Math.atan2(1, 1.9), ca = Math.cos(a), sa = Math.sin(a), N = 12;
   const S = (u, v) => [ox + u * ca - v * sa, oy - u * sa - v * ca], U = (x, y) => [(x - ox) * ca + (oy - y) * sa, -(x - ox) * sa + (oy - y) * ca];
   const sheer = (u) => 118 + 34 * (u / 252) ** 2, bot = (u) => u < 196 ? 0 : (u - 196) * 2.9;
   // the mast stump (behind the forecastle, in front of nothing) and its trailing shroud
   { const [mx0, my0] = S(96, sheer(96) - 6), [mx1, my1] = S(96, sheer(96) + 40); K.spar(T, mx0, my0, mx1, my1, 14, 12, { R: Bk, b: 2 }); for (let i = 0; i < 10; i++) { const h = [0, 3, 1, 5, 2, 6, 3, 1, 4, 0][i]; for (let j = 0; j < h; j++) T.px(Math.round(mx1) - 5 + i, Math.round(my1) - j, at(Wd, 1.4 + (i > 6 ? 1 : 0))); } K.rope(T, mx1 + 2, my1 + 6, mx1 + 52, my1 + 52, 10, { b: 2 }); }
   // the hull: strakes, laps, roves, bleached above the tide, wet tar below; the stove-in hole with frames inside
-  for (let y = 0; y < 300; y++) for (let x = 0; x < 300; x++) { const [u, v] = U(x + 0.5, y + 0.5); if (u < -40 || u > 252) continue; const s0 = sheer(u), b0 = bot(u); if (v < b0 || v > s0) continue;
+  for (let y = 0; y < 300; y++) for (let x = 0; x < 340; x++) { const [u, v] = U(x + 0.5, y + 0.5); if (u < uMin || u > 252) continue; const s0 = sheer(u), b0 = bot(u); if (v < b0 || v > s0) continue;
     const t = (s0 - v) / (s0 - b0), k = Math.floor(t * N), f = t * N - k, wet = y > tide, hole = u > 122 && u < 164 && k >= 4 && k <= 7 && !(k === 4 && u > 154) && !(k === 7 && u < 130);
     if (hole) { const fr = ((Math.round(u) % 14) + 14) % 14; T.px(x, y, fr < 4 ? at(Wd, 1.2 + (fr === 3 ? 0.8 : 0)) : at(Dp, 0.5 + (fr === 4 ? -0.5 : 0))); continue; }
     let tn = (wet ? 1.5 : 2.1) + (hash(Math.floor((u + k * 29) / 70), k, 4) > 0.7 ? 0.3 : 0); if (f > 0.84) tn += wet ? 1.1 : 1.4; else if (f < 0.16) tn = wet ? 0.2 : 0.5; let c = at(Bk, tn); if (!wet && f >= 0.16 && f <= 0.84 && K.vnoise(u / 26, k * 1.7, 6) > 0.7) c = at(Wd, tn - 0.6);
@@ -75,23 +75,23 @@ export const cogBow = () => mk(300, 300, (T) => { const yb = 299, yW = 278, tide
   // the hole's ragged edge: broken plank ends sticking out
   for (const u of [126, 142, 158]) { const s0 = sheer(u), vv = s0 - (4 / N) * (s0 - bot(u)), [x, y] = S(u, vv); T.rect(Math.round(x) - 1, Math.round(y), 3, 2, Bk[3]); }
   // sheer strake / gunwale and the through-beams' ends
-  for (let u = -40; u < 252; u += 0.5) { const [x, y] = S(u, sheer(u)); for (let j = 0; j < 4; j++) T.px(x, y + j - 1, at(y + j - 1 > tide ? Bk : Wd, j === 0 ? 2.8 : j === 3 ? 0.6 : 1.6)); }
+  for (let u = uMin; u < 252; u += 0.5) { const [x, y] = S(u, sheer(u)); for (let j = 0; j < 4; j++) T.px(x, y + j - 1, at(y + j - 1 > tide ? Bk : Wd, j === 0 ? 2.8 : j === 3 ? 0.6 : 1.6)); }
   for (const u of [62, 104, 176, 214]) { const [x, y] = S(u, sheer(u) - 26), X = Math.round(x), Y = Math.round(y); for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const w = Y + j > tide, ring = Math.max(Math.abs(i), Math.abs(j)) === 2; T.px(X + i, Y + j, at(w ? Bk : Wd, (w ? 2.2 : 1.4) + (i >= 4 || j <= -4 ? 1.1 : 0) + (ring ? -0.7 : 0))); }
     for (let i = -6; i <= 5; i++) T.px(X + i, Y + 6, Bk[0]); for (let j = -4; j <= 6; j++) T.px(X - 6, Y + j, Bk[0]); }
   // the stem: straight and raked, standing up past the castle to its head
   { const [x0, y0] = S(196, -10), [x1, y1] = S(196 + 196 / 2.9 * 0.95 + 18, 196 * 0.95 + 52); K.spar(T, x0, y0, x1, y1, 10, 9, { R: Wd, b: 1.4 }); }
   // the forecastle: deck beams out past the stem, a boarded front, the battlemented rail (merlons and crenels), a cleat of beam ends below
   { const u0 = 164, u1 = 270, vb = (u) => sheer(Math.min(u, 252)) - 2, H = 30;
-    for (let y = 0; y < 300; y++) for (let x = 0; x < 300; x++) { const [u, v] = U(x + 0.5, y + 0.5); if (u < u0 || u > u1) continue; const base = vb(u), h = v - base; if (h < 0 || h > H + 8) continue;
+    for (let y = 0; y < 300; y++) for (let x = 0; x < 340; x++) { const [u, v] = U(x + 0.5, y + 0.5); if (u < u0 || u > u1) continue; const base = vb(u), h = v - base; if (h < 0 || h > H + 8) continue;
       const m = ((Math.floor((u - u0) / 9)) & 1) === 0; if (h > H && !m) continue; let c; if (h < 5) c = at(Bk, 2.2 + (h > 3.5 ? 1 : h < 1 ? -0.8 : 0)); else { const bd = ((Math.round(u - u0) % 7) + 7) % 7; c = at(Wd, 1.3 + (bd === 0 ? -1 : bd === 6 ? 0.7 : 0) + (h > H - 2 && h <= H ? 0.8 : 0) + (h > H + 6 ? 1.2 : 0)); }
       if (u > u1 - 3) c = at(Wd, 2.4); T.px(x, y, c); }
     for (const u of [178, 214, 250]) { const [x, y] = S(u, vb(u) - 3); for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) T.px(Math.round(x) + i, Math.round(y) + j, at(Wd, 1.4 + (i === 3 || j === -3 ? 1 : 0))); } }
   // the level tide band: barnacles and weed across the tilted planking
-  K.barnacles(T, 0, 300, tide + 1, tide + 22, { seed: 5, dens: 0.55 }); K.weed(T, 0, 300, tide + 1, 9, { seed: 3, dens: 0.6 });
+  K.barnacles(T, 0, 340, tide + 1, tide + 22, { seed: 5, dens: 0.55 }); K.weed(T, 0, 340, tide + 1, 9, { seed: 3, dens: 0.6 });
   // the silt slumped round her, falling to the water at both ends, a few ribs of her buried stern breaking it, and the water in front
-  const tops = K.siltMound(T, 0, 300, yW, 62, { seed: 7, peak: 0.3 });
-  for (const [rx, h, sd] of [[22, 18, 1], [42, 22, 2], [62, 16, 3]]) { const st = tops[rx] + 4; K.spar(T, rx, st, rx - 5, st - h, 6, 4, { R: Bk, b: 2, seed: sd }); K.spar(T, rx - 5, st - h, rx - 4 + sd, st - h - 7, 4, 3, { R: Bk, b: 2.2 }); }
-  K.water(T, 0, 300, yW, yb + 1, { seed: 8, moonX: 240 }); K.reflect(T, 0, 300, yW, yb + 1 - yW, { seed: 6 }); });
+  const tops = K.siltMound(T, 0, 340, yW, 72, { seed: 7, peak: 0.2 });
+  for (const [rx, h, sd] of [[18, 14, 1], [36, 18, 2], [54, 14, 3]]) { const st = tops[rx] + 4; K.spar(T, rx, st, rx - 5, st - h, 6, 4, { R: Bk, b: 2, seed: sd }); K.spar(T, rx - 5, st - h, rx - 4 + sd, st - h - 7, 4, 3, { R: Bk, b: 2.2 }); }
+  K.water(T, 0, 340, yW, yb + 1, { seed: 8, moonX: 260 }); K.reflect(T, 0, 340, yW, yb + 1 - yW, { seed: 6 }); });
 
 export const ITEMS = [
   { k: 'wb_boat_shed', title: 'An open boat-shed along its side: a ship half built on the stocks (planked forward, in frame aft), keel blocks, shores, staging, a lantern', paint: boatShed },

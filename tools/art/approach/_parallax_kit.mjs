@@ -170,3 +170,38 @@ export function road(T, h, o = {}) { const H = T.h, sd = o.seed ?? 5; for (let x
     if (ly === 0) v = 4; else if (ly === 1) v = 3; else if (ly < 5) v = rib ? 3 : 1.6; else v = 1.4 + (vnoise(x / 4, y / 3, sd) > 0.6 ? 0.8 : 0) - (ly > h - 3 ? 0.6 : 0); T.px(x, y, at(o.R ?? BS, v)); } }
 // a crag profile line: hills that wrap
 export const crag = (x, base, amp, sd = 1) => Math.round(base - amp * fb(x, sd));
+
+// ---- the lower halves: each strip its own construction from the area's families (never one stamp under all of them) ------------------------------------------------
+// a ROCK-CUT FACE: the living rock dressed by the pick in beds of 20..34, each bed's tool marks slanting one way (the next bed the other), short parallel grooves in
+// staggered rows; a few wavy natural fissures (ink, a lit right lip); a bedding line between beds (ink, a lit lip under). Wraps at W.
+export function rockcut(B, y0, y1, o = {}) { const sd = o.seed ?? 3, R = o.R ?? BS, t0 = o.t ?? 2.4, beds = []; let y = y0, k = 0; while (y < y1) { const h = 20 + Math.floor(hash(k, 1, sd) * 15); beds.push([y, Math.min(y1, y + h), k]); y += h; k++; }
+  const fis = [0, 1, 2, 3, 4].map((i) => [Math.floor(hash(i, 7, sd) * W), hash(i, 8, sd) * 6]);
+  for (const [ya, yb, kb] of beds) { const dir = kb & 1 ? 1 : -1, ph = Math.floor(hash(kb, 3, sd) * 8);
+    for (let yy = ya; yy < yb; yy++) for (let x = 0; x < W; x++) { const pl = pn(x, 64, sd + kb, 0), u = pl > 0.62 ? 0.5 : pl < 0.34 ? -0.5 : 0; let v = t0 + u + (o.vol ? o.vol(x, yy) : 0);
+        if (yy === ya) { B.px(x, yy, Dp[0]); continue; } if (yy === ya + 1) v += 1.4;
+        const cx = (((x + ph + dir * (yy - ya)) % 8) + 8) % 8, row = Math.floor((yy - ya - 2) / 5), cy = (yy - ya - 2) % 5; if (yy > ya + 2 && yy < yb - 1 && hash(Math.floor((((x + dir * (yy - ya) + ph) % W) + W) % W / 8), row, sd + kb) > 0.3 && cy < 4) { if (cx === 0) v -= 1.2; else if (cx === 1) v += 0.6; }
+        B.px(x, yy, at(R, v)); } }
+  for (const [fx, a] of fis) for (let yy = y0 + 2; yy < y1; yy++) { const x = Math.round(fx + 3 * Math.sin(yy / 11 + a) + (yy - y0) * 0.08); B.px(x, yy, Dp[0]); B.px(x + 1, yy, at(R, t0 + 1.3)); } }
+// COURSED stone: courses of uneven height (o.ch .. o.ch + 5), stones of uneven length (o.bw +- 40%), each with a lit top row and right arris, a dark foot; small pinning
+// stones in some vertical joints; o.boss: rock-faced bosses (the gate-stone) instead of a dressed face. Wraps at W.
+export function coursed(B, y0, y1, o = {}) { const sd = o.seed ?? 5, R = o.R ?? CY, t0 = o.t ?? 2.3, ch0 = o.ch ?? 11, bw0 = o.bw ?? 30; let y = y1, r = 0;
+  while (y > y0) { const ch = ch0 + Math.floor(hash(r, 1, sd) * 6), ya = Math.max(y0, y - ch), ph = Math.floor(hash(r, 2, sd) * bw0), cuts = []; let x = 0, k = 0;
+    while (x < W) { let bw = Math.round(bw0 * (0.6 + hash(r, k + 3, sd) * 0.8)); if (W - (x + bw) < bw0 * 0.5) bw = W - x; cuts.push([x, x + bw, k]); x += bw; k++; }
+    for (const [a, b, kk] of cuts) { const tv = (hash(r, kk + 40, sd) - 0.5) * 0.9, pin = hash(r, kk + 60, sd) > 0.6;
+      for (let yy = ya; yy < y; yy++) for (let xx = a; xx < b; xx++) { const lx = xx - a, ly = yy - ya, X = xx + ph; let v = t0 + tv;
+        if (o.mask && !o.mask(((X % W) + W) % W, yy)) continue; if (lx === 0 || ly === 0) { B.px(X, yy, Dp[0]); continue; } if (pin && lx < 4 && ly > 2 && ly < 5) { B.px(X, yy, at(R, t0 + (ly === 3 ? 1 : -0.5))); continue; }
+        if (o.boss) { const m = 2; if (ly <= m || lx <= m || lx >= b - a - m || ly >= ch - m) v -= 0.5; else { const n = vnoise(X / 6, yy / 5, sd + r); v += 0.3 + (n > 0.64 ? 0.7 : n < 0.3 ? -0.7 : 0); if (ly - m - 1 < 2) v += 1.2; else if (y - 1 - yy - m < 2) v -= 1.2; } }
+        else { if (ly === 1) v += 1.5; else if (lx >= b - a - 2) v += 0.7; else if (yy === y - 1) v -= 0.8; if (vnoise(X / 7, yy / 4, sd + 5) > 0.76) v -= 0.6; }
+        B.px(X, yy, at(R, v)); } }
+    y = ya; r++; } }
+// a STEPPED FOOTING: n courses of great long slabs, each course standing proud of the one above (a lit lip along its top, the shadow of the course above on it)
+export function footing(B, ys, yb, o = {}) { const n = o.n ?? 3, sd = o.seed ?? 7, h = (yb - ys) / n, R = o.R ?? CY;
+  for (let i = 0; i < n; i++) { const ya = Math.round(ys + i * h), yz = Math.round(ys + (i + 1) * h), ph = Math.floor(hash(i, 1, sd) * 60); let x = 0, k = 0; const cuts = [];
+    while (x < W) { let bw = 46 + Math.floor(hash(i, k + 2, sd) * 50); if (W - (x + bw) < 30) bw = W - x; cuts.push([x, x + bw, k]); x += bw; k++; }
+    for (const [a, b, kk] of cuts) for (let yy = ya; yy < yz; yy++) for (let xx = a; xx < b; xx++) { const X = xx + ph, ly = yy - ya, lx = xx - a; let v = (o.t ?? 2.2) + 0.25 * i + (hash(i, kk + 30, sd) - 0.5) * 0.7;
+      if (lx === 0) { B.px(X, yy, Dp[0]); continue; } if (ly === 0) { B.px(X, yy, St[4]); continue; } if (ly === 1) v += 1.2; else if (ly < 4 && i > 0) v += 0; if (ly >= yz - ya - 1) { B.px(X, yy, Dp[0]); continue; }
+      if (lx >= b - a - 2) v += 0.6; if (vnoise(X / 8, yy / 3, sd + i) > 0.74) v -= 0.7; B.px(X, yy, at(R, v)); } } }
+// a RETAINING KERB at the foot of a talus: long low kerb stones on the road's back edge, lit along the top, a dark foot
+export function kerb(B, y, h = 10, o = {}) { const sd = o.seed ?? 9; let x = Math.floor(hash(1, 1, sd) * 20), k = 0; const x0 = x;
+  while (x < x0 + W) { let bw = 28 + Math.floor(hash(k, 2, sd) * 26); if (x0 + W - (x + bw) < 20) bw = x0 + W - x; for (let yy = y - h; yy < y; yy++) for (let xx = x; xx < x + bw; xx++) { const lx = xx - x, ly = yy - (y - h);
+      B.px(xx, yy, lx === 0 || yy === y - 1 ? Dp[0] : ly === 0 ? St[4] : at(CY, 2.4 + (ly === 1 ? 1.2 : 0) + (lx >= bw - 2 ? 0.6 : 0) + (hash(k, 5, sd) - 0.5) * 0.6 - (ly > h - 3 ? 0.6 : 0))); } x += bw; k++; } }

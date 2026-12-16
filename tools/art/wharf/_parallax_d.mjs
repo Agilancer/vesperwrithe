@@ -73,7 +73,7 @@ export const silPiles = silTx(200, (S, T, H) => { const yW = 178;
   for (let x = 2; x < W; x += 12) { const xx = x + Math.floor(hash(x, 2, 3) * 5), h = 22 + Math.round(pn(x, 32, 3) * 16 + hash(x, 1, 3) * 8); S.rect(xx, yW - h, xx + 4, yW + 1, 4); }
   for (let x = 6; x < W; x += 21) { const h = 44 + Math.round(pn(x, 64, 5) * 26 + hash(x, 1, 5) * 10); S.rect(x, yW - h, x + 5, yW + 1, 3); if (hash(x, 2, 5) > 0.6) S.seg(x + 2, yW - h + 8, x + 23, yW - h + 26, 2, 3); }
   for (let x = 12; x < W; x += 34) { const h = 72 + Math.round(pn(x, 64, 7) * 40 + hash(x, 1, 7) * 20), w = 8 + Math.floor(hash(x, 3, 7) * 3); S.rect(x, yW - h, x + w, yW + 1, 1); for (let k = 0; k < w; k++) { const d = Math.round(hash(x + k, 4, 7) * 5 * (k % 3 === 0 ? 1 : 0.4)); for (let j = 0; j < d; j++) S.set(x + k, yW - h + j, 0); }
-    if (hash(x, 5, 7) > 0.35) { S.seg(x + w, yW - 24, x + 34, yW - h + 30, 3, 1); } if (hash(x, 6, 7) > 0.5 && h > 90) S.rect(x - 4, yW - h + 10, x + 30, yW - h + 14, 1); }
+    if (hash(x, 5, 7) > 0.35) { S.seg(x + w, yW - 24, x + 34, yW - h + 30, 3, 1); } if (hash(x, 6, 7) > 0.55 && h > 90) S.seg(x + w, yW - h + 12, x + w + 16, yW - h + 30, 3, 1); }
   // flat mist banks (no dither): over the far and middle rows the lower part of each pile is lifted a value, the bank's top edge ragged
   return (T) => { for (let x = 0; x < W; x++) { const t1 = yW - 18 - Math.round(pn(x, 32, 8) * 10), t2 = yW - 8 - Math.round(pn(x, 16, 9) * 5); for (let y = t1; y < yW; y++) { const v = S.get(x, y); if (!v) continue; const c = T.get(x, y); if (v === 4 || v === 3) T.px(x, y, lit(c, y > t2 ? 2 : 1)); else if (y > t2) T.px(x, y, lit(c, 1)); } } };
 }, { water: { y: 178, seed: 4 } });

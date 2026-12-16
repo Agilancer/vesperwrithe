@@ -1,0 +1,178 @@
+// The Bone Yards' surface kit: painting on a square torus S (64 or 128), master ramps only (ENV / ZOMBIE), one light from the
+// upper right (tops +1, east faces +1, feet and west faces -1), hard bands, clusters never single pixels.
+// The yards are KNAPPED FLINT (split nodules: dark glassy blue-black faces with conchoidal ripples, a small cold gleam, a white
+// cortex rind on part of the rim), pale lime mortar, warm freestone dressings, grave clay and earth, turf, yew, bone-pale pyre ash.
+// Every painter wraps (P and G take coordinates modulo S), so any layout tiles both ways.
+export * from '../lab/_surfaces_kit.mjs';
+import { P, G, rect, idx, hash, lift, field, E, Z, wrap, mkI, settle, line, blot } from '../lab/_surfaces_kit.mjs';
+export { P, G, rect, idx, hash, lift, field, E, Z, wrap, mkI, settle, line, blot };
+export const ST = E.stone, DP = E.deep, LM = E.limeH, BN = Z.bone, EA = E.earth, DT = Z.dirt, GR = E.grass, LF = E.leaf, RU = Z.rust,
+  WD = E.wood, AS = Z.fleshB, IR = E.iron, BK = E.bark, HL = E.hall, CR = E.creamH, SK = E.sky, MI = E.mist;
+
+// a list of lengths whose sum is exactly S: `pat` (array or fn(k, q)) repeated, the last trimmed or folded into its neighbour
+export function fit(S, pat, seed = 1, min = 5) {
+  const out = []; let t = 0, k = 0;
+  while (t < S) { let w = typeof pat === 'function' ? pat(k, hash(k, 3, seed)) : pat[k % pat.length]; k++; if (t + w > S) w = S - t; out.push(w); t += w; }
+  if (out.length > 1 && out[out.length - 1] < min) { const l = out.pop(); out[out.length - 1] += l; }
+  return out;
+}
+// a tag map riding on the image (what each torus pixel is: 0 ground / mortar, 1 flint, 2 stone, ...), for joint shadows
+export const tags = (im) => im.T || (im.T = new Uint8Array(im.w * im.h));
+export const tagAt = (im, x, y) => tags(im)[wrap(y, im.h) * im.w + wrap(x, im.w)];
+export const tagSet = (im, x, y, v) => { tags(im)[wrap(y, im.h) * im.w + wrap(x, im.w)] = v; };
+
+// ---- FLINT. One split nodule in the box (x0, y0, w, h). o: R face ramp, b face tone, seed, p squareness (2 round .. 4 squared),
+// cortex 0..1 (how much of the rim keeps its white rind), rind (px), gleam (true: a 2..3 px cold glint upper right), tag
+export function nodule(im, x0, y0, w, h, o = {}) {
+  const sd = o.seed ?? 1, R = o.R || ST, b = o.b ?? 2, p = o.p ?? 2.4, M = new Float32Array(w * h).fill(9);
+  const s1 = hash(sd, 1, 7) * 6.28, s2 = hash(sd, 2, 7) * 6.28, A1 = 0.06 + hash(sd, 3, 7) * 0.08, A2 = 0.03 + hash(sd, 4, 7) * 0.05;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const dx = (i + 0.5 - w / 2) / (w / 2), dy = (j + 0.5 - h / 2) / (h / 2), a = Math.atan2(dy, dx);
+    const r = Math.pow(Math.pow(Math.abs(dx), p) + Math.pow(Math.abs(dy), p), 1 / p) * (1 + A1 * Math.sin(3 * a + s1) + A2 * Math.sin(5 * a + s2));
+    M[j * w + i] = r;
+  }
+  const inn = (i, j) => i >= 0 && j >= 0 && i < w && j < h && M[j * w + i] < 1;
+  const ca = hash(sd, 5, 7) * 6.28, cw = (o.cortex ?? 0.35) * Math.PI, rind = o.rind ?? 1.3, mn = Math.min(w, h) / 2;
+  const ix = w * (0.18 + hash(sd, 6, 7) * 0.15), iy = h * (0.7 + hash(sd, 8, 7) * 0.2), D = Math.max(w, h);    // the bulb of percussion, lower left
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    if (!inn(i, j)) continue;
+    const up = !inn(i, j - 1), dn = !inn(i, j + 1), lf = !inn(i - 1, j), rt = !inn(i + 1, j), r = M[j * w + i];
+    const dx = i + 0.5 - w / 2, dy = j + 0.5 - h / 2, a = Math.atan2(dy, dx); let da = Math.abs(a - ca); if (da > Math.PI) da = 2 * Math.PI - da;
+    let c;
+    if (cw > 0 && da < cw && (1 - r) * mn < rind) c = idx(BN, (dy < 0 || dx > 0 ? 2.6 : 1.8) + (up || rt ? 0.6 : 0) - (dn || lf ? 0.8 : 0));   // the rind
+    else {
+      let t = b; const d = Math.hypot(i + 0.5 - ix, (j + 0.5 - iy) * 1.15) / D;
+      if ((d > 0.4 && d < 0.5) || (d > 0.7 && d < 0.78)) t += 1;                // conchoidal ripples round the bulb
+      if (up || rt) t += 1; else if (dn || lf) t -= 1;
+      c = idx(R, t);
+    }
+    P(im, x0 + i, y0 + j, c); if (o.tag !== false) tagSet(im, x0 + i, y0 + j, o.tag ?? 1);
+  }
+  if (o.gleam !== false && w >= 6 && h >= 5) {   // the glint: an L of three, the brightest at the top right, inside the face
+    const gx = Math.round(w * 0.56 + hash(sd, 9, 7) * w * 0.12), gy = Math.round(h * 0.26 + hash(sd, 10, 7) * h * 0.1), gt = o.gt ?? 5;
+    if (inn(gx, gy) && inn(gx + 1, gy) && inn(gx, gy + 1)) { P(im, x0 + gx, y0 + gy, idx(ST, gt)); P(im, x0 + gx + 1, y0 + gy, idx(ST, gt + 1)); P(im, x0 + gx, y0 + gy + 1, idx(ST, gt - 1)); }
+  }
+}
+// the flint colours seen in a wall: mostly blue-black, some smoke-grey, a few honey-brown
+export function flintTone(q) { return q < 0.58 ? { R: ST, b: 2 } : q < 0.82 ? { R: DP, b: 3 } : q < 0.93 ? { R: EA, b: 3 } : { R: ST, b: 3 }; }
+// mortar shadow: a mortar pixel just under or west of a stone (tag != 0) sinks one step (the stones stand proud, light upper right)
+export function jointShade(im, d = -1, o = {}) {
+  const S = im.w, sh = [];
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < S; x++) if (!tagAt(im, x, y) && (tagAt(im, x, y - 1) || tagAt(im, x + 1, y) || (o.diag && tagAt(im, x + 1, y - 1)))) sh.push([x, y]);
+  for (const [x, y] of sh) lift(im, x, y, d);
+}
+// courses of knapped flint over a mortar ground. o: rows (heights), w(k, q, r) nodule widths, gap (mortar px), seed, inset(r) rows
+// trimmed from a nodule's height, cortex, p (squareness), off(r)
+export function flintCourses(im, o) {
+  const S = im.w, sd = o.seed ?? 1; let y = o.y0 ?? 0;
+  o.rows.forEach((h, r) => {
+    let x = o.off ? o.off(r) : Math.floor(hash(r, 1, sd) * 12), k = 0; const xe = x + S;
+    while (x < xe - 3) {
+      const q = hash(k, r, sd), w0 = typeof o.w === 'function' ? o.w(k, q, r) : o.w ?? 9, w = Math.min(w0, xe - x - (o.gap ?? 1)), g = o.gap ?? 1;
+      const ins = (o.inset ? o.inset(r, k) : 1) + (hash(k, r, sd + 2) < 0.4 ? 1 : 0), hh = h - ins - (o.vgap ?? 1), dy = Math.floor(hash(k, r, sd + 3) * (ins + 1));
+      if (w >= 3 && hh >= 3) { const ft = o.tone ? o.tone(k, q, r) : flintTone(hash(k, r, sd + 4)); nodule(im, x, y + dy, w, hh, { ...ft, seed: sd * 131 + r * 17 + k, p: o.p ?? 2.2 + hash(k, r, sd + 5) * 1.4, cortex: o.cortex ?? (hash(k, r, sd + 6) < 0.5 ? 0.28 : 0.08), gleam: hash(k, r, sd + 7) < (o.gl ?? 0.65) }); }
+      x += w + g; k++;
+    }
+    y += h;
+  });
+}
+// lime mortar ground: two close values in soft 6..10 px patches (never speckle), a few darker pits
+export function limeGround(im, b = 1.3, seed = 3, R = LM) {
+  const S = im.w, F = field(seed, S, 5, 4);
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < S; x++) { const f = F(x, y); P(im, x, y, idx(R, b + (f > 0.32 ? 0.6 : f < -0.38 ? -0.6 : 0))); }
+}
+
+// ---- FREESTONE. A dressed block (x, y, w, h) on the torus, lit top and east; o.f(i, j) extra tone; o.chip a weathered corner
+export function ashlarBlock(im, x, y, w, h, R, b, o = {}) {
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    let t = b; if (j === 0) t += o.hi ?? 1; else if (j === h - 1) t -= o.lo ?? 1; if (i === w - 1 && j > 0) t += o.e ?? 0.6; else if (i === 0 && j > 0) t -= o.wt ?? 0.6;
+    if (o.f) t += o.f(i, j) || 0;
+    if (o.chip && ((o.chip === 'ne' && i >= w - 3 && j < 2 && i - (w - 3) >= j) || (o.chip === 'sw' && i < 3 && j >= h - 2 && (h - 1 - j) <= 2 - i))) { P(im, x + i, y + j, o.chipC ?? idx(R, b - 2)); continue; }
+    P(im, x + i, y + j, idx(R, t)); if (o.tag !== false) tagSet(im, x + i, y + j, o.tag ?? 2);
+  }
+}
+// illegible incised lettering: `n` lines across w px from (x, y), glyphs 2..3 px wide and 3 tall, a 1 px word space now and then.
+// The cut is dark (c) with its sunlit lower lip (l) under a few strokes, so it reads as cut stone, never as text you can read.
+const GLY = ['x.x|x.x|xxx', 'xx|x.|xx', 'x|x|x', 'xxx|.x.|.x.', 'x.x|xxx|x.x', 'xx|xx|x.', '.x|xx|xx', 'xxx|x..|xxx', 'x..|x..|xxx', 'xx.|x.x|xx.'];
+export function letters(im, x, y, w, n, c, l, seed = 1, o = {}) {
+  const lh = o.lh ?? 5;
+  for (let r = 0; r < n; r++) { let cx = x + (r && o.centre ? Math.floor(hash(r, 2, seed) * 3) : 0); const ex = x + w - (o.centre ? Math.floor(hash(r, 5, seed) * 4) * (r === n - 1 ? 2 : 1) : 0), yy = y + r * lh;
+    for (let k = 0; cx < ex - 1; k++) { const g = GLY[Math.floor(hash(k, r, seed) * GLY.length)].split('|'), gw = g[0].length; if (cx + gw > ex) break;
+      g.forEach((row, j) => { for (let i = 0; i < gw; i++) if (row[i] === 'x') P(im, cx + i, yy + j, c); });
+      if (l !== undefined && hash(k, r, seed + 1) < 0.5) P(im, cx + gw - 1, yy + 3, l);
+      cx += gw + 1 + (hash(k, r, seed + 2) < 0.22 ? 2 : 0); } }
+}
+
+// ---- EARTH. A mottled clay field: three values of R in 6..14 px lenses (thresholded smooth field), lit specks never single
+export function clay(im, x0, y0, w, h, R, b, seed = 5, o = {}) {
+  const F = field(seed, im.w, 6, o.mf ?? 5), H = field(seed + 9, im.w, 3, 2);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + i, y = y0 + j, f = F(x, y * (o.squash ?? 1.6)) + H(x, y) * 0.3;
+    P(im, x, y, idx(R, b + (f > 0.3 ? 1 : f < -0.32 ? -1 : 0) + (o.f ? o.f(i, j, x, y) : 0))); }
+}
+// a stone in the earth: a small flint or chalk lump w x h, lit upper right, with a dark seat under it
+export function pebble(im, x, y, w, h, R, b, o = {}) {
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1, e = u * u + v * v; if (e > 1.08) continue;
+    const l = u * 0.6 - v * 0.8; P(im, x + i, y + j, idx(R, b + (l > 0.45 ? 1 : l < -0.5 ? -1 : 0)));
+  }
+  if (o.seat !== false) for (let i = 1; i < w - 1; i++) lift(im, x + i - 1, y + h, -1);
+}
+// a root threading through earth: a wandering 1..2 px line through pts (Catmull-Rom), bark / rust, lit on its upper edge
+export function root(im, pts, wd, R = RU, b = 1.4) {
+  for (let s = 0; s + 1 < pts.length; s++) { const p0 = pts[Math.max(0, s - 1)], p1 = pts[s], p2 = pts[s + 1], p3 = pts[Math.min(pts.length - 1, s + 2)], n = Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 2);
+    for (let k = 0; k <= n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t, f = (a, b2, c, d) => 0.5 * (2 * b2 + (-a + c) * t + (2 * a - 5 * b2 + 4 * c - d) * t2 + (-a + 3 * b2 - 3 * c + d) * t3);
+      const x = Math.round(f(p0[0], p1[0], p2[0], p3[0])), y = Math.round(f(p0[1], p1[1], p2[1], p3[1])), ww = typeof wd === 'function' ? wd((s + t) / (pts.length - 1)) : wd;
+      for (let j = 0; j < ww; j++) P(im, x, y + j, idx(R, b + (j === 0 ? 0.8 : j === ww - 1 && ww > 1 ? -0.8 : 0))); } }
+}
+// a turf skin along the top: blades in 2..3 px tufts, three greens lit upper right, a root mat under it
+export function turf(im, y0, depth, seed = 1, o = {}) {
+  const S = im.w;
+  for (let x = 0; x < S; x++) {
+    const tuft = hash(x >> 1, 1, seed), d = depth + (tuft > 0.7 ? 1 : 0) - (tuft < 0.15 ? 1 : 0);
+    for (let j = 0; j < d; j++) { const y = y0 + j; let t = j === 0 ? 3 : j === 1 ? 2.4 : j < d - 1 ? 1.6 : 1;
+      if (j < 2 && hash(x >> 1, (y >> 1) + 5, seed) > 0.62) t += 1;                // a lit blade cluster
+      if (o.lit && j === 0 && x % 7 < 3 && hash(x >> 2, 3, seed) > 0.5) t = 4;
+      P(im, x, y, idx(GR, t)); }
+    for (let j = d; j < d + (o.mat ?? 2); j++) P(im, x, y0 + j, idx(DT, 1 + (hash(x >> 1, j, seed + 3) > 0.6 ? 1 : 0)));    // the root mat
+  }
+}
+
+// ---- YEW. A flat spray of needles from (x, y), `len` px to the east (dir 1) or west (-1): a red-brown twig with short needles
+// paired either side in two ranks; `b` the green tone (0..3 on GR, the underside paler), lit tips at the upper right
+export function spray(im, x, y, len, dir, b, seed = 1, o = {}) {
+  const R = o.R || GR, tw = o.tw ?? RU;
+  for (let k = 0; k < len; k++) {
+    const sx = x + k * dir, sy = y + Math.round(Math.sin((k / len) * 1.4 + seed) * (o.arch ?? 1.2)), f = 1 - k / len, nl = Math.max(1, Math.round((o.nl ?? 2.4) * (f < 0.25 ? 0.5 : 1)));
+    if (k < len - 1) P(im, sx, sy, idx(tw, k < len * 0.5 ? 1.4 : 1));
+    for (let n = 1; n <= nl; n++) {
+      const lit = k > len * 0.55 && n === 1 ? 1 : 0;
+      P(im, sx + (n === nl ? dir : 0), sy - n, idx(R, b + 1 + lit));             // upper rank, in the light
+      P(im, sx + (n === nl ? dir : 0), sy + n, idx(R, b - (n === nl ? 1 : 0)));  // lower rank, in its own shade
+    }
+  }
+}
+// a soft-edged dark mass (the shade inside foliage): fills a wobbling blob with c
+export const mass = (im, cx, cy, rx, ry, seed, c) => blot(im, cx, cy, rx, ry, seed, (x, y) => P(im, x, y, c), 0.22);
+
+// a plank seen face-on running across (horizontal), w x h, grain in long 4..9 px runs along it, lit top, dark lower lap
+export function board(im, x, y, w, h, R, b, seed = 1, o = {}) {
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    let t = b; if (j === 0) t += 1; else if (j === h - 1) t -= 1.2;
+    const g = hash(Math.floor((i + j * 3 + seed * 5) / (5 + (j % 3) * 2)), j, seed); if (j > 0 && j < h - 1 && g < 0.18) t -= 0.9; else if (j > 0 && j < h - 1 && g > 0.9) t += 0.6;
+    if (o.f) t += o.f(i, j) || 0;
+    P(im, x + i, y + j, idx(R, t));
+  }
+}
+// a timber seen face-on running up (vertical post), w wide: west face dark, east lit, grain along it
+export function post(im, x, y, w, h, R, b, seed = 1) {
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    let t = b + (i === 0 ? -1 : i === w - 1 ? 1 : i === w - 2 && w > 4 ? 0.4 : 0);
+    const g = hash(i, Math.floor((j + i * 5 + seed * 3) / 7), seed); if (i > 0 && i < w - 1 && g < 0.16) t -= 0.9;
+    P(im, x + i, y + j, idx(R, t));
+  }
+}
+// soot rising: darken a band upward from y over h rows by whole steps in three bands (dense low, thin high), x-wobble by field
+export function sootUp(im, y, h, d = -2, seed = 4) {
+  const S = im.w, F = field(seed, S, 4, 3);
+  for (let x = 0; x < S; x++) { const e = Math.round(F(x, 0) * 4); for (let j = 0; j < h + e; j++) { const f = j / (h + e); lift(im, x, y - j, f < 0.4 ? d : f < 0.75 ? Math.round(d / 2) : 0); } }
+}

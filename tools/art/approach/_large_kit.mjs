@@ -272,6 +272,13 @@ export function billets(img, x, yb, rows, seed = 1, r = 4.6) { const d = Math.ro
         const sd = u * Math.cos(cutA) + v * Math.sin(cutA); if (kind && sd > 0.6) continue;
         const lit = u * 0.6 - v * 0.8; let c; if (kind && sd > -0.6) c = WD[5]; else if (dd > r - 1.1) c = lit > 1.5 ? BK[4] : lit > -1 ? BK[3] : BK[2]; else if (Math.abs(dd - r * 0.5) < 0.55) c = WD[3]; else if (dd < 0.9) c = WD[2]; else c = WD[4];
         img.px(px, py, c); } } } }
+// split cordwood stacked side-on (never end-grain discs): rows of [dx, len] logs 4 tall from the foot yb up, each barked or split (the
+// split face pale with a grain line), dark checks along the bark, the cut ends a step of bare wood (the right end lit)
+export function cordwood(img, x, yb, rows, seed = 1) { rows.forEach((row, k) => { const y0 = yb - 4 * (k + 1); for (const [dx, len] of row) { const split = H(dx, k, seed) > 0.5;
+    for (let i = 0; i < len; i++) for (let j = 0; j < 4; j++) { const X = x + dx + i, Y = y0 + j; let c;
+      if (i === 0) c = j === 0 ? WD[2] : WD[1]; else if (i === len - 1) c = j === 3 ? WD[1] : WD[3];
+      else if (j === 0) c = split ? (H(i >> 2, k, seed + 3) > 0.7 ? WD[2] : WD[3]) : BK[3]; else if (j === 3) c = BK[1]; else c = split && j === 1 ? WD[2] : (H((i + j * 3) >> 2, j + k * 7, seed) > 0.8 ? BK[1] : BK[2]);
+      img.px(X, Y, c); } } }); }
 // a kettle hat (a brimmed iron war hat) side-on, its brim at y; w wide at the brim
 export function kettleHat(img, cx, y, w = 12) { const hw = w / 2;
   for (let j = 0; j < 6; j++) { const r = (hw - 2.5) * Math.sqrt(1 - Math.pow((5.5 - j) / 6, 2)); for (let i = Math.round(-r); i < Math.round(r); i++) img.px(cx + i, y - 6 + j, I[cl(2 + (i > r * 0.2 ? 1 : 0) + (i > r * 0.55 && j < 4 ? 1 : 0) - (i < -r * 0.6 ? 1 : 0), 0, 5)]); }

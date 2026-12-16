@@ -58,11 +58,10 @@ export const treadCrane = () => mk(320, 340, (T) => { const yb = 339, yW = 320, 
   K.rope(T, cx + 10, wy - 8, 196, 96, 0); K.rope(T, 196, 92, hx - 4, hy - 2, 0);
   // the walking wheel: the back rim seen a little up and right, then the front rim, the treads end-on between, spokes, the axle with its rope barrel
   const ring = (ox, oy, r0, r1, f) => { for (let y = Math.floor(wy - r1 - 1); y <= wy + r1 + 1; y++) for (let x = Math.floor(cx - r1 - 1); x <= cx + r1 + 1; x++) { const d = Math.hypot(x + 0.5 - cx - ox, y + 0.5 - wy - oy); if (d > r1 || d < r0) continue; const ang = Math.atan2(y + 0.5 - wy - oy, x + 0.5 - cx - ox); f(x, y, d, ang, Math.cos(ang) - Math.sin(ang)); } };
-  ring(4, -3, wr - 5, wr, (x, y, d, a, u) => T.px(x, y, at(Wd, 0.9 + (u > 0.7 ? 0.6 : 0))));
-  for (let i = 0; i < 10; i++) { const a = (i + 0.5) / 10 * Math.PI * 2; K.spar(T, cx + 4, wy - 3, cx + 4 + Math.cos(a) * (wr - 5), wy - 3 + Math.sin(a) * (wr - 5), 4, 3, { R: Wd, b: 0.9 }); }
-  for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, r = wr - 3, x = Math.round(cx + 2 + Math.cos(a) * r), y = Math.round(wy - 1.5 + Math.sin(a) * r), u = Math.cos(a) - Math.sin(a); T.rect(x - 2, y - 2, 5, 4, at(Wd, 1.4 + (u > 0.5 ? 0.8 : 0))); T.hline(x - 2, x + 2, y - 2, at(Wd, 2.6 + (u > 0.5 ? 0.6 : 0))); }
-  ring(0, 0, wr - 6, wr, (x, y, d, a, u) => T.px(x, y, at(Wd, 1.6 + (d > wr - 1 ? (u > 0.6 ? 1.2 : u < -0.7 ? -0.8 : 0.3) : d < wr - 5 ? (u < -0.6 ? 0.9 : -0.8) : 0))));
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; K.spar(T, cx, wy, cx + Math.cos(a) * (wr - 5), wy + Math.sin(a) * (wr - 5), 6, 4, { R: Wd, b: 1.5 }); }
+  ring(3, -2, wr - 22, wr, (x, y, d, a, u) => T.px(x, y, at(Bk, 0.7 + (u > 0.7 && d > wr - 2 ? 0.8 : 0))));
+  ring(0, 0, wr - 22, wr, (x, y, d, a, u) => { let c; if (d > wr - 4) c = at(Bk, 1.6 + (d > wr - 1 ? (u > 0.6 ? 1.4 : u < -0.6 ? -0.8 : 0.4) : 0)); else if (d < wr - 18) c = at(Bk, 1.5 + (d < wr - 21 ? (u < -0.5 ? 1 : -0.6) : 0));
+    else { const k = (((a + Math.PI) / (Math.PI * 2)) * 48) % 1; c = k < 0.6 ? at(Wd, 1 + (k < 0.14 ? 1 : 0) + (u > 0.5 ? 0.4 : 0)) : (k < 0.7 ? Bk[0] : Dp[0]); } T.px(x, y, c); });
+  for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * Math.PI * 2; K.spar(T, cx, wy, cx + Math.cos(a) * (wr - 20), wy + Math.sin(a) * (wr - 20), 7, 5, { R: Bk, b: 1.7 }); }
   for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > 12) continue; T.px(cx + x, wy + y, d > 10 ? at(Ir, 1.8 + (x - y > 4 ? 1.2 : 0)) : d > 5 ? at(Rg, 1.8 + ((Math.round(d * 2) & 1) ? 0.7 : 0) + (x - y > 3 ? 0.6 : 0)) : at(Ir, 2.3 + (x - y > 0 ? 1 : -0.6))); }
   // the jib on its strut, iron straps at the joints, the head-sheave, the fall to the hook and the slung bale
   K.brace(T, 204, 110, 252, 66, 6, { R: Bk, b: 2.2, seed: 4 }); K.brace(T, 192, 104, hx, hy, 10, { R: Bk, b: 2.4, seed: 7 }); for (const [sx, sy] of [[200, 100], [250, 64]]) { T.rect(sx - 4, sy - 3, 9, 6, Ir[2]); T.hline(sx - 4, sx + 4, sy - 3, Ir[4]); }

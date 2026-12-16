@@ -58,7 +58,7 @@ export const gateCurtain = strip(240, { top: 0.4, bot: 3.8, moon: [470, 24, 9], 
   ctx.layer(0.36, (B) => { P.rockface(B, 0, gal, W, walk - 4, { seed: 9, ch: 16, bw: 30, t: 2.1 }); for (let x = 0; x < W; x++) B.px(x, gal, St[4]);
     P.coping(B, -2, W + 2, gal - 6, 6, { R: CY, bw: 30, seed: 4 }); P.spikes(B, 0, W, gal - 6, { pitch: 7, h: 8 });
     for (let x = 18, i = 0; x < W - 20; x += 46 + (i % 3) * 9, i++) { B.rect(x, gal + 12, 16, 24, Dp[0]); B.rect(x + 1, gal + 14, 14, 22, Dp[1]); P.mono(B, x - 4, gal + 6, x + 20, gal + 12, { R: CY, t: 2.7, seed: x }); P.mono(B, x - 2, gal + 36, x + 18, gal + 39, { R: CY, t: 2.5, seed: x + 1 }); if (i % 4 === 1) B.L.push((T) => { T.rect(x + 2, gal + 18, 12, 14, Wd[1]); T.rect(x + 4, gal + 20, 3, 6, Wd[2]); }); } });
-  ctx.layer(0.26, (B) => { cyclo(B, 0, walk, W, yb, { sz: 46, szy: 30, seed: 13, period: W, base: 2.2 }); P.coping(B, -2, W + 2, walk - 6, 7, { R: CY, bw: 36, seed: 6 });
+  ctx.layer(0.26, (B) => { P.rockcut(B, walk, yb, { seed: 13, t: 2.2 });   // the curtain's foot is the crag itself, dressed by the pick P.coping(B, -2, W + 2, walk - 6, 7, { R: CY, bw: 36, seed: 6 });
     [30, 62, 176, 208, 300, 400, 432, 464].forEach((cx, i) => pavise(B, cx, walk - 6, { h: 46, w: 26, dull: 0.8, worn: i % 3 === 2, seed: i, prop: true }));
     for (const [bx, w, h, sd] of [[60, 22, 70, 1], [244, 26, 86, 2], [418, 22, 64, 3]]) { B.rect(bx - 3, walk + 2, 3, 3, Ir[2]); B.rect(bx + w, walk + 2, 3, 3, Ir[3]); banner(B, bx, walk + 6, w, h, { tail: sd === 2 ? 'fringe' : 'swallow', dull: 0.8, seed: sd, devY: 0.16 }); }
     P.voussoir(B, 330, yb, { w: 40, h: 68, t: 2.3 }); steps(B, 330 - 20 - 9, 330 + 20 + 9, yb, 2, 7);
@@ -71,7 +71,7 @@ export const gateCurtain = strip(240, { top: 0.4, bot: 3.8, moon: [470, 24, 9], 
 export const outerBarbican = strip(256, { top: 0.4, bot: 3.8, moon: [462, 30, 10], stars: 12, starsY: 30 }, (ctx, H, T) => {
   P.stormHead(T, 120, 110, 100, 90, { seed: 17, base: 0.3, shear: -30 }); const lights = []; ctx.layer(0.6, (B) => lights.push(...castle(B, 256, 92, 0.52, { seed: 2, litP: 0.8 }))); castleLights(T, lights);
   const yb = H - 6, gx = 256;
-  ctx.layer(0.32, (B) => { cyclo(B, 0, 140, W, yb, { sz: 28, szy: 19, seed: 41, period: W, base: 2.1 }); P.coping(B, -2, W + 2, 134, 6, { R: CY, seed: 42, bw: 26 }); P.spikes(B, 0, W, 134, { pitch: 7, h: 7 });
+  ctx.layer(0.32, (B) => { P.coursed(B, 140, yb, { boss: true, R: BS, ch: 17, bw: 42, t: 2.0, seed: 41 });   // the curtain in black rock-faced gate-stone P.coping(B, -2, W + 2, 134, 6, { R: CY, seed: 42, bw: 26 }); P.spikes(B, 0, W, 134, { pitch: 7, h: 7 });
     for (const bx of [40, 470]) { P.tripod(B, bx, 134, 26); B.L.push((T) => coals(T, bx, 105)); } });
   ctx.layer(0.22, (B) => {
     // the gate block and its gate
@@ -84,11 +84,11 @@ export const outerBarbican = strip(256, { top: 0.4, bot: 3.8, moon: [462, 30, 10
 // a mullioned window with a dim pane, a chimney, a notice board), the counterweighted TOLL BAR across the road at 36 on its stone post, a milestone, a lamp at 90
 export const tollTerrace = strip(192, { top: 0.5, bot: 3.9, moon: [96, 24, 8], stars: 10, starsY: 20 }, (ctx, H, T) => {
   P.shelf(T, 230, 470, 30, 8, { seed: 8, base: 0.3 }); const lights = []; ctx.layer(0.6, (B) => lights.push(...castle(B, 400, 70, 0.34, { seed: 5, litP: 0.86 }))); castleLights(T, lights);
-  ctx.layer(0.52, (B) => { cyclo(B, 0, 84, W, H, { sz: 26, szy: 17, seed: 33, period: W, base: 1.9 }); P.parapet(B, 0, W, 86, 11, { seed: 34, period: W, sz: 12 });
-    const ra = (x) => 86 + (x - 300) * 0.32; cyclo(B, 300, 84, 470, H, { sz: 18, szy: 12, seed: 35, base: 2.3, mask: (x, y) => y >= ra(x) - 6 }); for (let x = 300; x < 470; x++) { const y = Math.round(ra(x)) - 7; B.px(x, y, St[4]); B.px(x, y + 1, at(CY, 3.2)); B.px(x, y + 2, at(CY, 2.6)); B.px(x, y + 3, Dp[0]); }
+  ctx.layer(0.52, (B) => { P.coursed(B, 84, H, { ch: 10, bw: 34, t: 1.9, seed: 33 }); P.parapet(B, 0, W, 86, 11, { seed: 34, period: W, sz: 12 });
+    const ra = (x) => 86 + (x - 300) * 0.32; P.coursed(B, 84, H, { ch: 7, bw: 22, t: 2.3, seed: 35, mask: (x, y) => x >= 300 && x < 470 && y >= ra(x) - 6 }); for (let x = 300; x < 470; x++) { const y = Math.round(ra(x)) - 7; B.px(x, y, St[4]); B.px(x, y + 1, at(CY, 3.2)); B.px(x, y + 2, at(CY, 2.6)); B.px(x, y + 3, Dp[0]); }
     for (const [px, sd] of [[40, 1], [190, 2]]) { pole(B, px, 30, 76, { w: 3, band: 16 }); banner(B, px + 4, 35, 12, 30, { tail: 'swallow', dull: 1.3, seed: sd, sway: -2 }); } });
   const yb = H - 6, ter = yb - 14, hx0 = 96, hx1 = 262, eave = ter - 112;
-  ctx.layer(0.26, (B) => { cyclo(B, 0, ter, W, yb, { sz: 30, szy: 14, seed: 81, period: W, base: 2.2 }); P.coping(B, -2, W + 2, ter - 5, 5, { R: CY, seed: 82, bw: 30 });
+  ctx.layer(0.26, (B) => { P.coursed(B, ter, yb, { ch: 5, bw: 40, t: 2.2, seed: 81 });   // the terrace's coursed parapet face P.coping(B, -2, W + 2, ter - 5, 5, { R: CY, seed: 82, bw: 30 });
     tollHouse(B, hx0, hx1, ter, eave); tollBar(B, 330, yb, 140);
     milestone(B, 486, yb, 26, 18, 'IV');
     P.road(B, 6); }); });
@@ -97,10 +97,11 @@ export const tollTerrace = strip(192, { top: 0.5, bot: 3.9, moon: [96, 24, 8], s
 // tripod, pavises stacked against a wall, a retaining wall and parapet behind, the crag and the castle over it
 export const guardRoad = strip(184, { top: 0.5, bot: 3.9, moon: [300, 22, 8], stars: 10, starsY: 18 }, (ctx, H, T) => {
   const lights = []; ctx.layer(0.62, (B) => lights.push(...castle(B, 120, 50, 0.28, { seed: 9, litP: 0.86 }))); castleLights(T, lights);
-  const yb = H - 6; ctx.layer(0.5, (B) => { cyclo(B, 0, 76, W, H, { sz: 26, szy: 18, seed: 91, period: W, base: 1.6 }); P.parapet(B, 0, W, 78, 12, { seed: 92, period: W }); });
+  const yb = H - 6; ctx.layer(0.5, (B) => { P.scree(B, 0, W, H, (x) => 74 + Math.round(16 * pn(x, 64, 91) + 6 * pn(x, 16, 92)), { seed: 91, sz: 8, szy: 5, t: 1.8, period: W }); });   // the battered talus of the crag });
   ctx.layer(0.24, (B) => {
     const hut = (cx, w, h, sd, lamp) => { const x0 = cx - w / 2, top = yb - h; P.rockface(B, x0, top, x0 + w, yb, { seed: sd, ch: 18, bw: 26, t: 2.7, ref: yb }); for (let y = top; y < yb; y++) { B.px(x0, y, Dp[0]); B.px(x0 + w - 1, y, at(BS, 4.4)); }
       P.mono(B, x0 - 5, top - 8, x0 + w + 5, top, { R: CY, t: 2.8, seed: sd }); P.spikes(B, x0 - 4, x0 + w + 4, top - 8, { pitch: 6, h: 7 }); P.voussoir(B, cx, yb, { w: 40, h: 64, j: 7, ring: 7, t: 2.4, nv: 7 }); if (lamp) bracketLamp(B, x0 + w, yb - 90, 1); };
+    P.kerb(B, yb, 14, { seed: 93 });   // the retaining kerb along the road's back edge
     hut(70, 64, 100, 3, true); hut(300, 58, 96, 5, false);
     for (const [px, h, sd, tail] of [[160, 150, 1, 'swallow'], [226, 132, 2, 'point'], [396, 150, 3, 'swallow'], [470, 140, 4, 'fringe']]) { pole(B, px, yb - h, yb, { w: 4, band: 30 }); B.hline(px - 2, px + 28, yb - h + 8, Ir[2]); B.hline(px - 2, px + 28, yb - h + 7, Ir[3]); banner(B, px + 5, yb - h + 10, 22, Math.round(h * 0.46), { tail, dull: 0.7, seed: sd, sway: -3, rod: false }); }
     P.tripod(B, 350, yb, 40); B.L.push((T) => coals(T, 350, yb - 41)); for (const [dx, i] of [[0, 0], [10, 1], [20, 2]]) pavise(B, 112 + dx + 18, yb, { h: 46 - i * 2, w: 26, dull: 1 - i * 0.2, seed: i, prop: false, worn: i === 1 });

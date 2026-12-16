@@ -252,6 +252,11 @@ export function runner(T, cx, cy, r, o = {}) { const R = o.R ?? Ls, sd = o.seed 
   const e = Math.round(r * 0.2); for (let y = -e - 1; y <= e + 1; y++) for (let x = -e - 1; x <= e + 1; x++) T.px(Math.round(cx) + x, Math.round(cy) + y, Math.abs(x) > e || Math.abs(y) > e ? Ir[1] : at(Ir, 2 + (x - y > 0 ? 1 : 0)));
   for (const [bx, by] of [[-e, -e], [e - 1, -e], [-e, e - 1], [e - 1, e - 1]]) T.px(Math.round(cx) + bx, Math.round(cy) + by, Ir[4]);
   T.rect(Math.round(cx) - 2, Math.round(cy) - 2, 5, 5, Ir[0]); T.rect(Math.round(cx) - 1, Math.round(cy) - 1, 3, 3, at(Ir, 2)); T.px(Math.round(cx), Math.round(cy) - 1, Ir[4]); }
+// a fall of liquor out of a mouth or spout: strands two px wide, each its own value, ripples sliding down each strand at its own phase, darker edges;
+// `D` a dye (or water) ramp of three. One design for every outfall (par_culvert, tnb_culvert_outfall, the launder spout)
+export function fall(T, x0, x1, y0, y1, D, o = {}) { const sd = o.seed ?? 1, w = Math.max(1, x1 - x0);
+  for (let x = x0; x < x1; x++) { const s = (x - x0) >> 1, st = H0(s, 0, sd), ph = Math.floor(H0(s, 1, sd) * 11), u = (x - x0 + 0.5) / w, edge = x === x0 || x === x1 - 1;
+    for (let y = y0; y < y1; y++) { const rip = ((y + ph) % 11) < 2, t = edge ? 0 : (st > 0.55 ? 1.2 : 0.7) + (u > 0.55 && u < 0.8 ? 0.5 : 0) + (rip ? 0.7 : 0) - (y - y0 < 2 ? 0.6 : 0); T.px(x, y, at(D, t)); } } }
 // a heap (lime / spent bark / hair) with a lumpy profile and a lit top
 export function heap(T, cx, yb, w, h, o = {}) { const sd = o.seed ?? 1, R = o.R ?? Lm, b = o.b ?? 1.6; for (let x = Math.round(cx - w / 2); x < Math.round(cx + w / 2); x++) { const q = (x - (cx - w / 2)) / w, hh = Math.round(h * Math.pow(Math.sin(q * Math.PI), 0.8) * (0.85 + 0.15 * vnoise(x / 5, 0, sd)));
     for (let y = yb - hh; y < yb; y++) { const cell = H0(Math.floor((x + (Math.floor(y / 3) & 1) * 2) / 4), Math.floor(y / 3), sd); T.px(x, y, at(R, b + (y < yb - hh + 2 ? 1.2 : 0) + (q > 0.6 ? 0.5 : q < 0.25 ? -0.5 : 0) + (cell > 0.8 ? -0.7 : cell < 0.15 ? 0.5 : 0))); } } }

@@ -99,26 +99,29 @@ const muralTablet = () => mk(40, 62, (img) => { const L = FS;
 // ------------------------------------------------------------ sw_wreath_nail
 // a mourning wreath of yew sprigs and bay leaves gone dry, wired on a ring; an oxblood ribbon wrapped at its crown runs up to a nail, a bow and two
 // short notched tails at its foot; a few bay leaves browned, three clusters of dull berries
-const wreathNail = () => mk(30, 44, (img) => { const cx = 15, cy = 23, r0 = 5.2, r1 = 10.8;
-  // the ribbon from the nail to the crown
-  rope(img, [[14.5, 3], [13, 8], [12, 12.5]], { w: 2, R: CP, b: 1, lay: 99 }); rope(img, [[15.5, 3], [17, 8], [18, 12.5]], { w: 2, R: CP, b: 1, lay: 99 });
-  // the dark body of the ring (back layers of needles)
-  for (let y = 10; y < 36; y++) for (let x = 2; x < 28; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d >= r0 && d <= r1) img.px(x, y, d > r1 - 1.5 || d < r0 + 1 ? LF[1] : LF[2]); }
-  // leaves laid round the ring, all overlapping the same way (clockwise); bay as small lenses with a midrib, yew as needle combs
-  const N = 30; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + H(i, 1, 4) * 0.12, rr = r0 + (r1 - r0) * (0.3 + H(i, 2, 4) * 0.42), lx = cx + Math.cos(a) * rr, ly = cy + Math.sin(a) * rr;
-    const tx = -Math.sin(a), ty = Math.cos(a), nx = Math.cos(a), ny = Math.sin(a), lit = nx * 0.6 - ny * 0.8, bay = i % 3 === 1, brown = bay && H(i, 5, 4) > 0.6;
+const wreathNail = () => mk(30, 44, (img) => { const cx = 15, cy = 23, r0 = 5, r1 = 10.6;
+  // the crape ribbon from the nail to the crown
+  rope(img, [[14.5, 3], [13.2, 8], [12.4, 12.5]], { w: 2, R: HR, b: 1, lay: 99 }); rope(img, [[15.5, 3], [16.8, 8], [17.6, 12.5]], { w: 2, R: HR, b: 1, lay: 99 });
+  // the dark body of the ring (back layers of needles), its rim lumpy where the sprigs were wired on
+  const rim = (a) => r1 - 0.8 + Math.sin(a * 7 + 1) * 0.5 + Math.sin(a * 3) * 0.4;
+  for (let y = 10; y < 36; y++) for (let x = 2; x < 28; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (d >= r0 && d <= rim(a)) img.px(x, y, d > rim(a) - 1.3 || d < r0 + 1 ? LF[1] : LF[2]); }
+  // sprigs laid round the ring, all overlapping one way (clockwise): yew combs, dried bay lenses with a midrib, some gone brown
+  const N = 30; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + H(i, 1, 4) * 0.14, rr = r0 + (r1 - r0) * (0.3 + H(i, 2, 4) * 0.4), lx = cx + Math.cos(a) * rr, ly = cy + Math.sin(a) * rr;
+    const tx = -Math.sin(a), ty = Math.cos(a), nx = Math.cos(a), ny = Math.sin(a), lit = nx * 0.6 - ny * 0.8, bay = i % 3 === 1, brown = H(i, 5, 4) > (bay ? 0.45 : 0.8);
     const len = bay ? 5 : 4; for (let s = -1; s < len - 1; s++) for (let k = -1; k <= 1; k++) { const w = bay ? (s === -1 || s === len - 2 ? 0 : 1) : (k === 0 ? 1 : (s + i) % 2 ? 1 : 0); if (Math.abs(k) > w) continue;
-      const X = Math.round(lx + tx * s + nx * k * 0.9), Y = Math.round(ly + ty * s + ny * k * 0.9); if (Math.hypot(X + 0.5 - cx, Y + 0.5 - cy) > r1 + 0.6 || Math.hypot(X + 0.5 - cx, Y + 0.5 - cy) < r0 - 0.4) continue;
-      let c; if (bay) { const R = brown ? RG : RB; c = idx(R, 2 + (k === 1 ? 1 : k === -1 ? -1 : 0) + (lit > 0.3 ? 1 : lit < -0.4 ? -1 : 0)); if (k === 0 && s > 0 && s < len - 2) c = idx(R, 1 + (lit > 0.3 ? 1 : 0)); }
-      else c = k === 0 ? (lit > 0.2 ? GR[3] : GR[2]) : (lit > 0.3 ? GR[2] : lit < -0.4 ? LF[2] : LF[3]); img.px(X, Y, c); } }
-  // dull berries, three clusters
-  for (const [x, y] of [[8, 17], [21, 29], [11, 30]]) { img.px(x, y, RT[1]); img.px(x + 1, y, RT[2]); img.px(x, y + 1, RT[0]); img.px(x + 1, y + 1, RT[1]); }
-  // the ribbon's wrap over the crown
-  for (let x = 11; x <= 19; x++) { img.px(x, 12, x > 16 ? CP[2] : CP[1]); img.px(x, 13, CP[1]); img.px(x, 14, CP[0]); }
-  // the bow at the foot: a knot, two loops, two short tails with swallow-tail ends
-  for (const [lx, d] of [[11, -1], [19, 1]]) for (let y = 32; y <= 36; y++) for (let x = lx - 3; x <= lx + 3; x++) { const u = (x + 0.5 - lx) / 3.3, v = (y + 0.5 - 34) / 2.4, e = u * u + v * v; if (e > 1 || e < 0.3) continue; img.px(x, y, v < -0.2 ? (d > 0 ? CP[2] : CP[1]) : v > 0.3 ? CP[0] : CP[1]); }
-  rope(img, [[14, 36], [13, 39], [12, 41.5]], { w: 2, R: CP, b: 1, lay: 99 }); rope(img, [[16, 36], [17.5, 38.5], [19, 40.5]], { w: 2, R: CP, b: 1, lay: 99 });
-  block(img, 14, 33, 3, 3, CP, 1, { hi: 1 });
+      const X = Math.round(lx + tx * s + nx * k * 0.9), Y = Math.round(ly + ty * s + ny * k * 0.9), d = Math.hypot(X + 0.5 - cx, Y + 0.5 - cy); if (d > r1 + 0.4 || d < r0 - 0.4) continue;
+      let c; if (bay) { const R = brown ? RG : RB; c = idx(R, 1 + (k === 1 ? 1 : 0) + (lit > 0.3 ? 1 : lit < -0.4 ? -1 : 0)); if (k === 0 && s > 0 && s < len - 2) c = idx(R, 1); }
+      else if (brown) c = k === 0 ? RG[2] : RG[1];
+      else c = k === 0 ? (lit > 0.2 ? GR[2] : GR[1]) : (lit > 0.3 ? GR[2] : lit < -0.4 ? LF[1] : LF[3]); img.px(X, Y, c); } }
+  // everlasting flowers gone dull, four clusters with dark eyes
+  for (const [x, y] of [[7, 19], [21, 15], [22, 27], [9, 29]]) { img.px(x, y, CR[1]); img.px(x + 1, y, CR[2]); img.px(x, y + 1, CR[0]); img.px(x + 1, y + 1, CR[1]); img.px(x + 1, y - 1, CR[1]); img.px(x - 1, y + 1, CR[0]); }
+  // the crape wrap over the crown
+  for (let x = 12; x <= 18; x++) { img.px(x, 12, x > 15 ? FB[1] : HR[2]); img.px(x, 13, HR[1]); img.px(x, 14, HR[0]); }
+  // the crape bow at the foot: a knot, two loops, two short swallow-tailed ends
+  for (const [lx, d] of [[11, -1], [19, 1]]) for (let y = 31; y <= 36; y++) for (let x = lx - 3; x <= lx + 3; x++) { const u = (x + 0.5 - lx) / 3.4, v = (y + 0.5 - 33.6) / 2.5, e = u * u + v * v; if (e > 1 || e < 0.28) continue; img.px(x, y, v < -0.25 ? (d > 0 ? FB[1] : HR[2]) : v > 0.35 ? HR[0] : HR[1]); }
+  rope(img, [[14, 35.5], [13, 38.5], [11.5, 41.5]], { w: 2, R: HR, b: 1, lay: 99 }); rope(img, [[16, 35.5], [17.5, 38], [19.5, 40.5]], { w: 2, R: HR, b: 1, lay: 99 });
+  img.px(11, 41, 0); img.px(20, 40, 0);
+  block(img, 14, 32, 3, 3, HR, 1, { hi: 1 }); img.px(16, 32, FB[1]);
   nail(img, 14, 1);
   return []; });
 
@@ -130,8 +133,8 @@ const watchLantern = () => mk(50, 42, (img) => { const cx = 42;
   rope(img, [[5, 14], [12, 14], [20, 13.5], [26, 12], [29.5, 8], [32, 4], [36, 2], [40, 2.5], [42.5, 5], [42.5, 8.5]], { w: 2, R: I, b: 3, lay: 99 });
   rope(img, [[5, 27], [9, 22], [14, 17], [20, 14.5]], { w: 2, R: I, b: 2, lay: 99 }); rope(img, [[9, 22], [7.5, 19], [9, 17], [11, 18]], { w: 1, R: I, b: 3, lay: 99 });
   // the rag: a wrap and two hanging ends
-  rope(img, [[24.5, 15], [24, 19], [23, 22]], { w: 2, R: CP, b: 1, lay: 99 }); rope(img, [[26.5, 15], [27.5, 18], [28, 20]], { w: 2, R: CP, b: 1, lay: 99 });
-  block(img, 23, 11, 5, 4, CP, 1, { hi: 1 });
+  rope(img, [[24.5, 15], [24, 18.5], [23.2, 21]], { w: 2, R: CP, b: 1, lay: 99 }); rope(img, [[26, 15], [26.8, 17], [27.2, 18.5]], { w: 2, R: CP, b: 0, lay: 99 });
+  block(img, 23, 11, 4, 4, CP, 1, { hi: 1 });
   // the lantern
   ring(img, cx, 12, 1, 2.4, I, 3);
   img.px(cx - 1, 15, I[2]); img.px(cx, 15, I[4]); img.px(cx - 1, 16, I[1]); img.px(cx, 16, I[3]);
@@ -157,29 +160,22 @@ const hatchment = () => mk(56, 64, (img) => { const cx = 28, cy = 35, R0 = 24.5;
     else if (inw < 2.2) c = face > 0.5 ? BK[3] : BK[2];
     else if (inw < 3.2) c = face > 0.5 ? BK[1] : face < -0.5 ? BK[3] : BK[2];
     else if (inw < 4.1) c = BZ[face > 0 ? 2 : 1];
-    else c = x < cx ? (H(x >> 2, y >> 1, 3) > 0.85 ? DP[2] : DP[1]) : (H(x >> 1, y >> 2, 4) > 0.8 ? BN[1] : BN[2]);
+    else c = x < cx ? (H(x >> 2, y >> 1, 3) > 0.85 ? DP[2] : DP[1]) : ((ux - uy * 0.6) > 12 && H(x >> 1, y >> 2, 4) > 0.4 ? BN[2] : BN[1]);
     img.px(x, y, c); }
-  // mantling: dark scrolls out of the helm
-  rope(img, [[24, 22], [19, 22], [16, 26], [17, 31], [19.5, 33]], { w: 2, R: BZ, b: 1, lay: 99 }); rope(img, [[17, 26], [14, 29], [15, 33]], { w: 2, R: BZ, b: 1, lay: 99 });
-  rope(img, [[32, 22], [37, 22], [40, 26], [39, 31], [36.5, 33]], { w: 2, R: BK, b: 2, lay: 99 }); rope(img, [[39, 26], [42, 29], [41, 33]], { w: 2, R: BK, b: 2, lay: 99 });
-  // the helm (closed, facing east) on its torse
-  for (let x = 24; x <= 32; x++) img.px(x, 23, (x & 1) ? BZ[3] : BN[2]);
-  const HM = ['..aab..', '.aabbc.', 'aabbbcc', 'akkkkkc', 'aabbbcc', '.aabbc.'], ht = { a: ST[2], b: ST[3], c: ST[4], k: DP[0] };
-  HM.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] !== '.') img.px(25 + i, 17 + j, ht[r[i]]); });
-  // the shield: or, a chevron sable between three roundels sable
-  const sh = (x, y) => { const u = x + 0.5 - cx, v = y - 24; if (v < 0 || v > 17) return false; const hw = v < 9 ? 7 : 7 * Math.sqrt(Math.max(0, 1 - ((v - 9) / 8.6) ** 2)); return Math.abs(u) <= hw; };
-  for (let y = 24; y <= 41; y++) for (let x = 18; x < 38; x++) { if (!sh(x, y)) continue; const edge = !sh(x - 1, y) || !sh(x + 1, y) || !sh(x, y - 1) || !sh(x, y + 1);
-    const u = x + 0.5 - cx, v = y - 24, chev = Math.abs((v - 6) - (8 - Math.abs(u)) * 0.95) < 1.6 && v > 4; let c = x > cx + 2 ? BZ[4] : x < cx - 4 ? BZ[2] : BZ[3];
-    if (chev) c = BK[2]; if (edge) c = BK[1]; img.px(x, y, c); }
-  for (const [x, y] of [[23, 27], [31, 27], [27, 37]]) { img.px(x, y, BK[1]); img.px(x + 1, y, BK[2]); img.px(x, y + 1, BK[0]); img.px(x + 1, y + 1, BK[1]); }
+  // the shield: or, a chevron sable between three roundels sable; a heater shape with straight sides and a pointed base
+  const sh = (x, y) => { const u = x + 0.5 - cx, v = y - 19; if (v < 0 || v > 22) return false; const hw = v < 10 ? 9 : 9 * Math.sqrt(Math.max(0, 1 - ((v - 10) / 12.4) ** 2)); return Math.abs(u) <= hw; };
+  for (let y = 19; y <= 41; y++) for (let x = 17; x < 39; x++) { if (!sh(x, y)) continue; const edge = !sh(x - 1, y) || !sh(x + 1, y) || !sh(x, y - 1) || !sh(x, y + 1);
+    const u = x + 0.5 - cx, v = y - 19, chev = v - (6 + Math.abs(u) * 1.05); let c = u > 3 ? BZ[4] : u < -4 ? BZ[2] : BZ[3];
+    if (chev >= 0 && chev < 3.2) c = chev < 1 ? BK[2] : BK[1]; if (edge) c = BK[0]; if (edge && y === 19) c = BZ[1]; img.px(x, y, c); }
+  for (const [x, y] of [[21, 22], [33, 22], [27, 34]]) { img.px(x, y, BK[2]); img.px(x + 1, y, BK[2]); img.px(x - 1, y + 1, BK[1]); img.px(x, y + 1, BK[1]); img.px(x + 1, y + 1, BK[2]); img.px(x + 2, y + 1, BK[1]); img.px(x, y + 2, BK[0]); img.px(x + 1, y + 2, BK[1]); }
   // the motto scroll, its ends folded back
-  for (let x = 17; x <= 39; x++) { const y0 = 44 + (x < 21 || x > 35 ? -1 : 0); img.px(x, y0, x > 34 ? CR[3] : CR[2]); img.px(x, y0 + 1, CR[2]); img.px(x, y0 + 2, CR[1]); }
-  for (const [x, y] of [[16, 43], [16, 44], [40, 43], [40, 44]]) img.px(x, y, CR[0]);
-  letters(img, 21, 45, 15, 1, { ink: CR[0], seed: 5, gh: 1 });
-  // age: crazing lines, a flake off the argent, the damp at the foot point
-  for (const [x, y] of [[33, 13], [34, 14], [35, 14], [36, 15], [12, 33], [13, 34], [13, 35]]) over(img, x, y, BN[1]);
-  for (const [x, y] of [[44, 37], [45, 37], [44, 38]]) over(img, x, y, RB[1]);
-  shade(img, 14, 49, 28, 13, 1, (x, y) => y > 52 || H(x >> 1, 7, 2) > 0.5);
+  for (let x = 17; x <= 39; x++) { const y0 = 45 + (x < 21 || x > 35 ? -1 : 0); img.px(x, y0, x > 34 ? CR[2] : CR[1]); img.px(x, y0 + 1, CR[1]); img.px(x, y0 + 2, CR[0]); }
+  for (const [x, y] of [[16, 44], [16, 45], [40, 44], [40, 45]]) img.px(x, y, BK[2]);
+  letters(img, 21, 46, 15, 1, { ink: BK[2], seed: 5, gh: 1 });
+  // age: a crazing crack across the argent, a flake off the sable showing grey wood, the damp at the foot point
+  for (const [x, y] of [[40, 28], [41, 29], [42, 29], [43, 30], [44, 31]]) over(img, x, y, BN[0]);
+  for (const [x, y] of [[11, 36], [12, 36], [11, 37]]) over(img, x, y, RB[1]);
+  shade(img, 14, 50, 28, 12, 1, (x, y) => y > 53 || H(x >> 1, 7, 2) > 0.5);
   // the ring and the nail it hangs on
   ring(img, 28, 7, 1.2, 2.8, I, 3); nail(img, 27, 4, I);
   return []; });
@@ -195,11 +191,14 @@ const toolRack = () => mk(70, 64, (img) => {
   for (let y = 44; y <= 57; y++) { const hw = y > 54 ? 5 - (y - 54) : 5; for (let x = sx - hw; x <= sx + hw; x++) { let c = x === sx + hw ? I[3] : x === sx - hw ? I[1] : I[2]; if (y === 44) c = x > sx ? I[4] : I[3]; if (y === 45) c = I[1]; if (y >= 55) c = x > sx ? I[4] : I[3]; img.px(x, y, c); } }
   for (const [x, y, w] of [[sx - 3, 50, 4], [sx - 4, 52, 6], [sx - 2, 53, 5], [sx + 1, 49, 3]]) for (let i = 0; i < w; i++) { over(img, x + i, y, DT[3]); over(img, x + i, y + 1, DT[2]); }
   rustSpot(img, sx + 2, 47);
-  // the mattock: its head across two pegs, the haft hanging
-  const mx = 33; pole(img, mx, 10, mx, 44, 3, WD, 1, { grain: true, seed: 7 }); for (let x = mx - 1; x <= mx + 1; x++) img.px(x, 45, WD[0]);
-  for (let x = 21; x <= 45; x++) { const pick = x < mx - 2, adze = x > mx + 2, t = pick ? Math.max(0, (x - 21) / 9) : 1; const top = pick ? Math.round(6 - t * 1.5) : adze ? 5 : 4, bot = pick ? Math.round(6 + t * 0.6) : adze ? 7 + Math.round((x - mx - 2) / 5) : 8;
-    for (let y = top; y <= bot; y++) img.px(x, y, y === top ? I[4] : y === bot ? I[1] : I[adze && x > 42 ? 3 : 2]); }
-  for (let y = 4; y <= 9; y++) { img.px(mx - 2, y, I[1]); img.px(mx + 2, y, I[3]); }
+  // the mattock, hung head down by a leather thong through its haft over a peg
+  const mx = 32; rope(img, [[mx - 1, 10], [mx - 1.5, 7], [mx, 5], [mx + 1.5, 7], [mx + 1, 10]], { w: 1, R: LE, b: 3, lay: 99 });
+  pole(img, mx, 10, mx, 42, 3, WD, 1, { grain: true, seed: 7 });
+  for (let x = 20; x <= 45; x++) { const pick = x < mx - 2, adze = x > mx + 2; if (!pick && !adze) continue; const t = pick ? (mx - 2 - x) / 10 : (x - mx - 2) / 11;
+    const top = pick ? 44 + Math.round(t * t * 2.5) : 44 + Math.round(t * t * 2), bot = pick ? 46 + Math.round(t * t * 1.5) - (t > 0.85 ? 1 : 0) : 46 + Math.round(t * 2.2);
+    for (let y = top; y <= bot; y++) img.px(x, y, y === top ? (adze ? I[4] : I[3]) : y === bot ? I[1] : I[2]); }
+  for (let y = 42; y <= 48; y++) for (let x = mx - 2; x <= mx + 2; x++) img.px(x, y, y === 42 ? I[3] : x === mx + 2 ? I[3] : x === mx - 2 ? I[1] : I[2]);
+  for (const [x, y] of [[mx + 7, 46], [mx + 8, 46], [mx - 6, 46]]) over(img, x, y, DT[2]);
   // the turf iron: T handle, shaft, ferrule, half-moon blade
   const tx = 51; block(img, tx - 3, 4, 7, 2, WD, 2, { hi: 1 }); pole(img, tx, 6, tx, 40, 3, WD, 2, { grain: true, seed: 9 });
   for (let y = 40; y <= 42; y++) for (let x = tx - 1; x <= tx + 1; x++) img.px(x, y, I[x > tx ? 3 : 2]);
@@ -208,7 +207,7 @@ const toolRack = () => mk(70, 64, (img) => {
   const px = 63; bar(img, px - 3, 4, 7, 2, 3); for (let y = 6; y <= 58; y++) { img.px(px, y, I[2]); img.px(px + 1, y, I[4]); } img.px(px, 59, I[2]); img.px(px + 1, 59, I[3]); img.px(px, 60, I[2]);
   rustRun(img, px, 30, 6, 2);
   // the pegs (round ends seen on the rail) and the holdfasts
-  for (const x of [sx, 29, 37, tx, px]) { img.px(x - 1, 7, WD[2]); img.px(x, 7, WD[3]); img.px(x + 1, 7, WD[4]); img.px(x - 1, 8, WD[1]); img.px(x, 8, WD[2]); img.px(x + 1, 8, WD[3]); }
+  for (const x of [sx, mx, tx, px]) { img.px(x - 1, 7, WD[2]); img.px(x, 7, WD[3]); img.px(x + 1, 7, WD[4]); img.px(x - 1, 8, WD[1]); img.px(x, 8, WD[2]); img.px(x + 1, 8, WD[3]); }
   for (const hx of [5, 57]) { bar(img, hx, 1, 3, 11, 3); bolt(img, hx, 1, I, 3); bolt(img, hx, 10, I, 3); rustRun(img, hx, 12, 3, 1); }
   return []; });
 
@@ -243,18 +242,18 @@ const feeBoard = () => mk(40, 58, (img) => { const x0 = 3, x1 = 36, yA = 19, y1 
 // a dressed freestone pad set in the wall, an iron staple run in with lead, a heavy tethering ring rubbed bright inside its foot; the hearse horse's
 // canvas nosebag hung on it by its leather strap (bound rim, folds, a leather bottom, a patch)
 const hearseRing = () => mk(32, 48, (img) => {
-  freestone(img, 7, 2, 18, 12, { b: 1, seed: 3 }); for (let x = 8; x < 24; x++) { img.px(x, 3, LM[2]); img.px(x, 12, LM[0]); } for (let y = 3; y < 13; y++) { img.px(8, y, LM[0]); img.px(23, y, LM[2]); }
-  for (let y = 5; y <= 9; y++) for (let x = 13; x <= 18; x++) img.px(x, y, (x - 13) + (y - 5) < 2 || (18 - x) + (9 - y) < 2 ? LM[1] : y === 5 ? ST[5] : x === 18 ? ST[4] : ST[3]);
+  freestone(img, 7, 2, 18, 12, { R: FS, b: 2, seed: 3 }); for (let x = 8; x < 24; x++) { img.px(x, 3, FS[3]); img.px(x, 12, FS[1]); } for (let y = 3; y < 13; y++) { img.px(8, y, FS[1]); img.px(23, y, FS[3]); }
+  for (let y = 5; y <= 9; y++) for (let x = 13; x <= 18; x++) img.px(x, y, (x - 13) + (y - 5) < 2 || (18 - x) + (9 - y) < 2 ? FS[2] : y === 5 ? ST[4] : x === 18 ? ST[4] : ST[3]);
   ring(img, 15.5, 9.5, 0.6, 2, I, 3);
   ring(img, 15.5, 19.5, 4.6, 7.6, I, 2); for (const [x, y] of [[14, 25], [15, 25], [16, 25]]) img.px(x, y, I[5]);
-  // the strap over the ring's foot, down to the bag's ears
-  rope(img, [[8.5, 33], [10, 28], [13, 25.6], [15.5, 25.4]], { w: 2, R: LE, b: 2, lay: 99 }); rope(img, [[15.5, 25.4], [18, 25.8], [21, 28.5], [22.5, 33]], { w: 2, R: LE, b: 3, lay: 99 });
-  for (const [x, y] of [[9, 31], [22, 31]]) { img.px(x, y, BZ[4]); img.px(x + 1, y, BZ[3]); }
-  // the bag
-  for (let y = 33; y <= 46; y++) { const hw = 9.5 - (y - 33) * 0.12 - (y > 44 ? (y - 44) * 0.8 : 0); for (let x = Math.round(15.5 - hw); x < Math.round(15.5 + hw); x++) { const u = (x + 0.5 - (15.5 - hw)) / (2 * hw);
-      let c; if (y <= 34) c = y === 33 ? LE[3] : LE[2]; else if (y >= 44) c = u > 0.7 ? LE[2] : LE[1]; else c = idx(RB, 2 + folds(x, y, 5, 1) + (u > 0.8 ? 1 : u < 0.15 ? -1 : 0)); img.px(x, y, c); } }
-  for (let y = 37; y <= 40; y++) for (let x = 17; x <= 20; x++) img.px(x, y, y === 37 || x === 20 ? RG[3] : RG[2]);
-  for (const [x, y] of [[17, 41], [19, 41], [16, 38], [16, 40]]) img.px(x, y, RB[0]);
+  // the head-strap over the ring's foot to the bag's two ears, a buckle on the east side
+  rope(img, [[9.5, 32], [10.5, 28.5], [13, 26], [15.5, 25.6]], { w: 2, R: LE, b: 2, lay: 99 }); rope(img, [[15.5, 25.6], [18, 26], [20.5, 28.5], [21.5, 32]], { w: 2, R: LE, b: 3, lay: 99 });
+  for (const [x, y, c] of [[20, 28, BZ[3]], [21, 28, BZ[4]], [20, 30, BZ[2]], [21, 30, BZ[3]], [22, 29, BZ[4]], [19, 29, BZ[2]]]) img.px(x, y, c);
+  // the sack: a rolled hem, a soft belly bulging to a round foot, a leather bottom; creases slanting from the ears
+  for (let y = 32; y <= 46; y++) { const t = (y - 32) / 14, hw = 6.4 + 2.6 * Math.sin(Math.PI * Math.min(1, t * 1.25)) - (y > 44 ? (y - 44) * 1.6 : 0); for (let x = Math.round(15.5 - hw); x < Math.round(15.5 + hw); x++) { const u = (x + 0.5 - (15.5 - hw)) / (2 * hw);
+      let c; if (y === 32) c = u > 0.6 ? RB[3] : RB[2]; else if (y === 33) c = RB[1]; else if (y >= 42) c = y === 42 ? LE[2] : u > 0.7 ? LE[2] : LE[1]; else c = idx(RB, 2 + (u > 0.72 ? 1 : u < 0.2 ? -1 : 0)); img.px(x, y, c); } }
+  for (const [x0, y0, dx] of [[11, 35, 1], [12, 38, 1], [20, 35, -1], [17, 37, -1]]) for (let k = 0; k < 4; k++) over(img, x0 + k * dx, y0 + (k >> 1), RB[1]);
+  for (const [x, y] of [[19, 34], [20, 34], [21, 35]]) over(img, x, y, RB[3]);
   return []; });
 
 export const ITEMS = [

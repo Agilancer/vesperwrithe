@@ -7,9 +7,9 @@
 //  lg_milestone_shrine  ~68x104  one dressed basalt prism on two cyclopean steps: a round-headed niche with a bronze bell on a staple and its pull cord,
 //                                 the mile cut in a tablet (III), the flame horns cut above, a gabled cap; travellers' pebbles and a thorn sprig
 //  lg_brazier_halberds  ~120x84  a guard fire: an iron fire bowl with vents and ring handles on a basalt stub (rim 34, coals, flames), a stand of three
-//                                 halberds blades up and one empty loop, a kettle hat on a peg, a poker, billets stacked end-on
+//                                 halberds blades up and one empty loop, a kettle hat on a peg, a poker, cordwood stacked
 //  lg_toll_bar          ~196x76  a counterweighted toll bar: a cyclopean pier with an iron fork, the bar banded red and black, an iron basket of
-//                                 basalt stones on the short arm with a pull chain, its tip locked in a crutch post, a coffer on a stub
+//                                 basalt stones on the short arm with a pull chain, its tip locked in a crutch post, an open toll box chained on a stub
 //  lg_gibbet_cage       ~96x176  an empty gibbet: a banded post in a cairn, a braced arm, a sheave at its end and one at the post, the chain down to
 //                                 a winch drum with crank and pawl; a strap cage (46) hung with its foot at 90
 //  lg_broken_cart       ~196x72  a supply cart on the switchback: its front wheel shed (leaning on a boulder, two spokes snapped), the bed nosed down
@@ -20,7 +20,7 @@
 //   brazier cradle) | lights (2) wall_brazier (a cresset on a forged bracket), storm_lantern_crook (a horn lantern on a timber crook in a cairn)
 import { mk, lg, Img, Shape, idx, hash, E, Z, FB, ST, DP, LS, I, WD, BK, CP, BL, LF, GR, FL, BZ, HM, RB, BAS, CYC, H, cl, P, hl, vl, rc, over, shift, shade,
   prism, prismRun, cyclo, rockFace, timber, strap, rivet, rod, chain, chainLine, rope, pulley, hook, flameHorns, banner, thorn, scree, halberd, pavise, wheel,
-  sack, spill, coals, stone, incise, tilted, billets, kettleHat, bolt, paviseLean, boltIn, coil } from './_large_kit.mjs';
+  sack, spill, coals, stone, incise, tilted, billets, kettleHat, bolt, paviseLean, boltIn, coil, cordwood } from './_large_kit.mjs';
 
 const Z_LICH = [Z.flesh[1], Z.flesh[2]];    // wind-combed lichen: thin grey-green streaks
 // iron finial in the shape of the mark, forged from flat bar (dark iron, the moon on its right edges)
@@ -144,16 +144,16 @@ const brazier = () => mk(124, 86, (img) => {
     if (j === 0) c = I[u > 0.5 ? 5 : 4]; else if (j === 1) c = I[1]; else if (j === 4 && (x - 62) % 4 === 1 && u > 0.1 && u < 0.9) c = DP[0]; else if (j === 5 && (x - 62) % 4 === 1 && u > 0.12 && u < 0.88) c = (x > 70 && x < 80) ? E.carpet[0] : DP[0]; img.px(x, y, c); } });
   for (const [hx, sd] of [[60, -1], [88, 1]]) { for (const [dx, dy] of [[0, 0], [sd, 1], [sd, 2], [sd, 3], [0, 4], [-sd, 3]]) img.px(hx + dx, FY - 32 + dy, I[sd > 0 ? 4 : 2]); }
   coals(img, 74, FY - 35, 22);
-  // a poker leant on the stub, ash fallen round its foot, billets stacked end-on
+  // a poker leant on the stub, ash fallen round its foot, split cordwood stacked side-on
   rod(img, 92, FY, 86, FY - 30, I, 3, 1); img.px(85, FY - 31, I[4]); img.px(84, FY - 31, I[3]); img.px(84, FY - 30, I[3]);
   for (let i = 58; i < 94; i++) { const t = 2 - Math.round(Math.abs(i - 75) / 12); if (t > 0) for (let j = 0; j < t; j++) img.px(i, FY - j, FB[j === t - 1 ? 2 : 1]); }
-  billets(img, 93, FY + 1, [3, 2, 1], 4);
-  return [[70, FY - 38], [78, FY - 39]];
+  cordwood(img, 94, FY + 1, [[[0, 13], [14, 13]], [[4, 12], [17, 9]], [[8, 12]]], 4);
+  return [[68, FY - 38], [74, FY - 40], [80, FY - 38]];
 });
 
 export const ITEMS = [
   lg('lg_windlass_crossbow', 'A heavy crossbow in an iron yoke on a braced trestle (stock 45 over the road), just spanned: the English windlass on its butt with crank and drum, three cords to the claw on the string, the trigger lever, a bolt in the groove, a box of red-fletched bolts beside it', 'floor', crossbow),
   lg('lg_milestone_shrine', 'A milestone shrine: one dressed basalt prism on two cyclopean steps, a round-headed niche with a small bronze bell on a staple and its pull cord, the mile cut in a sunk tablet (III), a gabled cap with the flame horns cut in it; travellers pebbles and a thorn sprig on the step', 'floor', milestone),
-  lg('lg_brazier_halberds', 'A guard fire by the halberd stand: a forged fire bowl with draught vents and drop-ring handles on a basalt stub (rim 34 over the road, coals), three halberds blades up and an empty loop, a kettle hat on a peg, a poker, billets stacked end-on (flames)', 'floor', brazier),
+  lg('lg_brazier_halberds', 'A guard fire by the halberd stand: a forged fire bowl with draught vents and drop-ring handles on a basalt stub (rim 34 over the road, coals), three halberds blades up and an empty loop, a kettle hat on a peg, a poker, split cordwood stacked end-on (flames)', 'floor', brazier),
   lg('lg_pavise_rack', 'A pavise rack: a timber frame on cyclopean footing stones with iron flame-horn finials, four tall blood-red pavises (one black with red horns, one shot through with a bolt) leaning on its rail, a fifth stood edge-on on its prop leg', 'floor', pavRack),
 ];

@@ -38,10 +38,14 @@ const tollBar = () => mk(198, 80, (img) => {
   for (const x of [96, 116]) { const y = Math.round(yOf(x)) + 2; img.px(x, y, I[3]); img.px(x, y + 1, I[4]); img.px(x - 1, y + 2, I[2]); img.px(x + 1, y + 2, I[3]); }
   const sy0 = Math.round(yOf(106)) + 5; for (let y = sy0; y < sy0 + 12; y++) for (let x = 92; x < 121; x++) { const e = y === sy0 || x === 92 || x === 120 || y === sy0 + 11; img.px(x, y, e ? (y === sy0 ? WD[4] : x === 120 ? WD[3] : WD[1]) : CP[x > 116 ? 3 : 2]); }
   flameHorns(img, 106, sy0 + 9, 7, (x, y) => img.px(x, y, DP[0]));
-  // the keeper's coffer on a basalt stub by the pier: iron-banded, a coin slot, a hasp
+  // the keeper's toll box on a basalt stub by the pier, standing open (its lid thrown back on its hinges, the box empty) and chained to the
+  // stub by a staple, so it reads as an iron-bound box left open and never as a chest to be opened
   prism(img, 50, FY - 17, 15, 18, { seed: 17, joints: [], top: 'flat', foot: false });
-  rc(img, 49, FY - 27, 17, 10, I[2]); hl(img, 49, FY - 27, 17, I[4]); hl(img, 49, FY - 26, 17, I[3]); vl(img, 65, FY - 26, 9, I[3]); vl(img, 49, FY - 26, 9, I[1]);
-  for (const x of [52, 61]) vl(img, x, FY - 26, 9, I[3]); hl(img, 54, FY - 25, 5, DP[0]); rc(img, 56, FY - 22, 3, 3, I[4]); img.px(57, FY - 21, DP[0]);
+  rc(img, 51, FY - 24, 13, 7, I[2]); hl(img, 51, FY - 24, 13, DP[0]); hl(img, 52, FY - 23, 11, I[1]); vl(img, 63, FY - 23, 6, I[3]); vl(img, 51, FY - 23, 6, I[1]);
+  for (const x of [54, 60]) vl(img, x, FY - 23, 6, I[3]); hl(img, 51, FY - 18, 13, I[1]);
+  for (let j = 0; j < 9; j++) { const x = 51 - Math.round(j * 0.45), y = FY - 25 - j; img.px(x, y, I[2]); img.px(x + 1, y, I[3]); img.px(x + 2, y, j > 6 ? I[4] : I[3]); if (j % 4 === 1) img.px(x + 1, y, I[4]); }
+  img.px(51, FY - 24, I[4]); img.px(52, FY - 24, I[3]);
+  for (let j = 0; j < 3; j++) { img.px(64 + (j & 1), FY - 20 + j * 2, I[3]); img.px(64 + (j & 1), FY - 19 + j * 2, I[2]); } img.px(64, FY - 14, I[4]); img.px(65, FY - 14, I[3]);
   scree(img, 10, FY + 1, 40, 3, { seed: 12, cs: 4 });
 });
 
@@ -115,7 +119,7 @@ const cart = () => mk(200, 74, (img) => {
 });
 
 export const ITEMS = [
-  lg('lg_toll_bar', 'A counterweighted toll bar: a battered cyclopean pier with an iron fork and the pivot pin, the bar banded blood red and black, an iron basket of basalt stones on the short arm and a pull chain, its tip locked in an iron crutch on a post, a red toll board hung from it, the keeper\'s coffer on a basalt stub', 'floor', tollBar),
+  lg('lg_toll_bar', 'A counterweighted toll bar: a battered cyclopean pier with an iron fork and the pivot pin, the bar banded blood red and black, an iron basket of basalt stones on the short arm and a pull chain, its tip locked in an iron crutch on a post, a red toll board hung from it, the keeper\'s toll box standing open and chained on a basalt stub', 'floor', tollBar),
   lg('lg_gibbet_cage', 'An empty gibbet: a banded post in a cairn with a braced arm, a sheave at the arm\'s end and one by the post, the chain run down to a winch drum with its crank and pawl, Velscour\'s red notice nailed up, a strap cage hung with its foot 90 over the road', 'floor', gibbet),
   lg('lg_broken_cart', 'A broken supply cart on the switchback: the front wheel shed and stood against a boulder (two spokes snapped), the bed nosed down onto the axle stump, sacks slid out (one split and spilling), a lashed cask, a bundle of red-fletched bolts, the shaft on the road, the rear wheel chocked', 'floor', cart),
 ];

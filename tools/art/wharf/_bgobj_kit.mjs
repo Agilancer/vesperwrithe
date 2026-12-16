@@ -119,7 +119,7 @@ export function block(T, cx, y, s = 8, o = {}) { const w = Math.round(s * 0.75);
 export function weed(T, x0, x1, y, len = 8, o = {}) { const sd = o.seed ?? 4, dens = o.dens ?? 0.55;
   for (let x = x0; x < x1; x++) { if (pn(x, 4, sd) < 1 - dens) continue; const L = Math.round(2 + (len - 2) * pn(x, 8, sd + 1) * (0.6 + 0.4 * hash(x, 0, sd))); const R = hash(x >> 1, 1, sd) > 0.45 ? Lf : Sl, b = R === Lf ? 2.4 : 1.4;
     for (let j = 0; j < L; j++) { const xx = x + (j > 4 && hash(x, 3, sd) > 0.6 ? 1 : 0); if (!T.a(xx, y + j) && !o.free) continue; T.px(xx, y + j, at(R, b - (j > L * 0.6 ? 1 : 0) + (j === 0 ? 0.5 : 0))); }
-    if (L > 6 && hash(x, 5, sd) > 0.75) { T.px(x, y + L - 2, Sl[2]); T.px(x + 1, y + L - 2, Sl[1]); } } }
+    if (L > 6 && hash(x, 5, sd) > 0.75 && (o.free || (T.a(x, y + L - 2) && T.a(x + 1, y + L - 2)))) { T.px(x, y + L - 2, Sl[2]); T.px(x + 1, y + L - 2, Sl[1]); } } }
 // barnacles: 2..4 px clusters (a lit cap and a dark mouth) set only in the joints, laps and checks of what is painted (a pixel darker than its neighbours
 // across), thicker near the tide line at y0 and thinning downward; the faces between stay clean
 const LUM = (c) => (c >>> 24) ? 0.3 * (c & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * ((c >> 16) & 255) : 999;
