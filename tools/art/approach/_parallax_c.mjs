@@ -4,17 +4,22 @@ import * as P from './_parallax_kit.mjs';
 const { W, strip, mist, castle, castleLights, cyclo, coping, pole, banner, coals, pn, fb, wrapd, hash, at, lit, Dp, St, Cd, Cp, BS, CY, Ir, Bk, Wd, Wt, Br, vnoise } = P;
 import { milestone, steps, lwin } from './_parallax_b.mjs';
 
-// votive rags tied on a thorn bush: small blood-red tatters (2 x 3 clusters) hung on its branches
-const rags = (B, pts) => { for (const [x, y, k] of pts) { B.rect(x, y, 2, 3 + (k & 1), at(Cp, 2 - (k % 3) * 0.5)); B.px(x + 2, y + 1, at(Cp, 1)); B.px(x, y - 1, Bk[1]); } };
+// votive rags tied on a thorn: strips 1..2 px wide and 6..10 long streaming downwind (left), waving, from a knot on the branch
+export const rags = (B, pts) => { for (const [x, y, k] of pts) { const len = 6 + ((k * 3 + x) % 5), ph = (k + x) % 3; for (let i = 0; i < len; i++) { const yy = y + Math.round(Math.sin(i / 2.2 + ph) * 0.9 + i * 0.18); B.px(x - i, yy, at(Cp, 1.9 - (k % 3) * 0.3 - (i > len - 3 ? 0.5 : 0))); if (i < len * 0.5 && k % 2 === 0) B.px(x - i, yy + 1, at(Cp, 1.1)); } B.px(x + 1, y, Bk[1]); } };
 
-// the gabled NICHE SHRINE (54 x 80 on its foot f): rock-faced body, a flat gable of slab courses, the round-headed niche with a horn lantern in it, the bell cote on the
-// gable with its bell (the castle's device). Shared with the bgobj (one landmark, one design).
-export function nicheShrine(B, ax, f) { const aw = 54, at0 = f - 78, ter = f + 5; P.rockface(B, ax - aw / 2, at0, ax + aw / 2, ter - 5, { seed: 61, ch: 14, bw: 20, t: 2.4, ref: ter - 5 });
-    B.poly([[ax - aw / 2 - 5, at0 + 1], [ax, at0 - 22], [ax + aw / 2 + 5, at0 + 1]], (x, y) => at(CY, (x > ax ? 3.2 : 2.1) + (((at0 - y) % 6) === 0 ? -0.8 : 0))); for (let k = 0; k < 23; k++) { B.px(Math.round(ax - aw / 2 - 5 + k * (aw / 2 + 5) / 23), at0 - k + 1, at(CY, 4)); B.px(Math.round(ax + aw / 2 + 5 - k * (aw / 2 + 5) / 23), at0 - k + 1, at(CY, 4.6)); }
-    const nx = ax, ny = ter - 5 - 16; for (let y = ny - 40; y < ny; y++) for (let x = nx - 11; x < nx + 11; x++) { const dy = ny - 30 - y; if (dy > 0 && Math.hypot(x + 0.5 - nx, dy) > 11) continue; B.px(x, y, at(Dp, 0.6 + (y - ny + 40) / 40 * 0.8)); }
-    P.mono(B, nx - 14, ny, nx + 14, ny + 4, { R: CY, t: 2.8, seed: 62 }); P.lantern(B, nx, ny - 24, { w: 9, h: 12, lit: 2.6 }); B.L.push((T) => { T.rect(nx - 3, ny - 19, 2, 5, Wd[3]); T.rect(nx + 1, ny - 19, 2, 5, Wd[2]); });
-    P.mono(B, ax - 9, at0 - 50, ax - 5, at0 - 16, { R: CY, t: 2.3, seed: 63 }); P.mono(B, ax + 5, at0 - 50, ax + 9, at0 - 18, { R: CY, t: 2.9, seed: 64 }); P.mono(B, ax - 12, at0 - 56, ax + 12, at0 - 50, { R: CY, t: 2.8, seed: 65 }); B.poly([[ax - 12, at0 - 56], [ax, at0 - 64], [ax + 12, at0 - 56]], (x) => at(CY, x > ax ? 3.4 : 2.2));
-    B.hline(ax - 5, ax + 4, at0 - 49, Bk[2]); P.bell(B, ax, at0 - 48, 14, { dull: 0.6 }); B.vline(ax, at0 - 34, at0 - 30, Ir[2]); }
+// the gabled NICHE SHRINE (54 x 80 on its foot f): black rock-faced gate-stone on a cyclopean socle, a flat gable end with its verge; an open ARCHED NICHE 28 x 40
+// (a voussoir head) with the shrine's icon in it (the flame horns on a red ground in a bronze frame, a bronze bell over it), a sill; the bell cote on the gable
+// with its bell (the castle's device). Shared with the bgobj (one landmark, one design).
+export function nicheShrine(B, ax, f) { const aw = 54, at0 = f - 78; P.rockface(B, ax - aw / 2, at0, ax + aw / 2, f - 14, { seed: 61, bw: 22, t: 2.3, ref: f - 14 }); cyclo(B, ax - aw / 2, f - 14, ax + aw / 2, f, { sz: 16, szy: 10, seed: 60, base: 2.1, ref: f });
+  P.gable(B, ax - aw / 2 - 5, ax + aw / 2 + 5, at0 + 1, 22, { t: 2.0 });
+  const ny = f - 12, nt = ny - 40; for (let y = nt - 4; y < ny; y++) for (let x = ax - 18; x < ax + 18; x++) { const dy = nt + 14 - y, r = dy > 0 ? Math.hypot(x + 0.5 - ax, dy) : Math.abs(x + 0.5 - ax);   // the niche: a round head of voussoirs
+      if (r < 14) B.px(x, y, at(Dp, 0.5 + (y - nt) / 40 * 0.9 + (x > ax + 9 ? -0.3 : 0))); else if (r < 18 && dy > -1) { const a = Math.atan2(dy, x + 0.5 - ax), k = Math.floor(a / Math.PI * 7), ka = a / Math.PI * 7 - k; B.px(x, y, ka < 0.12 || r < 15 ? Dp[0] : at(CY, 2.6 + (x > ax ? 0.8 : 0) + (r > 16.8 ? 0.8 : 0))); } }
+  // the icon: a bronze-framed panel, a red ground, the flame horns in black; a little bronze bell hung over it in the niche's head
+  const ix = ax - 7, iy = ny - 26; B.rect(ix, iy, 14, 18, at(P.Br, 1.6)); B.rect(ix + 1, iy + 1, 12, 16, at(P.Br, 2.6)); B.rect(ix + 2, iy + 2, 10, 14, at(Cp, 1.4)); B.vline(ix + 13, iy, iy + 17, at(P.Br, 3.4)); P.horns(B, ax, iy + 5, 0, Dp[0]);
+  B.vline(ax, nt - 2, nt + 3, Ir[2]); P.bell(B, ax, nt + 3, 8, { dull: 0.6 });
+  P.mono(B, ax - 16, ny, ax + 16, ny + 4, { R: CY, t: 2.8, seed: 62 });
+  P.mono(B, ax - 9, at0 - 50, ax - 5, at0 - 16, { R: CY, t: 2.3, seed: 63 }); P.mono(B, ax + 5, at0 - 50, ax + 9, at0 - 18, { R: CY, t: 2.9, seed: 64 }); P.mono(B, ax - 12, at0 - 56, ax + 12, at0 - 50, { R: CY, t: 2.8, seed: 65 }); P.gable(B, ax - 13, ax + 13, at0 - 55, 9, { t: 2.0, verge: 2 });
+  B.hline(ax - 5, ax + 4, at0 - 49, Bk[2]); P.bell(B, ax, at0 - 48, 14, { dull: 0.6 }); B.vline(ax, at0 - 34, at0 - 30, Ir[2]); }
 
 // 9: wayside bell-shrines on a terrace above the road: a gabled niche with a horn lantern in it and a BELL in the cote on its gable; a pillar shrine with a bell under its
 // little roof; a cairn with a bell on a crook; thorn hung with votive rags; steps up to the terrace; the castle far over the crag
@@ -27,8 +32,8 @@ export const shrineTerrace = strip(200, { top: 0.5, bot: 3.9, stars: 12, starsY:
     // A: the gabled niche shrine (54 x 80), its bell cote on the gable
     nicheShrine(B, 76, ter - 5);
     // B: the pillar shrine: a square pillar 16 wide, a little gabled roof over a bell on a bracket
-    const bx = 268; P.rockface(B, bx - 8, ter - 5 - 96, bx + 8, ter - 5, { seed: 66, ch: 12, bw: 16, t: 2.5, ref: ter - 5 }); P.mono(B, bx - 12, ter - 9, bx + 12, ter - 5, { R: CY, t: 2.6 });
-    P.mono(B, bx - 13, ter - 5 - 100, bx + 13, ter - 5 - 96, { R: CY, t: 2.9, seed: 67 }); B.poly([[bx - 15, ter - 105], [bx, ter - 120], [bx + 15, ter - 105]], (x) => at(CY, x > bx ? 3.4 : 2.2));
+    const bx = 268; P.rockface(B, bx - 8, ter - 5 - 96, bx + 8, ter - 5, { seed: 66, bw: 16, t: 2.4, ref: ter - 5 }); P.mono(B, bx - 12, ter - 9, bx + 12, ter - 5, { R: CY, t: 2.6 });
+    P.mono(B, bx - 13, ter - 5 - 100, bx + 13, ter - 5 - 96, { R: CY, t: 2.9, seed: 67 }); P.gable(B, bx - 15, bx + 15, ter - 104, 15, { t: 2.0, verge: 2 });
     B.rect(bx - 6, ter - 96, 12, 18, Dp[0]); B.hline(bx - 6, bx + 5, ter - 96, Bk[2]); P.bell(B, bx, ter - 95, 12, { dull: 0.6 }); P.horns(B, bx, ter - 66, 1, Dp[0], at(CY, 3.6));
     // C: the cairn with a bell on a crook, and votive rags on the thorn beside it
     for (let i = 0; i < 26; i++) { const r = 5 + hash(i, 1, 7) * 5, cx2 = 404 + (hash(i, 2, 7) - 0.5) * (40 - i * 1.2), cy2 = ter - 6 - r - Math.floor(i / 5) * 6; P.mono(B, Math.round(cx2 - r), Math.round(cy2 - r * 0.7), Math.round(cx2 + r), Math.round(cy2 + r * 0.7), { R: CY, t: 2.1 + hash(i, 3, 7) * 0.8, seed: i }); }
@@ -66,7 +71,7 @@ export const gullyBridge = strip(224, { top: 0.4, bot: 3.8, stars: 14, starsY: 2
 export const quarryBench = strip(208, { top: 0.5, bot: 3.9, stars: 12, starsY: 24 }, (ctx, H, T) => {
   P.stormHead(T, 120, 88, 70, 70, { seed: 33, base: 0.3, shear: -22 });   ctx.layer(0.48, (B) => P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => 66 + Math.round(20 * pn(x, 64, 21) + 8 * pn(x, 16, 22)), step: 12, cleft: false, t: -0.5, tiers: [110] }], H, { seed: 81, w: [8, 12], jmin: 6, jmax: 16 }));
   const yb = H - 6, benches = [[-60, 40, 88], [40, 110, 108], [110, 176, 128], [176, 330, 168], [330, 392, 138], [392, 452, 112]];
-  ctx.layer(0.24, (B) => { const face = (x0, x1, top, sd) => { for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const n = vnoise(x / 9, y / 7, sd), n2 = vnoise(x / 3, y / 14, sd + 1); let v = 2.6 + (n > 0.66 ? 0.6 : n < 0.3 ? -0.6 : 0) + (n2 > 0.78 ? -0.7 : 0) + (x >= x1 - 2 ? 1 : 0) + (x === x0 ? -1 : 0); if (((y - top) % 26) === 25 && hash(x >> 4, y, sd) > 0.3) v = 0; B.px(x, y, at(BS, v)); }
+  ctx.layer(0.24, (B) => { const face = (x0, x1, top, sd) => { for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const pl = pn(x, 64, sd, (y - top) >> 5); let v = 2.6 + (pl > 0.66 ? 0.5 : pl < 0.33 ? -0.5 : 0) + (x >= x1 - 2 ? 1 : 0) + (x === x0 ? -1 : 0); if (((y - top) % 26) === 25 && hash(x >> 4, y, sd) > 0.3) v = 0; B.px(x, y, at(BS, v)); }
         for (let x = x0 + 4; x < x1 - 4; x += 7) { B.rect(x, top + 1, 2, 7, Dp[0]); B.px(x + 2, top + 1, at(BS, 4)); B.vline(x + 2, top + 2, top + 7, at(BS, 3.4)); } for (let x = x0; x < x1; x++) { B.px(x, top, St[4]); B.px(x, top + 1, at(BS, 4.4)); } };
     for (const [x0, x1, top] of benches) face(x0, x1, top, x0 + 3); for (const [x0, x1, top] of benches) { B.vline(x0, top, yb, Dp[0]); }
     const block = (x, w, h, sd) => { const top = benches.find(([a, b]) => x >= a && x < b)[2]; P.rockface(B, x, top - h, x + w, top, { seed: sd, ch: h, bw: w + 2, t: 2.5, ref: top, m: 2 }); };

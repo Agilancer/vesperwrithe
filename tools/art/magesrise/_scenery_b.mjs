@@ -5,54 +5,56 @@ import { mk, item, Shape, render, box, cyl, flat, block, stoneSh, streaks, footG
 
 // ---------------------------------------------------------------- 9 crystal breaking out of rock
 const crystalOutcrop = () => mk(52, 42, (img) => {
-  rock(img, 3, 41, 46, 19, RK, 3, { cs: 6, seed: 5, prof: (u) => Math.pow(Math.sin(u * Math.PI), 0.6) * (0.75 + 0.25 * Math.sin(u * 7)) });
-  // prisms from the rock's cracks: the big violet spar leaning to the moon, a violet one to the west, two blue to the east, a small one low
-  prism(img, 14, 33, -Math.PI / 2 - 0.55, 15, 5, CRV, 3, { veil: true, seed: 2 });
-  prism(img, 24, 34, -Math.PI / 2 + 0.12, 27, 8, CRV, 3, { veil: true, seed: 3, tip: 7 });
-  prism(img, 31, 33, -Math.PI / 2 + 0.62, 16, 6, CRB, 2, { seed: 4 });
-  prism(img, 38, 35, -Math.PI / 2 + 1.0, 9, 4, CRB, 2, { seed: 5 });
-  prism(img, 8, 37, -Math.PI / 2 - 1.05, 7, 4, CRV, 2, { seed: 6 });
-  // rock lumps in front of the roots, so they break out of it rather than stand on it
-  for (const [x, w, h, s] of [[19, 11, 5, 7], [29, 7, 4, 8], [10, 6, 4, 9], [35, 6, 3, 10]]) rock(img, x, 38, w, h, RK, 3, { cs: 4, seed: s, prof: (u) => Math.sin(u * Math.PI) });
+  // the boss of Rise rock, split down its east shoulder; the crystal breaks out of the split and the flanks, it does not sit on top
+  prism(img, 29, 30, -Math.PI / 2 + 0.38, 25, 8, CRV, 3, { veil: true, seed: 3, tip: 7 });
+  prism(img, 36, 31, -Math.PI / 2 + 0.9, 13, 5, CRB, 2, { seed: 4 });
+  rock(img, 2, 41, 30, 27, RK, 3, { cs: 7, seed: 5, prof: (u) => Math.pow(Math.sin(Math.min(1, u * 1.05) * Math.PI * 0.62 + 0.25), 1.2) });
+  rock(img, 27, 41, 22, 15, RK, 2, { cs: 6, seed: 8, prof: (u) => Math.pow(Math.sin(u * Math.PI), 0.8) * (u < 0.5 ? 1 : 0.9) });
+  // the split: a dark wedge down the boss with crystal teeth in it
+  for (let y = 16; y < 34; y++) { const x = Math.round(25 + (y - 16) * 0.28); img.px(x, y, DP[0]); img.px(x + 1, y, DP[1]); }
+  prism(img, 25.5, 26, -Math.PI / 2 + 0.15, 9, 4, CRV, 3, { seed: 7 });
+  prism(img, 9, 30, -Math.PI / 2 - 0.85, 9, 4, CRV, 2, { seed: 6 });
+  prism(img, 44, 35, -Math.PI / 2 + 1.15, 6, 3, CRB, 2, { seed: 8 });
   // the ward glow sits in the big spar's heart: a step's lift up its middle, nothing outside it
-  for (let y = 14; y < 28; y++) for (let x = 22; x < 31; x++) { if (img.get(x, y) === GV[2] && H(x >> 1, y >> 2, 3) > 0.45) img.px(x, y, GV[3]); }
-  footGrime(img, 5, 46, 41, 2, 3, 0.4);
+  for (let y = 8; y < 26; y++) for (let x = 26; x < 40; x++) { if (img.get(x, y) === GV[2] && H(x >> 1, y >> 2, 3) > 0.5) img.px(x, y, GV[3]); }
+  footGrime(img, 3, 48, 41, 2, 3, 0.4);
 });
 
 // ---------------------------------------------------------------- 10 quarried spar on a sledge
-const crystalSledge = () => mk(72, 24, (img) => {
+const crystalSledge = () => mk(72, 26, (img) => {
   // the oak runner, its nose curled up to the east with the hauling eye; three bearers across it
-  timber(img, 3, 19, 54, 4, OAK, 3, { seed: 3 });
-  for (let k = 0; k < 7; k++) { const x = 57 + k, y = 19 - Math.round(k * k * 0.18); for (let j = 0; j < 4; j++) img.px(x, y + j, idx(OAK, 3 + (j === 0 ? 2 : j === 3 ? -1 : 0) + (k > 4 ? 1 : 0))); }
-  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 1], [2, 1], [-1, 2], [2, 2], [0, 3], [1, 3]]) img.px(62 + dx, 9 + dy, IR[dx > 0 ? 4 : 2]);
-  for (const x of [8, 28, 48]) timber(img, x, 15, 6, 4, OAK, 2, { vert: true, seed: x });
-  // the spar: six-sided, its broken root to the west, its natural termination to the east
-  prism(img, 4, 10.5, 0, 55, 10, CRV, 3, { free: true, tip: 8, veil: true, seed: 11 });
-  for (let y = 6; y < 16; y++) for (let x = 4; x < 6; x++) if (img.a(x, y)) img.px(x, y, y < 9 ? GV[3] : GV[1]);   // the snapped face at the root
-  // two lashings round it to the bearers, the knot on top; the hauling rope from the eye, run down and coiled
-  for (const x of [12, 33]) { for (let y = 5; y < 18; y++) { if (!img.a(x, y) && y < 15) continue; img.px(x, y, RB[(y + x) % 3 === 0 ? 1 : 2]); img.px(x + 1, y, RB[(y + x) % 3 === 0 ? 2 : 3]); } img.px(x - 1, 5, RB[2]); img.px(x + 2, 5, RB[3]); }
-  for (let k = 0; k <= 8; k++) { const x = 64 + Math.round(k * 0.5), y = 11 + k; img.px(x, y, RB[2]); img.px(x + 1, y, RB[3]); }
-  for (let r = 0; r < 3; r++) for (let x = 61 + r; x < 71 - r; x++) { const y = 22 - r; img.px(x, y, RB[1 + ((x + r) % 3 === 0 ? 0 : 1) + (r === 2 ? 1 : 0)]); }
+  timber(img, 3, 21, 54, 4, OAK, 3, { seed: 3 });
+  for (let k = 0; k < 7; k++) { const x = 57 + k, y = 21 - Math.round(k * k * 0.18); for (let j = 0; j < 4; j++) img.px(x, y + j, idx(OAK, 3 + (j === 0 ? 2 : j === 3 ? -1 : 0) + (k > 4 ? 1 : 0))); }
+  for (const [dx, dy] of [[0, 0], [1, 0], [-1, 1], [2, 1], [-1, 2], [2, 2], [0, 3], [1, 3]]) img.px(62 + dx, 11 + dy, IR[dx > 0 ? 4 : 2]);
+  for (const x of [10, 30, 48]) timber(img, x, 17, 6, 4, OAK, 2, { vert: true, seed: x });
+  // the spar: zoned like the Rise's crystal (ice-blue at the root, violet toward the point), a lump of its host rock still on the root
+  prism(img, 8, 10.5, -0.06, 48, 11, CRB, 3, { free: true, tip: 9, veil: true, seed: 11 });
+  for (let y = 0; y < 26; y++) for (let x = 26; x < 60; x++) { const c = img.get(x, y), i = CRB.indexOf(c); if (i > 0 && H((x + 3 * y) >> 3, 1, 4) < (x - 26) / 22) img.px(x, y, idx(CRV, i + 1)); }
+  for (let y = 0; y < 26; y++) for (let x = 6; x < 58; x++) { const c = img.get(x, y); if (CRB.includes(c) || CRV.includes(c)) { if (((x - y * 3) % 13 + 13) % 13 === 0 && x > 14 && x < 50) img.px(x, y, dn(c, 1)); } }   // growth lines across it
+  rock(img, 3, 18, 11, 14, RK, 3, { cs: 4, seed: 12, prof: (u) => 0.6 + 0.4 * Math.sin(u * Math.PI) });
+  // two lashings round it to the bearers; the hauling rope from the eye, run down and coiled
+  for (const x of [17, 37]) { for (let y = 3; y < 20; y++) { if (!img.a(x, y) && y < 17) continue; img.px(x, y, RB[(y + x) % 3 === 0 ? 1 : 2]); img.px(x + 1, y, RB[(y + x) % 3 === 0 ? 2 : 3]); } }
+  for (let k = 0; k <= 8; k++) { const x = 64 + Math.round(k * 0.5), y = 13 + k; img.px(x, y, RB[2]); img.px(x + 1, y, RB[3]); }
+  for (let r = 0; r < 3; r++) for (let x = 61 + r; x < 71 - r; x++) { const y = 24 - r; img.px(x, y, RB[1 + ((x + r) % 3 === 0 ? 0 : 1) + (r === 2 ? 1 : 0)]); }
 });
 
 // ---------------------------------------------------------------- 11 split geode on chocks
 const geodeHalf = () => mk(38, 36, (img) => {
   const cx = 19, cy = 16.5, R = 15.5;
   const rr = (a) => R - 0.9 * (H(Math.floor((a + Math.PI) * 4), 1, 7) > 0.5 ? 1 : 0) - (Math.sin(a * 3 + 1) * 0.6);
-  // the rind, then agate bands, then a hollow of crystal teeth
-  for (let y = 0; y < 36; y++) for (let x = 0; x < 38; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), Ro = rr(a); if (d >= Ro) continue;
+  const hol = (a) => 8.6 + Math.sin(a * 2 + 0.7) * 1.4 + Math.sin(a * 5) * 0.6;              // the hollow is not a circle
+  // the druse: small crystal faces packed in the hollow, each lit by which way it faces; the hollow lit on its lower west wall
+  const cs = 2.6, cell = (px, py) => { const gx = Math.floor(px / cs), gy = Math.floor(py / cs); let d1 = 9, d2 = 9, k = 0; for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const X = gx + a, Y = gy + c, ox = (X + H(X, Y, 31)) * cs, oy = (Y + H(X, Y, 32)) * cs, d = Math.hypot(px - ox, py - oy); if (d < d1) { d2 = d1; d1 = d; k = H(X, Y, 33); } else if (d < d2) d2 = d; } return { d1, d2, k }; };
+  for (let y = 0; y < 36; y++) for (let x = 0; x < 38; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), Ro = rr(a), Hd = hol(a); if (d >= Ro) continue;
     const l = (dx * 0.6 - dy * 0.8) / Math.max(0.5, d); let c;
     if (d > Ro - 3) c = idx(RK, 3 + (l > 0.4 ? 2 : l > 0 ? 1 : l < -0.5 ? -1 : 0) + (H(x >> 1, y >> 1, 3) > 0.8 ? -1 : 0));              // the rough rind, lit on its upper right
-    else if (d > Ro - 4) c = PL[3];
-    else if (d > Ro - 5) c = IC[2];
-    else if (d > Ro - 6.2) c = PL[4];
-    else if (d > Ro - 7.2) c = GV[1];
-    else if (d > 6.5) c = idx(CRV, 2 + (l < -0.3 ? 1 : l > 0.4 ? -1 : 0));                                  // the crystal lining: the hollow is lit on its lower west wall
-    else c = l < -0.2 && d > 3.5 ? GV[1] : DP[1];                                                           // the deep of the hollow
+    else if (d > Hd + 3.2) { const band = Math.floor((d - Hd - 3.2) * 1.4 + Math.sin(a * 4) * 0.5) % 3; c = [PL[3], IC[2], PL[4]][(band + 3) % 3]; }   // agate bands, wavy
+    else if (d > Hd + 2) c = GV[1];
+    else if (d > Hd - 4.5 || d > 3) { const v = cell(x + 50, y + 50), wall = -l; let t = 2 + (v.k > 0.66 ? 1 : v.k < 0.25 ? -1 : 0) + (wall > 0.3 ? 1 : wall < -0.4 ? -1 : 0); if (v.d2 - v.d1 < 0.5) t -= 1; c = idx(CRV, t + 1); }
+    else c = DP[1];
     img.px(x, y, c); }
-  // teeth: short prisms from the lining toward the hollow's heart, lit where the hollow takes the moon (lower west)
-  for (let k = 0; k < 11; k++) { const a = (k / 11) * Math.PI * 2 + 0.3, r0 = 8.4, x = cx + Math.cos(a) * r0, y = cy + Math.sin(a) * r0, lw = Math.cos(a) * 0.6 - Math.sin(a) * 0.8;
-    prism(img, x, y, a + Math.PI + (H(k, 2, 5) - 0.5) * 0.4, 3 + Math.round(H(k, 3, 5) * 2.5), 3, CRV, lw < -0.2 ? 4 : 3, { free: true, tip: 2 }); }
+  // a few crystal points standing proud on the lit lower wall
+  for (const [x, y, a] of [[13, 21, -0.9], [16, 24, -1.3], [21, 24, -1.9], [12, 17, -0.3]]) prism(img, x, y, a, 3, 2, CRV, 4, { free: true, tip: 1 });
   // the cut face's rim is ground flat: the bands catch the moon on the upper right
   for (let y = 0; y < 36; y++) for (let x = 0; x < 38; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (d > rr(a) - 4 && d < rr(a) - 3 && dx * 0.6 - dy * 0.8 > 5) img.px(x, y, PL[5]); }
   // two oak chocks under it

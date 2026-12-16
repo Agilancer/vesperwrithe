@@ -111,6 +111,16 @@ export function corbels(T, x0, x1, y, o = {}) { const p = o.p ?? 8, h = o.h ?? 7
   for (let x = x0; x < x1; x++) { const k = pmod(x - x0 - 2, p), sh = cx !== undefined ? drumShade((x + 0.5 - cx) / r) : 0;
     for (let j = 0; j < h; j++) { const wdt = j < h * 0.45 ? 4 : j < h * 0.8 ? 3 : 2; if (k < wdt) T.px(x, y + j, at(R, b + sh + (k === wdt - 1 ? 0.7 : k === 0 ? -0.6 : 0) + (j === h - 1 ? -0.6 : 0))); else { const c = T.get(x, y + j); T.px(x, y + j, c >>> 24 ? lit(c, -1.5) : Dp[1]); } } } }
 
+// ---- stains with a cause ---------------------------------------------------------------------------------------------------------------------------------------------
+// rain run-off from under an overhang at y (a coping, a sill, a string course): streaks a step darker, 1..2 px wide, tapering, longest under the drips
+export function streaks(T, x0, x1, y, len = 18, o = {}) { const sd = o.seed ?? 5, dens = o.dens ?? 0.3;
+  for (let x = x0; x < x1; x++) { const v = pn(x, 8, sd), L = Math.round(len * (0.3 + 0.7 * pn(x, 32, sd + 1)) * (v > 1 - dens ? 1 : 0)); if (L < 3) continue;
+    for (let j = 0; j < L; j++) { if (j > L * 0.6 && ((x + j) & 1)) continue; const c = T.get(x, y + j); if (c >>> 24) T.px(x, y + j, lit(c, j < L * 0.7 ? -1 : -0.6)); } } }
+// rising damp at the foot of a wall: a band a step darker with a ragged, tide-like top
+export function damp(T, x0, x1, yb, h = 10, o = {}) { const sd = o.seed ?? 7; for (let x = x0; x < x1; x++) { const top = yb - Math.round(h * (0.5 + 0.5 * pn(x, 16, sd))); for (let y = top; y < yb; y++) { const c = T.get(x, y); if (c >>> 24) T.px(x, y, lit(c, y === top ? -0.6 : -1)); } } }
+// a ward-burn: where a ward was struck, the stone round a glyph is seared a step darker in a ragged ring, the glyph itself still holding its glow
+export function seared(T, cx, cy, r = 8, o = {}) { const sd = o.seed ?? 3; for (let y = Math.floor(cy - r - 2); y <= cy + r + 2; y++) for (let x = Math.floor(cx - r - 2); x <= cx + r + 2; x++) { const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.15) / (r * (0.8 + 0.4 * vnoise(x / 3, y / 3, sd))); if (d > 1) continue; const c = T.get(x, y); if (c >>> 24 && WH.has(c) && WH.get(c)[0] !== Gv) T.px(x, y, lit(c, d < 0.55 ? -2 : -1)); } }
+
 // ---- arches ------------------------------------------------------------------------------------------------------------------------------------------------------------
 // the POINTED HORSESHOE arch of the Rise: two arcs of radius r meet over an opening w wide; their centres lie hs below the springing ys, so the curve swells past
 // the jambs (the horseshoe) before the jambs step in by `inset`. inside(x, y) tests the opening; o.yb closes it at the foot.
@@ -122,15 +132,24 @@ export function archShape(cx, ys, w, o = {}) { const r = o.r ?? w * 0.9, d = r -
   return { r, d, yc, apex, jw, inside, cx, w, ys }; }
 // the voussoir ring round an arch: thickness t, blocks by angle from their own centre, alternating pale and dark (the ablaq), a keystone at the apex cut with a rune;
 // o.pale / o.dark = [R, b]; returns the shape
-export function voussoirs(T, cx, ys, w, o = {}) { const A = archShape(cx, ys, w, o), t = o.t ?? Math.max(6, Math.round(w * 0.2)), n = o.n ?? 15, pale = o.pale ?? ABLAQ.pale, dark = o.dark ?? ABLAQ.dark, keyW = o.keyW ?? Math.max(5, Math.round(t * 0.8));
-  const ro = A.r + t, full = Math.atan2(Math.sqrt(A.r * A.r - A.d * A.d), A.d), x0 = Math.floor(cx - w / 2 - t - 2), x1 = Math.ceil(cx + w / 2 + t + 2), y0 = Math.floor(A.apex - t - 3);
-  for (let y = y0; y < A.yc; y++) for (let x = x0; x < x1; x++) { const px = x + 0.5 - cx, py = y + 0.5, right = px >= 0, ccx = right ? -A.d : A.d, dd = Math.hypot(px - ccx, py - A.yc);
-    if (A.inside(x, y) || dd < A.r - 0.01 || !(Math.hypot(px + A.d, py - A.yc) < ro && Math.hypot(px - A.d, py - A.yc) < ro)) continue;
-    const ang = Math.atan2(A.yc - py, Math.abs(px - ccx)), q = cl(ang / full, 0, 1), nn = n / 2, s = q * nn, kk = Math.floor(s), key = q > 1 - 0.75 / nn;
-    const [R, b] = key ? (o.key ?? pale) : (kk & 1 ? dark : pale), edge = !key && Math.abs(s - Math.round(s)) * (dd * full / nn) < 0.55 && Math.round(s) > 0;
-    let tt = b + (dd > ro - 1.2 ? 1 : dd < A.r + 1.2 ? -0.6 : 0) + (right ? 0.3 : -0.2); T.px(x, y, edge ? R[0] : at(R, tt)); }
-  if (o.keyRune !== false && t >= 6) rune(T, Math.round(cx - 1.5), Math.round(A.apex - t + Math.max(1, (t - 5) >> 1)), o.keyRune ?? 4, { small: true, c: Gv[2], core: Gv[3] });
-  A.t = t; return A; }
+export function voussoirs(T, cx, ys, w, o = {}) { const A = archShape(cx, ys, w, o), t = o.t ?? Math.max(6, Math.round(w * 0.2)), n = o.n ?? 15, pale = o.pale ?? ABLAQ.pale, dark = o.dark ?? ABLAQ.dark, nn = n / 2;
+  const ro = A.r + t, full = Math.atan2(Math.sqrt(A.r * A.r - A.d * A.d), A.d), x0 = Math.floor(cx - w / 2 - t - 4), x1 = Math.ceil(cx + w / 2 + t + 4), y0 = Math.floor(A.apex - t - 4);
+  // the springing: where the curve comes back to the jamb (the foot of the horseshoe); the impost is set there
+  const yImp = Math.round(A.yc + Math.sqrt(Math.max(0, A.r * A.r - (A.jw + A.d) ** 2))), step = o.stepped ?? t >= 5;
+  const corner = (k, side) => { const a = (k / nn) * full, ccx = side > 0 ? -A.d : A.d; return [ccx + side * ro * Math.cos(a), A.yc - ro * Math.sin(a)]; };
+  for (let y = y0; y < yImp; y++) for (let x = x0; x < x1; x++) { const px = x + 0.5 - cx, py = y + 0.5, side = px >= 0 ? 1 : -1, ccx = side > 0 ? -A.d : A.d, dd = Math.hypot(px - ccx, py - A.yc);
+    if (A.inside(x, y) || dd < A.r - 0.01) continue; if (py < A.yc && Math.hypot(px + side * A.d, py - A.yc) < A.r) continue;
+    const ang = Math.atan2(A.yc - py, Math.abs(px - ccx)), q = cl(ang / full, 0, 1), sv = q * nn, kk = Math.min(Math.floor(sv), Math.ceil(nn) - 1), key = q > 1 - 0.75 / nn;
+    let inRing = dd <= ro && (py >= A.yc || Math.hypot(px + side * A.d, py - A.yc) < ro);
+    if (!inRing && step && !key && py < A.yc + 1) { const [ax_, ay_] = corner(kk, side), [, by_] = corner(kk + 1, side); inRing = Math.abs(px) <= Math.abs(ax_) + 0.5 && py >= by_ - 0.5 && dd < ro + t * 0.8; }
+    if (!inRing && key && step) inRing = Math.abs(px) < Math.max(3, t * 0.55) && py > A.apex - t - Math.round(t * 0.35) - 0.5;
+    if (!inRing) continue;
+    const [R, b] = key ? (o.key ?? pale) : (kk & 1 ? dark : pale), edge = !key && Math.abs(sv - Math.round(sv)) * (Math.min(dd, ro) * full / nn) < 0.55 && Math.round(sv) > 0;
+    const tt = b + (dd > ro - 1.2 && dd <= ro ? 0.8 : dd < A.r + 1.2 ? -0.6 : 0) + (side > 0 ? 0.3 : -0.2); T.px(x, y, edge ? R[0] : at(R, tt)); }
+  if (o.keyRune !== false && t >= 6) rune(T, Math.round(cx - 1.5), Math.round(A.apex - t + Math.max(0, (t - 6) >> 1)), o.keyRune ?? 4, { small: true, c: Gv[2], core: Gv[3] });
+  if (o.impost !== false && t >= 4) for (const side of [-1, 1]) { const xa = side < 0 ? Math.round(cx - w / 2 - t - 1) : Math.round(cx + A.jw - 1), xb = side < 0 ? Math.round(cx - A.jw + 1) : Math.round(cx + w / 2 + t + 1), ih = t >= 6 ? 4 : 3;
+    for (let y = yImp; y < yImp + ih; y++) for (let x = xa; x < xb; x++) T.px(x, y, at(pale[0], pale[1] + (y === yImp ? 1 : y === yImp + ih - 1 ? -1.2 : 0) + (x === xb - 1 ? 0.5 : 0))); }
+  A.t = t; A.yImp = yImp; return A; }
 // fill an arch opening with a dark recess (deeper toward its head)
 export function recess(T, A, yb, o = {}) { const x0 = Math.floor(A.cx - A.w / 2 - 2), x1 = Math.ceil(A.cx + A.w / 2 + 2), top = Math.floor(A.apex);
   for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { if (!A.inside(x, y)) continue; const q = (y - top) / Math.max(1, yb - top), lx = x + 0.5 - A.cx; T.px(x, y, at(Dp, (q < 0.22 ? 0 : q > 0.92 ? 1.6 : 0.8) + (lx < -A.w / 2 + 4 ? -0.5 : 0) + (o.lift ?? 0))); } }

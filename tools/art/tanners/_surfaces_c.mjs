@@ -68,15 +68,19 @@ export const ITEMS = [
   // 14. the yard's trodden clay: a hard crust with the dints of boots in it (a shadowed hollow, its far rim lit), the clay under it
   //     in uneven beds; bark chips and clots of hair trodden into it in clusters, a few pebbles
   { k: 'tn_trodden_clay', title: 'Trodden clay: boot dints, bark and hair trodden in', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, DT, 2), f = field(71, S, 5, 3), g = field(72, S, 4, 5);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = f(x, y), u = g(x, y); let t = 2 + (v > 0.3 ? 0.5 : v < -0.3 ? -0.5 : 0) + (u > 0.45 ? -0.4 : 0) - Math.min(0.6, y / 160); if (y < 4) t = [3.4, 3, 2.6, 2.3][y]; P(im, x, y, idx(DT, t)); }
+    const S = 128, im = mkI(S, DT, 2);
+    // beds: bands 6..12 deep whose boundaries step a pixel or two every 8 px (never a wave); each bed a step lighter or darker
+    const bedOf = (x, y) => { let b = 0, y0 = 4; while (true) { const h = 6 + Math.floor(hash(b, 1, 74) * 7), off = Math.floor(hash(x >> 3, b, 75) * 3) - 1; if (y < y0 + h + off || y0 > S) return b; y0 += h; b++; } };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const bd = bedOf(x, y); let t = 2 + [0, -0.4, 0.3, -0.2, 0.4, -0.5][bd % 6] - Math.min(0.5, y / 200); if (y < 4) t = [3.4, 3, 2.6, 2.3][y]; P(im, x, y, idx(DT, t)); }
+    // grit in the clay: 2..3 px clusters a step up or down
+    for (let n = 0; n < 90; n++) { const x = Math.floor(hash(n, 1, 76) * S), y = 5 + Math.floor(hash(n, 2, 76) * (S - 6)), d = hash(n, 3, 76) < 0.5 ? -1 : 1; lift(im, x, y, d); lift(im, x + 1, y, d); if (hash(n, 4, 76) < 0.5) lift(im, x, y + 1, d); }
     // boot dints: a hollow in the crust, shadowed, its east rim catching the light; a heel's smaller, deeper dint beside some
     for (const [x0, w, d] of [[8, 11, 3], [21, 6, 4], [52, 12, 3], [87, 10, 3], [99, 6, 4], [116, 9, 2]]) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, dd = Math.max(1, Math.round(Math.sin(u * Math.PI) * d));
       for (let j = 0; j < dd; j++) P(im, x0 + i, j, idx(DT, 1.2 + j * 0.3 + (u > 0.8 ? 1.2 : 0))); P(im, x0 + i, dd, idx(DT, u > 0.5 ? 3.4 : 2.8)); }
     // clusters trodden in: bark chips (2..4 x 1..2), hair clots (a curl of 5..6 px), pebbles (2 x 2)
     for (let n = 0; n < 70; n++) { const x = Math.floor(hash(n, 1, 73) * S), y = 5 + Math.floor(hash(n, 2, 73) * (S - 8)), q = hash(n, 3, 73);
       if (q < 0.5) { const w = 2 + Math.floor(hash(n, 4, 73) * 3), R = hash(n, 5, 73) < 0.6 ? WD : BK, b = R === WD ? 2.6 : 3; for (let i = 0; i < w; i++) { P(im, x + i, y, idx(R, b + 0.6)); if (hash(n, 6, 73) < 0.5) P(im, x + i, y + 1, idx(R, b - 0.6)); } }
-      else if (q < 0.8) { const R = hash(n, 4, 73) < 0.5 ? FC : GM; for (const [i, j, t] of [[0, 1, 1.2], [1, 0, 2.2], [2, 0, 2], [3, 1, 1.6], [2, 2, 1.2], [1, 2, 1.4]]) P(im, x + i, y + j, idx(R, t)); }
+      else if (q < 0.8) { const R = hash(n, 4, 73) < 0.5 ? FC : GM; for (const [i, j, t] of [[0, 0, 2.2], [1, 0, 2.6], [2, 1, 2.2], [3, 1, 1.8], [4, 2, 1.4], [1, 1, 1.2], [2, 2, 1]]) P(im, x + i, y + j, idx(R, t)); }
       else { P(im, x, y, idx(ST, 3)); P(im, x + 1, y, idx(ST, 3.8)); P(im, x, y + 1, idx(ST, 1.8)); P(im, x + 1, y + 1, idx(ST, 2.4)); } }
     return topArris(settleX(im));
   } },
@@ -103,19 +107,22 @@ export const ITEMS = [
     const S = 128, im = mkI(S, DT, 1), M = cellMap(S);
     const rows = []; for (let r = 0; r < 13; r++) rows.push(course(M, S, r * 10 - (r === 12 ? 0 : 0), r === 12 ? 8 : 10, (n, q) => 10 + Math.floor(q * 5), 90 + r, { round: 1, gap: 1, x0: -((r * 7) % 13) }, r * 40));
     paintCells(im, M, (k) => ({ R: hash(k, 1, 91) < 0.3 ? LS : ST, t: (hash(k, 1, 91) < 0.3 ? 2.6 : 2.8) + [0, 0.3, -0.3][k % 3] - Math.floor(k / 40) * 0.04 }), { J: [DT, 1], hi: 1.2, hi2: 0.3, lo: 0.9, e: 0.6 });
-    const MAD = [CPP[1], CPP[1], CPP[2], CPP[3]], WO = [GL[0], PO[1], GL[1], PO[2]];
-    for (let y = 2; y < S - 1; y++) for (let x = 0; x < S; x++) { if (cid(M, x, y) >= 0) continue; const seg = hash(Math.floor(x / 9), Math.floor(y / 6), 92), D = seg < 0.34 ? MAD : seg < 0.6 ? WO : null; if (!D) continue;
-      P(im, x, y, D[cid(M, x, y - 1) < 0 && cid(M, x - 1, y) < 0 ? 1 : 2]);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (cid(M, x + dx, y + dy) >= 0 && hash(x + dx, y + dy, 93) < 0.45) soak(im, x + dx, y + dy, D, 0); }
+    const MAD = [CPP[1], CPP[2], CPP[2], CPP[3]], WO = [GL[0], PO[1], PO[1], GL[1]];
+    for (let y = 2; y < S - 1; y++) for (let x = 0; x < S; x++) { if (cid(M, x, y) >= 0) continue; const seg = hash(Math.floor(x / 11), Math.floor(y / 10), 92), D = seg < 0.2 ? MAD : seg < 0.34 ? WO : null; if (!D) continue;
+      P(im, x, y, D[hash(x >> 1, y >> 1, 94) < 0.5 ? 0 : 1]);
+      for (const [dx, dy] of [[0, 1]]) if (cid(M, x + dx, y + dy) >= 0 && hash(x >> 1, y, 93) < 0.4) soak(im, x + dx, y + dy, D, -1); }
     return topArris(settleX(im));
   } },
-  // 17. the hide-floor: broad cold flags, course on course (no rubble), a skin of wet salt on the walked top in lumps of 2..4 px with
-  //     a wet sheen showing between them; salt packed into the top joints; brine soaked dark into the flags' faces in ragged patches
+  // 17. the hide-floor: broad cold flags (no rubble) on a salt-grey bed over an older thin course, then earth soaked dark with brine;
+  //     a skin of wet salt on the walked top in lumps of 2..4 px, a wet sheen between them, salt in the top joints, brine patches
   { k: 'tn_salt_flags', title: 'Hide-floor flags under lumps of wet salt and a wet sheen', kind: 'floor', paint() {
     const S = 128, im = mkI(S, EA, 0.6), M = cellMap(S);
     const top = course(M, S, 0, 13, (n, q) => 24 + Math.floor(q * 9), 101, { round: 1, gap: 1 });
-    let y = 13, r = 1; const hs = [11, 10, 12, 11, 10, 12, 11, 10, 12, 16]; for (const h of hs) { course(M, S, y, h, (n, q) => 24 + Math.floor(q * 9), 101 + r, { round: 1, gap: 1, x0: -((r * 11) % 24) }, r * 50); y += h; r++; }
-    paintCells(im, M, (k) => ({ R: ST, t: (k < 50 ? 3.2 : 2.6 - Math.min(0.9, Math.floor(k / 50) * 0.1)) + [0, 0.25, -0.25][k % 3] }), { J: [EA, 0.6], hi: 1.1, hi2: 0.3, lo: 1, e: 0.6 });
+    course(M, S, 17, 9, (n, q) => 18 + Math.floor(q * 12), 109, { round: 1, gap: 1 }, 50);
+    paintCells(im, M, (k) => ({ R: ST, t: (k < 50 ? 3.2 : 2.3) + [0, 0.25, -0.25][k % 3] }), { J: [EA, 0.6], hi: 1.1, hi2: 0.3, lo: 1, e: 0.6 });
+    // the bed under the flags (sand gone grey with salt), then packed earth soaked dark with brine, salt grown in it in clusters
+    for (let x = 0; x < S; x++) { for (let y = 13; y < 17; y++) P(im, x, y, idx(LM, y === 13 ? 0.4 : 0.6 + (hash(x >> 1, y, 107) < 0.3 ? -0.4 : 0))); for (let y = 26; y < S; y++) { const q = hash(x >> 2, y >> 2, 108); P(im, x, y, idx(DT, 1.4 - Math.min(0.6, (y - 26) / 160) + (q < 0.25 ? -0.4 : q > 0.85 ? 0.3 : 0))); } }
+    for (let n = 0; n < 40; n++) { const x = Math.floor(hash(n, 1, 109) * S), y = 28 + Math.floor(hash(n, 2, 109) * (S - 30)), w = 2 + Math.floor(hash(n, 3, 109) * 3); for (let i = 0; i < w; i++) { P(im, x + i, y, idx(BN, 1)); if (i > 0 && i < w - 1) P(im, x + i, y - 1, idx(BN, 1.4)); } }
     // brine: ragged dark patches in the top flags' faces, one step down
     for (const s of top) { const x0 = s.x + 3 + Math.floor(hash(s.k, 1, 102) * Math.max(1, s.w - 14)), w = 7 + Math.floor(hash(s.k, 2, 102) * 6);
       for (let j = 4; j < 11; j++) { const a = Math.floor(hash(j >> 1, s.k, 103) * 2), b = w - Math.floor(hash(j >> 1, s.k, 104) * 3) - (j > 8 ? 2 : 0); for (let i = a; i < b; i++) if (cid(M, x0 + i, j) === s.k) lift(im, x0 + i, j, -1); } }
