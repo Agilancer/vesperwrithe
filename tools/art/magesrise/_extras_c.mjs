@@ -7,7 +7,7 @@ import { D, H, cl, idx, lerp, cylTone, PL, ST, DP, IR, GD, BZ, GV, GL, IC, SR, R
 const ablaqColumn = (img) => { const cx = 13, F = 128;
   block(img, cx - 12, F - 6, 24, 6, PL, 3); lathe(img, cx, F - 11, F - 6, (y) => [10, 11, 9, 9.5, 10][y - (F - 11)], PL, 4);
   let y = F - 11, k = 0; while (y > 22) { const pale = k % 2 === 0, h = Math.min(pale ? 10 : 6, y - 22); drum(img, cx - 7, y - h, 14, h, pale ? PL : DP, pale ? 4 : 3, { hi: pale ? 1 : 1 }); hl(img, cx - 7, y - 1, 14, pale ? PL[2] : DP[1]); y -= h; k++; }
-  for (let x = cx - 8; x < cx + 8; x++) { const u = (x - cx + 8 + 0.5) / 16; img.px(x, 20, GD[u > 0.6 ? 3 : u < 0.2 ? 1 : 2]); img.px(x, 21, GD[u > 0.6 ? 2 : 1]); }
+  for (let x = cx - 8; x < cx + 8; x++) { const u = (x - cx + 8 + 0.5) / 16; img.px(x, 20, PL[u > 0.6 ? 5 : u < 0.2 ? 3 : 4]); img.px(x, 21, PL[u > 0.6 ? 3 : 2]); }   // a stone astragal at the neck
   lathe(img, cx, 8, 20, (yy) => 7 + Math.pow((20 - yy) / 12, 1.4) * 5, PL, 4); cutGlyph(img, cx - 2, 11, GLYPHS[6], { glow: 2, R: PL, seed: 3 });
   block(img, cx - 13, 3, 26, 5, PL, 4); hl(img, cx - 12, 8, 24, PL[1]); };
 
@@ -16,17 +16,17 @@ const colonnettes = (img) => { const F = 112, xs = [8, 17];
   block(img, 1, F - 5, 24, 5, PL, 3);
   for (const x of xs) { lathe(img, x + 0.5, F - 9, F - 5, (y) => [3.5, 4.5, 3.5, 4][y - (F - 9)], PL, 4); drum(img, x - 2, 16, 5, F - 9 - 16, PL, 4, { top: false }); for (let yy = 30; yy < F - 12; yy += 13) img.px(x - 2 + (yy % 2), yy, PL[3]);
     lathe(img, x + 0.5, 9, 16, (y) => 2.5 + (16 - y) * 0.55, PL, 4); }
-  for (const yy of [60, 61, 62]) for (let x = 5; x < 21; x++) { const u = (x - 5 + 0.5) / 16; img.px(x, yy, GD[yy === 60 ? (u > 0.6 ? 3 : 2) : yy === 62 ? 1 : u > 0.6 ? 2 : 1]); } nail(img, 12, 60);
+  for (const yy of [59, 60, 61, 62]) for (let x = 5; x < 21; x++) { const u = (x - 5 + 0.5) / 16; img.px(x, yy, PL[yy === 59 ? (u > 0.6 ? 6 : 5) : yy === 62 ? 2 : yy === 61 ? 3 : u > 0.6 ? 5 : 4]); }   // a carved stone shaft-ring binding the pair
   block(img, 1, 4, 24, 5, PL, 4); hl(img, 2, 9, 22, PL[1]); cutGlyph(img, 11, 5, RUNES[5].slice(0, 3), { glow: 2, R: PL, seed: 2 }); };
 
 // ---- a ward-pylon: a square violet-black pier, battered (wider at the foot), on a stepped plinth; a column of glyphs glowing faint down its
-// face, two brass bands; a flared cavetto cornice of pale ward-stone on top carrying a brass cup that holds a knot of young crystal (no point:
+// face, no bands; a flared cavetto cornice of pale ward-stone on top carrying a brass cup that holds a knot of young crystal (no point:
 // the Rise's one spire of crystal is the large pylon)
 const wardPylon = (img) => { const cx = 13, F = 130, top = 30;
   block(img, cx - 12, F - 5, 24, 5, PL, 3); block(img, cx - 10, F - 9, 20, 4, PL, 4);
   for (let y = top; y < F - 9; y++) { const v = (y - top) / (F - 9 - top), hw = 6 + v * 2; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - Math.round(cx - hw) + 0.5) / (2 * hw); img.px(x, y, DP[u > 0.8 ? 4 : u < 0.16 ? 2 : 3]); } }
   glyphColumn(img, cx - 3, top + 8, 8, { glow: 3, start: 1, gap: 3, seed: 6, R: DP, hotP: 0.22 });
-  for (const yy of [top + 2, F - 15]) { const v = (yy - top) / (F - 9 - top), hw = 7 + v * 2; for (let j = 0; j < 3; j++) for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - Math.round(cx - hw) + 0.5) / (2 * hw); img.px(x, yy + j, GD[cl((j === 0 ? 3 : j === 2 ? 1 : 2) + (u > 0.78 ? 1 : 0), 0, 4)]); } }
+  // (no bands: the glyphs run the whole face)
   // the cornice: a roll, then a cavetto flaring out to a flat abacus (pale stone, lit on top and east)
   for (let j = 0; j < 9; j++) { const y = top - 1 - j, hw = j < 2 ? 7 : 7 + Math.pow((j - 2) / 6, 2) * 5; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - Math.round(cx - hw) + 0.5) / (2 * hw); img.px(x, y, PL[j === 0 ? 2 : j === 1 ? 5 : u > 0.8 ? 5 : u < 0.15 ? 3 : 4]); } }
   block(img, cx - 13, top - 13, 26, 3, PL, 4);
@@ -44,15 +44,22 @@ const crystalPillar = (img) => { const cx = 16, F = 126;
   rock(img, cx - 15, F, 30, 10, { seed: 6, b: 2 });
   cluster(img, cx, F - 4, [[-12, 9, 4, -0.5], [-9, 6, 3, -0.2], [10, 10, 4, 0.45], [13, 6, 3, 0.8, CB]], { seed: 7 }); };
 
-// ---- a ward-lamp on a wall bracket: a long iron back-strap nailed to the wall, an arm with a scrolled brace, the lamp hung from its end
-const lampBracket = (img) => { const px = 2, ay = 8, R = 16;
-  for (let y = 3; y < 36; y++) { img.px(px, y, IR[1]); img.px(px + 1, y, IR[3]); img.px(px + 2, y, IR[2]); } for (const y of [5, 32]) { img.px(px + 1, y, IR[5]); img.px(px + 1, y + 1, IR[1]); }
-  hl(img, px - 1, 2, 5, IR[4]); hl(img, px - 1, 36, 5, IR[2]); hl(img, px, 37, 3, IR[1]);                        // the strap's ends turned out flat
-  hl(img, px + 3, ay, 20, IR[4]); hl(img, px + 3, ay + 1, 20, IR[2]); hl(img, px + 3, ay + 2, 19, IR[1]); img.px(px + 23, ay, IR[3]); img.px(px + 23, ay + 1, IR[2]);
-  for (let a = 0; a <= 90; a += 2) { const t = a * Math.PI / 180, x = Math.round(px + 3 + Math.sin(t) * R), y = Math.round(ay + 2 + Math.cos(t) * R); img.px(x, y, IR[2]); img.px(x - 1, y, IR[3]); }
-  for (const [x, y] of [[px + 3, ay + 6], [px + 4, ay + 5], [px + 5, ay + 5], [px + 6, ay + 6], [px + 6, ay + 7], [px + 5, ay + 8], [px + 4, ay + 7]]) img.px(x, y, IR[y < ay + 6 ? 4 : 2]);   // a small curl where the brace leaves the strap
-  img.px(px + 20, ay + 3, IR[3]); img.px(px + 20, ay + 4, IR[4]); img.px(px + 20, ay + 5, IR[2]);
-  wardLamp(img, px + 20, ay + 6, { w: 9, gh: 8 }); };                          // cold light: no flame point
+// ---- a ward-lantern STANDING on a shelf bracket (not hung): a short nailed iron back plate, a flat iron shelf on a solid gusset pierced with
+// a round hole (the wall shows through it), and on the shelf a squat bronze lantern: a stepped foot, three blue panes between bronze posts
+// with a dim cold flame in the middle one, a cornice and a pyramid roof with a ring. Lifted (anchor) so its light sits at about 77.
+const lampBracket = (img) => { const px = 2, yS = 22, sw = 17;
+  rc(img, px, yS - 6, 3, 21, IR[2]); vl(img, px, yS - 6, 21, IR[1]); vl(img, px + 2, yS - 6, 21, IR[3]); hl(img, px, yS - 6, 3, IR[4]); for (const y of [yS - 4, yS + 11]) { img.px(px + 1, y, IR[5]); img.px(px + 1, y + 1, IR[1]); }
+  hl(img, px + 3, yS, sw, IR[4]); hl(img, px + 3, yS + 1, sw, IR[2]); img.px(px + 2 + sw, yS, IR[5]);
+  for (let j = 0; j < 12; j++) { const w = Math.round((sw - 2) * (1 - j / 12)); for (let i = 0; i < w; i++) { const edge = i === w - 1; img.px(px + 3 + i, yS + 2 + j, edge ? IR[3] : j === 0 ? IR[1] : IR[2]); } }
+  for (let y = yS + 3; y < yS + 9; y++) for (let x = px + 4; x < px + 10; x++) { const d = Math.hypot(x + 0.5 - (px + 6.5), y + 0.5 - (yS + 5.5)); if (d < 2.2) img.px(x, y, 0); else if (d < 3 && img.a(x, y)) img.px(x, y, (x + 0.5 - (px + 6.5)) - (y + 0.5 - (yS + 5.5)) > 0 ? IR[1] : IR[3]); }
+  // the lantern on the shelf
+  const cx = px + 12;
+  hl(img, cx - 5, yS - 1, 11, BZ[2]); img.px(cx + 5, yS - 1, BZ[3]); hl(img, cx - 4, yS - 2, 9, BZ[4]); img.px(cx - 4, yS - 2, BZ[2]);
+  for (let y = yS - 12; y < yS - 2; y++) for (let x = cx - 4; x <= cx + 4; x++) { let c = Math.abs(x - cx) <= 1 ? GL[2] : GL[1]; if (x === cx - 4) c = BZ[1]; else if (x === cx + 4) c = BZ[4]; else if (x === cx - 2 || x === cx + 2) c = BZ[x > cx ? 3 : 2]; else if (y === yS - 12) c = GL[1]; img.px(x, y, c); }
+  img.px(cx, yS - 4, IC[4]); img.px(cx, yS - 5, IC[4]); img.px(cx - 1, yS - 4, GL[3]); img.px(cx + 1, yS - 4, GL[3]); img.px(cx, yS - 6, GL[3]); img.px(cx, yS - 3, BZ[2]);
+  hl(img, cx - 5, yS - 13, 11, BZ[3]); img.px(cx + 5, yS - 13, BZ[5]); img.px(cx - 5, yS - 13, BZ[2]);
+  for (let j = 0; j < 5; j++) { const hw = 4 - j; for (let x = cx - hw; x <= cx + hw; x++) img.px(x, yS - 14 - j, BZ[x > cx ? 4 : x === cx ? 3 : 2]); }
+  img.px(cx - 1, yS - 20, BZ[3]); img.px(cx + 1, yS - 20, BZ[4]); img.px(cx - 1, yS - 21, BZ[3]); img.px(cx + 1, yS - 21, BZ[4]); img.px(cx, yS - 22, BZ[4]); };
 
 // ---- a hung orb lantern: a chain from the vault, a brass crown, a blue glass orb in a cage of three brass meridians, a drop finial; a dim
 // cold flame inside
@@ -78,11 +85,11 @@ const wallBrazier = (img) => { const px = 2, by = 16;
   blueFire(img, bx, by - 3, 12, 16, { seed: 5, tongues: 4 }); };                  // cold fire: no flame point
 
 export const ITEMS = [
-  D('ex_ablaq_column', 'An ablaq column: a plinth and moulded base, a round shaft of drums alternating pale ward-stone and violet-black, a brass annulet at the neck, a cushion capital with a faint glyph, an abacus (128)', 'floor', 27, 129, ablaqColumn),
-  D('ex_loggia_colonnettes', 'A pair of slender loggia colonnettes on one plinth, bound by a nailed brass shaft-ring, small bell capitals under one impost with a faint rune (112)', 'floor', 26, 113, colonnettes),
-  D('ex_ward_pylon', 'A ward-pylon: a square violet-black pier battered toward its foot on a stepped plinth, a column of glyphs glowing faint down its face, two brass bands, a flared cavetto cornice carrying a brass cup with a knot of young crystal (130)', 'floor', 27, 130, wardPylon),
-  D('ex_crystal_pillar', 'A crystal pillar: the Rise\'s crystal grown floor to vault, three long straight prisms together (two violet, one blue) out of a rock foot, younger crystals at its foot (126)', 'floor', 34, 127, crystalPillar),
-  D('ex_ward_lamp_bracket', 'A ward-lamp on a wall bracket: a long nailed iron back-strap, an arm with a scrolled brace, a pierced bronze lamp with blue panes hung from its end (cold flame about 76 over the floor at the default mount)', 'wall', 30, 40, lampBracket),
-  D('ex_orb_lantern', 'A hung orb lantern: a chain from the vault, a brass crown, a blue glass orb caged by brass meridians with a dim cold flame inside, a drop finial', 'ceil', 17, 48, orbLantern),
+  D('ex_ablaq_column', 'An ablaq column: a plinth and moulded base, a round shaft of drums alternating pale ward-stone and violet-black, a stone astragal at the neck, a cushion capital with a faint glyph, an abacus (128)', 'floor', 27, 129, ablaqColumn),
+  D('ex_loggia_colonnettes', 'A pair of slender loggia colonnettes on one plinth, bound by a carved stone shaft-ring, small bell capitals under one impost with a faint rune (112)', 'floor', 26, 113, colonnettes, { dim: [PL] }),
+  D('ex_ward_pylon', 'A ward-pylon: a square violet-black pier battered toward its foot on a stepped plinth, a column of glyphs glowing faint down its face, a flared cavetto cornice carrying a brass cup with a knot of young crystal (130)', 'floor', 27, 130, wardPylon),
+  D('ex_crystal_pillar', 'A crystal pillar: the Rise\'s crystal grown floor to vault, three long straight prisms together (two violet, one blue) out of a rock foot, younger crystals at its foot (126)', 'floor', 34, 127, crystalPillar, { dim: [SR, IC] }),
+  D('ex_ward_lamp_bracket', 'A ward-lantern standing on a shelf bracket: a nailed iron back plate, a flat shelf on a solid gusset pierced with a round hole, a squat bronze lantern on it (stepped foot, three blue panes between bronze posts, a dim cold flame, a pyramid roof with a ring); lifted 9 so its light is at about 77', 'wall', 26, 38, lampBracket, { lift: 9 }),
+  D('ex_orb_lantern', 'A hung orb lantern: a chain from the vault, a brass crown, a blue glass orb caged by brass meridians with a dim cold flame inside, a drop finial', 'ceil', 17, 48, orbLantern, { dim: [GD] }),
   D('ex_wall_brazier', 'A brazier of cold fire on a wall cradle: a nailed iron plate, an arm and a brace out to a basket of iron bars, coal and spent crystal in it under dim blue tongues (flames about 76 over the floor)', 'wall', 33, 46, wallBrazier),
 ];

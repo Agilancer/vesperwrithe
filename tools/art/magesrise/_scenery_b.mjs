@@ -51,13 +51,14 @@ const geodeHalf = () => mk(38, 36, (img) => {
   const rr = (a) => R - 0.9 * (H(Math.floor((a + Math.PI) * 4), 1, 7) > 0.5 ? 1 : 0) - (Math.sin(a * 3 + 1) * 0.6);
   const hol = (a) => 8.6 + Math.sin(a * 2 + 0.7) * 1.4 + Math.sin(a * 5) * 0.6;              // the hollow is not a circle
   // the druse: small crystal faces packed in the hollow, each lit by which way it faces; the hollow lit on its lower west wall
-  const cs = 2.6, cell = (px, py) => { const gx = Math.floor(px / cs), gy = Math.floor(py / cs); let d1 = 9, d2 = 9, k = 0; for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const X = gx + a, Y = gy + c, ox = (X + H(X, Y, 31)) * cs, oy = (Y + H(X, Y, 32)) * cs, d = Math.hypot(px - ox, py - oy); if (d < d1) { d2 = d1; d1 = d; k = H(X, Y, 33); } else if (d < d2) d2 = d; } return { d1, d2, k }; };
+  const cs = 3.6, cell = (px, py) => { const gx = Math.floor(px / cs), gy = Math.floor(py / cs); let d1 = 9, d2 = 9, k = 0, cx0 = 0, cy0 = 0; for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const X = gx + a, Y = gy + c, ox = (X + H(X, Y, 31)) * cs, oy = (Y + H(X, Y, 32)) * cs, d = Math.hypot(px - ox, py - oy); if (d < d1) { d2 = d1; d1 = d; k = H(X, Y, 33); cx0 = ox; cy0 = oy; } else if (d < d2) d2 = d; } return { d1, d2, k, cx0, cy0 }; };
   for (let y = 0; y < 36; y++) for (let x = 0; x < 38; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), Ro = rr(a), Hd = hol(a); if (d >= Ro) continue;
     const l = (dx * 0.6 - dy * 0.8) / Math.max(0.5, d); let c;
     if (d > Ro - 3) c = idx(RK, 3 + (l > 0.4 ? 2 : l > 0 ? 1 : l < -0.5 ? -1 : 0) + (H(x >> 1, y >> 1, 3) > 0.8 ? -1 : 0));              // the rough rind, lit on its upper right
     else if (d > Hd + 3.2) { const band = Math.floor((d - Hd - 3.2) * 1.4 + Math.sin(a * 4) * 0.5) % 3; c = [PL[3], IC[2], PL[4]][(band + 3) % 3]; }   // agate bands, wavy
     else if (d > Hd + 2) c = GV[1];
-    else if (d > Hd - 4.5 || d > 3) { const v = cell(x + 50, y + 50), wall = -l; let t = 2 + (v.k > 0.66 ? 1 : v.k < 0.25 ? -1 : 0) + (wall > 0.3 ? 1 : wall < -0.4 ? -1 : 0); if (v.d2 - v.d1 < 0.5) t -= 1; c = idx(CRV, t + 1); }
+    else if (d > Hd - 4.5 || d > 3) { const px = x + 50.5, py = y + 50.5, v = cell(px, py), wall = -l; let t = 1 + (v.k > 0.6 ? 1 : 0) + (wall > 0.3 ? 1 : wall < -0.4 ? -1 : 0);   // each crystal two flat facets: the one to the moon a step up
+      if ((px - v.cx0) * 0.6 - (py - v.cy0) * 0.8 > 0.2) t += 1; if (v.d2 - v.d1 < 0.7) t = 0; c = idx(CRV, t + 1); }
     else c = idx(CRV, 1 + (H(x >> 1, y >> 1, 4) > 0.6 ? 1 : 0));
     img.px(x, y, c); }
   // a few crystal points standing proud on the lit lower wall
@@ -152,7 +153,7 @@ const lampPillar = () => mk(24, 86, (img) => {
   // the slate cap with a brass knop
   const cap = new Shape(24, 86); cap.poly([[2.5, 11.5], [cx, 3.5], [21.5, 11.5]], 1); render(img, cap, { 1: { R: SLT, b: 3, mode: 'flat', tone: (x, y) => (x >= cx ? 1 : 0) + ((y - 4) % 3 === 2 ? -1 : 0) } });
   for (let k = 0; k < 4; k++) { img.px(cx + k * 2, 4 + k * 2, SLT[5]); img.px(cx + k * 2 + 1, 5 + k * 2, SLT[5]); }
-  for (const [dx, dy, t] of [[-1, 1, 2], [0, 1, 4], [-1, 2, 2], [0, 2, 3]]) img.px(cx + dx, dy, BZ[t]);
+  for (const [dx, dy, t] of [[-1, 1, 2], [0, 1, 4], [-1, 2, 2], [0, 2, 3]]) img.px(cx + dx, dy, IR[t]);
   streaks(img, 5, 18, 12, 10, 0.3, 4, PL);
 });
 
@@ -167,11 +168,13 @@ const crackedBell = () => mk(46, 36, (img) => {
   // its age: verdigris down the waist in runs, the glyph band raised at the shoulder, the sound-bow's lip
   for (let x = cx - 9; x < cx + 9; x++) { img.px(x, 8, BZ[x > cx + 2 ? 4 : 3]); img.px(x, 13, BZ[x > cx + 2 ? 3 : 1]); }
   for (let k = 0; k < 4; k++) glyph(img, cx - 9 + k * 5, 9, [0, 3, 5, 2][k], 0, { rows: [0, 2, 3, 4], cols: [0, 1, 3, 4] });
-  // verdigris in patches where rain sat: under the band and in the hollow of the waist, on the shaded west most of all
-  for (let y = 14; y < 28; y++) for (let x = cx - 15; x < cx + 15; x++) { if (!img.a(x, y)) continue; const u = (x - cx) / 14, p = H(x >> 1, y >> 1, 21); if (p < 0.32 - u * 0.3 - (y - 14) * 0.02 && (y < 17 || p < 0.14)) img.px(x, y, VG[p < 0.1 ? 0 : 1]); }
   for (let x = cx - 15; x < cx + 16; x++) { if (img.a(x, 28)) img.px(x, 28, BZ[x > cx + 4 ? 4 : 3]); }
   // the crack: up from the lip, jagged, its east edge lit
-  for (const [x, y] of [[cx + 5, 30], [cx + 5, 29], [cx + 4, 28], [cx + 4, 27], [cx + 5, 26], [cx + 5, 25], [cx + 4, 24], [cx + 4, 23], [cx + 3, 22], [cx + 4, 21]]) { img.px(x, y, DP[0]); if (img.a(x + 1, y)) img.px(x + 1, y, BZ[5]); }
+  const crack = [[cx + 5, 30], [cx + 5, 29], [cx + 4, 28], [cx + 4, 27], [cx + 5, 26], [cx + 5, 25], [cx + 4, 24], [cx + 4, 23], [cx + 3, 22], [cx + 4, 21]];
+  // verdigris only where the water ran: down the crack's shaded side (a run widening as it goes down), and along the lip where it dripped
+  for (const [x, y] of crack) { if (y < 23) continue; img.px(x - 1, y, VG[1]); if (y > 25) img.px(x - 2, y, VG[y > 28 ? 1 : 0]); if (y > 28) img.px(x - 3, y, VG[0]); }
+  for (let x = cx - 15; x < cx + 16; x++) { const p = H(x >> 2, 0, 23); if (!img.a(x, 30)) continue; if (p > 0.4) img.px(x, 30, VG[1]); if (p > 0.72 && img.a(x, 29)) img.px(x, 29, VG[0]); }
+  for (const [x, y] of crack) { img.px(x, y, DP[0]); if (img.a(x + 1, y)) img.px(x + 1, y, BZ[5]); }
   // the clapper laid by it: an iron shank with its ball and its flight
   limb(img, 32, 33.5, 43, 34, 2, 2, IR, 3);
   const b = new Shape(46, 36); b.ell(39, 33, 3.2, 3, 1); render(img, b, { 1: { R: IR, b: 3, mode: 'ball' } });
@@ -184,7 +187,7 @@ export const ITEMS = [
   item('sf_geode_half', 'split geode on chocks', geodeHalf),
   item('sf_ward_cage', 'crystal in a ward-cage', wardCage),
   item('sf_chained_coffer', 'sealed ward-coffer', chainedCoffer),
-  item('sf_orb_stand', 'ward-orb on a stand', orbStand),
+  item('sf_orb_stand', 'ward-orb on a pedestal', orbStand),
   item('sf_lamp_pillar', 'ward-lamp pillar (unlit)', lampPillar),
   item('sf_cracked_bell', 'cracked ward-bell on chocks', crackedBell),
 ];

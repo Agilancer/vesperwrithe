@@ -43,42 +43,50 @@ export const ITEMS = [
     }
     return settle(im);
   } },
-  // 8. lych-gate framing: oak posts on a sill, a cambered tie-beam, carved arch-braces meeting under it, a flint dwarf wall
-  // between the posts, and the shingled pent over the beam
-  { k: 'by_lychgate_frame', title: 'Lych-gate framing: oak posts, arch-braces, shingled pent', kind: 'wall', paint() {
-    const S = 256, im = mkI(S, DP, 0.6);
-    // the open bays behind the frame: deep shade, a little of the yard's night showing low down
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DP, y > 40 && y < 206 && hash(x >> 3, y >> 3, 3) < 0.2 ? 1 : 0.6));
-    // the flint dwarf wall, y 214..245 (field cobbles, uncoursed), and its oak sill rail on top
-    const dw = mkI(S, LM, 0.9); limeGround(dw, 0.9, 41); dw.T = null; rubble(dw, { seed: 17, tries: 2600, w: (f, q) => 5 + Math.floor(q * 5), h: (f, q) => 4 + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(dw, x, y, w, h, { ...flintTone(hash(k, 5, 17)), seed: 1700 + k, whole: hash(k, 6, 17) < 0.5, cortex: 0.25 }) }); jointShade(dw, -1);
-    for (let y = 214; y < 246; y++) for (let x = 0; x < S; x++) P(im, x, y, G(dw, x, y - 214));
-    for (let x = 0; x < S; x++) { [2.6, 2, 1.6, 1.2, 0.6].forEach((t, j) => P(im, x, 209 + j, idx(WD, t))); lift(im, x, 214, -1); }
-    // the ground sill under it all: a squared oak sill on a freestone plinth
-    for (let x = 0; x < S; x++) { [2.2, 1.6, 1.4, 1, 0.6].forEach((t, j) => P(im, x, 246 + j, idx(WD, t))); [2.4, 1.8, 1.4, 1.2, 0.6].forEach((t, j) => P(im, x, 251 + j, idx(LM, t + (x % 32 === 0 ? -1 : 0)))); }
-    // the tie-beam (cambered: deeper at mid-span), chamfered on its soffit with run-out stops
-    for (let x = 0; x < S; x++) { const u = (x % 64) / 64, cam = Math.round(Math.sin(u * Math.PI) * 2);
-      for (let j = 0; j < 8 + cam; j++) P(im, x, 20 + j, idx(WD, j === 0 ? 2.8 : j === 1 ? 2.2 : j === 7 + cam ? 0.8 : j === 6 + cam ? 1.2 : 1.8 - (hash(x >> 3, j, 5) < 0.15 ? 0.8 : 0))); }
-    // the arch-braces: each bay a four-centred arch, two curved braces springing from the posts to meet under the beam
-    for (const bx of [0, 64, 128, 192]) {
-      const sh = new Shape(64, 70);
-      for (let t = 0; t <= 60; t++) { const a = (t / 60) * (Math.PI / 2); const lx = 8 + (1 - Math.cos(a)) * 24, ly = 66 - Math.sin(a) * 38; sh.rect(Math.round(lx), Math.round(ly), 5, 4, 1); const rx = 56 - (1 - Math.cos(a)) * 24; sh.rect(Math.round(rx) - 5, Math.round(ly), 5, 4, 1); }
-      sh.rect(26, 26, 12, 4, 1);
-      for (let j = 0; j < 70; j++) for (let i = 0; i < 64; i++) if (sh.get(i, j)) { const up = !sh.get(i, j - 1), dn = !sh.get(i, j + 1), rt = !sh.get(i + 1, j), lf = !sh.get(i - 1, j);
-        const inner = dn && j > 30; P(im, bx + i, 26 + j - 20 + 2, idx(WD, 1.8 + (up || rt ? 0.9 : 0) - (dn || lf ? 1 : 0) - (inner ? 0.3 : 0))); }
-      // the carving on each brace: a sunk hollow line following the curve, and a small carved leaf where the braces meet
-      for (let t = 4; t <= 56; t++) { const a = (t / 60) * (Math.PI / 2), ly = Math.round(66 - Math.sin(a) * 38) + 8; P(im, bx + Math.round(8 + (1 - Math.cos(a)) * 24) + 2, ly + 1, idx(WD, 0.8)); P(im, bx + Math.round(56 - (1 - Math.cos(a)) * 24) - 3, ly + 1, idx(WD, 0.8)); }
-      for (const [i, j, t] of [[30, 34, 2.8], [31, 34, 2.4], [32, 34, 2.8], [33, 34, 2.4], [31, 35, 1.4], [32, 35, 2], [31, 36, 1], [32, 36, 1.4]]) P(im, bx + i, j, idx(WD, t));
+  // 8. lych-gate framing, 128 high and laid from the floor up: a freestone plinth and oak ground sill, a field-flint dwarf wall with its
+  // sill rail, oak posts every 64 jowled at the head, the tie-beam 94 px over the floor, and in each bay two arch-braces TENONED into
+  // post and beam (each meets the timber it springs from, pegged at both ends) to make a four-centred arch; rafter feet and a shingled
+  // pent above the beam
+  { k: 'by_lychgate_frame', title: 'Lych-gate framing: oak posts, tenoned arch-braces, shingled pent', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, DP, 0.6);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DP, y > 44 && y < 84 && hash(x >> 3, y >> 3, 3) < 0.2 ? 1 : 0.6));
+    // the dwarf wall, y 89..115: field cobbles uncoursed in lime; its oak sill rail on top, 84..88
+    const dw = mkI(S, LM, 0.9); limeGround(dw, 0.9, 41); dw.T = null;
+    rubble(dw, { seed: 17, tries: 2600, w: (f, q) => 5 + Math.floor(q * 5), h: (f, q) => 4 + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(dw, x, y, w, h, { ...flintTone(hash(k, 5, 17)), seed: 170 + k, whole: hash(k, 6, 17) < 0.6, cortex: 0.3 }) });
+    for (let y = 89; y < 116; y++) for (let x = 0; x < S; x++) P(im, x, y, G(dw, x, y));
+    shade(im, -1, 89, 116);
+    for (let x = 0; x < S; x++) { [2.8, 2.2, 1.8, 1.4, 0.6].forEach((t, j) => P(im, x, 84 + j, idx(WD, t))); lift(im, x, 89, -1); }
+    // the ground sill and the freestone plinth under it
+    for (let x = 0; x < S; x++) { [2.6, 2, 1.6, 1.2, 1, 0.6].forEach((t, j) => P(im, x, 116 + j, idx(WD, t))); [2.2, 1.8, 1.4, 1.2, 0.8].forEach((t, j) => P(im, x, 122 + j, idx(LM, t + (x % 32 === 0 ? -1 : 0)))); P(im, x, 127, idx(DP, 0.6)); }
+    // the tie-beam, y 34..41, its soffit chamfered
+    for (let x = 0; x < S; x++) [3, 2.4, 2, 1.8, 1.8, 1.6, 1.2, 0.6].forEach((t, j) => P(im, x, 34 + j, idx(WD, t - (j > 1 && j < 6 && hash(Math.floor((x + j * 9) / 10), j, 5) < 0.15 ? 0.8 : 0))));
+    // the arch-braces: from each post's face (its foot at y 76..79) curving up into the beam's soffit (y 42), 5 thick
+    for (const bx of [0, 64]) {
+      const sh = new Shape(64, 50);
+      for (let t = 0; t <= 60; t++) { const a = (t / 60) * (Math.PI / 2), u = (1 - Math.cos(a)) * 24, ly = Math.round(38 - Math.sin(a) * 34);
+        sh.rect(Math.round(4 + u), ly, 5, 4, 1); sh.rect(Math.round(55 - u), ly, 5, 4, 1); }
+      sh.rect(28, 4, 8, 3, 1);
+      for (let j = 0; j < 50; j++) for (let i = 0; i < 64; i++) if (sh.get(i, j)) { const up = !sh.get(i, j - 1), dn = !sh.get(i, j + 1), rt = !sh.get(i + 1, j), lf = !sh.get(i - 1, j);
+        P(im, bx + i, 38 + j, idx(WD, 2 + (up || rt ? 0.9 : 0) - (dn || lf ? 1 : 0))); }
+      // a sunk hollow carved along each brace, and the pegs through the tenons (two at the post, one at the beam)
+      for (let t = 6; t <= 54; t++) { const a = (t / 60) * (Math.PI / 2), u = (1 - Math.cos(a)) * 24, ly = Math.round(38 - Math.sin(a) * 34) + 38 + 1;
+        P(im, bx + Math.round(4 + u) + 2, ly + 1, idx(WD, 0.8)); P(im, bx + Math.round(55 - u) + 2, ly + 1, idx(WD, 0.8)); }
+      for (const [px, py] of [[bx + 1, 76], [bx + 1, 80], [bx + 61, 76], [bx + 61, 80], [bx + 31, 37], [bx + 32, 37]]) { P(im, px, py, idx(WD, 0.6)); P(im, px + 1, py, idx(WD, 3)); }
     }
     // the posts, 8 wide, jowled at the head where they take the beam
-    for (const px of [0, 64, 128, 192]) { for (let y = 28; y < 246; y++) for (let i = 0; i < 8; i++) P(im, px + i - 4, y, idx(WD, 1.8 + (i === 0 ? -1 : i === 7 ? 1 : i === 6 ? 0.4 : 0) - (hash(i, (y + px) >> 3, 7) < 0.12 && i > 0 && i < 7 ? 0.8 : 0)));
-      for (let y = 28; y < 34; y++) for (let i = -2; i < 10; i++) P(im, px + i - 4, y, idx(WD, 2 + (y === 28 ? 0.8 : 0) + (i === 9 ? 0.8 : i === -2 ? -1 : 0) - (y === 33 ? 1 : 0)));
-      for (const yy of [40, 150, 226]) { P(im, px - 1, yy, idx(WD, 0.6)); P(im, px, yy, idx(WD, 3)); P(im, px - 1, yy + 1, idx(WD, 0.8)); P(im, px, yy + 1, idx(WD, 1.4)); } }   // oak pegs
-    // the shingled pent over the beam: three courses of riven oak shingles, butts lit, joints staggered, y 0..19
-    for (let c = 0; c < 4; c++) { const y0 = c * 5, off = (c % 2) * 3;
+    for (const px of [0, 64]) {
+      for (let y = 42; y < 116; y++) for (let i = 0; i < 8; i++) P(im, px + i - 4, y, idx(WD, 2 + (i === 0 ? -1 : i === 7 ? 1 : i === 6 ? 0.4 : 0) - (hash(i, (y + px) >> 3, 7) < 0.12 && i > 0 && i < 7 ? 0.8 : 0)));
+      for (let y = 42; y < 48; y++) for (let i = -2; i < 10; i++) P(im, px + i - 4, y, idx(WD, 2.2 + (i === 9 ? 0.8 : i === -2 ? -1 : 0) - (y === 47 ? 1 : 0)));
+      for (const yy of [44, 100]) { P(im, px - 1, yy, idx(WD, 0.6)); P(im, px, yy, idx(WD, 3)); } }
+    // the posts and braces re-pegged after the posts are drawn
+    for (const bx of [0, 64]) for (const [px, py] of [[bx + 1, 76], [bx + 1, 80], [bx - 3, 76], [bx - 3, 80]]) { P(im, px, py, idx(WD, 0.6)); P(im, px + 1, py, idx(WD, 3)); }
+    // the wall plate over the beam, y 26..31, a shadow under it; the eaves board 23..25; the shingled pent, y 0..22
+    for (let x = 0; x < S; x++) { [2.6, 2, 1.6, 1.8, 1.2, 0.6].forEach((t, j) => P(im, x, 26 + j, idx(WD, t - (j === 2 && hash(x >> 4, 1, 8) < 0.3 ? 0.6 : 0)))); P(im, x, 32, idx(DP, 0)); P(im, x, 33, idx(DP, 0.4)); }
+    for (let x = 0; x < S; x++) [2.8, 2, 1].forEach((t, j) => P(im, x, 23 + j, idx(WD, t)));
+    for (let c = 0; c < 5; c++) { const y0 = c * 5 - 2, off = (c % 2) * 3;
       for (let x = 0; x < S; x++) { const k = Math.floor((x + off) / 6), q = hash(k, c, 61), xi = (x + off) % 6;
-        for (let j = 0; j < 5; j++) { let t = 1.6 + (q < 0.3 ? -0.5 : q > 0.75 ? 0.4 : 0); if (j === 4) t = 2.8 + (q > 0.5 ? 0.3 : 0); else if (j === 3) t += 0.4; if (xi === 0) t = 0.6; if (xi === 5 && j < 4) t += 0.4; P(im, x, y0 + j, idx(BK, t)); } } }
-    for (let x = 0; x < S; x++) { P(im, x, 19, idx(WD, 3)); lift(im, x, 20, -1); }
-    return settle(im);
+        for (let j = 0; j < 5; j++) { const y = y0 + j; if (y < 0 || y > 22) continue; let t = 1.6 + (q < 0.3 ? -0.5 : q > 0.75 ? 0.4 : 0); if (j === 4) t = 2.8 + (q > 0.5 ? 0.3 : 0); else if (j === 3) t += 0.4; if (xi === 0) t = 0.6; if (xi === 5 && j < 4) t += 0.4; P(im, x, y, idx(BK, t)); } } }
+    return im;
   } },
   // 9. memento mori frieze: the yards' coursed flint, crossed by one carved freestone band 26 px deep: a projecting cornice, an 18 px
   // field with its emblems in relief (a winged hourglass, a spade crossed with a mattock, a bell, bosses between), a bed mould; every

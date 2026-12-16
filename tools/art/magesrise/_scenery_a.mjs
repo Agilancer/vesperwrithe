@@ -6,14 +6,14 @@
 //                                                                bore, a cut groove round it and twelve sight-lines: for laying out ward lines (no lens)
 //  a  sf_ward_broken     broken ward-stone             57 x 33  the stump in its socket with a live glyph, ice-blue crystal teeth grown in the break,
 //                                                                a violet seep; the head lies beside it cracked, its nails cold
-//  a  sf_brass_marker    brass ward-marker             18 x 30  a knee-high octagonal stone bollard with a pyramid head, a brass neck band and a
-//                                                                brass glyph plate: where a ward line crosses a lane (chalk-free)
+//  a  sf_brass_marker    brass ward-marker             20 x 25  a squat ward-stone in a socket, its top cut on the slant with a brass bearing-plate
+//                                                                let into the slope, a glyph in its face: where a ward line crosses a lane (a wedge)
 //  a  sf_nail_block      nail-ward blank on bearers    43 x 29  a fresh-cut ward-stone being studded on two oak bearers: brass nails in a
 //                                                                constellation, the finished lines lit, two nails still proud; the nail-maul leant on it
 //  a  sf_interlace_panel interlace screen panel        40 x 44  a loose pierced-stone panel of interlocking rings stood on a skid and wedged: the
 //                                                                room shows through the piercing (a stone in transit, not a patch of wall)
-//  a  sf_chain_pier      gate-pier with the Duke's chain 43 x 43 a squat ablaq gate-pier under a slate cap, its glyph dead; the Duke's ochre chain
-//                                                                padlocked to its iron ring and dropped in a swag
+//  a  sf_chain_pier      gate-pier with the Duke's chain 43 x 43 a squat ablaq gate-pier under a flat coping and a stone ball, its glyph dead; the
+//                                                                Duke's ochre chain padlocked to its iron ring and dropped in a swag
 //  a  sf_tuning_forks    ward-bell tuning forks        36 x 45  three graded iron forks (great-bell pitch, so oversized) in brass sockets on an
 //                                                                oak sounding box, a felt striker: how the ward-bells are tuned (prongs up)
 //  b  sf_crystal_outcrop crystal breaking out of rock  49 x 36  a boss of dark Rise rock split down its shoulder, violet and blue prisms breaking out
@@ -24,28 +24,28 @@
 //                                                                hollow packed with violet druse lit on its lower wall
 //  b  sf_ward_cage       crystal in a ward-cage        30 x 43  a stray crystal grown through the paving, caged in iron bars and hoops on a stone
 //                                                                collar to stop it spreading; the cage door padlocked with the Duke's lock
-//  b  sf_chained_coffer  sealed ward-coffer            35 x 31  an iron-bound, slate-dark coffer under a low slate gable (a rune cut in its stone
-//                                                                roundel), wrapped twice in the Duke's ochre chain and padlocked at the side: strapped,
-//                                                                not the game's chest
-//  b  sf_orb_stand       ward-orb on a stand           20 x 47  a muted ice orb (12) in brass claws on a turned iron tripod stand, its violet a
-//                                                                crescent low on the west, never a pupil
+//  b  sf_chained_coffer  sealed ward-coffer            38 x 40  an iron-bound, slate-dark reliquary under a low slate gable (a dead rune in its stone
+//                                                                roundel) set up on a stepped stone plinth, wrapped twice in the Duke's chain, its paint
+//                                                                gone dull, padlocked at the side: not the game's chest
+//  b  sf_orb_stand       ward-orb on a pedestal        16 x 46  a muted ice orb (12) in a stone cup on a ward-stone baluster with a square foot,
+//                                                                its violet a crescent low on the west, never a pupil
 //  b  sf_lamp_pillar     ward-lamp pillar (unlit)      18 x 86  a slim banded stone pillar carrying a lamp-head with one lancet showing a violet
 //                                                                crystal, a slate cap; candle-less, no flame (the lamp sits 70+ up)
 //  b  sf_cracked_bell    cracked ward-bell             45 x 36  a bronze ward-bell taken down and stood on oak chocks, a crack up from its lip, its
-//                                                                glyph band dead, a little verdigris; the clapper laid beside it
+//                                                                glyph band dead, verdigris only down the crack and at the lip; the clapper by it
 //  c  sf_tracer_desk     glyph-tracer's desk and stool 54 x 51  an oak desk (top 34..40) with a charcoal glyph rubbing hung over its apron, an
 //                                                                ink-horn and quill, a brass straight-edge; a stool (seat 20)
-//  c  sf_college_bench   college bench                 60 x 26  an oak seat (22) on two stone ends pierced lozenge-in-lozenge, a royal-blue mantle
+//  c  sf_college_bench   college bench                 60 x 22  an oak seat (18) on two stone ends pierced lozenge-in-lozenge, a royal-blue mantle
 //                                                                folded over one end
 //  c  sf_scroll_urn      urn of rolled ward-charts     24 x 44  a ribbed slate-glazed urn packed with rolled charts tied in blue and ochre cord
-//  c  sf_grimoire_weight grimoires under a ward-weight 32 x 31  three grimoires lying flat, fore-edges to us, strapped and buckled, pressed by a
+//  c  sf_grimoire_weight grimoires under a ward-weight 24 x 31  three grimoires (19..22 long) lying flat, fore-edges dun, strapped, pressed by a
 //                                                                tapered glyph-stone weight with an iron ring
 //  c  sf_glyph_crate     crate of ward-blanks          45 x 35  a slatted crate stencilled with blue ward-glyphs, stone blanks stood up in straw in
 //                                                                it, rope handles, its lid leant against it
 //  c  sf_glyph_banker    glyph-cutter's banker         40 x 40  a mason's banker (a stone slab on a stout oak stand, top 34) with a rough blank and a
 //                                                                half-cut glyph, a chisel, the mallet lying, chips at its foot
 //  c  sf_herb_trough     planter of ward-herbs         44 x 33  a ward-stone trough with a violet-black inlay course, lavender spikes and grey sage
-//  c  sf_ward_jar        ward-water jar                24 x 43  a lidded blue-glazed jar on an iron ring-stand, its glyph band, a brass dipper
+//  c  sf_ward_jar        ward-water jar                20 x 43  a lidded jar in a dull blue matte glaze on a squat stone socle, a raw-clay glyph band
 //  d  sf_staff_tub       staves in a stand             25 x 76  five mages' staves (60..70; crook, crystal tip, fork, ring, knob) in a hooped stone tub
 //  d  sf_halberd_rest    guard halberds at rest        30 x 83  three blue-guard halberds (2 m) blades UP in a drilled stone block, held by an iron
 //                                                                collar, royal-blue pennons under the heads
@@ -55,7 +55,7 @@
 //                                                                over the floor, clear of his head), a tiny ward-bell
 //  d  sf_blue_standard   the Rise's royal-blue standard 30 x 110 a yew pole (3 m) in a hooped stone drum, a royal-blue swallowtail standard on a
 //                                                                crossbar with a slate-grey ward-key, an iron ring finial
-//  d  sf_plumb_tripod    ward-setter's plumb tripod    35 x 59  an oak surveying tripod with a brass head, a crystal plumb-bob on a cord over a
+//  d  sf_plumb_tripod    ward-setter's plumb tripod    35 x 59  an oak surveying tripod with a brass head, a plain iron plumb-bob on a cord over a
 //                                                                setting-out stone cut with a cross: how a ward-stone is sited
 //  d  sf_tessera_tray    mosaic offcut stack           47 x 30  sawn slabs of the three stones (pale, violet-black, black) stacked on chocks, cut
 //                                                                rhombs by them, the tumbling-block sample panel stood on its edge against the stack
@@ -132,20 +132,17 @@ const wardBroken = () => mk(60, 36, (img) => {
 });
 
 // ---------------------------------------------------------------- 4 brass ward-marker
-const brassMarker = () => mk(18, 32, (img) => {
-  block(img, 1, 28, 16, 4, PL, 2, { seed: 5 });
-  // an octagonal stone bollard (three faces seen) under a pyramid head
-  const sh = new Shape(18, 32); sh.rect(4, 9, 10, 19, 1); sh.poly([[3.5, 9], [9, 2.5], [14.5, 9]], 2);
-  stoneSh(img, sh, 1, ST, 3, { hi: 0, bevel: false, east: 0.7, west: 0.28 });
-  render(img, sh, { 2: { R: ST, b: 3, mode: 'flat', tone: (x, y) => (x >= 9 ? 2 : 0) + (y === 8 ? -1 : 0) } });
-  for (let y = 9; y < 28; y++) { img.px(6, y, dn(img.get(6, y), 0)); img.px(11, y, up(img.get(11, y), 0)); }
-  // the brass ward-band round its neck with its nails, and the brass plate let into its face with the glyph cut through it
-  for (let j = 0; j < 3; j++) for (let x = 4; x < 14; x++) img.px(x, 10 + j, idx(BZ, 2 + (j === 0 ? 1 : j === 2 ? -1 : 0) + cylTone((x - 4 + 0.5) / 10)));
-  for (const x of [5, 8, 11]) img.px(x, 11, BZ[5]);
-  for (let y = 15; y < 24; y++) for (let x = 6; x < 12; x++) img.px(x, y, idx(BZ, 2 + (y === 15 ? 1 : 0) + (x === 11 ? 1 : 0) - (y === 23 ? 1 : 0)));
-  glyph(img, 6, 16, 0, 1, { cols: [0, 1, 2, 2, 3, 4], rows: [0, 1, 2, 3, 4, 5, 6] });
-  for (let x = 4; x < 14; x++) img.px(x, 27, DP[1]);
-  streaks(img, 4, 13, 13, 8, 0.5, 2, ST);
+const brassMarker = () => mk(20, 30, (img) => {
+  // a squat ward-stone with its top cut on the slant, a brass plate let into the slope (the ward line's bearing engraved on it, read
+  // from the lane), a glyph cut in its face: where a ward line crosses a lane. A wedge, not a post with a cap
+  block(img, 1, 26, 18, 4, PL, 2, { hi: 1, seed: 5 });
+  const sh = new Shape(20, 30); sh.poly([[3, 26], [3, 5.5], [17, 11.5], [17, 26]], 1);
+  stoneSh(img, sh, 1, ST, 3, { hi: 1, bevel: false, east: 0.78, west: 0.2 });
+  // the sloped top: lit by the moon it faces, and the brass plate bedded in it (a thin edge seen side-on), its two screw heads
+  for (let x = 3; x < 17; x++) { const y = Math.round(5.5 + (x - 3) * (6 / 14)); img.px(x, y, ST[5]); img.px(x, y + 1, BZ[3]); img.px(x, y + 2, BZ[2]); if (x === 5 || x === 14) img.px(x, y + 1, BZ[4]); }
+  glyph(img, 7, 15, 7, 1, { rows: [0, 1, 2, 3, 4, 5, 6] });
+  for (let x = 3; x < 17; x++) img.px(x, 25, DP[1]);
+  streaks(img, 4, 16, 15, 8, 0.4, 2, ST);
 });
 
 // ---------------------------------------------------------------- 5 nail-ward blank on bearers
@@ -195,19 +192,19 @@ const interlacePanel = () => mk(42, 47, (img) => {
 
 // ---------------------------------------------------------------- 7 gate-pier with the Duke's chain
 const chainPier = () => mk(46, 44, (img) => {
-  const x0 = 6, w = 16, top = 11, foot = 41;
+  const x0 = 6, w = 16, top = 16, foot = 41;
   // ablaq courses: pale ward-stone and violet-black, 5 px each, a vertical joint stepping course to course
   for (let c = 0, y = top; y < foot; c++, y += 5) { const pale = c % 2 === 0, R = pale ? PL : VB, b = pale ? 4 : 2, jx = x0 + (c % 2 ? 6 : 10);
     for (let j = 0; j < 5 && y + j < foot; j++) for (let i = 0; i < w; i++) { const X = x0 + i, Y = y + j; let t = b; if (j === 0) t += 1; else if (i === w - 1) t += 1; else if (i === 0) t -= 1; if (j === 4) t -= 1;
       if (X === jx && j < 4) t = b - 2; img.px(X, Y, idx(R, t)); } }
   block(img, x0 - 2, foot, w + 4, 3, PL, 2, { hi: 1, bevel: false });                                 // the plinth course
-  // the cap: a moulded string under a slate gable seen end-on
-  block(img, x0 - 1, top - 2, w + 2, 2, PL, 4, { hi: 1, bevel: false });
-  const cap = new Shape(46, 44); cap.poly([[x0 - 1.5, top - 2], [x0 + w / 2, 2], [x0 + w + 1.5, top - 2]], 1);
-  render(img, cap, { 1: { R: SLT, b: 3, mode: 'flat', tone: (x, y) => (x >= x0 + w / 2 ? 1 : 0) + ((y - 2) % 3 === 2 ? -1 : 0) } });
-  for (let k = 0; k < 4; k++) { img.px(x0 + w / 2 + k, 2 + k * 2, SLT[5]); img.px(x0 + w / 2 + k + 1, 3 + k * 2, SLT[5]); }   // the moon on its east slope
-  // a dead glyph on a pale course, two brass nails gone green-dark
-  glyph(img, x0 + 5, top + 10, 4, 0, { rows: [0, 1, 2, 3, 4] }); nail(img, x0 + 2, top + 1, 2); nail(img, x0 + 12, top + 1, 2);
+  // the cap: a flat coping slab projecting on both sides, a short neck and a stone ball on it (a gate-pier's ball, not a roof)
+  block(img, x0 - 2, top - 3, w + 4, 3, PL, 3, { hi: 2, bevel: false });
+  for (let x = x0 - 1; x < x0 + w + 1; x++) img.px(x, top, DP[1]);                                      // its shadow on the top course
+  turned(img, x0 + w / 2, [[11, 2.2], [12, 2.6]], PL, 2);
+  const ball = new Shape(46, 44); ball.ell(x0 + w / 2, 6.5, 4.6, 4.6, 1); render(img, ball, { 1: { R: PL, b: 3, mode: 'ball' } });
+  // a dead glyph on a pale course
+  glyph(img, x0 + 5, top + 10, 4, 0, { rows: [0, 1, 2, 3, 4] });
   // the iron ring stapled to the east face and the Duke's chain: padlocked to the ring, dropped in a swag, its end heaped on the ground
   const rx = x0 + w - 1, ry = 26;
   for (const [dx, dy, t] of [[0, -2, 4], [1, -2, 4], [2, -1, 4], [2, 0, 3], [2, 1, 3], [1, 2, 2], [0, 2, 2], [-1, 1, 2], [-1, 0, 2], [-1, -1, 3]]) img.px(rx + dx, ry + dy, IR[t]);

@@ -15,14 +15,14 @@ const staffTub = () => mk(28, 78, (im) => { const img = shifted(im, 2);
   img.px(11, 9, YEW[3]); img.px(11, 10, YEW[2]); img.px(11, 11, YEW[3]);
   limb(img, 12, 72, 11, 5, 2, 2, OAK, 3);                                                           // a crystal-tipped staff: brass prongs hold the point
   prism(img, 11, 6, -Math.PI / 2, 6, 3, CRV, 3, { free: true, tip: 2 }); for (const dx of [-2, 2]) { img.px(11 + dx, 5, BZ[dx > 0 ? 4 : 2]); img.px(11 + dx, 6, BZ[3]); img.px(11 + dx - (dx > 0 ? 1 : -1) * 0, 7, BZ[3]); }
-  for (let x = 9; x < 14; x++) img.px(x, 8, BZ[x > 11 ? 4 : 3]);
+  for (let x = 9; x < 14; x++) img.px(x, 8, IR[x > 11 ? 4 : 3]);
   limb(img, 15, 72, 17, 14, 2, 2, ASH, 3);                                                          // a forked staff of ash
   limb(img, 17, 14, 14, 9, 1.6, 1.4, ASH, 3); limb(img, 17, 14, 20, 8, 1.6, 1.4, ASH, 3);
   limb(img, 18, 72, 21, 12, 2, 2, BK, 3);                                                           // a ringed staff: an iron ward-ring at its head
   for (let a = 0; a < Math.PI * 2; a += 0.2) { const x = 21.5 + Math.cos(a) * 3, y = 8 + Math.sin(a) * 3; img.px(Math.floor(x), Math.floor(y), IR[Math.cos(a) * 0.6 - Math.sin(a) * 0.8 > 0.2 ? 4 : 2]); }
   limb(img, 21, 72, 24, 20, 2, 2, OAK, 2);                                                          // a knobbed staff with a brass ferrule
   const kb = new Shape(28, 76); kb.ell(24.5, 18, 2.4, 2.4, 1); render(img, kb, { 1: { R: OAK, b: 3, mode: 'ball' } });
-  for (let x = 23; x < 26; x++) img.px(x, 21, BZ[x > 23 ? 4 : 3]);
+  for (let x = 23; x < 26; x++) img.px(x, 21, IR[x > 23 ? 4 : 3]);
   // the stand: a stone tub bound with two iron hoops, its rim lit
   for (let j = 0; j < yb - tub + 1; j++) for (let i = 0; i < 20; i++) { const u = (i + 0.5) / 20; img.px(4 + i, tub + j, idx(PL, 3 + cylTone(u) + (j === 0 ? 2 : j === 1 ? 1 : 0) - (j === yb - tub ? 1 : 0))); }
   for (const y of [tub + 3, yb - 3]) for (let i = 0; i < 20; i++) { img.px(4 + i, y, idx(IR, 3 + cylTone((i + 0.5) / 20))); img.px(4 + i, y + 1, IR[1]); }
@@ -77,7 +77,7 @@ const sigilPost = () => mk(48, 110, (img) => {
   block(img, 16, 102, 15, 8, PL, 2, { seed: 3 }); block(img, 18, 98, 11, 4, PL, 3, { hi: 1, bevel: false });
   block(img, 20, 10, 7, 88, PL, 3, { hi: 0, bevel: false });
   const cap = new Shape(48, 110); cap.poly([[18.5, 10.5], [cx + 0.5, 4.5], [28.5, 10.5]], 1); render(img, cap, { 1: { R: SLT, b: 3, mode: 'flat', tone: (x) => (x > cx ? 1 : 0) } });
-  img.px(cx, 3, BZ[4]); img.px(cx + 1, 3, BZ[5]); img.px(cx, 2, BZ[3]);
+  img.px(cx, 3, IR[3]); img.px(cx + 1, 3, IR[4]); img.px(cx, 2, IR[3]);
   for (let y = 12; y < 98; y += 14) for (let x = 20; x < 27; x++) img.px(x, y, PL[2]);                  // the drum joints
   glyph(img, 21, 60, 7, 1, { cols: [0, 1, 2, 3, 4] }); glyph(img, 21, 74, 2, 1, { cols: [0, 1, 2, 3, 4] });
   streaks(img, 21, 26, 12, 30, 0.5, 6, PL);
@@ -108,7 +108,7 @@ const blueStandard = () => mk(36, 110, (im) => { const img = shifted(im, 1);
   // the finial: an iron ward-ring on a spike; the crossbar and its cords
   for (let a = 0; a < Math.PI * 2; a += 0.25) { const x = px + 0.5 + Math.cos(a) * 2.6, y = 3.5 + Math.sin(a) * 2.6; img.px(Math.floor(x), Math.floor(y), IR[Math.cos(a) * 0.6 - Math.sin(a) * 0.8 > 0 ? 5 : 3]); }
   limb(img, 4, 11.5, 31, 11.5, 2, 2, YEW, 3);
-  for (const x of [4, 30]) { img.px(x, 11, BZ[3]); img.px(x + 1, 11, BZ[4]); }
+  for (const x of [4, 30]) { img.px(x, 11, IR[3]); img.px(x + 1, 11, IR[4]); }
   // the standard: royal-blue cloth falling from the bar, swallowtailed, a slate-grey ward-key worked on it, a darker lining showing at the cut
   hangCloth(img, 5, 29, 13, 46, ROY, 2, { fold: 7, seed: 4, swallow: 10, slant: 3 });
   for (let x = 5; x < 30; x++) { img.px(x, 13, GL[3]); img.px(x, 14, GL[2]); }                    // the sleeve over the bar

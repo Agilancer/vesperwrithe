@@ -2,21 +2,16 @@
 import * as K from './_bgobj_kit.mjs';
 const { mk, at, hash, pn, Dp, St, Pl, Mb, Ir, Gv, Ic, Gl, Bz, Go } = K;
 
-// 5: a crystal outcrop with a shrine: a crag of the Rise's dark bedrock, its beds dipping to the left and broken into tors and ledges; violet prisms grow out of
-// one split in its shoulder (the cause of them: the seam, dark, they break from), a few more from the bedding joints; a shrine niche is cut into its right
-// flank (an ablaq arch on two colonnettes round a dark niche holding a capped ward-stone), three steps up to it standing outside the frame
-export const crystalShrine = () => mk(310, 240, (T) => { const yb = 239, x0 = 6, x1 = 304;
-  // the crag: a cuesta, its beds dipping gently left so its back is a long rough slope and its face a scarp breaking down to the right in ledges
-  const prof = [[6, 22], [40, 52], [92, 104], [132, 146], [150, 156], [158, 128], [168, 120], [178, 98], [200, 92], [214, 118], [282, 124], [292, 92], [300, 50], [305, 20]];
-  const top = (x) => { let h = 0; for (let i = 0; i + 1 < prof.length; i++) { const [xa, ha] = prof[i], [xb, hb] = prof[i + 1]; if (x >= xa && x <= xb) { h = ha + (hb - ha) * (x - xa) / (xb - xa); break; } }
-    return yb - 10 - h + Math.round(pn(x, 32, 5) * 9 + pn(x, 8, 6) * 4 - 6); };
-  K.bedrock(T, x0, x1, top, yb, { seed: 7, b: 1.6, bed: 11, dip: 0.14 });
-  // the seam in the tor's right shoulder the crystals grew out of: a dark split running down and in
-  const seam = [[150, yb - 150], [146, yb - 136], [149, yb - 118], [144, yb - 100], [146, yb - 84]]; for (let i = 0; i + 1 < seam.length; i++) { const [xa, ya] = seam[i], [xb, yb2] = seam[i + 1]; for (let y = ya; y <= yb2; y++) { const x = Math.round(xa + (xb - xa) * (y - ya) / (yb2 - ya)); T.px(x, y, Dp[0]); T.px(x + 1, y, Dp[1]); T.px(x - 1, y, at(St, 0.6)); } }
-  K.cluster(T, 150, yb - 140, 70, { n: 6, seed: 3, spread: 1.1, lean: 0.35, R: Gv, b: 1.0, wk: 0.16 });
-  K.cluster(T, 146, yb - 98, 40, { n: 4, seed: 9, spread: 0.9, lean: 0.7, R: Gv, b: 1.0, wk: 0.18 });
-  for (const [x, y, len, ang, w] of [[52, yb - 36, 22, -0.75, 6], [24, yb - 30, 14, -0.5, 5], [296, yb - 44, 16, 0.6, 5]]) K.prism(T, x, y, len, ang, w, { R: Gv, b: 1.0, inner: w >= 6 });
-  // the shrine niche in the right flank: an aedicule of ablaq on two colonnettes, the niche dark, a capped ward-stone inside it
+// 5: a crystal outcrop with a shrine: a crag of the Rise's fractured crystalline rock, angular masses between two joint sets, the skyline breaking on its joints;
+// violet prisms break out of its fractures in radiating groups and own the crown of it; a shrine niche is cut into its right flank (an ablaq arch on two
+// colonnettes round a dark niche holding a capped ward-stone), three steps up to it standing outside the frame
+export const crystalShrine = () => mk(310, 250, (T) => { const yb = 249, x0 = 6, x1 = 304;
+  const prof = [[6, 30], [44, 70], [96, 118], [140, 150], [172, 112], [196, 104], [210, 128], [286, 124], [300, 60], [306, 30]];
+  const top = (x) => { let h = 0; for (let i = 0; i + 1 < prof.length; i++) { const [xa, ha] = prof[i], [xb, hb] = prof[i + 1]; if (x >= xa && x <= xb) { h = ha + (hb - ha) * (x - xa) / (xb - xa); break; } } return yb - 10 - h; };
+  const G = K.crag(T, x0, x1, top, yb, { seed: 7, b: 1.7 }); for (let y = 0; y < yb; y++) for (let x = 0; x < x0 + 4; x++) T.px(x, y, 0); for (let y = 0; y < yb; y++) for (let x = x1 - 2; x < 310; x++) T.px(x, y, 0);
+  // the crown and the fractures: prisms breaking out where the rock is split
+  K.outbreak(T, [[126, G.top(126) + 10, 104, 0.1, 6, 3], [70, G.top(70) + 10, 74, -0.3, 5, 5], [178, G.top(178) + 8, 68, 0.35, 5, 8], [30, G.top(30) + 10, 46, -0.45, 3, 9],
+    [206, G.top(206) + 8, 40, 0.2, 3, 10], [292, G.top(292) + 8, 46, 0.4, 3, 13], [100, yb - 70, 40, -0.5, 3, 11], [160, yb - 48, 34, 0.45, 3, 12]], { b: 1.05 });
   const sx = 240, sw = 40, sy = yb - 12;
   K.shrineNiche(T, sx, sy, sw);
   for (let k = 0; k < 3; k++) { const y = yb - 12 + k * 4, w = sw + 36 + k * 12; for (let yy = y; yy < y + 4; yy++) for (let x = Math.round(sx - w / 2); x < sx + w / 2; x++) T.px(x, yy, at(Mb, 2.4 + (yy === y ? 1.2 : 0) + (x >= sx + w / 2 - 2 ? 0.5 : 0))); }

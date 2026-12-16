@@ -1,7 +1,7 @@
 // The Bone Yards surfaces, part D: the six ceilings (roster in _surfaces_a.mjs). A ceiling is a soffit: its LAST row meets the
 // room's air and about the bottom 32 rows show; the light is still the upper right, so a timber's top edge takes the light.
 //  by_ceil_lych_slates | by_ceil_charnel_vault | by_ceil_wagon_roof | by_ceil_crypt_slabs | by_ceil_yew_canopy | by_ceil_smoke_hood
-import { rubble, nodule, flintTone, P, G, idx, hash, lift, field, mkI, fit, flintCourses, jointShade, limeGround, spray, tagSet, tagAt, ST, DP, LM, BN, DT, LF, RU, WD, AS, IR } from './_surfaces_kit.mjs';
+import { shade, rubble, nodule, flintTone, P, G, idx, hash, lift, field, mkI, fit, flintCourses, jointShade, limeGround, spray, tagSet, tagAt, ST, DP, LM, BN, DT, LF, RU, WD, AS, IR, BK, EA } from './_surfaces_kit.mjs';
 import { Shape } from '../deco/_brush.mjs';
 
 // settle only sideways: a soffit's last row must stay the last row
@@ -17,13 +17,14 @@ export const ITEMS = [
     const S = 64, im = mkI(S, LM, 1);
     let y = S - 14; const hs = [6, 6, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3]; let c = 0;
     while (y > 0) { const h = hs[Math.min(c, hs.length - 1)], y0 = y - h, sw = h > 4 ? 16 : 8, off = (c * 5) % sw;
-      for (let j = 0; j < h; j++) for (let x = 0; x < S; x++) { const k = Math.floor(((x + off) % S) / sw), q = hash(k, c, 3), xi = (x + off) % sw; let t = 0.5 + (q < 0.3 ? -0.3 : q > 0.75 ? 0.4 : 0);
-        if (j === h - 1) t += 1; else if (j === 0) t -= 0.8; if (xi === 0 && j < h - 1) t -= 1; P(im, x, y0 + j, idx(LM, t)); }
+      for (let j = 0; j < h; j++) for (let x = 0; x < S; x++) { const k = Math.floor(((x + off) % S) / sw), q = hash(k, c, 3), xi = (x + off) % sw; let t = 3.4 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.4 : 0);
+        if (j === h - 1) t += 1; else if (j === 0) t -= 0.8; if (xi === 0 && j < h - 1) t -= 1; P(im, x, y0 + j, idx(EA, t)); }
       y = y0; c++; }
     for (let x = 0; x < S; x++) for (let j = 0; j < 4; j++) P(im, x, S - 14 + j, idx(DP, j === 0 ? 0.6 : 1));
     for (let r = 0; r < 4; r++) { const x0 = r * 16 + 5; for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) P(im, x0 + i, S - 15 + j, idx(WD, 2 + (j === 0 ? 0.8 : 0) + (i === 5 ? 0.8 : i === 0 ? -0.8 : 0) - (j === 5 ? 0.8 : 0) - ((i === 2 || i === 3) && (j === 2 || j === 3) ? 0.8 : 0))); }
     [2.8, 2.2, 1.8, 1.8, 2.6, 1.2, 1.8, 1.6, 0.8].forEach((t, j) => { for (let x = 0; x < S; x++) P(im, x, S - 9 + j, idx(WD, t - (j > 0 && j !== 4 && hash(x >> 3, j, 5) < 0.12 ? 0.8 : 0))); });
     for (const x of [14, 46]) { P(im, x, S - 6, idx(WD, 0.6)); P(im, x + 1, S - 6, idx(WD, 3)); }   // oak pegs through the plate
+    shade(im, -1, S - 15, S);
     return rebaseUp(im);
   } },
   // 21. the charnel vault: chamfered clunch ribs, between them a web of flint rubble under a lime plaster falling away, all of it
@@ -95,9 +96,8 @@ export const ITEMS = [
   { k: 'by_ceil_smoke_hood', title: 'Pyre-house hood: soot-glazed brick over an iron-strapped oak lip', kind: 'ceiling', paint() {
     const S = 128, im = mkI(S, DP, 0.6);
     for (let r = 0; r * 4 < S - 16; r++) for (let x = -((r % 2) * 5), k = 0; x < S; x += 10, k++) { const q = hash(k, r, 121);
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 10; i++) { let c; if (i === 9 || j === 3) c = idx(AS, j === 3 && i < 9 ? 1.4 : 0.6); else c = idx(DP, 1.2 + (j === 0 ? 1 : 0) + (i === 8 ? 0.5 : 0) + (q < 0.3 ? -0.5 : q > 0.8 ? 0.5 : 0)); P(im, x + i, r * 4 + j, c); }
-      if (q > 0.62) { const gx = x + 2 + Math.floor(hash(k, r, 122) * 5); for (let j = 0; j < 3; j++) P(im, gx, r * 4 + j, idx(DP, 3.4 - j * 0.5)); } }
-    for (let r = 0; r * 4 < S - 16; r++) for (let x = 0; x < S; x++) if (hash(x >> 2, r, 123) < 0.45) P(im, x, r * 4 + 3, idx(AS, 2.6));
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 10; i++) { let c; if (i === 9 || j === 3) c = idx(BK, 2); else c = idx(BK, 1 + (j === 0 ? 0.6 : 0) + (q < 0.3 ? -0.6 : 0)); P(im, x + i, r * 4 + j, c); }
+      if (q > 0.7) { const gx = x + 2 + Math.floor(hash(k, r, 122) * 5); P(im, gx, r * 4, idx(ST, 2)); P(im, gx + 1, r * 4, idx(ST, 2)); } }
     const ly = S - 16;
     [0.4, 2.8, 2.2, 1.8, 1.8, 1.6, 2, 1.6, 1.4, 1.4, 1.2, 1.2, 1, 0.6, 0.4, 0.8].forEach((t, j) => { for (let x = 0; x < S; x++) P(im, x, ly + j, idx(WD, t - (j > 1 && hash(Math.floor((x + j * 9) / 8) % 16, j, 124) < 0.15 ? 0.8 : 0))); });
     for (const sx of [12, 44, 76, 108]) for (let j = 1; j < 15; j++) for (let i = 0; i < 6; i++) P(im, sx + i, ly + j, idx(IR, 1.8 + (j === 1 ? 1.2 : 0) + (i === 5 ? 0.8 : i === 0 ? -0.8 : 0) - (j === 14 ? 1 : 0)));

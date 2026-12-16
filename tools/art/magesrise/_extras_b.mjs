@@ -1,4 +1,4 @@
-// Mages' Rise extras B: trims (6), roster in _extras_a.mjs. Every doorway frame leaves an opening 42 wide x 72 tall INSIDE the jambs after the
+// Mages' Rise extras B: trims (6: a door frame, a string course, a frieze, a finial, a corbel, a dado rail with skirting), roster in _extras_a.mjs. Every doorway frame leaves an opening 42 wide x 72 tall INSIDE the jambs after the
 // outline (the outline eats a pixel at each reveal and at the head, so the cut is 44 x 73 before it); the cut runs to the foot of the picture.
 import { D, H, cl, idx, lerp, cylTone, PL, ST, DP, IR, GD, BZ, GV, GL, IC, SR, RB, OC, CV, CB, hl, vl, rc, over, line, along, nail, cutGlyph, glyphRow, GLYPHS, RUNES, crystal, courses, PALE, DARK, block, drum, lathe, up1 } from './_extras_kit.mjs';
 
@@ -49,23 +49,24 @@ const towerFinial = (img) => { const cx = 11, F = 66;
 // ---- a glyph corbel: three courses stepping in under a lit top block, a glyph cut in the middle course, nails at its shoulders
 const glyphCorbel = (img) => { const cx = 11; block(img, cx - 10, 0, 21, 6, PL, 4); block(img, cx - 8, 6, 17, 7, PL, 4); block(img, cx - 6, 13, 13, 6, DP, 2, { hi: 1 }); block(img, cx - 3, 19, 7, 4, PL, 4);
   for (const [x, y, w] of [[cx - 8, 6, 17], [cx - 6, 13, 13], [cx - 3, 19, 7]]) hl(img, x, y, w, DP[1]);
-  cutGlyph(img, cx - 2, 7, RUNES[4].map((r) => r).concat([]), { glow: 2, R: PL, seed: 2 }); cutGlyph(img, cx + 2, 7, RUNES[6], { glow: 2, R: PL, seed: 3 });
+  cutGlyph(img, cx - 3, 7, ['...#...', '..#.#..', '.#...#.', '..#.#..', '...#...'], { glow: 2, R: PL, seed: 2, hotP: 0 });   // a ward-lozenge cut in it, no letter
   nail(img, cx - 9, 2); nail(img, cx + 8, 2); };
 
-// ---- a brass-capped newel: a moulded base, a square ward-stone shaft with a sunk panel and a glyph, a moulded cap, a brass dome and ball
-const newel = (img) => { const cx = 8, F = 46;
-  block(img, cx - 7, F - 6, 15, 6, PL, 3); block(img, cx - 6, F - 8, 13, 2, PL, 4);
-  block(img, cx - 5, F - 34, 11, 26, PL, 4); rc(img, cx - 3, F - 30, 7, 18, PL[3]); hl(img, cx - 3, F - 30, 7, PL[2]); vl(img, cx - 3, F - 30, 18, PL[2]); hl(img, cx - 3, F - 13, 7, PL[5]); vl(img, cx + 3, F - 30, 18, PL[5]);
-  cutGlyph(img, cx - 1, F - 25, RUNES[1], { glow: 2, R: PL, seed: 5 });
-  block(img, cx - 6, F - 37, 13, 3, PL, 4); block(img, cx - 7, F - 39, 15, 2, PL, 5); hl(img, cx - 6, F - 34, 13, PL[1]);
-  for (let j = 0; j < 4; j++) { const hw = 5 - j * 0.8; for (let x = Math.round(cx + 0.5 - hw); x < Math.round(cx + 0.5 + hw); x++) img.px(x, F - 40 - j, GD[x > cx ? (j > 1 ? 4 : 3) : j === 0 ? 1 : 2]); }
-  for (let j = 0; j < 3; j++) for (let x = cx - 1; x <= cx + 1; x++) img.px(x, F - 46 + j, GD[x > cx - 1 && j < 2 ? 3 : 2]); img.px(cx + 1, F - 46, GD[4]); };
+// ---- a dado rail with its skirting, for the ward-plaster walls (the plaster's own dado lands mid-wall where its tile repeats): a plain moulded
+// rail 5 px tall at 36..40 (a lit fillet, a roll, a shadowed cavetto, a dark under-fillet) and a ward-stone plinth 8 px tall on the floor (a
+// chamfered lit top, a sunk line, a dark foot), jointed every 48; nothing between them (the wall shows). 96 wide, so lengths abut.
+const dado = (img) => { const W = 96, F = 41;
+  for (let x = 0; x < W; x++) { const jt = x % 48 === 47;
+    // the rail (rows F-40..F-36)
+    img.px(x, F - 40, PL[5]); img.px(x, F - 39, PL[4]); img.px(x, F - 38, x % 48 === 0 ? PL[2] : PL[3]); img.px(x, F - 37, PL[2]); img.px(x, F - 36, PL[1]);
+    // the plinth (rows F-8..F-1)
+    for (let j = 1; j <= 8; j++) { const y = F - j; let c = j === 8 ? PL[5] : j === 7 ? PL[4] : j === 5 ? PL[1] : j === 1 ? PL[2] : PL[3]; if (jt && j < 7) c = PL[1]; else if (x % 48 === 0 && j < 7 && j !== 5) c = PL[4]; img.px(x, y, c); } } };
 
 export const ITEMS = [
   D('ex_ablaq_door_frame', 'An ablaq doorway frame round a 42 x 72 opening (frame only): long-and-short jambs of pale and violet-black stones, a joggled flat lintel of alternating voussoirs, a proud keystone with a faint glyph and two ward-nails; head at 82', 'floor', 66, 84, ablaqDoor),
-  D('ex_runic_string_course', 'A runic string course: a lit fillet, a band of runes cut in the stone with a faint violet in them, a cavetto under in shadow; block joints every 24', 'wall', 96, 10, stringCourse),
-  D('ex_interlace_frieze', 'An interlace frieze: two carved strands weaving over and under on a sunk violet-black ground between fillets (period 16, lengths abut)', 'wall', 96, 14, interlace),
+  D('ex_runic_string_course', 'A runic string course: a lit fillet, a band of runes cut in the stone with a faint violet in them, a cavetto under in shadow; block joints every 24', 'wall', 96, 10, stringCourse, { dim: [PL] }),
+  D('ex_interlace_frieze', 'An interlace frieze: two carved strands weaving over and under on a sunk violet-black ground between fillets (period 16, lengths abut)', 'wall', 96, 14, interlace, { dim: [PL] }),
   D('ex_tower_finial', 'A tower cap finial: the last ablaq course of a tower drum, a brass ward-ring, a cone of lozenge slates, a brass ball and a spike threaded through an upright brass ward-ring, a small crystal held at its tip', 'floor', 24, 68, towerFinial),
-  D('ex_glyph_corbel', 'A glyph corbel: three courses stepping in under a lit top block (the middle one violet-black), two faint glyphs cut in it, nails at its shoulders', 'wall', 23, 24, glyphCorbel),
-  D('ex_newel_brass', 'A brass-capped newel: a moulded base, a square ward-stone shaft with a sunk panel and a faint glyph, a moulded cap, a brass dome and ball', 'floor', 17, 48, newel),
+  D('ex_glyph_corbel', 'A glyph corbel: three courses stepping in under a lit top block (the middle one violet-black), a ward-lozenge cut faint in the upper course (no letter), nails at its shoulders', 'wall', 23, 24, glyphCorbel),
+  D('ex_dado_skirting', 'A dado rail with its skirting for the ward-plaster walls: a plain moulded rail 5 px tall at 36..40 (lit fillet, roll, shadowed cavetto) and a jointed ward-stone plinth 8 px tall on the floor, nothing between them (the wall shows); 96 wide, lengths abut', 'floor', 96, 41, dado, { olo: {} }),
 ];

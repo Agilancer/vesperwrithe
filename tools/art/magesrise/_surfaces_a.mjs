@@ -50,25 +50,35 @@ import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, blot, ring, field
 
 const S = 128;
 
-// 1. ablaq: courses of pale grey limestone and violet-black basalt in turn; the long dark blocks joggled into each other; lime
-// washed out of a few open joints of the pale course down the dark one under it
+// 1. ablaq: tall courses of pale grey limestone (12-16 px) and thin bands of violet-black basalt (6-8 px) in turn, long blocks
+// (32-64) in both; the basalt blocks joggled into each other; arrises chipped; lime washed out of a few open joints of the pale
+// course down the dark one under it. The pale stone is a dim grey here, under the floors' lit tops.
+const ABLAQ_RUNS = [[40, 48, 40], [56, 32, 40], [64, 64], [36, 52, 40], [44, 44, 40], [48, 32, 48], [60, 36, 32], [34, 58, 36]];
+// a bite out of an arris, s px: the missing stone shows the joint's dark, the broken face along its edge catches the light (top
+// arris, up = 1) or falls into shade (foot, up = 0); (x, y) is the corner of the block face it bites into
+function bite(im, x, y, R, b, s, up) {
+  for (let j = 0; j < s; j++) for (let i = 0; i < s - j; i++) { const yy = up ? y + j : y - j, xx = x - i;
+    T(im, xx, yy, i === s - j - 1 ? R : DP, i === s - j - 1 ? (up ? b + 1.3 : b - 1) : 1); }
+}
 function ablaq() {
-  const im = mkI(S, DP, 1), hs = [11, 10, 11, 10, 11, 11, 11, 10, 11, 10, 11, 11], joggles = [];
-  courses(S, hs, (j, n, v) => (j % 2 ? 36 + Math.floor(v * 26) : 22 + Math.floor(v * 24)), (x, y, w, h, j, n, v) => {
-    if (j % 2 === 0) { const b = v < 0.22 ? 3.4 : v > 0.82 ? 4.2 : 3.8;                              // limestone: pale grey, a soft lit arris
-      block(im, x, y, w, h, MB, b, { jt: idx(DP, 1), hi: 1, e: 0.6 });
-      if (h3(n, j, 13) < 0.3) chip(im, x + w - 2, y + 1, MB, b, 3);
-    } else { const b = v < 0.3 ? 1 : 1.4;                                                             // basalt: dark, a hard moon arris
-      block(im, x, y, w, h, PL, b, { jt: idx(DP, 0), hi: 1.6, e: 0.8 });
-      if (w > 32 && h3(n, j, 14) < 0.6) joggles.push([x, y, h]); }
-  }, 3);
+  const im = mkI(S, DP, 1), hs = [14, 7, 13, 8, 15, 7, 14, 7, 13, 8, 15, 7], joggles = [];
+  let y = 0; hs.forEach((h, j) => { const run = ABLAQ_RUNS[Math.floor(h3(j, 3, 11) * ABLAQ_RUNS.length)]; let x = Math.floor(h3(j, 4, 11) * S);
+    run.forEach((w, n) => { const v = h3(n, j, 12);
+      if (j % 2 === 0) { const b = v > 0.86 ? 2.6 : v < 0.4 ? 2 : 2.3;                                   // limestone: dim pale grey, a soft lit arris
+        block(im, x, y, w, h, MB, b, { jt: idx(DP, 1), hi: 0.9, e: 0.8 });
+        if (h3(n, j, 13) < 0.5) bite(im, x + w - 1, y + 1, MB, b, 3, 1);                                   // the top-east arris knocked
+        if (h3(n, j, 15) < 0.35) bite(im, x + 6 + Math.floor(h3(n, j, 16) * (w - 14)), y + h - 1, MB, b, 2, 0);   // a nick in the foot
+      } else { const b = v < 0.3 ? 0.8 : 1.2;                                                              // basalt: dark, a hard moon arris
+        block(im, x, y, w, h, PL, b, { jt: idx(DP, 0), hi: 1.4, e: 0.8 });
+        if (h3(n, j, 14) < 0.6) joggles.push([x, y, h]); else bite(im, x + w - 1, y + 1, PL, b + 0.4, 2, 1); }
+      x += w; });
+    y += h; });
   // a joggled joint: the dark course's joint steps 3 px east halfway down, so the blocks lock
   for (const [x, y, h] of joggles) { const m = y + (h >> 1); for (let yy = m + 1; yy < y + h; yy++) { const face = G(im, x - 2, yy), ar = G(im, x - 1, yy); P(im, x, yy, face); P(im, x + 1, yy, face); P(im, x + 2, yy, ar); P(im, x + 3, yy, idx(DP, 0)); }
     for (let i = 0; i <= 3; i++) P(im, x + i, m, idx(DP, 0)); }
-  // lime bloom: where a pale course's joint has opened, lime has run down the basalt under it (three places, not every block)
-  let y = 0; const runs = [[3, 0.21], [7, 0.66], [9, 0.43]]; hs.forEach((h, j) => { for (const [jj, u] of runs) if (jj === j) { const sx = Math.floor(u * S), len = 5 + (j % 3) * 2;
-      for (let k = 0; k < len; k++) { T(im, sx, y + 1 + k, MB, k < 2 ? 3 : k < len - 2 ? 2.4 : 1.6); if (k < len - 3) T(im, sx + 1, y + 1 + k, MB, k < 2 ? 3.4 : 2.6); }
-      T(im, sx - 1, y + 1, MB, 2.4); }
+  // lime bloom: where a pale course's joint has opened, lime has fanned down the basalt under it (three places, not every block)
+  y = 0; const runs = [[3, 0.21], [7, 0.66], [11, 0.43]]; hs.forEach((h, j) => { for (const [jj, u] of runs) if (jj === j) { const sx = Math.floor(u * S);
+      for (let k = 0; k < h - 1; k++) { const wd = k < 2 ? 4 : k < 4 ? 3 : 2; for (let i = 0; i < wd; i++) T(im, sx - 1 + i, y + 1 + k, MB, (k < 2 ? 2 : 1.6) + (i === wd - 1 ? 0.4 : 0)); } }
     y += h; });
   return im;
 }
@@ -81,9 +91,9 @@ function nailward() {
     const b = v < 0.3 ? 2 : v > 0.8 ? 2.8 : 2.4;
     for (let jj = 0; jj < h; jj++) for (let i = 0; i < w; i++) { if (i === 0 || jj === 0) { P(im, x + i, y + jj, idx(DP, 0)); continue; }
       const eT = jj - 1, eB = h - 1 - jj, eL = i - 1, eR = w - 1 - i, m = Math.min(eT, eB, eL, eR); let t = b;
-      if (m < 3) { const side = m === eT ? 'T' : m === eR ? 'R' : m === eB ? 'B' : 'L', o = m === 0;
-        t += side === 'T' ? (o ? 1.8 : 1) : side === 'R' ? (o ? 1.1 : 0.5) : side === 'B' ? (o ? -1.5 : -0.7) : (o ? -1 : -0.4); }
-      else if (eT < 7 && eR < w * 0.6) t += 0.4;                                                   // the cushion's crown catches the moon high and east
+      if (m < 3) { const side = m === eT ? 'T' : m === eR ? 'R' : m === eB ? 'B' : 'L', o = m === 0;   // the cushion's margins: the moon is high in the EAST
+        t += side === 'T' ? (o ? 1.6 : 0.8) : side === 'R' ? (o ? 1.6 : 1) : side === 'B' ? (o ? -1.4 : -0.8) : (o ? -1.2 : -0.8); }
+      else { const up = Math.min(eT, eR), dn = Math.min(eB, eL); if (up < 8 && up <= dn) t += 0.4; else if (dn < 8 && dn < up) t -= 0.4; }   // its swell: lit high and east, shaded low and west
       P(im, x + i, y + jj, idx(PL, t)); }
   }, 9);
   const CON = [
@@ -129,34 +139,31 @@ function interlace() {
   return roll(im, 64, 0);
 }
 
-// 4. runic drum masonry (256): two stair turrets' round courses seen side-on. Each block is one flat tone chosen by where it sits on
-// the drum (the band steps block by block, never a vertical stripe), the joints crowd toward each turret's sides; a deep crease where
-// the turrets meet. Over them one string course: a lit weathering, a face with runes cut round it (narrowing as the course turns
-// away), a drip and its shadow. The runes in turn glow and lie dark.
-const drumB = (u) => (u < -0.85 ? -1.2 : u < -0.45 ? -0.7 : u < 0 ? -0.2 : u < 0.45 ? 0.3 : u < 0.8 ? 0.9 : 0.5);
+// 4. runic drum masonry (256): one stair turret's round courses seen side-on, a drum the width of the tile (one per 256), a deep
+// crease where it meets the next. Courses 10-12 px; the blocks are cut at an even angle round the drum, so they narrow toward
+// both edges; each is one flat tone by where it sits: brightest a little right of centre, darkest at the west edge. Over them
+// one string course: a lit weathering, a face with runes cut round it (narrowing as the course turns away), a drip and its shadow.
+const drumB = (u) => (u < -0.86 ? -1.6 : u < -0.6 ? -1.1 : u < -0.25 ? -0.6 : u < 0.15 ? 0 : u < 0.4 ? 0.6 : u < 0.72 ? 1.1 : u < 0.9 ? 0.5 : -0.3);
 function runicDrum() {
-  const N = 256, im = mkI(N, DP, 0), SC = 20, hs = [];
-  { let left = N - SC, k = 0; while (left > 0) { const h = left < 13 ? left : k % 2 ? 9 : 10; hs.push(h); left -= h; k++; } }
-  const drums = [{ c: 64, r: 63.5, ph: 0.1 }, { c: 192, r: 63.5, ph: 0.27 }];
-  const at = (x) => { const dr = x < 128 ? drums[0] : drums[1], u = (x + 0.5 - dr.c) / dr.r; return { dr, u, th: Math.asin(Math.max(-1, Math.min(1, u))) }; };
-  let y0 = SC; hs.forEach((h, j) => { const step = 0.3;
-    for (let x = 0; x < N; x++) { const { dr, u, th } = at(x), ph = dr.ph + (j % 2) * 0.18 + h3(j, x < 128 ? 1 : 2, 51) * 0.05, k = Math.floor((th + 2 - ph) / step);
-      const nx = at(x + 1), joint = nx.dr === dr && Math.floor((nx.th + 2 - ph) / step) !== k && Math.abs(u) < 0.96;
-      const thc = (k + 0.5) * step - 2 + ph, uc = Math.sin(Math.max(-1.5, Math.min(1.5, thc))), v = h3(k, j * 2 + (x < 128 ? 0 : 1), 52);
-      let t = 2.7 + drumB(uc) + (v < 0.22 ? -0.4 : v > 0.82 ? 0.4 : 0); if (Math.abs(u) > 0.975) t = 0.8;
-      for (let y = y0; y < y0 + h; y++) { let c; if (y === y0 || joint) c = idx(DP, 1); else { let tt = t; if (y === y0 + 1) tt += uc > -0.5 ? 1 : 0.4; if (y === y0 + h - 1) tt -= 0.6; c = idx(PL, tt); } P(im, x, y, c); } }
+  const N = 256, im = mkI(N, DP, 0), SC = 20, hs = [12, 11, 10, 12, 11, 12, 10, 11, 12, 11, 10, 12, 11, 12, 10, 11, 12, 11, 12, 11, 12];
+  const C = 128, Rd = 127.5, step = 0.2, at = (x) => { const u = (x + 0.5 - C) / Rd; return { u, th: Math.asin(Math.max(-1, Math.min(1, u))) }; };
+  let y0 = SC; hs.forEach((h, j) => { const ph = (j % 2) * 0.1 + h3(j, 1, 51) * 0.04;                   // each course's joints half a block on
+    for (let x = 0; x < N; x++) { const { u, th } = at(x), k = Math.floor((th + 2 - ph) / step), nx = at(x + 1), joint = x < N - 1 && Math.floor((nx.th + 2 - ph) / step) !== k && Math.abs(u) < 0.97;
+      const thc = (k + 0.5) * step - 2 + ph, uc = Math.sin(Math.max(-1.5, Math.min(1.5, thc))), v = h3(k, j, 52);
+      let t = Math.max(0.9, 2.4 + drumB(uc) + (v < 0.12 ? -0.4 : v > 0.9 ? 0.4 : 0)); if (Math.abs(u) > 0.975) t = 0.6;
+      for (let y = y0; y < y0 + h; y++) { let c; if (y === y0 || joint) c = idx(DP, 1); else { let tt = t; if (y === y0 + 1) tt += uc > -0.5 ? 0.9 : 0.4; if (y === y0 + h - 1) tt -= 0.6; c = idx(PL, tt); } P(im, x, y, c); } }
     y0 += h; });
   for (let y = 0; y < SC; y++) for (let x = 0; x < N; x++) { const { u } = at(x), dd = Math.abs(u) > 0.975 ? -1.2 : drumB(u); let t;
-    if (y === 0) t = 1.6 + dd * 0.5; else if (y < 3) t = 4.6 + dd * 0.8; else if (y === 3) t = 2.6 + dd; else if (y < 16) t = 3.4 + dd; else if (y === 16) t = 2.2 + dd * 0.6; else if (y === 17) t = 1.2 + dd * 0.4; else if (y === 18) t = 0.6; else t = 0.3;
+    if (y === 0) t = 1.6 + dd * 0.5; else if (y < 3) t = 4.4 + dd * 0.8; else if (y === 3) t = 2.6 + dd; else if (y < 16) t = 3.2 + dd; else if (y === 16) t = 2.2 + dd * 0.6; else if (y === 17) t = 1.2 + dd * 0.4; else if (y === 18) t = 0.6; else t = 0.3;
     T(im, x, y, PL, t); }
-  // runes round each turret's course, every column at its own angle
-  drums.forEach((dr, di) => { for (let m = 0; m < 9; m++) { const ph = -1.2 + m * 0.3, ri = (m * 5 + di * 3) % RUNES.length, rows = RUNES[ri].split('|'), live = (m + di) % 3 !== 1;
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 5; i++) { if (rows[j][i] !== '#') continue; const th = ph + ((i - 2) / dr.r) * 1.08; if (Math.abs(th) > 1.3) continue;
-      const x = Math.round(dr.c + dr.r * Math.sin(th) - 0.5); P(im, x, 6 + j, live ? idx(GV, j === 0 || j === 6 ? 1.6 : 2.2) : idx(DP, 1)); if (rows[j + 1]?.[i] !== '#') lift(im, x, 7 + j, 1); } } });
+  // runes round the course, every column at its own angle
+  for (let m = 0; m < 9; m++) { const ph = -1.2 + m * 0.3, ri = (m * 5 + 1) % RUNES.length, rows = RUNES[ri].split('|'), live = m % 3 !== 1;
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 5; i++) { if (rows[j][i] !== '#') continue; const th = ph + ((i - 2) / Rd) * 1.08; if (Math.abs(th) > 1.3) continue;
+      const x = Math.round(C + Rd * Math.sin(th) - 0.5); P(im, x, 6 + j, live ? idx(GV, j === 0 || j === 6 ? 1.6 : 2.2) : idx(DP, 1)); if (rows[j + 1]?.[i] !== '#') lift(im, x, 7 + j, 1); } }
   // water off the drip has streaked the courses under it, where the drip is broken
-  for (const [x, len] of [[40, 26], [86, 14], [150, 34], [210, 18]]) for (let j = 0; j < len; j++) { lift(im, x, SC + j, -1); if (j < len * 0.7) lift(im, x + 1, SC + j, -1); }
-  for (const x of [40, 150]) { T(im, x, 16, PL, 0.6); T(im, x + 1, 16, PL, 0.6); T(im, x, 17, PL, 2.4); }
-  return roll(im, 64, 0);
+  for (const [x, len] of [[52, 26], [104, 14], [170, 34], [214, 18]]) for (let j = 0; j < len; j++) { lift(im, x, SC + j, -1); if (j < len * 0.7) lift(im, x + 1, SC + j, -1); }
+  for (const x of [52, 170]) { T(im, x, 16, PL, 0.6); T(im, x + 1, 16, PL, 0.6); T(im, x, 17, PL, 2.4); }
+  return im;
 }
 
 // 5. spell-scorched stone: upright orthostat slabs set on end between thin bond courses (tiers 42, 36, 32 high), struck by spells.
