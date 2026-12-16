@@ -1,6 +1,6 @@
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { furnitureFire } from './hearths.js';
-import { ROOMS, TILE, T } from './rooms.js';
+import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
@@ -17,21 +17,28 @@ export function sleeping(e, hh) {
   if (onScreen(e.x, e.y - hh, e.awake ? 220 : 6)) { e.awake = true; return false; }
   e.awake = false; return true;
 }
-// An open stair is a flight with nothing built under it (slope tiles over air): he walks past its foot unless he means
-// to climb (src/player.js), so a way can run under it. noOpen leaves such flights out of the search.
-const openTile = (tx, ty, t) => (t === T.UP || t === T.DOWN) && !(G.room.at(tx, ty + 1) === T.SOLID && G.room.at(tx + (t === T.UP ? 1 : -1), ty) === T.SOLID);   // built solid under itself and under the next step up: a ramp, not a flight
-export const openStair = (x, y) => { const tx = Math.floor(x / TILE), ty = Math.floor((y - 0.5) / TILE); return openTile(tx, ty, G.room.at(tx, ty)); };
-export function floorAt(x, y0, y1, plats = true, noOpen = false) {
-  const tx = Math.floor(x / TILE), lx = x - tx * TILE;
+// Stairs (flightAt in src/rooms.js): a bridge is simply walked; a ledge (a flight a way runs on under) is a platform he
+// walks past and under, lands on from a jump and drops through (plats false leaves ledges out, as it does ledges of
+// plank); a landing flight is walked onto from its foot (src/player.js). noOver leaves ledges and landings both out,
+// and skip the one flight whose foot (flightFoot) it names. Under a ledge or a landing flight nothing is 'already inside'
+// it, unless land asks for it (a jump coming down onto it): then within LAND_CATCH px of its tread. floorHit says what
+// the last floorAt stood on: the tile, its kind, and the flight's kind ('bridge', 'ledge', 'landing').
+export const floorHit = { tx: 0, ty: 0, t: T.AIR, k: null };
+const SLOPE = (t) => t === T.UP || t === T.DOWN;
+const LAND_CATCH = 8;   // px: a jump onto a flight going uphill has the steps rise past his feet faster than he falls; they still catch him
+export function floorAt(x, y0, y1, plats = true, noOver = false, skip = null, land = false) {
+  const tx = Math.floor(x / TILE), lx = x - tx * TILE, r = G.room;
   for (let ty = Math.floor(y0 / TILE); ty <= Math.floor(y1 / TILE); ty++) {
-    const t = G.room.at(tx, ty); let s = null;
-    if (noOpen && openTile(tx, ty, t)) continue;
+    const t = r.at(tx, ty); let s = null, k = null;
+    if (SLOPE(t)) { k = flightAt(r, tx, ty); if (k === 'ledge' ? noOver || !plats : noOver && k === 'landing') continue; if (skip && flightFoot(tx, ty, t) === skip) continue; }
     if (t === T.SOLID) s = ty * TILE; else if (t === T.UP) s = ty * TILE + TILE - lx; else if (t === T.DOWN) s = ty * TILE + lx; else if (t === T.PLAT && plats) s = ty * TILE;
-    if (s !== null && s >= y0 - 0.01 && s <= y1 + 0.01) return s;
-    if (s !== null && t !== T.PLAT && s < y0 && ty * TILE + TILE > y0) return s; // already inside a block: its top
+    const open = k === 'ledge' || k === 'landing', hit = s !== null && (s >= y0 - 0.01 && s <= y1 + 0.01 || t !== T.PLAT && s < y0 && ty * TILE + TILE > y0 && (!open || land && s >= y0 - LAND_CATCH));   // in the span, or already inside a block: its top
+    if (hit) { floorHit.tx = tx; floorHit.ty = ty; floorHit.t = t; floorHit.k = k; return s; }
   }
   return null;
 }
+// a flight's foot, as a key for the room: walked down from one of its steps
+export function flightFoot(tx, ty, t) { const d = t === T.UP ? 1 : -1; while (G.room.at(tx - d, ty + 1) === t) { tx -= d; ty++; } return G.roomId + ':' + tx + ',' + ty; }
 // Stairs are walked as a smooth 45-degree ramp, but painted as two 8 px treads a tile (tools/art/tiles.mjs stairSet):
 // how far to drop or lift a body drawn with its feet at (x, y) so they stand on the painted tread, -4..+4 px
 // r.treads is where the treads are centred, mod 8: 4 for a room composed from a tileset, 0 for the baked hall and road

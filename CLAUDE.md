@@ -52,5 +52,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   entered again or after thirty seconds off screen. Do not bring back streaming zones (only a boss calls the dead up).
 - **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what
   to do. `ambush`, `vigil`, `snuff`.
-- **Open stairs** (slope tiles with nothing built under them) are climbed by holding UP at the foot; he walks under
-  them otherwise. Never stop a flight short of its floor or stand a step at its foot.
+- **Open stairs** (slope tiles with nothing built under them) need no button. `flightAt` in `src/rooms.js` reads each
+  flight from the room: a *bridge* (the way between two places: a short way past its foot ends at a wall or a drop) is
+  walked onto by itself; a *ledge* (a way runs on under it, or it leads to a door or a thing) is walked under and jumped
+  onto like a one-way platform (DOWN + jump drops through); a *landing* (switchback flights) is climbed from its foot,
+  and the flight he just came down is walked under to the next one. Never stop a flight short of its floor or stand
+  a step at its foot.

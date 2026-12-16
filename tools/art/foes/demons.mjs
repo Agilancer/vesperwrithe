@@ -1,8 +1,10 @@
 // The Infernal (atlas foe_demons): what the keep let in. Imps and their betters, a knight in hell-forged iron, a bull
 // of a brute, a lady in a wine-dark gown, and the small, busy, horrible things of the laboratory.
 import { Pen, E, ENV, HERO, INK, WHITE, VOID, biped, quad, ikp, chain, wing, fr, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
-  add, sub, vlerp, len, unit, perp, ray, loc, locS, bez, arcSmear, trail, down, bipedDeath, dir, mid, band, lerp, clamp, bayer, hash, S, Cc } from './_elements.mjs';
+  add, sub, vlerp, len, unit, perp, ray, loc, locS, bez, trail, down, bipedDeath, dir, mid, band, lerp, clamp, bayer, hash, S, Cc } from './_elements.mjs';
 import { ZOMBIE } from '../palette.mjs';
+import { bakePlatedAs, unplated } from './_plated.mjs';
+import { kind as hellknight } from './_hellknight.mjs';
 
 const HF = E.hellfire, HORN = E.horn, GOLD = E.gold, IRN = ENV.iron, LEATH = HERO.leather, GLASS = ENV.glass, STEEL = HERO.steel;
 
@@ -51,43 +53,8 @@ function impDraw(k, p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Hell Knight
-// Plate forged in the pit, black and plum, horns on the great helm and a fire in the visor; a greatsword with a seam of
-// hellfire down the fuller. Too heavy to stagger. It lifts the blade over its head and splits the floor, and the fire
-// runs along the stone at him.
-const AR = E.hell, KN = E.hell.slice(1);
-function greatsword(k, h, wa, p) {
-  const u = ray(wa), n = perp(u), g = add(h, u, 3);
-  k.shaft(add(h, u, -7), g, LEATH, { w: 2.4, i: 3 }); k.ball(add(h, u, -8), 1.6, 1.6, KN, { i: 4 });
-  k.tube([add(add(g, n, -5), u, -1.5), add(g, n, -4), add(g, n, 4), add(add(g, n, 5), u, -1.5)], [2, 2, 2, 2], KN, { i: 3 });
-  const tip = add(g, u, 29); k.poly([add(g, n, -2.4), add(add(g, u, 24), n, -2.2), tip, add(add(g, u, 24), n, 2.2), add(g, n, 2.4)], KN, { i: 2, fn: (x, y, e) => (e > 0 ? KN[4] : undefined) });
-  k.line(add(g, u, 2), add(g, u, 22), HF[p.glow ? 4 : 3]);
-  if (p.sm) arcSmear(k, h, p.sm, 30);
-  return tip;
-}
-function helm(k, q, deg, p) {
-  const L = loc(q, deg);
-  horn(k, L(-1, -5), -60, 60, 9, 2.6, HORN, 2);
-  k.poly([L(-4, -5.5), L(3.5, -6), L(5.5, -2), L(5, 3.5), L(-3.5, 3.6), L(-5, 0)], KN, { i: 3 });
-  k.line(L(-3.5, -1.2), L(4.5, -1.2), KN[1]); k.line(L(0, 1.5), L(4.5, 1), KN[2]);
-  k.line(L(1, -1.4), L(5.2, -1.4), HF[p.glow ? 5 : 4]); k.px(L(5.4, -1.4), HF[3]);
-  for (const y of [1.5, 2.8]) k.px(L(4.2, y), KN[1]);
-  horn(k, L(-1.5, -5.2), -70, 70, 10, 3, HORN, 3);
-}
-const HELLK = {
-  d: { T: 19, UA: 9.5, FA: 9, TH: 12.5, SH: 12.5, ANK: 3, NK: 3, shD: 3, shN: -0.5, shF: 2.5 },
-  tw: [11, 10, 14.5], aw: [5.4, 4.6, 4.2], lw: [7, 5.6, 4.6],
-  R: { body: KN, arm: KN, leg: KN, skin: KN, hand: KN }, sep: KN[0],
-  torsoFn: (s, u, t) => (Math.floor(u) % 5 === 0 && u > 3 ? band(KN, t, 1) : undefined),
-  lower: (k, g, p) => { const f = g.at(1, 3), b = g.at(1, -4), sw = p.sw || 0; k.poly([add(f, [-2.6, 0]), add(f, [3, 0]), add(f, [2.6 + sw, 15]), add(f, [-2.6 + sw, 15.5])], E.imp, { i: 2 }); k.poly([add(b, [-3, 0]), add(b, [2, 0]), add(b, [-1 - sw, 14]), add(b, [-5 - sw, 13])], E.imp, { i: 1 }); k.tube([g.at(1, -5.4), g.at(1, 5.4)], [2.4, 2.4], LEATH, { i: 3 }); k.dot(g.at(1, 4.5), GOLD[3], 2, 2); },
-  mid: (k, g, p) => { const c = g.at(14, 2.5); k.line(add(c, [-1.5, -2]), add(c, [0, 1.5]), HF[p.glow ? 5 : 3]); k.line(add(c, [1.5, -2]), add(c, [0, 1.5]), HF[p.glow ? 5 : 3]); },
-  head: (k, g, p) => helm(k, g.head, (p.ha || 0) + (p.lean || 0) * 0.4, p),
-  hand: (k, el, h, far) => fist(k, el, h, far, KN, 2.4),
-  foot: (k, a, pitch, far) => { const u = ray(pitch || 0); k.poly([add(a, u, -2.5), add(add(a, u, -1.5), [0, -2]), add(add(a, u, 4), [0, -1.5]), add(a, u, 6.5), add(add(a, u, -2.5), [0, 1.6])], KN, { i: far ? 1 : 2 }); },
-  weaponBack: (k, g, p) => { if (p.drop) { greatsword(k, [p.drop, -2], 2, p); return; } greatsword(k, g.armN.hand, p.wa ?? -60, p); },
-  near: (k, g) => { const s = g.armN.sh; k.ball(add(s, [0, -0.5]), 5, 4, KN, { i: 3, hi: true, cut: (u, v) => v > 0.55 }); k.poly([add(s, [-2, -3]), add(s, [-1, -8]), add(s, [1, -3.5])], HORN, { i: 3 }); },
-};
-const pole2 = (p, gap) => (p.anT && p.wa !== undefined && !p.afT ? { ...p, afT: [p.anT[0] - Math.cos((p.wa * Math.PI) / 180) * gap, p.anT[1] + Math.sin((p.wa * Math.PI) / 180) * gap] } : p);
-const hkBase = { hip: [0, 27], lean: 4, curl: 2, anT: [12, 28], wa: -70, fn: [4, 0, 0], ff: [-5, 0, 0] };
+// on the plate rig (tools/art/foes/_hellknight.mjs, PLATE.hellknight); only his wave of fire is baked here, below
+const AR = E.hell;
 
 // ------------------------------------------------------------------------------------------------ Horned Brute
 // A bull from the shoulders up and a stevedore below, brass in its nose, chains for a belt. It lifts both fists over its
@@ -389,29 +356,9 @@ export const KINDS = {
     },
     shots: { hellball: { angles: HALF, n: 2, dur: 3, cell: [40, 40, 20, 20], draw: ballShot(HF) } },
   },
+  // painted on the plate rig (PLATE.hellknight); his missile is the family's own and bakes here as it always has
   hellknight: {
-    name: 'Hell Knight', cell: [144, 128, 64, 112], base: hkBase, draw: (k, p) => biped(k, HELLK, pole2(p, 5)),
-    anims() {
-      const b = hkBase, H = b.hip[1], d = down({ hip: [5, 7], drop: 22, anT: [26, 1], afT: [24, 1], fn: [-17, 0.5, 0], ff: [-19, 0.5, 0] });
-      return {
-        idle: { loop: true, frames: [fr(16, {}), fr(16, { hip: [0, H - 0.5], glow: 1 }), fr(16, { hip: [0, H - 0.7], anT: [12, 27.5], ha: 3 })] },
-        move: walkBiped(b, { stride: 10, lift: 2.5, bob: 1.4, swing: 0, n: 8, dur: 8, extra: (t) => ({ anT: [12, 28 - Math.abs(Math.cos(t * 6.28)) * 1.2], sw: 2 * Math.sin(t * 6.28) }) }),
-        attack: { hit: [5, 6], box: [4, -64, 46, 64], frames: [
-          fr(8, { anT: [8, 40], wa: -120, lean: 0, ha: -4 }),
-          fr(10, { hip: [-2, H + 0.5], anT: [-2, 56], wa: -160, lean: -10, curl: -6, ha: -10, fn: [6, 0, 0], ff: [-8, 0, 0], glow: 1 }),
-          fr(8, { hip: [-3, H + 0.6], anT: [-4, 57], wa: -168, lean: -14, curl: -8, ha: -12, fn: [6, 0, 0], ff: [-8, 0, 0], glow: 1 }),
-          fr(4, { hip: [-3, H + 0.6], anT: [-4.5, 57], wa: -170, lean: -15, curl: -8, ha: -12, fn: [6, 0, 0], ff: [-8, 0, 0], glow: 1 }),
-          fr(3, { hip: [1, H - 1], anT: [8, 54], wa: -60, lean: 6, curl: 4, fn: [10, 0, 0], ff: [-6, 0, 10], sm: [-170, -60], glow: 1 }),
-          fr(3, { hip: [4, H - 6], anT: [20, 26], wa: 30, lean: 32, curl: 10, ha: 8, fn: [13, 0, 0], ff: [-6, 0, 20], sm: [-60, 30], glow: 1 }),
-          fr(16, { hip: [4, H - 7], anT: [22, 20], wa: 42, lean: 36, curl: 12, ha: 10, fn: [13, 0, 0], ff: [-6, 0, 22] }),
-          fr(10, { hip: [2, H - 3], anT: [16, 26], wa: -20, lean: 18, ha: 4, fn: [10, 0, 0], ff: [-5, 0, 0] }),
-          fr(8, {}),
-        ] },
-        hurt: { frames: [fr(3, { lean: -4, ha: -8, hip: [-1, H], glow: 1 }), fr(6, { lean: -2, ha: -4 })] },
-        death: { frames: [fr(5, { lean: -8, curl: -4, ha: -12, anT: [6, 36], wa: -120, glow: 1 }), fr(8, { hip: [0, H - 10], lean: 10, curl: 10, ha: 10, an: [20, 20], af: [10, 20], anT: null, drop: 22, fn: [5, 0, 0], ff: [-6, 0, 0] }),
-          fr(8, { hip: [-1, 15], lean: 20, curl: 12, ha: 14, an: [20, 20], af: [14, 20], anT: null, drop: 22, fn: [-8, 0, 0], ff: [-11, 0, 0] }), fr(5, { ...d, hip: [4, 9], lean: 70 }), fr(36, d), ...fade(fr(6, d))] },
-      };
-    },
+    name: 'Hell Knight', anims: () => ({}),
     shots: { wave: { n: 4, dur: 3, cell: [40, 40, 20, 36], draw: waveShot } },
   },
   hornbrute: {
@@ -605,4 +552,7 @@ export const KINDS = {
   },
 };
 
-export function bake() { const { atlas, meta } = bakeFamily(KINDS); return { atlas, meta }; }
+// kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
+export const PLATE = {};
+PLATE.hellknight = hellknight();
+export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('dm', PLATE, atlas, meta); return { atlas, meta }; }
