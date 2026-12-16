@@ -5,7 +5,7 @@ import { mk, item, Shape, render, box, cyl, cylH, flat, beam, post, sheen, rope,
 const GG = E.glassG;
 
 // ---------------------------------------------------------------- 21 a barge's rudder leant up against the wall
-const rudder = () => mk(36, 75, (img) => {
+const rudder = () => mk(64, 75, (img) => {
   const sk = (y) => (74 - y) * 0.07;                                                                  // the lean: the head stands right of the heel
   // the blade: four oak planks edge-joined behind the stock, widening to a raked heel; tarred, the heel sheathed in copper
   for (let y = 18; y <= 73; y++) { const w = Math.round(lerp(7, 23, (y - 18) / 55)), heel = y > 70 ? (y - 70) * 2 : 0, x0 = Math.round(10 + sk(y));
@@ -21,18 +21,21 @@ const rudder = () => mk(36, 75, (img) => {
   // the river: weed on the blade above the copper, salt on the lit edge
   for (let y = 44; y < 46; y++) for (let x = 0; x < 36; x++) if (img.get(x, y) && WD.includes(img.get(x, y)) && H(x >> 1, y, 3) > 0.4) img.px(x, y, BK[2]);   // the tar's ragged top
   tide(img, 0, 35, 54, 66, 5, 0.45);
+  // the tiller shipped through the head's mortise, run out to the right with its end turned up to the hand
+  limb(img, Math.round(5 + sk(5)) + 2, 5.5, 52, 6.5, 3, 2.4, WD, 3, { flatEnds: true }); limb(img, 52, 6.5, 59, 3, 2.4, 2, WD, 3); for (let i = 50; i < 58; i++) if (img.a(i, 5)) img.px(i, 5, WD[5]);
+  for (let j = 4; j < 8; j++) img.px(Math.round(5 + sk(j)) + 4, j, IR[2]);
   sheen(img, Math.round(5 + sk(2)), 2, 6, 3);
 });
 
 // ---------------------------------------------------------------- 22 heaped net floats
 // a cork float threaded on its rope: a fat barrel of dull cork round the line, lit to the upper right, a darker pore band
-function cork(img, cx, cy, w = 6, h = 4) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue; const v = j / (h - 1), u = i / (w - 1);
+function cork(img, cx, cy, w = 5, h = 4) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue; const v = j / (h - 1), u = i / (w - 1);
   let t = 3 + (v < 0.3 ? 1 : v > 0.75 ? -1 : 0) + (u > 0.7 && v < 0.5 ? 1 : 0) + (u < 0.15 ? -1 : 0); if ((i + j * 2) % 5 === 2 && j > 0 && j < h - 1) t -= 1; img.px(Math.round(cx - w / 2) + i, Math.round(cy - h / 2) + j, idx(DT, t)); } }
 const corkFloats = () => mk(46, 16, (img) => {
   // the head-rope flaked down in three long bights, a cork threaded on it every hand-span; the end runs out along the floor
   const flakes = [[[2, 13.5], [12, 14], [24, 13.5], [33, 14], [44, 14]], [[4, 10], [12, 9.5], [20, 10.5], [28, 10]], [[7, 6], [14, 5], [22, 6]]];
-  const beads = [[5, 13.5], [12, 14], [19, 13.8], [26, 13.6], [34, 14], [41, 14], [7, 9.8], [14, 9.6], [21, 10.4], [27, 10], [10, 5.6], [17, 5.4], [23, 6.2]];
-  for (const f of flakes) rope(img, f, ROPE, 2, 2, { curve: true });
+  const beads = [[6, 13.5], [15, 14], [24, 13.6], [33, 14], [41, 14], [8, 9.8], [17, 9.8], [26, 10.2], [11, 5.6], [20, 5.6]];
+  for (const f of flakes) rope(img, f, ROPE, 3, 2, { curve: true });
   for (const [x, y] of [[29, 10], [31, 12], [32, 13.5]]) img.px(Math.round(x), Math.round(y), ROPE[2]);
   for (const [x, y] of [[23, 6.5], [26, 8], [28, 9.5]]) { img.px(Math.round(x), Math.round(y), ROPE[3]); img.px(Math.round(x) + 1, Math.round(y), ROPE[2]); }
   for (const [x, y] of beads) cork(img, x, y - 0.5);
@@ -128,8 +131,9 @@ const kneeStack = () => mk(60, 30, (img) => {
   for (let i = 0; i < 56; i++) if (H(i >> 1, 3, 4) > 0.45) img.px(2 + i, sy(i) + 5, FS[1]);
   barnacle(img, 12, sy(10) + 4, 1); barnacle(img, 33, sy(31) + 4); barnacle(img, 47, sy(45) + 4, 1);
   // the big knee stood on the strake, and a curved futtock leant on its leg
-  knee(img, 8, sy(10) - 1, 34, 20, 6, 9, 1);
-  for (let k = 0; k < 14; k++) { const t0 = k / 14, t1 = (k + 1) / 14, P = (t) => [44 + Math.sin(t * 1.1) * 9 - t * 2, sy(46) - 1 - t * 16]; const [x0, y0] = P(t0), [x1, y1] = P(t1); limb(img, x0, y0, x1, y1, 4.2, 4.2, WD, 2); }
+  knee(img, 6, sy(8) - 1, 32, 20, 6, 9, 1);
+  for (let k = 0; k < 14; k++) { const t0 = k / 14, t1 = (k + 1) / 14, P = (t) => [50 + Math.sin(t * 1.1) * 7 - t * 2, sy(50) - 1 - t * 15]; const [x0, y0] = P(t0), [x1, y1] = P(t1); limb(img, x0, y0, x1, y1, 4.2, 4.2, WD, 2); }
+  knee(img, 40, sy(44) - 1, 14, 10, 4, 4, 2);
   sheen(img, 4, sy(4), 52, 9); salt(img, 8, sy(10) - 18, 32, 6, 0.1, 7);
 });
 

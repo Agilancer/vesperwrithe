@@ -91,7 +91,7 @@ const ballastBarrow = () => mk(70, 22, (img) => {
   // the heap of shingle ballast in the tray: stones of several sizes packed from the bottom up
   const st = []; for (let k = 0; k < 600 && st.length < 60; k++) { const rx = 1.8 + H(k, 1, 3) * 2.4, ry = rx * (0.62 + H(k, 2, 3) * 0.25), x = 15 + H(k, 3, 3) * 40, top = 8 - Math.pow(Math.sin(((x - 13) / 44) * Math.PI), 0.7) * 8, y = top + ry + H(k, 4, 3) * 7;
     if (y < 12 && st.every(([a, b2, r1, r2]) => Math.hypot((a - x) / (r1 + rx), (b2 - y) / (r2 + ry)) > 0.8)) st.push([x, y, rx, ry, k]); }
-  st.sort((p, q) => p[1] - q[1]); for (const [x, y, rx, ry, k] of st) stone(img, x, y + 1, rx, ry, H(k, 6, 3) > 0.75 ? 3 : 4, H(k, 7, 3) > 0.82 ? RB : ST);
+  st.sort((p, q) => p[1] - q[1]); for (const [x, y, rx, ry, k] of st) stone(img, x, y + 1, rx, ry, H(k, 6, 3) > 0.7 ? 3 : 4, H(k, 7, 3) > 0.85 ? HL : ST);
   // the tray: two deal side boards between corner posts, nailed; the stretcher pole along its side, shaped to a grip at each end
   for (let j = 0; j < 8; j++) for (let x = 13; x < 57; x++) img.px(x, 11 + j, idx(WD, 2 + (j === 0 || j === 4 ? 1 : 0) - (j === 3 || j === 7 ? 1 : 0) + (H(x >> 2, j, 9) > 0.88 ? -1 : 0)));
   for (const x of [13, 54]) beam(img, x, 10, 3, 10, WD, 2, { vert: true, seed: x });
