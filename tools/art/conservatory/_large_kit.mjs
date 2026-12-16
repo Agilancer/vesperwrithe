@@ -25,7 +25,7 @@ export const TC = [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]];
 // CANE: briar (2 the body: rot black-red; +1 the lit side; +2 a crest on thick canes)
 export const CANE = [BK[0], BK[1], RT[0], RT[1], RT[2]];
 // LV: the briar's and ferns' dark leaves (2 the body)
-export const LV = [LF[0], LF[1], LF[2], LF[3], GR[2], GR[3], GR[4]];
+export const LV = [LF[0], LF[1], LF[2], LF[3], GR[3], GR[4]];
 // SL: slate (blue-black)
 export const SL = [DP[1], IR[1], IR[2], ST[3], IR[3], ST[4]];
 // DL: weathered deal (silvered grey-brown; 2 the body)
@@ -134,10 +134,10 @@ export function pane(img, x, y, w, h, o = {}) { const seed = o.seed ?? (x * 31 +
   // runs of condensation from the head, beaded at their feet
   const nr = Math.max(1, Math.round(w / 7)); for (let k = 0; k < nr; k++) { const rx = x + 2 + Math.floor(H(k, seed, 11) * Math.max(1, w - 4)), len = 3 + Math.floor(H(k, seed, 12) * Math.min(10, h * 0.45)), ry = y + 2 + Math.floor(H(k, seed, 13) * 3);
     if (sh && sh.get(rx, ry)) continue; for (let j = 0; j < len; j++) if (!sh || !sh.get(rx, ry + j)) on(img, rx, ry + j, GZ[4]); on(img, rx, ry + len, GZ[5]); on(img, rx + 1, ry + len, GZ[4]); on(img, rx, ry + len + 1, GZ[3]); }
-  // the reflection: two short diagonal strokes down-left from the upper east corner
-  if (o.glint !== false && w >= 7 && h >= 9) { const gx = x + w - 3, gy = y + 2; for (let s = 0; s < Math.min(6, h - 4); s++) { on(img, gx - s, gy + s, s < 2 ? MO[0] : GZ[5]); if (s < 4) on(img, gx - s + 2, gy + s + 1, GZ[5]); } }
-  // the lit edge: a broken moon line along the east edge and the head
-  if (o.edge !== false) { for (let j = 1; j < h - 2; j++) if (H(Math.floor(j / 3), seed, 15) > 0.45) on(img, x + w - 1, y + j, j < h * 0.5 ? MO[0] : GZ[5]); for (let i = Math.floor(w / 2); i < w - 1; i++) if (H(Math.floor(i / 3), seed, 16) > 0.5) on(img, x + i, y, GZ[5]); }
+  // the reflection: one short diagonal stroke down-left from the upper east corner and a shorter one beside it (never a letter-like pair)
+  if (o.glint !== false && w >= 7 && h >= 9) { const gx = x + w - 3, gy = y + 3, n = Math.min(5, h - 5); for (let s = 0; s < n; s++) { on(img, gx - s, gy + s, s < 2 ? MO[0] : GZ[5]); on(img, gx - s - 1, gy + s, GZ[4]); } for (let s = 0; s < 2; s++) on(img, gx - s - 3, gy + s + 4, GZ[5]); }
+  // the lit edge: a broken moon line along the head and the top of the east edge
+  if (o.edge !== false) { for (let j = 1; j < Math.min(h - 2, Math.round(h * 0.3)); j++) on(img, x + w - 1, y + j, GZ[5]); for (let i = Math.floor(w / 3); i < w - 1; i++) if (H(Math.floor(i / 3), seed, 16) > 0.4) on(img, x + i, y, i > w * 0.7 ? MO[0] : GZ[5]); }
   // a star crack: rays from a point, dark with a lit lip on their east
   if (o.crack) { const [cx, cy] = o.crack; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + H(k, seed, 17), L = 3 + H(k, seed, 18) * (Math.min(w, h) * 0.55);
     for (let s = 0; s < L; s += 0.5) { const X = Math.round(cx + Math.cos(a) * s + Math.sin(s * 0.9 + k) * 0.6), Y = Math.round(cy + Math.sin(a) * s); if (X <= x || X >= x + w - 1 || Y <= y || Y >= y + h - 1) break; on(img, X, Y, LF[0]); if (img.a(X + 1, Y) && img.get(X + 1, Y) !== LF[0]) img.px(X + 1, Y, GZ[5]); } } on(img, cx, cy, MO[0]); }
@@ -151,26 +151,28 @@ export function sashH(img, x, y, w, h = 3, o = {}) { for (let j = 0; j < h; j++)
 // a briar cane along a curve: w 1..4 px, black-red (rot) with its lit side a step up and a crest on thick canes; hooked thorns every tp px,
 // alternating sides, each a 2..3 px hook bent back toward the root, its tip pale (bone 1, the shadowed ones bone 0); o.leaves every lp px
 // a compound leaf on a 1..2 px stalk; o.hips a few dull hips at the tips of side shoots. Returns the dense point list.
-export function cane(img, pts0, w = 2, o = {}) { const pts = o.raw ? pts0 : spline(pts0, o.n ?? 10), seed = o.seed ?? 1, tp = o.tp ?? 6, R = o.R || CANE, b = o.b ?? 2, taper = o.taper ?? 0.5;
+export function cane(img, pts0, w = 2, o = {}) { const pts = o.raw ? pts0 : spline(pts0, o.n ?? 10), seed = o.seed ?? 1, tp = o.tp ?? 8, R = o.R || CANE, b = o.b ?? 2, taper = o.taper ?? 0.35;
   let tot = 0; for (let i = 0; i + 1 < pts.length; i++) tot += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
   along(pts, (x, y, t, s, nx, ny) => { const ww = Math.max(1, w * (1 - taper * t)); for (let q = -(ww - 1) / 2; q <= (ww - 1) / 2 + 0.01; q += 0.5) { const X = Math.round(x + nx * q), Y = Math.round(y + ny * q), v = ww < 1.5 ? 0.6 : (q + (ww - 1) / 2) / Math.max(1, ww - 1);
     let tt = b + (v > 0.72 ? 1 : v < 0.28 ? -1 : 0); if (ww >= 2.8 && v > 0.86 && H(Math.floor(s / 4), 3, seed) > 0.3) tt = b + 2; img.px(X, Y, idx(R, tt)); } }, 0.3);
-  if (o.thorns !== false) { let k = 0; along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s < (k + 0.5) * tp + H(k, seed, 7) * 2 || s > tot - 2) return; k++; const sd = k % 2 ? 1 : -1, ww = Math.max(1, w * (1 - taper * t)), r = ww / 2 + 0.6, lit = sd > 0;
-    const bx = Math.round(x + nx * sd * r), by = Math.round(y + ny * sd * r), tx = Math.round(x + nx * sd * (r + 1.2) - dx * 1.1), ty = Math.round(y + ny * sd * (r + 1.2) - dy * 1.1);
-    if (!img.a(bx, by)) img.px(bx, by, lit ? R[3] : R[2]); img.px(tx, ty, lit ? BN[1] : BN[0]); if (ww >= 2.5 && lit) { const ux = Math.round(x + nx * sd * (r + 2) - dx * 2), uy = Math.round(y + ny * sd * (r + 2) - dy * 2); if (!img.a(ux, uy)) img.px(ux, uy, BN[0]); } }, 0.3); }
+  if (o.thorns !== false) { let k = 0; along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s < (k + 0.5) * tp + H(k, seed, 7) * 2 || s > tot - 2) return; k++; const sd = k % 2 ? 1 : -1, ww = Math.max(1, w * (1 - taper * t)), r = ww / 2 + 0.5, lit = sd > 0;
+    const bx = Math.round(x + nx * sd * r), by = Math.round(y + ny * sd * r), tx = Math.round(x + nx * sd * (r + 1) - dx * 1.4), ty = Math.round(y + ny * sd * (r + 1) - dy * 1.4);
+    if (!img.a(bx, by)) img.px(bx, by, lit ? R[3] : R[2]); if (!img.a(tx, ty)) img.px(tx, ty, lit ? BN[0] : R[3]); }, 0.3); }
   if (o.leaves) { let k = 0; along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s < (k + 0.6) * o.leaves || s > tot - 1) return; k++; if (H(k, seed, 21) < (o.leafSkip ?? 0.15)) return; const sd = H(k, seed, 22) > 0.5 ? 1 : -1, d = (w / 2) + 2;
     leaf(img, Math.round(x + nx * sd * d + dx * 1.5), Math.round(y + ny * sd * d + dy * 1.5), { seed: seed * 13 + k, size: o.leafSize ?? (H(k, seed, 23) > 0.6 ? 2 : 1), dir: [nx * sd + dx * 0.6, ny * sd + dy * 0.6], b: o.leafB }); }, 0.3); }
   return pts; }
-// a compound briar leaf: a terminal leaflet and one or two pairs, dark, lit on their upper east edges, a few with a dark vein
-const LEAFLET = [['.ml.', 'dmml', '.dm.'], ['.lm', 'dmm', 'dd.'], ['ml', 'dm'], ['.l', 'dm', 'd.']];
-export function leaf(img, x, y, o = {}) { const seed = o.seed ?? 1, [ddx, ddy] = o.dir || [1, -0.5], L = Math.hypot(ddx, ddy) || 1, ux = ddx / L, uy = ddy / L, sz = o.size ?? 1, b = o.b ?? 2;
-  const pal = { d: idx(LV, b - 1), m: idx(LV, b), l: idx(LV, b + 2), k: LV[0] };
-  const put = (cx, cy, g) => { const rows = LEAFLET[g]; rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch !== '.') img.px(Math.round(cx) + i - (r.length >> 1), Math.round(cy) + j - 1, pal[ch]); } }); };
-  // the stalk
-  for (let s = 0; s < 2; s++) img.px(Math.round(x - ux * (2 - s)), Math.round(y - uy * (2 - s)), LV[1]);
-  const big = sz >= 2; const g0 = big ? (H(seed, 1, 3) > 0.5 ? 0 : 1) : (H(seed, 1, 3) > 0.5 ? 2 : 3);
-  put(x + ux * (big ? 3 : 2), y + uy * (big ? 3 : 2), g0);
-  const px2 = -uy, py2 = ux; for (const sd of [-1, 1]) if (H(seed, sd + 5, 4) > 0.2) put(x + px2 * sd * (big ? 2.5 : 2) - ux * 0.5, y + py2 * sd * (big ? 2.5 : 2) - uy * 0.5, big ? 2 : 3); }
+// a compound briar leaf: a terminal leaflet and one or two pairs, each a pointed oval rasterised along its own axis (never a stamp), dark
+// green-black, its upper/east half a step lit, a single lit pixel on the lit edge of the bigger ones
+export function leaflet(img, cx, cy, ux, uy, len, wid, b = 2) { const nx = -uy, ny = ux, sd = (ny < 0 || (ny === 0 && nx > 0)) ? 1 : -1;
+  for (let y = Math.floor(cy - len); y <= Math.ceil(cy + len); y++) for (let x = Math.floor(cx - len); x <= Math.ceil(cx + len); x++) { const px = x + 0.5 - cx, py = y + 0.5 - cy, a = px * ux + py * uy, c = (px * nx + py * ny) * sd; const f = a / (len / 2); if (Math.abs(f) > 1) continue;
+    const hw = (wid / 2) * Math.sqrt(Math.max(0, 1 - f * f)) * (f > 0 ? 1 - 0.35 * f : 1); if (Math.abs(c) > hw + 0.15) continue;
+    let t = b + (c > 0.35 ? 1 : c < -0.35 ? -1 : 0); if (Math.abs(f) > 0.7) t = Math.min(t, b); img.px(x, y, idx(LV, t)); }
+  if (len >= 4) { const X = Math.round(cx + nx * sd * (wid / 2 - 0.4) - ux * 0.5), Y = Math.round(cy + ny * sd * (wid / 2 - 0.4) - uy * 0.5); if (img.a(X, Y)) img.px(X, Y, idx(LV, b + 2)); } }
+export function leaf(img, x, y, o = {}) { const seed = o.seed ?? 1, [ddx, ddy] = o.dir || [1, -0.5], L = Math.hypot(ddx, ddy) || 1, ux = ddx / L, uy = ddy / L, sz = o.size ?? 1, b = o.b ?? 2, big = sz >= 2;
+  for (let s = 0; s < 2; s++) img.px(Math.round(x - ux * (1.5 - s)), Math.round(y - uy * (1.5 - s)), LV[1]);
+  const len = big ? 5 : 4, wid = big ? 3 : 2.4; leaflet(img, x + ux * (len / 2 + 0.5), y + uy * (len / 2 + 0.5), ux, uy, len, wid, b);
+  const ang = 0.95 + H(seed, 3, 5) * 0.3; for (const sd of [-1, 1]) { if (!big && H(seed, sd + 5, 4) < 0.3) continue; const ca = Math.cos(ang * sd), sa = Math.sin(ang * sd), vx = ux * ca - uy * sa, vy = ux * sa + uy * ca;
+    leaflet(img, x - ux * 0.5 + vx * (len / 2 - 0.5), y - uy * 0.5 + vy * (len / 2 - 0.5), vx, vy, len - 1, wid - 0.4, b - (sd < 0 ? 1 : 0)); } }
 // a dull hip (orange-red, never blood): 2 x 3, a dark calyx tip
 export function hip(img, x, y) { img.px(x, y, RT[1]); img.px(x + 1, y, FS[4]); img.px(x, y + 1, FS[3]); img.px(x + 1, y + 1, FS[5]); img.px(x, y + 2, RT[1]); img.px(x + 1, y + 2, FS[3]); img.px(x + 1, y + 3, BK[1]); }
 // a briar mass: n canes rising and arching from a root at (cx, yb), within a box rx x ry; o.hips how many hips

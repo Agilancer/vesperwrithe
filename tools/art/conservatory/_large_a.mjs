@@ -48,8 +48,8 @@ const boiler = () => mk(172, 130, (img) => { const F = 129, cx = 58;
   // ---- the coke heap at the left and the shovel leant on the boiler (painted first: the boiler stands over the handle's top)
   coke(img, 2, F, 34, 15, 7);
   // ---- the brick hearth the boiler stands on (two courses of firestone brick, a lit top arris)
-  for (let j = 0; j < 8; j++) for (let i = 0; i < 62; i++) { const X = 27 + i, Y = F - 7 + j, course = j < 4 ? 0 : 1, bx = (i + course * 5) % 10, joint = j === 3 || j === 7 || bx === 0; let t = joint ? 1 : 3; if (!joint && (j === 0 || j === 4)) t = 4; if (!joint && bx === 9) t += 1; if (!joint && H((i + course * 5) / 10 | 0, course, 4) > 0.75) t -= 1; img.px(X, Y, joint ? FS[1] : idx(FS, t)); }
-  hl(img, 27, F - 7, 62, FS[5]); for (let i = 27; i < 89; i += 3) if (H(i, 9, 2) > 0.5) img.px(i, F - 7, FS[4]);
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 62; i++) { const X = 27 + i, Y = F - 7 + j, course = j < 4 ? 0 : 1, bx = (i + course * 5) % 10, joint = j === 3 || j === 7 || bx === 0; let t = joint ? 1 : 2; if (!joint && (j === 0 || j === 4)) t = 3; if (!joint && bx === 9) t += 1; if (!joint && H((i + course * 5) / 10 | 0, course, 4) > 0.75) t -= 1; img.px(X, Y, joint ? FS[1] : idx(FS, t)); }
+  hl(img, 27, F - 7, 62, FS[4]); for (let i = 27; i < 89; i += 4) if (H(i, 9, 2) > 0.5) { img.px(i, F - 7, FS[3]); img.px(i + 1, F - 7, FS[3]); }
   // ---- the smoke pipe: up from the dome's west shoulder to a roof thimble (it passes on through the roof)
   const sx = 40; vpipe(img, sx, 6, 62, 7, { ph: 14, jp: 20 }); rc(img, sx - 5, 3, 17, 3, IR[2]); hl(img, sx - 5, 3, 17, IR[4]); hl(img, sx - 5, 5, 17, IR[1]); for (const x of [sx - 4, sx + 9]) bolt(img, x, 3, IR, 3);
   // its damper: a spindle through the pipe with a flat lever out to the west
@@ -58,8 +58,8 @@ const boiler = () => mk(172, 130, (img) => { const F = 129, cx = 58;
   for (const y of [21, 41]) { for (let j = 3; j < 7; j++) on(img, sx + 1, y + j, IR[1]); on(img, sx + 2, y + 3, IR[1]); }
   // ---- the boiler: five sections stacked and flanged, a domed top with a feed lid
   const secs = [[F - 23, F - 8, 21], [F - 42, F - 24, 21], [F - 55, F - 43, 20], [F - 68, F - 56, 20]];
-  for (const [y0, y1, hw] of secs) lathe(img, cx, [[y0, hw - 1], [y0 + 2, hw], [Math.round((y0 + y1) / 2), hw + 0.7], [y1 - 1, hw], [y1, hw - 1]], IR, 2, { tone: (x, y) => ((y - y0) === Math.round((y1 - y0) * 0.5) ? -1 : (y - y0) === Math.round((y1 - y0) * 0.5) + 1 ? 1 : 0) });
-  lathe(img, cx, [[F - 82, 7], [F - 79, 13], [F - 75, 17], [F - 71, 20], [F - 69, 20]], IR, 2, { smooth: true });
+  for (const [y0, y1, hw] of secs) lathe(img, cx, [[y0, hw - 1], [y0 + 2, hw], [Math.round((y0 + y1) / 2), hw + 0.7], [y1 - 1, hw], [y1, hw - 1]], IR, 1, { tone: (x, y) => ((y - y0) === Math.round((y1 - y0) * 0.5) ? -1 : (y - y0) === Math.round((y1 - y0) * 0.5) + 1 ? 1 : 0) });
+  lathe(img, cx, [[F - 82, 7], [F - 79, 13], [F - 75, 17], [F - 71, 20], [F - 69, 20]], IR, 1, { smooth: true });
   // the flanges between sections, bolted
   for (const y of [F - 24, F - 43, F - 56, F - 69]) { drum(img, cx - 23, y, 46, 2, IR, 2, { hi: 2 }); for (let x = cx - 20; x < cx + 20; x += 7) { img.px(x, y, IR[4]); img.px(x + 1, y, IR[5]); } }
   // the feed lid on the dome and its lifting loop
@@ -70,9 +70,9 @@ const boiler = () => mk(172, 130, (img) => { const F = 129, cx = 58;
   const dx0 = cx - 11, dy0 = F - 40; box(img, dx0, dy0, 22, 15, IR, 2, { hi: 2 }); for (let j = 1; j < 14; j++) { img.px(dx0 + 1, dy0 + j, IR[3]); img.px(dx0 + 20, dy0 + j, IR[1]); } hl(img, dx0 + 1, dy0 + 13, 20, IR[1]);
   for (const y of [dy0 + 2, dy0 + 10]) { rc(img, dx0 - 2, y, 3, 3, IR[2]); img.px(dx0 - 2, y, IR[3]); img.px(dx0, y, IR[4]); }
   rc(img, dx0 + 22, dy0 + 6, 3, 2, IR[3]); img.px(dx0 + 24, dy0 + 6, IR[4]); img.px(dx0 + 25, dy0 + 7, IR[2]);
-  const wx = dx0 + 4, wy = dy0 + 2, ww = 14, wh = 7; for (let j = 0; j < wh; j++) for (let i = 0; i < ww; i++) { if (j === 0 && (i === 0 || i === ww - 1)) continue; img.px(wx + i, wy + j, j < 3 ? DP[1] : FS[2]); }
+  const wx = dx0 + 3, wy = dy0 + 1, ww = 16, wh = 8; for (let j = 0; j < wh; j++) for (let i = 0; i < ww; i++) { if (j === 0 && (i === 0 || i === ww - 1)) continue; img.px(wx + i, wy + j, j < 3 ? DP[1] : FS[2]); }
   hl(img, wx + 1, wy - 1, ww - 2, IR[4]); for (let j = 1; j < wh; j++) img.px(wx + ww, wy + j, IR[3]);
-  const fl = [fire(img, wx + 1, wy + wh - 1, ww - 2, 4, { seed: 5, tongues: 4 })];
+  const fl = [fire(img, wx + 1, wy + wh - 1, ww - 2, 5, { seed: 5, tongues: 3 })];
   const sly = dy0 + 10; for (let i = 0; i < 4; i++) { rc(img, dx0 + 5 + i * 4, sly, 2, 2, DP[0]); } (img._post ||= []).push(() => { for (let i = 0; i < 4; i++) { img.px(dx0 + 5 + i * 4, sly + 1, FL[0]); if (i % 2) img.px(dx0 + 6 + i * 4, sly + 1, FS[3]); } });
   hl(img, dx0 + 4, sly - 1, 16, IR[3]); hl(img, dx0 + 4, sly + 2, 16, IR[1]); rc(img, dx0 + 19, sly, 2, 2, IR[4]);
   // the ash door with a spinner damper
@@ -101,7 +101,6 @@ const boiler = () => mk(172, 130, (img) => { const F = 129, cx = 58;
   const px = 117; box(img, px, fy + d + 1, 3, F - fy - d - 2, IR, 2, { hi: 1 }); rc(img, px - 3, F - 1, 9, 2, IR[2]); hl(img, px - 3, F - 1, 9, IR[3]);
   for (let i = -3; i <= 5; i++) { img.px(px + i, fy + d, IR[i > 1 ? 4 : 3]); } img.px(px - 3, fy + d - 1, IR[3]); img.px(px + 5, fy + d - 1, IR[4]);
   for (let i = -2; i <= 4; i++) img.px(px + i, ry + d, IR[3]); img.px(px - 2, ry + d - 1, IR[3]); img.px(px + 4, ry + d - 1, IR[4]);
-  rc(img, px + 3, fy + 16, 2, 2, IR[3]); strut(img, px + 6, fy + 18, px + 6, F - 22, 1, IR, 3); for (const [i, j] of [[5, 0], [4, 1], [4, 2]]) img.px(px + 2 + i, F - 22 + j, IR[3]); img.px(px + 6, fy + 17, IR[4]);
   // ---- the coke shovel leant on the ash section: blade in the heap, handle up to a D-grip
   strut(img, 14, F - 5, 35, F - 37, 2, WD, 2); for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) { const X = 9 + i - Math.floor(j * 0.3), Y = F - 9 + j; if (i === 0 && j > 4) continue; img.px(X, Y, IR[2 + (i > 6 ? 1 : 0) + (j === 0 ? 1 : 0) - (j === 6 ? 1 : 0)]); }
   rc(img, 34, F - 41, 4, 2, WD[3]); img.px(33, F - 40, WD[2]); img.px(37, F - 39, WD[2]); img.px(37, F - 40, WD[3]);
@@ -110,15 +109,15 @@ const boiler = () => mk(172, 130, (img) => { const F = 129, cx = 58;
 // ================================================================ 2 the Wardian case on its stand
 const wardian = () => mk(80, 98, (img) => { const F = 97, X0 = 12, X1 = 68, bodyTop = F - 72, bodyBot = F - 42, roofTop = F - 85;
   // ---- the inside, painted first into a scratch picture: a back of dark glass, peat, and filmy ferns of three heights
-  const ins = new Img(img.w, img.h); for (let y = roofTop; y <= bodyBot; y++) for (let x = X0; x < X1; x++) ins.px(x, y, y > bodyBot - 4 ? DT[1] : GZ[1]);
-  fern(ins, 24, bodyBot - 4, [[-9, -12], [-4, -19], [3, -21], [9, -14], [12, -6]], { b: 3, pin: 3, seed: 3 });
-  fern(ins, 44, bodyBot - 4, [[-8, -20], [-1, -27], [6, -24], [11, -15], [-12, -8]], { b: 3, pin: 4, seed: 5 });
-  fern(ins, 60, bodyBot - 4, [[-6, -10], [-1, -14], [4, -11]], { b: 2, pin: 2, seed: 7 });
+  const ins = new Img(img.w, img.h); for (let y = roofTop; y <= bodyBot; y++) for (let x = X0; x < X1; x++) ins.px(x, y, y > bodyBot - 4 ? DT[1] : y < bodyTop + 8 ? GZ[1] : GZ[2]);
+  fern(ins, 24, bodyBot - 4, [[-9, -12], [-4, -19], [3, -21], [9, -14], [12, -6]], { b: 4, pin: 3, seed: 3 });
+  fern(ins, 44, bodyBot - 4, [[-8, -20], [-1, -27], [6, -24], [11, -15], [-12, -8]], { b: 4, pin: 4, seed: 5 });
+  fern(ins, 60, bodyBot - 4, [[-6, -10], [-1, -14], [4, -11]], { b: 3, pin: 2, seed: 7 });
   for (let x = X0 + 2; x < X1 - 2; x += 5) { ins.px(x, bodyBot - 5, GR[2]); ins.px(x + 1, bodyBot - 5, GR[3]); ins.px(x + 1, bodyBot - 6, GR[2]); }
   const behind = (x, y) => (ins.a(x, y) ? step(ins.get(x, y), -1) : 0);
   // ---- the glazed sides: three panes between four bars, a sill bar at the foot, an eave plate at the head
   const bars = [X0, X0 + 18, X0 + 37, X1 - 3];
-  for (let k = 0; k < 3; k++) { const x = bars[k] + 3, w = bars[k + 1] - x; pane(img, x, bodyTop + 3, w, bodyBot - bodyTop - 3, { behind, algae: 0.22, fog: 0.42, seed: 11 + k * 7, crack: k === 2 ? [x + 9, bodyTop + 12] : null }); }
+  for (let k = 0; k < 3; k++) { const x = bars[k] + 3, w = bars[k + 1] - x; pane(img, x, bodyTop + 3, w, bodyBot - bodyTop - 3, { behind, algae: 0.2, fog: 0.3, seed: 11 + k * 7, crack: k === 2 ? [x + 9, bodyTop + 12] : null }); }
   for (const x of bars) sashV(img, x, bodyTop, bodyBot - bodyTop, 3, { dens: 0.12 });
   sashH(img, X0, bodyTop, X1 - X0, 3);
   // ---- the hipped roof: panes in the trapezoid between the eave and the ridge, hip bars at its ends, a ridge bar and cresting
@@ -136,6 +135,7 @@ const wardian = () => mk(80, 98, (img) => { const F = 97, X0 = 12, X1 = 68, body
   const top = F - 35; painted(img, X0 - 4, top, X1 - X0 + 8, 4, { b: 2, hi: 2 }); for (let x = X0 + 2; x < X1 - 2; x += 7) { img.px(x, top + 2, DP[1]); img.px(x + 1, top + 2, DP[1]); img.px(x, top + 1, PW[1]); }
   for (const [lx, sd] of [[X0, -1], [X1 - 4, 1]]) { const pts = spline([[lx + 2, top + 4], [lx + 2 - sd * 1, top + 14], [lx + 2 + sd * 0.5, top + 25], [lx + 2 + sd * 3, F - 2]], 10); along(pts, (x, y, t) => { for (let q = -1; q <= 1; q++) img.px(Math.round(x) + q, Math.round(y), idx(PW, 2 + (q === 1 ? 1 : q === -1 ? -1 : 0) - (t > 0.85 ? 1 : 0))); }, 0.3);
     flake(img, lx - 3, top + 4, 10, F - top - 4, { seed: lx, dens: 0.18, cw: 3, ch: 3 }); const fx = lx + 2 + sd * 3; rc(img, fx - 2, F - 2, 5, 3, PW[2]); hl(img, fx - 2, F - 2, 5, PW[4]); hl(img, fx - 1, F, 3, PW[1]); }
+  for (const [lx, sd] of [[X0 + 3, 1], [X1 - 5, -1]]) for (let a = 0; a < Math.PI * 1.5; a += 0.1) { const r = 2 + a * 1.3, X = Math.round(lx + sd * (5 - Math.cos(a) * r * 0.9)), Y = Math.round(top + 5 + Math.sin(a) * r * 0.8); if (Y >= top + 4) img.px(X, Y, a < 1.6 ? PW[3] : PW[2]); }
   painted(img, X0 + 3, F - 12, X1 - X0 - 6, 2, { b: 2, hi: 2, flake: false }); for (let a = 0; a < Math.PI * 2; a += 0.12) { const X = Math.round(40 + Math.cos(a) * 4), Y = Math.round(F - 11 + Math.sin(a) * 3); if (Y > F - 11 || Math.abs(X - 40) > 2) img.px(X, Y, a > 3.6 && a < 5.8 ? PW[4] : PW[2]); }
   // ---- a briar cane up the near (east) leg, round the apron and onto the tray, thorns hooked down
   cane(img, [[X1 + 8, F], [X1 + 4, F - 12], [X1 + 1, F - 24], [X1 + 3, top - 2], [X1 - 6, bodyBot - 3], [X1 - 16, bodyBot - 5]], 2, { seed: 9, leaves: 7, tp: 5 });
@@ -153,7 +153,7 @@ const archGate = () => mk(120, 130, (img) => { const F = 129, cx = 60, half = 23
   for (const r of [...runs(BL0), ...runs(BR0)]) cane(img, r, 2, { raw: true, seed: r.length, thorns: false, b: 1, taper: 0 });
   cane(img, [[xLi - 4, F], [xLi - 10, F - 30], [xLi - 6, F - 70], [cx - 20, cy - ro - 4], [cx + 6, cy - ro - 8]], 2, { seed: 31, leaves: 6, b: 1 });
   // ---- brick footings
-  for (const x0 of [xLi - 3, xRi - 3]) { for (let j = 0; j < 9; j++) for (let i = 0; i < pw + 6; i++) { const X = x0 + i, Y = F - 8 + j, bx = (i + (j < 4 ? 0 : 4)) % 8, jt = j === 4 || bx === 0; img.px(X, Y, jt ? FS[1] : idx(FS, j === 0 || j === 5 ? 4 : bx === 7 ? 4 : 3)); } hl(img, x0, F - 8, pw + 6, FS[5]); }
+  for (const x0 of [xLi - 3, xRi - 3]) { for (let j = 0; j < 9; j++) for (let i = 0; i < pw + 6; i++) { const X = x0 + i, Y = F - 8 + j, bx = (i + (j < 4 ? 0 : 4)) % 8, jt = j === 4 || bx === 0; img.px(X, Y, jt ? FS[1] : idx(FS, j === 0 || j === 5 ? 3 : bx === 7 ? 3 : 2)); } hl(img, x0, F - 8, pw + 6, FS[4]); }
   // ---- the ironwork: flat bars 2 px (lit on their east / upper side), painted white and flaking
   const flat = (pts) => along(pts, (x, y, t, s, nx, ny) => { img.px(Math.round(x), Math.round(y), PW[2]); img.px(Math.round(x + nx), Math.round(y + ny), nx > 0.3 || ny < -0.3 ? PW[3] : PW[1]); }, 0.3);
   const thin = (pts, c) => along(pts, (x, y) => img.px(Math.round(x), Math.round(y), c), 0.3);
@@ -220,7 +220,7 @@ const bench = () => mk(152, 90, (img) => { const F = 89, X0 = 8, X1 = 140, top =
   for (const [x, w, h] of [[16, 20, 5], [17, 18, 4], [44, 18, 5]]) pot(img, x + w / 2, F - 10 - (x === 17 ? 5 : 0), w, h, { kind: 'pan', seed: x, soil: false });
   const bx = 76, bw = 54; for (let k = 0; k < 4; k++) plank(img, bx, F - 26 + k * 6, bw, 6, { b: 2, seed: 50 + k, end: true }); for (let k = 0; k < 4; k++) hl(img, bx, F - 26 + k * 6, bw, DL[0]);
   for (const x of [bx, bx + bw - 3]) plank(img, x, F - 27, 3, 18, { vert: true, b: 3, seed: x });
-  compost(img, bx + 3, F - 26, bw - 6, 5, { seed: 8 }); strut(img, bx + 2, F - 27, bx + 18, F - 46, 2, DL, 3); strut(img, bx + 14, F - 27, bx + 18, F - 45, 1, DL, 2);
+  compost(img, bx + 3, F - 26, bw - 6, 5, { seed: 8 }); strut(img, bx + 1, F - 28, bx + 14, F - 47, 3, DL, 3); strut(img, bx + 20, F - 27, bx + 14, F - 44, 1, DL, 2);
   // ---- a briar cane over the back of the board from behind, nosing along the high shelf
   cane(img, [[X1 + 10, top + 6], [X1 + 6, top - 18], [X1 - 4, sy - 6], [X1 - 30, sy - 9], [X1 - 44, sy - 4]], 2, { seed: 13, leaves: 6, tp: 5 }); hip(img, X1 - 45, sy - 3);
   return []; });

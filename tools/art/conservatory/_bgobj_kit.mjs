@@ -88,7 +88,7 @@ export function tube(T, P, w, R, o = {}) { const best = new Map(), L = P.length 
       const px = x + 0.5, py = y + 0.5, u = cl(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1), cx = ax + dx * u, cy = ay + dy * u, ox = px - cx, oy = py - cy, d = Math.hypot(ox, oy), t = (i + u) / L, r = (typeof w === 'function' ? w(t) : w) / 2;
       if (d > r + 0.001 && !(r < 0.75 && d < 0.75)) continue; const key = y * 65536 + (x + 32768), b = best.get(key); if (!b || d < b[0]) best.set(key, [d, ox, oy, t, r]); } }
   for (const [key, [d, ox, oy, t, r]] of best) { const y = Math.floor(key / 65536), x = (key % 65536) - 32768, s = r > 0.6 ? (ox * Lx + oy * Ly) / Math.max(r, 0.8) : (o.thin ?? 0);
-    const b = typeof o.b === 'function' ? o.b(t) : (o.b ?? 2); let k = b + (s > 0.3 ? 1 : 0) + (s > 0.72 && r >= 1.4 ? (o.hi ?? 0) : 0) - (s < -0.35 ? 1 : 0) - (s < -0.8 && r >= 1.8 ? 1 : 0);
+    const b = typeof o.b === 'function' ? o.b(t) : (o.b ?? 2); let k = b + (s > (o.edge ?? 0.3) ? 1 : 0) + (s > 0.75 && r >= 1.4 ? (o.hi ?? 0) : 0) - (s < -0.35 ? 1 : 0) - (s < -0.8 && r >= 1.8 ? 1 : 0);
     if (o.ink && d > r - 0.75 && s < 0.2) k = 0; T.px(x, y, at(R, k)); }
   return best; }
 // a hard 1 px line (ink, cracks, wires)
@@ -148,16 +148,18 @@ export function tint(T, x0, y0, x1, y1, o = {}) { const ins = o.inside ?? (() =>
     T.px(x, y, at(GL, Math.min(o.max ?? 6, glassIdx(c) + k + (fr > bayer(x, y) ? 1 : 0)))); } }
 // a painted iron member (a glazing bar, a mullion, a column shaft): x0..x1 columns, its left column in shadow, its right lit; o.hi a brighter lit edge
 export function barV(T, x0, y0, x1, y1, o = {}) { const w = x1 - x0, b = o.b ?? 3;
-  for (let x = x0; x < x1; x++) { const i = x - x0, k = w <= 1 ? b : i === 0 ? b - 1 : i === w - 1 ? b + 1 + (o.hi && w >= 4 ? 1 : 0) : (w >= 6 && i === 1 ? b - 1 + 1 : b); for (let y = y0; y < y1; y++) T.px(x, y, at(o.R ?? PI, k)); }
-  if (o.flake !== false) flake(T, x0, y0, x1, y1, { seed: o.seed ?? x0 * 7 + y0, dens: o.dens ?? 0.05 }); }
+  for (let x = x0; x < x1; x++) { const i = x - x0, k = w <= 1 ? b : i === 0 ? b - 1 : i === w - 1 ? b + 1 + (o.hi && w >= 4 ? 1 : 0) : (w >= 6 && i === 1 ? b - 1 + 1 : b); for (let y = y0; y < y1; y++) if (!o.mask || o.mask(x, y)) T.px(x, y, at(o.R ?? PI, k)); }
+  if (o.flake !== false) flake(T, x0, y0, x1, y1, { seed: o.seed ?? x0 * 7 + y0, dens: o.dens, mask: o.mask }); }
 export function barH(T, x0, y0, x1, y1, o = {}) { const h = y1 - y0, b = o.b ?? 3;
-  for (let y = y0; y < y1; y++) { const j = y - y0, k = h <= 1 ? b + 1 : j === 0 ? b + 1 + (o.hi ? 1 : 0) : j === h - 1 ? b - 1 : b; for (let x = x0; x < x1; x++) T.px(x, y, at(o.R ?? PI, k)); }
-  if (o.flake !== false) flake(T, x0, y0, x1, y1, { seed: o.seed ?? y0 * 13 + x0, dens: o.dens ?? 0.05 }); }
-// flaking white paint: clusters (2..3 px) where the paint is gone to rust or black iron, and here and there a rust weep a few px down from one
-export function flake(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, dens = o.dens ?? 0.05, w = x1 - x0, h = y1 - y0, n = Math.round(w * h * dens / 5);
+  for (let y = y0; y < y1; y++) { const j = y - y0, k = h <= 1 ? b + 1 : j === 0 ? b + 1 + (o.hi ? 1 : 0) : j === h - 1 ? b - 1 : b; for (let x = x0; x < x1; x++) if (!o.mask || o.mask(x, y)) T.px(x, y, at(o.R ?? PI, k)); }
+  if (o.flake !== false && !o.mask) flake(T, x0, y0, x1, y1, { seed: o.seed ?? y0 * 13 + x0, dens: o.dens }); }
+// flaking white paint: clusters (2..3 px) where the paint has gone to rust or black iron (few, dark), now and then a rust weep a few px down from one
+export function flake(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, dens = o.dens ?? 0.025, w = x1 - x0, h = y1 - y0, n = Math.round(w * h * dens / 5);
   for (let i = 0; i < n; i++) { const x = x0 + Math.floor(hash(i, 1, sd) * Math.max(1, w - 1)), y = y0 + Math.floor(hash(i, 2, sd) * Math.max(1, h - 1)), kind = hash(i, 3, sd), cw = w >= 3 ? 2 : 1, ch = 2 + (kind > 0.5 ? 1 : 0);
-    for (let j = 0; j < ch; j++) for (let k = 0; k < cw; k++) { if (x + k >= x1 || y + j >= y1) continue; T.px(x + k, y + j, kind < 0.55 ? (k === cw - 1 && j === 0 ? RU[2] : RU[1]) : kind < 0.8 ? IR[1] : RU[0]); }
-    if (kind < 0.3 && o.weep !== false && y + ch + 1 < y1) for (let j = 0; j < 2 + Math.floor(hash(i, 4, sd) * 4); j++) if (y + ch + j < y1) T.px(x, y + ch + j, RU[j < 2 ? 1 : 0]); } }
+    if (o.mask && !o.mask(x, y)) continue; for (let j = 0; j < ch; j++) for (let k = 0; k < cw; k++) { if (x + k >= x1 || y + j >= y1 || (o.mask && !o.mask(x + k, y + j))) continue; T.px(x + k, y + j, kind < 0.5 ? (k === cw - 1 && j === 0 && kind < 0.2 ? RU[2] : RU[1]) : kind < 0.8 ? IR[1] : RU[0]); }
+    if (kind < 0.25 && o.weep !== false && y + ch + 1 < y1) for (let j = 0; j < 2 + Math.floor(hash(i, 4, sd) * 4); j++) if (y + ch + j < y1) T.px(x, y + ch + j, RU[j < 2 ? 1 : 0]); } }
+// rust creeping up the foot of an upright from where the wet sits: a ragged band (2 px clusters) of rust and black iron
+export function footRust(T, x0, x1, yb, h = 5, sd = 1) { for (let x = x0; x < x1; x++) { const hh = Math.round(h * (0.4 + 0.6 * hash(x >> 1, 0, sd))); for (let j = 0; j < hh; j++) T.px(x, yb - 1 - j, j < 2 ? RU[0] : j === hh - 1 && x === x1 - 1 ? RU[2] : RU[1]); } }
 // a field of LAPPED panes: bars at xs (each bw wide), transoms at ys (each th tall); every pane between has lap lines every `lap` px (a 1..2 px dirt band of
 // algae under each lap), algae creeping up from its foot, condensation fog thickening down the field, a few cracked, some smashed (o.smash: chance, or
 // o.holes [[x, y, r]]). What shows through must be painted on T first (o.behind(T) is called on the box before the tint). Returns the holes.
@@ -169,10 +171,11 @@ export function glazing(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 3, bw 
   for (let i = 0; i + 1 < cx.length; i++) for (let j = 0; j + 1 < cy.length; j++) { const a = cx[i] + bw, b = cx[i + 1], c = cy[j] + th, d = cy[j + 1]; if (b - a < 3 || d - c < 3) continue; cells.push([a, c, b, d, i, j]); }
   for (const [a, c, b, d, i, j] of cells) { const r = hash(i * 7 + 1, j * 13 + 3, sd); if (o.smash && r < o.smash && !o.holes) { const hx = a + (b - a) * (0.3 + 0.4 * hash(i, j, sd + 5)), hy = c + (d - c) * (0.35 + 0.3 * hash(i, j, sd + 6)); holes.push({ x: hx, y: hy, r: Math.min(b - a, d - c) * (0.45 + 0.4 * hash(i, j, sd + 7)), pts: jag(hx, hy, Math.min(b - a, d - c) * (0.5 + 0.35 * hash(i, j, sd + 7)), sd + i * 31 + j), box: [a, c, b, d] }); } }
   const inHole = (x, y) => holes.some((h) => (!h.box || (x >= h.box[0] && x < h.box[2] && y >= h.box[1] && y < h.box[3])) && pip(h.pts, x + 0.5, y + 0.5));
-  const fog = o.fog ?? ((x, y) => cl((y - (y0 + (y1 - y0) * 0.35)) / ((y1 - y0) * 0.65), 0, 1) * 1.6);
-  for (const [a, c, b, d] of cells) {
-    const lapY = (y) => pmod(y - c, lap);
-    tint(T, a, c, b, d, { inside: (x, y) => ins(x, y), hole: inHole, max: o.max ?? 6, lift: o.lift ?? 0, fog: (x, y) => fog(x, y) + (lapY(y) > lap - 5 ? 0.6 : 0) + ((b - 1 - x) < 2 && lapY(y) < 4 ? 1 : 0) }); }
+  const fog = o.fog ?? ((x, y) => cl((y - (y0 + (y1 - y0) * 0.3)) / ((y1 - y0) * 0.7), 0, 1) * 1.6);
+  // each pane its own: a whole-step fog level for where it stands (+ a jitter: old glass is never even), its foot a step foggier where the wet gathers
+  // (a wavy hard edge), a glint across some (a '/' band on the upper-right panes), its right edge a step lit at the top
+  for (const [a, c, b, d, i, j] of cells) { const pj = hash(i, j, sd + 71), jit = pj < 0.16 ? -1 : pj > 0.8 ? 1 : 0, base = Math.floor(fog((a + b) / 2, (c + d) / 2) + 0.5) + jit + (o.lift ?? 0), gl = hash(i, j, sd + 73) < (o.glint ?? 0.22), g0 = hash(i, j, sd + 79) * (b - a);
+    tint(T, a, c, b, d, { inside: (x, y) => ins(x, y), hole: inHole, max: o.max ?? 6, fog: (x, y) => { const lapY = pmod(y - c, lap); let f = base; if (lapY >= lap - 4 - (hash(x >> 1, y >> 3, sd + 83) > 0.5 ? 1 : 0)) f += 1; if (gl) { const u = (x - a) + (y - c) * 0.7 - g0; if (u >= 0 && u < 2.5) f += 1; } if (b - 1 - x < 1 && lapY < 5) f += 1; return f; } }); }
   // laps, algae, condensation runs, cracks
   for (const [a, c, b, d, i, j] of cells) { const ps = hash(i, j * 3 + 1, sd);
     for (let y = c + lap; y < d - 2; y += lap) for (let x = a; x < b; x++) { if (!ins(x, y) || inHole(x, y)) continue; const g = hash(x >> 1, y, sd + 11); T.px(x, y, g < 0.3 ? AL[1] : GL[1]); if (g > 0.55 && ins(x, y - 1) && !inHole(x, y - 1)) T.px(x, y - 1, AL[g > 0.8 ? 2 : 1]); }
@@ -187,8 +190,8 @@ export function glazing(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 3, bw 
   // the hole's broken edge catches the light (upper and right edges of the glass round it)
   for (const h of holes) { const r = Math.ceil(h.r) + 2; for (let y = Math.floor(h.y - r); y <= h.y + r; y++) for (let x = Math.floor(h.x - r); x <= h.x + r; x++) { if (!ins(x, y) || inHole(x, y)) continue; if (h.box && (x < h.box[0] || x >= h.box[2] || y < h.box[1] || y >= h.box[3])) continue; if (inHole(x - 1, y) || inHole(x, y + 1)) T.px(x, y, GL[7]); else if (inHole(x + 1, y) || inHole(x, y - 1)) T.px(x, y, GL[1]); } }
   // the iron: transoms then bars (the bars run through)
-  for (const y of ys) if (y >= y0 - th && y < y1) barH(T, x0, y, x1, y + th, { seed: y * 3 + sd, b: o.ib ?? 3 });
-  for (const x of xs) if (x >= x0 - bw && x < x1) barV(T, Math.max(x0, x), y0, Math.min(x1, x + bw), y1, { seed: x * 5 + sd, b: o.ib ?? 3 });
+  for (const y of ys) if (y >= y0 - th && y < y1) barH(T, x0, y, x1, y + th, { seed: y * 3 + sd, b: o.ib ?? 3, mask: ins });
+  for (const x of xs) if (x >= x0 - bw && x < x1) { const xa = Math.max(x0, x), xb = Math.min(x1, x + bw); barV(T, xa, y0, xb, y1, { seed: x * 5 + sd, b: o.ib ?? 3, mask: ins }); if (o.footRust !== false) footRust(T, xa, xb, y1, 4 + Math.round(hash(x, 1, sd) * 4), x + sd); }
   return holes; }
 // a jagged hole outline round (x, y), r: 7 points at irregular radii (shards pointing in)
 export const jag = (x, y, r, sd) => { const P = []; for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + hash(i, 1, sd) * 0.5, rr = r * (i % 2 ? 0.45 + 0.3 * hash(i, 2, sd) : 0.85 + 0.3 * hash(i, 3, sd)); P.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); } return P; };
@@ -221,7 +224,7 @@ export function finial(T, cx, y, h = 12, o = {}) { const b = o.b ?? 3; T.vline(M
 // ---- masonry, brick and pipes -----------------------------------------------------------------------------------------------------------------------------------
 // English garden-wall bond in small dark flue brick: courses of 4 px (3 + a joint), three stretcher courses (10 px) to one header course (5 px), counted from yb;
 // soot darkening toward o.soot (a y above which it blackens), green damp at the foot
-export function brick(T, x0, y0, x1, y1, o = {}) { const yb = o.yb ?? y1, sd = o.seed ?? 5, b = o.b ?? 2, R = o.R ?? FS;
+export function brick(T, x0, y0, x1, y1, o = {}) { const yb = o.yb ?? y1, sd = o.seed ?? 5, b = o.b ?? 1.6, R = o.R ?? FS;
   for (let y = y0; y < y1; y++) { const d = yb - 1 - y, row = Math.floor(d / 4), ry = d - row * 4, head = pmod(row, 4) === 3, L = head ? 5 : 10, off = head ? 2 : (row % 2) * 5;
     for (let x = x0; x < x1; x++) { const u = pmod(x + off + (o.ox ?? 0), L), id = Math.floor((x + off + (o.ox ?? 0)) / L); let c;
       if (ry === 3 || u === L - 1) c = E.bark[1]; else { const v = hash(id, row, sd); let k = b + (v < 0.18 ? -1 : v > 0.86 ? 1 : 0) + (ry === 2 && u > L - 4 ? 1 : 0) - (ry === 0 && u < 2 ? 1 : 0); if (o.soot != null && y < o.soot + hash(id, row, sd + 3) * 12) k -= 1; c = at(R, k); }
@@ -250,41 +253,40 @@ export function bell(T, cx, y, h = 9, R = E.bronze, b = 3) { const prof = (q) =>
   T.px(Math.round(cx) - 1, y - 1, at(R, b)); T.px(Math.round(cx), y - 1, at(R, b + 1)); T.px(Math.round(cx), y + h, at(R, b - 1)); }
 
 // ---- plants -------------------------------------------------------------------------------------------------------------------------------------------------------
-// a PALM. kind 'feather' (Phoenix/Howea: arching pinnate fronds, the leaflets hanging in a comb under each rib) or 'fan' (Livistona: fans of ribbed blades
-// on long stalks), a ringed trunk leaning `lean` px over its height, a skirt of dead fronds hung under the crown (o.skirt); dim steps it back
-export function palm(T, x, yb, o = {}) { const h = o.h ?? 160, lean = o.lean ?? 8, tw = o.tw ?? 10, sd = o.seed ?? 3, kind = o.kind ?? 'feather', dim = o.dim ?? 0, n = o.n ?? 11, L = o.L ?? 60;
-  const Lf = LF.map((c) => lit(c, -dim)), Dw = DW.map((c) => lit(c, -dim)), top = [x + lean, yb - h];
-  const tr = qbez([x, yb], [x + lean * 0.1, yb - h * 0.5], top, 30);
-  // the trunk: a tube, then leaf-scar rings every 3..4 px (a dark ring, the boss above lit on its right)
-  tube(T, tr, (t) => tw * (1.15 - t * 0.3), Dw, { b: 2, hi: 1 });
-  for (const [px, py, , , s] of walk(tr, 1)) { if (pmod(Math.round(s), o.ring ?? 4) !== 0) continue; const r = (tw * (1.15 - (s / h) * 0.3)) / 2; for (let k = -Math.floor(r); k < r; k++) { const xx = Math.round(px + k); T.px(xx, Math.round(py), at(Dw, k / r > 0.4 ? 1 : 0)); } }
-  // the skirt of dead fronds hanging under the crown
-  if (o.skirt) for (let i = 0; i < o.skirt; i++) { const a = -Math.PI / 2 + (i / (o.skirt - 1) - 0.5) * 1.6, sx = top[0] + Math.cos(a) * 3, sy = top[1] + 6 + Math.abs(a + Math.PI / 2) * 4, ln = 22 + hash(i, 1, sd) * 16;
-    tube(T, [[sx, sy], [sx + Math.cos(a) * 5, sy + 3], [sx + Math.cos(a) * 6 + (hash(i, 2, sd) - 0.5) * 4, sy + ln]], 3, Dw, { b: 1 }); }
-  // fronds: from just under the crown top, spread over the upper half-circle, arching and drooping
-  for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, a = Math.PI + q * Math.PI + (hash(i, 3, sd) - 0.5) * 0.25, ln = L * (0.75 + 0.35 * hash(i, 4, sd)) * (0.75 + 0.25 * Math.sin(q * Math.PI)), droop = ln * (0.35 + 0.35 * Math.abs(Math.cos(a)));
-    const p0 = [top[0], top[1] + 2], p3 = [top[0] + Math.cos(a) * ln, top[1] + Math.sin(a) * ln * 0.7 + droop], p1 = [top[0] + Math.cos(a) * ln * 0.35, top[1] + Math.sin(a) * ln * 0.45 - 4], P = qbez(p0, p1, p3, 24);
-    if (kind === 'fan') { const st = P.slice(0, 15); tube(T, st, 2, Lf, { b: 1 }); const [fx, fy] = st[st.length - 1], dir = Math.atan2(fy - top[1], fx - top[0]);
-      for (let k = -5; k <= 5; k++) { const b2 = dir + k * 0.2, bl = 10 + hash(i * 13 + k, 5, sd) * 5, ex = fx + Math.cos(b2) * bl, ey = fy + Math.sin(b2) * bl + bl * 0.2;
-        tube(T, [[fx, fy], [fx + Math.cos(b2) * bl * 0.6, fy + Math.sin(b2) * bl * 0.6], [ex, ey], [ex + Math.cos(b2) * 2, ey + 3]], (t) => 2.4 - t * 1.4, Lf, { b: k > 1 ? 3 : 2, thin: 0 }); } continue; }
-    // the rib, then the comb of leaflets hanging under it (longest mid-frond), lit tips on the upper-right fronds
-    const S = walk(P, 2); S.forEach(([px, py, tx, ty, s], k) => { if (k < 2) return; const u = k / S.length, ll = (o.leaf ?? 9) * Math.sin(Math.PI * Math.min(1, u * 1.05)) + 2, side = Math.sign(tx) || 1;
-      for (const lean2 of [0.35, -0.15]) { const ex = px + side * ll * lean2 + tx * 1.5, ey = py + ll * 0.95; line(T, px, py, ex, ey, (j, nn) => at(Lf, j < 1 ? 2 : (j > nn - 2 && a > Math.PI * 1.45) ? 3 : lean2 > 0 ? 1 : 2)); } });
-    tube(T, P, (t) => 2.2 - t * 1.2, Lf, { b: 2, hi: 1 }); } }
-// a TREE FERN (Dicksonia): a thick fibrous trunk of matted roots with old stipe bases near its top, a crown of arching bipinnate fronds, a crozier or two
-// unrolling at the centre (hairy brown coils)
-export function treeFern(T, x, yb, o = {}) { const h = o.h ?? 110, tw = o.tw ?? 14, sd = o.seed ?? 5, n = o.n ?? 10, L = o.L ?? 54, dim = o.dim ?? 0, Fr = FN.map((c) => lit(c, -dim)), Dw = DW.map((c) => lit(c, -dim)), lean = o.lean ?? 3;
-  const top = [x + lean, yb - h], tr = qbez([x, yb], [x + lean * 0.2, yb - h * 0.5], top, 24);
-  tube(T, tr, (t) => tw * (1.2 - t * 0.2), Dw, { b: 1, hi: 0 });
-  // matted fibre: vertical strands (2 px clusters), darker gaps, the old stipe bases (short stubs pointing up and out) in the top third
-  for (const [px, py, , , s] of walk(tr, 1)) { const r = (tw * (1.2 - (s / h) * 0.2)) / 2; for (let k = -Math.floor(r) + 1; k < r - 1; k += 2) { const v = hash(Math.round(px + k) >> 1, Math.round(py) >> 2, sd); if (v < 0.3) { T.px(px + k, py, at(Dw, k / r > 0.3 ? 2 : 0)); T.px(px + k + 1, py, at(Dw, 0)); } else if (v > 0.85) T.px(px + k, py, at(Dw, 3)); } }
-  for (let i = 0; i < 9; i++) { const yy = top[1] + 6 + i * (h * 0.06), side = i % 2 ? 1 : -1, xx = x + lean * (1 - (yb - yy) / h * 0) * ((h - (yb - yy)) / h) + lean * ((yb - yy) / h) + side * (tw * 0.45); tube(T, [[xx, yy + 3], [xx + side * 3, yy - 1], [xx + side * 4, yy - 3]], 2.4, Dw, { b: 2 }); }
-  // fronds: arching outward and down, pinnae as short strokes on both sides diminishing to the tip, the far fronds a step darker
-  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { if (i % 2 !== pass) continue; const q = (i + 0.5) / n, a = Math.PI * 1.08 + q * Math.PI * 0.84 + (hash(i, 1, sd) - 0.5) * 0.2, ln = L * (0.8 + 0.3 * hash(i, 2, sd)), droop = ln * (0.25 + 0.5 * Math.abs(Math.cos(a)));
-    const p0 = [top[0], top[1] + 1], p1 = [top[0] + Math.cos(a) * ln * 0.45, top[1] + Math.sin(a) * ln * 0.6 - 6], p3 = [top[0] + Math.cos(a) * ln, top[1] + Math.sin(a) * ln * 0.45 + droop], P = qbez(p0, p1, p3, 24), R = pass ? Fr : Fr.map((c) => lit(c, -1));
-    walk(P, 2).forEach(([px, py, tx, ty], k, S) => { if (k < 2) return; const u = k / S.length, ll = (o.pin ?? 7) * Math.sin(Math.PI * Math.min(1, 0.15 + u * 0.95)); for (const side of [1, -1]) { const nx = -ty * side, ny = tx * side, ex = px + nx * ll + tx * ll * 0.45, ey = py + ny * ll + ty * ll * 0.45 + ll * 0.35; line(T, px, py, ex, ey, (j, nn) => at(R, j === nn && side * (nx > 0 ? 1 : -1) > 0 && ny < 0.5 ? 3 : side > 0 ? 2 : 1)); } });
+// a PALM. kind 'feather' (Phoenix/Howea: long arching pinnate fronds, the leaflets hanging in a comb under each rib, the old fronds pendant) or 'fan'
+// (Livistona: fans of pleated blades on long stalks), a grey ringed trunk leaning `lean` px over its height, a knob of old leaf bases under the crown and
+// (o.skirt) a skirt of dead fronds hanging against the trunk; the back fronds a step darker; dim steps the whole palm back
+export function palm(T, x, yb, o = {}) { const h = o.h ?? 160, lean = o.lean ?? 8, tw = o.tw ?? 9, sd = o.seed ?? 3, kind = o.kind ?? 'feather', dim = o.dim ?? 0, n = o.n ?? 12, L = o.L ?? 64;
+  const Lf = LF.map((c) => lit(c, -dim)), Lb = LF.map((c) => lit(c, -dim - 1)), Dw = DW.map((c) => lit(c, -dim)), Tk = [E.bark[0], E.bark[1], E.bark[2], E.bark[3], E.bark[4]].map((c) => lit(c, -dim)), top = [x + lean, yb - h];
+  const tr = qbez([x, yb], [x + lean * 0.15, yb - h * 0.55], top, 30), rw = (t) => tw * (1.18 - t * 0.32);
+  tube(T, tr, rw, Tk, { b: 2, hi: 1, edge: 0.45 });
+  // leaf-scar rings, irregular: a dark ring over most of the width, the boss above it lit at the right edge
+  let next = 3; for (const [px, py, , , s2] of walk(tr, 1)) { if (s2 < next) continue; next = s2 + 3 + Math.floor(hash(Math.round(s2), 1, sd) * 3); const r = rw(s2 / h) / 2, y = Math.round(py);
+    for (let k = -Math.floor(r) + 1; k < r - 1; k++) T.px(Math.round(px + k), y, at(Tk, 1)); T.px(Math.round(px + r - 1), y - 1, at(Tk, 4)); }
+  if (kind === 'feather') for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 6 - 0.5) * 2.2, bx = top[0] + Math.cos(a) * 2, by = top[1] + 5 + Math.abs(i - 3); tube(T, [[bx, by + 4], [bx + Math.cos(a) * 3, by], [bx + Math.cos(a) * 4, by - 2]], 2.6, Dw, { b: 2 }); }
+  if (o.skirt) for (let i = 0; i < o.skirt; i++) { const s0 = (i / (o.skirt - 1) - 0.5), sx = top[0] + s0 * tw * 1.1, sy = top[1] + 6, ln = 20 + hash(i, 1, sd) * 18; tube(T, [[sx, sy], [sx + s0 * 8, sy + 4], [sx + s0 * 9 + (hash(i, 2, sd) - 0.5) * 3, sy + ln]], (t) => 3.2 - t * 1.4, Dw, { b: i % 2 ? 1 : 2 }); }
+  const fronds = []; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n * 1.24 - 0.12, a = Math.PI + q * Math.PI + (hash(i, 3, sd) - 0.5) * 0.22, pend = q < 0 || q > 1, ln = L * (pend ? 0.6 : 0.82 + 0.3 * hash(i, 4, sd)); fronds.push({ i, a, ln, back: hash(i, 5, sd) < 0.4 || pend }); }
+  for (const pass of [true, false]) for (const { i, a, ln, back } of fronds) { if (back !== pass) continue; const R = back ? Lb : Lf, ca = Math.cos(a), sa = Math.sin(a), up = Math.max(0, -sa);
+    const p0 = [top[0], top[1] + 2], p1 = [top[0] + ca * ln * 0.45, top[1] + sa * ln * 0.45 - ln * 0.12], p3 = [top[0] + ca * ln, top[1] + sa * ln * 0.55 + ln * (0.38 - up * 0.2)], P = qbez(p0, p1, p3, 28);
+    if (kind === 'fan') { const st = P.slice(0, 17); tube(T, st, 2, Dw, { b: 1 }); const [fx, fy] = st[st.length - 1], [gx, gy] = st[st.length - 3], dir = Math.atan2(fy - gy, fx - gx);
+      for (let k = -6; k <= 6; k++) { const b2 = dir + k * 0.19, bl = 12 + hash(i * 13 + k, 5, sd) * 6, ex = fx + Math.cos(b2) * bl, ey = fy + Math.sin(b2) * bl + bl * 0.15; tube(T, [[fx, fy], [fx + Math.cos(b2) * bl * 0.55, fy + Math.sin(b2) * bl * 0.55], [ex, ey], [ex + Math.cos(b2) * 1.5, ey + 4]], (t) => 2.6 - t * 1.6, R, { b: 2 + (k > 2 && !back ? 1 : 0), edge: 0.5 }); } continue; }
+    const S = walk(P, 2); S.forEach(([px, py, tx, ty], k) => { const u = k / S.length; if (u < 0.12) return; const ll = (o.leaf ?? 13) * Math.pow(Math.sin(Math.PI * Math.min(1, (u - 0.1) * 1.15)), 0.6) + 2;
+      for (const [fx, fy, c] of [[tx * 0.55, 0.85, 1], [-tx * 0.3, 0.95, 2]]) { const m = Math.hypot(fx, fy), ex = px + fx / m * ll, ey = py + fy / m * ll; line(T, px, py + 1, ex, ey, (j, nn) => at(R, j === nn && !back && up > 0.3 ? 3 : c)); } });
+    tube(T, P, (t) => 2.4 - t * 1.4, R, { b: 2, hi: 1, edge: 0.5 }); } }
+// a TREE FERN (Dicksonia): a thick dark trunk of matted roots flaring at its foot, a ring of old stipe bases under the crown, a SHUTTLECOCK of fronds that
+// rise and then arch out and down (pinnae as short strokes both sides, longest mid-frond), a crozier or two unrolling at the centre (hairy brown coils)
+export function treeFern(T, x, yb, o = {}) { const h = o.h ?? 110, tw = o.tw ?? 14, sd = o.seed ?? 5, n = o.n ?? 11, L = o.L ?? 56, dim = o.dim ?? 0, Fr = FN.map((c) => lit(c, -dim)), Fb = FN.map((c) => lit(c, -dim - 1)), Dw = DW.map((c) => lit(c, -dim)), Tk = [E.bark[0], E.bark[1], E.bark[2], Z.ragB[1], Z.ragB[2]].map((c) => lit(c, -dim)), lean = o.lean ?? 3;
+  const top = [x + lean, yb - h], tr = qbez([x, yb], [x + lean * 0.2, yb - h * 0.5], top, 24), rw = (t) => tw * (1 + Math.max(0, 0.12 - t) * 4 - t * 0.15);
+  tube(T, tr, rw, Tk, { b: 2, hi: 1, edge: 0.5 });
+  // matted fibre: vertical strands in 2 px clusters, darker gaps
+  for (const [px, py, , , s2] of walk(tr, 1)) { const r = rw(s2 / h) / 2; for (let k = -Math.floor(r) + 1; k < r - 1; k += 2) { const v = hash(Math.round(px + k) >> 1, Math.round(py) >> 2, sd); if (v < 0.28) { T.px(px + k, py, at(Tk, 0)); T.px(px + k + 1, py, at(Tk, 1)); } else if (v > 0.86 && k > 0) T.px(px + k, py, at(Tk, 3)); } }
+  // the old stipe bases: a ring of short stubs under the crown pointing up and out
+  for (let i = 0; i < 8; i++) { const s0 = (i / 7 - 0.5), bx = top[0] + s0 * tw, by = top[1] + 4 + Math.abs(s0) * 6; tube(T, [[bx, by + 3], [bx + s0 * 4, by - 1], [bx + s0 * 6, by - 3]], 2.4, Dw, { b: 1 + (s0 > 0 ? 1 : 0) }); }
+  const fr = []; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, a = Math.PI * 1.06 + q * Math.PI * 0.88 + (hash(i, 1, sd) - 0.5) * 0.15; fr.push({ a, ln: L * (0.8 + 0.3 * hash(i, 2, sd)), back: i % 2 === 0 }); }
+  for (const pass of [true, false]) for (const { a, ln, back } of fr) { if (back !== pass) continue; const R = back ? Fb : Fr, ca = Math.cos(a);
+    const p0 = [top[0], top[1] + 1], p1 = [top[0] + ca * ln * 0.3, top[1] - ln * 0.55], p2 = [top[0] + ca * ln * 0.85, top[1] - ln * 0.45], p3 = [top[0] + ca * ln * 1.05, top[1] - ln * 0.05 + Math.abs(ca) * ln * 0.2], P = bez(p0, p1, p2, p3, 30);
+    walk(P, 2).forEach(([px, py, tx, ty], k, S) => { const u = k / S.length; if (u < 0.15) return; const ll = (o.pin ?? 7) * Math.pow(Math.sin(Math.PI * Math.min(1, (u - 0.12) * 1.1)), 0.7) + 1; for (const side of [1, -1]) { const nx = -ty * side, ny = tx * side, ex = px + nx * ll + tx * ll * 0.35, ey = py + ny * ll + ty * ll * 0.35 + ll * 0.3; line(T, px, py, ex, ey, (j, nn) => at(R, j === nn && ny < 0 && !back ? 3 : ny < 0 ? 2 : 1)); } });
     tube(T, P, (t) => 2 - t, Dw, { b: 2 }); }
-  // the croziers: tight coils on short stalks at the crown
   for (const [dx, r] of o.croz ?? [[-3, 3], [4, 2]]) { const cx = top[0] + dx, cy = top[1] - 7 - r; tube(T, [[top[0] + dx * 0.3, top[1]], [cx + r * 0.6, cy + r + 2], [cx + r, cy]], 2, Dw, { b: 2 }); for (let k = 0; k < 18; k++) { const th = k / 18 * Math.PI * 3.2, rr = r * (1 - k / 22); T.px(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr, at(Dw, k < 8 ? 3 : 2)); } } }
 // a nettle clump: upright stems with opposite pairs of toothed heart-shaped leaves drooping in tiers (flesh ramp, larger low down), the seed tassels hanging
 // from the top leaf axils
@@ -299,7 +301,7 @@ export function nettles(T, x0, x1, yb, o = {}) { const sd = o.seed ?? 4, h = o.h
 // the behind of a glasshouse wall at night: the night, the dark shapes pressing on the glass from inside (palms), passed to glazing()
 export const behindNight = (o = {}) => (T, x0, y0, x1, y1) => { night(T, x0, y0, x1, y1, { top: o.top ?? 1.2, bot: o.bot ?? 3.4 }); if (o.inner) o.inner(T, x0, y0, x1, y1); };
 // a DWARF WALL of flue brick under the glass with a stone sill (the glass stands on it), h tall
-export function dwarf(T, x0, x1, yb, h = 14, o = {}) { brick(T, x0, yb - h + 3, x1, yb, { yb, seed: o.seed ?? 2, damp: 5, b: o.b ?? 2 }); for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, yb - h, at(RK, 4)); T.px(x, yb - h + 1, at(RK, 3)); T.px(x, yb - h + 2, at(RK, 1)); } }
+export function dwarf(T, x0, x1, yb, h = 14, o = {}) { brick(T, x0, yb - h + 3, x1, yb, { yb, seed: o.seed ?? 2, damp: 5, b: o.b ?? 1.6 }); for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, yb - h, at(RK, 4)); T.px(x, yb - h + 1, at(RK, 3)); T.px(x, yb - h + 2, at(RK, 1)); } }
 // a glazed WALL bay (the upright side of a house): pane field between bars at pitch p on a dwarf wall, a transom rail at o.rail, an eaves gutter on top
 export function glassWall(T, x0, x1, yb, h, o = {}) { const dh = o.dwarf ?? 14, top = yb - h, p = o.p ?? 20, bw = o.bw ?? 4, xs = [];
   for (let x = x0 + (o.ox ?? 0); x < x1; x += p) xs.push(x); if (o.endBar !== false) xs.push(x1 - bw);
@@ -320,7 +322,7 @@ export function palmHouse(T, cx, yb, o = {}) { const aw = o.aw ?? 120, ah = o.ah
   const domeTop = yb - ch - R * 1.05;
   // everything behind the glass at once
   const BX0 = x0, BX1 = x1; night(T, BX0, Math.floor(domeTop), BX1, yb - dh, { top: 1.0, bot: 3.3 });
-  const tmp = new Cv(T.w, T.h); inner(tmp); for (let y = 0; y < T.h; y++) for (let x = BX0; x < BX1; x++) { const c = tmp.get(x, y); if ((c >>> 24) && (inAisle(x, y) || inCentre(x, y))) T.px(x, y, c); }
+  const tmp = new Cv(T.w, T.h); inner(tmp); darken(tmp, 1); for (let y = 0; y < T.h; y++) for (let x = BX0; x < BX1; x++) { const c = tmp.get(x, y); if ((c >>> 24) && (inAisle(x, y) || inCentre(x, y))) T.px(x, y, c); }
   for (let y = Math.floor(domeTop); y < yb; y++) for (let x = BX0; x < BX1; x++) if (!inAisle(x, y) && !inCentre(x, y)) T.px(x, y, 0);
   // tint + panes for the aisles (bars every 20 on the uprights, ribs up the roof; purlins crowding toward the crown)
   const holes = o.holes ?? [[x0 + 30, yb - 34, 9], [x1 - 40, yb - ah - 10, 7]];

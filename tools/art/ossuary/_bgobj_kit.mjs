@@ -400,3 +400,17 @@ export function bonePier(T, x0, x1, yTop, yb, o = {}) { const v = o.v ?? 0, cap 
   skullBand(T, x0 - 2, x1 + 2, cap, { s: 'm', v, seed: (o.seed ?? x0) + 3 }); boneStack(T, x0 - 3, cap - 4, x1 + 3, cap, { th: 4, bl: 14, v: v + 0.3 });
   boneStack(T, x0 - 3, base, x1 + 3, yb, { th: 4, bl: 16, v: v - 0.4, seed: (o.seed ?? x0) + 5 });
   for (let y = cap + 10; y < base; y++) { const c = T.get(x1 - 1, y); if (c >>> 24) T.px(x1 - 1, y, lit(c, 1)); const c0 = T.get(x0, y); if (c0 >>> 24) T.px(x0, y, lit(c0, -1)); } }
+
+// ---- an object: paint on a canvas, crop to its bounds, add the tinted outline, pad to at least 100 x 100 (the foot stays bottom centre) ---------------------------
+// THE CRYPT GRADE of a background object: it stands behind the play, so its brightest tenth stays under Straker's lit parts (luma ~90). Each colour goes to the master
+// colour nearest a compressed value (darks kept, mids and lights pulled down) and nearest its own hue; flames keep their heat. One table, the same for every piece.
+const NSET = [...new Set([Dp, St, Lp, Lm, Hl, Mi, Wd, Ir, Bz, Fs, Mb, Wt, Po, Ea, Vg, Fc, Dt, Bn, Gb, Rb, Ru, Bt, Fb].flat())], NL = new Map();
+export function grade(c, k = 0.5, knee = 48) { if (!(c >>> 24)) return c; const w = WH.get(c); if (w && (w[0] === Fl || w[0] === Cp)) return c; const key = c + ':' + k + ':' + knee; let r = NL.get(key); if (r !== undefined) return r;
+  const l = L(c), tl = l < knee ? l : knee + (l - knee) * k, cr = (c & 255) - l, cb = ((c >> 16) & 255) - l; let bd = 1e9; r = c;
+  for (const q of NSET) { const ql = L(q), dd = 3 * (ql - tl) ** 2 + ((q & 255) - ql - cr * 0.85) ** 2 + (((q >> 16) & 255) - ql - cb * 0.85) ** 2; if (dd < bd) { bd = dd; r = q; } }
+  NL.set(key, r); return r; }
+export function mk(Wd0, Hd0, fn, o = {}) { const T = new Cv(Wd0, Hd0); fn(T, Wd0, Hd0); if (o.grade !== false) for (let i = 0; i < T.d.length; i++) T.d[i] = grade(T.d[i], o.k ?? 0.5, o.knee ?? 48);
+  const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, OL);
+  let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
+  if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
+  return f.length ? { img: out, flames: f } : out; }
