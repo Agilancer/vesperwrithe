@@ -7,11 +7,11 @@ import { mk, slab, fillR, rc, idx, hash, course, board, endGrain, upright, nail,
 
 // which of the two middle patterns a middle tile takes (m is tile 1 of a run of five, a is tile 3)
 const alt = (t) => Math.floor(t / 2) % 2;
-// a clay weep-pipe's mouth, 4 x 4 at (x, y): a fired ring, lit on its right, a black throat
+// a clay weep-pipe's mouth, 6 x 5 at (x, y): a fired ring standing a hair proud, lit on its top and right, a black throat
 function weep(img, x, y) {
-  const R = DT;
-  [[1, 0, 3.4], [2, 0, 4], [0, 1, 2], [3, 1, 3.8], [0, 2, 1.6], [3, 2, 3.4], [1, 3, 2], [2, 3, 2.6]].forEach(([i, j, t]) => img.px(x + i, y + j, idx(R, t)));
-  rc(img, x + 1, y + 1, 2, 2, EA[0]); img.px(x + 2, y + 1, EA[1]);
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) { if ((i === 0 || i === 5) && (j === 0 || j === 4)) continue;
+    const ring = i === 0 || i === 5 || j === 0 || j === 4; img.px(x + i, y + j, ring ? idx(DT, 2.6 + (j === 0 ? 1.2 : 0) + (i === 5 ? 1 : 0) - (i === 0 ? 0.8 : 0) - (j === 4 ? 0.8 : 0)) : EA[0]); }
+  img.px(x + 3, y + 1, EA[1]); img.px(x + 4, y + 1, EA[1]); img.px(x + 1, y + 3, idx(DT, 1.2));
 }
 
 export const ITEMS = [
@@ -23,8 +23,8 @@ export const ITEMS = [
                 1: [[[6, 13], [2, 10], [5, 12]], [[-0.3, 0.3], [0.4, -0.2], [0, -0.4]], [ST, null, null]],
                 c: [[[2, 12], [5, 11], [3, 9]], [[0.2, 0], [-0.2, 0.3], [0.3, -0.3]], [null, null, ST]] };
     T((x0, role, t) => { const p = role === 'm' ? P[alt(t)] : P.c, west = role === 'w' || role === 's', east = role === 'e' || role === 's';
-      [[6, 5], [11, 6], [17, 5]].forEach(([y, h], c) => course(img, x0, y, h, p[0][c], { R: LS, b: 3.2, tones: p[1][c], Rs: p[2][c] && [p[2][c], null, p[2][c]], west, east, MR: EA, m: 1 }));
-      if (role === 'c' || role === 's') { weep(img, x0 + 6, 12); run(img, x0 + 8, 16, 6, 4, MADDER, 3); for (const [i, j] of [[5, 15], [10, 15], [10, 14]]) step(img, LS, x0 + i, j, 1); }
+      [[6, 5], [11, 6], [17, 5]].forEach(([y, h], c) => course(img, x0, y, h, p[0][c], { R: LS, b: 3.2, tones: p[1][c], Rs: p[2][c] && [p[2][c], null, p[2][c]], west, east, MR: EA, m: 1, rough: true, seed: c * 3 + (role === 'm' ? alt(t) : 2) }));
+      if (role === 'c' || role === 's') { run(img, x0 + 8, 15, 7, 6, MADDER, 3); weep(img, x0 + 5, 11); }
       if (role === 'm' && alt(t) === 1) run(img, x0 + 9, 6, 10, 5, WELD, 7);          // an old run from the terrace above, faded
       if (role === 'w') run(img, x0 + 4, 6, 7, 3, WOAD, 5);
     });
@@ -37,11 +37,11 @@ export const ITEMS = [
       const cuts = role === 'm' ? (alt(t) ? [3] : [11]) : role === 'c' ? [7] : role === 'w' ? [9] : role === 'e' ? [5] : [];
       course(img, x0, 7, 11, cuts, { R: ST, b: 3, tones: [0.3, -0.3], west, east, MR: DT, m: 1, top: 0.5, foot: -0.6 });
       // lime along the lip: short pale crusts, in clusters, never on the walking row
-      for (const [i, w] of role === 'c' ? [[2, 4], [11, 3]] : role === 'm' ? (alt(t) ? [[6, 5]] : [[1, 3], [10, 4]]) : [[4, 4]]) for (let k = 0; k < w; k++) { img.px(x0 + i + k, 6, idx(LM, k === w - 1 ? 2 : 1.4)); if (k > 0 && k < w - 1) img.px(x0 + i + k, 5, idx(LM, 2.4)); }
+      for (const [i, w] of role === 'c' ? [[2, 4], [11, 3]] : role === 'm' ? (alt(t) ? [[6, 5]] : [[1, 3], [10, 4]]) : [[4, 4]]) for (let k = 0; k < w; k++) img.px(x0 + i + k, 6, idx(LM, k === w - 1 ? 1.8 : 1.2));
       if (role === 'c' || role === 's') { rc(img, x0 + 5, 2, 6, 1, (i) => idx(IR, i === 5 ? 3.6 : 2.6)); rc(img, x0 + 5, 3, 1, 2, idx(IR, 1.6)); rc(img, x0 + 10, 3, 1, 2, idx(IR, 3)); }
     });
     // the tide rings: level, the liquor's own dark line, and the stone soaked a step darker under the lower one
-    for (let x = 0; x < W; x++) { soak(img, x, 10, LIQUOR, -1); soak(img, x, 11, LIQUOR, 0); soak(img, x, 14, LIQUOR, -1); for (let y = 15; y < 17; y++) step(img, ST, x, y, -1); }
+    for (let x = 0; x < W; x++) { soak(img, x, 10, LIQUOR, 0); for (let y = 13; y < 17; y++) step(img, ST, x, y, -1); soak(img, x, 13, LIQUOR, 0); }
   }),
   // 3. a landing of the Steps: one thick lampstone flag, its nosing worn, on a bed course; under the ends and the middle a stepped
   //    corbel of three stones, each a little narrower and a step deeper in shadow than the one above

@@ -59,15 +59,25 @@ const hideHorse = () => mk(50, 33, (img) => {
   for (const [xt, xb] of [[8, 3], [11, 14], [38, 35], [41, 46]]) pole(img, xt, 6, xb, 32, WD, 2, 3);
   beam(img, 13, 24, 24, 2, WD, 1, { seed: 5 });
   shape(img, (s) => s.rect(2, 2, 46, 5, 1), { 1: cH(WD, 2) }); for (const x of [2, 47]) for (let y = 3; y < 6; y++) img.px(x, y, WD[x === 2 ? 1 : 3]); for (let y = 3; y < 6; y++) img.px(47, y, WD[4]);
-  // a whole tanned hide thrown over it: backbone on the ridge, a long forelimb hanging at the left and a hindlimb at the right
-  // nearly to the floor, the belly edge curving up between them, the flank in long folds, the tail down the right
-  shape(img, (s) => s.poly([[9, 2], [25, 1], [40, 2], [42, 8], [44, 16], [46, 25], [47, 31], [43, 31], [41, 26], [38, 20], [33, 18], [25, 17], [17, 18], [12, 21], [9, 27], [7, 31], [3, 31], [4, 24], [6, 14], [7, 7]], 1), { 1: bx(FC, 2, { hi: 1 }) });
-  for (const [fx, top, bot, ph] of [[10, 5, 26, 0], [16, 4, 17, 1.5], [22, 3, 16, 3], [28, 3, 16, 1], [34, 4, 17, 2.2], [40, 6, 26, 0.5]]) for (let y = top; y < bot; y++) { const X = fx + Math.round(Math.sin((y - top) * 0.25 + ph) * 1.1 + (y - top) * (fx < 24 ? -0.12 : fx > 26 ? 0.12 : 0)); if (img.get(X, y) === FC[2]) { img.px(X, y, FC[1]); if (img.get(X + 1, y) === FC[2]) img.px(X + 1, y, FC[3]); } }
-  for (let x = 9; x < 41; x++) img.px(x, 2, FC[x > 30 ? 4 : 3]); for (let x = 11; x < 39; x++) if (x % 9 < 6) img.px(x, 3, FC[1]);
-  // the curled edge showing the paler flesh side: along the belly and the hoof ends of the limbs
-  for (let x = 12; x < 39; x++) { let y = 31; while (y > 0 && !img.a(x, y)) y--; if (y > 14 && img.a(x, y)) img.px(x, y, FC[3]); }
-  for (const [x0, x1] of [[3, 8], [43, 48]]) for (let x = x0; x < x1; x++) img.px(x, 31, FC[3]);
-  for (let j = 0; j < 15; j++) img.px(42 + (j > 9 ? 1 : 0), 3 + j, FC[1]); img.px(43, 18, DT[2]); img.px(43, 19, DT[2]); img.px(44, 20, DT[1]);
+  // a whole tanned hide thrown over it, russet grain side out: the backbone along the ridge, the neck end hanging past the pole at
+  // the left, a narrow forelimb and hindlimb hanging nearly to the floor, the belly edge curving up between them, curling to show
+  // the paler flesh side; a few soft folds, the tail down the right
+  shape(img, (s) => s.poly([[8, 2], [25, 1], [41, 2], [42, 7], [43, 13], [44, 18], [46, 23], [47, 28], [46, 31], [43, 31], [42, 26], [40, 22], [36, 19], [30, 17], [22, 17], [16, 19], [13, 21], [11, 25], [9, 31], [6, 31], [5, 27], [6, 20], [6, 12], [5, 7], [6, 4]], 1), { 1: bx(RG, 2, { hi: 1, rt: 1 }) });
+  // lit where it rounds over the ridge, darkening down the flank
+  for (let y = 3; y < 7; y++) for (let x = 6; x < 44; x++) if (img.get(x, y) === RG[2]) img.px(x, y, RG[y < 5 && x > 14 ? 4 : 3]);
+  for (let y = 22; y < 32; y++) for (let x = 0; x < 50; x++) if (img.get(x, y) === RG[2]) img.px(x, y, RG[1]);
+  // soft folds: a dark trough with a lit ridge on its right, running down into the limbs
+  for (const [x0, y0, x1, y1] of [[12, 5, 8, 26], [20, 6, 19, 16], [31, 6, 33, 17], [38, 6, 44, 27]]) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let t = 0; t <= n; t++) { const u = t / n, x = Math.round(x0 + (x1 - x0) * u + Math.sin(u * Math.PI) * (x1 < x0 ? -1 : 1)), y = Math.round(y0 + (y1 - y0) * u);
+      if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), 1)); if (img.a(x + 1, y)) img.px(x + 1, y, up(img.get(x + 1, y), 1)); } }
+  // the backbone: a darker line of the thicker hide along the ridge
+  for (let x = 9; x < 41; x++) if (x % 8 < 6) img.px(x, 2, RG[x > 30 ? 2 : 1]);
+  // the curled edge showing the paler flesh side, along the belly and the ends of the limbs
+  for (let x = 12; x < 42; x++) { let y = 31; while (y > 0 && !img.a(x, y)) y--; if (y > 14 && img.a(x, y)) { img.px(x, y, FC[3]); if (x % 7 === 0) img.px(x, y - 1, FC[2]); } }
+  for (const [x0, x1] of [[6, 9], [43, 47]]) for (let x = x0; x < x1; x++) img.px(x, 31, FC[3]);
+  for (let y = 4; y < 9; y++) img.px(5 + (y > 6 ? 1 : 0), y, FC[2]);
+  // the tail
+  for (let j = 0; j < 15; j++) img.px(42 + (j > 9 ? 1 : 0), 3 + j, RG[0]); img.px(43, 18, DT[2]); img.px(43, 19, DT[2]); img.px(44, 20, DT[1]);
   return []; });
 
 // ---------------------------------------------------------------- sf_knife_rack

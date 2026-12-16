@@ -27,8 +27,8 @@ function loft(S, x0, w, top, H, v, o = {}) { S.rect(x0, top, x0 + w, H, v); cons
 // louvres let into a loft's flat mask: per 4 rows a lit slat edge, the slat, its shadow; posts every `p`; a few slats gone
 function louv(T, z, sd) { const [x0, y0, x1, y1, p, per] = z, base = Dp[1];
   for (let y = y0; y < y1; y++) { const r = (y - y0) % per, n = Math.floor((y - y0) / per); for (let x = x0; x < x1; x++) { if (T.get(x, y) !== base || (x - x0) % p < 2) continue;
-    if (per === 2) { T.px(x, y, r ? Dp[0] : Dp[2]); continue; } const gone = hash(n, Math.floor((x - x0) / 5), sd) < 0.06;
-    if (gone && r < 3) T.px(x, y, Dp[0]); else if (r === 0) T.px(x, y, Dp[2]); else if (r === 3) T.px(x, y, Dp[0]); } } }
+    if (per === 2) { T.px(x, y, r ? Dp[0] : Dp[2]); continue; } const gone = hash(n, Math.floor((x - x0) / 6), sd) < 0.035;
+    if (gone && r > 0 && r < 3) T.px(x, y, Dp[0]); else if (r === 0) T.px(x, y, Dp[2]); else if (r === 3) T.px(x, y, Dp[0]); } } }
 
 // 13: louvred lofts against the sky, long sides with ridge ventilators and hoist beams, gables, square stacks, a near band of roofs
 const silLofts = silStrip(192, (S, T, H) => { S.louv = [];
@@ -47,30 +47,44 @@ const silLofts = silStrip(192, (S, T, H) => { S.louv = [];
   slit(S, 64, 160, 3, 4); slit(S, 430, 158, 3, 4);
   return (T) => { let i = 0; for (const z of S.louv) louv(T, z, 3 + i++); }; });
 
-// 14: the terraces climbing the hill to the castle on its crag: stepped retaining walls, a flight against each, houses on every platform
+// a terraced hillside cut into `hill`: platforms at the levels `lv`, each retaining wall faced to us (value vw) from its coping down,
+// houses (value vh) packed along every platform; returns each column's top platform (or -1 where the hill is uncut)
+function terraced(S, hill, lv, sd, o = {}) { const vw = o.vw ?? 2, vh = o.vh ?? 1, k0 = new Int8Array(W).fill(-1);
+  for (let x = 0; x < W; x++) { const k = lv.findIndex((l) => l > hill(x) + (o.inset ?? 3)); if (k < 0) continue; k0[x] = k; S.rect(x, lv[k], x + 1, S.h, vw); }
+  const up = (k, x) => { const q = k0[((x % W) + W) % W]; return q >= 0 && q <= k; };
+  for (let k = 0; k < lv.length; k++) for (let i = 0, x = Math.round(hash(k, 0, sd) * 12); x < W; i++) { const w = 8 + Math.round(hash(k, i, sd + 1) * (o.wv ?? 10)), h = 6 + Math.round(hash(k, i, sd + 2) * (o.hv ?? 7)), y = lv[k];
+    if (up(k, x) && up(k, x + w) && hash(k, i, sd + 3) < (o.dens ?? 0.75) && !(o.keep && o.keep(x, w, k))) { S.rect(x, y - h, x + w, y, vh); const r = hash(k, i, sd + 5);
+      if (r < 0.5) S.poly([[x - 1, y - h + 1], [x + w / 2, y - h - Math.round(w * 0.4)], [x + w + 1, y - h + 1]], vh); else if (r < 0.85) S.rect(x - 1, y - h - 2, x + w + 1, y - h, vh); else S.rect(x + 1, y - h - 4, x + w - 1, y - h, vh);
+      if (hash(k, i, sd + 6) < 0.3) S.rect(x + w - 4, y - h - 6, x + w - 1, y - h + 1, vh); if (hash(k, i, sd + 7) < (o.lit ?? 0.06)) slit(S, x + 3, y - h + 3, 2, 3); }
+    x += w + 1 + Math.round(hash(k, i, sd + 4) * (o.gap ?? 8)); }
+  return k0; }
+// a flight as a ribbon of steps across a wall face, from (xa, ya) up to (xb, yb): every tread lit, the stringer under it
+function ribbon(S, xa, ya, xb, yb, v, rise = 3, th = 4) { const n = Math.max(1, Math.round((ya - yb) / rise)), go = (xb - xa) / n; for (let i = 0; i < n; i++) { const x0 = Math.round(xa + go * i), x1 = Math.round(xa + go * (i + 1)), ty = Math.round(ya - (ya - yb) * (i + 1) / n); S.rect(Math.min(x0, x1), ty, Math.max(x0, x1) + (i === n - 1 ? 0 : 1), ty + th, v); } }
+// copings drawn across the wall faces (a lit top, its shadow under), and here and there a weep-hole's dye run down the face
+function copings(T, k0, lv, base, top, sd, weeps = true) { const D = [Cp[0], Gl[0], Po[1], Rb[0]];
+  for (let x = 0; x < W; x++) { if (k0[x] < 0) continue; for (let k = k0[x] + 1; k < lv.length; k++) { const y = lv[k]; if (T.get(x, y) === base) T.px(x, y, top); if (T.get(x, y + 1) === base) T.px(x, y + 1, Dp[0]);
+    if (weeps && hash(x >> 1, k, sd) < 0.035) { const c = D[Math.floor(hash(x, k, sd + 1) * 4)], l = 4 + Math.round(hash(x, k, sd + 2) * 8); for (let j = 3; j < 3 + l; j++) if (T.get(x, y + j) === base) T.px(x, y + j, c); } } } }
+
+// 14: the terraces climbing the hill to the castle on its crag: walls faced to us with lit copings, houses packed along them, flights up the faces
 const silCastle = silStrip(240, (S, T, H) => { const cx = 352, dist = (x) => { let d = (((x - cx) % W) + W) % W; if (d > W / 2) d -= W; return d; };
-  const hill = (x) => { const d = dist(x); return 216 - 128 * Math.exp(-((d / 124) ** 2)) + (fb(x, 31) - 0.5) * 12; };
-  for (let x = 0; x < W; x++) { const d = dist(x); let t = hill(x) - 18 * Math.exp(-((d / 40) ** 2)); if (Math.abs(d) < 46) t = Math.min(t, 76 + (pn(x, 8, 33) - 0.5) * 8 + Math.abs(d) * 0.12); S.rect(x, Math.round(t), x + 1, H, 4); }
-  // the castle: curtain wall, round tower, keep with bartizans, the chapel spire, a square tower
-  const c = cx; S.rect(c - 44, 58, c + 44, 80, 4); for (let x = c - 44; x < c + 44; x += 6) S.rect(x, 54, x + 3, 58, 4);
-  S.rect(c - 52, 38, c - 37, 84, 4); S.poly([[c - 55, 39], [c - 44.5, 18], [c - 34, 39]], 4);
-  S.rect(c - 16, 22, c + 18, 80, 4); S.rect(c - 18, 20, c + 20, 24, 4); for (let x = c - 18; x < c + 20; x += 5) S.rect(x, 16, x + 3, 20, 4);
-  for (const bx of [c - 21, c + 17]) { S.rect(bx, 12, bx + 6, 26, 4); S.poly([[bx - 1, 13], [bx + 3, 2], [bx + 7, 13]], 4); }
-  S.rect(c + 22, 44, c + 40, 60, 4); S.poly([[c + 20, 45], [c + 31, 32], [c + 42, 45]], 4); S.poly([[c + 28.5, 38], [c + 31, 8], [c + 33.5, 38]], 4);
-  S.rect(c + 42, 36, c + 54, 82, 4); for (let x = c + 42; x < c + 54; x += 4) S.rect(x, 32, x + 2, 36, 4);
+  const hill = (x) => { const d = dist(x); return 222 - 136 * Math.exp(-((d / (d < 0 ? 150 : 104)) ** 2)) + (fb(x, 31) - 0.5) * 12; };
+  for (let x = 0; x < W; x++) S.rect(x, 176 - Math.round(fb(x, 37) * 34), x + 1, H, 4);
+  for (let x = 0; x < W; x++) { const d = dist(x); let t = hill(x); if (Math.abs(d) < 48) t = Math.min(t, 78 + (pn(x, 8, 33) - 0.5) * 8 + Math.abs(d) * 0.14); S.rect(x, Math.round(t), x + 1, H, 2); }
+  const c = cx; S.rect(c - 44, 58, c + 44, 82, 2); for (let x = c - 44; x < c + 44; x += 6) S.rect(x, 54, x + 3, 58, 2);
+  S.rect(c - 52, 38, c - 37, 86, 2); S.poly([[c - 55, 39], [c - 44.5, 18], [c - 34, 39]], 2);
+  S.rect(c - 16, 22, c + 18, 80, 2); S.rect(c - 18, 20, c + 20, 24, 2); for (let x = c - 18; x < c + 20; x += 5) S.rect(x, 16, x + 3, 20, 2);
+  for (const bx of [c - 21, c + 17]) { S.rect(bx, 12, bx + 6, 26, 2); S.poly([[bx - 1, 13], [bx + 3, 2], [bx + 7, 13]], 2); }
+  S.rect(c + 22, 44, c + 40, 62, 2); S.poly([[c + 20, 45], [c + 31, 32], [c + 42, 45]], 2); S.poly([[c + 28.5, 38], [c + 31, 8], [c + 33.5, 38]], 2);
+  S.rect(c + 42, 36, c + 54, 84, 2); for (let x = c + 42; x < c + 54; x += 4) S.rect(x, 32, x + 2, 36, 2);
   slit(S, c - 2, 34, 2, 5); slit(S, c + 8, 48, 2, 4); slit(S, c - 46, 50, 2, 4);
-  // terraces (value 2): the smooth hill cut into platforms, each retaining wall faced downhill
-  const lv = [108, 126, 144, 162, 180, 198, 216], top2 = new Int16Array(W);
-  for (let x = 0; x < W; x++) { const h = hill(x) + 10; top2[x] = lv.find((l) => l >= h) ?? H; if (top2[x] < H) S.rect(x, top2[x], x + 1, H, 2); }
-  // houses on each platform run, a flight up each wall
-  let run = 0;
-  for (let x = 1; x <= W; x++) { const a = top2[x - 1], b = top2[x % W];
-    if (a !== b) { const len = x - run;
-      for (let hx = run + 6, i = 0; hx + 12 < x - 18; i++) { const w = 9 + Math.round(hash(run, i, 61) * 12), h = 7 + Math.round(hash(run, i, 62) * 7); if (a < H) { S.rect(hx, a - h, hx + w, a, 2); if (hash(run, i, 63) < 0.55) S.poly([[hx - 1, a - h + 1], [hx + w / 2, a - h - Math.round(w * 0.4)], [hx + w + 1, a - h + 1]], 2); else S.rect(hx - 1, a - h - 2, hx + w + 1, a - h, 2); if (hash(run, i, 64) < 0.12) slit(S, hx + 3, a - h + 3, 2, 3); } hx += w + 4 + Math.round(hash(run, i, 65) * 10); }
-      if (a < H && b < H && len > 4) { if (b < a) S.steps(x - 16, a, x, b, 3, a, 1); else S.steps(x + 16, b, x, a, 3, b, 1); }
-      run = x; } }
-  roofs(S, 1, 206, 12, H, 13, { wmin: 18, wmax: 44, stacks: 0.35 });
-  roofs(S, 3, 226, 6, H, 15, { wmin: 22, wmax: 50, stacks: 0.2, gaps: 0.1 }); });
+  // the town on the slopes below the crag; the castle road climbing the faces to the gate
+  const lv = [104, 120, 138, 154, 170, 188, 204, 220], fl = [];
+  for (const [x, sg, k1] of [[248, 1, 1], [452, -1, 2], [150, 1, 4]]) { let sx = x, s = sg; for (let k = lv.length - 2; k > k1; k--) { const ex = sx + s * Math.round((lv[k] - lv[k - 1]) * 1.2); fl.push([sx, lv[k], ex, lv[k - 1]]); sx = ex + s * 2; s = -s; } }
+  const keep = (x, w, k) => fl.some(([a, , b]) => x + w > Math.min(a, b) - 2 && x < Math.max(a, b) + 2);
+  const k0 = terraced(S, (x) => hill(x) + 10, lv, 61, { vw: 1, vh: 3, keep, lit: 0.05 });
+  for (const [xa, ya, xb, yb] of fl) if (k0[((xa % W) + W) % W] >= 0 && k0[((xb % W) + W) % W] >= 0 && k0[((xb % W) + W) % W] <= lv.indexOf(yb)) ribbon(S, xa, ya, xb, yb, 3);
+  roofs(S, 3, 226, 6, H, 15, { wmin: 22, wmax: 50, stacks: 0.2, gaps: 0.1 });
+  return (T) => copings(T, k0, lv, Dp[1], Dp[2], 7); });
 
 // skeins dyed dark in the silhouette: madder, woad, weld, murrey or undyed by batch
 const HANK = [Cp[0], Gl[0], Rb[0], Po[1], null];
@@ -79,7 +93,7 @@ function hank(S, x, y, len, v) { S.rect(x, y - 1, x + 4, y + 2, v); for (let j =
 function sframe(S, x0, x1, y, tiers, H, v, sd) { S.rect(x0, y - 3, x0 + 2, H, v); S.rect(x1 - 2, y - 3, x1, H, v); S.rect(x0 - 1, y - 4, x0 + 3, y - 2, v); S.rect(x1 - 3, y - 4, x1 + 1, y - 2, v);
   for (let t = 0; t < tiers; t++) { const py = y + t * 26, dye = Math.floor(hash(x0, t, sd) * HANK.length), len = 12 + Math.round(hash(x0, t + 7, sd) * 8);
     S.rect(x0 - 3, py, x1 + 3, py + 2, v); S.seg(x0 + 2, py + 9, x0 + 8, py + 2, 1, v); S.seg(x1 - 3, py + 9, x1 - 9, py + 2, 1, v);
-    for (let x = x0 + 5; x + 4 < x1 - 3; x += 6) { const l = len + Math.round((hash(x, t, sd) - 0.5) * 3); hank(S, x, py + 1, l, v); S.hk.push([x, py + 2, l, HANK[dye]]); } } }
+    for (let x = x0 + 5; x + 4 < x1 - 3; x += 6) { if (hash(x, t + 3, sd) < 0.12) continue; const l = len + Math.round((hash(x, t, sd) - 0.5) * 3); hank(S, x, py + 1, l, v); S.hk.push([x, py + 2, l, HANK[dye]]); } } }
 
 // 15: skein frames over the rooftops, hanks hung in batches (their dye just showing in the dark), a line strung across the lane
 const silSkeins = silStrip(176, (S, T, H) => { S.hk = [];
@@ -142,17 +156,16 @@ const silSteam = silStrip(208, (S, T, H) => { S.st = [];
     bank(T, 150, 330, 34, 3); bank(T, 360, 500, 26, 5, 2.0); bank(T, 30, 96, 30, 7, 1.9);
     S.st.forEach(([x, w, top], i) => steam(T, x + w / 2, top - 4, top - 36, { seed: 11 + i, drift: -0.45, r0: 3, r1: 10, base: 2.5, step: 6 })); }; });
 
-// 18: a far hillside of stairs zig-zagging up between terrace walls, houses along every wall, nearer roofs at its foot
-const silStairhill = silStrip(224, (S, T, H) => { const hill = (x) => 46 + fb(x, 51) * 62, lv = [84, 106, 128, 150, 172, 194];
-  for (let x = 0; x < W; x++) S.rect(x, Math.round(hill(x)), x + 1, H, 4);
-  const on = (k, x) => hill(x) < lv[k] - 8 && pn(x, 64, 80 + k) > 0.36;
-  lv.forEach((y, k) => { for (let x = 0; x < W; x++) if (on(k, x)) S.rect(x, y - 3, x + 1, y + 2, 2);
-    for (let i = 0, x = Math.round(hash(k, 0, 81) * 20); x < W; i++) { const w = 8 + Math.round(hash(k, i, 82) * 12), h = 6 + Math.round(hash(k, i, 83) * 6); if (on(k, x) && on(k, x + w) && hash(k, i, 84) < 0.7) { S.rect(x, y - 3 - h, x + w, y - 3, 2); if (hash(k, i, 85) < 0.5) S.poly([[x - 1, y - 2 - h], [x + w / 2, y - 3 - h - Math.round(w * 0.38)], [x + w + 1, y - 2 - h]], 2); else S.rect(x - 1, y - 5 - h, x + w + 1, y - 3 - h, 2); if (hash(k, i, 86) < 0.1) slit(S, x + 3, y - h, 2, 3); } x += w + 3 + Math.round(hash(k, i, 87) * 16); } });
-  for (const [x, dir] of [[58, 1], [212, -1], [338, 1], [452, -1]]) { let sx = x, sg = dir; for (let k = lv.length - 1; k > 0; k--) { if (hill(sx) > lv[k - 1] - 10) break; const ex = sx + sg * 20;
-    for (let xx = Math.min(sx, ex) - 6; xx < Math.max(sx, ex) + 6; xx++) { S.rect(xx, lv[k] - 3, xx + 1, lv[k] + 2, 2); S.rect(xx, lv[k - 1] - 3, xx + 1, lv[k - 1] + 2, 2); }
-    S.steps(sx, lv[k] - 3, ex, lv[k - 1] - 3, 3, lv[k] - 3, 1); sx = ex + sg * 3; sg = -sg; } }
-  roofs(S, 1, 196, 10, H, 91, { wmin: 18, wmax: 46, stacks: 0.35 });
-  roofs(S, 3, 212, 6, H, 93, { wmin: 22, wmax: 50, stacks: 0.2, gaps: 0.1 }); });
+// 18: a far hillside of terrace walls faced to us, flights zig-zagging up across their faces, houses along every coping, nearer roofs at its foot
+const silStairhill = silStrip(224, (S, T, H) => { const hill = (x) => 112 - 130 * (fb(x, 51) - 0.3), lv = [70, 90, 110, 130, 150, 170, 190];
+  for (let x = 0; x < W; x++) S.rect(x, Math.round(Math.max(24, hill(x))), x + 1, H, 4);
+  const fl = [];
+  for (const [x, sg] of [[40, 1], [176, -1], [300, 1], [430, -1]]) { let sx = x, s = sg; for (let k = lv.length - 1; k > 0; k--) { if (hill(sx) > lv[k - 1] - 8 || hill(sx + s * 26) > lv[k - 1] - 8) break; const ex = sx + s * 24; fl.push([sx, lv[k], ex, lv[k - 1]]); sx = ex + s * 3; s = -s; } }
+  const keep = (x, w, k) => fl.some(([a, ya, b, yb]) => (ya === lv[k] || yb === lv[k]) && x + w > Math.min(a, b) - 3 && x < Math.max(a, b) + 3);
+  const k0 = terraced(S, hill, lv, 81, { vw: 2, vh: 1, keep, dens: 0.6, gap: 12, lit: 0.04 });
+  for (const [xa, ya, xb, yb] of fl) ribbon(S, xa, ya, xb, yb, 1);
+  roofs(S, 3, 206, 8, H, 93, { wmin: 20, wmax: 50, stacks: 0.3, gaps: 0.15 });
+  return (T) => copings(T, k0, lv, Dp[2], Dp[3], 9); });
 
 export const ITEMS = [
   { k: 'par_sil_lofts', title: 'Silhouette: louvred drying lofts against the sky, ridge ventilators, hoist beams out of the gable ends, square stacks', paint: silLofts },
@@ -160,5 +173,5 @@ export const ITEMS = [
   { k: 'par_sil_skeins', title: 'Silhouette: skein frames over the rooftops, twisted hanks hung in batches, their dyes just showing in the dark', paint: silSkeins },
   { k: 'par_sil_lanterns', title: "Silhouette: the Lantern Watch's galleried towers over the roofs, each lantern room a dim warm cage, great lanterns on crooks", paint: silLanterns },
   { k: 'par_sil_steam', title: 'Silhouette: boiler houses and square stacks, plumes rising into rolling banks of steam', paint: silSteam },
-  { k: 'par_sil_stairhill', title: 'Silhouette: a far hillside of stairs zig-zagging up between terrace walls, houses along every wall', paint: silStairhill },
+  { k: 'par_sil_stairhill', title: 'Silhouette: a far hillside of terrace walls faced to us, flights zig-zagging up across their faces, houses along every coping', paint: silStairhill },
 ];

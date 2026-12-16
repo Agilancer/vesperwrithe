@@ -39,11 +39,17 @@ export function stormHead(T, cx, base, h, w, c = {}) { const sd = c.seed ?? 1, p
     for (let k = 0; k < n; k++) puffs.push({ cx: cx + (k - (n - 1) / 2) * r * 0.9 + (hash(i, k + 2, sd) - 0.5) * r * 0.8 + q * q * (c.shear ?? 0), cy: y, r: r * (0.75 + hash(i, k + 5, sd) * 0.4), z: q + hash(i, k, sd) * 0.2 }); }
   if (c.anvil !== false) { const aw = w * (c.aw ?? 1.6), ax = cx + (c.shear ?? 0) - aw * 0.5 + w * 0.1, ay = base - h + w * 0.12; shelf(T, ax, ax + aw, ay + w * 0.06, w * 0.16, { ...c, seed: sd + 3, taper: 0.7 }); }
   puffsDraw(T, puffs, { ...c, y: base }); }
-export function puffsDraw(T, puffs, c) { const base = c.base ?? 1.2, R = c.R ?? Cd, yMax = c.y ?? 1e9; puffs.sort((a, b) => a.z - b.z);
-  for (const p of puffs) for (let y = Math.floor(p.cy - p.r); y <= Math.min(yMax - 1, p.cy + p.r); y++) for (let dx = -Math.ceil(p.r); dx <= Math.ceil(p.r); dx++) { const dy = y + 0.5 - p.cy, d2 = dx * dx + dy * dy; if (d2 > p.r * p.r) continue;
-    const d = Math.sqrt(d2) / p.r, l = d > 0 ? (dx * 0.62 - dy * 0.78) / (d * p.r) : 0, low = (y - (yMax - 6)) / 6, rw = Math.min(0.3, 3.2 / p.r);
-    let v = base + (l > 0.35 && d > 1 - rw ? 1.9 * (c.lit ?? 1) : l > 0.1 && d > 1 - rw * 2.2 ? 0.9 : l < -0.45 && d > 1 - rw * 1.6 ? -0.8 : 0) - (low > 0 ? 0.8 : 0);
-    T.px(p.cx + dx, y, at(R, v)); }
+export function puffsDraw(T, puffs, c) { const base = c.base ?? 1.2, R = c.R ?? Cd, yMax = c.y ?? 1e9, L = c.lit ?? 1; puffs.sort((a, b) => a.z - b.z); if (!puffs.length) return;
+  // the puffs into an id buffer first (the front one wins), then shaded as ONE mass: the strong moon rim only where the mass meets the sky toward the moon (upper right), a
+  // weaker rim where a front puff stands over one behind, a shadow under and left of each front puff, the mass's lower left edge dark: cauliflower, never a pile of beads
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of puffs) { x0 = Math.min(x0, Math.floor(p.cx - p.r)); x1 = Math.max(x1, Math.ceil(p.cx + p.r)); y0 = Math.min(y0, Math.floor(p.cy - p.r)); y1 = Math.max(y1, Math.ceil(p.cy + p.r)); }
+  y1 = Math.min(y1, yMax - 1); x0 -= 5; y0 -= 5; x1 += 5; y1 += 5; const w = x1 - x0 + 1, h = y1 - y0 + 1, id = new Int32Array(w * h).fill(-1);
+  puffs.forEach((p, k) => { for (let y = Math.floor(p.cy - p.r); y <= Math.min(yMax - 1, p.cy + p.r); y++) for (let dx = -Math.ceil(p.r); dx <= Math.ceil(p.r); dx++) { const dy = y + 0.5 - p.cy; if (dx * dx + dy * dy > p.r * p.r) continue; id[(y - y0) * w + (Math.round(p.cx) + dx - x0)] = k; } });
+  const I = (x, y) => (x < x0 || y < y0 || x > x1 || y > y1 ? -1 : id[(y - y0) * w + (x - x0)]), OFF = [[1, -1], [1, -2], [2, -2], [2, -3], [3, -4]], OFFD = [[-1, 1], [-1, 2], [-2, 2]];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = I(x, y); if (k < 0) continue; const r = puffs[k].r; let v = base + ((k * 7) % 5 === 0 ? 0.25 : 0), done = false;
+    for (let i = 0; i < OFF.length && !done; i++) { const j = I(x + OFF[i][0], y + OFF[i][1]); if (j < 0) { v += i < 2 ? 1.9 * L : i < 4 ? 0.9 * L : 0.4 * L; done = true; } else if (j < k && i < 2 && r > 6) { v += 0.8 * L; done = true; } else if (j > k && i < 3) { v -= 0.7; done = true; } }
+    if (!done) for (const [ox, oy] of OFFD) if (I(x + ox, y + oy) < 0) { v -= 0.8; break; }
+    if (y >= yMax - 6) v -= 0.8; T.px(x, y, at(R, v)); }
   if (c.under !== false && c.x0 !== undefined) for (let x = c.x0; x < c.x1; x++) for (let y = c.y; y < c.y + 2; y++) if (fb(x, (c.seed ?? 1) + 5) > 0.55) T.px(x, y, at(R, base - 0.8)); }
 // the crag in masses: each mass a buttress of columnar basalt { x0, x1, top(x) } laid back to front, its right third lit by the moon and its left side in shadow, the heads
 // of its prisms stepping in groups of two to four, a dark cleft between masses; o.t value, o.w prism widths

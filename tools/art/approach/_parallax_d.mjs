@@ -21,7 +21,7 @@ export const silVelscour = silStrip(256, (S, T, H) => { const cx = 250, yb = 228
 
 // 14: the lights of Phobos far below: rows of roofs in four depths, the city's towers and smoking stacks, mist lying between the rows, dim lit panes
 export const silPhobosLights = silStrip(176, (S, T, H) => { const panes = [], stacks = [];
-  const row = (yb0, v, w0, w1, h0, h1, sd, pP, amp) => { let x = -6, i = 0; while (x < W) { const w = w0 + Math.floor(hash(i, 1, sd) * (w1 - w0)), h = h0 + Math.floor(hash(i, 2, sd) * (h1 - h0)), yb = yb0 + Math.round(amp * (pn(x, 64, sd) - 0.5)), r = hash(i, 3, sd);
+  const row = (yb0, v, w0, w1, h0, h1, sd, pP, amp) => { let x = -6, i = 0; while (x < W) { const tall = hash(i, 10, sd) > 0.86, w = w0 + Math.floor(hash(i, 1, sd) * (w1 - w0)), h = Math.round((h0 + Math.floor(hash(i, 2, sd) * (h1 - h0))) * (tall ? 1.7 : 1)), yb = yb0 + Math.round(amp * (pn(x, 64, sd) - 0.5)), r = hash(i, 3, sd);
       house(S, x, yb, w, h, v, r > 0.7 ? 'steep' : r < 0.12 ? 'flat' : 'gable', (hx, ht) => { const n = Math.floor(hash(i, 4, sd) * 3); for (let k = 0; k < n; k++) if (hash(i, k + 5, sd) < pP) panes.push([hx + 2 + Math.floor(hash(i, k + 8, sd) * Math.max(1, w - 5)), ht + 2 + Math.floor(hash(i, k + 11, sd) * Math.max(1, h - 5)), v]); });
       if (hash(i, 6, sd) > 0.82) { const sx = x + Math.floor(w * 0.7), st = yb - h - 6 - Math.floor(hash(i, 7, sd) * 5); S.rect(sx, st, sx + (v === 4 ? 2 : 3), yb - h, v); stacks.push([sx, st, v]); }
       x += w + (hash(i, 9, sd) > 0.7 ? 2 : 0); i++; } };
@@ -31,10 +31,10 @@ export const silPhobosLights = silStrip(176, (S, T, H) => { const panes = [], st
   tower(70, 100, 5, 24, 'spire', 4); tower(206, 122, 8, 34, 'bel', 2); tower(318, 98, 6, 20, 'dome', 4); tower(402, 124, 6, 30, 'spire', 2); tower(150, 146, 10, 36, 'spire', 1); tower(470, 146, 12, 26, 'dome', 1);
   return (T2) => {
     // mist lying in the lanes between the rows: each row's foot lifted a dithered step or two (haze, value not blur)
-    for (const [y0, y1, k] of [[90, 104, 1.3], [112, 126, 1.2], [136, 150, 1], [160, 170, 0.7]]) for (let y = y0; y < y1; y++) { const q = (y - y0) / (y1 - y0); for (let x = 0; x < W; x++) { const c = T2.get(x, y); if (!(c >>> 24)) continue; const n = Math.floor(q * k * (0.6 + fb(x, 4, y >> 3) * 0.8) * 2 + bayer(x, y) * 0.9); if (n > 0) T2.px(x, y, lit(c, Math.min(2, n))); } }
+    for (const [y0, y1, k] of [[92, 104, 0.7], [114, 126, 0.6], [138, 150, 0.5], [162, 170, 0.35]]) for (let y = y0; y < y1; y++) { const q = (y - y0) / (y1 - y0); for (let x = 0; x < W; x++) { const c = T2.get(x, y); if (!(c >>> 24)) continue; const n = Math.floor(q * k * (0.6 + fb(x, 4, y >> 3) * 0.8) * 2 + bayer(x, y) * 0.9); if (n > 0) T2.px(x, y, lit(c, Math.min(2, n))); } }
     for (const [x, y, v] of panes) { const d = v === 4 ? 1 : v === 2 ? 1 : 0; T2.rect(x, y, 2, 2, Wd[2 - d]); if (v === 3 || v === 1) T2.px(x + 1, y, Wd[3]); }
     // smoke from the stacks: a ribbon rising and bent downwind (left), widening, a lit edge on its right; it thins out (steps away) as it rises
-    for (const [sx, st, v] of stacks) { const len = 18 + (sx % 9); for (let t = 0; t < len; t++) { const x = Math.round(sx + 1 - t * 0.35 - t * t * 0.03), y = st - 1 - t, w = 2 + Math.floor(t / 7); for (let j = 0; j < w; j++) T2.px(x + j, y, j === w - 1 ? St[2] : (v === 4 ? Dp[3] : Dp[2])); } } }; },
+    for (const [sx, st, v] of stacks) { const len = 9 + (sx % 5); for (let t = 0; t < len; t++) { const x = Math.round(sx + 1 - t * 0.6), y = st - 1 - t, w = 2 + (t > 5 ? 1 : 0); for (let j = 0; j < w; j++) T2.px(x + j, y, j === w - 1 && v !== 4 ? Dp[3] : Dp[2]); } } }; },
   { base4: Dp[3], rimT2: St[3], rimR2: Dp[3] });
 
 // 15: a ridge of wind-bent black thorn streaming downwind (left), a cairn and an empty gibbet on the crest, a far ridge behind and the near bank
@@ -52,7 +52,7 @@ export const silThornRidge = silStrip(200, (S, T, H) => { const crest = (x) => 1
 // 16: tall banner poles in a gale, long swallow-tailed streamers cracking out downwind (dull blood red, the horns on each), guy ropes to stone anchors on the parapet
 export const silBannerPoles = silStrip(224, (S, T, H) => { const yb = H - 22, cloth = [];
   // the far row: thin poles and short streamers, then the near ones
-  for (const [x, top, sd] of [[24, 96, 1], [112, 86, 2], [206, 100, 3], [300, 90, 4], [388, 94, 5], [476, 88, 6]]) { S.rect(x, top, x + 2, yb, 2); S.poly([[x - 1, top], [x + 1, top - 6], [x + 3, top]], 2); cloth.push([x, top + 3, 44 + sd * 3, 8, 2.2, sd, 3]); }
+  for (const [x, top, sd] of [[24, 96, 1], [112, 86, 2], [206, 100, 3], [300, 90, 4], [388, 94, 5], [476, 88, 6]]) { S.rect(x, top, x + 2, yb, 2); S.poly([[x - 1, top], [x + 1, top - 6], [x + 3, top]], 2); cloth.push([x, top + 3, 30 + sd * 3, 7, 3, sd, 3]); }
   for (const [x, top, len, sd] of [[70, 22, 132, 7], [250, 34, 118, 8], [420, 18, 140, 9]]) { S.rect(x, top, x + 4, yb, 1); S.rect(x - 1, top + 6, x + 5, top + 8, 1); S.poly([[x - 1, top], [x + 2, top - 10], [x + 5, top]], 1);
     for (const [gx, gy] of [[x - 52, yb], [x + 58, yb]]) { S.cat(x + 2, top + 8, gx, gy - 4, 6, 1, 1); S.rect(gx - 4, gy - 6, gx + 5, yb, 1); }   // the guys and their anchor stones
     S.rect(x + 1, top + 12, x + 4, top + 14, 1); cloth.push([x, top + 9, len, 17, 1.1, sd, 1]); cloth.push([x, top + 52, Math.round(len * 0.6), 11, 1.3, sd + 3, 1]); }
@@ -64,11 +64,11 @@ export const silBannerPoles = silStrip(224, (S, T, H) => { const yb = H - 22, cl
 export const silSwitchbacks = silStrip(240, (S, T, H) => { const coalsAt = [];
   const mtn = (x) => 40 + Math.round(Math.abs(wrapd(x, 300)) * 0.42 + 18 * pn(x, 32, 3) + 6 * pn(x, 8, 4)); for (let x = 0; x < W; x++) S.rect(x, mtn(x), x + 1, H, 4);
   const zig = (pts, w, v, pole) => { for (let i = 0; i + 1 < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; S.seg(x0, y0, x1, y1, w, v); if (i > 0) { coalsAt.push([x0, y0 - w]); if (pole) { S.rect(x0, y0 - 16, x0 + 2, y0, v); S.rect(x0 - 4, y0 - 15, x0, y0 - 11, v); } } } };
-  zig([[180, 196], [330, 166], [236, 140], [338, 116], [270, 94], [316, 74]], 3, 2, false); zig([[388, 200], [470, 176], [420, 154], [468, 136]], 3, 2, false);
+  zig([[180, 196], [330, 166], [236, 140], [338, 116], [270, 94], [316, 74]], 4, 2, true); zig([[388, 200], [470, 176], [420, 154], [468, 136]], 4, 2, true);
   const spur = (x) => 120 + Math.round(Math.max(0, Math.abs(wrapd(x, 96)) - 40) * 0.5 + 10 * pn(x, 32, 7)); for (let x = 0; x < W; x++) { const t = spur(x); if (t < H) S.rect(x, t, x + 1, H, 2); }
   zig([[-40, 222], [140, 196], [30, 172], [128, 150], [76, 132]], 5, 1, true);
   prisms(S, -20, W, (x) => H - 16 - Math.round(8 * pn(x, 64, 9)), 3, 10, { step: 4, wmin: 14, wmax: 24 });
-  return (T2) => { for (const [y0, y1, k] of [[150, 176, 1.4], [196, 222, 1.2], [104, 124, 0.9]]) for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T2.get(x, y); if (!(c >>> 24)) continue; const n = Math.floor(q * k * (0.6 + fb(x, 6, y >> 3) * 0.8) * 2 + bayer(x, y) * 0.9); if (n > 0) T2.px(x, y, lit(c, Math.min(2, n))); } }
+  return (T2) => { for (const [y0, y1, k] of [[152, 172, 0.7], [198, 218, 0.6], [106, 120, 0.45]]) for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T2.get(x, y); if (!(c >>> 24)) continue; const n = Math.floor(q * k * (0.6 + fb(x, 6, y >> 3) * 0.8) * 2 + bayer(x, y) * 0.9); if (n > 0) T2.px(x, y, lit(c, Math.min(2, n))); } }
     for (const [x, y] of coalsAt) coals(T2, x, y); }; }, { base4: Dp[3], rimT2: St[3], rimR2: Dp[3] });
 
 // 18: towering storm heads with moonlit rims rising from a flat sea of cloud (a sky layer for the open road): alpha above, the cloud sea opaque to the foot

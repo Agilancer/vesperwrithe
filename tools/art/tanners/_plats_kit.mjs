@@ -32,9 +32,10 @@ export function course(img, x0, y0, h, cuts, o = {}) {
     const edgeBlock = k < 0 || (nextCut === undefined && !o.east);
     const t0 = edgeBlock ? b : b + (tn[k] ?? 0), RR = (!edgeBlock && o.Rs && o.Rs[k]) || R;
     for (let j = 0; j < h; j++) { let c;
-      if (first && !(o.west && i === 0) && j < h - 1) c = idx(MR, m);
+      const start = starts.includes(i - 1) || (o.west && i === 0), corner = o.rough && (start || last) && (j === 0 || j === h - 2);
+      if ((first && !(o.west && i === 0) && j < h - 1) || corner) c = idx(MR, m + (corner && j === 0 ? 0.4 : 0));
       else if (j === h - 1) c = idx(MR, m - 0.2);
-      else { let t = t0 + (j === 0 ? top : j === h - 2 ? foot : 0) + (last ? 0.7 : 0) + (o.west && i === 0 ? -0.8 : 0) + (o.mark ? o.mark(i, j, k) : 0); c = idx(RR, t); }
+      else { let t = t0 + (j === 0 ? top : j === h - 2 ? foot : 0) + (last ? 0.7 : 0) + (o.west && i === 0 ? -0.8 : 0) + (o.mark ? o.mark(i, j, k) : 0) + (o.rough && j > 0 && j < h - 2 && hash((i + 1) >> 1, j >> 1, k * 7 + (o.seed || 0)) < 0.2 ? -0.5 : 0); c = idx(RR, t); }
       img.px(x0 + i, y0 + j, c); }
   }
 }
