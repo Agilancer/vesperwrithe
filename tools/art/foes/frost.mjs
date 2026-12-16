@@ -5,6 +5,7 @@ import { Pen, E, ENV, HERO, INK, WHITE, biped, quad, ikp, chain, wing, fr, cycle
   add, sub, vlerp, len, unit, perp, ray, loc, bez, down, bipedDeath, mid, band, lerp, clamp, bayer, S, Cc } from './_elements.mjs';
 import { bakePlatedAs, unplated } from './_plated.mjs';
 import { kind as glacialknight } from './_glacialknight.mjs';
+import { kind as astronomer } from './_astronomer.mjs';
 
 const RC = E.rimecloth, SN = E.snow, CR = E.crys, ST = E.star, WO = E.wolf, AU = E.aurora, MO = E.moth, AS = E.astro, GOLD = E.gold, WOOD = ENV.wood;
 const arcLen = (pts) => { let t = 0; for (let j = 0; j + 1 < pts.length; j++) t += len(sub(pts[j + 1], pts[j])); return t; };
@@ -405,4 +406,5 @@ export const KINDS = {
 // kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
 export const PLATE = {};
 PLATE.glacialknight = glacialknight();
+PLATE.astronomer = astronomer();
 export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('fr', PLATE, atlas, meta); return { atlas, meta }; }

@@ -3,6 +3,8 @@ import { Pen, E, ENV, HERO, GORE, INK, WHITE, VOID, biped, solveBiped, solveQuad
   add, sub, vlerp, len, unit, perp, ray, loc, dir, mid, band, lerp, clamp } from './_elements.mjs';
 import { bakePlatedAs, unplated } from './_plated.mjs';
 import { kind as barnacleknight } from './_barnacleknight.mjs';
+import { kind as bosun } from './_bosun.mjs';
+import { kind as tidepriest } from './_tidepriest.mjs';
 
 const G = E.gill, B = E.belly, FN = E.fin, EYE = E.lure[3], PUP = VOID;
 
@@ -209,8 +211,7 @@ function toadDraw(k, p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Drowned Bosun
-// A sailor the sea gave back: bloated blue-white, a knit cap, a striped jersey under a sodden coat, kelp in the
-// buttonholes. He hurls barbed harpoons in long arcs and draws another from the bundle on his back.
+// on the plate rig (tools/art/foes/_bosun.mjs, PLATE.bosun); only his thrown harpoon is baked here, below
 function harpoon(k, a, u, n0 = 7, n1 = 19, smear = false) {
   const n = perp(u), b = add(a, u, -n0), t = add(a, u, n1);
   k.shaft(b, t, WOOD, { w: 2, i: 3 });
@@ -220,31 +221,6 @@ function harpoon(k, a, u, n0 = 7, n1 = 19, smear = false) {
   return add(s, u, 6);
 }
 const ZOMBIE_ROPE = E.barn;
-function bosunHead(k, q, deg, p) {
-  const L = loc(q, deg), D = E.drown, W = E.wool, jaw = p.jaw ?? 8, J = loc(L(1, 2), deg + jaw);
-  k.poly([J(-2, -0.5), J(3.6, 0), J(3.2, 2.2), J(-1.5, 2)], D, { i: 3 });
-  k.ball(L(0.6, -1), 4.2, 4.4, D, { a: deg, i: 3, hi: true });
-  k.ball(L(3, 0.4), 1.8, 1.6, D, { i: 3 });                                            // swollen cheek and nose
-  k.poly([L(0.5, 1.6), L(4, 1.4), J(3.4, 0.2), J(0, 0.4)], E.ink, { i: 1, rim: false }); // the slack mouth
-  k.dot(L(2.2, -1.2), D[0], 2, 2); k.px(L(2.6, -1.2), D[4]);                            // a sunk eye, filmed white
-  k.ball(L(-0.4, -3.4), 4.6, 2.8, W, { a: deg, i: 2, hi: true, cut: (u, v) => v > 0.55 }); k.tube([L(-4.6, -2), L(4, -2.4)], [2, 2], W, { i: 3 });
-  k.dot(L(-4, -5.8), W[3], 2, 2);
-  kelpStrip(k, L(-3.5, -1.4), 7, 1.5, E.kelp, 1.6); kelpStrip(k, L(-1, -1.6), 4, -1, E.kelp, 1.4);
-}
-const BOSUN = {
-  d: { T: 17, UA: 9, FA: 8.5, TH: 11.5, SH: 11.5, ANK: 2.5, NK: 2.8, shD: 2.2, shN: -0.5, shF: 2 },
-  tw: [8.6, 8.2, 10.4], aw: [3.8, 3.2, 2.6], lw: [4.6, 3.8, 3],
-  R: { body: E.wool, arm: E.wool, leg: E.wool, skin: E.drown, hand: E.drown, foot: E.drown }, sep: E.wool[0],
-  torsoFn: (s, u, t) => (s > 0.28 ? ((u | 0) % 3 === 0 ? E.wool[1] : band(E.barn, t, 3)) : undefined),
-  back: (k, g, p) => { for (let j = 0; j < 3; j++) { const q = g.at(13, -5 + j * 1.4); k.shaft(add(q, g.u2, -11), add(add(q, g.u2, 11), g.f2, -2), WOOD, { w: 1.6, i: 2 }); k.px(add(add(q, g.u2, 11.5), g.f2, -2), IRON[4]); } k.tube([add(g.at(15, -4), [0, 0]), g.at(6, 4)], [1.6, 1.6], E.barn, { i: 2 }); },
-  lower: (k, g, p) => { const a = g.at(1, -3.5), sw = p.sw || 0; k.poly([g.at(3, -5), a, add(a, [-3 - sw, 12]), add(a, [1 - sw * 0.6, 12.5]), g.at(1, 1)], E.wool, { i: 2 }); for (let j = 0; j < 3; j++) k.px(add(a, [-2 - sw + j * 1.3, 12 + (j % 2)]), E.wool[1]); },
-  head: (k, g, p) => bosunHead(k, g.head, (p.ha || 0) + (p.lean || 0) * 0.4, p),
-  mid: (k, g, p) => { kelpStrip(k, g.at(13, 2), 6, 1, E.kelp, 1.6); k.tube([g.at(1.5, -4.3), g.at(1.5, 4.3)], [1.8, 1.8], E.barn, { i: 2 }); },
-  weaponBack: (k, g, p) => { if (!p.hp) return; const u = ray(p.wa ?? -60), t = harpoon(k, g.armN.hand, u, 8, 18); k.mark('fire', t); },
-  near: (k, g, p) => { if (p.smear) k.smear(p.smear, [1, 3, 4.4]); },
-};
-const bosBase = { hip: [0, 22], lean: 8, curl: 6, an: [14, 26], af: [-8, 18], hp: 1, wa: -64, fn: [3, 0, 0], ff: [-4, 0, 0], jaw: 8 };
-
 // ------------------------------------------------------------------------------------------------ Lamprey
 // A grey-violet length of gristle that humps along the floor like a caterpillar, rears up on itself and strikes
 // with the round sucking mouth, a ring of hooked teeth, seven gill holes in a row behind it.
@@ -364,32 +340,6 @@ function octoDraw(k, p) {
   k.part(() => { const s1 = Math.sin(ph * 6.28) * 10; tentacle(k, p.lash ? curl([3, -H + 6], p.lash, 8, 3.6, -20) : curl([3, -H + 6], 80 + s1, 8, 2.6, 60), 3.2, R, 2); tentacle(k, curl([-3, -H + 6], 100 - s1, 8, 2.6, -50), 3.2, R, 2); if (p.smear) k.smear(p.smear, [1, 3, 4]); }, { sep: R[0], sepAll: true });
 }
 
-// ------------------------------------------------------------------------------------------------ Tide Priest
-// A catfish-headed priest of the cistern in a robe hung with net and kelp, long barbels swinging, a staff of
-// driftwood crowned with a conch. He drives the staff into the stone and the water comes up under him.
-function priestHead(k, q, deg, p) {
-  const L = loc(q, deg), R = E.gill;
-  k.ball(L(0, -1), 4.6, 4, R, { a: deg, i: 2, hi: true }); k.poly([L(1, -3.6), L(7, -1.4), L(7, 1), L(1, 1.6)], R, { i: 2 });
-  k.line(L(2, 0.6), L(7, 0.4), R[0]); k.dot(L(3, -2.4), E.lure[3], 2, 1); k.px(L(3.5, -2.4), VOID);
-  const sw = p.sw || 0; k.tube([L(6, 0.8), L(8 - sw * 0.3, 5), L(7 - sw, 10)], [1.2, 1, 0.8], FN, { i: 3 }); k.tube([L(4, 1.2), L(4.5 - sw * 0.3, 6), L(3 - sw, 9)], [1.2, 1, 0.8], FN, { i: 2 });
-  k.ball(L(-1.5, -2.8), 5.6, 4.6, E.kelp, { a: deg, i: 2, hi: true, cut: (u, v) => u > 0.35 && v > -0.4 }); for (let j = 0; j < 4; j++) k.px(L(-4 + j * 2, -4 + (j % 2)), E.barn[2]);
-}
-function staff(k, h, wa, o = {}) { const u = ray(wa), n = perp(u), b = add(h, u, -(o.back ?? 18)), t = add(h, u, o.fwd ?? 14);
-  k.tube([b, vlerp(b, t, 0.5), t], [2.2, 2.4, 2.4], WOOD, { i: 3 });
-  // a crown of branching coral bound on with cord, a shell hanging off it
-  const c = add(t, u, 2); for (const [a, l, br] of [[0, 7, 18], [-28, 6, -20], [26, 6, 22]]) { const d = ray(wa + a), e = add(c, d, l); k.tube([add(t, u, -1), e], [2, 1.4], FN, { i: 3 }); k.tube([add(c, d, l * 0.5), add(add(c, d, l * 0.5), ray(wa + a + br * 2), 3)], [1.4, 1], FN, { i: 4 }); k.px(e, FN[5]); }
-  k.tube([add(t, u, -3), add(t, u, -1)], [3.2, 3.2], E.barn, { i: 2, flat: true });
-  k.line(add(t, n, 1.5), add(add(t, n, 1.5), [0, 4]), E.barn[2]); k.ball(add(add(t, n, 1.5), [0, 5.5]), 1.6, 1.4, E.barn, { i: 3 }); return add(c, u, 4); }
-const PRIEST = {
-  d: { T: 18, UA: 9, FA: 8.5, TH: 12, SH: 12, ANK: 2, NK: 2.5, shD: 2.5 },
-  tw: [10, 9, 11], aw: [4.4, 3.6, 2.4], lw: [5, 4, 3], legs: false,
-  R: { body: E.kelp, arm: E.kelp, fore: E.kelp, skin: E.gill, hand: E.gill }, sep: E.kelp[0],
-  torsoFn: (s, u, t, x, y) => ((x + y) % 5 === 0 && t > 0.3 ? E.barn[1] : undefined),
-  lower: (k, g, p) => { const sw = p.sw || 0, a = g.at(3, 0); k.poly([g.at(4, -5.2), g.at(4, 5.4), [a[0] + 9 + sw * 0.3, -0.5], [a[0] - 9 - sw, -0.5]], E.kelp, { i: 2, fn: (x, y, e) => ((x * 3 + y) % 7 === 0 ? E.barn[1] : e > 0 ? E.kelp[3] : e < 0 ? E.kelp[1] : ((x - y) % 6 === 0 ? E.kelp[1] : E.kelp[2])) }); for (let j = 0; j < 6; j++) kelpStrip(k, [a[0] - 8 + j * 3.2 - sw, -1.5], 2 + (j % 3), sw * 0.3, E.kelp, 1.6); },
-  head: (k, g, p) => priestHead(k, g.head, (p.ha || 0) + (p.lean || 0) * 0.4, p),
-  weaponBack: (k, g, p) => { const c = staff(k, g.armN.hand, p.wa ?? -80); k.mark('fire', c); if (p.glow) { k.glow(c, 6 + p.glow * 2, E.water[3], 0.6); k.ball(c, 1.6 + p.glow, 1.6 + p.glow, E.water, { i: 3, hi: true }); } },
-};
-const priBase = { hip: [0, 24], lean: 4, curl: 4, anT: [8, 20], wa: -84, af: [-10, 30], fn: [3, 0, 0], ff: [-3, 0, 0] };
 
 Object.assign(KINDS, {
   merrow: {
@@ -456,36 +406,9 @@ Object.assign(KINDS, {
       };
     },
   },
+  // painted on the plate rig (PLATE.bosun); his harpoon is the family's own missile and bakes here as it always has
   bosun: {
-    name: 'Drowned Bosun', cell: [112, 96, 48, 84], base: bosBase, draw: (k, p) => biped(k, BOSUN, p),
-    anims() {
-      const b = bosBase, H = b.hip[1];
-      return {
-        idle: { loop: true, frames: [fr(14, {}), fr(14, { lean: 10, ha: 8, jaw: 10, sw: 1, an: [16, 24] }), fr(14, { lean: 9, ha: 4, jaw: 12, sw: 2 }), fr(14, { lean: 7, ha: -2, sw: 0, an: [12, 26] })] },
-        move: walkBiped(b, { stride: 8, lift: 2, bob: 1.4, swing: 8, n: 8, dur: 7, sway: 0.5, extra: (t) => ({ sw: 2.5 * Math.sin(t * 6.28), ha: 6 * Math.sin(t * 12.56 + 1), wa: -64 + 5 * Math.sin(t * 6.28) }) }),
-        attack: { hit: 3, from: 'fire', frames: [
-          fr(6, { lean: 2, curl: 0, an: [120, -10], af: [60, 20], wa: -30, ha: -4 }),
-          fr(8, { hip: [-2, H + 0.5], lean: -10, curl: -6, an: [168, -34], af: [86, 6], wa: -16, ha: -10, ff: [-7, 0, 0], fn: [4, 0, 0], sw: 3 }),
-          fr(5, { hip: [-2.5, H + 0.5], lean: -13, curl: -8, an: [174, -38], af: [90, 4], wa: -14, ha: -12, ff: [-8, 0, 0], fn: [4, 0, 0], sw: 3 }),
-          fr(2, { hip: [2, H - 0.5], lean: 12, curl: 8, an: [108, 4], af: [30, 20], wa: -8, ha: 4, ff: [-6, 0, 20], fn: [7, 0, 0], sw: -2, smear: [[-6, -52], [4, -50], [14, -42]] }),
-          fr(5, { hip: [3, H - 1.5], lean: 24, curl: 10, an: [64, 10], af: [-10, 20], hp: 0, ha: 8, ff: [-6, 0, 24], fn: [8, 0, 0], sw: -3 }),
-          fr(8, { hip: [2, H - 1], lean: 16, curl: 6, an: [40, 20], hp: 0, ha: 6, fn: [7, 0, 0], ff: [-4, 0, 0] }),
-          fr(8, { lean: 4, an: [176, 30], hp: 0, ha: -4 }),
-          fr(6, { lean: 6, an: [150, -50], wa: -80, ha: 0 }),
-          fr(6, {}),
-        ] },
-        hurt: { frames: [fr(3, { hip: [-2, H], lean: -6, curl: -8, ha: -18, jaw: 16, an: [60, 40] }), fr(7, { hip: [-3, H - 0.5], lean: -10, curl: -10, ha: -22, jaw: 18, an: [80, 40], af: [60, 30], fn: [4, 1, -10], ff: [-6, 0, 0], sw: 3 }), fr(6, { hip: [-1, H], lean: 6 })] },
-        death: { frames: [
-          fr(4, { hip: [-2, H], lean: -8, curl: -10, ha: -20, jaw: 18, an: [90, 40], af: [70, 30], sw: 3 }),
-          fr(6, { hip: [-1, H - 6], lean: 14, curl: 14, ha: 14, jaw: 12, an: [20, 10], af: [10, 10], fn: [3, 0, 0], ff: [-5, 0, 0], hp: 0, sw: 1 }),
-          fr(6, { hip: [0, 11], lean: 30, curl: 20, ha: 20, jaw: 10, an: [10, 10], af: [4, 10], fn: [-7, 0, 0], ff: [-9, 0, 0], hp: 0 }),
-          fr(4, { hip: [3, 6], lean: 66, curl: 14, ha: 24, jaw: 12, an: [80, 10], af: [70, 10], fn: [-12, 0, 0], ff: [-14, 0, 0], hp: 0 }),
-          fr(4, { hip: [5, 4.5], lean: 88, curl: 0, ha: 30, jaw: 10, anT: [24, 1], afT: [22, 1], fn: [-15, 0.5, 0], ff: [-17, 0.5, 0], hp: 0 }),
-          fr(30, { hip: [5, 4], lean: 90, curl: 0, ha: 32, jaw: 8, anT: [24, 1], afT: [22, 1], fn: [-15, 0.5, 0], ff: [-17, 0.5, 0], hp: 0 }),
-          ...fade(fr(5, { hip: [5, 4], lean: 90, curl: 0, ha: 32, jaw: 8, anT: [24, 1], afT: [22, 1], fn: [-15, 0.5, 0], ff: [-17, 0.5, 0], hp: 0 })),
-        ] },
-      };
-    },
+    name: 'Drowned Bosun', anims: () => ({}),
     shots: { harpoon: { angles: HALF, cell: [56, 56, 28, 28], draw: (k, a) => { const u = ray(a); harpoon(k, add([0, 0], u, -8), u, 6, 18); } } },
   },
   lamprey: {
@@ -579,22 +502,9 @@ Object.assign(KINDS, {
     },
     shots: { ink: { n: 3, dur: 4, cell: [24, 24, 12, 12], draw: (k, a, f) => { k.ball([0, 0], 4.2 - (f === 1 ? 0.6 : 0), 4.2 + (f === 1 ? 0.6 : 0), E.ink, { i: 2, hi: true }); k.dot([-1.5, -1.5], E.ink[3], 2, 1); k.ball([-3 + f, 3.5], 1.8, 1.8, E.ink, { i: 1 }); } } },
   },
+  // painted on the plate rig (tools/art/foes/_tidepriest.mjs, PLATE.tidepriest); only his geyser is baked here, below
   tidepriest: {
-    name: 'Tide Priest', cell: [112, 96, 48, 84], base: priBase, draw: (k, p) => biped(k, PRIEST, p),
-    anims() {
-      const b = priBase, H = b.hip[1];
-      return {
-        idle: { loop: true, frames: [fr(14, {}), fr(14, { hip: [0, H - 0.6], sw: 1.5, ha: 4 }), fr(14, { hip: [0, H - 0.8], sw: 2.5, ha: 6 }), fr(14, { hip: [0, H - 0.3], sw: 1 })] },
-        move: { loop: true, speed: 0.5, frames: cycle(8, 7, (t) => ({ hip: [0, H + Math.sin(t * 12.56) * 0.5], sw: 3 * Math.sin(t * 6.28), lean: 6, anT: [9, 26 + Math.sin(t * 6.28)], wa: -84 + 4 * Math.sin(t * 6.28), af: [-10 + 10 * Math.sin(t * 6.28), 30] })) },
-        attack: { hit: 5, frames: [
-          fr(6, { anT: [6, 34], wa: -86, af: [100, 40], ha: -6, glow: 0.3 }), fr(8, { anT: [4, 44], wa: -88, af: [150, 10], lean: -6, ha: -14, glow: 0.7, sw: -2 }),
-          fr(6, { anT: [3, 47], wa: -88, af: [160, 6], lean: -8, ha: -16, glow: 1, sw: -2 }), fr(4, { anT: [3, 47.5], wa: -88, af: [162, 6], lean: -8, ha: -16, glow: 1.2, sw: -3 }),
-          fr(2, { anT: [10, 18], wa: -96, af: [60, 20], lean: 16, ha: 8, glow: 0.5, sw: 3, hip: [1, H - 1.5] }), fr(10, { anT: [11, 14], wa: -98, af: [40, 20], lean: 20, ha: 10, sw: 4, hip: [1, H - 2.5] }), fr(10, { anT: [9, 22], wa: -90, lean: 10, ha: 4, sw: 2 }), fr(6, {}),
-        ] },
-        hurt: { frames: [fr(3, { lean: -8, ha: -16, sw: -3, anT: [6, 28] }), fr(7, { lean: -12, ha: -20, sw: -4, anT: [4, 29], hip: [-2, H] }), fr(6, { lean: 0 })] },
-        death: { frames: [fr(4, { lean: -10, ha: -20, sw: -3, glow: 1 }), fr(6, { lean: 10, ha: 20, hip: [0, H - 6], sw: 2, anT: [12, 14], wa: -60 }), fr(6, { lean: 24, ha: 26, hip: [0, 12], sw: 1, anT: [14, 6], wa: -20 }), fr(6, { lean: 60, ha: 30, hip: [3, 6], anT: [20, 2], wa: 0 }), fr(30, { lean: 84, ha: 34, hip: [5, 4.5], anT: [24, 1.5], wa: 4 }), ...fade(fr(5, { lean: 84, ha: 34, hip: [5, 4.5], anT: [24, 1.5], wa: 4 }))] },
-      };
-    },
+    name: 'Tide Priest', anims: () => ({}),
     shots: { geyser: { n: 8, dur: 4, cell: [40, 96, 20, 88], draw: (k, a, f) => {
       const H = [0, 3, 14, 36, 56, 60, 46, 22][f], W = E.water;
       if (f < 2) { for (let j = -1; j <= 1; j += 2) for (let x = 2; x < 9 + f * 4; x += 2) k.px([j * x, -1 - (x % 4 === 0 ? 1 : 0)], W[3]); k.dot([0, -1], W[2], 5 + f * 4, 1); return; }
@@ -607,4 +517,6 @@ Object.assign(KINDS, {
 // kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
 export const PLATE = {};
 PLATE.barnacleknight = barnacleknight();
+PLATE.bosun = bosun();
+PLATE.tidepriest = tidepriest();
 export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('dp', PLATE, atlas, meta); return { atlas, meta }; }
