@@ -53,22 +53,18 @@ function tumbling() {
   return im;
 }
 
-// 13. ward-circle frieze (128): the floor's face carries, every 128, a ward circle let into it (all of it inside the 32 rows the game
-// shows): a brass ring, a band of violet ward-ticks, an inner bronze ring, a bronze eight-point star of two squares and a crystal
-// boss at its heart, set in a disc of black stone; plain dark flags between; big plinth blocks under
+// 13. ward-circle inlay (128): a ward circle let into the floor, seen edge-on from the side: its brass ring lies flush in the walking
+// crust (row 0), dull with wear, a crystal set in it at the middle; where the ring turns down into the stone its dowels show in the
+// face, bronze pins leaded into the flag; plain dark flags between and big plinth blocks under them
 function wardCircle() {
-  const S = 128, im = mkI(S, DP, 1), cx = 64, cy = 18;
+  const S = 128, im = mkI(S, DP, 1), X0 = 36, X1 = 92;
   [[0, PL, 5], [1, PL, 4], [2, PL, 3.4], [3, DP, 0.6]].forEach(([y, R, t]) => { for (let x = 0; x < S; x++) T(im, x, y, R, t); });
   for (let y = 4; y < 34; y++) for (let x = 0; x < S; x++) { const k = Math.floor(wrap(x - 16, S) / 32); let t = 2.2 + (h3(k, 1, 121) < 0.4 ? -0.4 : 0); if (wrap(x - 16, S) % 32 === 0) t = 0.6; else if (wrap(x - 16, S) % 32 === 31 && y > 4 && y < 33) t += 0.6; else if (y === 4) t = 3.2; else if (y === 33) t = 0.6; T(im, x, y, PL, t); }
-  for (let y = cy - 14; y <= cy + 14; y++) for (let x = cx - 14; x <= cx + 14; x++) { const r = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (r < 14) T(im, x, y, DP, r > 13 ? 0.4 : 1.2); }
-  for (let y = cy - 14; y <= cy + 14; y++) for (let x = cx - 14; x <= cx + 14; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, r = Math.hypot(dx, dy), lit = dx * 0.6 - dy * 0.8;
-    if (r >= 11 && r < 13) T(im, x, y, AU, r < 12 ? (lit > 3 ? 3 : lit > -3 ? 2.2 : 1.4) : (lit > 0 ? 1.8 : 1));
-    else if (r >= 7.2 && r < 8.2) T(im, x, y, BZ, lit > 0 ? 3.6 : 2.4); }
-  for (let k = 0; k < 16; k++) { const a = (k * Math.PI) / 8; for (const rr of [9, 10]) T(im, Math.round(cx - 0.5 + Math.cos(a) * rr), Math.round(cy - 0.5 + Math.sin(a) * rr), GV, k % 2 ? 1.6 : 2.6); }
-  for (let y = cy - 7; y <= cy + 7; y++) for (let x = cx - 7; x <= cx + 7; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, inA = Math.max(Math.abs(dx), Math.abs(dy)) <= 4.6, inB = Math.abs(dx) + Math.abs(dy) <= 6.4;
-    if (!inA && !inB) continue; const eA = inA && Math.max(Math.abs(dx), Math.abs(dy)) > 3.6, eB = inB && Math.abs(dx) + Math.abs(dy) > 5.2, edge = (eA || !inA) && (eB || !inB);
-    T(im, x, y, edge ? BZ : DP, edge ? (dx - dy > 0 ? 3.6 : 2.4) : 0.6); }
-  glyph(im, cx - 2, cy - 2, '.ab|cde|.fg', { a: idx(GV, 3), b: idx(GV, 4), c: idx(GV, 1), d: idx(GV, 2), e: idx(IC, 5), f: idx(GV, 1), g: idx(GV, 2) });   // the crystal boss
+  // the ring, flush in row 0: gold 0 to 1, a touch brighter toward its east end; the crystal at its middle
+  for (let x = X0; x < X1; x++) T(im, x, 0, AU, x > X1 - 10 ? 1.4 : x < X0 + 6 ? 0.4 : 1);
+  glyph(im, 63, 0, 'ab', { a: idx(GV, 1), b: idx(GV, 2) });
+  // the dowels: where the ring turns down into the stone, a bronze pin's end in a dark leaded socket just under the crust
+  for (const x of [X0, X1 - 2]) { glyph(im, x - 1, 1, 'abcd|aefd|.dd.', { a: idx(DP, 0.6), b: idx(BZ, 2), c: idx(BZ, 3), d: idx(DP, 0.6), e: idx(BZ, 2), f: idx(BZ, 2.6) }); }
   for (let y = 34; y < S; y++) for (let x = 0; x < S; x++) { const j = y - 34, crs = j < 44 ? 0 : 1, jj = crs ? j - 44 : j, off = crs ? 30 : 0, w = crs ? 64 : 32, kx = wrap(x + off, S) % w; let t = 1.8 + (h3(Math.floor(wrap(x + off, S) / w), crs, 122) < 0.4 ? -0.4 : 0.2);
     if (jj === 0) t = 0.4; else if (jj === 1) t += 1; if (kx === 0) t = 0.4; else if (kx === w - 1) t += 0.6; T(im, x, y, PL, t); }
   for (let x = 0; x < S; x++) T(im, x, S - 1, PL, 5);
@@ -115,7 +111,7 @@ function plinthFlags() {
 export const ITEMS = [
   { k: 'mr_slate_skin', title: 'Slate-hung tower skin: lozenge slates hung on point', kind: 'wall', paint: slateSkin },
   { k: 'mr_tumbling', title: 'Tumbling-block marquetry floor: three-stone cubes between bronze fillets', kind: 'floor', paint: tumbling },
-  { k: 'mr_ward_circle', title: 'Ward-circle frieze floor: a brass-ringed ward circle every 128', kind: 'floor', paint: wardCircle },
+  { k: 'mr_ward_circle', title: 'Ward-circle inlay floor: a brass ring flush in the crust, dowelled into the flags', kind: 'floor', paint: wardCircle },
   { k: 'mr_glyph_threshold', title: 'Glyph-cut threshold slabs', kind: 'floor', paint: glyphThreshold },
   { k: 'mr_plinth_flags', title: 'Stepped plinth flags of the Rise', kind: 'floor', paint: plinthFlags },
 ];

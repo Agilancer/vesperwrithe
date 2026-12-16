@@ -54,7 +54,10 @@ export const strip = (H, so, layers) => () => { const T = Tx(H); if (so.interior
   return T; };
 
 // ---- silhouettes: wrapping masks in depth values with a cold rim on top and right edges (value 9 = a thin line: no rim) ----------------------------------------------
-export const SILPAL = { 1: [Pl[0], Cd[3], Cd[2]], 2: [Dp[2], Cd[3], Cd[2]], 3: [Sk[3], Cd[2], Cd[1]], 4: [Sk[4], Cd[2], 0], 5: [Dp[0], Cd[2], Cd[1]], 6: [Pl[1], Cd[3], Cd[2]], 10: [Dp[1], Gv[1], Gv[0]], 11: [Sk[3], Gv[0], 0], 12: [Gl[1], Gl[2], Gl[1]], 13: [Gl[0], Gl[1], 0], 9: [Dp[1], 0, 0], 8: [Dp[2], 0, 0], 7: [Sk[3], 0, 0] };
+export const SILPAL = { 1: [Pl[0], Cd[3], Cd[2]], 2: [Dp[2], Cd[3], Cd[2]], 3: [Sk[3], Cd[2], Cd[1]], 4: [Sk[4], Cd[2], 0], 5: [Dp[0], Cd[2], Cd[1]], 6: [Pl[1], Cd[3], Cd[2]], 10: [Gv[0], Gv[2], Gv[1]], 11: [Sk[2], Gv[1], 0], 12: [Gl[1], Gl[2], Gl[1]], 13: [Gl[0], Gl[1], 0], 9: [Dp[1], 0, 0], 8: [Dp[2], 0, 0], 7: [Sk[3], 0, 0],
+  14: [Sk[2], 0, 0], 15: [Dp[0], 0, 0], 16: [Gv[1], Gv[2], Gv[2]], 17: [Gv[1], Gv[1], 0] };
+// the darker value a notch in a ward-ring takes where the cone stands behind it (elsewhere the notch is open sky)
+const NOTCH = { 1: 15, 2: 9, 3: 14, 4: 7, 5: 15, 6: 15 };
 export class Sil {
   constructor(H) { this.h = H; this.m = new Uint8Array(W * H); }
   set(x, y, v = 1) { x = ((Math.floor(x) % W) + W) % W; y = Math.floor(y); if (y >= 0 && y < this.h) this.m[y * W + x] = v; }
@@ -66,7 +69,7 @@ export class Sil {
   clear(x0, y0, x1, y1) { this.rect(x0, y0, x1, y1, 0); }
   ell(cx, cy, rx, ry, v = 1) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, w = (y + 0.5 - cy) / ry; if (u * u + w * w <= 1) this.set(x, y, v); } }
   paint(T, pal = SILPAL) { for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const v = this.m[y * W + x]; if (!v) continue; const P = pal[v] ?? pal[1]; let c = P[0];
-      if (P[1] && !this.get(x, y - 1) && this.get(x, y + 1) && this.get(x - 1, y)) c = P[1]; else if (P[2] && !this.get(x + 1, y) && this.get(x - 1, y) && this.get(x, y - 1)) c = P[2]; T.px(x, y, c); } }
+      if (P[1] && !this.get(x, y - 1) && this.get(x, y + 1) && this.get(x - 1, y) && !this.get(x + 1, y - 1)) c = P[1]; else if (P[2] && !this.get(x + 1, y) && this.get(x - 1, y) && this.get(x, y - 1)) c = P[2]; T.px(x, y, c); } }
 }
 // a silhouette strip: alpha above; fn(S, T, H) draws the masks and may return a late pass (dim panes, glints) run after the masks are painted
 export const silTx = (H, fn, o = {}) => () => { const T = Tx(H), S = new Sil(H), post = fn(S, T, H); S.paint(T, o.pal ?? SILPAL); if (typeof post === 'function') post(T, H, S); return T; };
@@ -75,23 +78,33 @@ export function pane(T, x, y, w = 3, h = 5, d = 1) { for (let j = 0; j < h; j++)
 
 // THE WARD-TOWER as a mask, the same design as K.wardTower: a drum (o.w px wide, 14..40 far off), its battered plinth, a corbelled gallery whose WARD-RING band is
 // notched (the stones standing in it), the lozenge-slated cone with its flare, the finial rod and crystal point; k scales the details (not the width)
-export function towerSil(S, cx, yb, o = {}) { const k = o.k ?? 1, w = o.w ?? 56 * k, h = (o.h ?? 240) * k, gy = yb - h, gw = w + Math.max(4, 8 * k), cap = (o.cap ?? 70) * k, v = o.v ?? 1, capW = w - 2, bh = Math.max(5, Math.round(w * 0.22));
+export function towerSil(S, cx, yb, o = {}) { const k = o.k ?? 1, w = o.w ?? 56 * k, h = (o.h ?? 240) * k, gy = yb - h, gw = w + Math.max(5, 9 * k), cap = (o.cap ?? 70) * k, v = o.v ?? 1, capW = Math.round(w * 0.84), bh = Math.max(5, Math.round(w * 0.24));
   S.rect(cx - w / 2 - 2, yb - 12 * k, cx + w / 2 + 2, yb + 2, v); S.rect(cx - w / 2, gy, cx + w / 2, yb, v);
   S.poly([[cx - w / 2, gy + 1], [cx - gw / 2, gy - 4], [cx + gw / 2, gy - 4], [cx + w / 2, gy + 1]], v); const pt = gy - 4 - bh; S.rect(cx - gw / 2, pt, cx + gw / 2, gy - 3, v);
-  const nw = gw >= 20 ? 2 : 1, np = Math.max(4, Math.round(gw / 6)); for (let x = Math.round(cx - gw / 2) + 2; x + nw < cx + gw / 2 - 1; x += np) S.clear(x, pt, x + nw, pt + 2);
-  const fl = Math.max(1, Math.round(w * 0.05)); for (let y = pt - cap; y < pt + 2; y++) { const q = Math.max(0, (pt + 2 - y) / (cap + 2)), hw = (capW / 2) * (1 - q) + fl * Math.max(0, 1 - q / 0.16) ** 2; if (y >= pt) { if (hw > gw / 2) S.rect(cx - hw, y, cx + hw, y + 1, v); continue; } S.rect(cx - hw, y, cx + hw, y + 1, v); }
+  const fl = Math.max(1, Math.round(w * 0.05)), chw = (y) => { const q = Math.max(0, (pt - y) / cap); return (capW / 2) * (1 - q) + fl * Math.max(0, 1 - q / 0.16) ** 2; };
+  for (let y = pt - cap; y < pt; y++) S.rect(cx - chw(y), y, cx + chw(y), y + 1, v);
+  // the ward-ring: its stones standing in the band with a slot between each two (a dark slot where the cone rises behind, open sky beyond it)
+  const nw = gw >= 22 ? 2 : 1, np = Math.max(4, Math.round(gw / 6)), nh = Math.max(2, Math.round(bh * 0.45));
+  for (let x = Math.round(cx - gw / 2) + 2; x + nw < cx + gw / 2 - 1; x += np) for (let i = 0; i < nw; i++) for (let j = 0; j < nh; j++) S.set(x + i, pt + j, Math.abs(x + i + 0.5 - cx) < capW / 2 ? NOTCH[v] ?? 15 : 0);
   const fin = (o.fin ?? 12) * k; S.rect(cx - 0.5, pt - cap - fin, cx + 1, pt - cap, v); S.rect(cx - 1.5, pt - cap - fin * 0.5 - 1, cx + 2, pt - cap - fin * 0.5 + 1, v); S.poly([[cx - 1.5, pt - cap - fin], [cx + 0.5, pt - cap - fin - 4 * k - 1], [cx + 2.5, pt - cap - fin]], v);
   return { gy, pt, apex: pt - cap, tip: pt - cap - fin - 4 * k - 1 }; }
-// a mass of roofs as a mask foot (at least 48 px tall where towers stand in it): ranges of different heights under eave bands, flat gable ends, a chimney-stack
-// or a turret now and then; ranges [[x0, x1, height, kind]] kind 0 eave, 1 gable, 2 turret
-export function roofMass(S, H, ranges, v = 1) { for (const [x0, x1, h, kind] of ranges) { const top = H - h; S.rect(x0, top, x1, H, v); S.rect(x0 - 2, top - 3, x1 + 2, top, v);
-    if (kind === 1) { const cx = (x0 + x1) / 2, hw = (x1 - x0) / 2 + 2; S.poly([[cx - hw, top - 3], [cx, top - 3 - hw * 0.55], [cx + hw, top - 3]], v); }
-    if (kind === 2) turretSil(S, x1 - 8, top - 2, 9, 10, 12, v); } }
-// the ward-veil: curtains of dim violet light hanging in the sky: rays 3..6 px wide in glassV 1..2, each from a sinuous top edge down a length of its own,
-// dithered thinner as it falls (no line anywhere); painted only on empty sky. folds [[y, amp, len, seed]]
-export function veil(T, folds, H) { for (const [y0, amp, len, sd] of folds) for (let x = 0; x < W; x++) { const ray = pn(x, 8, sd) * 0.6 + pn(x, 32, sd + 1) * 0.4; if (ray < 0.46) continue;
-    const top = Math.round(y0 + amp * (pn(x, 128, sd + 2) - 0.5) * 2 + Math.sin(x / W * Math.PI * 4 + sd) * amp * 0.5), L = Math.round(len * (0.45 + 0.55 * pn(x, 16, sd + 3))), str = (ray - 0.46) / 0.54;
-    for (let j = 0; j < L; j++) { const y = top + j; if (y < 0 || y >= H || (T.get(x, y) >>> 24)) continue; const f = (1 - j / L) * (0.45 + 0.55 * str); if (bayer(x, y) >= f) continue; T.px(x, y, j < 4 && str > 0.4 ? Gv[2] : Gv[1]); } } }
+// a mass of ROOFS as an opaque mask foot (never under h0 tall, so the towers stand bedded in it): ranges of their own heights and widths under eave bands,
+// a flat gable end now and then, a chimney-stack on a long range, a stair turret on a few; deterministic from the seed, wrapping
+export function roofs(S, H, h0, v = 1, seed = 1, o = {}) { const vr = o.vary ?? 22; S.rect(0, H - h0, W, H, v); let x = Math.round(hash(0, 0, seed) * 30), i = 0;
+  while (x < W) { const w = 38 + Math.round(hash(i, 1, seed) * 56), h = h0 + Math.round(hash(i, 2, seed) * vr), top = H - h, kd = hash(i, 3, seed); S.rect(x, top, x + w, H, v); S.rect(x - 2, top - 3, x + w + 2, top, v);
+    if (kd > 0.62) { const cx = x + w / 2, hw = w / 2 + 2; S.poly([[cx - hw, top - 3], [cx, top - 3 - hw * 0.5], [cx + hw, top - 3]], v); }
+    else if (kd < 0.18 && w > 56) turretSil(S, x + w - 10, top - 2, 10, 12, 13, v); else if (kd < 0.4) S.rect(x + Math.round(w * 0.3), top - 13, x + Math.round(w * 0.3) + 5, top - 3, v);
+    x += w + Math.round(hash(i, 4, seed) * 10); i++; } }
+// the ward-veil: curtains of dim violet light hanging in the sky, each over a stretch [x0, x1) (its ends tapering), made of rays 3..6 px wide with 1..4 px of
+// sky between; each ray hangs from the curtain's sinuous top edge, solid for its first part (a 3 px brighter hem where the ray is strong) and then dithered away
+// as it falls, a step darker below; no line anywhere; painted only on empty sky. folds [[x0, x1, y0, amp, len, seed]]
+export function veil(T, folds, H) { for (const [x0, x1, y0, amp, len, sd] of folds) { let x = x0, i = 0;
+    while (x < x1) { const rw = 3 + Math.floor(hash(i, 1, sd) * 4), gap = 1 + Math.floor(hash(i, 2, sd) * 4), str = 0.35 + 0.65 * hash(i, 3, sd);
+      for (let xx = x; xx < Math.min(x + rw, x1); xx++) { const u = (xx - x0) / (x1 - x0), taper = Math.min(1, Math.min(u, 1 - u) * 5), top = Math.round(y0 + amp * Math.sin(u * Math.PI * 2.2 + sd) + amp * 0.4 * Math.sin(u * Math.PI * 7 + sd * 2));
+        const L = Math.round(len * taper * (0.5 + 0.5 * str)), solid = Math.round(L * 0.35);
+        for (let j = 0; j < L; j++) { const y = top + j; if (y < 0 || y >= H || (T.get(xx, y) >>> 24)) continue; if (j >= solid && bayer(xx, y) >= 1 - (j - solid) / (L - solid)) continue;
+          T.px(xx, y, j < 3 && str > 0.6 && taper > 0.6 ? Gv[2] : j < L * 0.6 ? Gv[1] : Gv[0]); } }
+      x += rw + gap; i++; } } }
 // THE POINTED DOME as a mask, the same design as K.dome: two arcs struck from either side of the axis, on a drum, an open lantern and a small cone on its point
 export function domeSil(S, cx, yb, R0, o = {}) { const k0 = o.kk ?? 1.3, rho = k0 * R0, off = rho - R0, H = Math.sqrt(rho * rho - off * off), v = o.v ?? 1, dh = o.drum ?? R0 * 0.55;
   S.rect(cx - R0 - 1, yb - dh, cx + R0 + 1, yb, v); S.rect(cx - R0 - 3, yb - dh - 3, cx + R0 + 3, yb - dh + 1, v);
