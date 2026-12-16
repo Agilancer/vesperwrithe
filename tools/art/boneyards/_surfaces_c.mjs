@@ -140,7 +140,7 @@ export const ITEMS = [
     for (let y = 13; y < 26; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DT, 1.2));
     rubble(im, { seed: 57, tries: 2500, joint: 1, w: (f, q) => 4 + Math.floor(q * (f ? 4 : 7)), h: (f, q) => 3 + Math.floor(q * 3),
       draw: (x, y, w, h, k) => { const R = hash(k, 1, 58) < 0.4 ? BN : LM, b = R === BN ? 0 : 1;
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const yy = ((y + j) % S + S) % S; if (yy < 13 || yy > 25 || ((i === 0 || i === w - 1) && (j === 0 || j === h - 1))) continue;
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const yy = ((y + j) % S + S) % S; if (yy < 13 || yy > 25 || (w > 4 && h > 3 && (i === 0 || i === w - 1) && (j === 0 || j === h - 1))) continue;
           P(im, x + i, yy, idx(R, b + (j === 0 ? (i >= w / 2 ? 1 : 0.4) : 0) + (i === w - 1 && j > 0 ? 0.3 : 0) - (j === h - 1 ? 0.8 : 0))); } } });
     for (let x = 0; x < S; x++) P(im, x, 26, idx(DT, 0.4));
     // the lime bed under the slates
