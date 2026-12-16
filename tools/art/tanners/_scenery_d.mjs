@@ -30,20 +30,29 @@ const barkCart = () => mk(72, 48, (img) => {
   return []; });
 
 // ---------------------------------------------------------------- sf_bark_quern
-const barkQuern = () => mk(42, 36, (img) => {
+const barkQuern = () => mk(42, 38, (img) => {
   // a tray on the floor at the left with the ground bark heaped in it
-  boards(img, 1, 31, 15, 5, WD, 2, 5, { seed: 3 }); for (let x = 1; x < 16; x++) img.px(x, 31, WD[4]);
-  for (let i = 0; i < 13; i++) { const hh = Math.round(3 * Math.sin((i + 0.5) / 13 * Math.PI)); for (let j = 0; j < hh; j++) img.px(2 + i, 30 - j, BZ[j === hh - 1 ? (i > 7 ? 4 : 3) : 2]); }
-  // the stand: a squared oak frame on legs, its top at 20
-  for (const x of [8, 33]) post(img, x, 18, 4, 18, WD, 2, { seed: x }); beam(img, 6, 15, 32, 4, WD, 3, { seed: 7 }); beam(img, 10, 28, 23, 2, WD, 1, { seed: 8 });
-  // the quernstones side-on: a thick bedstone and a thinner runner, granite, their edges rounded, a few pecks of dressing, the seam between
-  shape(img, (sh) => { sh.rect(10, 9, 26, 6, 1); sh.rect(9, 10, 28, 4, 1); sh.rect(11, 4, 24, 5, 2); sh.rect(10, 5, 26, 3, 2); }, { 1: cH(ST, 2), 2: cH(ST, 3) });
-  for (const [x, y] of [[14, 11], [21, 12], [29, 11], [17, 6], [26, 6]]) { img.px(x, y, ST[1]); img.px(x + 1, y, ST[1]); img.px(x + 1, y + 1, ST[4]); }
-  for (let x = 10; x < 36; x++) img.px(x, 9, x > 30 ? ST[2] : ST[0]);
-  // bark in the eye of the runner, the handle peg near its rim, the spout down the left to the tray
-  for (let i = 0; i < 6; i++) img.px(20 + i, 3, i % 2 ? BZ[3] : BK[3]); img.px(22, 2, BK[4]); img.px(23, 2, BZ[4]);
-  post(img, 31, 1, 2, 4, WD, 3, { seed: 1 }); img.px(31, 1, WD[5]); img.px(32, 1, WD[4]);
-  pole(img, 9, 12, 4, 22, WD, 2, 3); for (let y = 23; y < 29; y += 2) img.px(5, y, BZ[3]);
+  boards(img, 1, 33, 15, 5, WD, 2, 5, { seed: 3 }); for (let x = 1; x < 16; x++) img.px(x, 33, WD[4]);
+  for (let i = 0; i < 13; i++) { const hh = Math.round(3 * Math.sin((i + 0.5) / 13 * Math.PI)); for (let j = 0; j < hh; j++) img.px(2 + i, 32 - j, BZ[j === hh - 1 ? (i > 7 ? 4 : 3) : 2]); }
+  // the stand: a squared oak frame on legs, its top at 21
+  for (const x of [8, 33]) post(img, x, 20, 4, 18, WD, 2, { seed: x }); beam(img, 6, 17, 32, 4, WD, 3, { seed: 7 }); beam(img, 10, 30, 23, 2, WD, 1, { seed: 8 });
+  // the quernstones, two granite discs seen from a little above: the bedstone's rim and the edge of its top round the runner,
+  // the runner's rim and its top face with the eye; rims rounded across their width (they are drums), lit at the right
+  shape(img, (sh) => sh.rect(9, 11, 28, 6, 1), { 1: cy(ST, 2) });
+  shape(img, (sh) => sh.ell(22.8, 10.5, 14.2, 1.8, 1), { 1: fl(ST, 4) }); for (let x = 31; x < 37; x++) if (img.get(x, 10) === ST[4]) img.px(x, 10, ST[5]);
+  shape(img, (sh) => sh.rect(11, 6, 24, 5, 1), { 1: cy(ST, 3) });
+  shape(img, (sh) => sh.ell(22.8, 5.2, 12.2, 2.2, 1), { 1: fl(ST, 5) }); for (let x = 27; x < 35; x++) for (let y = 3; y < 8; y++) if (img.get(x, y) === ST[5]) img.px(x, y, ST[6]);
+  for (let x = 11; x < 35; x++) img.px(x, 11, x > 31 ? ST[2] : ST[0]);
+  // pecked dressing on the rims, in short strokes
+  for (const [x, y] of [[13, 8], [19, 9], [26, 8], [14, 14], [22, 15], [29, 13]]) { img.px(x, y, dn(img.get(x, y), 1)); img.px(x + 1, y, dn(img.get(x + 1, y), 1)); img.px(x + 1, y - 1, up(img.get(x + 1, y - 1), 1)); }
+  // the eye, choked with bark; the handle peg standing near the runner's rim
+  for (let i = -2; i <= 2; i++) { img.px(22 + i, 5, BK[1]); if (Math.abs(i) < 2) img.px(22 + i, 6, BK[0]); } for (let i = -1; i <= 1; i++) img.px(22 + i, 4, i > 0 ? BZ[4] : BZ[3]); img.px(21, 5, BZ[2]); img.px(23, 5, BZ[3]);
+  post(img, 30, 1, 2, 5, WD, 3, { seed: 1 }); img.px(30, 1, WD[4]); img.px(31, 1, WD[5]);
+  // bark meal squeezed out of the seam, a drift on the bedstone's lip and runs down its rim to the stand
+  for (const [x, w] of [[12, 4], [31, 3]]) { for (let i = 0; i < w; i++) img.px(x + i, 11, BZ[i === w - 1 ? 4 : 3]); run(img, x, 12, 4, BZ, 2); }
+  for (const x of [11, 32]) { img.px(x, 16, BZ[2]); img.px(x + 1, 16, BZ[3]); }
+  // the spout down the left to the tray
+  pole(img, 9, 14, 4, 24, WD, 2, 3); for (let y = 25; y < 31; y += 2) img.px(5, y, BZ[3]);
   return []; });
 
 // ---------------------------------------------------------------- sf_sumac_sack
@@ -130,7 +139,7 @@ const terraceRail = () => mk(72, 40, (img) => {
 
 export const ITEMS = [
   item('sf_bark_cart', 'A handcart of oak bark: a plank bed with a stake rack and two rails, heaped high with curled bark slabs (grey fissured outside, tan inside) poking through the stakes, a spoked wheel 28 across, shafts to the right, a prop leg; 48 high', barkCart),
-  item('sf_bark_quern', 'A bark quern: a granite bedstone and runner (pecked dressing, a grinding seam) on a squared oak stand, top 32, bark in the eye, a handle peg, a spout down to a tray of ground bark on the floor', barkQuern),
+  item('sf_bark_quern', 'A bark quern: a granite bedstone and runner (drums seen from a little above, pecked dressing, bark meal squeezed from the seam) on a squared oak stand, top 34, bark in the eye, a handle peg, a spout down to a tray of ground bark on the floor', barkQuern),
   item('sf_sumac_sack', "An open hessian sack of crushed sumac leaf (32 high): the mouth rolled down into a fat collar, the rust-brown leaf heaped in it with a wooden scoop stuck in, a side seam, a merchant's mark stencilled in lamp-black, a drift spilled at its foot", sumacSack),
   item('sf_watch_lantern', 'A Lantern Watch post lamp: a tarred post with two oxblood bands and a tether ring on a dressed stone foot, a gallows arm and brace at 107, a broad-hooded iron lantern with dim horn panes on a short chain, its lowest edge at 88 (flames)', watchLantern),
   item('sf_curfew_board', "The Watch's curfew board: a black board with an oxblood frame under a gable hood on a tarred post (top 83, board centre at 60), painted in dull lime with the Watch's lantern, the curfew bell and nine hour strokes, a Quiet Watch chalk cross scrawled over it", curfewBoard),
