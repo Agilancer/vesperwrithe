@@ -88,10 +88,11 @@ function leadTub(img, x, y, w, yb, seed = 1) { const h = yb - y + 1, T = (X, Y, 
   const fy0 = y + 5, fy1 = yb - 2; const relief = (X, Y, lit) => { T(X, Y, lit ? 4 : 3); };
   for (let i = x + 1; i < x + w - 1; i++) { T(i, fy0, 3); T(i, fy1, 3); T(i, fy1 + 1, 1); }
   const pil = [x + Math.round(w / 3) - 1, x + Math.round(2 * w / 3) - 1]; for (const px of pil) for (let j = fy0; j <= fy1; j++) { T(px, j, 1); T(px + 1, j, 4); T(px + 2, j, 3); }
-  // a sunflower roundel in each side panel (a ring with petals, a boss in its heart), a swag of husks hung across the middle panel
-  for (const mx of [(x + 1 + pil[0]) / 2 + 0.5, (pil[1] + 3 + x + w - 1) / 2 - 0.5]) { const my = (fy0 + fy1) / 2 + 0.5;
-    for (let jj = -4; jj <= 4; jj++) for (let ii = -4; ii <= 4; ii++) { const X = Math.floor(mx + ii), Y = Math.floor(my + jj), dx = X + 0.5 - mx, dy = Y + 0.5 - my, d = Math.hypot(dx, dy); if (d > 3.4) continue;
-      const a = Math.atan2(dy, dx), side = dx * 0.6 - dy * 0.8; if (d > 2.5) T(X, Y, side > 0 ? 4 : 1); else if (d > 1.3) T(X, Y, (Math.round((a + Math.PI) / (Math.PI / 4)) & 1) ? 3 : 1); else T(X, Y, side > 0 ? 4 : 3); } }
+  // a husk swag cast in each side panel: hung from a boss at each top corner, sagging to a drop at its middle; lit on its upper edge
+  for (const [p0, p1] of [[x + 1, pil[0] - 1], [pil[1] + 3, x + w - 2]]) { const sy = fy0 + 2, sag = Math.max(3, Math.round((fy1 - fy0) * 0.42)), L = p1 - p0;
+    for (let X = p0 + 1; X <= p1 - 1; X++) { const t = (X - p0) / L, Y = Math.round(sy + Math.sin(t * Math.PI) * sag), husk = ((X - p0) % 2) === 0; T(X, Y, husk ? 4 : 3); T(X, Y + 1, husk ? 2 : 1); if (t > 0.25 && t < 0.75) T(X, Y + 2, 1); }
+    for (const bx of [p0 + 1, p1 - 1]) { T(bx, sy - 1, 4); T(bx, sy, 3); }
+    const mx = Math.round((p0 + p1) / 2), my = Math.round(sy + sag) + 2; for (let j = 0; j < 3; j++) { T(mx, my + j, j === 2 ? 1 : 4 - j); } }
   // the middle panel: a raised plain tablet with a lit bead round it (the plumber's place for a date, left blank)
   { const tx0 = pil[0] + 4, tx1 = pil[1] - 2, ty0 = fy0 + 2, ty1 = fy1 - 2; for (let X = tx0; X <= tx1; X++) for (let Y = ty0; Y <= ty1; Y++) T(X, Y, Y === ty0 ? 4 : X === tx1 ? 3 : Y === ty1 ? 1 : X === tx0 ? 1 : 2); }
   // pale oxide in clusters on the lit lip, one wash down the right panel; the foot dark with damp

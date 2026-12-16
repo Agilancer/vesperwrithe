@@ -47,7 +47,7 @@ function rakedGravel() {
   pack(im, 2, 10, { ph: 3, pw: 4, w: [3, 4], h: [2, 3], seed: 23, pick: (k, x, y) => [[CR, 1.4], [LM, 1.3], [LS, 4], [CR, 1.8], [LM, 1.7], [LS, 3.6]][Math.floor(h3(x, y, 29) * 6)] });
   // the raked crust: ridges and furrows every 16 px across the walk, the ridge tops lit, the furrows a step down
   for (let x = 0; x < S; x++) { const u = x % 16, ridge = u < 10; T(im, x, 0, CR, ridge ? (u > 6 ? 3 : 2.6) : 2); T(im, x, 1, CR, ridge ? 2 : 1.4); if (!ridge && u > 11) T(im, x, 2, CR, 0.6); }
-  crust(im);
+  crust(im, 0);
   return im;
 }
 
@@ -71,7 +71,7 @@ function pebbleMosaic() {
     for (let y = 0; y < 13; y++) T(im, end - 1, y, LM, y ? 0.4 : 1.6);                         // a deeper lime joint between runs
     x = end; }
   for (let x = 0; x < S; x++) if (G(im, x, 0) === LM[1]) T(im, x, 0, LM, 2);                      // the lime between the crowns, lit
-  crust(im);
+  crust(im, 0);
   return im;
 }
 
@@ -96,7 +96,7 @@ function carriageKerb() {
     x += w; }
   // a wheel-bitten arris: two chips out of the roll, shaded inside
   for (const cx of [31, 101]) glyph(im, cx, 2, 'abba|.cc.', { a: ST[4], b: ST[3], c: ST[3] });
-  crust(im);
+  crust(im, 0);
   return im;
 }
 
@@ -124,7 +124,7 @@ function terraceFlags() {
   for (let i = 0; i < gw; i++) { T(im, gx + i, 0, BZ, 3); T(im, gx + i, 1, BZ, 2); T(im, gx + i, 2, IR, 1); }
   beadRow(im, gx + 2, gx + gw - 2, 1, { pitch: 4, b: 1.8 }); for (let i = 0; i < gw; i++) T(im, gx + i, 3, DP, 0);
   for (const sx of [gx - 1, gx + gw]) for (let j = 0; j < 4; j++) T(im, sx, j, LS, j ? 2 : 4);
-  crust(im);
+  crust(im, 0);
   return im;
 }
 
@@ -153,7 +153,7 @@ function marquetry() {
     if (near && !over) continue; T(im, x, y - 1, CR, slope > 0.3 ? 2.6 : 2.2); T(im, x, y, CR, 1.8); if (near && over) { T(im, x, y - 2, BK, 0.4); } }
   // the polished face: one sheen row, then the face of the polish
   for (let x = 0; x < S; x++) { T(im, x, 0, WD, 5); T(im, x, 1, WD, 3.6); }
-  crust(im, -2);
+  crust(im, 0);
   return im;
 }
 
@@ -175,7 +175,7 @@ function mownTurf() {
   const dx = 70; for (let y = 6; y < 30; y++) for (let i = 0; i < 12; i++) T(im, dx + i, y, EA, 1.4);
   for (let gy = 7; gy < 30; gy += 3) for (let gx = dx; gx < dx + 12; gx += 4) stone(im, gx + (gy % 2), gy, 3, 2, ...[[CR, 1.6], [LM, 1.3], [LS, 3.4]][(gx + gy) % 3], { y0: 6, y1: 30 });
   for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d > 5.4) continue; T(im, dx + 6 + x, 24 + y, d > 3.2 ? FS : DP, d > 3.2 ? 3 + (x - y > 3 ? 1 : x - y < -3 ? -1 : 0) : 0); }
-  crust(im, -1);
+  crust(im, 0);
   return im;
 }
 
@@ -196,7 +196,7 @@ function orangeryTiles() {
   // the tiles: 16 square, 4 thick, a lime joint; the walked faces lit
   for (let tx = 0; tx < S; tx += 16) { const tint = [0, 0.3, -0.25, 0, 0.2, -0.3, 0.1, 0][tx >> 4];
     for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) T(im, tx + i, j, FS, i === 15 ? (j ? 0.6 : 1.6) : j === 0 ? 4.2 : j === 3 ? 2.4 : 3 + tint + (i === 14 ? 0.4 : 0)); }
-  crust(im);
+  crust(im, 0);
   return im;
 }
 
@@ -219,7 +219,7 @@ function crushedBrick() {
     // the lead edging: rolled at the top, a dull grey strip down the compartment's side
     for (let j = 0; j < 13; j++) { T(im, x0, j, ST, j === 0 ? 5 : j < 2 ? 4.4 : 3.4); T(im, x0 + 1, j, ST, j === 0 ? 5.4 : j < 2 ? 4.6 : 4); T(im, x0 + 2, j, ST, j === 0 ? 4.6 : j === 1 ? 3.6 : 2.4); }
   }
-  crust(im);
+  crust(im, 0);
   return im;
 }
 
