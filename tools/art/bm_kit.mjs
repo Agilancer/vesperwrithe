@@ -2,16 +2,21 @@
 // A man is 62 px tall and 22 wide. So: a house door is 72 px to the lintel and 36 wide; a storey is 96 px on the ground
 // and 80 above; a window sill is at his waist; nothing hangs lower than 84 px over the street. One light (the moon,
 // upper right-front): tops and right edges take the lit tone, left edges and undersides the shade. Hard bands only.
-import { Img, clamp, hash, vnoise, grid } from './px.mjs';
+import { Img, clamp, hash, vnoise, grid, ramp } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
-import { LightMap, shifter, coursed, archD, idx } from './env.mjs';
+import { LightMap, shifter, coursed as envCoursed, dressed as envDressed, archD, idx } from './env.mjs';
+import { MODE, coursedT, dressedT, limewash, markLime, panels, grain, setts, stoneAt, jointAt, slates, riseDamp, weather } from './bm_mat.mjs';
 import { TILE } from '../../src/rooms.js';
 
 export const S = E.stone, W = E.wood, PL = A.linen, SL = F.slate, CL = F.apron, GL = E.flame, IR = E.iron, LF = E.leaf, GR = E.grass, ER = E.earth, BK = E.bark, SKY = E.sky;
-// stone in lamplight: the earth's browns climbing to warm oak, step for step with the cold stone ramp (amber, never rose)
-export const LAMPSTONE = [E.earth[0], E.earth[1], E.earth[2], E.earth[3], E.earth[4], E.earth[5], E.wood[4], E.wood[5]];
-export const SH = shifter([LAMPSTONE, S, W, PL, SL, CL, ER, GR, LF, IR, BK, A.crimson, F.teal, F.ochre, F.indigo, A.plum, A.jade, E.gold, F.olive, H.leather, E.water, F.cream, E.bronze, A.silver, F.black, F.grey, E.hall]);
+// stone in lamplight (ENV.lampstone): a warm grey at the stone's own values, topping out warm white, never gold; by a fire
+// (ENV.firestone) orange falling off to ember. Three keys, never mixed: the moon cold, a lamp a warm white, a fire orange.
+export const LAMPSTONE = E.lampstone;
+export const SH = shifter([LAMPSTONE, S, W, PL, SL, CL, ER, GR, LF, IR, BK, A.crimson, F.teal, F.ochre, F.indigo, A.plum, A.jade, E.gold, F.olive, H.leather, E.water, F.cream, E.bronze, A.silver, F.black, F.grey, E.hall, E.limeH, E.creamH, E.firestone, E.fireplaster]);
 export const h2 = (x, y, s = 0) => hash(x, y, s);
+// walls: the town's own masonry while the town's rooms are painted (bm_mat.mjs), env.mjs's for anyone borrowing a prop
+export const coursed = (...a) => (MODE.town ? coursedT : envCoursed)(...a);
+export const dressed = (...a) => (MODE.town ? dressedT : envDressed)(...a);
 
 // ---------------------------------------------------------------- primitives
 export function rect(img, x, y, w, h, c) { img.rect(Math.round(x), Math.round(y), Math.round(w), Math.round(h), c); }
@@ -28,12 +33,20 @@ export function planks(img, x, y, w, h, R, i, pw = 6, vert = true, seed = 0) {
     img.px(x + k, y + j, idx(R, seam || knot ? i - 1 : la === 0 && h2(n, 0, seed) > 0.45 ? i + 1 : h2(n, 1, seed) > 0.8 ? i - 0.6 : i)); }
 }
 // oak timbers of a frame: dark heartwood, the lit arris on top (or on the right of a post), the shade under
-export function beam(img, x, y, w, h, i = 1) { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) img.px(x + k, y + j, idx(W, j === 0 ? i + 1 : j === h - 1 && h > 2 ? i - 1 : (h > 3 && j === 2 && ((x + k) % 23) < 9) ? i - 0.6 : i)); }
-export function post(img, x, y, w, h, i = 1) { x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) img.px(x + k, y + j, idx(W, k === w - 1 ? i + 1 : k === 0 && w > 2 ? i - 1 : i)); }
+export function beam(img, x, y, w, h, i = 1) {
+  x = Math.round(x); y = Math.round(y);
+  if (MODE.town) { for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) img.px(x + k, y + j, idx(W, j === 0 ? i + 1 : j === h - 1 && h > 2 ? i - 1 : i)); grain(img, x, y, w, h, W, i, true, x * 3 + y); return; }
+  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) img.px(x + k, y + j, idx(W, j === 0 ? i + 1 : j === h - 1 && h > 2 ? i - 1 : (h > 3 && j === 2 && ((x + k) % 23) < 9) ? i - 0.6 : i));
+}
+export function post(img, x, y, w, h, i = 1) {
+  x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) img.px(x + k, y + j, idx(W, k === w - 1 ? i + 1 : k === 0 && w > 2 ? i - 1 : i));
+  if (MODE.town && w >= 4) grain(img, x + 1, y, w - 2, h, W, i, false, x + y * 7);
+}
 // a brace or strut laid at its own angle: t px thick, its upper edge lit
 export function brace(img, x0, y0, x1, y1, t = 4, i = 1, R = W) { const steep = Math.abs(y1 - y0) > Math.abs(x1 - x0), n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let s = 0; s <= n; s++) { const x = Math.round(x0 + ((x1 - x0) * s) / n), y = Math.round(y0 + ((y1 - y0) * s) / n); for (let a = 0; a < t; a++) steep ? img.px(x + a, y, idx(R, a === t - 1 ? i + 1 : i)) : img.px(x, y + a, idx(R, a === 0 ? i + 1 : i)); } }
 // limewashed daub between the timbers: one tone, with broad stains (never speckle), and the shade of the beam over it
 export function plaster(img, x, y, w, h, R, seed = 0, b = 1) {
+  if (MODE.town) return limewash(img, x, y, w, h, R, seed, b);
   x = Math.round(x); y = Math.round(y);
   for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const X = x + k, Y = y + j, a = vnoise(X / 17, Y / 12, seed), c = vnoise(X / 9, Y / 15, seed + 9); img.px(X, Y, idx(R, j < 2 ? b - 1 : a > 0.84 ? b + 1 : c > 0.87 && j > h * 0.55 ? b - 1 : b)); }
 }
@@ -48,9 +61,13 @@ export function frame(room) {
 // cloth and thatch are warm ramps already. A pool is two hard bands, and it stays on the surface its flame stands
 // against: P.planes are the rects of surfaces that are nearer or farther than the wall round them (an alley's end wall,
 // a chimney breast); a pool lights only the plane its centre is on, and never the open sky (the sky ramp is not shifted).
-export const WARM = [{ from: S, to: LAMPSTONE }, { from: PL, to: F.cream }];
+export const WARM = [{ from: S, to: LAMPSTONE }, { from: PL, to: F.cream }, { from: E.limeH, to: E.creamH }];
+export const FIRE = [{ from: S, to: E.firestone }, { from: E.hall, to: E.firestone }, { from: PL, to: E.fireplaster }, { from: E.limeH, to: E.fireplaster }, { from: F.cream, to: E.fireplaster }, { from: E.creamH, to: E.fireplaster }];
 export const planeAt = (P, x, y) => { for (let i = P.planes.length - 1; i >= 0; i--) { const r = P.planes[i]; if (x >= r[0] && x < r[2] && y >= r[1] && y < r[3]) return i; } return -1; };
-export function glow(P, cx, cy, bands, sy = 1, L = P.lm) {
+// o.fire: a hearth or a forge (the fire key: orange, out to the ring's edge); o.cold: a light that is not a flame (the
+// warp stone's), lifted and never warmed.
+export function glow(P, cx, cy, bands, sy = 1, L = P.lm, o = {}) {
+  if (MODE.town) { if (L === P.lm) { (P.glowQ ||= []).push([cx, cy, bands, sy, o]); MODE.glows++; } else poolOn(P, L, cx, cy, bands, sy, o); return; }
   const rm = bands[bands.length - 1][0], pc = planeAt(P, cx, cy);
   // two hard bands: a small brighter core, a fainter ring whose edge steps along the courses (8 px high, 6 px runs) so
   // it ends on the masonry's own joints, never on a compass line
@@ -61,16 +78,87 @@ export function glow(P, cx, cy, bands, sy = 1, L = P.lm) {
     if (d <= core) { L.add(x, y, 2); L.cool(x, y); } else if (dq <= ring) { L.add(x, y, 1); L.cool(x, y); }
   }
 }
-export function warmth(L) { for (let i = 0; i < L.up.length; i++) if (L.up[i] > 0) L.tint[i] = 1; }
+// In town a pool lights masonry by the stone (each judged at its middle, so the pool ends on the joints) and everything
+// else by the pixel. A lamp: on stone a warm core a step up, a band round it warm and no brighter, never past the warm
+// grey's fifth step (it is never as bright as the glass it shines from); on limewash a step and then warmth alone; on
+// wood and cloth (warm ramps already) two steps and one. No cold ring; the joints stay dark. A fire is the fire key:
+// on brick, plaster and wood its core two steps up, a band one, then the ember's tint; on stone only the heart takes
+// the fire's ramp, then the warm grey, so stone stays stone; and it lights the room round it, not only its own plane.
+// A cold light lifts its own ramp. Pools are laid once the room is painted (flushGlows), on the colours as painted
+// (P.raw when a lit copy is being made: the lodge's candles), and a lamp's only on the plane it stands on.
+const SI = new Map(S.map((c, i) => [c, i])), PLASTER = new Set([...PL, ...F.cream, ...E.limeH, ...E.creamH]);
+const topAt = (P, x, y) => { const L = P.raw || P; for (const k of ['front', 'tiles', 'back']) { const c = L[k].get(x, y); if (c >>> 24) return [k, c]; } return [null, 0]; };
+function poolOn(P, L, cx, cy, bands, sy, o = {}) {
+  const pc = planeAt(P, cx, cy), rm = bands[bands.length - 1][0];
+  const rc = o.fire ? rm * 0.42 : Math.max(9, Math.min(14, (bands.length > 1 ? bands[0][0] : rm * 0.5) * 0.95)), rw = o.fire ? rm * 0.85 : Math.min(rm * 0.8, rc + 10);
+  L.keep ||= new Uint8Array(L.w * L.h);
+  const m = 8;   // a stone whose middle is in the pool is lit to its own edges, past the ring
+  for (let y = Math.floor(cy - rw * sy - m); y <= cy + rw * sy + m; y++) for (let x = Math.floor(cx - rw - m); x <= cx + rw + m; x++) {
+    // (an open fire lights the room round it, the floor and the walls beside its breast, not only the plane it is on)
+    // (and nothing under the walking surface takes a pool: the boards' or setts' top edge is lit apart, by lightRegion)
+    if (x < 0 || y < 0 || x >= L.w || y >= L.h || y >= P.FLY || (!o.fire && planeAt(P, x, y) !== pc)) continue;
+    const [k, c] = topAt(P, x, y); if (!k) continue;
+    const i = y * L.w + x, img = P[k], si = SI.has(c) ? SI.get(c) : -1;
+    if (si >= 0 && jointAt(img, x, y, c)) continue;
+    // on masonry the light is judged at each stone's middle, so a whole face takes one step and the pool's edge runs
+    // along the joints, never round a compass
+    const sc = si >= 0 ? stoneAt(img, x, y, c) : null;
+    const d = sc ? Math.hypot(sc[0] + 0.5 - cx, (sc[1] + 0.5 - cy) / sy) : Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); if (d > rw) continue;
+    // stone by a fire stays stone: only the stones at its heart take the fire's ramp, a step up and never past the
+    // fifth (under the flames' own); round them the warm grey a step up, then warmth alone out to the edge. Brick,
+    // plaster and wood take the fire's ramps: a core two up, a band one, then the ember's tint alone.
+    if (o.fire && si >= 0) { const heart = d <= rc, up = d <= rc * 1.6 ? Math.min(1, 5 - si) : 0; if (up > 0 || (heart && up < 0)) L.add(x, y, up); L.tint[i] = heart ? 2 : 1; L.keep[i] = 0; continue; }
+    let up = d <= rc ? 2 : o.fire ? (d <= rc * 1.6 ? 1 : 0) : 1;
+    if (o.cold) { if (si < 6) { L.add(x, y, up); if (!L.tint[i]) L.keep[i] = 1; } continue; }
+    // stone under a lamp: its core a step up, the band round it warm and no brighter (the warm grey sits half a step
+    // over the cold at the same step, so warmth alone reads as light), and never past the fifth step
+    if (si >= 0) up = Math.min(up - 1, 5 - si);
+    // on a flat coat of limewash a pool would sit as a pale disc: there the core goes a step up and warm, the band
+    // round it only warm
+    else if (PLASTER.has(c) && !o.fire) up = d <= rc ? 1 : 0;
+    if (up > 0) L.add(x, y, up);
+    if (o.fire) { L.tint[i] = 2; L.keep[i] = 0; } else if (L.tint[i] !== 2) { L.tint[i] = 1; L.keep[i] = 0; }
+  }
+}
+export function flushGlows(P) { for (const s of P.shadeQ || []) { layShade(P, ...s); MODE.glows--; } P.shadeQ = []; for (const [cx, cy, bands, sy, o] of P.glowQ || []) { poolOn(P, P.lm, cx, cy, bands, sy, o); MODE.glows--; } P.glowQ = []; }
+export function warmth(L) { for (let i = 0; i < L.up.length; i++) if (L.up[i] > 0 && !L.tint[i] && !(L.keep && L.keep[i])) L.tint[i] = 1; }
+// the light map onto a layer, each pixel by its own key: 2 the fire's ramps, 1 the lamps', 0 its own (the moon's)
+export function applyLM(L, img) { for (let i = 0; i < img.d.length; i++) { const c = img.d[i]; if (!(c >>> 24)) continue; const d = L.up[i] + L.dn[i], t = L.tint[i]; if (d || t) img.d[i] = SH(c, d, t === 2 ? FIRE : t ? WARM : null); } }
+// the fire's pixels laid into the layers now and taken out of the map (for a room whose other lights are applied by
+// candlePools, which knows one key)
+export function bakeFire(P) { const L = P.lm; for (let i = 0; i < L.tint.length; i++) { if (L.tint[i] !== 2) continue; const d = L.up[i] + L.dn[i]; for (const img of [P.back, P.tiles, P.front]) { const c = img.d[i]; if (c >>> 24) img.d[i] = SH(c, d, FIRE); } L.up[i] = 0; L.dn[i] = 0; L.tint[i] = 0; } }
+// The moon's key, out of doors: a px of cold light along every edge of the back layer that faces it against the open
+// sky (a ridge, a gable's rake, a chimney's east side, a finial); the sky ramp itself is never shifted.
+export function moonRim(P) {
+  const b = P.back, L = P.lm, open = (x, y) => x >= 0 && y >= 0 && x < b.w && y < b.h && !(b.get(x, y) >>> 24) && !(P.tiles.get(x, y) >>> 24);
+  L.keep ||= new Uint8Array(L.w * L.h);
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { if (!(b.get(x, y) >>> 24) || y >= P.FLY - 2 || P.tiles.get(x, y) >>> 24 || P.front.get(x, y) >>> 24) continue; if (open(x, y - 1) || open(x + 1, y)) { L.add(x, y, 1); L.keep[y * L.w + x] = 1; } }
+}
+// a cast shadow down a wall from a ledge that stands out from it (a jetty, a balcony, an awning): a hard top, two px two
+// steps down, then a step down to its depth
+// a region of light in one key (2 the fire's, 1 a lamp's): fn(x, y) -> the lift
+export function lightRegion(P, x0, y0, x1, y1, fn, key = 1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const d = fn(x, y); if (!d) continue; P.lm.add(x, y, d); if (x >= 0 && y >= 0 && x < P.lm.w && y < P.lm.h) P.lm.tint[y * P.lm.w + x] = key; } }
+// In town it is queued like a pool and laid once the room is painted, only where nothing stands on the tiles or front
+// layers (a balcony's deck in front of the wall keeps its own light).
+export function castShade(P, x0, x1, y, depth = 7) {
+  if (MODE.town) { (P.shadeQ ||= []).push([x0, x1, y, depth]); MODE.glows++; return; }
+  layShade(P, x0, x1, y, depth);
+}
+function layShade(P, x0, x1, y, depth) { for (let x = Math.round(x0); x < Math.round(x1); x++) for (let j = 0; j < depth; j++) { if (MODE.town && (P.tiles.get(x, y + j) >>> 24 || P.front.get(x, y + j) >>> 24)) continue; P.lm.add(x, y + j, j < 2 ? -2 : -1); } }
 export function finish(P, o = {}) {
-  warmth(P.lm); P.lm.apply(P.back, SH, WARM); P.lm.apply(P.tiles, SH, WARM); P.lm.apply(P.front, SH, WARM);
+  if (MODE.town) { panels(P); if (!P.room.inside) { riseDamp(P, roomSeed(P.room.id)); moonRim(P);
+    // the stone under each sill, where the water comes off it, pitted and thinning downward
+    for (const [wx, wy, ww, wh] of P.wins || []) weather(P, wx + 2, wx + ww - 2, wy + wh, 12, wx & 63, (t) => 0.1 * (1 - t)); } }
+  flushGlows(P); warmth(P.lm); for (const img of [P.back, P.tiles, P.front]) applyLM(P.lm, img);
   return { back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, smoke: P.smoke, pools: o.pools || [] };
 }
+export const roomSeed = (id) => { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h; };
 
 // ---------------------------------------------------------------- the street in section
 // Setts on top (their crowns lit), a bedding course, then the made ground: rubble and old earth. Drains are placed by hand.
 const SETT = [9, 7, 10, 8, 6, 9, 11, 7, 8, 10, 6, 8];
 export function street(P, x0 = 0, x1 = P.W, o = {}) {
+  if (MODE.town) return setts(P, x0, x1, o);
   const t = P.tiles, y0 = P.FLY, H = P.H;
   let a = x0, k = 0; const edge = new Int16Array(x1 - x0), wid = new Int16Array(x1 - x0), num = new Int16Array(x1 - x0);
   while (a < x1) { const w = SETT[(k + (o.seed || 0)) % SETT.length]; for (let i = 0; i < w && a + i < x1; i++) { edge[a + i - x0] = i; wid[a + i - x0] = w; num[a + i - x0] = k; } a += w; k++; }
@@ -99,22 +187,35 @@ export function win(P, x, y, w, h, o = {}) {
   for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { if (!inside(k, j)) continue; let c;
     if (o.shut) { const sw = w / 2, lk = k % Math.ceil(sw); c = idx(o.shut, k === Math.floor(sw) || lk % 5 === 4 ? 0 : j === 5 || j === h - 6 ? 0.2 : j < 2 ? 1 : 2 - (k < 2 ? 1 : 0)); if (j === 5 || j === h - 6) c = IR[2]; }
     else if (lit) { const u = Math.abs(k + 0.5 - w / 2) / (w / 2), v = j / h, drape = lit === 2 ? 1 : u > 0.62 + v * 0.16 ? 1 : 0;
-      c = drape ? (lit === 2 ? (((k + (j >> 3)) % 6) < 2 ? GL[2] : GL[3]) : idx(CU, (k % 4 === 0 ? 2 : 3))) : v < 0.45 ? GL[4] : GL[3];
+      // the room's light inside: brightest low in the middle, where its candle stands, falling to the frame
+      const dd = Math.hypot((k + 0.5 - w / 2) / (w * 0.62), (j + 0.5 - h * 0.78) / (h * 0.8)), g = dd < 0.5 ? 4 : dd < 0.95 ? 3 : 2;
+      c = drape ? (lit === 2 ? GL[Math.max(1, (dd < 0.7 ? 3 : 2) - (((k + (j >> 3)) % 6) < 2 ? 1 : 0))] : idx(CU, (k % 4 === 0 ? 2 : 3))) : GL[g];
       if (!drape && j < 3 && lit === 1) c = idx(CU, 3); }
     else { const d = k - j * 0.7; c = SKY[d > w * 0.25 && d < w * 0.25 + 5 ? 5 : d > w * 0.25 + 8 && d < w * 0.25 + 10 ? 4 : j < 3 ? 1 : 2]; }
     img.px(x + k, y + j, c); }
   if (o.sil && lit && !o.shut) { const sx = Math.round(x + w * (o.sil === 2 ? 0.62 : 0.4)), sy = y + h, D = lit === 2 ? GL[1] : W[0]; img.ellipse(sx, sy - 16, 4, 5, D); rect(img, sx - 7, sy - 11, 14, 11, D); rect(img, sx - 5, sy - 13, 10, 2, D); }
   // glazing bars: a mullion, a transom, leads
-  if (!o.shut) { const bar = lit ? W[0] : SKY[0], lead = lit ? GL[2] : SKY[1];
+  // the leads one step under the glass they cross, so the grid sits in the light instead of on it
+  const GLD = new Map([[GL[4], GL[3]], [GL[3], GL[2]], [GL[2], GL[1]], [GL[1], GL[0]]]);
+  if (!o.shut) { const bar = lit ? W[0] : SKY[0];
     for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { if (!inside(k, j)) continue; const mull = (w >= 16 && k === (w >> 1)) || (w >= 34 && (k === Math.round(w / 4) || k === Math.round((3 * w) / 4))), tr = j === Math.round(h * 0.36);
-      if (mull || tr) img.px(x + k, y + j, bar); else if (o.leads !== false && (j % 6 === 5 || (k + (w >= 16 ? 0 : 2)) % 6 === 5) && !(lit && o.sil && j > h - 16)) img.px(x + k, y + j, lead); } }
+      if (mull || tr) img.px(x + k, y + j, bar); else if (o.leads !== false && (j % 6 === 5 || (k + (w >= 16 ? 0 : 2)) % 6 === 5) && !(lit && o.sil && j > h - 16)) { const g = img.get(x + k, y + j); img.px(x + k, y + j, lit ? GLD.get(g) || g : SKY[1]); } } }
+  // the reveal: the window is set back in the wall, so the head throws its shade down the top of the glass and the
+  // east jamb its shade along the east side (the moon is upper right); the sill's top takes the light
+  if (!o.shut && MODE.town) { const GLR = (g) => GLD.get(g) || g;
+    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const inG = (a, c) => a >= 0 && a < w && c >= 0 && c < h && inside(a, c); if (!inG(k, j) || (inG(k, j - 2) && inG(k + 2, j))) continue; const g = img.get(x + k, y + j); img.px(x + k, y + j, lit ? GLR(g) : SKY[0]); } }
   // the sill
   if (!o.nosill) { box(img, x - 4, y + h + (o.stone ? 3 : 2), w + 8, 3, o.stone ? S : W, o.stone ? 4 : 3, { flat: 1 }); }
   if (o.shutters) { const sw = Math.ceil(w / 2) + 1, R = o.shutters; for (const sx of [x - 3 - sw, x + w + 3]) { planks(img, sx, y - 2, sw, h + 4, R, 2, 4, true, sx); rect(img, sx, y - 2, sw, 1, idx(R, 3)); for (const yy of [y + 3, y + h - 5]) { rect(img, sx, yy, sw, 2, IR[1]); rect(img, sx, yy, sw, 1, IR[3]); } } }
   if (o.box) flowerBox(img, x - 3, y + h + 5, w + 6, o.box);
   if (o.cat) cat(img, x + w - 9, y + h + 2, o.cat);
-  if (lit && !o.shut) { glow(P, cx, y + h / 2, [[Math.max(w, h) * 0.5 + 6, 1]], 1); if (o.spill) P.lm.region(Math.round(cx - 26), P.FLY, Math.round(cx + 26), P.FLY + 3, (xx, yy) => (Math.abs(xx - cx) < 26 - (yy - P.FLY) * 5 ? 1 : 0)); }
+  if (lit && !o.shut) { if (MODE.town) spill(P, x, y + h + (o.stone ? 3 : 2), w, 10); else glow(P, cx, y + h / 2, [[Math.max(w, h) * 0.5 + 6, 1]], 1);
+    if (o.spill) { P.lm.region(Math.round(cx - 26), P.FLY, Math.round(cx + 26), P.FLY + 3, (xx, yy) => (Math.abs(xx - cx) < 26 - (yy - P.FLY) * 5 ? 1 : 0)); for (let xx = Math.round(cx - 26); xx <= cx + 26; xx++) for (let yy = P.FLY; yy < P.FLY + 4; yy++) P.lm.cool(xx, yy); } }
+  if (MODE.town) (P.wins ||= []).push([x - 2, y - 2, w + 4, h + 4 + (o.nosill ? 0 : 5)]);
 }
+// a lit window's light falling out over its sill and down the wall under it: a short warm wedge, narrowing as it falls
+// (the sill a step up; under it on timber and limewash a step, on stone only warmth, so it never sits as a pale ledge)
+export function spill(P, x, ys, w, depth) { for (let r = 0; r < depth; r++) { const hw = w / 2 + 3 - r * 0.8, cx = x + w / 2; for (let xx = Math.floor(cx - hw); xx < cx + hw; xx++) { const c = P.back.get(xx, ys + r); if (r < 3 || !SI.has(c)) P.lm.add(xx, ys + r, 1); P.lm.cool(xx, ys + r); } } }
 export function flowerBox(img, x, y, w, kind = 1) {
   box(img, x, y, w, 6, W, 2, { flat: 1 }); rect(img, x + 2, y + 6, 2, 3, IR[1]); rect(img, x + w - 4, y + 6, 2, 3, IR[1]);
   const FLW = kind === 2 ? [E.gold[4], A.plum[3], E.gold[4]] : kind === 3 ? [A.linen[4], A.plum[4], A.linen[4]] : [A.crimson[3], A.crimson[4], E.gold[4]];
@@ -138,6 +239,8 @@ export function door(P, x, o = {}) {
   // the leaf
   for (let yy = y0 - h; yy < y0; yy++) for (let xx = x; xx < x + w; xx++) { if (!open(xx, yy)) continue; const k = xx - x, pk = k % 6, mid = o.kind === 'double' && (k === (w >> 1) || k === (w >> 1) - 1), top = !open(xx, yy - 2);
     img.px(xx, yy, idx(R, top ? b - 2 : mid ? b - 2 : pk === 5 ? b - 1 : pk === 0 && h2(Math.floor(k / 6), 0, x) > 0.4 ? b + 1 : yy > y0 - 4 ? b - 1 : b)); }
+  // the reveal: the door is set back in its frame, so the head and the east jamb throw their shade across the leaf
+  if (MODE.town) for (let yy = y0 - h; yy < y0; yy++) for (let xx = x; xx < x + w; xx++) { if (!open(xx, yy)) continue; if (!open(xx, yy - 3) || !open(xx + 3, yy)) P.lm.add(xx, yy, -1); }
   // hinges: straps with a spade end, on the left leaf edge (both edges of a double door)
   const strap = (sx, yy, dir, len) => { for (let i = 0; i < len; i++) { const xx = sx + dir * i; if (!open(xx, yy)) continue; img.px(xx, yy, IR[3]); img.px(xx, yy + 1, IR[1]); if (i === len - 1 || i === len - 2) { img.px(xx, yy - 1, IR[2]); img.px(xx, yy + 2, IR[1]); } if (i % 6 === 3) img.px(xx, yy, IR[4]); } };
   const sl = o.kind === 'double' ? (w >> 1) - 6 : w - 12;
@@ -164,7 +267,8 @@ export function wallLantern(P, x, y, img = P.back, o = {}) {
 // lapped tiles, a board and an iron gutter at the eaves. (x, y) is the left end of the eaves line; the roof rises h.
 export function roofEave(img, x, y, w, h, R = SL, o = {}) {
   const ch = 6, sw = 10, seed = o.seed ?? x;
-  for (let j = 0; j < h; j++) { const yy = y - h + j, c = Math.floor(j / ch), lj = j % ch, off = (c & 1) * (sw >> 1), inset = o.hip ? Math.round((1 - j / h) * o.hip) : 0;
+  if (MODE.town) slates(img, x, y, w, h, R, { seed, hip: o.hip, moss: o.moss, clay: R === CL });
+  else for (let j = 0; j < h; j++) { const yy = y - h + j, c = Math.floor(j / ch), lj = j % ch, off = (c & 1) * (sw >> 1), inset = o.hip ? Math.round((1 - j / h) * o.hip) : 0;
     for (let k = inset; k < w - inset; k++) { const n = Math.floor((k + off) / sw), lk = (k + off) % sw, hv = h2(n, c, seed); let t = j < h * 0.34 ? 3 : 2;
       if (hv > 0.93) t -= 1; else if (hv < 0.05) t += 1;                    // a slate replaced, a slate gone dark
       if (lj === ch - 1) t = 1; else if (lk === sw - 1 && lj > 0) t -= 1; else if (lj === 0 && t < 4) t += 0;
@@ -179,10 +283,13 @@ export function roofEave(img, x, y, w, h, R = SL, o = {}) {
 // the slates' edge outside them, a finial. (cx, yb) is the middle of its foot; w its width there; h its height.
 export function gable(P, cx, yb, w, h, o = {}) {
   const img = o.img || P.back, PR = o.hue || PL, RR = o.roofR || SL, hw = w / 2;
+  // in town the gable's daub is the limewash, laid over its whole box and cut to the triangle
+  let lw = null; if (MODE.town) { lw = new Img(Math.ceil(w) + 2, h); limewash(lw, 0, 0, lw.w, h, PR, cx + yb, 1); }
   for (let j = 0; j < h; j++) { const yy = yb - h + j, half = Math.round(hw * ((j + 1) / h)); for (let k = -half; k < half; k++) { const e = half - Math.abs(k + 0.5); let c;
     if (e < 3) c = idx(RR, k > 0 ? 3 : 2);                                          // the slates' edge
     else if (e < 7) c = W[k > 0 ? (e < 4 ? 3 : 2) : (e < 4 ? 2 : 1)];                 // the barge board
     else if (e < 8) c = W[0];
+    else if (lw) { c = e < 10 ? idx(PR, 0) : lw.get(Math.round(hw) + k + 1, j); if (e >= 10) { img.px(cx + k, yy, c); markLime(img, cx + k, yy, PR, 1); continue; } }
     else { const X = cx + k, a = vnoise(X / 17, yy / 12, cx); c = idx(PR, e < 10 ? 0 : a > 0.84 ? 2 : 1); }
     img.px(cx + k, yy, c); } }
   // the frame inside: a collar, a king post, queen struts, raking struts
@@ -222,7 +329,7 @@ export function house(P, x, w, o = {}) {
   // ---- ground storey
   if (o.ground === 'frame') {
     coursed(img, x, y0 - 22, w, 22, S, { bh: 8, bw: 16, base: 3, seed, gy: y0, arris: 1 }); rect(img, x, y0 - 23, w, 1, S[5]);
-    plaster(img, x, y0 - gh, w, gh - 23, PR, seed, 1); const nb = g.length;
+    plaster(img, x, y0 - gh, w, gh - 23, PR, seed, MODE.town ? 0.5 : 1); const nb = g.length;   // in town a half step under the storeys over it: it lies under their jetty
     for (let i = 0; i <= nb; i++) post(img, Math.round(x + (i * (w - 5)) / nb), y0 - gh, 5, gh - 23); beam(img, x, y0 - 28, w, 5); beam(img, x, y0 - gh + 40, w, 4);
   } else {
     coursed(img, x, y0 - gh, w, gh, S, { bh: 8, bw: 17, base: 2, seed, gy: y0, arris: 1, shade: (xx, yy) => (yy < y0 - gh + 5 ? -1 : 0) });
@@ -245,7 +352,7 @@ export function house(P, x, w, o = {}) {
   ups.forEach((spec, f) => {
     const jx = x - jet * (f + 1), jw = w + 2 * jet * (f + 1), yy = top - sh, n = spec.length, pw = jw / n;
     for (let k = 4; k < jw - 4; k += 11) { rect(img, jx + k, top, 4, 4, W[0]); rect(img, jx + k + 3, top, 1, 3, W[2]); }   // the joist ends under the jetty
-    rect(img, jx + jet, top + 4, jw - 2 * jet, 2, idx(o.ground === 'frame' ? PR : S, 0));                                // and its shade on the wall below
+    if (MODE.town) castShade(P, jx + jet, jx + jw - jet, top + 4, 7); else rect(img, jx + jet, top + 4, jw - 2 * jet, 2, idx(o.ground === 'frame' ? PR : S, 0));   // and its shade on the wall below
     plaster(img, jx, yy, jw, sh, PR, seed + f * 7, 1);
     beam(img, jx, top - 6, jw, 6); beam(img, jx, yy, jw, 5); beam(img, jx, yy + 45, jw, 4);
     for (let i = 0; i <= n; i++) post(img, Math.round(jx + (i * (jw - 5)) / n), yy + 5, 5, sh - 11);
@@ -273,11 +380,12 @@ export function house(P, x, w, o = {}) {
 // a shop's window: small leaded panes over a stall board let down on chains, the wares on it in the light
 export function shopWindow(P, x, y0, w, kind = 0) {
   const img = P.back, y = y0 - 80, h = 42; rect(img, x - 3, y - 3, w + 6, h + 6, W[1]); rect(img, x - 3, y - 3, w + 6, 1, W[3]);
-  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) img.px(x + k, y + j, k % 9 === 8 || j % 10 === 9 ? W[0] : j < h * 0.5 ? GL[4] : GL[3]);
+  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const dd = Math.hypot((k + 0.5 - w / 2) / (w * 0.6), (j + 0.5 - h * 0.6) / (h * 0.75)); img.px(x + k, y + j, k % 9 === 8 || j % 10 === 9 ? W[0] : MODE.town ? GL[dd < 0.55 ? 4 : dd < 1 ? 3 : 2] : j < h * 0.5 ? GL[4] : GL[3]); }
   // what is in it: a row of things in silhouette against the light
   for (let i = 0; i < Math.floor(w / 12); i++) { const cx = x + 6 + i * 12, t = (i + kind) % 4, D = W[0]; if (t === 0) { rect(img, cx - 3, y + h - 12, 6, 12, D); rect(img, cx - 1, y + h - 16, 2, 4, D); } else if (t === 1) img.ellipse(cx, y + h - 6, 4, 6, D); else if (t === 2) { rect(img, cx - 4, y + h - 5, 8, 5, D); rect(img, cx - 2, y + h - 9, 4, 4, D); } else { rect(img, cx - 1, y + h - 18, 2, 18, D); rect(img, cx - 3, y + h - 14, 6, 2, D); } }
   box(img, x - 6, y + h + 3, w + 12, 4, W, 3, { flat: 1 }); for (const k of [0, w - 3]) { rect(img, x + k, y + h + 7, 3, 9, W[1]); line(img, x + k + 1, y + h + 7, x + k + (k ? 5 : -5), y + h - 4, IR[2]); }
-  glow(P, x + w / 2, y + h / 2, [[w * 0.5 + 8, 1]], 0.9); P.lm.region(x - 10, y0, x + w + 10, y0 + 3, (xx, yy) => (Math.abs(xx - x - w / 2) < w / 2 + 10 - (yy - y0) * 6 ? 1 : 0));
+  if (MODE.town) { spill(P, x - 4, y + h + 3, w + 8, 12); for (let xx = x - 10; xx <= x + w + 10; xx++) for (let yy = y0; yy < y0 + 4; yy++) if (Math.abs(xx - x - w / 2) < w / 2 + 10 - (yy - y0) * 6) { P.lm.add(xx, yy, 1); P.lm.cool(xx, yy); } (P.wins ||= []).push([x - 3, y - 3, w + 6, h + 10]); }
+  else { glow(P, x + w / 2, y + h / 2, [[w * 0.5 + 8, 1]], 0.9); P.lm.region(x - 10, y0, x + w + 10, y0 + 3, (xx, yy) => (Math.abs(xx - x - w / 2) < w / 2 + 10 - (yy - y0) * 6 ? 1 : 0)); }
 }
 
 // ---------------------------------------------------------------- the second row: houses a street behind, seen over the
@@ -288,6 +396,8 @@ export function backRow(P, x0, x1, o = {}) {
     // one step off the sky: a wall, a roof a step lighter, a clean moonlit roofline two px deep, the eaves' shade under it
     for (let k = 0; k < w && x + k < x1; k++) { const roofY = gab ? top - Math.round(rh * (1 - Math.abs(k + 0.5 - w / 2) / (w / 2))) : top - rh;
       for (let y = roofY; y < y0; y++) { const inRoof = y < top, rim = k >= w - 2; img.px(x + k, y, SKY[inRoof ? (y < roofY + 2 ? 7 : gab ? (k > w / 2 ? 5 : 4) : (y - roofY) % 6 === 5 ? 4 : 5) : y < top + 2 ? 2 : rim ? 6 : k < 3 ? 3 : 4]); } }
+    // in town the street behind is built like this one: a jetty line at each storey, the studs of a framed upper floor
+    if (MODE.town) for (let f = 1; f * 70 < hh - 20; f++) { const jy = y0 - f * 70, framed = h2(i, 10, seed) > 0.45; for (let k = 1; k < w - 2 && x + k < x1; k++) { img.px(x + k, jy, SKY[5]); img.px(x + k, jy + 1, SKY[2]); if (framed && k % 13 === 6) for (let j = 2; j < 68 && jy - j > top + 2; j++) img.px(x + k, jy - j, SKY[3]); } }
     if (h2(i, 3, seed) > 0.35) { const cx = x + 8 + Math.floor(h2(i, 4, seed) * (w - 24)), ct = top - rh - 14 + (gab ? 12 : 0); if (cx + 9 < x1) { rect(img, cx, ct, 9, 40, SKY[4]); rect(img, cx + 7, ct, 2, 40, SKY[6]); rect(img, cx - 1, ct - 2, 11, 2, SKY[7]); rect(img, cx + 2, ct - 6, 4, 4, SKY[5]); } }
     // its windows: dark panes in the wall, and at most one lit in a house, a deep amber a long way off (never the
     // foreground's yellow), of three kinds: a tall casement, a square one with a cross, a narrow slip

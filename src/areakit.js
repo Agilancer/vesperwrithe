@@ -8,6 +8,7 @@
 //   r.pl     { 'x,y': kind }                which of the library's ledges a run of T.PLAT is
 // Back layers are held down toward the ink ("two or three steps darker than anything you can touch"). Pieces load one by
 // one as rooms want them, so a phone holds only what is near.
+import { propFires, bandFires } from './hearths.js';
 import { ART, draw, canvasOf, need, atlasMeta } from './assets.js';
 import { TILE, T } from './rooms.js';
 import { G } from './state.js';
@@ -66,23 +67,43 @@ export function composeKit(r, canvasFor) {
   const props = (r.props || []).map((p) => ({ ...p, m: meta(p.ref, area), im: p.dim ? dimmed(p.ref, area, p.dim) : pic(p.ref, area) })).filter((p) => p.m && p.im);
   const box = (p) => { const a = p.m.anchor || [p.m.w >> 1, p.m.h], x0 = Math.round(p.x - (p.flip ? p.m.w - a[0] : a[0])), y0 = Math.round(p.at === 'top' ? p.y : p.y - a[1]); return [x0, y0]; };
   for (const p of props) { const [x0, y0] = box(p); for (const [fx, fy] of p.m.flames || []) out.lights.push({ x: x0 + (p.flip ? p.m.w - 1 - fx : fx), y: y0 + fy - 12 }); }
+  for (const p of props) {
+    const bed = propFires[p.ref.split(':').pop()]; if (!bed) continue;
+    const [x0, y0] = box(p), [dx, dy, w, h, rise] = bed;
+    (out.hearths ||= []).push({ x: x0 + (p.flip ? p.m.w - 1 - dx : dx), y: y0 + dy, w, h, rise });
+  }
   const own = (r.feats || []).filter((f) => f.atlas && ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
+  const hasBandFire = r.bands?.some(q => bandFires[q.k]);
   const put = (c, p, sx) => { const [x0, y0] = box(p); if (x0 + p.m.w < sx || x0 > sx + 1024) return; if (p.flip) { c.save(); c.translate(x0 - sx + p.m.w, y0); c.scale(-1, 1); c.drawImage(p.im, 0, 0); c.restore(); } else c.drawImage(p.im, x0 - sx, y0); };
   for (let sx = 0; sx < pw; sx += 1024) {
     const sw = Math.min(1024, pw - sx), bc = canvasFor(sw, ph), tc = canvasFor(sw, ph), b = bc.getContext('2d'), t = tc.getContext('2d');
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false; b.clearRect(0, 0, sw, ph); t.clearRect(0, 0, sw, ph);
     // ---- the back wall, region by region, then the strips of architecture standing on it
     b.save(); b.translate(-sx, 0);
-    const wallOn = (z) => { for (const w of r.walls || []) { if (!!w.z !== z) continue; const im = dimmed('surfaces/' + w.k, area, w.dim ?? r.wallDim ?? 0.6); if (!im) continue; b.fillStyle = pattern(b, im); b.fillRect(w.x0 * TILE, w.y0 * TILE, (w.x1 - w.x0 + 1) * TILE, (w.y1 - w.y0 + 1) * TILE); } };
-    wallOn(false);
+    const wallOn = (z, ctx) => { for (const w of r.walls || []) { if (!!w.z !== z) continue; const im = dimmed('surfaces/' + w.k, area, w.dim ?? r.wallDim ?? 0.6); if (!im) continue; ctx.fillStyle = pattern(ctx, im); ctx.fillRect(w.x0 * TILE, w.y0 * TILE, (w.x1 - w.x0 + 1) * TILE, (w.y1 - w.y0 + 1) * TILE); } };
+    wallOn(false, b);
     for (const q of r.bands || []) { const im = dimmed('parallax/' + q.k, area, q.dim ?? 0.4); if (!im) continue; const y = q.y * TILE - im.height, x0 = q.x0 * TILE, x1 = (q.x1 + 1) * TILE;
-      b.save(); b.beginPath(); b.rect(x0, y, x1 - x0, im.height); b.clip(); for (let x = x0 - (q.dx || 0); x < x1; x += im.width) b.drawImage(im, x, y); b.restore(); }
-    wallOn(true);   // what is built against the wall in front of its arcades (a turret's shell)
+      b.save(); b.beginPath(); b.rect(x0, y, x1 - x0, im.height); b.clip(); for (let x = x0 - (q.dx || 0); x < x1; x += im.width) {
+        b.drawImage(im, x, y);
+        for (const [dx, dy, w, h, rise] of bandFires[q.k] || []) {
+          const px = x + dx;
+          if (px >= sx && px < sx + sw && px - w / 2 >= x0 && px + w / 2 <= x1)
+            (out.hearths ||= []).push({ x: px, y: y + dy, w, h, rise, dim: 1 - (q.dim ?? 0.4) });
+        }
+      }
+      b.restore(); }
+    // Paint anything in front of a live hearth at the bottom of the tiles
+    // layer, so the fire stays behind piers, furniture and hanging tools.
     b.restore();
-    for (const f of own) if (f.layer !== 'front' && f.layer !== 'over') draw(b, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
-    for (const q of r.poles || []) { const pc = q.c || POLE; pc.forEach((c, k) => { b.fillStyle = c; b.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { b.fillStyle = pc[3]; b.fillRect(q.x - 1 - sx, y, pc.length + 1, 2); } }   // scaffold standards, lashed
-    for (const p of props) if ((p.layer || p.m.layer || 'back') !== 'front' && p.layer !== 'mid') put(b, p, sx);
+    let above = hasBandFire ? t : b;
+    above.save(); above.translate(-sx, 0); wallOn(true, above); above.restore();
+    for (const f of own) if (f.layer !== 'front' && f.layer !== 'over') draw(above, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
+    for (const q of r.poles || []) { const pc = q.c || POLE; pc.forEach((c, k) => { above.fillStyle = c; above.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { above.fillStyle = pc[3]; above.fillRect(q.x - 1 - sx, y, pc.length + 1, 2); } }   // scaffold standards, lashed
+    for (const p of props) if ((p.layer || p.m.layer || 'back') !== 'front' && p.layer !== 'mid') {
+      put(above, p, sx);
+      if (propFires[p.ref.split(':').pop()]) above = t;
+    }
     // ---- the masonry: its body, the surface of what is walked on, the soffit of what hangs overhead
     const cx0 = Math.floor(sx / TILE), cx1 = Math.min(W - 1, Math.floor((sx + sw - 1) / TILE));
     const body = (im, x, y, oy) => { if (!im) { t.fillStyle = '#45486e'; t.fillRect(x * TILE - sx, y * TILE, TILE, TILE); return; } const X = x * TILE, Y = y * TILE - oy, w = im.width, h = im.height; t.drawImage(im, ((X % w) + w) % w, ((Y % h) + h) % h, TILE, TILE, X - sx, y * TILE, TILE, TILE); };

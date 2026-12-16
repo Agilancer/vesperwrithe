@@ -94,6 +94,16 @@ export const ENV = {
   ice: ramp('#0a1430', '#122a52', '#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'),
   // the Dark Lord's glass: a magenta violet, kept apart from the hero's blue-violet scarf
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
+  // Bellmourn's lights (tools/art/bm_kit.mjs), index-parallel to `stone`: stone in lamplight, a warm grey at the stone's
+  // own values that tops out warm white (never gold); stone by a fire, orange falling off to ember red-brown
+  lampstone: ramp('#120b14', '#231720', '#3a262a', '#553e37', '#745d48', '#978161', '#bdaf89', '#d9d7cb'),
+  firestone: ramp('#140a0e', '#2a1014', '#461a16', '#6a2818', '#92401c', '#b85c22', '#dc822e', '#f2a84a'),
+  // limewash and daub by a fire, index-parallel to ARMS.linen and FOLK.cream
+  fireplaster: ramp('#3e1c16', '#7a3a1c', '#b05a22', '#d8822e', '#f2aa4c'),
+  // the half steps of the town's limewash: limeH[i] lies between ARMS.linen[i] and [i + 1] (creamH: FOLK.cream), for a
+  // panel limed again later, or grimed at its foot, a half step off its neighbours
+  limeH: ramp('#443a43', '#736666', '#a4968a', '#d1c5b0', '#f3e9d5'),
+  creamH: ramp('#514333', '#7d6b4d', '#aa9670', '#d1c19b', '#f1e7c9'),
 };
 
 // The City State of Phobos: the liveries of Velscour's own (blood red, royal blue, white with skulls, forest green, grey

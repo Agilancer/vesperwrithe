@@ -4,17 +4,36 @@
 // (tools/art/bm_kit.mjs, tools/art/bm_props.mjs), all of it measured against a 62 px man; they are set out by hand here.
 import { Img, clamp, hash, vnoise, grid } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
-import { candlePools, coursed, dressed, archD, archRing, archReveal, bellDevice, idx, column, deadTree, chain, cylTone, earth, tuft, fir, rock } from './env.mjs';
+import { candlePools, archD, archRing, archReveal, bellDevice, idx, column, deadTree, chain, cylTone, earth, tuft, fir, rock } from './env.mjs';
 import { TILE } from '../../src/rooms.js';
 import { SMITHY } from '../../src/town.js';
-import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, SH, h2, rect, box, line, planks, beam, post, brace, plaster, frame, finish, street, drain, win, door, wallLantern, roofEave, gable, dormer, chimney, house, backRow, alley, hangSign, ICON, cat, flowerBox, glow, warmth, WARM } from './bm_kit.mjs';
+import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, SH, h2, coursed, dressed, rect, box, line, planks, beam, post, brace, plaster, frame, finish, street, drain, win, door, wallLantern, roofEave, gable, dormer, chimney, house, backRow, alley, hangSign, ICON, cat, flowerBox, glow, warmth, flushGlows, WARM, applyLM, bakeFire, castShade, lightRegion } from './bm_kit.mjs';
+import { MODE, grain, streaks, panels } from './bm_mat.mjs';
+import { earth as woodsEarth } from './woods_ground.mjs';
 import { lamp, barrel, crate, sack, produce, bucket, wheel, cart, wagon, wheelbarrow, well, tree, bush, hay, bale, bench, stool, table, ladder, notice, woodpile, pump, trough, fence, paling, lowWall, milestone, mountingBlock, hitch, signpost, crow, broom, washing, stall, GOODS } from './bm_props.mjs';
 
-// a platform's boards (one-way) on the tiles layer: planks end-on, a lit edge, joist ends under them
+// a platform's boards (one-way) on the tiles layer. Its top is the line he stands on, to the pixel. Timber: the deck
+// boards' lit top, butt joints where one board ends and the next begins (nailed either side), the edge board's face
+// with its grain, the shade under it, joist ends; the shade it throws on whatever stands behind. o.stone: a slab with a
+// moulded nosing; o.cap: a roof's ridge of tiles (that ramp) is the top instead; o.scaffold: loose boards on putlogs.
 function boards(P, tx0, tx1, ty, o = {}) {
-  const t = P.tiles, x = tx0 * TILE, w = (tx1 - tx0 + 1) * TILE, y = ty * TILE, R = o.stone ? S : W, b = o.stone ? 4 : 3;
-  for (let k = 0; k < w; k++) for (let j = 0; j < 6; j++) t.px(x + k, y + j, idx(R, j === 0 ? b + 2 : j === 1 ? b + 1 : j === 5 ? b - 2 : k % (o.stone ? 24 : 12) === 11 ? b - 1 : b));
-  if (!o.stone) for (let k = 5; k < w - 4; k += 18) { rect(t, x + k, y + 6, 5, 5, W[1]); rect(t, x + k + 4, y + 6, 1, 4, W[2]); }
+  const t = P.tiles, x = tx0 * TILE, w = (tx1 - tx0 + 1) * TILE, y = ty * TILE, seed = tx0 * 31 + ty;
+  if (o.stone) {
+    for (let k = 0; k < w; k++) { const jt = (k % 24) === 23; for (let j = 0; j < 8; j++) t.px(x + k, y + j, S[j === 0 ? 6 : j === 1 ? (jt ? 3 : 5) : j === 2 ? 4 : j === 3 ? 5 : j === 4 ? 3 : j === 5 ? 4 : j === 6 ? 2 : 1]); }
+    for (let k = -3; k < w - 3; k++) for (let j = 8; j < 12; j++) P.lm.add(x + k, y + j, -1);
+    return;
+  }
+  const H = o.scaffold ? 5 : 7, butts = [];
+  for (let a = 10 + Math.floor(h2(seed, 0, 61) * 20); a < w - 6; a += 26 + Math.floor(h2(a, seed, 62) * 28)) butts.push(a);
+  for (let k = 0; k < w; k++) { const bj = butts.includes(k), step = o.scaffold && butts.some((a) => k > a && k <= a + 3);
+    for (let j = 0; j < H; j++) t.px(x + k, y + j, j === 0 ? (bj ? W[3] : step ? W[4] : W[5]) : j === 1 ? (bj ? W[2] : W[4]) : j === H - 1 ? W[1] : bj ? W[1] : W[3]); }
+  grain(t, x, y + 1, w, H - 2, W, 3, true, seed);
+  // a nail each side of a butt joint: one px of dark, warm iron
+  for (const a of butts) for (const d of [-2, 2]) if (a + d > 0 && a + d < w - 1) t.px(x + a + d, y + 2, E.bronze[1]);
+  if (o.cap) for (let k = -4; k < w + 4; k++) { t.px(x + k, y, idx(o.cap, 4)); t.px(x + k, y + 1, idx(o.cap, (k % 10) === 9 ? 1 : 3)); t.px(x + k, y + 2, idx(o.cap, (k % 10) === 9 ? 1 : 2)); }
+  if (!o.scaffold && !o.cap) for (let k = 6; k < w - 8; k += 22) { rect(t, x + k, y + H, 5, 4, W[2]); rect(t, x + k, y + H + 3, 5, 1, W[1]); rect(t, x + k + 4, y + H, 1, 3, W[3]); t.px(x + k + 2, y + H + 1, W[1]); }
+  // the shade it throws down what stands behind it: a hard top, as deep as the deck stands out
+  castShade(P, x - 3, x + w - 3, y + H, o.scaffold ? 5 : 7);
 }
 // a timber rail on the front layer: he stands behind it
 function rail(P, x0, x1, y, o = {}) {
@@ -58,7 +77,7 @@ function guildhall(P, x, w) {
       const dl = archD(xx, yy, cx - ww / 4, yb, ww / 2 - 3, wh * 0.72, 0.75), dr = archD(xx, yy, cx + ww / 4, yb, ww / 2 - 3, wh * 0.72, 0.75), eye = Math.hypot(xx + 0.5 - cx, yy + 0.5 - (yb - wh * 0.8)) - 5;
       if (dl > 0 && dr > 0 && eye > 0) { b.px(xx, yy, S[xx > cx ? 5 : 4]); continue; }
       const v = (yb - yy) / wh; b.px(xx, yy, eye <= 0 ? E.glassG[3] : (yb - yy) % 9 === 0 || Math.abs(xx - cx) % 6 === 3 ? GL[2] : v > 0.5 ? GL[4] : GL[3]); }
-    glow(P, cx, yb - wh / 2, [[30, 1]], 1.5); }
+    /* no spill: the balcony's rail stands in front of the glass, and against it the rail is in silhouette */ }
   for (const cx of [(cxs[0] + cxs[1]) / 2, (cxs[1] + cxs[2]) / 2]) { const sx = Math.round(cx); for (let j = 0; j < 20; j++) { const hw = j < 12 ? 8 : Math.round(8 * (1 - (j - 12) / 8)); for (let k = -hw; k <= hw; k++) b.px(sx + k, g1 - 72 + j, Math.abs(k) === hw || j === 0 ? E.gold[3] : A.crimson[k > 2 ? 2 : 1]); } bellDevice(b, sx, g1 - 68, E.gold, 3); }
   // the cornice on its corbel table, the roof with dormers, a bell-cote astride the ridge with its weathercock
   for (let k = -6; k < w + 6; k++) for (let j = 0; j < 7; j++) b.px(x + k, top - 7 + j, S[j === 0 ? 7 : j === 1 ? 6 : j === 6 ? 2 : 4]); for (let k = 0; k < w; k += 9) { rect(b, x + k, top, 4, 4, S[4]); rect(b, x + k, top + 4, 4, 1, S[1]); }
@@ -105,7 +124,8 @@ function paintMarket(room) {
   barrel(t, 70 * TILE + 2, y0, { w: 28, h: 32, tap: 1 });
   // ---- the stalls, each with its trader before it (src/town.js)
   const ST = [[13, RED, F.cream, 'blades', 'sword'], [29, F.indigo, E.gold, 'armour', 'shield'], [46, A.plum, F.cream, 'crystals', 'star'], [62, A.jade, F.cream, 'potions', 'potion'], [81, TEAL, F.ochre, 'gems', 'gem'], [97, H.leather, E.gold, 'curios', 'ring'], [111, RED, F.black, 'cards', 'dice']];
-  for (const [tx, a, c, g, ic] of ST) stall(P, tx * TILE + 8 - 32, { a, b: c, goods: GOODS[g], back: GOODS[g + 'Back'], icon: ic });
+  // each awning throws its shade down the back of its stall
+  for (const [tx, a, c, g, ic] of ST) { stall(P, tx * TILE + 8 - 32, { a, b: c, goods: GOODS[g], back: GOODS[g + 'Back'], icon: ic }); castShade(P, tx * TILE + 8 - 32, tx * TILE + 8 - 32 + 88, y0 - 90, 8); }
   // ---- the street's furniture
   notice(b, 46, y0);
   for (const x of [150, 412, 544, 826, 1420, 1690]) lamp(P, x);
@@ -116,7 +136,7 @@ function paintMarket(room) {
   pump(b, 1872, y0);
   // nothing shorter than a man stands nearer than him: what is on the cobbles is against the walls, behind him
   sack(b, 1180, y0, F.cream); sack(b, 1196, y0, F.ochre, { h: 15 }); crate(b, 1598, y0, 24, 18, 3);
-  street(P, 0, P.W, { worn: (x) => ST.some(([tx]) => Math.abs(x - tx * TILE - 8) < 40) });
+  street(P, 0, P.W, { worn: (x) => ST.some(([tx]) => Math.abs(x - tx * TILE - 8) < 40), puddles: [[506, 26], [1291, 34]] });
   drain(P, 700); drain(P, 1380);
   return finish(P);
 }
@@ -154,7 +174,7 @@ function forge(P, S0) {
   // tools at the hearth: a poker and a rake hung on its end, the tuyere where the bellows blow in
   for (const [k, L] of [[x1 + 4, 22], [x1 + 8, 18]]) { rect(b, k, top - 1, 1, L, IR[4]); rect(b, k - 1, top - 3, 3, 2, IR[3]); }
   rect(b, x0 - 7, y0 + S0.bellows[1] - 3, 9, 5, IR[2]); rect(b, x0 - 7, y0 + S0.bellows[1] - 3, 9, 1, IR[4]);
-  glow(P, cx, top - 2, [[26, 2], [58, 1]], 0.95); P.lm.region(cx - 40, y0, cx + 70, y0 + 3, (xx, yy) => (Math.abs(xx - cx - 14) < 50 - (yy - y0) * 9 ? 1 : 0));
+  glow(P, cx, top - 2, [[26, 2], [58, 1]], 0.95, P.lm, { fire: 1 }); lightRegion(P, cx - 40, y0, cx + 70, y0 + 3, (xx, yy) => (Math.abs(xx - cx - 14) < 50 - (yy - y0) * 9 ? 1 : 0), 2);
 }
 function grindstone(img, x, y0) {   // a sandstone wheel in an oak frame over its water box, a crank and a treadle
   for (const k of [0, 40]) { brace(img, x + k + (k ? 0 : 0), y0, x + (k ? 32 : 8), y0 - 34, 4, 2); } beam(img, x + 4, y0 - 36, 38, 4, 2); planks(img, x + 6, y0 - 16, 34, 10, W, 2, 34, false, 5); rect(img, x + 6, y0 - 16, 34, 1, W[4]); rect(img, x + 8, y0 - 15, 30, 2, E.water[2]);
@@ -217,7 +237,7 @@ function paintSmithy(room) {
   // ---- the fuel store: a roof on posts (a platform), stacked logs (a platform), the coal bunker (solid), the block and axe
   { const x0 = 60 * TILE, x1 = 71 * TILE, ry = 17 * TILE; for (const px of [x0 + 2, x1 - 8]) { post(b, px, ry + 6, 6, y0 - ry - 6, 2); brace(b, px + (px < x0 + 20 ? 6 : -1), ry + 30, px + (px < x0 + 20 ? 26 : -22), ry + 8, 4, 2); }
     planks(b, x0 + 8, ry + 6, x1 - x0 - 16, 30, W, 1, 10, true, 47); rect(b, x0 + 8, ry + 36, x1 - x0 - 16, 1, W[0]);
-    boards(P, 60, 70, 17); for (let k = x0 - 4; k < x1 + 4; k++) { t.px(k, ry - 3, idx(CL, 4)); t.px(k, ry - 2, idx(CL, (k % 10) === 9 ? 1 : 3)); t.px(k, ry - 1, idx(CL, (k % 10) === 9 ? 1 : 2)); }
+    boards(P, 60, 70, 17, { cap: CL });
     woodpile(b, 1078, y0, 54, 4); woodpile(t, 62 * TILE, y0, 32, 4);
     for (let k = 0; k < 32; k++) for (let j = 0; j < 4; j++) t.px(62 * TILE + k, 21 * TILE + j, j === 0 ? W[4] : j === 3 ? BK[1] : W[3]);
     // the bunker: tarred boards, the coal heaped over its lip
@@ -266,7 +286,7 @@ function stable(P, x, w) {   // a horse box and a hay bay under a loft; its roof
   for (const px of [x, mid - 2, x + w - 5]) post(b, px, ry + 6, 5, y0 - ry - 6, 2); beam(b, x, ry + 28, w, 4, 2);
   // the loft door and its hoist beam; the roof's edge (the boards themselves are the platform)
   rect(b, mid - 9, ry + 8, 18, 18, W[0]); planks(b, mid - 8, ry + 9, 16, 17, W, 2, 5, true, 83); rect(b, mid - 8, ry + 14, 16, 1, IR[2]);
-  boards(P, 19, 25, 17); for (let k = x - 6; k < x + w + 6; k++) { P.tiles.px(k, ry - 3, idx(CL, 4)); P.tiles.px(k, ry - 2, idx(CL, k % 10 === 9 ? 1 : 3)); P.tiles.px(k, ry - 1, idx(CL, k % 10 === 9 ? 1 : 2)); }
+  boards(P, 19, 25, 17, { cap: CL });
 }
 // the town cross on its steps, the bell carved on its plinth, stood between the two stones
 function bellMonument(P, cx) {
@@ -314,7 +334,7 @@ function paintInn(room) {
     door(P, tx + 12, { kind: 'arch', w: 30, h: 70, grille: 2 }); for (const yy of [wt + 30, wt - 30]) { rect(b, tx + 34, yy, 3, 16, S[0]); rect(b, tx + 37, yy, 1, 16, S[5]); }
     win(P, tx + 20, wt - 4, 12, 16, { lit: 1, stone: 1, leads: false }); }
   // a brazier burning on the walk, the watch's spears beside it; the castle's bell on a banner down the wall
-  { const bx = 980; rect(b, bx - 1, wt - 22, 2, 17, IR[2]); for (let j = 0; j < 7; j++) rect(b, bx - 6 + (j >> 1), wt - 29 + j, 12 - (j >> 1) * 2, 1, IR[j === 0 ? 4 : 2]); rect(b, bx - 4, wt - 31, 8, 2, A.ember[3]); P.lights.push({ x: bx, y: wt - 44 }); glow(P, bx, wt - 32, [[18, 2], [42, 1]], 1);
+  { const bx = 980; rect(b, bx - 1, wt - 22, 2, 17, IR[2]); for (let j = 0; j < 7; j++) rect(b, bx - 6 + (j >> 1), wt - 29 + j, 12 - (j >> 1) * 2, 1, IR[j === 0 ? 4 : 2]); rect(b, bx - 4, wt - 31, 8, 2, A.ember[3]); P.lights.push({ x: bx, y: wt - 44 }); glow(P, bx, wt - 32, [[10, 2], [26, 1]], 1, P.lm, { fire: 1 });
     for (const k of [18, 23]) { rect(b, bx + k, wt - 52, 1, 47, W[3]); rect(b, bx + k - 1, wt - 58, 3, 6, A.silver[3]); b.px(bx + k, wt - 60, A.silver[4]); } }
   for (let j = 0; j < 58; j++) for (let k = 0; k < 18; k++) { const notch = j > 49 ? (j - 49) * 1.1 : 0; if (notch && Math.abs(k - 8.5) < notch) continue; b.px(900 + k, wt + 24 + j, k === 1 || k === 16 ? E.gold[3] : idx(A.crimson, 2 + [0, 0, 1, 1, 0, 0, -1, 0, 1, 0, 0, 1, 1, 0, -1, 0, 1, 1][k] * 0.6 - (j < 3 ? 1 : 0))); } rect(b, 898, wt + 22, 22, 2, E.gold[4]); bellDevice(b, 909, wt + 38, E.gold, 3);
   // ---- the gatehouse (solid over the passage): big stones, quoins up its town corner, strings, loops, a lit guardroom
@@ -353,13 +373,13 @@ function paintInn(room) {
   lowWall(b, 644, 700, y0, 26, { base: 3 }); lowWall(b, 790, 860, y0, 26, { base: 3 });
   bellMonument(P, 744);
   for (const x of [14, 620, 880, 1040]) lamp(P, x);
-  glow(P, 41 * TILE + 8, y0 - 26, [[28, 1]], 0.7); glow(P, 51 * TILE + 8, y0 - 34, [[32, 1]], 0.8);   // the rest stone's and the warp stone's own light
+  glow(P, 41 * TILE + 8, y0 - 26, [[28, 1]], 0.7); glow(P, 51 * TILE + 8, y0 - 34, [[32, 1]], 0.8, P.lm, { cold: 1 });   // the rest stone's and the warp stone's own light
   // Jory's corner by the gate: his ladder against the wall, the oil can, a sentry box
   ladder(b, 1000, y0, 1018, y0 - 96); bucket(b, 1030, y0);
   { const sx = 926; planks(b, sx, y0 - 84, 34, 84, W, 2, 7, true, 85); rect(b, sx + 5, y0 - 70, 24, 70, F.black[0]); post(b, sx, y0 - 84, 4, 84, 2); post(b, sx + 30, y0 - 84, 4, 84, 3); for (let j = 0; j < 14; j++) { const hw = Math.round(6 + j * 1.2); for (let k = -hw; k < hw; k++) b.px(sx + 17 + k, y0 - 98 + j, idx(SL, j === 13 ? 1 : k > 0 ? 3 : 2)); } }
   // a cask and a sack against the inn's wall, a crate by the alley (nothing low stands nearer than him)
   barrel(b, 124, y0, { h: 26 }); sack(b, 148, y0, F.cream); crate(b, 572, y0, 22, 18, 5);
-  street(P, 0, P.W, { seed: 5, worn: (x) => x > 640 && x < 870 });
+  street(P, 0, P.W, { seed: 5, worn: (x) => x > 640 && x < 870, puddles: [[214, 22], [1058, 30]] });
   drain(P, 590); straw(P, 296, 424, 3); flags(P, 136, 184);
   return finish(P);
 }
@@ -398,12 +418,10 @@ function paintLodge(room) {
   { const cx0 = 24, cw = 92, hx = cx0 + cw / 2; P.planes.push([cx0, 32, cx0 + cw, y0]); coursed(b, cx0, 32, cw, y0 - 32, S, { bh: 9, bw: 18, base: 3, seed: 54, gy: y0, arris: 1, shade: (xx) => (xx < cx0 + 3 ? -1 : xx > cx0 + cw - 3 ? 1 : 0) });
     for (let k = cx0 - 5; k < cx0 + cw + 5; k++) for (let j = 0; j < 7; j++) b.px(k, y0 - 82 + j, S[j === 0 ? 7 : j === 1 ? 6 : j === 6 ? 2 : 5]);                         // the mantel
     for (let yy = y0 - 66; yy < y0; yy++) for (let xx = hx - 34; xx < hx + 34; xx++) { const d = archD(xx, yy, hx, y0, 54, 58, 0.6); if (d > 6) continue; b.px(xx, yy, d > 0 ? S[d > 5 ? 6 : d < 1.2 ? 2 : Math.floor(Math.atan2(y0 - 20 - yy, xx - hx) * 4 + 30) % 2 ? 5 : 4] : F.black[yy > y0 - 6 ? 2 : 0]); }
-    // the fire: an iron basket, three logs, flame in hard bands (two of the game's flames play over it)
+    // Iron basket and logs. The live fire is drawn by src/hearths.js.
     for (let k = -18; k < 18; k++) { b.px(hx + k, y0 - 9, IR[3]); if ((k + 18) % 6 === 0) for (let j = 0; j < 9; j++) b.px(hx + k, y0 - 9 + j, IR[2]); }
     for (const [lx, ly, lw] of [[-16, 13, 22], [-4, 12, 20], [-9, 17, 18]]) for (let k = 0; k < lw; k++) for (let j = 0; j < 5; j++) b.px(hx + lx + k, y0 - ly + j, j === 0 ? A.ember[3] : k === lw - 1 ? W[4] : BK[j === 4 ? 1 : 2]);
-    for (const [fx, fh, fw] of [[-9, 20, 6], [0, 28, 7], [8, 17, 5], [-3, 14, 4]]) for (let j = 0; j < fh; j++) { const hw = Math.max(0.6, fw * (1 - j / fh) * (0.6 + 0.4 * Math.sin(j / 3 + fx))); for (let k = -Math.ceil(hw); k <= hw; k++) b.px(hx + fx + k + Math.round(Math.sin(j / 4 + fx) * 1.5), y0 - 17 - j, GL[j < fh * 0.25 ? 4 : j < fh * 0.6 ? 3 : Math.abs(k) < 1 ? 2 : 1]); }
-    P.lights.push({ x: hx - 6, y: y0 - 36 }, { x: hx + 6, y: y0 - 32 });
-    glow(P, hx, y0 - 26, [[24, 2], [50, 1]], 0.9); P.lm.region(hx - 60, y0, hx + 90, y0 + 3, (xx, yy) => (Math.abs(xx - hx - 12) < 72 - (yy - y0) * 12 ? 1 : 0));
+    glow(P, hx, y0 - 26, [[30, 2], [70, 1]], 0.9, P.lm, { fire: 1 }); lightRegion(P, hx - 60, y0, hx + 90, y0 + 3, (xx, yy) => (Math.abs(xx - hx - 12) < 72 - (yy - y0) * 12 ? 1 : 0), 2);
     // the pot crane and kettle, the fire irons, things on the mantel
     rect(b, hx - 24, y0 - 52, 2, 40, IR[2]); rect(b, hx - 24, y0 - 52, 18, 2, IR[3]); rect(b, hx - 9, y0 - 50, 1, 9, IR[3]); b.ellipse(hx - 8.5, y0 - 35, 6, 6, (xx, yy, u, v) => (v < -0.6 ? IR[4] : u - v > 0.6 ? IR[4] : IR[1]));
     for (const [k, L] of [[cw - 4, 34], [cw - 8, 30]]) { rect(b, cx0 + k + 12, y0 - L, 1, L, IR[4]); rect(b, cx0 + k + 11, y0 - L - 2, 3, 2, IR[3]); }
@@ -449,9 +467,13 @@ function paintLodge(room) {
   // ---- candles are the game's; their pools are patches
   const candles = room.ents.filter((e) => e.type === 'candle');
   // (lamplight is warm and keeps to its own surface: see glow in the kit; the moon's patch is added after, and stays cold)
-  warmth(P.lm); moon();
+  // indoors the coat takes soot, not the street's splash: under the ceiling, over the hearth (its breast at 24..116) and each candle
+  P.indoor = true; P.soot = [[70, y0 - 70, 44], ...candles.map((e) => [e.x, e.y - 30, 9])];
+  panels(P); flushGlows(P); warmth(P.lm); moon();
+  // the hearth's fire is laid in now (candlePools knows one key, the lamps'); the candles judge stone as it was painted
+  bakeFire(P); P.raw = { back: Img.from(b), tiles: Img.from(t), front: Img.from(f) };
   const pools = candlePools({ back: b, tiles: t }, P.lm, candles, (L, e) => { glow(P, e.x, e.y - 33, [[17, 2], [38, 1]], 0.95, L); for (let yy = e.y; yy < e.y + 3; yy++) for (let xx = e.x - 18; xx <= e.x + 18; xx++) if (Math.abs(xx - e.x) < 18 - (yy - e.y) * 6) { L.add(xx, yy, 1); L.cool(xx, yy); } }, SH, WARM);
-  P.lm.apply(P.front, SH, WARM);
+  applyLM(P.lm, P.front); P.raw = null;
   return { back: b, tiles: t, front: f, lights: P.lights, smoke: P.smoke, pools };
 }
 
@@ -508,7 +530,7 @@ function paintCathedral(room) {
   { const g = grid(GARG, { k: S[2], K: S[5], o: S[0] }); [[y0 - 204, 12], [y0 - 404, 8]].forEach(([sy, e]) => { b.blit(g, tx0 - e - 17, sy - 2); b.blit(g.flipX(), tx1 + e, sy - 2); }); }
   // ---- the portal: three orders of shafts and arches, the doors shut under a carved tympanum, a crocketed gable over it
   { const pw = 76, ph = 132, yb = y0 - 6, n = 3, ow = 9, W2 = pw + 2 * n * ow, H2 = ph + n * ow + 6;
-    for (let j = 0; j < 62; j++) { const hw = Math.round(86 * ((j + 1) / 62)); for (let k = -hw; k < hw; k++) { const e = hw - Math.abs(k + 0.5); b.px(cx + k, y0 - 232 + j, S[e < 3 ? 7 : e < 5 ? 3 : j > 58 ? 2 : k > 0 ? 6 : 5]); } if (j % 9 === 4 && j > 6) { rect(b, cx - hw - 3, y0 - 234 + j, 3, 3, S[5]); rect(b, cx + hw, y0 - 234 + j, 3, 3, S[7]); } }
+    for (let j = 0; j < 62; j++) { const hw = Math.round(86 * ((j + 1) / 62)); for (let k = -hw; k < hw; k++) { const e = hw - Math.abs(k + 0.5), bed = j % 10 === 9 || (k + 96 + (Math.floor(j / 10) & 1) * 13) % 26 === 25; b.px(cx + k, y0 - 232 + j, S[e < 3 ? 7 : e < 5 ? 3 : j > 58 ? 2 : (k > 0 ? 6 : 5) - (bed && e > 6 ? 1 : 0)]); } if (j % 9 === 4 && j > 6) { rect(b, cx - hw - 3, y0 - 234 + j, 3, 3, S[5]); rect(b, cx + hw, y0 - 234 + j, 3, 3, S[7]); } }
     rect(b, cx - 2, y0 - 246, 4, 14, S[6]); rect(b, cx - 6, y0 - 242, 12, 3, S[6]);
     for (let j = 0; j < 20; j++) for (let k = -10; k < 10; k++) { const d = Math.min(Math.hypot(k + 0.5, j - 6.5), Math.hypot(k + 5.5, j - 13.5), Math.hypot(k - 4.5, j - 13.5)); if (d < 5.5) b.px(cx + k, y0 - 206 + j, S[d < 4 ? 1 : 3]); }                        // a trefoil in the gable
     for (let yy = yb - H2 - 2; yy < yb; yy++) for (let xx = cx - W2 / 2 - 2; xx < cx + W2 / 2 + 2; xx++) { const d = archD(xx, yy, cx, yb, pw, ph, 0.85); if (d > n * ow + 2 || d <= 0) continue;
@@ -551,7 +573,7 @@ function paintCathedral(room) {
   for (const [a, c, ty] of plats) { const xa = a * TILE + 3, xb = (c + 1) * TILE - 6, yy = ty * TILE; for (const px of [xa, xb]) pole(px, yy - 26);
     if (c - a > 12) for (const px of [15 * TILE + 8, 24 * TILE + 4]) { pole(px, yy + 6, 4); brace(b, px + 2, yy + 40, px + (px < cx ? 30 : -28), yy + 8, 3, 2); }      // the bridge over the portal stands on two stout poles clear of the doors
     rect(b, xa, yy + 6, xb - xa, 3, W[2]); rect(b, xa, yy + 6, xb - xa, 1, W[4]); rect(b, xa - 4, yy - 22, xb - xa + 10, 2, W[2]); rect(b, xa - 4, yy - 22, xb - xa + 10, 1, W[4]);
-    if (c - a <= 12) brace(b, xa + 2, yy + 46, xb, yy + 10, 2, 2); boards(P, a, c, ty); }
+    if (c - a <= 12) brace(b, xa + 2, yy + 46, xb, yy + 10, 2, 2); boards(P, a, c, ty, { scaffold: 1 }); }
   ladder(b, 138, y0, 150, 45 * TILE + 4); ladder(b, 236, 36 * TILE, 244, 33 * TILE + 4); ladder(b, 466, 30 * TILE, 474, 27 * TILE + 4); ladder(b, 398, 18 * TILE, 406, 14 * TILE + 4);
   // the hoist: a jib off the top stage, the rope down the face, a dressed block slung on it; a tarpaulin over the stone below
   { const hx = 30 * TILE + 8; beam(b, hx - 60, belf - 34, 82, 4, 2); rect(b, hx + 16, belf - 30, 5, 6, IR[3]); for (let yy = belf - 24; yy < y0 - 210; yy++) b.px(hx + 18, yy, yy % 5 < 3 ? F.cream[2] : F.cream[1]);
@@ -574,25 +596,56 @@ function paintCathedral(room) {
   wheelbarrow(b, 372, y0);
   street(P, 0, P.W, { seed: 7, worn: (x) => Math.abs(x - cx) < 70 });
   flags(P, cx - 60, cx + 60, 30); drain(P, 412);
+  // age, once everything in front of the stone is up: rain run down the ashlar under the drips of every string course
+  // (its ends over the buttresses, a joint or two along it) and the parapets' corners and pinnacles, longest on the
+  // tower's open face; a paler band under each ledge where the rain beats
+  for (const [sy, l, dr] of [[y0 - 197, 1.4, [tx0 + 8, cx - 58, cx + 40, tx1 - 10]], [y0 - 397, 1.6, [tx0 + 8, cx - 30, tx1 - 10]], [belf + 11, 1.2, [tx0 + 10, tx1 - 12]], [99, 1.5, [tx0 + 4, cx - 50, cx + 48, tx1 - 6]]]) streaks(P, tx0, tx1, sy, dr, sy, l);
+  for (const s of [-1, 1]) { const ax0 = s < 0 ? 16 : tx1 - 4, ax1 = s < 0 ? tx0 + 4 : 624; streaks(P, ax0, ax1, y0 - 214, [ax0 + 4, ax1 - 7], 5 + s, 1.3); }
   return finish(P);
 }
 
 // ================================================================ outside the walls: the gate behind him, the ditch, the road east
 function paintGate(room) {
   const P = frame(room), y0 = P.FLY, b = P.back, t = P.tiles, f = P.front, gx = 6 * TILE, pt = 16 * TILE, bx0 = 104, bx1 = 252;
-  // ---- the town wall running away north from the gate, seen from outside: the nearer it is the taller; a flanking drum
-  // half way along, another far off; the ditch at its foot with the moon lying in it; the meadow's far bank
-  const far = (x) => clamp((x - gx) / 250, 0, 1), wallTop = (x) => y0 - Math.round(210 - 150 * Math.pow(far(x), 0.8)), wallFoot = (x) => y0 - Math.round(52 * Math.pow(far(x), 0.9));
-  for (let x = gx; x < gx + 250; x++) { const tt = far(x), top = wallTop(x), foot = wallFoot(x), ph = Math.floor((x - gx) / 11), mer = ph % 2 === 0, mh = Math.round(18 * (1 - tt * 0.5)), cs = Math.max(4, Math.round(10 * (1 - tt * 0.6)));
-    for (let y = top - (mer ? mh : 0); y < foot; y++) { const d = y - top, course = ((y - top) % cs + cs) % cs === cs - 1, R = tt < 0.62 ? S : SKY, bse = tt < 0.3 ? 3 : tt < 0.62 ? 2 : 3; b.px(x, y, idx(R, d < 0 ? (y === top - mh ? bse + 2 : bse + 1) : d < 2 ? bse + 2 : d < 5 ? bse - 1 : course && tt < 0.62 ? bse - 1 : y > foot - 6 * (1 - tt) ? bse - 1 : bse)); }
-    for (let y = foot; y < y0; y++) { const d = y - foot, band = (y0 - y); b.px(x, y, d < 2 ? S[1] : (band % 5 === 0 && (x + band * 3) % 23 < 9) ? E.water[3] : band > 26 ? E.water[2] : E.water[1]); } }
-  for (const [tx, tw, up] of [[186, 34, 34]]) { const top = wallTop(tx) - up, foot = wallFoot(tx + tw / 2), R = tx < 250 ? S : SKY; for (let y = top; y < foot + 2; y++) for (let k = 0; k < tw; k++) { const u = (k + 0.5) / tw; b.px(tx + k, y, idx(R, (tx < 250 ? 3 : 3) + cylTone(u) * 0.7 - ((y - top) % 9 === 8 && tx < 250 ? 1 : 0))); }
-    for (let k = -2; k < tw + 2; k++) { b.px(tx + k, top - 1, idx(R, 5)); b.px(tx + k, top - 2, idx(R, 4)); } for (let j = 0; j < tw * 0.8; j++) { const hw = Math.round((tw / 2 + 3) * ((j + 1) / (tw * 0.8))); for (let k = -hw; k < hw; k++) b.px(tx + tw / 2 + k, top - 2 - Math.round(tw * 0.8) + j, tx < 250 ? idx(SL, k > hw * 0.3 ? 4 : 2) : SKY[k > 0 ? 4 : 2]); }
-    if (tx < 250) { rect(b, tx + 14, top + 26, 3, 12, S[0]); rect(b, tx + 20, top + 70, 5, 8, GL[2]); rect(b, tx + 20, top + 70, 5, 3, GL[3]); } }
-  // the moon's road on the ditch, reeds on the near bank
-  for (let i = 0; i < 9; i++) rect(b, 150 + i * 5 + (i % 2) * 4, y0 - 8 - i * 4, 16 - i, 1, SKY[6]);
-  for (let x = bx1 + 8; x < 350; x++) { const top = wallFoot(Math.min(gx + 249, x - 6)) + 2; for (let y = top; y < y0; y++) b.px(x, y, idx(GR, y === top ? 3 : y < top + 3 ? 2 : 1)); }
-  for (const rx of [258, 266, 277, 290, 304]) for (let j = 0; j < 16 + (rx % 7); j++) { b.px(rx + (j > 10 ? 1 : 0), y0 - 30 - j + (rx % 5), GR[j > 12 ? 4 : 3]); if (j > 13) b.px(rx + 2, y0 - 30 - j + (rx % 5), BK[3]); }
+  // ---- the town wall beyond the ditch, side-on like everything else in the town: the near run of the curtain, its
+  // drum tower, then the run beyond it lower and bluer with the distance; the ditch's water along their feet with the
+  // moon lying in it; the meadow's far bank. (The old drawing ran the wall away in perspective: the only thing in the
+  // town that did.)
+  // the far run ends in a square tower's stump, and past it the wall is broken down in steps into the meadow
+  const RUIN = 342, RT = []; { let x = RUIN, y = y0 - 112, n = 0; while (x < 400) { const sw = 5 + Math.floor(hash(n, 1, 46) * 9), dy = 5 + Math.floor(hash(n, 2, 46) * 13); y += dy; for (let i = 0; i < sw; i++) RT[x - RUIN + i] = y + (i > sw - 3 && hash(n, 3, 46) > 0.5 ? 2 : 0); x += sw; n++; } }
+  const ruinTop = (x) => RT[x - RUIN] ?? y0;
+  const wallTop = (x) => (x < 214 ? y0 - 150 : x < 318 ? y0 - 112 : x < RUIN ? y0 - 138 : ruinTop(x)), wallFoot = (x) => (x < 214 ? y0 - 26 : y0 - 34), wallEnd = 396;
+  for (let x = gx; x < wallEnd; x++) { const near = x < 214, tower = x >= 318 && x < RUIN, ruin = x >= RUIN, top = wallTop(x), foot = wallFoot(x); if (top >= foot - 2) continue;
+    const R = near ? S : SKY, bse = near ? 2 : 3, mer = !ruin && Math.floor((x - gx) / (near ? 11 : tower ? 6 : 8)) % 2 === 0, mh = near ? 12 : 8;
+    // the far tower's and each step's east edge takes the moon
+    const eastEdge = (tower && x >= RUIN - 2) || (ruin && wallTop(x + 1) > top);
+    for (let y = top - (mer ? mh : 0); y < foot; y++) { const d = y - top; b.px(x, y, eastEdge && !near ? SKY[6] : idx(R, d < -mh + 1 ? bse + 2 : d < 0 ? (near && (x - gx) % 11 === 10 ? bse - 1 : bse + 1) : d < 2 ? bse + 2 : d < 4 ? bse - 1 : tower && x < 322 ? bse - 1 : bse)); } }
+  coursed(b, gx, y0 - 146, 214 - gx, 120, S, { bh: 9, bw: 18, base: 2, seed: 44, gy: y0, arris: 1, mask: (x, y) => y > wallTop(x) + 3 && y < wallFoot(x) });
+  for (const lx of [132, 176]) { rect(b, lx, y0 - 118, 3, 14, S[0]); rect(b, lx - 4, y0 - 112, 11, 3, S[0]); rect(b, lx + 3, y0 - 118, 1, 14, S[4]); }
+  for (let x = 214; x < wallEnd; x += 9) for (let y = y0 - 106; y < wallFoot(x); y += 7) { const xx = x + ((y >> 3) & 1) * 4; if (y > wallTop(xx) + 3 && y > wallTop(xx + 5) + 3) rect(b, xx, y, 6, 1, SKY[2]); }
+  rect(b, 328, y0 - 124, 3, 9, SKY[1]);
+  // the drum tower where the near run ends. Round: its blocks are laid by the angle round it, so they narrow towards
+  // both edges, and the courses stagger; the moon (upper right) lights its right third, the core shadow lies left of
+  // the middle, and a px of light thrown back off the wall beside it lies along its west edge. A cone of slates on a
+  // clean 1:2 rake, a finial, a lit loop.
+  { const tx = 194, tw = 40, top = y0 - 196, foot = y0 - 24, D = Math.PI / 6;
+    const zone = (u, k) => (k === 0 ? 2 : u < 0.24 ? 2 : u < 0.44 ? 1 : u < 0.62 ? 2 : 3);
+    for (let y = top; y < foot; y++) { const c = Math.floor((y - top) / 9), ly = (y - top) % 9, off = (c & 1) * D / 2;
+      for (let k = 0; k < tw; k++) { const u = (k + 0.5) / tw, th = Math.asin(2 * u - 1), u2 = (k + 1.5) / tw, th2 = Math.asin(Math.min(1, 2 * u2 - 1));
+        const s0 = Math.floor((th + Math.PI / 2 + off) / D), s1 = Math.floor((th2 + Math.PI / 2 + off) / D), vj = k < tw - 1 && s0 !== s1, z = zone(u, k);
+        let t = z; if (ly === 8 || vj) t = z - 1; else if (ly === 0 && z >= 3) t = z + 1; else if (hash(s0, c, 45) > 0.86 && k > 0) t = z - (z > 1 ? 1 : 0);
+        b.px(tx + k, y, idx(S, t)); } }
+    for (let k = -3; k < tw + 3; k++) for (let j = 0; j < 5; j++) b.px(tx + k, top - 5 + j, S[j === 0 ? 5 : j === 4 ? 1 : k > tw * 0.6 ? 4 : k < tw * 0.3 ? 2 : 3]);
+    const cw = tw / 2 + 4, chh = cw * 2, ccx = tx + tw / 2;
+    for (let j = 0; j < chh; j++) { const hw = Math.min(cw, Math.floor((j + 2) / 2)); for (let k = -hw; k < hw; k++) { const yy = top - 5 - chh + j, edge = k === -hw ? 1 : k === hw - 1 ? 5 : 0;
+      b.px(ccx + k, yy, idx(SL, edge === 1 ? 1 : edge === 5 ? 4 : j % 4 === 3 || ((k + 40 + (Math.floor(j / 4) & 1) * 3) % 5 === 4 && j % 4 > 0) ? 1 : k > hw * 0.3 ? 4 : k < -hw * 0.5 ? 2 : 3)); } }
+    rect(b, ccx, top - 5 - chh - 8, 1, 9, IR[4]); rect(b, ccx - 1, top - 5 - chh - 4, 3, 1, IR[3]);
+    rect(b, tx + 26, top + 30, 4, 9, GL[2]); rect(b, tx + 26, top + 30, 4, 3, GL[3]); rect(b, tx + 30, top + 30, 1, 9, S[4]); rect(b, tx + 10, top + 74, 3, 12, S[0]); }
+  // the ditch along the walls' feet: dark water, the moon's road broken on it
+  for (let x = gx; x < 340; x++) for (let y = wallFoot(x); y < y0; y++) { const d = y - wallFoot(x); b.px(x, y, d < 2 ? S[1] : (y0 - y) % 5 === 0 && (x + y * 3) % 23 < 9 ? E.water[3] : y0 - y > 14 ? E.water[2] : E.water[1]); }
+  for (let i = 0; i < 7; i++) rect(b, 252 + i * 4 + (i % 2) * 3, y0 - 6 - i * 3, 14 - i * 2 + 2, 1, SKY[6]);
+  for (let x = bx1 + 8; x < wallEnd + 6; x++) { const top = wallFoot(x) + 4 + (x > 350 ? Math.min(14, (x - 350) >> 2) : 0); for (let y = top; y < y0; y++) b.px(x, y, idx(GR, y === top ? 3 : y < top + 3 ? 2 : 1)); }
+  for (const rx of [258, 266, 277, 290, 304]) for (let j = 0; j < 16 + (rx % 7); j++) { b.px(rx + (j > 10 ? 1 : 0), y0 - 12 - j + (rx % 5), GR[j > 12 ? 4 : 3]); if (j > 13) b.px(rx + 2, y0 - 12 - j + (rx % 5), BK[3]); }
   // ---- the gatehouse's outer face (solid over the passage): quoins, a machicolated head over the arch, loops, banners
   dressed(t, 0, 0, gx, pt, S, { bh: 14, bw: 30, base: 3, seed: 41, gy: pt, shade: (xx, yy) => (yy > pt - 10 ? -1 : 0) });
   for (let yy = 0; yy < pt; yy++) { const j = Math.floor((pt - yy) / 14), ly = (pt - yy) % 14, qw = j % 2 ? 12 : 20; for (let k = 0; k < qw; k++) t.px(gx - 1 - k, yy, S[k === 0 ? 7 : ly === 0 || k === qw - 1 ? 2 : ly === 13 ? 7 : j % 2 ? 5 : 6]); }
@@ -630,7 +683,8 @@ function paintGate(room) {
   // ---- the ground: setts under the gate, the bridge's deck and arches over the water, then the road's earth
   street(P, 0, bx0, { seed: 9 });
   { for (let x = bx0; x < bx1; x++) for (let j = 0; j < 2 * TILE; j++) { const k = x - bx0, span = 49, a = k % span, d = Math.hypot((a - span / 2) / (span / 2 - 5), (j - 32) / 20), open = d < 1 && j > 11; t.px(x, y0 + j, j === 0 ? S[(k % 16) === 15 ? 4 : 7] : j < 4 ? S[(k % 16) === 15 ? 3 : 5] : j < 6 ? S[2] : open ? (j > 26 ? E.water[(k + j) % 7 < 3 ? 2 : 1] : S[0]) : d < 1.18 && j > 9 ? S[(Math.floor(Math.atan2(32 - j, a - span / 2) * 4 + 20) % 2) ? 5 : 4] : S[(j % 8 === 7 || (k + (Math.floor(j / 8) & 1) * 8) % 17 === 16) ? 2 : 3]); } }
-  earth(t, bx1, y0, P.W - bx1, 2 * TILE, { top: y0 });
+  // the road's ground is the Gallowswood's own (tools/art/woods_ground.mjs), so the way on into the woods is one earth
+  { const WE = woodsEarth(0); for (let x = bx1; x < P.W; x++) for (let j = 0; j < 2 * TILE; j++) t.px(x, y0 + j, WE.get(x % WE.w, j)); }
   { const DR = [2, 3, 2, 4, 3, 2, 2, 5, 3, 2, 4, 2, 3, 3, 2, 6, 2, 3, 4, 2, 2, 3, 5, 2]; for (let x = bx1; x < P.W; x++) { const rut = (x > 300 && x < 600 && ((x * 7) % 61) < 30); const drip = rut ? 1 : DR[(x >> 1) % DR.length]; for (let j = 0; j < drip; j++) t.px(x, y0 + j, rut ? ER[5] : idx(GR, j === 0 ? (x % 9 === 4 ? 5 : 4) : j === 1 ? 3 : 2)); } }
   for (const [rx, k] of [[330, 0], [412, 3], [498, 1], [570, 2]]) rock(t, rx, y0 + 9 + (k * 3) % 7, k, 1);
   { const GAP = [9, 14, 6, 21, 11, 17, 8, 26, 13, 7, 19]; let i = 0; for (let x = bx1 + 6; x < P.W - 30; x += GAP[i++ % GAP.length]) if (!(x > 300 && x < 600 && ((x * 7) % 61) < 30)) tuft(f, x, y0, i * 3 + (i >> 2)); }
@@ -655,4 +709,9 @@ export function farRoofs(w = 512, h = 210) {
 }
 
 const PAINT = { bellmourn_market: paintMarket, bellmourn_smithy: paintSmithy, bellmourn_inn: paintInn, bellmourn_lodge: paintLodge, bellmourn_cathedral: paintCathedral, bellmourn_gate: paintGate };
-export function paintTown(room) { return PAINT[room.id](room); }
+// the town's own materials (bm_mat.mjs) are on while its rooms are painted, and off again for anyone borrowing a prop
+export function paintTown(room) {
+  MODE.town = true; MODE.cen = new Map(); MODE.lime = new Map(); MODE.glows = 0;
+  try { const out = PAINT[room.id](room); if (MODE.glows) throw new Error(`${room.id}: ${MODE.glows} lights or shades queued and never laid (finish or flushGlows)`); return out; }
+  finally { MODE.town = false; MODE.cen = null; MODE.lime = null; MODE.glows = 0; }
+}
