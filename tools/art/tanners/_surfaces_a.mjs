@@ -25,7 +25,7 @@
 //   tn_ceil_louvre_roof 128 ceil  the louvred ridge from inside: 4 px slats rising 1 in 2, night between; uneven purlins, rafters
 //   tn_ceil_steam_vault 128 ceil  a dye cellar's rubble barrel vault, courses closing to the crown, steam billowing there
 //   tn_ceil_watch_beams 128 ceil  Watch-house joist ends at 21 px on the summer beam, oxblood chamfers, 2 px lantern hooks
-import { weep, bloom, oldStain, settle, P, G, idx, hash, lift, soak, mkI, rect, line, fit, field, rubbleMap, paintCells, cellMap, cid, cset, pit, dyeRun, blot, box, stud, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, DT, RB, CP, GL, MADDER, WOAD, WELD, LIQUOR, MADDER_P, MADDER_O, WOAD_O, WELD_O, LIQUOR_O, CU, VG } from './_surfaces_kit.mjs';
+import { weep, bloom, oldStain, settle, P, G, idx, hash, lift, soak, mkI, rect, line, fit, field, rubbleMap, paintCells, cellMap, cid, cset, pit, dyeRun, blot, box, stud, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, DT, RB, CP, CPP, GL, MADDER, WOAD, WELD, LIQUOR, MADDER_P, MADDER_O, WOAD_O, WELD_O, LIQUOR_O, CU, VG } from './_surfaces_kit.mjs';
 
 export const ITEMS = [
   // 1. the signature wall: rubble of mixed warm sandstone and cold grit in rough courses; three weep-holes, each with its dye
