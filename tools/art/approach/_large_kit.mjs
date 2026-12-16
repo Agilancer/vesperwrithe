@@ -263,12 +263,15 @@ export function incise(img, m, R = BAS, b = 3) { const pts = []; for (let y = 0;
 export function tilted(img, ox, oy, ang, w, h, fn) { const c = Math.cos(ang), s = Math.sin(ang), xs = [ox, ox + w * c, ox - h * s, ox + w * c - h * s], ys = [oy, oy + w * s, oy + h * c, oy + w * s + h * c];
   for (let y = Math.floor(Math.min(...ys)) - 1; y <= Math.ceil(Math.max(...ys)) + 1; y++) for (let x = Math.floor(Math.min(...xs)) - 1; x <= Math.ceil(Math.max(...xs)) + 1; x++) {
     const dx = x + 0.5 - ox, dy = y + 0.5 - oy, u = dx * c + dy * s, v = -dx * s + dy * c; if (u < 0 || v < 0 || u >= w || v >= h) continue; const col = fn(Math.floor(u), Math.floor(v)); if (col) img.px(x, y, col); } }
-// split billets stacked end-on: pie-slice faces of pale end grain with a ring, bark on the round side, in rows of n from (x, yb)
-export function billets(img, x, yb, rows, seed = 1) { for (let r = 0; r < rows.length; r++) { const n = rows[r], off = (r % 2) * 4 + r * 2, y0 = yb - (r + 1) * 7;
-    for (let k = 0; k < n; k++) { const bx = x + off + k * 8, kind = Math.floor(H(k, r, seed) * 3);
-      for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) { const u = (i + 0.5) / 8 - 0.5, v = (j + 0.5) / 7 - 0.5, d = Math.hypot(u, v * 1.1); if (d > 0.5) continue;
-        const ang = Math.atan2(v, u), inSlice = kind === 0 ? true : kind === 1 ? v < 0.1 : u > -0.15; if (!inSlice) continue;
-        let c = d > 0.42 ? BK[2 + (u > 0.2 ? 1 : 0)] : d > 0.36 ? WD[2] : (Math.abs(d - 0.2) < 0.05 ? WD[3] : WD[4]); if (j === 0 && d <= 0.36) c = WD[5]; if (i === 7 || ang > 1.2 && d > 0.3) c = d > 0.42 ? BK[1] : c; img.px(bx + i, y0 + j, c); } } } }
+// billets stacked end-on: rounds and halves of split log (pale end grain, a growth ring, the pith, a bark rim lit on its upper right, the fresh
+// split face brightest), rows of n from (x, yb), each row nested in the one under it
+export function billets(img, x, yb, rows, seed = 1, r = 4.6) { const d = Math.round(r * 2);
+  for (let k0 = 0; k0 < rows.length; k0++) { const n = rows[k0], y0 = yb - d - k0 * (d - 1), off = Math.round(k0 * r);
+    for (let k = 0; k < n; k++) { const cx = x + off + k * d + r, cy = y0 + r, kind = H(k, k0, seed) > 0.62 ? 1 : 0, cutA = H(k, k0, seed + 2) * Math.PI;
+      for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) { const px = x + off + k * d + i, py = y0 + j, u = px + 0.5 - cx, v = py + 0.5 - cy, dd = Math.hypot(u, v); if (dd > r) continue;
+        const sd = u * Math.cos(cutA) + v * Math.sin(cutA); if (kind && sd > 0.6) continue;
+        const lit = u * 0.6 - v * 0.8; let c; if (kind && sd > -0.6) c = WD[5]; else if (dd > r - 1.1) c = lit > 1.5 ? BK[4] : lit > -1 ? BK[3] : BK[2]; else if (Math.abs(dd - r * 0.5) < 0.55) c = WD[3]; else if (dd < 0.9) c = WD[2]; else c = WD[4];
+        img.px(px, py, c); } } } }
 // a kettle hat (a brimmed iron war hat) side-on, its brim at y; w wide at the brim
 export function kettleHat(img, cx, y, w = 12) { const hw = w / 2;
   for (let j = 0; j < 6; j++) { const r = (hw - 2.5) * Math.sqrt(1 - Math.pow((5.5 - j) / 6, 2)); for (let i = Math.round(-r); i < Math.round(r); i++) img.px(cx + i, y - 6 + j, I[cl(2 + (i > r * 0.2 ? 1 : 0) + (i > r * 0.55 && j < 4 ? 1 : 0) - (i < -r * 0.6 ? 1 : 0), 0, 5)]); }

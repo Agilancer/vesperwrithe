@@ -36,11 +36,12 @@ const polearmBlock = () => mk(32, 86, (img) => {
 });
 
 // ---------------------------------------------------------------- spent bolts in a heap
-const boltHeap = () => mk(38, 16, (img) => {
-  // the heap is built from the back: dark bolts first, the lit ones on top; parchment and blood-red vanes, three snapped
-  const B = [[3, 14, -0.12, 12, -1, PARCH], [12, 15, 0.05, 13, -1, CP], [21, 14, -0.18, 12, -1, PARCH], [7, 12, 0.22, 12, -1, CP, true], [16, 11, -0.3, 13, -1, PARCH],
-    [25, 13, 0.1, 9, -1, CP, true], [2, 11, 0.15, 13, 0, CP], [11, 9, -0.08, 13, 0, PARCH], [20, 10, 0.28, 12, 0, CP], [9, 13, -0.4, 10, 0, PARCH, true],
-    [27, 9, 0.35, 8, 0, PARCH], [6, 8, 0.12, 13, 1, CP], [15, 7, -0.2, 12, 1, PARCH], [19, 12, -0.05, 13, 1, CP], [24, 7, 0.42, 9, 1, PARCH], [13, 13, 0.6, 7, 1, CP, true], [30, 13, -0.1, 6, 0, PARCH, true]];
+const boltHeap = () => mk(38, 18, (img) => {
+  // the heap is built from the back: dark bolts first, the lit ones on top; buff parchment vanes, a few dyed his red; four snapped
+  const R1 = [CP[0], CP[1], CP[1], CP[2], CP[2]];
+  const B = [[2, 17, -0.05, 13, -1, PARCH], [13, 17, 0.02, 13, -1, PARCH], [23, 16, -0.12, 11, -1, R1], [6, 15, 0.25, 12, -1, PARCH, true], [17, 14, -0.32, 13, -1, PARCH],
+    [26, 15, 0.12, 8, -1, PARCH, true], [3, 13, 0.12, 13, 0, R1], [12, 12, -0.15, 13, 0, PARCH], [21, 12, 0.3, 11, 0, PARCH], [9, 16, -0.55, 9, 0, PARCH, true],
+    [7, 10, 0.08, 13, 1, PARCH], [16, 9, -0.22, 12, 1, R1], [20, 14, -0.04, 12, 1, PARCH], [25, 9, 0.5, 8, 1, PARCH], [14, 15, 0.7, 6, 1, PARCH, true], [11, 7, 0.35, 9, 1, PARCH]];
   for (const [x, y, a, l, d, v, c] of B) bolt(img, x, y, a, l, d, v, !!c);
 });
 
@@ -57,23 +58,26 @@ const boltChest = () => mk(44, 31, (img) => {
   for (const x of [2, 13, 27, 37]) { bar(img, x, 13, 3, 14, 2); img.px(x + 1, 15, I[5]); img.px(x + 1, 24, I[4]); }
   for (let j = 0; j < 4; j++) { img.px(41, 16 + j, RB[j === 0 || j === 3 ? 2 : 3]); img.px(42, 17 + (j > 1 ? 1 : 0), RB[2]); } img.px(40, 16, RB[1]); img.px(40, 19, RB[1]);
   // his flame horns in red paint between the bands, flaking
-  { const w = hornsW(1), x0 = 15 + Math.floor((12 - w) / 2); horns(img, x0, 16, 1, CP[2], CP[3], CP[3]); for (const [x, y] of [[x0 + 1, 17], [x0 + 9, 20], [x0 + 5, 21]]) img.px(x, y, WD[2]); }
+  { for (let y = 15; y < 26; y++) for (let x = 16; x < 27; x++) { if (y === 20) continue; if (H(x >> 1, y >> 1, 6) > 0.86 && (x < 18 || x > 24 || y > 23)) continue; img.px(x, y, CP[(y < 17 ? 3 : 2) + (x > 24 ? 1 : 0) - (x < 18 ? 1 : 0)]); }
+    horns(img, 16, 16, 1, DP[0], DP[2], DP[1], DP[3]); }
   // skids
   beam(img, 4, 27, 8, 3, WD, 2, { seed: 7 }); beam(img, 30, 27, 8, 3, WD, 2, { seed: 8 }); for (let i = 3; i < 39; i++) img.px(i, 30, i < 12 || i > 29 ? WD[1] : 0);
   chips(img, 5, 21, 30, 5, 4, -1, 6);
 });
 
 // ---------------------------------------------------------------- two quivers
-const quivers = () => mk(38, 24, (img) => {
-  // a piebald hide quiver standing: hair-on cowhide over a wooden former, an iron mouth band, a strap ring, bolts' vanes over the mouth
-  const hide = (x, y, w, h, vert, seed) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = vert ? (i + 0.5) / w : (j + 0.5) / h, along = vert ? j : i, pied = H((vert ? i : j) >> 1, along >> 2, seed) > 0.62 && H(along >> 3, 4, seed) > 0.35;
-    let t = (pied ? 2 : 2) + cylTone(u) * (vert ? 1 : 0) + (vert ? 0 : (u < 0.25 ? 1 : u > 0.8 ? -1 : 0)); img.px(x + i, y + j, pied ? idx(GA, t) : idx(RG, t)); } };
-  for (let k = 0; k < 4; k++) { const x = 5 + k * 2; for (let j = 0; j < 3; j++) { img.px(x, 4 - j, k % 2 ? CP[2 + (j === 2 ? 1 : 0)] : GA[2 + (j === 2 ? 1 : 0)]); img.px(x + 1, 4 - j, k % 2 ? CP[3] : GA[3]); } }
-  hide(3, 6, 10, 17, true, 3); bar(img, 3, 5, 10, 2, 3); for (let i = 3; i < 13; i++) img.px(i, 22, WD[1]); bar(img, 3, 20, 10, 2, 2);
-  for (let j = 0; j < 7; j++) img.px(2, 9 + j, LT[j === 0 || j === 6 ? 2 : 3]); img.px(13, 10, I[4]); img.px(13, 11, I[3]);
+const quivers = () => mk(38, 30, (img) => {
+  // hair-on piebald cowhide over a wooden former: dark brown hide, pale patches in clusters, the hair's lie lit on the east
+  const hide = (x, y, w, h, vert, seed) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = vert ? i : j, al = vert ? j : i, u = (a + 0.5) / (vert ? w : h),
+      pied = H(Math.floor((a + 1) / 4), Math.floor((al + 1) / 5), seed) > 0.62;
+      const t = 2 + (vert ? cylTone(u) : (u < 0.3 ? 1 : u > 0.78 ? -1 : 0)); img.px(x + i, y + j, pied ? idx(GA, t) : idx(RG, t - 1)); } };
+  // the standing quiver: narrow at the foot, flaring a little to an iron mouth; the bolts' shafts and vanes stand out of it
+  for (let k = 0; k < 4; k++) { const x = 4 + k * 2, top = 1 + (k % 2) * 2; for (let j = top; j < 8; j++) img.px(x + 1, j, WD[4]); const R = k === 2 ? CP : GA; for (let j = 0; j < 3; j++) { img.px(x, top + j, idx(R, 2 + (j === 0 ? 1 : 0))); img.px(x + 2, top + j, idx(R, 3)); } }
+  hide(3, 9, 9, 20, true, 3); bar(img, 2, 7, 11, 2, 3); for (let i = 3; i < 12; i++) img.px(i, 29, WD[1]); bar(img, 3, 27, 9, 2, 2);
+  for (let j = 0; j < 9; j++) img.px(1 + (j > 0 && j < 8 ? 0 : 1), 11 + j, LT[j === 0 || j === 8 ? 2 : 3]); img.px(12, 12, I[4]); img.px(12, 13, I[3]);
   // the second, fallen on its side, mouth east: its bolts spilled out in a fan on the road
-  hide(15, 17, 14, 7, false, 7); bar(img, 28, 17, 2, 7, 3); bar(img, 14, 17, 2, 7, 2);
-  bolt(img, 31, 20, -0.25, 5, 0, CP); bolt(img, 30, 22, 0.0, 6, 1, GA); bolt(img, 31, 23, 0.15, 4, 0, CP);
+  hide(15, 22, 15, 7, false, 7); bar(img, 29, 22, 2, 7, 3); bar(img, 14, 22, 2, 7, 2);
+  bolt(img, 32, 25, -0.3, 4, 0, CP); bolt(img, 31, 27, 0.0, 5, 1, GA); bolt(img, 32, 28, 0.12, 3, 0, GA);
 });
 
 // ---------------------------------------------------------------- a shield of the Gate on a stake
@@ -86,7 +90,7 @@ const shieldStake = () => mk(28, 68, (img) => {
   const sx = 3, sy = 17, sw = 22, shh = 26, shape = (i, j) => { const v = j / shh; if (v < 0.45) return true; const hw = (sw / 2) * Math.cos(((v - 0.45) / 0.55) * Math.PI * 0.5) ** 0.7; return Math.abs(i + 0.5 - sw / 2) <= hw; };
   for (let j = 0; j < shh; j++) for (let i = 0; i < sw; i++) { if (!shape(i, j)) continue; const edge = !shape(i - 1, j) || !shape(i + 1, j) || j === 0 || !shape(i, j + 1); const u = (i + 0.5) / sw;
     img.px(sx + i, sy + j, edge ? idx(I, 2 + (u > 0.6 || j === 0 ? 2 : 0)) : idx(DP, 2 + cylTone(u) * 0.8 + (j < 2 ? 1 : 0))); }
-  horns(img, sx + 3, sy + 5, 2, CP[2], CP[3], CP[3]);
+  horns(img, sx + 3, sy + 5, 2, CP[2], CP[3], CP[3], CP[4]);
   for (const [x, y] of [[sx, sy + 9], [sx, sy + 10], [sx + 1, sy + 10], [sx, sy + 11]]) img.px(x, y, 0); for (const [x, y] of [[sx + 1, sy + 9], [sx + 2, sy + 10], [sx + 1, sy + 11]]) img.px(x, y, WD[3]);
   bolt(img, sx + 20, sy + 13, -2.55, 7, 0, GA, false);
   for (const [x, y] of [[sx + 15, sy + 15], [sx + 16, sy + 15]]) img.px(x, y, CP[1]);
@@ -104,11 +108,11 @@ const brokenPavise = () => mk(46, 40, (img) => {
     if (t > L - 3 && (s < 2 || s > W - 3)) continue;                                                         // the rounded top corners
     const split = s > W * 0.52 && t > 24 + (s - W * 0.52) * 0.4 + (Math.floor(t) % 3 === 0 ? 1 : 0); if (split) continue;   // the broken-off part
     const ridge = Math.abs(s - W / 2) < 1.5, edge = s < 1 || s >= W - 1 || t >= L - 1, local = [s, t];
-    let c; const hornD = (() => { for (const cx of [W / 2 - 5.5, W / 2 + 5.5]) { const d = Math.hypot(s - (W / 2), t - 23) ; void cx; } const d = Math.hypot(s - W / 2, (t - 30) * 1.0); return d > 6.2 && d < 8.4 && t < 30 && Math.abs(s - W / 2) > 1.5; })();
-    const flake = H(Math.floor(s / 3), Math.floor(t / 3), 5) > 0.7 || (t < 9 && H(Math.floor(s / 2), Math.floor(t / 2), 9) > 0.4);
+    let c; const d = Math.hypot(s - W / 2, t - 30), hornD = d > 5.6 && d < 7.9 && t < 30.5 && Math.abs(s - W / 2) > 1.6, flameD = Math.abs(s - W / 2) < 2.2 - Math.max(0, (t - 26)) * 0.45 && t > 22 && t < 30;
+    const flake = (H(Math.floor(s / 4), Math.floor(t / 4), 5) > 0.78 && (s < 6 || t < 12 || s > W - 6)) || (t < 5 && H(Math.floor(s / 3), 1, 9) > 0.45);
     if (ridge) c = idx(WD, 3 + (s > W / 2 ? 1 : 0)); else if (edge) c = idx(I, 2 + (s >= W - 1 ? 2 : 0));
     else if (flake) c = H(Math.floor(s / 2), Math.floor(t / 2), 3) > 0.5 ? GA[2] : WD[3];
-    else if (hornD) c = DP[1]; else c = idx(CP, 2 + (s > W * 0.62 ? 1 : s < W * 0.2 ? -1 : 0));
+    else if (hornD) c = DP[1]; else if (flameD) c = DP[2]; else c = idx(CP, 2 + (s > W * 0.62 ? 1 : s < W * 0.2 ? -1 : 0));
     img.px(x, y, c); void local; }
   // the bolt that broke it, through the board, and the snapped prop-leg on the ground
   bolt(img, 5, 21, -0.45, 8, 0, GA); rod(img, 14, 38, 27, 36, WD, 2, 2); for (const [x, y] of [[27, 35], [28, 35], [28, 34]]) img.px(x, y, WD[4]);
@@ -146,7 +150,7 @@ const warningPost = () => mk(32, 56, (img) => {
   for (const x of [8, 23]) { img.px(x, 18, RB[2]); img.px(x, 19, RB[3]); img.px(x, 20, RB[2]); }
   beam(img, 6, 21, 20, 6, WD, 2, { seed: 7, hi: 1 }); beam(img, 6, 27, 20, 5, WD, 2, { seed: 8, hi: 1 });
   for (let j = 21; j < 32; j++) for (let i = 7; i < 25; i++) { if (j === 27 || j === 31) continue; if (H(i >> 1, j >> 1, 4) > 0.82) continue; img.px(i, j, CP[(j < 23 ? 3 : 2) + (i > 21 ? 1 : 0) - (i < 9 ? 1 : 0)]); }
-  horns(img, 10, 23, 1, DP[0], DP[2], DP[1]);
+  horns(img, 10, 23, 1, DP[0], DP[2], DP[1], DP[3]);
   for (const [x, y] of [[8, 21], [23, 21]]) img.px(x, y, I[4]);
   // a strip of black rag knotted on the crossbar's west end, streaming west
   cloth(img, 1, 17, 4, 7, DP, 2, { fw: 2, foot: (i) => 7 - i }); img.px(4, 16, DP[3]);

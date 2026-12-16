@@ -21,7 +21,7 @@ const hidePole = () => { const W = 72, Hh = 68, py = 24;
     for (const hx of [8, 63]) { ceilHook(img, hx); rope(img, [[hx + 3, 8], [hx + 2, 14], [hx + 1, py - 2]], { w: 2, R: RG, b: 2 }); }
     // three hides, gaps between: a bark-tanned hide, a brown hide with the hair on (white-patched), a limed pelt; the back halves (longer, a
     // step darker, shifted west) first, then the pole, then the front halves over it
-    const hides = [{ x0: 13, x1: 29, len: 25, back: 31, R: LS, b: 4, seed: 2, legs: true, tab: 0 }, { x0: 34, x1: 51, len: 29, back: 33, R: WD, b: 3, seed: 5, hair: true, legs: true, tab: 6 }, { x0: 55, x1: 66, len: 21, back: 26, R: BN, b: 1, seed: 8, tab: 0 }];
+    const hides = [{ x0: 13, x1: 29, len: 25, back: 31, R: LS, b: 4, seed: 2, legs: true, tab: 0 }, { x0: 34, x1: 51, len: 29, back: 33, R: WD, b: 3, seed: 5, hair: true, legs: true, tab: 6 }, { x0: 54, x1: 63, len: 21, back: 26, R: BN, b: 1, seed: 8, tab: 0 }];
     for (const h of hides) hide(img, W, Hh, (sh) => halfHide(sh, h.x0 - 2, h.x1 - 1, py, h.back, h.seed + 1, { legs: h.legs }), h.R, h.b - 1, { P: 6, ph: h.seed, seed: h.seed });
     pole(img, 2, py + 1, 69, py + 1, 4, WD, 2, { grain: true, seed: 6 }); for (let j = 0; j < 4; j++) img.px(2, py - 1 + j, WD[j === 0 ? 3 : 1]);
     for (const h of hides) { hide(img, W, Hh, (sh) => { halfHide(sh, h.x0, h.x1, py - 1, h.len, h.seed, { legs: h.legs, tab: h.tab }); for (let x = h.x0 + 1; x < h.x1; x++) sh.set(x, py - 2, 1); }, h.R, h.b, { from: [(h.x0 + h.x1) / 2, py - 8], K: 7, ph: h.seed * 1.3, seed: h.seed, hair: h.hair });
@@ -30,7 +30,7 @@ const hidePole = () => { const W = 72, Hh = 68, py = 24;
     // the lashings round the pole's ends
     for (const lx of [7, 62]) for (let k = 0; k < 3; k++) { const X = lx + k * 2; for (let j = -1; j < 5; j++) img.px(X, py - 1 + j, RG[j === -1 ? 3 : j > 3 ? 1 : 2]); img.px(X + 1, py + 1, RG[3]); }
     // the limed pelt still dripping
-    drip(img, 58, py + 24, 2, BN, 1); drip(img, 63, py + 29, 3, BN, 1);
+    drip(img, 57, py + 23, 2, BN, 0); drip(img, 52, py + 28, 3, BN, 0);
     return [];
   }); };
 
@@ -41,9 +41,9 @@ const skeinPoleC = () => mk(66, 54, (img) => {
   for (const x of [7, 58]) { ceilEye(img, x); chain(img, x, 9, 19, { s: 5, sp: 3 }); }
   pole(img, 2, 20, 63, 20, 3, EA, 3, { grain: true, seed: 3 }); img.px(2, 19, EA[3]); img.px(2, 20, EA[2]); img.px(2, 21, EA[1]);
   for (const x of [7, 58]) { for (let j = 18; j < 23; j++) { img.px(x - 1, j, I[2]); img.px(x + 1, j, I[3]); } img.px(x, 18, I[4]); img.px(x, 22, I[1]); }
-  [[12, 28, 1, 0.6, 2], [22, 31, 1, -0.4, 0], [32, 26, 0, 0.3, 3], [42, 30, 1, 0.7, 0], [52, 27, 0, -0.5, 2]].forEach(([x, len, b, sw, dl], k) => {
-    skein(img, x, 22, len, 6, CP, b, { seed: k + 3, sway: sw, gap: 2, T: GB, tb: 1 }); shade(img, x - 4, 22 + len - 5, 9, 6, 0);
-    if (dl) { const X = x + Math.round(sw), Y = 22 + len; img.px(X, Y, CP[b + 1]); img.px(X - 1, Y, CP[b]); img.px(X, Y + 1, CP[b]); if (dl > 2) { img.px(X, Y + 3, CP[b + 1]); img.px(X, Y + 4, CP[b]); } } });
+  [[12, 28, 1, 0.6, 2, CP], [22, 31, 1, -1, 0, CP], [32, 25, 4, 0.8, 3, HL], [42, 30, 1, 1.2, 0, CP], [52, 27, 0, -0.8, 2, CP]].forEach(([x, len, b, sw, dl, R], k) => {
+    skein(img, x, 22, len, 6, R, b, { seed: k + 3, sway: sw, gap: 2, T: GB, tb: 1 }); const CP_ = R;
+    if (dl) { const X = x + Math.round(sw), Y = 22 + len; img.px(X, Y, CP_[b + 1]); img.px(X - 1, Y, CP_[b]); img.px(X, Y + 1, CP_[b]); if (dl > 2) { img.px(X, Y + 3, CP_[b + 1]); img.px(X, Y + 4, CP_[b]); } } });
   return []; });
 
 // ------------------------------------------------------------ sc_gin_wheel
@@ -103,22 +103,26 @@ const watchLanternC = () => mk(24, 76, (img) => {
   return [[cx + 1, by + 7]]; });
 
 // ------------------------------------------------------------ sc_bark_bundle
-// oak bark stripped in spring, bundled to dry and hung up out of the wet: quills of bark (grey furrowed rind, the tan inner face showing in the
-// curled ends) bound with two twisted withies, slung by a rope bridle from a ceiling hook; lichen on the rind
-const barkBundle = () => mk(48, 58, (img) => {
-  const cx = 24; ceilHook(img, cx);
-  rope(img, [[cx + 3, 8], [cx - 4, 16], [cx - 11, 26], [cx - 13, 33]], { w: 2, R: RG, b: 2 }); rope(img, [[cx + 3, 8], [cx + 8, 17], [cx + 12, 26], [cx + 13, 33]], { w: 2, R: RG, b: 2 });
-  // the quills: long curved strips stacked, each a band of rind lit along its top edge, ending in a curled C at each end showing the inner bark
-  const y0 = 30, rows = [[3, 1, 43, 0], [7, 0, 45, 3], [11, 2, 44, 1], [15, 1, 46, 4], [19, 3, 42, 2], [23, 2, 44, 5]];
-  for (const [dy, xa, xb, seed] of rows) { const y = y0 + dy, bow = (x) => Math.round(Math.sin((x - xa) / (xb - xa) * Math.PI) * 0.8);
-    for (let x = xa; x <= xb; x++) { const Y = y + bow(x); for (let j = 0; j < 4; j++) { const fur = H(Math.floor((x + seed * 3) / 4), j, seed) > 0.72; let c = BK[j === 0 ? 4 : j === 3 ? 1 : fur ? 1 : 3]; if (j === 1 && H(x >> 2, seed, 7) > 0.8) c = ST[4]; img.px(x, Y + j, c); } }
-    // the curled ends: a C of rind round the pale inner bark
-    for (const [ex, f] of [[xa, -1], [xb, 1]]) { const Y = y + bow(ex); img.px(ex, Y + 1, FC[3]); img.px(ex, Y + 2, FC[2]); img.px(ex + f, Y + 1, BK[2]); img.px(ex + f, Y + 2, BK[1]); img.px(ex, Y, BK[3]); img.px(ex, Y + 3, BK[1]); } }
+// oak bark stripped in spring and hung up out of the wet to dry: a sheaf of long strips of bark gathered at the head by a rope that loops over a
+// ceiling hook, bound again lower down with a twisted withy, the strips' ends fanning out below; grey furrowed rind, and where a strip has
+// curled or turned the tan inner bark shows; lichen on the rind
+const barkBundle = () => mk(30, 62, (img) => {
+  const cx = 14; ceilHook(img, cx);
+  rope(img, [[cx + 3, 8], [cx + 1, 11], [cx - 1, 14], [cx - 1, 17]], { w: 2, R: RG, b: 2 }); rope(img, [[cx + 3, 8], [cx + 4, 12], [cx + 3, 17]], { w: 2, R: RG, b: 2 });
+  // the sheaf: strips side by side, each 3 px, a dark parting on its shadow side, the rind furrowed in long dashes; where a strip's edge has
+  // curled the tan inner bark shows as a lit line; widening from the head to the withy and a little below it; the ends cut ragged
+  const half = (y) => (y < 38 ? 4 + (y - 17) * 0.17 : 7.6 + (y - 38) * 0.08), n = 6;
+  const ends = [55, 52, 57, 54, 58, 53], curls = [[1, 24, 31], [3, 40, 47], [4, 26, 33], [2, 44, 52]];
+  for (let y = 17; y < 59; y++) { const hw = half(y); for (let x = Math.round(cx + 0.5 - hw); x < Math.round(cx + 0.5 + hw); x++) { const u = (x + 0.5 - (cx + 0.5 - hw)) / (2 * hw), s = Math.min(n - 1, Math.floor(u * n)), su = u * n - s;
+      if (y > ends[s]) continue; const fur = H(s * 7 + Math.floor(su * 3), Math.floor((y + s * 3) / 4), 5) > 0.68; let c = BK[su < 0.22 ? 1 : fur ? 2 : su > 0.7 && u > 0.5 ? 4 : 3];
+      for (const [cs, a, b] of curls) if (cs === s && y >= a && y <= b && su > 0.7) c = FC[3];
+      if (y === ends[s]) c = FC[su > 0.5 ? 2 : 1]; if (u > 0.86 && !fur && su >= 0.22) c = BK[4]; img.px(x, y, c); } }
+  // the head: the butts gathered and lashed under the rope; the twisted withy band lower down
+  for (let x = cx - 4; x <= cx + 5; x++) { img.px(x, 17, FC[x > cx + 2 ? 3 : 2]); img.px(x, 19, RG[x > cx + 1 ? 3 : 2]); img.px(x, 20, RG[1]); img.px(x, 21, RG[x > cx + 1 ? 3 : 2]); }
+  for (let x = cx - 8; x <= cx + 9; x++) { img.px(x, 37, WD[(x >> 1) % 2 ? 3 : 2]); img.px(x, 38, WD[(x >> 1) % 2 ? 1 : 2]); }
+  shade(img, 0, 39, 30, 2, 1);
   // lichen on the rind, in grey-green clusters
-  for (const [x, y] of [[9, 34], [28, 38], [35, 46], [16, 50], [40, 33]]) { over(img, x, y, LF[3]); over(img, x + 1, y, GR[2]); over(img, x + 1, y + 1, LF[3]); over(img, x + 2, y, LF[2]); }
-  // the withies binding it and the bridle's hitches
-  for (const wx of [11, 35]) for (let j = 0; j < 26; j++) { const Y = y0 + 1 + j; img.px(wx, Y, WD[(j >> 1) % 2 ? 2 : 3]); img.px(wx + 1, Y, WD[(j >> 1) % 2 ? 3 : 1]); }
-  for (const rx of [10, 36]) for (let k = 0; k < 2; k++) { img.px(rx + k, 33, RG[3]); img.px(rx + k, 34, RG[2]); }
+  for (const [x, y] of [[cx - 2, 27], [cx + 4, 45], [cx - 5, 49], [cx + 1, 31]]) { over(img, x, y, GR[2]); over(img, x + 1, y, GR[3]); over(img, x, y + 1, LF[3]); }
   return []; });
 
 // ------------------------------------------------------------ sc_ladle_rack
@@ -150,6 +154,6 @@ export const ITEMS = [
   item('sc_skein_pole', 'Open skeins of madder wool just lifted from the bath, hung heavy over a dyer\'s stick slung on two chains from ceiling eyes; pale lea ties where the dye did not take, the deepest still running', 'ceil', skeinPoleC),
   item('sc_gin_wheel', 'The hide hoist: a spoked iron gin wheel turning in its fork under a ceiling plate and swivel, the fall over it to a three-pronged hide hook on a ring, the other part\'s tail hitched up in a coil', 'ceil', ginWheel),
   item('sc_watch_lantern', 'The Lantern Watch\'s hanging lantern on a chain and S-hook from a ceiling eye: a hexagonal lantern with an oxblood dome under a pierced crown, three horn faces, black posts, a burning font, a turned finial (flames)', 'ceil', watchLanternC),
-  item('sc_bark_bundle', 'A bundle of oak-bark quills hung up to dry by a rope bridle from a ceiling hook: grey furrowed rind with lichen, the tan inner bark showing in the curled ends, bound with two twisted withies', 'ceil', barkBundle),
+  item('sc_bark_bundle', 'A sheaf of oak-bark strips hung up to dry from a ceiling hook: gathered and lashed at the head, bound lower with a twisted withy, the ends fanning; grey furrowed rind with lichen, tan inner bark where a strip has turned', 'ceil', barkBundle),
   item('sc_ladle_rack', 'A dyer\'s rack slung on two chains from ceiling eyes: a copper dipper face-on, a pierced copper skimmer and a paddle stained madder on S-hooks, a dye stick hooked over the bar by its crook, its foot stained woad', 'ceil', ladleRack),
 ];

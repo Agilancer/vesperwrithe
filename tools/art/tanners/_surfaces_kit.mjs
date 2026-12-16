@@ -191,3 +191,8 @@ export function oldStain(im, M, x, y0, len, w, D) {
       if (up >= 1 && dn <= (edge ? 3 : 6 + ((k * 3) % 4))) soak(im, X, Y, D, dn === 0 ? -1 : 0); } }
 }
 
+// A floor's row 0 is the walking line. Its picture repeats under itself when the ground is deep, so the row above row 0 (the
+// bottom row) is painted as the walking line's own upper arris: the repeat then reads as one more course top, never a seam.
+export function topArris(im, d = -0.6) { const S = im.w; for (let x = 0; x < S; x++) { P(im, x, S - 1, G(im, x, 0)); lift(im, x, S - 1, d); } return im; }
+// roll a floor left-right only (row 0 stays the walking line)
+export const settleX = (im) => settle(im, 'x');

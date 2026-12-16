@@ -6,6 +6,7 @@
 // Master ramps only (ENV, ZOMBIE, HERO). No heat baked: fireboxes are dull inside and pieces return `flames`.
 import { Img, Shape, render, outline, idx, hash, E, Z, HP, cylTone, lerp } from '../deco/_brush.mjs';
 import { LIGHT } from '../rig.mjs';
+import { vnoise } from '../px.mjs';
 export { Img, Shape, render, outline, idx, hash, E, Z, HP, cylTone, lerp };
 
 export const OL = E.earth[0];
@@ -137,7 +138,7 @@ export function hide(img, pts, R, b, o = {}) { const sh = new Shape(img.w, img.h
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!inside(x, y)) continue; let t = b;
     const eT = !inside(x, y - 1), eR = !inside(x + 1, y), eB = !inside(x, y + 1), eL = !inside(x - 1, y), edge = eT || eR || eB || eL;
     if (edge) t += (eT || eR) && !(eB || eL) ? 1 : -1;
-    if (o.mottle !== false && !edge) { const m = H((x + 3) >> 3, (y + 2) >> 3, seed), m2 = H(x >> 2, y >> 2, seed + 1); if (m < 0.2 && m2 < 0.7) t -= 1; else if (m > 0.85 && m2 > 0.3) t += 1; }
+    if (o.mottle !== false && !edge) { const m = vnoise(x / 6.5, y / 5, seed * 13); if (m < 0.27) t -= 1; else if (m > 0.76) t += 1; }
     if (o.tone) t += o.tone(x, y) || 0;
     img.px(x, y, idx(R, t)); }
   for (let v = 0; v < (o.veins ?? 0); v++) { let x = 0, y = 0, k = 0; do { x = Math.floor(H(v, k, seed + 5) * img.w); y = Math.floor(H(k, v, seed + 6) * img.h); k++; } while (!inside(x, y) && k < 60); if (k >= 60) continue;

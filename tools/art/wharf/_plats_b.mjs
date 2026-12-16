@@ -18,7 +18,9 @@ ITEMS.push(mk('whp_crane_catwalk', 'Iron grating catwalk on triangular wall brac
       plate(img, lx - 1, 24, 5, 6, IR, 2.4); bolt(img, lx, 25, IR, 3.6); bolt(img, lx + 1, 27, IR, 1.6);
       brace(img, lx + dir * 1 + (dir > 0 ? 2 : -2), 22, lx + dir * 11, 10, 2, IR, 2.8);
       for (let j = 0; j < 3; j++) for (let i = 0; i < 3 - j; i++) P(img, lx + (dir > 0 ? 3 + i : -1 - i), 10 + j, IR, 2.6); bolt(img, lx, 11, IR, 3.6); };
-    if (role === 'w') leg(x0 + 2, 1); else if (role === 'e') leg(x0 + 11, -1); else { leg(x0 + 7, 1); brace(img, x0 + 5, 22, x0 - 4 + 5, 10 + 2, 0, IR, 2.6); } });
+    if (role === 'w') leg(x0 + 2, 1); else if (role === 'e') leg(x0 + 11, -1); else { for (let y = 10; y < 26; y++) for (let i = 0; i < 3; i++) P(img, x0 + 7 + i, y, IR, 2.8 + (i === 2 ? 1 : i === 0 ? -1 : 0));
+      plate(img, x0 + 6, 24, 5, 6, IR, 2.4); bolt(img, x0 + 7, 25, IR, 3.6); bolt(img, x0 + 7, 11, IR, 3.6);
+      brace(img, x0 + 5, 20, x0 + 1, 10, 2, IR, 2.4); brace(img, x0 + 10, 20, x0 + 13, 10, 2, IR, 2.8); } });
 }));
 
 // 7. the top of a log crib: a squared stretcher log (adzed flat on top, the scallops of the adze along it), a course of header ends

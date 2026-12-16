@@ -278,7 +278,7 @@ export function tannery(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ??
 // a rubble house end: ground storey g and upper storey u (rubble, a string course between), windows per storey, a door, a gable or eave, a stack on the ridge
 export function house(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ?? 90, u = o.u ?? 82, sd = o.seed ?? 5, far = o.far ?? 0, dh = far ? (far > 1 ? 60 : 64) : 72, dw = far ? (far > 1 ? 34 : 38) : 42, top = yb - g - 4 - (o.u === 0 ? -4 : u);
   rubble(T, x0, top, x1, yb, { ref: yb, seed: sd, base: o.base ?? 2.2 }); quoins(T, x0, top, yb, 1); quoins(T, x1 - 1, top, yb, -1); if (o.u !== 0) coping(T, x0, x1, yb - g - 4, 3, { base: 2.8 });
-  if (o.render) { const [ra, rb] = o.render; render(T, x0 + ra, top, x0 + rb, yb - g - 4, { seed: sd }); }
+  if (o.render) { const [ra, rb, dye] = o.render; render(T, x0 + ra, top, x0 + rb, dye ? yb - 2 : yb - g - 4, { seed: sd, footH: dye ? 14 : 8, splash: dye ? [yb - 46, yb - 34] : undefined, dye }); }
   for (const [dx, kd, lt, st] of o.wins ?? []) { const ty = st ? yb - g - 4 - u + (far ? 22 : 26) : yb - g + (far ? 20 : 24); win(T, x0 + dx, ty, far ? 20 : 24, far ? 28 : 32, { kind: kd }); if (lt) T.L.push(((cx) => (TT) => ember(TT, cx - (far ? 10 : 12), ty, far ? 20 : 24, far ? 28 : 32))(x0 + dx)); }
   if (o.door) door(T, x0 + o.door[0], yb, { kind: o.door[1] ?? 'lintel', w: dw, h: dh, stoop: o.door[2] ? { h: 4, d: 9 } : undefined });
   if (o.roof === 'eave') eave(T, x0 - 4, x1 + 4, top - 5, 5); else gable(T, x0 - 2, x1 + 2, top, o.rise ?? Math.round(w * 0.3), { fill: o.gfill ?? 'rubble', seed: sd + 2, finial: false });
@@ -305,7 +305,7 @@ export function dyeHouse(T, o) { const { x0, w, yb } = o, x1 = x0 + w, h = o.h ?
   for (const [cx, bw, fire] of o.bays ?? []) { brickArch(T, x0 + cx, yb, bw, ah); boiler(T, x0 + cx, yb, bw - 14, 38, { fire, seed: sd + cx, pole: !fire }); }
   if (o.door) door(T, x0 + o.door[0], yb, { kind: o.door[1] ?? 'lintel', w: o.far ? 38 : 42, h: o.far ? 64 : 72 });
   const cy = yb - h + 8; for (let x = x0 + 8; x < x1 - 8; x += 26) { louvres(T, x, cy, Math.min(x + 18, x1 - 8), cy + 12, { pitch: 4, hides: 0, seed: x, b: 1.2 }); T.hline(x - 1, Math.min(x + 18, x1 - 8), cy + 12, Ls[3]); }
-  if (o.splash) render(T, x0 + 2, yb - 52, x1 - 2, yb - 2, { seed: sd + 9, loss: 0.5, splash: [yb - 44, yb - 30], dye: o.splash });
+  if (o.splash) { const D = DYE[o.splash]; for (let y = yb - 46; y < yb - 30; y++) for (let x = x0; x < x1; x++) { const c = T.get(x, y); if (!WH.has(c) || WH.get(c)[0] !== Fs) continue; const n = vnoise(x / 3, y / 2.5, sd + 5); if (n > 0.66) T.px(x, y, D[n > 0.8 ? 1 : 0]); } }
   eave(T, x0 - 5, x1 + 5, yb - h - 5, 5); if (o.vent !== false) { const vw = Math.round(w * 0.55); louvres(T, x0 + (w - vw) / 2, yb - h - 19, x0 + (w + vw) / 2, yb - h - 5, { pitch: 4, hides: 0, b: 1.3 }); eave(T, x0 + (w - vw) / 2 - 4, x0 + (w + vw) / 2 + 4, yb - h - 24, 4);
     if (o.steam !== false) for (let k = 0; k < 3; k++) steam(T, x0 + (w - vw) / 2 + vw * (0.2 + k * 0.3), yb - h - 26, 34 + k * 8, { seed: sd + k, drift: 0.35, r0: 4, r1: 10, base: 3 }); } }
 // the Lantern Watch house: tarred black planking with oxblood corner boards and frames, an oxblood string rail with iron studs between storeys, the door frame
@@ -315,10 +315,10 @@ export function watchHouse(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g
     T.rect(ta + 4, ly, tw - 8, 26, (x, y) => at(Dp, 0.3 + (y - ly) / 40)); post(T, ta + (tw >> 1) - 1, ly, ta + (tw >> 1) + 1, ly + 3, { R: Ir, b: 2 }); beam(T, ta - 2, ly + 26, tb + 2, ly + 30, { R: Cp, b: 1.4 }); for (let x = ta + 6; x < tb - 4; x += 5) T.vline(x, ly + 30, ly + 36, Ir[2]); beam(T, ta - 2, ly + 36, tb + 2, ly + 39, { R: Ir, b: 1.6 });
     const lc = ta + (tw >> 1); T.L.push((TT) => { for (let y = ly + 6; y < ly + 22; y++) for (let x = lc - 5; x < lc + 5; x++) TT.px(x, y, at(Wd, (y > ly + 14 ? 3 : 2.3) - (o.far ? 0.6 : 0))); TT.vline(lc, ly + 6, ly + 21, Cp[1]); TT.hline(lc - 6, lc + 5, ly + 5, Ir[2]); TT.hline(lc - 6, lc + 5, ly + 22, Ir[2]); TT.vline(lc, ly + 3, ly + 5, Ir[3]); });
     if (!o.far) T.flames.push([lc, ly + 14]); gable(T, ta - 4, tb + 4, ty, o.trise ?? 12, { fill: 'tar', R: Ir, finial: true }); }
-  tar(T, x0, top, x1, yb, { seed: sd }); for (const px of [x0, x1 - 4]) post(T, px, top, px + 4, yb, { R: Cp, b: 1.2, seed: px });
-  if (u) { beam(T, x0 - 2, yb - g - 6, x1 + 2, yb - g, { R: Cp, b: 1.4 }); studs(T, x0 + 4, x1 - 4, yb - g - 4, 9); }
+  tar(T, x0, top, x1, yb, { seed: sd }); for (const px of [x0, x1 - 4]) post(T, px, top, px + 4, yb, { R: Cp, b: 0.9, seed: px });
+  if (u) { beam(T, x0 - 2, yb - g - 6, x1 + 2, yb - g, { R: Cp, b: 1.1 }); studs(T, x0 + 4, x1 - 4, yb - g - 4, 9); }
   for (const [dx, lt, st] of o.wins ?? []) { const ty = st ? yb - g - 6 - u + 26 : yb - g + 26, cx = x0 + dx, ww = o.far ? 20 : 24, wh = o.far ? 28 : 32, wx = Math.round(cx - ww / 2);
-    for (let y = ty - 3; y < ty + wh + 3; y++) for (let x = wx - 3; x < wx + ww + 3; x++) T.px(x, y, at(Cp, 1.2 + (x >= wx + ww ? 0.8 : 0) + (y < ty ? 0.6 : 0))); T.rect(wx, ty, ww, wh, (x, y) => at(Dp, 0.3 + (y - ty) / wh)); for (let x = wx + 3; x < wx + ww - 2; x += 5) T.vline(x, ty, ty + wh - 1, Ir[2]); if (lt) T.L.push((TT) => ember(TT, wx, ty, ww, wh, { dim: o.far ? 0.8 : 0.4 })); }
+    for (let y = ty - 3; y < ty + wh + 3; y++) for (let x = wx - 3; x < wx + ww + 3; x++) T.px(x, y, at(Cp, 0.8 + (x >= wx + ww ? 0.7 : 0) + (y < ty ? 0.5 : 0))); T.rect(wx, ty, ww, wh, (x, y) => at(Dp, 0.3 + (y - ty) / wh)); for (let x = wx + 3; x < wx + ww - 2; x += 5) T.vline(x, ty, ty + wh - 1, Ir[2]); if (lt) T.L.push((TT) => ember(TT, wx, ty, ww, wh, { dim: o.far ? 0.8 : 0.4 })); }
   if (o.door != null) { door(T, x0 + o.door, yb, { kind: 'oak', w: o.far ? 38 : 42, h: o.far ? 64 : 72, stoop: o.far ? undefined : { h: 4, d: 9 } }); if (!o.far) crookLantern(T, x0 + o.door + 26, yb - 92, { side: 1, reach: 18 }); }
   if (o.roof === 'gable') gable(T, x0 - 3, x1 + 3, top, o.rise ?? Math.round(w * 0.22), { fill: 'tar', R: Ir }); else eave(T, x0 - 6, x1 + 6, top - 6, 6, { R: Ir }); }
 // a run of terrace retaining wall from y (its coping) down to yb, weep-holes every ~40 along a row near the foot, each with its dye run; dyes cycle

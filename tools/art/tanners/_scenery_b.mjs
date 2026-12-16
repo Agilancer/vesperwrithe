@@ -54,17 +54,20 @@ const leatherRolls = () => mk(40, 32, (img) => {
   return []; });
 
 // ---------------------------------------------------------------- sf_hide_horse
-const hideHorse = () => mk(48, 32, (img) => {
-  // the horse: a ridge timber whose ends show past the hide, on splayed legs whose feet show under it
-  for (const [xt, xb] of [[9, 4], [12, 14], [36, 34], [39, 44]]) pole(img, xt, 8, xb, 31, WD, 2, 3);
-  beam(img, 2, 3, 44, 4, WD, 3, { seed: 5 });
-  // a whole tanned hide thrown over it, falling almost to the floor: the backbone along the ridge, the flank in long folds,
-  // the forelegs (left) and hindlegs (right) as shanks at its corners, the curled edge showing the paler flesh side, the tail at the right
-  shape(img, (s) => s.poly([[8, 3], [24, 2], [39, 3], [41, 10], [43, 20], [45, 27], [44, 30], [41, 29], [38, 24], [33, 26], [28, 25], [24, 27], [19, 25], [14, 26], [10, 24], [7, 29], [4, 30], [3, 27], [5, 19], [6, 10]], 1), { 1: bx(FC, 2, { hi: 1 }) });
-  for (const [fx, top, bot, ph] of [[9, 5, 23, 0], [15, 4, 25, 1.5], [21, 4, 25, 3], [27, 4, 24, 1], [33, 4, 24, 2.2], [38, 6, 22, 0.5]]) for (let y = top; y < bot; y++) { const X = fx + Math.round(Math.sin((y - top) * 0.22 + ph) * 1.2 + (y - top) * (fx < 24 ? -0.08 : 0.08)); if (img.get(X, y) === FC[2]) { img.px(X, y, FC[1]); if (img.get(X + 1, y) === FC[2]) img.px(X + 1, y, FC[3]); } }
-  for (let x = 8; x < 40; x++) img.px(x, 3 + (x < 12 || x > 36 ? 0 : 0), FC[x > 28 ? 4 : 3]); for (let x = 10; x < 38; x++) if (x % 9 < 6) img.px(x, 4, FC[1]);
-  for (const [x0, x1, y] of [[3, 9, 29], [38, 45, 29], [17, 23, 25], [29, 34, 25]]) for (let x = x0; x < x1; x++) if (img.a(x, y)) img.px(x, y, FC[3]);
-  for (let j = 0; j < 14; j++) img.px(41 + (j > 8 ? 1 : 0), 4 + j, FC[1]); img.px(42, 18, DT[2]); img.px(42, 19, DT[2]); img.px(43, 20, DT[1]);
+const hideHorse = () => mk(50, 33, (img) => {
+  // the horse: a round ridge pole whose ends show past the hide, on splayed legs; the middle pair seen under the belly
+  for (const [xt, xb] of [[8, 3], [11, 14], [38, 35], [41, 46]]) pole(img, xt, 6, xb, 32, WD, 2, 3);
+  beam(img, 13, 24, 24, 2, WD, 1, { seed: 5 });
+  shape(img, (s) => s.rect(2, 2, 46, 5, 1), { 1: cH(WD, 2) }); for (const x of [2, 47]) for (let y = 3; y < 6; y++) img.px(x, y, WD[x === 2 ? 1 : 3]); for (let y = 3; y < 6; y++) img.px(47, y, WD[4]);
+  // a whole tanned hide thrown over it: backbone on the ridge, a long forelimb hanging at the left and a hindlimb at the right
+  // nearly to the floor, the belly edge curving up between them, the flank in long folds, the tail down the right
+  shape(img, (s) => s.poly([[9, 2], [25, 1], [40, 2], [42, 8], [44, 16], [46, 25], [47, 31], [43, 31], [41, 26], [38, 20], [33, 18], [25, 17], [17, 18], [12, 21], [9, 27], [7, 31], [3, 31], [4, 24], [6, 14], [7, 7]], 1), { 1: bx(FC, 2, { hi: 1 }) });
+  for (const [fx, top, bot, ph] of [[10, 5, 26, 0], [16, 4, 17, 1.5], [22, 3, 16, 3], [28, 3, 16, 1], [34, 4, 17, 2.2], [40, 6, 26, 0.5]]) for (let y = top; y < bot; y++) { const X = fx + Math.round(Math.sin((y - top) * 0.25 + ph) * 1.1 + (y - top) * (fx < 24 ? -0.12 : fx > 26 ? 0.12 : 0)); if (img.get(X, y) === FC[2]) { img.px(X, y, FC[1]); if (img.get(X + 1, y) === FC[2]) img.px(X + 1, y, FC[3]); } }
+  for (let x = 9; x < 41; x++) img.px(x, 2, FC[x > 30 ? 4 : 3]); for (let x = 11; x < 39; x++) if (x % 9 < 6) img.px(x, 3, FC[1]);
+  // the curled edge showing the paler flesh side: along the belly and the hoof ends of the limbs
+  for (let x = 12; x < 39; x++) { let y = 31; while (y > 0 && !img.a(x, y)) y--; if (y > 14 && img.a(x, y)) img.px(x, y, FC[3]); }
+  for (const [x0, x1] of [[3, 8], [43, 48]]) for (let x = x0; x < x1; x++) img.px(x, 31, FC[3]);
+  for (let j = 0; j < 15; j++) img.px(42 + (j > 9 ? 1 : 0), 3 + j, FC[1]); img.px(43, 18, DT[2]); img.px(43, 19, DT[2]); img.px(44, 20, DT[1]);
   return []; });
 
 // ---------------------------------------------------------------- sf_knife_rack
@@ -87,24 +90,26 @@ const knifeRack = () => mk(40, 46, (img) => {
   return []; });
 
 // ---------------------------------------------------------------- sf_last_stand
-const lastStand = () => mk(46, 38, (img) => {
-  // the stand: an iron-bound oak block on splayed legs; the hobbing foot's iron stem rising from it
+const lastStand = () => mk(54, 38, (img) => {
+  // the stand: an iron-bound oak block on splayed legs, an iron stem rising from it to the last
   pole(img, 8, 30, 4, 37, WD, 2, 3); pole(img, 18, 30, 22, 37, WD, 2, 3); pole(img, 13, 30, 13, 36, WD, 1, 2);
   shape(img, (s) => s.rect(5, 20, 17, 11, 1), { 1: bx(WD, 2) }); post(img, 6, 21, 15, 9, WD, 2, { seed: 3, top: false }); for (let x = 5; x < 22; x++) img.px(x, 20, WD[4]);
   strap(img, 5, 23, 17, 2, 2); strap(img, 5, 28, 17, 1, 2);
-  // the hobbing foot: three iron lasts on arms from one stem: a man's to the right (a new sole nailed on it), a woman's to the left,
-  // a child's straight up; each a foot in profile, toe out, heel to the stem
-  shape(img, (s) => { s.rect(12, 12, 3, 8, 1); s.line(14, 14, 18, 11, 1, 2); s.line(12, 14, 9, 12, 1, 2);
-    s.poly([[15, 7], [28, 7], [30, 8], [31, 10], [29, 11], [23, 11], [19, 12], [16, 12], [15, 10]], 2);
-    s.poly([[2, 9], [11, 9], [12, 10], [12, 13], [9, 13], [6, 12], [3, 12], [1, 11]], 2);
-    s.poly([[11, 1], [15, 1], [16, 2], [16, 5], [15, 8], [12, 8], [11, 5], [10, 3]], 2); },
-    { 1: cy(I, 2), 2: bx(I, 2, { hi: 2 }) });
-  for (let x = 16; x < 30; x++) { img.px(x, 6, LT[x > 25 ? 4 : 3]); img.px(x, 7, LT[2]); } for (const x of [18, 22, 26]) img.px(x, 6, I[5]);
-  // a cobbler's hammer laid on the block
+  shape(img, (s) => s.rect(12, 12, 3, 8, 1), { 1: cy(I, 2) });
+  // a boot being lasted on it, toe to the right: the black upper pulled down over the last, tacked along the sole's edge, the shaft open
+  shape(img, (s) => s.poly([[7, 2], [13, 2], [13, 7], [16, 7], [22, 8], [26, 9], [27, 11], [26, 13], [7, 13], [6, 9]], 1), { 1: bx(BK, 2, { hi: 1 }) });
+  for (let x = 7; x < 13; x++) img.px(x, 2, BK[4]); for (let x = 8; x < 12; x++) img.px(x, 3, EA[0]);
+  for (let x = 13; x < 26; x++) img.px(x, Math.round(7 + (x - 13) * 0.3), BK[4]);
+  for (let x = 6; x < 27; x++) { img.px(x, 13, CRM[x > 20 ? 2 : 1]); img.px(x, 14, CRM[0]); } for (const x of [9, 13, 17, 21, 25]) img.px(x, 12, I[4]);
+  for (let y = 4; y < 12; y++) img.px(12, y, BK[1]);
+  // a cobbler's hammer and an awl laid on the block
   for (let i = 0; i < 8; i++) img.px(15 + i, 19, WD[4]); for (let j = 0; j < 3; j++) { img.px(13, 18 + j, I[3]); img.px(14, 18 + j, I[4]); }
-  // a pair of new boots waiting to be fetched, one a step behind the other
-  for (const [bx0, R, b] of [[30, BK, 2], [35, BK, 3]]) shape(img, (s) => s.poly([[bx0, 22], [bx0 + 6, 22], [bx0 + 6, 32], [bx0 + 10, 34], [bx0 + 10, 37], [bx0 - 1, 37], [bx0, 33]], 1), { 1: bx(R, b, { hi: 1 }) });
-  for (const x0 of [30, 35]) { for (let x = x0; x < x0 + 6; x++) img.px(x, 22, BK[4]); for (let x = x0 - 1; x < x0 + 11; x++) img.px(x, 37, EA[1]); img.px(x0 + 5, 25, BK[4]); img.px(x0 + 5, 26, BK[4]); }
+  for (let i = 0; i < 4; i++) img.px(6 + i, 19, WD[3]); for (let i = 0; i < 3; i++) img.px(10 + i, 19, I[4]);
+  // a pair of new boots waiting to be fetched: one stood, toe to the right; one tipped on its side
+  shape(img, (s) => s.poly([[31, 21], [37, 21], [37, 31], [42, 33], [43, 37], [30, 37], [31, 32]], 1), { 1: bx(BK, 3, { hi: 1 }) });
+  for (let x = 31; x < 37; x++) img.px(x, 21, BK[4]); for (let x = 32; x < 36; x++) img.px(x, 22, EA[0]); for (let x = 30; x < 44; x++) img.px(x, 37, EA[1]); for (let y = 33; y < 37; y++) img.px(31, y, EA[1]);
+  shape(img, (s) => s.poly([[42, 31], [50, 31], [52, 33], [52, 37], [48, 37], [46, 35], [42, 35]], 1), { 1: bx(BK, 2, { hi: 1 }) });
+  for (let y = 31; y < 36; y++) { img.px(42, y, EA[0]); img.px(43, y, BK[3]); } for (let x = 46; x < 52; x++) img.px(x, 37, EA[1]); for (let x = 44; x < 50; x++) img.px(x, 31, BK[4]);
   return []; });
 
 // ---------------------------------------------------------------- sf_peg_bin
@@ -130,8 +135,8 @@ const pegBin = () => mk(40, 32, (img) => {
 export const ITEMS = [
   item('sf_hide_bundles', 'A pack of five salted hides (24 high on two skids), each folded once with its fold to the left, hair out: brown, red-brown, black with a white patch, dun, brown; their ragged ends, shanks and a tail switch to the right; roped crosswise, wet salt along the folds', hideBundles),
   item('sf_leather_rolls', 'Four rolls of curried leather stood on end together (21 to 30 tall): brown, black, oxblood and natural buff, the outer lap\'s edge wandering down each, the hide\'s ragged edge curling buff at the top, thongs tied round them', leatherRolls),
-  item('sf_hide_horse', 'A hide horse: a ridge timber (top 29) on splayed legs with a whole tanned hide thrown over it falling almost to the floor: backbone on the ridge, the flank in long folds, shanks curling at the corners, the tail at the right', hideHorse),
+  item('sf_hide_horse', 'A hide horse: a round ridge pole (top 31) on splayed legs with a whole tanned hide thrown over it, the fore and hind limbs hanging to the floor at either end, the belly edge curving up between them, flank in long folds, the paler flesh side curling at the edge, the tail at the right', hideHorse),
   item('sf_knife_rack', "The beamsman's knife rack: a boarded stand on T feet (46) with a keen bowed fleshing knife, a blunt unhairing knife and a straight scudding knife hung level on pegs, a whetstone in an oil trough on the shelf", knifeRack),
-  item('sf_last_stand', "A cordwainer's last stand: an iron hobbing foot (a man's, a woman's and a child's last on three arms) on an iron-bound oak block on splayed legs, a box of wooden lasts and a leather offcut beside it", lastStand),
+  item('sf_last_stand', "A cordwainer's lasting stand: an iron stem in an iron-bound oak block on splayed legs (top 36) holding a boot being lasted, its black upper pulled over the last and tacked to a pale sole; a hammer and an awl on the block, a pair of new boots, one stood and one tipped over, beside it", lastStand),
   item('sf_peg_bin', 'A plank bin (22) of split oak stretching pegs crowded heads-up (slanted heads, cord notches; to 28), a coil of cord on its left post, an iron-ringed wooden beetle leant head-up on its right', pegBin),
 ];

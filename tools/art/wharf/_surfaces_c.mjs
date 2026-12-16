@@ -81,10 +81,10 @@ function oysterMidden() {
   const bands = [[4, 22], [26, 46], [50, 64], [68, 92], [96, 112], [115, 126]];          // the dumps; between them, silt
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const inB = bands.some(([a, b]) => y >= a && y < b); T(im, x, y, inB ? DT : EA, inB ? 0.8 : 1.6 + (y % 3 === 0 ? 0.3 : 0)); }
   bands.forEach(([a, b], n) => {
-    for (let k = 0; k < (b - a) * 1.4; k++) {
+    for (let k = 0; k < (b - a) * 0.95; k++) {
       const w = 8 + Math.floor(h3(k, n, 3) * 9), x0 = Math.floor(h3(k, n, 1) * S), y0 = a + 1 + Math.floor(h3(k, n, 2) * (b - a - 4)), sl = (h3(k, n, 4) - 0.5) * 0.6, cup = h3(k, n, 5) < 0.4 ? 1 : -1, sd = k * 7 + n;
       for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, dy = Math.round(sl * (i - w / 2) + cup * (Math.pow(2 * u - 1, 2) - 1) * 1.4), th = 2 + (u > 0.15 && u < 0.85 ? 1 : 0) + (u > 0.35 && u < 0.6 && h3(sd, 1, 6) < 0.5 ? 1 : 0);
-        for (let j = 0; j < th; j++) { let R = BN, t = j === 0 ? 2 : j === th - 1 ? 0.3 : 1.1; if (j === 0 && cup > 0 && u > 0.3 && u < 0.7) { R = ST; t = 4.4; } if (j === 1 && (i + sd) % 5 === 0) t = 0.6; if (i === w - 1 && j === 0) t += 0.4; T(im, x0 + i, y0 + dy + j, R, t); }
+        for (let j = 0; j < th; j++) { let R = BN, t = j === 0 ? 1.4 : j === th - 1 ? 0 : 0.7; if (j === 0 && cup > 0 && u > 0.3 && u < 0.7) { R = ST; t = 3.4; } if (j === 1 && (i + sd) % 5 === 0) t = 0.6; if (i === w - 1 && j === 0) t += 0.4; T(im, x0 + i, y0 + dy + j, R, t); }
         T(im, x0 + i, y0 + dy + th, DT, 0.2); }
     }
   });

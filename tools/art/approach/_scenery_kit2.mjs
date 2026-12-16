@@ -15,6 +15,7 @@ export const CY = [LS[0], LS[1], LS[2], LH[0], LH[1], LH[2], LH[3]];
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const LX = 0.6, LY = -0.8;                       // the light, upper right (screen y down)
+const litNormal = (tx, ty) => { let nx = -ty, ny = tx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; } return [nx, ny]; };
 
 // a prop: fn(img) paints (leave 1 px free round it for the outline) and may return flame points; after(img) paints over the outline
 export function mk(w, h, fn, after, o = {}) { const img = new Img(w, h); const r = fn(img); outline(img, OL, o); if (after) after(img); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
@@ -22,6 +23,8 @@ export const item = (k, title, at, paint, extra = {}) => ({ k, title, at, paint,
 // a wall item whose lowest edge sits `foot` px over the floor (the engine mounts wall pieces 48 px up): the baker crops, so the anchor carries the lift
 export function lift(it, foot) { const r = it.paint(), im = r.img || r, b = im.bounds(); return { ...it, anchor: [Math.floor(b.w / 2), b.h + (foot - 48)] }; }
 export const over = (img, x, y, c) => { if (img.a(x, y)) img.px(x, y, c); };
+// a view of img moved by (dx, dy), for painting a part of a piece in its own coordinates
+export const shift = (img, dx, dy) => ({ w: img.w, h: img.h, d: img.d, px: (x, y, c) => img.px(x + dx, y + dy, c), a: (x, y) => img.a(x + dx, y + dy), get: (x, y) => img.get(x + dx, y + dy) });
 
 // ---------------------------------------------------------------- iron
 // a lit block (top +hi, east +1, foot -1, west -1)
@@ -52,6 +55,13 @@ export function chainS(img, x0, y0, x1, y1, o = {}) { const s = o.s ?? 6, L = Ma
   for (let k = 0; k <= n; k++) { const t = k / n, x = lerp(x0, x1, t), y = lerp(y0, y1, t) + Math.sin(t * Math.PI) * sag;
     if (k % 2 === 0) { for (const [i, j, d] of [[-1, -1, 0], [0, -1, 1], [1, -1, 1], [-1, 0, -1], [1, 0, 1], [-1, 1, -1], [0, 1, -1], [1, 1, 0]]) img.px(Math.round(x) + i, Math.round(y) + j, idx(R, b + d)); }
     else { img.px(Math.round(x), Math.round(y), idx(R, b + 1)); img.px(Math.round(x) + 1, Math.round(y), idx(R, b)); } } }
+// a chain laid along any path (a loop, a swag): links every `sp` px along it, alternately a ring seen face-on and a link seen edge-on along the
+// path; o.s the link size (5..8), o.b its base tone
+export function chainPath(img, pts, o = {}) { const P = path(pts, 0.25), L = P[P.length - 1][2], s = o.s ?? 6, sp = o.sp ?? s - 2, b = o.b ?? 3, R = o.R || I, r1 = s * 0.42, r0 = Math.max(0.8, r1 - 1.45);
+  for (let d = 0, k = 0; d <= L + 0.01; d += sp / 2, k++) { const q = P.find((p) => p[2] >= d) || P[P.length - 1], [x, y, , tx, ty] = q;
+    if (k % 2 === 0) ring(img, x, y, r0, r1, R, b);
+    else { const [nx, ny] = litNormal(tx, ty); for (let t = -s / 2 + 1; t <= s / 2 - 1; t++) { img.px(Math.round(x + tx * t), Math.round(y + ty * t), idx(R, b + 1)); img.px(Math.round(x + tx * t - nx), Math.round(y + ty * t - ny), idx(R, b - 1)); } } }
+  return P; }
 // a rock eye for a ceiling piece: a lead collar run into a drilled hole on the top row, an iron eye-bolt under it; x centre; returns the y under the eye
 export function rockEye(img, x, w = 9) { for (let j = 0; j < 3; j++) for (let i = 0; i < w - j * 2; i++) { const X = x - (w >> 1) + j + i, t = j === 0 ? 4 : 3; img.px(X, j, MB[cl(t + (i > w - j * 2 - 3 ? 1 : 0) - (i < 2 ? 1 : 0), 0, 7)]); }
   for (let j = 3; j < 5; j++) { img.px(x, j, I[4]); img.px(x - 1, j, I[2]); } ring(img, x, 7, 1.4, 3.2, I, 3); return 10; }
@@ -64,7 +74,6 @@ export function path(pts, step = 0.25) { const out = []; let s = 0, px = null, p
       const x = f(p0[0], p1[0], p2[0], p3[0]), y = f(p0[1], p1[1], p2[1], p3[1]); if (px !== null) s += Math.hypot(x - px, y - py); px = x; py = y; out.push([x, y, s]); } }
   for (let i = 0; i < out.length; i++) { const a = out[Math.max(0, i - 2)], b = out[Math.min(out.length - 1, i + 2)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; out[i].push((b[0] - a[0]) / L, (b[1] - a[1]) / L); }
   return out; }
-const litNormal = (tx, ty) => { let nx = -ty, ny = tx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; } return [nx, ny]; };
 // laid rope along pts, w px thick: the strands show as diagonal dark notches every `lay` px, the lit side up-right
 export function rope(img, pts, o = {}) { const w = o.w ?? 2, R = o.R || RG, b = o.b ?? 2, per = o.lay ?? 3, P = path(pts);
   for (const [x, y, s, tx, ty] of P) { if (o.from !== undefined && s < o.from) continue; if (o.to !== undefined && s > o.to) continue; const [nx, ny] = litNormal(tx, ty);

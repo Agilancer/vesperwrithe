@@ -134,9 +134,9 @@ export function cloth(img, x, y, w, h, R, b, o = {}) { const fw = o.fw ?? 6, see
     img.px(x + i, y + j, idx(R, t)); } } return img; }
 // Velscour's mark, the two FLAME HORNS: horns sweeping up and out from a boss, a flame rising between them. s 0: 7 x 5, s 1: 11 x 7
 const HORNS = [['x.....x', 'x..f..x', 'xx.f.xx', '.xxXxx.', '..xXx..'],
-  ['.x.......x.', 'x.........x', 'x....f....x', 'xx..ffX..xx', '.xx.fXX.xx.', '..xxxXxxx..', '...xxXxx...'],
-  ['x.............x', 'x.............x', 'xx.....f.....xx', '.x....ffX....x.', '.xx...ffX...xx.', '..xx.ffXXf.xx..', '..xxx.fXf.xxx..', '...xxxxfxxxxX..', '....xxxxxxXX...', '.....xxxXXx....', '......xXXx.....']];
-export function horns(img, x, y, s, c, lit, flameC) { HORNS[s].forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; img.px(x + i, y + j, ch === 'X' ? lit : ch === 'f' ? (flameC ?? c) : c); } }); }
+  ['x.........x', 'x....f....x', 'x...fFf...x', 'xx..fFf..xx', '.xx..f..xX.', '..xxx.xXx..', '...xxxXx...', '....xXx....'],
+  ['x.............x', 'x.............x', 'x......f......x', 'xx....fff....xx', '.x....fFf....X.', '.xx..ffFff..xX.', '..xx..fFf..xX..', '..xxx.....xXx..', '...xxxx.xxXx...', '....xxxxxXx....', '......xXx......']];
+export function horns(img, x, y, s, c, lit, flameC, flameLit) { HORNS[s].forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; img.px(x + i, y + j, ch === 'X' ? lit : ch === 'f' ? (flameC ?? c) : ch === 'F' ? (flameLit ?? flameC ?? lit) : c); } }); }
 export const hornsW = (s) => HORNS[s][0].length;
 
 // ---------------------------------------------------------------- thorn

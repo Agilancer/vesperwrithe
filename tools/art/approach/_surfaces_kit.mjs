@@ -208,3 +208,7 @@ export function scatter(S, n, minD, sd, w = () => 0) {
     if (out.every((p) => wd(p.x - x, S) ** 2 + wd(p.y - y, S) ** 2 >= minD * minD)) out.push({ x, y, w: w(out.length, hash(k, 3, sd)) }); }
   return out;
 }
+// roll a tone buffer by (dx, dy) on its torus (a wall's seam may fall anywhere; put it where neighbours agree)
+export function roll(T, dx, dy) { const S = T.S, R = T.R.slice(), v = T.v.slice(); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = y * S + x, k2 = wrap(y + dy, S) * S + wrap(x + dx, S); T.R[k2] = R[k]; T.v[k2] = v[k]; } return T; }
+// chunky chiselled facets for a rock face: each cell of a fine power diagram lit on the edges that face the moon, shaded on the others
+export function chisel(V, lit = 0.8, sh = 0.7, jit = 0.3, sd = 1) { const S = V.S; return (x, y) => { const k = wrap(y, S) * S + wrap(x, S), b = V.nx[k] * L[0] + V.ny[k] * L[1], i = V.id[k]; let t = (hash(i, 7, sd) - 0.5) * 2 * jit; if (V.d[k] < 1.1) t += b > 0.2 ? lit : b < -0.2 ? -sh : 0; return t; }; }

@@ -41,7 +41,7 @@
 //  sx_fallen_bolts   Fallen crossbow bolts         36x14      one bolt snapped on the road, one driven slanting into the grit
 //  sx_kerb_corner    Kerb corner                   36x18      a chamfered road kerb's end block, wheel-scored, frost in its joint, a tuft at its foot
 //  sx_frost_drift    Frost drift                   52x10      a low wind-carved drift of rime and old snow with grit lines blown across it
-import { mk, item, lift, over, Shape, render, block, bar, bolt, spikeHead, rustRun, rustSpot, ring, link, chain, chainS, path, rope, twine, fray, whip, pole, strand,
+import { mk, item, lift, over, shift, Shape, render, block, bar, bolt, spikeHead, rustRun, rustSpot, ring, link, chain, chainS, path, rope, twine, fray, whip, pole, strand,
   rime, shade, lichen, horns, hornsSize, cloth, thorn, leaf, basalt, H, idx, cl, lerp, cylTone, OL, ST, DP, LS, LH, CP, BL, I, BK, LF, WD, CL, MO, FL, MB, IC, WX, CR, BZ, EA, GR, HL,
   BN, RG, RB, RU, DT, CY } from './_scenery_kit2.mjs';
 
@@ -58,7 +58,7 @@ const hornShield = () => mk(32, 46, (img) => {
   spikeHead(img, 13, 2, I, 2);
   // the face: curved across (dark west band, lit east band), paint over the boards, the iron binding round it
   const dev = new Set(); horns(cx, y0 + 3, 'm', (x, y) => dev.add(y * 64 + x));
-  const chips = new Set(); for (const [x, y, w, h] of [[5, 22, 2, 3], [7, 33, 2, 2], [11, 38, 3, 2], [14, 40, 2, 1], [24, 19, 2, 2], [9, 17, 2, 2], [18, 37, 2, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) chips.add((y + j) * 64 + x + i);
+  const chips = new Set(); for (const [x, y] of [[5, 21], [5, 22], [5, 23], [6, 22], [6, 31], [7, 32], [7, 33], [8, 33], [13, 39], [14, 39], [14, 40], [15, 40], [16, 40], [25, 20], [25, 21], [24, 21], [10, 16], [11, 16], [10, 17], [22, 36], [21, 37], [22, 37]]) chips.add(y * 64 + x);
   for (let y = y0; y <= y1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { if (!inS(x, y)) continue; const edge = !inS(x - 1, y) || !inS(x + 1, y) || !inS(x, y - 1) || !inS(x, y + 1);
     const u = (x - x0 + 0.5) / W, cur = u < 0.17 ? -1 : u > 0.8 ? 1 : 0;
     if (edge) { const top = !inS(x, y - 1), east = !inS(x + 1, y), cut = hacked(x - 1, y) || hacked(x, y - 1); img.px(x, y, cut ? WD[3] : I[top ? (u > 0.55 ? 4 : 3) : east ? 3 : 1]); continue; }
@@ -105,16 +105,16 @@ const bannerRod = () => mk(42, 72, (img) => {
   for (const r of rings) { img.px(r - 1, 5, I[2]); img.px(r - 1, 6, I[1]); img.px(r - 1, 7, I[2]); img.px(r + 1, 5, I[4]); img.px(r + 1, 6, I[3]); img.px(r + 1, 7, I[3]); img.px(r, 4, I[3]); img.px(r, 8, I[2]); }
   for (const hx of [5, 36]) { block(img, hx - 1, 1, 3, 3, I, 2, { hi: 1 }); img.px(hx, 4, I[2]); img.px(hx - 1, 7, I[2]); img.px(hx, 7, I[2]); img.px(hx + 1, 7, I[3]); img.px(hx + 1, 6, I[3]); img.px(hx - 1, 6, I[1]); }
   for (const [x, d] of [[1, -1], [40, 1]]) { img.px(x, 5, I[3]); img.px(x, 6, I[2]); img.px(x + d, 4, I[d > 0 ? 4 : 3]); img.px(x + d, 3, I[d > 0 ? 4 : 2]); img.px(x + d, 7, I[2]); }
-  rime(img, 2, 39, { seed: 8, dens: 0.5, only: (x, y) => y < 6 });
+  rime(img, 2, 39, { seed: 8, dens: 0.3, only: (x, y) => y < 6 });
   return []; });
 
 // ------------------------------------------------------------ sw_guard_lantern
 // a wall plate spiked to the rock, its top forged into two horns; a twisted square arm, a scrolled brace; a hexagonal guard lantern of iron and horn
 // hung from the arm's hook by a ring: a steep pyramid hood with a vent band, three panes seen, a guard bar, a base and a drip. Flame at ~80.
-const guardLantern = () => mk(34, 50, (img) => {
+const guardLantern = () => mk(38, 50, (im) => { const img = shift(im, 2, 0);
   // the plate and its horns
   block(img, 1, 9, 5, 22, I, 2, { hi: 1 }); bolt(img, 2, 12, I, 3); bolt(img, 2, 26, I, 3);
-  strand(img, [[2.5, 10], [1.5, 7], [1.5, 4], [2.5, 1.5]], 2, 1, I, 3); strand(img, [[4.5, 10], [5.5, 7], [6.5, 4.5], [8.5, 3]], 2, 1, I, 3);
+  strand(img, [[2, 10], [0, 7.5], [-0.6, 4.5], [0.4, 1.5]], 2.4, 1, I, 3); strand(img, [[4.8, 10], [6.8, 7.5], [7.4, 4.5], [6.4, 1.5]], 2.4, 1, I, 3);
   // the arm (a twisted bar: notches every 3 px) and its hook, the brace curling into a scroll at its foot
   rope(img, [[6, 12.5], [16, 12.5], [27, 12.5]], { w: 2, R: I, b: 3, lay: 3 }); img.px(28, 12, I[4]); img.px(28, 13, I[3]); img.px(29, 13, I[4]); img.px(29, 14, I[3]); img.px(29, 15, I[3]);
   rope(img, [[6, 27], [9, 23], [13, 18], [18, 14.5], [22, 13.5]], { w: 2, R: I, b: 3, lay: 99 });
@@ -136,15 +136,15 @@ const guardLantern = () => mk(34, 50, (img) => {
   // base, drip cone and its knop
   for (let x = cx - 6; x <= cx + 6; x++) { img.px(x, 43, I[x > cx + 1 ? 4 : 3]); img.px(x, 44, I[x > cx + 2 ? 3 : 1]); }
   for (let j = 0; j < 3; j++) for (let x = cx - 4 + j; x <= cx + 4 - j; x++) img.px(x, 45 + j, I[x > cx ? 3 : 2]); img.px(cx, 48, I[3]);
-  rustSpot(img, 2, 18); rustRun(img, 3, 28, 3, 1); rime(img, 22, 34, { seed: 4, dens: 0.7, only: (x, y) => y > 19 && y < 30 });
-  return [[cx, 37]]; });
+  rustSpot(img, 2, 18); rustRun(img, 3, 28, 3, 1); rime(im, 24, 36, { seed: 4, dens: 0.7, only: (x, y) => y > 19 && y < 30 });
+  return [[cx + 2, 37]]; });
 
 // ------------------------------------------------------------ sw_hoist_ring
 // a polygonal ring-stone (cyclopean work, warm grey) let into the basalt low by the road, a lead collar round its eye-bolt, a heavy ring; the hoist
 // guy is eye-spliced round an iron thimble on the ring and has been cast off and flaked down on the road beneath it in a long low heap
 const hoistRing = () => mk(54, 44, (img) => {
   const stone = [[3, 9], [8, 2], [21, 1], [27, 7], [26, 18], [17, 21], [5, 19]], sh = new Shape(54, 44); sh.poly(stone, 1);
-  render(img, sh, { 1: { R: CY, b: 3, mode: 'box', hi: 2, rt: 1, lf: 1, lo: 1, tone: (x, y) => (H(x >> 1, y >> 1, 3) > 0.82 ? -1 : 0) + (((x + y * 2) % 7 === 0 && H(x >> 2, y >> 2, 9) > 0.5) ? 1 : 0) } });
+  render(img, sh, { 1: { R: CY, b: 3, mode: 'box', hi: 2, rt: 1, lf: 1, lo: 1, tone: (x, y) => (H(x >> 2, y >> 2, 3) > 0.78 && H(x >> 1, y >> 1, 4) > 0.3 ? -1 : 0) + (x > 20 && y < 9 && H(x >> 1, y >> 1, 6) > 0.5 ? 1 : 0) } });
   // tooling: short chisel strokes in rows across the face
   for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) { const x = 8 + k * 4 + (r % 2) * 2, y = 5 + r * 4; if (!sh.get(x, y) || !sh.get(x + 2, y + 1)) continue; img.px(x, y, CY[2]); img.px(x + 1, y + 1, CY[2]); }
   // the lead collar and the eye-bolt
@@ -156,12 +156,14 @@ const hoistRing = () => mk(54, 44, (img) => {
   for (const [x, y, c] of [[14, 30, I[3]], [17, 30, I[4]], [13, 31, I[2]], [18, 31, I[4]], [13, 32, I[2]], [18, 32, I[3]], [14, 33, I[2]], [17, 33, I[3]], [15, 34, I[2]], [16, 34, I[3]]]) img.px(x, y, c);
   rope(img, [[12.5, 31], [13, 34], [15.5, 36]], { w: 2, R: RG, b: 2 }); rope(img, [[18.5, 31], [18, 34], [16.5, 36]], { w: 2, R: RG, b: 3 });
   rope(img, [[15.5, 35], [17, 38], [20, 40.5]], { w: 3, R: RG, b: 2 }); whip(img, 15, 36, 3);
-  // the flaked heap: turns of rope laid on each other, long and low, their near halves seen; the bottom turns pressed flat and darker
-  const flakes = [[20, 49, 41.5, 1], [22, 51, 39.5, 2], [21, 48, 37.5, 2], [24, 49, 35.5, 3], [26, 46, 33.5, 2]];
-  flakes.forEach(([a, b, y, t]) => { const pts = []; for (let k = 0; k <= 10; k++) { const x = lerp(a, b, k / 10); pts.push([x, y + Math.sin((k / 10) * Math.PI) * 0.9]); }
-    rope(img, pts, { w: 3, R: RG, b: t }); rope(img, [[a + 1, y - 1.5], [a - 0.5, y], [a + 1, y + 1.5]], { w: 2, R: RG, b: t - 1 }); rope(img, [[b - 1, y - 1.5], [b + 0.5, y], [b - 1, y + 1.5]], { w: 2, R: RG, b: t }); });
-  rope(img, [[44, 33.5], [47, 30], [49, 29], [51, 30.5]], { w: 3, R: RG, b: 3 }); whip(img, 49, 29, 2, false); fray(img, 51, 31, 1, 0.4, RG, 2);
-  shade(img, 20, 40, 34, 4, 1);
+  // the flaked heap: long flat turns laid on each other on the road, each seen as its back strand (in shade) and its near strand (lit), the
+  // ends rounding over; the bottom turns pressed flat and darker, the top turn's end led up and whipped
+  for (let i = 0; i < 4; i++) { const a = 20 + i * 1.6 + (i % 2) * 0.8, b = 50 - i * 2.1, yf = 41.5 - i * 2.3, yb = yf - 1.7, t = 1 + Math.min(2, i);
+    const back = [], front = []; for (let k = 0; k <= 12; k++) { const x = lerp(a + 1.5, b - 1.5, k / 12); back.push([x, yb - Math.sin((k / 12) * Math.PI) * 0.6]); front.push([x, yf + Math.sin((k / 12) * Math.PI) * 0.5]); }
+    rope(img, back, { w: 2, R: RG, b: t - 1 }); rope(img, [[a + 1.5, yb], [a, (yb + yf) / 2], [a + 1.5, yf]], { w: 2, R: RG, b: t - 1 }); rope(img, [[b - 1.5, yb], [b, (yb + yf) / 2], [b - 1.5, yf]], { w: 2, R: RG, b: t });
+    rope(img, front, { w: 2, R: RG, b: t }); }
+  rope(img, [[43, 34.5], [46.5, 31], [49, 29.5], [51, 30.5]], { w: 2, R: RG, b: 3 }); whip(img, 48, 29, 2, false); fray(img, 51, 31, 1, 0.4, RG, 2);
+  shade(img, 20, 41, 34, 3, 1, (x, y) => (x + y) % 3 !== 0);
   rime(img, 3, 27, { seed: 6, dens: 0.75, deep: true, only: (x, y) => y < 12 }); lichen(img, 23, 9, 8, 2); lichen(img, 6, 12, 6, 5);
   return []; });
 
@@ -189,17 +191,17 @@ const gateNotice = () => mk(48, 58, (img) => {
   for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { if ((i === 0 || i === 4) && (j === 0 || j === 4)) continue; img.px(14 + i, 43 + j, CP[i > 2 && j < 2 ? 3 : 2]); }
   img.px(16, 44, CP[0]); img.px(15, 45, CP[0]); img.px(16, 45, CP[0]); img.px(17, 45, CP[0]); img.px(15, 46, CP[1]); img.px(17, 46, CP[1]);   // the bell in the wax
   for (let j = 0; j < 6; j++) { img.px(15 - (j >> 2), 48 + j, CP[1]); img.px(18 + (j >> 2), 48 + j, CP[2]); } img.px(14, 53, CP[0]); img.px(20, 53, CP[1]);
-  // a bill torn by the wind: its head nailed, its foot ripped away on a slant, one strip hanging
-  for (let y = 27; y <= 36; y++) for (let x = 31; x <= 41; x++) { if (y > 31 + Math.round((41 - x) * 0.45) + (x % 3 === 0 ? 1 : 0)) continue; img.px(x, y, x === 41 ? LH[4] : H(x >> 1, y >> 2, 6) > 0.75 ? LH[2] : LH[3]); }
-  for (let y = 36; y <= 39; y++) { img.px(32, y, LH[y > 37 ? 2 : 3]); img.px(33, y, LH[2]); }
-  for (let r = 0; r < 2; r++) for (let x = 33; x < 40; x += 3) if (H(x, r, 5) > 0.3) { img.px(x, 30 + r * 2, BK[2]); img.px(x + 1, 30 + r * 2, BK[2]); }
+  // a bill torn by the wind: its head nailed, its foot ripped away on a slant, one strip hanging; three lines of hand left on it
+  for (let y = 27; y <= 36; y++) for (let x = 31; x <= 41; x++) { if (y > 31 + Math.round((41 - x) * 0.45) + (x % 3 === 0 ? 1 : 0)) continue; img.px(x, y, x === 41 || y === 27 ? LH[4] : x === 31 ? LH[2] : LH[3]); }
+  for (let y = 36; y <= 38; y++) { img.px(32, y, LH[y > 37 ? 2 : 3]); img.px(33, y, LH[2]); }
+  for (const [y, x0, x1] of [[29, 33, 39], [31, 33, 38], [33, 36, 39]]) for (let x = x0; x <= x1; x++) if (x !== x0 + 3) img.px(x, y, WD[1]);
   bolt(img, 35, 27, I, 3);
   // the tariff in pale paint: a cart wheel and three strokes; a horseshoe and one
   const pale = LH[3], hi = LH[4];
-  for (const [i, j] of [[1, 0], [2, 0], [3, 0], [0, 1], [4, 1], [0, 2], [4, 2], [0, 3], [4, 3], [1, 4], [2, 4], [3, 4], [2, 1], [2, 3], [1, 2], [2, 2], [3, 2]]) img.px(31 + i, 41 + j, j === 0 || i === 4 ? hi : pale);
-  for (const x of [37, 39, 41]) for (let j = 0; j < 5; j++) img.px(x, 41 + j, j === 0 ? hi : pale);
-  for (const [i, j] of [[0, 0], [3, 0], [0, 1], [3, 1], [0, 2], [3, 2], [1, 3], [2, 3]]) img.px(31 + i, 47 + j, j === 0 ? hi : pale);
-  for (let j = 0; j < 4; j++) img.px(37, 47 + j, j === 0 ? hi : pale);
+  ['..XXX..', '.X.X.X.', 'X..X..X', 'XXXXXXX', 'X..X..X', '.X.X.X.', '..XXX..'].forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] === 'X') img.px(30 + i, 40 + j, j < 2 || i > 4 ? hi : pale); });
+  for (const x of [38, 40, 42]) for (let j = 0; j < 7; j++) img.px(x, 40 + j, j === 0 ? hi : pale);
+  ['X...X', 'X...X', '.XXX.'].forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === 'X') img.px(31 + i, 48 + j, j === 0 || i === 4 ? hi : pale); });
+  for (let j = 0; j < 3; j++) img.px(38, 48 + j, j === 0 ? hi : pale);
   rime(img, 1, 46, { seed: 11, dens: 0.7, only: (x, y) => y < 4 });
   return []; });
 

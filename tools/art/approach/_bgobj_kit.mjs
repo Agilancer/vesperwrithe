@@ -77,7 +77,7 @@ export function cyclo(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? CY, sd = o.s
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (mask && !mask(x, y)) continue; const id = I.get(x, y); if (I.get(x + 1, y) !== id || I.get(x, y + 1) !== id) { T.px(x, y, o.joint ?? Dp[0]); continue; }
     const bh = hash(id, 3, sd); let v = base + (bh < 0.22 ? -0.7 : bh > 0.8 ? 0.5 : 0) + (o.vol ? o.vol(x, y) : 0);
     if (I.get(x, y - 1) !== id) v += 1.7; else if (I.get(x, y - 2) !== id) v += 0.9; else if (I.get(x + 2, y) !== id) v += 0.8; else if (I.get(x, y + 2) !== id || I.get(x - 1, y) !== id) v -= 0.8;
-    if (vnoise(x / 7 + bh * 20, y / 5, sd + 3) > (o.patch ?? 0.7)) v -= 0.8;   // a weathered patch
+    if (vnoise(x / 7 + bh * 20, y / 5, sd + 3) > (o.patch ?? 0.77)) v -= 0.8;   // a weathered patch
     if (o.lichen && vnoise(x / 9, y / 2.5, sd + 9) > 0.8 && I.get(x, y - 3) === id) { T.px(x, y, at(o.lichen, 1 + (hash(x >> 2, y, 2) > 0.5 ? 1 : 0))); continue; }
     T.px(x, y, at(R, v)); } return I; }
 
