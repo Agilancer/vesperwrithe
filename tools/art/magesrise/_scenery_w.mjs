@@ -1,20 +1,20 @@
 // Mages' Rise scenery: WALL pieces (this part and _scenery_x), CEILING pieces (_scenery_y) and FRONT-layer pieces (_scenery_z). Kit: _scenery_kit2.mjs.
 // ROSTER (key, title, size w x h px, [foot = lowest edge over the floor, as anchored], what and why)
 // wall (sw_, mounted on the back wall; no side over 72)
-//  sw_glyph_plaque    Glyph plaque              32x40 [50] a dressed ward-stone tablet under a drip mould: a sunk panel with one great ward-glyph glowing
-//                                                         faint violet in its cut, four brass ward-nails etched to it, rain stains from the hood's ends
+//  sw_glyph_plaque    Glyph plaque              32x40 [50] a dressed ward-stone tablet under a drip mould: a bolection roll round a sunk field cut with one
+//                                                         great ward-glyph glowing faint violet in its cut, a brass ward-nail through each corner, rain stains
 //  sw_blue_gonfalon   The Rise's gonfalon       36x70 [34] a royal-blue three-tailed gonfalon on a turned crossbar slung by a cord from a wall hook, the
-//                                                         pale ward-ring and tower of the Rise sewn on it, folds in three tones
-//  sw_ward_lamp       Ward-lamp on a bracket    30x46 [70] a twisted-iron arm with a scroll brace; a tower-capped lantern of dark blue panes, a cold blue
-//                                                         flame in it at ~80 (no `flames`: the engine's live flame is warm; this one gives no heat)
-//  sw_chain_swag      The Duke's chain          66x36 [56] two staples in the wall, the Duke's ochre-painted chain sagging between, his padlock joining the ends,
-//                                                         his lead seal hung from the shackle on an ochre cord: the wards held under his lock
-//  sw_interlace_window Interlace window         36x48 [38] a round-headed window in ablaq-banded voussoirs, a pierced stone screen of interlaced strands
-//                                                         (over and under) before the night, a glyph tympanum, a drip-grooved sill (24 x 36 opening)
-//  sw_wand_case       Wand case                 30x34 [46] a shallow oak wall case, its back lined with royal-blue baize, four ward-rods on brass pins
-//                                                         (ebony, yew, blackthorn, bone), the unfaded ghost where a fifth was taken
-//  sw_bell_bracket    Ward-bell on a bracket    38x50 [52] a twisted-iron bracket; a squat bronze ward-bell with a band of glyphs cut round its waist and a
-//                                                         brass wind-tongue on its clapper cord: the wind rings the ward
+//                                                         pale ward-ring and capped tower of the Rise sewn on it, folds that deepen as they fall
+//  sw_ward_lamp       Ward-lamp on a bracket    30x46 [70] a twisted-iron arm with a scroll brace; a slate-capped lantern of dark blue panes, a cold blue
+//                                                         flame in it at ~80 (no `flames`: the engine's live flame is warm and this one gives no heat)
+//  sw_interlace_window Interlace window         36x46 [38] a round-headed window in ablaq-banded voussoirs and jambs, a glyph tympanum, a pierced stone
+//                                                         screen of four interlocked ward-rings (over and under) before the night, a drip-grooved sill
+//  sw_wand_case       Wand case                 30x34 [46] a gabled oak wall case lined with royal-blue baize, ward-rods on brass pins (ebony, yew, bone,
+//                                                         blackthorn), and the dark unfaded ghost of a fifth that was taken
+//  sw_silenced_bell   Silenced ward-bell        40x50 [50] a squat bronze ward-bell, a band of glyphs round its waist, on an iron bracket with a knot brace;
+//                                                         the Duke's ochre chain lashed round its mouth and up to the arm, padlocked, his lead seal on it
+//  sw_staff_hooks     Staff on wall hooks       68x20 [64] a mage's ash staff (1.75 m) laid on two forged hooks: iron shoe, a knop head with ward-nails and a crotal,
+//                                                         a royal-blue ward-cord knotted under the head, its two tassels hanging
 //  (_scenery_x) sw_sigil_shield, sw_rune_calendar, sw_crystal_niche, sw_mantle_peg, sw_crystal_breach, sw_dukes_writ
 // ceiling (sc_, hung from the top row; the engine keeps 96 px clear under them) in _scenery_y:
 //  sc_orb_lamp        Ward-orb lamp             a conical slate hood on a chain, a frosted violet-white orb held in a glyph-plated band cage, a knop under
@@ -33,7 +33,7 @@
 //  sx_slipped_slates  Slipped slates            lozenge-cut slates fallen from a tower skin, two broken, a bent slate nail
 //  sx_torn_colours    Torn colours              the guard's royal-blue colours torn down in a heap on their snapped staff
 import { mk, item, lift, over, step, shade, block, bar, bolt, wardNail, stone, pit, glyph, glyphPx, microRun, ring, chainPath, chainV, staple, path, cord,
-  crystal, cluster, folds, foldTone, drapeZ, drapeTone, ribbon, stampT, lathe, haze, bay, H, idx, cl, lerp, OL, PL, ST, DP, I, GD, BZ, GV, GL, IC, WD, BK, MO, MS, CL, SK, MB, RB, GB, BN, SH, OC, BR } from './_scenery_kit2.mjs';
+  crystal, cluster, folds, foldTone, drapeZ, drapeTone, ribbon, stampT, links, linkAt, lathe, haze, bay, H, idx, cl, lerp, OL, PL, ST, DP, I, GD, BZ, GV, GL, IC, WD, BK, MO, MS, CL, SK, MB, RB, GB, BN, SH, OC, BR } from './_scenery_kit2.mjs';
 
 // ------------------------------------------------------------ sw_glyph_plaque
 // a dressed ward-stone tablet set in the wall under a projecting drip mould, a sill under it; a bolection moulding (a lit roll) frames a sunk
@@ -105,29 +105,118 @@ const wardLamp = () => mk(30, 46, (img) => {
   for (let j = 0; j < 3; j++) { const hw = 3 - j; for (let x = cx - hw; x <= cx + hw - 1; x++) img.px(x, top + hgt + 2 + j, I[x >= cx ? 3 : 2]); } img.px(cx, top + hgt + 5, I[2]);
 });
 
-// ------------------------------------------------------------ sw_chain_swag
-// two iron staples in the wall; the Duke's chain, painted a dull ochre worn off to the iron where it rubs, sags between them; his padlock joins
-// the two ends at the low point; his lead seal hangs from the shackle on an ochre cord
-const chainSwag = () => mk(66, 36, (img) => {
-  const worn = (x, y) => H(x >> 1, y >> 1, 9) < 0.12;
-  const L = [], R = []; for (let k = 0; k <= 10; k++) { const t = k / 10, sag = 6 + 14 * Math.sin(t * Math.PI / 2) ** 1.3; L.push([lerp(6, 30.5, t), sag]); R.push([lerp(59.5, 35.5, t), sag]); }
-  chainPath(img, L, { R: OC, b: 2, s: 7, sp: 6, c: 2.4, worn }); chainPath(img, R, { R: OC, b: 2, s: 7, sp: 6, c: 2.4, ph: 1, worn });
-  staple(img, 5, 1); staple(img, 59, 1);
-  // the padlock: shackle through both end links, a heavy body, a brass escutcheon, the Duke's chain-mark struck on it
-  ring(img, 33, 21, 2.3, 4.2, I, 3, { skip: (x, y) => y > 21 }); for (const sx of [29, 36]) { img.px(sx, 21, I[sx > 33 ? 4 : 2]); img.px(sx, 22, I[sx > 33 ? 3 : 1]); }
-  for (let y = 23; y < 31; y++) for (let x = 27; x < 39; x++) { let t = 2; if (y === 23) t = 4; else if (x === 38) t = 3; if (y === 30) t = 1; else if (x === 27) t = 1; if ((x === 27 || x === 38) && (y === 23 || y === 30)) continue; img.px(x, y, OC[cl(t, 0, 4)]); }
-  for (const [x, y] of [[28, 24], [29, 24], [37, 29], [36, 29], [28, 29]]) img.px(x, y, I[x > 33 ? 3 : 2]);
-  img.px(32, 25, BR[3]); img.px(33, 25, BR[4]); img.px(32, 26, BR[1]); img.px(33, 26, OL); img.px(33, 27, OL); img.px(32, 27, BR[1]);
-  for (const [x, y, c] of [[30, 28, OC[1]], [31, 28, OC[1]], [34, 28, OC[1]], [35, 28, OC[1]], [32, 29, OC[3]], [33, 29, OC[3]]]) img.px(x, y, c);
-  // the Duke's seal: a lead disc struck with his chain-mark, hung from the shackle on an ochre cord under the lock
-  cord(img, [[36.5, 22], [39.5, 25], [40.5, 29]], { w: 1, R: OC, b: 3 });
-  for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) { const u = (x + 0.5 - 3) / 3, v = (y + 0.5 - 3) / 3; if (u * u + v * v > 1.05) continue; const l = u * 0.6 - v * 0.8; img.px(38 + x, 29 + y, ST[l > 0.45 ? 4 : l > -0.2 ? 3 : 2]); }
-  img.px(40, 31, ST[1]); img.px(41, 31, ST[1]); img.px(40, 32, ST[4]); img.px(39, 31, ST[2]);
+// ------------------------------------------------------------ sw_interlace_window
+// a round-headed window (24 x 36 opening, sill 38 over the floor): its arch of nine voussoirs and its jambs in ablaq courses, pale ward-stone
+// and violet-black in turn; a carved tympanum with a glyph over a transom; below it a pierced stone screen of four interlocked ward-rings
+// (each passing over then under its neighbour) with the night dark behind; a sill with a drip groove
+const interlaceWindow = () => mk(36, 47, (img) => {
+  const cx = 18, sy = 17, r = 12, X0 = 6, X1 = 29, Y1 = 41;
+  const pale = (t) => idx(PL, 4 + t), dark = (t) => idx(DP, 2 + t);
+  // the arch: voussoirs, joints, the soffit edge dark, the extrados lit on its upper-right
+  for (let y = 0; y < sy; y++) for (let x = 0; x < 36; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - sy, d = Math.hypot(dx, dy); if (d < r || d > r + 4.3) continue;
+    const a = Math.atan2(-dy, dx), k = Math.min(8, Math.floor(a / (Math.PI / 9))), f = a / (Math.PI / 9) - k, P = k % 2 === 0 ? pale : dark;
+    let t = 0; if (d > r + 3.3) t = (dx * 0.6 - dy * 0.8) / d > 0.1 ? 2 : 1; else if (d < r + 0.9) t = -1; if (f < 0.12 && k > 0) t = -2; img.px(x, y, P(t)); }
+  // the jambs in ablaq courses of six, their reveals: the west one lit, the east one shadowed
+  for (let y = sy; y <= Y1; y++) { const k = Math.floor((y - sy) / 6), P = k % 2 === 0 ? dark : pale, top = (y - sy) % 6 === 0;
+    for (let x = 1; x <= 5; x++) img.px(x, y, P(top ? 1 : x === 1 ? -1 : x === 5 ? 1 : 0)); for (let x = 30; x <= 34; x++) img.px(x, y, P(top ? 1 : x === 30 ? -2 : x === 34 ? 1 : 0)); }
+  // the tympanum and its glyph; the transom
+  for (let y = 0; y < sy; y++) for (let x = X0; x <= X1; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - sy); if (d >= r) continue; img.px(x, y, PL[d > r - 1.2 ? 1 : 3]); }
+  glyph(img, 5, 14, 7, 9, 8, { glow: true, seed: 2, hot: 0.2 });
+  for (let x = X0; x <= X1; x++) { img.px(x, sy, PL[x === X1 ? 5 : 4]); img.px(x, sy + 1, PL[2]); }
+  // the screen: four interlocked rings before the night
+  const RG = [[12.5, 25, 6.8], [23.5, 25, 6.8], [12.5, 36, 6.8], [23.5, 36, 6.8]], hw = 1.25;
+  const onR = (x, y, i) => Math.abs(Math.hypot(x + 0.5 - RG[i][0], y + 0.5 - RG[i][1]) - RG[i][2]) < hw;
+  const near = (x, y, i, m) => Math.abs(Math.hypot(x + 0.5 - RG[i][0], y + 0.5 - RG[i][1]) - RG[i][2]) < hw + m;
+  const over = (i, j, x, y) => { const [ax, ay] = RG[i], [bx, by] = RG[j], c = (bx - ax) * (y + 0.5 - ay) - (by - ay) * (x + 0.5 - ax); return (c > 0) === (i < j); };
+  for (let y = sy + 2; y <= Y1; y++) for (let x = X0; x <= X1; x++) { const on = RG.map((_, i) => onR(x, y, i)); let i = on.indexOf(true);
+    if (i >= 0) { for (let j = 0; j < RG.length; j++) if (j !== i && near(x, y, j, 0.75) && over(j, i, x, y)) { i = on[j] ? j : -1; break; } }
+    if (i < 0) { img.px(x, y, SK[1]); continue; }
+    const [rx, ry, rr] = RG[i], dx = x + 0.5 - rx, dy = y + 0.5 - ry, d = Math.hypot(dx, dy), ac = (d - rr) / hw, l = (dx / d) * ac * 0.6 - (dy / d) * ac * 0.8 + Math.sqrt(Math.max(0, 1 - ac * ac)) * 0.5;
+    img.px(x, y, PL[3 + (l > 0.7 ? 2 : l > 0.3 ? 1 : l < -0.2 ? -1 : 0)]); }
+  for (let x = 1; x <= 34; x++) { img.px(x, 42, PL[x > 30 ? 6 : 5]); img.px(x, 43, PL[4]); img.px(x, 44, PL[1]); img.px(x, 45, PL[3]); } img.px(1, 43, PL[2]); img.px(34, 43, PL[5]);
+});
+
+// ------------------------------------------------------------ sw_wand_case
+// a shallow oak wall case under a little gable with a brass ward-nail, its back lined with royal-blue baize faded where the light falls;
+// ward-rods lie on pairs of brass pins: ebony with brass caps and a collar, yew with a turned knob, a bone wand, blackthorn with its thorn
+// stubs; one pair of pins stands empty over the dark unfaded ghost of the rod that was taken
+const wandCase = () => mk(30, 36, (img) => {
+  for (let y = 0; y < 6; y++) { const hw = 1.5 + y * 2.45; for (let x = Math.round(14.5 - hw); x <= Math.round(14.5 + hw) - 1; x++) { const edgeR = x >= Math.round(14.5 + hw) - 2, edgeL = x <= Math.round(14.5 - hw); img.px(x, y, WD[edgeR ? 4 : edgeL ? 3 : 2]); } }
+  wardNail(img, 14, 3); for (let x = 1; x <= 28; x++) { img.px(x, 6, WD[x > 24 ? 5 : 4]); img.px(x, 7, WD[1]); }
+  for (let y = 8; y <= 33; y++) { img.px(1, y, WD[1]); img.px(2, y, WD[2]); img.px(3, y, WD[2]); img.px(26, y, WD[3]); img.px(27, y, WD[4]); img.px(28, y, WD[3]); }
+  for (let y = 8; y <= 30; y++) for (let x = 4; x <= 25; x++) img.px(x, y, y < 10 || x === 25 ? GL[0] : GL[1]);
+  for (let x = 1; x <= 28; x++) { img.px(x, 31, WD[x > 24 ? 5 : 4]); img.px(x, 32, WD[2]); img.px(x, 33, WD[1]); }
+  const pins = (y, a = 7, b = 21) => { for (const px of [a, b]) { img.px(px, y + 2, BR[4]); img.px(px, y + 3, BR[1]); } };
+  // ebony, brass caps and collar
+  pins(11); for (let x = 6; x <= 23; x++) { img.px(x, 11, DP[x % 5 === 2 ? 3 : 4]); img.px(x, 12, DP[2]); } for (const x of [5, 24]) { img.px(x, 11, BR[4]); img.px(x, 12, BR[2]); } img.px(11, 11, BR[5]); img.px(11, 12, BR[2]); img.px(12, 11, BR[4]); img.px(12, 12, BR[1]);
+  // yew, tapering west, a turned knob east
+  pins(15); for (let x = 6; x <= 21; x++) { img.px(x, 15, WD[x < 9 ? 3 : 4]); if (x > 7) img.px(x, 16, WD[3]); if (x % 6 === 1) img.px(x, 15, WD[3]); } for (const [x, y, c] of [[22, 14, WD[4]], [23, 14, WD[5]], [22, 15, WD[4]], [23, 15, WD[4]], [22, 16, WD[3]], [23, 16, WD[2]], [24, 15, WD[3]]]) img.px(x, y, c);
+  // the taken rod: empty pins standing out of its dark unfaded ghost
+  for (let x = 6; x <= 22; x++) img.px(x, 21, GL[0]); for (const px of [7, 21]) { img.px(px, 19, BR[5]); img.px(px, 20, BR[3]); img.px(px, 21, BR[1]); img.px(px + 1, 20, BR[1]); }
+  // bone, short, a carved spiral
+  pins(23, 9, 18); for (let x = 8; x <= 20; x++) { img.px(x, 23, BN[(x + 1) % 3 === 0 ? 1 : 2]); img.px(x, 24, BN[(x + 2) % 3 === 0 ? 0 : 1]); } img.px(21, 23, BN[1]); img.px(7, 24, BN[0]);
+  // blackthorn, its thorn stubs up, a knot at its west end
+  pins(27); for (let x = 7; x <= 24; x++) { img.px(x, 27, BK[x % 4 === 1 ? 3 : 4]); img.px(x, 28, BK[2]); } for (const x of [10, 15, 20]) img.px(x, 26, BK[4]); for (const [x, y, c] of [[5, 26, BK[3]], [6, 26, BK[4]], [5, 27, BK[3]], [6, 27, BK[4]], [5, 28, BK[1]], [6, 28, BK[2]]]) img.px(x, y, c);
+});
+
+// ------------------------------------------------------------ sw_silenced_bell
+// a squat bronze ward-bell (17 px across the lip, 45 cm) on a forged bracket: a wall plate, a twisted arm, a brace with a loop knot forged in
+// it; a band of glyphs cut round the bell's waist between two fillets, its brass wind-tongue still under the mouth. The Duke has silenced it:
+// his ochre chain is lashed round its mouth and up over the arm, the ends padlocked at its side with his lead seal hung on the lock
+const silencedBell = () => mk(40, 50, (img) => {
+  block(img, 1, 1, 5, 27, I, 2, { hi: 1 }); bolt(img, 2, 3, I, 3); bolt(img, 2, 23, I, 3);
+  for (let x = 5; x < 31; x++) { const k = (x + 1) % 3; img.px(x, 5, I[k === 0 ? 2 : 4]); img.px(x, 6, I[k === 2 ? 1 : 3]); } img.px(31, 5, I[4]); img.px(31, 6, I[3]); img.px(31, 7, I[3]); img.px(30, 7, I[2]);
+  cord(img, [[5.5, 24], [8, 19], [11, 14.5], [10.5, 11], [8, 10.5], [7.5, 13], [10, 15], [15, 10], [21, 7]], { w: 2, R: I, b: 3 });
+  ring(img, 30.5, 9.5, 1.0, 2.3, I, 3);
+  const cx = 30, y0 = 12, prof = [[0, 2], [1, 4], [2, 5], [3, 5.6], [8, 5.9], [11, 6.6], [13, 7.6], [14, 8.2], [15, 8.5], [16, 8.5]];
+  lathe(img, cx, y0, prof, BZ, 2, { tone: (x, y, u, row) => (row === 0 ? 1 : 0) + (row === 4 || row === 10 ? 1 : 0) + (row === 15 ? 1 : row === 16 ? -1 : 0) });
+  microRun(img, cx - 5, y0 + 5, 11, (x, y) => (H(x >> 1, y, 3) < 0.25 ? GV[3] : GV[2]), 7, (x, y) => img.a(x, y));
+  for (let x = cx - 2; x <= cx + 1; x++) img.px(x, y0 - 1, BZ[x > cx - 1 ? 4 : 3]);
+  // the clapper's ball just under the mouth
+  for (const [x, y, c] of [[cx - 1, y0 + 17, I[2]], [cx, y0 + 17, I[4]], [cx - 1, y0 + 18, I[1]], [cx, y0 + 18, I[3]]]) img.px(x, y, c);
+  // the Duke's chain: a turn round the mouth, both ends down through the clapper's eye into his padlock; his lead seal on the lock
+  const worn = (x, y) => H(x >> 1, y >> 1, 12) < 0.12;
+  links(img, [[21, 26.5], [25, 27.3], [30, 27.6], [35, 27.3], [39, 26.5]], { R: OC, b: 2, sp: 4, worn });
+  links(img, [[27.5, 29], [28.5, 32]], { R: OC, b: 2, sp: 3.5, ph: 1, worn }); links(img, [[33, 29], [31.5, 32]], { R: OC, b: 2, sp: 3.5, worn });
+  ring(img, 30, 34.5, 1.5, 3.1, I, 3, { skip: (x, y) => y > 34 });
+  for (let y = 35; y < 42; y++) for (let x = 25; x < 35; x++) { if ((x === 25 || x === 34) && (y === 35 || y === 41)) continue; img.px(x, y, OC[cl(y === 35 ? 4 : y === 41 ? 1 : x === 34 ? 3 : x === 25 ? 1 : 2, 0, 4)]); }
+  img.px(29, 37, BR[4]); img.px(30, 37, BR[3]); img.px(29, 38, OL); img.px(29, 39, OL); for (const [x, y] of [[26, 36], [33, 40]]) img.px(x, y, I[3]);
+  cord(img, [[33.5, 41], [34.5, 44], [34, 45]], { w: 1, R: OC, b: 3 });
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { const u = (x + 0.5 - 2.5) / 2.5, v = (y + 0.5 - 2.5) / 2.5; if (u * u + v * v > 1.1) continue; const l = u * 0.6 - v * 0.8; img.px(32 + x, 44 + y, ST[l > 0.45 ? 4 : l > -0.2 ? 3 : 2]); } img.px(34, 46, ST[1]); img.px(33, 46, ST[1]);
+});
+
+// ------------------------------------------------------------ sw_staff_hooks
+// a mage's staff of ash (64 px, 1.75 m) laid across two forged hooks driven into the wall: an iron shoe at its foot; its head a turned knop of
+// dark polished wood in an iron collar, two brass ward-nails in it, a crotal ward-bell hung from an eye in its end; a royal-blue ward-cord
+// knotted under the head, its two ends hanging with brass beads and tufts
+const staffHooks = () => mk(68, 22, (img) => {
+  const sy = 8;
+  for (let x = 4; x <= 56; x++) { const g = H(Math.floor((x + 3) / 5), 1, 6); img.px(x, sy, WD[g > 0.75 ? 3 : 4]); img.px(x, sy + 1, WD[g < 0.25 ? 2 : 3]); img.px(x, sy + 2, WD[g > 0.6 ? 1 : 2]); }
+  for (let x = 1; x <= 5; x++) { img.px(x, sy, I[x === 1 ? 3 : 4]); img.px(x, sy + 1, I[3]); img.px(x, sy + 2, I[2]); } img.px(0, sy + 1, I[2]); img.px(6, sy, I[5]); img.px(6, sy + 2, I[2]);
+  // the head: an iron collar, a turned knop of dark polished wood with two brass ward-nails, an eye in its end with a crotal ward-bell hung from it
+  for (let y = sy - 2; y <= sy + 4; y++) { img.px(56, y, I[y === sy - 2 ? 4 : 3]); img.px(57, y, I[y === sy - 2 ? 5 : y === sy + 4 ? 2 : 4]); }
+  const HH = [2.5, 3.5, 4, 4, 3.6, 3, 2]; HH.forEach((hh, i) => { const x = 58 + i, c = sy + 1; for (let y = Math.round(c - hh); y < Math.round(c + hh); y++) { const v = (y + 0.5 - (c - hh)) / (2 * hh); img.px(x, y, WD[cl((v < 0.2 ? 4 : v < 0.45 ? 3 : v < 0.75 ? 2 : 1) + (i === 6 ? 1 : 0), 0, 5)]); } });
+  wardNail(img, 60, sy - 2); wardNail(img, 61, sy + 2);
+  ring(img, 65.5, sy + 2.5, 0.8, 1.9, I, 3);
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { const u = (x + 0.5 - 2.5) / 2.5, v = (y + 0.5 - 2.5) / 2.5; if (u * u + v * v > 1.1) continue; const l = u * 0.6 - v * 0.8; img.px(63 + x, sy + 5 + y, BZ[l > 0.5 ? 5 : l > 0 ? 4 : l > -0.4 ? 3 : 2]); }
+  for (let x = 64; x <= 66; x++) img.px(x, sy + 8, BZ[0]); img.px(65, sy + 9, BZ[1]);
+  // the hooks: a square head in the wall, the shank, the crook under the staff and its tip rising in front of it
+  for (const hx of [14, 44]) { img.px(hx, 1, I[3]); img.px(hx + 1, 1, I[5]); img.px(hx, 2, I[1]); img.px(hx + 1, 2, I[3]); for (let y = 3; y < sy; y++) { img.px(hx, y, I[2]); img.px(hx + 1, y, I[4]); }
+    for (const [x, y, c] of [[hx, sy + 3, I[2]], [hx + 1, sy + 4, I[2]], [hx + 2, sy + 4, I[3]], [hx + 3, sy + 3, I[3]], [hx + 4, sy + 2, I[4]], [hx + 4, sy + 1, I[5]], [hx + 3, sy + 2, I[2]]]) img.px(x, y, c); }
+  // the ward-cord: a knot round the staff under the head, two ends hanging with brass beads and short tufts
+  for (let x = 51; x <= 54; x++) for (let y = sy - 1; y <= sy + 3; y++) img.px(x, y, GL[(x === 54 ? 3 : 2) - (y === sy + 3 ? 1 : 0)]);
+  img.px(52, sy, GL[1]); img.px(53, sy + 1, GL[3]);
+  for (const [x0, len, sw] of [[52, 8, 0.6], [54, 6, -0.4]]) { for (let j = 0; j < len; j++) { const X = x0 + Math.round(Math.sin(j / 3) * sw); img.px(X, sy + 4 + j, GL[j % 3 === 1 ? 3 : 2]); }
+    const X = x0 + Math.round(Math.sin(len / 3) * sw), Y = sy + 4 + len; img.px(X, Y, BR[4]); img.px(X + 1, Y, BR[3]); img.px(X, Y + 1, BR[1]); img.px(X + 1, Y + 1, BR[2]);
+    for (let j = 0; j < 3; j++) { img.px(X, Y + 2 + j, GL[j === 2 ? 1 : 2]); img.px(X + 1, Y + 2 + j, GL[j === 2 ? 2 : 3]); } }
 });
 
 export const ITEMS = [
-  lift(item('sw_glyph_plaque', 'A dressed ward-stone tablet under a drip mould: a sunk panel with one great ward-glyph whose cut glows faint violet, four brass ward-nails etched to it, rain-stained from the hood\'s ends', 'wall', glyphPlaque), 50),
-  lift(item('sw_blue_gonfalon', 'The Rise\'s royal-blue gonfalon on a turned crossbar with brass finials, slung by a cord from a wall hook; three tails with brass tassels, the pale ward-ring and tower sewn on it', 'wall', gonfalon), 34),
-  lift(item('sw_ward_lamp', 'A ward-lamp on a twisted-iron arm with a scroll brace: a tower-capped lantern of dark blue panes, a cold blue flame on its wick at ~80 (no heat, so no live flame)', 'wall', wardLamp), 70),
-  lift(item('sw_chain_swag', 'The Duke\'s chain: two staples in the wall, an ochre-painted chain worn to the iron sagging between, his padlock joining the ends, his lead seal hung from the shackle on an ochre cord', 'wall', chainSwag), 58),
+  lift(item('sw_glyph_plaque', 'A dressed ward-stone tablet under a drip mould: a bolection roll round a sunk field cut with one great ward-glyph whose cut glows faint violet, a brass ward-nail through each corner, a hairline crack and rain stains', 'wall', glyphPlaque), 50),
+  lift(item('sw_blue_gonfalon', 'The Rise\'s royal-blue gonfalon on a turned crossbar with brass finials, slung by a cord from a wall hook; folds deepening to three tails with brass tassels, the pale ward-ring and capped tower sewn on it', 'wall', gonfalon), 34),
+  lift(item('sw_ward_lamp', 'A ward-lamp on a twisted-iron arm with a scroll brace: a slate-capped lantern of dark blue panes, a cold blue flame on its wick at ~80 (it gives no heat, so no live flame)', 'wall', wardLamp), 70),
+  lift(item('sw_interlace_window', 'A round-headed window, 24 x 36, in ablaq voussoirs and jambs: a glyph tympanum over a transom, a pierced stone screen of four interlocked ward-rings before the night, a drip-grooved sill', 'wall', interlaceWindow), 38),
+  lift(item('sw_wand_case', 'A gabled oak wall case lined with royal-blue baize: ward-rods of ebony, yew, bone and blackthorn on brass pins, and the empty pins over the dark unfaded ghost of a fifth that was taken', 'wall', wandCase), 46),
+  lift(item('sw_silenced_bell', 'A squat bronze ward-bell with a band of glyphs round its waist on a forged bracket with a knotted brace; the Duke\'s ochre chain lashed round its mouth and over the arm, padlocked, his lead seal on the lock', 'wall', silencedBell), 50),
+  lift(item('sw_staff_hooks', 'A mage\'s ash staff (1.75 m) on two forged wall hooks: an iron shoe, a turned knop head in an iron collar with two brass ward-nails and a crotal ward-bell, a royal-blue ward-cord knotted under it with beaded tufts', 'wall', staffHooks), 64),
 ];

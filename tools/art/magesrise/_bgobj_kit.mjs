@@ -93,7 +93,7 @@ export function ablaq(T, x0, y0, x1, y1, o = {}) { masonry(T, x0, y0, x1, y1, { 
 
 // a round DRUM of courses: block joints spaced by equal angle (they crowd toward the limbs: the roundness), each column shaded by the angle of its face to the moon
 // (upper right), the lit arris of each course only on the moon side, a dark limb on the left
-export const drumShade = (u) => { if (Math.abs(u) >= 1) return -1.4; const phi = Math.asin(u), lv = Math.cos(phi - 0.8); return u < -0.88 ? -1.3 : lv > 0.93 ? 0.9 : lv > 0.7 ? 0.4 : lv > 0.38 ? -0.15 : lv > 0.05 ? -0.6 : -1; };
+export const drumShade = (u) => (u <= -0.86 ? -1.4 : u < -0.45 ? -0.9 : u < 0.02 ? -0.35 : u < 0.42 ? 0.15 : u < 0.84 ? 0.6 : u < 1 ? 0.3 : -1.4);
 export function drum(T, cx, w, y0, y1, o = {}) { const r = w / 2, ref = o.ref ?? y1, sd = o.seed ?? 1, nb = o.nb ?? Math.max(8, Math.round(w / 5)), J = o.joint;
   const A = (x) => Math.asin(cl((x - cx) / r, -1, 1)) / (Math.PI * 2) * nb;
   for (let x = Math.floor(cx - r); x < Math.ceil(cx + r); x++) { const u = (x + 0.5 - cx) / r; if (Math.abs(u) > 1) continue; const sh = drumShade(u), a0 = A(x), a1 = A(x + 1);
@@ -105,7 +105,9 @@ export function drum(T, cx, w, y0, y1, o = {}) { const r = w / 2, ref = o.ref ??
 export function stringCourse(T, x0, x1, y, o = {}) { const h = o.h ?? 9, R = o.R ?? St, b = o.b ?? 3.6, cx = o.cx, r = o.r;
   for (let x = x0; x < x1; x++) for (let j = 0; j < 2; j++) { const c = T.get(x, y + h + j); if (c >>> 24) T.px(x, y + h + j, lit(c, j ? -0.5 : -1)); }
   for (let x = x0; x < x1; x++) { const sh = cx !== undefined ? drumShade((x + 0.5 - cx) / r) : 0; for (let j = 0; j < h; j++) { let t = b + sh + (j === 0 ? 1.6 : j === 1 ? 0.6 : j === h - 1 ? -1.5 : j === h - 2 ? -0.5 : 0); if (x === x1 - 1) t += 0.5; T.px(x, y + j, at(R, t)); } }
-  if (o.runes !== false) { const small = o.small ?? h < 10, rw = small ? 3 : 5, rh = small ? 5 : 7, ry = y + Math.round((h - rh) / 2); for (let x = x0 + 4, k = 0; x + rw < x1 - 3; x += rw + (o.gap ?? 4), k++) { const sh = cx !== undefined ? drumShade((x + rw / 2 - cx) / r) : 0; if (sh < -0.8) continue; rune(T, x, ry, k * 3 + (o.seed ?? 0), { small, c: sh < -0.4 ? Gv[1] : Gv[2], core: sh < -0.4 ? Gv[2] : Gv[3] }); } } }
+  if (o.runes !== false) { const small = o.small ?? h < 10, rw = small ? 3 : 5, rh = small ? 5 : 7, ry = y + Math.round((h - rh) / 2), g = o.gap ?? 3, grp = o.grp ?? 3, panel = grp * (rw + g) + 9; let k = 0;
+    for (let x = x0 + 4; x + panel < x1 - 2; x += panel) { for (let i = 0; i < grp; i++) { const xx = x + i * (rw + g), sh = cx !== undefined ? drumShade((xx + rw / 2 - cx) / r) : 0; if (sh < -0.8) continue; rune(T, xx, ry, (k++) * 3 + (o.seed ?? 0), { small, c: sh < -0.4 ? Gv[1] : Gv[2], core: sh < -0.4 ? Gv[2] : Gv[3] }); }
+      const nx = x + grp * (rw + g) + 2, sh = cx !== undefined ? drumShade((nx - cx) / r) : 0; if (sh > -0.8) { const ny = y + Math.round(h / 2) - 1; nail(T, nx, ny); T.px(nx - 1, ny + 1 - 1, at(R, b - 1)); } } }
 // a corbel table: stepped corbels every `p` px under a band, the shadow between them
 export function corbels(T, x0, x1, y, o = {}) { const p = o.p ?? 8, h = o.h ?? 7, R = o.R ?? St, b = o.b ?? 3.2, cx = o.cx, r = o.r;
   for (let x = x0; x < x1; x++) { const k = pmod(x - x0 - 2, p), sh = cx !== undefined ? drumShade((x + 0.5 - cx) / r) : 0;
@@ -317,3 +319,84 @@ export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); for 
   let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
   if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
   return f.length ? { img: out, flames: f } : out; }
+
+// ==== THE LANDMARKS: one construction each, used by the bgobj and by the strips (fogged there for depth) ==================================================================
+// a WARDED TOWER: a slender ablaq drum on a battered plinth, storeys marked by rune string courses, lancets up the shaft, a doorway at the foot, a corbel table under a
+// gallery whose WARD-RING of standing stones stands round the foot of the conical slate cap (the stones in front full width, those toward the limbs narrowing
+// with the curve, those behind hidden by the cap), the finial's crystal point at the apex. o: w (drum), h (drum height to the gallery), cap (cone height),
+// storeys [heights from the foot], wins [[storey, dx, lit]], door (true / false), ring (stones in the ring), chains (the Duke's chains across the door)
+export function wardTower(T, cx, yb, o = {}) { const w = o.w ?? 56, h = o.h ?? 240, r = w / 2, sd = o.seed ?? 3, gy = yb - h, capH = o.cap ?? Math.round(w * 1.25), gw = w + 10, band = o.band ?? ablaqBand([1, 0]);
+  // the plinth: a battered base two courses tall, a moulded top
+  const ph = o.plinth ?? 14; drum(T, cx, w + 6, yb - ph, yb, { chs: [7], band: () => [Mb, 2.4], seed: sd + 1, nb: 14 }); for (let x = Math.round(cx - r - 3); x < cx + r + 3; x++) { const sh = drumShade((x + 0.5 - cx) / (r + 3)); T.px(x, yb - ph, at(Mb, 3.6 + sh)); T.px(x, yb - ph + 1, at(Mb, 2 + sh)); }
+  drum(T, cx, w, gy, yb - ph, { chs: ABLAQ.chs, band, seed: sd, ref: yb - ph });
+  const st = o.storeys ?? [96, 88, 88]; let y = yb - ph; const levels = [];
+  for (let i = 0; i < st.length; i++) { y -= st[i]; if (y <= gy + 16) break; levels.push(y); stringCourse(T, Math.round(cx - r - 1), Math.round(cx + r + 1), y - 9, { cx, r: r + 1, h: 9, seed: sd + i * 5 }); }
+  for (const [si, dx, lt] of o.wins ?? [[1, 0, false], [2, 0, true]]) { const fy = si === 0 ? yb - ph : levels[si - 1]; if (fy === undefined) continue; const sill = fy - 42, ww = o.winW ?? 22; if (sill - 34 - Math.round(ww * 0.6) < gy + 6) continue; lancet(T, cx + dx, sill - 34, ww, 34, { lit: lt, t: 4 }); streaks(T, Math.round(cx + dx - ww / 2), Math.round(cx + dx + ww / 2), sill + 3, 14, { seed: sd + si, dens: 0.5 }); }
+  if (o.door !== false) { const dr = doorway(T, cx + (o.doorDx ?? 0), yb, { stoop: 0, seed: sd, lh: 10 }); if (o.chains) { const x0 = dr.x0 - 2, x1 = dr.x1 + 2, ty = yb - 70; for (const [xa, ya, xb, yb2] of [[x0, ty, x1, yb - 22], [x1, ty, x0, yb - 22]]) dukeChain(T, xa, ya, xb, yb2, 3, { s: 6 }); for (const [ex, ey] of [[x0, ty], [x1, ty], [x0, yb - 22], [x1, yb - 22]]) { T.rect(ex - 2, ey - 2, 4, 4, Ir[1]); T.px(ex, ey - 2, Ir[3]); } padlock(T, cx + (o.doorDx ?? 0), Math.round((ty + yb - 22) / 2) - 10, 12); } }
+  damp(T, Math.round(cx - r - 3), Math.round(cx + r + 3), yb, 9, { seed: sd + 9 });
+  // the crown: a corbel table, the gallery's parapet band cut with runes, the ward-ring, the cap
+  corbels(T, Math.round(cx - gw / 2), Math.round(cx + gw / 2), gy, { cx, r: gw / 2, p: 7, h: 8 });
+  const pt = gy - 10; for (let x = Math.round(cx - gw / 2); x < cx + gw / 2; x++) { const sh = drumShade((x + 0.5 - cx) / (gw / 2)); for (let j = 0; j < 10; j++) T.px(x, pt + j, at(j < 7 ? Pl : Mb, (j < 7 ? 2.2 : 2.6) + sh + (j === 0 ? 1.3 : j === 6 ? -1 : j === 9 ? -1.3 : 0))); }
+  for (let x = Math.round(cx - gw / 2) + 3, k = 0; x + 3 < cx + gw / 2 - 2; x += 7, k++) { const sh = drumShade((x + 1.5 - cx) / (gw / 2)); if (sh > -0.8) rune(T, x, pt + 1, k + sd, { small: true, c: sh < -0.3 ? Gv[1] : Gv[2], core: Gv[3] }); }
+  const capW = o.capW ?? w - 4; cone(T, cx, pt, capW, capH, { seed: sd, fin: o.fin ?? Math.round(capH * 0.2), eave: false });
+  // the ward-ring: squat dressed stones with chamfered heads standing on the parapet, a rune glowing on each one that faces us
+  const n = o.ring ?? 9, sh0 = o.ringH ?? Math.max(12, Math.round(w * 0.2)); for (let i = 0; i < n; i++) { const phi = (i + 0.5) / n * Math.PI * 2 - Math.PI + (o.ringPh ?? 0.25), c = Math.cos(phi); if (c < 0.15) continue;
+    const x = cx + Math.sin(phi) * (gw / 2 - 3), sw = Math.max(3, Math.round((o.ringW ?? 10) * c)), shh = sh0 + Math.round(hash(i, 1, sd) * 4), lsh = drumShade(Math.sin(phi)) * 0.6;
+    for (let yy = pt - shh; yy < pt; yy++) { const q = (pt - yy) / shh, hw = q > 0.8 ? sw / 2 * (1 - (q - 0.8) / 0.2 * 0.7) : sw / 2; for (let xx = Math.round(x - hw); xx < Math.round(x + hw); xx++) { const u = (xx + 0.5 - (x - hw)) / (2 * hw); T.px(xx, yy, at(Pl, 2.6 + lsh + (u > 0.7 ? 0.8 : u < 0.25 ? -0.9 : 0) + (q > 0.8 ? (u > 0.5 ? 0.7 : -0.5) : 0))); } }
+    if (sw >= 6) rune(T, Math.round(x - 1.5), pt - shh + Math.round(shh * 0.3), i + sd, { small: true, c: c > 0.5 ? Gv[2] : Gv[1], core: Gv[3] }); }
+  return { gy, pt, levels, apex: pt - capH }; }
+
+// a slender COLONNETTE (or a pair of them under one impost): a moulded base on a plinth, a banded shaft of ward-stone, a block capital with a corbelled impost
+export function colonnette(T, cx, top, yb, o = {}) { const sw = o.sw ?? 5, pair = o.pair ?? false, R = o.R ?? Pl, b = o.b ?? 2.6, gap = pair ? sw + 2 : 0;
+  for (const dx of pair ? [-gap / 2, gap / 2] : [0]) { const x0 = Math.round(cx + dx - sw / 2);
+    for (let y = top + 7; y < yb - 6; y++) for (let i = 0; i < sw; i++) { const u = (i + 0.5) / sw; T.px(x0 + i, y, at(R, b + (u > 0.72 ? 0.8 : u < 0.3 ? -0.8 : 0) + (pmod(yb - y, 22) < 2 ? -0.7 : 0))); }
+    for (let y = yb - 6; y < yb; y++) { const ww = y < yb - 4 ? sw + 2 : sw + 4; for (let i = 0; i < ww; i++) T.px(Math.round(cx + dx - ww / 2) + i, y, at(Mb, 2.6 + (y === yb - 6 || y === yb - 4 ? 1 : 0) + (i === ww - 1 ? 0.5 : i === 0 ? -0.6 : 0))); } }
+  const cw = pair ? gap + sw + 6 : sw + 6; for (let y = top; y < top + 7; y++) { const ww = y < top + 3 ? cw + 2 : cw - Math.round((y - top - 3) * 0.9); for (let i = 0; i < ww; i++) T.px(Math.round(cx - ww / 2) + i, y, at(Mb, 2.8 + (y === top ? 1 : y === top + 2 ? -0.8 : 0) + (i >= ww - 2 ? 0.5 : i === 0 ? -0.6 : 0))); }
+  if (pair) for (let y = top + 3; y < top + 7; y++) T.px(Math.round(cx) - 1, y, Dp[1]); }
+// a run of the LOGGIA: pointed horseshoe arches on paired colonnettes, ablaq voussoirs with stepped extrados, a spandrel wall of ablaq set with brass nail
+// constellations, a rune frieze over them, and (o.upper) an upper storey: a gallery behind a jali balustrade under small paired lancets and an eave band.
+// The arcade's depth: the loggia behind is dark with its back wall in blue-washed ward-plaster stencilled with a glyph border. bays [x centres], bw = the opening
+export function loggia(T, x0, x1, yb, o = {}) { const bw = o.bw ?? 44, hJ = o.hJ ?? 74, top = o.top ?? yb - 150, sd = o.seed ?? 4, bays = o.bays, ys = yb - hJ;
+  // the back wall of the loggia (seen through the arches): ward-plaster in a dim blue wash, a stencilled border of glyph lozenges at dado height, a bench
+  for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const q = (y - top) / (yb - top); T.px(x, y, q < 0.45 ? Dp[0] : at(Gl, 0.4 + (q > 0.7 ? 0.4 : 0) + (vnoise(x / 9, y / 7, sd) > 0.72 ? -0.5 : 0))); }
+  for (let x = x0; x < x1; x++) { const dy = yb - 34, k = pmod(x, 10); for (let j = 0; j < 7; j++) { const dd = Math.abs(k - 4.5) + Math.abs(j - 3); if (dd < 2.6 || j === 0 || j === 6) T.px(x, dy + j, Gl[1]); } }
+  for (let x = x0; x < x1; x++) for (let y = yb - 12; y < yb; y++) T.px(x, y, at(Mb, y === yb - 12 ? 1.6 : 0.8));
+  // the front wall: ablaq over the whole run, then the arches cut through it
+  const front = new Cv(T.w, T.h, T.wrap); ablaq(front, x0, top, x1, yb, { ref: yb, seed: sd });
+  for (const cx of bays) { const A = archShape(cx, ys, bw, { hs: Math.round(bw * 0.14), inset: 2, r: bw * 0.86 }); for (let y = Math.floor(A.apex); y < yb; y++) for (let x = Math.floor(cx - bw / 2 - 1); x <= cx + bw / 2 + 1; x++) if (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw)) front.px(x, y, 0); }
+  for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const c = front.get(x, y); if (c >>> 24) T.px(x, y, c); }
+  for (const cx of bays) { const A = voussoirs(T, cx, ys, bw, { t: 7, n: 13, hs: Math.round(bw * 0.14), inset: 2, r: bw * 0.86, keyRune: sd + Math.round(cx) % 7 }); nails(T, Math.round(cx + bw / 2 + 6), Math.round(A.apex - 2), Math.round(cx + bw / 2 + 22), ys - 4, { n: 3, seed: sd + Math.round(cx) }); }
+  // the colonnettes stand in front of the piers between bays and carry the imposts
+  for (let i = 0; i <= bays.length; i++) { const px = i === 0 ? bays[0] - (bays[1] - bays[0]) / 2 : i === bays.length ? bays[i - 1] + (bays[i - 1] - bays[i - 2]) / 2 : (bays[i - 1] + bays[i]) / 2; colonnette(T, px, ys + Math.round(bw * 0.12), yb, { pair: o.pair ?? true, sw: 4 }); }
+  // the frieze: a band of runes under a lit cornice
+  const fy = Math.round(ys - bw * 0.82 - 16); stringCourse(T, x0, x1, fy, { h: 10, seed: sd + 3 }); streaks(T, x0, x1, fy + 11, 16, { seed: sd, dens: 0.25 });
+  if (o.upper) { const uy = fy - 4, uh = o.upper; ablaq(T, x0, uy - uh, x1, uy, { ref: uy, seed: sd + 5, pat: [1, 0] });
+    bays.forEach((cx, i) => { const lt = o.litUp && i === (o.litBay ?? 1); lancet(T, cx - 9, uy - 54, 14, 32, { t: 3, lit: lt, p: 12 }); lancet(T, cx + 9, uy - 54, 14, 32, { t: 3, lit: lt, p: 12 }); });
+    const by = uy - 12; for (let x = x0; x < x1; x++) for (let y = by; y < uy; y++) T.px(x, y, Dp[1]); lattice(T, x0, by + 1, x1, uy - 1, null, { p: 12, ox: 0, oy: by - 1, b: 2.8 }); for (let x = x0; x < x1; x++) { T.px(x, by, Mb[4]); T.px(x, by + 1, Mb[2]); T.px(x, uy - 1, Mb[1]); }
+    for (let x = x0 - 4; x < x1 + 4; x++) for (let j = 0; j < 6; j++) T.px(x, uy - uh - 6 + j, at(Ir, 2 + (j === 0 ? 1.4 : j === 5 ? -1.4 : 0) + (pmod(x, 12) === 0 ? -0.8 : 0))); }
+  return { fy, ys }; }
+
+// a WARD-GATE: a gate arch (o.gw wide, its jambs o.gh tall) through a block of ablaq with a crenel-less coping, a hood of voussoirs, a ward-stone each side, and
+// the Duke's padlocked chains swagged across the opening from iron eyes in the jambs (three swags crossing to a padlock at the middle)
+export function wardGate(T, cx, yb, o = {}) { const gw = o.gw ?? 64, gh = o.gh ?? 92, bw = o.bw ?? gw + 70, bh = o.bh ?? gh + 70, sd = o.seed ?? 6, top = yb - bh, x0 = Math.round(cx - bw / 2), x1 = x0 + bw;
+  ablaq(T, x0, top, x1, yb, { ref: yb, seed: sd }); for (let x = x0 - 3; x < x1 + 3; x++) for (let j = 0; j < 7; j++) T.px(x, top - 7 + j, at(Mb, 2.6 + (j === 0 ? 1.4 : j === 1 ? 0.5 : j === 6 ? -1.3 : 0) + (x >= x1 + 1 ? 0.5 : 0))); streaks(T, x0, x1, top, 20, { seed: sd, dens: 0.3 });
+  const A = voussoirs(T, cx, yb - gh, gw, { t: 10, n: 17, hs: Math.round(gw * 0.14), inset: 3, r: gw * 0.88, keyRune: 8 }); recess(T, A, yb);
+  // the passage seen through: its far mouth a dim grey of night at the end
+  const fw = Math.round(gw * 0.5), fh = Math.round(gh * 0.72); for (let y = yb - fh; y < yb - 2; y++) for (let x = Math.round(cx - fw / 2); x < cx + fw / 2; x++) T.px(x, y, at(Dp, 2.4 - (y - (yb - fh)) / fh * 0.6));
+  for (let x = Math.round(cx - gw / 2 + 3); x < cx + gw / 2 - 3; x++) T.px(x, yb - 1, Dp[3]);
+  damp(T, x0, x1, yb, 12, { seed: sd + 1 });
+  if (o.stones !== false) for (const s of [-1, 1]) wardStone(T, cx + s * (gw / 2 + 20), yb, o.stoneH ?? 58, 16, { kind: s < 0 ? 'blade' : 'needle', seed: sd + s + 3, nails: true });
+  if (o.chains !== false) { const ex0 = Math.round(cx - gw / 2 + 2), ex1 = Math.round(cx + gw / 2 - 3), ey = yb - Math.round(gh * 0.86), py = yb - Math.round(gh * 0.5);
+    for (const ex of [ex0, ex1]) { T.rect(ex - 2, ey - 2, 5, 5, Ir[1]); T.px(ex + 1, ey - 2, Ir[3]); T.rect(ex - 2, py + 8, 5, 5, Ir[1]); T.px(ex + 1, py + 8, Ir[3]); }
+    dukeChain(T, ex0, ey, ex1, ey, Math.round(gw * 0.12), { s: 6 }); dukeChain(T, ex0, ey, cx - 2, py, 2, { s: 6 }); dukeChain(T, ex1, ey, cx + 2, py, 2, { s: 6 }); dukeChain(T, ex0, py + 10, cx - 2, py + 4, 1, { s: 6 }); dukeChain(T, ex1, py + 10, cx + 2, py + 4, 1, { s: 6 }); padlock(T, cx, py - 4, 14); }
+  return A; }
+
+// a WARD-BELL FRAME: dark oak posts on stone pads, a head beam, raking braces, and under each cross-beam a row of bronze ward-bells on iron hangers, graded in size;
+// a pull-rope from each big bell down to a cleat on the post. bells [[x, size, beamRow]]
+export function bellFrame(T, x0, x1, yb, h, o = {}) { const sd = o.seed ?? 2, posts = o.posts ?? [x0, (x0 + x1) / 2, x1], rows = o.rows ?? [yb - h + 10, yb - h + Math.round(h * 0.48)];
+  for (const px of posts) { const X = Math.round(px); T.rect(X - 7, yb - 6, 15, 6, at(Mb, 2.4)); T.hline(X - 7, X + 7, yb - 6, Mb[3]); timber(T, X - 4, yb - h, X + 4, yb - 6, { R: Bk, b: 2.6, seed: X }); }
+  for (const ry of rows) timber(T, Math.round(x0) - 8, ry, Math.round(x1) + 9, ry + 7, { R: Bk, b: 2.8, end: true, seed: ry });
+  for (let i = 0; i + 1 < posts.length; i++) { const a = Math.round(posts[i]), b = Math.round(posts[i + 1]); brace(T, a + 4, rows[0] + 7 + 18, a + 22, rows[0] + 7, 5, { R: Bk, b: 2.6 }); brace(T, b - 4, rows[0] + 7 + 18, b - 22, rows[0] + 7, 5, { R: Bk, b: 2.6 }); }
+  for (const [bx, bs, ri] of o.bells ?? []) { const ry = rows[ri] + 7, X = Math.round(bx); T.rect(X - 1, ry, 3, 3, Ir[2]); T.px(X + 1, ry, Ir[4]); bell(T, X, ry + 5, bs, { runes: bs >= 16 });
+    if (bs >= 18 && o.ropes !== false) { const rx = X + Math.round(bs * 0.3); for (let y = ry + 5 + bs; y < yb - 30; y++) T.px(rx, y, at(Rg, 2.2 + ((y >> 1) & 1) * 0.6)); T.rect(rx - 1, yb - 30, 3, 4, Rg[1]); } }
+  return rows; }

@@ -37,6 +37,8 @@ export const flat = (R, b, o = {}) => ({ R, b, mode: 'flat', ...o });
 // a floor prop: fn(img) paints it (leave 1 px free at the left, right and top for the outline) and may return flame points; then the outline
 export function mk(w, h, fn, o) { const img = new Img(w, h); const r = fn(img); outline(img, OL, o); if (o && o.after) o.after(img); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
 export const item = (k, title, paint) => ({ k, title, at: 'floor', paint });
+// a view of img moved down by dy (and right by dx): lets a painter keep its numbers when the canvas grows above it
+export const shifted = (img, dy, dx = 0) => ({ w: img.w, h: img.h, d: img.d, px: (x, y, c) => img.px(x + dx, y + dy, c), a: (x, y) => img.a(x + dx, y + dy), get: (x, y) => img.get(x + dx, y + dy), in: (x, y) => img.in(x + dx, y + dy) });
 
 // ---------------------------------------------------------------- stone
 // a dressed block seen square: top row +2 (the moon on the arris), a bevel row +1, east column +1, west column and foot -1.

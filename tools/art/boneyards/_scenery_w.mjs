@@ -4,7 +4,7 @@
 //  sw_mural_tablet  Mural monument            40x62 [36] a freestone wall monument: broken pediment and urn finial, a slate tablet of worn lettering between
 //                                                         fluted pilasters, an apron carved with a winged hourglass; damp streaks, an iron cramp rusting
 //  sw_wreath_nail   Dried wreath on a nail    30x46 [46] a mourning wreath of yew and bay gone dry, hung from a nail by a black crape ribbon, a bow and tails
-//  sw_watch_lantern The Watch's crook lantern 50x42 [72] a horn-paned iron lantern hung from a wall arm that rises into the Watch's crook, its madder
+//  sw_watch_lantern The Watch's crook lantern 50x42 [74] the Watch's horn-paned lantern hung from a wall arm that rises into the Watch's crook, its madder
 //                                                         rag tied on the arm; flame at ~82 (flames)
 //  sw_hatchment     Funeral hatchment         56x64 [52] a lozenge board in a black frame on a ring and nail: per pale sable and argent, a gold shield with a
 //                                                         chevron and three roundels, a helm and torse, a motto scroll; the paint crazed and damp at its point
@@ -27,8 +27,8 @@
 //  sw_lancet        Mortuary chapel lancet    30x66 [40] a freestone lancet with a hood mould and label stops, chamfered jambs, diamond quarries of dark
 //                                                         glass in lead with the moon on the upper panes, two saddle bars, a broken quarry; sill at 44
 // ceiling (sc_, hung from the top row)
-//  sc_watch_lantern The Watch's hung lantern  24x76     a pierced-iron drum lantern with a conical roof on a chain from a ceiling eye, a horn door glowing,
-//                                                         light through the piercings, the Watch's madder rag on its ring (flames)
+//  sc_watch_lantern The Watch's hung lantern  24x70     the Watch's horn-paned lantern (its one design, pierced cone cap, drip pan) on a chain from a
+//                                                         ceiling eye, the Watch's madder rag on its ring (flames)
 //  sc_bell_beam     Lych bell on a beam       46x76     an oak beam, two iron hangers and bearings, an oak headstock, a cast bronze bell with an inscription
 //                                                         band and verdigris, the clapper, a lever and the bell rope falling to a whipped tail (bell device)
 //  sc_lowering_webs Lowering webs on a hook   34x86     an S-hook from a ceiling eye holding canvas lowering webs folded in a hank with their oak toggles and
@@ -49,6 +49,7 @@
 //  sx_turned_bones  Turned-up bones           40x14     a heap of turned grave clay with a dull old thigh bone and a rib lying on it (the only bones in the set)
 //  sx_flint_rubble  Fallen flint and lime     46x14     knapped flints with black glassy faces, a white-rinded nodule, lumps of lime mortar, a broken quoin
 //  sx_rail_fallen   Fallen grave rail         58x24     a run of cast-iron grave rail snapped from its kerb stone and fallen aslant into the grass, ball finials
+import { watchLantern as lanternBody } from './_large_kit.mjs';
 import { mk, item, lift, over, Shape, render, block, bar, bolt, rustRun, rustSpot, ring, hook, nail, path, rope, twine, pole, board, freestone, flint, letters,
   yew, shade, step, folds, H, idx, cl, OL, FS, ST, DP, LM, CR, EA, GR, LF, WD, BK, I, CP, CQ, BZ, FL, LS, CL, MO, VG, HL, BN, DT, RU, FB, RG, RB, HR, SR, RT, HP } from './_scenery_kit2.mjs';
 const LE = HP.leather;
@@ -127,27 +128,18 @@ const wreathNail = () => mk(30, 44, (img) => { const cx = 15, cy = 23, r0 = 5, r
 
 // ------------------------------------------------------------ sw_watch_lantern
 // a wall plate and an iron arm that rises into the Watch's crook, a scroll brace under it, the Watch's madder rag knotted on the arm; a square iron
-// lantern hangs by its ring from the crook's tip: finial, pyramid roof, eave, a horn pane in two lights warm with the flame, a drip pan
+// lantern (the Watch's one design, watchLantern in _large_kit.mjs) hangs by its ring from the crook's tip: pierced cone cap, horn panes, drip pan
 const watchLantern = () => mk(50, 42, (img) => { const cx = 42;
   block(img, 1, 2, 5, 28, I, 2, { hi: 1 }); bolt(img, 2, 4, I, 3); bolt(img, 2, 25, I, 3);
-  rope(img, [[5, 14], [12, 14], [20, 13.5], [26, 12], [29.5, 8], [32, 4], [36, 2], [40, 2.5], [42.5, 5], [42.5, 8.5]], { w: 2, R: I, b: 3, lay: 99 });
+  rope(img, [[5, 14], [12, 14], [20, 13.5], [26, 12], [29.5, 8], [32, 4], [36, 2], [40, 2.5], [42.5, 5], [42.5, 11.5]], { w: 2, R: I, b: 3, lay: 99 });
   rope(img, [[5, 27], [9, 22], [14, 17], [20, 14.5]], { w: 2, R: I, b: 2, lay: 99 }); rope(img, [[9, 22], [7.5, 19], [9, 17], [11, 18]], { w: 1, R: I, b: 3, lay: 99 });
   // the rag: a wrap and two hanging ends
   rope(img, [[24.5, 15], [24, 18.5], [23.2, 21]], { w: 2, R: CQ, b: 2, lay: 99 }); rope(img, [[26, 15], [26.8, 17], [27.2, 18.5]], { w: 2, R: CQ, b: 1, lay: 99 });
   block(img, 23, 11, 4, 4, CQ, 2, { hi: 1 });
-  // the lantern
-  ring(img, cx, 12, 1, 2.4, I, 3);
-  img.px(cx - 1, 15, I[2]); img.px(cx, 15, I[4]); img.px(cx - 1, 16, I[1]); img.px(cx, 16, I[3]);
-  for (let j = 0; j < 5; j++) { const hw = 1.5 + j; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); img.px(x, 17 + j, idx(I, 2 + (u > 0.6 ? 1 : u < 0.25 ? -1 : 0) + (j === 0 ? 1 : 0))); } }
-  for (let x = cx - 7; x < cx + 7; x++) { img.px(x, 22, I[x > cx + 2 ? 4 : 3]); img.px(x, 23, I[1]); }
-  // the body: two corner posts, a lattice bar, the horn warm round the flame and sooted under the eave
-  for (let y = 24; y <= 34; y++) for (let x = cx - 6; x < cx + 6; x++) { const dx = Math.abs(x + 0.5 - cx), dy = y - 29.5; let c = dy < -4 ? LS[2] : (dx < 2 && dy > -2 && dy < 3) ? LS[6] : (dx < 3.5 && Math.abs(dy) < 4) ? LS[5] : LS[3]; if (x === cx - 5) c = LS[2]; img.px(x, y, c); }
-  for (let y = 24; y <= 34; y++) { img.px(cx - 6, y, I[1]); img.px(cx - 7, y, I[2]); img.px(cx + 5, y, I[3]); img.px(cx + 6, y, I[4]); }
-  for (let x = cx - 5; x < cx + 5; x++) img.px(x, 31, I[2]);
-  img.px(cx - 1, 29, FL[3]); img.px(cx, 29, FL[4]); img.px(cx - 1, 30, FL[2]); img.px(cx, 30, FL[3]); img.px(cx, 28, FL[4]);
-  for (let x = cx - 7; x < cx + 7; x++) { img.px(x, 35, I[x > cx + 2 ? 4 : 3]); img.px(x, 36, I[1]); } for (let x = cx - 2; x < cx + 2; x++) img.px(x, 37, x >= cx ? I[3] : I[2]);
+  // the lantern: the Watch's one design (the LARGE kit's), hung by its ring from the crook's tip, its flame where the old one burned
+  const fl = lanternBody(img, cx, 11);
   rustSpot(img, 3, 11); rustRun(img, 3, 17, 6, 1);
-  return [[cx, 29]]; });
+  return [fl]; });
 
 // ------------------------------------------------------------ sw_hatchment
 // a funeral hatchment: a lozenge board in a black moulded frame (a dull gilt fillet inside), hung by a ring from a nail; per pale sable and argent,
@@ -262,7 +254,7 @@ const hearseRing = () => mk(32, 48, (img) => {
 export const ITEMS = [
   lift(item('sw_mural_tablet', 'A freestone mural monument: broken pediment with an urn finial, dentilled cornice, a slate tablet of worn lettering between fluted pilasters, an apron carved with a winged hourglass; damp runs and a rusting cramp', 'wall', muralTablet), 36),
   lift(item('sw_wreath_nail', 'A mourning wreath of yew sprigs and bay gone dry, hung from a nail by a black crape ribbon wrapped at its crown, a bow and short notched tails at its foot, dull berries', 'wall', wreathNail), 46),
-  lift(item('sw_watch_lantern', 'The Lantern Watch\'s lantern: a square horn-paned iron lantern hung from a wall arm that rises into the Watch\'s crook, the Watch\'s madder rag knotted on the arm; flame at ~82 (flames)', 'wall', watchLantern), 72),
+  lift(item('sw_watch_lantern', 'The Lantern Watch\'s lantern: its tall horn-paned iron lantern with a pierced cone cap hung from a wall arm that rises into the Watch\'s crook, the Watch\'s madder rag knotted on the arm; flame at ~82 (flames)', 'wall', watchLantern), 72),
   lift(item('sw_hatchment', 'A funeral hatchment: a lozenge board in a black moulded frame on a ring and nail, per pale sable and argent, a gold shield with a black chevron and roundels, helm, torse, mantling and motto scroll; crazed and damp at its point', 'wall', hatchment), 52),
   lift(item('sw_tool_rack', 'The sexton\'s tool rack: a weathered oak rail in two iron holdfasts, a clay-crusted grave spade hung by its T-grip, a pick-mattock resting on two pegs, a half-moon turf iron and a long iron grave probe', 'wall', toolRack), 10),
   lift(item('sw_fee_board', 'A table of burial fees: a square black board in a moulded frame under a moulded cornice, crossed spade and mattock at its head, a heading and ruled rows of items and sums in cream paint, flaking, damp at the foot', 'wall', feeBoard), 38),

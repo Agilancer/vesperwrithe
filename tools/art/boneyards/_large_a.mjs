@@ -1,8 +1,8 @@
 // The Bone Yards, LARGE builder. ROSTER (large 9, extras 23). Floor line = the last row; heights in px over it (Straker 64).
 // LARGE (the showpieces; each a working thing at real size):
-//  lg_mortsafe_lair   156x96  a lair at the kirkyard wall: a flint mural panel between freestone pilasters with ball finials and a lettered slate
-//                             tablet; in front an iron mortsafe cage (35 tall) over a fresh clay mound: corner posts, lance-headed bars, rails, two
-//                             lifting rings, a hasp and padlock; cut turves stacked to relay, a pinch bar against the pilaster
+//  lg_mortsafe_lair   160x100 a burial lair: a freestanding freestone monument at its head (pilasters, pediment with a winged hourglass, a lettered
+//                             slate tablet; no wall of its own); in front an iron mortsafe cage (38 tall) over a fresh clay mound: corner posts, bars,
+//                             rails, braces, two lifting rings, a hasp and padlock; cut turves stacked to relay, a pinch bar against the cage
 //  lg_table_tomb      120x80  a chest tomb (ledger top 38) with flushwork sides: knapped flint panels with freestone hourglass, bell and spade-and-
 //                             mattock set flush; slate ledger lid slipped where the left end settled (a crack runs down); a draped urn on a dado (72)
 //  lg_spoil_heap      188x84  a grave-digger's spoil heap (topsoil at the foot, yellow clay on top, flints in it, spade-shaved flank), the spade
@@ -19,7 +19,7 @@ import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, shade, post, beam, pole
   heap, earthHeap, sod, turf, H, cl, idx, DP, ST, EA, GR, LF, BK, WD, I, LM, BN, DT, RU, GB, RB, AS } from './_large_kit.mjs';
 
 // a ball finial on a necked stem standing on (cx, yb)
-function ballFinial(img, cx, yb) { shape(img, (s) => { s.rect(cx - 5, yb - 3, 10, 3, 1); s.turn(cx, [[yb - 6, 2], [yb - 3, 3]], 2); s.ell(cx, yb - 10, 4.5, 4.5, 3); }, { 1: bx(LM, 2, { hi: 1 }), 2: cy(LM, 2), 3: { R: LM, b: 2, mode: 'ball' } }); }
+function ballFinial(img, cx, yb) { shape(img, (s) => { s.rect(cx - 5, yb - 3, 10, 3, 1); s.turn(cx, [[yb - 6, 2], [yb - 3, 3]], 2); s.ell(cx, yb - 10, 4.5, 4.5, 3); }, { 1: bx(LM, 2, { hi: 1 }), 2: cy(LM, 1), 3: { R: LM, b: 1, mode: 'ball' } }); }
 // a freestone pilaster x..x+w, from y0 to its base top yb: a moulded cap, coursed shaft, a wider base block
 function pilaster(img, x, y0, yb, w, seed) { ashlar(img, x - 2, y0, w + 4, 6, { b: 2, hi: 2, seed }); hl(img, x - 1, y0 + 5, w + 2, LM[0]); hl(img, x, y0 + 6, w, LM[1]);
   for (let k = 0, y = y0 + 7; y < yb - 8; k++, y += 8) { ashlar(img, x, y, w, Math.min(8, yb - 8 - y), { seed: seed + k, b: 2 }); hl(img, x, Math.min(y + 7, yb - 9), w, LM[0]); }
@@ -28,22 +28,29 @@ function pilaster(img, x, y0, yb, w, seed) { ashlar(img, x - 2, y0, w + 4, 6, { 
 // ---------------------------------------------------------------- the mortsafe lair
 const mortsafe = () => mk(160, 100, (img) => {
   const yb = 99;
-  // the mural panel: knapped flint between two freestone pilasters, a coping, a plinth course
-  flintWall(img, 22, 20, 116, 70, { ch: 7, seed: 11, nw: 5, nwr: 6 });
-  ashlar(img, 20, 16, 120, 4, { b: 1, hi: 2, tool: false }); hl(img, 20, 20, 120, LM[0]);
-  pilaster(img, 8, 14, 92, 14, 3); pilaster(img, 138, 14, 92, 14, 7); ballFinial(img, 15, 14); ballFinial(img, 145, 14);
-  ashlar(img, 20, 88, 120, 5, { b: 1, seed: 21, tool: false }); for (let x = 30; x < 138; x += 26) vl(img, x, 89, 3, LM[0]);
-  // the tablet: a freestone frame under a segmental pediment round a lettered slate, an hourglass apron under it
-  ashlar(img, 56, 30, 48, 32, { b: 2, seed: 3 });
-  for (let i = 0; i < 52; i++) { const u = (i - 25.5) / 26, top = Math.round(30 - 7 * Math.sqrt(Math.max(0, 1 - u * u))); for (let y = top; y < 30; y++) img.px(54 + i, y, LM[y === top ? (i > 24 ? 4 : 3) : y === top + 1 ? 2 : 1]); }
-  hl(img, 54, 30, 52, LM[3]); hl(img, 54, 31, 52, LM[0]);
-  slate(img, 61, 34, 38, 24, { b: 2 }); letters(img, 63, 37, 34, [20, 30, 26, 32, 18, 24], I, 3, { seed: 7 });
-  for (let j = 0; j < 7; j++) { const hw = 10 - Math.round(j * 1.2); hl(img, 80 - hw, 62 + j, hw * 2, LM[cl(j === 0 ? 1 : 2 - (j > 4 ? 1 : 0), 0, 4)]); }
-  rc(img, 77, 63, 6, 1, LM[0]); img.px(79, 64, LM[0]); img.px(80, 64, LM[0]); rc(img, 78, 65, 4, 1, LM[0]); rc(img, 77, 66, 6, 1, LM[0]);
-  // weather: lime washed down from the coping, damp at the foot, dull moss tufts in the lower joints
-  for (const [x, l] of [[30, 14], [47, 9], [110, 12], [125, 16]]) limeRun(img, x, 21, l, LM[2]);
-  for (let i = 22; i < 138; i++) for (let j = 78; j < 88; j++) if (img.get(i, j) === LM[1] && H(i >> 1, j >> 1, 5) > 0.5 - (j - 78) * 0.05) img.px(i, j, LM[0]);
-  for (const [x, y] of [[26, 82], [41, 75], [129, 81], [131, 68]]) { rc(img, x, y, 3, 1, GR[2]); hl(img, x + 1, y - 1, 2, GR[3]); img.px(x, y + 1, GR[1]); }
+  // the monument at the lair's head, standing free (the room's own wall shows round it): a freestone aedicule on its plinth, two pilasters,
+  // a moulded cornice, a segmental pediment with a winged hourglass carved in its tympanum, ball finials over the pilasters; between the
+  // pilasters a lettered slate tablet in a moulded frame on big smooth courses
+  const mx = 44, mw = 72, mc = mx + mw / 2;
+  ashlar(img, mx, 80, mw, 14, { b: 1, seed: 21 }); hl(img, mx, 80, mw, LM[3]); hl(img, mx, 81, mw, LM[0]); for (const x of [mx + 24, mx + 48]) vl(img, x, 82, 12, LM[0]);
+  for (let k = 0, y = 28; y < 80; k++, y += 13) { ashlar(img, mx + 12, y, mw - 24, Math.min(13, 80 - y), { b: 1, seed: 40 + k, tool: false }); hl(img, mx + 12, Math.min(y + 12, 79), mw - 24, LM[0]); }
+  pilaster(img, mx + 2, 28, 80, 10, 3); pilaster(img, mx + mw - 12, 28, 80, 10, 7);
+  ashlar(img, mx - 1, 22, mw + 2, 6, { b: 2, seed: 5, tool: false }); hl(img, mx - 1, 27, mw + 2, LM[0]); hl(img, mx + 2, 24, mw - 4, LM[1]);
+  ashlar(img, mx - 3, 18, mw + 6, 4, { b: 2, hi: 2, tool: false }); hl(img, mx - 3, 21, mw + 6, LM[0]);
+  // the segmental pediment over the middle, its raking cornice lit on the right, the tympanum a step down
+  for (let i = 0; i < 56; i++) { const u = (i - 27.5) / 28, top = Math.round(18 - 11 * Math.sqrt(Math.max(0, 1 - u * u))), X = mc - 28 + i;
+    for (let y = top; y < 18; y++) img.px(X, y, LM[y === top ? (i > 30 ? 4 : 3) : y === top + 1 ? (i > 30 ? 3 : 2) : y === top + 2 ? 0 : 1]); }
+  // the winged hourglass in the tympanum
+  for (let j = -3; j <= 3; j++) { const hw = Math.abs(j) < 1 ? 0 : Math.abs(j) - 1; for (let i = -hw; i <= hw; i++) img.px(mc + i, 13 + j, LM[i === hw ? 3 : 2]); } hl(img, mc - 3, 9, 7, LM[3]); hl(img, mc - 3, 17, 7, LM[2]);
+  for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) for (let i = 0; i < 6 - k; i++) img.px(mc + sd * (4 + i), 11 + k * 2 - Math.round(i * 0.5), LM[sd > 0 ? 3 : 2]);
+  ballFinial(img, mx + 7, 18); ballFinial(img, mx + mw - 7, 18);
+  // the tablet: a moulded frame round lettered slate
+  rc(img, mx + 14, 31, mw - 28, 26, LM[2]); hl(img, mx + 14, 31, mw - 28, LM[3]); vl(img, mx + 14, 31, 26, LM[1]); vl(img, mx + mw - 15, 31, 26, LM[3]); hl(img, mx + 14, 56, mw - 28, LM[0]);
+  slate(img, mx + 17, 34, mw - 34, 20, { b: 2 }); letters(img, mx + 19, 37, mw - 38, [18, 28, 24, 30, 16], I, 3, { seed: 7 });
+  // weather: lime washed down from the cornice, damp rising at the plinth, dull moss in the plinth's joints
+  for (const [x, l] of [[mx + 16, 9], [mx + 31, 6], [mx + 52, 10]]) limeRun(img, x, 28, l, LM[2]);
+  for (let i = mx; i < mx + mw; i++) for (let j = 84; j < 94; j++) if (H(i >> 1, j >> 1, 5) > 0.75 - (j - 84) * 0.04) img.px(i, j, LM[0]);
+  for (const [x, y] of [[mx + 3, 92], [mx + 60, 91]]) { rc(img, x, y, 3, 1, GR[2]); hl(img, x + 1, y - 1, 2, GR[3]); img.px(x, y + 1, GR[1]); }
   // the fresh grave inside the cage: raw clay thrown back, clods
   earthHeap(img, 38, 95, 84, 13, (u) => Math.pow(Math.sin(u * Math.PI), 0.5), { seed: 4, layers: [[99, DT, 3]], clods: 18 });
   // the stone kerb the cage is leaded into
@@ -58,9 +65,9 @@ const mortsafe = () => mk(160, 100, (img) => {
   for (const x of [48, 112]) { rc(img, x - 1, 56, 3, 2, I[3]); ring(img, x, 51, 4, I, 3); }
   bar(img, 78, 62, 4, 15, 3); rivet(img, 79, 64); rc(img, 77, 76, 6, 3, I[3]); hl(img, 77, 76, 6, I[4]); padlock(img, 80, 79);
   for (const x of [41, 61, 89, 105, 121]) rust(img, x, 95, 3, { drift: 0 }); rust(img, 79, 90, 4); rust(img, 35, 78, 6); rust(img, 124, 70, 5);
-  // cut turves stacked to relay over the grave; a pinch bar leant on the right pilaster
+  // cut turves stacked to relay over the grave; a pinch bar leant on the cage's corner post
   for (let k = 0; k < 4; k++) sod(img, 1 + (k % 2) * 2, yb - 5 * (k + 1), 26 - (k === 3 ? 4 : 0), 5, { seed: k + 3 });
-  pole(img, 132, 98, 141, 62, I, 3, 2); rc(img, 140, 60, 3, 2, I[4]); rc(img, 131, 97, 4, 2, I[2]);
+  pole(img, 139, 98, 128, 60, I, 3, 2); rc(img, 127, 58, 3, 2, I[4]); rc(img, 138, 97, 4, 2, I[2]);
   turf(img, 0, yb, 160, { seed: 13 });
   return []; });
 
@@ -96,7 +103,7 @@ const tableTomb = () => mk(124, 82, (img) => {
   ashlar(img, 52, 38, 20, 3, { b: 2, tool: false }); ashlar(img, 54, 28, 16, 10, { b: 2, seed: 7 }); rc(img, 57, 31, 10, 4, LM[1]); hl(img, 57, 31, 10, LM[0]); vl(img, 66, 31, 4, LM[2]);
   ashlar(img, 52, 25, 20, 3, { b: 2, hi: 2, tool: false }); hl(img, 53, 27, 18, LM[0]);
   const cx = 62;
-  shape(img, (s) => { s.turn(cx, [[6, 1], [8, 1], [8, 2], [9, 3], [10, 4], [11, 5], [11, 3.5], [12, 3.5], [12, 5.5], [13, 6.5], [15, 7.5], [18, 7], [19, 5.5], [20, 3.5], [21, 2], [22, 2], [22, 4], [24, 5]], 1); }, { 1: cy(LM, 2, { hi: 1 }) });
+  shape(img, (s) => { s.turn(cx, [[6, 1], [8, 1], [8, 2], [9, 3], [10, 4], [11, 5], [11, 3.5], [12, 3.5], [12, 5.5], [13, 6.5], [15, 7.5], [18, 7], [19, 5.5], [20, 3.5], [21, 2], [22, 2], [22, 4], [24, 5]], 1); }, { 1: cy(LM, 1, { hi: 1 }) });
   hl(img, cx - 5, 10, 10, LM[3]); hl(img, cx - 5, 11, 10, LM[1]);
   // the pall carved over it: from the knob over the left shoulder, a swag across the front, folds and a pointed hem at the left
   const drapeEdge = (y) => y < 12 ? cx - 1 + (y - 7) * 0.4 : y < 16 ? cx + 4 - (y - 12) * 0.2 : cx - 3 - (y - 16) * 1.3;
@@ -149,7 +156,7 @@ const spoilHeap = () => mk(196, 84, (img) => {
   return []; });
 
 export const ITEMS = [
-  lg('lg_mortsafe_lair', 'A lair at the kirkyard wall: a knapped-flint mural panel between freestone pilasters with ball finials, a lettered slate tablet under a segmental pediment; in front a locked iron mortsafe (38 tall) over a fresh grave: corner posts, a heavy top frame with the lid bars\' ends, close bars, a crossed brace each half, two lifting rings, a hasp and padlock, leaded into a stone kerb; cut turves stacked to relay, a pinch bar', 'floor', mortsafe),
+  lg('lg_mortsafe_lair', 'A burial lair: a freestanding freestone monument at its head (pilasters, cornice, ball finials, a segmental pediment with a winged hourglass, a lettered slate tablet); in front a locked iron mortsafe (38 tall) over a fresh grave: corner posts, a heavy top frame with the lid bars\' ends, close bars, a crossed brace each half, two lifting rings, a hasp and padlock, leaded into a stone kerb; cut turves stacked to relay, a pinch bar', 'floor', mortsafe),
   lg('lg_table_tomb', 'A chest tomb on a stepped plinth (ledger top 40): flushwork sides of black knapped flint with a freestone hourglass, bell and crossed spade-and-mattock set flush; the slate ledger slipped where the left end settled and cracked; a draped urn on a dado (76); long grass against its ends', 'floor', tableTomb),
   lg('lg_spoil_heap', 'A grave-digger\'s spoil heap (dark topsoil at its foot, yellow grave clay on its crest, flints turned up, the flank shaved by the spade) with the spade driven in (D-grip at 74), a riddle leant on the turves stacked grass to grass, and a hand-bier carrying a coil of lowering rope', 'floor', spoilHeap),
 ];

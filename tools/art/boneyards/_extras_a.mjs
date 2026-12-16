@@ -11,11 +11,11 @@
 //   ex_tablet_ghost   wall  42x32  the scar of a lost tablet: a cleaner render panel, four cramp holes bleeding rust, ghosts of letters
 //   ex_frost_hollow   floor 46x7   hoar in a turf hollow: rime on the blade tips in 2..3 px clusters, the dish greying to the edges
 // trims, 6 (_extras_b): ex_door_frame_flint (a flint-and-freestone frame, four-centred arch round a 72 x 42 opening, frame only), ex_string_course,
-//   ex_coping_ball (a coping end and pier cap with a ball finial), ex_lych_bargeboard, ex_kerb_corner, ex_lettered_lintel
+//   ex_coping_ball (a coping run stopped by an end block with a ball finial), ex_lych_bargeboard, ex_kerb_corner, ex_lettered_lintel
 // columns, 5 (_extras_c, at floor, 100..130): ex_flint_pier, ex_mausoleum_column (Egyptian revival, papyrus capital), ex_lych_post (oak on a stone
 //   pad with its arch-brace springing), ex_yew_crutch (a forked prop with a padded saddle), ex_obelisk_shaft (130)
-// lights, 3 (_extras_d, flames): ex_crook_lantern (the Watch lantern on a crook bracket, flame 84), ex_pyre_cresset (an iron cresset on a wall bracket,
-//   flame 82), ex_grave_lantern (a gabled grave lantern on an oak pole, flame 78)
+// lights, 3 (_extras_d, flames): ex_crook_lantern (the Watch lantern on a crook bracket, flame 86), ex_pyre_cresset (an iron cresset on a wall bracket,
+//   flame 82), ex_grave_lantern (an ogee-domed grave lantern on an oak pole, flame 77)
 import { ex, hl, vl, rc, on, H, cl, idx, DP, ST, EA, GR, LF, BK, WD, I, LM, BN, DT, RU, GB, RB, AS, E } from './_extras_kit.mjs';
 const ICE = E.ice;
 

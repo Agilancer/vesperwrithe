@@ -46,35 +46,27 @@ export const ITEMS = [
     }
     return settle(im);
   } },
-  // 2. lime render over the rubble, mauve-grey in the moon: float laps, hairline cracks; one big place where it has fallen and the
-  //    rubble shows (a ragged edge, lit on its lower and west lips, a shadow under its head); the splash band where the vats stand:
-  //    an old dull tide of madder soaked in, ragged at its top, with fresh tongues run down from it and spatter thrown up over it;
-  //    drip curtains let down from the terrace above
-  { k: 'tn_dye_render', title: 'Dye-splashed lime render: splash band at vat height, drip curtains, bare rubble', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, LM, 1), F = field(31, S, 4, 2);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = F(x, y); if (v < -0.55) P(im, x, y, idx(LM, 0.4)); }      // a few damp clouds, one step down
-    for (let k = 0; k < 22; k++) { const x = Math.floor(hash(k, 1, 33) * S), y = Math.floor(hash(k, 2, 33) * 86), w = 6 + Math.floor(hash(k, 3, 33) * 14); for (let i = 0; i < w; i++) { lift(im, x + i, y, 1); if (i > 0 && i < w - 1) lift(im, x + i, y + 1, -1); } }
-    for (const [x0, y0, n] of [[70, 44, 22], [112, 2, 16], [10, 64, 12]]) { let x = x0, y = y0; for (let k = 0; k < n; k++) { P(im, x, y, idx(LM, 0)); y++; if (hash(k, x0, 3) < 0.4) { x += hash(k, x0, 4) < 0.6 ? 1 : -1; P(im, x, y - 1, idx(LM, 0)); } } }
-    // the fallen patch: a ragged outline (radius stepped per sector), rubble behind it
-    const { M } = rubbleMap(S, { hs: [12, 10, 14, 11, 13, 12, 10, 14, 12, 10, 10], seed: 41, w: (n, q) => 10 + Math.floor(q * 16), drop: 0.4 });
-    const CX = 36, CY = 34, R0 = [22, 15];
-    const inHole = (x, y) => { let dx = ((x - CX + 64) % 128 + 128) % 128 - 64, dy = ((y - CY + 64) % 128 + 128) % 128 - 64; const a = Math.atan2(dy / R0[1], dx / R0[0]), sec = Math.floor((a + Math.PI) / (Math.PI / 9));
-      const r = 1 + (hash(sec, 1, 44) - 0.5) * 0.38 + (dy < 0 ? (hash(sec, 2, 44) - 0.5) * 0.25 : 0); return Math.hypot(dx / R0[0], dy / R0[1]) < r; };
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (inHole(x, y)) { const k = cid(M, x, y);
-      if (k < 0) { P(im, x, y, idx(EA, 1)); continue; }
-      const up = cid(M, x, y - 1) !== k, dn = cid(M, x, y + 1) !== k, rt = cid(M, x + 1, y) !== k; P(im, x, y, idx(LS, 2.5 + (hash(k, 1, 41) < 0.4 ? -0.4 : 0.2) + (up ? 1 : dn ? -1 : 0) + (rt && !up ? 0.6 : 0))); }
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (inHole(x, y)) { if (!inHole(x, y - 1) || !inHole(x, y - 2)) lift(im, x, y, -1.6); else if (!inHole(x, y - 3) || !inHole(x + 1, y)) lift(im, x, y, -0.8); continue; }
-      if (inHole(x, y - 1)) P(im, x, y, idx(LM, 2.4)); else if (inHole(x + 1, y)) P(im, x, y, idx(LM, 2)); else if (inHole(x, y + 1) || inHole(x - 1, y)) P(im, x, y, idx(LM, 0)); }
-    // the splash band: an old madder tide soaked in (ragged top, rows ~96..118), tongues run down from it, a dark foot line
-    for (let x = 0; x < S; x++) { const top = 98 + Math.round(F(x * 3, 5) * 4) + (hash(x >> 2, 3, 36) < 0.3 ? 3 : hash(x >> 2, 6, 36) < 0.2 ? -2 : 0);
-      for (let y = top; y < 118; y++) soak(im, x, y, MADDER_O, y > 113 ? -1 : 0); }
+  // 2. lime render, grey in the moon and a step darker where the damp has got in; two old repairs in a darker mix, their edges
+  //    trowelled straight; the splash band where the vats stand: an old dull tide of madder soaked in, ragged along its top, the
+  //    spatter of fresh dye thrown up out of it in 2..4 px clusters just under and over that edge, a few tongues run down; drip
+  //    curtains let down from the terrace above
+  { k: 'tn_dye_render', title: 'Dye-splashed lime render: splash band at vat height, drip curtains', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, LM, 1), F = field(31, S, 4, 2), F2 = field(38, S, 5, 4);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = F(x, y), u = F2(x, y); if (v < -0.15 || u < -0.5) P(im, x, y, idx(LM, 0.4)); }      // damp, one step down
+    // repairs: two patches of a darker, browner mix, straight trowelled edges, a lit top edge and a shadow line under
+    for (const [x0, y0, w, h] of [[84, 18, 26, 17], [14, 60, 20, 13]]) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const ed = j === 0 ? 0.8 : j === h - 1 ? -0.6 : i === w - 1 ? 0.4 : 0; P(im, x0 + i, y0 + j, idx(DT, 2.6 + ed + (hash((x0 + i) >> 2, (y0 + j) >> 1, 39) < 0.12 ? -0.5 : 0))); } for (let i = 0; i < w; i++) P(im, x0 + i, y0 + h, idx(LM, 0)); }
+    // hairline cracks from the repairs' corners, wandering
+    for (const [x0, y0, n] of [[110, 35, 18], [34, 73, 12]]) { let x = x0, y = y0; for (let k = 0; k < n; k++) { P(im, x, y, idx(LM, 0)); y++; if (hash(k, x0, 3) < 0.4) { x += hash(k, x0, 4) < 0.6 ? 1 : -1; P(im, x, y - 1, idx(LM, 0)); } } }
+    // the splash band: an old madder tide soaked in, its top ragged in steps of 2..4 px, a dark foot line
+    const topAt = (x) => 98 + Math.round(F(x * 3, 5) * 3) + Math.floor(hash(x >> 2, 3, 36) * 4) - 1;
+    for (let x = 0; x < S; x++) { for (let y = topAt(x); y < 118; y++) soak(im, x, y, MADDER_O, y > 113 ? -1 : 0); if (hash(x >> 1, 9, 37) < 0.8) soak(im, x, 118, MADDER_O, -1); }
     for (let k = 0; k < 9; k++) { const x = Math.floor(hash(k, 1, 37) * S), len = 4 + Math.floor(hash(k, 2, 37) * 7); for (let j = 0; j < len; j++) { soak(im, x, 118 + j, MADDER_O, -1); if (j < len - 2) soak(im, x + 1, 118 + j, MADDER_O, 0); } }
-    for (let x = 0; x < S; x++) if (hash(x >> 1, 9, 37) < 0.8) soak(im, x, 118, MADDER_O, -1);
-    const spl = (x, y, D, sz, b) => { const sh = [[[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [1, 1], [2, 1]], [[0, 0], [1, 0], [2, 0], [1, 1], [0, 1]], [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [3, 1]]][sz]; for (const [i, j] of sh) soak(im, x + i, y + j, D, b); };
-    for (let k = 0; k < 30; k++) { const q = hash(k, 7, 35), y = 104 - Math.floor(Math.pow(q, 1.5) * 26), x = Math.floor(hash(k, 8, 35) * S), dsel = hash(k, 9, 35);
-      spl(x, y, dsel < 0.55 ? MADDER : dsel < 0.85 ? WOAD : WELD, Math.floor(hash(k, 10, 35) * 4), y > 96 ? -1 : 0); }
+    // spatter: clusters of 2..4 px, thrown up out of the band: thick just under and over its ragged top, thinning upward
+    const SH = [[[0, 0], [1, 0]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[1, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [1, 0], [1, 1]]];
+    for (let k = 0; k < 46; k++) { const x = Math.floor(hash(k, 8, 35) * S), q = hash(k, 7, 35), y = topAt(x) + 3 - Math.floor(Math.pow(q, 1.8) * 22), dsel = hash(k, 9, 35), D = dsel < 0.6 ? MADDER : dsel < 0.85 ? WOAD : WELD;
+      for (const [i, j] of SH[Math.floor(hash(k, 10, 35) * SH.length)]) soak(im, x + i, y + j, D, y > topAt(x) ? -1 : 0); }
     // drip curtains from the terrace above: groups of parallel drips of different lengths, each ending in a bead
-    for (const [x0, n, D, L] of [[78, 7, MADDER_O, 40], [114, 4, WOAD_O, 30], [4, 3, WELD_O, 22]]) for (let d = 0; d < n; d++) { const x = x0 + d * 3 + (hash(d, x0, 2) < 0.4 ? 1 : 0), len = Math.round(L * (0.4 + hash(d, x0, 3) * 0.6));
+    for (const [x0, n, D, L] of [[64, 7, MADDER_O, 40], [114, 4, WOAD_O, 30], [4, 3, WELD_O, 22]]) for (let d = 0; d < n; d++) { const x = x0 + d * 3 + (hash(d, x0, 2) < 0.4 ? 1 : 0), len = Math.round(L * (0.4 + hash(d, x0, 3) * 0.6));
       for (let j = 0; j < len; j++) { soak(im, x, j, D, j < len * 0.35 ? 0 : -1); if (j < len * 0.6) soak(im, x + 1, j, D, 0); }
       soak(im, x, len, D, -1); soak(im, x + 1, len, D, -1); soak(im, x, len + 1, D, 0); soak(im, x + 1, len + 1, D, 0); }
     return settle(im);
@@ -104,33 +96,24 @@ export const ITEMS = [
     for (const b of boxes) if (b.y === 0 && hash(b.k, 3, 51) < 0.8) { const x = b.x - 3, y = 5; rect(im, x, y, 7, 2, (i, j) => idx(IR, j === 0 ? 3.2 : 1.8 + (i === 6 ? 0.6 : 0))); rect(im, x, y + 2, 1, 2, idx(IR, 1.2)); rect(im, x + 6, y + 2, 1, 2, idx(IR, 2)); for (let j = 4; j < 9; j++) soak(im, x + 5, y + j, [EA[1], CU[0], CU[1], CU[1]], -1); }
     return settle(im);
   } },
-  // 4. the terraces beside a flight, flat side-on: every tier's coping steps down 16 px each 32 (the flight's line), each step
-  //    closed by a tall kneeler stone; every other step a dressed buttress stands on the tier below and carries the kneeler under a
-  //    weathered cap; the rubble dark under each coping's drip, damp at its foot; dye a step has carried down soaked in under each cap
-  { k: 'tn_stepped_buttress', title: 'Terraced retaining wall stepping down with the stair, buttressed at the steps', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, EA, 1), PW = 32, DROP = 16, PER = 64, CH = 7, PWD = 10;
-    const { M } = rubbleMap(S, { hs: [11, 10, 12, 9, 11, 11, 10, 12, 10, 11, 10, 11], seed: 23, w: (n, q) => 9 + Math.floor(q * 15), drop: 0.35, round2: 0.25 });
-    paintCells(im, M, (k) => ({ R: LS, t: [1.7, 2.1, 2.5][Math.floor(hash(k, 1, 61) * 3)] }), { J: [EA, 0.6], hi: 1, lo: 1, lo2: 0.4, e: 0.5 });
-    const wx = (x) => ((x % S) + S) % S, cy = (x) => (Math.floor(wx(x) / PW) * DROP) % PER, yy = (y) => ((y % PER) + PER) % PER;
-    for (let x = 0; x < S; x++) for (let y = 0; y < S; y++) { const d = yy(y - cy(x)); if (d >= CH && d < CH + 7) lift(im, x, y, d < CH + 3 ? -1 : -0.5); }   // drip shadow
-    for (let p = 0; p < S / PW; p++) for (let rep = 0; rep < 2; rep++) { if ((p + rep) % 2) continue; oldStain(im, M, p * PW + 8 + ((p * 7) % 9), cy(p * PW) + rep * PER + CH + 1, 22 + ((p * 5) % 12), 7, [MADDER_O, WOAD_O, WELD_O, MADDER_O][p]); }
-    // the buttresses, every other step: plain dressed courses on the coping below, east face lit, a shadow cast west on the rubble
-    for (let p = 1; p < S / PW; p += 2) for (let rep = 0; rep < S / PER; rep++) {
-      const x0 = p * PW + PW - PWD, top = cy(p * PW) + rep * PER + CH + 9, bot = cy(p * PW) + rep * PER + PER;
-      for (let y = top - 4; y < bot; y++) { const d = y - top;
-        if (d < 0) { const cut = d + 4; for (let i = -1 + (3 - cut); i <= PWD - (3 - cut); i++) P(im, x0 + i, y, idx(ST, cut === 0 ? 4 : i >= PWD - 1 - (3 - cut) ? 3.8 : 3)); continue; }   // the weathered set-off under the kneeler
-        const j = d % 12, joint = j === 11;
-        for (let i = 0; i < PWD; i++) P(im, x0 + i, y, joint ? idx(EA, 1) : idx(ST, 2.2 + (j === 0 ? 0.8 : j === 10 ? -0.6 : 0) + (i >= PWD - 2 ? 0.9 : i === 0 ? -0.7 : 0)));
-        for (let i = 1; i <= 3; i++) lift(im, x0 - i, y, i === 1 ? -1.2 : -0.6); }
+  // 4. a retaining wall shored by buttress piers: the wall in small dark rubble, the piers in bigger lampstone rubble with long and
+  //    short quoins at their arrises (the east arris lit, a shadow cast west of each pier on the wall); every pier steps in at flat
+  //    set-offs, each a weathered cap course (lit top, chamfer, a dark drip row and a shadow under). Nothing runs on a diagonal.
+  { k: 'tn_stepped_buttress', title: 'Retaining wall shored by rubble buttress piers with flat set-offs', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, EA, 1);
+    const { M } = rubbleMap(S, { hs: [9, 8, 10, 8, 9, 9, 8, 10, 8, 9, 8, 9, 8, 7], seed: 23, w: (n, q) => 7 + Math.floor(q * 11), drop: 0.35, round2: 0.25 });
+    paintCells(im, M, (k) => ({ R: hash(k, 2, 61) < 0.12 ? ST : LS, t: [1.5, 1.9, 2.2][Math.floor(hash(k, 1, 61) * 3)] }), { J: [EA, 0.5], hi: 0.9, lo: 0.9, lo2: 0.3, e: 0.4 });
+    // two piers 20 wide; each steps back at a flat set-off every 64 px: a weathered cap course (lit top, chamfer, a drip row) with
+    // its shadow on the pier face under it; the face over each set-off stands a step back, a little darker for a few courses
+    for (const [px, so] of [[20, 44], [84, 92]]) { const w = 20;
+      const { M: Q } = rubbleMap(S, { hs: [12, 10, 13, 11, 12, 10, 13, 11, 12, 13, 11], seed: 29 + px, w: (n, q) => 8 + Math.floor(q * 10), drop: 0.2, round: 1, round2: 0.2 });
+      for (let y = 0; y < S; y++) { const d = ((so - y) % 64 + 64) % 64; for (let i = 0; i < w; i++) { const x = px + i, k = cid(Q, x, y);
+          if (k < 0) { P(im, x, y, idx(EA, 0.6)); continue; } const up = cid(Q, x, y - 1) !== k, dn = cid(Q, x, y + 1) !== k;
+          P(im, x, y, idx(LS, [2.6, 3, 3.3][k % 3] - (d > 0 && d < 14 ? 0.5 : 0) + (up ? 0.9 : dn ? -0.9 : 0) + (i >= w - 2 ? 0.8 : i === 0 ? -0.6 : 0))); }
+        for (let i = 1; i <= 4; i++) lift(im, px - i, y, i <= 2 ? -1.2 : -0.6); }
+      for (const y0 of [so, so + 64]) { const xs = px - 2, cw = w + 4; for (let i = 0; i < cw; i++) [4, 3.4, 2.8, 1.4].forEach((t, j) => P(im, xs + i, y0 + j, idx(LS, t + (i === cw - 1 ? 0.6 : i === 0 ? -0.6 : 0)))); for (let i = 0; i < cw; i++) { lift(im, xs + i, y0 + 4, -1.2); lift(im, xs + i, y0 + 5, -0.6); } }
     }
-    // the copings: long dressed stones over each bay (lit top, a weathered chamfer, the drip row); at each step a kneeler: a tall
-    // end stone CH + DROP high that closes the higher coping and stands its end face (lit) over the lower bay
-    for (let x = 0; x < S; x++) for (let rep = 0; rep < S / PER; rep++) { const y0 = cy(x) + rep * PER, xi = wx(x) % PW, joint = xi === 13, kneel = xi >= PW - 9;
-      const hh = kneel ? CH + 9 : CH;
-      for (let j = 0; j < hh; j++) { let t = j === 0 ? 4.2 : j === 1 ? 3.6 : j < 4 ? 3.1 : j < hh - 1 ? 2.7 : 1.4; if (kneel && xi === PW - 9 && j > 0) { P(im, x, y0 + j, idx(EA, 1)); continue; } if (kneel && xi === PW - 1 && j > 0) t += 0.9; if (kneel && xi === PW - 2 && j > 0) t += 0.4;
-        P(im, x, y0 + j, joint && j > 1 && j < CH - 1 ? idx(EA, 1) : idx(ST, t)); }
-      if (kneel) P(im, x, y0 + hh, idx(EA, 1)); }
-    return settle(im);
+    return settle(im, 'x');
   } },
   // 5. a wall of thin-bedded flagstone threaded with the works' waste: a fat salt-glazed stoneware pipe (each length's socket a
   //    flared collar caulked at its mouth, iron holdfasts), a lead gutter on hooks emptying into a hopper head, a branch elbowing into
@@ -145,9 +128,12 @@ export const ITEMS = [
     const PX = 40, GL8 = [1.2, 2, 2.4, 2.7, 3, 3.3, 3.6, 4.2, 3.4, 2.8, 2.2, 1.4];
     for (let y = 0; y < S; y++) for (let i = 0; i < 12; i++) P(im, PX + i, y, idx(WD, GL8[i] + (i === 7 && (y % 9 > 5) ? 0.8 : 0)));
     for (let y = 0; y < S; y++) { P(im, PX + 12, y, idx(EA, 1)); lift(im, PX - 1, y, -1); lift(im, PX - 2, y, -0.5); }
-    // sockets every 32: a bell 18 wide and 10 high (shouldered at the top), caulked dark at its mouth where the length above enters
-    for (const y of [8, 40, 72, 104]) { for (let j = 0; j < 10; j++) { const ins = j === 0 ? 2 : j === 1 ? 1 : 0; for (let i = -3 + ins; i < 15 - ins; i++) { const t = (j === 0 ? 1.4 : j === 1 ? 4.2 : j === 2 ? 3.6 : j === 9 ? 1.4 : j === 8 ? 2.2 : 3) + (i >= 12 - ins ? 0.8 : i <= -2 + ins ? -1 : 0) + (i === 9 && j > 1 && j < 8 ? 1.2 : 0); P(im, PX + i, y + j, j === 0 && i > -1 && i < 13 ? idx(EA, 0.6) : idx(WD, t)); } P(im, PX - 4 + ins, y + j, idx(EA, 1)); P(im, PX + 15 - ins, y + j, idx(EA, 1)); }
-      for (let i = -3; i < 15; i++) P(im, PX + i, y + 10, idx(EA, 1)); }
+    // one socket per 32 px length, at its head: a bell that flares out to 3 px proud and tapers back over six rows, its mouth caulked
+    // dark where the length above enters it; lit on its east side, its shadow under it; two of the joints leak
+    for (const y of [8, 40, 72, 104]) { for (let j = 0; j < 7; j++) { const fl = j < 2 ? 3 : j < 4 ? 2 : j < 6 ? 1 : 0; for (let i = -fl; i < 12 + fl; i++) { if (j === 6 && i >= 0 && i < 12) continue; const t = (j === 0 ? 1.2 : j === 1 ? 4 : 3.1 - j * 0.15) + (i >= 11 + fl - 1 ? 0.9 : i <= -fl ? -1 : 0) + (i === 8 && j > 1 ? 1 : 0); P(im, PX + i, y + j, j === 0 && i > -2 && i < 13 ? idx(EA, 0.6) : idx(WD, t)); } }
+      for (let i = -1; i < 13; i++) lift(im, PX + i, y + 7, -0.8); }
+    for (const [y, D] of [[40, LIQUOR_O], [104, MADDER_O]]) { for (let j = 0; j < 14; j++) { lift(im, PX + 2, y + 7 + j, -1); if (j < 9) lift(im, PX + 3, y + 7 + j, -1); }
+      for (let j = 0; j < 22; j++) for (let i = 0; i < (j < 8 ? 3 : 2); i++) soak(im, PX - 4 - i + (j > 12 ? 1 : 0), y + 2 + j, D, i === 0 ? -1 : 0); }
     // iron holdfasts: a strap round the pipe, its ends leaded into the wall either side
     for (const y of [26, 90]) { for (let i = -4; i < 16; i++) P(im, PX + i, y, idx(IR, i < 0 || i > 11 ? 2 : 3.2)); for (let i = -4; i < 16; i++) P(im, PX + i, y + 1, idx(IR, 1.4)); stud(im, PX - 6, y, IR, 2.4); stud(im, PX + 16, y, IR, 2.8); }
     // the branch: a socket elbow from the pipe's east side, then a short run east that dives into the wall (a dark mouth round it)

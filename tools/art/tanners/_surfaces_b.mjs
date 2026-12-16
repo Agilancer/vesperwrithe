@@ -1,6 +1,6 @@
 // Tanners' Steps surfaces, part B: walls of timber, hide and wool (roster in _surfaces_a.mjs).
 //  tn_loft_louvres | tn_pegged_hides | tn_skein_racks | tn_tanbark_stack | tn_watch_planking
-import { settle, P, G, idx, hash, lift, soak, mkI, rect, line, fit, field, paintCells, cellMap, cid, cset, pit, box, stud, pole, skein, oldStain, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CP, CPP, GL, PO, GD, HL, MADDER, WOAD, WELD, MADDER_O, WOAD_O, WELD_O, LIQUOR_O } from './_surfaces_kit.mjs';
+import { settle, P, G, idx, hash, lift, soak, mkI, rect, line, fit, field, paintCells, cellMap, cid, cset, pit, box, stud, pole, skein, oldStain, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CU, CP, CPP, GL, PO, GD, HL, MADDER, WOAD, WELD, MADDER_O, WOAD_O, WELD_O, LIQUOR_O } from './_surfaces_kit.mjs';
 
 // a hide's outline as it is pegged out to dry: a body with the neck at the top, the four legs pulled out into points at the corners
 // and a tail stub at the foot; a peg at every point and at the middle of every long side; the edge between two pegs is pulled in
@@ -55,7 +55,7 @@ export const ITEMS = [
     for (const w of ws) { const t = [1.4, 1.8, 2.1][Math.floor(hash(x, 1, 17) * 3)]; for (let y = 0; y < S; y++) for (let i = 0; i < w; i++) P(im, x + i, y, idx(WD, i === 0 ? 0.4 : t + (i === w - 1 ? 0.5 : 0) + (hash(x + i, y >> 3, 18) < 0.06 ? -0.6 : 0)));
       for (const y of [30, 94]) { P(im, x + 3, y, idx(IR, 2)); P(im, x + w - 4, y, idx(IR, 2)); } x += w; }
     // the hides: x, y (top left), w, h, colour [R, base], seed
-    const H = [[0, 2, 44, 56, [GM, 2], 1], [48, 12, 34, 42, [FC, 2.3], 2], [86, 0, 40, 58, [FC, 1.4], 3], [14, 64, 32, 42, [LT, 2.6], 4], [52, 60, 42, 62, [GM, 1.6], 5], [98, 66, 30, 44, [FC, 2.8], 6]];
+    const H = [[0, 2, 44, 56, [GM, 1.2], 1], [48, 12, 34, 42, [FC, 1.7], 2], [86, 0, 40, 58, [FC, 1.4], 3], [14, 64, 32, 42, [LT, 2.6], 4], [52, 60, 42, 62, [GM, 1.2], 5], [98, 66, 30, 44, [FC, 2], 6]];   // the pale ones a step down
     for (const [hx, hy, w, h, [R, b], sd] of H) { const { inside, pegs } = hideShape(w, h, sd), I = (i, j) => inside(i + 0.5, j + 0.5);
       for (let j = -2; j < h + 2; j++) for (let i = -2; i < w + 2; i++) { if (!I(i, j)) continue;
         const up = !I(i, j - 1), dn = !I(i, j + 1), rt = !I(i + 1, j), lf = !I(i - 1, j);
@@ -78,7 +78,7 @@ export const ITEMS = [
     const S = 128, im = mkI(S, EA, 1);
     // a dark board wall behind (it is all but hidden)
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const b = Math.floor(x / 16); P(im, x, y, idx(EA, x % 16 === 0 ? 0.4 : 1.4 + (hash(b, 1, 3) < 0.4 ? 0.5 : 0) + ((x % 16) === 15 ? 0.4 : 0))); }
-    const BATCH = [[CPP[1], CPP[2], CPP[3]], [HL[2], HL[3], HL[4]], [GL[0], GL[1], PO[3]], [PO[1], PO[2], PO[3]], [GD[0], RB[2], RB[3]], [GD[0], GD[1], RB[2]], [GM[0], GM[1], GM[2]], [BN[0], BN[1], LM[2]]];
+    const BATCH = [[CPP[1], CPP[2], CPP[3]], [HL[2], HL[3], HL[4]], [GL[0], GL[1], PO[3]], [PO[1], PO[2], PO[3]], [GD[0], RB[2], RB[3]], [GD[0], GD[1], RB[2]], [EA[2], GM[0], GM[1]], [LM[0], BN[0], BN[1]]];
     for (const [py, sd] of [[4, 1], [68, 2]]) {
       // the pole: round, 4 rows, oak, carried on iron brackets every 64 (a strap down to a spike in the wall)
       for (let x2 = 0; x2 < S; x2++) for (let j = 0; j < 4; j++) P(im, x2, py + 1 + j, idx(WD, [3.6, 3, 2.4, 1.2][j]));
@@ -96,48 +96,43 @@ export const ITEMS = [
     }
     return settle(im);
   } },
-  // 9. oak bark stripped for the pits, stacked in a wall to dry: long slabs laid in close courses, each its own thickness, the ends
-  //    curling up off the slab below; most lie bark-out (grey, cracked into the oak's long plates), some face-up, showing the
-  //    orange-tan inner bark the tanners want; a few gaps where curls do not meet
-  { k: 'tn_tanbark_stack', title: 'Oak tanbark slabs stacked in close courses to dry', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, EA, 0.4), M = cellMap(S), info = [];
-    const hs = fit(S, (n, q) => 6 + Math.floor(q * 4), 11); let y = 0, k = 0;
-    hs.forEach((h, r) => { const ws = fit(S, (n, q) => 18 + Math.floor(q * 30), 300 + r); let x = -Math.floor(hash(r, 1, 5) * 16);
-      for (const w of ws) { const curlL = hash(k, 2, 5) < 0.45 ? 2 + Math.floor(hash(k, 7, 5) * 2) : 0, curlR = hash(k, 3, 5) < 0.45 ? 2 + Math.floor(hash(k, 8, 5) * 2) : 0, sg = 3 + Math.floor(hash(k, 4, 5) * 4);
-        for (let i = 0; i < w - 1; i++) { const lift0 = i < curlL ? curlL - i : (w - 2 - i) < curlR ? curlR - (w - 2 - i) : 0;
-          const top = (hash(Math.floor(i / sg), k, 6) < 0.25 ? 1 : 0) - lift0, bot = h - 1 - lift0;
-          for (let j = top; j < bot; j++) cset(M, x + i, y + j, k); }
-        info[k] = { x, y, w, h, face: hash(k, 9, 5) < 0.24, t: [0, -0.4, 0.3][Math.floor(hash(k, 10, 5) * 3)] }; k++; x += w; }
-      y += h; });
-    for (let y2 = 0; y2 < S; y2++) for (let x2 = 0; x2 < S; x2++) { const id = cid(M, x2, y2); if (id < 0) { P(im, x2, y2, idx(EA, cid(M, x2, y2 - 1) >= 0 ? 0 : 0.6)); continue; }
-      const s = info[id], up = cid(M, x2, y2 - 1) !== id, dn = cid(M, x2, y2 + 1) !== id, rt = cid(M, x2 + 1, y2) !== id, lf = cid(M, x2 - 1, y2) !== id;
-      if (s.face) { const gr = hash(Math.floor((x2 - s.x) / 5), y2, id) < 0.18; P(im, x2, y2, idx(WD, 3 + s.t + (up ? 1 : 0) - (dn ? 1.2 : 0) + (rt && !up ? 0.5 : 0) - (gr && !up ? 0.6 : 0))); continue; }
-      // bark-out: the oak's grey plates, split by long fissures that run along the slab and step across now and then
-      if (dn) { P(im, x2, y2, idx(WD, 2.6 + (rt ? 0.6 : 0))); continue; }                                                 // the edge of the inner bark under the plates
-      const lane = Math.floor((y2 - s.y + Math.floor((x2 - s.x) / 9) % 2) / 2), fis = hash(Math.floor((x2 - s.x + lane * 4) / 7), lane, id) < 0.3 && ((x2 - s.x + lane * 3) % 7) < 4;
-      P(im, x2, y2, fis && !up ? idx(BK, 1.6) : idx(hash(id, 11, 5) < 0.5 ? LM : BK, (hash(id, 11, 5) < 0.5 ? 0.6 : 3.4) + s.t + (up ? 0.9 : 0) + (rt && !up ? 0.5 : 0) - (lf && !up ? 0.4 : 0))); }
+  // 9. oak bark stripped for the pits, stacked to dry: long slabs laid in courses, each curled into a shallow trough as it dried, its
+  //    ends lifting; the outer bark grey and fissured lengthwise (breaks across it here and there), the cinnamon inner face showing
+  //    as a lip along the top and broad at the curled ends; dark gaps where the curls do not meet, no mortar anywhere
+  { k: 'tn_tanbark_stack', title: 'Oak tanbark slabs curled as they dried, stacked in courses', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, EA, 0.4);
+    let y0 = 0, r = 0; const hs = fit(S, (n, q) => 9 + Math.floor(q * 4), 71);
+    for (const ch of hs) { const ws = fit(S, (n, q) => 26 + Math.floor(q * 34), 72 + r); let x = -Math.floor(hash(r, 1, 73) * 20);
+      for (const w0 of ws) { const w = w0 - 1 - Math.floor(hash(x, r, 74) * 2), th = ch - 4, k = x * 31 + r, grey = hash(k, 1, 75) < 0.78;
+        for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, lift2 = Math.round(Math.pow(Math.abs(2 * u - 1), 3) * 3), top = y0 + 3 - lift2, east = i >= w - 2, west = i === 0;
+          for (let j = 0; j < th + lift2 - (lift2 > 1 ? 1 : 0); j++) { const y = top + j; let c;
+            const inner = j === 0 || (lift2 >= 2 && j === 1);
+            if (inner) c = idx(hash(k, 2, 75) < 0.5 ? WD : CU, (hash(k, 2, 75) < 0.5 ? 3.4 : 1.6) + (east ? 0.6 : 0) + (j === 0 && lift2 >= 2 ? 0.4 : 0));
+            else if (grey) { const fis = (j === 2 || j === th - 2) && hash((x + i) >> 2, j + k, 76) < 0.6; c = fis ? idx(BK, 1.2) : idx(j === th + lift2 - 2 ? BK : LM, j === th + lift2 - 2 ? 1.6 : 0.6 + (east ? 0.5 : west ? -0.4 : 0) + (hash((x + i) >> 3, j, k) < 0.2 ? -0.4 : 0)); }
+            else c = idx(BK, (j === th + lift2 - 2 ? 1.4 : 3) + (east ? 0.6 : 0) - ((j === 2 && hash((x + i) >> 2, k, 77) < 0.5) ? 1.2 : 0));
+            P(im, x + i, y, c); }
+          if (hash((x + i) >> 2, k, 78) < 0.08) for (let j = 1; j < th - 1; j++) P(im, x + i, top + j, idx(BK, 1));   // a break across the bark
+        }
+        x += w0; }
+      y0 += ch; r++; }
     return settle(im);
   } },
-  // 10. the Lantern Watch's house: a frame of stiles and rails painted oxblood (worn back to the wood at the arrises), and in every
-  //     panel the boards laid DIAGONALLY and tarred black, the slant turned panel by panel so the wall reads in chevrons; a dull
-  //     sheen where the tar ran thick; iron studs at every crossing and down the rails
-  { k: 'tn_watch_planking', title: 'Watch-house panels of diagonal tarred boards in an oxblood frame', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, IR, 1), F = 64, SW = 7, RH = 6;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const pi = Math.floor(x / F), pj = Math.floor(y / F), dir = (pi + pj) % 2 ? 1 : -1;
-      const u = (((x + dir * y) % 8) + 8) % 8, bd = ((((x + dir * y) >> 3) % 16) + 16) % 16, q = hash(bd, pi * 2 + pj, 3);
-      let t = 1.4 + (q < 0.3 ? -0.3 : q > 0.75 ? 0.3 : 0) + (u === 0 ? -0.9 : u === 1 ? 0.7 : 0);
-      P(im, x, y, idx(IR, t)); }
-    // the tar's sheen: short lit runs along a few boards, in clusters
-    for (let n = 0; n < 12; n++) { const x = Math.floor(hash(n, 1, 4) * S), y = Math.floor(hash(n, 2, 4) * S), dir = (Math.floor(x / F) + Math.floor(y / F)) % 2 ? 1 : -1, w = 3 + Math.floor(hash(n, 3, 4) * 4);
+  // 10. the Lantern Watch's house: a frame of stiles, a top rail and a mid-rail painted oxblood (worn to the wood at the arrises in
+  //     clusters); in the tall panels boards 6 wide laid diagonally and tarred black, the slant turned at the mid-rail, a dull sheen
+  //     where the tar ran thick; iron studs at the crossings and down the stiles
+  { k: 'tn_watch_planking', title: 'Watch-house: diagonal tarred boards in tall oxblood-framed panels', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, IR, 1), ST2 = [0, 60], SW = 7, RAILS = [[30, 7], [96, 6]];
+    const inRail = (y) => RAILS.some(([r0, h]) => y >= r0 && y < r0 + h), panelRow = (y) => (y >= 37 && y < 96 ? 0 : 1);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const dir = panelRow(y) ? -1 : 1, v = x + dir * y, u = ((v % 8) + 8) % 8, bd = (((v >> 3) % 16) + 16) % 16, q = hash(bd, panelRow(y), 3);
+      P(im, x, y, idx(IR, 1.3 + (q < 0.3 ? -0.3 : q > 0.75 ? 0.3 : 0) + (u === 0 ? -0.9 : u === 1 ? 0.8 : u === 2 ? 0.3 : 0))); }
+    for (let n = 0; n < 12; n++) { const x = Math.floor(hash(n, 1, 4) * S), y = Math.floor(hash(n, 2, 4) * S), dir = panelRow(y) ? -1 : 1, w = 3 + Math.floor(hash(n, 3, 4) * 4);
       for (let i = 0; i < w; i++) { P(im, x + i, y - dir * i, idx(IR, 2.6 + (i === 1 ? 0.6 : 0))); P(im, x + i + 1, y - dir * i, idx(IR, 2.2)); } }
-    // the frame: oxblood, the arrises worn to the wood in clusters, lit on the top and east edges
-    const paint = (x, y, edge, lit) => { const worn = edge && hash(x >> 1, y >> 1, 7) < 0.4; P(im, x, y, worn ? idx(WD, 1.4 + (lit ? 0.8 : 0)) : idx(CP, 0.8 + (lit ? 0.8 : 0) - (edge && !lit ? 0.5 : 0))); };
-    for (let k = 0; k < S / F; k++) { const px = k * F;
-      for (let y = 0; y < S; y++) { for (let i = 0; i < SW; i++) paint(px + i, y, i === 0 || i === SW - 1, i >= SW - 2); P(im, px - 1, y, idx(IR, 0.4)); P(im, px + SW, y, idx(IR, 0.2)); }
-      for (let x = 0; x < S; x++) { if ((x % F) < SW) continue; const ry = k * F; for (let j = 0; j < RH; j++) paint(x, ry + j, j === 0 || j === RH - 1, j === 0); P(im, x, ry + RH, idx(IR, 0.2)); P(im, x, ry - 1, idx(IR, 0.6)); } }
-    // iron studs: domed heads 3 x 3 at the crossings and along the rails
-    const dome = (x, y) => { P(im, x, y, idx(IR, 3)); P(im, x + 1, y, idx(IR, 4.2)); P(im, x + 2, y, idx(IR, 3)); P(im, x, y + 1, idx(IR, 2)); P(im, x + 1, y + 1, idx(IR, 3)); P(im, x + 2, y + 1, idx(IR, 3.6)); P(im, x, y + 2, idx(IR, 0.6)); P(im, x + 1, y + 2, idx(IR, 1.4)); P(im, x + 2, y + 2, idx(IR, 1.6)); };
-    for (let k = 0; k < S / F; k++) for (let k2 = 0; k2 < S / F; k2++) { dome(k * F + 2, k2 * F + 1); dome(k * F + 2, k2 * F + 32); for (let x = 20; x < F; x += 16) dome(k * F + x, k2 * F + 1); }
-    return settle(im);
+    const paint = (x, y, edge, lit) => { const worn = edge && hash(x >> 1, y >> 1, 7) < 0.35; P(im, x, y, worn ? idx(WD, 1.4 + (lit ? 0.8 : 0)) : lit ? CP[1] : edge ? CP[0] : (hash(x >> 2, y >> 3, 8) < 0.3 ? CP[0] : CP[1])); };
+    for (const [r0, h] of RAILS) for (let x = 0; x < S; x++) { for (let j = 0; j < h; j++) paint(x, r0 + j, j === 0 || j === h - 1, j === 0); P(im, x, r0 + h, idx(IR, 0.2)); P(im, x, r0 - 1, idx(IR, 0.6)); }
+    for (const px of ST2) for (let y = 0; y < S; y++) { for (let i = 0; i < SW; i++) paint(px + i, y, i === 0 || i === SW - 1, i === SW - 1); P(im, px - 1, y, idx(IR, 0.4)); P(im, px + SW, y, idx(IR, 0.2)); }
+    const dome = (x, y) => { P(im, x, y, idx(IR, 3)); P(im, x + 1, y, idx(IR, 4)); P(im, x, y + 1, idx(IR, 1.6)); P(im, x + 1, y + 1, idx(IR, 2.6)); };
+    for (const px of ST2) { for (const [r0, h] of RAILS) dome(px + 2, r0 + Math.floor(h / 2) - 1); for (let y = 20; y < S; y += 26) if (!inRail(y) && !inRail(y + 1)) dome(px + 2, y); }
+    for (const [r0, h] of RAILS) for (let x = 20; x < S; x += 28) if (x % 60 > 10) dome(x, r0 + Math.floor(h / 2) - 1);
+    return settle(im, 'x');
   } },
 ];

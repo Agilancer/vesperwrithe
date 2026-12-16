@@ -123,7 +123,7 @@ const frostBoulder = () => mk(42, 30, (img) => {
   // the ice wedge in the crack's mouth (pale, lit east), and rime crust along the tops in runs
   for (let y = 5; y < 14; y++) { const hw = Math.max(0, (14 - y) * 0.28); for (let x = Math.round(21.5 - hw); x <= Math.round(21.5 + hw); x++) img.px(x, y, IC[x > 21 ? 5 : y < 8 ? 4 : 3]); }
   for (const [x0, x1] of [[5, 9], [12, 18], [25, 30], [32, 35]]) for (let x = x0; x <= x1; x++) { let y = 0; while (y < 30 && !img.a(x, y)) y++; img.px(x, y, x % 4 === 1 ? IC[6] : IC[5]); if (x % 3 !== 0) img.px(x, y + 1, IC[4]); }
-  chips(img, 4, 18, 14, 10, 4, -1, 3); chips(img, 26, 18, 12, 10, 4, -1, 5); turf(img, 0, 30, 4, 2); turf(img, 38, 30, 4, 7);
+  chips(img, 4, 18, 14, 10, 4, -1, 3); chips(img, 26, 18, 12, 10, 4, -1, 5);
 });
 
 const cairn = () => mk(32, 58, (img) => {
@@ -143,24 +143,26 @@ const cairn = () => mk(32, 58, (img) => {
 });
 
 const prismTrough = () => mk(62, 22, (img) => {
-  slab(img, 8, 17, 9, 5, CYC, 2, { chip: 1, seed: 3 }); slab(img, 44, 17, 10, 5, CYC, 2, { chip: 1, seed: 4 });
-  // a six-sided basalt prism laid on a face and hollowed: the far rim, the dark hollow, a 2 px near rim (the top facet, lit),
-  // the front facet (mid), the lower facet (dark) tucked under, each arris crisp; the west end broken open
-  const top = (x) => (x > 8 ? 4 : [0, 10, 9, 9, 8, 8, 7, 6, 5][x]);              // the near wall's top, jagged down where it broke
-  for (let x = 1; x < 61; x++) { const e = x === 60 ? 1 : x === 1 ? -1 : 0, t0 = top(x);
-    img.px(x, 1, idx(BAS, 5 + e)); for (let y = 2; y < t0; y++) img.px(x, y, x < 9 && y >= 7 ? (y === 7 ? WT[2] : WT[1]) : x < 9 ? BAS[1] : BAS[0]);
-    for (let y = t0; y < 17; y++) { let t; const k = y - t0;
-      if (y <= 5) t = (y === 4 ? 6 : 5); else if (y < 11) t = y === 6 ? 4 : 3; else if (y === 11) t = 2; else t = y === 16 ? 0 : 1;
-      if (x < 9 && k === 0) t = 5; else if (x < 9 && k === 1 && t > 3) t = 3;
-      img.px(x, y, idx(BAS, t + e)); } }
-  // the far wall's inner face shows dark through the break; the water stands at the broken sill and leaks down the end to a dull puddle
-  for (let y = 2; y < 7; y++) img.px(2, y, BAS[1]); img.px(3, 7, WT[3]); img.px(4, 7, WT[3]);
-  for (let y = 10; y < 17; y++) img.px(1, y, y % 3 === 1 ? WT[3] : WT[2]); img.px(2, 11, WT[1]);
-  for (let i = 0; i < 9; i++) img.px(i, 21, i > 2 && i < 5 ? WT[3] : i < 1 || i > 6 ? WT[1] : WT[2]);
-  // a hairline crack through the front facet, chips, a frost spall off the east end of the rim
-  for (let y = 6; y < 12; y++) img.px(37 + (y > 8 ? 1 : 0), y, BAS[1]); img.px(38, 5, BAS[3]);
-  for (let x = 56; x < 59; x++) img.px(x, 4, BAS[4]); img.px(59, 4, BAS[5]);
-  chips(img, 14, 7, 44, 4, 4, -1, 12); chips(img, 12, 12, 46, 3, 3, -1, 13);
+  slab(img, 8, 16, 9, 6, CYC, 2, { chip: 1, seed: 3 }); slab(img, 42, 16, 10, 6, CYC, 2, { chip: 1, seed: 4 });
+  // a six-sided basalt prism laid on a face and hollowed, seen a little from above and from the east: the far rim, the dark hollow with
+  // its water low in it, a 2 px near rim (what is left of the top facet, lit), the upper front facet (mid), the lower facet (dark)
+  const L = [0, 7, 6, 5, 3, 3, 2, 2, 2, 1, 1, 1, 2, 2, 3, 3], R = [0, 57, 56, 55, 54, 53, 53, 53, 52, 52, 52, 52, 52, 53, 53, 54];
+  for (let y = 1; y < 16; y++) for (let x = L[y]; x < R[y]; x++) { let t;
+    if (y === 1) t = 5; else if (y === 2) t = 1; else if (y === 4) t = 6; else if (y === 5) t = 5; else if (y < 11) t = 3 + (y === 6 ? 1 : 0) - (H(x >> 2, y, 5) > 0.86 ? 1 : 0); else t = y === 15 ? 0 : 1 + (y === 11 || H(x >> 2, y, 6) > 0.9 ? 1 : 0);
+    if (x === L[y] && y > 3) t -= 1;
+    img.px(x, y, y === 3 ? (x % 13 === 6 && x > 8 && x < 48 ? WT[2] : WT[1]) : idx(BAS, t)); }
+  // the open east end, the six-sided section face-on and lit, the U of the hollow cut down into it, the water at its lip
+  const sh = new Shape(62, 22); sh.poly([[52, 11.5], [54, 4], [58, 1], [61, 5], [58.5, 13], [54, 16]], 1);
+  for (let y = 1; y < 16; y++) for (let x = 52; x < 61; x++) { if (sh.get(x, y) !== 1 || x < R[y]) continue; const east = sh.get(x + 1, y) !== 1, low = sh.get(x, y + 1) !== 1;
+    img.px(x, y, idx(BAS, (y < 10 ? 5 : 4) + (east && y < 5 ? 1 : 0) - (low || (east && y >= 5) ? 1 : 0))); }
+  for (const [x, y0, y1] of [[55, 4, 10], [56, 3, 10], [57, 2, 9]]) for (let y = y0; y < y1; y++) img.px(x, y, x === 55 ? BAS[1] : y < y0 + 2 ? BAS[0] : DP[1]);
+  img.px(56, 9, WT[2]); img.px(57, 8, WT[2]); img.px(55, 9, WT[1]);
+  // it leaks over the lip, down the end face, and drips to a dull puddle
+  for (let y = 10; y < 15; y++) img.px(56, y, y === 12 ? WT[3] : WT[2]); img.px(56, 17, WT[2]); img.px(56, 19, WT[1]);
+  for (let i = 0; i < 8; i++) img.px(53 + i, 21, i > 2 && i < 5 ? WT[3] : i < 1 || i > 6 ? WT[1] : WT[2]);
+  // a hairline crack through the front facet, chips
+  for (let y = 6; y < 12; y++) img.px(35 + (y > 8 ? 1 : 0), y, BAS[1]); img.px(36, 5, BAS[4]);
+  chips(img, 6, 7, 44, 3, 4, -1, 12); chips(img, 6, 12, 44, 2, 3, -1, 13);
 });
 
 export const ITEMS = [
@@ -171,5 +173,5 @@ export const ITEMS = [
   item('sf_scree_heap', 'A heap of flat, angular basalt shards at the angle of repose with a broken prism end in it', screeHeap),
   item('sf_frost_boulder', 'A basalt boulder split in two by frost, the ice wedge still in the crack and rime along its tops', frostBoulder),
   item('sf_cairn', 'A way-cairn of stacked basalt slabs and grey stones (39) with a stick and a blood-red rag streaming from its top (52)', cairn),
-  item('sf_prism_trough', 'A six-sided basalt prism laid on two chock stones and hollowed into a horse trough (17): lit rim, mid front facet, dark lower facet; its west end broken open, dull water leaking to a puddle', prismTrough),
+  item('sf_prism_trough', 'A six-sided basalt prism laid on two chock stones and hollowed into a horse trough (17): lit rim, mid front facet, dark lower facet; its east end open on the dark hollow, dull water leaking over the lip to a puddle', prismTrough),
 ];

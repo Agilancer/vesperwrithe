@@ -82,7 +82,7 @@ export function flush(T, x0, y0, x1, y1, o = {}) { const sz = o.sz ?? 8, sd = o.
 export function ashlar(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 9, bw = o.bw ?? 22, sd = o.seed ?? 4, ref = o.ref ?? y1, b = o.b ?? 1.6, R = o.R ?? Lm, ox = o.ox ?? x0;
   for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / ch), ry = d - row * ch, off = (row & 1) * Math.round(bw / 2) + Math.floor(hash(row, 3, sd) * 5);
     for (let x = x0; x < x1; x++) { if (o.mask && !o.mask(x, y)) continue; const s = x - ox + off + 4096, k = Math.floor(s / bw), lx = s - k * bw, hv = hash(k, row, sd); let t = b + (hv < 0.2 ? -0.5 : hv > 0.85 ? 0.4 : 0);
-      if (ry === ch - 1) t += (o.lit ?? 0.6); if (lx === bw - 1) t += 0.4; if (ry === 0 || lx === 0) t = b - 1.2; else if (hash(k, row, sd + 7) > 0.7 && lx > 3 && lx < 6 && ry < ch - 2) t -= 0.8; // a rain streak under the joint above
+      if (ry === ch - 1) t += (o.lit ?? 0.6); if (lx === bw - 1) t += 0.4; if (ry === 0 || lx === 0) t = b - 1.2; else if (o.streak && hash(k, row, sd + 7) > 0.8 && lx > 3 && lx < 6 && ry < ch - 2) t -= 0.8; // a rain streak under the joint above (only where a coping or sill drips: o.streak)
       T.px(x, y, at(R, t)); } } }
 // a lit dressed band (a string course, coping, sill, plinth): top row lit, a dark under-row; d px proud (its shadow drops onto the wall under it)
 export function band(T, x0, x1, y, h = 3, o = {}) { const R = o.R ?? Lm, b = o.b ?? 1.7; for (let j = 0; j < h; j++) for (let x = x0; x < x1; x++) T.px(x, y + j, at(R, j === 0 ? b + 1.2 : j === h - 1 ? b - 0.9 : b + (x >= x1 - 2 ? 0.5 : 0) + (hash(x >> 3, j, 77) > 0.85 ? -0.5 : 0)));
@@ -126,6 +126,32 @@ export function archTop(kind, cx, hw, ys, o = {}) { const rise = o.rise ?? (kind
   if (kind === 'round') return (x) => { const dx = Math.abs(x + 0.5 - cx); return Math.round(ys - Math.sqrt(Math.max(0, hw * hw - dx * dx)) * rise / hw); };
   if (kind === 'pointed') { const R = 2 * hw; return (x) => { const dx = Math.min(hw, Math.abs(x + 0.5 - cx)); return Math.round(ys - Math.sqrt(Math.max(0, R * R - (hw + dx) ** 2)) * (o.k ?? 1)); }; }
   return () => ys; }
+// an ARCH OF VOUSSOIRS (opaque, radial joints, long and short stones so the walling is cut round a stepped extrados, a keystone, a mortar joint outside it) on
+// IMPOSTS at the springing (ys). kind 'round' (rise o.rise: under hw it is segmental-looking) or 'pointed'; o.imp false for a relieving arch. Returns the intrados.
+export function voussoirs(T, cx, ys, hw, o = {}) { const kind = o.kind ?? 'round', vw = o.vw ?? 6, R = o.R ?? Lm, b = o.b ?? 1.3, k = o.k ?? 1;
+  const rise = o.rise ?? (kind === 'pointed' ? Math.round(0.866 * 2 * hw * k) : hw), ry = kind === 'pointed' ? k : rise / hw, tf = archTop(kind, cx, hw, ys, { rise, k });
+  const r0 = kind === 'pointed' ? 2 * hw : hw, span = kind === 'pointed' ? 2 * Math.PI / 3 : Math.PI, n = o.n ?? (2 * Math.round(span * (r0 + vw / 2) / 2 / (o.sw ?? 7)) + 1), L = span * (r0 + vw / 2);
+  const polar = (x, y) => { const dx = x + 0.5 - cx, dy = (ys - y - 0.5) / ry; if (kind === 'pointed') { const ax = hw + Math.abs(dx), r = Math.hypot(ax, dy), a = Math.atan2(dy, ax) / (Math.PI / 3); return [r, dx < 0 ? a * 0.5 : 1 - a * 0.5]; } return [Math.hypot(dx, dy), 1 - Math.atan2(dy, dx) / Math.PI]; };
+  const ext = (i) => (i === (n >> 1) ? 3 : (i & 1) ? 0 : 2), top = Math.floor(ys - (kind === 'pointed' ? Math.sqrt(Math.max(0, (r0 + vw + 4) ** 2 - hw * hw)) * k : (r0 + vw + 4) * ry)) - 1;
+  for (let y = top; y < ys; y++) for (let x = Math.floor(cx - hw - vw - 4); x < cx + hw + vw + 4; x++) { if (y >= tf(x) && Math.abs(x + 0.5 - cx) < hw) continue; const [r, t] = polar(x, y); if (r < r0 || t < 0 || t > 1) continue;
+    const i = Math.min(n - 1, Math.floor(t * n)), ro = r0 + vw + ext(i); if (r >= ro + 1) continue; if (r >= ro) { T.px(x, y, at(R, b - 1.3)); continue; } // the joint round the extrados
+    const jt = Math.abs(t * n - Math.round(t * n)) * L / n < 0.55 && Math.round(t * n) > 0 && Math.round(t * n) < n; let v = b + (hash(i, 3, o.seed ?? 5) - 0.5) * 0.7 + (i === (n >> 1) ? 0.3 : 0);
+    if (r >= ro - 1 && t > 0.3) v += 0.9; else if (r < r0 + 1) v = b - 0.8; T.px(x, y, jt ? at(R, b - 1.3) : at(R, v)); }
+  if (o.imp !== false) for (const s of [-1, 1]) { const xa = s < 0 ? Math.round(cx - hw - vw - 2) : Math.round(cx + hw), xb = s < 0 ? Math.round(cx - hw) : Math.round(cx + hw + vw + 2);
+    for (let j = 0; j < 4; j++) for (let x = xa; x < xb; x++) T.px(x, ys + j, at(R, j === 0 ? b + 1.2 : j === 3 ? b - 1.1 : b + 0.2 + (x === xb - 1 ? 0.5 : 0))); }
+  return tf; }
+// a FLAT GABLE END in one value (a pediment, a gablet, a cap): its right verge lit, its left verge a step up, a shadow line under it
+export function flatTri(T, x0, x1, yb, h, o = {}) { const R = o.R ?? Lm, b = o.b ?? 1.4, cx = (x0 + x1) / 2, hw = (x1 - x0) / 2;
+  for (let y = Math.floor(yb - h); y < yb; y++) { const e = (y + 0.5 - (yb - h)) / h * hw; for (let x = Math.round(cx - e); x < Math.round(cx + e); x++) T.px(x, y, at(R, x >= Math.round(cx + e) - 1 ? b + 1 : x === Math.round(cx - e) ? b + 0.5 : b)); }
+  if (o.under !== false) T.hline(Math.round(x0), Math.round(x1) - 1, yb, at(R, b - 1.2)); }
+// a DRUM in flint: the walling laid on the unrolled face and wrapped round (nodules and courses narrow toward both edges), its value banded across the width
+// (the shade side two steps down, a lit band on the moon side, the limb a step down again); o.bands: freestone courses at these heights above yb
+export function drumFlint(T, cx, yTop, yb, d, o = {}) { const r = d / 2, U = Math.round(Math.PI * r), tmp = new Cv(U, yb - yTop + 1);
+  flint(tmp, 0, 0, U, yb - yTop, { seed: o.seed ?? 3, ref: yb - yTop, ch: o.ch ?? 6, gal: o.gal });
+  for (const by of o.bands ?? []) band(tmp, 0, U, yb - yTop - by, 3, { b: 1.3 });
+  const x0 = Math.round(cx - r); for (let x = x0; x < x0 + d; x++) { const u = cl((x + 0.5 - cx) / r, -0.999, 0.999), s = Math.floor((Math.asin(u) / Math.PI + 0.5) * U), dd = u < -0.78 ? -2 : u < -0.3 ? -1 : u < 0.5 ? 0 : u < 0.86 ? 1 : 0;
+    for (let y = yTop; y < yb; y++) { const c = tmp.get(s, y - yTop); if (c >>> 24) T.px(x, y, lit(c, dd)); } }
+  return { x0, x1: x0 + d }; }
 // a doorway FRAME: the opening is w x h INSIDE freestone jambs (J wide, chamfered), head `kind`, a square label with label stops over a tudor head, voussoirs round a round one.
 // Records the opening in T.doors. o.lit: a dim warm interior.
 export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, kind = o.kind ?? 'tudor', J = o.J ?? 6, hw = w / 2, x0 = Math.round(cx - hw), x1 = x0 + w, top = yb - h;
@@ -136,9 +162,7 @@ export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72,
   if (kind === 'tudor' || kind === 'flat') { const hy = top - (o.head ?? 7); // the head stone carved with the arch, sunk spandrels
     for (let y = hy; y < ys; y++) for (let x = x0 - J; x < x1 + J; x++) { if (x >= x0 && x < x1 && y >= tf(x)) continue; const inSp = x >= x0 - 1 && x < x1 + 1 && y > hy + 1 && y < tf(x) - 1; let t = inSp ? b - 0.6 : b + 0.1; if (y === hy) t = b + 1.2; if (inSp && y === tf(x) - 2) t = b + 0.8; if (x >= x1 + J - 1) t += 0.6; T.px(x, y, at(R, t)); }
     if (o.label !== false) { const ly = hy - 3; for (let x = x0 - J - 3; x < x1 + J + 3; x++) { T.px(x, ly, at(R, b + 1.5)); T.px(x, ly + 1, at(R, b + 0.4)); T.px(x, ly + 2, at(R, b - 0.9)); } for (const sx of [x0 - J - 3, x1 + J]) for (let y = ly; y < ly + 9; y++) for (let i = 0; i < 3; i++) T.px(sx + i, y, at(R, (i === 2 ? b + 0.6 : b) + (y === ly + 8 ? -1 : 0))); } }
-  else if (kind === 'round' || kind === 'pointed') { const vw = o.vw ?? 6, vtf = archTop(kind, cx, hw + vw, ys, { rise: kind === 'round' ? hw + vw : Math.round(rise * (hw + vw) / hw) }), n = o.vn ?? 11;
-    for (let y = vtf(cx) - 1; y < ys; y++) for (let x = x0 - vw; x < x1 + vw; x++) { if (y < vtf(x) || (x >= x0 && x < x1 && y >= tf(x))) continue; const ang = Math.atan2(ys - y, x + 0.5 - cx), seg = Math.floor((ang / Math.PI) * n), jt = Math.abs((ang / Math.PI) * n - Math.round((ang / Math.PI) * n)) < 0.06;
-      T.px(x, y, jt ? at(R, b - 1.2) : at(R, b + (y === vtf(x) ? 1.1 : 0) + (seg & 1 ? 0.3 : -0.1) + (x > cx + hw ? 0.4 : 0))); } }
+  else if (kind === 'round' || kind === 'pointed') voussoirs(T, cx, ys, hw, { kind, rise, vw: o.vw ?? 6, R, b, n: o.vn, k: kind === 'pointed' ? rise / (0.866 * 2 * hw) : 1 });
   darkIn(T, x0, top, x1, yb, tf, { lit: o.lit });
   return { x0, x1, top, tf }; }
 // a lancet (or a pair under one label): pointed head, chamfered freestone surround (3), hood mould, diamond-leaded dark glass (or a dim warm pane), sill
@@ -167,7 +191,7 @@ export function buttress(T, cx, yTop, yb, o = {}) { const w = o.w ?? 14, x0 = Ma
   for (let y = yTop + 3; y < yb; y++) for (let k = 1; k <= 3; k++) { const c = T.get(x0 - k, y); if (c >>> 24) T.px(x0 - k, y, lit(c, k === 3 && (y & 1) ? 0 : -1)); } // its shadow on the wall to the left: it stands out toward us
   ashlar(T, x0, yTop, x1, yb, { ch: 8, bw: w, b, seed: o.seed ?? cx, ox: x0 + (o.ox ?? 3), lit: 0.4 }); for (let y = yTop; y < yb; y++) { T.px(x0, y, at(Lm, b - 0.8)); T.px(x1 - 1, y, at(Lm, b + 0.9)); }
   for (let k = 1; k <= n; k++) { const y = Math.round(yb - (yb - yTop) * k / (n + 1)); for (let j = 0; j < 5; j++) for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, y + j, j === 4 ? Dp[1] : at(Lm, j === 0 ? b + 1.5 : b + 1 - j * 0.3 + (x >= x1 - 1 ? 0.5 : 0))); }
-  T.poly([[x0 - 1, yTop + 3], [x1 + 1, yTop + 3], [x1 + 1, yTop], [cx + 1, yTop - 3 - w * 0.6], [x0 - 1, yTop]], (x, y) => at(Lm, x > cx ? b + 1 : b + 0.3)); T.hline(x0 - 1, x1, yTop + 3, Dp[1]); }
+  T.rect(x0 - 1, yTop, w + 2, 3, (x, y) => at(Lm, y === yTop ? b + 1.2 : b + 0.3 + (x === x1 ? 0.6 : 0))); flatTri(T, x0 - 1, x1 + 1, yTop, Math.round(3 + w * 0.6), { b: b + 0.3, under: false }); T.hline(x0 - 1, x1, yTop + 3, Dp[1]); }
 // a bell hung side-on: crown, shoulder, waist, flared sound-bow and lip, canons on top; bronze lit on the right, verdigris weeping from the shoulder
 export function bell(T, cx, y0, h = 12, o = {}) { const w = Math.round(h * (o.wr ?? 0.95)), R = o.R ?? Bz, b = o.b ?? 2.2;
   const prof = (t) => t < 0.12 ? 0.42 : t < 0.55 ? 0.45 + (t - 0.12) * 0.12 : t < 0.8 ? 0.5 + (t - 0.55) * 0.75 : 0.69 + (t - 0.8) * 1.55;
@@ -178,7 +202,7 @@ export function bell(T, cx, y0, h = 12, o = {}) { const w = Math.round(h * (o.wr
 // a bell-cote: a small double-pitched freestone frame on a gable apex, an arched opening with the bell hung on its headstock; returns its top
 export function bellcote(T, cx, yb, o = {}) { const w = o.w ?? 22, h = o.h ?? 28, x0 = Math.round(cx - w / 2), x1 = x0 + w, ow = o.ow ?? 12, top = yb - h;
   ashlar(T, x0, top + 6, x1, yb, { ch: 6, bw: 9, b: 1.6, seed: 31 }); const ys = yb - 8 - (o.oh ?? 12), tf = archTop('round', cx, ow / 2, ys);
-  T.poly([[x0 - 2, top + 7], [cx, top - 4], [x1 + 2, top + 7]], (x, y) => at(Lm, x > cx ? 2.3 : 1.6)); T.hline(x0 - 2, x1 + 1, top + 7, Lm[0]);
+  flatTri(T, x0 - 2, x1 + 2, top + 7, 11, { b: 1.6 });
   darkIn(T, Math.round(cx - ow / 2), ys - ow / 2 - 1, Math.round(cx + ow / 2), yb - 6, tf); T.rect(Math.round(cx - ow / 2) - 1, ys - 1, ow + 2, 2, at(Wd, 1)); bell(T, cx, ys + 2, o.bh ?? 9);
   T.rect(x0 - 1, yb - 6, w + 2, 2, Lm[2]); T.rect(Math.round(cx) - 1, top - 11, 2, 7, Ir[2]); T.rect(Math.round(cx) - 3, top - 9, 6, 2, Ir[2]); T.px(Math.round(cx), top - 11, Ir[3]); return top - 11; }
 // a tall square chimney (the Ashwardens' pyre stacks): flint shaft with brick quoins, freestone bands, a corbelled brick cap, soot darkening upward; returns its mouth y
@@ -190,9 +214,9 @@ export function chimney(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w 
 // a plume of pale pyre smoke (ash with a violet cast, NOT the Cinder's coal smoke): puffs that swell and lean with the wind, lit on their upper right, haze dither at the edge
 export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? 0.5, r0 = o.r0 ?? 3, r1 = o.r1 ?? 12, sd = o.seed ?? 1, R = o.R ?? As, b = o.b ?? 1.8, pts = [], M = new Map(), key = (a, c) => a * 4099 + c;
   for (let d = 0; d < h;) { const t = d / h, r = r0 + (r1 - r0) * Math.pow(t, 0.8); pts.push([x + d * dr * (0.3 + t * 1.4) + Math.sin(d * 0.07 + sd) * 2 * t, y - d * (1 - t * 0.35), r * (0.65 + 0.7 * hash(pts.length, 1, sd)), t]); d += Math.max(2, r * 0.7); }
-  // the plume as ONE billowing body: the union of its puffs, each pixel keeping its youngest t; thinned to haze dither as it ages
+  // the plume as ONE billowing body: the union of its puffs, each pixel keeping its youngest t; darker and torn as it ages
   for (const [px, py, r, t] of pts) for (let yy = Math.floor(py - r); yy <= py + r; yy++) for (let xx = Math.floor(px - r); xx <= px + r; xx++) { const u = (xx + 0.5 - px) / r, v = (yy + 0.5 - py) / r; if (u * u + v * v > 1) continue; const k = key(xx, yy), cur = M.get(k); if (cur === undefined || t < cur) M.set(k, t); }
-  const In = (a, c) => { const t = M.get(key(a, c)); return t !== undefined && t * 0.9 <= 0.62 + (bayer(a, c) - 0.5) * 0.55; };
+  const In = (a, c) => { const t = M.get(key(a, c)); return t !== undefined && t <= 0.72 + (vnoise(a / 5, c / 4, sd) - 0.5) * 0.4; }; // it thins out in a ragged edge, never a dither
   for (const [k, t] of M) { const xx = Math.floor(k / 4099), yy = k - xx * 4099; if (!In(xx, yy)) continue; const crest = !In(xx + 1, yy - 2) || !In(xx + 2, yy - 1), under = !In(xx - 1, yy + 2);
     T.px(xx, yy, at(R, b - t * 0.9 + (crest ? 1 : under ? -0.6 : 0))); } }
 
@@ -273,14 +297,22 @@ export function obelisk(T, cx, yb, h, o = {}) { const R = o.R ?? Lm, b = o.b ?? 
 export function ashHeap(T, cx, yb, w, h, o = {}) { const sd = o.seed ?? cx, b = o.b ?? 2; for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { const u = (x + 0.5 - cx) / (w / 2), top = yb - Math.round(h * Math.pow(Math.max(0, 1 - Math.abs(u) ** 1.6), 0.8) * (0.9 + 0.1 * hash(x >> 2, 1, sd)));
     for (let y = top; y < yb; y++) { const d = y - top; let c = at(As, b + (d === 0 ? 1 : 0) + (u > 0.15 && d < 3 ? 0.5 : u < -0.5 ? -0.6 : 0) - (d > h * 0.6 ? 0.6 : 0)); if (hash(x >> 1, y >> 1, sd + 3) > 0.88 && d > 1) c = Dp[1]; T.px(x, y, c); } } }
 // a Watch lantern: an iron-framed square lantern, a pyramid hood with a ring; dim warm glass (or dark)
-export function lantern(T, cx, y, o = {}) { const lt = o.lit !== false; T.rect(cx - 1, y - 3, 3, 1, Ir[2]); T.poly([[cx - 4, y + 2], [cx + 4, y + 2], [cx, y - 2]], (x) => at(Ir, x > cx ? 2.6 : 1.6));
+export function lantern(T, cx, y, o = {}) { const lt = o.lit !== false; T.rect(cx - 1, y - 3, 3, 1, Ir[2]); flatTri(T, cx - 4, cx + 5, y + 2, 4, { R: Ir, b: 1.8, under: false });
   for (let j = 0; j < 7; j++) for (let i = -3; i <= 3; i++) T.px(cx + i, y + 2 + j, i === -3 || i === 3 || j === 0 || j === 6 ? at(Ir, i === 3 ? 2.5 : 1.4) : lt ? at(Wd, j > 3 ? 4 : 3) : at(St, 1.2 + (i > 0 ? 0.6 : 0))); T.rect(cx - 2, y + 9, 5, 1, Ir[1]); if (lt && T.flames) T.flames.push([cx, y + 5]); }
 // spear-topped iron railings round a plot: bars `pitch` apart, top and bottom rails, finials
 export function railing(T, x0, x1, yb, h = 22, o = {}) { const p = o.pitch ?? 4; for (let x = x0; x < x1; x += p) { T.vline(x, yb - h, yb - 1, Ir[1]); T.px(x, yb - h - 1, Ir[2]); T.px(x, yb - h - 2, Ir[3]); }
   for (const yy of [yb - h + 3, yb - 4]) { T.hline(x0 - 1, x1 - p + 1, yy, Ir[2]); T.hline(x0 - 1, x1 - p + 1, yy + 1, Ir[0]); } }
 
 // ---- an object: paint on a canvas, crop to its bounds, add the tinted outline, pad to at least 100 x 100 (the foot stays bottom centre) ---------------------------
-export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); if (o.rim !== false) rim(T, 0, 0, W, H); const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, OL);
+// THE NIGHT GRADE of a background object: it stands behind the play, so its brightest tenth stays under Straker's lit parts (luma ~90). Each colour goes to the master
+// colour nearest a compressed value (darks kept, mids and lights pulled down) and nearest its own hue; embers keep their warmth. One table, the same for every piece.
+const LUMA = (c) => 0.299 * (c & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * ((c >> 16) & 255);
+const NSET = [...new Set([Dp, St, Lm, Ea, Gr, Lf, Bk, Wd, Ir, Sk, Mi, Hl, Bz, Vg, Bn, Dt, As, Ru, Gb].flat())], NL = new Map();
+export function night(c) { if (!(c >>> 24)) return c; const w = WH.get(c); if (w && (w[0] === Fl || w[0] === Cp)) return c; let r = NL.get(c); if (r !== undefined) return r;
+  const l = LUMA(c), tl = l < 44 ? l : 44 + (l - 44) * 0.42, cr = (c & 255) - l, cb = ((c >> 16) & 255) - l; let bd = 1e9; r = c;
+  for (const q of NSET) { const ql = LUMA(q), dd = 3 * (ql - tl) ** 2 + ((q & 255) - ql - cr * 0.8) ** 2 + (((q >> 16) & 255) - ql - cb * 0.8) ** 2; if (dd < bd) { bd = dd; r = q; } }
+  NL.set(c, r); return r; }
+export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); if (o.rim !== false) rim(T, 0, 0, W, H); if (o.night !== false) for (let i = 0; i < T.d.length; i++) T.d[i] = night(T.d[i]); const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, OL);
   let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
   if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
   return f.length ? { img: out, flames: f } : out; }
@@ -338,10 +370,9 @@ export function pyreHouse(T, x0, yb, o = {}) { const w = o.w ?? 230, h = o.h ?? 
 // a grave-robbers' WATCH TOWER: a small ROUND flint tower (shaded as a drum), a doorway 72 x 42, a string course, an upper window looking over the rows (a dim Watch light),
 // a conical stone-slate cap with a finial
 export function watchTower(T, cx, yb, o = {}) { const d = o.d ?? 70, h = o.h ?? 150, sd = o.seed ?? 51, x0 = Math.round(cx - d / 2), x1 = x0 + d, top = yb - h;
-  flint(T, x0, top, x1, yb, { seed: sd, ref: yb, ch: 6 }); for (let x = x0; x < x1; x++) { const u = (x + 0.5 - cx) / (d / 2), dd = u < -0.35 ? -1 : u > 0.62 ? 1 : 0, d2 = u < -0.75 ? -1 : 0; if (dd || d2) for (let y = top; y < yb; y++) T.px(x, y, lit(T.get(x, y), dd + d2)); }
-  band(T, x0 - 2, x1 + 2, yb - 96, 3, { b: 1.4 }); band(T, x0 - 3, x1 + 3, top, 4, { b: 1.5 });
+  drumFlint(T, cx, top, yb, d, { seed: sd, ch: 6, bands: [96, h - 4, h - 1] });
   doorway(T, cx, yb, { kind: o.dk ?? 'tudor', label: o.label ?? true }); sqWin(T, cx + (o.wx ?? 0), yb - 136 + 30, 22, 26, { lit: o.lit ?? true, dim: true });
-  const ch = o.cap ?? 44; for (let y = top - ch; y < top; y++) { const q = (y - (top - ch)) / ch, hw = (d / 2 + 4) * q; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const u = (x + 0.5 - cx) / Math.max(1, hw), row = Math.floor((top - y) / 5), lip = (top - y) % 5 === 0; T.px(x, y, at(SL, lip ? 1.2 : 2.6 + (u > 0.45 ? 0.8 : u < -0.6 ? -0.6 : 0) + (hash(Math.floor((x - cx + 400) / (6 - Math.min(3, row >> 1))), row, sd) > 0.8 ? 0.5 : 0))); } }
+  const ch = o.cap ?? 44; for (let y = top - ch; y < top; y++) { const q = (y - (top - ch)) / ch, hw = (d / 2 + 4) * q; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const u = (x + 0.5 - cx) / Math.max(1, hw), row = Math.floor((top - y) / 5), lip = (top - y) % 5 === 0; T.px(x, y, at(SL, lip ? 1.2 : 2.6 + (u < -0.78 ? -1.6 : u < -0.3 ? -0.8 : u < 0.5 ? 0 : u < 0.86 ? 0.8 : 0) + (hash(Math.floor((x - cx + 400) / (6 - Math.min(3, row >> 1))), row, sd) > 0.8 ? 0.5 : 0))); } }
   T.rect(Math.round(cx) - 1, top - ch - 8, 3, 9, Lm[1]); T.rect(Math.round(cx) - 2, top - ch - 10, 5, 3, Lm[2]);
   return { x0, x1, top }; }
 
@@ -385,12 +416,12 @@ export function mausoleum(T, cx, yb, o = {}) { const kind = o.kind ?? 'temple', 
   for (let k = 0; k < 7; k++) { const sx = x0 + 6 + Math.floor(hash(k, 1, sd) * (w - 12)), len = 14 + Math.floor(hash(k, 2, sd) * 30); for (let j = 0; j < len; j++) for (let i = 0; i < 2; i++) { const c = T.get(sx + i, top + 2 + j); if (c >>> 24 && WH.get(c)?.[0] === Lm) T.px(sx + i, top + 2 + j, lit(c, j < len * 0.6 ? -1 : (j & 1) ? -1 : 0)); } } // black weather streaks from the cornice
   if (kind === 'temple') { const rx0 = Math.round(cx - dw / 2 - 24), rx1 = Math.round(cx + dw / 2 + 24); shade(T, rx0, top + 6, rx1, wy0, -1); for (let y = top + 6; y < wy0; y++) for (let k = 0; k < 3; k++) T.px(rx1 - 1 - k, y, lit(T.get(rx1 - 1 - k, y), k === 0 ? -1 : 0)); // the porch recess between the antae, in shadow
     for (const s of [-1, 1]) { const ccx = cx + s * (dw / 2 + 14); for (let y = top + 6; y < wy0 - 4; y++) for (let x = Math.round(ccx - 5); x < ccx + 5; x++) { const u = (x + 0.5 - ccx) / 5; T.px(x, y, at(Lm, 1.6 + u * 1.1 + ((x - Math.round(ccx - 5)) % 3 === 0 ? -0.4 : 0))); } ashlar(T, Math.round(ccx - 7), wy0 - 4, Math.round(ccx + 7), wy0, { ch: 4, bw: 14, b: 1.6 }); ashlar(T, Math.round(ccx - 7), top + 3, Math.round(ccx + 7), top + 7, { ch: 4, bw: 14, b: 1.8 }); }
-    band(T, x0 - 4, x1 + 4, top - 2, 5, { b: 1.6 }); T.poly([[x0 - 6, top - 2], [cx, top - 30], [x1 + 6, top - 2]], (x, y) => at(Lm, y >= top - 5 ? 0.6 : x > cx ? 1.8 : 1.4)); T.poly([[x0 + 6, top - 5], [cx, top - 24], [x1 - 6, top - 5]], (x, y) => at(Lm, 0.9 + (x > cx ? 0.4 : 0)));
+    band(T, x0 - 4, x1 + 4, top - 2, 5, { b: 1.6 }); flatTri(T, x0 - 6, x1 + 6, top - 2, 28, { b: 1.5 }); T.hline(x0 - 6, x1 + 5, top - 3, Lm[0]); flatTri(T, x0 + 6, x1 - 6, top - 5, 19, { b: 0.9, under: false }); // the pediment: a raking cornice round a sunk tympanum, one value
     for (const [ax, ay] of [[x0 - 4, top - 2], [cx, top - 30], [x1 + 4, top - 2]]) { T.rect(Math.round(ax) - 3, ay - 7, 6, 7, at(Lm, 1.6)); T.rect(Math.round(ax) - 2, ay - 11, 4, 4, at(Lm, 2)); T.px(Math.round(ax) + 1, ay - 11, Lm[3]); }
     urn(T, cx, top - 12, 1); }
   else if (kind === 'dome') { band(T, x0 - 4, x1 + 4, top - 4, 4, { b: 1.6 }); const dr = w / 2 - 6, dcy = top - 4; for (let y = dcy - dr; y < dcy; y++) for (let x = Math.floor(cx - dr); x < cx + dr; x++) { const u = (x + 0.5 - cx) / dr, v = (dcy - y) / dr; if (u * u + v * v > 1) continue; const rib = Math.abs(Math.asin(cl(u, -1, 1)) * 5 / Math.PI * 2 % 1) < 0.12; T.px(x, y, at(SL, 2.7 + u * 1.2 - v * 0.3 + (rib ? -1 : 0) + ((dcy - y) % 6 === 0 ? -0.6 : 0))); }
     T.rect(Math.round(cx) - 3, dcy - dr - 8, 6, 8, Lm[1]); T.rect(Math.round(cx) - 4, dcy - dr - 3, 8, 2, Lm[2]); bell(T, cx, dcy - dr - 18, 9); }
-  else if (kind === 'pyramid') { band(T, x0 - 4, x1 + 4, top - 4, 4, { b: 1.6 }); const ph = Math.round(w * 0.7); for (let y = top - 4 - ph; y < top - 4; y++) { const q = (y - (top - 4 - ph)) / ph, hw = (w / 2 + 2) * q; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const lip = (top - 4 - y) % 7 === 0; T.px(x, y, at(Lm, lip ? 0.6 : 1.4 + (x > cx ? 0.5 : 0) + (x > cx + hw - 2 ? 0.6 : 0))); } } }
+  else if (kind === 'pyramid') { band(T, x0 - 4, x1 + 4, top - 4, 4, { b: 1.6 }); const ph = Math.round(w * 0.7); for (let y = top - 4 - ph; y < top - 4; y++) { const q = (y - (top - 4 - ph)) / ph, hw = (w / 2 + 2) * q; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const lip = (top - 4 - y) % 7 === 0; T.px(x, y, at(Lm, lip ? 0.6 : 1.4 + (x >= cx + hw - 1 ? 1 : 0))); } } }
   else { band(T, x0 - 2, x1 + 2, top - 3, 3, { b: 1.7 }); for (let j = 0; j < 8; j++) { const ex = Math.round(j * j * 0.18); for (let x = x0 + bat - 2 - ex; x < x1 - bat + 2 + ex; x++) T.px(x, top - 4 - j, at(Lm, j === 7 ? 2.6 : 1.2 + j * 0.12 + (x >= x1 - bat + ex ? 0.5 : 0))); } T.rect(Math.round(cx) - 10, top - 8, 20, 3, Lm[1]); }
   // the bronze door frame: architrave, its lit right side, a lettered bronze tablet over it; the opening dark
   const ox0 = Math.round(cx - dw / 2), ox1 = ox0 + dw, oy = wy0 - dh; for (let y = oy - 5; y < wy0; y++) for (let x = ox0 - 5; x < ox1 + 5; x++) { if (x >= ox0 && x < ox1 && y >= oy) continue; const e = x < ox0 ? x - ox0 + 5 : x >= ox1 ? ox1 + 4 - x : y - oy + 5; T.px(x, y, (e === 2 || e === 3) && hash(x >> 1, y >> 2, 7) > 0.72 ? at(Vg, 1 + (x >= ox1 ? 1 : 0)) : at(Bz, 1.4 + (e === 0 ? -1 : e === 1 ? 1.2 : e === 4 ? -0.6 : 0.3) + (x >= ox1 ? 0.5 : 0))); }
@@ -442,7 +473,7 @@ export function bellTower(T, cx, yb, o = {}) { const w = o.w ?? 78, h = o.h ?? 2
   for (let a = 0; a < 44; a++) { const t = a / 44 * Math.PI * 2; T.px(Math.round(cx + 7 + Math.cos(t) * 7), Math.round(bys + 15 + Math.sin(t) * 7), at(Wd, Math.cos(t) - Math.sin(t) > 0 ? 2 : 1)); } bell(T, cx, bys + 18, 16); T.rect(Math.round(cx - bo / 2) - 4, bys + bh, bo + 8, 3, Lm[2]);
   flush(T, x0 - 2, top - 14, x1 + 2, top, { sz: 7, ref: top }); for (let x = x0 + 4; x < x1 - 8; x += 14) T.rect(x, top - 14, 7, 7, 0); band(T, x0 - 3, x1 + 3, top - 2, 3, { b: 1.5 });
   for (let x = x0 - 2; x < x1 + 2; x++) if (!T.a(x, top - 15) && T.a(x, top - 14)) T.px(x, top - 14, Lm[2]);
-  for (const px of [x0 - 2, x1 - 5]) { T.rect(px, top - 30, 7, 16, (x, y) => at(Lm, 1.4 + (x === px + 6 ? 0.8 : 0))); T.poly([[px - 1, top - 30], [px + 8, top - 30], [px + 3.5, top - 44]], (x) => at(Lm, x > px + 3 ? 2.2 : 1.5)); }
+  for (const px of [x0 - 2, x1 - 5]) { T.rect(px, top - 30, 7, 16, (x, y) => at(Lm, 1.4 + (x === px + 6 ? 0.8 : 0))); flatTri(T, px - 1, px + 8, top - 30, 14, { b: 1.5, under: false }); }
   return { top }; }
 // the CHARNEL HOUSE end-on: a bone-hole UNDERCROFT half in the ground (its grated lights at the foot, its doorway 72 x 42), a chapel over it lit by a two-light window under
 // a label, angle buttresses, a flushwork band between the storeys, a cross on the gable; a lean-to on the moon side

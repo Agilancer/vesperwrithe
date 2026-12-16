@@ -1,36 +1,23 @@
 // The Bone Yards scenery: CEILING pieces, hung from the top row (roster in _scenery_w.mjs). Kit: _scenery_kit2.mjs.
-// The Watch's pierced lantern, the lych bell on its beam, the sexton's lowering webs, rue and rosemary drying, a funeral pall, a yew bough out of the
+// The Watch's lantern on a chain, the lych bell on its beam, the sexton's lowering webs, rue and rosemary drying, a funeral pall, a yew bough out of the
 // canopy, the Ashwardens' fire-pot. Every hung thing hangs from an eye, a hook or a bolted strap at the top row.
 import { mk, item, over, Shape, render, block, bar, bolt, rustRun, rustSpot, ring, link, chain, ceilEye, hook, nail, path, rope, twine, pole, board, letters,
   yew, shade, step, folds, H, idx, cl, OL, FS, ST, DP, LM, CR, EA, GR, LF, WD, BK, I, CP, CQ, BZ, FL, LS, CL, MO, VG, HL, BN, DT, RU, FB, RG, RB, HR, SR, RT, HP } from './_scenery_kit2.mjs';
+import { watchLantern as lanternBody } from './_large_kit.mjs';
 const turned = (img, cx, prof, R, b, o = {}) => { const sh = new Shape(img.w, img.h); sh.turn(cx, prof, 1); render(img, sh, { 1: { R, b, mode: 'cyl', hi: o.hi ?? 1, lo: o.lo ?? 1 } }); };
 // a small ceiling plate with a forged hook under it at x (opening right), returns the y of the hook's bowl
 const ceilHook = (img, x) => { block(img, x - 3, 0, 7, 2, I, 2, { hi: 1 }); bolt(img, x - 2, 0, I, 3); hook(img, x, 2, 2); return 7; };
 
 // ------------------------------------------------------------ sc_watch_lantern
-// a ceiling eye and a chain; the Watch's madder rag knotted on the lantern's ring; a pierced-iron drum lantern: finial, conical roof with vent slots,
-// a rim, the drum pierced in staggered slits that let the light out, a horn door glowing round the flame, a dished base and a drip knob
+// a ceiling eye and a chain; the Watch's madder rag knotted on the lantern's ring; the lantern is the Watch's one design (watchLantern in
+// _large_kit.mjs): a tall iron lantern with horn panes, a pierced cone cap, a ring and a drip pan
 const watchLanternHung = () => mk(24, 74, (img) => { const cx = 12;
-  ceilEye(img, cx); chain(img, cx, 10, 38, { s: 6 });
-  ring(img, cx, 40.5, 1, 2.4, I, 3);
-  for (let j = 0; j < 2; j++) { img.px(cx - 1, 43 + j, I[2]); img.px(cx, 43 + j, I[4]); }
-  for (let j = 0; j < 7; j++) { const hw = 1.5 + j * 0.95; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); img.px(x, 45 + j, idx(I, 2 + (u > 0.62 ? 1 : u < 0.25 ? -1 : 0) + (j === 0 ? 1 : 0))); } }
-  for (const x of [cx - 4, cx - 1, cx + 2]) { img.px(x, 49, LS[4]); img.px(x, 50, LS[3]); }
-  for (let x = cx - 8; x < cx + 8; x++) { img.px(x, 52, I[x > cx + 3 ? 4 : 3]); img.px(x, 53, I[1]); }
-  // the drum: rounded across, pierced; the slits glow brighter toward the flame and are lost at the turned-away edges
-  for (let y = 54; y <= 66; y++) for (let x = cx - 7; x < cx + 7; x++) { const u = (x + 0.5 - (cx - 7)) / 14; img.px(x, y, idx(I, 2 + (u > 0.72 ? 1 : u > 0.88 ? 2 : u < 0.18 ? -1 : 0))); }
-  for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) { const x = cx - 6 + k * 3 + (r % 2 ? 1 : 0), y = 55 + r * 3; if (x < cx - 6 || x > cx + 5) continue; const near = Math.abs(x + 0.5 - cx) < 4; img.px(x, y, near ? LS[5] : LS[3]); img.px(x, y + 1, near ? LS[4] : LS[2]); }
-  // the horn door, its frame and hinge strap, the flame
-  for (let y = 56; y <= 64; y++) for (let x = cx - 3; x <= cx + 2; x++) { const edge = x === cx - 3 || x === cx + 2 || y === 56 || y === 64; img.px(x, y, edge ? I[1] : Math.abs(x + 0.5 - cx) < 1.6 && y > 58 && y < 63 ? LS[6] : LS[5]); }
-  img.px(cx - 1, 60, FL[3]); img.px(cx, 60, FL[4]); img.px(cx - 1, 61, FL[2]); img.px(cx, 61, FL[3]); img.px(cx, 59, FL[4]);
-  for (let y = 57; y <= 63; y++) img.px(cx - 4, y, I[3]);
-  // base, dish and knob
-  for (let x = cx - 8; x < cx + 8; x++) { img.px(x, 67, I[x > cx + 3 ? 4 : 3]); img.px(x, 68, I[1]); }
-  for (let x = cx - 5; x < cx + 5; x++) img.px(x, 69, x > cx + 1 ? I[3] : I[2]); for (let x = cx - 1; x < cx + 1; x++) { img.px(x, 70, I[x >= cx ? 3 : 2]); img.px(x, 71, I[2]); }
-  // the Watch's rag on the ring: a knot and two ends lying down the roof
-  block(img, cx + 1, 40, 3, 3, CQ, 2, { hi: 1 }); rope(img, [[cx + 3, 43], [cx + 4.5, 46], [cx + 5.5, 49]], { w: 2, R: CQ, b: 2, lay: 99 }); rope(img, [[cx + 2, 43], [cx + 2.5, 45.5]], { w: 2, R: CQ, b: 1, lay: 99 });
-  rustSpot(img, cx - 6, 63);
-  return [[cx, 60]]; });
+  ceilEye(img, cx); chain(img, cx, 10, 43, { s: 6 });
+  // the lantern: the Watch's one design (the LARGE kit's), on the chain by its ring, its flame where the old one burned
+  const fl = lanternBody(img, cx, 42);
+  // the Watch's rag on the ring: a knot and two ends lying down the cap
+  block(img, cx + 1, 43, 3, 3, CQ, 2, { hi: 1 }); rope(img, [[cx + 3, 46], [cx + 4.5, 49], [cx + 5.5, 52]], { w: 2, R: CQ, b: 2, lay: 99 }); rope(img, [[cx + 2, 46], [cx + 2.5, 48.5]], { w: 2, R: CQ, b: 1, lay: 99 });
+  return [fl]; });
 
 // ------------------------------------------------------------ sc_bell_beam
 // a short oak bell-beam strapped up to the vault with two iron stirrups; two hangers to plummer blocks; an oak headstock turning in them; a cast bronze
@@ -167,7 +154,7 @@ const emberPot = () => mk(30, 68, (img) => { const cx = 14;
   return [[cx, 48]]; });
 
 export const ITEMS = [
-  item('sc_watch_lantern', 'The Lantern Watch\'s hung lantern: a pierced-iron drum lantern with a conical roof on a chain from a ceiling eye, light through its slits, a horn door glowing round the flame, the Watch\'s madder rag on its ring (flames)', 'ceil', watchLanternHung),
+  item('sc_watch_lantern', 'The Lantern Watch\'s hung lantern: its tall horn-paned iron lantern with a pierced cone cap on a chain from a ceiling eye, the horn glowing round the flame, the Watch\'s madder rag on its ring (flames)', 'ceil', watchLanternHung),
   item('sc_bell_beam', 'A lych bell on its beam: an oak bell-beam strapped to the vault, hangers and bearings, an oak headstock, a cast bronze bell with an inscription band and verdigris, the clapper, a lever and the bell rope to a whipped tail', 'ceil', bellBeam),
   item('sc_lowering_webs', 'The sexton\'s lowering webs on an S-hook from a ceiling eye: canvas webs folded in a hank of long loops with their oak toggles, a coil of lowering rope in front, clay dried on the bights', 'ceil', loweringWebs),
   item('sc_herb_bunches', 'Rue and rosemary drying: a lath slung on two cords from ceiling hooks, four bunches hung head down by twine, each tapering to one tail: silver-green rosemary, blue-green rue with dry yellow heads', 'ceil', herbBunches),

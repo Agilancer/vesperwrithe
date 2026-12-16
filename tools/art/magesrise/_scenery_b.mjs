@@ -1,6 +1,6 @@
 // Mages' Rise floor scenery B: crystal of the Rise, and what the Chain Duke has sealed (roster in _scenery_a.mjs).
 //  sf_crystal_outcrop sf_crystal_sledge sf_geode_half sf_ward_cage sf_chained_coffer sf_orb_stand sf_lamp_pillar sf_cracked_bell
-import { mk, item, Shape, render, box, cyl, flat, block, stoneSh, streaks, footGrime, glyph, etch, nail, prism, rock, limb, strap, post, timber, turned,
+import { mk, item, shifted, Shape, render, box, cyl, flat, block, stoneSh, streaks, footGrime, glyph, etch, nail, prism, rock, limb, strap, post, timber, turned,
   chain, padlock, idx, cylTone, up, dn, H, cl, lerp, PL, ST, DP, IR, BZ, GV, GL, IC, WD, BK, EA, GR, LF, MS, VB, OC, ROY, CRV, CRB, OAK, SLT, RB, RG, RK, VG } from './_scenery_kit.mjs';
 
 // ---------------------------------------------------------------- 9 crystal breaking out of rock
@@ -8,8 +8,8 @@ const crystalOutcrop = () => mk(52, 42, (img) => {
   // the boss of Rise rock, split down its east shoulder; the crystal breaks out of the split and the flanks, it does not sit on top
   prism(img, 29, 30, -Math.PI / 2 + 0.38, 25, 8, CRV, 3, { veil: true, seed: 3, tip: 7 });
   prism(img, 36, 31, -Math.PI / 2 + 0.9, 13, 5, CRB, 2, { seed: 4 });
-  rock(img, 2, 41, 30, 27, RK, 3, { cs: 7, seed: 5, prof: (u) => Math.pow(Math.sin(Math.min(1, u * 1.05) * Math.PI * 0.62 + 0.25), 1.2) });
-  rock(img, 27, 41, 22, 15, RK, 2, { cs: 6, seed: 8, prof: (u) => Math.pow(Math.sin(u * Math.PI), 0.8) * (u < 0.5 ? 1 : 0.9) });
+  rock(img, 2, 41, 30, 27, RK, 3, { cs: 11, seed: 5, prof: (u) => Math.pow(Math.sin(Math.min(1, u * 1.05) * Math.PI * 0.62 + 0.25), 1.2) });
+  rock(img, 27, 41, 22, 15, RK, 2, { cs: 9, seed: 8, prof: (u) => Math.pow(Math.sin(u * Math.PI), 0.8) * (u < 0.5 ? 1 : 0.9) });
   // the split: a dark wedge down the boss with crystal teeth in it
   for (let y = 16; y < 34; y++) { const x = Math.round(25 + (y - 16) * 0.28); img.px(x, y, DP[0]); img.px(x + 1, y, DP[1]); }
   prism(img, 25.5, 26, -Math.PI / 2 + 0.15, 9, 4, CRV, 3, { seed: 7 });
@@ -20,20 +20,27 @@ const crystalOutcrop = () => mk(52, 42, (img) => {
   footGrime(img, 3, 48, 41, 2, 3, 0.4);
 });
 
-// ---------------------------------------------------------------- 10 quarried spar on a sledge
-const crystalSledge = () => mk(72, 26, (img) => {
+// ---------------------------------------------------------------- 10 quarried spars on a sledge
+// a hewn block of the outcrop with its crystal still on it, lashed on an oak sledge to be hauled down the Rise
+const crystalSledge = () => mk(72, 36, (im) => { const img = shifted(im, 10);
+  void 0;
   // the oak runner, its nose curled up to the east with the hauling eye; three bearers across it
   timber(img, 3, 21, 54, 4, OAK, 3, { seed: 3 });
   for (let k = 0; k < 7; k++) { const x = 57 + k, y = 21 - Math.round(k * k * 0.18); for (let j = 0; j < 4; j++) img.px(x, y + j, idx(OAK, 3 + (j === 0 ? 2 : j === 3 ? -1 : 0) + (k > 4 ? 1 : 0))); }
   for (const [dx, dy] of [[0, 0], [1, 0], [-1, 1], [2, 1], [-1, 2], [2, 2], [0, 3], [1, 3]]) img.px(62 + dx, 11 + dy, IR[dx > 0 ? 4 : 2]);
-  for (const x of [10, 30, 48]) timber(img, x, 17, 6, 4, OAK, 2, { vert: true, seed: x });
-  // the spar: zoned like the Rise's crystal (ice-blue at the root, violet toward the point), a lump of its host rock still on the root
-  prism(img, 8, 10.5, -0.06, 48, 11, CRB, 3, { free: true, tip: 9, veil: true, seed: 11 });
-  for (let y = 0; y < 26; y++) for (let x = 26; x < 60; x++) { const c = img.get(x, y), i = CRB.indexOf(c); if (i > 0 && H((x + 3 * y) >> 3, 1, 4) < (x - 26) / 22) img.px(x, y, idx(CRV, i + 1)); }
-  for (let y = 0; y < 26; y++) for (let x = 6; x < 58; x++) { const c = img.get(x, y); if (CRB.includes(c) || CRV.includes(c)) { if (((x - y * 3) % 13 + 13) % 13 === 0 && x > 14 && x < 50) img.px(x, y, dn(c, 1)); } }   // growth lines across it
-  rock(img, 3, 18, 11, 14, RK, 3, { cs: 4, seed: 12, prof: (u) => 0.6 + 0.4 * Math.sin(u * Math.PI) });
-  // two lashings round it to the bearers; the hauling rope from the eye, run down and coiled
-  for (const x of [17, 37]) { for (let y = 3; y < 20; y++) { if (!img.a(x, y) && y < 17) continue; img.px(x, y, RB[(y + x) % 3 === 0 ? 1 : 2]); img.px(x + 1, y, RB[(y + x) % 3 === 0 ? 2 : 3]); } }
+  for (const x of [9, 29, 47]) timber(img, x, 18, 6, 3, OAK, 2, { vert: false, seed: x });
+  // the cargo: a block of the Rise's rock hewn square by the quarrymen (punch-marks in rows), a druse of crystal still growing from its top
+  prism(img, 19, 9, -Math.PI / 2 - 0.5, 10, 5, CRV, 3, { seed: 1 });
+  prism(img, 27, 9, -Math.PI / 2 - 0.08, 16, 7, CRV, 3, { veil: true, seed: 2, tip: 6 });
+  prism(img, 35, 9, -Math.PI / 2 + 0.42, 12, 6, CRB, 3, { seed: 3 });
+  prism(img, 42, 10, -Math.PI / 2 + 0.95, 8, 5, CRB, 2, { seed: 4 });
+  prism(img, 13, 10, -Math.PI / 2 - 1.0, 6, 4, CRV, 2, { seed: 5 });
+  block(img, 8, 9, 40, 9, RK, 3, { seed: 6 });
+  for (let x = 9; x < 47; x++) { const top = 9 + (H(x >> 2, 1, 8) > 0.6 ? 1 : 0); if (top > 9) img.px(x, 9, 0); }        // its top left rough where the druse was
+  for (let y = 11; y < 17; y += 3) for (let x = 10 + (y % 5); x < 46; x += 5 + ((x + y) % 3)) if (H(x, y, 3) > 0.3) { img.px(x, y, RK[1]); img.px(x + 1, y + 1, RK[1]); img.px(x + 1, y, RK[4]); }   // punch-marks, in rows
+  for (let y = 0; y < 26; y++) for (let x = 22; x < 34; x++) if (img.get(x, y) === GV[2] && H(x >> 1, y >> 2, 6) > 0.5) img.px(x, y, GV[3]);
+  // two lashings round the stack to the bearers, the hauling rope from the eye run down and coiled
+  for (const x of [15, 39]) { for (let y = 9; y < 21; y++) { if (!img.a(x, y) && y < 18) continue; img.px(x, y, RB[(y + x) % 3 === 0 ? 1 : 2]); img.px(x + 1, y, RB[(y + x) % 3 === 0 ? 2 : 3]); } img.px(x - 1, 9, RB[2]); img.px(x + 2, 9, RB[3]); }
   for (let k = 0; k <= 8; k++) { const x = 64 + Math.round(k * 0.5), y = 13 + k; img.px(x, y, RB[2]); img.px(x + 1, y, RB[3]); }
   for (let r = 0; r < 3; r++) for (let x = 61 + r; x < 71 - r; x++) { const y = 24 - r; img.px(x, y, RB[1 + ((x + r) % 3 === 0 ? 0 : 1) + (r === 2 ? 1 : 0)]); }
 });
@@ -51,7 +58,7 @@ const geodeHalf = () => mk(38, 36, (img) => {
     else if (d > Hd + 3.2) { const band = Math.floor((d - Hd - 3.2) * 1.4 + Math.sin(a * 4) * 0.5) % 3; c = [PL[3], IC[2], PL[4]][(band + 3) % 3]; }   // agate bands, wavy
     else if (d > Hd + 2) c = GV[1];
     else if (d > Hd - 4.5 || d > 3) { const v = cell(x + 50, y + 50), wall = -l; let t = 2 + (v.k > 0.66 ? 1 : v.k < 0.25 ? -1 : 0) + (wall > 0.3 ? 1 : wall < -0.4 ? -1 : 0); if (v.d2 - v.d1 < 0.5) t -= 1; c = idx(CRV, t + 1); }
-    else c = DP[1];
+    else c = idx(CRV, 1 + (H(x >> 1, y >> 1, 4) > 0.6 ? 1 : 0));
     img.px(x, y, c); }
   // a few crystal points standing proud on the lit lower wall
   for (const [x, y, a] of [[13, 21, -0.9], [16, 24, -1.3], [21, 24, -1.9], [12, 17, -0.3]]) prism(img, x, y, a, 3, 2, CRV, 4, { free: true, tip: 1 });
@@ -63,84 +70,85 @@ const geodeHalf = () => mk(38, 36, (img) => {
 
 // ---------------------------------------------------------------- 12 crystal in a ward-cage
 const wardCage = () => mk(32, 46, (img) => {
-  // the crystal, grown up through the paving (heaved flags at its foot)
-  prism(img, 15, 39, -Math.PI / 2 - 0.12, 26, 7, CRV, 3, { veil: true, seed: 9, tip: 6 });
-  prism(img, 11, 39, -Math.PI / 2 - 0.6, 13, 5, CRV, 2, { seed: 3 });
-  prism(img, 20, 39, -Math.PI / 2 + 0.5, 15, 5, CRB, 2, { seed: 4 });
-  // the stone collar it is set in
+  // the crystal, grown up through the paving
+  prism(img, 15, 40, -Math.PI / 2 - 0.1, 28, 9, CRV, 3, { veil: true, seed: 9, tip: 7 });
+  prism(img, 9.5, 40, -Math.PI / 2 - 0.55, 15, 6, CRV, 2, { seed: 3 });
+  prism(img, 21, 40, -Math.PI / 2 + 0.45, 17, 6, CRB, 2, { seed: 4 });
+  for (let y = 16; y < 34; y++) for (let x = 12; x < 19; x++) if (img.get(x, y) === GV[2] && H(x >> 1, y >> 2, 5) > 0.5) img.px(x, y, GV[3]);
+  // the stone collar it is set in, a kerb ring seen side-on
   block(img, 2, 39, 28, 7, PL, 3, { seed: 7 });
-  for (let x = 4; x < 28; x++) img.px(x, 39, x % 7 === 3 ? PL[2] : PL[5]);
-  // the cage: a riveted iron cap plate with a lifting ring, seven bars, two hoops; a door in the middle bars with its hinges and hasp
-  block(img, 3, 9, 26, 3, IR, 3, { hi: 1, bevel: false });
-  for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [-1, 1], [3, 1], [-1, 2], [3, 2]]) img.px(15 + dx, 5 + dy, IR[dx > 1 ? 4 : 2]); img.px(16, 8, IR[3]);
-  for (const x of [4, 8, 12, 16, 20, 24, 27]) { for (let y = 12; y < 39; y++) { img.px(x, y, IR[2]); img.px(x + 1, y, IR[4]); } img.px(x, 12, IR[1]); }
-  for (const y of [21, 33]) for (let x = 3; x < 29; x++) img.px(x, y, IR[x > 22 ? 4 : 3]), img.px(x, y + 1, IR[1]);
-  for (const x of [5, 15, 25]) { img.px(x, 10, IR[5]); }
-  // the door frame (a heavier bar each side of the door) and the Duke's padlock through its hasp
-  for (let y = 13; y < 38; y++) { img.px(11, y, IR[1]); img.px(19, y, IR[3]); }
-  padlock(img, 17, 22, 6, 6);
+  for (let x = 3; x < 29; x++) img.px(x, 41, x % 9 === 4 ? PL[2] : PL[4]);
+  // the cage: a heavy riveted iron cap with a squat finial, five bars leaded into the collar, two hoops; the door hasp padlocked
+  block(img, 3, 8, 26, 3, IR, 3, { hi: 1, bevel: false });
+  for (let j = 0; j < 4; j++) for (let x = 15 - (3 - j); x <= 16 + (3 - j); x++) img.px(x, 7 - j, IR[x > 15 ? 4 : 2]);
+  for (const x of [5, 15, 25]) img.px(x, 9, IR[5]);
+  for (const x of [4, 10, 20, 26]) { for (let y = 11; y < 40; y++) { img.px(x, y, IR[2]); img.px(x + 1, y, IR[4]); } img.px(x, 11, IR[1]); img.px(x + 1, 11, IR[1]); }
+  for (const y of [22, 33]) for (let x = 3; x < 29; x++) { img.px(x, y, IR[x > 22 ? 4 : 3]); img.px(x, y + 1, IR[1]); }
+  for (let y = 12; y < 39; y++) { img.px(15, y, IR[2]); img.px(16, y, IR[3]); }                    // the door's meeting bar
+  padlock(img, 17, 23, 6, 6);
   footGrime(img, 3, 28, 45, 2, 5, 0.4);
 });
 
 // ---------------------------------------------------------------- 13 sealed ward-coffer
-const chainedCoffer = () => mk(36, 40, (img) => {
-  const x0 = 6, w = 24, yb = 34, yt = 18;
-  // feet, footing rail, the iron-bound oak body seen end-on, its gable
-  for (const x of [x0 + 1, x0 + w - 4]) block(img, x, 36, 3, 4, BZ, 2, { hi: 1, bevel: false });
+const chainedCoffer = () => mk(38, 36, (img) => {
+  const x0 = 4, w = 30, yb = 31, yt = 15;
+  // feet, footing rail, the iron-bound slate-dark body seen end-on under a low gable with brass bargeboards
+  for (const x of [x0 + 1, x0 + w - 4]) block(img, x, 33, 3, 3, BZ, 2, { hi: 1, bevel: false });
   block(img, x0 - 1, yb, w + 2, 2, PL, 3, { hi: 1, bevel: false });
   timber(img, x0, yt, w, yb - yt, SLT, 2, { vert: true, seed: 5, run: 4 });
-  const gab = new Shape(36, 40); gab.poly([[x0 - 1.5, yt + 0.5], [x0 + w / 2, 3.5], [x0 + w + 1.5, yt + 0.5]], 1); gab.poly([[x0 + 2, yt], [x0 + w / 2, 7], [x0 + w - 2, yt]], 2);
-  render(img, gab, { 1: { R: BZ, b: 3, mode: 'flat', tone: (x, y) => (x > x0 + w / 2 ? 1 : 0) }, 2: { R: SLT, b: 2, mode: 'flat', tone: (x, y) => (y === yt - 1 ? -1 : 0) } });
-  for (let k = 0; k < 6; k++) { img.px(x0 + w / 2 + k * 2, 4 + k * 2, BZ[6]); img.px(x0 + w / 2 + k * 2 + 1, 5 + k * 2, BZ[5]); }
-  // brass corner straps and studs, a glyph roundel in the gable
-  for (const x of [x0, x0 + w - 2]) for (let y = yt; y < yb; y++) { img.px(x, y, BZ[x === x0 ? 2 : 4]); img.px(x + 1, y, BZ[x === x0 ? 3 : 5]); }
-  for (const y of [yt + 2, yt + 13]) for (const x of [x0 + 4, x0 + w - 6]) nail(img, x, y, 2);
-  for (let y = 9; y < 17; y++) for (let x = x0 + 8; x < x0 + 16; x++) { const d = Math.hypot(x + 0.5 - (x0 + 12), y + 0.5 - 13); if (d < 4) img.px(x, y, d > 3 ? BZ[(x > x0 + 12) ? 4 : 2] : BZ[3]); }
-  glyph(img, x0 + 10, 11, 0, 1, { cols: [0, 1, 3, 4], rows: [0, 1, 2, 3, 4] });
-  // the Duke's chain: twice round the body, crossed at the front, padlocked at the east side
-  chain(img, [[x0 - 1, yt + 4], [x0 + w + 1, yt + 4]], OC, 2);
+  const gab = new Shape(38, 36); gab.poly([[x0 - 1.5, yt + 0.5], [x0 + w / 2, 5.5], [x0 + w + 1.5, yt + 0.5]], 1); gab.poly([[x0, yt], [x0 + w / 2, 7], [x0 + w, yt]], 2);
+  render(img, gab, { 1: { R: BZ, b: 2, mode: 'flat', tone: (x, y) => (x > x0 + w / 2 ? 2 : 0) }, 2: { R: SLT, b: 2, mode: 'flat', tone: (x, y) => (y === yt - 1 ? -1 : 0) } });
+  for (let k = 0; k < 7; k++) img.px(x0 + w / 2 + k * 2 + 1, 6 + k, BZ[5]);
+  block(img, x0 - 1, yt, w + 2, 2, BZ, 2, { hi: 1, bevel: false });                                  // the lid's brass lip
+  // brass corner straps and studs, a brass glyph roundel in the gable
+  for (const x of [x0, x0 + w - 2]) for (let y = yt + 2; y < yb; y++) { img.px(x, y, BZ[x === x0 ? 1 : 3]); img.px(x + 1, y, BZ[x === x0 ? 2 : 4]); }
+  for (const y of [yt + 3, yt + 13]) for (const x of [x0 + 4, x0 + w - 6]) nail(img, x, y, 2);
+  for (let y = 8; y < 15; y++) for (let x = x0 + 11; x < x0 + 19; x++) { const d = Math.hypot(x + 0.5 - (x0 + 15), y + 0.5 - 11.5); if (d < 3.4) img.px(x, y, d > 2.4 ? BZ[(x >= x0 + 15) ? 4 : 2] : BZ[2]); }
+  img.px(x0 + 14, 11, GV[3]); img.px(x0 + 15, 11, GV[2]); img.px(x0 + 14, 12, GV[2]);
+  // the Duke's chain: twice round the body, padlocked where the turns meet on the east
+  chain(img, [[x0 - 1, yt + 5], [x0 + w + 1, yt + 5]], OC, 2);
   chain(img, [[x0 - 1, yt + 11], [x0 + w + 1, yt + 11]], OC, 2, { phase: 1 });
-  chain(img, [[x0 + 3, yt + 1], [x0 + w - 3, yb - 1]], OC, 1, { phase: 1 });
-  padlock(img, x0 + w - 1, yt + 6, 6, 6);
+  padlock(img, x0 + w - 4, yt + 6, 6, 6);
 });
 
 // ---------------------------------------------------------------- 14 ward-orb on a stand
 const orbStand = () => mk(22, 48, (img) => {
   const cx = 11;
-  // three splayed iron toes, a turned stem with knops, a brass cup
-  for (const [x1, s] of [[2, -1], [20, 1]]) limb(img, cx, 40, x1, 47, 2, 2, IR, 3);
+  // three splayed iron toes, a turned stem with knops, a dull brass cup
+  for (const [x1] of [[2], [20]]) limb(img, cx, 40, x1, 47, 2, 2, IR, 3);
   strap(img, cx - 1, 41, 2, 7, IR, 3);
   turned(img, cx, [[17, 1], [18, 1.5], [19, 2.5], [20, 1.2], [26, 1.2], [27, 2.5], [28, 1.2], [36, 1.2], [37, 2.2], [38, 3], [40, 3], [41, 1.5]], IR, 3);
-  turned(img, cx, [[14, 4], [15, 4.5], [16, 3.5], [17, 2]], BZ, 3);
-  // the orb: dark at the rim, the moon's glint upper right, the light gathered inside on its lower west; a step of violet at its heart
+  turned(img, cx, [[14, 4], [15, 4.5], [16, 3.5], [17, 2]], BZ, 2);
+  // the orb: dark at its rim, the moon's glint on its upper right; inside, the light it gathers lies on its lower west, and that is where
+  // the ward's violet shows (a crescent, a step's lift, never a pupil)
   const ocx = 11, ocy = 8.5, r = 6.2;
   for (let y = 0; y < 16; y++) for (let x = 3; x < 20; x++) { const dx = x + 0.5 - ocx, dy = y + 0.5 - ocy, d = Math.hypot(dx, dy); if (d >= r) continue; const u = dx / r, v = dy / r;
-    let c = IC[2]; if (d > r - 1.2) c = IC[1]; else if (u < -0.1 && v > 0.15 && d > r - 3) c = IC[3]; else if (d < 2.2) c = GV[2];
-    if (u > 0.2 && v < -0.25 && d > r - 2.6 && d < r - 1.1) c = IC[5];
+    let c = IC[2]; if (d > r - 1.2) c = IC[1]; else if (u - v < -0.55 && d > r - 3.2) c = GV[2]; else if (u - v < -0.25 && d > r - 3.6) c = IC[3];
+    if (u > 0.15 && v < -0.2 && d > r - 2.6 && d < r - 1.1) c = IC[5];
     img.px(x, y, c); }
-  img.px(10, 8, GV[3]); img.px(11, 8, GV[3]);
   // four brass claws up round the orb (two at the sides, one before it)
-  for (const [x0, x1] of [[cx - 4, cx - 6], [cx + 3, cx + 5]]) limb(img, x0, 15, x1, 7, 1.6, 1.2, BZ, 3);
-  limb(img, cx, 15, cx, 11, 1.8, 1.4, BZ, 4);
+  for (const [x0, x1] of [[cx - 4, cx - 6], [cx + 3, cx + 5]]) limb(img, x0, 15, x1, 8, 1.6, 1.2, BZ, 2);
+  limb(img, cx, 15, cx, 12, 1.8, 1.4, BZ, 3);
 });
 
 // ---------------------------------------------------------------- 15 ward-lamp pillar (unlit)
 const lampPillar = () => mk(24, 86, (img) => {
   const cx = 12;
   block(img, 4, 79, 16, 7, PL, 2, { seed: 4 }); block(img, 6, 75, 12, 4, PL, 3, { hi: 1, bevel: false });
-  // the shaft: banded ablaq drums, the rings at the joints
-  for (let y = 30, c = 0; y < 75; y += 9, c++) { const R = c % 2 ? VB : PL, b = c % 2 ? 2 : 3; for (let j = 0; j < 9 && y + j < 75; j++) for (let i = 0; i < 8; i++) img.px(8 + i, y + j, idx(R, b + cylTone((i + 0.5) / 8) + (j === 0 ? 1 : 0))); }
+  // the shaft: tall pale drums with thin violet-black rings of the ablaq between them
+  for (let y = 30, c = 0; y < 75; c++) { const dark = c % 2 === 1, hh = dark ? 3 : 12, R = dark ? VB : PL, b = dark ? 2 : 3; for (let j = 0; j < hh && y + j < 75; j++) for (let i = 0; i < 8; i++) img.px(8 + i, y + j, idx(R, b + cylTone((i + 0.5) / 8) + (j === 0 ? 1 : 0))); y += hh; }
   block(img, 6, 27, 12, 3, PL, 3, { hi: 1, bevel: false });                                        // the capital
-  // the lamp-head: a pierced stone box, two ring piercings on its face showing the crystal lit within
-  block(img, 4, 12, 16, 15, PL, 3, { seed: 6 });
-  for (const [ox, oy] of [[8, 17], [16, 17]]) for (let y = oy - 4; y < oy + 5; y++) for (let x = ox - 4; x < ox + 4; x++) { const d = Math.hypot(x + 0.5 - ox, y + 0.5 - oy - 0.5); if (d < 3) img.px(x, y, d < 1.6 ? GV[3] : GV[2]); else if (d < 3.8 && y < oy) img.px(x, y, PL[2]); }
-  for (let y = 20; y < 25; y++) for (let x = 10; x < 14; x++) img.px(x, y, y === 20 ? PL[2] : GV[1]);   // a slot under them
-  glyph(img, 10, 21, 2, 1, { rows: [0, 2, 4, 6], cols: [0, 1, 3, 4] });
-  // the slate cap with its knop
-  const cap = new Shape(24, 86); cap.poly([[2.5, 12.5], [cx, 3.5], [21.5, 12.5]], 1); render(img, cap, { 1: { R: SLT, b: 3, mode: 'flat', tone: (x, y) => (x >= cx ? 1 : 0) + ((y - 4) % 3 === 2 ? -1 : 0) } });
+  // the lamp-head: a stone box with ONE pointed lancet through it; in it, the crystal that holds the ward-light; knotwork carved either side
+  block(img, 4, 11, 16, 16, PL, 3, { seed: 6 });
+  for (let y = 13; y < 25; y++) for (let x = 9; x < 15; x++) { const ax = Math.abs(x + 0.5 - cx); if (y < 16 && ax > (y - 12) * 1.1) continue; const edge = ax > 2.2 || y === 24;
+    img.px(x, y, edge ? (x < cx ? PL[1] : GV[1]) : (y > 20 ? GV[2] : y > 16 ? (x >= cx ? GV[3] : GV[2]) : GV[1])); }
+  prism(img, 12, 24, -Math.PI / 2 + 0.1, 8, 3, CRV, 3, { free: true, tip: 2 });
+  for (const ox of [6, 16]) for (let y = 14; y < 24; y++) { const k = (y - 14) % 4; if (k === 0 || k === 2) { img.px(ox, y, PL[2]); img.px(ox + 1, y, PL[4]); } else img.px(ox + (k === 1 ? 1 : 0), y, PL[2]); }
+  // the slate cap with a brass knop
+  const cap = new Shape(24, 86); cap.poly([[2.5, 11.5], [cx, 3.5], [21.5, 11.5]], 1); render(img, cap, { 1: { R: SLT, b: 3, mode: 'flat', tone: (x, y) => (x >= cx ? 1 : 0) + ((y - 4) % 3 === 2 ? -1 : 0) } });
   for (let k = 0; k < 4; k++) { img.px(cx + k * 2, 4 + k * 2, SLT[5]); img.px(cx + k * 2 + 1, 5 + k * 2, SLT[5]); }
-  for (const [dx, dy, t] of [[-1, 1, 2], [0, 1, 4], [-1, 2, 3], [0, 2, 3]]) img.px(cx + dx, dy, BZ[t]);
-  streaks(img, 5, 18, 13, 10, 0.3, 4, PL);
+  for (const [dx, dy, t] of [[-1, 1, 2], [0, 1, 4], [-1, 2, 2], [0, 2, 3]]) img.px(cx + dx, dy, BZ[t]);
+  streaks(img, 5, 18, 12, 10, 0.3, 4, PL);
 });
 
 // ---------------------------------------------------------------- 16 cracked ward-bell on chocks
@@ -148,14 +156,15 @@ const crackedBell = () => mk(46, 36, (img) => {
   const cx = 18;
   // two oak chocks; the bell stood mouth-down on them
   for (const x of [3, 26]) timber(img, x, 31, 7, 5, OAK, 3, { seed: x });
-  const sh = turned(img, cx, [[3, 3], [4, 7], [6, 9], [8, 10], [14, 10.5], [20, 11.5], [24, 13], [27, 15], [29, 16], [31, 16]], BZ, 3);
+  const sh = turned(img, cx, [[3, 3], [4, 7], [6, 9], [8, 10], [14, 10.5], [20, 11.5], [24, 13], [27, 15], [29, 16], [31, 16]], BZ, 2);
   // the crown's canon (its hanging loop)
   for (const [dx, dy, t] of [[-2, 0, 3], [-1, 0, 4], [0, 0, 4], [1, 0, 5], [-3, 1, 2], [2, 1, 5], [-3, 2, 2], [2, 2, 4]]) img.px(cx + dx, 1 + dy, BZ[t]);
   // its age: verdigris down the waist in runs, the glyph band raised at the shoulder, the sound-bow's lip
-  for (let x = cx - 9; x < cx + 9; x++) { img.px(x, 8, BZ[x > cx + 2 ? 5 : 4]); img.px(x, 13, BZ[x > cx + 2 ? 4 : 2]); }
+  for (let x = cx - 9; x < cx + 9; x++) { img.px(x, 8, BZ[x > cx + 2 ? 4 : 3]); img.px(x, 13, BZ[x > cx + 2 ? 3 : 1]); }
   for (let k = 0; k < 4; k++) glyph(img, cx - 9 + k * 5, 9, [0, 3, 5, 2][k], 0, { rows: [0, 2, 3, 4], cols: [0, 1, 3, 4] });
-  for (const [x, len] of [[cx - 8, 8], [cx - 5, 5], [cx + 1, 6], [cx + 6, 9], [cx - 2, 4]]) for (let j = 0; j < len; j++) { const y = 14 + j; if (!img.a(x, y)) continue; img.px(x, y, VG[j < 2 ? 2 : 1]); if (j < len - 2) img.px(x + 1, y, VG[1]); }
-  for (let x = cx - 15; x < cx + 16; x++) { if (img.a(x, 28)) img.px(x, 28, BZ[x > cx + 4 ? 5 : 4]); }
+  // verdigris in patches where rain sat: under the band and in the hollow of the waist, on the shaded west most of all
+  for (let y = 14; y < 28; y++) for (let x = cx - 15; x < cx + 15; x++) { if (!img.a(x, y)) continue; const u = (x - cx) / 14, p = H(x >> 1, y >> 1, 21); if (p < 0.32 - u * 0.3 - (y - 14) * 0.02 && (y < 17 || p < 0.14)) img.px(x, y, VG[p < 0.1 ? 0 : 1]); }
+  for (let x = cx - 15; x < cx + 16; x++) { if (img.a(x, 28)) img.px(x, 28, BZ[x > cx + 4 ? 4 : 3]); }
   // the crack: up from the lip, jagged, its east edge lit
   for (const [x, y] of [[cx + 5, 30], [cx + 5, 29], [cx + 4, 28], [cx + 4, 27], [cx + 5, 26], [cx + 5, 25], [cx + 4, 24], [cx + 4, 23], [cx + 3, 22], [cx + 4, 21]]) { img.px(x, y, DP[0]); if (img.a(x + 1, y)) img.px(x + 1, y, BZ[5]); }
   // the clapper laid by it: an iron shank with its ball and its flight

@@ -69,9 +69,11 @@ export const ITEMS = [
   //     in uneven beds; bark chips and clots of hair trodden into it in clusters, a few pebbles
   { k: 'tn_trodden_clay', title: 'Trodden clay: boot dints, bark and hair trodden in', kind: 'floor', paint() {
     const S = 128, im = mkI(S, DT, 2);
-    // beds: bands 6..12 deep whose boundaries step a pixel or two every 8 px (never a wave); each bed a step lighter or darker
-    const bedOf = (x, y) => { let b = 0, y0 = 4; while (true) { const h = 6 + Math.floor(hash(b, 1, 74) * 7), off = Math.floor(hash(x >> 3, b, 75) * 3) - 1; if (y < y0 + h + off || y0 > S) return b; y0 += h; b++; } };
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const bd = bedOf(x, y); let t = 2 + [0, -0.4, 0.3, -0.2, 0.4, -0.5][bd % 6] - Math.min(0.5, y / 200); if (y < 4) t = [3.4, 3, 2.6, 2.3][y]; P(im, x, y, idx(DT, t)); }
+    // the clay is not layered: one trodden mass, pressed flat; in it dry clods (lit on top) and wet pockets (dark), flattened by feet
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DT, y < 4 ? [3.4, 3, 2.6, 2.3][y] : 2.1 - Math.min(0.5, y / 220)));
+    for (let n = 0; n < 60; n++) { const cx = Math.floor(hash(n, 1, 78) * S), cy = 7 + Math.floor(hash(n, 2, 78) * (S - 10)), rx = 2 + hash(n, 3, 78) * 4, ry = 1 + hash(n, 4, 78) * 1.6, dry = hash(n, 5, 78) < 0.45;
+      for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j++) for (let i = -Math.ceil(rx); i <= Math.ceil(rx); i++) { if ((i * i) / (rx * rx) + (j * j) / (ry * ry) > 1) continue; const top = (i * i) / (rx * rx) + ((j - 1) * (j - 1)) / (ry * ry) > 1;
+        lift(im, cx + i, cy + j, dry ? (top ? 1.4 : 0.8) : (top ? -0.6 : -1)); } }
     // grit in the clay: 2..3 px clusters a step up or down
     for (let n = 0; n < 90; n++) { const x = Math.floor(hash(n, 1, 76) * S), y = 5 + Math.floor(hash(n, 2, 76) * (S - 6)), d = hash(n, 3, 76) < 0.5 ? -1 : 1; lift(im, x, y, d); lift(im, x + 1, y, d); if (hash(n, 4, 76) < 0.5) lift(im, x, y + 1, d); }
     // boot dints: a hollow in the crust, shadowed, its east rim catching the light; a heel's smaller, deeper dint beside some
@@ -122,7 +124,7 @@ export const ITEMS = [
     paintCells(im, M, (k) => ({ R: ST, t: (k < 50 ? 3.2 : 2.3) + [0, 0.25, -0.25][k % 3] }), { J: [EA, 0.6], hi: 1.1, hi2: 0.3, lo: 1, e: 0.6 });
     // the bed under the flags (sand gone grey with salt), then packed earth soaked dark with brine, salt grown in it in clusters
     for (let x = 0; x < S; x++) { for (let y = 13; y < 17; y++) P(im, x, y, idx(LM, y === 13 ? 0.4 : 0.6 + (hash(x >> 1, y, 107) < 0.3 ? -0.4 : 0))); for (let y = 26; y < S; y++) { const q = hash(x >> 2, y >> 2, 108); P(im, x, y, idx(DT, 1.4 - Math.min(0.6, (y - 26) / 160) + (q < 0.25 ? -0.4 : q > 0.85 ? 0.3 : 0))); } }
-    for (let n = 0; n < 40; n++) { const x = Math.floor(hash(n, 1, 109) * S), y = 28 + Math.floor(hash(n, 2, 109) * (S - 30)), w = 2 + Math.floor(hash(n, 3, 109) * 3); for (let i = 0; i < w; i++) { P(im, x + i, y, idx(BN, 1)); if (i > 0 && i < w - 1) P(im, x + i, y - 1, idx(BN, 1.4)); } }
+    for (let n = 0; n < 40; n++) { const x = Math.floor(hash(n, 1, 109) * S), y = 28 + Math.floor(hash(n, 2, 109) * (S - 30)), w = 2 + Math.floor(hash(n, 3, 109) * 3); for (let i = 0; i < w; i++) { P(im, x + i, y, idx(BN, i === w - 1 ? 1.2 : 0.8)); P(im, x + i, y + 1, idx(DT, 0.6)); } }
     // brine: ragged dark patches in the top flags' faces, one step down
     for (const s of top) { const x0 = s.x + 3 + Math.floor(hash(s.k, 1, 102) * Math.max(1, s.w - 14)), w = 7 + Math.floor(hash(s.k, 2, 102) * 6);
       for (let j = 4; j < 11; j++) { const a = Math.floor(hash(j >> 1, s.k, 103) * 2), b = w - Math.floor(hash(j >> 1, s.k, 104) * 3) - (j > 8 ? 2 : 0); for (let i = a; i < b; i++) if (cid(M, x0 + i, j) === s.k) lift(im, x0 + i, j, -1); } }

@@ -4,7 +4,7 @@ const { K, W, strip, room, far, graveRow, pn, fb, at, hash, flint, flush, ashlar
   Dp, St, Lm, Ea, Gr, Lf, Wd, Ir, Sk, Cd, Mi, As, Bn, Dt, Fl, Hl, Ru, Gb } = P;
 
 // 11: the dead-house and the bier-house behind their yard wall with its cart arch
-export const deadHouseRow = strip(224, { top: 0.7, bot: 4.2, moon: [70, 30, 9], stars: 36, wisps: [[48, 150, 300, 4]] }, (c, H) => { const yb = H - 6;
+export const deadHouseRow = strip(224, { top: 0.7, bot: 4.2, stars: 36, wisps: [[48, 150, 300, 4]] }, (c, H) => { const yb = H - 6;
   c.layer(0.55, (B) => { yew(B, 300, yb - 20, { h: 120, w: 140, tw: 28, th: 30, seed: 6, limbs: [] }); yewCol(B, 494, yb - 20, 100, 24, { seed: 5 }); });
   c.layer(0.24, (B) => { deadHouse(B, 20, yb, { w: 196, h: 104, rr: 26, hip: 12, seed: 91, door: 78, vents: [146, 186] }); bierHouse(B, 390, yb, { w: 98, h: 90, dw: 54, dh: 76, seed: 101 });
     // the yard wall between them with a cart arch (a dark way through, 64 tall)
@@ -15,7 +15,7 @@ export const deadHouseRow = strip(224, { top: 0.7, bot: 4.2, moon: [70, 30, 9], 
   c.mist(H - 2, 12, { k: 0.45, seed: 2 }); });
 
 // 12: the flushwork boundary wall round the wrap, the lych-gate end-on in it (its passage dark, 60 x 44), yews and a far bell tower over the coping
-export const lychgateWall = strip(224, { top: 0.7, bot: 4.1, moon: [440, 34, 9], stars: 40, wisps: [[30, 110, 120, 7]] }, (c, H) => { const yb = H - 4, wt = yb - 46;
+export const lychgateWall = strip(224, { top: 0.7, bot: 4.1, stars: 40, wisps: [[30, 110, 120, 7]] }, (c, H) => { const yb = H - 4, wt = yb - 46;
   c.layer(0.6, (B) => { K.bellTower(B, 120, wt + 10, { w: 56, h: 170, seed: 4 }); });
   c.layer(0.4, (B) => { for (const [x, h] of [[40, 130], [186, 120], [330, 140], [470, 110]]) yewCol(B, x, wt + 4, h, 28, { seed: x }); yew(B, 410, wt + 4, { h: 130, w: 130, tw: 26, th: 30, seed: 9, limbs: [] }); });
   c.layer(0.12, (B) => { flush(B, 0, wt, W, yb - 10, { sz: 8, ref: yb - 10 }); flint(B, 0, yb - 10, W, yb, { seed: 3, ref: yb, period: W, ch: 5 }); band(B, 0, W, yb - 12, 2, { b: 1.4 });

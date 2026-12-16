@@ -116,7 +116,7 @@ export function crystal(img, bx, by, ang, L, w, o = {}) { const R = o.R || CV, b
     else { t = u > 0.7 ? b + 1 : u > 0.26 ? b : b - 1; if (u > 0.7 && u < 0.8 && H(Math.floor(a / 3), 1, seed) > 0.4) t = b + 2;
       if (w >= 7 && Math.abs(u - 0.47) < 0.5 / (2 * hs) && H(Math.floor(a / 5), 2, seed) > 0.5) t = b + 1;                  // an internal reflection in long runs
       if (w >= 7 && u > 0.26 && u < 0.36 && H(Math.floor(a / 4), 3, seed) > 0.55) t = b - 1;                                // a dark core near the west face
-      if (stri.some((s2) => Math.abs(a - s2) < 0.5) && u > 0.26 && u < 0.97) t += u > 0.7 ? 1 : -1; }
+      if (stri.some((s2) => Math.abs(a - s2) < 0.5) && u > 0.72 && u < 0.97) t -= 1; }
     if (o.phantom !== false && L > 12 && !term) { const pa = sh - (o.ph ?? Math.max(4, L * 0.22)), ptl = tl * 0.62, plim = hs * 0.62 * (pa + ptl - a) / ptl; if (a > pa && a < pa + ptl && Math.abs(Math.abs(c) - plim) < 0.55 && u > 0.2 && u < 0.86) t += 1; }
     if (a < 1.2 && o.foot !== false) t -= 1;
     img.px(x, y, idx(R, t)); } }
@@ -158,14 +158,16 @@ export function padlock(img, x, y, s = 1) { const w = s > 1 ? 10 : 7, bh = s > 1
   for (let j = 0; j < bh; j++) for (let i = 0; i < w; i++) { if ((j === bh - 1) && (i === 0 || i === w - 1)) continue; let t = 2; if (j === 0) t = 4; else if (i === w - 1) t = 3; else if (i === 0 || j === bh - 1) t = 1; img.px(x + i, y + sh + j, OC[t]); }
   const kx = x + (w >> 1) - (s > 1 ? 1 : 0), ky = y + sh + (s > 1 ? 2 : 1); img.px(kx, ky, DP[0]); img.px(kx, ky + 1, DP[0]); if (s > 1) { img.px(kx, ky + 2, DP[0]); img.px(kx + 1, ky + 1, RB[3]); } }
 
-// ---------------------------------------------------------------- cold blue fire (kept dim): tongues of the glass ramp over a bed of fuel;
-// returns the hot core [x, y]. The fire's own body only: nothing round it is lit by it.
-export function blueFire(img, cx, yb, h, w, o = {}) { const seed = o.seed ?? 1, n = o.tongues ?? 3;
-  const tongues = []; for (let k = 0; k < n; k++) { const f = n === 1 ? 0 : k / (n - 1) - 0.5, th = h * (k === Math.floor(n / 2) ? 1 : 0.62 + 0.2 * H(k, seed, 2)); tongues.push([cx + f * w * 0.62, th, w * (k === Math.floor(n / 2) ? 0.5 : 0.36)]); }
-  for (const [tx, th, tw] of tongues) for (let j = 0; j < th; j++) { const v = j / th, hw = tw * Math.pow(1 - v, 0.75) * (v < 0.15 ? 0.85 + v : 1), lean = Math.sin(v * 2.6 + tx) * v * 1.6;
-    for (let x = Math.round(tx + lean - hw); x <= Math.round(tx + lean + hw); x++) { const u = Math.abs(x + 0.5 - tx - lean) / Math.max(0.6, hw); const c = u > 0.7 || v > 0.78 ? GL[2] : u > 0.32 || v > 0.5 ? GL[3] : IC[4]; img.px(x, yb - j, c); } }
-  img.px(Math.round(cx), yb - 1, IC[5]); img.px(Math.round(cx) + 1, yb - 1, IC[4]); img.px(Math.round(cx), yb - 2, IC[5]);
-  return [Math.round(cx), yb - Math.round(h * 0.35)]; }
+// ---------------------------------------------------------------- cold blue fire (kept dim): separate tongues of the glass ramp's low steps
+// over a bed of fuel, each a tapering teardrop with a lean; only a 1..2 px core touches the ice ramp. Returns the hot core [x, y].
+// The fire's own body only: nothing round it is lit by it.
+export function blueFire(img, cx, yb, h, w, o = {}) { const seed = o.seed ?? 1, n = o.tongues ?? 4, mid = Math.floor((n - 1) / 2);
+  const T = []; for (let k = 0; k < n; k++) { const f = n === 1 ? 0 : k / (n - 1) - 0.5, tall = k === mid ? 1 : 0.42 + 0.4 * H(k, seed, 2); T.push([cx + f * w + (H(k, seed, 5) - 0.5) * 2, Math.max(3, Math.round(h * tall)), k === mid ? 2.6 : 1.6 + H(k, seed, 3), (H(k, seed, 4) - 0.5) * 2.4]); }
+  T.sort((p, q) => q[1] - p[1]);                                                 // tall tongues behind, short ones in front
+  for (const [tx, th, tw, lean] of T) for (let j = 0; j < th; j++) { const v = j / th, hw = tw * (v < 0.25 ? 0.8 + v * 0.8 : Math.pow((1 - v) / 0.75, 0.9)), ox = lean * v * v;
+    for (let x = Math.round(tx + ox - hw); x <= Math.round(tx + ox + hw - 0.01); x++) { const u = Math.abs(x + 0.5 - tx - ox) / Math.max(0.5, hw); const c = u > 0.62 || v > 0.72 ? GL[1] : u > 0.25 || v > 0.42 ? GL[2] : v < 0.22 ? GL[3] : GL[2]; img.px(x, yb - j, c); } }
+  img.px(Math.round(cx), yb, IC[4]); img.px(Math.round(cx) - 1, yb, GL[3]); img.px(Math.round(cx) + 1, yb, GL[3]); img.px(Math.round(cx), yb - 1, GL[3]);
+  return [Math.round(cx), yb - Math.round(h * 0.3)]; }
 // a bed of fuel: lumps of dark coal and spent crystal with violet embers in 2 px clusters
 export function embers(img, x, yb, w, h, o = {}) { const seed = o.seed ?? 1; for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, th = Math.max(1, Math.round(h * Math.pow(Math.sin(u * Math.PI), 0.5))); for (let j = 0; j < th; j++) { const Y = yb - j, lump = H(i >> 1, Y >> 1, seed); img.px(x + i, Y, j === th - 1 ? (lump > 0.5 ? DP[3] : DP[2]) : lump > 0.7 ? DP[2] : DP[1]); } }
   for (let k = 0; k < Math.max(2, w / 5); k++) { const ex = x + 1 + Math.floor(H(k, seed, 4) * (w - 3)), ey = yb - Math.floor(H(k, seed, 5) * Math.max(1, h - 2)); over(img, ex, ey, GV[3]); over(img, ex + 1, ey, GV[2]); } }

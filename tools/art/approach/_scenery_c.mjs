@@ -104,7 +104,7 @@ const waterCask = () => mk(44, 28, (img) => {
   bar(img, 20, 2, 4, 2, 2, WD); img.px(21, 1, WD[4]); img.px(22, 1, WD[4]);
   bar(img, 40, 14, 3, 2, 3, WD); img.px(41, 12, WD[4]); img.px(41, 13, WD[3]);
   img.px(41, 16, RB[2]); img.px(41, 17, RB[2]); for (let j = 0; j < 4; j++) for (let i = 0; i < 3 - (j === 3 ? 1 : 0); i++) img.px(40 + i + (j === 3 ? 1 : 0), 18 + j, idx(GA, 2 + (i === 2 ? 1 : 0) - (j === 3 ? 1 : 0)));
-  img.px(42, 24, GL[4]); for (let i = 0; i < 9; i++) img.px(34 + i, 27, i > 5 ? WT[3] : WT[2]);
+  img.px(42, 24, WT[3]); for (let i = 0; i < 9; i++) img.px(34 + i, 27, i > 5 ? WT[3] : WT[2]);
 });
 
 // ---------------------------------------------------------------- a road-grit bin

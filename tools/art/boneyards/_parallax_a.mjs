@@ -41,7 +41,7 @@ export const graveTiers = strip(224, { top: 0.7, bot: 4.2, moon: [418, 34, 10], 
   c.mist(H - 6, 10, { k: 0.4, seed: 9 }); });
 
 // 2: two charnel houses end-on and the long bone-range between them (barred undercroft lights, a side door)
-export const charnelFronts = strip(256, { top: 0.6, bot: 4.0, moon: [300, 30, 9], stars: 36, wisps: [[50, 110, 380, 3]] }, (c, H) => {
+export const charnelFronts = strip(256, { top: 0.6, bot: 4.0, stars: 36, wisps: [[50, 110, 380, 3]] }, (c, H) => {
   c.layer(0.55, (B) => { yewCol(B, 236, H - 80, 120, 28, { seed: 9 }); yew(B, 480, H - 70, { h: 130, w: 150, tw: 30, th: 34, seed: 12, limbs: [] }); });
   c.layer(0.3, (B) => { const yb = H - 6;
     charnel(B, 86, yb, { w: 132, h: 156, wh: 44, seed: 131, lean: false, lit: true });
@@ -63,7 +63,7 @@ export const ashYard = strip(256, { top: 0.6, bot: 3.8, stars: 26, wisps: [[40, 
   c.mist(H - 4, 12, { k: 0.4, seed: 5, tone: As[1] }); });
 
 // 4: the yew walk: spreading yews and Irish yews along a gravel path kerbed in flint; the chapel's bell-cote far behind
-export const yewWalk = strip(240, { top: 0.7, bot: 4.0, moon: [96, 40, 9], stars: 30, wisps: [[64, 140, 300, 6]] }, (c, H) => { const yb = H - 10;
+export const yewWalk = strip(240, { top: 0.7, bot: 4.0, stars: 30, wisps: [[64, 140, 300, 6]] }, (c, H) => { const yb = H - 10;
   c.layer(0.62, (B) => { chapel(B, 330, yb - 34, { n: 2, bw: 44, nh: 90, rr: 26, porch: -1, seed: 22 }); });
   c.mist(yb - 34, 20, { k: 0.5, seed: 8 });
   c.layer(0.2, (B) => {
@@ -75,7 +75,7 @@ export const yewWalk = strip(240, { top: 0.7, bot: 4.0, moon: [96, 40, 9], stars
   c.mist(H - 6, 12, { k: 0.35, seed: 4 }); });
 
 // 5: the terrace of mausolea: a flint terrace wall round the wrap with steps, the houses of the rich on it, obelisks and urns between
-export const mausoleumTerrace = strip(240, { top: 0.6, bot: 4.1, moon: [470, 46, 10], stars: 34, wisps: [[40, 90, 150, 9]] }, (c, H) => { const yt = H - 44;
+export const mausoleumTerrace = strip(240, { top: 0.6, bot: 4.1, stars: 34, wisps: [[40, 90, 150, 9]] }, (c, H) => { const yt = H - 44;
   c.layer(0.3, (B) => {
     mausoleum(B, 70, yt, { kind: 'temple', w: 86, h: 98, dh: 62, dw: 36, seed: 81 }); obelisk(B, 140, yt, 124, { bw: 30, b: 2.6, R: St });
     mausoleum(B, 204, yt, { kind: 'dome', w: 74, h: 84, dh: 60, dw: 34, seed: 82 });
