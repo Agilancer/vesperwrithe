@@ -373,15 +373,18 @@ export function longcase(img, x, y0, clock) {
   // the door: a bead round the glass, the case's dark inside, its back board, the weights on their lines
   const gx = x + 5, gt = y0 - 58, gb = y0 - 24;
   rect(img, gx - 1, gt - 1, 14, gb - gt + 2, W[1]); rect(img, gx - 1, gb, 14, 1, W[4]); rect(img, gx - 1, gt, 1, gb - gt, W[4]); rect(img, gx + 12, gt - 1, 1, gb - gt + 2, W[0]);
-  rect(img, gx, gt, 12, gb - gt, F.black[1]); rect(img, gx, gt, 12, 2, F.black[0]); rect(img, gx + 11, gt, 1, gb - gt, F.black[0]); rect(img, gx, gb - 2, 12, 2, F.black[2]);
-  for (const [wx, wy] of [[gx + 1, gt + 16], [gx + 8, gt + 7]]) { rect(img, wx + 1, gt, 1, wy - gt, BZ[2]); rect(img, wx, wy, 3, 8, BZ[3]); rect(img, wx + 2, wy, 1, 8, BZ[4]); rect(img, wx, wy, 1, 8, BZ[2]); rect(img, wx, wy, 3, 1, BZ[4]); rect(img, wx, wy + 7, 3, 1, BZ[2]); }
+  rect(img, gx, gt, 12, gb - gt, E.deep[1]); rect(img, gx, gt, 12, 2, E.deep[0]); rect(img, gx + 11, gt, 1, gb - gt, E.deep[0]); rect(img, gx, gb - 2, 12, 2, E.deep[2]);
+  // (the weights hang in the glass's outer columns and its upper half, out of the pendulum's way; they and the case's
+  // dark are in ramps the room's candle light does not shift, so a candle's pool lays no block of light behind the glass)
+  for (const [wx, wy, wh] of [[gx, gt + 9, 7], [gx + 9, gt + 3, 8]]) { rect(img, wx + 1, gt, 1, wy - gt, A.horn[1]); rect(img, wx, wy, 3, wh, A.horn[2]); rect(img, wx + 2, wy, 1, wh, A.horn[3]); rect(img, wx, wy, 1, wh, A.horn[1]); rect(img, wx, wy + wh - 1, 3, 1, A.horn[1]); }
+  img.px(gx + 4, gt + 5, E.deep[4]); img.px(gx + 5, gt + 4, E.deep[4]);                         // a glint on the glass
   rect(img, gx + 12, gt + (gb - gt >> 1) - 1, 1, 3, BZ[5]);                                   // the door's little brass knob
   if (clock) { clock.x = mx; clock.y = gt + 1; }
   // the hood: the dial, a column each side, the cornice, the pediment broken round the middle ball
   rect(img, x, top + 8, w, 18, W[2]); rect(img, x, top + 8, 1, 18, W[1]); rect(img, x + w - 1, top + 8, 1, 18, W[3]); rect(img, x - 1, top + 24, w + 2, 2, W[3]); rect(img, x - 1, top + 24, w + 2, 1, W[4]); rect(img, x - 1, top + 25, w + 2, 1, W[1]);
   rect(img, x + 4, top + 10, w - 8, 13, BZ[2]); for (const cx of [x + 1, x + w - 3]) { rect(img, cx, top + 10, 2, 13, W[3]); rect(img, cx + 1, top + 10, 1, 13, W[5]); rect(img, cx, top + 10, 2, 1, BZ[5]); rect(img, cx, top + 22, 2, 1, BZ[4]); }
   img.ellipse(mx, top + 16.5, 6, 6, (xx, yy, u, v) => { const d = Math.hypot(u, v); return d > 0.84 ? BZ[u - v > 0 ? 5 : 4] : d > 0.62 ? PL[3] : PL[u - v > 0.2 ? 4 : 3]; });
-  rect(img, mx, top + 12, 1, 5, F.black[0]); rect(img, mx - 3, top + 16, 4, 1, F.black[0]); rect(img, mx - 1, top + 16, 2, 2, BZ[3]);   // ten to midnight
+  rect(img, mx, top + 12, 1, 5, F.black[0]); rect(img, mx, top + 16, 4, 1, F.black[0]); rect(img, mx - 1, top + 16, 2, 2, BZ[3]);   // three o'clock, as the mantel clock has it
   for (const [cx, cy] of [[x + 5, top + 11], [x + w - 7, top + 11], [x + 5, top + 21], [x + w - 7, top + 21]]) rect(img, cx, cy, 2, 1, BZ[4]);   // the spandrels' brass
   rect(img, x - 2, top + 6, w + 4, 3, W[3]); rect(img, x - 2, top + 6, w + 4, 1, W[5]); rect(img, x - 2, top + 8, w + 4, 1, W[1]);
   for (let k = 0; k < 8; k++) { const hh = Math.round(1 + k * 0.6); rect(img, x - 1 + k, top + 6 - hh, 1, hh, W[3]); img.px(x - 1 + k, top + 6 - hh, W[5]); rect(img, x + w - k, top + 6 - hh, 1, hh, W[3]); img.px(x + w - k, top + 6 - hh, W[5]); }
@@ -432,67 +435,66 @@ export function deskChair(img, x, y0, side = 1) {
   im.outline(W[0]);
   img.blit(side > 0 ? im : im.flipX(), x, y0 - 39);
 }
-// The chart of the Long Road, on vellum between two rollers, hung by a cord from a nail. West to east, as he will
-// ride it: Bellmourn under its bell; the Gallowswood and the gallows on its hill; the river and its bridge; Phobos
-// inside its walls; Castle Velscour on its crag, ringed in red ink. The road is pricked out in red. A coast along the
-// north with a ship and a serpent in the sea, mountains behind the castle, a compass rose with rhumb lines, a
-// cartouche, a wax seal on a ribbon; old folds, a stain, a corner gone. k ink, m thin ink, p the pale of the vellum,
-// g gilt, r red, b the river's blue.
+// The chart of the Long Road, on vellum between two rollers, hung by a cord from a nail (70 x 54). West to east, as
+// he will ride it: Bellmourn under its bell; the Gallowswood and the gallows at the roadside; the river and its
+// bridge; Phobos inside its walls; Castle Velscour on its crag, ringed in red ink. The road is pricked out in red.
+// A coast along the north with a ship and a serpent in the sea, three mountains in the south-east, a compass rose,
+// a cartouche, a scale, his seal in wax at its foot; old folds, a corner gone. Penned in sepia (s, and m where the
+// pen ran thin); black ink (k) is kept for Phobos and the castle, red (r) for the road, the ring and the seal; p the
+// pale of the vellum, g gilt.
 const MAP = {
-  town: ['.....k.....', '.....k.....', '....kkk....', '....kgk....', '.k..kkk..k.', 'kkk.kkk.kkk', 'kpk.kpk.kpk', 'kkk.kkk.kkk'],
-  city: ['..k...k...k..', '.kkk.kkk.kkk.', '.kpk.kpk.kpk.', 'kkkkkkkkkkkkk', 'kpkpkpkpkpkpk', 'kkkkkkkkkkkkk', 'kkkkkpppkkkkk', 'kkkkkpppkkkkk'],
+  town: ['.....s.....', '.....s.....', '....sss....', '....sgs....', '.s..sss..s.', 'sss.sss.sss', 'sps.sps.sps', 'sss.sss.sss'],
+  city: ['.k...k...k.', 'kkk.kkk.kkk', 'kpk.kpk.kpk', 'kkkkkkkkkkk', 'kpkpkpkpkpk', 'kkkkkkkkkkk', 'kkkkpppkkkk', 'kkkkpppkkkk'],
   keep: ['......kr.....', '......krr....', '......k......', '.....kkk.....', '..k..kpk..k..', '.kkk.kkk.kkk.', '.kpk.kkk.kpk.', '.kkkkkkkkkkk.', '.kkpkkkkkpkk.', '.kkkkkpkkkkk.', '..kkkkpkkkk..'],
-  crag: ['...mmmmmmmmm...', '..mm.m.mm.m.m..', '.mm.m..m...m.m.', 'mm.m...m....m.m'],
-  tree: ['..k..', '.kkk.', 'kkkkk', 'kkkkk', '.kkk.', '..m..'], fir: ['..k..', '..k..', '.kkk.', '.kkk.', 'kkkkk', '..m..'],
-  gallows: ['kkkkk.', 'k..k..', 'k..m..', 'k..m..', 'k.....', 'k.....', 'kkk...'],
-  peak: ['....k....', '...kkm...', '..kk.mm..', '.kk.m.mm.', 'kk..m..mm', 'k...m...m'], hill: ['...k...', '..kkm..', '.kk.mm.', 'kk...mm'],
-  ship: ['...k...', '..kkp..', '.kkkp..', '...k...', 'kkkkkkk', '.kkkkk.'],
-  serpent: ['.kk......kk..', 'k..k....k..k.', '....k..k....k'],
-  rose: ['....g....', '....G....', '.m..k..m.', '..m.k.m..', 'kkkkrkkkk', '..m.k.m..', '.m..k..m.', '....k....', '....k....'],
+  crag: ['..mmmmmmmmm..', '.mm.m..m..mm.', 'mm..m..m...mm'],
+  fir: ['..s..', '.sss.', 'sssss', '..m..'], pine: ['..s..', '..s..', '.sss.', '.sss.', 'sssss', '..m..'],
+  gallows: ['.ssss', '.ss.m', '.s..m', '.s..s', '.s...', '.s...', 'sss..'],
+  peak: ['....s....', '...s.s...', '..s.m.s..', '.s.m...s.', 's.m.....s'],
+  ship: ['...s...', '..ssp..', '.sssp..', '...s...', 'sssssss', '.sssss.'],
+  serpent: ['.ss....ss....sss', 's..s..s..s..s.ps', '....ss....ss..s.'],
+  rose: ['....g....', '....G....', '.m..s..m.', '..m.s.m..', 'ssssrssss', '..m.s.m..', '.m..s..m.', '....s....', '....s....'],
 };
-export function roadMap(img, x, y, w = 78, h = 54) {
-  const V = F.cream, K = E.earth[1], M = W[2], pal = { k: K, m: M, p: V[4], g: BZ[4], G: BZ[5], r: CR[3] }, pw = w - 6, ph = h - 8, px0 = x + 3, py0 = y + 4, mx = x + (w >> 1);
-  const put = (name, k, j) => img.blit(grid(MAP[name], pal), px0 + k, py0 + j), ink = (k, j, lw = 1, lh = 1, c = K) => rect(img, px0 + k, py0 + j, lw, lh, c);
+export function roadMap(img, x, y, w = 70, h = 54) {
+  const V = F.cream, K = E.earth[1], SP = W[1], M = W[2], pal = { k: K, s: SP, m: M, p: V[4], g: BZ[4], G: BZ[5], r: CR[3] }, pw = w - 6, ph = h - 8, px0 = x + 3, py0 = y + 4, mx = x + (w >> 1);
+  const put = (name, k, j) => img.blit(grid(MAP[name], pal), px0 + k, py0 + j), ink = (k, j, lw = 1, lh = 1, c = SP) => rect(img, px0 + k, py0 + j, lw, lh, c);
   // the nail and the cord
-  for (let k = 0; k < 12; k++) { img.px(mx - k * 2, y - 12 + k, CL[3]); img.px(mx - k * 2 - 1, y - 12 + k, CL[3]); img.px(mx + k * 2, y - 12 + k, CL[4]); img.px(mx + k * 2 + 1, y - 12 + k, CL[4]); } rect(img, mx - 1, y - 13, 2, 2, IR[4]);
-  // the vellum: paler toward its middle, darker at its edges, a stain, a corner gone
+  for (let k = 0; k < 11; k++) { img.px(mx - k * 2, y - 11 + k, CL[3]); img.px(mx - k * 2 - 1, y - 11 + k, CL[3]); img.px(mx + k * 2, y - 11 + k, CL[4]); img.px(mx + k * 2 + 1, y - 11 + k, CL[4]); } rect(img, mx - 1, y - 12, 2, 2, IR[4]);
+  // the vellum: paler toward its middle, darker at its edges, a corner gone
   const gone = (k, j) => k > pw - 8 && j > ph - 6 && (pw - k) + (ph - j) < 10;
-  for (let j = 0; j < ph; j++) for (let k = 0; k < pw; k++) { if (gone(k, j)) continue; const e = Math.min(k, pw - 1 - k, j + 2, ph + 1 - j), stain = Math.hypot(k - pw * 0.72, (j - ph * 0.86) * 1.5) < 7; img.px(px0 + k, py0 + j, V[e < 2 ? 1 : stain || e < 4 ? 2 : 3]); }
+  for (let j = 0; j < ph; j++) for (let k = 0; k < pw; k++) { if (gone(k, j)) continue; const e = Math.min(k, pw - 1 - k, j + 2, ph + 1 - j); img.px(px0 + k, py0 + j, V[e < 2 ? 1 : e < 4 ? 2 : 3]); }
   // the neat line round the chart, pricked off in degrees along its head and its west side
   for (let k = 2; k < pw - 2; k++) { ink(k, 2); if (!gone(k, ph - 3)) ink(k, ph - 3); if (k % 6 === 4) ink(k, 1, 1, 1, M); } for (let j = 2; j < ph - 2; j++) { ink(2, j); if (!gone(pw - 3, j)) ink(pw - 3, j); if (j % 6 === 4) ink(1, j, 1, 1, M); }
-  // the sea along the north: a wash under the neat line, its waves in faded blue; the coast in ink, hatched inside
-  const coast = (k) => Math.round(11 + 1.6 * Math.sin(k / 6 + 0.4) + Math.sin(k / 2.6) - (k > 50 ? Math.min(4, (k - 50) * 0.5) : 0));
-  for (let k = 3; k < pw - 3; k++) { const c = coast(k); for (let j = 3; j < c; j++) img.px(px0 + k, py0 + j, V[2]); ink(k, c); if (k % 3 === 0) ink(k, c + 1, 1, 1, V[2]); }
-  for (const [k, j] of [[5, 5], [12, 8], [26, 5], [33, 8], [40, 4], [47, 8]]) { ink(k, j, 3, 1, A.silver[2]); ink(k + 3, j + 1, 2, 1, A.silver[2]); }
-  put('ship', 15, 3); put('serpent', 29, 5);
-  // rhumb lines from the rose, faint under everything else
-  const rx = 10, ry = ph - 10; for (const [dx, dy] of [[3, -1], [2, -1], [1, -1], [6, -1]]) for (let i = 6; i < 70; i++) { const k = rx + Math.round((i * dx) / Math.hypot(dx, dy)), j = ry + Math.round((i * dy) / Math.hypot(dx, dy)); if (k > pw - 5 || j < coast(k) + 2) break; if (i % 4 !== 3 && img.get(px0 + k, py0 + j) === V[3]) img.px(px0 + k, py0 + j, V[2]); }
-  // the mountains in the south-east, hills before them; the river down from them to the sea
-  for (const [k, j] of [[44, 27], [53, 29], [60, 26]]) put('peak', k, j); for (const [k, j] of [[40, 33], [50, 35], [58, 34]]) put('hill', k, j);
-  for (let j = coast(37) + 1; j < 33; j++) { const k = Math.round(37 + 1.8 * Math.sin((j - 12) / 3) + (j > 26 ? (j - 26) * 0.6 : 0)); ink(k, j, 2, 1, A.silver[2]); ink(k - 1, j, 1, 1, A.silver[1]); }
+  // the sea along the north: a wash under the neat line, its waves in faded blue; the coast in sepia, a line of
+  // shading inside it
+  const coast = (k) => Math.round(11 + 1.6 * Math.sin(k / 6 + 0.4) + Math.sin(k / 2.6) - (k > 44 ? Math.min(4, (k - 44) * 0.5) : 0));
+  for (let k = 3; k < pw - 3; k++) { const c = coast(k); for (let j = 3; j < c; j++) img.px(px0 + k, py0 + j, V[2]); ink(k, c); ink(k, c + 1, 1, 1, V[2]); }
+  for (const [k, j] of [[5, 5], [11, 8], [41, 4], [44, 8]]) { ink(k, j, 3, 1, A.silver[2]); ink(k + 3, j + 1, 2, 1, A.silver[2]); }
+  put('ship', 14, 3); put('serpent', 24, 5);
+  // three mountains in the south-east, each a clean peak hatched down its west face; the river down to the sea
+  for (const [k, j] of [[37, 31], [45, 33], [52, 29]]) put('peak', k, j);
+  for (let j = coast(34) + 1; j < 31; j++) { const k = Math.round(34 + 1.6 * Math.sin((j - 12) / 3)); ink(k, j, 2, 1, A.silver[2]); ink(k - 1, j, 1, 1, A.silver[1]); }
   // the places, a line of script under each
-  put('town', 5, 16); ink(6, 25, 9, 1, M);
-  for (const [k, j, f] of [[19, 14, 0], [24, 13, 1], [29, 15, 0], [21, 20, 1], [27, 21, 0], [17, 25, 0]]) put(f ? 'fir' : 'tree', k, j);
-  put('gallows', 23, 27); ink(21, 34, 7, 1, M); ink(22, 33, 8, 1, V[2]);
-  put('city', 41, 16); ink(43, 25, 9, 1, M);
-  put('crag', 54, 22); put('keep', 55, 11); ink(57, 27, 9, 1, M);
+  put('town', 4, 16); ink(5, 25, 9, 1, M);
+  for (const [k, j, f] of [[17, 16, 0], [22, 13, 1], [28, 15, 0], [18, 21, 1]]) put(f ? 'pine' : 'fir', k, j);
+  put('gallows', 25, 21);
+  put('city', 37, 16); ink(38, 25, 9, 1, M);
+  put('crag', 48, 21); put('keep', 48, 11);
   // the road, pricked out in red from the town to the castle's gate, and the ring he drew round the castle
-  const R = [[16, 23], [19, 27], [26, 29], [33, 27], [37, 25], [42, 25], [47, 24], [51, 24], [56, 23], [61, 22]];
+  const R = [[15, 23], [18, 27], [24, 30], [30, 28], [34, 26], [38, 26], [42, 25], [46, 24], [50, 23], [54, 22]];
   for (let q = 0, n = 0; q + 1 < R.length; q++) { const [ax, ay] = R[q], [bx, by] = R[q + 1], len = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); for (let i = 0; i < len; i++, n++) if (n % 3 !== 2) ink(Math.round(ax + ((bx - ax) * i) / len), Math.round(ay + ((by - ay) * i) / len), 1, 1, CR[3]); }
-  ink(36, 23, 5); ink(36, 26, 5);                                                             // the bridge's parapets
-  for (let a = 0; a < 72; a++) { const t = (a / 72) * Math.PI * 2, k = 61 + Math.round(9.2 * Math.cos(t)), j = 16 + Math.round(8.4 * Math.sin(t)); if (a % 4 !== 3 && k < pw - 1 && j > 0) ink(k, j, 1, 1, CR[3]); }
-  // the rose, the cartouche with its lines of script, the scale
-  put('rose', rx - 4, ry - 4);
-  { const cx = 18, cy = ph - 12, cw = 22; rect(img, px0 + cx, py0 + cy, cw, 8, V[4]); ink(cx, cy, cw); ink(cx, cy + 7, cw); ink(cx - 1, cy + 1, 1, 6); ink(cx + cw, cy + 1, 1, 6); ink(cx - 2, cy + 2, 1, 4, M); ink(cx + cw + 1, cy + 2, 1, 4, M);
-    ink(cx + 2, cy + 2, 2, 3, BZ[4]); for (const [k, len] of [[5, 4], [10, 3], [14, 6]]) ink(cx + k, cy + 2, len, 1); for (const [k, len] of [[5, 6], [12, 3], [16, 4]]) ink(cx + k, cy + 4, len, 1, M); }
-  for (let k = 0; k < 16; k++) ink(46 + k, ph - 6, 1, 1, (k >> 2) % 2 ? K : V[4]); ink(46, ph - 7, 1, 3); ink(61, ph - 7, 1, 3); ink(46, ph - 5, 16, 1, M);
+  ink(33, 24, 5, 1, K); ink(33, 27, 5, 1, K);                                                 // the bridge's parapets
+  for (let a = 0; a < 72; a++) { const t = (a / 72) * Math.PI * 2, k = 54 + Math.round(8.4 * Math.cos(t)), j = 16 + Math.round(8.4 * Math.sin(t)); if (a % 4 !== 3 && j > 0) ink(k, j, 1, 1, CR[3]); }
+  // the rose; the cartouche with its lines of script; the scale; his seal in wax, pressed on the vellum
+  put('rose', 5, ph - 14);
+  { const cx = 17, cy = ph - 12, cw = 18; rect(img, px0 + cx, py0 + cy, cw, 8, V[3]); ink(cx, cy, cw); ink(cx, cy + 7, cw); ink(cx - 1, cy + 1, 1, 6); ink(cx + cw, cy + 1, 1, 6); ink(cx - 2, cy + 2, 1, 4, M); ink(cx + cw + 1, cy + 2, 1, 4, M);
+    ink(cx + 2, cy + 2, 2, 3, BZ[4]); for (const [k, len] of [[5, 4], [10, 6]]) ink(cx + k, cy + 2, len, 1); for (const [k, len] of [[5, 6], [12, 4]]) ink(cx + k, cy + 4, len, 1, M); }
+  for (let k = 0; k < 12; k++) ink(39 + k, ph - 6, 1, 1, (k >> 2) % 2 ? SP : V[4]); ink(39, ph - 7, 1, 3); ink(50, ph - 7, 1, 3); ink(39, ph - 5, 12, 1, M);
+  img.ellipse(px0 + 54.5, py0 + ph - 7.5, 3, 3, (xx, yy, u, v) => CR[u - v > 0.6 ? 3 : 2]);
   // old folds: a crease down it in thirds, lit on its east
   for (const fx of [Math.round(pw / 3), Math.round((2 * pw) / 3)]) for (let j = 1; j < ph - 1; j++) { const c = img.get(px0 + fx, py0 + j); if (V.includes(c) && c !== V[1]) { img.px(px0 + fx, py0 + j, V[V.indexOf(c) - 1]); if (img.get(px0 + fx + 1, py0 + j) === V[3]) img.px(px0 + fx + 1, py0 + j, V[4]); } }
   // the rollers: turned oak, a knob at each end; the vellum's shade under the head roller
-  for (const ry2 of [y, y + h - 4]) { rect(img, x + 1, ry2, w - 2, 4, W[3]); rect(img, x + 1, ry2, w - 2, 1, W[5]); rect(img, x + 1, ry2 + 3, w - 2, 1, W[1]); for (const kx of [x - 2, x + w - 1]) { rect(img, kx, ry2 - 1, 3, 6, W[3]); rect(img, kx + 1, ry2 - 1, 2, 2, W[5]); rect(img, kx, ry2 + 4, 3, 1, W[1]); } }
+  for (const ry2 of [y, y + h - 4]) { rect(img, x + 1, ry2, w - 2, 4, W[3]); rect(img, x + 1, ry2, w - 2, 1, W[5]); rect(img, x + 1, ry2 + 3, w - 2, 1, W[1]); for (const kx of [x, x + w - 3]) { rect(img, kx, ry2 - 1, 3, 6, W[3]); rect(img, kx + 1, ry2 - 1, 2, 2, W[5]); rect(img, kx, ry2 + 4, 3, 1, W[1]); } }
   rect(img, px0, py0, pw, 1, V[1]);
-  // the seal on its ribbon, hanging off the foot
-  rect(img, x + 9, y + h - 1, 3, 6, CR[2]); rect(img, x + 11, y + h - 1, 1, 6, CR[3]); img.ellipse(x + 10.5, y + h + 7, 3.5, 3.5, (xx, yy, u, v) => CR[u - v > 0.5 ? 4 : Math.hypot(u, v) < 0.45 ? 2 : 3]);
 }
 // By the door, on a peg rail at a man's reach: his hat, and his sword hung by its belt.
 const HAT = ['....kkkkk....', '...kKKKKKk...', '...kKKKKKk...', '...rrrrrrr...', 'kkkkkkkkkkkkk', '.kKKKKKKKKKk.'];

@@ -72,6 +72,11 @@ order:
   Gallowswood, Phobos, Castle Velscour ringed in red). The longcase clock has a glazed door; its pendulum is the
   game's (`drawPendulum` in src/hearths.js, called from src/main.js after the candle pools; geometry in
   `LODGE_CLOCK`, src/town.js, which src/hearths.js must not import: the town's import graph is circular with it).
+  The two critics' review of the map and the clock (both REVISE, one round) was applied after #260, unreviewed: the
+  chart is narrower (70 px, panel showing at both ends), penned in sepia with black kept for Phobos and the castle,
+  conifers and a roadside gallows, three clean peaks, the seal pressed on the vellum; the clock's weights hang in the
+  glass's outer columns in a ramp the candle's light does not shift, both dials read three, and the pendulum's rod is
+  drawn for the bob's own integer place (seven poses), so nothing creeps along it.
   Three breakable candles on the ground floor and one by the bed (src/town.js). **Both critics (art director,
   environmental technical artist) APPROVED in round 2 of 3**; their optional notes were applied unreviewed. Left: on a
   phone the D-pad covers the hearth's west jamb (a HUD matter); the damask's light still shows a 6 px tooth along

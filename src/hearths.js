@@ -110,17 +110,17 @@ export function drawHearths(c, cx, cy) {
 }
 
 // The longcase clock's pendulum (the room where he wakes), drawn over the candle's pool so its light never hides it.
-// A real one: the rod hangs from its pivot and swings as a pendulum does (the angle follows a sine, so it is quick
-// through the middle and slow at each end, where it hangs a moment before it turns); the bob is a brass disc lit
-// from the upper east, a rating nut under it. Nothing is rotated: the rod is rasterised at its angle, a pixel to a
-// row, and the bob is set down whole on the pixel grid.
+// A real one: it hangs from its pivot and swings on a sine (quick through the middle, slow at each end, where it
+// hangs a moment before it turns). The bob has seven places, a pixel apart; the rod is drawn from the pivot to the
+// bob for that same place, so rod and bob always agree and nothing creeps along the rod while the bob is still.
+// Nothing is rotated: the rod is a pixel to a row, the bob is set down whole on the grid (a brass disc lit from the
+// upper east, dark under, a rating nut below it).
 const BRASS = ['#48291c', '#6b4421', '#8f662a', '#b58d3e', '#dcbf6c'];
-const BOB = ['.2332.', '233443', '233343', '123333', '122332', '.1222.'];
+const BOB = ['.2344.', '233444', '233343', '223333', '122332', '.1111.'];
 export function drawPendulum(c, cx, cy, K) {   // K: src/town.js LODGE_CLOCK (handed in by src/main.js: this file must not import the town)
   if (G.roomId !== 'bellmourn_lodge') return;
-  const a = Math.asin(K.throw / K.len) * sin((G.tick * 2 * Math.PI) / K.beat), sa = Math.sin(a), ca = Math.cos(a);
-  const bx = Math.round(K.x + K.len * sa), by = Math.round(K.y + K.len * ca);
-  for (let j = 0; j < K.len - 2; j++) { const x = Math.round(K.x + (j * sa) / ca); c.fillStyle = BRASS[j < 2 ? 3 : 2]; c.fillRect(x - cx, K.y + j - cy, 1, 1); }
+  const d = Math.round(K.throw * sin((G.tick * 2 * Math.PI) / K.beat)), bx = K.x + d, by = K.y + K.len;
+  c.fillStyle = BRASS[1]; for (let j = 0; j < K.len - 2; j++) c.fillRect(K.x + Math.round((d * j) / K.len) - cx, K.y + j - cy, 1, 1);
   for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const ch = BOB[j][i]; if (ch === '.') continue; c.fillStyle = BRASS[+ch]; c.fillRect(bx - 3 + i - cx, by - 3 + j - cy, 1, 1); }
-  c.fillStyle = BRASS[2]; c.fillRect(bx - 1 - cx, by + 3 - cy, 2, 1); c.fillStyle = BRASS[3]; c.fillRect(bx - cx, by + 4 - cy, 1, 1);
+  c.fillStyle = BRASS[2]; c.fillRect(bx - 1 - cx, by + 3 - cy, 2, 1); c.fillStyle = BRASS[1]; c.fillRect(bx - cx, by + 4 - cy, 1, 1);
 }
