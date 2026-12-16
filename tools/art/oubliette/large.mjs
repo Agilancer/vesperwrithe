@@ -1,4 +1,5 @@
-// The Oubliette: the large group (five showpieces); parts are wired in as they land.
-import { ITEMS as A } from './_large_a.mjs';
-import { ITEMS as B } from './_large_b.mjs';
-export const ITEMS = [...A, ...B];
+// oubliette: the large group, collected from the part files _large_<name>.mjs of this folder (rosters in the parts).
+import fs from 'node:fs';
+const here = new URL('.', import.meta.url), parts = [];
+for (const f of fs.readdirSync(here).filter((f) => /^_large_[a-z0-9_]+\.mjs$/.test(f) && !f.includes('kit')).sort()) parts.push(...((await import(new URL(f, here))).ITEMS || []));
+export const ITEMS = parts;

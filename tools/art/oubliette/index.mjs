@@ -10,7 +10,7 @@
 //   large        5    large.mjs       { k, title, at, layer?, paint() -> Img (72..220 px) | { img, flames } }  the area's five showpiece set pieces
 //
 // A group module is `export const ITEMS = [ ... ]`. Keys are unique within the group and are the file names.
-export const GROUPS = { parallax: 30, surfaces: 30, plats: 30, bgobj: 30, scenery: 50, large: 5 };
+export const GROUPS = { parallax: 30, surfaces: 30, plats: 30, bgobj: 30, scenery: 50, large: 9, extras: 22 };
 export async function load(group) {
   if (group === 'plats') { const m = await import('./plats.mjs'); return (m.default || (() => m.ITEMS))(); }
   const m = await import(`./${group}.mjs`); return m.ITEMS;
