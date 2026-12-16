@@ -152,3 +152,14 @@ export function clipped(im, S, inR, light, seed, o = {}) {
 }
 // shear passes of a clipped face: bands of 16..26 rows; returns f(y) in [0, 1) = how far down its band a row is
 export function passes(S, seed, lo = 16, span = 11) { const bands = fit(S, (k, q) => lo + Math.floor(q * span), seed), at = []; let y = 0; bands.forEach((h) => { for (let j = 0; j < h; j++) at[y + j] = j / h; y += h; }); return (yy) => at[wrap(yy, S)]; }
+// a scallop shell face-on, hinge down at (cx, cy): a half disc of radius r ribbed from the hinge, a scalloped rim; dull gilt (rococo)
+export function shell(im, cx, cy, r, ribs = 5, R = AU) {
+  for (let y = -r - 1; y <= 0; y++) for (let x = -r - 1; x <= r + 1; x++) { const px = x + 0.5, py = -(y + 0.5) + 0.5, th = Math.atan2(py, px), d = Math.hypot(px, py); if (th < -0.05) continue;
+    const u = Math.max(0, Math.min(0.999, th / Math.PI)), k = Math.floor(u * ribs), f = u * ribs - k, rim = r + (Math.abs(f - 0.5) < 0.3 ? 0.5 : -0.3); if (d > rim) continue;
+    const groove = (f < 0.14 || f > 0.86) && d > 1.6, west = px < -0.5; let t = west ? 2 : 3; if (groove) t = 1; if (d > rim - 1 && !groove) t = west ? 1.6 : 3.4; if (d < 1.6) t = 1.4;
+    T(im, cx + x, cy + y, R, t); } }
+// a C-scroll: a 2 px band bent through about 300 degrees and tightening into an eye at (cx, cy); dir +1 opens east
+export function cscroll(im, cx, cy, r, dir, R = AU) {
+  for (let i = 0; i <= 80; i++) { const t = i / 80, th = (dir > 0 ? Math.PI * 0.85 : Math.PI * 0.15) + dir * -t * Math.PI * 1.75, rr = r * (1 - 0.55 * t), x = cx + Math.cos(th) * rr, y = cy - Math.sin(th) * rr, lit = Math.cos(th) * 0.6 + Math.sin(th) * 0.8;
+    T(im, Math.round(x), Math.round(y), R, lit > 0.2 ? 3 : 2); if (t < 0.6) { const ix = cx + Math.cos(th) * (rr - 1), iy = cy - Math.sin(th) * (rr - 1); T(im, Math.round(ix), Math.round(iy), R, lit > 0.2 ? 2 : 1); } }
+  T(im, cx, cy, R, 3); }

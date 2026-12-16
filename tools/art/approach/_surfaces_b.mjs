@@ -97,27 +97,31 @@ export const ITEMS = [
     return T.img();
   } },
 
-  // 10. the crossbow gallery's hoarding from inside: upright oak boards (10..16 wide, butted, each with its own grain running the
-  //     length, a butt joint where one length meets the next) and on it ONE row to the 256 tile, two pavises staggered (one hung at
-  //     the top, the other 64 lower and 128 along) and painted two ways: red with the great flame horns in black, and black with the
-  //     horns in red over a red foot band; each hangs by a leather strap from an iron hook, its ridge lit on the right, rounded
-  //     shoulders, an iron rim and shoe, its shadow thrown down and left on the boards
-  { k: 'ap_pavise_wall', title: 'Two pavises, staggered, hung on the oak boards of the crossbow hoarding', kind: 'wall', paint() {
-    const S = 256, T = new Tx(S, OAK, 2);
-    const ws = fit(S, (k, q) => 10 + Math.floor(q * 7), 131, 8); let bx = 0;
-    ws.forEach((w, n) => { const b = [1.6, 1.9, 2.2][Math.floor(hash(n, 1, 132) * 3)], cut = Math.floor(hash(n, 2, 132) * S), g = [hash(n, 3, 132), hash(n, 4, 132)];
-      for (let y = 0; y < S; y++) for (let i = 0; i < w; i++) { let t = b; const j = wrap(y - cut, S);
-        for (let q = 0; q < 2; q++) { const gx = 2 + Math.round(g[q] * (w - 5) + 1.3 * Math.sin((y * 6.2832 * (1 + q)) / S + g[q] * 9)); if (i === gx) t -= q ? 0.4 : 0.6; }   // the grain, long and wandering
-        if (i === 0) t = 0.5; else if (i === 1) t -= 0.4; else if (i === w - 1) t += 0.6;
-        if (j === 0) t = 0.6; else if (j === 1) t += 0.7;                                                                   // the butt joint: a dark line, the end below it lit
-        T.set(bx + i, y, OAK, t); }
-      if (hash(n, 5, 132) < 0.4) { const kx = bx + 3 + Math.floor(hash(n, 6, 132) * (w - 7)), ky = Math.floor(hash(n, 7, 132) * S);   // a knot: a dark eye, its lit rim to the upper right
-        for (const [dx, dy, t] of [[0, 0, -0.9], [1, 0, -0.9], [0, 1, -0.9], [1, 1, -0.6], [2, 0, 0.6], [1, -1, 0.6], [0, -1, 0.3], [2, 1, 0.3]]) T.add(kx + dx, ky + dy, t); }
-      bx += w; });
+  // 10. the crossbow gallery cut into the crag: the jointed rock of its back wall and on it ONE row to the 256 tile, two pavises
+  //     staggered (one hung at the top, the other 64 lower and 128 along) and painted two ways: red with the great flame horns in black,
+  //     and black with the horns in red over a red foot band; each hangs by a leather strap from an iron pin driven into a joint, its
+  //     ridge lit on the right, rounded shoulders, an iron rim and shoe, its shadow thrown down and left on the rock
+  { k: 'ap_pavise_wall', title: 'Two pavises, staggered, hung on iron pins in the jointed crag of the crossbow gallery', kind: 'wall', paint() {
+    const S = 256, T = new Tx(S, BAS, 2.2);
+    // the crag the gallery is cut into: jointed rock, one set of joints dipping gently east (a single line spiralling round the torus,
+    //    wandering), the other set steep and short, each stopping at the next dip joint (never lined up), so the rock breaks in
+    //    rhomboid blocks; each block in flat planes, its arris toward the moon lit; a few joints opened a little
+    const n = 11, m = 3, d = S / n, yAt = (t) => 3 + (m * t) / n + 6 * Math.sin((t * 6.2832 * 7) / (n * S) + 1) + 2.4 * Math.sin((t * 6.2832 * 23) / (n * S)), P = [];
+    for (let t = 0; t <= n * S; t += 4) P.push([t, yAt(t)]);
+    const lines = [P];
+    for (let t = 0, k = 0; t < n * S; k++) { const lean = -3 + hash(k, 1, 131) * 14, y0 = yAt(t), reach = hash(k, 2, 131) < 0.35 ? 0.5 + hash(k, 4, 131) * 0.3 : 1;
+      lines.push([[t, y0], [t + lean * 0.5 + (hash(k, 5, 131) - 0.5) * 3, y0 + d * 0.5 * reach], [t + lean * reach, y0 + (d + 1) * reach]]);
+      if (hash(k, 6, 131) < 0.4) { const ym = y0 + d * (0.4 + hash(k, 7, 131) * 0.2), len = 10 + hash(k, 8, 131) * 18; lines.push([[t + lean * 0.5, ym], [t + lean * 0.5 + len, ym + (m * len) / n + 1]]); }   // a parting that pinches out
+      t += 18 + Math.floor(hash(k, 3, 131) * 42); }
+    const N = tnet(S, lines, 4), id = label(N, 0.7), FC = stoneFacets(id, S, 132, 0.55);
+    for (let k = 0; k < S * S; k++) { const x = k % S, y = (k / S) | 0, i = id[k]; if (i < 0) { T.set(x, y, BAS, 0.5); continue; }
+      const dl = N.nx[k] * L[0] + N.ny[k] * L[1], dd = N.d[k]; let t = [1.8, 2.2, 2.6][Math.floor(hash(i, 1, 133) * 3)] + FC(x, y, i);
+      if (dd < 1.7) t += dl > 0.3 ? 1.1 : dl < -0.3 ? -0.7 : 0; else if (dd < 2.7 && dl < -0.3) t -= 0.3;
+      T.set(x, y, BAS, t); }
     const pavise = (x0, top, kind) => {
       const w = 26, h = 58, rc = 12;   // the ridge between columns 12 (its west face) and 13 (east, lit)
       const sh = (i) => { const e = Math.min(i, w - 1 - i); return e >= 5 ? 0 : 5 - Math.round(Math.sqrt(25 - (5 - e) ** 2)); };   // the rounded shoulders
-      for (let i = 0; i < w; i++) for (let j = sh(i) + 3; j < h + 3; j++) T.add(x0 + i - 3, top + j, -0.9);                       // its shadow on the boards
+      for (let i = 0; i < w; i++) for (let j = sh(i) + 3; j < h + 3; j++) T.add(x0 + i - 3, top + j, -0.9);                       // its shadow on the rock
       for (let i = 0; i < w; i++) for (let j = sh(i); j < h; j++) {
         const x = x0 + i, y = top + j, east = i > rc, rim = i === 0 || i === w - 1 || j === sh(i) || (j === sh(i) + 1 && sh(i) > 0 && i < 5), shoe = j >= h - 3;
         let R, t;
@@ -129,7 +133,7 @@ export const ITEMS = [
         T.set(x, y, R, t); }
       const ink = kind === 'red' ? (lit, east) => [BAS, 0.9 + (east && lit ? 0.9 : 0)] : (lit, east) => [RED, 3.4 + (east ? 0.6 : 0) + (lit ? 0.8 : 0)];
       horns(T, x0 + rc + 1, top + 12, 'l', (hx, hy, lit) => ink(lit, hx - x0 > rc));
-      const hx = x0 + rc + 1, hy = top - 9;   // the hook in the board, the strap down to the rim either side
+      const hx = x0 + rc + 1, hy = top - 9;   // the pin in the rock, the strap down to the rim either side
       T.rect(hx - 1, hy - 1, 3, 3, IR, (i, j) => 2.2 + (i === 2 ? 1.2 : 0) + (j === 0 ? 0.8 : 0)); T.set(hx, hy, IR, 4.4);
       for (const ex of [x0 + 5, x0 + w - 6]) { line(T, hx + (ex > hx ? 1 : -1), hy + 1, ex, top + sh(ex - x0) - 1, E.bark, ex > hx ? 4 : 3); line(T, hx + (ex > hx ? 1 : -1), hy + 2, ex, top + sh(ex - x0), E.bark, 1); }
     };

@@ -2,7 +2,7 @@
 // rows of a ceiling (rows 96..127) under the masonry, so each one's subject is drawn whole in that band, its foot facing the room;
 // the rows over it go on up into the roof (boards, purlins, more of the same at other offsets), never one stamp repeated.
 //  tn_ceil_loft_hides | tn_ceil_skein_poles | tn_ceil_louvre_roof | tn_ceil_steam_vault | tn_ceil_watch_beams
-import { P, G, idx, hash, lift, soak, mkI, rect, fit, rubbleMap, paintCells, cid, skein, blot, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CP, CPP, GL, PO, GD, HL, SK, DP } from './_surfaces_kit.mjs';
+import { P, G, idx, hash, lift, soak, mkI, rect, fit, rubbleMap, paintCells, cid, skein, blot, MI, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CP, CPP, GL, PO, GD, HL, SK, DP } from './_surfaces_kit.mjs';
 
 const S = 128;
 // a round pole along the whole width at row y (3 rows: lit, body, shade), iron hangers up to the boards at the given xs
@@ -94,14 +94,16 @@ export const ITEMS = [
     const course = (y) => ys.find(([y0, h]) => y >= y0 && y < y0 + h) || ys[0];
     paintCells(im, M, (k) => { const q = hash(k, 1, 54), cool = hash(k, 2, 54) < 0.16; return { R: cool ? ST : LS, t: (cool ? [1.8, 2.2, 2.5] : [2, 2.4, 2.8])[q < 0.34 ? 0 : q < 0.7 ? 1 : 2] }; }, { J: [EA, 0.5], hi: 0.8, lo: 0.9, e: 0.4 });
     for (let y = 0; y < S; y++) { const h = course(y)[1]; if (h < 8) for (let x = 0; x < S; x++) lift(im, x, y, -(8 - h) * 0.16); }   // the turned-away courses darker
-    // steam: five blooms heaped along the crown, each a cauliflower of rounds 3..5 px in radius, the lower ones first and the upper over
-    // them: every round lit on its upper east, shadowed on its lower west, so the bloom reads as billows rolling out of the crown
-    const round = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (x * x + y * y > r * r + r * 0.6) continue;
-      const v = (y + r) / (2 * r); P(im, cx + x, cy + y, idx(BN, v < 0.25 ? 2.2 : v < 0.7 ? 1.6 + (x > r / 2 ? 0.3 : 0) : v < 0.9 ? 1.2 : 0.8)); } };
-    for (const [cx, hw, up, sd] of [[8, 9, 0, 1], [36, 14, 2, 2], [63, 6, 0, 3], [90, 12, 1, 4], [117, 8, 2, 5]]) {
-      const n = Math.max(2, Math.round(hw / 3)); for (let q = 0; q < n; q++) round(cx - hw + 4 + Math.round(q * (2 * hw - 8) / Math.max(1, n - 1)), 103 + Math.floor(hash(q, sd, 57) * 2), 3 + Math.floor(hash(q, sd, 58) * 2));
-      for (let q = 0; q < n - 1; q++) round(cx - hw + 7 + Math.round(q * (2 * hw - 14) / Math.max(1, n - 2)) + Math.floor(hash(q, sd, 59) * 3), 99 - Math.floor(hash(q, sd, 60) * 2), 3 + Math.floor(hash(q, sd, 61) * 3));
-      for (let q = 0; q < up; q++) round(cx + Math.round((hash(sd, q, 62) - 0.5) * hw), 95 - q * 3, 3 - q % 2); }
+    // steam: three blooms of their own widths, hanging from the underside of the crown course (a flat top on its joint line, row 97)
+    // and billowing DOWN in ragged rounds of 3..6 px, a few smaller ones dropping lower; the mist ramp's middle, never brighter: the
+    // rounds' bodies MI 2, their lower rims and the flat top (in the course's shadow) MI 1
+    const TOP = 98, mask = new Int8Array(S * S);
+    const round = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const Y = cy + y; if (Y < TOP || x * x + y * y > r * r + r * 0.5) continue;
+      const X = ((cx + x) % S + S) % S, rim = y > 0 && x * x + y * y > (r - 1) * (r - 1) + 0.5; mask[Y * S + X] = 1; P(im, X, Y, rim ? MI[1] : MI[2]); } };
+    for (const [x0, w, sd] of [[6, 36, 1], [55, 18, 2], [86, 26, 3]]) {
+      for (let x = x0 + 2; x < x0 + w - 2; x += 5) { const r = 3 + Math.floor(hash(x, sd, 57) * 4); round(x, TOP + r - 2 + Math.floor(hash(x, sd, 58) * 3), r); }
+      for (let q = 0; q < Math.round(w / 12); q++) { const x = x0 + 5 + Math.floor(hash(q, sd, 59) * (w - 10)), r = 2 + Math.floor(hash(q, sd, 60) * 2); round(x, TOP + 9 + Math.floor(hash(q, sd, 61) * 4), r); }
+      for (let x = x0 + 1; x < x0 + w - 1; x++) { const X = ((x % S) + S) % S; if (mask[TOP * S + X]) P(im, X, TOP, MI[1]); } }
     return im;
   } },
   // 22. the Lantern Watch house's ceiling: tarred boarding above, joists running into the room (their sawn ends in a row at 21..22 px

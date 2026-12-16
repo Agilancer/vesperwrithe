@@ -1,29 +1,30 @@
 // The Castle Approach, surfaces (SURF builder). ROSTER (22: walls 10, floors 7, ceilings 5, no stairs). Sizes are square tori.
+// Each piece has its own construction (what it is made of, how it is laid); walls are dark (means 28..50), one motif per 256 of height.
 //  walls
 //   1 ap_basalt_columns        128  columnar basalt: prisms 10..17 wide, faceted dark-west / front / lit-east, cup joints at random heights, a few segments fallen out
-//   2 ap_cyclopean_polygons    128  cyclopean polygonal masonry: huge unmortared 5..7-sided blocks fitted tight (a power diagram), no courses, warm grey
-//   3 ap_revetment_arches      128  the battered retaining wall of coursed basalt rubble with two blind relieving arches of warm voussoirs, weep holes weeping
-//   4 ap_quarry_face           128  the crag cut flat in benches: split lines, rows of half drill-holes, a plug-and-feather row with its iron wedges still in
-//   5 ap_spiked_parapet        128  a tier of snecked basalt rubble under a saddleback coping bristling with iron spikes (pointing UP), rust weeping from each
-//   6 ap_banner_wall           128  blood-red livery banners on iron rods (folds, swallowtails, the flame-horn mark) against the cyclopean revetment
+//   2 ap_cyclopean_polygons    128  cyclopean polygonal masonry: huge unmortared 5..7-sided blocks fitted tight (a power diagram), no courses, dark warm grey
+//   3 ap_revetment_arches      128  the retaining wall in herringbone: basalt slabs on edge leaning each course the other way, levelling courses, a blind relieving arch, weep holes
+//   4 ap_quarry_face           128  the crag cut in benches stepped back 8..12 (lit treads, spalls), half-round drill grooves down each split face, open splits, plug-and-feather irons
+//   5 ap_spiked_parapet        256  ONE saddleback coping with an iron rail of spikes (pointing UP) on pillowed trapezoid basalt, the beds notched at the heads
+//   6 ap_banner_wall           256  coursed polygonal basalt (wandering beds, flat-planed faces); ONE row of two banners staggered (y 0 and 64): red swallowtail, black square
 //   7 ap_rusticated_gatestone  128  black rock-faced blocks 30+ tall with drafted margins, two carry the flame horns in relief
-//   8 ap_thornbrake            128  wind-bent black thorn scrub out of the crag's cracks, every stem swept east, thorns and a few withered leaves
+//   8 ap_thornbrake            128  black thorn scrub out of the crag's prisms, every stem swept WEST by the wind from the right, 2 px stems with a dark core
 //   9 ap_frost_talus           128  rock shattered into tilted slabs, open wedges of shadow between, frost rime on the lips
-//  10 ap_pavise_wall           128  a crossbow gallery: blood-red pavises planted in a row on the gallery boards under its wall plate, the crag behind
-//  floors (the ground in section: the top rows are the trodden surface)
-//  11 ap_road_setts_ribbed      64  the switchback road: basalt setts with a stone hoof-rib every few setts, on grit, over a packed rubble bed
-//  12 ap_bedrock_ruts          128  the road cut in the living rock: two cart ruts worn into its surface, the bedrock's own joints below
-//  13 ap_scree_grit             64  loose scree and grit: angular basalt flakes of many sizes, finer to the top
-//  14 ap_column_heads          128  the road laid on the heads of basalt prisms (a causeway pavement), the prism faces going down
-//  15 ap_burnt_turf             64  thin wind-burnt turf over rock: a mat of flattened grass, roots running into the cracks of the stone under it
-//  16 ap_gateyard_flags        128  the gate yard: thick black flags on a lime bed, a rust-red iron drain grate over its culvert
-//  17 ap_trestle_deck           64  a timber trestle deck across a gully: deck planks, a stringer, the trestle's caps and braces, the gully dark behind
-//  ceilings (the soffit is the bottom of the tile)
-//  18 ap_ceil_overhang          64  a basalt overhang: strata lips, each with wet drip stains under it and water beads hanging at the lip
-//  19 ap_ceil_cut_tunnel        64  a tunnel hewn through the crag: herringbone bands of pick marks, a torch's soot cloud
-//  20 ap_ceil_gallery_planks    64  the crossbow gallery's plank roof from below: boards over joist ends in iron stirrups, the wall plate
-//  21 ap_ceil_thorn_roots       64  a natural rock arch, black thorn roots creeping along its cracks and hanging in loops
-//  22 ap_ceil_niche_lintels     64  a guard niche roofed with monolithic lintel slabs (their ends seen), the corbelled course over them, lamp soot
+//  10 ap_pavise_wall           256  jointed crag (wavy dip joints, short steep cross joints); ONE row of two pavises staggered (y 0 and 64): red, and black with a red foot
+//  floors (the ground in section: row 0 is the walked top; the top 32 rows are what the game shows)
+//  11 ap_road_setts_ribbed      64  ONE row of 8 px basalt setts, a warm hoof-rib every 32 standing 2 px proud, grit bedding, rounded pebbles in a grit matrix
+//  12 ap_bedrock_ruts          128  the living rock in wandering strata with unbonded leaning joints; two ruts as 2..3 px dips in the walked line, rain level in one
+//  13 ap_scree_grit             64  loose scree: angular flakes overlapping (each casting its shadow), graded grit at the top to hand-sized below, grit clusters, open gaps
+//  14 ap_column_heads          128  a causeway on basalt prism heads: 4-row caps two steps lighter, a dark bed joint, the prisms going down
+//  15 ap_burnt_turf             64  a dun wind-burnt mat 3..5 deep (bark and earth), fibres combed west, torn bare twice, over frost-cracked rock
+//  16 ap_gateyard_flags        128  long black flags (60..90 by 10..12) course on course on lime beds, spalled corners, one cracked; a rust-red drain grate
+//  17 ap_trestle_deck           64  plank ends and a stringer over a trestle: posts every 32 on a sill under a cap, each bay X-braced, bolted; the gully dark
+//  ceilings (the soffit is the bottom of the tile; the bottom 32 rows are what the game shows)
+//  18 ap_ceil_overhang          64  ONE ragged basalt lip (notched back, never hanging), 2 px wet drip streaks down its face, its underside black
+//  19 ap_ceil_cut_tunnel       128  smooth-cut planes (one per advance of the cut) dressed in bands of diagonal tooled grooves, each band struck the other way
+//  20 ap_ceil_gallery_planks    64  ONE board band, joist ends every 32 in iron stirrups on the wall plate, the roof space black over it
+//  21 ap_ceil_thorn_roots      128  a rock soffit with three different clumps of black thorn roots, each tapering to one blunt tail
+//  22 ap_ceil_niche_lintels    128  flat lintel slabs 40..60 long corbelled course on course, each course a hard band of its own tone
 import { Tx, BAS, CYC, IR, RU, RIME, field, band3, fit, pvor, seedGrid, scatter, blocks, facets, stain, rime, chip, hash, wd, wrap, L, tnet, label, polyNet, netPaint, stoneFacets, stamp, line, clamp } from './_surfaces_kit.mjs';
 
 export const ITEMS = [

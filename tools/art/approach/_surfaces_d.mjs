@@ -15,7 +15,7 @@ export const ITEMS = [
       T.set(x, t0 - 1, BAS, 0.7);                                                                    // the parting over the lip's stratum
       for (let y = t0; y < b0; y++) { const j = y - t0; T.set(x, y, BAS, j === 0 ? 4.8 : j === 1 ? 4.0 : 3.3 - (j > (b0 - t0) * 0.6 ? 0.3 : 0)); }
       T.set(x, b0 - 1, BAS, 2.4);                                                                    // the lip's lower arris, turned from the moon
-      for (let y = b0; y < S; y++) T.set(x, y, BAS, y === S - 1 ? 1.2 : 0.6 + (y === b0 ? 0.2 : 0)); }  // the underside, black
+      for (let y = b0; y < S; y++) T.set(x, y, BAS, y === S - 1 ? 1.6 : 0.6 + (y === b0 ? 0.2 : 0)); }  // the underside, black
     for (const [x, l] of [[6, 0], [23, 2], [33, 1], [52, 0], [58, 3]]) { const t0 = top(x), b0 = bot(x);   // drip streaks: wet and dark, a cool sheen down their east edge
       for (let y = t0 + 1 + l; y < b0 - 1; y++) { T.set(x, y, BAS, 2.2); T.set(x + 1, y, WA, y < b0 - 4 ? 2 : 1); } }
     return T.img();
@@ -26,7 +26,7 @@ export const ITEMS = [
   { k: 'ap_ceil_cut_tunnel', title: 'Cut tunnel roof: smooth-cut planes dressed in bands of diagonal pick strokes', kind: 'ceiling', paint() {
     const S = 128, T = new Tx(S, BAS, 3.0);
     const adv = fit(S, (k, q) => 28 + Math.floor(q * 18), 231, 20), ax = []; let u = 0; for (const w of adv) { ax.push(u); u += w; }
-    const plane = (x, y) => { const uu = wrap(x - Math.round(Math.sin((y * 6.2832) / S + ax.length) * 1.6 + Math.sin((y * 18.85) / S + 1) * 0.8), S); let k = 0; while (k + 1 < ax.length && uu >= ax[k + 1]) k++; return [k, uu - ax[k]]; };
+    const plane = (x, y) => { const uu = wrap(x - 17 - Math.round(Math.sin((y * 6.2832) / S + ax.length) * 1.6 + Math.sin((y * 18.85) / S + 1) * 0.8), S); let k = 0; while (k + 1 < ax.length && uu >= ax[k + 1]) k++; return [k, uu - ax[k]]; };
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const [k, p] = plane(x, y); let t = [2.7, 3.1, 2.9, 3.4][k % 4]; if (p === 0) t = 1.2; else if (p === 1) t += 1.0; T.set(x, y, BAS, t); }
     const bands = fit(S, [16, 6, 18, 7, 15, 6, 17, 7, 16, 6, 14], 232, 6); let y0 = 0;
     bands.forEach((h, bi) => { if (bi % 2 === 0) { const s = (bi / 2) % 2 ? 1 : -1, gs = fit(S, (k, q) => 4 + Math.floor(q * 4), 233 + bi, 4); let g = 0;

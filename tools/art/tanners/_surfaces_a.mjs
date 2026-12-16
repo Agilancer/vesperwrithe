@@ -57,18 +57,17 @@ export const ITEMS = [
       blot(cx, cy, rx, ry, n + 5, (x, y) => P(im, x, y, BN[0]), 0.3); }
     // hairline cracks, wandering
     for (const [x0, y0, n] of [[110, 35, 18], [34, 73, 12]]) { let x = x0, y = y0; for (let k = 0; k < n; k++) { P(im, x, y, idx(GM, 0)); y++; if (hash(k, x0, 3) < 0.4) { x += hash(k, x0, 4) < 0.6 ? 1 : -1; P(im, x, y - 1, idx(LM, 0)); } } }
-    // the splash band: an old madder tide soaked in. Its top is torn: tongues licking up 6..12 px where the splashes ran highest, bays
-    // between, the edge stepping in blocks of 2..4 px; inside it the soak is patchy (darker where it soaked twice, a woad patch);
-    // a dark foot line and a few runs under it
+    // the splash band: an old madder tide soaked in. Its top is torn: narrow tongues licking up 5..10 px where the splashes ran highest,
+    // the edge between stepping in blocks of 3 px; a dark foot line and a few runs under it
     const TAU = Math.PI * 2 / S, step = (x) => Math.floor(hash(Math.floor((x + 128) / 3) % 43, 3, 36) * 4);
-    const topAt = (x) => 99 + Math.round(5 * Math.sin(x * TAU * 2 + 1) + 3 * Math.sin(x * TAU * 5 + 2.4) + 2 * Math.sin(x * TAU * 9 + 0.7)) - step(x);
+    const LICK = [[6, 3, 7], [23, 5, 9], [41, 2, 5], [58, 4, 8], [77, 3, 6], [96, 5, 10], [113, 2, 6]];
+    const lick = (x) => { let m = 0; for (const [cx, w, h] of LICK) { const d = Math.min(Math.abs(x - cx), S - Math.abs(x - cx)); if (d <= w) m = Math.max(m, h - Math.round(d * h / (w + 1))); } return m; };
+    const topAt = (x) => 101 + Math.round(2 * Math.sin(x * TAU * 2 + 1) + 1.5 * Math.sin(x * TAU * 5 + 2.4)) - step(x) - lick(x);
     for (let x = 0; x < S; x++) { for (let y = topAt(x); y < 118; y++) soak(im, x, y, MADDER_O, y > 113 ? -1 : y - topAt(x) < 2 ? 1 : 0); if (hash(x >> 1, 9, 37) < 0.8) soak(im, x, 118, MADDER_O, -1); }
-    for (let n = 0; n < 7; n++) { const cx = Math.floor(hash(n, 1, 38) * S), cy = 106 + Math.floor(hash(n, 2, 38) * 8), wo = n === 3;
-      blot(cx, cy, 4 + hash(n, 3, 38) * 6, 2 + hash(n, 4, 38) * 2, n, (x, y) => { if (y > topAt(x) + 1 && y < 118) soak(im, x, y, wo ? WOAD_O : MADDER_O, -1); }, 0.35); }
     for (let k = 0; k < 9; k++) { const x = Math.floor(hash(k, 1, 37) * S), len = 4 + Math.floor(hash(k, 2, 37) * 7); for (let j = 0; j < len; j++) { soak(im, x, 118 + j, MADDER_O, -1); if (j < len - 2) soak(im, x + 1, 118 + j, MADDER_O, 0); } }
     // spatter thrown up out of the band: drops of 2..4 px, each one colour with a darker rim on its west and foot; thick just over the
     // torn top and thinning upward; a few bigger splashes of 4..5 sit loose just over the edge, as if torn off it
-    const DROP = [[[0, 0], [1, 0], [0, 1], [1, 1]], [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]], [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2], [2, 2]], [[0, 0], [1, 0], [1, 1], [2, 1]]];
+    const DROP = [[[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2], [2, 2]], [[0, 0], [1, 0], [1, 1], [2, 1]]];
     const DY = [[CPP[1], CPP[2]], [CPP[1], CPP[2]], [CPP[1], CPP[2]], [WOAD[0], WOAD[1]], [WELD[1], WELD[2]]];
     for (let k = 0; k < 40; k++) { const x = Math.floor(hash(k, 8, 35) * S), q = hash(k, 7, 35), y = topAt(x) - 3 - Math.floor(Math.pow(q, 1.6) * 20), sh = DROP[Math.floor(hash(k, 10, 35) * (q < 0.25 ? 5 : 3))], [d0, d1] = DY[Math.floor(hash(k, 9, 35) * DY.length)];
       const mx = Math.max(...sh.map(([i]) => i)), my = Math.max(...sh.map(([, j]) => j));
@@ -133,17 +132,32 @@ export const ITEMS = [
     const { M } = rubbleMap(S, { hs: fit(S, [6, 5, 7, 6, 5, 6, 8, 5], 4), seed: 13, w: (n, q) => 16 + Math.floor(q * 28), drop: 0.2, round: 0, round2: 0.2, wob: 0.15 });
     paintCells(im, M, (k) => ({ R: hash(k, 2, 71) < 0.22 ? LS : ST, t: [1.8, 2.2, 2.6][Math.floor(hash(k, 1, 71) * 3)] }), { J: [EA, 0.6], hi: 1, hi2: 0, lo: 0.8, e: 0.5 });
     // the leaks first, so the pipes sit over their own stains
-    for (const [x, y, D, len, w] of [[46, 30, LIQUOR_O, 46, 8], [46, 94, MADDER_O, 30, 7], [104, 74, WOAD_O, 34, 6]]) oldStain(im, M, x, y, len, w, D);
+    oldStain(im, M, 104, 74, 34, 6, WOAD_O);
+    const PX = 40;
+    // two sockets leak: from each a stain fans down the stone west of the pipe, 3 px wide at the mouth and 8 at its foot 34 rows down,
+    // soaked into the stones (the joints stay dark), deepest at its core, its edge a step paler where it dried first
+    for (const [y, D, len] of [[40, [EA[2], WD[2], WD[3], DT[3]], 34], [104, MADDER_O, 30]]) for (let j = 0; j < len; j++) { const f = j / len, ww = 3 + Math.round(f * 5) + (hash(j >> 2, y, 5) < 0.3 ? 1 : 0), x1 = PX - 3 - Math.round(Math.sin(j * 0.15 + y) * 0.8);
+      if (f > 0.85 && hash(j >> 1, y, 6) < (f - 0.85) * 6) continue;
+      for (let i = 0; i < ww; i++) { const X = x1 - i; if (cid(M, X, y + 3 + j) < 0) continue; P(im, X, y + 3 + j, D[i === ww - 1 || i === 0 && j > 4 ? 1 : j < 6 ? 3 : 2]); } }
     // the pipe: 12 wide, salt glaze (bark-brown body, a lit band, the glaze's glint in a short broken run on the lit side)
-    const PX = 40, GL8 = [1.2, 2, 2.4, 2.7, 3, 3.3, 3.6, 4.2, 3.4, 2.8, 2.2, 1.4];
+    const GL8 = [1.2, 2, 2.4, 2.7, 3, 3.3, 3.6, 4.2, 3.4, 2.8, 2.2, 1.4];
     for (let y = 0; y < S; y++) for (let i = 0; i < 12; i++) P(im, PX + i, y, idx(WD, GL8[i] + (i === 7 && (y % 9 > 5) ? 0.8 : 0)));
     for (let y = 0; y < S; y++) { P(im, PX + 12, y, idx(EA, 1)); lift(im, PX - 1, y, -1); lift(im, PX - 2, y, -0.5); }
-    // one socket per 32 px length, at its head: a bell that flares out to 3 px proud and tapers back over six rows, its mouth caulked
-    // dark where the length above enters it; lit on its east side, its shadow under it; two of the joints leak
-    for (const y of [8, 40, 72, 104]) { for (let j = 0; j < 7; j++) { const fl = j < 2 ? 3 : j < 4 ? 2 : j < 6 ? 1 : 0; for (let i = -fl; i < 12 + fl; i++) { if (j === 6 && i >= 0 && i < 12) continue; const t = (j === 0 ? 1.2 : j === 1 ? 4 : 3.1 - j * 0.15) + (i >= 11 + fl - 1 ? 0.9 : i <= -fl ? -1 : 0) + (i === 8 && j > 1 ? 1 : 0); P(im, PX + i, y + j, j === 0 && i > -2 && i < 13 ? idx(EA, 0.6) : idx(WD, t)); } }
-      for (let i = -1; i < 13; i++) lift(im, PX + i, y + 7, -0.8); }
-    for (const [y, D] of [[40, LIQUOR_O], [104, MADDER_O]]) { for (let j = 0; j < 14; j++) { lift(im, PX + 2, y + 7 + j, -1); if (j < 9) lift(im, PX + 3, y + 7 + j, -1); }
-      for (let j = 0; j < 22; j++) for (let i = 0; i < (j < 8 ? 3 : 2); i++) soak(im, PX - 4 - i + (j > 12 ? 1 : 0), y + 2 + j, D, i === 0 ? -1 : 0); }
+    // one socket per 32 px length, at its head only (the foot of the length above goes plain into it): a bell 18 wide and 10 deep, its
+    // mouth a lit rim round a dark caulked ring, its body glazed like the pipe and lit on the east, its shoulder sloping back in over
+    // three rows into the pipe; the shoulder's shadow on the pipe under it and the bell's on the wall to its west
+    const BG = [1, 1.6, 2, 2.4, 2.7, 3, 3.3, 3.6, 4, 4.4, 4, 3.6, 3.2, 2.8, 2.4, 2, 1.6, 1.2];
+    for (const y of [8, 40, 72, 104]) { for (let j = 0; j < 10; j++) { const fl = j < 6 ? 3 : j < 8 ? 2 : j < 10 ? 1 : 0;
+        for (let i = -fl; i < 12 + fl; i++) { const c = i + 3, sh = j >= 6 ? -0.5 - (j - 6) * 0.2 : 0;
+          let col = j === 0 ? idx(WD, i < 0 || i > 11 ? 4 : 2.6) : j === 1 ? (i < 0 || i > 11 ? idx(WD, 3) : idx(EA, 0.4)) : j === 2 ? idx(WD, 1.4 + (i > 8 ? 1 : 0)) : idx(WD, BG[c] + sh - (j === 3 ? 0.4 : 0));
+          if (j === 0 && i >= 2 && i < 10) col = idx(LM, 1);                     // the caulking packed in the mouth
+          P(im, PX + i, y + j, col); } }
+      for (let i = 0; i < 12; i++) lift(im, PX + i, y + 10, -0.5);
+      for (let j = 1; j < 11; j++) { lift(im, PX - 4, y + j, -1); lift(im, PX - 5, y + j, -0.5); } }
+    // the leaks: a crust dried on the west of the mouth in the liquor's colour, and a wet run down the pipe under the joint
+    for (const [y, D] of [[40, LIQUOR_O], [104, MADDER_O]]) { for (const [i, j] of [[-3, 0], [-2, 0], [-3, 1], [-2, 1], [-1, 1], [-3, 2], [-3, 3], [-2, 2]]) P(im, PX + i, y + j, D[j < 2 ? 3 : 2]);
+      for (let j = 0; j < 18; j++) { P(im, PX + 4, y + 10 + j, D[j < 12 ? 1 : 0]); if (j < 12) P(im, PX + 5, y + 10 + j, D[j < 6 ? 2 : 1]); }
+      P(im, PX + 4, y + 28, D[1]); P(im, PX + 5, y + 28, D[1]); P(im, PX + 4, y + 29, D[0]); P(im, PX + 5, y + 29, D[0]); }
     // iron holdfasts: a strap round the pipe, its ends leaded into the wall either side
     for (const y of [26, 90]) { for (let i = -4; i < 16; i++) P(im, PX + i, y, idx(IR, i < 0 || i > 11 ? 2 : 3.2)); for (let i = -4; i < 16; i++) P(im, PX + i, y + 1, idx(IR, 1.4)); stud(im, PX - 6, y, IR, 2.4); stud(im, PX + 16, y, IR, 2.8); }
     // the branch: a socket elbow from the pipe's east side, then a short run east that dives into the wall (a dark mouth round it)

@@ -52,7 +52,7 @@ export const strip = (H, so, layers) => () => { const T = Tx(H); if (so.interior
   return T; };
 
 // ---- silhouettes: wrapping masks in depth values with a cold rim on top and right edges (value 9 = a thin line: no rim) ----------------------------------------------
-export const SILPAL = { 1: [Pl[0], Cd[3], Cd[2]], 2: [Dp[2], Cd[3], Cd[2]], 3: [Sk[3], Cd[2], Cd[1]], 4: [Sk[4], Cd[2], 0], 5: [Dp[0], Cd[2], Cd[1]], 6: [Pl[1], Cd[3], Cd[2]], 9: [Dp[1], 0, 0], 8: [Dp[2], 0, 0], 7: [Sk[3], 0, 0] };
+export const SILPAL = { 1: [Pl[0], Cd[3], Cd[2]], 2: [Dp[2], Cd[3], Cd[2]], 3: [Sk[3], Cd[2], Cd[1]], 4: [Sk[4], Cd[2], 0], 5: [Dp[0], Cd[2], Cd[1]], 6: [Pl[1], Cd[3], Cd[2]], 10: [Dp[1], Gv[1], Gv[0]], 11: [Sk[3], Gv[0], 0], 12: [Gl[1], Gl[2], Gl[1]], 13: [Gl[0], Gl[1], 0], 9: [Dp[1], 0, 0], 8: [Dp[2], 0, 0], 7: [Sk[3], 0, 0] };
 export class Sil {
   constructor(H) { this.h = H; this.m = new Uint8Array(W * H); }
   set(x, y, v = 1) { x = ((Math.floor(x) % W) + W) % W; y = Math.floor(y); if (y >= 0 && y < this.h) this.m[y * W + x] = v; }
@@ -62,6 +62,7 @@ export class Sil {
   fn(x0, x1, top, yb, v = 1) { for (let x = Math.floor(x0); x < Math.ceil(x1); x++) { const t = Math.round(top(x)); for (let y = t; y < yb; y++) this.set(x, y, v); } }
   seg(x0, y0, x1, y1, w = 2, v = 1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1; for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; for (let j = 0; j < w; j++) for (let k = 0; k < w; k++) this.set(x - w / 2 + j, y - w / 2 + k, v); } }
   clear(x0, y0, x1, y1) { this.rect(x0, y0, x1, y1, 0); }
+  ell(cx, cy, rx, ry, v = 1) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, w = (y + 0.5 - cy) / ry; if (u * u + w * w <= 1) this.set(x, y, v); } }
   paint(T, pal = SILPAL) { for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const v = this.m[y * W + x]; if (!v) continue; const P = pal[v] ?? pal[1]; let c = P[0];
       if (P[1] && !this.get(x, y - 1) && this.get(x, y + 1)) c = P[1]; else if (P[2] && !this.get(x + 1, y) && this.get(x - 1, y) && this.get(x, y - 1)) c = P[2]; T.px(x, y, c); } }
 }

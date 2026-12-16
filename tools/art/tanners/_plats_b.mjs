@@ -32,12 +32,18 @@ export const ITEMS = [
     fillR(img, 0, W, 9, [0.6, 0.8, 0.8, 0.8, 0.8, 1.2], EA);                                        // the soffit in shadow, its lip
     T((x0, role, t) => { for (const jx of [2, 10]) endGrain(img, x0 + jx, 9, 5, 5, { b: 2.2, check: false }); if (role === 'm' && alt(t)) { bolt(img, x0 + 3, 6); bolt(img, x0 + 11, 6); } });
   }),
-  // 7. a louvred loft's balcony: the deck plank, then a louvred apron (each blade tilted out to throw the rain: its lit top edge,
-  //    its face going dark, two rows of dark gap under it) between a top and a bottom rail; raking brackets into the wall at the ends
+  // 7. a louvred loft's balcony: the deck plank, then a louvred apron in 16 px bays between muntins (each blade tilted, dropping a row
+  //    every 2 px: its lit top edge, its face going dark, its lip, two rows of dark gap under it) between a top and a bottom rail;
+  //    raking brackets into the wall at the ends
   mk('tnp_louvre_balcony', 'Louvred balcony apron on raking brackets', 34, OL, (img, n, W, T) => {
     T((x0, role, t) => board(img, x0, x0 + 16, 0, 4, { b: 3.3, seed: 4, butts: role === 'm' ? (alt(t) ? [11] : [5]) : role === 'c' ? [8] : [], west: role === 'w' || role === 's', east: role === 'e' || role === 's' }));
     board(img, 0, W, 4, 2, { b: 2.6, seed: 2, west: true, east: true });
-    for (let y = 6; y < 21; y++) for (let x = 0; x < W; x++) { const j = (y - 6) % 5; img.px(x, y, x === 0 ? idx(WD, 1.6) : x === W - 1 ? idx(WD, 3) : [idx(WD, 3.6), idx(WD, 2.6), idx(WD, 1.8), EA[0], idx(EA, 1)][j]); }
+    // the blades, tilted: between muntins 2 wide at each 16 px bay, each blade drops a row every 2 px toward the east (its lit top edge,
+    // two rows of face going dark, its lower lip), then the 2 px dark gap under it; the drop starts afresh behind each muntin
+    T((x0, role) => { for (let i = 0; i < 16; i++) for (let y = 6; y < 21; y++) { const x = x0 + i;
+      if (i < 2) { img.px(x, y, idx(WD, i === 0 ? 1.6 : 3 + (y === 6 ? 0.6 : 0))); continue; }
+      if ((role === 'e' || role === 's') && i >= 14) { img.px(x, y, idx(WD, i === 15 ? 3 : 2)); continue; }
+      const u = ((y - 6 - ((i - 2) >> 1)) % 6 + 6) % 6; img.px(x, y, [idx(WD, 3.8), idx(WD, 2.8), idx(WD, 2.2), idx(WD, 1.2), EA[0], idx(EA, 0.6)][u]); } });
     board(img, 0, W, 21, 2, { b: 2.2, seed: 6, west: true, east: true });
     T((x0, role) => { const r = role === 's' ? 5 : 11; if (role === 'w' || role === 's') rake(img, x0, 23, false, { h: 11, reach: r }); if (role === 'e' || role === 's') rake(img, x0, 23, true, { h: 11, reach: r }); });
   }),

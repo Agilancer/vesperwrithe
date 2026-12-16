@@ -380,3 +380,34 @@ export function coronet(T, cx, yb, hw = 9) { for (let x = cx - hw; x <= cx + hw;
 // moss settled in the gilt and on the copings: small clusters of 2..3 px along the top edges of what is painted in a box
 export function moss(T, x0, y0, x1, y1, dens = 0.06, sd = 7) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!T.a(x, y) || T.a(x, y - 1)) continue; if (hash(x >> 2, y, sd) > dens) continue; if ((x & 3) !== 0) continue; T.px(x, y, Gr[3]); T.px(x + 1, y, Gr[2]); T.px(x + 1, y - 1, Gr[3]); if (hash(x, y, sd + 1) > 0.5) T.px(x + 2, y, Gr[2]); } }
 
+
+// ---- the lion-mask spout, domes, columns, scalloped basins ------------------------------------------------------------------------------------------------------------------
+// a gilt LION MASK (a garden spout, never a human face): a ring of mane locks, the brow, two dark eyes under it, the muzzle, an open mouth with the pipe; dulled
+// gilt (1..2), the moonlit locks on the upper right a step up; returns the mouth point (where the water leaves)
+export function lionMask(T, cx, cy, s = 10, o = {}) { const R = o.R ?? Gd, b = o.b ?? 1.6, M = new Mask(T.w, T.h, T.wrap);
+  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, rr = s * (0.92 + (k & 1) * 0.12); M.ell(cx + Math.cos(a) * rr * 0.78, cy + Math.sin(a) * rr * 0.86, s * 0.3, s * 0.3, 1); }
+  M.ell(cx, cy, s * 0.82, s * 0.9, 1); M.ell(cx, cy + s * 0.05, s * 0.52, s * 0.62, 2);
+  for (let y = Math.floor(cy - s * 1.4); y <= cy + s * 1.4; y++) for (let x = Math.floor(cx - s * 1.3); x <= cx + s * 1.3; x++) { const v = M.get(x, y); if (!v) continue; const u = (x + 0.5 - cx) / s, w = (y + 0.5 - cy) / s;
+    let t = b + (v === 1 ? (u - w > 0.5 ? 1 : u - w < -0.8 ? -0.8 : 0) + ((Math.floor(Math.atan2(w, u) * 2.2) & 1) ? -0.5 : 0) : (u > 0.15 ? 0.7 : u < -0.3 ? -0.5 : 0.1)); T.px(x, y, at(R, t)); }
+  const ey = Math.round(cy - s * 0.22); for (const ex of [Math.round(cx - s * 0.26) - 1, Math.round(cx + s * 0.26)]) { T.rect(ex, ey, 2, 2, at(R, b - 1.4)); T.px(ex, ey - 1, at(R, b + 0.8)); T.px(ex + 1, ey - 1, at(R, b + 0.8)); }
+  T.hline(Math.round(cx - s * 0.4), Math.round(cx + s * 0.4), ey - 2, at(R, b + 1)); T.rect(Math.round(cx - s * 0.12), Math.round(cy + s * 0.05), Math.max(2, Math.round(s * 0.26)), 2, at(R, b - 0.6));
+  const my = Math.round(cy + s * 0.38), mw = Math.max(2, Math.round(s * 0.3)); T.rect(Math.round(cx - mw / 2), my, mw, 3, Dp[0]); T.hline(Math.round(cx - mw / 2) - 1, Math.round(cx + mw / 2), my - 1, at(R, b + 0.6)); T.rect(cx - 1, my + 1, 2, 2, Ir[2]);
+  return [cx, my + 3]; }
+// a dome (lead, or stone) seen square: a half ellipse banded across its width (lit right of centre), ribs that crowd to both edges, a moonlit crown
+export function dome(T, cx, yb, r, h, o = {}) { const R = o.R ?? Ir, b = o.b ?? 2.2, ribs = o.ribs ?? 8, RR = o.ribR ?? Gd;
+  for (let y = Math.floor(yb - h); y < yb; y++) for (let x = Math.floor(cx - r); x < cx + r; x++) { const u = (x + 0.5 - cx) / r, v = (yb - y - 0.5) / h; if (u * u + v * v > 1) continue; const a = Math.asin(cl(u / Math.sqrt(Math.max(1e-6, 1 - v * v)), -1, 1)), k = (a / Math.PI + 0.5) * ribs;
+    let t = b + (u > 0.84 ? 0 : u > 0.15 ? 1 : u > -0.35 ? 0 : u > -0.75 ? -0.7 : -1.2) + (v > 0.86 ? 0.5 : 0); let c = at(R, t); if (Math.abs(k - Math.round(k)) * r * Math.cos(a) < 0.55 && v < 0.93) c = at(RR, (o.ribB ?? 1.4) + (u > 0.15 ? 0.6 : 0)); T.px(x, y, c); } }
+// a column shaft (round, seen square): banded across, a base of two tori and a plinth, a capital (gilt Ionic volutes or a stone Tuscan echinus)
+export function column(T, cx, yb, h, w = 10, o = {}) { const R = o.R ?? DR, b = o.b ?? 3, x0 = Math.round(cx - w / 2);
+  for (let y = yb - h + 6; y < yb - 5; y++) { const q = (yb - y) / h, ww = w - (q > 0.66 ? 1 : 0), xa = Math.round(cx - ww / 2); for (let x = xa; x < xa + ww; x++) { const u = (x + 0.5 - cx) / (ww / 2); T.px(x, y, at(R, b + (u > 0.75 ? 0.2 : u > 0.1 ? 1 : u > -0.4 ? 0 : -1))); } }
+  for (let y = yb - 5; y < yb; y++) for (let x = x0 - 2; x < x0 + w + 2; x++) T.px(x, y, at(R, b + (y === yb - 5 || y === yb - 3 ? 1 : 0) + (x >= x0 + w ? 0.5 : x < x0 - 1 ? -0.6 : 0) - (y === yb - 1 ? 0.8 : 0)));
+  const ct = yb - h; for (let y = ct; y < ct + 6; y++) for (let x = x0 - 2; x < x0 + w + 2; x++) T.px(x, y, y === ct ? at(R, b + 1.2) : y < ct + 2 ? at(R, b) : o.gilt ? (x < x0 || x >= x0 + w - 1 ? Gd[2] : Gd[1]) : at(R, b + (x > cx ? 0.6 : -0.3)));
+  if (o.gilt) for (const s of [-1, 1]) { const vx = s < 0 ? x0 - 2 : x0 + w + 1; T.px(vx, ct + 3, Gd[3]); T.px(vx, ct + 4, Gd[2]); } }
+// a scalloped basin seen side-on: a moulded lip, the bowl tapering to its stem in hard bands, the lower edge of the lip scalloped; the water lies level 1 px under
+// the rim (its sheen row only, since we look at it square); returns the rim y
+export function basin(T, cx, y, w, h, o = {}) { const R = o.R ?? DR, b = o.b ?? 3, hw = w / 2;
+  for (let yy = y; yy < y + h; yy++) { const q = (yy - y) / h, ww = hw * (1 - Math.pow(q, 1.6) * 0.72); for (let x = Math.floor(cx - ww); x < cx + ww; x++) { const u = (x + 0.5 - cx) / ww; let t = b + (u > 0.5 ? 0.8 : u > -0.2 ? 0 : -0.8) - (q > 0.7 ? 0.5 : 0); if (yy < y + 3) t = b + (yy === y ? 1.3 : 0.4) + (u > 0.6 ? 0.4 : 0); else if (yy === y + 3) t = b - 1.2;
+    else if (Math.abs(((x - cx) / 6) - Math.round((x - cx) / 6)) < 0.12 && q < 0.85) t -= 0.9; T.px(x, yy, at(R, t)); } }
+  for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const k = ((x - cx + 600) % 6); if (k === 1 || k === 2 || k === 3) T.px(x, y + 3, at(R, b - 0.4)); }
+  if (o.water !== false) for (let x = Math.floor(cx - hw + 3); x < cx + hw - 3; x++) { T.px(x, y + 1, pn(x, 8, 3) > 0.45 ? Mi[2] : Mi[1]); T.px(x, y + 2, Wt[3]); }
+  return y; }

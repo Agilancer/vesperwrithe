@@ -122,7 +122,7 @@ export const ITEMS = [
       for (let y = 0; y < m; y++) { const bun = Math.floor((xx + y * 2 + 64) / 3), h = hash(bun, 1, 196), R = h < 0.45 ? E.bark : E.earth;
         let t = (R === E.bark ? 3.0 : 3.4) + (h > 0.8 ? 0.8 : 0); if (y === 0) t += 1.0; if (y === m - 1) { T.set(xx, y, E.earth, 1.0); continue; } if (edge) t -= 0.6;
         T.set(xx, y, R, t); } }
-    for (let xx = 0; xx < S; xx++) T.set(xx, S - 1, BAS, 2.6);
+    for (let xx = 0; xx < S; xx++) { T.set(xx, S - 2, BAS, 2.4); T.set(xx, S - 1, BAS, 3.6); }
     return T.img();
   } },
 
