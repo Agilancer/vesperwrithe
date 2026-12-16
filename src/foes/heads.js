@@ -4,7 +4,7 @@
 // (fire one way, frost the other), a cyclops's head and its gaze, a plaster cherub, a dead king who throws his crown,
 // and a marble bust that knocks itself over and rolls. A family module (contract: top of src/foes.js); art:
 // tools/art/foes/heads.mjs -> foe_heads.
-import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, family, glow, drawBlink, fxOf } from './_dead.js';
+import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, pace, family, glow, drawBlink, fxOf } from './_dead.js';
 
 const STONE = ['#293533', '#49594f', '#71836f', '#a1af93'], BONE = ['#2a1b2c', '#584456', '#8f7c7c', '#c5b59a'], BRONZE = ['#2b1919', '#48291c', '#6b4421', '#b58d3e'], MARBLE = ['#393a56', '#6f758c', '#b8bec8', '#dfe1dc'];
 const AIR = { fly: true, spawn: 'air' };
@@ -98,13 +98,34 @@ AI.spithead = (e, F) => {
 };
 function pool(s, F) { const e = s.src; if (!e || s.t > s.life) return; const f = F.floorAt(s.x, s.y - 12, s.y + 12); if (f === null) return; puffAt(e, F, 'puddle', s.x, f - 7, { r: 7, dmg: Math.ceil(s.dmg * 0.5), pierce: true }); }
 
-// hops along on its jaw, chattering; rocks back gaping and springs at you
+// hops along on its jaw, chattering; rocks back gaping and springs at you. A mark on the floor shows where it means to
+// land, and it lands ready: while he is still near, a second pounce follows the first (rock back, mark, spring), then
+// it hops off a little way to chatter before the next
 AI.chatterskull = (e, F) => {
-  if (e.state === 'leap') { if (fr(e, F) === 2 && !e.jumped && e.ground) { e.jumped = true; F.jump(e, 3.6, e.face * 2.4); F.sfx('jump'); } blow(e, F); return void done(e, F, 40, 80); }
+  if (e.state === 'leap') {
+    if (fr(e, F) === 2 && !e.jumped && e.ground) { e.jumped = true; F.jump(e, 3.6, F.clamp((e.lx - e.x) / 29, -3, 3)); F.sfx('jump'); }
+    if (e.jumped && !e.ground && !e.struck && F.strike(e, NIP)) e.struck = true; else blow(e, F);
+    if (F.done(e) && e.ground) {
+      F.spawnFx('dust', e.x, e.y); F.sfx('tick');
+      if (!e.chain && near(e, F, 110, 40) && F.claimToken(e, 1, 90, 'melee')) { e.chain = 1; pounce(e, F); return; }
+      e.state = 'hop'; e.cd = F.irnd(30, 55); e.chain = 0; e.away = F.irnd(16, 28); F.releaseToken(e);
+    }
+    return;
+  }
   e.cd--; e.jumped = false; F.face(e);
-  if (e.cd <= 0 && e.ground && near(e, F, 70, 30)) { e.state = 'leap'; play(e, F, 'leap'); return; }
-  play(e, F, 'walk'); const i = fr(e, F); if (i === 3) e.hopped = false; if (e.ground && i === 1 && !e.hopped) { e.hopped = true; F.jump(e, 2.2, e.face * 1.3); F.sfx('tick'); }
+  if (e.cd <= 0 && e.ground && near(e, F, 80, 30)) { if (F.claimToken(e, 1, 90, 'melee')) { e.chain = 0; pounce(e, F); return; } e.cd = F.irnd(14, 26); e.away = 12; }
+  e.state = 'hop'; play(e, F, 'walk');
+  if (e.cd > 0 && Math.abs(F.dx(e)) < 30 && !(e.away > 0)) e.away = F.irnd(20, 32);
+  if (e.away > 0) { e.away--; e.face = -(Math.sign(F.dx(e)) || e.face); }   // a skip or two back off him between pounces
+  const i = fr(e, F); if (i === 3) e.hopped = false; if (e.ground && i === 1 && !e.hopped) { e.hopped = true; F.jump(e, 2.2, e.face * 1.3); F.sfx('tick'); }
 };
+const NIP = [-2, -16, 14, 16];
+// rock back and spring: it means to land on his spot as it is now (the floor marked there till it does)
+function pounce(e, F) {
+  F.face(e); const d = F.clamp(F.dx(e) - e.face * 10, -87, 87); e.lx = e.x + (Math.abs(d) < 20 ? e.face * 20 : d);
+  const f = F.floorAt(e.lx, e.y - 30, e.y + 30); F.rune(e.lx, f ?? e.y, 30, { w: 14 });
+  e.state = 'leap'; e.jumped = false; play(e, F, 'leap', true);
+}
 
 // hangs off at a distance; swings its beak round to point at you, then dives along that line beak first. Where it
 // strikes stone it sticks a moment, and is easy to hit
@@ -217,23 +238,34 @@ function crownBack(s, F) {
   if (d < 8) s.dead = true;
 }
 
-// shuffles toward you on its socle; its eyes light, it rocks back and throws itself down, and rolls at you till
-// it meets a wall; then it rights itself
+// shuffles toward you on its socle; its eyes light, it rocks back (a dotted line runs down the lane it will take) and
+// throws itself down, and rolls at you till it meets a wall. The first wall it meets it rebounds from: a crack of stone,
+// a hop, a glint, the lane back marked, and it rolls back the way it came. Then it rights itself
 AI.rollingbust = {
   think(e, F) {
-    if (e.state === 'tip') { if (F.done(e)) { e.state = 'roll'; e.run = 0; e.dir = e.face; play(e, F, 'roll'); F.sfx('thud'); } return; }
+    if (e.state === 'tip') { if (F.done(e)) { e.state = 'roll'; e.run = 0; e.dir = e.face; e.rb = 0; play(e, F, 'roll'); F.sfx('thud'); } return; }
     if (e.state === 'roll') {
-      e.run++; const ok = F.walk(e, 3.4, false); if (!e.struck && F.strike(e, ROLL)) e.struck = true; if (e.run % 12 === 0) F.sfx('step');
-      if (!ok || e.run > 90) { e.state = 'rise'; play(e, F, 'rise'); if (!ok) { F.sfx('thud'); F.shake(3); puffAt(e, F, 'dust', e.x + e.dir * 10, e.y - 10); } } return;
+      e.run++; e.face = e.dir; const r = F.step(e, e.dir * 3.4, false); if (!e.struck && F.strike(e, ROLL)) e.struck = true; if (e.run % 12 === 0) F.sfx('step');
+      if (r === 1 && !e.rb && e.run > 10) {   // a wall: rebound
+        e.state = 'rebound'; e.rb = 20; F.sfx('thud'); F.shake(3); puffAt(e, F, 'dust', e.x + e.dir * 10, e.y - 10);
+        F.jump(e, 2.2, -e.dir * 0.6); F.telegraph(e, 'glint', 20, { hold: false, tip: [-6, -32, 6, 6] }); lane(e, F, -e.dir, 20); return;
+      }
+      if (r || e.run > 90) { e.state = 'rise'; play(e, F, 'rise'); F.releaseToken(e); if (r === 1) { F.sfx('thud'); F.shake(3); puffAt(e, F, 'dust', e.x + e.dir * 10, e.y - 10); } } return;
     }
-    if (e.state === 'rise') return void done(e, F, 70, 120);
+    if (e.state === 'rebound') { e.at = 0; if (--e.rb <= 0 && e.ground) { e.dir = -e.dir; e.face = e.dir; e.state = 'roll'; e.run = 0; e.rb = 1; e.struck = false; F.sfx('dash'); } return; }
+    if (e.state === 'rise') return void done(e, F, 60, 100);
     F.face(e); e.cd--; e.struck = false;
-    if (e.cd <= 0 && Math.abs(F.dx(e)) < 200 && Math.abs(F.dy(e)) < 24 && F.seen(e)) { e.state = 'tip'; play(e, F, 'tip'); return; }
-    keepAt(e, F, 40, 90);
+    if (e.cd <= 0 && Math.abs(F.dx(e)) < 200 && Math.abs(F.dy(e)) < 24 && F.seen(e)) {
+      if (F.claimToken(e, 1, 200, 'melee')) { e.state = 'tip'; play(e, F, 'tip'); lane(e, F, e.face, 24); return; }
+      e.cd = F.irnd(14, 26);
+    }
+    pace(e, F, 40, 90, { rest: 0.1 });
   },
-  noReel: (e) => e.state === 'roll' || e.state === 'tip',
+  noReel: (e) => e.state === 'roll' || e.state === 'tip' || e.state === 'rebound',
 };
 const ROLL = [-12, -26, 24, 26];
+// the lane a roll will take, dotted along the floor to the wall (or a long way on)
+function lane(e, F, dir, ticks) { let x = e.x; for (let i = 0; i < 30 && !F.solid(x + dir * 12, e.y - 8) && F.floorAt(x + dir * 12, e.y - 12, e.y + 12) !== null; i++) x += dir * 10; F.rune(e.x + dir * 12, e.y - 2, ticks, { to: [x, e.y - 2] }); }
 
 const fam = family('heads', 'The Severed Choir', K, AI, { deathSfx: 'thud' });
 const die0 = fam.die;

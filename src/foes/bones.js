@@ -4,6 +4,7 @@
 // the air. A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/bones.mjs -> foe_bones.
 // Bone breaks under a mace and burns in holy light; a point slips between the ribs. Nothing here bleeds.
 import { play, stride, blow, loosed, fr, lob, missile, near, ahead, pbox, keepAt, family, drawBlink, glow } from './_dead.js';
+import { pace } from './_dead.js';
 
 const BONE = ['#584456', '#8f7c7c', '#c5b59a', '#ebe1c2'], OLD = ['#47292b', '#764f36', '#a5804c', '#cfb376'], ASH = ['#30304a', '#585c7c', '#8e94ac', '#c8cedb'];
 const DEAD = { bloodless: true, bits: BONE, weak: ['crush', 'holy'], resist: ['thrust', 'stab', 'dark'] };
@@ -25,17 +26,45 @@ const K = {
 // ---------------------------------------------------------------- the kinds' minds
 const AI = {};
 
-// keeps a throw's length off, sidling; pulls a bone from its sack and lobs it end over end where he stands
+// keeps a throw's length off, pacing; pulls a bone from its sack and lobs it end over end where he stands. Every other
+// throw is a pair (a glint as it cocks its arm): one high and slow at him, one low and quick a beat after, where he is
+// running to. Rushed, it hops back and pitches two flat as it lands; cornered, it pitches them where it stands
 AI.bonelobber = (e, F) => {
   const ad = Math.abs(F.dx(e));
   if (e.state === 'throw') {
-    const q = loosed(e, F); if (q) { const p = F.p, t = F.clamp(ad * 0.32 + 30, 34, 64), g = 0.17, [vx, vy] = lob(q[0], q[1], p.x + F.rnd(-10, 10), p.y - 24, t, g); missile(e, F, 'bone', { x: q[0], y: q[1], vx: F.clamp(vx, -3.4, 3.4), vy, g, r: 4, parry: true, life: 220 }); F.sfx('swing'); }
-    if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(70, 130); } return;
+    if (e.pair && !e.quick && fr(e, F) === 3 && !e.tgd) { e.tgd = 1; F.telegraph(e, 'glint', 14, { tip: [0, -58, 6, 6] }); }
+    const q = loosed(e, F); if (q) { pitch(e, F, q, e.quick ? 'flat' : 'high'); if (e.pair) e.q2 = 8; }
+    if (e.q2 > 0 && --e.q2 === 0) pitch(e, F, mouth(e, F), e.quick ? 'lead' : 'low');
+    if (F.done(e) && !(e.q2 > 0)) { e.state = 'idle'; e.cd = e.pair ? F.irnd(90, 140) : F.irnd(60, 110); e.pair = e.quick = false; F.releaseToken(e); } return;
   }
-  F.face(e); e.cd--;
-  if (e.cd <= 0 && ad < 230 && F.seen(e, 8)) { e.state = 'throw'; play(e, F, 'throw'); return; }
-  if (!keepAt(e, F, 80, 150)) e.cd = Math.min(e.cd, 20);
+  F.face(e); e.cd--; e.hbCd = (e.hbCd || 0) - 1;
+  if (ad < 52 && Math.abs(F.dy(e)) < 40 && e.hbCd <= 0 && rushed(e, F, 'throw', 11)) return;
+  if (e.cd <= 0 && ad < 230 && F.seen(e, 8)) {
+    if (F.claimToken(e, 1, 140, 'ranged')) { e.alt = e.alt ? 0 : 1; volley(e, F, 'throw', 0, !!e.alt && ad > 70, false); return; }
+    e.cd = F.irnd(14, 26);   // the volleys are full: it paces and waits its turn
+  }
+  if (pace(e, F, 80, 150) === 'pinned' && ad < 80) e.cd = Math.min(e.cd, 20);
 };
+// one bone: high (a long slow arc to where he stands), low (a short quick one to where he is running), flat (a quick
+// low pitch), lead (the same, ahead of his run)
+function pitch(e, F, q, how) {
+  const p = F.p, ad = Math.abs(p.x - q[0]), g = 0.17, pair = e.pair;
+  const t = how === 'high' ? F.clamp(ad * 0.32 + 30, 34, 64) + (pair ? 8 : 0) : how === 'low' ? F.clamp(ad * 0.2 + 20, 22, 44) : F.clamp(ad * 0.16 + 16, 18, 34);
+  const tx = how === 'high' ? p.x + F.rnd(-10, 10) : how === 'flat' ? p.x : p.x + F.clamp((p.vx || 0) * t * 0.5, -60, 60);
+  const [vx, vy] = lob(q[0], q[1], tx, p.y - (how === 'high' ? 24 : 16), t, g);
+  missile(e, F, 'bone', { x: q[0], y: q[1], vx: F.clamp(vx, -3.6, 3.6), vy, g, r: 4, parry: true, life: 220, dmg: Math.ceil(F.st(e).atk * (pair ? 0.75 : 1)) }); F.sfx('swing');
+}
+// where its missile leaves the hand (the animation's mouth)
+const mouth = (e, F) => { const a = F.an(e), o = (a && a.at) || [8, -40]; return [e.x + e.face * o[0], e.y + o[1]]; };
+// begin a throw or a shot (skip: ticks of the windup cut short for a quick one); pair: a second follows it
+function volley(e, F, anim, skip, pair, quick) { e.state = anim; play(e, F, anim, true); e.at = skip; e.pair = pair; e.quick = quick; e.q2 = 0; e.tgd = 0; }
+// rushed: a hop back from him and a quick pair loosed as it lands; with no room behind, the pair from where it stands
+// after the whole windup
+function rushed(e, F, anim, skip) {
+  if (!F.claimToken(e, 1, 120, 'ranged')) return false; e.hbCd = F.irnd(150, 220);
+  if (F.hopBack(e, 1.1)) { e.mv.after = (q) => volley(q, F, anim, skip, true, true); return true; }
+  volley(e, F, anim, 0, true, true); return true;
+}
 
 // shambles in and rakes with both hands. Felled, it drops to a heap that twitches and, unless the heap is struck,
 // knits itself back together and stands
@@ -68,23 +97,34 @@ AI.bonespear = (e, F) => {
   keepAt(e, F, 40, 62);
 };
 
-// keeps well off; draws to the cheek and holds, then looses flat when he is level, high over obstacles when not
+// keeps well off, pacing; draws to the cheek and holds, then looses flat when he is level, high over obstacles when
+// not. Every other draw (when he is level and far) is a pair: one high over, one low and flat at his knees a beat after.
+// Rushed, it hops back and looses two flat as it lands (the second ahead of his run); cornered, from where it stands
 AI.bonearcher = (e, F) => {
   const ad = Math.abs(F.dx(e)), dy = F.dy(e);
   if (e.state === 'shoot' || e.state === 'lob') {
-    const q = loosed(e, F);
-    if (q) {
-      const p = F.p; let vx, vy, g = 0;
-      if (e.state === 'shoot') { vx = e.face * 4.2; vy = F.clamp((p.y - 30 - q[1]) / Math.max(20, ad / 4.2), -0.8, 0.8); }
-      else { g = 0.12; const t = F.clamp(ad / 2.6, 30, 70); [vx, vy] = lob(q[0], q[1], p.x, p.y - 26, t, g); vx = F.clamp(vx, -3.6, 3.6); }
-      missile(e, F, 'arrow', { x: q[0], y: q[1], vx, vy, g, r: 3, parry: true, stick: 50, life: 240 }); F.sfx('shot');
-    }
-    if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(60, 110); } return;
+    const q = loosed(e, F); if (q) { loose(e, F, q, e.quick ? 'aim' : e.pair ? 'high' : e.state === 'shoot' ? 'flat' : 'arc'); if (e.pair) e.q2 = e.quick ? 6 : 8; }
+    if (e.q2 > 0 && --e.q2 === 0) loose(e, F, mouth(e, F), e.quick ? 'lead' : 'skim');
+    if (F.done(e) && !(e.q2 > 0)) { e.state = 'idle'; e.cd = e.pair ? F.irnd(80, 130) : F.irnd(60, 110); e.pair = e.quick = false; F.releaseToken(e); } return;
   }
-  F.face(e); e.cd--;
-  if (e.cd <= 0 && ad < 260 && F.seen(e, 4)) { e.state = Math.abs(dy) < 24 && ad > 60 ? 'shoot' : 'lob'; play(e, F, e.state); return; }
-  keepAt(e, F, 110, 190);
+  F.face(e); e.cd--; e.hbCd = (e.hbCd || 0) - 1;
+  if (ad < 60 && Math.abs(dy) < 40 && e.hbCd <= 0 && rushed(e, F, 'shoot', 10)) return;
+  if (e.cd <= 0 && ad < 260 && F.seen(e, 4)) {
+    if (F.claimToken(e, 1, 140, 'ranged')) { const level = Math.abs(dy) < 24 && ad > 60; e.alt = e.alt ? 0 : 1; const pair = level && !!e.alt && ad > 90; volley(e, F, level && !pair ? 'shoot' : 'lob', 0, pair, false); return; }
+    e.cd = F.irnd(14, 26);
+  }
+  if (pace(e, F, 110, 190) === 'pinned' && ad < 110) e.cd = Math.min(e.cd, 20);
 };
+// one arrow: flat (level at his chest), arc (lobbed over what is between), high (the pair's lob, a little long), skim
+// (flat at his knees), aim (straight at his chest), lead (ahead of his run)
+function loose(e, F, q, how) {
+  const p = F.p, ad = Math.abs(p.x - q[0]); let vx, vy, g = 0;
+  if (how === 'flat') { vx = e.face * 4.2; vy = F.clamp((p.y - 30 - q[1]) / Math.max(20, ad / 4.2), -0.8, 0.8); }
+  else if (how === 'skim') { vx = e.face * 4; vy = F.clamp((p.y - 10 - q[1]) / Math.max(20, ad / 4), -0.6, 0.9); }
+  else if (how === 'aim' || how === 'lead') [vx, vy] = F.leadAim(q[0], q[1], 4, how === 'lead' ? 0.6 : 0, 30);
+  else { g = 0.12; const t = F.clamp(ad / 2.6, 30, 70) + (how === 'high' ? 6 : 0); [vx, vy] = lob(q[0], q[1], p.x, p.y - 26, t, g); vx = F.clamp(vx, -3.6, 3.6); }
+  missile(e, F, 'arrow', { x: q[0], y: q[1], vx, vy, g, r: 3, parry: true, stick: 50, life: 240, dmg: Math.ceil(F.st(e).atk * (e.pair ? 0.75 : 1)) }); F.sfx('shot');
+}
 
 // advances behind its pavise; blows from the front ring off unless they are heavy, crushing or charged with power;
 // shoves when he is close and chops over the rim
