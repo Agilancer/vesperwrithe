@@ -836,3 +836,53 @@ node tools/check_enemy_art.mjs 9d0a7386 redhalberd redsword redbow
 
 The check covers 15 clips, 93 timeline entries and 335 unchanged frame keys. Next set: the Drowned Bosun, the Tide
 Priest and the Mad Astronomer.
+
+## The scattered people, the deep and the cold · set 12 · Drowned Bosun, Tide Priest, Mad Astronomer · 16 December 2026
+
+`_bosun.mjs` and `_tidepriest.mjs` (deep) and `_astronomer.mjs` (frost) repaint three of the people scattered through
+the elements' areas, on the plate rig in cloth (`cfg.arm`, `cfg.leg`, `cfg.hand`, `cfg.prof`). The harpoon, the
+geyser, the meteor and the sigil still bake from the old defs through shots-only stubs and are untouched.
+
+- Drowned Bosun: a dead sailor, waterlogged, in a navy reefer open on a striped jersey, a red watch cap, a bosun's call
+  on its lanyard, grey-blue skin and a milky eye. He cocks the harpoon over his shoulder with the free hand aimed,
+  throws, and draws the next from the sling at his far shoulder. To die the sea runs out of him in thin threads from
+  his cuffs, hem and cap, he sits down hard in the wet and goes over on his back.
+- Tide Priest: a living priest of the drowned in sodden kelp-green vestments, a hemp-net stole with a pearl shell, an
+  old bearded face in a plain hood, a staff crowned with a bone-pale conch. He raises it with a bent knee, drives it
+  down, and the water runs along the floor at the hero. To die the sea takes him: he melts into a spill, and his empty
+  robe lies in it, hood down, with the stole and the staff.
+- Mad Astronomer: a stooped bald scholar with a ragged white fringe, a brass loupe band and a frost-tipped beard, in a
+  deep-blue robe with clustered four-point stars, a staff crowned with a glass globe in an armillary ring. He heaves
+  the globe overhead (the sleeve fallen to the elbow, the fist above his crown) and the meteor answers. To die he
+  staggers back onto his back as the globe shatters past his feet and a thread of starlight rises.
+
+What the reviews taught, beyond set 11:
+
+- Water out of a mouth is vomit; let the sea drain from the whole man in thin straight threads.
+- Stripes on a dead chest are ribs unless they run edge to edge under cloth and stay below the loudest mark.
+- A smooth oval behind the ear is an earmuff; hair is a ragged fringe in the hair's own whites with wisps.
+- A raised arm needs its elbow and a forearm; one sleeve straight up the back of the head is a hood or a pillar.
+- A hood's dark opening on a heap is an eye, and a ringed pearl beside it is the second; turn the hood over.
+- A carried staff lifts off the floor between plants, and what falls stays where it lands.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions of the Bosun (the water from his mouth read as
+vomiting, the jersey as ribs) and the Astronomer (his hair read as an earmuff) and approved the Tide Priest with
+should-fixes; the animation critic approved all three with should-fixes (a harpoon flipping into the recovery, a
+floating toe, a skating front foot, a carried staff on the floor, props sliding after the fall). Round 2 both
+approved all three; the art critic's one must-fix on the Astronomer's raised arm was made without a third look, as
+it allowed, and two small should-fixes followed (the Bosun's stripes dimmed under the lapels, the Priest's hood
+turned over and the pearl moved off it).
+
+Known open items: the Bosun's jersey shows only 2–3 px between the lapels; the Priest's hood leans about 3 px past
+his body box in the stroke; the Astronomer's staff jumps about 10 px from before his face to behind his head between
+the tell and the hit, his head juts forward under the raised arm, and the loose staff's foot jumps from x 12 to x −12
+as it falls flat. The roster's Bell Hermit (not repainted) is sometimes left alive by the roster's kill loop, because it
+guards while idle or hiding; tested alone it does the same on main. Live review was each spawned next to the hero in
+the Barbican (and the Bosun in the aqueduct) on desktop and phone size; the roster reports deep and frost 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 2300ac23 bosun tidepriest astronomer
+```
+
+The check covers 15 clips, 91 timeline entries and 742 unchanged frame keys. Next set: the Rime Archer, the Kite
+Rider and the Sky Lancer.

@@ -79,6 +79,7 @@ function hand(L, hd, uf, shape, far) { if (shape === 'none') return; const im = 
 // near arm is drawn under the head (in the crest hook) and its hand again over the staff
 function arm(L, T, a, g, far, o) {
   if (!far && o.p && o.p.under && !o.crest) return;
+  if (!far && o.p && o.p.raise) { raised(L, T(a.sh), T([o.p.raise.el[0], -o.p.raise.el[1]]), T([o.p.raise.hd[0], -o.p.raise.hd[1]]), o.hand); return; }
   const sh = T(a.sh), el = T(a.el), hd = T(a.hand), ua = unit(sh, el), uf = unit(el, hd), lf = len(sub(hd, el));
   const high = uf[1] < -0.85, cuff = add(el, uf, high ? Math.max(2, lf * 0.55) : uf[1] < -0.5 ? Math.max(2, lf * 0.3) : Math.max(2.5, lf * 0.5));   // raised, the sleeve falls back down the forearm
   // the wrist out of the cuff, and the hand
@@ -104,6 +105,24 @@ function arm(L, T, a, g, far, o) {
   if (!far) { const nl = lit(perp(ua)), l0 = len(sub(el, sh));
     for (const k of [0.3, 0.8]) { const c = add(add(sh, ua, l0 * k), nl, 0.8), sx = Math.floor(c[0]), sy = Math.floor(c[1]);
       for (let y = sy - 1; y <= sy + 1; y++) for (let x = sx - 1; x <= sx + 1; x++) { const dx = x - sx, dy = y - sy, b = AS.indexOf(L.get(x, y)); if (Math.abs(dx) + Math.abs(dy) <= 1 && b > 1) L.px(x, y, starTone(b, !dx && !dy)); } } }
+}
+
+// the near arm heaving the staff straight up over his head (p.raise { el, hd }, figure coords, placed by hand: the
+// elbow out behind the top of his skull, the fist above his crown): the wide sleeve has fallen back to the elbow and
+// hangs there in a bunch, banded in gold thread at its mouth, and the bare old forearm, two pixels of bone and skin,
+// runs up from it to the fist on the staff. Drawn under the head; placed clear of it, so the head stays round
+function raised(L, sh, el, hd, shape) {
+  const ua = unit(sh, el), uf = unit(el, hd), lf = len(sub(hd, el)), n = lit(perp(uf));
+  local(L, el, uf, n, lf + 2, (aa, bb) => (aa < -0.5 || aa > lf - 0.8 || bb > 1.0 || bb < -1.0 ? 0 : col(SK, bb > 0 ? 3 : 1, false)));
+  hand(L, hd, uf, shape, false);
+  const fr = lit(perp(ua)), l = len(sub(el, sh));
+  R.piece(L, add(sh, ua, -0.6), add(el, ua, 0.6), fr, (t) => { const w = lerp(4.8, 5.6, t); return [w / 2, -w / 2]; }, { far: false, a0: -1, a1: 0.2, extra: (aa, b, t, dl, dd) => {
+    if (aa > l + 0.2) return GO[dl < 1.5 ? 3 : 2];                                       // the gold thread at the sleeve's mouth
+    if (aa > l - 0.8) return AS[dl < 1 ? 3 : 1];                                         // the fold where it has bunched
+    if (dl < 1) return AS[4];
+    if (dd < 1.1) return AS[1];
+    return AS[dd < 2.3 ? 2 : 3];
+  } });
 }
 
 // ---- the legs: under the robe only the shins in grey hose and soft slippers of red leather with a pointed toe
@@ -159,7 +178,7 @@ const R = plateRig({
   skirt: (L, { T, g, p }) => robe(L, T, g, p),
   // behind him: the staff once it has left his hand and lies on the flags
   back: (L, { T, p }) => { if (p.staffAt && !p.staffFront) loose(L, T, p); },
-  front: (L, { T, g, p }) => { if (p.under && p.wn !== null) hand(L, T(g.armN.hand), unit(T(g.armN.el), T(g.armN.hand)), p.hn, false); if (p.staffAt && p.staffFront) loose(L, T, p); if (p.broken) broken(L, T, p); },
+  front: (L, { T, g, p }) => { if (p.under && p.wn !== null && !p.raise) hand(L, T(g.armN.hand), unit(T(g.armN.el), T(g.armN.hand)), p.hn, false); if (p.staffAt && p.staffFront) loose(L, T, p); if (p.broken) broken(L, T, p); },
   // the near arm, when it reaches up past his face, is drawn under the head so it never covers it
   crest: (L, { T, g, p }) => { if (p.under) arm(L, T, g.armN, g, false, { hand: p.hn, p, crest: true }); },
   glow: (L, ctx) => light(L, ctx),
@@ -307,16 +326,17 @@ function anims() {
   const move = { loop: true, meta: { speed: 0.188 }, frames: Array.from({ length: 8 }, (_, i) => f(8, P({ hip: [0, 27 + bob[i]], lean: 10, curl: 12,
     fn: R.stepFoot(i, W), ff: R.stepFoot(i + 4, W), anT: [sx(i + 4), sy(i + 4)], gs: 4, afT: [9, 31 + bob[i]], hf: 'grip', ring: i / 8, helm: hk(i % 4 < 2 ? 'o' : '', 'level') }), { adv: A })) };
   // attack: he takes the staff in both hands and looks up (f0); heaves it up before his face, the globe kindling (the
-  // tell, f1: his arms under his beard, the staff clear of his nose); then on up at arm's length, straight over his
-  // head, the fists at his crown, the staff upright behind his head and the globe straight above him on the clip's
-  // `at`, as it flares (f2, the hit) and is held (f3): his chin pushed out from under the raised arm, his head ducked
-  // under it, so the arm passes behind his face, never over it; then brought down and planted again (f4, f5)
-  const up = { curl: 0, w: 180, hn: 'grip', hf: 'grip', wBack: true, hx: 4, hy: -2, anB: -1 };
+  // tell, f1: his arms under his beard, the staff clear of his nose); then on up, straight over his head, the staff
+  // upright behind it and the globe straight above him on the clip's `at`, as it flares (f2, the hit) and is held (f3):
+  // the near arm placed by hand (p.raise), its sleeve fallen back to the elbow out behind the top of his skull, the bare
+  // forearm up to the fist four or five pixels above his crown; his head pushed out and ducked under it, clear of the
+  // sleeve, so it stays round with its fringe; the far arm low behind his chest; then brought down and planted (f4, f5)
+  const up = { curl: 0, w: 180, hn: 'grip', hf: 'grip', wBack: true, under: true, hx: 8, hy: -3 };
   const attack = { loop: false, meta: { hit: 2, at: [1, -70] }, frames: [
     f(10, P({ hip: [0, 27], lean: 4, curl: 8, anT: [14.5, 37], afT: [15, 30], hf: 'grip', gl: 0.2, ring: 0.1, helm: hk('', 'back'), fn: [5, 0, 0], ff: [-4, 0, 0] })),
     f(14, P({ hip: [-1, 28], lean: -4, curl: 4, anT: [10.5, 45], afT: [11.5, 40.5], w: 194, gs: 8, hn: 'grip', hf: 'grip', under: true, gl: 0.6, ring: 0.4, helm: hk('o', 'up'), fn: [5, 0, 0], ff: [-5, 0, 0] })),
-    f(12, P({ ...up, hip: [-1, 30.5], lean: -2, anT: [0.5, 59], afT: [1, 55], gs: 19.5, gl: 1, flare: 1, ring: 0.7, helm: hk('O', 'up'), fn: [5, 1.5, 18], ff: [-5, 1.5, 18] })),
-    f(16, P({ ...up, hip: [-1, 30], lean: -2, anT: [0.5, 58.5], afT: [1, 54.5], gs: 19.5, gl: 0.6, ring: 0.9, helm: hk('O', 'up'), fn: [5, 0, 0], ff: [-5, 0, 0] })),
+    f(12, P({ ...up, hip: [-1, 30.5], lean: -2, anT: [0.5, 59.5], afT: [4, 41], gs: 20, raise: { el: [-7, 54], hd: [0.5, 61] }, gl: 1, flare: 1, ring: 0.7, helm: hk('O', 'up'), fn: [5, 1.5, 18], ff: [-5, 1.5, 18] })),
+    f(16, P({ ...up, hip: [-1, 30], lean: -2, anT: [0.5, 58.5], afT: [4, 40.5], gs: 20, raise: { el: [-7, 53], hd: [0.5, 60] }, gl: 0.6, ring: 0.9, helm: hk('O', 'up'), fn: [5, 0, 0], ff: [-5, 0, 0] })),
     f(10, P({ hip: [0, 26], lean: 12, curl: 12, anT: [16, 34], afT: [15, 28], hf: 'grip', gl: 0.2, ring: 1.1, helm: hk('o', 'nod'), fn: [6, 2.5, -12], ff: [-4, 0, 0] })),
     f(6, P({ ring: 1.2, fn: [5, 0, 0] })),
   ] };

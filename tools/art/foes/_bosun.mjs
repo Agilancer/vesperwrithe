@@ -123,11 +123,13 @@ const prof = {
   front: (u) => (u < 3 ? 4.4 : u < 8 ? lerp(4.4, 6.0, Math.sin(((u - 3) / 5) * Math.PI / 2)) : u < 12 ? lerp(6.0, 5.4, (u - 8) / 4) : u < 15.5 ? lerp(5.4, 4.8, (u - 12) / 3.5) : lerp(4.8, 3.0, (u - 15.5) / 2.9)),
   back: (u) => (u < 3 ? -4.6 : u < 8 ? lerp(-4.6, -4.4, (u - 3) / 5) : u < 15 ? lerp(-4.4, -5.8, (u - 8) / 7) : lerp(-5.8, -3.2, (u - 15) / 3.4)),
 };
-// the jersey's stripes, level on the screen and run edge to edge across the opening: a row of cool off-white, a row
-// of navy
-const stripe = (y) => ((y & 1) === 0 ? SV[3] : WO[1]);
-// how much of the jersey the open jacket shows, up the spine
-const opening = (u) => (u > 16.2 ? 3.8 : u > 2 ? lerp(3.2, 5, (u - 2) / 14.2) : 0);
+// the jersey's stripes, level on the screen and run under the cloth on both sides of the opening: a row of a dulled
+// sea-washed white (kept below the red of the cap), a row of navy
+const JW = E.gargo[5];
+const stripe = (y) => ((y & 1) === 0 ? JW : WO[1]);
+// how far in from the front edge the open jacket shows jersey, up the spine; the far lapel covers the first pixel and
+// the near lapel the last, so the stripes end under cloth on both sides
+const opening = (u) => (u > 16.2 ? 3.8 : u > 2 ? lerp(4.2, 6, (u - 2) / 14.2) : 0);
 
 // ---- weed: a wet strand hanging from q under its own weight, bent by sway
 function strand(L, q, l, sw, w = 1.8) {
@@ -211,7 +213,7 @@ function trail(L, T, tr) {
 }
 
 const R = plateRig({
-  M: [IK[1], WO[0], WO[1], WO[2], WO[3], WO[4], SK[5]], k: K, wide: 1, chest: 1, pauldron: 0, neck: 0.4, shN: -2.0, shF: 1.4,
+  M: [IK[1], WO[0], WO[1], WO[2], WO[3], WO[4], SK[5]], k: K, wide: 1, chest: 1, pauldron: 0, neck: 0.4, shN: -3.2, shF: 1.4,
   B: { T: 14, UA: 7.4, FA: 6.8, TH: 11.5, SH: 14, ANK: 3 },
   helm: { ...HEAD, pal: HEADPAL },
   prof, arm, leg, hand,
@@ -223,10 +225,11 @@ const R = plateRig({
   // turned up at the nape; the wool black-heavy with water, its shoulders shining wet where the light falls on them
   torso: ({ u, df, db, y }) => {
     const jw = opening(u);
-    if (u > 16.2) return db < 1.6 ? WO[u > 17.2 ? 2 : 1] : df < jw ? SV[u > 17 ? 2 : 3] : df < jw + 1.2 ? WO[4] : df < jw + 3 ? WO[4] : WO[2];
+    if (u > 16.2) return db < 1.6 ? WO[u > 17.2 ? 2 : 1] : df < jw ? (u > 17 ? SV[2] : JW) : df < jw + 1.2 ? WO[4] : df < jw + 3 ? WO[4] : WO[2];
+    if (jw && df < 1) return WO[3];
     if (df < jw) return stripe(y);
     if (db < 1) return WO[0];
-    if (df < jw + 1.1) return WO[4];
+    if (df < jw + 0.1) return WO[4];
     if (u < 1) return WO[1];
     if (u > 10 && df < jw + 3.6) return WO[4];
     if (u > 13 && db > 1.6) return u > 14.8 && db > 3 && db < 4.6 ? WA[3] : WO[4];

@@ -7,7 +7,7 @@
 // it), drives its foot down on the stone and the sea answers, racing along the floor toward his quarry; the geyser
 // rises where the runtime says. He dies as the sea takes him back: the water bursts out of him, runs out of him and
 // takes him from the feet up, and he goes to water, straight down, leaving his vestment empty in a sodden heap on the
-// wet stone, the hood gaping and the stole over it, weed lying out in the spill and his staff fallen beside it.
+// wet stone, the hood face down and the stole over it, weed lying out in the spill and his staff fallen beside it.
 // Clip timing and points are the old clips' to the tick, in the deep family's form (`meta`; see bakePlatedAs); the
 // geyser is still the old def's missile (deep.mjs keeps it).
 import { plateRig, f, add, sub, len, dir, perp, lerp, clamp, local, px, unit, bayer, dot2, neg, L2, VOID, shear, snapU, quarter } from './_plate.mjs';
@@ -261,19 +261,20 @@ function stoleEnds(L, { T, g, p }) {
 }
 // what the sea leaves where he stood (p.heap): his vestment, empty and sodden, slumped in a low heap on the wet stone;
 // the skirt a long fold rising from behind, shadowed on its back slope and lit along its top; the hood lying at its
-// front where his head went down, rounded, fallen on its back with its opening dark and gaping up, the lit rim round it;
-// over the top his stole of net, its corded edges and the pearl shell knotted in it. Long strands of weed lie out in
+// front where his head went down, rounded, its back to us and its opening pressed to the floor, a dark slit there;
+// over the top his stole of net between its corded edges, its end trailing down the back of the heap to the pearl
+// shell lying on the stone. Long strands of weed lie out in
 // the water either side. Falling (p.heap.fall: px above the heap), the stole is still coming down through the spray.
-// o h H j J the cloth, dark to lit; v the dark of the empty hood; R n N m x the stole's cords and mesh; p q Q the shell
+// o h H j J the cloth, dark to lit; v the dark under the hood's opening; R n N m x the stole's cords and mesh; p q Q the shell
 const HEAP = { at: [10, 6], g: [
-  '............ohjJJJ..',
-  '...........ohHjvvvJ.',
-  '...........ohHjJvvJ.',
-  '...ohHjjjjjhHHHjJJJj',
-  '..ohHHHHHHHhHHHHjJjj',
-  '.ohHHjjjHHjhhHHHHjJo',
-  'ohhhHHhhhHHhohhHHHjo'] };
-const STOLE = { at: [5, 2], g: ['RnNnNn', 'mxmqQm', 'RnRpqn'] };
+  '............ohjJJ...',
+  '...........ohHjjJJ..',
+  '...........ohHHjjJJ.',
+  '...ohHjjjjjhHHHjjjJj',
+  '..ohHHHHHHHhHHHHHjJj',
+  '.ohHHjjjHHjhhHHHHHjj',
+  'ohhhHHhhhHHhohhHvvvo'] };
+const STOLE = { at: [0, 2], g: ['.....RnNnNn', '.....mxmxmN', '....nRnRnRn', '.qQn.......', '.pq........'] };
 const HEAPPAL = { o: KL[0], h: KL[1], H: KL[2], j: KL[3], J: KL[4], v: VOID, R: RP[1], n: RP[2], m: RP[3], N: RP[4], x: KL[0], p: PL[2], q: PL[3], Q: PL[4] };
 const HEAPIMG = grid(HEAP.g, HEAPPAL), STOLEIMG = grid(STOLE.g, HEAPPAL);
 function remains(L, { T, p }) {
@@ -410,7 +411,7 @@ function anims() {
   // he stands with his arms flung out and the sea runs out of his sleeves and his hem and takes him from the feet up,
   // the staff leaving his hand; he goes to water, all of him, straight down onto the stone in a crown of spray, the
   // stole falling through it and the staff striking the floor; his vestment left empty in a sodden heap in the
-  // spill, the hood gaping and the stole over it, weed lying out either side and the staff beside it
+  // spill, the hood face down and the stole over it, weed lying out either side and the staff beside it
   const lying = { gone: true, sw: undefined, hip: [0, -60], fn: [4, -60, 0], ff: [-4, -60, 0], anT: [6, -40], afT: [10, -40], staffAt: [5, 1, 90] };
   const death = { loop: false, frames: [
     f(4, P({ hip: [-3, H + 1], lean: -14, curl: -12, anT: [-7, 39], hn: 'open', afT: [7, 33], sw: 200, ht: -24, fn: [6, 1, 14], spray: [[-8, 44, 3], [-12, 37, 2], [-5, 52, 2], [-15, 29, 2], [4, 50, 2], [8, 42, 2], [-17, 20, 1], [10, 34, 1]] })),
