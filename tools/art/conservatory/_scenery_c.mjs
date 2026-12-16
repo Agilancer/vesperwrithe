@@ -1,5 +1,5 @@
 // Thorn Conservatory, FLOOR scenery part c: the potting shed's soft goods and tools (seed trays, a sack of loam, a riddle, a besom and
-// trug, rolls of shading hessian) and the heating's iron (spare hot-water pipes, the flow-and-return valves, a standpipe). Roster in _scenery_a.mjs.
+// trug, rolls of shading hessian) and the heating's iron (spare hot-water pipes, the stove's coke heap, a standpipe). Roster in _scenery_a.mjs.
 import { E as EE, Z as ZZ } from '../deco/_brush.mjs';
 import { mk, item, Shape, render, idx, H, lerp, on, spline, stroke, ribbon, blade, pot, beam, post, rod, strap, rivet, flake, loam, bricks, cane, briarLeaf,
   GN, DK, TC, TO, RU, RB, RG, FB, DT, EA, BK, WD, I, SO, DL, ZN, WP, BZ, ST, GR, CRM, FS, DP, MS } from './_scenery_kit.mjs';
@@ -112,33 +112,29 @@ const pipeStack = () => mk(68, 24, (img) => {
   for (const [x, y] of [[47, yb - 12], [48, yb - 12], [59, yb - 8], [41, yb - 3], [42, yb - 3]]) img.px(x, y, RU[2]);
 });
 
-// ---------------------------------------------------------------- the flow-and-return valves
-const valveManifold = () => mk(34, 50, (img) => {
-  const yb = 49;
-  // the floor grating the pipes rise out of: its front edge, cast bars with slots
-  for (let x = 1; x < 33; x++) { img.px(x, yb - 1, x % 3 === 0 ? DP[0] : I[3]); img.px(x, yb, x % 3 === 0 ? DP[0] : I[1]); }
-  // the two risers and the run across the top, with rounded bends; white paint, flanged joints with bolt heads
-  const L = 8, R = 24;
-  for (const x of [L, R]) rod(img, x + 1.5, yb - 2, x + 1.5, 15, WP, 3, 4);
-  ribbon(img, [[L + 1.5, 15], [L + 2.5, 11], [L + 6, 9.5], [R - 3, 9.5], [R + 0.5, 11], [R + 1.5, 15]], 4, (t, u, lit) => idx(WP, 3 + (lit > 0.2 ? 1 : lit < -0.3 ? -1 : 0)));
-  for (const [x, y] of [[L, 40], [R, 40], [16, 8]]) { const vert = y > 20; for (let j = 0; j < (vert ? 2 : 6); j++) for (let i = 0; i < (vert ? 6 : 2); i++) img.px(x - (vert ? 1 : 0) + i, y + j - (vert ? 0 : 0), WP[(vert ? j === 0 : i === 1) ? 4 : 2]); }
-  // the gate valve on the flow riser: a body, the bonnet, and its handwheel turned toward us (four spokes, a lit rim)
-  for (let y = 24; y < 32; y++) for (let x = L - 2; x < L + 6; x++) img.px(x, y, idx(I, 2 + (x === L + 5 ? 1 : x === L - 2 ? -1 : 0) + (y === 24 ? 1 : 0)));
-  const hx = L + 2, hy = 27.5, hr = 5.2;
-  for (let y = Math.floor(hy - hr); y <= Math.ceil(hy + hr); y++) for (let x = Math.floor(hx - hr); x <= Math.ceil(hx + hr); x++) { const d = Math.hypot(x + 0.5 - hx, y + 0.5 - hy), l = (x + 0.5 - hx) * 0.6 - (y + 0.5 - hy) * 0.8;
-    if (d <= hr && d > hr - 1.4) img.px(x, y, RU[l > 1.5 ? 3 : l > -1 ? 2 : 1]); }
-  for (const a of [0.6, 2.17, 3.74, 5.31]) rod(img, hx + Math.cos(a) * 1.2, hy + Math.sin(a) * 1.2, hx + Math.cos(a) * (hr - 1.2), hy + Math.sin(a) * (hr - 1.2), RU, 2, 1);
-  img.px(Math.floor(hx), Math.floor(hy), I[4]); img.px(Math.floor(hx) - 1, Math.floor(hy), I[2]);
-  // the gauge on the return riser: a pigtail siphon, a brass bezel round a dull enamel dial, ticks and a needle (dial centre at 36)
-  stroke(img, [[R + 4, 22], [R + 6, 21], [R + 7, 19], [R + 6, 17.5], [R + 5, 19], [R + 6, 20.5], [R + 7, 18]], I[3]); rod(img, R + 4, 22, R + 3.5, 22, I, 3, 1);
-  const gx = R + 6, gy = 13.5, gr = 4.6;
-  for (let y = Math.floor(gy - gr); y <= Math.ceil(gy + gr); y++) for (let x = Math.floor(gx - gr); x <= Math.ceil(gx + gr); x++) { const d = Math.hypot(x + 0.5 - gx, y + 0.5 - gy), l = (x + 0.5 - gx) * 0.6 - (y + 0.5 - gy) * 0.8; if (d > gr) continue;
-    img.px(x, y, d > gr - 1.2 ? BZ[l > 1.2 ? 5 : l > -1 ? 4 : 3] : FB[l > 1 ? 2 : 1]); }
-  for (const a of [2.6, 3.5, 4.4, 5.3, 6.2]) img.px(Math.floor(gx + Math.cos(a) * (gr - 1.9)), Math.floor(gy + Math.sin(a) * (gr - 1.9)), FB[0]);
-  stroke(img, [[gx, gy], [gx + 2.2, gy - 1.6]], DP[1]); img.px(Math.floor(gx), Math.floor(gy), DP[2]);
-  // a drain cock low on the return, paint flaking where water stands and runs
-  for (const [x, y, c] of [[R + 4, 43, I[3]], [R + 5, 43, I[4]], [R + 5, 44, I[2]]]) img.px(x, y, c);
-  flake(img, 0, 8, 34, 42, 0.16, 11);
+// ---------------------------------------------------------------- the stove's coke heap
+// coke in lumps: small rounded clusters laid from the back of the heap to the front, each lit on its upper right and dark at its foot, a
+// pit or two in the bigger ones (coke is porous), on the stone ramp (it is grey, matte)
+function lumps(img, x0, x1, top, yb, seed, b = 2) { const R = ST;
+  for (let y = 0, k = 0; y <= yb + 2; y += 1.6) for (let x = x0 + (k % 2) * 1.3; x < x1; x += 2.6 + H(k, seed, 1) * 1.2, k++) { const jx = x + (H(k, seed, 2) - 0.5) * 1.2, jy = y + (H(k, seed, 3) - 0.5); if (jy < top(jx) || jy > yb) continue;
+    const rx = 1.3 + H(k, seed, 4) * 0.9, ry = 1.1 + H(k, seed, 5) * 0.5, bb = b + (H(k, seed, 6) > 0.8 ? 1 : H(k, seed, 6) < 0.15 ? -1 : 0);
+    for (let py = Math.floor(jy - ry); py <= Math.ceil(jy + ry); py++) for (let px = Math.floor(jx - rx); px <= Math.ceil(jx + rx); px++) { const dx = (px + 0.5 - jx) / rx, dy = (py + 0.5 - jy) / ry; if (dx * dx + dy * dy > 1 || py > yb) continue;
+      const l = dx * 0.6 - dy * 0.8; img.px(px, py, idx(R, bb + (l > 0.45 ? 1 : l < -0.45 ? -1 : 0))); }
+    if (rx > 1.8) img.px(Math.floor(jx), Math.floor(jy), R[Math.max(0, bb - 2)]); } }
+const cokeHeap = () => mk(46, 34, (img) => {
+  const yb = 33;
+  // the stoker's shovel stuck in the heap: a D-handled ash shaft, the iron blade half buried (drawn first: the coke closes round it)
+  ribbon(img, [[33, 4], [27, 19]], 2, (t, u, lit) => idx(WD, 3 + (lit > 0.2 ? 1 : -1)));
+  stroke(img, [[31, 4], [32, 1], [35, 1], [36, 4], [34, 5]], WD[4]); stroke(img, [[32, 3], [34, 3]], WD[2]);
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) img.px(23 + i + Math.floor(j * 0.4), 19 + j, idx(I, 2 + (j === 0 ? 1 : 0) + (i === 5 ? 1 : i === 0 ? -1 : 0)));
+  // the bunker's front: two old boards across between short posts, the coke heaped up behind and over it
+  const top = (x) => 13 + Math.pow(Math.abs(x - 20) / 20, 1.6) * 14;
+  lumps(img, 2, 42, top, yb - 6, 5, 2);
+  for (const [y, h, sd] of [[yb - 7, 4, 3], [yb - 3, 4, 4]]) beam(img, 3, y, 32, h, DL, 2, { seed: sd, hi: 1 });
+  for (const x of [2, 34]) post(img, x, yb - 9, 3, 10, DL, 2, { grain: false });
+  // coke spilt over the low end onto the floor, a few lumps rolled clear, a pinch of grey ash under the front board
+  lumps(img, 36, 45, (x) => yb - 7 + (x - 36) * 0.9, yb, 9, 2);
+  for (let x = 6; x < 30; x++) if (H(x >> 1, 2, 7) > 0.55) img.px(x, yb, ST[3]);
 });
 
 // ---------------------------------------------------------------- a standpipe and pail
@@ -168,6 +164,6 @@ export const ITEMS = [
   item('sf_besom_trug', 'A birch besom leant to the wall (1.4 m), its head bound with three withy bands, and a Sussex trug of willow boards in a cleft-chestnut rim with a hoop handle, holding briar prunings and a pruning knife', besomTrug),
   item('sf_hessian_rolls', 'Rolls of shading hessian: two stood on end tied with tarred twine, the loose outer end lifting off one, one lying with the spiral of its rolled cloth to us and a loose length slumped over it; a hank of twine', hessianRolls),
   item('sf_pipe_stack', 'Spare hot-water pipes: a pyramid of cast-iron pipes on bearers with their sockets to us, a long one lying along the floor, a bend and a tee lying on it; black paint gone to rust', pipeStack),
-  item('sf_valve_manifold', 'The flow-and-return valves: two white-painted iron pipes up out of a floor grating and over in rounded bends, flanged and bolted, a gate valve with its handwheel turned to us, a brass-bezelled gauge on a pigtail siphon (dial at 36), a drain cock; paint flaking where water stands', valveManifold),
+  item('sf_coke_heap', 'The stove\'s coke heap: grey porous coke in lumps heaped in a bunker behind two old boards between short posts, spilling over its low end onto the floor, a D-handled stoker\'s shovel stuck in it with its blade half buried', cokeHeap),
   item('sf_standpipe', 'A standpipe and pail: a slim iron pipe on a cast foot over a drain grating, a can hook, a brass bib tap at 37 with its crutch handle up and spout down, a drip falling; a galvanised pail with ribs and its bail raised under it', standpipe),
 ];

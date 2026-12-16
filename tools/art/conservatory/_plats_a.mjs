@@ -61,13 +61,14 @@ ITEMS.push(mk('cvp_wardian_top', 'Wardian case top: fogged panes with ferns, on 
   for (let x = 0; x < W; x++) { ip(img, x, 3, 0, 41); ip(img, x, 4, -1, 41); }
   for (let x = 0; x < W; x++) for (let y = 5; y < 19; y++) { const k = per(x), fog = y < 9 ? 1 : y < 11 ? 0.5 : 0;
     let R = LF, t = 1.2 + fog * 1.4 + (h3(k >> 1, y >> 2, 5) < 0.25 ? 0.6 : 0); if (fog > 0.6) { R = GR; t = 1.2 + (h3(k >> 1, y >> 1, 6) < 0.3 ? 0.6 : 0); }
-    if ((k === 9 || k === 10) && y - 5 === (k - 9) * 3 + 2 + ((y - 5) % 1)) { R = GR; t = 2.4; }
     P(img, x, y, R, t); }
   for (let x = 0; x < W; x++) { const k = per(x); for (let y = 5; y < 19; y++) { const s = (k + 19 - y) % 16; if (s === 0 || s === 1) P(img, x, y, GR, y < 10 ? 2.4 : 1.8); } }
-  T((x0, role, t) => { const sd = t * 7 + 3;                                                     // ferns inside, standing up
-    for (let f = 0; f < 3; f++) { const fx = x0 + 3 + f * 4 + (h3(t, f, sd) < 0.5 ? 0 : 1), hgt = 5 + Math.floor(h3(f, t, sd + 1) * 5), lean = f === 2 ? 1 : f === 0 ? -1 : 0;
-      for (let j = 0; j < hgt; j++) { const y = 17 - j, x = fx + (j > hgt * 0.6 ? lean : 0); P(img, x, y, GR, 2.4); if (j % 2 === 1 && j < hgt - 1) { P(img, x - 1, y, GR, 1.6); P(img, x + 1, y - 1, GR, 2.8); } } }
-    for (const rx of [x0 + 5, x0 + 12]) { const L = 3 + Math.floor(h3(rx, t, 9) * 4); for (let j = 0; j < L; j++) P(img, rx, 9 + j, GR, 2.8); P(img, rx, 9 + L, VG, 2); } });
+  T((x0, role, t) => { const sd = t * 7 + 3;                                                     // two ferns in each pane, arching up and out
+    for (let f = 0; f < 2; f++) { const bx = x0 + (f ? 10 : 5), lean = f ? 1 : -1, hgt = 9 + Math.floor(h3(f, t, sd) * 3);
+      for (let j = 0; j < hgt; j++) { const v = j / hgt, y = 18 - j, x = bx + Math.round(lean * v * v * 3.2); P(img, x, y, GR, 2.2);
+        if (j > 1 && j < hgt - 1 && j % 2 === 0) { const L = j < hgt * 0.7 ? 2 : 1; for (let i = 1; i <= L; i++) { P(img, x - i, y + (i > 1 ? 1 : 0), GR, 1.6); P(img, x + i, y - (i > 1 ? 1 : 0), GR, 2.8); } } }
+      P(img, bx + lean * 3, 18 - hgt, GR, 3); }
+    for (const rx of [x0 + 7, x0 + 13]) { const L = 3 + Math.floor(h3(rx, t, 9) * 4); for (let j = 0; j < L; j++) P(img, rx, 6 + j, GR, 2.8); P(img, rx, 6 + L, VG, 2); } });
   for (let x = 0; x < W; x++) { const k = per(x); if (k === 15 || k === 0) for (let y = 5; y < 19; y++) ip(img, x, y, k === 0 ? 1 : -1, 42, 0.14, true); }
   for (let x = 0; x < W; x++) { ip(img, x, 19, 1, 43); ip(img, x, 20, -1, 43); }
   band(img, W, 21, [[WD, 2.6], [WD, 2], [WD, 1.8], [WD, 1.2]], { fn: (x, j) => (j === 1 && per(x) % 16 > 10 ? -0.6 : 0), joint: true });
@@ -82,9 +83,9 @@ ITEMS.push(mk('cvp_gutter_walk', 'Ogee box gutter on its fascia, cast quadrants 
   walk(img, W, IR, 4, IR, 3);
   const OG = [3, 2.6, 1.8, 1, 0.8, 1.4, 2.4, 1.8, 1];
   band(img, W, 3, OG.map((t) => [IR, t]), { fn: (x, j) => { const k = per(x); return k === 0 ? 0.8 : k === 1 ? 0.4 : k === 15 ? -0.9 : 0; } });
-  for (let x = 0; x < W; x++) { const k = per(x); if (k >= 2 && k <= 4) for (let j = 7; j < 12; j++) if (j - 7 < 5 - (k - 2) * 2) P(img, x, j, RU, j < 9 ? 1.2 : 0.6); if (k === 14 || k === 15) { P(img, x, 10, GR, k === 15 ? 1.4 : 2); P(img, x, 11, GR, 1.2); if (k === 15) P(img, x, 9, GR, 2.2); } }
-  for (let x = 0; x < W; x++) for (let j = 12; j < 17; j++) { const st = flaky(per(x), j, 51, 0.5, false), u = j === 12 ? 1 : j === 16 ? -1 : 0;
-    if (st === 0) { const [R, t] = ironPaint(u, 0); P(img, x, j, R, t - (j > 13 ? 0.6 : 0)); } else P(img, x, j, WD, 1.6 + u * 0.6 + (per(x) % 7 === 3 ? -0.6 : 0)); }
+  for (let x = 0; x < W; x++) { const k = per(x); if (k === 2 || k === 3) for (let j = 6; j < 12; j++) if (k === 2 || j < 9) P(img, x, j, RU, j < 8 ? 1.2 : 0.6); if (k === 14 || k === 15) { P(img, x, 10, GR, k === 15 ? 1.4 : 2); P(img, x, 11, GR, 1.2); if (k === 15) P(img, x, 9, GR, 2.2); } }
+  for (let x = 0; x < W; x++) for (let j = 12; j < 17; j++) { const st = flaky(per(x), j, 51, 0.2, false), u = j === 12 ? 1 : j === 16 ? -1 : 0;
+    if (st === 1) P(img, x, j, BN, 0); else P(img, x, j, WD, 1.4 + u * 0.6 + (per(x) % 7 === 3 ? -0.6 : 0)); }
   T((x0, role) => { if (legRole(role)) bracket(img, x0, 17, 8, role, bare(1.8), 'quad'); });
 }));
 
@@ -99,7 +100,7 @@ ITEMS.push(mk('cvp_cistern_rim', 'Panelled cast-iron cistern on pierced cantilev
     if (k >= 3 && k <= 11 && y >= 8 && y <= 21) t = y === 8 || k === 11 ? 2.8 : y === 21 || k === 3 ? 0.8 : 1.8;
     if (t < 0) img.px(x, y, OL); else P(img, x, y, IR, t); }
   for (let x = 0; x < W; x++) if (per(x) === 14 || per(x) === 0) for (const y of [6, 12, 18, 23]) { P(img, x, y, IR, 4); P(img, x, y + 1, IR, 1.4); }
-  T((x0, role, t) => { const wx = x0 + 5 + (t % 3) * 2; for (let j = 0; j < 9; j++) { P(img, wx, 10 + j, RU, j < 4 ? 1.4 : 0.8); if (j > 1 && j < 6) P(img, wx + 1, 10 + j, RU, 0.6); } rivet(img, wx, 8, IR, 3);
+  T((x0, role, t) => { const wx = x0 + 5 + (t % 3) * 2; for (let j = 0; j < 8; j++) { P(img, wx, 10 + j, RU, j < 3 ? 1 : 0.4); if (j > 0 && j < 3) P(img, wx + 1, 10 + j, RU, 0.4); } rivet(img, wx, 8, IR, 3);
     if (t % 4 === 1) for (let j = 0; j < 12; j++) { P(img, x0 + 9, 5 + j, GR, j < 5 ? 1.6 : 1); if (j < 7) P(img, x0 + 10, 5 + j, VG, 0.6); } });
   band(img, W, 25, [[IR, 2.8], [IR, 1.2]]);
   T((x0, role) => { if (legRole(role)) bracket(img, x0, 27, 9, role, bare(1.8), 'quad'); });

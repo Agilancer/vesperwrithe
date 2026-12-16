@@ -47,8 +47,8 @@
 //                                                                  slumped, a hank of tarred twine
 //  c  sf_pipe_stack      stacked hot-water pipes         ~66 x 22  spigot-and-socket cast-iron pipes stacked on bearers, black paint gone to
 //                                                                  rust, a spare bend and a tee lying by them
-//  c  sf_valve_manifold  flow and return valves          ~30 x 48  two pipes up from a floor grating joined over a gate valve with a handwheel
-//                                                                  and a brass-rimmed gauge on a siphon loop (dial at 36), white paint flaking
+//  c  sf_coke_heap       the stove's coke heap           ~44 x 32  grey porous coke in lumps heaped in a bunker behind two old boards, spilling
+//                                                                  over its low end, a D-handled stoker's shovel stuck in it (the WALL set has the valves)
 //  c  sf_standpipe       standpipe and pail              ~28 x 40  a slim iron standpipe with a brass bib tap (37) over a galvanised pail on a
 //                                                                  drain grating, a hook for the can
 //  d  sf_hose_reel       hose reel                       ~42 x 38  a two-wheeled iron reel, the black hose wound on its drum seen between the
@@ -66,10 +66,10 @@
 //  d  sf_carboy          carboy and funnel               ~34 x 28  a glass carboy of dark wash (its level flat) in an iron-hooped wicker cradle,
 //                                                                  corked; a zinc funnel lying by it (no fumigator: a lit pot would read as a lamp)
 //  d  sf_lead_tank       lead dipping tank               ~60 x 30  a cast-lead cistern on a brick plinth, its front cast in panels with a bell in
-//                                                                  the middle one, dented, white oxide bloom; a zinc dipping can hooked on the rim
+//                                                                  the middle one, dented, white oxide bloom; brim-full, duckweed, a dipper standing in it
 import { E as EE, Z } from '../deco/_brush.mjs';
 import { mk, item, Img, Shape, render, idx, H, cl, lerp, tp, on, spline, stroke, ribbon, blade, broadLeaf, fanLeaf, frond, pot, rod, strap, rivet, flake,
-  PALM, CORK, GN, GR, LF, TC, TO, WD, I, RU, RB, RG, FB, BN, NT, PL, ZN, SLV, CPP, WP, SO, DT, EA, BK, FS, MO, LEAFW } from './_scenery_kit.mjs';
+  PALM, CORK, CRM, GN, GR, LF, TC, TO, WD, I, RU, RB, RG, FB, BN, NT, PL, ZN, SLV, CPP, WP, SO, DT, EA, BK, FS, MO, LEAFW } from './_scenery_kit.mjs';
 
 // ---------------------------------------------------------------- a fountain palm in a teak tub
 function teakTub(img, cx, yb, wTop, wBot, h, o = {}) { const ty = yb - h + 1, n = o.staves ?? 7;
@@ -232,30 +232,33 @@ const papyrusTub = () => mk(50, 80, (img) => {
 // ---------------------------------------------------------------- a spider plant on a cast-iron stand
 const spiderStand = () => mk(54, 66, (img) => {
   const cx = 27, yb = 65;
-  // the stand: a dish ring on a column with turned knops, on three cast S-scroll legs (the near one straight down to us) with curled toes,
-  // C-scroll brackets under the dish; cast iron painted white, flaking to rust where water stands
-  for (const s of [-1, 1]) { ribbon(img, [[cx + s * 1, yb - 15], [cx + s * 5, yb - 13], [cx + s * 8, yb - 8], [cx + s * 11, yb - 2], [cx + s * 14, yb - 1]], (t) => lerp(3, 2, t), (t, u, lit) => idx(WP, 3 + (lit > 0.2 ? 1 : lit < -0.3 ? -1 : 0)));
-    for (const [i, j] of [[15, -1], [16, -2], [16, -3], [15, -4], [14, -3]]) img.px(cx + s * i + (s > 0 ? 0 : 1), yb + j, WP[s > 0 ? 4 : 2]);
-    for (const [i, j] of [[13, 0], [14, 0], [15, 0]]) img.px(cx + s * i + (s > 0 ? 0 : 1), yb + j, WP[2]);
-    stroke(img, [[cx + s * 3, yb - 16], [cx + s * 7, yb - 19], [cx + s * 9, yb - 16], [cx + s * 7, yb - 14]], WP[s > 0 ? 4 : 2]); }
-  for (let j = yb - 15; j <= yb; j++) { img.px(cx, j, WP[3]); img.px(cx + 1, j, WP[4]); } for (const i of [-1, 2]) img.px(cx + i, yb, WP[i > 0 ? 3 : 2]);
-  rod(img, cx + 0.5, 35, cx + 0.5, yb - 14, WP, 3, 3);
-  for (const [j, w] of [[44, 2], [45, 3], [46, 2], [yb - 16, 3], [yb - 15, 3]]) for (let i = -w + 1; i <= w; i++) img.px(cx + i, j, WP[i > 0 ? 4 : i < 0 ? 2 : 3]);
+  // the stand: a plain column with two turned knops on three low cast S-scroll feet (the near one straight to us) with curled toes,
+  // C-scroll brackets under the dish ring; cast iron painted white, flaking to rust where water stands
+  for (const s of [-1, 1]) { ribbon(img, [[cx + 0.5 + s * 1, yb - 8], [cx + 0.5 + s * 4, yb - 6], [cx + 0.5 + s * 7, yb - 2.5], [cx + 0.5 + s * 10, yb - 1]], (t) => lerp(2.8, 2, t), (t, u, lit) => idx(WP, 3 + (lit > 0.2 ? 1 : lit < -0.3 ? -1 : 0)));
+    for (const [i, j] of [[11, -1], [12, -2], [11, -3], [10, -2]]) img.px(cx + s * i + (s > 0 ? 1 : 0), yb + j, WP[s > 0 ? 4 : 2]); for (const [i, j] of [[9, 0], [10, 0], [11, 0]]) img.px(cx + s * i + (s > 0 ? 1 : 0), yb + j, WP[2]); }
+  for (let j = yb - 7; j <= yb; j++) { img.px(cx, j, WP[3]); img.px(cx + 1, j, WP[4]); } for (const i of [-1, 2]) img.px(cx + i, yb, WP[i > 0 ? 3 : 2]);
+  rod(img, cx + 0.5, 35, cx + 0.5, yb - 7, WP, 3, 3);
+  for (const [j, w] of [[44, 2], [45, 3], [46, 2], [yb - 10, 2], [yb - 9, 3], [yb - 8, 3]]) for (let i = -w + 1; i <= w; i++) img.px(cx + i, j, WP[i > 0 ? 4 : i < 0 ? 2 : 3]);
   for (const s of [-1, 1]) ribbon(img, [[cx + (s > 0 ? 1 : 0), 41], [cx + s * 5, 39], [cx + s * 8, 36], [cx + s * 7, 34]], 1.6, (t, u, lit) => idx(WP, 3 + (lit > 0.2 ? 1 : -1)));
   // the pot in its dish ring
   pot(img, cx, 35, 15, 11, { R: TC, b: 2, rh: 2, taper: 2, bloom: 2, seed: 9 });
   for (let x = cx - 9; x <= cx + 10; x++) { img.px(x, 31, WP[x > cx + 3 ? 4 : 3]); img.px(x, 32, WP[3]); img.px(x, 33, WP[1]); }
-  flake(img, 0, 31, 54, 35, 0.32, 4);
-  // the plant: narrow arching leaves in a fountain from the crown, the outer ones bowed down over the rim
-  const crown = [cx, 24];
-  for (let k = 0; k < 15; k++) { const f = (k + 0.5) / 15, a = -Math.PI * (0.04 + 0.92 * f), ca = Math.cos(a), sa = Math.sin(a), l = 13 + 6 * Math.sin(f * Math.PI) - (k % 3) * 2, out = Math.abs(ca);
-    const pts = [[crown[0] + ca, crown[1]], [crown[0] + ca * l * 0.45, crown[1] + sa * l * 0.6], [crown[0] + ca * l * 0.85, crown[1] + sa * l * 0.35 + out * 6], [crown[0] + ca * l * 1.05, crown[1] + out * 13 - 2]];
-    blade(img, pts, k % 2 ? 2 : 2.6, GN, 3 - (k % 4 === 0 ? 1 : 0), { shape: 'strap', rib: k % 2 ? false : 1 }); }
-  // the runners: three pale stalks bowing out and down, a plantlet at each tip (a tiny rosette with a few roots) and one part way
-  const baby = (bx, by, s = 1) => { for (let k = 0; k < 6; k++) { const a = -Math.PI * (0.08 + 0.84 * (k / 5)), L = s * (2.4 + (k % 2)); stroke(img, [[bx, by], [bx + Math.cos(a) * L, by + Math.sin(a) * L + (Math.abs(Math.cos(a)) > 0.6 ? 1 : 0)]], GN[3 + (Math.cos(a) > 0 ? 1 : 0)]); }
-    img.px(bx, by + 1, RB[2]); img.px(bx - 1, by + 2, RB[1]); img.px(bx + 1, by + 2, RB[1]); };
-  for (const [s, ex, ey, mid, hx] of [[-1, 7, 44, 0.5, 12], [1, 47, 49, 0, 13]]) { const pts = [[cx + s * 3, 26], [cx + s * hx, 23], [ex - s * 1, ey - 9], [ex, ey]];
-    stroke(img, pts, (t) => idx(RB, 3 - (t > 0.6 ? 1 : 0))); baby(ex, ey); if (mid) { const q = spline(pts).find((p) => p.t > mid); baby(Math.floor(q.x), Math.floor(q.y), 0.8); } }
+  flake(img, 0, 31, 54, 35, 0.24, 4);
+  // the plant: a fountain of narrow arching leaves from the crown, the outer ones bowed down over the rim, each with the cream stripe down
+  // its middle (the variegated kind); the upright ones drawn first, the bowed ones over them
+  const crown = [cx + 0.5, 27], LV = [];
+  for (let k = 0; k < 13; k++) { const f = (k + 0.5) / 13, a = -Math.PI * (0.04 + 0.92 * f) + (H(k, 2, 9) - 0.5) * 0.12, ca = Math.cos(a), sa = Math.sin(a), out = Math.abs(ca), l = 9 + 9 * H(k, 3, 9) + 4 * out, dr = l * (0.15 + 0.65 * out * out);
+    const P = (q, d) => [crown[0] + ca * l * q, crown[1] + sa * l * q + d];
+    LV.push({ out, k, pts: [[crown[0] + ca, crown[1]], P(0.45, 0), P(0.78, dr * 0.35), P(0.98, dr)] }); }
+  LV.sort((p, q) => p.out - q.out);
+  for (const { pts, k } of LV) { blade(img, pts, 2.2, GN, 3 - (k % 2), { shape: 'strap', rib: false }); stroke(img, pts, (t) => (t > 0.12 && t < 0.82 ? CRM[k % 2 ? 0 : 1] : 0)); }
+  // the runners: a long one on the right hanging nearly to the floor, a short one on the left; at each tip a plantlet, a small fountain of
+  // its own with a few roots under it
+  const baby = (bx, by) => { for (const [a, L] of [[-2.7, 3], [-2.1, 3.5], [-1.57, 3], [-1.05, 3.5], [-0.45, 3]]) { const ca = Math.cos(a), sa = Math.sin(a);
+      stroke(img, [[bx, by], [bx + ca * L * 0.6, by + sa * L * 0.8], [bx + ca * L, by + sa * L * 0.6 + Math.abs(ca) * 1.6]], GN[ca > 0.1 ? 4 : 3]); }
+    img.px(bx, by + 1, RB[2]); img.px(bx - 1, by + 2, RB[1]); img.px(bx + 1, by + 3, RB[1]); };
+  for (const pts of [[[cx + 4, 28], [cx + 14, 24], [cx + 19, 30], [cx + 20, 40], [cx + 20.5, 50]], [[cx - 4, 28], [cx - 12, 25], [cx - 16, 31], [cx - 16.5, 39]]]) {
+    stroke(img, pts, (t) => idx(RB, 3 - (t > 0.6 ? 1 : 0))); const e = pts[pts.length - 1]; baby(Math.floor(e[0]), Math.floor(e[1])); }
 });
 
 export const ITEMS = [

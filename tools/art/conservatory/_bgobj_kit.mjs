@@ -158,7 +158,8 @@ export function barH(T, x0, y0, x1, y1, o = {}) { const h = y1 - y0, b = o.b ?? 
   for (let y = y0; y < y1; y++) { const j = y - y0, k = h <= 1 ? b + 1 : j === 0 ? b + 1 + (o.hi ? 1 : 0) : j === h - 1 ? b - 1 : b; for (let x = x0; x < x1; x++) if (!o.mask || o.mask(x, y)) T.px(x, y, at(o.R ?? PI, k)); }
   if (o.flake !== false && !o.mask) flake(T, x0, y0, x1, y1, { seed: o.seed ?? y0 * 13 + x0, dens: o.dens }); }
 // flaking white paint: clusters (2..3 px) where the paint has gone to rust or black iron (few, dark), now and then a rust weep a few px down from one
-export function flake(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, dens = o.dens ?? 0.025, w = x1 - x0, h = y1 - y0, n = Math.round(w * h * dens / 5);
+export const FLK = { k: 1 };   // the strips set this lower while they paint (a far wall shows fewer flakes)
+export function flake(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, dens = (o.dens ?? 0.025) * FLK.k, w = x1 - x0, h = y1 - y0, n = Math.round(w * h * dens / 5);
   for (let i = 0; i < n; i++) { const x = x0 + Math.floor(hash(i, 1, sd) * Math.max(1, w - 1)), y = y0 + Math.floor(hash(i, 2, sd) * Math.max(1, h - 1)), kind = hash(i, 3, sd), cw = w >= 3 ? 2 : 1, ch = 2 + (kind > 0.5 ? 1 : 0);
     if (o.mask && !o.mask(x, y)) continue; for (let j = 0; j < ch; j++) for (let k = 0; k < cw; k++) { if (x + k >= x1 || y + j >= y1 || (o.mask && !o.mask(x + k, y + j))) continue; T.px(x + k, y + j, kind < 0.5 ? (k === cw - 1 && j === 0 && kind < 0.2 ? RU[2] : RU[1]) : kind < 0.8 ? IR[1] : RU[0]); }
     if (kind < 0.25 && o.weep !== false && y + ch + 1 < y1) for (let j = 0; j < 2 + Math.floor(hash(i, 4, sd) * 4); j++) if (y + ch + j < y1) T.px(x, y + ch + j, RU[j < 2 ? 1 : 0]); } }

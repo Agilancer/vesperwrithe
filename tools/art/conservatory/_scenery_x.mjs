@@ -9,7 +9,7 @@
 //  sw_seed_rack     Seed-packet rack           44x40 [44] a deal rack of pigeon-holes under a little cornice: paper packets with dull pictures and worn print
 //                                                         (no letters), a seed tin, one hole empty, one packet fallen; a bundle of new wooden labels on a nail
 //  sw_grafting_case Grafting knives and twine  42x42 [44] a leather knife roll hung open on a nail (horn, bone and ebony handles in its pockets, one gone),
-//                                                         a wooden twine reel on a forged spindle bracket with its end let down, a hank of raffia on a peg
+//                                                         a ball of tarred twine in a cast holder, its end out through an eye, a hank of raffia on a peg
 //  sw_shade_roll    Shade-cloth roller         72x34 [86] a canvas shading blind rolled on a wooden roller in two cast bearings high on the wall, tied with two
 //                                                         cords; one tie has gone and the cloth has slipped into a sagging fold, its cord hanging with a toggle
 import { mk, item, lift, over, step, shade, stepAt, block, bar, bolt, nut, ring, disc, path, cord, rod, bend, hook, board, flake, rustRun, rustSpot,
@@ -95,7 +95,8 @@ const glazierShelf = () => mk(52, 38, (img) => { const sy = 21;
     const inP = (x, y) => { const v = (sy - 1 - y) / h; if (v < 0 || v > 1) return false; const xl = x0 - lean * v; return x >= Math.round(xl) && x < Math.round(xl) + w; };
     pane(img, 0, sy - h - 1, 30, h + 1, { seed, test: inP, runs: 1, edge: false });
     for (let x = 0; x < 30; x++) for (let y = sy - h - 1; y < sy; y++) if (inP(x, y) && !inP(x, y - 1)) img.px(x, y, x > x0 + w * 0.4 - lean ? GZ[6] : GZ[5]);
-    for (let y = sy - h; y < sy; y++) { let xr = -1; for (let x = 0; x < 30; x++) if (inP(x, y)) xr = x; if (xr > 0 && y < sy - h * 0.4) img.px(xr, y, GZ[5]); } }
+    for (let y = sy - h; y < sy; y++) { let xr = -1; for (let x = 0; x < 30; x++) if (inP(x, y)) xr = x; if (xr > 0 && y < sy - h * 0.4) img.px(xr, y, GZ[5]); }
+    for (let x = 0; x < 30; x++) for (let y = sy - h; y < sy - 2; y++) if (inP(x, y) && inP(x + 1, y) && inP(x - 1, y)) { const d = (x + y + seed) % 11; if (d === 0) img.px(x, y, GZ[5]); else if (d === 1 && y < sy - h * 0.5) img.px(x, y, GZ[4]); } }
   // the putty tin: a turned tin, its lid leaned on it, the putty humped over the rim with knife marks
   lathe(img, 25.5, sy - 6, [[0, 4.5], [5, 4.5]], ST, 3); for (let x = 21; x <= 29; x++) { img.px(x, sy - 6, x > 26 ? ST[5] : ST[4]); img.px(x, sy - 1, ST[2]); }
   img.ellipse(25.5, sy - 7, 4.2, 2.6, (x, y, u, v) => (y >= sy - 6 ? 0 : u * 0.6 - v * 0.8 > 0.4 ? CR[2] : u * 0.6 - v * 0.8 > -0.3 ? CR[1] : CR[0]));
@@ -133,14 +134,15 @@ const seedRack = () => mk(44, 40, (img) => { const x0 = 2, x1 = 35, y0 = 4, y1 =
   img.px(x0 + 3, y0 + 1, I[4]); img.px(x1 - 3, y0 + 1, I[4]);
   // the bundle of new labels on a nail: five pointed deal sticks tied with bast, hung on a loop
   img.px(40, 3, I[3]); img.px(41, 3, I[4]); cord(img, [[40.5, 4], [39, 7.5], [40.5, 10], [42, 7.5], [40.5, 4]], { w: 1, R: RB, b: 3 });
-  for (let i = 0; i < 5; i++) { const sx = 38 + i, top = 10 + (i % 2), len = 18 - (i === 2 ? 0 : i % 2); for (let j = 0; j < len; j++) { const y = top + j, pt = j >= len - 2; if (pt && i % 2 === 0 && j === len - 1) continue; img.px(sx, y, i === 4 ? RB[3] : i === 0 ? RB[1] : j < 2 ? RB[3] : RB[2]); } }
-  for (let x = 37; x <= 43; x++) { img.px(x, 14, RB[3]); img.px(x, 15, RB[1]); }
+  for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.11, len = 17 - Math.abs(i - 2), R = i % 2 ? RB[2] : RB[3];
+    for (let j = 0; j < len; j++) { const X = Math.round(40.5 + Math.sin(a) * (j - 4) + (i - 2) * 0.5), Y = 10 + j; img.px(X, Y, j === len - 1 ? RB[1] : j < 2 ? RB[3] : R); } }
+  for (let x = 38; x <= 43; x++) { img.px(x, 14, x === 43 ? BK[2] : BK[3]); }
   return []; });
 
 // ------------------------------------------------------------ sw_grafting_case
 // a leather knife roll hung open by its tie on a nail: a stitched pocket band holding grafting and budding knives (horn, bone and ebony handles; one
-// pocket empty), the ties let down; beside it a wooden twine reel turning on a forged spindle bracket, its tarred twine wound in bands and the end let
-// down; under the reel a hank of raffia folded over a peg, hanging to one frayed tail
+// pocket empty), the ties let down; beside it a ball of tarred twine in a cast holder on the wall (a hoop and two ribs round it), its end fed out
+// through an eye; under it a twisted skein of raffia folded over a peg, its two legs frayed at their ends
 const graftingCase = () => mk(42, 42, (img) => {
   // the knife roll: hung by its tie loop from the nail
   img.px(10, 0, I[3]); img.px(11, 0, I[4]); cord(img, [[10.5, 1], [6, 5], [10.5, 1], [15, 5]], { w: 1, R: BT, b: 2 });
@@ -152,15 +154,20 @@ const graftingCase = () => mk(42, 42, (img) => {
   for (let x = 4; x <= 17; x++) if (x % 2) img.px(x, 25, BT[0]);
   // its ties let down
   cord(img, [[16, 30], [16.5, 34], [15.5, 38]], { w: 1, R: BT, b: 3 }); cord(img, [[17.5, 30], [18.5, 33], [19, 36]], { w: 1, R: BT, b: 2 });
-  // the twine reel on its forged spindle bracket
-  block(img, 37, 3, 3, 12, I, 2, { hi: 1 }); bolt(img, 37, 4, I, 3); bolt(img, 37, 12, I, 3); bar(img, 25, 6, 13, 2, 3, I); bar(img, 25, 6, 2, 6, 3, I);
-  for (const fx of [26, 35]) block(img, fx, 3, 2, 12, WD, 2, { hi: 2 });
-  for (let x = 28; x <= 34; x++) for (let y = 5; y <= 12; y++) { const band = ((x + (y >> 1)) % 3 === 0); img.px(x, y, y === 5 ? DT[3] : y === 12 ? DT[1] : band ? DT[1] : x > 32 ? DT[3] : DT[2]); }
-  cord(img, [[31.5, 13], [31, 18], [32, 21]], { w: 1, R: DT, b: 2 });
-  // the raffia hank on a peg, folded over and hanging to one frayed tail
-  block(img, 29, 22, 4, 2, WD, 2, { hi: 1 });
-  for (let y = 24; y <= 40; y++) { const v = (y - 24) / 16, hw = v < 0.2 ? 2.5 : 2.6 - v * 1.6; for (let x = Math.round(31 - hw); x <= Math.round(31 + hw); x++) { const strand = (x + (y >> 2)) % 2 === 0; img.px(x, y, x >= 31 + hw - 1 ? CR[2] : strand ? CR[1] : RB[3]); } }
-  for (const [x, y] of [[29, 41], [31, 41], [33, 40]]) img.px(x, y, RB[3]);
+  // a ball of tarred twine in a cast holder: a wall plate, an arm, a hoop and two ribs round the ball, the end fed out through an eye under it
+  const tx = 30, ty = 12;
+  block(img, 37, 3, 3, 13, PW, 2, { hi: 1 }); bolt(img, 37, 4, I, 3); bolt(img, 37, 13, I, 3); bar(img, tx, 4, 8, 2, 2, PW);
+  for (let y = ty - 5; y <= ty + 5; y++) for (let x = tx - 5; x <= tx + 5; x++) { const dx = x + 0.5 - tx, dy = y + 0.5 - ty, d = Math.hypot(dx, dy); if (d > 5.2) continue;
+    const l = (dx * LX + dy * LY) / 5.2; let t = 2 + (l > 0.35 ? 1 : l < -0.35 ? -1 : 0); if ((x + y) % 4 === 0 || (x - y + 40) % 4 === 0) t -= 1; img.px(x, y, DT[cl(t, 0, 4)]); }
+  for (let x = tx - 6; x <= tx + 5; x++) { const u = (x + 0.5 - tx) / 6; img.px(x, ty + 1 + Math.round(1.2 * Math.sqrt(Math.max(0, 1 - u * u))), u > 0.2 ? PW[4] : PW[2]); }
+  for (const sg of [-1, 1]) cord(img, [[tx, ty - 6.5], [tx + sg * 3.2, ty - 4.5], [tx + sg * 4.4, ty - 1], [tx + sg * 4.4, ty + 2]], { w: 1, R: PW, b: sg > 0 ? 3 : 2 });
+  for (let y = 5; y <= ty - 6; y++) img.px(tx, y, PW[3]); ring(img, tx, ty + 7, 0.6, 1.9, PW, 2);
+  cord(img, [[tx, ty + 8.5], [tx - 0.5, ty + 11], [tx + 0.5, ty + 13]], { w: 1, R: DT, b: 3 });
+  flake(img, 25, 3, 16, 14, 3, 0.3);
+  // the raffia hank: a twisted skein folded over a peg, its two legs hanging unequal, each frayed into a few strands at its end
+  block(img, 29, 25, 5, 2, WD, 2, { hi: 1 });
+  for (const [x0, len, sw] of [[29.5, 11, -1], [32.5, 8, 1]]) { cord(img, [[x0, 26], [x0 + sw * 0.3, 26 + len * 0.5], [x0 + sw * 0.8, 26 + len]], { w: 3, R: CR, b: 1, lay: 3 });
+    for (const [dx, l] of [[-1, 3], [0, 4], [1, 2]]) cord(img, [[x0 + sw * 0.8 + dx, 26 + len + 1], [x0 + sw * 0.8 + dx * 1.6, 26 + len + l]], { w: 1, R: RB, b: 3 }); }
   return []; });
 
 // ------------------------------------------------------------ sw_shade_roll
@@ -172,9 +179,9 @@ const shadeRoll = () => mk(72, 34, (img) => { const ry = 8;
   rod(img, 5, ry, 66, ry, 3, WD, 2);
   // the slipped fold: hung from the roll's underside, deepest toward the east, its hem lit at the crests
   const x0 = 34, x1 = 63, depth = (x) => { const u = (x - x0) / (x1 - x0); return 2 + Math.sin(Math.min(1, u) * Math.PI * 0.85) * 15 * (0.5 + u * 0.5); };
-  for (let x = x0; x <= x1; x++) { const dp = depth(x); for (let y = ry + 3; y <= ry + 3 + dp; y++) { const v = (y - ry - 3) / dp, f = Math.sin((x - x0) / 4.2 * Math.PI * 2 * (0.6 + v * 0.4) + v * 1.5); let t = 2 + (f > 0.55 ? 1 : f < -0.45 ? -1 : 0); if (y >= ry + 2 + dp) t = f > 0 ? 3 : 1; if (v > 0.8 && f < -0.2) t = 0; img.px(x, y, RB[cl(t, 0, 3)]); } }
+  for (let x = x0; x <= x1; x++) { const dp = depth(x); for (let y = ry + 3; y <= ry + 3 + dp; y++) { const v = (y - ry - 3) / dp, f = Math.sin((x - x0) / 4.6 * Math.PI * 2); let t = 2 + (f > 0.55 ? 1 : f < -0.45 ? -1 : 0); if (y >= ry + 2 + dp) t = f > 0 ? 3 : 1; if (v > 0.8 && f < -0.2) t = 0; img.px(x, y, RB[cl(t, 0, 3)]); } }
   // the roll: wound canvas round the roller, lit along its top, the edge of the outer turn along its foot
-  for (let x = 8; x <= 63; x++) for (let y = ry - 4; y <= ry + 4; y++) { const u = 1 - (y - (ry - 4) + 0.5) / 9; let t = 2 + (u > 0.8 ? 1 : u < 0.25 ? -1 : 0); if (y === ry + 3 && (x < x0 || x > x1)) t = 0; if (H(x >> 2, y, 7) > 0.9) t -= 1; img.px(x, y, RB[cl(t, 0, 3)]); }
+  for (let x = 8; x <= 63; x++) for (let y = ry - 4; y <= ry + 4; y++) { const u = 1 - (y - (ry - 4) + 0.5) / 9; let t = 2 + (u > 0.8 ? 1 : u < 0.25 ? -1 : 0); if (y === ry + 3 && (x < x0 || x > x1)) t = 0; if (y === ry - 1 && (x % 13) > 2 && (x % 13) < 9) t -= 1; img.px(x, y, RB[cl(t, 0, 3)]); }
   for (const ex of [8, 63]) for (let y = ry - 4; y <= ry + 4; y++) img.px(ex, y, RB[ex === 63 ? 3 : 1]);
   // the cord that holds (wrapped round, a knot and two short ends) and the one that has let go
   for (let y = ry - 5; y <= ry + 5; y++) img.px(19, y, RG[y < ry ? 4 : 2]); block(img, 18, ry + 5, 3, 2, RG, 2, { hi: 1 }); cord(img, [[19, ry + 7], [18.5, ry + 10]], { w: 1, R: RG, b: 2 }); cord(img, [[20, ry + 7], [21, ry + 9.5]], { w: 1, R: RG, b: 3 });
@@ -186,6 +193,6 @@ export const ITEMS = [
   lift(item('sw_cactus_pot', 'A terracotta pot held in the ring of a cast scroll bracket on the wall, an old Christmas cactus in it: jointed flat stems arching out and hanging over the rim in chains of notched segments, a few dull madder buds', 'wall', cactusPot), 52),
   lift(item('sw_glazier_shelf', 'The glazier\'s shelf: a deal shelf on cast scroll brackets, spare panes of old glass leaning on the wall, a tin of putty with its lid off, a tin of sprigs, a putty knife, a diamond cutter hung by its loop', 'wall', glazierShelf), 52),
   lift(item('sw_seed_rack', 'A deal seed-packet rack of pigeon-holes under a little cornice: paper packets with dull pictures and worn print, a seed tin, one hole empty and a packet fallen; a bundle of new wooden labels on a nail', 'wall', seedRack), 44),
-  lift(item('sw_grafting_case', 'A leather knife roll hung open on a nail, grafting and budding knives in its pockets (one gone); a wooden twine reel on a forged spindle bracket with its end let down; a hank of raffia on a peg', 'wall', graftingCase), 44),
+  lift(item('sw_grafting_case', 'A leather knife roll hung open on a nail, grafting and budding knives in its pockets (one gone); a ball of tarred twine in a cast holder, its end out through an eye; a hank of raffia on a peg', 'wall', graftingCase), 44),
   lift(item('sw_shade_roll', 'A canvas shading blind rolled on a wooden roller in two cast bearings high on the wall, tied with cords; one tie gone and the cloth slipped into a sagging fold, its cord hanging with a toggle', 'wall', shadeRoll), 86),
 ];

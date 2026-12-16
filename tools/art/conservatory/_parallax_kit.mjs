@@ -16,7 +16,7 @@ export const fb = (x, seed = 0, y = 0) => K.pn(x, 128, seed, y) * 0.5 + K.pn(x, 
 // paint fn on a wrapping layer, step it `dim` steps down its ramps, lay it on T
 export function layer(T, fn, dim = 0) { const B = new Cv(W, T.h, true); fn(B); if (dim) darken(B, dim); comp(T, B); return B; }
 // an opaque strip: fn(T, H) paints the whole of it (its top-left corner and bottom row must end opaque)
-export const strip = (H, fn) => () => { const T = Tx(H); fn(T, H); for (let i = 0; i < T.d.length; i++) if (!(T.d[i] >>> 24)) T.d[i] = Dp[0]; return T; };
+export const strip = (H, fn) => () => { const T = Tx(H); K.FLK.k = 0.35; try { fn(T, H); } finally { K.FLK.k = 1; } for (let i = 0; i < T.d.length; i++) if (!(T.d[i] >>> 24)) T.d[i] = Dp[0]; return T; };
 
 // ---- the moon (one strip only) and stars -------------------------------------------------------------------------------------------------------------------------
 export function moon(T, cx, cy, r) { const halo = r * 2.2;
@@ -56,7 +56,7 @@ export function towersSil(S, cx, yb, s = 1, v = 3) { const R = (x0, y0, x1, y1) 
 
 // ---- what shows through the glass: the castle's night, other glasshouses in it (ranges with ridge-and-furrow roofs, a dome, a chimney), dark and low;
 // o.towers / o.moon only in the far strip. Painted in plain night tones: glazing() tints it.
-export function farView(T, y0, y1, o = {}) { const H = T.h; night(T, 0, y0, W, y1, { top: o.top ?? 1.4, bot: o.bot ?? 3.2, hard: true });
+export function farView(T, y0, y1, o = {}) { const H = T.h; night(T, 0, y0, W, y1, { top: o.top ?? 1.6, bot: o.bot ?? 4.6, hard: o.hard ?? true });
   if (o.stars) stars(T, y0 + 2, y0 + (y1 - y0) * 0.5, o.stars, o.seed ?? 3);
   if (o.moon) moon(T, o.moon[0], o.moon[1], o.moon[2] ?? 9);
   const S = new Sil(H); if (o.towers) towersSil(S, o.towers[0], y1 - (o.towers[2] ?? 30), o.towers[1] ?? 0.5, 3);
@@ -65,7 +65,7 @@ export function farView(T, y0, y1, o = {}) { const H = T.h; night(T, 0, y0, W, y
   while (x < W) { const w = 60 + Math.floor(hash(x, 2, sd) * 70), h = 18 + Math.floor(hash(x, 3, sd) * 16), kd = hash(x, 4, sd); S.rect(x, g - h, x + w, y1, 2); if (kd < 0.55) for (let k = x; k + 12 <= x + w; k += 12) S.poly([[k, g - h], [k + 6, g - h - 6], [k + 12, g - h]], 2); else { const R2 = Math.min(w / 2, 28); for (let yy = 0; yy < R2 * 0.8; yy++) { const hw = R2 * Math.sqrt(1 - (yy / (R2 * 0.8)) ** 2); S.rect(x + w / 2 - hw, g - h - yy - 1, x + w / 2 + hw, g - h - yy, 2); } }
     x += w + 6 + Math.floor(hash(x, 5, sd) * 30); }
   if (o.chimney) S.rect(o.chimney - 4, g - 80, o.chimney + 4, g, 2);
-  const pal = { 2: [SK[1], SK[2], SK[3], SK[2]], 3: [SK[2], SK[2], SK[3], SK[3]] }; for (let y = y0; y < y1; y++) for (let xx = 0; xx < W; xx++) { const v = S.get(xx, y); if (!v) continue; const P = pal[v]; let c = P[0]; if (!S.get(xx, y - 1)) c = P[2]; T.px(xx, y, c); }
+  const pal = { 2: [SK[1], SK[2], SK[4], SK[2]], 3: [SK[1], SK[1], SK[3], SK[2]] }; for (let y = y0; y < y1; y++) for (let xx = 0; xx < W; xx++) { const v = S.get(xx, y); if (!v) continue; const P = pal[v]; let c = P[0]; if (!S.get(xx, y - 1)) c = P[2]; else if (!S.get(xx + 1, y)) c = P[3]; T.px(xx, y, c); }
   // their own glazing bars, faint: every 6 px a lighter stroke in the ranges
   for (let y = y0; y < y1; y++) for (let xx = 0; xx < W; xx += 8) if (S.get(xx, y) === 2 && S.get(xx, y - 2) === 2) T.px(xx, y, SK[2]);
   if (o.lit) for (const [lx, ly] of o.lit) { T.rect(lx, ly, 3, 4, SK[4]); T.px(lx + 1, ly + 1, SK[5]); } }
