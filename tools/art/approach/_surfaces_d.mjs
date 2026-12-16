@@ -85,19 +85,28 @@ export const ITEMS = [
     return T.img();
   } },
 
-  // 22. a guard niche roofed in flat lintel slabs, corbelled course over course: every course a hard band of its own tone, its slabs
-  //     40..60 long with their butt joints broken, the ledge on top of each course lit where it steps out, a dark line under it
-  { k: 'ap_ceil_niche_lintels', title: 'Guard-niche roof: flat lintel slabs 40..60 long, corbelled in hard bands', kind: 'ceiling', paint() {
-    const S = 128, T = new Tx(S, CYC, 3.0), hs = [15, 17, 14, 18, 16, 14, 17, 17];
+  // 22. a guard niche roofed in black lintel slabs, the area's rock-faced work (as the toll house and the gate curtain): every slab 48..64
+  //     long and 12..16 deep, a 2 px tooled margin round a rough projecting boss (lit along its top and right, its face in two planes
+  //     split by a ragged line, its shadow cast on the margin below and left), the slab's lower edge lit, a 2 px dark bed joint under
+  //     it; the head joints fall where they fall (no running bond)
+  { k: 'ap_ceil_niche_lintels', title: 'Guard-niche roof: black rock-faced lintel slabs 48..64 long, 12..16 deep', kind: 'ceiling', paint() {
+    const S = 256, T = new Tx(S, BAS, 1.2), hs = fit(S, (k, q) => 12 + Math.floor(q * 5), 250, 12);
     let y0 = 0;
-    hs.forEach((h, c) => { const band = [2.6, 3.4, 2.9, 3.6][c % 4], lens = fit(S, (k, q) => 40 + Math.floor(q * 21), 250 + c, 40); let x = Math.floor(hash(c, 1, 251) * S);
-      lens.forEach((w, n) => { const b = band + (hash(n, c, 252) - 0.5) * 0.3, notch = hash(n, c, 253) < 0.3 ? 6 + Math.floor(hash(n, c, 254) * (w - 16)) : -1;
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = j === 0 ? 0.8 : j === 1 ? b + 1.2 : j === 2 ? b + 0.5 : j === h - 1 ? b - 1.2 : b + (i === w - 1 ? 0.5 : 0) + (i === 1 ? -0.4 : 0);
-          if (i === (j > 2 && j < h - 3 ? (hash(n, c + (j >> 2), 255) < 0.5 ? 0 : 1) : 0) && j > 0) t = 0.7; if (i === 1 && t === 0.7 && j > 0) T.set(x, y0 + j, CYC, b - 0.6); if (notch >= 0 && j === h - 1 && i >= notch && i < notch + 5) t = 0.9;   // a spall off the slab's foot
-          T.set(x + i, y0 + j, CYC, t); }
+    hs.forEach((h, c) => {
+      const lens = [51, 51, 51, 51, 52]; for (let i = 0; i < 4; i++) { const d = Math.round((hash(i, c, 251) - 0.5) * 14), a = lens[i] + d, b = lens[i + 1] - d; if (a >= 48 && a <= 64 && b >= 48 && b <= 64) { lens[i] = a; lens[i + 1] = b; } }
+      let x = Math.floor(hash(c, 1, 252) * S); const hb = h - 3;   // the body over its lit lower edge and the bed joint
+      lens.forEach((w, n) => { const t0 = 2.3 + (hash(n, c, 253) - 0.5) * 0.5, m = 2, jl = (j, s) => Math.floor(hash(c * 13 + n, j, 254 + s) * 2), split = 0.35 + hash(n, c, 255) * 0.3;
+        for (let ly = 0; ly < h; ly++) for (let lx = 0; lx < w; lx++) { let v;
+          if (ly >= h - 2) v = 0.4;                                                                     // the bed joint
+          else if (ly === h - 3) v = lx === 0 ? 0.6 : t0 + 1.4 + (lx === w - 1 ? 0.4 : 0);              // the slab's lower edge, lit
+          else if (lx === 0) v = 0.5;                                                                   // the head joint
+          else { const bl = m + jl(ly >> 1, 0), br = w - m - 1 - jl(ly >> 1, 1), bt = m - 1 + jl(Math.floor(lx / 5), 2), bb = hb - m - 1 - jl(Math.floor(lx / 4), 3);   // the boss's rough edge, in runs
+            if (lx < bl || lx > br || ly < bt || ly > bb) { v = t0 - 0.8; if (ly === bb + 1 || lx === bl - 1) v = t0 - 1.8; }   // the tooled margin; the boss's cast shadow
+            else { const u = (lx - bl) / Math.max(1, br - bl), q = (ly - bt) / Math.max(1, bb - bt); v = t0 + (u - q > split - 0.5 ? 0.5 : 0);
+              if (ly === bt) v = t0 + 2.1; else if (lx === br) v = t0 + 1.5; else if (ly === bt + 1 && u > 0.3) v = t0 + 1.1; } }
+          T.set(x + lx, y0 + ly, BAS, v); }
         x += w; });
       y0 += h; });
-    for (let x = 0; x < S; x++) { T.set(x, S - 1, CYC, 1.2); }
     return T.img();
   } },
 ];

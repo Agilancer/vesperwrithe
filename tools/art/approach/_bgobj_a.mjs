@@ -23,9 +23,9 @@ export const obj = (W, H, fn) => () => mk(W, H, (T) => { fn(T, W, H); for (let i
 // brazier coals in a tripod basket (no baked glow; the flame is flagged for the engine)
 const brazier = (T, x, yb, h = 30) => { tripod(T, x, yb, h); T.L.push((T2) => { T2.rect(x - 4, yb - h - 2, 9, 2, Dp[0]); T2.rect(x - 3, yb - h - 3, 7, 1, Fl[0]); T2.rect(x - 1, yb - h - 4, 3, 1, Fl[1]); }); T.flames.push([x, yb - h - 4]); };
 // a limb stamped in round discs (the thorn's own shading: lit upper right, dark lower left) along a polyline, w0 tapering to w1
-const limb = (T, pts, w0, w1, R = Bk) => { const n = pts.length - 1; for (let i = 0; i < n; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], L = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.4);
+const limb = (T, pts, w0, w1, R = Bk, lift = 0) => { const n = pts.length - 1; for (let i = 0; i < n; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], L = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.4);
     for (let k = 0; k <= L; k++) { const t = k / L, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, r = (w0 + (w1 - w0) * ((i + t) / n)) / 2;
-      for (let py = Math.floor(y - r); py <= y + r; py++) for (let px = Math.floor(x - r); px <= x + r; px++) { const dx = px + 0.5 - x, dy = py + 0.5 - y; if (dx * dx + dy * dy > r * r + 0.25) continue; const l = (dx * 0.7 - dy * 0.7) / Math.max(1, r); let v = l > 0.3 ? 2.7 : l < -0.35 ? 0.7 : 1.6; if (r >= 2.6) { const ang = Math.atan2(-(y1 - y0), x1 - x0), off = dx * Math.sin(ang) + dy * Math.cos(ang); if (((Math.floor(off + r + 0.5) % 3) + 3) % 3 === 0) v -= 0.9; } T.px(px, py, at(R, v)); } } } };
+      for (let py = Math.floor(y - r); py <= y + r; py++) for (let px = Math.floor(x - r); px <= x + r; px++) { const dx = px + 0.5 - x, dy = py + 0.5 - y; if (dx * dx + dy * dy > r * r + 0.25) continue; const l = (dx * 0.7 - dy * 0.7) / Math.max(1, r); let v = l > 0.3 ? 2.7 : l < -0.35 ? 0.7 : 1.6; if (r >= 2.6) { const ang = Math.atan2(-(y1 - y0), x1 - x0), off = dx * Math.sin(ang) + dy * Math.cos(ang); if (((Math.floor(off + r + 0.5) % 3) + 3) % 3 === 0) v -= 0.9; } T.px(px, py, at(R, v + lift)); } } } };
 // an empty GIBBET CAGE (iron hoops and flat bars, a domed top, a ring) hung from (hx, y0): cw wide, ch tall
 export const cage = (T, hx, cy0, cw, ch) => { for (let y = cy0; y < cy0 + ch; y++) { const q = (y - cy0) / ch, dome = q < 0.2 ? Math.sqrt(1 - ((0.2 - q) / 0.2) ** 2) : 1, hw = cw / 2 * dome;
     for (let x = Math.round(hx - hw); x < Math.round(hx + hw); x++) { const bar = Math.abs(x + 0.5 - hx) >= hw - 1 || (Math.round(x - hx + cw / 2) % 5 === 0); const hoop = (y - cy0) % 10 === 0 || y >= cy0 + ch - 2; if (bar || hoop) T.px(x, y, x >= hx ? Ir[3] : Ir[2]); } }
@@ -77,19 +77,23 @@ export const bellShrine = obj(220, 250, (T, W, H) => { const yb = H - 2, pf = yb
 
 const stone = (T, cx, cy, rx, ry, t = 2.3) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x + 0.5 - cx) / rx, w = (y + 0.5 - cy) / ry, d = u * u + w * w; if (d > 1) continue; const l = u * 0.6 - w * 0.8;
     T.px(x, y, at(CY, t + (l > 0.45 && d > 0.45 ? 1.4 : l > 0.1 ? 0.5 : l < -0.5 ? -1 : 0))); } };
+const WOODY = (c) => Bk.includes(c);
 export const gibbetThorn = obj(360, 340, (T, W, H) => { const yb = H - 4, x = 170;
-  thorn(T, x, yb - 4, { len: 136, w: 20, seed: 7, depth: 4, limbs: 5, wind: -1, lean: 0.9 });
+  thorn(T, x, yb - 4, { len: 136, w: 20, seed: 7, depth: 4, limbs: 5, wind: -1, lean: 0.9, lift: 1 });   // lifted a step: obj() darkens one, and the bark ridges must survive it
   // the long limb the cage hangs from: out of the trunk at 128 up, reaching downwind-of-nothing to the right (the one limb the gale could not turn), a chain and the cage
   // where the trunk is at 70% of its length (the thorn painter's own trunk walk)
   let tx = x, ty = yb - 4, ang = Math.PI / 2 + 0.22 * 0.9; const st = Math.ceil(136 * 1.4); for (let i = 0; i < st * 0.8; i++) { ang += 0.42 * 0.9 / st; tx += Math.cos(ang) * 136 / st; ty -= Math.sin(ang) * 136 / st; }
-  const lx = Math.round(tx), ly = Math.round(ty); limb(T, [[lx, ly + 2], [lx + 36, ly - 4], [lx + 76, ly - 6], [lx + 112, ly]], 11, 4);
-  limb(T, [[lx + 76, ly - 6], [lx + 88, ly - 24], [lx + 86, ly - 36]], 4, 2); limb(T, [[lx + 40, ly - 4], [lx + 50, ly - 22]], 4, 2);
-  { const d = new Uint32Array(T.d); const A = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d[y * W + x] >>> 24); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (A(x, y) && !A(x + 1, y - 1) && (!A(x + 1, y) || !A(x, y - 1))) T.px(x, y, at(Bk, 3.8)); }   // the moon rim
+  const lx = Math.round(tx), ly = Math.round(ty); limb(T, [[lx, ly + 2], [lx + 36, ly - 4], [lx + 76, ly - 6], [lx + 112, ly]], 11, 4, Bk, 1);
+  limb(T, [[lx + 76, ly - 6], [lx + 88, ly - 24], [lx + 86, ly - 36]], 4, 2, Bk, 1); limb(T, [[lx + 40, ly - 4], [lx + 50, ly - 22]], 4, 2, Bk, 1);
+  // the moon rim on every upper-right edge of trunk and limbs, two pixels deep, laid after obj()'s darkening so it keeps its value
+  { const d = new Uint32Array(T.d), A = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d[y * W + x] >>> 24), edge = (x, y) => A(x, y) && !A(x + 1, y - 1) && (!A(x + 1, y) || !A(x, y - 1)), rim = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (edge(x, y)) { rim.push([x, y, Bk[4]]); if (A(x - 1, y + 1) && !edge(x - 1, y + 1)) rim.push([x - 1, y + 1, Bk[3]]); }
+    T.L.push((T2) => { for (const [x, y, c] of rim) if (T2.get(x, y) >>> 24 && WOODY(T2.get(x, y))) T2.px(x, y, c); }); }
   const hx = lx + 98; for (let y = ly + 4; y < ly + 16; y += 3) { T.rect(hx - 1, y, 2, 2, Ir[2]); T.px(hx, y + 2, Ir[1]); } T.rect(hx - 3, ly + 1, 6, 3, Ir[2]); cage(T, hx, ly + 19, 22, 46);
   // a cairn of rounded stones at the foot, roots gripping the rock
   for (let i = 0; i < 14; i++) { const r = 6 + hash(i, 1, 9) * 5, lv = Math.floor(i / 5), cx2 = x + 40 + (hash(i, 2, 9) - 0.5) * (46 - lv * 14), cy2 = yb - r * 0.6 - lv * 9; stone(T, cx2, cy2, r, r * 0.66, 2 + hash(i, 3, 9) * 0.7); }
   scree(T, x - 70, x + 120, yb, (xx) => yb - 6 + Math.round(5 * Math.abs(Math.sin(xx / 13))), { seed: 11 });
-  limb(T, [[x - 2, yb - 8], [x - 26, yb - 2], [x - 40, yb + 2]], 6, 2); limb(T, [[x + 8, yb - 8], [x + 30, yb - 3]], 5, 2); });
+  limb(T, [[x - 2, yb - 8], [x - 26, yb - 2], [x - 40, yb + 2]], 6, 2, Bk, 1); limb(T, [[x + 8, yb - 8], [x + 30, yb - 3]], 5, 2, Bk, 1); });
 
 export const ITEMS = [
   { k: 'apb_castle_gate', title: 'The Castle Gate outer barbican as a far landmark: basalt-banded drum towers on cyclopean bases, the trilithon gate, broken curtain stubs, braziers', paint: castleGate },

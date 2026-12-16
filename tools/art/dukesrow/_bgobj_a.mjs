@@ -91,14 +91,14 @@ export const gardenGate = () => mk(330, 240, (T) => { const cx = 165, yb = 239, 
   { const M = new K.Mask(T.w, T.h); M.rect(cx - gw / 2, yb - 30, cx - 10, yb - 3); M.rect(cx + 10, yb - 30, cx + gw / 2, yb - 3); K.shapes.cone(M, cx - 26, yb - 30, 14, 30); K.shapes.cone(M, cx + 26, yb - 30, 14, 30); K.clipped(T, M, cx - gw / 2, yb - 64, cx + gw / 2, yb - 2, { b: 1.4, seed: sd });
     for (let x = cx - gw / 2; x < cx + gw / 2; x++) for (let y = yb - 4; y < yb; y++) T.px(x, y, (x * 3 + y * 5) % 7 < 2 ? St[2] : St[1]); }
   // the screens: a dwarf wall with its coping, railings on it, standards
-  for (const [a, b2] of [[cx - gw / 2 - pw - 76, cx - gw / 2 - pw], [cx + gw / 2 + pw, cx + gw / 2 + pw + 76]]) { K.vermic(T, a, yb - 14, b2, yb, { ch: 7, bl: 22, seed: a, b: 2.7, plain: true }); K.coping(T, a, b2, yb - 20); K.railing(T, a + 3, b2 - 1, yb - 20, 72, { pitch: 5, std: 36 }); }
+  for (const [a, b2] of [[cx - gw / 2 - pw - 76, cx - gw / 2 - pw], [cx + gw / 2 + pw, cx + gw / 2 + pw + 76]]) { K.vermic(T, a, yb - 14, b2, yb, { ch: 7, bl: 22, seed: a, b: 2.4, plain: true }); K.coping(T, a, b2, yb - 20); K.railing(T, a + 3, b2 - 1, yb - 20, 72, { pitch: 5, std: 36 }); }
   // the two leaves stand open toward us, so they are seen EDGE-ON at the piers' inner faces: the hanging stile, its spear, two gilt hinge straps
   for (const s of [-1, 1]) { const ex = s < 0 ? cx - gw / 2 + 1 : cx + gw / 2 - 4; for (let y = yb - 88; y < yb - 2; y++) for (let i = 0; i < 3; i++) T.px(ex + i, y, i === 2 ? Ir[3] : i === 0 ? Ir[1] : Ir[2]); T.rect(ex, yb - 91, 3, 3, Gd[1]); T.px(ex + 1, yb - 93, Gd[2]); T.px(ex + 1, yb - 92, Gd[2]); for (const hy of [yb - 80, yb - 24]) T.rect(ex + (s < 0 ? -1 : 1), hy, 4, 2, Gd[1]); }
   // the piers: a plinth, vermiculated shafts in long-and-short blocks, a moulded cap, a die and the pineapple
   for (const px0 of [cx - gw / 2 - pw, cx + gw / 2]) { const pcx = px0 + pw / 2;
-    for (let y = yb - 10; y < yb; y++) for (let x = px0 - 3; x < px0 + pw + 3; x++) T.px(x, y, at(DR, 2.9 + (y === yb - 10 ? 1.2 : 0) + (x >= px0 + pw + 2 ? 0.6 : x === px0 - 3 ? -0.7 : 0)));
-    K.vermic(T, px0, py, px0 + pw, yb - 10, { ch: 13, bl: pw + 1, boff: 0, seed: px0, b: 2.9, k: 2.6 });
-    K.band(T, px0, px0 + pw, py - 11, 'cornice', { ov: 4, seed: px0 }); for (let y = py - 21; y < py - 11; y++) for (let x = pcx - 9; x < pcx + 9; x++) T.px(x, y, at(DR, 2.9 + (x === pcx + 8 ? 0.8 : x === pcx - 9 ? -0.8 : 0) + (y === py - 21 ? 1.2 : 0)));
+    for (let y = yb - 10; y < yb; y++) for (let x = px0 - 3; x < px0 + pw + 3; x++) T.px(x, y, at(DR, 2.5 + (y === yb - 10 ? 1.2 : 0) + (x >= px0 + pw + 2 ? 0.6 : x === px0 - 3 ? -0.7 : 0)));
+    K.vermic(T, px0, py, px0 + pw, yb - 10, { ch: 13, bl: pw + 1, boff: 0, seed: px0, b: 2.4, k: 2.6 });
+    K.band(T, px0, px0 + pw, py - 11, 'cornice', { ov: 4, seed: px0 }); for (let y = py - 21; y < py - 11; y++) for (let x = pcx - 9; x < pcx + 9; x++) T.px(x, y, at(DR, 2.5 + (x === pcx + 8 ? 0.8 : x === pcx - 9 ? -0.8 : 0) + (y === py - 21 ? 1.2 : 0)));
     K.pineapple(T, pcx, py - 21, 30, {}); }
   // the overthrow: a frieze of rings between two bars, an arched top bar, bars rising to it, two pairs of volutes, the Duke's cartouche and coronet at the crown
   const ox0 = cx - gw / 2, ox1 = cx + gw / 2; for (const yy of [py + 2, py + 12]) { T.hline(ox0, ox1 - 1, yy, Ir[3]); T.hline(ox0, ox1 - 1, yy + 1, Ir[1]); }

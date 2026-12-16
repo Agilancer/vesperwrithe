@@ -244,7 +244,7 @@ export function urn(T, cx, yb, h = 18, o = {}) { const R = o.R ?? DR, b = o.b ??
   for (const s of [-1, 1]) { const hx = cx + s * (w / 2 + 1), hy = yb - h + Math.round(h * 0.18); T.px(hx, hy, at(R, b + (s > 0 ? 0.8 : -0.4))); T.px(hx, hy + 1, at(R, b + (s > 0 ? 0.4 : -0.6))); T.px(hx - s, hy + 3, at(R, b - 0.3)); T.px(hx, hy + 2, at(R, b - 0.2)); }
   if (o.plant) { const pr = Math.round(w * 0.42), M = new Mask(T.w, T.h, T.wrap); M.ell(cx, yb - h - pr + 2, pr + 1, pr, 1); clipped(T, M, Math.floor(cx - pr - 2), yb - h - 2 * pr - 2, Math.ceil(cx + pr + 3), yb - h + 2, { R: BOX, b: 1.6, seed: cx }); } }
 // a Versailles box: a square planter of boards between corner posts with ball finials, painted livery grey with gilt bands, on four short feet; returns its top y
-export function tub(T, cx, yb, w = 22, h = 20, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, y0 = yb - h, R = o.R ?? St, b = o.b ?? 3.3;
+export function tub(T, cx, yb, w = 22, h = 20, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, y0 = yb - h, R = o.R ?? St, b = o.b ?? 2.7;
   for (let y = y0; y < yb - 2; y++) for (let x = x0; x < x1; x++) { const lx = x - x0, post = lx < 3 || lx >= w - 3; let t = b + (post ? (lx === w - 1 || lx === 2 ? 0.6 : lx === 0 ? -0.8 : 0.3) : ((lx - 3) % 4 === 0 ? -0.8 : 0)) + (y === y0 ? 1 : 0); T.px(x, y, at(R, t)); }
   for (const gy of [y0 + 3, yb - 6]) for (let x = x0 + 3; x < x1 - 3; x++) T.px(x, gy, x % 5 === 0 ? Gd[2] : Gd[1]);
   for (const fx of [x0, x1 - 3]) { T.rect(fx, yb - 2, 3, 2, at(R, b - 1)); T.rect(fx, y0 - 3, 3, 2, Gd[1]); T.px(fx + 2, y0 - 3, Gd[2]); T.px(fx + 1, y0 - 4, Gd[2]); }

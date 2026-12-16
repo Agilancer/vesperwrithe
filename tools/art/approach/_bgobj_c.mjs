@@ -65,7 +65,7 @@ const hangBanner = (T, x0, y0, w, h, ties, o = {}) => { const R = o.R ?? Cp, d =
       const qs = dS(q + 0.035 * (t - 0.5) + 0.02 * Math.sin(k * 2.1)), bb = qs > 0.05 ? -1 : qs < -0.05 ? 1 : 0, tube = t < 0.09 || wd < 3 ? -1 : t < 0.46 ? 0 : t < 0.84 ? 1 : 0;
       let v = 2 - Math.round(d) + tube + bb;   // the FINAL step wanted (obj() darkens one step above the bottom two; pre-lifted below)
       if (j < 14 && wd > 14) { const sag = 2 + Math.round(5 * Math.sin(Math.PI * t)); if (j === sag || j === sag + 1) v -= 1; }   // the shallow sag between two ties
-      if (i === 0 || j >= hy - 1) v -= 1; if (i === w - 1 || j === 0) v += 1; v = Math.max(0, Math.min(3, v)); T.px(Math.round(x + off), y0 + j, at(R, v <= 1 ? v : v + 1)); } }
+      if (i === 0 || j >= hy - 1) v -= 1; if (i === w - 1 || j === 0) v += 1; v = Math.max(0, Math.min(3 - Math.round(d), v)); T.px(Math.round(x + off), y0 + j, at(R, v <= 1 ? v : v + 1)); } }
   return S; };
 export const bannerPylon = obj(300, 356, (T, W, H) => { const yb = H - 4, cx = 150, top = yb - 300, pl = cx - 56, pr = cx + 52;
   for (const [ax, sd] of [[16, 1], [278, 2]]) { mono(T, ax - 10, yb - 14, ax + 10, yb, { R: CY, t: 2.2, seed: sd }); T.rect(ax - 2, yb - 18, 4, 4, Ir[2]); T.px(ax + 1, yb - 18, Ir[4]); }
@@ -75,9 +75,9 @@ export const bannerPylon = obj(300, 356, (T, W, H) => { const yb = H - 4, cx = 1
   for (let x = pl - 10; x < pr + 15; x++) for (let j = 0; j < 5; j++) T.px(x, top + 22 + j, at(Bk, j === 0 ? 3.2 : j === 4 ? 0.8 : 2)); for (const px of [pl - 1, pr - 1]) T.rect(px, top + 21, 7, 7, Ir[2]);
   const bx0 = pl + 12, bw = pr - pl - 18, by = top + 31, ties = [bx0 + 1, bx0 + Math.round(bw / 3), bx0 + Math.round(bw * 2 / 3), bx0 + bw - 2];
   for (const tx of ties) { T.rect(tx - 1, top + 26, 3, 6, Ir[2]); T.px(tx + 1, top + 27, Ir[3]); T.px(tx, top + 28, Dp[0]); }
-  const S = hangBanner(T, bx0, by, bw, 214, ties, { dull: 0.2, amp: 10, drift: -8 });
+  const S = hangBanner(T, bx0, by, bw, 214, ties, { dull: 1, amp: 10, drift: -8 });   // a step duller than the cloth elsewhere: it must not be the brightest thing behind
   bigHorns(T, bx0 + bw / 2 - 3 + Math.round(S(0.3)), top + 60, 46, 46, Dp[0]);
-  streamer(T, pl + 2, top - 4, 64, 10, { dir: -1, dull: 0.6, seed: 2, amp: 3 }); streamer(T, pr + 2, top - 4, 54, 10, { dir: -1, dull: 0.8, seed: 5, amp: 3 }); });
+  streamer(T, pl + 2, top - 4, 64, 10, { dir: -1, dull: 1.6, seed: 2, amp: 3 }); streamer(T, pr + 2, top - 4, 54, 10, { dir: -1, dull: 1.8, seed: 5, amp: 3 }); });
 
 // 10: a cliff-edge hoist crane (a great swape): a timber post braced on the basalt edge, a long beam pivoted on its head, the short end weighted with a box of
 // stones, the long end out over the drop with the rope and an EMPTY iron cage hanging in the void; the hauling line down to a cleat; a lantern on the post

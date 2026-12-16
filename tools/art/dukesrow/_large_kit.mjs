@@ -72,7 +72,7 @@ export function mould(img, x, y, w, rows, R, b, o = {}) { for (let j = 0; j < ro
 // VERMICULATION: the block's face carved into worm tracks. A labyrinth (the zero set of a few cosines of one wavelength in random directions,
 // warped): sunk channels about 2 px wide between raised worms; each channel's lower lip takes the moon (its floor faces up), the worm over
 // it is shaded; a plain drafted margin (m px) round the face. Lone pixels are cleaned away (no single-pixel noise).
-export function vermic(img, x, y, w, h, R, b, seed = 1, o = {}) { const m = o.m ?? 2, lam = o.lam ?? 4, N = 5, k = (2 * Math.PI) / lam, th = o.th ?? -0.15;
+export function vermic(img, x, y, w, h, R, b, seed = 1, o = {}) { const m = o.m ?? 2, lam = o.lam ?? 3.2, N = 5, k = (2 * Math.PI) / lam, th = o.th ?? 0, dp = o.deep ?? 1;
   const ws = []; for (let q = 0; q < N; q++) ws.push([Math.cos(H(q, seed, 1) * Math.PI), Math.sin(H(q, seed, 1) * Math.PI), H(q, seed, 2) * 6.28]);
   const f = (i, j) => { const wx = i + 1.6 * Math.sin(j * 0.45 + seed), wy = j + 1.6 * Math.sin(i * 0.4 + seed * 2); let v = 0; for (const [a, c, p] of ws) v += Math.cos(k * (wx * a + wy * c) + p); return v / N; };
   const iw = w - 2 * m, ih = h - 2 * m, ch = new Uint8Array(Math.max(0, iw * ih));
@@ -81,8 +81,8 @@ export function vermic(img, x, y, w, h, R, b, seed = 1, o = {}) { const m = o.m 
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b; const fi = i - m, fj = j - m, inF = fi >= 0 && fj >= 0 && fi < iw && fj < ih;
     if (!inF) { t = b + 1; if (j === 0) t = b + 2; else if (i === w - 1) t = b + 2; if (j === h - 1) t = b - 1; else if (i === 0) t = b - 1; }
     else { const c = ch[fj * iw + fi], above = fj > 0 ? ch[(fj - 1) * iw + fi] : 0, below = fj + 1 < ih ? ch[(fj + 1) * iw + fi] : 0;
-      if (c) t = above ? b - 2 : b - 3; else if (above) t = b + 1; else if (below) t = b; else t = b + 0; if (!c && fi === iw - 1) t += 1; }
-    if (inF && (fi === 0 || fj === 0)) t = Math.min(t, b - 2);          // the sunk face's edge in shade under the margin
+      if (c) t = above ? b - dp : b - dp - (o.lipShade ? 1 : 0); else if (above) t = b + 1; else if (below) t = b; else t = b + 0; if (!c && fi === iw - 1) t += 1; }
+    if (inF && (fi === 0 || fj === 0)) t = Math.min(t, b - 1);          // the sunk face's edge in shade under the margin
     img.px(x + i, y + j, idx(R, t)); } }
 // a run of rusticated blocks (long and short in turn), each a drafted, vermiculated face; deep V joints between
 export function rustic(img, x, y, w, h, R, b, o = {}) { const ch = o.ch ?? 12, seed = o.seed ?? 1;

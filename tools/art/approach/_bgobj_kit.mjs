@@ -179,9 +179,9 @@ export function lantern(T, cx, y0, o = {}) { const w = o.w ?? 7, h = o.h ?? 10, 
 // ---- WIND-BENT BLACK THORN -----------------------------------------------------------------------------------------------------------------------------------------
 // a flag-form tree: a leaning trunk that tapers, limbs that curve downwind (o.wind -1: to the left) and up at their ends, forks to twigs; each limb is stamped round discs
 // shaded by the moon (upper right lit, lower left dark); thorns are 2 px spurs on the thinner limbs. o.len trunk length, o.w trunk width, o.depth forks.
-export function thorn(T, x, yb, o = {}) { const sd = o.seed ?? 1, wind = o.wind ?? -1, R = o.R ?? Bk, depth = o.depth ?? 3; let n = 0;
+export function thorn(T, x, yb, o = {}) { const sd = o.seed ?? 1, wind = o.wind ?? -1, R = o.R ?? Bk, depth = o.depth ?? 3, lift = o.lift ?? 0; let n = 0;   // lift: a step up for a painter that darkens after
   const disc = (cx, cy, r, a = Math.PI / 2) => { const rr = Math.max(0.5, r); for (let py = Math.floor(cy - rr); py <= cy + rr; py++) for (let px = Math.floor(cx - rr); px <= cx + rr; px++) { const dx = px + 0.5 - cx, dy = py + 0.5 - cy; if (dx * dx + dy * dy > rr * rr + 0.25) continue; const l = rr < 1.1 ? 0 : (dx * 0.7 - dy * 0.7) / rr;
-    let v = l > 0.3 ? 2.7 : l < -0.35 ? 0.7 : 1.6; if (rr >= 2.6 && o.ridges !== false) { const off = dx * Math.sin(a) + dy * Math.cos(a); if (((Math.floor(off + rr + 0.5) % 3) + 3) % 3 === 0) v -= 0.9; } T.px(px, py, at(R, v)); } };
+    let v = l > 0.3 ? 2.7 : l < -0.35 ? 0.7 : 1.6; if (rr >= 2.6 && o.ridges !== false) { const off = dx * Math.sin(a) + dy * Math.cos(a); if (((Math.floor(off + rr + 0.5) % 3) + 3) % 3 === 0) v -= 0.9; } T.px(px, py, at(R, v + lift)); } };
   const limb = (x0, y0, ang, len, w0, w1, lv, bend) => { n++; const steps = Math.ceil(len * 1.4); let x1 = x0, y1 = y0, a = ang; const pts = [];
     for (let i = 0; i <= steps; i++) { const t = i / steps; pts.push([x1, y1, w0 + (w1 - w0) * t, a]); a += bend / steps; x1 += Math.cos(a) * len / steps; y1 -= Math.sin(a) * len / steps; }
     for (const [px, py, w, aa] of pts) disc(px, py, w / 2, aa);

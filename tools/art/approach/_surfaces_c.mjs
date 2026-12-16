@@ -11,6 +11,20 @@ function bed(T, S, y0, y1, n, minD, sd, R, base, MR, mt, squash = 1.3) {
 }
 
 
+// angular stones dropped one over another: each a 4..6-sided polygon (flattened), its shadow cast down-left on what it lies on, its
+// upper-right rim lit, lower-left rim dark, the half toward the moon a step up. st: [{ x, y, r, k }] in drawing order
+const inPoly = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+function flakes(T, st, sd, base, R = BAS, squash = 0.62, clip = null) {
+  for (const s of st) { const nv = 4 + Math.floor(hash(s.k, 4, sd) * 3), a0 = hash(s.k, 5, sd) * 6.28, P = [];
+    for (let v = 0; v < nv; v++) { const a = a0 + (v * 6.2832) / nv + (hash(s.k, v + 10, sd) - 0.5) * 0.9, rr = s.r * (0.65 + hash(s.k, v + 20, sd) * 0.5); P.push([Math.cos(a) * rr, Math.sin(a) * rr * squash]); }
+    const Rr = Math.ceil(s.r) + 2, cx = Math.round(s.x), cy = Math.round(s.y), b = base[Math.floor(hash(s.k, 6, sd) * base.length)], ins = (dx, dy) => inPoly(P, dx + 0.5 - (s.x - cx), dy + 0.5 - (s.y - cy)), ok = (y) => !clip || clip(y);
+    for (let dy = -Rr; dy <= Rr; dy++) for (let dx = -Rr; dx <= Rr; dx++) if (ok(cy + dy) && !ins(dx, dy) && ins(dx + 1, dy - 1)) T.add(cx + dx, cy + dy, -0.7);
+    for (let dy = -Rr; dy <= Rr; dy++) for (let dx = -Rr; dx <= Rr; dx++) { if (!ok(cy + dy) || !ins(dx, dy)) continue;
+      const ur = !ins(dx + 1, dy) || !ins(dx, dy - 1), ll = !ins(dx - 1, dy) || !ins(dx, dy + 1), half = (dx * L[0] + dy * L[1]) > s.r * 0.15;
+      let t = b + (half ? 0.5 : -0.2); if (ur && !ll) t = b + 1.4; else if (ll) t = b - 1.0; if (s.r < 2.4) t = ur ? b + 1.2 : b;
+      T.set(cx + dx, cy + dy, R, t); } }
+}
+
 export const ITEMS = [
   // 11. the switchback road in section: ONE row of basalt setts, cubes of 8, and every 32 a hoof-rib (a long warm stone set on edge
   //     across the way, its top standing 2 px proud of the setts and its foot sunk through the bedding); the setts lie on a bedding of
@@ -68,15 +82,7 @@ export const ITEMS = [
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, GRIT, 0.8 + (G(x, y) > 0.35 ? 0.6 : 0));
     const st = []; for (let k = 0; k < 260; k++) { const y = hash(k, 2, 172) * (S + 4) - 2, g = Math.max(0, y) / S; st.push({ x: hash(k, 1, 172) * S, y, r: 2.0 + g * g * 6 + hash(k, 3, 172) * (0.8 + g * 2), k }); }
     st.sort((a, b) => b.r - a.r);   // big ones first: the small lie on them
-    const inPoly = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
-    for (const s of st) { const nv = 4 + Math.floor(hash(s.k, 4, 172) * 3), a0 = hash(s.k, 5, 172) * 6.28, P = [];
-      for (let v = 0; v < nv; v++) { const a = a0 + (v * 6.2832) / nv + (hash(s.k, v + 10, 172) - 0.5) * 0.9, rr = s.r * (0.65 + hash(s.k, v + 20, 172) * 0.5); P.push([Math.cos(a) * rr, Math.sin(a) * rr * 0.62]); }
-      const R = Math.ceil(s.r) + 2, cx = Math.round(s.x), cy = Math.round(s.y), b = [2.4, 2.8, 3.2, 3.6][Math.floor(hash(s.k, 6, 172) * 4)], ins = (dx, dy) => inPoly(P, dx + 0.5 - (s.x - cx), dy + 0.5 - (s.y - cy));
-      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (!ins(dx, dy) && ins(dx + 1, dy - 1)) T.add(cx + dx, cy + dy, -0.7);   // its shadow down-left
-      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (!ins(dx, dy)) continue;
-        const ur = !ins(dx + 1, dy) || !ins(dx, dy - 1), ll = !ins(dx - 1, dy) || !ins(dx, dy + 1), half = (dx * L[0] + dy * L[1]) > s.r * 0.15;
-        let t = b + (half ? 0.5 : -0.2); if (ur && !ll) t = b + 1.4; else if (ll) t = b - 1.0; if (s.r < 2.4) t = ur ? b + 1.2 : b;
-        T.set(cx + dx, cy + dy, BAS, t); } }
+    flakes(T, st, 172, [2.4, 2.8, 3.2, 3.6]);
     // grit gathered in the gaps: clusters of 2..4 grains, pale on top
     for (const p of scatter(S, 26, 7, 173)) { const x = Math.round(p.x), y = Math.round(p.y); if (T.r(x, y) !== GRIT) continue; const w = 2 + Math.floor(hash(x, y, 174) * 3);
       for (let i = 0; i < w; i++) { if (T.r(x + i, y) !== GRIT) continue; T.set(x + i, y, GRIT, i % 2 ? 4.4 : 5.6); if (i > 0 && T.r(x + i, y + 1) === GRIT) T.set(x + i, y + 1, GRIT, 3.0); } }
@@ -105,18 +111,18 @@ export const ITEMS = [
   // 15. wind-burnt turf: a dun mat of dead grass 2..5 px deep, its fibres combed flat toward the west by the wind from the right, torn
   //     off the rock in two places; under it the rock fissured by frost into a network of fine cracks (nothing hangs from the mat)
   { k: 'ap_burnt_turf', title: 'Wind-burnt dun turf mat, torn in places, over frost-fissured rock', kind: 'floor', paint() {
-    const S = 64, T = new Tx(S, BAS, 2.8), F = field(191, S, 4, 3), G = field(192, S, 4, 2);
-    // the rock: split by frost into a network of fine cracks (wandering, mostly along the bedding, a few steep, ending against each other),
+    const S = 128, T = new Tx(S, BAS, 2.8), F = field(191, S, 5, 5);
+    // the rock: split by frost into a network of fine cracks (wandering along the bedding, each its own length, ending against each other),
     //    each piece its own tone, lit along the crack edges that face the moon; two bedding partings run through it
-    const lines = []; for (let k = 0; k < 8; k++) { let x = hash(k, 1, 193) * S, y = 7 + hash(k, 2, 193) * 54, a = hash(k, 3, 193) < 0.3 ? (hash(k, 4, 193) < 0.5 ? 1.0 : -1.0) : (hash(k, 4, 193) - 0.5) * 0.8;
-      const P = [[x, y]], len = 18 + hash(k, 5, 193) * 26; for (let d = 0; d < len; d += 5) { a += (hash(k, d, 194) - 0.5) * 0.6; x += Math.cos(a) * 5; y = clamp(y + Math.sin(a) * 5, 6, 62); P.push([x, y]); } lines.push(P); }
-    for (const yp of [30, 50]) { const P = []; for (let xx = 0; xx <= S; xx += 4) P.push([xx, yp + F(xx, yp) * 2.5]); lines.push(P); }
+    const lines = []; for (let k = 0; k < 15; k++) { let x = hash(k, 1, 193) * S, y = 7 + hash(k, 2, 193) * (S - 14), a = (hash(k, 4, 193) - 0.5) * 0.7;
+      const P = [[x, y]], len = 14 + hash(k, 5, 193) * 40; for (let d = 0; d < len; d += 5) { a = clamp(a + (hash(k, d, 194) - 0.5) * 0.4, -0.45, 0.45); x += Math.cos(a) * 5; y = clamp(y + Math.sin(a) * 5, 6, S - 2); P.push([x, y]); } lines.push(P); }
+    for (const yp of [30, 52, 86, 108]) { const P = []; for (let xx = 0; xx <= S; xx += 4) P.push([xx, yp + F(xx, yp) * 3]); lines.push(P); }
     const N = tnet(S, lines, 3), id = label(N, 0.7);
     for (let k = 0; k < S * S; k++) { const xx = k % S, y = (k / S) | 0; let t = [2.5, 2.9, 3.3][Math.floor(hash(id[k], 1, 195) * 3)];
       if (N.d[k] < 0.7) t = 0.7; else if (N.d[k] < 1.7) { const dl = N.nx[k] * L[0] + N.ny[k] * L[1]; t += dl > 0.3 ? 0.9 : dl < -0.3 ? -0.6 : 0; }
       T.set(xx, y, BAS, t); }
     // the mat: 2..5 deep; bundles of fibres lying toward the west (each bundle its own tone), the top lit, a dark root line under it
-    const bare = (xx) => { const u = wrap(xx, S); return (u >= 21 && u < 30) || (u >= 49 && u < 54); };
+    const bare = (xx) => { const u = wrap(xx, S); return (u >= 21 && u < 30) || (u >= 49 && u < 54) || (u >= 83 && u < 95); };
     for (let xx = 0; xx < S; xx++) { if (bare(xx)) { T.set(xx, 0, BAS, 4.2); T.set(xx, 1, BAS, 3.4); continue; }   // the bare rock, its top lit
       const m = 4 + Math.round((F(xx, 5) + 1) * 1.0), edge = bare(xx - 1) || bare(xx + 1);   // 3..5 of mat over its root line
       for (let y = 0; y < m; y++) { const bun = Math.floor((xx + y * 2 + 64) / 3), h = hash(bun, 1, 196), R = h < 0.45 ? E.bark : E.earth;
@@ -126,11 +132,15 @@ export const ITEMS = [
     return T.img();
   } },
 
-  // 16. the gate yard in section: black basalt flags, long and thin (60..90 by 10..12), laid course on course each on its lime bed with
-  //     the joints broken; a corner spalled here and there, one flag cracked through; a drain cut down through the top two courses,
+  // 16. the gate yard in section: two courses of black basalt flags, long and thin (60..90 by 10..12), each on its lime bed with the
+  //     joints broken, over a bed of broken basalt rubble packed in a dark matrix; a corner spalled here and there, one flag cracked through; a drain cut down through the top two courses,
   //     its rust-red iron grate in a warm stone frame over the culvert (dark, a thread of water lying level in its floor)
-  { k: 'ap_gateyard_flags', title: 'Gate-yard: long black flags course on course on lime beds, a rust-red drain grate', kind: 'floor', paint() {
-    const S = 128, T = new Tx(S, BAS, 2), DX = 72, DW = 18, hs = [11, 12, 10, 11, 12, 10, 11, 10, 11, 10];
+  { k: 'ap_gateyard_flags', title: 'Gate-yard: two courses of long black flags on lime beds over rubble, a rust-red drain grate', kind: 'floor', paint() {
+    const S = 128, T = new Tx(S, CYC, 1.6), DX = 72, DW = 18, hs = [11, 12], RB = 27, G = field(201, S, 4, 3);
+    // the rubble bed under the flags: broken basalt packed in a dark lime-and-earth matrix, the lumps bigger toward the bottom
+    for (let y = RB; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, CYC, 1.4 + (G(x, y) > 0.3 ? 0.5 : 0));
+    const rub = scatter(S, 70, 8, 208).map((p, k) => ({ x: p.x, y: RB + 2 + (p.y / S) * (S - RB - 2), r: 3.5 + (p.y / S) * 4 + hash(k, 1, 209) * 2.5, k })).sort((p, q) => q.r - p.r);
+    flakes(T, rub, 209, [1.8, 2.2, 2.6], BAS, 0.7, (y) => y >= RB && y < S - 1);
     let y0 = 0;
     hs.forEach((h, c) => {
       const lens = fit(S, (k, q) => 60 + Math.floor(q * 30), 201 + c, 40); let x = Math.floor(hash(c, 1, 202) * S);
@@ -140,7 +150,7 @@ export const ITEMS = [
           T.set(x + i, y0 + j, BAS, t); }
         if (crack >= 0) { let cx = x + crack; for (let j = 0; j < h; j++) { if (j % 3 === 2) cx += hash(j, n, 206) < 0.5 ? -1 : 1; T.set(cx, y0 + j, BAS, 0.6); T.add(cx + 1, y0 + j, 0.7); } }
         x += w; });
-      for (let i = 0; i < S; i++) { T.set(i, y0 + h, CYC, 4.2 - (hash(i >> 3, c, 207) < 0.25 ? 0.8 : 0)); T.set(i, y0 + h + 1, c === hs.length - 1 ? BAS : CYC, c === hs.length - 1 ? 2.6 : 2.6); }   // the lime bed under it
+      for (let i = 0; i < S; i++) { T.set(i, y0 + h, CYC, 4.2 - (hash(i >> 3, c, 207) < 0.25 ? 0.8 : 0)); T.set(i, y0 + h + 1, CYC, 2.6); }   // the lime bed under it
       y0 += h + 2;
     });
     // the drain: a stone frame each side down through two courses, the grate's bars in section, the culvert under it with water lying level
@@ -149,6 +159,7 @@ export const ITEMS = [
     for (let i = 0; i < DW - 8; i++) { T.set(DX + 4 + i, 1, i % 3 === 1 ? RU : IR, i % 3 === 2 ? 0 : i % 3 === 1 ? 1.8 : 2.6); T.set(DX + 4 + i, 2, RU, i % 3 === 2 ? 0 : 1.4); T.set(DX + 4 + i, 3, RU, i % 3 === 2 ? 0 : 0.8); }
     for (let i = 0; i < DW - 8; i++) { T.set(DX + 4 + i, 21, WA, 3); T.set(DX + 4 + i, 22, WA, 1.6); }
     for (let j = 4; j < 9; j++) T.set(DX + 6, j, RU, 1.0);
+    for (let x = 0; x < S; x++) T.set(x, S - 1, BAS, 2.6);
     return T.img();
   } },
 

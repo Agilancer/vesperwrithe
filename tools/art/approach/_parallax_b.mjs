@@ -79,11 +79,12 @@ export const outerBarbican = strip(256, { top: 0.4, bot: 3.8, stars: 12, starsY:
 // 7: the toll terrace: a terrace wall of cyclopean blocks; the black-stone toll house on it (a slab-roofed gable end, a trilithon door 72 x 42 with steps outside the jambs,
 // a mullioned window with a dim pane, a chimney, a notice board), the counterweighted TOLL BAR across the road at 36 on its stone post, a milestone, a lamp at 90
 export const tollTerrace = strip(192, { top: 0.5, bot: 3.9, stars: 10, starsY: 20 }, (ctx, H, T) => {
-  P.shelf(T, 230, 470, 30, 8, { seed: 8, base: 0.3 });   ctx.layer(0.52, (B) => { P.coursed(B, 84, H, { ch: 10, bw: 34, t: 1.9, seed: 33 }); P.parapet(B, 0, W, 86, 11, { seed: 34, period: W, sz: 12 });
-    const ra = (x) => 86 + (x - 300) * 0.32; P.coursed(B, 84, H, { ch: 7, bw: 22, t: 2.3, seed: 35, mask: (x, y) => x >= 300 && x < 470 && y >= ra(x) - 6 }); for (let x = 300; x < 470; x++) { const y = Math.round(ra(x)) - 7; B.px(x, y, St[4]); B.px(x, y + 1, at(CY, 3.2)); B.px(x, y + 2, at(CY, 2.6)); B.px(x, y + 3, Dp[0]); }
+  P.shelf(T, 230, 470, 30, 8, { seed: 8, base: 0.3 });   ctx.layer(0.52, (B) => { cyclo(B, 0, 84, W, H, { sz: 26, szy: 18, seed: 33, period: W, base: 1.9, ref: H }); P.parapet(B, 0, W, 86, 11, { seed: 34, period: W, sz: 12 });   // the terrace wall behind: cyclopean
+    const ra = (x) => 86 + (x - 300) * 0.32; P.rockface(B, 300, 84, 470, H, { seed: 35, bw: 26, t: 2.0, ref: H, mask: (x, y) => x >= 300 && x < 470 && y >= ra(x) - 6 });   // the ramp face: the house's rock-faced bosses for (let x = 300; x < 470; x++) { const y = Math.round(ra(x)) - 7; B.px(x, y, St[4]); B.px(x, y + 1, at(CY, 3.2)); B.px(x, y + 2, at(CY, 2.6)); B.px(x, y + 3, Dp[0]); }
     for (const [px, sd] of [[40, 1], [190, 2]]) { pole(B, px, 30, 76, { w: 3, band: 16 }); banner(B, px + 4, 35, 12, 30, { tail: 'swallow', dull: 1.3, seed: sd, sway: -2 }); } });
   const yb = H - 6, ter = yb - 14, hx0 = 96, hx1 = 262, eave = ter - 112;
-  ctx.layer(0.26, (B) => { P.coursed(B, ter, yb, { ch: 5, bw: 40, t: 2.2, seed: 81 });   // the terrace's coursed parapet face P.coping(B, -2, W + 2, ter - 5, 5, { R: CY, seed: 82, bw: 30 });
+  ctx.layer(0.26, (B) => { cyclo(B, 0, ter, W, yb, { sz: 22, szy: 12, seed: 81, period: W, base: 2.2, ref: yb });   // the terrace face: low cyclopean work
+    P.coping(B, -2, W + 2, ter - 5, 5, { R: CY, seed: 82, bw: 30 });
     tollHouse(B, hx0, hx1, ter, eave); tollBar(B, 330, yb, 140);
     milestone(B, 486, yb, 26, 18, 'IV');
     P.road(B, 6); }); });

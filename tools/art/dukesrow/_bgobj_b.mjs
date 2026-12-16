@@ -42,21 +42,21 @@ export const belvedere = () => mk(300, 300, (T) => { const cx = 150, yb = 299, s
   // the mound, clipped turf, and the flight cut into its face between stone cheeks
   const M = new K.Mask(T.w, T.h); for (let x = cx - mr; x < cx + mr; x++) { const q = (x + 0.5 - cx) / mr, top = Math.round(yb - mh * Math.pow(Math.max(0, 1 - q * q), 0.45)); M.rect(x, top, x + 1, yb); }
   K.clipped(T, M, cx - mr, yb - mh - 4, cx + mr, yb, { R: BOX, b: 1.4, seed: sd });
-  const top0 = yb - mh, sw = 36; for (let k = 0; k < 7; k++) { const y0 = top0 + Math.round(k * mh / 7), y1 = top0 + Math.round((k + 1) * mh / 7); for (let y = y0; y < y1; y++) for (let x = cx - sw / 2; x < cx + sw / 2; x++) T.px(x, y, at(DR, 3 + (y === y0 ? 1.2 : y === y1 - 1 ? -1 : 0) + (x >= cx + sw / 2 - 1 ? 0.5 : 0))); }
-  for (const s of [-1, 1]) for (let y = top0 - 4; y < yb; y++) for (let i = 0; i < 5; i++) { const x = s < 0 ? cx - sw / 2 - 5 + i : cx + sw / 2 + i; T.px(x, y, at(DR, 2.8 + (i === 4 ? 0.7 : i === 0 ? -0.7 : 0) + (y === top0 - 4 ? 1.2 : 0))); }
+  const top0 = yb - mh, sw = 36; for (let k = 0; k < 7; k++) { const y0 = top0 + Math.round(k * mh / 7), y1 = top0 + Math.round((k + 1) * mh / 7); for (let y = y0; y < y1; y++) for (let x = cx - sw / 2; x < cx + sw / 2; x++) T.px(x, y, at(DR, 2.5 + (y === y0 ? 1.2 : y === y1 - 1 ? -1 : 0) + (x >= cx + sw / 2 - 1 ? 0.5 : 0))); }
+  for (const s of [-1, 1]) for (let y = top0 - 4; y < yb; y++) for (let i = 0; i < 5; i++) { const x = s < 0 ? cx - sw / 2 - 5 + i : cx + sw / 2 + i; T.px(x, y, at(DR, 2.3 + (i === 4 ? 0.7 : i === 0 ? -0.7 : 0) + (y === top0 - 4 ? 1.2 : 0))); }
   // the stylobate: three steps, banded as a drum
   const tone = (x) => { const u = (x + 0.5 - cx) / 66; return u > 0.84 ? 0 : u > 0.15 ? 1 : u > -0.35 ? 0 : u > -0.75 ? -0.7 : -1.2; };
-  let sy = top0; for (const [hw, h] of [[74, 5], [69, 5], [64, 5]]) { for (let y = sy - h; y < sy; y++) for (let x = cx - hw; x < cx + hw; x++) T.px(x, y, at(DR, 3 + tone(x) + (y === sy - h ? 1 : 0))); sy -= h; }
+  let sy = top0; for (const [hw, h] of [[74, 5], [69, 5], [64, 5]]) { for (let y = sy - h; y < sy; y++) for (let x = cx - hw; x < cx + hw; x++) T.px(x, y, at(DR, 2.5 + tone(x) + (y === sy - h ? 1 : 0))); sy -= h; }
   // the interior: dark, the back columns dim, a gilt urn on a pedestal; then the four front columns at their foreshortened places
   const ch = 76, et = sy - ch; for (let y = et; y < sy; y++) for (let x = cx - 60; x < cx + 60; x++) T.px(x, y, at(Dp, y < et + 8 ? 0 : 0.9));
   for (const bx of [cx - 46, cx + 46]) for (let y = et + 4; y < sy; y++) for (let x = bx - 3; x < bx + 3; x++) T.px(x, y, at(Dp, 2 + (x === bx + 2 ? 0.7 : 0)));
   for (let y = sy - 26; y < sy; y++) for (let x = cx - 6; x < cx + 6; x++) T.px(x, y, at(DR, 1.6 + (x === cx + 5 ? 0.6 : 0) + (y === sy - 26 ? 0.6 : 0))); K.urn(T, cx, sy - 26, 16, { R: Gd, b: 1 });
   for (const a of [-1, -0.5, 0.5, 1]) { const x = cx + Math.round(Math.sin(a * Math.PI / 2) * 58), w = a === 0.5 || a === -0.5 ? 10 : 8; K.column(T, x, sy, ch, w, { gilt: true }); }
   // the entablature ring and the lead dome with gilt ribs, a little lantern and the pineapple
-  for (let y = et - 12; y < et; y++) for (let x = cx - 66; x < cx + 66; x++) { const j = y - (et - 12); T.px(x, y, j === 4 ? (x % 9 === 0 ? Gd[2] : Gd[1]) : at(DR, 3 + tone(x) + (j === 0 ? 1 : j === 3 || j === 11 ? -1 : 0))); }
+  for (let y = et - 12; y < et; y++) for (let x = cx - 66; x < cx + 66; x++) { const j = y - (et - 12); T.px(x, y, j === 4 ? (x % 9 === 0 ? Gd[2] : Gd[1]) : at(DR, 2.5 + tone(x) + (j === 0 ? 1 : j === 3 || j === 11 ? -1 : 0))); }
   K.castShadow(T, cx - 66, cx + 66, et, 3);
-  K.dome(T, cx, et - 12, 64, 46, { ribs: 8 });
-  const lt = et - 12 - 46; for (let y = lt - 12; y < lt + 2; y++) for (let x = cx - 7; x < cx + 7; x++) T.px(x, y, (x === cx - 3 || x === cx + 2) && y > lt - 9 && y < lt ? Dp[0] : at(DR, 3 + (x > cx + 2 ? 0.8 : x < cx - 4 ? -0.7 : 0) + (y === lt - 12 ? 1 : 0)));
+  K.dome(T, cx, et - 12, 64, 46, { ribs: 8, b: 1.7 });
+  const lt = et - 12 - 46; for (let y = lt - 12; y < lt + 2; y++) for (let x = cx - 7; x < cx + 7; x++) T.px(x, y, (x === cx - 3 || x === cx + 2) && y > lt - 9 && y < lt ? Dp[0] : at(DR, 2.5 + (x > cx + 2 ? 0.8 : x < cx - 4 ? -0.7 : 0) + (y === lt - 12 ? 1 : 0)));
   K.dome(T, cx, lt - 12, 8, 6, { ribs: 4 }); K.pineapple(T, cx, lt - 17, 16, { gilt: true });
   K.moss(T, cx - 70, et - 14, cx + 70, et + 2, 0.15, 4);
 });
@@ -65,7 +65,7 @@ export const belvedere = () => mk(300, 300, (T) => { const cx = 150, yb = 299, s
 export const topiaryWalk = () => mk(420, 200, (T) => { const yb = 199, g = yb - 4, sd = 71;
   for (let x = 4; x < 416; x++) for (let y = g; y < yb; y++) T.px(x, y, y === g ? St[3] : ((x * 5 + y * 3) % 9) < 3 ? St[2] : St[1]);
   const H = new K.Mask(T.w, T.h); K.hedgeMask(H, 6, 414, g, 42); K.clipped(T, H, 6, g - 50, 414, g, { b: 1.7, seed: sd, rough: 0.05 });
-  const plinth = (cx, h = 26) => { for (let y = g - h; y < g; y++) for (let x = cx - 12; x < cx + 12; x++) { const j = y - (g - h); T.px(x, y, at(DR, 3 + (j < 2 ? 1 - j * 0.6 : j === 4 ? -1.2 : y >= g - 4 ? (y === g - 4 ? 0.8 : 0) : 0) + (x === cx + 11 ? 0.6 : x === cx - 12 ? -0.7 : 0) - (j > 4 && (x === cx - 9 || x === cx + 8) ? 0.8 : 0))); } return g - h; };
+  const plinth = (cx, h = 26) => { for (let y = g - h; y < g; y++) for (let x = cx - 12; x < cx + 12; x++) { const j = y - (g - h); T.px(x, y, at(DR, 2.4 + (j < 2 ? 1 - j * 0.6 : j === 4 ? -1.2 : y >= g - 4 ? (y === g - 4 ? 0.8 : 0) : 0) + (x === cx + 11 ? 0.6 : x === cx - 12 ? -0.7 : 0) - (j > 4 && (x === cx - 9 || x === cx + 8) ? 0.8 : 0))); } return g - h; };
   const M = new K.Mask(T.w, T.h);
   for (const [cx, dir] of [[118, 1], [302, -1]]) { const top = plinth(cx); K.shapes.hound(M, cx - dir * 2, top, 50, 1, dir); }
   for (const cx of [42, 378]) { const top = K.tub(T, cx, g, 22, 18); K.shapes.cone(M, cx, top, 26, 66); for (let y = top - 4; y < top; y++) T.px(cx, y, Bk[2]); }
@@ -109,28 +109,47 @@ export const dukeStatue = () => mk(170, 330, (T) => { const cx = 85, yb = 329, s
   K.cartouche(T, cx, dt + 26, 9); for (const s of [-1, 1]) for (let k = 0; k <= 14; k++) { T.px(cx + s * (12 + k), dt + 18 + Math.round(Math.sin(k / 14 * Math.PI) * 6), Gd[1]); T.px(cx + s * (12 + k), dt + 17 + Math.round(Math.sin(k / 14 * Math.PI) * 6), k > 2 && k < 12 ? Gd[2] : Gd[1]); }
   for (let j = 0; j < 9; j++) for (let x = cx - 42 + (j < 4 ? 2 : 0); x < cx + 42 - (j < 4 ? 2 : 0); x++) T.px(x, dt - 9 + j, at(DR, 3 + (j === 0 ? 1.2 : j === 8 ? -1.3 : j === 3 ? -0.8 : 0) + (x >= cx + 40 ? 0.5 : 0)));
   K.castShadow(T, cx - 42, cx + 42, dt, 3);
-  // the figure (all one stone): parts in a mask, carved; z orders the separation lines (a nearer part draws its line on what is behind it)
-  const base = dt - 9, M = new K.Mask(T.w, T.h); for (let yy = base - 6; yy < base; yy++) for (let x = cx - 26; x < cx + 26; x++) M.set(x, yy, 9);
+  // the figure (all one stone): parts in a mask, carved; z orders the separation lines (a nearer part draws its line on what is behind it). Units are his own,
+  // scaled 1.5: he stands turned out like a courtier, his right fist on his hip (the elbow out, the sky through the angle), his left hand on the shears
+  const base = dt - 9, M = new K.Mask(T.w, T.h); for (let yy = base - 6; yy < base; yy++) for (let x = cx - 28; x < cx + 28; x++) M.set(x, yy, 9);
   const F = base - 6, s = 1.5, Y = (v) => F - v * s, X = (v) => cx + v * s, P = (pts, v) => M.poly(pts.map(([a, b2]) => [X(a), Y(b2)]), v);
-  P([[-9, 0], [-4, 0], [-4, 3], [-9, 2]], 3); P([[3, 0], [10, 0], [9, 3], [4, 3]], 3);
-  P([[-8, 2], [-4, 2], [-3, 22], [-8, 22]], 3); P([[4, 2], [8, 2], [7, 22], [3, 22]], 3);
-  P([[-10, 18], [10, 18], [12, 26], [-12, 26]], 4);
-  P([[-16, 18], [-9, 21], [-8, 40], [-7, 48], [7, 48], [8, 40], [9, 21], [16, 18], [12, 34], [10, 46], [11, 52], [-11, 52], [-10, 46], [-12, 34]], 1);
-  P([[-5, 22], [5, 22], [5, 46], [-5, 46]], 2); P([[-2, 46], [2, 46], [3, 50], [-3, 50]], 5);
-  P([[-11, 52], [-16, 44], [-20, 36], [-14, 30], [-11, 36], [-10, 46]], 4); P([[-14, 30], [-9, 34], [-10, 28]], 6);
-  P([[11, 52], [14, 42], [15, 30], [19, 30], [18, 44], [14, 54]], 4); P([[14, 30], [20, 30], [20, 27], [14, 27]], 6);
-  P([[-5, 52], [5, 52], [4, 55], [-4, 55]], 5); P([[-4, 55], [4, 55], [3, 63], [-3, 63]], 6);
-  P([[-4, 66], [4, 66], [8, 64], [10, 54], [11, 46], [7, 50], [-7, 50], [-11, 46], [-10, 54], [-8, 64]], 7);
-  K.carve(T, M, cx - 40, base - 110, cx + 40, base, { 1: { R: St, b: 3, z: 1, fold: 13 }, 2: { R: St, b: 2.4, z: 0 }, 3: { R: St, b: 2.6, z: 0 }, 4: { R: St, b: 3, z: 2 }, 5: { R: St, b: 3.6, z: 3 }, 6: { R: St, b: 3.2, z: 3 }, 7: { R: St, b: 2.8, z: 4, fold: 5 }, 9: { R: St, b: 2.4, z: 0 } });
-  // the gilt half-mask, the shears (two long blades grounded, the pivot, the loop bows at his fist), buttons, the wig's curls
-  const my = Math.round(Y(60)); T.rect(X(-4) | 0, my, Math.round(8 * s), 3, Gd[1]); T.hline(X(-4) | 0, Math.round(X(4)), my, Gd[2]); T.px(Math.round(X(-2)), my + 1, Dp[0]); T.px(Math.round(X(2)), my + 1, Dp[0]); T.px(Math.round(X(3)), my, Gd[3]);
-  const sx = Math.round(X(17)); for (let yy = Math.round(Y(28)); yy < F; yy++) { const q = (yy - Y(28)) / (F - Y(28)), w = q < 0.1 ? 3 : q > 0.9 ? 1 : 2; for (let i = 0; i < w; i++) T.px(sx + i - (w > 2 ? 1 : 0), yy, i === w - 1 ? Gd[2] : Gd[1]); } T.rect(sx - 1, Math.round(Y(26)), 3, 3, Gd[2]); for (const [dx, dy] of [[-3, 0], [-3, 1], [-2, -1], [3, 0], [3, 1], [2, -1]]) T.px(sx + dx, Math.round(Y(32)) + dy, Gd[1]);
-  for (let k = 0; k < 5; k++) T.px(cx, Math.round(Y(46 - k * 5)), St[4]);
-  for (let yy = Math.round(Y(66)); yy < Math.round(Y(50)); yy += 3) for (const s2 of [-1, 1]) { const xx = Math.round(cx + s2 * 7.5 * s); T.px(xx, yy, St[2]); T.px(xx + s2, yy + 1, St[2]); }
-  // neglect: a rain streak down the wig and coat, lichen on the shoulders, a pale bird's mark on the crown of the wig
-  for (let yy = Math.round(Y(64)); yy < Math.round(Y(36)); yy++) { const c = T.get(cx - 6, yy); if (c >>> 24 && WHs(c)) T.px(cx - 6, yy, K.lit(c, -1)); }
-  for (const [lx, ly] of [[X(-13), Y(50)], [X(12), Y(51)], [X(-6), Y(64)], [cx - 30, dt + 2], [cx + 22, dt + 44]]) { T.px(lx, ly, Gr[2]); T.px(lx + 1, ly, Gr[3]); T.px(lx, ly + 1, Gr[1]); }
-  T.rect(Math.round(X(1)), Math.round(Y(66)), 2, 2, Bn[2]); T.px(Math.round(X(1)), Math.round(Y(66)) + 2, Bn[1]); T.px(Math.round(X(2)), Math.round(Y(64)), Bn[1]);
+  const E = (a, b2, rx, ry, v) => M.ell(X(a), Y(b2), rx * s, ry * s, v), S = (a, b2, c, d, w, v) => M.seg(X(a), Y(b2), X(c), Y(d), w, v);
+  P([[-11, 0], [-3, 0], [-3, 2.4], [-8, 2.6]], 11); P([[3, 0], [12, 0], [10.5, 2.6], [4, 2.4]], 11);
+  P([[-7.6, 2], [-3.6, 2], [-3.2, 9], [-3, 13], [-3.4, 19.5], [-8.4, 19.5], [-8.8, 14], [-8.2, 9]], 3); P([[3.8, 2], [7.8, 2], [8.4, 9], [9, 14], [8.6, 19.5], [3.4, 19.5], [3.2, 13], [3.4, 9]], 3);
+  P([[-9, 18], [9, 18], [9.4, 27], [-9.4, 27]], 4);
+  P([[-11, 50], [-3, 50], [-3.6, 36], [-6.6, 18.5], [-15.5, 18.5], [-13.6, 27], [-10, 36], [-10.6, 44]], 1); P([[11, 50], [3, 50], [3.6, 36], [6.6, 18.5], [15.5, 18.5], [13.6, 27], [10, 36], [10.6, 44]], 1);
+  P([[-3.4, 49], [3.4, 49], [4, 30], [2.6, 26.5], [-2.6, 26.5], [-4, 30]], 2);
+  S(-10, 47, -19.5, 39, 7, 8); S(-19.5, 39, -13.5, 33.6, 6, 8); P([[-17.8, 38.6], [-13.8, 33.4], [-10.8, 35.6], [-14.6, 40.8]], 10); E(-11, 33.4, 2, 2, 6);
+  S(10.2, 47, 13.6, 37.5, 7, 8); S(13.6, 37.5, 15.8, 32, 6, 8); P([[12.4, 36], [17.8, 35.4], [17.6, 31], [13.6, 31.4]], 10); E(16.4, 29.8, 2.2, 2, 6);
+  P([[-2.6, 53], [2.6, 53], [3.2, 48.5], [1.6, 44.6], [-1.6, 44.6], [-3.2, 48.5]], 5);
+  P([[-4.2, 61], [-8, 64.5], [-10.4, 59], [-10.8, 51], [-9.4, 46], [-5, 45.2], [-3, 50], [-3.4, 56]], 7); P([[4.2, 61], [8, 64.5], [10, 59], [9.8, 52.5], [8.4, 49.4], [4.4, 50.4], [3.2, 56]], 7);
+  E(0, 63.2, 7.6, 4.8, 7); E(-3.2, 66.4, 4.2, 2.6, 7); E(3.4, 66.6, 4, 2.4, 7);
+  E(0, 57.8, 3.5, 5, 6); P([[-1.6, 53.2], [1.6, 53.2], [1.4, 51.6], [-1.4, 51.6]], 6);
+  K.carve(T, M, cx - 44, base - 112, cx + 44, base, { 1: { R: St, b: 3, z: 1 }, 2: { R: St, b: 2.6, z: 0 }, 3: { R: St, b: 2.8, z: 0 }, 4: { R: St, b: 2.3, z: 0 }, 5: { R: St, b: 3.8, z: 3 }, 6: { R: St, b: 3.5, z: 5 }, 7: { R: St, b: 2.9, z: 4 }, 8: { R: St, b: 3, z: 2 }, 9: { R: St, b: 2.4, z: 0 }, 10: { R: St, b: 3.4, z: 3 }, 11: { R: St, b: 2.6, z: 1 } });
+  const ix = (v) => Math.round(X(v)), iy = (v) => Math.round(Y(v)), dk = (x, y2, d = -1) => { const c = T.get(x, y2); if (c >>> 24) T.px(x, y2, K.lit(c, d)); };
+  // the wig: ringlets hang in columns, each curl a lit crown over a drilled shadow, the columns staggered
+  for (let yy = iy(68); yy < iy(45); yy++) for (let x = cx - 18; x < cx + 18; x++) { if (M.get(x, yy) !== 7) continue; const col = Math.floor((x - cx + 60) / 3), ph = (yy + col * 2) % 5, sub = (x - cx + 60) % 3;
+    if (ph === 0 && sub !== 2) dk(x, yy, 1); else if ((ph === 3 || ph === 4) && sub === 0) dk(x, yy, -1); else if (sub === 2 && ph === 4) dk(x, yy, -1); }
+  for (let yy = iy(67); yy < iy(61); yy++) dk(cx, yy, -1);
+  // the face: the gilt half-mask across the eyes (its eye holes dark), the nose's shade, the mouth, a lit chin
+  const my = iy(60.2); for (let x = ix(-3.4); x <= ix(3.4); x++) { T.px(x, my, Gd[2]); T.px(x, my + 1, Gd[1]); T.px(x, my + 2, x >= cx ? Gd[1] : Gd[0]); } T.px(ix(3.4) + 1, my, Gd[3]); T.px(ix(-1.6), my + 1, Dp[0]); T.px(ix(1.6), my + 1, Dp[0]); T.px(ix(-1.6) - 1, my + 1, Dp[0]);
+  T.px(cx - 1, my + 3, St[1]); T.px(cx - 1, my + 4, St[1]); T.px(cx, my + 5, St[2]); T.hline(cx - 2, cx + 1, iy(55.4), St[1]); T.px(cx + 1, iy(54), St[5]);
+  // the jabot's lace in falling tiers; the waistcoat's buttons; the coat's buttons down its edge and its pocket flaps; the star of his order, gilt
+  for (let yy = iy(51.6); yy < iy(45.4); yy++) dk(cx - 1, yy, -1); for (const yy of [iy(50), iy(47.4)]) { dk(cx - 3, yy, -1); dk(cx + 2, yy, -1); }
+  for (let yy = iy(44); yy < iy(28); yy += 4) { T.px(cx, yy, St[5]); T.px(cx - 1, yy + 1, St[1]); }
+  for (let yy = iy(48); yy < iy(36); yy += 4) { T.px(ix(-4.6), yy, St[5]); T.px(ix(-4.6) - 1, yy + 1, St[1]); }
+  for (const sg of [-1, 1]) { const a = ix(sg * 8.6), b2 = ix(sg * 14), y2 = iy(30); for (let x = Math.min(a, b2); x <= Math.max(a, b2); x++) { if (M.get(x, y2) !== 1) continue; dk(x, y2, 1); dk(x, y2 + 1, -1); dk(x, y2 + 2, -1); } for (let k = 0; k < 3; k++) T.px(Math.round((a + b2) / 2) + (k - 1) * 3, y2 + 3, St[1]); }
+  { const sx2 = ix(6.4), sy2 = iy(42); for (const [dx, dy] of [[0, -2], [0, 2], [-2, 0], [2, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) T.px(sx2 + dx, sy2 + dy, dx === 1 && dy === -1 ? Gd[3] : dx === 0 && dy === 0 ? Gd[2] : Gd[1]); }
+  for (const [a, b2] of [[-5, 1.6], [7, 1.6]]) { T.px(ix(a), iy(b2), St[5]); T.px(ix(a) + 1, iy(b2), St[4]); }
+  for (const xx of [ix(-6), ix(6.2)]) T.hline(xx - 2, xx + 2, iy(18.6), St[1]);
+  // the shears, gilt: the bows above his fist, the pivot under it, two long closed blades grounded a little out from his foot
+  { const fx = ix(16.4), fy = iy(29.8), gx = ix(19), gy = F - 1; T.px(fx - 2, fy - 4, Gd[1]); T.px(fx - 1, fy - 5, Gd[2]); T.px(fx, fy - 5, Gd[2]); T.px(fx + 1, fy - 4, Gd[2]); T.px(fx + 2, fy - 5, Gd[2]); T.px(fx + 3, fy - 5, Gd[3]); T.px(fx + 4, fy - 4, Gd[2]);
+    const n = gy - (fy + 3); for (let i = 0; i <= n; i++) { const yy = fy + 3 + i, x = Math.round(fx + (gx - fx) * i / n), q = i / n, w = q < 0.08 ? 3 : q > 0.88 ? 1 : 2; for (let j = 0; j < w; j++) T.px(x + j - (w > 2 ? 1 : 0), yy, j === w - 1 ? Gd[2] : q > 0.5 && j === 0 ? Gd[0] : Gd[1]); }
+    T.rect(fx - 1, fy + 3, 3, 2, Gd[2]); T.px(fx + 1, fy + 3, Gd[3]); }
+  // neglect: a rain streak down the wig and coat, lichen on the shoulders and pedestal, a pale bird's mark on the crown of the wig
+  for (let yy = iy(64); yy < iy(36); yy++) { const c = T.get(ix(-6), yy); if (c >>> 24 && WHs(c)) T.px(ix(-6), yy, K.lit(c, -1)); }
+  for (const [lx, ly] of [[ix(-12.6), iy(49.4)], [ix(11.6), iy(50.2)], [ix(-6), iy(66)], [cx - 30, dt + 2], [cx + 22, dt + 44]]) { T.px(lx, ly, Gr[2]); T.px(lx + 1, ly, Gr[3]); T.px(lx, ly + 1, Gr[1]); }
+  T.rect(ix(1.4), iy(68.2), 2, 2, Bn[2]); T.px(ix(1.4), iy(68.2) + 2, Bn[1]); T.px(ix(2.4), iy(66.6), Bn[1]);
 });
 const WHs = (c) => K.St.includes(c);
 

@@ -103,35 +103,37 @@ function railingScreen() {
   for (let x = 0; x < S; x++) { const y = Math.round(100 + 3.2 * Math.sin((2 * Math.PI * x) / 16)); T(im, x, y, IR, 3); T(im, x, y + 1, IR, 1); }
   for (let x = 0; x < S; x += 16) { cscroll(im, x + 4, 99, 2.4, 1, IR); cscroll(im, x + 12, 102, 2.4, -1, IR); T(im, x + 4, 99, AU, 2); T(im, x + 12, 102, AU, 2); }
   // the main bars, round, the whole height
-  for (let x = 2; x < S; x += 8) barV(im, x, 0, S, 2, IR, 2);
+  for (let x = 2; x < S; x += 8) barV(im, x, 0, S, 2, IR, 2.6);
   // the rails: flat bars, lit top, a dark foot; a rust run under one
   barH(im, 0, S, r0, 4, IR, 2); barH(im, 0, S, r1, 3, IR, 2);
   for (let j = 0; j < 9; j++) { T(im, 34, r1 + 3 + j, RU, j < 5 ? 2 : 1); }
   // gilt collars where each bar passes a rail
   for (let x = 2; x < S; x += 8) { glyph(im, x - 1, r0 - 2, 'abbc|cbbd', { a: AU[1], b: AU[2], c: AU[3], d: AU[1] }); glyph(im, x - 1, r1 + 3, 'abbc|cbbd', { a: AU[1], b: AU[2], c: AU[3], d: AU[1] }); }
   // dog bars between the main bars, standing up from the top rail, each ending in a gilt spear point (pointing UP)
-  for (let x = 6; x < S; x += 8) { barV(im, x, r0 - 14, r0, 2, IR, 2);
+  for (let x = 6; x < S; x += 8) { barV(im, x, r0 - 14, r0, 2, IR, 2.6);
     glyph(im, x - 2, r0 - 22, '..a..|.aab.|.abb.|abbbc|.bbc.|..c..|.ddd.|..e..', { a: AU[3], b: AU[2], c: AU[1], d: AU[2], e: IR[2] }); }
   return im;
 }
 
-// 9. bossaged basement: long low courses of cushioned honey blocks (each face rounded like a pillow, lit on its upper part), deep
-// V-joints both ways; dirt running out of the lower bevels, a chipped arris, a little moss in a bed joint
+// 9. bossaged basement: long low courses of smooth grey-buff limestone blocks, every joint cut as a deep V both ways (the upper bevel
+// of each block facing the moon, the lower facing the ground); faces plain but for the stone's own pitting, dirt washed out of the bed
+// joints in tapering runs, a chipped arris, a little moss in a bed joint
 function bossage() {
-  const S = 128, im = mkI(S, LS, 3), rows = 8, ch = 16;
-  for (let r = 0; r < rows; r++) { const ws = fit(S, (k, q) => [48, 64, 40, 56, 72][Math.floor(q * 5)], r * 7 + 3); let x = (r * 37) % 64;
-    ws.forEach((w, k) => { const tint = h3(r, k, 9) < 0.25 ? -0.4 : h3(r, k, 9) > 0.8 ? 0.3 : 0;
-      for (let j = 0; j < ch; j++) for (let i = 0; i < w; i++) {
-        let t = j <= 0 ? 6 : j === 1 ? 5.2 : j < 5 ? 5 : j < 10 ? 4 : j < 13 ? 3.6 : j === 13 ? 3 : j === 14 ? 2 : 1;      // the cushion, banded, and the V's two bevels
-        if (j > 0 && j < 14) { if (i === 0) t = Math.min(t, 1.6); else if (i === 1) t = Math.min(t, 2.8); else if (i === w - 1) t = Math.max(t, 5.2); else if (i === w - 2) t = Math.max(t - 0.2, 4.6); else if (i < 5) t -= 0.4; else if (i > w - 5) t += 0.3; }
-        if (j > 1 && j < 14) t += tint;
-        T(im, x + i, r * ch + j, LS, t); }
-      // a chipped top-east arris on some
-      if (h3(r, k, 10) < 0.3) { const cx = x + w - 6 - Math.floor(h3(r, k, 11) * 12); glyph(im, cx, r * ch, 'abbba|.ccc.|..c..', { a: LS[4], b: LS[3], c: LS[3] }); }
-      // dirt washed out of the bed joint above, down the face
-      if (h3(r, k, 12) < 0.45) { const sx = x + 6 + Math.floor(h3(r, k, 13) * (w - 14)), sw = 2 + Math.floor(h3(r, k, 14) * 3), L = 5 + Math.floor(h3(r, k, 15) * 8); for (let i = 0; i < sw; i++) for (let j = 2; j < 2 + L - (i === 0 || i === sw - 1 ? 2 : 0); j++) lift(im, x - x + sx + i, r * ch + j, -1); }
+  const S = 128, im = mkI(S, LM, 1), ch = 16, pit = bandNoise(S, 141, 20, 28, 14);
+  for (let r = 0; r < S / ch; r++) { const ws = fit(S, (k, q) => [48, 64, 40, 56, 72][Math.floor(q * 5)], r * 7 + 3); let x = (r * 37) % 64;
+    ws.forEach((w, k) => { const tint = h3(r, k, 9) < 0.3 ? -0.45 : h3(r, k, 9) > 0.8 ? 0.35 : 0;
+      for (let j = 0; j < ch; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = r * ch + j;
+        let t = 2.2 + tint;
+        if (j === 0) t = 3.6; else if (j === 1) t = 3; else if (j === 2) t = 2.6 + tint;                                // the upper bevel, lit
+        else if (j === ch - 1) t = 0; else if (j === ch - 2) t = 0.7; else if (j === ch - 3) t = 1.4 + tint * 0.5;         // the lower bevel, in shade
+        if (j > 1 && j < ch - 2) { if (i === 0) t = 0.3; else if (i === 1) t = 1.1; else if (i === w - 1) t = 3.2; else if (i === w - 2) t = 2.9; }
+        if (j > 2 && j < ch - 3 && i > 2 && i < w - 3 && pit(X, Y) > 0.78) t -= 0.9;
+        T(im, X, Y, LM, t); }
+      if (h3(r, k, 10) < 0.3) { const cx = x + w - 7 - Math.floor(h3(r, k, 11) * 12); glyph(im, cx, r * ch, 'abbba|.bcb.|..c..', { a: LM[2], b: LM[1], c: LM[0] }); }
+      if (h3(r, k, 12) < 0.5) { const sx = x + 5 + Math.floor(h3(r, k, 13) * (w - 14)), sw = 3 + Math.floor(h3(r, k, 14) * 4), L = 7 + Math.floor(h3(r, k, 15) * 7);
+        for (let i = 0; i < sw; i++) { const LL = L - Math.abs(i - (sw - 1) / 2) * 2.2; for (let j = 3; j < 3 + LL; j++) T(im, sx + i, r * ch + j, LM, 1.4 + tint * 0.5); } }
       x += w; }); }
-  for (const [x, y, w] of [[22, 31, 4], [90, 79, 5], [58, 127, 3]]) moss(im, x, y, w, x * 3 + y);
+  for (const [x, y, w] of [[22, 30, 4], [90, 78, 5], [58, 126, 3]]) moss(im, x, y, w, x * 3 + y);
   return roll(im, 0, 6);
 }
 
@@ -178,28 +180,27 @@ function trompeArcade() {
   return im;
 }
 
-// 11. a garden grotto's rockwork: lumps of porous tufa set in dark mortar (each lump a dome lit upper right, its pores dark-mouthed),
-// shellwork set into it (a scallop ringed with cockles, a star of scallops, cockles along a joint), dull; damp seeping out of joints
+// 11. a garden grotto's rockwork: craggy porous tufa heaped and mortared (a height field lit from the upper right, deep crevices,
+// pitted all over in small dark-mouthed pores), set with dull shellwork in its hollows (a scallop ringed with cockles, a star of
+// scallops, a row of cockles pressed along a ledge); damp seeping out of the crevices with an algae edge
 function grotto() {
-  const S = 128, im = mkI(S, DP, 0), pts = [];
-  for (let gy = 0; gy < S; gy += 16) for (let gx = 0; gx < S; gx += 18) pts.push([gx + 3 + Math.floor(h3(gx, gy, 3) * 12), gy + 2 + Math.floor(h3(gy, gx, 4) * 12), Math.floor(h3(gx, gy, 5) * 4)]);
-  const near = (x, y) => { let a = 1e9, b = 1e9, k = -1; for (let i = 0; i < pts.length; i++) { let dx = Math.abs(x - pts[i][0]), dy = Math.abs(y - pts[i][1]); dx = Math.min(dx, S - dx); dy = Math.min(dy, S - dy); const d = Math.hypot(dx * 0.95, dy * 1.1); if (d < a) { b = a; a = d; k = i; } else if (d < b) b = d; } return [k, b - a, a]; };
-  const LUMP = [[LM, 2], [CR, 1.6], [LM, 1.6], [CR, 2]];
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const [k, e, a] = near(x, y), [R, b] = LUMP[pts[k][2]];
-    if (e < 2.2) { T(im, x, y, DP, e < 1.2 ? 0 : 1); continue; }
-    let dx = x - pts[k][0], dy = y - pts[k][1]; if (dx > S / 2) dx -= S; if (dx < -S / 2) dx += S; if (dy > S / 2) dy -= S; if (dy < -S / 2) dy += S;
-    const l = (dx * 0.6 - dy * 0.8) / (a + 4); let t = b + (l > 0.35 ? 1 : l > -0.05 ? 0.3 : l > -0.4 ? -0.4 : -1); if (e < 3.4) t -= 0.8;
-    T(im, x, y, R, t); }
-  // pores: little dark-mouthed pits with a lit lower lip
-  for (let k = 0; k < 70; k++) { const x = Math.floor(h3(k, 1, 7) * S), y = Math.floor(h3(k, 2, 7) * S), [, e] = near(x, y); if (e < 5) continue; const c = G(im, x, y), tn = c === LM[3] || c === CR[3];
-    glyph(im, x, y, k % 3 ? 'ab|cc' : 'aab|ccc', { a: DP[1], b: DP[0], c: tn ? LM[3] : LM[2] }); }
-  // damp seeping out of three joints, an algae edge to it
-  for (const [x, y, L] of [[30, 16, 18], [92, 50, 24], [60, 98, 14]]) for (let j = 0; j < L; j++) { const w = j < L - 4 ? 2 : 1; for (let i = 0; i < w; i++) T(im, x + i + Math.round(Math.sin(j * 0.3) * 0.8), y + j, LF, i ? 1 : 2); T(im, x + w + Math.round(Math.sin(j * 0.3) * 0.8), y + j, GR, 1); }
-  // the shellwork: a scallop ringed by cockles; a star of five small scallops; a row of cockles pressed along a joint
+  const S = 128, im = mkI(S, DP, 0), H = fbm(S, 161, 3, 4, 0.55), pore = bandNoise(S, 167, 18, 26, 16), Hf = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) Hf[y * S + x] = H(x, y);
+  const h = (x, y) => Hf[mi(S, x, y)], tint = fbm(S, 171, 2, 2, 0.5);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y), l = (h(x + 2, y - 2) - h(x - 1, y + 1)) * 9, R = tint(x, y) > 0.1 ? CR : LM;
+    let t;
+    if (v < -0.32) t = null; else { t = (R === CR ? 1.6 : 1.8) + (l > 0.5 ? 1.2 : l > 0.05 ? 0.4 : l > -0.45 ? -0.3 : -1); if (v < -0.22) t -= 0.9; }
+    if (t === null) T(im, x, y, DP, v < -0.42 ? 0 : 1); else T(im, x, y, R, t); }
+  // pores: small pits, dark-mouthed, a lit lower lip, never in the crevices
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (pore(x, y) > 0.82 && h(x, y) > -0.18 && pore(x, y - 1) <= 0.82) { T(im, x, y, DP, 1); if (pore(x + 1, y) > 0.7) T(im, x + 1, y, DP, 1); T(im, x, y + 1, LM, 3); }
+  // damp out of three crevices
+  for (const [x, y, L] of [[30, 16, 18], [92, 50, 24], [60, 98, 14]]) { let xx = x; while (h(xx, y) > -0.3 && xx < x + 10) xx++; for (let j = 0; j < L; j++) { const w = j < L - 4 ? 2 : 1; for (let i = 0; i < w; i++) T(im, xx + i + Math.round(Math.sin(j * 0.3) * 0.8), y + j, LF, i ? 1 : 2); T(im, xx + w + Math.round(Math.sin(j * 0.3) * 0.8), y + j, GR, 1); } }
+  // the shellwork, set in a dark mortar bed in the hollows
+  const bed = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1) T(im, cx + x, cy + y, (x / rx) ** 2 + (y / ry) ** 2 > 0.7 ? DP : LM, (x / rx) ** 2 + (y / ry) ** 2 > 0.7 ? 1 : 0); };
   const cockle = (x, y) => glyph(im, x, y, '.ab.|abbc|.cc.', { a: BN[2], b: BN[1], c: BN[0] });
-  { const cx = 40, cy = 44; for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2 + 0.3; cockle(Math.round(cx - 2 + Math.cos(a) * 10), Math.round(cy - 2 + Math.sin(a) * 8)); } for (let y = -7; y <= 2; y++) for (let x = -8; x <= 8; x++) if (Math.hypot(x, y * 1.2) < 8) T(im, cx + x, cy + y, DP, 1); shell(im, cx, cy + 1, 6, 6, BN); }
-  { const cx = 98, cy = 100; for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (Math.hypot(x, y) < 9) T(im, cx + x, cy + y, DP, 1); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k / 5) * Math.PI * 2, sx = Math.round(cx + Math.cos(a) * 5), sy = Math.round(cy + Math.sin(a) * 5) + 2; shell(im, sx, sy, 3, 3, BN); } glyph(im, cx - 1, cy, 'ab|bc', { a: BN[3], b: BN[2], c: BN[1] }); }
-  for (let x = 70; x < 110; x += 5) cockle(x, 22 + Math.round(Math.sin(x * 0.2)));
+  { const cx = 40, cy = 44; bed(cx, cy - 1, 15, 12); for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 + 0.2; cockle(Math.round(cx - 2 + Math.cos(a) * 11), Math.round(cy - 2 + Math.sin(a) * 8)); } shell(im, cx, cy + 2, 6, 6, BN); }
+  { const cx = 98, cy = 98; bed(cx, cy, 12, 11); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k / 5) * Math.PI * 2, sx = Math.round(cx + Math.cos(a) * 6), sy = Math.round(cy + Math.sin(a) * 6) + 2; shell(im, sx, sy, 3, 3, BN); } glyph(im, cx - 1, cy, 'ab|bc', { a: BN[3], b: BN[2], c: BN[1] }); }
+  { for (let x = 70; x < 112; x++) T(im, x, 25 + Math.round(Math.sin(x * 0.2)), DP, 1); for (let x = 72; x < 110; x += 5) cockle(x, 21 + Math.round(Math.sin(x * 0.2))); }
   return im;
 }
 
