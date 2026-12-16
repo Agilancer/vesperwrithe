@@ -733,3 +733,56 @@ node tools/check_enemy_art.mjs 62a51d55 hollowplate _fx.sword ironhalberd ironsw
 
 The check covers 19 clips, 101 timeline entries and 642 unchanged frame keys. Next set: the Blood-red Spearman, the
 Wall Archer and the Blood-red Shield-bearer, the first soldiers he meets in the Barbican.
+
+## The Barbican's blood-red line · set 10 · Blood-red Spearman, Wall Archer, Blood-red Shield-bearer · 16 December 2026
+
+`_redspear.mjs`, `_wallarcher.mjs` and `_redshield.mjs` are the first of Velscour's blood-red city line on the plate
+rig, the soldiers Straker meets first in the Barbican. The owner's way is one soldier in liveries, so they share one
+blood-red tabard with the gilt V, mail and brown boots, and are told apart by their heads and their arms. The arrow
+and the bolt are untouched.
+
+- Blood-red Spearman: a mail hauberk under the tabard, a mail coif in offset links round a stubbled face under a plain
+  iron cap, a long ash spear with a leaf head held at the hip. He draws the spear back along his hip, steps deep and
+  jabs level with one streak off the shaft. To die he is blown off his feet and thrown back, the spear spinning up and
+  landing along him.
+- Wall Archer: a steel kettle hat over a red hood, grey gambeson sleeves, a short tabard, a quiver of red-fletched
+  arrows, a yew longbow whose limbs flex and keep their length. A half draw, a long hold at the jaw, the loose with the
+  string hand flying back past the ear, the next arrow drawn from the quiver. To die he puts a hand to his chest, the
+  bow topples away, he sags to his knees and slumps onto his side, the quiver spilling.
+- Blood-red Shield-bearer: the line's big man in a visored sallet and greaves behind a blood-red tower shield with the
+  gilt V and brass studs, a short bright sword over the rim. He hunches behind the shield, steps and shoves with his
+  whole body behind it; he blocks with the shield grounded before him. To die the shield slams flat and he falls
+  face-down across it.
+
+What the reviews taught, beyond set 9:
+
+- One company reads by its livery and is told apart by its heads and its arms; keep each man's device clear of his
+  own arm at rest.
+- Mail at this size reads only as a regular rhythm of 2 px links offset by row, lit on the upper front; a flat grey
+  is a cloth hood.
+- A shove's blow box is the shield: put the rim on the box front for the whole window, or the hero is shoved by air.
+- A dropped weapon falls the way it will lie, and never through the floor.
+- Two men who stand together must not die alike: the Spearman's fall on his back left the Wall Archer a crumple.
+- A bow draw has a half draw before the hold, or the tell has nothing to build from; the next arrow comes from the
+  quiver, not out of the air.
+
+Reviews: two rounds and a third set of fixes. Round 1 the art critic approved all three with should-fixes (the V
+under the Spearman's arm, a flat grey coif, the Archer's draw with no half draw); the animation critic asked for a
+revision of the Shield-bearer (his shove box was 4 px of air, his dropped sword sank into the floor). Round 2 the art
+critic approved all three with one must-fix on the Archer (the hood's opening read as an empty face) that was fixed
+without a third look; the animation critic approved the Archer and the Shield-bearer with should-fixes (the kneeling
+toes, the hip at 35) and asked once more for the Spearman's pelvis to stay over the body box on the lunge. Those three
+fixes were made and checked by measurement, not by a third review.
+
+Known open items: on the Spearman's lunge the pelvis is inside the body box, but his chest still leans past it; the
+Archer's dead head reads as a hooded head only by its seam and one jaw pixel, and his death spreads from about x -45
+to x 84; the Shield-bearer's shield is drawn in front of his legs when he lies dead, and the gentler walk bob that
+came with his hip fix was not reviewed. Live review was each spawned next to the hero in the Barbican on desktop and
+phone size; the roster reports soldiery 13 moved, 3 shoot, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs de2d9f7b redspear wallarcher redshield
+```
+
+The check covers 16 clips, 89 timeline entries and 332 unchanged frame keys. Next set: the Blood-red Halberdier, the
+Blood-red Swordsman and the Blood-red Crossbowman, the rest of the Barbican's line.

@@ -3,6 +3,7 @@
 // a goblin under a kite, a winged lancer, the storm's herald, and a whirl of dust.
 import { Pen, E, ENV, HERO, INK, WHITE, biped, wing, fr, cycle, walkBiped, fade, bakeFamily, HALF,
   add, sub, vlerp, len, unit, perp, ray, loc, bez, trail, down, bipedDeath, mid, band, lerp, clamp, bayer, S, Cc } from './_elements.mjs';
+import { bakePlatedAs, unplated } from './_plated.mjs';
 
 const RV = E.raven, CW = E.crow, FA = E.falcon, CRM = E.cream, SM = E.storm, BO = E.bolt, GA = E.gale, KI = E.kite, OW = E.owl, HA = E.harpy, JE = E.jelly;
 const GOLD = E.gold, STEEL = HERO.steel, IRN = ENV.iron, WOOD = ENV.wood, SKIN = HERO.skin, GR = E.grem, HF = E.hellfire;
@@ -345,4 +346,6 @@ export const KINDS = {
   },
 };
 
-export function bake() { const { atlas, meta } = bakeFamily(KINDS); return { atlas, meta }; }
+// kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
+export const PLATE = {};
+export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('sk', PLATE, atlas, meta); return { atlas, meta }; }
