@@ -88,7 +88,7 @@ const herbBunches = () => mk(64, 50, (img) => {
   for (let x = 3; x <= 61; x++) { img.px(x, 12, x > 50 ? RB[3] : RB[2]); img.px(x, 13, RB[1]); }
   // one sprig hanging from the tie: a stem with leaves on both sides, the moon side lit; rosemary: needles in short slanting pairs; rue: small rounded lobes
   const sprig = (pts, kind, seed) => { const P = path(pts, 0.5); P.forEach(([x, y, s, tx, ty], i) => { const X = Math.round(x), Y = Math.round(y);
-      if (kind === 'rosemary') { img.px(X, Y, GR[1]); if (Math.floor(s) % 2 === 0) { img.px(X - 1, Y, LF[3]); img.px(X + 1, Y, FB[2]); img.px(X - 1, Y + 1, GR[2]); img.px(X + 1, Y + 1, GR[3]); } }
+      if (kind === 'rosemary') { img.px(X, Y, GR[1]); if (Math.floor(s) % 2 === 0) { img.px(X - 1, Y, LF[3]); img.px(X + 1, Y, Math.floor(s) % 6 === 0 ? FB[2] : GR[3]); img.px(X - 1, Y + 1, GR[2]); img.px(X + 1, Y + 1, GR[2]); } }
       else { img.px(X, Y, VG[0]); const k = Math.floor(s) % 4; if (k === 0) { img.px(X - 1, Y, VG[1]); img.px(X - 2, Y, VG[1]); img.px(X - 1, Y + 1, VG[0]); } else if (k === 2) { img.px(X + 1, Y, VG[2]); img.px(X + 2, Y, CL[3]); img.px(X + 1, Y + 1, VG[1]); } } }); return P; };
   const bunch = (cx, len, kind, seed) => { const y0 = 16;
     twine(img, [[cx - 1, 15], [cx - 1, 12.5], [cx + 1, 11], [cx + 1, 15]], CR, 0);

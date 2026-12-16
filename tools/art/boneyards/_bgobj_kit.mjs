@@ -281,3 +281,109 @@ export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); cons
   let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
   if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
   return f.length ? { img: out, flames: f } : out; }
+
+// =================================================================================================================================================================
+// THE YARDS' LANDMARKS: one builder each, used by the bgobj pieces AND the parallax strips (one landmark, one design). (x0 | cx, yb) = where it stands; returns its parts.
+// =================================================================================================================================================================
+// the flint MORTUARY CHAPEL seen from the south: a nave of `n` bays (buttresses, a lancet in each), a stone-slate roof band, the west gable's BELL-COTE at the left end of
+// the ridge, a gabled south porch (flushwork in its gable, a tudor doorway 72 x 42) before bay `porch`, a lower chancel to the east, a flushwork plinth all along
+export function chapel(T, x0, yb, o = {}) { const n = o.n ?? 3, bw = o.bw ?? 46, nh = o.nh ?? 100, rr = o.rr ?? 30, cw = o.cw ?? 72, chh = o.chh ?? 82, sd = o.seed ?? 21, x1 = x0 + n * bw + 10, xc1 = x1 + cw;
+  const yE = yb - nh, yR = yE - rr, yCE = yb - chh, yCR = yCE - Math.round(rr * 0.8);
+  // chancel (behind the nave's east gable: lower)
+  flint(T, x1 - 4, yCE, xc1, yb, { seed: sd + 1, ref: yb }); slates(T, x1 - 6, xc1 + 3, yCR, yCE, { seed: sd + 2, moss: true, hipR: 0 }); quoins(T, xc1, yCE, yb, 'r', { b: 1.4 });
+  for (let k = 0; k < 2; k++) lancet(T, x1 + 22 + k * 28, yb - 70, 12, 42, { lit: o.litC === k, dim: true });
+  // nave
+  flint(T, x0, yE, x1, yb, { seed: sd, ref: yb }); quoins(T, x0, yE, yb, 'l', { b: 1.2 }); quoins(T, x1, yE, yb, 'r', { b: 1.5 });
+  slates(T, x0 - 4, x1 + 4, yR, yE, { seed: sd + 3, moss: true });
+  // the west gable's parapet end and the bell-cote standing on it
+  ashlar(T, x0 - 5, yR - 3, x0 + 4, yE + 1, { ch: 6, bw: 9, b: 1.5 }); T.hline(x0 - 5, x0 + 3, yR - 3, Lm[3]);
+  const bt = bellcote(T, x0, yR - 2, { w: o.bcw ?? 22, h: o.bch ?? 30, bh: o.bh ?? 10 });
+  ashlar(T, x1 - 3, yR - 1, x1 + 5, yE + 1, { ch: 6, bw: 8, b: 1.6 }); T.hline(x1 - 3, x1 + 4, yR - 1, Lm[3]); T.rect(x1, yR - 13, 2, 11, Lm[1]); T.rect(x1 - 3, yR - 10, 8, 2, Lm[2]);
+  for (let k = 0; k < n; k++) { const bx = x0 + 10 + k * bw + bw / 2; if (k !== (o.porch ?? 1)) lancet(T, bx, yb - 86, 14, 50, { lit: o.lit === k, dim: true }); }
+  for (let k = 1; k < n; k++) buttress(T, x0 + 10 + k * bw, yE + 22, yb, { w: 12, stages: 2, seed: sd + k }); buttress(T, x0 + 6, yE + 14, yb, { w: 12, stages: 2, seed: sd + 9 });
+  // flushwork plinth
+  flush(T, x0, yb - 10, xc1, yb, { sz: 5, ref: yb }); band(T, x0 - 1, xc1 + 1, yb - 12, 2, { b: 1.4 });
+  // the porch: a gabled flint front before one bay, the doorway in it
+  const pc = x0 + 10 + (o.porch ?? 1) * bw + bw / 2, pw = o.pw ?? 64, px0 = Math.round(pc - pw / 2), ph = 88;
+  for (let y = yb - ph; y < yb; y++) for (let k = 1; k <= 3; k++) { const c = T.get(px0 - k, y); if (c >>> 24) T.px(px0 - k, y, lit(c, -1)); }
+  flint(T, px0, yb - ph, px0 + pw, yb, { seed: sd + 5, ref: yb }); quoins(T, px0, yb - ph, yb, 'l', { b: 1.3 }); quoins(T, px0 + pw, yb - ph, yb, 'r', { b: 1.6 });
+  gable(T, px0 - 2, px0 + pw + 2, yb - ph, 30, { fill: (a, b, c, d, m) => flush(T, a, b, c, d, { sz: 5, mask: m, ref: yb - ph }), finial: 'cross' });
+  const dr = doorway(T, pc, yb, { kind: 'tudor', h: o.dh ?? 72, w: o.dw ?? 42 }); if (o.niche !== false) { T.rect(Math.round(pc) - 4, yb - ph - 20, 8, 14, Dp[1]); T.rect(Math.round(pc) - 5, yb - ph - 7, 10, 2, Lm[2]); }
+  return { x1, xc1, yE, yR, bt, door: dr }; }
+
+// the Ashwardens' PYRE HOUSE: a long low hall of smoke-blackened flint with soot-dark brick dressings, stoking arches (dim embers on the grate: `flames`), a smoke louvre on
+// the ridge, a doorway 72 x 42 under a brick segmental head, and its tall square CHIMNEY at the `stack` end
+export function pyreHouse(T, x0, yb, o = {}) { const w = o.w ?? 230, h = o.h ?? 92, sd = o.seed ?? 41, x1 = x0 + w, yE = yb - h, rr = o.rr ?? 22, ch = o.ch ?? 170, cxs = o.stack === 'l' ? x0 + 22 : x1 - 22;
+  const cy = chimney(T, cxs, yE + 4, o.cw ?? 24, ch - h, { seed: sd + 9, band: 30 });
+  flint(T, x0, yE, x1, yb, { seed: sd, ref: yb, dk: -0.5, mort: 0, damp: false }); brick(T, x0, yE, x0 + 6, yb, { ref: yb, b: 2.1 }); brick(T, x1 - 6, yE, x1, yb, { ref: yb, b: 2.7 });
+  slates(T, x0 - 4, x1 + 4, yE - rr, yE, { seed: sd + 2, b: 2.2 });
+  const lx = (x0 + x1) / 2 + (o.stack === 'l' ? 26 : -26); ashlar(T, lx - 14, yE - rr - 12, lx + 14, yE - rr, { ch: 4, bw: 4, b: 0.8, seed: 3 }); for (let x = lx - 14; x < lx + 14; x += 4) T.rect(x, yE - rr - 10, 2, 8, Dp[0]); slates(T, lx - 18, lx + 18, yE - rr - 18, yE - rr - 12, { ridge: true, hip: 4, seed: 5, b: 2 });
+  const arches = o.arches ?? [[x0 + 50, 34, 40, true], [x0 + 104, 34, 40, false]];
+  for (const [ax, aw, ah, lt] of arches) { const hw = aw / 2, ys = yb - ah + hw * 0.55, tf = archTop('round', ax, hw, ys, { rise: Math.round(hw * 0.55) });
+    for (let y = Math.round(yb - ah - 30); y < yb - ah; y++) { const sp = Math.round((yb - ah - y) * 0.25); for (let x = Math.round(ax - hw + 4 - sp); x < ax + hw - 4 + sp; x++) if (hash(x >> 1, y >> 2, 5) > 0.2) { const c = T.get(x, y); if (c >>> 24) T.px(x, y, Dp[hash(x >> 2, y >> 3, 6) > 0.5 ? 1 : 0]); } } // the soot lick over the mouth
+    for (let y = tf(ax) - 5; y < yb; y++) for (let x = Math.round(ax - hw - 5); x < ax + hw + 5; x++) { const r = Math.hypot(x + 0.5 - ax, Math.max(0, ys - y) * hw / (hw * 0.55)); if (y < ys && r > hw + 5) continue; if (y >= ys && Math.abs(x + 0.5 - ax) > hw + 5) continue; const inA = y >= tf(x) && Math.abs(x + 0.5 - ax) < hw; if (inA) continue;
+      const ang = Math.atan2(ys - y, x + 0.5 - ax), seam = y < ys && Math.abs(ang * 6 / Math.PI - Math.round(ang * 6 / Math.PI)) < 0.08; T.px(x, y, seam ? Dp[1] : at(Hl, 2.4 + (x > ax + hw ? 0.6 : 0))); }
+    for (let y = tf(ax); y < yb; y++) for (let x = Math.round(ax - hw); x < ax + hw; x++) { if (y < tf(x)) continue; const q = (yb - y) / ah; T.px(x, y, q < 0.22 && lt ? at(Hl, 1.6 - q * 3) : at(Dp, q > 0.6 ? 0 : 0.6)); }
+    T.rect(Math.round(ax - hw), yb - 7, aw, 2, Ir[2]); for (let x = Math.round(ax - hw) + 2; x < ax + hw - 1; x += 4) T.rect(x, yb - 5, 2, 5, Ir[1]); // the grate bars
+    if (lt) { T.rect(Math.round(ax) - 6, yb - 9, 3, 2, Fl[0]); T.rect(Math.round(ax) + 2, yb - 10, 4, 2, Fl[1]); T.rect(Math.round(ax) - 1, yb - 9, 2, 2, Cp[2]); T.flames.push([Math.round(ax), yb - 10]); } }
+  const dx = o.door ?? x1 - 60; const dr = doorway(T, dx, yb, { kind: 'round', rise: 10, vw: 6, R: Hl, b: 2.4, vn: 9 }); return { x1, yE, cy, cxs, door: dr }; }
+
+// a grave-robbers' WATCH TOWER: a small ROUND flint tower (shaded as a drum), a doorway 72 x 42, a string course, an upper window looking over the rows (a dim Watch light),
+// a conical stone-slate cap with a finial
+export function watchTower(T, cx, yb, o = {}) { const d = o.d ?? 70, h = o.h ?? 150, sd = o.seed ?? 51, x0 = Math.round(cx - d / 2), x1 = x0 + d, top = yb - h;
+  flint(T, x0, top, x1, yb, { seed: sd, ref: yb, ch: 6 }); for (let x = x0; x < x1; x++) { const u = (x + 0.5 - cx) / (d / 2), dd = u < -0.55 ? -1 : u > 0.78 ? 1 : 0, d2 = u < -0.85 ? -1 : 0; if (dd || d2) for (let y = top; y < yb; y++) T.px(x, y, lit(T.get(x, y), dd + d2)); }
+  band(T, x0 - 2, x1 + 2, yb - 96, 3, { b: 1.4 }); band(T, x0 - 3, x1 + 3, top, 4, { b: 1.5 });
+  doorway(T, cx, yb, { kind: o.dk ?? 'tudor', label: o.label ?? true }); sqWin(T, cx + (o.wx ?? 0), yb - 136 + 30, 22, 26, { lit: o.lit ?? true, dim: true });
+  const ch = o.cap ?? 44; for (let y = top - ch; y < top; y++) { const q = (y - (top - ch)) / ch, hw = (d / 2 + 4) * q; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const u = (x + 0.5 - cx) / Math.max(1, hw), row = Math.floor((top - y) / 5), lip = (top - y) % 5 === 0; T.px(x, y, at(SL, lip ? 1.2 : 2.6 + (u > 0.45 ? 0.8 : u < -0.6 ? -0.6 : 0) + (hash(Math.floor((x - cx + 400) / (6 - Math.min(3, row >> 1))), row, sd) > 0.8 ? 0.5 : 0))); } }
+  T.rect(Math.round(cx) - 1, top - ch - 8, 3, 9, Lm[1]); T.rect(Math.round(cx) - 2, top - ch - 10, 5, 3, Lm[2]);
+  return { x0, x1, top }; }
+
+// the LYCH-GATE seen from the side (he walks THROUGH it, left to right): oak posts on stone pads in `bays`, curved arch-braces to a tie-beam (the arch head at 90+), a
+// stone-slate roof band with carved bargeboard pendants at both ends. No sill or bench across the passage.
+export function lychgate(T, cx, yb, o = {}) { const bays = o.bays ?? 2, bw = o.bw ?? 58, pw = 7, w = bays * bw + pw, x0 = Math.round(cx - w / 2), x1 = x0 + w, tb = yb - (o.tb ?? 100), rr = o.rr ?? 34;
+  const oak = (x, y, ww, hh, vert, sd) => { for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) { let t = 2.2 + (vert ? (i === ww - 1 ? 1 : i === 0 ? -0.8 : 0) : (j === 0 ? 1 : j === hh - 1 ? -0.9 : 0)); if (hash(vert ? i : (x + i) >> 3, vert ? (y + j) >> 3 : j, sd) > 0.8 && (vert ? i === 2 : j === 2)) t -= 1; T.px(x + i, y + j, at(Wd, t)); } };
+  for (let k = 0; k <= bays; k++) { const px = x0 + k * bw; oak(px, tb, pw, yb - tb - 4, true, k); ashlar(T, px - 3, yb - 5, px + pw + 3, yb, { ch: 5, bw: pw + 6, b: 1.4 }); T.hline(px - 3, px + pw + 2, yb - 5, Lm[2]); }
+  for (let k = 0; k < bays; k++) { const ax0 = x0 + k * bw + pw, ax1 = x0 + (k + 1) * bw, acx = (ax0 + ax1) / 2, hw = (ax1 - ax0) / 2, ys = tb + 22, tf = archTop('tudor', acx, hw, ys, { rise: 14 });
+    for (let x = ax0; x < ax1; x++) { const y = tf(x); for (let j = 0; j < 4; j++) T.px(x, y - j, at(Wd, j === 0 ? 1 : j === 3 ? 3.2 : 2.2)); for (let y2 = tb + 7; y2 < y - 3; y2++) T.px(x, y2, at(Wd, 1.3 + ((x - ax0) % 9 === 0 ? -1 : 0))); } // braces, and the boarded spandrel above them
+    for (let x = ax0 + 4; x < ax1 - 4; x += 9) T.rect(x, tb + 9, 2, 3, Wd[3]); }
+  oak(x0 - 6, tb - 2, w + 12, 9, false, 9); for (let x = x0 - 6; x < x1 + 6; x += 6) T.rect(x, tb + 3, 3, 2, Wd[1]);
+  slates(T, x0 - 10, x1 + 10, tb - rr - 2, tb - 2, { seed: 61, moss: true, ch0: 6 }); for (const ex of [x0 - 12, x1 + 9]) { oak(ex, tb - rr - 8, 4, rr + 6, true, 3); T.rect(ex, tb - 2, 4, 6, Wd[2]); T.rect(ex + 1, tb + 4, 2, 3, Wd[3]); T.rect(ex - 1, tb - rr - 12, 6, 4, Wd[3]); }
+  return { x0, x1, tb }; }
+
+// the COLUMBARIUM wall: freestone pilasters framing tiers of square urn niches (an urn of one of four shapes, a lettered slate plate, or an empty dark niche), a flint plinth,
+// an entablature and a stone-slate pent; `tiers` rows of niches 13 wide, the lowest at 26 over the foot
+export function urn(T, cx, yb, kind, b = 1.6) { const R = kind === 2 ? Bz : kind === 3 ? Ir : Lm, bb = kind === 2 ? 2.2 : kind === 3 ? 2 : b, prof = [[1.5, 2.5, 3.5, 3.5, 3, 2, 3, 1.5], [2, 3.5, 4, 3.5, 2.5, 2, 3, 1], [1.5, 2.5, 3.5, 4, 3.5, 2.5, 2, 3, 1], [2, 3, 3.5, 3.5, 3, 2.5, 3, 1.5]][kind];
+  prof.forEach((hw, j) => { const y = yb - 1 - j; for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / hw; T.px(x, y, at(R, bb + (u > 0.3 ? 1 : u < -0.5 ? -0.7 : 0) + (j === prof.length - 1 ? 0.6 : 0))); } }); }
+export function columbarium(T, x0, x1, yb, o = {}) { const tiers = o.tiers ?? 4, nw = 13, nh = 13, gap = 5, pil = 10, sd = o.seed ?? 71, base = 24, top = yb - base - tiers * (nh + gap) - 4;
+  flint(T, x0, yb - base, x1, yb, { seed: sd, ref: yb, gal: true }); band(T, x0 - 2, x1 + 2, yb - base - 3, 3, { b: 1.5 });
+  ashlar(T, x0, top, x1, yb - base - 3, { ch: nh + gap, bw: 26, b: 1.3, ref: yb - base - 3, seed: sd + 1 });
+  const bays = Math.max(1, Math.round((x1 - x0 - pil) / (o.bayW ?? 70))), bwid = (x1 - x0 - pil) / bays;
+  for (let k = 0; k < bays; k++) { const bx0 = Math.round(x0 + pil + k * bwid), bx1 = Math.round(x0 + (k + 1) * bwid), cols = Math.max(1, Math.floor((bx1 - bx0 + gap - 4) / (nw + gap))), sx = bx0 + Math.round((bx1 - bx0 - (cols * (nw + gap) - gap)) / 2);
+    for (let r = 0; r < tiers; r++) for (let c = 0; c < cols; c++) { const nx = sx + c * (nw + gap), ny = yb - base - 4 - (r + 1) * (nh + gap) + gap, kk = hash(c + k * 7, r, sd);
+      for (let y = ny - 2; y < ny + nh + 2; y++) for (let x = nx - 2; x < nx + nw + 2; x++) T.px(x, y, at(Lm, y === ny - 2 ? 2.4 : y === ny + nh + 1 ? 2.2 : x === nx + nw + 1 ? 1.8 : 1.4)); // the niche's dressed surround, its sill lit
+      if (kk < 0.22) { for (let y = ny; y < ny + nh; y++) for (let x = nx; x < nx + nw; x++) T.px(x, y, at(Ir, 1.8 + (y === ny ? 1 : 0) + (x === nx + nw - 1 ? 0.6 : 0) + ((y - ny) % 3 === 2 && x > nx + 2 && x < nx + nw - 3 && hash(x >> 1, y, sd) > 0.3 ? -1 : 0))); T.rect(nx + 1, ny + 1, 1, 1, Ir[3]); T.rect(nx + nw - 2, ny + nh - 2, 1, 1, Ir[3]); } // a sealed slate plate with lettering
+      else { darkIn(T, nx, ny, nx + nw, ny + nh); if (kk < 0.88) urn(T, nx + nw / 2, ny + nh, Math.floor(hash(c, r + k * 5, sd + 3) * 4)); } } }
+  for (let k = 0; k <= bays; k++) { const px = Math.round(x0 + k * bwid); for (let y = top; y < yb - base; y++) for (let i = 0; i < pil; i++) T.px(px + i, y, at(Lm, 1.5 + (i === pil - 1 ? 0.9 : i === 0 ? -0.7 : 0) + (i === 3 || i === 6 ? -0.5 : 0))); T.rect(px - 1, yb - base - 6, pil + 2, 3, Lm[2]); T.rect(px - 1, top + 2, pil + 2, 3, Lm[2]); }
+  band(T, x0 - 3, x1 + 3, top - 4, 4, { b: 1.6 }); for (let x = x0 - 2; x < x1 + 2; x += 6) T.rect(x, top - 7, 3, 3, at(Lm, 1.5 + (x % 12 === 0 ? 0.5 : 0))); band(T, x0 - 5, x1 + 5, top - 10, 3, { b: 1.7 });
+  slates(T, x0 - 6, x1 + 6, top - (o.pent ?? 22), top - 10, { seed: sd + 2, moss: true }); return { top }; }
+
+// a MAUSOLEUM of the rich: kind 'temple' (podium, two columns in antis, pediment with acroteria), 'dome' (drum and a stone dome), 'pyramid', 'egypt' (battered walls, cavetto
+// cornice); a BRONZE door FRAME round a dark opening (w x h), weather streaks from the cornice; a flushwork podium (the yards' own)
+export function mausoleum(T, cx, yb, o = {}) { const kind = o.kind ?? 'temple', w = o.w ?? 96, hgt = o.h ?? 112, dh = o.dh ?? 72, dw = o.dw ?? 42, x0 = Math.round(cx - w / 2), x1 = x0 + w, sd = o.seed ?? 81, pod = 8;
+  const top = yb - hgt; flush(T, x0 - 4, yb - pod, x1 + 4, yb, { sz: 4, ref: yb }); band(T, x0 - 5, x1 + 5, yb - pod - 2, 2, { b: 1.5 });
+  const wy0 = yb - pod - 2, bat = kind === 'egypt' ? 6 : 0;
+  T.poly([[x0 + bat, top], [x1 - bat, top], [x1, wy0], [x0, wy0]], (x, y) => 1); ashlar(T, x0, top, x1, wy0, { ch: 9, bw: 24, b: 1.3, seed: sd, mask: (x, y) => x >= x0 + bat * (wy0 - y) / (wy0 - top) && x < x1 - bat * (wy0 - y) / (wy0 - top) });
+  for (let k = 0; k < 7; k++) { const sx = x0 + 6 + Math.floor(hash(k, 1, sd) * (w - 12)), len = 14 + Math.floor(hash(k, 2, sd) * 30); for (let j = 0; j < len; j++) for (let i = 0; i < 2; i++) { const c = T.get(sx + i, top + 2 + j); if (c >>> 24 && WH.get(c)?.[0] === Lm) T.px(sx + i, top + 2 + j, lit(c, j < len * 0.6 ? -1 : (j & 1) ? -1 : 0)); } } // black weather streaks from the cornice
+  if (kind === 'temple') { for (const s of [-1, 1]) { const ccx = cx + s * (dw / 2 + 14); for (let y = top + 6; y < wy0 - 4; y++) for (let x = Math.round(ccx - 5); x < ccx + 5; x++) { const u = (x + 0.5 - ccx) / 5; T.px(x, y, at(Lm, 1.6 + u * 1.1 + ((x - Math.round(ccx - 5)) % 3 === 0 ? -0.4 : 0))); } ashlar(T, Math.round(ccx - 7), wy0 - 4, Math.round(ccx + 7), wy0, { ch: 4, bw: 14, b: 1.6 }); ashlar(T, Math.round(ccx - 7), top + 3, Math.round(ccx + 7), top + 7, { ch: 4, bw: 14, b: 1.8 }); }
+    band(T, x0 - 4, x1 + 4, top - 2, 5, { b: 1.6 }); T.poly([[x0 - 6, top - 2], [cx, top - 30], [x1 + 6, top - 2]], (x, y) => at(Lm, y >= top - 5 ? 0.6 : x > cx ? 1.8 : 1.4)); T.poly([[x0 + 6, top - 5], [cx, top - 24], [x1 - 6, top - 5]], (x, y) => at(Lm, 0.9 + (x > cx ? 0.4 : 0)));
+    for (const [ax, ay] of [[x0 - 4, top - 2], [cx, top - 30], [x1 + 4, top - 2]]) { T.rect(Math.round(ax) - 3, ay - 7, 6, 7, at(Lm, 1.6)); T.rect(Math.round(ax) - 2, ay - 11, 4, 4, at(Lm, 2)); T.px(Math.round(ax) + 1, ay - 11, Lm[3]); }
+    urn(T, cx, top - 12, 1); }
+  else if (kind === 'dome') { band(T, x0 - 4, x1 + 4, top - 4, 4, { b: 1.6 }); const dr = w / 2 - 6, dcy = top - 4; for (let y = dcy - dr; y < dcy; y++) for (let x = Math.floor(cx - dr); x < cx + dr; x++) { const u = (x + 0.5 - cx) / dr, v = (dcy - y) / dr; if (u * u + v * v > 1) continue; const rib = Math.abs(Math.asin(cl(u, -1, 1)) * 5 / Math.PI * 2 % 1) < 0.12; T.px(x, y, at(SL, 2.7 + u * 1.2 - v * 0.3 + (rib ? -1 : 0) + ((dcy - y) % 6 === 0 ? -0.6 : 0))); }
+    T.rect(Math.round(cx) - 3, dcy - dr - 8, 6, 8, Lm[1]); T.rect(Math.round(cx) - 4, dcy - dr - 3, 8, 2, Lm[2]); bell(T, cx, dcy - dr - 18, 9); }
+  else if (kind === 'pyramid') { band(T, x0 - 4, x1 + 4, top - 4, 4, { b: 1.6 }); const ph = Math.round(w * 0.7); for (let y = top - 4 - ph; y < top - 4; y++) { const q = (y - (top - 4 - ph)) / ph, hw = (w / 2 + 2) * q; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const lip = (top - 4 - y) % 7 === 0; T.px(x, y, at(Lm, lip ? 0.6 : 1.4 + (x > cx ? 0.5 : 0) + (x > cx + hw - 2 ? 0.6 : 0))); } } }
+  else { band(T, x0 - 2, x1 + 2, top - 3, 3, { b: 1.7 }); for (let j = 0; j < 8; j++) { const ex = Math.round(j * j * 0.18); for (let x = x0 + bat - 2 - ex; x < x1 - bat + 2 + ex; x++) T.px(x, top - 4 - j, at(Lm, j === 7 ? 2.6 : 1.2 + j * 0.12 + (x >= x1 - bat + ex ? 0.5 : 0))); } T.rect(Math.round(cx) - 10, top - 8, 20, 3, Lm[1]); }
+  // the bronze door frame: architrave, its lit right side, a lettered bronze tablet over it; the opening dark
+  const ox0 = Math.round(cx - dw / 2), ox1 = ox0 + dw, oy = wy0 - dh; for (let y = oy - 5; y < wy0; y++) for (let x = ox0 - 5; x < ox1 + 5; x++) { if (x >= ox0 && x < ox1 && y >= oy) continue; const e = x < ox0 ? x - ox0 + 5 : x >= ox1 ? ox1 + 4 - x : y - oy + 5; T.px(x, y, at(Bz, 2 + (e === 0 ? -1 : e === 1 ? 1.2 : e === 4 ? -0.6 : 0.3) + (x >= ox1 ? 0.5 : 0))); }
+  darkIn(T, ox0, oy, ox1, wy0); T.doors.push({ cx, yb: wy0, w: dw, h: dh, x0: ox0, x1: ox1, y0: oy });
+  if (hgt - dh > 24 && kind !== 'egypt') { for (let y = oy - 13; y < oy - 7; y++) for (let x = ox0 + 6; x < ox1 - 6; x++) T.px(x, y, at(Bz, 2.2 + (y === oy - 13 ? 1 : 0) + ((y - oy) % 2 === 0 && x > ox0 + 8 && x < ox1 - 8 && hash(x >> 1, y, 4) > 0.3 ? -1 : 0))); }
+  return { top, x0, x1 }; }
