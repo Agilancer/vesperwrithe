@@ -180,27 +180,46 @@ function trompeArcade() {
   return im;
 }
 
-// 11. a garden grotto's rockwork: craggy porous tufa heaped and mortared (a height field lit from the upper right, deep crevices,
-// pitted all over in small dark-mouthed pores), set with dull shellwork in its hollows (a scallop ringed with cockles, a star of
-// scallops, a row of cockles pressed along a ledge); damp seeping out of the crevices with an algae edge
+// 11. a garden grotto's rockwork: rough lumps of tufa and spar heaped and mortared, each lump broken into facets lit from the upper
+// right (hard bands, a lit rim to the north-east, a shadow to the south-west), the porous tufa holed by a few dark-mouthed pits; the
+// dark mortar set with cockles where the joints open wide, and two pieces of shellwork in the hollows (a scallop ringed with cockles,
+// a star of scallops); damp seeping out of the joints with an algae edge
 function grotto() {
-  const S = 128, im = mkI(S, DP, 0), H = fbm(S, 161, 3, 4, 0.55), pore = bandNoise(S, 167, 18, 26, 16), Hf = new Float32Array(S * S);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) Hf[y * S + x] = H(x, y);
-  const h = (x, y) => Hf[mi(S, x, y)], tint = fbm(S, 171, 2, 2, 0.5);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y), l = (h(x + 2, y - 2) - h(x - 1, y + 1)) * 9, R = tint(x, y) > 0.1 ? CR : LM;
-    let t;
-    if (v < -0.32) t = null; else { t = (R === CR ? 1.6 : 1.8) + (l > 0.5 ? 1.2 : l > 0.05 ? 0.4 : l > -0.45 ? -0.3 : -1); if (v < -0.22) t -= 0.9; }
-    if (t === null) T(im, x, y, DP, v < -0.42 ? 0 : 1); else T(im, x, y, R, t); }
-  // pores: small pits, dark-mouthed, a lit lower lip, never in the crevices
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (pore(x, y) > 0.82 && h(x, y) > -0.18 && pore(x, y - 1) <= 0.82) { T(im, x, y, DP, 1); if (pore(x + 1, y) > 0.7) T(im, x + 1, y, DP, 1); T(im, x, y + 1, LM, 3); }
-  // damp out of three crevices
-  for (const [x, y, L] of [[30, 16, 18], [92, 50, 24], [60, 98, 14]]) { let xx = x; while (h(xx, y) > -0.3 && xx < x + 10) xx++; for (let j = 0; j < L; j++) { const w = j < L - 4 ? 2 : 1; for (let i = 0; i < w; i++) T(im, xx + i + Math.round(Math.sin(j * 0.3) * 0.8), y + j, LF, i ? 1 : 2); T(im, xx + w + Math.round(Math.sin(j * 0.3) * 0.8), y + j, GR, 1); } }
-  // the shellwork, set in a dark mortar bed in the hollows
-  const bed = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1) T(im, cx + x, cy + y, (x / rx) ** 2 + (y / ry) ** 2 > 0.7 ? DP : LM, (x / rx) ** 2 + (y / ry) ** 2 > 0.7 ? 1 : 0); };
+  const S = 128, n = 4, jw = 2.6, sd = 11, im = mkI(S, DP, 1), wx = fbm(S, sd + 1, 3, 3, 0.5), wy = fbm(S, sd + 2, 3, 3, 0.5), c = S / n, seeds = [], tint = fbm(S, 171, 2, 2, 0.5);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + 0.2 + 0.6 * h3(i, j, sd)) * c, y = (j + 0.2 + 0.6 * h3(j, i, sd + 3)) * c, facets = [], nf = 4 + Math.floor(h3(i, j, sd + 4) * 2);
+    for (let f = 0; f < nf; f++) { const a = (f / nf) * 6.283 + h3(i, j, sd + 5) * 6.283 + (h3(f, i * 9 + j, sd + 6) - 0.5) * 0.8, rr = c * (0.18 + 0.2 * h3(f, j * 9 + i, sd + 7)), ox = Math.cos(a) * rr, oy = Math.sin(a) * rr, m = Math.hypot(ox, oy) || 1, tl = 0.55 + 0.35 * h3(f, i + j * 7, sd + 8);
+      facets.push([ox, oy, (ox / m) * tl, (oy / m) * tl]); }
+    facets.push([0, 0, (h3(i, j, sd + 9) - 0.5) * 0.4, (h3(i, j, sd + 10) - 0.5) * 0.4]);
+    seeds.push({ x, y, facets, tufa: tint(x, y) + (h3(i, j, sd + 11) - 0.5) * 0.5 > -0.12 }); }
+  const sv = (ax, ay, bx, by) => { let dx = ax - bx, dy = ay - by; dx -= Math.round(dx / S) * S; dy -= Math.round(dy / S) * S; return [dx, dy]; };
+  const ID = new Int16Array(S * S), F = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const X = x + wx(x, y) * 7, Y = y + wy(x, y) * 7; let b1 = 1e9, b2 = 1e9, k1 = -1;
+    seeds.forEach((s, k) => { const d = Math.hypot(...sv(X, Y, s.x, s.y)); if (d < b1) { b2 = b1; b1 = d; k1 = k; } else if (d < b2) b2 = d; });
+    if (b2 - b1 < jw) { ID[y * S + x] = -1; continue; }
+    ID[y * S + x] = k1; const s = seeds[k1], [rx, ry] = sv(X, Y, s.x, s.y); let bf = 1e9, nn = null;
+    for (const f of s.facets) { const d = Math.hypot(rx - f[0], ry - f[1]); if (d < bf) { bf = d; nn = f; } }
+    F[y * S + x] = nn[2] * 0.6 - nn[3] * 0.8; }
+  const id = (x, y) => ID[mi(S, x, y)];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = id(x, y); if (k < 0) { T(im, x, y, DP, id(x, y - 1) < 0 && id(x - 1, y) < 0 ? 0 : 1); continue; }
+    const R = seeds[k].tufa ? CR : LM, l = F[y * S + x];
+    let t = (R === CR ? 1.7 : 1.9) + (l > 0.35 ? 1.2 : l > 0 ? 0.5 : l > -0.35 ? -0.2 : -0.8);
+    if (id(x - 1, y + 1) < 0 || id(x, y + 1) < 0) t -= 0.8; else if (id(x + 1, y - 1) < 0 || id(x, y - 1) < 0) t += 0.8;
+    T(im, x, y, R, t); }
+  // the tufa's holes: two or three to a lump, 3 x 2 dark mouths with a lit lower-east lip, clear of the joints
+  const clear = (x, y, k) => { for (let j = -2; j <= 3; j++) for (let i = -2; i <= 4; i++) if (id(x + i, y + j) !== k) return false; return true; };
+  seeds.forEach((s, k) => { if (!s.tufa) return; let made = 0;
+    for (let q = 0; q < 30 && made < 3; q++) { const x = Math.round(s.x + (h3(k, q, 181) - 0.5) * 20), y = Math.round(s.y + (h3(q, k, 182) - 0.5) * 18); if (!clear(x, y, k)) continue;
+      glyph(im, x, y, 'abb.|bbbc|.ccc', { a: DP[1], b: DP[0], c: CR[3] }); made++; } });
+  // damp out of three joints, an algae edge
+  for (const [x, y, L] of [[30, 16, 18], [92, 50, 22], [60, 98, 14]]) { let xx = x; for (let q = 0; q < 12 && id(xx, y) >= 0; q++) xx++; if (id(xx, y) >= 0) continue;
+    for (let j = 0; j < L; j++) { if (id(xx + 1, y + j) < 0 && id(xx + 2, y + j) < 0) continue; const w = j < L - 4 ? 2 : 1, ox = xx + 1; for (let i = 0; i < w; i++) T(im, ox + i, y + j, LF, i ? 1 : 2); T(im, ox + w, y + j, GR, 1); } }
+  // cockles pressed into the mortar where the joints open wide
   const cockle = (x, y) => glyph(im, x, y, '.ab.|abbc|.cc.', { a: BN[2], b: BN[1], c: BN[0] });
-  { const cx = 40, cy = 44; bed(cx, cy - 1, 15, 12); for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 + 0.2; cockle(Math.round(cx - 2 + Math.cos(a) * 11), Math.round(cy - 2 + Math.sin(a) * 8)); } shell(im, cx, cy + 2, 6, 6, BN); }
-  { const cx = 98, cy = 98; bed(cx, cy, 12, 11); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k / 5) * Math.PI * 2, sx = Math.round(cx + Math.cos(a) * 6), sy = Math.round(cy + Math.sin(a) * 6) + 2; shell(im, sx, sy, 3, 3, BN); } glyph(im, cx - 1, cy, 'ab|bc', { a: BN[3], b: BN[2], c: BN[1] }); }
-  { for (let x = 70; x < 112; x++) T(im, x, 25 + Math.round(Math.sin(x * 0.2)), DP, 1); for (let x = 72; x < 110; x += 5) cockle(x, 21 + Math.round(Math.sin(x * 0.2))); }
+  for (let y = 2; y < S; y += 3) for (let x = 1; x < S; x += 3) { let ok = true; for (let j = -1; j <= 3 && ok; j++) for (let i = -1; i <= 4; i++) if (id(x + i, y + j) >= 0) { ok = false; break; } if (ok && h3(x, y, 191) < 0.7) cockle(x, y); }
+  // the shellwork in two hollows: a scallop ringed with cockles; a star of five small scallops round a knot of spar
+  const bed = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const e = (x / rx) ** 2 + (y / ry) ** 2; if (e <= 1) T(im, cx + x, cy + y, DP, e > 0.72 ? 0 : 1); } };
+  { const cx = 40, cy = 46; bed(cx, cy - 2, 15, 12); for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2 + 0.2; cockle(Math.round(cx - 2 + Math.cos(a) * 11), Math.round(cy - 3 + Math.sin(a) * 8)); } shell(im, cx, cy + 1, 6, 6, BN); }
+  { const cx = 98, cy = 100; bed(cx, cy, 12, 11); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k / 5) * Math.PI * 2, sx = Math.round(cx + Math.cos(a) * 6), sy = Math.round(cy + Math.sin(a) * 6) + 2; shell(im, sx, sy, 3, 3, BN); } glyph(im, cx - 1, cy, 'ab|bc', { a: BN[3], b: BN[2], c: BN[1] }); }
   return im;
 }
 
@@ -208,7 +227,7 @@ export const ITEMS = [
   { k: 'dr_damask', title: 'Plum silk damask with a gilt fillet', kind: 'wall', paint: damask },
   { k: 'dr_treillage', title: 'Treillage arcade with climbing jasmine', kind: 'wall', paint: treillage },
   { k: 'dr_railing_screen', title: 'Gilded wrought-iron railing screen before the dark garden', kind: 'wall', paint: railingScreen },
-  { k: 'dr_bossage', title: 'Bossaged basement: cushioned honey courses, deep V-joints', kind: 'wall', paint: bossage },
+  { k: 'dr_bossage', title: 'Bossaged basement: smooth grey-buff courses, deep V-joints', kind: 'wall', paint: bossage },
   { k: 'dr_trompe_arcade', title: "Trompe-l'oeil arcade painted on a garden wall, peeling", kind: 'wall', paint: trompeArcade },
   { k: 'dr_grotto', title: 'Shell-and-tufa grotto rockwork', kind: 'wall', paint: grotto },
 ];

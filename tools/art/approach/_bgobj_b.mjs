@@ -55,7 +55,7 @@ export const retainingArches = obj(420, 236, (T, W, H) => { const yb = H - 2, to
   thorn(T, 30, lft(30) + 2, { len: 16, w: 3, seed: 5, depth: 2, limbs: 3 }); thorn(T, 250, plinth - 60, { len: 10, w: 2, seed: 6, depth: 2, limbs: 2 });
   scree(T, 2, 418, yb, (x) => yb - 5 - Math.round(4 * Math.abs(Math.sin(x / 17))), { seed: 9, sz: 7 }); });
 
-// 7: the black-stone toll house of the toll terrace (its own painter), on a terrace of big blocks, the counterweighted toll bar beside it, a milestone
+// 7: the black-stone toll house of the toll terrace (its own painter), on a terrace of big blocks, the bascule toll bar standing open beside it, a gabled milestone
 export const tollHouseObj = obj(410, 260, (T, W, H) => { const yb = H - 2, ter = yb - 14, hx0 = 22, hx1 = 188, eave = ter - 112;
   cyclo(T, 4, ter, 406, yb, { sz: 30, szy: 14, seed: 81, base: 2.2 }); coping(T, 2, 408, ter - 5, 5, { R: CY, seed: 82, bw: 30 });
   tollHouse(T, hx0, hx1, ter, eave); tollBar(T, 238, ter - 5, 140); milestone(T, 398, ter - 5, 26, 18, 'IV'); });
@@ -63,5 +63,5 @@ export const tollHouseObj = obj(410, 260, (T, W, H) => { const yb = H - 2, ter =
 export const ITEMS = [
   { k: 'apb_crossbow_tower', title: 'A crossbow tower on a cyclopean base: a black gate-stone shaft with embrasures, a timber gallery with planted pavises and the windlass crossbow, a slab roof', paint: crossbowTower },
   { k: 'apb_retaining_arches', title: 'A switchback retaining wall with blind relieving arches, the road above with its parapet, a milestone, a banner pole and a stained drain spout', paint: retainingArches },
-  { k: 'apb_toll_house', title: 'The black-stone toll house on its terrace: the trilithon door, a lit window, the notice board, a bracket lantern, the counterweighted toll bar', paint: tollHouseObj },
+  { k: 'apb_toll_house', title: 'The black-stone toll house on its terrace: the trilithon door, a lit window, the notice board, a bracket lantern, the bascule toll bar standing open', paint: tollHouseObj },
 ];

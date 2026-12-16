@@ -63,7 +63,7 @@ export const ITEMS = [
       for (let s = 0; s < len; s++) {
         const k = s / len; a += (depth ? 0.05 : 0.04) + 0.015 * Math.sin(s * 0.4 + sd); if (a > -0.12) a = -0.12;
         px += Math.cos(a); py += Math.sin(a);
-        stems.push([M(px), py, -Math.cos(a), Math.sin(a), Math.max(1, Math.round(w * (1 - k * 0.7)))]);
+        stems.push([M(px), py, -Math.cos(a), Math.sin(a), depth === 0 ? (k < 0.6 ? 3 : 2) : depth === 1 ? (k < 0.7 ? 2 : 1) : 1]);   // main stems 2..3 px all their length
         if (depth < 2 && s > 6 && s % (depth ? 9 : 10) === 0) { const side = (s / 10) % 2 < 1 ? -1 : 1; grow(px, py, a + side * 0.7 - 0.25, Math.round(len * 0.45 * (0.6 + hash(s, sd, 115) * 0.5)), Math.max(1, w - 1), depth + 1, sd * 3 + s); }
         if (depth < 2 && s % 6 === 3 && s > 2) { const n = s % 12 < 6 ? 1 : -1, tx = -Math.sin(a) * n, ty = Math.cos(a) * n; bits.push([M(px + tx * 1.8), py + ty * 1.8, 3.0]); bits.push([M(px + tx * 2.8 + Math.cos(a)), py + ty * 2.8 + Math.sin(a), 4.2]); }   // thorns, raked downwind
       }

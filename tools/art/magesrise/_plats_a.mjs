@@ -82,9 +82,10 @@ ITEMS.push(mk('mrp_crystal_ledge', 'Crystal mass cleaved flat, packed prisms, gr
       for (let i = 0; i < w; i++) for (let j = 2; j < 2 + d; j++) { let tt = b + (i === w - 1 ? 1.3 : i === w - 2 ? 0.6 : i === 0 ? -1.2 : 0); if (j === 2) tt += 0.7; P(img, x + i, j, R, tt); }
       x += w; });
     // the rock: a lumpy band under the feet of the prisms; under an end it swells into a round boss against the wall (largest at the
-    // wall side, easing off along the run), under the middle a small round knob
+    // wall side, easing off along the run), under the middle a slight swell
     for (let i = 0; i < 16; i++) { const v = (i + 0.5) / 16; let add = 0;
-      if (role === 'w') add = 10 * Math.sqrt(Math.max(0, 1 - v * v)); else if (role === 'e') add = 10 * Math.sqrt(Math.max(0, 1 - (1 - v) ** 2)); else if (role === 's') add = 10 * Math.sqrt(Math.max(0, 1 - ((v - 0.5) * 2) ** 2)); else if (role === 'c') add = 4 * Math.sqrt(Math.max(0, 1 - ((v - 0.5) * 2.4) ** 2));
+      const se = (q) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(q)), 3)), 0.5);
+      if (role === 'w') add = 10 * se(v); else if (role === 'e') add = 10 * se(1 - v); else if (role === 's') add = 10 * se((v - 0.5) * 2.1); else if (role === 'c') add = 2 * se((v - 0.5) * 2);
       const bot = 15 + (i % 16 >= 6 && i % 16 <= 10 ? 1 : 0) + Math.round(add), tp = 9 + ((i + t * 5) % 7 === 0 ? -1 : (i + t * 3) % 5 === 0 ? 1 : 0);
       for (let yy = tp; yy < bot; yy++) { let tt = 1.6 + (yy === tp ? 1 : yy === tp + 1 ? 0.5 : 0) + (h3((x0 + i) >> 2, yy >> 2, 61) < 0.3 ? 0.3 : 0); if (yy === bot - 1) tt = 0.9; P(img, x0 + i, yy, PL, tt); } }
     if (role === 'w' || role === 's') for (let s = 0; s < 6; s++) { P(img, x0 + 1 - s, 8 - Math.round(s * 0.7), GV, 2.4); P(img, x0 + 2 - s, 8 - Math.round(s * 0.7), GV, 3.4); P(img, x0 + 1 - s, 9 - Math.round(s * 0.7), GV, 1.2); }

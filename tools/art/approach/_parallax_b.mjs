@@ -1,5 +1,5 @@
 // The Castle Approach parallax, part B (opaque 5..8): the gate yard's curtain with its pavise line and crossbow gallery, the Castle Gate's outer barbican, the toll terrace
-// and the road's guard line. Near layers at Straker's scale (doorways 64..72 x 40..42, pavises 46 x 26, toll bar at 36, lantern bottoms at 88+); the castle looms over each.
+// and the road's guard line. Near layers at Straker's scale (doorways 64..72 x 40..42, pavises 46 x 26, the toll bar's pivot at 58 (raised open), lantern bottoms at 88+); the castle looms over each.
 import * as P from './_parallax_kit.mjs';
 const { W, strip, clouds, mist, castle, castleLights, basalt, cyclo, coping, pole, banner, pavise, coals, pane, pn, wrapd, hash, at, lit, Dp, St, Cd, Cp, BS, CY, Ir, Bk, Wd } = P;
 
@@ -8,8 +8,11 @@ export function lwin(B, cx, y0, w = 22, h = 28, lt = false) { const x0 = Math.ro
   B.rect(x0, y0, w, h, Dp[0]); B.rect(x0 + 1, y0 + 2, w - 2, h - 2, Dp[1]); B.rect(Math.round(cx) - 1, y0, 3, h, at(CY, 2.4)); B.vline(Math.round(cx) + 1, y0, y0 + h - 1, at(CY, 3.4));
   if (lt) B.L.push((T) => { const ww = (w >> 1) - 3; for (const xx of [x0 + 1, Math.round(cx) + 2]) { T.rect(xx, y0 + 3, ww, h - 5, Wd[2]); T.rect(xx, y0 + h - 7, ww, 4, Wd[1]); T.rect(xx + 1, y0 + 4, 2, 3, Wd[3]); } }); }
 // a milestone: a round-headed post stone with the leagues to the gate cut in it (roman numerals as cut strokes), its foot at (cx, yb)
-export function milestone(B, cx, yb, h = 30, w = 18, num = 'IV') { const x0 = Math.round(cx - w / 2), hw = w / 2; for (let y = yb - h - hw; y < yb; y++) for (let x = x0; x < x0 + w; x++) { const dy = (yb - h) - y; if (dy > 0 && Math.hypot(x + 0.5 - cx, dy) > hw) continue; const u = (x - x0) / w; B.px(x, y, at(CY, 2.5 + (u > 0.72 ? 1 : u < 0.15 ? -0.8 : 0) + (dy > hw - 2 ? 1.2 : 0) + (P.vnoise(x / 3, y / 4, 5) > 0.72 ? -0.7 : 0))); }
-  let x = Math.round(cx - num.length * 2.5) + 1, y = yb - h + 2; for (const ch of num) { if (ch === 'I') { B.rect(x, y, 2, 8, Dp[0]); B.vline(x + 2, y, y + 7, at(CY, 3.6)); x += 4; } else if (ch === 'V') { for (let j = 0; j < 8; j++) { B.px(x + Math.floor(j / 2.7), y + j, Dp[0]); B.px(x + 5 - Math.floor(j / 2.7), y + j, Dp[0]); } x += 7; } else if (ch === 'X') { for (let j = 0; j < 8; j++) { B.px(x + Math.floor(j * 5 / 7), y + j, Dp[0]); B.px(x + 5 - Math.floor(j * 5 / 7), y + j, Dp[0]); } x += 7; } }
+// a MILESTONE: a squared stone shaft under a GABLED head (lit right slope, an apex stone), the numeral cut in it, on a footing
+export function milestone(B, cx, yb, h = 30, w = 18, num = 'IV') { const x0 = Math.round(cx - w / 2), hw = w / 2, gh = Math.round(hw * 0.75), ys = yb - h;
+  for (let y = ys - gh; y < yb; y++) for (let x = x0; x < x0 + w; x++) { const dy = ys - y; if (dy > 0 && Math.abs(x + 0.5 - cx) > hw * (1 - dy / (gh + 0.5))) continue; const u = (x - x0) / w;
+    let v = 2.5 + (u > 0.72 ? 1 : u < 0.15 ? -0.8 : 0); if (dy > 0) { const e = hw * (1 - dy / (gh + 0.5)) - Math.abs(x + 0.5 - cx); v = e < 1.5 ? (x + 0.5 > cx ? 4.2 : 3.2) : 2.9; } else if (dy === 0) v = 1.4; B.px(x, y, at(CY, v)); }
+  B.rect(Math.round(cx) - 1, ys - gh - 1, 3, 2, at(CY, 4));   let x = Math.round(cx - num.length * 2.5) + 1, y = yb - h + 2; for (const ch of num) { if (ch === 'I') { B.rect(x, y, 2, 8, Dp[0]); B.vline(x + 2, y, y + 7, at(CY, 3.6)); x += 4; } else if (ch === 'V') { for (let j = 0; j < 8; j++) { B.px(x + Math.floor(j / 2.7), y + j, Dp[0]); B.px(x + 5 - Math.floor(j / 2.7), y + j, Dp[0]); } x += 7; } else if (ch === 'X') { for (let j = 0; j < 8; j++) { B.px(x + Math.floor(j * 5 / 7), y + j, Dp[0]); B.px(x + 5 - Math.floor(j * 5 / 7), y + j, Dp[0]); } x += 7; } }
   B.rect(x0 - 2, yb - 3, w + 4, 3, at(CY, 2)); B.hline(x0 - 2, x0 + w + 1, yb - 3, at(CY, 3.4)); }
 // stoop steps OUTSIDE the jambs of a doorway: n steps of rise 5 on each side
 export const steps = (B, x0, x1, yb, n = 2, d = 8) => { for (let i = 0; i < n; i++) { for (const [a, b] of [[x0 - d * (n - i), x0], [x1, x1 + d * (n - i)]]) P.mono(B, a, yb - 5 * (i + 1), b, yb - 5 * i, { R: CY, t: 2.3 + i * 0.3, seed: a + i }); } };
@@ -42,11 +45,32 @@ export function tollHouse(B, hx0, hx1, ter, eave) { const mx = (hx0 + hx1) / 2, 
   const dx = hx0 + 44; P.trilithon(B, dx, f, { w: 42, h: 72, j: 9, lh: 12, th: 20, R: CY }); steps(B, dx - 30, dx + 30, f, 1, 7);
   lwin(B, hx0 + 122, f - 78, 24, 30, true); bracketLamp(B, hx1, f - 90, 1);
   const nb = hx0 + 84; B.rect(nb, ter - 60, 16, 20, at(Wd, 2)); B.hline(nb, nb + 15, ter - 60, Wd[4]); for (const [yy, ww] of [[ter - 56, 10], [ter - 52, 12], [ter - 48, 8]]) B.rect(nb + 3, yy, ww, 1, Wd[1]); B.rect(nb - 2, ter - 61, 2, 2, Ir[2]); B.rect(nb + 16, ter - 61, 2, 2, Ir[3]); }
-// the TOLL BAR: a stone post with an iron pivot, the bar (blood red and black bands) across the road at 36..40, its counterweight of stones in an iron box, a rest post
-export function tollBar(B, px, yb, len = 140) { P.mono(B, px - 6, yb - 50, px + 6, yb, { R: CY, t: 2.6, seed: 7 }); P.mono(B, px - 8, yb - 54, px + 8, yb - 50, { R: CY, t: 3, seed: 8 });
-  for (let x = px - 30; x < px + len; x++) for (let j = 0; j < 5; j++) { const band = Math.floor((x - px + 30) / 14) & 1; B.px(x, yb - 40 + j, j === 0 ? (band ? at(Cp, 3) : Ir[3]) : j === 4 ? Dp[0] : band ? at(Cp, 2 - (j === 3 ? 0.6 : 0)) : at(Ir, 1.6 - (j === 3 ? 0.5 : 0))); }
-  B.rect(px - 2, yb - 43, 4, 8, Ir[2]); B.px(px + 1, yb - 42, Ir[4]); B.rect(px - 34, yb - 48, 14, 12, Ir[1]); for (let i = 0; i < 3; i++) P.mono(B, px - 33 + i * 4, yb - 47 + (i & 1) * 2, px - 29 + i * 4, yb - 43 + (i & 1) * 2, { R: CY, t: 2.5, seed: i });
-  P.mono(B, px + len - 4, yb - 36, px + len + 4, yb, { R: CY, t: 2.6, seed: 9 }); B.rect(px + len - 6, yb - 38, 12, 3, Ir[2]); }
+// the TOLL BAR (the same design as lg_toll_bar): a bascule standing OPEN. A tarred square beam bound with iron bands, pinned in an iron fork on a cyclopean pier and
+// thrown up at 35 degrees, its short arm down over the pier's lower stage where the iron basket of stones has come to rest, the pull chain made fast on a cleat;
+// across the road the rest post stands empty, its crutch open. The beam is rasterised along its axis pixel by pixel (never a rotated bitmap).
+export function tollBar(B, px, yb, len = 140) { const A = 35 * Math.PI / 180, dx = Math.cos(A), dy = -Math.sin(A), L1 = 30, L2 = Math.min(118, len - 20), PY = yb - 57.5, PX = px + 0.5;
+  cyclo(B, px - 32, yb - 28, px - 8, yb, { sz: 12, szy: 9, seed: 37, base: 2.1, ref: yb });   // the lower stage, where the counterweight rests
+  cyclo(B, px - 9, yb - 52, px + 10, yb, { sz: 14, szy: 10, seed: 31, base: 2.3, ref: yb, mask: (x, y) => Math.abs(x + 0.5 - px) < 9.5 - (y - (yb - 52)) * 0.02 + 0 });
+  P.mono(B, px - 11, yb - 56, px + 12, yb - 52, { R: CY, t: 2.9, seed: 8 }); B.hline(px - 32, px - 9, yb - 29, at(CY, 3.6));
+  // the beam: tarred black, its top face catching the moon, iron bands, an iron shoe on the tip; thinning from 7 to 5 along the long arm
+  const th = (u) => (u < 0 ? 7 : 7 - 2 * u / L2), bands = [-26, -12, 9, 34, 60, 86, 110].filter((b) => b < L2 - 6);
+  for (let y = Math.floor(PY - L2 * 0.6) - 6; y < PY + L1 * 0.6 + 6; y++) for (let x = Math.floor(PX - L1 * dx) - 6; x < PX + L2 * dx + 6; x++) { const rx = x + 0.5 - PX, ry = y + 0.5 - PY, u = rx * dx + ry * dy, v = -rx * dy + ry * dx, t = th(u);
+    if (u < -L1 || u > L2 || Math.abs(v) > t / 2) continue; const vt = v + t / 2, top = vt < 1.2, bot = vt > t - 1.2, band = bands.some((b) => u >= b && u < b + 3);
+    let c; if (u > L2 - 4 || u < -L1 + 3 || band) c = top ? Ir[4] : bot ? Ir[1] : Ir[2]; else if (top) c = Bk[3]; else if (bot) c = Dp[0]; else c = vt < 2.4 ? Bk[2] : Bk[1];
+    B.px(x, y, c); }
+  // the fork: an iron cheek on the cap in front of the beam, the pivot pin
+  for (let y = yb - 64; y < yb - 55; y++) for (let x = px - 4; x <= px + 4; x++) { if (y < yb - 60 && Math.hypot(x + 0.5 - PX, y + 0.5 - (yb - 60)) > 4.6) continue; B.px(x, y, x === px + 4 ? Ir[4] : x === px - 4 ? Ir[1] : Ir[2]); }
+  B.px(px, yb - 59, Dp[0]); B.px(px + 1, yb - 60, Ir[4]);
+  // the counterweight: an iron basket of stones on two straps from the short arm, come down to rest on the lower stage
+  for (let k = 0; k < 6; k++) { const sx = px - 28 + k * 3.2, sy = yb - 35 + (k & 1) * 2; P.mono(B, Math.round(sx), sy, Math.round(sx) + 4, sy + 4, { R: CY, t: 2.4 + (k % 3) * 0.3, seed: k + 40 }); }
+  for (const y of [yb - 38, yb - 30]) for (let x = px - 29; x <= px - 11; x++) B.px(x, y, y === yb - 38 ? Ir[4] : Ir[2]); for (const x of [px - 29, px - 20, px - 11]) for (let y = yb - 38; y <= yb - 30; y++) B.px(x, y, x === px - 11 ? Ir[4] : Ir[2]);
+  for (const x of [px - 26, px - 14]) { const y0 = Math.round(PY + (x + 0.5 - PX) * (dy / dx) + 3.4); for (let y = y0; y < yb - 38; y++) { B.px(x, y, Ir[2]); B.px(x + 1, y, Ir[3]); } }
+  // the pull chain from the long arm, made fast on a cleat in the pier's face
+  { const cx = px + 13, y0 = Math.round(PY + (cx + 0.5 - PX) * (dy / dx) + 4); for (let y = y0; y < yb - 26; y++) B.px(cx, y, (y - y0) % 3 === 2 ? Ir[1] : Ir[3]); B.rect(cx - 3, yb - 26, 5, 2, Ir[3]); B.hline(cx - 3, cx + 1, yb - 26, Ir[4]); }
+  // the rest post across the road: a squared post on a footing stone, its iron crutch open and EMPTY
+  const rx = px + len; P.mono(B, rx - 7, yb - 5, rx + 8, yb, { R: CY, t: 2.5, seed: 9 });
+  for (let y = yb - 38; y < yb - 5; y++) for (let i = 0; i < 6; i++) B.px(rx - 3 + i, y, i === 0 ? Dp[0] : i === 5 ? at(Wd, 2.6) : i === 4 ? at(Wd, 2) : at(Bk, 2)); B.rect(rx - 3, yb - 14, 6, 2, Ir[2]);
+  B.hline(rx - 4, rx + 3, yb - 39, Ir[3]); B.hline(rx - 4, rx + 3, yb - 38, Ir[1]); for (let y = yb - 46; y < yb - 39; y++) { B.px(rx - 4, y, Ir[2]); B.px(rx + 3, y, Ir[4]); } }
 
 // 5: the gate yard's curtain: black rock-faced gate-stone below, the wall-walk's coping with a LINE OF PLANTED PAVISES along it, behind them the crossbow gallery (square
 // embrasures under a slab roof bristling with spikes), long banners on rods down the curtain, a postern of black voussoirs with its steps, the castle's towers over all
@@ -105,6 +129,6 @@ export const guardRoad = strip(184, { top: 0.5, bot: 3.9, stars: 10, starsY: 18 
 export const ITEMS = [
   { k: 'par_gate_curtain', title: 'The gate yard curtain: a line of planted red pavises on the wall-walk, the crossbow gallery behind under spikes, banners and a postern', paint: gateCurtain },
   { k: 'par_outer_barbican', title: 'The Castle Gate outer barbican: basalt-banded drum towers on cyclopean bases, the trilithon gate with its flame-horn relief, banners', paint: outerBarbican },
-  { k: 'par_toll_terrace', title: 'The toll terrace: the black-stone toll house with a lit pane, the counterweighted toll bar across the road, a milestone', paint: tollTerrace },
+  { k: 'par_toll_terrace', title: 'The toll terrace: the black-stone toll house with a lit pane, the bascule toll bar standing open at 35 degrees, a gabled milestone', paint: tollTerrace },
   { k: 'par_guard_road', title: 'The guard line: basalt sentry houses with voussoir doors and a lantern, tall banner poles, a brazier, stacked pavises', paint: guardRoad },
 ];

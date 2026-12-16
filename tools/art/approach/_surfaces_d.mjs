@@ -57,8 +57,8 @@ export const ITEMS = [
     return T.img();
   } },
 
-  // 21. a natural rock arch, its soffit cracked; out of the cracks come black thorn roots in THREE clumps, each different (four strands
-  //     braiding into one cord, three short ones twisting together and blown west, five off a long crack with a loop in the cord), every
+  // 21. a natural rock arch, its soffit cracked; out of the cracks come black thorn roots in THREE clumps, each different and each its own
+  //     drop (three strands into a short cord, two twisting together on the longest, blown west, four with a loop in the cord), every
   //     clump tapering to a single blunt tail; each strand 2 px, a dark core with its rim lit toward the moon, shadow down-left
   { k: 'ap_ceil_thorn_roots', title: 'Rock arch soffit: three clumps of black thorn roots, each tapering to one tail', kind: 'ceiling', paint() {
     const S = 128, T = new Tx(S, BAS, 2.4), F = field(241, S, 4, 2), G = field(242, S, 5, 3);
@@ -70,15 +70,15 @@ export const ITEMS = [
     const pts = [];   // [x, y, width] along every strand
     const path = (P, w0, w1) => { for (let k = 0; k + 1 < P.length; k++) { const [ax, ay] = P[k], [bx, by] = P[k + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay) * 1.5);
       for (let s = 0; s < n; s++) { const u = (k + s / n) / (P.length - 1); pts.push([ax + ((bx - ax) * s) / n, ay + ((by - ay) * s) / n, w0 + (w1 - w0) * u]); } } };
-    // A: four strands off the left crack braid into one cord, the tail hanging nearly straight
-    for (const [sx, sy, jy] of [[12, 61, 80], [17, 60, 86], [26, 62, 92], [31, 61, 98]]) path([[sx, sy], [sx + (21 - sx) * 0.6, sy + (jy - sy) * 0.5], [21 + (sx > 21 ? 0.6 : -0.6), jy]], 2.2, 2);   // each joins the cord lower down
-    path([[21, 78], [21, 92], [22, 102], [20, 112], [21, 120]], 3, 1);
-    // B: three short strands twist together and the cord is blown west
-    for (const [sx, sy] of [[57, 85], [63, 84], [70, 86]]) path([[sx, sy], [sx + (63 - sx) * 0.4 + 1, 92], [63, 99]], 2.2, 2);
-    path([[63, 99], [61, 106], [56, 112], [51, 115]], 2.4, 1);
-    // C: five strands off the long crack, two meet early; the cord loops once before its tail
-    for (const [sx, sy, mx] of [[90, 60, 98], [95, 59, 98], [104, 61, 104], [114, 58, 108], [120, 60, 110]]) path([[sx, sy], [mx, 71], [104, 82]], 2.2, 2);   // two meet early, then all
-    path([[104, 82], [106, 92], [112, 98], [114, 104], [109, 108], [104, 104], [104, 112], [102, 121]], 3, 1);
+    // A: three strands off the left crack join the cord at their own heights; a short drop, its tail ending at 102
+    for (const [sx, sy, jy] of [[14, 61, 72], [19, 60, 78], [28, 62, 86]]) path([[sx, sy], [sx + (21 - sx) * 0.6, sy + (jy - sy) * 0.5], [21 + (sx > 21 ? 0.6 : -0.6), jy]], 2.2, 2);
+    path([[21, 70], [21, 84], [22, 94], [20, 102]], 3, 1);
+    // B: two strands off the middle crack twist together, the cord blown west, the longest drop, its tail ending at 122
+    for (const [sx, sy] of [[60, 85], [68, 86]]) path([[sx, sy], [sx + (63 - sx) * 0.4 + 1, 92], [63, 98]], 2.2, 2);
+    path([[63, 98], [62, 106], [58, 113], [52, 118], [49, 122]], 2.6, 1);
+    // C: four strands off the long crack, two meeting early; the cord loops once, its tail ending at 112
+    for (const [sx, sy, mx] of [[92, 60, 98], [97, 59, 98], [110, 58, 106], [118, 60, 108]]) path([[sx, sy], [mx, 70], [104, 80]], 2.2, 2);
+    path([[104, 80], [106, 88], [111, 93], [112, 99], [108, 102], [104, 99], [104, 106], [103, 112]], 3, 1);
     const seen = new Set(); for (const [x, y, w] of pts) { const X = Math.round(x), Y = Math.round(y); for (let q = 0; q < Math.round(w); q++) { const kk = (X + q) + ',' + Y; if (!seen.has(kk)) { seen.add(kk); T.add(X + q - 2, Y + 2, -0.6); } } }
     for (const [x, y, w] of pts) { const X = Math.round(x), Y = Math.round(y); if (Math.round(w) >= 2) T.set(X + 1, Y, THORN, 4.6); if (Math.round(w) >= 3) T.set(X - 1, Y, THORN, 2.4); }   // the rims, then the cores
     for (const [x, y, w] of pts) T.set(Math.round(x), Math.round(y), THORN, Math.round(w) >= 2 ? 1.3 : 3.0);

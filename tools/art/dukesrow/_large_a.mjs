@@ -21,7 +21,7 @@
 //  _large_c lg_gardener_barrow ~120x68  a gardener's barrow of yew clippings (oak tray, iron-tyred spoked wheel, legs, handles) with the Duke's
 //                                       great gilt topiary shears across the load, a stone garden roller in its iron yoke, a birch besom leant
 // Extras (scenery format, 8..96 x 8..130): _extras_a decals 10, _extras_b trims 6, _extras_c columns 5 and lights 2 (rosters in those files).
-import { mk, lg, Img, Shape, H, cl, idx, lerp, cylTone, LS, CR, GD, GILT, GLINT, BOLE, IR, ST, LIV, PL, GV, LF, GR, BK, WD, FS, HL, DP, BZ, VG, GG, MO, DT, BN, SH,
+import { mk, lg, Img, Shape, H, cl, idx, lerp, cylTone, LS, CR, LM, GD, GILT, GLINT, BOLE, IR, ST, LIV, PL, GV, LF, GR, BK, WD, FS, HL, DP, BZ, VG, GG, MO, DT, BN, SH,
   YEW, BOX, LEAD, hl, vl, rc, over, line, blk, lathe, mould, vermic, rustic, ashlar, chips, mossAt, giltStroke, scrollPts, spiral, curlEnd, cscroll, topiary, cuts, caisse, coachLamp, timber, rod, RU, render, trail, bossage, shell } from './_large_kit.mjs';
 
 // ---------------------------------------------------------------- the topiary hound
@@ -32,31 +32,38 @@ function pedestal(img, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2)
   mould(img, x0, yb - base, w, 'tFFFf'.slice(0, base), LS, b); mould(img, x0 + 1, yb - base - 1, w - 2, 'T', LS, b);
   // the die
   for (let j = 0; j < dieH; j++) for (let i = 0; i < dw; i++) img.px(dx + i, yb - base - 1 - dieH + j, idx(LS, b + (i === dw - 1 ? 1 : i === 0 ? -1 : 0) + (j === dieH - 1 ? -1 : 0)));
-  if (o.panel !== false) { const px = dx + 3, pw = dw - 6, py = yb - base - dieH + 2, ph = dieH - 5; vermic(img, px, py, pw, ph, LS, b - 1, seed, { m: 1, sc: 4.2 });
-    hl(img, px, py - 1, pw, idx(LS, b - 2)); vl(img, px - 1, py - 1, ph + 1, idx(LS, b - 2)); hl(img, px - 1, py + ph, pw + 1, idx(LS, b + 1)); vl(img, px + pw, py, ph, idx(LS, b + 1)); }
+  if (o.panel !== false) { const px = dx + 3, pw = dw - 6, py = yb - base - dieH + 2, ph = dieH - 5; // a raised field on a sunk ground: the field's bevels take the light on the top and east, the sunk ground's edges the shade
+    rc(img, px, py, pw, ph, idx(LS, b - 1));
+    hl(img, px, py - 1, pw, idx(LS, b - 2)); vl(img, px - 1, py - 1, ph + 1, idx(LS, b - 2)); hl(img, px - 1, py + ph, pw + 1, idx(LS, b + 1)); vl(img, px + pw, py, ph, idx(LS, b + 1));
+    const fx = px + 3, fy = py + 3, fw = pw - 6, fh = ph - 6; rc(img, fx, fy, fw, fh, idx(LS, b));
+    hl(img, fx, fy, fw, idx(LS, b + 1)); vl(img, fx + fw - 1, fy, fh, idx(LS, b + 1)); hl(img, fx, fy + fh - 1, fw, idx(LS, b - 1)); vl(img, fx, fy + 1, fh - 1, idx(LS, b - 1));
+    // a lichen bloom in the lower field (the rain's side) and a chip off the field's arris
+    for (const [i, j, w2] of [[4, fh - 3, 3], [6, fh - 4, 2], [fw - 9, fh - 2, 2]]) hl(img, fx + i, fy + j, w2, LM[2]);
+    hl(img, fx + fw - 5, fy, 2, idx(LS, b - 1)); }
   // the cornice: fillet, gilt fillet, cyma, corona, the drip underneath
   const cy = yb - base - 1 - dieH - cap; mould(img, x0 - 1, cy, w + 2, 'TFFd', LS, b); mould(img, x0, cy + 4, w, 'G', LS, b); mould(img, x0 + 1, cy + 5, w - 2, 'k', LS, b);
   return cy; }
 
 const hound = () => mk(80, 96, (img) => { const F = 95, cx = 38;
   const top = pedestal(img, cx, F, 46, 32, { seed: 4 });
-  // weather on the pedestal: two rain streaks from the cornice drip, moss in the cornice's lee, chips at the base
-  for (const [x, l] of [[cx - 14, 8], [cx + 8, 5]]) for (let j = 0; j < l; j++) { over(img, x, top + 7 + j, idx(LS, 3)); if (j < l - 2) over(img, x + 1, top + 7 + j, idx(LS, 3)); }
+  // weather on the pedestal: moss in the cornice's lee, chips at the base
   mossAt(img, cx - 23, top, 6); chips(img, [[cx - 20, F - 3, 3], [cx + 15, F - 2]], LS, 4);
-  // the hound, a seated talbot clipped in yew, facing the moon: haunch, body and neck, forelegs, head, drop ear, tail curled at the foot
+  // the hound, a seated talbot clipped in yew, facing the light: haunch, deep chest and short neck, forelegs, domed head with a
+  // square muzzle and hanging flews, the long drop ear (the hound's mark), tail curled at the foot
   const yT = top, s = new Shape(80, 96);
   s.ell(cx - 8, yT - 12, 12, 12, 1); s.rect(cx - 19, yT - 6, 22, 6, 1);
-  s.poly([[cx - 14, yT - 17], [cx - 2, yT - 33], [cx + 2, yT - 42], [cx + 6, yT - 46], [cx + 12, yT - 41], [cx + 14, yT - 31], [cx + 13, yT - 20], [cx + 2, yT - 12], [cx - 10, yT - 9]], 2);
+  s.poly([[cx - 15, yT - 17], [cx - 7, yT - 29], [cx - 1, yT - 36], [cx + 4, yT - 41], [cx + 11, yT - 40], [cx + 16, yT - 32], [cx + 16, yT - 21], [cx + 4, yT - 12], [cx - 10, yT - 9]], 2);
   s.rect(cx + 4, yT - 22, 10, 22, 3); s.rect(cx + 3, yT - 3, 13, 3, 3);
-  s.poly([[cx + 2, yT - 46], [cx + 5, yT - 51], [cx + 10, yT - 52], [cx + 14, yT - 49], [cx + 16, yT - 48], [cx + 22, yT - 47], [cx + 23, yT - 43], [cx + 22, yT - 39], [cx + 15, yT - 39], [cx + 9, yT - 41], [cx + 4, yT - 43]], 4);
-  s.poly([[cx + 4, yT - 49], [cx + 10, yT - 49], [cx + 10, yT - 41], [cx + 7, yT - 37], [cx + 4, yT - 40]], 5);
+  s.poly([[cx + 2, yT - 42], [cx + 3, yT - 48], [cx + 7, yT - 51], [cx + 12, yT - 51], [cx + 15, yT - 48], [cx + 21, yT - 47], [cx + 23, yT - 45], [cx + 23, yT - 40], [cx + 21, yT - 37], [cx + 17, yT - 36], [cx + 13, yT - 38], [cx + 6, yT - 37]], 4);
+  s.poly([[cx + 3, yT - 49], [cx + 8, yT - 50], [cx + 10, yT - 46], [cx + 10, yT - 37], [cx + 8, yT - 32], [cx + 5, yT - 31], [cx + 2, yT - 34], [cx + 2, yT - 43]], 5);
   s.poly([[cx - 21, yT - 3], [cx - 22, yT - 9], [cx - 19, yT - 11], [cx - 18, yT - 6], [cx - 12, yT - 3], [cx - 12, yT]], 6);
-  topiary(img, s, { 6: { rad: 2 }, 2: { rad: 4 }, 1: { rad: 5 }, 3: { rad: 3, facets: 4 }, 4: { rad: 3 }, 5: { rad: 2, cap: 3 } }, YEW,
-    { seed: 5, sprigs: [[cx - 3, yT - 34, -0.5, -1, 4], [cx + 14, yT - 25, 1, -0.4, 3]] });
-  // the parting of the forelegs, the eye and the mouth: the deepest cuts of the shears
+  topiary(img, s, { 6: { rad: 2 }, 2: { rad: 5 }, 1: { rad: 5 }, 3: { rad: 3, facets: 4 }, 4: { rad: 3 }, 5: { rad: 2, cap: 3, lift: -0.15 } }, YEW,
+    { seed: 5, sprigs: [[cx - 6, yT - 30, -0.6, -1, 4], [cx + 16, yT - 26, 1, -0.3, 3]] });
+  // the parting of the forelegs, the ear's hem, the eye, the nose and the mouth: the deepest cuts of the shears
   for (let j = yT - 19; j < yT - 3; j++) img.px(cx + 9, j, YEW[1]);
-  img.px(cx + 15, yT - 46, YEW[0]); img.px(cx + 16, yT - 46, YEW[1]); hl(img, cx + 17, yT - 41, 5, YEW[1]);
-  cuts(img, [[cx + 7, yT - 44], [cx + 19, yT - 47], [cx - 12, yT - 22]]);
+  for (let j = yT - 46; j < yT - 33; j++) over(img, cx + 11, j, YEW[1]);
+  img.px(cx + 13, yT - 46, YEW[0]); img.px(cx + 14, yT - 46, YEW[1]); rc(img, cx + 22, yT - 46, 2, 2, YEW[0]); hl(img, cx + 16, yT - 40, 6, YEW[1]);
+  cuts(img, [[cx + 6, yT - 50], [cx + 20, yT - 48], [cx - 12, yT - 22]]);
 });
 
 // ---------------------------------------------------------------- the sedan chair
