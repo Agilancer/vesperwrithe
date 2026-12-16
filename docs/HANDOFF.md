@@ -20,6 +20,44 @@ order:
   woods_3's moon through the canopy, woods_7's gibbet reading as a T, s5/s6 dithering); after a warp the lazy tileset
   can show blank ground for a frame; the setts' kerb is square at slopes; the crypt's backS wraps at x 128; an oak fork
   crosses woods_lookout's moon.
+- **The Gallowswood's leftovers** (the pass after, from main c23ecaa). woods_0's fence is laid piece by piece along the
+  ground (`fencePiece`/`fenceSet` in woods_props.mjs, `k.fence(x0, x1)` in src/woods.js), the gate hung in its line.
+  Every bough meets its trunk: a node and a collar under the limb (`F.bjX`/`bjE`/`bjW`... in woods_trees.mjs trunkSet,
+  placed by build() on the `over` layer), and the bole and what stands in front of it on the back layer drawn again
+  over the bough's root (`r.reback`, src/world.js), so the limb comes out of the bole's side; `r.bj` joins the bough's
+  autotile at the bole. Trees with a bare stretch of pole get side limbs (`lb`); the near boles have limbs high up.
+  Every crown stands on its own trunk (woods_lookout had two floating). The set pieces #247 left untouched are painted
+  again with new materials in woods_kit.mjs (`fbm`, `moonOn`, `domeN`, `stoneAt`: weathered stone; `slab`) and
+  woods_props.mjs (`sods`: turf in courses for the clamp and the burners' hut; `logFace`/`logStack`: sawn ends for the
+  cordwood and the camp's woodpile block, now `woodpile()` there; `billet`; `smoke`, billowed and laid after the
+  outline, two or three flat values). The dead willow's withies hang from its limbs. woods_3's canopy closes over the
+  moon. `prefetchRoom()` (src/world.js) starts loading a warp's destination when the warp begins (a kit room's pieces
+  too), so the ground is never bare on arrival. After the critics' first round: a limb grown out of a bole is deep at
+  its root and thins a pixel a tile toward its tip (`grownSet` in woods_ground.mjs: `ptE`/`ptW` by depth, free ends
+  `peE`/`peW`; `r.bk` in src/woods.js names the frame per cell, world.js's bough autotile reads it first), the joint a
+  swelling, no band across the bole. Nothing unlit is warm: the stooks (three, `stook0..2`), the scarecrow, the bender,
+  the hides are in `PACK.dun`; warm() on the lean-to only faces the fire, the lodge's window light stops at its sill.
+  The woodpile block's top is whole (`logStack` fills each row to the stake). woods_sett has a back picture under the
+  masonry (`settback` in woods.mjs: the dug face rounding the chamber, two runs, the bedding; hung at 10*TILE+1, as
+  world.js lays no two furnishings on one line over one another) and its roots are repainted (`rootHang`).
+  woods_lookout looks down on crowns (`cnc`/`cnd`), not one blob tiled. Birch marks fall at rows of no rhythm
+  (`birchMark` in woods_kit.mjs, used by the trunks, the far boles and the sky's birches). The toll bar turns on a pin,
+  the lamp crooks are oak posts lit only toward their lanterns (`crook(side)`, `crookW` the mirror for woods_rest), the
+  waystone's carving a worn cup-and-ring (no sign). After the critics' second round (applied, not reviewed again, on
+  the owner's order): a bough's joint stands on the bole as a convex swelling whose two sides differ (`joint()` in
+  woods_trees.mjs, nothing above the limb's top); the hanging tree's limbs grow thick from the bole to tops on its walk
+  lines (`hangTree`, woods_6's `k.perch`: collision with no art of its own); no dither anywhere in the woods' skies,
+  mists, fogs, smoke, the city's glow, the moon's veil, the clamp's ash or the fire glow (flat steps and level wisps);
+  the light shafts are flat wedges, not lines; the sett's back is a step lighter and its runs are holes with the
+  chamber's light on their far wall and a spoil lip; the hollow's hanging roots taper and wander; the woodpiles sit
+  in their saddles, a dark behind them, dun end grain, a split half against the stake (`logStack`); the lodge's antlers
+  are one rack on a frontlet, its moss gathered under the eaves; the stooks are pale dun with the ears in tufts; the
+  bender's hides are lapped panels; the cross's shaft cracked, not ticked; the clamp's smoke cool stone grey. Still
+  as they were: the oakwood litter, the bough middles' 16 px rhythm, one fill tiled alone, the pine's lit half, sparse
+  leaves, woods_6's moon crossed by far branches, the setts' kerb at slopes, the crypt's backS wrap, a tkM stub cut
+  flat where `r.reback` clips it (only seen at 2x: widening the clip would pull near pieces in front of boughs), boughs
+  that pass in front of a further trunk (by layout), the sett's ruled cave edges (eE/eW/eS) with no overhang. No third
+  critics' round was run on these.
 - **Bellmourn** (both critics APPROVED in round 3; the art director's one condition, no pool under the floor line, applied). New `tools/art/bm_mat.mjs`, the town's materials, on only while `paintTown` runs
   (`MODE.town`, so the props other areas borrow are untouched): modelled coursed and dressed stone (clustered steps,
   fresh blocks, worn corners, spalls; each stone's middle and colour kept in `MODE.cen`, so lamps light whole stones
