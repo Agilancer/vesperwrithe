@@ -65,30 +65,31 @@ export const cogBow = () => mk(300, 300, (T) => { const yb = 299, yW = 278, tide
   const S = (u, v) => [ox + u * ca - v * sa, oy - u * sa - v * ca], U = (x, y) => [(x - ox) * ca + (oy - y) * sa, -(x - ox) * sa + (oy - y) * ca];
   const sheer = (u) => 118 + 34 * (u / 252) ** 2, bot = (u) => u < 196 ? 0 : (u - 196) * 2.9;
   // the mast stump (behind the forecastle, in front of nothing) and its trailing shroud
-  { const [mx0, my0] = S(70, sheer(70) - 6), [mx1, my1] = S(56, sheer(70) + 70); K.spar(T, mx0, my0, mx1, my1, 14, 11, { R: Rb, b: 1 }); for (let i = 0; i < 10; i++) { const h = [0, 3, 1, 5, 2, 6, 3, 1, 4, 0][i]; for (let j = 0; j < h; j++) T.px(Math.round(mx1) - 5 + i, Math.round(my1) - j, at(Rb, 1 + (i > 6 ? 1 : 0))); } K.rope(T, mx1 + 2, my1 + 8, mx1 + 46, my1 + 70, 8, { b: 2 }); }
+  { const [mx0, my0] = S(96, sheer(96) - 6), [mx1, my1] = S(96, sheer(96) + 40); K.spar(T, mx0, my0, mx1, my1, 14, 12, { R: Bk, b: 2 }); for (let i = 0; i < 10; i++) { const h = [0, 3, 1, 5, 2, 6, 3, 1, 4, 0][i]; for (let j = 0; j < h; j++) T.px(Math.round(mx1) - 5 + i, Math.round(my1) - j, at(Wd, 1.4 + (i > 6 ? 1 : 0))); } K.rope(T, mx1 + 2, my1 + 6, mx1 + 52, my1 + 52, 10, { b: 2 }); }
   // the hull: strakes, laps, roves, bleached above the tide, wet tar below; the stove-in hole with frames inside
   for (let y = 0; y < 300; y++) for (let x = 0; x < 300; x++) { const [u, v] = U(x + 0.5, y + 0.5); if (u < -40 || u > 252) continue; const s0 = sheer(u), b0 = bot(u); if (v < b0 || v > s0) continue;
-    const t = (s0 - v) / (s0 - b0), k = Math.floor(t * N), f = t * N - k, wet = y > tide, hole = u > 104 && u < 150 && k >= 3 && k <= 6 && !(k === 3 && u > 140) && !(k === 6 && u < 112);
+    const t = (s0 - v) / (s0 - b0), k = Math.floor(t * N), f = t * N - k, wet = y > tide, hole = u > 122 && u < 164 && k >= 4 && k <= 7 && !(k === 4 && u > 154) && !(k === 7 && u < 130);
     if (hole) { const fr = ((Math.round(u) % 14) + 14) % 14; T.px(x, y, fr < 4 ? at(Wd, 1.2 + (fr === 3 ? 0.8 : 0)) : at(Dp, 0.5 + (fr === 4 ? -0.5 : 0))); continue; }
-    let tn = (wet ? 1.6 : 1.1) + (hash(Math.floor((u + k * 29) / 70), k, 4) > 0.7 ? 0.3 : 0) + (!wet && K.vnoise(u / 30, k, 6) > 0.7 ? -0.4 : 0); if (f > 0.84) tn += wet ? 1.1 : 1.3; else if (f < 0.16) tn = wet ? 0.2 : 0; let c = at(wet ? Bk : Rb, tn);
+    let tn = (wet ? 1.5 : 2.1) + (hash(Math.floor((u + k * 29) / 70), k, 4) > 0.7 ? 0.3 : 0); if (f > 0.84) tn += wet ? 1.1 : 1.4; else if (f < 0.16) tn = wet ? 0.2 : 0.5; let c = at(Bk, tn); if (!wet && f >= 0.16 && f <= 0.84 && K.vnoise(u / 26, k * 1.7, 6) > 0.7) c = at(Wd, tn - 0.6);
     if (f > 0.45 && f < 0.6 && ((Math.round(u) + k * 6) % 16) === 0) c = Ir[2]; T.px(x, y, c); }
   // the hole's ragged edge: broken plank ends sticking out
-  for (const [u, v] of [[106, 0], [126, 0], [146, 0]]) { const s0 = sheer(u), t0 = (3 / N), vv = s0 - t0 * s0, [x, y] = S(u, vv); T.rect(Math.round(x) - 1, Math.round(y), 3, 2, Rb[1]); }
+  for (const u of [126, 142, 158]) { const s0 = sheer(u), vv = s0 - (4 / N) * (s0 - bot(u)), [x, y] = S(u, vv); T.rect(Math.round(x) - 1, Math.round(y), 3, 2, Bk[3]); }
   // sheer strake / gunwale and the through-beams' ends
-  for (let u = -40; u < 252; u += 0.5) { const [x, y] = S(u, sheer(u)); for (let j = 0; j < 4; j++) T.px(x, y + j - 1, y + j - 1 > tide ? at(Bk, j === 0 ? 2.6 : 1.8) : at(Rb, j === 0 ? 2.6 : j === 3 ? 0.4 : 1.5)); }
-  for (const u of [20, 62, 104, 158, 200]) { const [x, y] = S(u, sheer(u) - 26); for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const xx = Math.round(x) + i, yy = Math.round(y) + j; T.px(xx, yy, at(yy > tide ? Bk : Rb, (yy > tide ? 2.2 : 1.6) + (i >= 4 || j <= -4 ? 1.2 : 0) + (i === 5 && j === -5 ? 0.6 : 0))); } for (let i = -5; i <= 6; i++) T.px(Math.round(x) + i - 1, Math.round(y) + 6, Bk[0]); for (let j = -4; j <= 6; j++) T.px(Math.round(x) - 6, Math.round(y) + j, Bk[0]); for (let r = 0; r < 4; r++) for (let q = 0; q < 4 - r; q++) T.px(Math.round(x) - 2 + r + q, Math.round(y) - 2 + r, (r + q) & 1 ? Rb[0] : Bk[1]); }
+  for (let u = -40; u < 252; u += 0.5) { const [x, y] = S(u, sheer(u)); for (let j = 0; j < 4; j++) T.px(x, y + j - 1, at(y + j - 1 > tide ? Bk : Wd, j === 0 ? 2.8 : j === 3 ? 0.6 : 1.6)); }
+  for (const u of [62, 104, 176, 214]) { const [x, y] = S(u, sheer(u) - 26), X = Math.round(x), Y = Math.round(y); for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const w = Y + j > tide, ring = Math.max(Math.abs(i), Math.abs(j)) === 2; T.px(X + i, Y + j, at(w ? Bk : Wd, (w ? 2.2 : 1.4) + (i >= 4 || j <= -4 ? 1.1 : 0) + (ring ? -0.7 : 0))); }
+    for (let i = -6; i <= 5; i++) T.px(X + i, Y + 6, Bk[0]); for (let j = -4; j <= 6; j++) T.px(X - 6, Y + j, Bk[0]); }
   // the stem: straight and raked, standing up past the castle to its head
-  { const [x0, y0] = S(196, -10), [x1, y1] = S(196 + 196 / 2.9 * 0.95 + 18, 196 * 0.95 + 52); K.spar(T, x0, y0, x1, y1, 10, 9, { R: Rb, b: 1.2 }); }
+  { const [x0, y0] = S(196, -10), [x1, y1] = S(196 + 196 / 2.9 * 0.95 + 18, 196 * 0.95 + 52); K.spar(T, x0, y0, x1, y1, 10, 9, { R: Wd, b: 1.4 }); }
   // the forecastle: deck beams out past the stem, a boarded front, the battlemented rail (merlons and crenels), a cleat of beam ends below
   { const u0 = 164, u1 = 270, vb = (u) => sheer(Math.min(u, 252)) - 2, H = 30;
     for (let y = 0; y < 300; y++) for (let x = 0; x < 300; x++) { const [u, v] = U(x + 0.5, y + 0.5); if (u < u0 || u > u1) continue; const base = vb(u), h = v - base; if (h < 0 || h > H + 8) continue;
-      const m = ((Math.floor((u - u0) / 9)) & 1) === 0; if (h > H && !m) continue; let c; if (h < 5) c = at(Wd, 1.5 + (h > 3.5 ? 1 : h < 1 ? -0.8 : 0)); else { const bd = ((Math.round(u - u0) % 7) + 7) % 7; c = at(Rb, 1.1 + (bd === 0 ? -1 : bd === 6 ? 0.7 : 0) + (h > H - 2 && h <= H ? 0.8 : 0) + (h > H + 6 ? 1.2 : 0)); }
-      if (u > u1 - 3) c = at(Rb, 2.4); T.px(x, y, c); }
+      const m = ((Math.floor((u - u0) / 9)) & 1) === 0; if (h > H && !m) continue; let c; if (h < 5) c = at(Bk, 2.2 + (h > 3.5 ? 1 : h < 1 ? -0.8 : 0)); else { const bd = ((Math.round(u - u0) % 7) + 7) % 7; c = at(Wd, 1.3 + (bd === 0 ? -1 : bd === 6 ? 0.7 : 0) + (h > H - 2 && h <= H ? 0.8 : 0) + (h > H + 6 ? 1.2 : 0)); }
+      if (u > u1 - 3) c = at(Wd, 2.4); T.px(x, y, c); }
     for (const u of [178, 214, 250]) { const [x, y] = S(u, vb(u) - 3); for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) T.px(Math.round(x) + i, Math.round(y) + j, at(Wd, 1.4 + (i === 3 || j === -3 ? 1 : 0))); } }
   // the level tide band: barnacles and weed across the tilted planking
   K.barnacles(T, 0, 300, tide + 1, tide + 22, { seed: 5, dens: 0.55 }); K.weed(T, 0, 300, tide + 1, 9, { seed: 3, dens: 0.6 });
   // silt heaped round her and the water in front
-  for (let x = 0; x < 300; x++) { const q = x / 299, top = 252 - Math.round(14 * Math.sin(q * Math.PI * 0.8 + 0.3) * (0.8 + 0.2 * pn(x, 32, 7))); for (let y = top; y < yW; y++) { const d = y - top; T.px(x, y, d === 0 ? Cd[2] : d === 1 ? Dt[2] : d < 5 ? Dt[1] : K.vnoise(x / 14, y / 5, 9) > 0.64 ? Ea[2] : Dt[0]); } }
+  for (let x = 0; x < 300; x++) { const q = x / 299, top = 254 - Math.round(10 * Math.sin(q * Math.PI * 0.8 + 0.3) * (0.8 + 0.2 * pn(x, 32, 7)) + 80 * Math.max(0, 1 - x / 124) ** 1.3); for (let y = top; y < yW; y++) { const d = y - top; T.px(x, y, d === 0 ? Cd[2] : d === 1 ? Dt[2] : d < 5 ? Dt[1] : K.vnoise(x / 14, y / 5, 9) > 0.64 ? Ea[2] : Dt[0]); } }
   for (const [bx, by] of [[34, 252], [210, 247], [262, 252]]) { T.hline(bx, bx + 3, by, Bn[1]); T.px(bx + 1, by - 1, Bn[2]); }
   K.water(T, 0, 300, yW, yb + 1, { seed: 8, moonX: 240 }); K.reflect(T, 0, 300, yW, yb + 1 - yW, { seed: 6 }); });
 
