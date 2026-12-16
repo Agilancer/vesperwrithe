@@ -48,14 +48,14 @@ export function rim(T, x0, y0, x1, y1, o = {}) { const top = o.top ?? St[4], rt 
 // o.period: lay the columns on a ring of that width (parallax); o.t shifts the whole value (depth); o.R the ramp (BS).
 export function basalt(T, x0, y0, x1, yb, o = {}) { const sd = o.seed ?? 1, R = o.R ?? BS, t0 = 3 + (o.t ?? 0), wmin = o.wmin ?? 10, wmax = o.wmax ?? 18, lean = o.lean, top = o.top;
   const cols = []; let x = o.period ? 0 : x0 - 40; const xend = o.period ? o.period : x1 + 40; let i = 0;
-  while (x < xend) { let w = wmin + Math.floor(hash(i, 1, sd) * (wmax - wmin + 1)); if (o.period && xend - (x + w) < wmin) w = xend - x; cols.push({ x, w, i, lf: Math.max(2, Math.round(w * (0.18 + hash(i, 2, sd) * 0.22))), rf: Math.max(2, Math.round(w * (0.16 + hash(i, 3, sd) * 0.2))), tv: (hash(i, 4, sd) - 0.5) * 0.9, arris: hash(i, 5, sd) > 0.45 }); x += w; i++; }
+  while (x < xend) { let w = wmin + Math.floor(hash(i, 1, sd) * (wmax - wmin + 1)); if (o.period && xend - (x + w) < wmin) w = xend - x; cols.push({ x, w, i, rec: hash(i, 6, sd) > 0.78, lf: Math.max(2, Math.round(w * (0.18 + hash(i, 2, sd) * 0.22))), rf: Math.max(2, Math.round(w * (0.16 + hash(i, 3, sd) * 0.2))), tv: (hash(i, 4, sd) - 0.5) * 0.9, arris: hash(i, 5, sd) > 0.45 }); x += w; i++; }
   const find = (s) => { if (o.period) s = ((s % o.period) + o.period) % o.period; let lo = 0, hi = cols.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cols[m].x <= s) lo = m; else hi = m - 1; } return cols[lo]; };
   const jointsOf = (c) => { if (c.J) return c.J; const J = []; let y = yb - (6 + Math.floor(hash(c.i, 9, sd) * 30)); let k = 0; while (y > y0 - 60) { J.push(y); y -= (o.jmin ?? 14) + Math.floor(hash(c.i, 10 + k, sd) * ((o.jmax ?? 42) - (o.jmin ?? 14))); k++; } return (c.J = J); };
   for (let y = y0; y < yb; y++) for (let x = x0; x < x1; x++) { const s = x - (lean ? lean(x, y) : 0), c = find(Math.floor(s)), lx = Math.floor(s) - c.x - (o.period ? 0 : 0); const lxx = ((lx % (o.period || 1e9)) + (o.period || 1e9)) % (o.period || 1e9);
     const tp = top ? top(c.i, x) : y0; if (y < tp) continue; const J = jointsOf(c); let jt = 0, jd = 99;
-    const dip = lxx > c.w * 0.3 && lxx < c.w * 0.7 ? 1 : 0; for (const jy of J) { const dy = y - (jy + dip); if (dy >= -2 && dy <= 2 && Math.abs(dy) < Math.abs(jd)) jd = dy; }
-    let v = t0 + c.tv; if (lxx === 0) { T.px(x, y, R[0]); continue; }
-    if (lxx < c.lf) v -= 1; else if (lxx >= c.w - c.rf) v += 1; if (c.arris && lxx === c.w - c.rf) v += 1;
+    const dip = lxx > c.w * 0.3 && lxx < c.w * 0.7 ? 1 : 0; let seg = 0; for (const jy of J) { const dy = y - (jy + dip); if (dy >= -2 && dy <= 2 && Math.abs(dy) < Math.abs(jd)) jd = dy; if (y < jy + dip) seg++; }
+    let v = t0 + c.tv - (c.rec ? 0.9 : 0) + (hash(c.i, seg, sd + 8) - 0.5) * 0.9; if (lxx === 0 || (c.rec && lxx === 1)) { T.px(x, y, R[0]); continue; }
+    if (lxx < c.lf) v -= 1.25; else if (lxx >= c.w - c.rf) v += 1.1; if (c.arris && lxx === c.w - c.rf) v += 1.1; if (lxx === c.lf) v -= 0.4;
     if (jd === 0) { T.px(x, y, R[0]); continue; } if (jd === 1) v += 1.2; else if (jd === -1) v -= 0.8;
     if (y - tp < 2) v = lxx >= c.w - c.rf ? t0 + 3 : t0 + 2; if (y === tp && (lxx === 1)) continue;
     // a chipped corner: the top right of some segments lost a triangle (a darker hollow)
@@ -82,23 +82,25 @@ export function cyclo(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? CY, sd = o.s
 
 // ---- BLACK ROCK-FACED GATE-STONE -------------------------------------------------------------------------------------------------------------------------------------
 // courses of unequal height (16..24) of black basalt blocks, each with a 2 px tooled margin round a rough projecting boss (lit top right, shadow under), uneven joints
-export function rockface(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, ref = o.ref ?? y1, R = o.R ?? BS, t0 = o.t ?? 2.6; let yy = ref, row = 0; const rows = [];
-  while (yy > y0 - 30) { const ch = (o.ch ?? 18) + Math.floor(hash(row, 1, sd) * 7) - 2; rows.push([yy - ch, yy, row]); yy -= ch; row++; }
-  for (const [ra, rb, r] of rows) { let xx = x0 - Math.floor(hash(r, 2, sd) * 30), k = 0; while (xx < x1) { const bw = (o.bw ?? 34) + Math.floor(hash(r, k + 3, sd) * 18) - 8, bx0 = xx, bx1 = xx + bw, tv = (hash(r, k + 40, sd) - 0.5) * 0.8;
+export function rockface(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, ref = o.ref ?? y1, R = o.R ?? BS, t0 = o.t ?? 2.4; let yy = ref, row = 0; const rows = [];
+  while (yy > y0 - 40) { const ch = (o.ch ?? 22) + Math.floor(hash(row, 1, sd) * 9) - 4; rows.push([yy - ch, yy, row]); yy -= ch; row++; }
+  for (const [ra, rb, r] of rows) { let xx = x0 - Math.floor(hash(r, 2, sd) * 30), k = 0; while (xx < x1) { const bw = (o.bw ?? 40) + Math.floor(hash(r, k + 3, sd) * 26) - 12, bx0 = xx, bx1 = xx + bw, tv = (hash(r, k + 40, sd) - 0.5) * 0.9, bh = rb - ra, m = o.m ?? 3;
       for (let y = Math.max(ra, y0); y < Math.min(rb, y1); y++) for (let x = Math.max(bx0, x0); x < Math.min(bx1, x1); x++) { if (o.mask && !o.mask(x, y)) continue; const lx = x - bx0, ly = y - ra; let v;
-        if (lx === 0 || ly === 0) v = -9; else if (ly <= 2 || lx <= 2 || lx >= bw - 2 || ly >= rb - ra - 2) v = t0 + 0.6 + tv + (ly <= 2 ? 0.6 : 0);   // the tooled margin
-        else { const n = vnoise(x / 5, y / 4, sd + r), up = ly <= 4, rt = lx >= bw - 5; v = t0 - 0.4 + tv + (n > 0.62 ? 0.9 : n < 0.3 ? -0.8 : 0) + (up ? 1.1 : 0) + (rt ? 0.6 : 0) + (ly >= rb - ra - 4 ? -1 : 0); }
-        T.px(x, y, v === -9 ? Dp[0] : at(R, v)); } xx = bx1; k++; } } }
+        if (lx === 0 || ly === 0) { T.px(x, y, Dp[0]); continue; }
+        if (ly <= m || lx <= m || lx >= bw - m || ly >= bh - m) v = t0 - 0.5 + tv + (ly <= m && lx > m ? 0.6 : 0);   // the tooled margin, lying back
+        else { const n = vnoise(x / 6, y / 5, sd + r * 3), bl = ly - m - 1, br2 = bw - m - 1 - lx, bb = bh - m - 1 - ly; v = t0 + 0.3 + tv + (n > 0.64 ? 0.7 : n < 0.3 ? -0.7 : 0);
+          if (bl < 2) v += 1.3; else if (br2 < 2) v += 0.7; else if (bb < 2) v -= 1.2; else if (lx - m - 1 < 1) v -= 0.6; }   // the boss: lit top and right, a shadow under it
+        T.px(x, y, at(R, v)); } xx = bx1; k++; } } }
 
 // ---- small iron and cloth ---------------------------------------------------------------------------------------------------------------------------------------------
 // iron spikes pointing UP along a coping (pitch 5..7), each 2 wide with a lit right edge and a point
 export function spikes(T, x0, x1, y, o = {}) { const p = o.pitch ?? 6, h = o.h ?? 8; for (let x = x0 + 1; x < x1 - 1; x += p) { const hh = h - (hash(x, 1, 7) > 0.8 ? 2 : 0); for (let j = 0; j < hh; j++) { T.px(x, y - 1 - j, Ir[j > hh - 2 ? 3 : 1]); if (j < hh - 2) T.px(x + 1, y - 1 - j, Ir[j > hh - 4 ? 3 : 2]); } } }
 // the FLAME HORNS: two horns rising from a boss, curving out and up, their outer edges licked into flame. s 0 = 7 px, 1 = 11 px, 2 = 15 px, 3 = 21 px wide
 const FH = [
-  ['X.....X', 'XX...XX', '.X...X.', '.XX.XX.', '..XXX..', '...X...'],
-  ['X.........X', 'XX.......XX', '.X.X...X.X.', '.XXX...XXX.', '..XX...XX..', '..XXX.XXX..', '...XXXXX...', '....XXX....', '.....X.....'],
-  ['X.............X', 'XX...........XX', '.X..X.....X..X.', '.XX.X.....X.XX.', '.XXXX.....XXXX.', '..XXX.....XXX..', '..XXXX...XXXX..', '...XXXX.XXXX...', '....XXXXXXX....', '.....XXXXX.....', '......XXX......', '.......X.......'],
-  ['X...................X', 'XX.................XX', '.X...X.........X...X.', '.XX..X.........X..XX.', '.XXX.XX.......XX.XXX.', '..XXXXX.......XXXXX..', '..XXXXX.......XXXXX..', '...XXXXX.....XXXXX...', '...XXXXXX...XXXXXX...', '....XXXXXX.XXXXXX....', '.....XXXXXXXXXXX.....', '......XXXXXXXXX......', '........XXXXX........', '.........XXX.........'],
+  ['X.X...X.X', '.X.....X.', 'XX.....XX', 'XX.....XX', '.XX...XX.', '..XXXXX..', '...XXX...'],
+  ['X..X...X..X', '.XX.....XX.', '.X.......X.', 'XX.......XX', 'XX.......XX', 'XXX.....XXX', '.XXX...XXX.', '..XXXXXXX..', '....XXX....'],
+  ['.X..X.....X..X.', 'X.XX.......XX.X', '.XX.........XX.', '.XX.........XX.', 'XXX.........XXX', 'XXX.........XXX', 'XXXX.......XXXX', '.XXXX.....XXXX.', '..XXXXX.XXXXX..', '....XXXXXXX....', '......XXX......'],
+  ['.X...X.........X...X.', 'X.X.XX.........XX.X.X', '.XX.X...........X.XX.', '.XXX.............XXX.', 'XXXX.............XXXX', 'XXXX.............XXXX', 'XXXX.............XXXX', 'XXXXX...........XXXXX', '.XXXXX.........XXXXX.', '.XXXXXX.......XXXXXX.', '..XXXXXXX...XXXXXXX..', '...XXXXXXXXXXXXXXX...', '.....XXXXXXXXXXX.....', '........XXXXX........'],
 ];
 export function horns(T, cx, y, s = 1, c = Dp[0], hi = null) { const g = FH[s], w = g[0].length, x0 = Math.round(cx - (w - 1) / 2); g.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] === 'X') { const lit = hi && (row[i + 1] !== 'X') && i > w / 2; T.px(x0 + i, y + j, lit ? hi : c); } }); return g.length; }
 // a hanging banner (gonfalon) from a rod at y, x0..x0+w, h long: folds in three tones (the lit side of each crest on the right), a tail ('swallow' | 'point' | 'fringe'),
@@ -107,7 +109,7 @@ export function banner(T, x0, y, w, h, o = {}) { const R = o.R ?? Cp, d = o.dull
   for (let j = 0; j < h; j++) { const q = j / h, dx = Math.round(sway * q * q), tl = tail === 'swallow' ? Math.max(0, (q - 0.82) / 0.18) : tail === 'point' ? Math.max(0, (q - 0.78) / 0.22) : 0;
     for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; if (tail === 'swallow' && Math.abs(u - 0.5) < tl * 0.5) continue; if (tail === 'point' && Math.abs(u - 0.5) > 0.5 - tl * 0.5) continue;
       const f = Math.sin(u * nf * Math.PI * 2 + sd + q * 0.8), g = Math.cos(u * nf * Math.PI * 2 + sd + q * 0.8); let v = 2.2 - d + (f > 0.55 ? 0.9 : f < -0.55 ? -0.9 : 0) + (g < -0.6 && f > 0 ? 0.6 : 0) + (i === w - 1 ? 0.4 : 0) - (i === 0 ? 0.6 : 0);
-      if (tail === 'fringe' && j >= h - 4) v = (i & 1) ? -9 : 1.2 - d; if (v === -9) continue; T.px(x0 + i + dx, y + j, at(R, v)); } }
+      if (tail === 'fringe' && j >= h - 4) v = ((i >> 1) & 1) ? (j >= h - 2 ? -9 : 1.2 - d) : 1.2 - d; if (v === -9) continue; T.px(x0 + i + dx, y + j, at(R, v)); } }
   if (o.device !== false && w >= 7) { const s = w >= 26 ? 3 : w >= 18 ? 2 : w >= 13 ? 1 : 0, yy = y + Math.round(h * (o.devY ?? 0.18)); horns(T, x0 + (w - 1) / 2 + Math.round(sway * 0.03), yy, s, Dp[0]); }
   // the rod: blackened iron with knobs, lit on top
   if (o.rod !== false) { T.hline(x0 - 2, x0 + w + 1, y - 1, Ir[2]); T.hline(x0 - 2, x0 + w + 1, y - 2, Ir[3]); T.rect(x0 - 4, y - 3, 2, 3, Ir[2]); T.rect(x0 + w + 2, y - 3, 2, 3, Ir[3]); } }
@@ -137,15 +139,20 @@ export function lantern(T, cx, y0, o = {}) { const w = o.w ?? 7, h = o.h ?? 10, 
   for (let y = y0 + 3; y < y0 + h - 2; y++) for (let x = x0; x < x0 + w; x++) T.px(x, y, x === x0 || x === x0 + w - 1 || x === x0 + (w >> 1) ? Ir[1] : at(Wd, (o.lit ?? 3.2) + (y > y0 + 5 ? 0.6 : 0))); T.rect(x0, y0 + h - 2, w, 2, Ir[2]); if (o.flame !== false && o.flames) o.flames.push([x0 + (w >> 1) - 1, y0 + 5]); }
 
 // ---- WIND-BENT BLACK THORN -----------------------------------------------------------------------------------------------------------------------------------------
-// a branch rasterised at its own angle, w thick, bark lit on its upper/right side; children swept downwind (o.wind < 0: to the left); thorns as 2 px spurs on thin twigs
-export function thorn(T, x, yb, o = {}) { const sd = o.seed ?? 1, wind = o.wind ?? -1, R = o.R ?? Bk, depth = o.depth ?? 4; let n = 0;
-  const br = (x0, y0, ang, len, w, lv) => { const x1 = x0 + Math.cos(ang) * len, y1 = y0 - Math.sin(ang) * len, nx = -Math.sin(ang), ny = -Math.cos(ang); n++;
-    T.seg(x0, y0, x1, y1, Math.max(1, Math.round(w)), (px, py, j, k) => { const side = (px - x0) * nx + (py - y0) * ny; return w >= 3 ? at(R, side > w * 0.15 ? 2.6 : side < -w * 0.2 ? 0.8 : 1.6) : at(R, w >= 2 ? 1.5 : 1.2); });
-    if (w < 2.2) for (let t = 0.3; t < 0.95; t += 0.28) { const sx = x0 + (x1 - x0) * t, sy = y0 + (y1 - y0) * t, sg = hash(n, t * 10, sd) > 0.5 ? 1 : -1; T.px(Math.round(sx + nx * sg * 1.5), Math.round(sy + ny * sg * 1.5), R[1]); T.px(Math.round(sx + nx * sg * 2.5 + Math.cos(ang)), Math.round(sy + ny * sg * 2.5 - Math.sin(ang)), R[1]); }
-    if (lv >= depth || len < 5) return; const kids = lv === 0 ? 3 : 2 + (hash(n, 1, sd) > 0.6 ? 1 : 0);
-    for (let k = 0; k < kids; k++) { const t = 0.45 + 0.5 * (k + hash(n, k + 2, sd) * 0.6) / kids, bx = x0 + (x1 - x0) * t, by = y0 + (y1 - y0) * t, spread = (hash(n, k + 7, sd) - 0.5) * 1.3, a = ang + spread + (wind < 0 ? 0.32 : -0.32) * (lv + 1) * 0.45;
-      br(bx, by, a, len * (0.52 + hash(n, k + 9, sd) * 0.25), w * 0.62, lv + 1); } };
-  br(x, yb, Math.PI / 2 + (wind < 0 ? 0.42 : -0.42) * (o.lean ?? 1), o.len ?? 40, o.w ?? 5, 0); }
+// a flag-form tree: a leaning trunk that tapers, limbs that curve downwind (o.wind -1: to the left) and up at their ends, forks to twigs; each limb is stamped round discs
+// shaded by the moon (upper right lit, lower left dark); thorns are 2 px spurs on the thinner limbs. o.len trunk length, o.w trunk width, o.depth forks.
+export function thorn(T, x, yb, o = {}) { const sd = o.seed ?? 1, wind = o.wind ?? -1, R = o.R ?? Bk, depth = o.depth ?? 3; let n = 0;
+  const disc = (cx, cy, r) => { const rr = Math.max(0.5, r); for (let py = Math.floor(cy - rr); py <= cy + rr; py++) for (let px = Math.floor(cx - rr); px <= cx + rr; px++) { const dx = px + 0.5 - cx, dy = py + 0.5 - cy; if (dx * dx + dy * dy > rr * rr + 0.25) continue; const l = rr < 1.1 ? 0 : (dx * 0.7 - dy * 0.7) / rr; T.px(px, py, at(R, l > 0.3 ? 2.7 : l < -0.35 ? 0.7 : 1.6)); } };
+  const limb = (x0, y0, ang, len, w0, w1, lv, bend) => { n++; const steps = Math.ceil(len * 1.4); let x1 = x0, y1 = y0, a = ang; const pts = [];
+    for (let i = 0; i <= steps; i++) { const t = i / steps; pts.push([x1, y1, w0 + (w1 - w0) * t, a]); a += bend / steps; x1 += Math.cos(a) * len / steps; y1 -= Math.sin(a) * len / steps; }
+    for (const [px, py, w] of pts) disc(px, py, w / 2);
+    if (w1 < 2.6) for (let t = 0.25; t < 0.9; t += 0.22 + hash(n, t * 9, sd) * 0.12) { const p = pts[Math.floor(t * steps)], sg = hash(n, t * 31, sd) > 0.5 ? 1 : -1, na = p[3] + sg * 0.9, r = p[2] / 2; T.px(Math.round(p[0] + Math.cos(na) * (r + 1)), Math.round(p[1] - Math.sin(na) * (r + 1)), R[1]); T.px(Math.round(p[0] + Math.cos(na) * (r + 2)), Math.round(p[1] - Math.sin(na) * (r + 2)), R[1]); }
+    if (lv >= depth || w1 < 1) return; const kids = lv === 0 ? (o.limbs ?? 4) : lv === 1 ? 3 : 2;
+    for (let k = 0; k < kids; k++) { const t = lv === 0 ? 0.38 + 0.6 * (k + hash(n, k, sd) * 0.5) / kids : 0.45 + 0.5 * (k + hash(n, k, sd) * 0.6) / kids, p = pts[Math.min(steps, Math.floor(t * steps))], r = hash(n, k + 3, sd);
+      let a2 = lv === 0 ? 1.7 + r * 1.15 : p[3] + (r - 0.5) * 1.1 + 0.18; if (lv > 0) a2 = Math.min(3.05, Math.max(1.2, a2)); if (wind > 0) a2 = Math.PI - a2;
+      const L2 = (lv === 0 ? len * 0.8 : len * 0.6) * (0.6 + hash(n, k + 5, sd) * 0.5), wk = Math.max(0.9, p[2] * (lv === 0 ? 0.6 : 0.62)); limb(p[0], p[1], a2, L2, wk, Math.max(0.8, wk * 0.45), lv + 1, (wind < 0 ? 0.35 : -0.35) * hash(n, k + 7, sd)); }
+    if (lv === 0 && kids) { const p = pts[steps]; limb(p[0], p[1], p[3] + (wind < 0 ? 0.25 : -0.25), len * 0.5, p[2], Math.max(0.8, p[2] * 0.4), lv + 1, 0.2 * (wind < 0 ? 1 : -1)); } };
+  limb(x, yb, Math.PI / 2 + (wind < 0 ? 0.22 : -0.22) * (o.lean ?? 1), o.len ?? 44, o.w ?? 7, (o.w ?? 7) * 0.5, 0, (wind < 0 ? 0.42 : -0.42) * (o.lean ?? 1)); }
 
 // ---- GATES AND OPENINGS (frames only, never a leaf) ------------------------------------------------------------------------------------------------------------------
 const opening = (T, x0, y0, x1, y1, topFn, o = {}) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (topFn && y < topFn(x)) continue; T.px(x, y, at(Dp, (o.v ?? 0.8) + (y - y0) / (y1 - y0) * 0.8 - (x < x0 + 4 ? 0.6 : 0) - (y < y0 + 5 ? 0.4 : 0))); } };
@@ -157,7 +164,7 @@ export function mono(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? CY, b = o.t ?
 export function trilithon(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, J = o.j ?? 10, LH = o.lh ?? 14, R = o.R ?? CY, ox0 = Math.round(cx - w / 2), ox1 = ox0 + w, top = yb - h; T.doors.push({ cx, yb, w, h, x0: ox0, x1: ox1, y0: top, kind: 'trilithon' });
   mono(T, ox0 - J, top, ox0, yb, { R, seed: 3 }); mono(T, ox1, top, ox1 + J, yb, { R, seed: 4 }); mono(T, ox0 - J - 6, top - LH, ox1 + J + 6, top, { R, seed: 5, t: 2.7 });
   if (o.tri !== false) { const th = o.th ?? Math.round(w * 0.55), tb = top - LH; T.poly([[ox0 - 2, tb], [cx, tb - th], [ox1 + 2, tb]], (x, y) => { const q = (tb - y) / th; return at(R, 1.4 + (x > cx + 2 ? 0.5 : 0) + (vnoise(x / 4, y / 4, 7) > 0.66 ? -0.7 : 0)); });
-    for (let y = tb - th; y < tb; y++) { const hw = (tb - y) / th; const xl = Math.round(ox0 - 2 + (cx - ox0 + 2) * (1 - (tb - y) / th)), xr = Math.round(ox1 + 2 - (ox1 + 2 - cx) * (1 - (tb - y) / th)); T.px(xl, y, Dp[0]); T.px(xr, y, at(R, 4)); T.px(xr - 1, y, Dp[0]); }
+    for (let y = tb - th; y < tb; y++) { const q = (y - (tb - th)) / th, hwb = (ox1 - ox0 + 4) / 2, xl = Math.round(cx - hwb * q), xr = Math.round(cx + hwb * q); T.px(xl, y, Dp[0]); T.px(xr, y, at(R, 4)); T.px(xr - 1, y, Dp[0]); }
     horns(T, cx, tb - Math.round(th * 0.62), th >= 26 ? 2 : th >= 18 ? 1 : 0, Dp[0], at(R, 4)); }
   opening(T, ox0, top, ox1, yb, null, o); for (let y = top; y < yb; y++) T.px(ox1 - 1, y, Dp[2]); }
 // a black rock-faced VOUSSOIR arch round a w x h opening (a gate passage): jambs of rock-faced blocks, a round head of wedge voussoirs with a keystone

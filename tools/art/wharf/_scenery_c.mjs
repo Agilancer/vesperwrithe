@@ -97,32 +97,54 @@ const gutTable = () => mk(68, 44, (img0) => {
   // scales stuck in the grain on the front of the slab
   for (const [x, y] of [[30, 6], [31, 6], [44, 5], [45, 6], [14, 6]]) img.px(x, y, ST[5]);
 });
-const FB = E.marble, SK2 = [BK[1], BK[2], GB[0], GB[1], GB[2]];
+const FB = E.marble;
 
 // ---------------------------------------------------------------- 18 salt sacks
+// hessian (rag: a warm jute brown), filled with salt and slumped under its weight: soft tops, folds pulled toward the tie
+const SKW = [RG[0], RG[1], RG[2], RG[3], RB[3], GB[2]];                                                 // jute, salt-dusted where it is lit
+const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, t = cl(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(px - ax - dx * t, py - ay - dy * t); };
 function sackUp(img, cx, yb, w, h) {
-  // a hessian sack stood open: its mouth rolled down into a thick cuff, salt heaped in it; full and slumped at the foot, three-tone folds
-  const cuff = 4, hwAt = (j) => (w / 2) * (j < cuff ? 1.04 : 0.9 + 0.1 * Math.sin(((j - cuff) / (h - cuff)) * Math.PI * 0.9)) + (j > h - 5 ? (j - (h - 5)) * 0.4 : 0);
-  for (let j = 0; j < h; j++) { const hw = hwAt(j); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); let t = 2 + cylTone(u) * 0.8;
-    if (j < cuff) { t += j === 0 ? 1 : j === cuff - 1 ? -1 : 0; if ((x - Math.round(cx) + 21) % 4 === 0) t -= 1; } else if (j === cuff) t -= 1; else if (((x - Math.round(cx) + 20) % 5 === 0) && j % 8 < 5 && j < h - 3) t -= 1;
-    if (j === h - 1) t -= 1; img.px(x, yb - h + 1 + j, idx(SK2, Math.round(t))); } }
-  const y0 = yb - h + 1, hw0 = Math.round(w / 2) - 1; for (let i = -hw0; i < hw0; i++) { const ht = Math.round(1 + Math.sin(((i + hw0 + 0.5) / (2 * hw0)) * Math.PI) * 2.6); for (let j = 1; j <= ht; j++) img.px(Math.round(cx) + i, y0 - j + 1, j === ht ? (i > 0 ? BN[3] : BN[2]) : BN[(i + j) % 3 === 0 ? 1 : 2]); } }
-function sackLie(img, x0, yb, w, h, tied) {
-  // a sack on its side: a long pillow, the tied end tapering to a twist of cord, folds across it
-  for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, end = tied ? (u > 0.86 ? (1 - u) / 0.14 : 1) : 1, start = u < 0.08 ? 0.75 + u * 3 : 1, ht = Math.max(2, Math.round(h * Math.min(end, start) * (0.92 + 0.08 * Math.sin(u * Math.PI))));
-    for (let j = 0; j < ht; j++) { const v = j / ht; let t = 2 + (v < 0.2 ? 1 : v < 0.55 ? 0 : v < 0.85 ? -0.5 : -1) + (u > 0.55 && v < 0.35 ? 1 : 0); if (i % 7 === 3 && v > 0.25 && v < 0.85) t -= 1; img.px(x0 + i, yb - ht + 1 + j, idx(SK2, Math.round(t))); } }
-  if (tied) for (let j = 0; j < 3; j++) { img.px(x0 + w, yb - 3 + j, RG[2]); img.px(x0 + w + 1, yb - 2 + j * 0, RG[3]); } }
-const saltSacks = () => mk(46, 28, (img) => {
-  sackLie(img, 16, 27, 26, 10, true);
+  // stood open: the mouth rolled down into a thick cuff, salt heaped in it; pinched under the cuff, full and slumped at the foot, sagging to the right
+  const cuff = 4, y0 = yb - h + 1;
+  for (let j = 0; j < h; j++) { const g = j < cuff ? 0 : (j - cuff) / (h - 1 - cuff);
+    const hw = j < cuff ? (w / 2) * 0.9 + (j === 1 || j === 2 ? 0.6 : 0) : (w / 2) * (0.76 + 0.32 * Math.sin(Math.min(1, g / 0.8) * Math.PI / 2)) + (j >= h - 2 ? 0.7 : 0);
+    const xL = cx - hw, xR = cx + hw + (j < cuff ? 0 : 1.2 * Math.sin(g * Math.PI * 0.9));
+    for (let x = Math.round(xL); x < Math.round(xR); x++) { const u = (x + 0.5 - xL) / (xR - xL); let t = 2 + cylTone(u) * 0.9;
+      if (j < cuff) { t += [1, 0.6, 0, -1][j]; if (j > 0 && j < 3 && ((x - Math.round(cx) + 40) % 4 === 1)) t -= 1; }
+      else { if (j === cuff) t -= 1; const X = x + 0.5, Y = j + 0.5;
+        if (segD(X, Y, cx - 1, cuff + 1, cx - 4.5, cuff + 9) < 0.6 || segD(X, Y, cx + 3, cuff + 2, cx + 5.5, cuff + 10) < 0.6 || segD(X, Y, cx - 3, h - 4, cx + 2, h - 4.5) < 0.6) t -= 1;
+        else if (segD(X, Y + 1, cx - 1, cuff + 1, cx - 4.5, cuff + 9) < 0.6 || segD(X, Y + 1, cx - 3, h - 4, cx + 2, h - 4.5) < 0.6) t += 0.6; }
+      if (j === h - 1) t -= 1; img.px(x, y0 + j, idx(SKW, Math.round(t))); } }
+  // the salt heaped in the mouth, a scoop's handle standing out of it
+  limb(img, cx + 1, y0, cx + 8, y0 - 8, 1.8, 1.6, WD, 3); img.px(Math.round(cx + 8), Math.round(y0 - 9), WD[2]);
+  const hw0 = Math.round(w / 2 * 0.9) - 1; for (let i = -hw0; i < hw0; i++) { const ht = Math.round(1 + Math.sin(((i + hw0 + 0.5) / (2 * hw0)) * Math.PI) * 2.4); for (let j = 1; j <= ht; j++) img.px(Math.round(cx) + i, y0 - j + 1, j === ht ? (i > 0 ? BN[3] : BN[2]) : BN[(i + j) % 3 === 0 ? 1 : 2]); }
+  // the salt-house's mark stencilled on it, faded: a lozenge over two bars
+  const mx = Math.round(cx), my = y0 + cuff + 5; for (let k = 0; k < 3; k++) for (const [x, y] of [[k, k], [-k, k], [k, 4 - k], [-k, 4 - k]]) img.px(mx + x, my + y, SKW[1]);
+  for (let i = -2; i <= 2; i++) { img.px(mx + i, my + 7, SKW[1]); img.px(mx + i, my + 9, SKW[1]); } }
+function sackLie(img, x0, yb, w, h, o = {}) {
+  // on its side: a long pillow, a corner ear standing up at the sewn end, a saddle where the salt has shifted, the mouth gathered to a cord with a tuft past it
+  const sag = o.sag ?? 0, tieU = 0.86;
+  for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; let top, bot = 0;
+    if (u < tieU) { top = h * (0.8 + 0.2 * Math.sin(Math.min(1, u / 0.2) * Math.PI / 2)) - 1.1 * Math.exp(-(((u - 0.52) / 0.13) ** 2)) + (i === 1 ? 1 : 0);
+      if (u > 0.68) { const e = (tieU - u) / (tieU - 0.68), c = h * 0.45, half = h * 0.5 * (0.3 + 0.7 * Math.pow(e, 0.7)); top = Math.min(top, c + half); bot = Math.max(0, c - half); } }
+    else { const e = (u - tieU) / (1 - tieU), c = h * 0.45, half = h * 0.5 * (0.22 + 0.35 * e); top = c + half; bot = c - half; }
+    const yo = Math.round(sag * Math.sin(u * Math.PI)), T = Math.round(top), B = Math.round(bot);
+    for (let j = B; j < T; j++) { const v = (j - B + 0.5) / Math.max(1, T - B), X = i + 0.5, Y = j + 0.5; let t = 2 + (v > 0.8 ? 2 : v > 0.58 ? 1 : v < 0.2 ? -1 : 0) - (i < 2 ? 1 : 0);
+      if (u < tieU) { const nx = tieU * w - 1, ny = h * 0.45; if (segD(X, Y, nx, ny, w * 0.6, h * 0.82) < 0.6 || segD(X, Y, nx, ny, w * 0.62, h * 0.2) < 0.6) t -= 1; else if (segD(X, Y - 1, nx, ny, w * 0.62, h * 0.2) < 0.6) t += 0.6; }
+      else t = 2 + (v > 0.6 ? 1 : 0) - (v < 0.3 ? 1 : 0);
+      img.px(x0 + i, yb + yo - j, idx(SKW, Math.round(t))); } }
+  // the cord round the gathered mouth
+  const tx = x0 + Math.round(tieU * w) - 1, c = h * 0.45; for (let j = Math.round(c - h * 0.17); j <= Math.round(c + h * 0.17); j++) { img.px(tx, yb - j, ROPE[2]); img.px(tx + 1, yb - j, ROPE[3]); } }
+const saltSacks = () => mk(46, 30, (img0) => {
+  const img = shifted(img0, 4);
+  sackLie(img, 16, 25, 29, 10);
   // the split: a tear in its belly, salt running out into a cone on the floor
-  for (const [x, y] of [[24, 23], [25, 22], [26, 22], [27, 22], [28, 23]]) img.px(x, y, DP[0]);
-  for (let i = 0; i < 14; i++) { const ht = Math.round(Math.max(0, 4.2 - Math.abs(i - 6) * 0.7)); for (let j = 0; j < ht; j++) img.px(19 + i, 27 - j, j === ht - 1 ? (i > 6 ? BN[3] : BN[2]) : BN[j % 2 ? 1 : 2]); }
-  for (let j = 0; j < 4; j++) img.px(26, 23 + j, BN[2]);
-  sackLie(img, 19, 17, 24, 9, true);
-  sackUp(img, 9, 27, 15, 26);
-  // a merchant's mark stencilled on the stood sack, faded; damp salt crusting at the foot of all three
-  for (const [x, y] of [[9, 14], [9, 15], [9, 16], [9, 17], [8, 15], [10, 15], [7, 17], [11, 17]]) img.px(x, y, DT[2]);
-  salt(img, 1, 22, 44, 6, 0.3, 5, { down: true });
+  for (const [x, y] of [[25, 21], [26, 20], [27, 20], [28, 20], [29, 21]]) img.px(x, y, DP[0]); for (const x of [26, 27, 28]) img.px(x, 21, BN[1]);
+  for (let i = 0; i < 14; i++) { const ht = Math.round(Math.max(0, 4.2 - Math.abs(i - 7) * 0.7)); for (let j = 0; j < ht; j++) img.px(20 + i, 25 - j, j === ht - 1 ? (i > 7 ? BN[3] : BN[2]) : BN[j % 2 ? 1 : 2]); }
+  for (let j = 0; j < 3; j++) img.px(27, 22 + j, BN[2]);
+  sackLie(img, 19, 15, 25, 8, { sag: 1 });
+  sackUp(img, 8.5, 25, 15, 22);
+  salt(img, 1, 20, 44, 6, 0.3, 5, { down: true });
 });
 
 // ---------------------------------------------------------------- 19 a hand cart sunk to its hubs in the silt

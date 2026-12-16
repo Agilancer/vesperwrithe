@@ -11,7 +11,7 @@ const CONSOLE = ['xxxxxxx', 'x.xxx.x', 'xxxxxxx', '.xxxxx.', '..xxx..', '..xxx..
 const doorFrame = (img) => {
   const JW = [2, 3, 3, 3, 4, 2, 4, 3, 2], JE = [2, 3, 4, 2, 4, 3, 3, 3, 3];                                        // west jamb: fascia, bead, hollow, fillet; east jamb mirrored
   run(img, 2, 21, 61, JW, 1); run(img, 55, 21, 61, JE, 2);
-  for (const [x, w] of [[1, 11], [54, 11]]) { rc(img, x, 82, w, 12, Wd[2]); hl(img, x, 82, w, Wd[4]); hl(img, x, 83, w, Wd[3]); vl(img, x + w - 1, 84, 9, Wd[3]); vl(img, x, 84, 9, Wd[1]); hl(img, x, 93, w, Wd[1]);
+  for (const [x, w] of [[1, 10], [55, 10]]) { rc(img, x, 82, w, 12, Wd[2]); hl(img, x, 82, w, Wd[4]); hl(img, x, 83, w, Wd[3]); vl(img, x + w - 1, 84, 9, Wd[3]); vl(img, x, 84, 9, Wd[1]); hl(img, x, 93, w, Wd[1]);
     const hit = gridHit(['..x..', '.xxx.', 'xxxxx', '.xxx.', '..x..'], x + 3, 86); sunk(img, hit, x + 3, 86, x + 7, 90, Wd, 1); }   // plinth blocks, a sunk lozenge
   for (const x of [2, 55]) { rc(img, x + 3, 76, 3, 1, Wd[1]); hl(img, x + 3, 77, 3, Wd[4]); }                     // the moulding's stops above the plinth
   // the architrave over the opening, the frieze, the cornice

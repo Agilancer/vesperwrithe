@@ -46,7 +46,7 @@ const wrapS = (T, s) => (T.wrap ? ((s % T.w) + T.w) % T.w : s + 2048);
 const courseCache = new Map();
 function coursesOf(ref, y0, sd) { const key = ref + ':' + y0 + ':' + sd; let L = courseCache.get(key); if (L) return L; L = []; let y = ref, i = 0; while (y > y0 - 12) { const h = 6 + Math.floor(H0(i, 1, sd + 31) * 4); L.push([y - h, y, i]); y -= h; i++; } courseCache.set(key, L); return L; }
 export function rubble(T, x0, y0, x1, y1, o = {}) {
-  const sd = o.seed ?? 1, ref = o.ref ?? y1, base = o.base ?? 2.6, cool = o.cool ?? 0.2, P = 16, nK = 32, A = o.R ?? Ls, B = o.R2 ?? St, mort = o.mort ?? Ls[1], wet = o.wet;
+  const sd = o.seed ?? 1, ref = o.ref ?? y1, base = o.base ?? 2.3, cool = o.cool ?? 0.22, P = 16, nK = 32, A = o.R ?? Ls, B = o.R2 ?? St, mort = o.mort ?? Ls[1], wet = o.wet;
   const L = coursesOf(ref, y0, sd);
   for (const [ct, cb, i] of L) { const ya = Math.max(ct, y0), yb = Math.min(cb, y1); if (ya >= yb) continue; const ch = cb - ct, off = Math.floor(H0(i, 3, sd) * P);
     const bnd = (k) => P * k + Math.round((H0(((k % nK) + nK) % nK, i, sd) - 0.5) * 9);
@@ -63,10 +63,10 @@ export function rubble(T, x0, y0, x1, y1, o = {}) {
           if (wet && wet(x, y)) t -= 0.9; c = at(fam, t); }
         T.px(x, y, c); } } } }
 // dressed quoins at a corner: alternating long and short blocks of lighter cut stone, the long ones turned toward `dir` (+1 right / -1 left)
-export function quoins(T, x, y0, y1, dir = 1, o = {}) { const R = o.R ?? Ls, b = o.base ?? 3.8; let y = y1, i = 0;
+export function quoins(T, x, y0, y1, dir = 1, o = {}) { const R = o.R ?? Ls, b = o.base ?? 3.1; let y = y1, i = 0;
   while (y > y0) { const h = Math.min(y - y0, 9 + (i % 2)), w = i % 2 ? 9 : 15, xa = dir > 0 ? x : x - w + 1; for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const xx = xa + k, yy = y - h + j; T.px(xx, yy, j === 0 ? Ls[1] : (dir > 0 ? k === w - 1 : k === 0) ? Ls[1] : at(R, b + (j === 1 ? 0.9 : 0) + (j === h - 1 ? -0.8 : 0) + (k === w - 2 && dir > 0 ? 0.4 : 0))); } y -= h; i++; } }
 // a flat coping of dressed slabs on a wall top: `h` thick, overhanging 2, top lit, a drip shadow under
-export function coping(T, x0, x1, y, h = 5, o = {}) { const R = o.R ?? Ls, b = o.base ?? 3.6, sd = o.seed ?? 3;
+export function coping(T, x0, x1, y, h = 5, o = {}) { const R = o.R ?? Ls, b = o.base ?? 3.1, sd = o.seed ?? 3;
   for (let x = x0 - 2; x < x1 + 2; x++) { const s = wrapS(T, x), j = (s + Math.floor(H0(Math.floor(s / 23), 0, sd) * 7)) % 23 === 0; for (let yy = y; yy < y + h; yy++) T.px(x, yy, j ? Ls[1] : yy === y ? at(R, b + 1.6) : yy === y + h - 1 ? at(R, b - 1.2) : at(R, b + (yy === y + 1 ? 0.6 : 0) + (H0(Math.floor(s / 23), yy, sd) > 0.85 ? -0.6 : 0))); T.px(x, y + h, Dp[0]); } }
 // weep-holes along a row with the dye run bleeding from each: dark 4 x 3 hole, a lit lip under it, a run 2..3 wide wandering down `len` (dull dye, wet stone beside)
 export function weep(T, x, y, len, dye = DYE.madder, o = {}) { T.rect(x, y, 4, 3, Dp[0]); T.hline(x, x + 3, y - 1, Ls[1]); T.hline(x, x + 3, y + 3, Ls[4]); const sd = o.seed ?? x;
@@ -99,7 +99,7 @@ export function brace(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? Wd, b = o.b 
 
 // ---- LOUVRES: the drying lofts' open boarding. Boards `pitch` apart: a lit top edge, a face lighter toward the right, a shadowed lip, then the dark gap; hides
 // glimpsed behind some gaps (pale flesh in runs, never noise); here and there a board split out. Posts every 24..34 between panels.
-export function louvres(T, x0, y0, x1, y1, o = {}) { const p = o.pitch ?? 5, R = o.R ?? Wd, b = o.b ?? 1.7, sd = o.seed ?? 1, hides = o.hides ?? 0.4, gap = o.gap ?? 1;
+export function louvres(T, x0, y0, x1, y1, o = {}) { const p = o.pitch ?? 5, R = o.R ?? Wd, b = o.b ?? 1.4, sd = o.seed ?? 1, hides = o.hides ?? 0.4, gap = o.gap ?? 1;
   for (let y = y0; y < y1; y++) { const ry = (y - y0) % p, row = Math.floor((y - y0) / p);
     for (let x = x0; x < x1; x++) { const s = wrapS(T, x), seg = Math.floor(s / 9), brk = H0(seg, row, sd + 1) > 0.965, behind = vnoise(s / 14, row / 2.2, sd + 3) < hides; let c;
       if (ry >= p - gap || brk) c = behind ? at(Fc, 1 + (H0(Math.floor(s / 6), row, sd) > 0.6 ? 1 : 0)) : Dp[0];
@@ -119,8 +119,8 @@ const opening = (T, x0, y0, x1, y1, topFn) => { for (let y = y0; y < y1; y++) fo
 // loft (plain oak posts and head beam on knees). o.stoop = { h, d }: one stone step each side OUTSIDE the jambs. Records the opening in T.doors.
 export function door(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, kind = o.kind ?? 'lintel', J = 6, hw = w / 2, ox0 = Math.round(cx - hw), ox1 = ox0 + w, top = yb - h;
   T.doors.push({ cx, yb, w, h, kind, x0: ox0, x1: ox1, y0: top });
-  if (kind === 'lintel') { for (const [xa, dir] of [[ox0 - J, -1], [ox1, 1]]) { let y = yb, i = 0; while (y > top) { const bh = Math.min(y - top, 11 + (i % 2) * 2); for (let j = 0; j < bh; j++) for (let k = 0; k < J; k++) { const yy = y - bh + j; T.px(xa + k, yy, j === 0 ? Ls[1] : at(Ls, 3.6 + (j === 1 ? 0.8 : 0) + (k === J - 1 ? 0.5 : 0) - (k === 0 ? 0.6 : 0) - (j === bh - 1 ? 0.6 : 0))); } y -= bh; i++; } }
-    const lw = w + 2 * J + 8, lx = ox0 - J - 4; for (let j = 0; j < 9; j++) for (let x = lx; x < lx + lw; x++) T.px(x, top - 9 + j, j === 0 ? Ls[5] : j === 8 ? Ls[1] : at(Ls, 3.7 + (j === 1 ? 0.6 : 0) + (x > lx + lw - 3 ? 0.6 : 0) + (H0(x >> 3, j >> 2, 9) > 0.86 ? -0.7 : 0)));
+  if (kind === 'lintel') { for (const [xa, dir] of [[ox0 - J, -1], [ox1, 1]]) { let y = yb, i = 0; while (y > top) { const bh = Math.min(y - top, 11 + (i % 2) * 2); for (let j = 0; j < bh; j++) for (let k = 0; k < J; k++) { const yy = y - bh + j; T.px(xa + k, yy, j === 0 ? Ls[1] : at(Ls, 3.1 + (j === 1 ? 0.8 : 0) + (k === J - 1 ? 0.5 : 0) - (k === 0 ? 0.6 : 0) - (j === bh - 1 ? 0.6 : 0))); } y -= bh; i++; } }
+    const lw = w + 2 * J + 8, lx = ox0 - J - 4; for (let j = 0; j < 9; j++) for (let x = lx; x < lx + lw; x++) T.px(x, top - 9 + j, j === 0 ? Ls[4] : j === 8 ? Ls[1] : at(Ls, 3.2 + (j === 1 ? 0.6 : 0) + (x > lx + lw - 3 ? 0.6 : 0) + (H0(x >> 3, j >> 2, 9) > 0.86 ? -0.7 : 0)));
     const ac = cx, ar = hw + 6; for (let x = Math.round(ac - ar); x <= ac + ar; x++) { const dx = (x + 0.5 - ac) / ar, ty = top - 10 - Math.round(7 * Math.sqrt(Math.max(0, 1 - dx * dx))); for (let y = ty; y < top - 9; y++) T.px(x, y, y === ty ? Ls[4] : ((x - ox0 + 40) % 5 === 0) ? Ls[1] : at(Ls, 2.7 + (y === ty + 1 ? 0.5 : 0))); }
     opening(T, ox0, top, ox1, yb); }
   else if (kind === 'arch') { const rise = 9, topFn = (x) => top + Math.round(rise * Math.pow(cl((x + 0.5 - cx) / hw, -1, 1), 2)); for (const xa of [ox0 - J, ox1]) for (let y = top + rise - 2; y < yb; y++) for (let k = 0; k < J; k++) T.px(xa + k, y, ((yb - y) % 12 === 0) ? Ls[1] : at(Ls, 3.3 + (k === J - 1 ? 0.6 : 0) - (k === 0 ? 0.6 : 0)));
@@ -142,7 +142,7 @@ export function win(T, cx, y0, w = 24, h = 34, o = {}) { const x0 = Math.round(c
     const mx = Math.round(cx); for (let y = y0; y < y1; y++) T.px(mx, y, Dp[1]); for (let x = x0; x < x1; x++) T.px(x, y0 + Math.round(h / 2), Dp[1]); return; }
   opening(T, x0, y0, x1, y1);
   if (kind === 'shutter') { const mx = x0 + (w >> 1); for (let y = y0 + 1; y < y1 - 1; y++) for (let x = x0 + 1; x < x1 - 1; x++) { const r = (y - y0) % 4; T.px(x, y, x === mx ? Wd[0] : r === 3 ? Dp[0] : r === 0 ? Wd[3] : Wd[2]); } }
-  else if (kind === 'dark') { T.rect(x0, y0 + (h >> 1), w, 2, Wd[2]); T.hline(x0, x1 - 1, y0 + (h >> 1), Wd[3]); }
+  else if (kind === 'dark') { T.hline(x0, x1 - 1, y0 + (h >> 1), Wd[1]); T.vline(x0 + (w >> 1), y0, y1 - 1, Wd[1]); }
   T.hline(x0, x1 - 1, y0, Dp[0]); }
 
 // ---- the dye works' furniture ---------------------------------------------------------------------------------------------------------------------------------------
@@ -210,13 +210,61 @@ export function crookLantern(T, x, yb, o = {}) { const sg = o.side ?? 1, reach =
 
 // ---- stairs: a flight seen side-on rising from (xa, ya) to (xb, yb) [yb above ya], tread rise `rise`: the masonry string under the steps (rubble with a
 // dressed-flag tread on every step: a lit top, a nosing that overhangs 1 and its shadow), an iron handrail on standards 34 over the nosings
-export function flight(T, xa, ya, xb, yb, o = {}) { const rise = o.rise ?? 14, n = Math.max(1, Math.round((ya - yb) / rise)), dir = Math.sign(xb - xa) || 1, go = Math.abs(xb - xa) / n, sd = o.seed ?? 3, base = o.foot ?? ya;
-  for (let i = 0; i < n; i++) { const sx0 = dir > 0 ? Math.round(xa + go * i) : Math.round(xa - go * (i + 1)), sx1 = dir > 0 ? Math.round(xa + go * (i + 1)) : Math.round(xa - go * i), ty = Math.round(ya - (ya - yb) * (i + 1) / n);
-    rubble(T, sx0, ty + 4, sx1, base, { ref: base, seed: sd, base: o.base ?? 2.4 }); for (let y = ty; y < ty + 4; y++) for (let x = sx0 - (dir < 0 ? 1 : 0); x < sx1 + (dir > 0 ? 1 : 0); x++) T.px(x, y, y === ty ? at(Ls, 5) : y === ty + 3 ? Ls[1] : at(Ls, 3.6 + (x === (dir > 0 ? sx1 : sx0 - 1) ? 0.6 : 0)));
-    T.vline(dir > 0 ? sx0 : sx1 - 1, ty + 4, Math.min(base - 1, ty + rise + 3), Ls[1]); }
-  if (o.rail !== false) { const rh = o.rh ?? 34, R = o.railR ?? Ir; const nose = (i) => [dir > 0 ? xa + go * (i + 0.5) : xa - go * (i + 0.5), ya - (ya - yb) * (i + 1) / n];
+export function flight(T, xa, ya, xb, yb, o = {}) { const rise = o.rise ?? 14, n = Math.max(1, Math.round((ya - yb) / rise)), dir = Math.sign(xb - xa) || 1, go = Math.abs(xb - xa) / n, sd = o.seed ?? 3, base = o.foot ?? ya, rz = (ya - yb) / n, bl = Math.round(go * 1.6);
+  for (let i = 0; i < n; i++) { const sx0 = dir > 0 ? Math.round(xa + go * i) : Math.round(xa - go * (i + 1)), sx1 = dir > 0 ? Math.round(xa + go * (i + 1)) : Math.round(xa - go * i), ty = Math.round(ya - rz * (i + 1));
+    const back = dir > 0 ? sx0 : sx1; if (o.shadow !== false) for (let y = ty - 4; y < Math.round(ya - rz * i); y++) for (let k = 1; k <= 4; k++) { const x = back - dir * k; if (T.a(x, y)) T.px(x, y, K_shade(T.get(x, y))); }
+    for (let y = ty; y < base; y++) for (let x = sx0 - (dir < 0 ? 1 : 0); x < sx1 + (dir > 0 ? 1 : 0); x++) { const d = ya - 1 - y, c = Math.max(0, Math.floor(d / rz)), ry = d - c * rz, s2 = wrapS(T, x) + (c & 1) * (bl >> 1), lx = s2 % bl, hv = H0(Math.floor(s2 / bl), c, sd), front = dir > 0 ? x === sx1 : x === sx0 - 1;
+      let col; if (y === ty) col = at(Ls, 5); else if (y === ty + 1) col = at(Ls, 4); else if (ry < 1 || lx === 0) col = Ls[1]; else col = at(o.R ?? Ls, (o.bb ?? 2.5) + (hv > 0.75 ? 0.5 : hv < 0.2 ? -0.5 : 0) + (ry > rz - 2.5 ? 0.6 : 0) - (y > ty + rz * 1.5 ? 0.5 : 0) + (front && y < ty + rz ? 0.8 : 0)); T.px(x, y, col); }
+    T.px(dir > 0 ? sx1 + 1 : sx0 - 2, ty, Ls[1]); }
+  if (o.rail !== false) { const rh = o.rh ?? 34, R = o.railR ?? Ir; const nose = (i) => [dir > 0 ? xa + go * (i + 0.5) : xa - go * (i + 0.5), ya - rz * (i + 1)];
     for (let i = 0; i < n; i += o.every ?? 2) { const [px, py] = nose(i); T.rect(Math.round(px), Math.round(py - rh), 2, rh, at(R, 2.2)); T.vline(Math.round(px) + 1, Math.round(py - rh), Math.round(py) - 1, at(R, 3)); }
-    const [p0x, p0y] = nose(0), [p1x, p1y] = nose(n - 1); T.seg(p0x - dir * 4, p0y - rh + (ya - yb) / n * 4 / go, p1x + dir * 4, p1y - rh, (j) => (j === 0 ? at(R, 4) : at(R, 2)), 2); } }
+    const [p0x, p0y] = nose(0), [p1x, p1y] = nose(n - 1); T.seg(p0x - dir * 3, p0y - rh + rz * 3 / go, p1x + dir * 3, p1y - rh, (j) => (j === 0 ? at(R, 4) : at(R, 2)), 2); } }
+const K_shade = (c) => lit(c, -1);
+
+// ---- roofs and loft gear --------------------------------------------------------------------------------------------------------------------------------------------
+// a flat gable end seen square: a triangle on x0..x1 at y rising `rise`, filled with louvres / rubble / boards, barge boards 3 thick on both slopes (the right one lit)
+export function gable(T, x0, x1, y, rise, o = {}) { const xc = (x0 + x1) / 2, hw = (x1 - x0) / 2, fill = o.fill ?? 'louvre', sd = o.seed ?? 2;
+  const C = new Cv(T.w, T.h, T.wrap); C.poly([[x0, y], [xc, y - rise], [x1, y]], 1);
+  const B = new Cv(T.w, T.h, T.wrap); if (fill === 'louvre') louvres(B, x0, y - rise, x1, y, { seed: sd, pitch: o.pitch ?? 5, b: o.b ?? 1.6, hides: 0.2 }); else if (fill === 'rubble') rubble(B, x0, y - rise, x1, y, { ref: y, seed: sd }); else if (fill === 'tar') tar(B, x0, y - rise, x1, y, { seed: sd }); else post(B, x0, y - rise, x1, y, { b: 1.4 });
+  for (let yy = y - rise; yy < y; yy++) for (let x = Math.floor(x0); x < x1; x++) if (C.get(x, yy)) T.px(x, yy, B.get(x, yy));
+  for (let i = 0; i <= Math.ceil(hw); i++) { const yl = Math.round(y - rise * (i / hw)); for (let j = 0; j < 3; j++) { T.px(Math.round(x0 - 2 + i), yl - 1 + j, at(o.R ?? Wd, j === 0 ? 1.4 : j === 2 ? 0.4 : 1)); T.px(Math.round(x1 + 1 - i), yl - 1 + j, at(o.R ?? Wd, j === 0 ? 3 : j === 2 ? 1 : 2.2)); } }
+  if (o.finial !== false) { T.rect(Math.round(xc) - 1, y - rise - 6, 3, 5, at(o.R ?? Wd, 2)); T.px(Math.round(xc) + 1, y - rise - 6, at(o.R ?? Wd, 3)); } }
+// a straight eave band (a flat roof edge seen side-on): board fascia with a lit top and an under-shadow
+export function eave(T, x0, x1, y, h = 5, o = {}) { const R = o.R ?? Wd; for (let yy = y; yy < y + h; yy++) for (let x = x0; x < x1; x++) T.px(x, yy, yy === y ? at(R, 3) : yy === y + h - 1 ? at(R, 0.6) : at(R, 1.4 + (x > x1 - 4 ? 0.6 : 0))); for (let x = x0 + 1; x < x1 - 1; x++) T.px(x, y + h, Dp[0]); }
+// a ridge ventilator: a small louvred box with its own gable riding on a roof line at (cx, y)
+export function vent(T, cx, y, w = 30, h = 14, o = {}) { const x0 = Math.round(cx - w / 2); louvres(T, x0, y - h, x0 + w, y, { seed: o.seed ?? 4, pitch: 4, b: 1.5, hides: 0 }); post(T, x0, y - h, x0 + 3, y, { b: 1.5 }); post(T, x0 + w - 3, y - h, x0 + w, y, { b: 1.9 }); gable(T, x0 - 3, x0 + w + 3, y - h, o.rise ?? 9, { fill: 'board', finial: false }); }
+// a hoist: a beam out from a wall at (x, y) running `len` toward dir, a sheave block at its end, a rope down to a hook at yHook (>= 88 over the floor below)
+export function hoist(T, x, y, len, dir, yHook, o = {}) { const xa = dir > 0 ? x : x - len, xe = x + dir * (len - 3); beam(T, xa, y, xa + len, y + 5, { b: 1.8 }); T.rect(xe - 2, y + 5, 5, 6, at(Wd, 1.4)); T.rect(xe - 1, y + 6, 3, 4, Ir[2]); T.px(xe, y + 7, Ir[4]);
+  if (o.rope !== false) { T.vline(xe - 1, y + 11, yHook - 4, at(Rb, 2)); T.vline(xe + 1, y + 11, yHook - 12, at(Rb, 1)); T.rect(xe - 2, yHook - 4, 3, 2, Ir[3]); T.px(xe - 2, yHook - 2, Ir[3]); T.px(xe - 1, yHook - 1, Ir[2]); T.px(xe, yHook - 2, Ir[3]); } }
+// a tannery block: a rubble ground storey (quoins at both corners, a door, windows) under louvred drying-loft storeys, roofed with a louvred gable, an eave and
+// a ridge vent, or a flat eave; a loading hatch and hoist in the top loft. o: x0 w yb g lofts:[h..] roof door:[dx, kind, stoop] wins:[[dx, kind]] hatch:dx hoist:dir far
+export function tannery(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ?? 90, sd = o.seed ?? 1, far = o.far ?? 0, dh = far ? (far > 1 ? 60 : 64) : 72, dw = far ? (far > 1 ? 34 : 38) : 42;
+  rubble(T, x0, yb - g, x1, yb, { ref: yb, seed: sd, base: o.base ?? 2.3 }); quoins(T, x0, yb - g, yb, 1); quoins(T, x1 - 1, yb - g, yb, -1);
+  for (const [dx, kd, lt] of o.wins ?? []) win(T, x0 + dx, yb - g + (far ? 20 : 24), far ? 20 : 24, far ? 28 : 32, { kind: kd === 'lit' ? 'dark' : kd }), lt && T.L.push(((cx) => (TT) => TT.rect(cx - (far ? 9 : 11), yb - g + (far ? 21 : 25), far ? 18 : 22, far ? 26 : 30, (xx, yy) => at(Wd, (yy > yb - g + (far ? 34 : 40) ? 2.6 : 2) - 0.5)))(x0 + dx));
+  if (o.door) door(T, x0 + o.door[0], yb, { kind: o.door[1] ?? 'lintel', w: dw, h: dh, stoop: o.door[2] ? { h: 4, d: 9 } : undefined });
+  let y = yb - g; beam(T, x0 - 3, y - 5, x1 + 3, y, { b: 1.7, seed: sd }); y -= 5; const L = o.lofts ?? [70];
+  L.forEach((h, i) => { loftWall(T, x0, y - h, x1, y, { seed: sd + i * 7, span: o.span ?? (far ? 24 : 30), pitch: o.pitch ?? (far ? 4 : 5), hides: o.hides ?? 0.35, b: o.lb ?? 1.4 }); y -= h; });
+  if (o.hatch != null) { const hx = x0 + o.hatch, hy = y + L[L.length - 1] - (far ? 50 : 58); T.rect(hx - (far ? 10 : 12), hy, far ? 20 : 24, far ? 34 : 40, (xx, yy) => at(Dp, 0.3 + (yy - hy) / 60)); post(T, hx - (far ? 13 : 15), hy - 2, hx - (far ? 10 : 12), hy + (far ? 34 : 40), { b: 1.6 }); post(T, hx + (far ? 10 : 12), hy - 2, hx + (far ? 13 : 15), hy + (far ? 34 : 40), { b: 2 }); beam(T, hx - 15, hy - 4, hx + 16, hy, { b: 1.9 }); if (o.hoist) hoist(T, hx, y - 8, far ? 18 : 24, o.hoist, hy + 6 + (far ? 30 : 34)); }
+  const roof = o.roof ?? 'gable'; if (roof === 'gable') gable(T, x0 - 2, x1 + 2, y, o.rise ?? Math.round(w * 0.32), { seed: sd + 3, pitch: far ? 4 : 5 }); else { eave(T, x0 - 5, x1 + 5, y - 5, 5); if (roof === 'vent') vent(T, x0 + w * (o.vx ?? 0.5), y - 5, Math.min(36, Math.round(w * 0.3)), far ? 11 : 14, { seed: sd }); }
+  return y; }
+// a rubble house end: ground storey g and upper storey u (rubble, a string course between), windows per storey, a door, a gable or eave, a stack on the ridge
+export function house(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ?? 90, u = o.u ?? 82, sd = o.seed ?? 5, far = o.far ?? 0, dh = far ? (far > 1 ? 60 : 64) : 72, dw = far ? (far > 1 ? 34 : 38) : 42, top = yb - g - 4 - (o.u === 0 ? -4 : u);
+  rubble(T, x0, top, x1, yb, { ref: yb, seed: sd, base: o.base ?? 2.2 }); quoins(T, x0, top, yb, 1); quoins(T, x1 - 1, top, yb, -1); if (o.u !== 0) coping(T, x0, x1, yb - g - 4, 3, { base: 2.8 });
+  if (o.render) { const [ra, rb] = o.render; render(T, x0 + ra, top, x0 + rb, yb - g - 4, { seed: sd }); }
+  for (const [dx, kd, lt, st] of o.wins ?? []) { const ty = st ? yb - g - 4 - u + (far ? 22 : 26) : yb - g + (far ? 20 : 24); win(T, x0 + dx, ty, far ? 20 : 24, far ? 28 : 32, { kind: kd }); if (lt) T.L.push(((cx) => (TT) => TT.rect(cx - (far ? 9 : 11), ty + 1, far ? 18 : 22, far ? 26 : 30, (xx, yy) => at(Wd, (yy > ty + (far ? 14 : 16) ? 2.6 : 2) - 0.5)))(x0 + dx)); }
+  if (o.door) door(T, x0 + o.door[0], yb, { kind: o.door[1] ?? 'lintel', w: dw, h: dh, stoop: o.door[2] ? { h: 4, d: 9 } : undefined });
+  if (o.roof === 'eave') eave(T, x0 - 4, x1 + 4, top - 5, 5); else gable(T, x0 - 2, x1 + 2, top, o.rise ?? Math.round(w * 0.3), { fill: o.gfill ?? 'rubble', seed: sd + 2, finial: false });
+  if (o.stack) stack(T, x0 + o.stack[0], top - (o.roof === 'eave' ? 4 : Math.round((o.rise ?? w * 0.3) * (1 - Math.abs(o.stack[0] - w / 2) / (w / 2)))) + 6, o.stack[2] ?? 14, o.stack[1], { seed: sd, band: 24 }); return top; }
+const K_vn = (x, y, s) => vnoise(x, y, s);
+// lime render over rubble (x0..x1, y0..y1): a pale coat broken away in a few large patches to the stone beneath (the break's upper lip shadowed, lower lip lit),
+// streaked darker toward its foot; o.splash adds a dye splash band at vat height (clusters of 2..4 px, dull) with drips under it
+export function render(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, hole = (x, y) => vnoise(x / 16, y / 11, sd) + (y - y0) / (y1 - y0) * 0.12 < (o.loss ?? 0.34);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (hole(x, y)) { if (!hole(x, y - 1)) T.px(x, y, Ls[1]); continue; } const q = (y - y0) / (y1 - y0); let t = (o.b ?? 1.3) + (x > x1 - 3 ? 0.5 : 0) - (q > 0.7 ? 0.5 : 0) - (vnoise(x / 3, y / 18, sd + 2) > 0.72 ? 0.6 : 0); if (hole(x, y + 1)) t += 0.9; T.px(x, y, at(Lm, t)); }
+  if (o.splash) { const [sy0, sy1] = o.splash, D = DYE[o.dye ?? 'madder']; for (let y = sy0; y < sy1; y++) for (let x = x0; x < x1; x++) { if (!T.a(x, y)) continue; const n = vnoise(x / 3, y / 2.5, sd + 5); if (n > 0.68) T.px(x, y, D[n > 0.8 ? 1 : 0]); }
+    for (let k = 0; k < (x1 - x0) / 9; k++) { const dx = x0 + 3 + Math.floor(H0(k, 1, sd) * (x1 - x0 - 6)), l = 6 + Math.floor(H0(k, 2, sd) * 14); for (let j = 0; j < l; j++) T.px(dx + (j > l * 0.6 && H0(k, 3, sd) > 0.5 ? 1 : 0), sy1 + j, D[j < l * 0.5 ? 1 : 0]); } } }
+// a run of terrace retaining wall from y (its coping) down to yb, weep-holes every ~40 along a row near the foot, each with its dye run; dyes cycle
+export function terrace(T, x0, x1, y, yb, o = {}) { rubble(T, x0, y + 5, x1, yb, { ref: yb, seed: o.seed ?? 7, base: o.base ?? 2.4 }); coping(T, x0, x1, y, 5, { base: o.cb ?? 3.1 });
+  const dyes = o.dyes ?? ['madder', 'woad', 'weld', 'murrey']; let i = 0; for (let x = x0 + (o.wo ?? 14); x < x1 - 8; x += o.wstep ?? 38, i++) { const wy = y + 5 + Math.round((yb - y - 5) * (o.wq ?? 0.45)) + (i % 2) * 7; if (wy > yb - 10) continue; weep(T, x, wy, Math.min(yb - wy - 6, 16 + Math.floor(hash(i, x, 3) * 26)), DYE[dyes[i % dyes.length]], { seed: x }); } }
 
 // ---- moon rim, outline and the object wrapper --------------------------------------------------------------------------------------------------------------------
 export function rim(T, x0, y0, x1, y1) { for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) { if (!T.a(x, y)) continue; if (!T.a(x, y - 1)) T.px(x, y, lit(T.get(x, y), 2)); else if (!T.a(x + 1, y)) T.px(x, y, lit(T.get(x, y), 1)); } }

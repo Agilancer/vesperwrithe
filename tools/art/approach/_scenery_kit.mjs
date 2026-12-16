@@ -51,6 +51,14 @@ export function prism(img, x, yb, w, h, o = {}) {
   chips(img, x + 1, yb - h + 3, w - 2, h - 5, Math.round(w * h / 90), -1, seed, (X, Y) => Y > tops[X - x] + 2);
   return { a: x + a, c: x + c, tops };
 }
+// a basalt prism lying on its side (a kerb, a trough): three long facets (upper oblique lit, the face, lower oblique dark), drums
+// broken by seams at o.seams (x offsets): the west drum's end takes the moon, the gap is dark; the ends chamfered a pixel
+export function lying(img, x, y, w, h, o = {}) { const R = o.R || BAS, b = o.b ?? 3, a = Math.max(1, Math.round(h * (o.split?.[0] ?? 0.3))), c = Math.round(h * (o.split?.[1] ?? 0.72)), seams = o.seams || [];
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue; const f = j < a ? 2 : j < c ? 1 : 0;
+    let t = b + (f === 2 ? 1 : f === 0 ? -1 : 0); if (j === 0) t = b + 3; else if (j === a && f === 1) t += 0; if (i === w - 1) t += 1; else if (i === 0) t -= 1; if (j === h - 1) t -= 1;
+    if (seams.includes(i)) t = j === 0 ? b + 2 : b + 1 + (f === 2 ? 1 : 0); if (seams.includes(i - 1)) t = R === BAS ? 1 : 1;
+    img.px(x + i, y + j, idx(R, t)); }
+  chips(img, x + 1, y + 2, w - 2, h - 3, Math.round(w * h / 70), -1, o.seed ?? 1); return img; }
 // a slab (a flat stone laid on its bed): lit top, east end lit, west end and underside dark, chipped corners
 export function slab(img, x, y, w, h, R, b, o = {}) { const ch = o.chip ?? 1, seed = o.seed ?? 1;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const cutL = j < ch && i < ch - j, cutR = j < ch + 1 && i > w - 1 - (ch + 1 - j), cutB = j === h - 1 && (i === 0 || i === w - 1); if (cutL || cutR || cutB) continue;
@@ -77,6 +85,18 @@ export function rock(img, pts, R, b, o = {}) {
   return { sh, C, at };
 }
 
+// a hewn, pillowed face (cyclopean work): the polygon pts filled; within o.m px of an edge the face rolls over toward that edge, so
+// edges facing the moon (up, east) take +1 / +2 and edges facing down or west -1, in hard bands; the middle stays flat. o.flat(x, y)
+// adds to the tone (tool marks). Returns the inside test.
+export function pillow(img, pts, R, b, o = {}) { const m = o.m ?? 3, sh = new Shape(img.w, img.h); sh.poly(pts, 1); const inside = (x, y) => sh.get(x, y) === 1;
+  const E = pts.map((p, i) => { const q = pts[(i + 1) % pts.length], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1; let nx = dy / L, ny = -dx / L;
+    const mx = (p[0] + q[0]) / 2 + nx * 1.5, my = (p[1] + q[1]) / 2 + ny * 1.5; if (inside(Math.floor(mx), Math.floor(my))) { nx = -nx; ny = -ny; } return { p, dx, dy, L, nx, ny }; });
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!inside(x, y)) continue; let bd = 1e9, be = null; const px = x + 0.5, py = y + 0.5;
+    for (const e of E) { const t = cl(((px - e.p[0]) * e.dx + (py - e.p[1]) * e.dy) / (e.L * e.L), 0, 1), d = Math.hypot(px - e.p[0] - t * e.dx, py - e.p[1] - t * e.dy); if (d < bd) { bd = d; be = e; } }
+    const l = be.nx * 0.6 - be.ny * 0.8; let t = b;
+    if (bd < m) { const s = bd < 1 ? 1 : bd < m * 0.6 ? 0.75 : 0.4; t += Math.round((l > 0.55 ? 2 : l > 0.15 ? 1 : l < -0.35 ? -1 : 0) * s + (l < -0.35 && bd < 1 ? -0.4 : 0)); }
+    if (o.flat) t += o.flat(x, y) || 0; img.px(x, y, idx(R, t)); }
+  return inside; }
 // ---------------------------------------------------------------- timber, iron, rope
 // a squared post or plank standing (vertical grain): lit east edge, dark west edge, end grain lit on top, grain in clusters along it
 export function post(img, x, y, w, h, R = WD, b = 2, o = {}) { const seed = o.seed ?? 1;
@@ -114,7 +134,8 @@ export function cloth(img, x, y, w, h, R, b, o = {}) { const fw = o.fw ?? 6, see
     img.px(x + i, y + j, idx(R, t)); } } return img; }
 // Velscour's mark, the two FLAME HORNS: horns sweeping up and out from a boss, a flame rising between them. s 0: 7 x 5, s 1: 11 x 7
 const HORNS = [['x.....x', 'x..f..x', 'xx.f.xx', '.xxXxx.', '..xXx..'],
-  ['.x.......x.', 'x.........x', 'x....f....x', 'xx..ffX..xx', '.xx.fXX.xx.', '..xxxXxxx..', '...xxXxx...']];
+  ['.x.......x.', 'x.........x', 'x....f....x', 'xx..ffX..xx', '.xx.fXX.xx.', '..xxxXxxx..', '...xxXxx...'],
+  ['x.............x', 'x.............x', 'xx.....f.....xx', '.x....ffX....x.', '.xx...ffX...xx.', '..xx.ffXXf.xx..', '..xxx.fXf.xxx..', '...xxxxfxxxxX..', '....xxxxxxXX...', '.....xxxXXx....', '......xXXx.....']];
 export function horns(img, x, y, s, c, lit, flameC) { HORNS[s].forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; img.px(x + i, y + j, ch === 'X' ? lit : ch === 'f' ? (flameC ?? c) : c); } }); }
 export const hornsW = (s) => HORNS[s][0].length;
 

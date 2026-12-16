@@ -77,24 +77,20 @@ export function rope(img, x0, y0, x1, y1, R, b, sag = 0, w = 1) { const n = Math
     const k = Math.floor(i / 2.2) % 3; img.px(x, y, idx(R, b + (k === 0 ? 1 : k === 1 ? 0 : -1))); if (w > 1) img.px(x, y + 1, idx(R, b - 1 + (k === 2 ? 1 : 0))); } }
 
 // ---------------------------------------------------------------- masonry
-// mixed rubble in rough courses: cold grey stones (ENV.stone) and warm brown ones (lampstone), pointed with lime gone dark with wet.
-// Each stone is a rounded block lit on its top and right edge, with a chip or a lighter facet now and then. o: ch course, sw stone width,
-// b base tone, seed, warm share, M mortar ramp, mb mortar tone, top (lit top course edge)
-export function rubble(img, x, y, w, h, o = {}) { const seed = o.seed ?? 1, b = o.b ?? 3, M = o.M || LM, mb = o.mb ?? 0, warm = o.warm ?? 0.3;
-  rc(img, x, y, w, h, idx(M, mb));
-  let yy = 0, r = 0;
-  while (yy < h) { const ch = (o.ch ?? 7) + (H(r, seed, 1) > 0.66 ? 1 : H(r, seed, 1) < 0.22 ? -1 : 0); let xx = -Math.floor(H(r, seed, 2) * 9), k = 0;
-    while (xx < w) { const sw = (o.sw ?? 10) + Math.floor(H(k, r, seed + 3) * 7) - 3, hh = H(k, r, seed + 4), wm = H(k, r, seed + 9) < warm, R = wm ? LS : ST, t0 = (wm ? b : b) + (hh < 0.28 ? -1 : hh > 0.78 ? 1 : 0) + (o.tone ? o.tone(x + xx, y + yy) : 0);
-      const sink = H(k, r, seed + 5) > 0.7 ? 1 : 0, sh = ch - 1 - sink - (H(k, r, seed + 6) > 0.8 ? 1 : 0);
-      for (let j = 0; j < sh; j++) for (let i = 0; i < sw - 1; i++) { const X = x + xx + i, Y = y + yy + sink + j; if (X < x || X >= x + w || Y < y || Y >= y + h) continue;
-        const cx0 = i === 0 || i === sw - 2, cy0 = j === 0 || j === sh - 1; if (cx0 && cy0 && sw > 4) continue;
-        let t = t0; if (j === 0) t += 1; if (j === 0 && i > sw * 0.55) t += 1; else if (i === sw - 2) t += 1; if (j === sh - 1 && sh > 2) t -= 1; else if (i === 0) t -= 1;
-        img.px(X, Y, idx(R, t)); }
-      // a chip at a lower corner or a lit facet near the top: 2..3 px groups
-      const f = H(k, r, seed + 7); if (sw > 7 && sh > 4) { const fx = x + xx + 2 + Math.floor(H(k, r, seed + 8) * (sw - 6)); if (f > 0.8) { for (const [a, c] of [[0, 0], [1, 0], [0, 1]]) if (fx + a < x + w) img.px(fx + a, y + yy + sink + sh - 2 + c - 1, idx(R, t0 - 1)); } else if (f < 0.16) { for (const [a, c] of [[0, 0], [1, 0], [2, 0], [1, 1]]) if (fx + a < x + w) img.px(fx + a, y + yy + sink + 1 + c, idx(R, t0 + 1)); } }
-      xx += sw; k++; }
-    yy += ch; r++; }
-  if (o.top !== false) for (let i = 0; i < w; i++) { const c = img.get(x + i, y); if (c !== idx(M, mb)) shift(img, x + i, y, 1); }
+// mixed rubble in rough courses: irregular stones (cells round jittered centres in courses ch tall, stones ~sw wide), cold grey (ENV.stone)
+// and a share of warm brown (lampstone), each a lump bevelled toward the moon (the edge facing up-right lit, the edge facing down-left dark),
+// pointed with lime gone dark with wet. o: ch, sw, b (base tone), seed, warm share, M/mb mortar, jw joint width, tone(x, y) extra offset
+export function rubble(img, x, y, w, h, o = {}) { const seed = o.seed ?? 1, b = o.b ?? 2, M = o.M || EA, mb = o.mb ?? 1, warm = o.warm ?? 0.28, ch = o.ch ?? 7, sw = o.sw ?? 11, jw = o.jw ?? 0.13;
+  const cen = (r, k) => { const off = (r % 2) * 0.5 + H(r, seed, 1) * 0.4; return [(k + off + (H(k, r, seed + 2) - 0.5) * 0.55) * sw, (r + 0.5 + (H(k, r, seed + 3) - 0.5) * 0.35) * ch, H(k, r, seed + 4), H(k, r, seed + 5)]; };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const r0 = Math.floor(j / ch); let d1 = 9, d2 = 9, c1 = null, c2 = null;
+    for (let r = r0 - 1; r <= r0 + 1; r++) { const k0 = Math.floor(i / sw); for (let k = k0 - 1; k <= k0 + 2; k++) { const c = cen(r, k), d = Math.hypot((i + 0.5 - c[0]) / sw, (j + 0.5 - c[1]) / ch);
+      if (d < d1) { d2 = d1; c2 = c1; d1 = d; c1 = c; } else if (d < d2) { d2 = d; c2 = c; } } }
+    const gap = d2 - d1; if (gap < jw) { img.px(x + i, y + j, idx(M, mb + (o.mortarTone ? o.mortarTone(x + i, y + j) : 0))); continue; }
+    const R = c1[3] < warm ? LS : ST; let t = b + (c1[2] < 0.25 ? -1 : c1[2] > 0.8 ? 1 : 0) + (R === LS ? -1 : 0);
+    if (gap < jw + 0.2) { const nx = (c2[0] - c1[0]) / sw, ny = (c2[1] - c1[1]) / ch, l = Math.hypot(nx, ny) || 1, f = (nx * 0.62 - ny * 0.78) / l; if (f > 0.3) t += 1; else if (f < -0.3) t -= 1; }
+    else { const lx = (i + 0.5 - c1[0]) / sw, ly = (j + 0.5 - c1[1]) / ch; if (lx * 0.6 - ly * 0.8 > 0.32 && c1[2] > 0.4) t += 1; }
+    if (o.tone) t += o.tone(x + i, y + j) || 0;
+    img.px(x + i, y + j, idx(R, t)); }
 }
 // dressed coping or kerb stones: a rounded nosing (bright arris, a soft band, then a dark drip line), joints every L px, face below
 export function kerb(img, x, y, w, h, o = {}) { const R = o.R || ST, b = o.b ?? 4, L = o.L ?? 22, seed = o.seed ?? 2, off = o.off ?? 0;
@@ -171,3 +167,20 @@ export function ring(img, cx, cy, r, R = I, b = 3) { const n = Math.ceil(r * 8);
 export function hook(img, x, y, R = I) { vl(img, x, y, 4, R[3]); img.px(x - 1, y + 4, R[2]); img.px(x - 2, y + 3, R[2]); img.px(x, y + 4, R[4]); img.px(x - 2, y + 2, R[1]); }
 // a short lantern flame point helper: returns [x, y]
 export const F = (x, y) => [x, y];
+
+// ---------------------------------------------------------------- layering
+export const HR = Z.hair;
+// lay a front layer `fg` (same size) over `img`: a cast shadow falls down-left onto what is behind (light upper right), and the front part
+// takes a contour in its own darkest tone along its shadow side where it crosses painted work (ART_BIBLE rule 5)
+export function overlay(img, fg, o = {}) { const dx = o.dx ?? -3, dy = o.dy ?? 3;
+  if (o.shadow !== false) for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (img.a(x, y) && !fg.a(x, y) && fg.a(x - dx, y - dy)) shift(img, x, y, o.sd ?? -1);
+  if (o.line !== false) for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (fg.a(x, y) || !img.a(x, y)) continue; const n = fg.a(x + 1, y) ? fg.get(x + 1, y) : fg.a(x, y - 1) ? fg.get(x, y - 1) : 0; if (!n) continue; const e = RAMP.get(n); img.px(x, y, e ? e[0][0] : OL); }
+  img.blit(fg, 0, 0); return img; }
+export const layer = (img) => new Img(img.w, img.h);
+// a dye bleeding from a source at (x, y) down a face: a soaked tongue under the source, then strands [dx, length share, width] that wander
+// a little and end in a bead; laid as a translucent tint so the stone shows through. R the dye ramp, d its value offset
+export function bleed(img, x, y, len, R, o = {}) { const seed = o.seed ?? 1, d = o.d ?? 0, fan = o.fan ?? 3.5;
+  for (let j = 0; j < 7; j++) { const hw = fan * (1 - j / 9); for (let i = -Math.ceil(hw); i <= Math.ceil(hw); i++) if (Math.abs(i) <= hw) tint(img, x + i, y + j, R, d + (Math.abs(i) > hw - 1 ? -1 : 0)); }
+  for (const [dx, lf, w] of o.strands || [[0, 1, 3], [-3, 0.55, 2], [3, 0.75, 1]]) { let ox = dx; const L = Math.round(len * lf);
+    for (let j = 5; j < L; j++) { if (H(j >> 2, seed + dx * 7, 7) > 0.8) ox += H(j, seed + dx, 2) > 0.5 ? 1 : -1; const ww = j > L - 4 ? Math.max(1, w - 1) : w; for (let i = 0; i < ww; i++) tint(img, x + ox + i - (ww >> 1), y + j, R, d + (i === 0 && ww > 1 ? -1 : 0)); }
+    tint(img, x + ox, y + L, R, d); tint(img, x + ox + 1, y + L, R, d - 1); tint(img, x + ox, y + L + 1, R, d - 1); } }

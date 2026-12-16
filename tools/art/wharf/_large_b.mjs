@@ -10,7 +10,7 @@ const DIG = { 1: ['.x.', 'xx.', '.x.', '.x.', 'xxx'], 2: ['xx.', '..x', '.x.', '
   6: ['.xx', 'x..', 'xx.', 'x.x', '.x.'], 7: ['xxx', '..x', '.x.', '.x.', '.x.'], 8: ['.x.', 'x.x', '.x.', 'x.x', '.x.'], 9: ['.x.', 'x.x', '.xx', '..x', 'xx.'] };
 const digit = (img, x, y, d, c) => DIG[d].forEach((r, j) => { for (let i = 0; i < 3; i++) if (r[i] === 'x') img.px(x + i, y + j, c); });
 const tidePost = () => mk(64, 200, (img) => { const F = 199, y = (h) => F - h, px0 = 28;
-  // ---- the post: tarred oak, 12 wide, driven into the silt; a lead cap; an iron fish for a vane
+  // ---- the post: tarred oak, 12 wide, driven into the silt; an iron cap; an iron fish for a vane
   timber(img, px0, y(184), 12, 185, TAR, 3, { seed: 13, vert: true });
   for (let j = 0; j < 4; j++) for (let x = px0 - 1 + j; x < px0 + 13 - j; x++) img.px(x, y(185) - j, IR[cl(2 + (x > px0 + 6 ? 1 : 0) + (j === 3 ? 2 : 0), 0, 5)]);
   for (let h = 189; h <= 197; h++) img.px(px0 + 6, y(h), IR[h > 195 ? 4 : 3]);
@@ -23,7 +23,7 @@ const tidePost = () => mk(64, 200, (img) => { const F = 199, y = (h) => F - h, p
     if (f > 0) digit(img, bx + 9, y(h) - 7, f, BK[0]); }
   for (const [x, h, w, hh] of [[bx + 9, 32, 3, 3], [bx + 2, 79, 3, 2], [bx + 10, 97, 2, 3], [bx + 3, 56, 3, 2], [bx + 11, 110, 2, 2], [bx + 1, 42, 2, 3], [bx + 6, 88, 2, 2]]) { rc(img, x, y(h), w, hh, TAR[2]); hl(img, x, y(h) + hh, w, LM[0]); }
   for (const h of [26, 94]) { strap(img, bx - 1, y(h), bw + 2, 3, { b: 2 }); bolt(img, bx + 1, y(h) + 1); bolt(img, bx + bw - 3, y(h) + 1); }
-  tint(img, px0 - 1, y(63), 15, 58, [BK[0], RB[0], RB[1], RB[1], RB[2], RB[2], RB[3]], { cut: [12, 30, 52, 80, 112, 150] });
+  tint(img, px0 - 1, y(63), 15, 58, [BK[0], RB[0], RB[0], RB[1], RB[1], RB[2], RB[2]], { cut: [12, 30, 52, 80, 112, 150] });
   for (const [x, h0, l] of [[bx + 3, 63, 9], [bx + 8, 63, 14], [bx + 12, 63, 6], [bx + 5, 58, 7]]) for (let j = 0; j < l; j++) over(img, x, y(h0) + j, j < l - 2 ? RB[1] : RB[0]);
   tideGreen(img, px0 - 1, y(22), 15, 17, {});
   for (let x = px0 - 1; x < px0 + 13; x++) { img.px(x, y(64), RB[2]); img.px(x, y(63), RB[0]); }
@@ -102,7 +102,7 @@ const boatShelter = () => mk(196, 92, (img) => { const F = 91, y = (h) => F - h,
 
 // ---------------------------------------------------------------- the fish-drying stage
 // tarred posts, bleached rails, rope lashings, stockfish hung in pairs over two rails (tails tied, the near fish whole to see, its twin behind),
-// eel pots of split lath stacked under it (end-on: hoop, lath ends, the funnel's dark throat), one lying on its side, a ladder to the top rail
+// eel pots of split lath stacked under it (side-on: hoops, laths with gaps between, a flared mouth, the tail bunged), a ladder to the top rail
 const FC = Z.fleshC;
 // a stockfish hung by its tail from yTop: a forked tail fin, the narrow wrist, the split body widening to the cut head-end; skin dark on the west,
 // the opened flesh lit tan on the east, a dark seam down the split
@@ -195,8 +195,8 @@ const barge = () => mk(224, 82, (img) => { const F = 81, y = (h) => F - h, X0 = 
 });
 
 export const ITEMS = [
-  lg('lg_tide_post', 'The tide post: a tarred oak post driven in the silt, a lead cap and an iron fish vane; a painted gauge board in feet (numerals I..IX, a foot 11 px) flaking to the tar, stained and greened below the flood line, barnacles low down; step irons; a little oak gallows with a bronze warning bell (lip at 146) and its pull rope led by a fairlead to a cleat at hand height', 'floor', tidePost),
+  lg('lg_tide_post', 'The tide post: a tarred oak post driven in the silt, an iron cap and an iron fish vane; a painted gauge board in feet (figures 1..9, a foot 11 px) flaking to the tar, stained and greened below the flood line, barnacles low down; step irons; a little oak gallows with a bronze warning bell (lip at 146) and its pull rope led by a fairlead to a cleat at hand height', 'floor', tidePost),
   lg('lg_boat_shelter', 'A 4 m clinker skiff turned over on two bleached trestles as a shelter: lands lit along each lap, clench nails, a copper tingle on her bottom, an iron stovepipe through her planks, a net hung drying over her bow with cork floats, crab pots and a coil of line in her shade, an oar leant on her transom, a lantern on a nail (flames)', 'floor', boatShelter),
-  lg('lg_fish_stage', 'A fish-drying stage: three tarred posts, two bleached rails with knee braces and rope lashings, stockfish hung in pairs over both rails, slatted eel pots stacked end-on under it and one on its side, a ladder to the top rail', 'floor', fishStage),
+  lg('lg_fish_stage', 'A fish-drying stage: three tarred posts, two bleached rails with knee braces and rope lashings, a curtain of stockfish hung over both rails, slatted eel pots stacked under it, a ladder to the top rail', 'floor', fishStage),
   lg('lg_moored_barge', 'A river lighter moored in still water: tarred carvel hull with bleached wales, bow bitts with the hawser made fast to a pile, a hatch under a tarpaulin with battens and wedges, a deckhouse with a dim lit window and a stovepipe, a lashed water cask, a barn-door rudder on pintles with a curved tiller, a ship\'s lantern on a bracket (flames)', 'floor', barge),
 ];

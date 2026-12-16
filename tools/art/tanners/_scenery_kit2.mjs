@@ -127,15 +127,18 @@ export function hidePoly(cx, top, len, prof, o = {}) { const ptsR = [], ptsL = [
 // ---------------------------------------------------------------- yarn
 // a twisted hank of dyed wool hung over a pole at (x, y) (x its centre, y the pole's top): the loop over the pole, then the twisted body,
 // len long and w wide, its lobes (an S twist, period per) each banded in three tones, lit on their east flanks; a folded end at the foot.
-export function hank(img, x, y, len, w, R, b, o = {}) { const per = o.per ?? 5, seed = o.seed ?? 1, sway = o.sway ?? 0;
+export function hank(img, x, y, len, w, R, b, o = {}) { const per = o.per ?? 6, seed = o.seed ?? 1, sway = o.sway ?? 0, ph = o.ph ?? H(seed, 9, 2) * per;
   // the loop over the pole (seen as a band across the pole's face, a lit crest on top)
-  for (let i = -Math.floor(w / 2); i <= Math.floor((w - 1) / 2); i++) { img.px(x + i, y - 1, idx(R, b + (i > 0 ? 2 : 1))); }
-  for (let j = 0; j < len; j++) { const v = j / len, X = x + Math.round(sway * v * v), hw = (w / 2) * (j < 2 ? 1.1 : v > 0.86 ? 0.78 + (1 - v) * 0.6 : 1) + (o.swell ? Math.sin(v * Math.PI) * o.swell : 0);
-    for (let i = Math.round(-hw); i < Math.round(hw); i++) { const u = (i + hw + 0.5) / (2 * hw); const d = ((j + u * per * 1.1 + (H(Math.floor(j / per), 1, seed) * 0.5)) % per) / per;
-      let t = b + (d < 0.22 ? -1 : d < 0.55 ? 0 : d < 0.85 ? 1 : 0) + (u > 0.78 ? 1 : u < 0.2 ? -1 : 0); if (j === len - 1 || (v > 0.9 && (u < 0.15 || u > 0.85))) t -= 1;
-      img.px(X + i, y + j, idx(R, t)); } }
-  // the tail: a few strands of the doubled end hanging out of the last twist
-  const X = x + Math.round(sway), L = o.tail ?? 3; for (let j = 0; j < L; j++) { img.px(X - 1, y + len + j, idx(R, b - (j > 1 ? 1 : 0))); if (j < L - 1) img.px(X + 1, y + len + j, idx(R, b)); }
+  for (let i = -Math.floor(w / 2); i <= Math.floor((w - 1) / 2); i++) { img.px(x + i, y - 1, idx(R, b + (i > 0 ? 2 : 1))); img.px(x + i, y - 2, idx(R, b + (i > 0 ? 1 : 0))); }
+  // the body: big lobes of the twist running down at a slant (an S twist), each lobe lit on its upper right and creased dark beneath; the
+  // silhouette swells with each lobe; the folded end is a round knob
+  for (let j = 0; j < len; j++) { const v = j / len, X = x + Math.round(sway * v * v), dj = ((j + ph) % per) / per, bulge = dj > 0.25 && dj < 0.8 ? 0.5 : -0.3;
+    const hw = (w / 2) * (v > 0.88 ? 0.7 + (1 - v) * 1.5 : 1) + bulge;
+    for (let i = Math.round(-hw); i < Math.round(hw); i++) { const u = (i + hw + 0.5) / (2 * hw), d = ((j + ph + (1 - u) * per * 0.9) % per) / per;
+      let t = b + (d < 0.16 ? -1 : d < 0.5 ? 0 : d < 0.82 ? 1 : 0); if (u > 0.8 && d >= 0.16) t += 1; else if (u < 0.2) t -= 1; if (j >= len - 1) t -= 1;
+      img.px(X + i, y + j, idx(R, cl(t, b - 1, o.max ?? b + 2))); } }
+  // the knob of the folded end, and the loop's eye showing dark in it
+  const X = x + Math.round(sway), Y = y + len; for (let i = -1; i <= 1; i++) img.px(X + i, Y, idx(R, b - (i < 0 ? 1 : 0))); img.px(X, Y - 2, idx(R, b - 2));
 }
 // an open skein hung over a pole: two legs of parallel strands, a slit where the pole runs through, a rounded U foot; wet and heavy
 export function skein(img, x, y, len, w, R, b, o = {}) { const seed = o.seed ?? 1, gap = o.gap ?? 2, sway = o.sway ?? 0;
@@ -148,6 +151,6 @@ export function skein(img, x, y, len, w, R, b, o = {}) { const seed = o.seed ?? 
 }
 // re-dye: every painted pixel where test(x, y) keeps its step on its own ramp but takes ramp R2 (shifted d): a patch of another colour that
 // keeps the folds and light of what it lies on (a piebald patch, a dye stain, a wet foot)
-export function redye(img, x, y, w, h, test, R2, d = 0) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (!img.a(X, Y) || !test(X, Y)) continue; const e = LOOK.get(img.get(X, Y)); if (e) img.px(X, Y, idx(R2, Math.round(e[1] * (R2.length - 1) / (e[0].length - 1)) + d)); } }
+export function redye(img, x, y, w, h, test, R2, d = 0, max = 99) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (!img.a(X, Y) || !test(X, Y)) continue; const e = LOOK.get(img.get(X, Y)); if (e) img.px(X, Y, idx(R2, Math.min(max, Math.round(e[1] * (R2.length - 1) / (e[0].length - 1)) + d))); } }
 // an irregular blob test about (cx, cy) with radii rx, ry: lumpy edge from hash (for stains and patches)
 export const blob = (cx, cy, rx, ry, seed = 1, j = 0.35) => (x, y) => { const a = Math.atan2(y + 0.5 - cy, x + 0.5 - cx), k = Math.floor((a + Math.PI) / (Math.PI * 2) * 9), r = 1 + (H(k, 1, seed) - 0.5) * j * 2, dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry; return dx * dx + dy * dy <= r * r; };

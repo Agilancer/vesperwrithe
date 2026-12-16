@@ -1,26 +1,25 @@
-// THE DROWNED WHARF, LARGE SHOWPIECES (7) and EXTRAS (21): roster. Sizes in px; Straker is 64 tall, a tile 16, a doorway 72 x 42.
-// Large (scenery format, at floor unless named; every mechanism works):
-//  _large_a  lg_capstan        216x90   a quay capstan: an oak bed, a cast pawl ring with its notches and two pawls dropping into them, a waisted
-//                                       barrel of eight whelps (iron chafe plates where the chain bears), a drumhead with bar sockets and an iron
-//                                       cap, four oak bars at belt height (35..38; one points at us, one is hidden behind), three turns of stud
-//                                       chain led to an old cannon set as a bollard, the slack flaked at its foot, spare bars racked upright (70)
-//  _large_a  lg_sluice_gear    112x170  the sluice paddle gear (the mechanism of ph_sluice): a quay-stone housing with dog-cramps, a cast-iron
-//                                       standard, the toothed rack rising out of the housing through a guide to a lifting eye (top 160), the rack
+// THE DROWNED WHARF, LARGE SHOWPIECES (7) and EXTRAS (21): roster. Sizes in px as baked (cropped); Straker is 64 tall, a tile 16, a doorway 72 x 42.
+// Large (scenery format, at floor; every mechanism works):
+//  _large_a  lg_capstan        214x76   a quay capstan: an oak bed, a cast pawl ring with its notches and two pawls dropping into them, a waisted
+//                                       barrel of six whelps, an iron-hooped drumhead with bar sockets and a domed cap, four oak bars at belt
+//                                       height (35..38; three in sight, one pointing at us, the fourth hidden behind the head), three turns of stud
+//                                       chain led to an old cannon set as a bollard, the slack flaked at its foot, spare bars racked upright
+//  _large_a  lg_sluice_gear    88x171   the sluice paddle gear (the mechanism of ph_sluice): a quay-stone housing with dog-cramps, a cast-iron A
+//                                       standard, the toothed rack rising out of its gland through two guides to a lifting eye (165), the rack
 //                                       pinion on a great spur wheel, the crank pinion meshing it, a crank at chest height and a pawl in the teeth
-//  _large_a  lg_wharf_crane    170x200  a timber post crane: a stone pier with an iron collar, an oak post, a raking jib and an iron tie, a winch
-//                                       on the post (drum, spur wheel, crank pinion, crank, pawl), the fall rope over the jib-head sheave to a hook
-//                                       and a corded bale hanging with its lowest edge at 92
-//  _large_b  lg_tide_post      70x196   the tide post: a tarred post driven in the silt, a painted gauge board (feet marks, numerals I..IX), a
-//                                       barnacle band and tide line, step irons, a little gallows at the top with a bronze warning bell (lip at 146)
-//                                       and its pull rope led down to a cleat at hand height
-//  _large_b  lg_boat_shelter   196x84   a clinker skiff (150 long) turned over on two trestles as a shelter: lands lit along each lap, clench nails,
-//                                       a copper tingle on her bottom, an iron stovepipe through the planks, a net hung drying off the gunwale,
-//                                       crab pots and an oar in her shade
-//  _large_b  lg_fish_stage     188x112  a fish-drying stage: tarred posts and rails lashed with hemp, X braces, stockfish hung in pairs over two
-//                                       rails, slatted eel pots stacked under it, a ladder to the top rail
-//  _large_b  lg_moored_barge   224x80   a river lighter moored in still water: tarred carvel hull with a wale, bitts and a hawser to a pile, a
-//                                       tarpaulined hatch, a lowered mast in its crutch, a deckhouse with a lit window and a ship's lantern, a
-//                                       barn-door rudder on pintles and a curved tiller (flames)
+//  _large_a  lg_wharf_crane    162x184  a timber post crane: a stone pier, an oak post in an iron collar, a raking jib and an iron tie, a winch
+//                                       on the post (drum, spur wheel, crank pinion, crank, pawl), the fall over the masthead and jib-head sheaves
+//                                       to a hook and a corded bale hanging with its lowest edge at 92
+//  _large_b  lg_tide_post      58x199   the tide post: a tarred post in the silt, a gauge board in feet (1..9) stained and greened below the flood
+//                                       line, barnacles low, step irons, a little gallows with a bronze warning bell, its pull rope to a cleat
+//  _large_b  lg_boat_shelter   169x87   a clinker skiff (150 long) turned over on two trestles as a shelter: lands lit on the upper laps, clench
+//                                       nails, a copper tingle, an iron stovepipe through the planks, a tanned net drying over her bow with cork
+//                                       floats, crab pots, a line coil, an oar on her transom and a lantern under her gunwale (flames)
+//  _large_b  lg_fish_stage     185x110  a fish-drying stage: three tarred posts, two bleached rails on knee braces, a curtain of stockfish hung
+//                                       over both rails, slatted eel pots stacked under it, a ladder to the top rail
+//  _large_b  lg_moored_barge   224x68   a river lighter moored in still water: tarred carvel hull with bleached wales, bow bitts and a hawser to a
+//                                       pile, a tarpaulined hatch, a deckhouse with a dim window and a stovepipe, a lashed cask, a barn-door rudder
+//                                       on pintles and a curved oak tiller, a ship's lantern on a bracket (flames)
 // Extras (scenery format, 8..96 x 8..130): _extras_a decals 10, _extras_b trims 5, _extras_c columns 4 and lights 2 (rosters in those files).
 import { mk, lg, Img, H, cl, idx, lerp, cylTone, TAR, OAK, BLE, BK, WD, CL, IR, RU, BN, RG, RB, DP, OL, ST, LF, GR, FS,
   hl, vl, rc, over, line, along, sag, timber, pole, spar, bolt, strap, weep, gear, pawl, crank, rack, rope, lash, chain, barnacles, weed, tideGreen,
@@ -136,7 +135,7 @@ const sluiceGear = () => mk(112, 172, (img) => { const F = 171, y = (h) => F - h
 // Winch: crank -> crank pinion -> spur wheel on the drum shaft; a pawl in the spur teeth. A corded canvas bale hangs on a sling, lowest edge 92.
 const CV = Z.gambeson;
 function bale(img, x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const corner = (i < 2 || i >= w - 2) && (j < 2 || j >= h - 2) && !((i === 1 || i === w - 2) && (j === 1 || j === h - 2)); if (corner) continue;
-    const u = i / (w - 1), v = j / (h - 1); let t = 2 + (v < 0.18 ? 1 : v > 0.86 ? -1 : 0) + (u > 0.84 ? 1 : u < 0.1 ? -1 : 0); if (H(i >> 2, j >> 1, 7) > 0.84 && v > 0.2) t -= 1; img.px(x + i, y + j, idx(CV, t)); }
+    const u = i / (w - 1), v = j / (h - 1); let t = 1 + (v < 0.18 ? 1 : v > 0.86 ? -1 : 0) + (u > 0.84 ? 1 : u < 0.1 ? -1 : 0); if (H(i >> 2, j >> 1, 7) > 0.84 && v > 0.2) t -= 1; img.px(x + i, y + j, idx(CV, t)); }
   for (const cx of [x + 7, x + w - 8]) for (let j = 0; j < h; j++) { img.px(cx, y + j, RG[3]); img.px(cx + 1, y + j, RG[(j >> 1) % 2 ? 2 : 1]); img.px(cx - 1, y + j, CV[1]); }
   for (let i = 0; i < w; i++) { const yy = y + (h >> 1); img.px(x + i, yy, RG[(i >> 1) % 2 ? 3 : 2]); img.px(x + i, yy + 1, CV[1]); }
   for (let i = 2; i < w - 2; i += 3) img.px(x + i, y + 2, CV[1]);
@@ -185,7 +184,7 @@ const crane = () => mk(170, 192, (img) => { const F = 191, y = (h) => F - h;
 });
 
 export const ITEMS = [
-  lg('lg_capstan', 'A quay capstan: oak bed, cast pawl ring with notches and two pawls, a waisted barrel of eight whelps with chafe plates, an iron-hooped drumhead with sockets and four oak bars at belt height (35..38), three turns of stud chain led to an old cannon bollard, the slack flaked on the deck, spare bars racked upright', 'floor', capstan),
-  lg('lg_sluice_gear', 'The sluice paddle gear (ph_sluice): a quay-stone housing with dog-cramps and a tide line, a cast-iron A standard on a bolted bed plate, a toothed rack rising from its gland past the rack pinion and through two guides to a lifting eye (160), the great spur wheel, the crank pinion and crank at chest height (handle 45..70), and a weighted pawl in the spur teeth', 'floor', sluiceGear),
+  lg('lg_capstan', 'A quay capstan: oak bed, cast pawl ring with notches and two pawls, a waisted barrel of six whelps, an iron-hooped drumhead with sockets and four oak bars at belt height (35..38; one points at us, one is hidden), three turns of stud chain led to an old cannon bollard, the slack flaked on the deck, spare bars racked upright', 'floor', capstan),
+  lg('lg_sluice_gear', 'The sluice paddle gear (ph_sluice): a quay-stone housing with dog-cramps and a tide line, a cast-iron A standard on a bolted bed plate, a toothed rack rising from its gland past the rack pinion and through two guides to a lifting eye (165), the great spur wheel, the crank pinion and crank at chest height (handle 45..70), and a weighted pawl in the spur teeth', 'floor', sluiceGear),
   lg('lg_wharf_crane', 'A timber post crane on a stone pier: the oak post turns in an iron collar, a bleached oak jib rakes from an iron shoe to its head (176), an iron tie with a turnbuckle; the winch (drum, spur wheel, crank pinion, crank, pawl) on the post; the fall over the masthead and jib-head sheaves to a forged hook and a corded canvas bale with a merchant\'s mark, lowest edge 92', 'floor', crane),
 ];

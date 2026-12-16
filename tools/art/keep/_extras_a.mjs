@@ -2,7 +2,7 @@
 // Decals and weathering, 10 (_extras_a; overlays, no outline):
 //   ex_wax_drips        Wax run down the stone under a sconce          wall   24 x 26  a crust over a course's lip, six drips of old yellowed wax with beads
 //   ex_wine_stain       Wine spilt across the flags                    floor  40 x 10  a level pool of wine-dark lees, splashes up the wall foot
-//   ex_sconce_scorch    Scorch above a sconce                          wall   22 x 34  a soot fan narrowing to where the flame stood, spalled stone at its foot
+//   ex_sconce_scorch    Scorch above a sconce                          wall   22 x 34  a banded soot fan, darkest and narrowest where the flame stood
 //   ex_portrait_ghost   Where a portrait hung                          wall   34 x 42  a clean rectangle in smoked stone, the nail and its snapped cord, scuffs
 //   ex_cracked_tile     Heraldic tiles set in the wall, one cracked    wall   34 x 18  two encaustic tiles (bell, border), the right one cracked, a corner fallen
 //   ex_smoke_licks      Smoke-licks over an opening                    wall   44 x 22  tongues of soot rolled up from a hearth mouth or a door head
@@ -24,18 +24,18 @@
 //   ex_hood_springer    Half-pier with a hearth-hood springer          40 x 120  an engaged pier in 8 px courses, a corbel of three courses and the hood's sloping springer
 // Light fixtures, 2 (_extras_c; with flames):
 //   ex_torch_bracket    Wrought-iron hall torch bracket                wall   26 x 44  a scrolled wall plate, a twisted arm, a cup ring holding a pitch-wrapped torch (flame 84 up)
-//   ex_candle_corona    Candle corona of the hall                      ceil   64 x 72  an iron crown on four chains from a ring, seven candles each in its cup, a bell pendant
+//   ex_candle_corona    Candle corona of the hall                      ceil   64 x 68  an iron crown on four chains from a ring, seven candles each in its cup, a bell pendant
 import { X, idx, hash, W, CP, CPo, HL, DP, LM, Wd, G, GD, Z, ASH, I, Lt, E, rc, hl, vl, over, blob, cell2, seg, tassel, bellG } from './_extras_kit.mjs';
 
 // ---- wax drips: the crust where wax ran over the lip of a course, drips of old yellowed wax (lit on their right) each ending in a bead
 const waxDrips = (img) => {
   const CH = E.creamH;
   for (let x = 2; x < 22; x++) { const th = (x < 4 || x > 19 ? 1 : 2) + Math.round(hash(x >> 1, 3) * 2) + (x > 11 && x < 16 ? 1 : 0);
-    for (let j = 0; j < th; j++) img.px(x, 4 - th + 1 + j, j === 0 ? W[1] : W[0]); img.px(x, 5, CH[1]); }
-  for (const x of [5, 6, 13, 14, 15]) img.px(x, 1, W[1]); img.px(15, 1, W[2]); img.px(21, 3, W[1]);               // humps of older runs; one catches the light
+    for (let j = 0; j < th; j++) img.px(x, 4 - th + 1 + j, j === 0 ? CH[3] : CH[2]); img.px(x, 5, CH[1]); }
+  for (const x of [5, 6, 13, 14, 15]) img.px(x, 1, CH[3]); img.px(15, 1, W[1]); img.px(21, 3, CH[3]);             // humps of older runs; one catches the light
   for (const [x, len, ww] of [[3, 4, 1], [6, 11, 2], [10, 3, 1], [12, 14, 3], [17, 7, 2], [20, 3, 1]]) {
-    for (let j = 0; j < len; j++) { const w2 = j > len * 0.6 && ww === 3 ? 2 : ww; for (let i = 0; i < w2; i++) img.px(x + i, 6 + j, w2 === 1 ? W[0] : i === w2 - 1 ? W[1] : i === 0 && w2 === 3 ? CH[1] : W[0]); }
-    const by = 6 + len, bw = Math.min(ww, 2) + 1; rc(img, x, by, bw, 2, W[0]); img.px(x + bw - 1, by, W[1]); hl(img, x, by + 2, bw, CH[1]); }
+    for (let j = 0; j < len; j++) { const w2 = j > len * 0.6 && ww === 3 ? 2 : ww; for (let i = 0; i < w2; i++) img.px(x + i, 6 + j, w2 === 1 ? CH[2] : i === w2 - 1 ? CH[3] : i === 0 && w2 === 3 ? CH[1] : CH[2]); }
+    const by = 6 + len, bw = Math.min(ww, 2) + 1; rc(img, x, by, bw, 2, CH[2]); img.px(x + bw - 1, by, W[0]); hl(img, x, by + 2, bw, CH[1]); }
   rc(img, 13, 10, 1, 3, CH[1]); img.px(7, 9, CH[1]);                                                                 // grime caught in the runs
 };
 
@@ -88,8 +88,8 @@ const licks = (img) => {
     for (const [cx, hgt, hw] of T) { const up = 21 - y, t = up / hgt; if (t > 1) continue; const w = hw * Math.pow(1 - t * t, 0.5) + 1.5 * (1 - t), lean = t * t * 2;
       const d = Math.abs(x + 0.5 - cx - lean) / Math.max(w, 0.6); best = Math.min(best, d * 0.7 + t * 0.55); }
     if (21 - y < 5) best = Math.min(best, (21 - y) / 5 * 0.62 + (x < 2 || x > 41 ? 0.2 : 0));
-    best += cell2(x, y, 4) > 0.8 ? 0.1 : 0; if (best < 0.4) img.px(x, y, HL[0]); else if (best < 0.72) img.px(x, y, HL[1]); else if (best < 0.95) img.px(x, y, HL[2]); }
-  hl(img, 0, 21, 44, DP[0]);
+    best += cell2(x, y, 4) > 0.8 ? 0.1 : 0; if (best < 0.36) img.px(x, y, HL[1]); else if (best < 0.8 && (best < 0.62 || cell2(x, y, 6) > 0.3)) img.px(x, y, HL[2]); }
+  hl(img, 0, 21, 44, HL[0]);
 };
 
 // ---- a hound-scratched door foot: rakes of three or four claws dragged down and to the left at the heights a hound reaches, their lower lips pale; mud

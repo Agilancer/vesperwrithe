@@ -316,8 +316,10 @@ function loom() {
   // ---- the frame: two cheeks on sole-blocks, the warp beam with its ratchet and pawl, the cloth beam with the work rolled on it and its lever
   for (const x of [6, 88]) { postV(img, x, 4, 6, F - 9, Wd, 3); block(img, x - 4, F - 5, 14, 6, Wd, 2); hl(img, x - 4, F - 5, 14, Wd[4]); }
   beamH(img, 2, 10, 96, 7, Wd, 2); for (const x of [3, 96]) { img.px(x, 13, Wd[0]); img.px(x, 12, Wd[0]); }
-  { const cxr = 99.5, cyr = 13.5, r = 5; for (let y = 7; y <= 20; y++) for (let x = 94; x <= 106; x++) { const dx = x + 0.5 - cxr, dy = y + 0.5 - cyr, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), tooth = (Math.floor((a + Math.PI) / (Math.PI / 5)) % 2) ? 1 : 0; if (d > r + tooth) continue; const l = (dx - dy) / (d * 1.41 + 0.01); img.px(x, y, idx(I, 3 + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0) + (d < 1.6 ? 2 : d < 2.6 ? -1 : 0))); }
-    rod(img, 92, 2, 99, 7, I, 3, 2); nail(img, 92, 2); }                                                           // the ratchet on the beam's end; its pawl hung from the cheek
+  { const cxr = 99.5, cyr = 13.5; for (let y = 8; y <= 19; y++) for (let x = 94; x <= 105; x++) { const dx = x + 0.5 - cxr, dy = y + 0.5 - cyr, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), k = Math.floor((a + Math.PI) / (Math.PI / 4));
+      if (d > 5.6 || d > 4.6 && k % 2) continue; const l = (dx - dy) / (d * 1.41 + 0.01); img.px(x, y, d > 4.6 ? I[l > 0 ? 4 : 2] : d > 3.6 ? I[1] : idx(I, 3 + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0))); }   // a toothed iron wheel on the beam's end
+    rc(img, 98, 12, 3, 3, Wd[2]); hl(img, 98, 12, 3, Wd[4]); img.px(100, 13, Wd[3]);                                // the beam's squared end through it
+    rod(img, 91, 3, 96, 8, I, 3, 2); nail(img, 91, 3); }                                                           // the ratchet on the beam's end; its pawl hung from the cheek
   for (let x = 2; x < 98; x++) for (let j = 0; j < 9; j++) { const y = CB + j, onRoll = x >= X0 - 1 && x < X1 + 1 && j > 0 && j < 8; const v = (j + 0.5) / 9, t = v < 0.2 ? 1 : v < 0.45 ? 2 : v < 0.7 ? 1 : 0; img.px(x, y, onRoll ? (j === 3 || j === 6 ? G[1] : idx(CP, t)) : idx(Wd, 2 + t)); }
   rod(img, 97, CB + 4, 112, CB - 6, Wd, 3, 2); cord_(img, 112, CB - 6, 113, F - 6);
   // ---- the yarn basket: withy, two hoops, balls of wool heaped in it, one thread run off toward the loom

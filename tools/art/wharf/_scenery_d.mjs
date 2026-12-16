@@ -92,7 +92,7 @@ const caskBuoy = () => mk(40, 27, (img) => {
   const x0 = 4, L = 32, cy = 12, R = 10, hAt = (x) => R * (0.82 + 0.18 * Math.sin(((x - x0 + 0.5) / L) * Math.PI));
   for (let x = x0; x < x0 + L; x++) { const hh = hAt(x), white = x >= x0 + L / 2;
     for (let y = Math.round(cy - hh); y < Math.round(cy + hh); y++) { const v = (y + 0.5 - (cy - hh)) / (2 * hh); let t = (v < 0.12 ? 2 : v < 0.4 ? 1 : v < 0.75 ? 0 : -1) + (x === x0 + L - 1 ? 1 : x === x0 ? -1 : 0); const st = Math.floor(v * 7), sp = v * 7 - st; if (sp < 0.16 && v > 0.08) t -= 1;
-      img.px(x, y, white ? idx(BN, t > 0 ? 2 : t < 0 ? 0 : 1) : idx(BK, 2 + t)); } }
+      img.px(x, y, white ? (t >= 2 ? BN[2] : t >= 0 ? (H(x >> 2, y >> 1, 61) > 0.85 ? GB[1] : BN[1]) : BN[0]) : idx(BK, 2 + t)); } }
   for (const hx of [x0 + 2, x0 + 9, x0 + L / 2 - 1, x0 + L - 11, x0 + L - 4]) { const hh = hAt(hx) + 0.6; for (let y = Math.round(cy - hh); y < Math.round(cy + hh); y++) { const v = (y + 0.5 - (cy - hh)) / (2 * hh); for (let i = 0; i < 2; i++) img.px(hx + i, y, idx(IR, 2 + (v < 0.15 ? 2 : v < 0.45 ? 1 : v > 0.8 ? -1 : 0) + (i ? 1 : 0))); } }
   // the mooring eye: an iron strap round the head, a ring and a few links of chain to the floor
   for (let y = cy - 3; y <= cy + 3; y++) { img.px(x0 - 1, y, IR[2]); img.px(x0 - 2, y, IR[1]); } arcBar(img, x0 - 4, cy + 1, 2.2, -Math.PI, Math.PI, 1.3, 1.3, IR, 3);
@@ -106,22 +106,24 @@ const caskBuoy = () => mk(40, 27, (img) => {
 
 // ---------------------------------------------------------------- 25 net-mending horse
 const netHorse = () => mk(56, 42, (img) => {
-  // the horse: an A-trestle at each end, a round bar along the top
-  for (const cx of [7, 48]) { limb(img, cx, 8, cx - 5, 41, 2.6, 2.6, WD, 2); limb(img, cx, 8, cx + 5, 41, 2.6, 2.6, WD, 2); limb(img, cx - 3, 30, cx + 3, 30, 2, 2, WD, 2, { flatEnds: true }); }
-  limb(img, 2, 8, 53, 8, 3.2, 3.2, WD, 3, { flatEnds: true });
-  // the net hung over it in front: tanned meshes sagging between the hands' gathers, a scalloped hem, a hole being mended
-  const hem = (x) => 31 + Math.round(Math.sin(((x - 6) / 38) * Math.PI * 2.5) * 2.6 + Math.sin(x * 0.7) * 0.6);
-  const ok = (x, y) => x >= 6 && x <= 43 && y >= 12 && y <= hem(x) && !(Math.hypot(x - 30, (y - 22) * 1.3) < 4.2);
-  mesh(img, ok, 6, 10, 50, 38, RG, 2, { p: 4, sag: 2 });
-  for (let x = 6; x <= 43; x++) { const y = hem(x); img.px(x, y, RG[3]); img.px(x, y + 1, RG[1]); }                // the foot-rope
-  // the head-rope over the bar with cork floats threaded on it
-  rope(img, [[3, 11], [52, 11]], ROPE, 2, 2); for (const x of [9, 18, 27, 36, 45]) for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) if (!((i === 0 || i === 5) && (j === 0 || j === 3))) img.px(x + i, 9 + j, idx(DT, 3 + (j === 0 ? 1 : j === 3 ? -1 : 0) + (i > 3 && j < 2 ? 1 : 0) - (i === 0 ? 1 : 0)));
+  // the horse: a sawbuck at each end, its two legs crossed and pinned, the round pole laid in the crotch, the leg-heads standing above it
+  for (const cx of [8, 47]) { limb(img, cx + 6, 41, cx - 2.6, 1, 2.6, 2.4, WD, 2); limb(img, cx - 6, 41, cx + 2.6, 1, 2.6, 2.4, WD, 3); bolt(img, cx, 13, IR, 4);
+    limb(img, cx - 4.5, 33, cx + 4.5, 33, 2, 2, WD, 2, { flatEnds: true }); }
+  limb(img, 1, 9.5, 55, 9.5, 3.4, 3.4, WD, 3, { flatEnds: true }); for (let x = 2; x < 55; x += 9) img.px(x, 8, WD[5]);
+  // the net thrown over the pole: bunched in a soft roll along the top, the near side hanging in tanned meshes, a scalloped hem, a hole being mended
+  const crest = (x) => 6 + Math.round(Math.sin(x * 0.45) * 0.7), hem = (x) => 30 + Math.round(Math.sin(((x - 6) / 38) * Math.PI * 2.5) * 2.6 + Math.sin(x * 0.7) * 0.6);
+  for (let x = 4; x <= 44; x++) for (let y = crest(x); y <= 11; y++) { const v = y - crest(x); img.px(x, y, idx(RG, (v === 0 ? 3 : v === 1 ? 2 : v > 4 ? 0 : 1) + (x > 30 && v < 2 ? 1 : 0) - ((x + y) % 4 === 0 && v > 1 ? 1 : 0))); }
+  const ok = (x, y) => x >= 5 && x <= 43 && y >= 12 && y <= hem(x) && !(Math.hypot(x - 30, (y - 21) * 1.3) < 4.2);
+  mesh(img, ok, 5, 12, 43, 38, RG, 2, { p: 4, sag: 2 });
+  for (let x = 5; x <= 43; x++) { const y = hem(x); img.px(x, y, RG[3]); img.px(x, y + 1, (x % 6 === 2 || x % 6 === 3) ? IR[2] : RG[1]); }          // the foot-rope and its leads
+  // the head-rope along the roll, its corks hanging on the far side
+  rope(img, [[4, 6.5], [44, 6.5]], ROPE, 1, 1);
   // the slack of the net gathered at the end and hanging to the floor in folds, a little heap where it lies
-  for (let i = 0; i < 7; i++) { const top = 12, len = 25 + Math.round(H(i, 2, 6) * 4); for (let j = 0; j < len; j++) { const X = 44 + i + (j > 18 && i < 3 ? -1 : 0); img.px(X, top + j, idx(RG, 2 + ((i + (j > 8 ? 1 : 0)) % 3 === 0 ? -1 : (i % 3 === 1 ? 1 : 0)) - (j > len - 3 ? 1 : 0))); } }
+  for (let i = 0; i < 7; i++) { const top = 7, len = 30 + Math.round(H(i, 2, 6) * 4); for (let j = 0; j < len; j++) { const X = 44 + i + (j > 22 && i < 3 ? -1 : 0); img.px(X, top + j, idx(RG, 2 + ((i + (j > 8 ? 1 : 0)) % 3 === 0 ? -1 : (i % 3 === 1 ? 1 : 0)) - (j > len - 3 ? 1 : 0) + (j < 2 ? 1 : 0))); } }
   for (let i = 0; i < 12; i++) { const ht = Math.round(1 + Math.sin(((i + 0.5) / 12) * Math.PI) * 3); for (let j = 0; j < ht; j++) img.px(41 + i, 41 - j, idx(RG, 2 + (j === ht - 1 ? 1 : 0) + ((i + j) % 3 === 0 ? -1 : 0))); }
   // the netting needle stuck in the edge of the hole, its twine led back to it
-  for (let j = 0; j < 8; j++) { img.px(35 + (j >> 2), 15 + j, BLE[j < 2 ? 3 : 2]); img.px(36 + (j >> 2), 15 + j, BLE[4]); } img.px(36, 14, BLE[3]);
-  rope(img, [[37, 22], [35, 24], [33, 25]], GB, 2, 1, { curve: true });
+  for (let j = 0; j < 8; j++) { img.px(35 + (j >> 2), 14 + j, BLE[j < 2 ? 3 : 2]); img.px(36 + (j >> 2), 14 + j, BLE[4]); } img.px(36, 13, BLE[3]);
+  rope(img, [[37, 21], [35, 23], [33, 24]], GB, 2, 1, { curve: true });
 });
 
 // ---------------------------------------------------------------- 26 salvaged ship's knees and a strake

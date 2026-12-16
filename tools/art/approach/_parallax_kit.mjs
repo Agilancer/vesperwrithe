@@ -1,0 +1,138 @@
+// The Castle Approach parallax kit (PAR builder): strips of 512 that wrap left-right (every Cv write wraps), a STORM sky of the master `sky` ramp with heavy cloud heads
+// built of hard-banded puffs whose upper-right sides take the moon, a cold moon upper right; the road's architecture painted with the bgobj kit on clear layers that are
+// FOGGED toward the sky's own tone (depth is VALUE: the farther the layer, the nearer the sky) and rimmed by the moon on tops and right edges; silhouettes as wrapping masks.
+// CASTLE VELSCOUR is one geometry (`castleParts`) painted either shaded (`castle`) or as a mask (`castleSil`): it looms in the far layers wherever the road climbs.
+// Near buildings keep Straker's scale (doorways 64..72 x 40..42, never under 56); far lights are dim panes and brazier coals painted AFTER the fog, never a baked glow.
+import * as K from './_bgobj_kit.mjs';
+export * from './_bgobj_kit.mjs';
+export { K };
+const { Cv, at, hash, lit, mix, bayer, vnoise, Dp, St, Sk, Cd, Mo, Ir, Bk, Wd, Cp, Bl, Br, Fl, Mi, BS, CY, Lf, Gl } = K;
+export const W = 512;
+
+// periodic value noise over the 512 wrap (scale must divide 512)
+export const pn = (x, scale, seed = 0, y = 0) => { const n = W / scale, xi = Math.floor(x / scale), f = x / scale - xi, s = f * f * (3 - 2 * f), a = hash(((xi % n) + n) % n, y, seed), b = hash((((xi + 1) % n) + n) % n, y, seed); return a + (b - a) * s; };
+export const fb = (x, seed = 0, y = 0) => pn(x, 128, seed, y) * 0.5 + pn(x, 32, seed + 3, y) * 0.3 + pn(x, 8, seed + 7, y) * 0.2;
+export const wrapd = (a, b) => { let d = (((a - b) % W) + W) % W; return d > W / 2 ? d - W : d; };
+
+// ---- the storm sky ---------------------------------------------------------------------------------------------------------------------------------------------------
+const skyV = (y, H, o) => { const t0 = o.top ?? 0.6, t1 = o.bot ?? 4.2, y1 = o.y1 ?? H * 0.9, q = Math.min(1, y / y1); return t0 + (t1 - t0) * Math.pow(q, o.pow ?? 1.2); };
+export const skyTone = (y, H, o = {}) => { const v = skyV(y, H, o), k = Math.floor(v); return mix(Sk[Math.min(7, k)], Sk[Math.min(7, k + 1)], v - k); };
+export function sky(T, H, o = {}) { for (let y = 0; y < H; y++) { const v = skyV(y, H, o), k = Math.floor(v), fr = v - k; for (let x = 0; x < W; x++) T.px(x, y, at(Sk, k + (fr > bayer(x, y) ? 1 : 0))); }
+  if (o.stars) for (let i = 0; i < o.stars; i++) { const x = Math.floor(hash(i, 1, 5) * W), y = 2 + Math.floor(hash(i, 2, 5) * (o.starsY ?? 50)); T.rect(x, y, 2, 1, Sk[6]); }
+  if (o.moon) moon(T, o.moon[0], o.moon[1], o.moon[2] ?? 10); for (const c of o.clouds || []) clouds(T, c); }
+export function moon(T, cx, cy, r) { const halo = r * 2.6;
+  for (let y = Math.floor(cy - halo); y <= cy + halo; y++) for (let x = Math.floor(cx - halo); x <= cx + halo; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r && d < halo) { const q = 1 - (d - r) / (halo - r), k = Math.floor(q * 2.2 + (bayer(x, y) - 0.5) * 0.9); if (k > 0) { const c = T.get(x, y), i = Sk.indexOf(c); if (i >= 0) T.px(x, y, Sk[Math.min(7, i + k)]); } } }
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (Math.hypot(x + 0.5, y + 0.5) > r) continue; const sh = (x - y * 0.4) / r; let t = 1.1 + sh * 0.7; if ([[r * 0.25, r * 0.35, r * 0.24], [-r * 0.2, -r * 0.4, r * 0.18], [-r * 0.5, r * 0.15, r * 0.14]].some(([a, b, c]) => Math.hypot(x - a, y - b) < c)) t -= 0.9; T.px(cx + x, cy + y, at(Mo, t)); } }
+// storm clouds: a bank of puffs (cauliflower heads) laid back to front; each puff in hard bands: the moon side (upper right) lit, the underside dark; flat dark bases.
+// c = { y (base line), h (height of the heads), seed, base (tone 0..3), x0, x1 (default the whole ring), step, lit (how bright the rims), anvil }
+export function clouds(T, c) { const sd = c.seed ?? 1, base = c.base ?? 1.2, R = c.R ?? Cd, x0 = c.x0 ?? 0, x1 = c.x1 ?? W, step = c.step ?? 12, puffs = [];
+  for (let x = x0, i = 0; x < x1; x += step * (0.6 + hash(i, 1, sd) * 0.8), i++) { const env = c.env ? c.env(x) : 1, hh = c.h * env * (0.35 + 0.65 * fb(x, sd)), r = Math.max(4, hh * (0.45 + hash(i, 2, sd) * 0.3));
+    puffs.push({ cx: x, cy: c.y - hh + r * 0.9, r, z: hash(i, 3, sd) }); if (hh > 14) puffs.push({ cx: x + (hash(i, 4, sd) - 0.5) * r, cy: c.y - hh * 0.55 + r * 0.6, r: r * 0.85, z: hash(i, 5, sd) + 1 }); }
+  puffs.sort((a, b) => a.z - b.z);
+  for (const p of puffs) for (let y = Math.floor(p.cy - p.r); y <= Math.min(c.y - 1, p.cy + p.r); y++) for (let dx = -Math.ceil(p.r); dx <= Math.ceil(p.r); dx++) { const dy = y + 0.5 - p.cy; if (dx * dx + dy * dy > p.r * p.r) continue;
+    const l = (dx * 0.62 - dy * 0.78) / p.r, low = (y - (c.y - 6)) / 6; let v = base + (l > 0.62 ? 1.9 * (c.lit ?? 1) : l > 0.28 ? 1.0 : l > -0.3 ? 0 : -0.8) - (low > 0 ? 0.8 : 0);
+    T.px(p.cx + dx, y, at(R, v)); }
+  if (c.under !== false) for (let x = x0; x < x1; x++) for (let y = c.y; y < c.y + (c.skirt ?? 3); y++) { if (fb(x, sd + 5) > 0.55 && (y - c.y) < 2 + (fb(x, sd + 9) > 0.6 ? 1 : 0)) T.px(x, y, at(R, base - 0.8)); } }
+// a haze band: lift what is under it by a dithered step (mist, value not blur)
+export function mist(T, y0, y1, o = {}) { const k = o.k ?? 1.2, R = o.R ?? null; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.55 + fb(x, o.seed ?? 4, y >> 3) * 0.9), s = Math.floor(v + bayer(x, y) * 0.9); if (s > 0) T.px(x, y, R ? at(R, s - 1 + (o.r0 ?? 0)) : lit(c, s)); } } }
+
+// ---- depth: fog a painted layer toward the sky tone of its rows, snapped to the master ramps -------------------------------------------------------------------------------
+const SET = []; for (const R of [Dp, St, Sk, Cd, Mi, BS, CY, Cp.slice(0, 4), Bl.slice(0, 3), Wd.slice(0, 4), Ir, Bk, Br.slice(0, 4), Lf]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);
+const NN = new Map(); export const nearest = (c) => { let r = NN.get(c); if (r) return r; const R = c & 255, G = (c >> 8) & 255, B = (c >> 16) & 255; let best = 1e9; r = c; for (const [cc, a, b, d] of SET) { const e = (a - R) ** 2 + (b - G) ** 2 + (d - B) ** 2; if (e < best) { best = e; r = cc; } } NN.set(c, r); return r; };
+export function fog(B, t, H, so) { const tone = so.fogTo ?? skyTone(H * 0.72, H, so), cache = new Map(); for (let i = 0; i < B.d.length; i++) { const c = B.d[i]; if (!(c >>> 24)) continue; let r = cache.get(c); if (r === undefined) { r = nearest(mix(c, tone, t) | 0xff000000); cache.set(c, r); } B.d[i] = r; } }
+export function rimF(B, t, H, so) { const src = new Uint32Array(B.d), A = (x, y) => (y >= 0 && y < H ? src[y * W + (((x % W) + W) % W)] >>> 24 : 0), tone = so.fogTo ?? skyTone(H * 0.72, H, so);
+  const rc = nearest(mix(St[5], tone, Math.min(0.85, t * 1.1)) | 0xff000000), rr = nearest(mix(St[4], tone, Math.min(0.85, t * 1.1)) | 0xff000000);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!A(x, y)) continue; if (!A(x, y - 1)) B.d[y * W + x] = rc; else if (!A(x + 1, y)) B.d[y * W + x] = rr; } }
+export function comp(T, B) { for (let i = 0; i < B.d.length; i++) if (B.d[i] >>> 24) T.d[i] = B.d[i]; }
+// a strip: the sky, then layers: ctx.layer(t, fn, o) paints fn(B, H) on a clear wrapping layer, fogs it by t, rims it, lays it on, then its lights (B.L) over the fog
+export const strip = (H, so, fn) => () => { const T = new Cv(W, H, true); sky(T, H, so);
+  const ctx = { H, T, so, layer(t, f, o = {}) { const B = new Cv(W, H, true); f(B, H); for (const d of B.doors) (T.doors = T.doors || []).push(d); if (t > 0 && !globalThis.__NOFOG) fog(B, t, H, so); if (o.rim !== false) rimF(B, t, H, so); comp(T, B); for (const l of B.L) l(T); return B; } };
+  fn(ctx, H, T); return T; };
+
+// ---- silhouettes: a wrapping mask in depth values (2 far, 1 middle, 3 near), a moon rim on tops and right edges; inner lines and lights laid after ---------------------------
+export class Sil {
+  constructor(H) { this.h = H; this.m = new Uint8Array(W * H); this.after = []; }
+  set(x, y, v = 1) { x = ((Math.floor(x) % W) + W) % W; y = Math.floor(y); if (y >= 0 && y < this.h) this.m[y * W + x] = v; }
+  get(x, y) { x = ((Math.floor(x) % W) + W) % W; return y >= 0 && y < this.h ? this.m[y * W + x] : 0; }
+  rect(x0, y0, x1, y1, v = 1) { for (let y = Math.floor(y0); y < Math.ceil(y1); y++) for (let x = Math.floor(x0); x < Math.ceil(x1); x++) this.set(x, y, v); }
+  poly(pts, v = 1) { let y0 = 1e9, y1 = -1e9; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) { const yc = y + 0.5, xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc)) xs.push(a[0] + ((yc - a[1]) / (b[1] - a[1])) * (b[0] - a[0])); } xs.sort((p, q) => p - q); for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x < Math.round(xs[k + 1]); x++) this.set(x, y, v); } }
+  ell(cx, cy, rx, ry, v = 1) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, w = (y + 0.5 - cy) / ry; if (u * u + w * w <= 1) this.set(x, y, v); } }
+  seg(x0, y0, x1, y1, w = 2, v = 1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1; for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; for (let j = 0; j < w; j++) for (let k = 0; k < w; k++) this.set(Math.round(x - w / 2 + j), Math.round(y - w / 2 + k), v); } }
+  cat(x0, y0, x1, y1, sag, w = 1, v = 1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5); for (let i = 0; i <= n; i++) { const t = i / n; for (let j = 0; j < w; j++) this.set(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + 4 * sag * t * (1 - t) + j, v); } }
+  // a canvas-like proxy so kit painters (thorn, ...) can draw into the mask with value v
+  as(v) { const S = this; return { px: (x, y) => S.set(x, y, v), seg: (x0, y0, x1, y1, w) => S.seg(x0, y0, x1, y1, w, v), rect: (x, y, w, h) => S.rect(x, y, x + w, y + h, v), poly: (p) => S.poly(p, v), hline: (a, b, y) => S.rect(a, y, b + 1, y + 1, v), vline: (x, a, b) => S.rect(x, a, x + 1, b + 1, v), get: () => 0, a: () => 0, X: (x) => x, L: [], flames: [], doors: [] }; }
+  paint(T, o = {}) { const B = { 1: o.base ?? Dp[1], 2: o.base2 ?? Dp[2], 3: o.base3 ?? Dp[0], 4: o.base4 ?? Dp[3] }, RT = { 1: o.rimT ?? St[3], 2: o.rimT2 ?? St[3], 3: o.rimT3 ?? St[2], 4: St[4] }, RR = { 1: o.rimR ?? St[2], 2: o.rimR2 ?? St[2], 3: o.rimR3 ?? Dp[3], 4: St[3] }, rank = { 0: -1, 4: 0, 2: 1, 1: 2, 3: 3 };
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const v = this.m[y * W + x]; if (!v) continue; let c = B[v]; if (rank[this.get(x, y - 1)] < rank[v]) c = RT[v]; else if (rank[this.get(x + 1, y)] < rank[v]) c = RR[v]; T.px(x, y, c); } }
+}
+export const silStrip = (H, fn, o = {}) => () => { const T = new Cv(W, H, true), S = new Sil(H), post = fn(S, T, H); S.paint(T, o); for (const l of S.after) l(T); if (typeof post === 'function') post(T, H, S); return T; };
+// a dim warm pane (a far window lit from within): two values, at least 2 x 2
+export const pane = (T, x, y, w = 2, h = 3, k = 0) => { T.rect(x, y, w, h, Wd[2 + k]); if (h > 2) T.rect(x, y + h - 1, w, 1, Wd[1 + k]); };
+// brazier coals far off: a dim red-orange cluster of 3 x 2 on a dark basket (no glow baked)
+export const coals = (T, x, y) => { T.rect(x - 2, y, 5, 2, Dp[0]); T.rect(x - 1, y - 1, 3, 1, Fl[0]); T.px(x, y - 2, Cp[3]); T.px(x, y - 1, Fl[1]); };
+
+// ---- CASTLE VELSCOUR: one geometry, painted shaded or as a mask ------------------------------------------------------------------------------------------------------------
+// parts in back-to-front order, scaled by s about (cx, yb) (yb: the line of the crag top under it). kinds: tower (square or round, a cap: cone | pyr | needle | dome | flat),
+// wall (a curtain with spikes), hall (a gabled hall), arcade (a bridge on arches). Openings: wins [[dy, n]] slits; bel (an open belfry with its bell: sky shows through);
+// clock (a dim face). lit: indices of slits lit from within (a few, dim); red: the throne-room window high in the spire.
+export function castleParts(s = 1) { const P = [];
+  const tw = (x, w, h, cap, ch, o = {}) => P.push({ k: 'tower', x: x * s, w: Math.max(3, Math.round(w * s)), h: h * s, cap, ch: ch * s, ...o });
+  // back rank (seen over the walls)
+  tw(-118, 14, 74, 'cone', 26, { round: true, back: true }); tw(96, 16, 90, 'cone', 30, { round: true, back: true, wins: [[30, 1]] }); tw(-12, 30, 120, 'pyr', 18, { back: true });
+  P.push({ k: 'hall', x0: -104 * s, x1: -50 * s, h: 52 * s, rise: 30 * s, wins: 5 });
+  P.push({ k: 'hall', x0: 30 * s, x1: 74 * s, h: 44 * s, rise: 14 * s, glass: true });
+  // the keep and the Throne Spire
+  tw(6, 52, 104, 'flat', 0, { wins: [[24, 3], [54, 3], [80, 2]], turrets: true });
+  tw(10, 18, 196, 'needle', 54, { wins: [[120, 1], [150, 1]], red: 172, finial: 'horns' });
+  // the bell tower (the castle's device: its bell hangs in the open belfry) and the clock tower
+  tw(-40, 24, 150, 'pyr', 30, { bel: [118, 22], wins: [[40, 1], [70, 1]], finial: 'bell' });
+  tw(58, 18, 120, 'cone', 26, { clock: [92, 6], wins: [[40, 1]] });
+  tw(84, 26, 70, 'dome', 13, { round: true, slit: true });
+  P.push({ k: 'arcade', x0: 30 * s, x1: 46 * s, y: 70 * s, h: 14 * s, n: 2 });
+  // the curtain on the crag edge and its drum towers
+  P.push({ k: 'wall', x0: -150 * s, x1: 140 * s, h: 26 * s });
+  tw(-148, 22, 50, 'cone', 26, { round: true, wins: [[20, 1]] }); tw(-86, 18, 40, 'cone', 20, { round: true }); tw(34, 20, 44, 'cone', 22, { round: true, wins: [[16, 1]] }); tw(136, 22, 54, 'cone', 28, { round: true, wins: [[22, 1]] });
+  return P; }
+// the cap of a tower as a flat shape: returns the polygon over the tower top (y up negative from top yt)
+const capPoly = (p, cx, yt) => { const hw = p.w / 2, ov = Math.max(1, Math.round(p.w * 0.12)); if (p.cap === 'cone' || p.cap === 'pyr') return [[cx - hw - ov, yt], [cx, yt - p.ch], [cx + hw + ov, yt]]; if (p.cap === 'needle') return [[cx - hw - 1, yt], [cx - 1, yt - p.ch], [cx + 1, yt - p.ch], [cx + hw + 1, yt]]; return null; };
+export function castleSil(S, cx, yb, s = 1, o = {}) { const v = o.v ?? 1, vb = o.vb ?? 2; for (const p of castleParts(s)) { const val = p.back ? vb : v;
+    if (p.k === 'tower') { const x0 = Math.round(cx + p.x - p.w / 2), yt = Math.round(yb - p.h); S.rect(x0, yt, x0 + p.w, yb + 4, val); const cp = capPoly(p, cx + p.x, yt); if (cp) S.poly(cp, val); if (p.cap === 'dome') S.ell(cx + p.x, yt, p.w / 2, p.ch, val);
+      if (p.cap === 'flat') { for (let x = x0 - 1; x < x0 + p.w + 1; x += Math.max(3, Math.round(4 * s))) S.rect(x, yt - Math.round(3 * s), x + Math.max(1, Math.round(2 * s)), yt, val); if (p.turrets) for (const tx of [x0 + 1, x0 + p.w - 1]) { S.rect(tx - 3 * s, yt - 10 * s, tx + 3 * s, yt, val); S.poly([[tx - 4 * s, yt - 10 * s], [tx, yt - 22 * s], [tx + 4 * s, yt - 10 * s]], val); } }
+      if (p.bel) { const by = Math.round(yb - p.bel[0]), bh = Math.round(p.bel[1]), bw = Math.round(p.w * 0.5); S.rect(cx + p.x - bw / 2, by - bh, cx + p.x + bw / 2, by, 0); S.ell(cx + p.x, by - bh, bw / 2, bw / 2, 0); S.rect(cx + p.x - bw / 2, by - bh + 1, cx + p.x + bw / 2, by - bh + 1 + Math.round(2 * s), val); const bl = Math.round(bh * 0.55); S.poly([[cx + p.x - bl * 0.45, by - bh + 3 * s + bl], [cx + p.x - bl * 0.25, by - bh + 3 * s], [cx + p.x + bl * 0.25, by - bh + 3 * s], [cx + p.x + bl * 0.45, by - bh + 3 * s + bl]], val); }
+      if (p.finial) S.rect(cx + p.x - 0.5, yt - p.ch - 6 * s, cx + p.x + 1, yt - p.ch, val); }
+    else if (p.k === 'wall') { S.rect(cx + p.x0, yb - p.h, cx + p.x1, yb + 4, val); for (let x = cx + p.x0; x < cx + p.x1; x += Math.max(3, Math.round(4 * s))) S.rect(x, yb - p.h - Math.round(3 * s), x + 1, yb - p.h, val); }
+    else if (p.k === 'hall') { S.rect(cx + p.x0, yb - p.h, cx + p.x1, yb + 4, val); S.poly([[cx + p.x0 - 1, yb - p.h], [cx + (p.x0 + p.x1) / 2, yb - p.h - p.rise], [cx + p.x1 + 1, yb - p.h]], val); }
+    else if (p.k === 'arcade') { S.rect(cx + p.x0, yb - p.y - 3 * s, cx + p.x1, yb - p.y, val); } } }
+// shaded: each part in its own value bands (round drums by column, flat fronts with a lit right edge, caps lit on the right half), string courses, slits, the belfry open
+export function castle(B, cx, yb, s = 1, o = {}) { const R = o.R ?? BS, t0 = o.t ?? 2.2, lights = [], dark = Dp[0];
+  for (const p of castleParts(s)) { const tb = t0 - (p.back ? 0.8 : 0);
+    if (p.k === 'tower') { const x0 = Math.round(cx + p.x - p.w / 2), yt = Math.round(yb - p.h), xc = cx + p.x;
+      for (let y = yt; y < yb + 4; y++) for (let x = x0; x < x0 + p.w; x++) { const u = (x - x0 + 0.5) / p.w; let v = p.round ? tb + (u < 0.22 ? -1 : u < 0.55 ? 0 : u < 0.84 ? 0.9 : 1.6) : tb + (x >= x0 + p.w - Math.max(2, Math.round(2 * s)) ? 1.1 : x === x0 ? -1 : 0);
+        if (((yb - y) % Math.max(6, Math.round(18 * s))) === 0) v -= 0.9; B.px(x, y, at(R, v)); }
+      const cp = capPoly(p, xc, yt); if (cp) B.poly(cp, (x) => at(R, tb + (x >= xc ? (p.cap === 'pyr' ? 1.2 : x - xc > p.w * 0.25 ? 1.7 : 0.8) : -0.6)));
+      if (p.cap === 'dome') for (let y = Math.floor(yt - p.ch); y < yt; y++) for (let x = Math.floor(xc - p.w / 2); x < xc + p.w / 2; x++) { const u = (x + 0.5 - xc) / (p.w / 2), w = (y + 0.5 - yt) / p.ch; if (u * u + w * w > 1) continue; B.px(x, y, at(R, tb + (u * 0.7 - w * 0.7 > 0.45 ? 1.8 : u > -0.2 ? 0.7 : -0.6))); }
+      if (p.cap === 'flat') { for (let x = x0 - 1; x < x0 + p.w + 1; x += Math.max(3, Math.round(4 * s))) B.rect(x, yt - Math.round(3 * s), Math.max(1, Math.round(2 * s)), Math.round(3 * s), at(R, tb + 0.8)); B.hline(x0 - 1, x0 + p.w, yt, at(R, tb + 1.2));
+        if (p.turrets) for (const tx of [x0 + 1, x0 + p.w - 1]) { B.rect(tx - 3 * s, yt - 10 * s, 6 * s, 10 * s, (x) => at(R, tb + (x > tx + 1 ? 1 : 0))); B.poly([[tx - 4 * s, yt - 10 * s], [tx, yt - 22 * s], [tx + 4 * s, yt - 10 * s]], (x) => at(R, tb + (x >= tx ? 1.5 : -0.5))); } }
+      if (p.finial === 'bell') { B.rect(xc - 0.5, yt - p.ch - 6 * s, 1, 6 * s, Ir[2]); K.bell(B, xc, Math.round(yt - p.ch - 6 * s - 4 * s), Math.max(3, Math.round(5 * s)), { dull: 1.5 }); }
+      else if (p.finial) B.rect(xc - 0.5, yt - p.ch - 7 * s, 1, 7 * s, Ir[2]);
+      for (const [dy, n] of p.wins || []) for (let i = 0; i < n; i++) { const wx = Math.round(xc + (i - (n - 1) / 2) * Math.max(4, 9 * s)), wy = Math.round(yt + dy * s); B.rect(wx - 1, wy, Math.max(2, Math.round(2 * s)), Math.max(4, Math.round(8 * s)), dark); if (hash(wx, wy, o.seed ?? 3) > (o.litP ?? 0.72)) lights.push([wx - 1, wy + 1, Math.max(2, Math.round(2 * s)), Math.max(3, Math.round(6 * s))]); }
+      if (p.slit) B.rect(Math.round(xc - s), Math.round(yt - p.ch * 0.8), Math.max(1, Math.round(2 * s)), Math.round(p.ch * 0.8 + 6 * s), dark);
+      if (p.red) { const ry = Math.round(yb - p.red * s); B.rect(Math.round(xc - 2 * s), ry, Math.max(2, Math.round(4 * s)), Math.max(4, Math.round(9 * s)), dark); lights.push([Math.round(xc - 2 * s) + 0, ry + 1, Math.max(2, Math.round(4 * s)), Math.max(3, Math.round(7 * s)), 'red']); }
+      if (p.clock) { const ccy = Math.round(yb - p.clock[0] * s), r = Math.max(3, Math.round(p.clock[1] * s)); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r) continue; B.px(Math.round(xc) + x, ccy + y, d > r - 1.2 ? at(R, tb + 2) : at(Mb, 2 + (x > 0 ? 0.5 : 0))); } B.vline(Math.round(xc), ccy - r + 2, ccy, Dp[0]); B.hline(Math.round(xc), Math.round(xc) + r - 2, ccy, Dp[0]); }
+      if (p.bel) { const by = Math.round(yb - p.bel[0] * s), bh = Math.round(p.bel[1] * s), bw = Math.round(p.w * 0.5), bx = Math.round(xc - bw / 2);
+        for (let y = by - bh - Math.ceil(bw / 2); y < by; y++) for (let x = bx; x < bx + bw; x++) { const dy = (by - bh) - y; if (dy > 0 && Math.hypot(x + 0.5 - xc, dy) > bw / 2) continue; B.px(x, y, 0); }
+        B.hline(bx, bx + bw - 1, by - bh + 1, Ir[1]); B.hline(bx, bx + bw - 1, by, at(R, tb + 1.4)); K.bell(B, xc, by - bh + 2, Math.max(4, Math.round(bh * 0.6)), { dull: 1 }); } }
+    else if (p.k === 'wall') { const yt = Math.round(yb - p.h); for (let y = yt; y < yb + 4; y++) for (let x = Math.round(cx + p.x0); x < cx + p.x1; x++) B.px(x, y, at(R, t0 - 0.2 + (((yb - y) % Math.max(5, Math.round(12 * s))) === 0 ? -0.8 : 0))); B.hline(Math.round(cx + p.x0), Math.round(cx + p.x1), yt, at(R, t0 + 1.4)); K.spikes(B, Math.round(cx + p.x0), Math.round(cx + p.x1), yt, { pitch: Math.max(3, Math.round(5 * s)), h: Math.max(2, Math.round(5 * s)) }); }
+    else if (p.k === 'hall') { const x0 = Math.round(cx + p.x0), x1 = Math.round(cx + p.x1), yt = Math.round(yb - p.h), mid = (x0 + x1) / 2; for (let y = yt; y < yb + 4; y++) for (let x = x0; x < x1; x++) B.px(x, y, at(R, tb + (x >= x1 - 2 ? 1 : 0)));
+      B.poly([[x0 - 1, yt], [mid, yt - p.rise], [x1 + 1, yt]], (x, y) => p.glass ? ((Math.round(x - x0) % Math.max(4, Math.round(7 * s)) === 0 || (yt - y) % Math.max(3, Math.round(6 * s)) === 0) ? Ir[1] : at(Gl, x > mid ? 1.4 : 0.6)) : at(R, tb + (x >= mid ? 1.3 : -0.5)));
+      if (p.wins) for (let i = 0; i < p.wins; i++) { const wx = Math.round(x0 + (i + 0.7) * (x1 - x0) / (p.wins + 0.4)), wy = Math.round(yt + 10 * s); B.rect(wx, wy, Math.max(2, Math.round(2 * s)), Math.max(5, Math.round(22 * s)), dark); B.px(wx, wy - 1, dark); if (i === 1 || i === 3) lights.push([wx, wy + 2, Math.max(2, Math.round(2 * s)), Math.max(3, Math.round(18 * s))]); } }
+    else if (p.k === 'arcade') { const y = Math.round(yb - p.y); B.rect(Math.round(cx + p.x0), y - Math.round(3 * s), Math.round(p.x1 - p.x0), Math.round(3 * s), at(R, t0 + 0.6)); } }
+  return lights; }
+// the lights of the castle, laid after the fog: dim warm slits; the throne window a dull red
+export const castleLights = (T, lights) => { for (const [x, y, w, h, kd] of lights) { if (kd === 'red') { T.rect(x, y, w, h, Cp[1]); T.rect(x, y + 1, w, Math.max(1, h - 3), Cp[2]); } else pane(T, x, y, w, h); } };
+
+// ---- the road and the crag ------------------------------------------------------------------------------------------------------------------------------------------------
+// the switchback road at the foot of a near strip: a kerb line lit along its top, ribbed setts (stone ribs across the way for hooves), a rubble bed under it
+export function road(T, h, o = {}) { const H = T.h, sd = o.seed ?? 5; for (let x = 0; x < W; x++) for (let y = H - h; y < H; y++) { const ly = y - (H - h), rib = ((x + (o.off ?? 0)) % 7) < 2; let v;
+    if (ly === 0) v = 4; else if (ly === 1) v = 3; else if (ly < 5) v = rib ? 3 : 1.6; else v = 1.4 + (vnoise(x / 4, y / 3, sd) > 0.6 ? 0.8 : 0) - (ly > h - 3 ? 0.6 : 0); T.px(x, y, at(o.R ?? BS, v)); } }
+// a crag profile line: hills that wrap
+export const crag = (x, base, amp, sd = 1) => Math.round(base - amp * fb(x, sd));

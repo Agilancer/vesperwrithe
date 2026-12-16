@@ -166,3 +166,28 @@ export function settle(im, axes = 'xy') {
   const out = new Img(S, S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) out.d[y * S + x] = im.d[wrap(y + ry, S) * S + wrap(x + rx, S)];
   return out;
 }
+
+// ---- the quarter's own marks
+// a weep-hole: the end of a fired-clay drain pipe built through the wall, seen end-on: a clay ring lit on its upper right, the bore
+// black, a dark bed of mortar round it. Returns the y of the ring's lip, where its run spills from.
+export function weep(im, x, y, r = 3.6) {
+  for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const d = Math.hypot(i + 0.5, j + 0.5) - 0.5;
+    if (d > r + 1.2) continue;
+    if (d > r) { P(im, x + i, y + j, idx(EA, 1)); continue; }
+    if (d > r - 1.7) { const l = ((i + 0.5) - (j + 0.5)) / (r * 1.4); P(im, x + i, y + j, idx(DT, 2.6 + (l > 0.35 ? 1.2 : l > -0.2 ? 0.4 : -0.8))); }
+    else P(im, x + i, y + j, idx(EA, j > 0 && i > 0 ? 0.6 : 0)); }
+  return y + Math.round(r);
+}
+// lime bloom: a pale crust in 2..3 px clusters along a lip
+export function bloom(im, x, y, w, seed) { for (let i = 0; i < w; i += 2) { const q = hash(i, seed, 41); if (q < 0.4) continue; P(im, x + i, y, idx(BN, 1 + (q > 0.85 ? 0.6 : 0))); P(im, x + i + 1, y, idx(BN, 0.6)); if (q > 0.7) P(im, x + i + 1, y + 1, idx(BN, 0.4)); } }
+// an old, broad stain under a hole: on every stone in its path it has dyed the lower part of the face (where the dye gathered
+// before it dripped on), so the stain reads as stone after stone, each with a coloured foot; the lit lips stay the stone's own
+export function oldStain(im, M, x, y0, len, w, D) {
+  for (let j = 0; j < len; j++) { const f = j / len, ww = Math.round(w * (1 - f * 0.4)) + (hash(j >> 2, x, 5) < 0.3 ? 1 : 0), cx = x + Math.round(Math.sin(j * 0.07 + x) * 1.5);
+    if (f > 0.8 && hash(j >> 1, x, 6) < (f - 0.8) * 5) continue;
+    for (let i = -(ww >> 1); i < ww - (ww >> 1); i++) { const X = cx + i, Y = y0 + j, k = cid(M, X, Y); if (k < 0) continue;
+      let up = 0; while (up < 16 && cid(M, X, Y - up - 1) === k) up++; let dn = 0; while (dn < 16 && cid(M, X, Y + dn + 1) === k) dn++;
+      const edge = Math.abs(i) >= (ww >> 1) - 1;
+      if (up >= 1 && dn <= (edge ? 3 : 6 + ((k * 3) % 4))) soak(im, X, Y, D, dn === 0 ? -1 : 0); } }
+}
+

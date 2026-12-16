@@ -126,17 +126,18 @@ export function pulley(img, cx, cy, r = 4, o = {}) { const R = o.R ?? I;
 export function hook(img, x, y, o = {}) { const R = o.R ?? I; for (let j = 0; j < 4; j++) { img.px(x, y + j, R[2]); img.px(x + 1, y + j, R[4]); } img.px(x, y + 4, R[3]); img.px(x + 1, y + 5, R[3]); img.px(x + 2, y + 5, R[4]); img.px(x + 3, y + 4, R[4]); img.px(x + 3, y + 3, R[3]); img.px(x + 1, y + 4, R[1]); }
 
 // ---------------------------------------------------------------- Velscour's mark: two flame horns
-// Two horns rise from a boss and sweep out, then curl in at the tip like a flame's tongue; each throws a lick outward two-thirds up. sz is
-// the device's height (9..20); col(x, y, edge) paints a pixel (flat paint, incised stone, black on a banner); the boss is at (cx, yb).
+// Two horns sweep up and out from a boss, thick at the root, their tips turning up and flickering like a flame's tongue; a flame rises
+// between them (the floor scenery's small `horns` grid drawn large). sz is the height (8..22); col(x, y, edge, isFlame) paints a pixel
+// (flat paint, incised stone, black on a banner). The device is about 1.2 sz wide.
+const HORN_O = [[1.2, -0.3], [3.8, 0.0], [6.2, 1.2], [7.9, 3.4], [8.7, 6.4], [8.4, 9.0], [7.5, 10.2], [8.0, 11.6], [7.3, 14.0]];
+const HORN_I = [[7.3, 14.0], [6.3, 11.4], [6.1, 8.4], [5.6, 5.8], [4.4, 3.8], [2.8, 2.9], [1.2, 2.8]];
+const FLAME = [[0.0, 1.6], [-1.7, 3.4], [-1.9, 5.6], [-1.2, 8.2], [-0.2, 10.4], [0.4, 12.6], [1.5, 10.0], [1.9, 7.4], [1.8, 4.8], [1.3, 2.9]];
 export function flameHorns(img, cx, yb, sz, col) {
-  const m = new Shape(img.w, img.h), s = sz / 14, W = (t) => Math.max(0.55, (2.0 - 1.7 * t) * s), pts = [[0.6, 0], [2.6, 2.2], [4.6, 5.4], [5.3, 8.8], [4.4, 11.6], [2.5, 14]];
-  const curve = (t) => { const k = Math.min(pts.length - 2, Math.floor(t * (pts.length - 1))), u = t * (pts.length - 1) - k, a = pts[k], b2 = pts[k + 1]; return [lerp(a[0], b2[0], u) * s, lerp(a[1], b2[1], u) * s]; };
-  for (const side of [-1, 1]) { for (let q = 0; q <= 160; q++) { const t = q / 160, [px, py] = curve(t), w = W(t); for (let j = -Math.ceil(w); j <= Math.ceil(w); j++) for (let i = -Math.ceil(w); i <= Math.ceil(w); i++) if (i * i + j * j <= w * w + 0.15) m.set(Math.round(cx + side * px + i - (side < 0 ? 1 : 0)), Math.round(yb - py + j), 1); }
-    // the lick: a short tongue off the outer edge, two-thirds up, pointing up and out
-    for (let q = 0; q <= 40; q++) { const t = q / 40, bx = 5.0 + 2.2 * t, by = 7.6 + 3.6 * t - t * t * 0.8, w = Math.max(0.5, 1.05 * (1 - t) * s); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (i * i + j * j <= w * w + 0.1) m.set(Math.round(cx + side * bx * s + i - (side < 0 ? 1 : 0)), Math.round(yb - by * s + j), 1); } }
-  // the boss: a short bar joining the horns at the foot
-  for (let i = -Math.round(2 * s); i < Math.round(2 * s); i++) for (let j = 0; j < Math.max(1, Math.round(1.6 * s)); j++) m.set(cx + i, yb - j, 1);
-  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (m.get(x, y)) { const e = !m.get(x - 1, y) ? 'l' : !m.get(x + 1, y) ? 'r' : !m.get(x, y - 1) ? 't' : !m.get(x, y + 1) ? 'b' : ''; col(x, y, e); }
+  const m = new Shape(img.w, img.h), s = sz / 14, X = (v) => cx + v * s, Y = (v) => yb + 0.5 - v * s;
+  for (const side of [-1, 1]) m.poly([...HORN_O, ...HORN_I].map(([u, v]) => [cx + side * u * s + (side < 0 ? 0 : 0), Y(v)]), 1);
+  m.poly(FLAME.map(([u, v]) => [X(u) + 0.5, Y(v)]), 2);
+  for (let i = -Math.round(2.6 * s); i < Math.round(2.6 * s); i++) for (let j = 0; j < Math.max(2, Math.round(1.8 * s)); j++) m.set(cx + i, yb - j, 1);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const p = m.get(x, y); if (!p) continue; const e = m.get(x + 1, y) !== p ? 'r' : m.get(x, y - 1) !== p ? 't' : m.get(x - 1, y) !== p ? 'l' : m.get(x, y + 1) !== p ? 'b' : ''; col(x, y, e, p === 2); }
   return m; }
 
 // ---------------------------------------------------------------- cloth
@@ -162,43 +163,40 @@ export function thorn(img, x, yb, h, o = {}) { const seed = o.seed ?? 1, lean = 
       if (d >= 1 && s === len - 1 && o.leaves !== false && H(X, Y, seed) > 0.4) { img.px(X - 1, Y - 1, LF[2]); img.px(X, Y - 1, LF[3]); img.px(X - 1, Y, LF[1]); } } };
   for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + lean * 0.9 + (k - (n - 1) / 2) * 0.42 + (H(k, seed) - 0.5) * 0.3; twig(x + k - (n >> 1), yb, a, Math.round(h * (0.75 + 0.35 * H(k, seed, 2))), k === (n >> 1) ? 2 : 2, 0); } }
 // angular grit and scree: Voronoi stones cs across in a heap of profile prof(u) (0..1), basalt-dark with lit tops
-export function scree(img, x, yb, w, h, o = {}) { const cs = o.cs ?? 5, seed = o.seed ?? 1, R = o.R ?? ST, b = o.b ?? 2, prof = o.prof ?? ((u) => Math.pow(Math.sin(u * Math.PI), 0.7));
+export function scree(img, x, yb, w, h, o = {}) { const cs = o.cs ?? 5, seed = o.seed ?? 1, R = o.R ?? BAS, b = o.b ?? 3, prof = o.prof ?? ((u) => Math.pow(Math.sin(u * Math.PI), 0.7));
   const cell = (px, py) => { const gx = Math.floor(px / cs), gy = Math.floor(py / cs); let d1 = 9, d2 = 9, bx = 0, by = 0, bh = 0; for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const cx = gx + a, cy = gy + c, ox = (cx + H(cx, cy, seed)) * cs, oy = (cy + H(cx, cy, seed + 1)) * cs, d = Math.max(Math.abs(px - ox), Math.abs(py - oy) * 1.2) / cs; if (d < d1) { d2 = d1; d1 = d; bx = ox; by = oy; bh = H(cx, cy, seed + 2); } else if (d < d2) d2 = d; } return { d1, d2, bx, by, bh }; };
   for (let i = 0; i < w; i++) { const t = Math.round(h * prof((i + 0.5) / w)); for (let j = 0; j < t; j++) { const X = x + i, Y = yb - t + j, c = cell(i + 200, Y + 200), lx = (i + 200 - c.bx) / cs, ly = (Y + 200 - c.by) / cs; let tn = b + (c.bh < 0.3 ? -1 : c.bh > 0.75 ? 1 : 0);
       if (ly < -0.25) tn += 1; else if (lx > 0.3) tn += 1; else if (ly > 0.3 || lx < -0.35) tn -= 1; if (c.d2 - c.d1 < 0.16) tn = b - 2; if (j === 0) tn += 1;
       img.px(X, Y, o.warm && c.bh > 0.62 ? idx(CY, cl(tn, 0, 5)) : idx(R, cl(tn, 0, 6))); } } }
 
 // ---------------------------------------------------------------- arms and gear
-// a halberd standing blade up: an ash shaft (2 wide) from the foot yb up h px, iron langets, the head: a top spike, an axe blade to the
-// right (cutting edge bright), a back fluke to the left. o.flip turns the axe to the left.
-export function halberd(img, x, yb, h, o = {}) { const top = yb - h, f = o.flip ? -1 : 1, hy = top + 12;
-  for (let j = top + 9; j < yb; j++) { img.px(x, j, WD[3]); img.px(x + 1, j, WD[4]); if (H(x, j >> 3, 4) > 0.8) img.px(x, j, WD[2]); }
-  for (let j = yb - 3; j < yb; j++) { img.px(x, j, I[2]); img.px(x + 1, j, I[3]); }
-  for (let j = hy; j < hy + 12; j++) { img.px(x - 1 + (f > 0 ? 0 : 3), j, I[2]); }
-  // spike
-  for (let j = 0; j < 10; j++) { const w2 = j < 3 ? 1 : 2; for (let i = 0; i < w2; i++) img.px(x + i, top + j, I[i === w2 - 1 ? (j < 4 ? 5 : 4) : 3]); }
-  // axe blade: a broad crescent edge facing out, its neck on the shaft
-  for (let j = 0; j < 10; j++) { const reach = j < 1 ? 3 : j < 8 ? 6 + (j > 2 && j < 6 ? 1 : 0) : 4 - (j - 8); for (let i = 1; i <= reach; i++) { const X = x + (f > 0 ? 1 + i : -i), edge = i === reach; img.px(X, hy - 1 + j, edge ? I[j < 5 ? 5 : 4] : I[i < 3 ? 2 : 3 + (j < 3 ? 1 : 0)]); } }
-  // back fluke: a hooked spur curving up
-  for (const [dx, dy] of [[1, 2], [2, 2], [3, 1], [4, 0], [4, -1]]) img.px(x + (f > 0 ? -dx : 1 + dx), hy + dy, I[dx > 2 ? 3 : 2]);
-  img.px(x, hy - 2, I[4]); img.px(x + 1, hy - 2, I[5]); }
-// a pavise: a tall standing shield of boards under gesso and paint, a raised spine down its middle, the corners of its top clipped, painted
-// blood red with a black border and the flame horns. (x, y) its top left; o.wear chips (pale gesso), o.bolt a crossbow bolt stuck in it.
-export function pavise(img, x, y, w, h, o = {}) { const seed = o.seed ?? 1, sp = Math.max(4, Math.round(w * 0.22)), s0 = Math.round((w - sp) / 2), F = o.R ?? CP, fb = o.b ?? 2;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const clip = j < 3 && (i < 3 - j || i > w - 4 + j); if (clip) continue; let c, t = fb;
-    const border = i < 2 || i >= w - 2 || j < 2 || j >= h - 3, spine = i >= s0 && i < s0 + sp;
-    if (j >= h - 2) { c = idx(WD, 1 + (i > w - 4 ? 1 : 0)); img.px(x + i, y + j, c); continue; }
-    if (border) { c = (o.border ?? DP)[i === w - 1 || j === 0 ? 2 : i >= w - 2 ? 2 : 1]; img.px(x + i, y + j, c); continue; }
-    if (spine) { const u = (i - s0 + 0.5) / sp; t = fb + (u < 0.2 ? -1 : u > 0.62 ? 1 : 0) + (u > 0.85 ? 1 : 0); if (j === 2) t += 1; }
-    else { t = fb + (i > s0 + sp ? 0 : -1); if (i === s0 - 1) t -= 1; if (i === s0 + sp) t += 0; if (j === 2) t += 1; }
-    img.px(x + i, y + j, idx(F, cl(t, 0, 5))); }
-  if (o.device !== false) flameHorns(img, x + Math.round(w / 2), y + Math.round(h * 0.52), o.dsz ?? Math.round(Math.min(w * 0.62, h * 0.38)), (X, Y, e) => { const onSpine = X >= x + s0 && X < x + s0 + sp; img.px(X, Y, e === 'r' || e === 't' ? (onSpine ? DP[2] : DP[1]) : DP[0]); });
-  // a lower band: a black bar across under the device
-  if (o.band !== false) for (let i = 2; i < w - 2; i++) for (let j = 0; j < 2; j++) img.px(x + i, y + Math.round(h * 0.72) + j, DP[j === 0 ? 1 : 0]);
-  // wear: the paint chipped back to pale gesso at the edges and where the bearer's hand went
-  for (let k = 0; k < (o.wear ?? 3); k++) { const ex = x + 2 + Math.floor(H(k, seed, 3) * (w - 6)), ey = y + 3 + Math.floor(H(k, seed, 5) * (h - 8)), ww = 2 + Math.floor(H(k, seed, 7) * 2);
+// a halberd standing blade up: an ash shaft (2 wide) from the foot yb up h px (2 m is 76), an iron shoe, langets riveted down the shaft, the
+// head pixelled by hand: a long top spike, a broad axe blade (its bevelled edge bright) and a back fluke hooking down. o.flip turns it.
+const HALB = ['.....d.......', '.....d.......', '.....cd......', '.....cd......', '.....cd......', '.....bc......', '.....bc......', '....abcb..d..', '....abcbbccd.',
+  '.k..abcbbbbcd', 'kk..abcbbbbcd', '.kkkabcbbbbbd', '....abcabbbbd', '....abcabbbcd', '....abcaabbcd', '....abc.aabcd', '....abc...acd', '....abc....d.', '.....ww......', '....kbck.....'];
+export function halberd(img, x, yb, h, o = {}) { const top = yb - h, f = !!o.flip, C = { a: I[2], b: I[3], c: I[4], d: I[5], k: I[1], w: WD[3] };
+  for (let j = top + HALB.length; j < yb; j++) { const g = H(x, j >> 3, 4) > 0.82; img.px(x, j, g ? WD[2] : WD[3]); img.px(x + 1, j, WD[4]); }
+  for (let j = top + 20; j < top + 30; j++) { img.px(f ? x + 2 : x - 1, j, I[2]); } img.px(f ? x + 2 : x - 1, top + 24, I[4]);
+  for (let j = yb - 4; j < yb; j++) { img.px(x, j, I[2]); img.px(x + 1, j, I[3]); }
+  HALB.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; const X = f ? x + 1 - (i - 5) : x + (i - 5); img.px(X, top + j, C[ch]); } }); }
+// a pavise: a tall standing shield of boards under hide, gesso and paint, gently convex across (banded), a raised spine down its middle, its
+// head a shallow arch, two iron foot-spikes to plant it, a black border and the flame horns on blood red. (x, y) top left, h to the foot of the
+// board (the spikes go 3 below); o.wear chips to pale gesso; o.bolt [x, y] a crossbow bolt stuck in it; o.feet false for a racked one.
+export function pavise(img, x, y, w, h, o = {}) { const seed = o.seed ?? 1, sp = Math.max(4, Math.round(w * 0.2)), s0 = Math.round((w - sp) / 2), F = o.R ?? CP, fb = o.b ?? 2, arch = o.arch ?? 3;
+  const topAt = (i) => Math.round(arch * (1 - Math.pow(((i + 0.5) / w - 0.5) * 2, 2)));
+  for (let i = 0; i < w; i++) { const t0 = arch - topAt(i); for (let j = t0; j < h; j++) { let t = fb;
+    const border = i < 2 || i >= w - 2 || j < t0 + 2 || j >= h - 2, spine = i >= s0 && i < s0 + sp, u = (i + 0.5) / w;
+    if (border) { img.px(x + i, y + j, (i === w - 1 || j === t0) ? DP[3] : i === w - 2 || j === t0 + 1 ? DP[2] : DP[1]); continue; }
+    if (spine) { const v = (i - s0 + 0.5) / sp; t = fb + (v < 0.25 ? -1 : v > 0.6 ? 1 : 0); }
+    else { t = fb + (u < 0.16 ? -1 : u > 0.72 && u < 0.92 ? 1 : 0); if (i === s0 - 1) t -= 1; }
+    if (j === t0 + 2) t += 1;
+    img.px(x + i, y + j, idx(F, cl(t, 0, 4))); } }
+  if (o.device !== false) flameHorns(img, x + Math.round(w / 2), y + Math.round(h * 0.5), o.dsz ?? Math.max(9, Math.round(Math.min((w - 6) / 1.25, h * 0.34))), (X, Y, e, fl) => { img.px(X, Y, fl ? (e === 'r' ? DP[2] : DP[1]) : e === 'r' || e === 't' ? DP[2] : DP[0]); });
+  if (o.band !== false) for (let i = 2; i < w - 2; i++) { img.px(x + i, y + Math.round(h * 0.7), DP[1]); img.px(x + i, y + Math.round(h * 0.7) + 1, DP[0]); img.px(x + i, y + Math.round(h * 0.7) + 3, DP[1]); }
+  for (let k = 0; k < (o.wear ?? 3); k++) { const ex = x + 2 + Math.floor(H(k, seed, 3) * (w - 6)), ey = y + 4 + Math.floor(H(k, seed, 5) * (h - 9)), ww = 2 + Math.floor(H(k, seed, 7) * 2);
     for (let i = 0; i < ww; i++) { over(img, ex + i, ey, HM[2]); if (i < ww - 1) over(img, ex + i, ey + 1, HM[1]); } }
-  if (o.bolt) { const [bx, by] = o.bolt; for (let i = 0; i < 9; i++) img.px(bx - i, by + (i >> 2), i < 6 ? WD[3 + (i & 1)] : HM[3 - (i & 1)]); img.px(bx + 1, by, I[3]); img.px(bx, by - 1, DP[0]); } }
+  if (o.feet !== false) for (const fx of [x + 3, x + w - 5]) for (let j = 0; j < 3; j++) { img.px(fx, y + h + j, I[2]); if (j < 2) img.px(fx + 1, y + h + j, I[3]); }
+  if (o.bolt) { const [bx, by] = o.bolt; for (let i = 0; i < 10; i++) img.px(bx - i, by + (i > 6 ? 1 : 0), i < 7 ? WD[i & 1 ? 3 : 4] : HM[i & 1 ? 2 : 3]); img.px(bx - 8, by, HM[4]); img.px(bx, by + 1, DP[0]); img.px(bx + 1, by, DP[0]); } }
 // a spoked cart wheel side-on: an iron tyre, felloe segments, n spokes (o.broken: indexes of snapped spokes), a nave with an iron band
 export function wheel(img, cx, cy, r, o = {}) { const n = o.n ?? 10, broke = new Set(o.broken ?? []), lit = (x, y) => (x + 0.5 - cx) * 0.6 - (y + 0.5 - cy) * 0.8, hub = o.hub ?? Math.max(3, Math.round(r * 0.26));
   for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + (o.rot ?? 0.15), L = broke.has(k) ? 0.45 : 1; for (let s = hub; s <= (r - 4) * L + (L < 1 ? 0 : 1); s += 0.5) { const X = Math.round(cx + Math.cos(a) * s), Y = Math.round(cy + Math.sin(a) * s); img.px(X, Y, WD[2]); img.px(X + (Math.abs(Math.sin(a)) > 0.5 ? 1 : 0), Y + (Math.abs(Math.sin(a)) > 0.5 ? 0 : 1), WD[3]); }
@@ -208,11 +206,23 @@ export function wheel(img, cx, cy, r, o = {}) { const n = o.n ?? 10, broke = new
     else if (d >= r - 4.2) { const seg = ((ang + Math.PI) / (Math.PI * 2) * (n / 2)) % 1; img.px(x, y, seg < 0.06 ? WD[0] : idx(WD, 2 + (l > r * 0.35 ? 1 : l < -r * 0.4 ? -1 : 0) + (d < r - 3.4 ? -1 : 0))); } }
   for (let y = Math.floor(cy - hub); y <= Math.ceil(cy + hub); y++) for (let x = Math.floor(cx - hub); x <= Math.ceil(cx + hub); x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > hub) continue; const l = lit(x, y);
     img.px(x, y, d < hub * 0.42 ? I[0] : d > hub - 1.2 ? I[cl(2 + (l > 0 ? 2 : 0), 0, 5)] : idx(WD, 2 + (l > 0 ? 1 : -1))); } }
-// a hemp sack slumped on the ground: a tied neck, folds, seam; cx centre, yb foot; o.split spills meal from a slit
-export function sack(img, cx, yb, w, h, o = {}) { const R = o.R ?? HM, b = o.b ?? 1, y0 = yb - h, lean = o.lean ?? 0;
-  for (let j = 0; j < h; j++) { const t = j / (h - 1), neck = j < 4, hw = neck ? 1.6 + j * 0.5 : (w / 2) * (0.78 + 0.22 * Math.sin(Math.min(1, (t - 0.1) * 1.3) * Math.PI * 0.62)), off = Math.round(lean * (1 - t) * 3);
-    for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); let tn = b + cylTone(u) * 0.8; if (j === 4) tn -= 1; if (j === h - 1) tn -= 1; if (!neck && (x - Math.round(cx - hw)) % 6 === 2 && j % 9 < 6 && j > 6) tn -= 1; if (j === 5 && !neck) tn += 1; img.px(x + off, y0 + j, idx(R, Math.round(tn))); } }
-  for (let x = cx - 2; x <= cx + 1; x++) img.px(x + Math.round(lean * 3), y0 + 3, RB[1]); }
+// a hemp sack standing slumped: a full rounded body, the mouth gathered and tied with a cord, a ruffled tuft over the tie, creases; cx centre,
+// yb foot. o.lie: lying on its side (w long, h high), the tied end to the right
+export function sack(img, cx, yb, w, h, o = {}) { const R = o.R ?? HM, b = o.b ?? 2, seed = o.seed ?? 1;
+  if (o.lie) { const x0 = Math.round(cx - w / 2), y0 = yb - h;
+    for (let i = 0; i < w - 4; i++) { const u = (i + 0.5) / (w - 4), hw = h * (0.86 + 0.14 * Math.sin(u * Math.PI)) * (u > 0.88 ? 1 - (u - 0.88) * 2.2 : 1), top = yb - Math.round(hw);
+      for (let y = top; y < yb; y++) { const v = (y - top + 0.5) / (yb - top); let t = b + (v < 0.22 ? 1 : v < 0.5 ? 0 : v < 0.82 ? -1 : -1) + (v < 0.1 ? 1 : 0); if (i % 7 === 3 && v > 0.3 && v < 0.85) t -= 1; if (i === 0) t -= 1; img.px(x0 + i, y, idx(R, t)); } }
+    const ny = yb - Math.round(h * 0.55); for (let j = -2; j <= 1; j++) { img.px(x0 + w - 4, ny + j, RB[1]); } for (const [dx, dy, t] of [[1, -3, 2], [2, -2, 3], [1, -1, 1], [2, 0, 2], [3, 1, 3], [1, 1, 1], [2, 2, 1]]) img.px(x0 + w - 4 + dx, ny + dy, idx(R, b + t - 1)); return; }
+  const y0 = yb - h, body = h - 4;
+  for (let j = 0; j < body; j++) { const v = j / (body - 1), hw = (w / 2) * (v < 0.3 ? 0.62 + v * 1.0 : 0.92 + 0.08 * Math.sin((v - 0.3) / 0.7 * Math.PI * 0.8)) , x0 = Math.round(cx - hw), x1 = Math.round(cx + hw);
+    for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); let t = b + cylTone(u) * 0.8; if (j < 2) t += 1; if (j === body - 1) t -= 1; if (j > 3 && (x - x0) % 6 === 4 && H(x, j >> 2, seed) > 0.35) t -= 1; img.px(x, y0 + 4 + j, idx(R, Math.round(t))); } }
+  // the neck: gathered folds, a cord round it, a tuft above
+  for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) img.px(cx + i, y0 + 1 + j, idx(R, b + (i === 2 ? 1 : i === -2 ? -1 : 0) + (j === 0 ? 1 : 0)));
+  for (const [i, j, t] of [[-3, 0, 0], [-2, -1, 1], [0, -1, 2], [1, 0, 2], [3, 0, 1], [2, -1, 1]]) img.px(cx + i, y0 + 1 + j, idx(R, b + t));
+  for (let i = -3; i <= 2; i++) img.px(cx + i, y0 + 4, RB[i > 0 ? 2 : 1]); }
+// spilled meal: a low pale heap that runs out from a slit, grains at its edge in 2 px groups (dull, never gold)
+export function spill(img, x, yb, w, h, o = {}) { const R = o.R ?? HM; for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, t = Math.max(1, Math.round(h * Math.pow(Math.max(0, 1 - u), 0.7))); for (let j = 0; j < t; j++) img.px(x + i, yb - 1 - j, idx(R, (o.b ?? 2) + (j === t - 1 ? 1 : 0) - (j === 0 ? 1 : 0))); }
+  for (let k = 0; k < Math.round(w / 6); k++) { const gx = x + w + 1 + Math.floor(H(k, 2, o.seed ?? 1) * 6), gy = yb - 1; img.px(gx + k * 3, gy, idx(R, 2)); img.px(gx + k * 3 + 1, gy, idx(R, 1)); } }
 // a bed of dull coals in a fire vessel: lumps of black with a few ember clusters (carpet and flame darks, never a glow); returns the flame point
 export function coals(img, cx, y, w, o = {}) { const n = Math.max(3, Math.round(w / 3));
   for (let k = 0; k < n; k++) { const lx = Math.round(cx - w / 2 + k * (w / n) + H(k, y, 3) * 1.5), lh = 2 + (Math.abs(k - n / 2) < n / 3 ? 1 : 0); for (let j = 0; j < lh; j++) for (let i = 0; i < 3; i++) img.px(lx + i, y - j, j === lh - 1 ? (H(k, i, 7) > 0.5 ? EA[2] : BK[2]) : BK[1]); }
