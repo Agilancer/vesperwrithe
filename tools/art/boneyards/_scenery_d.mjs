@@ -1,11 +1,12 @@
 // The Bone Yards scenery, FLOOR builder, part d: the dead-house, the mourners, the Watch's small things and the yew (roster in _scenery_a.mjs).
 import { mk, item, shape, bx, cy, cH, post, beam, boards, pole, cord, strap, nail, rust, stone, flint, mound, clod, heap, on, run,
-  H, idx, cl, DP, EA, GR, LF, BK, WD, I, LM, HL, BZ, VG, BN, DT, RU, RB, RG, ST, GB, CRM, CP } from './_scenery_kit.mjs';
+  H, idx, cl, DP, EA, GR, LF, BK, WD, I, LM, HL, BZ, VG, BN, DT, RU, RB, RG, ST, GB, CRM, CP, CPP } from './_scenery_kit.mjs';
 
 // a coffin lying, seen along its side: a deal box with a moulded lid lip, the side kerfed where it was bent at the shoulder, lid screws,
 // iron drop grips at shoulder, waist and foot
 function coffinSide(img, x, y, w, h, R, b, o = {}) { const sh = Math.round(w * 0.27);
   boards(img, x, y + 2, w, h - 2, R, b, h - 2, { seed: o.seed ?? 3, vary: false });
+  for (let i = 1; i < w - 1; i++) img.px(x + i, y + 2, idx(R, b));
   for (let i = -1; i <= w; i++) { img.px(x + i, y, idx(R, b + 1)); img.px(x + i, y + 1, idx(R, b - 1)); }          // the lid's lip
   for (let k = 0; k < 3; k++) for (let j = 4; j < h - 2; j++) img.px(x + sh - 2 + k * 2, y + j, idx(R, b - 1));                       // the shoulder kerfs
   for (let i = 4; i < w - 3; i += 8) { img.px(x + i, y, I[3]); img.px(x + i + 1, y, I[2]); }                                        // lid screws
@@ -56,36 +57,44 @@ const coffinUpright = () => mk(34, 73, (img) => {
   for (const x of [cx - 10, cx - 9, cx + 9, cx + 10]) on(img, x, yt + 17, HL[5]);
   return []; });
 
-// 28 a pair of oak coffin stools: the lowering webs looped over one, a folded oxblood pall on the other
-const coffinStools = () => mk(50, 27, (img) => {
-  const yb = 26;
-  const stool = (x) => { for (const [l0, l1] of [[x + 1, x - 1], [x + 15, x + 17]]) pole(img, l0, yb - 21, l1, yb, WD, 2, 2); beam(img, x, yb - 10, 17, 2, WD, 1, { end: false }); beam(img, x - 1, yb - 23, 19, 3, WD, 2, { seed: x }); };
+// 28 a pair of oak coffin stools at the knee (seat 16): the lowering webs laid over one, a folded pall of the Watch's cloth on the other
+const coffinStools = () => mk(50, 21, (img) => {
+  const yb = 20, st = yb - 16;
+  const stool = (x) => { for (const [l0, l1] of [[x + 2, x], [x + 14, x + 16]]) pole(img, l0, st + 2, l1, yb, WD, 2, 2); beam(img, x + 1, yb - 6, 15, 2, WD, 1, { end: false }); beam(img, x, st, 17, 3, WD, 2, { seed: x }); };
   stool(3); stool(29);
-  // the lowering webs: two flat canvas straps laid over the seat, hanging straight down its front, one pooled on the floor in a fold
-  for (const [x, len] of [[6, 22], [13, 15]]) { for (let i = 0; i < 4; i++) img.px(x + i, yb - 24, GB[i > 1 ? 3 : 2]);
-    for (let j = 0; j < len; j++) for (let i = 0; i < 3; i++) img.px(x + i, yb - 23 + j, GB[i === 2 ? 2 : i === 0 ? 0 : 1]);
-    for (let i = 0; i < 3; i++) img.px(x + i, yb - 23 + len, GB[0]); }
-  for (let i = 0; i < 12; i++) { img.px(6 + i, yb, GB[i > 8 ? 2 : 1]); if (i < 4) img.px(6 + i, yb - 1, GB[1]); }
-  // the pall: oxblood cloth folded in a stack on the other stool, its folded edges lit, the end of it hanging over the side in folds
-  for (let f = 0; f < 4; f++) { const y = yb - 25 - f * 2; for (let i = 0; i < 17 - f; i++) { img.px(29 + i, y, CP[i > 11 ? 2 : 1]); img.px(29 + i, y + 1, CP[0]); } img.px(45 - f, y, CP[2]); }
-  for (let j = 0; j < 9; j++) { const w = 4 + Math.floor(j / 3); for (let i = 0; i < w; i++) img.px(27 + i - Math.floor(j / 3), yb - 24 + j, CP[(i + j) % 3 === 0 ? 0 : 1]); }
-  for (let i = 30; i < 45; i++) if (i % 6 === 2) img.px(i, yb - 30, BN[1]);                                                 // a pale cross-hem of the pall
+  // the lowering webs: a canvas strap laid along the seat, a second slung over it in a loop whose belly hangs below the seat, its ends
+  //   doubled over the seat's edge
+  for (let i = 4; i < 19; i++) img.px(i, st - 1, GB[i > 13 ? 2 : 1]);
+  for (let i = 0; i < 11; i++) { const u = (i - 5) / 5.5, y = Math.round(st + 3 + 7 * (1 - u * u)); img.px(6 + i, y, GB[i > 5 ? 2 : 1]); img.px(6 + i, y + 1, GB[0]); if (Math.abs(u) > 0.75) for (let yy = st + 2; yy < y; yy++) img.px(6 + i, yy, GB[i > 5 ? 2 : 1]); }
+  for (const x of [5, 6, 16, 17]) img.px(x, st + 2, GB[x > 10 ? 2 : 1]);
+  // the pall: folded twice on the seat (each fold a hard band, its edge lit), its end hanging over the near side in three folds
+  for (let f = 0; f < 2; f++) { const y = st - 3 + f * 2 - 1; for (let i = 0; i < 16 - f * 2; i++) { const x = 30 + f + i; img.px(x, y, CPP[3]); img.px(x, y + 1, CPP[2]); } img.px(30 + f, y, CPP[2]); img.px(30 + f, y + 1, CPP[1]); }
+  for (let i = 0; i < 17; i++) img.px(30 + i, st - 1, CPP[1]);
+  const hang = [1, 2, 2, 3, 1, 2];                                                                                     // the hanging end's folds, left to right
+  for (let j = 0; j < 9; j++) for (let i = 0; i < hang.length; i++) { if (j > 6 && (i === 0 || i === 5)) continue; img.px(27 + i, st - 1 + j, CPP[j === 0 ? Math.min(3, hang[i] + 1) : hang[i]]); }
+  for (let i = 0; i < 4; i++) img.px(28 + i, st + 8, CPP[1]);
+  // a pale cross sewn on the hanging end
+  for (const [x, y] of [[30, st + 2], [30, st + 3], [30, st + 4], [29, st + 3], [31, st + 3]]) img.px(x, y, GB[2]);
   return []; });
 
-// 29 a mourners' bench: a heavy oak seat (22) on slab ends cut with arches at the foot, a back rail on two uprights, worn pale where hands rest
+// 29 a mourners' bench: a heavy oak seat (17) on slab ends cut with arches at the foot, the ends rising as posts (34) that carry an open
+//   back: a top rail with a lettered strip and a lower rail, the wall seen between; the seat's front edge worn pale where hands rest
 const mourningBench = () => mk(58, 36, (img) => {
-  const yb = 35;
-  // the slab ends: thick boards with a pointed arch cut out at the foot and a rounded top, tenons through the seat
-  for (const x of [5, 46]) { shape(img, (s) => { s.rect(x, yb - 20, 7, 21, 1); }, { 1: bx(WD, 2, { hi: 1 }) });
+  const yb = 35, sy = yb - 17;
+  // the back posts behind the ends, rising to the top rail
+  for (const x of [6, 48]) post(img, x, 2, 4, sy - 1, WD, 1, { seed: x });
+  // the open back: a top rail (a lettered strip let into it), a lower rail, three plain splats between
+  beam(img, 4, 2, 50, 4, WD, 2, { seed: 6 }); for (let i = 16; i < 42; i++) if (H(i, 2, 7) > 0.3 && i % 6) img.px(i, 4, WD[0]);
+  beam(img, 8, 11, 42, 2, WD, 1, { seed: 7 });
+  for (const x of [19, 28, 37]) post(img, x, 6, 2, 5, WD, 1, { seed: x, top: false });
+  for (const x of [6, 48]) { img.px(x + 1, 3, WD[4]); img.px(x + 2, 3, WD[4]); }
+  // the slab ends: thick boards with a pointed arch cut out at the foot, tenons through the seat
+  for (const x of [5, 46]) { shape(img, (s) => { s.rect(x, sy + 2, 7, yb - sy - 1, 1); }, { 1: bx(WD, 2, { hi: 1 }) });
     for (let j = 0; j < 7; j++) for (let i = 0; i < 3; i++) { const hw = j < 3 ? 1.5 - (3 - j) * 0.4 : 1.5; if (Math.abs(i - 1) <= hw) img.px(x + 2 + i, yb - 6 + j, 0); } }
-  beam(img, 2, yb - 23, 54, 4, WD, 3, { seed: 3 });
-  for (let i = 10; i < 48; i++) if (H(i >> 2, 1, 5) > 0.45) img.px(i, yb - 23, WD[5]);                                    // the front edge worn pale by hands
-  beam(img, 9, yb - 13, 40, 2, WD, 1, { end: false });
-  // the back: two uprights rising from the ends and a broad back rail, a lettered strip let into it
-  for (const x of [7, 47]) post(img, x, 3, 4, yb - 26, WD, 2, { seed: x });
-  beam(img, 4, 5, 50, 5, WD, 2, { seed: 6 }); beam(img, 6, 14, 46, 2, WD, 1, { seed: 7 });
-  for (let i = 18; i < 40; i++) if (H(i, 2, 7) > 0.3 && i % 6) img.px(i, 7, WD[0]);
-  for (const x of [8, 48]) { img.px(x, 6, WD[4]); img.px(x + 1, 6, WD[4]); }
+  beam(img, 2, sy, 54, 4, WD, 3, { seed: 3 });
+  for (let i = 10; i < 48; i++) if (H(i >> 2, 1, 5) > 0.45) img.px(i, sy, WD[5]);                                    // the front edge worn pale by hands
+  for (const x of [7, 49]) { img.px(x, sy + 1, WD[1]); img.px(x + 1, sy + 1, WD[2]); }                               // the tenons' ends through the seat
+  beam(img, 11, yb - 8, 36, 2, WD, 1, { end: false });
   return []; });
 
 // 30 a coffin bell: a little bronze bell in an iron crook on a post at the head of a fresh grave, its cord run down a pipe into the earth
@@ -154,9 +163,11 @@ const wreathStake = () => mk(24, 44, (img) => {
     const R = bay ? RB : k % 2 ? RG : GR, b = bay ? 2 : k % 2 ? 2 : 1, t = b + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0);
     for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]]) { const X = x + p, Y = y + q, d = Math.hypot(X + 0.5 - cx, Y + 0.5 - cy0); if (d < 4.2 || d > 8.6) continue; img.px(X, Y, (p === 1 && q === 0) || (p === 0 && q === -1) ? idx(R, t + 1) : idx(R, t)); } }
   for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.4, x = Math.round(cx + Math.cos(a) * 7.6), y = Math.round(cy0 + Math.sin(a) * 7.6); img.px(x, y, RB[1]); img.px(x + 1, y, RB[1]); }
-  // the ribbon: a bow at the wreath's foot, its single tail running down the stake, tapering
-  for (const [x, y, c] of [[cx - 3, cy0 + 7, CP[1]], [cx - 2, cy0 + 6, CP[2]], [cx - 1, cy0 + 7, CP[0]], [cx, cy0 + 7, CP[1]], [cx + 1, cy0 + 6, CP[2]], [cx + 2, cy0 + 7, CP[1]], [cx - 2, cy0 + 8, CP[0]], [cx + 1, cy0 + 8, CP[0]]]) img.px(x, y, c);
-  for (let j = 0; j < 9; j++) { img.px(cx + 1 + (j > 5 ? 1 : 0), cy0 + 9 + j, CP[j % 3 === 0 ? 2 : 1]); if (j < 5) img.px(cx + 2, cy0 + 9 + j, CP[0]); }
+  // the ribbon: a bow of the Watch's dull violet crape at the wreath's top where it is wired to the stake, a single tail falling over
+  //   the ring's left side and ending well up (never toward the floor)
+  for (const [x, y, c] of [[cx - 3, cy0 - 7, CPP[2]], [cx - 2, cy0 - 8, CPP[3]], [cx - 1, cy0 - 7, CPP[1]], [cx, cy0 - 7, CPP[2]], [cx + 1, cy0 - 8, CPP[3]], [cx + 2, cy0 - 7, CPP[2]],
+    [cx - 3, cy0 - 6, CPP[1]], [cx - 2, cy0 - 6, CPP[2]], [cx + 1, cy0 - 6, CPP[2]], [cx + 2, cy0 - 6, CPP[1]], [cx - 1, cy0 - 6, CPP[1]], [cx, cy0 - 6, CPP[1]]]) img.px(x, y, c);
+  for (let j = 0; j < 7; j++) { const x = cx - 3 - (j > 2 ? 1 : 0) - (j > 5 ? 1 : 0); img.px(x, cy0 - 5 + j, CPP[j === 0 ? 2 : j % 3 === 2 ? 1 : 2]); if (j < 4) img.px(x + 1, cy0 - 5 + j, CPP[1]); }
   // the tin card wired on, a line of letters
   for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) img.px(cx + 4 + i, cy0 + 2 + j, I[j === 0 ? 4 : i === 4 ? 4 : 3]); img.px(cx + 5, cy0 + 4, I[1]); img.px(cx + 6, cy0 + 4, I[1]); img.px(cx + 7, cy0 + 4, I[2]);
   // the earth it is driven into
@@ -166,10 +177,10 @@ const wreathStake = () => mk(24, 44, (img) => {
 export const ITEMS = [
   item('sf_coffin_stack', "New coffins at the dead-house: a man's (54 long, 13 deep) and a shorter one stacked on two skids, raw deal with a moulded lid lip and lid screws, the sides kerfed where they bend at the shoulder, chalked numbers and a tally, sawdust", coffinStack),
   item('sf_coffin_upright', 'A stained elm coffin (72, a two-metre box) stood on end against the wall, face-on so its six sides show: a raised lid with a moulded border, a dull breastplate, screw rosettes, iron drop grips at its sides, dust on its shoulders', coffinUpright),
-  item('sf_coffin_stools', 'A pair of oak coffin stools (top 23): two canvas lowering webs laid over one and hanging down its front, one pooled on the floor, a folded oxblood pall with a pale cross-hem on the other, its end hanging over in folds', coffinStools),
-  item('sf_mourning_bench', "A heavy oak mourners' bench: seat 22 on slab ends cut with arches at the foot, a stretcher, a broad back rail (32) on two uprights with a lettered strip, the seat's front edge worn pale where hands rest", mourningBench),
+  item('sf_coffin_stools', 'A pair of oak coffin stools at knee height (seat 16): two canvas lowering webs laid over one and hanging down its front, one pooled on the floor; on the other a dull violet pall folded twice, its end hanging over the side in hard folds with a pale sewn cross', coffinStools),
+  item('sf_mourning_bench', "A heavy oak mourners' bench: the seat at 17 on slab ends cut with arches at the foot, a stretcher, the ends rising as posts to an open back (34): a lettered top rail, three splats and a lower rail; the seat's front edge worn pale where hands rest", mourningBench),
   item('sf_coffin_bell', 'A coffin bell (the safety bell): a little bronze bell (bottom 35) hung from an iron crook on a post at the head of a fresh clay grave, its cord run from the clapper down to an iron pipe let into the earth', coffinBell),
   item('sf_grave_lantern', 'A small cast-iron grave lantern (24) on a squared block of knapped flint, unlit: two panes of dark glass with a cold glint, a base plate, a gabled cap with a ring on its ridge', graveLantern),
   item('sf_yew_stump', 'An ancient yew bole sawn off at 31: fluted red-brown bark with flaked purple-grey plates, a stepped saw cut, a low limb sawn short and resting in the fork of a crutch post, flat sprays of new needles sprouting, roots into the turf', yewStump),
-  item('sf_wreath_stake', 'A dried wreath of yew and bay wired to a stake (42): gone brown, the yew dark and the bay olive, a faded oxblood ribbon bow with a single tapering tail, a little lettered tin card', wreathStake),
+  item('sf_wreath_stake', 'A dried wreath of yew and bay wired to a stake (42): gone brown, the yew dark and the bay olive, a bow of dull violet crape at its top with one short tail over the ring, a little lettered tin card', wreathStake),
 ];

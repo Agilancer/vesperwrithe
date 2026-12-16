@@ -35,7 +35,14 @@ export const flat = (R, b, o = {}) => ({ R, b, mode: 'flat', ...o });
 // tame() steps down one tone every pixel over 130 luma that has paint above it (so only the top edges keep the brightest tones)
 export const luma = (c) => 0.299 * (c & 255) + 0.587 * ((c >>> 8) & 255) + 0.114 * ((c >>> 16) & 255);
 export function tame(img, lim = 130) { const src = new Uint32Array(img.d); for (let y = 1; y < img.h; y++) for (let x = 0; x < img.w; x++) { const c = src[y * img.w + x]; if ((c >>> 24) < 128 || luma(c) <= lim) continue; if ((src[(y - 1) * img.w + x] >>> 24) < 128) continue; img.px(x, y, dn(c, 1)); } return img; }
-export function mk(w, h, fn, o = {}) { const img = new Img(w, h); const r = fn(img); if (o.tame !== false) tame(img); outline(img, OL, o); if (o.after) o.after(img); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
+// mk paints a piece; where its paint reaches the top row or a side column, the canvas grows by a pixel there so the outline has room
+// and no gilt shines on the walking row: the two foot rows keep gilt at its crevice tones (feet are in shadow)
+const FOOTGILT = new Set([GD[2], GD[3], GD[4], GD[5]]);
+export function mk(w, h, fn, o = {}) { let img = new Img(w, h); const r = fn(img); if (o.tame !== false) tame(img);
+  for (let y = h - 2; y < h; y++) for (let x = 0; x < w; x++) if (FOOTGILT.has(img.get(x, y))) img.px(x, y, GD[1]);
+  const A = (x, y) => (img.get(x, y) >>> 24) > 128; let T = 0, Lf = 0, Rt = 0; for (let x = 0; x < w; x++) if (A(x, 0)) T = 1; for (let y = 0; y < h; y++) { if (A(0, y)) Lf = 1; if (A(w - 1, y)) Rt = 1; }
+  if (T || Lf || Rt) { const g = new Img(w + Lf + Rt, h + T); g.blit(img, Lf, T); img = g; if (Array.isArray(r)) for (const f of r) { if ('x' in f) f.x += Lf; if ('y' in f) f.y += T; } }
+  outline(img, OL, o); if (o.after) o.after(img); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
 export const item = (k, title, paint) => ({ k, title, at: 'floor', paint });
 
 // ---------------------------------------------------------------- light

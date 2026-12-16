@@ -29,12 +29,12 @@ const limeStreaks = (img) => {
 // ---- smoke lick: soot rolled up the wall from a door head: a broad stain over the lintel that rises in billows, each billow a rounded lobe
 // with a darker heart, curling out at the top; three hard bands, ragged in two-row steps
 const smokeLick = (img) => {
-  const lobes = [[24, 34, 20, 7], [16, 27, 9, 6], [31, 26, 10, 7], [22, 19, 9, 6], [30, 15, 7, 5], [19, 11, 6, 5], [27, 7, 5, 4], [12, 20, 5, 4], [36, 18, 5, 4]];
-  for (let y = 0; y < 40; y++) for (let x = 0; x < 48; x++) { let best = 9;
-    for (const [lx, ly, rx, ry] of lobes) { const d = Math.hypot((x + 0.5 - lx) / rx, (y + 0.5 - ly) / ry) + (H(x >> 1, y >> 1, lx) > 0.8 ? 0.08 : 0); best = Math.min(best, d + (39 - y < 3 ? -0.4 : 0) + (ly < 20 ? 0.18 : 0)); }
-    if (y > 35) best = Math.min(best, Math.abs(x + 0.5 - 24) / 23 * 0.9);
-    if (best < 0.5) img.px(x, y, DP[0]); else if (best < 0.78) img.px(x, y, DP[1]); else if (best < 1) img.px(x, y, BK[1]); }
-  for (const [x, y] of [[14, 24], [33, 21], [25, 12]]) { img.px(x, y, BK[1]); img.px(x + 1, y, BK[1]); } };
+  // a soot fan from the door head (the bottom row, 42 wide over the opening): solid at the head, spreading as it climbs, then breaking
+  // into streaks of 2..4 columns that each give out at their own height
+  for (let x = 0; x < 48; x++) { const g = Math.floor((x + (H(x >> 2, 1, 4) > 0.5 ? 1 : 0)) / 3), hv = H(g, 2, 9), L = hv < 0.25 ? 0.34 : 0.45 + 0.55 * hv * (1 - Math.abs(x + 0.5 - 24) / 30);
+    for (let y = 0; y < 40; y++) { const v = (39 - y) / 36, hw = 20 + v * 4; if (Math.abs(x + 0.5 - 24) > hw) continue; const edge = Math.abs(x + 0.5 - 24) > hw - 2.5;
+      const reach = v < 0.3 ? 1 : L; if (v > reach) continue; const f = v / reach; let t = f < 0.35 ? 0 : f < 0.7 ? 1 : 2; if (edge) t += 1; if (t > 2 || (f > 0.85 && (x % 3 === 2))) continue;
+      img.px(x, y, t === 0 ? DP[0] : t === 1 ? DP[1] : BK[1]); } } };
 
 // ---- clay smears: yellow grave clay wiped off boots onto the flags, heel crescents, crumbs
 const claySmears = (img) => {
@@ -81,18 +81,19 @@ const tabletGhost = (img) => {
 
 // ---- frost hollow: a shallow dish of turf greyed with hoar, rime on the blade tips in clusters, thinner toward its rims
 const frostHollow = (img) => {
-  for (let x = 0; x < 46; x++) { const u = (x - 23) / 23, depth = Math.round(2 * (1 - u * u)), lit = H(x >> 1, 1, 3) > 0.5; img.px(x, 6, GR[1]); for (let j = 0; j < 3 - depth; j++) img.px(x, 5 - j, GR[lit ? 2 : 1]);
-    const top = 5 - (2 - depth); if (Math.abs(u) < 0.85 && H(x >> 1, 4, 5) > 0.35) { img.px(x, top, ICE[Math.abs(u) < 0.5 && lit ? 5 : 4]); if (H(x, 5, 6) > 0.6) img.px(x, top - 1, ICE[4]); } }
-  for (const x of [14, 22, 29]) { img.px(x, 4, ICE[6]); img.px(x + 1, 4, ICE[5]); } };
+  // a dished hollow in the turf: the blades shorter toward its middle, their tips furred with rime (ice 1..3, never a glint), the dish greyed
+  for (let x = 0; x < 46; x++) { const u = (x - 23) / 23, depth = Math.round(2 * (1 - u * u)), lit = H(x >> 1, 1, 3) > 0.5, hgt = 3 - depth + (H(x, 2, 7) > 0.7 ? 1 : 0);
+    img.px(x, 6, Math.abs(u) < 0.7 ? ICE[1] : GR[1]); for (let j = 1; j <= hgt; j++) img.px(x, 6 - j, GR[lit ? 2 : 1]);
+    if (Math.abs(u) < 0.9 && H(x >> 1, 4, 5) > 0.3) { img.px(x, 6 - hgt, ICE[lit ? 3 : 2]); if (lit && hgt > 1 && H(x, 5, 6) > 0.5) img.px(x, 7 - hgt, ICE[1]); } } };
 
 export const ITEMS = [
   ex('ex_lime_streaks', 'Lime leached from a coping joint: a white crust at the joint, seven runs greying down a flint wall, a tear at each foot', 'wall', 30, 44, limeStreaks, { ol: false }),
-  ex('ex_smoke_lick', 'Soot licked up over a pyre-house door head in three tongues, blackest at the lintel (48 wide: over a 42 opening and its jambs)', 'wall', 48, 40, smokeLick, { ol: false }),
+  ex('ex_smoke_lick', 'Soot fanned up from a pyre-house door head, blackest at the lintel, spreading as it climbs and breaking into streaks (48 wide: over a 42 opening and its jambs)', 'wall', 48, 40, smokeLick, { ol: false }),
   ex('ex_clay_smears', 'Yellow grave clay wiped off boots onto the flags: two smears, heel crescents, crumbs', 'floor', 44, 8, claySmears, { ol: false }),
   ex('ex_rail_rust', 'Two grave-rail stubs sawn off in their lead plugs on a coping, rust bled down in fans', 'wall', 30, 22, railRust, { ol: false }),
   ex('ex_flint_moss', 'Dull tufted moss grown along the mortar joints of a flint wall, thickest at the damp foot', 'wall', 40, 24, flintMoss, { ol: false }),
   ex('ex_spade_scar', 'A fresh spade cut in the turf: the clean slit, a sod flap turned back on its hinge showing clay, crumbs', 'floor', 36, 8, spadeScar, { ol: false }),
   ex('ex_damp_stain', 'A dark weep under a sill, tide-marked in two rings, drip runs at its foot (a wet stain, no wax)', 'wall', 30, 30, dampStain, { ol: false }),
   ex('ex_tablet_ghost', 'The scar of a lost tablet: cleaner render broken at its edges, four cramp holes bleeding rust, the ghosts of its letters', 'wall', 42, 32, tabletGhost, { ol: false }),
-  ex('ex_frost_hollow', 'Hoar in a turf hollow: rime on the blade tips in small clusters, the dish greyed to its rims', 'floor', 46, 8, frostHollow, { ol: false }),
+  ex('ex_frost_hollow', 'Hoar in a turf hollow: dull rime along the grass tops (ice 1..3), the dish greyed to its rims', 'floor', 46, 8, frostHollow, { ol: false }),
 ];

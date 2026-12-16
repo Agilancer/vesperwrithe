@@ -153,7 +153,8 @@ export function band(T, x0, x1, y, prof = 'string', o = {}) { const P = typeof p
 // ---- openings ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // a glazed sash: o.lit (a dim lamp somewhere inside: glassG 0..1, the plum curtains drawn to the sides, a gilt tie-back) or dark (night glass with the sky's
 // reflection in the upper panes and the moon's glint in one); glazing bars in a 3-wide grid with a heavier meeting rail
-export function glass(T, x0, y0, w, h, o = {}) { const nx = o.nx ?? 3, ny = o.ny ?? (h > 30 ? 4 : 3), sd = o.seed ?? 1, bar = o.bar ?? (o.lit ? Ls[1] : DR[2]);
+export function glass(T, x0, y0, w, h, o = {}) { if (o.lit && T.L && T.late && !o.relaid) T.L.push((TT) => glass(TT, x0, y0, w, h, { ...o, relaid: true, dim: o.dim || T.late === 'dim' }));
+  const nx = o.nx ?? 3, ny = o.ny ?? (h > 30 ? 4 : 3), sd = o.seed ?? 1, bar = o.bar ?? (o.lit ? Ls[1] : DR[2]);
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const q = (y - y0) / h, u = (x - x0) / w; let c;
     if (o.lit) { const core = 1 - Math.abs(u - 0.55) * 1.6 - Math.abs(q - 0.7) * 0.9; c = core > 0.55 ? GG[1] : core > 0.15 ? GG[0] : Hl[1]; if (o.dim) c = core > 0.6 ? GG[0] : Hl[1]; }
     else c = q < 0.35 ? (u > 0.5 ? Sk[3] : Sk[2]) : q < 0.5 && hash(x >> 2, 3, sd) > 0.6 ? Sk[2] : Dp[1];

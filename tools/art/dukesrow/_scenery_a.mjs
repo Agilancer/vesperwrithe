@@ -20,18 +20,18 @@
 //  c  sf_garden_engine   garden engine                     54 x 46  a watering engine: an oak tub on two wheels with copper hoops, a brass pump and a branch pipe
 //  c  sf_tripod_ladder   gardener's tripod ladder          34 x 100 an orchard tripod ladder for the tall clipping, a pair of shears on a rung, a line reel
 //  c  sf_coach_wheel     spare coach wheel                 52 x 56  a carriage wheel leant on a chock: grey-painted spokes lined in gold, iron tyre, gilt hub cap
-//  c  sf_sedan_poles     sedan chair poles in a rack       24 x 108 the two long carrying poles of a sedan chair stood in an oak rack, leather loops, gilt ferrules
+//  c  sf_sedan_poles     sedan chair poles in a rack       24 x 108 the two long carrying poles of a sedan chair stood in an oak rack, leather loops, brass ferrules
 //  c  sf_cut_frame       empty gilt frame                  36 x 52  a carved gilt picture frame leant on its blocks, the canvas cut out of it (the wall shows)
 //  c  sf_ormolu_jar      lidded jar with ormolu mounts     26 x 48  a tall covered jar glazed plum-black, gilt-bronze collar, lid knob and foot, on a carved gilt stand
 //  d  sf_fauteuil        gilt armchair                     30 x 42  a carved gilt fauteuil seen square, plum velvet back and seat, cabriole legs, worn velvet
-//  d  sf_tabouret        velvet footstool                  26 x 18  a tufted plum velvet tabouret on four little gilt cabriole legs, a bullion fringe
+//  d  sf_tabouret        velvet footstool                  26 x 20  a stuffed plum velvet tabouret on four little gilt cabriole legs, a bullion fringe
 //  d  sf_porter_chair    porter's hooded chair             36 x 66  a hall porter's hooded chair in plum leather, gilt nails, an oak base, a drawer for coals
 //  d  sf_longcase        longcase clock                    24 x 84  a plum-lacquer longcase with gilt mounts, a silvered dial stopped, a pendulum glass
 //  d  sf_commode         ormolu commode                    48 x 34  a bombe commode of plum lacquer, two drawers, ormolu handles and corner mounts, a grey stone top
 //  d  sf_console_oranges gilt console with oranges         42 x 48  a gilt pier table (top at 36) on scrolled legs with a stone top and a bowl heaped with oranges
-//  d  sf_pole_screen     pole screen                       24 x 62  a fire screen: a shield of grey silk worked in gold on a gilt pole, tripod foot
+//  d  sf_pole_screen     pole screen                       24 x 62  a fire screen: a shield of grey silk worked in gold (a laurel wreath) on a gilt pole, tripod foot
 //  d  sf_daybed          velvet daybed                     68 x 32  a plum velvet daybed with scrolled gilt ends, a bolster and a thrown cover
-//  d  sf_bird_cage       bird cage on a stand              26 x 86  an empty domed cage of gilt wire on a turned stand, its little door open
+//  d  sf_bird_cage       bird cage on a stand              26 x 78  an empty domed cage of gilt wire on a turned stand, its little door open
 //  d  sf_folding_screen  painted folding screen            60 x 62  three leaves of grey-and-gold painted canvas, topiary painted on them, one leaf torn
 // Light: the moon, upper right. Outline: ENV.hall[0]. Gilt dull (gold 1..3) and never on the walking row.
 import { mk, item, Shape, render, box, cyl, cylH, flat, lathe, solid, foliage, leafTone, rimLit, sprig, shag, block, moulding, moss, streak, crack, pebbles, bed,
@@ -80,21 +80,19 @@ const spiralCaisse = () => mk(30, 96, (img) => {
 });
 
 // ---------------------------------------------------------------- 2 three-tier box in a lead tub
-// a cast-lead tub: a heavy rolled lip, a raised border, the front parted into three panels by reeded pilasters, a sunflower roundel in the
-// middle and a hanging husk-drop in each side panel, all in relief; a pale oxide on the lip, damp at the foot
+// a cast-lead tub: a heavy rolled lip, a raised border round one long panel with a double swag of husks hung from three bosses,
+// all in relief; a pale oxide on the lip, damp at the foot
 function leadTub(img, x, y, w, yb, seed = 1) { const h = yb - y + 1, T = (X, Y, t) => img.px(X, Y, idx(LEAD, t));
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 2; if (j < 4) t = [4, 3, 2, 0][j]; else if (j === h - 1) t = 1; if (i === w - 1 && j > 3) t += 1; if (i === 0 && j > 3) t -= 1; T(x + i, y + j, t); }
   for (let i = -1; i <= w; i++) { T(x + i, y, i >= w - 2 ? 4 : 3); T(x + i, y + 1, i >= w - 3 ? 4 : 3); T(x + i, y + 2, 2); }                 // the lip stands proud
   const fy0 = y + 5, fy1 = yb - 2; const relief = (X, Y, lit) => { T(X, Y, lit ? 4 : 3); };
   for (let i = x + 1; i < x + w - 1; i++) { T(i, fy0, 3); T(i, fy1, 3); T(i, fy1 + 1, 1); }
-  const pil = [x + Math.round(w / 3) - 1, x + Math.round(2 * w / 3) - 1]; for (const px of pil) for (let j = fy0; j <= fy1; j++) { T(px, j, 1); T(px + 1, j, 4); T(px + 2, j, 3); }
-  // a husk swag cast in each side panel: hung from a boss at each top corner, sagging to a drop at its middle; lit on its upper edge
-  for (const [p0, p1] of [[x + 1, pil[0] - 1], [pil[1] + 3, x + w - 2]]) { const sy = fy0 + 2, sag = Math.max(3, Math.round((fy1 - fy0) * 0.42)), L = p1 - p0;
-    for (let X = p0 + 1; X <= p1 - 1; X++) { const t = (X - p0) / L, Y = Math.round(sy + Math.sin(t * Math.PI) * sag), husk = ((X - p0) % 2) === 0; T(X, Y, husk ? 4 : 3); T(X, Y + 1, husk ? 2 : 1); if (t > 0.25 && t < 0.75) T(X, Y + 2, 1); }
-    for (const bx of [p0 + 1, p1 - 1]) { T(bx, sy - 1, 4); T(bx, sy, 3); }
-    const mx = Math.round((p0 + p1) / 2), my = Math.round(sy + sag) + 2; for (let j = 0; j < 3; j++) { T(mx, my + j, j === 2 ? 1 : 4 - j); } }
-  // the middle panel: a raised plain tablet with a lit bead round it (the plumber's place for a date, left blank)
-  { const tx0 = pil[0] + 4, tx1 = pil[1] - 2, ty0 = fy0 + 2, ty1 = fy1 - 2; for (let X = tx0; X <= tx1; X++) for (let Y = ty0; Y <= ty1; Y++) T(X, Y, Y === ty0 ? 4 : X === tx1 ? 3 : Y === ty1 ? 1 : X === tx0 ? 1 : 2); }
+  // one long panel; a double swag of husks cast across it, hung from three bosses, a short husk drop under each boss
+  for (let j = fy0; j <= fy1; j++) { T(x + 1, j, 1); T(x + w - 2, j, 3); }
+  const bosses = [x + 4, Math.round(x + w / 2) - 1, x + w - 5], sy = fy0 + 2, sag = Math.max(3, Math.round((fy1 - fy0) * 0.4));
+  for (let k = 0; k < 2; k++) { const p0 = bosses[k], p1 = bosses[k + 1], L = p1 - p0;
+    for (let X = p0 + 1; X < p1; X++) { const t = (X - p0) / L, Y = Math.round(sy + Math.sin(t * Math.PI) * sag), husk = ((X - p0) % 3) === 1; T(X, Y - 1, husk ? 4 : 3); T(X, Y, husk ? 3 : 2); T(X, Y + 1, 1); } }
+  for (const bx of bosses) { T(bx - 1, sy - 1, 3); T(bx, sy - 1, 4); T(bx - 1, sy, 2); T(bx, sy, 4); for (let j = 1; j <= 3; j++) T(bx, sy + j, j === 3 ? 1 : 3); T(bx - 1, sy + 1, 1); }
   // pale oxide in clusters on the lit lip, one wash down the right panel; the foot dark with damp
   for (let i = 1; i < w - 1; i += 2) if (H(i >> 1, seed, 3) > 0.5) { img.px(x + i, y, LM[2]); img.px(x + i + 1, y, LM[1]); }
   for (let j = 3; j < 9; j++) { const X = x + w - 6 + (j > 6 ? 1 : 0); if (img.a(X, y + j)) img.px(X, y + j, j < 7 ? LM[1] : LEAD[3]); }

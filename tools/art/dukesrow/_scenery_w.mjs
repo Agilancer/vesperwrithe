@@ -11,7 +11,7 @@
 //  sw_cartel_clock   Cartel clock                   26x46 [64] a gilt-bronze rococo cartel clock: an asymmetric case of scrolls and acanthus, an enamel dial with its hands stopped, a pendulum window
 //  sw_bust_console   Bust on a console              24x46 [50] a grey stone bust of a periwigged ancestor (blank eyes, chipped nose, moss on a shoulder) on a gilt scrolled console bracket
 //  sw_dolphin_spout  Dolphin wall fountain          34x58 [16] a lead dolphin with gilt fins spouting a thin thread into a stone scallop basin on a corbel; water level, green stain under the spout
-//  sw_fire_mark      Fire-insurance mark            16x22 [84] a cast-lead oval plaque nailed high on a house: a raised gilt sun in splendour, the policy number below, a rust run from a nail
+//  sw_fire_mark      Fire-insurance mark            16x22 [84] a cast-lead oval plaque nailed high on a house: a raised gilt sun in splendour, the policy figures below worn past reading, a rust run from a nail
 //  sw_link_snuffer   Link extinguisher              18x30 [48] a wrought-iron trumpet cone on a scrolled bracket by a door, where the link-boys snuffed their torches: sooted mouth, gilt rim
 //  sw_lit_window     Lit sash window                38x54 [36] a mansion sash window (24 x 34 opening) in a stucco architrave with a gilt fillet and cornice, dim lit panes, a plum curtain half drawn, a gilt balconette
 // ceiling (sc_, hung from the top row; the engine keeps 96 px clear under them)

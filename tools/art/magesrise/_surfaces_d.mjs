@@ -7,14 +7,14 @@ import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, blot, ring, field
 // (a dark shadow line, then its lit top), its face dressed with pick strokes that curve the way the pick swung (one lift smooth,
 // one heavily tooled, each its own spacing); three geodes the quarrymen cut through, each a rind in bands (dark skin, pale
 // chalcedony, violet, blue) round a hollow lined with crystal teeth, the hollow in shade upper-east and taking light lower-west;
-// a crystal vein along one lift line in short lit runs
+// a crystal vein crossing the lifts on a slant
 function crystalBedrock() {
   const S = 128, im = mkI(S, DP, 2), LIFTS = [0, 14, 27, 41, 55, 66, 80, 93, 105, 117, 128];
   const lineY = (k, x) => { if (k === 0 || k === LIFTS.length - 1) return LIFTS[k]; const v = h3(Math.floor((x + k * 13) / 9), k, 160); return LIFTS[k] + (v < 0.25 ? -1 : v > 0.7 ? 1 : 0) + (v > 0.93 ? 1 : 0); };
   for (let k = 0; k < LIFTS.length - 1; k++) { const b = [2.1, 1.8, 2.3, 1.9, 2.2, 1.7, 2.0, 2.3, 1.8, 2.1][k], tooled = [0.5, 1, 0, 1, 0.4, 1, 0, 0.7, 1, 0.3][k];
     for (let x = 0; x < S; x++) { const y0 = lineY(k, x), y1 = lineY(k + 1, x); for (let y = y0; y < y1; y++) T(im, x, y, DP, y === y0 ? b + 1.2 : y === y0 + 1 ? b + 0.5 : y === y1 - 1 ? b - 0.6 : b); if (k > 0) T(im, x, y0 - 1, DP, 0.6); }
     // the pick strokes: curved, 2 px (a groove and its lit east lip), spaced 6..12 apart, broken where the pick skipped
-    const h = LIFTS[k + 1] - LIFTS[k], dir = k % 2 ? 1 : -1;
+    const h = LIFTS[k + 1] - LIFTS[k], dir = 1;
     for (let x = Math.floor(h3(k, 1, 161) * 8), n = 0; x < S; x += 6 + Math.floor(h3(n, k, 162) * 7), n++) { if (h3(n, k, 163) > tooled) continue;
       const len = h - 4 - Math.floor(h3(n, k, 164) * 3), top = LIFTS[k] + 2 + Math.floor(h3(n, k, 165) * 2);
       for (let j = 0; j < len; j++) { const v = j / len, xx = x + Math.round(dir * (v * v * 3 + v)); T(im, xx, top + j, DP, b - 0.9); T(im, xx + 1, top + j, DP, b + 0.7); } } }

@@ -186,13 +186,13 @@ const daybed = () => mk(68, 32, (img) => {
 });
 
 // ---------------------------------------------------------------- 32 an empty bird cage on a turned stand
-const birdCage = () => mk(26, 86, (img) => {
-  const yb = 85, cx = 13;
+const birdCage = () => mk(26, 78, (img) => {
+  const yb = 77, cx = 13;
   // the stand: an ebonised domed foot ringed in gilt, a turned column, a gilt tray-plate at the top
-  lathe(img, cx, 77, yb - 1, (y) => 3 + Math.sqrt(Math.max(0, 1 - Math.pow((y - yb + 1) / 8, 2))) * 7, (x, y, l) => idx(BK, 2 + band(l)));
+  lathe(img, cx, 69, yb - 1, (y) => 3 + Math.sqrt(Math.max(0, 1 - Math.pow((y - yb + 1) / 8, 2))) * 7, (x, y, l) => idx(BK, 2 + band(l)));
   for (let x = cx - 10; x < cx + 10; x++) img.px(x, yb, BK[1]);
-  lathe(img, cx, 49, 76, (y) => 1.6 + (y > 72 ? (y - 72) * 0.5 : 0) + (Math.abs(y - 62) < 2 ? 1.4 : 0), (x, y, l) => idx(BK, 2 + band(l)));
-  for (const y of [61, 63, 76]) for (let x = cx - 3; x < cx + 3; x++) if (img.a(x, y)) img.px(x, y, GILT[x >= cx ? 3 : 1]);
+  lathe(img, cx, 49, 68, (y) => 1.6 + (y > 64 ? (y - 64) * 0.5 : 0) + (Math.abs(y - 57) < 2 ? 1.4 : 0) + (y < 52 ? (52 - y) * 0.5 : 0), (x, y, l) => idx(BK, 2 + band(l)));
+  for (const y of [56, 58, 68]) for (let x = cx - 3; x < cx + 3; x++) if (img.a(x, y)) img.px(x, y, GILT[x >= cx ? 3 : 1]);
   for (let x = cx - 6; x <= cx + 5; x++) { img.px(x, 48, GILT[x > cx ? 3 : 2]); img.px(x, 49, GILT[1]); }
   // the cage: a gilt base band, wires up a bell-shaped dome to a hanging ring; the far wires seen between, darker; two rings round it
   const half = (y) => { const t = (y - 9) / 36; return t < 0.42 ? 9 * Math.sin((t / 0.42) * Math.PI / 2) + 0.5 : 9.5; };

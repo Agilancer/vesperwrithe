@@ -77,15 +77,19 @@ function wardCircle() {
   return im;
 }
 
-// 14. glyph-cut threshold slabs (128): long thresholds of hard grey stone, a row of glyphs cut along each face (some still glowing),
+// 14. glyph-cut threshold slabs (128): long thresholds of hard grey stone, each face cut with one seal (a rune in a lozenge, one
+// still glowing, one spent, one worn to a few strokes), never a line of script,
 // polished pale where feet cross the middle of each, chipped at a corner; smaller ward-stone courses and a dark footing under them
 function glyphThreshold() {
   const S = 128, im = mkI(S, DP, 1), slabs = [[0, 46], [46, 38], [84, 44]];
   for (const [x0, w] of slabs) { for (let y = 0; y < 16; y++) for (let i = 0; i < w; i++) { const x = x0 + i, u = (i - w / 2) / (w / 2); let t = 3;
       if (y === 0) t = 5; else if (y === 1) t = Math.abs(u) < 0.55 ? 4.6 : 4; else if (y === 2) t = Math.abs(u) < 0.4 ? 4 : 3.4; else if (y === 15) t = 0.6; else if (y === 14) t = 2.2;
       if (i === 0 && y > 0) t = 0.6; else if (i === w - 1 && y > 0 && y < 15) t += 0.8; else if (i === 1 && y > 1) t -= 0.6; T(im, x, y, MB, t); }
-    const n = Math.floor((w - 8) / 9); for (let k = 0; k < n; k++) { const gx = x0 + 5 + k * 9 + Math.round(((w - 8) - n * 9) / 2), ri = (x0 + k * 5) % RUNES.length;
-      (h3(k, x0, 131) < 0.7 ? wardCut : deadCut)(im, gx, 5, RUNES[ri], 2, { lipUp: 1 }); } }
+    // one seal to the slab (never a line of script): a rune in a cut lozenge, off the slab's middle; the worn slab keeps only strokes
+    const cx = x0 + Math.round(w * (x0 === 46 ? 0.62 : 0.4)), cy = 8, ri = (x0 * 3 + 1) % RUNES.length, live = x0 !== 84;
+    for (let y = 2; y < 15; y++) for (let x = cx - 11; x <= cx + 11; x++) { const e = Math.abs(x + 0.5 - cx) / 10.5 + Math.abs(y + 0.5 - cy) / 6.2; if (e > 0.93 && e <= 1.07) { T(im, x, y, MB, 1.6); if (Math.abs(x + 0.5 - cx) / 10.5 + Math.abs(y + 1.5 - cy) / 6.2 > 1.07) T(im, x, y + 1, MB, 4); } }
+    if (x0 === 84) { for (let i = 0; i < 4; i++) { T(im, cx - 2 + i, 6 + (i >> 1), MB, 1.8); T(im, cx + 1, 9 + i, MB, 1.8); } }
+    else (live ? wardCut : deadCut)(im, cx - 2, cy - 3, RUNES[ri], 2, { lipUp: 1 }); }
   chip(im, 45, 1, MB, 3, 3); chip(im, 127, 1, MB, 3, 2);
   // the course under: ward-stone blocks 14 high; then a footing of dark squared stone, 20 high, and a third course
   for (let y = 16; y < S; y++) for (let x = 0; x < S; x++) { let t, R = PL;

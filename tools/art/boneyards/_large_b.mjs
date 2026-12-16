@@ -29,7 +29,7 @@ const bierHerse = () => mk(132, 76, (img) => {
   // the long cross worked on its side
   for (let y = 33; y < 53; y++) { img.px(65, y, LM[1]); img.px(66, y, LM[2]); img.px(67, y, LM[1]); } for (let x = 58; x < 75; x++) { img.px(x, 38, LM[2]); img.px(x, 39, LM[1]); img.px(x, 40, BK[1]); }
   // the herse uprights pierce the pall at its corners: dark iron finials, and the tented cloth falling off them
-  for (const x of [27, 104]) { rc(img, x, top - 6, 2, 8, I[2]); img.px(x + 1, top - 6, I[3]); shape(img, (s) => s.ell(x + 1, top - 8, 2, 2.5, 1), { 1: { R: I, b: 1, mode: 'ball' } }); img.px(x, top - 11, I[2]); img.px(x + 1, top - 11, I[2]); for (let j = 0; j < 8; j++) { img.px(x - 1, top + 2 + j, BK[1]); img.px(x + 2, top + 2 + j, BK[3]); } }
+  for (const x of [27, 104]) { rc(img, x, top - 6, 2, 8, I[2]); img.px(x + 1, top - 6, I[3]); shape(img, (s) => s.ell(x + 1, top - 8, 2, 2.5, 1), { 1: { R: I, b: 1, mode: 'ball' } }); img.px(x, top - 11, I[2]); img.px(x + 1, top - 11, I[2]); img.px(x + 1, top - 12, I[2]); img.px(x + 1, top - 13, I[1]); for (let j = 0; j < 8; j++) { img.px(x - 1, top + 2 + j, BK[1]); img.px(x + 2, top + 2 + j, BK[3]); } }
   // a wreath of yew sprigs laid on the pall's ridge
   for (let i = 0; i < 18; i++) { const hgt = Math.round(3.5 * Math.sin((i + 0.5) / 18 * Math.PI)); for (let j = 0; j < hgt; j++) img.px(54 + i, top + 2 - j + (i > 4 && i < 13 ? 0 : 0), j === hgt - 1 ? (i > 9 ? E_GR(4) : E_GR(3)) : (i + j) % 3 === 0 ? LF[2] : E_GR(2)); }
   for (const [x, y, t] of [[60, top - 1, 1], [61, top - 1, 0], [62, top - 1, 1], [61, top, 0], [60, top, 0], [63, top + 1, 0]]) img.px(x, y, CP[t]);
@@ -57,14 +57,14 @@ const pyre = () => mk(212, 94, (img) => {
   const yb = 93;
   // the hearth: fired-clay slabs on the ground, cracked by the heat, bone-pale ash drifted on and off it
   for (let k = 0, x = 8; x < 132; k++) { const w = 18 + Math.floor(H(k, 3, 2) * 10), ww = Math.min(w, 132 - x); box(img, x, 84, ww, 9, HL, 3, { hi: 1 }); for (let j = 1; j < 8; j++) if (H(k, j, 4) > 0.75) img.px(x + 3 + Math.floor(H(k, j, 5) * (ww - 6)), 84 + j, HL[1]); img.px(x, 85, HL[1]); x += w; }
-  // the crib: five courses, long logs side-on and split billets end-on in turn
+  // the crib: five courses, long logs and courses of split sticks laid across in turn
   for (let c = 0; c < 5; c++) { const y = 77 - c * 7;
     if (c % 2 === 0) { longLog(img, 18, y, 106, 7, c); for (let x = 18; x < 124; x++) img.px(x, y + 6, BK[1]); if (c === 2) { longLog(img, 14, y, 30, 7, 9); } }
     else { for (let x = 16; x < 125; x++) for (let j = 0; j < 7; j++) img.px(x, y + j, j < 2 ? BK[0] : DP[1]);
       // a course of split sticks laid across, side-on: two layers of grey-brown seasoned wood, their ends staggered, cold
       for (const [ly, lh] of [[y + 1, 3], [y + 4, 3]]) { let x = 16 + Math.floor(H(c, ly, 3) * 6); for (let k = 0; x < 123; k++) { const len = 12 + Math.floor(H(k, ly, c) * 16), e = Math.min(x + len, 124);
         for (let i = x; i < e; i++) for (let j = 0; j < lh; j++) { let t = j === 0 ? 2 : j === lh - 1 ? 0 : 1; if (i === e - 1) t += 1; if (H(i >> 2, j + ly, 7) > 0.88 && j === 1) t -= 1; img.px(i, ly + j, t < 0 ? BK[2] : GB[t]); }
-        x = e + 1 + (H(k, ly, 9) > 0.6 ? 1 : 0); } } }
+        x = e + 1 + (H(k, ly, 9) > 0.6 ? 1 : 0); } } } }
   // the body board on top
   beam(img, 22, 37, 98, 5, WD, 2, { seed: 6 }); for (let x = 24; x < 118; x += 30) rc(img, x, 38, 2, 2, I[3]);
   // a winding sheet folded ready on the board (bone-pale linen, three folds)

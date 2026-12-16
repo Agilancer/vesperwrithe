@@ -28,7 +28,7 @@
 //                                                     between brass fillets, dark plinth slabs under
 //   mr_ward_circle      Ward-circle frieze            one brass-ringed ward medallion (a star in bronze, glyph ticks, a crystal boss) inlaid
 //                                                     in the floor's face every 128, plain flags between
-//   mr_glyph_threshold  Glyph-cut threshold slabs     long worn threshold slabs, glyph rows cut along their faces, smaller courses under
+//   mr_glyph_threshold  Glyph-cut threshold slabs     long worn threshold slabs, one seal cut in each (a rune in a lozenge), courses under
 //   mr_plinth_flags     Stepped plinth flags (64)     the Rise's plinth: every course a step, its weathered set-off lit, shadow under
 //   mr_crystal_bedrock  Quarried bedrock              the rock hewn in lifts, each dressed with curved pick strokes, three geodes cut
 //                                                     through (banded rind, crystal teeth), a crystal vein crossing the lifts

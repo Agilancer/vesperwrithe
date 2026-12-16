@@ -48,10 +48,11 @@ export function spell(img, x, y, k, b = 2.6) {
 export function brace(img, x0, y0, x1, y1, t, R, b) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let s = 0; s <= n; s++) { const x = Math.round(x0 + ((x1 - x0) * s) / n), y = Math.round(y0 + ((y1 - y0) * s) / n); for (let k = 0; k < t; k++) P(img, x + k, y, R, b + (k === t - 1 ? 0.8 : k === 0 ? -0.8 : 0)); } }
 // a dressed block w x h: lit top and east arris, dark west and foot, an optional fn(i, j) -> tone added
 export const block = (img, x, y, w, h, R, b, f) => rc(img, x, y, w, h, (i, j) => idx(R, b + (j === 0 ? 1 : 0) + (i === w - 1 ? 0.7 : 0) - (i === 0 ? 0.8 : 0) - (j === h - 1 ? 1 : 0) + (f ? f(i, j) || 0 : 0)));
-// a stepped corbel under a point: courses of widths ws (top first), each h rows, centred on cx; the lowest course rounded under
+// a stepped corbel under a point: courses of widths ws (top first), each h rows, centred on cx; flat below, its two lowest corners
+// taken off (blunt, never a point)
 export function corbel(img, cx, y, ws, h, R, b, o = {}) {
   ws.forEach((w, k) => { const x0 = Math.round(cx - w / 2), last = k === ws.length - 1;
-    for (let j = 0; j < h; j++) { const cut = last ? Math.round(((j + 1) / h) ** 2 * (w / 2 - 2)) : 0;
+    for (let j = 0; j < h; j++) { const cut = last && j === h - 1 ? 1 : 0;
       for (let i = cut; i < w - cut; i++) { let t = b + (j === 0 ? 0.9 : 0) - k * 0.25; if (i === w - 1 - cut) t += 0.7; else if (i === cut) t -= 0.9; if (j === h - 1) t -= 1; if (o.tone) t += o.tone(i, j, k) || 0; P(img, x0 + i, y + k * h + j, R, t); } } });
   return y + ws.length * h;
 }

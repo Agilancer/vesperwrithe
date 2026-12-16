@@ -110,7 +110,7 @@ const dolphinSpout = () => mk(34, 58, (img) => { const sh = new Map(), put = (x,
 
 // ------------------------------------------------------------ sw_fire_mark
 // a fire-insurance mark: the cast-lead plaque an insurer nails high on a house it covers, so its own firemen know it. An upright oval, its rolled
-// rim gilt and worn to the lead, the field painted black, a raised gilt sun in splendour, the policy number in raised figures on a panel below;
+// rim gilt and worn to the lead, the field painted black, a raised gilt sun in splendour, the policy number's raised figures on a panel below worn past reading;
 // two nails, rust weeping from the lower one
 const fireMark = () => mk(18, 25, (img) => { const cx = 9, cy = 12, rx = 7.6, ry = 10.6;
   for (let y = 0; y < 25; y++) for (let x = 0; x < 18; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = Math.sqrt(u * u + v * v); if (d > 1) continue; const l = u * 0.6 - v * 0.8;
@@ -119,10 +119,10 @@ const fireMark = () => mk(18, 25, (img) => { const cx = 9, cy = 12, rx = 7.6, ry
   // the sun: a raised disc with twelve rays, long and short by turns
   for (let k = 0; k < 12; k++) { const a = k / 12 * 2 * Math.PI, len = k % 2 ? 4.4 : 5.6; line1(img, [[cx - 0.5 + Math.cos(a) * 2.6, 8.5 + Math.sin(a) * 2.6], [cx - 0.5 + Math.cos(a) * len, 8.5 + Math.sin(a) * len]], () => G[Math.cos(a) * 0.6 - Math.sin(a) * 0.8 > 0.2 ? 3 : 2]); }
   for (let y = 6; y < 12; y++) for (let x = cx - 3; x < cx + 3; x++) { const d = Math.hypot(x + 0.5 - cx + 0.5, y + 0.5 - 8.5); if (d > 2.7) continue; const l = (x + 0.5 - cx) * 0.6 - (y - 8) * 0.8; img.px(x, y, G[l > 0.8 ? 3 : l < -0.8 ? 1 : 2]); }
-  // the number panel and its figures: 1 7 4
+  // the number panel: its raised figures worn down by eighty winters to stubs of relief (no figure can be read), lead showing through
   for (let x = cx - 6; x <= cx + 5; x++) { img.px(x, 15, I[2]); img.px(x, 21, I[1]); } for (let y = 15; y <= 21; y++) { img.px(cx - 6, y, I[1]); img.px(cx + 5, y, I[3]); }
-  const fig = { 1: ['.1', '11', '.1', '.1'], 7: ['111', '..1', '.1.', '.1.'], 4: ['1.1', '1.1', '111', '..1'] }; let fx = cx - 5;
-  for (const n of [1, 7, 4]) { fig[n].forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '1') img.px(fx + i, 16 + j, G[i === r.length - 1 ? 3 : 2]); }); fx += fig[n][0].length + 1; }
+  for (const [x, y, t] of [[-5, 16, 2], [-5, 17, 1], [-4, 19, 1], [-3, 19, 1], [-1, 17, 2], [0, 17, 1], [1, 18, 2], [1, 19, 1], [3, 16, 1], [3, 17, 1], [4, 18, 2]]) img.px(cx + x, y, G[t]);
+  for (const [x, y] of [[-2, 18], [2, 16]]) { img.px(cx + x, y, I[3]); img.px(cx + x, y + 1, I[2]); }
   bolt(img, cx - 1, 1, I, 2); bolt(img, cx - 1, 22, I, 2);
   return []; }, (img) => { img.px(9, 24, RU[1]); img.px(9, 25, RU[0]); });
 
@@ -179,7 +179,7 @@ export const ITEMS = [
   lift(item('sw_cartel_clock', 'A cartel clock in a gilt-bronze rococo case: a big C-scroll on one side and a small one with a leaf on the other, a rocaille crest and acorn finial, an enamel dial with its hands stopped at ten past ten, a pendulum glass, an acanthus drop', 'wall', cartelClock), 64),
   lift(item('sw_bust_console', 'An ancestor\'s bust in grey stone on a gilt console bracket: a full-bottomed periwig in tight curls, a heavy face with blank eyes and a chipped nose, a lace jabot, a cloak knotted on one shoulder; moss on a shoulder', 'wall', bustConsole), 50),
   lift(item('sw_dolphin_spout', 'A garden wall fountain: a lead dolphin head down, its scaled body arching into a curled tail, gilt left on its fins, a thin thread of water falling from its mouth into a stone scallop basin on a corbel; weed where it overflows', 'wall', dolphinSpout), 16),
-  lift(item('sw_fire_mark', 'A fire-insurance mark nailed high on a house: a cast-lead oval, its rim gilt and worn to the lead, a raised gilt sun in splendour on black, the policy number below, rust weeping from a nail', 'wall', fireMark), 84),
+  lift(item('sw_fire_mark', 'A fire-insurance mark nailed high on a house: a cast-lead oval, its rim gilt and worn to the lead, a raised gilt sun in splendour on black, the policy figures below worn past reading, rust weeping from a nail', 'wall', fireMark), 84),
   lift(item('sw_link_snuffer', 'A link extinguisher by a mansion door: a wrought-iron trumpet, mouth up, on a scrolled bracket with a gilt collar and band, where link-boys snuffed their torches; sooted at the mouth, pitch run down its throat', 'wall', linkSnuffer), 48),
   lift(item('sw_lit_window', 'A mansion sash window with lamplight behind it: an eared stucco architrave with a gilt fillet, keystone and cornice; six-over-six sashes, dim warm panes, a plum curtain half drawn, a gilt-collared iron guard; sill and apron', 'wall', litWindow), 34),
 ];

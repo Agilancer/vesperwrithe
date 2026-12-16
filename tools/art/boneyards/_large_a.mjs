@@ -6,14 +6,14 @@
 //  lg_table_tomb      120x80  a chest tomb (ledger top 38) with flushwork sides: knapped flint panels with freestone hourglass, bell and spade-and-
 //                             mattock set flush; slate ledger lid slipped where the left end settled (a crack runs down); a draped urn on a dado (72)
 //  lg_spoil_heap      188x84  a grave-digger's spoil heap (topsoil at the foot, yellow clay on top, flints in it, spade-shaved flank), the spade
-//                             driven in its crest (D-grip at 74), a riddle (round sieve) leaning on it, stacked turves, a hand-bier with a lowering rope
+//                             driven in its crest (D-grip at 74), a riddle (round sieve) leant edge-on against the turves, stacked turves, a hand-bier with a lowering rope
 //  lg_bier_herse      (b)     a bier (top 32, carrying poles out at both ends) with a coffin under a black pall laid over a herse frame (finials 68)
 //  lg_pyre_stack      (b)     the Ashwardens' cold pyre: a crib of logs and grey split sticks laid across on a fired-clay hearth, faggots, a body board; an urn cart; a rake
 //  lg_watch_post      (b)     the Watch's lantern post: an oak post on a flint plinth, an iron crook (lantern's lowest edge 92), a hand-bell on a hook
 //  lg_coffin_hoist    (c)     sheerlegs over an open grave: two spars lashed at the head, a block and fall, a coffin in slings over the grave boards,
 //                             a windlass (drum, crank, pawl) on a leg, a guy to a stake
 //  lg_hearse_cart     (c)     a two-wheeled hand hearse: wheel 44 on leaf springs, a panelled bed, a canopy on turned posts with tied-back curtains
-//  lg_watch_box       (c)     a kirkyard watch-box: a panelled oak sentry box with a round-arched mouth and a leaded hood (88), a bench inside
+//  lg_watch_box       (c)     a kirkyard watch-box: a panelled oak sentry box with a round-arched mouth 76 clear inside and a leaded hood (104), a bench inside
 // EXTRAS (_extras_a..d): decals (9), trims (6), columns (5), lights (3); roster in _extras_a.mjs.
 import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, shade, post, beam, pole, cord, rope, bar, rivet, ring, padlock, rust, nodule, flintWall, ashlar, quoins, limeRun, letters, slate,
   heap, earthHeap, sod, turf, H, cl, idx, DP, ST, EA, GR, LF, BK, WD, I, LM, LD, BN, DT, RU, GB, RB, AS } from './_large_kit.mjs';
@@ -127,8 +127,8 @@ const spoilHeap = () => mk(196, 84, (img) => {
   // the left flank shaved flat by the spade: a smooth cut plane, a lit arris, blade strokes
   for (let i = 0; i < 16; i++) { const t = tops[i]; for (let j = 0; j < t - 11; j++) img.px(x0 + i, yb - t + j, j === 0 ? DT[4] : (i + j) % 9 === 0 ? DT[3] : DT[2]); }
   for (const [i, j0] of [[4, 6], [9, 4], [13, 8]]) for (let j = 0; j < 4; j++) on(img, x0 + i, yb - tops[i] + j0 + j, DT[3]);
-  // flints turned up with the clay: whole nodules, white cortex, a glassy bite; one split
-  for (const [x, y, rx, ry, s] of [[72, 58, 3, 2.5, 3], [96, 66, 4, 3, 5], [121, 60, 3, 2, 8], [86, 49, 2.5, 2, 9], [134, 74, 3.5, 2.5, 4], [62, 75, 3, 2, 6]]) nodule(img, x, y, rx, ry, { seed: s, knap: s === 5 });
+  // flints turned up with the clay, dull with clay: dark broken faces, a thin rind on the lit edge
+  for (const [x, y, rx, ry, s] of [[72, 58, 3, 2.5, 3], [96, 66, 4, 3, 5], [121, 60, 3, 2, 8], [86, 49, 2.5, 2, 9], [134, 74, 3.5, 2.5, 4], [62, 75, 3, 2, 6]]) nodule(img, x, y, rx, ry, { seed: s, knap: true, tone: -1, rind: 0.15 });
   // the spade driven into the crest: its blade's shoulders and tread out of the clay, an ash shaft, a D-grip at 74
   const sx = 98, top = yb - tops[sx - x0];
   rc(img, sx - 4, top - 4, 9, 4, I[3]); hl(img, sx - 4, top - 4, 9, I[4]); vl(img, sx + 4, top - 3, 3, I[4]); hl(img, sx - 5, top - 5, 11, I[2]); hl(img, sx + 2, top - 5, 4, I[3]); for (let i = -4; i < 5; i++) img.px(sx + i, top, DT[2]);
@@ -138,12 +138,13 @@ const spoilHeap = () => mk(196, 84, (img) => {
   // the turves cut from the grave, stacked grass to grass and earth to earth
   for (let k = 0; k < 5; k++) { const sy = yb - 6 * (k + 1) + 1, sx0 = 158 + (k % 2 ? 2 : 0) - (k === 4 ? 1 : 0), sw = 30 - (k === 4 ? 4 : 0) - (k === 2 ? 1 : 0);
     if (k % 2 === 0) sod(img, sx0, sy, sw, 6, { seed: k * 3 + 1 }); else { for (let j = 0; j < 6; j++) for (let i = 0; i < sw; i++) img.px(sx0 + i, sy + j, j > 3 ? GR[j === 5 ? 1 : 2] : j === 3 ? DT[1] : DT[cl(2 + (i === sw - 1 ? 1 : 0) - (i === 0 ? 1 : 0) + (j === 0 ? 1 : 0), 0, 4)]); } }
-  // a riddle (the round sieve) leant on the heap's foot: a bentwood rim, square wire mesh you see through, a cake of clay caught in its bottom
-  const rx0 = 147, ry0 = 72, rr = 10;
-  for (let y = ry0 - rr; y <= ry0 + rr; y++) for (let x = rx0 - rr; x <= rx0 + rr; x++) { const d = Math.hypot(x + 0.5 - rx0, y + 0.5 - ry0); if (d > rr) continue; const l = (x - rx0) * 0.6 - (y - ry0) * 0.8;
-    if (d > rr - 1.6) img.px(x, y, WD[l > 3 ? 4 : l > -3 ? 3 : 2]); else if (d > rr - 2.4) img.px(x, y, WD[1]);
-    else if (y > ry0 + 4 + Math.round(Math.sin((x - rx0) * 0.5) * 0.8)) img.px(x, y, DT[y === ry0 + 5 ? 4 : 3]);
-    else if ((x - rx0 + 32) % 4 === 0 || (y - ry0 + 32) % 4 === 0) img.px(x, y, ((x - rx0 + 32) % 4 === 0 && (y - ry0 + 32) % 4 === 0) ? I[4] : (x > rx0 ? I[3] : I[2])); }
+  // a riddle (the round sieve) leant edge-on against the turf stack: its bentwood hoop seen side-on as a narrow tilted rim, the wire mesh
+  // as thin lines across it you see through, a cake of clay caught in its bottom
+  const rx0 = 152, ry0 = 73, rw = 3.4, rh = 10;
+  for (let y = ry0 - rh; y <= ry0 + rh; y++) for (let x = rx0 - 8; x <= rx0 + 8; x++) { const cxr = rx0 - (y + 0.5 - ry0) * 0.38, d = ((x + 0.5 - cxr) / rw) ** 2 + ((y + 0.5 - ry0) / rh) ** 2; if (d > 1) continue;
+    if (d > 0.5) img.px(x, y, WD[x + 0.5 > cxr ? (y < ry0 ? 4 : 3) : 2]);
+    else if (y > ry0 + 5) img.px(x, y, DT[y === ry0 + 6 ? 4 : 3]);
+    else if ((y - ry0 + 30) % 3 === 0) img.px(x, y, I[x + 0.5 > cxr ? 3 : 2]); }
   // the hand-bier: two long poles with shaped grips well out past the bed, short legs, slats seen end-on, a coil of lowering rope on it
   for (const x of [14, 32]) post(img, x, 74, 3, 9, WD, 2, { seed: x });
   rc(img, 6, 71, 36, 3, WD[3]); hl(img, 6, 71, 36, WD[4]); hl(img, 6, 73, 36, WD[2]);
@@ -158,5 +159,5 @@ const spoilHeap = () => mk(196, 84, (img) => {
 export const ITEMS = [
   lg('lg_mortsafe_lair', 'A burial lair: a freestanding freestone monument at its head (pilasters, cornice, ball finials, a segmental pediment with a winged hourglass, a lettered slate tablet); in front a locked iron mortsafe (38 tall) over a fresh grave: corner posts, a heavy top frame with the lid bars\' ends, close bars, a crossed brace each half, two lifting rings, a hasp and padlock, leaded into a stone kerb; cut turves stacked to relay, a pinch bar', 'floor', mortsafe),
   lg('lg_table_tomb', 'A chest tomb on a stepped plinth (ledger top 40): flushwork sides of black knapped flint with a freestone hourglass, bell and crossed spade-and-mattock set flush; the slate ledger slipped where the left end settled and cracked; a draped urn on a dado (76); long grass against its ends', 'floor', tableTomb),
-  lg('lg_spoil_heap', 'A grave-digger\'s spoil heap (dark topsoil at its foot, yellow grave clay on its crest, flints turned up, the flank shaved by the spade) with the spade driven in (D-grip at 74), a riddle leant on the turves stacked grass to grass, and a hand-bier carrying a coil of lowering rope', 'floor', spoilHeap),
+  lg('lg_spoil_heap', 'A grave-digger\'s spoil heap (dark topsoil at its foot, yellow grave clay on its crest, flints turned up, the flank shaved by the spade) with the spade driven in (D-grip at 74), a riddle leant edge-on against the turves stacked grass to grass, and a hand-bier carrying a coil of lowering rope', 'floor', spoilHeap),
 ];
