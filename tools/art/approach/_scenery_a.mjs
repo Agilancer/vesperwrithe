@@ -146,25 +146,24 @@ const cairn = () => mk(32, 58, (img) => {
 
 const prismTrough = () => mk(62, 22, (img) => {
   slab(img, 8, 16, 9, 6, CYC, 2, { chip: 1, seed: 3 }); slab(img, 42, 16, 10, 6, CYC, 2, { chip: 1, seed: 4 });
-  // a six-sided basalt prism laid on a face and hollowed, seen a little from above and from the east: the far rim, the dark hollow with
-  // its water low in it, a 2 px near rim (what is left of the top facet, lit), the upper front facet (mid), the lower facet (dark)
-  const L = [0, 7, 6, 5, 3, 3, 2, 2, 2, 1, 1, 1, 2, 2, 3, 3], R = [0, 57, 56, 55, 54, 53, 53, 53, 52, 52, 52, 52, 52, 53, 53, 54];
-  for (let y = 1; y < 16; y++) for (let x = L[y]; x < R[y]; x++) { let t;
-    if (y === 1) t = 5; else if (y === 2) t = 1; else if (y === 4) t = 6; else if (y === 5) t = 5; else if (y < 11) t = 3 + (y === 6 ? 1 : 0) - (H(x >> 2, y, 5) > 0.86 ? 1 : 0); else t = y === 15 ? 0 : 1 + (y === 11 || H(x >> 2, y, 6) > 0.9 ? 1 : 0);
-    if (x === L[y] && y > 3) t -= 1;
+  // a six-sided basalt prism laid on a face and hollowed, its ends sawn square: the far rim, the dark hollow with its water low in it,
+  // a 2 px near rim (what is left of the top facet, lit), the upper front facet (mid), one hard arris, the lower facet (dark)
+  for (let y = 1; y < 16; y++) for (let x = 1; x < 56; x++) { let t;
+    if (y === 1) t = 5; else if (y === 2) t = 1; else if (y === 4) t = 6; else if (y === 5) t = 5; else if (y < 10) t = 3 + (y === 6 ? 1 : 0) - (y > 6 && H(x >> 2, y, 5) > 0.86 ? 1 : 0);
+    else if (y === 10) t = 4; else t = y === 15 ? 0 : y === 11 ? 0 : 1 + (y > 11 && H(x >> 2, y, 6) > 0.9 ? 1 : 0);
+    if (x === 1 && y > 3) t -= 1;
     img.px(x, y, y === 3 ? (x % 13 === 6 && x > 8 && x < 48 ? WT[2] : WT[1]) : idx(BAS, t)); }
-  // the open east end, the six-sided section face-on and lit, the U of the hollow cut down into it, the water at its lip
-  const sh = new Shape(62, 22); sh.poly([[52, 11.5], [54, 4], [58, 1], [61, 5], [58.5, 13], [54, 16]], 1);
-  for (let y = 1; y < 16; y++) for (let x = 52; x < 61; x++) { if (sh.get(x, y) !== 1 || x < R[y]) continue; const east = sh.get(x + 1, y) !== 1, low = sh.get(x, y + 1) !== 1;
-    img.px(x, y, idx(BAS, (y < 10 ? 5 : 4) + (east && y < 5 ? 1 : 0) - (low || (east && y >= 5) ? 1 : 0))); }
-  for (const [x, y0, y1] of [[55, 4, 10], [56, 3, 10], [57, 2, 9]]) for (let y = y0; y < y1; y++) img.px(x, y, x === 55 ? BAS[1] : y < y0 + 2 ? BAS[0] : DP[1]);
-  img.px(56, 9, WT[2]); img.px(57, 8, WT[2]); img.px(55, 9, WT[1]);
+  // the open east end, sawn flat and lit, the U of the hollow cut down into it, the water at its lip
+  for (let y = 1; y < 16; y++) for (let x = 56; x < 60; x++) img.px(x, y, idx(BAS, (y < 10 ? 5 : 4) + (x === 59 && y < 10 ? 1 : 0) - (y === 15 ? 1 : 0)));
+  for (let y = 1; y < 16; y++) img.px(56, y, idx(BAS, y < 10 ? 6 : 3));
+  for (const x of [57, 58]) for (let y = 1; y < 8; y++) img.px(x, y, y < 3 ? BAS[0] : DP[1]);
+  img.px(57, 7, WT[2]); img.px(58, 7, WT[2]);
   // it leaks over the lip, down the end face, and drips to a dull puddle
-  for (let y = 10; y < 15; y++) img.px(56, y, y === 12 ? WT[3] : WT[2]); img.px(56, 17, WT[2]); img.px(56, 19, WT[1]);
-  for (let i = 0; i < 8; i++) img.px(53 + i, 21, i > 2 && i < 5 ? WT[3] : i < 1 || i > 6 ? WT[1] : WT[2]);
+  for (let y = 8; y < 15; y++) img.px(58, y, y === 11 ? WT[3] : WT[2]); img.px(58, 17, WT[2]); img.px(58, 19, WT[1]);
+  for (let i = 0; i < 8; i++) img.px(54 + i, 21, i > 2 && i < 5 ? WT[3] : i < 1 || i > 6 ? WT[1] : WT[2]);
   // a hairline crack through the front facet, chips
-  for (let y = 6; y < 12; y++) img.px(35 + (y > 8 ? 1 : 0), y, BAS[1]); img.px(36, 5, BAS[4]);
-  chips(img, 6, 7, 44, 3, 4, -1, 12); chips(img, 6, 12, 44, 2, 3, -1, 13);
+  for (let y = 6; y < 10; y++) img.px(35 + (y > 8 ? 1 : 0), y, BAS[1]); img.px(36, 5, BAS[4]);
+  chips(img, 6, 7, 44, 2, 4, -1, 12); chips(img, 6, 12, 44, 2, 3, -1, 13);
 });
 
 export const ITEMS = [
@@ -175,5 +174,5 @@ export const ITEMS = [
   item('sf_scree_heap', 'A heap of flat, angular basalt shards at the angle of repose with a broken prism end in it', screeHeap),
   item('sf_frost_boulder', 'A basalt boulder split in two by frost, the ice wedge still in the crack and rime along its tops', frostBoulder),
   item('sf_cairn', 'A way-cairn of stacked basalt slabs and grey stones (39) with a stick and a blood-red rag streaming from its top (52)', cairn),
-  item('sf_prism_trough', 'A six-sided basalt prism laid on two chock stones and hollowed into a horse trough (17): lit rim, mid front facet, dark lower facet; its east end open on the dark hollow, dull water leaking over the lip to a puddle', prismTrough),
+  item('sf_prism_trough', 'A six-sided basalt prism laid on two chock stones and hollowed into a horse trough (17): lit rim, mid front facet, dark lower facet; its ends sawn square, the east end open on the dark hollow, dull water leaking over the lip to a puddle', prismTrough),
 ];
