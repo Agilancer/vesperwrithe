@@ -72,14 +72,14 @@ export function lathe(img, cx, y0, y1, prof, R, b, o = {}) { for (let y = y0; y 
 export const GLYPHS = [
   ['#...#', '.#.#.', '..#..', '..#..', '..#..', '.#.#.', '#...#'],
   ['..#..', '.#.#.', '#...#', '..#..', '..#..', '..#..', '.###.'],
-  ['###..', '#....', '##...', '#.#..', '#..#.', '#...#', '#....'],
+  ['#.#.#', '.###.', '..#..', '..#..', '.###.', '#.#.#', '..#..'],
   ['..#..', '.#.#.', '#...#', '.#.#.', '..#..', '..#..', '..#..'],
   ['#....', '##...', '#.#..', '#..#.', '#.#..', '##...', '#....'],
   ['#.#.#', '#.#.#', '.###.', '..#..', '..#..', '.#.#.', '#...#'],
   ['##.##', '#...#', '..#..', '.###.', '..#..', '#...#', '##.##'],
-  ['#....', '#.#..', '###..', '#.#.#', '#..##', '#...#', '#....'],
+  ['..#..', '.#.#.', '#.#.#', '..#..', '#.#.#', '.#.#.', '..#..'],
   ['..#..', '.###.', '..#..', '#.#.#', '.###.', '..#..', '..#..'],
-  ['#...#', '##.##', '#.#.#', '#...#', '.#.#.', '..#..', '..#..'],
+  ['#...#', '.#.#.', '#.#.#', '.#.#.', '..#..', '.#.#.', '..#..'],
 ];
 export const RUNES = [['#.#', '.#.', '.#.', '#.#', '...'], ['.#.', '#.#', '.#.', '.#.', '.#.'], ['#..', '##.', '#.#', '#..', '#..'], ['###', '.#.', '.#.', '#.#', '...'], ['#.#', '###', '.#.', '.#.', '.#.'], ['.##', '.#.', '##.', '.#.', '.#.'], ['#..', '#.#', '###', '..#', '..#'], ['.#.', '.#.', '###', '.#.', '#.#']];
 // cut a glyph into painted stone at (x, y): cut pixels take `c` (o.glow: the ward-violet lift; hot pixels a step more), the lip under a cut
@@ -101,21 +101,25 @@ export function constellation(img, pts, o = {}) { const ec = o.etch ?? DP[1]; fo
 
 // ---------------------------------------------------------------- crystal: a hexagonal prism with a pointed termination, rasterised on its axis
 // from the base (bx, by) along angle `ang` (radians from straight up, + leans east) for length L, width w, termination length tl.
-// Faces as hard bands: the west face dark, the front face mid, the east face lit; the termination's east facet brightest; a glint on the
-// east arris; a phantom (a ghost termination inside) and a veil or two. R is a 6-step ramp (GV violet, GL blue, IC ice).
-export function crystal(img, bx, by, ang, L, w, o = {}) { const R = o.R || GV, b = o.b ?? 2, tl = o.tl ?? Math.max(3, w * 0.9), dx = Math.sin(ang), dy = -Math.cos(ang), nx = -dy, ny = dx, hw = w / 2, seed = o.seed ?? 1;
+// Faces as hard bands: the west face dark, the front face mid, the east face lit; the termination in three facets (west dark, middle
+// lit, east brightest) meeting at the apex; a glint in runs on the east arris; growth striations across the prism faces; a phantom (a ghost
+// termination inside). R is a 6-step ramp: CV violet (lavender lights), CB blue, IC ice. o.taper narrows it toward the shoulder.
+export const CV = [E.glassV[0], E.glassV[1], E.glassV[2], E.glassV[3], Z.shroud[3], Z.shroud[4]];
+export const CB = [E.glass[0], E.glass[1], E.glass[2], E.glass[3], E.ice[5], E.ice[6]];
+export function crystal(img, bx, by, ang, L, w, o = {}) { const R = o.R || CV, b = o.b ?? 2, tl = o.tl ?? Math.max(3, w * 0.9), dx = Math.sin(ang), dy = -Math.cos(ang), nx = -dy, ny = dx, hw0 = w / 2, seed = o.seed ?? 1, tap = o.taper ?? 1;
   const x0 = Math.floor(Math.min(bx, bx + dx * L) - w - 2), x1 = Math.ceil(Math.max(bx, bx + dx * L) + w + 2), y0 = Math.floor(Math.min(by, by + dy * L) - w - 2), y1 = Math.ceil(Math.max(by, by + dy * L) + w + 2);
+  const sh = L - tl, hwAt = (a) => hw0 * (1 - (1 - tap) * Math.min(1, Math.max(0, a / Math.max(1, sh))));
+  const stri = []; if (o.stri) for (let a = 4 + Math.floor(H(1, seed, 41) * 4); a < sh - 3; a += 5 + Math.floor(H(a, seed, 42) * 6)) stri.push(a);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + 0.5 - bx, py = y + 0.5 - by, a = px * dx + py * dy, c = px * nx + py * ny; if (a < -0.5 || a > L) continue;
-    const lim = a < L - tl ? hw : hw * (L - a) / tl; if (Math.abs(c) > lim) continue; const u = (c + hw) / w, term = a >= L - tl;
-    let t; if (term) t = c > 0.5 ? b + 2 : c > -hw * 0.3 ? b + 1 : b - 1; else t = u > 0.72 ? b + 1 : u > 0.3 ? b : b - 1;
-    if (!term && u > 0.72 && u < 0.86 && H(Math.floor(a / 3), 1, seed) > 0.45) t = b + 2;                 // the glint on the east arris, in runs
-    if (term && Math.abs(c - lim * 0.0) < 0.6 && c > -0.4) t = b + 2;                                     // the ridge of the termination
-    // a phantom: a ghost of the termination a few px down inside, one step lighter on the front face
-    if (o.phantom !== false && L > 12 && !term) { const pa = L - tl - (o.ph ?? Math.max(4, L * 0.22)), plim = hw * 0.62 * (pa + tl * 0.62 - a) / (tl * 0.62); if (a > pa && a < pa + tl * 0.62 && Math.abs(Math.abs(c) - plim) < 0.55 && u > 0.2 && u < 0.86) t += 1; }
+    const hs = hwAt(Math.min(a, sh)), lim = a < sh ? hs : hs * (L - a) / tl; if (Math.abs(c) > lim) continue; const u = (c + hs) / (2 * hs), term = a >= sh;
+    let t; if (term) { const f = c / Math.max(0.5, lim); t = f > 0.34 ? b + 2 : f > -0.3 ? b + 1 : b - 1; if (Math.abs(f - 0.34) < 0.5 / Math.max(1, lim) * 2 && lim > 2) t = b + 2; }
+    else { t = u > 0.7 ? b + 1 : u > 0.26 ? b : b - 1; if (u > 0.7 && u < 0.8 && H(Math.floor(a / 3), 1, seed) > 0.4) t = b + 2;
+      if (stri.some((s2) => Math.abs(a - s2) < 0.5) && u > 0.26 && u < 0.97) t += u > 0.7 ? 1 : -1; }
+    if (o.phantom !== false && L > 12 && !term) { const pa = sh - (o.ph ?? Math.max(4, L * 0.22)), ptl = tl * 0.62, plim = hs * 0.62 * (pa + ptl - a) / ptl; if (a > pa && a < pa + ptl && Math.abs(Math.abs(c) - plim) < 0.55 && u > 0.2 && u < 0.86) t += 1; }
     if (a < 1.2 && o.foot !== false) t -= 1;
     img.px(x, y, idx(R, t)); } }
 // a cluster of crystals breaking out of rock at the foot line yb: list of [dx, len, w, ang, R?]
-export function cluster(img, cx, yb, list, o = {}) { list.forEach(([dx, L, w, ang, R], k) => crystal(img, cx + dx, yb, ang, L, w, { R: R || o.R || GV, b: o.b ?? 2, seed: k + (o.seed ?? 1) })); }
+export function cluster(img, cx, yb, list, o = {}) { list.forEach(([dx, L, w, ang, R], k) => crystal(img, cx + dx, yb, ang, L, w, { R: R || o.R || CV, b: o.b ?? 2, seed: k + (o.seed ?? 1), stri: L > 14 })); }
 // rough Rise rock at the foot of a cluster: a lump of the stone ramp, lit on its upper-east, a few fracture lines
 export function rock(img, x, yb, w, h, o = {}) { const seed = o.seed ?? 1, R = o.R || ST, b = o.b ?? 2;
   for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, th = Math.max(1, Math.round(h * Math.pow(Math.sin(u * Math.PI), 0.6) * (0.8 + 0.4 * H(i >> 2, seed, 3)))); for (let j = 0; j < th; j++) { const Y = yb - j; let t = b; if (j === th - 1) t += u > 0.45 ? 2 : 1; else if (j === th - 2 && u > 0.5) t += 1; if (j === 0) t -= 1; if (H(i >> 1, (Y >> 2), seed + 5) > 0.84) t -= 1; img.px(x + i, Y, idx(R, t)); } } }

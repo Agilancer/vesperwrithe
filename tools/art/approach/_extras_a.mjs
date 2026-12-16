@@ -21,12 +21,12 @@ const scorch = (img) => { blob(img, 20, 4.5, 19, 3.6, 3, (x, y, d, u, v) => img.
   for (const [x, y] of [[9, 3], [26, 5], [17, 6], [31, 3]]) { img.px(x, y, EA[2]); img.px(x + 1, y, CP[0]); } for (const [x, y, w] of [[4, 5, 3], [33, 4, 3], [13, 1, 2]]) hl(img, x, y, w, FB[2]);
   hl(img, 20, 3, 7, BK[2]); hl(img, 20, 4, 7, BK[0]); img.px(26, 3, BK[3]); };
 
-// Velscour's red paint flaking off a stone: a field brushed on with a straight top and left edge and a dragged right edge, his mark in black
+// Velscour's red paint flaking off a stone: a field brushed on with straight top, left and foot edges and a dragged right edge, his mark in black
 // on it; the weather has lifted it in sheets (bare stone in ragged holes, one taking a horn tip) and in flakes along the edges, never specks;
 // the curled edges lit, the lower ones a hair of shadow
 const paint = (img) => { const m = new Img(30, 26), ON = 0xffffffff;
-  for (let y = 1; y <= 21; y++) { const xe = 27 - Math.floor(H(0, y >> 1, 3) * 3) - (y > 17 ? 2 : 0); for (let x = 1; x <= xe; x++) if (!(y === 21 && H(x >> 1, 0, 4) > 0.55)) m.px(x, y, ON); }
-  for (const [cx, cy, rx, ry, sd] of [[24, 9, 3.6, 5.5, 1], [19, 19.5, 5, 2.8, 2], [26.5, 17.5, 2.5, 3, 3], [4, 19, 2.6, 2.2, 4], [18.5, 5.5, 2.4, 2, 5], [9, 9.5, 1.6, 1.5, 6], [14, 1.5, 2, 1.2, 7]])
+  for (let y = 1; y <= 19; y++) { const xe = 27 - Math.floor(H(0, y >> 1, 3) * 3) - (y > 16 ? 2 : 0); for (let x = 1; x <= xe; x++) m.px(x, y, ON); }
+  for (const [cx, cy, rx, ry, sd] of [[24, 9, 3.6, 5.5, 1], [19, 18.5, 5, 2.6, 2], [26.5, 16.5, 2.5, 3, 3], [18.5, 5.5, 2.4, 2, 5], [9, 9.5, 1.6, 1.5, 6], [14, 1.5, 2, 1.2, 7]])
     blob(m, cx, cy, rx, ry, sd, (x, y) => m.px(x, y, 0), 0.35);
   for (let y = 0; y < 26; y++) for (let x = 0; x < 30; x++) { const n = [m.a(x - 1, y), m.a(x + 1, y), m.a(x, y - 1), m.a(x, y + 1)].filter(Boolean).length; if (m.a(x, y) && n < 2) m.px(x, y, 0); }
   const keep = (x, y) => m.a(x, y), dev = flameHorns(new Img(30, 26), 12, 17, 13, () => {});
@@ -82,7 +82,7 @@ export const ITEMS = [
   ex('ex_lichen_streaks', 'Wind-streaked lichen: thin grey-green streaks drawn out along the wind in an overlapping drift, lit along their tops (not rosettes)', 'wall', 44, 20, lichen, { ol: false }),
   ex('ex_frost_rime', 'Frost rime in a crack: a deep split with white-blue rime feathered out of both lips', 'wall', 32, 32, rime, { ol: false }),
   ex('ex_brazier_scorch', 'Scorch under a standing brazier: blackened setts, a rim of pale ash, dead embers and a charred stick end', 'floor', 40, 9, scorch, { ol: false }),
-  ex('ex_paint_flaking', 'Velscour\'s blood-red paint flaking off a stone in islands, curled edges lit, two runs dripped down', 'wall', 30, 26, paint, { ol: false }),
+  ex('ex_paint_flaking', 'Velscour\'s blood-red paint flaking off a stone: a brushed field with his mark in black, lifted in ragged sheets and edge flakes, curled edges lit', 'wall', 30, 26, paint, { ol: false }),
   ex('ex_cart_ruts', 'Cart ruts worn into bedrock: two grooves with a lit far lip and grit in the trough, tyre-polished runs', 'floor', 48, 8, ruts, { ol: false }),
   ex('ex_drill_holes', 'A quarryman\'s drill-hole row on a split face: half-round plug-and-feather channels over the split line, one iron wedge still in its hole', 'wall', 42, 18, drill, { ol: false }),
   ex('ex_spike_rust', 'Rust bled from an iron spike driven into the stone: a square head and a stain running down, pooled on a ledge', 'wall', 12, 34, spikeRust, { ol: false }),

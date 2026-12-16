@@ -50,10 +50,9 @@ export const velscourStorm = strip(256, { top: 0.3, bot: 3.6, moon: [456, 36, 11
 
 // 2: the crag face near: a colonnade of broad prisms under an entablature of thin crooked ones, a FAN of prisms curving out from a heart (as basalt cools), the road
 // ledge cut across with its cyclopean parapet and banner poles, thorn rooted in the cracks; the castle small and far over the crag top
-export const basaltCrag = strip(240, { top: 0.4, bot: 3.8, moon: [470, 30, 9], stars: 14, starsY: 30 }, (ctx, H, T) => {
+export const basaltCrag = strip(240, { top: 0.4, bot: 3.8, stars: 14, starsY: 30 }, (ctx, H, T) => {
   P.shelf(T, 280, 470, 44, 8, { seed: 4, base: 0.4 }); P.stormHead(T, 120, 96, 80, 70, { seed: 12, base: 0.3, shear: -20 });
-  const lights = []; ctx.layer(0.55, (B) => lights.push(...castle(B, 136, 70, 0.3, { seed: 7, litP: 0.86 }))); castleLights(T, lights);
-  const ty = (x) => 64 + Math.round(40 * pn(x, 128, 3) + 22 * Math.pow(pn(x, 32, 4), 2) + 6 * pn(x, 8, 5)), roadY = 188;
+    const ty = (x) => 64 + Math.round(40 * pn(x, 128, 3) + 22 * Math.pow(pn(x, 32, 4), 2) + 6 * pn(x, 8, 5)), roadY = 188;
   ctx.layer(0.3, (B) => {
     P.cragMasses(B, [
       { x0: 0, x1: 512, top: (x) => ty(x) + 6, t: -0.5, step: 10, cleft: false, tiers: [132] },
@@ -68,7 +67,7 @@ export const basaltCrag = strip(240, { top: 0.4, bot: 3.8, moon: [470, 30, 9], s
 
 // 3: the switchback in three level tiers stepping up and back, each a cyclopean retaining wall with a coped parapet; ramps climb between them at the turns, a round bastion
 // at each turn with a brazier; banner poles along the parapets, an empty gibbet on the lowest turn
-export const switchbackTiers = strip(224, { top: 0.5, bot: 3.8, moon: [430, 26, 8], stars: 12, starsY: 24 }, (ctx, H, T) => {
+export const switchbackTiers = strip(224, { top: 0.5, bot: 3.8, stars: 12, starsY: 24 }, (ctx, H, T) => {
   P.shelf(T, 20, 260, 30, 9, { seed: 6, base: 0.3 }); const tiers = [[56, 0.56, 16, 4, -0.5], [112, 0.42, 22, 7, -0.2], [168, 0.26, 30, 11, 0]];
   const ramp = (B, xa, xb, ya, yb2, sd) => { const top = (x) => ya + (yb2 - ya) * (x - xa) / (xb - xa); cyclo(B, xa, Math.min(ya, yb2) - 2, xb, Math.max(ya, yb2) + 2, { sz: 16, szy: 10, seed: sd, base: 2.5, mask: (x, y) => y >= top(x) + 5 && y < Math.max(ya, yb2) + 2 });
     for (let x = xa; x < xb; x++) { const y = Math.round(top(x)); for (let j = 0; j < 5; j++) B.px(x, y + j, j === 0 ? St[4] : j === 4 ? Dp[0] : at(CY, 3.4 - j * 0.4)); } };
@@ -85,7 +84,7 @@ export const switchbackTiers = strip(224, { top: 0.5, bot: 3.8, moon: [430, 26, 
 
 // 4: a long battered cyclopean revetment with blind relieving arches at an uneven pitch (round and pointed), springing from a plinth course; the road on top behind its
 // parapet with a milestone and banner poles; drain spouts with their stains; thorn rooted in the joints; scree at the foot
-export const relievingArches = strip(200, { top: 0.6, bot: 3.9, moon: [60, 30, 8], stars: 10, starsY: 26 }, (ctx, H, T) => {
+export const relievingArches = strip(200, { top: 0.6, bot: 3.9, stars: 10, starsY: 26 }, (ctx, H, T) => {
   P.stormHead(T, 330, 84, 70, 80, { seed: 14, base: 0.3, shear: -26 }); const top = 58, plinth = H - 26;
   const fy = plinth - 34;   // the arches spring from a STEPPED FOOTING of great slabs, four courses each standing proud of the one above
   ctx.layer(0.3, (B) => { cyclo(B, 0, top, W, fy + 2, { sz: 40, szy: 26, seed: 31, period: W, base: 2.3 });

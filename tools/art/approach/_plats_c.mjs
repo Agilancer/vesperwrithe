@@ -1,6 +1,6 @@
 // Castle Approach ledges, part C (hung on chains, made fast in eye plates at x 2..5 and W-6..W-3):
 //  app_chain_bridge_leaf | app_chain_hoist_cage | app_chain_banner_gallery | app_chain_gibbet_floor
-import { kind, oak, butt, eyes, bolt, rh, hornsAt, BAS, OAK, IR, RED } from './_plats_kit.mjs';
+import { kind, oak, butt, eyes, bolt, rh, hornsAt, wetTop, BAS, OAK, IR, RED } from './_plats_kit.mjs';
 
 // the sawn ends of cross planks under a lit top row: gaps at the given tile-local columns, one tone per plank and tile
 function plankEnds(T, x0, role, gaps, y0 = 1, y1 = 3) {
@@ -12,8 +12,8 @@ export const ITEMS = [
   // 11. the leaf of a lifting bridge, let down level on its chains: cross planks on a squared bearer, an iron edge band, U-straps; the
   // heel turns on a pinned iron knuckle and the toe is shod with iron where it lands on the far side
   kind('app_chain_bridge_leaf', 'Lifting bridge leaf on chains', 13, (T, n, W, each) => {
-    for (let x = 0; x < W; x++) { T.set(x, 0, OAK, 4.4); T.set(x, 4, OAK, 1.0); }
-    each((x0, role) => plankEnds(T, x0, role, [0, 5, 10]));
+    wetTop(T, W, false); for (let x = 0; x < W; x++) T.set(x, 4, OAK, 1.0);
+    each((x0, role) => plankEnds(T, x0, role, [0, 5, 10], 2, 3));
     oak(T, 0, W, 5, [3.4, 3.0, 2.8, 2.6, 1.4], 21);
     for (let x = 0; x < W; x++) [3.0, 2.2, 1.2].forEach((v, j) => T.set(x, 10 + j, IR, v + ((x & 15) === 15 ? 0.5 : 0)));
     each((x0, role) => {
@@ -42,20 +42,22 @@ export const ITEMS = [
     eyes(T, W, 1);
   }),
 
-  // 13. a plank gallery hung from the rock with the garrison's short banners under it: each on a rod from two rings, folds in three
-  // tones, a black band at the head and a straight hem (no tails to point down); the flame horns on the middle one
-  kind('app_chain_banner_gallery', 'Hung plank gallery with short red banners', 34, (T, n, W, each) => {
-    oak(T, 0, W, 0, [4.4, 3.4, 3.2, 1.6], 23); oak(T, 0, W, 4, [3.2, 3.0, 2.8, 2.6, 1.2], 24);
+  // 13. a plank gallery hung from the rock with the garrison's red valance under it: one cloth the length of the gallery on rings along
+  // a rod, its folds flat bands lit on their right, a black band at the head, and the hem cut in shallow swags rising to each ring line
+  // (nothing points down, no end caps); the flame horns on the middle
+  kind('app_chain_banner_gallery', 'Hung plank gallery with a red valance on rings', 27, (T, n, W, each) => {
+    wetTop(T, W); oak(T, 0, W, 3, [3.0, 2.8, 2.6, 2.6, 1.2], 24);
+    for (let x = 0; x < W; x++) { T.set(x, 9, IR, 3.0); T.set(x, 10, IR, 1.6); }   // the rod
+    const FB = { m: [0, 0, -1, 1, 1, 0, 0, -1, -1, 1, 0, 0, -1, 1, 0, 0], a: [0, -1, -1, 1, 1, 0, -1, 1, 0, 0, -1, -1, 1, 1, 0, 0], c: [0, 0, -1, 1, 0, -1, -1, 1, 1, 0, -1, 1, 1, 0, 0, 0],
+      w: [-1, 0, -1, 1, 1, 0, 0, -1, 1, 1, 0, -1, -1, 1, 0, 0], e: [0, 0, -1, 1, 1, 0, -1, -1, 1, 0, 0, -1, 1, 1, 0, 1], s: [-1, 0, -1, 1, 1, 0, -1, 1, 1, 0, -1, -1, 1, 0, 0, 1] };
     each((x0, role) => {
-      if (role === 'm') butt(T, x0 + 12, 1, 2);
-      if (role === 'a') return;
-      const FOLD = [-0.9, -0.3, 0.4, 0.9, 0.3, -0.5, -1.0, -0.2, 0.6, 1.0, 0.5];
-      for (let i = 0; i < 11; i++) for (let y = 11; y < 34; y++) { let v = 3.4 + FOLD[i] + (i === 0 ? -0.5 : 0) + (i === 10 ? 0.4 : 0);
-        if (y < 14 || y >= 30 && y < 32) { T.set(x0 + 3 + i, y, BAS, 1.4 + (FOLD[i] > 0.3 ? 0.8 : FOLD[i] < -0.5 ? -0.4 : 0)); continue; }
-        if (y === 33) v -= 1.2; T.set(x0 + 3 + i, y, RED, v); }
-      for (let i = 2; i < 15; i++) { T.set(x0 + i, 9, IR, 3.2); T.set(x0 + i, 10, IR, 1.8); }   // the rod
-      for (const rx of [4, 11]) { T.set(x0 + rx, 7, IR, 2.4); T.set(x0 + rx + 1, 7, IR, 3.6); T.set(x0 + rx, 8, IR, 3.0); T.set(x0 + rx + 1, 8, IR, 1.8); }   // its rings
-      if (role === 'c' || role === 's') hornsAt(T, x0 + 8, 18, 's', (x, y, lit) => [BAS, lit ? 2.2 : 1.0]);
+      if (role === 'm') butt(T, x0 + 12, 3, 5);
+      for (let i = 0; i < 16; i++) { const hem = 23 + Math.round(2 * Math.sin(Math.PI * (i + 0.5) / 16)), f = FB[role][i];
+        for (let y = 11; y <= hem; y++) { let R = RED, v = 3.4 + f * 0.9;
+          if (y < 13 || y >= hem - 1) { R = BAS; v = 1.4 + (f > 0 ? 0.7 : f < 0 ? -0.4 : 0); }
+          if (y === hem) v -= 0.8; if ((role === 'w' || role === 's') && i === 0 || (role === 'e' || role === 's') && i === 15) v -= 0.6; T.set(x0 + i, y, R, v); } }
+      for (const rx of [3, 11]) { T.set(x0 + rx, 8, IR, 2.0); T.set(x0 + rx + 1, 8, IR, 3.6); T.set(x0 + rx - 1, 9, IR, 2.0); T.set(x0 + rx + 2, 9, IR, 3.2); T.set(x0 + rx, 11, IR, 1.6); T.set(x0 + rx + 1, 11, IR, 2.6); }   // the rings over the rod
+      if (role === 'c' || role === 's') hornsAt(T, x0 + 8, 14, 's', (x, y, lit) => [BAS, lit ? 2.2 : 1.0]);
     });
     eyes(T, W, 1);
   }),
@@ -63,14 +65,14 @@ export const ITEMS = [
   // 14. the platform a gibbet hung from, empty now: plank floor on a heavy sill, iron-strapped at the corners; in the middle a trap in
   // the floor on strap hinges with its sliding bolt, and under the sill the staple and ring the cage hung from
   kind('app_chain_gibbet_floor', 'Empty gibbet platform with a trap', 18, (T, n, W, each) => {
-    oak(T, 0, W, 0, [4.4, 3.4, 3.2, 1.6], 25); oak(T, 0, W, 4, [3.4, 3.0, 2.8, 2.8, 2.8, 2.6, 2.4, 1.2], 26);
+    oak(T, 0, W, 0, [4.4, 3.4, 3.2, 3.0], 25); wetTop(T, W); oak(T, 0, W, 4, [3.4, 3.0, 2.8, 2.8, 2.8, 2.6, 2.4, 1.2], 26);
     each((x0, role) => {
-      if (role === 'm') butt(T, x0 + 9, 1, 2);
+      if (role === 'm') butt(T, x0 + 9, 2, 3);
       if (role === 'm' || role === 'a') { T.rect(x0 + 6, 4, 2, 8, IR, (i, j) => 1.8 + (i ? 1.0 : 0) + (j === 0 ? 0.8 : 0)); bolt(T, x0 + 6, 6); bolt(T, x0 + 6, 9); }
       if (role === 'w' || role === 's') { T.rect(x0, 4, 2, 8, IR, (i) => 2.2 + i); T.rect(x0, 10, 6, 2, IR, (i, j) => 2.4 + (j === 0 ? 0.8 : -0.6)); bolt(T, x0 + 3, 10); }
       if (role === 'e' || role === 's') { T.rect(x0 + 14, 4, 2, 8, IR, (i) => 2.2 + i); T.rect(x0 + 10, 10, 6, 2, IR, (i, j) => 2.4 + (j === 0 ? 0.8 : -0.6)); bolt(T, x0 + 11, 10); }
       if (role === 'c' || role === 's') {
-        for (const gx of [2, 13]) for (let y = 1; y < 4; y++) T.set(x0 + gx, y, OAK, 0.7);   // the trap's edges in the floor
+        for (const gx of [2, 13]) for (let y = 2; y < 4; y++) T.set(x0 + gx, y, OAK, 0.7);   // the trap's edges in the floor
         for (let i = 3; i < 10; i++) { T.set(x0 + i, 2, IR, 3.2); T.set(x0 + i, 3, IR, 1.8); } T.rect(x0 + 1, 1, 2, 3, IR, (i, j) => 2.4 + (i ? 1.2 : 0) - (j === 2 ? 0.8 : 0));   // a strap hinge, its knuckle
         for (let i = 9; i < 14; i++) T.set(x0 + i, 6, IR, i === 13 ? 4.0 : 2.8); T.rect(x0 + 10, 5, 2, 3, IR, (i, j) => 1.8 + (i ? 0.8 : 0) + (j === 0 ? 0.6 : 0));   // the sliding bolt in its keeper
         T.rect(x0 + 6, 12, 4, 1, IR, (i) => 2.0 + (i === 3 ? 1 : 0));   // the staple

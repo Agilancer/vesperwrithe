@@ -36,15 +36,16 @@ const stringCourse = (img) => {
   for (const fx of [11, 59]) { for (const [i, j, t] of [[0, -2, 3], [1, -2, 4], [-2, 0, 2], [-1, 0, 3], [2, 0, 4], [3, 0, 3], [0, 2, 1], [1, 2, 2], [0, 0, 0], [1, 0, 1], [0, -1, 2], [1, -1, 3], [0, 1, 1], [1, 1, 1]]) img.px(fx + i, 5 + j, LM[t]); }
   };
 
-// ---- the end of a wall's coping against a gate pier: the wall's flint courses and its coping run into the pier's side; the pier's quoined
-// head, a projecting cap stone and a ball finial on a turned neck
+// ---- the end of a wall's coping: a moulded freestone coping run (lit weathered top, face, throated drip) laid on the wall's top, stopped by a
+// raised end block with a projecting cap stone and a ball finial on a turned neck. It sits on whatever wall the room has: no wall of its own
 const copingBall = (img) => {
-  flintWall(img, 0, 30, 20, 17, { ch: 6, seed: 4, nw: 4, nwr: 3 });
-  ashlar(img, 0, 25, 20, 5, { b: 2, hi: 2, tool: false }); hl(img, 0, 29, 20, LM[0]); vl(img, 10, 26, 3, LM[0]);
-  for (let k = 0, y = 26; y < 47; k++, y += 7) { ashlar(img, 18, y, 16, Math.min(7, 47 - y), { b: 2, seed: k }); hl(img, 18, Math.min(y + 6, 46), 16, LM[0]); }
-  ashlar(img, 16, 20, 20, 6, { b: 2, hi: 2, seed: 3 }); hl(img, 17, 25, 18, LM[0]); for (let j = 0; j < 2; j++) hl(img, 18 + j * 2, 18 - j, 16 - j * 4, LM[3 - j]);
-  shape(img, (s) => { s.rect(21, 14, 10, 3, 1); s.turn(26, [[10, 2], [13, 3]], 2); s.ell(26, 5, 5.5, 5.5, 3); }, { 1: bx(LM, 2, { hi: 1 }), 2: cy(LM, 2), 3: { R: LM, b: 2, mode: 'ball' } });
-  for (const [x, l] of [[22, 5], [31, 8]]) limeRun(img, x, 27, l, LM[1]); };
+  for (let x = 0; x < 22; x++) { const lit = x > 12; img.px(x, 22, LM[lit ? 4 : 3]); for (let y = 23; y < 26; y++) img.px(x, y, LM[2]); img.px(x, 26, LM[1]); img.px(x, 27, LM[3]); img.px(x, 28, LM[2]); img.px(x, 29, LM[0]); }
+  for (const x of [9]) { vl(img, x, 23, 3, LM[0]); vl(img, x, 28, 1, LM[0]); }
+  for (const [x, l] of [[4, 3], [15, 2]]) for (let j = 0; j < l; j++) img.px(x, 23 + j, LM[1]);
+  ashlar(img, 20, 16, 17, 14, { b: 2, seed: 7 }); hl(img, 20, 29, 17, LM[0]); vl(img, 20, 16, 14, LM[1]);
+  ashlar(img, 18, 12, 21, 4, { b: 2, hi: 2, tool: false }); hl(img, 19, 15, 19, LM[0]);
+  shape(img, (s) => { s.turn(28.5, [[9, 2], [11, 3]], 2); s.ell(28.5, 5, 4.5, 4.5, 3); }, { 2: cy(LM, 1), 3: { R: LM, b: 1, mode: 'ball' } });
+  for (const [x, l] of [[23, 4], [33, 6]]) limeRun(img, x, 17, l, LM[1]); };
 
 // ---- a lych-gate bargeboard: two carved oak boards meeting at a steep gable, a lower edge cut in rounded scallops and pierced with
 // quatrefoils, grain along each board, a king-post finial above the apex and a turned knob under it
@@ -77,7 +78,7 @@ const letteredLintel = (img) => {
 export const ITEMS = [
   ex('ex_door_frame_flint', 'A doorway frame of freestone and knapped flint: long-and-short jambs (58) with an inner chamfer, a four-centred arch of voussoirs rising 14 (opening 42 x 72 inside, frame only), flint spandrels under a square label with block stops; plinth blocks at the feet', 'floor', 64, 88, doorFrame),
   ex('ex_string_course', 'A chapel string course: a moulded freestone band in 24 px lengths (weathered top, roll, face, hollow, drip lip), a four-petal fleuron carved on every other block', 'wall', 72, 13, stringCourse),
-  ex('ex_coping_ball', 'The end of a wall\'s coping against a gate pier: the wall\'s flint and its coping run into the pier\'s quoined head, a projecting cap stone and a ball finial on a turned neck', 'wall', 36, 48, copingBall),
+  ex('ex_coping_ball', 'The end of a wall\'s coping: a moulded freestone coping run (weathered top, throated drip) stopped by a raised end block with a projecting cap stone and a ball finial on a turned neck (laid on the room\'s own wall top)', 'wall', 40, 30, copingBall),
   ex('ex_lych_bargeboard', 'A lych-gate bargeboard: two carved oak boards meeting at a steep gable, a lower edge cut in rounded scallops and pierced with quatrefoils, grain along each board, a king-post finial above and a turned knob under the apex', 'wall', 92, 48, bargeboard),
   ex('ex_kerb_corner', 'A grave-kerb corner: a lettered freestone kerb run met by a corner block with a pyramid cap, an iron cramp across the joint with its rust, moss in the angle', 'floor', 32, 12, kerbCorner),
   ex('ex_lettered_lintel', 'A lettered freestone lintel with eared ends: a sunk panel of two incised lines either side of a carved hourglass', 'wall', 72, 16, letteredLintel),

@@ -118,17 +118,17 @@ const watchLanternC = () => mk(24, 76, (img) => {
 const barkBundle = () => mk(36, 36, (img) => {
   const cx = 17; ceilHook(img, cx);
   // the plates, bottom first: each a deep curved half-pipe of bark seen side-on (its ends well up), each a little off the one under it; the
-  // rind two rows of furrowed grey, the inner face a row of cinnamon (two on the top plate, whose hollow we look into); each cut end a lip
-  const P = [[33, 15, 0, 3], [30, 13, -1.5, 5], [27.5, 12, 1.5, 9], [25, 10, 0, 2]], D = 8;
+  // rind furrowed grey, its top edge lit; the cinnamon inner bark shows only in the top plate's hollow and at every plate's cut end
+  const P = [[33, 15, 0, 3], [30.5, 13, -1.5, 5], [28, 12, 1.5, 9], [25.5, 10, 0, 2]], D = 6;
   P.forEach(([ym, hw, dx, sd], i) => { const top = i === P.length - 1; for (let x = Math.round(cx + dx - hw); x <= Math.round(cx + dx + hw); x++) { const v = (x + 0.5 - cx - dx) / hw, y0 = Math.round(ym - D * v * v), u = (v + 1) / 2;
       const end = Math.abs(v) > 0.86, fur = H(x >> 1, i, sd) > 0.62;
       if (top) img.px(x, y0 - 1, LS[end ? 5 : u > 0.62 ? 5 : 4]);
-      img.px(x, y0, end ? LS[5] : top ? LS[u > 0.5 ? 4 : 3] : LS[3]);
+      img.px(x, y0, end ? LS[Math.abs(v) > 0.94 ? 5 : 4] : top ? LS[u > 0.5 ? 4 : 3] : BK[u > 0.5 ? 4 : 3]);
       for (let j = 1; j < 3; j++) { let t = 3 + (u > 0.7 ? 1 : u < 0.28 ? -1 : 0) - (j === 2 ? 1 : 0) - (fur ? 1 : 0); if (end) t = j === 2 ? 2 : 3; img.px(x, y0 + j, BK[cl(t, 1, 4)]); } } });
   // the sling: one fall from the hook to a knot, the two legs down to the bottom plate's ends, and the rope under its belly
   rope(img, [[cx, 9], [cx, 13]], { w: 2, R: RG, b: 2 });
-  rope(img, [[cx, 13], [cx - 7, 18], [cx - 14, 24]], { w: 1, R: RG, b: 3 }); rope(img, [[cx + 1, 13], [cx + 8, 18], [cx + 15, 24]], { w: 1, R: RG, b: 3 });
-  for (let x = cx - 13; x <= cx + 14; x++) { const v = (x + 0.5 - cx) / 15; img.px(x, Math.round(33 - D * v * v) + 3, RG[x > cx + 4 ? 3 : 2]); }
+  rope(img, [[cx, 13], [cx - 7, 18], [cx - 14, 24]], { w: 1, R: RG, b: 2 }); rope(img, [[cx + 1, 13], [cx + 8, 18], [cx + 15, 24]], { w: 1, R: RG, b: 2 });
+  for (let x = cx - 13; x <= cx + 14; x++) { const v = (x + 0.5 - cx) / 15; img.px(x, Math.round(33 - D * v * v) + 3, RG[x > cx + 4 ? 2 : 1]); }
   // lichen on the rind, in grey-green clusters
   for (const [x, y] of [[cx - 4, 34], [cx + 6, 31], [cx - 10, 28]]) { over(img, x, y, GR[2]); over(img, x + 1, y, GR[3]); }
   return []; });

@@ -52,9 +52,8 @@ export function tollBar(B, px, yb, len = 140) { P.mono(B, px - 6, yb - 50, px + 
 
 // 5: the gate yard's curtain: black rock-faced gate-stone below, the wall-walk's coping with a LINE OF PLANTED PAVISES along it, behind them the crossbow gallery (square
 // embrasures under a slab roof bristling with spikes), long banners on rods down the curtain, a postern of black voussoirs with its steps, the castle's towers over all
-export const gateCurtain = strip(240, { top: 0.4, bot: 3.8, moon: [470, 24, 9], stars: 10, starsY: 20 }, (ctx, H, T) => {
-  P.shelf(T, 60, 300, 26, 8, { seed: 3, base: 0.3 }); const lights = []; ctx.layer(0.58, (B) => lights.push(...castle(B, 300, 64, 0.5, { seed: 11, litP: 0.8 }))); castleLights(T, lights);
-  const walk = 118, gal = 34, yb = H - 6;
+export const gateCurtain = strip(240, { top: 0.4, bot: 3.8, stars: 10, starsY: 20 }, (ctx, H, T) => {
+  P.shelf(T, 60, 300, 26, 8, { seed: 3, base: 0.3 });   const walk = 118, gal = 34, yb = H - 6;
   ctx.layer(0.36, (B) => { P.rockface(B, 0, gal, W, walk - 4, { seed: 9, ch: 16, bw: 30, t: 2.1 }); for (let x = 0; x < W; x++) B.px(x, gal, St[4]);
     P.coping(B, -2, W + 2, gal - 6, 6, { R: CY, bw: 30, seed: 4 }); P.spikes(B, 0, W, gal - 6, { pitch: 7, h: 8 });
     for (let x = 18, i = 0; x < W - 20; x += 46 + (i % 3) * 9, i++) { B.rect(x, gal + 12, 16, 24, Dp[0]); B.rect(x + 1, gal + 14, 14, 22, Dp[1]); P.mono(B, x - 4, gal + 6, x + 20, gal + 12, { R: CY, t: 2.7, seed: x }); P.mono(B, x - 2, gal + 36, x + 18, gal + 39, { R: CY, t: 2.5, seed: x + 1 }); if (i % 4 === 1) B.L.push((T) => { T.rect(x + 2, gal + 18, 12, 14, Wd[1]); T.rect(x + 4, gal + 20, 3, 6, Wd[2]); }); } });
@@ -68,9 +67,8 @@ export const gateCurtain = strip(240, { top: 0.4, bot: 3.8, moon: [470, 24, 9], 
 // 6: the Castle Gate's outer barbican: two drum towers (a battered cyclopean base, basalt-banded drums shaded round, a spiked crown and a steep cap), between them the gate
 // block of black rock-faced stone and the TRILITHON gate (opening 64 x 100) with its relieving triangle and the flame horns in relief; long banners down the towers' inner
 // faces; the spiked curtain running off both ways with braziers; the castle's spire and bell tower over it
-export const outerBarbican = strip(256, { top: 0.4, bot: 3.8, moon: [462, 30, 10], stars: 12, starsY: 30 }, (ctx, H, T) => {
-  P.stormHead(T, 120, 110, 100, 90, { seed: 17, base: 0.3, shear: -30 }); const lights = []; ctx.layer(0.6, (B) => lights.push(...castle(B, 256, 92, 0.52, { seed: 2, litP: 0.8 }))); castleLights(T, lights);
-  const yb = H - 6, gx = 256;
+export const outerBarbican = strip(256, { top: 0.4, bot: 3.8, stars: 12, starsY: 30 }, (ctx, H, T) => {
+  P.stormHead(T, 120, 110, 100, 90, { seed: 17, base: 0.3, shear: -30 });   const yb = H - 6, gx = 256;
   ctx.layer(0.32, (B) => { P.coursed(B, 140, yb, { boss: true, R: BS, ch: 17, bw: 42, t: 2.0, seed: 41 });   // the curtain in black rock-faced gate-stone P.coping(B, -2, W + 2, 134, 6, { R: CY, seed: 42, bw: 26 }); P.spikes(B, 0, W, 134, { pitch: 7, h: 7 });
     for (const bx of [40, 470]) { P.tripod(B, bx, 134, 26); B.L.push((T) => coals(T, bx, 105)); } });
   ctx.layer(0.22, (B) => {
@@ -82,9 +80,8 @@ export const outerBarbican = strip(256, { top: 0.4, bot: 3.8, moon: [462, 30, 10
 
 // 7: the toll terrace: a terrace wall of cyclopean blocks; the black-stone toll house on it (a slab-roofed gable end, a trilithon door 72 x 42 with steps outside the jambs,
 // a mullioned window with a dim pane, a chimney, a notice board), the counterweighted TOLL BAR across the road at 36 on its stone post, a milestone, a lamp at 90
-export const tollTerrace = strip(192, { top: 0.5, bot: 3.9, moon: [96, 24, 8], stars: 10, starsY: 20 }, (ctx, H, T) => {
-  P.shelf(T, 230, 470, 30, 8, { seed: 8, base: 0.3 }); const lights = []; ctx.layer(0.6, (B) => lights.push(...castle(B, 400, 70, 0.34, { seed: 5, litP: 0.86 }))); castleLights(T, lights);
-  ctx.layer(0.52, (B) => { P.coursed(B, 84, H, { ch: 10, bw: 34, t: 1.9, seed: 33 }); P.parapet(B, 0, W, 86, 11, { seed: 34, period: W, sz: 12 });
+export const tollTerrace = strip(192, { top: 0.5, bot: 3.9, stars: 10, starsY: 20 }, (ctx, H, T) => {
+  P.shelf(T, 230, 470, 30, 8, { seed: 8, base: 0.3 });   ctx.layer(0.52, (B) => { P.coursed(B, 84, H, { ch: 10, bw: 34, t: 1.9, seed: 33 }); P.parapet(B, 0, W, 86, 11, { seed: 34, period: W, sz: 12 });
     const ra = (x) => 86 + (x - 300) * 0.32; P.coursed(B, 84, H, { ch: 7, bw: 22, t: 2.3, seed: 35, mask: (x, y) => x >= 300 && x < 470 && y >= ra(x) - 6 }); for (let x = 300; x < 470; x++) { const y = Math.round(ra(x)) - 7; B.px(x, y, St[4]); B.px(x, y + 1, at(CY, 3.2)); B.px(x, y + 2, at(CY, 2.6)); B.px(x, y + 3, Dp[0]); }
     for (const [px, sd] of [[40, 1], [190, 2]]) { pole(B, px, 30, 76, { w: 3, band: 16 }); banner(B, px + 4, 35, 12, 30, { tail: 'swallow', dull: 1.3, seed: sd, sway: -2 }); } });
   const yb = H - 6, ter = yb - 14, hx0 = 96, hx1 = 262, eave = ter - 112;
@@ -95,9 +92,8 @@ export const tollTerrace = strip(192, { top: 0.5, bot: 3.9, moon: [96, 24, 8], s
 
 // 8: the road's guard line: sentry houses of dressed basalt (a voussoir doorway 64 x 40, a slab roof with spikes, a horn lantern at 90), banner poles 150 tall, a brazier on its
 // tripod, pavises stacked against a wall, a retaining wall and parapet behind, the crag and the castle over it
-export const guardRoad = strip(184, { top: 0.5, bot: 3.9, moon: [300, 22, 8], stars: 10, starsY: 18 }, (ctx, H, T) => {
-  const lights = []; ctx.layer(0.62, (B) => lights.push(...castle(B, 120, 50, 0.28, { seed: 9, litP: 0.86 }))); castleLights(T, lights);
-  const yb = H - 6; ctx.layer(0.5, (B) => { P.scree(B, 0, W, H, (x) => 74 + Math.round(16 * pn(x, 64, 91) + 6 * pn(x, 16, 92)), { seed: 91, sz: 8, szy: 5, t: 1.8, period: W }); });   // the battered talus of the crag });
+export const guardRoad = strip(184, { top: 0.5, bot: 3.9, stars: 10, starsY: 18 }, (ctx, H, T) => {
+    const yb = H - 6; ctx.layer(0.5, (B) => { P.scree(B, 0, W, H, (x) => 74 + Math.round(16 * pn(x, 64, 91) + 6 * pn(x, 16, 92)), { seed: 91, sz: 8, szy: 5, t: 1.8, period: W }); });   // the battered talus of the crag });
   ctx.layer(0.24, (B) => {
     const hut = (cx, w, h, sd, lamp) => { const x0 = cx - w / 2, top = yb - h; P.rockface(B, x0, top, x0 + w, yb, { seed: sd, ch: 18, bw: 26, t: 2.7, ref: yb }); for (let y = top; y < yb; y++) { B.px(x0, y, Dp[0]); B.px(x0 + w - 1, y, at(BS, 4.4)); }
       P.mono(B, x0 - 5, top - 8, x0 + w + 5, top, { R: CY, t: 2.8, seed: sd }); P.spikes(B, x0 - 4, x0 + w + 4, top - 8, { pitch: 6, h: 7 }); P.voussoir(B, cx, yb, { w: 40, h: 64, j: 7, ring: 7, t: 2.4, nv: 7 }); if (lamp) bracketLamp(B, x0 + w, yb - 90, 1); };

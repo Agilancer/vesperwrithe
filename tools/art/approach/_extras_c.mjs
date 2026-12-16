@@ -37,15 +37,20 @@ const cyclopeanPier = (img) => { const top = 13, foot = 103;
 
 // ---------------------------------------------------------------- banner_pole (36 x 128)
 // A tarred pole stepped in a cairn of basalt and wedged tight, bound with iron bands; at its head a crossbar with the horns as finial,
-// and from the crossbar a gonfalon of Velscour's red with his mark in black and three tails (the scenery's gonfalon, shorter so its tails
-// clear 88 over the road).
+// and under the crossbar Velscour's red gonfalon FURLED, rolled tight against the wind and lashed in three places, a tail-tip worked loose
+// (the scenery's banner pole flies its gonfalon; this one is struck).
 const bannerPole = (img) => { const foot = 127, px = 16;
   timber(img, px, 8, 4, foot - 12, { vert: true, seed: 5, b: 2 });
   for (const y of [34, 70, 104]) { hl(img, px - 1, y, 6, I[3]); hl(img, px - 1, y + 1, 6, I[2]); img.px(px + 4, y, I[4]); hl(img, px - 1, y + 2, 6, I[1]); }
   timber(img, 4, 13, 28, 3, { vert: false, seed: 7, b: 2 }); for (const x of [4, 30]) { img.px(x, 13, I[3]); img.px(x, 14, I[2]); img.px(x, 15, I[1]); img.px(x + 1, 13, I[4]); }
   hornsIron(img, px + 2, 8, 9);
   for (const x of [6, 29]) { img.px(x, 16, I[3]); img.px(x, 17, I[2]); }
-  banner(img, 6, 17, 24, 24, { device: true, dsz: 11, dy: 3, tail: 'dag', per: 6, seed: 3, sway: (j) => (j > 14 ? -1 : 0) });
+  // the gonfalon furled: rolled up tight under the crossbar against the wind and lashed in three places, one tail-tip worked loose
+  for (let x = 6; x < 30; x++) for (let y = 16; y < 23; y++) { const e = x === 6 || x === 29; if (e && (y === 16 || y === 22)) continue; const v = y - 16, wrap = ((x + v) % 6) === 0;
+    img.px(x, y, v === 0 ? CP[3] : v === 6 ? CP[0] : wrap ? CP[1] : v < 3 ? CP[2] : v < 5 ? CP[2] : CP[1]); }
+  for (const x of [9, 17, 26]) for (let y = 16; y < 23; y++) { img.px(x, y, y === 16 ? RB_(3) : RB_(1)); img.px(x + 1, y, y === 16 ? RB_(3) : RB_(2)); }
+  for (const [x, y] of [[22, 19], [23, 19], [22, 20]]) img.px(x, y, DP[1]);
+  for (let j = 0; j < 6; j++) { const x = 27 - (j >> 1), w = j < 4 ? 2 : 1; for (let i = 0; i < w; i++) img.px(x + i, 23 + j, i === w - 1 && w > 1 ? CP[2] : CP[1]); }
   // the cairn and its wedges
   stone(img, 5, foot - 10, 11, 10, { R: BAS, b: 3, seed: 31 }); stone(img, 20, foot - 9, 12, 9, { R: CYC, b: 3, seed: 32 }); stone(img, 11, foot - 16, 6, 7, { R: CYC, b: 2, seed: 33 }); stone(img, 19, foot - 15, 6, 6, { R: BAS, b: 4, seed: 34 });
   stone(img, 1, foot - 5, 7, 5, { R: BAS, b: 2, seed: 35 }); stone(img, 29, foot - 4, 6, 4, { R: BAS, b: 3, seed: 36 });
@@ -114,7 +119,7 @@ const RB_ = (t) => Z.ragB[t], LS_ = E.lampstone;
 export const ITEMS = [
   ex('ex_basalt_prism', 'A basalt prism standing free where the road was cut past it: cross-jointed, its head broken off in a step with rime in the break, a fallen drum in the scree', 'floor', 30, 125, basaltPrism),
   ex('ex_cyclopean_pier', 'A cyclopean pier battered in as it rises, on two basalt slabs, an overhanging rock-faced capstone, an iron tethering ring on a staple', 'floor', 46, 113, cyclopeanPier),
-  ex('ex_banner_pole', 'A banner pole stepped in a cairn and wedged, banded in iron, a crossbar with the horns for finial and a three-tailed red gonfalon with the mark, its tails at 88', 'floor', 36, 128, bannerPole),
+  ex('ex_banner_pole', 'A banner pole stepped in a cairn and wedged, banded in iron, a crossbar with the horns for finial and the red gonfalon furled under it, rolled and lashed in three places', 'floor', 36, 128, bannerPole),
   ex('ex_gallery_post', 'A crossbow-gallery post on a basalt pad, strapped in iron, a bolster with horn-curled ends on knee braces, a strap cradle of dull coals on an arm (flames at 84)', 'floor', 42, 122, galleryPost),
   ex('ex_wall_brazier', 'A guard brazier on a wall bracket: a round-bellied cresset of bars curling out like the horns, on an arm and strut, dull coals, a drip pan (flames ~82)', 'wall', 34, 42, wallBrazier),
   ex('ex_storm_lantern_crook', 'A guard\'s storm lantern on a leaning timber crook propped in a cairn: a bell-cast bronze hood, dull amber horn panes in iron frames, hung by two links from the hook (flame ~80)', 'floor', 40, 104, lanternCrook),

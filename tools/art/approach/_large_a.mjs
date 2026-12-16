@@ -16,7 +16,7 @@
 //                                 onto the axle stump, sacks slid out (one split), a cask, a bundle of bolts, the shaft on the road, a chock stone
 // EXTRAS (prefix ex_): decals (10) lichen_streaks, frost_rime, brazier_scorch, paint_flaking, cart_ruts, drill_holes, spike_rust, flamehorn_mark,
 //   bird_lime, water_stain | trims (5) gate_passage_frame (72 x 42 opening, black rock-faced voussoirs), cyclopean_coping_end, spiked_coping,
-//   kerb_bollard, banner_rod_bracket | columns (4) basalt_prism (120), cyclopean_pier (112), banner_pole (128, a hung banner), gallery_post (122, a
+//   kerb_bollard, banner_rod_bracket | columns (4) basalt_prism (120), cyclopean_pier (112), banner_pole (128, its banner furled), gallery_post (122, a
 //   brazier cradle) | lights (2) wall_brazier (a cresset on a forged bracket), storm_lantern_crook (a horn lantern on a timber crook in a cairn)
 import { mk, lg, Img, Shape, idx, hash, E, Z, FB, ST, DP, LS, I, WD, BK, CP, BL, LF, GR, FL, BZ, HM, RB, BAS, CYC, H, cl, P, hl, vl, rc, over, shift, shade,
   prism, prismRun, cyclo, rockFace, timber, strap, rivet, rod, chain, chainLine, rope, pulley, hook, flameHorns, banner, thorn, scree, halberd, pavise, wheel,

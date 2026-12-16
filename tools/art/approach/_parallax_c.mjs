@@ -18,9 +18,8 @@ export function nicheShrine(B, ax, f) { const aw = 54, at0 = f - 78, ter = f + 5
 
 // 9: wayside bell-shrines on a terrace above the road: a gabled niche with a horn lantern in it and a BELL in the cote on its gable; a pillar shrine with a bell under its
 // little roof; a cairn with a bell on a crook; thorn hung with votive rags; steps up to the terrace; the castle far over the crag
-export const shrineTerrace = strip(200, { top: 0.5, bot: 3.9, moon: [440, 26, 9], stars: 12, starsY: 22 }, (ctx, H, T) => {
-  P.stormHead(T, 220, 84, 66, 70, { seed: 21, base: 0.3, shear: -24 }); const lights = []; ctx.layer(0.6, (B) => lights.push(...castle(B, 226, 64, 0.3, { seed: 12, litP: 0.85 }))); castleLights(T, lights);
-  ctx.layer(0.5, (B) => P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => 82 + Math.round(18 * pn(x, 64, 7)), step: 10, cleft: false, t: -0.5, tiers: [120] }, { x0: 300, x1: 420, top: (x) => 60 + Math.round(16 * Math.abs(wrapd(x, 352)) / 50), step: 14, tiers: [104] }], H, { seed: 41, w: [8, 13], jmin: 6, jmax: 16 }));
+export const shrineTerrace = strip(200, { top: 0.5, bot: 3.9, stars: 12, starsY: 22 }, (ctx, H, T) => {
+  P.stormHead(T, 220, 84, 66, 70, { seed: 21, base: 0.3, shear: -24 });   ctx.layer(0.5, (B) => P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => 82 + Math.round(18 * pn(x, 64, 7)), step: 10, cleft: false, t: -0.5, tiers: [120] }, { x0: 300, x1: 420, top: (x) => 60 + Math.round(16 * Math.abs(wrapd(x, 352)) / 50), step: 14, tiers: [104] }], H, { seed: 41, w: [8, 13], jmin: 6, jmax: 16 }));
   const yb = H - 6, ter = yb - 40;
   ctx.layer(0.26, (B) => { cyclo(B, 0, ter, W, yb, { sz: 16, szy: 11, seed: 51, period: W, base: 2.2 });   // polygonal work at the small scale (the switchback's is the large) P.coping(B, -2, W + 2, ter - 5, 5, { R: CY, seed: 52, bw: 28 });
     // stair up to the terrace: blocks stepping, each a tread of 8 over a rise of 8
@@ -40,9 +39,8 @@ export const shrineTerrace = strip(200, { top: 0.5, bot: 3.9, moon: [440, 26, 9]
 
 // 10: a cut through the crag and the gully under the road: two basalt cliffs, a stone arch bridge springing from them (voussoir ring, cyclopean spandrels, a coped parapet),
 // the road ledges cut along both cliff faces; deep in the gully a thread of water falls into mist; banner poles and a lamp post on the bridge
-export const gullyBridge = strip(224, { top: 0.4, bot: 3.8, moon: [96, 26, 9], stars: 14, starsY: 26 }, (ctx, H, T) => {
-  P.shelf(T, 260, 500, 36, 8, { seed: 2, base: 0.3 }); const lights = []; ctx.layer(0.62, (B) => lights.push(...castle(B, 380, 74, 0.34, { seed: 13, litP: 0.85 }))); castleLights(T, lights);
-  const g0 = 196, g1 = 334, deck = 112, gc = (g0 + g1) / 2;
+export const gullyBridge = strip(224, { top: 0.4, bot: 3.8, stars: 14, starsY: 26 }, (ctx, H, T) => {
+  P.shelf(T, 260, 500, 36, 8, { seed: 2, base: 0.3 });   const g0 = 196, g1 = 334, deck = 112, gc = (g0 + g1) / 2;
   // the far side of the gully seen through the arch: dark rock fading into mist
   ctx.layer(0.55, (B) => { P.cragMasses(B, [{ x0: g0 - 20, x1: g1 + 20, top: (x) => 96 + Math.round(10 * pn(x, 16, 3)), step: 8, cleft: false, t: -0.8 }], H, { seed: 71, w: [6, 9], soft: true, jmin: 8, jmax: 18 }); });
   ctx.layer(0.0, (B) => { for (let y = deck + 30; y < H; y++) for (let x = g0; x < g1; x++) B.px(x, y, 0); for (let x = gc - 30; x < gc + 34; x += 3) for (let y = 200; y < H; y++) if (vnoise(x / 5, y / 6, 3) > 0.62) B.px(x + (y & 1), y, at(P.Mi, 0)); }, { rim: false });
@@ -65,9 +63,8 @@ export const gullyBridge = strip(224, { top: 0.4, bot: 3.8, moon: [96, 26, 9], s
 
 // 11: a quarry bench of the crag: benches stepping up both ways from a working floor, each cut face flat and dark with the half-holes of PLUG-AND-FEATHER drilling in a row
 // along its top and split lines across; split blocks on the benches, a block on a timber sledge, a SHEAR-LEGS derrick (two legs, a back guy, a pulley) with a block in a sling
-export const quarryBench = strip(208, { top: 0.5, bot: 3.9, moon: [470, 28, 8], stars: 12, starsY: 24 }, (ctx, H, T) => {
-  P.stormHead(T, 120, 88, 70, 70, { seed: 33, base: 0.3, shear: -22 }); const lights = []; ctx.layer(0.62, (B) => lights.push(...castle(B, 316, 58, 0.3, { seed: 14, litP: 0.85 }))); castleLights(T, lights);
-  ctx.layer(0.48, (B) => P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => 66 + Math.round(20 * pn(x, 64, 21) + 8 * pn(x, 16, 22)), step: 12, cleft: false, t: -0.5, tiers: [110] }], H, { seed: 81, w: [8, 12], jmin: 6, jmax: 16 }));
+export const quarryBench = strip(208, { top: 0.5, bot: 3.9, stars: 12, starsY: 24 }, (ctx, H, T) => {
+  P.stormHead(T, 120, 88, 70, 70, { seed: 33, base: 0.3, shear: -22 });   ctx.layer(0.48, (B) => P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => 66 + Math.round(20 * pn(x, 64, 21) + 8 * pn(x, 16, 22)), step: 12, cleft: false, t: -0.5, tiers: [110] }], H, { seed: 81, w: [8, 12], jmin: 6, jmax: 16 }));
   const yb = H - 6, benches = [[-60, 40, 88], [40, 110, 108], [110, 176, 128], [176, 330, 168], [330, 392, 138], [392, 452, 112]];
   ctx.layer(0.24, (B) => { const face = (x0, x1, top, sd) => { for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const n = vnoise(x / 9, y / 7, sd), n2 = vnoise(x / 3, y / 14, sd + 1); let v = 2.6 + (n > 0.66 ? 0.6 : n < 0.3 ? -0.6 : 0) + (n2 > 0.78 ? -0.7 : 0) + (x >= x1 - 2 ? 1 : 0) + (x === x0 ? -1 : 0); if (((y - top) % 26) === 25 && hash(x >> 4, y, sd) > 0.3) v = 0; B.px(x, y, at(BS, v)); }
         for (let x = x0 + 4; x < x1 - 4; x += 7) { B.rect(x, top + 1, 2, 7, Dp[0]); B.px(x + 2, top + 1, at(BS, 4)); B.vline(x + 2, top + 2, top + 7, at(BS, 3.4)); } for (let x = x0; x < x1; x++) { B.px(x, top, St[4]); B.px(x, top + 1, at(BS, 4.4)); } };
@@ -84,9 +81,8 @@ export const quarryBench = strip(208, { top: 0.5, bot: 3.9, moon: [470, 28, 8], 
 
 // 12: the far wall of the gorge: lava flows banded over colonnades (a red-brown baked bole between flows), a WATERFALL in two leaps from a notch, a road ledge cut across with
 // a tunnel mouth 60 x 38 and a parapet, the castle high on the rim above
-export const gorgeWall = strip(232, { top: 0.4, bot: 3.8, moon: [56, 24, 9], stars: 12, starsY: 22 }, (ctx, H, T) => {
-  P.shelf(T, 180, 420, 22, 7, { seed: 6, base: 0.3 }); const lights = []; ctx.layer(0.58, (B) => lights.push(...castle(B, 356, 56, 0.32, { seed: 15, litP: 0.84 }))); castleLights(T, lights);
-  const rimY = (x) => 50 + Math.round(12 * pn(x, 64, 5) + 5 * pn(x, 16, 6)), wx = 156, ry = 156, bole = (x) => 92 + Math.round(4 * (pn(x, 32, 7) - 0.5));
+export const gorgeWall = strip(232, { top: 0.4, bot: 3.8, stars: 12, starsY: 22 }, (ctx, H, T) => {
+  P.shelf(T, 180, 420, 22, 7, { seed: 6, base: 0.3 });   const rimY = (x) => 50 + Math.round(12 * pn(x, 64, 5) + 5 * pn(x, 16, 6)), wx = 156, ry = 156, bole = (x) => 92 + Math.round(4 * (pn(x, 32, 7) - 0.5));
   ctx.layer(0.34, (B) => {
     // the upper flow: an ENTABLATURE of thin crooked prisms (a hackly black band), then a red-brown baked bole, then the great COLONNADE of broad straight prisms
     P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => rimY(x), step: 6, cleft: false, t: -0.6 }], 98, { seed: 90, w: [4, 7], jmin: 4, jmax: 10 });

@@ -21,6 +21,8 @@ export const CRB = [DP[1], IC[0], IC[1], IC[2], IC[3], IC[4], IC[5]];          /
 export const OAK = [BK[0], BK[1], WD[1], WD[2], WD[3], WD[4]];                 // dark college oak
 export const SLT = [DP[0], IR[0], IR[1], IR[2], IR[3], IR[4]];                 // slate
 export const BRS = BZ;                                                          // brass fittings and ward-nails
+export const RK = [DP[0], DP[1], ST[1], ST[2], ST[3], ST[4]];                  // the Rise's dark rock
+export const VG = E.verdigris;                                                  // green bronze
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
