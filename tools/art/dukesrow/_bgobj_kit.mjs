@@ -123,11 +123,11 @@ export function quoins(T, x, y0, y1, o = {}) { const s = o.side ?? 1, qh = o.qh 
       const fl = vnoise((xx + row * 13) / 3, y / 2.5, sd) > (o.flake ?? 0.74); if (fl) continue; T.px(xx, y, at(R, b + (ry === 0 ? 0.6 : 0))); } } }
 // VERMICULATED rustication: blocks `ch` tall and o.bl long breaking joint, deep V-joints (the upper chamfer lit, the lower dark, the groove the darkest), the faces
 // worm-tracked: the contour lines of a slow noise cut 1 px grooves that meander and close round raised islands (a worm-eaten look, not a pattern)
-export function vermic(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 16, bl = o.bl ?? 34, sd = o.seed ?? 2, ref = o.ref ?? y1, R = o.R ?? Ls, b = o.b ?? 3, ox = o.ox ?? 0, K = o.k ?? 3.3, plain = o.plain;
+export function vermic(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 16, bl = o.bl ?? 34, sd = o.seed ?? 2, ref = o.ref ?? y1, R = o.R ?? Ls, b = o.b ?? 3, ox = o.ox ?? 0, K = o.k ?? 5, plain = o.plain;
   for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / ch), ry = ch - 1 - (d - row * ch), off = (row & 1) * Math.round(bl / 2) + (o.boff ?? 0);
     for (let x = x0; x < x1; x++) { const u = x - x0 + off + ox, k = Math.floor(u / bl), lu = u - k * bl, hv = hash(k, row, sd); let t = b + (hv < 0.25 ? -0.35 : hv > 0.8 ? 0.3 : 0);
       if (ry === ch - 1 || lu === bl - 1) t = b - 2.2; else if (ry === 0) t = b + 1.2; else if (ry === ch - 2) t = b - 1.1; else if (lu === bl - 2) t = b + 0.9; else if (lu === 0) t = b - 1;
-      else if (!plain && ry > 1 && ry < ch - 3 && lu > 1 && lu < bl - 3) { const f = (xx, yy) => Math.floor(vnoise((xx + k * 41 + ox) / K, (yy + row * 17) / (K * 0.85), sd + 3) * 4.2); const n0 = f(u, y); if (n0 !== f(u + 1, y) || n0 !== f(u, y + 1)) t -= 1.05; }
+      else if (!plain && ry > 1 && ry < ch - 3 && lu > 1 && lu < bl - 3) { const n = vnoise((u + k * 41) / K, (y + row * 17) / (K * 0.8), sd + 3) * 0.65 + vnoise((u + k * 41) / (K * 0.5), (y + row * 17) / (K * 0.4), sd + 4) * 0.35; if (Math.abs(n - 0.5) < (o.worm ?? 0.075)) t -= 1.05; else if (n > 0.5 && Math.abs(n - 0.58) < 0.03) t += 0.5; }
       T.px(x, y, at(R, t)); } } }
 // a moulded band (string course, cornice) between x0 and x1 at top y: profile = rows from the top, each { t (tone over b), g (gilt fillet), d (modillions/dentils:
 // [pitch, width]) }; the band projects `ov` px past both ends; returns the y under it
@@ -216,7 +216,7 @@ export function railing(T, x0, x1, yb, h, o = {}) { const p = o.pitch ?? 5, rt =
     if (o.finial !== false) { T.rect(x - 1, rt - 2, 3, 2, Gd[1]); T.px(x, rt - 3, Gd[2]); T.px(x, rt - 4, Gd[2]); T.px(x + 1, rt - 2, Gd[2]); }
     if (o.collars !== false) { const cy = Math.round((rt + rb) / 2) + 1; T.rect(x - 1, cy, 3, 2, Gd[1]); T.px(x + 1, cy, Gd[2]); } }
   for (const yy of [rt + (o.finial === false ? 0 : 1), rb]) { T.hline(x0 - 1, x1, yy, R[3]); T.hline(x0 - 1, x1, yy + 1, R[1]); }
-  if (o.std) for (let x = x0 + o.std; x < x1 - 4; x += o.std) { for (let y = rt - 4; y < yb; y++) { T.px(x, y, R[2]); T.px(x + 1, y, R[3]); } T.rect(x - 1, rt - 7, 4, 3, Gd[2]); T.px(x + 1, rt - 8, Gd[3]); for (let k = 0; k < 7; k++) { T.px(x - 2 - k, rt + 2 + Math.round(k * 0.9), R[2]); } } }
+  if (o.std) for (let x = x0 + o.std; x < x1 - 4; x += o.std) { for (let y = rt - 4; y < yb; y++) { T.px(x, y, R[2]); T.px(x + 1, y, R[3]); } if (o.knob) { T.rect(x - 1, rt - 6, 4, 2, R[3]); T.px(x + 1, rt - 6, R[4]); } else { T.rect(x - 1, rt - 7, 4, 3, Gd[2]); T.px(x + 1, rt - 8, Gd[3]); } for (let k = 0; k < 7; k++) { T.px(x - 2 - k, rt + 2 + Math.round(k * 0.9), R[2]); } } }
 // a balustrade (h 34..38 at life size): plinth, vase balusters turned (banded across, dark left, lit right), a moulded rail; dies every `n` balusters that may
 // carry o.urns ('urn' | 'ball' | 'pine'); returns the die centres
 export function balustrade(T, x0, x1, yb, o = {}) { const h = o.h ?? 36, R = o.R ?? DR, b = o.b ?? 3, pitch = o.pitch ?? 8, bw = o.bw ?? 6, n = o.n ?? 6, dw = o.dw ?? 12, ph = Math.round(h * 0.16), rh = Math.round(h * 0.18), sd = o.seed ?? 5;
@@ -232,10 +232,10 @@ export function balustrade(T, x0, x1, yb, o = {}) { const h = o.h ?? 36, R = o.R
 export function ballFinial(T, cx, yb, h = 8, o = {}) { const R = o.gilt ? Gd : o.R ?? DR, b = o.gilt ? 1.6 : o.b ?? 3, r = Math.round(h * 0.42); T.rect(cx - r, yb - 2, 2 * r, 2, at(R, b - 0.5)); T.rect(cx - 1, yb - 4, 3, 2, at(R, b));
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const dd = Math.hypot(x + 0.5, y + 0.5); if (dd > r) continue; const l = ((x + 0.5) - (y + 0.5)) / r; T.px(cx + x, yb - 4 - r + y, at(R, b + (l > 0.7 ? 1.4 : l > 0.1 ? 0.6 : l < -0.8 ? -1 : 0))); } }
 // a stone pineapple finial: an egg of lozenge scales (the joints a step dark on both diagonals), a crown of leaves (stiff blades) on top, a moulded foot
-export function pineapple(T, cx, yb, h = 14, o = {}) { const R = o.gilt ? Gd : o.R ?? DR, b = o.gilt ? 1.5 : o.b ?? 3, bh = Math.round(h * 0.58), r = Math.max(3, Math.round(h * 0.26)), y1 = yb - 3, y0 = y1 - bh;
-  T.rect(cx - r - 1, yb - 3, 2 * r + 2, 3, at(R, b - 0.4)); T.hline(cx - r - 1, cx + r, yb - 3, at(R, b + 0.6));
-  for (let y = y0; y < y1; y++) { const q = (y - y0) / bh, hw = r * Math.sin(Math.PI * (0.12 + q * 0.8)) + 0.5; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const u = (x + 0.5 - cx) / hw, sc = ((x - cx) + (y - y0) * 1.0) & 3, sc2 = ((cx - x) + (y - y0) * 1.0) & 3; let t = b + (u > 0.4 ? 0.8 : u < -0.4 ? -0.7 : 0.1); if (sc === 0 || sc2 === 0) t -= 0.9; T.px(x, y, at(R, t)); } }
-  const lh = h - bh - 3; for (const [dx, hh] of [[0, lh], [-2, lh - 2], [2, lh - 1], [-3, lh - 4], [3, lh - 3]]) for (let j = 0; j < hh; j++) T.px(cx + dx + (j > hh * 0.6 ? Math.sign(dx) : 0), y0 - 1 - j, at(o.gilt ? Gd : o.leafR ?? R, b + (dx > 0 ? 0.6 : -0.2))); }
+export function pineapple(T, cx, yb, h = 14, o = {}) { const R = o.gilt ? Gd : o.R ?? DR, b = o.gilt ? 1.5 : o.b ?? 3, bh = Math.round(h * 0.56), r = Math.max(3, Math.round(h * 0.22)), y1 = yb - 3, y0 = y1 - bh;
+  T.rect(cx - r - 1, yb - 3, 2 * r + 3, 3, at(R, b - 0.6)); T.hline(cx - r - 1, cx + r + 1, yb - 3, at(R, b + 0.7));
+  for (let y = y0; y < y1; y++) { const q = (y - y0) / bh, hw = r * Math.pow(Math.sin(Math.PI * (0.06 + q * 0.84)), 0.7) + 0.6; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const u = (x + 0.5 - cx) / hw, d1 = (((x - cx) + (y - y0)) % 4 + 4) % 4, d2 = (((cx - x) + (y - y0)) % 4 + 4) % 4; let t = b + (u > 0.35 ? 0.9 : u < -0.45 ? -0.9 : 0); if (d1 === 0 || d2 === 0) t -= 1; else if (d1 === 1 && u > -0.2) t += 0.4; T.px(x, y, at(R, t)); } }
+  const lh = Math.max(4, h - bh - 3), L = o.gilt ? Gd : o.leafR ?? R; for (const [ang, len] of [[0, lh], [-0.42, lh - 1], [0.42, lh - 1], [-0.9, lh - 3], [0.9, lh - 3]]) for (let j = 0; j < len; j++) { const x = Math.round(cx + Math.sin(ang) * j), y = Math.round(y0 - 1 - Math.cos(ang) * j); T.px(x, y, at(L, b + (ang > 0 ? 0.8 : ang < 0 ? -0.3 : 0.4))); if (j < len * 0.5) T.px(x + (ang >= 0 ? 1 : -1), y, at(L, b + (ang >= 0 ? 0.3 : -0.6))); } }
 // a stone urn (campana): a moulded foot and stem, the bowl flaring to a lipped rim with a gadrooned lower body, two scrolled handles; banded across (left dark,
 // right lit); o.plant = a clipped box ball or trailing ivy-free greenery standing in it
 export function urn(T, cx, yb, h = 18, o = {}) { const R = o.R ?? DR, b = o.b ?? 3, w = Math.round(h * 0.78);
@@ -348,15 +348,18 @@ export function mansion(T, o) { const { x0, w, yb } = o, x1 = x0 + w, nb = o.bay
 // a BOW front (a full-height curved bay): drawn as a drum seen square, its value banded across the width (lit right of centre, dark at the left edge), the
 // windows and the rustication joints narrowing toward both edges; o = { cx, r (half width), yb, st: [g, n], lit, balc }
 export function bow(T, o) { const { cx, r, yb } = o, st = o.st ?? [96, 104], yG = yb - st[0], yN = yG - 5 - st[1], sd = o.seed ?? 3, b = o.b ?? 3;
-  const tone = (x) => { const u = (x + 0.5 - cx) / r; return u > 0.62 ? 0.2 : u > 0.12 ? 0.6 : u > -0.4 ? 0 : u > -0.78 ? -0.5 : -0.9; };
+  const tone = (x) => { const u = (x + 0.5 - cx) / r; return u > 0.84 ? 0 : u > 0.18 ? 1 : u > -0.3 ? 0 : u > -0.72 ? -1 : -2; };
   // ground: bossaged courses whose vertical joints sit at equal angles (so they crowd toward the edges)
-  for (let y = yG; y < yb; y++) { const d = yb - 1 - y, row = Math.floor(d / 12), ry = 11 - (d - row * 12); for (let x = cx - r; x < cx + r; x++) { const u = (x + 0.5 - cx) / r, a = Math.asin(cl(u, -1, 1)), k = (a / Math.PI) * 10 + (row & 1) * 0.5, lk = k - Math.floor(k); let t = b - 0.2 + tone(x); if (ry === 11) t = b - 2.2; else if (ry === 0) t += 1.1; else if (ry === 10) t -= 1; else if (lk < 0.09) t = b - 2; T.px(x, y, at(Ls, t)); } }
-  band(T, cx - r, cx + r, yG - 5, 'string', { ov: 2, seed: sd }); stucco(T, cx - r, yN, cx + r, yG - 5, { b, seed: sd + 1 }); T.map(cx - r, yN, cx + r, yG - 5, (c, x) => { const tt = tone(x); return tt >= 0.5 ? lit(c, 1) : tt <= -0.5 ? lit(c, -1) : c; });
+  for (let y = yG; y < yb; y++) { const d = yb - 1 - y, row = Math.floor(d / 12), ry = 11 - (d - row * 12); for (let x = cx - r; x < cx + r; x++) { const u = (x + 0.5 - cx) / r, a = Math.asin(cl(u, -1, 1)), k = (a / Math.PI) * 10 + (row & 1) * 0.5, lk = k - Math.floor(k); let t = b - 0.2; if (ry === 11) t = b - 2.2; else if (ry === 0) t += 1.1; else if (ry === 10) t -= 1; else if (lk < 0.09) t = b - 2; T.px(x, y, at(Ls, t)); } }
+  band(T, cx - r, cx + r, yG - 5, 'string', { ov: 2, seed: sd }); stucco(T, cx - r, yN, cx + r, yG - 5, { b, seed: sd + 1 }); 
   for (const a of o.angles ?? [-0.75, 0, 0.75]) { const wx = cx + Math.sin(a) * (r - 8), sc = Math.cos(a), ww = Math.max(10, Math.round(24 * sc)), wh = o.wh ?? 40;
     sash(T, wx, yG - 5 - 40 - wh, ww, wh, { head: a === 0 ? 'tri' : 'hood', lit: (o.lit ?? []).includes(a), nx: sc > 0.8 ? 3 : 2, balc: false, seed: sd + Math.round(a * 10) });
     sash(T, wx, yb - 42 - 34, ww, 34, { head: 'key', lit: (o.litG ?? []).includes(a), nx: sc > 0.8 ? 3 : 2, seed: sd + 5 + Math.round(a * 10) }); }
-  if (o.balc) { const by = yG - 5; for (let y = by - 2; y < by + 4; y++) for (let x = cx - r - 4; x < cx + r + 4; x++) T.px(x, y, at(DR, 3.1 + (y === by - 2 ? 1 : y === by + 3 ? -1.2 : 0))); for (const kx of [cx - r + 6, cx - 10, cx + 8, cx + r - 10]) for (let y = by + 4; y < by + 14; y++) for (let x = kx; x < kx + 5 - Math.floor((y - by - 4) / 3); x++) T.px(x, y, at(DR, 2.9 + (x === kx ? -0.6 : 0.3))); railing(T, cx - r - 4, cx + r + 4, by - 2, 20, { pitch: 4, finial: false, collars: true, std: 24 }); }
-  band(T, cx - r, cx + r, yN - 11, 'cornice', { ov: 4, seed: sd + 2 }); return { yG, yN, top: yN - 11 }; }
+  if (o.balc) { const by = yG - 5; for (let y = by - 2; y < by + 4; y++) for (let x = cx - r - 4; x < cx + r + 4; x++) T.px(x, y, at(DR, 3.1 + (y === by - 2 ? 1 : y === by + 3 ? -1.2 : 0))); for (const kx of [cx - r + 6, cx - 10, cx + 8, cx + r - 10]) for (let y = by + 4; y < by + 14; y++) for (let x = kx; x < kx + 5 - Math.floor((y - by - 4) / 3); x++) T.px(x, y, at(DR, 2.9 + (x === kx ? -0.6 : 0.3))); railing(T, cx - r - 4, cx + r + 4, by - 2, 20, { pitch: 4, finial: false, collars: true, std: 24, knob: true }); }
+  band(T, cx - r, cx + r, yN - 11, 'cornice', { ov: 4, seed: sd + 2 });
+  // the whole bow banded across its width as a drum (stucco and dressings alike; glass and gilt keep their own values)
+  T.map(cx - r - 4, yN - 11, cx + r + 4, yb, (c, x) => { if (NOSH.has(c)) return c; const tt = tone(Math.max(cx - r, Math.min(cx + r - 1, x))); return tt ? lit(c, tt) : c; });
+  return { yG, yN, top: yN - 11, tone }; }
 
 // ---- stairs, newels, the coronet, moss ----------------------------------------------------------------------------------------------------------------------------------------
 // a straight stair flight seen side-on against the wall: n steps of `rise` x `go` rising from its foot (fx at yb) toward dir (+1 right), solid masonry under the

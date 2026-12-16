@@ -13,7 +13,7 @@ function rubble(img, x0, x1, foot, hm, R, b, seed = 1, o = {}) {
     return Math.max(1, Math.round(Math.pow(s, 0.8) * hm + (H(x >> 1, 3, seed) - 0.5) * 1.4)); };
   const inM = (x, y) => x >= x0 && x <= x1 && y <= foot && y > foot - prof(x);
   for (let x = x0; x <= x1; x++) for (let y = foot - prof(x) + 1; y <= foot; y++) { let t = b; if (!inM(x, y - 1)) t += 1; else if (!inM(x + 1, y - 1) && x > x0 + w * peak) t += 1;
-    if (y >= foot - 1 && H(x, y, seed) > 0.3) t -= 1; if (H(x >> 1, y >> 1, seed + 5) > 0.82 && t > b - 1) t -= 1; img.px(x, y, idx(R, t)); }
+    if (y === foot || (y === foot - 1 && H(x >> 1, 7, seed) > 0.5)) t -= 1; if (H(x >> 1, y >> 1, seed + 5) > 0.82 && t > b - 1) t -= 1; img.px(x, y, idx(R, t)); }
   for (let k = 0; k < (o.chips ?? Math.round(w / 5)); k++) { const cx = x0 + 2 + Math.floor(H(k, 1, seed + 9) * (w - 4)), cw = 2 + Math.floor(H(k, 2, seed + 9) * 3), top = foot - prof(cx) - (H(k, 4, seed) > 0.5 ? 1 : 0);
     for (let i = 0; i < cw; i++) { img.px(cx + i, top, idx(R, b + (i === cw - 1 ? 3 : 2))); img.px(cx + i, top + 1, idx(R, b + (i === cw - 1 ? 1 : 0))); } }
   return inM;

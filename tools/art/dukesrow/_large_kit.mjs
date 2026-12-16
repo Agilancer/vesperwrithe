@@ -239,3 +239,11 @@ export function shell(img, cx, yb, w, h, R = GILT, b = 1) { const n = 7, sh = ne
   for (let y = yb - h; y < yb; y++) for (let x = Math.floor(cx - w / 2); x <= cx + w / 2; x++) { const u = (x + 0.5 - cx) / (w / 2), v = (yb - y - 0.5) / h; if (v < 0) continue; const r = Math.hypot(u * 1.0, v); if (r > 1 || v < 0.16 - Math.abs(u) * 0.05) continue;
     const a = Math.atan2(v, u), k = Math.floor((a / Math.PI) * n), f = ((a / Math.PI) * n) % 1; let t = b + (f > 0.65 ? -1 : f < 0.3 ? 1 : 0) + (u > 0.2 ? 1 : 0) + (r > 0.85 ? 1 : 0); if (r > 0.88 && f > 0.4 && f < 0.6) continue; img.px(x, y, idx(R, t)); }
   for (const s of [-1, 1]) { rc(img, Math.round(cx + s * 2.5) - 1, yb - 2, 3, 2, idx(R, b + (s > 0 ? 1 : 0))); } }
+// loose clippings heaped in a mound (x0..x1 at the base yb, peak height h): short sprigs in every direction, layered from the back (dark)
+// to the front (lit), each a 1 px twig with leaf pairs and a pale cut end; a ragged top, never a clipped crest
+export function clippings(img, x0, x1, yb, h, R = YEW, seed = 1, n = 70) { const w = x1 - x0;
+  for (let k = 0; k < n; k++) { const t = H(k, seed, 1), u = H(k, seed, 2), x = x0 + t * w, top = yb - h * Math.sin(Math.PI * Math.min(1, Math.max(0, (x - x0) / w))) * (0.75 + 0.25 * H(k, seed, 9)), y = lerp(yb, top, Math.sqrt(u));
+    const a = H(k, seed, 3) * Math.PI * 2, len = 3 + Math.floor(H(k, seed, 4) * 4), layer = k / n, b = 1 + Math.round(layer * 2 + (y < top + 3 ? 1 : 0));
+    for (let s = 0; s < len; s++) { const px = Math.round(x + Math.cos(a) * s), py = Math.round(y + Math.sin(a) * s * 0.7); if (py > yb) continue; img.px(px, py, idx(R, b + (Math.cos(a) > 0.3 && s % 2 ? 1 : 0)));
+      if (s % 2 === 1) { img.px(px + (Math.abs(Math.sin(a)) > 0.5 ? 1 : 0), py + (Math.abs(Math.sin(a)) > 0.5 ? 0 : -1), idx(R, b + 1)); } }
+    if (H(k, seed, 5) > 0.82) { const ex = Math.round(x + Math.cos(a) * (len - 1)), ey = Math.round(y + Math.sin(a) * (len - 1) * 0.7); if (ey <= yb) img.px(ex, ey, RB[3]); } } }

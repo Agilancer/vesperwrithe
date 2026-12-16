@@ -143,32 +143,33 @@ function espalier() {
   for (const wy of WIRES) { for (let x = 0; x < S; x++) T(im, x, wy, IR, 2); for (let x = 9; x < S; x += 40) glyph(im, x, wy - 1, 'ab|cd', { a: IR[3], b: IR[4], c: IR[1], d: IR[2] }); }
   // the tree: an old gnarled leader up the middle; two tiers of arms that leave it, run out level and turn up into uprights 16 apart
   const cx = 64, gn = bandNoise(S, 121, 5, 9, 8);
-  const up = (x, y0, y1, w, old) => { for (let y = y0; y < y1; y++) { const bul = old ? (gn(x, y) > 0.45 ? 1 : 0) : (y % 6 === 2 ? 1 : 0); for (let i = -bul; i < w; i++) T(im, x + i, y, BK, i <= 0 ? 1.6 : i === w - 1 ? 4 : i === w - 2 ? 3.4 : 2.6); } };
-  const arm = (x0, x1, y, w) => { for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let j = 0; j < w; j++) T(im, x, y + j, BK, j === 0 ? 4 : j === w - 1 ? 1.4 : 2.8); };
+  const up = (x, y0, y1, w, old) => { for (let y = y0; y < y1; y++) { const bul = old ? (gn(x, y) > 0.45 ? 1 : 0) : (y % 6 === 2 ? 1 : 0); for (let i = -bul; i < w; i++) T(im, x + i, y, HL, i <= 0 ? 1.4 : i === w - 1 ? 5 : i === w - 2 ? 4 : 3); } };
+  const arm = (x0, x1, y, w) => { for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let j = 0; j < w; j++) T(im, x, y + j, HL, j === 0 ? 5 : j === w - 1 ? 1.4 : 3); };
   const elbow = (x, y, dir, r) => { for (let a = 0; a <= 20; a++) { const th = (a / 20) * Math.PI / 2, ex = x + dir * Math.round(Math.sin(th) * r), ey = y + r - Math.round(Math.cos(th) * r) - r;
-      for (let k = 0; k < 3; k++) T(im, ex + (dir < 0 ? 0 : 0), ey + k, BK, k === 0 ? 4 : k === 2 ? 1.4 : 2.8); } };
+      for (let k = 0; k < 3; k++) T(im, ex, ey + k, HL, k === 0 ? 5 : k === 2 ? 1.4 : 3); } };
   up(cx - 2, 0, S, 5, true);
-  for (let y = 1; y < S; y += 6) { T(im, cx, y, BK, 1); T(im, cx, y + 1, BK, 1); T(im, cx + 1, y + 3, BK, 1.6); }        // fissures in the old leader
+  for (let y = 1; y < S; y += 6) { T(im, cx, y, HL, 1.6); T(im, cx, y + 1, HL, 1.6); T(im, cx + 1, y + 3, HL, 2); }        // fissures in the old leader
   const tiers = [[114, 32, 8], [98, 16, 14]];
   for (const [ay, dx, top] of tiers) for (const dir of [-1, 1]) {
     const ux = cx + dir * dx; arm(cx + dir * 3, ux - dir * 4, ay, 3); elbow(ux - dir * 4, ay, dir, 4); up(ux - 1, top, ay - 2, 3, false);
-    for (let i = 0; i < 3; i++) T(im, ux - 1 + i, top - 1, BK, i === 2 ? 3.4 : 2);                       // each upright's leader, cut back
+    for (let i = 0; i < 3; i++) T(im, ux - 1 + i, top - 1, HL, i === 2 ? 5 : 3);                       // each upright's leader, cut back
   }
   // ties of bast where an upright crosses a wire
   for (const wy of WIRES) for (const x of [32, 48, 80, 96, 64]) { if (x !== 64 && (wy < 10 || wy > 100)) continue; glyph(im, x - 2 + (x === 64 ? -1 : 0), wy, x === 64 ? 'abbbbba' : 'abbba', { a: GM[1], b: GM[3] }); }
   // spurs in leaf along every upright and arm: a knobbly spur, a rosette of three to five leaves on it, now and then a pear
-  const UPR = [[32, 10, 109], [48, 16, 94], [80, 16, 94], [96, 10, 109], [64, 0, 128]], spur = (sx, y, side, u, k) => {
-    glyph(im, sx, y, side > 0 ? 'ab|.c' : 'ba|c.', { a: BK[2], b: BK[3], c: BK[1] });
-    const lx = sx + (side > 0 ? 2 : -3);
-    leaf3(im, lx, y - 3, LF, GR, 3, side < 0); leaf3(im, lx + side * 2, y - 1, LF, GR, 3.4, side < 0);
-    if (h3(u, k, 31) < 0.7) leaf3(im, lx + side, y + 2, LF, GR, 2.4, side > 0);
-    if (h3(u, k, 34) < 0.5) leaf3(im, lx - side * 2, y - 5, LF, GR, 2.8, side < 0);
-    if (h3(u, k, 33) < 0.2) glyph(im, lx + (side > 0 ? 0 : -1), y + 2, '.a..|.bb.|bccd|bccd|.dd.', { a: BK[1], b: CR[1], c: CR[2], d: FC[1] }); };
-  UPR.forEach(([ux, y0, y1], u) => { for (let y = y0 + 2, k = 0; y < y1 - 2; y += 5, k++) { const side = k % 2 ? 1 : -1; spur(ux + (side > 0 ? 2 : -3) + (ux === 64 ? side * 2 : 0), y, side, u, k); } });
+  // a rosette of leaves on a spur: lit leaves to the upper right, dark ones under; R side +1 leans east, -1 west
+  const ROS = { 1: '...ab.|.aabbe|cdabe.|.cdd..', [-1]: '.ba...|ebbaa.|.ebadc|..ddc.' };
+  const rosette = (x, y, side, b = 0) => glyph(im, x, y, ROS[side], { a: GR[Math.min(5, 4 + b)], b: GR[3 + b], e: GR[2], c: LF[1], d: LF[3] });
+  const pear = (x, y) => glyph(im, x, y, '.a...|.bb..|bccd.|bccd.|.dd..', { a: HL[1], b: CR[2], c: CR[1], d: FC[1] });
+  const UPR = [[32, 10, 109], [48, 16, 94], [80, 16, 94], [96, 10, 109], [64, 0, 128]];
+  UPR.forEach(([ux, y0, y1], u) => { for (let y = y0 + 1, k = 0; y < y1 - 3; y += 3 + Math.floor(h3(u, k, 36) * 4), k++) { if (h3(u, k, 37) < 0.12) continue; const side = h3(u, k, 38) < 0.5 ? 1 : -1, off = (ux === 64 ? 3 : 1) + (h3(u, k, 39) < 0.3 ? 1 : 0), sx = ux + (side > 0 ? off + 1 : -off - 6);
+      glyph(im, ux + (side > 0 ? 2 : -2) + (ux === 64 ? side : 0), y + 2, 'a', { a: HL[2] });
+      rosette(sx, y, side, h3(u, k, 35) < 0.3 ? -1 : 0);
+      if (h3(u, k, 33) < 0.13 && y < y1 - 14 && y > y0 + 6) pear(sx + (side > 0 ? 2 : 1), y + 4); } });
   for (const [ay, dx] of tiers) for (const dir of [-1, 1]) for (let x = cx + dir * 7, k = 0; dir > 0 ? x < cx + dx - 6 : x > cx - dx + 6; x += dir * 5, k++) {
-    glyph(im, x, ay - 2, 'ab', { a: BK[2], b: BK[3] }); leaf3(im, x - 1, ay - 5, LF, GR, 3.2, dir < 0); leaf3(im, x + 1, ay - 3, LF, GR, 2.6, dir > 0); if (k % 2) leaf3(im, x, ay + 3, LF, GR, 2.2, dir > 0); }
+    rosette(x - 3, ay - 4, k % 2 ? 1 : -1, k % 3 === 0 ? -1 : 0); }
   // the water shoot: a whippy unpruned shoot off the west outer arm, leaning out, leafy to its tip
-  for (let j = 0; j < 32; j++) { const x = 38 - Math.round(j * 0.5 + (j / 32) ** 2 * 4), y = 112 - j; T(im, x, y, WD, j < 6 ? 2 : 3); if (j < 16) T(im, x + 1, y, WD, 1); if (j % 4 === 1) leaf3(im, x + (j % 8 === 1 ? 1 : -3), y - 1, LF, GR, 3.6, j % 8 !== 1); }
+  for (let j = 0; j < 32; j++) { const x = 38 - Math.round(j * 0.5 + (j / 32) ** 2 * 4), y = 112 - j; T(im, x, y, WD, j < 6 ? 2 : 3); if (j < 16) T(im, x + 1, y, WD, 1); if (j % 4 === 1) leaf3(im, x + (j % 8 === 1 ? 1 : -3), y - 1, LF, GR, 3.8, j % 8 !== 1); }
   return im;
 }
 

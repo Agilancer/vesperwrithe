@@ -28,10 +28,10 @@ export const ITEMS = [
     const adv = fit(S, (k, q) => 28 + Math.floor(q * 18), 231, 20), ax = []; let u = 0; for (const w of adv) { ax.push(u); u += w; }
     const plane = (x, y) => { const uu = wrap(x - Math.round(y * 0.25), S); let k = 0; while (k + 1 < ax.length && uu >= ax[k + 1]) k++; return [k, uu - ax[k]]; };
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const [k, p] = plane(x, y); let t = [2.7, 3.1, 2.9, 3.4][k % 4]; if (p === 0) t = 1.2; else if (p === 1) t += 1.0; T.set(x, y, BAS, t); }
-    const bands = fit(S, [12, 5, 14, 4, 11, 6, 13, 5], 232, 4); let y0 = 0;
-    bands.forEach((h, bi) => { if (bi % 2 === 0) { const s = (bi / 2) % 2 ? 1 : -1, gs = fit(S, (k, q) => 4 + Math.floor(q * 3), 233 + bi, 3); let g = 0;
-        for (const w of gs) { const len = 4 + Math.floor(hash(g, bi, 234) * 5), ph = Math.floor(hash(g, bi, 235) * 6);   // one groove line: broken into strokes
-          for (let j = 1; j < h - 1; j++) { if ((j + ph) % (len + 2) >= len) continue; const x = g + s * j, y = y0 + j; T.add(x, y, -1.2); if (s > 0) T.add(x, y + 1, 0.9); else T.add(x + 1, y + 1, 0.5); }
+    const bands = fit(S, [16, 6, 18, 7, 15, 6, 17, 7, 16, 6, 14], 232, 6); let y0 = 0;
+    bands.forEach((h, bi) => { if (bi % 2 === 0) { const s = (bi / 2) % 2 ? 1 : -1, gs = fit(S, (k, q) => 4 + Math.floor(q * 4), 233 + bi, 4); let g = 0;
+        for (const w of gs) { const j0 = 1 + Math.floor(hash(g, bi, 234) * 3), j1 = h - 1 - Math.floor(hash(g, bi, 235) * 3), d = 0.9 + hash(g, bi, 236) * 0.5;   // one tooled groove across the band
+          for (let j = j0; j < j1; j++) { const x = g + s * j, y = y0 + j; T.add(x, y, -d); if (s > 0) T.add(x, y + 1, 0.8); else T.add(x + 1, y, 0.6); }
           g += w; } }
       else for (let x = 0; x < S; x++) { T.add(x, y0, 0.4); T.add(x, y0 + h - 1, -0.3); }   // a smooth strip
       y0 += h; });

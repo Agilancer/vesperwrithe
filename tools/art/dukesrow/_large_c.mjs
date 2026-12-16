@@ -1,6 +1,6 @@
 // Dukes' Row large C: the gardener's barrow with the duke's shears, a roller and a besom (roster in _large_a.mjs).
 import { mk, lg, Img, Shape, render, H, cl, idx, lerp, cylTone, LS, CR, GD, GILT, GLINT, IR, ST, LF, GR, BK, WD, DT, RB, BN,
-  YEW, BOX, hl, vl, rc, over, line, lathe, mould, giltStroke, topiary, cuts, timber, rod } from './_large_kit.mjs';
+  YEW, BOX, hl, vl, rc, over, line, lathe, mould, giltStroke, topiary, cuts, timber, rod, clippings } from './_large_kit.mjs';
 
 // a spoked barrow wheel side-on: an iron tyre, an oak felloe, eight spokes, a hub on its axle pin
 function wheel(img, cx, cy, r) { for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), lit = dx * 0.6 - dy * 0.8;
@@ -11,14 +11,16 @@ function wheel(img, cx, cy, r) { for (let y = Math.floor(cy - r - 1); y <= cy + 
   img.px(Math.floor(cx), Math.floor(cy), IR[4]); img.px(Math.floor(cx) - 1, Math.floor(cy), IR[2]); }
 
 const barrow = () => mk(132, 78, (img) => { const F = 77;
-  // ---- the roller, parked with its handle stood up: a stone drum (its round end to us), an iron yoke, a T grip
-  const rx = 16, ry = F - 9, rr = 8.5;
-  for (let y = Math.floor(ry - rr); y <= ry + rr; y++) for (let x = Math.floor(rx - rr); x <= rx + rr; x++) { const dx = x + 0.5 - rx, dy = y + 0.5 - ry, d = Math.hypot(dx, dy); if (d > rr) continue; const l = (dx * 0.48 - dy * 0.62) / rr;
-    img.px(x, y, idx(ST, d > rr - 1.2 ? (l > 0.2 ? 5 : l > -0.3 ? 4 : 3) : d < 2.4 ? 2 : 4 + (l > 0.45 ? 1 : 0) - (l < -0.45 ? 1 : 0))); }
-  for (const [x, y] of [[rx - 4, ry + 3], [rx + 3, ry - 5]]) { hl(img, x, y, 2, ST[3]); }
-  rc(img, rx - 1, ry - 1, 3, 3, IR[2]); img.px(rx + 1, ry - 1, IR[4]);
-  for (let j = 0; j < 9; j++) { img.px(rx - 6 + Math.round(j * 0.55), ry - j, IR[2]); img.px(rx + 6 - Math.round(j * 0.55), ry - j, IR[3]); }
-  rod(img, rx, ry - 8, rx + 1, ry - 47, 2, IR, 3); for (let x = rx - 4; x <= rx + 5; x++) { img.px(x, ry - 49, WD[x > rx ? 4 : 3]); img.px(x, ry - 48, WD[2]); }
+  // ---- the roller, parked with its handle stood up: a stone drum seen broadside (banded top to foot), the iron yoke from both axle ends
+  // joining into the shaft, a wooden T grip
+  const rx0 = 6, rx1 = 30, rT = F - 15;
+  for (let y = rT; y < F; y++) { const v = (y - rT + 0.5) / 15, tv = v < 0.15 ? 2 : v < 0.4 ? 1 : v < 0.7 ? 0 : -1; for (let x = rx0; x < rx1; x++) img.px(x, y, idx(ST, 4 + tv + (x === rx1 - 1 ? 1 : x === rx0 ? -1 : 0))); }
+  for (const x of [rx0 + 7, rx0 + 15]) for (let y = rT + 1; y < F - 1; y++) img.px(x, y, ST[3]);
+  hl(img, rx0 + 2, F - 4, 3, ST[2]); hl(img, rx1 - 7, rT + 5, 2, ST[3]);
+  for (const x of [rx0 - 1, rx1]) { rc(img, x, rT + 5, 1, 4, IR[x > rx0 ? 4 : 2]); }
+  const rcx = (rx0 + rx1) / 2;
+  rod(img, rx0 - 1, rT + 6, rcx - 1, rT - 9, 1.6, IR, 3); rod(img, rx1, rT + 6, rcx + 1, rT - 9, 1.6, IR, 3);
+  rod(img, rcx, rT - 9, rcx + 1, F - 60, 2, IR, 3); for (let x = Math.round(rcx) - 4; x <= Math.round(rcx) + 5; x++) { img.px(x, F - 62, WD[x > rcx ? 4 : 3]); img.px(x, F - 61, WD[2]); }
   // ---- the barrow: a wheel, the near shaft (axle to grip) on a leg with an iron stay, the oak tray on it, a load of yew clippings
   const wx = 103, wy = F - 9; wheel(img, wx, wy, 9);
   rod(img, wx - 1, wy - 1, 38, F - 24, 3, WD, 3); for (let i = 0; i < 4; i++) img.px(36 + i, F - 25 + (i > 2 ? 1 : 0), WD[i === 0 ? 2 : 4]);
@@ -30,25 +32,23 @@ const barrow = () => mk(132, 78, (img) => { const F = 77;
   for (const [x0, t0] of [[tx0 - 3, 0], [tx1 - 3, 1]]) for (let y = ty0; y <= ty1; y++) { const t = (y - ty0) / (ty1 - ty0), x = Math.round(x0 + (t0 ? lerp(3, -4, t) : lerp(0, 7, t))); img.px(x, y, IR[2]); img.px(x + 1, y, IR[3]); if ((y - ty0) % 5 === 2) img.px(x + 1, y, IR[5]); }
   hl(img, tx0 - 4, ty0, tx1 - tx0 + 8, WD[5]);
   // the load: loose clippings heaped over the rim, sprigs every way, the cut ends pale
-  const s = new Shape(132, 78); s.poly([[tx0 - 3, ty0 + 1], [tx0 + 2, ty0 - 6], [tx0 + 12, ty0 - 10], [tx0 + 24, ty0 - 12], [tx0 + 34, ty0 - 9], [tx1 + 2, ty0 - 4], [tx1 + 3, ty0 + 1]], 1);
-  topiary(img, s, { 1: { rad: 4, facets: 6 } }, YEW, { seed: 17, tips: 0.5, tuftP: 0.7, arris: false,
-    sprigs: [[tx0 - 2, ty0 - 2, -1, -0.3, 4], [tx0 + 10, ty0 - 9, -0.4, -1, 4], [tx1 + 1, ty0 - 4, 1, -0.5, 4], [tx0 + 28, ty0 - 11, 0.3, -1, 3], [tx1 + 2, ty0, 1, 0.6, 3]] });
-  for (const [x, y] of [[tx0 + 1, ty0 - 4], [tx0 + 19, ty0 - 10], [tx0 + 37, ty0 - 6], [tx1 - 2, ty0 - 2]]) { img.px(x, y, RB[3]); img.px(x + 1, y, BOX[4]); }
+  for (let x = tx0 - 3; x <= tx1 + 2; x++) img.px(x, ty0 - 1, YEW[1]);
+  clippings(img, tx0 - 4, tx1 + 4, ty0, 11, YEW, 17, 120); clippings(img, tx0 + 4, tx1 - 2, ty0 - 2, 8, BOX, 19, 40);
   // ---- the Duke's great shears on the load: long ash handles with gilt ferrules, a gilt boss, gilt blades with a steel edge, a touch open
-  const pv = [76, ty0 - 12];
-  rod(img, pv[0], pv[1], 50, ty0 - 2, 2.4, WD, 3); rod(img, pv[0] + 1, pv[1] + 2, 53, ty0 + 2, 2.4, WD, 2);
-  for (const [x, y] of [[50, ty0 - 2], [53, ty0 + 2]]) rc(img, x - 1, y - 1, 3, 2, GILT[1]);
-  for (const [ex, ey, b] of [[100, ty0 - 23, 2], [101, ty0 - 18, 1]]) { const sh = new Shape(132, 78); sh.poly([[pv[0], pv[1] - 1.5], [ex, ey], [pv[0] + 1, pv[1] + 1.5]], 1); render(img, sh, { 1: { R: GILT, b, mode: 'box', hi: 1, rt: 1 } });
+  const pv = [70, ty0 - 13];
+  rod(img, pv[0], pv[1], 44, ty0 - 4, 2.4, WD, 3); rod(img, pv[0] + 1, pv[1] + 2, 46, ty0 + 1, 2.4, WD, 2);
+  for (const [x, y] of [[44, ty0 - 4], [46, ty0 + 1]]) rc(img, x - 1, y - 1, 3, 2, GILT[1]);
+  for (const [ex, ey, b] of [[94, ty0 - 27, 2], [96, ty0 - 22, 1]]) { const sh = new Shape(132, 78); sh.poly([[pv[0], pv[1] - 1.6], [ex, ey], [pv[0] + 1, pv[1] + 1.6]], 1); render(img, sh, { 1: { R: GILT, b, mode: 'box', hi: 1, rt: 1 } });
     line(img, pv[0] + 3, pv[1] + (b === 1 ? 1 : 0), ex - 1, ey + 1, IR[b === 1 ? 3 : 4]); }
   rc(img, pv[0] - 1, pv[1] - 1, 4, 4, GILT[1]); img.px(pv[0] + 1, pv[1] - 1, GILT[3]); img.px(pv[0], pv[1], GILT[2]); img.px(pv[0] + 2, pv[1] + 1, GILT[0]);
-  img.px(97, ty0 - 21, GLINT);
-  // ---- the besom, stood on its handle end and leant on the tray's front corner, its birch head up: a handle, three withy binds, the twigs
-  const bx0 = 121, by0 = F - 1, bx1 = 96, by1 = F - 45;
-  rod(img, bx0, by0, bx1, by1, 2, WD, 3);
-  const L = Math.hypot(bx1 - bx0, by1 - by0), ux = (bx1 - bx0) / L, uy = (by1 - by0) / L, nx = -uy, ny = ux;
-  for (let t = -6; t < 18; t += 0.5) { const spread = t < 4 ? 2.2 : 2.2 + (t - 4) * 0.42; for (let k = -spread; k <= spread; k += 0.5) { const x = Math.round(bx1 + ux * t + nx * k), y = Math.round(by1 + uy * t + ny * k), twig = Math.floor((k + 8) * 1.3) % 2;
-      img.px(x, y, t < 4 ? (twig ? BK[3] : BK[2]) : (twig ? (k > 0 ? RB[3] : RB[2]) : BK[2])); } }
-  for (const t of [-4, 0, 3]) for (let k = -2.5; k <= 2.5; k += 0.5) { const x = Math.round(bx1 + ux * t + nx * k), y = Math.round(by1 + uy * t + ny * k); img.px(x, y, k > 0 ? CR[2] : CR[1]); }
+  img.px(92, ty0 - 25, GLINT);
+  // ---- the besom, leant brush-down on the tray's front corner: a handle, two withy binds, a fan of birch twigs on the gravel
+  const bx0 = 124, by0 = F - 2, bx1 = 94, by1 = F - 48;
+  const L = Math.hypot(bx1 - bx0, by1 - by0), ux = (bx1 - bx0) / L, uy = (by1 - by0) / L, nx = -uy, ny = ux, hd = 17;
+  rod(img, bx0 + ux * hd, by0 + uy * hd, bx1, by1, 2, WD, 3);
+  for (let t = 0; t < hd + 3; t += 0.5) { const spread = t > hd - 3 ? 1.6 : 1.6 + (hd - 3 - t) * 0.28; for (let k = -spread; k <= spread; k += 0.5) { const x = Math.round(bx0 + ux * t + nx * k), y = Math.round(by0 + uy * t + ny * k), twig = Math.floor((k + 8) * 1.4) % 2;
+      if (y > F) continue; img.px(x, y, twig ? (k < 0 ? RB[3] : RB[2]) : BK[2]); } }
+  for (const t of [hd - 4, hd]) for (let k = -2; k <= 2; k += 0.5) { const x = Math.round(bx0 + ux * t + nx * k), y = Math.round(by0 + uy * t + ny * k); img.px(x, y, k < 0 ? CR[2] : CR[1]); }
 });
 
 export const ITEMS = [
