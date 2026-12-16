@@ -27,7 +27,7 @@ const frontOf = (a, m, b, fb) => { const d = unit(a, b), off = sub(m, add(a, d, 
 // ---- the head, facing forward (right), small on his thick shoulders: the watch cap pulled down to the brow (q r R P
 // its knit, dark to lit), its turned-up cuff (n B b) standing a pixel proud of it; under it black hair plastered flat at
 // the back (h) with a bit of weed caught in it (u v) inside the outline; the face swollen and lit from above and before
-// (a s S T W, shadow to glint), a heavy brow, a small sunk eye gone milky (o the socket, i the ball), a short thick nose,
+// (a s S T W, shadow to glint), a heavy brow, a small sunk eye (o the brow, X the milky white, i the pupil), a short thick nose,
 // the slack mouth (m) and a jowl, a grey fringe of whisker along the jaw (d D)
 const HEAD = { at: [5, 11], shear: 0.2, g: [
   '...qrrRRP...',
@@ -35,30 +35,30 @@ const HEAD = { at: [5, 11], shear: 0.2, g: [
   '.qrrrrrRRRP.',
   '.nBBBBBBBBBn',
   '.nbbbbbbbbn.',
-  '.hhusSSSTTT.',
-  '.hhvsSaoiTT.',
-  '.hhssSSSSTTW',
-  '..hasSSSSTTT',
-  '..aasSSSSmm.',
-  '...asSSSSTa.',
-  '...ddDDDDD..'] };
+  '.hhuhSsoooT.',
+  '.hhvSThXiTT.',
+  '.hhhsThSTTWW',
+  '..hassSTTsSa',
+  '..aadsSammT.',
+  '...adddSTSa.',
+  '...addDDDD..'] };
 // the same head lying face up on the stone, the crown to the left and the neck to the right, the back of the head on
 // the floor: the cap, the brow, the milky eye under it, the nose standing up two pixels, the slack mouth sunk between
 // it and the chin, the whiskers down the jaw
 const SUPINE = { at: [12, 5], g: [
   '.......W....',
-  '.......TT.T.',
-  '..PBnTTSTmTD',
-  '.PRBbSiSSmTD',
-  'PRRBbSoSSSSD',
-  'RRRBbSaSSSSD',
-  'RrrBbSSSSSSD',
-  'rrrBbssssssd',
+  '.......Ws.T.',
+  '..PBnToWTmSD',
+  '.PRBboasSmSD',
+  'PRRBboasTaTD',
+  'RRRBboshSsSD',
+  'RrrBbSWhssdd',
+  'rrrBbhTTsadD',
   'qrrBbuvsaaad',
   '.qrBbhhhha..',
   '..qnnhhh....'] };
 const HEADPAL = { q: CP[1], r: CP[2], R: CP[3], P: CP[4], n: CP[0], b: CP[2], B: CP[3], h: IK[1], u: KP[2], v: KP[4],
-  a: SK[1], s: SK[2], S: SK[3], T: SK[4], W: SK[5], o: SK[0], i: BA[3], m: IK[1], d: BA[2], D: BA[3] };
+  a: SK[1], s: SK[2], S: SK[3], T: SK[4], W: SK[5], o: SK[0], i: IK[0], X: HERO.shirt[3], m: IK[1], d: BA[2], D: BA[3] };
 
 // ---- hands: swollen, pale, the fingers fat; pixelled as grids at eight angles (1-4 shadow to lit)
 const HANDS = {
