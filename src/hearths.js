@@ -105,6 +105,10 @@ export function drawFire(c, f, cx, cy, boost = 0) {
 }
 
 export function drawHearths(c, cx, cy) {
-  if (G.roomId === 'bellmourn_lodge') drawFire(c, lodge, cx, cy);
+  if (G.roomId === 'bellmourn_lodge') {
+    drawFire(c, lodge, cx, cy);
+    // the longcase clock's pendulum, seen through the glass in its door (tools/art/bm_chamber.mjs longcase)
+    c.fillStyle = '#dcbf6c'; c.fillRect(299 + Math.round(2 * sin(G.tick * 0.0524)) - cx, 339 - cy, 2, 2);
+  }
   for (const f of G.art.hearths || []) drawFire(c, f, cx, cy);
 }
