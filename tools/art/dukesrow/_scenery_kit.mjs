@@ -47,11 +47,15 @@ export function lathe(img, cx, y0, y1, rOf, col) {
 export const solid = (R, b, tone) => (x, y, l, u, v) => idx(R, b + band(l) + (tone ? tone(x, y, l, u, v) || 0 : 0));
 
 // ---------------------------------------------------------------- clipped yew and box
-// the felt of a clipped surface: the band from the light, then 2 px twig-ends a step up where the moon catches them and 2 px pockets a
-// step down in the shade, staggered like scales (never a lone pixel); `shear` adds the faint level cut-lines of the last clipping
-export function leafTone(x, y, l, seed = 1, o = {}) { let t = band(l); const row = y >> 1, cx = (x + (row & 1)) >> 1, h = H(cx, row, seed), k = o.k ?? 1;
-  if (l > 0.25 && h > 1 - 0.2 * k && (y & 1) === 0) t += 1;
-  else if (l < 0.5 && h < 0.2 * k && (y & 1) === 1) t -= 1;
+// the felt of a clipped surface: the band from the light, broken into small leaf clumps (a jittered cell grid, cells cs px): each clump
+// is tilted a little toward its own centre, so its upper-right pixels catch the moon and its lower-left sit in a crevice; clumps meet in a
+// dark seam where the light is low. Clusters of 3..6 px, never a lone pixel, never rows. o.k scales the relief, o.cs the clump size
+const vor = (x, y, cs, seed) => { const gx = Math.floor(x / cs), gy = Math.floor(y / cs); let d1 = 9, d2 = 9, bx = 0, by = 0, bh = 0;
+  for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const cx = gx + a, cy = gy + c, ox = (cx + 0.15 + 0.7 * H(cx, cy, seed)) * cs, oy = (cy + 0.15 + 0.7 * H(cx, cy, seed + 1)) * cs, d = Math.hypot(x - ox, y - oy) / cs;
+    if (d < d1) { d2 = d1; d1 = d; bx = ox; by = oy; bh = H(cx, cy, seed + 2); } else if (d < d2) d2 = d; } return { d1, d2, bx, by, bh }; };
+export function leafTone(x, y, l, seed = 1, o = {}) { const cs = o.cs ?? 3.4, k = o.k ?? 1, v = vor(x + 0.5, y + 0.5, cs, seed), dx = (x + 0.5 - v.bx) / cs, dy = (y + 0.5 - v.by) / cs;
+  let L = l - 0.06 + (dx * 0.48 - dy * 0.62) * 0.55 * k + (v.bh - 0.5) * 0.18 * k; let t = band(L);
+  if (v.d2 - v.d1 < 0.16 && l < 0.75 && v.bh > 0.35) t -= 1;
   if (o.shear && (y % o.shear) === 0 && l > -0.1 && H(x >> 2, y, seed + 3) > 0.45) t -= 1;
   return t; }
 export const foliage = (R, b, seed = 1, o = {}) => (x, y, l) => idx(R, b + leafTone(x, y, l, seed, o));

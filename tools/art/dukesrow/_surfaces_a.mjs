@@ -42,69 +42,74 @@
 //   dr_ceil_porch       Gilt-ribbed porch soffit      a porch's arcade of segmental arch heads in grey stone, gilt-ribbed intrados, keystones
 //   dr_ceil_canopy      Velvet canopy, tassels        a plum velvet canopy gathered to a gilt valance rail, swags with gilt fringe and tassels
 import { P, G, T, glyph, h3, fit, bandNoise, mask, mi, despeckle, emboss, crack, streak, moss, beadRow, fillet, mould, mouldV, foliage, leaf3,
-  barV, barH, cyl, pebble, lift, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
+  barV, barH, cyl, pebble, lift, roll, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
 
 // 1. vermiculated rustication: four courses of 32, blocks of 48..80 breaking joint, each a drafted margin round a worm-tracked face
 function vermiculated() {
-  const S = 128, im = mkI(S, LS, 3), M = mask(S), face = mask(S), worm = bandNoise(S, 17, 13, 16, 16), worm2 = bandNoise(S, 29, 7, 9, 8);
-  const rows = [[72, 56], [40, 80, 8], [64, 64], [52, 76]], offs = [0, 34, 98, 62], blocks = [];
-  rows.forEach((ws, r) => { let x = offs[r]; const W = ws.length === 3 ? [48, 80] : ws; for (const w of W) { blocks.push({ x, y: r * 32, w, h: 32, k: blocks.length }); x += w; } });
-  // the worm mask: the meanders are the zero contours of a band-limited field (a sunk groove where |f| is small)
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = worm(x, y) + 0.35 * worm2(x, y); M[mi(S, x, y)] = Math.abs(f) < 0.2 ? 0 : 1; }
+  const S = 128, im = mkI(S, LS, 3), M = mask(S), face = mask(S), F = new Float32Array(S * S), worm = bandNoise(S, 17, 8, 10, 18), drift = bandNoise(S, 99, 4, 6, 6);
+  const rows = [[72, 56], [48, 80], [64, 64], [52, 76]], offs = [0, 34, 98, 62], blocks = [], TINT = [0, -0.3, 0.25, 0, -0.2, 0.3, 0.1, -0.35, 0.15];
+  rows.forEach((W, r) => { let x = offs[r]; for (const w of W) { blocks.push({ x, y: r * 32, w, h: 32, k: blocks.length }); x += w; } });
+  // the worm tracks: the zero contours of a band-limited field, cut 2 px wide (a groove of even width that meanders and never ends)
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) F[y * S + x] = worm(x, y) + 0.35 * drift(x, y);
+  M.fill(1);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const a = F[mi(S, x, y)], r = F[mi(S, x + 1, y)], d = F[mi(S, x, y + 1)];
+    if ((a > 0) !== (r > 0) || (a > 0) !== (d > 0)) { M[mi(S, x, y)] = 0; M[mi(S, x - 1, y + 1)] = 0; } }
   for (const b of blocks) {
-    const tint = [0, -0.3, 0.2, 0, -0.2, 0.3, 0, -0.4, 0.1][b.k % 9], inF = (x, y) => { const i = wrap(x - b.x, S), j = wrap(y - b.y, S); return i >= 6 && i < b.w - 6 && j >= 6 && j < b.h - 6; };
+    const tint = TINT[b.k % 9], inF = (x, y) => { const i = wrap(x - b.x, S), j = wrap(y - b.y, S); return i >= 6 && i < b.w - 6 && j >= 6 && j < b.h - 6; };
     for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) {
-      const x = b.x + i, y = b.y + j; let t = 4 + tint;
-      if (j === 0) t = 6.2; else if (j === 1) t = 5.2;                       // the upper bevel of the V faces the moon
-      else if (j === b.h - 1) t = 1.6; else if (j === b.h - 2) t = 2.8;       // the lower bevel faces the ground
-      else if (i === 0) t = 2.2; else if (i === 1) t = 3.2;                   // west bevel in shade
-      else if (i === b.w - 1) t = 5.4; else if (i === b.w - 2) t = 4.8 + tint; // east bevel lit
-      else if (j === 2) t += 0.7;
+      const x = b.x + i, y = b.y + j; let t = 4 + tint * 0.6;
+      if (j === 0) t = 6.2; else if (j === 1) t = 5.3;                       // the upper bevel of the V faces the moon
+      else if (j === b.h - 1) t = 1.4; else if (j === b.h - 2) t = 2.6;       // the lower bevel faces the ground
+      else if (i === 0) t = 2; else if (i === 1) t = 3.1;                     // west bevel in shade
+      else if (i === b.w - 1) t = 5.4; else if (i === b.w - 2) t = 4.7;       // east bevel lit
+      else if (j === 2) t += 0.6;
       T(im, x, y, LS, t);
       if (inF(x, y)) face[mi(S, x, y)] = 1;
     }
-    // a 1 px sunk quirk round the face, so the tracks never run into the margin
+    // a 1 px sunk quirk round the face, so the tracks never run into the drafted margin
     for (let j = 5; j < b.h - 5; j++) for (let i = 5; i < b.w - 5; i++) if (i === 5 || j === 5 || i === b.w - 6 || j === b.h - 6) M[mi(S, b.x + i, b.y + j)] = 0;
   }
   const inFace = (x, y) => face[mi(S, x, y)] === 1, inFaceQ = (x, y) => inFace(x, y) || inFace(x + 1, y) || inFace(x - 1, y) || inFace(x, y + 1) || inFace(x, y - 1);
-  despeckle(M, S, 1, 7, inFaceQ); despeckle(M, S, 0, 4, inFace);
-  // dirt sits in the lower grooves of each face; the tone of the face itself varies block to block
-  const tintAt = (x, y) => { for (const b of blocks) { const i = wrap(x - b.x, S), j = wrap(y - b.y, S); if (i < b.w && j < b.h) return [0, -0.3, 0.2, 0, -0.2, 0.3, 0, -0.4, 0.1][b.k % 9] + (j > b.h - 12 ? -0.35 : 0); } return 0; };
-  emboss(im, M, S, inFaceQ, LS, 4, { sunk: -1.2, shade: -2.1, lit: 1.1, f: (x, y, m) => tintAt(x, y) * (m ? 1 : 1.4) });
-  // moss in the bottom grooves of three blocks, a dark weep under one joint
-  for (const [x, y, w] of [[18, 24, 4], [86, 89, 5], [44, 121, 3], [112, 57, 4]]) { if (!M[mi(S, x, y)] || true) moss(im, x, y, w, x + y); }
+  despeckle(M, S, 1, 6, inFaceQ); despeckle(M, S, 0, 4, inFace);
+  // dirt lies in the lower grooves of each face; the tone of the face varies block to block
+  const tintAt = (x, y) => { for (const b of blocks) { const i = wrap(x - b.x, S), j = wrap(y - b.y, S); if (i < b.w && j < b.h) return TINT[b.k % 9] + (j > b.h - 13 ? -0.4 : 0); } return 0; };
+  emboss(im, M, S, inFaceQ, LS, 4, { sunk: -1.7, shade: -2.5, lit: 1.1, f: (x, y, m) => tintAt(x, y) * (m ? 0.8 : 1.3) });
+  // moss in the bottom grooves of three faces (the quarter's neglect), a dark weep out of two joints
+  for (const [x, y, w] of [[20, 24, 4], [88, 89, 5], [46, 121, 3], [112, 57, 4]]) moss(im, x, y, w, x + y);
   streak(im, 98, 32, 9, 2, -1, 5); streak(im, 34, 96, 7, 2, -1, 6);
-  return im;
+  return roll(im, 0, 12);
 }
 
-// 2. honey stucco: a smooth render, a string course with a gilt fillet, painted long-and-short quoins, streaks and one crack (256)
+// 2. honey stucco (256): a smooth honey render, one moulded string course with a gilt fillet, painted long-and-short quoins flaking,
+// water streaks under the course where its drip has failed, patched render, one settlement crack
 function stuccoQuoins() {
-  const S = 256, im = mkI(S, LS, 5), sc = 36, qx = 196;          // the string course's top row; the quoin strip's west edge (long stones)
-  // the render's own wear: broad hard-edged weathering zones (paler where the rain washes, darker where it lies)
-  const wx = bandNoise(S, 41, 2, 4, 8);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = wx(x, y) + (wrap(y - sc, S) < 70 ? -0.25 : 0); if (v < -0.55) T(im, x, y, LS, 4); else if (v > 0.75) T(im, x, y, CR, 2); }
-  // the painted quoins: long and short stones alternating, painted flat in a greyer stone with painted bevels, between the courses
+  const S = 256, im = mkI(S, LS, 5), sc = 36, qx = 198;          // the string course's top row; the quoin strip's west edge (long stones)
+  // the render under the course is a shade darker for a hand's breadth (the course's cast shadow, then the damp it keeps)
+  for (let x = 0; x < S; x++) for (let j = 0; j < 3; j++) T(im, x, sc + 13 + j, LS, 4);
+  // patches where the render was made good: a slightly cooler lime, its edges straight where the plasterer cut back to sound work
+  for (const [px, py, pw, ph] of [[26, 150, 30, 18], [120, 214, 22, 26], [150, 84, 16, 12]]) {
+    for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) { const e = (i === 0 && j % 5 < 2) || (j === ph - 1 && i % 7 === 3); if (e) continue; T(im, px + i, py + j, CR, j === 0 ? 2.6 : 2); }
+    for (let i = 1; i < pw; i++) T(im, px + i, py + ph, LS, 4); for (let j = 1; j < ph; j++) T(im, px - 1, py + j, LS, 4); }
+  // the painted quoins: long and short stones alternating, painted flat in a greyer stone with painted bevels, a bare joint between
   const qrows = fit(S - 16, [22, 20, 22, 20, 22, 21], 3); let y = sc + 14;
   qrows.forEach((h, k) => {
-    const long = k % 2 === 0, x0 = long ? qx : qx + 14, w = long ? 46 : 32;
-    for (let j = 0; j < h - 2; j++) for (let i = 0; i < w; i++) { const yy = y + j, xx = x0 + i; let t = 2.4; if (j === 0) t = 3; else if (j === h - 3) t = 1.4; else if (i === 0) t = 1.5; else if (i === w - 1) t = 3;
-      T(im, xx, yy, LM, t); }
-    // the painted joint between stones: a dark painted line, the stucco left bare between them
-    for (let i = -1; i <= w; i++) { T(im, x0 + i, y + h - 2, LS, 3); }
-    // the paint flaking: patches lifted back to the render, a dark lip on the lower-left of each where the flake's edge curls
-    for (let f = 0; f < 2; f++) { if (h3(k, f, 77) < 0.35) continue; const fx = x0 + 3 + Math.floor(h3(k, f, 78) * (w - 12)), fy = y + 2 + Math.floor(h3(k, f, 79) * (h - 9)), fw = 4 + Math.floor(h3(k, f, 80) * 6), fh = 2 + Math.floor(h3(k, f, 81) * 3);
+    const long = k % 2 === 0, x0 = long ? qx : qx + 14, w = long ? 44 : 30;
+    for (let j = 0; j < h - 2; j++) for (let i = 0; i < w; i++) { let t = 1.8; if (j === 0) t = 2.4; else if (j === h - 3) t = 1.1; else if (i === 0) t = 1.2; else if (i === w - 1) t = 2.4;
+      T(im, x0 + i, y + j, LM, t); }
+    // the paint flaking: flakes lifted back to the render, a dark curl on the lower-left of each
+    for (let f = 0; f < 2; f++) { if (h3(k, f, 77) < 0.4) continue; const fx = x0 + 3 + Math.floor(h3(k, f, 78) * (w - 12)), fy = y + 3 + Math.floor(h3(k, f, 79) * (h - 10)), fw = 4 + Math.floor(h3(k, f, 80) * 6), fh = 2 + Math.floor(h3(k, f, 81) * 3);
       for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) { if ((i === 0 || i === fw - 1) && (j === 0 || j === fh - 1)) continue; T(im, fx + i, fy + j, LS, 5); }
-      for (let i = 1; i < fw - 1; i++) T(im, fx + i, fy + fh, LM, 1); T(im, fx - 1, fy + 1, LM, 1); }
+      for (let i = 1; i < fw - 1; i++) T(im, fx + i, fy + fh, LM, 0); T(im, fx - 1, fy + 1, LM, 0); }
     y += h;
   });
-  // the string course: weathered top, ovolo, gilt fillet, fascia, bead, soffit; its shadow on the wall under it
-  mould(im, 0, S, sc - 2, [[LM, 2], [LM, 3], [LS, 6], [LS, 6], [LS, 5], [AU, 2], [HL, 2], [LS, 5], [LS, 5], [LS, 4], [LS, 6], [LS, 3], [LS, 2], [LS, 4]]);
-  for (let x = 0; x < S; x++) { if (x % 37 === 5 || x % 37 === 6) T(im, x, sc + 3, AU, 3); if (h3(x >> 3, 1, 5) < 0.18) T(im, x, sc + 3, LS, 4); }   // a glint, and the gilt worn off in places
-  for (let x = 0; x < S; x++) T(im, x, sc + 12, LS, 4);
-  // water off the course: streaks of darker render under its drip, long and short, never even
-  for (let k = 0; k < 9; k++) { const x = Math.floor(h3(k, 1, 9) * S), len = 10 + Math.floor(h3(k, 2, 9) * 46); streak(im, x, sc + 13, len, 2 + (k % 3 === 0 ? 1 : 0), -1, k); }
+  // the string course: weathered top, ovolo, gilt fillet, fascia, bead, soffit; the gilt worn off in places, a glint or two
+  mould(im, 0, S, sc - 2, [[LM, 2], [LM, 3], [LS, 6], [LS, 6], [LS, 5], [AU, 2], [HL, 2], [LS, 5], [LS, 5], [LS, 5], [LS, 6], [LS, 3], [LS, 2], [LS, 3]]);
+  for (let x = 0; x < S; x++) { if (x % 53 === 7 || x % 53 === 8) T(im, x, sc + 3, AU, 3); if (h3(x >> 3, 1, 5) < 0.2) T(im, x, sc + 3, LS, 4); }
+  // water off the course: dark tapering streaks where the drip has failed (2..5 wide, long and short, never even)
+  for (const [x, len, w] of [[14, 40, 3], [61, 18, 2], [73, 66, 4], [131, 30, 3], [176, 54, 3], [240, 22, 2]]) {
+    for (let i = 0; i < w; i++) { const L = Math.round(len * (0.6 + 0.4 * Math.sin((i + 1) / (w + 1) * Math.PI))); for (let j = 0; j < L; j++) T(im, x + i, sc + 13 + j, LS, j < L - 4 ? 4 : (i + j) % 2 ? 4 : 5); } }
   // a settlement crack from the course down to the west
-  crack(im, 92, sc + 13, 70, 12, LS, 5, { dir: 0.32, fork: true });
+  crack(im, 96, sc + 14, 72, 12, LS, 5, { dir: 0.32, fork: true });
   return im;
 }
 

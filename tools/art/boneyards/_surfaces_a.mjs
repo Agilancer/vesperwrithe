@@ -28,7 +28,7 @@
 //  by_ceil_yew_canopy    128  a yew canopy seen from below: the paler undersides of the sprays, red-brown limbs crossing
 //  by_ceil_smoke_hood    128  the pyre-house hood: soot-glazed brick with ash crust over a heavy iron-strapped oak lip
 // Part A: the first six walls.
-import { settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, clay, pebble, root,
+import { shade, rubble, settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, clay, pebble, root,
   tagSet, tagAt, ST, DP, LM, BN, EA, DT, RU, WD, AS, IR, BK, CR, E } from './_surfaces_kit.mjs';
 
 // a turned vessel standing on yb, centred on cx: prof = half-widths from the top row down; banded across its width, lit upper right
@@ -50,7 +50,7 @@ export const ITEMS = [
     jointShade(im, -1);
     // lime leached out of the joints runs down over a few faces, 2 px wide
     for (const [x, y, n] of [[22, 30, 9], [87, 70, 12], [55, 108, 7]]) for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) if (tagAt(im, x + i, y + j) === 1) P(im, x + i, y + j, idx(LM, j < n - 3 ? 1 + i * 0.6 : 0.6));
-    return im;
+    return shade(im, -1);
   } },
   // 2. flushwork chequer: oblong panels of warm ashlar and of flint knapped SQUARE (tight courses, hairline joints)
   { k: 'by_flushwork_chequer', title: 'Flushwork chequer: oblong ashlar panels and squared knapped flint', kind: 'wall', paint() {
@@ -74,14 +74,15 @@ export const ITEMS = [
     // rain washes lime from the ashlar down over the flint panel beneath: pale runs 2 wide
     for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) if ((r + c) % 2 === 0 && hash(c, r, 41) < 0.55) { const x = c * 32 + 6 + Math.floor(hash(c, r, 42) * 20), n = 4 + Math.floor(hash(c, r, 43) * 6);
       for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) P(im, x + i, r * 16 + 16 + j, idx(LM, j < n - 2 ? 1.6 + i * 0.5 : 1)); }
-    return settle(im);
+    return settle(shade(im, -1));
   } },
   // 3. galleting: flints islanded in wide lime joints, the joints pressed full of small dark flint chips
-  { k: 'by_flint_galleted', title: 'Galleted flint: wide lime joints pressed full of flint chips', kind: 'wall', paint() {
+  { k: 'by_flint_galleted', title: 'Galleted field flint: whole cobbles laid uncoursed, the wide joints pressed full of flint chips', kind: 'wall', paint() {
     const S = 128, im = mkI(S, LM, 2);
     limeGround(im, 1.8, 21);
-    const rows = [14, 13, 14, 15, 13, 14, 15, 15, 15];
-    flintCourses(im, { rows, seed: 9, gap: 4, vgap: 3, w: (k, q) => 8 + Math.floor(q * 6), cortex: 0.22 });
+    // field flints picked off the plough, laid whole and uncoursed: rounded cobbles in their grey-white skins, a knapped scar on some
+    rubble(im, { seed: 9, joint: 3, tries: 1600, w: (f, q) => Math.round((f < 0.3 ? 11 : 8) + q * 5), h: (f, q) => Math.round((f < 0.3 ? 8 : 6) + q * 4),
+      draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 9)), seed: 900 + k, whole: hash(k, 6, 9) < 0.55, cortex: 0.35 }) });
     // the gallets: slivers of flint pressed edge-out into the joints, 3 or 4 long, tilted this way and that, the upper end catching light
     const CH = [[[0, 1, 'x'], [1, 1, 'x'], [2, 0, 'X']], [[0, 0, 'x'], [1, 0, 'x'], [2, 0, 'X'], [0, 1, 'k'], [1, 1, 'k']], [[0, 0, 'X'], [1, 1, 'x'], [2, 1, 'x']],
       [[0, 0, 'X'], [0, 1, 'x'], [0, 2, 'x']], [[0, 0, 'x'], [1, 0, 'X'], [0, 1, 'x'], [1, 1, 'k']], [[0, 2, 'x'], [1, 1, 'x'], [2, 1, 'x'], [3, 0, 'X']]];
@@ -94,7 +95,7 @@ export const ITEMS = [
       for (const [i, j, c] of g) { P(im, x + i, y + j, c === 'X' ? idx(ST, 4) : c === 'k' ? idx(ST, 0.6) : idx(ST, 1.6)); tagSet(im, x + i, y + j, 3); }
     }
     jointShade(im, -1);
-    return im;
+    return shade(im, -1);
   } },
   // 4. mural ledger tablets in two rows on string courses, set into a wall of small dark flint
   { k: 'by_ledger_tablets', title: 'Mural tablets of slate and freestone in rows on string courses', kind: 'wall', paint() {
