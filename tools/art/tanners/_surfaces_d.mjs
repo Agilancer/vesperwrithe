@@ -95,15 +95,14 @@ export const ITEMS = [
     paintCells(im, M, (k) => { const q = hash(k, 1, 54), cool = hash(k, 2, 54) < 0.16; return { R: cool ? ST : LS, t: (cool ? [1.8, 2.2, 2.5] : [2, 2.4, 2.8])[q < 0.34 ? 0 : q < 0.7 ? 1 : 2] }; }, { J: [EA, 0.5], hi: 0.8, lo: 0.9, e: 0.4 });
     for (let y = 0; y < S; y++) { const h = course(y)[1]; if (h < 8) for (let x = 0; x < S; x++) lift(im, x, y, -(8 - h) * 0.16); }   // the turned-away courses darker
     // steam: three blooms of their own widths, hanging from the underside of the crown course (a flat top on its joint line, row 97)
-    // and billowing DOWN in ragged rounds of 3..6 px, a few smaller ones dropping lower; the mist ramp's middle, never brighter: the
-    // rounds' bodies MI 2, their lower rims and the flat top (in the course's shadow) MI 1
-    const TOP = 98, mask = new Int8Array(S * S);
-    const round = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const Y = cy + y; if (Y < TOP || x * x + y * y > r * r + r * 0.5) continue;
-      const X = ((cx + x) % S + S) % S, rim = y > 0 && x * x + y * y > (r - 1) * (r - 1) + 0.5; mask[Y * S + X] = 1; P(im, X, Y, rim ? MI[1] : MI[2]); } };
+    // and billowing DOWN in broad rounds of 4..6 px, its foot a row of uneven lobes; the mist ramp's middle, never brighter: the body
+    // MI 2, the lower rims and the flat top (in the course's shadow) MI 1
+    const TOP = 98, mask = new Int8Array(S * S), on = (x, y) => y >= TOP && y < S && mask[y * S + (((x % S) + S) % S)] === 1;
+    const round = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const Y = cy + y; if (Y >= TOP && Y < S && x * x + y * y <= r * r + r * 0.5) mask[Y * S + (((cx + x) % S) + S) % S] = 1; } };
     for (const [x0, w, sd] of [[6, 36, 1], [55, 18, 2], [86, 26, 3]]) {
-      for (let x = x0 + 2; x < x0 + w - 2; x += 5) { const r = 3 + Math.floor(hash(x, sd, 57) * 4); round(x, TOP + r - 2 + Math.floor(hash(x, sd, 58) * 3), r); }
-      for (let q = 0; q < Math.round(w / 12); q++) { const x = x0 + 5 + Math.floor(hash(q, sd, 59) * (w - 10)), r = 2 + Math.floor(hash(q, sd, 60) * 2); round(x, TOP + 9 + Math.floor(hash(q, sd, 61) * 4), r); }
-      for (let x = x0 + 1; x < x0 + w - 1; x++) { const X = ((x % S) + S) % S; if (mask[TOP * S + X]) P(im, X, TOP, MI[1]); } }
+      const n = Math.max(2, Math.round((w - 4) / 7)); for (let q = 0; q < n; q++) { const x = x0 + 4 + Math.round(q * (w - 8) / (n - 1)), r = 4 + Math.floor(hash(q, sd, 57) * 3); round(x, TOP + r - 2 + Math.floor(hash(q, sd, 58) * 4), r); }
+      for (let x = x0 + 1; x < x0 + w - 1; x++) for (let y = TOP; y < TOP + 3; y++) mask[y * S + (((x % S) + S) % S)] = 1; }
+    for (let y = TOP; y < S; y++) for (let x = 0; x < S; x++) if (on(x, y)) P(im, x, y, y === TOP || !on(x, y + 1) || !on(x, y + 2) && !on(x - 1, y + 1) || (!on(x - 1, y) && y > TOP + 2) ? MI[1] : MI[2]);
     return im;
   } },
   // 22. the Lantern Watch house's ceiling: tarred boarding above, joists running into the room (their sawn ends in a row at 21..22 px

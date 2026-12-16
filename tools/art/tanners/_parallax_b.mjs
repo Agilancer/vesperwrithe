@@ -116,6 +116,6 @@ export const ITEMS = [
   { k: 'par_lime_yard', title: 'A lime-pit yard behind a rubble wall: a gateway onto the pit kerbs, lime heaps, pole-hooks, sheer-legs, the kiln steaming', paint: limeYard },
   { k: 'par_currier_lane', title: "A stepped lane of curriers' and cordwainers' shop fronts, each a step higher, signs at 96, a flight back down", paint: currierLane },
   { k: 'par_culvert', title: 'The dye-waste culvert: arched outfalls in a weeping retaining wall pour dull dye into the channel, a stair beside', paint: culvert },
-  { k: 'par_dye_cellar', title: "Interior: a dye cellar's brick arcade with coppers and stone vats in its bays, skeins under the arches, steam-streaked vault", paint: dyeCellar },
+  { k: 'par_dye_cellar', title: "Interior: a dye cellar's rubble arcade on voussoir rings, coppers in brick settings and stone vats in its bays, skeins under the arches, steam haze under the vault", paint: dyeCellar },
   { k: 'par_tannery_hall', title: 'Interior: a tannery shed of posts and beams, hides over poles, pit kerbs and a fleshing beam, a louvred clerestory', paint: tanneryHall },
 ];

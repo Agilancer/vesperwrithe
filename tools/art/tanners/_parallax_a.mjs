@@ -11,7 +11,7 @@
 //   par_lime_yard       176  a lime-pit yard behind a rubble wall: kerbs, pole-hooks, lime heaps, a lime kiln breathing steam              - the beamhouse
 //   par_currier_lane    208  a stepped lane of curriers' and cordwainers' shop fronts (frames only), each on a higher step, signs at 96   - the trade street
 //   par_culvert         192  the dye-waste culvert: arched outfalls in a retaining wall spilling dull dye into a channel, a stair beside it  - where it all runs out
-//   par_dye_cellar      192  INTERIOR: a dye cellar's brick arcade, coppers and stone vats in its bays, steam-streaked vault              - indoor band
+//   par_dye_cellar      192  INTERIOR: a dye cellar's rubble arcade, coppers in brick settings and stone vats, steam haze           - indoor band
 //   par_tannery_hall    224  INTERIOR: a tannery shed of posts and beams, hides over poles, pit kerbs, a louvred clerestory letting the moon in - indoor band
 //  part C (silhouettes: alpha sky above an opaque foot)
 //   par_sil_lofts       192  louvred lofts, ridge vents, hoist beams and square stacks against the sky

@@ -1,0 +1,1567 @@
+{
+ "note": "The tanners art library; see docs/TANNERS_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_terraces": {
+    "title": "Three terraces of tanneries stacked up the hill, retaining walls weeping dye, a flight up each terrace face",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_dyeworks": {
+    "title": "The Dye Works yard: open-fronted boiler houses with coppers in brick settings, square stacks under steam",
+    "w": 512,
+    "h": 224,
+    "flames": [
+     [
+      114,
+      211
+     ]
+    ]
+   },
+   "par_loft_row": {
+    "title": "A row of tall louvred drying lofts with hoists, loading hatches and an outside flight, hides behind the slats",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_watch_house": {
+    "title": "The Lantern Watch house: tarred planking, oxblood frames, a lantern tower and the great lantern on a crook",
+    "w": 512,
+    "h": 240,
+    "flames": [
+     [
+      266,
+      34
+     ],
+     [
+      250,
+      138
+     ]
+    ]
+   },
+   "par_bark_mill": {
+    "title": "The bark store of stacked oak bark under a shed and the horse-mill with its runner stone and sweep arm",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_skein_lane": {
+    "title": "Skein poles across a lane of dye houses, batches of dull madder, woad, weld and undyed hanks",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_hide_frames": {
+    "title": "A terrace edge lined with tall hide-stretching frames over its weeping retaining wall, a flight up to it",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_lime_yard": {
+    "title": "A lime-pit yard behind a rubble wall: a gateway onto the pit kerbs, lime heaps, pole-hooks, sheer-legs, the kiln steaming",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_currier_lane": {
+    "title": "A stepped lane of curriers' and cordwainers' shop fronts, each a step higher, signs at 96, a flight back down",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_culvert": {
+    "title": "The dye-waste culvert: arched outfalls in a weeping retaining wall pour dull dye into the channel, a stair beside",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_dye_cellar": {
+    "title": "Interior: a dye cellar's rubble arcade on voussoir rings, coppers in brick settings and stone vats in its bays, skeins under the arches, steam haze under the vault",
+    "w": 512,
+    "h": 192,
+    "flames": [
+     [
+      79,
+      179
+     ]
+    ]
+   },
+   "par_tannery_hall": {
+    "title": "Interior: a tannery shed of posts and beams, hides over poles, pit kerbs and a fleshing beam, a louvred clerestory",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_lofts": {
+    "title": "Silhouette: louvred drying lofts against the sky, ridge ventilators, hoist beams out of the gable ends, square stacks",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_sil_castle": {
+    "title": "Silhouette: the terraces climbing the hill to the castle on its crag, a flight up every retaining wall",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_skeins": {
+    "title": "Silhouette: skein frames over the rooftops, twisted hanks hung in batches, their dyes just showing in the dark",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_sil_lanterns": {
+    "title": "Silhouette: the Lantern Watch's galleried towers over the roofs, each lantern room a dim warm cage, great lanterns on crooks",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_steam": {
+    "title": "Silhouette: the Dye Works roofscape, open boiler sheds with coppers under them, a loft and square stacks, plumes into rolling banks of steam",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_sil_stairhill": {
+    "title": "Silhouette: a far hillside of terrace walls faced to us, flights zig-zagging up across their faces, houses along every coping",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   }
+  },
+  "surfaces": {
+   "tn_terrace_rubble": {
+    "title": "Terrace retaining rubble with dye bleeding from the weep-holes",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_dye_render": {
+    "title": "Dye-splashed lime render: splash band at vat height, drip curtains",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_liquor_pit": {
+    "title": "Tan-pit side of upright slabs with level tide rings",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_stepped_buttress": {
+    "title": "Retaining wall shored by rubble buttress piers with flat set-offs",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_waste_pipes": {
+    "title": "Thin-bedded stone threaded by a stoneware waste pipe and a lead gutter",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_loft_louvres": {
+    "title": "Drying-loft louvres between oak posts, hides glimpsed in the gaps",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_pegged_hides": {
+    "title": "Stretched hides pegged flat on boards, each its own shape",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_skein_racks": {
+    "title": "Dyed skeins on poles: madder, woad, weld and undyed",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_tanbark_stack": {
+    "title": "Oak tanbark slabs curled as they dried, stacked in courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_watch_planking": {
+    "title": "Watch-house: diagonal tarred boards in tall oxblood-framed panels",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "tn_step_flags": {
+    "title": "Thick tread flags of the Steps, worn nosings, old treads bedded under",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "tn_tanbark_mulch": {
+    "title": "Spent tanbark: packed chips, loose and lit at the crust",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "tn_pit_flags": {
+    "title": "Pit kerb flags, lime crusted, a drain notch with a lime lip",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "tn_trodden_clay": {
+    "title": "Trodden clay: boot dints, bark and hair trodden in",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "tn_duckboards": {
+    "title": "Duckboard slat ends on a bearer over a dark channel, mud below",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "tn_dye_setts": {
+    "title": "Dye-yard setts, their joints stained dull madder and woad",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "tn_salt_flags": {
+    "title": "Hide-floor flags under lumps of wet salt and a wet sheen",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "tn_ceil_loft_hides": {
+    "title": "Drying-loft poles, whole hides thrown over them",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "tn_ceil_skein_poles": {
+    "title": "Skein poles under a dye-house roof, long hanks in bunches",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "tn_ceil_louvre_roof": {
+    "title": "Louvred roof from inside: slanting slats, purlins and rafters",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "tn_ceil_steam_vault": {
+    "title": "Dye cellar's rubble barrel vault, steam blooming from the crown",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "tn_ceil_watch_beams": {
+    "title": "Watch-house joists on the summer beam, oxblood chamfers, lantern hooks",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "tnp_terrace_coping": {
+    "title": "Terrace coping over rubble, a weep-pipe bleeding madder",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_pit_kerb": {
+    "title": "Tan pit's stone kerb on its slab lining, liquor tide rings",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_stair_landing": {
+    "title": "Thick landing flag on stepped corbels",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_boiler_setting": {
+    "title": "Dye boiler's brick setting, embers banked in the firebox",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_culvert_bridge": {
+    "title": "Plank bridge on stone knees over a dye culvert",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_loft_gallery": {
+    "title": "Loft gallery: deck, fascia beam, joist ends in the soffit",
+    "h": 15,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_louvre_balcony": {
+    "title": "Louvred balcony apron on raking brackets",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_skein_rack_top": {
+    "title": "Skein rack: dyed hanks over the top beam, a bottom rail",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_fleshing_beam": {
+    "title": "Fleshing-beam trestle, a hide over the half-round beam",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_watch_porch": {
+    "title": "Watch-house door hood: lead, tarred fascia, oxblood moulding, raking brackets",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tnp_hoist_cradle": {
+    "title": "Hide hoist cradle, folded hides between its slats",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "tnp_pit_lid": {
+    "title": "Tan pit's plank lid lifted on chains, liquor-soaked below",
+    "h": 10,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "tnp_drying_pole_rack": {
+    "title": "Drying rack on chains: hides folded over a pole",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "tnp_lantern_gantry": {
+    "title": "Watch gantry on an iron truss, a shuttered lantern under it",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "tnb_boiler_house": {
+    "title": "The Dye Works boiler house: three coppers in a Flemish-brick arcade (two fired), louvred clerestory, steaming ridge vent, square stack",
+    "w": 368,
+    "h": 302,
+    "flames": [
+     [
+      83,
+      289
+     ],
+     [
+      271,
+      289
+     ]
+    ],
+    "anchor": [
+     184,
+     302
+    ],
+    "strakers": 4.72
+   },
+   "tnb_drying_loft": {
+    "title": "A tall louvred drying loft over a rubble ground storey, the loading hatch and its hoist, a louvred gable",
+    "w": 170,
+    "h": 269,
+    "anchor": [
+     85,
+     269
+    ],
+    "strakers": 4.2
+   },
+   "tnb_bark_mill": {
+    "title": "The horse bark-mill: the runner stone rolling its bed round the king post under an open shed, the sweep out for the horse, the bark store",
+    "w": 394,
+    "h": 161,
+    "anchor": [
+     197,
+     161
+    ],
+    "strakers": 2.52
+   },
+   "tnb_stepped_terrace": {
+    "title": "Three rubble houses stepping up the hill on weeping terrace walls, a flight climbing between the first and the second",
+    "w": 414,
+    "h": 289,
+    "anchor": [
+     207,
+     289
+    ],
+    "strakers": 4.52
+   },
+   "tnb_watch_house": {
+    "title": "The Lantern Watch house: tarred upright planking, oxblood frames, a lantern tower on the ridge, the great lantern on its crook over the door",
+    "w": 218,
+    "h": 302,
+    "flames": [
+     [
+      160,
+      42
+     ],
+     [
+      105,
+      200
+     ]
+    ],
+    "anchor": [
+     109,
+     302
+    ],
+    "strakers": 4.72
+   },
+   "tnb_lime_kiln": {
+    "title": "A small lime kiln: a battered rubble pot, its draw arch dull with heat, a railed charging stage, a steep flight up to it, lime heaps",
+    "w": 284,
+    "h": 243,
+    "anchor": [
+     142,
+     243
+    ],
+    "strakers": 3.8
+   },
+   "tnb_hide_yard": {
+    "title": "The hide yard: three tall stretching frames with hides laced in, before a rubble yard wall; a pit kerb and the fleshing beam",
+    "w": 402,
+    "h": 118,
+    "anchor": [
+     201,
+     118
+    ],
+    "strakers": 1.84
+   },
+   "tnb_cistern_tower": {
+    "title": "The cistern tower: a rubble tower carrying a corbelled stone cistern, a lead pipe to a launder on trestles pouring into the vats",
+    "w": 304,
+    "h": 314,
+    "anchor": [
+     152,
+     314
+    ],
+    "strakers": 4.91
+   },
+   "tnb_steps_gate": {
+    "title": "The Steps' gate: a rampant arch over a flight of seven climbing through it, 88 clear over every tread, wing walls and a Watch lantern",
+    "w": 372,
+    "h": 251,
+    "flames": [
+     [
+      277,
+      53
+     ]
+    ],
+    "anchor": [
+     186,
+     251
+    ],
+    "strakers": 3.92
+   },
+   "tnb_culvert_outfall": {
+    "title": "The dye-waste culvert outfall: an arched mouth in the weeping terrace wall pouring spent woad into its kerbed channel, a stair up beside it",
+    "w": 368,
+    "h": 150,
+    "anchor": [
+     184,
+     150
+    ],
+    "strakers": 2.34
+   }
+  },
+  "scenery": {
+   "sf_alum_jars": {
+    "title": "Mordant jars of alum: three salt-glazed stoneware jars (24, 19 and 12 tall), one lidded, one capped in leather tied with cord, one open with alum crystals heaped over its rim and a white crust down its side, a scoop leant on it",
+    "w": 49,
+    "h": 26,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     24,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sf_liquor_crock": {
+    "title": "A big two-lugged terracotta crock of tan liquor (24 tall on a slab), lead glaze poured down from its rim, brimming dark liquor, a long ash dipper hooked over the lip, liquor runs down the poured side",
+    "w": 43,
+    "h": 35,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     21,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_leather_buckets": {
+    "title": "Two sewn and tarred leather buckets (17 and 14): white lime under a rope bail with splashes down its side, brown bate with a paddle stood in it; a lime splash between them",
+    "w": 38,
+    "h": 21,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     19,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_lime_barrow": {
+    "title": "A box barrow of slaked lime: plank box with its top at 24, raked over a plank-built iron-tyred wheel, two shafts and a leg, lime heaped in it and crusted white over the lip and the wheel",
+    "w": 68,
+    "h": 31,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     34,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_stone_tub": {
+    "title": "A hewn stone soak tub (22 high) brimming tan liquor that lies level a step under the far lip with a cool sheen row, a straight wet band and tide line, thin runs, an iron cramp over an old crack, a bung, lime bloom at its foot; a pit hook laid along its far lip",
+    "w": 59,
+    "h": 29,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     29,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_paddle_cistern": {
+    "title": "A coursed stone dye cistern (22 high) under a coping slab, its woad liquor lying level under the far lip with a cool sheen, runs down the stone; two dye paddles with flat straight-cut blades: one leant blade-down on the floor stained woad, one leant the other way up with its madder-stained blade drying",
+    "w": 56,
+    "h": 58,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     28,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sf_dye_kettle": {
+    "title": "A bellied copper dye kettle of woad (verdigris only along the rim, sooted belly) on an iron trivet over a split-oak and bark fire in a ring of stones, a stained stirring stick leant in it",
+    "w": 42,
+    "h": 46,
+    "flames": [
+     [
+      19,
+      36
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     21,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_hide_bundles": {
+    "title": "Two bundles of salted hides on skids (24 high): each a soft folded packet, rounded folds at one end (the long one ragged at the other, the flesh side showing), hair side out, bulging between the two cords that pinch it; a long brown one with cream patches, a shorter black one with white patches on it; wet salt on the tops",
+    "w": 58,
+    "h": 26,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     29,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sf_leather_rolls": {
+    "title": "Four rolls of curried leather stood on end together (21 to 30 tall): brown, black, oxblood and natural buff, the outer lap's edge wandering down each, the hide's ragged edge curling buff at the top, thongs tied round them",
+    "w": 37,
+    "h": 31,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     18,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_hide_horse": {
+    "title": "A hide horse: a long straight beam (top 31) on an A-pair of splayed legs at each end, braced, with a stretcher; a tanned russet hide thrown over its middle, the beam bare past it at both ends, its sides falling straight, an uneven hem with two short shank ends and the pale flesh side curling along it",
+    "w": 64,
+    "h": 33,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     32,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_knife_rack": {
+    "title": "The beamsman's knife rack: a boarded stand on T feet (46) with a keen bowed fleshing knife, a blunt unhairing knife and a straight scudding knife hung level on pegs, a whetstone in an oil trough on the shelf",
+    "w": 40,
+    "h": 45,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     20,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sf_last_stand": {
+    "title": "A cordwainer's lasting stand: an iron stem in an iron-bound oak block on splayed legs (top 36) holding a boot being lasted, its black upper pulled over the last and tacked to a pale sole; a hammer and an awl on the block, a pair of new boots, one stood and one tipped over, beside it",
+    "w": 50,
+    "h": 37,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     25,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "sf_peg_bin": {
+    "title": "A plank bin (22) of split oak stretching pegs crowded heads-up (slanted heads, cord notches; to 28), a coil of cord on its left post, an iron-ringed wooden beetle leant head-up on its right",
+    "w": 40,
+    "h": 29,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     20,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_skein_baskets": {
+    "title": "Skein baskets: a tall randed withy basket (19) with two loop handles, heaped with madder and woad skeins, two twisted ends hung over its rim; a low maund of undyed skeins coiled beside it",
+    "w": 48,
+    "h": 24,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     24,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_indigo_board": {
+    "title": "Woad drying: a slatted board (top 28) on two trestles seen end-on, dark green woad balls and rows of pressed woad cakes on it, a cake mould at the end, blue runs down its edge",
+    "w": 64,
+    "h": 33,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     32,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_madder_rack": {
+    "title": "A madder rack: three slatted shelves between two posts (48), bunches of long red-brown madder root drying on each, heaped and tied round the middle, nothing hanging over the edges",
+    "w": 38,
+    "h": 47,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     19,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "sf_skein_horse": {
+    "title": "A skein drying horse: two posts on T feet and a pole through their heads at 58, eight twisted hanks of madder, woad, weld and undyed wool hung over it, dripping into a lead trough between the feet",
+    "w": 64,
+    "h": 60,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     32,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sf_wringing_post": {
+    "title": "A dyer's wringing post: an oak post (58) in a stone socket, an iron hook at 44 with a woad skein looped over it and wrung tight by a stick through its foot loop, dye run down the post, drips into a stone gully",
+    "w": 34,
+    "h": 59,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     17,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sf_fleece_hurdle": {
+    "title": "Washed fleeces drying on a hurdle: a sawn hurdle (stiles on cross feet, three rails, a brace; 31 high) stood like a fence panel, two fleeces thrown over the top rail and a third over the middle, lumpy staples, ragged hems",
+    "w": 62,
+    "h": 34,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     31,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_cloth_press": {
+    "title": "A dyer's cloth press: an oak frame (sill, two posts, head beam; 66) with an iron screw through the head, an iron-bound capstan head with its bar, and a platen pressing folded madder, woad, weld and undyed lengths between press boards",
+    "w": 42,
+    "h": 66,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     21,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "sf_bark_cart": {
+    "title": "A handcart of oak bark: a plank bed with a stake rack and two rails, heaped high with curled bark slabs (grey fissured outside, tan inside) poking through the stakes, a spoked wheel 28 across, shafts to the right, a prop leg; 48 high",
+    "w": 71,
+    "h": 47,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     35,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "sf_bark_quern": {
+    "title": "A bark quern: a granite bedstone and runner (drums seen from a little above with rounded arrises, pecked dressing, bark meal spilling from the gap to a heap on the stand) on a squared oak stand, top 34, a handle peg, a spout down to a tray of ground bark on the floor",
+    "w": 39,
+    "h": 38,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     19,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_sumac_sack": {
+    "title": "An open hessian sack of crushed sumac leaf (32 high): the mouth rolled down into a fat collar, the rust-brown leaf heaped in it with a wooden scoop stuck in, a side seam, a merchant's mark stencilled in lamp-black, a drift spilled at its foot",
+    "w": 42,
+    "h": 37,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     21,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "sf_watch_lantern": {
+    "title": "A Lantern Watch post lamp: a tarred post with two oxblood bands and a tether ring on a dressed stone foot, a gallows arm and brace at 107, a broad-hooded iron lantern with dim horn panes on a short chain, its lowest edge at 88 (flames)",
+    "w": 30,
+    "h": 109,
+    "flames": [
+     [
+      20,
+      13
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     15,
+     109
+    ],
+    "strakers": 1.7
+   },
+   "sf_curfew_board": {
+    "title": "The Watch's curfew board: a black board with an oxblood frame under a gable hood on a tarred post (top 83, board centre at 60), painted in dull lime with the Watch's lantern, the curfew bell and nine hour strokes, a Quiet Watch chalk cross scrawled over it",
+    "w": 32,
+    "h": 84,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     16,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "sf_terrace_rail": {
+    "title": "A terrace-edge rail: a course of dressed rubble coping, three iron standards leaded in, a lower bar and a round rail at 37 with scrolled ends, a dull woad rag hung over it to dry, rust runs down the coping",
+    "w": 72,
+    "h": 39,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     36,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sw_hides_pegs": {
+    "title": "Hides on an oak peg rail, each hung by an edge across two pegs: a calf hide with the hair on (brown and pale-patched, a dark spine line, its tail at the butt end), a limed goat pelt behind it, pale and crusted, and a bark-tanned side hung by its straight backbone edge",
+    "w": 70,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     35,
+     34
+    ],
+    "strakers": 0.69
+   },
+   "sw_dye_swatches": {
+    "title": "A dyer's pattern board of wet oak hung on a nail by a thong: cloth swatches pinned in four columns (madder, woad, weld, and green from woad over weld) at one, two and three dips, chalked I, II, III; the deepest still bleeding down the board",
+    "w": 36,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     18,
+     48
+    ],
+    "strakers": 0.72
+   },
+   "sw_watch_lantern": {
+    "title": "The Lantern Watch's wall lantern: a gallows arm with a twisted section, swinging on a pintle rod off an iron wall plate, a scrolled brace; a box lantern with an oxblood pyramid hood, black posts, a horn pane and an oil font burning inside (flames, ~80 over the floor)",
+    "w": 36,
+    "h": 43,
+    "flames": [
+     [
+      28,
+      30
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     18,
+     64
+    ],
+    "strakers": 0.67
+   },
+   "sw_skein_pole": {
+    "title": "Twisted hanks of fresh-dyed wool over an ash drying pole in two forged wall cradles: a lot of deep woad, two hanks of a paler second dip, two of weld; still dripping",
+    "w": 70,
+    "h": 33,
+    "at": "wall",
+    "anchor": [
+     35,
+     39
+    ],
+    "strakers": 0.52
+   },
+   "sw_strop_hook": {
+    "title": "A two-ply hanging strop (bridle leather burnished pale where the blades run, linen behind) on its swivel from a spiked wall hook, a turned oak handle at its foot; a slate hone in a leather sleeve on its own thong beside it",
+    "w": 17,
+    "h": 36,
+    "at": "wall",
+    "anchor": [
+     8,
+     38
+    ],
+    "strakers": 0.56
+   },
+   "sw_apron_gloves": {
+    "title": "A heavy buff-leather apron by its neck thong on an oak peg, a broad dull madder blotch at the lap and a woad splash at vat height, wet below the knee and crusted with lime at the hem; a pair of buff gauntlets on the next peg, the fingers dyed blue-black",
+    "w": 44,
+    "h": 49,
+    "at": "wall",
+    "anchor": [
+     22,
+     37
+    ],
+    "strakers": 0.77
+   },
+   "sw_watch_board": {
+    "title": "The Lantern Watch's call-board: a round-headed oxblood board in a tarred black frame, the Watch's great-lantern device painted on it in flaking lime white; the watchman's rattle (slats, clapper, cog, handle) hung by its thong from a nail beside its foot",
+    "w": 29,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     14,
+     40
+    ],
+    "strakers": 0.69
+   },
+   "sw_tally_slate": {
+    "title": "A square of roof slate reused as the pit-tally, hung on a nail through a hole at its top (an old empty peg hole beside it), one corner broken off and cracked: three pit marks and five-bar tallies of hides in dim rubbed chalk, one rubbed out, a stub of chalk on a string",
+    "w": 28,
+    "h": 36,
+    "at": "wall",
+    "anchor": [
+     14,
+     38
+    ],
+    "strakers": 0.56
+   },
+   "sw_green_banner": {
+    "title": "The Steps' guard banner: forest-green wool sleeved over a turned crossbar, hung on two cords from a forged arm with a scrolled brace, its foot in three tongues; the tanner's two-handled fleshing knife over a pegged-out hide in undyed wool",
+    "w": 45,
+    "h": 56,
+    "at": "wall",
+    "anchor": [
+     22,
+     80
+    ],
+    "strakers": 0.88
+   },
+   "sw_waste_spout": {
+    "title": "A salt-glazed stoneware waste pipe out of a lime-pointed wall hole, two socketed lengths in iron holdfasts, a shoe kicking the waste clear; leak stains at the socket, lime bearding the lip, the shoe's glaze stained a dull plum by the madder waste, a dark wet patch with a lime tide-line at its foot",
+    "w": 24,
+    "h": 72,
+    "at": "wall",
+    "anchor": [
+     12,
+     24
+    ],
+    "strakers": 1.13
+   },
+   "sw_pit_tools": {
+    "title": "The handlers' tools racked on two forked wall hooks: the pit-hook (an ash pole with a forged spike and back-hook) and the plunger (a pierced oak head on a pole, limed), with the wooden hide tongs hung jaws-down from a nail between",
+    "w": 72,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     36,
+     36
+    ],
+    "strakers": 0.53
+   },
+   "sc_hide_pole": {
+    "title": "Hides drying over a heavy oak pole slung level on two ropes from ceiling hooks, lashed at the ends: a bark-tanned hide, a brown hide with the hair on and a limed pelt still dripping, each folded over with its back half hanging longer",
+    "w": 70,
+    "h": 63,
+    "at": "ceil",
+    "anchor": [
+     35,
+     63
+    ],
+    "strakers": 0.98
+   },
+   "sc_skein_pole": {
+    "title": "Twisted hanks of madder wool just lifted from the bath, a dull plum in two tones, with one of weld yellow, hung over a dyer's stick slung on two chains from ceiling eyes; each tied with undyed thread under the stick, its folded end a blunt loop with a bead of liquor",
+    "w": 64,
+    "h": 53,
+    "at": "ceil",
+    "anchor": [
+     32,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sc_gin_wheel": {
+    "title": "The hide hoist: a spoked iron gin wheel turning in its fork under a ceiling plate and swivel, the fall over it to a three-pronged hide hook on a ring, the other part's tail hitched up in a coil",
+    "w": 24,
+    "h": 88,
+    "at": "ceil",
+    "anchor": [
+     12,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "sc_watch_lantern": {
+    "title": "The Lantern Watch's hanging lantern on a chain and S-hook from a ceiling eye: a hexagonal lantern with an oxblood dome under a pierced crown, three horn faces, black posts, a burning font, a turned finial (flames)",
+    "w": 20,
+    "h": 76,
+    "flames": [
+     [
+      10,
+      66
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     10,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "sc_bark_bundle": {
+    "title": "Oak bark hung up out of the wet to dry: broad curved plates of bark as they came off the trunk, nested one in another, cradled in a rope sling from a ceiling hook; grey furrowed rind, cinnamon inner bark on the top plate's concave face and at the cut ends, lichen on the rind",
+    "w": 33,
+    "h": 36,
+    "at": "ceil",
+    "anchor": [
+     16,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sc_ladle_rack": {
+    "title": "A dyer's rack slung on two chains from ceiling eyes: a copper dipper face-on, a pierced copper skimmer and a paddle stained madder on S-hooks, a dye stick hooked over the bar by its crook, its foot stained woad",
+    "w": 60,
+    "h": 63,
+    "at": "ceil",
+    "anchor": [
+     30,
+     63
+    ],
+    "strakers": 0.98
+   },
+   "sx_bark_heap": {
+    "title": "Spent tanbark dumped from a pit: a low wet heap of broken bark chips and curls, dark with liquor, a few fresh quills on top showing their tan inner faces",
+    "w": 47,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_lime_lump": {
+    "title": "Lumps of slaked lime spilled from the pits, cracked and crumbling to grit, damp grey at the foot, the broken head of a wooden lime scoop stuck in the biggest",
+    "w": 34,
+    "h": 14,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "sx_dye_dish": {
+    "title": "A shallow glazed earthen dish of dull woad liquor set on the ground, the liquor level under the rim, a peeled dip stick across it, a flat dark spill beside",
+    "w": 34,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sx_hide_offcut": {
+    "title": "Trimmings from the fleshing beam: a strip of belly edge, a pate folded double showing its pale flesh side, a curled shank cut off clean",
+    "w": 37,
+    "h": 7,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "sx_nosing_kerb": {
+    "title": "A nosing stone broken out of the flight and lying flat in two pieces: the rounded nosing worn smooth, the snapped stump of an iron handrail post upright in its lead collar, dull madder dried in the break, chips between",
+    "w": 46,
+    "h": 12,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     12
+    ],
+    "strakers": 0.19
+   }
+  },
+  "large": {
+   "lg_fleshing_beam": {
+    "title": "The fleshing beam: an oak half-log at 30 degrees on a splayed trestle (head 38 over the floor) with a big limed hide thrown over it, scraped pale at the top and still fleshy below; the two-handled knife on two pins and a leather apron on the terrace wall behind (mixed rubble, dressed coping, weep-holes bleeding madder and woad), fleshings and hair under the beam, a leather bucket of lime-water, a stack of folded pelts",
+    "w": 145,
+    "h": 83,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     72,
+     83
+    ],
+    "strakers": 1.3
+   },
+   "lg_tanning_pits": {
+    "title": "Three tanning pits sunk in the yard in one dressed kerb (near coping 12, far rim 16 over the floor), the liquors level just under the rim with a cool sheen: milky lime under a cleated plank with a limed pelt folded on it, hides soaking in the handler pit with their folds breaking the surface, spent bark crusting the strong pit; an iron-banded oak liquor pump at the end draws through a lead pipe, the pole-hook leant on it, a bucket under its spout",
+    "w": 228,
+    "h": 74,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     114,
+     74
+    ],
+    "strakers": 1.16
+   },
+   "lg_dye_boiler": {
+    "title": "A copper dye boiler set in a Flemish-bond brick setting (brick-on-edge coping 42 over the floor): the copper's shoulder and rolled rim crusted with verdigris where the madder boils over, a firebox (arched mouth 18 tall in an iron frame, its door swung open flat, tan-cakes burning low: flames) over an ash pit, a banded brick flue stack with a damper, a stirring paddle leant on the stack, tan-cakes stacked for fuel, a stone step to the rim, steam rising",
+    "w": 114,
+    "h": 161,
+    "flames": [
+     [
+      51,
+      147
+     ],
+     [
+      58,
+      148
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     57,
+     161
+    ],
+    "strakers": 2.52
+   },
+   "lg_hide_frame": {
+    "title": "A tall hide-stretching frame: oak posts in stone footings, a pegged top rail and bottom rail, knee braces; a whole cow hide laced into it flesh side out on rawhide thongs from holes along its edge, four windlass toggles twisting the shank cords tight; a coil of thong on a peg and a mallet leant on the footing",
+    "w": 116,
+    "h": 106,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     58,
+     106
+    ],
+    "strakers": 1.66
+   },
+   "lg_skein_gantry": {
+    "title": "A skein-dipping gantry: oak sheerlegs at each end carrying a top beam over a stone vat of woad (coping 22); on the near legs a reel at 60 (a spoked wheel with an iron-bound hub and the rope drum behind it, an iron crank with its grip); the rope runs over two sheaves to a ring and bridle that lift a bar of six wet skeins dipped in the woad, dripping; dry madder, weld and undyed skeins on a pole hung under the beam",
+    "w": 160,
+    "h": 121,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     80,
+     121
+    ],
+    "strakers": 1.89
+   },
+   "lg_watch_post": {
+    "title": "The Lantern Watch post: a sentry box (gable 100 over the floor) of tarred black boards with oxblood corner posts, bargeboards and door frame studded with iron, a 26 x 74 opening onto a dark bench; the alarm bell in a little cote on the gable, its rope down to a cleat; beside it an iron crook in a stone socket, strapped to the box, with the Watch's great lantern (horn panes lit dull amber) hung from its tip, its lowest edge 92 over the floor (flames)",
+    "w": 99,
+    "h": 151,
+    "flames": [
+     [
+      88,
+      42
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     49,
+     151
+    ],
+    "strakers": 2.36
+   },
+   "lg_currier_bench": {
+    "title": "A currier's shop: a perch (oak posts, the pole at 64) with a hide hung over it for shaving, clamped at the foot by a weighted bar, and the moon knife on its post; a slate-topped currying table (top 36) with a hide set out on it, the slicker and a dubbin pot with its brush, folded sides lying flat on the shelf below; a staking post with a blunt half-moon iron and a piece of leather drawn over it; finished sides folded and stacked on a pallet",
+    "w": 200,
+    "h": 70,
+    "flames": [],
+    "at": "floor",
+    "anchor": [
+     100,
+     70
+    ],
+    "strakers": 1.09
+   }
+  },
+  "extras": {
+   "ex_dye_run_madder": {
+    "title": "Madder bleeding from a lime-lipped weep-hole under its lintel slab: a dull purple-red fan 5 to 7 wide splitting into three paler runs that end in beads",
+    "w": 11,
+    "h": 46,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "ex_dye_run_woad": {
+    "title": "Woad weeping from a drain-pipe mouth set in grey lime pointing: a dull blue sheet that spreads and splits into runs",
+    "w": 11,
+    "h": 53,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "ex_splash_band": {
+    "title": "A band of dye splashes at vat height: madder, woad and weld blots 3 to 5 px, each with a short run straight down (its foot 24 over the floor)",
+    "w": 60,
+    "h": 10,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     30,
+     -14
+    ],
+    "strakers": 0.16
+   },
+   "ex_lime_bloom": {
+    "title": "Lime bloom on a wet wall: crystals in small groups, densest at the heart, washed down in two streaks",
+    "w": 34,
+    "h": 17,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     17,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "ex_liquor_tide": {
+    "title": "A tan-liquor stain on a wall foot where a tub stood: three level bands, darkest at the floor, each topped by a pale broken tide line",
+    "w": 41,
+    "h": 19,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_scrape_marks": {
+    "title": "A greasy smear on a flag with pale fleshing-knife scrapes across it and two scraps of flesh",
+    "w": 44,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_salt_patch": {
+    "title": "A wet patch where salted hides lay, crusted with salt in clusters",
+    "w": 38,
+    "h": 5,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "ex_hair_gutter": {
+    "title": "The lip of a stone gutter with clumps of scraped hair (black, brown, grey) caught in it and a thread of water",
+    "w": 46,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_boiler_soot": {
+    "title": "A boiler-house air brick, a cast iron grille flush in the wall, with its soot fanned up the stone above it and leaning with the draught; condensation runs pale through the soot",
+    "w": 28,
+    "h": 42,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "ex_watch_chalk": {
+    "title": "The Lantern Watch's chalk mark on a wall: a crook with its lantern, a tally of five, a cross for curfew kept",
+    "w": 17,
+    "h": 18,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_nosing_end": {
+    "title": "The end of a stone flight: two treads (rise 16) under rounded nosings worn hollow where feet tread, dressed risers, madder trodden down the lower one",
+    "w": 36,
+    "h": 34,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_door_frame_oak": {
+    "title": "A doorway frame: black oak posts on stone pads, an oxblood-painted lintel worn back to the oak and pegged through its tenons; opening 42 wide, 72 high (no leaf)",
+    "w": 62,
+    "h": 84,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     31,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "ex_kerb_endcap": {
+    "title": "A pit kerb's end cap: a dressed block bullnosed at its end, an iron cramp leaded into its top across the joint, a tide stain, lime at its foot",
+    "w": 22,
+    "h": 16,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_loft_gable_board": {
+    "title": "A drying loft's gable: two black bargeboards to a turned finial and pendant, louvred boards in the triangle (its foot 104 over the floor)",
+    "w": 85,
+    "h": 37,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     42,
+     93
+    ],
+    "strakers": 0.58
+   },
+   "ex_lead_gutter": {
+    "title": "A lead gutter on iron brackets spiked into the wall, a hopper head and a downpipe stub with its shoe; soldered joints (its foot 92 over the floor)",
+    "w": 82,
+    "h": 32,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     41,
+     76
+    ],
+    "strakers": 0.5
+   },
+   "ex_terrace_pier": {
+    "title": "A terrace pier of mixed rubble under a dressed cap, big blocks for its plinth, two lime-lipped weep-holes bleeding madder and woad, a tide line and lime at its foot",
+    "w": 30,
+    "h": 119,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     119
+    ],
+    "strakers": 1.86
+   },
+   "ex_loft_post": {
+    "title": "A drying-loft post: black oak on a stone pad, a jowled head under the end of the loft plate (an iron dog across the joint), empty brace mortises, peg holes for the hide poles (two pegs in, a thong coil on one)",
+    "w": 22,
+    "h": 125,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     125
+    ],
+    "strakers": 1.95
+   },
+   "ex_buttress_col": {
+    "title": "A stepped buttress: three stages set back at sloped weathering stones, long-and-short dressed quoins, mixed rubble, a tide line and lime at its foot",
+    "w": 36,
+    "h": 119,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     119
+    ],
+    "strakers": 1.86
+   },
+   "ex_rail_standard": {
+    "title": "A cast-iron handrail standard bolted to a stone, its collar at 36 holding the rail stub both ways, a small Watch lamp on top (flame about 94 over the floor)",
+    "w": 21,
+    "h": 104,
+    "flames": [
+     [
+      10,
+      11
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     104
+    ],
+    "strakers": 1.63
+   },
+   "ex_crook_lantern": {
+    "title": "The Lantern Watch's crook lantern: a tall iron crook clamped to the wall by a bolted plate, curling over into a big hook with a scroll inside, the great lantern (iron hood with an oxblood band, three horn panes, a drip cone) on a short chain from its tip (lowest edge 88 over the floor, flame about 98)",
+    "w": 38,
+    "h": 56,
+    "flames": [
+     [
+      28,
+      43
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     92
+    ],
+    "strakers": 0.88
+   },
+   "ex_boiler_cresset": {
+    "title": "A boiler-house cresset: an open strap-iron cage heaped with tan-cakes (spent bark pressed into bricks) on a pole in a splayed tripod over an iron drip pan, a rake hung on its hook (flame about 72 over the floor)",
+    "w": 24,
+    "h": 76,
+    "flames": [
+     [
+      9,
+      2
+     ],
+     [
+      14,
+      1
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     12,
+     76
+    ],
+    "strakers": 1.19
+   }
+  }
+ }
+}
