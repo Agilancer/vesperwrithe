@@ -78,11 +78,10 @@ export const ITEMS = [
   { k: 'ap_burnt_turf', title: 'Wind-burnt turf mat over cracked rock', kind: 'floor', paint() {
     const S = 64, T = new Tx(S, BAS, 3), F = field(191, S, 4, 3), MAT = 11;
     rockBeds(T, S, 0, S, 192, [2.6, 3.0, 3.4]);
-    for (let y = MAT; y < MAT + 24; y++) for (let x = 0; x < S; x++) if (T.t(x, y) < 1 && hash(x >> 3, y >> 4, 195) < 0.7) T.set(x, y, THORN, 3.4 + (y % 4 === 0 ? 0.8 : 0));   // roots down the cracks
     for (let x = 0; x < S; x++) { const f = MAT + Math.round((F(x, 5) + 1) * 1.6); for (let yy = 0; yy <= f; yy++) T.set(x, yy, EA, yy === f ? 0.4 : yy > MAT - 3 ? 1.0 + ((x * 3 + yy) % 7 === 0 ? 0.9 : 0) : 1.6); }   // soil and root mat
     // the turf: clumps of blades combed east; a lit crown on each blade; dead clumps ochre
     for (let x = 0; x < S; x++) for (let yy = 0; yy < 8; yy++) T.set(x, yy, TURF, 2.0 + (yy < 2 ? 1 : 0));
-    for (let c = 0; c < 30; c++) { const cx0 = Math.floor(hash(c, 1, 197) * S), dead = hash(c, 2, 197) < 0.35, base = dead ? 5.6 : 3.8, w = 4 + Math.floor(hash(c, 3, 197) * 5), y0 = 7 + Math.floor(hash(c, 4, 197) * 2);
+    for (let c = 0; c < 30; c++) { const cx0 = Math.floor(hash(c, 1, 197) * S), dead = hash(c, 2, 197) < 0.6, base = dead ? 5.2 : 3.6, w = 4 + Math.floor(hash(c, 3, 197) * 5), y0 = 7 + Math.floor(hash(c, 4, 197) * 2);
       for (let bl = 0; bl < w; bl++) { const len = 4 + ((bl * 3 + c) % 4); for (let k = 0; k < len; k++) { const yy = y0 - Math.floor(k * 0.75), xx = cx0 + bl + k; T.set(xx, yy, TURF, base + (k === len - 1 ? 1.5 : k > len / 2 ? 0.7 : -0.5) + (bl === w - 1 ? 0.4 : 0)); } } }
     for (let x = 0; x < S; x++) T.set(x, 0, TURF, 3.2 + (hash(x >> 2, 0, 198) < 0.35 ? 2.4 : 0));
     for (let x = 0; x < S; x++) T.set(x, S - 1, BAS, 2.2);
@@ -105,9 +104,9 @@ export const ITEMS = [
     // the drain: a stone frame each side, the grate's bars in section (rust-red iron), the culvert under it with water lying level
     for (const fx of [DX, DX + DW - 4]) T.rect(fx, 0, 4, 28, CYC, (i, j) => (j === 0 ? 2.2 : j === 1 ? 5.8 : 4.4) + (i === 3 ? 0.6 : i === 0 ? -0.6 : 0) - (j > 24 ? 1 : 0));
     T.rect(DX + 4, 0, DW - 8, 26, BAS, (i, j) => (j < 3 ? 0.4 : 0.2 + (j > 22 ? 0.4 : 0)));
-    for (let i = 0; i < DW - 8; i++) { T.set(DX + 4 + i, 1, RU, i % 3 === 2 ? 0 : 3.4 + (i % 3 === 1 ? 0.8 : 0)); T.set(DX + 4 + i, 2, RU, i % 3 === 2 ? 0 : 2.2); T.set(DX + 4 + i, 3, RU, i % 3 === 2 ? 0 : 1.2); }
+    for (let i = 0; i < DW - 8; i++) { T.set(DX + 4 + i, 1, i % 3 === 1 ? RU : IR, i % 3 === 2 ? 0 : i % 3 === 1 ? 1.8 : 2.6); T.set(DX + 4 + i, 2, RU, i % 3 === 2 ? 0 : 1.4); T.set(DX + 4 + i, 3, RU, i % 3 === 2 ? 0 : 0.8); }
     for (let i = 0; i < DW - 8; i++) { T.set(DX + 4 + i, 22, WA, 3); T.set(DX + 4 + i, 23, WA, 2); }
-    for (let j = 4; j < 9; j++) T.set(DX + 6, j, RU, 1.6);                                         // rust bled down the frame's inside
+    for (let j = 4; j < 9; j++) T.set(DX + 6, j, RU, 1.0);                                         // rust bled down the frame's inside
     for (let xx = 0; xx < S; xx++) T.set(xx, S - 1, BAS, 2.2);
     return T.img();
   } },

@@ -133,7 +133,7 @@ export const ITEMS = [
     for (const wx of [70, 82, 94]) { T.rect(wx - 1, CY - 5, 5, 2, IR, (i, j) => 2.6 + (j === 0 ? 1.6 : 0) + (i === 4 ? 0.6 : 0) - (i === 0 ? 0.6 : 0));   // the wedge's struck head
       T.rect(wx, CY - 3, 3, 3, IR, (i, j) => (i === 1 ? 3.6 : 1.6) - j * 0.3);                                                                // the wedge between its feathers
       T.rect(wx - 1, CY - 3, 1, 3, IR, 2.2); T.rect(wx + 3, CY - 3, 1, 3, IR, 4.0);
-      T.rect(wx, CY + 2, 2, 4, RU, (i, j) => 2.2 - j * 0.4 + (i ? 0.4 : 0)); }
+      T.rect(wx, CY + 2, 2, 4, RU, (i, j) => 1.3 - j * 0.3 + (i ? 0.3 : 0)); }
     stain(T, 20, 64, 26, 4, -0.8, 3); stain(T, 112, 106, 22, 3, -0.8, 9);
     return T.img();
   } },
@@ -164,7 +164,7 @@ export const ITEMS = [
       for (let y = CY - 4; y > top + 6; y--) { const dx = lean && y < CY - 3 - h * 0.45 ? 1 : 0; T.set(sx + dx, y, IR, 2.0); T.set(sx + dx + 1, y, IR, 3.8); }
       HEAD.forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === 'X') T.set(sx - 2 + lean + i, top + j, IR, j === 6 ? (i < 2 ? 2.2 : 3.6) : i < 2 ? 2.2 + (j < 2 ? 0.6 : 0) : i === 2 ? 4.4 : 3.6 + (j < 3 ? 0.8 : 0)); });
     }
-    for (const sx of [14, 46, 78, 110]) { T.rect(sx, CY - 3, 3, 7, IR, (i, j) => 2.4 + (i === 2 ? 1 : 0) + (j === 0 ? 0.8 : 0) - (j === 6 ? 1 : 0)); for (let j = 4; j < 11; j++) { T.set(sx, CY + j, RU, 1.6 - (j > 8 ? 0.8 : 0)); T.set(sx + 1, CY + j, RU, 2.4 - (j > 8 ? 0.8 : 0)); } }
+    for (const sx of [14, 46, 78, 110]) { T.rect(sx, CY - 3, 3, 7, IR, (i, j) => 2.4 + (i === 2 ? 1 : 0) + (j === 0 ? 0.8 : 0) - (j === 6 ? 1 : 0)); for (let j = 4; j < 11; j++) { T.set(sx, CY + j, RU, 1.0 - (j > 8 ? 0.5 : 0)); T.set(sx + 1, CY + j, RU, 1.6 - (j > 8 ? 0.6 : 0)); } }
     return T.img();
   } },
 ];

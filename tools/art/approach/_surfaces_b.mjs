@@ -91,9 +91,8 @@ export const ITEMS = [
     // the crag behind, dim: rough planes
     const V = pvor(S, scatter(S, 10, 34, 131, () => 60)), FC = facets(V, 3, 0.5, 132, 0.8);
     blocks(T, V, BAS, (i) => [2.0, 2.4, 2.8][Math.floor(hash(i, 1, 133) * 3)], { jw: 0.8, jt: 0.3, lit: 1.0, shade: 0.7, bev: 2, f: (x, y, i) => FC(x, y, i) });
-    // posts every 64 with knee braces, the wall plate over them (grain along), its shadow under
-    for (const px of [10, 74]) { for (let y = 0; y < PB; y++) T.rect(px, y, 6, 1, OAK, (i) => 2.6 + (i === 5 ? 1 : i === 0 ? -0.8 : 0) + ((y + i * 7) % 19 === 0 ? -0.6 : 0));
-      for (let k = 0; k < 12; k++) for (const sg of [-1, 1]) T.rect(px + (sg > 0 ? 6 + k : -1 - k), 50 + k, 1, 3, OAK, (i, j) => 2.4 + (j === 0 ? 1 : 0)); }
+    // posts every 64, the wall plate over them (grain along), its shadow under
+    for (const px of [10, 74]) { for (let y = 0; y < PB; y++) T.rect(px, y, 6, 1, OAK, (i) => 2.6 + (i === 5 ? 1 : i === 0 ? -0.8 : 0) + ((y + i * 7) % 19 === 0 ? -0.6 : 0)); }
     for (let x = 0; x < S; x++) { [4.0, 3.2, 3.0, 3.0, 2.8, 2.8, 2.4, 1.4].forEach((t, j) => T.set(x, 42 + j, OAK, t + ((x * 3 + j * 17) % 29 < 2 && j > 1 && j < 6 ? -0.8 : 0))); T.add(x, 50, -1.2); T.add(x, 51, -0.6); }
     for (const bx of [30, 50, 94, 114]) T.rect(bx, 43, 2, 2, IR, (i) => (i ? 4.4 : 2.8));
     // the gallery boards: plank ends and edges in section, a dark gap where each butts

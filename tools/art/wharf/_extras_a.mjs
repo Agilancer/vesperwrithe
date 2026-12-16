@@ -90,15 +90,20 @@ const wetGlint = (img) => { const W = 44;
   for (const [x, l] of [[2, 3], [9, 5], [19, 2], [24, 4], [33, 3], [39, 2]]) for (let i = 0; i < l; i++) { if (!img.a(x + i, 4)) continue; img.px(x + i, 4, i === 1 || (l > 3 && i === 2) ? MO[0] : MS[2]); if (i > 0 && i < l - 1) img.px(x + i, 3, MS[1]); }
   for (const x of [13, 29]) { img.px(x, 6, WT[1]); img.px(x, 7, WT[0]); } };
 
+// lone pixels (nothing round them, even on the diagonal) come out: the art bible allows no single-pixel noise
+const despeckle = (img) => { const lone = []; for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!img.a(x, y)) continue; let n = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && x + dx >= 0 && y + dy >= 0 && x + dx < img.w && y + dy < img.h && img.a(x + dx, y + dy)) n++; if (!n) lone.push([x, y]); }
+  for (const [x, y] of lone) img.px(x, y, 0); };
+
 export const ITEMS = [
   D('ex_tide_line_stain', 'The tide line: a level crust of salt with the wet stain of the flood under it, a slime lip and runs dripping lower', 'wall', 48, 14, tideLine, { ol: false }),
   D('ex_weed_beard', 'A weed beard: a slimed root band and ribbons of wrack hanging off it, the longest with bladders', 'wall', 32, 24, weedBeard, { ol: false }),
   D('ex_barnacle_crust', 'Barnacle crust on a wet dark patch, a knot of blue-black mussels among them', 'wall', 28, 16, barnacleCrust, { ol: false }),
-  D('ex_salt_bloom', 'Salt bloom feathering out of a hairline crack in clumps, lit on their upper edges', 'wall', 26, 18, saltBloom, { ol: false }),
+  D('ex_salt_bloom', 'Salt bloom feathering out of a hairline crack in clumps, lit on their upper edges', 'wall', 26, 18, (img) => { saltBloom(img); despeckle(img); }, { ol: false }),
   D('ex_tar_drips', 'Tar weeping from a seam in glossy runs, a drop at the end of each and the moon on their wet edges', 'wall', 20, 28, tarDrips, { ol: false }),
   D('ex_rust_ring_run', 'A mooring ring on its eye-bolt and the rust run fanning down the wall under it', 'wall', 16, 34, rustRing, { ol: false }),
   D('ex_mud_splash', 'Black silt splashed up a wall foot: a low smear on the floor line, splatter climbing, shells in it', 'floor', 38, 10, mudSplash, { ol: false }),
-  D('ex_guano_streaks', 'Gull droppings crusted off a ledge and streaking down, chalky grey-white', 'wall', 20, 28, guano, { ol: false }),
-  D('ex_seep_crack', 'A seep crack: water oozing from a crack in a dark wet fan, slime and moss along it, a drip with a moon glint', 'wall', 18, 34, seepCrack, { ol: false }),
+  D('ex_guano_streaks', 'Gull droppings crusted off a ledge and streaking down, chalky grey-white', 'wall', 20, 28, (img) => { guano(img); despeckle(img); }, { ol: false }),
+  D('ex_seep_crack', 'A seep crack: water oozing from a crack in a dark wet fan, slime and moss along it, a drip with a moon glint', 'wall', 18, 34, (img) => { seepCrack(img); despeckle(img); }, { ol: false }),
   D('ex_wet_glint', 'A wet glint along a floor\'s edge where the wash comes over: a broken dark wet line with the moon caught on it in short level strokes, a drop or two below', 'floor', 44, 8, wetGlint, { ol: false }),
 ];

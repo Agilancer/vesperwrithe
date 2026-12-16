@@ -21,9 +21,9 @@ export const ITEMS = [
     const S = 128, T = new Tx(S, BAS, 3.2), G = field(231, S, 4, 3);
     const V = pvor(S, scatter(S, 16, 24, 232)), FC = facets(V, 2, 0.4, 233);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 3.2 + FC(x, y, V.id[y * S + x]) + (V.d[y * S + x] < 0.8 ? -0.6 : 0));
-    for (let band = 0; band < 12; band++) { const y0 = band * 10.67 + 2, dir = band % 2 ? 1 : -1;
-      for (let k = 0; k < 32; k++) { if (hash(k, band, 237) < 0.12) continue; const x0 = k * 4 + Math.floor(hash(k, band, 234) * 2) + (band % 2) * 2, ln = 4 + Math.floor(hash(k, band, 235) * 2), yy = Math.round(y0 + hash(k, band, 236) * 2);
-        for (let s = 0; s < ln; s++) { const x = x0 + s * dir, y = yy + s; T.add(x, y, -1.3); T.add(x + 1, y, 0.8); } } }
+    // pick scars: each blow took out a crescent scoop, its upper lip in shadow and its lower lip catching the light; scattered, never in rows
+    for (const [sx, sy] of scatter(S, 70, 9, 234)) { const w = 4 + Math.floor(hash(sx, sy, 235) * 3), f = hash(sx, sy, 236) < 0.5 ? 1 : -1;
+      for (let i = 0; i < w; i++) { const c = i === 0 || i === w - 1, x = sx + i * f; T.add(x, sy + (c ? 1 : 0), -1.2); if (!c) T.add(x, sy + 1, -0.5); if (!c) T.add(x, sy + 2, 0.8); } }
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const dx = wd(x - 70, S) / 34, dy = wd(y - 112, S) / 20, e = dx * dx + dy * dy * (dy > 0 ? 2.2 : 1) + 0.15 * band3(G(x * 2, y)); if (e < 1) T.add(x, y, e < 0.3 ? -1.6 : e < 0.65 ? -1.0 : -0.5); }   // torch soot
     return T.img();
   } },
@@ -36,8 +36,8 @@ export const ITEMS = [
     for (const [y0, off, sp] of [[0, 4, 21.33], [32, 14, 21.33]]) {
       for (let x = 0; x < S; x++) { [2.0, 3.4, 3.0, 2.6, 1.4].forEach((t, j) => T.set(x, y0 + j, OAK, t + (j > 0 && j < 4 ? grain(x, j, y0 + 1) : 0) + ((x + off * 3) % 37 === 0 && j < 4 ? -2 : 0)));   // the boards
         T.set(x, y0 + 5, BAS, 0.3); }
-      for (let k = 0; k < 3; k++) { const jx = Math.round(off + k * sp);   // the joist ends: end grain with its rings, an iron stirrup round each
-        for (let j = 0; j < 12; j++) for (let i = 0; i < 9; i++) { const ring = Math.round(Math.hypot(i - 3.5, j - 8) / 2.4) % 2; T.set(jx + i, y0 + 5 + j, OAK, (i === 0 ? 1.6 : i === 8 ? 3.4 : 2.6 + ring * 0.6) - (j === 11 ? 1 : 0) + (j === 0 ? -0.8 : 0)); }
+      for (let k = 0; k < 3; k++) { const jx = Math.round(off + k * sp);   // the joist ends: squared and sawn (one split by a check), an iron stirrup round each
+        for (let j = 0; j < 12; j++) for (let i = 0; i < 9; i++) { const check = k === 1 && i === 4 && j > 5 && j < 10; T.set(jx + i, y0 + 5 + j, OAK, (i === 0 ? 1.6 : i === 8 ? 3.4 : 2.6 + (i > 5 ? 0.3 : 0)) - (j === 11 ? 1 : 0) + (j === 0 ? -0.8 : 0) - (check ? 1.4 : 0)); }
         for (let j = 7; j < 18; j++) { T.set(jx - 1, y0 + j, IR, 2.2); T.set(jx + 9, y0 + j, IR, 3.8); }
         for (let i = -1; i < 10; i++) T.set(jx + i, y0 + 17, IR, i < 4 ? 2.4 : 3.6);
         T.set(jx + 9, y0 + 9, IR, 4.8); T.set(jx - 1, y0 + 9, IR, 3.2); }
@@ -68,12 +68,12 @@ export const ITEMS = [
   { k: 'ap_ceil_niche_lintels', title: 'Guard-niche lintel slabs under a corbelled course, lamp soot', kind: 'ceiling', paint() {
     const S = 64, T = new Tx(S, CYC, 4.4);
     // the corbelled course: two courses of long blocks, the lower stepped out (its lit lip, the shadow it throws on the slabs)
-    for (const [y0, h, b, sd] of [[0, 14, 4.0, 1], [14, 12, 4.6, 2]]) { const lens = fit(S, (k, q) => 18 + Math.floor(q * 16), 250 + sd, 10); let x = sd * 9;
+    for (const [y0, h, b, sd] of [[0, 14, 3.3, 1], [14, 12, 3.8, 2]]) { const lens = fit(S, (k, q) => 18 + Math.floor(q * 16), 250 + sd, 10); let x = sd * 9;
       lens.forEach((w, n) => { const bb = b + (hash(n, sd, 251) - 0.5) * 0.8; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.set(x + i, y0 + j, CYC, i === 0 || (j === 0 && y0 === 0) ? 0.8 : j === 0 || (j === 1 && y0 === 0) ? bb + 1.3 : j === h - 1 ? bb - 1.4 : bb + (i === w - 1 ? 0.6 : 0)); x += w; }); }
     for (let x = 0; x < S; x++) { T.set(x, 26, BAS, 0.5); T.set(x, 27, BAS, 1.2); }
     // the slab ends: 9..17 wide, each its own depth at the foot
     const ws = fit(S, (k, q) => 9 + Math.floor(q * 9), 252, 7); let x = 3;
-    ws.forEach((w, n) => { const b = [4.0, 4.5, 5.0][Math.floor(hash(n, 1, 253) * 3)], foot = 63 - Math.floor(hash(n, 2, 253) * 3);
+    ws.forEach((w, n) => { const b = [3.3, 3.7, 4.1][Math.floor(hash(n, 1, 253) * 3)], foot = 63 - Math.floor(hash(n, 2, 253) * 3);
       for (let y = 28; y < 64; y++) for (let i = 0; i < w; i++) { let t; if (i === 0 || y > foot) t = 0.7; else if (y === foot) t = b - 1.6; else if (y === foot - 1) t = b - 0.8; else t = b + (i === w - 1 ? 0.8 : i === 1 ? -0.5 : 0) + (y === 28 ? -1.2 : 0) + (y > 40 && y < 50 && i > 2 && i < w - 2 && hash(n, 5, 253) < 0.4 ? -0.5 : 0); T.set(x + i, y, CYC, t); }
       x += w; });
     for (let y = 30; y < 64; y++) for (let x2 = 0; x2 < S; x2++) { const dx = wd(x2 - 22, S) / 15, dy = (64 - y) / 30; const e = dx * dx + dy * dy; if (e < 1) T.add(x2, y, e < 0.3 ? -1.5 : e < 0.65 ? -0.9 : -0.4); }   // lamp soot, darkest low
