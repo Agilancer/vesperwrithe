@@ -11,16 +11,24 @@ function wheel(img, cx, cy, r) { for (let y = Math.floor(cy - r - 1); y <= cy + 
   img.px(Math.floor(cx), Math.floor(cy), IR[4]); img.px(Math.floor(cx) - 1, Math.floor(cy), IR[2]); }
 
 const barrow = () => mk(132, 78, (img) => { const F = 77;
-  // ---- the roller, parked with its handle stood up: a stone drum seen broadside (banded top to foot), the iron yoke from both axle ends
-  // joining into the shaft, a wooden T grip
-  const rx0 = 6, rx1 = 30, rT = F - 15;
-  for (let y = rT; y < F; y++) { const v = (y - rT + 0.5) / 15, tv = v < 0.15 ? 2 : v < 0.4 ? 1 : v < 0.7 ? 0 : -1; for (let x = rx0; x < rx1; x++) img.px(x, y, idx(ST, 4 + tv + (x === rx1 - 1 ? 1 : x === rx0 ? -1 : 0))); }
-  for (const x of [rx0 + 7, rx0 + 15]) for (let y = rT + 1; y < F - 1; y++) img.px(x, y, ST[3]);
-  hl(img, rx0 + 2, F - 4, 3, ST[2]); hl(img, rx1 - 7, rT + 5, 2, ST[3]);
-  for (const x of [rx0 - 1, rx1]) { rc(img, x, rT + 5, 1, 4, IR[x > rx0 ? 4 : 2]); }
-  const rcx = (rx0 + rx1) / 2;
-  rod(img, rx0 - 1, rT + 6, rcx - 1, rT - 9, 1.6, IR, 3); rod(img, rx1, rT + 6, rcx + 1, rT - 9, 1.6, IR, 3);
-  rod(img, rcx, rT - 9, rcx + 7, F - 62, 2, IR, 3); for (let i = -4; i <= 5; i++) { const x = Math.round(rcx + 7) + i, y = F - 64 + Math.round(i * -0.2); img.px(x, y, WD[i > 0 ? 4 : 3]); img.px(x, y + 1, WD[2]); }
+  // ---- the roller, end-on: a solid stone drum (19 across) seen as its dressed end face, the arris lit to the upper right, a sunk ring
+  // turned in it, an iron axle boss; the U-frame comes up from both axle ends (the near arm on the face, the far one just showing
+  // past the rim) to a collar, and one iron shaft leans on to a wooden grip
+  const rcx = 18, rcy = F - 10, rr = 9.6;
+  for (let y = rcy - 11; y <= rcy + 11; y++) for (let x = rcx - 11; x <= rcx + 11; x++) { const dx = x + 0.5 - rcx, dy = y + 0.5 - rcy, d = Math.hypot(dx, dy), lit = (dx * 0.6 - dy * 0.8) / (d || 1);
+    if (d > rr) continue; let t = 4;
+    if (d > rr - 1.2) t = lit > 0.35 ? 6 : lit > -0.35 ? 4 : 2; else if (d > rr - 2.2) t = lit > 0.35 ? 5 : lit < -0.35 ? 3 : 4;
+    else if (d > 5.6 && d < 6.8) t = lit > 0 ? 3 : 5;                                         // the sunk ring: shade on its lit side's far wall
+    img.px(x, y, ST[t]); }
+  // the far arm of the yoke behind the drum, the near arm on the face from the boss, the collar where they meet
+  rod(img, rcx + 6, rcy - 7, rcx + 9, F - 27, 1.6, IR, 2); rod(img, rcx, rcy, rcx + 8, F - 27, 2, IR, 3);
+  for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const d = Math.hypot(x, y); if (d > 2.9) continue; img.px(rcx + x, rcy + y, IR[d > 1.8 ? (x - y > 0 ? 4 : 2) : x - y > 0 ? 3 : 2]); }
+  img.px(rcx, rcy - 1, IR[5]); img.px(rcx - 1, rcy, IR[1]);
+  rc(img, rcx + 7, F - 29, 3, 3, IR[3]); img.px(rcx + 9, F - 29, IR[4]);
+  rod(img, rcx + 8, F - 29, rcx + 14, F - 61, 2, IR, 3);
+  for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) img.px(rcx + 14 + i, F - 65 + j, WD[j === 0 ? 4 : i === 2 ? 4 : i === -2 ? 2 : 3]);
+  // weather: lichen on the drum's foot, a chip off its arris
+  hl(img, rcx - 5, rcy + 8, 3, BN[1]); img.px(rcx - 6, rcy + 7, BN[1]); hl(img, rcx - 9, rcy - 2, 1, ST[2]);
   // ---- the barrow: a wheel, the near shaft (axle to grip) on a leg with an iron stay, the oak tray on it, a load of yew clippings
   const wx = 103, wy = F - 9; wheel(img, wx, wy, 9);
   rod(img, wx - 1, wy - 1, 38, F - 24, 3, WD, 3); for (let i = 0; i < 4; i++) img.px(36 + i, F - 25 + (i > 2 ? 1 : 0), WD[i === 0 ? 2 : 4]);

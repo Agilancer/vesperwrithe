@@ -30,27 +30,27 @@ const peacock = () => mk(76, 112, (img) => { const F = 111, cx = 38;
 });
 
 // ---------------------------------------------------------------- the sundial on a baluster
-const sundial = () => mk(64, 76, (img) => { const F = 75, cx = 32;
-  // two round steps of honey stone (seen square: a tread and a riser each), lichen on the lower tread
-  for (const [w, y, h] of [[48, F - 7, 7], [36, F - 14, 7]]) { const x0 = cx - w / 2; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; let t = 4 + (j === 0 ? 2 : j === 1 ? 1 : 0) + (j > 1 ? cylTone(u) * 0.5 : 0) - (j === h - 1 ? 1 : 0); img.px(x0 + i, y + j, idx(LS, Math.round(t))); } }
-  for (const [x, w] of [[cx - 22, 4], [cx + 9, 3]]) { hl(img, x, F - 7, w, BN[1]); hl(img, x + 1, F - 6, w - 1, VG[1]); }
-  chips(img, [[cx + 14, F - 4, 3], [cx - 11, F - 11]], LS, 4);
-  // the baluster: a square plinth, a turned vase (belly low, a slender neck, a ring), a square cap
-  const B = F - 14;
-  mould(img, cx - 8, B - 4, 16, 'TFFd', LS, 4);
-  lathe(img, cx, [[B - 34, 4], [B - 32, 3], [B - 30, 3], [B - 29, 4.2], [B - 27, 3.4], [B - 22, 3.6], [B - 16, 5.6], [B - 11, 7.4], [B - 8, 7], [B - 6, 5], [B - 5, 6], [B - 4, 6]], LS, 4, { smooth: true });
-  mould(img, cx - 8, B - 38, 16, 'TFfd', LS, 4);
+const sundial = () => mk(64, 52, (img) => { const F = 51, cx = 32;
+  // one round step of honey stone (seen square: a tread and a riser), lichen on its tread
+  for (const [w, y, h] of [[44, F - 7, 7]]) { const x0 = cx - w / 2; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; let t = 4 + (j === 0 ? 2 : j === 1 ? 1 : 0) + (j > 1 ? cylTone(u) * 0.5 : 0) - (j === h - 1 ? 1 : 0); img.px(x0 + i, y + j, idx(LS, Math.round(t))); } }
+  for (const [x, w] of [[cx - 20, 4], [cx + 9, 3]]) { hl(img, x, F - 7, w, BN[1]); hl(img, x + 1, F - 6, w - 1, VG[1]); }
+  chips(img, [[cx + 13, F - 4, 3], [cx - 12, F - 4]], LS, 4);
+  // the baluster (waist-high, the dial plate 39 over the floor): a square plinth, a turned vase (belly low, a slender neck, a ring), a square cap
+  const B = F - 7;
+  mould(img, cx - 7, B - 3, 14, 'TFd', LS, 4);
+  lathe(img, cx, [[B - 27, 3.6], [B - 25, 2.8], [B - 24, 2.8], [B - 23, 3.8], [B - 21, 3.1], [B - 17, 3.3], [B - 13, 5], [B - 9, 6.4], [B - 6, 6], [B - 5, 4.6], [B - 4, 5.4], [B - 3, 5.4]], LS, 4, { smooth: true });
+  mould(img, cx - 8, B - 31, 16, 'TFfd', LS, 4);
   // verdigris washed down the cap and the neck from the bronze, in two runs
-  for (const [x, l] of [[cx + 3, 9], [cx - 5, 4]]) for (let j = 0; j < l; j++) { over(img, x, B - 37 + j, VG[j > l - 3 ? 0 : 1]); if (j < l - 3) over(img, x + 1, B - 37 + j, VG[1]); }
+  for (const [x, l] of [[cx + 3, 7], [cx - 5, 3]]) for (let j = 0; j < l; j++) { over(img, x, B - 30 + j, VG[j > l - 3 ? 0 : 1]); if (j < l - 3) over(img, x + 1, B - 30 + j, VG[1]); }
   // the dial: a bronze plate edge-on, a moulded rim; the gnomon: its style rises from the dial centre to the north (left) at the latitude,
   // the sloped edge facing the moon, a scroll pierced in its web; its shadow lies on the plate to the west
-  const D = B - 39; for (let i = -11; i <= 11; i++) { img.px(cx + i, D, idx(BZ, 4 + (i > 6 ? 1 : 0))); img.px(cx + i, D + 1, idx(BZ, 2)); }
+  const D = B - 32; for (let i = -11; i <= 11; i++) { img.px(cx + i, D, idx(BZ, 4 + (i > 6 ? 1 : 0))); img.px(cx + i, D + 1, idx(BZ, 2)); }
   for (let i = -10; i <= 2; i++) img.px(cx + i, D - 1, idx(BZ, 1));
-  const gx0 = cx - 7, gx1 = cx + 5, gh = 11;
-  for (let x = gx0; x <= gx1; x++) { const hgt = Math.round(gh * (gx1 - x) / (gx1 - gx0)); for (let j = 1; j <= hgt; j++) { const y = D - j, edge = j === hgt; img.px(x, y, edge ? GILT[x > cx - 4 ? 3 : 2] : x === gx0 ? BZ[2] : BZ[3]); } }
+  const gx0 = cx - 6, gx1 = cx + 4, gh = 7;
+  for (let x = gx0; x <= gx1; x++) { const hgt = Math.round(gh * (gx1 - x) / (gx1 - gx0)); for (let j = 1; j <= hgt; j++) { const y = D - j, edge = j === hgt; img.px(x, y, edge ? GILT[x > cx - 3 ? 3 : 2] : x === gx0 ? BZ[2] : BZ[3]); } }
   for (let j = 1; j <= gh; j++) img.px(gx0 - 1, D - j, BZ[2]);
-  for (const [x, y] of [[cx - 4, D - 4], [cx - 3, D - 4], [cx - 4, D - 5], [cx - 2, D - 3], [cx - 1, D - 3]]) img.px(x, y, 0);   // the pierced scroll
-  img.px(cx - 3, D - 5, BZ[4]); img.px(cx - 5, D - 3, BZ[4]);
+  for (const [x, y] of [[cx - 3, D - 3], [cx - 2, D - 3], [cx - 3, D - 4], [cx - 1, D - 2]]) img.px(x, y, 0);   // the pierced scroll
+  img.px(cx - 2, D - 4, BZ[4]); img.px(cx - 4, D - 2, BZ[4]);
 });
 
 // ---------------------------------------------------------------- the coach lamps on their post

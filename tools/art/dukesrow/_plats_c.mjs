@@ -13,7 +13,7 @@ ITEMS.push(mk('drp_chain_swing', 'Garden swing seat: oak, iron straps, a shaped 
     P(img, x0 + 4, 9, WD, 1.4); P(img, x0 + 11, 9, WD, 1.4); });
   for (const x of [1, W - 7]) { rc(img, x, 3, 6, 6, (i, j) => idx(IR, i === 5 ? 3 : i === 0 || j === 5 ? 1 : 2.2)); }
   eyes(img, W, 3);
-}));
+}, { chain: true }));
 
 // 15. a hung gallery: oak boards end-on (the walk lit), an iron bearer under them, and under each support an iron lantern hung on a
 // short stem: a cap, four iron stiles round dim unlit glass, a flat base
@@ -29,11 +29,11 @@ ITEMS.push(mk('drp_chain_gallery', 'Hung oak gallery with unlit lanterns under i
     for (let i = -1; i < 9; i++) { P(img, lx + i, 26, IR, i === 8 ? 3 : 2.4); P(img, lx + i, 27, IR, 1); }
   });
   eyes(img, W, 3);
-}));
+}, { chain: true }));
 
 // 16. a light gantry: an iron lattice girder (top chord its walk, a Warren web of flats between the chords, gusset plates riveted at
-// the joints), and on its face over the supports a lampion cup holding an unlit glass, dim
-ITEMS.push(mk('drp_chain_light_gantry', 'Iron lattice gantry with lampion cups', 24, OL, (img, n, W, T) => {
+// the joints), and on its face over the supports a low lampion glass, unlit and dim, in a shallow gilt dish
+ITEMS.push(mk('drp_chain_light_gantry', 'Iron lattice gantry with lampions in shallow dishes', 24, OL, (img, n, W, T) => {
   edge(img, W, IR, 4, 3, IR, 1);
   band(img, 0, W, 3, [[IR, 2.4], [IR, 1.4]]);
   band(img, 0, W, 19, [[IR, 3.4], [IR, 2.6], [IR, 2.2], [IR, 1.6], [IR, 0.6]]);
@@ -42,42 +42,33 @@ ITEMS.push(mk('drp_chain_light_gantry', 'Iron lattice gantry with lampion cups',
     gl(img, x0 + 6, 16, 'abbc|abbc|abbc', { a: idx(IR, 1.6), b: idx(IR, 2.6), c: idx(IR, 3.2) }); bolt(img, x0 + 7, 20, IR, 2.6);
     rc(img, x0, 4, 2, 3, idx(IR, 2.6)); rc(img, x0 + 14, 4, 2, 3, idx(IR, 2.6));
     if (!legRole(role)) return;
-    // a lampion cup: a bronze-gilt cup on the face, the round glass in it unlit and dim
-    gl(img, x0 + 9, 7, '.ab.|abbc|abbc|.ab.', { a: idx(GG, 1), b: idx(GG, 0.6), c: idx(GG, 0.2) });
-    gl(img, x0 + 8, 10, 'abbbbc|abbbbc|aaaaac', { a: idx(AU, 1), b: idx(AU, 1.6), c: idx(AU, 2.2) });
+    // a lampion: a low round glass, unlit and dim, sat in a shallow dish of dull gilt bronze with a flat foot
+    gl(img, x0 + 8, 9, '.abb.|abbbc|abbbc', { a: idx(GG, 1), b: idx(GG, 0.6), c: idx(GG, 0.2) });
+    gl(img, x0 + 7, 12, 'abbbbbc|.aabbc.', { a: idx(AU, 1), b: idx(AU, 1.6), c: idx(AU, 2) });
   });
   eyes(img, W, 3);
-}));
+}, { chain: true }));
 
-// 17. a sedan chair's base: the box's lid board (the walk), plum panels in dull gilt mouldings between dark stiles, the carrying pole
-// along its face passing through iron staples over the supports, the bottom rail
-ITEMS.push(mk('drp_chain_sedan', "Sedan chair's base: plum panels in gilt mouldings, pole in staples", 28, OL, (img, n, W, T) => {
+// 17. a sedan chair's base: the box's lid board (the walk), one continuous plum fascia under it with a dull gilt fillet along its top
+// and foot, the carrying pole running along its face through iron staples over the supports, the oak bottom rail
+ITEMS.push(mk('drp_chain_sedan', "Sedan chair's base: a plum fascia, gilt fillets, the pole in staples", 26, OL, (img, n, W, T) => {
   edge(img, W, WD, 4.4, 3.6, WD, 1.4);
-  band(img, 0, W, 23, [[WD, 2.8], [WD, 2.4], [WD, 2.2], [WD, 1.6], [WD, 0.6]]);
-  T((x0, role) => {
-    for (let y = 3; y < 23; y++) for (let i = 0; i < 16; i++) { const st = i < 2 || i > 13 || y < 5 || y > 20, fr = !st && (i === 2 || i === 13 || y === 5 || y === 20);
-      P(img, x0 + i, y, st ? BK : fr ? AU : CP, st ? (i === 15 ? 3.4 : i === 0 ? 1.6 : 2.4) : fr ? (i === 13 || y === 20 ? 1 : 2) : y < 8 ? 1 : 1.6 + (i === 12 ? 0.6 : 0)); }
-    gl(img, x0 + 6, 9, '.ab.|abbc|.bc.', { a: idx(AU, 2), b: idx(AU, 1.4), c: idx(AU, 1) });
-    // the pole, round, passing along the face
-    for (let x = x0; x < x0 + 16; x++) [[WD, 3.6], [WD, 3], [WD, 2.4], [WD, 1.2]].forEach(([R, t], j) => P(img, x, 13 + j, R, t));
-    if (legRole(role)) { rc(img, x0 + 6, 11, 4, 8, (i, j) => idx(IR, j === 0 ? 3.2 : i === 3 ? 3 : i === 0 ? 1.2 : j === 7 ? 1 : 2.2)); rc(img, x0 + 7, 13, 2, 4, idx(IR, 1)); for (let j = 0; j < 4; j++) P(img, x0 + 7, 13 + j, WD, 2); }
-  });
+  band(img, 0, W, 3, [[BK, 2.4], [AU, 1.6], [CP, 1], [CP, 1.6], [CP, 1.6], [CP, 1.6], [CP, 1.6], [CP, 1.6], [CP, 1.6], [CP, 1.6], [CP, 1.6], [CP, 1.6], [CP, 1.6], [CP, 1.2], [CP, 1], [AU, 1.2], [BK, 2]], (x) => (x === W - 1 ? 0.4 : x === 0 ? -0.4 : 0));
+  band(img, 0, W, 20, [[WD, 2.8], [WD, 2.4], [WD, 2.2], [WD, 1.6], [WD, 0.8], [WD, 0.4]]);
+  // the pole, round, along the face
+  band(img, 0, W, 9, [[WD, 3.6], [WD, 3], [WD, 2.4], [WD, 1.2]]);
+  T((x0, role) => { if (legRole(role)) { rc(img, x0 + 6, 7, 4, 8, (i, j) => idx(IR, j === 0 ? 3.2 : i === 3 ? 3 : i === 0 ? 1.2 : j === 7 ? 1 : 2.2)); for (let j = 0; j < 4; j++) { P(img, x0 + 7, 9 + j, WD, [3.6, 3, 2.4, 1.2][j]); P(img, x0 + 8, 9 + j, WD, [3.6, 3, 2.4, 1.2][j]); } } });
   eyes(img, W, 3);
-}));
+}, { chain: true }));
 
-// 18. a gate bar: an oak bar (its bevel the walk), iron bands round it with nail heads, and at the middle only a dull gilt padlock on
-// its hasp, flat at the foot
-ITEMS.push(mk('drp_chain_gate_bar', 'Iron-bound oak gate bar, a dull gilt padlock at the middle', 18, OL, (img, n, W, T) => {
+// 18. a gate bar: an oak bar (its bevel the walk), a check along its face, iron bands round it with nail heads, flat at the foot
+ITEMS.push(mk('drp_chain_gate_bar', 'Iron-bound oak gate bar', 12, OL, (img, n, W, T) => {
   edge(img, W, WD, 4.4, 3.6, WD, 1.4);
   band(img, 0, W, 3, [[WD, 2.8], [WD, 2.6], [WD, 2.6], [WD, 2.4], [WD, 2.4], [WD, 2], [WD, 1]]);
   T((x0, role, t) => {
     const gx = x0 + 2 + Math.floor(h3(t, 1, 81) * 4); for (let i = 0; i < 5; i++) P(img, gx + i, 6, WD, 1.8);
     for (let y = 2; y < 11; y++) for (let i = 0; i < 3; i++) P(img, x0 + 11 + i, y, IR, y === 10 ? 1 : i === 2 ? 3 : i === 0 ? 1.4 : 2.2);
     P(img, x0 + 12, 4, IR, 3.6); P(img, x0 + 12, 8, IR, 3.6);
-    if (role !== 'c') return;
-    gl(img, x0 + 5, 9, '.aa.|a..b|a..b', { a: idx(IR, 2.6), b: idx(IR, 1.6) });
-    for (let y = 12; y < 18; y++) for (let i = 0; i < 6; i++) P(img, x0 + 4 + i, y, AU, y === 12 ? 2.2 : y === 17 ? 0.6 : i === 5 ? 2 : i === 0 ? 0.8 : 1.4);
-    P(img, x0 + 6, 14, HL, 0); P(img, x0 + 6, 15, HL, 0);
   });
   eyes(img, W, 3);
-}));
+}, { chain: true }));

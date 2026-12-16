@@ -8,8 +8,8 @@ const G0 = (img, x, y) => (x >= 0 && y >= 0 && x < img.w && y < img.h ? img.d[y 
 
 // 7. the capping of an interlace screen: a ward-stone coping (the walking line) over a pierced screen of pale stone straps, two
 // diagonals and a ring to the tile, each strap passing over and under in turn, open air in every void; a sill rail under the screen,
-// carried on corbels at the ends and the middle (a lone tile rests flat on its sill)
-ITEMS.push(mk('mrp_interlace_cap', 'Interlace screen capping: pierced straps, sill on corbels', 31, OL, (img, n, W, T) => {
+// carried on three-course corbels seated under it at the ends and the middle (and under a lone tile), flat below
+ITEMS.push(mk('mrp_interlace_cap', 'Interlace screen capping: pierced straps, sill on corbels', 37, OL, (img, n, W, T) => {
   const y = top(img, W, PL, [4.4, 3.8, 3.2]);
   fillR(img, 0, W, y, [3, 1.8], PL);
   const Y0 = y + 2, H = 16;
@@ -25,22 +25,25 @@ ITEMS.push(mk('mrp_interlace_cap', 'Interlace screen capping: pierced straps, si
     if (under && on.length === 1) { P(img, x, Y0 + yy, DP, 0.6); continue; }
     const d = topS[1]; P(img, x, Y0 + yy, MB, d < -0.5 ? (topS[0] === 'B' ? 3.8 : 1.8) : d > 0.5 ? (topS[0] === 'B' ? 1.8 : 3.8) : 2.8); }
   fillR(img, 0, W, Y0 + H, [3.6, 3, 1.6], PL);
-  T((x0, role) => { if (!legRole(role) || role === 's') return; corbel(img, x0 + 8, Y0 + H + 3, [10, 8], 3, PL, 2.9); });
+  T((x0, role) => { if (!legRole(role)) return; corbel(img, x0 + 8, Y0 + H + 3, role === 's' ? [14, 11, 8] : [12, 9, 6], 3, PL, 2.9); });
 }));
 
-// 8. a stair-tower landing: a thick slab and its deep string under it; under each end a quadrant arch sprung from an impost at the
-// wall and rising to meet the string (opaque voussoirs, radial joints, the spandrel above it built solid); a lone one on a corbel
-ITEMS.push(mk('mrp_stair_landing', 'Stair-tower landing on quadrant arches sprung from the wall', 37, OL, (img, n, W, T) => {
+// 8. a stair-tower landing: a thick slab and its deep string under it; under each end a quadrant arch sprung from a stepped corbel
+// built out of the wall and rising to meet the string (opaque voussoirs, radial joints, the spandrel above it built solid); a lone one on a corbel
+ITEMS.push(mk('mrp_stair_landing', 'Stair-tower landing on quadrant arches sprung from stepped corbels', 44, OL, (img, n, W, T) => {
   const y = top(img, W, PL, [4.4, 3.8, 3.4, 3.2, 3, 2.6]);
   fillR(img, 0, W, y, [3.6, 3, 2.9, 2.8, 2.7, 2.6, 2.2, 1.4], PL);
   const SB = y + 8, SPR = SB + 16, RE = 16, RI = 11;
   T((x0, role, t) => {
     if (role === 'w' || role === 'e') { const wallX = role === 'w' ? x0 : x0 + 15, cx = role === 'w' ? x0 + 16 : x0 - 1, dir = role === 'w' ? 1 : -1;
       for (let yy = SB; yy <= SPR + 2; yy++) for (let i = 0; i < 16; i++) { const x = x0 + i, dx = x + 0.5 - (cx + 0.5 * (role === 'w' ? 0 : 1)), dy = yy + 0.5 - SPR, r = Math.hypot(dx, dy);
-        if (yy > SPR) { if (Math.abs(x - wallX) < 6) P(img, x, yy, PL, yy === SPR + 1 ? 4 : 2.6 - (yy - SPR - 1) * 0.6); continue; }
+        if (yy > SPR) continue;
         if (r < RI) continue;
         if (r < RE) { const th = Math.atan2(-dy, -dx * dir), k = Math.floor((th / (Math.PI / 2)) * 4), fr = (th / (Math.PI / 2)) * 4 - k; let tt = 3 + (k % 2 ? 0.3 : 0); if (r > RE - 1.2) tt = 1.6; else if (r < RI + 1) tt = 2.2; else if (r > RE - 2.2) tt += 0.7; if (fr < 0.12 && k > 0) tt = 1; P(img, x, yy, PL, tt); }
-        else { let tt = 2.4 + ((Math.floor(yy / 4) + Math.floor((x + (Math.floor(yy / 4) % 2) * 3) / 6)) % 3 === 0 ? -0.3 : 0); if (yy % 4 === 3) tt = 1.4; P(img, x, yy, PL, tt); } } }
+        else { let tt = 2.4 + ((Math.floor(yy / 4) + Math.floor((x + (Math.floor(yy / 4) % 2) * 3) / 6)) % 3 === 0 ? -0.3 : 0); if (yy % 4 === 3) tt = 1.4; P(img, x, yy, PL, tt); } }
+      // the springing lands on a stepped corbel built out of the wall: three courses, each stepping back toward the wall, flat below
+      [7, 5, 3].forEach((w, k) => { for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { const x = role === 'w' ? x0 + i : x0 + 15 - i, outer = i === w - 1, wall = i === 0;
+        let tt = 2.9 - k * 0.2 + (j === 0 ? 0.9 : 0) - (j === 2 ? 0.9 : 0); if (outer) tt += role === 'w' ? 0.7 : -0.9; else if (wall) tt += role === 'w' ? -0.6 : 0.6; P(img, x, SPR + 1 + k * 3 + j, PL, tt); } }); }
     else if (role === 's') corbel(img, x0 + 8, SB, [14, 14, 13], 3, PL, 2.9);
   });
 }));
@@ -83,7 +86,7 @@ ITEMS.push(mk('mrp_reading_balcony', 'Oak reading balcony: brass rail on the fas
   for (let x = 0; x < W; x++) { P(img, x, 0, CL, 4.4); P(img, x, 1, WD, 3.4); P(img, x, 2, DP, 0.7); for (let j = 3; j < 8; j++) P(img, x, j, WD, j === 3 ? 2.6 : j === 7 ? 1.2 : 2.2 - (x % 16 === 15 && x < W - 1 ? 1 : 0)); P(img, x, 8, DP, 0.6); }
   T((x0, role, t) => { for (let i = 0; i < 6; i++) P(img, x0 + 2 + ((t * 5) % 7) + i, 3 + (t % 2), WD, 1.6); });
   for (let x = 0; x < W; x++) { P(img, x, 4, BZ, 3.4); P(img, x, 5, BZ, 1.8); }
-  T((x0) => { for (const sx of [x0 + 3, x0 + 11]) gl(img, sx, 3, 'a|b|c', { a: idx(BZ, 2.4), b: idx(AU, 2), c: idx(BZ, 1.2) }); });
+  T((x0) => { for (const sx of [x0 + 3, x0 + 11]) gl(img, sx, 3, 'a|b|c', { a: idx(BZ, 1.2), b: idx(BZ, 1), c: idx(BZ, 0.8) }); });   // the standoffs, dull bronze
   fillR(img, 0, W, 9, [2.6, 2, 1.2], BK);
   // a wrought bracket, open: a top bar under the bearer, a short upright against the wall with two bolts, and between them one S of
   // flat iron, curled tight at the upright's foot and curled again under the far end of the bar
@@ -99,17 +102,16 @@ ITEMS.push(mk('mrp_reading_balcony', 'Oak reading balcony: brass rail on the fas
 }));
 
 // 12. a hovering ward-stone (thick): a dressed slab, its ends chamfered under, a rune alight on its face over each ring; under the ends
-// and the middle the ward holds it: a flat violet ring seen edge-on (its near arc bright, its far arc dim), two runes standing on it,
-// and the stone's underside lifted one step where the ring lights it
-ITEMS.push(mk('mrp_hover_stone_a', 'Hovering ward-stone over a violet ring of runes', 31, OL, (img, n, W, T) => {
+// and the middle the ward holds it: one continuous violet ring seen edge-on, its far arc touching the stone's underside, its near
+// arc brighter below it (glassV 2 and 3 only), and the underside lifted one step where the ring lights it
+ITEMS.push(mk('mrp_hover_stone_a', 'Hovering ward-stone on a violet ward-ring', 19, OL, (img, n, W, T) => {
   const y = top(img, W, PL, [4.4, 3.8, 3.6, 3.4, 3.2, 3, 2.8], { lip: 1.2, lipR: PL });
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4 - j; i++) { img.px(i, y - 1 - j, 0); img.px(W - 1 - i, y - 1 - j, 0); }
   T((x0, role, t) => { if (!legRole(role)) return; rune(img, x0 + 7, 4, t * 3 + 2, PL, 3.6, { glow: 3 });
-    for (let i = 3; i < 13; i++) P(img, x0 + i, y - 1, GV, 1.2);
-    const cx = x0 + 8, cy = y + 10, rx = 7, ry = 1.7;
-    for (let s = 0; s < 64; s++) { const a = (s / 64) * Math.PI * 2, px = Math.round(cx - 0.5 + Math.cos(a) * rx), py = Math.round(cy + Math.sin(a) * ry), near = Math.sin(a) > 0.05;
-      if (near) { P(img, px, py, GV, 2.6); P(img, px, py + 1, GV, 1); } else if (G0(img, px, py) === 0) P(img, px, py, GV, 1); }
-    spell(img, cx - 5, cy - 6, t + 5, 2); spell(img, cx + 2, cy - 6, t + 2, 2.4); });
+    for (let i = 3; i < 13; i++) P(img, x0 + i, y - 1, PL, 2.4);
+    const cx = x0 + 8, rx = 6.5, ry = 2.4, cy = y + 2;
+    for (let s = 0; s < 160; s++) { const a = (s / 160) * Math.PI * 2, px = Math.round(cx - 0.5 + Math.cos(a) * rx), py = Math.round(cy + Math.sin(a) * ry), near = Math.sin(a) > 0.05;
+      if (near || G0(img, px, py) === 0 || py >= y) P(img, px, py, GV, near ? (Math.cos(a) > 0.2 ? 3 : 2.6) : 2); } });
 }));
 
 // 13. a hovering ward-stone (thin, keeled): a thin slab, and under the ends and middle a deep square keel of dark stone, flat

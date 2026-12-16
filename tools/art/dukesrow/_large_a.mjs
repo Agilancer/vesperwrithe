@@ -12,7 +12,7 @@
 //                                       panel with a gilt rinceau each way from a gilt medallion, bossage end pedestals with dull gilt balls
 //  _large_b lg_peacock_topiary ~60x108  a box peacock (body, curved neck, crest of three shoots, a long clipped train) on a clipped drum over a
 //                                       bare stem, in an oak-boarded Versailles caisse framed in iron with gilt acorn finials
-//  _large_b lg_sundial         ~44x68   a horizontal bronze dial on a turned honey baluster, two round steps; the gnomon's style rises to the
+//  _large_b lg_sundial         ~44x48   a horizontal bronze dial (39 up) on a turned honey baluster on one round step; the gnomon's style rises to the
 //                                       north (left) so its sloped edge faces the moon (upper right); verdigris runs, lichen on the step
 //  _large_b lg_coach_lamps     ~52x100  a carriage-sweep lamp post: a honey stone pedestal, a cast-iron fluted standard with gilt collars, a
 //                                       scrolled cross-arm carrying a pair of coach lamps (one lit; one cold with a cracked pane), flame at 78
@@ -114,7 +114,7 @@ const sedan = () => mk(132, 70, (img) => { const F = 69, x0 = 49, x1 = 83, w = x
 });
 
 // ---------------------------------------------------------------- the lead urn on its pedestal
-const urn = () => mk(64, 86, (img) => { const F = 85, cx = 32;
+const urn = () => mk(64, 78, (img) => { const F = 77, cx = 32;
   // the pedestal: base moulding, a die with a sunk panel and a carved laurel festoon hung from two paterae, a cornice
   mould(img, cx - 15, F - 5, 30, 'tFFFf', LS, 4); mould(img, cx - 14, F - 6, 28, 'T', LS, 4);
   for (let j = F - 27; j < F - 6; j++) for (let i = 0; i < 24; i++) img.px(cx - 12 + i, j, idx(LS, 4 + (i === 23 ? 1 : i === 0 ? -1 : 0)));

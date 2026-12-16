@@ -57,14 +57,22 @@ const tripodLadder = () => mk(36, 100, (img) => {
   bed(img, 25, yb, 10, 2, 3);
 });
 
-// ---------------------------------------------------------------- 20 a spare coach wheel in its chocks
+// ---------------------------------------------------------------- 20 a coach wheel hung on a wheelwright's stand
+// the wheel off the coach for its tyre, hung by its hub on the iron arm of an oak A-frame stand, its tyre a hand off the ground;
+// the stand's splayed legs and sill show below it and between its spokes
 const coachWheel = () => mk(52, 56, (img) => {
-  const yb = 55, cx = 26, cy = 30, R = 25;
+  const yb = 55, cx = 26, cy = 26, R = 23;
+  // the stand, behind the wheel: two splayed oak legs from the hub down to a sill, a cross-rail, the iron arm the hub rides on
+  for (const d of [-1, 1]) limb(img, cx + d * 1.5, cy - 2, cx + d * 19, yb - 3, 4, 4.5, WD, d > 0 ? 3 : 2, { flatEnds: true });
+  for (let x = cx - 14; x <= cx + 14; x++) for (let j = 0; j < 3; j++) img.px(x, 40 + j, idx(WD, 2 + (j === 0 ? 1 : j === 2 ? -1 : 0) + (x > cx + 10 ? 1 : 0)));
+  for (let x = cx - 24; x <= cx + 24; x++) for (let j = 0; j < 4; j++) img.px(x, yb - 3 + j, idx(WD, 2 + (j === 0 ? 2 : j === 3 ? -1 : 0) + (x > cx + 20 ? 1 : x < cx - 21 ? -1 : 0)));
+  for (const x of [cx - 24, cx + 21]) for (let j = 0; j < 4; j++) img.px(x + 1, yb - 3 + j, WD[1]);
   wheel(img, cx, cy, R, { n: 12, FR: ST, fb: 3, hub: 6, tyre: 2, felloe: 4, lining: true, cap: true, sw0: 3.2, sw1: 2.2 });
+  // the arm's square end through the hub cap and the linchpin across it
+  for (const [i, j, t] of [[-1, -1, 4], [0, -1, 4], [-1, 0, 3], [0, 0, 3]]) img.px(cx + i, cy + j, IR[t]); img.px(cx + 1, cy - 2, IR[2]); img.px(cx + 1, cy + 1, IR[2]);
   // the road's mud dried on the lower felloes and the tyre, thicker toward the foot
   for (let k = 0; k < 18; k++) { const a = Math.PI * (0.18 + 0.64 * H(k, 2, 3)), d = R - 1 - H(k, 3, 3) * 5, x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d); if (img.a(x, y) && img.a(x + 1, y)) { img.px(x, y, DT[3]); img.px(x + 1, y, DT[2]); if (H(k, 4, 3) > 0.5) img.px(x, y + 1, DT[2]); } }
-  // the chocks it stands in: two oak wedges, end grain to us
-  for (const [x0, d] of [[10, 1], [35, -1]]) for (let j = 0; j < 7; j++) { const w = 3 + Math.round(j * 0.8); for (let i = 0; i < w; i++) { const x = d > 0 ? x0 + i + (7 - w) : x0 + i; img.px(x, yb - 6 + j, idx(WD, 3 + (j === 0 ? 1 : 0) + (i === w - 1 ? 1 : 0) - (j === 6 ? 1 : 0) + ((i + j) % 4 === 0 ? -1 : 0))); } }
+  moss(img, cx - 24, yb - 1, 49, 2, 0.25, 6, { foot: true });
 });
 
 // ---------------------------------------------------------------- 21 sedan chair poles stood in their rack

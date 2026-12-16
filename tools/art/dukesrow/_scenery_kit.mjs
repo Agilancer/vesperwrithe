@@ -75,6 +75,15 @@ export function rimLit(img, x0, y0, x1, y1, R, d = 1, o = {}) { const S = new Se
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = src[y * img.w + x]; if (!(c >>> 24) || !S.has(c)) continue;
     const open = !A(x, y - 1) || !A(x + 1, y) || (o.diag !== false && !A(x + 1, y - 1)); if (!open) continue; if (o.right !== undefined && x < o.right) continue;
     const i = R.indexOf(c); img.px(x, y, R[Math.min(R.length - 1, i + d)]); } }
+// the clipped rim: the shears leave a crisp edge that catches the moon. Every pixel of R facing up or up-right (open above, or open
+// both right and up-right) east of o.right takes R's top tone, and the pixel inside it (west and below) steps to R's second tone
+// or up one, so a topiary keeps a 2 px lit rim on its upper right and stands off a hedge wall behind it
+export function clipRim(img, x0, y0, x1, y1, R, d = 1, o = {}) { const S = new Set(R), src = new Uint32Array(img.d), A = (x, y) => (x >= 0 && y >= 0 && x < img.w && y < img.h ? src[y * img.w + x] >>> 24 : 0);
+  const top = R.length - 1, inner = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = src[y * img.w + x]; if (!(c >>> 24) || !S.has(c)) continue; if (o.right !== undefined && x < o.right) continue;
+    if (!(!A(x, y - 1) || (!A(x + 1, y) && !A(x + 1, y - 1)))) continue; img.px(x, y, o.rim ? o.rim[0] : R[top]); inner.push([x - 1, y], [x, y + 1]); }
+  const lit = new Set(o.rim || [R[top]]);
+  for (const [x, y] of inner) { if (x < 0 || y >= img.h) continue; const c = img.get(x, y), i = R.indexOf(c); if (i < 0 || lit.has(c)) continue; img.px(x, y, o.rim ? o.rim[1] : R[Math.min(top - 1, Math.max(i + 1, top - 2))]); } }
 // a season's overgrowth on a clipped ball: leafy lumps standing out of the silhouette between angles a0..a1 (radians, 0 = east, y down)
 // and a few long shoots, all in the shade tones of R; (cx, cy, r) the ball
 export function shag(img, cx, cy, r, a0, a1, R, b, seed = 1, n = 9) { for (let k = 0; k < n; k++) { const a = lerp(a0, a1, (k + 0.5 + (H(k, seed, 1) - 0.5) * 0.6) / n), out = 1.2 + H(k, seed, 2) * 2.2, br = 1.4 + H(k, seed, 3) * 1.4, bx = cx + Math.cos(a) * (r + out - br * 0.6), by = cy + Math.sin(a) * (r + out - br * 0.6);

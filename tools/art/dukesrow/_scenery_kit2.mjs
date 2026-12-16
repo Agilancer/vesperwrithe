@@ -42,6 +42,9 @@ export const front = (k, title, paint) => item(k, title, 'floor', paint, { layer
 export const over = (img, x, y, c) => { if (img.a(x, y)) img.px(x, y, c); };
 export const clear = (img, x, y) => img.px(x, y, 0);
 
+// dull gilt: every gold step over `top` (default 3) comes down to it
+export function dull(img, top = 3) { for (let i = 0; i < img.d.length; i++) { const k = G.indexOf(img.d[i]); if (k > top) img.d[i] = G[top]; } return img; }
+
 // ---------------------------------------------------------------- blocks and bars
 // a lit block (top +hi, east +1, foot -1, west -1)
 export function block(img, x, y, w, h, R, b, o = {}) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b; if (j === 0) t += o.hi ?? 2; else if (i === w - 1 && w > 1) t += 1; if (j === h - 1 && h > 1) t -= o.lo ?? 1; else if (i === 0 && w > 2) t -= 1; img.px(x + i, y + j, idx(R, t)); } return img; }

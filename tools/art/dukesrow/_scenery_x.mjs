@@ -1,5 +1,5 @@
 // Dukes' Row scenery: WALL pieces, second part (the roster is in _scenery_w.mjs). Kit: _scenery_kit2.mjs.
-import { mk, item, lift, over, block, bar, bolt, bead, shade, shift, path, spiral, line1, tube, blade, turned, ball, ring, flameS, candleCup,
+import { mk, dull, item, lift, over, block, bar, bolt, bead, shade, shift, path, spiral, line1, tube, blade, turned, ball, ring, flameS, candleCup,
   gScroll, beadRow, acanthus, acanthusL, rubbed, mossy, soot, H, idx, cl, OL, G, BZ, I, ST, LS, CR, LM, CP, GV, LF, GR, BK, WD, FS, GG, FL, CL, MO, MS, WT, PL, VG, HL,
   DP, WX, BN, RG, RB, RU, DT, FC } from './_scenery_kit2.mjs';
 import { E, lerp } from './_scenery_kit2.mjs';
@@ -15,7 +15,7 @@ const cartelClock = () => mk(30, 50, (img) => { const cx = 15, dy = 18, r = 7;
   turned(img, cx, prof, G, 1, { tone: (x, y, i, w) => ((i + 0.5) / w < 0.56 ? -1 : 0) + (H(x >> 1, y >> 1, 4) > 0.8 ? -1 : 0) });
   // the crest: a rocaille shell and an acorn finial
   for (let k = -3; k <= 3; k++) { const a = -Math.PI / 2 + k * 0.32, len = 5.5 - Math.abs(k) * 0.4; tube(img, [[cx + Math.cos(a), 8 + Math.sin(a)], [cx + Math.cos(a) * len, 8 + Math.sin(a) * len]], { R: G, b: k > 0 ? 2 : 1, w: 1 }); }
-  turned(img, cx, [[0, 0.6], [1, 1.6], [2, 2], [3, 1.6], [4, 1]], G, 2); for (let x = cx - 2; x < cx + 2; x++) img.px(x, 2, BZ[x >= cx ? 4 : 2]);
+  turned(img, cx, [[0, 0.6], [1, 1.6], [2, 2], [3, 1.6], [4, 1]], G, 1); for (let x = cx - 2; x < cx + 2; x++) img.px(x, 2, BZ[x >= cx ? 4 : 2]);
   // the scrolls: a big C down the west side, a smaller one on the east with a leaf
   gScroll(img, [[cx - 6, 8], [cx - 11, 12], [cx - 12, 19], [cx - 10, 26], [cx - 5, 29]], { b: 2, w: 2, v0: [2.2, 1], v1: [2, -1] });
   gScroll(img, [[cx + 7, 10], [cx + 10, 14], [cx + 10, 21], [cx + 8, 26]], { b: 2, w: 2, v0: [1.8, -1], v1: [1.8, 1] });
@@ -32,6 +32,7 @@ const cartelClock = () => mk(30, 50, (img) => { const cx = 15, dy = 18, r = 7;
   // the acanthus drop
   acanthusL(img, [[cx, 38], [cx + 1, 42], [cx, 46], [cx - 1, 48]], 2.2, { lobes: 2.2 });
   rubbed(img, cx - 8, 9, 16, 22, 5, 3);
+  dull(img);
   return []; });
 
 // ------------------------------------------------------------ sw_bust_console
@@ -127,20 +128,20 @@ const fireMark = () => mk(18, 25, (img) => { const cx = 9, cy = 12, rx = 7.6, ry
   return []; }, (img) => { img.px(9, 24, RU[1]); img.px(9, 25, RU[0]); });
 
 // ------------------------------------------------------------ sw_link_snuffer
-// a link extinguisher by a mansion door: a wrought-iron trumpet, mouth up, on a scrolled bracket, where the link-boys who lit the dukes home pushed
+// a link extinguisher by a mansion door: a squat straight cone of wrought iron, mouth up, on a scrolled bracket, where the link-boys who lit the dukes home pushed
 // their pitch torches in head first to put them out; its mouth is sooted and pitch has run down it; a gilt band at the lip and a ball at its foot
-const linkSnuffer = () => mk(20, 34, (img) => { const cx = 13;
-  block(img, 1, 8, 3, 20, I, 1, { hi: 1 }); bolt(img, 1, 10, I, 2); bolt(img, 1, 24, I, 2);
-  // the bracket: an arm to the cone's waist with a gilt collar, a C-scroll brace under it curling against the plate
-  bar(img, 4, 14, 6, 2, 2); img.px(7, 14, G[3]); img.px(7, 15, G[2]);
-  tube(img, [[cx - 2, 22], [9, 23], [6.5, 23.5], ...spiral(6.2, 21.2, 2.3, Math.PI / 2, 0.85, 1, 0.35).slice(1)], { R: I, b: 2, w0: 2, w1: 1 });
-  // the trumpet: flaring from a narrow throat to a wide lip, turned and banded, black iron
-  turned(img, cx, [[2, 6], [3, 5.6], [5, 4.4], [8, 3.2], [12, 2.4], [17, 1.8], [24, 1.4], [26, 1.2]], I, 2);
-  for (let x = cx - 6; x < cx + 6; x++) { img.px(x, 2, G[x >= cx + 2 ? 3 : x < cx - 3 ? 1 : 2]); img.px(x, 1, I[x >= cx + 2 ? 2 : 1]); }
-  ball(img, cx - 0.5, 27.5, 1.8, G, 1); for (let x = cx - 2; x < cx + 2; x++) img.px(x, 25, G[x >= cx ? 2 : 1]);
-  // the soot at the mouth and the pitch run down the throat
-  for (const [x, y] of [[cx - 4, 3], [cx - 3, 3], [cx - 2, 4], [cx + 1, 3], [cx + 2, 3], [cx - 1, 5], [cx, 5]]) over(img, x, y, BK[1]);
-  for (let y = 4; y < 13; y++) over(img, cx - 1 + (y > 9 ? 1 : 0), y, y > 10 ? BK[2] : BK[1]);
+const linkSnuffer = () => mk(20, 26, (img) => { const cx = 13;
+  block(img, 1, 3, 3, 18, I, 1, { hi: 1 }); bolt(img, 1, 5, I, 2); bolt(img, 1, 17, I, 2);
+  // the bracket: an arm to the cone's side with a gilt collar, a C-scroll brace under it curling against the plate
+  bar(img, 4, 8, 6, 2, 2); img.px(6, 8, G[2]); img.px(6, 9, G[1]);
+  tube(img, [[cx - 1, 16], [9, 17], [6.5, 17.5], ...spiral(6.2, 15.2, 2.3, Math.PI / 2, 0.85, 1, 0.35).slice(1)], { R: I, b: 2, w0: 2, w1: 1 });
+  // the cone: squat and straight-sided, mouth up, black iron with a rolled lip and a gilt band under it
+  turned(img, cx, [[2, 6], [3, 5.8], [16, 1.4], [17, 1]], I, 2);
+  for (let x = cx - 6; x < cx + 6; x++) { img.px(x, 1, I[x >= cx + 2 ? 3 : x < cx - 3 ? 1 : 2]); img.px(x, 3, G[x >= cx + 2 ? 2 : 1]); }
+  ball(img, cx - 0.5, 18.5, 1.6, G, 1);
+  // the soot at the mouth and the pitch run down the cone
+  for (const [x, y] of [[cx - 4, 2], [cx - 3, 2], [cx - 2, 4], [cx + 1, 2], [cx + 2, 2], [cx - 1, 5], [cx, 5]]) over(img, x, y, BK[1]);
+  for (let y = 4; y < 12; y++) over(img, cx - 1 + (y > 8 ? 1 : 0), y, y > 9 ? BK[2] : BK[1]);
   return []; });
 
 // ------------------------------------------------------------ sw_lit_window
@@ -180,6 +181,6 @@ export const ITEMS = [
   lift(item('sw_bust_console', 'An ancestor\'s bust in grey stone on a gilt console bracket: a full-bottomed periwig in tight curls, a heavy face with blank eyes and a chipped nose, a lace jabot, a cloak knotted on one shoulder; moss on a shoulder', 'wall', bustConsole), 50),
   lift(item('sw_dolphin_spout', 'A garden wall fountain: a lead dolphin head down, its scaled body arching into a curled tail, gilt left on its fins, a thin thread of water falling from its mouth into a stone scallop basin on a corbel; weed where it overflows', 'wall', dolphinSpout), 16),
   lift(item('sw_fire_mark', 'A fire-insurance mark nailed high on a house: a cast-lead oval, its rim gilt and worn to the lead, a raised gilt sun in splendour on black, the policy figures below worn past reading, rust weeping from a nail', 'wall', fireMark), 84),
-  lift(item('sw_link_snuffer', 'A link extinguisher by a mansion door: a wrought-iron trumpet, mouth up, on a scrolled bracket with a gilt collar and band, where link-boys snuffed their torches; sooted at the mouth, pitch run down its throat', 'wall', linkSnuffer), 48),
+  lift(item('sw_link_snuffer', 'A link extinguisher by a mansion door: a squat straight wrought-iron cone, mouth up, on a scrolled bracket with a gilt collar and band, where link-boys snuffed their torches; sooted at the mouth, pitch run down its throat', 'wall', linkSnuffer), 48),
   lift(item('sw_lit_window', 'A mansion sash window with lamplight behind it: an eared stucco architrave with a gilt fillet, keystone and cornice; six-over-six sashes, dim warm panes, a plum curtain half drawn, a gilt-collared iron guard; sill and apron', 'wall', litWindow), 34),
 ];

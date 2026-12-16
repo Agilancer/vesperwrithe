@@ -2,7 +2,7 @@
 // ROSTER
 //  A (held)   mrp_loggia_balcony    the loggia's balustrade: a pale coping on turned balusters (open between), a bottom rail on corbels
 //             mrp_corbel_gallery    a tower's gallery slab on a corbel table: a three-course corbel under every tile, a rune in each
-//             mrp_wardstone_lintel  a deep ward-stone lintel with runes cut along it, bridging two bearing stones built into the wall
+//             mrp_wardstone_lintel  a deep ward-stone lintel with runes cut along it, its ends on stepped corbels from the wall
 //             mrp_ablaq_string      an ablaq string course: a pale coping over joggled pale and dark blocks, on ablaq corbels
 //             mrp_crystal_ledge     a crystal mass cleaved flat on top, its prisms packed upright, grown out of a lump of rock
 //             mrp_glyph_console     a shelf on frontal consoles, each with a column of cut glyphs and a scroll at its foot
@@ -11,7 +11,7 @@
 //             mrp_bay_roof          a college window bay's roof: lead flat with its rolls, a cornice of blocks, a glyph frieze, corbels
 //             mrp_buttress_offset   a corbelled buttress offset: a slate-hung cap over courses stepping in to a blunt corbel
 //             mrp_reading_balcony   an oak reading balcony: boarded floor, a brass rail on the fascia, wrought scroll brackets
-//             mrp_hover_stone_a     a thick dressed ward-stone held over a violet ward-ring seen edge-on, runes riding the ring
+//             mrp_hover_stone_a     a thick dressed ward-stone on one continuous violet ward-ring seen edge-on, touching its underside
 //             mrp_hover_stone_b     a thin slab over a deep square keel, girt by a violet ring that passes round the keel, a rune alight
 //  C (chains) mrp_chain_bell_gallery an oak walk on an iron frame, small ward-bells hung along its bar
 //             mrp_chain_orb_gantry  an iron lattice gantry, a ward-orb lamp hung at its middle
@@ -24,16 +24,16 @@ import { mk, fillR, rc, gl, idx, P, h3, legRole, top, bevel, bolt, nail, eyes, r
 export const ITEMS = [];
 const cylB = (i, w) => { const u = (i + 0.5) / w; return u < 0.22 ? -1 : u < 0.45 ? -0.3 : u < 0.75 ? 0.3 : 0.9; };
 
-// 1. the loggia's balustrade top: a pale coping (the walking line) with a small bed mould, two turned balusters to the tile with open
-// air between them, a bottom rail they stand on, and under the ends and the middle a two-course corbel from the wall (a lone tile
-// rests flat on its rail)
-ITEMS.push(mk('mrp_loggia_balcony', 'Loggia balustrade: coping on turned balusters, rail on corbels', 31, OL, (img, n, W, T) => {
+// 1. the loggia's balustrade top: a pale coping (the walking line) with a small bed mould, two turned balusters to the tile (a cap
+// block, a neck, a vase swelling low, a ring and a square plinth) with open air between them, a bottom rail they stand on, and under
+// the ends and the middle (and under a lone tile) a three-course corbel from the wall, seated right under the rail, flat below
+ITEMS.push(mk('mrp_loggia_balcony', 'Loggia balustrade: coping on turned balusters, rail on corbels', 37, OL, (img, n, W, T) => {
   const y = top(img, W, MB, [3.8, 3.4, 3], { sheen: 6 });
   fillR(img, 0, W, y, [2.8, 1.6], MB);
-  const PROF = [5, 3, 2, 3, 4, 5, 5, 5, 5, 4, 3, 2, 3, 5, 5];
-  for (let x0 = 0; x0 < W; x0 += 16) for (const cx of [x0 + 4, x0 + 12]) PROF.forEach((w, j) => { const xs = Math.round(cx - w / 2); for (let i = 0; i < w; i++) P(img, xs + i, y + 2 + j, MB, 2.8 + cylB(i, w) + (j === 0 || j === 13 ? 0.4 : 0) - (j === 14 ? 0.6 : 0)); });
+  const PROF = [6, 4, 2, 2, 3, 3, 4, 5, 6, 6, 5, 3, 4, 6, 6], RING = new Set([0, 1, 12, 13]);
+  for (let x0 = 0; x0 < W; x0 += 16) for (const cx of [x0 + 4, x0 + 12]) PROF.forEach((w, j) => { const xs = cx - w / 2; for (let i = 0; i < w; i++) P(img, xs + i, y + 2 + j, MB, 2.8 + cylB(i, w) + (RING.has(j) ? 0.4 : 0) - (j === 14 || j === 1 ? 0.6 : 0)); });
   const ry = y + 2 + PROF.length; fillR(img, 0, W, ry, [3.8, 2.8, 2.6, 1.4], MB);
-  T((x0, role) => { if (!legRole(role) || role === 's') return; corbel(img, x0 + 8, ry + 4, [12, 8], 2, PL, 3); });
+  T((x0, role) => { if (!legRole(role)) return; corbel(img, x0 + 8, ry + 4, role === 's' ? [14, 11, 8] : [12, 9, 6], 3, PL, 3); });
 }));
 
 // 2. a tower's corbelled gallery: a ward-stone slab with a hollow-chamfered edge under it, and a corbel table: under every tile a
@@ -48,16 +48,13 @@ ITEMS.push(mk('mrp_corbel_gallery', 'Tower gallery on a corbel table, a rune on 
     rune(img, x0 + 7, y + 6, t * 3 + 1, PL, 2.9, { dead: (t % 4) === 2, glow: 2 }); });
 }));
 
-// 3. a ward-stone lintel bridging two bearing stones: a deep lintel with a rune cut every tile along its face (some dead, the ward gone
-// out of them), its ends on square bearing stones built into the wall, each with its own glyph and a chamfered outer foot; a small
-// console under the middle of a long run
-ITEMS.push(mk('mrp_wardstone_lintel', 'Ward-stone lintel on two bearing stones, runes along it', 31, OL, (img, n, W, T) => {
+// 3. a ward-stone lintel on stepped corbels: a deep lintel with a rune cut every tile along its face (some dead, the ward gone out of
+// them), its ends (and a lone tile) carried on three-course corbels built out of the wall, each course stepping in, flat below; a
+// small two-course corbel under the middle of a long run
+ITEMS.push(mk('mrp_wardstone_lintel', 'Ward-stone lintel on stepped corbels, runes along it', 31, OL, (img, n, W, T) => {
   const y = top(img, W, PL, [4.2, 3.6, 3.2, 3, 3, 2.9, 2.8, 2.6, 2.2]);
   T((x0, role, t) => { rune(img, x0 + 7, 5, t * 5 + 2, PL, 3, { dead: (t % 3) === 1 });
-    if (role === 'w' || role === 'e' || role === 's') { const bx = role === 'e' ? x0 + 2 : role === 'w' ? x0 + 1 : x0 + 2, bw = 13;
-      for (let j = 0; j < 16; j++) { const cut = j > 11 ? j - 11 : 0; for (let i = 0; i < bw; i++) { const outer = role === 'w' ? i < cut : role === 'e' ? i >= bw - cut : false; if (outer) continue;
-        let tt = 2.7; if (j === 0) tt = 3.6; else if (j === 15) tt = 1.4; if (i === bw - 1 || (role === 'e' && i === bw - 1 - cut)) tt += 0.7; else if (i === 0 || (role === 'w' && i === cut)) tt -= 0.9; P(img, bx + i, y + j, PL, tt); } }
-      rune(img, bx + 5, y + 5, t * 2 + 6, PL, 2.7, { dead: role === 'e' }); }
+    if (role === 'w' || role === 'e' || role === 's') corbel(img, x0 + 8, y, role === 's' ? [14, 12, 9] : [13, 10, 7], 5, PL, 2.9);
     else if (role === 'c') corbel(img, x0 + 8, y, [8, 6], 3, PL, 2.9); });
 }));
 
