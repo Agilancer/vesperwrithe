@@ -12,11 +12,15 @@ This is the run described in `docs/briefs/area-art-run.md`. For each library:
   - `boneyards`, `magesrise` and `dukesrow` (Tier M, 170 pieces each).
 - Each of them has `docs/<AREA>_ART.md`, `docs/<AREA>_CATALOG.md` and a row in `docs/briefs/art-signatures.md`.
 
+## Baked before review was complete (wrapped up early at the owner's request)
+- `ossuary` (Tier M, 170): round 1 of the critics ran and every FIX NOW item was made. Round 2 was stopped before it reported.
+- `conservatory` (Tier M, 170): built and passing every check, but its critics' round 1 was stopped before it reported.
+- Both have `docs/<AREA>_ART.md`, a catalog and a signatures row. Their review is the first thing to finish when the run resumes:
+  render `review/<area>-r2` (or `-r1`) and run the critics as in `area-art-run.md`, then rebake.
+
 ## Phase 3, the castle wings
 Briefs and skeletons are in place for every wing (`docs/briefs/art-<area>.md`, `tools/art/<area>/`).
-- **In progress:**
-  - `ossuary` (code `os`) is being built.
-  - `conservatory` (code `cv`) is being built.
+- **Baked, review to finish:** `ossuary` (code `os`) and `conservatory` (code `cv`), as above.
 - **Not started:**
   - Tier M: `menagerie`, `mirrors`, `foundry`, `observatory`, `ramparts`.
   - Tier L (190 pieces): `clock`, `spire`.
