@@ -3,6 +3,7 @@
 // icicles, the astronomer who called them, and the small cold things that came with them.
 import { Pen, E, ENV, HERO, INK, WHITE, biped, quad, ikp, chain, wing, fr, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
   add, sub, vlerp, len, unit, perp, ray, loc, bez, down, bipedDeath, mid, band, lerp, clamp, bayer, S, Cc } from './_elements.mjs';
+import { bakePlatedAs, unplated } from './_plated.mjs';
 
 const RC = E.rimecloth, SN = E.snow, CR = E.crys, ST = E.star, WO = E.wolf, AU = E.aurora, MO = E.moth, AS = E.astro, GOLD = E.gold, WOOD = ENV.wood;
 const arcLen = (pts) => { let t = 0; for (let j = 0; j + 1 < pts.length; j++) t += len(sub(pts[j + 1], pts[j])); return t; };
@@ -433,4 +434,6 @@ export const KINDS = {
   },
 };
 
-export function bake() { const { atlas, meta } = bakeFamily(KINDS); return { atlas, meta }; }
+// kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
+export const PLATE = {};
+export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('fr', PLATE, atlas, meta); return { atlas, meta }; }

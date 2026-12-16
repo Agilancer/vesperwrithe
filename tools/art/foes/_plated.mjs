@@ -20,3 +20,16 @@ export function bakePlated(prefix, PLATE, atlas, meta) {
     meta.kinds[id] = clips;
   }
 }
+
+// A family that keeps its clips in its own form (the elements' frost, deep and demons: `hit` as a frame or a list of
+// frames, one `box`, `at` the points a missile or a splash leaves from): a plate-rig kind's clip gives that form itself,
+// `meta: { ... }` beside its frames, and it is copied as it stands; the garrison's own fields (hit, ev, pt, adv, speed)
+// are dropped, so the clip carries only its frames, their durations, whether it loops, and what `meta` says.
+export function bakePlatedAs(prefix, PLATE, atlas, meta) {
+  if (!Object.keys(PLATE).length) return;
+  const r = bakeFamily(prefix, PLATE, atlas);
+  for (const [id, clips] of Object.entries(r.meta.kinds)) {
+    const anims = PLATE[id].anims(), out = (meta.kinds[id] = {});
+    for (const [name, m] of Object.entries(clips)) out[name] = { frames: m.frames, dur: m.dur, loop: m.loop, ...(anims[name].meta || {}) };
+  }
+}
