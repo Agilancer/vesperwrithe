@@ -155,7 +155,7 @@ function kite(L, s, K) {
   const X = s(pts.x), Tp = s(pts.top), Bt = s(pts.bot), Fr = s(pts.fr), Bk = s(pts.bk);
   const side = (q, a, b) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
   const dsp = (q, a, b) => { const u = unit(a, b), d = sub(q, a), t = dot2(d, u); return t < -0.5 || t > len(sub(b, a)) + 0.5 ? 9 : Math.abs(d[0] * -u[1] + d[1] * u[0]); };
-  const eye = s(pts.W([3.5, 3.2 - fo * 2]));
+  const eye = s(pts.W([-4.5, 2.4 - fo * 2])), ec = [Math.floor(eye[0]), Math.floor(eye[1])];
   const torn = (x, y) => tear > 0 && side([x + 0.5, y + 0.5], X, Fr) < 0 && Math.hypot(x + 0.5 - Fr[0], y + 0.5 - Fr[1]) < 3 + tear * 5 && bayer(x, y) < 0.2 + tear * 0.8;
   const inv = (q) => rot(sub([q[0] - s([0, 0])[0], -(q[1] - s([0, 0])[1])], K.c), -(K.th || 0));   // back into the kite's own space
   L.poly(outline, (x, y) => {
@@ -163,8 +163,8 @@ function kite(L, s, K) {
     if (torn(x, y)) return 0;
     // the spars under the cloth: a seam a tone down, the lacing over it
     if (dsp(q, Tp, Bt) < 0.5 || dsp(q, Bk, Fr) < 0.5) return CL[2];
-    // the painted eye on the upper fore panel: an almond of pale ochre round a black pupil, a dark lid over it
-    if (fo < 0.5) { const ex = (q[0] - eye[0]) / 3.8, ey = (q[1] - eye[1]) / 1.8; if (ex * ex + ey * ey < 1) return Math.abs(q[0] - eye[0] - 0.5) < 1 && Math.abs(q[1] - eye[1]) < 1 ? KI[0] : CR[3]; if (ex * ex + ey * ey < 1.8 && q[1] < eye[1]) return CL[1]; }
+    // the painted device on the upper rear panel: a small roundel, a pale ring round a black heart
+    if (fo < 0.5) { const dx = x - ec[0], dy = y - ec[1]; if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) return !dx && !dy ? KI[0] : dx && dy ? CL[5] : CR[3]; }
     // one sheet of cloth in the light: brightest along the upper fore edge, falling away to the trailing foot; a fold
     // of shadow runs back over it with the wind, deeper on the leeward half
     const l = inv(q); let v = 3.5 + l[1] * 0.09 + l[0] * 0.04 - fo * 0.7;
@@ -297,7 +297,7 @@ function anims() {
   const d1 = pose({ kc: [-1, 45], th: -16, ph: 0.6, tear: 1, fold: 0.55, tailRise: 1, hip: [0, 16], lean: 4, curl: 2, an: [170, 10], hn: 'open', fn: [5, 6, 50], ff: [0, 7, 45], ht: -10, helm: 'gasp' });
   const d2 = pose({ kc: [-3, 42], th: -26, ph: 0.9, tear: 1, fold: 0.95, tailRise: 1.6, hip: [0, 14], lean: -20, curl: -6, an: [190, 20], hn: 'open', fn: [8, 9, 20], ff: [4, 6, 10], ht: -10, helm: 'gasp', scarfUp: 1.5 });
   const d3 = P({ kite: { c: [-12, 34], th: -50, ph: 0.2, fold: 1, tear: 1, tailRise: 1.4 }, ring: [-6, 24], letGo: 1, hip: [0, 11], lean: -64, curl: -10, an: [160, 30], af: [-150, 30], hn: 'open', hf: 'open', fn: [9, 13, 0], ff: [6, 10, -10], ht: -6, helm: 'gasp', pots: 0, scarfUp: 2, spill: 1 });
-  const heap = { hip: [-1, 4], lean: -84, curl: -6, an: [150, 40], af: [-120, 50], hn: 'open', hf: 'open', fn: [9, 6, -20], ff: [5, 3, -30], ht: 0, helm: 'side', hx: -2, pots: 0, noBag: 1, ph: 0.5 };
+  const heap = { hip: [-1, 4], lean: -84, curl: -6, an: [95, 30], af: [-120, 50], hn: 'open', hf: 'open', fn: [9, 6, -20], ff: [5, 3, -30], ht: 0, helm: 'side', hx: -2, pots: 0, noBag: 1, ph: 0.5 };
   const d4 = P({ kite: { c: [-14, 36], th: -70, ph: 0.6, fold: 1, tear: 1, tailRise: 2 }, ring: [-8, 26], letGo: 1, hip: [0, 10], lean: -96, curl: -12, an: [150, 50], af: [-130, 40], hn: 'open', hf: 'open', fn: [11, 10, -20], ff: [8, 6, -34], ht: -4, helm: 'gasp', pots: 0, scarfUp: 3, spill: 1 });
   const d5 = P({ ...heap, wreck: [-4, 20] });
   const death = { loop: false, frames: [f(5, d0), f(6, d1), f(6, d2), f(6, d3), f(6, d4), f(6, d5, { o: { dissolve: 0.2 } })] };

@@ -139,8 +139,10 @@ function wing(L, T, root, th, ch, far, o = {}) {
   let band = null;
   if (o.bands) {
     const tips = W.pri.map((F) => add(F.b, F.fd, F.l)), ax = unit(W.root, [tips.reduce((t, q) => t + q[0], 0) / tips.length, tips.reduce((t, q) => t + q[1], 0) / tips.length]);
-    const sMax = Math.max(...tips.map((q) => dot2(sub(q, W.root), ax))), s0 = sMax * 0.36, s1 = sMax * 0.86, n = o.bands;
-    band = (x, y) => { const sv = dot2(sub([x + 0.5, y + 0.5], W.root), ax); for (let i = 0; i < n; i++) { const c = s0 + ((s1 - s0) * i) / (n - 1); if (sv >= c && sv < c + 2) return true; } return false; };
+    const sMax = Math.max(...tips.map((q) => dot2(sub(q, W.root), ax))), s0 = sMax * 0.52, s1 = sMax * 0.92, n = o.bands;
+    // staggered (gaps of 3, 2 and 4) and thinning toward the tip, so they read as barring and not as hoops on a log
+    const st = [[0, 2], [5, 2], [9, 1], [14, 1]].slice(0, n), sc = (s1 - s0) / 14;
+    band = (x, y) => { const sv = dot2(sub([x + 0.5, y + 0.5], W.root), ax); for (const [c0, bw] of st) { const c = s0 + c0 * Math.min(1, sc); if (sv >= c && sv < c + bw) return true; } return false; };
   }
   [...W.pri].reverse().forEach((F, i) => feather(L, { ...F, ph: i * 0.9 + 0.6 }, far, band));
   W.sec.forEach((F, i) => feather(L, { ...F, sec: 1, ph: i * 1.3 }, far, band));

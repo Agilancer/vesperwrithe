@@ -218,14 +218,14 @@ function quiver(L, T, g, p) {
 function cloak(L, T, g, p) {
   if (p.noCloak) return;
   const sw = clamp(p.cl || 0, -5, 6), top = g.at(R.B.T + 0.1, -3.6), hip = g.at(1, -4.6);
-  const up = ((p.clUp || 0) * Math.PI) / 180, ln = p.cll ?? 16, dv = [-Math.sin(up), Math.cos(up)];
-  const bot = add(add(hip, dv, ln * 0.62), [-(1 + sw * 0.7) * Math.cos(up), 0]), m = add(add(top, sub(hip, top), 0.55), [-0.6 - sw * 0.25, 0]);
+  const up = ((p.clUp || 0) * Math.PI) / 180, ln = p.cll ?? 20, dv = [-Math.sin(up), Math.cos(up)];
+  const bot = add(add(hip, dv, ln * 0.62), [-(0.6 + sw * 0.4) * Math.cos(up), 0]), m = add(add(top, sub(hip, top), 0.55), [-0.6 - sw * 0.25, 0]);
   const pts = [T(add(top, [0.4, 0])), T(m), T(hip), T(bot)];
   const tot = len(sub(pts[1], pts[0])) + len(sub(pts[2], pts[1])) + len(sub(pts[3], pts[2]));
-  ribbon(L, pts, [4.6, 7.4, 8.4, 9.4], (s, uu) => {
+  ribbon(L, pts, [4.6, 7.2, 7.6, 6.2], (s, uu) => {
     if (uu > tot - 1.1) return FU[s > 0.2 ? 3 : 2];                                           // the hem, trimmed in fur
     if (s > 0.56) return LIN;                                                                 // the lining, at the turned-in edge
-    if (uu < 2.6) return CL[3];                                                               // its top over the shoulder, lit
+    if (uu < 2.6 || s < -0.7) return CL[3];                                                   // its top over the shoulder and its back edge, lit
     if (Math.abs(s - 0.1) < 0.1 && uu > 4.5) return CL[0];                                    // a fold
     return CL[s > 0.25 ? 1 : 2];
   }, { flat: true });
@@ -267,10 +267,10 @@ function flight(L, T, [x0, x1, h]) {
 const STR = PH.bone[2];
 const R = plateRig({
   M: JK, k: 0.82, wide: 0.82, chest: 1, pauldron: 0, neck: 0.3, shN: -1.4, shF: 1.8, rim: 4,
-  B: { T: 14.5, UA: 7.6, FA: 7, TH: 12.5, SH: 11, ANK: 2.4 },
+  B: { T: 14.5, UA: 7.6, FA: 7, TH: 12.5, SH: 11, ANK: 3.4 },
   helm: { ...HEAD, pal: HEADPAL },
   prof, arm, leg, hand, torso,
-  stand: { hip: [0, 25.3], lean: 2, curl: 1, anT: [-0.5, 25.5], afT: [8, 26], hn: 'fist', hf: 'fist', fn: [5, 0, 0], ff: [-5, 0, 0], ba: 12, bd: 0, nk: 0, ar: 0 },
+  stand: { hip: [0, 26.3], lean: 2, curl: 1, anT: [-0.5, 26.5], afT: [8, 27], hn: 'fist', hf: 'fist', fn: [5, 0, 0], ff: [-5, 0, 0], ba: 12, bd: 0, nk: 0, ar: 0 },
   springs: { sk: ['hip', 0.09, 0.22, 1.3, 0.5], cl: ['neck', 0.07, 0.2, 1.4, 0.4] },
   // the jerkin's skirts over the thighs, quilted, a beat behind the hips
   skirt: (L, { T, g, p }) => {
@@ -283,13 +283,13 @@ const R = plateRig({
     }, { flat: true });
   },
   skirtSep: JK[0],
-  back: (L, ctx) => { cloak(L, ctx.T, ctx.g, ctx.p); quiver(L, ctx.T, ctx.g, ctx.p); if (ctx.p.upArrow) drawUp(L, ctx); if (ctx.p.bowLie) drawBow(L, lieGeo(ctx)); },
+  back: (L, ctx) => { cloak(L, ctx.T, ctx.g, ctx.p); quiver(L, ctx.T, ctx.g, ctx.p); if (ctx.p.upArrow) drawUp(L, ctx); },
   backSep: LIN,
   over: (L, ctx) => { const { T, g, p } = ctx; if (p.bowAt) { bowLoose(L, ctx); return; } if (p.ba === undefined || p.noBow) return; const B = held(ctx); drawBow(L, B); if (B.nk && p.ar) arrow(L, B.nk, snapU(unit(B.nk, B.rest))); hand(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), 'fist', true); },
   overSep: HN[0],
   crest: (L, ctx) => { if (!ctx.p.drape) liripipe(L, ctx); },
   crestSep: LIN,
-  front: (L, ctx) => { if (ctx.p.drape) { drape(L, ctx); liripipe(L, ctx); } },
+  front: (L, ctx) => { if (ctx.p.drape) { drape(L, ctx); liripipe(L, ctx); } if (ctx.p.bowLie) drawBow(L, lieGeo(ctx)); },
   // the string, after the ink: one pixel, never outlined; it passes behind his face. The arrow's flight on the loose
   glow: (L, ctx) => {
     const { p, F, T } = ctx; if (p.fly) flight(L, T, p.fly);
@@ -334,9 +334,10 @@ function stringOf(L, B, ctx, under) {
 const looseGeo = ({ T, p }) => { const [x, h, a, d = 0] = p.bowAt; return bowGeo(T([x, -h]), a, d); };
 function bowLoose(L, ctx) { drawBow(L, looseGeo(ctx)); }
 // the bow where it came to rest on the floor, lying on its back and seen a little end-on: the grip low on the boards,
-// the limbs rising from it, the tips curling back down, the string a straight chord across them
+// the limbs rising from it, the tips curling back down, the string a straight chord across them; tipped (p.bowLie[2],
+// deg) so its near limb lies up on his hood
 const LIE = { lh: 9, th: 1.7, rcv: 2.9 };
-const lieGeo = ({ T, p }) => { const B = bowGeo(T([p.bowLie[0], -p.bowLie[1]]), 90, 0, LIE); B.w0 = 2.2; return B; };
+const lieGeo = ({ T, p }) => { const B = bowGeo(T([p.bowLie[0], -p.bowLie[1]]), p.bowLie[2] ?? 90, 0, LIE); B.w0 = 2.2; return B; };
 
 R.HELMS.down = DOWN; R.HELMS.bowed = BOWED; R.HELMS.bowedBack = shear(BOWED, -0.3);
 
@@ -348,17 +349,17 @@ function anims() {
   // a pixel and settling, the cloak stirring after them
   const idle = { loop: true, meta: {}, frames: [
     f(16, P({})),
-    f(14, P({ hy: -1, anT: [-0.5, 26], afT: [8, 26.5] })),
-    f(16, P({ hy: -1, anT: [-0.5, 26.2], afT: [8, 26.6], curl: 1.6 })),
-    f(14, P({ anT: [-0.5, 25.8], afT: [8, 26.3] })),
+    f(14, P({ hy: -1, anT: [-0.5, 27], afT: [8, 27.5] })),
+    f(16, P({ hy: -1, anT: [-0.5, 27.2], afT: [8, 27.6], curl: 1.6 })),
+    f(14, P({ anT: [-0.5, 26.8], afT: [8, 27.3] })),
   ] };
   // walk: the bow carried low, each foot planted five frames of eight; the hands ride the step, the cloak and the
   // quiver a beat behind
   const W = { adv: 2.25, x0: 5, n: 8, pl: 5, lift: [2.6, 4.2, 2.2] }, plant = planter(W);
   const bob = [0, -1, 0, 1, 0, -1, 0, 1], roll = [0.3, 0.4, 0.2, -0.1, -0.3, -0.4, -0.2, 0.1];
   const move = { loop: true, meta: { speed: 0.375 }, frames: Array.from({ length: 8 }, (_, i) => f(6, P({
-    hip: [0, 25.3 + bob[i]], lean: 4 + roll[i] * 2, tw: roll[i], fn: plant(i), ff: plant(i + 4),
-    anT: [-0.5 - roll[i] * 2, 25.5 + bob[(i + 7) % 8]], afT: [8 + roll[i], 26 + bob[(i + 7) % 8]], ba: 14 + roll[i] * 4,
+    hip: [0, 26.3 + bob[i]], lean: 4 + roll[i] * 2, tw: roll[i], fn: plant(i), ff: plant(i + 4),
+    anT: [-0.5 - roll[i] * 2, 26.5 + bob[(i + 7) % 8]], afT: [8 + roll[i], 27 + bob[(i + 7) % 8]], ba: 14 + roll[i] * 4,
   }), { adv: 2.25 })) };
 
   // the shot. He sinks into a braced stance, knees bent, and nocks, the bow brought up before him and an arrow laid to
@@ -377,8 +378,8 @@ function anims() {
 
   // hurt: struck, rocked back on his heels, the head snapped back, the bow jolted up; then he settles back to the ready
   const hurt = { loop: false, meta: {}, frames: [
-    f(3, P({ hip: [-1.5, 25.3], lean: -8, curl: -5, ht: -10, afT: [10, 30.5], ba: 10, anT: [2.5, 32], fn: [5, 1.5, -14] })),
-    f(8, P({ hip: [-1, 25.3], lean: -2, curl: -1, ht: -3, afT: [9, 28], ba: 22, anT: [0.5, 29] })),
+    f(3, P({ hip: [-1.5, 26.3], lean: -8, curl: -5, ht: -10, afT: [10, 31.5], ba: 10, anT: [2.5, 33], fn: [5, 1.5, -14] })),
+    f(8, P({ hip: [-1, 26.3], lean: -2, curl: -1, ht: -3, afT: [9, 29], ba: 22, anT: [0.5, 30] })),
   ] };
 
   // death: the blow jolts him upright, the bow flung up in his far hand; he folds over the wound and stumbles a step
@@ -386,13 +387,13 @@ function anims() {
   // going out, the cloak flying up off his back; he lies face down full length, one hand out toward the bow on the
   // floor ahead, the cloak settled over him from the shoulders to the knees like a drift, his boots soles-up behind
   const free = { nk: 0, ar: 0, hn: 'open' };
-  const lie = { ...free, noBow: 1, hf: 'open', helm: 'down', hip: [12, 3.5], lean: 92, curl: 2, ht: 0, anT: [38, 1.2], afT: [18, 1.2], fn: [-6, 3.2, 110], ff: [-11.5, 0.6, 110], skDir: [-0.3, 1], skl: 6,
-    noCloak: 1, noQuiver: 1, bowLie: [49, 1.4], drape: [0, 25] };
+  const lie = { ...free, noBow: 1, hf: 'open', helm: 'down', hip: [12, 3.5], lean: 92, curl: 2, ht: 0, anT: [39.5, 1.5], afT: [18, 1.2], fn: [-6, 2.2, 110], ff: [-11.5, -0.4, 110], skDir: [-0.3, 1], skl: 6,
+    noCloak: 1, noQuiver: 1, bowLie: [47.5, 1.0, 101], drape: [0, 25] };
   const rest = P(lie);
   const death = { loop: false, meta: {}, frames: [
-    f(5, P({ ...free, hip: [-1, 25.3], lean: -6, curl: -4, ht: -12, afT: [13, 33], ba: -20, anT: [3, 32], fn: [5, 0, 0], ff: [-6, 1.5, 12], clUp: 25 })),
-    f(7, P({ ...free, noBow: 1, bowAt: [21, 16, 55, 0], helm: 'bowed', hip: [3, 24], lean: 24, curl: 12, ht: 10, anT: [6, 24.5], afT: [14, 22.5], fn: [7, 0, 0], ff: [-5, 2.5, 30], clUp: 10 })),
-    f(6, P({ ...free, noBow: 1, bowAt: [35, 8, 72, 0.2], helm: 'down', hip: [7, 20.5], lean: 62, curl: 4, ht: 4, anT: [30, 12], afT: [27, 9.5], fn: [-6, 0, 60], ff: [-9, 6, 80], clUp: 80, cll: 14 })),
+    f(5, P({ ...free, hip: [-1, 26.3], lean: -6, curl: -4, ht: -12, afT: [13, 34], ba: -20, anT: [3, 33], fn: [5, 0, 0], ff: [-6, 1.5, 12], clUp: 25 })),
+    f(7, P({ ...free, noBow: 1, bowAt: [21, 17, 55, 0], helm: 'bowed', hip: [3, 25], lean: 24, curl: 12, ht: 10, anT: [6, 25.5], afT: [14, 23.5], fn: [7, 0, 0], ff: [-5, 2.5, 30], clUp: 10 })),
+    f(6, P({ ...free, noBow: 1, bowAt: [35, 8, 72, 0.2], helm: 'down', hip: [7, 21.5], lean: 62, curl: 4, ht: 4, anT: [30, 12.5], afT: [27, 10], fn: [-6, 0, 60], ff: [-9, 6, 80], clUp: 80, cll: 14 })),
     f(30, rest),
     ...[0.3, 0.55, 0.8].map((d) => f(5, rest, { o: { dissolve: d } })),
   ] };
