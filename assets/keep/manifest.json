@@ -1791,6 +1791,363 @@
      114
     ],
     "strakers": 1.78
+   },
+   "lg_buffet_of_state": {
+    "title": "Buffet of state with the household's plate",
+    "w": 147,
+    "h": 134,
+    "at": "floor",
+    "anchor": [
+     73,
+     134
+    ],
+    "strakers": 2.09
+   },
+   "lg_armorial_overmantel": {
+    "title": "Carved overmantel with the achievement of arms",
+    "w": 136,
+    "h": 112,
+    "at": "wall",
+    "anchor": [
+     68,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "lg_minstrels_dais": {
+    "title": "Minstrels' dais with a positive organ and a harp",
+    "w": 152,
+    "h": 98,
+    "at": "floor",
+    "anchor": [
+     76,
+     98
+    ],
+    "strakers": 1.53
+   },
+   "lg_tapestry_loom": {
+    "title": "Upright tapestry loom with a half-woven hunt",
+    "w": 124,
+    "h": 102,
+    "at": "floor",
+    "anchor": [
+     62,
+     102
+    ],
+    "strakers": 1.59
+   },
+   "lg_lords_harness": {
+    "title": "The lord's harness on its stand, his helm on a hound-carved chest",
+    "w": 112,
+    "h": 73,
+    "at": "floor",
+    "anchor": [
+     56,
+     73
+    ],
+    "strakers": 1.14
+   }
+  },
+  "extras": {
+   "ex_limewash_patch": {
+    "title": "A limewashed patch over a repaired course of the hall stone",
+    "w": 41,
+    "h": 19,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_wine_stain": {
+    "title": "Wine spilt across the flags",
+    "w": 38,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "ex_sconce_scorch": {
+    "title": "Scorch above a sconce",
+    "w": 20,
+    "h": 34,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_portrait_ghost": {
+    "title": "Where a portrait hung",
+    "w": 34,
+    "h": 42,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     17,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "ex_cracked_tile": {
+    "title": "Heraldic tiles set in the wall, one cracked",
+    "w": 34,
+    "h": 18,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     17,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_smoke_licks": {
+    "title": "Smoke-licks over an opening",
+    "w": 44,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     22,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "ex_hound_scratches": {
+    "title": "A hound-scratched door foot",
+    "w": 19,
+    "h": 34,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     9,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_tapestry_dust": {
+    "title": "Dust under a tapestry",
+    "w": 40,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_water_stain": {
+    "title": "A leak's tide stain",
+    "w": 24,
+    "h": 44,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "ex_runner_end": {
+    "title": "The worn end of a runner",
+    "w": 48,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     24,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "ex_door_frame_oak": {
+    "title": "Carved oak door frame: moulded jambs, hound consoles, the bell boss in the frieze; opening 42 x 72",
+    "w": 66,
+    "h": 94,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     33,
+     94
+    ],
+    "strakers": 1.47
+   },
+   "ex_linenfold_end": {
+    "title": "The end of a linenfold dado, returned on a carved post",
+    "w": 55,
+    "h": 40,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     27,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "ex_egg_dart_cornice": {
+    "title": "Oak cornice with an egg-and-dart, gilt darts and a bead-and-reel",
+    "w": 96,
+    "h": 12,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     48,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "ex_picture_rail": {
+    "title": "Gilt picture rail, two brass hooks, a cut cord and its tassel",
+    "w": 96,
+    "h": 18,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     48,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_heraldic_corbel": {
+    "title": "Heraldic corbel: a hound's mask over the house shield",
+    "w": 22,
+    "h": 30,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "ex_hound_newel": {
+    "title": "Oak newel post with a seated hound for its finial",
+    "w": 17,
+    "h": 58,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     8,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "ex_pier_banner": {
+    "title": "Clustered stone pier, an oxblood band round it and its banner with the bell",
+    "w": 32,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_oak_post_antlers": {
+    "title": "Carved oak post: hounds on its capital, a stag's antlers on its face",
+    "w": 38,
+    "h": 126,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_marble_bell_column": {
+    "title": "Dark marble column with a gilt collar cast as the castle bell",
+    "w": 28,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "ex_hood_springer": {
+    "title": "Fireplace jamb with a carved capital and the hood's corbelled springer over it",
+    "w": 34,
+    "h": 120,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     120
+    ],
+    "strakers": 1.88
+   },
+   "ex_torch_bracket": {
+    "title": "Wrought-iron hall torch bracket with a pitch-wrapped torch",
+    "w": 23,
+    "h": 43,
+    "flames": [
+     [
+      18,
+      1
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "ex_lamp_corona": {
+    "title": "Lamp corona: an iron hoop of seven bronze oil lamps in cups, on a ceiling hook, a gilt bell pendant",
+    "w": 63,
+    "h": 71,
+    "flames": [
+     [
+      9,
+      36
+     ],
+     [
+      36,
+      36
+     ],
+     [
+      53,
+      36
+     ],
+     [
+      1,
+      39
+     ],
+     [
+      16,
+      40
+     ],
+     [
+      46,
+      40
+     ],
+     [
+      61,
+      39
+     ]
+    ],
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     31,
+     71
+    ],
+    "strakers": 1.11
    }
   }
  }

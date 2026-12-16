@@ -1,0 +1,1521 @@
+{
+ "note": "The approach art library; see docs/APPROACH_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_velscour_storm": {
+    "title": "Castle Velscour on its basalt crag against the storm: spire, bell tower and keep, the switchback scratched up the crag, a sea of cloud below",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_basalt_crag": {
+    "title": "The crag face near: basalt colonnade and a fan of curving prisms, the road ledge with its cyclopean parapet and banners, the castle far above",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_switchback_tiers": {
+    "title": "Three level tiers of the switchback on cyclopean walls, ramps and round bastions at the turns, braziers, banners and an empty gibbet",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_relieving_arches": {
+    "title": "A long cyclopean revetment with blind relieving arches round and pointed, drain spouts and stains, the road above with a milestone and banners",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_gate_curtain": {
+    "title": "The gate yard curtain: a line of planted red pavises on the wall-walk, the crossbow gallery behind under spikes, banners and a postern",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_outer_barbican": {
+    "title": "The Castle Gate outer barbican: basalt-banded drum towers on cyclopean bases, the trilithon gate with its flame-horn relief, banners",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_toll_terrace": {
+    "title": "The toll terrace: the black-stone toll house with a lit pane, the bascule toll bar standing open at 35 degrees, a gabled milestone",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_guard_road": {
+    "title": "The guard line: basalt sentry houses with voussoir doors and a lantern, tall banner poles, a brazier, stacked pavises",
+    "w": 512,
+    "h": 184,
+    "flames": []
+   },
+   "par_shrine_terrace": {
+    "title": "Wayside bell-shrines on a terrace: a gabled niche with a bell in its cote, a pillar shrine and a cairn with bells, rags on thorn",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_gully_bridge": {
+    "title": "A cut through the crag: basalt cliffs and a stone arch bridge over a gully, road ledges, banners, a thread of water into mist",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_quarry_bench": {
+    "title": "A quarry bench of the crag: stepped cut faces with plug-and-feather drill rows, split blocks, a sledge and a shear-legs derrick",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_gorge_wall": {
+    "title": "The far gorge wall: lava flows over colonnades, a waterfall in two leaps, a road ledge with a tunnel mouth, the castle on the rim",
+    "w": 512,
+    "h": 232,
+    "flames": []
+   },
+   "par_sil_velscour": {
+    "title": "Castle Velscour looming over the crag top in silhouette: the bell in the open belfry, the spire, lit slits and the red throne window",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_phobos_lights": {
+    "title": "The lights of Phobos far below: rows of roofs in three depths, towers and chimney stacks, mist in the lanes, dim lit panes",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_sil_thorn_ridge": {
+    "title": "A ridge of wind-bent black thorn streaming downwind, a cairn with a bell and an empty gibbet on the crest",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_sil_banner_poles": {
+    "title": "Tall banner poles in a gale: long swallow-tailed streamers in dull blood red cracking out downwind, guy ropes to anchor stones",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_switchbacks": {
+    "title": "The switchbacks above in mist: zigzag walls up a far mountain and a nearer spur, mist banks between, poles and brazier coals at the turns",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_storm_heads": {
+    "title": "Towering storm heads with their anvils at the top, rain shafts under flat bases, hard moonlit bands on the upper right, over a flat sea of cloud (a sky layer)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   }
+  },
+  "surfaces": {
+   "ap_basalt_columns": {
+    "title": "Columnar basalt: faceted prisms, cross joints, segments fallen out",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ap_cyclopean_polygons": {
+    "title": "Cyclopean polygonal masonry: huge many-sided blocks fitted dry",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ap_revetment_arches": {
+    "title": "Herringbone basalt revetment with a relieving arch and weep holes",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ap_quarry_face": {
+    "title": "Quarry face: stepped benches, drill grooves down the split faces, open splits, iron wedges",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ap_spiked_parapet": {
+    "title": "Spiked parapet: an iron spike rail on a saddleback coping over pillowed trapezoid basalt",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "ap_banner_wall": {
+    "title": "Two livery banners, staggered, on the coursed polygonal basalt revetment",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "ap_rusticated_gatestone": {
+    "title": "Black rock-faced gate-stone with drafted margins and the flame horns in relief",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ap_thornbrake": {
+    "title": "Wind-bent black thorn scrub rooted in the crag, the wind from the right",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ap_frost_talus": {
+    "title": "Frost-split rock: tilted slabs, wedges of shadow, rime in the cracks",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ap_pavise_wall": {
+    "title": "Two pavises, staggered, hung on iron pins in the jointed crag of the crossbow gallery",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "ap_road_setts_ribbed": {
+    "title": "Switchback road: a row of 8 px basalt setts, a raised hoof-rib every 32, on grit over a pebble bed",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ap_bedrock_ruts": {
+    "title": "Bedrock road in wandering strata, two ruts worn into its top",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ap_scree_grit": {
+    "title": "Scree: overlapping angular basalt flakes graded fine to coarse, grit in the gaps",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ap_column_heads": {
+    "title": "Causeway of basalt prism heads: lit caps on a dark bed joint, the prisms going down",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ap_burnt_turf": {
+    "title": "Wind-burnt dun turf mat, torn in places, over frost-fissured rock",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ap_gateyard_flags": {
+    "title": "Gate-yard: two courses of long black flags on lime beds over rubble, a rust-red drain grate",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ap_trestle_deck": {
+    "title": "Timber trestle: plank ends, stringer, X-braced bents every 32 on a sill under a cap",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ap_ceil_overhang": {
+    "title": "Basalt overhang: one ragged lip streaked by drips",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "ap_ceil_cut_tunnel": {
+    "title": "Cut tunnel roof: smooth-cut planes dressed in bands of diagonal pick strokes",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ap_ceil_gallery_planks": {
+    "title": "Gallery plank roof from below: one board band, joist ends every 32 on the wall plate",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "ap_ceil_thorn_roots": {
+    "title": "Rock arch soffit: three clumps of black thorn roots, each tapering to one tail",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ap_ceil_niche_lintels": {
+    "title": "Guard-niche roof: black rock-faced lintel slabs 48..64 long, 12..16 deep",
+    "w": 256,
+    "h": 256,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "app_switchback_coping": {
+    "title": "Switchback wall top: coping over polygonal masonry",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_gallery_corbels": {
+    "title": "Crossbow gallery walk on basalt corbels",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_prism_stubs": {
+    "title": "Shelf of basalt column stubs",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_trestle_bridge": {
+    "title": "Timber truss bridge on stone bearings",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_guard_pier": {
+    "title": "Guard-post platform on a corbelled stone pier",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_cyclopean_stepout": {
+    "title": "Cyclopean block step-out",
+    "h": 38,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_milestone_kerb": {
+    "title": "Kerbed wall top with a milestone",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_pavise_deck": {
+    "title": "Gallery deck hung with red and black pavises",
+    "h": 48,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_arch_crown": {
+    "title": "Relieving arch crown with its haunches",
+    "h": 44,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_thorn_rock_ledge": {
+    "title": "Basalt ledge gripped by thorn roots",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "app_chain_bridge_leaf": {
+    "title": "Lifting bridge leaf on chains",
+    "h": 13,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "app_chain_hoist_cage": {
+    "title": "Cliff hoist cage floor in an iron lattice frame",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "app_chain_banner_gallery": {
+    "title": "Hung plank gallery with a red valance on rings",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "app_chain_gibbet_floor": {
+    "title": "Empty gibbet platform with a trap",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "apb_castle_gate": {
+    "title": "The Castle Gate outer barbican as a far landmark: basalt-banded drum towers on cyclopean bases, the trilithon gate, broken curtain stubs, braziers",
+    "w": 418,
+    "h": 280,
+    "flames": [
+     [
+      59,
+      119
+     ],
+     [
+      359,
+      119
+     ]
+    ],
+    "anchor": [
+     209,
+     280
+    ],
+    "strakers": 4.38
+   },
+   "apb_pinnacle_watch": {
+    "title": "A basalt pinnacle of stepped prisms with a black-stone watchtower on its summit: a lit window, a lantern, a streamer in the gale, steps cut up the face",
+    "w": 247,
+    "h": 360,
+    "flames": [
+     [
+      144,
+      78
+     ]
+    ],
+    "anchor": [
+     123,
+     360
+    ],
+    "strakers": 5.63
+   },
+   "apb_bell_shrine": {
+    "title": "The wayside bell-shrine on a stepped cyclopean platform: the gabled niche with its lantern and bell cote, a pillar shrine with a hung bell, rags on thorn",
+    "w": 194,
+    "h": 181,
+    "anchor": [
+     97,
+     181
+    ],
+    "strakers": 2.83
+   },
+   "apb_gibbet_thorn": {
+    "title": "A dead wind-bent thorn with an empty gibbet cage hung on a chain from its long limb, a cairn at its foot",
+    "w": 292,
+    "h": 178,
+    "anchor": [
+     146,
+     178
+    ],
+    "strakers": 2.78
+   },
+   "apb_crossbow_tower": {
+    "title": "A crossbow tower on a cyclopean base: a black gate-stone shaft with embrasures, a timber gallery with planted pavises and the windlass crossbow, a slab roof",
+    "w": 176,
+    "h": 355,
+    "anchor": [
+     88,
+     355
+    ],
+    "strakers": 5.55
+   },
+   "apb_retaining_arches": {
+    "title": "A switchback retaining wall with blind relieving arches, the road above with its parapet, a milestone, a banner pole and a stained drain spout",
+    "w": 420,
+    "h": 236,
+    "anchor": [
+     210,
+     236
+    ],
+    "strakers": 3.69
+   },
+   "apb_toll_house": {
+    "title": "The black-stone toll house on its terrace: the trilithon door, a lit window, the notice board, a bracket lantern, the bascule toll bar standing open",
+    "w": 409,
+    "h": 196,
+    "anchor": [
+     204,
+     196
+    ],
+    "strakers": 3.06
+   },
+   "apb_fallen_head": {
+    "title": "The colossal head of an old lord fallen from the gate, tipped back in the scree with his face to the moon, the flame-horn crown broken",
+    "w": 354,
+    "h": 192,
+    "anchor": [
+     177,
+     192
+    ],
+    "strakers": 3
+   },
+   "apb_banner_pylon": {
+    "title": "The flame-horn banner pylon: two tall banded poles and a crossbar, a long blood-red banner with the great black horns, pennants, guys to anchor stones",
+    "w": 284,
+    "h": 309,
+    "anchor": [
+     142,
+     309
+    ],
+    "strakers": 4.83
+   },
+   "apb_hoist_crane": {
+    "title": "A cliff-edge hoist crane: a great swape on a braced post, a box of stones on its short end, an empty iron cage hung over the drop from its long end",
+    "w": 348,
+    "h": 323,
+    "flames": [
+     [
+      133,
+      97
+     ]
+    ],
+    "anchor": [
+     174,
+     323
+    ],
+    "strakers": 5.05
+   }
+  },
+  "scenery": {
+   "sf_milestone": {
+    "title": "A warm-grey column milestone (35) under a cap moulding on its squared footing, III cut deep in it, a frost spall off the cap",
+    "w": 24,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     12,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_guard_stones": {
+    "title": "A road kerb of basalt prisms laid on their side, a nosed guard stone (20) with an iron hub band, and a squat gable-headed boundary stone on a plinth cut with a deep V",
+    "w": 54,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     27,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_basalt_stumps": {
+    "title": "Four broken six-sided basalt column stumps (33, 25, 21, 14 tall), faceted and cross-jointed, left where the road was cut",
+    "w": 47,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     23,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_fallen_block": {
+    "title": "A pillowed cyclopean block tumbled out of a revetment, punch-dressed, its lewis hole showing, a wedge stone behind it",
+    "w": 49,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     24,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_scree_heap": {
+    "title": "A heap of flat, angular basalt shards at the angle of repose with a broken prism end in it",
+    "w": 60,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     30,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "sf_frost_boulder": {
+    "title": "A basalt boulder split in two by frost, the ice wedge still in the crack and rime along its tops",
+    "w": 42,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     21,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sf_cairn": {
+    "title": "A way-cairn of stacked basalt slabs and grey stones (39) with a stick and a blood-red rag streaming from its top (52)",
+    "w": 28,
+    "h": 53,
+    "at": "floor",
+    "anchor": [
+     14,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sf_prism_trough": {
+    "title": "A six-sided basalt prism laid on two chock stones and hollowed into a horse trough (17): lit rim, mid front facet, dark lower facet; its ends sawn square, the east end open on the dark hollow, dull water leaking over the lip to a puddle",
+    "w": 62,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     31,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sf_polearm_block": {
+    "title": "A squared cyclopean socket block holding three polearms upright with iron wedges: a bill, a glaive (84) and a voulge, blood-red tassels under the heads",
+    "w": 29,
+    "h": 84,
+    "at": "floor",
+    "anchor": [
+     14,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "sf_bolt_heap": {
+    "title": "Spent and snapped crossbow bolts swept into a heap: quarrel heads, parchment and blood-red vanes (bolts 13 long)",
+    "w": 37,
+    "h": 13,
+    "at": "floor",
+    "anchor": [
+     18,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "sf_bolt_chest": {
+    "title": "A long lidless oak bolt crate (48 x 18) on skids, three boards on end battens, bolts standing heads-down in it, the flame horns stencilled off-centre across its planks",
+    "w": 51,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     25,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_quivers": {
+    "title": "Two brown hair-on hide bolt quivers (about 40 cm) with rawhide mouth bindings: one standing full, one fallen on its side spilling its bolts",
+    "w": 34,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     17,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sf_shield_stake": {
+    "title": "A black heater shield of the Gate with the red flame horns hung by its strap on a pointed stake (66) in a collar of stones, a bolt in it",
+    "w": 24,
+    "h": 67,
+    "at": "floor",
+    "anchor": [
+     12,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "sf_broken_pavise": {
+    "title": "A split pavise (46 whole) fallen back against a basalt stone, its red paint flaking to gesso and grain, the bolt that broke it still in it",
+    "w": 43,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     21,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sf_helm_tree": {
+    "title": "A peg post on a braced foot (53) hung with a kettle hat, a sallet and a great helm, blackened iron",
+    "w": 36,
+    "h": 55,
+    "at": "floor",
+    "anchor": [
+     18,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "sf_warning_post": {
+    "title": "A pointed stake in a mound with a red board of the black flame horns nailed to it (30 to 44 px up), a dulled skull set low on an iron stub in the mound",
+    "w": 23,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     11,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sf_banner_pole": {
+    "title": "A blood-red gonfalon with the black flame horns, three tails lifting, slung from a crossbar on a 3 m pole (110) with an iron finial, in a wedged socket stone",
+    "w": 25,
+    "h": 110,
+    "at": "floor",
+    "anchor": [
+     12,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "sf_lamp_pillar": {
+    "title": "A basalt prism pillar (62) with an iron cap and a horn lantern on it, its panes glowing dim amber; flame at ~72 over the road",
+    "w": 16,
+    "h": 86,
+    "flames": [
+     [
+      8,
+      14
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     8,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "sf_hitching_rail": {
+    "title": "Two squared grey stone posts (39) with an iron rail leaded through them at 34 (a metre), two tether rings, a frayed rope end",
+    "w": 43,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     21,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sf_chain_weight": {
+    "title": "A tapered basalt counterweight for the lifting bridge, an iron staple and shackle in its top, its heavy chain draped over and heaped",
+    "w": 37,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     18,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sf_cart_wheel": {
+    "title": "A spare cart wheel (34) leaned on a chock stone: iron tyre sprung off one felloe, a felloe cracked, two of its twelve spokes snapped",
+    "w": 42,
+    "h": 37,
+    "at": "floor",
+    "anchor": [
+     21,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "sf_water_cask": {
+    "title": "An oak water cask on its side in a two-stone cradle, iron and withy hoops, a bung, a spigot with a horn cup on a cord, a wet patch",
+    "w": 42,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     21,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sf_grit_bin": {
+    "title": "A plank road-grit bin seen from its end (sloped lid, 25 at the back), a shovel leaned on it, a slit grit sack run out in a grey cone",
+    "w": 45,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     22,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_gabions": {
+    "title": "Two wicker gabions (26, 20) woven on oak stakes and filled with earth and stones, a thorn seedling in one",
+    "w": 41,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     20,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_drum_stool": {
+    "title": "A guard's three-legged stool (17) with drumsticks on it and a rope-tensioned signal drum (16) with blood-red hoops",
+    "w": 37,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     18,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_thorn_bush": {
+    "title": "Black thorn bent flat west by the wind out of a crack between two stones, long lee branches, sloes and a few dark leaves",
+    "w": 48,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     24,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sw_horn_shield": {
+    "title": "A blood-red heater shield bearing Velscour's black flame horns, hung by its guige from a spike in the rock: iron-bound, paint chipped to the boards, its upper corner hacked away, a crossbow bolt still in it",
+    "w": 28,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     14,
+     40
+    ],
+    "strakers": 0.66
+   },
+   "sw_banner_rod": {
+    "title": "Velscour's gonfanon: a blood-red banner on rings along an iron rod in two forged wall hooks, the black horns large on it, its foot cut into three flame tongues edged in black and swept left by the wind",
+    "w": 42,
+    "h": 69,
+    "at": "wall",
+    "anchor": [
+     21,
+     73
+    ],
+    "strakers": 1.08
+   },
+   "sw_guard_lantern": {
+    "title": "A hexagonal guard lantern of iron and horn panes hung from a twisted-iron arm with a scrolled brace, its wall plate forged up into two horns; flame at ~80 (flames)",
+    "w": 38,
+    "h": 49,
+    "flames": [
+     [
+      30,
+      36
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     19,
+     71
+    ],
+    "strakers": 0.77
+   },
+   "sw_hoist_ring": {
+    "title": "A polygonal ring-stone leaded into the rock low by the road, a heavy iron ring, the hoist guy eye-spliced round a thimble on it, cast off and flaked down on the road beneath",
+    "w": 52,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     26,
+     -4
+    ],
+    "strakers": 0.69
+   },
+   "sw_gate_notice": {
+    "title": "The Gate's notice board: black planks in iron straps under a frosted pent hood, the red horns, a nailed edict sealed in red wax with the castle's bell, a bill torn by the wind, the toll tariff in pale painted signs",
+    "w": 48,
+    "h": 54,
+    "at": "wall",
+    "anchor": [
+     24,
+     46
+    ],
+    "strakers": 0.84
+   },
+   "sw_signal_horn": {
+    "title": "A great banded ox horn with bronze mounts and a leather cord tassel, slung by its leather baldric from a forged wall hook: the guard post's alarm",
+    "w": 44,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     22,
+     40
+    ],
+    "strakers": 0.53
+   },
+   "sw_saddle_rack": {
+    "title": "The guard post's spare saddle for the gallopers: a war saddle with a tall cantle and pommel astride an iron rack bar in two forged brackets, Velscour's blood-red fringed saddlecloth under it, the stirrup hanging on its buckled leather",
+    "w": 38,
+    "h": 36,
+    "at": "wall",
+    "anchor": [
+     19,
+     14
+    ],
+    "strakers": 0.56
+   },
+   "sw_road_marker": {
+    "title": "A gable-headed grey stone waymark set in the rock by the road: Velscour's horns, VII and an upward chevron cut deep, the red paint in them flaking; a crack across its foot with lichen, frost on the arch",
+    "w": 28,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     14,
+     20
+    ],
+    "strakers": 0.59
+   },
+   "sw_thorn_curtain": {
+    "title": "A black thorn rooted in a crack of the rock, its stems thrown out and bent flat to the left by the wind, a few leaves clinging; its roots cling to the face below along its cracks, forking and tapering to hair roots",
+    "w": 64,
+    "h": 67,
+    "at": "wall",
+    "anchor": [
+     32,
+     41
+    ],
+    "strakers": 1.05
+   },
+   "sw_crossbow_pegs": {
+    "title": "A crossbow laid flat on two oak pegs, seen from above as it hangs: tiller with groove and bone nut, the strung steel prod in its cord bridle, the stirrup; the goat's-foot spanning lever on a third peg and a leather bag of bolts on its strap",
+    "w": 64,
+    "h": 40,
+    "at": "wall",
+    "anchor": [
+     32,
+     36
+    ],
+    "strakers": 0.63
+   },
+   "sw_toll_box": {
+    "title": "The switchback's toll box: an iron-bound oak box let into a dressed recess under a lintel carved with the horns, a slot in a plate rubbed bright, a hasp and a heavy padlock, an iron rain-drip",
+    "w": 32,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     16,
+     28
+    ],
+    "strakers": 0.72
+   },
+   "sc_storm_lantern": {
+    "title": "A guard's storm lantern on a chain from a leaded rock eye: a rain hood cast like a bell, horn panes in a round body caged in wires, a fount and a ring under it (flames)",
+    "w": 17,
+    "h": 68,
+    "flames": [
+     [
+      8,
+      57
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     8,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "sc_ramhorn_hook": {
+    "title": "A heavy chain from a leaded rock eye to a barrel swivel and a forged ram's-horn hook, two curved horns off one shank",
+    "w": 28,
+    "h": 68,
+    "at": "ceil",
+    "anchor": [
+     14,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "sc_gate_standard": {
+    "title": "The Gate's standard: black, bordered blood red, the horns large and red on it, hung by tabs on an iron-ferruled ash pole slung on a bridle of two chains from one rock eye; its swallowtail ragged, two bolt holes",
+    "w": 58,
+    "h": 82,
+    "at": "ceil",
+    "anchor": [
+     29,
+     82
+    ],
+    "strakers": 1.28
+   },
+   "sc_thorn_roots": {
+    "title": "Dead thorn roots through a crack in the overhang, crumbs of earth at its mouth; forks and a twisted loop with a basalt chip wedged in it, a dark strip torn from a banner hanging flat from a fork",
+    "w": 47,
+    "h": 65,
+    "at": "ceil",
+    "anchor": [
+     23,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "sc_hoist_weight": {
+    "title": "The cliff hoist's block on a rock eye: iron cheeks round the sheave, the hook drawn up close under it on one fall and on the other a counterweight drum of basalt banded in iron",
+    "w": 22,
+    "h": 98,
+    "at": "ceil",
+    "anchor": [
+     11,
+     98
+    ],
+    "strakers": 1.53
+   },
+   "sc_fire_cresset": {
+    "title": "A cresset: an iron fire basket of bent straps with a rim hoop and a pointed foot, hung by three chains from a ring; split pine and coals burning in it (flames)",
+    "w": 22,
+    "h": 62,
+    "flames": [
+     [
+      9,
+      40
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     11,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "sx_thorn_tuft": {
+    "title": "A low black thorn rooted in a crack at the road's edge, its stems combed flat to the left by the wind off the crag, a few leaves, rime on the tops",
+    "w": 43,
+    "h": 28,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sx_grit_pebbles": {
+    "title": "Grit and chips swept into the lee of the road: broken prism shards of basalt, small pebbles, a low drift of grit",
+    "w": 46,
+    "h": 9,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "sx_fallen_bolts": {
+    "title": "Two crossbow bolts: one snapped in two on the road, the other driven slanting into the grit with its vanes up",
+    "w": 34,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_kerb_corner": {
+    "title": "The end of a road kerb: a dressed block with a chamfered arris, its end rounded where wheels struck it, tyre scores along its face, rime in the joint, wind-burnt grass at its foot",
+    "w": 38,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_frost_drift": {
+    "title": "A low wind-carved drift of rime and old snow: a crested lip at its windward end, a long tail into the lee, grit blown across it in lines, dark pebbles through it",
+    "w": 52,
+    "h": 9,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     26,
+     9
+    ],
+    "strakers": 0.14
+   }
+  },
+  "large": {
+   "lg_windlass_crossbow": {
+    "title": "A heavy crossbow in an iron yoke on a braced trestle (stock 45 over the road), just spanned: the English windlass on its butt with crank and drum, three cords to the claw on the string, the trigger lever, a bolt in the groove, a box of red-fletched bolts beside it",
+    "w": 113,
+    "h": 70,
+    "at": "floor",
+    "anchor": [
+     56,
+     70
+    ],
+    "strakers": 1.09
+   },
+   "lg_milestone_shrine": {
+    "title": "A milestone shrine: one dressed basalt prism on two cyclopean steps, a round-headed niche with a small bronze bell on a staple and its pull cord, the mile cut in a sunk tablet (III), a gabled cap with the flame horns cut in it; travellers pebbles and a thorn sprig on the step",
+    "w": 65,
+    "h": 103,
+    "at": "floor",
+    "anchor": [
+     32,
+     103
+    ],
+    "strakers": 1.61
+   },
+   "lg_brazier_halberds": {
+    "title": "A guard fire by the halberd stand: a forged fire bowl with draught vents and drop-ring handles on a basalt stub (rim 34 over the road, coals), three halberds blades up and an empty loop, a kettle hat on a peg, a poker, split cordwood stacked end-on (flames)",
+    "w": 120,
+    "h": 82,
+    "flames": [
+     [
+      66,
+      43
+     ],
+     [
+      72,
+      41
+     ],
+     [
+      78,
+      43
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     60,
+     82
+    ],
+    "strakers": 1.28
+   },
+   "lg_pavise_rack": {
+    "title": "A pavise rack: a timber frame on cyclopean footing stones with iron flame-horn finials, four tall blood-red pavises (one black with red horns, one shot through with a bolt) leaning on its rail, a fifth stood edge-on on its prop leg",
+    "w": 176,
+    "h": 82,
+    "at": "floor",
+    "anchor": [
+     88,
+     82
+    ],
+    "strakers": 1.28
+   },
+   "lg_toll_bar": {
+    "title": "A bascule toll bar standing open: a tarred square beam bound in iron, pinned in an iron fork on a cyclopean pier and thrown up at 35 degrees, its iron basket of basalt stones come to rest on the pier's lower stage, the pull chain made fast on a cleat; across the road the rest post stands empty with its crutch open, the padlock hanging unlocked and the red toll board nailed on; the keeper's toll box open and chained on a basalt stub",
+    "w": 192,
+    "h": 143,
+    "at": "floor",
+    "anchor": [
+     96,
+     143
+    ],
+    "strakers": 2.23
+   },
+   "lg_gibbet_cage": {
+    "title": "An empty gibbet: a banded post in a cairn with a braced arm, a sheave at the arm's end and one by the post, the chain run down to a winch drum with its crank and pawl, Velscour's red notice nailed up, a strap cage hung with its foot 90 over the road",
+    "w": 91,
+    "h": 174,
+    "at": "floor",
+    "anchor": [
+     45,
+     174
+    ],
+    "strakers": 2.72
+   },
+   "lg_broken_cart": {
+    "title": "A broken supply cart on the switchback: the front wheel shed and stood against a boulder (two spokes snapped), the bed nosed down onto the axle stump, sacks slid out (one split and spilling), a lashed cask, a bundle of mixed-fletched bolts, the shaft on the road, the rear wheel chocked",
+    "w": 190,
+    "h": 66,
+    "at": "floor",
+    "anchor": [
+     95,
+     66
+    ],
+    "strakers": 1.03
+   }
+  },
+  "extras": {
+   "ex_lichen_streaks": {
+    "title": "Wind-streaked lichen: thin grey-green streaks drawn out along the wind in an overlapping drift, lit along their tops (not rosettes)",
+    "w": 39,
+    "h": 17,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     19,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "ex_frost_rime": {
+    "title": "Frost rime in a crack: a deep split with white-blue rime feathered out of both lips",
+    "w": 17,
+    "h": 30,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "ex_brazier_scorch": {
+    "title": "Scorch under a standing brazier: blackened setts, a rim of pale ash, dead embers and a charred stick end",
+    "w": 38,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "ex_paint_flaking": {
+    "title": "Velscour's blood-red paint flaking off a stone: a brushed field with his mark in black, lifted in ragged sheets and edge flakes, curled edges lit",
+    "w": 25,
+    "h": 19,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_cart_ruts": {
+    "title": "Cart ruts worn into bedrock: two grooves with a lit far lip and grit in the trough, tyre-polished runs",
+    "w": 46,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "ex_drill_holes": {
+    "title": "A quarryman's drill-hole row on a split face: half-round plug-and-feather channels over the split line, one iron wedge still in its hole",
+    "w": 38,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     19,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_spike_rust": {
+    "title": "Rust bled from an iron spike driven into the stone: a square head and a stain running down, pooled on a ledge",
+    "w": 8,
+    "h": 29,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     4,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "ex_flamehorn_mark": {
+    "title": "Velscour's mark cut in stone: the two flame horns incised in a ring",
+    "w": 22,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "ex_bird_lime": {
+    "title": "Crows' lime under a roost crevice: caked thick along the lip, smeared down in one uneven run with splashes thrown wide, a black feather caught at the lip",
+    "w": 13,
+    "h": 19,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_water_stain": {
+    "title": "A water stain down the basalt, frozen: the seep out of a joint glazed to dark ice, parting into three runs that stop in frozen beads, the moon in small sheens",
+    "w": 12,
+    "h": 43,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "ex_gate_passage_frame": {
+    "title": "A gate passage frame: a round arch of long-and-short rock-faced basalt voussoirs with the horns cut in its keystone, on cyclopean imposts and monolith prism jambs scored by cart hubs (opening 42 x 72)",
+    "w": 66,
+    "h": 85,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     33,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "ex_cyclopean_coping_end": {
+    "title": "The end of a cyclopean wall's coping: two saddleback capstones ending in a sloped kneeler, an iron cramp leaded flush across their joint",
+    "w": 46,
+    "h": 17,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     23,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "ex_spiked_coping": {
+    "title": "Spiked coping: basalt saddleback coping set with forged spikes in lead collars, every other one forked into the horns, rust run down",
+    "w": 64,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     32,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "ex_kerb_bollard": {
+    "title": "Kerb and guard-stone at a turn: long cyclopean kerb stones and a domed basalt guard-stone hooped in iron, scored by wheel hubs",
+    "w": 52,
+    "h": 23,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     26,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "ex_banner_rod_bracket": {
+    "title": "A forged banner-rod bracket in profile: wall plate, arm on a scrolled stay, a cradle holding the square rod's end, the horns curled up at the tip",
+    "w": 38,
+    "h": 21,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     19,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "ex_basalt_prism": {
+    "title": "A basalt prism standing free where the road was cut past it: cross-jointed, its head broken off in a step with rime in the break, a fallen drum in the scree",
+    "w": 30,
+    "h": 122,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "ex_cyclopean_pier": {
+    "title": "A cyclopean pier battered in as it rises, on two basalt slabs, an overhanging rock-faced capstone, an iron tethering ring on a staple",
+    "w": 46,
+    "h": 111,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     111
+    ],
+    "strakers": 1.73
+   },
+   "ex_banner_pole": {
+    "title": "A banner pole stepped in a cairn and wedged, banded in iron, a crossbar with the horns for finial and the red gonfalon furled under it, rolled and lashed in three places",
+    "w": 36,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_gallery_post": {
+    "title": "A crossbow-gallery post on a basalt pad, strapped in iron, a bolster with horn-curled ends on knee braces, a strap cradle of dull coals on an arm (flames at 84)",
+    "w": 41,
+    "h": 121,
+    "flames": [
+     [
+      29,
+      33
+     ],
+     [
+      32,
+      32
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     121
+    ],
+    "strakers": 1.89
+   },
+   "ex_wall_brazier": {
+    "title": "A guard brazier on a wall bracket: a round-bellied cresset of bars curling out like the horns, on an arm and strut, dull coals, a drip pan (flames ~82)",
+    "w": 32,
+    "h": 34,
+    "flames": [
+     [
+      17,
+      1
+     ],
+     [
+      21,
+      0
+     ],
+     [
+      23,
+      1
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     16,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_storm_lantern_crook": {
+    "title": "A guard's storm lantern on a leaning timber crook propped in a cairn: a bell-cast bronze hood, dull amber horn panes in iron frames, hung by two links from the hook (flame ~80)",
+    "w": 34,
+    "h": 103,
+    "flames": [
+     [
+      26,
+      26
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     103
+    ],
+    "strakers": 1.61
+   }
+  }
+ }
+}

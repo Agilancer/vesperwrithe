@@ -17,6 +17,16 @@ Wall lights are wrapped pitch-head torches on iron brackets (never wax columns: 
 `cell_front` (barred door 72 x 44 with straw), `guard_desk` (key-rack wall, desk at belt height, bell), `headsman_block` (block, axe about 40 px, scaffold with four 10 px steps), `iron_maiden`
 (casing, lit hinge line, one leaf swung out, spikes), `pit_winch` (exposed drum, crank, ratchet and pawl, kerb and raised hatch leaf).
 
+## The top-up (16 December 2026): four more showpieces and 22 extras
+Large, now nine: `lg_oubliette_mouth` (the pit's grated mouth on a stepped kerb, the gin wheel and its lowering seat), `lg_cage_tripod`
+(a gibbet cage on a chain under a 210 px timber tripod, its rope belayed to a leg), `lg_labour_crank` (the hard-labour crank drum on its
+stand, tally board), `lg_drowning_cistern` (a stone cistern with its pump, ladder and a bell-arm). Extras, `extras/<key>.png`: 10 decals
+(`ex_tally_calendar`, `ex_seep_moss`, `ex_rust_weep_ring`, `ex_scratched_names`, `ex_slime_streak`, `ex_torch_soot`, `ex_damp_bloom`,
+`ex_chain_drag`, `ex_crack_water`, `ex_old_bloodstain`), 6 trims (`ex_cell_door_frame`: a frame only, 42 x 72 inside; `ex_hewn_lintel`,
+`ex_drain_endcap`, `ex_weep_skirting`, `ex_iron_ledge_cap`, `ex_judas_grille`), 4 columns (`ex_hewn_pillar`, `ex_oak_prop`: set its
+head right under a ceiling, `ex_shackle_pier`, `ex_bone_band_pier`) and 2 wall lights (`ex_gaol_torch`, flame 88 over the floor;
+`ex_guard_lantern`, flame 70). The first 145 pieces were left as they were.
+
 ## Composed rooms (recipes)
 `tools/art/oubliette/scenes.mjs`: cell_block, torture_chamber, guard_room, the_pit, cistern, gibbet_yard (each with the as-played dark versions).
 

@@ -1,0 +1,1797 @@
+{
+ "note": "The boneyards art library; see docs/BONEYARDS_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_grave_tiers": {
+    "title": "Graves on terraces, mist in the hollows",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_charnel_fronts": {
+    "title": "Charnel houses and the bone-range",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_ash_yard": {
+    "title": "The Ashwardens' ash yard and pyre houses",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_yew_walk": {
+    "title": "The yew walk",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_mausoleum_terrace": {
+    "title": "The terrace of mausolea",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_city_wall": {
+    "title": "The city wall beyond the yards",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_mortuary_chapel": {
+    "title": "The mortuary chapel among the tombs",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_columbarium": {
+    "title": "The columbarium gallery",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_digger_sheds": {
+    "title": "The grave-diggers' sheds and spoil",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_watch_row": {
+    "title": "The Watch's row of towers and lodges",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_dead_house": {
+    "title": "The dead-house and bier-house range",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_lychgate_wall": {
+    "title": "The flushwork wall and its lych-gate",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_pyre_interior": {
+    "title": "Inside a pyre house",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_charnel_shelves": {
+    "title": "Inside the charnel: racks of coffins in a flint arcade",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_yews": {
+    "title": "Yews against the night (silhouette)",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_pyre_smoke": {
+    "title": "The pyre stacks and their smoke (silhouette)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_headboards": {
+    "title": "A ridge of grave boards and a dead thorn (silhouette)",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_sil_lanterns": {
+    "title": "The Watch lanterns along a far row (silhouette)",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_sil_castle": {
+    "title": "Castle Velscour over the yards (silhouette)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_ruined_gable": {
+    "title": "A ruined chapel gable (silhouette)",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_elms": {
+    "title": "Bare elms with rooks’ nests (silhouette)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_obelisks": {
+    "title": "The city of the dead (silhouette)",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   }
+  },
+  "surfaces": {
+   "by_flint_coursed": {
+    "title": "Coursed knapped flint: split nodules in lime, big and pinning courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "by_flushwork_panels": {
+    "title": "Flushwork: freestone lancet and hourglass panels set flush in knapped flint",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "by_flint_galleted": {
+    "title": "Galleted field flint: whole cobbles laid uncoursed, the wide joints pressed full of flint chips",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "by_ledger_tablets": {
+    "title": "Mural tablets of slate and freestone on one string course, in random small flint",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "by_columbarium": {
+    "title": "Columbarium wall of round-headed urn niches",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "by_grave_earth": {
+    "title": "Grave earth cut away: strata, a coffin with its lid fallen in, yew roots",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "by_yew_mass": {
+    "title": "Old yew: flat needle sprays in tiers, the fluted red stems between",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "by_lychgate_frame": {
+    "title": "Lych-gate framing: oak posts, tenoned arch-braces, shingled pent",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "by_memento_frieze": {
+    "title": "Memento mori frieze in relief across coursed flint",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "by_pyre_wall": {
+    "title": "Pyre-house wall: coursed flint laced with tile, soot-banded from the foot, rake-scored",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "by_kerb_terrace": {
+    "title": "Terrace wall of reused grave kerbs and broken headstones",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "by_turf_rows": {
+    "title": "Grave rows: cut turves over raw clay and spade-cut shafts",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "by_fresh_clay": {
+    "title": "Fresh-dug clay: lit clods over sticky spoil",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "by_pyre_bed": {
+    "title": "Pyre bed: bone-pale ash and charcoal over scorched fired-clay slabs",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "by_gravel_walk": {
+    "title": "Gravel walk with a squared-flint kerb",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "by_ledger_floor": {
+    "title": "Slate ledgers, lettered on the edge and worn, over a rammed chalk bed",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "by_duckboards": {
+    "title": "Duckboards on two runners, water standing level at their foot",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "by_yew_litter": {
+    "title": "Yew-needle litter over humus and roots",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "by_sunken_graves": {
+    "title": "Sunken old graves in section under shaggy turf",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "by_ceil_lych_slates": {
+    "title": "Lych-gate roof from below: stone slates, rafter feet, wall-plate",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "by_ceil_charnel_vault": {
+    "title": "Charnel vault: clunch ribs, flint web, smoke-stained",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "by_ceil_wagon_roof": {
+    "title": "Boarded wagon roof: moulded ribs, arch-braced cornice, carved bosses",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "by_ceil_crypt_slabs": {
+    "title": "Crypt mouth: great lintel slabs on stepped corbels",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "by_ceil_yew_canopy": {
+    "title": "Yew canopy from below: pale undersides and red limbs",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "by_ceil_smoke_hood": {
+    "title": "Pyre-house hood: soot-glazed brick over an iron-strapped oak lip",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "byp_ledger_corbels": {
+    "title": "slate ledger with a plain chamfered edge on stepped freestone corbels",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_memento_cornice": {
+    "title": "freestone cornice, frieze carved with a bell and a crossed spade and mattock",
+    "h": 23,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_lych_tiebeam": {
+    "title": "oak lych-gate tie-beam, raised lettering, carried on two flat-soffit wall corbels",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_charnel_loft": {
+    "title": "charnel-loft gallery: boards on housed joist ends, plain oak fascia, square corbels",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_slate_pent": {
+    "title": "slate pent: lit lead roll, three courses of long slates, oak fascia, square corbels",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_flushwork_offset": {
+    "title": "freestone weathering, flint and freestone chequer, roll, two plain offset courses",
+    "h": 29,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_pyre_grate": {
+    "title": "riveted iron pyre grate under a bed of ash and charcoal, square fire-blackened corbels",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_tile_creasing": {
+    "title": "clunch coping, two courses of tile creasing, closed corbel table on square corbels",
+    "h": 23,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_interlace_lintel": {
+    "title": "reused cross-shaft lintel with a two-strand interlace, on square corbels",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_hourglass_frieze": {
+    "title": "limewashed shelf, frieze of winged hourglasses and sunk roundels, square corbels",
+    "h": 23,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_cast_balcony": {
+    "title": "cast-iron catacomb gallery, lit deck edge, pierced quatrefoil fascia, openwork scroll brackets",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_flint_corbelling": {
+    "title": "worn freestone capping over three oversailing courses of knapped flint",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_chalk_shelf": {
+    "title": "bedrock chalk over a band of grave earth: flint seam, straight underside, dark lip",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "byp_chain_watch_gantry": {
+    "title": "the Watch lantern gantry: oak deck in iron hangers, one unlit dark-glass lantern",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "byp_chain_lid_hoist": {
+    "title": "freestone coffin lid in iron clamp shoes, nailhead along its edge",
+    "h": 13,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "byp_chain_coffin_cradle": {
+    "title": "elm coffin in an iron cradle: lid moulding, iron grips, breastplate at the head",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "byp_chain_grave_boards": {
+    "title": "two weathered deal grave boards in iron stirrups, clay on the lower edge",
+    "h": 12,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "byp_chain_spoil_skip": {
+    "title": "riveted iron spoil skip: rolled rim, cover straps, dried clay",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "byb_mortuary_chapel": {
+    "title": "Flint mortuary chapel with its bell-cote",
+    "w": 277,
+    "h": 179,
+    "anchor": [
+     138,
+     179
+    ],
+    "strakers": 2.8
+   },
+   "byb_mausoleum": {
+    "title": "Temple-front mausoleum with a bronze door frame",
+    "w": 120,
+    "h": 159,
+    "anchor": [
+     60,
+     159
+    ],
+    "strakers": 2.48
+   },
+   "byb_charnel_house": {
+    "title": "Charnel house over its bone-hole undercroft",
+    "w": 205,
+    "h": 253,
+    "anchor": [
+     102,
+     253
+    ],
+    "strakers": 3.95
+   },
+   "byb_pyre_house": {
+    "title": "The Ashwardens' pyre house and its chimney",
+    "w": 248,
+    "h": 250,
+    "flames": [
+     [
+      56,
+      228
+     ]
+    ],
+    "anchor": [
+     124,
+     250
+    ],
+    "strakers": 3.91
+   },
+   "byb_hollow_yew": {
+    "title": "Ancient hollow yew on its crutches",
+    "w": 318,
+    "h": 222,
+    "anchor": [
+     159,
+     222
+    ],
+    "strakers": 3.47
+   },
+   "byb_lychgate": {
+    "title": "The lych-gate, side-on (he walks through it)",
+    "w": 164,
+    "h": 157,
+    "anchor": [
+     82,
+     157
+    ],
+    "strakers": 2.45
+   },
+   "byb_watch_tower": {
+    "title": "The grave-robbers' round watch tower",
+    "w": 84,
+    "h": 210,
+    "flames": [
+     [
+      60,
+      98
+     ]
+    ],
+    "anchor": [
+     42,
+     210
+    ],
+    "strakers": 3.28
+   },
+   "byb_columbarium": {
+    "title": "The Ashwardens' columbarium wall of urn niches",
+    "w": 340,
+    "h": 127,
+    "anchor": [
+     170,
+     127
+    ],
+    "strakers": 1.98
+   },
+   "byb_obelisk": {
+    "title": "Obelisk memorial on a stepped base, railed",
+    "w": 112,
+    "h": 252,
+    "anchor": [
+     56,
+     252
+    ],
+    "strakers": 3.94
+   },
+   "byb_dead_house": {
+    "title": "The dead-house with its hand-bell",
+    "w": 226,
+    "h": 139,
+    "anchor": [
+     113,
+     139
+    ],
+    "strakers": 2.17
+   },
+   "byb_digger_shed": {
+    "title": "The grave-diggers' shed and spoil tip",
+    "w": 286,
+    "h": 93,
+    "anchor": [
+     143,
+     93
+    ],
+    "strakers": 1.45
+   },
+   "byb_bier_house": {
+    "title": "The bier-house with the wheeled bier inside",
+    "w": 124,
+    "h": 157,
+    "anchor": [
+     62,
+     157
+    ],
+    "strakers": 2.45
+   },
+   "byb_bell_tower": {
+    "title": "The sexton's bell tower",
+    "w": 92,
+    "h": 336,
+    "anchor": [
+     46,
+     336
+    ],
+    "strakers": 5.25
+   }
+  },
+  "scenery": {
+   "sf_bedhead_board": {
+    "title": "A bed-head grave board: a long silvered oak board under a capping rail between two capped posts along a turf grave mound, painted letters gone to ghosts, flakes of white paint, a split and a lost corner (posts 29, board top 23)",
+    "w": 67,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     33,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_headboard_mound": {
+    "title": "A painted wooden headboard (39 tall) of two oak planks cut with an ogee head and scrolled ears, its white paint peeled in patches to silver grain, a black cross and letters, rows of batten nails, a split from the head; the turf grave mound before it",
+    "w": 34,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     17,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sf_roofed_cross": {
+    "title": "A dark oak grave cross (50) with a little gabled pent of two boards over its arms and a ridge knop, a tin name plate nailed under the arms weeping rust, its foot in a clay heap packed with flints",
+    "w": 29,
+    "h": 50,
+    "at": "floor",
+    "anchor": [
+     14,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "sf_slate_lean": {
+    "title": "A tall narrow slate headstone (43) with a gabled, shouldered head and an incised cross, border and letters, leaning left out of earth heaved up on its right; rain streaks and a wet foot",
+    "w": 30,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     15,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_slate_scroll": {
+    "title": "A wide Georgian slate (34) with scrolled shoulders and a raised tympanum cut with a winged hourglass, a ruled panel of five lines, a rain stain off the shoulder; its small lettered footstone before it",
+    "w": 46,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     23,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_ledger_lifted": {
+    "title": "A ledger of dark Welsh slate lifted off a family vault and stood on its long edge on two freestone blocks while the grave is opened: a fine inscription cut round its margin, a long-stemmed cross with a ringed head and a stepped foot along its field, worn through where feet crossed it, a crack near one end, the laminae showing at a broken corner; an iron crowbar leant on it",
+    "w": 59,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     29,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_kerb_set": {
+    "title": "A kerbed grave: a freestone kerb with pyramid-capped corner posts round a bed of knapped-flint chippings, an open stone book with lettered pages on a pedestal at its head (top 28)",
+    "w": 64,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     32,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_iron_cross": {
+    "title": "A cast-iron grave cross (47): shaft and arms with budded ball ends, a ring about the crossing, an oval name plate with a raised rim, C-scrolls bracing its foot in a freestone socket; rust weeping from the joints onto the stone",
+    "w": 28,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     14,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sf_grave_rail": {
+    "title": "A wrought-iron grave railing (34) on a freestone plinth: two rails, bars with bud finials (one bent), two square corner standards with cast urn finials, the turfed grave mound seen through the bars, rust bled onto the stone",
+    "w": 64,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     32,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_urn_pedestal": {
+    "title": "A freestone memorial (57): a stepped base, a dado with a sunk lettered panel, a moulded cornice, and on it a lidded urn on a socle, two loop handles and a carved festoon swagged across its belly; dirt run down from the cornice",
+    "w": 26,
+    "h": 57,
+    "at": "floor",
+    "anchor": [
+     13,
+     57
+    ],
+    "strakers": 0.89
+   },
+   "sf_angel_wing": {
+    "title": "A broken angel's wing of dull freestone, three ranks of feathers to scalloped primaries, its rough break and a rusted iron dowel at the root, propped on a toppled plinth block in the grass",
+    "w": 52,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     26,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sf_flint_cairn": {
+    "title": "A marker cairn (31) of flint nodules in four courses, split faces glassy blue-black inside a white rind and whole knobbly ones among them, a holed hag-stone flint on top, earth packed at its foot",
+    "w": 34,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     17,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_stone_coffin": {
+    "title": "A medieval stone coffin dug up and left in the grass: a hewn trough tapering to its foot, tooled, cracked and stapled with an iron cramp, the foot half of its lid along the top and the head half, carved with a ringed cross, leant against its end",
+    "w": 68,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     34,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_lamp_niche": {
+    "title": "A lantern of the dead (45): a slim chamfered freestone shaft on two steps, a lamp head with a pointed niche, a gabled cap and a ball finial; a cold clay oil lamp in the niche, soot licked up over the arch",
+    "w": 20,
+    "h": 47,
+    "at": "floor",
+    "anchor": [
+     10,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "sf_ash_urns": {
+    "title": "The Ashwardens' cinerary urns waiting on a plank on two bricks: a lidded ovoid crock of red ware, a squat bronze urn with ring handles gone green at the foot, a lead canister urn with a domed lid and two raised bands, a strapped salt-glazed jar with a tin tag; chalk tallies on the plank",
+    "w": 46,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     23,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_burial_jar": {
+    "title": "A big coarse earthenware burial jar set to its shoulder in grave clay, cord-marked round the shoulder, cracked and stapled with a leaded iron cramp, a slate laid over its mouth",
+    "w": 34,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     17,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sf_ash_heap": {
+    "title": "A heap of pyre ash, bone-pale with a violet cast and soft, two barrow-loads dumped one against the other, the foot darkened by damp, fused clumps and charcoal ends in it (never burning), an ash rake stood head-up in its crest",
+    "w": 61,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     30,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_pyre_faggots": {
+    "title": "The Ashwardens' pyre wood, cold: a rick (top 31) of split logs laid along the picture in five courses, bark backs and split faces, between two stakes with a withy band over; three brushwood faggots tied with withy leant on its end",
+    "w": 57,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     28,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sf_dig_tools": {
+    "title": "The gravedigger's tools leant on a short oak post: a mattock head-up (curved pick and adze blade on an ash haft), an iron grave probe with a ring head (44), a long-shafted grafting spade with a T-grip, strapped socket and a narrow blade (44), the blades clay-dirty",
+    "w": 34,
+    "h": 47,
+    "at": "floor",
+    "anchor": [
+     17,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "sf_turf_stack": {
+    "title": "Cut turves (sods 4 thick) stacked on a board in two piles, grass-down and grass-up in turn, to be laid back over a filled grave; a turf lifter with a flat heart blade leant on them",
+    "w": 44,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     22,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_screen_sieve": {
+    "title": "An earth screen (38): a deal frame of square wire mesh (an open lattice of 1 px wire on a 3 px pitch, earth showing through) propped facing us on two splayed legs, the fine riddled earth heaped behind it, stones and a split flint rolled down in front",
+    "w": 47,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     23,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_lime_sacks": {
+    "title": "Sacks of quicklime for the graves (21): two stood up with tied necks and fanned ears (one with a painted cross mark, one slumping on it), one lying slit at the end with the lime spilt in a white heap and a wooden scoop bedded in it; lime dust on the sacking",
+    "w": 49,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     24,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sf_clay_barrow": {
+    "title": "A navvy's deep plank barrow (tray top 23) on a solid plank wheel with an iron tyre, heaped with spade-cut blocks of purple-brown grave clay, long handles and a leg; a clod fallen under it",
+    "w": 61,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     30,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_shoring_ladder": {
+    "title": "Grave shoring: four planks stood on end (49..58), clay to the dig line, two struts at their foot, iron dogs hung on a nail; a gravedigger's ladder (68) leant over them",
+    "w": 44,
+    "h": 70,
+    "at": "floor",
+    "anchor": [
+     22,
+     70
+    ],
+    "strakers": 1.09
+   },
+   "sf_knapping_pile": {
+    "title": "A flint knapper's pile: raw nodules heaped in their white crust (one cracked open), squared knapped flints stacked like bricks in three courses, an elm knapping block with a leather pad and a hammer, glassy flakes at the foot",
+    "w": 54,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     27,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "sf_coffin_stack": {
+    "title": "New coffins at the dead-house: a man's (54 long, 13 deep) and a shorter one stacked on two skids, raw deal with a moulded lid lip and lid screws, the sides kerfed where they bend at the shoulder, chalked numbers and a tally, sawdust",
+    "w": 70,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     35,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_coffin_upright": {
+    "title": "A stained elm coffin (72, a two-metre box) stood on end against the wall, face-on so its six sides show: a raised lid with a moulded border, a dull breastplate, screw rosettes, iron drop grips at its sides, dust on its shoulders",
+    "w": 30,
+    "h": 73,
+    "at": "floor",
+    "anchor": [
+     15,
+     73
+    ],
+    "strakers": 1.14
+   },
+   "sf_coffin_stools": {
+    "title": "A pair of oak coffin stools at knee height (seat 16): two canvas lowering webs laid over one and hanging down its front, one pooled on the floor; on the other a dull violet pall folded twice, its end hanging over the side in hard folds with a pale sewn cross",
+    "w": 46,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     23,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_mourning_bench": {
+    "title": "A heavy oak mourners' bench: the seat at 17 on slab ends cut with arches at the foot, a stretcher, the ends rising as posts to an open back (34): a lettered top rail, three splats and a lower rail; the seat's front edge worn pale where hands rest",
+    "w": 56,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     28,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_coffin_bell": {
+    "title": "A coffin bell (the safety bell): a little bronze bell (bottom 35) hung from an iron crook on a post at the head of a fresh clay grave, its cord run from the clapper down to an iron pipe let into the earth",
+    "w": 26,
+    "h": 51,
+    "at": "floor",
+    "anchor": [
+     13,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sf_grave_lantern": {
+    "title": "A small cast-iron grave lantern (24) on a squared block of knapped flint, unlit: two panes of dark glass with a cold glint, a base plate, a gabled cap with a ring on its ridge",
+    "w": 16,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     8,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_yew_stump": {
+    "title": "An ancient yew bole sawn off at 31: fluted red-brown bark with flaked purple-grey plates, a stepped saw cut, a low limb sawn short and resting in the fork of a crutch post, flat sprays of new needles sprouting, roots into the turf",
+    "w": 54,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     27,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_wreath_stake": {
+    "title": "A dried wreath of yew and bay wired to a stake (42): gone brown, the yew dark and the bay olive, a bow of dull violet crape at its top with one short tail over the ring, a little lettered tin card",
+    "w": 18,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     9,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sw_mural_tablet": {
+    "title": "A freestone mural monument: broken pediment with an urn finial, dentilled cornice, a slate tablet of worn lettering between fluted pilasters, an apron carved with a winged hourglass; damp runs and a rusting cramp",
+    "w": 38,
+    "h": 61,
+    "at": "wall",
+    "anchor": [
+     19,
+     49
+    ],
+    "strakers": 0.95
+   },
+   "sw_wreath_nail": {
+    "title": "A mourning wreath of yew sprigs and bay gone dry, hung from a nail by two narrow black crape ribbons in a wide V knotted to its shoulders, dull everlastings",
+    "w": 22,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     11,
+     42
+    ],
+    "strakers": 0.53
+   },
+   "sw_watch_lantern": {
+    "title": "The Lantern Watch's lantern: its tall horn-paned iron lantern with a pierced cone cap hung from a wall arm that rises into the Watch's crook, the Watch's madder rag knotted on the arm; flame at ~82 (flames)",
+    "w": 50,
+    "h": 37,
+    "flames": [
+     [
+      42,
+      29
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     25,
+     63
+    ],
+    "strakers": 0.58
+   },
+   "sw_hatchment": {
+    "title": "A funeral hatchment: a lozenge board in a black moulded frame on a ring and nail, per pale sable and argent, a gold shield with a black chevron and roundels, helm, torse, mantling and motto scroll; crazed and damp at its point",
+    "w": 50,
+    "h": 57,
+    "at": "wall",
+    "anchor": [
+     25,
+     61
+    ],
+    "strakers": 0.89
+   },
+   "sw_tool_rack": {
+    "title": "The sexton's tool rack: a weathered oak rail in two iron holdfasts, a clay-crusted grave spade hung by its T-grip, a pick-mattock resting on two pegs, a half-moon turf iron and a long iron grave probe",
+    "w": 68,
+    "h": 62,
+    "at": "wall",
+    "anchor": [
+     34,
+     24
+    ],
+    "strakers": 0.97
+   },
+   "sw_fee_board": {
+    "title": "A table of burial fees: a square black board in a moulded frame under a moulded cornice, crossed spade and mattock at its head, a heading and ruled rows of items and sums in cream paint, flaking, damp at the foot",
+    "w": 40,
+    "h": 58,
+    "at": "wall",
+    "anchor": [
+     20,
+     48
+    ],
+    "strakers": 0.91
+   },
+   "sw_hearse_ring": {
+    "title": "A hearse-horse tethering ring: a dressed freestone pad with an iron staple leaded in, a heavy ring rubbed bright, a canvas nosebag hung off to one side by one long leather strap, tipped by one ear, its wide mouth sagging open",
+    "w": 22,
+    "h": 54,
+    "at": "wall",
+    "anchor": [
+     11,
+     33
+    ],
+    "strakers": 0.84
+   },
+   "sw_urn_niche": {
+    "title": "An urn niche: a little freestone aedicule (gable with a roundel, cornice, pilasters, sill), one of the Ashwardens' urns standing in its dark arched niche, a lettered slate plate under the sill on rosette nails",
+    "w": 34,
+    "h": 56,
+    "at": "wall",
+    "anchor": [
+     17,
+     48
+    ],
+    "strakers": 0.88
+   },
+   "sw_urn_shelf": {
+    "title": "A shelf of ash urns: a slate shelf on two freestone corbels, a squat salt-glazed jar, a lead canister with a scratched band, a clay pot with a cloth tied over it and a paper tag, a bronze urn on a foot, a small pale urn; ash spilt",
+    "w": 62,
+    "h": 30,
+    "at": "wall",
+    "anchor": [
+     31,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sw_hand_bell": {
+    "title": "The sexton's dead-bell: a bronze hand-bell with an inscription band and a turned oak handle, hung by a leather loop from a forged wall hook, a black crape bow on its collar, the clapper at the lip",
+    "w": 16,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     8,
+     46
+    ],
+    "strakers": 0.66
+   },
+   "sw_bramble": {
+    "title": "A bramble at the foot of the wall: dead canes and stumps in its crown, five wine-red canes arching up and over with thorns on their backs, one tip-rooted in the earth, three-leaflet leaves (the old ones purple for winter), withered berries",
+    "w": 65,
+    "h": 54,
+    "at": "wall",
+    "anchor": [
+     32,
+     6
+    ],
+    "strakers": 0.84
+   },
+   "sw_register_box": {
+    "title": "The grave-register desk: an oak wall desk on two brackets, the register open on its slope at belt height with a ribbon marker, the lid swung up against the wall with strap hinges and a pasted rule-paper, an inkhorn and quill on a nail",
+    "w": 42,
+    "h": 48,
+    "at": "wall",
+    "anchor": [
+     21,
+     14
+    ],
+    "strakers": 0.75
+   },
+   "sw_lancet": {
+    "title": "A mortuary chapel lancet in freestone: hood mould on label stops, chamfered ring and jambs, diamond quarries of night glass in lead with the moon on the upper panes, two saddle bars, a broken quarry; sill at 44",
+    "w": 30,
+    "h": 57,
+    "at": "wall",
+    "anchor": [
+     15,
+     49
+    ],
+    "strakers": 0.89
+   },
+   "sc_watch_lantern": {
+    "title": "The Lantern Watch's hung lantern: its tall horn-paned iron lantern with a pierced cone cap on a chain from a ceiling eye, the horn glowing round the flame, the Watch's madder rag on its ring (flames)",
+    "w": 16,
+    "h": 68,
+    "flames": [
+     [
+      8,
+      60
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     8,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "sc_bell_beam": {
+    "title": "A lych bell on its beam: an oak bell-beam strapped to the vault, hangers and bearings, an oak headstock, a cast bronze bell with an inscription band and verdigris, the clapper, a lever and the bell rope to a whipped tail",
+    "w": 45,
+    "h": 75,
+    "at": "ceil",
+    "anchor": [
+     22,
+     75
+    ],
+    "strakers": 1.17
+   },
+   "sc_lowering_webs": {
+    "title": "The sexton's lowering webs on an S-hook from a ceiling eye: canvas webs folded in a hank of long loops with their oak toggles, a coil of lowering rope in front, clay dried on the bights",
+    "w": 33,
+    "h": 77,
+    "at": "ceil",
+    "anchor": [
+     16,
+     77
+    ],
+    "strakers": 1.2
+   },
+   "sc_herb_bunches": {
+    "title": "Rue and rosemary drying: a lath slung on two cords from ceiling hooks, four bunches hung head down by twine, each tapering to one tail: silver-green rosemary (grey-green needles, silver beneath), deep green rue with dry yellow heads",
+    "w": 62,
+    "h": 46,
+    "at": "ceil",
+    "anchor": [
+     31,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sc_pall_pole": {
+    "title": "A funeral pall on a pole: black velvet thrown over a turned oak pole slung on cords from two hooks, a great bone-white cross, a bone border at the hem, a dull bullion fringe, folds in three tones",
+    "w": 70,
+    "h": 60,
+    "at": "ceil",
+    "anchor": [
+     35,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sc_yew_bough": {
+    "title": "A yew bough coming down out of the canopy: a red-brown flaking limb, drooping branchlets with flat two-ranked needle sprays in two layers, a few dull red arils",
+    "w": 62,
+    "h": 48,
+    "at": "ceil",
+    "anchor": [
+     31,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sc_ember_pot": {
+    "title": "The Ashwardens' fire-pot: a cauldron-bellied iron pot on its bail from an S-hook and chain, embers for the pyres glowing through its pierced domed lid (flames), soot on its shoulder, a thread of smoke",
+    "w": 25,
+    "h": 64,
+    "flames": [
+     [
+      12,
+      48
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     12,
+     64
+    ],
+    "strakers": 1
+   },
+   "sx_toppled_board": {
+    "title": "A toppled grave board: a weathered oak bed-head board still nailed across one post, its other post snapped and the board fallen aslant into a turf tussock, its cut letters worn",
+    "w": 56,
+    "h": 26,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     28,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sx_clods": {
+    "title": "Grave clods: a big spit of clay with its spade-cut face clean, a turf spit lying grass up with roots out of its end, crumbs, a whole flint nodule turned up with them",
+    "w": 46,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_broken_urn": {
+    "title": "A broken ash urn: a salt-glazed stoneware urn on its side, a sherd out of its shoulder, its lid rolled off, bone-grey ash spilled from its mouth with charcoal",
+    "w": 40,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     20,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_spade_cut": {
+    "title": "A spade at the cut: a D-grip grave spade driven in slantwise at the foot of a cut turf bank, the lifted turves stacked grass to grass beside it",
+    "w": 44,
+    "h": 35,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sx_turned_bones": {
+    "title": "Turned-up bones: a heap of grave clay thrown up by the digger with a dull, stained old thigh bone and one rib lying on it (the only bones in the set)",
+    "w": 39,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_flint_rubble": {
+    "title": "Fallen flint and lime: knapped flints with black glassy faces and white rinds, a whole nodule, crumbled lime mortar, flint chips and a broken freestone quoin",
+    "w": 43,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_rail_fallen": {
+    "title": "A fallen grave rail: a run of cast-iron rail with ball finials snapped off its freestone kerb and fallen aslant into the grass, rust at its joints",
+    "w": 58,
+    "h": 24,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     29,
+     24
+    ],
+    "strakers": 0.38
+   }
+  },
+  "large": {
+   "lg_mortsafe_lair": {
+    "title": "A burial lair: a freestanding freestone monument at its head (pilasters, cornice, ball finials, a segmental pediment with a winged hourglass, a lettered slate tablet); in front a locked iron mortsafe (38 tall) over a fresh grave: corner posts, a heavy top frame with the lid bars' ends, close bars, a crossed brace each half, two lifting rings, a hasp and padlock, leaded into a stone kerb; cut turves stacked to relay, a pinch bar",
+    "w": 160,
+    "h": 97,
+    "at": "floor",
+    "anchor": [
+     80,
+     97
+    ],
+    "strakers": 1.52
+   },
+   "lg_table_tomb": {
+    "title": "A chest tomb on a stepped plinth (ledger top 40): flushwork sides of black knapped flint with a freestone hourglass, bell and crossed spade-and-mattock set flush; the slate ledger slipped where the left end settled and cracked; a draped urn on a dado (76); long grass against its ends",
+    "w": 124,
+    "h": 77,
+    "at": "floor",
+    "anchor": [
+     62,
+     77
+    ],
+    "strakers": 1.2
+   },
+   "lg_spoil_heap": {
+    "title": "A grave-digger's spoil heap (dark topsoil at its foot, yellow grave clay on its crest, flints turned up, the flank shaved by the spade) with the spade driven in (D-grip at 74), a riddle leant edge-on against the turves stacked grass to grass, and a hand-bier carrying a coil of lowering rope",
+    "w": 196,
+    "h": 76,
+    "at": "floor",
+    "anchor": [
+     98,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "lg_bier_herse": {
+    "title": "A bier of oak (bed 32, its side rails run out past both ends as carrying grips) with a coffin under a black pall (its ridge 50 over the floor) laid over a herse of iron uprights and a ridge rail: the pall sags between the dark iron finials, falls in folds to a bone-pale border with a madder running stitch and a fringe, a long pale cross on its side; a wreath of yew on the ridge",
+    "w": 130,
+    "h": 65,
+    "at": "floor",
+    "anchor": [
+     65,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "lg_pyre_stack": {
+    "title": "The Ashwardens' pyre, cold: a crib of five courses (long logs, and grey-brown split sticks laid across) on a hearth of heat-cracked fired-clay slabs, a body board on top; grey faggots of brushwood bound with withies, bone-pale ash banked at its ends, an ash rake leant on it; an urn cart with three urns of ashes (earthenware, lead, unglazed clay)",
+    "w": 211,
+    "h": 80,
+    "at": "floor",
+    "anchor": [
+     105,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "lg_watch_post": {
+    "title": "The Watch's lantern post: an oak post with a lead cap on a knapped-flint plinth, an iron crook with a scrolled strut from which the Watch lantern hangs on two links (lowest edge 92, flame 100), the row board nailed on, the hand-bell on a hook, a hook pole leant against the post to lift the lantern down (flames)",
+    "w": 84,
+    "h": 135,
+    "flames": [
+     [
+      66,
+      37
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     42,
+     135
+    ],
+    "strakers": 2.11
+   },
+   "lg_coffin_hoist": {
+    "title": "A coffin hoist over an open grave: sheerlegs of two silvered spars on iron shoes, crossed and lashed at the head (113), an iron-strapped block with its sheave and hook, the fall down to a spreader bar and two slings round an elm coffin (iron grips, lead name plate) hanging over two putlog boards; the running end down to a windlass on the left leg (ratchet wheel, pawl, crank); a guy to a stake; the spoil banked behind",
+    "w": 172,
+    "h": 125,
+    "at": "floor",
+    "anchor": [
+     86,
+     125
+    ],
+    "strakers": 1.95
+   },
+   "lg_hearse_cart": {
+    "title": "A two-wheeled hand hearse: a wheel of 44 with fourteen spokes on leaf springs and shackles, a black-panelled bed (47) with silvered mouldings and coffin rollers, a canopy on three turned posts with a scalloped valance, black curtains tied back with oxblood cords, urn finials; its shafts propped on a stand, a rear step",
+    "w": 165,
+    "h": 106,
+    "at": "floor",
+    "anchor": [
+     82,
+     106
+    ],
+    "strakers": 1.66
+   },
+   "lg_watch_box": {
+    "title": "A kirkyard watch-box for guarding new graves: a panelled oak sentry box with a round-arched mouth (76 clear inside, on a 6 px plinth), its hood leaded with standing seams under a ball finial (91), an arched architrave with a lettered keystone, a bench inside with the Watch's oxblood cloak folded on it, on a knapped-flint footing",
+    "w": 72,
+    "h": 104,
+    "at": "floor",
+    "anchor": [
+     36,
+     104
+    ],
+    "strakers": 1.63
+   }
+  },
+  "extras": {
+   "ex_lime_streaks": {
+    "title": "Lime leached from a coping joint: a white crust at the joint, seven runs greying down a flint wall, a tear at each foot",
+    "w": 27,
+    "h": 43,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "ex_smoke_lick": {
+    "title": "Soot fanned up from a pyre-house door head, blackest at the lintel, spreading as it climbs and breaking into streaks (48 wide: over a 42 opening and its jambs)",
+    "w": 43,
+    "h": 35,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     21,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "ex_clay_smears": {
+    "title": "Yellow grave clay wiped off boots onto the flags: two smears, heel crescents, crumbs",
+    "w": 41,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_rail_rust": {
+    "title": "Two grave-rail stubs sawn off in their lead plugs on a coping, rust bled down in fans",
+    "w": 22,
+    "h": 21,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "ex_flint_moss": {
+    "title": "Dull tufted moss grown along the mortar joints of a flint wall, thickest at the damp foot",
+    "w": 37,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     18,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "ex_spade_scar": {
+    "title": "A fresh spade cut in the turf: the clean slit, a sod flap turned back on its hinge showing clay, crumbs",
+    "w": 36,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_damp_stain": {
+    "title": "A dark weep under a sill, tide-marked in two rings, drip runs at its foot (a wet stain, no wax)",
+    "w": 22,
+    "h": 28,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "ex_tablet_ghost": {
+    "title": "The scar of a lost tablet: cleaner render broken at its edges, four cramp holes bleeding rust, the ghosts of its letters",
+    "w": 38,
+    "h": 28,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     19,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "ex_frost_hollow": {
+    "title": "Hoar in a turf hollow: dull rime along the grass tops (ice 1..3), the dish greyed to its rims",
+    "w": 46,
+    "h": 5,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "ex_door_frame_flint": {
+    "title": "A doorway frame of freestone and knapped flint: long-and-short jambs with an inner chamfer, a four-centred arch of voussoirs springing at 72 with its crown at 80 (42 clear inside, frame only), flint spandrels under a square label with block stops; plinth blocks at the feet",
+    "w": 66,
+    "h": 96,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     33,
+     96
+    ],
+    "strakers": 1.5
+   },
+   "ex_string_course": {
+    "title": "A chapel string course: a moulded freestone band in 24 px lengths (weathered top, roll, face, hollow, drip lip), a four-petal fleuron carved on every other block",
+    "w": 72,
+    "h": 11,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     36,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "ex_coping_ball": {
+    "title": "The end of a wall's coping: a moulded freestone coping run (weathered top, throated drip) stopped by a raised end block with a projecting cap stone and a ball finial on a turned neck (laid on the room's own wall top)",
+    "w": 40,
+    "h": 30,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "ex_lych_bargeboard": {
+    "title": "A lych-gate bargeboard: two carved oak boards meeting at a steep gable, a lower edge cut in rounded scallops and pierced with quatrefoils, grain along each board, a king-post finial above and a turned knob under the apex",
+    "w": 92,
+    "h": 48,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     46,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "ex_kerb_corner": {
+    "title": "A grave-kerb corner: a lettered freestone kerb run met by a corner block with a pyramid cap, an iron cramp across the joint with its rust, moss in the angle",
+    "w": 32,
+    "h": 12,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "ex_lettered_lintel": {
+    "title": "A lettered freestone lintel with eared ends: a sunk panel of two incised lines either side of a carved hourglass",
+    "w": 72,
+    "h": 15,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     36,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "ex_flint_pier": {
+    "title": "A gate pier of knapped flint (120): freestone quoins long-and-short up both corners, a mid band, a moulded cornice block and a weathered pyramid cap, a chamfered plinth on footing blocks, the gate's two iron pintles leaded into its side",
+    "w": 32,
+    "h": 119,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     119
+    ],
+    "strakers": 1.86
+   },
+   "ex_mausoleum_column": {
+    "title": "A mausoleum column, Egyptian revival in freestone (120): square plinth, disc base, a shaft of bound papyrus stems with sheath leaves at its foot, five bindings, an open papyrus bell capital with lotus petals, a square abacus",
+    "w": 27,
+    "h": 114,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     114
+    ],
+    "strakers": 1.78
+   },
+   "ex_lych_post": {
+    "title": "An oak lych-gate post (110), its grain running along each timber: jowled under an incised tie-beam, chamfered between stops, two curved arch braces tenoned and pegged into it, on a freestone padstone",
+    "w": 44,
+    "h": 105,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     105
+    ],
+    "strakers": 1.64
+   },
+   "ex_yew_crutch": {
+    "title": "A yew crutch (100): an oak prop cut with its natural crotch, packed with flints, an iron band under the crotch, a sacking saddle lashed in the crotch holding up a drooping red-brown yew limb that ends in flat needle sprays",
+    "w": 54,
+    "h": 100,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     27,
+     100
+    ],
+    "strakers": 1.56
+   },
+   "ex_obelisk_shaft": {
+    "title": "An obelisk of polished granite (130): two freestone steps and a plinth, a granite die with an incised panel under a cavetto cornice, a tapering shaft with a hard gleam on its right arris, a pyramidion, a laurel wreath cut frosted into the polish",
+    "w": 30,
+    "h": 127,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     127
+    ],
+    "strakers": 1.98
+   },
+   "ex_crook_lantern": {
+    "title": "The Watch's crook lantern: an iron back plate, a twisted arm ending in a curled crook on a scrolled strut, the Watch's horn-paned lantern hung from a ring, a strip of madder rag knotted on the arm (flame 86)",
+    "w": 36,
+    "h": 33,
+    "flames": [
+     [
+      25,
+      25
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     18,
+     64
+    ],
+    "strakers": 0.52
+   },
+   "ex_pyre_cresset": {
+    "title": "A pyre-house cresset: an iron fire basket of bowed straps on two hoops in a socket on a braced wall arm, charred split billets of pitch pine standing in it with embers in their splits, ash caked in its foot (flame 82)",
+    "w": 33,
+    "h": 38,
+    "flames": [
+     [
+      21,
+      3
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     16,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "ex_grave_lantern": {
+    "title": "A grave lantern on a pole: an oak pole leaded into a freestone socket with iron collars, on its head an iron lantern with an ogee dome, ball and ring, two horn panes glowing, a base tray on a cup bracket (flame 77 over the floor)",
+    "w": 20,
+    "h": 100,
+    "flames": [
+     [
+      10,
+      22
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     100
+    ],
+    "strakers": 1.56
+   }
+  }
+ }
+}

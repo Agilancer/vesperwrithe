@@ -1752,6 +1752,328 @@
      111
     ],
     "strakers": 1.73
+   },
+   "lg_oubliette_mouth": {
+    "title": "The oubliette's mouth: kerb, grate, davit and cradle",
+    "w": 144,
+    "h": 105,
+    "at": "floor",
+    "anchor": [
+     72,
+     105
+    ],
+    "strakers": 1.64
+   },
+   "lg_cage_tripod": {
+    "title": "Gibbet cage on its tripod over the marked flag",
+    "w": 144,
+    "h": 205,
+    "at": "floor",
+    "anchor": [
+     72,
+     205
+    ],
+    "strakers": 3.2
+   },
+   "lg_labour_crank": {
+    "title": "Hard-labour crank with its brake screw and counter",
+    "w": 120,
+    "h": 91,
+    "at": "floor",
+    "anchor": [
+     60,
+     91
+    ],
+    "strakers": 1.42
+   },
+   "lg_drowning_cistern": {
+    "title": "Drowning cistern with its pump and alarm bell",
+    "w": 207,
+    "h": 102,
+    "at": "floor",
+    "anchor": [
+     103,
+     102
+    ],
+    "strakers": 1.59
+   }
+  },
+  "extras": {
+   "ex_tally_calendar": {
+    "title": "A prisoner's calendar scratched in weeks of seven, a moon ring for the month",
+    "w": 32,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     16,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_seep_moss": {
+    "title": "Water weeping from a mortar joint: moss, a wet fan, salts and a glint",
+    "w": 15,
+    "h": 37,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "ex_rust_weep_ring": {
+    "title": "Tether ring on a leaded staple with rust bled down beneath it",
+    "w": 12,
+    "h": 34,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_scratched_names": {
+    "title": "Initials, a date, a cross and the castle's bell scratched with a nail",
+    "w": 38,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     19,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "ex_slime_streak": {
+    "title": "Green-black slime run down the wall from a weep hole",
+    "w": 10,
+    "h": 45,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "ex_torch_soot": {
+    "title": "Soot plume of a long-gone torch over its sheared socket",
+    "w": 21,
+    "h": 43,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "ex_damp_bloom": {
+    "title": "Rising damp at a wall foot with salts blooming along its crest",
+    "w": 48,
+    "h": 20,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     24,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "ex_chain_drag": {
+    "title": "Scores in the flags where a chain was dragged",
+    "w": 44,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_crack_water": {
+    "title": "A crack through the stone with water seeping out and a drip",
+    "w": 16,
+    "h": 42,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "ex_old_bloodstain": {
+    "title": "Old bloodstain soaked dark into a flag and its joint",
+    "w": 30,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "ex_cell_door_frame": {
+    "title": "Iron-bound cell doorway: long-and-short jambs, iron reveals, pintles, lock keep, cell plate; opening 42 x 72",
+    "w": 68,
+    "h": 92,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     34,
+     92
+    ],
+    "strakers": 1.44
+   },
+   "ex_hewn_lintel": {
+    "title": "Rough-hewn lintel stone with an iron hasp staple leaded into it",
+    "w": 60,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     30,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_drain_endcap": {
+    "title": "Head of a floor drain at the wall: arched outlet with three bars and slime",
+    "w": 26,
+    "h": 16,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_weep_skirting": {
+    "title": "Chamfered stone skirting with a weep hole and its dribble",
+    "w": 64,
+    "h": 11,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     32,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "ex_iron_ledge_cap": {
+    "title": "Black-iron end shoe of a ledge with a chain eye and a wall stay",
+    "w": 18,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "ex_judas_grille": {
+    "title": "Squint in a dressed block: crossed iron grille and a raised slide shutter",
+    "w": 24,
+    "h": 24,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_hewn_pillar": {
+    "title": "Pillar of living rock left in a cut gallery: flared, pick-dressed, bedded, a sooted lamp niche, its number struck in",
+    "w": 40,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_oak_prop": {
+    "title": "Oak prop shoring a cracked roof: head-tree and wedges, split post bound with iron straps, sole plate and folding wedges",
+    "w": 44,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_shackle_pier": {
+    "title": "Ashlar pier with tether rings at ankle, belt and raised-hand height, a wrist cuff, a chain and open leg iron",
+    "w": 30,
+    "h": 120,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     120
+    ],
+    "strakers": 1.88
+   },
+   "ex_bone_band_pier": {
+    "title": "Cell-brick pier on a stone base with a band of bones laid in black mortar and a stone cap",
+    "w": 30,
+    "h": 116,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     116
+    ],
+    "strakers": 1.81
+   },
+   "ex_gaol_torch": {
+    "title": "Gaol torch: spiked back strap, twisted arm, drip pan and a ring collar holding the haft at a lean",
+    "w": 24,
+    "h": 44,
+    "flames": [
+     [
+      19,
+      3
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "ex_guard_lantern": {
+    "title": "Guard's pierced iron lantern on a hanger bar: conical roof, slotted body, horn-paned door, a stay",
+    "w": 22,
+    "h": 48,
+    "flames": [
+     [
+      13,
+      25
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     48
+    ],
+    "strakers": 0.75
    }
   }
  }

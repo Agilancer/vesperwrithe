@@ -152,6 +152,10 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `headsman_block` | Headsman's block on its scaffold | 195 x 85 | 1.33 | floor | back | - |
 | `iron_maiden` | Iron maiden standing open | 110 x 99 | 1.55 | floor | back | - |
 | `pit_winch` | Pit kerb, trap hatch and winch | 126 x 111 | 1.73 | floor | back | 1 |
+| `lg_oubliette_mouth` | The oubliette's mouth: kerb, grate, davit and cradle | 144 x 105 | 1.64 | floor | back | - |
+| `lg_cage_tripod` | Gibbet cage on its tripod over the marked flag | 144 x 205 | 3.2 | floor | back | - |
+| `lg_labour_crank` | Hard-labour crank with its brake screw and counter | 120 x 91 | 1.42 | floor | back | - |
+| `lg_drowning_cistern` | Drowning cistern with its pump and alarm bell | 207 x 102 | 1.59 | floor | back | - |
 
 ## Scenery
 
@@ -207,3 +211,30 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `pincers_block` | Pincers on a chopping block | 24 x 26 | 0.41 | floor | back | - |
 | `lime_sacks` | Sacks of lime | 38 x 24 | 0.38 | floor | back | - |
 | `pitch_pot` | Pot of pitch | 23 x 20 | 0.31 | floor | back | - |
+
+## Extras: decals, trim, columns, light fixtures
+
+| key | what | size | strakers | at | layer | flames |
+|---|---|---|---|---|---|---|
+| `ex_tally_calendar` | A prisoner's calendar scratched in weeks of seven, a moon ring for the month | 32 x 16 | 0.25 | wall | back | - |
+| `ex_seep_moss` | Water weeping from a mortar joint: moss, a wet fan, salts and a glint | 15 x 37 | 0.58 | wall | back | - |
+| `ex_rust_weep_ring` | Tether ring on a leaded staple with rust bled down beneath it | 12 x 34 | 0.53 | wall | back | - |
+| `ex_scratched_names` | Initials, a date, a cross and the castle's bell scratched with a nail | 38 x 20 | 0.31 | wall | back | - |
+| `ex_slime_streak` | Green-black slime run down the wall from a weep hole | 10 x 45 | 0.7 | wall | back | - |
+| `ex_torch_soot` | Soot plume of a long-gone torch over its sheared socket | 21 x 43 | 0.67 | wall | back | - |
+| `ex_damp_bloom` | Rising damp at a wall foot with salts blooming along its crest | 48 x 20 | 0.31 | floor | back | - |
+| `ex_chain_drag` | Scores in the flags where a chain was dragged | 44 x 7 | 0.11 | floor | back | - |
+| `ex_crack_water` | A crack through the stone with water seeping out and a drip | 16 x 42 | 0.66 | wall | back | - |
+| `ex_old_bloodstain` | Old bloodstain soaked dark into a flag and its joint | 30 x 8 | 0.13 | floor | back | - |
+| `ex_cell_door_frame` | Iron-bound cell doorway: long-and-short jambs, iron reveals, pintles, lock keep, cell plate; opening 42 x 72 | 68 x 92 | 1.44 | floor | back | - |
+| `ex_hewn_lintel` | Rough-hewn lintel stone with an iron hasp staple leaded into it | 60 x 16 | 0.25 | wall | back | - |
+| `ex_drain_endcap` | Head of a floor drain at the wall: arched outlet with three bars and slime | 26 x 16 | 0.25 | floor | back | - |
+| `ex_weep_skirting` | Chamfered stone skirting with a weep hole and its dribble | 64 x 11 | 0.17 | floor | back | - |
+| `ex_iron_ledge_cap` | Black-iron end shoe of a ledge with a chain eye and a wall stay | 18 x 22 | 0.34 | wall | back | - |
+| `ex_judas_grille` | Squint in a dressed block: crossed iron grille and a raised slide shutter | 24 x 24 | 0.38 | wall | back | - |
+| `ex_hewn_pillar` | Pillar of living rock left in a cut gallery: flared, pick-dressed, bedded, a sooted lamp niche, its number struck in | 40 x 128 | 2 | floor | back | - |
+| `ex_oak_prop` | Oak prop shoring a cracked roof: head-tree and wedges, split post bound with iron straps, sole plate and folding wedges | 44 x 128 | 2 | floor | back | - |
+| `ex_shackle_pier` | Ashlar pier with tether rings at ankle, belt and raised-hand height, a wrist cuff, a chain and open leg iron | 30 x 120 | 1.88 | floor | back | - |
+| `ex_bone_band_pier` | Cell-brick pier on a stone base with a band of bones laid in black mortar and a stone cap | 30 x 116 | 1.81 | floor | back | - |
+| `ex_gaol_torch` | Gaol torch: spiked back strap, twisted arm, drip pan and a ring collar holding the haft at a lean | 24 x 44 | 0.69 | wall | back | 1 |
+| `ex_guard_lantern` | Guard's pierced iron lantern on a hanger bar: conical roof, slotted body, horn-paned door, a stay | 22 x 48 | 0.75 | wall | back | 1 |

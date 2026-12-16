@@ -17,6 +17,16 @@ stay below the walking row.
 under a cloth of estate; 1.7; flames), `gallery_screen` (carved oak screen under a minstrels' gallery; the doorway is 44 x 72 with a dim far wall and a half-open leaf; 2.4; flames), `war_table` (map,
 model siege, plan chest; 1.8; flame).
 
+## The top-up (16 December 2026): five more showpieces and 22 extras
+Large, now ten: `lg_buffet_of_state` (a stepped buffet dressed with plate), `lg_armorial_overmantel` (a wall piece: the lord's arms
+with a bell charge between carved pilasters), `lg_minstrels_dais` (a chamber organ, a harp, a music stand on a low dais),
+`lg_tapestry_loom` (a high-warp loom with a hunt half woven), `lg_lords_harness` (his armour on its stand, a helm on a chest).
+Extras, `extras/<key>.png`: 10 decals (`ex_limewash_patch`, `ex_wine_stain`, `ex_sconce_scorch`, `ex_portrait_ghost`, `ex_cracked_tile`,
+`ex_smoke_licks`, `ex_hound_scratches`, `ex_tapestry_dust`, `ex_water_stain`, `ex_runner_end`), 6 trims (`ex_door_frame_oak`: a frame
+only, 42 x 72 inside; `ex_linenfold_end`, `ex_egg_dart_cornice`, `ex_picture_rail`, `ex_heraldic_corbel`, `ex_hound_newel`), 4 columns
+(`ex_pier_banner`, `ex_oak_post_antlers`, `ex_marble_bell_column`, `ex_hood_springer`) and 2 lights (`ex_torch_bracket`, and
+`ex_lamp_corona`: bronze oil lamps on an iron hoop, never candles, hung from the vault). The first 145 pieces were left as they were.
+
 ## Composed rooms (recipes)
 `node tools/art/arealib/mock.mjs keep <outDir> scenes` renders `tools/art/keep/scenes.mjs`: great_hall, solar, war_room, kitchen, trophy_hall, gallery, each at 640 x 360 with Straker standing in
 it. They show which wall/floor/ceiling/parallax/background-object/ledge/prop combinations were judged to work.

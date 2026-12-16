@@ -1,0 +1,1491 @@
+{
+ "note": "The wharf art library; see docs/WHARF_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_drowned_row": {
+    "title": "Warehouses leaning in black silt to their first-floor sills: loophole stacks, a lucam, a broken roof, still water mirroring them",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_net_lofts": {
+    "title": "Tall tarred net-lofts on a shingle hard, loft doors and davits, nets drying on net-horses, a punt hauled up",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sluice_house": {
+    "title": "The sluice house: the great wheel over an oak-framed storey and a crib of tarred baulks on piles, iron-bound sluice leaves in oak guides",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_water_gate": {
+    "title": "The water-gate in the city wall: oak gate-frame, portcullis raised, river towers, a boom chain on floats across still water",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_boat_shed": {
+    "title": "Inside a boat-shed: a hull in frame on the stocks, keel blocks, shores and staging, trusses over a hull-plank back wall",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_river_wall": {
+    "title": "The river wall: coping, cast bollards and a jib crane, fenders, rungs and rings, a sunk barge awash at its moorings",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_warehouse_hold": {
+    "title": "Inside a drowned warehouse: posts on bolsters, a hoist through the hatch, bales and casks, loopholes on the moon, standing water",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_fish_market": {
+    "title": "The closed fish market: oak arcade with arched knee braces, stall flaps down, fish boxes, a steelyard hung high, a ridge lantern",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_lock_wall": {
+    "title": "A lock wall half emptied: a stair cut in the stone, strapping hooks, a balance beam on the coping, hand-hold chains over the water",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_salt_store": {
+    "title": "Inside the salt store: a plank wall crusted with salt at its foot, ranks of herring barrels on stepped stages, salt heaps and a weighing frame",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_ropewalk": {
+    "title": "Inside the long low ropewalk: strands on T-stakes the whole length, the jack and its crank wheel, the top, coils on the floor",
+    "w": 512,
+    "h": 160,
+    "flames": []
+   },
+   "par_gate_tower": {
+    "title": "Inside the sluice-gate tower: the great wheel's shaft with its ratchet, pawl and chain wheels, the great chains down to the gate, galleries and ladders",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_masts": {
+    "title": "Silhouette: masts and rigging of sunk ships listing against the sky, rags of sail on cockbilled yards, hulls awash",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_city_wall": {
+    "title": "Silhouette: the city wall's river towers and water-gate, the city's roofs, the castle on its crag far beyond",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_cranes": {
+    "title": "Silhouette: a treadwheel crane, a jib crane and a travelling gantry with a slung load over low warehouses on the quay",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_far_bank": {
+    "title": "Silhouette: the far bank's roofs, a spire and a post mill over a wide band of still water that mirrors them",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_sil_piles": {
+    "title": "Silhouette: a forest of drowned piles and a broken jetty in three depths of river mist",
+    "w": 512,
+    "h": 200,
+    "flames": []
+   },
+   "par_sil_wheel_rim": {
+    "title": "Silhouette: the great wheel on its gantry over the sluice-house roofs: grooved tyre, twelve spokes, ratchet, drum, the hauling chain",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   }
+  },
+  "surfaces": {
+   "wh_clinker_strakes": {
+    "title": "Tarred clinker strakes with clench-nailed lands",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_hull_ribs": {
+    "title": "Inside a beached hull: carvel planks and grown oak frames",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_pile_row": {
+    "title": "Driven pile row under a waling, tide line and barnacle band",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_log_crib": {
+    "title": "Squared-log crib with header ends and rubble fill",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_fender_quay": {
+    "title": "Quay blocks with dog-bone cramps and bolted oak fenders",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_net_wall": {
+    "title": "Nets drying on pegs over a black tarred wall",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_tabby": {
+    "title": "Tabby: lime and oyster-shell render flaked to the shell",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_sluice_frame": {
+    "title": "Sluice-house framing: iron-strapped joints, iron knees, caulked planks",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_wrack_curtain": {
+    "title": "Bladderwrack curtain over wet black stone",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_mussel_bed": {
+    "title": "Mussel clumps and barnacle crusts on wet stone",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wh_deck_section": {
+    "title": "Wharf decking in section: deal ends on a spiked stringer",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "wh_black_silt": {
+    "title": "Black silt in level bands, shells and eel holes",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "wh_oyster_midden": {
+    "title": "Oyster-shell midden packed in silt",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "wh_slipway": {
+    "title": "Greased slipway skid on sleepers in rubble",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "wh_shingle": {
+    "title": "Wet shingle of many stones and sizes",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "wh_drowned_boards": {
+    "title": "Drowned floorboards under standing water",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "wh_eelgrass": {
+    "title": "Eelgrass bank: a combed mat over rhizomes",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "wh_ceil_underdeck": {
+    "title": "Under the wharf: plank butts, stringers, cap-beams, weed beards",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "wh_ceil_hull": {
+    "title": "Upturned hull from inside: keelson, pale ribs, tarred lands, gunwale",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "wh_ceil_netloft": {
+    "title": "Net-loft: oars laid up, rafter ends with nets swagged over them",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "wh_ceil_truss": {
+    "title": "Sluice-house king-post truss with iron rods and stirrups",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "wh_ceil_sailcloth": {
+    "title": "Patched sailcloth roofing on lashed spars",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "whp_pier_head": {
+    "title": "Pier head: deck on a pile stub, knee braces, stone corbel",
+    "h": 44,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_landing_stage": {
+    "title": "Landing stage on grown-oak knees bolted to the wall",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_netloft_gallery": {
+    "title": "Net-loft gallery on joist ends, a net hung to dry under it",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_quay_coping": {
+    "title": "Bullnosed quay coping with dog-bone cramps and oak fenders",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_barge_gunwale": {
+    "title": "Barge gunwale: cap rail, rubbing strake, clinker, copper bottom",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_crane_catwalk": {
+    "title": "Iron grating catwalk on triangular wall brackets",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_crib_top": {
+    "title": "Log crib top: squared stretchers, header ends, rubble",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_fish_crates": {
+    "title": "Stack of slatted fish crates, the catch in the gaps",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_mooring_dolphin": {
+    "title": "Mooring dolphin: piles bound with chain, down to the tide line",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_hull_plank": {
+    "title": "Salvaged clinker strakes on iron hanging knees",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "whp_chain_pallet": {
+    "title": "Cargo pallet in a rope sling on the hoist chains",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "whp_chain_gangplank": {
+    "title": "Gangplank slung on chains, a cleat along its underside",
+    "h": 10,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "whp_chain_sluice_leaf": {
+    "title": "Lifted sluice-gate leaf: iron-capped, iron-banded oak",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "whp_chain_basket_rack": {
+    "title": "Slatted rack with willow creels slung under it",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "wb_sluice_wheel": {
+    "title": "THE GREAT SLUICE WHEEL on its tarred gantry: a lifting wheel hauled by an endless chain from its grooved tyre, its drum winding the gate chains, ratchet and pawl",
+    "w": 414,
+    "h": 354,
+    "anchor": [
+     207,
+     354
+    ],
+    "strakers": 5.53
+   },
+   "wb_tread_crane": {
+    "title": "A treadwheel dock crane on a pile staging: the walking wheel in a tarred crane-house, the jib raking out, rope to a hook and a slung bale",
+    "w": 305,
+    "h": 321,
+    "anchor": [
+     152,
+     321
+    ],
+    "strakers": 5.02
+   },
+   "wb_drowned_house": {
+    "title": "A drowned warehouse leaning in the silt: loophole stack under the hoist at the gable, silt to the first-floor sills, a tide line",
+    "w": 302,
+    "h": 318,
+    "anchor": [
+     151,
+     318
+    ],
+    "strakers": 4.97
+   },
+   "wb_net_tower": {
+    "title": "A tall tarred net-loft tower: three lofts with open hatch doors, a davit at the gable, nets on a drying horse, a lean-to with barrels",
+    "w": 222,
+    "h": 308,
+    "anchor": [
+     111,
+     308
+    ],
+    "strakers": 4.81
+   },
+   "wb_beacon": {
+    "title": "A river beacon: a braced oak trestle on a cut-stone foot with a tide stave, a ladder, the railed platform and its cold iron cresset",
+    "w": 154,
+    "h": 346,
+    "anchor": [
+     77,
+     346
+    ],
+    "strakers": 5.41
+   },
+   "wb_water_gate": {
+    "title": "The water-gate in the city wall: a passage under a great oak lintel, the portcullis raised to its teeth, hoarded towers, fenders, a log boom",
+    "w": 402,
+    "h": 302,
+    "anchor": [
+     201,
+     302
+    ],
+    "strakers": 4.72
+   },
+   "wb_mitre_gate": {
+    "title": "A pair of tarred lock gates shut in a fendered quay: iron-strapped leaves, raking braces, balance beams out over the quay, paddle gear, a lantern",
+    "w": 420,
+    "h": 211,
+    "flames": [
+     [
+      205,
+      19
+     ]
+    ],
+    "anchor": [
+     210,
+     211
+    ],
+    "strakers": 3.3
+   },
+   "wb_boat_shed": {
+    "title": "An open boat-shed along its side: a ship half built on the stocks (planked forward, in frame aft), keel blocks, shores, staging, a lantern",
+    "w": 406,
+    "h": 220,
+    "flames": [
+     [
+      213,
+      48
+     ]
+    ],
+    "anchor": [
+     203,
+     220
+    ],
+    "strakers": 3.44
+   },
+   "wb_fish_hall": {
+    "title": "The fish-market hall at its gable end: louvred lantern, tie beam and struts, stockfish on poles, the slab counter, the steelyard, a lantern",
+    "w": 402,
+    "h": 230,
+    "flames": [
+     [
+      97,
+      118
+     ]
+    ],
+    "anchor": [
+     201,
+     230
+    ],
+    "strakers": 3.59
+   },
+   "wb_cog_bow": {
+    "title": "A sunk cog's bow rearing out of the silt: bleached clinker over tarred, through-beams, the raked stem, the battlemented forecastle, a stove-in hole",
+    "w": 342,
+    "h": 301,
+    "anchor": [
+     171,
+     301
+    ],
+    "strakers": 4.7
+   }
+  },
+  "scenery": {
+   "sf_iron_bitts": {
+    "title": "cast-iron twin bollard",
+    "w": 46,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     23,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sf_oak_bollard": {
+    "title": "oak bollard with a rope wrap",
+    "w": 32,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     16,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_hawser_coil": {
+    "title": "hawser coil",
+    "w": 41,
+    "h": 15,
+    "at": "floor",
+    "anchor": [
+     20,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sf_anchor": {
+    "title": "stocked anchor",
+    "w": 48,
+    "h": 59,
+    "at": "floor",
+    "anchor": [
+     24,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sf_grapnel": {
+    "title": "grapnel and its line",
+    "w": 45,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     22,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sf_crab_pots": {
+    "title": "crab pots",
+    "w": 50,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     25,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_eel_trap": {
+    "title": "eel trap of slats",
+    "w": 63,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     31,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_fish_swills": {
+    "title": "swills of herring and eels",
+    "w": 50,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     25,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_herring_barrel": {
+    "title": "open salt-herring barrel",
+    "w": 25,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     12,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_sea_chest": {
+    "title": "sea chest",
+    "w": 40,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     20,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_ballast_barrow": {
+    "title": "ballast hand-barrow",
+    "w": 70,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     35,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sf_boathooks": {
+    "title": "boat-hook and gaff in a crutch",
+    "w": 70,
+    "h": 58,
+    "at": "floor",
+    "anchor": [
+     35,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sf_harpoon_rack": {
+    "title": "harpoons in a rack",
+    "w": 32,
+    "h": 85,
+    "at": "floor",
+    "anchor": [
+     16,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "sf_tar_kettle": {
+    "title": "tar kettle over a fire",
+    "w": 37,
+    "h": 41,
+    "flames": [
+     [
+      18,
+      33
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     18,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "sf_caulk_bench": {
+    "title": "caulker's bench",
+    "w": 57,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     28,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_rope_jack": {
+    "title": "rope-maker's hook wheel",
+    "w": 65,
+    "h": 53,
+    "at": "floor",
+    "anchor": [
+     32,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sf_gut_table": {
+    "title": "gutting table",
+    "w": 66,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     33,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sf_salt_sacks": {
+    "title": "salt sacks",
+    "w": 46,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     23,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_sunk_cart": {
+    "title": "mud-sunk hand cart",
+    "w": 72,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     36,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sf_oar_rack": {
+    "title": "oars and sculls in a rack",
+    "w": 40,
+    "h": 109,
+    "at": "floor",
+    "anchor": [
+     20,
+     109
+    ],
+    "strakers": 1.7
+   },
+   "sf_rudder": {
+    "title": "a barge's rudder",
+    "w": 55,
+    "h": 84,
+    "at": "floor",
+    "anchor": [
+     27,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "sf_cork_floats": {
+    "title": "a seine heaped with its floats",
+    "w": 47,
+    "h": 14,
+    "at": "floor",
+    "anchor": [
+     23,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "sf_guard_lantern": {
+    "title": "the guard's lantern post",
+    "w": 28,
+    "h": 94,
+    "flames": [
+     [
+      22,
+      17
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     14,
+     94
+    ],
+    "strakers": 1.47
+   },
+   "sf_cask_buoy": {
+    "title": "cask buoy on chocks",
+    "w": 37,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     18,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sf_net_horse": {
+    "title": "net-mending horse",
+    "w": 56,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     28,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sf_quay_pump": {
+    "title": "the quay pump and its trough",
+    "w": 50,
+    "h": 58,
+    "at": "floor",
+    "anchor": [
+     25,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sw_net_pegs": {
+    "title": "One tanned net drying over three pegs in a tarred rail: its head-rope in two sagging swags with cork floats, open diamond mesh between, a short bunch tapering to a tail under each peg, lead sinkers spread along the foot-rope, weed in one swag and a torn place in the other",
+    "w": 64,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     32,
+     34
+    ],
+    "strakers": 0.66
+   },
+   "sw_ship_lantern": {
+    "title": "A bronze ship's lantern (vent cap, dome, glass globe in guard wires, fount) hung from a forged arm with a scroll brace on a wall plate; flame at ~80 (flames)",
+    "w": 30,
+    "h": 41,
+    "flames": [
+     [
+      22,
+      29
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     15,
+     63
+    ],
+    "strakers": 0.64
+   },
+   "sw_mooring_ring": {
+    "title": "A ringbolt plate spiked into the quay, a heavy iron ring slimed and barnacled below the tide mark, a parted hawser still hitched to it, weed",
+    "w": 18,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     9,
+     14
+    ],
+    "strakers": 0.69
+   },
+   "sw_davit_block": {
+    "title": "A small iron davit turning in two collars on a tarred post: a strapped elm block at its eye, the fall belayed on an oak cleat, a hook on the other part",
+    "w": 46,
+    "h": 63,
+    "at": "wall",
+    "anchor": [
+     23,
+     43
+    ],
+    "strakers": 0.98
+   },
+   "sw_name_board": {
+    "title": "A wreck's carved bow name board, PATIENCE in raised letters worn to the wood, cable mouldings, a volute at one end and the other broken off along a split; two rusted spikes, barnacles, a weed strand",
+    "w": 68,
+    "h": 17,
+    "at": "wall",
+    "anchor": [
+     34,
+     53
+    ],
+    "strakers": 0.27
+   },
+   "sw_oilskins": {
+    "title": "Oilskins on a tarred peg rail: an oiled smock hung by its neck loop with stiff shining creases, a black sou'wester by its tie, a pair of tarred sea boots by their pull loops",
+    "w": 58,
+    "h": 37,
+    "at": "wall",
+    "anchor": [
+     29,
+     27
+    ],
+    "strakers": 0.58
+   },
+   "sw_fish_string": {
+    "title": "A string of fish through the gills on a withy rod, slung by a cord from an iron spike: three mackerel (18 px, 40 cm) with barred blue backs and a mottled codling (25 px, 60 cm)",
+    "w": 26,
+    "h": 39,
+    "at": "wall",
+    "anchor": [
+     13,
+     27
+    ],
+    "strakers": 0.61
+   },
+   "sw_green_pennant": {
+    "title": "The Wharf guard's forest-green swallow-tail lashed along an ash staff in an iron wall socket, hanging limp and wet, a pale anchor half worn off at the hoist",
+    "w": 56,
+    "h": 58,
+    "at": "wall",
+    "anchor": [
+     28,
+     90
+    ],
+    "strakers": 0.91
+   },
+   "sw_cleat_hank": {
+    "title": "A cast-iron horn cleat bolted to a tarred oak pad, a line made fast on it in figure-eights, the rest coiled and hung from the east horn by a bight through its neck, falling in a tall loop",
+    "w": 28,
+    "h": 40,
+    "at": "wall",
+    "anchor": [
+     14,
+     58
+    ],
+    "strakers": 0.63
+   },
+   "sw_tide_board": {
+    "title": "A painted tide-table board under a little gable drip-cap: a row of moon phases, ruled columns of worn figures, a wave mark; damp and salt-bloomed at its foot",
+    "w": 34,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     17,
+     47
+    ],
+    "strakers": 0.67
+   },
+   "sw_rope_fender": {
+    "title": "A coach-whipped rope fender on a short chain from a ringbolt, a tarred crown, rubbed pale where hulls ground it, its core's tail frayed",
+    "w": 13,
+    "h": 50,
+    "at": "wall",
+    "anchor": [
+     6,
+     32
+    ],
+    "strakers": 0.78
+   },
+   "sc_net_swag": {
+    "title": "A tanned net slung between two ceiling hooks: cork floats along the sagging head-rope, the mesh hanging in a deep belly with lead sinkers, a dead herring and weed caught in it",
+    "w": 63,
+    "h": 51,
+    "at": "ceil",
+    "anchor": [
+     31,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sc_block_tackle": {
+    "title": "Block and tackle: a chain from a ceiling eye to a strapped double block, four falls reeved to a single block with a swivel cargo hook, the hauling part slack in a bight",
+    "w": 22,
+    "h": 94,
+    "at": "ceil",
+    "anchor": [
+     11,
+     94
+    ],
+    "strakers": 1.47
+   },
+   "sc_hang_lantern": {
+    "title": "A pierced-tin lanthorn with warm horn panes hung on a tarred rope from a ceiling hook: pierced cone cap, straps, door hinges, a drip pan (flames)",
+    "w": 16,
+    "h": 59,
+    "flames": [
+     [
+      9,
+      50
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     8,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sc_eel_pole": {
+    "title": "Eels drying on a bleached spar slung on two ropes from ceiling hooks, hung by twine through the gills, slick and tapering with a cold sheen",
+    "w": 62,
+    "h": 56,
+    "at": "ceil",
+    "anchor": [
+     31,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "sc_rope_hanks": {
+    "title": "Rope hanks on an iron S-hook under a chain: a heavy hawser hank seized at its neck, a light heaving line coiled in front with its monkey's fist dangling",
+    "w": 28,
+    "h": 82,
+    "at": "ceil",
+    "anchor": [
+     14,
+     82
+    ],
+    "strakers": 1.28
+   },
+   "sc_cargo_sling": {
+    "title": "A cargo sling on a cargo hook under a swivel and chain: a tarred rope net gathered by four legs, two salt sacks bulging between its meshes",
+    "w": 35,
+    "h": 80,
+    "at": "ceil",
+    "anchor": [
+     17,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "sx_wrack_mound": {
+    "title": "A low mound of wet bladderwrack and kelp: paired bladders, a kelp stipe with its claw holdfast and brown blade trailing, a mussel caught in it, a cold wet sheen",
+    "w": 49,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     24,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_rope_end": {
+    "title": "A parted hawser lying over a stone: a crown knot at one end, the other whipped and unlaid into a frayed brush",
+    "w": 53,
+    "h": 9,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     26,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "sx_shells_stones": {
+    "title": "Shingle at the tide line: three wet stones, a pair of mussel halves, an oyster, a whelk on its lip and a ribbed cockle",
+    "w": 38,
+    "h": 9,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "sx_crate_corner": {
+    "title": "A smashed slatted fish crate: one post snapped, the top slat broken short and the middle one sagging on a crack, herring tails standing out of it and one spilled",
+    "w": 37,
+    "h": 25,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sx_chain_loop": {
+    "title": "A rusted stud-link mooring chain thrown down in a loop, links face and edge in turn, a bow shackle with barnacles, weed caught in a link",
+    "w": 50,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     25,
+     15
+    ],
+    "strakers": 0.23
+   }
+  },
+  "large": {
+   "lg_capstan": {
+    "title": "A quay capstan: oak bed, cast pawl ring with notches and two pawls, a waisted barrel of six whelps, an iron-hooped drumhead with sockets and four oak bars at belt height (35..38; one points at us, one is hidden), three turns of stud chain led to an old cannon bollard, the slack flaked on the deck, spare bars racked upright",
+    "w": 214,
+    "h": 76,
+    "at": "floor",
+    "anchor": [
+     107,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "lg_sluice_gear": {
+    "title": "The sluice paddle gear (ph_sluice): a quay-stone housing with dog-bone cramps and oak corner fenders, a cast-iron A standard on a bolted bed plate, a toothed rack rising from its gland past the rack pinion and through two guides to a lifting eye (165), the great spur wheel, the crank pinion and crank at chest height (handle 45..70), and a weighted pawl in the spur teeth",
+    "w": 88,
+    "h": 171,
+    "at": "floor",
+    "anchor": [
+     44,
+     171
+    ],
+    "strakers": 2.67
+   },
+   "lg_wharf_crane": {
+    "title": "A timber post crane on a cramped stone pier with an oak fender: the oak post turns in an iron collar, a bleached oak jib rakes from an iron shoe to its head (176), an iron tie with a turnbuckle; the winch (drum, spur wheel, crank pinion, crank, pawl) on the post; the fall over the masthead and jib-head sheaves to a forged hook and a corded canvas bale with a merchant's mark, lowest edge 92",
+    "w": 162,
+    "h": 184,
+    "at": "floor",
+    "anchor": [
+     81,
+     184
+    ],
+    "strakers": 2.88
+   },
+   "lg_tide_post": {
+    "title": "The tide post: a tarred oak post driven in the silt, an iron cap and an iron fish vane; a painted gauge board in feet (figures 1..9, a foot 11 px) flaking to the tar, stained and greened below the flood line, barnacles low down; step irons; a little oak gallows with a bronze warning bell (lip at 146) and its pull rope led by a fairlead to a cleat at hand height",
+    "w": 58,
+    "h": 199,
+    "at": "floor",
+    "anchor": [
+     29,
+     199
+    ],
+    "strakers": 3.11
+   },
+   "lg_boat_shelter": {
+    "title": "A 4 m clinker skiff turned over on two bleached trestles as a shelter: lands lit along each lap, clench nails, a copper tingle on her bottom, an iron stovepipe through her planks, a net hung drying over her bow with cork floats, crab pots and a coil of line in her shade, an oar leant on her transom, an unlit lantern on a nail",
+    "w": 169,
+    "h": 87,
+    "at": "floor",
+    "anchor": [
+     84,
+     87
+    ],
+    "strakers": 1.36
+   },
+   "lg_fish_stage": {
+    "title": "A fish-drying stage: three tarred posts, two bleached rails with knee braces and rope lashings, a curtain of stockfish hung over both rails, slatted eel pots stacked under it, a ladder to the top rail",
+    "w": 185,
+    "h": 110,
+    "at": "floor",
+    "anchor": [
+     92,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "lg_moored_barge": {
+    "title": "A river lighter moored in still water: tarred carvel hull with bleached wales, bow bitts with the hawser made fast to a pile, a hatch under a tarpaulin with battens and wedges, a deckhouse with a dim lit window and a stovepipe, a lashed water cask, a barn-door rudder on pintles with a curved tiller, a riding light on a pole off the deckhouse roof (flames, 72 over the foot)",
+    "w": 224,
+    "h": 91,
+    "flames": [
+     [
+      126,
+      18
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     112,
+     91
+    ],
+    "strakers": 1.42
+   }
+  },
+  "extras": {
+   "ex_tide_line_stain": {
+    "title": "The tide line: a level crust of salt with the wet stain of the flood under it, a slime lip and runs dripping lower",
+    "w": 46,
+    "h": 10,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     23,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "ex_weed_beard": {
+    "title": "A weed beard: a slimed root band and ribbons of wrack hanging off it, the longest with bladders",
+    "w": 30,
+    "h": 24,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_barnacle_crust": {
+    "title": "Barnacle crust on a wet dark patch, a knot of blue-black mussels among them",
+    "w": 28,
+    "h": 13,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "ex_salt_bloom": {
+    "title": "Salt bloom feathering out of a hairline crack in clumps, lit on their upper edges",
+    "w": 24,
+    "h": 12,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "ex_tar_drips": {
+    "title": "Tar weeping from a seam in glossy runs, a drop at the end of each and the moon on their wet edges",
+    "w": 20,
+    "h": 28,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "ex_rust_ring_run": {
+    "title": "A mooring ring on its eye-bolt and the rust run fanning down the wall under it",
+    "w": 12,
+    "h": 34,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_mud_splash": {
+    "title": "Black silt splashed up a wall foot: a low smear on the floor line, splatter climbing, shells in it",
+    "w": 38,
+    "h": 10,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "ex_guano_streaks": {
+    "title": "Gull droppings crusted off a ledge and streaking down, chalky grey-white",
+    "w": 16,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "ex_seep_crack": {
+    "title": "A seep crack: water oozing from a crack in a dark wet fan, slime and moss along it, a drip with a moon glint",
+    "w": 14,
+    "h": 34,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_wet_glint": {
+    "title": "A wet glint along a floor's edge where the wash comes over: a broken dark wet line with the moon caught on it in short level strokes, a drop or two below",
+    "w": 44,
+    "h": 5,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "ex_knee_door_frame": {
+    "title": "A doorway framed with ship's knees: tarred jambs on padstones, a salvaged yard for the lintel with its dead sheave still in its slot, a grown knee under each end of it outside the jambs; 42 x 72 clear, tide-green at the foot",
+    "w": 92,
+    "h": 84,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     46,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "ex_bull_rail": {
+    "title": "A tarred bull rail on oak chocks along the quay lip, bolted down, its top chafed pale and grooved by warps, a woven fender over it",
+    "w": 64,
+    "h": 16,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     32,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_coping_end": {
+    "title": "The bullnosed end of a granite quay coping over a stepped-back course of ashlar, warp grooves worn in its arris, a cramp over each joint, an oak fender block under the nose",
+    "w": 34,
+    "h": 18,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_taffrail_balustrade": {
+    "title": "A ship's stern taffrail set up as a balustrade: tarred cap and foot rails, bleached turned balusters (one gone, one snapped), a carved scallop in the name panel",
+    "w": 96,
+    "h": 26,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     48,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "ex_wale_strake": {
+    "title": "A ship's wale spiked along a wall as a rubbing rail: rounded top, a bead under it, flush spike heads, an iron chafe plate, a horn cleat with a rope's turns, a mooring ring",
+    "w": 96,
+    "h": 18,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     48,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_mast_column": {
+    "title": "A ship's lower mast stepped as a column in an iron-strapped oak block: oak wedges round the heel, sail hoops slid down to rest on them, iron bands, the hounds and crosstree, a bolster across the head",
+    "w": 22,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_pile_column": {
+    "title": "A tarred timber pile as a column, its waist eaten thin by the worm at the old water line, barnacled and weeded below, iron dogs, its head bleached and split under a strapped sole plate",
+    "w": 20,
+    "h": 122,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "ex_iron_quay_column": {
+    "title": "A cast-iron quay column on a bollard foot, its shaft girt with three mouldings cast like laid rope, a mooring ring on a lug, a bell capital under a square abacus",
+    "w": 26,
+    "h": 126,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_fendered_pier": {
+    "title": "A stone pier on a plinth under an impost, a timber fender pile strapped to its face and chafed bright by hulls, a woven rope fender on a lanyard, iron cramps across the ashlar's joints",
+    "w": 38,
+    "h": 126,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_davit_lantern": {
+    "title": "A ship's lantern on a swan-necked iron davit clamped to the wall, hung on its halyard over a sheave in the head and made fast to a cleat on the post",
+    "w": 30,
+    "h": 48,
+    "flames": [
+     [
+      25,
+      21
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "ex_tar_barrel_beacon": {
+    "title": "A tar-barrel beacon: a tarred pole in an oak tabernacle with iron stays, an iron cresset at its head holding a tar barrel burnt open and alight, tar runs and soot down the pole",
+    "w": 26,
+    "h": 124,
+    "flames": [
+     [
+      12,
+      8
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     124
+    ],
+    "strakers": 1.94
+   }
+  }
+ }
+}
