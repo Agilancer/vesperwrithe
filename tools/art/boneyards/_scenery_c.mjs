@@ -1,5 +1,5 @@
 // The Bone Yards scenery, FLOOR builder, part c: the gravediggers' and Ashwardens' work gear (roster in _scenery_a.mjs).
-import { mk, item, shape, bx, cy, cH, post, beam, boards, pole, cord, strap, nail, rust, stone, flint, mound, clod, heap, sack, on, run,
+import { mk, item, shape, bx, cy, cH, post, beam, boards, pole, cord, strap, nail, rust, stone, flint, mound, clod, heap, sack, sackUp, logL, on, run,
   H, idx, cl, DP, EA, GR, BK, WD, I, LM, HL, BN, DT, RU, RB, RG, ST, GB } from './_scenery_kit.mjs';
 
 // a split log lying along the picture: bark on its round back, the split face lighter, short checks in the split
@@ -11,50 +11,52 @@ function log(img, x, y, w, h, o = {}) { const seed = o.seed ?? 1, split = o.spli
       if (end) c = i < 1 ? (sp ? WD[1] : BK[1]) : (sp ? WD[3] : BK[3]); img.px(x + i, y + j, c); } }
   if (split !== 'none') for (let i = 3; i < w - 3; i += 6 + Math.floor(H(i, seed, 2) * 5)) { const yy = split === 'top' ? y : y + h - 2; img.px(x + i, yy, WD[1]); img.px(x + i + 1, yy, WD[1]); } }
 
-// 18 pyre wood: a rick of split cordwood between two stakes, and brushwood faggots tied with withy leant on its end
-const pyreFaggots = () => mk(58, 40, (img) => {
-  const yb = 39;
-  // two stakes holding the rick's ends
-  for (const x of [3, 37]) post(img, x, 8, 3, yb - 8 + 1, BK, 2, { seed: x });
-  // courses of split logs lying along the picture, each course offset, splits up and down at random
-  const courses = [[yb - 5, 5, [[1, 15], [16, 20]]], [yb - 10, 5, [[1, 20], [21, 16]]], [yb - 15, 5, [[2, 13], [15, 21]]], [yb - 20, 5, [[1, 18], [19, 18]]], [yb - 25, 5, [[4, 31]]]];
-  courses.forEach(([y, h, ls], r) => ls.forEach(([x, w], k) => log(img, 3 + x, y, w, h, { seed: r * 3 + k, split: H(r, k, 4) > 0.5 ? 'top' : 'bot' })));
-  for (const x of [3, 37]) post(img, x, 8, 3, yb - 8 + 1, BK, 2, { seed: x });
-  // a withy binding between the stake tops over the rick
-  cord(img, 4, 12, 38, 12, RB, 2, 1);
-  // the faggots: bundles of thin sticks, a withy band near each end, leant on the rick's end
-  for (const [bx0, by0, bx1, by1, sd] of [[42, yb, 33, 6, 1], [51, yb, 43, 9, 2], [56, yb, 52, 16, 3]]) {
-    for (let k = -2; k <= 2; k++) { const len = Math.hypot(bx1 - bx0, by1 - by0), nx = -(by1 - by0) / len, ny = (bx1 - bx0) / len, o = k * 1.1;
-      const ext = H(k, sd, 3) * 3; pole(img, Math.round(bx0 + nx * o), Math.round(by0 + ny * o), Math.round(bx1 + nx * o - (bx1 - bx0) / len * ext), Math.round(by1 + ny * o - (by1 - by0) / len * ext), k > 0 ? RB : WD, k > 0 ? 2 : 2, 1); }
-    for (const t of [0.22, 0.72]) { const x = Math.round(bx0 + (bx1 - bx0) * t), y = Math.round(by0 + (by1 - by0) * t); for (let k = -3; k <= 3; k++) on(img, x + k, y + Math.round(k * (bx1 - bx0) / (by0 - by1) * -1), k > 0 ? RB[3] : RB[1]); } }
+// 18 pyre wood: a rick of round and split logs laid along the picture between two stakes, and brushwood faggots tied with withy leant on its end
+const pyreFaggots = () => mk(58, 42, (img) => {
+  const yb = 41;
+  // logs of different girth in courses, gaps between them, some split with the pale face up; the ends rounded, never a ringed end to us
+  const L = [[yb - 6, 2, 17, 6, 1, 'r'], [yb - 6, 20, 17, 6, 2, 's'], [yb - 12, 4, 15, 6, 3, 'r'], [yb - 11, 20, 16, 5, 4, 'r'], [yb - 17, 2, 19, 5, 5, 's'], [yb - 17, 22, 13, 6, 6, 'r'], [yb - 23, 6, 15, 6, 7, 'r'], [yb - 22, 22, 12, 5, 8, 's'], [yb - 28, 9, 16, 5, 9, 'r']];
+  for (const [y, x, w, h, sd, k] of L) { logL(img, 3 + x, y, w, h, sd % 3 === 0 ? RG : BK, sd % 3 === 0 ? 2 : 3, { seed: sd, knots: [3 + (sd * 5) % (w - 6)] });
+    if (k === 's') { for (let i = 1; i < w - 1; i++) { img.px(3 + x + i, y, WD[i > w * 0.6 ? 3 : 2]); img.px(3 + x + i, y + 1, WD[1]); } } }
+  // the stakes at the rick's ends, with a withy band slung between their tops over it
+  for (const x of [2, 39]) post(img, x, 9, 3, yb - 9 + 1, BK, 1, { seed: x });
+  cord(img, 3, 12, 40, 12, RB, 1, 2);
+  // three faggots of thin brushwood: cut butts on the ground, the sticks splaying to twiggy tops, two withy bands each
+  for (const [bx0, bx1, top, sd] of [[42, 36, 4, 1], [49, 45, 8, 2], [55, 53, 14, 3]]) {
+    for (let k = -3; k <= 3; k++) { const xb = bx0 + k * 0.8, xt = bx1 + k * 1.6 + (H(k, sd, 2) - 0.5) * 2, yt = top + Math.abs(k) * 1.2 + H(k, sd, 3) * 2;
+      pole(img, Math.round(xb), yb, Math.round(xt), Math.round(yt), k > 0 ? RG : BK, k > 0 ? 3 : (k < -1 ? 2 : 3), 1);
+      img.px(Math.round(xt) + (k > 0 ? 1 : -1), Math.round(yt) - 1, RG[2]); }
+    for (const t of [0.2, 0.62]) { const y = Math.round(yb - (yb - top) * t), x = Math.round(bx0 + (bx1 - bx0) * t); for (let i = -3; i <= 3; i++) img.px(x + i, y, i > 0 ? RB[3] : RB[2]); } }
   return []; });
 
-// 19 the gravedigger's tools: a long-handled spade, a mattock and a half-moon turf iron stood against a short post, blades clay-dirty
-const digTools = () => mk(36, 50, (img) => {
+// 19 the gravedigger's tools leant on a short oak post: a mattock head-up, a long-shafted grafting spade and an iron grave probe;
+//   the blades clay-dirty
+const digTools = () => mk(38, 50, (img) => {
   const yb = 49;
-  post(img, 14, 18, 6, yb - 18 + 1, WD, 2, { seed: 3 }); for (let i = 13; i < 21; i++) img.px(i, 17, WD[i > 17 ? 4 : 3]);
-  // an empty iron hook on the post
-  img.px(19, 22, I[3]); img.px(20, 22, I[4]); img.px(21, 23, I[3]); img.px(21, 24, I[3]); img.px(20, 25, I[2]);
-  // the mattock: haft leant on the post's left, the head on the ground (adze blade and pick)
-  pole(img, 6, yb - 3, 15, 15, WD, 3, 2);
-  shape(img, (s) => s.poly([[1, yb - 5], [6, yb - 7], [12, yb - 3], [12, yb - 1], [6, yb - 3], [2, yb - 2]], 1), { 1: bx(I, 2, { hi: 1 }) });
-  for (let x = 2; x < 7; x++) on(img, x, yb - 3, DT[2]);
-  // the spade: a long straight ash shaft with a T-grip, a narrow grafting blade with a tread, leant on the post's right; clay on the blade
-  pole(img, 28, yb - 13, 17, 5, WD, 3, 2); for (let i = 0; i < 6; i++) img.px(14 + i, 5 - Math.round(i * 0.2), WD[i > 2 ? 4 : 3]);
-  shape(img, (s) => s.poly([[26, yb - 14], [31, yb - 13], [32, yb - 4], [30, yb], [28, yb - 4]], 1), { 1: bx(I, 3, { hi: 1, rt: 1 }) });
-  for (const [x, y] of [[28, yb - 6], [29, yb - 5], [30, yb - 3], [29, yb - 3], [30, yb - 2], [31, yb - 7]]) on(img, x, y, DT[2]); on(img, 30, yb - 10, DT[3]); on(img, 31, yb - 10, DT[3]);
-  for (let i = 25; i < 32; i++) img.px(i, yb - 14, I[4]);
-  // the turf iron: a half-moon blade on a short neck and a T-handle, leant in front
-  pole(img, 21, yb - 6, 24, 16, WD, 2, 2); for (let i = 0; i < 6; i++) img.px(21 + i, 15, WD[i > 2 ? 4 : 3]);
-  for (let i = 0; i < 9; i++) { const d = Math.abs(i - 4), y = yb - 1 - Math.round(Math.sqrt(Math.max(0, 16 - d * d)) * 0.9); for (let yy = y; yy <= yb - 3 + (d > 3 ? -1 : 0); yy++) img.px(17 + i, yy, I[yy === y ? 4 : i > 4 ? 3 : 2]); }
-  for (let i = 18; i < 25; i++) on(img, i, yb - 1, DT[2]);
+  post(img, 16, 18, 6, yb - 18 + 1, WD, 2, { seed: 3 }); for (let i = 15; i < 23; i++) img.px(i, 17, WD[i > 19 ? 4 : 3]);
+  // the mattock on the left, leant head-up on the post: an ash haft, the head a curved pick to one side and an adze blade to the other
+  pole(img, 4, yb, 13, 18, WD, 3, 2);
+  { const cx = 13.5, cy0 = 16.5, px = 0.95, py = 0.3, P = [];
+    for (let k = 0; k <= 10; k++) { const t = k / 10, hw = 2.2 - t * 1.8, bend = t * t * 2.2; P.push([cx - px * 11 * t - py * 0 + 0, cy0 - py * 11 * t + bend - hw]); }
+    for (let k = 10; k >= 0; k--) { const t = k / 10, hw = 2.2 - t * 1.8, bend = t * t * 2.2; P.push([cx - px * 11 * t, cy0 - py * 11 * t + bend + hw]); }
+    const A = [[cx + 1, cy0 - 2], [cx + px * 8, cy0 + py * 8 - 2.6], [cx + px * 8 + 0.4, cy0 + py * 8 + 2.4], [cx + 1, cy0 + 2]];
+    shape(img, (s) => { s.poly(P, 1); s.poly(A, 1); s.rect(Math.round(cx) - 2, Math.round(cy0) - 3, 4, 6, 2); }, { 1: bx(I, 2, { hi: 2, rt: 1 }), 2: bx(I, 3, { hi: 1, rt: 1 }) });
+    for (let j = -2; j <= 2; j++) img.px(Math.round(cx + px * 8), Math.round(cy0 + py * 8) + j, I[4]); }
+  // the grave probe: a long iron rod with a ring head, leant on the post's right
+  pole(img, 25, yb, 22, 7, I, 3, 1); for (const [x, y, c] of [[21, 5, I[3]], [22, 4, I[4]], [23, 5, I[4]], [21, 6, I[2]], [23, 6, I[3]], [22, 7, I[2]]]) img.px(x, y, c);
+  // the spade: a straight ash shaft with a T-grip, iron straps up the shaft from the socket, a long narrow blade with a tread, clay on it
+  pole(img, 31, yb - 14, 21, 6, WD, 3, 2); for (let i = 0; i < 6; i++) img.px(18 + i, 6 - Math.round(i * 0.2), WD[i > 2 ? 4 : 3]);
+  for (let j = 0; j < 6; j++) { img.px(31 - Math.round(j * 0.55), yb - 15 - j, I[2]); img.px(32 - Math.round(j * 0.55), yb - 15 - j, I[3]); }
+  shape(img, (s) => s.poly([[29, yb - 15], [34, yb - 15], [33.5, yb - 3], [32.5, yb], [30.5, yb], [29.5, yb - 3]], 1), { 1: { R: I, b: 3, mode: 'cyl' } });
+  for (let i = 28; i < 35; i++) img.px(i, yb - 15, I[4]);
+  for (const [x, y] of [[30, yb - 4], [31, yb - 3], [31, yb - 2], [32, yb - 4], [30, yb - 8], [31, yb - 8], [32, yb - 1]]) on(img, x, y, DT[2]);
   return []; });
 
 // 20 cut turves stacked on a board to be laid back over a grave: two piles, sods grass-down and grass-up in turn, a turf lifter leant on
 const turfStack = () => mk(44, 32, (img) => {
   const yb = 31;
   beam(img, 1, yb - 2, 42, 3, WD, 1, { seed: 3 });
-  const sod = (x, y, w, grassUp, seed) => { for (let i = 0; i < w; i++) { const sag = (i < 2 || i > w - 3) ? 1 : 0; for (let j = sag; j < 4; j++) { let c;
+  const sod = (x, y, w, grassUp, seed) => { const l0 = Math.floor(H(seed, 1, 7) * 2), r0 = Math.floor(H(seed, 2, 7) * 2); for (let i = -l0; i < w + r0; i++) { const sag = (i < 1 - l0 || i > w + r0 - 2) ? 1 : 0; for (let j = sag; j < 4; j++) { let c;
       if (grassUp ? j < 2 : j > 1) c = GR[cl(2 + (j === (grassUp ? 0 : 3) ? (grassUp ? 1 : -1) : 0) + (i > w * 0.6 ? 1 : 0) - (H(i >> 1, j, seed) > 0.8 ? 1 : 0), 1, 4)];
       else c = DT[cl(2 + (j === 0 ? 1 : 0) + (i > w * 0.6 ? 1 : 0) - (H(i >> 1, j, seed + 1) > 0.75 ? 1 : 0), 0, 4)]; img.px(x + i, y + j, c); } }
     if (grassUp) for (let i = 2; i < w - 2; i += 3) if (H(i, seed, 5) > 0.5) { img.px(x + i, y - 1, GR[3]); img.px(x + i + 1, y - 1, GR[2]); } };
@@ -74,8 +76,8 @@ const screenSieve = () => mk(52, 44, (img) => {
   // the legs behind, splayed to the ground, a cross rail
   pole(img, x0 + 2, y0 + 3, 5, yb, WD, 1, 2); pole(img, x1 - 3, y0 + 3, 47, yb, WD, 1, 2);
   // the mesh: an open square lattice of 1 px wire on a 4 px pitch, the uprights lit, the cross wires dark; earth shows through the holes
-  for (let y = y0 + 3; y < y1 - 2; y++) for (let x = x0 + 3; x < x1 - 3; x++) { const vx = (x - x0) % 4 === 0, hy = (y - y0) % 4 === 0;
-    if (vx) img.px(x, y, I[3]); else if (hy) img.px(x, y, I[1]); else if (!img.a(x, y)) img.px(x, y, DP[1]); }
+  for (let y = y0 + 3; y < y1 - 2; y++) for (let x = x0 + 3; x < x1 - 3; x++) { const vx = (x - x0) % 3 === 0, hy = (y - y0) % 3 === 0;
+    if (vx && hy) img.px(x, y, I[4]); else if (hy) img.px(x, y, I[3]); else if (vx) img.px(x, y, I[2]); else if (!img.a(x, y)) img.px(x, y, DP[1]); }
   // the frame: two stiles and two rails of deal, nailed at the corners
   for (const x of [x0, x1 - 3]) post(img, x, y0, 3, y1 - y0, WD, 2, { seed: x });
   beam(img, x0, y0, x1 - x0, 3, WD, 2, { seed: 4 }); beam(img, x0, y1 - 3, x1 - x0, 3, WD, 2, { seed: 5 });
@@ -86,21 +88,22 @@ const screenSieve = () => mk(52, 44, (img) => {
   for (let x = 6; x < 46; x++) if (!img.a(x, yb)) img.px(x, yb, DT[1]);
   return []; });
 
-// 22 lime sacks for the graves: two sacks stood up, one slumped, one slit and spilling quicklime, a wooden scoop in the spill
-const limeSacks = () => mk(48, 26, (img) => {
-  const yb = 25;
-  sack(img, 9, yb + 1, 14, 21, RB, 2, { neck: 4 });
-  sack(img, 22, yb + 1, 15, 17, RB, 1, { neck: 3 });
-  // the slit sack lying on its side: a long bag shape, the slit at its right end, lime spilt from it in a low heap
-  shape(img, (s) => s.poly([[25, yb - 10], [38, yb - 11], [42, yb - 7], [41, yb], [25, yb]], 1), { 1: { R: RB, b: 2, mode: 'cylH', side: 1 } });
-  for (let x = 28; x < 40; x += 4) for (let j = 0; j < 4; j++) on(img, x + (j > 1 ? 1 : 0), yb - 8 + j, RB[1]);
-  heap(img, 35, yb + 1, 12, 7, LM, 2, { cs: 3, seed: 6, prof: (u) => Math.pow(Math.sin(Math.min(1, u * 1.2) * Math.PI), 0.6), softTop: true });
-  for (let j = yb - 9; j < yb - 4; j++) { on(img, 41, j, LM[1]); on(img, 40, j, RB[0]); }
-  // lime dust on the sacks where they were humped, in patches; a merchant's mark painted on the tall one
-  for (const [x, y, w] of [[5, yb - 12, 4], [10, yb - 8, 3], [18, yb - 6, 4], [29, yb - 9, 3], [7, yb - 3, 5]]) for (let i = 0; i < w; i++) on(img, x + i, y, LM[1]);
-  for (const [x, y] of [[8, yb - 15], [9, yb - 15], [10, yb - 15], [9, yb - 16], [9, yb - 14], [9, yb - 13]]) on(img, x, y, BK[1]);
+// 22 lime sacks for the graves: two sacks stood up with tied necks, one lying slit at its end and spilling quicklime, a wooden scoop in it
+const limeSacks = () => mk(50, 28, (img) => {
+  const yb = 27;
+  // the one lying slit: a long bag on its side, its tied end to the left, the slit mouth at the right with the lime run out of it
+  shape(img, (s) => s.poly([[22, yb - 10], [37, yb - 11], [41, yb - 8], [41, yb], [22, yb]], 1), { 1: { R: RG, b: 2, mode: 'cylH', side: 1 } });
+  for (let x = 25; x < 39; x += 4) for (let j = 0; j < 4; j++) on(img, x + (j > 1 ? 1 : 0), yb - 8 + j, RG[1]);
+  heap(img, 36, yb + 1, 13, 7, LM, 2, { cs: 3, seed: 6, prof: (u) => Math.pow(Math.sin(Math.min(1, u * 1.2) * Math.PI), 0.6), softTop: true });
+  for (let j = yb - 8; j < yb - 3; j++) { on(img, 41, j, LM[1]); on(img, 40, j, RG[0]); }
+  // the two stood up, tied, one slumping against the other
+  sackUp(img, 9, yb, 14, 24, RG, 2, { tie: BK[1], tie2: RB[2] });
+  sackUp(img, 20, yb, 13, 19, RG, 2, { slump: -2, tie: BK[1], tie2: RB[2] });
+  // lime dust on the sacking where it was humped (patches), and a merchant's painted mark
+  for (const [x, y, w] of [[5, yb - 12, 3], [11, yb - 7, 3], [18, yb - 5, 4], [28, yb - 9, 3], [6, yb - 2, 4]]) for (let i = 0; i < w; i++) on(img, x + i, y, LM[1]);
+  for (const [x, y] of [[8, yb - 16], [9, yb - 16], [10, yb - 16], [9, yb - 17], [9, yb - 15], [9, yb - 14]]) on(img, x, y, BK[1]);
   // the scoop: a wooden hand-scoop bedded in the lime, its handle up
-  shape(img, (s) => s.poly([[36, yb - 6], [42, yb - 7], [42, yb - 4], [37, yb - 3]], 1), { 1: bx(WD, 3, { hi: 1 }) }); pole(img, 42, yb - 6, 46, yb - 11, WD, 3, 2);
+  shape(img, (s) => s.poly([[37, yb - 6], [43, yb - 7], [43, yb - 4], [38, yb - 3]], 1), { 1: bx(WD, 3, { hi: 1 }) }); pole(img, 43, yb - 6, 47, yb - 11, WD, 3, 2);
   return []; });
 
 // 23 a barrow of grave clay: a navvy's deep plank barrow on a solid plank wheel, heaped with spade-cut clay, a clod fallen off
@@ -114,15 +117,15 @@ const clayBarrow = () => mk(64, 32, (img) => {
   for (const x of [24, 45]) { strap(img, x, yb - 19, 2, 11, 2); nail(img, x, yb - 18, I, 2); }
   // the clay: spade-cut blocks with flat lit facets and dark cut faces, heaped over the tray's rim
   for (const [x, y, w, h, sd] of [[19, yb - 25, 9, 6, 1], [27, yb - 28, 10, 9, 2], [36, yb - 26, 9, 7, 3], [44, yb - 23, 6, 4, 4], [23, yb - 23, 7, 4, 5]]) {
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const cut = i > w * 0.55 && j < h - 1; img.px(x + i, y + j, DT[cl((cut ? 4 : 2) + (j === 0 ? 1 : 0) - (i === 0 ? 1 : 0) - (H(i >> 1, j >> 1, sd) > 0.8 ? 1 : 0), 0, 4)]); }
-    for (let j = 1; j < h; j++) img.px(x + Math.ceil(w * 0.55), y + j, DT[1]); }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const cut = i > w * 0.55 && j < h - 1; img.px(x + i, y + j, EA[cl((cut ? 5 : 3) + (j === 0 ? 1 : 0) - (i === 0 ? 1 : 0) - (H(i >> 1, j >> 1, sd) > 0.8 ? 1 : 0), 1, 5)]); }
+    for (let j = 1; j < h; j++) img.px(x + Math.ceil(w * 0.55), y + j, EA[2]); }
   // the wheel: solid plank disc in an iron tyre on an iron axle in the tray's cheeks
   const wx = 51, wy = yb - 9, r = 9;
   for (let y = wy - r; y <= wy + r; y++) for (let x = wx - r; x <= wx + r; x++) { const d = Math.hypot(x + 0.5 - wx, y + 0.5 - wy); if (d > r) continue; const l = (x + 0.5 - wx) * 0.6 - (y + 0.5 - wy) * 0.8;
     if (d > r - 1.5) img.px(x, y, I[l > 2 ? 4 : l > -2 ? 3 : 1]); else { const pl = Math.floor((y - (wy - r)) / 6); img.px(x, y, (y - (wy - r)) % 6 === 0 ? WD[0] : WD[cl(2 + (l > 3 ? 1 : l < -3 ? -1 : 0) - (pl === 1 ? 0 : 0), 0, 5)]); } }
   for (const [x, y, c] of [[wx, wy, I[4]], [wx + 1, wy, I[3]], [wx, wy + 1, I[2]], [wx + 1, wy + 1, I[1]]]) img.px(x, y, c);
   // a clod fallen off under the tray, clay smeared on the tyre
-  clod(img, 30, yb - 3, 5, 4, DT, 2); clod(img, 36, yb - 2, 3, 3, DT, 3); for (const [x, y] of [[44, yb - 5], [45, yb - 4], [56, yb - 12]]) on(img, x, y, DT[3]);
+  clod(img, 30, yb - 3, 5, 4, EA, 3); clod(img, 36, yb - 2, 3, 3, EA, 4); for (const [x, y] of [[44, yb - 5], [45, yb - 4], [56, yb - 12]]) on(img, x, y, EA[4]);
   return []; });
 
 // 24 shoring and a ladder: grave-shoring planks stood on end with two struts, iron dogs on a nail; a gravedigger's ladder leant over them
@@ -145,7 +148,7 @@ const knappingPile = () => mk(54, 30, (img) => {
   const yb = 29;
   // raw nodules, knobbly in their white crust, one cracked open
   for (const [x, y, rx, ry, sd, kn] of [[6, yb - 9, 4, 3.5, 1, false], [13, yb - 12, 4.2, 3.6, 2, false], [9, yb - 4, 5, 3.6, 3, false], [17, yb - 4, 4.4, 3.4, 4, true], [3, yb - 3, 2.6, 2.6, 5, false]])
-    flint(img, x, y, rx, ry, { seed: sd, knap: kn, irr: 1.8, cb: 1, ctop: 2, rind: [0, 1, 2] });
+    flint(img, x, y, rx, ry, { seed: sd, knap: kn, irr: 1.8, cb: 0, ctop: 1, rind: [0, 1, 1] });
   // the squared flints: dressed to oblong faces, glassy dark, a thin rind at some edges, stacked in three courses like bricks
   const sq = (x, y, w, h, sd) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const rim = (j === 0 && H(i, sd, 2) > 0.5) || (i === w - 1 && H(j, sd, 3) > 0.6);
       let c = rim ? BN[1] : (j === 0 ? ST[3] : i === w - 1 ? ST[2] : j === h - 1 ? DP[1] : i === 0 ? DP[2] : ((i + j * 2 + sd) % 5 === 0 ? ST[1] : DP[3])); img.px(x + i, y + j, c); }
@@ -162,11 +165,11 @@ const knappingPile = () => mk(54, 30, (img) => {
 
 export const ITEMS = [
   item('sf_pyre_faggots', "The Ashwardens' pyre wood, cold: a rick (top 31) of split logs laid along the picture in five courses, bark backs and split faces, between two stakes with a withy band over; three brushwood faggots tied with withy leant on its end", pyreFaggots),
-  item('sf_dig_tools', "The gravedigger's tools against a short oak post with an empty lantern hook: a long-shafted grafting spade with a T-grip (44), a mattock with its head on the ground, a half-moon turf iron, the blades clay-dirty", digTools),
+  item('sf_dig_tools', "The gravedigger's tools leant on a short oak post: a mattock head-up (curved pick and adze blade on an ash haft), an iron grave probe with a ring head (44), a long-shafted grafting spade with a T-grip, strapped socket and a narrow blade (44), the blades clay-dirty", digTools),
   item('sf_turf_stack', 'Cut turves (sods 4 thick) stacked on a board in two piles, grass-down and grass-up in turn, to be laid back over a filled grave; a turf lifter with a flat heart blade leant on them', turfStack),
-  item('sf_screen_sieve', 'An earth screen (38): a deal frame of square wire mesh (an open lattice on a 4 px pitch) propped facing us on two splayed legs, the fine riddled earth heaped behind it, stones and a split flint rolled down in front', screenSieve),
-  item('sf_lime_sacks', 'Sacks of quicklime for the graves (21): one stood with a painted cross mark, one slumped, one lying slit at the end with the lime spilt in a white heap and a wooden scoop bedded in it; lime dust on the sacking', limeSacks),
-  item('sf_clay_barrow', "A navvy's deep plank barrow (tray top 23) on a solid plank wheel with an iron tyre, heaped with spade-cut blocks of grave clay, long handles and a leg; a clod fallen under it", clayBarrow),
+  item('sf_screen_sieve', 'An earth screen (38): a deal frame of square wire mesh (an open lattice of 1 px wire on a 3 px pitch, earth showing through) propped facing us on two splayed legs, the fine riddled earth heaped behind it, stones and a split flint rolled down in front', screenSieve),
+  item('sf_lime_sacks', 'Sacks of quicklime for the graves (21): two stood up with tied necks and fanned ears (one with a painted cross mark, one slumping on it), one lying slit at the end with the lime spilt in a white heap and a wooden scoop bedded in it; lime dust on the sacking', limeSacks),
+  item('sf_clay_barrow', "A navvy's deep plank barrow (tray top 23) on a solid plank wheel with an iron tyre, heaped with spade-cut blocks of purple-brown grave clay, long handles and a leg; a clod fallen under it", clayBarrow),
   item('sf_shoring_ladder', "Grave shoring: four planks stood on end (49..58), clay to the dig line, two struts at their foot, iron dogs hung on a nail; a gravedigger's ladder (68) leant over them", shoringLadder),
   item('sf_knapping_pile', "A flint knapper's pile: raw nodules heaped in their white crust (one cracked open), squared knapped flints stacked like bricks in three courses, an elm knapping block with a leather pad and a hammer, glassy flakes at the foot", knappingPile),
 ];

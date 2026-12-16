@@ -83,7 +83,9 @@ export function gwSil(S, cx, cy, R, o = {}) { const { ty, rIn, hub, rat, drum } 
   S.ell(cx, cy, drum, drum, v);
   for (let i = 0; i < K.GW.n; i++) { const a = K.gwAng(i), w = Math.max(3, Math.round(R * 0.055)); S.seg(cx + Math.cos(a) * rat, cy + Math.sin(a) * rat, cx + Math.cos(a) * (rIn + 1), cy + Math.sin(a) * (rIn + 1), w, v); }
   S.ring(cx, cy, rIn, R, v); S.ring(cx, cy, R - ty + 1.5, R - 1.5, vg, -Math.PI, 0);
-  const r1 = rat - (rat - hub) * 0.45; S.ell(cx, cy, r1, r1, vg); for (let t = 0; t < n; t++) { const a0 = t / n * Math.PI * 2 - Math.PI, a1 = (t + 1) / n * Math.PI * 2 - Math.PI; S.poly([[cx + Math.cos(a0) * r1, cy + Math.sin(a0) * r1], [cx + Math.cos(a1) * rat, cy + Math.sin(a1) * rat], [cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1]], vg); }
+  // the ratchet ring: a dark disc with its teeth shallow and only a step off the drum, so far off it reads as a toothed ring, never a saw blade
+  const r1 = rat - Math.max(2, (rat - hub) * 0.25), vt = o.vt ?? v + 1; for (let t = 0; t < n; t++) { const a0 = t / n * Math.PI * 2 - Math.PI, a1 = (t + 1) / n * Math.PI * 2 - Math.PI; S.poly([[cx + Math.cos(a0) * r1, cy + Math.sin(a0) * r1], [cx + Math.cos(a1) * rat, cy + Math.sin(a1) * rat], [cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1]], vt); }
+  S.ell(cx, cy, r1, r1, vg);
   S.ell(cx, cy, hub * 0.5, hub * 0.5, v);
   if (o.chain) for (const x of [cx - R + 3, cx + R - 4]) S.rect(x - 1, cy, x + 1, o.chain, vg); }
 

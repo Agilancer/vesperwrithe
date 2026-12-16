@@ -1,0 +1,200 @@
+// The Bone Yards surfaces (25: walls 11, floors 8, ceilings 6, no stairs), SURF builder. Roster (key, size, what and why):
+// WALLS (back wall behind him; a step darker than what he touches once the engine dims them)
+//  by_flint_coursed      128  the signature: split flint nodules, glassy blue-black faces, white rind, in big and small pinning courses of lime
+//  by_flushwork_chequer  128  oblong chequer (32 x 16) of warm freestone ashlar and SQUARED knapped flint, lime washing down from the stones
+//  by_flint_galleted     128  flints islanded in wide pale lime joints pressed full of small dark flint chips (galleting)
+//  by_ledger_tablets     128  two rows of mural tablets (slate and freestone; arched, gabled, eared, oval) on string courses, letters illegible
+//  by_columbarium        128  the Ashwardens' urn wall: round-headed niches in freestone, each an urn, a lettered plate, a broken plate or dark
+//  by_grave_earth        128  the earth the dead claw through, cut away: humus, chalk rubble, clay, a grave cut with a rotted coffin, roots
+//  by_yew_mass           128  an old yew's crown: flat sprays of needles in two ranks, dark gaps, the fluted red-brown trunk between
+//  by_lychgate_frame     128  oak lych-gate framing: posts, cambered tie-beam, carved arch-braces, a shingled pent, a flint dwarf wall
+//  by_memento_frieze     128  a carved freestone frieze (winged hourglass, crossed spade and mattock, bell, crossed bones) over flint and render
+//  by_pyre_wall          128  pyre-house flint laced with brick bands and brick quoins, smoke-blackened upward, raked ash scored low
+//  by_kerb_terrace       128  a terrace wall rebuilt of old grave kerbs and broken headstones laid as walling (shoulders, lettering upside down)
+// FLOORS (the ground in section: row 0 is where he walks, about the top 32 rows show)
+//  by_turf_rows          128  grave rows: a trimmed turf skin laid in cut turves, raw clay under it with clean spade-cut faces
+//  by_fresh_clay         128  new-dug clay: a crown of lit clods, the spoil below in sticky lumps, spade blade marks
+//  by_pyre_bed           128  the pyre bed: bone-pale violet ash with charcoal over fired clay slabs, cracked and reddened
+//  by_gravel_walk        128  a gravel walk: lit gravel crown over a squared-flint kerb course, hoggin under it
+//  by_ledger_floor       128  slate ledger slabs edge-on, worn hollow on top, bedded on lime over the brick crown of a burial vault
+//  by_duckboards         128  duckboards (slat ends on a runner) laid over grave mud, standing water lying level in the ruts
+//  by_yew_litter         128  rust-red dead yew needles and fallen sprigs over dark humus threaded by yew roots
+//  by_sunken_graves      128  old graves in section: shaggy turf whose skin sags into settled grave shafts of mottled backfill
+// CEILINGS (soffits: the bottom rows meet the room's air, about the bottom 32 rows show)
+//  by_ceil_lych_slates    64  the lych-gate roof from below: stone slates in diminishing courses over rafter feet and a moulded wall-plate
+//  by_ceil_charnel_vault 128  the charnel vault: chamfered clunch ribs, flint rubble and lime between, smoke-stained in bands
+//  by_ceil_wagon_roof    128  the mortuary chapel's wagon roof: moulded ribs and purlins, boarded panels, carved bosses
+//  by_ceil_crypt_slabs   128  the crypt mouth: great slabs laid across on stepped corbels, lime run down the joints
+//  by_ceil_yew_canopy    128  a yew canopy seen from below: the paler undersides of the sprays, red-brown limbs crossing
+//  by_ceil_smoke_hood    128  the pyre-house hood: soot-glazed brick with ash crust over a heavy iron-strapped oak lip
+// Part A: the first six walls.
+import { settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, clay, pebble, root,
+  tagSet, tagAt, ST, DP, LM, BN, EA, DT, RU, WD, AS, IR, BK, CR, E } from './_surfaces_kit.mjs';
+
+// a turned vessel standing on yb, centred on cx: prof = half-widths from the top row down; banded across its width, lit upper right
+function vessel(im, cx, yb, prof, R, b, o = {}) {
+  const h = prof.length;
+  prof.forEach((hw, j) => { if (hw <= 0) return; const y = yb - h + j, x0 = Math.round(cx - hw), x1 = Math.round(cx + hw);
+    for (let x = x0; x < x1; x++) { const u = (x - x0 + 0.5) / (x1 - x0); let t = b + (u < 0.18 ? -1 : u > 0.6 && u < 0.85 ? 1 : 0);
+      if (j === 0 || prof[j - 1] < hw - 0.6) t += 1; if (j === h - 1) t -= 1; if (o.band && o.band.includes(j)) t -= 1;
+      P(im, x, y, idx(R, t)); tagSet(im, x, y, 4); } });
+}
+
+export const ITEMS = [
+  // 1. the signature: knapped flint in courses, big nodules alternating with a course of small pinning flints
+  { k: 'by_flint_coursed', title: 'Coursed knapped flint: split nodules in lime, big and pinning courses', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, LM, 1);
+    limeGround(im, 1.1, 11);
+    const rows = [12, 8, 11, 12, 9, 12, 10, 8, 12, 11, 10, 13];
+    flintCourses(im, { rows, seed: 4, gap: 1, w: (k, q, r) => (rows[r] <= 9 ? 5 + Math.floor(q * 4) : 8 + Math.floor(q * 7)) });
+    jointShade(im, -1);
+    // lime leached out of the joints runs down over a few faces, 2 px wide
+    for (const [x, y, n] of [[22, 30, 9], [87, 70, 12], [55, 108, 7]]) for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) if (tagAt(im, x + i, y + j) === 1) P(im, x + i, y + j, idx(LM, j < n - 3 ? 1 + i * 0.6 : 0.6));
+    return im;
+  } },
+  // 2. flushwork chequer: oblong panels of warm ashlar and of flint knapped SQUARE (tight courses, hairline joints)
+  { k: 'by_flushwork_chequer', title: 'Flushwork chequer: oblong ashlar panels and squared knapped flint', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, LM, 0.8), W = field(7, S, 5, 4);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) {
+      const x = c * 32 + (r % 2 ? 0 : 0), y = r * 16;
+      if ((r + c) % 2 === 0) {
+        const q = hash(c, r, 3), b = 2.1 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.3 : 0);
+        ashlarBlock(im, x + 1, y, 31, 15, LM, b, { f: (i, j) => (W(x + i, y + j) < -0.45 ? -0.8 : 0) + (j > 10 && i < 6 ? -0.4 : 0), chip: q > 0.6 ? 'ne' : q < 0.2 ? 'sw' : null });
+        if (q > 0.82) for (let j = 3; j < 12; j++) P(im, x + 14 + (j > 7 ? 1 : 0), y + j, idx(LM, 0.6));          // a hairline crack
+      } else {
+        for (let rr = 0; rr < 4; rr++) { let xx = x + 1 - (rr % 2 ? 2 : 0), k = 0;
+          while (xx < x + 32) { const q = hash(k, r * 4 + rr, c + 9), w = Math.min(4 + Math.floor(q * 3), x + 32 - xx); if (w < 2) break;
+            const R = q < 0.7 ? ST : DP, b = q < 0.7 ? 1.6 : 2.6;
+            for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { if (xx + i < x + 1) continue; let t = b + (j === 0 ? 1 : 0) + (i === w - 1 ? 0.7 : 0) - (j === 2 && i < 2 ? 0.7 : 0); P(im, xx + i, y + rr * 4 + j, idx(R, t)); tagSet(im, xx + i, y + rr * 4 + j, 1); }
+            if (hash(k, r * 4 + rr, c + 19) < 0.32 && w >= 4 && xx + w - 3 >= x + 1) { P(im, xx + w - 3, y + rr * 4, idx(ST, 5)); P(im, xx + w - 2, y + rr * 4, idx(ST, 6)); }   // the glint on a squared face
+            xx += w + 1; k++; } }
+      }
+    }
+    jointShade(im, -1);
+    // rain washes lime from the ashlar down over the flint panel beneath: pale runs 2 wide
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) if ((r + c) % 2 === 0 && hash(c, r, 41) < 0.55) { const x = c * 32 + 6 + Math.floor(hash(c, r, 42) * 20), n = 4 + Math.floor(hash(c, r, 43) * 6);
+      for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) P(im, x + i, r * 16 + 16 + j, idx(LM, j < n - 2 ? 1.6 + i * 0.5 : 1)); }
+    return settle(im);
+  } },
+  // 3. galleting: flints islanded in wide lime joints, the joints pressed full of small dark flint chips
+  { k: 'by_flint_galleted', title: 'Galleted flint: wide lime joints pressed full of flint chips', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, LM, 2);
+    limeGround(im, 1.8, 21);
+    const rows = [14, 13, 14, 15, 13, 14, 15, 15, 15];
+    flintCourses(im, { rows, seed: 9, gap: 4, vgap: 3, w: (k, q) => 8 + Math.floor(q * 6), cortex: 0.22 });
+    // the gallets: slivers of flint pressed edge-out into the joints, 3 or 4 long, tilted this way and that, the upper end catching light
+    const CH = [[[0, 1, 'x'], [1, 1, 'x'], [2, 0, 'X']], [[0, 0, 'x'], [1, 0, 'x'], [2, 0, 'X'], [0, 1, 'k'], [1, 1, 'k']], [[0, 0, 'X'], [1, 1, 'x'], [2, 1, 'x']],
+      [[0, 0, 'X'], [0, 1, 'x'], [0, 2, 'x']], [[0, 0, 'x'], [1, 0, 'X'], [0, 1, 'x'], [1, 1, 'k']], [[0, 2, 'x'], [1, 1, 'x'], [2, 1, 'x'], [3, 0, 'X']]];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      if (hash(x, y, 77) > 0.2) continue;
+      const g = CH[Math.floor(hash(x, y, 78) * CH.length)]; let ok = true, near = false;
+      for (const [i, j] of g) for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (tagAt(im, x + i + u, y + j + v)) ok = false;
+      for (const [i, j] of g) for (const [u, v] of [[0, -2], [0, 2], [-2, 0], [2, 0], [0, -3], [0, 3]]) if (tagAt(im, x + i + u, y + j + v) === 1) near = true;
+      if (!ok || !near) continue;
+      for (const [i, j, c] of g) { P(im, x + i, y + j, c === 'X' ? idx(ST, 4) : c === 'k' ? idx(ST, 0.6) : idx(ST, 1.6)); tagSet(im, x + i, y + j, 3); }
+    }
+    jointShade(im, -1);
+    return im;
+  } },
+  // 4. mural ledger tablets in two rows on string courses, set into a wall of small dark flint
+  { k: 'by_ledger_tablets', title: 'Mural tablets of slate and freestone in rows on string courses', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, LM, 0.6);
+    limeGround(im, 0.8, 31);
+    flintCourses(im, { rows: fit(S, [8, 7, 8, 9], 2), seed: 13, gap: 1, w: (k, q) => 5 + Math.floor(q * 4), tone: () => ({ R: ST, b: 1.5 }), cortex: 0.12, gl: 0.3 });
+    jointShade(im, -1);
+    for (const ys of [58, 122]) for (let x = 0; x < S; x++) { [3, 2.2, 1.6, 0.6].forEach((t, j) => { P(im, x, ys + j, idx(LM, t + (j === 0 && x % 32 === 31 ? -1 : 0))); tagSet(im, x, ys + j, 2); }); for (let j = 0; j < 2; j++) lift(im, x - 1, ys + 4 + j, j ? -1 : -2); }
+    // a tablet standing on yb; kind: rect | arch | gable | eared | oval; mat: slate | free
+    const tablet = (x, yb, w, h, kind, mat, sd) => {
+      const y = yb - h, inO = (i, j) => { if (kind === 'arch' && j < w / 2) { const dx = i + 0.5 - w / 2, dy = j + 0.5 - w / 2; return dx * dx + dy * dy <= (w / 2) * (w / 2); }
+          if (kind === 'gable' && j < 7) return Math.abs(i + 0.5 - w / 2) <= ((j + 1) / 7) * (w / 2); if (kind === 'eared' && (i < 2 || i >= w - 2)) return j >= 2 && j < 8; return true; };
+      const fr = mat === 'slate' ? 2 : 1, inI = (i, j) => { if (!inO(i, j)) return false; if (kind === 'oval') { const u = (i + 0.5 - w / 2) / (w / 2 - 3), v = (j + 0.5 - h / 2) / (h / 2 - 3); return u * u + v * v <= 1; }
+          const ii = kind === 'eared' ? 2 : 0; return i >= fr + ii && i < w - fr - ii && j >= fr + (kind === 'gable' ? 6 : kind === 'arch' ? 1 : 0) && j < h - fr - 1 && inO(i, j - fr) && inO(i - fr, j) && inO(i + fr, j); };
+      const FR = mat === 'slate' ? LM : LM, fb = mat === 'slate' ? 2.2 : 2.5, FI = mat === 'slate' ? IR : LM, fi = mat === 'slate' ? 2.1 : 1.8;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!inO(i, j)) continue; const X = x + i, Y = y + j;
+        const up = !inO(i, j - 1), dn = j === h - 1, lf = !inO(i - 1, j), rt = !inO(i + 1, j);
+        if (inI(i, j)) { const iu = !inI(i, j - 1), il = !inI(i - 1, j), ir = !inI(i + 1, j), id = !inI(i, j + 1);
+          P(im, X, Y, idx(FI, fi + (iu || ir ? -0.8 : 0) + (id || il ? 0.6 : 0))); }
+        else P(im, X, Y, idx(FR, fb + (up || rt ? 1 : 0) - (dn || lf ? 1 : 0)));
+        tagSet(im, X, Y, 2); }
+      // the inscription, illegible, in the field; on slate the cut shows pale, on freestone dark
+      const lc = mat === 'slate' ? idx(ST, 4.6) : idx(LM, 0.4), top = kind === 'arch' ? Math.ceil(w / 2) - 1 : kind === 'gable' ? 9 : kind === 'oval' ? Math.round(h * 0.28) : 5;
+      const lw = kind === 'oval' ? w - 12 : w - 2 * fr - 6, lx = x + Math.round((w - lw) / 2), nl = Math.max(2, Math.floor((h - top - (kind === 'oval' ? Math.round(h * 0.3) : 6)) / 5));
+      letters(im, lx, y + top + 1, lw, nl, lc, undefined, sd, { centre: true });
+      // a device cut at the head: an urn (free) or a winged hourglass (slate)
+      if (kind === 'arch' || kind === 'gable') { const cx = x + Math.floor(w / 2), cy = y + (kind === 'arch' ? 4 : 3), dc = mat === 'slate' ? idx(ST, 4.6) : idx(LM, 0.4);
+        const G1 = mat === 'slate' ? ['x...x', 'xxxxx', '.x.x.', '..x..', '.x.x.', 'xxxxx'] : ['.x.', 'xxx', '.x.', 'xxx', 'xxx', '.x.'];
+        G1.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === 'x') P(im, cx - (row.length >> 1) + i, cy + j, dc); }); }
+      for (let j = 1; j <= h; j++) for (let k = 1; k <= 2; k++) if (!tagAt(im, x - k, y + j) || tagAt(im, x - k, y + j) === 1) lift(im, x - k, y + j, k === 1 ? -1 : 0);   // the tablet's shadow on the wall, west
+    };
+    tablet(6, 58, 24, 36, 'gable', 'slate', 3); tablet(36, 58, 22, 46, 'arch', 'free', 5); tablet(66, 58, 30, 30, 'oval', 'slate', 7); tablet(102, 58, 20, 40, 'eared', 'free', 9);
+    tablet(2, 122, 22, 30, 'arch', 'slate', 11); tablet(30, 122, 30, 26, 'rect', 'free', 13); tablet(66, 122, 22, 42, 'gable', 'free', 15); tablet(94, 122, 28, 34, 'eared', 'slate', 17);
+    return im;
+  } },
+  // 5. the Ashwardens' columbarium: round-headed niches in a freestone wall, each with an urn or closed by a lettered plate
+  { k: 'by_columbarium', title: 'Columbarium wall of round-headed urn niches', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, LM, 2);
+    // the freestone face in courses 16 high, joints breaking at the niche piers
+    for (let r = 0; r < 8; r++) { const ws = fit(S, [32, 32], r); let x = r % 2 ? 16 : 0; ws.forEach((w, n) => { const q = hash(n, r, 61); ashlarBlock(im, x, r * 16, w, 16, LM, 1.8 + (q < 0.3 ? -0.3 : q > 0.7 ? 0.3 : 0), { tag: 0, f: (i, j) => (i === 0 || j === 15 ? -0.8 : 0) }); x += w; }); }
+    const kinds = ['urnB', 'plateS', 'urnK', 'urnS', 'urnA', 'plateF', 'broken', 'urnB2', 'empty', 'urnS2', 'plateS', 'urnA2', 'urnK2', 'plateF', 'urnB', 'urnS'];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const mx = c * 32 + (r % 2 ? 0 : 0), my = r * 32, x0 = mx + 6, w = 20, y0 = my + 4, h = 22, rad = 10, kind = kinds[(r * 4 + c + r) % kinds.length];
+      const inN = (i, j) => i >= 0 && i < w && j < h && (j >= rad || (i + 0.5 - w / 2) ** 2 + (j + 0.5 - rad) ** 2 <= rad * rad) && j >= 0;
+      // the surround: a 1 px chamfer lit on the west and foot (a recess: light falls in from the upper right)
+      for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) if (!inN(i, j) && (inN(i + 1, j) || inN(i - 1, j) || inN(i, j + 1) || inN(i, j - 1))) P(im, x0 + i, y0 + j, idx(LM, inN(i + 1, j) || inN(i, j - 1) ? 3 : 0.6));
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!inN(i, j)) continue; const lf = !inN(i - 1, j) || !inN(i - 2, j), top = !inN(i, j - 2), rt = !inN(i + 1, j) || !inN(i + 2, j);
+        P(im, x0 + i, y0 + j, j >= h - 3 ? idx(LM, j === h - 3 ? 1.4 : 1) : lf ? idx(LM, 1) : top || rt ? idx(DP, 0) : idx(DP, 1)); }
+      // the sill: a projecting slab under every niche, lit top, its shadow on the stone below
+      for (let i = -3; i < w + 3; i++) { P(im, x0 + i, y0 + h, idx(LM, 3)); P(im, x0 + i, y0 + h + 1, idx(LM, 2)); P(im, x0 + i, y0 + h + 2, idx(LM, 1)); lift(im, x0 + i - 1, y0 + h + 3, -1); lift(im, x0 + i - 1, y0 + h + 4, -1); }
+      const cx = x0 + w / 2, yb = y0 + h - 2, q = hash(c, r, 67);
+      if (kind === 'urnB' || kind === 'urnB2') { vessel(im, cx, yb, kind === 'urnB' ? [1, 2, 1, 3, 4, 5, 5, 5, 4, 3, 2, 2, 3] : [1, 3, 2, 4, 5, 5, 4, 4, 3, 2, 3], E.bronze, 2.6, { band: [3] });
+        for (let j = 0; j < 4; j++) P(im, Math.round(cx) - 2, yb - 7 + j, idx(E.verdigris, j < 2 ? 1.6 : 1)); }
+      else if (kind === 'urnK' || kind === 'urnK2') { vessel(im, cx, yb, kind === 'urnK' ? [2, 3, 2, 3, 4, 5, 5, 4, 4, 3, 2] : [3, 2, 2, 4, 5, 5, 5, 4, 3], DP, 2.2); P(im, Math.round(cx) + 2, yb - 7, idx(ST, 5)); P(im, Math.round(cx) + 2, yb - 6, idx(ST, 4)); }
+      else if (kind === 'urnS' || kind === 'urnS2') { vessel(im, cx, yb, kind === 'urnS' ? [1, 1, 3, 2, 4, 5, 6, 6, 5, 4, 2, 2, 4] : [2, 4, 3, 5, 5, 6, 5, 4, 2, 4], LM, 2.2, { band: [2] }); }
+      else if (kind === 'urnA' || kind === 'urnA2') { vessel(im, cx, yb, kind === 'urnA' ? [3, 3, 4, 5, 5, 5, 5, 4, 4, 3] : [2, 2, 3, 4, 5, 6, 6, 5, 4, 3], AS, 1.8, { band: [3, 6] }); }
+      if (kind === 'plateS' || kind === 'plateF' || kind === 'broken') { const sl = kind !== 'plateF', R = sl ? IR : LM, b = sl ? 2.2 : 2.4;
+        for (let j = 0; j < h - 2; j++) for (let i = 1; i < w - 1; i++) { if (!inN(i, j) || !inN(i - 1, j) || !inN(i + 1, j)) continue; if (kind === 'broken' && j < h - 8 - Math.round(Math.abs(i - 9) * 0.6) + (i > 12 ? 3 : 0)) continue;
+          P(im, x0 + i, y0 + j, idx(R, b + (j === 0 || !inN(i, j - 1) ? 1 : 0) + (i === w - 2 ? 0.6 : 0) - (i === 1 ? 0.6 : 0))); }
+        if (kind !== 'broken') letters(im, x0 + 4, y0 + 7, w - 8, 3, sl ? idx(ST, 4.6) : idx(LM, 0.4), undefined, r * 4 + c, { centre: true });
+        else { vessel(im, cx + 1, y0 + h - 9, [2, 3, 3, 4, 4], E.bronze, 2.4); for (let i = 1; i < w - 1; i++) if (inN(i, h - 9)) lift(im, x0 + i, y0 + h - 8 - Math.round(Math.abs(i - 9) * 0.6) + (i > 12 ? 3 : 0), 1); } }
+      if (kind === 'empty') for (let i = 3; i < 9; i++) P(im, x0 + i, yb + 1 - (i > 6 ? 1 : 0), idx(AS, 1.6));   // a little spilled ash on the niche floor
+      void q;
+    }
+    return settle(im);
+  } },
+  // 6. the grave earth cut away: humus, chalk rubble, clay; a grave cut through them with a rotted coffin; roots and flints
+  { k: 'by_grave_earth', title: 'Grave earth in section: strata, a rotted coffin, roots', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, DT, 1), Wv = field(5, S, 4, 3), Wv2 = field(8, S, 4, 4);
+    const bands = [[0, DT, 1.4], [16, LM, 0.9], [30, EA, 2.6], [56, DT, 2.2], [78, EA, 1.8], [100, DP, 2], [114, DT, 1.4]];
+    const bandAt = (x, y) => { let k = 0; for (let n = 0; n < bands.length; n++) if (y >= bands[n][0] + Math.round(Wv(x, n * 9) * 4 + Wv2(x * 2, n) * 2)) k = n; return k; };
+    const F = field(14, S, 6, 6);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = bandAt(x, y), [, R, b] = bands[k], f = F(x, y * 1.7); let t = b + (f > 0.35 ? 0.8 : f < -0.35 ? -0.8 : 0);
+      if (k === 1) { const ch = hash(x >> 1, y >> 1, 3); P(im, x, y, ch < 0.45 ? idx(BN, 1 + (f > 0.2 ? 0.6 : 0)) : idx(DT, 2 + (f > 0 ? 0.6 : 0))); continue; }   // chalk rubble in a dark matrix
+      P(im, x, y, idx(R, t)); }
+    // the grave cut: its fill is a mixed backfill of every band in lumps; the sides of the cut a fine dark line
+    const cutL = (y) => 66 + Math.round(y * 0.08), cutR = (y) => 122 - Math.round(y * 0.06), cy0 = 8, cy1 = 100;
+    const G2 = field(22, S, 6, 7);
+    for (let y = cy0; y < cy1; y++) for (let x = cutL(y); x < cutR(y); x++) { const g = G2(x, y * 1.3), q = hash(x >> 2, y >> 1, 23);
+      P(im, x, y, g > 0.4 ? idx(EA, 3.2) : g < -0.4 ? idx(DT, 0.8) : q < 0.08 ? idx(BN, 1.6) : idx(DT, 2 + (g > 0 ? 0.6 : 0))); }
+    for (let y = cy0; y < cy1; y++) { P(im, cutL(y) - 1, y, idx(DT, 0.4)); P(im, cutR(y), y, idx(DT, 3.2)); }
+    for (let x = cutL(cy1); x < cutR(cy1); x++) P(im, x, cy1, idx(DT, 0.4));
+    // the coffin, side-on: a sagging lid broken in two, the side board with a rusted grip, the base; dark void and slumped earth inside
+    const x0 = cutL(80) + 4, x1 = cutR(80) - 4, cw = x1 - x0;
+    for (let x = x0; x < x1; x++) { const sag = Math.round(Math.sin(((x - x0) / cw) * Math.PI) * 4), brk = Math.abs(x - (x0 + cw * 0.55)) < 1;
+      for (let j = 0; j < 3; j++) if (!brk) P(im, x, 78 + sag + j, idx(WD, j === 0 ? 2.4 : j === 1 ? 1.6 : 0.8));
+      for (let y = 81 + sag; y < 92; y++) P(im, x, y, y < 84 + sag ? idx(BK, 0) : idx(DT, 1.2 + (hash(x >> 2, y >> 1, 9) < 0.3 ? 1 : 0)));
+      for (let j = 0; j < 3; j++) P(im, x, 92 + j, idx(WD, j === 0 ? 1.8 : 1)); }
+    for (let y = 80; y < 95; y++) { P(im, x0, y, idx(WD, 1.6)); P(im, x0 + 1, y, idx(WD, 1)); P(im, x1 - 1, y, idx(WD, 2.2)); P(im, x1 - 2, y, idx(WD, 1.4)); }
+    for (const nx of [x0 + 6, x0 + 20, x1 - 8]) { P(im, nx, 79 + Math.round(Math.sin(((nx - x0) / cw) * Math.PI) * 4), idx(RU, 2)); }
+    for (let i = 0; i < 5; i++) { P(im, x1 + i - 12, 86, idx(RU, 2.4)); P(im, x1 + i - 12, 88, idx(RU, 1.4)); } P(im, x1 - 12, 87, idx(RU, 1.6)); P(im, x1 - 8, 87, idx(RU, 2.2));
+    // flints and chalk lumps lodged in the strata; their faces are split where the spade went through
+    for (let n = 0; n < 16; n++) { const x = Math.floor(hash(n, 1, 71) * S), y = Math.floor(hash(n, 2, 71) * S); if (x > 60 && x < 126 && y > 6 && y < 102) continue;
+      if (hash(n, 3, 71) < 0.6) nodule(im, x, y, 5 + Math.floor(hash(n, 4, 71) * 4), 4 + Math.floor(hash(n, 5, 71) * 2), { ...flintTone(hash(n, 6, 71)), seed: n + 40, cortex: 0.5, gleam: false, tag: 0 });
+      else pebble(im, x, y, 4 + Math.floor(hash(n, 4, 71) * 3), 3, BN, 1.6); }
+    // roots: a yew's, thick and red-brown, wandering down through the strata and across the grave fill
+    root(im, [[8, -4], [14, 14], [10, 30], [24, 48], [30, 70], [26, 96], [34, 124]], (t) => (t < 0.4 ? 3 : 2), RU, 1.6);
+    root(im, [[20, 40], [36, 46], [52, 44], [70, 52], [88, 50], [104, 60]], (t) => (t < 0.5 ? 2 : 1), RU, 1.4);
+    root(im, [[96, 2], [92, 16], [100, 30], [96, 44]], 1, BK, 2.4);
+    root(im, [[44, 90], [52, 104], [48, 118], [58, 132]], 2, RU, 1.2);
+    return im;
+  } },
+];

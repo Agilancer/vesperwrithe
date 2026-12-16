@@ -16,28 +16,34 @@ const bierHerse = () => mk(132, 76, (img) => {
   const sag = (x) => top + Math.round(3 * Math.sin(Math.max(0, Math.min(1, (x - 28) / 76)) * Math.PI));
   for (let x = 20; x < 112; x++) { const y0 = x < 28 ? top + Math.round((28 - x) * 0.5) : x > 104 ? top + Math.round((x - 104) * 0.5) : sag(x);
     for (let y = y0; y < 69; y++) { if (x < 22 && y < 30) continue; if (x > 109 && y < 30) continue; img.px(x, y, BK[2]); } }
-  drape(img, 20, 22, 92, 47, BK, 2, { p: 7, seed: 5 });
+  // folds: tight under the ridge, flaring as they fall, each its own width; a lit crest, a shadowed trough
+  const folds = []; for (let x = 21, k = 0; x < 111; k++) { const w = 6 + Math.floor(H(k, 2, 7) * 5); folds.push([x, Math.min(w, 111 - x)]); x += w; }
+  for (const [fx, fw] of folds) for (let y = 22; y < 58; y++) { const v = (y - 22) / 36, crest = fx + Math.round(fw * (0.35 + 0.2 * v)); for (let x = fx; x < fx + fw; x++) { let t = 2; if (x === fx) t = 1; else if (x === crest || x === crest + 1) t = 3; else if (x === crest + 2 && v > 0.4) t = 3; if (x === fx + fw - 1 && v > 0.3) t = 1; if (x >= 106) t += 1; img.px(x, y, BK[t]); } }
+  for (let x = 20; x < 112; x++) { img.px(x, 22, BK[3]); img.px(x, 23, BK[2]); }
   for (let x = 20; x < 112; x++) { const y0 = x < 28 ? top + Math.round((28 - x) * 0.5) : x > 104 ? top + Math.round((x - 104) * 0.5) : sag(x); for (let y = y0; y < 22; y++) img.px(x, y, BK[y === y0 ? 4 : y === y0 + 1 ? 3 : 2]); }
   // the border band (bone-pale, a running stitch of oxblood), the fringe, the cross
   for (let x = 20; x < 112; x++) { rc(img, x, 58, 1, 5, LM[x > 100 ? 2 : 1]); img.px(x, 58, LM[2]); img.px(x, 62, LM[0]); if (x % 4 < 2) img.px(x, 60, CP[1]); }
-  for (let x = 20; x < 112; x++) for (let j = 0; j < 5; j++) img.px(x, 63 + j, (x % 2 === 0) ? (j < 4 ? LM[j < 2 ? 1 : 0] : 0) : (j < 2 ? BK[1] : 0));
+  for (let x = 20; x < 112; x++) { const fl = 3 + ((x >> 1) % 3 === 1 ? 1 : 0); for (let j = 0; j < fl; j++) img.px(x, 63 + j, (x % 2 === 0) ? LM[j < 2 ? 1 : 0] : (j < 2 ? BK[1] : 0)); }
+  for (const [fx, fw] of folds) for (let x = fx; x < fx + fw; x++) if (x - fx === 0) { img.px(x, 58, LM[0]); }
   for (let y = 26; y < 54; y++) { img.px(65, y, LM[1]); img.px(66, y, LM[2]); img.px(67, y, LM[1]); } for (let x = 56; x < 77; x++) { img.px(x, 33, LM[2]); img.px(x, 34, LM[1]); } for (let x = 56; x < 77; x++) img.px(x, 35, BK[1]);
   // the herse uprights pierce the pall at its corners: iron knobs, and the tented cloth falling off them
   for (const x of [27, 104]) { rc(img, x, top - 6, 2, 8, I[3]); img.px(x + 1, top - 6, I[4]); ba && shape(img, (s) => s.ell(x + 1, top - 8, 2.5, 2.5, 1), { 1: { R: I, b: 3, mode: 'ball' } }); for (let j = 0; j < 8; j++) { img.px(x - 1, top + 2 + j, BK[1]); img.px(x + 2, top + 2 + j, BK[3]); } }
   // a wreath of yew sprigs laid on the pall's ridge
   for (let i = 0; i < 18; i++) { const hgt = Math.round(3.5 * Math.sin((i + 0.5) / 18 * Math.PI)); for (let j = 0; j < hgt; j++) img.px(54 + i, top + 2 - j + (i > 4 && i < 13 ? 0 : 0), j === hgt - 1 ? (i > 9 ? E_GR(4) : E_GR(3)) : (i + j) % 3 === 0 ? LF[2] : E_GR(2)); }
-  rc(img, 61, top - 1, 3, 2, CP[1]); img.px(63, top - 1, CP[2]);
+  for (const [x, y, t] of [[60, top - 1, 1], [61, top - 1, 0], [62, top - 1, 1], [61, top, 0], [60, top, 0], [63, top + 1, 0]]) img.px(x, y, CP[t]);
   return []; });
 const E_GR = (t) => GR[t];
 
 // ---------------------------------------------------------------- the Ashwardens' pyre stack
-// a split billet seen end-on: a quartered log (a wedge with its bark arc on the outside), radial checks, no rings
-function billet(img, x, y, w, h, kind, seed) { const pts = kind === 0 ? [[0, h], [w, h], [w * 0.5, 0]] : kind === 1 ? [[0, 0], [w, 0], [w * 0.55, h]] : [[0, h], [w, h], [w, h * 0.2], [w * 0.3, 0]];
-  const sh = shape(img, (s) => s.poly(pts.map(([a, b]) => [x + a, y + b]), 1), { 1: bx(WD, 3, { hi: 1, tone: (px, py) => (H(px + seed, py >> 1, 5) > 0.88 ? -1 : 0) }) });
-  // the bark arc on the outer face and two radial checks
-  for (let i = 0; i < w; i++) { const X = x + i; for (let yy = y; yy < y + h; yy++) if (sh.get(X, yy)) { if (kind === 1 && yy === y) img.px(X, yy, BK[3]); break; } }
-  if (kind !== 1) for (let i = 0; i < w; i++) { const X = x + i, Y = y + h - 1; if (sh.get(X, Y)) img.px(X, Y, BK[2]); }
-  const cxp = x + Math.round(w * 0.5), cyp = y + (kind === 1 ? 1 : h - 2); for (const d of [-0.5, 0.6]) for (let k = 1; k < Math.min(w, h) * 0.6; k++) on(img, Math.round(cxp + d * k), Math.round(cyp + (kind === 1 ? k : -k)), WD[1]); }
+// a split billet seen end-on: a half, a quarter or a slab of a log, each its own outline with the bark on its rounded side, a radial check; no rings
+function billet(img, x, y, w, h, kind, seed) { const cxp = x + w / 2;
+  const pts = kind === 0 ? [[0, h], [w, h], [w * 0.62, 0], [w * 0.25, 1]] : kind === 1 ? [[0, 1], [w * 0.4, 0], [w, 2], [w * 0.7, h], [w * 0.15, h - 1]] : kind === 2 ? [[0, h], [w * 0.2, 1], [w * 0.8, 0], [w, h - 1]] : [[1, h], [0, 2], [w * 0.5, 0], [w, 3], [w - 1, h]];
+  const sh = shape(img, (s) => s.poly(pts.map(([a, b]) => [x + a, y + b]), 1), { 1: bx(WD, 3, { hi: 1, tone: (px, py) => (H(px + seed, py >> 1, 5) > 0.86 ? -1 : 0) }) });
+  // the bark side (the curved face toward the outside of the log) and a check from the heart
+  if (kind === 0 || kind === 3) for (let i = 0; i < w; i++) { for (let yy = y; yy < y + h; yy++) if (sh.get(x + i, yy)) { img.px(x + i, yy, i > w * 0.5 ? BK[4] : BK[3]); break; } }
+  if (kind === 1) for (let yy = y; yy < y + h; yy++) { for (let i = w; i >= 0; i--) if (sh.get(x + i, yy)) { img.px(x + i, yy, BK[3]); break; } }
+  if (kind === 2) for (let i = 0; i < w; i++) if (sh.get(x + i, y + h - 1)) img.px(x + i, y + h - 1, BK[2]);
+  const hx = Math.round(cxp + (kind === 1 ? -1 : 0)), hy = y + (kind === 2 ? h - 2 : Math.round(h / 2)); for (let k = 0; k < 3; k++) on(img, hx + (kind === 0 ? k - 1 : 1 - k), hy + (kind === 2 ? -k : k - 1), WD[1]); }
 // a long log side-on: bark (wood / bark) in plates, a cut end showing sapwood at the right
 function longLog(img, x, y, w, h, seed) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = (j + 0.5) / h; let t = 2 + (v < 0.3 ? 1 : v > 0.75 ? -1 : 0); if (H((x + i) >> 2, j, seed) > 0.8) t -= 1; if (((i + (j * 3)) % 11) === 0 && j > 0 && j < h - 1) t -= 1; img.px(x + i, y + j, idx(BK, t + 1)); } for (let j = 0; j < h; j++) { img.px(x + w - 1, y + j, WD[j === 0 ? 4 : 3]); img.px(x + w - 2, y + j, WD[2]); img.px(x, y + j, BK[1]); } }
 // a faggot of brushwood bound with two withies, lying: w x h
@@ -48,14 +54,16 @@ function urn(img, cx, yb, pts, R, b) { const hgt = pts[pts.length - 1][0]; shape
 const pyre = () => mk(212, 94, (img) => {
   const yb = 93;
   // the hearth: fired-clay slabs on the ground, cracked by the heat, bone-pale ash drifted on and off it
-  for (let k = 0, x = 8; x < 132; k++) { const w = 18 + Math.floor(H(k, 3, 2) * 10), ww = Math.min(w, 132 - x); box(img, x, 84, ww, 9, FS, 2, { hi: 1 }); for (let j = 1; j < 8; j++) if (H(k, j, 4) > 0.75) img.px(x + 3 + Math.floor(H(k, j, 5) * (ww - 6)), 84 + j, FS[0]); img.px(x, 85, FS[1]); x += w; }
+  for (let k = 0, x = 8; x < 132; k++) { const w = 18 + Math.floor(H(k, 3, 2) * 10), ww = Math.min(w, 132 - x); box(img, x, 84, ww, 9, HL, 3, { hi: 1 }); for (let j = 1; j < 8; j++) if (H(k, j, 4) > 0.75) img.px(x + 3 + Math.floor(H(k, j, 5) * (ww - 6)), 84 + j, HL[1]); img.px(x, 85, HL[1]); x += w; }
   // the crib: five courses, long logs side-on and split billets end-on in turn
   for (let c = 0; c < 5; c++) { const y = 77 - c * 7;
     if (c % 2 === 0) { longLog(img, 18, y, 106, 7, c); for (let x = 18; x < 124; x++) img.px(x, y + 6, BK[1]); if (c === 2) { longLog(img, 14, y, 30, 7, 9); } }
-    else { let x = 16; for (let k = 0; x < 124; k++) { const w = 8 + Math.floor(H(k, c, 3) * 3); billet(img, x, y, Math.min(w, 126 - x), 7, (k + c) % 3, k * 5 + c); x += w + 1; } } }
+    else { for (let x = 16; x < 125; x++) for (let j = 0; j < 7; j++) img.px(x, y + j, j < 2 ? BK[0] : DP[1]); let x = 16; for (let k = 0; x < 122; k++) { const w = 7 + Math.floor(H(k, c, 3) * 5), hh = 6 + (H(k, c, 8) > 0.5 ? 1 : 0); billet(img, x, y + 7 - hh, Math.min(w, 125 - x), hh, Math.floor(H(k, c, 6) * 4), k * 5 + c); x += w + (H(k, c, 9) > 0.6 ? 2 : 1); } } }
   // straw tucked in the gaps, a body board on top
   for (const [x, y] of [[30, 63], [58, 63], [88, 49], [112, 63], [47, 49], [74, 70]]) { for (let i = 0; i < 4; i++) img.px(x + i, y - (i === 1 ? 1 : 0), CRM[i === 2 ? 2 : 1]); img.px(x + 1, y + 1, CRM[0]); }
   beam(img, 22, 37, 98, 5, WD, 2, { seed: 6 }); for (let x = 24; x < 118; x += 30) rc(img, x, 38, 2, 2, I[3]);
+  // a winding sheet folded ready on the board (bone-pale linen, three folds)
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 22; i++) { if ((i === 0 || i === 21) && j === 0) continue; img.px(84 + i, 33 + j, BN[j === 0 ? 2 : j === 3 ? 0 : (i % 7 === 0 ? 0 : 1)]); } hl(img, 85, 35, 20, BN[0]);
   // faggots of brushwood: two lying at the foot, one leant against the left end
   faggot(img, 2, 78, 26, 6, 3); faggot(img, 6, 72, 22, 6, 7);
   for (let k = 0; k < 24; k++) { const X = 125 + Math.round(k * 0.25), Y = 82 - k; for (let i = 0; i < 6; i++) img.px(X + i, Y, i === 5 ? WD[3] : (i + k) % 3 === 0 ? BK[2] : WD[2]); } for (const k of [6, 17]) hl(img, 125 + Math.round(k * 0.25), 82 - k, 6, CRM[1]);
@@ -63,7 +71,8 @@ const pyre = () => mk(212, 94, (img) => {
   for (let x = 0; x < 140; x++) { const hgt = Math.round(3 + 2 * Math.sin(x * 0.17 + 1) + (x < 14 ? (14 - x) * 0.25 : 0)); if (x > 8 && x < 132) { if (H(x >> 2, 1, 7) > 0.55) img.px(x, 84, AS[3]); continue; } for (let j = 0; j < hgt; j++) img.px(x, yb - j, AS[j === hgt - 1 ? 3 : 2 - (j === 0 ? 1 : 0)]); }
   for (let x = 8; x < 132; x++) if (H(x >> 3, 2, 3) > 0.5) { img.px(x, 92, AS[2]); img.px(x, 91, AS[3]); }
   // the ash rake leant on the crib: an iron head with its teeth on the hearth, a long ash-wood haft
-  pole(img, 40, 82, 56, 14, WD, 3, 2); rc(img, 33, 83, 15, 2, I[3]); hl(img, 33, 83, 15, I[4]); for (let x = 34; x < 48; x += 3) { img.px(x, 85, I[2]); img.px(x, 86, I[2]); }
+  pole(img, 140, 90, 132, 20, WD, 3, 2); rc(img, 126, 17, 13, 2, I[3]); hl(img, 126, 17, 13, I[4]); for (let x = 127; x < 139; x += 3) { img.px(x, 15, I[3]); img.px(x, 16, I[3]); } rc(img, 131, 19, 2, 2, I[2]);
+  for (const [x, w] of [[3, 3], [11, 2], [133, 3], [137, 2], [60, 2], [99, 3]]) { const y = x < 20 || x > 130 ? 90 : 83; hl(img, x, y, w, BK[1]); hl(img, x, y + 1, w, BK[0]); img.px(x + w - 1, y, BK[3]); }
   // the urn cart: a slatted two-wheeled barrow of oak with handles out to a prop, three urns of ashes in it
   rc(img, 144, 62, 50, 3, WD[3]); hl(img, 144, 62, 50, WD[4]); rc(img, 144, 74, 50, 3, WD[2]); hl(img, 144, 74, 50, WD[3]);
   for (const x of [144, 160, 176, 191]) post(img, x, 62, 3, 15, WD, 2, { seed: x }); for (let x = 147; x < 191; x++) img.px(x, 68, WD[2]);

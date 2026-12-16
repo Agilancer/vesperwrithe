@@ -129,3 +129,23 @@ export function sack(img, cx, yb, w, h, R, b, o = {}) { const y0 = yb - h, neck 
 export function coil(img, cx, cy, rx, ry, R, b, o = {}) { const turns = o.turns ?? 3;
   for (let k = 0; k < turns; k++) { const ox = (k - (turns - 1) / 2) * 1.4, r0 = 0.62 - k * 0.0; for (let a = 0; a < 6.283; a += 0.04) { for (const s of [1, r0 + 0.2]) { void s; }
     const x = Math.round(cx + ox + Math.cos(a) * rx), y = Math.round(cy + Math.sin(a) * ry), l = Math.cos(a) * 0.6 - Math.sin(a) * 0.8; img.px(x, y, idx(R, b + (l > 0.45 ? 1 : l < -0.5 ? -1 : 0) + ((Math.floor(a * 5) % 2) ? 0 : -0))); img.px(x, y + 1, idx(R, b - 1)); } } }
+// a sack stood up: a pear-shaped bag bulging at the foot, the neck gathered and tied with cord, the ears of the mouth fanned above the tie,
+// creases fanning down from the tie; cx centre, yb foot (the last row), w at the belly, h tall
+export function sackUp(img, cx, yb, w, h, R, b, o = {}) { const y0 = yb - h + 1, slump = o.slump ?? 0;
+  const prof = (t) => t < 0.1 ? 0.2 + t * 1.6 : t < 0.16 ? 0.17 : t < 0.3 ? 0.17 + (t - 0.16) * 2.2 : t < 0.85 ? 0.48 + (t - 0.3) * 0.04 : 0.5 - (t - 0.85) * 0.5;
+  for (let j = 0; j < h; j++) { const t = j / (h - 1), hw = w * prof(t), off = Math.round(slump * t * t), x0 = Math.round(cx - hw + off), x1 = Math.round(cx + hw + off);
+    for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (cx - hw + off)) / (2 * hw); let tn = b + cylTone(u) * 0.8;
+      if (t < 0.1) tn = b + (u > 0.5 ? 1 : 0) + (j === 0 ? 1 : 0); else if (t < 0.16) tn = b - 2 + (u > 0.6 ? 1 : 0);
+      if (j === h - 1) tn -= 1; img.px(x, y0 + j, idx(R, tn)); } }
+  // the creases: three lines fanning down from the tie, the shade side darker
+  const tieY = y0 + Math.round(h * 0.13);
+  for (const [dx, len] of [[-0.3, 0.45], [0.05, 0.6], [0.32, 0.4]]) for (let k = 2; k < h * len; k++) { const x = Math.round(cx + dx * w * Math.min(1, k / (h * 0.5)) + slump * ((k + tieY - y0) / h) ** 2), y = tieY + k; if (img.a(x, y)) img.px(x, y, idx(R, b - 1)); }
+  for (let x = Math.round(cx - w * 0.2) - 1; x <= Math.round(cx + w * 0.2); x++) img.px(x, tieY, o.tie ?? RB[1]);
+  for (let x = Math.round(cx - w * 0.2); x <= Math.round(cx + w * 0.2); x += 2) img.px(x, tieY, o.tie2 ?? RB[2]);
+  return img; }
+// a round log lying along the picture: banded top to bottom (lit top, dark belly), bark fissures in long runs, rounded ends, a knot or two
+export function logL(img, x, y, w, h, R, b, o = {}) { const seed = o.seed ?? 1;
+  for (let i = 0; i < w; i++) { const e = Math.min(i, w - 1 - i), cut = e === 0 ? 1 : 0; for (let j = cut; j < h - cut; j++) { const v = (j + 0.5) / h; let t = b + (v < 0.22 ? 1 : v < 0.5 ? 0 : v < 0.8 ? -1 : -2) + (i === w - 1 ? 1 : 0);
+      if (j > 0 && j < h - 1 && H(Math.floor((i + seed * 5) / 5), j, seed) > 0.78) t -= 1; img.px(x + i, y + j, idx(R, t)); } }
+  for (const kx of o.knots || []) { img.px(x + kx, y + 1, idx(R, b - 2)); img.px(x + kx + 1, y + 1, idx(R, b - 1)); img.px(x + kx, y + 2, idx(R, b - 1)); img.px(x + kx + 1, y, idx(R, b + 1)); }
+  return img; }

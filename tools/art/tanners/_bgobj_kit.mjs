@@ -175,12 +175,14 @@ export function steam(T, x, y, h, o = {}) { const sd = o.seed ?? 1, drift = o.dr
     for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) { const u = (xx + 0.5 - cx) / r, v = (yy + 0.5 - cy) / r, d = u * u + v * v; if (d > 1) continue;
       const l = u * 0.7 - v * 0.7, inner = Math.hypot(u - 0.35, v + 0.35) < 0.55; if (fade && d > 1 - fade * 0.5) continue; T.px(xx, yy, at(R, b + (inner && l > 0.2 ? 1.2 : l > -0.35 ? 0.4 : -0.6) - t * 0.8)); } } }
 // one dyed skein: a twisted hank hung over a pole at (x, y): `w` wide (4..6), `len` long, diagonal twist bands in its three dye tones, a tie at the neck, a rounded loop foot
-export function skein(T, x, y, len, dye = DYE.madder, o = {}) { const w = o.w ?? 5, tw = o.tw ?? 3;
-  for (let j = 0; j < len; j++) { const nar = j < 2 ? 1 : j > len - 3 ? (j === len - 1 ? 2 : 1) : 0; for (let i = nar; i < w - nar; i++) { const band = Math.floor((j + i * (o.dir ?? 1)) / tw) % 3; let c = dye[band === 0 ? 2 : band === 1 ? 1 : 0]; if (i === w - 1 - nar && band !== 2) c = dye[Math.min(2, (band === 0 ? 2 : 1) + 0)]; if (i === nar && band === 0) c = dye[1]; T.px(x + i, y + j, c); } }
-  T.hline(x, x + w - 1, y + 3, Dp[0]); T.hline(x + 1, x + w - 2, y + 4, dye[0]); }
+export function skein(T, x, y, len, dye = DYE.madder, o = {}) { const w = o.w ?? 5, tw = o.tw ?? 3, ph = o.ph ?? 0;
+  // a hank folded over its pole: twisted (diagonal bands, each hank its own phase and hand so no chevrons run along a pole), a blunt rounded foot, the tie
+  // just a darker band of its own dye (no knot "head")
+  for (let j = 0; j < len; j++) { const nar = j < 2 ? 1 : j === len - 1 ? 1 : 0; for (let i = nar; i < w - nar; i++) { const band = Math.floor((j + ph + i * (o.dir ?? 1)) / tw + 30) % 3; let c = dye[band === 0 ? 2 : band === 1 ? 1 : 0]; if (i === w - 1 - nar && band !== 2) c = dye[2]; if (i === nar && band === 0) c = dye[1]; if (j === len - 1) c = dye[0]; T.px(x + i, y + j, c); } }
+  T.hline(x + 1, x + w - 2, y + 3, dye[0]); }
 // a pole of skeins: `n` hanks from x0 at `pitch`, one dye batch with odd hanks of the next, lengths 18..28
 export function skeinPole(T, x0, x1, y, o = {}) { const sd = o.seed ?? 1, dyes = o.dyes ?? ['madder'], pitch = o.pitch ?? 7, L = o.len ?? 22; beam(T, x0 - 3, y - 3, x1 + 3, y, { R: o.R ?? Wd, b: 1.8 });
-  for (let x = x0, i = 0; x + 5 <= x1; x += pitch, i++) { const dn = dyes[Math.floor(H0(i >> 2, 1, sd) * dyes.length) % dyes.length], len = L - 4 + Math.floor(H0(i, 2, sd) * 9); skein(T, x, y, len, DYE[dn], { w: H0(i, 3, sd) > 0.7 ? 6 : 5, dir: i & 1 ? 1 : -1 }); } }
+  for (let x = x0, i = 0; x + 5 <= x1; x += pitch, i++) { const dn = dyes[Math.floor(H0(i >> 2, 1, sd) * dyes.length) % dyes.length], len = L - 4 + Math.floor(H0(i, 2, sd) * 9); skein(T, x, y, len, DYE[dn], { w: H0(i, 3, sd) > 0.7 ? 6 : 5, dir: H0(i, 4, sd) > 0.5 ? 1 : -1, ph: Math.floor(H0(i, 5, sd) * 3) }); } }
 // a hide's outline as stretched (cattle): a neck at the top, four legs splayed to the corners, flanks, a tail at the foot; near-symmetric with seeded jitter
 export function hidePts(cx, cy, w, h, sd = 1) { const hw = w / 2, hh = h / 2, J = (i) => (H0(i, 7, sd) - 0.5) * 0.12, side = [[0.22, -1.0], [0.34, -0.86], [0.62, -0.8], [0.86, -1.02], [1.04, -0.92], [0.86, -0.6], [0.76, -0.3], [0.8, 0.12], [0.76, 0.48], [0.92, 0.78], [1.04, 1.0], [0.84, 1.04], [0.56, 0.9], [0.28, 0.96], [0.1, 1.0], [0.06, 1.18]];
   const R = side.map(([u, v], i) => [cx + (u + J(i)) * hw, cy + (v + J(i + 20)) * hh]), Lf = side.map(([u, v], i) => [cx - (u + J(i + 40)) * hw, cy + (v + J(i + 60)) * hh]).reverse(); return [...R, ...Lf]; }
@@ -201,6 +203,9 @@ export function hideHung(T, x, y, w, h, o = {}) { const sd = o.seed ?? 1, R = o.
   // a hide folded over a pole: its lower edge ragged and falling to ONE tail (the tail of the beast), never two weighted corners
   for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, dt = Math.abs(u - ut) * w, hh = Math.round(h * 0.84 + h * 0.12 * Math.sin(u * Math.PI) + (dt < 3 ? tl * (1 - dt / 3) : 0) + (H0(Math.floor((i + sd) / 3), 2, sd) - 0.5) * 4) - (i === 0 || i === w - 1 ? 3 : i === 1 || i === w - 2 ? 1 : 0);
     for (let j = 0; j < hh; j++) { const edge = j === hh - 1 || i === 0 || i === w - 1; T.px(x + i, y + j, edge ? at(R, b - 1) : at(R, b + (u > 0.72 ? 0.7 : u < 0.18 ? -0.6 : 0) + (j < 3 ? 0.6 : 0) + (H0(Math.floor((x + i) / 4), Math.floor(j / 6), sd + 3) > 0.7 ? 0.45 : 0))); } }
+  // the legs: a narrow flap down each side from under the fold, each its own length, the shadowed side darker
+  for (const sg of [-1, 1]) { if (H0(sg + 3, 4, sd) < 0.15) continue; const fy = Math.round(h * (0.12 + H0(sg + 3, 5, sd) * 0.22)), fl = Math.round(h * (0.3 + H0(sg + 3, 6, sd) * 0.25)), fx = sg < 0 ? x - 3 : x + w;
+    for (let j = 0; j < fl; j++) for (let i = 0; i < 3; i++) { const out = sg < 0 ? i === 0 : i === 2; if (j > fl - 3 && out) continue; T.px(fx + i, y + fy + j, out || j === fl - 1 ? at(R, b - 1) : at(R, b + (sg > 0 ? 0.6 : -0.5))); } }
   T.hline(x - 1, x + w, y, at(R, b + 1.3)); }
 // ---- the Lantern Watch ------------------------------------------------------------------------------------------------------------------------------------------
 // tarred black upright planking (iron darks), boards 6 wide, oxblood-painted frames are painted by the caller; iron studs in pairs along the rails

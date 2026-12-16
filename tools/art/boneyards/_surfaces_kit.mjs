@@ -21,36 +21,40 @@ export const tags = (im) => im.T || (im.T = new Uint8Array(im.w * im.h));
 export const tagAt = (im, x, y) => tags(im)[wrap(y, im.h) * im.w + wrap(x, im.w)];
 export const tagSet = (im, x, y, v) => { tags(im)[wrap(y, im.h) * im.w + wrap(x, im.w)] = v; };
 
-// ---- FLINT. One split nodule in the box (x0, y0, w, h). o: R face ramp, b face tone, seed, p squareness (2 round .. 4 squared),
-// cortex 0..1 (how much of the rim keeps its white rind), rind (px), gleam (true: a 2..3 px cold glint upper right), tag
+// ---- FLINT. One split nodule in the box (x0, y0, w, h): an irregular knapped outline (6..9 facets), a flat glassy face that
+// takes a broad cold sheen toward the upper right and sinks to black at the lower left, one conchoidal ripple round the bulb,
+// a 3 px glint, and the grey-white cortex rind on part of the rim. o: R face ramp, b face tone, seed, cortex 0..1, whole (an
+// unknapped cobble: rind all over, a dark knapped scar), gleam, tag
 export function nodule(im, x0, y0, w, h, o = {}) {
-  const sd = o.seed ?? 1, R = o.R || ST, b = o.b ?? 2, p = o.p ?? 2.4, M = new Float32Array(w * h).fill(9);
-  const s1 = hash(sd, 1, 7) * 6.28, s2 = hash(sd, 2, 7) * 6.28, A1 = 0.06 + hash(sd, 3, 7) * 0.08, A2 = 0.03 + hash(sd, 4, 7) * 0.05;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const dx = (i + 0.5 - w / 2) / (w / 2), dy = (j + 0.5 - h / 2) / (h / 2), a = Math.atan2(dy, dx);
-    const r = Math.pow(Math.pow(Math.abs(dx), p) + Math.pow(Math.abs(dy), p), 1 / p) * (1 + A1 * Math.sin(3 * a + s1) + A2 * Math.sin(5 * a + s2));
-    M[j * w + i] = r;
-  }
-  const inn = (i, j) => i >= 0 && j >= 0 && i < w && j < h && M[j * w + i] < 1;
-  const ca = hash(sd, 5, 7) * 6.28, cw = (o.cortex ?? 0.35) * Math.PI, rind = o.rind ?? 1.3, mn = Math.min(w, h) / 2;
-  const ix = w * (0.18 + hash(sd, 6, 7) * 0.15), iy = h * (0.7 + hash(sd, 8, 7) * 0.2), D = Math.max(w, h);    // the bulb of percussion, lower left
+  const sd = o.seed ?? 1, R = o.R || ST, b = o.b ?? 2, n = 6 + Math.floor(hash(sd, 11, 7) * 4), a0 = hash(sd, 12, 7) * 6.28, pts = [];
+  for (let k = 0; k < n; k++) { const a = a0 + (k / n) * 6.2832 + (hash(sd, k, 13) - 0.5) * 0.5, rr = 0.86 + hash(sd, k, 14) * 0.2; pts.push([w / 2 + Math.cos(a) * (w / 2) * rr * 1.04, h / 2 + Math.sin(a) * (h / 2) * rr * 1.06]); }
+  const M = new Uint8Array(w * h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const px = i + 0.5, py = j + 0.5; let c = false;
+    for (let k = 0, l = n - 1; k < n; l = k++) { const [xa, ya] = pts[k], [xb, yb] = pts[l]; if ((ya > py) !== (yb > py) && px < ((xb - xa) * (py - ya)) / (yb - ya) + xa) c = !c; }
+    M[j * w + i] = c ? 1 : 0; }
+  const inn = (i, j) => i >= 0 && j >= 0 && i < w && j < h && M[j * w + i] === 1;
+  const ca = -0.9 + (hash(sd, 5, 7) - 0.5) * 3.2, cw = (o.cortex ?? 0.35) * Math.PI, whole = !!o.whole;
+  const ix = w * (0.2 + hash(sd, 6, 7) * 0.15), iy = h * (0.72 + hash(sd, 8, 7) * 0.15), D = Math.max(w, h);
+  const sx = w * (0.15 + hash(sd, 15, 7) * 0.3), sy = h * (0.35 + hash(sd, 16, 7) * 0.3), sr = Math.min(w, h) * 0.3;   // a whole cobble's knapped scar
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     if (!inn(i, j)) continue;
-    const up = !inn(i, j - 1), dn = !inn(i, j + 1), lf = !inn(i - 1, j), rt = !inn(i + 1, j), r = M[j * w + i];
-    const dx = i + 0.5 - w / 2, dy = j + 0.5 - h / 2, a = Math.atan2(dy, dx); let da = Math.abs(a - ca); if (da > Math.PI) da = 2 * Math.PI - da;
+    const up = !inn(i, j - 1), dn = !inn(i, j + 1), lf = !inn(i - 1, j), rt = !inn(i + 1, j), rim = up || dn || lf || rt;
+    const dx = (i + 0.5 - w / 2) / (w / 2), dy = (j + 0.5 - h / 2) / (h / 2), a = Math.atan2(dy, dx); let da = Math.abs(a - ca); if (da > Math.PI) da = 2 * Math.PI - da;
+    const s = dx * 0.7 - dy * 0.75;
     let c;
-    if (cw > 0 && da < cw && (1 - r) * mn < rind) c = idx(BN, (dy < 0 || dx > 0 ? 2.6 : 1.8) + (up || rt ? 0.6 : 0) - (dn || lf ? 0.8 : 0));   // the rind
+    if (whole && Math.hypot(i + 0.5 - sx, (j + 0.5 - sy) * 1.2) > sr) c = idx(BN, 1.3 + (s > 0.3 ? 0.8 : s < -0.4 ? -0.7 : 0) + (up || rt ? 0.5 : 0) - (dn || lf ? 0.6 : 0));
+    else if (!whole && rim && cw > 0 && da < cw) c = idx(BN, (up || rt ? 2 : 1.4) - (dn || lf ? 0.7 : 0));
     else {
-      let t = b; const d = Math.hypot(i + 0.5 - ix, (j + 0.5 - iy) * 1.15) / D;
-      if ((d > 0.4 && d < 0.5) || (d > 0.7 && d < 0.78)) t += 1;                // conchoidal ripples round the bulb
+      let t = b + (s > 0.62 ? 2 : s > 0.3 ? 1 : s < -0.45 ? -1 : 0);
+      const d = Math.hypot(i + 0.5 - ix, (j + 0.5 - iy) * 1.15) / D; if (s <= 0.3 && d > 0.42 && d < 0.5) t += 1;
       if (up || rt) t += 1; else if (dn || lf) t -= 1;
       c = idx(R, t);
     }
     P(im, x0 + i, y0 + j, c); if (o.tag !== false) tagSet(im, x0 + i, y0 + j, o.tag ?? 1);
   }
-  if (o.gleam !== false && w >= 6 && h >= 5) {   // the glint: an L of three, the brightest at the top right, inside the face
-    const gx = Math.round(w * 0.56 + hash(sd, 9, 7) * w * 0.12), gy = Math.round(h * 0.26 + hash(sd, 10, 7) * h * 0.1), gt = o.gt ?? 5;
-    if (inn(gx, gy) && inn(gx + 1, gy) && inn(gx, gy + 1)) { P(im, x0 + gx, y0 + gy, idx(ST, gt)); P(im, x0 + gx + 1, y0 + gy, idx(ST, gt + 1)); P(im, x0 + gx, y0 + gy + 1, idx(ST, gt - 1)); }
+  if (!whole && o.gleam !== false && w >= 6 && h >= 5) {
+    const gx = Math.round(w * 0.52 + hash(sd, 9, 7) * w * 0.12), gy = Math.round(h * 0.22 + hash(sd, 10, 7) * h * 0.12), gt = o.gt ?? 5;
+    if (inn(gx, gy) && inn(gx + 1, gy) && inn(gx, gy + 1) && inn(gx + 2, gy)) { P(im, x0 + gx, y0 + gy, idx(ST, gt)); P(im, x0 + gx + 1, y0 + gy, idx(ST, gt + 1)); P(im, x0 + gx, y0 + gy + 1, idx(ST, gt - 1)); }
   }
 }
 // the flint colours seen in a wall: mostly blue-black, some smoke-grey, a few honey-brown
@@ -70,7 +74,7 @@ export function flintCourses(im, o) {
     while (x < xe - 3) {
       const q = hash(k, r, sd), w0 = typeof o.w === 'function' ? o.w(k, q, r) : o.w ?? 9, w = Math.min(w0, xe - x - (o.gap ?? 1)), g = o.gap ?? 1;
       const ins = (o.inset ? o.inset(r, k) : 1) + (hash(k, r, sd + 2) < 0.4 ? 1 : 0), hh = h - ins - (o.vgap ?? 1), dy = Math.floor(hash(k, r, sd + 3) * (ins + 1));
-      if (w >= 3 && hh >= 3) { const ft = o.tone ? o.tone(k, q, r) : flintTone(hash(k, r, sd + 4)); nodule(im, x, y + dy, w, hh, { ...ft, seed: sd * 131 + r * 17 + k, p: o.p ?? 2.2 + hash(k, r, sd + 5) * 1.4, cortex: o.cortex ?? (hash(k, r, sd + 6) < 0.5 ? 0.28 : 0.08), gleam: hash(k, r, sd + 7) < (o.gl ?? 0.65) }); }
+      if (w >= 3 && hh >= 3) { const ft = o.tone ? o.tone(k, q, r) : flintTone(hash(k, r, sd + 4)); nodule(im, x, y + dy, w, hh, { ...ft, seed: sd * 131 + r * 17 + k, cortex: o.cortex ?? (hash(k, r, sd + 6) < 0.5 ? 0.3 : 0.12), whole: hash(k, r, sd + 8) < (o.whole ?? 0.08), gleam: hash(k, r, sd + 7) < (o.gl ?? 0.65) }); }
       x += w + g; k++;
     }
     y += h;

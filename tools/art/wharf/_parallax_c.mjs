@@ -94,11 +94,12 @@ export const gateTower = strip(256, { top: 0.6, bot: 1.0 }, [
     // THE GREAT WHEEL's shaft through the tower, seen from the side: the wheel's rim edge-on in its slot at the left (iron tyre faces, the chain groove down its
     // middle with the hauling chain in it), the squared oak shaft hooped with iron, running in oak plummer blocks on posts; on it the ratchet ring and its pawl,
     // and the two pocketed chain wheels the gate chains run off, down through the galleries to the gate's top rail
-    const sy = 40, sh = 14, sc = sy + 7, gr = 24;
+    const sy = 38, sh = 18, sc = sy + 9, gr = 24;
     for (let y = 0; y < g1; y++) for (let x = 14; x < 42; x++) B.px(x, y, Dp[0]);
     for (let y = 0; y < g1 + 17; y++) for (let x = 20; x < 36; x++) { const i = x - 20; let c = i < 2 ? (i === 0 ? Ir[1] : Ir[2]) : i > 13 ? (i === 15 ? Ir[3] : Ir[2]) : i === 7 || i === 8 ? (((y >> 2) & 1) ? Ir[2] : Ir[1]) : at(Bk, 1.4 + (i > 10 ? 0.6 : i < 4 ? -0.4 : 0) + ((y % 23) === 0 ? -1 : 0)); B.px(x, y, c); }
-    for (let y = sy; y < sy + sh; y++) for (let x = 36; x < 404; x++) { const v = (y - sy) / sh; B.px(x, y, at(v < 0.2 ? Wd : v < 0.8 ? Wd : Bk, v < 0.2 ? 2 : v < 0.5 ? 1.4 : v < 0.8 ? 0.9 : 1.6)); }
-    for (const hx of [44, 104, 300, 396]) for (let y = sy - 1; y < sy + sh + 1; y++) { B.px(hx, y, Ir[1]); B.px(hx + 1, y, Ir[2]); B.px(hx + 2, y, Ir[1]); }
+    // the shaft is round and tarred like the wheel: a lit crown, the body falling dark to its underside, grain in long runs, iron hoops standing proud
+    for (let y = sy; y < sy + sh; y++) for (let x = 36; x < 404; x++) { const v = (y - sy) / sh, g = (hash(y, Math.floor((x + y * 13) / 11), 7) - 0.5) * 0.5; B.px(x, y, v < 0.12 ? at(Wd, 2.3) : at(Bk, 2.5 - v * 2.6 + (v > 0.2 && v < 0.85 ? g : 0))); }
+    for (const hx of [44, 70, 104, 180, 250, 300, 344, 396]) for (let y = sy - 1; y < sy + sh + 1; y++) { const v = (y - sy) / sh; B.px(hx, y, Ir[0]); B.px(hx + 1, y, v < 0.35 ? Ir[4] : v < 0.7 ? Ir[2] : Ir[1]); B.px(hx + 2, y, v < 0.35 ? Ir[3] : Ir[1]); B.px(hx + 3, y, Ir[0]); }
     for (const px of [128, 384]) { K.timber(B, px - 5, sy + sh + 4, px + 5, g1, { R: Wd, b: 1.6, seed: px }); K.timber(B, px - 10, sy - 4, px + 10, sy + sh + 4, { R: Wd, b: 1.8, end: true }); K.strap(B, px - 10, sy - 4, px + 10, sy - 1, { step: 8 }); K.strap(B, px - 10, sy + sh + 1, px + 10, sy + sh + 4, { step: 8 }); }
     { const rx = 156; for (let y = sc - 30; y < sc + 30; y++) { const t = ((y - sc + 30) % 6), d = t < 3 ? t : 0; for (let x = rx - d; x < rx + 6; x++) B.px(x, y, at(Ir, 1.4 + (x > rx + 3 ? 0.8 : 0) + (t === 0 ? 0.6 : 0))); }
       K.timber(B, rx + 14, sc - 50, rx + 20, sy - 4, { R: Wd, b: 1.7 }); B.rect(rx + 12, sc - 46, 8, 6, Ir[1]); for (let i = 0; i < 12; i++) { B.px(rx + 14 - i, sc - 44 + Math.round(i * 1.2), Ir[2]); B.px(rx + 14 - i, sc - 43 + Math.round(i * 1.2), Ir[1]); } }
