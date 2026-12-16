@@ -98,12 +98,13 @@ export const ITEMS = [
     return shade(im, -1);
   } },
   // 4. mural ledger tablets in two rows on string courses, set into a wall of small dark flint
-  { k: 'by_ledger_tablets', title: 'Mural tablets of slate and freestone in rows on string courses', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, LM, 0.6);
+  { k: 'by_ledger_tablets', title: 'Mural tablets of slate and freestone on one string course, in random small flint', kind: 'wall', paint() {
+    const S = 256, im = mkI(S, LM, 0.6);
     limeGround(im, 0.8, 31);
-    flintCourses(im, { rows: fit(S, [8, 7, 8, 9], 2), seed: 13, gap: 1, w: (k, q) => 5 + Math.floor(q * 4), tone: () => ({ R: ST, b: 1.5 }), cortex: 0.12, gl: 0.3 });
+    // the wall they are set in: small dark flints laid at random, tight in the lime (not coursed)
+    rubble(im, { seed: 13, tries: 5200, w: (f, q) => 4 + Math.floor(q * (f < 0.4 ? 6 : 4)), h: (f, q) => 4 + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { R: ST, b: 1.5, seed: 1300 + k, cortex: 0.12, gl: 0.3 }) });
     jointShade(im, -1);
-    for (const ys of [58, 122]) for (let x = 0; x < S; x++) { [3, 2.2, 1.6, 0.6].forEach((t, j) => { P(im, x, ys + j, idx(LM, t + (j === 0 && x % 32 === 31 ? -1 : 0))); tagSet(im, x, ys + j, 2); }); for (let j = 0; j < 2; j++) lift(im, x - 1, ys + 4 + j, j ? -1 : -2); }
+    for (const ys of [196]) for (let x = 0; x < S; x++) { [3, 2.2, 1.6, 0.6].forEach((t, j) => { P(im, x, ys + j, idx(LM, t + (j === 0 && x % 32 === 31 ? -1 : 0))); tagSet(im, x, ys + j, 2); }); for (let j = 0; j < 2; j++) lift(im, x - 1, ys + 4 + j, j ? -1 : -2); }
     // a tablet standing on yb; kind: rect | arch | gable | eared | oval; mat: slate | free
     const tablet = (x, yb, w, h, kind, mat, sd) => {
       const y = yb - h, inO = (i, j) => { if (kind === 'arch' && j < w / 2) { const dx = i + 0.5 - w / 2, dy = j + 0.5 - w / 2; return dx * dx + dy * dy <= (w / 2) * (w / 2); }
@@ -127,9 +128,10 @@ export const ITEMS = [
         G1.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === 'x') P(im, cx - (row.length >> 1) + i, cy + j, dc); }); }
       for (let j = 1; j <= h; j++) for (let k = 1; k <= 2; k++) if (!tagAt(im, x - k, y + j) || tagAt(im, x - k, y + j) === 1) lift(im, x - k, y + j, k === 1 ? -1 : 0);   // the tablet's shadow on the wall, west
     };
-    tablet(6, 58, 24, 36, 'gable', 'slate', 3); tablet(36, 58, 22, 46, 'arch', 'free', 5); tablet(66, 58, 30, 30, 'oval', 'slate', 7); tablet(102, 58, 20, 40, 'eared', 'free', 9);
-    tablet(2, 122, 22, 30, 'arch', 'slate', 11); tablet(30, 122, 30, 26, 'rect', 'free', 13); tablet(66, 122, 22, 42, 'gable', 'free', 15); tablet(94, 122, 28, 34, 'eared', 'slate', 17);
-    return im;
+    // one row of them on the one string course (one motif in the tile's 256 px of height)
+    tablet(6, 196, 24, 36, 'gable', 'slate', 3); tablet(38, 196, 22, 46, 'arch', 'free', 5); tablet(68, 196, 30, 30, 'oval', 'slate', 7); tablet(106, 196, 20, 40, 'eared', 'free', 9);
+    tablet(134, 196, 22, 30, 'arch', 'slate', 11); tablet(164, 196, 30, 26, 'rect', 'free', 13); tablet(202, 196, 22, 42, 'gable', 'free', 15); tablet(230, 196, 24, 34, 'eared', 'slate', 17);
+    return shade(im, -1);
   } },
   // 5. the Ashwardens' columbarium: round-headed niches in a freestone wall, each with an urn or closed by a lettered plate
   { k: 'by_columbarium', title: 'Columbarium wall of round-headed urn niches', kind: 'wall', paint() {
@@ -161,7 +163,7 @@ export const ITEMS = [
       if (kind === 'empty') for (let i = 3; i < 9; i++) P(im, x0 + i, yb + 1 - (i > 6 ? 1 : 0), idx(AS, 1.6));   // a little spilled ash on the niche floor
       void q;
     }
-    return settle(im);
+    return settle(shade(im, -1));
   } },
   // 6. the grave earth cut away: crisp strata (dark humus, packed chalk rubble, laminated brown clay, a flint gravel seam, dark
   // clay), a grave cut through them backfilled in mixed lumps, the old coffin at its foot seen from the side, yew roots

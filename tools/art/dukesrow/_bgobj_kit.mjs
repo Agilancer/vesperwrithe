@@ -18,8 +18,10 @@ export const Ls = E.lampstone, Cr = E.creamH, Lm = E.limeH, St = E.stone, Gd = E
 export const Fs = E.firestone, Pl = E.carpetPool, Gv = E.glassV, GG = E.glassG, Sk = E.sky, Cd = E.cloud, Dp = E.deep, Mo = E.moon, Hl = E.hall, Wt = E.water;
 export const Mi = E.mist, Ea = E.earth, Fc = Z.fleshC, Bn = Z.bone, Dt = Z.dirt, Hr = Z.hair;
 // clipped yew (night): the leaf ramp under two grass steps; box is the grass ramp itself
+// dressings (cornices, architraves, balusters, urns): creamH over a shadowed cream and the honey darks; STUCCO: honey with earth half-steps for weathering
+export const DR = [E.lampstone[1], E.lampstone[2], E.bark[4], E.creamH[0], E.creamH[1], E.creamH[2]], STU = [E.lampstone[1], E.lampstone[2], E.earth[4], E.lampstone[3], E.earth[5], E.lampstone[4], E.lampstone[5]];
 export const YEW = [Lf[0], Lf[1], Lf[2], Lf[3], Gr[3], Gr[4]], BOX = [Lf[1], Gr[1], Gr[2], Gr[3], Gr[4], Gr[5]];
-const WH = new Map(); for (const R of [Ls, Cr, Lm, St, Gd, Ir, YEW, BOX, Lf, Gr, Bk, Wd, Fs, Pl, Gv, GG, Sk, Cd, Dp, Mo, Hl, Wt, Mi, Ea, Fc, Bn, Dt, Hr]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
+const WH = new Map(); for (const R of [STU, DR, Ls, Cr, Lm, St, Gd, Ir, YEW, BOX, Lf, Gr, Bk, Wd, Fs, Pl, Gv, GG, Sk, Cd, Dp, Mo, Hl, Wt, Mi, Ea, Fc, Bn, Dt, Hr]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
 // step a colour up (+) or down (-) its own ramp
 export const lit = (c, d) => { const w = WH.get(c); return w ? at(w[0], w[1] + d) : c; };
 export const OL = Hl[0];
@@ -109,7 +111,7 @@ export function streaks(T, x0, x1, y0, y1, o = {}) { const sd = o.seed ?? 4, R =
     for (let y = y0; y < y0 + len; y++) { if (y > y0 + len * 0.6 && (y & 1)) continue; for (const xx of [x, x + 1]) { const c = T.get(xx, y); if (c >>> 24 && WH.get(c)?.[0] === R) T.px(xx, y, lit(c, -1)); } } } }
 // painted quoins at a corner: long and short blocks laid alternately from the corner (side +1: the corner is at x and they run right; -1: run left), FLAT paint
 // (creamH) with a painted joint line in the stucco's own dark, faded and flaking off in clusters where the render shows through; no relief, no moon rim
-export function quoins(T, x, y0, y1, o = {}) { const s = o.side ?? 1, qh = o.qh ?? 11, L = o.long ?? 18, S = o.short ?? 11, sd = o.seed ?? 6, ref = o.ref ?? y1, R = o.R ?? Cr, b = o.b ?? 0.6;
+export function quoins(T, x, y0, y1, o = {}) { const s = o.side ?? 1, qh = o.qh ?? 11, L = o.long ?? 18, S = o.short ?? 11, sd = o.seed ?? 6, ref = o.ref ?? y1, R = o.R ?? Cr, b = o.b ?? 0.2;
   for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / qh), ry = qh - 1 - (d - row * qh), len = row & 1 ? S : L;
     for (let i = 0; i < len; i++) { const xx = x + s * i; if (ry === qh - 1) { T.px(xx, y, lit(T.get(xx, y), -1)); continue; } if (i === len - 1) { T.px(xx, y, lit(T.get(xx, y), -1)); continue; }
       const fl = vnoise((xx + row * 13) / 3, y / 2.5, sd) > (o.flake ?? 0.74); if (fl) continue; T.px(xx, y, at(R, b + (ry === 0 ? 0.6 : 0))); } } }
@@ -130,7 +132,7 @@ export const PROFILES = {
   plain: [{ t: 1.4 }, { t: 0.5 }, { t: 0.1 }, { t: -1.4 }],
   sill: [{ t: 1.4 }, { t: 0.3 }, { t: -1.3 }],
 };
-export function band(T, x0, x1, y, prof = 'string', o = {}) { const P = typeof prof === 'string' ? PROFILES[prof] : prof, R = o.R ?? Cr, b = o.b ?? 1, ov = o.ov ?? 2, sd = o.seed ?? 8;
+export function band(T, x0, x1, y, prof = 'string', o = {}) { const P = typeof prof === 'string' ? PROFILES[prof] : prof, R = o.R ?? DR, b = o.b ?? 3, ov = o.ov ?? 2, sd = o.seed ?? 8;
   P.forEach((r, j) => { const yy = y + j, xa = x0 - ov, xb = x1 + ov; for (let x = xa; x < xb; x++) { let c;
       if (r.g) c = o.gilt === false ? at(R, b - 0.6) : vnoise(x / 5, yy, sd) > 0.78 ? Gd[1] : (x % 11 === 3 ? Gd[3] : Gd[2]);
       else if (r.d) { const [p, w] = r.d, lx = (((x - xa) % p) + p) % p; c = lx < w ? at(R, b + r.t + (lx === w - 1 ? 0.8 : lx === 0 ? -0.6 : 0)) : at(R, b - 2); }
@@ -140,7 +142,7 @@ export function band(T, x0, x1, y, prof = 'string', o = {}) { const P = typeof p
 // ---- openings ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // a glazed sash: o.lit (a dim lamp somewhere inside: glassG 0..1, the plum curtains drawn to the sides, a gilt tie-back) or dark (night glass with the sky's
 // reflection in the upper panes and the moon's glint in one); glazing bars in a 3-wide grid with a heavier meeting rail
-export function glass(T, x0, y0, w, h, o = {}) { const nx = o.nx ?? 3, ny = o.ny ?? (h > 30 ? 4 : 3), sd = o.seed ?? 1, bar = o.bar ?? (o.lit ? Ls[1] : Cr[0]);
+export function glass(T, x0, y0, w, h, o = {}) { const nx = o.nx ?? 3, ny = o.ny ?? (h > 30 ? 4 : 3), sd = o.seed ?? 1, bar = o.bar ?? (o.lit ? Ls[1] : DR[2]);
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const q = (y - y0) / h, u = (x - x0) / w; let c;
     if (o.lit) { const core = 1 - Math.abs(u - 0.55) * 1.6 - Math.abs(q - 0.7) * 0.9; c = core > 0.55 ? GG[1] : core > 0.15 ? GG[0] : Hl[1]; if (o.dim) c = core > 0.6 ? GG[0] : Hl[1]; }
     else c = q < 0.35 ? (u > 0.5 ? Sk[3] : Sk[2]) : q < 0.5 && hash(x >> 2, 3, sd) > 0.6 ? Sk[2] : Dp[1];
@@ -151,7 +153,7 @@ export function glass(T, x0, y0, w, h, o = {}) { const nx = o.nx ?? 3, ny = o.ny
   if (!o.lit) { const gx = x0 + Math.round(w * 2 / 3) + 1, gy = y0 + 2; T.rect(gx, gy, 2, 2, Cd[3]); T.px(gx + 2, gy, Cd[2]); } }
 // a window: architrave of creamH round the glazing, a sill on two blocky consoles, a head: 'key' (keystone), 'tri' (a small pediment on consoles), 'seg' (a
 // segmental hood), 'hood' (a flat cornice), 'arch' (a round head with voussoirs and a keystone); o.balc = a gilt-collared iron balconette over the lower third
-export function sash(T, cx, y0, w = 24, h = 36, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, y1 = y0 + h, R = o.R ?? Cr, b = o.b ?? 0.8, A = o.arch ?? 3, head = o.head ?? 'key';
+export function sash(T, cx, y0, w = 24, h = 36, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, y1 = y0 + h, R = o.R ?? DR, b = o.b ?? 3, A = o.arch ?? 3, head = o.head ?? 'key';
   if (head === 'arch') { const r = w / 2 + A, yc = y0 + w / 2; for (let y = Math.floor(yc - r - 1); y < yc; y++) for (let x = x0 - A; x < x1 + A; x++) { const dd = Math.hypot(x + 0.5 - cx, y + 0.5 - yc); if (dd > r || dd < w / 2) continue; const a = Math.atan2(yc - y - 0.5, x + 0.5 - cx), vk = Math.floor((a / Math.PI) * 9); let t = b + (x > cx ? 0.5 : 0) + (dd > r - 1 ? 0.6 : 0); if (Math.abs(((a / Math.PI) * 9) - Math.round((a / Math.PI) * 9)) < 0.12) t = b - 1.4; if (vk === 4) t += 0.5; T.px(x, y, at(R, t)); } }
   for (let y = (head === 'arch' ? y0 + Math.round(w / 2) : y0 - A); y < y1; y++) for (let x = x0 - A; x < x1 + A; x++) { if (x >= x0 && x < x1 && y >= y0) continue; T.px(x, y, at(R, b + (x >= x1 ? 0.7 : x === x0 - A ? -0.6 : 0) + (y === y0 - A ? 0.8 : 0))); }
   if (head === 'arch') { glass(T, x0, y0 + Math.round(w / 2), w, h - Math.round(w / 2), o); const r = w / 2, yc = y0 + r; for (let y = y0; y < yc; y++) for (let x = x0; x < x1; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - yc) < r) T.px(x, y, o.lit ? (Math.abs(x + 0.5 - cx) < 3 ? GG[0] : Hl[1]) : Sk[2]); for (let i = -2; i <= 2; i++) { const a = Math.PI * (0.5 + i * 0.2); T.px(cx + Math.cos(a) * r * 0.6 - 0.5, yc - Math.sin(a) * r * 0.6, o.lit ? Ls[1] : Cr[0]); } }
@@ -168,7 +170,7 @@ export function sash(T, cx, y0, w = 24, h = 36, o = {}) { const x0 = Math.round(
 // a doorway FRAME round a dark opening exactly w x h (default 42 x 72) inside its jambs; never a leaf. kind 'aedicule' (pilasters with gilt capitals, an
 // entablature and a pediment over a fanlight), 'gibbs' (a rusticated block surround with a great keystone), 'arch' (a round head with radiating voussoirs over a
 // fanlight), 'plain' (architrave and hood). The fanlight is glazed above a transom; the opening goes down to yb. Returns { x0, x1, top }.
-export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h, R = o.R ?? Cr, b = o.b ?? 0.8, kind = o.kind ?? 'aedicule', fan = o.fan ?? (kind === 'arch' || kind === 'aedicule' ? Math.round(w / 2) : 0);
+export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h, R = o.R ?? DR, b = o.b ?? 3, kind = o.kind ?? 'aedicule', fan = o.fan ?? (kind === 'arch' || kind === 'aedicule' ? Math.round(w / 2) : 0);
   for (let y = top; y < yb; y++) for (let x = x0; x < x1; x++) { const q = (y - top) / h; T.px(x, y, at(Dp, (q < 0.12 ? 0 : q > 0.9 ? 1.6 : 1) + (x < x0 + 4 ? -0.6 : 0))); }
   if (o.dimLit) for (let y = top + Math.round(h * 0.45); y < yb - 1; y++) for (let x = x0 + Math.round(w * 0.45); x < x1 - 4; x++) if (((x + y) & 1) === 0 || y > yb - 12) T.px(x, y, Hl[1]);
   T.rect(x0, top - 2, w, 2, at(R, b - 0.4));
@@ -188,7 +190,7 @@ export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72,
   return { x0, x1, top: fy }; }
 // a triangular pediment with its raking cornices (lit along the slope), the tympanum a step under the wall, an optional gilt cartouche (an oval shield in scrolls)
 // or an oeil-de-boeuf (a round dark window in a moulded ring)
-export function pedimentTri(T, x0, x1, yb, rise, o = {}) { const R = o.R ?? Cr, b = o.b ?? 0.8, cx = (x0 + x1) / 2, hw = (x1 - x0) / 2, th = o.th ?? Math.max(3, Math.round(rise * 0.18)) + 1;
+export function pedimentTri(T, x0, x1, yb, rise, o = {}) { const R = o.R ?? DR, b = o.b ?? 3, cx = (x0 + x1) / 2, hw = (x1 - x0) / 2, th = o.th ?? Math.max(3, Math.round(rise * 0.18)) + 1;
   for (let y = Math.floor(yb - rise); y < yb; y++) for (let x = x0; x < x1; x++) { const top = yb - rise * (1 - Math.abs(x + 0.5 - cx) / hw); if (y + 0.5 < top) continue; const d = y + 0.5 - top; let c;
     if (d < 1.2) c = at(R, b + (x > cx ? 1.6 : 1.1)); else if (d < th - 1) c = at(R, b + (x > cx ? 0.6 : 0.1)); else if (d < th) c = at(R, b - 1.6); else c = at(o.TR ?? Ls, (o.tb ?? 2.4) + (x > cx + hw * 0.5 ? 0.3 : 0)); T.px(x, y, c); }
   T.hline(x0 + 2, x1 - 3, yb - 1, at(R, b - 1));
@@ -210,7 +212,7 @@ export function railing(T, x0, x1, yb, h, o = {}) { const p = o.pitch ?? 5, rt =
   if (o.std) for (let x = x0 + o.std; x < x1 - 4; x += o.std) { for (let y = rt - 4; y < yb; y++) { T.px(x, y, R[2]); T.px(x + 1, y, R[3]); } T.rect(x - 1, rt - 7, 4, 3, Gd[2]); T.px(x + 1, rt - 8, Gd[3]); for (let k = 0; k < 7; k++) { T.px(x - 2 - k, rt + 2 + Math.round(k * 0.9), R[2]); } } }
 // a balustrade (h 34..38 at life size): plinth, vase balusters turned (banded across, dark left, lit right), a moulded rail; dies every `n` balusters that may
 // carry o.urns ('urn' | 'ball' | 'pine'); returns the die centres
-export function balustrade(T, x0, x1, yb, o = {}) { const h = o.h ?? 36, R = o.R ?? Cr, b = o.b ?? 0.8, pitch = o.pitch ?? 8, bw = o.bw ?? 6, n = o.n ?? 6, dw = o.dw ?? 12, ph = Math.round(h * 0.16), rh = Math.round(h * 0.18), sd = o.seed ?? 5;
+export function balustrade(T, x0, x1, yb, o = {}) { const h = o.h ?? 36, R = o.R ?? DR, b = o.b ?? 3, pitch = o.pitch ?? 8, bw = o.bw ?? 6, n = o.n ?? 6, dw = o.dw ?? 12, ph = Math.round(h * 0.16), rh = Math.round(h * 0.18), sd = o.seed ?? 5;
   const by0 = yb - h + rh, by1 = yb - ph, bh = by1 - by0, dies = [];
   for (let y = yb - ph; y < yb; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(R, b + (y === yb - ph ? 1.1 : y === yb - 1 ? -0.8 : 0) + (pn(x, 32, sd) > 0.72 ? -0.4 : 0)));
   const prof = (q) => q < 0.1 ? 0.55 : q < 0.2 ? 0.34 : q < 0.32 ? 0.42 : q < 0.6 ? 0.42 + (q - 0.32) * 1.9 : q < 0.82 ? 0.95 - (q - 0.6) * 0.5 : q < 0.9 ? 0.6 : 0.85;
@@ -220,16 +222,16 @@ export function balustrade(T, x0, x1, yb, o = {}) { const h = o.h ?? 36, R = o.R
   for (const dx of dies) { const k = o.urns; if (!k) continue; if (k === 'urn') urn(T, dx, yb - h, o.uh ?? 18, { R, b }); else if (k === 'ball') ballFinial(T, dx, yb - h, o.uh ?? 8, { R, b }); else if (k === 'pine') pineapple(T, dx, yb - h, o.uh ?? 14, { R, b }); }
   return dies; }
 // a stone ball finial on a short neck (or gilt with o.gilt)
-export function ballFinial(T, cx, yb, h = 8, o = {}) { const R = o.gilt ? Gd : o.R ?? Cr, b = o.gilt ? 1.6 : o.b ?? 0.8, r = Math.round(h * 0.42); T.rect(cx - r, yb - 2, 2 * r, 2, at(R, b - 0.5)); T.rect(cx - 1, yb - 4, 3, 2, at(R, b));
+export function ballFinial(T, cx, yb, h = 8, o = {}) { const R = o.gilt ? Gd : o.R ?? DR, b = o.gilt ? 1.6 : o.b ?? 3, r = Math.round(h * 0.42); T.rect(cx - r, yb - 2, 2 * r, 2, at(R, b - 0.5)); T.rect(cx - 1, yb - 4, 3, 2, at(R, b));
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const dd = Math.hypot(x + 0.5, y + 0.5); if (dd > r) continue; const l = ((x + 0.5) - (y + 0.5)) / r; T.px(cx + x, yb - 4 - r + y, at(R, b + (l > 0.7 ? 1.4 : l > 0.1 ? 0.6 : l < -0.8 ? -1 : 0))); } }
 // a stone pineapple finial: an egg of lozenge scales (the joints a step dark on both diagonals), a crown of leaves (stiff blades) on top, a moulded foot
-export function pineapple(T, cx, yb, h = 14, o = {}) { const R = o.gilt ? Gd : o.R ?? Cr, b = o.gilt ? 1.5 : o.b ?? 0.8, bh = Math.round(h * 0.58), r = Math.max(3, Math.round(h * 0.26)), y1 = yb - 3, y0 = y1 - bh;
+export function pineapple(T, cx, yb, h = 14, o = {}) { const R = o.gilt ? Gd : o.R ?? DR, b = o.gilt ? 1.5 : o.b ?? 3, bh = Math.round(h * 0.58), r = Math.max(3, Math.round(h * 0.26)), y1 = yb - 3, y0 = y1 - bh;
   T.rect(cx - r - 1, yb - 3, 2 * r + 2, 3, at(R, b - 0.4)); T.hline(cx - r - 1, cx + r, yb - 3, at(R, b + 0.6));
   for (let y = y0; y < y1; y++) { const q = (y - y0) / bh, hw = r * Math.sin(Math.PI * (0.12 + q * 0.8)) + 0.5; for (let x = Math.floor(cx - hw); x < cx + hw; x++) { const u = (x + 0.5 - cx) / hw, sc = ((x - cx) + (y - y0) * 1.0) & 3, sc2 = ((cx - x) + (y - y0) * 1.0) & 3; let t = b + (u > 0.4 ? 0.8 : u < -0.4 ? -0.7 : 0.1); if (sc === 0 || sc2 === 0) t -= 0.9; T.px(x, y, at(R, t)); } }
   const lh = h - bh - 3; for (const [dx, hh] of [[0, lh], [-2, lh - 2], [2, lh - 1], [-3, lh - 4], [3, lh - 3]]) for (let j = 0; j < hh; j++) T.px(cx + dx + (j > hh * 0.6 ? Math.sign(dx) : 0), y0 - 1 - j, at(o.gilt ? Gd : o.leafR ?? R, b + (dx > 0 ? 0.6 : -0.2))); }
 // a stone urn (campana): a moulded foot and stem, the bowl flaring to a lipped rim with a gadrooned lower body, two scrolled handles; banded across (left dark,
 // right lit); o.plant = a clipped box ball or trailing ivy-free greenery standing in it
-export function urn(T, cx, yb, h = 18, o = {}) { const R = o.R ?? Cr, b = o.b ?? 0.8, w = Math.round(h * 0.78);
+export function urn(T, cx, yb, h = 18, o = {}) { const R = o.R ?? DR, b = o.b ?? 3, w = Math.round(h * 0.78);
   const prof = (q) => q > 0.9 ? 0.42 : q > 0.8 ? 0.26 : q > 0.72 ? 0.18 : q > 0.66 ? 0.34 : q > 0.42 ? 0.34 + (0.66 - q) * 0.9 : q > 0.12 ? 0.56 + (0.42 - q) * 1.05 : q > 0.06 ? 0.9 : 1;
   for (let y = yb - h; y < yb; y++) { const q = (yb - y) / h, hw = (w / 2) * prof(1 - (yb - y - 0.5) / h); for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / hw, qq = (y - (yb - h)) / h; let t = b + (u > 0.5 ? 1 : u > 0 ? 0.3 : u < -0.6 ? -0.9 : -0.2); if (qq < 0.07) t += 0.5; else if (qq > 0.36 && qq < 0.56 && (((x - cx) & 1) === 0)) t -= 0.6; T.px(x, y, at(R, t)); } void q; }
   for (const s of [-1, 1]) { const hx = cx + s * (w / 2 + 1), hy = yb - h + Math.round(h * 0.18); T.px(hx, hy, at(R, b + (s > 0 ? 0.8 : -0.4))); T.px(hx, hy + 1, at(R, b + (s > 0 ? 0.4 : -0.6))); T.px(hx - s, hy + 3, at(R, b - 0.3)); T.px(hx, hy + 2, at(R, b - 0.2)); }
@@ -248,7 +250,7 @@ export function brick(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? Fc, b = o.b 
     for (let x = x0; x < x1; x++) { const u = x + ox + off, k = Math.floor(u / len), lu = u - k * len, hv = hash(k, row, sd); let t = b + (hv < 0.2 ? -0.5 : hv > 0.82 ? 0.5 : 0);
       if (ry === 0 || lu === len - 1) t = b - 1.3; else if (ry === bh - 1) t += 0.4; T.px(x, y, at(R, t)); } } }
 // a coping on a garden wall: a weathered stone roll over a drip course; the roll lit by the moon
-export function coping(T, x0, x1, y, o = {}) { const R = o.R ?? Cr, b = o.b ?? 0.7; for (let j = 0; j < 6; j++) for (let x = x0 - 2; x < x1 + 2; x++) T.px(x, y + j, at(R, b + (j === 0 ? 1.4 : j === 1 ? 0.8 : j === 4 ? -0.6 : j === 5 ? -1.4 : 0.1) + (x >= x1 + 1 ? 0.5 : 0))); return y + 6; }
+export function coping(T, x0, x1, y, o = {}) { const R = o.R ?? DR, b = o.b ?? 3; for (let j = 0; j < 6; j++) for (let x = x0 - 2; x < x1 + 2; x++) T.px(x, y + j, at(R, b + (j === 0 ? 1.4 : j === 1 ? 0.8 : j === 4 ? -0.6 : j === 5 ? -1.4 : 0.1) + (x >= x1 + 1 ? 0.5 : 0))); return y + 6; }
 // an ESPALIER pear trained as a candelabrum: a stem to the first tier, then o.tiers horizontal arms each turned up into an upright (a U-candelabrum), nailed to the wall
 // with little lead tabs; sparse small leaves along the wood in pairs, a few small pears (a dull green-cream, never gold)
 export function espalier(T, cx, yb, h, w, o = {}) { const sd = o.seed ?? 3, tiers = o.tiers ?? 3, y0 = yb - h, t0 = yb - Math.round(h * 0.28), arm = (x0, y0_, x1, y1_) => { for (let y = Math.min(y0_, y1_); y <= Math.max(y0_, y1_); y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) { T.px(x, y, at(Bk, 3 + (y === Math.min(y0_, y1_) ? 0.6 : 0))); } };
@@ -297,7 +299,7 @@ export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); if (
 // nobile (pedimented windows, balconettes, painted quoins, optional giant pilasters with gilt capitals), an optional attic, the modillion cornice, a balustrade with
 // urns on its dies, a pediment over the centre bays, chimney stacks standing behind. o = { x0, w, yb, bays, st: [ground, nobile, attic?], door: bay | -1, lit: ['b,s'],
 // heads: per nobile bay, order: true, ped: [from, to], crown: 'balustrade' | 'cornice', chim: [dx...], win: [w, h], dw, dh, seed, b (stucco tone), rust: 'vermic' | 'boss' }
-export function pilaster(T, x, y0, y1, w = 8, o = {}) { const R = o.R ?? Cr, b = o.b ?? 0.7;
+export function pilaster(T, x, y0, y1, w = 8, o = {}) { const R = o.R ?? DR, b = o.b ?? 3;
   for (let y = y0; y < y1; y++) for (let i = 0; i < w; i++) T.px(x + i, y, at(R, b + (i === w - 1 ? 0.9 : i === 0 ? -0.8 : (i === 2 || i === w - 3) && y > y0 + 6 && y < y1 - 6 ? -0.6 : 0.1)));
   for (let y = y1 - 5; y < y1; y++) for (let i = -1; i < w + 1; i++) T.px(x + i, y, at(R, b + (y === y1 - 5 ? 1 : y === y1 - 1 ? -0.8 : 0.2) + (i === w ? 0.5 : 0)));
   // the gilt capital: a necking ring, two rows of acanthus clusters, the volutes curling out at the top corners, the abacus

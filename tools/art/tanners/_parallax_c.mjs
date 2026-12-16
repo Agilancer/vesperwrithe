@@ -39,15 +39,15 @@ const silLofts = silStrip(192, (S, T, H) => { S.louv = [];
   roofs(S, 2, 140, 16, H, 9, { wmin: 22, wmax: 52 });
   loft(S, 18, 60, 66, H, 1, { gable: true, rise: 32, lh: 56, lucam: true });
   loft(S, 112, 36, 96, H, 1, { gable: true, lh: 32, lucam: true });
-  sstack(S, 160, 12, 52, H, 1);
+  sstack(S, 156, 16, 66, H, 1);
   loft(S, 196, 76, 50, H, 1, { vents: [0.5], vw: 16, hoist: 1, lh: 66, rise: 26 });
   loft(S, 302, 44, 82, H, 1, { gable: true, rise: 22, lh: 42 });
-  sstack(S, 358, 10, 72, H, 1);
+  sstack(S, 354, 16, 80, H, 1);
   loft(S, 386, 62, 62, H, 1, { gable: true, rise: 30, lh: 50 });
   loft(S, 472, 28, 104, H, 1, { gable: true, lh: 24 });
   roofs(S, 3, 172, 8, H, 11, { wmin: 16, wmax: 40, stacks: 0.25 });
   slit(S, 64, 160, 3, 4); slit(S, 430, 158, 3, 4);
-  return (T) => { let i = 0; for (const z of S.louv) louv(T, z, 3 + i++); }; });
+  return (T) => { let i = 0; for (const z of S.louv) louv(T, z, 3 + i++); sface(T, 156, 16, 66, H); sface(T, 354, 16, 80, H); }; });
 
 // a terraced hillside cut into `hill`: platforms at the levels `lv`, each retaining wall faced to us (value vw) from its coping down,
 // houses (value vh) packed along every platform; returns each column's top platform (or -1 where the hill is uncut)
