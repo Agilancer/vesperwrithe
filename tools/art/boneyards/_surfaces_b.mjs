@@ -80,37 +80,43 @@ export const ITEMS = [
     for (let x = 0; x < S; x++) { P(im, x, 19, idx(WD, 3)); lift(im, x, 20, -1); }
     return settle(im);
   } },
-  // 9. memento mori frieze: a carved freestone band (winged hourglass, crossed spade and mattock, a bell, crossed bones) between
-  // mouldings, over a lime-rendered flint wall whose render has fallen away in places
-  { k: 'by_memento_frieze', title: 'Memento mori frieze over rendered flint', kind: 'wall', paint() {
-    const S = 256, im = mkI(S, LM, 1.6), F = field(9, S, 5, 5), Hf = field(4, S, 4, 3);
-    // the flint under the render
-    limeGround(im, 1, 51); rubble(im, { seed: 23, tries: 30000, w: (f, q) => (f < 0.2 ? 9 : f < 0.6 ? 6 : 4) + Math.floor(q * 5), h: (f, q) => (f < 0.2 ? 7 : f < 0.6 ? 5 : 3) + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 23)), seed: 2300 + k }) }); jointShade(im, -1);
-    // the lime render over it: rough-cast in small 2 x 2 clusters, fallen away in three ragged patches that show the flint
-    const holes = [[26, 30, 26, 14, 3], [170, 40, 18, 10, 5], [58, 190, 30, 16, 8], [200, 222, 20, 12, 6]], bare = (x, y) => holes.some(([hx, hy, rx, ry, sd]) => { const dx = ((((x - hx) % S) + S + S / 2) % S) - S / 2, dy = ((((y - hy) % S) + S + S / 2) % S) - S / 2, a = Math.atan2(dy / ry, dx / rx); return Math.hypot(dx / rx, dy / ry) * (1 + 0.22 * Math.sin(a * 3 + sd) + 0.14 * Math.sin(a * 5 + sd * 2)) < 1; });
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (bare(x, y)) { if (!bare(x, y - 1) || !bare(x, y - 2)) P(im, x, y, idx(LM, 0.4)); else if (!bare(x - 1, y)) P(im, x, y, idx(LM, 0.7)); continue; }
-      let t = 1.25 + (F(x, y) < -0.5 ? -0.4 : 0) + (y > 108 && y < 150 && hash(x >> 2, 1, 57) < 0.3 && hash(x >> 2, 2, 57) * 42 > y - 108 ? -0.5 : 0); if (bare(x, y + 1) || bare(x + 1, y)) t = 2.4; else if (bare(x, y + 2) || bare(x + 2, y)) t = 1.9; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
-    // the frieze, y 78..106: cornice, sunk field, astragal
-    const fy = 78;
-    for (let x = 0; x < S; x++) { [3, 2.4, 1.6, 1].forEach((t, j) => P(im, x, fy + j, idx(LM, t))); for (let j = 4; j < 25; j++) P(im, x, fy + j, idx(LM, j === 4 ? 0.6 : 1.3 + (hash(x >> 2, j >> 2, 3) < 0.1 ? -0.5 : 0))); [2.6, 2, 1, 0.4].forEach((t, j) => P(im, x, fy + 25 + j, idx(LM, t))); lift(im, x, fy + 29, -1); lift(im, x - 1, fy + 30, -1); }
-    // 1. winged hourglass
-    const hg = new Shape(27, 17); hg.rect(9, 0, 9, 2, 1); hg.rect(9, 15, 9, 2, 1); hg.poly([[10, 2], [17, 2], [14, 8], [13, 8]], 1); hg.poly([[13, 9], [14, 9], [17, 15], [10, 15]], 1);
-    hg.rect(9, 2, 1, 13, 1); hg.rect(17, 2, 1, 13, 1); hg.poly([[12, 13], [15, 13], [16, 15], [11, 15]], 2);
-    for (const [tx, ty] of [[0, 4], [0, 8], [3, 11]]) { hg.line(8, 8, tx, ty, 1, 2); hg.line(18, 8, 26 - tx, ty, 1, 2); }
-    for (const ox of [0, 128]) relief(im, hg, ox + 2, fy + 8, LM, 2.2);
-    // 2. crossed spade and mattock
-    const sp = new Shape(24, 20); sp.line(4, 18, 18, 3, 1, 2); sp.ring(19.5, 2, 1, 2.6, 1); sp.poly([[0, 15], [4, 11], [8, 15], [4, 19]], 1);
-    sp.line(20, 18, 6, 3, 1, 2); sp.line(1, 6, 10, 0, 1, 2); sp.poly([[1, 6], [3, 5], [2, 9]], 1); sp.poly([[9, 0], [12, 0], [10, 2]], 1);
-    for (const ox of [0, 128]) relief(im, sp, ox + 36, fy + 7, LM, 2.2);
-    // 3. a bell with its clapper
-    const bl = new Shape(15, 18); bl.rect(6, 0, 3, 2, 1); bl.poly([[4, 2], [11, 2], [11, 5], [11.5, 10], [14, 13], [14, 14], [1, 14], [1, 13], [3.5, 10], [4, 5]], 1); bl.rect(1, 12, 13, 1, 2); bl.ell(7.5, 16, 1.6, 1.6, 1);
-    for (const ox of [0, 128]) relief(im, bl, ox + 72, fy + 7, LM, 2.2);
-    // 4. crossed bones
-    const bn = new Shape(22, 16); bn.line(3, 2, 18, 13, 1, 2); bn.line(18, 2, 3, 13, 1, 2);
-    for (const [ex, ey] of [[3, 2], [18, 2], [3, 13], [18, 13]]) { bn.ell(ex + (ex < 10 ? -1 : 1), ey - 1, 1.5, 1.5, 1); bn.ell(ex + (ex < 10 ? 0 : 0), ey + (ey < 8 ? 1 : 1), 1.5, 1.5, 1); }
-    for (const ox of [0, 128]) relief(im, bn, ox + 101, fy + 9, LM, 2.2);
-    // the field between the motifs: a sunk roundel of four petals marks each joint of the frieze stones
-    for (const rx of [30, 62, 94, 126, 158, 190, 222, 254]) { const r = new Shape(5, 5); r.rect(1, 0, 3, 5, 1); r.rect(0, 1, 5, 3, 1); relief(im, r, rx - 2, fy + 14, LM, 1.8); for (let j = 4; j < 25; j++) if (j < 12 || j > 20) P(im, rx + 2, fy + j, idx(LM, 0.6)); }
+  // 9. memento mori frieze: the yards' coursed flint, crossed by one carved freestone band 26 px deep: a projecting cornice, an 18 px
+  // field with its emblems in relief (a winged hourglass, a spade crossed with a mattock, a bell, roses between), a bed mould; every
+  // raised edge lit on top and east, undercut dark beneath and west, and the band throwing its shadow on the flint under it
+  { k: 'by_memento_frieze', title: 'Memento mori frieze in relief across coursed flint', kind: 'wall', paint() {
+    const S = 256, im = mkI(S, LM, 1);
+    limeGround(im, 1, 51);
+    const rows = fit(S, (k, q) => (k % 2 ? 6 + Math.floor(q * 2) : 9 + Math.floor(q * 3)), 52);
+    flintCourses(im, { rows, seed: 53, gap: 1, sq: 6, inset: () => 0, w: (k, q, r) => (rows[r] <= 7 ? 4 + Math.floor(q * 3) : 6 + Math.floor(q * 5)) });
+    pinChips(im, 54);
+    jointShade(im, -1);
+    // the band: cornice 100..103, its undercut 104, the field 105..122, bed mould 123..125, the band's shadow on the flint 126..127
+    const fy = 100, Fs = field(55, S, 5, 4);
+    for (let x = 0; x < S; x++) {
+      [3.2, 2.6, 2, 1.2].forEach((t, j) => P(im, x, fy + j, idx(LM, t)));
+      P(im, x, fy + 4, idx(LM, 0.3));
+      for (let j = 5; j < 23; j++) P(im, x, fy + j, idx(LM, 1.6 + (Fs(x, j * 3) > 0.45 ? -0.4 : 0) - (j === 5 ? 0.6 : 0)));
+      [2.4, 1.8, 1].forEach((t, j) => P(im, x, fy + 23 + j, idx(LM, t)));
+      lift(im, x, fy + 26, -2); lift(im, x, fy + 27, -1); }
+    // the joints of the frieze stones, between the emblems
+    for (const jx of [38, 77, 112, 166, 205, 240]) for (let j = 0; j < 26; j++) { P(im, jx, fy + j, idx(LM, j < 4 ? 1 : 0.6)); P(im, jx + 1, fy + j, idx(LM, j < 4 ? 2.6 : 1.9)); }
+    // 1. a winged hourglass: frame and bulbs solid, the sand sunk in the upper bulb, feathered wings
+    const hg = new Shape(32, 15);
+    hg.rect(11, 0, 10, 2, 1); hg.rect(11, 13, 10, 2, 1); hg.poly([[12, 2], [20, 2], [16.6, 7.5], [15.4, 7.5]], 1); hg.poly([[15.4, 7], [16.6, 7], [20, 13], [12, 13]], 1);
+    hg.poly([[13.5, 3], [18.5, 3], [16.4, 5.5], [15.6, 5.5]], 2);
+    hg.poly([[11, 5], [5, 2], [0, 3], [2, 6], [0, 8], [4, 10], [11, 9]], 1); hg.poly([[21, 5], [27, 2], [32, 3], [30, 6], [32, 8], [28, 10], [21, 9]], 1);
+    for (const [a, b, c, d] of [[3, 5, 10, 6], [3, 8, 10, 8], [29, 5, 22, 6], [29, 8, 22, 8]]) hg.line(a, b, c, d, 2, 1);
+    // 2. a spade crossed with a mattock, hafts 2 px
+    const sp = new Shape(22, 15);
+    sp.line(4, 13, 17, 1, 1, 2); sp.rect(15, 0, 5, 2, 1); sp.poly([[0, 11], [4, 8], [8, 12], [4, 15]], 1);
+    sp.line(18, 13, 6, 2, 1, 2); sp.poly([[0, 4], [9, 0], [11, 2], [2, 6]], 1);
+    // 3. a bell on its stock, the clapper showing under the lip
+    const bl = new Shape(16, 15);
+    bl.rect(3, 0, 10, 2, 1); bl.rect(7, 2, 2, 1, 1); bl.poly([[5, 3], [11, 3], [11.5, 8], [15, 11], [15, 12], [1, 12], [1, 11], [4.5, 8]], 1); bl.rect(1, 11, 14, 1, 2); bl.ell(8, 13.5, 1.6, 1.6, 1);
+    // 4. a rose: five lobes round a sunk eye
+    const ro = new Shape(9, 9); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566; ro.ell(4.5 + Math.cos(a) * 2.4, 4.5 + Math.sin(a) * 2.4, 2, 2, 1); } ro.ell(4.5, 4.5, 1.2, 1.2, 2);
+    for (const ox of [0, 128]) { relief(im, hg, ox + 3, fy + 7, LM, 2.4, { shadow: -2 }); relief(im, ro, ox + 43, fy + 10, LM, 2.4, { shadow: -2 }); relief(im, sp, ox + 54, fy + 7, LM, 2.4, { shadow: -2 });
+      relief(im, ro, ox + 82, fy + 10, LM, 2.4, { shadow: -2 }); relief(im, bl, ox + 94, fy + 7, LM, 2.4, { shadow: -2 }); relief(im, ro, ox + 117, fy + 10, LM, 2.4, { shadow: -2 }); }
     return settle(shade(im, -1));
   } },
   // 10. the pyre-house wall: the yards' coursed flint, laced every 40 px or so with two courses of thin tile, the lacing breaking

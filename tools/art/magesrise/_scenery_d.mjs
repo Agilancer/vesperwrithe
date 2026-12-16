@@ -127,12 +127,11 @@ const plumbTripod = () => mk(40, 62, (img) => {
   block(img, hx - 5, hy, 11, 3, BZ, 3, { hi: 1, bevel: false });
   for (const [dx, dy, t] of [[0, -2, 4], [1, -2, 5], [0, -1, 3], [1, -1, 4]]) img.px(hx + dx, hy + dy, BZ[t]);
   img.px(hx, hy + 3, IR[3]); img.px(hx, hy + 4, IR[4]);
-  // the cord, and on it the crystal bob: a double point, hung clear of the setting-out stone
-  for (let y = hy + 5; y < 42; y++) img.px(hx, y, y % 3 === 0 ? RB[2] : RB[3]);
-  for (let j = 0; j < 10; j++) { const hw = j < 4 ? j * 0.9 + 0.6 : (10 - j) * 0.55; for (let i = Math.round(-hw); i <= Math.round(hw); i++) { const u = (i + hw) / (2 * hw + 0.01); img.px(hx + i, 42 + j, idx(CRV, 3 + (u < 0.3 ? -1 : u > 0.62 ? 1 : 0) + (j < 3 ? 1 : 0))); } }
-  img.px(hx, 41, BZ[3]); img.px(hx + 1, 46, GV[5]);
+  // the cord, and on it a plain iron bob (a little cone, point down) hung just clear of the mark on the setting-out stone
+  for (let y = hy + 5; y < 52; y++) img.px(hx, y, y % 3 === 0 ? RB[2] : RB[3]);
+  for (const [dx, dy, t] of [[-1, 0, 3], [0, 0, 4], [1, 0, 4], [-1, 1, 2], [0, 1, 3], [1, 1, 4], [-1, 2, 2], [0, 2, 3], [1, 2, 3], [0, 3, 3], [0, 4, 2]]) img.px(hx + dx, 52 + dy, IR[t]);
   // the setting-out stone under it: a low disc of ward-stone with a cut cross
-  block(img, hx - 7, 58, 15, 3, PL, 3, { hi: 1, bevel: false }); for (let x = hx - 5; x <= hx + 5; x++) if (x !== hx) img.px(x, 59, GV[2]); img.px(hx, 58, GV[3]); img.px(hx, 59, GV[3]);
+  block(img, hx - 7, 58, 15, 3, PL, 3, { hi: 1, bevel: false }); for (let x = hx - 5; x <= hx + 5; x++) img.px(x, 59, GV[2]); img.px(hx, 58, GV[2]);
 });
 
 // ---------------------------------------------------------------- 31 mosaic offcut stack

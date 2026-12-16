@@ -13,10 +13,10 @@ function supports(img, x0, role, y0, h, R, b, o = {}) {
 // 7. a cantilevered stair landing in cream stone: a moulded nosing (its bevel the walk, a quirk under the roll), a fascia with a
 // sunk panel to each tile, a coved soffit, stepped corbels carrying it off the wall
 ITEMS.push(mk('drp_stair_landing', 'Cantilevered landing: moulded nosing, panelled fascia, coved soffit, corbels', 34, OL, (img, n, W, T) => {
-  edge(img, W, CR, 3, 2, CR, 0);
-  band(img, 0, W, 3, [[CR, 1.6], [CR, 0.4], [CR, 1.4], [CR, 1], [CR, 1], [CR, 1], [CR, 1], [CR, 1], [CR, 1], [CR, 0.6], [CR, 0], [CR, 0], [CR, 0.6], [CR, 1], [CR, 1.4], [CR, 0.3]]);
-  T((x0, role) => { for (let y = 6; y < 11; y++) for (let i = 2; i < 14; i++) P(img, x0 + i, y, CR, i === 2 || y === 6 ? 0 : i === 13 || y === 10 ? 1.6 : 0.6);
-    if (legRole(role)) corbel(img, x0 + 8, 19, role === 's' ? 14 : 12, 3, 5, 1, CR, 1); });
+  edge(img, W, CR, 3, 1.4, CR, 0);
+  band(img, 0, W, 3, [[CR, 1.6], [CR, 0.2], [CR, 1], [CR, 0.4], [CR, 0.4], [CR, 0.4], [CR, 0.4], [CR, 0.4], [CR, 0.4], [CR, 0.2], [LS, 2], [LS, 2], [LS, 2.6], [CR, 0.2], [CR, 0.6], [LS, 2]]);
+  T((x0, role) => { for (let y = 6; y < 11; y++) for (let i = 2; i < 14; i++) P(img, x0 + i, y, i === 2 || y === 6 ? LS : CR, i === 2 || y === 6 ? 2 : i === 13 || y === 10 ? 1.4 : 0.4);
+    if (legRole(role)) corbel(img, x0 + 8, 19, role === 's' ? 14 : 12, 3, 5, 1, CR, 0.4); });
 }));
 
 // 8. a coach-house eave: a lead roll along the slates' edge (its bevel the walk), slate courses with their lit tails, the grey-painted
@@ -37,32 +37,32 @@ ITEMS.push(mk('drp_coach_eave', 'Coach-house eave: slates, grey fascia, iron gut
 // a moulded foot, plain console blocks under it at the ends and middle
 ITEMS.push(mk('drp_string_course', 'Honey stucco string course, gilt fillet, console blocks', 24, OL, (img, n, W, T) => {
   edge(img, W, LS, 6, 5, LS, 2.6);
-  band(img, 0, W, 3, [[LS, 4.4], [AU, 2], [HL, 1], [LS, 4.4], [LS, 4], [LS, 4], [LS, 4], [LS, 4], [LS, 3.6], [LS, 5], [LS, 3], [LS, 2]], (x, j) => (j === 1 && x % 16 === 11 ? 0.8 : 0));
+  band(img, 0, W, 3, [[LS, 4], [AU, 2], [HL, 1], [LS, 4], [LS, 3.4], [LS, 3.4], [LS, 3.4], [LS, 3.4], [LS, 3], [LS, 4.6], [LS, 2.6], [LS, 2]], (x, j) => (j === 1 && x % 16 === 11 ? 0.8 : 0));
   T((x0, role) => { if (!legRole(role)) return; const w = role === 's' ? 14 : 8, bx = x0 + 8 - w / 2;
-    for (let y = 15; y < 24; y++) for (let i = 0; i < w; i++) P(img, bx + i, y, LS, y === 15 ? 5 : y === 23 ? 2.6 : i === w - 1 ? 4.8 : i === 0 ? 3.4 : 4.2);
-    for (let y = 17; y < 22; y++) P(img, bx + Math.floor(w / 2), y, LS, 3); });
+    for (let y = 15; y < 24; y++) for (let i = 0; i < w; i++) P(img, bx + i, y, LS, y === 15 ? 4.6 : y === 23 ? 2.2 : i === w - 1 ? 4.4 : i === 0 ? 2.8 : 3.4);
+    for (let y = 17; y < 22; y++) P(img, bx + Math.floor(w / 2), y, LS, 2.4); });
 }));
 
 // 10. the orangery's cornice: the corona (its bevel the walk), the drip's shadow, an ovolo bed mould, a frieze of triglyphs (two
 // channels and two half channels each) over plain metopes, the taenia, a two-fascia architrave; no guttae under the taenia
 ITEMS.push(mk('drp_orangery_cornice', 'Orangery cornice: corona, bed mould, triglyph frieze, architrave', 34, OL, (img, n, W, T) => {
   edge(img, W, LS, 6, 5, LS, 2.4);
-  band(img, 0, W, 3, [[LS, 4.4], [LS, 4], [LS, 3.6], [LS, 1.6], [LS, 5], [LS, 4.4], [LS, 3], [LS, 1.6]]);
-  band(img, 0, W, 11, Array.from({ length: 13 }, (_, j) => [LS, j === 0 ? 2.4 : 3.4]));
-  band(img, 0, W, 24, [[LS, 5], [LS, 3], [LS, 4], [LS, 4], [LS, 3.6], [LS, 4.6], [LS, 3.6], [LS, 3.4], [LS, 2.4], [LS, 1.4]]);
-  T((x0) => { const tx = x0 + 4; for (let y = 11; y < 24; y++) for (let i = 0; i < 8; i++) { const col = [3.2, 5, 4.4, 2.2, 5, 4.4, 2.2, 3.6][i]; P(img, tx + i, y, LS, y === 11 ? 5.2 : y === 23 ? 3 : col); }
+  band(img, 0, W, 3, [[LS, 4], [LS, 3.6], [LS, 3.4], [LS, 1.6], [LS, 4.6], [LS, 4], [LS, 2.6], [LS, 1.6]]);
+  band(img, 0, W, 11, Array.from({ length: 13 }, (_, j) => [LS, j === 0 ? 2 : 2.8]));
+  band(img, 0, W, 24, [[LS, 4.6], [LS, 2.6], [LS, 3.4], [LS, 3.4], [LS, 3], [LS, 4.4], [LS, 3.4], [LS, 3], [LS, 2.4], [LS, 1.4]]);
+  T((x0) => { const tx = x0 + 4; for (let y = 11; y < 24; y++) for (let i = 0; i < 8; i++) { const col = [3, 4.6, 3.6, 2, 4.6, 3.6, 2, 3.4][i]; P(img, tx + i, y, LS, y === 11 ? 4.8 : y === 23 ? 2.6 : col); }
     for (const gx of [tx + 3, tx + 6]) { P(img, gx, 12, LS, 3.6); } });
 }));
 
 // 11. a wall-fountain basin: its rim (the bevel the walk), a face of gadroons (convex lobes, lit east, rounded at their feet), the
 // foot band, a dull gilt shell on the face over the middle, scroll consoles under it
-ITEMS.push(mk('drp_fountain_basin', 'Gadrooned wall-fountain basin, gilt shell, scroll consoles', 32, OL, (img, n, W, T) => {
-  edge(img, W, CR, 3, 2, CR, 0);
-  band(img, 0, W, 3, [[CR, 1.6], [CR, 1.2], [CR, 0.2]]);
-  for (let y = 6; y < 18; y++) for (let x = 0; x < W; x++) { const u = x % 4, foot = y >= 15 && (u === 0 || (y === 17 && u === 3)); P(img, x, y, CR, foot ? 0 : [0.3, 0.8, 1.4, 1.8][u] + (y === 6 ? 0.4 : 0) - (y >= 16 ? 0.4 : 0)); }
-  band(img, 0, W, 18, [[CR, 1.4], [CR, 1], [CR, 0.2]]);
-  T((x0, role) => { if (role === 'c' || role === 's') { for (let y = 5; y < 15; y++) for (let i = 1; i < 15; i++) if (Math.hypot(i - 7.5, y - 13) < 8.5) P(img, x0 + i, y, CR, 0); shellP(img, x0 + 8, 13, 6, AU, 7); }
-    if (legRole(role)) supports(img, x0, role, 21, 11, CR, 1, { wt: 8, wb: 4 }); });
+ITEMS.push(mk('drp_fountain_basin', 'Grey stone wall-fountain basin, gadrooned, gilt shell, scroll consoles', 32, OL, (img, n, W, T) => {
+  edge(img, W, ST, 6, 5, ST, 2.4);
+  band(img, 0, W, 3, [[ST, 4.6], [ST, 4], [ST, 2.6]]);
+  for (let y = 6; y < 18; y++) for (let x = 0; x < W; x++) { const u = x % 4, foot = y >= 15 && (u === 0 || (y === 17 && u === 3)); P(img, x, y, ST, foot ? 2.2 : [3, 3.6, 4.2, 4.8][u] + (y === 6 ? 0.4 : 0) - (y >= 16 ? 0.4 : 0)); }
+  band(img, 0, W, 18, [[ST, 4.4], [ST, 3.6], [ST, 2.4]]);
+  T((x0, role) => { if (role === 'c' || role === 's') { for (let y = 5; y < 15; y++) for (let i = 1; i < 15; i++) if (Math.hypot(i - 7.5, y - 13) < 8.5) P(img, x0 + i, y, ST, 2.4); shellP(img, x0 + 8, 13, 6, AU, 7); }
+    if (legRole(role)) supports(img, x0, role, 21, 11, ST, 3.8, { wt: 8, wb: 4 }); });
 }));
 
 // 12. a pleached lime box: the clipped block of lime (its flat top the walk), the limbs it is trained from along its foot, the iron
@@ -82,13 +82,13 @@ ITEMS.push(mk('drp_pleached_box', 'Clipped lime box on its iron training frame, 
 // stepped corbels under it
 ITEMS.push(mk('drp_sundial_terrace', 'Terrace coping with a vertical sundial, corbelled', 40, OL, (img, n, W, T) => {
   edge(img, W, LS, 6, 5, LS, 2.4);
-  band(img, 0, W, 3, [[LS, 4.4], [LS, 4], [LS, 2.6]]);
-  for (let y = 6; y < 28; y++) for (let x = 0; x < W; x++) { const c = Math.floor((y - 6) / 11), j = (y - 6) % 11, u = (x + c * 8) % 16; P(img, x, y, LS, j === 10 || u === 15 ? 2.4 : j === 0 ? 4.6 : u === 14 ? 4.4 : 3.8); }
+  band(img, 0, W, 3, [[LS, 4], [LS, 3.6], [LS, 2.2]]);
+  for (let y = 6; y < 28; y++) for (let x = 0; x < W; x++) { const c = Math.floor((y - 6) / 11), j = (y - 6) % 11, u = (x + c * 8) % 16; P(img, x, y, LS, j === 10 || u === 15 ? 2 : j === 0 ? 4 : u === 14 ? 3.6 : 3.2); }
   T((x0, role) => {
     if (role === 'c' || role === 's') { const cx = x0 + 8, cy = 9;
-      for (let y = 7; y < 26; y++) for (let i = 1; i < 15; i++) P(img, x0 + i, y, LS, i === 1 || y === 7 ? 3 : i === 14 || y === 25 ? 5.6 : 4.8);
-      for (let y = 8; y < 25; y++) for (let x = x0 + 2; x < x0 + 14; x++) { const d = Math.hypot(x - cx, y - cy); if (d > 11 && d < 13.5 && y > cy) P(img, x, y, LS, 4); }
+      for (let y = 7; y < 26; y++) for (let i = 1; i < 15; i++) P(img, x0 + i, y, LS, i === 1 || y === 7 ? 2.4 : i === 14 || y === 25 ? 5 : 4);
+      for (let y = 8; y < 25; y++) for (let x = x0 + 2; x < x0 + 14; x++) { const d = Math.hypot(x - cx, y - cy); if (d > 11 && d < 13.5 && y > cy) P(img, x, y, LS, 3.4); }
       for (const a of [-60, -40, -20, 0, 20, 40, 60]) { const r = (a * Math.PI) / 180; for (let s = 2; s < 15; s++) { const x = Math.round(cx + Math.sin(r) * s), y = Math.round(cy + Math.cos(r) * s); if (y < 25 && x > x0 + 1 && x < x0 + 14) P(img, x, y, LS, s > 11 ? 2.4 : 3.2); } }
       for (let y = cy; y < cy + 9; y++) { P(img, cx, y, IR, 3); P(img, cx - 1, y, IR, 1.4); } P(img, cx, cy - 1, IR, 2); }
-    if (legRole(role)) corbel(img, x0 + 8, 28, role === 's' ? 14 : 12, 3, 4, 1, LS, 4); });
+    if (legRole(role)) corbel(img, x0 + 8, 28, role === 's' ? 14 : 12, 3, 4, 1, LS, 3.4); });
 }));
