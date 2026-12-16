@@ -33,7 +33,8 @@
 //                                                               lead hut-urn and a strapped stoneware jar (10..20 tall)
 //  b  sf_burial_jar      a sunken burial jar           32 x 24  a big coarse earthenware jar sunk to its shoulder in clay, cracked and iron-
 //                                                               cramped, a slate lid on its mouth
-//  b  sf_ash_heap        a bone-pale ash heap          62 x 22  raked pyre ash, pale with a violet cast, charcoal ends in it, an ash rake left in it
+//  b  sf_ash_heap        a bone-pale ash heap          62 x 36  two dumped loads of pyre ash, pale with a violet cast, clinker and charcoal ends
+//                                                               in it, an ash rake stood head-up in it
 //  c  sf_pyre_faggots    pyre wood                     56 x 38  a rick of split cordwood between two stakes and brushwood faggots tied with withy
 //                                                               leant on its end: the Ashwardens' fuel, cold
 //  c  sf_dig_tools       the gravedigger's tools       38 x 50  a long-shafted grafting spade (44), an iron grave probe and a mattock leant head-up

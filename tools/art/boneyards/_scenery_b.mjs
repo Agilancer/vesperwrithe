@@ -152,22 +152,24 @@ const burialJar = () => mk(34, 25, (img) => {
   for (const [x, y] of [[7, 16], [25, 15]]) { img.px(x, y, GR[2]); img.px(x + 1, y, GR[3]); img.px(x + 1, y - 1, GR[2]); }
   return []; });
 
-// 17 a bone-pale ash heap: raked pyre ash with a violet cast, raked out into a long tail on the left, charcoal ends and clinkered clumps in
-//   it, an ash rake stood in it with its tines bedded in the ash
-const ashHeap = () => mk(64, 30, (img) => {
-  const yb = 29, x0 = 1, w = 60, h = 16, prof = (u) => (u < 0.45 ? 0.18 + 0.5 * Math.pow(u / 0.45, 1.6) : 0.68 + 0.32 * Math.sin(((u - 0.45) / 0.55) * Math.PI) - (u > 0.85 ? (u - 0.85) * 3.2 : 0));
-  const T = []; for (let i = 0; i < w; i++) T.push(Math.max(1, Math.round(h * prof((i + 0.5) / w))));
-  for (let i = 0; i < w; i++) { const t = T[i], sl = (T[Math.min(w - 1, i + 2)] - T[Math.max(0, i - 2)]) / 4;
-    for (let j = 0; j < t; j++) { let tn = 2 + (sl < -0.3 ? 1 : sl > 0.5 ? -1 : 0) + (j === 0 ? 1 : 0) - (j > t - 3 ? 1 : 0); img.px(x0 + i, yb - t + j, AS[cl(tn, 0, 3)]); } }
-  // rake furrows: long shallow lines combed down the raked tail, each a dark groove with a lit ridge above it
-  for (const [ya, xa, xb] of [[3, 2, 24], [5, 6, 28], [7, 12, 26]]) for (let x = xa; x < xb; x++) { const y = yb - Math.round(T[x] * (ya / 9)) - 1; if (img.a(x0 + x, y - 1)) { img.px(x0 + x, y, AS[1]); img.px(x0 + x, y - 1, AS[3]); } }
-  // clinkered clumps of ash (fused, a step darker) and charcoal ends, never burning
-  for (const [x, y, wd] of [[34, yb - 13, 3], [46, yb - 8, 4], [40, yb - 3, 3], [20, yb - 4, 3]]) { for (let i = 0; i < wd; i++) { img.px(x + i, y, AS[i === wd - 1 ? 2 : 1]); img.px(x + i, y + 1, AS[0]); } }
-  for (const [x, y, wd] of [[28, yb - 7, 5], [50, yb - 4, 4], [11, yb - 3, 4]]) { for (let i = 0; i < wd; i++) { img.px(x + i, y, BK[i === wd - 1 ? 3 : 2]); img.px(x + i, y + 1, BK[0]); } }
-  // the rake: an ash-wood handle stood up out of the heap, its head across and five short tines bedded in
-  const hx = 42, hy = yb - T[41] - 1; pole(img, hx + 1, hy - 2, 61, 1, WD, 3, 2);
-  for (let i = -5; i <= 5; i++) { img.px(hx + i, hy - 2, I[i > 0 ? 4 : 3]); img.px(hx + i, hy - 1, I[1]); }
-  for (let i = -4; i <= 4; i += 2) img.px(hx + i, hy, I[2]);
+// 17 a bone-pale ash heap: two barrow-loads of pyre ash dumped one against the other, soft (no lumps), its foot darkened by the damp,
+//   clinkered clumps and charcoal ends in it (never burning), an ash rake stood head-up in it
+const ashHeap = () => mk(62, 36, (img) => {
+  const yb = 35, W = 60;
+  const loads = [[34, 22, 15], [12, 13, 8], [50, 9, 5]];                                   // centre, half-width, height
+  const T = []; for (let i = 0; i < W; i++) { let t = 0; for (const [c, hw, h] of loads) { const u = (i + 0.5 - c) / hw; if (Math.abs(u) < 1) t = Math.max(t, h * Math.pow(Math.cos(u * Math.PI / 2), 0.8)); } T.push(Math.round(t)); }
+  for (let i = 0; i < W; i++) { const t = T[i], sl = (T[Math.min(W - 1, i + 2)] - T[Math.max(0, i - 2)]) / 4;
+    for (let j = 0; j < t; j++) { let tn = 2 + (sl < -0.35 ? 1 : sl > 0.6 ? -1 : 0) + (j === 0 ? 1 : 0); if (j >= t - 2 && t > 3) tn -= 1; if (j === t - 1 && H(i >> 2, 1, 5) > 0.4) tn -= 1;
+      img.px(1 + i, yb - t + j, AS[cl(tn, 0, 3)]); } }
+  // where one load slid onto the other: a shaded fold line
+  for (let j = 0; j < 5; j++) on(img, 1 + 20 + (j > 2 ? 1 : 0), yb - 8 + j, AS[1]);
+  // clinkered clumps (fused ash, a step darker, lit tops) and charcoal ends
+  for (const [x, y, w] of [[27, yb - 11, 3], [42, yb - 9, 4], [15, yb - 5, 3], [36, yb - 4, 3]]) for (let i = 0; i < w; i++) { img.px(x + i, y, AS[i === w - 1 ? 3 : 2]); img.px(x + i, y + 1, AS[0]); }
+  for (const [x, y, w] of [[30, yb - 6, 5], [48, yb - 3, 4], [7, yb - 2, 3]]) for (let i = 0; i < w; i++) { img.px(x + i, y, BK[i === w - 1 ? 3 : 2]); img.px(x + i, y + 1, BK[0]); }
+  // the rake stood head-up, its butt bedded in the ash at the crest: an ash shaft, an iron head across the top, six short tines under it
+  pole(img, 38, yb - 14, 47, 4, WD, 3, 2);
+  for (let i = -6; i <= 5; i++) { img.px(47 + i, 3, I[i > 0 ? 4 : 3]); img.px(47 + i, 4, I[1]); }
+  for (let i = -5; i <= 5; i += 2) { img.px(47 + i, 5, I[2]); img.px(47 + i, 6, I[1]); }
   return []; });
 
 export const ITEMS = [
@@ -178,5 +180,5 @@ export const ITEMS = [
   item('sf_lamp_niche', 'A lantern of the dead (45): a slim chamfered freestone shaft on two steps, a lamp head with a pointed niche, a gabled cap and a ball finial; a cold clay oil lamp in the niche, soot licked up over the arch', lampNiche),
   item('sf_ash_urns', "The Ashwardens' cinerary urns waiting on a plank on two bricks: a lidded ovoid crock of red ware, a squat bronze urn with ring handles gone green at the foot, a lead hut-urn with a gable lid, a strapped salt-glazed jar with a tin tag; chalk tallies on the plank", ashUrns),
   item('sf_burial_jar', 'A big coarse earthenware burial jar set to its shoulder in grave clay, cord-marked round the shoulder, cracked and stapled with a leaded iron cramp, a slate laid over its mouth', burialJar),
-  item('sf_ash_heap', 'A heap of pyre ash, bone-pale with a violet cast and soft, raked out into a long tail on the left with the furrows combed down it, fused clumps and charcoal ends in it (never burning), an ash rake stood in it with its tines bedded in', ashHeap),
+  item('sf_ash_heap', 'A heap of pyre ash, bone-pale with a violet cast and soft, two barrow-loads dumped one against the other, the foot darkened by damp, fused clumps and charcoal ends in it (never burning), an ash rake stood head-up in its crest', ashHeap),
 ];

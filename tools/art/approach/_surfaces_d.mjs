@@ -22,7 +22,7 @@ export const ITEMS = [
     const V = pvor(S, scatter(S, 16, 24, 232)), FC = facets(V, 2, 0.4, 233);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 3.2 + FC(x, y, V.id[y * S + x]) + (V.d[y * S + x] < 0.8 ? -0.6 : 0));
     // pick scars: each blow took out a crescent scoop, its upper lip in shadow and its lower lip catching the light; scattered, never in rows
-    for (const [sx, sy] of scatter(S, 70, 9, 234)) { const w = 4 + Math.floor(hash(sx, sy, 235) * 3), f = hash(sx, sy, 236) < 0.5 ? 1 : -1;
+    for (const p of scatter(S, 70, 9, 234)) { const sx = Math.round(p.x), sy = Math.round(p.y), w = 4 + Math.floor(hash(sx, sy, 235) * 3), f = hash(sx, sy, 236) < 0.5 ? 1 : -1;
       for (let i = 0; i < w; i++) { const c = i === 0 || i === w - 1, x = sx + i * f; T.add(x, sy + (c ? 1 : 0), -1.2); if (!c) T.add(x, sy + 1, -0.5); if (!c) T.add(x, sy + 2, 0.8); } }
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const dx = wd(x - 70, S) / 34, dy = wd(y - 112, S) / 20, e = dx * dx + dy * dy * (dy > 0 ? 2.2 : 1) + 0.15 * band3(G(x * 2, y)); if (e < 1) T.add(x, y, e < 0.3 ? -1.6 : e < 0.65 ? -1.0 : -0.5); }   // torch soot
     return T.img();
