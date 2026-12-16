@@ -23,7 +23,7 @@ export const silRise = silTx(240, (S, T, H) => {
   const hill = (x) => { const u = Math.cos(((x - 256) / W) * Math.PI * 2); return H - 30 - (u + 1) * 46 - pn(x, 32, 3) * 6; };
   S.fn(0, W, (x) => Math.round(hill(x) / 14) * 14 - 2, H, 2);
   for (const [x0, x1, h, g] of [[150, 210, 40, 1], [214, 250, 56, 0], [300, 350, 50, 1], [356, 392, 36, 0], [96, 140, 30, 0], [400, 446, 26, 1]]) { const yb = Math.round(hill((x0 + x1) / 2) / 14) * 14 + 4; block(S, x0, x1, yb - h, yb, 2, { gable: !!g }); }
-  domeSil(S, 268, Math.round(hill(256) / 14) * 14 - 52, 30, { v: 2, drum: 16 }); towerSil(S, 232, Math.round(hill(232) / 14) * 14 - 20, { k: 0.5, w: 18, h: 150, cap: 70, v: 2 }); block(S, 210, 254, Math.round(hill(232) / 14) * 14 - 52, Math.round(hill(232) / 14) * 14 + 4, 2);
+  domeSil(S, 268, Math.round(hill(256) / 14) * 14 - 40, 30, { v: 2, drum: 16 }); towerSil(S, 178, Math.round(hill(178) / 14) * 14 - 24, { k: 0.45, w: 16, h: 120, cap: 70, v: 2 });
   rockSil(S, (x) => H - 18 + pn(x, 64, 7) * 8, H, 1); for (const [x0, x1, h] of [[20, 70, 34], [470, 520, 30]]) block(S, x0, x1, H - 18 - h, H, 1, { gable: true });
   return (T2) => { for (const [x, y] of [[162, 0], [318, 0]]) pane(T2, x, Math.round(hill(x) / 14) * 14 - 24, 3, 5, 1); }; });
 

@@ -74,10 +74,10 @@ function wardChannel() {
     if (d === 0) c = (x - CX + 40) % 9 < 6 ? idx(IC, 2.6) : idx(IC, 2); else if (d === 1) c = idx(GV, 1.4); else if (d > 1) c = idx(d < 3 ? GV : DP, d < 3 ? 1 : 0.6);
     P(im, x, y, c); }
   for (let x = CX - HW; x < CX + HW; x++) T(im, x, CB, DP, 0.3);
-  // the grate, flush in the crust: an angle-iron frame on the cut's lips, bar ends every 4 px, the glow showing between them
+  // the grate, flush in the crust: its near cross-bar in rows 0 and 1, the bearing bars' ends under it every 4 px, the glow between
   for (let y = 0; y < 4; y++) for (let x = CX - HW; x < CX + HW; x++) { const i = x - (CX - HW), fr = i < 2 || i >= 2 * HW - 2, bar = fr || (i - 2) % 4 >= 2;
-    if (bar) T(im, x, y, IR, y === 0 ? 4 : i % 2 ? 3 : 2);
-    else T(im, x, y, y === 0 ? DP : GV, y === 0 ? 0.6 : 1); }
+    if (y < 2) T(im, x, y, IR, y === 0 ? 4 : 2.4);                                                    // the near cross-bar, its top in the crust
+    else if (bar) T(im, x, y, IR, i % 2 ? 2.6 : 1.6); else T(im, x, y, GV, 1); }                       // the bearing bars' ends, the glow between
   // the footing
   for (let y = KB + 37, j = 0; y < S - 1; j++) { const h = 12 + Math.floor(h3(j, 1, 172) * 8), hh = Math.min(h, S - 1 - y);
     for (let x = Math.floor(h3(j, 2, 172) * S), n = 0, done = 0; done < S; n++) { let w = 20 + Math.floor(h3(n, j, 173) * 24); if (done + w > S - 10) w = S - done;
@@ -92,9 +92,11 @@ function wardChannel() {
 // way), lit on their upper edges and east ends, with a few crushed crystal shards lying flat among them, in a dark grit
 function crystalGravel() {
   const S = 64, im = mkI(S, DP, 1.1), F = field(57, S, 3, 3), taken = new Uint8Array(S * S);
-  for (let k = 0; k < 150; k++) { const x = Math.floor(h3(k, 1, 180) * S), y = Math.floor(h3(k, 2, 180) * S), f = F(x, y); if (f < -0.15) continue; glyph(im, x, y, h3(k, 3, 180) < 0.5 ? 'ab' : 'a|b', { a: idx(IR, 1.3 + f * 0.8), b: idx(DP, 0.5) }); }
+  const WEDGE = ['.a|ba|cc', 'a.|ab|cc', '.a.|bba|ccc', '..a|bba|cc.'];                                  // grit: small wedges, lit up and east, shadowed under
+  for (let k = 0; k < 110; k++) { const x = Math.floor(h3(k, 1, 180) * S), y = Math.floor(h3(k, 2, 180) * S), f = F(x, y); if (f < -0.15) continue;
+    glyph(im, x, y, WEDGE[Math.floor(h3(k, 3, 180) * 4)], { a: idx(IR, 2 + f * 0.8), b: idx(IR, 1.2 + f * 0.6), c: idx(DP, 0.5) }); }
   let placed = 0;
-  for (let k = 0; k < 900 && placed < 46; k++) { const w = 5 + Math.floor(h3(k, 3, 181) * 9), h = 2 + Math.floor(h3(k, 4, 181) * 2.2), x0 = Math.floor(h3(k, 1, 181) * S), y0 = 3 + Math.floor(h3(k, 2, 181) * (S - 6)), dip = w > 8 && h3(k, 5, 181) < 0.75 ? 1 : 0;
+  for (let k = 0; k < 900 && placed < 46; k++) { const w = 5 + Math.floor(h3(k, 3, 181) * 9), h = 3 + Math.floor(h3(k, 4, 181) * 1.6), x0 = Math.floor(h3(k, 1, 181) * S), y0 = 3 + Math.floor(h3(k, 2, 181) * (S - 6)), dip = w > 8 && h3(k, 5, 181) < 0.75 ? 1 : 0;
     let ok = true; for (let j = 0; j <= h + dip; j++) for (let i = -1; i <= w; i++) if (taken[wrap(y0 + j, S) * S + wrap(x0 + i, S)]) ok = false; if (!ok) continue;
     placed++; const b = 1.7 + h3(k, 6, 181) * 1.3;
     for (let i = 0; i < w; i++) { const sh = dip ? -Math.round(i / (w - 1)) : 0, end = i === 0 || i === w - 1;

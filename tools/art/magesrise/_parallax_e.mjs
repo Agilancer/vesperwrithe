@@ -34,7 +34,7 @@ export const silCrystalSpires = silTx(240, (S, T, H) => {
 export const silDomes = silTx(208, (S, T, H) => {
   for (const [x, R] of [[110, 36], [380, 42]]) { const yb = H - 84; domeSil(S, x, yb, R, { v: 3 }); block(S, x - R - 30, x + R + 30, yb, H, 3); }
   for (const [x, R] of [[250, 30], [490, 26]]) { const yb = H - 62; domeSil(S, x, yb, R, { v: 2 }); block(S, x - R - 24, x + R + 24, yb, H, 2); }
-  towerSil(S, 20, H - 30, { k: 0.6, w: 20, h: 230, cap: 70, v: 2 });
+  towerSil(S, 20, H - 30, { k: 0.6, w: 20, h: 180, cap: 70, v: 2 });
   roofs(S, H, 48, 1, 31, { vary: 18 });
   return (T2) => { pane(T2, 249, H - 70, 3, 5, 1); pane(T2, 489, H - 68, 2, 4, 1); }; });
 
