@@ -11,6 +11,7 @@ import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, sub, ball, 
 import * as M from './_moves.mjs';
 import { Frame, ikp, ribbon } from '../rig.mjs';
 import { Img } from '../px.mjs';
+import { bakePlated, unplated } from './_plated.mjs';
 
 // plague bile: the sick olive of the plague-flesh into the grave-light green
 const BILE = [PH.plague[1], PH.plague[3], PH.necro[2], PH.necro[3], PH.necro[4]];
@@ -170,8 +171,12 @@ function hound() {
 
 dress(DEFS.burnt, 'burnt');
 
+// the city's dead painted on the plate rig (see _plated.mjs): `PLATE.<id> = kind()`
+export const PLATE = {};
+
 export function bake() {
-  return bakeFamily('cd', DEFS, (atlas, meta) => {
+  return bakeFamily('cd', unplated(DEFS, PLATE), (atlas, meta) => {
+    bakePlated('cd', PLATE, atlas, meta);
     const shots = {};
     // a gout of plague bile, and its splash where it lands
     shots.bile = []; for (let i = 0; i < 3; i++) { const L = new Img(20, 16); glow(L, [11, 8], 4.6 + (i & 1), BILE, { k: 1.3 }); glow(L, [6, 9 - i], 2.4, BILE, { min: 1 }); shots.bile.push('cd_bile_' + i); atlas.add('cd_bile_' + i, L, { ox: 11, oy: 8 }); }

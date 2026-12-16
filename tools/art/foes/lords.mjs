@@ -9,7 +9,7 @@ import { PH, ENV, Z, W, hipH, headPal, bakeFamily, add, ball, glow, R, VOID } fr
 import { soldier } from './soldiery.mjs';
 import * as M from './_moves.mjs';
 import { Img } from '../px.mjs';
-import { bakeFamily as bakePlate } from './_garrison.mjs';
+import { bakePlated, unplated } from './_plated.mjs';
 import { kind as knightcaptain } from './_knightcaptain.mjs';
 import { kind as blackknight } from './_blackknight.mjs';
 import { kind as skullknight } from './_skullknight.mjs';
@@ -50,33 +50,16 @@ export const DEFS = (() => {
   return D;
 })();
 
-// Lords painted on the garrison's plate rig (tools/art/foes/_plate.mjs; one file each, `PLATE.<id> = kind()`) bake
-// into this atlas through the garrison's bakeFamily, and their clips are put in this family's form: events are objects
-// ({ tell: 1 }, { shake: 1 }...), a missile's point is `rel` (the frame option `rel: [x, y]`), the walk's pace is
-// `speed` (root motion `adv` may be used to plant the feet, but is not kept), and there is no `pt`.
+// Lords painted on the plate rig: see _plated.mjs
 export const PLATE = {};
 PLATE.knightcaptain = knightcaptain();
 PLATE.blackknight = blackknight();
 PLATE.skullknight = skullknight();
 PLATE.chainchampion = chainchampion();
 PLATE.standardbearer = standardbearer();
-function bakePlated(atlas, meta) {
-  if (!Object.keys(PLATE).length) return;
-  const r = bakePlate('lo', PLATE, atlas);
-  for (const [id, clips] of Object.entries(r.meta.kinds)) {
-    const anims = PLATE[id].anims();
-    for (const [name, m] of Object.entries(clips)) {
-      delete m.pt; delete m.adv; if (!m.speed) delete m.speed;
-      anims[name].frames.forEach((fr, i) => { if (fr.rel) (m.rel || (m.rel = {}))[i] = fr.rel; });
-    }
-    meta.kinds[id] = clips;
-  }
-}
-
 export function bake() {
-  const defs = Object.fromEntries(Object.entries(DEFS).filter(([id]) => !PLATE[id]));
-  return bakeFamily('lo', defs, (atlas, meta) => {
-    bakePlated(atlas, meta);
+  return bakeFamily('lo', unplated(DEFS, PLATE), (atlas, meta) => {
+    bakePlated('lo', PLATE, atlas, meta);
     const shots = {};
     // the lich's bolt: a skull in grave-light
     shots.skull = []; for (let i = 0; i < 4; i++) { const L = new Img(30, 22); glow(L, [12, 11], 7 + (i & 1), PH.necro, { min: 1 }); ball(L, [18, 10], 4.4, PH.bone, { min: 1 }); L.rect(17, 10, 2, 2, VOID); L.rect(20, 10, 1, 2, VOID); L.hline(16, 20, 14, PH.bone[2]); L.outline(VOID, { only: (x) => x > 13 }); atlas.add('lo_skull_' + i, L, { ox: 18, oy: 11 }); shots.skull.push('lo_skull_' + i); }
