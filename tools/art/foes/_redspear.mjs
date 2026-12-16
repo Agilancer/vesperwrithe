@@ -16,28 +16,34 @@ const BL = PH.blood, MT = PH.plate, LT = PH.leather, HO = PH.hose, BK = PH.black
 const col = (Rm, i, far) => Rm[clamp(i - (far ? 1 : 0), 0, Rm.length - 1)];
 const lit = (n) => (dot2(n, L2) >= 0 ? n : neg(n));
 function frontOf(a, m, b, fb) { const d = unit(a, b), off = sub(m, add(a, d, dot2(sub(m, a), d))); return len(off) < 0.4 ? fb : unit([0, 0], off); }
-// mail: rows of links, a lit link on every other pixel, staggered row to row, on a ground a step darker
-const mail = (x, y, lo, hi) => (((x + (y >> 1)) & 1) === 0 && (y & 1) === 0 ? hi : lo);
+// mail: rows of links two pixels long, light and dark in turn, each row offset half a link from the one above
+const mail = (x, y, lo, hi) => (((x + (y & 1) * 2) >> 1) & 1 ? hi : lo);
 
 // ---- the head, facing forward (right): a plain iron cap with a rolled rim over a coif of mail that frames the face
-// and closes under the chin; the face bare from brow to lip, stubbled. 0-6 the iron (the cap); n o p the mail (ground,
-// links, lit links), m its shadow; a s S T the skin (shadow to lit), k the eye, b the stubble
-const HEAD = { at: [6, 13], shear: 0.2, g: [
+// and closes under the chin; the face bare from brow to lip, a line of stubble along the jaw. 0-6 the iron (the cap); c
+// the coif (its links laid in rows below, lit on the upper side of the head and darker under it); a s S T the skin
+// (shadow to lit), k the eye, b the stubble
+const HEADG = [
   '....3455.....',
   '..2345554....',
   '.234555443...',
   '.3344444332..',
   '.111111111...',
-  '.popopoaSTT..',
-  '.ononoaaSkT..',
-  'popopoaasSSTT',
-  'ononoaasSSS..',
-  'popopaabsSa..',
-  'onononnnnno..',
-  '.ononononom..',
-  '..onononom...',
-  '...nnnnnm....'] };
-const HEADPAL = { m: MT[1], n: MT[2], o: MT[3], p: MT[4], a: SK[0], s: SK[1], S: SK[2], T: SK[3], k: VOID, b: SK[0] };
+  '.cccccsSTTT..',
+  '.cccccsSTkT..',
+  'ccccccsSSSTT.',
+  'ccccccsSSaS..',
+  'ccccccsbbbb..',
+  'ccccccccccc..',
+  '.cccccccccc..',
+  '..ccccccccc..',
+  '...cccccc....'];
+// the coif's links: two-pixel links, light and dark in turn, each row offset half a link; on the upper front of the
+// head, toward the light, the light links are lit (o on n), round the back, down the nape and under the jaw they sink
+// a step (n on m)
+const coifLit = (x, y) => y <= 9 && x - y >= -4;
+const HEAD = { at: [6, 13], shear: 0.2, g: HEADG.map((r, y) => [...r].map((ch, x) => (ch !== 'c' ? ch : coifLit(x, y) ? (mail(x, y, 0, 1) ? 'o' : 'n') : mail(x, y, 0, 1) ? 'n' : 'm')).join('')) };
+const HEADPAL = { m: MT[1], n: MT[2], o: MT[3], a: SK[0], s: SK[1], S: SK[2], T: SK[3], k: VOID, b: HERO.stubble[1] };
 
 // ---- gloves of brown leather pixelled as grids at eight angles, as the rig's gauntlets are
 const HANDS = {
@@ -99,14 +105,14 @@ const prof = {
   back: (u) => (u < 4 ? -4.4 : u < 8 ? lerp(-4.4, -4.2, (u - 4) / 4) : u < 14.5 ? lerp(-4.2, -5.4, (u - 8) / 6.5) : lerp(-5.4, -3.4, (u - 14.5) / 3.9)),
 };
 // Velscour's V on the breast, in gilt: two bands from the shoulders meeting low at the middle of the chest
-const vee = (u, v) => { const e = Math.abs(v - 1.6), uc = 9.4 + e * 1.25; return e < 2.9 && u > uc && u < uc + 1.45; };
+const vee = (u, v) => { const e = Math.abs(v - 2.3), uc = 11.4 + e * 1.2; return e < 2.4 && u > uc && u < uc + 1.45; };
 
 const R = plateRig({
-  M: MT, k: 1, wide: 0.92, chest: 1, pauldron: 0, neck: 0.5, shN: -1.4, shF: 2, rim: 4,
+  M: MT, k: 1, wide: 0.92, chest: 1, pauldron: 0, neck: 0.5, shN: -2.2, shF: 2, rim: 4,
   B: { T: 17, UA: 8.6, FA: 8, TH: 15, SH: 14.5 },
   helm: { ...HEAD, pal: HEADPAL },
   prof, arm, leg, hand,
-  stand: { hip: [0, 31], lean: 3, curl: 1, anT: [10, 35], w: 100, both: -13, hn: 'fist', hf: 'fist', fn: [6, 0, 0], ff: [-6, 0, 0] },
+  stand: { hip: [0, 31], lean: 3, curl: 1, anT: [7.5, 36.5], w: 100, both: -13, hn: 'fist', hf: 'fist', fn: [6, 0, 0], ff: [-6, 0, 0] },
   wlen: 0,   // set below, with the spear
   springs: { sk: ['hip', 0.09, 0.22, 1.3, 0.5] },
   weapon: (L, h, u, p) => spear(L, h, u, p),
@@ -186,9 +192,9 @@ function anims() {
   // far one behind his hip; he breathes, and the point dips a pixel with him
   const idle = { loop: true, frames: [
     f(12, P({})),
-    f(8, P({ hy: -1, anT: [10, 34.5] })),
-    f(12, P({ hip: [0, 30.5], anT: [10, 34], w: 99 })),
-    f(8, P({ anT: [10, 34.5] })),
+    f(8, P({ hy: -1, anT: [7.5, 36] })),
+    f(12, P({ hip: [0, 30.5], anT: [7.5, 35.5], w: 99 })),
+    f(8, P({ anT: [7.5, 36] })),
   ] };
   // walk: the line's march, each foot planted five frames of eight against the pace; the point held level before him,
   // riding the steps, the tabard a beat behind
@@ -196,18 +202,19 @@ function anims() {
   const bob = [0, -1, 0, 1, 0, -1, 0, 1], roll = [0.3, 0.4, 0.2, -0.1, -0.3, -0.4, -0.2, 0.1];
   const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(5, P({
     hip: [0, 31 + bob[i]], lean: 5 + roll[i] * 2, tw: roll[i], fn: plant(i), ff: plant(i + 4),
-    anT: [10 + roll[i], 35 + bob[(i + 7) % 8]], w: 98 - roll[i] * 2,
+    anT: [7.5 + roll[i], 36.5 + bob[(i + 7) % 8]], w: 98 - roll[i] * 2,
   }), { adv: 3.25 })) };
 
   // the jab: he draws the spear back along his hip, the point coming down level with your breast and the weight on the
   // back foot (held: the tell); he steps in and drives it straight out, the arms locked, the point at your breast, held;
   // he draws it back, the front foot lifting as he comes back onto the guard
   const RF = [-6, 0, 0], FN = GUARD.fn;
-  const a0 = P({ hip: [-1, 31], lean: 1, anT: [10, 35], w: 94, both: -13, fn: FN, ff: RF });
-  const a1 = P({ hip: [-4, 28], lean: -4, curl: -2, tw: -0.7, anT: [-6, 37], w: 90, both: -11, fn: [8, 0, 0], ff: [-9, 0, 0], ht: -1 });
-  const a2 = P({ hip: [3, 29], lean: 8, curl: 2, tw: 0.4, anT: [17, 39], w: 90, both: -12, fn: [14, 3.5, -8], ff: [-7, 0, 0], ht: 1, jab: { len: 18 } });
-  const a3 = P({ hip: [7, 27], lean: 15, curl: 3, tw: 1, anT: [28, 40], w: 90, both: -11, fn: [19, 0, 0], ff: [-7, 0.5, 6], ht: 2, jab: { len: 26 } });
-  const a4 = P({ hip: [7, 27], lean: 15, curl: 3, tw: 1, anT: [28, 40], w: 90, both: -11, fn: [19, 0, 0], ff: [-7, 0.5, 6], ht: 2 });
+  const a0 = P({ hip: [-1, 31], lean: 1, anT: [7, 36.5], w: 94, both: -13, fn: FN, ff: RF });
+  const a1 = P({ hip: [-4, 28], lean: -4, curl: -2, tw: -0.7, anT: [-6, 37], w: 90, both: -11, fn: FN, ff: RF, ht: -1 });
+  const a2 = P({ hip: [3, 29], lean: 8, curl: 2, tw: 0.4, anT: [17, 39], w: 90, both: -12, fn: [14, 3.5, -8], ff: RF, ht: 1, jab: { len: 18 } });
+  const LUNGE = { hip: [10, 27], lean: 16, curl: 3, tw: 1.5, anT: [32, 40], w: 90, both: -11, fn: [21, 0, 0], ff: [-6, 0.5, 6], ht: 2 };
+  const a3 = P({ ...LUNGE, jab: { len: 26 } });
+  const a4 = P(LUNGE);
   const a5 = P({ hip: [3, 29], lean: 7, curl: 2, tw: 0.4, anT: [17, 37], w: 94, both: -12, fn: [12, 4, -10], ff: RF, ht: 1 });
   const a6 = { ...mix(a5, GUARD, 0.6), anT: [14, 35], w: 98, both: -13, fn: FN, ff: RF };
   const attack = { loop: false, frames: [
