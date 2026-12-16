@@ -124,10 +124,6 @@ const chainSwag = () => mk(66, 36, (img) => {
   for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) { const u = (x + 0.5 - 3) / 3, v = (y + 0.5 - 3) / 3; if (u * u + v * v > 1.05) continue; const l = u * 0.6 - v * 0.8; img.px(38 + x, 29 + y, ST[l > 0.45 ? 4 : l > -0.2 ? 3 : 2]); }
   img.px(40, 31, ST[1]); img.px(41, 31, ST[1]); img.px(40, 32, ST[4]); img.px(39, 31, ST[2]);
 });
-  ribbon(img, [[7, 10], [8.5, 13], [9, 17], [8.5, 20]], 4, OC, 2.5, { len: 10, twist: 0.4, ph: 2.0, fray: true });
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { if ((j === 0 || j === 3) && (i === 0 || i === 5)) continue; img.px(2 + i, 7 + j, OC[cl(2 + (i >= 4 ? 1 : 0) + (j === 0 ? 1 : 0) - (j === 3 ? 1 : 0) - (i === 0 ? 1 : 0), 0, 4)]); }
-  img.px(4, 8, OC[1]); img.px(5, 9, OC[1]); img.px(6, 8, OC[4]);
-});
 
 export const ITEMS = [
   lift(item('sw_glyph_plaque', 'A dressed ward-stone tablet under a drip mould: a sunk panel with one great ward-glyph whose cut glows faint violet, four brass ward-nails etched to it, rain-stained from the hood\'s ends', 'wall', glyphPlaque), 50),

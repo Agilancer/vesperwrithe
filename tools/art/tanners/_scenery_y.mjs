@@ -115,24 +115,22 @@ const watchLanternC = () => mk(24, 76, (img) => {
 // oak bark stripped in spring and hung up out of the wet to dry: broad curved plates of bark as they came off the trunk, nested one in
 // another like roof tiles, cradled in a rope sling from a ceiling hook; grey furrowed rind outside, the cinnamon inner bark showing on the
 // concave face of the top plate and at every plate's cut end; lichen on the rind
-const barkBundle = () => mk(36, 34, (img) => {
+const barkBundle = () => mk(36, 36, (img) => {
   const cx = 17; ceilHook(img, cx);
-  // the sling: one fall from the hook to a knot, two legs out to the stack's ends
-  rope(img, [[cx, 9], [cx, 14]], { w: 2, R: RG, b: 2 }); rope(img, [[cx, 14], [cx - 6, 18], [cx - 11, 22]], { w: 2, R: RG, b: 2 }); rope(img, [[cx + 1, 14], [cx + 7, 18], [cx + 11, 22]], { w: 2, R: RG, b: 2 });
-  // the plates, bottom first: each a bowl-curved band (ends up), its rind three rows of furrowed grey, its inner face a row of cinnamon; inner
-  // plates a little narrower, so each one's ends step out from under the next; the top plate's concave face lit
-  const P = [[31, 15], [28.5, 13.5], [26, 12], [23.5, 10.5]];
-  P.forEach(([ym, hw], i) => { for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) { const v = (x + 0.5 - cx) / hw, y0 = Math.round(ym - 5 * v * v), u = (v + 1) / 2;
-      const end = Math.abs(v) > 0.9, fur = H(x >> 1, i, 6) > 0.66;
-      img.px(x, y0, end ? LS[5] : i === P.length - 1 ? LS[u > 0.6 ? 5 : 4] : LS[3]);                                        // the inner face / cut end
-      for (let j = 1; j < 4; j++) { let t = 3 + (u > 0.72 ? 1 : u < 0.25 ? -1 : 0) - (j === 3 ? 1 : 0) - (fur && j > 1 ? 1 : 0); if (end) t = j === 3 ? 2 : 3; img.px(x, y0 + j, BK[cl(t, 1, 4)]); } } });
-  // the cut ends of the plates, curling: a tan lip turned up at each end
-  P.forEach(([ym, hw], i) => { for (const sd of [-1, 1]) { const x = Math.round(cx + sd * hw) + (sd > 0 ? 0 : 0), y = Math.round(ym - 5) - 1; img.px(x, y, LS[sd > 0 ? 5 : 4]); } });
-  // the sling's legs pass down the front of the stack and under it, a turn at each end
-  for (const lx of [cx - 10, cx + 10]) { for (let y = 22; y < 33; y++) if (img.a(lx, y) || y < 26) { img.px(lx, y, RG[lx > cx ? 3 : 2]); img.px(lx + 1, y, RG[lx > cx ? 4 : 3]); } }
-  for (let x = cx - 9; x <= cx + 10; x++) { const v = (x + 0.5 - cx) / 15; img.px(x, Math.round(31 - 5 * v * v) + 4, RG[x > cx + 3 ? 3 : 2]); }
+  // the plates, bottom first: each a deep curved half-pipe of bark seen side-on (its ends well up), each a little off the one under it; the
+  // rind two rows of furrowed grey, the inner face a row of cinnamon (two on the top plate, whose hollow we look into); each cut end a lip
+  const P = [[33, 15, 0, 3], [30, 13, -1.5, 5], [27.5, 12, 1.5, 9], [25, 10, 0, 2]], D = 8;
+  P.forEach(([ym, hw, dx, sd], i) => { const top = i === P.length - 1; for (let x = Math.round(cx + dx - hw); x <= Math.round(cx + dx + hw); x++) { const v = (x + 0.5 - cx - dx) / hw, y0 = Math.round(ym - D * v * v), u = (v + 1) / 2;
+      const end = Math.abs(v) > 0.86, fur = H(x >> 1, i, sd) > 0.62;
+      if (top) img.px(x, y0 - 1, LS[end ? 5 : u > 0.62 ? 5 : 4]);
+      img.px(x, y0, end ? LS[5] : top ? LS[u > 0.5 ? 4 : 3] : LS[3]);
+      for (let j = 1; j < 3; j++) { let t = 3 + (u > 0.7 ? 1 : u < 0.28 ? -1 : 0) - (j === 2 ? 1 : 0) - (fur ? 1 : 0); if (end) t = j === 2 ? 2 : 3; img.px(x, y0 + j, BK[cl(t, 1, 4)]); } } });
+  // the sling: one fall from the hook to a knot, the two legs down to the bottom plate's ends, and the rope under its belly
+  rope(img, [[cx, 9], [cx, 13]], { w: 2, R: RG, b: 2 });
+  rope(img, [[cx, 13], [cx - 7, 18], [cx - 14, 24]], { w: 1, R: RG, b: 3 }); rope(img, [[cx + 1, 13], [cx + 8, 18], [cx + 15, 24]], { w: 1, R: RG, b: 3 });
+  for (let x = cx - 13; x <= cx + 14; x++) { const v = (x + 0.5 - cx) / 15; img.px(x, Math.round(33 - D * v * v) + 3, RG[x > cx + 4 ? 3 : 2]); }
   // lichen on the rind, in grey-green clusters
-  for (const [x, y] of [[cx - 4, 33], [cx + 5, 31], [cx - 9, 28]]) { over(img, x, y, GR[2]); over(img, x + 1, y, GR[3]); over(img, x + 1, y - 1, LF[3]); }
+  for (const [x, y] of [[cx - 4, 34], [cx + 6, 31], [cx - 10, 28]]) { over(img, x, y, GR[2]); over(img, x + 1, y, GR[3]); }
   return []; });
 
 // ------------------------------------------------------------ sc_ladle_rack
