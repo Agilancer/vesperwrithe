@@ -125,17 +125,46 @@ export function castleView(img, x, y, w, h) {
   // the road winding up to it
   for (let k = 0; k < cw * 0.5; k++) { const yy = ch - 3 - Math.round(k * 0.12 + 1.5 * Math.sin(k / 5)); rect(img, cx0 + 4 + k, cy0 + yy, 1, 1, S[4]); }
 }
-// a likeness in oils: a dark ground, a man in a dark coat and a white collar, a chain of office
-const HEAD = ['..hhhhh..', '.hhhhhhh.', '.hsssssh.', 'hsSsssSs.', 'hsssssss.', '.ssSsSss.', '.ssssssd.', '..dssdd..', '..ddddd..', '...ddd...'];
-export function portrait(img, x, y, w, h, o = {}) {
-  giltFrame(img, x, y, w, h); const cx0 = x + 4, cy0 = y + 4, cw = w - 8, ch = h - 8, mx = cx0 + (cw >> 1), R = o.coat || IN;
-  rect(img, cx0, cy0, cw, ch, E.earth[1]); for (let j = 0; j < ch; j++) for (let k = 0; k < cw; k++) if (Math.hypot((k - cw * 0.62) / cw, (j - ch * 0.34) / ch) < 0.36) img.px(cx0 + k, cy0 + j, E.earth[2]);
-  // the shoulders and the coat, the collar, the chain
-  const sy = cy0 + Math.round(ch * 0.5);
-  for (let j = sy; j < cy0 + ch; j++) { const hw = Math.min(cw / 2, 5 + (j - sy) * 1.6); for (let k = -Math.floor(hw); k < hw; k++) img.px(mx + k, j, idx(R, k > hw - 3 ? 3 : k < -hw + 2 ? 1 : 2)); }
-  rect(img, mx - 4, sy - 1, 8, 3, PL[3]); rect(img, mx - 1, sy + 2, 2, 3, PL[4]); rect(img, mx - 4, sy - 1, 8, 1, PL[4]);
-  if (ch > 30) for (let k = -6; k <= 6; k += 3) rect(img, mx + k, sy + 6 + Math.round(3 - Math.abs(k) * 0.5), 2, 1, BZ[5]);
-  img.blit(grid(HEAD, { h: H.hair[1], s: F.skinD[4], S: F.skinD[2], d: H.hair[2] }), mx - 4, sy - 11);
+// A likeness in oils: an elder of his house, head and shoulders, in the family's petrol coat. The light is the room's
+// (upper right): the east of the brow, the nose's ridge and the near shoulder take it; the west cheek is in shade.
+// h hair, H its lit crest; a b c d the skin, deep shade to light, D the ridge of the nose; e the eyes; t T the beard;
+// n the mouth. An old picture: its lights are kept a step under a living face's.
+const FACE = [
+  '..hhhhHHh..',
+  '.hhhhhHHHh.',
+  'hhhhhhhHHhh',
+  'hhbbcccddhh',
+  'hbbccccdddh',
+  'hbbccccdddh',
+  'hbhhbcdhhdh',
+  'tbaebcDaedt',
+  'tbbcbDccddt',
+  'tbbcbDccddt',
+  'tbbcaabcddT',
+  'ttttttttTTT',
+  '.tttannttT.',
+  '.ttttttTTT.',
+  '..tttttTT..',
+  '...ttttT...',
+];
+export function portrait(img, x, y, w, h) {
+  giltFrame(img, x, y, w, h); const cx0 = x + 4, cy0 = y + 4, cw = w - 8, ch = h - 8, mx = cx0 + (cw >> 1), C = H.coat, SK = H.skin;
+  // the ground: umber, paler behind his shaded side
+  for (let j = 0; j < ch; j++) for (let k = 0; k < cw; k++) { const pale = Math.hypot((k - cw * 0.12) / (cw * 0.5), (j - ch * 0.42) / (ch * 0.52)) < 1; img.px(cx0 + k, cy0 + j, E.earth[pale ? 2 : 1]); }
+  const top = cy0 + Math.round(ch * 0.1), sy = top + FACE.length + 2;
+  // the shoulders, sloping from the neck; the coat's body, its near shoulder lit along the top
+  for (let j = sy; j < cy0 + ch; j++) { const d = j - sy, hw = Math.min(cw / 2, 6 + 12.5 * Math.sqrt(Math.min(1, d / 6))); for (let k = -Math.floor(hw); k < hw; k++) { const edge = d < 6 && hw - Math.abs(k) < (k > 0 ? 2.2 : 1.2); img.px(mx + k, j, C[edge ? (k > 0 ? 3 : 0) : k > 3 && d < 8 && hw - k < 5 ? 2 : k < -hw * 0.55 ? 0 : 1]); } }
+  // the waistcoat in the coat's opening, its buttons; the lapels turned back either side of it
+  for (let j = sy + 1; j < cy0 + ch; j++) { const d = j - sy, hw = Math.max(1.5, 6.5 - d * 0.24);
+    for (let k = -Math.ceil(hw); k < hw; k++) img.px(mx + k, j, CR[k === 1 ? 2 : k < -1 ? 0 : 1]);
+    for (const s of [-1, 1]) { const e = Math.round(s * hw) - (s < 0 ? 1 : 0); for (let q = 0; q < 4; q++) img.px(mx + e + s * q, j, C[q === 3 ? 0 : s > 0 && q === 0 ? 3 : 2]); } }
+  for (let j = sy + 9; j < cy0 + ch - 1; j += 5) rect(img, mx - 1, j, 2, 2, BZ[5]);
+  // the neck in the chin's shade, the stock wound round it and its fall, a pin
+  rect(img, mx - 3, sy - 3, 6, 3, SK[0]); rect(img, mx, sy - 3, 3, 2, SK[1]);
+  rect(img, mx - 4, sy - 1, 8, 4, PL[3]); rect(img, mx - 4, sy - 1, 8, 1, PL[4]); rect(img, mx - 4, sy + 1, 8, 1, PL[2]); rect(img, mx - 4, sy - 1, 1, 4, PL[2]);
+  for (let j = 0; j < 6; j++) { const hw = j < 4 ? 3 : 5 - j; rect(img, mx - hw, sy + 3 + j, hw * 2, 1, PL[3]); img.px(mx - 1, sy + 3 + j, PL[2]); img.px(mx + hw - 1, sy + 3 + j, PL[4]); }
+  rect(img, mx - 1, sy + 3, 2, 2, BZ[5]);
+  img.blit(grid(FACE, { h: H.hair[1], H: H.hair[3], a: H.hair[2], b: SK[0], c: SK[1], d: SK[2], D: SK[3], e: H.hair[0], t: H.hair[1], T: H.hair[2], n: SK[0] }), mx - 6, top);
 }
 // a small likeness in an oval
 export function miniature(img, cx, cy, rx = 8, ry = 10) {
