@@ -15,7 +15,7 @@ import { DYES } from './kit.js';
 import { ITEM } from './gear.js';
 import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
-import { floorAt, wallAt, solid, tile, treadDy, openStair } from './world.js';
+import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy } from './world.js';
 import { daisLift } from './shrines.js';
 import { T, TILE } from './rooms.js';
 import { roomLv } from './castle.js';
@@ -42,6 +42,7 @@ export function makePlayer(x, y) {
   for (let i = 0; i < TAIL_A.length; i++) p.scarf.push({ x: x - 7, y: y - 48 + i * 2.8, px: x - 7, py: y - 48 + i * 2.8 });
   for (let i = 0; i < TAIL_B.length; i++) p.scarf2.push({ x: x - 8, y: y - 46 + i * 2.8, px: x - 8, py: y - 46 + i * 2.8 });
   p.fresh = true;                                                            // the tails are hung and relaxed on the first update (see settleScarf)
+  p.flight = null; p.cameDown = null;                                        // the ledge or landing flight he stands on; the switchback flight he has just come down
   return p;
 }
 // his hurt box; in a lunge (a thrust or a heavy blow that carries the shoulders out past the feet) it goes forward with
@@ -208,7 +209,7 @@ export function updatePlayer() {
     // ---- jumping (a little grace after leaving a ledge, a little memory of an early press)
     if (p.onGround) { p.coyote = 6; p.airJumps = 0; } else if (p.coyote > 0) p.coyote--;
     if (p.jumpBuf > 0 && p.coyote > 0 && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && p.state !== 'slide' && !(p.atk && p.atk.stance !== 'air')) {
-      if (held.down && tile(p.x, p.y + 1) === T.PLAT) { p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
+      if (held.down && (tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge'))) { p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
       else { const leap = held.up && !held.down && p.leapT > 0 && s.abil.leap; p.leapT = 0; p.vy = -JUMP * (leap ? 2 : 1); if (leap) { spawnFx('plumes', p.x, p.y, { front: false }); G.shake = Math.max(G.shake, 2); } p.onGround = false; p.coyote = 0; sfx('jump'); p.state = 'jump'; p.skidT = 0; p.turnT = 0; setAnim(p, 'jump'); p.at = 0; kick(p, 0, 1.6); }
       p.jumpBuf = 0;
     }
@@ -241,17 +242,29 @@ export function updatePlayer() {
   let nx = p.x + p.vx; nx = clamp(nx, HW + 1, G.rw - HW - 1);
   if (!wallAt(nx, p.y, HW, h)) p.x = nx; else p.vx = 0;
   if (p.onGround) {
-    // An open flight is climbed only by one who means to: UP held at its foot (or already on it, or stepping down onto
-    // its head from the landing it leaves). Otherwise he walks on under it.
-    const pl = p.dropT <= 0, all = floorAt(p.x, p.y - 14, p.y + 10, pl), flat = all === null ? null : floorAt(p.x, p.y - 14, p.y + 10, pl, true); let f = all; p.stairAt = false;
-    if (all !== flat && !p.stair && !held.up) { if (flat !== null) { f = flat; p.stairAt = all < p.y - 1.5; } else if (all < p.y - 1.5) f = null; }
-    if (f === null) { p.onGround = false; p.vy = 0; p.stair = false; } else { p.y = f; p.stair = f === all && all !== flat; }
+    // Stairs (flightAt in src/rooms.js). A bridge he simply walks. A ledge (a way runs on under it) he walks on past and
+    // under: he is on it only once he has landed on it from a jump or stepped off the landing at its head onto it. A
+    // landing flight (a switchback's) he walks onto from its foot, unless it is the one he has just come down: until he
+    // has walked in under that one it is not there underfoot, so he goes on to the next flight down.
+    const pl = p.dropT <= 0, all = floorAt(p.x, p.y - (p.flight ? Math.abs(p.vx) + 3 : 14), p.y + 10, pl, false, p.cameDown), on = all === null ? null : { ...floorHit };   // on a flight, no higher than its slope takes him (never up onto another flight's foot over it)
+    const d = on && on.t === T.UP ? 1 : -1; let f = all, onIt = on && (on.k === 'ledge' || on.k === 'landing');
+    if (onIt && !p.flight) {
+      const flat = floorAt(p.x, p.y - 14, p.y + 10, pl, true);
+      const climb = on.k === 'landing' && Math.sign(p.vx) === d && all >= p.y - Math.abs(p.vx) - 2;   // walking into its foot
+      if (!climb && flat !== null) { f = flat; onIt = false; } else if (!climb && all < p.y - 1.5) f = null;   // on past its foot, under it; or off an edge
+    }
+    const was = p.flight; p.flight = f !== null && onIt ? on : null;
+    if (p.flight) p.cameDown = null;
+    else if (was && was.k === 'landing' && f !== null && G.room.at(was.tx - (was.t === T.UP ? 1 : -1), was.ty + 1) !== was.t) { p.cameDown = flightFoot(was.tx, was.ty, was.t); p.footX = was.tx * TILE + 8; p.footD = was.t === T.UP ? 1 : -1; }   // off its foot
+    if (p.cameDown && (p.x - p.footX) * p.footD > TILE) p.cameDown = null;   // he has walked in under it
+    if (f === null) { p.onGround = false; p.vy = 0; p.flight = null; p.cameDown = null; } else p.y = f;
   } else {
+    p.flight = null; p.cameDown = null;   // off his feet: whatever flight he was on, he is on it again only by landing on it
     const ny = p.y + p.vy;
     if (p.vy >= 0) {
-      const f = floorAt(p.x, p.y - 1, ny + 0.5, p.dropT <= 0);
+      const f = floorAt(p.x, p.y - 1, ny + 0.5, p.dropT <= 0, false, null, true);
       if (f !== null) {
-        p.y = f; const hard = p.vy > 3.2;
+        p.y = f; const hard = p.vy > 3.2; if (floorHit.k === 'ledge' || floorHit.k === 'landing') p.flight = { ...floorHit };   // landed on a flight: on it
         if (hard) { sfx('land'); spawnFx('dust', p.x, p.y, { front: false }); } else sfx('step');
         if (!p.dead && p.state !== 'hurt') { p.landKind = hard ? 'land' : 'landSoft'; p.landT = hard ? 12 : 6; }
         kick(p, 0, hard ? 2.6 : 1.2); p.vy = 0; p.onGround = true; if (p.state === 'jump' || p.state === 'fall' || p.state === 'grapple') p.state = 'idle';
