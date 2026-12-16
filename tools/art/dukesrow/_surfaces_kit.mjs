@@ -136,3 +136,19 @@ export function streakNoise(S, seed, kx0, kx1, ky, n = 12) {
   const nn = Math.sqrt(W.length / 2);
   return (x, y) => { let s = 0; for (const [fx, fy, ph] of W) s += Math.cos((6.2832 * (fx * x + fy * y)) / S + ph); return s / nn / 1.4; };
 }
+// a clipped evergreen face: small leaf clumps (rx x ry) packed on a jittered grid, each lit on its upper right and dark at its lower
+// left, the clump's tone lifted by `light(x, y)` (-1..1: the shear passes, the face's own undulation); o.c = { hi, lit, mid, lo, dk }
+export function clipped(im, S, inR, light, seed, o = {}) {
+  const pw = o.pw ?? 6, ph = o.ph ?? 4, rx0 = o.rx ?? 3, ry0 = o.ry ?? 2, c = o.c || { hi: GR[4], lit: GR[3], mid: LF[3], lo: GR[1], dk: LF[1] }, L = [];
+  for (let gy = 0; gy < S; gy += ph) for (let gx = 0; gx < S; gx += pw) { const x = gx + Math.floor(hash(gx, gy, seed) * pw) + ((gy / ph) % 2) * (pw >> 1), y = gy + Math.floor(hash(gy, gx, seed + 1) * ph);
+    L.push([x, y, rx0 + (hash(x, y, seed + 2) < 0.4 ? 1 : 0), ry0 + (hash(x, y, seed + 3) < 0.3 ? 1 : 0)]); }
+  L.sort((a, b) => a[1] - b[1]);
+  for (const [cx, cy, rx, ry] of L) { const lc = light(cx, cy);
+    for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const u = (x + 0.5) / (rx + 0.5), v = (y + 0.5) / (ry + 0.5), d = u * u + v * v; if (d > 1) continue;
+      if (!inR(wrap(cx + x, S), wrap(cy + y, S))) continue;
+      const l = u * 0.45 - v * 0.9 + lc * (o.k ?? 1); let col;
+      if (d > 0.62 && (v > 0.2 || u < -0.5)) col = c.dk; else if (l > 0.8) col = c.hi; else if (l > 0.1) col = c.lit; else if (l > -0.55) col = c.mid; else col = c.lo;
+      P(im, cx + x, cy + y, col); } }
+}
+// shear passes of a clipped face: bands of 16..26 rows; returns f(y) in [0, 1) = how far down its band a row is
+export function passes(S, seed, lo = 16, span = 11) { const bands = fit(S, (k, q) => lo + Math.floor(q * span), seed), at = []; let y = 0; bands.forEach((h) => { for (let j = 0; j < h; j++) at[y + j] = j / h; y += h; }); return (yy) => at[wrap(yy, S)]; }

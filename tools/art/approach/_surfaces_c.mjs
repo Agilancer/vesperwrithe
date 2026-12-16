@@ -56,7 +56,7 @@ export const ITEMS = [
     const ruts = [[18, 17, true], [82, 15, false]], dep = (x) => { for (const [r0, w] of ruts) { const u = wrap(x - r0, S); if (u < w) return Math.round(2.6 * Math.sin((Math.PI * (u + 0.5)) / w)); } return 0; };
     for (let x = 0; x < S; x++) { const d = dep(x); for (let j = 0; j < 4 + d; j++) { let t; if (j < d) t = j === 0 ? 2.2 : 1.6; else { const jj = j - d; t = [3.6, 4.6, 3.6, 3.0][jj] ?? 3.0; } T.set(x, j, BAS, t); } }
     for (const [r0, w, wet] of ruts) if (wet) for (let i = 0; i < w; i++) if (dep(r0 + i) >= 2) { T.set(r0 + i, 1, WA, 3); T.set(r0 + i, 2, WA, 1.4); }   // rain lying level in the rut
-    for (let x = 0; x < S; x++) T.set(x, S - 1, BAS, 3.0);
+    for (let x = 0; x < S; x++) { T.set(x, S - 2, BAS, 2.6); T.set(x, S - 1, BAS, 3.6); }
     return T.img();
   } },
 
@@ -99,7 +99,6 @@ export const ITEMS = [
         T.set(cx + i, j, BAS, t); }
       for (let i = 0; i < w; i++) { T.set(cx + i, 4, BAS, 0.8); T.set(cx + i, 5, BAS, Math.min(T.t(cx + i, 5), b - 0.6)); if (i) T.set(cx + i, S - 1, BAS, b + 1.0); }
       cx += w; });
-    for (let x = 0; x < S; x++) T.set(x, S - 1, BAS, 2.2);
     return T.img();
   } },
 
@@ -109,7 +108,7 @@ export const ITEMS = [
     const S = 64, T = new Tx(S, BAS, 2.8), F = field(191, S, 4, 3), G = field(192, S, 4, 2);
     // the rock: split by frost into a network of fine cracks (wandering, mostly along the bedding, a few steep, ending against each other),
     //    each piece its own tone, lit along the crack edges that face the moon; two bedding partings run through it
-    const lines = []; for (let k = 0; k < 11; k++) { let x = hash(k, 1, 193) * S, y = 7 + hash(k, 2, 193) * 54, a = hash(k, 3, 193) < 0.3 ? (hash(k, 4, 193) < 0.5 ? 1.0 : -1.0) : (hash(k, 4, 193) - 0.5) * 0.8;
+    const lines = []; for (let k = 0; k < 8; k++) { let x = hash(k, 1, 193) * S, y = 7 + hash(k, 2, 193) * 54, a = hash(k, 3, 193) < 0.3 ? (hash(k, 4, 193) < 0.5 ? 1.0 : -1.0) : (hash(k, 4, 193) - 0.5) * 0.8;
       const P = [[x, y]], len = 18 + hash(k, 5, 193) * 26; for (let d = 0; d < len; d += 5) { a += (hash(k, d, 194) - 0.5) * 0.6; x += Math.cos(a) * 5; y = clamp(y + Math.sin(a) * 5, 6, 62); P.push([x, y]); } lines.push(P); }
     for (const yp of [30, 50]) { const P = []; for (let xx = 0; xx <= S; xx += 4) P.push([xx, yp + F(xx, yp) * 2.5]); lines.push(P); }
     const N = tnet(S, lines, 3), id = label(N, 0.7);
@@ -119,7 +118,7 @@ export const ITEMS = [
     // the mat: 2..5 deep; bundles of fibres lying toward the west (each bundle its own tone), the top lit, a dark root line under it
     const bare = (xx) => { const u = wrap(xx, S); return (u >= 21 && u < 30) || (u >= 49 && u < 54); };
     for (let xx = 0; xx < S; xx++) { if (bare(xx)) { T.set(xx, 0, BAS, 4.2); T.set(xx, 1, BAS, 3.4); continue; }   // the bare rock, its top lit
-      const m = 2 + Math.round((F(xx, 5) + 1) * 1.5), edge = bare(xx - 1) || bare(xx + 1);
+      const m = 4 + Math.round((F(xx, 5) + 1) * 1.0), edge = bare(xx - 1) || bare(xx + 1);   // 3..5 of mat over its root line
       for (let y = 0; y < m; y++) { const bun = Math.floor((xx + y * 2 + 64) / 3), h = hash(bun, 1, 196), R = h < 0.45 ? E.bark : E.earth;
         let t = (R === E.bark ? 3.0 : 3.4) + (h > 0.8 ? 0.8 : 0); if (y === 0) t += 1.0; if (y === m - 1) { T.set(xx, y, E.earth, 1.0); continue; } if (edge) t -= 0.6;
         T.set(xx, y, R, t); } }

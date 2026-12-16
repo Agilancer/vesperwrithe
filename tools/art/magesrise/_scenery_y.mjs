@@ -59,8 +59,8 @@ const wardBell = () => mk(28, 76, (img) => {
 });
 
 // ------------------------------------------------------------ sc_hung_crystal
-// a lump of the Rise's rock with violet and blue crystal grown out of its top, slung in an iron strap cradle (three straps from a ring passing
-// under the lump, a band round its waist) on a chain from a ceiling eye; the crystals stand up and out between the straps, never down
+// a lump of the Rise's rock with violet and blue crystal grown out of its top, slung in two iron slings (from a ring, round its flanks and under
+// it, a band round its belly) on a chain from a ceiling eye; the crystals stand up and out clear of the ring, never down
 const hungCrystal = () => mk(34, 60, (img) => {
   const cx = 17; ceilEye(img, cx); links(img, [[cx + 0.5, 9], [cx + 0.5, 19]], { R: I, b: 3, sp: 3.6, ph: 1 }); ring(img, cx + 0.5, 22, 1.6, 3.2, I, 3);
   // the two slings from the ring, round the lump's flanks and under it (the third runs behind the crystal)
@@ -176,7 +176,7 @@ const crotalRope = () => mk(18, 96, (img) => {
 export const ITEMS = [
   item('sc_orb_lamp', 'A ward-orb lamp: a chain from a ceiling eye to a conical slate hood with a brass eave, a frosted violet-white orb in an iron band cage riveted with brass glyph plates, a brass knop under it (cold light, no flame)', 'ceil', orbLamp),
   item('sc_ward_bell', 'A chained ward-bell of the old form: almond-mouthed, its lip arched up between two points, three rows of bosses on each side panel between raised bands, a central panel of two glowing ward-glyphs, a cast ward-ring on its striking zone; struck with a mallet', 'ceil', wardBell),
-  item('sc_hung_crystal', 'A lump of the Rise\'s rock with violet and blue crystal grown out of its top, slung in a three-strap iron cradle with a waist band, on a chain from a ceiling eye; the crystals stand up and out between the straps', 'ceil', hungCrystal),
+  item('sc_hung_crystal', 'A lump of the Rise\'s rock with violet and blue crystal grown out of its top, slung in two iron slings with a belly band, on a chain from a ceiling eye; the crystals stand up and out clear of the ring', 'ceil', hungCrystal),
   item('sc_banner_pole', 'A royal-blue swallow-tailed banner with a pale border and the ward\'s open eye in a ring, on loops over a turned pole slung by two chains from ceiling eyes; the Duke\'s ochre cord tied round the pole beside it, hanging to a tassel', 'ceil', bannerPole),
   item('sc_tower_censer', 'A bronze censer cast as a little warded tower: two chains from a gathering ring to lugs under its stepped roof, the drum between pilasters pierced with glyph-shaped vents faintly violet with cold ward-incense, a moulded foot', 'ceil', towerCenser),
   item('sc_charm_string', 'A ward-charm string: a laid cord from a ceiling hook knotted at intervals, a brass glyph-disc, a pale hagstone, a royal-blue charm-bag and a small brass crotal tied on, tapering to one frayed tail', 'ceil', charmString),

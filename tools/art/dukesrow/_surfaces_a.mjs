@@ -42,7 +42,7 @@
 //   dr_ceil_porch       Gilt-ribbed porch soffit      a porch's arcade of segmental arch heads in grey stone, gilt-ribbed intrados, keystones
 //   dr_ceil_canopy      Velvet canopy, tassels        a plum velvet canopy gathered to a gilt valance rail, swags with gilt fringe and tassels
 import { Z, P, G, T, glyph, h3, fit, bandNoise, mask, mi, despeckle, emboss, crack, streak, moss, beadRow, fillet, mould, mouldV, foliage, leaf3,
-  barV, barH, cyl, pebble, lift, roll, fbm, streakNoise, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
+  barV, barH, cyl, pebble, lift, roll, fbm, streakNoise, clipped, passes, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
 
 // 1. vermiculated rustication: four courses of 32, blocks of 48..80 breaking joint, each a drafted margin round a worm-tracked face
 function vermiculated() {
@@ -173,31 +173,32 @@ function espalier() {
   return im;
 }
 
-// 4. a clipped yew hedge (256): the face clipped in passes (each pass a band that leans out at its foot), a few sprigs left unclipped,
-// one round-headed niche with a lit west reveal, a dark soffit and an empty honey plinth on its clipped sill
+// 4. a clipped yew hedge (256): the face clipped in passes (each pass a band, crisp at its head and falling back toward its foot), a few
+// sprigs left unclipped, one round-headed niche with a lit west reveal, a dark soffit and an empty honey pedestal on its clipped sill
 function yewNiche() {
-  const S = 256, im = mkI(S, LF, 1), und = fbm(S, 83, 2, 3, 0.5);
+  const S = 256, im = mkI(S, LF, 1), und = fbm(S, 83, 2, 3, 0.5), band = passes(S, 9);
   const nx = 108, nw = 40, ny = 150, nr = 20, sill = 214;           // niche: west edge, inner width, springing, radius, sill
   const inN = (x, y) => { x = wrap(x, S); y = wrap(y, S); if (x < nx || x >= nx + nw || y >= sill) return false; if (y >= ny) return true; return Math.hypot(x + 0.5 - (nx + nw / 2), y + 0.5 - ny) <= nr; };
-  // the shear passes: bands 16..26 tall, each lit at its head and falling off toward its foot
-  const bands = fit(S, (k, q) => 16 + Math.floor(q * 11), 9), bandAt = []; { let y = 0; bands.forEach((h) => { for (let j = 0; j < h; j++) bandAt[y + j] = j / h; y += h; }); }
-  const light = (x, y) => 0.5 - 0.9 * bandAt[wrap(y, S)] + 0.45 * und(x, y);
-  foliage(im, S, (x, y) => !inN(x, y), light, 5, { pitch: 3, hi: 3 });
-  // the niche: its back is hedge in deep shade; the arch casts a deeper shadow under its head; the west reveal catches the moon
-  foliage(im, S, inN, (x, y) => { const d = x - nx; return (d < 5 && y > ny - 8 ? 0.7 : -0.7) - (y < ny + 10 ? 0.8 : 0); }, 7, { pitch: 3, hi: 2, base: 1 });
-  for (let y = ny - nr; y < sill; y++) for (let x = nx; x < nx + nw; x++) { if (!inN(x, y)) continue; const e = x === nx + nw - 1 || !inN(x + 1, y) || !inN(x, y - 1);
-    if (e) T(im, x, y, LF, 0); }
-  // the arris of the opening: the clipped edge on the east and over the head catches the light; the west edge is in shade
-  for (let y = ny - nr - 1; y < sill; y++) for (let x = nx - 1; x <= nx + nw; x++) { if (inN(x, y)) continue; const nIn = inN(x - 1, y) || inN(x, y + 1) || inN(x + 1, y);
-    if (!nIn) continue; if (inN(x - 1, y) || (inN(x, y + 1) && x > nx + nw / 2 - 4)) T(im, x, y, GR, 3); else T(im, x, y, LF, 3); }
-  // the clipped sill: a flat lit top, the hedge face under it; an empty pedestal on it (the statue sold)
-  for (let x = nx - 2; x < nx + nw + 2; x++) { T(im, x, sill, GR, x > nx + nw - 8 ? 3 : 2); T(im, x, sill + 1, LF, 3); T(im, x, sill + 2, LF, 1); }
-  { const px = nx + 9, pw = 22; mould(im, px - 1, px + pw + 1, sill - 14, [[LS, 6], [LS, 5]]); for (let j = 0; j < 10; j++) for (let i = 0; i < pw; i++) T(im, px + i, sill - 12 + j, LS, i === 0 ? 3 : i === pw - 1 ? 5 : j === 9 ? 3 : 4);
-    mould(im, px - 1, px + pw + 1, sill - 2, [[LS, 5], [LS, 2]]); for (let i = 3; i < 8; i++) T(im, px + i, sill - 9, LF, 2); T(im, px + 4, sill - 8, GR, 2); }
-  // sprigs the shears missed: little upward tufts standing proud of the face, brighter, on their own stems
+  clipped(im, S, (x, y) => !inN(x, y), (x, y) => 0.55 - 1.15 * band(y) + 0.4 * und(x, y), 5);
+  // the head of each pass: the shears leave a crisp lit line where the blade turned
+  for (let y = 0; y < S; y++) if (band(y) === 0) for (let x = 0; x < S; x++) if (!inN(x, y) && h3(x >> 2, y, 3) < 0.55) T(im, x, y, GR, h3(x >> 3, y, 4) < 0.5 ? 3 : 2);
+  // the niche: hedge in deep shade at its back (lit only along the west reveal), the arch head casting a deeper shadow
+  clipped(im, S, inN, (x, y) => (x - nx < 6 && y > ny - 6 ? 0.1 : -0.75) - (y < ny + 8 ? 0.5 : 0), 7, { c: { hi: GR[3], lit: GR[2], mid: LF[2], lo: LF[1], dk: LF[0] } });
+  for (let y = ny - nr; y < sill; y++) for (let x = nx; x < nx + nw; x++) if (inN(x, y) && (!inN(x + 1, y) || !inN(x, y - 1) || !inN(x + 2, y))) T(im, x, y, LF, 0);
+  // the arris of the opening: the clipped edge east of the opening and over its head catches the moon; the west edge is in shade
+  for (let y = ny - nr - 1; y < sill; y++) for (let x = nx - 1; x <= nx + nw; x++) { if (inN(x, y)) continue; const e = inN(x - 1, y), h = inN(x, y + 1), w = inN(x + 1, y);
+    if (e || (h && x >= nx + nw / 2 - 6)) T(im, x, y, GR, 3); else if (w || h) T(im, x, y, LF, 2); }
+  // the clipped sill: a flat lit top, the hedge face falling under it
+  for (let x = nx - 2; x < nx + nw + 2; x++) { T(im, x, sill, GR, x > nx + nw - 10 ? 4 : 3); T(im, x, sill + 1, GR, 2); T(im, x, sill + 2, LF, 1); }
+  // an empty pedestal on the sill (the statue sold): a square shaft with a moulded cap and base, honey stone
+  { const px = nx + 14, pw = 12; mould(im, px - 2, px + pw + 2, sill - 24, [[LM, 2], [LS, 5], [LS, 3]]);
+    for (let j = 0; j < 16; j++) for (let i = 0; i < pw; i++) T(im, px + i, sill - 21 + j, LS, i === 0 ? 2.6 : i === pw - 1 ? 5 : i === pw - 2 ? 4.6 : 4);
+    mould(im, px - 1, px + pw + 1, sill - 5, [[LS, 5], [LS, 4]]); mould(im, px - 2, px + pw + 2, sill - 3, [[LS, 5], [LS, 4], [LS, 2]]);
+    for (let i = 2; i < 7; i++) T(im, px + i, sill - 23, LF, 3); T(im, px + 3, sill - 24, GR, 2); T(im, px + 4, sill - 24, GR, 3); }   // moss where the statue's foot stood
+  // sprigs the shears missed: little upward tufts standing proud of the face, on their own stems
   for (const [x, y, h] of [[34, 22, 7], [190, 60, 6], [76, 104, 5], [226, 170, 7], [160, 18, 5]]) {
-    for (let j = 0; j < h; j++) T(im, x + (j > h - 3 ? 1 : 0), y - j, BK, 3);
-    for (let j = 1; j < h; j += 2) { glyph(im, x - 2, y - j - 1, 'ab.', { a: GR[3], b: GR[4] }); glyph(im, x + 1, y - j, '.ab', { a: GR[2], b: GR[4] }); } glyph(im, x, y - h - 1, 'ab|cb', { a: GR[4], b: GR[5], c: GR[3] }); }
+    for (let j = 0; j < h; j++) T(im, x + (j > h - 3 ? 1 : 0), y - j, WD, j < 2 ? 2 : 3);
+    for (let j = 1; j < h; j += 2) { glyph(im, x - 3, y - j - 1, 'abb', { a: GR[2], b: GR[4] }); glyph(im, x + 1, y - j, 'bba', { a: GR[3], b: GR[4] }); } glyph(im, x - 1, y - h - 1, '.a.|abc', { a: GR[5], b: GR[4], c: GR[3] }); }
   return im;
 }
 

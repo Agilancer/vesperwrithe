@@ -57,10 +57,11 @@ function loggiaPaving() {
   return im;
 }
 
-// 18. ward culvert (128): the floor's kerb course, and under it, once a bay, the low arch of the culvert that carries the ward
+// 18. iron-grated ward culvert (128): the floor's kerb course, and under it, once a bay, the low arch of the culvert that carries the ward
 // water under the floor: opaque voussoirs with radial joints and a proud keystone, imposts at the springing, the walling's blocks
 // cut at the extrados; in the dark of the culvert the water lies level, its surface one cool sheen row, a faint violet in it that
-// fades with depth, the jambs catching a thin lift of the glow just over it; the walling is dark ward-stone, the footing darker
+// fades with depth, the jambs catching a thin lift of the glow just over it; an iron grate of round bars closes its mouth; the
+// walling is dark ward-stone, the footing darker
 function wardChannel() {
   const S = 128, im = mkI(S, DP, 1), CX = 64, SPR = 26, RI = 8, RE = 14, KB = 9, WL = 29, BED = 35;
   const arch = (x, y) => { const dx = x + 0.5 - CX, dy = y + 0.5 - SPR; if (y < SPR) { const r = Math.hypot(dx, dy); return r < RI ? 'open' : r < RE ? 'vous' : 'wall'; } return Math.abs(dx) < RI ? (y < BED ? 'open' : 'wall') : Math.abs(dx) < RE - 2 && y < BED + 2 ? 'jamb' : 'wall'; };
@@ -87,6 +88,9 @@ function wardChannel() {
     P(im, x, y, c); }
   for (const [x0, len] of [[CX - 5, 5], [CX + 2, 3]]) for (let i = 0; i < len; i++) T(im, x0 + i, WL + 2, GV, 1.6);
   for (let x = CX - RI; x < CX + RI; x++) { T(im, x, BED, PL, 1.6); T(im, x, BED + 1, PL, 1); }
+  // the iron grate across the culvert's mouth: four round bars let into the arch and down into the bed, one flat bar at the springing
+  for (const bx of [CX - 6, CX - 2, CX + 2, CX + 5]) for (let y = SPR - RI + 1; y < BED; y++) { if (arch(bx, y) !== 'open' && arch(bx + 1, y) !== 'open') continue; const wet = y > WL; T(im, bx, y, IR, wet ? 1 : 2.2); T(im, bx + 1, y, IR, wet ? 1.6 : 3.4); }
+  for (let x = CX - RI; x < CX + RI; x++) { T(im, x, SPR - 1, IR, 3.6); T(im, x, SPR, IR, 2.2); T(im, x, SPR + 1, IR, 1); }
   // the footing
   for (let y = KB + 37, j = 0; y < S - 1; j++) { const h = 12 + Math.floor(h3(j, 1, 172) * 8), hh = Math.min(h, S - 1 - y);
     for (let x = Math.floor(h3(j, 2, 172) * S), n = 0, done = 0; done < S; n++) { let w = 20 + Math.floor(h3(n, j, 173) * 24); if (done + w > S - 10) w = S - done;
@@ -136,7 +140,7 @@ function ceilCoffers() {
 export const ITEMS = [
   { k: 'mr_crystal_bedrock', title: 'Quarried bedrock in lifts, cut geodes', kind: 'floor', paint: crystalBedrock },
   { k: 'mr_loggia_paving', title: 'Loggia pavement of banded onyx slabs', kind: 'floor', paint: loggiaPaving },
-  { k: 'mr_ward_channel', title: 'Ward culvert arch under the kerb, level ward water', kind: 'floor', paint: wardChannel },
+  { k: 'mr_ward_channel', title: 'Iron-grated ward culvert under the kerb, level ward water', kind: 'floor', paint: wardChannel },
   { k: 'mr_crystal_gravel', title: 'Gravel of crushed crystal and slate flakes', kind: 'floor', paint: crystalGravel },
   { k: 'mr_ceil_coffers', title: 'Coffered ceiling with ward-sigil rosettes', kind: 'ceiling', paint: ceilCoffers },
 ];

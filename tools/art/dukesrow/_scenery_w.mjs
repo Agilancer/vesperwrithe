@@ -222,13 +222,13 @@ const cartouche = () => mk(52, 46, (img) => { const cx = 26, cy = 22;
 const bellBoard = () => mk(62, 32, (img) => {
   for (let y = 1; y < 7; y++) for (let x = 1; x < 61; x++) { let t = y === 1 ? 4 : y === 6 ? 2 : 3; if (y > 1 && y < 6 && H(Math.floor((x + y * 7) / 6), y, 3) > 0.72) t -= 1; if (x === 60) t += 1; if (x === 1) t -= 1; img.px(x, y, idx(WD, t)); }
   beadRow(img, 2, 59, 7, 3);
-  const bells = [[8, 6, 0], [20, 7, 0], [31, 8, 2], [43, 7, 0], [54, 5, 0]];
+  const bells = [[8, 6, 0], [19, 7, 0], [30, 8, 2], [43, 7, 0], [54, 5, 0]];
   // a bell of width w hanging from (bx, by) with its axis swung by ang (radians): crown, shoulder, waist, flared lip, the clapper under its mouth
-  const bell = (bx, by, w, ang) => { const ca = Math.cos(ang), sa = Math.sin(ang), h = w, prof = (v) => (v < 1 ? 1 : 1.5 + (v / (h - 1)) * (w / 2 - 1.5) + (v >= h - 1.2 ? 0.8 : 0));
+  const bell = (bx, by, w, ang) => { const ca = Math.cos(ang), sa = Math.sin(ang), h = w, B = w / 2, prof = (v) => (v < 1 ? 0.45 * B : v < 2 ? 0.78 * B : v > h - 1.3 ? B + 0.7 : 0.74 * B + (v / h) * 0.16 * B);
     for (let y = by - 2; y < by + h + 4; y++) for (let x = bx - w; x <= bx + w; x++) { const dx = x + 0.5 - bx, dy = y + 0.5 - by, u = dx * ca + dy * sa, v = -dx * sa + dy * ca; if (v < 0 || v > h) continue; const hw = prof(v); if (Math.abs(u) > hw) continue;
       const t = u / hw; img.px(x, y, BZ[cl(4 + (t > 0.35 ? 1 : t < -0.45 ? -1 : 0) + (v < 1.5 ? 1 : 0) - (v > h - 1 ? 1 : 0), 1, 6)]); }
     const kx = bx - Math.sin(ang) * (h + 0.6) - Math.sin(ang) * 1.5, ky = by + Math.cos(ang) * (h + 0.6); img.px(Math.round(kx), Math.round(ky), I[2]); img.px(Math.round(kx) + 1, Math.round(ky), I[3]); };
-  bells.forEach(([x, w, sw], k) => { const by = 17 + (w > 6 ? 0 : 1), ang = sw ? -0.38 : 0, bx = x + (sw ? 3 : 0) + 0.5;
+  bells.forEach(([x, w, sw], k) => { const by = 17 + (w > 6 ? 0 : 1), ang = sw ? -0.2 : 0, bx = x + (sw ? 2 : 0) + 0.5;
     img.px(x, 9, BZ[4]); img.px(x + 1, 9, BZ[5]); img.px(x, 10, BZ[3]); img.px(x + 1, 10, BZ[4]);
     // the coiled spring: a C down from the mount to the bell's crown, its coils alternately lit and dark
     line1(img, [[x, 10], [x - 3, 12.5], [x - 3 + (sw ? 2 : 0), 15], [bx, by - 1]], (i) => (i % 2 ? I[2] : I[4]));

@@ -83,6 +83,8 @@ export const bayWindow = () => mk(280, 330, (T) => { const cx = 140, yb = 329, r
 function scroll(T, cx, cy, r, a0, a1, o = {}) { const n = Math.ceil(Math.abs(a1 - a0) * r * 1.6) + 2; let ex = 0, ey = 0;
   for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy - Math.sin(a) * r); T.px(x, y, Math.cos(a) > 0.3 && Math.sin(a) > 0 ? Ir[3] : Ir[2]); if (o.w2) T.px(x, y + 1, Ir[1]); ex = x; ey = y; }
   const cr = o.curl ?? 2; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; T.px(Math.round(ex + Math.cos(a) * cr), Math.round(ey - Math.sin(a) * cr), Ir[2]); } T.px(ex, ey, Gd[2]); T.px(ex + 1, ey, Gd[1]); }
+// a volute: a C-scroll whose radius shrinks as it turns (r -> 0.3 r over `turns`), iron with the lit quarter in a lighter iron, a gilt bud at the eye
+function volute(T, cx, cy, r, a0, turns, dir = 1, o = {}) { const n = Math.ceil(turns * Math.PI * 2 * r * 1.4); let ex = cx, ey = cy; for (let i = 0; i <= n; i++) { const t = i / n, a = a0 + dir * turns * Math.PI * 2 * t, rr = r * (1 - 0.7 * t), x = Math.round(cx + Math.cos(a) * rr), y = Math.round(cy - Math.sin(a) * rr); T.px(x, y, Math.sin(a) > 0.2 && Math.cos(a) > -0.2 ? Ir[3] : Ir[2]); if (o.w2 && t < 0.6) T.px(x, y + 1, Ir[1]); ex = x; ey = y; } T.px(ex, ey, Gd[2]); T.px(ex + 1, ey, Gd[3]); T.px(ex, ey + 1, Gd[1]); }
 // 3: the GILDED GARDEN GATE between vermiculated piers with pineapple finials; the overthrow over the open gateway, the leaves folded back on the screens
 export const gardenGate = () => mk(330, 240, (T) => { const cx = 165, yb = 239, gw = 84, pw = 30, ph = 118, sd = 31, py = yb - ph;
   // the dark walk beyond the gateway: far clipped hedges either side of it, a cone over each, the gravel running on
@@ -90,24 +92,23 @@ export const gardenGate = () => mk(330, 240, (T) => { const cx = 165, yb = 239, 
     for (let x = cx - gw / 2; x < cx + gw / 2; x++) for (let y = yb - 4; y < yb; y++) T.px(x, y, (x * 3 + y * 5) % 7 < 2 ? St[2] : St[1]); }
   // the screens: a dwarf wall with its coping, railings on it, standards
   for (const [a, b2] of [[cx - gw / 2 - pw - 76, cx - gw / 2 - pw], [cx + gw / 2 + pw, cx + gw / 2 + pw + 76]]) { K.vermic(T, a, yb - 14, b2, yb, { ch: 7, bl: 22, seed: a, b: 2.7, plain: true }); K.coping(T, a, b2, yb - 20); K.railing(T, a + 3, b2 - 1, yb - 20, 72, { pitch: 5, std: 36 }); }
-  // the leaves folded back against the screens beside the piers: a denser panel, dog bars, a lock rail of gilt scrolls, its spear top arched up to the hinge pier
-  for (const s of [-1, 1]) { const ex = s < 0 ? cx - gw / 2 - pw : cx + gw / 2 + pw, lx0 = s < 0 ? ex - 42 : ex + 2, lx1 = s < 0 ? ex - 2 : ex + 42;
-    for (let x = lx0; x < lx1; x += 4) { const q = s < 0 ? (x - lx0) / (lx1 - lx0) : (lx1 - x) / (lx1 - lx0), top = yb - 82 - Math.round(Math.sin(q * Math.PI / 2) * 10); for (let y = top; y < yb - 6; y++) T.px(x, y, Ir[3]); T.rect(x - 1, top - 2, 3, 2, Gd[2]); T.px(x, top - 3, Gd[3]); }
-    for (const yy of [yb - 78, yb - 44, yb - 10]) { T.hline(lx0, lx1, yy, Ir[3]); T.hline(lx0, lx1, yy + 1, Ir[1]); }
-    for (let x = lx0 + 6; x < lx1 - 4; x += 12) scroll(T, x, yb - 37, 5, Math.PI, 0, { curl: 1 });
-    for (let x = lx0 + 2; x < lx1; x += 2) T.vline(x, yb - 9, yb - 1, Ir[2]); }
+  // the two leaves stand open toward us, so they are seen EDGE-ON at the piers' inner faces: the hanging stile, its spear, two gilt hinge straps
+  for (const s of [-1, 1]) { const ex = s < 0 ? cx - gw / 2 + 1 : cx + gw / 2 - 4; for (let y = yb - 88; y < yb - 2; y++) for (let i = 0; i < 3; i++) T.px(ex + i, y, i === 2 ? Ir[3] : i === 0 ? Ir[1] : Ir[2]); T.rect(ex, yb - 91, 3, 3, Gd[1]); T.px(ex + 1, yb - 93, Gd[2]); T.px(ex + 1, yb - 92, Gd[2]); for (const hy of [yb - 80, yb - 24]) T.rect(ex + (s < 0 ? -1 : 1), hy, 4, 2, Gd[1]); }
   // the piers: a plinth, vermiculated shafts in long-and-short blocks, a moulded cap, a die and the pineapple
   for (const px0 of [cx - gw / 2 - pw, cx + gw / 2]) { const pcx = px0 + pw / 2;
     for (let y = yb - 10; y < yb; y++) for (let x = px0 - 3; x < px0 + pw + 3; x++) T.px(x, y, at(DR, 2.9 + (y === yb - 10 ? 1.2 : 0) + (x >= px0 + pw + 2 ? 0.6 : x === px0 - 3 ? -0.7 : 0)));
     K.vermic(T, px0, py, px0 + pw, yb - 10, { ch: 13, bl: pw + 1, boff: 0, seed: px0, b: 2.9, k: 2.6 });
     K.band(T, px0, px0 + pw, py - 11, 'cornice', { ov: 4, seed: px0 }); for (let y = py - 21; y < py - 11; y++) for (let x = pcx - 9; x < pcx + 9; x++) T.px(x, y, at(DR, 2.9 + (x === pcx + 8 ? 0.8 : x === pcx - 9 ? -0.8 : 0) + (y === py - 21 ? 1.2 : 0)));
     K.pineapple(T, pcx, py - 21, 30, {}); }
-  // the overthrow: two bars, a frieze of dog-rail rings between them, C-scrolls rising to the Duke's cartouche and coronet
+  // the overthrow: a frieze of rings between two bars, an arched top bar, bars rising to it, two pairs of volutes, the Duke's cartouche and coronet at the crown
   const ox0 = cx - gw / 2, ox1 = cx + gw / 2; for (const yy of [py + 2, py + 12]) { T.hline(ox0, ox1 - 1, yy, Ir[3]); T.hline(ox0, ox1 - 1, yy + 1, Ir[1]); }
-  for (let x = ox0 + 6; x < ox1 - 4; x += 10) { for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; T.px(Math.round(x + Math.cos(a) * 3.5), Math.round(py + 8 + Math.sin(a) * 3.5), Ir[2]); } T.px(x, py + 8, Gd[1]); }
-  for (const s of [-1, 1]) { scroll(T, cx + s * 22, py + 2 - 18, 18, s < 0 ? -Math.PI / 2 : -Math.PI / 2, s < 0 ? -Math.PI * 1.05 : 0.05, { w2: true, curl: 3 }); scroll(T, cx + s * 30, py - 8, 9, s < 0 ? 0 : Math.PI, s < 0 ? Math.PI * 0.9 : Math.PI * 0.1, { curl: 2 }); scroll(T, cx + s * 10, py - 30, 9, s < 0 ? -Math.PI / 2 : -Math.PI / 2, s < 0 ? -Math.PI * 1.2 : 0.2, { curl: 2 }); }
-  for (const s of [-1, 1]) for (let y = py - 40; y < py + 2; y++) T.px(cx + s * 3, y, Ir[2]);
-  K.cartouche(T, cx, py - 44, 9); K.coronet(T, cx, py - 57, 8);
+  for (let x = ox0 + 6; x < ox1 - 4; x += 9) { for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; T.px(Math.round(x + Math.cos(a) * 3.5), Math.round(py + 8 + Math.sin(a) * 3.5), Ir[2]); } T.px(x, py + 8, Gd[1]); }
+  const archY = (x) => py + 2 - Math.round(Math.sqrt(Math.max(0, 1 - ((x + 0.5 - cx) / (gw / 2)) ** 2)) * 30);
+  for (let x = ox0; x < ox1; x++) { const y = archY(x); T.px(x, y, Ir[3]); T.px(x, y + 1, Ir[1]); }
+  for (let x = ox0 + 8; x < ox1 - 6; x += 8) if (Math.abs(x - cx) > 14) for (let y = archY(x) + 2; y < py + 2; y++) T.px(x, y, Ir[2]);
+  for (const s of [-1, 1]) { volute(T, cx + s * 30, py - 7, 7, s < 0 ? 0 : Math.PI, 1.1, s < 0 ? 1 : -1, { w2: true }); volute(T, cx + s * 16, py - 16, 6, s < 0 ? Math.PI : 0, 1.05, s < 0 ? -1 : 1, {}); for (let k = 0; k < 9; k++) T.px(cx + s * (24 - k), py - 1 - Math.round(Math.sin(k / 8 * Math.PI) * 4), Ir[2]); }
+  for (const s of [-1, 1]) for (let y = py - 38; y < py + 2; y++) T.px(cx + s * 4, y, Ir[2]);
+  K.cartouche(T, cx, py - 42, 9); K.coronet(T, cx, py - 55, 8); T.px(cx, py - 61, Gd[3]); T.px(cx, py - 62, Gd[2]);
   K.moss(T, cx - gw / 2 - pw - 4, py - 34, cx + gw / 2 + pw + 4, py + 2, 0.18, 4);
 });
 
@@ -164,9 +165,10 @@ export const coachHouse = () => mk(390, 300, (T) => { const yb = 299, x0 = 24, x
     for (const ex of [lx + 4, lx + 15]) for (let y = lb - lh; y < lb - lh + 5; y++) for (let x = ex; x < ex + 7; x++) { const d = Math.hypot(x + 0.5 - (ex + 3.5), (lb - lh + 5) - y); if (d > 3.5) T.px(x, y, at(DR, 3)); }
     K.band(T, lx, lx + lw, lb - lh - 4, 'sill', { ov: 2 });
     const dr = 12, dcy = lb - lh - 4; for (let y = dcy - dr; y < dcy; y++) for (let x = ax - dr; x < ax + dr; x++) { const u = (x + 0.5 - ax) / dr, v = (dcy - y - 0.5) / dr; if (u * u + v * v > 1) continue; T.px(x, y, at(K.Ir, 2 + (u > 0.35 ? 1 : u < -0.45 ? -0.8 : 0.2) + (v > 0.85 ? 0.5 : 0))); }
-    const vy = dcy - dr; for (let y = vy - 18; y < vy; y++) T.px(ax, y, Ir[3]); T.hline(ax - 9, ax + 8, vy - 8, Gd[1]); T.px(ax + 9, vy - 8, Gd[2]); T.px(ax + 8, vy - 9, Gd[2]); T.px(ax + 8, vy - 7, Gd[2]); T.rect(ax - 10, vy - 10, 2, 5, Gd[1]);
-    const M = new K.Mask(T.w, T.h); M.ell(ax, vy - 14, 6, 2.6); M.poly([[ax + 4, vy - 15], [ax + 8, vy - 19], [ax + 10, vy - 18], [ax + 7, vy - 14]]); M.poly([[ax - 5, vy - 13], [ax - 8, vy - 10], [ax - 6, vy - 10]]); M.poly([[ax + 4, vy - 13], [ax + 7, vy - 10], [ax + 5, vy - 10]]); M.poly([[ax - 5, vy - 15], [ax - 10, vy - 17], [ax - 6, vy - 13]]);
-    for (let y = vy - 21; y < vy - 9; y++) for (let x = ax - 11; x < ax + 11; x++) if (M.get(x, y)) T.px(x, y, M.get(x, y - 1) ? Gd[1] : Gd[3]); }
+    const vy = dcy - dr; for (let y = vy - 5; y < vy; y++) T.px(ax, y, Ir[3]); T.hline(ax - 11, ax + 10, vy - 5, Gd[1]); T.px(ax + 11, vy - 5, Gd[2]); T.px(ax + 10, vy - 6, Gd[2]); T.px(ax + 10, vy - 4, Gd[2]); T.rect(ax - 12, vy - 7, 2, 5, Gd[1]); for (let y = vy - 9; y < vy - 6; y++) T.px(ax, y, Ir[3]);
+    const M = new K.Mask(T.w, T.h), hx = ax - 1, hy = vy - 13; M.ell(hx, hy, 7, 3); M.poly([[hx + 4, hy - 2], [hx + 8, hy - 7], [hx + 11, hy - 7], [hx + 12, hy - 5], [hx + 9, hy - 4], [hx + 7, hy]]); M.poly([[hx + 9, hy - 8], [hx + 10, hy - 10], [hx + 10, hy - 7]]);
+    M.seg(hx + 5, hy + 2, hx + 11, hy + 1, 2); M.seg(hx + 4, hy + 2, hx + 9, hy + 5, 1.6); M.seg(hx - 5, hy + 2, hx - 11, hy + 5, 2); M.seg(hx - 4, hy + 2, hx - 9, hy + 6, 1.6); M.poly([[hx - 6, hy - 2], [hx - 13, hy - 1], [hx - 15, hy + 2], [hx - 11, hy + 1], [hx - 6, hy + 1]]);
+    for (let y = vy - 26; y < vy - 6; y++) for (let x = ax - 18; x < ax + 16; x++) if (M.get(x, y)) T.px(x, y, !M.get(x, y - 1) || !M.get(x + 1, y) ? Gd[3] : M.get(x, y + 1) ? Gd[2] : Gd[1]); }
   K.chimney(T, x1 - 30, yL - 14, 16, 26, { b: 2.6 });
   K.moss(T, x0, yL - 20, x1, yL + 4, 0.08, 6);
 });

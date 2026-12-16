@@ -17,13 +17,13 @@
 //                                                         a royal-blue ward-cord knotted under the head, its two tassels hanging
 //  (_scenery_x) sw_sigil_shield, sw_rune_calendar, sw_crystal_niche, sw_mantle_peg, sw_crystal_breach, sw_dukes_writ
 // ceiling (sc_, hung from the top row; the engine keeps 96 px clear under them) in _scenery_y:
-//  sc_orb_lamp        Ward-orb lamp             a conical slate hood on a chain, a frosted violet-white orb held in a glyph-plated band cage, a knop under
+//  sc_orb_lamp        Ward-orb lamp             a conical slate hood on a chain, a frosted violet-white orb in an iron band with brass plates, a knop
 //  sc_ward_bell       Chained ward-bell         an almond-mouthed bronze ward-bell with rows of bosses and a glyph panel, on a chain from a ceiling eye
-//  sc_hung_crystal    Hung crystal              a violet crystal cluster on its rock, slung in an iron strap cradle, points up and out (never down)
-//  sc_banner_pole     Banner on a hung pole     a royal-blue banner on a pole slung by two chains, the Duke's ochre sash knotted round the pole
-//  sc_tower_censer    Tower censer              a bronze censer cast as a little warded tower with a conical cap, pierced with glyphs, a thin smoke
-//  sc_charm_string    Ward-charm string         a knotted cord from a hook strung with brass glyph-discs, a slate token and a blue tag, tapering to one tail
-//  sc_crotal_rope     Crotal bell-rope          a rope from a ceiling pulley block with crotal ward-bells (pellet bells) seized on at intervals, a tassel
+//  sc_hung_crystal    Hung crystal              a violet crystal cluster on its rock, slung in two iron slings with a belly band, points up and out
+//  sc_banner_pole     Banner on a hung pole     a royal-blue banner with the ward's eye on a pole slung by two chains, the Duke's ochre cord and tassel
+//  sc_tower_censer    Tower censer              a bronze censer cast as a little warded tower: stepped roof, pilastered drum pierced with glyph vents
+//  sc_charm_string    Ward-charm string         a knotted cord from a hook with a brass glyph-disc, a hagstone, a blue charm-bag, a crotal, one tail
+//  sc_crotal_rope     Crotal bell-rope          a bell-rope through a bronze guide ring with crotal ward-bells seized on, a striped sally, a whipped tail
 // front (sx_, at 'floor', layer 'front', drawn over him: at most 40 tall) in _scenery_z:
 //  sx_crystal_shards  Crystal shards            dark violet and blue splinters lying in grit, one snapped stub still standing in its rock
 //  sx_glyph_tile      Broken ward-tile          a hexagonal ward tile broken across, the larger half canted on rubble, its glyph faintly alight

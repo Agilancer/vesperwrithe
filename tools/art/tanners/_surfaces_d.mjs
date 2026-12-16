@@ -56,7 +56,7 @@ export const ITEMS = [
     const im = mkI(S, EA, 0.5);
     for (let x = 0; x < S; x++) for (let j = 0; j < 4; j++) P(im, x, j, idx(BK, [2, 2.6, 2.2, 1.2][j] + (x % 19 === 0 ? -1 : 0)));
     for (let x = 0; x < S; x++) for (let j = 0; j < 6; j++) P(im, x, 50 + j, idx(WD, [2.8, 2.4, 2.2, 2, 1.6, 1][j] + (hash(x >> 3, j, 3) < 0.15 && j > 0 && j < 5 ? -0.6 : 0)));   // a purlin
-    const D = [[CPP[1], CPP[2], CPP[3]], [GL[0], GL[1], PO[3]], [GD[0], RB[2], RB[3]], [EA[2], GM[0], GM[1]], [HL[2], HL[3], HL[4]]];
+    const D = [[CPP[0], CPP[1], CPP[2]], [GL[0], GL[1], PO[3]], [GD[0], RB[2], RB[3]], [EA[2], GM[0], GM[1]], [HL[2], HL[3], HL[4]]];
     for (const [py, sd, hx] of [[12, 3, [20, 84]], [96, 7, [40, 104]]]) {
       poleRow(im, py, hx, py === 12 ? 4 : 56);
       let x = 2 + sd, bi = sd; while (x < S - 8) { const n = 3 + Math.floor(hash(x, sd, 4) * 3), d = D[bi % D.length];

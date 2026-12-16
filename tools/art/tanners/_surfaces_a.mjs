@@ -57,14 +57,24 @@ export const ITEMS = [
       blot(cx, cy, rx, ry, n + 5, (x, y) => P(im, x, y, BN[0]), 0.3); }
     // hairline cracks, wandering
     for (const [x0, y0, n] of [[110, 35, 18], [34, 73, 12]]) { let x = x0, y = y0; for (let k = 0; k < n; k++) { P(im, x, y, idx(GM, 0)); y++; if (hash(k, x0, 3) < 0.4) { x += hash(k, x0, 4) < 0.6 ? 1 : -1; P(im, x, y - 1, idx(LM, 0)); } } }
-    // the splash band: an old madder tide soaked in, its top ragged in steps of 2..4 px, a dark foot line
-    const topAt = (x) => 98 + Math.round(F(x * 3, 5) * 3) + Math.floor(hash(x >> 2, 3, 36) * 4) - 1;
-    for (let x = 0; x < S; x++) { for (let y = topAt(x); y < 118; y++) soak(im, x, y, MADDER_O, y > 113 ? -1 : 0); if (hash(x >> 1, 9, 37) < 0.8) soak(im, x, 118, MADDER_O, -1); }
+    // the splash band: an old madder tide soaked in. Its top is torn: tongues licking up 6..12 px where the splashes ran highest, bays
+    // between, the edge stepping in blocks of 2..4 px; inside it the soak is patchy (darker where it soaked twice, a woad patch);
+    // a dark foot line and a few runs under it
+    const TAU = Math.PI * 2 / S, step = (x) => Math.floor(hash(Math.floor((x + 128) / 3) % 43, 3, 36) * 4);
+    const topAt = (x) => 99 + Math.round(5 * Math.sin(x * TAU * 2 + 1) + 3 * Math.sin(x * TAU * 5 + 2.4) + 2 * Math.sin(x * TAU * 9 + 0.7)) - step(x);
+    for (let x = 0; x < S; x++) { for (let y = topAt(x); y < 118; y++) soak(im, x, y, MADDER_O, y > 113 ? -1 : y - topAt(x) < 2 ? 1 : 0); if (hash(x >> 1, 9, 37) < 0.8) soak(im, x, 118, MADDER_O, -1); }
+    for (let n = 0; n < 7; n++) { const cx = Math.floor(hash(n, 1, 38) * S), cy = 106 + Math.floor(hash(n, 2, 38) * 8), wo = n === 3;
+      blot(cx, cy, 4 + hash(n, 3, 38) * 6, 2 + hash(n, 4, 38) * 2, n, (x, y) => { if (y > topAt(x) + 1 && y < 118) soak(im, x, y, wo ? WOAD_O : MADDER_O, -1); }, 0.35); }
     for (let k = 0; k < 9; k++) { const x = Math.floor(hash(k, 1, 37) * S), len = 4 + Math.floor(hash(k, 2, 37) * 7); for (let j = 0; j < len; j++) { soak(im, x, 118 + j, MADDER_O, -1); if (j < len - 2) soak(im, x + 1, 118 + j, MADDER_O, 0); } }
-    // spatter: clusters of 2..4 px, thrown up out of the band: thick just under and over its ragged top, thinning upward
-    const SH = [[[0, 0], [1, 0]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]], [[1, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [1, 0], [1, 1]]];
-    for (let k = 0; k < 46; k++) { const x = Math.floor(hash(k, 8, 35) * S), q = hash(k, 7, 35), y = topAt(x) + 3 - Math.floor(Math.pow(q, 1.8) * 22), dsel = hash(k, 9, 35), D = dsel < 0.6 ? MADDER : dsel < 0.85 ? WOAD : WELD;
-      for (const [i, j] of SH[Math.floor(hash(k, 10, 35) * SH.length)]) soak(im, x + i, y + j, D, y > topAt(x) ? -1 : 0); }
+    // spatter thrown up out of the band: drops of 2..4 px, each one colour with a darker rim on its west and foot; thick just over the
+    // torn top and thinning upward; a few bigger splashes of 4..5 sit loose just over the edge, as if torn off it
+    const DROP = [[[0, 0], [1, 0], [0, 1], [1, 1]], [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]], [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2], [2, 2]], [[0, 0], [1, 0], [1, 1], [2, 1]]];
+    const DY = [[CPP[1], CPP[2]], [CPP[1], CPP[2]], [CPP[1], CPP[2]], [WOAD[0], WOAD[1]], [WELD[1], WELD[2]]];
+    for (let k = 0; k < 40; k++) { const x = Math.floor(hash(k, 8, 35) * S), q = hash(k, 7, 35), y = topAt(x) - 3 - Math.floor(Math.pow(q, 1.6) * 20), sh = DROP[Math.floor(hash(k, 10, 35) * (q < 0.25 ? 5 : 3))], [d0, d1] = DY[Math.floor(hash(k, 9, 35) * DY.length)];
+      const mx = Math.max(...sh.map(([i]) => i)), my = Math.max(...sh.map(([, j]) => j));
+      for (const [i, j] of sh) P(im, x + i, y + j, i === 0 || j === my ? d0 : d1); }
+    for (let k = 0; k < 6; k++) { const x = Math.floor(hash(k, 1, 39) * S), y = topAt(x) - 3 - Math.floor(hash(k, 2, 39) * 3);
+      blot(x, y, 2.5 + hash(k, 3, 39) * 1.5, 1.6, k, (px, py) => soak(im, px, py, MADDER_O, 0), 0.2); }
     // drip curtains from the terrace above: groups of parallel drips of different lengths, each ending in a bead
     for (const [x0, n, D, L] of [[64, 7, MADDER_O, 40], [114, 4, WOAD_O, 30], [4, 3, WELD_O, 22]]) for (let d = 0; d < n; d++) { const x = x0 + d * 3 + (hash(d, x0, 2) < 0.4 ? 1 : 0), len = Math.round(L * (0.4 + hash(d, x0, 3) * 0.6));
       for (let j = 0; j < len; j++) { soak(im, x, j, D, j < len * 0.35 ? 0 : -1); if (j < len * 0.6) soak(im, x + 1, j, D, 0); }
