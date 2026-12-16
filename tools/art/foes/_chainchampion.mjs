@@ -382,7 +382,7 @@ function anims() {
   // little slack; the grit risen and thinning
   const a8 = aim({ hip: [4, 25], lean: 33, curl: 10, tw: 0.8, af: [-30, 30], fn: [15, 0, 0], ff: [-12, 2, 24], ht: 3, taut: 0, dust: 2 }, a7b, CL - 2);
   // the haul: up off the flags and swinging back toward him on the taut chain, to hang off his fist again
-  const a9 = hung({ hip: [1, 31], lean: 8, curl: 4, tw: 0.2, anT: [11, 32], af: [-10, 25], fn: [10, 1.5, -6], ff: [-8, 0, 0], ht: 2, spin: 1 }, 36);
+  const a9 = hung({ hip: [1, 31], lean: 8, curl: 4, tw: 0.2, anT: [11, 32], af: [-10, 25], fn: [10, 3, -6], ff: [-9, 2, -6], ht: 2, spin: 1 }, 36);
   const sh = (p) => { const q = solve(p).shN; return [q[0], -q[1]]; };
   const attack = { loop: false, frames: [
     f(5, a0),

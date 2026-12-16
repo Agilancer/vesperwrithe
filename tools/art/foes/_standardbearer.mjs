@@ -260,7 +260,7 @@ function anims() {
   const PL = 9;                                                                            // where the butt comes down
   const up = (o) => P({ w: 180, both: undefined, afT: undefined, ...o });
   const r0 = up({ hip: [-1, 32], lean: 1, anT: [9, 46], gr: 20, both: -12, fn: [6, 0, 0], ff: [-7, 0, 0], sag: 0.7, fs: 0.2, ht: -2 });
-  const r1 = up({ hip: [-1, 36], lean: 1, curl: -3, anT: [4, 72], gr: 28, both: -6, fn: [6, 4, 40], ff: [-7, 4, 40], ht: -8, sag: 0.85, fs: -0.2, fph: 0.6 });
+  const r1 = up({ hip: [-1, 36], lean: 1, curl: -3, anT: [4, 72], gr: 28, both: -6, fn: [6, 3, 40], ff: [-7, 3, 40], ht: -8, sag: 0.85, fs: -0.2, fph: 0.6 });
   const plantP = { hip: [1, 28], lean: 12, curl: 4, anT: [PL, 49], gr: 49, fn: [10, 0, 0], ff: [-9, 1, 14], ht: 6 };
   const r2 = up({ ...plantP, both: -16, sag: 0.05, fs: -0.9, fph: 1.2, famp: 1.2 });
   const r3 = P({ wn: null, hn: 'fist', floorW: [PL, 0, 180], gr: 0, both: undefined, afT: [PL - 1, 47], hf: 'fist', an: [100, 0], hip: [0, 32], lean: -3, curl: -3, fn: [9, 0, 0], ff: [-8, 0, 0], ht: -10, sag: 0.05, fs: -0.9, fph: 2.2, famp: 1 });
