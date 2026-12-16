@@ -44,11 +44,11 @@ export const ITEMS = [
       // rain has run down the fascia from the kerb joints: soft dark streaks, fading
       for (const [sx, len] of [[KJ[role] ?? -9, 9], [3 + Math.floor(rh(role, 1, 10) * 3), 6]]) if (sx > 1 && sx < 13 && Math.abs(sx - FJ) > 1) for (let j = 0; j < len; j++) { T.add(x0 + sx, 8 + j, j < len - 3 ? -0.6 : -0.3); if (j < len - 4) T.add(x0 + sx + 1, 8 + j, -0.3); }
       if (role === 'c' || role === 's') {   // the milestone: a gabled head over a squared shaft, a lit east edge and slope, XII cut and worn
-        for (let j = 0; j < 14; j++) { const half = j < 3 ? 2 + j * 2 : 6, a = 8 - half, b = 8 + half; for (let i = a; i < b; i++) {
-          const edgeR = i === b - 1, edgeL = i === a, slope = j < 3;
-          T.set(x0 + i, 7 + j, BAS, j === 3 ? 2.0 : 4.4 + (edgeR ? (slope ? 1.6 : 1.2) : 0) - (edgeL ? 1.0 : 0) + (j === 13 ? -1.2 : 0) + (slope && !edgeL && !edgeR ? 0.6 : 0)); } }
-        let gx = x0 + 4; for (const ch of 'XII') { GLYPH[ch].forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === 'X' && !(ch === 'X' && j === 4 && i === 0)) { T.set(gx + i, 12 + j, BAS, 1.6); } }); gx += GLYPH[ch][0].length + 1; }
-        for (let i = 4; i < 12; i++) T.set(x0 + i, 18, BAS, 3.2);   // the cut rule under the figures
+        for (let j = 0; j < 14; j++) { const half = j < 5 ? 1 + j : 6, a = 8 - half, b = 8 + half, slope = j < 5; for (let i = a; i < b; i++) {   // a true gable, 45 degrees
+          const edgeR = i === b - 1, edgeL = i === a;
+          T.set(x0 + i, 7 + j, BAS, 4.4 + (edgeR ? (slope ? 1.8 : 1.2) : 0) - (edgeL ? 1.0 : 0) + (j === 13 ? -1.2 : 0) + (slope && !edgeL && !edgeR ? 0.4 : 0)); } }
+        let gx = x0 + 4; for (const ch of 'XII') { GLYPH[ch].forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === 'X' && !(ch === 'X' && j === 4 && i === 0)) { T.set(gx + i, 13 + j, BAS, 1.6); } }); gx += GLYPH[ch][0].length + 1; }
+        for (let i = 4; i < 12; i++) T.set(x0 + i, 19, BAS, 3.2);   // the cut rule under the figures
       }
     });
     for (let y = 1; y < 28; y++) { if (T.has(0, y)) T.add(0, y, -0.7); if (T.has(W - 1, y)) T.add(W - 1, y, 0.6); }
