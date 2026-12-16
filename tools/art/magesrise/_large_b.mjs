@@ -103,8 +103,8 @@ const summoningBrazier = () => mk(76, 106, (img) => { const F = 104, cx = 37;
   for (const [lx, s] of [[cx - 27, -1], [cx + 25, 1]]) { rc(img, lx, yR + 1, 3, 3, BZ[3]); img.px(lx + 2, yR + 1, BZ[5]); for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2, x = Math.round(lx + 1 + Math.cos(t) * 3), y = Math.round(yR + 8 + Math.sin(t) * 3.5); img.px(x, y, Math.sin(t) < -0.3 || Math.cos(t) * s > 0.5 ? BZ[4] : BZ[2]); } }
   // the fuel in the bowl, heaped over the rim, and the cold fire on it
   embers(img, cx - 20, yR - 1, 40, 5, { seed: 4 });
-  const fl = blueFire(img, cx, yR - 4, 17, 30, { seed: 2, tongues: 6 });
-  return [fl]; });
+  blueFire(img, cx, yR - 4, 17, 30, { seed: 2, tongues: 6 });                   // cold fire: no flame point (the engine's points are warm)
+  });
 
 // ================================================================ 9 the staff rack and robe stand
 // An oak rack low at the hip: a holed foot trough and a top rail (at 40) on two posts, the staves standing in it and leaning a little in

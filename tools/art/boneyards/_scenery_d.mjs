@@ -65,8 +65,8 @@ const coffinStools = () => mk(50, 21, (img) => {
   // the lowering webs: a canvas strap laid along the seat, a second slung over it in a loop whose belly hangs below the seat, its ends
   //   doubled over the seat's edge
   for (let i = 4; i < 19; i++) img.px(i, st - 1, GB[i > 13 ? 2 : 1]);
-  for (let i = 0; i < 11; i++) { const u = (i - 5) / 5.5, y = Math.round(st + 3 + 7 * (1 - u * u)); img.px(6 + i, y, GB[i > 5 ? 2 : 1]); img.px(6 + i, y + 1, GB[0]); if (Math.abs(u) > 0.75) for (let yy = st + 2; yy < y; yy++) img.px(6 + i, yy, GB[i > 5 ? 2 : 1]); }
-  for (const x of [5, 6, 16, 17]) img.px(x, st + 2, GB[x > 10 ? 2 : 1]);
+  for (let k = 0; k <= 60; k++) { const t = k / 60, x = 5.5 + 11 * t, y = st + 2.5 + 8 * Math.pow(Math.sin(t * Math.PI), 0.7);
+    for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = Math.round(x) + p, Y = Math.round(y) + q; img.px(X, Y, q === 1 && t > 0.15 && t < 0.85 ? GB[0] : p === 1 && t > 0.5 ? GB[2] : GB[1]); } }
   // the pall: folded twice on the seat (each fold a hard band, its edge lit), its end hanging over the near side in three folds
   for (let f = 0; f < 2; f++) { const y = st - 3 + f * 2 - 1; for (let i = 0; i < 16 - f * 2; i++) { const x = 30 + f + i; img.px(x, y, CPP[3]); img.px(x, y + 1, CPP[2]); } img.px(30 + f, y, CPP[2]); img.px(30 + f, y + 1, CPP[1]); }
   for (let i = 0; i < 17; i++) img.px(30 + i, st - 1, CPP[1]);

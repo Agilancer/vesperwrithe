@@ -45,7 +45,7 @@ function rakedGravel() {
   for (let k = 0; k < 14; k++) stone(im, Math.floor(h3(k, 1, 19) * S), 11 + Math.floor(h3(k, 2, 19) * 3), 3, 2, CR, 1.4, { y0: 10, y1: 16 });
   // the pea gravel: small rounded stones, buff, grey and honey, packed on a dusty bed
   rows(im, 2, 10, CR, 0.6);
-  pack(im, 2, 10, { ph: 3, pw: 4, w: [3, 4], h: [2, 3], seed: 23, pick: (k, x, y) => [[CR, 1.2], [LM, 1.2], [CR, 1.5], [LM, 1.5], [CR, 1], [LS, 3.6]][Math.floor(h3(x, y, 29) * 6)] });
+  pack(im, 2, 10, { ph: 3, pw: 4, w: [3, 4], h: [2, 3], seed: 23, pick: (k, x, y) => [[CR, 0.9], [LM, 0.9], [CR, 1.2], [LM, 1.1], [CR, 0.6], [LS, 3.4]][Math.floor(h3(x, y, 29) * 6)] });
   // the raked crust: ridges and furrows every 16 px across the walk, the ridge tops lit, the furrows a step down
   for (let x = 0; x < S; x++) { const u = x % 16, ridge = u < 10; T(im, x, 0, CR, ridge ? (u > 6 ? 3 : 2.6) : 2); T(im, x, 1, CR, ridge ? 2 : 1.4); if (!ridge && u > 11) T(im, x, 2, CR, 0.6); }
   crust(im, 0);
@@ -60,17 +60,17 @@ function pebbleMosaic() {
   pack(im, 23, 34, { ph: 6, pw: 10, w: [5, 8], h: [4, 6], seed: 31, shape: 'angular', gap: 1, pick: (k) => [[ST, 2.6], [LS, 2.6], [FC, 1.4]][k % 3] });
   rows(im, 15, 23, CR, (x, y) => [1.4, 1, 1, 1.4, 1, 0.6, 1, 0.4][y - 15]);
   for (let k = 0; k < 12; k++) glyph(im, Math.floor(h3(k, 1, 35) * S), 16 + Math.floor(h3(k, 2, 35) * 5), 'aab', { a: CR[2], b: CR[1] });
-  rows(im, 0, 15, LM, (x, y) => (y < 13 ? 1 : y === 14 ? 0.4 : 0.8));
+  rows(im, 0, 15, LM, (x, y) => (y < 13 ? 0.4 : y === 14 ? 0 : 0.6));
   // the runs: [length, dark?, lean]; 128 px a tile
   const runs = [[22, 1, 0.2], [20, 0, -0.2], [20, 1, -0.2], [24, 0, 0.2], [20, 1, 0.2], [22, 0, -0.2]]; let x = 0;
   for (const [L, dark, lean] of runs) { let px = x; const end = x + L;
     while (px < end - 3) { const w = Math.min(end - 1 - px, 4 + (h3(px, 1, 37) < 0.3 ? 1 : 0)), h = 11 + Math.floor(h3(px, 2, 37) * 2), ln = px === x || px + w + 4 >= end ? 0 : lean;
-      if (w < 3) break; const R = dark ? ST : BN, b = dark ? 3 + (h3(px, 3, 37) < 0.4 ? 0.5 : 0) : 1 + (h3(px, 3, 37) < 0.4 ? 0.4 : 0);
+      if (w < 3) break; const R = dark ? ST : BN, b = dark ? 3 + (h3(px, 3, 37) < 0.4 ? 0.5 : 0) : 0.8 + (h3(px, 3, 37) < 0.4 ? 0.4 : 0);
       stone(im, px, -2, w, h + 2, R, b, { y0: 0, y1: 13, lean: -ln, seed: px });
       for (let i = 0; i < w; i++) T(im, px + i, 0, R, dark ? 4.4 : 2);                     // the crown, ground flush and lit
       px += w + 1; }
     x = end; }
-  for (let x = 0; x < S; x++) if (G(im, x, 0) === LM[1]) T(im, x, 0, LM, 2);                  // the lime between the crowns, lit
+  for (let x = 0; x < S; x++) if (G(im, x, 0) === LM[0]) T(im, x, 0, LM, 1.6);                  // the lime between the crowns, lit
   crust(im, 0);
   return im;
 }
@@ -89,16 +89,16 @@ function carriageKerb() {
   // the kerbs: 72 and 56 long
   let x = 0; for (const w of [72, 56]) {
     for (let i = 0; i < w; i++) for (let j = 0; j < 16; j++) { let t;
-      if (j < 5) t = [3, 3.6, 2.6, 2, 1.4][j];                                              // the roll: its crown takes the moon
-      else if (j === 15) t = 0.2; else if (j === 14) t = 0.7;
-      else { const d = i === 3 || i === w - 4 || j === 6 || j === 12, marg = i < 3 || i > w - 4 || j < 6 || j > 12; t = d ? 0.6 : marg ? 1.2 : 1; if (d && (i === w - 4 || j === 12) && i > 3 && j > 6) t = 1.6; }
-      if (i === 0 && j > 0) t = Math.min(t, j < 5 ? 1.6 : 0.6); if (i === w - 1 && j > 0) t = Math.min(t + 0.6, 3);
-      T(im, x + i, j, LM, t); }
+      if (j < 5) t = [5, 5.6, 4.8, 4.4, 4][j];                                              // the roll: its crown takes the moon
+      else if (j === 15) t = 2; else if (j === 14) t = 2.8;
+      else { const d = i === 3 || i === w - 4 || j === 6 || j === 12, marg = i < 3 || i > w - 4 || j < 6 || j > 12; t = d ? 3 : marg ? 4.2 : 3.8; if (d && (i === w - 4 || j === 12) && i > 3 && j > 6) t = 4.6; }
+      if (i === 0 && j > 0) t = Math.min(t, j < 5 ? 4 : 3); if (i === w - 1 && j > 0) t = Math.min(t + 0.6, 5.2);
+      T(im, x + i, j, ST, t); }
     for (let j = 0; j < 16; j++) T(im, x + w - 1, j, DP, j < 1 ? 2 : 1);                    // the joint
     x += w; }
   // wheel-bitten arris: chips out of the roll, shaded inside; a scuff along the face where a tyre ran
-  for (const cx of [31, 101]) glyph(im, cx, 2, 'abba|.cc.', { a: LM[1], b: LM[0], c: LM[0] });
-  for (let i = 0; i < 26; i++) T(im, 40 + i, 8 + (i > 12 ? 1 : 0), LM, 0.6);
+  for (const cx of [31, 101]) glyph(im, cx, 2, 'abba|.cc.', { a: ST[4], b: ST[3], c: ST[3] });
+  for (let i = 0; i < 26; i++) T(im, 40 + i, 8 + (i > 12 ? 1 : 0), ST, 3.2);
   crust(im, 0);
   return roll(im, 30, 0);
 }
@@ -153,7 +153,7 @@ function marquetry() {
   // eye between the crossings holding an ebony pip; ebony stringing above and below
   rows(im, 2, 10, BK, 1.4); for (let x = 0; x < S; x++) { T(im, x, 2, HL, 1); T(im, x, 9, HL, 1); }
   for (let x = 0; x < S; x++) for (const ph of [0, 1]) { const a = ((x + ph * 16) / 32) * Math.PI * 2, y = Math.round(5.5 + Math.sin(a) * 2.3), k = Math.floor((x + 8) / 16), over = (k + ph) % 2 === 0, near = Math.abs(((x + 8) % 16) - 8) < 2;
-    if (near && !over) continue; T(im, x, y - 1, CR, Math.cos(a) * (ph ? -1 : 1) > 0 ? 2.4 : 2); T(im, x, y, CR, 1.4); }
+    if (near && !over) continue; T(im, x, y - 1, CR, Math.cos(a) > 0.3 ? 1.6 : 1.2); T(im, x, y, CR, 0.6); }
   for (let ex = 0; ex < S; ex += 16) glyph(im, ex - 1, 5, 'ab|bc', { a: WD[3], b: WD[2], c: BK[0] });
   // the polished face: one sheen row, then the face of the polish
   for (let x = 0; x < S; x++) { T(im, x, 0, WD, 5); T(im, x, 1, WD, 3.6); }

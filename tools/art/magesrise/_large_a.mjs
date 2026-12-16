@@ -203,8 +203,8 @@ const chainedGrimoire = () => mk(80, 104, (img) => { const F = 102, cx = 30;
   for (let y = F - 88; y < F - 3; y++) { img.px(lx, y, BZ[4]); img.px(lx + 1, y, BZ[2]); } for (const y of [F - 60, F - 30]) { hl(img, lx - 1, y, 4, BZ[5]); hl(img, lx - 1, y + 1, 4, BZ[2]); }
   drum(img, lx - 5, F - 3, 12, 3, BZ, 3, { hi: 2 }); drum(img, lx - 2, F - 5, 6, 2, BZ, 3);
   along([[lx, F - 88], [lx - 2, F - 92], [lx - 7, F - 94], [lx - 12, F - 92], [lx - 14, F - 89]], (x, y) => { img.px(Math.round(x), Math.round(y), BZ[4]); img.px(Math.round(x), Math.round(y) + 1, BZ[2]); }, 0.3);
-  const fl = wardLamp(img, lx - 14, F - 88, { w: 9, gh: 8 });
-  return [fl]; });
+  wardLamp(img, lx - 14, F - 88, { w: 9, gh: 8 });                               // cold light: no flame point (the engine's points are warm)
+  });
 
 // ================================================================ 5 the crystal pylon
 const crystalPylon = () => mk(70, 164, (img) => { const F = 162, cx = 34;

@@ -52,7 +52,7 @@ const lampBracket = (img) => { const px = 2, ay = 8, R = 16;
   for (let a = 0; a <= 90; a += 2) { const t = a * Math.PI / 180, x = Math.round(px + 3 + Math.sin(t) * R), y = Math.round(ay + 2 + Math.cos(t) * R); img.px(x, y, IR[2]); img.px(x - 1, y, IR[3]); }
   for (const [x, y] of [[px + 3, ay + 6], [px + 4, ay + 5], [px + 5, ay + 5], [px + 6, ay + 6], [px + 6, ay + 7], [px + 5, ay + 8], [px + 4, ay + 7]]) img.px(x, y, IR[y < ay + 6 ? 4 : 2]);   // a small curl where the brace leaves the strap
   img.px(px + 20, ay + 3, IR[3]); img.px(px + 20, ay + 4, IR[4]); img.px(px + 20, ay + 5, IR[2]);
-  return [wardLamp(img, px + 20, ay + 6, { w: 9, gh: 8 })]; };
+  wardLamp(img, px + 20, ay + 6, { w: 9, gh: 8 }); };                          // cold light: no flame point
 
 // ---- a hung orb lantern: a chain from the vault, a brass crown, a blue glass orb in a cage of three brass meridians, a drop finial; a dim
 // cold flame inside
@@ -64,7 +64,7 @@ const orbLantern = (img) => { const cx = 8, cy = 33, r = 6.5;
   for (const m of [-0.92, -0.4, 0.4, 0.92]) for (let y = Math.ceil(cy - r); y <= Math.floor(cy + r); y++) { const v = (y + 0.5 - cy) / r, x = Math.round(cx - 0.5 + m * r * Math.sqrt(Math.max(0, 1 - v * v)) + 0.5); img.px(x, y, m > 0 ? GD[3] : GD[1]); }
   hl(img, cx - 3, Math.round(cy + r) + 1, 7, GD[2]); img.px(cx + 3, Math.round(cy + r) + 1, GD[3]);
   for (let j = 0; j < 4; j++) { const hw = 2 - j * 0.6; for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) img.px(x, Math.round(cy + r) + 2 + j, GD[x > cx ? 3 : 1]); }
-  return [[cx, cy]]; };
+  };                                                                                  // cold light: no flame point
 
 // ---- a brazier of cold fire on a wall cradle: an iron plate nailed to the wall, an arm and a brace out to a basket of iron bars (two rings,
 // bars between), coal and spent crystal in it, the dim blue tongues over it
@@ -75,8 +75,7 @@ const wallBrazier = (img) => { const px = 2, by = 16;
   for (const dx of [-5, 0, 5]) for (let j = 1; j < 10; j++) img.px(bx + dx, by + j, IR[dx > 0 ? 3 : 2]);
   hl(img, bx - 10, by, 21, IR[4]); hl(img, bx - 10, by + 1, 21, IR[2]); hl(img, bx - 5, by + 10, 11, IR[2]);
   embers(img, bx - 8, by - 1, 17, 4, { seed: 3 });
-  const fl = blueFire(img, bx, by - 3, 12, 16, { seed: 5, tongues: 4 });
-  return [fl]; };
+  blueFire(img, bx, by - 3, 12, 16, { seed: 5, tongues: 4 }); };                  // cold fire: no flame point
 
 export const ITEMS = [
   D('ex_ablaq_column', 'An ablaq column: a plinth and moulded base, a round shaft of drums alternating pale ward-stone and violet-black, a brass annulet at the neck, a cushion capital with a faint glyph, an abacus (128)', 'floor', 27, 129, ablaqColumn),
