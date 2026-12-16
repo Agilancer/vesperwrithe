@@ -17,7 +17,7 @@ const sigilShield = () => mk(28, 38, (img) => {
   const dc = (x, y, b) => { const u = (x + 0.5 - (cx - 11)) / 22; img.px(x, y, ST[cl(b + (u > 0.62 ? 1 : 0) - (u < 0.16 ? 1 : 0), 2, 6)]); };
   const sy = top + 12; for (let y = sy - 9; y <= sy + 9; y++) for (let x = Math.round(cx - 9); x <= Math.round(cx + 9); x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - sy); if (d >= 7 && d <= 8.5) dc(x, y, 4); }
   // the tower: a cone cap over a jutting eave, a slit window, the door dark at its foot
-  ['...45...', '..3455..', '.334556.', '33444556', '.344455.', '.34..55.', '.344455.', '.34..55.', '.34..55.', '.344455.'].forEach((r, j) => { for (let i = 0; i < 8; i++) { if (r[i] === '.') continue; dc(Math.round(cx) - 4 + i, sy - 5 + j, +r[i]); } });
+  ['...45...', '..3455..', '.334556.', '33444556', '.344455.', '.344.55.', '.344455.', '.344455.', '.34..55.', '.34..55.'].forEach((r, j) => { for (let i = 0; i < 8; i++) { if (r[i] === '.') continue; dc(Math.round(cx) - 4 + i, sy - 5 + j, +r[i]); } });
   // the rivets of the rim; the sword-cut to the wood; the paint rubbed off along the foot
   for (const [x, y] of [[4, 12], [12, 11], [21, 12], [4, 21], [22, 21], [8, 30], [18, 30]]) { img.px(x, y, I[4]); }
   for (const [x, y, c] of [[5, 11, WD[4]], [6, 12, WD[3]], [6, 13, WD[4]], [7, 14, WD[3]], [7, 15, WD[2]], [5, 12, OL], [6, 11, WD[3]]]) img.px(x, y, c);
@@ -146,7 +146,7 @@ export const ITEMS = [
   lift(item('sw_sigil_shield', 'A guardsman\'s heater shield of the Rise on its leather guige from a ward-nail: royal-blue paint on limewood in a riveted iron rim, the Rise\'s pale arms (a capped tower in a ward-ring), a sword-cut to the raw wood, paint rubbed off its foot', 'wall', sigilShield), 50),
   lift(item('sw_rune_calendar', 'A slate peg-almanac disc held by four iron cramps: twenty-eight drilled night-holes with a brass nail every seventh, a sunk band with the eight ward-glyphs (tonight\'s faintly alight), a hub carved with the crescent; a brass peg in tonight\'s hole, chained so it is never lost', 'wall', runeCalendar), 50),
   lift(item('sw_crystal_niche', 'A pointed niche in dressed ward-stone with a glyph keystone, a sill on a little corbel; in its dark a knuckle of the Rise\'s rock with violet and blue crystal grown out of it, the niche\'s back lifted a step by the glow', 'wall', crystalNiche), 40),
-  lift(item('sw_mantle_peg', 'A mage\'s charcoal wool mantle hung by its collar loop from a turned oak peg in a bolted block: a brass ward-clasp, folds fanning from the neck, the royal-blue lining turned back down its edge, a hem embroidered with a pale running ward-knot', 'wall', mantlePeg), 8),
+  lift(item('sw_mantle_peg', 'A mage\'s charcoal wool mantle hung by its collar loop from a turned oak peg in a bolted block: a brass ward-clasp, folds fanning from the neck, the royal-blue lining turned back down its edge, a hem embroidered with a row of pale ward-knots', 'wall', mantlePeg), 8),
   lift(item('sw_crystal_breach', 'The Rise\'s crystal breaking out through the foot of a wall: a ragged black hole, three dressed blocks shoved out askew round it, violet and blue prisms thrust out points up and out', 'wall', crystalBreach), 14),
   lift(item('sw_dukes_writ', 'The Duke\'s writ nailed to the wall: parchment on four iron nails, his ochre chain-mark at its head, a great initial and close black-letter lines, a torn curling corner, his ochre seal on a ribbon, rust run from the nails', 'wall', dukesWrit), 52),
 ];

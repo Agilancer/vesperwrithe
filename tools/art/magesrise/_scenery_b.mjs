@@ -117,21 +117,23 @@ const chainedCoffer = () => mk(38, 45, (img) => {
 // ---------------------------------------------------------------- 14 ward-orb on a stand
 const orbStand = () => mk(22, 48, (img) => {
   const cx = 11;
-  // three splayed iron toes, a turned stem with knops, a dull brass cup
-  for (const [x1] of [[2], [20]]) limb(img, cx, 40, x1, 47, 2, 2, IR, 3);
-  strap(img, cx - 1, 41, 2, 7, IR, 3);
-  turned(img, cx, [[17, 1], [18, 1.5], [19, 2.5], [20, 1.2], [26, 1.2], [27, 2.5], [28, 1.2], [36, 1.2], [37, 2.2], [38, 3], [40, 3], [41, 1.5]], IR, 3);
-  turned(img, cx, [[14, 4], [15, 4.5], [16, 3.5], [17, 2]], BZ, 2);
+  // a ward-stone baluster pedestal: a square foot, a base moulding, the turned baluster, a capital slab, a shallow stone cup
+  block(img, 4, 43, 14, 5, PL, 2, { hi: 1, seed: 4 });
+  turned(img, cx, [[40, 3.6], [41, 4.6], [42, 5.4]], PL, 3);
+  turned(img, cx, [[24, 1.9], [25, 2.1], [26, 2.6], [27, 3], [28, 3.4], [30, 3.9], [32, 4.2], [34, 4.2], [36, 3.8], [37, 3.3], [38, 2.8], [39, 2.6]], PL, 3);
+  for (const y of [29, 35]) for (let x = cx - 3; x <= cx + 3; x++) if (img.a(x, y)) img.px(x, y, x > cx + 1 ? PL[3] : PL[2]);     // two cut rings round its belly
+  block(img, 5, 21, 12, 3, PL, 3, { hi: 1, bevel: false });
+  turned(img, cx, [[18, 2.2], [19, 2.6], [20, 3.4]], PL, 3);
   // the orb: dark at its rim, the moon's glint on its upper right; inside, the light it gathers lies on its lower west, and that is where
   // the ward's violet shows (a crescent, a step's lift, never a pupil)
-  const ocx = 11, ocy = 8.5, r = 6.2;
-  for (let y = 0; y < 16; y++) for (let x = 3; x < 20; x++) { const dx = x + 0.5 - ocx, dy = y + 0.5 - ocy, d = Math.hypot(dx, dy); if (d >= r) continue; const u = dx / r, v = dy / r;
+  const ocx = 11, ocy = 9.5, r = 6.2;
+  for (let y = 0; y < 17; y++) for (let x = 3; x < 20; x++) { const dx = x + 0.5 - ocx, dy = y + 0.5 - ocy, d = Math.hypot(dx, dy); if (d >= r) continue; const u = dx / r, v = dy / r;
     let c = IC[2]; if (d > r - 1.2) c = IC[1]; else if (u - v < -0.55 && d > r - 3.2) c = GV[2]; else if (u - v < -0.25 && d > r - 3.6) c = IC[3];
     if (u > 0.15 && v < -0.2 && d > r - 2.6 && d < r - 1.1) c = IC[5];
     img.px(x, y, c); }
-  // four brass claws up round the orb (two at the sides, one before it)
-  for (const [x0, x1] of [[cx - 4, cx - 6], [cx + 3, cx + 5]]) limb(img, x0, 15, x1, 8, 1.6, 1.2, BZ, 2);
-  limb(img, cx, 15, cx, 12, 1.8, 1.4, BZ, 3);
+  // the cup's lip in front of the orb's foot
+  turned(img, cx, [[14, 4.6], [15, 4.9], [16, 4.2], [17, 3]], PL, 3);
+  for (let x = cx - 4; x <= cx + 4; x++) img.px(x, 14, x > cx + 1 ? PL[6] : PL[5]);
 });
 
 // ---------------------------------------------------------------- 15 ward-lamp pillar (unlit)

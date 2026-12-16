@@ -94,28 +94,33 @@ const fallenOrb = () => mk(46, 16, (img) => {
 });
 
 // ------------------------------------------------------------ sx_sunk_bollard
-// a squat ward-bollard from the rim of a ward circle, its footing heaved so it stands sunk and leaning: an octagonal post of ward-stone (west
-// face dark, broad face, lit east face) under a moulded neck and a ball finial; an iron collar riveted round it, a sunk band with two glyphs
-// cut in it, dead now; rubble heaved round its foot
-const sunkBollard = () => mk(28, 24, (img) => {
-  const foot = 23, bx = 8, W = 12, lean = (y) => -Math.round((foot - y) / 8), pt = 11;
-  // the post
-  for (let y = pt; y <= foot; y++) for (let i = 0; i < W; i++) { let t = i < 3 ? 2 : i >= W - 3 ? 4 : 3; if (i === 0) t = 1; if (i === W - 1) t = 5; if (i === 3 || i === W - 3) t -= 1;
-    if (H(i >> 1, y >> 1, 11) > 0.86) t -= 1; img.px(bx + i + lean(y), y, PL[t]); }
-  // the cap moulding over the post, the neck, the ball
-  for (const [y, inset, lit] of [[pt - 2, -1, 5], [pt - 1, -1, 2], [pt - 3, 2, 3], [pt - 4, 3, 2]]) for (let i = inset; i < W - inset; i++) img.px(bx + i + lean(y), y, PL[cl(lit + (i > W - 4 ? 1 : 0) - (i < 1 ? 1 : 0), 0, 7)]);
-  const bcx = bx + W / 2 + lean(pt - 8), bcy = pt - 8.5, br = 4.2;
+// a ward-bollard from the rim of a ward circle, its footing heaved so it leans a pixel in eight and stands sunk to its knees in the heave: a
+// stout battered octagonal post of ward-stone (west face dark, broad face, lit east face) narrowing to a jutting moulded collar, a short neck
+// and a round ball finial lit on its upper east; an iron band riveted round the post, a sunk band with two glyphs cut in it, dead now
+const sunkBollard = () => mk(30, 32, (img) => {
+  const foot = 31, pt = 13, lean = (y) => -Math.round((foot - y) / 8), cx0 = 14.5, hw = (y) => 4.6 + (y - pt) / (foot - pt) * 2.4;
+  const at = (y, i, w) => Math.round(cx0 - w) + i + lean(y);
+  // the post, battered (wider at the foot)
+  for (let y = pt; y <= foot; y++) { const w = hw(y), n = Math.round(2 * w); for (let i = 0; i < n; i++) { const u = i / (n - 1); let t = u < 0.22 ? 2 : u > 0.78 ? 4 : 3; if (i === 0) t = 1; if (i === n - 1) t = 5;
+      if (Math.abs(u - 0.22) < 0.06 || Math.abs(u - 0.78) < 0.06) t -= 1; if (H(i >> 1, y >> 1, 11) > 0.87) t -= 1; img.px(at(y, i, w), y, PL[t]); } }
+  // the collar: a jutting moulding, lit along its top and east, its underside in shadow
+  for (const [y, w, row] of [[pt - 3, 5.5, 0], [pt - 2, 6.5, 1], [pt - 1, 6.5, 2]]) { const n = Math.round(2 * w); for (let i = 0; i < n; i++) { const u = i / (n - 1);
+      img.px(at(y, i, w), y, PL[row === 0 ? (u > 0.7 ? 6 : u < 0.2 ? 4 : 5) : row === 1 ? (u > 0.75 ? 5 : u < 0.2 ? 3 : 4) : 1]); } }
+  for (const [y, w] of [[pt - 4, 2.5], [pt - 5, 2]]) { const n = Math.round(2 * w); for (let i = 0; i < n; i++) img.px(at(y, i, w), y, PL[i === n - 1 ? 4 : i === 0 ? 2 : 3]); }
+  // the ball, round, lit on its upper east, a hard highlight cluster and a dark crescent at its foot
+  const bcx = cx0 + lean(pt - 9), bcy = pt - 9.5, br = 4.4;
   for (let y = Math.floor(bcy - br); y <= Math.ceil(bcy + br); y++) for (let x = Math.floor(bcx - br); x <= Math.ceil(bcx + br); x++) { const u = (x + 0.5 - bcx) / br, v = (y + 0.5 - bcy) / br; if (u * u + v * v > 1) continue;
-    const l = u * 0.6 - v * 0.8 + 0.4 * Math.sqrt(Math.max(0, 1 - u * u - v * v)); img.px(x, y, PL[l > 0.75 ? 6 : l > 0.35 ? 5 : l > -0.1 ? 4 : l > -0.5 ? 3 : 2]); }
-  // the iron collar, riveted
-  for (const y of [pt + 1, pt + 2]) for (let i = 0; i < W; i++) img.px(bx + i + lean(y), y, I[y === pt + 1 ? (i > W - 4 ? 4 : 3) : (i > W - 4 ? 2 : 1)]);
-  for (const i of [1, 6, 10]) img.px(bx + i + lean(pt + 1), pt + 1, I[5]);
+    const nz = Math.sqrt(Math.max(0, 1 - u * u - v * v)), l = u * 0.55 - v * 0.65 + nz * 0.45; img.px(x, y, PL[l > 0.78 ? 6 : l > 0.45 ? 5 : l > 0.1 ? 4 : l > -0.3 ? 3 : 2]); }
+  // the iron band, riveted
+  for (const y of [pt + 2, pt + 3]) { const w = hw(y) + 0.4, n = Math.round(2 * w); for (let i = 0; i < n; i++) img.px(at(y, i, w), y, I[y === pt + 2 ? (i > n - 4 ? 4 : 3) : (i > n - 4 ? 2 : 1)]); }
+  for (const f of [0.1, 0.5, 0.88]) { const w = hw(pt + 2) + 0.4, n = Math.round(2 * w); img.px(at(pt + 2, Math.round(f * (n - 1)), w), pt + 2, I[5]); }
   // the sunk glyph band; its two glyphs, cut dark
-  const gy = pt + 5; for (let y = gy; y < gy + 6; y++) for (let i = 2; i < W - 2; i++) step(img, bx + i + lean(y), y, y === gy ? -2 : -1);
-  for (let i = 2; i < W - 2; i++) step(img, bx + i + lean(gy + 6), gy + 6, 1);
-  glyph(img, 6, bx + 2 + lean(gy + 2), gy + 1, 3, 4, { R: PL, b: 3 }); glyph(img, 2, bx + 7 + lean(gy + 2), gy + 1, 3, 4, { R: PL, b: 3 });
-  // the heave round its foot, drawn over it
-  rubble(img, 1, 26, foot, 4, ST, 2, 13, { peak: 0.55, chips: 5 });
+  const gy = pt + 6; for (let y = gy; y < gy + 6; y++) { const w = hw(y), n = Math.round(2 * w); for (let i = 2; i < n - 2; i++) step(img, at(y, i, w), y, y === gy ? -2 : -1); }
+  { const w = hw(gy + 6), n = Math.round(2 * w); for (let i = 2; i < n - 2; i++) step(img, at(gy + 6, i, w), gy + 6, 1); }
+  glyph(img, 6, at(gy + 2, 2, hw(gy + 2)), gy + 1, 3, 4, { R: PL, b: 3 }); glyph(img, 2, at(gy + 2, 7, hw(gy + 2)), gy + 1, 3, 4, { R: PL, b: 3 });
+  // the heave it is sunk in: a ridge of broken flag and grit piled to its knees, higher on the side it leans from
+  rubble(img, 1, 28, foot, 9, ST, 2, 13, { peak: 0.62, chips: 6 });
+  for (const [x, y, w] of [[18, foot - 9, 5], [6, foot - 5, 4]]) for (let i = 0; i < w; i++) { img.px(x + i, y, ST[i === w - 1 ? 5 : 4]); img.px(x + i, y + 1, ST[3]); img.px(x + i, y + 2, ST[i === w - 1 ? 3 : 2]); }
   return [];
 });
 
@@ -198,7 +203,7 @@ export const ITEMS = [
   front('sx_crystal_shards', 'Ward-crystal broken out of a breach: dark violet and blue splinters lying in the grit with only their tips catching the light, one snapped stub still standing in a lump of its rock', crystalShards),
   front('sx_glyph_tile', 'A broken ward-tile from a ward circle: the larger half canted against rubble with its glyph still faintly alight in its sunk field, the lesser half lying flat at its foot', glyphTile),
   front('sx_fallen_orb', 'A fallen orb-lamp: the frosted orb smashed to its lower half-shell, still in its iron equator band with brass plates, ragged teeth of glass over the band, the last links of its chain trailing, sherds', fallenOrb),
-  front('sx_sunk_bollard', 'A squat octagonal ward-bollard with a ball finial, sunk and leaning in heaved rubble: a riveted iron collar, a sunk band with two glyphs cut in it, dead now', sunkBollard),
+  front('sx_sunk_bollard', 'A stout battered octagonal ward-bollard under a jutting collar and a round ball finial, sunk to its knees in heaved rubble and leaning: a riveted iron band, a sunk band with two glyphs cut in it, dead now', sunkBollard),
   front('sx_pried_inlay', 'The ward circle\'s inlay pried up: a broken flag lifted aslant, the bronze strip peeled out of its groove in a curl with its nails bent, the crowbar dropped across the grit', priedInlay),
   front('sx_slipped_slates', 'Slates slipped from a tower\'s skin: lozenge slates fallen one over another with their nail holes, one snapped, one stood on its point against the pile, the snapped lath they hung on', slippedSlates),
   front('sx_torn_colours', 'The guard\'s colours torn down: the royal-blue banner trodden into a heap with its pale border through the folds and a swallow-tail point thrown out, its staff snapped across it', tornColours),

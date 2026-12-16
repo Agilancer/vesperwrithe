@@ -28,7 +28,7 @@
 //  sx_crystal_shards  Crystal shards            dark violet and blue splinters lying in grit, one snapped stub still standing in its rock
 //  sx_glyph_tile      Broken ward-tile          a hexagonal ward tile broken across, the larger half canted on rubble, its glyph faintly alight
 //  sx_fallen_orb      Fallen orb-lamp           the frosted orb smashed to its lower shell in its iron band, the last links of its chain trailing
-//  sx_sunk_bollard    Sunk ward-bollard         a squat octagonal ward-bollard with a ball finial, sunk and leaning, its glyph band dead
+//  sx_sunk_bollard    Sunk ward-bollard         a battered octagonal ward-bollard, collar and ball finial, sunk to its knees and leaning
 //  sx_pried_inlay     Pried ward inlay          a lifted flag, the bronze inlay strip peeled out of its groove in a curl, the crowbar dropped by it
 //  sx_slipped_slates  Slipped slates            lozenge slates from the tower's skin fallen in a heap, one stood on its point, the snapped lath
 //  sx_torn_colours    Torn colours              the guard's royal-blue colours trodden into a heap, a swallow-tail thrown out, the staff snapped
