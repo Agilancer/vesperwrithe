@@ -1,4 +1,4 @@
-# Builders' guide: an area's art library (145 pieces)
+# Builders' guide: an area's art library (282 pieces)
 
 You are one of several builders. Each builder owns some groups of one area's library and nothing else. You write painters in
 code; the art is baked from code, never hand-edited (`CLAUDE.md`). Read first: `CLAUDE.md`, `docs/ART_BIBLE.md`,
@@ -7,15 +7,21 @@ your area's brief (`docs/briefs/art-<area>.md`), and look at the reference set t
 (`tools/art/armoury/`). Render its sheets to see the quality bar:
 `node tools/art/arealib/sheet.mjs armoury scenery <your scratch dir>` (also `large`, `bgobj`, `plats`, `surfaces`, `parallax`).
 
-## The deliverable per area (the owner's numbers)
+## The deliverable per area (the owner's numbers: 282 pieces in seven groups)
 | group | count | module | each item |
 |---|---|---|---|
-| parallax | 30 | `parallax.mjs` | `{ k, title, paint() -> Img 512 wide, 160..256 tall }` seamless left-right: far/mid scrolling bands (even indoors) |
-| surfaces | 30 | `surfaces.mjs` | `{ k, title, kind: 'wall'\|'floor'\|'ceiling'\|'stair', paint() -> Img 64x64 }` seamless both ways |
-| plats | 30 | `plats.mjs` | `{ k, title, h, chain?, run(n) -> Img(16n, h) }` ledges the hero walks and jumps on (format: `tools/art/plats.mjs` header) |
+| parallax | 36 | `parallax.mjs` | `{ k, title, paint() -> Img 512 wide, 160..256 tall }` seamless left-right: far/mid scrolling bands (even indoors) |
+| surfaces | 36 | `surfaces.mjs` | `{ k, title, kind: 'wall'\|'floor'\|'ceiling'\|'stair', paint() -> Img 64, 128 or 256 square }` seamless both ways (sizes below) |
+| plats | 40 | `plats.mjs` | `{ k, title, h, chain?, run(n) -> Img(16n, h) }` ledges the hero walks and jumps on (format: `tools/art/plats.mjs` header) |
 | bgobj | 30 | `bgobj.mjs` | `{ k, title, paint() -> Img }` alpha, 100..420 wide, up to 360 tall, foot at bottom centre: monumental background objects |
-| scenery | 50 | `scenery.mjs` | `{ k, title, at: 'floor'\|'wall'\|'ceil', layer?, paint() -> Img \| { img, flames: [[x,y]] } }` 8..72 px: hand-scale props |
-| large | **12** (new areas; older: 5) | `large.mjs` | `{ k, title, at, layer?, paint() }` 60..230 px: the area's FIVE showpiece set pieces (the owner asked for 5, not 50): each a centrepiece you would stop and look at, furniture-scale to small structure, the most detailed and best-built things in the library |
+| scenery | 80 | `scenery.mjs` | `{ k, title, at: 'floor'\|'wall'\|'ceil', layer?, paint() -> Img \| { img, flames: [[x,y]] } }` 8..72 px: hand-scale props |
+| large | 12 | `large.mjs` | `{ k, title, at, layer?, paint() }` 60..230 px: the area's showpiece set pieces: each a centrepiece you would stop and look at, furniture-scale to small structure, the most detailed and best-built things in the library |
+| extras | 48 | `extras.mjs` | same item format as scenery: decals, edge and trim pieces, columns, light fixtures |
+
+How each group is split is in "The split within each group" below. `GROUPS` in the area's `index.mjs` holds these counts, and
+`check.mjs` and `bake.mjs` go by it. The first three libraries (Armoury, Keep, Oubliette) were built to an older 145-piece spec
+(30 parallax, 30 surfaces, 30 plats, 30 bgobj, 50 scenery, 5 large, no extras; the Armoury has 50 large) and are brought up to
+these counts in a later pass.
 
 The contract header is in `tools/art/<area>/index.mjs`. A group module exports `ITEMS` (plats: `export default () => kinds` plus
 `export const chain = <ramp>` for its chains). Every `k` is unique within the group and is the file name. A "texture" group
@@ -132,12 +138,12 @@ construction, not just the colour: a different course size, bond, joint, materia
 be things no other area has; shared archetypes (a barrel, a torch bracket) must at least differ in design and character; (5) do not copy or recolour the
 ChatGPT pieces; the ChatGPT area set is only a reference for what NOT to repeat.
 
-## NEW COUNTS for areas built from the Cloister and Undercroft on (the owner asked for more; erring on too many)
+## The split within each group (the owner asked for more; erring on too many)
 parallax **36** (24 opaque, 12 silhouettes) | surfaces **36** (16 walls, 8 floors, 6 ceilings, 6 stairs) | plats **40** (10 chain-hung) | bgobj **30** | scenery **80**
 (40 floor, 20 wall, 10 hung from the vault, 10 low front-layer of at most 40 px) | large **12** showpieces | **extras 48** in `extras.mjs` (same item format as scenery):
 24 decals (cracks, stains, moss, cobweb corners, leaks, scorch, drips; each its own picture, 8 to 48 px), 12 edge and trim pieces (ledge end caps, wall-to-floor corners,
 door and arch frames, a doorway lintel, a skirting), 6 columns and pillars (floor to ceiling heights up to 130, `at: 'floor'`), 6 light fixtures (torch, brazier, lantern, sconce, candelabra holders; a
-torch is a wrapped pitch head on an iron bracket, never a pale cylinder; a candle must stand in a holder). The earlier areas (Armoury, Keep, Oubliette) get these extras in a later pass.
+torch is a wrapped pitch head on an iron bracket, never a pale cylinder; a candle must stand in a holder).
 
 ## Surfaces may be 64, 128 or 256 square (a 256 only for a hero floor with one big medallion) (square, seamless both ways)
-A design that needs more room than 64 px (one large inlay, slabs with individual vein paths, a dado with panels) is painted on a 128 x 128 torus. check.mjs allows 64 to 128 on a side; the sheet tool tiles whatever size it gets. Use 128 only where the design needs it; plain courses stay 64. The painter kit `_surfaces_kit.mjs` of the area may use a size constant (`S`) instead of the literal 64.
+A design that needs more room than 64 px (one large inlay, slabs with individual vein paths, a dado with panels) is painted on a 128 x 128 torus. check.mjs allows 64 to 256 on a side; the sheet tool tiles whatever size it gets. Use 128 only where the design needs it; plain courses stay 64. The painter kit `_surfaces_kit.mjs` of the area may use a size constant (`S`) instead of the literal 64.
