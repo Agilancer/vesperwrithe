@@ -38,7 +38,7 @@ const SALLET = { at: [9, 10], mt: [7, 0], shear: 0.18, pal: { k: VOID, m: MAIL[2
 // in four bands of blood red so the curve reads (its lit band toward the front), Velscour's V in gold across its upper
 // half, brass studs at the rim's corners. Built as a grid (o i I the iron rim from shadow to lit, b c d e the field from
 // shadow to lit, a g G the gold, y the brass) and seen upright, its top tipped at you (fwd) or back, toppling (tip), or
-// lying on its face (flat: its wooden back up, the iron rim's edge under it)
+// lying on its face (flat: edge on, the rim over a band of its red)
 const SW = 16, SHH = 36, VT = 22;
 function shieldRows() {
   const half = (r) => (r === 0 ? 5.6 : r === 1 ? 7.2 : r === SHH - 1 ? 7 : 8);
@@ -65,31 +65,32 @@ function shieldRows() {
   return rows;
 }
 const SH0 = { g: shieldRows(), at: [8, 13] };
-// lying on its face: the curve lifts its ends a pixel; the wooden back lit along its top, the rim's edge, a sliver of red
+// lying on its face: seen edge on, the iron rim's lit edge along its top and the red of its curved face in one clean band
+// under it, down to the floor
 const FLAT = { at: [18, 3], g: [
-  '..wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..',
-  'oWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWo',
-  'oiiIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIiio',
+  '..iIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIi..',
+  '.oeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeo.',
+  'occcccccccccccccccccccccccccccccccco',
   '.obbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbo.'] };
 const SHIELDS = { up: SH0, fwd: shear(SH0, 0.1), back: shear(SH0, -0.1), tip: shear(SH0, 0.6), flat: FLAT };
-const SHPAL = { b: B[1], c: B[2], d: B[3], e: B[4], o: IR[1], i: IR[2], I: IR[4], a: GD[1], g: GD[2], G: GD[3], y: GD[3], w: WD[4], W: WD[2] };
+const SHPAL = { b: B[1], c: B[2], d: B[3], e: B[4], o: IR[1], i: IR[2], I: IR[4], a: GD[1], g: GD[2], G: GD[3], y: GD[3] };
 
-// ---- the short sword of the line: a brass pommel, the grip bound in leather, a plain iron cross, a broad short blade
-// with one lit edge and a fuller down its forte
-const BLADE = 21, GRIPL = 4, WLEN = BLADE + 3;
+// ---- the short sword of the line: a brass pommel, the grip bound in dark leather, a short gilt cross that stands out
+// of the gauntlet, a broad short blade of bright steel with one near-white edge, a fuller down its forte, and a tapered point
+const BLADE = 16, GRIPL = 4, WLEN = BLADE + 4;
 function sword(L, h, u, p) {
   const n = perp(u), dm = p.far ? 1 : 0, S = (i) => PL[clamp(i - dm, 0, 6)];
-  bar(L, add(h, u, 3), u, 0, BLADE, 1.6, (t, s) => {
-    const hw = t < BLADE - 5 ? 1.6 : 1.6 * (BLADE - t) / 5 + 0.3; if (Math.abs(s) > hw) return 0;
-    if (s > hw - 0.8) return S(5);
+  bar(L, add(h, u, 4), u, 0, BLADE, 1.6, (t, s) => {
+    const hw = t < BLADE - 6 ? 1.6 : 1.6 * (BLADE - t) / 6 + 0.15; if (Math.abs(s) > hw) return 0;
+    if (s > hw - 0.8) return S(6);
     if (s < -hw + 0.8) return S(2);
-    if (t < BLADE * 0.55 && Math.abs(s) < 0.4) return S(2);
-    return s > 0 ? S(4) : S(3);
+    if (t < BLADE * 0.5 && Math.abs(s) < 0.4) return S(3);
+    return s > 0 ? S(5) : S(4);
   });
-  bar(L, h, u, -GRIPL, 1.2, 0.8, (t, s) => (Math.abs(t + 2.2) < 0.5 ? LT[1] : LT[s > 0 ? 4 : 3]));
+  bar(L, h, u, -GRIPL, 1.2, 0.8, (t, s) => (Math.abs(t + 2.2) < 0.5 ? LT[0] : LT[s > 0 ? 2 : 1]));
   local(L, add(h, u, -GRIPL - 1.2), u, n, 3, (a, b) => (Math.hypot(a * 1.1, b) < 1.7 ? GD[b > 0.3 ? 4 : b < -0.7 ? 2 : 3] : 0));
-  const up = n[1] < 0 ? 1 : -1, c = add(h, u, 2.4);
-  for (let i = -3; i <= 3; i++) { const q = add(c, n, i), j = i * up; L.px(Math.floor(q[0]), Math.floor(q[1]), IR[j > 1 ? 5 : j > -1 ? 4 : 2]); }
+  const up = n[1] < 0 ? 1 : -1, c = add(h, u, 3.4);
+  for (let i = -2; i <= 2; i++) { const q = add(c, n, i), j = i * up; L.px(Math.floor(q[0]), Math.floor(q[1]), GD[j > 0 ? 4 : j > -1 ? 3 : 2]); }
 }
 
 // ---- hose, greaves and shoes: the thigh in the line's dark hose, a round steel cop over the knee, a greave down the
@@ -132,7 +133,7 @@ function dust(L, T, at, n, w) {
 
 const R = plateRig({
   M, k: K, wide: 1.14, chest: 1.06, armW: 0.98, rim: 4, helm: SALLET, neck: 0.4, mail: MAIL, pauldron: 0.84, farPauldron: 0.8,
-  stand: { hip: [0, 34], lean: 4, curl: 1, anT: [10, 48], w: 98, afT: [10, 33], hf: 'fist', fn: [6, 0, 0], ff: [-7, 0, 0] },
+  stand: { hip: [0, 36], lean: 2, curl: 0, anT: [10, 50], w: 98, afT: [10, 35], hf: 'fist', fn: [6, 0, 0], ff: [-7, 0, 0] },
   wlen: WLEN, leg,
   springs: { sk: ['hip', 0.09, 0.22, 1.3, 0.5] },
   weapon: sword,
@@ -175,10 +176,24 @@ const R = plateRig({
   },
 });
 const SIMG = Object.fromEntries(Object.entries(SHIELDS).map(([k, v]) => [k, R.G(v.g, SHPAL)]));
-// the sallet face down on the floor: the grid turned a clean quarter clockwise, the crown ahead and the sight under
-{ const g = SALLET.g, w = Math.max(...g.map((r) => r.length)), rows = g.map((r) => r.padEnd(w, '.'));
-  const q = Array.from({ length: w }, (_, c) => rows.map((r) => r[c]).reverse().join(''));
-  R.HELMS.down = { g: q, at: [rows.length - 1 - SALLET.at[1], SALLET.at[0]] }; }
+// the sallet face down on the floor, drawn for itself: the crown ahead, the back of the skull up and lit along its top in
+// one long light, the face on the floor with the sight's end showing on the neck side, the tail laid back over the
+// nape along the shoulders, the aventail under it
+{ const W = 15, H = 13, cx = 9.4, cy = 6.0, rx = 5.4, ry = 6.0;
+  const inS = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return false; const a = (x + 0.5 - cx) / rx, b = (y + 0.5 - cy) / ry; return a * a + b * b <= 1 && y <= 11; };
+  const g = Array.from({ length: H }, () => Array(W).fill('.'));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!inS(x, y)) continue;
+    const a = (x + 0.5 - cx) / rx, b = (y + 0.5 - cy) / ry, v = a * 0.5 - b * 0.9;
+    let t = v > 0.6 ? 5 : v > 0.25 ? 4 : v > -0.15 ? 3 : v > -0.55 ? 2 : 1;
+    if (!inS(x, y + 1) || (!inS(x - 1, y) && b > -0.3)) t = Math.min(t, 1);
+    g[y][x] = String(t);
+  }
+  for (let y = 7; y <= 10; y++) if (g[y][6] !== '.') g[y][6] = 'k';
+  const tail = { 1: [[2, '3'], [3, '4'], [4, '4']], 2: [[0, '2'], [1, '3'], [2, '3'], [3, '3'], [4, '3']], 3: [[1, '1'], [2, '1'], [3, '2'], [4, '2']] };
+  for (const [y, cells] of Object.entries(tail)) for (const [x, c] of cells) g[y][x] = c;
+  for (let y = 5; y <= 10; y++) for (let x = 0; x <= 4; x++) if (g[y][x] === '.' && x >= (y > 8 ? 1 : 0)) g[y][x] = (x + y) % 2 ? 'm' : 'n';
+  R.HELMS.down = { g: g.map((r) => r.join('')), at: [1, 7] }; }
 
 const { P, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
@@ -190,8 +205,8 @@ function anims() {
   // shield and the point settling a pixel and lifting
   const idle = { loop: true, frames: [
     f(12, P({})),
-    f(8, P({ hy: -1, afT: [10, 32], anT: [10, 47] })),
-    f(12, P({ hy: -1, afT: [10, 32], anT: [10, 47], w: 100 })),
+    f(8, P({ hy: -1, afT: [10, 34], anT: [10, 49] })),
+    f(12, P({ hy: -1, afT: [10, 34], anT: [10, 49], w: 100 })),
     f(8, P({ w: 100 })),
   ] };
   // walk: the line's march, each foot planted five frames of eight; the shield and the point ride the steps, the skirt
@@ -199,8 +214,8 @@ function anims() {
   const W = { adv: 3.25, x0: 6, n: 8, pl: 5, lift: [3, 4.8, 2.6] }, plant = planter(W);
   const bob = [0, -1, 0, 1, 0, -1, 0, 1], roll = [0.3, 0.4, 0.2, -0.1, -0.3, -0.4, -0.2, 0.1];
   const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(5, P({
-    hip: [0, 34 + bob[i]], lean: 6 + roll[i] * 2, tw: roll[i], fn: plant(i), ff: plant(i + 4),
-    anT: [10 + roll[i], 46 + bob[(i + 7) % 8]], afT: [10 - roll[i], 31 + bob[(i + 7) % 8]],
+    hip: [0, 35 + bob[i]], lean: 5 + roll[i] * 2, tw: roll[i], fn: plant(i), ff: plant(i + 4),
+    anT: [10 + roll[i], 48 + bob[(i + 7) % 8]], afT: [10 - roll[i], 33 + bob[(i + 7) % 8]],
   }), { adv: 3.25 })) };
 
   // the bash: he sets himself (a0), then hunches in behind the shield, drawing it up to his chest with its top tipped
@@ -208,9 +223,9 @@ function anims() {
   // steps in and drives the shield into you with his whole body behind it (a2, held through a3 as it carries on two
   // pixels); the front foot lifts as he draws it back, and he settles behind it again
   const a0 = P({ hip: [-1, 33], lean: 6, curl: 2, anT: [9, 47], w: 100, afT: [9, 34], fn: [6, 0, 0], ff: [-7, 0, 0], ht: 2 });
-  const a1 = P({ hip: [-4, 30], lean: 14, curl: 4, tw: -0.4, anT: [-5, 37], anB: 1, w: 300, wBack: 1, afT: [4, 36], sv: 'back', fn: [6, 3, -10], ff: [-9, 0, 0], ht: 2 });
-  const a2 = P({ hip: [4, 32], lean: 20, curl: 3, tw: 0.6, anT: [-1, 38], anB: 1, w: 296, wBack: 1, afT: [17, 33], sv: 'fwd', fn: [15, 0, 0], ff: [-8, 1.5, 22], ht: -2 });
-  const a3 = P({ hip: [5, 32], lean: 22, curl: 3, tw: 0.6, anT: [0, 38], anB: 1, w: 296, wBack: 1, afT: [19, 33], sv: 'fwd', fn: [15, 0, 0], ff: [-8, 1.8, 26], ht: -2 });
+  const a1 = P({ hip: [-4, 30], lean: 14, curl: 4, tw: -0.4, anT: [-5, 37], anB: 1, w: 300, wBack: 1, afT: [4, 36], sv: 'back', fn: [6, 3, -10], ff: [-7, 0, 0], ht: 2 });
+  const a2 = P({ hip: [4, 32], lean: 20, curl: 3, tw: 0.6, anT: [-1, 38], anB: 1, w: 296, wBack: 1, afT: [17, 33], sv: 'fwd', sd: [4, 0], fn: [15, 0, 0], ff: [-6, 1.5, 22], ht: -2 });
+  const a3 = P({ hip: [5, 32], lean: 22, curl: 3, tw: 0.6, anT: [0, 38], anB: 1, w: 296, wBack: 1, afT: [19, 33], sv: 'fwd', sd: [4, 0], fn: [15, 0, 0], ff: [-6, 1.8, 26], ht: -2 });
   const a4 = P({ hip: [2, 33], lean: 10, curl: 2, tw: 0.2, anT: [8, 46], w: 112, afT: [12, 33], fn: [12, 3, -8], ff: [-7, 0, 0], ht: 0 });
   const a5 = { ...mix(a4, GUARD, 0.65), w: 98, fn: [6, 0, 0], ff: [-7, 0, 0] };
   const attack = { loop: false, frames: [
@@ -222,7 +237,7 @@ function anims() {
 
   // block: the shield grounded before him, its top tipped at you so its face reads; he is down behind it with his
   // shoulder in it, the sight just over the rim, the sword drawn back low for the answer; the feet set wide
-  const block = { loop: true, frames: [f(6, P({ hip: [-2, 27], lean: 16, curl: 4, tw: -0.3, anT: [-5, 31], anB: 1, w: 292, wBack: 1, afT: [12, 25], sv: 'fwd', fn: [8, 0, 0], ff: [-12, 1.5, 18], ht: 4 }))] };
+  const block = { loop: true, frames: [f(6, P({ hip: [-2, 27], lean: 16, curl: 4, tw: -0.3, anT: [-5, 31], anB: 1, w: 292, wBack: 1, afT: [12, 23], sv: 'fwd', fn: [8, 0, 0], ff: [-12, 1.5, 18], ht: 4 }))] };
 
   // hurt: the blow gets past the shield: rocked back on his heels, the head snapped back, the shield knocked out wide
   // with its top tipped back and the sword arm thrown up; then he settles back behind it
@@ -237,12 +252,12 @@ function anims() {
   // it from the hips, his toes the last of him on the floor, and lies on his face across it, one arm flung past it
   const open = { hn: 'open', hf: 'open' };
   const d0 = P({ hip: [-3, 34], lean: -11, curl: -7, anT: [-2, 52], w: 200, wBack: 1, afT: [15, 42], sv: 'back', ht: -14, fn: [7, 3, -18] });
-  const d1 = P({ ...open, wn: null, floorW: [-3, 14, 40], hip: [-2, 32], lean: 4, curl: 4, an: [20, 40], af: [10, 30], shAt: [19, 23, 'tip'], sv: null, ht: 10, fn: [6, 0, 0], ff: [-8, 0, 0] });
-  const lie = { ...open, wn: null, floorW: [-6, 1.5, 268], shAt: [28, 2, 'flat'], shBack: 1, sv: null };
+  const d1 = P({ ...open, wn: null, floorW: [-4, 14, 300], hip: [-2, 32], lean: 4, curl: 4, an: [20, 40], af: [10, 30], shAt: [19, 23, 'tip'], sv: null, ht: 10, fn: [6, 0, 0], ff: [-8, 0, 0] });
+  const lie = { ...open, wn: null, floorW: [-6, 1.5, 268], shAt: [28, 1, 'flat'], shFront: 1, sv: null };
   const d2 = P({ ...lie, hip: [2, 33], lean: 18, curl: 6, an: [14, 8], af: [8, 8], ht: 12, fn: [8, 0, 0], ff: [-6, 1.5, 16], dust: [[[10, 0], 5, 2], [[46, 0], 5, 2]] });
   const d3 = P({ ...lie, hip: [27, 29], lean: 40, curl: 6, an: [4, 8], af: [-2, 8], ht: 10, fn: [6, 2, 30], ff: [-5, 3, 42] });
-  const d4 = P({ ...lie, hip: [32, 18], lean: 68, curl: 3, an: [330, 24], af: [340, 20], helm: 'down', hy: 2, fn: [4, 1.5, 52], ff: [-7, 2.5, 60] });
-  const rest = P({ ...lie, hip: [33, 9], lean: 86, curl: 0, an: [276, 6], af: [100, 10], helm: 'down', fn: [2, 2, -76], ff: [-3, 1.5, -70] });
+  const d4 = P({ ...lie, hip: [33, 14], lean: 80, curl: 3, an: [250, 140], af: [262, 130], helm: 'down', hy: -3, fn: [4, 1.5, 52], ff: [-7, 2.5, 60] });
+  const rest = P({ ...lie, hip: [33, 12], lean: 88, curl: 0, an: [300, 0], pz: 1, af: [100, 10], helm: 'down', fn: [2, 2, -76], ff: [-3, 1.5, -70] });
   const death = { loop: false, frames: [
     f(5, d0), f(6, d1), f(7, d2), f(5, d3), f(3, d4), f(18, rest),
     ...[0.3, 0.55, 0.8].map((d) => f(5, rest, { o: { dissolve: d } })),
