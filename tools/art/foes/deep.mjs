@@ -1,6 +1,8 @@
 // The Drowned (atlas foe_deep): what came up the aqueduct when the sluices failed. All of them walk dry stone.
 import { Pen, E, ENV, HERO, GORE, INK, WHITE, VOID, biped, solveBiped, solveQuad, chain, wing, fr, tween, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
   add, sub, vlerp, len, unit, perp, ray, loc, dir, mid, band, lerp, clamp } from './_elements.mjs';
+import { bakePlatedAs, unplated } from './_plated.mjs';
+import { kind as barnacleknight } from './_barnacleknight.mjs';
 
 const G = E.gill, B = E.belly, FN = E.fin, EYE = E.lure[3], PUP = VOID;
 
@@ -98,8 +100,7 @@ export const KINDS = {
 };
 
 // ------------------------------------------------------------------------------------------------ shared bits
-const WOOD = ENV.wood, BRZ = ENV.bronze, VG = ENV.verdigris, IRON = HERO.iron, ZH = [C0('#161a2a'), C0('#2a3248'), C0('#465470'), C0('#6c7c98'), C0('#9aaac0'), C0('#d0dcea')];
-function C0(h) { return parseInt(h.slice(5, 7) + h.slice(3, 5) + h.slice(1, 3), 16) | 0xff000000; }
+const WOOD = ENV.wood, BRZ = ENV.bronze, VG = ENV.verdigris, IRON = HERO.iron;
 const rad = (d) => (d * Math.PI) / 180;
 // the far hand on the same pole as the near one, gap px back along it
 const pole = (p, gap) => (p.anT && p.wa !== undefined && !p.afT ? { ...p, afT: [p.anT[0] - Math.cos(rad(p.wa)) * gap, p.anT[1] + Math.sin(rad(p.wa)) * gap] } : p);
@@ -390,42 +391,6 @@ const PRIEST = {
 };
 const priBase = { hip: [0, 24], lean: 4, curl: 4, anT: [8, 20], wa: -84, af: [-10, 30], fn: [3, 0, 0], ff: [-3, 0, 0] };
 
-// ------------------------------------------------------------------------------------------------ Barnacle Knight
-// A knight who went down with the sluice gates and came up crusted: a great helm grown over with barnacles, mail gone
-// to rust, kelp for a surcoat, and the anchor of the cistern barge carried on his shoulder. He brings it down over
-// his head onto the stone in front of him, and the floor shakes.
-function anchor(k, h, wa, o = {}) {
-  const u = ray(wa), n = perp(u), ring = add(h, u, -8), crown = add(h, u, 24);
-  k.tube([ring, crown], [4.4, 5], IRON, { i: 2, flat: true, hi: true });
-  k.shaft(add(add(h, u, -5), n, -7), add(add(h, u, -5), n, 7), IRON, { w: 3, i: 2 }); for (const sd of [-1, 1]) k.dot(add(add(h, u, -5), n, 7.5 * sd), IRON[3], 2, 2);
-  k.ball(add(ring, u, -2.5), 3, 3, IRON, { i: 3, cut: (a, b) => a * a + b * b < 0.22 });
-  for (const sd of [-1, 1]) { const a = [add(crown, n, 0), add(add(crown, u, -0.5), n, 7 * sd), add(add(crown, u, -8), n, 12 * sd)]; k.tube(a, [5, 4.2, 3.2], IRON, { i: 2, hi: true }); const f = a[2];
-    k.poly([add(add(f, u, 3), n, 0.5 * sd), add(add(f, u, -5), n, 3.6 * sd), add(add(f, u, -2), n, -2.6 * sd)], IRON, { i: 3 }); }
-  k.ball(add(crown, u, 1.5), 2.6, 2.6, IRON, { i: 3 });
-  for (const t of [0.25, 0.5, 0.78]) k.dot(add(vlerp(ring, crown, t), n, 1), ZOMBIE_RUST[2], 2, 2);
-  for (const sd of [-1, 1]) { const q = add(add(crown, u, -3), n, 9 * sd); k.dot(q, E.barn[3], 2, 2); k.px(add(q, [0.5, -0.5]), E.barn[4]); }
-  return crown;
-}
-const ZOMBIE_RUST = [C0('#2e1612'), C0('#5a2c18'), C0('#8a4a22'), C0('#b86c2c'), C0('#dc9a48')];
-function helm(k, q, deg) { const L = loc(q, deg);
-  k.poly([L(-5, 2), L(-5.4, -6), L(-3, -9), L(3, -9.4), L(6, -7), L(6.4, 2.4), L(-4, 3)], ZH, { i: 3, fn: (x, y, e) => e > 0 ? ZH[4] : e < 0 ? ZH[1] : undefined });
-  k.line(L(1, -3.2), L(6, -3.2), VOID); k.line(L(1, -2.2), L(5.6, -2.2), ZH[1]); for (const x of [3, 5]) k.px(L(x, 0.4), VOID);
-  for (const [x, y] of [[-4, -8], [-1, -9.6], [2, -9.6], [-5, -4], [4.4, -8.2]]) { k.dot(L(x, y), E.barn[3], 2, 2); k.px(L(x + 0.5, y - 0.5), E.barn[4]); k.px(L(x, y + 0.5), E.barn[1]); }
-  k.dot(L(-3, 0), ZOMBIE_RUST[2], 2, 2); kelpStrip(k, L(-5, -5), 9, 2, E.kelp, 1.8);
-}
-const KNIGHT = {
-  d: { T: 19, UA: 10, FA: 9.5, TH: 13, SH: 13, ANK: 3, NK: 1.5, shD: 3, shN: -0.5, shF: 2.5 },
-  tw: [13, 12, 15.5], aw: [6, 5, 4.4], lw: [7, 5.8, 4.8],
-  R: { body: ZH, arm: ZH, leg: ZH, skin: ZH, hand: ZH, foot: ZH }, sep: ZH[0],
-  torsoFn: (s, u, t, x, y) => ((x * 7 + y * 3) % 11 === 0 ? ZOMBIE_RUST[2] : (y % 4 === 0 && s < 0.2 ? ZH[1] : undefined)),
-  lower: (k, g, p) => { const a = g.at(1, 0), sw = p.sw || 0; k.poly([g.at(2.5, -6.4), g.at(2.5, 6.6), [a[0] + 6, a[1] + 10], [a[0] - 6 - sw, a[1] + 11]], E.kelp, { i: 2 }); for (let j = 0; j < 4; j++) kelpStrip(k, [a[0] - 5 + j * 3.4 - sw, a[1] + 10], 3 + (j % 2) * 2, sw * 0.4, E.kelp, 1.8); },
-  mid: (k, g, p) => { for (const [u, v] of [[16, -4], [17.5, 2], [12, -5.4]]) { const q = g.at(u, v); k.dot(q, E.barn[3], 2, 2); k.px(add(q, [0.5, -0.5]), E.barn[4]); } },
-  head: (k, g, p) => helm(k, g.head, (p.ha || 0) + (p.lean || 0) * 0.3),
-  foot: (k, a, pitch, far) => { const u = ray(pitch), n = perp(u); k.poly([add(a, u, -3), add(add(a, u, -3), n, -2), add(add(a, u, 4), n, -1), add(add(a, u, 6), n, 1.8), add(add(a, u, -3), n, 1.8)], ZH, { i: far ? 1 : 2 }); },
-  weaponBack: (k, g, p) => { if (p.drop !== undefined) { anchor(k, [p.drop, -2], 178); return; } const c = anchor(k, g.armN.hand, p.wa ?? 200); k.mark('fire', c); if (p.smear) k.smear(p.smear, [1, 4, 6]); },
-};
-const kniBase = { hip: [0, 27], lean: 3, curl: 2, anT: [11, 30], wa: 78, fn: [5, 0, 0], ff: [-5, 0, 0] };
-
 Object.assign(KINDS, {
   merrow: {
     name: 'Merrow Spearman', cell: [128, 96, 56, 84], base: merBase, draw: MERROW_DRAW,
@@ -637,38 +602,9 @@ Object.assign(KINDS, {
       for (let j = 0; j < 5; j++) k.ball([(j - 2) * 3.4, -H - 1 + Math.abs(j - 2) * 1.2], 3, 2.4, W, { i: 3, hi: true }); for (const sd of [-1, 1]) { k.dot([sd * 9, -3 - f], W[3], 2, 2); k.dot([sd * 11, -H * 0.8], W[4], 2, 2); k.dot([sd * 8, -H - 4], W[3], 2, 2); }
     } } },
   },
-  barnacleknight: {
-    name: 'Barnacle Knight', cell: [144, 112, 64, 98], base: kniBase, draw: (k, p) => biped(k, KNIGHT, pole(p, 7)),
-    anims() {
-      const b = kniBase, H = b.hip[1];
-      return {
-        idle: { loop: true, frames: [fr(16, {}), fr(16, { hip: [0, H - 0.6], anT: [11, 29.4], sw: 1 }), fr(16, { hip: [0, H - 0.8], anT: [11, 29.2], ha: 3, sw: 1 }), fr(16, { hip: [0, H - 0.3] })] },
-        move: walkBiped(b, { stride: 9, lift: 2.5, bob: 1.4, swing: 0, n: 8, dur: 8, extra: (t) => ({ anT: [11, 30 - Math.abs(Math.cos(t * 6.28)) * 1.4], wa: 76 + 4 * Math.sin(t * 6.28), sw: 2 * Math.sin(t * 6.28), ha: 2 * Math.sin(t * 12.56) }) }),
-        attack: { hit: [5, 6], box: [6, -50, 44, 50], slam: 6, frames: [
-          fr(8, { anT: [8, 44], wa: 200, lean: -2, ha: -4 }),
-          fr(10, { hip: [-2, H + 0.5], anT: [0, 58], wa: 150, lean: -10, curl: -6, ha: -8, fn: [5, 0, 0], ff: [-7, 0, 0] }),
-          fr(8, { hip: [-3, H + 0.6], anT: [-2, 59], wa: 140, lean: -14, curl: -8, ha: -10, fn: [5, 0, 0], ff: [-8, 0, 0] }),
-          fr(4, { hip: [-3, H + 0.6], anT: [-2.5, 59], wa: 138, lean: -15, curl: -8, ha: -10, hx: -0.5, fn: [5, 0, 0], ff: [-8, 0, 0] }),
-          fr(3, { hip: [1, H - 1], anT: [10, 52], wa: -40, lean: 8, curl: 4, ha: 0, fn: [9, 0, 0], ff: [-6, 0, 10], smear: [[-14, -72], [6, -82], [26, -64]] }),
-          fr(3, { hip: [4, H - 5], anT: [17, 24], wa: 64, lean: 30, curl: 10, ha: 8, fn: [12, 0, 0], ff: [-6, 0, 20], smear: [[18, -78], [34, -48], [30, -4]] }),
-          fr(14, { hip: [4, H - 6], anT: [17, 22], wa: 70, lean: 32, curl: 12, ha: 10, fn: [12, 0, 0], ff: [-6, 0, 22] }),
-          fr(10, { hip: [2, H - 3], anT: [12, 28], wa: 40, lean: 18, ha: 4, fn: [10, 0, 0], ff: [-5, 0, 0] }),
-          fr(10, { hip: [1, H - 1], anT: [11, 32], wa: 100, lean: 6 }),
-          fr(6, {}),
-        ] },
-        hurt: { frames: [fr(3, { lean: -4, ha: -8, hip: [-1, H] }), fr(6, { lean: -2, ha: -4 })] },
-        death: { frames: [
-          fr(5, { lean: -8, curl: -4, ha: -12, anT: [6, 34], wa: 110 }),
-          fr(8, { hip: [0, H - 8], lean: 10, curl: 10, ha: 10, an: [20, 20], af: [10, 20], anT: null, drop: 16, fn: [4, 0, 0], ff: [-6, 0, 0] }),
-          fr(8, { hip: [-1, 13], lean: 20, curl: 12, ha: 14, an: [20, 20], af: [14, 20], anT: null, drop: 16, fn: [-8, 0, 0], ff: [-11, 0, 0] }),
-          fr(4, { hip: [2, 9], lean: 56, curl: 14, ha: 20, an: [60, 10], af: [50, 10], anT: null, drop: 16, fn: [-13, 0, 0], ff: [-15, 0, 0] }),
-          fr(5, { hip: [5, 7.5], lean: 86, curl: 2, ha: 24, anT: [30, 1], afT: [28, 1], drop: 16, fn: [-17, 0.5, 0], ff: [-19, 0.5, 0] }),
-          fr(36, { hip: [5, 7], lean: 88, curl: 2, ha: 26, anT: [30, 1], afT: [28, 1], drop: 16, fn: [-17, 0.5, 0], ff: [-19, 0.5, 0] }),
-          ...fade(fr(6, { hip: [5, 7], lean: 88, curl: 2, ha: 26, anT: [30, 1], afT: [28, 1], drop: 16, fn: [-17, 0.5, 0], ff: [-19, 0.5, 0] })),
-        ] },
-      };
-    },
-  },
 });
 
-export function bake() { const { atlas, meta } = bakeFamily(KINDS); return { atlas, meta }; }
+// kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
+export const PLATE = {};
+PLATE.barnacleknight = barnacleknight();
+export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('dp', PLATE, atlas, meta); return { atlas, meta }; }

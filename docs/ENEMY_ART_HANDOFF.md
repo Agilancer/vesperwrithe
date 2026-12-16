@@ -527,3 +527,209 @@ node tools/check_enemy_art.mjs a4b183d9 javelineer knightcaptain blackknight
 
 The check covers 20 clips, 120 timeline entries and 774 unchanged frame keys. Next set: the Skull Knight, the Chain
 Duke's Champion and the Iron Ward Standard-bearer, the rest of the plate lords.
+
+## The plate lords · set 6 · Skull Knight, Chain Duke's Champion, Iron Ward Standard-bearer · 16 December 2026
+
+`_skullknight.mjs`, `_chainchampion.mjs`, `_standardbearer.mjs`, through `PLATE` in `lords.mjs`. The adapter that bakes
+plate-rig kinds into a Phobos family is shared (`_plated.mjs`: `unplated(DEFS, PLATE)` and `bakePlated(prefix, PLATE,
+atlas, meta)`); the city's dead use it too. The plate rig takes a kind's own limbs and torso outline (`cfg.arm`, `leg`,
+`hand`, `prof`) for a fighter who is not in plate.
+
+- Skull Knight: the Ossuary Guard, a living death-cult knight in bone-white plate warmed to ivory, a great helm with
+  one slit broken by a nasal bar, a black kite shield with the Guard's skull, an arming sword held on the shoulder by
+  its hilt. He falls back like a felled tree, the shield stuck point-down like a headstone, and lies as a tomb effigy.
+- Chain Duke's Champion: the pit fighter, bare-armed in a sleeveless mail shirt over a gut, the ochre sash, a kettle
+  helm over a beard, an iron ball on a chain of rings and bars that keeps its length (the painter clamps it). He
+  whirls it overhead (four frames of tell) and slams it into the floor on the held frame. He falls on his face with
+  his head on his outstretched arm, the ball past his hand.
+- Standard-bearer: grey plate edged in gilt, a sallet with a bevor, a spear-standard with a gold flag laced along the
+  pole. He thrusts it couched, and rallies by driving the butt into the floor. To die he stays on his feet clinging to
+  the pole as it tips, and goes over backward with the colours.
+
+What the reviews taught, beyond set 5:
+
+- A white pointed helm with two eye holes reads as a hood with a real-world meaning. Give it one horizontal sight with
+  a nasal bar, a band at sight level and a blunted point, and warm the white.
+- The impact frame holds the weapon on the floor; a ball that lands a frame late never lands.
+- Measure a chain from the fist the arm actually reaches, not from the target it was asked for.
+- A prone figure needs a side-on head, an arm with planes and a hand, and its weapon clear of the head.
+- Bright plate is darker in its body than at its edges; keep the hero the brightest thing on screen.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on all three and the animation critic approved the
+Skull Knight and asked for revisions on the other two; round 2 both approved all three. Changed after the last review
+and not re-reviewed: the Champion's recovery frame lifts its feet (front 3 px, rear 2 px) so it steps, and the
+Standard-bearer's rally tell puts his toes on the floor.
+
+Known open items: the Skull Knight is brighter than the hero (mean about 103 against 62), his hilt is small at 1x, and
+his raised arm crosses the face on the 2-tick attack f2; the Champion's hanging ball sits over his near shin in idle
+and walk, and his gut is only just visible; the Standard-bearer's fallen flag lies flat as a gold strip rather than
+draping, his upturned helm reads round, and his rally fist only reaches the crown (the rig's limit). Live review was a
+short fight with the three, desktop and phone size; the roster reports lords 7 moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 465335c5 skullknight chainchampion standardbearer
+```
+
+The check covers 17 clips, 100 timeline entries and 142 unchanged frame keys. Next set: the Duellist Duke and the Lich
+(the last lords) and the Charnel Knight (the first of the city's dead on the plate rig).
+
+## The last lords and the first of the city's dead · set 7 · Duellist Duke, Lich, Charnel Knight · 16 December 2026
+
+`_duellistduke.mjs` and `_lich.mjs` finish the lords: every lord is now on the plate rig and `lords.mjs` holds only the
+`PLATE` list and the lich's skull bolt. `_charnelknight.mjs` is the first of the city's dead on the rig (`PLATE` in
+`citydead.mjs`, through `_plated.mjs`); the city's dead pack 1536 wide like the lords and the knights. The elements'
+families (frost, deep, demons) take plate-rig kinds too: `bakePlatedAs` copies a clip's own `meta: { ... }` (their
+`hit` list, single `box`, `at` points) as it stands.
+
+- Duellist Duke: a lean, vain nobleman in a slashed violet-and-gold doublet, a coronet, a ruff, a short black cloak
+  lined violet, rapier and main-gauche. He keeps an en garde guard, lunges with the off arm flung back, catches a
+  blade on the main-gauche with a spark and ripostes three ticks later. To die he puts a hand to his breast, lets the
+  blades fall, sits and lies back; the coronet rolls off.
+- Lich: a crowned skull over a black fan of collar edged in gilt, a rotted green robe with a gold stole and a ragged
+  red hem, a bone staff with a talon-held orb, floating over a dithered pool of grave-light, the hem riding the bob a
+  beat late. He kindles a skull of light at his hip and throws it from his fingers; to summon he drives the staff into
+  the floor. To die the light fails, he drops out of the air, the robe empties and sinks, the skull falls out of the
+  collar and the crown flies.
+- Charnel Knight: a dead knight in rusted, earth-caked plate, a barbute whose T shows the skull's teeth and one green
+  light, ribs bare through a tear at the chest, grave-green rags, a notched sword carried low. He claws up out of the
+  earth (a gauntlet, a bone hand, the helm, the shoulders, levering up on the sword) and shambles with a dragged foot.
+  To die the harness drops, the helm falls off with the skull inside and the light goes out, and he sits in a heap.
+
+What the reviews taught, beyond set 6:
+
+- A walk whose swinging foot never leaves the floor row skates, however its planted foot holds. Lift the swing foot
+  clear (4–5 px) and land the heel only where that foot plants.
+- A float reads when the hem rides the bob; a pinned hem under a bobbing body is a cut-out sliding along.
+- A dome under a helm in the helm's own ramp reads as a second head; flatten shoulders into lames and open a gorget gap.
+- A dark figure's legs need a lit plane down the near leg and a lit lining edge on the cloak, or they sink into the
+  wainscot.
+- A point rising behind the skull (a collar, a fin) reads as an ear; keep it rounded and below the crown band.
+- Rust stays off the openings of a helm.
+- Give the blade its length rather than stretching the lunge past the body box.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on all three and the animation critic approved the
+Charnel Knight and asked for revisions on the Duke and the Lich; round 2 both approved all three. Changed after the
+last review and not re-reviewed: the rust patch under the Charnel Knight's eye slot is bare iron.
+
+Known open items: the Duke's knees-up legs make a tall dark tent on death f4–f5, and his dying rapier's tip hangs
+6–7 px off the floor on death f1 (the rig's angle steps); the Charnel Knight's f3 smear is a little boxy at the tip,
+two lone rust pixels and one lone earth pixel remain, and the polish pass warms his lightest rust; the Lich's collar
+reads partly as a cowl, and a lone green pixel sits on it on death f2. Live review was a short fight with the three
+(the Charnel Knight spawned out of the earth), desktop and phone size; the roster reports lords 7 and city's dead 8
+moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs d9a9f130 duellistduke charnelknight lich
+```
+
+The check covers 19 clips, 102 timeline entries and 398 unchanged frame keys. Next set: the Glacier Knight, the
+Barnacle Knight and the Hell Knight, through `bakePlatedAs` in their own families.
+
+## The elements' knights · set 8 · Glacier Knight, Barnacle Knight, Hell Knight · 16 December 2026
+
+`_glacialknight.mjs`, `_barnacleknight.mjs` and `_hellknight.mjs` are the first plate-rig kinds in the elements'
+families (frost, deep, demons), through `bakePlatedAs`: each clip gives that family's own form (`hit` as a list of
+frames, one `box`, `at` points) in its `meta`. A plated kind that still throws the family's own missile keeps a
+shots-only stub in its place (`unplated`), so the Hell Knight's wave of fire bakes pixel for pixel as it did. A kind's
+finishing-pass setting rides on its own `extra` (`meta.kinds[id]._polish`), which `bakePlatedAs` now keeps. The review
+sheets (`tools/foe_sheets.mjs`) read the elements' clip form and a `move` clip for the walk, and name the Phobos form's
+events.
+
+- Glacier Knight: plate glazed in pale ice a step short of white, a frozen surcoat hung with icicles, a square great
+  helm with rime on the crown, a breath ridge and one sight, a violet crystal boss inside the cheek; a kite shield of
+  dark clear ice and a rimed lance with a crystal head. He gathers behind the shield to brace, thrusts with one streak
+  laid off the shaft, and charges in a skater's lunge kicking up snow. To die he freezes white, the ice bursts off,
+  the shield breaks in three and the bare plate topples like a statue, the helm flying ahead to lie on its side.
+- Barnacle Knight: a drowned knight in blue-grey iron, verdigris and slime only in the hollows and the lower legs,
+  barnacle cones with dark mouths clustered toward the back, weed at the nape, belt and skirt, one yellow-green
+  fish-eye in a bucket helm's slit. He hauls his anchor across, heaves it overhead and brings it down crown first, a
+  smear swept round his shoulder. To die the water pours straight down out of the visor, the gorget and the elbows
+  and he sinks into his pool, the helm last.
+- Hell Knight: black plate read by its cool lit edges and ink seams, coals glowing in the gorget, elbows, waist and
+  knees, a furnace helm with three slits and a ribbed ram's horn curling low, a greatsword with a red-hot edge. The
+  sword goes up behind the helm and comes over in one ember smear to bite the floor where his wave of fire runs on.
+  He does not give ground when hurt. To die the coals gutter, the plate sinks into a heap of cooling ash under a
+  wavering wisp of smoke and the helm tumbles off in front.
+
+What the reviews taught, beyond set 7:
+
+- Black plate reads by its edges, not by its glow: a 1–2 px cool lit edge on every upper-front plane, an ink gorget
+  gap and an ink seam round the arm. Put the heat in the joints so it parts the pieces too.
+- Paint a fouled knight's metal first; the sea, the slime and the weed go in the hollows. A figure that is all green
+  on its lit planes is a fish-man.
+- A crystal or a fin standing off the back of a helm at sight height is an ear. Keep it inside the outline.
+- A heavy weapon that falls 70 px between two frames needs a smear swept about the shoulder through both positions;
+  a fan about the fists shades only the corner ahead of them.
+- The finishing pass lifts a kind's lightest tone a step. A kind painted short of white, or meant dark, opts out.
+- Water out of a visor falls; an arc reads as vomiting.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on all three (the Glacier's fin read as an ear, the
+Barnacle as a fish-man, the Hell Knight's plate as one dark mass) and the animation critic approved the Glacier and
+the Hell Knight and asked for a revision on the Barnacle (a hit-frame smear that did not read, a 180° flip into the
+tell); round 2 both approved all three.
+
+Known open items, the critics' optional polish: the Glacier Knight is still a little brighter than the hero (ice; the
+greaves and shield face could go a step down) and pops from charge to idle (no frame for it in the contract); the
+Barnacle Knight's anchor ring and stock sit at chin and chest height in the plate's own grey, a tangle at 1x (lower
+it 3–4 px, a step darker), and the cones at the front of his crown can read as two spikes; the Hell Knight's horn is
+a closed round coil that can read as an earmuff at 1x (open the tip forward and down, notch the ridge), his upper body
+is busy with stacked plate lines, and the near arm hides the waist coal at idle. Live review was each spawned next to
+the hero on desktop and phone size; the roster reports frost 11, deep 12 and demons 10 moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 632ef966 glacialknight barnacleknight hellknight
+```
+
+The check covers 17 clips, 92 timeline entries and 1131 unchanged frame keys. Next set: the Hollow Harness (the
+spectres' Pack takes plate-rig kinds through `bakePlatedAs` too), the Iron Ward Halberdier and the Iron Ward Swordsman.
+
+## The empty harness and the Iron Ward · set 9 · Hollow Harness, Iron Ward Halberdier, Iron Ward Swordsman · 16 December 2026
+
+`_hollowplate.mjs` is the first plate-rig kind in the spectres' Pack (`_dead.mjs`): `spectres.mjs` has `PLATE` and bakes
+it in its place in the kind order through `bakePlatedAs`, its clips in the Pack's own form (`fire`, `at`, `blink`,
+`adv`). A stub keeps the count of frame names the old painter took (`plated: 28`), so every later spectre keeps its
+frame names; drop it when the rest of the family moves to the rig. His thrown sword (`_fx.sword`) is repainted as his
+own blade at eight headings. `_ironhalberd.mjs` and `_ironsword.mjs` are the first soldiers on the rig (`PLATE` in
+`soldiery.mjs`, through `bakePlated`); the soldiery now packs 1536 wide. `tools/check_enemy_art.mjs` takes
+`<kind>.<clip>` for one clip whose pictures change while its timing and meta may not (`_fx.sword`).
+
+- Hollow Harness: an empty suit of dark marble-grey steel, a step down its ramp. An egg-shaped armet with a lit ridge
+  and a beaked visor floats two rows over an open gorget, broad pauldrons over a short cuirass, three rows of nothing
+  at the waist, faint teal light only in the slit. The pieces hang apart and settle a step behind each foot. He draws
+  the blade behind the armet, hurls it end over end, waits empty-handed and catches it point up before his face. To
+  die the harness bursts and falls as separate pieces, the armet coming to rest on its back.
+- Iron Ward Halberdier: a drilled foot soldier of General Varkoth's Ward in grey plate with gilt, a sallet with a
+  swept tail, bevor and gilt comb, the Ward's chevron, tassets over hose and a lit knee, tall brown boots, a Swiss
+  halberd carried slanted across. Cocked over the shoulder, over the top, level through the chest and down to the
+  knee. To die he reels, the halberd slips and topples across his shins, he sits hard and lies back.
+- Iron Ward Swordsman: the same company and ramp, a comb morion over a face with a chin strap, a kite shield with the
+  gilt V, an arming sword. The tell lays the sword behind his head with the shield thrust out; the cut goes over the
+  rim and down. He blocks with the shield to the brim. To die he flings the arm up, drops the sword, kneels on the
+  shield's point and pitches face-down onto it as the morion rolls ahead.
+
+What the reviews taught, beyond set 8:
+
+- A round helm as wide as the cuirass is a bobble-head; an empty harness needs its helm smaller than the shoulders,
+  taller than wide, with a ridge and a visor that projects. On the floor it must read as a shell, not a head.
+- Two men of one company share one ramp and one set of body lines: hip, shoulder and knee at the same rows. A 16-row
+  helm over a 4-row stretch of hose reads as a dwarf.
+- A projectile the hero must dodge needs a near-white edge at every heading.
+- Two men of one company dying side by side must not die alike: vary the beat, not only the props.
+- A death's first frame must not repeat the tell's silhouette.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on the Harness (the round head) and the Halberdier
+(the dwarf proportions) and approved the Swordsman with should-fixes (too bright, the Halberdier's death); the
+animation critic approved all three with should-fixes (a sliding throw, a death that copied the tell). Round 2 both
+approved all three.
+
+Known open items: a 1 px seam between the Harness's pauldron and cuirass would part the top into two plates; the
+Swordsman's dropped sword lands about 18 px behind his hand in six ticks, as if flung; the Halberdier's last blow
+stops at the knee because his box allows no lower. Live review was each spawned next to the hero in the Barracks on
+desktop and phone size; the roster reports spectres 11 and soldiery 13 moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 62a51d55 hollowplate _fx.sword ironhalberd ironsword
+```
+
+The check covers 19 clips, 101 timeline entries and 642 unchanged frame keys. Next set: the Blood-red Spearman, the
+Wall Archer and the Blood-red Shield-bearer, the first soldiers he meets in the Barbican.

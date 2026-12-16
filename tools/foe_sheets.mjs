@@ -45,6 +45,12 @@ function kindOf(atlases, kind, old) {
   for (const [an, m] of Object.entries(at.kinds[kind])) {
     if (!Array.isArray(m.frames)) continue;
     clips[an] = { ...m, fr: m.frames.map((k) => { const f = at.frames[k]; return { img: sh.crop(f.x, f.y, f.w, f.h), ox: f.ox, oy: f.oy, key: k }; }), dur: Array.isArray(m.dur) ? m.dur : m.frames.map(() => m.dur) };
+    // the elements' form (frost, deep, demons): `hit` a frame or a list of them with one `box`, `at` their points
+    if (typeof m.hit === 'number' || Array.isArray(m.hit)) {
+      const hs = [].concat(m.hit), ats = m.at && (Array.isArray(m.at[0]) ? m.at : [m.at]);
+      clips[an].hit = Object.fromEntries(hs.map((i) => [i, m.box])); delete clips[an].at;
+      if (ats) clips[an].pt = Object.fromEntries(hs.map((i, j) => [i, ats[Math.min(j, ats.length - 1)]]));
+    }
   }
   return { atlas: name, clips };
 }
@@ -71,7 +77,9 @@ function keysOf(c) {
   let w = -1; for (let i = 0; i < first; i++) if (w < 0 || c.dur[i] >= c.dur[w]) w = i;
   return w >= 0 ? [w, first] : [first];
 }
-const striking = (c) => !!(c.hit || (c.ev && Object.values(c.ev).some((e) => !/^(clang|heap|land|step|draw)$/.test(e))));
+// an event is a name (the garrison's) or an object of flags (the Phobos form: { tell: 1 })
+const evName = (e) => (typeof e === 'object' ? Object.keys(e).join(' ') : e);
+const striking = (c) => !!(c.hit || (c.ev && Object.values(c.ev).some((e) => !/^(clang|heap|land|step|draw)$/.test(evName(e)))));
 
 for (const kind of kinds) {
   const now = kindOf(NOW, kind, false), old = kindOf(OLD, kind, true), st = statOf(kind);
@@ -89,8 +97,8 @@ for (const kind of kinds) {
   }
   // ---- 2. over the rooms
   {
-    const C2 = now.clips, list = [['IDLE', C2.idle.fr[0]], ...(C2.walk ? [['WALK', C2.walk.fr[Math.min(2, C2.walk.fr.length - 1)]]] : [])];
-    for (const [an, c] of Object.entries(C2)) { if (/^(idle|walk|hurt|death)$/.test(an)) continue; for (const i of keysOf(c)) list.push([`${an} ${i}`, c.fr[i]]); }
+    const C2 = now.clips, WK = C2.walk || C2.move, list = [['IDLE', C2.idle.fr[0]], ...(WK ? [['WALK', WK.fr[Math.min(2, WK.fr.length - 1)]]] : [])];
+    for (const [an, c] of Object.entries(C2)) { if (/^(idle|walk|move|hurt|death)$/.test(an)) continue; for (const i of keysOf(c)) list.push([`${an} ${i}`, c.fr[i]]); }
     if (C2.hurt) list.push(['HURT', C2.hurt.fr[0]]);
     const step = Math.max(...list.map(([, s]) => s.img.w)) + 6, W = 60 + list.length * step + 10, up = Math.max(110, ...list.map(([, s]) => s.oy)) + 8, Hh = up + 20;
     const img = new Img(W, Hh * 2);
@@ -110,7 +118,7 @@ for (const kind of kinds) {
     const img = new Img(W, H); img.rect(0, 0, W, H, C('#2b2840')); let y = 0;
     const marks = [];
     for (const l of lay) { const fy = y + l.up + 2; img.hline(0, W - 1, fy, C('#4a4466')); label(img, 2, y + 1, l.t, TXT);
-      l.c.fr.forEach((f, i) => { const ox = 4 + i * l.cw + l.lw; put(img, f, ox, fy); marks.push({ ox, fy, hit: l.c.hit && l.c.hit[i], pt: l.c.pt && l.c.pt[i], ev: l.c.ev && l.c.ev[i] }); label(img, 4 + i * l.cw, fy + 4, `${i}:${l.c.dur[i]}${l.c.hit && l.c.hit[i] ? ' H' : ''}${l.c.ev && l.c.ev[i] ? ' ' + l.c.ev[i] : ''}`, DIM); });
+      l.c.fr.forEach((f, i) => { const ox = 4 + i * l.cw + l.lw; put(img, f, ox, fy); marks.push({ ox, fy, hit: l.c.hit && l.c.hit[i], pt: l.c.pt && l.c.pt[i], ev: l.c.ev && l.c.ev[i] }); label(img, 4 + i * l.cw, fy + 4, `${i}:${l.c.dur[i]}${l.c.hit && l.c.hit[i] ? ' H' : ''}${l.c.ev && l.c.ev[i] ? ' ' + evName(l.c.ev[i]) : ''}`, DIM); });
       y += l.h; }
     const big = img.scale(S);
     for (const m of marks) {
@@ -134,7 +142,7 @@ for (const kind of kinds) {
       for (let r = 0; r < Math.ceil(l.c.fr.length / n); r++) {
         const fy = y + l.up + 2; if (r === 0) label(img, 2, y + 1, l.t + (l.c.adv ? ' ADV ' + l.c.adv.join(' ') : l.c.speed ? ' SPEED ' + +l.c.speed.toFixed(3) : ''), TXT);
         for (let x = 0; x < W; x++) img.px(x, fy, x % 8 === 0 ? C('#8a7fae') : x % 2 === 0 ? C('#4a4466') : 0);
-        for (let i = r * n; i < Math.min(l.c.fr.length, (r + 1) * n); i++) { const x0 = 4 + (i - r * n) * l.cw, ox = x0 + l.lw + Math.round(l.at[i]); img.vline(x0 + l.lw, fy + 1, fy + 3, GOLD); put(img, l.c.fr[i], ox, fy); label(img, x0, fy + 6, `${i}:${l.c.dur[i]}${l.c.hit && l.c.hit[i] ? ' H' : ''}${l.c.ev && l.c.ev[i] ? ' ' + l.c.ev[i] : ''}`, DIM); }
+        for (let i = r * n; i < Math.min(l.c.fr.length, (r + 1) * n); i++) { const x0 = 4 + (i - r * n) * l.cw, ox = x0 + l.lw + Math.round(l.at[i]); img.vline(x0 + l.lw, fy + 1, fy + 3, GOLD); put(img, l.c.fr[i], ox, fy); label(img, x0, fy + 6, `${i}:${l.c.dur[i]}${l.c.hit && l.c.hit[i] ? ' H' : ''}${l.c.ev && l.c.ev[i] ? ' ' + evName(l.c.ev[i]) : ''}`, DIM); }
         y += l.h;
       }
     }
