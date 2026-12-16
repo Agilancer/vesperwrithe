@@ -157,18 +157,7 @@ export const coachHouse = () => mk(390, 300, (T) => { const yb = 299, x0 = 24, x
   for (const ox of [x0 + 34, x1 - 40]) { const oy = yG - 5 - 38, r = 9; for (let y = oy - r - 3; y <= oy + r + 3; y++) for (let x = ox - r - 3; x <= ox + r + 3; x++) { const d = Math.hypot(x + 0.5 - ox, y + 0.5 - oy); if (d < r) T.px(x, y, y < oy - 2 ? K.Sk[2] : K.Dp[1]); else if (d < r + 3) T.px(x, y, at(DR, 3 + (x > ox ? 0.7 : -0.3) + (d > r + 2 ? 0.3 : 0))); } T.hline(ox - r + 1, ox + r - 1, oy, at(DR, 2)); T.vline(ox, oy - r + 1, oy + r - 1, at(DR, 2)); }
   const yC = K.band(T, x0, x1, yL - 8, 'dentil', { ov: 5, seed: sd + 4 }); K.coping(T, x0 + 2, x1 - 2, yL - 14);
   // the clock turret on the ridge over the arch: a stucco base with the dial, an open lantern, a little dome and the gilt vane (a running horse over the arrow)
-  { const tw = 34, tx = ax - tw / 2, tb = yL - 14, th = 30; K.stucco(T, tx, tb - th, tx + tw, tb, { b: 2.9, seed: sd + 6 }); for (let y = tb - th; y < tb; y++) { T.px(tx + tw - 1, y, at(K.STU, 4)); T.px(tx, y, at(K.STU, 2)); } K.band(T, tx, tx + tw, tb - th - 5, 'plain', { ov: 3 });
-    const dy = tb - th / 2 - 1, r = 10; for (let y = dy - r - 2; y <= dy + r + 2; y++) for (let x = ax - r - 2; x <= ax + r + 2; x++) { const d = Math.hypot(x + 0.5 - ax, y + 0.5 - dy); if (d < r) T.px(x, y, K.Pl[1]); else if (d < r + 2) T.px(x, y, d > r + 1 ? Gd[1] : Gd[2]); }
-    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; T.px(Math.round(ax + Math.cos(a) * (r - 2) - 0.5), Math.round(dy + Math.sin(a) * (r - 2) - 0.5), k % 3 === 0 ? Gd[3] : Gd[1]); }
-    for (let t = 0; t < 6; t++) T.px(ax, dy - t, Gd[2]); for (let t = 0; t < 5; t++) T.px(ax + t, dy + Math.round(t * 0.4), Gd[2]);
-    const lb = tb - th - 5, lw = 26, lx = ax - lw / 2, lh = 22; for (let y = lb - lh; y < lb; y++) for (let x = lx; x < lx + lw; x++) { const col = x - lx < 4 || x - lx >= lw - 4 || (x - lx >= 11 && x - lx < 15); T.px(x, y, col ? at(DR, 3 + (x - lx === lw - 1 || x - lx === 14 ? 0.8 : 0)) : y < lb - lh + 6 ? K.Dp[0] : K.Dp[1]); }
-    for (const ex of [lx + 4, lx + 15]) for (let y = lb - lh; y < lb - lh + 5; y++) for (let x = ex; x < ex + 7; x++) { const d = Math.hypot(x + 0.5 - (ex + 3.5), (lb - lh + 5) - y); if (d > 3.5) T.px(x, y, at(DR, 3)); }
-    K.band(T, lx, lx + lw, lb - lh - 4, 'sill', { ov: 2 });
-    const dr = 12, dcy = lb - lh - 4; for (let y = dcy - dr; y < dcy; y++) for (let x = ax - dr; x < ax + dr; x++) { const u = (x + 0.5 - ax) / dr, v = (dcy - y - 0.5) / dr; if (u * u + v * v > 1) continue; T.px(x, y, at(K.Ir, 2 + (u > 0.35 ? 1 : u < -0.45 ? -0.8 : 0.2) + (v > 0.85 ? 0.5 : 0))); }
-    const vy = dcy - dr; for (let y = vy - 5; y < vy; y++) T.px(ax, y, Ir[3]); T.hline(ax - 11, ax + 10, vy - 5, Gd[1]); T.px(ax + 11, vy - 5, Gd[2]); T.px(ax + 10, vy - 6, Gd[2]); T.px(ax + 10, vy - 4, Gd[2]); T.rect(ax - 12, vy - 7, 2, 5, Gd[1]); for (let y = vy - 9; y < vy - 6; y++) T.px(ax, y, Ir[3]);
-    const M = new K.Mask(T.w, T.h), hx = ax - 1, hy = vy - 13; M.ell(hx, hy, 7, 3); M.poly([[hx + 4, hy - 2], [hx + 8, hy - 7], [hx + 11, hy - 7], [hx + 12, hy - 5], [hx + 9, hy - 4], [hx + 7, hy]]); M.poly([[hx + 9, hy - 8], [hx + 10, hy - 10], [hx + 10, hy - 7]]);
-    M.seg(hx + 5, hy + 2, hx + 11, hy + 1, 2); M.seg(hx + 4, hy + 2, hx + 9, hy + 5, 1.6); M.seg(hx - 5, hy + 2, hx - 11, hy + 5, 2); M.seg(hx - 4, hy + 2, hx - 9, hy + 6, 1.6); M.poly([[hx - 6, hy - 2], [hx - 13, hy - 1], [hx - 15, hy + 2], [hx - 11, hy + 1], [hx - 6, hy + 1]]);
-    for (let y = vy - 26; y < vy - 6; y++) for (let x = ax - 18; x < ax + 16; x++) if (M.get(x, y)) T.px(x, y, !M.get(x, y - 1) || !M.get(x + 1, y) ? Gd[3] : M.get(x, y + 1) ? Gd[2] : Gd[1]); }
+  K.clockTurret(T, ax, yL - 14, sd);
   K.chimney(T, x1 - 30, yL - 14, 16, 26, { b: 2.6 });
   K.moss(T, x0, yL - 20, x1, yL + 4, 0.08, 6);
 });

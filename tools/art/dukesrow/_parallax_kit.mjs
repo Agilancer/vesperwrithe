@@ -12,7 +12,7 @@ export * from './_bgobj_kit.mjs';
 export { K };
 const { Cv, at, hash, lit, pn, Dp, St, Cd, Sk, Mi, Mo, Ir, Bk, Ea, Wd, Lf, Gr, Hl, Pl, GG, Gd, Ls, Cr, Lm, DR, STU, YEW, BOX, Fs, Fc, Gv, bayer, mix } = K;
 export const W = 512;
-export const WIND = -1;
+const { WIND } = K;
 export const Tx = (h) => new Cv(W, h, true);
 export const fb = (x, seed = 0, y = 0) => pn(x, 128, seed, y) * 0.5 + pn(x, 32, seed + 3, y) * 0.3 + pn(x, 8, seed + 7, y) * 0.2;
 
@@ -64,9 +64,12 @@ export class Sil extends K.Mask {
 export const silTx = (H, fn, o = {}) => () => { const T = Tx(H), S = new Sil(H), post = fn(S, T, H); S.paint(T, o.pal ?? SILPAL); if (typeof post === 'function') post(T, H, S); return T; };
 
 // ---- smoke (one wind): a column off a chimney pot that leans LEFT, widens and breaks into puffs, lit on the top right, dithered only in its thin tail --------------------
-export function smoke(T, x, y, len = 60, o = {}) { const sd = o.seed ?? 1, body = o.body ?? Dp[3], top = o.top ?? Cd[1], rim = o.rim ?? Cd[2];
-  for (let i = 0; i < len; i += 1) { const q = i / len, cx = x + WIND * Math.pow(i, 1.35) * 0.55, cy = y - i * 0.8, r = 1.2 + q * 6.5, puff = Math.sin(i * 0.42 + sd) > (q < 0.25 ? -2 : -0.1 - q * 0.5); if (!puff) continue;
-    for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) { const d = Math.hypot(xx + 0.5 - cx, (yy + 0.5 - cy) * 1.25); if (d > r) continue; if (q > 0.72 && bayer(xx, yy) > 1.6 - q * 1.6) continue; const ur = (xx + 0.5 - cx) - (yy + 0.5 - cy); T.px(xx, yy, d > r - 1.2 && ur > r * 0.5 ? rim : ur > 0 ? top : body); } } }
+export function smoke(T, x, y, len = 60, o = {}) { const sd = o.seed ?? 1, sh = o.shade ?? Cd[1], lt = o.lit ?? Cd[2], rim = o.rim ?? Cd[3], neck = Dp[2];
+  // the path rises, then the wind bends it over; the column swells as it goes and, past halfway, breaks into puffs with widening gaps; only the tail is dithered
+  let acc = 0; for (let i = 0; i < len; i++) { const q = i / len, cx = x + WIND * Math.pow(q, 1.7) * len * 1.05, cy = y - i * (1 - 0.4 * q), r = 1.3 + q * 5.5;
+    if (q > 0.42) { const per = 7 + q * 9, gap = 1 + (q - 0.42) * 12 + hash(Math.floor(acc / per), 1, sd) * 3; if ((i % Math.round(per + gap)) >= per) continue; } acc++;
+    for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) { const d = Math.hypot(xx + 0.5 - cx, (yy + 0.5 - cy) * 1.2); if (d > r) continue; if (q > 0.78 && bayer(xx, yy) < (q - 0.78) * 4) continue;
+      const ur = (xx + 0.5 - cx) - (yy + 0.5 - cy); T.px(xx, yy, q < 0.12 ? neck : d > r - 1.1 && ur > r * 0.6 ? rim : ur > -r * 0.2 ? lt : sh); } } }
 
 // ---- CASTLE VELSCOUR as a silhouette: the Approach's geometry (tools/art/approach/_parallax_kit.mjs, castleParts / castleSil), copied here line for line so the
 // castle stays ONE design across the city; seen from Dukes' Row it rises over the rooftops, far and small, in one strip only (par_sil_velscour) ------------------------------

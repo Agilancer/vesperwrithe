@@ -1,7 +1,7 @@
 // The Bone Yards surfaces, part C: the eight floors (roster in _surfaces_a.mjs). A floor is the ground in section: row 0 is the
 // walking line (lit, quiet), the top 32 rows are what a room shows, and the rest carries on down and wraps.
 //  by_turf_rows | by_fresh_clay | by_pyre_bed | by_gravel_walk | by_ledger_floor | by_duckboards | by_yew_litter | by_sunken_graves
-import { shade, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, pebble, root, spray, tagSet, tagAt, ST, DP, LM, BN, EA, DT, GR, LF, RU, WD, AS, IR, BK, HL, SK, E } from './_surfaces_kit.mjs';
+import { shade, rubble, letters, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, pebble, root, spray, tagSet, tagAt, ST, DP, LM, BN, EA, DT, GR, LF, RU, WD, AS, IR, BK, HL, SK, E } from './_surfaces_kit.mjs';
 
 const W = E.water;
 // laminated ground: R at tone b, short 5..9 px streaks of +-1 laid along the beds (sediment), never single pixels
@@ -17,14 +17,24 @@ function backfill(im, x0, x1, y0, y1, seed, o = {}) {
     P(im, x, y, f > 0.32 ? idx(EA, 2.8 + (g > 0.3 ? 0.6 : 0)) : f < -0.3 ? idx(DT, 1.1) : idx(DT, 1.9 + (g < -0.35 ? -0.5 : 0))); }
   for (let k = 0; k < (o.n ?? 8); k++) { const x = x0 + 2 + Math.floor(hash(k, 1, seed) * (x1 - x0 - 7)), y = y0 + 3 + Math.floor(hash(k, 2, seed) * (y1 - y0 - 8)); if (o.inside && !o.inside(x + 2, y + 1)) continue; pebble(im, x, y, 3 + Math.floor(hash(k, 3, seed) * 3), 2, BN, 0.9); }
 }
-// the front of a turf, side-on: grass tips lit in clusters on row 0, three greens down to a root mat; shaggy lifts the tussocks
+// the turf in section, a mat six rows deep: blades stand in clustered tufts 3..6 wide whose tips make the walking line (the two
+// east blades lit), a tuft's outer blades bow a row lower, the gaps between tufts sit in the tufts' shadow; under the blades the root
+// mat, a dark lip, and a few rootlets hanging 2..3 under the tufts. dip(x) sinks the whole skin that many rows (a hollow); whatever
+// lies over a sunk skin the caller paints.
 function turfFront(im, seed, o = {}) {
-  const S = im.w, d = o.depth ?? 4;
-  for (let x = 0; x < S; x++) { const cl = hash(x >> 1, 1, seed), tus = o.shaggy ? hash(Math.floor(x / 5), 2, seed) : 0.5;
-    const tones = o.shaggy ? (tus > 0.55 ? [3.4, 3, 2.2, 1.6, 1] : [2.6, 2, 1.6, 1.2, 0.8]) : [3, 2.4, 1.8, 1.2];
-    for (let j = 0; j < tones.length; j++) P(im, x, j, idx(GR, tones[j] + (j < 2 && cl > 0.72 ? 0.8 : 0) - (j === 0 && cl < 0.12 ? 0.8 : 0)));
-    for (let j = tones.length; j < tones.length + (o.mat ?? 2); j++) P(im, x, j, idx(DT, 0.8 + (hash(x >> 1, j, seed + 1) > 0.6 ? 0.7 : 0))); }
-  void d;
+  const S = im.w, dip = o.dip || (() => 0), id = new Int16Array(S).fill(-1), pos = new Int8Array(S), wid = new Int8Array(S);
+  for (let x = 0, k = 0; x < S; k++) { const w = Math.min(3 + Math.floor(hash(k, 1, seed) * (o.shaggy ? 5 : 4)), S - x), g = 1 + Math.floor(hash(k, 2, seed) * 3);
+    for (let i = 0; i < w; i++) { id[x + i] = k; pos[x + i] = i; wid[x + i] = w; } x += w + g; }
+  for (let x = 0; x < S; x++) { const d = dip(x), t = id[x], i = pos[x], w = wid[x];
+    let col;
+    if (t < 0) col = [3, 2, 1.6, 1];
+    else { const east = i >= w - 2, lit = east || hash(t * 7 + i, 4, seed) < 0.3, low = (i === 0 || (i === w - 1 && w > 4)) && hash(t, 5, seed) < 0.6;
+      col = low ? [3, east ? 4 : 3.6, 2.4, 1.4] : [east ? 5 : 4, lit ? 3.6 : 3, lit ? 3 : 2.2, 1.4]; }
+    col.forEach((v, j) => P(im, x, d + j, idx(GR, v)));
+    P(im, x, d + 4, idx(DT, hash(x >> 1, 6, seed) < 0.45 ? 1.6 : 1));
+    P(im, x, d + 5, idx(DT, 0.3));
+    if (t >= 0 && i === (w >> 1) && hash(t, 7, seed) < 0.7) { const n = 2 + (hash(t, 8, seed) < 0.5 ? 1 : 0); for (let j = 0; j < n; j++) P(im, x + (j === 2 ? 1 : 0), d + 5 + j, idx(DT, 3 - j * 0.5)); }
+  }
 }
 
 export const ITEMS = [
@@ -39,8 +49,8 @@ export const ITEMS = [
       P(im, a - 1, y, idx(EA, 4.4 - sc)); P(im, a - 2 + sc, y, idx(EA, 3.8)); P(im, b, y, idx(EA, 1.4 + sc * 0.6)); P(im, b + 1, y, idx(EA, 2.2)); }
     for (let k = 0; k < 10; k++) { const x = Math.floor(hash(k, 1, 15) * S), y = 12 + Math.floor(hash(k, 2, 15) * 110); if (shafts.some(([a, b]) => x > a - 6 && x < b + 2)) continue; nodule(im, x, y, 5, 4, { ...flintTone(hash(k, 3, 15)), seed: k + 9, cortex: 0.6, gleam: false, tag: 0 }); }
     turfFront(im, 3);
-    // the turves: a clean cut seam at each turf's edge, the shaft edges, the cut lit on its east lip
-    for (const x of [4, 21, 38, 52, 69, 86, 98, 111, 124]) for (let j = 0; j < 6; j++) { P(im, x, j, idx(GR, j < 4 ? 0.4 : 0)); if (j < 3) P(im, x + 1, j, idx(GR, 3.6)); }
+    // the turves relaid over the shafts: each cut turf a hair darker where it was lifted and set back (its mat bruised)
+    for (const [a, b] of shafts) for (let x = a; x < b; x++) for (let j = 2; j < 5; j++) if (hash(x >> 3, j, 16) < 0.5) lift(im, x, j, -1);
     return rebase(im);
   } },
   // 13. fresh-dug clay: a crown of lit clods on top, the spoil below in sticky lumps with the spade's crescent bites in it
@@ -60,22 +70,41 @@ export const ITEMS = [
     for (let x = 0; x < S; x++) if (G(im, x, 0) === idx(DT, 1)) P(im, x, 0, idx(DT, 2.6));            // nothing dark on the walking line
     return rebase(im);
   } },
-  // 14. the pyre bed: bone-pale ash with charcoal over courses of fired clay slabs, crazed and reddened by the heat, ash in the joints
-  { k: 'by_pyre_bed', title: 'Pyre bed: pale ash and charcoal over fired clay slabs', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, RU, 1);
-    let y = 10; const hs = [12, 10, 14, 11, 12, 13, 10, 12, 14, 10];
-    hs.forEach((h, r) => { if (y >= S) return; const ws = fit(S, (k, q) => 30 + Math.floor(q * 28), r * 5 + 3); let x = -Math.floor(hash(r, 1, 31) * 16);
-      ws.forEach((w, n) => { const q = hash(n, r, 32), deep = r > 1, R = q < 0.8 ? RU : HL, b = R === RU ? 1.2 + (q < 0.3 ? -0.3 : q > 0.6 ? 0.3 : 0) - (deep ? 0.3 : 0) : 2.6 - (deep ? 0.4 : 0);
-        for (let j = 0; j < Math.min(h, S - y); j++) for (let i = 0; i < w; i++) { let t = b; if (i === w - 1 || j === h - 1) { P(im, x + i, y + j, idx(AS, 1)); continue; } if (j === 0) t += 0.8; if (i === w - 2) t += 0.5; if (j === h - 2) t -= 0.5; P(im, x + i, y + j, idx(R, t)); }
-        // the crazing: a fired face cracks in a few long dark lines
-        let cx = x + 4 + Math.floor(hash(n, r, 33) * (w - 10)), cy = y + 1; for (let k = 0; k < h - 3; k++) { P(im, cx, cy + k, idx(R, b - 1.4)); if (hash(n, k, 34) < 0.35) cx += hash(n, k, 35) < 0.5 ? 1 : -1; }
-        x += w; });
-      y += h; });
-    // the ash: bone-pale violet, laid in drifts 2..4 px deep under the walking line, charcoal lumps in it, a dark char line beneath
-    for (let x = 0; x < S; x++) { const d = 7 + Math.round(field(36, S, 3, 3)(x, 0) * 2);
-      for (let j = 0; j < 10; j++) { if (j < d) P(im, x, j, idx(AS, j === 0 ? 3 : j < 3 ? 2.6 - (hash(x >> 2, j, 37) < 0.2 ? 0.8 : 0) : 2 - (hash(Math.floor((x + j * 3) / 4), j, 38) < 0.25 ? 0.8 : 0))); else P(im, x, j, idx(BK, j === d ? 0 : 1)); } }
-    for (let k = 0; k < 16; k++) { const x = Math.floor(hash(k, 1, 39) * S), y0 = 2 + Math.floor(hash(k, 2, 39) * 4), w = 2 + Math.floor(hash(k, 3, 39) * 3);
-      for (let i = 0; i < w; i++) { P(im, x + i, y0, idx(BK, i === w - 1 ? 2.4 : 1.4)); P(im, x + i, y0 + 1, idx(BK, 0.4)); } }
+  // 14. the pyre bed: bone-pale ash with charcoal in it, a char layer under the ash, then big irregular fired-clay slabs (24..40 long,
+  // 12..16 deep) laid as they came, not in courses, small makeweights in the gaps, ash in the joints; the heat has scorched them from
+  // above in hard blots, blackest at the top, crazed with a few long cracks
+  { k: 'by_pyre_bed', title: 'Pyre bed: bone-pale ash and charcoal over scorched fired-clay slabs', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, AS, 1), Y0 = 15, Y1 = S - 1, occ = new Uint8Array(S * S), J = 2, slabs = [];
+    const at = (x, y) => occ[y * S + (((x % S) + S) % S)];
+    const fits = (x, y, w, h) => { if (y < Y0 || y + h > Y1) return false; for (let j = -J; j < h + J; j++) { const yy = y + j; if (yy < Y0 || yy >= Y1) continue; for (let i = -J; i < w + J; i++) if (at(x + i, yy)) return false; } return true; };
+    const lay = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ[(y + j) * S + (((x + i) % S) + S) % S] = 1; slabs.push([x, y, w, h]); };
+    for (let t = 0; t < 5000; t++) { const w = 24 + Math.floor(hash(t, 1, 91) * 17), h = 12 + Math.floor(hash(t, 2, 91) * 5), x = Math.floor(hash(t, 3, 91) * S), y = Y0 + Math.floor(hash(t, 4, 91) * (Y1 - Y0 - h + 1)); if (fits(x, y, w, h)) lay(x, y, w, h); }
+    for (let y = Y0; y < Y1; y++) for (let x = 0; x < S; x++) { if (!fits(x, y, 1, 1)) continue; let w = 30, h = 14;
+      while ((w > 6 || h > 4) && !fits(x, y, w, h)) { if (w > 6 && (w > h * 2 || h <= 4)) w--; else h--; }
+      if (w >= 6 && h >= 4 && fits(x, y, w, h)) lay(x, y, w, h); }
+    const F = field(92, S, 6, 4);
+    slabs.forEach(([x, y, w, h], n) => { const q = hash(n, 1, 93), R = q < 0.45 ? HL : q < 0.78 ? EA : DT, b = R === HL ? 3.6 : R === EA ? 4.6 : 2.6;
+      const sc = Math.max(0, 1 - (y - Y0) / 60), soot = Math.round(sc * 3);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1) && hash(n, i + j, 94) < 0.8) continue;     // the corners knocked off
+        let t = b + (j === 0 ? 1 : 0) + (i === w - 1 && j > 0 ? 0.6 : 0) - (i === 0 && j > 0 ? 0.5 : 0) - (j === h - 1 ? 1 : 0);
+        if (j > 0 && j < soot + 1) t -= 1.2;                                                             // soot driven down from the top
+        if (j > 0 && F(x + i, (y + j) * 1.6) > 0.5 - sc * 0.5) t -= 1.2;                                 // scorch blots, worse nearer the fire
+        P(im, x + i, y + j, idx(R, t)); }
+      for (let c = 0; c < (w > 20 ? 2 : w > 10 ? 1 : 0); c++) { let cx = x + 4 + Math.floor(hash(n, c, 95) * (w - 8)); const len = Math.min(h - 3, 5 + Math.floor(hash(n, c, 96) * 6));
+        for (let j = 1; j < 1 + len; j++) { P(im, cx, y + j, idx(R, b - 1.6)); if (hash(n, j * 3 + c, 97) < 0.4) cx += hash(n, j, 98) < 0.5 ? 1 : -1; } } });
+    // the joints: ash grit, a step darker in the shade of the slab above
+    for (let y = Y0; y < Y1; y++) for (let x = 0; x < S; x++) if (!at(x, y)) P(im, x, y, idx(AS, y > Y0 && at(x, y - 1) ? 0.4 : 1));
+    // the ash: drifts of bone-pale ash 9..13 deep, laid in streaks 6 long; under it a char layer down to the slabs
+    const D = field(36, S, 3, 3);
+    for (let x = 0; x < S; x++) { const d = 11 + Math.round(D(x, 0) * 2);
+      for (let j = 0; j < Y0; j++) { const q = hash(Math.floor((x + j * 5) / 6), j, 37);
+        P(im, x, j, j === 0 ? idx(BN, 2) : j < d ? idx(AS, (j < 4 ? 3 : 2) - (q < 0.22 ? 1 : 0) + (j >= 4 && q > 0.9 ? 1 : 0)) : idx(BK, j === d ? 2 : j === Y0 - 1 ? 0 : 1)); } }
+    // charcoal lumps sunk in the ash: blocky, cracked across like burnt oak, a cold sheen on the upper face
+    for (let k = 0; k < 11; k++) { const w = 4 + Math.floor(hash(k, 3, 39) * 6), h = 3 + Math.floor(hash(k, 4, 39) * 2), x = Math.floor(hash(k, 1, 39) * S), y = 2 + Math.floor(hash(k, 2, 39) * (8 - h));
+      const ck = 1 + Math.floor(hash(k, 5, 39) * (w - 2));
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && j === 0) continue;
+        P(im, x + i, y + j, j === 0 ? idx(ST, 3) : i === ck ? idx(BK, 0) : idx(BK, 1 + (i === w - 1 ? 1 : 0))); } }
     return rebase(im);
   } },
   // 15. a gravel walk: the lit gravel crown, a kerb course of squared flint along its edge, hoggin and clay beneath
@@ -97,46 +126,67 @@ export const ITEMS = [
     for (let x = 0; x < S; x++) if (G(im, x, 0) === idx(DT, 1.4)) P(im, x, 0, idx(DT, 2.6));   // no dark gaps on the walking line
     return rebase(im);
   } },
-  // 16. slate ledger slabs edge-on (split in laminae, worn round on top), bedded on lime over the clunch crowns of burial vaults
-  { k: 'by_ledger_floor', title: 'Slate ledgers worn hollow over clunch vault crowns', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, DT, 1);
-    beds(im, 0, S, DT, 1.6, 51, { f: (x, y) => (y > 70 ? -0.4 : 0) });
-    // the vaults: two clunch (chalk block) barrels in section, voussoirs radiating, their hollow dark; rubble fill in the spandrels
-    for (const cx of [32, 96]) { const r0 = 22, r1 = 28, cy = 42;
-      for (let y = cy - r1; y < cy + 40; y++) for (let x = cx - r1 - 1; x <= cx + r1 + 1; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, Math.min(0, dy));
-        if (dy <= 0 && d >= r0 && d < r1) { const a = Math.atan2(dy, dx), k = Math.floor(((a + Math.PI) / Math.PI) * 22), q = hash(k, cx, 53), seam = Math.floor(((a + Math.PI) / Math.PI) * 22 * 6) % 6 === 0;
-          P(im, x, y, seam ? idx(LM, 0.6) : idx(BN, 1.2 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.3 : 0) + (d > r1 - 1.5 ? 0.7 : 0) - (d < r0 + 1 ? 0.6 : 0))); }
-        else if ((dy <= 0 && d < r0) || (dy > 0 && Math.abs(dx) < r0)) P(im, x, y, idx(DP, y < cy - r0 + 4 ? 0 : 0.6 + (Math.abs(dx) > r0 - 4 ? 0.5 : 0))); }
-      for (let y = cy; y < cy + 40; y++) for (const side of [-1, 1]) for (let i = 0; i < 6; i++) { const x = cx + side * (r0 + i); P(im, x, y, idx(BN, 1 + (i === 0 && side < 0 ? 0.5 : 0) - ((y - cy) % 6 === 5 ? 0.8 : 0))); } }
-    // the lime bed and the slabs: 30..58 long, 8 deep, laminae along the edge, the top arris worn round, a cool sheen on row 0
-    for (let x = 0; x < S; x++) { P(im, x, 9, idx(LM, 1.4)); P(im, x, 10, idx(LM, 0.8)); }
-    for (let x = -6, k = 0; x < S - 6; k++) { const w = Math.min(30 + Math.floor(hash(k, 1, 55) * 28), S - 6 - x), q = hash(k, 2, 55), b = 2.1 + (q < 0.4 ? -0.3 : q > 0.7 ? 0.3 : 0), dip = 0.6 + q * 0.6;
-      for (let j = 0; j < 9; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, wear = Math.sin(u * Math.PI) * dip;
-        let t = b + (j === 0 ? 1.6 - wear : j === 1 ? 0.6 : 0) + (j > 1 && (j + (i >> 4)) % 3 === 0 ? -0.6 : 0) + (i === w - 1 ? 0.6 : 0) - (j === 8 ? 1 : 0);
-        if ((i === 0 || i === w - 1) && j === 0) t -= 0.8;                                          // the arris worn round at each end
-        P(im, x + i, j, idx(IR, t)); }
-      for (let j = 0; j < 9; j++) P(im, x + w, j, idx(DT, j === 0 ? 2 : 0.6));                      // the joint, filled with earth
-      if (q > 0.55) for (const [i, j] of [[0, 0], [1, 0], [2, 1]]) P(im, x + w + i - 1, j, idx(GR, 2 + (j === 0 ? 0.5 : 0)));   // a little moss in the joint
-      x += w + 1; }
+  // 16. slate ledger stones edge-on, 10..12 thick, 38..64 long: split in laminae along the edge, the arrises worn round, the edge cut
+  // with a line of lettering worn past reading; bedded on lime over a rammed chalk hardcore, the grave earth under that. All solid.
+  { k: 'by_ledger_floor', title: 'Slate ledgers, lettered on the edge and worn, over a rammed chalk bed', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, DT, 1.4);
+    beds(im, 0, S, DT, 1.6, 51, { f: (x, y) => (y > 60 ? -0.5 : 0) });
+    for (let k = 0; k < 9; k++) { const x = Math.floor(hash(k, 1, 52) * S), y = 34 + Math.floor(hash(k, 2, 52) * 84); nodule(im, x, y, 6 + Math.floor(hash(k, 3, 52) * 4), 4, { ...flintTone(hash(k, 4, 52)), seed: k + 30, cortex: 0.4, tag: false }); }
+    // the hardcore: chalk lumps rammed in lime, rows 13..25, its two faces dressed level by the rammer
+    for (let y = 13; y < 26; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LM, 0));
+    rubble(im, { seed: 57, tries: 2500, joint: 1, w: (f, q) => 4 + Math.floor(q * (f ? 4 : 7)), h: (f, q) => 3 + Math.floor(q * 3),
+      draw: (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const yy = ((y + j) % S + S) % S; if (yy < 13 || yy > 25) continue;
+        P(im, x + i, yy, idx(BN, 0.6 + (j === 0 || yy === 13 ? 0.8 : 0) + (i === w - 1 ? 0.4 : 0) - (j === h - 1 || yy === 25 ? 0.6 : 0) - (i === 0 ? 0.3 : 0))); } } });
+    for (let x = 0; x < S; x++) P(im, x, 26, idx(DT, 0.4));
+    // the lime bed under the slates
+    for (let x = 0; x < S; x++) { P(im, x, 11, idx(LM, 1.2)); P(im, x, 12, idx(LM, 0.4)); }
+    // the ledgers
+    for (let x = 0, k = 0; x < S; k++) { let w = 38 + Math.floor(hash(k, 1, 55) * 27); if (S - x - w < 34) w = S - x;
+      const th = 10 + Math.floor(hash(k, 3, 55) * 3), q = hash(k, 2, 55), b = 2.6 + (q < 0.35 ? -0.3 : q > 0.7 ? 0.3 : 0), wl = w - 1;
+      for (let j = 0; j < th; j++) for (let i = 0; i < wl; i++) {
+        let t = b + (j === 0 ? 1.8 : j === 1 ? 0.8 : 0) + (i === wl - 1 && j > 0 ? 0.6 : 0) - (i === 0 && j > 0 ? 0.4 : 0) - (j === th - 1 ? 1 : 0);
+        if (j > 1 && j < th - 1 && hash(Math.floor((i + j * 7) / 9), j, 56 + k) < 0.22) t -= 0.7;                       // the laminae
+        if (j === 0 && (i === 0 || i === wl - 1)) t = -9;                                                               // the arris worn round
+        else if ((j === 0 && (i === 1 || i === wl - 2)) || (j === 1 && (i === 0 || i === wl - 1))) t -= 1;
+        P(im, x + i, j, t < -5 ? idx(DT, 0.6) : idx(IR, t)); }
+      for (let j = 0; j < 12; j++) P(im, x + wl, j, idx(DT, j === 0 ? 1.4 : 0.4));                                      // the joint, earth-filled
+      for (let j = th; j < 11; j++) for (let i = 0; i < wl; i++) P(im, x + i, j, idx(LM, j === th ? 0.4 : 1));         // a thin slate rides higher on its bed
+      // the lettering: a line of incised strokes, half worn away
+      const lx = x + 5 + Math.floor(hash(k, 4, 55) * 4), lw = wl - 12 - Math.floor(hash(k, 5, 55) * 8);
+      letters(im, lx, 4, lw, 1, idx(IR, b - 1.6), idx(IR, b + 1.4), 60 + k);
+      for (let m = 0; m < Math.floor(lw / 5); m++) { const mx = lx + Math.floor(hash(k, m, 61) * lw), mw = 2 + Math.floor(hash(k, m, 62) * 3);
+        for (let i = 0; i < mw; i++) for (let j = 4; j < 7; j++) P(im, mx + i, j, idx(IR, b)); }
+      // a spall off the edge: a shallow fresh scar, lit on its lower lip
+      if (q > 0.5) { const sx = x + 3 + Math.floor(hash(k, 6, 55) * (wl - 12)); for (let i = 0; i < 6; i++) { if (i > 0 && i < 5) P(im, sx + i, th - 4, idx(IR, b - 1)); P(im, sx + i, th - 3, idx(IR, b + 1)); } }
+      x += w; }
     return rebase(im);
   } },
-  // 17. duckboards over grave mud: the slat ends on a long runner, black mud under, rain standing level in the ruts
-  { k: 'by_duckboards', title: 'Duckboards laid over grave mud, water standing level', kind: 'floor', paint() {
+  // 17. duckboards in section: the slat ends (end grain, 6 wide, the dark under the boards showing between) nailed across two runners
+  // that meet in a fished butt joint; the runners bear on humps of mud, and between the humps rain stands dead level at their foot
+  { k: 'by_duckboards', title: 'Duckboards on two runners, water standing level at their foot', kind: 'floor', paint() {
     const S = 128, im = mkI(S, DT, 1);
-    beds(im, 8, S, DT, 1.1, 61, { lo: 0.3, hi: 0.82, f: (x, y) => (y > 30 ? -0.3 : 0) });
-    // ruts: pockets of standing water lying dead level, the surface a lit line, the sky's dark under it
-    for (const [x0, w, y0, d] of [[10, 26, 14, 5], [58, 18, 16, 4], [92, 30, 13, 6]]) for (let i = 0; i < w; i++) { const e = Math.min(i, w - 1 - i), dd = Math.min(d, 1 + Math.floor(e / 2));
-      for (let j = 0; j < dd; j++) P(im, x0 + i, y0 + j, j === 0 ? idx(W, 3) : idx(W, j === 1 ? 2 : 1)); P(im, x0 + i, y0 + dd, idx(DT, 0.4)); }
-    // mud lumps and a sunk old board
-    for (let k = 0; k < 18; k++) { const x = Math.floor(hash(k, 1, 63) * S), y = 26 + Math.floor(hash(k, 2, 63) * 96); pebble(im, x, y, 4 + Math.floor(hash(k, 3, 63) * 4), 3, DT, 2, { seat: false }); }
-    for (let i = 0; i < 30; i++) { P(im, 40 + i, 34 + Math.floor(i / 10), idx(WD, 1.4)); P(im, 40 + i, 35 + Math.floor(i / 10), idx(WD, 0.6)); }
-    // the duckboard: slats 5 wide (end grain, rings in the end) with 2 px of mud showing between, nailed down onto a runner 5 deep
-    for (let y = 0; y < 8; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DT, y < 3 ? 1.6 : 0.8));
-    for (let x = 0, k = 0; x < S; x += 8, k++) { const q = hash(k, 1, 65), b = 2.2 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.4 : 0);
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) P(im, x + i, j, idx(WD, b + (j === 0 ? 1 : 0) + (i === 5 ? 0.6 : i === 0 ? -0.6 : 0) - (j === 2 ? 0.8 : 0) - (i === 2 && j === 1 ? 0.8 : 0)));
-      P(im, x + 6, 0, idx(DT, 2.4)); P(im, x + 7, 0, idx(DT, 2.4)); }
-    for (let x = 0; x < S; x++) { [2.6, 1.8, 1.6, 1.2, 0.6].forEach((t, j) => P(im, x, 3 + j, idx(WD, t - (hash(x >> 3, j, 66) < 0.15 ? 0.8 : 0)))); if (x % 32 === 13) { P(im, x, 4, idx(IR, 1)); P(im, x + 1, 4, idx(IR, 3)); } }
-    for (let x = 0; x < S; x++) lift(im, x, 8, -1);
+    beds(im, 14, S, DT, 1.2, 61, { lo: 0.3, hi: 0.82, f: (x, y) => (y > 40 ? -0.3 : 0) });
+    for (let k = 0; k < 12; k++) { const x = Math.floor(hash(k, 1, 63) * S), y = 24 + Math.floor(hash(k, 2, 63) * 96); nodule(im, x, y, 5 + Math.floor(hash(k, 3, 63) * 4), 4, { ...flintTone(hash(k, 4, 63)), seed: k + 70, cortex: 0.3, tag: false }); }
+    // the slat ends, rows 0..3
+    for (let x = 0, k = 0; x < S; x += 8, k++) { const q = hash(k, 1, 65), b = 3.4 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.4 : 0);
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) P(im, x + i, j, idx(WD, b + (j === 0 ? 1.2 : 0) - (j === 3 ? 1 : 0) + (i === 5 ? 0.6 : i === 0 ? -0.6 : 0) - (j === 2 && (i === 2 || i === 3) ? 0.8 : 0)));
+      for (let j = 0; j < 4; j++) { P(im, x + 6, j, idx(BK, j === 0 ? 2 : 0)); P(im, x + 7, j, idx(BK, j === 0 ? 2 : 0)); } }
+    // the runners, rows 4..9: long grain in streaks, two of them butted at x 63/64 with an iron fishplate across the joint
+    const RT = [2.4, 2.8, 2.4, 2.2, 1.8, 0.8];
+    for (let x = 0; x < S; x++) for (let j = 0; j < 6; j++) { const g = hash(Math.floor((x + j * 11) / 12), j, 66), end = x === 63 ? -0.6 : x === 64 ? 0.6 : 0;
+      P(im, x, 4 + j, idx(WD, RT[j] + end + (j > 0 && j < 5 ? (g < 0.2 ? -0.6 : g > 0.88 ? 0.5 : 0) : 0))); }
+    for (let j = 4; j < 10; j++) P(im, 63, j, idx(BK, 0));
+    for (let i = 56; i < 72; i++) for (let j = 5; j < 9; j++) P(im, i, j, idx(IR, j === 5 ? 3.4 : j === 8 ? 1 : 2 + (i === 71 ? 0.6 : 0)));
+    for (const i of [58, 61, 66, 69]) { P(im, i, 6, idx(IR, 4)); P(im, i, 7, idx(IR, 1)); }
+    // the mud humps the runners bear on, and the water standing level between them at their foot (rows 10..12), the runners'
+    // dark undersides doubled in it, broken where the surface catches the light
+    const humps = [[14, 22], [44, 16], [86, 24], [114, 14]];
+    const hump = (x) => { for (const [c, w] of humps) { const u = Math.abs(((x - c + S + S / 2) % S) - S / 2) / (w / 2); if (u < 1) return 10 + Math.round(4 * u * u); } return 99; };
+    for (let x = 0; x < S; x++) { const top = hump(x);
+      for (let y = 10; y < 15; y++) {
+        if (y >= top) P(im, x, y, idx(DT, y === top ? 2.6 : y === top + 1 ? 1.8 : 1.2));
+        else P(im, x, y, y === 10 ? idx(W, 3) : y === 11 ? (hash(x >> 2, 1, 67) < 0.6 ? idx(WD, 1) : idx(W, 2)) : y === 12 ? idx(W, 2) : idx(W, 1)); }
+      if (top > 14) P(im, x, 14, idx(DT, 0.4)); }
     return rebase(im);
   } },
   // 18. yew litter: a mat of dead rust-red needles and a few fallen green sprigs over black humus, a yew root running through
@@ -155,30 +205,31 @@ export const ITEMS = [
     root(im, [[96, 34], [106, 50], [100, 66], [112, 86], [108, 104], [118, 124]], 2, RU, [1.1, 0.5, 0]);
     return rebase(im);
   } },
-  // 19. old graves in section: shaggy turf whose skin has sagged into the settled shafts (dark slumped topsoil, the void of a fallen lid
-  // at the foot), the undisturbed clay between them
+  // 19. old graves in section: where a coffin has given way the ground has sunk, and the shaggy turf dips over each shaft in a shallow
+  // lens (5 deep at most) that has silted up with dark leaf mould to the walking line; under the dipped skin the shaft's old fill,
+  // settled darker and closer than the clay round it, straight-sided, flat at the foot
   { k: 'by_sunken_graves', title: 'Sunken old graves in section under shaggy turf', kind: 'floor', paint() {
     const S = 128, im = mkI(S, DT, 2.4);
     beds(im, 0, S, DT, 2.4, 81, { f: (x, y) => (y > 64 ? -0.5 : 0) });
-    for (let k = 0; k < 14; k++) { const x = Math.floor(hash(k, 1, 83) * S), y = 20 + Math.floor(hash(k, 2, 83) * 100); pebble(im, x, y, 3 + Math.floor(hash(k, 3, 83) * 3), 2, BN, 0.8); }
-    // the shafts: U-cut, backfill mottled; inside, the topsoil slumped in a sagging dark lens; under it a dark void where a lid gave way
-    for (const [cx, hw, dep] of [[26, 17, 46], [90, 19, 52]]) {
-      const bot = (x) => 6 + dep * Math.sqrt(Math.max(0, 1 - ((x - cx) / hw) ** 4));
-      for (let x = cx - hw; x < cx + hw; x++) { const yb = bot(x), u = (x - cx + hw) / (2 * hw), sag = 6 + Math.round(10 * Math.sin(u * Math.PI));
-        backfill(im, x, x + 1, 5, Math.floor(yb), 85 + cx, { n: 0 });
-        for (let y = 5; y < yb; y++) { let c = G(im, x, y);
-          if (y < sag) c = idx(DT, 1.4 + (hash(x >> 2, y >> 1, 84) < 0.3 ? 0.6 : 0));                            // loose fill over the sag
-          if (y >= sag && y < sag + 5) c = y === sag ? idx(GR, 1) : y === sag + 1 ? idx(GR, 0.6) : idx(DT, 0.6 + (hash(x >> 1, y, 86) < 0.3 ? 0.6 : 0));   // the old turf, slumped
-          if (y > yb - 9 && y < yb - 3 && Math.abs(x - cx) < hw - 7) c = y === Math.floor(yb) - 8 ? idx(WD, 1) : idx(BK, 0);   // the void under a fallen lid
-          P(im, x, y, c); }
-        P(im, x, Math.floor(yb), idx(DT, 0.4)); }
-      for (let y = 5; y < 6 + dep; y++) { let xl = cx - hw, xr = cx + hw - 1; while (xl < cx && bot(xl) < y) xl++; while (xr > cx && bot(xr) < y) xr--; P(im, xl - 1, y, idx(DT, 3.4)); P(im, xr + 1, y, idx(DT, 1.2)); } }
-    // shaggy turf over all, the tussocks lighter
-    turfFront(im, 7, { shaggy: true, mat: 2 });
+    for (let k = 0; k < 12; k++) { const x = Math.floor(hash(k, 1, 83) * S), y = 30 + Math.floor(hash(k, 2, 83) * 90); pebble(im, x, y, 3 + Math.floor(hash(k, 3, 83) * 3), 2, BN, 0.8); }
+    const graves = [[26, 19, 44], [90, 21, 50]];
+    const dip = (x) => { for (const [cx, hw] of graves) { const u = (x + 0.5 - cx) / hw; if (Math.abs(u) < 1) return Math.round(5 * (1 - u * u)); } return 0; };
+    const Fs = field(84, S, 5, 4);
+    for (const [cx, hw, dep] of graves) {
+      const yb = (x) => Math.floor(6 + dep * Math.pow(Math.max(0, 1 - Math.abs((x + 0.5 - cx) / hw) ** 6), 0.5));
+      for (let x = cx - hw; x < cx + hw; x++) { const b = yb(x);
+        for (let y = 6 + dip(x); y < b; y++) { const f = Fs(x, y * 1.5); P(im, x, y, f > 0.34 ? idx(EA, 3.6) : f < -0.3 ? idx(DT, 0.8) : idx(DT, 1.4 + (hash(x >> 2, y >> 2, 85) < 0.2 ? 0.6 : 0))); }
+        P(im, x, b, idx(DT, 0.4)); }
+      for (let y = 6; y < 6 + dep; y++) { let xl = cx - hw, xr = cx + hw - 1; while (xl < cx && yb(xl) <= y) xl++; while (xr > cx && yb(xr) <= y) xr--; P(im, xl - 1, y, idx(DT, 3.4)); P(im, xr + 1, y, idx(DT, 1.2)); } }
+    // the lens: dark leaf mould silted into the hollow, lit along the walking line, a few dead leaves lying flat in it
+    for (let x = 0; x < S; x++) { const d = dip(x); for (let j = 0; j < d; j++) P(im, x, j, idx(DT, j === 0 ? 2.6 : 1 + (hash(Math.floor((x + j * 3) / 4), j, 86) < 0.3 ? 0.6 : 0))); }
+    for (let k = 0; k < 6; k++) { const [cx, hw] = graves[k % 2], x = cx - hw + 6 + Math.floor(hash(k, 1, 87) * (2 * hw - 14)); if (dip(x) < 3 || dip(x + 3) < 3) continue; const y = 1 + Math.floor(hash(k, 2, 87) * (Math.min(dip(x), dip(x + 3)) - 2));
+      for (let i = 0; i < 4; i++) P(im, x + i, y, idx(EA, i === 3 ? 5 : 4)); }
+    turfFront(im, 7, { shaggy: true, dip });
     return rebase(im);
   } },
 ];
 
 // the walked top of a floor is its lit band: these get their top rows raised a step along their ramps (the back walls' means stay under them)
-const LIT = { by_turf_rows: [2, 1, 1], by_ledger_floor: [1, 1, 0], by_duckboards: [2, 1, 1], by_yew_litter: [1, 1, 0], by_sunken_graves: [1, 1, 1], by_gravel_walk: [1, 1, 0] };
+const LIT = { by_yew_litter: [1, 1, 0], by_gravel_walk: [1, 1, 0] };
 for (const it of ITEMS) if (LIT[it.k]) { const p = it.paint; it.paint = () => { const im = p(); LIT[it.k].forEach((d, y) => { if (d) shade(im, d, y, y + 1); }); return rebase(im); }; }

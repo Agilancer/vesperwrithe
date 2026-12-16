@@ -26,13 +26,20 @@ function pack(im, y0, y1, o) {
     while (x < (cl ? cl[1] : S + o.pw)) { const w = o.w[0] + Math.floor(h3(x, gy, o.seed + 1) * (o.w[1] - o.w[0] + 1)), h = o.h[0] + Math.floor(h3(gy, x, o.seed + 2) * (o.h[1] - o.h[0] + 1)), [R, b] = o.pick(k++, x, gy);
       if (!cl || x + w <= cl[1]) stone(im, x, gy + Math.floor(h3(x, gy, o.seed + 3) * 2), w, h, R, b, { y0, y1, shape: o.shape, seed: x * 13 + gy }); x += w + (o.gap ?? 0) + Math.floor(h3(x, gy, o.seed + 4) * 2); } }
 }
+// the ground under the 32 rows the engine shows (seen only where a room asks for a deeper skin): strata of earth in uneven beds,
+// a few stones lying in them, lit on top
+function deep(im, y0, seed) {
+  let y = y0, k = 0; while (y < S - 1) { const h = Math.min(S - 1 - y, 3 + Math.floor(h3(k, 1, seed) * 6)), t = [2, 2.6, 1.6, 2.2, 3, 1.4][(k + seed) % 6];
+    for (let j = 0; j < h; j++) for (let x = 0; x < S; x++) T(im, x, y + j, EA, t + (j === 0 ? 0.4 : 0)); y += h; k++; }
+  pack(im, y0 + 2, S - 2, { ph: 9, pw: 26, w: [4, 7], h: [3, 5], seed: seed + 3, shape: 'angular', gap: 14, pick: (q) => [[ST, 2.4], [LS, 2.4], [FC, 1], [EA, 4]][q % 4] });
+}
 const rows = (im, y0, y1, R, t) => { for (let y = y0; y < y1; y++) for (let x = 0; x < S; x++) T(im, x, y, R, typeof t === 'function' ? t(x, y) : t); };
 
 // 12. raked gravel: the raked crust (the rake's ridges catching the moon, the furrows in shade), pea gravel, a hoggin binding course,
 // a hardcore of broken brick and stone, loam under; a clay land drain in its gravel pack once a tile
 function rakedGravel() {
   const im = mkI(S, EA, 2);
-  rows(im, 27, S, EA, (x, y) => (y < 29 ? 3 : 2));
+  rows(im, 27, 34, EA, (x, y) => (y < 29 ? 3 : 2)); deep(im, 34, 7);
   pack(im, 30, 40, { ph: 6, pw: 12, w: [4, 6], h: [3, 4], seed: 11, shape: 'angular', pick: (k) => [[EA, 3.6], [LS, 2.6], [ST, 2.6]][k % 3] });
   rows(im, 16, 27, EA, 1);
   pack(im, 16, 27, { ph: 5, pw: 8, w: [4, 8], h: [3, 6], seed: 13, shape: 'angular', gap: 1, pick: (k, x) => [[FC, 1.6], [ST, 3], [LS, 2.8], [FS, 2.6], [ST, 2.4]][(k * 3 + (x >> 4)) % 5] });
@@ -56,7 +63,7 @@ function rakedGravel() {
 // along its scroll (the lean turns at the run's end, an upright pebble at each turn); the bed, the sand under it, the hardcore
 function pebbleMosaic() {
   const im = mkI(S, EA, 2);
-  rows(im, 25, S, EA, (x, y) => (y < 27 ? 3 : 2));
+  rows(im, 25, 34, EA, (x, y) => (y < 27 ? 3 : 2)); deep(im, 34, 14);
   pack(im, 23, 34, { ph: 6, pw: 10, w: [5, 8], h: [4, 6], seed: 31, shape: 'angular', gap: 1, pick: (k) => [[ST, 2.6], [LS, 2.6], [FC, 1.4]][k % 3] });
   rows(im, 15, 23, CR, (x, y) => [1.4, 1, 1, 1.4, 1, 0.6, 1, 0.4][y - 15]);
   for (let k = 0; k < 12; k++) glyph(im, Math.floor(h3(k, 1, 35) * S), 16 + Math.floor(h3(k, 2, 35) * 5), 'aab', { a: CR[2], b: CR[1] });
@@ -80,7 +87,7 @@ function pebbleMosaic() {
 // pitched on edge under it
 function carriageKerb() {
   const im = mkI(S, EA, 2);
-  rows(im, 28, S, EA, (x, y) => (y < 30 ? 3 : 2));
+  rows(im, 28, 34, EA, (x, y) => (y < 30 ? 3 : 2)); deep(im, 34, 21);
   rows(im, 20, 28, EA, 1);
   pack(im, 20, 30, { ph: 11, pw: 7, w: [5, 7], h: [9, 11], seed: 41, shape: 'angular', gap: 1, pick: (k, x) => [[ST, 2.8], [LS, 2.7], [ST, 2.2], [EA, 4]][(k + (x >> 3)) % 4] });
   // the lime-concrete haunch with its gravel aggregate
@@ -108,7 +115,7 @@ function carriageKerb() {
 // the stone under it with a thread of water and silt at its foot
 function terraceFlags() {
   const im = mkI(S, EA, 2);
-  rows(im, 26, S, EA, (x, y) => (y < 28 ? 3 : 2));
+  rows(im, 26, 34, EA, (x, y) => (y < 28 ? 3 : 2)); deep(im, 34, 28);
   rows(im, 18, 26, EA, 1);
   pack(im, 18, 28, { ph: 5, pw: 8, w: [5, 8], h: [3, 5], seed: 51, shape: 'angular', gap: 1, pick: (k) => [[ST, 2.6], [LS, 2.6], [FC, 1.4], [EA, 4]][k % 4] });
   rows(im, 13, 18, CR, (x, y) => [1.4, 1.1, 1.4, 1.1, 0.6][y - 13]);
@@ -162,11 +169,11 @@ function marquetry() {
 }
 
 // 17. mown turf: the close-mown sward striped by the roller (lit and shaded bands), the blades, the root thatch, the topsoil with fine
-// roots going down, then loam and sand in ruled, rolled layers; a field drain (a clay pipe in its gravel trench) once a tile
+// roots going down, then loam and sand in ruled, rolled layers; a mole's run through them once a tile
 function mownTurf() {
   const im = mkI(S, EA, 2);
   const lay = [[EA, 3], [EA, 3], [EA, 2.4], [CR, 0.8], [CR, 1.2], [EA, 3.4], [EA, 3], [EA, 3], [LS, 3], [LS, 2.6], [EA, 2.4], [EA, 2.4], [EA, 3], [CR, 0.6], [CR, 1], [EA, 2.6], [EA, 2.6], [EA, 2], [EA, 2]];
-  for (let y = 13; y < S; y++) { const [R, t] = lay[Math.min(lay.length - 1, y - 13)]; for (let x = 0; x < S; x++) T(im, x, y, R, y >= 13 + lay.length ? 2 : t); }
+  deep(im, 32, 61); for (let y = 13; y < 32; y++) { const [R, t] = lay[y - 13]; for (let x = 0; x < S; x++) T(im, x, y, R, t); }
   // the topsoil: dark, a few pale grits in it
   rows(im, 6, 13, EA, (x, y) => (y < 9 ? 4 : 3.6));
   for (let k = 0; k < 10; k++) glyph(im, Math.floor(h3(k, 1, 61) * S), 7 + Math.floor(h3(k, 2, 61) * 5), 'ab', { a: CR[1], b: CR[0] });
@@ -175,10 +182,10 @@ function mownTurf() {
   // the sward: blades in tufts, the tips lit, the shade between; the roller's stripes 32 wide
   for (let x = 0; x < S; x++) { const lit = Math.floor(x / 32) % 2 === 0, h = 2 + Math.floor(h3(x >> 1, 1, 67) * 2);
     for (let j = 0; j < 4; j++) T(im, x, j, j < 4 - h ? GR : (j === 3 ? LF : GR), j === 0 ? (lit ? 4.6 : 3.8) : j < 4 - h ? (lit ? 3.8 : 3) : j === 3 ? 1.6 : lit ? 3 : 2.4); }
-  // the field drain: a trench of gravel cut down through the layers to a clay pipe
-  const dx = 70; for (let y = 6; y < 30; y++) for (let i = 0; i < 12; i++) T(im, dx + i, y, EA, 1.2);
-  pack(im, 6, 30, { ph: 3, pw: 4, w: [3, 4], h: [2, 3], seed: 69, pick: (k, x, y) => [[CR, 1.2], [LM, 1.2], [LS, 3.4], [CR, 0.8]][Math.floor(h3(x, y, 68) * 4)], clip: [dx, dx + 12] });
-  for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d > 5.4) continue; T(im, dx + 6 + x, 24 + y, d > 3.2 ? FS : DP, d > 3.2 ? 3 + (x - y > 3 ? 1 : x - y < -3 ? -1 : 0) : 0); }
+  // a mole's run through the topsoil and the first layers: an oval dark tunnel, loose crumbs on its floor, the layers it cut ragged
+  const mx = 66, my = 15;
+  for (let y = -4; y <= 4; y++) for (let x = -10; x <= 10; x++) { const e = (x / 10) ** 2 + (y / 4) ** 2; if (e > 1) continue; T(im, mx + x, my + y, DP, e > 0.6 && y < 0 ? 1 : 0); if (e > 0.6 && y > 0 && x > 0) T(im, mx + x, my + y, EA, 3); }
+  for (let k = 0; k < 6; k++) glyph(im, mx - 7 + k * 3, my + 2 + (k % 2), 'ab', { a: EA[4], b: EA[3] });
   crust(im, 0);
   return im;
 }
@@ -187,7 +194,7 @@ function mownTurf() {
 // suspended floor spanning brick pilae, the flue void of the hypocaust between them, cold and sooted, ash on its floor
 function orangeryTiles() {
   const im = mkI(S, EA, 2);
-  rows(im, 28, S, EA, (x, y) => (y < 30 ? 3 : 2));
+  rows(im, 28, 34, EA, (x, y) => (y < 30 ? 3 : 2)); deep(im, 34, 35);
   rows(im, 24, 28, LS, (x, y) => (y === 24 ? 3.4 : 2.6)); for (let k = 0; k < 16; k++) glyph(im, Math.floor(h3(k, 1, 71) * S), 25 + (k % 2), 'ab', { a: FS[3], b: FS[2] });
   rows(im, 10, 24, DP, (x, y) => (y < 12 ? 0 : 1));
   for (let k = 0; k < 10; k++) { const x = Math.floor(h3(k, 1, 73) * S), w = 4 + Math.floor(h3(k, 2, 73) * 6); for (let i = 0; i < w; i++) { T(im, x + i, 23, HL, 2); if (i > 0 && i < w - 1) T(im, x + i, 22, HL, 1.6); } }
@@ -208,7 +215,7 @@ function orangeryTiles() {
 // hoggin and a hardcore
 function crushedBrick() {
   const im = mkI(S, EA, 2);
-  rows(im, 26, S, EA, (x, y) => (y < 28 ? 3 : 2));
+  rows(im, 26, 34, EA, (x, y) => (y < 28 ? 3 : 2)); deep(im, 34, 42);
   rows(im, 18, 26, EA, 1);
   pack(im, 18, 28, { ph: 5, pw: 8, w: [5, 8], h: [3, 5], seed: 81, shape: 'angular', gap: 1, pick: (k) => [[ST, 2.6], [LS, 2.6], [FC, 1.4], [EA, 4]][k % 4] });
   rows(im, 12, 18, LS, (x, y) => (y === 12 ? 2.4 : y & 1 ? 3 : 3.3));
@@ -231,7 +238,7 @@ export const ITEMS = [
   { k: 'dr_carriage_kerb', title: 'Carriage-sweep kerb: dressed granite, bullnosed, on a Telford bed', kind: 'floor', paint: carriageKerb },
   { k: 'dr_terrace_flags', title: 'Honey terrace flags, a gilt-bronze grate over a channel', kind: 'floor', paint: terraceFlags },
   { k: 'dr_marquetry', title: 'Marquetry floor in section: strapwork border, joists, the gilt-beaded ceiling below', kind: 'floor', paint: marquetry },
-  { k: 'dr_mown_turf', title: 'Striped mown turf over rolled layers, a field drain', kind: 'floor', paint: mownTurf },
+  { k: 'dr_mown_turf', title: "Striped mown turf over rolled layers, a mole's run", kind: 'floor', paint: mownTurf },
   { k: 'dr_orangery_tiles', title: 'Orangery tiles over a cold hypocaust', kind: 'floor', paint: orangeryTiles },
   { k: 'dr_crushed_brick', title: 'Lead-edged compartments of crushed brick and coal', kind: 'floor', paint: crushedBrick },
 ];

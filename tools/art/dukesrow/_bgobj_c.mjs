@@ -2,7 +2,7 @@
 import * as K from './_bgobj_kit.mjs';
 const { mk, at, hash, pn, cl, Ls, DR, St, Gd, Ir, Dp, Bk, Gr, Fs, Wd, Wt, Bn, YEW, BOX } = K;
 // the dovecote's brick: a dull red body, the moonlit band dulled toward fleshC (cold light takes the colour out), lime joints a step dark
-const BRK = [K.Fs[1], K.Fs[2], K.Fc[1], K.Fs[3], K.Fc[2], K.Fc[3]];
+const BRK = K.BRK;
 
 // a raking stone balustrade over a flight whose nosings are given (x of each step's mid, its tread y): vase balusters standing on the treads, a handrail that
 // follows the nosings (so a curving flight shows its curve in the rail), a die at the foot carrying an urn

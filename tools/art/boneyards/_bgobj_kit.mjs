@@ -147,9 +147,9 @@ export function flatTri(T, x0, x1, yb, h, o = {}) { const R = o.R ?? Lm, b = o.b
 // a DRUM in flint: the walling laid on the unrolled face and wrapped round (nodules and courses narrow toward both edges), its value banded across the width
 // (the shade side two steps down, a lit band on the moon side, the limb a step down again); o.bands: freestone courses at these heights above yb
 export function drumFlint(T, cx, yTop, yb, d, o = {}) { const r = d / 2, U = Math.round(Math.PI * r), tmp = new Cv(U, yb - yTop + 1);
-  flint(tmp, 0, 0, U, yb - yTop, { seed: o.seed ?? 3, ref: yb - yTop, ch: o.ch ?? 6, gal: o.gal });
+  flint(tmp, 0, 0, U, yb - yTop, { seed: o.seed ?? 3, ref: yb - yTop, ch: o.ch ?? 6, gal: o.gal, wmin: o.wmin, wmax: o.wmax, dk: o.dk, mort: o.mort });
   for (const by of o.bands ?? []) band(tmp, 0, U, yb - yTop - by, 3, { b: 1.3 });
-  const x0 = Math.round(cx - r); for (let x = x0; x < x0 + d; x++) { const u = cl((x + 0.5 - cx) / r, -0.999, 0.999), s = Math.floor((Math.asin(u) / Math.PI + 0.5) * U), dd = u < -0.78 ? -2 : u < -0.3 ? -1 : u < 0.5 ? 0 : u < 0.86 ? 1 : 0;
+  const x0 = Math.round(cx - r); for (let x = x0; x < x0 + d; x++) { const u = cl((x + 0.5 - cx) / r, -0.999, 0.999), s = Math.floor((Math.asin(u) / Math.PI + 0.5) * U), dd = u < -0.78 ? -2 : u < -0.3 ? -1 : u < 0.5 ? 0 : u < 0.86 ? (o.lift ?? 1) : (o.lift ?? 1) - 1;
     for (let y = yTop; y < yb; y++) { const c = tmp.get(s, y - yTop); if (c >>> 24) T.px(x, y, lit(c, dd)); } }
   return { x0, x1: x0 + d }; }
 // a doorway FRAME: the opening is w x h INSIDE freestone jambs (J wide, chamfered), head `kind`, a square label with label stops over a tudor head, voussoirs round a round one.

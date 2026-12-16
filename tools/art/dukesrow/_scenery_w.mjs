@@ -1,35 +1,35 @@
 // Dukes' Row scenery: WALL pieces (this part and _scenery_x), CEILING pieces (_scenery_y) and FRONT-layer pieces (_scenery_z). Kit: _scenery_kit2.mjs.
 // ROSTER (key, title, size w x h px, [foot = lowest edge over the floor, as anchored], what and why)
 // wall (sw_, mounted on the back wall; no side over 72; every wall light hangs with its lowest edge at 88 or more and carries `flames`)
-//  sw_coach_lamp     Coach lamp on a wall bracket   26x40 [88] a gilt box coach lamp (bevelled glass, silvered reflector, domed vented cap, candle tube, acorn) socketed on an iron arm with a scroll brace
-//  sw_lantern_arm    Lantern on a swan-neck arm     34x40 [88] a tapered square street lantern with a C-scroll crown, hung by its bail from a gilt-collared wrought arm with a scrolled brace
-//  sw_girandole      Gilt mirror sconce             46x56 [88] a rococo girandole: an oval looking-glass, foxed, in a carved gilt frame with a rocaille crest, two scrolled arms with candles in cups
-//  sw_hatchment      Hatchment                      42x48 [90] a funeral lozenge in a black frame: the duke's arms (grey, a chevron and a key in gold) under a ducal coronet, grey-and-gold mantling, motto scroll
-//  sw_livery_banner  Livery banner                  30x66 [48] the grey-and-gold livery: grey silk in soft folds on a gilt rod hung by cords, gold border, the Gilded Key under a coronet, scalloped foot with bullion fringe
-//  sw_cartouche      Gilt cartouche                 50x42 [60] an asymmetric rococo cartouche in gilt stucco: C- and S-scrolls, a rocaille shell, acanthus sprays, a grey field with the duke's cipher; moss in the crevices
-//  sw_bell_board     Servants' bell board           60x30 [84] five brass bells of different sizes on coiled springs under a mahogany board, painted room labels; one still swinging
-//  sw_cartel_clock   Cartel clock                   26x46 [64] a gilt-bronze rococo cartel clock: an asymmetric case of scrolls and acanthus, an enamel dial with its hands stopped, a pendulum window
-//  sw_bust_console   Bust on a console              24x46 [50] a grey stone bust of a periwigged ancestor (blank eyes, chipped nose, moss on a shoulder) on a gilt scrolled console bracket
-//  sw_dolphin_spout  Dolphin wall fountain          34x58 [16] a lead dolphin with gilt fins spouting a thin thread into a stone scallop basin on a corbel; water level, green stain under the spout
-//  sw_fire_mark      Fire-insurance mark            16x22 [84] a cast-lead oval plaque nailed high on a house: a raised gilt sun in splendour, the policy figures below worn past reading, a rust run from a nail
-//  sw_link_snuffer   Link extinguisher              18x30 [48] a wrought-iron trumpet cone on a scrolled bracket by a door, where the link-boys snuffed their torches: sooted mouth, gilt rim
-//  sw_lit_window     Lit sash window                38x54 [36] a mansion sash window (24 x 34 opening) in a stucco architrave with a gilt fillet and cornice, dim lit panes, a plum curtain half drawn, a gilt balconette
+//  sw_coach_lamp     Coach lamp on a wall bracket   29x42 [88] a black japanned box coach lamp beaded in gilt (bevelled glass, silvered reflector, domed vented cap, candle tube, acorn) socketed on an iron arm with a scroll brace
+//  sw_lantern_arm    Lantern on a swan-neck arm     35x40 [88] a tapered square street lantern with a C-scroll crown, hung by its bail from a gilt-collared wrought arm with a scrolled brace
+//  sw_girandole      Gilt mirror sconce             48x49 [88] a rococo girandole: an oval looking-glass, foxed, in a carved gilt frame with a rocaille crest, two scrolled arms with candles in cups
+//  sw_hatchment      Hatchment                      41x48 [90] a funeral lozenge in a black frame: the duke's arms (grey, a chevron and a key in gold) under a ducal coronet, grey-and-gold mantling, motto scroll
+//  sw_livery_banner  Livery banner                  32x70 [48] the grey-and-gold livery: grey silk in soft folds on a gilt rod hung by cords, gold border, the Gilded Key under a coronet, scalloped foot with bullion fringe
+//  sw_cartouche      Gilt cartouche                 49x40 [60] an asymmetric rococo cartouche in gilt stucco: C- and S-scrolls, a rocaille shell, acanthus sprays, a grey field with the duke's cipher; moss in the crevices
+//  sw_bell_board     Servants' bell board           62x31 [84] five brass bells of different sizes on coiled springs under a mahogany board, painted room labels; one still swinging
+//  sw_cartel_clock   Cartel clock                   29x50 [64] a gilt-bronze rococo cartel clock: an asymmetric case of scrolls and acanthus, an enamel dial with its hands stopped, a pendulum window
+//  sw_bust_console   Bust on a console              25x49 [50] a grey stone bust of a periwigged ancestor (blank eyes, chipped nose, moss on a shoulder) on a gilt scrolled console bracket
+//  sw_dolphin_spout  Dolphin wall fountain          29x51 [16] a lead dolphin with gilt fins spouting a thin thread into a stone scallop basin on a corbel; water level, green stain under the spout
+//  sw_fire_mark      Fire-insurance mark            18x25 [84] a cast-lead oval plaque nailed high on a house: a raised gilt sun in splendour, the policy figures below worn past reading, a rust run from a nail
+//  sw_link_snuffer   Link extinguisher              20x30 [48] a wrought-iron trumpet cone on a scrolled bracket by a door, where the link-boys snuffed their torches: sooted mouth, gilt rim
+//  sw_lit_window     Lit sash window                38x53 [34] a mansion sash window (24 x 34 opening) in a stucco architrave with a gilt fillet and cornice, dim lit panes, a plum curtain half drawn, a gilt balconette
 // ceiling (sc_, hung from the top row; the engine keeps 96 px clear under them)
-//  sc_hall_lantern   Hall lantern on a pulley        40x84  a hexagonal gilt hall lantern with its smoke bell, its line over a ceiling pulley to a gilt acorn counterweight (flames)
-//  sc_chandelier     Gilt chandelier                 62x64  a turned gilt baluster stem on a chain, two tiers of scrolled arms, candles in cups with drip pans (flames), acorn drops
-//  sc_pagoda_cage    Pagoda bird cage                30x70  an empty chinoiserie cage in gilt wire under a two-tier pagoda roof with bells at the eaves, its door open, a feather on the tray
-//  sc_velvet_swag    Velvet swag                     70x40  a plum velvet swag between two gilt rosette hooks, folds in three tones, bullion fringe, a cascading tail and tassel at each end
-//  sc_hang_basket    Hanging basket                  40x66  a gilt wirework bowl on three chains, moss lining behind the wires, ivy-leaf pelargoniums trailing in tresses, one tress dead
-//  sc_orange_net     Oranges in a net                22x60  hoarded oranges from the orangery in a knotted net bag, whipped at the neck, on a cord from an iron hook; one gone mouldy
-//  sc_corona         Corona of estate                48x80  a gilt ducal coronet hung on a chain, plum velvet curtains falling from inside it and looped back to tasselled tails
+//  sc_hall_lantern   Hall lantern on a pulley        27x88  a hexagonal gilt hall lantern with its smoke bell, its line over a ceiling pulley to a gilt acorn counterweight (flames)
+//  sc_chandelier     Gilt chandelier                 64x63  a turned gilt baluster stem on a chain, two tiers of scrolled arms, candles in cups with drip pans (flames), acorn drops
+//  sc_pagoda_cage    Pagoda bird cage                34x68  an empty chinoiserie cage in gilt wire under a two-tier pagoda roof with bells at the eaves, its door open, a feather on the tray
+//  sc_velvet_swag    Velvet swag                     72x38  a plum velvet swag between two gilt rosette hooks, folds in three tones, bullion fringe, a cascading tail and tassel at each end
+//  sc_hang_basket    Hanging basket                  38x63  a gilt wirework bowl on three chains, moss lining behind the wires, ivy-leaf pelargoniums trailing in tresses, one tress dead
+//  sc_orange_net     Oranges in a net                20x61  hoarded oranges from the orangery in a knotted net bag, whipped at the neck, on a cord from an iron hook; one gone mouldy
+//  sc_corona         Corona of estate                44x86  a gilt ducal coronet hung on a chain, plum velvet curtains falling from inside it and looped back to tasselled tails
 // front (sx_, at 'floor', layer 'front', drawn over him: all well under 40 px)
-//  sx_box_clippings  Box clippings                   32x10  a heap of fresh box clippings, small leaves in sprigs, a few cut stems
-//  sx_box_edging     Box edging                      58x14  a length of clipped dwarf box parterre edging: a firm flat clipped crest, stems at its foot, two unclipped sprigs
-//  sx_camellia_fall  Fallen camellias                34x10  whole camellia heads dropped as camellias do, plum and rose, with glossy dark leaves
-//  sx_gravel_kerb    Gravel kerb                     60x10  a bullnosed honey-stone kerb, chipped, raked gravel heaped against it and spilled over at one end
-//  sx_pineapple_down Fallen pineapple finial         30x16  a stone pineapple finial knocked off its pier, lying on its side: scale-cut body, leaf crown with gilt traces, broken dowel
-//  sx_smashed_lamp   Smashed coach lamp              30x14  a coach lamp fallen on its side, cap dented, glass broken out in shards round it, unlit
-//  sx_pot_stack      Stacked pots                    28x24  orangery pots stacked upside down in a leaning column, one rolled off, a shard
+//  sx_camellia_fall  Fallen camellias                46x13  camellia heads dropped whole on the gravel: a rose one face up on its gold boss, a plum one face down, one browned, petals, a glossy sprig
+//  sx_gravel_kerb    Gravel kerb                     62x11  two honey-stone kerbs with rounded noses, one broken short, a fresh chip, tyre scores, moss in the joint, gravel spilled over the foot
+//  sx_pineapple_down Fallen pineapple finial         37x15  a carved stone pineapple off a gate pier lying on its side, diamond scales, gilt-tipped crown (one leaf snapped), socle stub, rusted dowel
+//  sx_smashed_lamp   Smashed coach lamp              38x16  a coach lamp torn off its bracket and smashed on its side, cold (no flames): glass broken in, cap stove in, finial rolled clear, shards
+//  sx_pot_stack      Stacked pots                    33x24  the gardener's terracotta pots nested in a leaning stack, lime bloom and moss, one rolled off on its side, a shard
+//  sx_spent_link     Spent link                      42x9   a link-boy's pitch torch dropped burnt out: twisted tow bound with cord, a charred head furred with ash, a small level pool of pitch
+//  sx_gate_crest     Fallen gate crest               42x23  the overthrow crest snapped off a gate, aslant on a broken coping stone: iron C-scrolls with gilt tips, an acanthus, a coronet
 import { mk, item, lift, over, block, bar, bolt, bead, shade, shift, path, spiral, line1, tube, blade, turned, ball, ring, link, chain, flameS, candleCup,
   gScroll, beadRow, acanthus, acanthusL, rubbed, mossy, soot, H, idx, cl, OL, G, BZ, I, ST, LS, CR, LM, CP, GV, LF, GR, BK, WD, FS, GG, FL, CL, MO, MS, WT, PL, VG, HL, DP, WX,
   BN, RG, RB, RU, DT, FC } from './_scenery_kit2.mjs';
@@ -154,7 +154,7 @@ const hatchment = () => mk(44, 50, (img) => { const cx = 22, cy = 27, R = 20;
   img.px(cx - 2, 17, ST[5]); img.px(cx + 2, 17, ST[5]);
   // the motto ribbon under the shield: a gilt scroll with worn letters, its tails folded back
   tube(img, [[cx - 9, 37], [cx - 5, 36], [cx, 36.5], [cx + 5, 36], [cx + 9, 37]], { R: G, b: 2, w: 3 });
-  for (let x = cx - 6; x <= cx + 6; x += 2) if (H(x, 4) > 0.25) img.px(x, 36, BK[1]);
+  for (const [x0, n] of [[-6, 3], [-2, 2], [2, 4]]) for (let i = 0; i < n; i++) img.px(cx + x0 + i, 36, i === n - 1 && n > 2 ? G[1] : BK[2]);   // the motto worn to three smudged words
   for (const d of [-1, 1]) { img.px(cx + d * 10, 38, G[1]); img.px(cx + d * 11, 37, G[d > 0 ? 2 : 1]); img.px(cx + d * 11, 38, G[0]); }
   // weather: the black flaking at the foot corner to grey wood
   for (const [x, y] of [[cx - 1, cy + R - 2], [cx, cy + R - 2], [cx + 1, cy + R - 3], [cx - 2, cy + R - 3]]) img.px(x, y, RB[1]);
@@ -240,7 +240,7 @@ const bellBoard = () => mk(62, 32, (img) => {
   return []; });
 
 export const ITEMS = [
-  lift(item('sw_coach_lamp', 'A coach lamp off a carriage socketed on a wall arm: gilt box body, bevelled front glass with a cold glint, silvered reflector round the candle, domed vented cap and chimney, candle tube to an acorn; an iron arm and scroll brace on a gilt-edged plate (flames)', 'wall', coachLamp), 88),
+  lift(item('sw_coach_lamp', 'A coach lamp off a carriage socketed on a wall arm: black japanned box body beaded in gilt, bevelled front glass with a cold glint, silvered reflector round the candle, domed vented cap and chimney, candle tube to an acorn; an iron arm and scroll brace on a gilt-edged plate (flames)', 'wall', coachLamp), 88),
   lift(item('sw_lantern_arm', 'A tapered square lantern with a crown of gilt C-scrolls hung by its bail from a swan-neck wrought-iron arm with gilt collars, a gilt leaf and a scrolled brace (flames)', 'wall', lanternArm), 88),
   lift(item('sw_girandole', 'A rococo girandole: an oval looking-glass, foxed at its rim, giving back the moon and the candles, in a carved gilt frame with C-scrolls, a rocaille shell crest and an acanthus apron; two scrolled arms with candles in cups (flames)', 'wall', girandole), 88),
   lift(item('sw_hatchment', 'A hatchment hung by a cord over the door: a black lozenge frame with a gilt bead, the field black and slate, the duke\'s arms (grey, a gold chevron and key) under a ducal coronet with grey-and-gold mantling and a worn motto ribbon', 'wall', hatchment), 90),

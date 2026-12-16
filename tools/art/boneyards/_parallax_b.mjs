@@ -7,21 +7,21 @@ const kerbWall = (B, y, yb, sd, o = {}) => { flint(B, 0, y, W, yb, { seed: sd, r
 // a round curtain tower of the city wall: flint laced with freestone courses, wrapped round as a drum (courses and nodules narrowing to both edges, its value banded
 // across the width), a corbelled crenellated head or a conical slate cap banded the same way, slit lights
 const dband = (x, cx, w) => { const u = (x + 0.5 - cx) / (w / 2); return u < -0.78 ? -2 : u < -0.3 ? -1 : u < 0.5 ? 0 : u < 0.86 ? 1 : 0; };
-function drum(B, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h; K.drumFlint(B, cx, top, yb, w, { seed: cx, ch: 7, bands: [18, 42, 66, 90, 114, 138].filter((v) => v < h - 8) });
+function drum(B, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h; K.drumFlint(B, cx, top, yb, w, { seed: cx, ch: 4, wmin: 3, wmax: 4, dk: -0.4, mort: 0, lift: 0, bands: [18, 42, 66, 90, 114, 138].filter((v) => v < h - 8) });
   if (o.cap) { const ch = Math.round(w * 0.9); for (let y = top - ch; y < top; y++) { const q = (y - top + ch) / ch, hw = (w / 2 + 3) * q; for (let x = Math.floor(cx - hw); x < cx + hw; x++) B.px(x, y, at(K.SL, (top - y) % 5 === 0 ? 1.2 : 2.5 + dband(x, cx, 2 * hw) * 0.8)); } }
   else { for (let x = x0 - 3; x < x1 + 3; x++) for (let j = 0; j < 6; j++) B.px(x, top - 6 + j, at(Lm, (j === 0 ? 2.2 : j === 5 ? 0.4 : 1.3) + dband(x, cx, w + 6) * 0.6)); for (let x = x0 - 3; x < x1 + 3; x += 9) B.rect(x, top - 14, 6, 8, (xx, yy) => at(Lm, (yy === top - 14 ? 2.2 : 1.3) + dband(xx, cx, w + 6) * 0.6)); }
   for (const [sx, sy] of o.slits ?? []) { B.rect(cx + sx - 1, yb - sy, 3, 12, Dp[0]); if (o.lit && hash(sx, sy, 3) > 0.5) far(B, cx + sx - 1, yb - sy + 3, 3, 6, 0.9); } }
 
 // 6: the city wall beyond the yards, over the yards' own coped boundary
 export const cityWall = strip(256, { top: 0.6, bot: 4.0, moon: [150, 36, 9], stars: 40, wisps: [[30, 120, 320, 3]] }, (c, H) => {
-  c.layer(0.55, (B) => { const yb = H - 30, wt = yb - 92; flint(B, 0, wt, W, yb, { seed: 7, ref: yb, period: W, ch: 7 }); for (let y = yb - 18; y > wt + 6; y -= 24) band(B, 0, W, y, 3, { b: 1.3 }); // the curtain: flint laced with freestone courses
-    for (let x = 0; x < W; x++) for (let j = 0; j < 5; j++) B.px(x, wt - 5 + j, at(Lm, j === 0 ? 2.2 : j === 4 ? 0.4 : 1.3)); for (let x = 0; x < W; x += 12) B.rect(x, wt - 13, 7, 8, (xx, yy) => at(Lm, yy === wt - 13 ? 2.2 : 1.3 + (xx === x + 6 ? 0.7 : 0)));
+  c.layer(0.55, (B) => { const yb = H - 30, wt = yb - 92; flint(B, 0, wt, W, yb, { seed: 7, ref: yb, period: W, ch: 4, wmin: 3, wmax: 4, dk: -0.4, mort: 0 }); for (let y = yb - 18; y > wt + 6; y -= 24) band(B, 0, W, y, 3, { b: 1.3 }); // the curtain: flint at its distant scale (3..4 px), laced with freestone courses
+    for (let x = 0; x < W; x++) for (let j = 0; j < 5; j++) B.px(x, wt - 5 + j, at(Lm, j === 0 ? 2.2 : j === 4 ? 0.4 : 1.3)); for (let x = 0; x < W; x += 16) B.rect(x, wt - 13, 8, 8, (xx, yy) => at(Lm, yy === wt - 13 ? 2.2 : 1.3 + (xx === x + 7 ? 0.7 : 0)));
     for (let x = 30; x < W; x += 64) if ((x / 64 | 0) % 3 !== 1) { B.rect(x, wt + 30, 3, 12, Dp[0]); }
     drum(B, 70, yb, 54, 140, { cap: true, slits: [[0, 60], [0, 110]], lit: true }); drum(B, 262, yb, 60, 128, { slits: [[-12, 60], [12, 96]], lit: true }); drum(B, 330, yb, 60, 128, { slits: [[0, 74]] });
     const gx = 296; ashlar(B, gx - 26, yb - 92, gx + 26, yb, { ch: 8, bw: 18, b: 1.3, seed: 3 }); const gtf = K.voussoirs(B, gx, yb - 44, 18, { kind: 'pointed', k: 0.7, vw: 6, b: 1.4 }); darkIn(B, gx - 18, yb - 70, gx + 18, yb, gtf); // the gate between its towers
-    drum(B, 452, yb, 50, 150, { cap: true, slits: [[0, 80], [6, 124]], lit: true }); });
+    drum(B, 452, yb, 50, 150, { cap: true, slits: [[0, 80], [6, 124]], lit: true }); }, { night: true });
   c.mist(H - 30, 22, { k: 0.55, seed: 4 });
-  c.layer(0.12, (B) => { const yb = H - 4; graveRow(B, 0, W, yb - 30, { seed: 23, s: 0.85, mounds: false }); kerbWall(B, yb - 30, H, 31); for (const px of [96, 224, 352, 480]) { B.rect(px - 7, yb - 40, 14, 10, (x, y) => at(Lm, y === yb - 40 ? 2.3 : 1.3 + (x > px + 4 ? 0.6 : 0))); B.rect(px - 4, yb - 46, 8, 6, (x, y) => at(Lm, 1.5 + (x > px + 1 ? 0.7 : 0))); } }); });
+  c.layer(0.12, (B) => { const yb = H - 4; graveRow(B, 0, W, yb - 30, { seed: 23, s: 0.85, mounds: false }); kerbWall(B, yb - 30, H, 31); for (const px of [96, 224, 352, 480]) { B.rect(px - 7, yb - 40, 14, 10, (x, y) => at(Lm, y === yb - 40 ? 2.3 : 1.3 + (x > px + 4 ? 0.6 : 0))); B.rect(px - 4, yb - 46, 8, 6, (x, y) => at(Lm, 1.5 + (x > px + 1 ? 0.7 : 0))); } }, { night: true }); });
 
 // 7: the mortuary chapel among table tombs and graves, a yew behind its chancel
 export const mortuaryChapel = strip(256, { top: 0.6, bot: 4.1, stars: 40, wisps: [[44, 140, 20, 8]] }, (c, H) => { const yb = H - 8;

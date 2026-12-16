@@ -11,6 +11,8 @@ import { Img, hash as H0, vnoise, bayer, mix } from '../px.mjs';
 import { ENV as E, ZOMBIE as Z } from '../palette.mjs';
 import { outline } from '../deco/_brush.mjs';
 export { Img, bayer, vnoise, mix };
+// ONE WIND for the district: from the right (the dovecote's and the coach house's vanes point into it), so smoke and free branches lean LEFT everywhere
+export const WIND = -1;
 export const cl = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const at = (R, i) => R[cl(Math.round(i), 0, R.length - 1)];
 export const hash = (x, y = 0, s = 0) => H0(Math.floor(x), Math.floor(y), s);
@@ -111,7 +113,7 @@ export function hedgeMask(M, x0, x1, yb, h, o = {}) { const v = o.v ?? 1; M.rect
 // damp rising from the foot in a ragged tide (o.damp px), and rain streaks under whatever is passed in o.drips [[x0, x1, y]] (the sills and cornices)
 export function stucco(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, b = o.b ?? 3, R = o.R ?? STU, ox = o.ox ?? 0, damp = o.damp ?? 0;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let t = b; const n = pn2(x + ox, y, 64, 24, sd), m = pn2(x + ox, y, 16, 8, sd + 5);
-    if (n > 0.8 && m > 0.48) t -= 1; else if (n < 0.15 && m < 0.42) t += 1;
+    if (n > 0.84 && m > 0.52) t -= 1; else if (n < 0.1 && m < 0.4) t += 1;
     if (damp && y > y1 - damp - Math.round(pn(x + ox, 16, sd + 2) * damp * 0.6)) t -= y > y1 - 3 ? 2 : 1;
     if ((y - y0) > (y1 - y0) * 0.6 && hash((x + ox) >> 1, y >> 1, sd + 9) > 0.992 && (x & 1) === 0 && (y & 1) === 0) { for (const [i, j] of [[0, 0], [1, 0], [0, 1]]) T.px(x + i, y + j, at(R, t - 1)); continue; }
     T.px(x, y, at(R, t)); }
@@ -263,10 +265,12 @@ export function tub(T, cx, yb, w = 22, h = 20, o = {}) { const x0 = Math.round(c
 
 // ---- garden brick and espaliers -----------------------------------------------------------------------------------------------------------------------------------------
 // warm narrow garden brick (thin bricks 10 x 3 in English garden-wall bond, lime joints a step dark, a sun-warmed bloom on some): o.R = Fc (default) or Fs
-export function brick(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? Fc, b = o.b ?? 1.6, sd = o.seed ?? 3, ref = o.ref ?? y1, ox = o.ox ?? 0, bh = 4, bl = 11;
+// the district's brick ramp: a dull red body (firestone 3), its moonlit face dulled toward fleshC (cold light takes the colour out), lime joints a step dark
+export const BRK = [Fs[1], Fs[2], Fc[1], Fs[3], Fc[2], Fc[3]];
+export function brick(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? BRK, b = o.b ?? 3, sd = o.seed ?? 3, ref = o.ref ?? y1, ox = o.ox ?? 0, bh = 4, bl = 11;
   for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / bh), ry = d - row * bh, hdr = row % 4 === 3, len = hdr ? 6 : bl, off = hdr ? 2 : (row & 1) * 5;
-    for (let x = x0; x < x1; x++) { const u = x + ox + off, k = Math.floor(u / len), lu = u - k * len, hv = hash(k, row, sd); let t = b + (hv < 0.2 ? -0.5 : hv > 0.82 ? 0.5 : 0);
-      if (ry === 0 || lu === len - 1) t = b - 1.3; else if (ry === bh - 1) t += 0.4; T.px(x, y, at(R, t)); } } }
+    for (let x = x0; x < x1; x++) { const u = x + ox + off, k = Math.floor(u / len), lu = u - k * len, hv = hash(k, row, sd); let t = b + (hv < 0.2 ? -0.6 : hv > 0.84 ? 0.6 : 0);
+      if (ry === 0 || lu === len - 1) t = b - 1; else if (ry === bh - 1) t += 0.4; T.px(x, y, at(R, t)); } } }
 // a coping on a garden wall: a weathered stone roll over a drip course; the roll lit by the moon
 export function coping(T, x0, x1, y, o = {}) { const R = o.R ?? DR, b = o.b ?? 3; for (let j = 0; j < 6; j++) for (let x = x0 - 2; x < x1 + 2; x++) T.px(x, y + j, at(R, b + (j === 0 ? 1.4 : j === 1 ? 0.8 : j === 4 ? -0.6 : j === 5 ? -1.4 : 0.1) + (x >= x1 + 1 ? 0.5 : 0))); return y + 6; }
 // an ESPALIER pear trained as a candelabrum: a stem to the first tier, then o.tiers horizontal arms each turned up into an upright (a U-candelabrum), nailed to the wall
@@ -288,7 +292,7 @@ export function limeBox(T, x0, x1, ytop, ch, o = {}) { const M = new Mask(T.w, T
   clipped(T, M, x0 - 1, ytop - 4, x1 + 1, ytop + ch + 2, { R: o.R ?? BOX, b: o.b ?? 1.8, seed: sd, rough: o.rough ?? 0.06 }); }
 // a free lime or chestnut crown (unclipped, for far rows): a cloud of rounded lobes over a short trunk, lit upper right; returns the mask
 export function crown(T, cx, yb, h, w, o = {}) { const M = new Mask(T.w, T.h, T.wrap), sd = o.seed ?? 4, top = yb - h, tr = Math.round(h * 0.3);
-  for (let i = 0; i < 9; i++) { const a = hash(i, 1, sd), b2 = hash(i, 2, sd), rx = w * (0.18 + 0.12 * hash(i, 3, sd)); M.ell(cx + (a - 0.5) * w * 0.7, top + rx + b2 * (h - tr - 2 * rx), rx, rx * 0.9, 1); }
+  const ln = (o.lean ?? 1) * WIND * w * 0.16; for (let i = 0; i < 9; i++) { const a = hash(i, 1, sd), b2 = hash(i, 2, sd), rx = w * (0.18 + 0.12 * hash(i, 3, sd)), cy = top + rx + b2 * (h - tr - 2 * rx); M.ell(cx + (a - 0.5) * w * 0.7 + ln * (1 - (cy - top) / (h - tr)), cy, rx, rx * 0.9, 1); }
   M.ell(cx, top + (h - tr) * 0.55, w * 0.38, (h - tr) * 0.42, 1);
   for (let y = yb - tr - 4; y < yb; y++) for (let x = cx - 2; x < cx + 2; x++) T.px(x, y, at(Bk, 2 + (x === cx + 1 ? 1 : x === cx - 2 ? -1 : 0)));
   clipped(T, M, Math.floor(cx - w), top - 2, Math.ceil(cx + w), yb, { R: o.R ?? YEW, b: o.b ?? 2.2, seed: sd }); return M; }
@@ -451,3 +455,18 @@ export function vaneDraw(set, cx, foot, s = 1) { const h = Math.round(DOVE.vane 
 // TUFA: the grotto's rough lining (vermiculate lumps lit upper right, a few shells set in it); o.b darkens it where it lies deep in shade
 export function tufa(T, x0, y0, x1, y1, inside, sd = 6, o = {}) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; const n = vnoise(x / 5, y / 4, sd), m = vnoise((x + 3) / 5, (y - 3) / 4, sd); T.px(x, y, at(Ls, (o.b ?? 1.2) + (n > 0.62 ? 1 : n < 0.3 ? -0.6 : 0.3) + (m < n - 0.12 ? 0.6 : 0))); }
   for (let i = 0; i < 14; i++) { const x = Math.floor(x0 + 4 + hash(i, 1, sd) * (x1 - x0 - 8)), y = Math.floor(y0 + 6 + hash(i, 2, sd) * (y1 - y0 - 10)); if (!inside(x, y) || !inside(x + 4, y + 3)) continue; for (let k = 0; k < 5; k++) T.px(x + k, y + 2 - (k === 2 ? 2 : k === 1 || k === 3 ? 1 : 0), (o.b ?? 1.2) < 1 ? (k < 3 ? Ls[3] : Bn[0]) : Bn[k < 3 ? 1 : 2]); T.hline(x + 1, x + 3, y + 3, (o.b ?? 1.2) < 1 ? Ls[1] : Bn[0]); T.px(x + 2, y + 1, Bn[0]); } }
+
+// the CLOCK TURRET of the coach house (one design for drb_coach_house and par_coach_yard): a stucco base with a plum dial and gilt ticks, an open lantern,
+// a little lead dome and the gilt vane, a running horse over the arrow (pointing into the wind, from the right); tb = the ridge it stands on
+export function clockTurret(T, ax, tb, sd = 41) { const tw = 34, tx = ax - tw / 2, th = 30; stucco(T, tx, tb - th, tx + tw, tb, { b: 2.9, seed: sd + 6 }); for (let y = tb - th; y < tb; y++) { T.px(tx + tw - 1, y, at(STU, 4)); T.px(tx, y, at(STU, 2)); } band(T, tx, tx + tw, tb - th - 5, 'plain', { ov: 3 });
+    const dy = tb - th / 2 - 1, r = 10; for (let y = dy - r - 2; y <= dy + r + 2; y++) for (let x = ax - r - 2; x <= ax + r + 2; x++) { const d = Math.hypot(x + 0.5 - ax, y + 0.5 - dy); if (d < r) T.px(x, y, Pl[1]); else if (d < r + 2) T.px(x, y, d > r + 1 ? Gd[1] : Gd[2]); }
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; T.px(Math.round(ax + Math.cos(a) * (r - 2) - 0.5), Math.round(dy + Math.sin(a) * (r - 2) - 0.5), k % 3 === 0 ? Gd[3] : Gd[1]); }
+    for (let t = 0; t < 6; t++) T.px(ax, dy - t, Gd[2]); for (let t = 0; t < 5; t++) T.px(ax + t, dy + Math.round(t * 0.4), Gd[2]);
+    const lb = tb - th - 5, lw = 26, lx = ax - lw / 2, lh = 22; for (let y = lb - lh; y < lb; y++) for (let x = lx; x < lx + lw; x++) { const col = x - lx < 4 || x - lx >= lw - 4 || (x - lx >= 11 && x - lx < 15); T.px(x, y, col ? at(DR, 3 + (x - lx === lw - 1 || x - lx === 14 ? 0.8 : 0)) : y < lb - lh + 6 ? Dp[0] : Dp[1]); }
+    for (const ex of [lx + 4, lx + 15]) for (let y = lb - lh; y < lb - lh + 5; y++) for (let x = ex; x < ex + 7; x++) { const d = Math.hypot(x + 0.5 - (ex + 3.5), (lb - lh + 5) - y); if (d > 3.5) T.px(x, y, at(DR, 3)); }
+    band(T, lx, lx + lw, lb - lh - 4, 'sill', { ov: 2 });
+    const dr = 12, dcy = lb - lh - 4; for (let y = dcy - dr; y < dcy; y++) for (let x = ax - dr; x < ax + dr; x++) { const u = (x + 0.5 - ax) / dr, v = (dcy - y - 0.5) / dr; if (u * u + v * v > 1) continue; T.px(x, y, at(Ir, 2 + (u > 0.35 ? 1 : u < -0.45 ? -0.8 : 0.2) + (v > 0.85 ? 0.5 : 0))); }
+    const vy = dcy - dr; for (let y = vy - 5; y < vy; y++) T.px(ax, y, Ir[3]); T.hline(ax - 11, ax + 10, vy - 5, Gd[1]); T.px(ax + 11, vy - 5, Gd[2]); T.px(ax + 10, vy - 6, Gd[2]); T.px(ax + 10, vy - 4, Gd[2]); T.rect(ax - 12, vy - 7, 2, 5, Gd[1]); for (let y = vy - 9; y < vy - 6; y++) T.px(ax, y, Ir[3]);
+    const M = new Mask(T.w, T.h, T.wrap), hx = ax - 1, hy = vy - 13; M.ell(hx, hy, 7, 3); M.poly([[hx + 4, hy - 2], [hx + 8, hy - 7], [hx + 11, hy - 7], [hx + 12, hy - 5], [hx + 9, hy - 4], [hx + 7, hy]]); M.poly([[hx + 9, hy - 8], [hx + 10, hy - 10], [hx + 10, hy - 7]]);
+    M.seg(hx + 5, hy + 2, hx + 11, hy + 1, 2); M.seg(hx + 4, hy + 2, hx + 9, hy + 5, 1.6); M.seg(hx - 5, hy + 2, hx - 11, hy + 5, 2); M.seg(hx - 4, hy + 2, hx - 9, hy + 6, 1.6); M.poly([[hx - 6, hy - 2], [hx - 13, hy - 1], [hx - 15, hy + 2], [hx - 11, hy + 1], [hx - 6, hy + 1]]);
+    for (let y = vy - 26; y < vy - 6; y++) for (let x = ax - 18; x < ax + 16; x++) if (M.get(x, y)) T.px(x, y, !M.get(x, y - 1) || !M.get(x + 1, y) ? Gd[3] : M.get(x, y + 1) ? Gd[2] : Gd[1]); }
