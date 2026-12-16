@@ -8,7 +8,7 @@ const exvoto = (B, x, y, k) => { B.px(x + 2, y - 2, Ir[2]); if (k < 0.35) { for 
 // 11: the pilgrims' chapel: a rock-cut apse with its altar block and slab, the plaster scratched all over with names and crosses, ex-voto plaques, lamps in niches
 const pilgrimChapel = room(240, (c, H) => { const yf = H - 8;
   c.layer(0, (B) => { K.tufa(B, 0, 0, W, H, { b: 3, seed: 53, ref: yf, damp: 12 }); vaultBand(B, 18, { luc: [[420, 12]] });
-    const has0 = K.plaster(B, 120, 24, 400, yf - 2, { seed: 5, keep: 0.22 }); K.graffiti(B, 124, 40, 396, yf - 30, { seed: 9, n: 60, b: 4 });
+    const has0 = K.plaster(B, 120, 24, 400, yf - 2, { seed: 5, keep: 0.3, b: 2.4 }); K.graffiti(B, 124, 40, 396, yf - 30, { seed: 9, n: 60, b: 3.4 });
     // the apse: a deep round-headed recess, its half-dome's shadow at the crown, the altar block and slab before its back wall
     const ys = 104, hw = 54; K.cut(B, K.archHole(256, ys, hw, yf), 200, ys - hw - 1, 312, yf, { b: 3, fill: (x, y, e) => { const d = Math.hypot(x + 0.5 - 256, Math.max(0, ys - y)); if (e === 'soffit' || (y < ys && d > hw - 6)) return at(TU, 1); const hp = K.pn(x, y, 16, 12, 7) > 0.3; return hp ? at(PL, 2 + (x > 290 ? 0.6 : 0) + (y < ys - 20 ? -0.6 : 0)) : at(TU, 2); } });
     K.graffiti(B, 210, 80, 300, yf - 40, { seed: 13, n: 30, b: 4 }); for (const [x, y] of [[236, 74], [272, 70]]) { B.vline(x + 2, y, y + 9, at(PL, 4)); B.hline(x, x + 4, y + 3, at(PL, 4)); }
@@ -24,12 +24,18 @@ const pilgrimChapel = room(240, (c, H) => { const yf = H - 8;
 const shoredGallery = room(224, (c, H) => { const yf = H - 8;
   c.layer(0, (B) => { K.tufa(B, 0, 0, W, H, { b: 3, seed: 59, ref: yf, damp: 10 }); vaultBand(B, 20, { b: 1.6 });
     K.loculi(B, 0, W, 34, yf - 14, { h: 16, gap: 11, seed: 61, open: 0.35, period: true });
-    for (let i = 0; i < 4; i++) { const x = i * 128 + 20, cs = 3 + i; // cracks running from the vault down between the frames
-      let cx = x + 60, cy = 22; for (let k = 0; k < 40; k++) { B.px(cx, cy, at(TU, 0)); B.px(cx - 1, cy, at(TU, 4)); cy++; if (hash(k, cs, 5) > 0.6) cx += hash(k, cs, 6) > 0.5 ? 1 : -1; }
-      K.beam(B, x - 8, x + 52, 20, 7); for (let xx = x - 6; xx < x + 50; xx += 5) B.rect(xx, 16, 4, 4, at(Wd, 1.6 + (xx & 4 ? 0.5 : 0))); for (const wx of [x - 2, x + 22, x + 42]) B.rect(wx, 18, 4, 2, Wd[3]);
-      K.post(B, x - 4, 27, yf - 3, 8, { split: i === 2 }); K.post(B, x + 40, 27, yf - 3, 8); B.rect(x - 8, yf - 3, 16, 3, at(Wd, 1.5)); B.rect(x + 36, yf - 3, 16, 3, at(Wd, 1.5));
-      K.brace(B, x + 4, 46, x + 16, 29, 3); K.brace(B, x + 40, 46, x + 28, 29, 3);
-      if (i === 1) { B.rect(x + 47, 96, 3, 2, Ir[2]); B.vline(x + 49, 98, 104, Ir[1]); K.lamp(B, x + 50, 110, { dim: false }); } }
+    // cracks running from the vault down where the shoring holds it
+    for (const [x0, cs] of [[96, 3], [214, 4], [372, 5], [470, 6]]) { let cx = x0, cy = 22; for (let k = 0; k < 34 + cs * 4; k++) { B.px(cx, cy, at(TU, 0)); B.px(cx - 1, cy, at(TU, 4)); cy++; if (hash(k, cs, 5) > 0.6) cx += hash(k, cs, 6) > 0.5 ? 1 : -1; } }
+    // the shoring, three kinds and never two alike: a cap-beam frame with knee braces, a lone raking shore, a timber crib built up to a head beam, a wide split frame
+    const frame = (x, w, o = {}) => { K.beam(B, x - 8, x + w + 8, 20, 7); for (let xx = x - 6; xx < x + w + 6; xx += 5) B.rect(xx, 16, 4, 4, at(Wd, 1.6 + (xx & 4 ? 0.5 : 0)));
+      for (const wx of [x - 2, x + Math.round(w / 2) - 2, x + w - 6]) B.rect(wx, 18, 4, 2, Wd[3]);
+      K.post(B, x - 4, 27, yf - 3, 8, { split: o.split }); K.post(B, x + w - 4, 27, yf - 3, 8); B.rect(x - 8, yf - 3, 16, 3, at(Wd, 1.5)); B.rect(x + w - 8, yf - 3, 16, 3, at(Wd, 1.5));
+      K.brace(B, x + 4, 46, x + 16, 29, 3); K.brace(B, x + w - 4, 46, x + w - 16, 29, 3); };
+    frame(40, 52); frame(272, 88, { split: true }); B.rect(318, 96, 3, 2, Ir[2]); B.vline(320, 98, 104, Ir[1]); K.lamp(B, 321, 110, { dim: false });
+    K.brace(B, 150, yf - 4, 192, 28, 6); for (let y = 22; y < 28; y++) for (let x = 184; x < 202; x++) B.px(x, y, at(Wd, 2 + (y === 22 ? 1 : 0)));
+    for (let x = 140; x < 166; x++) for (let y = yf - 4; y < yf; y++) B.px(x, y, at(Wd, 2 + (y === yf - 4 ? 1 : 0) - (x === 140 ? 1 : 0))); for (let j = 0; j < 4; j++) for (let i = 0; i <= j; i++) B.px(167 + i, yf - 4 + j, at(Wd, 2.6));
+    const cx0 = 416, cw = 44; K.beam(B, cx0 - 14, cx0 + cw + 14, 20, 7); for (let k = 0, y = yf - 3; y > 27; k++, y -= 6) { if (k % 2 === 0) for (let j = 0; j < 6; j++) for (let x = cx0; x < cx0 + cw; x++) B.px(x, y - 6 + j, at(Wd, 2 + (j === 0 ? 1 : j === 5 ? -1 : 0) + (x === cx0 + cw - 1 ? 0.5 : 0) + (j === 3 && pn(x, y, 8, 1, 4) > 0.7 ? -0.7 : 0)));
+      else { for (let j = 0; j < 6; j++) for (let x = cx0 + 6; x < cx0 + cw - 6; x++) B.px(x, y - 6 + j, at(TU, 0.6 + (hash(x >> 2, (y >> 1) + j, 7) > 0.6 ? 0.8 : 0))); for (const ex of [cx0, cx0 + cw - 6]) for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) B.px(ex + i, y - 6 + j, at(Wd, (i === 0 || j === 5 ? 1.4 : 2.8) + ((i === 2 || i === 3) && (j === 2 || j === 3) ? -0.8 : 0))); } }
     floor(B, yf, H); });
 });
 // 13: the deep end's wall: knuckle-end courses between bands of long bones laid side-on, skull bands, an arched recess of bone in every bay, each holding its own dead

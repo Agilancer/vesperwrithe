@@ -32,8 +32,8 @@ const sootLicks = (img) => {
         const g = Math.floor((x - Math.round(c) + 40) / 2), top = 0.62 + 0.38 * H(g, seed, 3); if (v > top) continue;
         const s = v * 0.8 + d * 0.4 + (v / top > 0.85 ? 0.3 : 0);
         img.px(x, y, s < 0.38 ? DP[0] : s < 0.62 ? DP[1] : s < 0.86 ? BK[2] : TF[2]); } } };
-  plume(26, 45, 31, 5, 3, 5);
-  plume(11, 45, 44, 7, 5, 2);
+  plume(27, 45, 32, 6, 4, 5);
+  plume(12, 45, 44, 9, 6, 2);
 };
 
 // ---- pilgrim marks: lines cut into the tufa with a knife point: the fresh cut pale (old ones weathered a step back), a shadow pixel on
@@ -112,7 +112,8 @@ const tufaCrumble = (img) => {
 // ---- oil runs: lamp oil soaked into the rock under a shelf, a dark amber stain at the top running down in streaks, glossy on their right
 // side near the top, each ending in a swollen drop
 const oilRuns = (img) => {
-  blob(img, 13, 3, 12.5, 3.6, 6, (x, y, d) => img.px(x, y, d < 0.5 ? BK[1] : d < 0.8 ? WD[1] : TF[1]), 0.4);
+  for (let x = 1; x < 25; x++) { const dep = 3 + Math.floor(H(x >> 1, 6, 2) * 4) - (x < 3 || x > 22 ? 2 : 0);
+    for (let y = 0; y <= dep; y++) img.px(x, y, y === 0 ? WD[1] : y < dep - 1 ? BK[1] : y < dep ? WD[1] : TF[1]); }
   for (const [x, L, s] of [[3, 17, 1], [8, 33, 2], [12, 11, 3], [16, 25, 4], [21, 15, 5]]) { let ox = 0;
     for (let j = 4; j < L; j++) { if (j > 8 && H(j >> 2, s, 4) > 0.8) ox += H(j, s, 5) > 0.5 ? 1 : -1; ox = cl(ox, -1, 1);
       img.px(x + ox, j, BK[1]); img.px(x + ox + 1, j, j < 12 && j > 5 ? WD[2] : WD[1]); }
@@ -149,13 +150,17 @@ const dragMarks = (img) => {
 // ---- salt bloom: a damp stain spread from a joint (a darker wash, its tide line darker still) with salt-petre crusted along the drying
 // edge in fuzzy clusters, thickest along the top where the water breathes out
 const saltBloom = (img) => {
-  blob(img, 18, 14, 14, 9.5, 8, (x, y, d) => img.px(x, y, d > 0.8 ? TF[1] : TF[2]), 0.3);
-  for (const [x, L] of [[11, 7], [17, 11], [24, 6]]) for (let j = 0; j < L; j++) { img.px(x, 21 + j, TF[2]); img.px(x + 1, 21 + j, j > L - 3 ? TF[1] : TF[2]); }
-  const S = new Img(img.w, img.h);
-  blob(S, 18, 14, 16.5, 11.5, 8, (x, y, d) => { if (d < 0.7) return; const g = H(x >> 1, y >> 1, 9); if (g < (y < 15 ? 0.3 : 0.72)) return;
-    const lo = (y & 1) === 1; S.px(x, y, g > 0.86 && !lo ? PL[5] : g > 0.6 && !lo ? PL[4] : PL[3]); }, 0.3);
-  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!S.a(x, y)) continue; const n = S.a(x - 1, y) + S.a(x + 1, y) + S.a(x, y - 1) + S.a(x, y + 1); if (n) img.px(x, y, S.get(x, y)); }
-  for (const [x, y, L] of [[12, 10, 3], [21, 9, 3], [26, 14, 2], [15, 15, 2]]) { vl(img, x, y, L, PL[3]); vl(img, x + 1, y, L - 1, PL[4]); }
+  // the damp: a wash spread from a joint near the top, lobed downward where it ran (two hard bands, the tide line darker)
+  const D = new Img(img.w, img.h);
+  blob(D, 18, 12, 14, 8, 8, (x, y) => D.px(x, y, 0xffffffff), 0.3);
+  blob(D, 16, 19, 8, 9, 3, (x, y) => D.px(x, y, 0xffffffff), 0.35);
+  blob(D, 24, 17, 5, 8, 5, (x, y) => D.px(x, y, 0xffffffff), 0.35);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!D.a(x, y)) continue; const rim = !D.a(x - 1, y) || !D.a(x + 1, y) || !D.a(x, y + 1) || !D.a(x - 2, y) || !D.a(x + 2, y) || !D.a(x, y + 2); img.px(x, y, rim ? TF[2] : TF[3]); }
+  // the salt: a crust along the upper tide line where the water breathes out, in 2 x 2 tufts, three tones, and a few tufts lower down
+  for (let y = 0; y < img.h; y += 2) for (let x = 0; x < img.w; x += 2) { let edge = 0;
+    for (let j = -2; j <= 3; j++) for (let i = -2; i <= 3; i++) if (D.a(x + i, y + j) !== D.a(x, y)) edge = 1;
+    if (!edge) continue; const g = H(x >> 1, y >> 1, 9), top = y < 14; if (g < (top ? 0.22 : 0.74)) continue;
+    const a = g > 0.8 && top ? PL[5] : PL[4], b = PL[3]; img.px(x, y, a); img.px(x + 1, y, g > 0.5 ? a : b); img.px(x, y + 1, b); if (g > 0.45) img.px(x + 1, y + 1, b); }
 };
 
 // ---- tabula ghost: the whitewash ground of a painted epitaph, eaten at its edges; the red frame (a tabula with its dovetail ears) faded
@@ -165,7 +170,7 @@ const tabulaGhost = (img) => {
   const red = (x, y) => { if (!img.a(x, y)) return; img.px(x, y, H(x >> 2, y >> 2, 5) > 0.35 ? FR[4] : FR[3]); };
   for (let x = 10; x <= 36; x++) { red(x, 5); red(x, 19); } for (let y = 5; y <= 19; y++) { red(10, y); red(36, y); }
   for (const s of [-1, 1]) { const bx0 = s < 0 ? 10 : 36; for (let k = 0; k <= 6; k++) { red(bx0 + s * k, 12 - Math.round(k * 0.9)); red(bx0 + s * k, 12 + Math.round(k * 0.9)); } for (let y = 6; y <= 18; y++) red(bx0 + s * 6, y); }
-  const g = new Img(img.w, img.h); for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (img.a(x, y)) g.px(x, y, 1);
+  const g = new Img(img.w, img.h); for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (img.a(x, y)) g.px(x, y, 0xffffffff);
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!g.a(x, y)) continue; if (!g.a(x, y - 1) || !g.a(x + 1, y)) img.px(x, y, PL[3]); if (!g.a(x - 1, y + 1) && x > 0) img.px(x - 1, y + 1, DT[1]); }
   for (const [y, segs] of [[9, [[13, 3], [17, 4], [22, 2], [25, 5], [31, 3]]], [14, [[13, 5], [19, 3], [23, 4], [29, 4]]]]) for (const [x, w] of segs) for (let i = 0; i < w; i++) { if (H(x + i, y, 3) > 0.82) continue; on(img, x + i, y, FR[3]); on(img, x + i, y + 1, H(x + i, y, 4) > 0.5 ? FR[3] : FR[2]); }
 };

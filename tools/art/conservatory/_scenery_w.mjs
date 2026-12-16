@@ -3,7 +3,7 @@
 // wall (sw_, mounted on the back wall; no side over 72) in this part: the heating, its instruments and the stoke-hole bell
 //  sw_riser_valve   Flow-and-return risers     40x72 [0]  two 4-inch cast-iron hot-water pipes up out of the floor grating, spigot-and-socket joints, wall clips,
 //                                                         a gate valve with a rust-red handwheel on the flow (lime crust weeping from its gland), an air cock
-//                                                         and a drain cock on the return; both turn back through the wall at the top; a fern at their foot
+//                                                         and a drain cock on the return; both pass back through the wall at the top through a cast plate; a fern at their foot
 //  sw_pipe_run      Pipe run and return bend   72x26 [12] the flow over the return on two cast pipe-stands with rollers, joined at the west end by a cast return
 //                                                         bend with its air cock, passing back into the wall at the east; an evaporating trough of still water
 //                                                         sits on the flow; paint flaking, rust at the sockets
@@ -47,16 +47,16 @@ function pipeHead(img, cx, cy, dir) { const P = dir === 'up' ? [[-1, 0, 4], [0, 
 // ------------------------------------------------------------ sw_riser_valve
 // two 4-inch cast-iron pipes (the flow and the return) rise out of the floor grating through iron sleeves, socketed every length, held to the wall by
 // strap clips; a gate valve on the flow, its bonnet toward us and its rust-red handwheel face-on, lime crust weeping from the gland; an air cock high
-// on the return and a drain cock low; both pipes turn back through the wall at the top over cast collars. A hart's-tongue fern grows in the grating.
+// on the return and a drain cock low; at the top both pass back through the wall into the stove house, flanged to a cast plate. A hart's-tongue fern grows in the grating.
 const riserValve = () => mk(40, 72, (img) => { const A = 12, B = 27;
-  // the wall collars at the top where the pipes pass back through the wall
-  for (const cx of [A, B]) { disc(img, cx + 0.5, 7.5, 5.6, PW, 2, { rim: 1.3 }); bolt(img, cx - 4, 7, I, 3); bolt(img, cx + 3, 7, I, 3); }
   // the pipes, socketed (the return's joints stagger the flow's)
-  ironPipe(img, A, 7, A, 70, 5, [17, 47], 1); ironPipe(img, B, 7, B, 70, 5, [21, 43], 2);
-  pipeHead(img, A, 6, 'up'); pipeHead(img, B, 6, 'up');
+  ironPipe(img, A, 8, A, 70, 5, [17, 47], 1); ironPipe(img, B, 8, B, 70, 5, [21, 43], 2);
+  // at the top both pass back through the wall: a cast wall plate, a flange where each pipe enters it
+  block(img, 5, 2, 30, 6, PW, 2, { hi: 1 }); img.px(5, 2, 0); img.px(34, 2, 0); for (const bx of [6, 19, 32]) bolt(img, bx, 3, I, 3);
+  for (const cx of [A, B]) { bar(img, cx - 4, 8, 9, 2, 2, PW); img.px(cx - 4, 8, PW[3]); img.px(cx + 4, 8, PW[4]); }
   // the floor sleeves
   for (const cx of [A, B]) { block(img, cx - 3, 68, 7, 4, I, 2, { hi: 1 }); img.px(cx - 3, 68, I[2]); }
-  flake(img, A - 2, 9, 5, 58, 3, 0.3); flake(img, B - 2, 9, 5, 58, 7, 0.24);
+  flake(img, A - 2, 9, 5, 58, 3, 0.3); flake(img, B - 2, 9, 5, 58, 7, 0.24); flake(img, 5, 2, 30, 6, 9, 0.3);
   // the gate valve on the flow: flanged body, bolts, the bonnet under a rust-red handwheel face-on
   for (const fy of [33, 47]) { bar(img, A - 5, fy, 11, 2, 2, I); bolt(img, A - 5, fy, I, 3); bolt(img, A + 4, fy, I, 3); }
   img.ellipse(A + 0.5, 40.5, 4.6, 6, (x, y, u, v) => idx(I, 1 + (u * 0.6 - v * 0.8 > 0.4 ? 2 : u * 0.6 - v * 0.8 > -0.2 ? 1 : 0)));
@@ -212,6 +212,10 @@ const wheelLight = () => mk(46, 46, (img) => { const cx = 23, cy = 23, R0 = 18.4
   const hole = (x, y) => { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); return seg(x, y) === 0 && d > 8.2 + Math.abs(Math.sin(a * 17)) * 1.6 && d < 18.4 - Math.abs(Math.sin(a * 11 + 1)) * 1.8 && a > 0.05 + Math.abs(Math.sin(d * 1.7)) * 0.1 && a < 0.76 - Math.abs(Math.sin(d * 1.1 + 2)) * 0.1; };
   for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) if (hole(x, y)) img.px(x, y, DP[0]);
   for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) if (!hole(x, y) && seg(x, y) === 0 && (hole(x - 1, y) || hole(x, y + 1) || hole(x - 1, y + 1) || hole(x + 1, y))) img.px(x, y, (x * 3 + y) % 4 ? GZ[5] : GZ[6]);
+  // three shards still held in the putty, pointing into the hole
+  const pol = (a, d) => [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+  for (const tri of [[pol(0.22, 18.6), pol(0.5, 18.6), pol(0.38, 12.6)], [pol(0.78, 10.5), pol(0.78, 16.5), pol(0.58, 14.2)], [pol(0.08, 8.4), pol(0.08, 12.5), pol(0.24, 10.2)]])
+    img.poly(tri, (x, y) => (hole(x, y) ? (hole(x + 1, y - 1) ? GZ[3] : GZ[5]) : 0));
   // the glazing bars: eight radial bars and the ring bar, painted, the side toward the light a step up
   for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d > R0 + 0.3 || d < 2.5) continue; let on = false, lit = false;
     if (d >= Ri && d <= Rb) { on = true; lit = (dx * LX + dy * LY) / d < 0; }
@@ -259,7 +263,7 @@ const hoseCoil = () => mk(36, 56, (img) => { const tx = 7;
   return []; });
 
 export const ITEMS = [
-  lift(item('sw_riser_valve', 'Flow-and-return risers: two socketed cast-iron hot-water pipes up out of the floor grating and back through the wall, strap clips, a gate valve with a rust-red handwheel weeping lime, an air cock and a drain cock, a fern at their foot', 'wall', riserValve), 0),
+  lift(item('sw_riser_valve', 'Flow-and-return risers: two socketed cast-iron hot-water pipes up out of the floor grating and back through the wall through a cast plate, strap clips, a gate valve with a rust-red handwheel weeping lime, an air cock and a drain cock, a fern at their foot', 'wall', riserValve), 0),
   lift(item('sw_pipe_run', 'A pipe run low on the wall: the flow over the return on cast pipe-stands with rollers, a cast return bend with its air cock, an evaporating trough of still water on the flow; flaking paint, rust at the sockets', 'wall', pipeRun), 12),
   lift(item('sw_altitude_gauge', 'The boiler\'s altitude gauge: a brass bezel round a yellowed dial of ticks (no numerals), needle and dull red set hand, on a pigtail syphon with a plug cock and lever, out of a wall flange', 'wall', altGauge), 42),
   lift(item('sw_six_thermo', 'A Six\'s maximum-and-minimum thermometer on an arched boxwood board hung on a ring: the U-tube, spirit and expansion bulbs, mercury at two levels, the steel indices, tick scales', 'wall', sixThermo), 40),

@@ -427,3 +427,71 @@ export function gableHouse(T, cx, yb, w, eave, rise, o = {}) { const x0 = Math.r
 export function blind(T, x0, x1, y0, y1, o = {}) { for (let y = y0; y < y1; y++) { const j = pmod(y - y0, 3); for (let x = x0; x < x1; x++) T.px(x, y, j === 2 ? E.bark[1] : at(DW, j === 0 ? 3 : 2) ); }
   for (let x = x0; x < x1; x += 2) if (hash(x >> 1, y0, o.seed ?? 1) > 0.8) for (let y = y0 + 3 * Math.floor(hash(x, 2, o.seed ?? 1) * ((y1 - y0) / 3)); y < Math.min(y1, y0 + 3 * Math.floor(hash(x, 2, o.seed ?? 1) * ((y1 - y0) / 3)) + 4); y++) T.px(x, y, E.bark[0]);
   T.rect(x0 - 1, y1, x1 - x0 + 2, 4, DW[1]); T.hline(x0 - 1, x1, y1, DW[3]); T.hline(x0 - 1, x1, y1 + 3, E.bark[0]); }
+// the WATER TOWER: a SECTIONAL tank of flanged cast-iron plates (16 px panels, their flanges standing proud: lit top and right, bolts in pairs, rust bled down
+// the seams) under a low cover with a cresting, on four cast-iron legs (two seen) battered out to stone pads, braced by struts and crossed tie-rods with
+// turnbuckles, a caged ladder up the right leg, the rising main and the overflow down the left; returns the tank box
+export function waterTower(T, cx, yb, o = {}) { const tw = o.tw ?? 112, th = o.th ?? 56, lh = o.lh ?? 150, bw = o.bw ?? tw + 24, tx0 = Math.round(cx - tw / 2), ty = yb - lh - th, sd = o.seed ?? 4, dim = o.dim ?? 0, n = Math.max(1, Math.round(lh / 50));
+  const legX = (s, y) => cx + s * (tw / 2 - 8 + ((bw - tw) / 2 + 8) * ((y - (yb - lh)) / lh)), bands = []; for (let k = 1; k < n + 1; k++) bands.push(Math.round(yb - lh + (lh * k) / (n + 1)));
+  // the struts and tie-rods (behind the legs)
+  const ys = [yb - lh + 2, ...bands]; for (let k = 0; k + 1 < ys.length + 1; k++) { const ya = ys[k], yb2 = ys[k + 1] ?? yb - 8; if (yb2 === undefined) break; line(T, legX(-1, ya), ya, legX(1, yb2), yb2, IR[2]); line(T, legX(1, ya), ya, legX(-1, yb2), yb2, IR[1]); const mx = cx, my = (ya + yb2) / 2; T.rect(mx - 1, my - 2, 3, 4, IR[3]); T.px(mx + 1, my - 2, IR[4]); }
+  for (const y of bands) barH(T, Math.round(legX(-1, y)), y, Math.round(legX(1, y)), y + 4, { dens: 0.04, seed: y });
+  // the legs: cast-iron columns battered out, each on a stone pad
+  for (const s of [-1, 1]) { const P = [[legX(s, yb - lh), yb - lh], [legX(s, yb - 4), yb - 4]]; tube(T, P, 7, PI, { b: 3, hi: 1 }); flake(T, Math.round(Math.min(legX(s, yb - lh), legX(s, yb))) - 3, yb - lh, Math.round(Math.max(legX(s, yb - lh), legX(s, yb))) + 4, yb - 6, { seed: sd + s, dens: 0.02, mask: (x, y) => Math.abs(x + 0.5 - legX(s, y)) < 3 });
+    const px = Math.round(legX(s, yb)); T.rect(px - 7, yb - 5, 14, 5, at(RK, 2)); T.hline(px - 7, px + 6, yb - 5, at(RK, 4)); T.vline(px + 6, yb - 4, yb - 1, at(RK, 3)); footRust(T, px - 3, px + 4, yb - 5, 5, sd + s); }
+  // the ladder up the right leg (rails 7 apart, rungs every 5), its hoops at the top
+  { const lx = Math.round(legX(1, yb - lh)) + 6; for (let y = ty + th - 6; y < yb - 2; y++) { T.px(lx, y, IR[2]); T.px(lx + 7, y, IR[3]); if (pmod(y - yb, 5) === 0) T.hline(lx + 1, lx + 6, y, IR[3]); } for (let y = ty + th + 4; y < ty + th + 40; y += 8) { T.px(lx - 1, y, IR[2]); T.hline(lx - 1, lx + 9, y - 1, IR[2]); T.px(lx + 9, y, IR[3]); } }
+  // the rising main and the overflow down the left
+  { const px = Math.round(legX(-1, yb - lh)) - 9; for (let y = ty + 10; y < yb - 1; y++) { T.px(px, y, IR[1]); T.px(px + 1, y, IR[2]); T.px(px + 2, y, IR[3]); } for (let x = px; x < tx0 + 2; x++) { T.px(x, ty + 9, IR[3]); T.px(x, ty + 10, IR[2]); T.px(x, ty + 11, IR[1]); } T.rect(px - 1, ty + 8, 5, 5, IR[2]); T.rect(px - 1, yb - 12, 5, 3, IR[3]); }
+  // the tank: panels with proud flanges, bolts, rust bleeding from the seams
+  for (let y = ty; y < ty + th; y++) for (let x = tx0; x < tx0 + tw; x++) { const u = pmod(x - tx0, 16), v = pmod(y - ty, 14); let c = at(IR, 2 + (u > 12 ? 0 : 0) - (v > 11 ? 1 : 0));
+    if (u === 0) c = IR[1]; else if (u === 1) c = IR[3]; if (v === 0) c = IR[3 + (x > cx ? 0 : 0)]; else if (v === 1) c = IR[1]; if ((u === 1 || v === 0) && hash(x >> 2, y >> 2, sd) > 0.7) c = RU[1]; T.px(x, y, c); }
+  for (let y = ty + 4; y < ty + th; y += 7) for (let x = tx0; x <= tx0 + tw; x += 16) { T.px(x + 1, y, IR[4]); T.px(x - 1, y, IR[0]); }
+  for (let x = tx0 + 2; x < tx0 + tw - 2; x += 16) for (let k = 0; k < 2; k++) { const rx = x + 2 + Math.floor(hash(x, k, sd) * 10), L = 6 + Math.floor(hash(x, k + 3, sd) * 18); if (hash(x, k + 5, sd) < 0.45) continue; for (let j = 0; j < L; j++) T.px(rx, ty + 2 + (k * 14) + j, j < 3 ? RU[2] : RU[1]); }
+  T.map(tx0 + tw - 3, ty, tx0 + tw, ty + th, (c) => lit(c, 1)); T.map(tx0, ty, tx0 + 2, ty + th, (c) => lit(c, -1));
+  // the cover: a low pitched lid with a moulded rim, a cresting and a vent
+  barH(T, tx0 - 3, ty - 4, tx0 + tw + 3, ty, { hi: true, seed: sd + 2 }); T.poly([[tx0 - 1, ty - 4], [cx, ty - 18], [tx0 + tw + 1, ty - 4]], (x, y) => at(IR, 2 + (x > cx ? 1 : 0) - (y > ty - 6 ? 1 : 0) + (pmod(x - tx0, 12) === 0 ? -1 : 0)));
+  rib(T, [[tx0 - 2, ty - 4], [cx, ty - 19], [tx0 + tw + 2, ty - 4]], 2); cresting(T, cx - 30, cx + 30, ty - 19, { h: 5, p: 10 }); T.rect(cx - 3, ty - 26, 7, 7, IR[2]); T.rect(cx - 5, ty - 28, 11, 2, IR[3]);
+  if (dim) darken(T, dim);
+  return { tx0, ty, tw, th }; }
+// the BELL-HOUSE: a square glazed ventilating tower standing where the ranges meet: a glazed lower stage with a door frame, an upper glazed stage, a louvred
+// ventilator, and on top an OPEN BELL-COTE where the little frost bell hangs from its headstock (rung to call the stokers when the frost came: the castle's
+// bell device), under an ogee iron cap with a finial and a weather-vane (its arrow into the wind, from the right)
+export function bellHouse(T, cx, yb, o = {}) { const w = o.w ?? 96, x0 = Math.round(cx - w / 2), x1 = x0 + w, s1 = o.s1 ?? 100, s2 = o.s2 ?? 64, lw = Math.round(w * 0.72), lh = 40, bh = 44, sd = o.seed ?? 8;
+  const y1 = yb - s1, y2 = y1 - s2, y3 = y2 - lh, y4 = y3 - bh;
+  // the two glazed stages
+  const xs = []; for (let x = x0; x < x1; x += 16) xs.push(x);
+  glazing(T, x0, y1 + 4, x1, yb - 14, { xs, ys: [y1 + 34], bw: 3, th: 3, lap: 14, seed: sd, behind: behindNight({}), smash: 0.06 });
+  { const ins = (x, y) => true; glazing(T, x0 + 4, y2 + 4, x1 - 4, y1 - 4, { xs: xs.map((x) => x + 4).filter((x) => x < x1 - 4), ys: [], bw: 3, lap: 14, seed: sd + 1, behind: behindNight({}), crack: 0.2, smash: 0.05 });
+    for (const s of [-1, 1]) { const ax = s < 0 ? x0 + 4 : x1 - 4; rib(T, [[ax, y1 - 4], [cx, y2 + 6]], 2); } }
+  barV(T, x0 - 3, y2, x0 + 4, yb - 14, { hi: false, seed: sd + 3 }); barV(T, x1 - 4, y2, x1 + 3, yb - 14, { hi: true, seed: sd + 4 });
+  barH(T, x0 - 5, y1 - 4, x1 + 5, y1 + 4, { hi: true, seed: sd + 5 }); cresting(T, x0 - 4, x1 + 4, y1 - 5, { h: 5 });
+  barH(T, x0 - 5, y2 - 2, x1 + 5, y2 + 4, { hi: true, seed: sd + 6 });
+  // the louvred ventilator
+  const lx0 = Math.round(cx - lw / 2), lx1 = lx0 + lw; louvre(T, lx0 + 2, y3 + 4, lx1 - 2, y2 - 2, { p: 4 }); barH(T, lx0 - 3, y3, lx1 + 3, y3 + 4, { hi: true, seed: sd + 7 });
+  // the bell-cote: two corner posts (the back pair behind them), a headstock beam, the bell hung from it, an arched head between the posts
+  for (const px of [lx0 + 1, lx1 - 5]) barV(T, px, y4 + 4, px + 4, y3, { hi: px > cx, flake: false });
+  barH(T, lx0 + 1, y4 + 12, lx1 - 1, y4 + 15, { flake: false }); const P = []; for (let k = 0; k <= 16; k++) { const a = Math.PI + (k / 16) * Math.PI; P.push([cx + Math.cos(a) * (lw / 2 - 3), y4 + 12 + Math.sin(a) * 8]); } rib(T, P, 2);
+  T.rect(cx - 1, y4 + 15, 3, 3, IR[2]); bell(T, cx, y4 + 18, 13, E.bronze, 3); T.vline(cx, y4 + 32, y3 - 1, ZOMBIE_ROPE); T.px(cx, y4 + 31, E.bronze[2]);
+  barH(T, lx0 - 3, y4, lx1 + 3, y4 + 4, { hi: true, seed: sd + 9 });
+  // the ogee cap, finial and vane
+  for (let j = 0; j < 22; j++) { const q = j / 22, hw = (lw / 2 + 2) * (q < 0.45 ? 1 - q * q * 1.1 : Math.max(0.08, 0.78 - (q - 0.45) * 1.35)); T.hline(Math.round(cx - hw), Math.round(cx + hw) - 1, y4 - 1 - j, at(PI, 2 + (j < 2 ? 1 : 0))); T.px(Math.round(cx + hw) - 1, y4 - 1 - j, at(PI, 4)); if (hw > 3) T.px(Math.round(cx + hw) - 2, y4 - 1 - j, at(PI, 3)); }
+  const ft = y4 - 23; finial(T, cx, ft, 10, {}); T.vline(cx, ft - 22, ft - 9, IR[3]); T.hline(cx - 9, cx + 8, ft - 18, IR[3]); T.px(cx + 9, ft - 18, IR[4]); T.px(cx + 8, ft - 19, IR[3]); T.px(cx + 8, ft - 17, IR[3]); T.rect(cx - 10, ft - 21, 3, 6, IR[2]); T.px(cx - 9, ft - 21, IR[3]);
+  // the door frame and the dwarf wall
+  ironDoor(T, cx, yb, {}); dwarf(T, x0 - 3, x1 + 3, yb, 14, { seed: sd }); T.rect(cx - 21, yb - 14, 42, 14, Dp[1]);
+  return { y1, y2, y3, y4 }; }
+const ZOMBIE_ROPE = Z.ragB[2];
+// a row of COLD FRAMES seen from the front on a brick kerb: each light (o.lw px) a band of glass in a stained deal frame sloping back to the box's back wall,
+// its state: shut, slid down (a dark gap at its head), smashed, or gone (the plants inside showing); nettles and briar invading. Returns the lights.
+export function coldFrames(T, x0, x1, yb, o = {}) { const lw = o.lw ?? 32, fh = o.fh ?? 14, kh = o.kh ?? 10, sd = o.seed ?? 6, ky = yb - kh, gy = ky - fh, L = [];
+  brick(T, x0, ky + 2, x1, yb, { yb, seed: sd, damp: 3 }); for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, ky, at(RK, 3)); T.px(x, ky + 1, at(RK, 1)); }
+  brick(T, x0, gy - 5, x1, gy, { yb: gy, seed: sd + 1, b: 1 }); for (let x = x0; x < x1; x++) T.px(x, gy - 5, FS[3]);
+  for (let x = x0, i = 0; x + lw <= x1; x += lw, i++) { const st = o.states ? o.states[i % o.states.length] : ['shut', 'down', 'shut', 'smash', 'gone', 'shut'][Math.floor(hash(i, 1, sd) * 6)]; L.push([x, st]);
+    const gx0 = x + 3, gx1 = x + lw - 3, gTop = st === 'down' ? gy + 5 : gy + 1;
+    for (let y = gy; y < ky; y++) for (let xx = x; xx < x + lw; xx++) T.px(xx, y, Dp[1]);
+    if (st === 'gone') { nettles(T, x + 2, x + lw - 2, ky - 1, { h: fh + 8, seed: sd + i, dim: 0 }); }
+    else { night(T, gx0, gTop, gx1, ky - 1, { top: 2.4, bot: 3, hard: true }); const xs = [gx0 + Math.round((gx1 - gx0) / 3) - 1, gx0 + Math.round((gx1 - gx0) * 2 / 3) - 1];
+      glazing(T, gx0, gTop, gx1, ky - 1, { xs, ys: [], bw: 2, lap: 6, seed: sd + i * 7, smash: st === 'smash' ? 1 : 0, runs: false, crack: 0.3, footRust: false, fog: () => 1.2 });
+      for (let y = gTop - 2; y < ky; y++) for (const xx of [x, x + 1, x + 2, x + lw - 3, x + lw - 2, x + lw - 1]) T.px(xx, y, at(WD, 1 + (xx === x + lw - 1 ? 1 : 0)));
+      for (let xx = x; xx < x + lw; xx++) { T.px(xx, gTop - 2, WD[2]); T.px(xx, gTop - 1, WD[1]); T.px(xx, ky - 1, WD[0]); }
+      if (st === 'down') { for (let xx = x + 3; xx < x + lw - 3; xx++) for (let y = gy; y < gTop - 2; y++) T.px(xx, y, Dp[0]); nettles(T, x + 6, x + lw - 6, gTop - 3, { h: 9, seed: sd + i * 3, dim: 1 }); } } }
+  return L; }

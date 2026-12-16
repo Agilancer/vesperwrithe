@@ -67,6 +67,7 @@
 //                                                                  brass fumigator on three legs beside it, cold
 //  d  sf_lead_tank       lead dipping tank               ~60 x 30  a cast-lead cistern on a brick plinth, its front cast in panels with a bell in
 //                                                                  the middle one, dented, white oxide bloom; a zinc dipping can hooked on the rim
+import { E as EE, Z } from '../deco/_brush.mjs';
 import { mk, item, Img, Shape, render, idx, H, cl, lerp, tp, on, spline, stroke, ribbon, blade, broadLeaf, fanLeaf, frond, pot, rod, strap, rivet, flake,
   PALM, CORK, GN, GR, LF, TC, TO, WD, I, RU, RB, RG, FB, BN, NT, PL, ZN, SLV, CPP, WP, SO, DT, EA, BK, FS, MO, LEAFW } from './_scenery_kit.mjs';
 
@@ -89,7 +90,7 @@ const fanPalm = () => mk(66, 92, (img) => {
     [41, 42, -Math.PI * 0.85, -Math.PI * 0.2, 10, 2, {}],
     [11, 55, -Math.PI * 1.2, -Math.PI * 0.55, 11, 3, { sy: 0.62 }], [55, 53, -Math.PI * 0.45, Math.PI * 0.2, 11, 3, { sy: 0.62 }],
     [14, 34, -Math.PI * 1.12, -Math.PI * 0.42, 15, 3, { sx: 0.85 }], [51, 31, -Math.PI * 0.62, Math.PI * 0.1, 15, 3, {}],
-    [32, 20, -Math.PI * 0.97, -Math.PI * 0.03, 17, 3, { sy: 0.95, droop: 0.3 }]];
+    [32, 20, -Math.PI * 0.97, -Math.PI * 0.03, 17, 3, { sy: 0.95, droop: 0.3 }], [27, 47, -Math.PI * 0.95, -Math.PI * 0.15, 12, 3, { sy: 0.7, droop: 0.4 }]];
   fans.forEach(([hx, hy], k) => { const x0 = cx - 2 + (k % 5), bend = k === 0 ? [[x0, ty], [24, 64], [hx, hy]] : [[x0, ty], [lerp(x0, hx, 0.4), lerp(ty, hy, 0.62)], [hx, hy + 1]];
     stroke(img, bend, (t, i, q) => idx(k === 0 ? RG : PALM, 2 + ((-q.ty) * 0.6 + q.tx * -0.8 > 0.1 ? 1 : 0))); });
   for (const [hx, hy, a0, a1, r, b, o] of fans) fanLeaf(img, hx, hy, a0, a1, r, o.R || PALM, b, { seed: hx, ...o });
@@ -100,19 +101,21 @@ const fanPalm = () => mk(66, 92, (img) => {
 
 // ---------------------------------------------------------------- a sago cycad in a pan
 const cycad = () => mk(60, 46, (img) => {
-  const cx = 30;
-  // the trunk: short and fat, shingled with old leaf-bases in diamond rows (scales point up, lit on their upper right)
-  for (let y = 24; y < 39; y++) { const v = (y - 24) / 14, hw = 5 + Math.sin(v * Math.PI) * 1.2;
-    for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw), row = Math.floor((y - 24) / 3), sx = (x + (row % 2) * 2) % 4, sy = (y - 24) % 3;
-      let t = 2 + (u < 0.2 ? -1 : u > 0.62 ? 1 : 0); if (sy === 2) t -= 1; else if (sy === 0 && sx >= 2) t += 1; if (sx === 0 && sy < 2) t -= 1; img.px(x, y, idx(TO, t)); } }
-  // the crown: stiff comb fronds, the back ones darker, a pale new flush upright in the middle
-  const back = [[[30, 25], [20, 12], [14, 6]], [[30, 25], [40, 12], [45, 5]], [[30, 25], [22, 18], [8, 20]], [[30, 25], [40, 18], [53, 20]]];
-  const front = [[[29, 26], [16, 22], [7, 27], [2, 35]], [[31, 26], [44, 22], [53, 27], [58, 34]], [[29, 25], [18, 14], [9, 11], [4, 14]], [[31, 25], [42, 14], [51, 10], [56, 13]], [[30, 26], [25, 31], [15, 36]], [[30, 26], [36, 31], [45, 37]]];
+  const cx = 30, cr = 19;
+  // the trunk: a rough column of the stubs of old fronds, dark brown-grey, each stub a little shelf lit on top, ragged and uneven
+  const TK = [EE.bark[0], BK[1], BK[2], DT[2], BK[4], DT[3]];
+  for (let y = cr; y < 39; y++) { const hw = 4 + (y > 35 ? 1 : 0) + (H(y >> 1, 2, 7) > 0.7 ? 0.5 : 0);
+    for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw), row = Math.floor((y - cr + H(x >> 1, 1, 3) * 2) / 3), sy = (y - cr + Math.floor(H(x >> 1, 1, 3) * 2)) % 3, q = H(x >> 1, row, 5);
+      let t = 2 + (u < 0.25 ? -1 : u > 0.65 ? 1 : 0); if (sy === 0) t += 1; else if (sy === 2) t -= 1; if (q > 0.8) t -= 1; img.px(x, y, idx(TK, t)); } }
+  for (let x = cx - 4; x <= cx + 3; x++) { img.px(x, cr, RB[x > cx ? 3 : 2]); img.px(x, cr + 1, RB[1]); }
+  // the crown: stiff comb fronds, the back ones darker, the low ones arching out to the sides clear of the trunk, a pale new flush upright
+  const back = [[[30, cr], [20, 8], [14, 3]], [[30, cr], [40, 8], [46, 2]], [[30, cr], [20, 14], [7, 15]], [[30, cr], [40, 14], [53, 15]]];
+  const front = [[[29, cr + 1], [18, 20], [9, 25], [3, 32]], [[31, cr + 1], [42, 20], [51, 25], [57, 32]], [[29, cr], [18, 10], [9, 7], [4, 10]], [[31, cr], [42, 10], [51, 6], [56, 9]], [[29, cr + 1], [21, 24], [13, 31], [9, 37]], [[31, cr + 1], [39, 24], [46, 31], [50, 37]]];
   for (const f of back) frond(img, f, GN, 1, { gap: 1.3, ang: 1.0, droop: 0.1, len: (t) => 4.5 * Math.min(1, (1.08 - t) * 2.2), rb: 2 });
-  for (const f of front) frond(img, f, GN, 2, { gap: 1.3, ang: 0.95, droop: 0.15, len: (t) => 5 * Math.min(1, (1.08 - t) * 2), rb: 3 });
-  for (const f of [[[30, 24], [28, 14], [27, 4]], [[30, 24], [33, 13], [36, 5]]]) frond(img, f, GN, 3, { gap: 1.4, ang: 0.55, droop: 0, len: (t) => 3.5 * Math.min(1, (1.05 - t) * 2), rb: 4 });
+  for (const f of front) frond(img, f, GN, 2, { gap: 1.3, ang: 0.95, droop: 0.15, len: (t) => 5 * Math.min(1, (1.08 - t) * 2) * Math.min(1, t * 6), rb: 3 });
+  for (const f of [[[30, cr], [28, 10], [27, 1]], [[30, cr], [33, 9], [36, 2]]]) frond(img, f, GN, 3, { gap: 1.4, ang: 0.55, droop: 0, len: (t) => 3.5 * Math.min(1, (1.05 - t) * 2), rb: 4 });
   // the pan: wide and low, salt bloom and a green foot on the shaded side
-  pot(img, cx, 45, 30, 8, { R: TO, b: 4, rh: 2, taper: 3, bloom: 4, algae: 0.3, seed: 3, chip: [22] });
+  pot(img, cx, 45, 30, 8, { R: TO, b: 2, rh: 2, taper: 3, bloom: 4, algae: 0.3, seed: 3, chip: [22] });
 });
 
 // ---------------------------------------------------------------- a banana in a great pot
@@ -141,17 +144,19 @@ const banana = () => mk(70, 106, (img) => {
 });
 
 // ---------------------------------------------------------------- an aspidistra in a glazed jardiniere
-const aspidistra = () => mk(40, 50, (img) => {
-  const cx = 20, soil = 32;
-  // the leaves, back to front: each on its own bare stalk straight up out of the soil, then a broad dark blade arching outward; one split
-  const L = [[-3, -12, -9, -27, 5.5, 1], [3, -13, 10, -28, 5.5, 1], [0, -15, -2, -33, 6, 2], [-5, -9, -15, -20, 6, 2], [5, -9, 15, -21, 6, 2],
-    [1, -14, 6, -31, 6.5, 2], [-2, -13, -7, -30, 6.5, 2], [6, -6, 17, -9, 5, 2]];
-  L.forEach(([sx, sy, tx, ty, w, b], k) => { const s0 = [cx + (sx > 0 ? 1 : 0), soil], s1 = [cx + sx, soil + sy]; stroke(img, [s0, [cx + sx * 0.7, soil + sy * 0.55], s1], GN[2 + (k % 2)]);
-    const dirx = tx - sx, diry = ty - sy, m = [cx + sx + dirx * 0.5 + (tx > 0 ? 1 : tx < 0 ? -1 : 0) * 1.5, soil + sy + diry * 0.5], e = [cx + tx, Math.max(1, soil + ty)];
-    const ee = k === 7 ? [cx + tx + 2, soil + ty + 6] : [e[0] + (tx > 0 ? 2 : tx < 0 ? -2 : 1), e[1] + 2];
-    blade(img, [s1, m, e, ee], w, GN, b, { shape: 'lance', rib: -1, tear: k === 6 ? (t, u) => u > 0.15 && u < 0.5 && t > 0.35 && t < 0.85 : null, tip: k === 3 ? 0.16 : 0, tipR: RG, edge: 1 }); });
+const aspidistra = () => mk(42, 50, (img) => {
+  const cx = 21, soil = 32;
+  // the leaves, back to front: each on its own bare stalk straight out of the soil, then a dark elliptic blade bending outward from it;
+  // [lean of the stalk (deg from upright), stalk length, bend of the blade, blade length, width, tone]
+  const L = [[-30, 12, -22, 17, 5, 1], [26, 13, 20, 17, 5, 1], [-4, 15, -8, 18, 5, 1], [-52, 9, -30, 16, 5, 2], [50, 9, 30, 16, 5, 2],
+    [12, 14, 10, 19, 5.5, 2], [-16, 13, -14, 19, 5.5, 2], [36, 10, 26, 15, 5, 2]];
+  const shp = (t) => (t < 0.12 ? 0.25 + t * 4 : Math.pow(Math.sin(Math.PI * Math.min(1, (t - 0.02) * 0.98)), 0.7));
+  L.forEach(([lean, sl, bend, bl, w, b], k) => { const a = (lean * Math.PI) / 180, b2 = ((lean + bend) * Math.PI) / 180, x0 = cx + (lean > 0 ? 1 : 0), sx = x0 + Math.sin(a) * sl, sy = soil - Math.cos(a) * sl;
+    stroke(img, [[x0, soil], [x0 + Math.sin(a) * sl * 0.5, soil - Math.cos(a) * sl * 0.5], [sx, sy]], GN[1 + (k % 2)]);
+    const mx = sx + Math.sin((a + b2) / 2) * bl * 0.5, my = sy - Math.cos((a + b2) / 2) * bl * 0.5, ex = sx + Math.sin(b2) * bl, ey = Math.max(1.5, sy - Math.cos(b2) * bl + Math.abs(Math.sin(b2)) * 3);
+    blade(img, [[sx, sy], [mx, my], [ex, ey]], w, GN, b, { shape: shp, rib: -1, tear: k === 6 ? (t, u) => u > 0.12 && u < 0.45 && t > 0.4 && t < 0.88 : null, tip: k === 3 ? 0.2 : 0, tipR: RG, edge: 1 }); });
   // the jardiniere: a bellied pot in a dark indigo glaze, a rolled lip, a raised band of leaves round the belly, a turned foot
-  const sh = new Shape(40, 50); sh.turn(cx, [[33, 9], [35, 10], [39, 11], [43, 10], [46, 8], [47, 6]], 2); sh.rect(cx - 10, 31, 21, 3, 1); sh.rect(cx - 7, 47, 15, 3, 3);
+  const sh = new Shape(42, 50); sh.turn(cx, [[33, 9], [35, 10], [39, 11], [43, 10], [46, 8], [47, 6]], 2); sh.rect(cx - 10, 31, 21, 3, 1); sh.rect(cx - 7, 47, 15, 3, 3);
   render(img, sh, { 1: { R: PL, b: 3, mode: 'box', hi: 1 }, 2: { R: PL, b: 2, mode: 'cyl', hi: 0 }, 3: { R: PL, b: 2, mode: 'box', hi: 1 } });
   for (let x = cx - 10; x < cx + 11; x++) { if (sh.get(x, 38) !== 2) continue; const k = (x - cx + 10) % 4; img.px(x, 38, idx(PL, k === 1 || k === 2 ? 4 : 2)); img.px(x, 39, idx(PL, k === 1 ? 3 : 1)); }
   for (let y = 35; y < 43; y++) if (y !== 38 && y !== 39) { img.px(cx + 6, y, PL[5]); if (y < 37) img.px(cx + 5, y, PL[4]); }
@@ -169,7 +174,7 @@ const fernPan = () => mk(58, 32, (img) => {
   for (const f of front) frond(img, f, GN, 3, { gap: 1.5, ang: 1.15, droop: 0.4, len: len(3), rb: 4 });
   // two fiddleheads unrolling at the heart, each a stalk and a coiled crook
   for (const [x, y, d] of [[27, 14, -1], [32, 12, 1]]) { stroke(img, [[29, 24], [x + d, y + 5], [x, y + 1]], GN[4]); for (const [i, j] of [[0, 0], [d, -1], [2 * d, 0], [2 * d, 1], [d, 2]]) img.px(x + i, y + j, GN[i === d && j === -1 ? 5 : 4]); img.px(x + d, y, GN[2]); }
-  pot(img, cx, 31, 32, 8, { R: TO, b: 3, rh: 2, taper: 3, bloom: 5, algae: 0.34, seed: 8 });
+  pot(img, cx, 31, 32, 8, { R: TO, b: 2, rh: 2, taper: 3, bloom: 5, algae: 0.34, seed: 8 });
   void base;
 });
 
@@ -192,11 +197,13 @@ const bromeliadLog = () => mk(56, 40, (img) => {
   // moss in the cracks along the top
   for (const [x, n] of [[9, 3], [22, 2], [33, 4], [44, 2]]) for (let i = 0; i < n; i++) { img.px(x + i, y0 + Math.round(1.5 * Math.sin(((x + i - x0) / (x1 - x0)) * 5.1)) - 1, GR[2 + (i % 2)]); }
   // three bromeliads rooted on it: a Vriesea with its flat sword of bracts, a silver-banded urn plant, a curling grey air-plant
-  rosette(img, 15, 26, 11, 13, GN, 3, { w: 2.4, a0: 0.04, a1: 0.96 });
-  for (let j = 0; j < 14; j++) { const w = j < 2 ? 1 : j < 4 ? 2 : 3; for (let i = 0; i < w; i++) { const x = 15 + i - (w > 2 ? 1 : 0), yy = 2 + j, step = (j + (i === w - 1 ? 1 : 0)) % 3; img.px(x, yy, idx(CPP, (step === 0 ? 1 : 2) + (i === w - 1 && w > 1 ? 1 : 0))); } }
-  stroke(img, [[15, 24], [15, 16]], GN[3]);
-  rosette(img, 34, 26, 8, 10, NT, 2, { w: 2.6, bands: true, bandR: FB, curl: 3 }); for (const [x, y, t] of [[33, 18, 2], [34, 17, 3], [35, 18, 2], [34, 19, 2]]) img.px(x, y, CPP[t]);
-  rosette(img, 45, 26, 9, 7, NT, 3, { w: 1, curl: 4, a0: 0.0, a1: 1.0 });
+  // the Vriesea: a vase of broad arching leaves, the flat sword of overlapping bracts held up on a stalk from its heart
+  stroke(img, [[16, 25], [16, 17]], GN[3]);
+  const TB = [Z.tabard[0], Z.tabard[1], Z.tabard[2], Z.tabard[3]];
+  for (let j = 0; j < 15; j++) { const w = j < 1 ? 1 : j < 3 ? 3 : j < 12 ? 5 : 3, x0 = 16 - (w >> 1); for (let i = 0; i < w; i++) { const scale = (j + Math.abs(i - (w - 1) / 2) * 1.3) % 3; img.px(x0 + i, 2 + j, idx(TB, (scale < 1.1 ? 1 : 2) + (i >= w - 1 && w > 1 ? 1 : 0) - (i === 0 && w > 2 ? 1 : 0))); } }
+  rosette(img, 16, 27, 7, 14, GN, 3, { w: 2.8, a0: 0.02, a1: 0.98, curl: 4 });
+  rosette(img, 34, 27, 6, 11, NT, 2, { w: 2.8, bands: true, bandR: FB, curl: 3.5, a0: 0.05, a1: 0.95 }); for (const [x, y, t] of [[33, 18, 2], [34, 17, 3], [35, 18, 2], [34, 19, 2]]) img.px(x, y, CPP[t]);
+  rosette(img, 45, 27, 7, 8, NT, 3, { w: 1, curl: 5, a0: 0.0, a1: 1.0 });
   for (const [x, y] of [[13, 27], [14, 27], [16, 27], [17, 27], [33, 27], [35, 27], [44, 27], [46, 27]]) img.px(x, y, GR[2]);
 });
 
@@ -225,30 +232,29 @@ const papyrusTub = () => mk(50, 80, (img) => {
 // ---------------------------------------------------------------- a spider plant on a cast-iron stand
 const spiderStand = () => mk(54, 66, (img) => {
   const cx = 27, yb = 65;
-  // the stand: a dish ring on a slender column with a turned knop, standing on three S-scroll legs (the near one straight down to us),
-  // two C-scroll brackets under the dish; cast iron painted white, flaking to rust where water stands
-  const leg = (s, k) => { const P = [[cx + s * 1, yb - 14], [cx + s * 6, yb - 12], [cx + s * 9, yb - 6], [cx + s * 12, yb - 1]]; ribbon(img, P, (t) => lerp(2.2, 1.6, t), (t, u, lit) => idx(WP, 3 + (lit > 0.2 ? 1 : lit < -0.3 ? -1 : 0)));
-    // the curl at its toe, and the C-scroll inside the leg's knee
-    for (const [i, j] of [[13, 0], [14, -1], [14, -2], [13, -3], [12, -2]]) img.px(cx + s * i, yb + j, WP[s > 0 ? 4 : 2]);
-    stroke(img, [[cx + s * 2, yb - 17], [cx + s * 6, yb - 18], [cx + s * 7, yb - 15], [cx + s * 5, yb - 13]], WP[s > 0 ? 4 : 2]); void k; };
-  leg(-1); leg(1);
-  for (let j = yb - 16; j <= yb; j++) { img.px(cx, j, WP[3]); img.px(cx + 1, j, WP[4]); } for (const i of [-1, 2]) img.px(cx + i, yb, WP[i > 0 ? 3 : 2]);
-  rod(img, cx + 0.5, 34, cx + 0.5, yb - 14, WP, 3, 2);
-  for (const [j, w] of [[45, 2], [46, 3], [47, 2], [yb - 15, 2], [yb - 14, 3]]) for (let i = -w + 1; i <= w; i++) img.px(cx + i, j, WP[i > 0 ? 4 : i < 0 ? 2 : 3]);
-  for (const s of [-1, 1]) stroke(img, [[cx + (s > 0 ? 1 : 0), 40], [cx + s * 4, 38], [cx + s * 7, 35], [cx + s * 6, 33]], WP[s > 0 ? 4 : 2]);
+  // the stand: a dish ring on a column with turned knops, on three cast S-scroll legs (the near one straight down to us) with curled toes,
+  // C-scroll brackets under the dish; cast iron painted white, flaking to rust where water stands
+  for (const s of [-1, 1]) { ribbon(img, [[cx + s * 1, yb - 15], [cx + s * 5, yb - 13], [cx + s * 8, yb - 8], [cx + s * 11, yb - 2], [cx + s * 14, yb - 1]], (t) => lerp(3, 2, t), (t, u, lit) => idx(WP, 3 + (lit > 0.2 ? 1 : lit < -0.3 ? -1 : 0)));
+    for (const [i, j] of [[15, -1], [16, -2], [16, -3], [15, -4], [14, -3]]) img.px(cx + s * i + (s > 0 ? 0 : 1), yb + j, WP[s > 0 ? 4 : 2]);
+    for (const [i, j] of [[13, 0], [14, 0], [15, 0]]) img.px(cx + s * i + (s > 0 ? 0 : 1), yb + j, WP[2]);
+    stroke(img, [[cx + s * 3, yb - 16], [cx + s * 7, yb - 19], [cx + s * 9, yb - 16], [cx + s * 7, yb - 14]], WP[s > 0 ? 4 : 2]); }
+  for (let j = yb - 15; j <= yb; j++) { img.px(cx, j, WP[3]); img.px(cx + 1, j, WP[4]); } for (const i of [-1, 2]) img.px(cx + i, yb, WP[i > 0 ? 3 : 2]);
+  rod(img, cx + 0.5, 35, cx + 0.5, yb - 14, WP, 3, 3);
+  for (const [j, w] of [[44, 2], [45, 3], [46, 2], [yb - 16, 3], [yb - 15, 3]]) for (let i = -w + 1; i <= w; i++) img.px(cx + i, j, WP[i > 0 ? 4 : i < 0 ? 2 : 3]);
+  for (const s of [-1, 1]) ribbon(img, [[cx + (s > 0 ? 1 : 0), 41], [cx + s * 5, 39], [cx + s * 8, 36], [cx + s * 7, 34]], 1.6, (t, u, lit) => idx(WP, 3 + (lit > 0.2 ? 1 : -1)));
   // the pot in its dish ring
-  pot(img, cx, 35, 14, 11, { R: TC, b: 2, rh: 2, taper: 2, bloom: 2, seed: 9 });
-  for (let x = cx - 8; x <= cx + 9; x++) { img.px(x, 32, WP[x > cx + 3 ? 4 : 3]); img.px(x, 33, WP[2]); }
-  flake(img, 0, 32, 54, 34, 0.3, 4);
+  pot(img, cx, 35, 15, 11, { R: TC, b: 2, rh: 2, taper: 2, bloom: 2, seed: 9 });
+  for (let x = cx - 9; x <= cx + 10; x++) { img.px(x, 31, WP[x > cx + 3 ? 4 : 3]); img.px(x, 32, WP[3]); img.px(x, 33, WP[1]); }
+  flake(img, 0, 31, 54, 35, 0.32, 4);
   // the plant: narrow arching leaves in a fountain from the crown, the outer ones bowed down over the rim
   const crown = [cx, 24];
   for (let k = 0; k < 15; k++) { const f = (k + 0.5) / 15, a = -Math.PI * (0.04 + 0.92 * f), ca = Math.cos(a), sa = Math.sin(a), l = 13 + 6 * Math.sin(f * Math.PI) - (k % 3) * 2, out = Math.abs(ca);
     const pts = [[crown[0] + ca, crown[1]], [crown[0] + ca * l * 0.45, crown[1] + sa * l * 0.6], [crown[0] + ca * l * 0.85, crown[1] + sa * l * 0.35 + out * 6], [crown[0] + ca * l * 1.05, crown[1] + out * 13 - 2]];
     blade(img, pts, k % 2 ? 2 : 2.6, GN, 3 - (k % 4 === 0 ? 1 : 0), { shape: 'strap', rib: k % 2 ? false : 1 }); }
-  // the runners: pale stalks arching out and down past the stand, a plantlet at the tip and one part way, each a tiny rosette with roots
-  const baby = (bx, by, s = 1) => { for (let k = 0; k < 6; k++) { const a = -Math.PI * (0.1 + 0.8 * (k / 5)), L = s * (2.2 + (k % 2)); stroke(img, [[bx, by], [bx + Math.cos(a) * L, by + Math.sin(a) * L + (Math.abs(Math.cos(a)) > 0.6 ? 1 : 0)]], GN[3 + (Math.cos(a) > 0 ? 1 : 0)]); }
+  // the runners: three pale stalks bowing out and down, a plantlet at each tip (a tiny rosette with a few roots) and one part way
+  const baby = (bx, by, s = 1) => { for (let k = 0; k < 6; k++) { const a = -Math.PI * (0.08 + 0.84 * (k / 5)), L = s * (2.4 + (k % 2)); stroke(img, [[bx, by], [bx + Math.cos(a) * L, by + Math.sin(a) * L + (Math.abs(Math.cos(a)) > 0.6 ? 1 : 0)]], GN[3 + (Math.cos(a) > 0 ? 1 : 0)]); }
     img.px(bx, by + 1, RB[2]); img.px(bx - 1, by + 2, RB[1]); img.px(bx + 1, by + 2, RB[1]); };
-  for (const [s, ex, ey, mid] of [[-1, 5, 52, 0.5], [1, 49, 47, 0], [-1, 10, 41, 0], [1, 45, 58, 0.55]]) { const pts = [[cx + s * 2, 23], [cx + s * 11, 15], [ex - s * 3, ey - 16], [ex, ey]];
+  for (const [s, ex, ey, mid, hx] of [[-1, 8, 41, 0.55, 14], [1, 46, 46, 0, 18]]) { const pts = [[cx + s * 3, 24], [cx + s * hx, 18], [ex + s * 1, ey - 7], [ex, ey]];
     stroke(img, pts, (t) => idx(RB, 3 - (t > 0.6 ? 1 : 0))); baby(ex, ey); if (mid) { const q = spline(pts).find((p) => p.t > mid); baby(Math.floor(q.x), Math.floor(q.y), 0.8); } }
 });
 
