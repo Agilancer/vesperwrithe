@@ -162,7 +162,7 @@ const exedra = () => mk(180, 78, (img) => { const F = 77, xL = 6, xR = 174;
   for (let j = y0; j < y1; j++) for (let i = bx0; i < bx1; i++) img.px(i, j, idx(LIV, j === y0 ? 1 : j === y0 + 1 ? 2 : j === y1 - 1 ? 4 : 3));
   for (let j = y0; j < y1; j++) { img.px(bx0, j, LIV[2]); img.px(bx1 - 1, j, LIV[4]); }
   const mx = Math.round((bx0 + bx1) / 2), mid = Math.round((y0 + y1) / 2), P = 24, A = 2.4;
-  for (const sg of [1, -1]) { const xa = mx + sg * 12, len = Math.round(bw / 2) - 16, X = (u) => xa + sg * u, Y = (u) => mid - A * Math.sin((2 * Math.PI * u) / P);
+  for (const sg of [1, -1]) { const xa = mx + sg * 7, len = Math.round(bw / 2) - 11, X = (u) => xa + sg * u, Y = (u) => mid - A * Math.sin((2 * Math.PI * u) / P);
     const stem = []; for (let u = 0; u <= len; u++) stem.push([X(u), Y(u)]); giltStroke(img, stem, 1, GILT, 2);
     for (let u0 = P / 4, n = 0; u0 < len - 4; u0 += P / 2, n++) { const up = n % 2 === 0, d = up ? -1 : 1, xc = X(u0 + 4.5), yc = mid + d * 4.4;
       // the branch leaves the stem just before the crest and rolls back over itself into a curl
@@ -172,16 +172,15 @@ const exedra = () => mk(180, 78, (img) => { const F = 77, xL = 6, xR = 174;
     // the stem ends in a last tight curl at the pedestal
     giltStroke(img, curlEnd([[X(len - 4), Y(len - 4)], [X(len - 2), Y(len - 2)], [X(len), Y(len)]], 2, 0.9, 0.3), 1, GILT, 1); }
   for (const [x, y] of [[bx0 + 7, y1 - 1], [bx0 + 8, y1 - 1], [bx1 - 23, y1 - 1]]) over(img, x, y, GR[3]);          // moss on the lower rail
-  giltStroke(img, cscroll([mx - 8, y0 + 1], [mx - 8, y1 - 2], -3.5, 2), 1); giltStroke(img, cscroll([mx + 8, y1 - 2], [mx + 8, y0 + 1], -3.5, 2), 1);
   const md = (y0 + y1) / 2;
-  // the medallion: a gilt ring (lit on its upper right, shaded on its lower left) round a sunk grey field, a gilt rosette in relief on it
-  // (four petals and a boss, each lit on its upper right with a shadow cast to the lower left on the field)
+  // the medallion: a gilt patera in relief, an oval of eight fluted petals round a raised boss inside a rolled rim; each petal is lit by
+  // how it faces the moon (upper right), the flutes between them sunk, the boss's lit cap the brightest gilt on the panel
   const ry = (y1 - y0) / 2 - 1.2;
   for (let j = y0 + 1; j < y1 - 1; j++) for (let i = -6; i <= 6; i++) { const u = (i + 0.5) / 6.2, v = (j + 0.5 - md) / ry, d = Math.hypot(u, v); if (d > 1) continue;
-    const up = u * 0.6 - v * 0.8; img.px(mx + i, j, d > 0.74 ? GILT[up > 0.25 ? 3 : up > -0.25 ? 2 : 1] : d > 0.62 ? GILT[0] : LIV[up < -0.3 ? 1 : 2]); }
-  const rose = (x, y, big) => { const n = big ? 3 : 2; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) img.px(x + i, y + j, GILT[i === n - 1 && j === 0 ? 3 : i === 0 || j === n - 1 ? 1 : 2]); img.px(x - 1, y + n, LIV[1]); img.px(x, y + n, LIV[1]); };
-  const my = Math.round(md) - 1;
-  rose(mx - 1, my - 4, false); rose(mx + 2, my, false); rose(mx - 1, my + 3, false); rose(mx - 4, my, false); rose(mx - 1, my - 1, true);
+    const up = (u * 0.6 - v * 0.8) / (d || 1), a = Math.atan2(v, u), ph = ((a / (Math.PI / 4)) % 1 + 1) % 1, groove = ph < 0.22 || ph > 0.9;
+    let c; if (d > 0.8) c = GILT[up > 0.3 ? 3 : up > -0.3 ? 2 : 1]; else if (d > 0.7) c = GILT[0]; else if (d < 0.3) c = GILT[up > 0 ? 3 : 2];
+    else if (groove) c = GILT[0]; else c = GILT[up > 0.4 ? 2 : up > -0.4 ? 2 : 1];
+    img.px(mx + i, j, c); }
   // the cresting over the middle: a die carrying a gilt scallop shell
   mould(img, mx - 12, top - 3, 24, 'TF', LS, 4); for (let j = top - 8; j < top - 3; j++) for (let i = -8; i < 8; i++) img.px(mx + i, j, idx(LS, 4 + (i === 7 ? 1 : i === -8 ? -1 : 0) + (j === top - 8 ? 2 : 0)));
   shell(img, mx, top - 8, 15, 10, GILT, 1);

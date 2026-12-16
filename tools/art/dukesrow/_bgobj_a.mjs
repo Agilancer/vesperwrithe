@@ -2,7 +2,7 @@
 //  A  drb_ormolu_mansion   ~360x320  DUKE ORMOLU'S HOUSE: a vermiculated podium, a double perron of two straight flights under raking gilt rails up to the aedicule
 //                                    door, a piano nobile of pedimented windows behind balconettes, a second storey, a giant gilt-capitalled order over the centre,
 //                                    the modillion cornice, a balustrade of urns, the pediment with his arms; painted quoins, damp at the foot, moss in the gilt
-//  A  drb_bay_window       ~220x300  a mansion's BOW front (a full-height curved bay drawn as a banded drum) with its lit windows and an iron balcony on consoles
+//  A  drb_bay_window       ~280x330  a mansion's CANTED bay (front and two narrow side faces, each its own tone and windows) on its own plinth, the cornice breaking round it
 //  A  drb_garden_gate      ~300x250  the GILDED GARDEN GATE: two vermiculated piers with pineapple finials, a gilt overthrow (scrolls, the Duke's cartouche, a
 //                                    coronet) over the open gateway, the leaves folded back against the railing screens, a dark walk beyond
 //  A  drb_coach_house      ~360x260  a COACH HOUSE: a rusticated arcade of two carriage arches (a town coach standing in one: wheels, gilt-panelled body, a lamp),
@@ -69,12 +69,13 @@ export const bayWindow = () => mk(280, 330, (T) => { const cx = 140, yb = 329, r
   K.stucco(T, fx0, yN, fx1, yG - 5, { b: 3, seed: sd + 1 });
   K.quoins(T, fx0, yN, yG - 5, { side: 1, seed: sd + 2 }); K.quoins(T, fx1 - 1, yN, yG - 5, { side: -1, seed: sd + 3 });
   for (const [wx, l] of [[fx0 + 26, true], [fx1 - 26, false]]) { const r1 = K.sash(T, wx, yG - 5 - 40 - 40, 24, 40, { head: 'hood', lit: l, seed: wx }); K.streaks(T, r1.x0 - 3, r1.x1 + 3, r1.y1 + 7, r1.y1 + 30, { seed: wx }); K.sash(T, wx, yb - 42 - 34, 24, 34, { head: 'arch', seed: wx + 1 }); }
-  // the bow, its cast shadow on the flat front to its left
-  K.bow(T, { cx, r, yb, st, lit: [0, 0.75], litG: [-0.75], balc: true, seed: sd + 4 });
-  T.map(cx - r - 7, yN, cx - r, yb, (c) => K.lit(c, -1)); T.map(cx - r - 3, yN, cx - r, yb, (c) => K.lit(c, -1));
-  const yC = yN - 11; K.band(T, fx0, fx1, yC, 'cornice', { ov: 5, seed: sd + 5 });
-  K.balustrade(T, cx - r - 4, cx + r + 4, yC, { h: 30, n: 5, urns: 'urn', uh: 16, seed: sd });
-  K.coping(T, fx0, cx - r - 6, yC - 8); K.coping(T, cx + r + 6, fx1, yC - 8); for (let y = yC - 2; y < yC; y++) for (let x = fx0 - 2; x < fx1 + 2; x++) if (!T.a(x, y)) T.px(x, y, at(DR, 2.6));
+  // the canted bay: its own plinth, faces, windows and cornice break (the house's cornice dies into its returns); its shadow falls on the flat front to its left
+  const yC = yN - 11, xL = cx - 38 - 22, xR = cx + 38 + 22; K.band(T, fx0, xL - 3, yC, 'cornice', { ov: 0, seed: sd + 5 }); K.band(T, xR + 3, fx1, yC, 'cornice', { ov: 0, seed: sd + 5 });
+  for (let y = yC; y < yC + 11; y++) { T.px(fx0 - 1, y, K.lit(T.get(fx0, y), -1)); T.px(fx1, y, K.lit(T.get(fx1 - 1, y), 1)); }
+  T.map(xL - 9, yC + 11, xL - 3, yb, (c) => K.lit(c, -1)); T.map(xL - 6, yC + 11, xL - 3, yb - 8, (c) => K.lit(c, -1));
+  const B = K.cantedBay(T, { cx, yb, fw: 76, sw: 22, st, lit: { Fn: true, Lg: true }, balc: true, seed: sd + 4 });
+  K.balustrade(T, B.xL - 4, B.xR + 4, B.top, { h: 30, n: 5, urns: 'urn', uh: 16, seed: sd });
+  K.coping(T, fx0, B.xL - 6, yC - 8); K.coping(T, B.xR + 6, fx1, yC - 8); for (let y = yC - 2; y < yC; y++) for (let x = fx0 - 2; x < fx1 + 2; x++) if (!T.a(x, y)) T.px(x, y, at(DR, 2.6));
   K.chimney(T, fx0 + 22, yC - 8, 18, 34, { b: 2.6 });
   K.moss(T, fx0, yC - 60, fx1, yC + 14, 0.1, 9);
 });
@@ -164,7 +165,7 @@ export const coachHouse = () => mk(390, 300, (T) => { const yb = 299, x0 = 24, x
 
 export const ITEMS = [
   { k: 'drb_ormolu_mansion', title: "Duke Ormolu's house: vermiculated podium, double perron, piano nobile, giant gilt order, pediment with his arms", paint: ormoluMansion },
-  { k: 'drb_bay_window', title: "A mansion's bow front, its windows lit behind plum curtains, an iron balcony on consoles", paint: bayWindow },
+  { k: 'drb_bay_window', title: "A mansion's canted bay on its own plinth, the cornice breaking round it, windows lit behind plum curtains", paint: bayWindow },
   { k: 'drb_garden_gate', title: 'The gilded garden gate: vermiculated piers with pineapple finials, the overthrow, leaves folded back', paint: gardenGate },
   { k: 'drb_coach_house', title: "A coach house: the Duke's coach in its wide arch, the hay loft and hoist beam, a clock turret with a gilt horse vane", paint: coachHouse },
 ];

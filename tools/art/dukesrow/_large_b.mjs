@@ -30,7 +30,7 @@ const peacock = () => mk(76, 112, (img) => { const F = 111, cx = 38;
 });
 
 // ---------------------------------------------------------------- the sundial on a baluster
-const sundial = () => mk(64, 52, (img) => { const F = 51, cx = 32;
+const sundial = () => mk(64, 62, (img) => { const F = 61, cx = 32;
   // one round step of honey stone (seen square: a tread and a riser), lichen on its tread
   for (const [w, y, h] of [[44, F - 7, 7]]) { const x0 = cx - w / 2; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; let t = 4 + (j === 0 ? 2 : j === 1 ? 1 : 0) + (j > 1 ? cylTone(u) * 0.5 : 0) - (j === h - 1 ? 1 : 0); img.px(x0 + i, y + j, idx(LS, Math.round(t))); } }
   for (const [x, w] of [[cx - 20, 4], [cx + 9, 3]]) { hl(img, x, F - 7, w, BN[1]); hl(img, x + 1, F - 6, w - 1, VG[1]); }

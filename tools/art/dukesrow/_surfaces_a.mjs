@@ -41,7 +41,7 @@
 //   dr_ceil_trellis     Treillage tunnel              the inside of a trellis barrel: hoops, diamond laths closing toward the crown, jasmine
 //   dr_ceil_porch       Gilt-ribbed porch soffit      a porch's arcade of segmental arch heads in grey stone, gilt-ribbed intrados, keystones
 //   dr_ceil_canopy      Velvet canopy, tassels        a plum velvet canopy gathered to a gilt valance rail, swags with gilt fringe and tassels
-import { Z, P, G, T, glyph, h3, fit, bandNoise, mask, mi, despeckle, emboss, crack, streak, moss, beadRow, fillet, mould, mouldV, foliage, leaf3,
+import { recolour, darken, Z, P, G, T, glyph, h3, fit, bandNoise, mask, mi, despeckle, emboss, crack, streak, moss, beadRow, fillet, mould, mouldV, foliage, leaf3,
   barV, barH, cyl, pebble, lift, roll, fbm, streakNoise, clipped, passes, shell, cscroll, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
 
 // 1. vermiculated rustication: four courses of 32, blocks of 48..80 breaking joint, each a drafted margin round a face cut back into a
@@ -88,10 +88,10 @@ function stuccoQuoins() {
   // the colourwash: plain honey; under the course the water it sheds has stained it in long vertical runs that fade downward,
   // and here and there the wash has weathered thin to the cool lime render (small, at the run feet)
   const rag = fbm(S, 47, 8, 3, 0.6); let rx = 3;
-  for (let k = 0; rx < S - 6; k++) { const w = 3 + Math.floor(h3(k, 1, 43) * 6), L = 14 + Math.floor(h3(k, 2, 43) ** 1.6 * 70);
+  for (let k = 0; rx < S - 6; k++) { const w = 2 + Math.floor(h3(k, 1, 43) ** 1.5 * 8), L = 8 + Math.floor(h3(k, 2, 43) ** 1.4 * 130);
     for (let i = 0; i < w; i++) { const LL = L + Math.round((h3(k, i, 44) - 0.5) * 6) - (i === 0 || i === w - 1 ? 4 : 0);
       for (let j = 0; j < LL + 5; j++) { const y = sc + 13 + j; if (j > LL - 6 && rag(rx + i, y) + (j - LL) / 6 > 0.15) continue; T(im, rx + i, y, LS, 4); } }
-    rx += w + 6 + Math.floor(h3(k, 3, 43) * 22); }
+    rx += w + 2 + Math.floor(h3(k, 3, 43) ** 2 * 40); }
   // where the colourwash has weathered thin, the cool lime render (a few, near the runs' feet)
   for (let y = sc + 40; y < sc + 110; y++) for (let x = 0; x < S; x++) if (wash(x, y) > 0.6 && damp(x, y) > 0.15 && G(im, x, y) === LS[5]) T(im, x, y, CR, 2);
   // an iron pattress plate where a tie-rod is anchored through the wall: an S of wrought iron, a square nut, rust run under it
@@ -124,7 +124,9 @@ function stuccoQuoins() {
   for (let i = 0; i < 9; i++) for (let j = 7; j < 13; j++) { if (j < 9 && (i === 0 || i === 8)) continue; T(im, 73 + i, sc - 2 + j, LS, j === 7 ? 6 : i === 8 ? 5 : 4); }
   // a settlement crack from the course down to the west
   crack(im, 96, sc + 14, 72, 12, LS, 5, { dir: 0.32, fork: true });
-  return im;
+  // taken down to the night's value (the back wall keeps under the hero): honey render to a dusk honey, the stains a step under it
+  return recolour(im, [[[LS, 7], [LS, 5]], [[LS, 6], [LS, 4]], [[LS, 5], [LS, 3]], [[LS, 4], [EA, 4]], [[LS, 3], [LS, 2]], [[LS, 2], [LS, 1]], [[CR, 2], [CR, 0]], [[CR, 1], [LS, 2]],
+    [[LM, 3], [ST, 4]], [[LM, 2], [ST, 3]], [[LM, 1], [ST, 2]], [[LM, 0], [ST, 1]], [[AU, 3], [AU, 2]], [[AU, 2], [AU, 1]]]);
 }
 
 // 3. an espaliered pear trained as a five-armed candelabrum on wires, on a warm narrow-brick garden wall (English garden-wall bond:

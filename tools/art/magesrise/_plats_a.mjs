@@ -81,17 +81,18 @@ const xtal = (img, x0, y0, L, w, ang, R, b, clip) => {                          
 ITEMS.push(mk('mrp_crystal_ledge', 'Crystal ledge: flat-cut rock, prisms breaking out up and outward', 30, OL, (img, n, W, T) => {
   const RT = 13;                                                                                     // the rock's usual underside
   T((x0, role, t) => {
-    // the rock: facets by column groups, the underside lumpy; under an end it swells down into the wall; a lone tile flat below
+    // the rock: one slanting fracture across each tile, the facet east of it turned to the moon, the one west of it in shade; the
+    // underside lumpy; under an end it swells down into the wall; a lone tile flat below
+    const fx0 = x0 + 4 + ((t * 7) % 8), sl = t % 2 ? 0.45 : -0.35;
     for (let i = 0; i < 16; i++) { const x = x0 + i, v = (i + 0.5) / 16, se = (q) => Math.sqrt(Math.max(0, 1 - Math.min(1, Math.abs(q)) ** 2));
       let bot = RT + ((i + t * 3) % 5 === 0 ? 1 : 0); if (role === 'w') bot = RT + Math.round(12 * se(v * 1.15)); else if (role === 'e') bot = RT + Math.round(12 * se((1 - v) * 1.15)); else if (role === 's') bot = RT + 4;
-      const fac = Math.floor((i + t * 5) / 5) % 3;
-      for (let y = 3; y < bot; y++) { let tt = 2.2 + (fac === 1 ? 0.4 : fac === 2 ? -0.3 : 0); if (y === 3) tt += 0.6; if (y === bot - 1) tt = 0.9; else if (y === bot - 2) tt -= 0.5;
-        if ((i + t * 5) % 5 === 0 && y > 4 && y < bot - 2) tt = 1.2; P(img, x, y, PL, tt); } }
+      for (let y = 3; y < bot; y++) { const fxy = fx0 + Math.round(sl * (y - 3)); let tt = x > fxy ? 2.6 : 1.9; if (x === fxy && y > 3) tt = 0.8; else if (x === fxy + 1 && y > 3) tt = 3.2;
+        if (y === 3) tt += 0.6; if (y === bot - 1) tt = 0.9; else if (y === bot - 2) tt -= 0.5; P(img, x, y, PL, tt); } }
     // the prisms: rooted low in the rock, pointing up and out (west tiles lean west, east tiles east, the middle both ways)
-    const inT = (x) => x >= x0 && x < x0 + 16, clip = (x, y) => inT(x) && y >= 5;
-    const set = role === 'w' ? [[x0 + 6, 18, 9, 4, -0.7, IC, 2.2], [x0 + 10, 15, 6, 3, -0.4, GB, 2]] : role === 'e' ? [[x0 + 9, 18, 9, 4, 0.7, IC, 2.2], [x0 + 5, 15, 6, 3, 0.4, GB, 2]]
-      : role === 's' ? [[x0 + 3, 16, 8, 4, -0.75, IC, 2.2], [x0 + 12, 16, 8, 4, 0.75, GB, 2]]
-      : [[x0 + 4 + (t % 3), 13, 6, 3, t % 2 ? 0.5 : -0.5, t % 2 ? GB : IC, 2], [x0 + 11 - (t % 2), 13, 5, 3, t % 2 ? -0.45 : 0.45, GV, 1.8]];
+    const inT = (x) => x >= x0 && x < x0 + 16, clip = (x, y) => inT(x) && y >= 5 && y < img.h && (img.d[y * img.w + x] >>> 24) !== 0;   // only out of the rock's face
+    const set = role === 'w' ? [[x0 + 6, 20, 12, 4, -0.5, IC, 2.4], [x0 + 11, 13, 7, 4, -0.2, GB, 2.4]] : role === 'e' ? [[x0 + 9, 20, 12, 4, 0.5, IC, 2.4], [x0 + 4, 13, 7, 4, 0.2, GB, 2.4]]
+      : role === 's' ? [[x0 + 5, 16, 10, 4, -0.5, IC, 2.4], [x0 + 11, 16, 10, 4, 0.5, GB, 2.4]]
+      : [[x0 + 6 + (t % 3), 12, 8, 4, t % 2 ? 0.45 : -0.45, t % 2 ? GB : IC, 2.4], [x0 + 10 - (t % 2), 12, 5, 3, t % 2 ? -0.3 : 0.35, GV, 2]];
     for (const [rx, ry, L, w, a, R, b] of set) { const RR = R === GV && ry - L < 9 ? GB : R; xtal(img, rx, ry, L, w, a, RR, b, (x, y) => clip(x, y) && (RR !== GV || y > 8)); } });
   bevel(img, W, PL, 5, PL, 4);
 }));

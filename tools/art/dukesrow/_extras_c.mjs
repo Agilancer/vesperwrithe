@@ -55,7 +55,9 @@ const treillage = (img) => { const F = 117, cx = 14, R = TRG;
   hl(img, cx - 12, S1 - 10, 24, R[4]); hl(img, cx - 12, S1 - 9, 24, R[2]); hl(img, cx - 11, S1 - 8, 22, R[1]);
   // the jasmine: a stem winding up the west side and over the front, small leaves, white flowers in threes
   trail(img, [[cx - 9, F - 14], [cx - 7, F - 30], [cx - 3, F - 44], [cx - 8, F - 58], [cx - 5, F - 72], [cx + 2, F - 84], [cx + 6, F - 98]], { seed: 4, R: [LF[3], GR[3], GR[4]] });
-  for (const [x, y] of [[cx - 4, F - 40], [cx - 9, F - 60], [cx + 3, F - 86], [cx - 6, F - 26]]) { img.px(x, y, BN[3]); img.px(x + 1, y, BN[2]); img.px(x, y + 1, BN[2]); } };
+  // the flowers: five-petalled stars 3 px across (petals lit on the north and east, shaded west and south), in loose threes
+  const star = (x, y) => { img.px(x, y, BN[2]); img.px(x, y - 1, BN[3]); img.px(x + 1, y, BN[3]); img.px(x - 1, y, BN[1]); img.px(x, y + 1, BN[1]); };
+  for (const [x, y] of [[cx - 4, F - 40], [cx - 1, F - 43], [cx - 9, F - 60], [cx - 6, F - 63], [cx + 3, F - 86], [cx + 6, F - 89], [cx - 6, F - 26], [cx - 9, F - 73]]) star(x, y); };
 
 // ---- a cast-iron lamp column
 const lampCol = (img) => { const F = 127, cx = 13, R = LS, b = 4;

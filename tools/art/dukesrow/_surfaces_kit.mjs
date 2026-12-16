@@ -173,3 +173,5 @@ export function darken(im, k) {
     im.d[i] = o; }
   return im;
 }
+// recolour a finished picture: pairs of [[R, i], [R2, j]] move every pixel of R[i] to R2[j]
+export function recolour(im, pairs) { const m = new Map(pairs.map(([[R, i], [Q, j]]) => [R[i], Q[j]])); for (let k = 0; k < im.d.length; k++) { const o = m.get(im.d[k]); if (o !== undefined) im.d[k] = o; } return im; }
