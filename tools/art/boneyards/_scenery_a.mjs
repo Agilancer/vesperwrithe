@@ -95,14 +95,16 @@ const headboard = () => mk(34, 41, (img) => {
   for (let j = top + 1; j < top + 40; j++) { on(img, x0 + 10, j, GB[0]); on(img, x0 + 11, j, GB[2]); }
   for (let j = 0; j < 7; j++) on(img, x0 + 5 + (j > 3 ? 1 : 0), top + 6 + j, GB[0]);
   for (const ex of [x0 + 1, x0 + w - 2]) { img.px(ex, top + 7, GB[0]); img.px(ex + 1, top + 7, GB[0]); img.px(ex + 1, top + 8, GB[1]); }
-  // what is left of the white paint: patches with clean edges, gone where the rain runs off the head and down the joint
-  for (let y = top + 9; y < top + 36; y++) for (let x = x0 + 1; x < x0 + w - 1; x++) { const keep = H(x >> 2, y >> 2, 31) > 0.2 + 0.5 * ((y - top) / 38) && Math.abs(x - (x0 + 10.5)) > 1.5;
-    if (keep && img.a(x, y)) img.px(x, y, LM[x > x0 + 15 ? 3 : 2] === undefined ? LM[2] : (H(x >> 2, y >> 2, 32) > 0.5 ? LM[2] : LM[1])); }
-  // a black-painted cross in the head and black letters, patchy where the white under them flaked
+  // the white paint, whole up top, flaking off in the splash zone at the foot and along the joint where the rain runs
+  for (let y = top + 1; y < top + 38; y++) for (let x = x0 + 1; x < x0 + w - 1; x++) { const foot = (y - top - 26) / 12, nearJoint = Math.abs(x - (x0 + 10.5)) < 2.5;
+    const peeled = (foot > 0 && H(x >> 1, y >> 1, 31) < 0.25 + foot * 0.6) || (nearJoint && H(x, y >> 2, 33) < 0.55) || (x === x0 + 1 || x === x0 + w - 2);
+    if (!peeled && img.a(x, y) && img.get(x, y) !== GB[0]) img.px(x, y, LM[x > x0 + 15 ? 3 : 2]); }
+  for (let j = top + 1; j < top + 40; j++) on(img, x0 + 10, j, GB[0]);
+  // a black-painted cross in the head and black letters
   for (let j = 0; j < 7; j++) { img.px(x0 + 10, top + 3 + j, BK[1]); img.px(x0 + 11, top + 3 + j, BK[2]); } for (let i = -2; i <= 3; i++) img.px(x0 + 10 + i, top + 5, BK[i > 0 ? 2 : 1]);
-  letters(img, x0 + 3, top + 15, w - 6, [12, 10, 13, 7, 11], BK, 3, { lh: 3, seed: 12, lip: false });
-  // batten nails: two rows of rusty heads where the cross-battens behind hold the planks together
-  for (const y of [top + 12, top + 32]) for (const x of [x0 + 3, x0 + 8, x0 + 13, x0 + 17]) { img.px(x, y, I[3]); img.px(x + 1, y, I[2]); img.px(x, y + 1, RU[1]); }
+  for (const [y, n, sd] of [[top + 14, 12, 1], [top + 17, 14, 2], [top + 20, 10, 3], [top + 24, 13, 4], [top + 27, 8, 5]]) { const xs = x0 + 10 - (n >> 1); for (let i = 0; i < n; i++) if (H(i, y, sd) > 0.26 && (i + sd) % 5 !== 0) img.px(xs + i + (i >= n / 2 ? 1 : 0), y, BK[2]); }
+  // nail heads at the edges where the battens behind hold the planks
+  for (const y of [top + 11, top + 33]) for (const x of [x0 + 2, x0 + w - 4]) { img.px(x, y, I[2]); img.px(x + 1, y, I[3]); }
   mound(img, 1, 41, 32, 8, { seed: 9, prof: (u) => Math.pow(Math.sin(u * Math.PI), 0.55) });
   return []; });
 

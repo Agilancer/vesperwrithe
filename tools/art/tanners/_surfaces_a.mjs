@@ -94,8 +94,10 @@ export const ITEMS = [
       for (let x = 0; x < S; x++) {
         const k0 = cid(M, x, y); if (k0 < 0 && cid(M, x, y + 2) < 0) continue;
         soak(im, x, y, LIQUOR_O, 0); soak(im, x, y + 1, LIQUOR_O, 1);
-        const h = soakH - (hash(x >> 2, y, 5) < 0.4 ? 1 : 0); for (let j = 2; j <= h; j++) lift(im, x, y + j, j > h - 2 ? -0.5 : -1);
-        if (hash(x >> 1, y, 6) < 0.38) { P(im, x, y - 1, idx(WD, 2.6 + (hash(x >> 1, y, 7) > 0.7 ? 0.7 : 0))); if (hash(x >> 2, y, 8) < 0.3) P(im, x + 1, y - 1, idx(WD, 2.2)); }
+        const h = soakH - (hash(x >> 2, y, 5) < 0.4 ? 1 : 0); for (let j = 2; j <= h; j++) { if (j <= 3) soak(im, x, y + j, LIQUOR_O, j === 2 ? 0 : -1); else lift(im, x, y + j, j > h - 2 ? -0.5 : -1); }
+        // the bark scum left on the ring: crusts 4 to 9 long, a second row of crust over the thick middle of each, gaps between
+        const cl = Math.floor((x + (y * 7) % 11) / 7), on = hash(cl, y, 6) < 0.45, mid = ((x + (y * 7) % 11) % 7);
+        if (on && mid < 6) { P(im, x, y - 1, idx(WD, 2.4 + (mid === 4 ? 0.6 : 0))); if (mid > 0 && mid < 4 && hash(cl, y, 8) < 0.6) P(im, x, y - 2, idx(WD, mid === 3 ? 2.6 : 1.8)); }
       }
     }
     // iron cramps across the joints of the upper tier, each with a short rust run in the stone
