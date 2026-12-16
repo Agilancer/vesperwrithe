@@ -50,6 +50,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   report 0 rooms with a way he cannot reach.
 - **Foes stand in fixed places** (`makeSlots` in `src/enemies.js`): held still off screen, back only when the room is
   entered again or after thirty seconds off screen. Do not bring back streaming zones (only a boss calls the dead up).
+- **Foes fight through the choreography layer** on `F` in `src/foes.js` (its header lists it): attack tokens (two melee,
+  two ranged at once), soft spacing and flanking, `navStep` (hops ledges, jumps gaps, drops to him), `weave` footsies on
+  cooldown, manoeuvres (`hopBack`, `vault`, `lunge`, `disengage`), tells (`telegraph`: glint, crimson heavy, ground rune),
+  `leadAim`, afterimages, and the hit-streak escape. A new kind gets these by using them; marked blows get their tell by
+  themselves. Measure a fight with `node tools/combat_telemetry.mjs "<room>@<kind>,<kind>;<room>..." [ticks]` (idle,
+  stuck and clump shares), and set foes beside him in a shot with `spawn:<kind>@<dx>,...`.
 - **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what
   to do. `ambush`, `vigil`, `snuff`.
 - **Open stairs** (slope tiles with nothing built under them) need no button. `flightAt` in `src/rooms.js` reads each
