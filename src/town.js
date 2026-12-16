@@ -41,7 +41,7 @@ export const SMITHY = {
   r.plat(1, 16, 12);                            // the gallery's boards: his bed is up here
   r.down(17, 12, 11);                           // the stair down to his study
   r.treads = 0;                                 // painted as 8 px treads (tools/art/bellmourn.mjs)
-  r.ent('candle', 2, 12); r.ent('candle', 10, 12); r.ent('candle', 13, F); r.ent('candle', 29, F);   // by the bed's head and its foot, by the wing chair, by the desk
+  r.ent('candle', 2, 12); r.ent('candle', 13.5, F); r.ent('candle', 19.5, F); r.ent('candle', 29, F);   // by the bed's head, by the wing chair, by the clock, by the desk
   r.ent('sign', 8, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
   r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2, frame: 'timber' } });
 }

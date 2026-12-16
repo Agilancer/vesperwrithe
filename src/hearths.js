@@ -4,7 +4,7 @@ import { G } from './state.js';
 import { canvasOf } from './assets.js';
 
 const ramp = ['#7a1608', '#c83a0c', '#f47a18', '#ffc23c', '#fff3a8', '#ffffff'];
-const lodge = { x: 70, y: 351, w: 33, h: 29, rise: 40 };
+const lodge = { x: 70, y: 355, w: 33, h: 21, rise: 30 };
 export const smith = { x: 0, y: 0, w: 32, h: 18, rise: 42 };
 
 export function furnitureFire(theme, f, frame) {

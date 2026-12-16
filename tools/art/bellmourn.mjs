@@ -10,7 +10,7 @@ import { SMITHY } from '../../src/town.js';
 import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, SH, h2, coursed, dressed, rect, box, line, planks, beam, post, brace, plaster, frame, finish, street, drain, win, door, wallLantern, roofEave, gable, dormer, chimney, house, backRow, alley, hangSign, ICON, cat, flowerBox, glow, warmth, flushGlows, WARM, applyLM, bakeFire, castShade, lightRegion } from './bm_kit.mjs';
 import { MODE, grain, streaks, panels } from './bm_mat.mjs';
 import { earth as woodsEarth } from './woods_ground.mjs';
-import { cobweb, corona, chimneypiece, hearthstone, candlestick, panel, panelRow, lozengeBand, wallPost, archBrace, gothicWindow, nightView, bellEye, moulding, cornice, damask, bookcase, curtain, pole, castleView, portrait, miniature, hanging, testerBed, trunk, wingChair, wineTable, longcase, globe, desk, xChair, chart, pegRail, fireIrons, sconce, rapier, fender, mantelClock, rug } from './bm_chamber.mjs';
+import { HEARTH, lampPool, townView, cobweb, corona, chimneypiece, hearthstone, candlestick, panel, panelRow, lozengeBand, wallPost, archBrace, gothicWindow, moulding, cornice, damask, bookcase, curtain, pole, castleView, portrait, testerBed, trunk, wingChair, wineTable, longcase, globe, desk, xChair, chart, pegRail, fireIrons, sconce, mantelClock, rug } from './bm_chamber.mjs';
 import { lamp, barrel, crate, sack, produce, bucket, wheel, cart, wagon, wheelbarrow, well, tree, bush, hay, bale, bench, stool, table, ladder, notice, woodpile, pump, trough, fence, paling, lowWall, milestone, mountingBlock, hitch, signpost, crow, broom, washing, stall, GOODS } from './bm_props.mjs';
 
 // a platform's boards (one-way) on the tiles layer. Its top is the line he stands on, to the pixel. Timber: the deck
@@ -42,9 +42,10 @@ function rail(P, x0, x1, y, o = {}) {
   for (let x = x0 + 2; x < x1 - 2; x += o.gap ?? 8) { rect(f, x, y - h + 4, 2, h - 8, W[2]); f.px(x + 1, y - h + 4, W[4]); }
   for (const x of [x0, x1 - 4]) { post(f, x, y - h - 4, 4, h + 4, 3); rect(f, x - 1, y - h - 6, 6, 2, W[5]); }
 }
-// a turned baluster: a square head and foot, a ring at the neck, a vase between (its half widths, head to foot)
-const BAL = [2, 2, 2, 1, 1, 2, 1, 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1, 2, 1, 1, 2, 2, 2];
-function turned(img, x, y, h) { for (let j = 0; j < h; j++) { const hw = BAL[Math.min(BAL.length - 1, Math.floor((j * BAL.length) / h))]; for (let k = -hw; k < hw; k++) img.px(x + k, y + j, W[k === hw - 1 ? 4 : k === -hw && hw > 1 ? 1 : hw === 1 ? 3 : 2]); } }
+// a turned baluster, the one design for the gallery and the stair: a square head and foot, a ring at the neck, a
+// vase between (its half widths, head to foot); symmetrical about its middle, three px at its widest
+const BAL = [1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1];
+function turned(img, x, y, h) { for (let j = 0; j < h; j++) { const hw = BAL[Math.min(BAL.length - 1, Math.floor((j * BAL.length) / h))]; if (hw) { img.px(x - 1, y + j, W[1]); img.px(x, y + j, W[3]); img.px(x + 1, y + j, W[4]); } else img.px(x, y + j, W[3]); } }
 // a newel post: a sunk panel in each face, a moulded cap, an acorn turned on top of it
 const ACORN = ['...xXx...', '..xxXXx..', '..xxxXx..', '..xxxXx..', '...xXx...', '..dxxxd..', '.xxXXXxx.', '.dddddd..', '.xxxxxXx.', 'xxxxxxxXx'];
 function newel(img, x, yFoot, h = 44) {
@@ -52,10 +53,11 @@ function newel(img, x, yFoot, h = 44) {
   rect(img, x - 1, yFoot - 7, 10, 7, W[3]); rect(img, x - 1, yFoot - 7, 10, 1, W[5]); rect(img, x - 1, yFoot - 1, 10, 1, W[1]);
   img.blit(grid(ACORN, { x: W[3], X: W[5], d: W[1] }), x, yFoot - h - ACORN.length);
 }
-// a rail of turned balusters on the front layer: he stands behind it
-function balusters(f, x0, x1, y, h = 24) {
-  rect(f, x0, y - h, x1 - x0, 3, W[3]); rect(f, x0, y - h, x1 - x0, 1, W[5]); rect(f, x0, y - h + 3, x1 - x0, 1, W[1]); rect(f, x0, y - 3, x1 - x0, 3, W[2]); rect(f, x0, y - 3, x1 - x0, 1, W[4]);
-  for (let x = x0 + 9; x < x1 - 4; x += 9) turned(f, x, y - h + 4, h - 7);
+// the gallery's rail on the front layer (he stands behind it): the same balusters at the stair's pitch, a handrail
+// lit along its top, a shoe rail on the boards, a post where it meets the bed's foot
+function balusters(f, x0, x1, y, h = 28) {
+  rect(f, x0, y - h, x1 - x0, 4, W[3]); rect(f, x0, y - h, x1 - x0, 1, W[5]); rect(f, x0, y - h + 2, x1 - x0, 1, W[2]); rect(f, x0, y - h + 3, x1 - x0, 1, W[0]); rect(f, x0, y - 3, x1 - x0, 3, W[2]); rect(f, x0, y - 3, x1 - x0, 1, W[4]);
+  for (let x = x1 - 5; x > x0 + 7; x -= 8) turned(f, x, y - h + 4, h - 7);
   post(f, x0, y - h - 4, 5, h + 4, 3); rect(f, x0 - 1, y - h - 6, 7, 2, W[5]); rect(f, x0 + 1, y - h - 9, 3, 3, W[4]); rect(f, x0 + 2, y - h - 9, 2, 1, W[5]);
 }
 // a stone balustrade on the front layer
@@ -419,95 +421,98 @@ function paintInn(room) {
 function paintLodge(room) {
   const P = frame(room), y0 = P.FLY, b = P.back, t = P.tiles, f = P.front, gy = 12 * TILE, Wd = P.W, IN = F.indigo, BZ = E.bronze, CR = A.crimson;
   const shade = (x0, ya, x1, yb, d = -1) => P.lm.region(x0, ya, x1, yb, () => d);
-  P.flat = new Set(CR);   // a candle on the damask lifts it a step at its heart, no more: a hung wall is a flat coat, like limewash
-  // ---- the back wall. Over the gallery's line: damask hangings to the cornice. Under it, in the stair hall: oak, a
-  // carved band, a tier of fielded panels, a dado of linenfold. Wall posts divide it into bays and carry arch braces.
-  damask(b, 0, 46, Wd, gy - 46); cornice(b, 0, 32, Wd);
-  for (const [a, e] of [[284, 454], [464, 614]]) { lozengeBand(b, a, gy + 7, e - a); panelRow(b, a, gy + 16, e - a, 74, { pw: 30 }); moulding(b, a, gy + 90, e - a, 6, 3); panelRow(b, a, gy + 96, e - a, 70, { pw: 21, kind: 'linen' }); moulding(b, a, y0 - 10, e - a, 10, 2); }
+  const POSTS = [274, 454, 614], BAYS = [[116, 274], [284, 454], [464, 614]], BR = { dx: 42, dy: 52, y: 98 };
+  // ---- the back wall. Over the gallery's line: damask hangings, a width cut to each bay. Under it, in the stair
+  // hall: bog oak, a carved band, a tier of fielded panels, a dado of linenfold. Wall posts carry arch braces.
+  rect(b, 0, 46, Wd, gy - 46, W[0]); cornice(b, 0, 32, Wd);
+  for (const [a, e] of BAYS) damask(P, b, a, 46, e, a < 200 ? gy - 8 : gy, (a + e) / 2 + (a < 200 ? 27 : 0));
+  for (const [a, e] of BAYS.slice(1)) { lozengeBand(b, a, gy + 7, e - a, 2, BK); panelRow(b, a, gy + 16, e - a, 74, { pw: 30, i: 2, R: BK }); moulding(b, a, gy + 90, e - a, 6, 3, BK); panelRow(b, a, gy + 96, e - a, 70, { pw: 21, kind: 'linen', i: 2, R: BK }); moulding(b, a, y0 - 10, e - a, 10, 3, BK); }
   moulding(b, 274, gy, Wd - 274, 7, 3); moulding(b, 116, gy - 8, 158, 8, 2);
   rect(b, 0, gy + 7, 274, y0 - gy - 7, W[0]);                                                // under the gallery, behind the books
-  // ---- the windows. The bedchamber's: two lights, the moon in it. The stair hall's: three lights and a transom,
-  // the cathedral's scaffolded tower over the roofs.
-  { const cx = 222, sill = 150; pole(b, 174, 270, 48);
-    gothicWindow(P, b, cx, sill, nightView({ base: sill, moon: [235, 104], clouds: [[200, 100, 18], [222, 110, 16], [226, 92, 12], [202, 122, 18]], far: [[196, 22, 8], [214, 30, 11], [238, 16, 6]], near: [[190, 26, 9], [212, 22, 7], [230, 26, 10]], lit: [[203, 139]] }), { lights: 2, lw: 22, h: 90, eye: bellEye });
-    curtain(b, 177, 51, gy - 8, 15, -1, gy - 62, IN); curtain(b, 252, 51, gy - 8, 15, 1, gy - 62, IN); }
-  { const cx = 539, sill = 236;
-    // the cathedral's tower in the middle light: its belfry and the bell, the spire, the masons' scaffold up its sides
-    const tower = (x, y) => { const tx = 534, top = 150, mid = tx + 5;
-      if (y >= 118 && y < 136) { const hw = (y - 117) * 0.3; if (Math.abs(x + 0.5 - mid) < hw) return SKY[x + 0.5 - mid > hw - 1.2 ? 6 : 2]; }
-      if (y >= 136 && y < top && x >= tx && x < tx + 10) return x === tx + 9 ? SKY[6] : y > 139 && y < 148 && x > tx + 2 && x < tx + 7 ? (y > 141 && y < 146 && x > tx + 3 && x < tx + 6 ? E.bronze[4] : SKY[0]) : SKY[2];
-      if (y >= top - 1 && y < top + 1 && x >= tx - 1 && x < tx + 11) return SKY[x > tx + 8 ? 5 : 3];
-      if (y >= top + 1 && x >= tx && x < tx + 10) return x === tx + 9 ? SKY[5] : (y > top + 10 && y < top + 22 && x > tx + 3 && x < tx + 6) ? SKY[0] : SKY[2];
-      if ((x === tx - 3 || x === tx + 12) && y >= 132) return SKY[1]; if ([146, 166, 190].includes(y) && x >= tx - 4 && x < tx + 14) return SKY[1];
-      return 0; };
-    gothicWindow(P, b, cx, sill, nightView({ base: sill, lift: 1, band: 52, extra: tower, clouds: [[514, 100, 18], [530, 124, 22], [512, 148, 14], [546, 112, 16]], far: [[508, 24, 10], [528, 20, 7], [556, 14, 6]], near: [[506, 20, 8], [522, 28, 12], [546, 24, 9]], lit: [[516, 222], [534, 218]] }), { lights: 3, lw: 16, h: 166, transoms: [62], eye: bellEye }); }
-  const moon = () => { P.lm.region(186, gy, 256, gy + 2, (xx, yy) => (xx > 190 + (yy - gy) * 3 && xx < 252 - (yy - gy) * 3 ? 1 : 0)); P.lm.region(430, y0, 540, y0 + 2, (xx, yy) => (xx > 436 + (yy - y0) * 4 && xx < 534 - (yy - y0) * 4 ? 1 : 0)); };
+  // ---- the windows, both on the one town: the bedchamber's two lights with the moon in them; the stair hall's
+  // three and a transom, the cathedral's scaffolded tower over the roofs, the houses across the street below
+  const town = townView({ sky: 146, moon: [235, 100], tower: 534, clouds: [[200, 96, 18], [222, 108, 16], [226, 86, 12], [202, 122, 18], [514, 92, 18], [550, 104, 14], [512, 118, 14]], lit: [[517, 192], [556, 170], [530, 214]] });
+  pole(b, 174, 270, 48); gothicWindow(P, b, 222, 150, town, { lights: 2, lw: 22, h: 90 });
+  curtain(b, 177, 51, gy - 8, 15, -1, gy - 62, IN); curtain(b, 252, 51, gy - 8, 15, 1, gy - 62, IN);
+  gothicWindow(P, b, 539, 236, town, { lights: 3, lw: 16, h: 166, transoms: [62] });
+  // the moon through them, cold and hard: down the wall and over the boards from the bedchamber's lights, raking the
+  // wainscot to the floor from the hall's (each light its own bar, the mullions' shade between)
+  const moon = () => { const L = P.lm; L.keep ||= new Uint8Array(L.w * L.h);
+    const bar = (xa, xb, ya, yb, sill) => { for (let y = ya; y <= yb; y++) { const sh = Math.round((y - sill) * 0.5); for (let x = xa - sh; x < xb - sh; x++) { if (x < 17) continue; L.add(x, y, 1); L.keep[y * L.w + x] = 1; } } };
+    for (const [xa, xb] of [[198, 220], [224, 246]]) bar(xa, xb, 160, gy + 2, 150);
+    for (const [xa, xb] of [[511, 527], [531, 547], [551, 567]]) { bar(xa, xb, 250, 296, 236); bar(xa, xb, 302, y0 + 2, 236); } };
   // ---- the wall posts and their braces (proud of everything hung on the wall between them)
-  for (const px of [274, 454]) wallPost(b, px, 46, 10, y0 - 46, { caps: [98] });
-  wallPost(b, 614, 46, 10, 18 * TILE - 54, { caps: [98], noplinth: 1 });
-  cobweb(b, 613, 47, -1);
-  archBrace(b, 284, 98, 42, 52); archBrace(b, 454, 98, -42, 52); archBrace(b, 464, 98, 40, 52); archBrace(b, 614, 98, -40, 52);
-  // ---- the stair hall's wall: Castle Velscour in oils between two sconces
-  corona(P, 369, 46, 14); castleView(b, 328, 112, 82, 54); sconce(P, 310, 150); sconce(P, 428, 150);
-  // ---- the chimney breast up the west end: oak over a chimneypiece of dressed stone, a fire in it
+  for (const px of POSTS.slice(0, 2)) wallPost(b, px, 46, 10, y0 - 46, { caps: [BR.y] });
+  wallPost(b, 614, 46, 10, 18 * TILE - 60, { caps: [BR.y], noplinth: 1 }); cobweb(b, 613, 47, -1);
+  archBrace(b, 284, BR.y, BR.dx, BR.dy); archBrace(b, 454, BR.y, -BR.dx, BR.dy); archBrace(b, 464, BR.y, 40, BR.dy); archBrace(b, 614, BR.y, -40, BR.dy);
+  // ---- the stair hall's wall: the corona on its chain, Castle Velscour in oils between two sconces
+  corona(P, 369, 46, 8); castleView(b, 328, 116, 82, 54); sconce(P, 308, 152); sconce(P, 430, 152);
+  // ---- the chimney breast up the west end, one warm stone from the hearth to the ceiling (narrower over the
+  // gallery, where the flue has gathered); the chimneypiece at its foot, his forebear in oils over the shelf
   { const cx0 = 24, cw = 92, hx = cx0 + cw / 2; P.planes.push([cx0, 32, cx0 + cw, y0]);
-    rect(b, 16, 46, 8, y0 - 46, W[0]);                                                       // the breast's shade on the wall west of it
-    panelRow(b, cx0, 46, cw, 76, { pw: 40, i: 2 }); panelRow(b, cx0, 122, cw, 70, { pw: 40, i: 2 }); panelRow(b, cx0, gy + 7, cw, y0 - 96 - gy - 7, { pw: 80, i: 2 });
-    rect(b, cx0 + cw - 1, 46, 1, y0 - 142, W[4]); rect(b, cx0, 46, 1, y0 - 142, W[1]);
-    portrait(b, hx - 22, gy + 15, 44, 52);
-    chimneypiece(P, cx0, cw, y0); mantelClock(b, hx - 5, y0 - 96); candlestick(P, cx0 + 9, y0 - 96, 15); candlestick(P, cx0 + cw - 11, y0 - 96, 15);
-    glow(P, hx, y0 - 26, [[30, 2], [70, 1]], 0.9, P.lm, { fire: 1 });
-    // the arch's intrados faces the fire all round (so it is the one stone past the fire's fifth step, by the kit's rule
-    // in poolOn): its inner course takes the fire's ramp, orange-gold, the next a step
-    lightRegion(P, hx - 34, y0 - 66, hx + 34, y0 - 1, (xx, yy) => { const d = archD(xx, yy, hx, y0, 54, 58, 0.6); return d > 0 && d < 1.2 ? 4 : d >= 1.2 && d < 2.4 ? 1 : 0; }, 2); lightRegion(P, hx - 60, y0, hx + 90, y0 + 3, (xx, yy) => (Math.abs(xx - hx - 12) < 72 - (yy - y0) * 12 ? 1 : 0), 2); }
-  // ---- the bedchamber on the gallery: the tester bed, his trunk under the window
-  testerBed(P, 57, gy, 92); trunk(b, 204, gy, 36, 18);
-  // the gallery's boards are the platform; under its edge a moulded beam on oak posts, a rail of turned balusters
+    rect(b, 16, 46, 14, y0 - 46, W[0]);                                                      // the breast's shade on the wall west of it
+    dressed(b, cx0 + 6, 46, cw - 12, gy - 46, S, { bh: 14, bw: 26, base: 3, seed: 61, gy }); rect(b, cx0 + cw - 7, 46, 1, gy - 46, S[5]); rect(b, cx0 + 6, 46, 1, gy - 46, S[1]);
+    dressed(b, cx0, gy + 7, cw, y0 - 58 - gy - 7, S, { bh: 14, bw: 26, base: 3, seed: 62, gy: y0 - 58 }); rect(b, cx0 + cw - 1, gy + 7, 1, y0 - 65 - gy, S[5]); rect(b, cx0, gy + 7, 1, y0 - 65 - gy, S[1]);
+    chimneypiece(P, cx0, cw, y0); portrait(b, hx - 23, gy + 30, 46, 58); shade(hx - 27, gy + 34, hx - 24, gy + 88);
+    mantelClock(b, hx - 5, y0 - 58); candlestick(P, cx0 + 9, y0 - 58, 15); candlestick(P, cx0 + cw - 11, y0 - 58, 15);
+    // one stone, and a warm one: the whole breast takes the lamps' ramp at its own values; the fire's key is the
+    // reveal of the arch (a band of it, three px deep) and the glow it throws on the hearth and the boards
+    for (let y = 46; y < y0 + 6; y++) for (let x = (y < y0 ? cx0 - 7 : 18); x < (y < y0 ? cx0 + cw + 7 : 126); x++) P.lm.cool(x, y);
+    glow(P, hx, y0 - 18, [[24, 2], [56, 1]], 0.9, P.lm, { fire: 1 });
+    lightRegion(P, hx - 34, y0 - 48, hx + 34, y0 - 1, (xx, yy) => { const d = archD(xx, yy, hx, y0, HEARTH.w, HEARTH.h, HEARTH.k); return d > 0 && d < 3.2 && !(Math.abs(xx + 0.5 - hx) < 7 && yy < y0 - 37) ? 2 : 0; }, 2); lightRegion(P, hx - 60, y0, hx + 90, y0 + 3, (xx, yy) => (Math.abs(xx - hx - 12) < 72 - (yy - y0) * 12 ? 1 : 0), 2); }
+  // ---- the bedchamber on the gallery: the tester bed
+  testerBed(P, 57, gy, 92);
+  // the gallery's boards are the platform; under its edge a moulded beam on oak posts
   boards(P, 1, 16, 12); moulding(b, 116, gy + 7, 158, 7, 2);
   // ---- his study, under the gallery: two bays of books between the posts, the wing chair turned to the fire
-  bookcase(b, 126, gy + 20, 68, y0, 11, [[1, 'sphere', 44], [3, 'skull', 30], [5, 'scrolls', 8]]); bookcase(b, 202, gy + 20, 64, y0, 29, [[2, 'bust', 40], [4, 'glass', 12], [0, 'casket', 34], [5, 'flask', 44]]);
+  bookcase(b, 126, gy + 20, 68, y0, 11, [[1, 'sphere', 44], [4, 'skull', 30], [6, 'scrolls', 8]]); bookcase(b, 202, gy + 20, 64, y0, 29, [[2, 'bust', 40], [5, 'glass', 12], [0, 'casket', 34], [7, 'candle', 44]]);
   for (const px of [118, 194, 266]) wallPost(b, px, gy + 14, 8, y0 - gy - 14, { caps: [gy + 14] });
-  fireIrons(b, 120, y0); wingChair(b, 148, y0, -1); wineTable(b, 186, y0);
-  balusters(f, 152, 266, gy, 24);
-  // ---- the stair down: oak treads eight to the floor under a crimson runner, a moulded string, turned balusters
-  { const sx = 17 * TILE, n = 22; for (let x = sx - 4; x < sx + n * 8 + 4; x++) { const rampY = gy + (x - sx); for (let j = 4; j < 16; j++) t.px(x, rampY + j, W[j === 4 ? 3 : j === 15 ? 0 : j === 14 ? 1 : j === 9 ? 3 : j === 10 ? 1 : 2]); }
+  fireIrons(b, 121, y0); wingChair(b, 148, y0, -1); wineTable(b, 190, y0);
+  // ---- the stair down: oak treads eight to the floor under a crimson runner with brass rods; a raked string board
+  // with a moulded foot; one turned baluster to a tread, the same as the gallery's; a handrail lit along its top
+  { const sx = 17 * TILE, n = 22;
+    for (let x = sx - 4; x < sx + n * 8 + 4; x++) { const rampY = gy + (x - sx); for (let j = 4; j < 22; j++) { const Y = rampY + j; if (Y >= y0) break; t.px(x, Y, W[j === 21 ? 0 : j === 20 ? 1 : j === 19 ? 4 : j === 18 ? 3 : j < 9 ? 1 : 2]); } }
     for (let k = 0; k < n; k++) { const tx = sx + k * 8 - 4, ty = gy + k * 8; for (let i = -1; i < 9; i++) { t.px(tx + i, ty, i < 1 ? W[5] : CR[4]); t.px(tx + i, ty + 1, i < 1 ? W[4] : CR[3]); if (i >= 0 && i < 8) for (let j = 2; j < 8; j++) t.px(tx + i, ty + j, i === 0 ? W[3] : j === 2 ? CR[1] : j === 7 ? BZ[4] : CR[2]); } }
-    for (let k = 1; k < n; k += 2) turned(b, sx + k * 8 + 1, gy + k * 8 - 28, 28);
-    line(b, sx, gy - 31, sx + n * 8, y0 - 31, W[3], 3); line(b, sx, gy - 31, sx + n * 8, y0 - 31, W[5], 1);
-    // hands wear it: the rail polished where it is taken hold of, at the head of the flight and the last third of the way down
-    for (let x = sx; x <= sx + n * 8; x++) { const u = (x - sx) / (n * 8); if (u < 0.12 || (u > 0.62 && u < 0.97)) b.px(x, gy - 31 + (x - sx) + 1, W[4]); }
-    newel(b, sx - 8, gy, 40); newel(b, sx + n * 8 + 1, y0, 40); }
+    for (let k = 0; k < n; k++) turned(b, sx + k * 8 + 1, gy + k * 8 - 23, 23);
+    for (let x = sx; x <= sx + n * 8; x++) { const ry = gy - 28 + (x - sx), u = (x - sx) / (n * 8); b.px(x, ry, W[5]); b.px(x, ry + 1, W[u < 0.12 || (u > 0.62 && u < 0.97) ? 4 : 3]); b.px(x, ry + 2, W[2]); b.px(x, ry + 3, W[0]); }   // (polished where hands take it: its head and the last third)
+    newel(b, sx + n * 8 + 1, y0, 38); newel(f, sx - 8, gy, 38); }
+  balusters(f, 152, 265, gy, 28);
   // under the stair: the clock, the globe, his trunks as they came off the coach; the chart of the road on the stair's wall
-  longcase(b, 289, y0, 84); globe(b, 346, y0, 50); trunk(b, 372, y0, 36, 15); trunk(b, 376, y0 - 15, 24, 10); chart(b, 394, gy + 26, 54, 36);
-  // ---- east of the stair: the desk and its chair under the great window, his cloak and his blade by the door
-  xChair(b, 478, y0, 1); desk(b, 504, y0, 64, 31); pegRail(b, 571, y0 - 88, y0);
-  // the door to the street: its architrave and the dark of the porch beyond (the oak leaf is the game's: src/doors.js)
-  { const hx = 40 * TILE - 30, dt = 18 * TILE; rect(b, hx, dt + 2, 30, y0 - dt - 2, F.black[0]); post(b, hx - 7, dt - 6, 7, y0 - dt + 6, 2); rect(b, hx - 10, dt - 8, 40, 9, W[2]); rect(b, hx - 11, dt - 10, 42, 3, W[3]); rect(b, hx - 11, dt - 10, 42, 1, W[5]); rect(b, hx - 10, dt, 40, 1, W[0]); }
+  longcase(b, 289, y0, 84); globe(b, 348, y0, 50); trunk(b, 374, y0, 36, 15); trunk(b, 379, y0 - 15, 24, 10); chart(b, 394, gy + 26, 54, 36);
+  // ---- east of the stair: the writing table and its chair under the great window; his hat and his sword by the door
+  xChair(b, 478, y0, 1); desk(b, 504, y0, 64, 31); pegRail(b, 572, y0 - 64);
+  // the door to the street: a moulded case, its head carved with the lozenge band, the porch's boards in the dark
+  // beyond (the oak leaf is the game's: src/doors.js)
+  { const hx = 40 * TILE - 30, dt = 18 * TILE; rect(b, hx, dt, 30, y0 - dt, F.black[0]); for (let x = hx + 4; x < hx + 30; x += 7) rect(b, x, dt + 6, 1, y0 - dt - 6, F.black[1]); rect(b, hx, y0 - 3, 30, 3, F.black[2]);
+    post(b, hx - 8, dt - 2, 8, y0 - dt + 2, 2); rect(b, hx - 6, dt, 1, y0 - dt, W[1]); rect(b, hx - 3, dt, 1, y0 - dt, W[4]); rect(b, hx - 9, y0 - 8, 10, 8, W[2]); rect(b, hx - 9, y0 - 8, 10, 1, W[3]);
+    rect(b, hx - 10, dt - 16, 40, 16, W[2]); rect(b, hx - 11, dt - 18, 42, 3, W[2]); rect(b, hx - 10, dt - 18, 40, 1, W[3]); lozengeBand(b, hx - 8, dt - 13, 38, 2); rect(b, hx - 10, dt - 3, 40, 2, W[3]); rect(b, hx - 10, dt - 1, 40, 1, W[0]); }
   // ---- solid things. The ceiling: joists end on, a principal beam's moulded end over each wall post. The end walls
   // in the same oak. The floor: broad boards butted where they fall, a nail each side; joists and stone under them.
   rect(t, 0, 0, Wd, 2 * TILE, W[0]); rect(t, 0, 2 * TILE - 13, Wd, 2, W[1]);
-  for (let x = 6; x < Wd; x += 23) { if ([274, 454, 614].some((px) => Math.abs(x + 4 - px - 5) < 16)) continue; rect(t, x, 2 * TILE - 9, 8, 9, W[1]); rect(t, x + 7, 2 * TILE - 9, 1, 9, W[2]); rect(t, x, 2 * TILE - 1, 8, 1, W[0]); }
-  for (const px of [274, 454, 614]) { rect(t, px - 3, 2 * TILE - 14, 16, 14, W[2]); rect(t, px + 12, 2 * TILE - 14, 1, 14, W[3]); rect(t, px - 3, 2 * TILE - 14, 1, 14, W[1]); rect(t, px - 3, 2 * TILE - 4, 16, 1, W[1]); rect(t, px - 3, 2 * TILE - 3, 16, 2, W[3]); rect(t, px - 3, 2 * TILE - 1, 16, 1, W[0]); rect(t, px + 2, 2 * TILE - 11, 6, 5, W[1]); rect(t, px + 2, 2 * TILE - 7, 6, 1, W[3]); }
-  for (const [wx, wh] of [[0, P.H], [39 * TILE, 18 * TILE]]) { rect(t, wx, 0, TILE, wh, W[1]); for (let yy = 40; yy < wh - 30; yy += 62) panel(t, wx + 3, yy, TILE - 6, 54, 1, 900 + yy + wx); rect(t, wx ? wx : TILE - 1, 0, 1, wh, W[wx ? 0 : 2]); }
+  for (let x = 6; x < Wd; x += 23) { if (POSTS.some((px) => Math.abs(x + 4 - px - 5) < 16)) continue; rect(t, x, 2 * TILE - 9, 8, 9, W[1]); rect(t, x + 7, 2 * TILE - 9, 1, 9, W[2]); rect(t, x, 2 * TILE - 1, 8, 1, W[0]); }
+  for (const px of POSTS) { rect(t, px - 3, 2 * TILE - 14, 16, 14, W[2]); rect(t, px + 12, 2 * TILE - 14, 1, 14, W[3]); rect(t, px - 3, 2 * TILE - 14, 1, 14, W[1]); rect(t, px - 3, 2 * TILE - 4, 16, 1, W[1]); rect(t, px - 3, 2 * TILE - 3, 16, 2, W[3]); rect(t, px - 3, 2 * TILE - 1, 16, 1, W[0]); rect(t, px + 2, 2 * TILE - 11, 6, 5, W[1]); rect(t, px + 2, 2 * TILE - 7, 6, 1, W[3]); }
+  for (const [wx, wh] of [[0, P.H], [39 * TILE, 18 * TILE]]) { rect(t, wx, 0, TILE, wh, W[1]); for (let yy = 40; yy < wh - 30; yy += 62) panel(t, wx + 3, yy, TILE - 6, 54, 1, 0); rect(t, wx ? wx : TILE - 1, 0, 1, wh, W[wx ? 0 : 2]); }
   rect(t, 39 * TILE, 18 * TILE - 2, TILE, 2, W[0]);
   { const butts = []; for (let a = 14; a < Wd - 8; a += 30 + Math.floor(h2(a, 3, 91) * 40)) butts.push(a);
     for (let x = 0; x < Wd; x++) { const bj = butts.includes(x), nail = butts.some((a) => Math.abs(x - a) === 3);
-      for (let j = 0; j < 2 * TILE; j++) t.px(x, y0 + j, j === 0 ? W[bj ? 2 : 4] : j < 6 ? (bj ? W[0] : nail && j === 2 ? E.bronze[1] : W[j === 1 ? 3 : j === 5 ? 1 : 2]) : j < 12 ? ((x % 48) < 8 ? W[j === 6 ? 2 : 1] : F.black[0]) : S[(j === 12 ? 3 : (x + (j > 20 ? 9 : 0)) % 18 === 17 || j === 20 ? 1 : 2)]); } }
-  hearthstone(t, 18, 126, y0); rug(t, 132, 244, y0); rug(t, 470, 580, y0);
-  // ---- the room's shade, in hard bands: under the cornice and the string, under the gallery, in the corners
-  castShade(P, 0, Wd, 46, 6); shade(116, 52, 623, 64);                                      // under the cornice: the hangings go dark at their heads
-  shade(116, gy + 14, 273, gy + 44);                                                         // under the gallery
-  for (let x = 276; x < 448; x++) shade(x, gy + (x - 272) + 16, x, Math.min(y0 - 1, gy + (x - 272) + 27));     // under the stair's string
-  for (const px of [274, 454, 614]) shade(px - 5, 66, px - 1, px === 614 ? 18 * TILE - 10 : y0 - 13);   // west of each wall post
-  shade(285, y0 - 78, 288, y0 - 1); shade(498, y0 - 30, 503, y0 - 1);                        // west of the clock, of the desk
-  for (const [x0, x1] of [[146, 206], [288, 312], [334, 358], [370, 410], [480, 570], [578, 596]]) shade(x0, y0, x1, y0);   // where furniture stands on the boards
-  // ---- candles are the game's; their pools are patches
+      for (let j = 0; j < 2 * TILE; j++) t.px(x, y0 + j, j === 0 ? W[bj ? 3 : 5] : j < 6 ? (bj ? W[0] : nail && j === 2 ? E.bronze[1] : W[j === 1 ? 4 : j === 5 ? 1 : 2]) : j < 12 ? ((x % 48) < 8 ? W[j === 6 ? 2 : 1] : F.black[0]) : S[(j === 12 ? 3 : (x + (j > 20 ? 9 : 0)) % 18 === 17 || j === 20 ? 1 : 2)]); } }
+  hearthstone(t, 18, 126, y0); rug(t, 132, 246, y0); rug(t, 466, 584, y0);
+  // ---- the room's shade, in hard bands. Under the cornice it follows the braces down to the posts, so each bay's
+  // hangings go dark in an arch; then under the gallery, under the stair's string, west of whatever stands proud of
+  // the wall (posts, pictures, the clock, the bookcases' ends), and on the boards under the furniture.
+  castShade(P, 0, Wd, 46, 3);
+  for (const [a, e] of BAYS) for (let x = a; x < e; x++) { const da = a < 200 ? 999 : x - a, db = a < 200 ? 999 : e - 1 - x, dd = Math.min(da, db), w = a === 464 ? 40 : BR.dx, soff = dd < w ? Math.round(BR.y - BR.dy * Math.sqrt(1 - Math.pow(1 - dd / w, 2))) : 46; shade(x, 46, x, Math.max(52, soff + 5)); }
+  shade(126, gy + 14, 265, gy + 40);
+  for (let x = 276; x < 448; x++) shade(x, gy + (x - 272) + 22, x, Math.min(y0 - 1, gy + (x - 272) + 31));
+  for (const px of POSTS) shade(px - 5, 64, px - 1, px === 614 ? 18 * TILE - 20 : y0 - 13);
+  shade(324, 118, 327, 172); shade(390, gy + 28, 393, gy + 64); shade(285, y0 - 78, 288, y0 - 1); shade(498, y0 - 30, 503, y0 - 1); shade(144, y0 - 46, 148, y0 - 1); shade(369, y0 - 24, 373, y0 - 1);
+  for (const [x0, x1] of [[146, 208], [288, 312], [334, 364], [372, 412], [478, 570]]) shade(x0, y0, x1, y0);
+  // ---- candles are the game's; their pools are patches, by the same rule as every other flame's
   const candles = room.ents.filter((e) => e.type === 'candle');
-  // (lamplight is warm and keeps to its own surface: see glow in the kit; the moon's patch is added after, and stays cold)
   flushGlows(P); warmth(P.lm); moon();
   // the hearth's fire is laid in now (candlePools knows one key, the lamps'); the candles judge stone as it was painted
   bakeFire(P); P.raw = { back: Img.from(b), tiles: Img.from(t), front: Img.from(f) };
-  const pools = candlePools({ back: b, tiles: t }, P.lm, candles, (L, e) => { glow(P, e.x, e.y - 33, [[17, 2], [38, 1]], 0.95, L); for (let yy = e.y; yy < e.y + 3; yy++) for (let xx = e.x - 18; xx <= e.x + 18; xx++) if (Math.abs(xx - e.x) < 18 - (yy - e.y) * 6) { L.add(xx, yy, 1); L.cool(xx, yy); } }, SH, WARM);
+  const pools = candlePools({ back: b, tiles: t }, P.lm, candles, (L, e) => { lampPool(P, e.x, e.y - 33, 22, L); for (let yy = e.y; yy < e.y + 3; yy++) for (let xx = e.x - 18; xx <= e.x + 18; xx++) if (Math.abs(xx - e.x) < 18 - (yy - e.y) * 6) { L.add(xx, yy, 1); L.cool(xx, yy); } }, SH, WARM);
   applyLM(P.lm, P.front); P.raw = null;
   return { back: b, tiles: t, front: f, lights: P.lights, smoke: P.smoke, pools };
 }
