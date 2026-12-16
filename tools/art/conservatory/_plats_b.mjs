@@ -90,9 +90,10 @@ ITEMS.push(mk('cvp_potting_bench', 'Potting bench: zinc-nosed top, a drawer in e
 ITEMS.push(mk('cvp_fernery_shelf', "Pulhamite rock shelf with hart's-tongue ferns, swelling to the wall", 30, OL, (img, n, W, T) => {
   walk(img, W, RB, 3, RB, 2);
   const deep = new Int16Array(W).fill(0);
-  T((x0, role) => { if (!legRole(role)) return; for (let i = 1; i <= 14; i++) { const v = Math.abs(i - 7.5) / 6.5; deep[x0 + i] = i >= 3 && i <= 12 ? 11 : i === 2 || i === 13 ? 8 : 4; } });
+  const DEEP = { w: [7, 10, 11, 11, 12, 12, 11, 11, 12, 12, 11, 11, 10, 8], e: [8, 10, 11, 11, 12, 12, 11, 11, 12, 12, 11, 11, 10, 7], c: [6, 9, 10, 10, 11, 11, 10, 10, 11, 11, 10, 10, 9, 6], s: [9, 11, 12, 12, 12, 11, 11, 12, 12, 12, 12, 11, 11, 9] };
+  T((x0, role) => { if (!legRole(role)) return; DEEP[role].forEach((d, i) => { deep[x0 + 1 + i] = d; }); });
   for (let x = 0; x < W; x++) { const k = per(x), yb = 14 + (k >= 5 && k <= 9 ? 1 : 0) + (k === 12 ? -1 : 0) + deep[x];
-    for (let y = 3; y <= yb; y++) { const wv = y - 3 + (k >= 4 && k <= 10 ? 1 : 0), L = Math.floor(wv / 4), r = ((wv % 4) + 4) % 4;
+    for (let y = 3; y <= yb; y++) { const wv = y - 3 + (k >= 4 && k <= 10 ? 1 : 0) + (y > 15 && k > 7 ? 2 : 0), L = Math.floor(wv / 4), r = ((wv % 4) + 4) % 4;
       let t = [1.2, 0.8, 1.4, 0.7][((L % 4) + 4) % 4] + (r === 0 ? 0.6 : r === 3 ? -0.6 : 0) + (h3(k >> 1, y >> 1, 121) < 0.12 ? -0.8 : 0);
       if (y === yb) t = 0.6; if (x === W - 1) t += 0.5; else if (x === 0) t -= 0.6;
       if (r === 0 && y > 4 && h3(k >> 1, L, 122) < 0.35) { P(img, x, y, GR, 1.6 + (h3(k, L, 123) < 0.5 ? 0.6 : 0)); continue; }

@@ -76,82 +76,101 @@ function farGlass(T, H) { const yb = H, gl = yb - 12, top = 12;
   footWall(T, yb, 12, { seed: 9, pipes: false }); }
 
 // ---- the lean-to on the curtain wall -------------------------------------------------------------------------------------------------------------------------------
+// a green weep down the stone from (x, y): the sweat off the glass runs down the wall under a rafter foot; a pad of algae at the top, a ragged streak fading
+function weep(T, x, y, L, sd) { for (let j = 0; j < L; j++) { const q = j / L, w = Math.round(6 - q * 3.5), ox = Math.round(Math.sin(j / 11 + sd) * 1.5);
+    for (let i = -w; i <= w; i++) { if (hash((x + i) >> 1, j >> 1, sd) < q * 0.9 + Math.abs(i) / (w + 1) * 0.5) continue; const xx = x + ox + i, c = T.get(xx, y + j); if (!HS.includes(c)) continue; const k = HS.indexOf(c);
+      T.px(xx, y + j, k <= 1 ? AL[0] : q < 0.35 && Math.abs(i) < w * 0.6 ? AL[2] : AL[1]); } } }
 function leanTo(T, H) { const yb = H, rb = 50, wy = rb + 6;
   roofBand(T, 0, rb, { p: 32, purlins: [18, 34], seed: 31, holes: [[446, 26, 9]], stars: 6, fog: (x, y) => 0.4 + y / rb * 0.8 });
   K.stone(T, 0, wy, W, yb, { yb, seed: 33, b: 2, tile: true });
-  // green weeping under every second rafter foot: the condensation runs off the glass onto the wall (ragged streaks, 2 px clusters, fading down)
-  for (let x = 0; x < W; x += 64) { const L = 40 + Math.floor(hash(x, 1, 35) * 70); for (let j = 0; j < L; j++) { const w = j < L * 0.4 ? 4 : j < L * 0.75 ? 3 : 2, ox = Math.round(Math.sin(j / 9 + x) * 1.2);
-      for (let i = 0; i < w; i++) { if (hash((x + i) >> 1, j >> 1, 37) > 0.78 - j / L * 0.5) continue; const c = T.get(x + ox + i, wy + j); if (HS.includes(c)) T.px(x + ox + i, wy + j, j < L * 0.3 ? AL[1] : HS.indexOf(c) > 1 ? AL[0] : c); } } }
+  for (let x = 0; x < W; x += 64) weep(T, x + 1, wy, 46 + Math.floor(hash(x, 1, 35) * 70), 35 + x);
+  for (let x = 32; x < W; x += 64) if (hash(x, 2, 35) > 0.4) weep(T, x + 1, wy, 18 + Math.floor(hash(x, 3, 35) * 26), 36 + x);
   plate(T, rb);
-  // the blocked lancet: dressed stone round a pointed head, flue brick laid in it later, its sill
-  const bx = 96, bw2 = 22, by0 = 104, by1 = 200; const inL = (x, y) => { if (Math.abs(x + 0.5 - bx) > bw2 || y >= by1) return false; if (y >= by0 + 20) return true; const dx = Math.abs(x + 0.5 - bx), r = bw2 * 1.6; return Math.hypot(dx + r - bw2, y - (by0 + 20)) <= r; };
-  for (let y = by0 - 6; y < by1 + 6; y++) for (let x = bx - bw2 - 6; x < bx + bw2 + 6; x++) { if (inL(x, y)) continue; let near = false; for (let d = 1; d <= 5 && !near; d++) if (inL(x - d, y) || inL(x + d, y) || inL(x, y + d) || inL(x - d + 2, y + d)) near = true; if (near && y < by1) T.px(x, y, at(HS, (pmod(Math.floor(Math.atan2(y - by0 - 20, x - bx) * 6), 2) ? 3 : 4) + (x > bx ? 0 : -1))); }
-  K.brick(T, bx - bw2, by0, bx + bw2 + 1, by1, { yb: by1, seed: 39, tile: true }); for (let y = by0; y < by1; y++) for (let x = bx - bw2; x <= bx + bw2; x++) if (!inL(x, y)) { const c = T.get(x, y); if (FS.includes(c) || K.BB.includes(c) || c === E.bark[1]) T.px(x, y, at(HS, 2)); }
-  for (let y = by0 - 6; y < by1; y++) for (let x = bx - bw2 - 6; x < bx + bw2 + 6; x++) if (!inL(x, y) && y < by0 + 20 && T.get(x, y) === at(HS, 2)) T.px(x, y, at(HS, 2));
-  for (let x = bx - bw2 - 4; x < bx + bw2 + 5; x++) { T.px(x, by1, at(HS, 5)); T.px(x, by1 + 1, at(HS, 4)); T.px(x, by1 + 2, at(HS, 2)); T.px(x, by1 + 3, at(HS, 0)); }
-  // the door into the castle: a pointed arch of dressed stone, a shut plank door on strap hinges, worn step
-  const dx = 352, dw = 22, dy0 = yb - 80; const inD = (x, y) => { if (Math.abs(x + 0.5 - dx) > dw || y >= yb) return false; if (y >= dy0 + 22) return true; return Math.hypot(Math.abs(x + 0.5 - dx) + dw * 0.6, y - (dy0 + 22)) <= dw * 1.6; };
-  for (let y = dy0 - 6; y < yb; y++) for (let x = dx - dw - 6; x < dx + dw + 6; x++) { if (inD(x, y)) { const u = x - (dx - dw), plank = Math.floor(u / 9), pu = u - plank * 9; T.px(x, y, pu === 0 ? E.wood[0] : at(WD, 1 + (pu === 8 ? 1 : 0) + (hash(plank, y >> 3, 41) > 0.85 ? -1 : 0))); continue; }
-    let near = false; for (let d = 1; d <= 5 && !near; d++) if (inD(x - d, y) || inD(x + d, y) || inD(x, y + d)) near = true; if (near) T.px(x, y, at(HS, (pmod(Math.floor(Math.atan2(y - dy0 - 22, x - dx) * 7) + (y > dy0 + 22 ? (y >> 3) : 0), 2) ? 3 : 4) + (x > dx ? 0 : -1))); }
-  for (const hy of [dy0 + 30, yb - 18]) { for (let x = dx - dw; x < dx + 6; x++) { T.px(x, hy, IR[2]); T.px(x, hy + 1, IR[1]); } T.rect(dx + 4, hy - 1, 3, 4, IR[1]); T.px(dx + 5, hy - 1, IR[3]); }
-  T.rect(dx + 12, dy0 + 46, 4, 6, IR[1]); T.px(dx + 14, dy0 + 47, IR[3]); for (let x = dx - dw; x <= dx + dw; x++) T.px(x, yb - 1, E.wood[0]);
-  // a dead PEACH, fan-trained on wires (vine eyes in the joints): a short trunk, ribs of grey branch splayed out and tied, a few twigs
-  for (let y = 120; y < yb - 20; y += 24) for (let x = 168; x < 300; x++) { if (pmod(x - 168, 44) === 0) { T.px(x, y - 1, IR[3]); T.px(x, y, IR[2]); } else T.px(x, y, hash(x >> 2, y, 43) > 0.8 ? RU[0] : IR[1]); }
-  const tx = 232, ty = yb - 4; K.tube(T, [[tx, ty], [tx + 1, ty - 20], [tx, ty - 34]], 6, K.DW, { b: 1, hi: 1 });
-  for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 6 - 0.5) * 2.4, L = 60 + hash(i, 1, 45) * 40, P0 = K.qbez([tx, ty - 32], [tx + Math.cos(a) * L * 0.4, ty - 32 + Math.sin(a) * L * 0.6], [tx + Math.cos(a) * L, ty - 32 + Math.sin(a) * L * 0.95], 18);
-    K.tube(T, P0, (t) => 3.4 - t * 2, K.DW, { b: 1, hi: 1 }); const S = K.walk(P0, 1); for (let k = 10; k < S.length - 4; k += 9 + (k % 4)) { const [x, y, ux, uy] = S[k], s = k % 2 ? 1 : -1; K.line(T, x, y, x + (-uy * s + ux) * 6, y + (ux * s + uy) * 6, K.DW[1]); } }
-  // the pipes along the foot, a step of briar in the corner and the canes come in through the roof
+  // the blocked lancet: a pointed head of dressed voussoirs, the jambs dressed, filled later with dark brick, its sill
+  const bx = 96, bw2 = 20, by0 = 100, sp = by0 + 30, by1 = 200, rr = bw2 * 1.6;
+  const inL = (x, y, g = 0) => { const dx = Math.abs(x + 0.5 - bx); if (dx > bw2 + g || y >= by1 || y < by0 - g - 2) return false; if (y >= sp) return true; return Math.hypot(dx + rr - bw2, y + 0.5 - sp) <= rr + g; };
+  { const B = new P.Cv(W, T.h, true); K.brick(B, bx - bw2, by0 - 2, bx + bw2 + 1, by1, { yb: by1, seed: 39, tile: true, b: -1, soot: by0 + 26 }); for (let y = by0 - 2; y < by1; y++) for (let x = bx - bw2; x <= bx + bw2; x++) if (inL(x, y)) T.px(x, y, B.get(x, y)); }
+  for (let y = by0 - 10; y < by1; y++) for (let x = bx - bw2 - 7; x < bx + bw2 + 7; x++) { if (inL(x, y) || !inL(x, y, 6)) continue; const head = y < sp, id = head ? Math.floor(Math.atan2(y - sp, x - bx) * 5) : Math.floor((by1 - y) / 12) + (x > bx ? 50 : 0), lip = inL(x, y, 1);
+    T.px(x, y, lip ? at(HS, 1) : at(HS, 3 + (pmod(id, 2) ? 0 : 1) + (x > bx + bw2 + 4 || (head && x > bx) ? 1 : 0) - ((head ? pmod(Math.floor(Math.atan2(y - sp, x - bx) * 50), 10) : (by1 - y) % 12) === 0 ? 2 : 0))); }
+  for (let x = bx - bw2 - 5; x < bx + bw2 + 6; x++) { T.px(x, by1, at(HS, 5)); T.px(x, by1 + 1, at(HS, 4)); T.px(x, by1 + 2, at(HS, 3)); T.px(x, by1 + 3, at(HS, 1)); T.px(x, by1 + 4, at(HS, 0)); }
+  // the door into the castle: a pointed arch of dressed stone, a shut plank door on strap hinges, worn sill
+  const dx = 352, dw = 22, dy0 = yb - 82, dsp = dy0 + 28, dr = dw * 1.7; const inD = (x, y, g = 0) => { const ax = Math.abs(x + 0.5 - dx); if (ax > dw + g || y >= yb || y < dy0 - g - 2) return false; if (y >= dsp) return true; return Math.hypot(ax + dr - dw, y + 0.5 - dsp) <= dr + g; };
+  for (let y = dy0 - 10; y < yb; y++) for (let x = dx - dw - 7; x < dx + dw + 7; x++) { if (inD(x, y)) { const u = x - (dx - dw), plank = Math.floor(u / 9), pu = u - plank * 9; T.px(x, y, pu === 0 ? E.wood[0] : at(WD, 1 + (pu === 8 ? 1 : 0) + (hash(plank, y >> 3, 41) > 0.85 ? -1 : 0) - (y < dsp - 10 ? 1 : 0))); continue; }
+    if (!inD(x, y, 6)) continue; const head = y < dsp, id = head ? Math.floor(Math.atan2(y - dsp, x - dx) * 6) : Math.floor((yb - y) / 12) + (x > dx ? 50 : 0); T.px(x, y, inD(x, y, 1) ? at(HS, 1) : at(HS, 3 + (pmod(id, 2) ? 0 : 1) + (x > dx + dw + 4 || (head && x > dx) ? 1 : 0) - ((head ? pmod(Math.floor(Math.atan2(y - dsp, x - dx) * 60), 10) : (yb - y) % 12) === 0 ? 2 : 0))); }
+  for (const hy of [dy0 + 34, yb - 18]) { for (let x = dx - dw; x < dx + 8; x++) { T.px(x, hy, IR[2]); T.px(x, hy + 1, IR[1]); } T.rect(dx + 6, hy - 1, 3, 4, IR[1]); T.px(dx + 7, hy - 1, IR[3]); }
+  T.rect(dx + 13, dy0 + 48, 4, 6, IR[1]); T.px(dx + 15, dy0 + 49, IR[3]); T.rect(dx + 10, dy0 + 52, 3, 2, IR[2]);
+  // a dead PEACH, fan-trained on wires (vine eyes every 44): a short trunk, ribs of grey branch splayed out and tied to the wires, side twigs
+  for (let y = 116; y < yb - 20; y += 22) for (let x = 150; x < 316; x++) { if (pmod(x - 150, 44) === 0) { T.px(x, y - 1, IR[3]); T.px(x, y, IR[2]); T.px(x, y + 1, IR[1]); } else T.px(x, y, hash(x >> 2, y, 43) > 0.85 ? RU[0] : IR[2]); }
+  const tx = 232, ty = yb - 4; K.tube(T, [[tx, ty], [tx + 1, ty - 20], [tx - 1, ty - 36]], 7, K.DW, { b: 1, hi: 1 });
+  for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 6 - 0.5) * 2.6, L = 64 + hash(i, 1, 45) * 36, P0 = K.qbez([tx, ty - 34], [tx + Math.cos(a) * L * 0.35, ty - 34 + Math.sin(a) * L * 0.55], [tx + Math.cos(a) * L, ty - 34 + Math.sin(a) * L * 0.92], 18);
+    K.tube(T, P0, (t) => 4.4 - t * 2.8, K.DW, { b: 1, hi: 1 }); const S = K.walk(P0, 1); for (let k = 10; k < S.length - 4; k += 8 + (k % 4)) { const [x, y, ux, uy] = S[k], s = k % 2 ? 1 : -1; K.line(T, x, y, x + (-uy * s + ux) * 7, y + (ux * s + uy) * 7, K.DW[1]); T.px(x + (-uy * s + ux) * 7, y + (ux * s + uy) * 7, K.DW[0]); } }
+  // the pipes along the foot, briar in the corner, and the canes come in through the roof
   K.pipes(T, 0, W, yb - 22, { n: 2, p: 64, cp: 128, coff: 10, chairH: 6 });
   K.briarMass(T, 420, 500, yb, { seed: 47, h: 70, n: 7 }); hang(T, 446, 30, 96, { seed: 5, dx: -18, leaves: 6 }); hang(T, 450, 32, 70, { seed: 8, dx: 12, leaves: 4 }); hang(T, 442, 28, 120, { seed: 11, dx: 4, leaves: 5, w0: 2.6 }); }
 
 // ---- the stove house ---------------------------------------------------------------------------------------------------------------------------------------------
-function stove(T, cx, yb) { const w = 40, h = 46, x0 = cx - w / 2, top = yb - 8 - h;
-  // flue pipe to the roof (riveted joints, a collar through the plate), a damper handle
-  for (let y = 0; y < top; y++) for (let i = 0; i < 8; i++) T.px(cx - 4 + i, y, at(IR, i === 0 ? 0 : i < 3 ? 1 : i < 6 ? 2 : 3)); for (let y = 8; y < top; y += 22) { T.rect(cx - 5, y, 10, 3, IR[1]); T.hline(cx - 5, cx + 4, y, IR[3]); }
-  T.rect(cx + 4, top - 26, 7, 2, IR[2]); T.px(cx + 10, top - 26, IR[4]);
-  // the body: a square cast-iron stove on four legs, a moulded top, the fire door with its dim ember slots, the ash door under, a hob rail
-  for (let y = top; y < yb - 8; y++) for (let x = x0; x < x0 + w; x++) { const u = x - x0; T.px(x, y, at(IR, u === 0 ? 0 : u === w - 1 ? 3 : u < 4 ? 1 : 2) ); }
-  for (let x = x0 - 3; x < x0 + w + 3; x++) { T.px(x, top - 4, at(IR, 3)); T.px(x, top - 3, at(IR, 2)); T.px(x, top - 2, at(IR, 1)); T.px(x, top - 1, at(IR, 0)); }
-  for (let x = x0 - 2; x < x0 + w + 2; x++) { T.px(x, yb - 9, at(IR, 3)); T.px(x, yb - 8, at(IR, 1)); }
-  for (const lx of [x0 + 1, x0 + w - 5]) T.rect(lx, yb - 8, 4, 8, IR[1]); for (const lx of [x0 + 1, x0 + w - 5]) T.vline(lx + 3, yb - 8, yb - 1, IR[2]);
-  K.fireDoor(T, cx - 9, top + 8, 18, 15); T.rect(cx - 8, top + 32, 16, 6, IR[0]); T.hline(cx - 8, cx + 7, top + 32, IR[2]); T.rect(cx + 4, top + 34, 3, 2, IR[3]);
-  // the ember's warmth on the floor in front (dithered: a glow)
-  for (let y = yb - 3; y < yb; y++) for (let x = cx - 14; x < cx + 14; x++) if (K.bayer(x, y) < 0.35 - Math.abs(x - cx) / 50) T.px(x, y, E.firestone[1]); }
-function croton(T, x, yb, sd) { for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + (hash(i, 1, sd) - 0.5) * 2.6, L = 10 + hash(i, 2, sd) * 9, y0 = yb - 6 - hash(i, 3, sd) * 18; K.leaflet(T, x + (hash(i, 4, sd) - 0.5) * 8, y0, a + Math.PI * (a > -Math.PI / 2 ? 0.3 : -0.3), L, 2.6, i % 3 ? K.LF : [Z.rot[0], Z.rot[0], Z.rot[1], E.flame[0], E.flame[0]], { b: 2 }); } }
+// a GURNEY STOVE: a tall cylinder of cast iron ringed with deep vertical fins (the heat comes off them), a moulded band top and foot, a domed crown with its
+// flue going up to the roof, the fire door low on its front with the ember showing dim in the slots, on a stone slab; a little warmth on the floor in front
+function gurney(T, cx, yb) { const r = 15, h = 66, sl = yb - 6, top = sl - h;
+  for (let y = 0; y < top - 9; y++) for (let i = 0; i < 8; i++) T.px(cx - 4 + i, y, at(IR, i === 0 ? 0 : i < 3 ? 1 : i < 6 ? 2 : 3)); for (let y = 10; y < top - 9; y += 24) { T.rect(cx - 5, y, 10, 3, IR[1]); T.hline(cx - 5, cx + 4, y, IR[3]); }
+  T.rect(cx + 4, top - 30, 8, 2, IR[2]); T.px(cx + 11, top - 31, IR[4]);
+  for (let y = top; y < sl; y++) for (let x = cx - r; x <= cx + r; x++) { const q = (x + 0.5 - cx) / r, fin = pmod(x - cx, 3), k = (q < -0.6 ? 0 : q < -0.15 ? 1 : q < 0.45 ? 2 : 3) + (fin === 0 ? 1 : fin === 2 ? -1 : 0); T.px(x, y, at(IR, k)); }
+  for (const [y0, hh] of [[top, 4], [sl - 7, 4], [top + 24, 2]]) for (let y = y0; y < y0 + hh; y++) for (let x = cx - r - 2; x <= cx + r + 2; x++) { const q = (x + 0.5 - cx) / (r + 2); T.px(x, y, at(IR, (q < -0.6 ? 1 : q < 0.4 ? 2 : 3) + (y === y0 ? 1 : 0))); }
+  for (let j = 0; j < 9; j++) { const hw = (r + 1) * Math.sqrt(1 - (j / 9) ** 2); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const q = (x + 0.5 - cx) / hw; T.px(x, top - 1 - j, at(IR, (q < -0.5 ? 1 : q < 0.35 ? 2 : 3) + (j > 6 ? 1 : 0))); } }
+  K.fireDoor(T, cx - 7, sl - 20, 14, 11); for (let x = cx - r - 6; x <= cx + r + 6; x++) { T.px(x, sl, at(DR, 3)); for (let y = sl + 1; y < yb; y++) T.px(x, y, at(DR, y === yb - 1 ? 0 : 2)); }
+  for (let y = yb - 3; y < yb; y++) for (let x = cx - 26; x < cx + 26; x++) if (K.bayer(x, y) < 0.3 - Math.abs(x - cx) / 90) T.px(x, y, E.firestone[1]); }
+// a banana's broad blades: painted on their own layer so the tears through them (rim to rib, old age) show what is behind
+function bananaL(T, x, yb, o) { const B = new P.Cv(W, T.h, true), sd = o.seed ?? 4, h = o.h ?? 80, L = o.L ?? 50, top = [x + 2, yb - h], Lf = LF;
+  K.tube(B, [[x, yb], [x + 1, yb - h * 0.5], top], (t) => 9 - t * 3, K.FN.map((c) => lit(c, -1)), { b: 1, hi: 1 });
+  for (let y = yb - h + 4; y < yb - 2; y += 7 + Math.floor(hash(y, 1, sd) * 4)) B.hline(x - 3, x + 2, y, Lf[0]);
+  K.tube(B, K.bez([top[0] - 1, top[1] + 10], [top[0] - 8, top[1] + 18], [top[0] - 9, top[1] + 34], [top[0] - 6, top[1] + 48]), (t) => 5 - t * 2, K.DW, { b: 1, hi: 1 });
+  const n = o.n ?? 6; for (let i = 0; i < n; i++) { const q = i / (n - 1), a = -Math.PI / 2 + (q - 0.5) * 2.5 + (hash(i, 2, sd) - 0.5) * 0.2, ln = L * (0.8 + 0.3 * hash(i, 3, sd)), ca = Math.cos(a), sa = Math.sin(a), back = i % 2 === 1, R = back ? Lf.map((c) => lit(c, -1)) : Lf;
+    const Pt = K.qbez([top[0], top[1]], [top[0] + ca * ln * 0.55, top[1] + sa * ln * 0.6 - 8], [top[0] + ca * ln, top[1] + sa * ln * 0.3 + ln * 0.4 * Math.abs(ca)], 30), S = K.walk(Pt, 1), up = [], dn = [];
+    S.forEach(([px, py, tx, ty], k) => { const u = k / S.length, wd = 10 * Math.sin(Math.PI * Math.min(1, 0.05 + u * 0.98)) + 0.5; let nx = -ty, ny = tx; if (ny > 0) { nx = -nx; ny = -ny; } up.push([px + nx * wd * 0.8, py + ny * wd * 0.8]); dn.unshift([px - nx * wd, py - ny * wd + wd * 0.2]); });
+    B.poly([...up, ...dn], (xx, yy) => { let best = 1e9, side = 1; for (let k = 0; k < S.length; k += 2) { const d = (xx - S[k][0]) ** 2 + (yy - S[k][1]) ** 2; if (d < best) { best = d; side = yy < S[k][1] ? 1 : -1; } } return at(R, side > 0 ? 3 : 1); });
+    K.tube(B, Pt, (t) => 2.2 - t, R, { b: 4, hi: 0 });
+    // the tears: from the rim in toward the rib, across the blade
+    for (let k = 8; k < S.length - 4; k += 4 + Math.floor(hash(k, i, sd) * 6)) { if (hash(k, i + 9, sd) < 0.35) continue; const [px, py, tx, ty] = S[k]; let nx = -ty, ny = tx; if (ny > 0) { nx = -nx; ny = -ny; } const sd2 = hash(k, i + 3, sd) > 0.5 ? 1 : -1;
+      for (let j = 2; j < 12; j++) B.px(px + nx * j * sd2 + tx * j * 0.25, py + ny * j * sd2 + tx * 0 + (sd2 < 0 ? j * 0.2 : 0), 0); } }
+  comp(T, B); }
+const comp = K.comp;
+function aspidistra(T, x, yb, sd) { for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + (hash(i, 1, sd) - 0.5) * 2.2, L = 12 + hash(i, 2, sd) * 8; K.leaflet(T, x + (hash(i, 3, sd) - 0.5) * 4, yb - 2, a, L, 2.4, LF, { b: 2 + (i % 3 === 0 ? 1 : 0) }); } }
 function stoveHouse(T, H) { const yb = H, rb = 54, wy = rb + 6;
   roofBand(T, 0, rb, { p: 32, purlins: [16, 32], seed: 51, fog: (x, y) => 1.6 + y / rb * 1.4, max: 6, smash: 0.02 });
-  K.brick(T, 0, wy, W, yb, { yb, seed: 53, tile: true, soot: 110 });
-  // the old brick flue along the floor: a long box of brick, its stone cap, black with soot where the heat came through
+  K.brick(T, 0, wy, W, yb, { yb, seed: 53, tile: true, soot: 110, b: -1 });
+  // the old brick flue along the floor: a long box of brick, its stone cap
   const fy = yb - 26; K.brick(T, 0, fy, W, yb, { yb, seed: 55, tile: true, ox: 3, blue: [[fy + 2, fy + 6]] }); for (let x = 0; x < W; x++) { T.px(x, fy - 4, at(DR, 3)); T.px(x, fy - 3, at(DR, 2)); T.px(x, fy - 2, at(DR, 1)); T.px(x, fy - 1, E.bark[0]); }
   // four hot pipes on wall brackets, a riser and a wheel valve by each stove
-  K.pipes(T, 0, W, 124, { n: 4, gap: 3, p: 128, cp: 64, coff: 30, chairH: 3, seed: 57 });
-  for (const sx of [128, 384]) { stove(T, sx, fy - 4 + 8); for (let y = 152; y < fy - 4; y++) for (let i = 0; i < 4; i++) T.px(sx + 34 + i, y, at(IR, i === 0 ? 1 : i === 3 ? 3 : 2)); const vy = 168; T.rect(sx + 31, vy, 10, 2, IR[3]); T.hline(sx + 31, sx + 40, vy + 2, IR[1]); T.vline(sx + 36, vy - 3, vy, IR[2]); for (let i = 0; i < 4; i++) T.px(sx + 33 + i * 2, vy - 3 + (i % 2), IR[3]); }
-  // the staging between the stoves: slatted deal on iron legs, a banana in a tub, crotons in pots
-  for (const [s0, s1] of [[184, 328], [440, 584]]) { for (let x = s0; x < s1; x++) { T.px(x, fy - 34, at(WD, 3)); T.px(x, fy - 33, at(WD, 2)); T.px(x, fy - 32, at(WD, 0)); }
+  K.pipes(T, 0, W, 116, { n: 4, gap: 3, p: 128, cp: 64, coff: 30, chairH: 3, seed: 57 });
+  for (const sx of [128, 384]) { gurney(T, sx, fy - 4); for (let y = 144; y < fy - 4; y++) for (let i = 0; i < 4; i++) T.px(sx + 30 + i, y, at(IR, i === 0 ? 1 : i === 3 ? 3 : 2)); const vy = 166; for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2; T.px(sx + 32 + Math.cos(t) * 4, vy + Math.sin(t) * 2, at(IR, Math.cos(t) > 0 ? 4 : 2)); } T.vline(sx + 32, vy - 2, vy + 2, IR[3]); }
+  // the staging between the stoves: slatted deal on iron legs, a banana in a tub, aspidistras and ferns in pots
+  for (const [s0, s1] of [[176, 336], [432, 592]]) { for (let x = s0; x < s1; x++) { T.px(x, fy - 34, at(WD, 3)); T.px(x, fy - 33, at(WD, 2)); T.px(x, fy - 32, at(WD, 0)); }
     for (let x = s0 + 4; x < s1; x += 40) { T.vline(x, fy - 31, fy - 5, IR[1]); T.vline(x + 1, fy - 31, fy - 5, IR[2]); } }
-  const pot = (x, y, w2, h2) => { for (let j = 0; j < h2; j++) { const hw = w2 / 2 - j * 0.15; for (let i = Math.round(-hw); i < Math.round(hw); i++) T.px(x + i, y - h2 + j, at(TC, j < 2 ? 3 : (i > hw * 0.4 ? 2 : i < -hw * 0.5 ? 0 : 1))); } T.hline(Math.round(x - w2 / 2), Math.round(x + w2 / 2 - 1), y - h2 + 2, TC[0]); };
-  banana(T, 256, fy - 36, { h: 70, L: 46, seed: 59, dim: 1 }); for (let j = 0; j < 14; j++) for (let i = -10; i < 10; i++) T.px(256 + i, fy - 48 + j, at(WD, (i > 5 ? 2 : 1) - (j % 5 === 0 ? 1 : 0))); for (const hy of [fy - 46, fy - 39]) T.hline(246, 265, hy, IR[2]);
-  for (const [x, s] of [[206, 61], [300, 62], [470, 63], [548, 64]]) { croton(T, x, fy - 44, s); pot(x, fy - 34, 12, 10); }
-  for (const x of [226, 492, 520]) { K.fern(T, x, fy - 44, { n: 6, L: 13, seed: x, dim: 1 }); pot(x, fy - 34, 10, 9); } }
+  const pot = (x, y, w2, h2) => { for (let j = 0; j < h2; j++) { const hw = w2 / 2 - j * 0.15; for (let i = Math.round(-hw); i < Math.round(hw); i++) T.px(x + i, y - h2 + j, at(TC, j < 2 ? 2 : (i > hw * 0.4 ? 1 : i < -hw * 0.5 ? 0 : 0) + (j === 0 ? 1 : 0))); } T.hline(Math.round(x - w2 / 2), Math.round(x + w2 / 2 - 1), y - h2 + 2, TC[0]); };
+  bananaL(T, 256, fy - 48, { h: 66, L: 50, seed: 59 }); for (let j = 0; j < 14; j++) for (let i = -10; i < 10; i++) T.px(256 + i, fy - 48 + j, at(WD, (i > 5 ? 2 : 1) - (j % 5 === 0 ? 1 : 0))); for (const hy of [fy - 46, fy - 39]) T.hline(246, 265, hy, IR[2]);
+  for (const [x, s] of [[200, 61], [306, 62], [470, 63], [552, 64]]) { aspidistra(T, x, fy - 44, s); pot(x, fy - 34, 12, 10); }
+  for (const x of [222, 492, 522]) { K.fern(T, x, fy - 44, { n: 6, L: 13, seed: x }); pot(x, fy - 34, 10, 9); } }
 
 // ---- the range from the court ------------------------------------------------------------------------------------------------------------------------------------
 function glassRange(T, H) { const yb = H, path = yb - 16, eave = 120, rise = 22;
-  K.night(T, 0, 0, W, eave, { top: 0.8, bot: 2.8, hard: true }); P.stars(T, 2, 70, 26, 71);
-  // the roof: a sawtooth of glazed gables (ridge-and-furrow), every 64; glazed with bars every 8, the ridge bar and its cresting, a valley gutter in each furrow
+  K.night(T, 0, 0, W, eave, { top: 0.8, bot: 3.2 }); P.stars(T, 2, 70, 26, 71);
+  // the roof: a sawtooth of glazed gables (ridge-and-furrow), every 64; glazed with bars every 8, the ridge bar, a finial (now and then a bell), the valley gutters
   const inG = (x, y) => { const u = pmod(x, 64), d = Math.abs(u - 32); return y < eave && y >= eave - rise + d * rise / 32; };
   const xs = []; for (let x = 0; x < W; x += 8) if (pmod(x, 64) !== 0) xs.push(x);
   K.glazing(T, 0, eave - rise, W, eave, { xs, bw: 2, th: 3, lap: 7, seed: 73, inside: inG, smash: 0.05, fog: (x, y) => 1 + (y - eave + rise) / rise, behind: (T2) => K.night(T2, 0, eave - rise, W, eave, { top: 1, bot: 1.6, hard: true }) });
   for (let x = 0; x < W; x++) { const u = pmod(x, 64), d = Math.abs(u - 32), y = Math.round(eave - rise + d * rise / 32); T.px(x, y, at(PI, u > 32 ? 4 : 5)); T.px(x, y + 1, at(PI, 3)); }
   for (let x = 0; x < W; x += 64) { K.barV(T, x + 31, eave - rise - 2, x + 34, eave, { hi: true, seed: x }); K.finial(T, x + 32, eave - rise - 1, 8, { bell: (x / 64) % 4 === 1 }); T.rect(x - 2, eave - 3, 5, 3, IR[1]); T.hline(x - 2, x + 2, eave - 3, IR[3]); }
-  // the eaves gutter and the upright glass of the front, the dwarf wall, then the path
-  const inner = (T2) => { K.night(T2, 0, eave, W, path - 14, { top: 1.6, bot: 1.2, hard: true }); for (const [x, s] of [[40, 1], [236, 2], [430, 3]]) K.palm(T2, x, path - 14, { h: 120, lean: 6 - s * 3, n: 9, L: 48, seed: 80 + s, kind: s === 2 ? 'fan' : 'feather', fan: 13 }); for (const x of [140, 330]) K.treeFern(T2, x, path - 14, { h: 52, L: 32, n: 9, seed: 90 + x }); darken(T2, 1); };
+  // the eaves gutter and the upright glass of the front (the house's dark plants inside, kept inside it), the dwarf wall, the path and its rope-top edging
+  const y0 = eave + 4, y1 = path - 14;
+  const inner = (T2) => { const C = new P.Cv(W, T2.h, true); K.night(C, 0, y0, W, y1, { top: 1.6, bot: 1.2, hard: true }); for (const [x, s] of [[40, 1], [236, 2], [430, 3]]) K.palm(C, x, y1, { h: 120, lean: 6 - s * 3, n: 9, L: 48, seed: 80 + s, kind: s === 2 ? 'fan' : 'feather', fan: 13 }); for (const x of [140, 330]) K.treeFern(C, x, y1, { h: 52, L: 32, n: 9, seed: 90 + x }); darken(C, 1);
+    for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) T2.px(x, y, C.get(x, y)); };
   const fx = []; for (let x = 0; x < W; x += 16) fx.push(x);
-  const holes = K.glazing(T, 0, eave + 4, W, path - 14, { xs: fx, ys: [eave + 24], bw: 3, th: 3, lap: 15, seed: 75, holes: [[92, 150, 8], [354, 170, 7], [372, 136, 6]], crack: 0.12, behind: inner });
-  for (let x = 0; x < W; x += 64) { K.barV(T, x - 1, eave + 4, x + 4, path - 14, { hi: true, seed: x + 1 }); K.footRust(T, x - 1, x + 4, path - 14, 7, x); }
+  K.glazing(T, 0, y0, W, y1, { xs: fx, ys: [eave + 24], bw: 3, th: 3, lap: 15, seed: 75, holes: [[92, 150, 8], [354, 170, 7], [372, 136, 6]], crack: 0.12, behind: inner });
+  for (let x = 0; x < W; x += 64) { K.barV(T, x - 1, y0, x + 4, y1, { hi: true, seed: x + 1 }); K.footRust(T, x - 1, x + 4, y1, 7, x); }
   K.barH(T, 0, eave, W, eave + 4, { hi: true, seed: 77 }); for (let x = 0; x < W; x++) T.px(x, eave + 4, IR[1]);
   footWall(T, path, 14, { seed: 79, pipes: false });
   for (let y = path; y < yb; y++) for (let x = 0; x < W; x++) { const j = y - path; T.px(x, y, j === 0 ? at(E.earth, 3) : j < 3 ? at(E.earth, 2) : at(E.earth, hash(x >> 1, y >> 1, 81) > 0.8 ? 2 : 1)); }
-  for (let x = 0; x < W; x += 8) { for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) T.px(x + i, path + j - 3 + 3, at(TC, j === 0 ? 2 : i === 6 ? 0 : 1)); T.px(x + 3, path - 1 + 0, at(TC, 3)); }
+  for (let x = 0; x < W; x += 8) { for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) T.px(x + i, path + j, at(TC, j === 0 ? 2 : i === 6 ? 0 : 1)); T.px(x + 3, path - 1, at(TC, 2)); T.px(x + 2, path - 1, at(TC, 1)); T.px(x + 4, path - 1, at(TC, 1)); }
   // briar up the front and over the eaves, out through the holes
   K.briarMass(T, 60, 140, path, { seed: 83, h: 96, n: 7 }); K.briarMass(T, 300, 400, path, { seed: 85, h: 110, n: 8 });
   for (const [x, y, l, d, s] of [[92, 150, 40, -12, 1], [358, 172, 30, 14, 2], [372, 136, 34, -8, 3]]) hang(T, x, y, l, { seed: s + 90, dx: d, leaves: 3 });
