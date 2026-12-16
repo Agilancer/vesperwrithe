@@ -91,8 +91,8 @@ export function gear(img, cx, cy, r, n, o = {}) { const td = o.td ?? 2, rimW = o
     const f = (((a / (Math.PI * 2)) * n + ph) % 1 + 1) % 1, tw = d > r + td * 0.5 ? 0.34 : 0.5, tooth = f < tw;
     if (d > r + td || (d > r && !tooth)) continue;
     let t;
-    if (d > r - 1) t = b + (lo > 0.55 ? 2 : lo > 0.05 ? 1 : lo < -0.6 ? -1 : 0);                         // the outer edge and teeth
-    else if (d > r - rimW) { t = b + (d < r - rimW + 1 ? (-lo > 0.5 ? 1 : lo > 0.5 ? -1 : 0) : 0); }       // the rim face; its inner edge
+    if (d > r - 1) t = o.lit ? (lo > 0.5 ? 5 : lo > 0.05 ? 4 : lo < -0.6 ? b - 1 : b) : b + (lo > 0.55 ? 2 : lo > 0.05 ? 1 : lo < -0.6 ? -1 : 0);   // the outer edge and teeth
+    else if (d > r - rimW) { t = b + (d < r - rimW + 1 ? (-lo > 0.5 ? 1 : lo > 0.5 ? -1 : 0) : (o.lit && lo > 0.35 ? 1 : 0)); }       // the rim face; its inner edge
     else if (d < hubR) { t = d < hubR - 1 ? b + 1 : b + (lo > 0.3 ? 2 : lo < -0.4 ? -1 : 0); }               // the boss
     else { let web = false; if (sp) { for (let k = 0; k < sp; k++) { const sa = (k / sp) * Math.PI * 2 + (o.sa ?? 0.3), px = Math.cos(sa), py = Math.sin(sa), along = dx * px + dy * py, across = Math.abs(-dx * py + dy * px); if (along > 0 && across < sw + d * 0.04) { web = true; t = b + (-dx * py + dy * px < -0.4 ? 1 : 0); break; } } }
       else { web = true; t = b - 1; if (o.holes) for (let k = 0; k < o.holes; k++) { const ha = (k / o.holes) * Math.PI * 2 + 0.4, hx = cx + Math.cos(ha) * (hubR + r - rimW) / 2, hy = cy + Math.sin(ha) * (hubR + r - rimW) / 2, hd = Math.hypot(x + 0.5 - hx, y + 0.5 - hy), hr = (r - rimW - hubR) * 0.32; if (hd < hr) { web = !!o.holeC; t = null; if (o.holeC) img.px(x, y, o.holeC); } else if (hd < hr + 1) { const hl2 = ((x + 0.5 - hx) * L[0] + (y + 0.5 - hy) * L[1]) / hd; t = b - 1 + (hl2 < -0.4 ? 1 : hl2 > 0.4 ? -1 : 0); } } }

@@ -102,7 +102,9 @@ const fleeceHurdle = () => mk(62, 34, (img) => {
   for (const y of [5, 14, 23]) beam(img, 5, y, 52, 3, WD, 3, { seed: y });
   pole(img, 8, 26, 30, 8, WD, 2, 2); pole(img, 33, 8, 54, 25, WD, 2, 2);
   // two washed fleeces thrown over the top rail, a third smaller one over the middle rail
-  fleece(img, 7, 1, 24, 16, 1); fleece(img, 33, 1, 21, 13, 4, GB, 2); fleece(img, 21, 12, 16, 10, 7);
+  // (pale wool kept a step under the top of its ramp: a prop must never outshine him)
+  const CR = [CRM[0], CRM[1], CRM[2], CRM[3], CRM[3]], GBc = [GB[0], GB[1], GB[2], GB[3], GB[3]];
+  fleece(img, 7, 1, 24, 16, 1, CR); fleece(img, 33, 1, 21, 13, 4, GBc, 2); fleece(img, 21, 12, 16, 10, 7, CR);
   return []; });
 
 // ---------------------------------------------------------------- sf_cloth_press

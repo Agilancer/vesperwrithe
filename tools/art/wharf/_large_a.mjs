@@ -23,7 +23,7 @@
 // Extras (scenery format, 8..96 x 8..130): _extras_a decals 10, _extras_b trims 5, _extras_c columns 4 and lights 2 (rosters in those files).
 import { mk, lg, Img, H, cl, idx, lerp, cylTone, TAR, OAK, BLE, BK, WD, CL, IR, RU, BN, RG, RB, DP, OL, ST, LF, GR, FS,
   hl, vl, rc, over, line, along, sag, timber, pole, spar, bolt, strap, weep, gear, pawl, crank, rack, rope, lash, chain, barnacles, weed, tideGreen,
-  quay, cramp, beam, Z } from './_large_kit.mjs';
+  quay, cramp, crampJoints, fender, beam, Z } from './_large_kit.mjs';
 
 // ---------------------------------------------------------------- the capstan
 // a waisted barrel of whelps, shaded by marching a ray into it (side-on, the light from the upper right and in front)
@@ -107,7 +107,7 @@ const sluiceGear = () => mk(112, 172, (img) => { const F = 171, y = (h) => F - h
   hl(img, 34, y(105), 42, IR[4]); hl(img, 34, y(106), 42, IR[2]); rc(img, 53, y(109), 4, 3, IR[2]); hl(img, 53, y(109), 4, IR[4]);   // the head's cap and a lug
   leg(36, 39, 36, 52); hl(img, 30, y(52), 52, IR[1]); hl(img, 30, y(53), 52, IR[3]);                                                   // a stay across the legs
   // ---- the great spur wheel (behind) and the rack pinion keyed on its shaft (in front)
-  gear(img, 54, y(74), 18, 24, { b: 2, spokes: 6, rim: 3, hub: 4.5, sw: 1.4, phase: 0.25 });
+  gear(img, 54, y(74), 18, 24, { b: 2, spokes: 6, rim: 3, hub: 4.5, sw: 1.4, phase: 0.25, lit: true });
   // ---- the rack: out of the gland, up past the pinion, through the guide on the head, to a lifting eye
   rack(img, 43, y(160), y(40), 5, { side: 1, p: 4 });
   for (const h of [62, 128]) weep(img, 42, y(h), 6);
