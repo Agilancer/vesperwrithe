@@ -1,38 +1,59 @@
 // The Iron Ward's standard-bearer (kind `standardbearer`, atlas foe_lords) on the garrison's plate rig
 // (tools/art/foes/_plate.mjs): one of General Varkoth's Iron Ward, the barracks' own colours on a spear. A living man
-// in plain grey plate edged in gold, a sallet with a long tail and a bevor to the eyes, a gilt knob on its crown, the
-// dark of its sight; a leather baldric across the breastplate. The standard is a spear longer than he is tall: an ash
-// pole shod in iron, a gilt collar and a long steel leaf at its head, and laced down the pole under the head the Ward's
-// colours, a tapering gold standard with the iron tower on it. It hangs by its own weight from the pole whichever way
-// the pole lies, and swings a beat behind it. He carries it at the port, leaned forward in both fists; thrusts it level
-// with a long lunge; and to rally the Ward lifts it high, drives its butt into the floor and calls. Timing, boxes and
-// events are the old clips' to the tick (src/foes/lords.js reads them; lords.mjs puts them in the family's form).
-import { plateRig, quarter, GD, WD, f, add, sub, dir, perp, lerp, clamp, local, px, blend, litSide, snapU, unit, len, drawStreak } from './_plate.mjs';
+// in plain grey plate edged in gold (the pauldrons' rims, the faulds' hem, the sabatons' tops), a sallet with its tail
+// swept down behind and a bevor standing proud under the sight, a gilt rivet on its crown, the dark of its sight. The
+// standard is a spear longer than he is tall: an ash pole shod in iron, a gilt collar and a long steel leaf at its head,
+// and laced down the pole under the head the Ward's colours, a tapering gold standard with the iron tower on it. It hangs
+// by its own weight from the pole whichever way the pole lies, and swings a beat behind it. He carries it at the port,
+// leaned forward in both fists; thrusts it level with a long lunge; and to rally the Ward lifts it high, drives its butt
+// into the floor and calls. Timing, boxes and events are the old clips' to the tick (src/foes/lords.js reads them;
+// lords.mjs puts them in the family's form).
+import { plateRig, snapU, GD, WD, SM, L2, f, add, dir, perp, lerp, clamp, local, px, blend, litSide, unit, dot2, neg } from './_plate.mjs';
 import { PHOBOS as PH, ENV } from '../palette.mjs';
 
 const GY = PH.grey, IR = ENV.iron, K = 1.03;
 // the Ward's grey plate: Phobos's grey, its glint the marble's near-white
 const M = [...GY, ENV.marble[7]];
 
-// ---- the sallet: 0-6 grey plate, g G the gilt (the knob, the bevor's rim), k the dark of the sight. A round skull with
-// a long tail swept down behind the neck; the visor's brow juts over the sight; the bevor rises from the throat to just
-// under it, its gilt rim catching the light
-const SALLET = { at: [9, 14], mt: [9, 0], shear: 0.14, g: [
-  '........gG.......',
-  '......2344556....',
-  '....122344556....',
-  '...11223344566...',
-  '..1112233445566..',
-  '.111122233344556.',
-  '.111112222333455.',
-  '0111112kkkkkkkk..',
-  '0011..1223333gG..',
-  '.000..112233445..',
-  '......11223344556',
-  '.......1122334455',
-  '.......112233445.',
-  '........0112233..',
-  '........01112....'] };
+// ---- the sallet: 0-6 grey plate, g G the gilt (the rivet on the crown, the bevor's rim), k the dark of the sight. A round
+// skull whose tail sweeps back and down over the nape; the visor's face falls straight to the sight; the bevor rises
+// from the throat to just under it and stands two pixels proud of the visor, its gilt rim catching the light
+const SALLET = { at: [10, 14], mt: [9, 0], shear: 0.14, g: [
+  '.......23gG55.....',
+  '.....1223344566...',
+  '...1122333444556..',
+  '..11122333444455..',
+  '.111122233344445..',
+  '.111122233344445..',
+  '011112222kkkkkk3..',
+  '11110.111222gggGG.',
+  '110...112223334456',
+  '10.....11223334456',
+  '.......1122333445.',
+  '........11223344..',
+  '........0112233...',
+  '.........0112.....',
+  '.........011......'] };
+// the same sallet fallen on its back, seen in profile and turned a quarter: the crown and its rivet toward his head, the
+// sight and the proud bevor uppermost, the tail along the flags toward his feet, its tip down on them; lit from above,
+// the dome's rim brightest
+const SUPINE = { at: [14, 8], g: [
+  '........56.......',
+  '.......G4566.....',
+  '..5665.g44445....',
+  '.65544kg44443....',
+  '.65444kg33333....',
+  '554444kg333322...',
+  '544444k2333221...',
+  'G44433k22222kk0..',
+  'g33333k22221kkk0.',
+  '333333222111k0...',
+  '2233222211110....',
+  '.22222221111.....',
+  '..11222222234....',
+  '...01111223445...',
+  '.....00001112342.',
+  '..........000110.'] };
 
 // ---- the standard, measured from the butt: the iron shoe, the ash pole, the gilt collar at COL, the socket, the leaf
 // to TOT; the flag laced down the pole from HT for HL. The near fist holds it GR up from the butt (p.gr)
@@ -87,11 +108,15 @@ function flag(L, Q, H, out, o = {}) {
   const tc = add(add(Q, H, HL * 0.46), F, FL * 0.36), x0 = Math.round(tc[0] - 2.5), y0 = Math.round(tc[1] - 3.5) + Math.round(droop * 0.13);
   TOWER.forEach((r, j) => [...r].forEach((ch, i) => { if (TC[ch] && L.a(x0 + i, y0 + j)) L.px(x0 + i, y0 + j, TC[ch]); }));
 }
-// the standard fallen: the cloth heaped where the head came down, a fold of it fallen open on the gold
-function heap(L, q, u) {
-  const rows = ['.....344.......', '...23334431....', '..1233423441...', '.122322334431..', '12233222333441.', '122212221233311'];
-  const m = { 1: GD[1], 2: GD[2], 3: GD[3], 4: GD[4] }, w = rows[0].length, x0 = Math.round(q[0] - w / 2), y0 = Math.round(q[1]) - rows.length + 2;
-  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (m[ch]) L.px(u[0] < 0 ? x0 + w - 1 - i : x0 + i, y0 + j, m[ch]); }));
+// the standard fallen flat: its cloth lies along the pole on the flags, seen all but edge on, a strip of gold with the top
+// of the tower showing in it
+function strip(L, q0, q1) {
+  const xa = Math.round(Math.min(q0[0], q1[0])), xb = Math.round(Math.max(q0[0], q1[0])), y = Math.round((q0[1] + q1[1]) / 2), mid = Math.round((xa + xb) / 2);
+  for (let x = xa; x <= xb; x++) {
+    const e = x === xa || x === xb, fold = Math.cos((x - xa) * 0.9);
+    L.px(x, y - 3, e ? GD[2] : GD[fold > 0.3 ? 4 : 3]); L.px(x, y - 2, GD[e ? 1 : 2]); L.px(x, y - 1, GD[1]);
+  }
+  TOWER.slice(0, 2).forEach((r, j) => [...r].forEach((ch, i) => { if (TC[ch]) L.px(mid - 2 + i, y - 3 + j, TC[ch]); }));
 }
 // a pole two pixels thick on whatever even step it is drawn at: tone(t, side), t along it from h, side +1 the lit one
 function shaft(L, h, u, t0, t1, tone) {
@@ -113,7 +138,7 @@ function shaft(L, h, u, t0, t1, tone) {
 function standard(L, h0, u, p) {
   const h = [Math.round(h0[0]), Math.round(h0[1])], gr = p.gr ?? GR, n = perp(u), lit = litSide(n);
   const a0 = -gr, aC = COL - gr, aL = LEAF - gr, a1 = TOT - gr, aH = HT - gr;
-  if (!p.bare && !(p.lying && p.heap !== undefined)) flag(L, add(h, u, aH), [-u[0], -u[1]], n[1] < -0.2 ? [-n[0], -n[1]] : n, { sag: p.sag, sw: p.fs, ph: p.fph, amp: p.famp });
+  if (!p.bare && !(p.lying && p.flat)) flag(L, add(h, u, aH), [-u[0], -u[1]], (p.fwd ? n[0] < 0 : n[1] < -0.2) ? [-n[0], -n[1]] : n, { sag: p.sag, sw: p.fs, ph: p.fph, amp: p.famp });
   // the pole: ash, lit along one side, an iron shoe on the butt
   shaft(L, h, u, a0, aC, (t, side) => (t < a0 + 2.4 ? IR[side > 0 ? 4 : 2] : WD[side > 0 ? 4 : 2]));
   // the gilt collar, the socket
@@ -125,24 +150,73 @@ function standard(L, h0, u, p) {
     const w = a < 2 ? lerp(1, 2.1, a / 2) : (2.1 * (l - a)) / (l - 2); if (Math.abs(b) > w + 0.15) return 0;
     return M[q > 0.35 ? (a < l - 2 ? 6 : 5) : q > -0.5 ? 4 : 2];
   });
-  if (p.lying && p.heap !== undefined) heap(L, add(h, u, aH - HL / 2), u);
 }
 
 const R = plateRig({
-  M, k: K, wide: 1.06, chest: 1.0, armW: 0.94, rim: 5, helm: SALLET, neck: 0.4, pauldron: 1.0, pauldronTrim: GD,
+  M, k: K, wide: 1.06, chest: 1.0, armW: 0.94, rim: 5, helm: SALLET, neck: 0.4, pauldron: 0,
   stand: { hip: [0, 32], lean: 3, curl: 1, anT: [11, 41], w: 153.43, both: -15, fn: [6, 0, 0], ff: [-7, 0, 0] },
   wlen: TOT - GR,
   springs: { fs: ['neck', 0.1, 0.26, 0.06, 0.04] },
   weapon: standard,
+  // the faulds' lowest lame hemmed in gilt
+  torso: ({ u, df, db }) => (u < 0.45 ? GD[db < 1 ? 1 : df < 2.5 ? 4 : 3] : undefined),
+  // after the legs: the far pauldron (it sits behind the chest) and the gilt along both sabatons' tops
+  skirt: (L, { T, g }) => { pauldron(L, T, g, g.armF, 1); for (const [lg, far] of [[g.legF, 1], [g.legN, 0]]) sabatonTop(L, T, lg, far); },
+  skirtSep: M[0],
+  // over everything: the near pauldron, and a thrust's streak along the shaft
+  // lying on his back, the near pauldron sinks under the helm
+  over: (L, { T, g, p }) => { if (p.pzUnder) pauldron(L, T, g, g.armN, 0); },
+  front: (L, { T, g, p }) => {
+    if (!p.pzUnder) pauldron(L, T, g, g.armN, 0);
+    if (p.trail) streak(L, p.trail, T);
+    // the colours fallen flat on the flags, over him: the pole that carries them lies behind him
+    if (p.flat && p.floorW) { const [x, h, w] = p.floorW, u = snapU(dir(w)), q = T([x, -h]); strip(L, add(q, u, HT - HL), add(q, u, HT)); }
+  },
 });
-// the sallet face down on the flags, its crown ahead: the lying grid turned a half, its tones turned over (gently) so
-// the light still falls on what is uppermost, the back of it
-const TURN = { 1: '3', 2: '4', 3: '3', 4: '2', 5: '2', 6: '1' };
-R.HELMS.down = (() => {
-  const tucked = SALLET.g.map((r, j) => (j > 4 && j < 10 ? '.'.repeat(4) + r.slice(4) : r));          // the tail lies along the nape
-  const g = quarter(tucked).map((r) => [...r].reverse().join('').replace(/[1-6]/g, (c) => TURN[c])).reverse();
-  return { g, at: [0, Math.floor(g.length / 2)] };
-})();
+R.HELMS.side = SUPINE;
+
+// ---- the pauldrons (the rig's are off, for their rims): a domed cop and two lames, carried half by the arm and half by
+// the chest; one glint on the dome, and a 1 px gilt rim running unbroken round the lames' sides and lower edge
+function pauldron(L, T, g, a, far) {
+  const st = (i) => M[clamp(i - far, 0, 6)], z = (far ? 0.92 : 1) * 1.06, sh = T(a.sh), ua = unit(a.sh, a.el);
+  const ax = unit([0, 0], add(ua, [-g.u2[0] * 0.9, -g.u2[1] * 0.9])), n0 = perp(ax), n = dot2(n0, L2) >= 0 ? n0 : neg(n0), c = add(sh, ax, -0.6);
+  local(L, c, ax, n, 9 * z + 2, (A0, B0, X, Y) => {
+    const aa = A0 / z, b = B0 / z, s = b / 5;
+    const dome = (aa / 4.2) ** 2 + (b / 5) ** 2 <= 1 && aa < 1.8;
+    const h1 = 4.6 - (aa - 1.2) * 0.2, h2 = 4 - (aa - 3.4) * 0.3;
+    const l1 = aa >= 1.2 && aa < 3.6 && Math.abs(b) < h1, l2 = aa >= 3.4 && aa < 5.6 && Math.abs(b) < h2;
+    if (!dome && !l1 && !l2) return 0;
+    if (dome && aa < 1.8 && (aa > 1.1 || !l1)) {
+      if (aa > 1.1) return st(1);
+      const up = ((X + 0.5 - c[0]) * L2[0] + (Y + 0.5 - c[1]) * L2[1]) / (4.6 * z);
+      if (!far && up > 0.62) return M[6];
+      if (!far && up > 0.36) return M[5];
+      const v = s * 0.8 - (aa / 4.2) * 0.5; return st(v > 0.35 ? (far ? 4 : 3) : v > -0.45 ? 3 : 2);
+    }
+    const hw = l2 && aa >= 3.4 ? h2 : h1;
+    if ((l2 && aa > 5.6 - 1 / z) || (hw - Math.abs(b)) * z < 1) return GD[far ? 2 : s > 0.2 ? 4 : s > -0.4 ? 3 : 2];
+    if (l1 && aa < 3.4) { if (aa > 3) return st(1); return st(s > 0.6 ? 4 : s > -0.3 ? 3 : 2); }
+    return st(s > 0.6 ? 4 : s > -0.2 ? 3 : 2);
+  });
+}
+// the gilt on a sabaton's top lame, where the greave meets it: the top row of the rig's own sabaton grids
+const SABTOP = { flat: [1, 4], tip: [1, 3], heel: [1, 3] };
+function sabatonTop(L, T, lg, far) {
+  const an = T(lg.ankle), key = lg.pitch > 14 ? 'tip' : lg.pitch < -10 ? 'heel' : 'flat', [x0, x1] = SABTOP[key];
+  const bx = Math.round(an[0] - 2), by = Math.round(an[1] - 1);
+  for (let x = x0; x <= x1; x++) L.px(bx + x, by, GD[far ? 2 : x > x0 + 1 ? 4 : 3]);
+}
+// a thrust's streak: one pale line laid back along the shaft's axis from behind the leaf, broken over its first third,
+// thinning into the dark
+function streak(L, st, T) {
+  const q0 = T(st.at), u = st.u;
+  for (let t = 0; t <= st.len; t++) {
+    const k = t / st.len, q = add(q0, u, -t);
+    if (k < 0.34 && t % 3 === 2) continue;
+    if (k > 0.75 && t % 2 === 1) continue;
+    px(L, q[0], q[1], SM[k < 0.4 ? 3 : k < 0.75 ? 2 : 1]);
+  }
+}
 
 const { P, solve, tipOf, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
@@ -161,35 +235,36 @@ function anims() {
   const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(6, P({ hip: [0, 32 + bob[i]], lean: 5 + roll[i] * 2, tw: roll[i], fn: plant(i), ff: plant(i + 4), anT: [11 + roll[i] * 2, 41 + bob[(i + 7) % 8]], fph: i * 0.8 }), { adv: 3 })) };
 
   // the thrust: the head comes down level as he draws the pole back along his flank and sinks onto his back foot (the
-  // tell); then the long lunge, both fists driving it, the front foot stamping far forward, the leaf out at your chest;
-  // held; then drawn back and lifted to the port
+  // tell); then the long lunge, both fists driving it and the shaft running on through the front one, the front foot
+  // stepping out and stamping, the leaf out at your chest; held; the front foot lifted back to the guard and the
+  // standard raised to the port. The back foot never leaves its place: only its heel comes up
   const a0 = P({ hip: [-1, 32], lean: 2, anT: [8, 42], w: 116.57, both: -15, fn: [6, 0, 0], ff: [-7, 0, 0], sag: 0.6, fph: 0.3 });
-  const a1 = P({ hip: [-5, 31], lean: -6, curl: -2, tw: -0.6, anT: [-2, 44], w: 90, both: -14, fn: [8, 1, -10], ff: [-10, 0, 0], ht: -3, sag: 0.75, fph: 0.6 });
-  const a2 = P({ hip: [3, 29], lean: 16, curl: 4, tw: 0.8, anT: [20, 43], w: 90, both: -14, fn: [16, 2, 6], ff: [-11, 0, 0], ht: 4, sag: 0.4, fs: 0.7 });
-  const a3 = P({ hip: [7, 27], lean: 28, curl: 6, tw: 1.4, anT: [28, 43], w: 90, both: -15, fn: [21, 0, 0], ff: [-12, 1.5, 18], ht: 8, sag: 0.35, fs: 0.95 });
-  const a4 = P({ hip: [7, 26], lean: 30, curl: 6, tw: 1.4, anT: [29, 42], w: 90, both: -15, fn: [21, 0, 0], ff: [-12, 2, 22], ht: 9, sag: 0.45, fs: 0.6, fph: 0.8 });
-  const a5 = P({ hip: [4, 29], lean: 18, curl: 4, tw: 0.9, anT: [18, 42], w: 101.31, both: -15, fn: [17, 0, 0], ff: [-10, 1, 10], ht: 4, sag: 0.5, fs: -0.3, fph: 1.4 });
-  const a6 = { ...mix(a5, GUARD, 0.6), w: 146.31, both: -15, fn: [10, 0, 0], ff: [-8, 0, 0], sag: 0.55, fs: -0.2, fph: 1 };
-  const STREAK = (p) => ({ at: tipOf(p, TOT - GR), u: [1, 0], len: 22 });
+  const a1 = P({ hip: [-5, 31], lean: -6, curl: -2, tw: -0.6, anT: [-2, 44], w: 90, both: -14, fn: [8, 1, -10], ff: [-7, 0, 0], ht: -3, sag: 0.75, fph: 0.6 });
+  const a2 = P({ hip: [1, 29], lean: 16, curl: 4, tw: 0.8, anT: [16, 43], gr: 18, w: 90, both: -14, fn: [14, 3, 6], ff: [-7, 0, 0], ht: 4, sag: 0.4, fs: 0.7 });
+  const a3 = P({ hip: [3, 27], lean: 30, curl: 7, tw: 1.4, anT: [24, 43], gr: 18, w: 90, both: -15, fn: [17, 0, 0], ff: [-7, 1.5, 18], ht: 8, sag: 0.35, fs: 0.95 });
+  const a4 = P({ hip: [3, 26], lean: 32, curl: 7, tw: 1.4, anT: [25, 42], gr: 18, w: 90, both: -15, fn: [17, 0, 0], ff: [-7, 2, 22], ht: 9, sag: 0.45, fs: 0.6, fph: 0.8 });
+  const a5 = P({ hip: [1, 29], lean: 16, curl: 4, tw: 0.9, anT: [16, 42], gr: 20, w: 101.31, both: -15, fn: [12, 3, 12], ff: [-7, 0, 0], ht: 4, sag: 0.5, fs: -0.3, fph: 1.4 });
+  const a6 = { ...mix(a5, GUARD, 0.6), w: GUARD.w, gr: GR, both: -15, fn: [6, 0, 0], ff: [-7, 0, 0], sag: 0.55, fs: -0.2, fph: 1 };
+  const TRAIL = (p, l) => { const hd = solve(p).armN.hand, gr = p.gr ?? GR; return { at: [hd[0] + LEAF - gr - 1, hd[1] - 1], u: [1, 0], len: l }; };
   const attack = { loop: false, frames: [
     f(5, a0), f(12, a1, { ev: { tell: 1 } }),
-    f(2, { ...a2, streak: STREAK(a2) }),
-    f(3, { ...a3, streak: STREAK(a3) }, { hit: [38, -48, 47, 9] }),
+    f(2, { ...a2, trail: TRAIL(a2, 16) }),
+    f(3, { ...a3, trail: TRAIL(a3, 20) }, { hit: [38, -48, 47, 9] }),
     f(6, a4, { hit: [39, -47, 47, 9] }),
     f(5, a5), f(6, a6),
   ] };
 
-  // the rally: he lifts the standard upright off the floor in both fists; raises it high (the tell); drives the butt
-  // down into the flags before his front foot, the cloth flung out; and stands by it with his free fist up, calling
-  // the Ward to it; then takes it up to the port again
+  // the rally: he lifts the standard upright off the floor in both fists; heaves it up over his head on his toes (the
+  // tell); drives the butt down into the flags before his front foot, the cloth flung up; and holding it planted in his
+  // far fist throws the near one out at you, calling the Ward on, the cloth flying; then takes it up to the port again
   const PL = 9;                                                                            // where the butt comes down
   const up = (o) => P({ w: 180, both: undefined, afT: undefined, ...o });
   const r0 = up({ hip: [-1, 32], lean: 1, anT: [9, 46], gr: 20, both: -12, fn: [6, 0, 0], ff: [-7, 0, 0], sag: 0.7, fs: 0.2, ht: -2 });
-  const r1 = up({ hip: [-2, 33], lean: -5, curl: -2, anT: [7, 58], gr: 24, both: -12, fn: [5, 1.5, -10], ff: [-8, 2, 16], ht: -8, sag: 0.85, fs: -0.2, fph: 0.6 });
+  const r1 = up({ hip: [-1, 36], lean: 1, curl: -3, anT: [4, 72], gr: 28, both: -6, fn: [6, 4, 40], ff: [-7, 4, 40], ht: -8, sag: 0.85, fs: -0.2, fph: 0.6 });
   const plantP = { hip: [1, 28], lean: 12, curl: 4, anT: [PL, 49], gr: 49, fn: [10, 0, 0], ff: [-9, 1, 14], ht: 6 };
   const r2 = up({ ...plantP, both: -16, sag: 0.05, fs: -0.9, fph: 1.2, famp: 1.2 });
-  const r3 = P({ wn: null, hn: 'fist', floorW: [PL, 0, 180], gr: 0, both: undefined, afT: [PL - 1, 51], hf: 'fist', an: [125, 20], hip: [0, 32], lean: -3, curl: -3, fn: [9, 0, 0], ff: [-8, 0, 0], ht: -10, sag: 0.25, fs: -0.2, fph: 2.2, famp: 1 });
-  const r4 = up({ hip: [0, 32], lean: 2, anT: [10, 44], w: 161.57, gr: 24, both: -14, fn: [7, 0, 0], ff: [-7, 0, 0], sag: 0.6, fs: 0.3, fph: 2.8 });
+  const r3 = P({ wn: null, hn: 'fist', floorW: [PL, 0, 180], gr: 0, both: undefined, afT: [PL - 1, 47], hf: 'fist', an: [100, 0], hip: [0, 32], lean: -3, curl: -3, fn: [9, 0, 0], ff: [-8, 0, 0], ht: -10, sag: 0.05, fs: -0.9, fph: 2.2, famp: 1 });
+  const r4 = up({ hip: [0, 32], lean: 2, anT: [11, 42], w: GUARD.w, gr: GR, both: -15, fn: [6, 0, 0], ff: [-7, 0, 0], sag: 0.6, fs: 0.3, fph: 2.8 });
   const rally = { loop: false, frames: [
     f(6, r0), f(10, r1, { ev: { tell: 1 } }), f(4, r2, { ev: { shake: 1, plant: 1 } }), f(24, r3, { ev: { call: 1 } }), f(8, r4),
   ] };
@@ -200,17 +275,18 @@ function anims() {
     f(8, P({ hip: [-2, 32], lean: -2, curl: -2, anT: [9, 42], w: 161.57, both: -14, ht: -4, sag: 0.7, fs: -0.3, fph: 0.6 })),
   ] };
 
-  // death: the blow doubles him over, his free hand to his side; he sets the butt down and hangs on the standard to stay up, then sinks to his knees
-  // with his fists on it and his helm against it; his fists slide off and he goes down on his face, and the standard
-  // falls over him and lies, its cloth heaped where its head came down
-  const lean = (o) => P({ w: 180, both: -9, afT: undefined, ...o });
+  // death: the blow doubles him over, his free hand to his side. He sets the butt down before him and hangs on the
+  // standard to keep the colours up: his knees give, but he stays on his feet, his fists climbing the pole as it tips
+  // back over him under his weight; then he goes over backward with it, the cloth coming down over him, and lies on his
+  // back with the standard fallen along the flags behind him and its colours flat across him
+  const BT = 12, on = (w, gr, o) => { const u = dir(w), q = [BT + u[0] * gr, -u[1] * gr]; return P({ w, gr, anT: q, both: -9, afT: undefined, ...o }); };
   const d0 = P({ hip: [-2, 31], lean: 20, curl: 14, tw: 0.4, anT: [11, 37], w: 146.31, both: undefined, af: [24, 70], hf: 'open', ht: 18, fn: [6, 0, 0], ff: [-9, 1, 12], sag: 0.8, fs: 0.5 });
-  const d1 = lean({ hip: [-1, 31], lean: 10, curl: 6, anT: [PL, 44], gr: 44, fn: [8, 0, 0], ff: [-8, 0, 0], ht: 6, sag: 0.8, fs: 0.3 });
-  const d2 = lean({ hip: [-3, 19], lean: 14, curl: 8, anT: [PL, 34], gr: 34, fn: [8, 0, 0], ff: [-13, 0.2, 70], ht: 12, sag: 0.9, fs: 0.2, fph: 0.6 });
-  const d3 = lean({ hip: [-3, 17], lean: 22, curl: 14, anT: [PL, 26], gr: 26, fn: [8, 0, 0], ff: [-13, 0.2, 70], ht: 24, sag: 0.95, fs: 0.1, fph: 1 });
+  const d1 = on(180, 40, { hip: [-3, 29], lean: -2, curl: 2, fn: [7, 0, 0], ff: [-9, 0, 0], ht: 4, fwd: 1, sag: 0.55, fs: -0.1 });
+  const d2 = on(194, 47, { hip: [-5, 25], lean: -9, curl: -2, fn: [7, 0, 0], ff: [-9, 0.5, 10], ht: -4, both: -8, fwd: 1, sag: 0.4, fs: -0.3, fph: 0.6 });
+  const d3 = on(198, 52, { hip: [-7, 21], lean: -15, curl: -4, fn: [7, 0, 0], ff: [-9, 1, 16], ht: -10, both: -7, fwd: 1, sag: 0.3, fs: -0.45, fph: 1 });
   const fall = { wn: null, hn: 'open', hf: 'open' };
-  const d4 = P({ ...fall, floorW: [PL, 0, 135], gr: 0, floorBack: 0, hip: [-1, 13], lean: 50, curl: 14, an: [70, 20], af: [84, 14], fn: [6, 0.2, 60], ff: [-12, 0.2, 76], ht: 20, sag: 0.6, fs: -0.4, fph: 1.6 });
-  const d5 = P({ ...fall, floorW: [PL, 1.5, 90], gr: 0, floorBack: 1, heap: 1, hip: [-4, 6], lean: 84, curl: 4, an: [96, 4], af: [102, 4], fn: [-32, 0.2, 82], ff: [-36, 0.2, 82], helm: 'down', hx: 2, hy: 2, fs: 0 });
+  const d4 = P({ ...fall, floorW: [22, 0, 225], gr: 0, floorBack: 0, hip: [-10, 13], lean: -52, curl: -10, an: [200, 10], af: [190, 12], fn: [12, 2, -24], ff: [2, 1, -16], ht: -14, sag: 0.9, fs: 0.3, fph: 1.6 });
+  const d5 = P({ ...fall, floorW: [32, 1.5, 270], gr: 0, floorBack: 1, flat: 1, pzUnder: 1, hip: [-12, 5], lean: -84, curl: -4, an: [80, 10], af: [100, 10], fn: [18, 1.5, -80], ff: [10, 0.5, -70], helm: 'side', hx: -6, hy: 5, fs: 0 });
   const death = { loop: false, frames: [
     f(5, d0), f(6, d1), f(7, d2), f(5, d3), f(3, d4), f(18, d5),
     ...[0.3, 0.55, 0.8].map((d) => f(5, d5, { o: { dissolve: d } })),
