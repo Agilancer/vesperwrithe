@@ -8,7 +8,7 @@
 //  lg_spoil_heap      188x84  a grave-digger's spoil heap (topsoil at the foot, yellow clay on top, flints in it, spade-shaved flank), the spade
 //                             driven in its crest (D-grip at 74), a riddle (round sieve) leaning on it, stacked turves, a hand-bier with a lowering rope
 //  lg_bier_herse      (b)     a bier (top 32, carrying poles out at both ends) with a coffin under a black pall laid over a herse frame (finials 68)
-//  lg_pyre_stack      (b)     the Ashwardens' cold pyre: a crib of split billets on a fired-clay hearth, faggots, a body board; an urn cart; a rake
+//  lg_pyre_stack      (b)     the Ashwardens' cold pyre: a crib of logs and grey split sticks laid across on a fired-clay hearth, faggots, a body board; an urn cart; a rake
 //  lg_watch_post      (b)     the Watch's lantern post: an oak post on a flint plinth, an iron crook (lantern's lowest edge 92), a hand-bell on a hook
 //  lg_coffin_hoist    (c)     sheerlegs over an open grave: two spars lashed at the head, a block and fall, a coffin in slings over the grave boards,
 //                             a windlass (drum, crank, pawl) on a leg, a guy to a stake

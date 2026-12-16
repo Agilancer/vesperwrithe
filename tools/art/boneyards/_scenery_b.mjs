@@ -5,46 +5,58 @@ import { mk, item, shape, bx, cy, cH, post, beam, pole, strap, nail, rust, strea
 // 10 a draped urn on a pedestal: stepped base, a dado with a sunk lettered panel, a cornice, a lidded urn half under a carved pall
 const urnPedestal = () => mk(26, 59, (img) => {
   const cx = 13, yb = 58;
-  stone(img, 1, yb - 6, 24, 7, LM, 1, { seed: 2, chips: [[0, 0], [21, 5]] });
-  stone(img, 3, yb - 10, 20, 4, LM, 1, { tool: false });
-  stone(img, 5, 30, 16, 18, LM, 1, { seed: 5 });
+  stone(img, 1, yb - 6, 24, 7, LM, 0, { seed: 2, hi: 1, chips: [[0, 0], [21, 5]] });
+  stone(img, 3, yb - 10, 20, 4, LM, 0, { tool: false, hi: 1 });
+  stone(img, 5, 30, 16, 18, LM, 0, { seed: 5, tool: false });
   // the sunk panel: its top and right walls in shade, its foot and left wall catching the moon; a lettered field
-  for (let y = 33; y < 45; y++) for (let x = 7; x < 19; x++) img.px(x, y, y === 33 || x === 18 ? LM[0] : y === 44 || x === 7 ? LM[2] : LM[1]);
-  letters(img, 9, 36, 8, [7, 5, 8, 4], LM, 2, { lh: 2, seed: 3, lip: false });
+  for (let y = 33; y < 45; y++) for (let x = 7; x < 19; x++) img.px(x, y, y === 33 || x === 18 ? EA[2] : y === 44 || x === 7 ? LM[1] : LM[0]);
+  letters(img, 9, 36, 8, [7, 5, 8, 4], EA, 4, { lh: 2, seed: 3, lip: false });
   // the cornice: a lit top, a hollow under it, a dark drip line
-  for (let x = 3; x < 23; x++) { img.px(x, 26, LM[x > 15 ? 3 : 2]); img.px(x, 27, LM[2]); img.px(x, 28, LM[1]); } for (let x = 4; x < 22; x++) img.px(x, 29, LM[0]);
+  for (let x = 3; x < 23; x++) { img.px(x, 26, LM[x > 15 ? 2 : 1]); img.px(x, 27, LM[1]); img.px(x, 28, LM[0]); } for (let x = 4; x < 22; x++) img.px(x, 29, EA[2]);
   // the urn on its socle: a turned body, a neck, a lid and its knob; two loop handles; a carved festoon swagged across its belly
   shape(img, (s) => { s.turn(cx, [[22, 2], [24, 2], [25, 4]], 1); s.turn(cx, [[9, 3], [10, 5], [12, 6.5], [15, 7], [18, 6.5], [20, 5], [21, 3], [22, 2]], 2); s.turn(cx, [[6, 3], [8, 3.5], [9, 3]], 3); s.ell(cx, 4.5, 1.6, 1.6, 3); },
-    { 1: cy(LM, 1), 2: cy(LM, 1), 3: cy(LM, 1) });
-  for (const [hx, sg] of [[cx - 7, -1], [cx + 6, 1]]) { for (const [p, q] of [[0, 0], [sg, 1], [sg, 2], [sg, 3], [0, 4]]) img.px(hx + p, 10 + q, LM[sg > 0 ? 2 : 1]); }
-  for (let i = -5; i <= 5; i++) { const y = 13 + Math.round(Math.cos((i / 5) * Math.PI / 2) * 3); img.px(cx + i, y, LM[i > 0 ? 3 : 2]); img.px(cx + i, y + 1, LM[0]); }
-  for (const x of [cx - 6, cx + 5]) { img.px(x, 12, LM[2]); img.px(x + 1, 12, LM[2]); img.px(x, 13, LM[0]); }
-  for (let x = cx - 6; x < cx + 7; x++) on(img, x, 9, LM[0]);
-  // weather: dirt run down off the cornice and the dado's left, a lime bloom low on the right, damp at the foot
-  for (const [x, n] of [[8, 9], [14, 6], [19, 12]]) for (let j = 0; j < n; j++) on(img, x + (j > n * 0.6 ? 1 : 0), 30 + j, j % 4 === 3 ? LM[1] : LM[0]);
-  for (let x = 1; x < 25; x++) for (let y = yb - 3; y <= yb; y++) if (H(x >> 1, y, 4) > 0.5) on(img, x, y, LM[0]);
+    { 1: cy(LM, 0), 2: cy(LM, 0), 3: cy(LM, 0) });
+  for (const [hx, sg] of [[cx - 7, -1], [cx + 6, 1]]) { for (const [p, q] of [[0, 0], [sg, 1], [sg, 2], [sg, 3], [0, 4]]) img.px(hx + p, 10 + q, LM[sg > 0 ? 1 : 0]); }
+  for (let i = -5; i <= 5; i++) { const y = 13 + Math.round(Math.cos((i / 5) * Math.PI / 2) * 3); img.px(cx + i, y, LM[i > 0 ? 2 : 1]); img.px(cx + i, y + 1, EA[2]); }
+  for (const x of [cx - 6, cx + 5]) { img.px(x, 12, LM[1]); img.px(x + 1, 12, LM[1]); img.px(x, 13, EA[2]); }
+  for (let x = cx - 6; x < cx + 7; x++) on(img, x, 9, EA[2]);
+  // weather: dirt run down off the cornice and the dado's left, damp at the foot
+  for (const [x, n] of [[8, 9], [14, 6], [19, 12]]) for (let j = 0; j < n; j++) on(img, x + (j > n * 0.6 ? 1 : 0), 30 + j, j % 4 === 3 ? LM[0] : EA[3]);
+  for (let x = 1; x < 25; x++) for (let y = yb - 1; y <= yb; y++) if (y === yb || H(x >> 2, 1, 4) > 0.4) on(img, x, y, EA[3]);
   return []; });
 
-// 11 a fallen angel's wing: a broken stone wing (three ranks of feathers, the break showing a rusted iron dowel) propped on a toppled block
+// 11 a fallen angel's wing: a broken stone wing propped on a toppled block. A rolled leading edge over three tiers of carved feathers:
+//   small scalloped coverts, longer scalloped greater coverts, then the long flight feathers slanting back to round tips that scallop
+//   the trailing edge; each feather's hem casts a hard dark arc on the one below, its belly catches the moon. The break at the root
+//   shows fresh stone and the rusted iron dowel that held it to the figure
 const angelWing = () => mk(44, 25, (img) => {
   const yb = 24;
-  // the toppled plinth block, tilted onto its corner
-  shape(img, (s) => s.poly([[2, 13], [13, 11], [15, 24], [4, 24]], 1), { 1: bx(LM, 1, { hi: 2 }) });
-  for (const [x, y] of [[6, 18], [7, 18], [11, 21], [12, 21]]) img.px(x, y, LM[0]);
-  // the wing: root on the block, the leading edge rising to the wrist and sweeping down to the tip on the ground
-  shape(img, (s) => s.poly([[11, 9], [14, 5], [19, 3], [24, 5], [43, 22], [12, 21]], 1), { 1: bx(LM, 1, { hi: 1 }) });
-  const lead = (x) => (x < 19 ? 3 + (19 - x) * 0.75 : 3 + (x - 19) * 0.8);
-  // coverts: two rows of small rounded feathers along the leading edge (each a lit cap over a dark hem)
-  for (let r = 0; r < 2; r++) for (let x = 13 + r * 2; x < 31 - r * 3; x += 3) { const y = Math.round(lead(x + 1) + 2 + r * 3); img.px(x, y + 1, LM[0]); img.px(x + 1, y + 2, LM[0]); img.px(x + 2, y + 1, LM[0]); img.px(x + 1, y, LM[2]); img.px(x + 2, y, LM[2]); }
-  // primaries and secondaries: long blades fanning down to the right, a dark split under each and a lit edge over it, tips notched apart
-  for (let k = 0; k < 7; k++) { const x0 = 13 + k * 3.4, y0 = 12 + k * 0.6, x1 = 17 + k * 4.2, y1 = 21; const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
-    for (let i = 0; i <= n; i++) { const t = i / n, x = Math.round(x0 + (x1 - x0) * t), y = Math.round(y0 + (y1 - y0) * t); if (img.a(x, y)) img.px(x, y, LM[0]); if (img.a(x + 1, y)) img.px(x + 1, y, LM[2]); }
-    img.px(Math.round(x1), 21, 0); img.px(Math.round(x1) + 1, 21, 0); img.px(Math.round(x1), 20, LM[0]); }
-  for (let x = 13; x < 40; x++) { const y = Math.round(lead(x)); if (img.a(x, y)) img.px(x, y, LM[x > 17 && x < 30 ? 3 : 2]); }
+  // the toppled plinth block, tilted onto its corner, a moulding cut along its top
+  shape(img, (s) => s.poly([[2, 13], [13, 11], [15, 24], [4, 24]], 1), { 1: bx(LM, 0, { hi: 1 }) });
+  for (let i = 0; i < 10; i++) img.px(3 + i, Math.round(15 - i * 0.2), EA[3]);
+  // the wing's outline, then its carving pixel by pixel in bands that follow the leading edge
+  const lead = (x) => (x < 19 ? 3 + (19 - x) * 0.75 : 3 + (x - 19) * 0.78), bot = 21;
+  shape(img, (s) => s.poly([[11, 9], [14, 5], [19, 3], [24, 5], [43, 22], [12, 21]], 1), { 1: bx(LM, 0, { hi: 0 }) });
+  const tiers = [[0.3, 1.5, 1], [0.58, 2.5, 2]];                                     // [band foot (share of the depth), scallop half-width, sag]
+  const edge = (k, x, yt, hh) => { const [v, hw, sag] = tiers[k], w = hw * 2, ph = k * 1.3, q = (((x + ph) % w) + w) % w / w * 2 - 1; return yt + 2 + v * (hh - 2) - sag + sag * (1 - q * q); };
+  for (let x = 12; x < 44; x++) { const yt = lead(x), hh = bot - yt; if (hh < 2) continue;
+    for (let y = Math.ceil(yt); y <= bot + 1; y++) { if (!img.a(x, y)) continue; const d = y - yt;
+      if (d < 1.2) { img.px(x, y, LM[x > 15 && x < 32 ? 2 : 1]); continue; }                                   // the rolled leading edge, lit
+      if (d < 2.2) { img.px(x, y, LM[0]); continue; }
+      let k = 0; while (k < tiers.length && y > edge(k, x, yt, hh)) k++;
+      if (k < tiers.length) { const e = edge(k, x, yt, hh), hw = tiers[k][1], q = (((x + k * 1.3) % (hw * 2)) + hw * 2) % (hw * 2);
+        if (y > e - 1) img.px(x, y, EA[2]);                                                                         // the hem's shadow
+        else if (y > e - 2 && q >= hw * 0.6) img.px(x, y, LM[1]);                                                    // the belly lit on its right
+        else if (q < 0.9 && y > e - 2.5) img.px(x, y, EA[3]);                                                        // the notch between two
+        else img.px(x, y, LM[0]); continue; }
+      // the flight feathers: long blades slanting back toward the tip, a dark split and a lit vane edge to each, round-ended
+      const x0 = x - (y - yt) * 0.55, f = ((x0 % 4) + 4) % 4;
+      img.px(x, y, f < 1 ? EA[2] : f >= 3 ? LM[1] : LM[0]); } }
+  // the trailing edge scalloped: a notch cut up between each pair of feather tips
+  for (let x = 13; x < 42; x++) { const yt = lead(x), x0 = x - (bot - yt) * 0.55, f = ((x0 % 4) + 4) % 4; if (f < 1 && bot - yt > 6) { img.px(x, bot, 0); img.px(x, bot + 1, 0); if (img.a(x, bot - 1)) img.px(x, bot - 1, EA[2]); } }
   // the break at the root: rough, fresh stone, and the rusted iron dowel that held it to the figure
-  for (let y = 9; y <= 20; y++) { img.px(11, y, LM[(y >> 1) % 2 ? 2 : 3]); if (y % 3 === 0) img.px(12, y, LM[1]); } img.px(10, 12, LM[2]); img.px(10, 13, LM[3]); img.px(10, 16, LM[2]);
+  for (let y = 9; y <= 20; y++) { img.px(11, y, LM[(y >> 1) % 2 ? 1 : 2]); if (y % 3 === 0) img.px(12, y, LM[0]); } img.px(10, 12, LM[1]); img.px(10, 13, LM[2]); img.px(10, 16, LM[1]);
   for (let i = 0; i < 4; i++) { img.px(7 + i, 13, RU[i === 0 ? 2 : 1]); img.px(7 + i, 14, RU[0]); }
-  // dirt in the feather grooves on the shadow side, turf at its foot
   mound(img, 0, yb + 1, 44, 2, { seed: 5, prof: () => 1 });
   return []; });
 

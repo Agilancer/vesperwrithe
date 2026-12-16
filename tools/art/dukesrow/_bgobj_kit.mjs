@@ -78,8 +78,12 @@ export function clipped(T, M, x0, y0, x1, y1, o = {}) { const R = o.R ?? YEW, b 
     let t = b + (ul === 0 ? 2.1 : ul === 1 ? 1.2 : ul <= 3 ? 0.5 : 0) - (sh === 0 ? 1.2 : sh === 1 ? 0.6 : 0);
     if (!ins(x, y - 1)) t = Math.max(t, b + 1.4);
     const gy = Math.floor(y / 3), gx = Math.floor((x + (gy & 1) * 2) / 4), lx = (x + (gy & 1) * 2) - gx * 4, ly = y - gy * 3, h = hash(gx, gy, sd);
-    if (o.mass && ul > 1 && sh > 0) { const n = pn2(x, y, o.mass, o.mass * 0.5, sd), nr = pn2(x + 2, y - 2, o.mass, o.mass * 0.5, sd); t += n > 0.64 ? (nr < 0.64 ? 1.1 : 0.5) : n < 0.3 ? (nr > 0.3 ? -0.4 : -0.9) : 0; }
-    if (ul > 1 && sh > 0 && h > (o.marks ?? 0.45) && lx < 2) { if (ly === 0) t += 0.7; else if (ly === 1) t -= 0.8; }
+    // inside: broad lumps of growth (a soft low-frequency swell), then single leaves caught by the moon on a jittered scatter, never in rows: a lit leaf with
+    // its shadow under-left, in three shapes
+    if (ul > 1 && sh > 0) { const mm = o.mass ?? 32, nm = pn2(x, y, mm, mm * 0.5, sd + 5); t += nm < 0.24 ? -0.7 : nm > 0.8 ? 0.5 : 0;
+      const gy = Math.floor(y / 4), gx = Math.floor((x + (gy % 3) * 2) / 5), hc = hash(gx, gy, sd);
+      if (hc > (o.marks ?? 0.35)) { const jx = gx * 5 - (gy % 3) * 2 + 1 + Math.floor(hash(gx, gy, sd + 1) * 3), jy = gy * 4 + Math.floor(hash(gx, gy, sd + 2) * 2), dx = x - jx, dy = y - jy, sh3 = Math.floor(hash(gx, gy, sd + 3) * 3);
+        if (dx === 0 && dy === 0) t += 0.9; else if (sh3 === 0 && dx === 1 && dy === 0) t += 0.5; else if (sh3 === 1 && dx === 1 && dy === -1) t += 0.6; else if ((dx === 0 || (sh3 === 2 && dx === -1)) && dy === 1) t -= 0.8; } }
     T.px(x, y, at(R, t)); }
   if (o.rough) for (let x = x0; x < x1; x++) { let top = -1; for (let y = y0; y < y1; y++) if (ins(x, y)) { top = y; break; } if (top < 0 || hash(x >> 1, 7, sd) > o.rough) continue; const hgt = 2 + Math.floor(hash(x, 8, sd) * 3); for (let j = 1; j <= hgt; j++) T.px(x + (j > 2 ? 1 : 0), top - j, at(R, b + (j === hgt ? 1 : 0))); } }
 // shapes (into a mask): a cone on its base line, a ball, a three-tier spiral, a squat drum, a sitting hound, a peacock; each returns nothing
@@ -239,9 +243,14 @@ export function pineapple(T, cx, yb, h = 14, o = {}) { const R = o.gilt ? Gd : o
   const lh = Math.max(4, h - bh - 3), L = o.gilt ? Gd : o.leafR ?? R; for (const [ang, len] of [[0, lh], [-0.42, lh - 1], [0.42, lh - 1], [-0.9, lh - 3], [0.9, lh - 3]]) for (let j = 0; j < len; j++) { const x = Math.round(cx + Math.sin(ang) * j), y = Math.round(y0 - 1 - Math.cos(ang) * j); T.px(x, y, at(L, b + (ang > 0 ? 0.8 : ang < 0 ? -0.3 : 0.4))); if (j < len * 0.5) T.px(x + (ang >= 0 ? 1 : -1), y, at(L, b + (ang >= 0 ? 0.3 : -0.6))); } }
 // a stone urn (campana): a moulded foot and stem, the bowl flaring to a lipped rim with a gadrooned lower body, two scrolled handles; banded across (left dark,
 // right lit); o.plant = a clipped box ball or trailing ivy-free greenery standing in it
-export function urn(T, cx, yb, h = 18, o = {}) { const R = o.R ?? DR, b = o.b ?? 3, w = Math.round(h * 0.78);
-  const prof = (q) => q > 0.9 ? 0.42 : q > 0.8 ? 0.26 : q > 0.72 ? 0.18 : q > 0.66 ? 0.34 : q > 0.42 ? 0.34 + (0.66 - q) * 0.9 : q > 0.12 ? 0.56 + (0.42 - q) * 1.05 : q > 0.06 ? 0.9 : 1;
-  for (let y = yb - h; y < yb; y++) { const q = (yb - y) / h, hw = (w / 2) * prof(1 - (yb - y - 0.5) / h); for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / hw, qq = (y - (yb - h)) / h; let t = b + (u > 0.5 ? 1 : u > 0 ? 0.3 : u < -0.6 ? -0.9 : -0.2); if (qq < 0.07) t += 0.5; else if (qq > 0.36 && qq < 0.56 && (((x - cx) & 1) === 0)) t -= 0.6; T.px(x, y, at(R, t)); } void q; }
+// a stone URN: by default the parapet kind, an egg-bodied vase gadrooned below its waist, a lid and a knob (never a flame: a lone flame reads as a candle);
+// o.kind 'campana' for the open bell that holds a plant
+export function urn(T, cx, yb, h = 18, o = {}) { const R = o.R ?? DR, b = o.b ?? 3, camp = o.kind === 'campana' || o.plant, w = Math.round(h * (camp ? 0.78 : 0.66));
+  const profC = (q) => q > 0.9 ? 0.42 : q > 0.8 ? 0.26 : q > 0.72 ? 0.18 : q > 0.66 ? 0.34 : q > 0.42 ? 0.34 + (0.66 - q) * 0.9 : q > 0.12 ? 0.56 + (0.42 - q) * 1.05 : q > 0.06 ? 0.9 : 1;
+  const profV = (q) => { q = 1 - q; if (q < 0.08) return 0.62; if (q < 0.14) return 0.34; if (q < 0.19) return 0.5; if (q < 0.62) return 0.55 + 0.45 * Math.sin(Math.PI * (q - 0.19) / 0.43); if (q < 0.67) return 0.46; if (q < 0.73) return 0.64; if (q < 0.87) { const s = (q - 0.73) / 0.14; return 0.58 * Math.sqrt(1 - s * s) + 0.06; } const s = (q - 0.87) / 0.13; return 0.1 + 0.2 * Math.sin(Math.PI * Math.min(1, s * 1.1)); };
+  for (let y = yb - h; y < yb; y++) { const qq = (y - (yb - h)) / h, hw = Math.max(0.6, (w / 2) * (camp ? profC(1 - (yb - y - 0.5) / h) : profV(qq))); for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / hw; let t = b + (u > 0.5 ? 1 : u > 0 ? 0.3 : u < -0.6 ? -0.9 : -0.2);
+      if (camp) { if (qq < 0.07) t += 0.5; else if (qq > 0.36 && qq < 0.56 && (((x - cx) & 1) === 0)) t -= 0.6; } else { const qb = 1 - qq; if (qb > 0.19 && qb < 0.38 && (((x - cx) & 1) === 0) && Math.abs(u) < 0.8) t -= 0.6; if (qb > 0.67 && qb < 0.73) t += 0.4; if (qb >= 0.08 && qb < 0.14) t -= 0.5; } T.px(x, y, at(R, t)); } }
+  if (!camp) { for (const s of [-1, 1]) { const hx = Math.round(cx + s * (w / 2 + 0.5)) - (s < 0 ? 1 : 0), hy = yb - Math.round(h * 0.6); T.px(hx, hy, at(R, b + (s > 0 ? 0.8 : -0.4))); T.px(hx, hy + 1, at(R, b + (s > 0 ? 0.4 : -0.7))); T.px(hx - s, hy + 2, at(R, b - 0.6)); } return; }
   for (const s of [-1, 1]) { const hx = cx + s * (w / 2 + 1), hy = yb - h + Math.round(h * 0.18); T.px(hx, hy, at(R, b + (s > 0 ? 0.8 : -0.4))); T.px(hx, hy + 1, at(R, b + (s > 0 ? 0.4 : -0.6))); T.px(hx - s, hy + 3, at(R, b - 0.3)); T.px(hx, hy + 2, at(R, b - 0.2)); }
   if (o.plant) { const pr = Math.round(w * 0.42), M = new Mask(T.w, T.h, T.wrap); M.ell(cx, yb - h - pr + 2, pr + 1, pr, 1); clipped(T, M, Math.floor(cx - pr - 2), yb - h - 2 * pr - 2, Math.ceil(cx + pr + 3), yb - h + 2, { R: BOX, b: 1.6, seed: cx }); } }
 // a Versailles box: a square planter of boards between corner posts with ball finials, painted livery grey with gilt bands, on four short feet; returns its top y
@@ -432,12 +441,12 @@ export function doveStages(yb, s = 1) { const D = DOVE, Rd = (v) => Math.round(v
 // the vane drawn through a setter (tone 0 shade, 1 body, 2 lit, 3 glint) so the bgobj paints it gilt and a silhouette paints it in its own values; foot = top of the ball
 const DOVE_BIRD = ['......##..........', '.......##.........', '........###.......', '.........###......', '..........###..###', '###......#########', '.##############...', '..###########.....', '....##....#.......'];
 export function vaneDraw(set, cx, foot, s = 1) { const h = Math.round(DOVE.vane * s); for (let y = foot - h; y < foot; y++) { set(cx, y, 1); set(cx + 1, y, 2); }
-  const ay = foot - Math.round(h * 0.42), aw = Math.max(5, Math.round(9 * s)); for (let x = cx - aw; x <= cx + aw + 1; x++) set(x, ay, x > cx ? 2 : 1); for (const x of [cx - aw, cx + aw + 1]) { set(x, ay - 1, 2); set(x, ay + 1, 0); set(x - 1, ay, 1); set(x + 1, ay, 2); }
-  const ty = foot - h + Math.round(4 * s), al = Math.round(15 * s); for (let x = cx - al; x <= cx + al; x++) set(x, ty, x > cx ? 2 : 1); for (let k = 1; k <= Math.max(2, Math.round(3 * s)); k++) { set(cx + al - k, ty - k, 2); set(cx + al - k, ty + k, 1); }
+  { const by = foot - Math.round(h * 0.42); set(cx - 1, by, 1); set(cx + 2, by, 2); set(cx - 1, by + 1, 0); set(cx + 2, by + 1, 1); }
+  const ty = foot - h, al = Math.round(15 * s); for (let x = cx - al; x <= cx + al; x++) set(x, ty, x > cx ? 2 : 1); for (let k = 1; k <= Math.max(2, Math.round(3 * s)); k++) { set(cx + al - k, ty - k, 2); set(cx + al - k, ty + k, 1); }
   for (let k = 0; k < Math.max(2, Math.round(4 * s)); k++) { set(cx - al + k, ty - 1 - (k & 1), 1); set(cx - al + k, ty + 1 + (k & 1), 0); }
   if (s >= 0.8) DOVE_BIRD.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') set(cx - 9 + i, ty - DOVE_BIRD.length + j, j < 5 && i > 9 ? 3 : j < 5 ? 2 : j > 6 ? 0 : 1); });
   else for (let i = -3; i <= 3; i++) { set(cx + i, ty - 2, i > 0 ? 2 : 1); if (Math.abs(i) < 2) set(cx + i, ty - 3, 2); } }
 
 // TUFA: the grotto's rough lining (vermiculate lumps lit upper right, a few shells set in it); o.b darkens it where it lies deep in shade
 export function tufa(T, x0, y0, x1, y1, inside, sd = 6, o = {}) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; const n = vnoise(x / 5, y / 4, sd), m = vnoise((x + 3) / 5, (y - 3) / 4, sd); T.px(x, y, at(Ls, (o.b ?? 1.2) + (n > 0.62 ? 1 : n < 0.3 ? -0.6 : 0.3) + (m < n - 0.12 ? 0.6 : 0))); }
-  for (let i = 0; i < 14; i++) { const x = Math.floor(x0 + 4 + hash(i, 1, sd) * (x1 - x0 - 8)), y = Math.floor(y0 + 6 + hash(i, 2, sd) * (y1 - y0 - 10)); if (!inside(x, y) || !inside(x + 4, y + 3)) continue; for (let k = 0; k < 5; k++) T.px(x + k, y + 2 - (k === 2 ? 2 : k === 1 || k === 3 ? 1 : 0), Bn[k < 3 ? 1 : 2]); T.hline(x + 1, x + 3, y + 3, Bn[0]); T.px(x + 2, y + 1, Bn[0]); } }
+  for (let i = 0; i < 14; i++) { const x = Math.floor(x0 + 4 + hash(i, 1, sd) * (x1 - x0 - 8)), y = Math.floor(y0 + 6 + hash(i, 2, sd) * (y1 - y0 - 10)); if (!inside(x, y) || !inside(x + 4, y + 3)) continue; for (let k = 0; k < 5; k++) T.px(x + k, y + 2 - (k === 2 ? 2 : k === 1 || k === 3 ? 1 : 0), (o.b ?? 1.2) < 1 ? (k < 3 ? Ls[3] : Bn[0]) : Bn[k < 3 ? 1 : 2]); T.hline(x + 1, x + 3, y + 3, (o.b ?? 1.2) < 1 ? Ls[1] : Bn[0]); T.px(x + 2, y + 1, Bn[0]); } }

@@ -222,8 +222,8 @@ export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? -1, r0 = o.r0 
   const step = (t, dist) => { let s2 = 0, [ax, ay] = path(t); while (s2 < dist && t < 2) { t += 0.002; const [bx, by] = path(t); s2 += Math.hypot(bx - ax, by - ay); ax = bx; ay = by; } return t; };
   const tc = 0.3; for (let t = 0; t <= tc; t += 0.004) { const [px, py] = path(t); put(px, py, rad(t) * (0.9 + 0.2 * hash(Math.round(t * 200), 1, sd)), t * 0.6, false); } // the column
   const n = o.puffs ?? (3 + (hash(sd, 3, 1) > 0.5 ? 1 : 0)); let t = tc, pr = rad(tc), sx = Math.sign(dr) || -1;
-  for (let i = 0; i < n; i++) { const r = rad(tc + 0.2 + i * 0.2) * (0.95 + 0.15 * hash(i, 4, sd)); t = step(t, pr * 0.75 + r * 0.95 + 2); const [px, py] = path(t), age = 0.35 + i * 0.22; // a puff: a crown lobe and two under-lobes
-    put(px, py, r * 0.8, age, false); put(px - sx * r * 0.45, py + r * 0.25, r * 0.6, age, false); put(px + sx * r * 0.4, py + r * 0.3, r * 0.55, age, false); put(px + sx * r * 0.1, py - r * 0.35, r * 0.55, age, false); pr = r * 0.85; }
+  for (let i = 0; i < n; i++) { const r = rad(tc + 0.25 + i * 0.25) * (1 + i * 0.12) * (0.95 + 0.15 * hash(i, 4, sd)); t = step(t, pr * 0.92 + r * 0.92 + 1); const [px, py] = path(t), age = 0.35 + i * 0.22; // a puff: a crown lobe and two under-lobes
+    put(px, py, r * 0.8, age, false); put(px - sx * r * 0.45, py + r * 0.25, r * 0.6, age, false); put(px + sx * r * 0.4, py + r * 0.3, r * 0.55, age, false); put(px + sx * r * 0.1, py - r * 0.35, r * 0.55, age, false); pr = r; }
   for (let k = 0; k < 3; k++) { t = step(t, pr * (k === 0 ? 0.9 : 0.4) + 3); const [px, py] = path(t); put(px, py, pr * (0.5 - k * 0.1), 1.2, true); } // the thin tail, haze
   const In = (a, c) => M.has(key(a, c));
   for (const [k, [age, tail]] of M) { const xx = Math.floor(k / 16384) - 4096, yy = (k % 16384) - 4096; if (tail && bayer(xx, yy) > 0.45) continue; const crest = !In(xx + 1, yy - 2) || !In(xx + 2, yy - 1), under = !In(xx - 1, yy + 2);
@@ -233,8 +233,8 @@ export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? -1, r0 = o.r0 
 // one needle spray: a flattened dome lit on its upper right, its lower edge broken into drooping needle tufts (2..4 px), dark between sprays
 export function spray(T, cx, cy, rw, rh, o = {}) { const sd = o.seed ?? 1, b = o.b ?? 1.6, R1 = o.R1 ?? Lf, R2 = o.R2 ?? Gr;
   const tone = (t) => t < 2.6 ? at(R1, t) : at(R2, t - 2.6 + 0.4); // leaf 0..3 runs on into grass 1..2 for the moonlit tips
-  for (let x = Math.floor(cx - rw); x <= Math.ceil(cx + rw); x++) { const u = (x + 0.5 - cx) / rw; if (Math.abs(u) > 1) continue; const top = cy - rh * Math.sqrt(1 - u * u) * (0.75 + 0.25 * hash(x >> 1, 1, sd)), bot = cy + rh * 0.35 * Math.sqrt(1 - u * u) + (hash(x, 2, sd) > 0.6 ? 2 + Math.floor(hash(x, 3, sd) * 3) : 0);
-    for (let y = Math.floor(top); y <= bot; y++) { const v = (y - top) / Math.max(1, bot - top); let t = b + (v < 0.22 ? 1.1 : v > 0.7 ? -0.9 : 0) + (u > 0.2 && v < 0.5 ? 0.7 : 0) + (u < -0.5 ? -0.5 : 0); if (v < 0.22 && hash(x >> 1, y >> 1, sd + 5) > 0.55) t += 0.6;
+  for (let x = Math.floor(cx - rw); x <= Math.ceil(cx + rw); x++) { const u = (x + 0.5 - cx) / rw; if (Math.abs(u) > 1) continue; const top = cy - rh * Math.sqrt(1 - u * u) * (0.75 + 0.25 * hash(x >> 1, 1, sd)), bot = cy + rh * 0.3 * Math.sqrt(1 - u * u) + (hash(x >> 1, 2, sd) > 0.7 ? 1 + Math.floor(hash(x >> 1, 3, sd) * 2) : 0);
+    for (let y = Math.floor(top); y <= bot; y++) { const v = (y - top) / Math.max(1, bot - top); let t = b + (v < 0.25 ? 0.8 : v > 0.65 ? -0.9 : 0) + (u > 0.3 && v < 0.4 ? 0.5 : 0) + (u < -0.5 ? -0.5 : 0); if (v < 0.25 && hash(x >> 1, y >> 1, sd + 5) > 0.7) t += 0.5;
       T.px(x, y, tone(t)); } } }
 // an ancient yew side-on: a squat fluted red-brown trunk (o.hollow: a dark cleft), great limbs, a crown of sprays in layers (back sprays darker); crutches under propped limbs
 export const YB = [Dp[0], Bk[2], Hl[2], Hl[3], Ru[1], Hl[4], Ru[2]]; // yew bark: purple-brown grooves to red-brown ridges (master colours)
@@ -250,8 +250,8 @@ export function yew(T, cx, yb, o = {}) { const h = o.h ?? 180, w = o.w ?? 200, t
     for (let i = 0; i <= n; i++) { const [xx, yy, ww] = L(i / n); for (let k = -ww / 2; k < ww / 2; k++) { const e = (k + ww / 2) / ww; T.px(Math.round(xx), Math.round(yy + k), at(YB, 2.6 + (e < 0.22 ? 1.4 : e > 0.75 ? -1.4 : Math.sin(i * 0.21 + k) > 0.7 ? -0.8 : 0) + (hash(Math.round(xx) >> 2, Math.round(k) >> 1, sd) > 0.86 ? -0.8 : 0))); } }
     if (prop) { const [px, py, pw] = L(prop); props.push([Math.round(px) - 3, Math.round(py + pw / 2)]); } }
   // sprays in three layers, back to front; the front layer brightest on the moon side; extra sprays ride the envelope so they make the outline
-  for (const [layer, n, b] of [[0, o.n0 ?? 46, 0.8], [1, o.n1 ?? 40, 1.4], [2, o.n2 ?? 30, 2.0], [3, o.n3 ?? 26, 1.5]]) for (let i = 0; i < n; i++) { const u = (hash(i, layer, sd) * 2 - 1) * (layer === 2 ? 0.82 : 0.97), ytop = top + (1 - env(u)) * h * 0.62, ybot = crownBot - (layer === 2 ? 14 : 4);
-    const sx = cx + u * w * 0.5, sy = layer === 3 ? ytop + 6 + hash(i, 5, sd) * 8 : ytop + 5 + hash(i, layer + 4, sd) * Math.max(4, ybot - ytop - 5), rw = 6 + hash(i, layer + 7, sd) * (layer === 0 ? 10 : 8), rh = 4 + hash(i, layer + 9, sd) * 4;
+  for (const [layer, n, b] of [[0, o.n0 ?? 60, 0.5], [1, o.n1 ?? 54, 0.9], [2, o.n2 ?? 40, 1.4], [3, o.n3 ?? 34, 1.1]]) for (let i = 0; i < n; i++) { const u = (hash(i, layer, sd) * 2 - 1) * (layer === 2 ? 0.82 : 0.97), ytop = top + (1 - env(u)) * h * 0.62, ybot = crownBot - (layer === 2 ? 14 : 4);
+    const sx = cx + u * w * 0.5, sy = layer === 3 ? ytop + 6 + hash(i, 5, sd) * 8 : ytop + 5 + hash(i, layer + 4, sd) * Math.max(4, ybot - ytop - 5), rw = 8 + hash(i, layer + 7, sd) * (layer === 0 ? 12 : 10), rh = 2.5 + hash(i, layer + 9, sd) * 2.5; // flat sprays, wider than tall: a yew, not an oak's cumulus
     if (o.gap && Math.abs(sx - cx - o.gap[0]) < o.gap[1] && sy > o.gap[2]) continue; spray(T, sx, sy, rw, rh, { seed: sd + i * 7 + layer, b: b + (u > 0.3 ? 0.45 : u < -0.4 ? -0.35 : 0) - (sy > crownBot - 20 ? 0.3 : 0) }); }
   // the bole: fused flutes flaring to the roots, knobbly burrs on its edge, bark in long plates
   const tx0 = cx - tw / 2; for (let y = cy0 - 10; y < yb; y++) { const q = Math.max(0, (y - cy0) / th), fl0 = Math.pow(q, 2.5) * tw * 0.3, bur = (hash(y >> 2, 1, sd) > 0.75 ? 2 : 0); const xa = Math.round(tx0 - fl0 - bur), xb = Math.round(tx0 + tw + fl0 + (hash(y >> 2, 2, sd) > 0.75 ? 2 : 0));
@@ -300,8 +300,13 @@ export function obelisk(T, cx, yb, h, o = {}) { const R = o.R ?? Lm, b = o.b ?? 
   const dw = Math.round(bw * 0.62), dh = Math.round(h * 0.17); ashlar(T, Math.round(cx - dw / 2), y - dh, Math.round(cx + dw / 2), y, { ch: dh, bw: dw + 2, b, R }); const px0 = Math.round(cx - dw / 2) + 3, px1 = Math.round(cx + dw / 2) - 3;
   for (let yy = y - dh + 3; yy < y - 3; yy++) for (let x = px0; x < px1; x++) T.px(x, yy, at(R, b - 0.7 + (yy === y - 4 ? 1 : 0) + (x === px0 ? 0.8 : 0) + ((yy - y) % 3 === 0 && x > px0 + 1 && x < px1 - 1 && hash(x >> 1, yy, 3) > 0.3 ? -0.6 : 0))); y -= dh;
   band(T, Math.round(cx - dw / 2) - 2, Math.round(cx + dw / 2) + 2, y - 3, 3, { R, b }); y -= 3; const w0 = Math.round(dw * 0.62), w1 = Math.round(w0 * 0.6), shH = Math.round(h * 0.68) - (yb - y) + Math.round(h * 0.3) - 6, ytop = yb - h + 6;
-  for (let yy = ytop; yy < y; yy++) { const q = (yy - ytop) / (y - ytop), hw = (w1 + (w0 - w1) * q) / 2; for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / hw; T.px(x, yy, at(R, b + (u > 0.25 ? 0.7 : u < -0.6 ? -0.6 : 0) + (hash(x >> 1, yy >> 4, 9) > 0.86 ? -0.5 : 0))); } }
-  T.poly([[cx - w1 / 2, ytop], [cx + w1 / 2, ytop], [cx, ytop - 6]], (x, yy) => at(R, x >= cx ? b + 1.3 : b + 0.2)); }
+  for (let yy = ytop; yy < y; yy++) { const q = (yy - ytop) / (y - ytop), hw = (w1 + (w0 - w1) * q) / 2, fw = Math.max(2, Math.round(hw * 0.38)); for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const xr = Math.ceil(cx + hw) - 1 - x; // the front face, and the moonlit right face seen past its arris
+      T.px(x, yy, at(R, xr < fw ? b + 1.1 + (xr === 0 ? 0.6 : 0) : xr === fw ? b + 1.8 : b + (x === Math.floor(cx - hw) ? -0.7 : 0))); } }
+  const band2 = (yc, kind) => { const hw = (w1 + (w0 - w1) * ((yc - ytop) / (y - ytop))) / 2; for (let yy = yc; yy < yc + 7; yy++) for (let x = Math.floor(cx - hw) + 2; x < Math.ceil(cx + hw) - 2; x++) { const i = x - Math.floor(cx - hw), j = yy - yc;
+      const cut = kind === 'wreath' ? (j === 0 || j === 6 ? false : ((i + (j < 3 ? j : 6 - j)) % 4 === 0)) : (j === 0 || j === 6 ? false : (j === 2 || j === 4) && ((i * 7 + j) % 5) < 3);
+      T.px(x, yy, j === 0 ? at(R, b + 1.3) : j === 6 ? at(R, b - 1) : cut ? at(R, b - 1.1) : at(R, b + 0.2)); } }; // carved: a bay-leaf band low, a lettered band high
+  band2(y - 26, 'wreath'); band2(ytop + 14, 'letters');
+  flatTri(T, cx - w1 / 2, cx + w1 / 2, ytop, 6, { R, b: b + 0.6, under: false }); }
 // a pile of pyre ash: bone-pale with a violet cast, charcoal lumps in 2 x 2 clusters, a crusted lit crown
 export function ashHeap(T, cx, yb, w, h, o = {}) { const sd = o.seed ?? cx, b = o.b ?? 2; for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { const u = (x + 0.5 - cx) / (w / 2), top = yb - Math.round(h * Math.pow(Math.max(0, 1 - Math.abs(u) ** 1.6), 0.8) * (0.9 + 0.1 * hash(x >> 2, 1, sd)));
     for (let y = top; y < yb; y++) { const d = y - top; let c = at(As, b + (d === 0 ? 1 : 0) + (u > 0.15 && d < 3 ? 0.5 : u < -0.5 ? -0.6 : 0) - (d > h * 0.6 ? 0.6 : 0)); if (hash(x >> 1, y >> 1, sd + 3) > 0.88 && d > 1) c = Dp[1]; T.px(x, y, c); } } }
@@ -386,15 +391,19 @@ export function watchTower(T, cx, yb, o = {}) { const d = o.d ?? 70, h = o.h ?? 
 
 // the LYCH-GATE seen from the side (he walks THROUGH it, left to right): oak posts on stone pads in `bays`, curved arch-braces to a tie-beam (the arch head at 90+), a
 // stone-slate roof band with carved bargeboard pendants at both ends. No sill or bench across the passage.
-export function lychgate(T, cx, yb, o = {}) { const bays = o.bays ?? 2, bw = o.bw ?? 58, pw = 8, w = bays * bw + pw, x0 = Math.round(cx - w / 2), x1 = x0 + w, tb = yb - (o.tb ?? 100), rr = o.rr ?? 40;
+export function lychgate(T, cx, yb, o = {}) { const bays = o.bays ?? 2, bw = o.bw ?? 58, pw = 8, w = bays * bw + pw, x0 = Math.round(cx - w / 2), x1 = x0 + w, tb = yb - (o.tb ?? 100), rise = o.rr ?? 46;
   const oak = (x, y, ww, hh, vert, sd) => { for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) { let t = 2 + (vert ? (i === ww - 1 ? 1 : i === 0 ? -0.8 : i === 1 ? -0.3 : 0) : (j === 0 ? 1 : j === hh - 1 ? -0.9 : 0)); if (hash(vert ? i : (x + i) >> 3, vert ? (y + j) >> 3 : j, sd) > 0.8 && (vert ? i === 3 : j === 2)) t -= 1; T.px(x + i, y + j, at(Wd, t)); } };
-  slates(T, x0 - 12, x1 + 12, tb - rr - 2, tb - 2, { seed: 61, moss: true, ch0: 7, dim: 0.35 });
   for (let k = 0; k <= bays; k++) { const px = x0 + k * bw; oak(px, tb, pw, yb - tb - 5, true, k); for (const cy of [yb - 22, tb + 26]) { T.px(px, cy, Wd[1]); T.px(px + pw - 1, cy, Wd[3]); } ashlar(T, px - 3, yb - 6, px + pw + 3, yb, { ch: 6, bw: pw + 6, b: 1.1 }); T.hline(px - 3, px + pw + 2, yb - 6, Lm[2]); }
   for (let k = 0; k < bays; k++) { const ax0 = x0 + k * bw + pw, ax1 = x0 + (k + 1) * bw, acx = (ax0 + ax1) / 2, hw = (ax1 - ax0) / 2, ys = tb + 34, tf = archTop('tudor', acx, hw, ys, { rise: 24 });
     for (let x = ax0; x < ax1; x++) { const y = tf(x); for (let j = 0; j < 6; j++) T.px(x, y - j, at(Wd, j === 0 ? 0.6 : j === 5 ? 2.8 : j === 1 ? 1.4 : 2.1)); for (let y2 = tb + 8; y2 < y - 5; y2++) T.px(x, y2, at(Wd, 1 + ((x - ax0) % 7 === 0 ? -0.8 : 0))); } // the curved arch-braces and the pierced boarding over them
     for (let x = ax0 + 6; x < ax1 - 6; x += 7) if (tf(x) - 6 > tb + 12) { T.rect(x + 2, tb + 10, 3, Math.min(6, tf(x) - 16 - tb), Dp[0]); } }
-  oak(x0 - 6, tb - 2, w + 12, 10, false, 9);
-  for (const ex of [x0 - 10, x1 + 8]) { T.rect(ex, tb - rr - 14, 3, 13, at(Wd, 2)); T.px(ex + 2, tb - rr - 14, Wd[3]); T.rect(ex - 1, tb - rr - 17, 5, 3, Wd[3]); T.rect(ex, tb - 2, 3, 12, at(Wd, 1.8)); T.rect(ex - 1, tb + 9, 5, 3, Wd[2]); } // the gable finials over the ridge and the bargeboard pendants under the eaves
+  oak(x0 - 6, tb - 2, w + 12, 9, false, 9); // the tie-beam over the posts
+  // the GABLE on the tie-beam: upright oak boarding in one value, a king post on a collar, struts; barge boards and the slate verge on the rakes, a finial at the apex
+  const gx0 = x0 - 14, ghw = (w + 28) / 2, gb = tb - 2; for (let y = gb - rise; y < gb; y++) { const e = (y + 0.5 - (gb - rise)) / rise * ghw; for (let x = Math.round(cx - e); x < Math.round(cx + e); x++) { const bx = (((x - gx0) % 6) + 6) % 6; T.px(x, y, at(Wd, bx === 0 ? 0.3 : 1.2 + (bx === 5 ? 0.4 : 0))); } }
+  const cy2 = gb - Math.round(rise * 0.42), ce = (cy2 - (gb - rise)) / rise * ghw; T.rect(Math.round(cx - ce) + 3, cy2, Math.round(2 * ce) - 6, 4, (x, y) => at(Wd, y === cy2 ? 2.8 : y === cy2 + 3 ? 1 : 2)); T.rect(Math.round(cx) - 2, gb - rise + 6, 5, rise - 6, (x) => at(Wd, x === Math.round(cx) + 2 ? 2.8 : x === Math.round(cx) - 2 ? 1.2 : 2));
+  for (const s2 of [-1, 1]) for (let i = 0; i < 26; i++) { const x = Math.round(cx + s2 * (4 + i)), y = cy2 + 4 + Math.round(i * 0.55); T.px(x, y, Wd[2]); T.px(x, y + 1, Wd[1]); } // raking struts from the king post's foot
+  for (let x = gx0 - 2; x < x1 + 16; x++) { const ye = Math.round(gb - rise + Math.abs(x + 0.5 - cx) / ghw * rise); T.px(x, ye - 1, Wd[1]); T.px(x, ye - 2, Wd[2]); T.px(x, ye - 3, Wd[3]); T.px(x, ye - 4, at(SL, 2)); T.px(x, ye - 5, at(SL, 4)); }
+  T.rect(Math.round(cx) - 1, gb - rise - 17, 3, 13, at(Wd, 2)); T.rect(Math.round(cx) - 2, gb - rise - 19, 5, 3, Wd[3]); for (const ex of [gx0 - 1, x1 + 13]) { T.rect(ex - 1, gb - 4, 4, 10, at(Wd, 1.8)); T.rect(ex - 2, gb + 6, 6, 2, Wd[2]); } // the finial and the bargeboard feet
   return { x0, x1, tb }; }
 
 // the COLUMBARIUM wall: freestone pilasters framing tiers of square urn niches (an urn of one of four shapes, a lettered slate plate, or an empty dark niche), a flint plinth,
@@ -452,7 +461,7 @@ export function bierHouse(T, cx, yb, o = {}) { const w = o.w ?? 104, h = o.h ?? 
   const g = gable(T, x0 - 3, x1 + 3, yE, Math.round(w * 0.42), { finial: 'cross', fill: (a, b, c, d, m) => flint(T, a, b, c, d, { seed: sd + 1, mask: m, ref: yE }) });
   for (let y = yE - 26; y < yE - 6; y++) for (let x = Math.round(cx) - 10; x < cx + 10; x++) if (g.inside(x, y + 4)) T.px(x, y, Dp[1]); flush(T, Math.round(cx) - 9, yE - 25, Math.round(cx) + 9, yE - 7, { sz: 6, ref: yE - 7, ox: Math.round(cx) - 9 });
   const dr = doorway(T, cx, yb, { kind: 'round', w: o.dw ?? 56, h: o.dh ?? 80, vw: 7, vn: 13, J: 7 });
-  const bx = Math.round(cx); T.rect(bx - 20, yb - 34, 40, 3, at(Wd, 1.4)); T.hline(bx - 20, bx + 19, yb - 34, Wd[2]); for (const lx of [bx - 17, bx + 15]) T.rect(lx, yb - 31, 2, 16, Wd[1]); for (let a = 0; a < 40; a++) { const t = a / 40 * Math.PI * 2; T.px(Math.round(bx + Math.cos(t) * 9), Math.round(yb - 10 + Math.sin(t) * 9), at(Wd, Math.cos(t) - Math.sin(t) > 0 ? 2 : 1)); } T.rect(bx - 1, yb - 11, 3, 3, Wd[2]);
+  const bx = Math.round(cx); T.rect(bx - 20, yb - 34, 40, 3, at(Wd, 1.4)); T.hline(bx - 20, bx + 19, yb - 34, Wd[2]); for (const lx of [bx - 17, bx + 15]) T.rect(lx, yb - 31, 2, 16, Wd[1]); for (let yy = yb - 21; yy <= yb; yy++) for (let xx = bx - 11; xx <= bx + 11; xx++) { const dx = xx + 0.5 - (bx + 0.5), dy = yy + 0.5 - (yb - 10 + 0.5), r = Math.hypot(dx, dy); if (r >= 8.2 && r < 10.4) T.px(xx, yy, r >= 9.6 ? Ir[1] : at(Wd, dx - dy > 2 ? 2.3 : 1.3)); else if (r < 8.2 && (Math.abs(dx) < 0.7 || Math.abs(dy) < 0.7 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.8)) T.px(xx, yy, at(Wd, 1.2)); } T.rect(bx - 1, yb - 11, 3, 3, Wd[3]); // the wheel: an iron tyre on a felloe, six spokes, the hub
   T.rect(x1 - 26, yE + 10, 16, 9, Lm[1]); T.hline(x1 - 26, x1 - 11, yE + 10, Lm[2]); for (let x = x1 - 24; x < x1 - 12; x += 3) T.rect(x, yE + 13, 2, 3, Lm[0]);
   return { x0, x1, yE, top: g.top, door: dr }; }
 // the grave-diggers' SHED: walls laid of reused grave kerbs and broken headstones (slate and freestone slabs on their sides, scraps of lettering), a stone-slate pent on

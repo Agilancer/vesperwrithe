@@ -24,7 +24,7 @@ export const ITEMS = [
   { k: 'byb_charnel_house', title: 'Charnel house over its bone-hole undercroft', paint: () => mk(230, 270, (T, W, H) => { const yb = H - 2;
     charnel(T, 92, yb, { w: 150, h: 168, lit: true }); } ) },
   { k: 'byb_pyre_house', title: "The Ashwardens' pyre house and its chimney", paint: () => mk(280, 250, (T, W, H) => { const yb = H - 2;
-    const p = pyreHouse(T, 14, yb, { w: 236, h: 90, ch: 190, cw: 24, stack: "r" }); smoke(T, p.cxs, p.cy - 10, 110, { drift: -1, r0: 4, r1: 13, seed: 3, b: 2 });
+    const p = pyreHouse(T, 14, yb, { w: 236, h: 90, ch: 190, cw: 24, stack: "r" }); smoke(T, p.cxs, p.cy - 10, 100, { drift: -1, r0: 4, r1: 15, seed: 3, b: 2.3 });
     ashHeap(T, 34, yb, 22, 7, { seed: 4 }); } ) },
   { k: 'byb_hollow_yew', title: 'Ancient hollow yew on its crutches', paint: () => mk(320, 250, (T, W, H) => { const yb = H - 2;
     yew(T, W / 2, yb, { h: 226, w: 296, tw: 66, th: 74, seed: 9, hollow: { w: 26, h: 70 }, limbs: [[-0.66, 0.42, 11, 0.78], [0.64, 0.46, 10, 0.8], [-0.25, 0.92, 8], [0.22, 0.88, 8], [0.0, 1.0, 7]] });

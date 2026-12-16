@@ -15,13 +15,17 @@ export const P = (img, x, y, R, t) => img.px(x, y, idx(R, t));
 export const h3 = (a, b, s) => hash(a, b, s);
 // a support goes under the ends of a run, a lone tile, and the middle of an odd run
 export const legRole = (role) => role !== 'm';
-// the walking line: a cool sheen row, a lit bevel, the slab's face rows, then a dark lip; every 16 a faint joint in the face
+// the walking line: a cool sheen row and a lit bevel under it (2 px), a 1 px dark lip under the bevel (the shadow under the nosing, so
+// the line reads over a dark wall), then the slab's face rows, then a dark lip; every 16 a faint joint in the face
 export function top(img, W, R, face, o = {}) {
   const sheen = o.sheen ?? R.length - 1.6;
-  for (let x = 0; x < W; x++) { P(img, x, 0, R, sheen); P(img, x, 1, R, sheen - 1); face.forEach((t, j) => { let v = t; if (x === 0) v -= 0.8; else if (x === W - 1) v += 0.6; if (o.joint !== false && x % 16 === 15 && x < W - 1 && j < face.length - 1) v -= 1.4; P(img, x, 2 + j, R, v); });
-    P(img, x, 2 + face.length, o.lipR || DP, o.lip ?? 0.6); }
-  return 3 + face.length;
+  for (let x = 0; x < W; x++) { P(img, x, 0, R, sheen); P(img, x, 1, R, sheen - 1); P(img, x, 2, DP, o.nose ?? 0.8);
+    face.forEach((t, j) => { let v = t; if (x === 0) v -= 0.8; else if (x === W - 1) v += 0.6; if (o.joint !== false && x % 16 === 15 && x < W - 1 && j < face.length - 1) v -= 1.4; P(img, x, 3 + j, R, v); });
+    P(img, x, 3 + face.length, o.lipR || DP, o.lip ?? 0.6); }
+  return 4 + face.length;
 }
+// the same 2 px bevel and dark lip for a ledge that paints its own face: rows 0 and 1 in (R, a) and (R2, b), row 2 dark
+export function bevel(img, W, R, a, R2, b) { for (let x = 0; x < W; x++) { P(img, x, 0, R, a); P(img, x, 1, R2, b); P(img, x, 2, DP, 0.7); } }
 // a 2 x 2 bolt or rivet head, lit upper right
 export const bolt = (img, x, y, R = IR, b = 2.6) => gl(img, x, y, 'ab|cd', { a: idx(R, b), b: idx(R, b + 1.2), c: idx(R, b - 1.2), d: idx(R, b) });
 // a brass ward-nail, its head domed and lit, a dark ring at its foot (small: never on the walking row)

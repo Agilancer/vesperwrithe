@@ -30,8 +30,9 @@ export const TRG = [LF[1], VG[0], VG[1], VG[2], GR[4]];
 
 export const H = (x, y, s = 0) => hash(x, y, s), cl = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// a prop: fn(img) paints and may return a list of flame points; then the selective outline in the area's ink
-export function mk(w, h, fn, o) { const img = new Img(w, h); const r = fn(img); outline(img, OL, o); return Array.isArray(r) ? { img, flames: r } : img; }
+// a prop: fn(img) paints and may return a list of flame points; then the honey stone is settled a step (painted at the stucco's tones,
+// set a step under Straker: see settle below), then the selective outline in the area's ink
+export function mk(w, h, fn, o) { const img = new Img(w, h); const r = fn(img); settle(img, [[LS, LS, 1]]); outline(img, OL, o); return Array.isArray(r) ? { img, flames: r } : img; }
 export const lg = (k, title, at, paint, extra = {}) => ({ k, title, at, ...extra, paint });
 // Settle a piece's pale materials under Straker's brightness (a body's mean at most 80, its p90 at most 130): every colour of a ramp moved
 // n steps down it (the shading kept, the whole a step deeper), or from one ramp onto another. maps: [[fromRamp, toRamp, n]] (n steps down;

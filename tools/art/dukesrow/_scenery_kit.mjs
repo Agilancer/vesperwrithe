@@ -82,7 +82,10 @@ export function sprig(img, x, y, dx, dy, len, R = BOX, b = 3) { let X = x, Y = y
 // a damp band at the foot (o.damp rows), o.seed
 export function block(img, x, y, w, h, R = LS, b = 3, o = {}) { const seed = o.seed ?? 1;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b; if (j === 0) t += o.hi ?? 2; else if (i === w - 1) t += o.rt ?? 1; if (j === h - 1 && h > 2) t -= 1; else if (i === 0 && w > 2) t -= 1;
-    if (o.damp && j >= h - o.damp - (H((x + i) >> 1, seed, 7) > 0.6 ? 1 : 0) && j > 0) t -= 1; img.px(x + i, y + j, idx(R, t)); }
+    if (o.damp && j >= h - o.damp - (H((x + i) >> 1, seed, 7) > 0.6 ? 1 : 0) && j > 0) t -= 1;
+    if (o.bevel && j === 1 && i > 0) t += 1;                                                     // a second lit row under the arris
+    if (o.weather && j > 1 && j < h - 1 && i > 0 && i < w - 1) { const v = vor(x + i + 0.5, y + j + 0.5, o.weather, seed + 40); t += v.bh > 0.74 ? 1 : v.bh < 0.2 && j > h / 2 ? -1 : 0; }
+    img.px(x + i, y + j, idx(R, t)); }
   if (o.chips !== false) for (let k = 0; k < Math.max(1, Math.floor(w / 9)); k++) { const cx = x + 2 + Math.floor(H(k, seed, 11) * (w - 5)); if (H(k, seed, 12) > 0.45) { img.px(cx, y, idx(R, b)); img.px(cx + 1, y, idx(R, b)); img.px(cx + 1, y + 1, idx(R, b - 1)); } }
   return img; }
 // a horizontal moulding: rows[j] is the tone offset of row j from b (a profile: fillet, cyma, bead...); its east end +1, west end -1

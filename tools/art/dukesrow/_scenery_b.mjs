@@ -42,8 +42,8 @@ const TUFA = [LS[1], LS[2], LM[0], LM[1], LM[2], LM[3]];
 function tufa(img, cx, y0, y1, hw, seed = 1) { const cs = 6, cellAt = (x, y) => { const gx = Math.floor(x / cs), gy = Math.floor(y / cs); let d1 = 9, d2 = 9, bx = 0, by = 0, bh = 0;
     for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const qx = gx + a, qy = gy + c, ox = (qx + H(qx, qy, seed)) * cs, oy = (qy + H(qx, qy, seed + 1)) * cs, d = Math.hypot(x - ox, y - oy) / cs; if (d < d1) { d2 = d1; d1 = d; bx = ox; by = oy; bh = H(qx, qy, seed + 2); } else if (d < d2) d2 = d; } return { d1, d2, bx, by, bh }; };
   for (let y = y0; y <= y1; y++) { const h = hw(y); for (let x = Math.round(cx - h); x < Math.round(cx + h); x++) { const u = (x + 0.5 - cx) / h, c = cellAt(x + 100.5, y + 100.5), lx = (x + 100.5 - c.bx) / cs, ly = (y + 100.5 - c.by) / cs;
-    let L = lit(u * 0.8, -0.15, Math.sqrt(Math.max(0, 1 - u * u * 0.64))) + (lx * 0.48 - ly * 0.62) * 0.7; let t = 3 + band(L - 0.12); if (c.d2 - c.d1 < 0.12) t -= 2; else if (c.d2 - c.d1 < 0.2) t -= 1; if (c.bh > 0.84 && c.d1 < 0.26) t = 0; else if (c.bh > 0.78 && c.d1 < 0.4 && ly > 0) t = Math.max(t, 4);
-    img.px(x, y, idx(TUFA, Math.min(5, t))); } } }
+    let L = lit(u * 0.8, -0.15, Math.sqrt(Math.max(0, 1 - u * u * 0.64))) + (lx * 0.48 - ly * 0.62) * 0.7; let t = 3 + band(L - 0.12); if (c.d2 - c.d1 < 0.12) t -= 2; else if (c.d2 - c.d1 < 0.2) t -= 1; if (c.bh > 0.94 && c.d1 < 0.2) t = 1; else if (c.bh > 0.8 && c.d1 < 0.4 && ly > 0) t = Math.max(t, 3);
+    img.px(x, y, idx(TUFA, Math.min(4, t))); } } }
 // a scallop shell set in the rock: a fan of ribs (lit east), its hinge at the foot; w wide
 function scallop(img, cx, yb, w, R = CR, b = 2) { const h = Math.round(w * 0.8), r = w / 2;
   for (let y = yb - h; y <= yb; y++) for (let x = Math.round(cx - r); x < Math.round(cx + r); x++) { const dx = x + 0.5 - cx, dy = yb + 0.5 - y, d = Math.hypot(dx, dy * (r / h)); if (d > r || dy < 0) continue; const a = Math.atan2(dx, dy), rib = Math.floor((a + 1.6) / 0.42), f = ((a + 1.6) / 0.42) % 1;
@@ -59,8 +59,8 @@ const tufaFountain = () => mk(42, 54, (img) => {
   // water runs down the face under the spout: the rock dark and slimed with moss there
   for (let y = 27; y <= wl; y++) for (let x = cx + 2; x <= cx + 6; x++) if (img.a(x, y) && H(x, y >> 1, 4) > 0.25) img.px(x, y, y % 3 === 0 ? GR[2] : dn(img.get(x, y), 1));
   // shells set into it, a great scallop over the spout, ferns in the crevices
-  scallop(img, cx - 5, 16, 5, CR, 1); scallop(img, cx + 8, 34, 4, FC, 2); scallop(img, cx - 9, 36, 4, CR, 1);
-  scallop(img, cx + 3, 25, 9, CR, 2);
+  scallop(img, cx + 8, 34, 4, FC, 1);
+  scallop(img, cx + 3, 25, 9, CR, 1);
   fern(img, cx - 10, 26, 4, 1, 3); fern(img, cx + 10, 38, 3, 1, 5); fern(img, cx - 3, 6, 3, 0.8, 7);
   // the gilt spout out of the scallop, verdigris under its lip, and the thread of water falling to the basin
   for (let i = 0; i < 4; i++) { img.px(cx + 3 + i, 23, GILT[i === 3 ? 3 : 2]); img.px(cx + 3 + i, 24, GILT[1]); } img.px(cx + 7, 23, GILT[2]); img.px(cx + 7, 24, GILT[0]);
@@ -80,7 +80,7 @@ const tufaFountain = () => mk(42, 54, (img) => {
 const stonePineapple = () => mk(28, 54, (img) => {
   const cx = 14, yb = 53;
   // the pedestal: a moulded base, a die with a sunk panel, a moulded cap
-  moulding(img, 3, yb - 4, 22, [2, 1, 0, -1, -1], LS, 4); block(img, 5, 34, 18, 15, LS, 3, { seed: 7, damp: 2, hi: 1 });
+  moulding(img, 3, yb - 4, 22, [2, 1, 0, -1, -1], LS, 4); block(img, 5, 34, 18, 15, LS, 3, { seed: 7, damp: 2, hi: 1, weather: 4.5 });
   for (let y = 37; y < 46; y++) { img.px(8, y, LS[3]); img.px(19, y, LS[5]); } for (let x = 8; x <= 19; x++) { img.px(x, 37, LS[3]); img.px(x, 46, LS[5]); }
   moulding(img, 3, 30, 22, [2, 1, -1, 0], LS, 4); moss(img, 3, 30, 22, 2, 0.35, 3); streak(img, 6, 34, 6, 2, 1, 4); crack(img, 16, 38, 8, 5);
   // the collar of stone leaves curling down over the cap
@@ -88,7 +88,7 @@ const stonePineapple = () => mk(28, 54, (img) => {
   // the fruit: an egg of diamond scales, each lit on its upper right, the grooves dark
   const top = 9, bot = 27, rOf = (y) => { const t = (y - top) / (bot - top); return 7.6 * Math.sqrt(Math.max(0, Math.sin(Math.min(1, t * 1.05) * Math.PI))) + 0.4; };
   lathe(img, cx, top, bot - 1, rOf, (x, y, l, u) => { const th = Math.asin(u) * 6.5, a = (th + y) / 4.4, b = (th - y) / 4.4, fa = a - Math.floor(a), fb = b - Math.floor(b);
-    let t = 3 + band(l) + (l > 0.2 ? 1 : 0); if (fa < 0.2 || fb < 0.2) t -= 1; else if (fa > 0.62 && fb > 0.55) t += 1; return idx(LS, t); });
+    let t = 4 + band(l); if (fa < 0.2 || fb < 0.2) t -= 1; else if (fa > 0.62 && fb > 0.55) t += 1; return idx(LS, t); });
   // the crown: stiff spiky leaves radiating from the top of the fruit, the outer ones longest and bent out, the inner short and upright;
   // four of them tipped with gilt (worn off the rest)
   const leaves = [[-2.6, 9, 2.6, 0], [-2.2, 8, 2.4, 1], [-1.85, 7, 2.2, 0], [-1.55, 6, 2, 1], [-1.25, 6, 2, 0], [-0.9, 7, 2.2, 1], [-0.55, 8, 2.4, 0], [-0.3, 9, 2.6, 1]];
@@ -101,7 +101,7 @@ const mountingBlock = () => mk(38, 30, (img) => {
   const yb = 29;
   // three courses of honey stone stepping up to the east; each tread dished by boots in its middle; a jointed block face
   const steps = [[2, 20, 34, 10, 1], [12, 11, 24, 9, 2], [22, 2, 14, 9, 3]];
-  for (const [x, y, w, h, seed] of steps) { block(img, x, y, w, h, LS, 3, { seed, damp: seed === 1 ? 2 : 0, chips: true });
+  for (const [x, y, w, h, seed] of steps) { block(img, x, y, w, h, LS, 3, { seed, damp: seed === 1 ? 2 : 0, chips: true, bevel: true, weather: 4.5 });
     const tx0 = x + 2, tx1 = x + Math.min(w, seed === 3 ? 14 : 10) - 3; for (let i = tx0; i < tx1; i++) { const t = (i - tx0) / (tx1 - tx0), d = Math.sin(t * Math.PI) > 0.55 ? 1 : 0; if (d) { img.px(i, y, 0); img.px(i, y + 1, LS[6]); } }
     for (let j = 1; j < h; j++) img.px(x + Math.round(w * 0.55), y + j, LS[2]); }
   for (let j = 1; j < 9; j++) img.px(26, 2 + j, LS[2]);
@@ -168,7 +168,7 @@ const railLamp = () => mk(64, 98, (img) => {
 
 // ---------------------------------------------------------------- 17 a wrought-iron garden settee
 const ironSettee = () => mk(58, 44, (img) => {
-  const yb = 43, seat = 24, L = 6, Rr = 51;
+  const yb = 43, seat = 28, L = 6, Rr = 51;
   // the back uprights rising from the hind legs (a step darker, behind), the camel-backed top rail
   for (const x of [L + 3, Rr - 3]) for (let y = 9; y <= yb; y++) { img.px(x, y, IR[1]); img.px(x + 1, y, IR[2]); }
   wire(img, [[L + 3, 11], [17, 8], [29, 5], [41, 8], [Rr - 2, 11]], IR, 3, 2);

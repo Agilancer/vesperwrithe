@@ -8,7 +8,7 @@
 //                                       iron staples bolted to the side, gilt ferrules; the Gilded Key painted on the door-side panel
 //  _large_a lg_garden_urn      ~50x76   a cast LEAD campana urn (gadrooned belly, egg rim, gilt scroll handles) on a honey pedestal with a
 //                                       carved laurel festoon on its die; trailing periwinkle falls over the rim and down the cap
-//  _large_a lg_exedra_bench    ~170x66  a stone exedra seen square: a long seat (21) on scroll consoles, a back (47) framing a livery-grey
+//  _large_a lg_exedra_bench    ~170x66  a stone exedra seen square: a long seat (18) on scroll consoles, a back (44) framing a livery-grey
 //                                       panel with a gilt rinceau each way from a gilt medallion, bossage end pedestals with dull gilt balls
 //  _large_b lg_peacock_topiary ~60x108  a box peacock (body, curved neck, crest of three shoots, a long clipped train) on a clipped drum over a
 //                                       bare stem, in an oak-boarded Versailles caisse framed in iron with gilt acorn finials
@@ -87,22 +87,22 @@ const sedan = () => mk(132, 70, (img) => { const F = 69, x0 = 49, x1 = 83, w = x
   // the waist: a lit rail and a gilt fillet
   mould(img, x0 - 1, F - 33, w + 2, 'TGd', LIV, 4);
   // the window: stiles, a top rail, dark glass with the moon's sheen, the plum curtain gathered to the left by a gilt tie
-  for (let j = F - 51; j < F - 33; j++) for (let i = x0; i < x1; i++) img.px(i, j, idx(LIV, 4 + (i === x1 - 1 ? 1 : i === x0 ? -1 : 0)));
-  const gx0 = x0 + 4, gx1 = x1 - 5, gy0 = F - 48, gy1 = F - 35;
+  for (let j = F - 50; j < F - 33; j++) for (let i = x0; i < x1; i++) img.px(i, j, idx(LIV, 4 + (i === x1 - 1 ? 1 : i === x0 ? -1 : 0)));
+  const gx0 = x0 + 4, gx1 = x1 - 5, gy0 = F - 47, gy1 = F - 35;
   for (let j = gy0; j <= gy1; j++) for (let i = gx0; i <= gx1; i++) { const d = i - gx0 - (j - gy0); img.px(i, j, d > 14 && d < 18 ? DP[4] : d > 19 && d < 21 ? DP[3] : j === gy0 ? DP[0] : DP[1]); }
   for (let i = gx0 - 1; i <= gx1 + 1; i++) { img.px(i, gy0 - 1, GILT[i > cx + 6 ? 3 : 2]); img.px(i, gy1 + 1, GILT[1]); } for (let j = gy0; j <= gy1; j++) { img.px(gx0 - 1, j, GILT[1]); img.px(gx1 + 1, j, GILT[2]); }
   for (let j = gy0; j <= gy1; j++) { const tie = F - 41, wid = j < tie ? 6 + Math.round((tie - j) * 0.35) : j === tie ? 4 : 4 + Math.round((j - tie) * 0.8);
     for (let i = 0; i < wid; i++) { const f = (i + (j < tie ? 0 : 1)) % 4; img.px(gx0 + i, j, PL[i === wid - 1 ? 3 : f === 0 ? 1 : f === 3 ? 3 : 2]); } }
   hl(img, gx0, F - 41, 5, GILT[2]); img.px(gx0 + 4, F - 41, GILT[3]); img.px(gx0 + 5, F - 40, GILT[2]); img.px(gx0 + 5, F - 39, GILT[1]);
   // the corner stiles: gilt beads down the front and back edges
-  for (let j = F - 51; j < F - 8; j++) { img.px(x0, j, GILT[0]); img.px(x1 - 1, j, GILT[j % 7 === 0 ? 2 : 1]); }
+  for (let j = F - 50; j < F - 8; j++) { img.px(x0, j, GILT[0]); img.px(x1 - 1, j, GILT[j % 7 === 0 ? 2 : 1]); }
   // the cornice and the bombe roof (a segmental dome, livery grey, a gilt lip), its gilt crest and the corner vases
-  mould(img, x0 - 2, F - 55, w + 4, 'TFGd', LIV, 4);
-  for (let y = F - 64; y < F - 55; y++) for (let x = x0 - 1; x < x1 + 1; x++) { const u = (x + 0.5 - cx) / (w / 2 + 1), v = (F - 55 - (y + 0.5)) / 9; if (u * u + v * v > 1) continue;
+  mould(img, x0 - 2, F - 54, w + 4, 'TFGd', LIV, 4);
+  for (let y = F - 60; y < F - 54; y++) for (let x = x0 - 1; x < x1 + 1; x++) { const u = (x + 0.5 - cx) / (w / 2 + 1), v = (F - 54 - (y + 0.5)) / 6; if (u * u + v * v > 1) continue;
     const nz = Math.sqrt(Math.max(0, 1 - u * u - v * v)), l = u * 0.48 + v * 0.62 + nz * 0.62; img.px(x, y, idx(LIV, l > 0.95 ? 6 : l > 0.7 ? 5 : l > 0.35 ? 4 : 3)); }
-  for (const r of [-0.55, 0.0, 0.55]) for (let y = F - 63; y < F - 55; y++) { const v = (F - 55 - (y + 0.5)) / 9, u = r * Math.sqrt(Math.max(0, 1 - v * v)), x = Math.round(cx + u * (w / 2 + 1) - 0.5); if (img.a(x, y)) img.px(x, y, GILT[r > 0 ? 2 : 1]); }
-  lathe(img, cx, [[F - 70, 0.6], [F - 69, 1.6], [F - 67, 2.6], [F - 66, 1.4], [F - 65, 3]], GILT, 1);  img.px(Math.round(cx) + 1, F - 68, GLINT); img.px(Math.round(cx), F - 68, GILT[3]);
-  for (const vx of [x0 - 1, x1 + 1]) lathe(img, vx, [[F - 60, 0.6], [F - 59, 1.6], [F - 57, 1.8], [F - 56, 1]], GILT, 1);
+  for (const r of [-0.55, 0.0, 0.55]) for (let y = F - 59; y < F - 54; y++) { const v = (F - 54 - (y + 0.5)) / 6, u = r * Math.sqrt(Math.max(0, 1 - v * v)), x = Math.round(cx + u * (w / 2 + 1) - 0.5); if (img.a(x, y)) img.px(x, y, GILT[r > 0 ? 2 : 1]); }
+  lathe(img, cx, [[F - 62, 0.6], [F - 61, 1.6], [F - 60, 2.6]], GILT, 1);  img.px(Math.round(cx) + 1, F - 61, GLINT); img.px(Math.round(cx), F - 61, GILT[3]);
+  for (const vx of [x0 - 1, x1 + 1]) lathe(img, vx, [[F - 58, 0.6], [F - 57, 1.6], [F - 56, 1.8], [F - 55, 1]], GILT, 1);
   // the near pole, 3 px, from end to end (120): dark lacquered ash with gilt ferrules; carried in two iron staples bolted through the side
   const py = F - 31;
   for (let x = 4; x < 128; x++) { const end = x < 8 || x >= 124; for (let j = 0; j < 3; j++) img.px(x, py + j, end ? GILT[j === 0 ? 3 : j === 1 ? 2 : 1] : idx(WD, (j === 0 ? 3 : j === 1 ? 2 : 1) + (H(x >> 3, j, 4) < 0.15 ? -1 : 0))); }
@@ -149,14 +149,14 @@ const urn = () => mk(64, 86, (img) => { const F = 85, cx = 32;
 const exedra = () => mk(180, 78, (img) => { const F = 77, xL = 6, xR = 174;
   // the end pedestals: base, a die of smooth bossage with deep V joints, a cap; a ball finial of dull gilt on a neck
   for (const [x, s] of [[xL, 0], [xR - 16, 1]]) { mould(img, x, F - 5, 16, 'tFFFf', LS, 4);
-    bossage(img, x + 1, F - 48, 14, 43, LS, 4, { ch: 9, seed: 5 + s });
-    mould(img, x - 1, F - 53, 18, 'TFGdk', LS, 4);
-    lathe(img, x + 8, [[F - 55, 3], [F - 54, 4], [F - 53, 4]], LS, 4);
-    lathe(img, x + 8, [[F - 64, 2], [F - 63, 3.4], [F - 61, 4.2], [F - 59, 4.2], [F - 57, 3.2], [F - 56, 1.6]], GILT, 1, { smooth: true }); }
-  img.px(xR - 6, F - 62, GLINT);
+    bossage(img, x + 1, F - 45, 14, 40, LS, 4, { ch: 8, seed: 5 + s });
+    mould(img, x - 1, F - 50, 18, 'TFGdk', LS, 4);
+    lathe(img, x + 8, [[F - 52, 3], [F - 51, 4], [F - 50, 4]], LS, 4);
+    lathe(img, x + 8, [[F - 61, 2], [F - 60, 3.4], [F - 58, 4.2], [F - 56, 4.2], [F - 54, 3.2], [F - 53, 1.6]], GILT, 1, { smooth: true }); }
+  img.px(xR - 6, F - 59, GLINT);
   // the back: a moulded rail over the seat, an upper rail with a gilt fillet; between them a panel of the livery's grey with a gilt rinceau
   // in relief: one stem waving out from the middle each way, a curl rolled up from every crest and down from every trough, a leaf at each fork
-  const bx0 = xL + 16, bx1 = xR - 16, bw = bx1 - bx0, top = F - 47, S = F - 21;
+  const bx0 = xL + 16, bx1 = xR - 16, bw = bx1 - bx0, top = F - 44, S = F - 18;
   mould(img, bx0, top, bw, 'TFGFd', LS, 4); mould(img, bx0, S - 3, bw, 'TFd', LS, 4);
   const y0 = top + 5, y1 = S - 3;
   for (let j = y0; j < y1; j++) for (let i = bx0; i < bx1; i++) img.px(i, j, idx(LIV, j === y0 ? 1 : j === y0 + 1 ? 2 : j === y1 - 1 ? 4 : 3));
@@ -178,7 +178,7 @@ const exedra = () => mk(180, 78, (img) => { const F = 77, xL = 6, xR = 174;
   // the cresting over the middle: a die carrying a gilt scallop shell
   mould(img, mx - 12, top - 3, 24, 'TF', LS, 4); for (let j = top - 8; j < top - 3; j++) for (let i = -8; i < 8; i++) img.px(mx + i, j, idx(LS, 4 + (i === 7 ? 1 : i === -8 ? -1 : 0) + (j === top - 8 ? 2 : 0)));
   shell(img, mx, top - 8, 15, 10, GILT, 1);
-  // the seat (its top 21 up, a sitting height): a slab with a rounded nosing on three scroll consoles; the dark under it
+  // the seat (its top 18 up, a sitting height for him): a slab with a rounded nosing on three scroll consoles; the dark under it
   for (let j = S + 4; j < F; j++) for (let i = bx0; i < bx1; i++) img.px(i, j, j > F - 3 ? LS[2] : LS[1]);
   mould(img, bx0 - 1, S, bw + 2, 'TtFd', LS, 4);
   const cH = F - S - 4;

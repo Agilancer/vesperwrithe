@@ -93,7 +93,7 @@ export const ITEMS = [
   D('ex_faded_quoin', 'faded painted quoins on stucco', 'wall', 26, 84, quoin, { ol: false, settle: [[CR, LS, 2]] }),
   D('ex_gilt_wear', 'gilt fillet worn to the bole', 'wall', 44, 3, giltWear, { ol: false, settle: [[GILT, GILT, 1]] }),
   D('ex_soot_lamp', 'soot plume over a coach lamp', 'wall', 22, 36, soot, { ol: false }),
-  D('ex_crack_cartouche', 'cracked stucco cartouche', 'wall', 30, 36, cartouche),
+  D('ex_crack_cartouche', 'cracked stucco cartouche', 'wall', 30, 36, cartouche, { settle: STONE }),
   D('ex_damp_tide', 'rising damp tide on stucco', 'floor', 64, 20, damp, { ol: false }),
   D('ex_leaf_litter', 'lime and pear leaf litter drift', 'floor', 46, 8, litter),
   D('ex_clipping_scatter', 'yew and box clippings on gravel', 'floor', 42, 7, scatter),

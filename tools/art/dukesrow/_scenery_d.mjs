@@ -14,31 +14,31 @@ function shell(img, cx, cy, r, o = {}) { for (let j = -r; j <= 1; j++) for (let 
 const fauteuil = () => mk(30, 42, (img) => {
   const yb = 41, cx = 15;
   // the cabriole legs and the carved seat rail with a shell in its serpentine apron
-  cabriole(img, 5, 31, yb - 31, -1, GILT, 2, { w: 3.6 }); cabriole(img, 24.5, 31, yb - 31, 1, GILT, 2, { w: 3.6 });
+  cabriole(img, 5, 32, yb - 32, -1, GILT, 2, { w: 3.6 }); cabriole(img, 24.5, 32, yb - 32, 1, GILT, 2, { w: 3.6 });
   for (const x of [4, 5, 6, 23, 24, 25]) img.px(x, yb, GILT[0]);
-  for (let x = 3; x <= 26; x++) { const sag = Math.round(Math.sin(((x - 3) / 23) * Math.PI) * 1.6); for (let j = 0; j < 3 + sag; j++) img.px(x, 28 + j, GILT[cl(2 + (j === 0 ? 1 : 0) - (j === 2 + sag ? 1 : 0) + (x === 26 ? 1 : 0) - (x === 3 ? 1 : 0), 0, 3)]); }
-  shell(img, cx, 32, 2);
+  for (let x = 3; x <= 26; x++) { const sag = Math.round(Math.sin(((x - 3) / 23) * Math.PI) * 1.6); for (let j = 0; j < 3 + sag; j++) img.px(x, 29 + j, GILT[cl(2 + (j === 0 ? 1 : 0) - (j === 2 + sag ? 1 : 0) + (x === 26 ? 1 : 0) - (x === 3 ? 1 : 0), 0, 3)]); }
+  shell(img, cx, 33, 2);
   // the seat: a stuffed plum velvet squab, rubbed bald along its front edge
-  velvet(img, 4, 22, 22, 6, { b: 2, buttons: false, wear: 0.45, seed: 3 });
+  velvet(img, 4, 24, 22, 5, { b: 2, buttons: false, wear: 0.45, seed: 3 });
   // the back: a carved gilt cartouche frame round a velvet panel, a shell on its crest
-  const bx0 = 6, bx1 = 24, by0 = 3, by1 = 22, inside = (x, y) => { const u = (x + 0.5 - cx) / ((bx1 - bx0) / 2), v = (y + 0.5 - (by0 + by1) / 2) / ((by1 - by0) / 2); return Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.2) <= 1; };
+  const bx0 = 6, bx1 = 24, by0 = 3, by1 = 24, inside = (x, y) => { const u = (x + 0.5 - cx) / ((bx1 - bx0) / 2), v = (y + 0.5 - (by0 + by1) / 2) / ((by1 - by0) / 2); return Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.2) <= 1; };
   for (let y = by0 - 1; y <= by1; y++) for (let x = bx0 - 1; x <= bx1; x++) { if (!inside(x, y)) continue; const edge = !inside(x - 2, y) || !inside(x + 2, y) || !inside(x, y - 2) || (!inside(x, y + 2) && y < by1 - 1);
     if (edge) { const lt = (!inside(x + 2, y) && x > cx) || (!inside(x, y - 2) && y < 10); img.px(x, y, GILT[lt ? 3 : x < cx - 4 ? 1 : 2]); }
     else { const v = (y - by0) / (by1 - by0); img.px(x, y, idx(CP, 2 + (v < 0.12 ? 1 : 0) + (x > cx + 4 ? 1 : x < cx - 5 ? -1 : 0) + (H(x >> 1, y >> 1, 7) < 0.08 ? 1 : 0))); } }
   shell(img, cx, by0, 3); img.px(cx, by0 - 4, GILT[3]);
   // the arms: a padded manchette on a gilt arm that sweeps from the back and down on a scroll to the front rail
-  for (const [x, d] of [[3, -1], [26, 1]]) { giltStroke(img, [[x + d * -2, 16], [x, 17], [x + d * 0.5, 21], [x, 26], [x - d * 0.3, 28]], 2); volute(img, x + d * 0.8, 17.2, 1.6, d > 0 ? 0 : Math.PI, 0.9, d > 0 ? -1 : 1, GILT, 2);
+  for (const [x, d] of [[3, -1], [26, 1]]) { giltStroke(img, [[x + d * -2, 16], [x, 17], [x + d * 0.5, 21], [x, 27], [x - d * 0.3, 30]], 2); volute(img, x + d * 0.8, 17.2, 1.6, d > 0 ? 0 : Math.PI, 0.9, d > 0 ? -1 : 1, GILT, 2);
     for (let i = 0; i < 4; i++) img.px(x - d * (1 + i), 15, CP[i === 0 ? 3 : 2]); }
   // the gilt rubbed to its bole on the arm fronts and the knees
-  for (const [x, y] of [[3, 18], [26, 19], [5, 33], [24, 34]]) img.px(x, y, BOLE[1]);
+  for (const [x, y] of [[3, 18], [26, 19], [5, 34], [24, 35]]) img.px(x, y, BOLE[1]);
 });
 
 // ---------------------------------------------------------------- 25 a velvet tabouret
-const tabouret = () => mk(26, 18, (img) => {
-  const yb = 17;
+const tabouret = () => mk(26, 20, (img) => {
+  const yb = 19;
   // the back pair of legs seen between the front ones, a step darker; the front pair; the rail
-  for (const x of [8, 18]) for (let y = 11; y <= yb; y++) img.px(x, y, GILT[y > yb - 2 ? 0 : 1]);
-  cabriole(img, 4, 10, yb - 10, -1, GILT, 2, { w: 3 }); cabriole(img, 21.5, 10, yb - 10, 1, GILT, 2, { w: 3 }); for (const x of [3, 4, 21, 22]) img.px(x, yb, GILT[0]);
+  for (const x of [8, 18]) for (let y = 12; y <= yb; y++) img.px(x, y, GILT[y > yb - 2 ? 0 : 1]);
+  cabriole(img, 4, 11, yb - 11, -1, GILT, 2, { w: 3.2 }); cabriole(img, 21.5, 11, yb - 11, 1, GILT, 2, { w: 3.2 }); for (const x of [3, 4, 21, 22]) img.px(x, yb, GILT[0]);
   // the cushion: tufted plum velvet, a gilt bullion fringe all round its edge
   velvet(img, 2, 2, 22, 7, { b: 2, buttons: false, seed: 4, wear: 0.3 }); img.px(12, 4, CP[1]); img.px(13, 4, CP[0]); img.px(13, 3, CP[4]); img.px(12, 5, CP[1]); for (let x = 3; x < 23; x++) img.px(x, 1, CP[4]);
   fringe(img, 2, 9, 22, 3, { b: 2 });
@@ -49,32 +49,32 @@ const porterChair = () => mk(36, 66, (img) => {
   const yb = 65, cx = 18, ay = 15, r = 13.5;
   // the hood: plum leather over a dome whose sides flare out into the wings at the arms; a gilt crest on its apex
   const wHalf = (y) => (y < ay ? Math.sqrt(Math.max(0, r * r - (ay - y - 0.5) * (ay - y - 0.5))) : r + (y > 30 ? Math.min(2.5, (y - 30) * 0.35) : 0));
-  const inHood = (x, y) => y >= 1 && y <= 45 && Math.abs(x + 0.5 - cx) <= wHalf(y);
+  const inHood = (x, y) => y >= 1 && y <= 50 && Math.abs(x + 0.5 - cx) <= wHalf(y);
   const hHalf = (y) => (y < ay + 3 ? Math.sqrt(Math.max(0, (r - 4) * (r - 4) - (ay + 3 - y - 0.5) * (ay + 3 - y - 0.5))) : r - 4);
-  const inHollow = (x, y) => y >= 7 && y <= 43 && Math.abs(x + 0.5 - cx) <= hHalf(y);
-  for (let y = 0; y <= 45; y++) for (let x = 0; x < 36; x++) { if (!inHood(x, y) || inHollow(x, y)) continue;
+  const inHollow = (x, y) => y >= 7 && y <= 47 && Math.abs(x + 0.5 - cx) <= hHalf(y);
+  for (let y = 0; y <= 50; y++) for (let x = 0; x < 36; x++) { if (!inHood(x, y) || inHollow(x, y)) continue;
     const u = (x + 0.5 - cx) / Math.max(1, wHalf(y)), s = y < ay ? u * 0.55 + ((ay - y) / r) * 0.8 : u * 0.9, edge = !inHood(x + 1, y) || !inHood(x, y - 1);
     img.px(x, y, idx(CP, 2 + (s > 0.45 ? 1 : s < -0.5 ? -1 : 0) + (edge && s > 0.2 ? 1 : 0))); }
   // the hollow: buttoned leather lining, in the hood's shadow at the top, lit lower down where the moon reaches in
-  for (let y = 7; y <= 43; y++) for (let x = 0; x < 36; x++) { if (!inHollow(x, y)) continue; const v = (y - 7) / 36, rim = !inHollow(x, y - 2) || !inHollow(x - 2, y);
+  for (let y = 7; y <= 47; y++) for (let x = 0; x < 36; x++) { if (!inHollow(x, y)) continue; const v = (y - 7) / 40, rim = !inHollow(x, y - 2) || !inHollow(x - 2, y);
     let t = v < 0.22 ? 0 : v < 0.5 ? 1 : 2; if (rim) t = 0; if (x > cx + 6 && v > 0.3) t += 1; img.px(x, y, rim && v < 0.4 ? DP[1] : idx(CP, t)); }
-  for (let r2 = 0, by = 19; by < 38; r2++, by += 5) for (let bx = cx - 7 + ((r2 & 1) ? 3 : 0); bx <= cx + 6; bx += 6) { if (!inHollow(bx - 2, by) || !inHollow(bx + 2, by)) continue; const t = by < 24 ? 1 : 2; img.px(bx, by, idx(CP, t - 2)); img.px(bx + 1, by - 1, idx(CP, t + 1)); img.px(bx - 1, by + 1, idx(CP, t - 1)); }
+  for (let r2 = 0, by = 19; by < 42; r2++, by += 5) for (let bx = cx - 7 + ((r2 & 1) ? 3 : 0); bx <= cx + 6; bx += 6) { if (!inHollow(bx - 2, by) || !inHollow(bx + 2, by)) continue; const t = by < 24 ? 1 : 2; img.px(bx, by, idx(CP, t - 2)); img.px(bx + 1, by - 1, idx(CP, t + 1)); img.px(bx - 1, by + 1, idx(CP, t - 1)); }
   // gilt nails along the hood's front edge (dull, every other step) and a carved gilt crest at the apex
   for (let k = 0; k <= 22; k += 2) { const a = Math.PI + (k / 22) * Math.PI, X = Math.round(cx + Math.cos(a) * (r - 2) - 0.5), Y = Math.round(ay + Math.sin(a) * (r - 2)); img.px(X, Y, GILT[Math.cos(a) > 0.2 ? 2 : 1]); }
   for (const x of [Math.round(cx - r + 1), Math.round(cx + r - 2)]) for (let y = ay + 2; y < 30; y += 4) img.px(x, y, GILT[x > cx ? 2 : 1]);
   giltBall(img, cx, 1.4, 1.6); img.px(cx - 1, 3, GILT[1]); img.px(cx, 3, GILT[2]);
   // the padded arms: a rolled leather arm on each side at elbow height, curling over at the front
-  for (const d of [-1, 1]) { const x0 = d < 0 ? Math.round(cx - r - 2) : Math.round(cx + r - 6); for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) { const X = x0 + i; if (j === 0 && (i === 0 || i === 7)) continue; img.px(X, 32 + j, idx(CP, 2 + (j === 0 ? 2 : j === 1 ? 1 : j === 4 ? -1 : 0) + (d > 0 && i > 5 ? 1 : 0) - (d < 0 && i < 2 ? 1 : 0))); }
-    const sx = d < 0 ? x0 + 6 : x0 + 1; img.px(sx, 34, CP[0]); img.px(sx + d, 34, CP[1]); img.px(sx, 35, CP[1]); }
+  for (const d of [-1, 1]) { const x0 = d < 0 ? Math.round(cx - r - 2) : Math.round(cx + r - 6); for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) { const X = x0 + i; if (j === 0 && (i === 0 || i === 7)) continue; img.px(X, 37 + j, idx(CP, 2 + (j === 0 ? 2 : j === 1 ? 1 : j === 4 ? -1 : 0) + (d > 0 && i > 5 ? 1 : 0) - (d < 0 && i < 2 ? 1 : 0))); }
+    const sx = d < 0 ? x0 + 6 : x0 + 1; img.px(sx, 39, CP[0]); img.px(sx + d, 39, CP[1]); img.px(sx, 40, CP[1]); }
   // the seat squab, its front edge lit; a split in the leather on the west wing showing the horsehair
-  for (let x = cx - 9; x < cx + 9; x++) for (let j = 0; j < 4; j++) img.px(x, 40 + j, idx(CP, 2 + (j === 0 ? 2 : j === 1 ? 1 : j === 3 ? -1 : 0) + (x > cx + 5 ? 1 : 0)));
+  for (let x = cx - 10; x < cx + 10; x++) for (let j = 0; j < 3; j++) img.px(x, 48 + j, idx(CP, 2 + (j === 0 ? 2 : j === 2 ? -1 : 0) + (x > cx + 5 ? 1 : 0)));
   for (let j = 0; j < 5; j++) { img.px(5, 22 + j, RB[2 + (j & 1)]); img.px(6, 23 + j, RB[1]); }
   // the oak base: a moulded rail, a coal drawer with two brass pulls, bun feet
-  block(img, 3, 45, 30, 3, WD, 3, { chips: false });
-  block(img, 4, 48, 28, 14, WD, 2, { chips: false, damp: 2 });
-  for (let y = 50; y < 59; y++) { img.px(7, y, WD[1]); img.px(28, y, WD[3]); } for (let x = 7; x <= 28; x++) { img.px(x, 50, WD[1]); img.px(x, 59, WD[3]); }
-  for (const px of [12, 23]) { img.px(px - 1, 54, BZ[4]); img.px(px, 54, BZ[5]); img.px(px + 1, 54, BZ[4]); img.px(px - 1, 55, BZ[3]); img.px(px + 1, 55, BZ[3]); img.px(px, 56, BZ[3]); }
-  for (const x of [5, 27]) for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(x + i, 62 + j, idx(WD, 2 + (i === 3 ? 1 : i === 0 ? -1 : 0) + (j === 0 ? 1 : 0) - (j === 2 ? 1 : 0)));
+  block(img, 3, 51, 30, 2, WD, 3, { chips: false });
+  block(img, 4, 53, 28, 10, WD, 2, { chips: false, damp: 1 });
+  for (let y = 54; y < 61; y++) { img.px(7, y, WD[1]); img.px(28, y, WD[3]); } for (let x = 7; x <= 28; x++) { img.px(x, 54, WD[1]); img.px(x, 61, WD[3]); }
+  for (const px of [12, 23]) { img.px(px - 1, 57, BZ[4]); img.px(px, 57, BZ[5]); img.px(px + 1, 57, BZ[4]); img.px(px - 1, 58, BZ[3]); img.px(px + 1, 58, BZ[3]); }
+  for (const x of [5, 27]) for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(x + i, 63 + j, idx(WD, 2 + (i === 3 ? 1 : i === 0 ? -1 : 0) + (j === 0 ? 1 : 0) - (j === 2 ? 1 : 0)));
 });
 
 // ---------------------------------------------------------------- 27 a plum-lacquer longcase clock, stopped
@@ -173,16 +173,16 @@ const daybed = () => mk(68, 32, (img) => {
   for (const [x, d] of [[x0 + 1, -1], [34, 1], [x1 - 1, 1]]) cabriole(img, x, 26, yb - 26, d, GILT, 2, { w: 3 }); for (const x of [x0, x0 + 1, 34, 35, x1 - 1, x1]) img.px(x, yb, GILT[0]);
   for (let x = x0 - 1; x <= x1 + 1; x++) for (let j = 0; j < 3; j++) img.px(x, 23 + j, GILT[cl(2 + (j === 0 ? 1 : 0) - (j === 2 ? 1 : 0) + ((x + j) % 5 === 0 && j === 1 ? -1 : 0), 0, 3)]); shell(img, 34, 27, 2);
   // the long squab, the high scrolled head end and the low foot end, all in plum velvet on gilt frames
-  velvet(img, x0, 16, x1 - x0, 7, { b: 2, sp: 7, seed: 9, wear: 0.25 });
+  velvet(img, x0, 15, x1 - x0, 8, { b: 2, sp: 7, seed: 9, wear: 0.25 });
   for (let y = 3; y < 23; y++) { const t = (y - 3) / 19, out = Math.round(Math.sin(t * Math.PI * 0.9) * -2 + (t < 0.2 ? (0.2 - t) * 18 : 0)); for (let x = x0 - 4 + out; x < x0 + 3; x++) img.px(x, y, idx(CP, 2 + (y < 6 ? 1 : 0) + (x === x0 + 2 ? 1 : 0) - (x === x0 - 4 + out ? 1 : 0))); }
   giltStroke(img, [[x0 + 3, 22], [x0 + 3, 12], [x0 + 1, 5], [x0 - 3, 3]], 2); volute(img, x0 - 3, 6, 3, -Math.PI / 2, 0.85, -1, GILT, 2, 2);
   for (let y = 10; y < 23; y++) { const t = (y - 10) / 12, out = Math.round(t < 0.25 ? (0.25 - t) * 10 : 0); for (let x = x1 - 2; x < x1 + 4 - out + 0; x++) img.px(x, y, idx(CP, 2 + (y < 12 ? 1 : 0) + (x >= x1 + 3 - out ? 1 : 0))); }
   giltStroke(img, [[x1 - 3, 22], [x1 - 3, 14], [x1, 10], [x1 + 3, 11]], 2); volute(img, x1 + 3, 13, 2.2, -Math.PI / 2, 0.85, 1, GILT, 3, 1);
   // the bolster's round end at the head, lit on its upper right, a soft pleat ring and a sunk button (no gilt)
   for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const d = Math.hypot(i + 0.5, j + 0.5); if (d > 4.4) continue; const s2 = ((i + 0.5) * 0.6 - (j + 0.5) * 0.8) / Math.max(1, d), ring = d > 2.2 && d < 3.1;
-    img.px(x0 + 7 + i, 12 + j, d < 1.1 ? CP[1] : idx(CP, 2 + (s2 > 0.35 ? 1 : s2 < -0.4 ? -1 : 0) + (d > 3.6 && s2 > 0.3 ? 1 : 0) - (ring && s2 < 0.2 ? 1 : 0))); }
+    img.px(x0 + 7 + i, 11 + j, d < 1.1 ? CP[1] : idx(CP, 2 + (s2 > 0.35 ? 1 : s2 < -0.4 ? -1 : 0) + (d > 3.6 && s2 > 0.3 ? 1 : 0) - (ring && s2 < 0.2 ? 1 : 0))); }
   // a grey throw cast over the foot end, folding over the rail and falling in three folds, fringed
-  for (let x = 40; x <= x1 + 1; x++) { const t = (x - 40) / (x1 + 1 - 40), lift = Math.round(Math.sin(t * Math.PI) * 1.5), drop = 22 + Math.round((t > 0.4 ? (t - 0.4) * 9 : 0) + Math.sin(x * 0.9) * 0.8); for (let y = 15 - lift; y <= drop; y++) { const f = Math.sin((x - 40) * 0.8 + y * 0.05); img.px(x, y, idx(ST, 4 + (y < 17 - lift ? 1 : 0) + (f > 0.55 ? 1 : f < -0.55 ? -1 : 0) + (x === x1 + 1 ? 1 : 0))); } if (x % 2 === 0) { img.px(x, drop + 1, GILT[1]); } }
+  for (let x = 40; x <= x1 + 1; x++) { const t = (x - 40) / (x1 + 1 - 40), lift = Math.round(Math.sin(t * Math.PI) * 1.5), drop = 22 + Math.round((t > 0.4 ? (t - 0.4) * 9 : 0) + Math.sin(x * 0.9) * 0.8); for (let y = 14 - lift; y <= drop; y++) { const f = Math.sin((x - 40) * 0.8 + y * 0.05); img.px(x, y, idx(ST, 4 + (y < 16 - lift ? 1 : 0) + (f > 0.55 ? 1 : f < -0.55 ? -1 : 0) + (x === x1 + 1 ? 1 : 0))); } if (x % 2 === 0) { img.px(x, drop + 1, GILT[1]); } }
 });
 
 // ---------------------------------------------------------------- 32 an empty bird cage on a turned stand

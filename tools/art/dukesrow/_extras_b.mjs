@@ -1,5 +1,5 @@
 // Dukes' Row extras B, trims (6): the opening is measured after the outline (doors 42 x 72 inside the jambs, frames only, never a leaf).
-//   ex_door_pediment   floor  ~68x108  a honey stucco doorway: eared architrave round a clear 42 x 72 opening, a frieze with a keystone, a cornice
+//   ex_door_pediment   floor  ~68x108  a honey stucco doorway: eared architrave round a dark 42 x 72 opening, a frieze with a keystone, a cornice
 //                                       with a gilt fillet, a broken pediment whose two rakes stop short of a vase on a block
 //   ex_gilt_string     wall   96x12    a stucco string course: lit fillet, a gilt bead-and-reel between fillets, the drip and its shadow
 //   ex_balustrade_end  floor  ~48x60   the end of a terrace balustrade (rail at 36): three turned balusters, the end pier, a covered vase on it
@@ -12,7 +12,8 @@ import { D, STONE, GILT_TOP, SETTLE_PEEL, Img, Shape, render, H, idx, lerp, cylT
 
 // ---- the doorway with a broken pediment
 const door = (img) => { const F = 121, ox = 13, ow = 42, oh = 72, jw = 8, oy = F - oh, R = LS, b = 4;
-  // the opening (42 x 72) is left clear: the room's own doorway shows through it and the door from door.mjs hangs in it
+  // the opening (42 x 72 clear, the head at 80): dark within, a dim west reveal catching the moon, the head's shadow; no leaf
+  for (let j = 0; j < oh; j++) for (let i = 0; i < ow; i++) img.px(ox + i, oy + j, j < 3 ? DP[0] : i < 2 ? R[2] : i < 4 ? R[1] : i >= ow - 2 ? DP[0] : DP[1]);
   // the jambs: an architrave of a fascia, a sunk line and a lit outer fillet; ears (crossettes) at the head
   for (const [x0, east] of [[ox - jw, false], [ox + ow, true]]) for (let j = oy - 8; j < F; j++) for (let i = 0; i < jw; i++) { const o = east ? i : jw - 1 - i; let t = b;
     if (o === 0) t = east ? b - 1 : b + 1; else if (o === 3) t = b - 2; else if (o === jw - 1) t = east ? b + 2 : b - 1; else if (o > 3) t = b + (east ? 1 : 0);

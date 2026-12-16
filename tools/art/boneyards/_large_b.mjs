@@ -49,7 +49,7 @@ function billet(img, x, y, w, h, kind, seed) { const cxp = x + w / 2;
 // a long log side-on: bark (wood / bark) in plates, a cut end showing sapwood at the right
 function longLog(img, x, y, w, h, seed) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = (j + 0.5) / h; let t = 2 + (v < 0.3 ? 1 : v > 0.75 ? -1 : 0); if (H((x + i) >> 2, j, seed) > 0.8) t -= 1; if (((i + (j * 3)) % 11) === 0 && j > 0 && j < h - 1) t -= 1; img.px(x + i, y + j, idx(BK, t + 1)); } for (let j = 0; j < h; j++) { img.px(x + w - 1, y + j, WD[j === 0 ? 4 : 3]); img.px(x + w - 2, y + j, WD[2]); img.px(x, y + j, BK[1]); } }
 // a faggot of brushwood bound with two withies, lying: w x h
-function faggot(img, x, y, w, h, seed) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i < 2 || i > w - 3) && (j === 0 || j === h - 1)) continue; const tw = H(Math.floor((i + j * 7) / 5), j, seed); let c = j % 2 === 0 ? WD[tw > 0.5 ? 3 : 2] : BK[tw > 0.6 ? 3 : 2]; if (j === 0) c = WD[tw > 0.4 ? 4 : 3]; if (i < 2 || i > w - 3) c = tw > 0.5 ? WD[3] : BK[2]; img.px(x + i, y + j, c); }
+function faggot(img, x, y, w, h, seed) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i < 2 || i > w - 3) && (j === 0 || j === h - 1)) continue; const tw = H(Math.floor((i + j * 7) / 5), j, seed); let c = j % 2 === 0 ? GB[tw > 0.5 ? 1 : 0] : BK[tw > 0.6 ? 3 : 2]; if (j === 0) c = GB[tw > 0.4 ? 2 : 1]; if (i < 2 || i > w - 3) c = tw > 0.5 ? WD[3] : BK[2]; img.px(x + i, y + j, c); }
   for (const bx0 of [Math.round(w * 0.28), Math.round(w * 0.7)]) for (let j = -1; j <= h; j++) { img.px(x + bx0, y + j, j === -1 ? CRM[1] : CRM[0]); img.px(x + bx0 + 1, y + j, j === -1 ? CRM[2] : CRM[1]); } }
 // an urn of ashes: a turned profile (pts as [y, halfWidth]) on the foot line yb, R/b its ramp, a lid knob
 function urn(img, cx, yb, pts, R, b) { const hgt = pts[pts.length - 1][0]; shape(img, (s) => s.turn(cx, pts.map(([y, w]) => [yb - hgt + y, w]), 1), { 1: cy(R, b, { hi: 1 }) }); }
@@ -60,15 +60,18 @@ const pyre = () => mk(212, 94, (img) => {
   // the crib: five courses, long logs side-on and split billets end-on in turn
   for (let c = 0; c < 5; c++) { const y = 77 - c * 7;
     if (c % 2 === 0) { longLog(img, 18, y, 106, 7, c); for (let x = 18; x < 124; x++) img.px(x, y + 6, BK[1]); if (c === 2) { longLog(img, 14, y, 30, 7, 9); } }
-    else { for (let x = 16; x < 125; x++) for (let j = 0; j < 7; j++) img.px(x, y + j, j < 2 ? BK[0] : DP[1]); let x = 16; for (let k = 0; x < 122; k++) { const w = 7 + Math.floor(H(k, c, 3) * 5), hh = 6 + (H(k, c, 8) > 0.5 ? 1 : 0); billet(img, x, y + 7 - hh, Math.min(w, 125 - x), hh, Math.floor(H(k, c, 6) * 4), k * 5 + c); x += w + (H(k, c, 9) > 0.6 ? 2 : 1); } } }
-  // straw tucked in the gaps, a body board on top
-  for (const [x, y] of [[30, 63], [58, 63], [88, 49], [112, 63], [47, 49], [74, 70]]) { for (let i = 0; i < 4; i++) img.px(x + i, y - (i === 1 ? 1 : 0), CRM[i === 2 ? 2 : 1]); img.px(x + 1, y + 1, CRM[0]); }
+    else { for (let x = 16; x < 125; x++) for (let j = 0; j < 7; j++) img.px(x, y + j, j < 2 ? BK[0] : DP[1]);
+      // a course of split sticks laid across, side-on: two layers of grey-brown seasoned wood, their ends staggered, cold
+      for (const [ly, lh] of [[y + 1, 3], [y + 4, 3]]) { let x = 16 + Math.floor(H(c, ly, 3) * 6); for (let k = 0; x < 123; k++) { const len = 12 + Math.floor(H(k, ly, c) * 16), e = Math.min(x + len, 124);
+        for (let i = x; i < e; i++) for (let j = 0; j < lh; j++) { let t = j === 0 ? 2 : j === lh - 1 ? 0 : 1; if (i === e - 1) t += 1; if (H(i >> 2, j + ly, 7) > 0.88 && j === 1) t -= 1; img.px(i, ly + j, t < 0 ? BK[2] : GB[t]); }
+        x = e + 1 + (H(k, ly, 9) > 0.6 ? 1 : 0); } } }
+  // the body board on top
   beam(img, 22, 37, 98, 5, WD, 2, { seed: 6 }); for (let x = 24; x < 118; x += 30) rc(img, x, 38, 2, 2, I[3]);
   // a winding sheet folded ready on the board (bone-pale linen, three folds)
   for (let j = 0; j < 4; j++) for (let i = 0; i < 22; i++) { if ((i === 0 || i === 21) && j === 0) continue; img.px(84 + i, 33 + j, BN[j === 0 ? 2 : j === 3 ? 0 : (i % 7 === 0 ? 0 : 1)]); } hl(img, 85, 35, 20, BN[0]);
   // faggots of brushwood: two lying at the foot, one leant against the left end
   faggot(img, 2, 78, 26, 6, 3); faggot(img, 6, 72, 22, 6, 7);
-  for (let k = 0; k < 24; k++) { const X = 125 + Math.round(k * 0.25), Y = 82 - k; for (let i = 0; i < 6; i++) img.px(X + i, Y, i === 5 ? WD[3] : (i + k) % 3 === 0 ? BK[2] : WD[2]); } for (const k of [6, 17]) hl(img, 125 + Math.round(k * 0.25), 82 - k, 6, CRM[1]);
+  for (let k = 0; k < 24; k++) { const X = 125 + Math.round(k * 0.25), Y = 82 - k; for (let i = 0; i < 6; i++) img.px(X + i, Y, i === 5 ? GB[2] : (i + k) % 3 === 0 ? BK[2] : GB[1]); } for (const k of [6, 17]) hl(img, 125 + Math.round(k * 0.25), 82 - k, 6, CRM[1]);
   // pale ash: on the hearth's foot and banked at its ends
   for (let x = 0; x < 140; x++) { const hgt = Math.round(3 + 2 * Math.sin(x * 0.17 + 1) + (x < 14 ? (14 - x) * 0.25 : 0)); if (x > 8 && x < 132) { if (H(x >> 2, 1, 7) > 0.55) img.px(x, 84, AS[3]); continue; } for (let j = 0; j < hgt; j++) img.px(x, yb - j, AS[j === hgt - 1 ? 3 : 2 - (j === 0 ? 1 : 0)]); }
   for (let x = 8; x < 132; x++) if (H(x >> 3, 2, 3) > 0.5) { img.px(x, 92, AS[2]); img.px(x, 91, AS[3]); }
@@ -83,7 +86,7 @@ const pyre = () => mk(212, 94, (img) => {
   post(img, 196, 79, 3, 14, WD, 2, { seed: 3 });
   urn(img, 154, 62, [[0, 1], [1, 2], [2, 3], [3, 4.5], [4, 3.5], [5, 5], [8, 6.5], [11, 6], [13, 4], [14, 4.5], [15, 4.5]], HL, 4);
   urn(img, 169, 62, [[0, 1.5], [1, 2.5], [2, 4], [4, 4], [4, 3.5], [16, 3.5], [16, 4.5], [18, 4.5]], I, 3);
-  urn(img, 183, 62, [[0, 1], [1, 2.5], [2, 3.5], [3, 2.5], [5, 4.5], [8, 5], [10, 3.5], [11, 4], [12, 4]], FS, 4);
+  urn(img, 183, 62, [[0, 1], [1, 2.5], [2, 3.5], [3, 2.5], [5, 4.5], [8, 5], [10, 3.5], [11, 4], [12, 4]], DT, 3);
   for (const [x, y] of [[153, 51], [168, 50]]) { hl(img, x - 1, y, 3, BN[1]); } letters(img, 166, 52, 6, [5, 4, 5], I, 3, { seed: 2, lh: 2 });
   wheel(img, 168, 81, 12, { n: 10, R: WD, b: 3, nave: 3, fel: 3 });
   return []; });
@@ -108,13 +111,13 @@ const watchPost = () => mk(84, 152, (img) => {
   rc(img, 31, 32, 3, 5, I[3]); rc(img, 31, 56, 3, 4, I[3]); rivet(img, 31, 33); rivet(img, 31, 57);
   for (const y of [31, 35]) { img.px(66, y, I[4]); img.px(66, y + 1, I[3]); img.px(65, y + 2, I[2]); img.px(67, y + 2, I[3]); }
   const fl = watchLantern(img, 66, 36);
-  // the lantern pole with its hook, leant against the plinth, to lift the lantern down
-  pole(img, 52, 150, 44, 66, WD, 3, 2); for (const [x, y] of [[44, 64], [45, 62], [46, 61], [47, 61], [48, 62]]) img.px(x, y, I[3]); img.px(48, 63, I[2]); rc(img, 43, 66, 3, 2, I[2]);
+  // the lantern pole with its hook, its foot on the turf and its head leant against the post, to lift the lantern down
+  pole(img, 52, 150, 34, 68, WD, 3, 2); for (const [x, y] of [[34, 66], [35, 64], [36, 63], [37, 63], [38, 64]]) img.px(x, y, I[3]); img.px(38, 65, I[2]); rc(img, 33, 68, 3, 2, I[2]); img.px(33, 70, WD[1]);
   turf(img, 0, yb, 84, { seed: 21 });
   return [fl]; });
 
 export const ITEMS = [
-  lg('lg_bier_herse', 'A bier of oak (bed 32, its side rails run out past both ends as carrying grips) with a coffin under a black pall laid over a herse of iron uprights and a ridge rail: the pall sags between the finialled uprights, falls in folds to a bone-pale border with an oxblood running stitch and a fringe, a long pale cross on its side; a wreath of yew on the ridge', 'floor', bierHerse),
-  lg('lg_pyre_stack', 'The Ashwardens\' pyre, cold: a crib of five courses (long logs side-on, split billets end-on) on a hearth of heat-cracked fired-clay slabs, straw in the gaps, a body board on top; faggots of brushwood bound with withies, bone-pale ash banked at its ends, an ash rake leant on it; an urn cart with three urns of ashes (earthenware, lead, fired clay)', 'floor', pyre),
-  lg('lg_watch_post', 'The Watch\'s lantern post: an oak post with a lead cap on a knapped-flint plinth, an iron crook with a scrolled strut from which the Watch lantern hangs on two links (lowest edge 92, flame 100), the row board nailed on, the hand-bell on a hook, a hook pole leant on the plinth to lift the lantern down (flames)', 'floor', watchPost),
+  lg('lg_bier_herse', 'A bier of oak (bed 32, its side rails run out past both ends as carrying grips) with a coffin under a black pall (its ridge 50 over the floor) laid over a herse of iron uprights and a ridge rail: the pall sags between the dark iron finials, falls in folds to a bone-pale border with a madder running stitch and a fringe, a long pale cross on its side; a wreath of yew on the ridge', 'floor', bierHerse),
+  lg('lg_pyre_stack', 'The Ashwardens\' pyre, cold: a crib of five courses (long logs, and grey-brown split sticks laid across) on a hearth of heat-cracked fired-clay slabs, a body board on top; grey faggots of brushwood bound with withies, bone-pale ash banked at its ends, an ash rake leant on it; an urn cart with three urns of ashes (earthenware, lead, unglazed clay)', 'floor', pyre),
+  lg('lg_watch_post', 'The Watch\'s lantern post: an oak post with a lead cap on a knapped-flint plinth, an iron crook with a scrolled strut from which the Watch lantern hangs on two links (lowest edge 92, flame 100), the row board nailed on, the hand-bell on a hook, a hook pole leant against the post to lift the lantern down (flames)', 'floor', watchPost),
 ];

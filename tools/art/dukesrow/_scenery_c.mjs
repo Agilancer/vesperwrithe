@@ -73,10 +73,10 @@ const sedanPoles = () => mk(24, 108, (img) => {
   // the rack: two oak posts on a socketed sill, a notched rail across at 52, ball caps
   for (const x of [2, 19]) { limb(img, x + 1.5, 50, x + 1.5, yb, 3, 3, WD, 2); giltBall(img, x + 2, 48, 1.8, { max: 2 }); }
   block(img, 1, yb - 6, 22, 7, WD, 2, { chips: false }); for (const x of [7, 13]) for (let i = 0; i < 4; i++) img.px(x + i, yb - 6, WD[0]);
-  // the poles: black lacquer, lit along their east side, gilt ferrules at the head, a gilt band where the shoulder strap rides
-  for (const [x, top] of [[8, 3], [14, 7]]) { for (let y = top + 3; y <= yb - 6; y++) for (let i = 0; i < 3; i++) img.px(x + i, y, BK[[1, 2, 4][i] + (y > yb - 10 ? -1 : 0)]);
-    for (let y = top; y < top + 4; y++) for (let i = 0; i < 3; i++) img.px(x + i, y, GILT[cl([1, 2, 3][i] + (y === top ? 0 : 0) - (y === top + 3 ? 1 : 0), 0, 3)]); img.px(x + 1, top - 1, GILT[2]);
-    for (let i = 0; i < 3; i++) { img.px(x + i, top + 26, GILT[[1, 2, 2][i]]); img.px(x + i, top + 27, GILT[[0, 1, 1][i]]); }
+  // the poles: plain ash, lit along their east side, a blunt brass ferrule capping each head (flat-topped, dull), a brass band where the strap rides
+  for (const [x, top] of [[8, 3], [14, 7]]) { for (let y = top + 3; y <= yb - 6; y++) for (let i = 0; i < 3; i++) img.px(x + i, y, WD[[2, 3, 4][i] + (y > yb - 10 ? -1 : 0)]);
+    for (let y = top; y < top + 4; y++) for (let i = 0; i < 3; i++) img.px(x + i, y, BZ[cl([3, 4, 5][i] + (y === top ? 0 : 0) - (y === top + 2 ? 2 : 0), 0, 6)]); for (let i = 0; i < 3; i++) img.px(x + i, top - 1, BZ[[3, 4, 4][i]]);
+    for (let i = 0; i < 3; i++) { img.px(x + i, top + 26, BZ[[3, 4, 5][i]]); img.px(x + i, top + 27, BZ[[2, 3, 3][i]]); }
     // the leather loop on its iron staple
     img.px(x + 3, top + 31, IR[3]); for (const [dx, dy] of [[3, 32], [4, 33], [4, 34], [4, 35], [3, 36], [2, 36], [4, 36]]) img.px(x + dx, top + dy, dx >= 4 ? WD[2] : WD[1]); }
   // the rail over the poles with its notches

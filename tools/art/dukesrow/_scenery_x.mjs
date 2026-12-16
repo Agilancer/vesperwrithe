@@ -12,7 +12,7 @@ const IC = E.ice;
 const cartelClock = () => mk(30, 50, (img) => { const cx = 15, dy = 18, r = 7;
   // the case behind the dial: a violin-shaped body of gilt bronze, narrowing to a waist over the pendulum glass, then to the drop
   const prof = [[7, 3], [9, 7], [11, 9.5], [14, 10.5], [20, 10.5], [24, 9], [27, 6], [29, 5], [32, 6], [36, 5.5], [39, 3.5], [41, 2]];
-  turned(img, cx, prof, G, 1, { tone: (x, y) => (H(x >> 1, y >> 1, 4) > 0.8 ? -1 : 0) });
+  turned(img, cx, prof, G, 1, { tone: (x, y, i, w) => ((i + 0.5) / w < 0.56 ? -1 : 0) + (H(x >> 1, y >> 1, 4) > 0.8 ? -1 : 0) });
   // the crest: a rocaille shell and an acorn finial
   for (let k = -3; k <= 3; k++) { const a = -Math.PI / 2 + k * 0.32, len = 5.5 - Math.abs(k) * 0.4; tube(img, [[cx + Math.cos(a), 8 + Math.sin(a)], [cx + Math.cos(a) * len, 8 + Math.sin(a) * len]], { R: G, b: k > 0 ? 2 : 1, w: 1 }); }
   turned(img, cx, [[0, 0.6], [1, 1.6], [2, 2], [3, 1.6], [4, 1]], G, 2); for (let x = cx - 2; x < cx + 2; x++) img.px(x, 2, BZ[x >= cx ? 4 : 2]);
@@ -22,7 +22,7 @@ const cartelClock = () => mk(30, 50, (img) => { const cx = 15, dy = 18, r = 7;
   acanthusL(img, [[cx + 9, 25], [cx + 12, 28], [cx + 13, 31]], 1.8, { lobes: 2 });
   // the dial: a gilt bezel, the enamel (lit upper right), hour marks, the hands at ten past ten
   ring(img, cx, dy, r - 0.6, r + 1.1, G, 2);
-  for (let y = dy - r; y <= dy + r; y++) for (let x = cx - r; x <= cx + r; x++) { const ddx = x + 0.5 - cx, ddy = y + 0.5 - dy, d = Math.hypot(ddx, ddy); if (d > r - 0.6) continue; const l = ddx * 0.6 - ddy * 0.8; img.px(x, y, CR[l > 2.5 ? 3 : l < -3.5 ? 1 : 2]); }
+  for (let y = dy - r; y <= dy + r; y++) for (let x = cx - r; x <= cx + r; x++) { const ddx = x + 0.5 - cx, ddy = y + 0.5 - dy, d = Math.hypot(ddx, ddy); if (d > r - 0.6) continue; const l = ddx * 0.6 - ddy * 0.8; img.px(x, y, CR[l > 3 ? 2 : l < -2.5 ? 0 : 1]); }
   for (let k = 0; k < 12; k++) { const a = k / 12 * 2 * Math.PI - Math.PI / 2, rr = r - 1.9, x = Math.round(cx - 0.5 + Math.cos(a) * rr), y = Math.round(dy - 0.5 + Math.sin(a) * rr); img.px(x, y, HL[k % 3 === 0 ? 1 : 3]); if (k % 3 === 0) img.px(x + (k === 3 ? -1 : k === 9 ? 1 : 0), y + (k === 0 ? 1 : k === 6 ? -1 : 0), HL[2]); }
   line1(img, [[cx - 0.5, dy - 0.5], [cx - 3.5, dy - 2]], () => HL[1]); line1(img, [[cx - 0.5, dy - 0.5], [cx + 3.6, dy - 3.4]], () => HL[1]); img.px(cx, dy, G[3]);
   // the pendulum glass: a small arched window with the bob behind it

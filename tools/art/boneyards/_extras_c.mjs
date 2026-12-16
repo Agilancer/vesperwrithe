@@ -54,7 +54,7 @@ const mausoleumColumn = (img) => {
   for (const [x, y, l] of [[8, 15, 7], [19, 15, 9], [17, 44, 6]]) limeRun(img, x, y, l, LM[0]);
   for (let x = 6; x < 22; x++) { const hh = 2 + Math.floor(H(x >> 1, 4, 3) * 3); for (let j = 0; j < hh; j++) cut(x, 103 - j); } };
 
-// ---- an oak lych-gate post, silvered: jowled at its head under the tie-beam (incised along its face), chamfered with stops, set on a freestone
+// ---- an oak lych-gate post: jowled at its head under the tie-beam (incised along its face), chamfered with stops, set on a freestone
 // padstone; the two curved arch braces spring from it into the beam, tenoned and pegged, the spandrels behind them open
 const lychPost = (img) => {
   const pad = 98, bY = 6, bH = 8, pL = 17, pR = 27;
@@ -65,40 +65,43 @@ const lychPost = (img) => {
     for (let y = bY; y < 50; y++) for (let x = 1; x < 43; x++) { if (side < 0 ? x >= pL : x < pR) continue; let d = 99, kk = 0; for (let k = 0; k < arc.length; k++) { const dd = Math.hypot(x + 0.5 - arc[k][0], y + 0.5 - arc[k][1]); if (dd < d) { d = dd; kk = k; } }
       const k0 = Math.max(0, kk - 1), k1 = Math.min(arc.length - 1, kk + 1), tx = arc[k1][0] - arc[k0][0], ty = arc[k1][1] - arc[k0][1], nx = -ty, ny = tx, sgn = Math.sign(nx * (crn[0] - arc[kk][0]) + ny * (crn[1] - arc[kk][1]));
       if (Math.sign(nx * (x + 0.5 - arc[kk][0]) + ny * (y + 0.5 - arc[kk][1])) !== sgn || d > 4.6) continue;
-      img.px(x, y, GB[d < 1.3 ? 1 : d > 3.6 ? (side < 0 ? 3 : 2) : 2]); } }
+      const grain = Math.abs(d - 2.4) < 0.5 && H(kk >> 3, side + 2, 5) > 0.45;
+      img.px(x, y, WD[d < 1.3 ? 2 : d > 3.6 ? (side < 0 ? 4 : 3) : grain ? 2 : 3]); } }
   // the post, jowled under the beam, its arrises chamfered between stops
-  post(img, pL, bY + bH, 10, pad - bY - bH, GB, 1, { seed: 7 });
-  for (let j = 0; j < 6; j++) { const g = j < 4 ? 1 : 6 - j - 1; hl(img, pL - g, bY + bH + j, 10 + 2 * g, GB[1]); img.px(pL - g, bY + bH + j, GB[0]); img.px(pR - 1 + g, bY + bH + j, GB[2]); }
-  for (let y = 26; y < 90; y++) { img.px(pL + 1, y, GB[0]); img.px(pR - 2, y, GB[2]); }
-  for (const y of [25, 90]) { img.px(pL + 1, y, GB[0]); img.px(pR - 2, y, GB[3]); }
+  post(img, pL, bY + bH, 10, pad - bY - bH, WD, 3, { seed: 7 });
+  for (let j = 0; j < 6; j++) { const g = j < 4 ? 1 : 6 - j - 1; hl(img, pL - g, bY + bH + j, 10 + 2 * g, WD[3]); img.px(pL - g, bY + bH + j, WD[2]); img.px(pR - 1 + g, bY + bH + j, WD[4]); }
+  for (let y = 26; y < 90; y++) { img.px(pL + 1, y, WD[2]); img.px(pR - 2, y, WD[4]); }
+  for (const y of [25, 90]) { img.px(pL + 1, y, WD[1]); img.px(pR - 2, y, WD[5]); }
   // the shoulders where the braces are tenoned into the post
-  for (let y = 22; y < 50; y++) { if (img.get(pL - 1, y) && img.a(pL - 1, y)) img.px(pL - 1, y, GB[0]); if (img.a(pR, y)) img.px(pR, y, GB[0]); }
+  for (let y = 22; y < 50; y++) { if (img.a(pL - 1, y)) img.px(pL - 1, y, WD[1]); if (img.a(pR, y)) img.px(pR, y, WD[1]); }
   // the tie-beam: top lit, an incised line of lettering along its face, pegged at the post
-  beam(img, 1, bY, 42, bH, GB, 1, { seed: 3, hi: 2 }); letters(img, 3, bY + 3, 38, [36], GB, 2, { lh: 3 });
-  for (const [x, y] of [[20, 16], [23, 16], [19, 46], [24, 46], [4, 11], [39, 11]]) rivet(img, x, y, GB, 1);
+  beam(img, 1, bY, 42, bH, WD, 3, { seed: 3, hi: 1 }); letters(img, 3, bY + 3, 38, [36], WD, 3, { lh: 3 });
+  for (const [x, y] of [[20, 16], [23, 16], [19, 46], [24, 46], [4, 11], [39, 11]]) rivet(img, x, y, WD, 2);
   // the padstone: a squared freestone block with a weathered top sloping off the post's foot; turf at its feet
-  ashlar(img, 11, pad, 22, 12, { b: 1, seed: 4 }); hl(img, 12, pad, 4, LM[3]); hl(img, 28, pad, 4, LM[3]);
+  ashlar(img, 11, pad, 22, 12, { b: 1, seed: 4 }); hl(img, 12, pad, 4, LM[2]); hl(img, 28, pad, 4, LM[2]);
   for (let x = 11; x < 33; x++) { const hh = 1 + Math.floor(H(x >> 1, 2, 4) * 3); shade(img, x, 110 - hh, 1, hh, -1); }
   tuft(img, 9, 109, 3, 3); tuft(img, 32, 109, 3, 6);
-  // weather: a grey split down the post and a few silvered checks along the beam
-  for (let j = 0; j < 9; j++) img.px(21 + (j > 5 ? 1 : 0), 60 + j, GB[0]);
-  for (const [x, l] of [[8, 4], [31, 5]]) hl(img, x, bY + 6, l, GB[0]); };
+  // weather: a shake down the post and a few checks along the beam, each with the grain
+  for (let j = 0; j < 9; j++) img.px(21 + (j > 5 ? 1 : 0), 60 + j, WD[1]);
+  for (const [x, l] of [[8, 4], [31, 5]]) hl(img, x, bY + 6, l, WD[1]); };
 
-// ---- a yew crutch: an old silvered-oak prop driven into the turf and packed with flints, an iron band below its fork, a padded saddle of folded
+// ---- a yew crutch: an old oak prop (a bough with its natural crotch) driven into the turf and packed with flints, an iron band below its fork, a padded saddle of folded
 // sacking lashed into the crotch; the yew limb comes down out of its dark foliage and lies in the saddle, drooping on into flat needle fronds.
 // Yew bark: fluted along the limb, purple-grey plates flaking off the red-brown under-bark
 const yewCrutch = (img) => {
   const cx = 26;
   const yc = (x) => x < 26 ? lerp(12, 19, x / 26) : lerp(19, 27, (x - 26) / 22), hw = (x) => x < 26 ? lerp(5.5, 4.2, x / 26) : lerp(4.2, 1.6, (x - 26) / 22);
-  // the prop with its fork
-  shape(img, (s) => { s.turn(cx, [[42, 2.6], [99, 3.2]], 1); s.curve([[24.5, 45], [21, 37], [17, 28]], 2, 3); s.curve([[27.5, 45], [31, 37], [35, 28]], 3, 3); },
-    { 1: cy(GB, 1), 2: cy(GB, 1), 3: cy(GB, 1) });
-  for (let j = 0; j < 9; j++) if (H(j, 1, 5) > 0.3) img.px(cx - 1, 58 + j * 4, GB[0]);
-  hl(img, cx - 3, 46, 7, I[3]); hl(img, cx - 3, 47, 7, I[1]); img.px(cx + 2, 46, I[4]); rust(img, cx - 1, 48, 4, { drift: 0 });
+  // the prop: a seasoned oak bough with a natural crotch (the stem runs on up, a side limb leaves it at an angle), grain along each member
+  shape(img, (s) => { s.turn(cx, [[42, 2.6], [99, 3.2]], 1); s.curve([[25, 46], [23.5, 37], [21, 26]], 2, 4); s.curve([[27.5, 46], [31, 39], [35, 30]], 3, 3); },
+    { 1: cy(WD, 3), 2: cy(WD, 3), 3: cy(WD, 3) });
+  for (const [x, y0, l] of [[cx - 1, 52, 7], [cx - 1, 68, 5], [cx + 1, 60, 6], [cx - 1, 82, 6], [cx + 1, 88, 5]]) for (let j = 0; j < l; j++) img.px(x, y0 + j, WD[2]);
+  for (let k = 0; k < 7; k++) { img.px(Math.round(24 - k * 0.45), 42 - k * 2, WD[2]); if (k > 1) img.px(Math.round(29.5 + k * 0.8), 43 - k * 1.8 | 0, WD[2]); }
+  rc(img, cx + 3, 66, 2, 2, WD[3]); img.px(cx + 4, 66, WD[4]); img.px(cx + 3, 68, WD[1]);
+  hl(img, cx - 3, 47, 7, I[3]); hl(img, cx - 3, 48, 7, I[1]); img.px(cx + 2, 47, I[4]); rust(img, cx - 1, 49, 4, { drift: 0 });
   // the saddle: folded sacking in the crotch, a fold line, lashed with cord round both arms
   shape(img, (s) => s.poly([[17, 23], [36, 24], [33, 31], [27, 33], [21, 31]], 1), { 1: { R: RB, b: 2, mode: 'box', hi: 1 } });
   for (let x = 21; x < 33; x++) on(img, x, 27 + (x > 27 ? 1 : 0), RB[1]);
-  for (const [x0, y0, x1, y1] of [[19, 29, 27, 33], [33, 29, 26, 33], [20, 26, 20, 31], [32, 26, 32, 31]]) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) img.px(Math.round(lerp(x0, x1, k / n)), Math.round(lerp(y0, y1, k / n)), GB[(k >> 1) % 2 ? 3 : 2]); }
+  for (const [x0, y0, x1, y1] of [[19, 29, 27, 33], [33, 29, 26, 33], [20, 26, 20, 31], [32, 26, 32, 31]]) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) img.px(Math.round(lerp(x0, x1, k / n)), Math.round(lerp(y0, y1, k / n)), RB[(k >> 1) % 2 ? 3 : 2]); }
   // the limb
   shape(img, (s) => { const top = [], bot = []; for (let x = 3; x <= 48; x++) { top.push([x, yc(x) - hw(x)]); bot.unshift([x, yc(x) + hw(x)]); } s.poly([...top, ...bot], 1); },
     { 1: { R: WD, b: 1, mode: 'cylH' } });
@@ -144,7 +147,7 @@ const obelisk = (img) => {
 export const ITEMS = [
   ex('ex_flint_pier', 'A gate pier of knapped flint (120): freestone quoins long-and-short up both corners, a mid band, a moulded cornice block and a weathered pyramid cap, a chamfered plinth on footing blocks, the gate\'s two iron pintles leaded into its side', 'floor', 32, 120, flintPier),
   ex('ex_mausoleum_column', 'A mausoleum column, Egyptian revival in freestone (120): square plinth, disc base, a shaft of bound papyrus stems with sheath leaves at its foot, five bindings, an open papyrus bell capital with lotus petals, a square abacus', 'floor', 28, 120, mausoleumColumn),
-  ex('ex_lych_post', 'An oak lych-gate post, silvered (110): jowled under an incised tie-beam, chamfered between stops, two curved arch braces tenoned and pegged into it, on a freestone padstone', 'floor', 44, 110, lychPost),
-  ex('ex_yew_crutch', 'A yew crutch (100): a silvered-oak prop packed with flints, an iron band under its fork, a sacking saddle lashed in the crotch holding up a drooping red-brown yew limb that ends in flat needle sprays', 'floor', 56, 100, yewCrutch),
+  ex('ex_lych_post', 'An oak lych-gate post (110), its grain running along each timber: jowled under an incised tie-beam, chamfered between stops, two curved arch braces tenoned and pegged into it, on a freestone padstone', 'floor', 44, 110, lychPost),
+  ex('ex_yew_crutch', 'A yew crutch (100): an oak prop cut with its natural crotch, packed with flints, an iron band under the crotch, a sacking saddle lashed in the crotch holding up a drooping red-brown yew limb that ends in flat needle sprays', 'floor', 56, 100, yewCrutch),
   ex('ex_obelisk_shaft', 'An obelisk of polished granite (130): two freestone steps and a plinth, a granite die with an incised panel under a cavetto cornice, a tapering shaft with a hard gleam on its right arris, a pyramidion, a laurel wreath cut frosted into the polish', 'floor', 30, 130, obelisk),
 ];

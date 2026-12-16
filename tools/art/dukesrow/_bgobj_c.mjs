@@ -31,7 +31,7 @@ export const horseshoeStair = () => mk(420, 190, (T) => { const cx = 210, yb = 1
     const ext = xf - dir * 10, lo = Math.min(ext, xl), hi = Math.max(ext, xl);
     const ds = xs.map((v) => (v - xf) * -dir);
     for (let x = lo; x < hi; x++) { const dist = (x - xf) * -dir; let k = 0; while (k < n - 1 && dist >= ds[k + 1]) k++; const top = yb - (k + 1) * rise, edge = dist === ds[k] || (k === 0 && dist === -10);
-      for (let y = top; y < yb; y++) { const d = y - top, crs = Math.floor((yb - y) / rise); let t = 2.5 + (d === 0 ? 1.3 : d === 1 ? 0.4 : 0); if (d > 1 && (yb - y) % rise === 0) t = 1.2; if (d > 1 && ((x + crs * 9 + 999) % 17) === 0) t = 1.2; if (d === 0 && edge) t = 3.4; if (d > 1 && edge) t = dir < 0 ? 1.6 : 3; T.px(x, y, at(DR, t)); } }
+      for (let y = top; y < yb; y++) { const d = y - top, crs = Math.floor((yb - y) / rise); let t = 2.5 + (d === 0 ? 1.3 : d === 1 ? 0.4 : 0); if (d > 1 && (yb - y) % rise === 0) t = 1.8; if (d > 1 && ((x + crs * 9 + 999) % 17) === 0) t = 1.8; if (d === 0 && edge) t = 3.4; if (d > 1 && edge) t = dir < 0 ? 1.6 : 3; T.px(x, y, at(DR, t)); } }
     const steps = []; for (let k = 0; k < n; k++) steps.push([Math.round((xs[k] + xs[k + 1]) / 2), yb - (k + 1) * rise]); rakeBalustrade(T, steps, { h: 24, b: 2.4 });
     const nx = xf - dir * 4; for (let y = yb - 26; y < yb; y++) for (let x = nx - 6; x < nx + 6; x++) T.px(x, y, at(DR, 2.6 + (x === nx + 5 ? 0.9 : x === nx - 6 ? -0.9 : 0) + (y === yb - 26 ? 1.1 : y === yb - 23 ? -1 : 0))); K.urn(T, nx, yb - 26, 16, { b: 2.6 }); }
   K.moss(T, cx - lw, yb - 18, cx + lw, yb, 0.1, 6); K.moss(T, 8, yT + 4, 412, yT + 10, 0.05, 7);
@@ -44,12 +44,15 @@ export const limeAllee = () => mk(420, 250, (T) => { const yb = 249, g = yb - 4,
   // down the vista, far off and dim: two clipped cones and the urn on its pedestal at the walk's end
   { const M = new K.Mask(T.w, T.h); for (const cx of [110, 310]) K.shapes.cone(M, cx, g - 10, 16, 40); K.clipped(T, M, 90, g - 54, 330, g, { R: YEW, b: 0.9, seed: sd + 4 }); }
   { const cx = 210, pt = g - 30; for (let y = pt; y < g - 10; y++) for (let x = cx - 6; x < cx + 6; x++) T.px(x, y, at(DR, 1.6 + (x === cx + 5 ? 0.8 : x === cx - 6 ? -0.6 : 0) + (y === pt ? 1 : y === pt + 2 ? -0.8 : 0))); K.urn(T, cx, pt, 14, { b: 1.6 }); }
+  for (const bx of [110, 310]) { const sy = g - 18; for (let y = sy; y < sy + 4; y++) for (let x = bx - 22; x < bx + 22; x++) T.px(x, y, at(DR, 2.4 + (y === sy ? 1.1 : y === sy + 3 ? -1 : 0) + (x === bx + 21 ? 0.7 : 0)));
+    for (const lx of [bx - 16, bx + 12]) for (let y = sy + 4; y < g; y++) for (let x = lx; x < lx + 5; x++) { const q = (y - sy - 4) / (g - sy - 4), inset = q < 0.3 ? 0 : q < 0.7 ? 1 : 0; if (x < lx + inset || x >= lx + 5 - inset) continue; T.px(x, y, at(DR, 2.2 + (x === lx + 4 - inset ? 0.8 : x === lx + inset ? -0.7 : 0) + (q > 0.85 ? -0.4 : 0))); }
+    K.castShadow(T, bx - 22, bx + 22, sy + 4, 2); }
   for (const cx of stems) { K.limeStem(T, cx, g, ytop + ch - 2, { w: 9, reach: 0 });
     for (const [dy, s2] of [[-30, 1], [-58, -1], [-84, 1]]) { const by = g + dy; for (let j = 0; j < 3; j++) T.px(cx + s2 * 5, by + j - 1, at(Bk, 3 - j)); T.px(cx + s2 * 6, by, Bk[2]); }
     for (let k = 0; k < 3; k++) { const ty = g - 5 - Math.floor(hash(cx, k, sd) * 10), sx = cx + (k === 1 ? 6 : -6) + (k === 2 ? -3 : 0); const M = new K.Mask(T.w, T.h); M.ell(sx, ty, 3.4, 2.8); K.clipped(T, M, sx - 5, ty - 4, sx + 5, ty + 4, { R: BOX, b: 1.5, seed: sd + k }); } }
   K.limeBox(T, x0, x1, ytop, ch, { seed: sd, b: 1.7, rough: 0.05, mass: 32, marks: 0.8 });
   // the trained limbs, tied in from tree to tree just under the box, with the knuckles where they were headed back; a few long shoots hang from the underside
-  const ly = ytop + ch; for (let x = x0 + 4; x < x1 - 4; x++) { const near = Math.min(...stems.map((c) => Math.abs(x - c))), sag = Math.round(Math.sin(((x - 10) % pitch) / pitch * Math.PI) * 2); T.px(x, ly + sag, Bk[2]); T.px(x, ly + sag + 1, Bk[1]); if (near > 5 && (x * 7) % 23 === 0) { T.px(x, ly + sag - 1, Bk[3]); T.px(x + 1, ly + sag - 1, Bk[2]); } }
+  const ly = ytop + ch; for (let x = x0 + 4; x < x1 - 4; x++) { const near = Math.min(...stems.map((c) => Math.abs(x - c))); let y = ly - 1; while (y > ytop + ch - 6 && !(T.get(x, y - 1) >>> 24)) { T.px(x, y - 1, BOX[0]); y--; } T.px(x, ly, Bk[2]); T.px(x, ly + 1, Bk[1]); if (near > 5 && (x * 7) % 23 === 0) { T.px(x, ly + 1, Bk[3]); T.px(x, ly + 2, Bk[1]); } }
   for (let x = x0; x < x1; x++) { if (hash(x >> 2, 3, sd) > 0.22) continue; const l = 2 + Math.floor(hash(x, 4, sd) * 4); for (let j = 0; j < l; j++) T.px(x + (j > 2 ? 1 : 0), ly + 2 + j, j === l - 1 ? BOX[2] : BOX[1]); }
   const E = new K.Mask(T.w, T.h); K.hedgeMask(E, 10, 410, g, 12); K.clipped(T, E, 10, g - 16, 410, g, { R: BOX, b: 1.6, seed: sd + 9, rough: 0.02, marks: 0.7 });
 });

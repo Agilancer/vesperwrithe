@@ -168,7 +168,7 @@ const liveryBanner = () => mk(32, 70, (img) => { const x0 = 4, x1 = 27, y0 = 10,
   const fold = (x) => Math.sin((x - x0) * 2 * Math.PI / 7.5 + 0.9), slope = (x) => Math.cos((x - x0) * 2 * Math.PI / 7.5 + 0.9);
   const foot = (x) => { const k = (x - x0) / ((x1 - x0 + 1) / 3), f = k - Math.floor(k); return yF + Math.round(Math.sin(f * Math.PI) * 4); };
   for (let x = x0; x <= x1; x++) { const yb = foot(x); for (let y = y0; y <= yb; y++) { const s = slope(x), border = x - x0 < 3 || x1 - x < 3 || yb - y < 3; const inb = border && !(x - x0 === 0 || x1 - x === 0 || yb - y === 0);
-      let t = s > 0.45 ? 5 : s < -0.45 ? 3 : 4; if (y < y0 + 2) t = 4; let c = idx(ST, t);
+      let t = s > 0.75 ? 5 : s > 0.2 ? 4 : s < -0.45 ? 2 : 3; if (y < y0 + 2) t = 4; let c = idx(ST, t);
       if (inb) c = G[s > 0.45 ? 3 : s < -0.45 ? 1 : 2];
       if (yb - y < 9 && yb - y >= 3 && !border) c = idx(ST, t - 1);
       img.px(x, y, c); } }
@@ -196,7 +196,7 @@ const liveryBanner = () => mk(32, 70, (img) => { const x0 = 4, x1 = 27, y0 = 10,
 const cartouche = () => mk(52, 46, (img) => { const cx = 26, cy = 22;
   // the field: an irregular cartouche shape, grey, lit on its upper right
   for (let y = cy - 11; y <= cy + 11; y++) for (let x = cx - 10; x <= cx + 10; x++) { const u = (x + 0.5 - cx) / (8.5 + (y < cy ? 1 : 0)), v = (y + 0.5 - cy) / 11, d = u * u + v * v + 0.12 * Math.sin(Math.atan2(v, u) * 3);
-    if (d > 0.92) continue; img.px(x, y, ST[u > 0.4 && v < 0.1 ? 5 : u < -0.55 ? 3 : 4]); }
+    if (d > 0.92) continue; img.px(x, y, ST[u > 0.4 && v < 0.1 ? 4 : u < -0.55 ? 2 : 3]); }
   // the cipher: a crowned O in gold
   ring(img, cx, cy + 1.5, 2.2, 4.3, G, 2); for (const x of [cx - 2, cx, cx + 2]) img.px(x, cy - 5, G[x > cx ? 3 : 2]); for (let x = cx - 3; x <= cx + 3; x++) img.px(x, cy - 4, G[x > cx ? 2 : 1]);
   // the acanthus fronds behind the frame

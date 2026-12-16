@@ -17,7 +17,23 @@ export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const LX = 0.6, LY = -0.8;                       // the light, upper right (screen y down)
 
 // a prop: fn(img) paints (leave 1 px free round it for the outline) and may return flame points; after(img) paints over the outline (wires, threads)
-export function mk(w, h, fn, after, o = {}) { const img = new Img(w, h); const r = fn(img); outline(img, OL, o); if (after) after(img); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
+export function mk(w, h, fn, after, o = {}) { const img = new Img(w, h); const r = fn(img); outline(img, OL, o); if (after) after(img); tame(img); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
+// the brightness yardstick (Straker: mean 57, p90 97; a prop's body: mean 80 or under, p90 130 or under, the top values only on lit top edges):
+// when more than `cap` of a piece is over 130, its bright pixels step down a tone, those inside a face first (the ones on a top or east edge,
+// over air or a darker tone, keep their gleam longest; flames are left alone)
+export const LUM = (c) => 0.3 * (c & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * ((c >> 16) & 255);
+export function tame(img, cap = 0.085) { let n = 0; for (let i = 0; i < img.d.length; i++) if (img.d[i] >>> 24) n++;
+  const lit = (x, y, c) => { const u = img.get(x, y - 1), e = img.get(x + 1, y), L = LUM(c); return (!(u >>> 24) || LUM(u) < L - 24 ? 2 : 0) + (!(e >>> 24) || LUM(e) < L - 24 ? 1 : 0); };
+  for (let pass = 0; pass < 4; pass++) { const br = []; let fl = 0;
+    for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const c = img.get(x, y); if (!(c >>> 24) || LUM(c) <= 130) continue; if (FL.includes(c)) fl++; else br.push([x, y, lit(x, y, c), x - y]); }
+    const keep = Math.max(0, Math.floor(cap * n) - fl); if (br.length <= keep) break;
+    br.sort((a, b) => a[2] - b[2] || a[3] - b[3]); for (let i = 0; i < br.length - keep; i++) shift(img, br[i][0], br[i][1], -1); }
+  // and the mean: while it is over 78, the brightest pixels inside a face (not on a lit edge) step down, west and low ones first
+  for (let pass = 0; pass < 3; pass++) { let sum = 0; const fc = [];
+    for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const c = img.get(x, y); if (!(c >>> 24)) continue; sum += LUM(c); if (!FL.includes(c) && !lit(x, y, c) && LUM(c) > 90) fc.push([x, y, LUM(c), x - y]); }
+    let over = sum - 78 * n; if (over <= 0) break; fc.sort((a, b) => b[2] - a[2] || a[3] - b[3]);
+    for (const [x, y, L] of fc) { if (over <= 0) break; shift(img, x, y, -1); over -= L - LUM(img.get(x, y)); } }
+  return img; }
 export const item = (k, title, at, paint, extra = {}) => ({ k, title, at, paint, ...extra });
 // a wall item whose lowest edge sits `foot` px over the floor (the engine mounts wall pieces 48 up by default): the baker crops, so the anchor carries the lift
 export function lift(it, foot) { const r = it.paint(), im = r.img || r, b = im.bounds(); return { ...it, foot, anchor: [Math.floor(b.w / 2), b.h + (foot - 48)] }; }
