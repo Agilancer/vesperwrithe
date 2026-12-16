@@ -50,7 +50,7 @@ const bellBeam = () => mk(48, 76, (img) => { const cx = 22;
   for (let x = cx - 6; x < cx + 6; x++) { img.px(x, 26, x > cx + 2 ? BZ[5] : BZ[4]); img.px(x, 29, x > cx + 2 ? BZ[4] : BZ[3]); }
   letters(img, cx - 5, 27, 10, 1, { ink: BZ[1], seed: 81, gh: 2 });
   for (let x = cx - 10; x < cx + 10; x++) img.px(x, 35, x > cx + 4 ? BZ[5] : x < cx - 6 ? BZ[2] : BZ[4]);
-  for (const [x, y, n] of [[cx - 4, 30, 5], [cx + 3, 30, 3], [cx - 1, 30, 4]]) for (let j = 0; j < n; j++) over(img, x, y + j, j < n - 1 ? VG[1] : VG[0]);
+  for (const [x, y, n] of [[cx - 5, 30, 3], [cx + 4, 30, 2]]) for (let j = 0; j < n; j++) { over(img, x, y + j, VG[0]); over(img, x + 1, y + j, j ? VG[0] : VG[1]); }
   for (const [x, y, c] of [[cx - 1, 38, I[2]], [cx, 38, I[3]], [cx - 1, 39, I[1]], [cx, 39, I[2]]]) img.px(x, y, c);
   // the lever and the rope
   rope(img, [[37, 19], [40, 21], [43, 24]], { w: 2, R: I, b: 3, lay: 99 }); ring(img, 43.5, 25.5, 0.6, 1.8, I, 3);
@@ -62,47 +62,45 @@ const bellBeam = () => mk(48, 76, (img) => { const cx = 22;
 // ------------------------------------------------------------ sc_lowering_webs
 // an S-hook from a ceiling eye; over its lower bowl, the sexton's canvas lowering webs folded in a hank of long loops (each its own length, the back ones
 // darker, stitched edges), their oak toggles caught crosswise at the top; a coil of lowering rope hung in front; clay dried on the bights
-const loweringWebs = () => mk(34, 84, (img) => { const cx = 17;
+const loweringWebs = () => mk(36, 84, (img) => { const cx = 18;
   ceilEye(img, cx);
-  rope(img, [[cx, 9], [cx - 2, 11.5], [cx - 1.5, 14.5], [cx, 17], [cx, 21], [cx - 1, 24], [cx + 0.5, 26.5], [cx + 3, 26], [cx + 4, 23.5]], { w: 2, R: I, b: 3, lay: 99 });
-  // the webs: U-shaped loops hung from the bowl, the back ones first
-  const loop = (xl, xr, depth, b, seed) => { const yb = 27 + depth; const pts = []; for (let k = 0; k <= 20; k++) { const t = k / 20; if (t < 0.4) pts.push([xl, 27 + (yb - 27 - 4) * (t / 0.4)]); else if (t > 0.6) pts.push([xr, 27 + (yb - 27 - 4) * ((1 - t) / 0.4)]); else { const a = (t - 0.4) / 0.2 * Math.PI; pts.push([(xl + xr) / 2 - Math.cos(a) * (xr - xl) / 2, yb - 4 + Math.sin(a) * 4]); } }
+  rope(img, [[cx, 9], [cx - 2, 11.5], [cx - 1.5, 14.5], [cx, 17], [cx, 21], [cx - 2, 24], [cx - 1, 27.5], [cx + 2, 28.5], [cx + 4.5, 27], [cx + 5, 24]], { w: 2, R: I, b: 3, lay: 99 });
+  // two canvas webs hung over the bowl in long loops to the west, dark tarred canvas with a pale stitched edge on the lit side; an oak toggle through each eye
+  const web = (xs, depth, b) => { const [xl, xr] = xs, yb = 28 + depth, pts = [[cx - 1, 28], [xr, 31], [xr + 0.3, yb - 6], [(xl + xr) / 2 + 1, yb], [xl, yb - 6], [xl + 0.5, 34], [cx - 2, 28.5]];
     const P = path(pts, 0.3); for (const [x, y, s, tx, ty] of P) { let nx = -ty, ny = tx; if (nx * 0.6 - ny * 0.8 < 0) { nx = -nx; ny = -ny; }
-      for (let k = 0; k < 3; k++) { const off = k - 1, X = Math.round(x + nx * off), Y = Math.round(y + ny * off); img.px(X, Y, idx(RB, b + (k === 2 ? 1 : k === 0 ? -1 : 0) + (Math.floor(s + seed) % 9 === 0 && k === 1 ? -1 : 0))); } }
-    for (let k = 0; k < 3; k++) { const X = Math.round(xl + (H(k, seed, 2) - 0.5) * 2), Y = yb - 2 - k; over(img, X, Y, DT[2]); over(img, X + 1, Y, DT[3]); } };
-  loop(cx - 3, cx + 7, 52, 1, 1); loop(cx - 6, cx + 5, 44, 2, 2); loop(cx - 4, cx + 3, 49, 2, 3); loop(cx - 1, cx + 9, 37, 2, 4);
-  // the toggles caught across the top of the hank
-  for (const [y, x0] of [[28, cx - 6], [31, cx - 2]]) { for (let i = 0; i < 9; i++) { img.px(x0 + i, y, i > 6 ? WD[4] : WD[3]); img.px(x0 + i, y + 1, WD[1]); } img.px(x0, y, WD[2]); }
-  // the coiled rope in front: three turns hung on the bowl, a whipping round them near the top, the tail hanging
-  for (let t = 0; t < 3; t++) { const w = 6.5 - t * 0.5, top = 29, bot = 58 - t * 3, mx = cx + 1 + t * 0.8, pts = [];
-    for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2, X = mx + Math.sin(a) * w, Y = top + (bot - top) * (0.5 - Math.cos(a) * 0.5); pts.push([X, Y]); } rope(img, pts, { w: 2, R: RG, b: t === 1 ? 2 : 3 }); }
-  for (let k = 0; k < 3; k++) for (let i = 0; i < 15; i++) { const X = cx - 6 + i; if (img.a(X, 36 + k) && (X < cx - 3 || X > cx + 3)) img.px(X, 36 + k, k === 1 ? RB[3] : RB[2]); }
-  rope(img, [[cx + 7, 50], [cx + 8, 58], [cx + 7.5, 66], [cx + 8.5, 72]], { w: 2, R: RG, b: 2 }); for (const [x, y, c] of [[cx + 7, 73, RG[2]], [cx + 9, 73, RG[1]], [cx + 8, 74, RG[3]]]) img.px(x, y, c);
+      for (let k = 0; k < 3; k++) { const off = k - 1, X = Math.round(x + nx * off), Y = Math.round(y + ny * off); img.px(X, Y, k === 2 ? RB[3] : k === 0 ? BK[2] : idx(RB, b)); } }
+    for (const [x, y] of [[xl + 1, yb - 3], [xl + 2, yb - 2], [(xl + xr) / 2, yb - 1]]) { over(img, Math.round(x), y, DT[2]); over(img, Math.round(x) + 1, y, DT[3]); } };
+  web([5, 13], 46, 1); web([8, 15], 36, 2);
+  for (const [y, x0] of [[31, 4], [34, 7]]) { for (let i = 0; i < 8; i++) { img.px(x0 + i, y, i > 5 ? WD[4] : WD[3]); img.px(x0 + i, y + 1, WD[1]); } }
+  // the coil of lowering rope to the east: three turns, a whipping round them under the hook, the tail hanging
+  for (let t = 0; t < 3; t++) { const w = 6.5 - t * 0.6, top = 29, bot = 60 - t * 3.5, mx = cx + 7 + t * 0.7, pts = [];
+    for (let k = 0; k <= 28; k++) { const a = k / 28 * Math.PI * 2, X = mx + Math.sin(a) * w, Y = top + (bot - top) * (0.5 - Math.cos(a) * 0.5); pts.push([X, Y]); } rope(img, pts, { w: 2, R: RG, b: t === 1 ? 3 : 4 }); }
+  for (let k = 0; k < 3; k++) for (let x = cx + 1; x <= cx + 14; x++) if (img.a(x, 34 + k) && img.get(x, 34 + k) !== 0 && (x < cx + 4 || x > cx + 10)) img.px(x, 34 + k, k === 1 ? RB[3] : RB[2]);
+  rope(img, [[cx + 13, 50], [cx + 14, 58], [cx + 13.5, 66], [cx + 14.5, 71]], { w: 2, R: RG, b: 3 }); for (const [x, y, c] of [[cx + 13, 72, RG[3]], [cx + 15, 72, RG[2]], [cx + 14, 73, RG[4]]]) img.px(x, y, c);
   return []; });
 
 // ------------------------------------------------------------ sc_herb_bunches
 // a lath slung on two cords from ceiling hooks; five bunches hung head down by twine loops, each tied tight at the stalks (the cut ends above the tie),
 // full under it and tapering to one tail: rosemary silver-green and needled, rue blue-green in small rounded leaves with its dry yellow flower heads
-const herbBunches = () => mk(64, 48, (img) => {
+const herbBunches = () => mk(64, 50, (img) => {
   ceilHook(img, 6); ceilHook(img, 57);
   twine(img, [[8, 7], [6.5, 10], [5, 12]], RB, 2); twine(img, [[59, 7], [59.5, 10], [59, 12]], RB, 2);
   for (let x = 3; x <= 61; x++) { img.px(x, 12, x > 50 ? RB[3] : RB[2]); img.px(x, 13, RB[1]); }
-  const bunch = (cx, len, hw0, kind, seed) => { const y0 = 16;
-    // the loop over the lath and the tie
+  // one sprig hanging from the tie: a stem with leaves on both sides, the moon side lit; rosemary: needles in short slanting pairs; rue: small rounded lobes
+  const sprig = (pts, kind, seed) => { const P = path(pts, 0.5); P.forEach(([x, y, s, tx, ty], i) => { const X = Math.round(x), Y = Math.round(y);
+      if (kind === 'rosemary') { img.px(X, Y, GR[1]); if (Math.floor(s) % 2 === 0) { img.px(X - 1, Y, LF[3]); img.px(X + 1, Y, FB[2]); img.px(X - 1, Y + 1, GR[2]); img.px(X + 1, Y + 1, GR[3]); } }
+      else { img.px(X, Y, VG[0]); const k = Math.floor(s) % 4; if (k === 0) { img.px(X - 1, Y, VG[1]); img.px(X - 2, Y, VG[1]); img.px(X - 1, Y + 1, VG[0]); } else if (k === 2) { img.px(X + 1, Y, VG[2]); img.px(X + 2, Y, CL[3]); img.px(X + 1, Y + 1, VG[1]); } } }); return P; };
+  const bunch = (cx, len, kind, seed) => { const y0 = 16;
     twine(img, [[cx - 1, 15], [cx - 1, 12.5], [cx + 1, 11], [cx + 1, 15]], CR, 0);
-    for (const dx of [-1, 0, 1]) { img.px(cx + dx, 14, RB[2]); img.px(cx + dx, 15, RB[3]); }
-    for (let i = 0; i < 3; i++) { img.px(cx - 1 + i, y0, CR[1]); img.px(cx - 1 + i, y0 + 1, CR[0]); }
-    // the body: full just under the tie, tapering to one tail; strands run down it
-    for (let y = y0 + 2; y < y0 + 2 + len; y++) { const t = (y - y0 - 2) / len, hw = hw0 * Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.95)) * (1 - t * 0.35) + 0.6, sway = Math.sin(t * 3 + seed) * 0.8;
-      for (let x = Math.round(cx + sway - hw); x <= Math.round(cx + sway + hw); x++) { const u = (x + 0.5 - (cx + sway - hw)) / (2 * hw + 1), strand = Math.floor((x - cx + seed * 3 + y * 0.18) / 1.5) % 3;
-        let c; if (kind === 'rosemary') c = u > 0.68 ? (strand === 0 ? FB[2] : GR[3]) : u < 0.25 ? LF[2] : strand === 0 ? FB[1] : strand === 1 ? GR[2] : LF[3];
-        else { const lobe = ((x + (y >> 1)) & 1) === 0 && ((y >> 1) & 1) === 0; c = u > 0.68 ? (lobe ? CL[3] : VG[2]) : u < 0.25 ? VG[0] : lobe ? VG[2] : VG[1]; }
-        img.px(x, y, c); }
-      // needle tips standing out at the edges (rosemary), lobes (rue), in pairs
-      if (kind === 'rosemary' && y % 3 === 0 && hw > 1.5) { img.px(Math.round(cx + sway - hw) - 1, y + 1, LF[3]); img.px(Math.round(cx + sway + hw) + 1, y, GR[3]); } }
-    // rue: dry yellow flower heads gathered at the tail
-    if (kind === 'rue') for (const [dx, dy] of [[-1, 0], [0, 1], [1, 0], [0, -1], [-2, -2], [1, -3]]) { const X = cx + dx + Math.round(Math.sin(1 * 3 + seed) * 0.8), Y = y0 + len - 1 + dy; img.px(X, Y, dy < 0 ? BZ[3] : RB[3]); } };
-  bunch(12, 24, 3.6, 'rosemary', 1); bunch(22, 19, 4, 'rue', 2); bunch(32, 28, 3.8, 'rosemary', 3); bunch(42, 17, 3.6, 'rue', 4); bunch(52, 22, 3.4, 'rosemary', 5);
+    // the cut stalk ends above the tie
+    for (const dx of [-1, 0, 1]) { img.px(cx + dx, 14, RB[2]); img.px(cx + dx, 15, dx > 0 ? RB[3] : RB[2]); }
+    const n = 4, tips = []; for (let i = 0; i < n; i++) { const fan = (i - (n - 1) / 2), L = len * (0.72 + H(i, seed, 3) * 0.28), sway = (H(i, seed, 5) - 0.5) * 1.5;
+      const P = sprig([[cx + fan * 0.6, y0 + 1], [cx + fan * 1.5, y0 + 4], [cx + fan * 2.6 + sway * 0.4, y0 + L * 0.55], [cx + fan * 3.2 + sway, y0 + L]], kind, seed + i); tips.push(P[P.length - 1]); }
+    // the twine tie over the stalks
+    for (let i = -2; i <= 2; i++) { img.px(cx + i, y0, CR[1]); img.px(cx + i, y0 + 1, i > 0 ? CR[1] : CR[0]); }
+    // rue's dry yellow flower heads at its tips
+    if (kind === 'rue') for (const [x, y] of tips.slice(1, 4)) { img.px(Math.round(x), Math.round(y) + 1, RB[3]); img.px(Math.round(x) + 1, Math.round(y) + 1, BZ[3]); img.px(Math.round(x), Math.round(y) + 2, RB[2]); } };
+  bunch(11, 24, 'rosemary', 1); bunch(22, 20, 'rue', 2); bunch(33, 28, 'rosemary', 3); bunch(44, 19, 'rue', 4); bunch(54, 23, 'rosemary', 5);
   return []; });
 
 // ------------------------------------------------------------ sc_pall_pole
@@ -112,9 +110,10 @@ const pallPole = () => mk(70, 62, (img) => {
   ceilHook(img, 7); ceilHook(img, 62);
   twine(img, [[9, 7], [6, 9.5], [4.5, 11]], RG, 2); twine(img, [[64, 7], [65, 9.5], [65.5, 11]], RG, 2);
   pole(img, 3, 12, 66, 12, 3, WD, 2); for (const x of [1, 67]) block(img, x, 10, 2, 5, WD, 2, { hi: 1 });
-  const hem = (x) => 53 + Math.round(1.6 * Math.sin((x + 2) / 7 * Math.PI * 2) + Math.sin(x / 13));
+  const hem = (x) => 53 + Math.round(0.9 * Math.sin((x + 2) / 9 * Math.PI * 2) + 0.8 * Math.sin(x / 13));
+  const fold = (x, y) => { const t = Math.min(1, (y - 12) / 36), per = 8 + 3 * Math.sin(x / 17), f = Math.sin((x + 2 + Math.sin(y / 11) * 1.2) / per * Math.PI * 2); return f > 0.65 - t * 0.2 ? 1 : f < -0.6 + t * 0.35 ? -1 : 0; };
   for (let x = 7; x <= 62; x++) { const yb = hem(x), edgeL = x === 7, edgeR = x === 62;
-    for (let y = 9; y <= yb; y++) { if (y < 11 && (x < 9 || x > 60)) continue; const f = folds(x, y, 7, 2), top = y < 12;
+    for (let y = 9; y <= yb; y++) { if (y < 11 && (x < 9 || x > 60)) continue; const f = fold(x, y), top = y < 12;
       let c = top ? (y === 9 ? FB[1] : HR[2]) : idx(HR, 1 + f); if (edgeL) c = HR[0]; if (edgeR) c = HR[2];
       // the cross: an upright and a crossbar, folded with the cloth
       const inCross = (x >= 32 && x <= 36 && y >= 17 && y <= 46) || (y >= 24 && y <= 27 && x >= 21 && x <= 47); if (inCross && !top) c = idx(BN, 1 + f);
@@ -122,7 +121,7 @@ const pallPole = () => mk(70, 62, (img) => {
       if (y > yb - 5 && y <= yb - 1) c = idx(BN, (y === yb - 4 ? 1 : 0) + f); if (y === yb) c = HR[0];
       img.px(x, y, c); }
     // the fringe: bullion threads in pairs
-    if (x % 3 !== 2) for (let k = 1; k <= 3; k++) img.px(x, yb + k, k === 3 ? BZ[1] : BZ[2]); }
+    for (let k = 1; k <= 3; k++) img.px(x, yb + k, x % 3 === 2 ? (k === 1 ? BZ[1] : 0) : k === 3 ? BZ[1] : x % 3 === 1 ? BZ[3] : BZ[2]); }
   return []; });
 
 // ------------------------------------------------------------ sc_yew_bough
@@ -132,17 +131,17 @@ const yewBough = () => mk(62, 64, (img) => {
   const sprays = [];
   const twig = (pts, w = 3, back = false) => sprays.push({ pts, w, back });
   // the branchlets (sprays are laid along them later)
-  twig([[14, 6], [10, 14], [8, 23], [9, 31]], 3, true); twig([[26, 10], [24, 20], [25, 30], [23, 38]], 3, true); twig([[40, 13], [42, 24], [41, 34]], 3, true); twig([[52, 19], [55, 30], [53, 40]], 3, true);
-  twig([[20, 8], [17, 16], [15, 26], [16, 34], [14, 42]], 3); twig([[33, 12], [32, 22], [34, 33], [32, 44]], 3); twig([[46, 15], [47, 26], [49, 38], [47, 48]], 3); twig([[56, 24], [59, 34], [58, 44], [59, 54]], 3);
-  twig([[30, 12], [36, 18], [38, 28], [37, 36]], 2); twig([[8, 3], [4, 10], [3, 18]], 2); twig([[49, 18], [52, 26], [51, 31]], 2);
-  for (const s of sprays.filter((s) => s.back)) { yew(img, s.pts, { w: s.w, seed: s.pts[0][0] }); const xs = s.pts.map((p) => p[0]), ys = s.pts.map((p) => p[1]); shade(img, Math.min(...xs) - 4, Math.min(...ys) - 4, Math.max(...xs) - Math.min(...xs) + 9, Math.max(...ys) - Math.min(...ys) + 9, 1); }
+  twig([[14, 6], [8, 11], [3, 18], [2, 26]], 3, true); twig([[26, 10], [24, 20], [20, 27], [13, 32]], 3, true); twig([[40, 13], [44, 22], [50, 27], [58, 29]], 3, true); twig([[52, 19], [53, 30], [50, 39]], 3, true);
+  twig([[20, 8], [18, 17], [14, 23], [7, 27], [3, 33]], 3); twig([[33, 12], [31, 22], [33, 32], [30, 42]], 3); twig([[46, 15], [50, 23], [56, 31], [58, 41]], 3); twig([[38, 14], [39, 25], [42, 35], [40, 46]], 3);
+  twig([[28, 11], [22, 14], [16, 15]], 2); twig([[10, 5], [6, 6], [2, 9]], 2); twig([[49, 18], [56, 19], [60, 21]], 2); twig([[24, 9], [25, 19], [27, 27], [24, 36]], 2);
+  for (const s of sprays.filter((s) => s.back)) { yew(img, s.pts, { w: s.w, seed: s.pts[0][0], twig: BK[2] }); const xs = s.pts.map((p) => p[0]), ys = s.pts.map((p) => p[1]); shade(img, Math.min(...xs) - 4, Math.min(...ys) - 4, Math.max(...xs) - Math.min(...xs) + 9, Math.max(...ys) - Math.min(...ys) + 9, 1); }
   // the limb
   rope(img, [[1, 1], [10, 5], [20, 8.5], [31, 11.5], [42, 14], [50, 18], [56, 23]], { w: 4, R: RU, b: 1, lay: 7, to: 30 });
   rope(img, [[1, 1], [10, 5], [20, 8.5], [31, 11.5], [42, 14], [50, 18], [56, 23]], { w: 3, R: RU, b: 1, lay: 7, from: 30 });
   for (const [x, y] of [[8, 4], [17, 8], [29, 11], [39, 14]]) { over(img, x, y + 1, BK[2]); over(img, x + 1, y + 1, BK[3]); over(img, x + 2, y, RU[2]); }
-  for (const s of sprays.filter((s) => !s.back)) yew(img, s.pts, { w: s.w, seed: s.pts[0][0] + 7, dry: s.pts[0][0] === 8 ? 0.3 : 0 });
+  for (const s of sprays.filter((s) => !s.back)) yew(img, s.pts, { w: s.w, seed: s.pts[0][0] + 7, twig: RU[0], dry: s.pts[0][0] === 10 ? 0.3 : 0 });
   // arils: little dull red cups, a dark seed at the mouth
-  for (const [x, y] of [[18, 30], [36, 39], [50, 43], [11, 27]]) { img.px(x, y, RT[1]); img.px(x + 1, y, RT[2]); img.px(x, y + 1, RT[1]); img.px(x + 1, y + 1, RT[1]); img.px(x, y + 2, RT[0]); img.px(x + 1, y - 1, LF[1]); }
+  for (const [x, y] of [[16, 25], [33, 36], [55, 34], [8, 29]]) { img.px(x, y, RT[1]); img.px(x + 1, y, RT[2]); img.px(x, y + 1, RT[1]); img.px(x + 1, y + 1, RT[1]); img.px(x, y + 2, RT[0]); img.px(x + 1, y - 1, LF[1]); }
   return []; });
 
 // ------------------------------------------------------------ sc_ember_pot

@@ -58,7 +58,7 @@
 //  d  sf_mourning_bench  a mourners' bench             56 x 32  a heavy oak bench (seat 22) with a back rail and shaped ends, worn where hands rest
 //  d  sf_coffin_bell     a coffin bell                 24 x 54  a little bell in an iron crook on a post over a fresh grave, its cord running down a
 //                                                               pipe into the earth (the "safety bell")
-//  d  sf_grave_lantern   a grave lantern               18 x 24  a small iron house-lantern with a gabled cap on a stone foot, unlit: dark glass
+//  d  sf_grave_lantern   a grave lantern               18 x 24  a small iron house-lantern with a gabled cap on a squared flint block, unlit
 //  d  sf_yew_stump       a sawn yew stump              52 x 44  an ancient fluted yew bole sawn off, red-brown bark, a low limb propped on a crutch
 //                                                               post, sprays of new needles
 //  d  sf_wreath_stake    a dried wreath on a stake     24 x 42  a yew-and-bay wreath gone dry on a stake, a faded oxblood ribbon tied on, a small
@@ -178,7 +178,7 @@ const ledgerLifted = () => mk(62, 31, (img) => {
   const crack = [[40, y0], [39, y0 + 3], [41, y0 + 6], [40, y0 + 9], [42, y0 + 13], [41, y0 + 17], [43, y0 + 21], [43, y0 + h - 1]];
   for (let k = 0; k + 1 < crack.length; k++) { const [ax, ay] = crack[k], [bx2, by2] = crack[k + 1]; for (let y = ay; y <= by2; y++) { const x = Math.round(ax + (bx2 - ax) * (y - ay) / Math.max(1, by2 - ay)); img.px(x, y, EA[0]); img.px(x + 1, y, HL[4]); } }
   for (let x = 41; x < x0 + w; x++) img.px(x, y0, 0);
-  stone(img, x0 + 6, y0 + h, 9, 5, BN, 1, { tool: false }); stone(img, x0 + w - 15, y0 + h, 9, 5, BN, 1, { tool: false });
+  stone(img, x0 + 6, y0 + h, 9, 5, BN, 1, { tool: false, hi: 1 }); stone(img, x0 + w - 15, y0 + h, 9, 5, BN, 1, { tool: false, hi: 1 });
   pole(img, 57, 1, 49, 30, I, 3, 2); img.px(47, 30, I[3]); img.px(48, 29, I[4]); img.px(58, 0, I[4]); img.px(59, 1, I[3]);
   return []; });
 

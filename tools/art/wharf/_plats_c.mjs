@@ -23,7 +23,8 @@ ITEMS.push(mk('whp_chain_pallet', 'Cargo pallet in a rope sling on the hoist cha
 // 12. a gangplank slung on two chains: a long thick plank, battens across its underside to hold it flat, iron straps round its ends
 ITEMS.push(mk('whp_chain_gangplank', 'Gangplank slung on chains, a cleat along its underside', 10, OL, (img, n, W, T) => {
   slab(img, n, [4.2, 3.2, 2.6, 2.4, 2.2, 0.8], WD);
-  T((x0, role, t) => { grain(img, x0, x0 + 16, 2, 5, WD, 2.4, t + 91, 2);
+  wetTop(img, W);                                                         // the same wet moonlit walking line as the other ledges
+  T((x0, role, t) => { grain(img, x0, x0 + 16, 3, 6, WD, 2.4, t + 91, 2);
     const c0 = role === 'w' || role === 's' ? 3 : 0, c1 = role === 'e' || role === 's' ? 13 : 16; rc(img, x0 + c0, 6, c1 - c0, 3, (i, j) => idx(TAR, j === 0 ? 1 : j === 2 ? 0.6 : 2)); bolt(img, x0 + 4 + (t % 3) * 2, 6, IR, 2.2);
     if (role === 'w' || role === 's') rc(img, x0, 0, 2, 7, (i, j) => idx(IR, j === 0 ? 4.4 : j === 6 ? 1 : i ? 3.2 : 2));
     if (role === 'e' || role === 's') rc(img, x0 + 14, 0, 2, 7, (i, j) => idx(IR, j === 0 ? 4.4 : j === 6 ? 1.2 : i ? 3.6 : 2.4)); });

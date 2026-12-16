@@ -6,7 +6,7 @@ import { mk, item, shape, bx, cy, cH, post, beam, boards, pole, cord, strap, nai
 // three iron drop grips on its side
 function coffinSide(img, x, y, w, h, R, b, o = {}) { const sh = Math.round(w * 0.27);
   boards(img, x, y + 2, w, h - 2, R, b, h - 2, { seed: o.seed ?? 3, vary: false });
-  for (let i = -1; i <= w; i++) { img.px(x + i, y, idx(R, b + (i > w * 0.6 ? 2 : 1))); img.px(x + i, y + 1, idx(R, b - 1)); }          // the lid's lip
+  for (let i = -1; i <= w; i++) { img.px(x + i, y, idx(R, b + (i > w * 0.6 ? 2 : 1) - (i > w * 0.85 ? 0 : 0))); img.px(x + i, y + 1, idx(R, b - 1)); }          // the lid's lip
   for (let k = 0; k < 3; k++) for (let j = 4; j < h - 2; j++) img.px(x + sh - 2 + k * 2, y + j, idx(R, b - 1));                       // the shoulder kerfs
   for (let i = 4; i < w - 3; i += 8) { img.px(x + i, y, I[3]); img.px(x + i + 1, y, I[2]); }                                        // lid screws
   for (const t of [0.2, 0.5, 0.8]) { const gx = x + Math.round(w * t) - 2; for (let i = 0; i < 5; i++) img.px(gx + i, y + 4, I[i > 2 ? 3 : 2]); for (const [p, q] of [[0, 5], [0, 6], [1, 7], [2, 7], [3, 7], [4, 6], [4, 5]]) img.px(gx + p, y + q, I[p > 2 ? 3 : 1]); }
@@ -105,7 +105,9 @@ const coffinBell = () => mk(26, 55, (img) => {
 // 31 a grave lantern: a small cast-iron house-lantern on a stone foot, unlit: two dark panes with a cold glint, a gabled cap with a ring
 const graveLantern = () => mk(18, 25, (img) => {
   const yb = 24, cx = 9;
-  stone(img, 2, yb - 4, 14, 5, LM, 1, { tool: false, chips: [[0, 0]] });
+  // the foot: a squared block of knapped flint, its glassy face dark in a thin white rind, a gleam to the upper right
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 14; i++) { const rim = j === 0 || i === 13; img.px(2 + i, yb - 4 + j, rim ? (j === 0 ? BN[i > 8 ? 2 : 1] : BN[1]) : i === 0 || j === 4 ? DP[1] : ((i + j) % 6 === 0 ? ST[1] : DP[3])); }
+  img.px(11, yb - 3, ST[5]); img.px(12, yb - 3, ST[4]);
   // the body: a base plate, three iron bars, two panes of dark glass
   for (let x = 4; x < 15; x++) { img.px(x, yb - 5, I[x > cx ? 4 : 3]); img.px(x, yb - 6, I[2]); }
   for (let y = yb - 15; y < yb - 6; y++) { img.px(4, y, I[2]); img.px(cx, y, I[3]); img.px(14, y, I[4]); for (const [a, b2] of [[5, cx], [cx + 1, 14]]) for (let x = a; x < b2; x++) img.px(x, y, y < yb - 13 ? DP[2] : DP[1]); }
@@ -163,7 +165,7 @@ export const ITEMS = [
   item('sf_coffin_stools', 'A pair of oak coffin stools (top 23): two canvas lowering webs laid over one and hanging down its front, one pooled on the floor, a folded oxblood pall with a pale cross-hem on the other, its end hanging over in folds', coffinStools),
   item('sf_mourning_bench', "A heavy oak mourners' bench: seat 22 on slab ends cut with arches at the foot, a stretcher, a broad back rail (32) on two uprights with a lettered strip, the seat's front edge worn pale where hands rest", mourningBench),
   item('sf_coffin_bell', 'A coffin bell (the safety bell): a little bronze bell (bottom 35) hung from an iron crook on a post at the head of a fresh clay grave, its cord run from the clapper down to an iron pipe let into the earth', coffinBell),
-  item('sf_grave_lantern', 'A small cast-iron grave lantern (24) on a stone foot, unlit: two panes of dark glass with a cold glint, a base plate, a gabled cap with a ring on its ridge', graveLantern),
+  item('sf_grave_lantern', 'A small cast-iron grave lantern (24) on a squared block of knapped flint, unlit: two panes of dark glass with a cold glint, a base plate, a gabled cap with a ring on its ridge', graveLantern),
   item('sf_yew_stump', 'An ancient yew bole sawn off at 31: fluted red-brown bark with flaked purple-grey plates, a stepped saw cut, a low limb sawn short and resting in the fork of a crutch post, flat sprays of new needles sprouting, roots into the turf', yewStump),
   item('sf_wreath_stake', 'A dried wreath of yew and bay wired to a stake (42): gone brown, the yew dark and the bay olive, a faded oxblood ribbon bow with a single tapering tail, a little lettered tin card', wreathStake),
 ];

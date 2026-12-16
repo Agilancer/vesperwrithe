@@ -29,13 +29,16 @@ export const lockWall = strip(224, { top: 0.9, bot: 4.3, y1: 60, moon: [300, 20,
   { water: { y: 204, depth: 20, seed: 11 } },
 ]);
 
-// 10: inside the salt store: tabby walls (lime packed with oyster shell, flaking to the shell, a salt bloom at the foot), trusses, stepped plank stages with
+// 10: inside the salt store: a plain plank back wall on girts (salt crusted along its foot), trusses, stepped plank stages with
 // ranks of herring barrels (heads crusted with salt), salt heaps on the floor with shovels in them, a weighing frame
 export function tabby(B, x0, y0, x1, y1, sd = 1) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const n = K.vnoise(x / 7, y / 7, sd), f = K.vnoise(x / 17, y / 11, sd + 3); let c = at(St, 2 + (n > 0.62 ? 0.4 : n < 0.3 ? -0.4 : 0));
     if (f > 0.68) c = at(Ea, 2 + (f > 0.74 ? -0.6 : 0)); B.px(x, y, c); }
   for (let y = y0 + 2; y < y1 - 2; y += 5) for (let x = x0 + 1; x < x1 - 2; x += 7) { if (hash(x, y, sd) > 0.16 + 0.3 * (K.vnoise(x / 17, y / 11, sd + 3) > 0.6 ? 1 : 0)) continue; const xx = x + Math.floor(hash(x, y, sd + 1) * 3), w = 2 + Math.floor(hash(x, y, sd + 2) * 2); B.hline(xx, xx + w - 1, y, Bn[0]); B.px(xx + w - 1, y, Bn[1]); B.px(xx, y + 1, St[1]); } }
 export const saltStore = strip(208, { top: 0.6, bot: 1.2 }, [
-  { t: 0.36, rim: false, fn: (B, H) => { const fl = 196; roofBoards(B, 0, 40); tabby(B, 0, 40, W, fl, 5); for (let x = 0; x < W; x++) for (let y = fl - 26; y < fl; y++) if (K.vnoise(x / 9, y / 5, 7) > 0.5 + (fl - y) / 50) B.px(x, y, K.vnoise(x / 4, y / 3, 9) > 0.5 ? Bn[1] : Bn[0]);
+  { t: 0.36, rim: false, fn: (B, H) => { const fl = 196; roofBoards(B, 0, 40);
+    // a plain plank back wall on two girts, the salt crusting its foot as one even band with a ragged top
+    K.boards(B, 0, 40, W, fl, { seed: 61, bw: 8, b: 1.3, R: Wd }); for (const gy of [104, 150]) K.timber(B, 0, gy, W, gy + 5, { R: Wd, b: 1.7, seed: gy });
+    for (let x = 0; x < W; x++) { const hh = 4 + Math.round(5 * pn(x, 32, 7)); for (let y = fl - hh; y < fl; y++) B.px(x, y, y === fl - hh ? Bn[1] : Bn[0]); }
     for (const x0 of [0, 128, 256, 384]) truss(B, x0, x0 + 128, 40, 34);
     for (const px of [0, 128, 256, 384]) K.timber(B, px - 6, 48, px + 6, fl, { R: Wd, b: 1.5, seed: px });
     for (const cx of [64, 320]) { K.window(B, cx, 66, 22, 26, {}); B.L.push((T) => { for (let y = 66; y < 92; y++) for (let x = cx - 11; x < cx + 11; x++) T.px(x, y, at(Mi, (y - 66) / 26 * 1.3 + 0.3)); T.vline(cx, 66, 91, Dp[1]); T.hline(cx - 11, cx + 10, 77, Dp[1]); }); }
@@ -112,7 +115,7 @@ export const gateTower = strip(256, { top: 0.6, bot: 1.0 }, [
 
 export const ITEMS = [
   { k: 'par_lock_wall', title: 'A lock wall half emptied: a stair cut in the stone, strapping hooks, a balance beam on the coping, hand-hold chains over the water', paint: lockWall },
-  { k: 'par_salt_store', title: 'Inside the salt store: tabby walls flaking to the shell, ranks of herring barrels on stepped stages, salt heaps and a weighing frame', paint: saltStore },
+  { k: 'par_salt_store', title: 'Inside the salt store: a plank wall crusted with salt at its foot, ranks of herring barrels on stepped stages, salt heaps and a weighing frame', paint: saltStore },
   { k: 'par_ropewalk', title: 'Inside the long low ropewalk: strands on T-stakes the whole length, the jack and its crank wheel, the top, coils on the floor', paint: ropewalk },
   { k: 'par_gate_tower', title: 'Inside the sluice-gate tower: the great wheel\'s shaft with its ratchet, pawl and chain wheels, the great chains down to the gate, galleries and ladders', paint: gateTower },
 ];

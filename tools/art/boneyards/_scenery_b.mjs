@@ -15,7 +15,7 @@ const urnPedestal = () => mk(26, 59, (img) => {
   for (let x = 3; x < 23; x++) { img.px(x, 26, LM[x > 15 ? 3 : 2]); img.px(x, 27, LM[2]); img.px(x, 28, LM[1]); } for (let x = 4; x < 22; x++) img.px(x, 29, LM[0]);
   // the urn on its socle: a turned body, a neck, a lid and its knob; two loop handles; a carved festoon swagged across its belly
   shape(img, (s) => { s.turn(cx, [[22, 2], [24, 2], [25, 4]], 1); s.turn(cx, [[9, 3], [10, 5], [12, 6.5], [15, 7], [18, 6.5], [20, 5], [21, 3], [22, 2]], 2); s.turn(cx, [[6, 3], [8, 3.5], [9, 3]], 3); s.ell(cx, 4.5, 1.6, 1.6, 3); },
-    { 1: cy(LM, 1), 2: cy(LM, 1), 3: cy(LM, 2) });
+    { 1: cy(LM, 1), 2: cy(LM, 1), 3: cy(LM, 1) });
   for (const [hx, sg] of [[cx - 7, -1], [cx + 6, 1]]) { for (const [p, q] of [[0, 0], [sg, 1], [sg, 2], [sg, 3], [0, 4]]) img.px(hx + p, 10 + q, LM[sg > 0 ? 2 : 1]); }
   for (let i = -5; i <= 5; i++) { const y = 13 + Math.round(Math.cos((i / 5) * Math.PI / 2) * 3); img.px(cx + i, y, LM[i > 0 ? 3 : 2]); img.px(cx + i, y + 1, LM[0]); }
   for (const x of [cx - 6, cx + 5]) { img.px(x, 12, LM[2]); img.px(x + 1, 12, LM[2]); img.px(x, 13, LM[0]); }
@@ -122,9 +122,9 @@ const ashUrns = () => mk(46, 24, (img) => {
   shape(img, (s) => { s.turn(19, [[py - 9, 3], [py - 8, 5], [py - 5, 5.5], [py - 2, 4.5], [py, 3]], 1); s.rect(17, py - 10, 4, 1, 1); }, { 1: cy(BZ, 1) });
   for (const hx of [13, 24]) { img.px(hx, py - 7, BZ[3]); img.px(hx + 1, py - 8, BZ[2]); img.px(hx, py - 6, BZ[1]); img.px(hx + 1, py - 5, BZ[1]); }
   for (let x = 15; x < 24; x++) for (let y = py - 4; y < py; y++) if (H(x >> 1, y >> 1, 2) > 0.35) on(img, x, y, VG[y === py - 4 ? 2 : 1]); for (const x of [17, 18, 21]) { on(img, x, py - 6, VG[1]); on(img, x, py - 5, VG[0]); }
-  // a lead hut-urn: a little house of lead with a gable lid, a hasp; the lead dull blue-grey
-  shape(img, (s) => { s.rect(26, py - 8, 9, 8, 1); s.poly([[25, py - 8], [30.5, py - 13], [36, py - 8]], 2); }, { 1: bx(I, 2, { hi: 1 }), 2: bx(ST, 3, { hi: 2 }) });
-  for (let y = py - 7; y < py; y++) img.px(30, y, I[1]); img.px(30, py - 5, I[4]); img.px(31, py - 5, I[3]);
+  // a lead canister urn: a soldered drum with a domed lid and a knob, two raised bands, dull blue-grey
+  shape(img, (s) => { s.turn(30.5, [[py - 9, 3.5], [py - 8, 4.5], [py, 4.5]], 1); s.turn(30.5, [[py - 12, 1.5], [py - 11, 3], [py - 10, 4], [py - 9, 4.5]], 2); s.rect(30, py - 14, 2, 2, 2); }, { 1: cy(I, 2), 2: cy(ST, 3) });
+  for (const y of [py - 7, py - 3]) for (let x = 26; x < 35; x++) on(img, x, y, x > 31 ? I[4] : I[3]);
   // a strapped salt-glazed jar with a tin tag on a cord
   shape(img, (s) => s.turn(40, [[py - 19, 2.5], [py - 18, 3], [py - 16, 3.2], [py - 13, 4.5], [py - 6, 4.8], [py - 2, 4], [py, 3.5]], 1), { 1: cy(LS, 3) });
   for (let x = 36; x < 45; x++) { on(img, x, py - 10, I[2]); on(img, x, py - 4, I[2]); }
@@ -178,7 +178,7 @@ export const ITEMS = [
   item('sf_flint_cairn', 'A marker cairn (31) of flint nodules in four courses, split faces glassy blue-black inside a white rind and whole knobbly ones among them, a holed hag-stone flint on top, earth packed at its foot', flintCairn),
   item('sf_stone_coffin', 'A medieval stone coffin dug up and left in the grass: a hewn trough tapering to its foot, tooled, cracked and stapled with an iron cramp, the foot half of its lid along the top and the head half, carved with a ringed cross, leant against its end', stoneCoffin),
   item('sf_lamp_niche', 'A lantern of the dead (45): a slim chamfered freestone shaft on two steps, a lamp head with a pointed niche, a gabled cap and a ball finial; a cold clay oil lamp in the niche, soot licked up over the arch', lampNiche),
-  item('sf_ash_urns', "The Ashwardens' cinerary urns waiting on a plank on two bricks: a lidded ovoid crock of red ware, a squat bronze urn with ring handles gone green at the foot, a lead hut-urn with a gable lid, a strapped salt-glazed jar with a tin tag; chalk tallies on the plank", ashUrns),
+  item('sf_ash_urns', "The Ashwardens' cinerary urns waiting on a plank on two bricks: a lidded ovoid crock of red ware, a squat bronze urn with ring handles gone green at the foot, a lead canister urn with a domed lid and two raised bands, a strapped salt-glazed jar with a tin tag; chalk tallies on the plank", ashUrns),
   item('sf_burial_jar', 'A big coarse earthenware burial jar set to its shoulder in grave clay, cord-marked round the shoulder, cracked and stapled with a leaded iron cramp, a slate laid over its mouth', burialJar),
   item('sf_ash_heap', 'A heap of pyre ash, bone-pale with a violet cast and soft, two barrow-loads dumped one against the other, the foot darkened by damp, fused clumps and charcoal ends in it (never burning), an ash rake stood head-up in its crest', ashHeap),
 ];

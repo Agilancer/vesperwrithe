@@ -26,14 +26,15 @@ const limeStreaks = (img) => {
     for (let j = 1; j < len; j++) { if (j > 6 && H(j >> 2, s, 4) > 0.82) ox += H(j, s, 5) > 0.5 ? 1 : 0; const f = j / len, c = f < 0.3 ? LM[2] : f < 0.75 ? LM[1] : LM[0]; img.px(x + ox, j, c); if (f < 0.25 && s % 2) img.px(x + ox + 1, j, LM[1]); }
     img.px(x + ox, len, LM[1]); img.px(x + ox, len + 1, LM[1]); img.px(x + ox + 1, len, LM[0]); } };
 
-// ---- smoke lick: three tongues of soot up from a door head, darkest at the lintel, ragged in two-row steps
+// ---- smoke lick: soot rolled up the wall from a door head: a broad stain over the lintel that rises in billows, each billow a rounded lobe
+// with a darker heart, curling out at the top; three hard bands, ragged in two-row steps
 const smokeLick = (img) => {
-  const tongues = [[12, 26, 7], [25, 39, 10], [37, 22, 6]];
+  const lobes = [[24, 34, 20, 7], [16, 27, 9, 6], [31, 26, 10, 7], [22, 19, 9, 6], [30, 15, 7, 5], [19, 11, 6, 5], [27, 7, 5, 4], [12, 20, 5, 4], [36, 18, 5, 4]];
   for (let y = 0; y < 40; y++) for (let x = 0; x < 48; x++) { let best = 9;
-    for (const [tx, th, tw] of tongues) { const v = (39 - y) / th; if (v > 1) continue; const hw = tw * (1 - v * v * 0.9) + (H(x >> 1, y >> 1, tx) > 0.75 ? 0.8 : 0), sway = Math.sin(v * 3 + tx) * 2 * v, d = Math.abs(x + 0.5 - tx - sway) / Math.max(0.5, hw); best = Math.min(best, d + v * 0.5); }
-    if (y > 34) best = Math.min(best, Math.abs(x - 24) / 24 + (39 - y) * 0.06);
-    if (best < 0.45) img.px(x, y, DP[0]); else if (best < 0.8) img.px(x, y, DP[1]); else if (best < 1.05) img.px(x, y, BK[1]); }
-  for (const [x, y] of [[9, 30], [27, 20], [35, 33]]) { img.px(x, y, BK[2]); img.px(x + 1, y, BK[2]); } };
+    for (const [lx, ly, rx, ry] of lobes) { const d = Math.hypot((x + 0.5 - lx) / rx, (y + 0.5 - ly) / ry) + (H(x >> 1, y >> 1, lx) > 0.8 ? 0.08 : 0); best = Math.min(best, d + (39 - y < 3 ? -0.4 : 0) + (ly < 20 ? 0.18 : 0)); }
+    if (y > 35) best = Math.min(best, Math.abs(x + 0.5 - 24) / 23 * 0.9);
+    if (best < 0.5) img.px(x, y, DP[0]); else if (best < 0.78) img.px(x, y, DP[1]); else if (best < 1) img.px(x, y, BK[1]); }
+  for (const [x, y] of [[14, 24], [33, 21], [25, 12]]) { img.px(x, y, BK[1]); img.px(x + 1, y, BK[1]); } };
 
 // ---- clay smears: yellow grave clay wiped off boots onto the flags, heel crescents, crumbs
 const claySmears = (img) => {
@@ -48,11 +49,14 @@ const railRust = (img) => {
     rc(img, x, 0, 2, 4, I[2]); img.px(x + 1, 0, I[4]); img.px(x, 0, I[3]);
     for (const [dx, len] of [[-1, 9], [0, 15], [1, 12], [2, 7]]) { let ox = 0; for (let j = 6; j < 6 + len; j++) { if (j > 9 && H(j, dx + s * 5, 3) > 0.8) ox += dx < 0 ? -1 : 1; const f = (j - 6) / len; img.px(x + dx + ox, j, f < 0.3 ? RU[2] : f < 0.7 ? RU[1] : RU[0]); } } } };
 
-// ---- moss in flint joints: tufts grown along an irregular net of mortar joints, thickest at the damp foot
+// ---- moss in flint joints: cushions grown in the joints between flints, each a tuft of 3..6 px (a dark base, lit crowns up right),
+// strung along a few joints and thickest toward the damp foot
 const flintMoss = (img) => {
-  const joint = (x, y) => { const r = Math.floor(y / 7), off = Math.floor(H(r, 3, 2) * 6), cx = x + off, k = Math.floor(cx / 7 + H(Math.floor(cx / 7), r, 4) * 0.6); return y % 7 === 6 || (cx % 7 === 0 && H(k, r, 9) > 0.2); };
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 40; x++) { if (!joint(x, y)) continue; const damp = y / 24, h = H(x >> 1, y >> 1, 7); if (h > 0.25 + damp * 0.55) continue;
-    img.px(x, y, h < 0.1 ? GR[3] : h < 0.2 ? GR[2] : LF[3]); if (y > 0 && h < 0.14 && !img.a(x, y - 1)) img.px(x, y - 1, GR[x % 3 === 0 ? 3 : 2]); } };
+  const pts = []; for (let k = 0; k < 26; k++) { const y = Math.floor(Math.pow(H(k, 1, 3), 0.6) * 20) + 2, x = 2 + Math.floor(H(k, 2, 3) * 35); pts.push([x, y]); }
+  for (let k = 0; k < 26; k++) { const [x, y] = pts[k], w = 3 + Math.floor(H(k, 3, 3) * 3) + (y > 14 ? 1 : 0), h = 2 + (w > 4 ? 1 : 0);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && j === 0) continue; img.px(x + i, y + j, j === h - 1 ? LF[3] : j === 0 ? (i > w / 2 ? GR[3] : GR[2]) : (i === w - 1 ? GR[2] : GR[1])); }
+    if (H(k, 4, 3) > 0.5) { img.px(x + 1, y - 1, GR[2]); img.px(x + 2, y - 1, GR[3]); } }
+  for (const [x0, y0, len] of [[4, 21, 12], [20, 17, 9], [27, 22, 10]]) for (let i = 0; i < len; i++) if (H(i >> 1, y0, 5) > 0.3) img.px(x0 + i, y0 + 1, LF[3]); };
 
 // ---- spade scar: a clean slit in the turf, a sod flap turned back on its hinge showing clay, crumbs
 const spadeScar = (img) => {
@@ -67,11 +71,13 @@ const dampStain = (img) => {
     img.px(x, y, d > 0.92 ? ST[2] : d > 0.84 ? DP[1] : d > 0.66 ? DP[2] : d > 0.58 ? ST[2] : DP[2]); }
   for (const [x, len] of [[9, 5], [15, 6], [20, 3]]) for (let j = 0; j < len; j++) img.px(x, 22 + j, j < len - 1 ? DP[2] : ST[2]); };
 
-// ---- tablet ghost: the cleaner render where a tablet hung, broken at its edges; four cramp holes bleeding rust; ghosts of the letters
+// ---- tablet ghost: where a tablet was prised off: the ragged ring of its bedding mortar, four cramp holes bleeding rust, a shard of slate
+// still bedded at one corner, and the ghosts of its letters stained onto the wall behind it
 const tabletGhost = (img) => {
-  for (let y = 2; y < 30; y++) for (let x = 2; x < 40; x++) { const edge = Math.min(x - 2, 39 - x, y - 2, 29 - y), rag = H(x >> 1, y >> 1, 4); if (edge < 2 && rag > 0.6) continue; img.px(x, y, edge === 0 ? LM[0] : LM[1]); }
-  for (const [x, y] of [[4, 4], [35, 4], [4, 25], [35, 25]]) { rc(img, x, y, 2, 2, DP[1]); img.px(x + 1, y, I[2]); for (let j = 2; j < 6; j++) img.px(x + (j > 4 ? 1 : 0), y + j, j < 4 ? RU[1] : RU[0]); }
-  for (let l = 0; l < 5; l++) { let i = 0; const n = [26, 30, 22, 28, 14][l], x0 = 21 - (n >> 1); while (i < n) { const w = 3 + Math.floor(H(l, i, 2) * 4); for (let k = 0; k < w && i < n; k++, i++) if (H(i, l, 3) > 0.45) img.px(x0 + i, 8 + l * 4, LM[0]); i += 2; } } };
+  for (let y = 2; y < 30; y++) for (let x = 2; x < 40; x++) { const edge = Math.min(x - 2, 39 - x, y - 2, 29 - y), rag = H(x >> 1, y >> 1, 4); if (edge > 2 || (edge === 2 && rag > 0.35) || (edge < 2 && rag > 0.82)) continue; img.px(x, y, edge === 0 ? LM[0] : edge === 1 ? LM[1] : LM[0]); }
+  for (const [x, y] of [[5, 5], [34, 5], [5, 24], [34, 24]]) { rc(img, x, y, 2, 2, DP[0]); img.px(x + 1, y, I[2]); for (let j = 2; j < 6; j++) img.px(x + (j > 4 ? 1 : 0), y + j, j < 4 ? RU[1] : RU[0]); }
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 7 - j; i++) img.px(33 + i + j, 23 + j, I[j === 0 ? 3 : 2]);
+  for (let l = 0; l < 4; l++) { let i = 0; const n = [24, 28, 20, 26][l], x0 = 21 - (n >> 1); while (i < n) { const w = 3 + Math.floor(H(l, i, 2) * 4); for (let k = 0; k < w && i < n; k++, i++) if (H(i, l, 3) > 0.5) img.px(x0 + i, 9 + l * 4, LM[0]); i += 2; } } };
 
 // ---- frost hollow: a shallow dish of turf greyed with hoar, rime on the blade tips in clusters, thinner toward its rims
 const frostHollow = (img) => {

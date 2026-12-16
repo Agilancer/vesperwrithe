@@ -13,14 +13,16 @@ ITEMS.push(mk('whp_crane_catwalk', 'Iron grating catwalk on triangular wall brac
   fillR(img, 0, W, 4, [4, 3, 2.8, 2.6, 2.2, 1], IR);
   T((x0, role, t) => { bolt(img, x0 + 3, 6, IR, 3.4); bolt(img, x0 + 11, 6, IR, 3.4);
     if (!legRole(role)) return;
-    // the bracket: the leg (3 wide) on its wall plate, the strut from the leg's foot to the channel, a gusset at the top corner
-    const leg = (lx, dir) => { plate(img, lx - 1, 9, 5, 21, IR, 1.8); bolt(img, lx, 26, IR, 3.4);
-      for (let y = 10; y < 26; y++) for (let i = 0; i < 3; i++) P(img, lx + i, y, IR, 2.8 + (i === 2 ? 1 : i === 0 ? -1 : 0));
-      brace(img, lx + dir * 1 + (dir > 0 ? 2 : -2), 22, lx + dir * 11, 10, 2, IR, 2.8);
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 3 - j; i++) P(img, lx + (dir > 0 ? 3 + i : -1 - i), 10 + j, IR, 2.6); bolt(img, lx, 11, IR, 3.6); };
-    if (role === 'w') leg(x0 + 2, 1); else if (role === 'e') leg(x0 + 11, -1); else { plate(img, x0 + 6, 9, 5, 21, IR, 1.8); bolt(img, x0 + 7, 26, IR, 3.4);
-      for (let y = 10; y < 26; y++) for (let i = 0; i < 3; i++) P(img, x0 + 7 + i, y, IR, 2.8 + (i === 2 ? 1 : i === 0 ? -1 : 0)); bolt(img, x0 + 7, 11, IR, 3.6);
-      brace(img, x0 + 5, 20, x0 + 1, 10, 2, IR, 2.4); brace(img, x0 + 10, 20, x0 + 13, 10, 2, IR, 2.8); } });
+    // the bracket: the leg (3 wide) standing on a wall plate 9 wide (the plate shows past the leg on both sides, two bolts through it on
+    // the side the strut leaves clear), the strut from the leg's foot to the channel, a gusset at the top corner
+    const wall = (px, bx) => { plate(img, px, 9, 9, 21, IR, 1.3); for (const [x, y] of bx) bolt(img, x, y, IR, 3.2); };
+    const upright = (lx) => { for (let y = 10; y < 26; y++) for (let i = 0; i < 3; i++) P(img, lx + i, y, IR, 2.8 + (i === 2 ? 1 : i === 0 ? -1 : 0)); };
+    const gusset = (lx, dir) => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3 - j; i++) P(img, lx + (dir > 0 ? 3 + i : -1 - i), 10 + j, IR, 2.6); };
+    if (role === 'w') { wall(x0 + 1, [[x0 + 2, 12], [x0 + 2, 24]]); upright(x0 + 4); brace(img, x0 + 7, 22, x0 + 13, 10, 2, IR, 2.8); gusset(x0 + 4, 1); }
+    else if (role === 'e') { wall(x0 + 6, [[x0 + 12, 12], [x0 + 12, 24]]); upright(x0 + 9); brace(img, x0 + 7, 22, x0 + 1, 10, 2, IR, 2.8); gusset(x0 + 9, -1); }
+    else { wall(x0 + 3, [[x0 + 4, 24], [x0 + 9, 24]]); upright(x0 + 6);
+      brace(img, x0 + 4, 20, x0 + 1, 10, 2, IR, 2.4); brace(img, x0 + 9, 20, x0 + 13, 10, 2, IR, 2.8); }
+  });
 }));
 
 // 7. the top of a log crib: a squared stretcher log (adzed flat on top, the scallops of the adze along it), a course of header ends

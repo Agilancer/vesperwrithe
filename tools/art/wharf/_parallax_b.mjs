@@ -21,11 +21,16 @@ export const boatShed = strip(224, { top: 0.6, bot: 1.2 }, [
   { t: 0.1, rim: false, fn: (B, H) => { const fl = 210, kb = 190, k0 = 106, k1 = 400, sheer = (x) => 100 - 24 * Math.pow(Math.abs((x - 250) / 160), 2.2) - (x > 250 ? 8 * (x - 250) / 150 : 0), PL = 0.5;
     for (const sy of [fl - 3]) K.timber(B, 0, sy, W, sy + 4, { R: Wd, b: 1.6, seed: 9 }); for (let x = k0 + 10; x < k1 - 8; x += 44) { K.timber(B, x, kb + 6, x + 20, kb + 12, { R: Rb, b: 1.8 }); K.timber(B, x + 3, kb + 12, x + 17, fl - 3, { R: Rb, b: 1.5 }); }
     // the bare frames (lit heads), then the planking over their feet
-    for (let x = k0 + 12; x < k1 - 4; x += 12) { const sy = Math.round(sheer(x)) - 2; for (let y = sy; y < kb; y++) { const v = (kb - y) / (kb - sy); if (v < PL - 0.04) continue; for (let i = 0; i < 4; i++) B.px(x + i, y, at(Wd, 2 + (i === 3 ? 1 : i === 0 ? -1 : 0.3) + (y < sy + 2 ? 1 : 0))); } }
+    // each frame stands a little proud of the sheer at its own height (top timbers not yet cut down) and tapers to its head: 4 px, then 3, then 2
+    const gaps = [[176, 214], [296, 326]], inGap = (x) => gaps.some(([a, b]) => x >= a && x < b);
+    for (let x = k0 + 12; x < k1 - 4; x += 12) { const sy = Math.round(sheer(x)) - 2, hd = sy - (inGap(x) ? 7 + Math.floor(hash(x, 3, 11) * 6) : 2 + Math.floor(hash(x, 3, 11) * 3)); for (let y = hd; y < kb; y++) { const v = (kb - y) / (kb - sy); if (v < PL - 0.04) continue;
+        const d = y - hd, w = d < 3 ? 2 : d < 6 ? 3 : 4, o = 4 - w; for (let i = 0; i < w; i++) { const ii = i + o; B.px(x + ii, y, at(Wd, 2 + (ii === 3 ? 1 : ii === o ? -1 : 0.3) + (d < 2 ? 1 : 0))); } } }
     for (let x = k0; x < k1; x++) { const sy = sheer(x), span = kb - sy; for (let y = Math.ceil(sy); y < kb; y++) { const v = (kb - y) / span; if (v > PL) continue; const sv = v * 12, si = Math.floor(sv), f = sv - si, top = v > PL - 1 / 12 && f > 0.5;
         const lap = f < 0.14 ? 0.2 : f > 0.84 ? 3.2 : 2.1 + (f - 0.5) * 0.6; B.px(x, y, top ? Wd[1] : at(Wd, lap + (x > k1 - 20 ? 0.4 : 0) + (K.vnoise(x / 11, si * 3.3, 5) > 0.74 ? -0.8 : 0))); }
       const ny = Math.round(kb - span * PL * 0.5); if ((x - k0) % 9 === 0) { B.px(x, ny, Ir[3]); B.px(x + 1, ny, Ir[2]); } }
-    for (let x = k0 + 6; x < k1 - 2; x++) { const y = Math.round(sheer(x)) - 3; for (let j = 0; j < 4; j++) B.px(x, y + j, at(Wd, 3 - j * 0.8)); }
+    // the ribband along the frame heads, broken in two places (one length not yet fitted, the other sprung): its ends scarfed on the slant
+    for (let x = k0 + 6; x < k1 - 2; x++) { const y = Math.round(sheer(x)) - 3; for (let j = 0; j < 4; j++) { if (gaps.some(([a, b]) => x >= a - j && x < b + 3 - j)) continue; B.px(x, y + j, at(Wd, 3 - j * 0.8)); } }
+    for (const [a, b] of gaps) for (const [ex, sgn] of [[a - 1, -1], [b + 3, 1]]) for (let j = 0; j < 4; j++) { const xx = ex - j, y = Math.round(sheer(xx)) - 3 + j; B.px(xx + (sgn > 0 ? 0 : 0), y, Wd[1]); }
     // keel, sternpost, stem
     K.timber(B, k0 - 6, kb - 2, k1 + 8, kb + 6, { R: Wd, b: 2, end: true }); K.brace(B, k0, kb + 2, k0 - 16, Math.round(sheer(k0)) - 8, 8, { R: Wd, b: 2 });
     for (let i = 0; i <= 60; i++) { const t = i / 60, x = k1 + 4 + 34 * Math.pow(t, 1.7), y = kb + 4 - (kb - sheer(k1) + 22) * t; for (let j = -4; j <= 3; j++) B.px(Math.round(x) + j, Math.round(y), at(Wd, 2 + (j > 1 ? 1 : j < -2 ? -0.9 : 0.2))); }
