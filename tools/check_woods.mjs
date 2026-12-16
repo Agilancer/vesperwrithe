@@ -9,7 +9,7 @@
 // (8 rows with the Raven Step, 17 with the Spire Leap). On top of that: deep water kills him without the Tidebreath (a
 // ford's `wade` shallows do not); with it he walks the bed and swims up out of it. With the Low Road he slides through
 // two rows of headroom; with Mist Form the grates open.
-import { ROOMS, T } from '../src/rooms.js';
+import { ROOMS, T, flightAt } from '../src/rooms.js';
 import { CW, CH, DX, DY } from '../src/castle.js';
 import { WOODS_ROOMS, WOODS_SECRETS, WEST, EAST } from '../src/woods.js';
 
@@ -23,6 +23,7 @@ function model(r, have) {
   const tide = have.has('tide');
   const deadly = (x, y) => !tide && !!deepL(x, y - 1);
   const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && pass(x, y - 1) && pass(x, y - 2) && pass(x, y - 3) && (y < 4 || pass(x, y - 4)) && !deadly(x, y);
+  const climbs = (x, y, d) => { const t = at(x, y); return (t === T.UP ? 1 : t === T.DOWN ? -1 : 0) === d && flightAt(r, x, y) === 'bridge'; };   // a bridge flight that climbs the way he walks (src/rooms.js)
   const low = (x, y) => have.has('slide') && x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && pass(x, y - 1) && pass(x, y - 2) && !deadly(x, y);
   const free = (x0, x1, y0, y1) => { for (let y = Math.max(0, y0); y <= y1; y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!pass(x, y)) return false; return true; };
   // where a fall down column x from row y ends: a stand, -1 into deep water (he is put back), H out of the bottom
@@ -36,6 +37,7 @@ function model(r, have) {
       const [x, y] = q.pop(), full = stand(x, y);
       for (const d of [-1, 1]) {
         const nx = x + d; if (nx < 0 || nx >= W) continue;
+        if (full && climbs(nx, y - 1, d)) { if (stand(nx, y - 1)) push(nx, y - 1); continue; }   // walked into the foot of a bridge flight: up it, never past it
         if (stand(nx, y) || (low(nx, y) && (low(x, y)))) push(nx, y);
         else if (full && stand(nx, y - 1) && (at(nx, y - 1) === T.UP || at(nx, y - 1) === T.DOWN || at(x, y) === T.UP || at(x, y) === T.DOWN)) push(nx, y - 1);
         else if (pass(nx, y - 1) && pass(nx, y - 2) && (full ? pass(nx, y - 3) : true)) { const f = drop(nx, y + (at(nx, y) === T.PLAT ? 1 : 0)); if (f === H) fell.add(nx); else if (f >= 0) push(nx, f); }
