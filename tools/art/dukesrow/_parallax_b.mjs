@@ -3,7 +3,7 @@ import * as P from './_parallax_kit.mjs';
 import { coach } from './_bgobj_a.mjs';
 const { K, W, strip, wm, at, hash, pn, Ls, DR, STU, St, Gd, Ir, Dp, Cd, Sk, Bk, Gr, YEW, BOX, Hl, GG, Pl, Wd, Mo } = P;
 
-const gravel = (B, g, H) => { for (let x = 0; x < W; x++) for (let y = g; y < H; y++) B.px(x, y, y === g ? St[3] : ((x * 5 + y * 3) % 9) < 3 ? St[2] : St[1]); };
+const gravel = (B, g, H) => { for (let x = 0; x < W; x++) for (let y = g; y < H; y++) B.px(x, y, y === g ? St[3] : ((x * 5 + y * 3) % 8) < 3 ? St[2] : St[1]); };
 // a far run of tall clipped yew cones on a pitch of 64, with a low hedge at their feet
 function farCones(B, H, g, o = {}) { const M = wm(H); K.hedgeMask(M, -2, 514, g, o.hh ?? 26); for (let i = 0; i < 8; i++) { const cx = 32 + i * 64; K.shapes.cone(M, cx, g - 4, o.w ?? 26, (o.h ?? 96) - (i & 1) * 18); } K.clipped(B, M, 0, 0, W, g, { b: 1.8, seed: o.seed ?? 3, marks: 0.6 }); }
 

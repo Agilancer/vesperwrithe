@@ -37,7 +37,7 @@ export const cascadeFountain = () => mk(290, 290, (T) => { const cx = 145, yb = 
 });
 
 // 6: the BELVEDERE: a domed rotunda of columns on a turfed mound, a flight cut into the mound, a gilt urn within, a lead dome with gilt ribs and a pineapple finial
-export const belvedere = () => mk(300, 300, (T) => { const cx = 150, yb = 299, sd = 61, mh = 44, mr = 140;
+export const belvedere = () => mk(300, 300, (T) => { const cx = 150, yb = 299, sd = 61, BV = K.BELV, mh = BV.mh, mr = BV.mr;
   // the mound, clipped turf, and the flight cut into its face between stone cheeks
   const M = new K.Mask(T.w, T.h); for (let x = cx - mr; x < cx + mr; x++) { const q = (x + 0.5 - cx) / mr, top = Math.round(yb - mh * Math.pow(Math.max(0, 1 - q * q), 0.45)); M.rect(x, top, x + 1, yb); }
   K.clipped(T, M, cx - mr, yb - mh - 4, cx + mr, yb, { R: BOX, b: 1.4, seed: sd });
@@ -45,17 +45,17 @@ export const belvedere = () => mk(300, 300, (T) => { const cx = 150, yb = 299, s
   for (const s of [-1, 1]) for (let y = top0 - 4; y < yb; y++) for (let i = 0; i < 5; i++) { const x = s < 0 ? cx - sw / 2 - 5 + i : cx + sw / 2 + i; T.px(x, y, at(DR, 2.3 + (i === 4 ? 0.7 : i === 0 ? -0.7 : 0) + (y === top0 - 4 ? 1.2 : 0))); }
   // the stylobate: three steps, banded as a drum
   const tone = (x) => { const u = (x + 0.5 - cx) / 66; return u > 0.84 ? 0 : u > 0.15 ? 1 : u > -0.35 ? 0 : u > -0.75 ? -0.7 : -1.2; };
-  let sy = top0; for (const [hw, h] of [[74, 5], [69, 5], [64, 5]]) { for (let y = sy - h; y < sy; y++) for (let x = cx - hw; x < cx + hw; x++) T.px(x, y, at(DR, 2.5 + tone(x) + (y === sy - h ? 1 : 0))); sy -= h; }
+  let sy = top0; for (const [hw, h] of BV.stylo) { for (let y = sy - h; y < sy; y++) for (let x = cx - hw; x < cx + hw; x++) T.px(x, y, at(DR, 2.5 + tone(x) + (y === sy - h ? 1 : 0))); sy -= h; }
   // the interior: dark, the back columns dim, a gilt urn on a pedestal; then the four front columns at their foreshortened places
-  const ch = 76, et = sy - ch; for (let y = et; y < sy; y++) for (let x = cx - 60; x < cx + 60; x++) T.px(x, y, at(Dp, y < et + 8 ? 0 : 0.9));
+  const ch = BV.ch, et = sy - ch; for (let y = et; y < sy; y++) for (let x = cx - 60; x < cx + 60; x++) T.px(x, y, at(Dp, y < et + 8 ? 0 : 0.9));
   for (const bx of [cx - 46, cx + 46]) for (let y = et + 4; y < sy; y++) for (let x = bx - 3; x < bx + 3; x++) T.px(x, y, at(Dp, 2 + (x === bx + 2 ? 0.7 : 0)));
   for (let y = sy - 26; y < sy; y++) for (let x = cx - 6; x < cx + 6; x++) T.px(x, y, at(DR, 1.6 + (x === cx + 5 ? 0.6 : 0) + (y === sy - 26 ? 0.6 : 0))); K.urn(T, cx, sy - 26, 16, { R: Gd, b: 1 });
-  for (const a of [-1, -0.5, 0.5, 1]) { const x = cx + Math.round(Math.sin(a * Math.PI / 2) * 58), w = a === 0.5 || a === -0.5 ? 10 : 8; K.column(T, x, sy, ch, w, { gilt: true }); }
+  for (const a of [-1, -0.5, 0.5, 1]) { const x = cx + Math.round(Math.sin(a * Math.PI / 2) * BV.colR), w = a === 0.5 || a === -0.5 ? 10 : 8; K.column(T, x, sy, ch, w, { gilt: true }); }
   // the entablature ring and the lead dome with gilt ribs, a little lantern and the pineapple
   for (let y = et - 12; y < et; y++) for (let x = cx - 66; x < cx + 66; x++) { const j = y - (et - 12); T.px(x, y, j === 4 ? (x % 9 === 0 ? Gd[2] : Gd[1]) : at(DR, 2.5 + tone(x) + (j === 0 ? 1 : j === 3 || j === 11 ? -1 : 0))); }
   K.castShadow(T, cx - 66, cx + 66, et, 3);
-  K.dome(T, cx, et - 12, 64, 46, { ribs: 8, b: 1.7 });
-  const lt = et - 12 - 46; for (let y = lt - 12; y < lt + 2; y++) for (let x = cx - 7; x < cx + 7; x++) T.px(x, y, (x === cx - 3 || x === cx + 2) && y > lt - 9 && y < lt ? Dp[0] : at(DR, 2.5 + (x > cx + 2 ? 0.8 : x < cx - 4 ? -0.7 : 0) + (y === lt - 12 ? 1 : 0)));
+  K.dome(T, cx, et - BV.ent, BV.domeR, BV.domeH, { ribs: 8, b: 1.7 });
+  const lt = et - BV.ent - BV.domeH; for (let y = lt - 12; y < lt + 2; y++) for (let x = cx - 7; x < cx + 7; x++) T.px(x, y, (x === cx - 3 || x === cx + 2) && y > lt - 9 && y < lt ? Dp[0] : at(DR, 2.5 + (x > cx + 2 ? 0.8 : x < cx - 4 ? -0.7 : 0) + (y === lt - 12 ? 1 : 0)));
   K.dome(T, cx, lt - 12, 8, 6, { ribs: 4 }); K.pineapple(T, cx, lt - 17, 16, { gilt: true });
   K.moss(T, cx - 70, et - 14, cx + 70, et + 2, 0.15, 4);
 });

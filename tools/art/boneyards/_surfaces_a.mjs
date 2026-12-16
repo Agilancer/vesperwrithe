@@ -28,8 +28,9 @@
 //  by_ceil_yew_canopy    128  a yew canopy seen from below: the paler undersides of the sprays, red-brown limbs crossing
 //  by_ceil_smoke_hood    128  the pyre-house hood: soot-glazed brick with ash crust over a heavy iron-strapped oak lip
 // Part A: the first six walls.
-import { shade, rubble, settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, clay, pebble, root,
+import { shade, rubble, pinChips, settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, clay, pebble, root,
   tagSet, tagAt, ST, DP, LM, BN, EA, DT, RU, WD, AS, IR, BK, CR, E } from './_surfaces_kit.mjs';
+import { Shape } from '../deco/_brush.mjs';
 
 // a turned vessel standing on yb, centred on cx: prof = half-widths from the top row down; banded across its width, lit upper right
 function vessel(im, cx, yb, prof, R, b, o = {}) {
@@ -41,43 +42,63 @@ function vessel(im, cx, yb, prof, R, b, o = {}) {
 }
 
 export const ITEMS = [
-  // 1. the signature: knapped flint in courses, big nodules alternating with a course of small pinning flints
+  // 1. the signature: knapped flint in courses, big nodules (6..10) alternating with a course of small pinning flints (4..6), knapped
+  // square enough to pack close (the lime well under half the face), the wider pockets in the joints pinned with chips of flint
   { k: 'by_flint_coursed', title: 'Coursed knapped flint: split nodules in lime, big and pinning courses', kind: 'wall', paint() {
     const S = 128, im = mkI(S, LM, 1);
     limeGround(im, 1.1, 11);
-    const rows = [12, 8, 11, 12, 9, 12, 10, 8, 12, 11, 10, 13];
-    flintCourses(im, { rows, seed: 4, gap: 1, w: (k, q, r) => (rows[r] <= 9 ? 5 + Math.floor(q * 4) : 8 + Math.floor(q * 7)) });
+    const rows = [10, 7, 11, 9, 6, 10, 11, 7, 10, 9, 6, 11, 10, 11];
+    flintCourses(im, { rows, seed: 4, gap: 1, sq: 6, inset: () => 0, w: (k, q, r) => (rows[r] <= 7 ? 4 + Math.floor(q * 3) : 6 + Math.floor(q * 5)) });
+    pinChips(im, 5);
     jointShade(im, -1);
     // lime leached out of the joints runs down over a few faces, 2 px wide
     for (const [x, y, n] of [[22, 30, 9], [87, 70, 12], [55, 108, 7]]) for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) if (tagAt(im, x + i, y + j) === 1) P(im, x + i, y + j, idx(LM, j < n - 3 ? 1 + i * 0.6 : 0.6));
     return shade(im, -1);
   } },
-  // 2. flushwork: a blind arcade of freestone lancets set FLUSH into a wall of flint knapped square (tight courses, hairline joints);
-  // one arcade band in the tile's 256 px of height
-  { k: 'by_flushwork_chequer', title: 'Flushwork: a blind arcade of freestone lancets set flush in squared knapped flint', kind: 'wall', paint() {
+  // 2. flushwork: a band of freestone tracery panels set FLUSH in a wall of knapped flint, the flint dressed to fill every void of the
+  // pattern; blind lancets (cusped, a transom and a quatrefoil under it) alternate with hourglass roundels over a framed panel. The
+  // wall round the band is the same glassy knapped flint, faces 6..10 px, hairline joints. One band in the tile's 256 px of height.
+  { k: 'by_flushwork_panels', title: 'Flushwork: freestone lancet and hourglass panels set flush in knapped flint', kind: 'wall', paint() {
     const S = 256, im = mkI(S, LM, 0.8);
-    // the squared flint, everywhere: courses 4 high, faces 3..6 wide, a glint on some
-    for (let rr = 0; rr < S / 4; rr++) { let xx = -(rr % 2 ? 2 : 0) - Math.floor(hash(rr, 1, 7) * 3), k = 0;
-      while (xx < S) { const q = hash(k, rr, 9), w = 3 + Math.floor(q * 4), R = q < 0.7 ? ST : DP, b = q < 0.7 ? 1.6 : 2.6;
-        for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { const t = b + (j === 0 ? 1 : 0) + (i === w - 1 ? 0.7 : 0) - (j === 2 && i < 2 ? 0.7 : 0); P(im, xx + i, rr * 4 + j, idx(R, t)); tagSet(im, xx + i, rr * 4 + j, 1); }
-        if (hash(k, rr, 19) < 0.25 && w >= 4) { P(im, xx + w - 3, rr * 4, idx(ST, 5)); P(im, xx + w - 2, rr * 4, idx(ST, 6)); }
-        xx += w + 1; k++; } }
-    // the arcade band, y 96..168: a moulded string above and a sill below, mullions every 32, each bay a lancet with a pointed head
-    const fs = (x, y, t) => { P(im, x, y, idx(LM, t)); tagSet(im, x, y, 2); };
-    for (let x = 0; x < S; x++) { [2.6, 2, 1.5, 0.7].forEach((t, j) => fs(x, 96 + j, t)); [2.4, 1.8, 1.4, 0.7].forEach((t, j) => fs(x, 164 + j, t)); }
-    for (let bx = 0; bx < S; bx += 32) { for (let y = 100; y < 164; y++) for (let i = 0; i < 4; i++) fs(bx + i, y, i === 0 ? 1.2 : i === 3 ? 2.2 : 1.7);
-      const L = bx + 4, R = bx + 32, spring = 124, w = R - L;
-      for (let y = 100; y < 164; y++) for (let x = L; x < R; x++) { const inL = x - L < 3, inR = R - 1 - x < 3;
-        if (y >= spring) { if (inL) fs(x, y, x - L === 0 ? 1.3 : 1.8); else if (inR) fs(x, y, R - 1 - x === 0 ? 2.3 : 1.7); continue; }
-        const dl = Math.hypot(x + 0.5 - R, y + 0.5 - spring), dr = Math.hypot(x + 0.5 - L, y + 0.5 - spring);         // the two arcs of the pointed head
-        const outside = (x + 0.5 < (L + R) / 2 ? dl : dr) > w; if (outside) { fs(x, y, 1.6 + (y < 102 ? -0.4 : 0)); continue; }   // the spandrel, freestone
-        const d = x + 0.5 < (L + R) / 2 ? dl : dr; if (d > w - 3) fs(x, y, d > w - 1 ? 1.2 : 2.3); }
-      // a cusp in each head: a trefoil cut through the freestone of the spandrel above the point
-      const cx = (L + R) >> 1; for (const [i, j] of [[0, 0], [-1, 1], [1, 1], [0, 1], [0, 2], [-2, 1], [2, 1]]) P(im, cx + i, 101 + j, idx(ST, j === 0 ? 1 : 2));
-    }
+    limeGround(im, 0.8, 21);
+    // the wall: the yards' coursed flint; in the band, flint knapped square to fill the pattern, faces 6..10, hairline joints
+    const rows = fit(S, (k, q) => (k % 2 ? 6 + Math.floor(q * 2) : 9 + Math.floor(q * 3)), 22);
+    flintCourses(im, { rows, seed: 23, gap: 1, sq: 6, inset: () => 0, w: (k, q, r) => (rows[r] <= 7 ? 4 + Math.floor(q * 3) : 6 + Math.floor(q * 5)) });
+    for (let y = 96; y < 176; y++) for (let x = 0; x < S; x++) { P(im, x, y, idx(LM, 0.8)); tagSet(im, x, y, 0); }
+    flintCourses(im, { rows: [6, 6, 5, 6, 6, 5, 6, 6, 5, 6, 6, 5], y0: 100, seed: 25, gap: 1, sq: 8, inset: () => 0, cortex: 0, whole: 0, gl: 0.55, w: (k, q) => 6 + Math.floor(q * 5) });
+    // the tracery, as a mask: 1 freestone
+    const M = new Shape(S, S), Y0 = 100, Y1 = 172;
+    M.rect(0, 96, S, 4, 1); M.rect(0, 172, S, 4, 1);
+    for (let p = 0; p < 8; p++) { const px = p * 32, L = px + 4, R = px + 32, cx = px + 18; M.rect(px, Y0, 4, Y1 - Y0, 1);
+      if (p % 2 === 0) {
+        // a blind lancet: jambs and a pointed head 2 px wide, cusped, a transom, a quatrefoil below it
+        const a = L + 4, b = R - 4, span = b - a, spring = 124;
+        M.rect(a, spring, 2, 150 - spring, 1); M.rect(b - 2, spring, 2, 150 - spring, 1);
+        for (let y = Y0 + 2; y < spring; y++) for (let x = a; x < b; x++) { const left = x + 0.5 < (a + b) / 2, d = Math.hypot(x + 0.5 - (left ? b : a), y + 0.5 - spring); if (d >= span - 2 && d < span) M.set(x, y, 1); }
+        M.ell(cx - 3.5, 114, 2, 2, 1); M.ell(cx + 3.5, 114, 2, 2, 1); M.rect(cx - 1, 108, 2, 3, 1);                  // the cusps
+        M.rect(a, 150, span, 2, 1); M.rect(a, 168, span, 2, 1);
+        M.ring(cx, 159.5, 3, 5, 1);
+        M.rect(a, 152, 2, 16, 1); M.rect(b - 2, 152, 2, 16, 1);
+      } else {
+        // an hourglass in a roundel: the ring 2 px, the glass in outline with its upper bulb empty and the lower full of sand
+        const cy = 121; M.ring(cx, cy, 10.5, 12.6, 1);
+        M.rect(cx - 6, cy - 9, 12, 2, 1); M.rect(cx - 6, cy + 7, 12, 2, 1);
+        M.line(cx - 5, cy - 7, cx - 1, cy - 1, 1, 2); M.line(cx + 4, cy - 7, cx, cy - 1, 1, 2);
+        M.poly([[cx - 1, cy], [cx + 1, cy], [cx + 5.5, cy + 7], [cx - 5.5, cy + 7]], 1);
+        M.rect(cx - 8, cy - 8, 2, 17, 1); M.rect(cx + 6, cy - 8, 2, 17, 1);
+        // a framed panel below it, with a little blind trefoil head
+        M.rect(L + 3, 138, 22, 2, 1); M.rect(L + 3, 168, 22, 2, 1); M.rect(L + 3, 138, 2, 32, 1); M.rect(R - 5, 138, 2, 32, 1);
+        M.ring(cx, 149, 4, 6, 1, -Math.PI, 0); M.rect(cx - 6, 149, 2, 19, 1); M.rect(cx + 4, 149, 2, 19, 1);
+      } }
+    // paint it: the freestone flush, only a hair lighter on its upper and east edges; a hairline of lime round every piece
+    const on = (x, y) => M.get(x, y) > 0;
+    for (let y = 90; y < 182; y++) for (let x = 0; x < S; x++) {
+      if (on(x, y)) { const s = y < 100 || y >= 172, up = !on(x, y - 1), rt = !on(x + 1, y), dn = !on(x, y + 1);
+        let t = s ? (y < 100 ? [3.2, 2.8, 2.4, 1.6][y - 96] : [3, 2.6, 2.4, 1.8][y - 172]) : 2.4 + (up || rt ? 0.4 : 0) - (dn ? 0.3 : 0) - (hash(x >> 2, y >> 2, 24) < 0.12 ? 0.4 : 0);
+        P(im, x, y, idx(LM, t)); tagSet(im, x, y, 2); }
+      else if (y >= 96 && y < 176 && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) { P(im, x, y, idx(LM, 1)); tagSet(im, x, y, 0); } }
+    for (let x = 0; x < S; x++) lift(im, x, 100, -1);                                                                      // under the string
     jointShade(im, -1);
-    // rain washes lime off the string course down over the flint beneath it, pale runs 2 wide
-    for (let k = 0; k < 5; k++) { const x = 8 + k * 51 + Math.floor(hash(k, 2, 42) * 10), n = 5 + Math.floor(hash(k, 3, 43) * 8); for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) P(im, x + i, 168 + j, idx(LM, j < n - 2 ? 1.4 + i * 0.4 : 0.9)); }
     return settle(shade(im, -1));
   } },
   // 3. galleting: flints islanded in wide lime joints, the joints pressed full of small dark flint chips

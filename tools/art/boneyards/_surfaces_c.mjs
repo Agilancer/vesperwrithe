@@ -230,7 +230,7 @@ export const ITEMS = [
         P(im, x, b, idx(DT, 0.4)); }
       for (let y = 6; y < 6 + dep; y++) { let xl = cx - hw, xr = cx + hw - 1; while (xl < cx && yb(xl) <= y) xl++; while (xr > cx && yb(xr) <= y) xr--; P(im, xl - 1, y, idx(DT, 3)); P(im, xr + 1, y, idx(DT, 1.2)); } }
     // the sag silted level with leaf mould, lit along the walking line
-    for (let x = 0; x < S; x++) for (let j = 0; j < dip(x); j++) P(im, x, j, idx(DT, j === 0 ? 2.6 : 1.4));
+    for (let x = 0; x < S; x++) for (let j = 0; j < dip(x); j++) P(im, x, j, idx(DT, j === 0 ? 2.2 : 1.2));
     turfFront(im, 7, { shaggy: true, dip });
     return rebase(im);
   } },

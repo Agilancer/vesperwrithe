@@ -69,7 +69,7 @@ const mansionRow = strip(256, { nStars: 10, starY: 18, seed: 7, bot: 3.2, y1: 60
 // the lime screen on its stilts and clipped cones, and far off a house's top
 const gardenWall = strip(224, { nStars: 18, starY: 80, seed: 9 }, [
   { t: 0.62, fn: (B, H) => { farBlock(B, 64, 192, 42, H, { stacks: [[40, 18], [150, 22]], bal: true }); farBlock(B, 384, 128, 54, H, {}); } },
-  { t: 0.45, fn: (B, H) => { const g = H - 2; for (let x = 0; x < 512; x++) for (let y = g - 6; y < H; y++) B.px(x, y, y === g - 6 ? St[3] : ((x * 5 + y * 3) % 9) < 3 ? St[2] : St[1]);
+  { t: 0.45, fn: (B, H) => { const g = H - 2; for (let x = 0; x < 512; x++) for (let y = g - 6; y < H; y++) B.px(x, y, y === g - 6 ? St[3] : ((x * 5 + y * 3) % 8) < 3 ? St[2] : St[1]);
     for (let cx = 32; cx < 512; cx += 64) K.limeStem(B, cx, g - 6, 80, { w: 6, reach: 0 }); K.limeBox(B, -2, 514, 44, 38, { seed: 31, b: 1.5, mass: 32, marks: 0.7 });
     const M = wm(H); for (const cx of [192, 448]) K.shapes.cone(M, cx, 112, 26, 88); K.clipped(B, M, 0, 10, 512, 116, { b: 1.8, seed: 33 });
     { const cx = 320, pt = g - 36; for (let y = pt; y < g - 6; y++) for (let x = cx - 7; x < cx + 7; x++) B.px(x, y, at(DR, 2.2 + (x === cx + 6 ? 0.8 : x === cx - 7 ? -0.6 : 0) + (y === pt ? 1 : 0))); K.urn(B, cx, pt, 16, { b: 2.2 }); } } },

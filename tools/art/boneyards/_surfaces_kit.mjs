@@ -25,9 +25,10 @@ export const tagSet = (im, x, y, v) => { tags(im)[wrap(y, im.h) * im.w + wrap(x,
 // takes a broad cold sheen toward the upper right and sinks to black at the lower left, one conchoidal ripple round the bulb,
 // a 3 px glint, and the grey-white cortex rind on part of the rim. o: R face ramp, b face tone, seed, cortex 0..1, whole (an
 // unknapped cobble: rind all over, a dark knapped scar), gleam, tag
+// o.sq: a squarer outline (superellipse exponent, 3..5) for flints knapped square; left out, the old rounded split nodule
 export function nodule(im, x0, y0, w, h, o = {}) {
-  const sd = o.seed ?? 1, R = o.R || ST, b = o.b ?? 2, n = 6 + Math.floor(hash(sd, 11, 7) * 4), a0 = hash(sd, 12, 7) * 6.28, pts = [];
-  for (let k = 0; k < n; k++) { const a = a0 + (k / n) * 6.2832 + (hash(sd, k, 13) - 0.5) * 0.5, rr = 0.86 + hash(sd, k, 14) * 0.2; pts.push([w / 2 + Math.cos(a) * (w / 2) * rr * 1.04, h / 2 + Math.sin(a) * (h / 2) * rr * 1.06]); }
+  const sd = o.seed ?? 1, R = o.R || ST, b = o.b ?? 2, n = (o.sq ? 12 : 6) + Math.floor(hash(sd, 11, 7) * 4), a0 = hash(sd, 12, 7) * 6.28, pts = [];
+  for (let k = 0; k < n; k++) { const a = a0 + (k / n) * 6.2832 + (hash(sd, k, 13) - 0.5) * 0.5, rr = (0.86 + hash(sd, k, 14) * 0.2) * (o.sq ? Math.pow(Math.abs(Math.cos(a)) ** o.sq + Math.abs(Math.sin(a)) ** o.sq, -1 / o.sq) : 1); pts.push([w / 2 + Math.cos(a) * (w / 2) * rr * 1.04, h / 2 + Math.sin(a) * (h / 2) * rr * 1.06]); }
   const M = new Uint8Array(w * h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const px = i + 0.5, py = j + 0.5; let c = false;
     for (let k = 0, l = n - 1; k < n; l = k++) { const [xa, ya] = pts[k], [xb, yb] = pts[l]; if ((ya > py) !== (yb > py) && px < ((xb - xa) * (py - ya)) / (yb - ya) + xa) c = !c; }
@@ -74,7 +75,7 @@ export function flintCourses(im, o) {
     while (x < xe - 3) {
       const q = hash(k, r, sd), w0 = typeof o.w === 'function' ? o.w(k, q, r) : o.w ?? 9, w = Math.min(w0, xe - x - (o.gap ?? 1)), g = o.gap ?? 1;
       const ins = (o.inset ? o.inset(r, k) : 1) + (hash(k, r, sd + 2) < 0.4 ? 1 : 0), hh = h - ins - (o.vgap ?? 1), dy = Math.floor(hash(k, r, sd + 3) * (ins + 1));
-      if (w >= 3 && hh >= 3) { const ft = o.tone ? o.tone(k, q, r) : flintTone(hash(k, r, sd + 4)); nodule(im, x, y + dy, w, hh, { ...ft, seed: sd * 131 + r * 17 + k, cortex: o.cortex ?? (hash(k, r, sd + 6) < 0.5 ? 0.3 : 0.12), whole: hash(k, r, sd + 8) < (o.whole ?? 0.08), gleam: hash(k, r, sd + 7) < (o.gl ?? 0.65) }); }
+      if (w >= 3 && hh >= 3) { const ft = o.tone ? o.tone(k, q, r) : flintTone(hash(k, r, sd + 4)); nodule(im, x, y + dy, w, hh, { ...ft, seed: sd * 131 + r * 17 + k, cortex: o.cortex ?? (hash(k, r, sd + 6) < 0.5 ? 0.3 : 0.12), whole: hash(k, r, sd + 8) < (o.whole ?? 0.08), gleam: hash(k, r, sd + 7) < (o.gl ?? 0.65), sq: o.sq, gt: o.gt }); }
       x += w + g; k++;
     }
     y += h;
@@ -216,4 +217,16 @@ export function herring(im, y0, h, lean, seed) {
         let v = ft.b + (edgeLit ? 1 : edgeDk ? -1 : 0) + (j === 1 ? 0.5 : 0) + (j > h * 0.6 ? -0.4 : 0);
         const R = t === th - 1 && j < 4 && hash(k, 0, seed + 4) < 0.3 ? BN : ft.R; P(im, sx + t, y0 + j, idx(R, R === BN ? 1.6 : v)); tagSet(im, sx + t, y0 + j, 1); } }
     x += th + 2 + (hash(k, y0, seed + 5) < 0.3 ? 1 : 0); k++; }
+}
+// pinning chips: where a pocket of bare lime opens in a joint (5 x 4 clear of any stone), a chip of flint is pressed into it, 2..3
+// wide and 2 tall, dark, its upper-right corner catching the light; tagged 3
+export function pinChips(im, seed = 1, o = {}) {
+  const S = im.w, H = im.h, R = o.R || ST, b = o.b ?? 1.4;
+  for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) {
+    if (hash(x, y, seed) > (o.p ?? 0.5)) continue;
+    let ok = true; for (let j = -1; j < 3 && ok; j++) for (let i = -1; i < 4; i++) if (tagAt(im, x + i, y + j)) { ok = false; break; }
+    if (!ok) continue;
+    const w = hash(x, y, seed + 1) < 0.5 ? 2 : 3;
+    for (let j = 0; j < 2; j++) for (let i = 0; i < w; i++) { P(im, x + i, y + j, idx(R, b + (j === 0 && i === w - 1 ? 1.6 : j === 0 ? 0.6 : 0))); tagSet(im, x + i, y + j, 3); }
+  }
 }

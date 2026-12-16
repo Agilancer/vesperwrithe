@@ -38,17 +38,22 @@ export function console_(img, x, y0, h, dir, R, b, o = {}) {
   // the acanthus down the face: a lit rib with leaf tips off it
   for (let v = 6; v < h - 4; v++) { const u = v / (h - 1), w = Math.round(wb + (wt - wb) * (1 - u) ** 1.6), mx = x + dir * Math.max(1, Math.round(w / 2) - 1); P(img, mx, y0 + v, R, b + 0.7); if (v % 3 === 0) P(img, mx + dir, y0 + v + 1, R, b - 0.7); }
 }
-// a wrought-iron bracket in profile, its strap on the wall at x (dir +1 projects east): a top bar under the ledge, the wall strap, a
-// C-scroll filling the angle and a smaller scroll in its throat, the scroll ends touched with dull gilt
-export function ironBracket(img, x, y0, h, w, dir, o = {}) {
+// a wrought-iron bracket in profile, its strap on the wall at x (dir +1 projects east): a flat bar under the ledge, the wall strap, a
+// curved brace from the strap's foot up to the bar's tip, a small scroll curled in the angle, a curl at the tip with a dull gilt end
+export function ironBracket(img, x, y0, h, w, dir) {
   for (let v = 0; v < h; v++) { P(img, x, y0 + v, IR, 1.4); P(img, x + dir, y0 + v, IR, 2.6); }
   for (let i = 0; i < w; i++) { P(img, x + dir * i, y0, IR, 3); P(img, x + dir * i, y0 + 1, IR, 1.4); }
-  // the C-scroll: from the bar's tip curling down and in to the strap's foot
-  const n = 60; for (let s = 0; s <= n; s++) { const t = s / n, a = Math.PI * (0.5 - 1.25 * t), r = (h - 3) * (1 - 0.5 * t), cx = x, cy = y0 + 1;
-    const px = Math.round(cx + dir * Math.cos(a) * r * (w / h) * 1.1), py = Math.round(cy + (1 - Math.sin(a)) * r * 0.5 + t * (h - 4) * 0.6); if (py <= y0 + 1 || py >= y0 + h) continue; P(img, px, py, IR, Math.sin(a) > 0 ? 2.8 : 2); }
-  const eye = (ex, ey) => { P(img, ex, ey, AU, 2); P(img, ex + 1, ey, AU, 1.4); };
-  eye(x + dir * (w - 2) - (dir < 0 ? 1 : 0), y0 + 2);
-  if (o.foot !== false) { for (let i = -1; i <= 2; i++) P(img, x + dir * i, y0 + h, IR, i === 2 ? 2.6 : 1.4); }
+  // the brace: a quarter ellipse about the bar's tip-and-foot corner, 2 px, its upper face lit
+  const cx = x + dir * (w - 1), cy = y0 + h - 1, rx = w - 1, ry = h - 2;
+  for (let s = 0; s <= 80; s++) { const a = (s / 80) * (Math.PI / 2), px = Math.round(cx - dir * rx * Math.cos(a)), py = Math.round(cy - ry * Math.sin(a)); if (py < y0 + 2) continue; P(img, px, py, IR, 2.8); P(img, px + dir, py + 1, IR, 1.4); }
+  // the scroll in the angle: a curl of 1.5 turns, its eye gilt
+  const sx = x + dir * Math.round(w * 0.35), sy = y0 + Math.round(h * 0.32), r0 = Math.max(2, Math.round(Math.min(w, h) * 0.18));
+  for (let s = 0; s <= 50; s++) { const t = s / 50, a = t * Math.PI * 3, r = r0 * (1 - 0.7 * t), px = Math.round(sx + dir * Math.cos(a) * r), py = Math.round(sy - Math.sin(a) * r); P(img, px, py, IR, Math.sin(a) > 0 ? 2.8 : 1.8); }
+  P(img, sx, sy, IR, 3);
+  // the curl at the bar's tip, turned down, its end touched with dull gilt
+  P(img, cx, y0 + 2, IR, 2.4); P(img, cx - dir, y0 + 3, IR, 2); P(img, cx - dir * 2, y0 + 2, AU, 1.6);
+  // the foot: a short flat plate on the wall
+  for (let i = -1; i <= 2; i++) P(img, x + dir * i, y0 + h, IR, i === 2 ? 2.6 : 1.4);
 }
 // a scallop shell face-on, hinge down at (cx, cy): ribs fanning from the hinge, a scalloped rim; dull gilt
 export function shellP(img, cx, cy, r, R = AU, ribs = 5) {

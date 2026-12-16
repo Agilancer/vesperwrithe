@@ -54,7 +54,7 @@ export const wm = (H) => new K.Mask(W, H, true);
 
 // ---- silhouettes: wrapping masks in depth values, a cold rim on top and right edges, alpha sky above, an opaque foot -----------------------------------------------------
 // 1 far masonry, 2 middle, 3 near; 4 far clipped green, 5 near clipped green; 6 dull gilt; 7 a dim lit pane (no rim); 8 water; 9 a thin line (no rim); 10 lead
-export const SILPAL = { 1: [Dp[2], Cd[2], Cd[1]], 2: [Dp[1], Cd[3], Cd[2]], 3: [Dp[0], Cd[3], Cd[1]], 4: [Lf[1], Gr[2], Gr[1]], 5: [Lf[0], Gr[2], Gr[1]], 6: [Gd[0], Gd[1], Gd[0]], 7: [GG[0], 0, 0], 8: [Mi[0], Mi[2], Mi[1]], 9: [Dp[1], 0, 0], 10: [Ir[1], Ir[3], Ir[2]], 11: [Dp[3], Cd[3], Cd[2]] };
+export const SILPAL = { 1: [Dp[2], Cd[2], Cd[1]], 2: [Dp[1], Cd[3], Cd[2]], 3: [Dp[0], Cd[3], Cd[1]], 4: [Lf[2], Gr[3], Gr[2]], 5: [Lf[0], Gr[2], Gr[1]], 6: [Gd[0], Gd[1], Gd[0]], 7: [GG[0], 0, 0], 8: [Mi[0], Mi[2], Mi[1]], 9: [Dp[1], 0, 0], 10: [Ir[1], Ir[3], Ir[2]], 11: [Dp[3], Cd[3], Cd[2]], 12: [Lf[1], Gr[2], Gr[1]] };
 export class Sil extends K.Mask {
   constructor(H) { super(W, H, true); }
   paint(T, pal = SILPAL) { for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const v = this.m[y * W + x]; if (!v) continue; const P = pal[v] ?? pal[1]; let c = P[0];
@@ -99,3 +99,24 @@ export function castleSil(S, cx, yb, s = 1, o = {}) { const v = o.v ?? 1, vb = o
 // the castle's few lights, after the paint: dim warm slits, the throne window a dull red
 export function castleLights(T, cx, yb, s = 1) { for (const p of castleParts(s)) { if (p.k !== 'tower' || !p.wins) continue; for (const [dy, n] of p.wins) for (let i = 0; i < n; i++) { if (hash(p.x, dy + i, 7) > 0.45) continue; const x = Math.round(cx + p.x - (n - 1) * 2 * s + i * 4 * s), y = Math.round(yb - dy * s); T.px(x, y, GG[0]); T.px(x, y + 1, Hl[1]); }
     if (p.red) { const x = Math.round(cx + p.x), y = Math.round(yb - p.red * s); T.px(x, y, Fs[2]); T.px(x, y + 1, Fs[1]); } } }
+
+// ---- THE BELVEDERE as a silhouette, from the same numbers as drb_belvedere (K.BELV): the turfed mound, the stylobate's three steps, four columns at their
+// foreshortened places with the sky between them, the entablature, the dome, the lantern, its little dome and the pineapple -----------------------------------------
+export function belvedereSil(S, cx, yb, s = 1, v = 2, vd = 10) { const B = K.BELV, R = (n) => Math.round(n * s), mr = B.mr * s, mh = B.mh * s;
+  for (let x = Math.floor(cx - mr); x < cx + mr; x++) { const q = (x + 0.5 - cx) / mr, top = Math.round(yb - mh * Math.pow(Math.max(0, 1 - q * q), 0.45)); S.rect(x, top, x + 1, yb, 12); }
+  let sy = yb - R(B.mh); for (const [hw, h] of B.stylo) { S.rect(cx - R(hw), sy - R(h), cx + R(hw), sy, v); sy -= R(h); }
+  for (const a of [-1, -0.5, 0.5, 1]) { const x = cx + Math.round(Math.sin(a * Math.PI / 2) * B.colR * s), w = R(a === 0.5 || a === -0.5 ? 10 : 8); S.rect(x - w / 2, sy - R(B.ch), x + w / 2, sy, v); S.rect(x - w / 2 - 1, sy - R(B.ch), x + w / 2 + 1, sy - R(B.ch) + R(5), v); }
+  S.rect(cx - R(4), sy - R(26), cx + R(4), sy, v); S.ell(cx, sy - R(32), R(6), R(7), 6);
+  const et = sy - R(B.ch); S.rect(cx - R(B.entW), et - R(B.ent), cx + R(B.entW), et, v); const db = et - R(B.ent);
+  for (let y = db - R(B.domeH); y < db; y++) for (let x = cx - R(B.domeR); x < cx + R(B.domeR); x++) { const u = (x + 0.5 - cx) / (B.domeR * s), w2 = (db - y - 0.5) / (B.domeH * s); if (u * u + w2 * w2 <= 1) S.set(x, y, vd); }
+  const lt = db - R(B.domeH); S.rect(cx - R(B.lanW), lt - R(B.lanH), cx + R(B.lanW), lt + 2, v); S.rect(cx - R(3), lt - R(B.lanH) + 3, cx - R(1), lt - 1, 0); S.rect(cx + R(1), lt - R(B.lanH) + 3, cx + R(3), lt - 1, 0);
+  for (let y = lt - R(B.lanH) - R(B.cap[1]); y < lt - R(B.lanH); y++) for (let x = cx - R(B.cap[0]); x < cx + R(B.cap[0]); x++) { const u = (x + 0.5 - cx) / (B.cap[0] * s), w2 = (lt - R(B.lanH) - y - 0.5) / (B.cap[1] * s); if (u * u + w2 * w2 <= 1) S.set(x, y, vd); }
+  const pt = lt - R(B.lanH) - R(B.cap[1]); S.ell(cx, pt - R(B.pine) * 0.45, R(3), R(B.pine) * 0.4, 6); S.rect(cx - 0.5, pt - R(B.pine), cx + 1, pt - R(B.pine) * 0.8, 6); }
+// ---- THE DOVECOTE as a silhouette, from K.DOVE and K.doveStages (the bgobj's own stages): plinth, drum, eave, the ogee cap, the glover with its two arched
+// lights open to the sky, the little ogee, the ball, the gilt vane -------------------------------------------------------------------------------------------------
+export function dovecoteSil(S, cx, yb, s = 1, v = 2, vd = 10) { const St2 = K.doveStages(yb, s), r = St2.r;
+  S.rect(cx - r - 3 * s, St2.p, cx + r + 3 * s, yb, v); S.rect(cx - r, St2.d, cx + r, St2.p, v); for (const h of K.DOVE.rats) S.rect(cx - r - 2 * s, St2.p - h * s, cx + r + 2 * s, St2.p - h * s + 3, v); S.rect(cx - r - 4 * s, St2.e, cx + r + 4 * s, St2.d, v);
+  const ch = St2.e - St2.c; for (let j = 0; j < ch; j++) { const w = Math.max((r + 2 * s) * K.ogeeW(j / ch), St2.glR * 0.8); S.rect(cx - w, St2.e - 1 - j, cx + w, St2.e - j, vd); }
+  S.rect(cx - St2.glR, St2.g, cx + St2.glR, St2.c, v); const oh = Math.round((St2.c - St2.g) * 0.55), ow = Math.max(2, Math.round(5 * s)); for (const ox of [cx - Math.round(6 * s), cx + Math.round(6 * s)]) { S.rect(ox - ow / 2, St2.c - 2 - oh, ox + ow / 2, St2.c - 2, 0); S.ell(ox, St2.c - 2 - oh, ow / 2, ow / 2, 0); }
+  const c2 = St2.g - St2.c2; for (let j = 0; j < c2; j++) { const w = (St2.glR + 2) * K.ogeeW(j / c2) + 1; S.rect(cx - w, St2.g - 1 - j, cx + w, St2.g - j, vd); }
+  S.ell(cx, (St2.b + St2.c2) / 2, Math.max(2, 3 * s), Math.max(2, 2.6 * s), 6); K.vaneDraw((x, y) => S.set(x, y, 6), cx, St2.b, s); }

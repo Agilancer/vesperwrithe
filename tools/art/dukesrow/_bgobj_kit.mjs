@@ -99,6 +99,17 @@ export const shapes = {
     M.ell(X(-8), Y(14), 15 * k, 14 * k, v); P([[-20, 2], [-2, 2], [6, 30], [14, 44], [4, 46], [-10, 28]]); M.ell(X(6), Y(33), 9 * k, 13 * k, v);
     P([[2, 40], [12, 40], [16, 52], [8, 54]]); M.ell(X(12), Y(53), 7 * k, 6 * k, v); P([[14, 56], [26, 52], [27, 48], [16, 47]]); P([[6, 58], [10, 62], [11, 54]]);
     P([[6, 0], [12, 0], [12, 30], [6, 30]]); P([[14, 0], [19, 0], [17, 28], [12, 28]]); P([[-22, 4], [-30, 6], [-33, 14], [-29, 12], [-24, 8]]); M.rect(X(-21), Y(2), X(20) + dir, Y(0), v); },
+  // a hound at full stretch (the Duke's hunt along a hedge top): long low body, deep chest, the head thrust forward, fore legs reaching, hind legs driving back to
+  // the hedge it grows out of, the tail up; s = its height over yb
+  houndRun(M, cx, yb, s, v = 1, dir = 1) { const k = s / 30, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v), S = (a, b, c, d, w) => M.seg(X(a), Y(b), X(c), Y(d), Math.max(2, w * k), v);
+    M.ell(X(-2), Y(15), 15 * k, 6 * k, v); M.ell(X(9), Y(15), 8 * k, 7.5 * k, v); P([[12, 18], [20, 23], [27, 23], [31, 20], [29, 18], [23, 18], [16, 12]]); P([[20, 23], [18, 27], [23, 24]]);
+    S(11, 10, 22, 4, 3.2); S(9, 9, 18, 1, 3); S(-12, 12, -22, 3, 3.4); S(-9, 11, -16, 0, 3); S(-15, 17, -23, 25, 2.6); },
+  // a stag leaping (the quarry): the body arched, neck and head up, stubby clipped tines (yew will not hold thin antlers), the fore legs tucked, one hind leg
+  // still on the hedge it springs from
+  stag(M, cx, yb, s, v = 1, dir = 1) { const k = s / 50, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v), S = (a, b, c, d, w) => M.seg(X(a), Y(b), X(c), Y(d), Math.max(2, w * k), v);
+    M.ell(X(0), Y(22), 16 * k, 7.5 * k, v); P([[9, 24], [15, 34], [21, 37], [24, 34], [18, 28], [13, 19]]); M.ell(X(22), Y(35), 4.5 * k, 3.2 * k, v); P([[24, 36], [30, 34], [29, 32], [24, 33]]);
+    S(20, 38, 16, 48, 3); S(17, 44, 11, 47, 2.6); S(22, 38, 25, 48, 3); S(24, 44, 29, 46, 2.6); S(16, 47, 14, 51, 2.2); S(25, 47, 27, 51, 2.2);
+    S(11, 18, 18, 12, 3.2); S(18, 12, 14, 8, 2.8); S(8, 17, 14, 10, 3); S(-12, 19, -24, 10, 3.4); S(-10, 18, -15, 0, 3.4); S(-15, 26, -19, 29, 3); },
   // a peacock on a ball: the body an egg, a slim neck and head with a three-tuft crest, the train falling behind to the ball in a long clipped sweep
   peacock(M, cx, yb, s, v = 1, dir = 1) { const k = s / 60, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v);
     M.ell(X(0), Y(9), 11 * k, 9 * k, v); M.ell(X(2), Y(27), 10 * k, 8 * k, v); P([[4, 30], [10, 30], [12, 46], [8, 47], [5, 36]]); M.ell(X(10), Y(48), 3.6 * k, 3.4 * k, v); P([[12, 47], [17, 46], [12, 45]]);
@@ -488,3 +499,7 @@ export function orangeryBay(T, cx, ys, ww, wh, sd = 81, o = {}) { const wy = ys 
     for (let y = wy - 8; y < wy + ww / 2; y++) for (let x = cx - ww / 2 - 7; x < cx + ww / 2 + 7; x++) { const yc = wy + ww / 2, d = Math.hypot(x + 0.5 - cx, y + 0.5 - yc); if (d < ww / 2 || d > ww / 2 + 6) continue; const a = Math.atan2(yc - y, x + 0.5 - cx), s = (a / Math.PI) * 9; T.px(x, y, at(DR, 3 + (d > ww / 2 + 5 ? 0.8 : 0) + (x > cx ? 0.3 : -0.2) + (Math.abs(s - Math.round(s)) < 0.13 ? -1.6 : 0))); }
     T.poly([[cx - 4, wy - 10], [cx + 4, wy - 10], [cx + 3, wy - 2], [cx - 3, wy - 2]], (x, y) => at(DR, 3 + (x > cx ? 0.9 : 0.2) + (y === wy - 10 ? 0.6 : 0)));
     for (let x = cx - ww / 2 - 4; x < cx + ww / 2 + 4; x++) { T.px(x, ys - 4, at(DR, 4)); T.px(x, ys - 3, at(DR, 3)); T.px(x, ys - 2, at(DR, 1.6)); } }
+
+// THE BELVEDERE's numbers (one design for drb_belvedere and par_sil_belvedere): the mound, the stylobate steps [half width, height], the columns' height and
+// radius, the entablature, the dome, the lantern, its little dome and the pineapple
+export const BELV = { mr: 140, mh: 44, stylo: [[74, 5], [69, 5], [64, 5]], ch: 76, colR: 58, ent: 12, entW: 66, domeR: 64, domeH: 46, lanW: 7, lanH: 14, cap: [8, 6], pine: 16 };

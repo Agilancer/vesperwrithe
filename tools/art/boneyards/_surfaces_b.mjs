@@ -1,6 +1,6 @@
 // The Bone Yards surfaces, part B: five more walls (roster in _surfaces_a.mjs).
 //  by_yew_mass | by_lychgate_frame | by_memento_frieze | by_pyre_wall | by_kerb_terrace
-import { shade, rubble, herring, settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, pebble, spray, mass, board, post,
+import { shade, rubble, pinChips, herring, settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, pebble, spray, mass, board, post,
   tagSet, tagAt, blot, ST, DP, LM, BN, EA, DT, GR, LF, RU, WD, AS, IR, BK, HL, E } from './_surfaces_kit.mjs';
 import { Shape } from '../deco/_brush.mjs';
 
@@ -113,25 +113,34 @@ export const ITEMS = [
     for (const rx of [30, 62, 94, 126, 158, 190, 222, 254]) { const r = new Shape(5, 5); r.rect(1, 0, 3, 5, 1); r.rect(0, 1, 5, 3, 1); relief(im, r, rx - 2, fy + 14, LM, 1.8); for (let j = 4; j < 25; j++) if (j < 12 || j > 20) P(im, rx + 2, fy + j, idx(LM, 0.6)); }
     return settle(shade(im, -1));
   } },
-  // 10. the pyre-house wall: big flints laced with bands of brick and brick quoin piers, all of it blackened by the smoke, the
-  // worst in rising tongues; low down the ash rakes have scored the soot back to the stone, four tines at a time
-  { k: 'by_pyre_wall', title: 'Pyre-house wall: herringbone flint between bands of tile lacing, smoke-blackened, rake-scored', kind: 'wall', paint() {
-    const S = 256, im = mkI(S, LM, 0.8);
-    limeGround(im, 0.9, 61);
-    // three bands of tile lacing at uneven heights (three courses of thin tile each), herringbone flint between, each course leaning the other way
-    const lace = [20, 106, 190], LH = 9; let lean = 1;
-    for (let b = 0; b < 3; b++) { let y = lace[b] + LH; const end = (b < 2 ? lace[b + 1] : lace[0] + S);
-      while (y < end) { const h = Math.min(end - y, 14 + Math.floor(hash(y, b, 62) * 4)); if (h >= 8) herring(im, y % S, h, lean, 31 + b); lean = -lean; y += h; } }
-    const tile = (x, y, w, q) => { for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { if (i === w - 1 || j === 2) { P(im, x + i, y + j, idx(LM, 0.6)); tagSet(im, x + i, y + j, 0); continue; }
-      P(im, x + i, y + j, idx(HL, 2.6 + (q < 0.3 ? -0.5 : q > 0.75 ? 0.4 : 0) + (j === 0 ? 0.7 : 0) + (i === w - 2 ? 0.3 : 0))); tagSet(im, x + i, y + j, 2); } };
-    for (const ly of lace) for (let c = 0; c < 3; c++) for (let x = -((c % 2) * 7), k = 0; x < S; x += 14, k++) tile(x, ly + c * 3, 14, hash(k, ly + c, 63));
+  // 10. the pyre-house wall: the yards' coursed flint, laced every 40 px or so with two courses of thin tile, the lacing breaking
+  // joint with itself; the smoke has blackened it from the foot up in three hard bands with ragged tops, the worst at the foot, and
+  // low down the ash rakes have scored the soot back to the stone, three tines at a time, 2 px wide
+  { k: 'by_pyre_wall', title: 'Pyre-house wall: coursed flint laced with tile, soot-banded from the foot, rake-scored', kind: 'wall', paint() {
+    const S = 256, im = mkI(S, LM, 0.9);
+    limeGround(im, 1, 61);
+    // the flint between the lacing bands: courses of 8..11 (a pinning course of 6 in the taller lifts)
+    const lace = [0, 42, 82, 124, 166, 208], LH = 6;
+    lace.forEach((ly, b) => { const top = ly + LH, end = b < lace.length - 1 ? lace[b + 1] : S, H = end - top, rows = H >= 40 ? [10, 6, 11, 9, H - 36] : H >= 36 ? [11, 6, 10, H - 27] : [10, 11, H - 21];
+      flintCourses(im, { rows, y0: top, seed: 70 + b, gap: 1, sq: 6, inset: () => 0, w: (k, q, r) => (rows[r] <= 7 ? 4 + Math.floor(q * 3) : 6 + Math.floor(q * 5)) }); });
+    pinChips(im, 62);
+    // the tile lacing: two courses of thin tile (2 px and a 1 px joint), 12..18 long, the upper course breaking joint with the lower
+    for (const ly of lace) for (let c = 0; c < 2; c++) { const y = ly + c * 3, ws = fit(S, (k, q) => 12 + Math.floor(q * 7), ly * 3 + c + 5);
+      let x = c ? 7 : 0; ws.forEach((w, k) => { const q = hash(k, ly + c, 63), b = 2.6 + (q < 0.3 ? -0.5 : q > 0.75 ? 0.4 : 0);
+        for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j;
+          if (i === w - 1 || j === 2) { P(im, X, Y, idx(LM, 0.6)); tagSet(im, X, Y, 0); continue; }
+          P(im, X, Y, idx(HL, b + (j === 0 ? 0.8 : 0) + (i === w - 2 ? 0.4 : 0) - (i === 0 ? 0.4 : 0))); tagSet(im, X, Y, 2); }
+        x += w; }); }
     jointShade(im, -1);
-    // the smoke: in rising tongues one step down, the worst two (hard bands)
-    const T = field(66, S, 6, 4);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = T(x * 2, y * 0.3); if (f > 0.02) lift(im, x, y, f > 0.24 ? -2 : -1); }
-    // rake scores: four tines dragged down and across, scraping the soot back by a step
-    for (const [x, y, n, dx] of [[40, 226, 12, 1], [170, 220, 10, -1]]) for (let tn = 0; tn < 4; tn++) for (let k = 0; k < n; k++) { const xx = x + tn * 3 + Math.round(k * 0.7 * dx), yy = y + k; lift(im, xx, yy, 1); if (k < 2) lift(im, xx, yy, 1); }
-    return settle(im);
+    shade(im, -1);
+    // the smoke: three hard bands rising from the foot, each with a ragged top (the soot's tide-marks), darkest at the foot
+    const Wb = field(66, S, 5, 6);
+    for (let x = 0; x < S; x++) { const w1 = Math.round(Wb(x, 0) * 7), w2 = Math.round(Wb(x, 40) * 9), w3 = Math.round(Wb(x, 90) * 10);
+      for (let y = 0; y < S; y++) { const e1 = 206 + w1, e2 = 150 + w2, e3 = 92 + w3, d = y >= e1 ? 3 : y >= e2 ? 2 : y >= e3 ? 1 : 0, tide = y === e1 || y === e2 || y === e3 || y === e2 + 1 || y === e1 + 1; if (d) lift(im, x, y, -d - (tide && d < 3 ? 1 : 0)); } }
+    // rake scores: three tines dragged down and across through the foot band, 2 px wide, scraping the soot back two steps
+    for (const [x, y, n, dx] of [[34, 222, 16, 0.5], [150, 226, 12, -0.4], [208, 218, 14, 0.3]]) for (let tn = 0; tn < 3; tn++) for (let k = 0; k < n; k++) {
+      const xx = x + tn * 5 + Math.round(k * dx), yy = y + k; for (let i = 0; i < 2; i++) lift(im, xx + i, yy, k < n - 3 ? 2 : 1); }
+    return im;
   } },
   // 11. the terrace wall rebuilt of old grave kerbs and broken headstones laid as walling: moulded kerbs as stretchers, headstones on
   // their sides showing a shaped shoulder and a broken end (their lettering upside down), earth-bonded, grass in the joints
