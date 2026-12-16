@@ -32,7 +32,7 @@ export function vaultBand(T, yb, o = {}) { const b = o.b ?? 2; K.tufa(T, 0, 0, W
   for (const [cx, w] of o.luc || []) K.lucMouth(T, cx, 0, yb, w); }
 // a gallery seen deep through a mouth: the far wall at depth (dimmer, finer), its loculi, the floor, maybe a farther mouth; painted on the mouth's own canvas
 export const deepGallery = (o = {}) => (B, w, h) => { const b = o.b ?? 1.6; K.tufa(B, 0, 0, w, h, { b, seed: o.seed ?? 5, picks: 0.6, ref: h });
-  if (o.loc !== false) K.loculi(B, 2, w - 2, Math.round(h * 0.2), h - 14, { h: 9, gap: 6, wmin: 16, wmax: 26, sep: 4, b, v: -1.5, seed: o.seed ?? 5 });
+  if (o.loc !== false) K.loculi(B, 2, w - 2, Math.round(h * 0.18), h - 14, { h: 12, gap: 4, wmin: 28, wmax: 40, sep: 5, child: 0, b, v: -1.5, seed: o.seed ?? 5 });
   if (o.far) K.mouth(B, w / 2 + (o.farX ?? 0), h - 4, Math.round(w * 0.42), Math.round(h * 0.6), { b: b - 0.6, kind: o.farKind ?? 'round' });
   for (let x = 0; x < w; x++) { B.px(x, h - 4, at(TU, b)); for (let y = h - 3; y < h; y++) B.px(x, y, at(TU, b - 1)); }
   fog(B, o.fog ?? 0.4); };
@@ -56,11 +56,13 @@ export class Sil {
 }
 export const silStrip = (H, fn, o = {}) => () => { const T = new Cv(W, H, true), S = new Sil(H), post = fn(S, T, H); S.paint(T, o); for (const l of S.lights) l(T); if (typeof post === 'function') post(T, H, S); return T; };
 // a shaft of moonlight over ALPHA (a silhouette strip): thin cold bands of opaque haze, falling toward the lower left from (xm, ym), edges dithered, densest at the mouth
-export function airShaft(T, xm, ym, yEnd, w, o = {}) { const sl = o.slant ?? 0.22, sd = o.seed ?? 4;
-  for (let y = ym; y < yEnd; y++) { const q = (y - ym) / Math.max(1, yEnd - ym), cx = xm - (y - ym) * sl, hw = w / 2 * (1 + q * 0.3);
-    for (let x = Math.floor(cx - hw - 1); x <= cx + hw + 1; x++) { if (T.a(x, y)) continue; const e = Math.abs(x + 0.5 - cx) / hw, dens = (1 - q * 0.8) * (e < 0.3 ? 1 : e < 1 ? 0.62 : 0.2), band = pn(x - Math.round((y - ym) * -sl), 0, 4, 1, sd) > 0.45;
-      if (dens > bayer(x, y) + (band ? 0 : 0.3)) T.px(x, y, e < 0.3 && q < 0.35 ? Mi[2] : q < 0.6 ? Mi[1] : Mi[0]); } }
-  for (let i = 0; i < (o.motes ?? 5); i++) { const y = ym + 8 + Math.floor(hash(i, 1, sd) * (yEnd - ym - 16)), cx = xm - (y - ym) * sl + (hash(i, 2, sd) - 0.5) * w; T.px(cx, y, Mi[2]); T.px(cx + 1, y, Mi[2]); } }
+export function airShaft(T, xm, ym, yEnd, w, o = {}) { const sl = o.slant ?? 0.22, sd = o.seed ?? 4, len = Math.max(1, yEnd - ym);
+  // TWO HARD BANDS of cold haze over the alpha: a core (Mi[1]) inside the beam (Mi[0]); dither only along their edges and where each dies away; dust in 2 px clusters
+  for (let y = ym; y < yEnd; y++) { const q = (y - ym) / len, cx = xm - (y - ym) * sl, hw = w / 2 * (1 + q * 0.3), cw = hw * 0.42, fade = q > 0.7 ? (q - 0.7) / 0.3 : 0;
+    for (let x = Math.floor(cx - hw - 1); x <= cx + hw + 1; x++) { if (T.a(x, y)) continue; const dx = x + 0.5 - cx; let n = Math.abs(dx - hw * 0.12) < cw && q < 0.6 ? 2 : Math.abs(dx) < hw ? 1 : 0;
+      if (n === 2 && Math.abs(Math.abs(dx - hw * 0.12) - cw) < 1 && bayer(x, y) > 0.5) n = 1; if (n === 2 && q > 0.48 && bayer(x, y) < (q - 0.48) / 0.12) n = 1; if (n === 1 && Math.abs(dx) > hw - 1.5 && bayer(x, y) > 0.5) n = 0; if (n && fade && bayer(x + 1, y) < fade) n = 0;
+      if (n) T.px(x, y, n === 2 ? Mi[1] : Mi[0]); } }
+  for (let i = 0; i < (o.motes ?? 5); i++) { const y = ym + 8 + Math.floor(hash(i, 1, sd) * len * 0.7), xx = Math.round(xm - (y - ym) * sl + (hash(i, 2, sd) - 0.5) * w * 0.7); if (T.a(xx, y)) continue; T.px(xx, y, Mi[2]); T.px(xx + 1, y, Mi[2]); } }
 // a skull pyramid as a mask: rows of skull outlines (7 wide) stepping in, each skull's sockets left as a hollow
 export function silSkulls(S, cx, yb, n0, o = {}) { const v = o.v ?? 1, rows = o.rows ?? n0; for (let r = 0; r < rows; r++) { const n = n0 - r; if (n <= 0) break; const y = yb - (r + 1) * 6, x0 = Math.round(cx - n * 4);
   for (let i = 0; i < n; i++) { const x = x0 + i * 8; S.rect(x + 1, y, x + 6, y + 1, v); S.rect(x, y + 1, x + 7, y + 5, v); S.rect(x + 2, y + 5, x + 5, y + 6, v); S.set(x + 1, y + 2, 4); S.set(x + 2, y + 2, 4); S.set(x + 4, y + 2, 4); S.set(x + 5, y + 2, 4); S.set(x + 1, y + 3, 4); S.set(x + 4, y + 3, 4); } } }

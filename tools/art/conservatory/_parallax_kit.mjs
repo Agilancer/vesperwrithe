@@ -12,6 +12,8 @@ export { K };
 const { Cv, at, hash, pmod, lit, darken, comp, bayer, GL, PI, SK, Dp, E, Z, MO, night, glassIdx } = K;
 export const W = 512;
 export const Tx = (h) => new Cv(W, h, true);
+// smooth in y as well: fb interpolated between rows of `sy` px
+export const fb2 = (x, y, seed = 0, sy = 16) => { const yi = Math.floor(y / sy), f = y / sy - yi, s = f * f * (3 - 2 * f); return fb(x, seed, yi) * (1 - s) + fb(x, seed, yi + 1) * s; };
 export const fb = (x, seed = 0, y = 0) => K.pn(x, 128, seed, y) * 0.5 + K.pn(x, 32, seed + 3, y) * 0.3 + K.pn(x, 8, seed + 7, y) * 0.2;
 // paint fn on a wrapping layer, step it `dim` steps down its ramps, lay it on T
 export function layer(T, fn, dim = 0) { const B = new Cv(W, T.h, true); fn(B); if (dim) darken(B, dim); comp(T, B); return B; }
@@ -37,7 +39,12 @@ export class Sil {
   poly(pts, v = 1) { const C = new Cv(W, this.h, true); C.poly(pts, 0xff000000); this.fromImg(C, v); }
   fn(x0, x1, top, yb, v = 1) { for (let x = Math.floor(x0); x < Math.ceil(x1); x++) { const t = Math.round(top(x)); for (let y = t; y < yb; y++) this.set(x, y, v); } }
   // every opaque pixel of an image becomes mask v; its glass pixels (the green glass ramp) become panes (paint a dimmer pane tone)
-  fromImg(C, v = 1, o = {}) { const glass = new Set(GL.slice(1)); for (let y = 0; y < Math.min(C.h, this.h); y++) for (let x = 0; x < W; x++) { const c = C.get(x, y); if (c >>> 24) this.set(x, y, v, o.panes !== false && glass.has(c) ? 1 + (GL.indexOf(c) >= 5 ? 1 : 0) : 0); } }
+  fromImg(C, v = 1, o = {}) { const glass = new Set(GL.slice(1)), sky = new Set(o.holes === false ? [] : SK); for (let y = 0; y < Math.min(C.h, this.h); y++) for (let x = 0; x < W; x++) { const c = C.get(x, y); if (!(c >>> 24) || sky.has(c)) continue; this.set(x, y, v, o.panes !== false && glass.has(c) ? 1 + (GL.indexOf(c) >= 5 ? 1 : 0) : 0); } }
+  // a glazed shape as mask: inside(x, y) is the shape; bars every p (bw wide) from ox, rails at ys, a frame round its edge; panes between; holes [x, y, r] open
+  glass(inside, x0, y0, x1, y1, v, o = {}) { const p = o.p ?? 16, bw = o.bw ?? 2, ox = o.ox ?? 0, ys = o.ys ?? [], holes = (o.holes ?? []).map(([hx, hy, r]) => K.jag(hx, hy, r, hx + hy));
+    for (let y = Math.floor(y0); y < y1; y++) for (let x = Math.floor(x0); x < x1; x++) { if (!inside(x, y)) continue; if (holes.some((h) => K.pip(h, x + 0.5, y + 0.5))) { if (o.keepHole) this.set(x, y, 0); continue; }
+      const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1) || !inside(x - 2, y) || !inside(x + 2, y) || !inside(x, y - 2), bar = pmod(x - ox, p) < bw || ys.some((r) => y >= r && y < r + 2);
+      this.set(x, y, v, edge || bar ? 0 : 1); } }
   paint(T, pal = SILPAL) { for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const i = y * W + x, v = this.m[i]; if (!v) continue; const P = pal[v] ?? pal[1]; let c = this.g[i] ? (this.g[i] === 2 ? lit(P[1], 1) : P[1]) : P[0];
       if (!this.get(x, y - 1) && this.get(x, y + 1)) c = P[2]; else if (!this.get(x + 1, y) && this.get(x - 1, y) && this.get(x, y - 1)) c = P[3]; T.px(x, y, c); } }
 }
@@ -109,7 +116,7 @@ export function banana(T, x, yb, o = {}) { const h = o.h ?? 90, sd = o.seed ?? 4
 // broad patches, darker toward its foot where it is undercut, a black shadow line under the ledge above; vertical joints now and then (a dark crack with a lit
 // right lip); moss on the ledges in patches. inside(x, y) says where rock is. Wrap-safe.
 export function strata(T, inside, y0, y1, o = {}) { const bed = o.bed ?? 30, sd = o.seed ?? 3, R = o.R ?? K.RK, TW = 2 * Math.PI / W;
-  const top = (x, k) => y0 + k * bed + Math.round(5 * Math.sin(x * TW * 3 + k * 2.1) + 3 * Math.sin(x * TW * 11 + k * 1.3) + 2 * (fb(x, sd + k) - 0.5) * 3);
+  const top = (x, k) => y0 + k * bed + Math.round(3 * Math.sin(x * TW * 3 + k * 2.1) + (fb(x, sd + k) - 0.5) * 18 + (K.pn(x, 16, sd + k * 7) - 0.5) * 4);
   for (let x = 0; x < W; x++) { let k = -1; for (let y = y0; y < y1; y++) { while (y >= top(x, k + 1)) k++; if (!inside(x, y)) continue; const t0 = top(x, k), t1 = top(x, k + 1), j = y - t0, d = t1 - y;
       let c; if (j === 0) c = at(R, 3); else if (j === 1) c = at(R, fb(x, sd + 30 + k, 0) > 0.45 ? 3 : 2); else if (d <= 1) c = at(R, 0); else { const m = fb(x, sd + 40 + k, (y - t0) >> 3) * 0.7 + fb(x, sd + 50, y >> 3) * 0.3; c = at(R, m > 0.58 ? 2 : m > 0.4 ? (d < 5 ? 1 : 2) : 1); if (d < 4 && d > 1) c = at(R, 1); }
       T.px(x, y, c); } }

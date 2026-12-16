@@ -161,6 +161,14 @@ export function boneCurve(img, pts, o = {}) { const b = o.b ?? 4, w = o.w ?? 2, 
     for (let q = 0; q < w; q++) { const off = q - (w - 1) / 2, X = Math.round(samples[k][0] + nx * off), Y = Math.round(samples[k][1] + ny * off), side = off * sg, key = X + ',' + Y, t = b + (side > 0.2 ? 1 : side < -0.2 ? -1 : 0);
       if (!done.has(key) || t > done.get(key)) { done.set(key, t); img.px(X, Y, idx(R, t)); } } }
   if (o.knuckles) for (let i = 1; i + 1 < pts.length; i++) boneGrid(img, ['.sx.', 'soxx', '.ss.'], Math.round(pts[i][0]) - 2, Math.round(pts[i][1]) - 1, { d: b - 4 });
+  // o.joints: the stroke made of short bones end to end, a joint every o.joints px along it: the shaft swells a pixel each side into the
+  // knuckle (lit on the light side), a dark seam across it, the head beyond the seam lit
+  if (o.joints) { let acc = 0, next = o.joints, total = 0; for (let k = 1; k < samples.length; k++) total += Math.hypot(samples[k][0] - samples[k - 1][0], samples[k][1] - samples[k - 1][1]);
+    for (let k = 1; k < samples.length - 1; k++) { acc += Math.hypot(samples[k][0] - samples[k - 1][0], samples[k][1] - samples[k - 1][1]); if (acc < next || acc > total - 3) continue; next += o.joints;
+      const a = samples[k - 1], c = samples[k + 1], L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, ux = (c[0] - a[0]) / L, uy = (c[1] - a[1]) / L, nx = -uy, ny = ux, sg = ny * -0.8 + nx * 0.6 > 0 ? 1 : -1;
+      for (let q = -(w + 1) / 2; q <= (w + 1) / 2 + 0.01; q += 1) { const X = Math.round(samples[k][0] + nx * q), Y = Math.round(samples[k][1] + ny * q), side = q * sg, edge = Math.abs(q) >= w / 2;
+        img.px(X, Y, edge ? idx(R, b + (side > 0 ? 1 : -1)) : R[1]);
+        const X2 = Math.round(samples[k][0] + nx * q + ux * 1.4), Y2 = Math.round(samples[k][1] + ny * q + uy * 1.4); if (!edge && side > -0.6) img.px(X2, Y2, idx(R, b + 2)); } } }
   return img; }
 // a vertebra seen from the front: a round body with its two transverse wings and the spine's point under it, 7 x 4; o.s 1 a small one 5 x 3
 export const VERT = [['.sxox.', 'soxxxx', '.soox.', '..s...'], ['.sox.', 'sooxx', '.ss..']];

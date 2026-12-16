@@ -12,8 +12,8 @@
 //                                                              rolled apart, neck and handle whole, three sherds before it
 //  a  sf_oil_jar        the lamp-oil jar            36 x 40  a great coarse storage jar on a ring of tufa stones, a board lid weighted with a
 //                                                              stone, a bronze dipper hooked on the rim, a trefoil jug at its foot
-//  a  sf_lamp_steps     the lamp-filler's steps     38 x 31  a three-tier oak stand of cold lamps of five forms, a bronze filler and a coil
-//                                                              of wick: the lamps of the galleries waiting to be filled
+//  a  sf_lamp_steps     the lamp-filler's steps     52 x 30  a stepped oak stand of cold lamps in profile (air between them), a bronze filler, wick
+//                                                              on the floor tread: the lamps of the galleries waiting to be filled
 //  a  sf_situla_stand   a holy-water situla         28 x 50  a bronze bucket with a flared lip and incised arcades hung by its bail from a
 //                                                              bronze crook stand in a tufa socket, its sprinkler leant in it
 //  a  sf_drip_basin     a basin under a seep        42 x 22  a trough cut from one tufa block on two chocks, the water lying level, lime crust
@@ -31,7 +31,7 @@
 //                                                              rubble and grit fanned at the foot
 //  b  sf_block_rollers  a tufa block on rollers     54 x 24  a squared tufa block on three oak rollers, an iron bar under its end, two wedges
 //  b  sf_prie_dieu      a stone kneeler             30 x 38  a tufa kneeling step worn into two knee hollows and a sloped book desk (36)
-//  b  sf_votive_table   a votive table              38 x 38  a tufa mensa (top 35) on a pier with offerings: cold lamps, a bronze patera,
+//  b  sf_votive_table   a votive table              38 x 38  a tufa mensa (top 35) on a pier with offerings: cold lamps, a bronze bowl,
 //                                                              a clay ex-voto foot, a little jug
 //  c  sf_bone_bench     a bench on bone piers       58 x 20  a tufa slab seat (17) on two piers of long bones laid crosswise, ends showing
 //  c  sf_bone_chair     the abbot's bone chair      30 x 58  a chair (seat 22) framed in long bones, a crest of vertebrae, an oak seat
@@ -55,7 +55,7 @@
 //                                                              and a broad hat with a shell
 //  d  sf_chasse_pillar  a reliquary on a pillar     24 x 56  a house-shaped reliquary of bone plaques in dull bronze strips on a short tufa
 //                                                              pillar (its ridge at 56)
-import { mk, item, shape, cy, cH, bx, tufa, longBone, clayLamp, wick, post, beam, pole, cord, lash, stone, water, soot, stain, down, on, run, grid,
+import { mk, item, shape, cy, cH, bx, tufa, longBone, clayLamp, wick, stamp, post, beam, pole, cord, lash, stone, water, soot, stain, down, on, run, grid,
   H, cl, idx, TU, OB, CL, DP, BZ, VG, WD, BK, I, HL, RU, BT, RB, RG, LM, CRM, MB, DT, TF, LS, FL } from './_scenery_kit.mjs';
 
 // 1 a bronze lamp tree: a turned shaft on three lion-paw legs, two scrolled arms and a top dish, each carrying a clay lamp
@@ -182,26 +182,23 @@ const oilJar = () => mk(38, 41, (img) => {
   for (const [x, y, c] of [[31, 27, HL[5]], [32, 26, HL[5]], [34, 26, HL[6]], [35, 27, HL[5]], [30, 29, HL[3]], [29, 30, HL[3]], [29, 31, HL[3]], [30, 32, HL[2]]]) img.px(x, y, c);
   return []; });
 
-// 6 the lamp-filler's steps: a little three-tier oak stand of cold lamps waiting to be filled, each tier a lamp of another form, the
-//   bronze filler on the top step, a coil of wick on the floor tier
-const lampSteps = () => mk(40, 31, (img) => {
-  const yb = 30;
-  // the stand: three treads stepping up to the right on two sides boards, the boards cut in steps
-  const T = [[2, 38, yb - 7], [12, 38, yb - 16], [22, 38, yb - 25]];
-  for (const [x0, x1, y] of T) { beam(img, x0, y, x1 - x0, 3, WD, 2, { seed: y }); }
-  for (const [x0, , y] of T) { post(img, x0 + 1, y + 3, 2, yb - y - 3, WD, 1, { top: false }); }
-  post(img, 35, yb - 22, 3, 22, WD, 2, { seed: 4, top: false });
-  for (let i = 2; i < 38; i++) img.px(i, yb, WD[0]);
-  // the lamps: on the floor tier a big pink-ware one and a small round one; a long slipper lamp and a leaf-handled one on the middle;
-  // a bronze lamp with a lid knob and the oil filler on the top
-  clayLamp(img, 10, yb - 7, { dir: 1, big: true, R: HL, b: 4 }); clayLamp(img, 25, yb - 7, { dir: 1 });
-  for (let i = 0; i < 9; i++) { const h = i < 1 ? 2 : i > 6 ? 2 : 3; for (let j = 0; j < h; j++) img.px(16 + i, yb - 17 - j, idx(CL, 3 + (j === h - 1 ? 1 : 0) + (i > 5 ? 1 : 0) - (j === 0 ? 1 : 0))); } img.px(24, yb - 18, DP[0]); img.px(18, yb - 19, CL[1]);
-  clayLamp(img, 30, yb - 16, { dir: 1, R: BT, b: 3 }); for (let j = 0; j < 3; j++) img.px(26, yb - 19 - j, BT[j === 2 ? 4 : 3]); img.px(25, yb - 20, BT[2]);
-  clayLamp(img, 27, yb - 25, { dir: 1, R: BZ, b: 3 }); img.px(27, yb - 30, BZ[5]); img.px(26, yb - 30, BZ[4]);
-  // soot black on the nozzles
-  for (const [x, y] of [[16, yb - 10], [29, yb - 10], [34, yb - 19]]) { on(img, x, y, DT[1]); on(img, x + 1, y, DT[2]); }
-  // a coil of wick on the floor tier's left end
-  for (let i = 0; i < 3; i++) { img.px(3 + i, yb - 8, RB[i % 2 ? 3 : 2]); img.px(3 + i, yb - 9, RB[i === 2 ? 3 : 2]); }
+// 6 the lamp-filler's steps: a little stepped oak stand of three treads, each narrower than the one below and carried on short posts
+//   standing on it, open between (the wall shows through), with cold lamps in profile waiting to be filled (terracotta, grey ware, a bronze
+//   one with a lid knob), air between them, a bronze filler jug on the top tread, a coil of wick at the end of the floor tread
+const lampSteps = () => mk(54, 31, (img) => {
+  const yb = 30, T = [[1, 53, yb - 4], [4, 50, yb - 13], [11, 43, yb - 22]];
+  for (const x of [2, 24, 47]) post(img, x, yb - 1, 5, 2, WD, 1, { top: false });
+  for (let k = 1; k < 3; k++) { const [x0, x1, y] = T[k], yl = T[k - 1][2]; for (const x of [x0 + 1, x1 - 3]) post(img, x, y + 3, 2, yl - y - 3, WD, 1, { top: false }); }
+  for (const [x0, x1, y] of T) beam(img, x0, y, x1 - x0, 3, WD, 2, { seed: y });
+  // the lamps (9 x 5, nozzles to the right) with air between them; a bronze filler jug on the top tread
+  const lamp = (cx, y, R, b) => clayLamp(img, cx, y, { dir: 1, R, b });
+  lamp(12, yb - 4, CL, 3); lamp(26, yb - 4, LS, 4); lamp(40, yb - 4, CL, 2);
+  lamp(19, yb - 13, BZ, 3); lamp(32, yb - 13, CL, 4); for (const [x, c] of [[20, BZ[4]], [21, BZ[5]]]) img.px(x, yb - 19, c);
+  lamp(19, yb - 22, CL, 3);
+  grid(img, 30, yb - 29, ['.lc..', '..bl.', 'h.bbl', 'hsbbl', '.sbbbl', '.sbbbl', '..ss.'], { h: BZ[2], s: BZ[2], b: BZ[3], l: BZ[4], c: BZ[5] });
+  for (const [x, y] of [[32, yb - 25], [33, yb - 24]]) img.px(x, y, VG[1]);
+  // a coil of wick at the floor tread's right end
+  for (let i = 0; i < 4; i++) { img.px(47 + i, yb - 5, RB[i % 2 ? 3 : 2]); if (i > 0 && i < 3) img.px(47 + i, yb - 6, RB[i === 2 ? 3 : 2]); }
   return []; });
 
 // 7 a holy-water situla hung by its bail from the hook of a bronze crook stand in a tufa socket, its sprinkler leant in it
@@ -250,7 +247,7 @@ export const ITEMS = [
   item('sf_amphora_rack', 'Three oil amphorae of three kinds stood toe-down in a sand-filled oak trough and leant on a rail between two posts: a globular rust-red one, a tall slender one with long handles, a small spatheion; pitch stoppers, worn painted marks, a black oil run', amphoraRack),
   item('sf_amphora_broken', 'A slender amphora lying on its side, snapped across the belly, the toe end rolled a little apart, the inside black through the jagged break, the wall thickness lit; its neck, rolled mouth and handle whole; three curved sherds before it', amphoraBroken),
   item('sf_oil_jar', 'The lamp-oil store: a great coarse storage jar set in a ring of tufa stones, cord-impressed shoulder and a combed wave, a board lid weighted with a stone, a bronze dipper hooked over the rim, oil runs down its lit side; a trefoil jug at its foot', oilJar),
-  item('sf_lamp_steps', "The lamp-filler's steps: a little three-tier oak stand (top tread 25) of cold clay lamps of five forms waiting to be filled (a big pink-ware one, a small round one, a long slipper lamp, a leaf-handled one, a bronze one with a lid knob), nozzles black with soot, a coil of wick", lampSteps),
+  item('sf_lamp_steps', "The lamp-filler's steps: a little stepped oak stand of three treads (top tread 26), each on short posts, open between, of cold lamps in profile waiting to be filled (terracotta, grey ware, a bronze one with a lid knob), each with its filling hole, ring handle and sooty pointed nozzle, air between them, a bronze filler jug on the top tread, a coil of wick", lampSteps),
   item('sf_situla_stand', 'A holy-water situla: a waisted bronze bucket with a flared lip and two incised bands of little arcades, hung by its bail from a bronze crook stand set in a tufa socket (crook at 46), its sprinkler leant in it, verdigris where the water slops', situlaStand),
   item('sf_drip_basin', 'A basin under a seep: a trough cut from one tufa block on two chocks, the water lying level under the rim, a cake of lime crust grown over its right lip where the drip falls and running down its face, the stone dark with damp there; a bronze cup on the left rim', dripBasin),
 ];

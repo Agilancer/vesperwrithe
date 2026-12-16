@@ -111,6 +111,11 @@ const LAMP = { 1: ['.Hh......', 'h.blolc..', 'hsbbbblw.', '.sbbbblbk', '..ssss..
 export function clayLamp(img, cx, yb, o = {}) { const R = o.R || CL, b = o.b ?? 3, d = o.dir ?? 1, x0 = cx - (d > 0 ? 3 : 4), top = yb - 5;
   grid(img, x0, top, LAMP[d > 0 ? 1 : -1], { h: idx(R, b), H: idx(R, b - 1), s: idx(R, b - 1), b: idx(R, b), l: idx(R, b + 1), c: idx(R, b + 2), o: R[0], w: DP[0], k: DT[1] });
   return [x0 + (d > 0 ? 7 : 1), top + 2]; }
+// paint fn(scratch) over what is painted already, ringed by the outline ink where it lies over other paint (a lamp in front of a dark riser
+// keeps its edge): the outline() pass only rings what stands against the air
+export function stamp(img, fn, c = OL) { const sc = new Img(img.w, img.h); fn(sc);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!sc.a(x, y)) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (!sc.a(X, Y) && img.a(X, Y)) img.px(X, Y, c); } }
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (sc.a(x, y)) img.px(x, y, sc.get(x, y)); return img; }
 // a wick flame: a small tongue of ENV.flame standing on (x, y), h tall (3..5), leaning off the light; nothing round it
 export function wick(img, x, y, h = 4) { const P = [[0, 0, 1], [0, -1, 3], [1, -1, 2], [0, -2, 4], [-1, -1, 2], [0, -3, 3], [0, -4, 2]]; for (const [i, j, c] of P) if (-j < h) img.px(x + i, y - 1 + j, FL[c]); return [x, y - 2]; }
 

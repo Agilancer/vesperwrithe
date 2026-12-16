@@ -4,10 +4,13 @@
 export * from './_large_kit.mjs';
 import { Img, outline, OL, H } from './_large_kit.mjs';
 // an extra: a w x h picture painted by fn(img) (which may return flame points); o.ol false for a decal (no outline); o.flameAt lifts a wall light
-// so its (first) flame burns that many px over the floor (the baker crops empty rows, so the anchor carries the lift)
-export function ex(k, title, at, w, h, fn, o = {}) { const { ol = true, flameAt, ...rest } = o;
-  const paint = () => { const img = new Img(w, h); const r = fn(img); if (ol) outline(img, OL); return Array.isArray(r) && r.length ? { img, flames: r } : img; };
+// so its (first) flame burns that many px over the floor (the baker crops empty rows, so the anchor carries the lift); o.olo the outline's options
+// (o.olo.only(x, y) false keeps the outline out of a place, such as a doorway's opening)
+export function ex(k, title, at, w, h, fn, o = {}) { const { ol = true, flameAt, olo, foot, ...rest } = o;
+  const paint = () => { const img = new Img(w, h); const r = fn(img); if (ol) outline(img, OL, olo || {}); return Array.isArray(r) && r.length ? { img, flames: r } : img; };
   const it = { k, title, at, layer: 'back', ...rest, paint };
+  // a wall piece whose underside must sit `foot` px over the floor (a lintel over a doorway's 72): the anchor carries the lift from the 48 mount
+  if (foot != null && !flameAt) { const r = paint(), b = (r.img || r).bounds(); it.anchor = [Math.floor(b.w / 2), b.h + (foot - 48)]; }
   if (flameAt) { const r = paint(), im = r.img, b = im.bounds(), [, fy] = r.flames[0], footToFlame = b.y + b.h - 1 - fy, foot = flameAt - footToFlame; it.anchor = [Math.floor(b.w / 2), b.h + (foot - 48)]; }
   return it; }
 // a line of one colour between two points (w px square pen)

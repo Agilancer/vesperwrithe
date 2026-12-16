@@ -55,15 +55,16 @@ const frescoPier = (img) => {
   const lost = (x, y) => (x - x0 < 5 && y > 70 && y < 70 + (x - x0) * 6) || (x - x0 > pw - 4 && y > 30 && y < 52) || (y > 14 && y < 26 && x - x0 < 3 + (y % 3 === 0 ? 1 : 0));
   for (let y = 6; y <= yb; y++) for (let x = x0; x < x0 + pw; x++) { if (lost(x, y)) continue; const i = x - x0, u = y;
     let c = PL[2];
-    if (u > yb - 20) c = u > yb - 4 ? Z.dirt[1] : (u === yb - 19 ? FR[4] : FR[3]);
-    else if (u > 16 && u < yb - 24) { if (i === 3 || i === pw - 4 || u === 17 || u === yb - 25) c = FR[4]; else if (i === 5 || i === pw - 6 || u === 19 || u === yb - 27) c = VG[1];
-      else if (i > 5 && i < pw - 6 && u > 19 && u < yb - 27) { c = OC[2]; const ph = ((i * 1.0 - u * 0.45 + Math.round(2.2 * Math.sin(u * 0.11 + i * 0.2))) % 11 + 11) % 11; if (ph < 1) c = FR[3]; else if (ph < 2 && (u >> 2) % 3 === 0) c = FR[3]; else if (H(i >> 1, u >> 1, 7) > 0.85) c = OC[3]; else if (H(i >> 1, u >> 1, 8) > 0.9) c = OC[1]; } }
+    if (u > yb - 26) c = u > yb - 8 ? (u === yb - 7 ? PL[3] : PL[1]) : (u === yb - 25 ? FR[4] : FR[3]);
+    else if (u > 16 && u < yb - 30) { if (i === 3 || i === pw - 4 || u === 17 || u === yb - 31) c = FR[4]; else if (i === 5 || i === pw - 6 || u === 19 || u === yb - 33) c = VG[1];
+      else if (i > 5 && i < pw - 6 && u > 19 && u < yb - 33) { c = OC[2]; const ph = ((i * 1.0 - u * 0.45 + Math.round(2.2 * Math.sin(u * 0.11 + i * 0.2))) % 11 + 11) % 11; if (ph < 1) c = FR[3]; else if (ph < 2 && (u >> 2) % 3 === 0) c = FR[3]; else if (H(i >> 1, u >> 1, 7) > 0.85) c = OC[3]; else if (H(i >> 1, u >> 1, 8) > 0.9) c = OC[1]; } }
     if (i === 0) c = step(c, -1); else if (i === pw - 1) c = step(c, 1);
     img.px(x, y, c); }
   // the edge of the plaster round the losses: lit on the top and right of the plaster, dark on the rock under its lip
   for (let y = 6; y <= yb; y++) for (let x = x0; x < x0 + pw; x++) { if (!lost(x, y)) continue; if (!lost(x, y - 1)) img.px(x, y, TF[1]); else if (!lost(x + 1, y) && x + 1 < x0 + pw) img.px(x + 1, y, PL[4]); }
-  // the cornice
+  // the cornice, and the tufa plinth the pier stands on (the plaster's skirting stops on it; the red dado sits above it, off the floor)
   moulding(img, 0, 0, W, [3, 1, 0, -1, -2, 0], PL, 2);
+  tufa(img, 0, yb - 5, W, 6, { b: 4, seed: 112, band: 3, round: 1 });
 };
 
 // ---- spolia column: a column made up from a ruin: an Attic base on a tufa block, three marble drums and one of grey granite set off true
@@ -115,7 +116,7 @@ const timberShore = (img) => {
 export const ITEMS = [
   ex('ex_tufa_pillar', 'A pillar of the living rock left standing when the gallery was dug, flaring into floor and vault, pick-cut, a lamp niche cut in it with soot above', 'floor', 32, 124, tufaPillar),
   ex('ex_bone_column', 'A column built of bone ends in courses on a tufa base, two bands of skulls set as units, a tufa echinus and abacus', 'floor', 30, 124, boneColumn),
-  ex('ex_fresco_pier', 'A plastered pier painted as yellow marble in a red frame over a red dado, the plaster lost to the tufa at a corner and down an edge', 'floor', 28, 118, frescoPier),
+  ex('ex_fresco_pier', 'A plastered pier on a tufa plinth, painted as yellow marble in a red frame over a red dado and a grey skirting, the plaster lost to the tufa at a corner and down an edge', 'floor', 28, 118, frescoPier),
   ex('ex_spolia_column', 'A column made up from a ruin: an Attic base on tufa, marble drums and one of granite set off true, a small Ionic capital packed up with tile to a tufa impost', 'floor', 28, 114, spoliaColumn),
   ex('ex_timber_shore', 'A single oak prop shoring the vault: a sole plate, folding wedges driven under it, a head-board and packing, iron dogs, a split with a cleat', 'floor', 26, 126, timberShore),
 ];

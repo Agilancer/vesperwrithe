@@ -18,7 +18,7 @@ const boneArchDoor = (img) => {
     boneCourses(img, px0, py0, pw, ph, { seed: 50 + s, d: -1 + (s > 0 ? 0 : -1) + 1, ch: 6, crown: 0.25 });
     hl(img, px0 - 1, py0 - 1, pw + 1, TF[1]); vl(img, px0 - 1, py0 - 1, ph + 1, TF[1]); hl(img, px0, py0 + ph, pw, idx(TF, 6 + lit)); vl(img, px0 + pw, py0, ph + 1, idx(TF, 5 + lit));
     // the impost: a moulded block over the jamb, a step proud of it
-    const ix = x0 - 1, iw = jw + 2;
+    const ix = s < 0 ? x0 - 1 : x0, iw = jw + 1;                            // proud of the jamb's outer face only: the opening stays 42 clear
     moulding(img, ix, ys, iw, [3, 1, 0, -1, -2], TF, 4 + lit); }
   // the arch: rings by radius over the springing
   const ring = new Img(W, img.h), R1 = r0 + 1.6, R2 = r0 + 8.2, R3 = R2 + 1.4, R4 = R3 + 10.4, R5 = R4 + 2.2;
@@ -90,28 +90,33 @@ const boneNewel = (img) => {
     const l = (dx * 0.6 - dy * 0.8) / 4.3; img.px(x, y, idx(TF, l > 0.45 ? 7 : l > 0.1 ? 6 : l > -0.35 ? 5 : 3)); }
 };
 
-// ---- the relieving lintel: a long tufa lintel for a doorway, chamfered on its soffit; over it a relieving triangle framed by two raking
-// stones and laid with short long bones in herringbone, course by course
+// ---- the relieving lintel: a tufa lintel over a doorway (its soffit set 72 over the floor, the door's height), and over it a segmental
+// relieving arch that carries the wall's weight off the lintel to its bearings: a ring of bone ends set radially on tufa skewbacks, a tufa
+// key, a lit tufa extrados; under the arch the tympanum packed with small tufa spalls, a step back in shade
 const relievingLintel = (img) => {
-  const W = img.w, yl = 18;
-  stone(img, 0, yl, W, 7, { R: TF, b: 5, hi: 2, seed: 81 });
-  hl(img, 1, yl + 7, W - 2, TF[2]);
-  const ax = W / 2, ay = 1, bl = 8, br = W - 8;
-  // the infill: herringbone courses inside the triangle
-  for (let y = ay + 3; y < yl; y++) { const f = (y - ay) / (yl - ay), xl = Math.round(ax - (ax - bl) * f) + 3, xr = Math.round(ax + (br - ax) * f) - 3;
-    for (let x = xl; x <= xr; x++) { const c = Math.floor((y - ay) / 4), v = (y - ay) % 4, dir = c % 2 ? 1 : -1, ph = ((x * dir + v) % 5 + 5) % 5;
-      img.px(x, y, v === 3 ? BN[1] : ph === 0 ? BN[2] : ph === 1 ? BN[5] : ph === 2 ? BN[4] : BN[3]); } }
-  // the raking stones
-  for (const s of [-1, 1]) for (let y = ay; y < yl; y++) { const f = (y - ay) / (yl - ay), xe = Math.round(ax + s * (s < 0 ? ax - bl : br - ax) * f);
-    for (let i = 0; i < 4; i++) { const x = xe - s * i + (s < 0 ? 0 : -1); img.px(x, y, idx(TF, s > 0 ? (i === 0 ? 6 : 5) : (i === 0 ? 5 : 4))); } }
-  for (let i = -2; i < 2; i++) img.px(Math.round(ax) + i, ay - 1, TF[7]);
+  const W = img.w, yl = 21, cx = 32, R = (24 * 24 + 11 * 11) / 22, cyc = yl + R - 11, R2 = R + 6, R3 = R2 + 1.8;
+  const ang = (x, y) => Math.atan2(cyc - (y + 0.5), x + 0.5 - cx), a0 = Math.atan2(R - 11, -24), a1 = Math.atan2(R - 11, 24);   // the skewback lines
+  for (let y = 0; y < yl; y++) for (let x = 0; x < W; x++) { const r = Math.hypot(x + 0.5 - cx, cyc - (y + 0.5)), a = ang(x, y), inA = a >= a1 && a <= a0, lt = x > cx + 4 ? 1 : x < cx - 4 ? -1 : 0;
+    if (x < 2 || x > W - 3) continue;
+    if (inA && r >= R && r < R2) img.px(x, y, BN[1]);
+    else if (inA && r >= R2 && r < R3) img.px(x, y, idx(TF, (r > R3 - 1 ? 7 : 5) + lt));
+    else if (inA && r < R && y < yl) { const c = Math.floor(y / 3), L = 4 + (c % 3), off = Math.floor(H(c, 2, 5) * 5), j = (x + off) % L === 0 || y % 3 === 2; img.px(x, y, j ? TF[1] : idx(TF, 3 + (H((x + off) / L | 0, c, 3) > 0.6 ? 1 : 0))); }
+    else if (!inA && r < R3 && y >= yl - 7) img.px(x, y, idx(TF, 4 + lt + (r > R3 - 1.2 ? 2 : 0))); }
+  // the bone ends of the ring, packed end-on along the arc, a step into shade on the left
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + s * (0.1 + (k + 0.5) / 5 * (a0 - Math.PI / 2 - 0.1)), rr = (R + R2) / 2, X = cx + Math.cos(a) * rr, Y = cyc - Math.sin(a) * rr, g = KNOB[[0, 3, 0, 2, 3][k]];
+    boneGrid(img, g, Math.round(X - g[0].length / 2), Math.round(Y - g.length / 2), { d: s < 0 ? -1 : 0, dim: k % 2 === 0 }); }
+  // the key: a plain tufa block through the ring
+  for (let y = Math.floor(cyc - R3); y < Math.ceil(cyc - R) + 1; y++) for (let i = 0; i < 5; i++) img.px(cx - 2 + i, y, idx(TF, y === Math.floor(cyc - R3) ? 7 : i === 4 ? 6 : i === 0 ? 4 : 5));
+  // the lintel: dressed tufa, its soffit chamfered
+  stone(img, 2, yl, W - 4, 7, { R: TF, b: 5, hi: 2, seed: 81 });
+  hl(img, 3, yl + 6, W - 6, TF[3]);
 };
 
 export const ITEMS = [
-  ex('ex_bone_arch_door', 'A doorway frame for a door 42 clear and 72 to the springing: tufa jambs with sunk panels of bone ends, moulded imposts, an arch of a bone-end ring and a band of skulls set upright, a plain tufa key (frame only)', 'floor', 86, 116, boneArchDoor),
+  ex('ex_bone_arch_door', 'A doorway frame for a door 42 clear and 72 to the springing: tufa jambs with sunk panels of bone ends, moulded imposts, an arch of a bone-end ring and a band of skulls set upright, a plain tufa key (frame only)', 'floor', 86, 116, boneArchDoor, { olo: { only: (x, y) => !(x >= 22 && x <= 63 && (y >= 42 || Math.hypot(x + 0.5 - 43, 42 - (y + 0.5)) < 21)) } }),
   ex('ex_skull_cornice', 'A skull cornice: a tufa slab over long bones laid end to end, a course of skulls set as units and a bed of bone ends, stopped by tufa blocks', 'wall', 64, 22, skullCornice),
   ex('ex_cable_course', 'A tufa string course carved as a rope, the strands lit on their upper right, fillets above and below', 'wall', 64, 10, cableCourse),
   ex('ex_bench_end', 'The end of a rock-cut banquet bench (the seat 17 px up), its arm rising to a scroll with the volute cut in its face', 'floor', 34, 28, benchEnd),
   ex('ex_bone_newel', 'A newel at a stair foot: a tufa base, a shaft of femur ends in courses with an iron band, a moulded cap and a tufa ball', 'floor', 18, 52, boneNewel),
-  ex('ex_relieving_lintel', 'A tufa lintel for a doorway with a relieving triangle over it, framed by raking stones and laid with bones in herringbone', 'wall', 64, 27, relievingLintel),
+  ex('ex_relieving_lintel', 'A tufa lintel over a doorway (its soffit at 72) under a segmental relieving arch of bone ends set radially on tufa skewbacks, a tufa key, the tympanum packed with spalls', 'wall', 64, 30, relievingLintel, { foot: 72 }),
 ];

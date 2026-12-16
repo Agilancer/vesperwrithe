@@ -26,7 +26,7 @@ export const Dp = E.deep, St = E.stone, Lp = E.lampstone, Lm = E.limeH, Hl = E.h
 export const Fc = Z.fleshC, Dt = Z.dirt, Bn = Z.bone, Gb = Z.gambeson, Rb = Z.ragB, Ru = Z.rust, Bt = Z.boot, Fb = Z.fleshB;
 export const OL = Dt[0];
 // the wing's own working ramps (every entry a master colour):
-export const TU = [Dt[0], Dt[1], Lp[2], Fc[1], Dt[3], Lp[4], Lp[5], Lp[6]];          // golden-brown TUFA      16 31 44 55 71 97 128 164
+export const TU = [Dt[0], Dt[1], Lp[2], Fc[1], Lp[3], Lp[4], Lp[5], Lp[6]];          // golden-brown TUFA      16 31 44 55 68 97 128 164
 export const BN = [Dp[0], Hl[1], Hl[2], Hl[3], Lm[0], Gb[1], Gb[2], Gb[3]];          // BONE held down          9 24 36 53 62 84 130 176 (plum hollows .. ivory edge)
 export const Ch = E.creamH;
 export const BW = [Dp[0], Hl[1], Hl[2], Hl[3], Ch[0], Ch[1], Gb[2], Gb[3]];               // BONE WALLING (the chapel's coursing) 10 24 37 54 69 109 130 176: plum hollows, warm shafts, ivory crowns
@@ -69,7 +69,7 @@ export const shade = (T, x0, y0, x1, y1, d = -1) => T.map(x0, y0, x1, y1, (c) =>
 // never a uniform hatch), damp darkening the foot. o.b base index on TU, o.ref the floor the lifts count up from, o.mask clip, o.picks 0..1.5 tooling density
 export function tufa(T, x0, y0, x1, y1, o = {}) { const b = o.b ?? 3, sd = o.seed ?? 1, ref = o.ref ?? y1, R = o.R ?? TU, damp = o.damp ?? 0, picks = o.picks ?? 1, M = (x, y) => !o.mask || o.mask(x, y);
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!M(x, y)) continue;
-    const m = pn(x, y + Math.round(3 * pn(x, 0, 64, 1, sd + 2)), 64, 9, sd) * 0.7 + pn(x, y, 16, 5, sd + 5) * 0.3; let v = b + (m > 0.74 ? 0.7 : m < 0.3 ? -0.8 : 0);
+    const m = pn(x, y + Math.round(3 * pn(x, 0, 64, 1, sd + 2)), 64, 9, sd) * 0.7 + pn(x, y, 16, 5, sd + 5) * 0.3; let v = b + (m > 0.78 ? 0.7 : m < 0.28 ? -0.8 : 0);
     const lx = Math.floor(x / 8), ly = Math.floor(y / 5), lh = hx(lx * 8, ly, sd + 21); if (lh > 0.86) { const ox = Math.floor(hx(lx * 8, ly, sd + 22) * 6), oy = Math.floor(hx(lx * 8, ly, sd + 23) * 3), ix = x - lx * 8 - ox, iy = y - ly * 5 - oy;
       if (ix >= 0 && ix < 2 && iy === 0) v += lh > 0.95 ? 1 : -1.6; else if (lh <= 0.95 && ix >= 0 && ix < 2 && iy === 1) v += 0.6; }
     if (damp && y >= ref - damp + Math.floor(pn(x, 0, 16, 1, sd + 31) * 6)) v -= 0.8;
@@ -221,7 +221,7 @@ export function lamp(T, x, yb, o = {}) { T.rect(x - 3, yb - 2, 6, 2, Bt[2]); T.r
 // the moon's SHAFT from a lucernarium: from its mouth (xm, ym) a few THIN RAYS (1..2 px) and a sparse haze between them fall toward the lower left (the moon is upper
 // right), cold; each lifts what is there one step toward the cool greys (two at the core near the mouth), thinning as it falls (the dust takes it); 2 px dust motes
 export function shaft(T, xm, ym, yEnd, w, o = {}) { const sl = o.slant ?? 0.22, k0 = o.k ?? 1, cache = new Map(), sd = o.seed ?? 3, len = Math.max(1, yEnd - ym);
-  const lift = (c, n) => { const key = c * 4 + n; let r = cache.get(key); if (r !== undefined) return r; const l = L(c), tl = Math.min(110, l + 13 * n + 4); let best = 1e9; r = c; for (const q of COLD) { const d = Math.abs(L(q) - tl) * 3 + Math.abs(((q >> 16) & 255) - (q & 255) - 22) * 0.8; if (d < best) { best = d; r = q; } } cache.set(key, r); return r; };
+  const lift = (c, n) => { const key = c * 4 + n; let r = cache.get(key); if (r !== undefined) return r; const l = L(c), tl = Math.min(100, l + 11 * n + 3); let best = 1e9; r = c; for (const q of COLD) { const d = Math.abs(L(q) - tl) * 3 + Math.abs(((q >> 16) & 255) - (q & 255) - 12) * 0.8; if (d < best) { best = d; r = q; } } cache.set(key, r); return r; };
   // TWO HARD BANDS: a narrow core (two steps up) inside the beam (one step up), both slanting down-left from the mouth; dither only along the bands' edges and where
   // the core runs out (two thirds down) and the beam dies on the floor
   for (let y = ym; y < yEnd; y++) { const q = (y - ym) / len, cx = xm - (y - ym) * sl, hw = w / 2 * (1 + q * 0.3), cw = hw * 0.42, coreEnd = 0.62, fade = q > 0.8 ? (q - 0.8) / 0.2 : 0;

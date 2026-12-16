@@ -28,7 +28,9 @@ function corridor(T, H) { const yb = H, eave = 96, gl = yb - 14;
 function nettleBed(T, H) { const yb = H, wt = 70, wb = yb - 34;
   K.night(T, 0, 0, W, wt + 10, { top: 0.8, bot: 3.2, band: 0.3 }); P.stars(T, 2, 40, 18, 311);
   // over the wall, dark: the ridges of the ranges on its far side and the palm house dome
-  { const S = new P.Sil(H); P.fromPaint(S, (C) => { K.palmHouse(C, 380, wt + 2, { aw: 44, ah: 20, cw: 56, ch: 26, R: 24, rr: 12, seed: 313 }); for (let x = 0; x < 300; x += 24) C.poly([[x, wt + 4], [x + 12, wt - 10], [x + 24, wt + 4]], GL[3]); }, 3); S.paint(T); }
+  { const S = new P.Sil(H), cx = 384, base = wt + 2; S.glass((x, y) => { const u = pmod(x, 24), d = Math.abs(u - 12); return x < 300 && y >= wt - 12 + d && y < base; }, 0, wt - 14, 300, base, 3, { p: 6 });
+    S.glass((x, y) => { const dx = Math.abs(x + 0.5 - cx); if (y >= base) return false; if (dx < 70 && y >= base - 16) return true; if (dx < 26 && y >= base - 30) return true; const dy = base - 30 - y; return dy >= 0 && dx < 26 * Math.sqrt(Math.max(0, 1 - (dy / 24) ** 2)); }, cx - 72, base - 60, cx + 72, base, 3, { p: 6, ox: cx, ys: [base - 30, base - 16] });
+    S.rect(cx - 4, base - 62, cx + 4, base - 52, 3); S.rect(cx - 1, base - 70, cx + 1, base - 62, 3); S.paint(T); }
   // the wall: garden brick, piers every 128 standing proud (lit right face), stone coping and pier caps with balls, damp at the foot
   K.brick(T, 0, wt, W, wb, { yb: wb, seed: 315, tile: true, damp: 6, b: -1 });
   for (let x = 0; x < W; x++) { T.px(x, wt - 4, at(DR, 3)); T.px(x, wt - 3, at(DR, 2)); T.px(x, wt - 2, at(DR, 2)); T.px(x, wt - 1, at(DR, 1)); T.px(x, wt, E.bark[0]); }

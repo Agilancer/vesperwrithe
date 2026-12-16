@@ -72,7 +72,9 @@ export const ITEMS = [
     scrawl(im, 3, 37, 40, 18, 8, 325, { d: -2 });
     for (let j = 0; j < 11; j++) lift(im, 50, 38 + j, -2);                                                         // the cross
     for (let i = -3; i <= 3; i++) lift(im, 50 + i, 41, -2);
-    for (const [hx, sd] of [[14, 1], [41, 2]]) soot(im, hx, S - 4, 16, 9, sd, { k: 1 });
+    const Ft = field(326, S, 5, 8, 3);
+    for (const hx of [14, 41]) for (let j = 0; j < 18; j++) { const hw = 2 + j * 0.45; for (let i = -Math.ceil(hw); i <= Math.ceil(hw); i++) { const e = Math.abs(i) / hw;
+      if (e < 1 && Ft(hx + i, S - 4 - j) > -0.3 + e * 0.6 + j / 30) lift(im, hx + i, S - 4 - j, -1); } }
     lip(im, 327);
     return rebaseUp(im);
   } },
@@ -106,11 +108,12 @@ export const ITEMS = [
     const S = 64, im = mkI(S); tufa(im, 0, 0, S, S, 2.4, 341, { pores: 6, grey: 0.2 });
     const r = rng(342), seeds = []; for (let gy = 0; gy < 6; gy++) for (let gx = 0; gx < 6; gx++) seeds.push([gx * 10.67 + r() * 7, gy * 10.67 + r() * 7, r()]);
     const cell = (x, y) => { let d1 = 1e9, d2 = 1e9, k1 = -1; seeds.forEach(([sx, sy], k) => { let dx = Math.abs(x - sx), dy = Math.abs(y - sy); dx = Math.min(dx, S - dx); dy = Math.min(dy, S - dy); const d = Math.hypot(dx, dy); if (d < d1) { d2 = d1; d1 = d; k1 = k; } else if (d < d2) d2 = d; }); return [k1, d2 - d1]; };
-    const on = new Uint8Array(S * S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const [k, e] = cell(x + 0.5, y + 0.5); on[y * S + x] = e > 1.4 && seeds[k][2] > 0.28 ? 1 : 0; }
+    const Fq = field(345, S, 4, 4, 4), on = new Uint8Array(S * S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const [k, e] = cell(x + 0.5, y + 0.5); on[y * S + x] = seeds[k][2] > 0.34 && !(e < 1 && Fq(x, y) > -0.1) ? 1 : 0; }
     const isOn = (x, y) => on[(((y % S) + S) % S) * S + (((x % S) + S) % S)] === 1, Fc = field(343, S, 4, 3, 3);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (!isOn(x, y)) { if (isOn(x, y - 1) || isOn(x + 1, y - 1)) lift(im, x, y, -1); continue; }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (!isOn(x, y)) { if (isOn(x, y - 1)) lift(im, x, y, -1); continue; }
       let c = Fc(x, y) > 0.25 ? idx(ST, 3) : idx(LM, 0); if (y >= 53 && y <= 59) c = y === 54 ? idx(OC, 3) : y >= 56 ? idx(OC, y === 56 ? 2 : 1) : c;
-      if (!isOn(x, y - 1) || !isOn(x + 1, y)) c = idx(LM, 1); else if (!isOn(x, y + 1) || !isOn(x - 1, y)) c = idx(DP, 1); P(im, x, y, c); }
+      if (!isOn(x, y - 1)) c = idx(LM, 1); P(im, x, y, c); }
     const BIG = ['...a...', '.a.a.a.', '..aba..', 'aabcbaa', '..aba..', '.a.a.a.', '...a...'], MID = ['..a..', '..b..', 'abcba', '..b..', '..a..'], SMALL = ['.a.', 'aca', '.a.'];
     const star = (g, x, y, s, gone) => g.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.' || !isOn(x + i, y + j)) continue; if (ch !== 'c' && hash(i + x, j + y, s) < gone) continue;
       P(im, x + i, y + j, ch === 'a' ? idx(OC, 2) : ch === 'b' ? idx(OC, 2.6) : idx(OC, 3)); } });
@@ -125,15 +128,15 @@ export const ITEMS = [
   { k: 'os_ceil_bone_coffers', title: 'Bone coffers: femur ribs meeting at skull bosses, sunk coffers, rosettes of radiating bones', kind: 'ceiling', paint() {
     const S = 64, im = mkI(S, DP, 1), b = 3.2;
     for (const c0 of [20, 52]) for (const r0 of [20, 52]) for (let j = 0; j < 24; j++) for (let i = 0; i < 24; i++) {                      // the sunk coffers
-      const x = c0 + i, y = r0 + j; let t = 0.2; if (j < 2 || i > 21) t = j < 1 || i > 22 ? 3 : 2.2; else if (j > 21 || i < 2) t = 0; P(im, x, y, idx(DP, t)); }
+      const x = c0 + i, y = r0 + j; let t = 0.2; if (j < 2 || i > 21) t = j < 1 || i > 22 ? 2 : 1.4; else if (j > 21 || i < 2) t = 0; P(im, x, y, idx(DP, t)); }
     const bone = (a, c, len, v) => { for (let i = 0; i < len; i++) { const knob = i < 3 || i >= len - 3, h0 = knob ? -1 : 0, h1 = knob ? 4 : 3;
       for (let j = h0; j <= h1; j++) { let t = b + (j === h0 ? 1 : j === h0 + 1 ? 0.5 : j === h1 ? -1.2 : 0) + (i >= len - 3 && j <= h0 + 1 ? 0.6 : 0);
         if ((i === 0 || i === len - 1) && j === 2) t = 0.6; const x = v ? c + 3 - j : a + i, y = v ? a + i : c + j; P(im, x, y, idx(BI, t)); tagSet(im, x, y, 3); } } };
-    for (const c of [14, 46]) for (const a of [20, 52]) { bone(a, c, 24, false); bone(a, c, 24, true); }
-    for (const cx of [12, 44]) for (const cy of [12, 44]) { skull(im, cx, cy, { w: 8, jaw: false, R: BI, b: 3 }); }
+    for (const c of [14, 46]) for (const a of [21, 53]) { bone(a, c, 22, false); bone(a, c, 22, true); }
+    for (const cx of [11, 43]) for (const cy of [11, 43]) { for (let j = 0; j < 9; j++) for (let i = 0; i < 10; i++) P(im, cx + i, cy + j, DP[0]); skull(im, cx, cy, { w: 10, jaw: false, R: BI, b: 3.2 }); }
     for (const cx of [31.5, 63.5]) for (const cy of [31.5, 63.5]) {
       for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 3, dx = Math.cos(a), dy = Math.sin(a);
-        for (let q = 3; q <= 9; q++) { const x = Math.floor(cx + dx * q), y = Math.floor(cy + dy * q), tip = q >= 8, lit = dy < -0.1 || dx > 0.5;
+        for (let q = 3; q <= 8; q++) { const x = Math.floor(cx + dx * q), y = Math.floor(cy + dy * q), tip = q >= 7, lit = dy < -0.1 || dx > 0.5;
           P(im, x, y, idx(BI, 3 + (tip ? 0.8 : 0) + (lit ? 0.4 : -0.3))); P(im, x + (Math.abs(dy) > 0.6 ? 1 : 0), y + (Math.abs(dy) > 0.6 ? 0 : 1), idx(BI, 2.4 + (tip ? 0.6 : 0)));
           tagSet(im, x, y, 3); } }
       glyph2(im, Math.floor(cx) - 2, Math.floor(cy) - 2); }

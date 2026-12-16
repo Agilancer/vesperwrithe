@@ -7,7 +7,7 @@ const fallenColumn = (T, x0, yb, len, d, o = {}) => { const drum = o.drum ?? 30;
 
 export const ITEMS = [
   { k: 'osb_lion_sarcophagus', title: "A sarcophagus on lions' feet under a rock-cut arch", paint: () => mk(214, 196, (T, W, H) => { const yb = H - 2, cx = W / 2, ys = 82, r = 86;
-    K.tufa(T, 4, 0, W - 4, yb, { b: 3, seed: 61, ref: yb, damp: 12 });
+    K.tufa(T, 0, 0, W, yb, { b: 3, seed: 61, ref: yb, damp: 12 });
     for (let a = 0; a <= 180; a += 0.5) { const rr = r + 5, x = Math.round(cx + Math.cos(a * Math.PI / 180) * rr), y = Math.round(ys - Math.sin(a * Math.PI / 180) * rr); if (y >= 0) { T.px(x, y, at(TU, 1)); T.px(x + 1, y - 1, at(TU, 4)); } }
     K.cut(T, K.archHole(cx, ys, r, yb - 4), cx - r - 1, ys - r - 1, cx + r + 1, yb - 4, { b: 3, fill: (x, y, e) => { const d = Math.hypot(x + 0.5 - cx, Math.max(0, ys - y)); return e === 'soffit' || (y < ys && d > r - 6) ? at(TU, 1) : e === 'reveal' ? at(TU, 2) : e === 'sill' ? at(TU, 4) : at(TU, 1.7 + (pn(x, y, 16, 8, 3) > 0.62 ? 0.6 : 0)); } });
     const inL = (x, y) => Math.hypot(x + 0.5 - cx, ys + 22 - y - 0.5) < r - 10 && y < ys + 22, has = (x, y) => inL(x, y) && (pn(x, y, 40, 24, 4) * 0.8 + pn(x, y, 4, 3, 5) * 0.2) > 0.2 + Math.max(0, (y - (ys - 6)) / 34) + Math.max(0, (Math.abs(x + 0.5 - cx) - (r - 30)) / 30);

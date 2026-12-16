@@ -7,7 +7,7 @@ import { mk, item, shape, cy, tufa, heap, longBone, clayLamp, post, beam, pole, 
 function slab(img, x0, y0, x1, y1, th, R, b) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2;
   for (let s = 0; s <= n; s++) { const t = s / n, x = Math.round(x0 + (x1 - x0) * t), y = Math.round(y0 + (y1 - y0) * t); for (let j = 0; j < th; j++) img.px(x, y + j, idx(R, b + (j === 0 ? 2 : j === th - 1 ? -1 : 0))); } }
 
-// 26 the register of the dead: an oak lectern on a cross foot, its sloped desk (38) carrying a great closed book chained to the post
+// 26 the register of the dead: an oak lectern on a cross foot, its desk at 17 degrees carrying the great book lying open, chained to the post
 const registerLectern = () => mk(30, 49, (img) => {
   const yb = 48, cx = 14;
   // the cross foot: a sole beam with a short foot block at each end, the post's stub mortised into it
@@ -17,16 +17,18 @@ const registerLectern = () => mk(30, 49, (img) => {
   post(img, cx - 2, 16, 5, yb - 19, WD, 2, { seed: 4 }); for (let j = 16; j < yb - 3; j++) img.px(cx - 2, j, WD[1]);
   for (const y of [15, 30]) for (let i = -3; i <= 3; i++) { img.px(cx + i, y, WD[i > 0 ? 4 : 3]); img.px(cx + i, y + 1, WD[1]); }
   img.px(cx + 3, 24, I[3]); img.px(cx + 4, 23, I[4]); img.px(cx + 4, 25, I[2]); img.px(cx + 5, 24, I[3]);
-  // the desk: a board sloping down to the left, a book-stop lip at its foot, a bearer block on the collar
-  slab(img, 4, 14, 26, 7, 3, WD, 2); for (let j = 0; j < 4; j++) img.px(3, 12 + j, WD[j === 0 ? 4 : 2]); post(img, cx - 3, 13, 7, 3, WD, 1, { top: false });
-  // the book, closed, lying on the slope (we see its fore-edge): the upper board in dark calf, the page block pale with fine lines, the
-  // lower board, a rounded spine at its foot against the lip, bronze corners and a clasp across the fore-edge
-  const bk = (x) => 11 - (x - 5) * (7 / 21);
-  for (let x = 5; x <= 22; x++) { const t = Math.round(bk(x)) - 4; img.px(x, t, BT[3]); img.px(x, t + 1, BT[2]); for (let j = 2; j < 4; j++) img.px(x, t + j, (x + j) % 4 === 0 ? CRM[0] : CRM[1]); img.px(x, t + 4, BT[1]); }
-  for (let j = 0; j < 5; j++) img.px(4, Math.round(bk(5)) - 4 + j, BT[j === 0 ? 3 : 2]);
-  for (const x of [5, 6, 21, 22]) { img.px(x, Math.round(bk(x)) - 4, BZ[3]); } for (let j = 0; j < 5; j++) img.px(14, Math.round(bk(14)) - 4 + j, j === 0 ? BZ[4] : BZ[2]);
-  // the chain: links from the book's lower board down to the ring on the post
-  for (let k = 0; k < 6; k++) { const x = Math.round(7 + k * 1.4), y = 14 + k * 2; img.px(x, y, I[k % 2 ? 3 : 4]); if (k % 2 === 0) img.px(x + 1, y, I[2]); }
+  // the desk: a board at 17 degrees, down to the left, a stop lip standing up at its foot, a bearer block on the collar; on it the register
+  // lies open: dark calf boards under two pale page blocks rising from the gutter in a shallow V, the upper page lit
+  const cx0 = 15, cy0 = 11.5, an = 17 * Math.PI / 180, ux = Math.cos(an), uy = -Math.sin(an), nx = -Math.sin(an), ny = -Math.cos(an);
+  post(img, cx - 3, 13, 7, 3, WD, 1, { top: false });
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 30; x++) { const qx = x + 0.5 - cx0, qy = y + 0.5 - cy0, u = qx * ux + qy * uy, v = qx * nx + qy * ny;
+    if (u >= -12 && u <= 12 && v <= 0 && v > -3) img.px(x, y, v > -1 ? WD[4] : v > -2 ? WD[2] : WD[1]);
+    else if (u >= -13.2 && u < -11.8 && v > -3 && v <= 2.2) img.px(x, y, v > 1.2 ? WD[4] : WD[2]);
+    else if (Math.abs(u) <= 10.6 && v > 0 && v <= 1) img.px(x, y, Math.abs(u) > 9.8 ? BZ[3] : BT[1]);
+    else if (Math.abs(u) <= 9.8 && v > 1) { const top = 2.2 + Math.abs(u) * 0.22, gut = Math.abs(u) < 0.8; if (v > top) continue; if (gut) { img.px(x, y, DT[1]); continue; }
+      img.px(x, y, v > top - 1 ? (u > 0 ? CRM[2] : CRM[1]) : (Math.round(Math.abs(u)) % 3 === 0 ? CRM[0] : CRM[1])); } }
+  // the chain: links from the lower board down to the ring on the post
+  for (let k = 0; k < 6; k++) { const x = Math.round(7 + k * 1.4), y = 16 + k * 1.6; img.px(x, Math.round(y), I[k % 2 ? 3 : 4]); if (k % 2 === 0) img.px(x + 1, Math.round(y), I[2]); }
   for (const [x, y] of [[15, 26], [16, 25], [17, 24]]) img.px(x, y, I[3]);
   return []; });
 
@@ -47,18 +49,28 @@ const pickBasket = () => mk(40, 35, (img) => {
   for (const [x, y] of [[34, 7], [35, 7], [33, 8]]) on(img, x, y, TU[2]); for (const [x, y] of [[19, 6], [20, 6]]) on(img, x, y, RU[1]);
   return []; });
 
-// 28 sealing tiles: great square tiles stacked flat (their edges to us), two leant on the stack with their faces showing, a broken one
-const tileStack = () => mk(48, 29, (img) => {
-  const yb = 28;
-  // the stack: nine tiles 2 px thick each, each a little out of line, the top edge of every tile lit
-  for (let k = 0; k < 9; k++) { const y = yb - 2 - k * 2, off = Math.round((H(k, 1, 3) - 0.5) * 3); for (let i = 0; i < 22; i++) { const x = 2 + off + i; img.px(x, y, idx(FS, 3 + (i > 17 ? 1 : 0) + 1)); img.px(x, y + 1, idx(FS, 2 + (i > 17 ? 1 : 0))); } }
-  // three tiles leant edge-on against the stack's right end (thin slanted strips: a lit upper edge, a shaded face), their feet out on the floor
-  for (const [fx, tx, ty] of [[44, 26, 6], [40, 25, 9], [36, 25, 12]]) { const n = Math.max(fx - tx, yb - ty) * 2; for (let s2 = 0; s2 <= n; s2++) { const t = s2 / n, x = Math.round(fx + (tx - fx) * t), y = Math.round(yb + (ty - yb) * t);
-      img.px(x, y, FS[4]); img.px(x + 1, y, FS[3]); img.px(x + 2, y, FS[2]); } }
-  for (const [x, y] of [[41, 17], [42, 16], [37, 22]]) on(img, x, y, LM[0]);
-  // mortar crusts on the old tiles' edges, a broken tile on the floor in front
-  for (const [x, y] of [[4, yb - 6], [5, yb - 6], [12, yb - 12], [13, yb - 12], [20, yb - 16]]) on(img, x, y, LM[0]);
-  img.poly([[0, 28], [9, 28], [8, 26], [3, 25]], (x, y) => idx(FS, 3 + (y < 27 ? 1 : 0)));
+// 28 sealing tiles: great square tiles stacked flat (their edges to us), two more leant face-on against the wall beside the stack, a broken one
+const tileStack = () => mk(50, 30, (img) => {
+  const yb = 29;
+  // the stack: seven tiles 3 px thick, each a little out of line; each edge a pale mortar crust over the dark fired core over the tile's
+  // shaded underside, the right end lit
+  for (let k = 0; k < 7; k++) { const y = yb - 2 - k * 3, off = Math.round((H(k, 1, 3) - 0.5) * 3);
+    for (let i = 0; i < 22; i++) { const x = 2 + off + i, e = i > 18 ? 1 : 0, crust = H(Math.floor((i + k * 5) / 3), k, 7) > 0.3;
+      img.px(x, y, crust ? (i > 18 ? LM[2] : LM[1]) : idx(CL, 3 + e)); img.px(x, y + 1, idx(CL, 1 + e)); img.px(x, y + 2, idx(CL, 2 + e)); } }
+  // two tiles leant against the wall, faces to us (near-square, the foot out on the floor, the top against the wall): fired a blotchy
+  // orange-brown, a lit top edge and right edge, the near (bottom) edge showing its thickness; a corner chipped off each, the fabric paler
+  const tile = (x, y, w, h, lean, chip) => { for (let j = 0; j < h; j++) { const sh = Math.round(lean * (h - 1 - j) / h); for (let i = 0; i < w; i++) { const X = x + i + sh, Y = y + j;
+      if (chip === 'tl' && i + j < 4) continue; if (chip === 'tr' && (w - 1 - i) + j < 4) continue;
+      const blot = H(Math.floor((i + 2) / 4), Math.floor((j + 1) / 3), x) > 0.66 ? -1 : 0;
+      img.px(X, Y, j === 0 ? CL[4] : j === h - 1 ? CL[1] : i === w - 1 ? CL[4] : i === 0 ? CL[2] : idx(CL, 3 + blot)); } }
+    for (let i = 0; i < w; i++) img.px(x + i, y + h, CL[0]);
+    for (let k = 0; k < 4; k++) { const cx = chip === 'tl' ? x + Math.round(lean) + 3 - k : x + w - 4 + k + Math.round(lean); on(img, cx, y + k, CRM[1]); } };
+  tile(31, 4, 17, 19, 3, 'tr'); tile(25, 8, 16, 18, 2, 'tl');
+  // a finger-swiped maker's mark on the front tile (two curved grooves), mortar crusts on its face
+  for (const [x, y] of [[30, 15], [31, 14], [32, 14], [33, 15], [30, 18], [31, 17], [32, 17], [33, 18]]) img.px(x, y, CL[1]);
+  for (const [x, y] of [[36, 22], [37, 22], [38, 21]]) img.px(x, y, LM[1]);
+  // a broken tile on the floor in front of the stack
+  img.poly([[0, 29], [9, 29], [8, 27], [3, 26]], (x, y) => idx(CL, 2 + (y < 28 ? 1 : 0)));
   return []; });
 
 // 29 a mortar trough: an oak trough of lime mortar on two skids, a pointing trowel stuck in it, a hawk leant on its end
@@ -139,33 +151,37 @@ const pilgrimRest = () => mk(36, 61, (img) => {
   return []; });
 const GBL = (k) => [OB[2], OB[3], OB[4]][k];
 
-// 33 a reliquary on a pillar: a house-shaped chasse seen at its gable end (a wall of bone plaques with an arched door-panel, a pitched roof of
-//    scale-cut bone plaques, dull bronze strips on every edge, a small bell at the gable's apex) on a short tufa pillar; no lock, no gilt
-const chassePillar = () => mk(26, 58, (img) => {
-  const yb = 57, cx = 13;
-  tufa(img, 3, yb - 5, 20, 6, { seed: 14, band: 3 }); tufa(img, 7, 24, 12, yb - 29, { seed: 15, band: 5 }); tufa(img, 4, 21, 18, 4, { pick: false, seed: 16 });
-  // two feet, the wall (12 x 8) of bone plaques, an arched panel at its middle, bronze strips at its corners and sill
-  for (const x of [7, 18]) { img.px(x, 20, BZ[2]); img.px(x + 1, 20, BZ[2]); }
-  for (let j = 12; j < 20; j++) for (let i = 7; i < 20; i++) { const edge = i === 7 || i === 19 || j === 19; if (edge) { img.px(i, j, BZ[i === 19 ? 3 : 2]); continue; }
-    const panel = i >= 11 && i <= 15 && j >= 14 && !(j === 14 && (i === 11 || i === 15)); img.px(i, j, panel ? (i === 11 || j === 14 ? OB[0] : OB[1]) : idx(OB, 2 + (i > 15 ? 1 : 0) - (j === 18 ? 1 : 0))); }
-  for (let i = 8; i < 19; i++) if (i % 3 === 0) img.px(i, 16, OB[1]);
-  // the roof: a pitched gable over the wall, its eaves overhanging, scale-cut plaques in rows, bronze along both verges
-  for (let j = 0; j < 8; j++) { const hw = 1 + j * 1.05, y = 4 + j; for (let i = Math.round(cx + 0.5 - hw); i < Math.round(cx + 0.5 + hw); i++) { const verge = i === Math.round(cx + 0.5 - hw) || i === Math.round(cx + 0.5 + hw) - 1;
-      img.px(i, y, verge ? BZ[i > cx ? 3 : 2] : ((i + (j % 2)) % 3 === 0 ? OB[1] : idx(OB, 2 + (i > cx + 1 ? 1 : 0)))); } }
-  for (let i = 5; i < 22; i++) img.px(i, 12, BZ[i > 16 ? 3 : 2]);
-  // the little bell at the apex: a crown loop, a body, a lip
-  img.px(cx, 0, BZ[3]); img.px(cx - 1, 1, BZ[2]); img.px(cx, 1, BZ[3]); img.px(cx + 1, 1, BZ[3]); for (let i = -1; i <= 1; i++) img.px(cx + i, 2, BZ[i > 0 ? 3 : 2]); for (let i = -2; i <= 2; i++) img.px(cx + i, 3, BZ[i > 0 ? 3 : 2]);
-  // soot from pilgrims' lamps on the pillar's capital, wear on the plinth
-  for (const [x, y] of [[10, 22], [11, 22], [12, 23]]) on(img, x, y, TU[1]);
+// 33 a reliquary on a pillar: a house-shaped chasse seen along its long side (a box of bone plaques carved as three blind arches on little
+//    colonnettes, the roof one sloped band of scale-cut plaques under a crest of knuckle ends, a small bronze bell as the finial at its right
+//    end, dull bronze strips along its edges) on a short tufa pillar; no lock, no gilt
+const chassePillar = () => mk(34, 58, (img) => {
+  const yb = 57, X = 3, W = 28;
+  tufa(img, 7, yb - 5, 20, 6, { seed: 14, band: 3 }); tufa(img, 11, 24, 12, yb - 29, { seed: 15, band: 5 }); tufa(img, 6, 21, 22, 4, { pick: false, seed: 16 });
+  // the box: two feet, a body of bone plaques (box-lit) with three blind arches sunk in it, colonnettes between, bronze sill and corners
+  for (const x of [X + 2, X + W - 4]) { img.px(x, 20, BZ[2]); img.px(x + 1, 20, BZ[3]); }
+  for (let j = 10; j < 20; j++) for (let i = X; i < X + W; i++) img.px(i, j, i === X ? BZ[2] : i === X + W - 1 ? BZ[3] : j === 19 ? BZ[2] : idx(OB, 2 + (i > X + W - 4 ? 1 : 0)));
+  for (let k = 0; k < 3; k++) { const a = X + 3 + k * 8, mx = a + 3; for (let j = 12; j < 19; j++) for (let i = a; i < a + 6; i++) { if (j === 12 && (i === a || i === a + 5)) continue; img.px(i, j, j === 12 || (j === 13 && (i === a || i === a + 5)) ? OB[0] : i === a ? OB[0] : OB[1]); }
+    img.px(a, 13, OB[1]); img.px(a + 5, 13, OB[3]); for (let i = a + 1; i < a + 5; i++) img.px(i, 11, i >= mx ? OB[3] : OB[2]);
+    for (let j = 13; j < 19; j++) { img.px(a - 1, j, OB[1]); img.px(a + 6, j, OB[3]); } }
+  for (let i = X + 1; i < X + W - 1; i++) img.px(i, 10, BZ[i > X + W - 8 ? 3 : 2]);
+  // the roof: one sloped band (its eave forward and low, its ridge back and high), scale-cut plaques in rows, bronze along the eave
+  for (let j = 0; j < 5; j++) { const y = 9 - j, l = X - 1 + Math.round(j * 0.6), r = X + W + 1 - Math.round(j * 0.6);
+    for (let i = l; i < r; i++) img.px(i, y, j === 0 ? BZ[i > r - 8 ? 3 : 2] : ((i + j * 2) % 4 === 0 ? OB[1] : idx(OB, 2 + (j === 4 ? 1 : 0) + (i > r - 6 ? 1 : 0)))); }
+  // the crest along the ridge: knuckle ends in a row, each lit on its right
+  for (let i = X + 2; i < X + W - 3; i += 3) { img.px(i, 3, OB[2]); img.px(i + 1, 3, OB[3]); img.px(i + 1, 2, OB[4]); img.px(i, 2, OB[2]); }
+  // the bell finial at the ridge's right end: a loop, a body, a flared lip
+  const bx_ = X + W - 2; img.px(bx_, 0, BZ[3]); img.px(bx_ + 1, 0, BZ[3]); img.px(bx_, 1, BZ[2]); img.px(bx_ + 1, 1, BZ[4]); for (let i = -1; i <= 2; i++) img.px(bx_ + i, 2, BZ[i > 0 ? 3 : 2]); for (let i = -1; i <= 2; i++) img.px(bx_ + i, 3, BZ[i > 0 ? 4 : 2]);
+  // soot from pilgrims' lamps on the pillar's capital
+  for (const [x, y] of [[14, 22], [15, 22], [16, 23]]) on(img, x, y, TU[1]);
   return []; });
 
 export const ITEMS = [
-  item('sf_register_lectern', 'The register of the dead: an oak lectern on a cross foot, a chamfered post with a turned collar, its sloped desk (high edge 43) carrying a great closed book in dark calf with bronze corners and clasps, chained to an iron ring on the post', registerLectern),
+  item('sf_register_lectern', 'The register of the dead: an oak lectern on a cross foot, a chamfered post with a turned collar, its desk at 17 degrees with a stop lip, the register lying open on it (two pale page blocks rising from the gutter in a shallow V on dark calf boards with bronze corners), chained to an iron ring on the post', registerLectern),
   item('sf_pick_basket', "A fossor's pick and basket: a double-headed digging pick (a long point and a broad adze, rasterised square to its ash haft) leant head-up on the rim of a two-handled withy basket heaped with tufa spoil, gallery clay on the point", pickBasket),
-  item('sf_tile_stack', 'Sealing tiles for the loculi: nine great square tiles stacked flat (their edges to us, each a little out of line, mortar crusts on the old ones), three more leant edge-on against the stack with their feet out on the floor, a broken one in front', tileStack),
+  item('sf_tile_stack', 'Sealing tiles for the loculi: seven great square tiles stacked flat (their edges to us, 3 px thick, each a little out of line, a pale mortar crust over the dark fired core), two more leant face-on against the wall (near-square, blotchy fired faces, a corner chipped off each, a finger-swiped mark), a broken one in front', tileStack),
   item('sf_mortar_tub', 'A mortar trough: an oak trough with sloping ends and iron corner straps on two skids, heaped with lime mortar (held down, a furrow where the trowel works), a pointing trowel stuck in it, a shovel leant on its end with its blade on the floor', mortarTub),
   item('sf_painter_trestle', "The fresco painter's stool: a low trestle bench (seat 21) with jars of ochre, green earth and madder, a tall jar of brushes, a palette board with dabs; a stave bucket of lime wash with a stirring stick under it, splashes on plank and legs", painterTrestle),
   item('sf_step_ladder', 'The loculi ladder: a tall oak step-ladder (platform at 80) with treads every 9 px, back legs and a spreader rope, a tool tray with a mallet and chisel hung on the back legs, a cold clay lamp left on the platform', stepLadder),
   item('sf_pilgrim_rest', "A pilgrim's rest: a pick-dressed tufa seat block (18) with a pilgrim's staff (60) leant on its corner (a knob, an iron ferrule), a gourd hanging on a cord under the knob, a leather scrip hung on it by its strap, a broad hat of dark felt with a scallop badge on the block", pilgrimRest),
-  item('sf_chasse_pillar', 'A reliquary on a pillar: a house-shaped chasse seen at its gable end (apex at 57): a wall of bone plaques with an arched panel, a pitched roof of scale-cut bone plaques, dull bronze strips on every edge and a small bell at the apex, on a short tufa pillar with a capital block; no lock, no gilt', chassePillar),
+  item('sf_chasse_pillar', 'A reliquary on a pillar: a house-shaped chasse seen along its long side (28 x 18, crest at 55): a box of bone plaques carved as three blind arches on colonnettes, the roof one sloped band of scale-cut plaques under a crest of knuckle ends, a small bronze bell as the finial at its right end, dull bronze strips along its edges, on a short tufa pillar with a capital block; no lock, no gilt', chassePillar),
 ];

@@ -64,8 +64,8 @@ function ossuary(img, x, yb, w, h, o = {}) { const top = yb - h, lh = o.lid === 
   else if (d === 'gate') { const gx = x + Math.round(w / 2) - 5; for (let j = top + 4; j < yb - 2; j++) { img.px(gx, j, idx(DS, b + 1)); img.px(gx + 9, j, idx(DS, b + 1)); img.px(gx + 1, j, idx(DS, b - 2)); img.px(gx + 8, j, idx(DS, b - 2)); }
     for (let i = 2; i < 8; i++) { const u = (i - 4.5) / 3.5, yy = Math.round(top + 6 - Math.sqrt(Math.max(0, 1 - u * u)) * 2); img.px(gx + i, yy, idx(DS, b - 2)); img.px(gx + i, yy + 1, idx(DS, b + 1)); }
     rc(img, gx + 2, top + 7, 6, h - 9, idx(DS, b - 1)); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const X = gx + 4.5 + s * (9 + k * 3); img.px(Math.round(X), top + 5 + k * 3, idx(DS, b - 2)); img.px(Math.round(X), top + 6 + k * 3, idx(DS, b + 1)); } }
-  else if (d === 'dipinto') { for (let i = x + 3; i < x + w - 3; i++) { img.px(i, top + 3, FR[3]); img.px(i, yb - 4, FR[3]); } for (let j = top + 3; j < yb - 3; j++) { img.px(x + 3, j, FR[3]); img.px(x + w - 4, j, FR[3]); }
-    for (const [xx, yy, l] of [[6, 6, 4], [11, 6, 3], [15, 6, 5], [7, 9, 6], [14, 9, 3], [19, 9, 4]]) if (xx + l < w - 4) for (let k = 0; k < l; k++) if ((k + xx) % 4 !== 3) img.px(x + xx + k, top + yy, FR[2]); }
+  else if (d === 'dipinto') { for (let i = x + 3; i < x + w - 3; i++) { img.px(i, top + 3, OC[2]); img.px(i, yb - 4, OC[2]); } for (let j = top + 3; j < yb - 3; j++) { img.px(x + 3, j, OC[2]); img.px(x + w - 4, j, OC[2]); }
+    for (const [xx, yy, l] of [[6, 6, 4], [11, 6, 3], [15, 6, 5], [7, 9, 6], [14, 9, 3], [19, 9, 4]]) if (xx + l < w - 4) for (let k = 0; k < l; k++) if ((k + xx) % 4 !== 3) img.px(x + xx + k, top + yy, OC[1]); }
   else if (d === 'plain') { crack(img, x + Math.round(w * 0.6), top + 1, h - 3, 0.2, 1, { seed: x }); }
   // the lid
   if (o.lid === 'flat') { stone(img, x - 1, top - lh, w + 2, lh, { b: b - 0, seed: x + 3, tool: false, R: DS }); hl(img, x - 1, top - 1, w + 2, idx(DS, b - 2)); }

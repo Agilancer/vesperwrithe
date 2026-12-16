@@ -33,7 +33,7 @@ import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, shade, step, tufa, lump
 // one S-arm: a jointed bone scroll through pts (a knuckle at each joint), ending in a socket under an iron pan with a clay lamp on it;
 // returns the flame point
 function arm(img, pts, dir, b = 4) {
-  boneCurve(img, pts, { w: 3, b, knuckles: true });
+  boneCurve(img, pts, { w: 3, b, knuckles: true, joints: 7 });
   const [lx, ly] = pts[pts.length - 1]; boneGrid(img, ['.sx.', 'soxx', 'ssox'], lx - 2, ly - 2, { d: b - 4 }); pan(img, lx, ly - 3, 9);
   return lamp(img, lx - 4, ly - 4, { dir }); }
 const chandelier = () => mk(104, 124, (img) => {
@@ -53,9 +53,9 @@ const chandelier = () => mk(104, 124, (img) => {
     for (let k = 0; k <= 4; k++) { const X = x0 + 1 + k * 14 - (k === 4 ? 1 : 0); box(img, X - 1, yy - 2, 3, 4, I, 2, { hi: 1 }); } }
   shade(img, x0, 66, 3, 22, -1);
   // the arms: the outer pair from under the ring's ends, out and up; the front pair from its foot, down, forward and up
-  fl.push(arm(img, [[x0 + 5, 85], [x0 - 3, 94], [x0 - 12, 90], [x0 - 15, 79]], -1, 3));
+  fl.push(arm(img, [[x0 + 5, 85], [x0 - 3, 94], [x0 - 12, 90], [x0 - 15, 79]], -1, 4));
   fl.push(arm(img, [[x0 + w - 5, 85], [x0 + w + 3, 94], [x0 + w + 12, 90], [x0 + w + 15, 79]], 1, 4));
-  fl.push(arm(img, [[cx - 10, 86], [cx - 13, 97], [cx - 20, 101], [cx - 23, 94]], -1, 3));
+  fl.push(arm(img, [[cx - 10, 86], [cx - 13, 97], [cx - 20, 101], [cx - 23, 94]], -1, 4));
   fl.push(arm(img, [[cx + 9, 86], [cx + 12, 97], [cx + 19, 101], [cx + 22, 94]], 1, 4));
   // the pendant: a sacrum boss under the ring, vertebrae tapering to one iron finial (one tail, nothing that reads as a figure)
   boneGrid(img, ['.sooxxx.', 'soooxxxx', '.sooxxx.', '..soox..', '...sx...'], cx - 4, 86, { d: 0 });
@@ -151,10 +151,10 @@ const monstrance = () => mk(72, 118, (img) => {
   longBone(img, cx, sy - 11, cx, sy - 15, { w: 2, b: 4, ends: false });
   // the bead ring of small vertebrae round the lunette
   for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2, X = Math.round(cx + Math.cos(a) * 9), Y = Math.round(sy + Math.sin(a) * 9), l = Math.cos(a) * 0.6 - Math.sin(a) * 0.8; boneGrid(img, ['so', 'sx'].map((r) => r), X - 1, Y - 1, { d: l > 0.3 ? 0 : -1 }); }
-  // the lunette: a disc of dark glass with a glint on its upper right; behind it the relic, a fragment of bone on a wine cushion
-  for (let yy = sy - 7; yy <= sy + 7; yy++) for (let x = cx - 7; x <= cx + 7; x++) { const d = Math.hypot(x + 0.5 - cx, yy + 0.5 - sy); if (d > 7) continue; img.px(x, yy, d > 6 ? I[2] : E.glass[d < 3.5 ? 1 : 0]); }
+  // the lunette: a disc of dull smoky glass, a faint sheen along its upper right rim (no glint: never an eye or a gem); behind it the relic, a fragment of bone on a wine cushion
+  for (let yy = sy - 7; yy <= sy + 7; yy++) for (let x = cx - 7; x <= cx + 7; x++) { const d = Math.hypot(x + 0.5 - cx, yy + 0.5 - sy); if (d > 7) continue; img.px(x, yy, d > 6 ? I[2] : d < 3.5 ? DP[2] : DP[1]); }
   rc(img, cx - 3, sy + 1, 7, 3, CP[1]); hl(img, cx - 3, sy + 1, 7, CP[2]); boneGrid(img, ['.sox', 'soxx'], cx - 2, sy - 1, { d: -1 });
-  img.px(cx + 3, sy - 4, E.glass[3]); img.px(cx + 4, sy - 3, E.glass[3]); img.px(cx + 4, sy - 4, E.glass[2]);
+  for (const [x, y] of [[cx + 2, sy - 5], [cx + 3, sy - 5], [cx + 4, sy - 4], [cx + 5, sy - 3]]) img.px(x, y, DP[3]);   // a dull sheen along the rim, no glint
   // the cross on top: two long bones, upright and across
   longBone(img, cx, sy - 27, cx, sy - 14, { w: 2, b: 4 }); longBone(img, cx - 5, sy - 23, cx + 5, sy - 23, { w: 2, b: 4 });
 });

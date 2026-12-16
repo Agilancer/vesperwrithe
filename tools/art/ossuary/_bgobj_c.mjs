@@ -4,7 +4,7 @@ const { mk, at, hash, hx, pn, TU, BN, OS, PL, Dp, Wd, Ir, Mb, Bt, Fl, Rb, Cp } =
 
 export const ITEMS = [
   { k: 'osb_ossuary_shelves', title: "The ossuary store's shelf wall", paint: () => mk(324, 224, (T, W, H) => { const yb = H - 2;
-    K.tufa(T, 4, 8, W - 4, yb, { b: 3, seed: 101, ref: yb, damp: 12 }); for (let x = 4; x < W - 4; x++) T.px(x, 8, at(TU, 4));
+    K.tufa(T, 0, 0, W, yb, { b: 3, seed: 101, ref: yb, damp: 12 });
     const shelves = [[18, 70], [78, 130], [138, 190]]; const bays = [[10, 104], [114, 210], [220, 314]];
     for (const [s0, s1] of shelves) for (const [b0, b1] of bays) { K.cut(T, K.rectHole(b0, s0, b1 - b0, s1 - s0, 2), b0, s0, b1, s1, { b: 3, fill: (x, y, e) => e === 'soffit' ? Dp[0] : e === 'sill' ? at(TU, 4) : at(TU, 1 + (y > s1 - 8 ? 0.6 : 0)) });
       let x = b0 + 3 + Math.floor(hash(b0, s0, 3) * 4), i = 0; while (x < b1 - 18) { const w = Math.min(b1 - 3 - x, 22 + Math.floor(hash(i, s0 + b0, 4) * 8)), h = 16 + Math.floor(hash(i, s0 + b0, 5) * 6); if (w < 16) break;

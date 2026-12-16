@@ -94,8 +94,8 @@ function bunch(T, x, y, L, sd) { T.vline(x, y, y + 3, E.bark[2]); for (let j = 0
 function vinery(T, H) { const yb = H, rb = 46, wy = rb + 6;
   roofBand(T, 0, rb, { p: 64, purlins: [15, 30], seed: 181, fog: (x, y) => 1 + y / rb, holes: [[300, 22, 8]] });
   // the back wall: garden brick, limewashed long ago, the wash flaking off in sheets (lighter where it holds), green at the foot
-  K.brick(T, 0, wy, W, yb, { yb, seed: 183, tile: true, damp: 8, b: -1 });
-  for (let y = wy; y < yb - 8; y++) for (let x = 0; x < W; x++) { const v = P.fb(x, 185, y >> 3) * 0.7 + P.fb(x, 186, (y >> 4) + 40) * 0.3, th = 0.36 + (y - wy) / (yb - wy) * 0.1; if (v < th) { if (v > th - 0.03) T.px(x, y, E.stone[1]); continue; } const c = T.get(x, y), joint = c === E.bark[1];
+  K.brick(T, 0, wy, W, yb, { yb, seed: 183, tile: true, damp: 8 });
+  for (let y = wy; y < yb - 8; y++) for (let x = 0; x < W; x++) { const v = P.fb2(x, y, 185, 10) * 0.55 + P.fb2(x, y, 186, 5) * 0.45, th = 0.3 + ((y - wy) / (yb - wy)) ** 3 * 0.08; if (v < th) { if (v > th - 0.03) T.px(x, y, E.stone[1]); continue; } const c = T.get(x, y), joint = c === E.bark[1];
     T.px(x, y, joint ? E.stone[2] : v > th + 0.03 ? (hash(x >> 2, y >> 1, 187) > 0.9 ? E.stone[2] : E.stone[3]) : E.stone[4]); }
   plate(T, rb);
   // the wires on the wall (vine eyes every 64), the pipes at the foot

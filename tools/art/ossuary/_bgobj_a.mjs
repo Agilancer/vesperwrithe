@@ -43,7 +43,7 @@ export const ITEMS = [
     for (let rr = 0; rr < 9; rr++) { const n = 10 - rr, y = yb - 22 - (rr + 1) * 10, x0 = Math.round(cx - n * 5); for (let i = 0; i < n; i++) K.skull(T, x0 + i * 10, y, 'm', { v: -0.4 - (rr % 2) * 0.3 + (i === n - 1 ? 0.3 : 0) }); }
     const hole = K.archHole(cx, ys, r + 2, yb + 2); K.trim(T, (x, y) => hole(x, y) || (y >= yb - 8 && Math.abs(x + 0.5 - cx) <= r + 2), { w: 8, seed: 31 }); }, { outline: false }) },
   { k: 'osb_arcosolium_chapel', title: 'A three-tier front of arcosolia', paint: () => mk(300, 310, (T, W, H) => { const yb = H - 2, x0 = 6, x1 = W - 6;
-    K.tufa(T, x0, 6, x1, yb, { b: 3, seed: 41, ref: yb, damp: 12 });
+    K.tufa(T, 0, 0, W, yb, { b: 3, seed: 41, ref: yb, damp: 12 });
     const tiers = [[yb, 3, 78, 104], [yb - 112, 3, 66, 92], [yb - 214, 2, 64, 82]];
     const feats = [];
     for (const [ty, n, w, h] of tiers) { let lx0 = 1e9, lx1 = -1e9; for (let i = 0; i < n; i++) { const cx = Math.round(x0 + (x1 - x0) * (i + 0.5) / n), g = K.arcosolium(T, cx, ty - 2, w, h, { seed: ty + i, motif: (i + ty) % 2 ? 'doves' : 'vine' }); feats.push(K.archHole(cx, g.ys, w / 2 + 4, ty - 1)); lx0 = Math.min(lx0, cx - w / 2 - 6); lx1 = Math.max(lx1, cx + w / 2 + 6); }

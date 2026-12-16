@@ -16,6 +16,7 @@
 //   cvb_thorn_arch     ~200 x 200  (part C) the THORN ARCH: an iron hoop pergola end-on, choked in briar, the tunnel dark through it
 //   cvb_bell_house     ~110 x 320  (part C) the BELL-HOUSE: a glazed ventilating tower, louvres, the frost bell in its open cote (the bell device), a vane
 //   cvb_cold_frames    ~320 x 150  (part C) the COLD-FRAME TERRACE: three tiers of frames on brick kerbs, a flight up the middle, lights shut, slid, smashed
+import { strata } from './_parallax_kit.mjs';
 import * as K from './_bgobj_kit.mjs';
 const { mk, palmHouse, chimney, smoke, brick, ironDoor, fireDoor, rockwork, fern, pool, drip, waterTower, gableHouse, briarMass, cane, bez, palm, treeFern, nettles, at, hash, IR, RK, FS, Dp, PI, AL, E, Z, lit, barH, barV, shade, sheen } = K;
 
@@ -33,18 +34,18 @@ function stokeShed(T, x0, x1, yb, h) { const top = yb - h; brick(T, x0, top + 6,
 
 export const ITEMS = [
   { k: 'cvb_palm_dome', title: 'The great palm house: curvilinear aisles, the ribbed glass dome and its lantern, palms pressing on the glass, briar bursting out', paint: () => mk(404, 334, (T, W, H) => { palmHouse(T, W / 2, H - 1, { aw: 118, ah: 66, cw: 124, ch: 152, R: 70, rr: 36, bell: true, seed: 11 }); }) },
-  { k: 'cvb_stove_chimney', title: "The stove-house chimney in flue brick, smoking to the left, the stoke-hole shed at its foot with the boiler's fire door", paint: () => mk(232, 334, (T, W, H) => { const yb = H - 1;
-    const [mx, my] = chimney(T, 158, yb - 40, 34, 224, { seed: 5 }); smoke(T, mx, my - 1, 110, { seed: 4, r0: 3, r1: 12, b: 1 });
+  { k: 'cvb_stove_chimney', title: "The stove-house chimney in flue brick, smoking to the left, the stoke-hole shed at its foot with the boiler's fire door", paint: () => mk(232, 352, (T, W, H) => { const yb = H - 1;
+    const [mx, my] = chimney(T, 158, yb - 40, 34, 224, { seed: 5 }); smoke(T, mx, my - 1, 84, { seed: 4, r0: 3, r1: 12, b: 1 });
     stokeShed(T, 16, 128, yb, 84); brick(T, 128, yb - 40, 196, yb, { yb, seed: 41, blue: [[yb - 40, yb - 36]] }); for (let x = 127; x < 197; x++) { T.px(x, yb - 41, K.DR[3]); T.px(x, yb - 40, K.DR[1]); } } ) },
   { k: 'cvb_fernery_arch', title: 'The fernery grotto: a pulhamite arch of false strata, ferns in its pockets, water falling from its lip into a level pool', paint: () => mk(262, 204, (T, W, H) => { const yb = H - 1, cx = 124, ow = 50, oh = 92;
     // the rock mass: a ragged outcrop, higher on the left, a shoulder on the right; the grotto mouth cut through it (an irregular round arch)
     const top = (x) => yb - 150 - 40 * Math.sin((x / W) * Math.PI) + 34 * (x / W) - 14 * Math.sin(x / 19) - 8 * hash(x >> 3, 1, 4), edge = (x) => Math.min(1, x / 18, (W - x) / 14);
     const mouth = (x, y) => { const q = (y - (yb - oh)) / oh; if (q < 0) return false; const hw = ow / 2 * (0.62 + 0.38 * Math.min(1, q * 1.6)) * Math.sqrt(Math.min(1, q * 5)) + 1.5 * Math.sin(y / 6 + x / 9); return Math.abs(x + 0.5 - cx - 3 * (1 - q)) < hw; };
     const inside = (x, y) => x >= 0 && x < W && y < yb - 6 && y >= top(x) + (1 - edge(x)) * 60 && !mouth(x, y);
-    rockwork(T, inside, 0, 0, W, yb - 6, { seed: 6, cw: 44, ch: 15, sy: 2.8, bed: 26 });
-    // the dark of the grotto (deeper further in), a back wall of rock dimly seen
-    for (let y = 0; y < yb - 6; y++) for (let x = cx - ow / 2 - 4; x < cx + ow / 2 + 4; x++) if (mouth(x, y)) T.px(x, y, y > yb - 24 ? Dp[1] : Dp[0]);
-    for (let x = cx - 14; x < cx + 10; x++) for (let y = yb - 40 + Math.round(4 * Math.sin(x / 4)); y < yb - 14; y++) if (mouth(x, y)) T.px(x, y, hash(x >> 2, y >> 2, 3) > 0.5 ? RK[0] : Dp[1]);
+    const rock = (x, y) => x >= 0 && x < W && y < yb - 6 && y >= top(x) + (1 - edge(x)) * 60; strata(T, rock, 4, yb - 6, { bed: 24, seed: 6 });
+    // the grotto: the same rock set back in shadow, black under the lip, its lip lit where the rock turns in
+    for (let y = 0; y < yb - 6; y++) for (let x = cx - ow / 2 - 6; x < cx + ow / 2 + 6; x++) { if (!mouth(x, y) || !rock(x, y)) continue; let up = 0; while (up < 14 && mouth(x, y - up - 1)) up++; let sd2 = 0; while (sd2 < 6 && mouth(x - sd2 - 1, y) && mouth(x + sd2 + 1, y)) sd2++; const c = T.get(x, y); T.px(x, y, up < 4 ? E.bark[0] : up < 12 || sd2 < 3 ? lit(c, -3) : lit(c, -2)); }
+    for (let y = 1; y < yb - 6; y++) for (let x = cx - ow / 2 - 6; x < cx + ow / 2 + 6; x++) if (!mouth(x, y) && mouth(x, y + 1) && rock(x, y)) { T.px(x, y, at(RK, 3)); T.px(x, y - 1, at(RK, 2)); }
     // the kerb and the level pool before the mouth, the falling thread from the lip
     for (let x = cx - 60; x < cx + 60; x++) { const k = Math.abs(x - cx) > 54 ? 1 : 0; for (let y = yb - 9; y < yb; y++) T.px(x, y, at(RK, y === yb - 9 ? 4 : y === yb - 1 ? 1 : 2 + k)); }
     pool(T, cx - 54, cx + 54, yb - 9, 5, { seed: 2 }); for (let x = cx - 54; x < cx + 54; x++) T.px(x, yb - 9, hash(x >> 2, 3, 2) > 0.6 ? E.water[3] : E.water[2]);

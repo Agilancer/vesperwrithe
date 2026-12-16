@@ -9,7 +9,7 @@ import { mk, gl, rc, roleOf, Img, hash, idx, E, Z } from '../keep/_plats_kit.mjs
 import { rampOf } from './_surfaces_kit.mjs';
 export { mk, gl, rc, roleOf, Img, hash, idx, E, Z };
 export const TF = E.lampstone, TG = Z.fleshC, DT = Z.dirt, BN = Z.bone, CR = E.creamH, LM = E.limeH, DP = E.deep, HL = E.hall, IR = E.iron, WD = E.wood,
-  RU = Z.rust, FS = E.firestone, BT = Z.boot, OC = Z.ragB, GF = Z.flesh, OL = E.hall[0];
+  RU = Z.rust, FS = E.firestone, BT = Z.boot, OC = Z.ragB, GF = Z.flesh, MB = E.marble, OL = E.hall[0];
 export const BW = [HL[1], HL[2], CR[0], CR[1], CR[2], BN[2], BN[3]];        // warm aged bone
 export const BB = [HL[1], DT[1], DT[2], DT[3], DT[4], CR[2], BN[2]];        // bone stained brown by the earth
 export const BC = [DP[1], Z.fleshB[0], BN[0], Z.fleshB[2], BN[1], BN[2], BN[3]]; // cool grey bone
@@ -88,6 +88,16 @@ const GLY = ['x.x|xxx|x.x', 'xx|x.|xx', 'x|x|x', 'xxx|.x.|.x.', '.x.|x.x|x.x', '
 export function marks(img, x, y, w, c, l, seed = 1) {
   let cx = x; for (let k = 0; cx < x + w; k++) { const g = GLY[Math.floor(hash(k, 1, seed) * GLY.length)].split('|'), gw = g[0].length; if (cx + gw > x + w) break;
     g.forEach((row, j) => { for (let i = 0; i < gw; i++) if (row[i] === 'x') img.px(cx + i, y + j, c); }); if (l !== undefined && hash(k, 3, seed) < 0.5) img.px(cx + gw - 1, y + 3, l); cx += gw + 1 + (hash(k, 2, seed) < 0.2 ? 2 : 0); }
+}
+// a worn inscription that can never be read: broken strokes of unequal length along rows 2 apart, now and then a short upright,
+// never a closed shape; c the cut, l a lit lower edge on some
+export function strokes(img, x, y, w, rows, c, l, seed = 1) {
+  for (let r = 0; r < rows; r++) { let cx = x + Math.floor(hash(r, 1, seed) * 2); const yy = y + r * 3;
+    for (let k = 0; cx < x + w; k++) { const len = 1 + Math.floor(hash(k, r, seed) * 4), up = hash(k, r, seed + 5) < 0.25;
+      if (cx + len > x + w) break;
+      for (let i = 0; i < len; i++) img.px(cx + i, yy, c); if (up) img.px(cx + (hash(k, r, seed + 6) < 0.5 ? 0 : len - 1), yy + (hash(k, r, seed + 7) < 0.5 ? -1 : 1), c);
+      if (l !== undefined && len > 1 && hash(k, r, seed + 2) < 0.5) img.px(cx + len - 1, yy + 1, l);
+      cx += len + 1 + Math.floor(hash(k, r, seed + 3) * 3); } }
 }
 // the eye plates the room's chains run into, at x 2..5 and W-6..W-3, set just under the walking row
 export function eyes(img, W, y = 1) { for (const x of [2, W - 6]) { rc(img, x, y, 4, 4, (i, j) => IR[(i === 0 || j === 3) ? 1 : (i === 3 || j === 0) ? 4 : 3]); rc(img, x + 1, y + 1, 2, 2, IR[0]); img.px(x + 2, y + 2, IR[2]); } }

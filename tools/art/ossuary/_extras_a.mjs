@@ -1,7 +1,7 @@
 // The Ossuary Catacombs EXTRAS ROSTER (23; the LARGE builder's). Sizes are the canvas, w x h px. Everything here is underground: tufa, lime,
 // lamp soot and oil, fresco, bone. Decals carry no outline; trims, columns and lights carry the dirt-dark selective outline.
 // decals, 10 (_extras_a):
-//   ex_soot_licks     wall  36x46  two lamp-soot plumes licked up the tufa from a lamp ledge, blackest at the wick, breaking into wisps
+//   ex_soot_licks     wall  40x46  an open fan of lamp soot: a flat smudged base, darkest there, widening and breaking upward into tongues
 //   ex_pilgrim_marks  wall  46x26  pilgrims' scratches in the tufa: a ship, a palm, a fish, a tally and an unreadable scrawl (fresh cuts pale)
 //   ex_lime_seep      wall  28x50  flowstone: lime seeped from a crack and hung in lobes, rippled, each lobe drawn to a drip
 //   ex_fresco_flake   wall  40x34  a flake of fresco left on the tufa: a red and green panel corner, a flowering spray, losses to the rock
@@ -13,8 +13,8 @@
 //   ex_tabula_ghost   wall  46x26  a painted tabula ansata faded on its whitewash: the red frame with its ears, the ghosts of lines in it
 // trims, 6 (_extras_b): ex_bone_arch_door (tufa jambs with bone-end panels, an arch ring of bone ends and a band of skulls round a
 //   42 x 72 opening, frame only), ex_skull_cornice, ex_cable_course (a carved tufa rope moulding), ex_bench_end (a rock-cut banquet bench
-//   end with a scrolled arm), ex_bone_newel (a newel of femur-end courses on a tufa base), ex_relieving_lintel (a tufa lintel and a
-//   relieving triangle laid with long bones in herringbone)
+//   end with a scrolled arm), ex_bone_newel (a newel of femur-end courses on a tufa base), ex_relieving_lintel (a tufa lintel, its soffit
+//   anchored at 72 over a doorway, under a segmental relieving arch of radial bone ends)
 // columns, 5 (_extras_c, at floor, 110..128): ex_tufa_pillar (rock-cut, left standing), ex_bone_column (bone-end courses banded with
 //   skulls on a tufa base), ex_fresco_pier (a plastered pier painted as marble), ex_spolia_column (a reused column, drums set off true,
 //   a small Ionic capital packed with tile), ex_timber_shore (a single oak prop on wedges with its head-board)
@@ -22,18 +22,20 @@
 //   long-bone arm held in iron collars, flames 78)
 import { Img, ex, line, poly, blob, walkMask, hl, vl, rc, on, H, cl, idx, lump, TF, PL, DP, BK, WD, DT, FR, VG, OC, LF, CY } from './_extras_kit.mjs';
 
-// ---- soot licks: two plumes rising from where lamps sat on a ledge (the bottom row): a black core low down, a dark band, a brown-black
-// rim; the top breaks into wisps 2 px wide, each giving out at its own height, the plumes leaning with the draught
+// ---- soot licks: an open fan of lamp soot on the rock: a flat smudge where the lamps stood (the bottom rows, wider than the fan), darkest
+// there (deep 0..1), the fan widening as it climbs through two hard bands of a lighter plum-black and breaking at the top into tongues
+// 2..4 px wide, each tapering to its own height; never a closed shape
 const sootLicks = (img) => {
-  const plume = (cx, yb, h, w, lean, seed) => {
-    for (let j = 0; j < h; j++) { const v = j / h, y = yb - j;
-      const hw = 1.3 + w * Math.pow(v, 0.75) * (v > 0.8 ? 1 - (v - 0.8) * 2.2 : 1), c = cx + lean * v * v + Math.sin(v * 5 + seed) * v * 1.4;
-      for (let x = Math.floor(c - hw - 1); x <= Math.ceil(c + hw + 1); x++) { const d = Math.abs(x + 0.5 - c) / Math.max(0.6, hw); if (d > 1) continue;
-        const g = Math.floor((x - Math.round(c) + 40) / 2), top = 0.62 + 0.38 * H(g, seed, 3); if (v > top) continue;
-        const s = v * 0.8 + d * 0.4 + (v / top > 0.85 ? 0.3 : 0);
-        img.px(x, y, s < 0.38 ? DP[0] : s < 0.62 ? DP[1] : s < 0.86 ? BK[2] : TF[2]); } } };
-  plume(27, 45, 32, 6, 4, 5);
-  plume(12, 45, 44, 9, 6, 2);
+  const W = img.w, yb = img.h - 1, cx = W / 2, top = img.h - 3, groups = [];
+  for (let x = 0; x < W;) { const w = 2 + Math.floor(H(x, 5, 1) * 3); groups.push([x, w, H(x, 5, 2)]); x += w; }
+  const topOf = (x) => { const [gx, gw, hv] = groups.find(([gx0, gw0]) => x >= gx0 && x < gx0 + gw0), d = Math.abs(gx + gw / 2 - cx) / (W / 2), e = Math.abs(x + 0.5 - (gx + gw / 2));
+    return Math.round(top * (1 - d * 0.45) * (0.72 + 0.28 * hv)) - (gw >= 3 ? Math.round(e * 1.4) : 0); };
+  for (let x = 0; x < W; x++) { const T = topOf(x);
+    for (let j = 0; j <= T; j++) { const hw = 5 + j * 0.36 + (H(j >> 1, 3, 4) - 0.5) * 1.6, dx = Math.abs(x + 0.5 - cx - j * 0.08); if (dx > hw) continue;
+      const sv = (j / top) * 0.85 + (dx / hw) * 0.45; let c = sv < 0.2 ? DP[0] : sv < 0.42 ? DP[1] : sv < 0.75 ? BK[2] : BK[3]; if (j > T - 2 && c === BK[2]) c = BK[3];
+      img.px(x, yb - j, c); } }
+  // the flat smudge at the foot where the lamps stood, a little wider than the fan, ragged at its ends
+  for (let x = 0; x < W; x++) { const d = Math.abs(x + 0.5 - cx), r = 7 + H(x >> 1, 9, 2) * 2; if (d > r) continue; img.px(x, yb, d < r - 2 ? DP[0] : DP[1]); }
 };
 
 // ---- pilgrim marks: lines cut into the tufa with a knife point: the fresh cut pale (old ones weathered a step back), a shadow pixel on
@@ -187,7 +189,7 @@ const tabulaGhost = (img) => {
 };
 
 export const ITEMS = [
-  ex('ex_soot_licks', 'Lamp soot licked up the tufa from a lamp ledge in two plumes, blackest at the wicks, breaking into wisps (the ledge edge smudged)', 'wall', 36, 46, sootLicks, { ol: false }),
+  ex('ex_soot_licks', 'An open fan of lamp soot on the tufa: a flat smudge where the lamps stood, darkest there, widening upward in hard bands and breaking into tongues', 'wall', 40, 46, sootLicks, { ol: false }),
   ex('ex_pilgrim_marks', 'Pilgrims\u2019 marks cut into the tufa with a knife: a ship, a palm, a fish, a tally and a scrawl that reads as nothing; the fresh cuts pale', 'wall', 46, 26, pilgrimMarks, { ol: false }),
   ex('ex_lime_seep', 'Flowstone: lime seeped from a crack and hung down the rock in rippled lobes, each drawn to a point with a drip', 'wall', 28, 50, limeSeep, { ol: false }),
   ex('ex_fresco_flake', 'A flake of fresco left on the tufa: a red border and a green fillet at a panel corner, a flowering spray, losses to the rock', 'wall', 40, 34, frescoFlake, { ol: false }),
