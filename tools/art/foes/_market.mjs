@@ -17,11 +17,6 @@ const profiles = {
   '..123443454..','.1134b333454.','.123b200023b.','123b00e0e00b.',
   '123b000g000b.', '1223100e0013.', '.1223400034..','..1234b0b4...',
   '..11234b43...'],
- chainchampion: [
-  '....23445443....','...2345555543...','..123445555443..','..123333443333..',
-  '.123baaaaaaab32.','1233410000014432','123210e000e01232','1232100232001232',
-  '12334334b4334321','.1234b3b4b3b432.','.1122b2b3b2b321.','..112a2a2a2a21..',
-  '...1223344332...','....11222221....'],
  bravo: [
   '.....aaabbb....','..aabbbbbbbba..','.abbbaaaabbbba.','aabbbaabbbbba..',
   '.aa11222233321.','..122333444443.','..112223311112.','...1233320g02..',
@@ -54,7 +49,7 @@ const profiles = {
 
 const fabrics = {
  snatcher:[PH.rag,PH.ochre], redbow:[PH.plate,PH.blood],
- blinker:[PH.violet,PH.rune], chainchampion:[PH.plate,ENV.gold],
+ blinker:[PH.violet,PH.rune],
  bravo:[HERO.skin,PH.blood], chainman:[PH.char,ENV.gold],
  roofrunner:[PH.black,ENV.bronze], pitchlobber:[PH.ash,ENV.bronze],
  ashrisen:[PH.char,PH.ember], bruiser:[HERO.skin,PH.blood]
@@ -80,7 +75,7 @@ function drawGrid(L,q,rows,pal,x,y){
 
 export function dressMarket(look,id){
  const [base,trim]=fabrics[id], face=profiles[id];
- const thief=id==='snatcher',guard=id==='redbow',mage=id==='blinker',champ=id==='chainchampion',
+ const thief=id==='snatcher',guard=id==='redbow',mage=id==='blinker',
        fop=id==='bravo',jailer=id==='chainman',runner=id==='roofrunner',pot=id==='pitchlobber',
        ash=id==='ashrisen',big=id==='bruiser';
  const pal={...base,0:PH.black[0],a:trim[2],b:trim[3],c:trim[4],g:mage?PH.rune[4]:PH.bone[5],
@@ -136,8 +131,8 @@ export function dressMarket(look,id){
    return;
   }
   const chest=mix(a,b,.38);
-  if(champ||jailer){
-   if(jailer)for(let j=0;j<6;j++){
+  if(jailer){
+   for(let j=0;j<6;j++){
     const q=mix(add(a,[5,3]),add(b,[-2,-3]),j/6);
     draw(L,q,-2,-2,j%2?['.t','ss','ss','.s']:['.tu.','s..t','s..s','.ss.']);
    }
@@ -164,14 +159,6 @@ export function dressMarket(look,id){
   oldOver?.(L,g,T,p,F);
   const a=T(g.shN);
   if(!fallenPose(p)){
-   if(champ){
-    draw(L,a,-10,-5,['....ssttss...','..sstttttss..','.ssts11111ss.','sssaGaaaGaass','ss1111111111s','.stsssssssst.','..ss111111s..','...sstttss...','.....sss.....']);
-    const b=T(g.legN.root);
-    for(let j=0;j<5;j++){
-     const q=mix(add(a,[4,2]),add(b,[-2,-3]),j/5);
-     draw(L,q,-1,-1,j%2?['.G','ab','a.']:['.Gc','b.a','aa.']);
-    }
-   }
    if(guard)draw(L,a,-6,-5,['...sttuuut...','..stttttttt..','.stsssssssst.','stssGssssGsst','sssssssssssss','.sttttttttts.','..sssssGsss..','...sttttts...','....sssss....']);
    if(big||jailer)draw(L,a,-6,-4,['..mllmllm..','.lGlmllmGm.','mlllllllllm','llGlllllGll','1llllGllll1','.111lll111.','....111....']);
    if(ash)draw(L,a,-4,-4,['..332...','.33a22..','12ab312.','1ae2111.','.a111a2.','..12ae..']);
@@ -181,7 +168,7 @@ export function dressMarket(look,id){
    const {el,wr}=g.aN;
    for(const t of [.32,.76]){
     const q=T(mix(el,wr,t));
-    seg(L,q,T(mix(el,wr,t+.13)),big||champ?7:5,big||champ?7:5,band(champ?PH.leather:guard?PH.plate:trim,3));
+    seg(L,q,T(mix(el,wr,t+.13)),big?7:5,big?7:5,band(guard?PH.plate:trim,3));
    }
   }
  };

@@ -219,13 +219,14 @@ export function plateRig(cfg) {
   const back = (u) => (u < 4 ? -4.8 : u < 7.5 ? lerp(-4.8, -4.6, (u - 4) / 3.5) : u < 15 ? lerp(-4.6, -6.4, (u - 7.5) / 7.5) : lerp(-6.4, -3.6, (u - 15) / 3.4));
   const front = (u) => (u < 4 ? 4.4 : u < 7.5 ? lerp(4.4, 4.6, (u - 4) / 3.5) : u < 11.5 ? lerp(4.6, 6.6, Math.sin(((u - 7.5) / 4) * Math.PI / 2)) : u < 15.5 ? lerp(6.6, 5.2, (u - 11.5) / 4) : lerp(5.2, 3.4, (u - 15.5) / 2.6));
   const beltAt = (v) => 2.4 - v * 0.16;
+  const BACK = (cfg.prof && cfg.prof.back) || back, FRONT = (cfg.prof && cfg.prof.front) || front;
   function drawTorso(L, T, g, p) {
     const c0 = T(g.mdl), ext = 16 * k + 2;
     L.fill(Math.floor(c0[0] - ext), Math.floor(c0[1] - ext), Math.ceil(c0[0] + ext), Math.ceil(c0[1] + ext), (x, y) => {
       const q = sub([x + 0.5, y + 0.5], T([0, 0])), d0 = sub(q, g.hip); let u = dot2(d0, g.u1), v = dot2(d0, g.f1);
       if (u > B.T / 2) { const d1 = sub(q, g.mdl); u = B.T / 2 + dot2(d1, g.u2); v = dot2(d1, g.f2); }
       if (u < -0.6 || u > B.T + 0.4) return 0; u *= 18 / B.T; v /= wd * cw;
-      const bk = back(u), fr = front(u); if (v < bk || v > fr) return 0;
+      const bk = BACK(u), fr = FRONT(u); if (v < bk || v > fr) return 0;
       const df = (fr - v) * wd * cw, db = (v - bk) * wd * cw, s = (v - (bk + fr) / 2) / ((fr - bk) / 2), bl = beltAt(v);
       if (cfg.torso) { const c = cfg.torso({ u, v, df, db, s, bl, x, y, p }); if (c !== undefined) return c; }
       // the sword belt, slung low and slanting to the front, its gilt buckle
@@ -302,7 +303,9 @@ export function plateRig(cfg) {
   const helmImg = (key, eye = 0) => { const id = key + eye; if (!HELMC.has(id)) HELMC.set(id, G(HELMS[key].g, { ...HP, ...EYES[eye] })); return HELMC.get(id); };
   const helmFor = (deg) => (deg > 9 ? 'nod' : deg < -9 ? 'back' : 'level');
 
-  // ---- the figure
+  // ---- the figure. A kind not in plate paints its own limbs: cfg.arm (L, T, arm, g, far, { hand, p }), cfg.leg (L, T, g,
+  // leg, far, p) and cfg.hand (L, at, u, shape, far) stand in for the rig's, and cfg.prof { back, front } for its torso's outline
+  const ARM = cfg.arm || drawArm, LEG = cfg.leg || drawLeg, HAND = cfg.hand || stampHand;
   const FW = cfg.frame || [300, 230, 140, 180];
   function figure(p, o = {}) {
     const F = new Frame(FW[0], FW[1], FW[2], FW[3]), g = solve(p), T = (q) => F.P(q);
@@ -312,14 +315,14 @@ export function plateRig(cfg) {
     const ctx = { F, T, g, p, R, k, head: head && { x: hx, y: hy, H, mt: H.mt && [hx + H.mt[0] + 0.5 - F.ox, hy + H.mt[1] + 0.5 - F.oy] } };
     const armed = p.wn !== null && cfg.weapon;
     const weapon = () => { if (armed) F.part((L) => cfg.weapon(L, T(g.armN.hand), g.wu, p, R, ctx), { sep: p.wSep ?? S[1] }); };
-    const nearArm = () => F.part((L) => { drawArm(L, T, g.armN, g, false, { hand: p.hn }); if (cfg.pauldron !== 0) drawPauldron(L, T, g.armN, g, false, p.pz); }, { sep: S[1] });
+    const nearArm = () => F.part((L) => { ARM(L, T, g.armN, g, false, { hand: p.hn, p }); if (cfg.pauldron !== 0) drawPauldron(L, T, g.armN, g, false, p.pz); }, { sep: S[1] });
     const hook = (name, sep) => { if (cfg[name]) F.part((L) => cfg[name](L, ctx), sep ? { sep } : {}); };
     if (p.floorW && cfg.weapon && p.floorBack) F.part((L) => { const [x, h, w] = p.floorW; cfg.weapon(L, T([x, -h]), snapU(dir(w)), { ...p, w, lying: 1 }, R, ctx); }, { sep: S[1] });
     hook('back', cfg.backSep);
     if (p.wBack) weapon();
-    F.part((L) => drawArm(L, T, g.armF, g, true, { hand: p.hf }), { sep: S[0] });
-    F.part((L) => drawLeg(L, T, g, g.legF, true), { sep: S[0] });
-    F.part((L) => drawLeg(L, T, g, g.legN, false), { sep: S[1] });
+    F.part((L) => ARM(L, T, g.armF, g, true, { hand: p.hf, p }), { sep: S[0] });
+    F.part((L) => LEG(L, T, g, g.legF, true, p), { sep: S[0] });
+    F.part((L) => LEG(L, T, g, g.legN, false, p), { sep: S[1] });
     hook('skirt', cfg.skirtSep);
     if (cfg.pauldron !== 0) F.part((L) => drawPauldron(L, T, g.armF, g, true), { sep: S[0] });
     F.part((L) => drawTorso(L, T, g, p), { sep: S[1] });
@@ -329,8 +332,8 @@ export function plateRig(cfg) {
     if (p.armBehind) nearArm();
     if (p.floorW && cfg.weapon && !p.floorBack) F.part((L) => { const [x, h, w] = p.floorW; cfg.weapon(L, T([x, -h]), snapU(dir(w)), { ...p, w, lying: 1 }, R, ctx); }, { sep: S[1] });
     if (!p.wBack) weapon();
-    if (p.wf !== undefined && cfg.weapon) { F.part((L) => cfg.weapon(L, T(g.armF.hand), snapU(dir(p.wf)), { ...p, far: 1 }, R, ctx), { sep: S[0] }); F.part((L) => stampHand(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), 'fist', true), { sep: S[0], sepAll: true }); }
-    if (p.both !== undefined && armed && !p.wBack) F.part((L) => stampHand(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), p.hf, true), { sep: S[0], sepAll: true });
+    if (p.wf !== undefined && cfg.weapon) { F.part((L) => cfg.weapon(L, T(g.armF.hand), snapU(dir(p.wf)), { ...p, far: 1 }, R, ctx), { sep: S[0] }); F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), 'fist', true), { sep: S[0], sepAll: true }); }
+    if (p.both !== undefined && armed && !p.wBack) F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), p.hf, true), { sep: S[0], sepAll: true });
     if (!p.armBehind) nearArm();
     hook('front');
     if (p.helmOff) { const { x, h, eye } = p.helmOff, hk2 = p.helmOff.k || 'rest', h0 = HELMS[hk2], hh = { ...h0, at: [Math.floor(h0.g[0].length / 2), h0.g.length - 1] }, im = helmImg(hk2, eye ?? 4), q = T([x, -h]); if (cfg.looseCrest) F.part((L) => cfg.looseCrest(L, { ...ctx, at: [Math.round(q[0] - hh.at[0]), Math.round(q[1] - hh.at[1])], hh, key: hk2 })); F.part((L) => L.blit(im, Math.round(q[0] - hh.at[0]), Math.round(q[1] - hh.at[1])), { sep: S[0], sepAll: true }); }
