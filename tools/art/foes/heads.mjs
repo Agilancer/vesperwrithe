@@ -399,6 +399,9 @@ const KINDS = {
     // it rocks back gaping (the tell) and springs at your hand, jaw snapping shut
     A.leap = { hit: [3, 4], box: [0, -22, 14, 18], frames: [kf(5, { tilt: 18, jaw: 1 }), kf(8, { tilt: 24, jaw: 1.2 }), kf(4, { tilt: -12, jaw: 0, lift: 2 }), kf(4, { tilt: 30, jaw: 1.4, lift: 8 }), kf(4, { tilt: 10, jaw: 0, lift: 10 }), kf(6, { tilt: -10, jaw: 0.2, lift: 4 }), kf(5, { tilt: 0 })] };
     A.hurt = { frames: [kf(3, { tilt: 30, jaw: 1 }), kf(6, { tilt: -6 })] };
+    // jump (the core's hops and drops): down on its jaw, up nose first gaping, nose down for the floor; land: a clack
+    A.jump = { frames: [kf(6, { tilt: 20, jaw: 1 }), kf(6, { tilt: 26, jaw: 1.2, lift: 8 }), kf(6, { tilt: -12, jaw: 0.5, lift: 4 })] };
+    A.land = { frames: [kf(4, { tilt: -16, jaw: 0 }), kf(6, { tilt: 4, jaw: 0.6 })] };
     A.death = { blink: 24, frames: [kf(4, { tilt: 30, jaw: 1.4, lift: 2 }), kf(5, { tilt: -20, jaw: 0.4, cr: 1 }), kf(4, { tilt: -20, cr: 2 }), kf(28, { tilt: -20, cr: 3 })] };
     return A; } },
   plaguebeak: { name: 'Plague Beak', draw: beak, anims() {
@@ -457,6 +460,9 @@ const KINDS = {
     A.roll = { loop: true, frames: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => kf(3, { glare: 1, a: 90 + i * 45, lift: -3 })) };
     A.rise = { frames: [kf(4, { a: 60 }), kf(4, { a: 24 }), kf(4, { a: -6 }), kf(6, { a: 0 })] };
     A.hurt = { frames: [kf(3, { a: -10 }), kf(6, { a: 4 }), kf(3, {})] };
+    // jump: marble barely leaves the floor: it rocks back, heaves up off its socle, tips forward to come down; land
+    A.jump = { frames: [kf(6, { a: -8 }), kf(6, { a: 4, lift: 3, glare: 1 }), kf(6, { a: 8, lift: 2 })] };
+    A.land = { frames: [kf(4, { a: -5, glare: 1 }), kf(6, { a: 2 })] };
     A.death = { blink: 24, frames: [kf(4, { a: -12, cr: 1 }), kf(6, { a: -6, cr: 2 }), kf(4, { cr: 2, split: 3 }), kf(28, { cr: 2, split: 7 })] };
     return A; } },
 };
@@ -484,6 +490,7 @@ export function bake(only = null) {
   pack.fx('shard', headings(16, 18, (L, u, n, c) => { ribbon(L, [add(c, u, -6), add(c, u, 1), add(c, u, 6)], [0.8, 4, 0.6], (s) => (s * (n[1] < 0 ? 1 : -1) < 0 ? IC[6] : IC[3])); }), { angles: 16 });
   pack.fx('crown', [0, 1, 2, 3, 4, 5, 6, 7].map((i) => puff(26, (L, c) => crownSpin(L, c, i * 9), { outline: 1 })), { dur: 2 });
   pack.fx('dust', [0, 1, 2, 3, 4].map((i) => puff(28, (L, c) => { for (let j = 0; j < 5; j++) { const a = j * 1.26 + 0.4, r = 3 + i * 2.6; if (i > 2 && hash(j, i) < (i - 2) * 0.35) continue; ball(L, c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r * 0.6 - i, 2.6 - i * 0.35, 2.2 - i * 0.3, MB, { lo: 3 }); } })), { dur: 4 });
+  pack.keepTones();
   return { ...pack.bake(), pack };
 }
 

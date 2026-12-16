@@ -14,6 +14,7 @@
 // (the prod and its string still spread, so it reads as a crossbow), and the cabasset rolled off behind on its crown.
 // Timing and events are the old clip's to the tick (src/foes/soldiery.js reads them; soldiery.mjs puts them in the
 // family's form): the bolt leaves from rel [25, -37] on the loose.
+import { traversal } from './_plated.mjs';
 import { plateRig, ENV, HERO, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, px, bar, blend, litSide, bayer, unit, dot2, neg, L2, VOID, snapU, shear, quarter } from './_plate.mjs';
 import { grid } from '../px.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
@@ -306,6 +307,6 @@ function anims() {
   ] };
   return { idle, walk, attack, hurt, death };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 1 }));   // jump and land: tools/art/foes/_plated.mjs
 export const redbow = kind;
 export const rig = R;

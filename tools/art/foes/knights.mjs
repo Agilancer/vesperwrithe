@@ -4,23 +4,23 @@
 // one file each (_<kind>.mjs); the missiles they throw are painted below.
 import {
   FG, ENV, hash, ribbon, add, R, perp, flat, ball, haft, sword, axeHead, bakeFamily, angles, frames,
-  contact, zoom,
+  contact, zoom, keepTones,
 } from './_garrison.mjs';
 import { Atlas } from '../px.mjs';
 import { kind as bulwark } from './_bulwark.mjs';
-import { kind as axeknight } from './_axeknight.mjs';
-import { kind as halberdier } from './_halberdier.mjs';
-import { kind as greatknight } from './_greatknight.mjs';
-import { kind as lancer } from './_lancer.mjs';
-import { kind as flailknight } from './_flailknight.mjs';
-import { kind as arbalest } from './_arbalest.mjs';
-import { kind as bannerknight } from './_bannerknight.mjs';
-import { kind as hollowchamp } from './_hollowchamp.mjs';
-import { kind as executioner } from './_executioner.mjs';
-import { kind as bellwarden } from './_bellwarden.mjs';
-import { kind as squire } from './_squire.mjs';
-import { kind as hammerknight } from './_hammerknight.mjs';
-import { kind as javelineer } from './_javelineer.mjs';
+import { kind as axeknight, rig as axeknightR } from './_axeknight.mjs';
+import { kind as halberdier, rig as halberdierR } from './_halberdier.mjs';
+import { kind as greatknight, rig as greatknightR } from './_greatknight.mjs';
+import { kind as lancer, rig as lancerR } from './_lancer.mjs';
+import { kind as flailknight, rig as flailknightR } from './_flailknight.mjs';
+import { kind as arbalest, rig as arbalestR } from './_arbalest.mjs';
+import { kind as bannerknight, rig as bannerknightR } from './_bannerknight.mjs';
+import { kind as hollowchamp, rig as hollowchampR } from './_hollowchamp.mjs';
+import { kind as executioner, rig as executionerR } from './_executioner.mjs';
+import { kind as bellwarden, rig as bellwardenR } from './_bellwarden.mjs';
+import { kind as squire, rig as squireR } from './_squire.mjs';
+import { kind as hammerknight, rig as hammerknightR } from './_hammerknight.mjs';
+import { kind as javelineer, rig as javelineerR } from './_javelineer.mjs';
 
 const WD = ENV.wood, S = FG.steel;
 
@@ -83,6 +83,16 @@ KINDS.hammerknight = hammerknight();
 // close; painted on the plate rig (tools/art/foes/_javelineer.mjs); the thrown javelin below is the one in his hand
 KINDS.javelineer = javelineer();
 
+// ---- the air: every one of them jumps and lands on his own rig (tools/art/foes/_garrison.mjs airOf); the heavy plate
+// barely leaves the floor, the squire and the champion tuck high. The Bulwark draws his own (tools/art/foes/_bulwark.mjs)
+const AIR = {
+  axeknight: [axeknightR], halberdier: [halberdierR], greatknight: [greatknightR, { tuck: 0.42, sq: 0.8 }], lancer: [lancerR, { arms: false }],
+  flailknight: [flailknightR, { tuck: 0.7 }], crossbowman: [arbalestR], hollowchamp: [hollowchampR, { tuck: 1.15 }],
+  executioner: [executionerR, { tuck: 0.42, sq: 0.8, w: [0, 26, 20, 0, 0] }], bannerknight: [bannerknightR, { arms: false }], bellwarden: [bellwardenR, { tuck: 0.42, sq: 0.8, w: [0, 20, 16, 0, 0] }],
+  squire: [squireR, { tuck: 1.2 }], hammerknight: [hammerknightR, { tuck: 0.4, sq: 0.8, w: [0, 26, 20, 0, 0] }], javelineer: [javelineerR],
+};
+for (const [id, [rg, o]] of Object.entries(AIR)) KINDS[id] = rg.air(KINDS[id], o);
+
 // ------------------------------------------------------------------------------------------------ missiles
 // drawn afresh at every angle, never turned as a bitmap
 const axeSpin = angles(8, (L, c, u) => { const n = perp(u), h = add(c, u, -6); haft(L, h, u, 0, 12, 2, WD, { i: 4 }); axeHead(L, add(h, u, 11), u, n, { size: 1.05 }); }, 36);
@@ -96,7 +106,7 @@ const toll = frames(5, (L, c, i) => { const r = 6 + i * 7; for (let a = 0; a < 3
 export function bake() {
   const r = bakeFamily('kn', KINDS, new Atlas(1536), { shots: { axe: axeSpin, bolt, jav, quake, toll } });
   r.meta.kinds.shieldknight._polish = { lift: 0, glint: false, spread: false };   // his clusters are placed by hand: only the speck clean-up
-  return r;
+  return keepTones(r);
 }
 if (process.argv[1] && process.argv[1].endsWith('knights.mjs')) {
   const { preview, atlas } = bake(), out = process.env.OUT || '/tmp/claude-0/s/590596291414/scratchpad/foes_garrison/', only = process.argv[2];

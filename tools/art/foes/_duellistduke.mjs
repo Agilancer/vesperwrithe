@@ -8,6 +8,7 @@
 // catches a blow on the main-gauche and answers it at once. He dies of a touch: a hand to his breast, a step back, the
 // sword let fall, and he sinks down and curls on his side. Timing, boxes and events are the old clips' to the tick
 // (src/foes/lords.js reads them; lords.mjs puts them in the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, HERO, SM, GD, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, px, blend, unit, bayer, dot2, neg, L2, bar, litSide, shear, quarter, snapU } from './_plate.mjs';
 import { grid } from '../px.mjs';
 import { PHOBOS as PH, INK } from '../palette.mjs';
@@ -298,5 +299,5 @@ function anims() {
   ] };
   return { idle, walk, attack, parry, riposte, hurt, death };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 1.2 }));   // jump and land: tools/art/foes/_plated.mjs
 export const rig = R;

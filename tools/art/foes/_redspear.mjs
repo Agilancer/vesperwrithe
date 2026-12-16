@@ -8,6 +8,7 @@
 // off his feet and thrown flat on his back, the spear flung up out of his hands and clattering down beside him.
 // Timing, boxes and events are the old clips' to the tick (src/foes/soldiery.js reads them; soldiery.mjs puts them in
 // the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, ENV, HERO, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, px, bar, blend, litSide, bayer, unit, dot2, neg, L2, VOID, snapU, shear, quarter } from './_plate.mjs';
 import { grid } from '../px.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
@@ -246,8 +247,26 @@ function anims() {
     f(5, d0), f(6, d1), f(7, d2), f(5, d3), f(3, d4), f(18, d5),
     ...[0.3, 0.55, 0.8].map((d) => f(5, d5, { o: { dissolve: d } })),
   ] };
-  return { idle, walk, attack, hurt, death };
+  // the hop thrust, at a man in the air: he sinks low with the shaft drawn back along his hip and the point cocked up at
+  // you, the helm tipped back to watch you (held: the tell); he springs, and at the top of the hop the arms lock out
+  // high and the spear is driven up through the fists at you, the legs trailing; held there; he comes down with the
+  // point falling level and the feet reaching for the floor (the core lands him)
+  const tipBox = (p, back = 12) => { const sl = p.slide || 0, a = tipOf(p, WLEN + sl), b = tipOf(p, WLEN + sl - back);
+    const x0 = Math.min(a[0], b[0]) - 4, x1 = Math.max(a[0], b[0]) + 4, y0 = Math.min(a[1], b[1]) - 4, y1 = Math.max(a[1], b[1]) + 4;
+    return [Math.round(x0), Math.round(y0), Math.round(x1 - x0), Math.round(y1 - y0)]; };
+  const h0 = P({ hip: [-1, 29], lean: 3, curl: 1, anT: [5, 34], w: 112, both: -13, fn: FN, ff: RF, ht: -2 });
+  const h1 = P({ hip: [-3, 23], lean: 10, curl: 2, tw: -0.6, anT: [-5, 27], w: 127, both: -12, fn: [8, 0, 0], ff: [-9, 0, 16], ht: -8 });
+  const h2 = P({ hip: [1, 32], lean: 2, curl: -1, tw: -0.2, anT: [4, 40], w: 135, both: -12, fn: [5, 0.5, 30], ff: [-7, 2, 36], ht: -8, air: 1 });
+  const HUP = { hip: [2, 35], lean: -5, curl: -5, tw: 1.2, anT: [13, 57], w: 135, both: -11, slide: 3, fn: [2, 4, 32], ff: [-7, 7, 40], ht: -10, air: 1 };
+  const h3 = P({ ...HUP, jab: { len: 22 } }), h4 = P(HUP);
+  const h5 = P({ hip: [1, 31], lean: 4, curl: 1, anT: [9, 40], w: 104, both: -13, fn: [8, 2.5, 18], ff: [-5, 5, 24], ht: -2, air: 1 });
+  const hopthrust = { loop: false, frames: [
+    f(4, h0), f(10, h1, { ev: { tell: 1 } }), f(3, h2),
+    f(4, h3, { hit: tipBox(h3, 18) }), f(6, h4, { hit: tipBox(h4, 18) }),
+    f(8, h5),
+  ] };
+  return { idle, walk, attack, hurt, death, hopthrust };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 1 }));   // jump and land: tools/art/foes/_plated.mjs
 export const redspear = kind;
 export const rig = R;

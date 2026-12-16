@@ -9,6 +9,7 @@
 // sinks, the skull drops through the collar and the crown rolls away; what is left is a heap of cloth, a skull and a
 // thread of grave-light going out. Timing, the release point and events are the old clips' to the tick
 // (src/foes/lords.js reads them; lords.mjs puts them in the family's form).
+import { traversal } from './_plated.mjs';
 import { plateRig, ENV, f, add, sub, len, dir, perp, lerp, clamp, local, px, unit, bayer, dot2, neg, L2, VOID, shear, snapU } from './_plate.mjs';
 import { grid, hash } from '../px.mjs';
 import { PHOBOS as PH, FOES_DEAD, ZOMBIE } from '../palette.mjs';
@@ -437,5 +438,5 @@ function anims() {
   ] };
   return { idle, walk, attack, summon, hurt, death };
 }
-export const kind = () => R.kindOf(anims);
+export const kind = () => R.kindOf(traversal(anims, { k: 0.6 }));   // jump and land: tools/art/foes/_plated.mjs
 export const rig = R;

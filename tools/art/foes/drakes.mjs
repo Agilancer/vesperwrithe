@@ -2,7 +2,7 @@
 // lizards that got out. Lizardfolk with scimitars and javelins, fire-breathers, a basilisk, a wyvern still small enough
 // to fly through a door.
 import { Pen, E, ENV, HERO, INK, WHITE, VOID, biped, quad, ikp, chain, wing, fr, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
-  add, sub, vlerp, len, unit, perp, ray, loc, locS, bez, arcSmear, mid, band, lerp, clamp, bayer, hash, S, Cc } from './_elements.mjs';
+  add, sub, vlerp, len, unit, perp, ray, loc, locS, bez, arcSmear, mid, band, lerp, clamp, bayer, hash, S, Cc , leapBiped, leapQuad } from './_elements.mjs';
 import { ZOMBIE } from '../palette.mjs';
 
 const SC = E.scale, SB = E.scaleB, FL = ENV.flame, WOOD = ENV.wood, BRZ = ENV.bronze, STEEL = HERO.steel, LEATH = HERO.leather, CLOTH = ZOMBIE.tabard, BONE = ZOMBIE.bone, GOLD = ENV.gold, IRN = ENV.iron;
@@ -362,7 +362,7 @@ const emberShot = (k, a, f) => { k.ball([0, 0], 2.2, 2, FL, { i: 4, hi: true });
 // ------------------------------------------------------------------------------------------------ the kinds
 export const KINDS = {
   lizardman: {
-    name: 'Lizard Sentinel', cell: [128, 96, 56, 84], base: lzBase, draw: (k, p) => biped(k, LIZ, p),
+    name: 'Lizard Sentinel', cell: [128, 96, 56, 84], base: lzBase, draw: (k, p) => biped(k, LIZ, p), leap: leapBiped,
     anims() {
       const b = lzBase, H = b.hip[1];
       return {
@@ -386,7 +386,7 @@ export const KINDS = {
     },
   },
   lizjavelin: {
-    name: 'Lizard Javelineer', cell: [128, 96, 56, 84], base: jvBase, draw: (k, p) => biped(k, JAV, p),
+    name: 'Lizard Javelineer', cell: [128, 96, 56, 84], base: jvBase, draw: (k, p) => biped(k, JAV, p), leap: leapBiped,
     anims() {
       const b = jvBase, H = b.hip[1];
       return {
@@ -408,7 +408,7 @@ export const KINDS = {
     },
   },
   drakeshaman: {
-    name: 'Ember Shaman', cell: [112, 112, 48, 100], base: shBase, draw: (k, p) => biped(k, SHAM, p),
+    name: 'Ember Shaman', cell: [112, 112, 48, 100], base: shBase, draw: (k, p) => biped(k, SHAM, p), leap: leapBiped,
     anims() {
       const b = shBase, H = b.hip[1], down = { hip: [2, 4.5], lean: 88, curl: 0, ha: 12, jaw: 6, anT: [26, 1], afT: [22, 1], wa: 4, fn: [-14, 0.5, 0], ff: [-16, 0.5, 0], fl: 0.2 };
       return {
@@ -438,7 +438,7 @@ export const KINDS = {
     } } },
   },
   salamander: {
-    name: 'Forge Salamander', cell: [112, 56, 48, 46], base: salBase, draw: (k, p) => quad(k, SAL, p),
+    name: 'Forge Salamander', cell: [112, 56, 48, 46], base: salBase, draw: (k, p) => quad(k, SAL, p), leap: leapQuad,
     anims() {
       const b = salBase, H = b.hip[1];
       const breath = (j) => fr(5, { hip: [1, H], tilt: 0, neck: 2 + (j % 2) * 2, hx: 1, glow: 2 + (j % 2) * 0.3, jaw: 32 + (j % 2) * 4, tail: [10, 6, 2, -4, -8] });
@@ -460,7 +460,7 @@ export const KINDS = {
     shots: { flame: { n: 6, dur: 4, cell: [48, 48, 24, 24], draw: flameShot } },
   },
   firenewt: {
-    name: 'Fire Newt', cell: [64, 40, 24, 32], base: ntBase, draw: (k, p) => quad(k, NEWT, p),
+    name: 'Fire Newt', cell: [64, 40, 24, 32], base: ntBase, draw: (k, p) => quad(k, NEWT, p), leap: leapQuad,
     anims() {
       const b = ntBase, H = b.hip[1], flat = { hip: [0, 2], neck: 0, hy: 1, tail: [2, 2, 2, 2], nb: [-2.5, 0], fb: [-4, 0], nf: [12.5, 0], ff: [11.5, 0] };
       return {
@@ -477,7 +477,7 @@ export const KINDS = {
     shots: { ember: { n: 2, dur: 3, cell: [16, 16, 8, 8], draw: emberShot } },
   },
   cinderdrake: {
-    name: 'Cinder Drake', cell: [160, 80, 72, 70], base: cnBase, draw: (k, p) => quad(k, CIN, p),
+    name: 'Cinder Drake', cell: [160, 80, 72, 70], base: cnBase, draw: (k, p) => quad(k, CIN, p), leap: leapQuad,
     anims() {
       const b = cnBase, H = b.hip[1], low = { hip: [0, 15.5], tilt: -6, neck: -16, hy: 2.5, heat: 1.5, tail: [-4, -4, -2, 0] }, down = { hip: [0, 7], tilt: -3, neck: -16, hy: 2, jaw: 6, heat: 0, nb: [4, 0], fb: [-9, 0], nf: [27, 0], ff: [15, 0], tail: [6, 4, 2, 0] };
       return {
@@ -507,7 +507,7 @@ export const KINDS = {
     shots: { fireball: { angles: HALF, n: 2, dur: 3, cell: [40, 40, 20, 20], draw: (k, a, f) => { const u = ray(a); k.tube([[0, 0], add([0, 0], u, -5), add([0, 0], u, -10 - f * 2)], [6, 4, 0.6], FL, { fn: (s, uu) => FL[clamp(5 - Math.floor(uu / 3) - (Math.abs(s) > 0.6 ? 1 : 0), 1, 5)] }); k.ball([0, 0], 3.2, 3.2, FL, { i: 4, hi: true }); k.px(add(add([0, 0], u, -6), perp(u), f ? 2 : -2), FL[2]); } } },
   },
   basilisk: {
-    name: 'Basilisk', cell: [160, 64, 72, 54], base: bsBase, draw: (k, p) => quad(k, BAS, p),
+    name: 'Basilisk', cell: [160, 64, 72, 54], base: bsBase, draw: (k, p) => quad(k, BAS, p), leap: leapQuad,
     anims() {
       const b = bsBase, H = b.hip[1], down = { hip: [0, 3.5], tilt: -2, neck: -10, hy: 2, jaw: 14, nb: [-3, 0], fb: [-6, 0], nf: [26, 0], ff: [24, 0], nm: [13, 0], fm: [10, 0], tail: [4, 2, 0, 0, 0] };
       const mids = (t) => ({ nm: [12 + 4 * Cc(t + 0.5), Math.max(0, S(t + 0.5)) * 2], fm: [10 + 4 * Cc(t), Math.max(0, S(t)) * 2] });
@@ -529,7 +529,7 @@ export const KINDS = {
     } } },
   },
   monitor: {
-    name: 'Pit Monitor', cell: [160, 56, 88, 46], base: mnBase, draw: (k, p) => quad(k, MON, p),
+    name: 'Pit Monitor', cell: [160, 56, 88, 46], base: mnBase, draw: (k, p) => quad(k, MON, p), leap: leapQuad,
     anims() {
       const b = mnBase, H = b.hip[1], down = { hip: [0, 3], tilt: -2, neck: -10, hy: 2, jaw: 14, nb: [-3, 0], fb: [-6, 0], nf: [22, 0], ff: [20, 0], tail: [4, 2, 0, 0, 0] };
       return {
@@ -545,7 +545,7 @@ export const KINDS = {
     },
   },
   chameleon: {
-    name: 'Veil Chameleon', cell: [160, 64, 40, 52], base: chBase, draw: (k, p) => quad(k, CHA, p),
+    name: 'Veil Chameleon', cell: [160, 64, 40, 52], base: chBase, draw: (k, p) => quad(k, CHA, p), leap: leapQuad,
     anims() {
       const b = chBase, H = b.hip[1], walk = walkQuad(b, CHA.d, { stride: 6, lift: 2.4, n: 8, dur: 7, extra: (t) => ({ hip: [S(t) * 1.2, H], ey: 30 * S(t * 2), cl: 1 + 0.15 * S(t) }) });
       const down = { hip: [0, 3.5], tilt: -4, neck: -8, hy: 2, jaw: 14, nb: [-3, 0], fb: [-5, 0], nf: [16, 0], ff: [14, 0], cl: 0.4 };
@@ -563,6 +563,8 @@ export const KINDS = {
   },
   cockatrice: {
     name: 'Cockatrice', cell: [96, 72, 48, 60], base: ckBase, draw: cockDraw,
+    // a hop on its own legs: squat, up with the wings beating and the talons drawn up, down with the wings spread and the feet reaching
+    leap: () => ({ jump: { frames: [fr(6, { h: 12, nx: -2, ny: 2, wa: -100, ch: 0.8, bt: -4 }), fr(6, { h: 17, wa: -110, ch: 0.9, fn: [5, 6], ff: [3, 5], bt: -14 }), fr(6, { h: 16.5, wa: 130, ch: 1, fn: [4, 1], ff: [-2, 2.5], bt: -8 })] } }),
     anims() {
       const b = ckBase, down = { h: 6, bt: 20, nx: 4, ny: 10, wa: 175, ch: 0.9, fn: [-4, 0], ff: [-7, 0], tl: -1 };
       return {
@@ -578,7 +580,7 @@ export const KINDS = {
     },
   },
   frillspitter: {
-    name: 'Frill Spitter', cell: [112, 72, 56, 62], base: frBase, draw: (k, p) => biped(k, FRL, p),
+    name: 'Frill Spitter', cell: [112, 72, 56, 62], base: frBase, draw: (k, p) => biped(k, FRL, p), leap: leapBiped,
     anims() {
       const b = frBase, H = b.hip[1], down = { hip: [2, 4], lean: 88, curl: 0, ha: 10, jaw: 8, anT: [20, 1], afT: [18, 1], fn: [-12, 0.5, 0], ff: [-14, 0.5, 0], tl: 4 };
       return {
@@ -594,6 +596,8 @@ export const KINDS = {
   },
   embertortoise: {
     name: 'Ember Tortoise', cell: [80, 64, 40, 52], base: { out: 1, ph: 0 }, draw: tortDraw,
+    // the shell barely leaves the floor: legs drawn in, a heave up on them, a stumpy reach down; it lands in a puff
+    leap: () => ({ jump: { frames: [fr(6, { out: 0.55, heat: 0.3 }), fr(6, { out: 1, lift: 2.5, ph: 0.25, heat: 0.5 }), fr(6, { out: 1, lift: 1.5, ph: 0.75, heat: 0.4 })] }, land: { frames: [fr(4, { out: 0.5, heat: 0.6, puff: 1 }), fr(6, { out: 0.85, heat: 0.2 })] } }),
     anims() {
       return {
         idle: { loop: true, frames: [fr(16, {}), fr(12, { hy: 0.5, heat: 0.4, puff: 0.6 }), fr(14, { hy: 0.8, heat: 0.6, puff: 1 }), fr(12, { heat: 0.3 })] },

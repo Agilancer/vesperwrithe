@@ -250,7 +250,8 @@ const tokCap = () => 2 + (G.scen && G.scen.def && G.scen.def.type === 'ambush' &
 function prune(m) { for (const [e, v] of m) if (e.dead || e.dying || G.tick > v.until || !G.enemies.includes(e)) m.delete(e); }
 const kindAnims = (e) => { if (!e.fam) { const z = ART.atlases.zombie; return z && z.kinds[e.kind]; } const A = ART.atlases[e.atlas]; return A && A.kinds && A.kinds[e.kind]; };
 const ZSUB = { brace: 'attack', climb: 'attack', fall: 'hurt' };   // the dead's states that borrow a pose when their kind has none of its own
-const animOf = (e, name) => { const k = kindAnims(e); return k && (k[name] || (!e.fam && k[ZSUB[name]])); };
+const keyOf = (e, name) => { const k = kindAnims(e); return k && !k[name] && e.sz != null && k[name + e.sz] ? name + e.sz : name; };   // the clip's own name (a slime's by its size)
+const animOf = (e, name) => { const k = kindAnims(e); return k && (k[name] || (e.sz != null && k[name + e.sz]) || (!e.fam && k[ZSUB[name]])); };   // a slime's clips go by its size: jump0..2
 const isRangedKind = (e) => { if (RANGEDK[e.kind] !== undefined) return RANGEDK[e.kind]; const k = kindAnims(e); if (!k) return false; let melee = 0, ranged = 0; for (const n in k) { if (k[n] && firstHit(k[n])) melee++; else if (RANGED_RE.test(n)) ranged++; } return (RANGEDK[e.kind] = ranged > 0 && melee === 0); };
 const rootMoves = (e, name) => { const an = animOf(e, name); return !!(an && an.adv); };
 // the first frame a blow is live on (by any of the bakes' ways of marking it) and its box: [i, box] or null
@@ -264,7 +265,7 @@ function firstHit(an) {
 }
 const halfW = (e) => (e.fam ? fst(e).w : e.hw || 8);   // half a body's width: wide plate stands wider apart
 const noPush = (e) => e.boss || e.hang || e.dying || NOPUSH_F[e.fam] || NOPUSH_ST.test(e.state || '') || (e.fam && fst(e).fly) || (e.fam && e.ground === false) || e.mv || e.placedStill;
-function setAnim(e, name) { if (!animOf(e, name) || e.anim === name) return; e.anim = name; e.at = 0; e.fi = -1; }
+function setAnim(e, name) { if (!animOf(e, name)) return; name = keyOf(e, name); if (e.anim === name) return; e.anim = name; e.at = 0; e.fi = -1; }
 function frameOf(e) {
   const an = e.fam ? F.an(e) : animOf(e, e.state === 'death' ? e.anim : e.state); if (!an || !an.frames) return null;
   return [e.fam ? e.atlas : e.atlas || G.zatlas || 'zombie', an.frames[animAt(an, e.at)[0]]];
@@ -391,12 +392,12 @@ function manoeuvre(e, st) {
   if (!e.ground) { e.vx = m.vx ?? e.vx; m.up = true; if (J && J.frames.length >= 3) showFrame(e, 'jump', e.vy < 0 ? 1 : 2); else { const a = pickAnim(e, AIR); if (a) setAnim(e, a); else e.at--; } return; }
   if ((e.ground && m.t > 3) || m.t > 120) {
     if (m.up && F.seen(e, 0)) spawnFx('dust', e.x, e.y);
-    if (m.up && (L || J)) { m.landT = L ? animLen(L) : 5; if (L) { e.anim = 'land'; e.at = 0; e.fi = -1; } return; }
+    if (m.up && (L || J)) { m.landT = L ? animLen(L) : 5; if (L) { e.anim = keyOf(e, 'land'); e.at = 0; e.fi = -1; } return; }
     endMove(e);
   }
 }
 // hold one frame of an animation
-function showFrame(e, name, i) { const an = animOf(e, name); if (!an) return; if (e.anim !== name) { e.anim = name; e.fi = -1; } e.at = startOf(an, Math.min(i, an.frames.length - 1)); }
+function showFrame(e, name, i) { const an = animOf(e, name); if (!an) return; name = keyOf(e, name); if (e.anim !== name) { e.anim = name; e.fi = -1; } e.at = startOf(an, Math.min(i, an.frames.length - 1)); }
 const SWEEP = ['sweep', 'cleave', 'attack', 'cut', 'bash', 'lash', 'chop', 'swing', 'slash', 'thrust', 'stab'];
 const pickAnim = (e, list) => { for (const a of list) if (animOf(e, a)) return a; return null; };
 function endMove(e) {
@@ -596,10 +597,17 @@ export function updateFoes(onDown) {
   if (G.ghosts) G.ghosts = G.ghosts.filter((g) => ++g.t < g.life);   // afterimages age with the game, not the frame rate
 }
 // gravity and the floor, for everything that does not fly
+// a hop that comes up a little short of a ledge: the lip within 12 px above its feet, room over it, it steps up onto it
+function mantle(e, st, nx, s) {
+  if (st.fly || !s || nx <= st.w + 2 || nx >= G.rw - st.w - 2) return false; const hw = Math.min(st.w, 8), x = nx + s * hw;
+  for (let k = 1; k <= 12; k++) if (!solid(x, e.y - k)) { const y = e.y - k; if (wallAt(nx, y, st.w, Math.min(30, st.h), 4) || solid(nx, y - st.h + 2)) return false; const f = floorAt(nx, y - 2, y + 3); if (f === null) return false; e.x = nx; e.y = f; e.vy = 0; e.ground = true; e.mtl = 0; return true; }
+  return false;
+}
 function fall(e, st) {
   e.vy = Math.min(6, e.vy + 0.25);
-  if (e.vx && !e.ground) { const nx = e.x + e.vx; if (nx > st.w + 2 && nx < G.rw - st.w - 2 && !wallAt(nx, e.y, st.w, Math.min(30, st.h))) e.x = nx; else e.vx = 0; }   // walls and the room's ends
-  if (e.vy >= 0) { const f = floorAt(e.x, e.y - 2, e.y + e.vy + 1, !(e.dropT > G.tick)); if (f !== null) { if (!e.ground && e.vy > 2) e.landed = true; e.y = f; e.vy = 0; e.ground = true; if (!e.reel) e.vx = 0; return; } }
+  if (e.vx && !e.ground) { const nx = e.x + e.vx; if (nx > st.w + 2 && nx < G.rw - st.w - 2 && !wallAt(nx, e.y, st.w, Math.min(30, st.h))) e.x = nx; else if (!mantle(e, st, nx, Math.sign(e.vx))) { e.mtl = Math.sign(e.vx); e.vx = 0; } }
+  else if (e.mtl && !e.ground && e.vy > -1.5) mantle(e, st, e.x + e.mtl, e.mtl);   // still against the wall it met: up onto the lip as the hop tops out   // walls and the room's ends (a lip just under its feet is stepped up onto)
+  if (e.vy >= 0) { const f = floorAt(e.x, e.y - 2, e.y + e.vy + 1, !(e.dropT > G.tick)); if (f !== null) { if (!e.ground && e.vy > 2) e.landed = true; e.y = f; e.vy = 0; e.ground = true; e.mtl = 0; if (!e.reel) e.vx = 0; return; } }
   else if (solid(e.x, e.y - st.h + e.vy)) e.vy = 0;
   e.y += e.vy; e.ground = false;
 }

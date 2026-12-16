@@ -1,7 +1,7 @@
 // The Household (atlas foe_servants): those who still keep the castle. Some are people who never stopped serving; most
 // are what the castle made to serve it: dolls, puppets, clockwork, a dress form. One rig (tools/art/foes/_garrison.mjs),
 // the cloth harness and the anim grammar of tools/art/foes/_folk.mjs; the hand and the box are drawn on their own.
-import { FG, ENV, HERO, clamp, lerp, hash, Frame, ribbon, dir, add, sub, len, VOID, R, unit, perp, mid, tone, round, flat, seg, dot, ball, haft, f, walk, figure, inE, inPoly, bakeFamily, angles, frames, contact, zoom, dissolve, solve } from './_garrison.mjs';
+import { FG, ENV, HERO, clamp, lerp, hash, Frame, ribbon, dir, add, sub, len, VOID, R, unit, perp, mid, tone, round, flat, seg, dot, ball, haft, f, walk, figure, inE, inPoly, bakeFamily, angles, frames, contact, zoom, dissolve, solve, withAir, keepTones } from './_garrison.mjs';
 import { person, head, STANDF, idleOf, hurtOf, fallOf, drawWith, cyc, syc, sc, cloth } from './_folk.mjs';
 import { Atlas } from '../px.mjs';
 
@@ -356,6 +356,22 @@ KINDS.jackbox = { anims: () => ({
   death: { loop: false, frames: [f(4, { lid: 120, ext: 30 }), f(6, { lid: 140, ext: 12 }, { ev: 'boing' }), f(30, { lid: 160, ext: 6 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { lid: 160, ext: 6 }, { o: { dissolve: d } }))] },
 }), draw: (p, o) => jackBox(p, o) };
 
+// ------------------------------------------------------------------------------------------------ the air
+// every walker of the household jumps and lands on its own body (tools/art/foes/_garrison.mjs airOf): the dolls tuck high
+// and light, the footman's clockwork barely leaves the floor, the marionette is lifted by its strings (its arms hang as
+// they hang), the dancer keeps her pointe; the dress form rocks on its three iron feet. Rooted and flying kinds have none.
+const AIR = {
+  butler: {}, maid: {}, herald: {}, seamstress: {}, jester: { tuck: 1.25 }, valet: { tuck: 1.1 }, candlepage: { tuck: 1.1 },
+  footman: { tuck: 0.6, sq: 0.7 }, doll: { tuck: 1.25 }, marionette: { arms: false, tuck: 0.8, sq: 1.3 },
+  ballerina: { tuck: 1.2, each: (i, q) => ({ fn: [q.fn[0], q.fn[1] + 2.4, i === 1 ? -40 : -60], ff: [q.ff[0], q.ff[1] + 2.4, -60], an: [[60, 20], [120, 10], [130, 0], [80, 20], [40, 60]][i], af: [[-60, 20], [-100, 10], [-110, 0], [-50, 20], [26, 70]][i] }) },
+};
+for (const [id, o] of Object.entries(AIR)) KINDS[id] = withAir(KINDS[id], o);
+{ const an = KINDS.dressform.anims; KINDS.dressform.anims = () => ({ ...an(),
+  // it cannot bend: it rocks back on its feet, springs off them leaning in, lands tipped and rocks upright
+  jump: { loop: false, frames: [f(6, { lean: -8, dx: -1 }), f(8, { lean: 7 }), f(8, { lean: -3 })] },
+  land: { loop: false, frames: [f(4, { lean: 9, dx: 1 }), f(6, { lean: -3 })] },
+}); }
+
 // ------------------------------------------------------------------------------------------------ the missiles
 const plateSpin = frames(6, (L, c, i) => { const a = (i / 6) * Math.PI, ry = 1.4 + Math.abs(Math.sin(a)) * 1.2; L.ellipse(c[0], c[1], 5, ry, (x, y, aa, b) => (aa * aa + b * b > 0.55 ? FG.oath[b < 0 ? 2 : 1] : Math.abs(aa - Math.cos(a * 2) * 0.5) < 0.2 ? PO[5] : PO[4])); }, 16);
 const knife = angles(16, (L, c, u) => { const a = add(c, u, -5); haft(L, a, u, 0, 3, 1.6, WD, { i: 2 }); ribbon(L, [add(a, u, 3), add(a, u, 10)], [1.8, 0.5], (s) => ST[s > 0 ? 5 : 3], { flat: true }); }, 24);
@@ -365,7 +381,7 @@ const blast = frames(4, (L, c, i) => { for (let j = 0; j < 3; j++) { const r = 4
 const ring = frames(5, (L, c, i) => { const r = 5 + i * 6; for (let a = 0; a < 360; a += 3) { if (i > 2 && hash(a >> 4, i) < 0.3) continue; const t = (a * Math.PI) / 180; L.rect(R(c[0] + Math.cos(t) * r), R(c[1] + Math.sin(t) * r), 2, 1, i < 2 ? PO[5] : PO[4]); } }, 70);
 
 export function bake() {
-  return bakeFamily('sv', KINDS, new Atlas(1024), { shots: { plate: plateSpin, knife, pin, flame, blast, ring } });
+  return keepTones(bakeFamily('sv', KINDS, new Atlas(1024), { shots: { plate: plateSpin, knife, pin, flame, blast, ring } }));
 }
 if (process.argv[1] && process.argv[1].endsWith('servants.mjs')) {
   const { preview, atlas } = bake(), out = process.env.OUT || '/tmp/claude-0/s/590596291414/scratchpad/foes_garrison/', only = process.argv[2];

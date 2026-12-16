@@ -170,7 +170,7 @@ B.roofrunner = {
     if (e.cd2 <= 0 && level(e, F, 30)) { play(e, F, 'attack'); e.cd2 = F.irnd(30, 60); }
   },
   crouch(e, F) { if (F.done(e)) { const dx = F.dx(e); e.face = sgn(dx); F.jump(e, 5.4, F.clamp(dx / 44, -3.4, 3.4)); play(e, F, 'leap', 'drop'); F.sfx('jump'); } },
-  drop(e, F) { if (e.ground && e.t > 4) { play(e, F, 'land'); e.vx = 0; F.spawnFx('dust', e.x, e.y); F.sfx('land'); } else if (e.vy > 0.5 && e.anim !== 'drop') play(e, F, 'drop', 'drop'); },
+  drop(e, F) { if (e.ground && e.t > 4) { play(e, F, 'pounce'); e.vx = 0; F.spawnFx('dust', e.x, e.y); F.sfx('land'); } else if (e.vy > 0.5 && e.anim !== 'drop') play(e, F, 'drop', 'drop'); },
 };
 // Garrotter: waits in a doorway with the wire coiled in his fists. Come close and it comes up taut, and he lunges.
 B.garrotter = {

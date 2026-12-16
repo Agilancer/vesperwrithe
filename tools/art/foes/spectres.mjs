@@ -420,6 +420,7 @@ export function bake(only = null) {
   pack.fx('note', [0, 1, 2, 3].map((i) => puff(14, (L, c) => { const y = c[1] + (i === 1 ? -1 : i === 3 ? 1 : 0); L.ellipse(c[0] - 1, y + 3, 2.2, 1.6, (x, yy, u, v) => (u > 0.2 && v < 0 ? SO[5] : SO[3])); L.rect(Math.round(c[0]) + 1, Math.round(y) - 4, 1, 7, SO[4]); L.rect(Math.round(c[0]) + 2, Math.round(y) - 4, 2 + (i & 1), 1, SO[4]); L.rect(Math.round(c[0]) + 3, Math.round(y) - 3, 1, 2, SO[3]); }, { outline: 1 })), { dur: 6 });
   pack.fx('ink', [0, 1, 2, 3].map((i) => puff(12, (L, c) => { L.ellipse(c[0], c[1], 2.6 - (i & 1) * 0.4, 2.2 + (i & 1) * 0.4, (x, y, u, v) => (u > 0.2 && v < -0.2 ? EB[4] : EB[1])); dot(L, [c[0] - 2 - (i >> 1), c[1] + 1], EB[1]); }, { outline: 1 })), { dur: 3 });
   pack.fx('splat', [0, 1, 2, 3, 4, 5].map((i) => puff(28, (L, c) => { const w = 6 + Math.min(i, 3) * 2.4; L.ellipse(c[0], c[1] + 6, w, 2.2, (x, y, u, v) => (i > 3 && hash(x >> 1, y, i) < (i - 3) * 0.4 ? 0 : v < -0.3 ? EB[3] : EB[1])); if (i < 3) for (const s of [-1, 1]) dot(L, [c[0] + s * (4 + i * 3), c[1] + 3 - i], EB[2], 2, 2); }, { oy: 20, outline: 1 })), { dur: 8 });
+  pack.keepTones({ hollowplate: ['brace', 'check', 'checkEnd'] });
   return { ...pack.bake(), pack };
 }
 

@@ -55,12 +55,19 @@ function aware(e, F) {
 }
 // walk toward him until `want` px off (with a little slack so he does not dither); true while walking
 function close(e, F, want) {
-  const adx = Math.abs(F.dx(e));
+  const adx = Math.abs(F.dx(e)); want = behindShield(e, F, want);
   e.want = want;   // the choreography layer (src/foes.js): a ledge is hopped, a gap jumped, a drop taken; stopped, it works its footsies
   if (e.bump && e.state === 'walk') { if (F.navStep(e, e.face * 2) === 0) { e.bump = 0; return true; } play(e, F, 'idle'); e.wait = 12; }
   if (e.wait > 0) { e.wait--; F.weave(e, want - 18, want + 8); return false; }
   if (e.state === 'walk' ? adx > want - 4 : adx > want + 10) { F.face(e); if (e.state !== 'walk') play(e, F, 'walk'); return true; }
   if (e.state === 'walk') play(e, F, 'idle'); return false;
+}
+// the shield-march: a Bulwark marching in on him leads the line, and the rest of the garrison on that floor keep a pace
+// behind its shield (at its flank) until it has closed and engaged; a want for one who should hang back
+function behindShield(e, F, want) {
+  if (e.fam !== 'knights' || e.kind === 'shieldknight') return want; const s = sgn(F.dx(e)); let lead = null;
+  for (const o of F.G.enemies) if (o !== e && o.kind === 'shieldknight' && !o.dead && !o.dying && o.marchT > (F.G.tick || 0) - 20 && Math.abs(o.y - e.y) < 24 && sgn(F.p.x - o.x) === s && Math.abs(o.x - e.x) < 170) { if (!lead || Math.abs(F.p.x - o.x) < Math.abs(F.p.x - lead.x)) lead = o; }
+  return lead ? Math.max(want, Math.abs(F.p.x - lead.x) + 26) : want;
 }
 // turn away and walk a while (the crossbowman, the bannerman): back to idle at a wall, a drop or the end of it
 function flee(e, F, t) { if (F.disengage(e, false)) return; e.face = -sgn(F.dx(e)); play(e, F, 'walk', 'flee'); e.fleeT = t; }
@@ -163,15 +170,16 @@ B.shieldknight = {
   },
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
-    if (e.counter && e.cd <= 0 && adx < 48 && level(e, F, 50)) { counter(e, F, 'bash'); return; }
+    if (e.counter && e.cd <= 0 && adx < 48 && level(e, F, 50)) { counter(e, F, 'bashBreak'); return; }
     // on his cooldown he does not stand: he marches in behind the shield, square to you, until he is on you
     const march = e.cd > 0 && adx > 30 && adx < 170 && level(e, F, 50);
+    if (march) e.marchT = F.G.tick || 0;
     if (close(e, F, march ? 30 : reach(e, F, 'cut') - 4)) { if (march) { e.want = 0; if (e.t % 16 === 0 && F.seen(e, 0)) F.sfx('step'); } return; } F.face(e);
     if (e.cd > 0 || !level(e, F, 50)) return;
     if (e.bashNext || adx < 26) { e.bashNext = false; e.blocks = 0; play(e, F, 'bash'); e.cd = F.irnd(40, 70); }
     else { play(e, F, 'cut'); e.cd = F.irnd(50, 80); }
   },
-  block(e, F) { if (F.done(e)) { if (e.counter && Math.abs(F.dx(e)) < 48) counter(e, F, 'bash'); else rest(e, F, Math.min(e.cd, 20)); } },
+  block(e, F) { if (F.done(e)) { if (e.counter && Math.abs(F.dx(e)) < 48) counter(e, F, 'bashBreak'); else rest(e, F, Math.min(e.cd, 20)); } },
   // the guard-break: the shield driven into him after a long crimson tell, then the blade over the rim, then he is slow
   // to come round (get behind him)
   gbreak(e, F) { const i = F.frame(e); if (i >= 1 && i <= 2) { if (!e.sp) { e.sp = 3; F.trail(e, 10); } stepBy(e, F, e.face * e.sp); e.sp *= 0.85; } if (F.done(e)) force(e, 'cut', 'chop'); },
@@ -182,7 +190,7 @@ B.shieldknight = {
 function counter(e, F, anim) { F.face(e); if (!play(e, F, anim, 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; e.sp = 0; tell(e, F, 'heavy', 28, [8, -46, 16, 36]); e.cd = F.irnd(70, 100); }
 // after the counter: he stands open, and turns to a man behind him only slowly
 function recover(e, F) { slowTurn(e, F, 26); if (++e.rt > 36) rest(e, F, Math.max(e.cd, 20)); }
-// Halberdier: a long thrust at the man in front, a high sweep for the man in the air. He keeps his distance.
+// Halberdier: a quick poke and then the long lunge (thrustLong: the whole body thrown after the point) at the man in front, a high sweep for the man in the air. He keeps his distance.
 B.halberdier = {
   poise: 0.18,
   free(e, F) {
@@ -197,8 +205,8 @@ B.halberdier = {
     else if (adx < th + 12 && dy > -36 && dy < 24) { if (adx < 30) play(e, F, 'sweep'); else if (play(e, F, 'thrust', 'poke')) e.at = 9; e.cd = F.irnd(55, 85); }
   },
   // the thrust as two: a quick poke, drawn back, then a held breath and the long lunge
-  poke(e, F) { if (F.frame(e) < 4) return; F.face(e); if (level(e, F, 40) && Math.abs(F.dx(e)) < reach(e, F, 'thrust') + 30) { force(e, 'thrust', 'lunge'); e.sp = 0; } else rest(e, F); },
-  lunge(e, F) { lunging(e, F, 1, 2, 4, [-1, -44, 59, 15]); },
+  poke(e, F) { if (F.frame(e) < 4) return; F.face(e); if (level(e, F, 40) && Math.abs(F.dx(e)) < reach(e, F, 'thrust') + 30) { force(e, 'thrustLong', 'lunge'); e.sp = 0; } else rest(e, F); },
+  lunge(e, F) { lunging(e, F, 1, 2, 4, [12, -40, 66, 14]); },
 };
 // a lunge on a thrust's frames: the tell on the windup frame `w` (a held breath of its own length), a slide on the live ones
 function lunging(e, F, w, h0, h1, tip) {
@@ -218,7 +226,11 @@ B.greatknight = {
     else if (dy > -40 && dy < 30) { if (play(e, F, 'cleave')) e.dl = 0; e.cd = F.irnd(70, 100); }
   },
   // the sword up over his head, held a while you cannot count (a glint at the blade), then the crimson tell and down
-  cleave(e, F) { if (F.frame(e) === 1 && !e.dl) { e.dl = 1; if (Math.random() < 0.65) F.telegraph(e, 'glint', F.irnd(8, 30), { tip: [-40, -117, 69, 53] }); } if (F.done(e)) rest(e, F); },
+  cleave(e, F) { if (F.frame(e) === 1 && !e.dl) { e.dl = 1; if (Math.random() < 0.65) F.telegraph(e, 'glint', F.irnd(8, 30), { tip: [-40, -117, 69, 53] }); } if (F.done(e)) force(e, 'winded'); },
+  rise(e, F) { if (F.done(e)) force(e, 'winded'); },
+  // after either blow he leans on the sword and heaves, then lifts it slowly to the carry: open the whole while, and he
+  // turns to a man behind him late
+  winded(e, F) { slowTurn(e, F, 30); if (F.done(e)) rest(e, F); },
   // the blade bites the floor and the shock runs on from it
   ev(e, F, n, x, y) { if (n === 'thud') { slam(F, x, y, 5); if (e.anim === 'cleave') shock(e, F, x, y); } },
 };

@@ -178,7 +178,16 @@ function anims(H, s, o = {}) {
     ] },
     crouch: { frames: [fr(6, { ...crouch, hip: [X(-1), X(H * 0.7)], lean: 56 }), fr(o.coil ?? 12, crouch)] },
     air: { loop: true, hit: [0, 1], box: [X(-2), X(-30), X(28), X(28)], frames: [fr(5, leap), fr(5, { ...leap, an: [118, -12], af: [104, -6], jaw: 30 })] },
-    land: { frames: [fr(4, { ...crouch, hip: [X(2), X(H * 0.45)], lean: 70, anT: [X(17), 0, 1], afT: [X(14), 0, 1] }), fr(8, { ...crouch, hip: [X(1), X(H * 0.65)] }), fr(6, {})] },
+    // the pounce's own landing, claws in the ground (a long recovery, his to punish)
+    pland: { frames: [fr(4, { ...crouch, hip: [X(2), X(H * 0.45)], lean: 70, anT: [X(17), 0, 1], afT: [X(14), 0, 1] }), fr(8, { ...crouch, hip: [X(1), X(H * 0.65)] }), fr(6, {})] },
+    // the traversal leap: down on its haunches with the arms flung back; up with the knees drawn to its belly and the
+    // claws carried out before it; falling, the arms up and the feet reaching for the ground. Landing: the knees give and
+    // the knuckles go down, then it comes up into its stoop
+    jump: { frames: [
+      fr(6, { ...crouch, hip: [X(-1), X(H * 0.58)], lean: 50, curl: 16, ha: -22, jaw: 10, an: [-34, 44], af: [-22, 44] }),
+      fr(6, { hip: [0, X(H + 5)], lean: 40, curl: 6, ha: -12, jaw: 22, an: [108, -8], af: [90, 0], claw: 1, fn: [X(5), X(9), 50], ff: [X(-3), X(7), 70] }),
+      fr(6, { hip: [0, X(H + 2)], lean: 24, curl: 8, ha: -4, jaw: 16, an: [146, -24], af: [124, -12], claw: 1, fn: [X(6), X(1), -12], ff: [X(-4), X(3), 12] })] },
+    land: { frames: [fr(4, { ...crouch, hip: [X(1), X(H * 0.48)], lean: 64, anT: [X(15), 0, 1], afT: [X(12), 0, 1] }), fr(6, { hip: [0, X(H * 0.86)], lean: 50, curl: 14, jaw: 8 })] },
     hurt: { frames: [fr(3, { hip: [X(-1.5), X(H + 0.5)], lean: 10, curl: -8, ha: -24, jaw: 24, an: [80, 40], af: [60, 40] }), fr(8, { hip: [X(-2), X(H)], lean: 20, curl: -2, ha: -12, jaw: 12, an: [40, 40], af: [30, 40] }), fr(5, {})] },
     death: { frames: bipedDeath(X(H), dn, { a: { jaw: 30, ha: -30 } }) },
     ...(o.extra ? o.extra(X, H) : {}),

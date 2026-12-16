@@ -5,9 +5,9 @@
 // Nothing is rotated or scaled as a bitmap: weapons are rasterised at angles where a line steps evenly, a loose helm
 // is its grid slid row by row or turned a clean quarter. A kind gives plateRig() its look and gets back solve / figure
 // and the helpers its clips need.
-import { FG, ENV, HERO, C, clamp, lerp, bayer, grid, Frame, ribbon, dir, add, sub, len, ikp, blend, LIGHT, unit, perp, dissolve, f } from './_garrison.mjs';
+import { FG, ENV, HERO, C, clamp, lerp, bayer, grid, Frame, ribbon, dir, add, sub, len, ikp, blend, LIGHT, unit, perp, dissolve, f, withAir, airOf } from './_garrison.mjs';
 
-export { FG, ENV, HERO, C, clamp, lerp, bayer, grid, ribbon, dir, add, sub, len, blend, unit, perp, f };
+export { FG, ENV, HERO, C, clamp, lerp, bayer, grid, ribbon, dir, add, sub, len, blend, unit, perp, f, airOf };
 export const O = FG.oath, GD = ENV.gold, LE = HERO.leather, WD = ENV.wood, SM = HERO.smear, VOID = C('#0e0814');
 export const L2 = [LIGHT[0], LIGHT[1]], LZ = LIGHT[2];
 export const dot2 = (a, b) => a[0] * b[0] + a[1] * b[1];
@@ -380,7 +380,9 @@ export function plateRig(cfg) {
     return [lerp(X0 - A * (pl - 1), X0, t), lift[Math.min(j, lift.length - 1)], pit[Math.min(j, 2)]];
   };
   const kindOf = (anims) => ({ look: null, anims: () => finish(anims()), draw: (p, o) => figure(p, o) });
-  const R = { cfg, S, B, k, wd, st, G, solve, figure, tipOf, secondary, finish, P, stepFoot, kindOf, piece, stampHand, HELMS };
+  // jump and land for a kind on this rig (tools/art/foes/_garrison.mjs airOf), its cloth set swinging by the springs
+  const air = (kd, o = {}) => withAir(kd, { strip: Object.keys(SPR), after: (an) => { secondary(an.frames, an.loop); return an; }, ...o });
+  const R = { cfg, S, B, k, wd, st, G, solve, figure, tipOf, secondary, finish, P, stepFoot, kindOf, air, piece, stampHand, HELMS };
   R.limbs = { arm: drawArm, leg: drawLeg };   // the rig's own limbs, for a kind whose cfg.arm / cfg.leg paints over them
   return R;
 }

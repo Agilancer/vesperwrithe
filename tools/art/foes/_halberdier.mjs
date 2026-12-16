@@ -106,6 +106,20 @@ function anims() {
     f(2, { ...t2, streak: { at: [11 + TIP + 1, -37.5], u: [1, 0], len: 30 } }, { adv: 4, hit: [-1, -44, 59, 15] }),
     f(9, t3, { hit: [3, -46, 61, 14] }), f(8, t4), f(8, t5),
   ] };
+  // the long lunge (thrustLong, the second of his two): he sits right down on the back leg, the pole drawn back past his
+  // hip and the helm sunk behind the shoulder (held under the glint), then throws the whole body after the point: the
+  // front foot a long stride out, the knee over it, the back leg straight, both arms at full stretch and the spike a
+  // body's length past his own reach; he hangs there overreached, and draws the front foot back
+  const l0 = P({ hip: [-6, 26], lean: -6, curl: 4, tw: -1, anT: [-14, 33], w: 100, both: 13, fn: [7, 0, 0], ff: [-11, 0, 0], ht: 12, hy: -1, eye: 1 });
+  const l1 = P({ hip: [4, 27], lean: 14, curl: 2, tw: 0.8, anT: [15, 35], w: 90, both: 8, fn: [13, 0, 0], ff: [-10, 1.5, 20] });
+  const l2 = P({ hip: [9, 23], lean: 24, curl: 4, tw: 1.1, anT: [25, 32], w: 90, both: 5, fn: [19, 0, 0], ff: [-13, 2, 32], ht: -6 });
+  const l3 = P({ hip: [8, 23], lean: 22, curl: 5, tw: 1, anT: [23, 31], w: 92, both: 6, fn: [19, 0, 0], ff: [-13, 2, 30], ht: -2 });
+  const l4 = P({ hip: [3, 27], lean: 12, curl: 2, tw: 0.4, anT: [12, 34], w: 100, both: 10, fn: [12, 0, 0], ff: [-9, 1, 10] });
+  const thrustLong = { loop: false, frames: [
+    f(5, t0), f(14, l0),
+    f(2, { ...l1, streak: { at: [15 + TIP + 1, -35.5], u: [1, 0], len: 34 } }, { adv: 3, hit: [2, -42, 60, 15] }),
+    f(9, l2, { hit: [12, -40, 66, 14] }), f(10, l3), f(8, l4, { adv: 4 }), f(8, t5, { adv: 2 }),
+  ] };
   // the sweep: he hoists the blade up and back over his helm, hangs there, and brings it over in a great arc to the
   // floor in front of him, the lead foot stamping as it falls; the blade lies spent on the flags while he drags it back
   const s0 = P({ hip: [-1, 32], lean: 0, anT: [3, 42], w: 180, both: 11, ht: -2 });
@@ -139,7 +153,7 @@ function anims() {
     sink: [{ ...kneel, hip: [-3, 14], lean: 40, curl: 16 }, { ...kneel, hip: [-5, 10], lean: 60, curl: 14, an: [60, 16], af: [70, 14] }],
     heap, helm: [[15, 16, 'nod'], [24, 8, 'air'], [33, 3, 'rest'], [36, 4, 'rest'], [37, 3, 'rest']], wisp: [6, 24], pts: [[14, -14], [30, -11]],
   });
-  return { idle, walk, thrust, sweep, hurt, death };
+  return { idle, walk, thrust, thrustLong, sweep, hurt, death };
 }
 export const kind = () => R.kindOf(anims);
 export const rig = R;

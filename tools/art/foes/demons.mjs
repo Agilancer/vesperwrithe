@@ -1,7 +1,7 @@
 // The Infernal (atlas foe_demons): what the keep let in. Imps and their betters, a knight in hell-forged iron, a bull
 // of a brute, a lady in a wine-dark gown, and the small, busy, horrible things of the laboratory.
 import { Pen, E, ENV, HERO, INK, WHITE, VOID, biped, quad, ikp, chain, wing, fr, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
-  add, sub, vlerp, len, unit, perp, ray, loc, locS, bez, trail, down, bipedDeath, dir, mid, band, lerp, clamp, bayer, hash, S, Cc } from './_elements.mjs';
+  add, sub, vlerp, len, unit, perp, ray, loc, locS, bez, trail, down, bipedDeath, dir, mid, band, lerp, clamp, bayer, hash, S, Cc , leapBiped, leapQuad } from './_elements.mjs';
 import { ZOMBIE } from '../palette.mjs';
 import { bakePlatedAs, unplated } from './_plated.mjs';
 import { kind as hellknight } from './_hellknight.mjs';
@@ -362,7 +362,7 @@ export const KINDS = {
     shots: { wave: { n: 4, dur: 3, cell: [40, 40, 20, 36], draw: waveShot } },
   },
   hornbrute: {
-    name: 'Horned Brute', cell: [128, 112, 56, 98], base: brBase, draw: (k, p) => biped(k, BRUTE, p),
+    name: 'Horned Brute', cell: [128, 112, 56, 98], base: brBase, draw: (k, p) => biped(k, BRUTE, p), leap: (b) => leapBiped(b, { k: 0.6 }),
     anims() {
       const b = brBase, H = b.hip[1];
       return {
@@ -386,7 +386,7 @@ export const KINDS = {
     shots: { quake: { n: 4, dur: 4, cell: [40, 40, 20, 34], draw: quakeShot } },
   },
   temptress: {
-    name: 'Temptress', cell: [96, 96, 44, 86], base: tpBase, draw: (k, p) => biped(k, TEMPT, p),
+    name: 'Temptress', cell: [96, 96, 44, 86], base: tpBase, draw: (k, p) => biped(k, TEMPT, p), leap: leapBiped,
     anims() {
       const b = tpBase, H = b.hip[1], gl = (fs, d) => fs.map((f) => ({ ...f, o: { dissolve: d } }));
       const idle = [fr(14, {}), fr(12, { hip: [0.5, H], ha: 3, hs: 1, sw: 0.5 }), fr(14, { hip: [0.8, H], ha: 4, hs: 1.5, sw: 1, af: [-10, 40] }), fr(12, { hip: [0.3, H], ha: 1, hs: 0.5 })];
@@ -405,7 +405,7 @@ export const KINDS = {
     shots: { charm: { n: 4, dur: 5, cell: [24, 24, 12, 12], draw: charmShot } },
   },
   firefiend: {
-    name: 'Fire Fiend', cell: [176, 96, 72, 82], base: ffBase, draw: (k, p) => biped(k, FIEND, p),
+    name: 'Fire Fiend', cell: [176, 96, 72, 82], base: ffBase, draw: (k, p) => biped(k, FIEND, p), leap: leapBiped,
     anims() {
       const b = ffBase, H = b.hip[1];
       return {
@@ -428,7 +428,7 @@ export const KINDS = {
     shots: { wisp: { n: 3, dur: 4, cell: [24, 32, 12, 16], draw: wispShot } },
   },
   gremlin: {
-    name: 'Gremlin', cell: [64, 48, 28, 40], base: grBase, draw: (k, p) => { const g = biped(k, GREM, p); rimLit(k, [E.grem, LEATH]); return g; },
+    name: 'Gremlin', cell: [64, 48, 28, 40], base: grBase, draw: (k, p) => { const g = biped(k, GREM, p); rimLit(k, [E.grem, LEATH]); return g; }, leap: leapBiped,
     anims() {
       const b = grBase, H = b.hip[1];
       return {
@@ -442,7 +442,7 @@ export const KINDS = {
     shots: { spanner: { n: 4, dur: 3, cell: [20, 20, 10, 10], draw: (k, a, f) => spanner(k, [0, 0], f * 90 + 20) } },
   },
   homunculus: {
-    name: 'Homunculus', cell: [64, 56, 28, 46], base: hmBase, draw: (k, p) => biped(k, HOMUN, p),
+    name: 'Homunculus', cell: [64, 56, 28, 46], base: hmBase, draw: (k, p) => biped(k, HOMUN, p), leap: leapBiped,
     anims() {
       const b = hmBase, H = b.hip[1];
       return {
@@ -456,7 +456,7 @@ export const KINDS = {
     },
   },
   retortimp: {
-    name: 'Retort Imp', cell: [64, 48, 28, 40], base: rtBase, draw: (k, p) => biped(k, RETORT, p),
+    name: 'Retort Imp', cell: [64, 48, 28, 40], base: rtBase, draw: (k, p) => biped(k, RETORT, p), leap: leapBiped,
     anims() {
       const b = rtBase, H = b.hip[1];
       return {
@@ -470,7 +470,7 @@ export const KINDS = {
     shots: { flask: { n: 4, dur: 3, cell: [20, 20, 10, 10], draw: (k, a, f) => flask(k, [0, 0], f * 90 - 90) }, spill: { n: 8, dur: 6, cell: [40, 24, 20, 20], draw: spillShot } },
   },
   hellhound: {
-    name: 'Hellhound', cell: [112, 72, 48, 60], base: hhBase, draw: (k, p) => quad(k, HOUND, p),
+    name: 'Hellhound', cell: [112, 72, 48, 60], base: hhBase, draw: (k, p) => quad(k, HOUND, p), leap: leapQuad,
     anims() {
       const b = hhBase, H = b.hip[1], dn = { hip: [0, 5], tilt: -2, neck: -6, hy: 2, jaw: 14, nb: [-5, 0], fb: [-8, 0], nf: [22, 0], ff: [20, 0], tail: [4, 2, 0, 0] };
       return {
@@ -485,7 +485,7 @@ export const KINDS = {
     },
   },
   biledemon: {
-    name: 'Bile Demon', cell: [112, 96, 48, 84], base: bdBase, draw: (k, p) => biped(k, BILE, p),
+    name: 'Bile Demon', cell: [112, 96, 48, 84], base: bdBase, draw: (k, p) => biped(k, BILE, p), leap: (b) => leapBiped(b, { k: 0.5 }),
     anims() {
       const b = bdBase, H = b.hip[1];
       return {
@@ -518,7 +518,7 @@ export const KINDS = {
     },
   },
   chainfiend: {
-    name: 'Chain Fiend', cell: [176, 128, 80, 104], base: cfBase, draw: (k, p) => biped(k, CHAINF, p),
+    name: 'Chain Fiend', cell: [176, 128, 80, 104], base: cfBase, draw: (k, p) => biped(k, CHAINF, p), leap: (b) => leapBiped(b, { k: 0.6 }),
     anims() {
       const b = cfBase, H = b.hip[1];
       return {

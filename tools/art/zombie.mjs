@@ -846,6 +846,51 @@ export function zombieAnims(kind) {
     f(5, { hip: [0, H * 0.62], lean: -16, curl: 0, fn: [5, 0, 0], ff: [-5, 0.6, 22] }, lo), f(4, { hip: [-5, kn * 0.7], lean: -50, curl: 0, fn: [4, 0, 0], ff: [-3, 0, 0, 1] }, lo),
     f(6, { hip: [-8, k.lw[0] / 2 + 0.5], lean: -88, curl: 0, fn: [-8 + LEG + 1.6, 0.2, -14], ff: [-8 + LEG + 0.4, 0.2, -14] }, lo),
   ] };
+  // ---- the dead do not jump: they clamber up a step and topple off a ledge (src/enemies.js plays these while it
+  // carries the body). climb is drawn as the feet rise: [0] at the foot of the step, both hands on a lip about 18 px
+  // above the feet; [1] halfway up, the near knee on the lip and the far leg hanging below the feet (drawn under the
+  // floor line, not clipped); [2] up on the lip, crouched, hauling the trailing leg after (no root motion: the game
+  // lifts the body). fall: [0] pitched off the edge, [1] dropping, arms flung up and legs kicking (held to the floor).
+  const free = { o: { clip: false } }, lip = { walker: 20, mourner: 26, guard: 28 }[kind], hl = lip / 2;
+  // both hands pushing off the near knee as it stands up on the lip
+  const onKnee = (p) => { const g = solve(k, { ...B, ...p }), q = g.legN.knee; return { ...p, anT: [q[0] + 1.5, -q[1] + 1], afT: [q[0] + 3.5, -q[1] + 0.5] }; };
+  if (kind === 'walker') {
+    A.climb = { loop: false, frames: [
+      f(9, { hip: [-4, H - 1], lean: 30, curl: 18, head: 'back', anT: [15, lip + 1], afT: [18, lip], hn: 'plant', hf: 'plant', fn: [1, 0, 0], ff: [-6, 0, 0], sway: 2 }),
+      f(9, { hip: [1, hl + 3], lean: 62, curl: 18, head: 'hang', anT: [13, hl], afT: [16, hl], hn: 'plant', hf: 'plant', fn: [8, hl, 0], ff: [-5, -7, 30, 1], sway: -2 }, free),
+      f(9, onKnee({ hip: [1, H - 6], lean: 50, curl: 24, head: 'level', hn: 'plant', hf: 'plant', fn: [7, 0, 0], ff: [-7, 0, 30, 1], sway: 1 })),
+    ] };
+    A.fall = { loop: false, frames: [
+      f(6, { hip: [2, H], lean: 62, curl: 12, head: 'level', an: [100, 20], af: [120, 10], fn: [6, 0, 0], ff: [-8, 4, 40], sway: 4 }),
+      f(12, { hip: [0, H + 1], lean: 46, curl: 4, head: 'back', an: [160, 30], af: [128, 50], fn: [2, 6, 20], ff: [-7, 3, 40], sway: -4 }),
+    ] };
+  } else if (kind === 'mourner') {
+    A.climb = { loop: false, frames: [
+      f(9, { hip: [-3, H - 1], lean: 18, curl: 16, head: 'hang', anT: [13, lip + 1], afT: [16, lip], hn: 'plant', hf: 'plant', fn: [2, 0, 0], ff: [-5, 0, 0], sway: -2 }),
+      f(9, { hip: [1, hl + 5], lean: 48, curl: 20, head: 'hang', anT: [13, hl], afT: [16, hl], hn: 'plant', hf: 'plant', fn: [8, hl, 0], ff: [-4, -9, 30, 1], sway: 3 }, free),
+      f(9, onKnee({ hip: [1, H - 11], lean: 34, curl: 22, head: 'hang', hn: 'plant', hf: 'plant', fn: [7, 0, 0], ff: [-7, 0, 30, 1], sway: -1 })),
+    ] };
+    A.fall = { loop: false, frames: [
+      f(6, { hip: [2, H], lean: 30, curl: 12, head: 'level', an: [80, 40], af: [110, 10], fn: [5, 0, 0], ff: [-7, 4, 40], sway: 4 }),
+      f(12, { hip: [0, H + 1], lean: 14, curl: 2, head: 'back', an: [150, 30], af: [170, 10], fn: [3, 5, 20], ff: [-6, 3, 40], sway: -5 }),
+    ] };
+  } else {
+    // the gate corpse lays its haft on the step and climbs over it; the far hand takes the lip
+    A.climb = { loop: false, frames: [
+      f(10, { hip: [-4, H - 2], lean: 14, curl: 12, head: 'back', anT: [13, lip + 1], afT: [16, lip], hn: 'plant', hf: 'plant', haft: { a: 92, g: 6 }, fn: [2, 0, 0], ff: [-6, 0, 0], sway: 1 }),
+      f(10, { hip: [1, hl + 6], lean: 46, curl: 18, head: 'hang', anT: [14, hl], afT: [17, hl], hn: 'plant', hf: 'plant', haft: { a: 92, g: 8 }, fn: [9, hl, 0], ff: [-5, -10, 30, 1], sway: -2 }, free),
+      f(10, { ...onKnee({ hip: [1, H - 13], lean: 32, curl: 18, head: 'level', hn: 'plant', hf: 'plant', fn: [8, 0, 0], ff: [-8, 0, 30, 1], sway: 0 }), haft: { a: 100, g: 8 } }),
+    ] };
+    A.fall = { loop: false, frames: [
+      f(6, { hip: [2, H], lean: 22, curl: 8, head: 'level', an: [90, 20], af: [100, 20], haft: { a: 150, g: 8 }, fn: [6, 0, 0], ff: [-8, 5, 40], sway: 4 }),
+      f(12, { hip: [0, H + 1], lean: 6, curl: 0, head: 'back', an: [150, 20], af: [160, 30], haft: { a: 200, g: 8 }, fn: [3, 6, 20], ff: [-7, 4, 40], sway: -4 }),
+    ] };
+    // the raised guard: feet set wide, the haft held across the body in both fists, the helm down behind it
+    A.brace = { loop: true, frames: [
+      f(16, { hip: [-2, H - 2.5], lean: 8, curl: 10, head: 'hang', an: [62, 52], haft: { a: 128, g: 6, f: 20 }, hn: 'fist', hf: 'fist', fn: [7, 0, 0], ff: [-8, 0, 0], sway: 1 }),
+      f(14, { hip: [-2, H - 3], lean: 9, curl: 11, head: 'hang', hy: 1, an: [60, 54], haft: { a: 127, g: 6, f: 20 }, hn: 'fist', hf: 'fist', fn: [7, 0, 0], ff: [-8, 0, 0], sway: 0 }),
+    ] };
+  }
   return A;
 }
 

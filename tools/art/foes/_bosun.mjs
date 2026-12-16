@@ -15,6 +15,7 @@
 // the sea running out of him into a pool. Clip timing and points are the old
 // clips' to the tick, in the deep family's form (`meta`; see bakePlatedAs).
 import { plateRig, f, add, sub, len, perp, unit, lerp, clamp, ribbon, dot2, neg, L2, local, bar, litSide, snapU, dir, px, SM } from './_plate.mjs';
+import { plateLeap } from './_elements.mjs';
 import { grid } from './_garrison.mjs';
 import { FOES_ELEMENTS as E, ENV, HERO, PHOBOS, ARMS, ZOMBIE } from '../palette.mjs';
 
@@ -338,7 +339,7 @@ function anims() {
     f(4, d0), f(6, d1), f(6, d2), f(4, d3), f(4, d4), f(30, d5),
     ...[0.3, 0.55, 0.8].map((d) => f(5, d5, { o: { dissolve: d } })),
   ] };
-  return { idle, move, attack, hurt, death };
+  return { idle, move, attack, hurt, death, ...plateLeap(R.cfg.stand, P, f, { k: 0.7 }) };
 }
 // the finishing pass may clean his pixels but not climb his tones: the drowned flesh stays grey-blue, under the hero
 export const kind = () => ({ ...R.kindOf(anims), extra: (atlas, meta) => { meta.kinds.bosun._polish = { lift: 0, spread: false }; } });

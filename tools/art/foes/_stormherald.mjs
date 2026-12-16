@@ -12,6 +12,7 @@
 // clip's `meta` carries them in the sky family's form (tools/art/foes/_plated.mjs bakePlatedAs). `at` is the fork's
 // head, where the crackle sits.
 import { plateRig, ENV, HERO, f, add, sub, len, dir, perp, lerp, clamp, local, px, unit, bayer, dot2, neg, L2, VOID, snapU, shear } from './_plate.mjs';
+import { plateLeap } from './_elements.mjs';
 import { grid } from '../px.mjs';
 import { FOES_ELEMENTS as E } from '../palette.mjs';
 
@@ -339,7 +340,7 @@ function anims() {
     f(30, P({ ...lay, smoke: { t: 0.6, at: [[12, -3], [7, -2]] } })),
     ...[0.3, 0.55, 0.8].map((d, i) => f(5, P({ ...lay, ...(i === 0 ? { smoke: { t: 0.9, at: [[12, -3]] } } : {}) }), { o: { dissolve: d } })),
   ] };
-  return { idle, move, attack, hurt, death };
+  return { idle, move, attack, hurt, death, ...plateLeap(R.cfg.stand, P, f, { k: 1 }) };
 }
 export const kind = () => R.kindOf(anims);
 export const rig = R;

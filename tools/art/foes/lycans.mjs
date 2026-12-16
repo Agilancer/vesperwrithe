@@ -118,7 +118,13 @@ function anims(o) {
       death: { frames: [fr(5, { ...four, hip: [-14, 26], lean: 70, curl: -6, nk: 10, head: 'up', jaw: 1, ears: 'flat', hack: 2, anT: [8, 8, 1], afT: [13, 6, 1], hn: 'splay', hf: 'splay', tl: [110, -6, 0] }), fr(7, { ...four, hip: [-12, 17], lean: 86, nk: 76, jaw: 1, ears: 'flat', tl: [150, 2, 0] }), fr(6, { ...flat, hip: [-12, 9] }), fr(30, flat), ...melt(fr(5, flat))] },
     };
     return { ...q, crouch: { frames: [fr(6, { ...coil, hip: [-4, 21], lean: 52, curl: 28, tl: [180, 6] }), fr(10, { ...coil, gl: 'e' })] }, air: { loop: true, hit: [0, 1], box: o.airBox, frames: [fr(5, { ...fly, hip: [-15, 33], an: [48, 44], af: [30, 50] }), fr(5, { ...fly, hip: [-15, 33], an: [56, 38], af: [38, 44], fn: [-26, 17, 88], tl: [180, -6] })] },
-      land: { frames: [fr(4, { ...coil, hip: [-3, 17], lean: 70, curl: 24, jaw: 0, tl: [150, -4] }), fr(8, { ...coil, hip: [-5, 19], lean: 56, hack: 1, tl: [190, 6] }), fr(6, four)] } };
+      pland: { frames: [fr(4, { ...coil, hip: [-3, 17], lean: 70, curl: 24, jaw: 0, tl: [150, -4] }), fr(8, { ...coil, hip: [-5, 19], lean: 56, hack: 1, tl: [190, 6] }), fr(6, four)] },
+      // the traversal hop, on four feet: bunched over its hands, stretched out rising, the forelegs reaching down for the floor
+      jump: { frames: [
+        fr(6, { ...four, hip: [-6, 20], lean: 62, curl: 30, nk: 72, ears: 'back', hack: 1.4, anT: [15, 0.6, 1], afT: [20, 0.6, 1], fn: [-2, 0, -8], ff: [-8, 0, -8], tl: [150, 6, 3] }),
+        fr(6, { ...four, anT: undefined, afT: undefined, hip: [-8, 29], lean: 64, curl: 4, nk: 74, jaw: 1, ears: 'flat', an: [70, 32], af: [52, 42], hn: 'splay', hf: 'splay', fn: [-25, 14, 84], ff: [-29, 11, 88], tl: [178, -4, 0] }),
+        fr(6, { ...four, hip: [-7, 29], lean: 44, curl: 30, nk: 58, jaw: 1, ears: 'back', hack: 1.4, anT: [21, 3, 1], afT: [26, 6, 1], hn: 'splay', hf: 'splay', fn: [-8, 10, 44], ff: [-13, 13, 62], tl: [138, 7, 2] })] },
+      land: { frames: [fr(4, { ...four, hip: [-5, 20], lean: 66, curl: 32, nk: 72, jaw: 1, ears: 'back', hack: 1.6, anT: [17, 0.6, 1], afT: [22, 0.6, 1], fn: [-1, 0, 0], ff: [-7, 0, 0], tl: [152, 6, 3] }), fr(6, { ...four, hip: [-6, 25], ears: 'back' })] } };
   }
   return {
     // the breath: the root holds its pixel and the trunk its angle (nothing boils); the chest fills, the body lifts one pixel at the top of it, the claws open, the tail swings
@@ -126,7 +132,31 @@ function anims(o) {
     move: walk, run, attack: o.old ? smash : rake, ...(o.biteBox ? { bite } : {}), howl: o.old ? howlO : howl,
     crouch: { frames: [fr(6, { ...coil, hip: [-4, 21], lean: 52, curl: 28, tl: [180, 6] }), fr(10, { ...coil, gl: 'e' })] },
     air: { loop: true, hit: [0, 1], box: o.airBox, frames: [fr(5, fly), fr(5, { ...fly, an: [80, 28], af: [62, 36], fn: [-26, 17, 88], tl: [180, -6] })] },
-    land: { frames: [fr(4, { ...coil, hip: [-3, 17], lean: 70, curl: 24, jaw: 0, tl: [150, -4] }), fr(8, { ...coil, hip: [-5, 19], lean: 56, hack: 1, tl: [190, 6] }), fr(6, { hip: [-1, H - 3], lean: 30, tl: [140, 8] })] },
+    // the pounce's own landing (on all fours, the claws still in the ground: a long recovery, his to punish)
+    pland: { frames: [fr(4, { ...coil, hip: [-3, 17], lean: 70, curl: 24, jaw: 0, tl: [150, -4] }), fr(8, { ...coil, hip: [-5, 19], lean: 56, hack: 1, tl: [190, 6] }), fr(6, { hip: [-1, H - 3], lean: 30, tl: [140, 8] })] },
+    // the traversal leap (a hop, a ledge, a gap, a drop, a backstep): sunk on the hocks with the arms flung back; rising
+    // with the feet tucked up under him and the claws carried forward; falling, the arms up and wide and the long feet
+    // reaching down for the floor. The landing: the knees give and a hand goes to the ground, then he comes up
+    jump: { frames: [
+      fr(6, { hip: [-3, H - 12], lean: 36, curl: 22, nk: 68, head: 'level', jaw: 1, ears: 'back', hack: 1.4, an: [-52, 34], af: [-34, 40], hn: 'hang', hf: 'hang', fn: [9, 0, 0], ff: [-7, 0, 0], tl: [164, 6] }),
+      fr(6, { hip: [0, H + 6], lean: 30, curl: 12, nk: 62, head: 'level', jaw: 1, ears: 'flat', hack: 1.6, an: [104, 24], af: [84, 34], hn: 'splay', hf: 'splay', fn: [14, 24, 64], ff: [-6, 17, 92], tl: [200, -4] }),
+      fr(6, { hip: [0, H + 1], lean: 6, curl: 10, nk: 48, head: 'level', jaw: 1, ears: 'back', hack: 2, an: [146, -34], af: [122, -24], hn: 'splay', hf: 'splay', fn: [10, 2, -16], ff: [-6, 6, 14], tl: [136, 10] })] },
+    land: { frames: [
+      fr(4, { hip: [-2, H - 14], lean: 46, curl: 22, nk: 72, head: 'level', jaw: 1, ears: 'flat', hack: 2, anT: [21, 3, 1], afT: [26, 6, 1], hn: 'splay', hf: 'splay', fn: [11, 0, 0], ff: [-8, 0, 0], tl: [190, 4] }),
+      fr(6, { hip: [-1, H - 5], lean: 26, curl: 22, nk: 64, jaw: 1, ears: 'back', hack: 1, an: [10, 40], af: [36, 36], fn: [8, 0, 0], ff: [-7, 0, 0], tl: [132, 8] })] },
+    ...(o.old ? {} : {
+      // the cross-through lunge: flat out along the floor, the near claws thrust out past the muzzle, the far arm and leg
+      // streaming behind, the near foot driving; two drawings, the legs changing over
+      dash: { loop: true, frames: [
+        fr(4, { hip: [2, H - 16], lean: 82, curl: 4, nk: 90, head: 'level', jaw: 1, ears: 'flat', hack: 2, an: [88, -2], af: [-74, 24], hn: 'splay', hf: 'splay', fn: [14, 0, -10], ff: [-26, 7, 76], tl: [186, -3] }),
+        fr(4, { hip: [3, H - 14], lean: 80, curl: 6, nk: 90, head: 'level', jaw: 1, ears: 'flat', hack: 2, an: [84, 4], af: [-66, 30], hn: 'splay', hf: 'splay', fn: [2, 9, 60], ff: [-12, 0, 20], tl: [180, -5] })] },
+      // the rising claw: sunk under him looking up with the near claws cocked back at the hip (the tell, glinting), then
+      // up off both feet with the arm sweeping through in one smear, held at full stretch over his head, and down again
+      upclaw: { hit: [1, 2], box: o.upBox, frames: [
+        fr(12, { hip: [-2, H - 13], lean: 26, curl: 4, nk: 18, head: 'up', jaw: 1, ears: 'flat', hack: 2, an: [-48, -34], af: [28, 46], hn: 'splay', hf: 'hang', fn: [9, 0, 0], ff: [-7, 0, 0], tl: [172, 6], gl: 'n' }),
+        fr(3, { hip: [1, H + 2], lean: -2, curl: -4, nk: 10, head: 'up', jaw: 1, ears: 'flat', hack: 2, an: [138, -6], af: [-22, 34], hn: 'splay', hf: 'hang', fn: [7, 4, 46], ff: [-8, 2, 60], tl: [124, 4], sm: { c: [6, 64], r: 30, a: [44, -76], ky: 1, w: 5 } }),
+        fr(8, { hip: [1, H + 3], lean: -8, curl: -8, nk: 4, head: 'up', jaw: 1, ears: 'flat', hack: 2, an: [170, 4], af: [-34, 22], hn: 'splay', hf: 'hang', fn: [5, 5, 48], ff: [-9, 3, 62], tl: [112, 2] }),
+        fr(10, { hip: [0, H + 1], lean: 10, curl: 10, nk: 40, head: 'level', jaw: 1, ears: 'back', hack: 1.6, an: [120, 10], af: [60, 30], hn: 'splay', hf: 'splay', fn: [10, 2, -16], ff: [-6, 6, 14], tl: [136, 10] })] } }),
     hurt: { frames: [fr(3, { hip: [-5, H + 1], lean: -15, curl: 2, nk: 2, head: 'up', jaw: 1, ears: 'flat', hack: 2, an: [70, 50], af: [50, 60], hn: 'splay', hf: 'splay', fn: [3, 0, 0], ff: [-9, 0, 0], tl: [100, -8] }), fr(8, { hip: [-4, H - 1], lean: 8, curl: 14, nk: 44, jaw: 1, ears: 'flat', hack: 1.4, an: [36, 44], af: [30, 44], ff: [-9, 0, 0], tl: [112, 0] }), fr(5, { hip: [-2, H], lean: 16 })] },
     death: { frames: [
       fr(5, { hip: [-3, H + 1], lean: -10, curl: 0, nk: 10, head: 'up', jaw: 1, ears: 'flat', hack: 2, an: [100, 40], af: [80, 50], hn: 'splay', hf: 'splay', ff: [-9, 0, 0], tl: [100, -8] }),
@@ -256,7 +286,7 @@ const elderHead=s=>({pivot:[6,14-Math.round(s*5)],earN:[5,5],earF:[10,5],
 const OLD = kind('mh', NIGHT, { z: 1.3, si: 3, SD: NIGHT, sdi: 2, BL: SILVER, bi: 3, rim: BE.crow[5], rimLum: 60, wide: 1.12, bibS: 0.56, aw: 1.18, neckW: 17, tailK: 1.12, tlAdd: [50, -14, 1], MN: SILVER, mi: 4, mane: 1.5, cuff: ENV.iron,
   heads:{level:elderHead(0),up:elderHead(-.28),down:elderHead(.24),howl:{...BIG.howl,shut:dim(BIG.howl.shut),open:dim(BIG.howl.open)}}, ears: BIGEARS, head: { eye: ENV.moon[3], glint: ENV.moon[2], scar: BE.pink[3], lift: 0 } });
 export const KINDS = {
-  lycan: { name: 'Gallowswood Lycan', cell: [224, 176, 96, 152], base: BASE, draw: draw(GREY), anims: () => anims({ base: BASE, z: 1.09, walk: 0.417, run: 2.6, rakeBox: [6, -70, 46, 67], biteBox: [20, -46, 52, 33], airBox: [-3, -58, 49, 49] }) },
+  lycan: { name: 'Gallowswood Lycan', cell: [224, 176, 96, 152], base: BASE, draw: draw(GREY), anims: () => anims({ base: BASE, z: 1.09, walk: 0.417, run: 2.6, rakeBox: [6, -70, 46, 67], biteBox: [20, -46, 52, 33], airBox: [-3, -58, 49, 49], upBox: [-8, -106, 38, 66] }) },
   // the old one, black, half again the lycan's weight and a head taller: a silver mane, a torn ear, a scar across an
   // eye gone moon-pale, the manacle they once held him by still on his wrist. His howl brings the wolves.
   moonhowler: { name: 'Moonhowler', cell: [304, 256, 136, 224], base: BASE_OLD, draw: draw(OLD), anims: () => anims({ base: BASE_OLD, z: 1.3, old: true, walk: 0.542, run: 2.8, rakeBox: [6, -112, 58, 112], airBox: [-4, -70, 60, 60] }) },

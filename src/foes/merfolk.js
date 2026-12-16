@@ -61,7 +61,7 @@ const fam = family('merfolk', 'The River Folk', {
       if (s === 'air' || s === 'home') {
         if (s === 'air') blow(e, F);
         if (wetAt(F, e.x, e.y - 2) && e.vy > 0) { e.y = e.sy; e.vx = e.vy = 0; splash(e, F); hide(e, F); e.hang = true; e.cd = F.irnd(60, 120); return; }   // back in the water
-        if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land'); F.sfx('land'); e.onLand = e.onLand || e.t; } return;
+        if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land', 'pland'); F.sfx('land'); e.onLand = e.onLand || e.t; } return;
       }
       if (s === 'land') { if (F.done(e)) { go(e, F, 'idle'); e.cd = 20; } return; }
       if (s === 'attack') { blow(e, F); if (once(e, F) === 0) F.sfx('swing'); if (F.done(e)) { go(e, F, 'idle'); e.cd = 40; } return; }

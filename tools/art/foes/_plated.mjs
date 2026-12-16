@@ -35,3 +35,33 @@ export function bakePlatedAs(prefix, PLATE, atlas, meta) {
     for (const [name, m] of Object.entries(clips)) if (name.startsWith('_')) out[name] = m; else out[name] = { frames: m.frames, dur: m.dur, loop: m.loop, ...(anims[name].meta || {}) };
   }
 }
+
+// Getting about, for a kind on the plate rig: `jump` in three drawn frames ([0] gathered low, [1] rising with the legs
+// tucked, [2] falling with the feet reaching for the floor) and `land` in two (the squash, the recovery), from its
+// idle's first pose (its guard), so the weapon keeps its grip. Wrap a kind's anims: `R.kindOf(traversal(anims, o))`.
+// o.k: how far the body gives (a man in full plate 0.6 barely leaves the floor), o.arms: hand targets swing that much
+// more for balance, o.tune(name, i, pose) -> pose for a kind's own touches. A kind's own jump or land is kept.
+import { f } from './_garrison.mjs';
+export function traversal(anims, o = {}) {
+  return () => {
+    const A = anims(); if (!A.idle || (A.jump && A.land)) return A;
+    const s = A.idle.frames[0].p, k = o.k ?? 1, ar = o.arms ?? 1, h = s.hip, ln = s.lean || 0, cu = s.curl || 0, fn = s.fn || [6, 0, 0], ff = s.ff || [-6, 0, 0];
+    // everything set by height off the floor rides with the hip
+    const ride = (dy, hx = 0, hy = 0) => { const q = {}; for (const key of ['anT', 'afT', 'ball']) if (s[key]) q[key] = [s[key][0] + hx, s[key][1] + dy + hy]; return q; };
+    const at = (x, dy, d) => ({ ...s, hip: [h[0] + x, h[1] + dy], ...d });
+    const tune = (name, i, p) => (o.tune ? o.tune(name, i, p) : p);
+    const crouch = at(-1, -7 * k, { lean: ln + 12 * k, curl: cu + 2, fn: [fn[0] + 1, 0, 0], ff: [ff[0] - 1, 0, 16], ht: (s.ht || 0) + 3, ...ride(-7 * k, -1 * ar, -1 * ar) });
+    const rise = at(1, 1 * k, { lean: ln + 5 * k, curl: cu, fn: [fn[0] + 3, 9 * k, 10], ff: [ff[0] - 2, 5 * k, 24], ht: (s.ht || 0) - 3, air: 1, ...ride(1 * k, 1 * ar, 2 * ar) });
+    const fall = at(0, 0.5 * k, { lean: ln - 3 * k, curl: cu - 1, fn: [fn[0] + 4, 2.5 * k, 18], ff: [ff[0] - 3, 6 * k, 22], ht: s.ht || 0, air: 1, ...ride(0.5 * k, 1 * ar, 3 * ar) });
+    const squash = at(1, -8 * k, { lean: ln + 14 * k, curl: cu + 3, fn: [fn[0] + 2, 0, 0], ff: [ff[0] - 2, 0, 16], ht: (s.ht || 0) + 4, ...ride(-8 * k, 1 * ar, -1 * ar) });
+    const rec = at(0.5, -3 * k, { lean: ln + 5 * k, curl: cu + 1, ...ride(-3 * k) });
+    if (!A.jump) A.jump = { loop: false, frames: [f(6, tune('jump', 0, crouch)), f(8, tune('jump', 1, rise)), f(8, tune('jump', 2, fall))] };
+    if (!A.land) A.land = { loop: false, frames: [f(4, tune('land', 0, squash)), f(6, tune('land', 1, rec))] };
+    return A;
+  };
+}
+
+// the clips a kind got for getting about and its new kit poses are polished with it but do not weigh in on its tones
+// (tools/art/foes/_polish.mjs `skip`), so its older frames bake exactly as they did
+export const NEWCLIPS = ['jump', 'land', 'hopthrust', 'gbreak'];
+export function keepTone(meta, names = NEWCLIPS) { for (const [id, k] of Object.entries(meta.kinds)) if (!id.startsWith('_') && k._polish !== false) k._polish = { ...(k._polish || {}), skip: names }; }

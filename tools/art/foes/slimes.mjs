@@ -361,7 +361,24 @@ eyeooze.anims = {
 };
 for (let a = 0; a <= 2; a++) eyeooze.anims['attack' + a] = { loop: false, hit: 3, frames: [[6, { aim: a, glow: 0.3 }], [6, { aim: a, glow: 0.7 }], [6, { aim: a, glow: 1 }], [4, { aim: a, glow: 0.2 }], [8, { aim: a }]] };
 
-const KINDS = { slime, mold, acidjelly, tar, bubbler, drip, puddle, quicksilver, slag, gelcube, inkblot, eyeooze };
+// jump (crouch, rising, falling) and land: the goo sinks into itself, stretches tall as it leaves the floor (hoisted a
+// few pixels), and splats on landing. The cellar slime's are by size (jump0..2; its land0..2 already splat), like the rest of its frames.
+const leap = (k, crouch, rise, fall, land, settle) => Object.assign(k.anims, {
+  jump: { loop: false, frames: [[6, crouch], [6, rise], [6, fall]] }, land: { loop: false, frames: [[4, land], [6, settle]] } });
+for (const sz of [0, 1, 2]) Object.assign(slime.anims, {
+  ['jump' + sz]: { loop: false, frames: [[6, { sz, sq: 0.55 }], [6, { sz, air: 1, sq: -0.25, hoist: 3 + sz }], [6, { sz, air: 0.8, sq: -0.1, hoist: 1 }]] } });
+leap(mold, { rise: 0.05, ph: 1 }, { rise: 0.45, ph: 2, hoist: 3 }, { rise: 0.3, crash: 0.5, ph: 3, hoist: 1 }, { rise: 0.1, crash: 1 }, { rise: 0.05, ph: 1 });
+leap(tar, { rise: 0, topple: -0.15, ph: 1 }, { rise: 0.6, ph: 2, hoist: 3 }, { rise: 0.4, topple: 0.3, ph: 3, hoist: 1 }, { rise: 0, topple: 0.4, ph: 1 }, { rise: 0.05, topple: 0.1 });
+leap(bubbler, { sq: 0.55 }, { sq: -0.4, ph: 2, hoist: 4 }, { sq: -0.2, ph: 3, hoist: 1 }, { sq: 0.7 }, { sq: 0.15 });
+leap(drip, { flat: 0.7 }, { fall: 1, hoist: 4 }, { fall: 1, hoist: 1 }, { flat: 1, spl: 0.3 }, { flat: 0.4 });
+leap(puddle, { up: 0.05, ph: 1 }, { up: 0.5, ph: 2, hoist: 3 }, { up: 0.3, slap: 0.3, ph: 3, hoist: 1 }, { up: 0, ph: 1 }, { up: 0.1 });
+leap(quicksilver, { sq: 0.6, lean: -0.2 }, { sq: -0.4, lean: 0.3, hoist: 4 }, { sq: -0.2, lean: 0.2, hoist: 1 }, { sq: 0.8 }, { sq: 0.2 });
+leap(slag, { heave: -0.4, ph: 1 }, { heave: 0.6, ph: 2, hoist: 2 }, { heave: 0.3, ph: 3, hoist: 1 }, { heave: -0.6, ph: 1 }, { heave: -0.2 });
+leap(gelcube, { sq: 0.5, lean: -0.1 }, { sq: -0.3, wob: 1, hoist: 3 }, { sq: -0.15, lean: 0.2, wob: 2, hoist: 1 }, { sq: 0.6, wob: 3 }, { sq: 0.2, wob: 4 });
+leap(inkblot, { spread: 0.15 }, { air: 1, rear: 0.4, hoist: 3 }, { air: 0.8, rear: 0.2, hoist: 1 }, { spread: 0.2 }, { rear: 0.1 });
+leap(eyeooze, { melt: 0.15 }, { ph: 1, hoist: 3 }, { ph: 2, hoist: 1 }, { melt: 0.2, blink: 1 }, { ph: 0 });
+for (const k of ['jump', 'land']) drip.anims[k].frames.forEach((f) => (f[2] = { clip: true }));
+export const KINDS = { slime, mold, acidjelly, tar, bubbler, drip, puddle, quicksilver, slag, gelcube, inkblot, eyeooze };
 
 function bakeShots(atlas, meta, preview) {
   // an acid drop falling from the jelly, and its splash

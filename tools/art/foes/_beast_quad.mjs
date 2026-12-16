@@ -241,5 +241,18 @@ export function stock(K, o = {}) {
   const down = { hip: [hx, lieY], sp: 0, arch: -1 * z, roll: 1, nk: -12, hd: -14, jaw: 0.5, eye: 0, ear: 1, tl: -26, tc: 0, fk: { fn: [30, 98, 100], ff: [50, 84, 96], bn: [52, -72, -96, 0.8], bf: [72, -60, -92, 0.8] }, ...(o.down || {}) };
   const buckle = { ...at(-2, 6), sp: sp0 - 10, arch: 2 * z, nk: 0, hd: -18, jaw: 0.6, eye: 0, ear: 1, tl: -30, ...feet(4, 2, [0.2, 0, 0, 0]) };
   const death = { loop: false, frames: [[4, { ...flinch, ...at(-4, 5), nk: nk0 - 6, hd: hd0 + 40, ...(o.flinch || {}) }], [4, { ...buckle }], [4, { ...buckle, hip: [hx - 1 * z, hy * 0.45], sp: sp0, nk: -8, hd: -20, ...feet(8, 7, [0.4, 0.3, 0, 0]) }], [3, { ...down, hip: [hx, lieY - 2 * z], nk: -4, hd: -8, jaw: 1, roll: 0.4 }], [5, { ...down, tl: -34 }], [o.lie ?? 38, { ...down, jaw: 0.3 }], [5, { ...down, jaw: 0.3, crumb: 0.3 }], [5, { ...down, jaw: 0.3, crumb: 0.6 }], [5, { ...down, jaw: 0.3, crumb: 0.85 }]] };
-  return { z, at, feet, walk, run, flinch, hurt, down, buckle, death };
+  // the traversal leap, three drawings (the core plays them through a hop, a climb, a gap, a drop or a backstep): the
+  // haunches sink and the hind feet come in under the belly (bunched); the body stretches out rising, the forelegs
+  // folded up to the chest and the hind legs thrown back; falling, the nose dips and the forelegs reach down and forward
+  // for the floor with the hind legs gathered under. The landing: the forehand takes it, the chest drops between the
+  // shoulders and the haunches come down after; then it rises back to its stance.
+  const g = o.leap || {};
+  const jump = { loop: false, frames: [
+    [6, { ...at(1, -hy / z * 0.3), sp: sp0 + 4, arch: 2 * z, nk: nk0 + 6, hd: hd0 - 2, ear: 1, tl: -12, br: 1, ...feet(0, 6, [0, 0, 0.1, 0.1]), ...(g.crouch || {}) }],
+    [6, { ...at(0, -3), sp: sp0 + 10, arch: -2 * z, nk: nk0 + 4, hd: hd0 + 4, ear: 1, tl: 30, tc: 6, jaw: g.jaw ?? 0.5, ...feet(6, -10, [0.9, 0.9, 0.35, 0.45], [-11 * z, -9 * z, -7 * z, -9 * z]), farD: -1, ...(g.rise || {}) }],
+    [6, { ...at(0, -1), sp: sp0 - 9, arch: 0.6 * z, nk: nk0 - 6, hd: hd0 - 6, ear: 1, tl: 22, jaw: g.jaw ?? 0.5, ...feet(6, 5, [0, 0.1, 0.7, 0.8], [-2 * z, -4 * z, -9 * z, -11 * z]), ...(g.fall || {}) }]] };
+  const land = { loop: false, frames: [
+    [4, { ...at(1, -hy / z * 0.24), sp: sp0 - 8, arch: 1.6 * z, nk: nk0 - 8, hd: hd0 - 8, ear: 1, tl: 14, ...feet(3, 4), ...(g.squash || {}) }],
+    [6, { ...at(0, -hy / z * 0.07), sp: sp0 - 2, arch: 0.4 * z, nk: nk0 - 2, hd: hd0 - 3, tl: 6, ...feet(1, 1), ...(g.settle || {}) }]] };
+  return { z, at, feet, walk, run, flinch, hurt, down, buckle, death, jump, land };
 }

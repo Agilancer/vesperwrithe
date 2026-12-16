@@ -1,6 +1,6 @@
 // The Drowned (atlas foe_deep): what came up the aqueduct when the sluices failed. All of them walk dry stone.
 import { Pen, E, ENV, HERO, GORE, INK, WHITE, VOID, biped, solveBiped, solveQuad, chain, wing, fr, tween, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
-  add, sub, vlerp, len, unit, perp, ray, loc, dir, mid, band, lerp, clamp } from './_elements.mjs';
+  add, sub, vlerp, len, unit, perp, ray, loc, dir, mid, band, lerp, clamp , leapBiped, leapQuad } from './_elements.mjs';
 import { bakePlatedAs, unplated } from './_plated.mjs';
 import { kind as barnacleknight } from './_barnacleknight.mjs';
 import { kind as bosun } from './_bosun.mjs';
@@ -61,7 +61,7 @@ const gillBase = { hip: [0, 15.5], lean: 34, curl: 16, an: [24, 40], af: [10, 46
 export const KINDS = {
   gillwretch: {
     name: 'Gill-Wretch', cell: [96, 80, 44, 70], base: gillBase,
-    draw: (k, p) => biped(k, GILL, p),
+    draw: (k, p) => biped(k, GILL, p), leap: leapBiped,
     anims() {
       const b = gillBase, H = b.hip[1];
       const walk = walkBiped(b, { stride: 9, lift: 3, bob: 1.2, swing: 18, n: 8, dur: 6, sway: 0.6, extra: (t) => ({ ha: 4 * Math.sin(t * Math.PI * 4), flare: 0.6 * Math.sin(t * Math.PI * 2) }) });
@@ -343,7 +343,7 @@ function octoDraw(k, p) {
 
 Object.assign(KINDS, {
   merrow: {
-    name: 'Merrow Spearman', cell: [128, 96, 56, 84], base: merBase, draw: MERROW_DRAW,
+    name: 'Merrow Spearman', cell: [128, 96, 56, 84], base: merBase, draw: MERROW_DRAW, leap: leapBiped,
     anims() {
       const b = merBase, H = b.hip[1];
       return {
@@ -374,6 +374,8 @@ Object.assign(KINDS, {
   },
   sluicecrab: {
     name: 'Sluice Crab', cell: [80, 56, 40, 46], base: { h: 9, ca: 12, open: 0, eye: 6, step: 0 }, draw: crabDraw,
+    // a crab's hop: down on its legs, up with them drawn in and the claws raised, down with them spread
+    leap: () => ({ jump: { frames: [fr(6, { h: 7, open: 6, ca: 20, eye: 5 }), fr(6, { h: 11.5, ca: -30, open: 20, ph: 0.25, step: 1, eye: 7 }), fr(6, { h: 10.5, ca: -10, open: 10, ph: 0.75, step: 1 })] }, land: { frames: [fr(4, { h: 6.6, ca: 30, eye: 4 }), fr(6, { h: 8.4 })] } }),
     anims() {
       return {
         idle: { loop: true, frames: [fr(12, {}), fr(8, { h: 8.6, open: 14, eye: 6.5 }), fr(10, { h: 8.8, open: 4, ca: 8, eye: 6 }), fr(12, { h: 9.2, eye: 5.6, caF: 16 })] },
@@ -390,6 +392,8 @@ Object.assign(KINDS, {
   },
   lashtoad: {
     name: 'Lashtongue Toad', cell: [128, 56, 40, 48], base: { h: 8 }, draw: toadDraw,
+    // the toad's own: the haunches cocked, stretched out rising with the legs thrown back, the forelegs out for the floor
+    leap: () => ({ jump: { frames: [fr(6, { cr: 2.5, h: 5.6, tilt: -6 }), fr(6, { h: 10, tilt: 14, leg: 1, mo: 0.1 }), fr(6, { h: 10, tilt: -6, leg: 0.4 })] }, land: { frames: [fr(4, { h: 5.4, cr: 2.6, tilt: -4 }), fr(6, { h: 7, cr: 1 })] } }),
     anims() {
       return {
         idle: { loop: true, frames: [fr(14, {}), fr(8, { throat: 0.6 }), fr(8, { throat: 1 }), fr(10, { throat: 0.3, h: 7.8 })] },
@@ -413,6 +417,8 @@ Object.assign(KINDS, {
   },
   lamprey: {
     name: 'Lamprey Thing', cell: [96, 56, 48, 46], base: { amp: 2.5, ph: 0 }, draw: lampreyDraw,
+    // coiled low, the fore part thrown up and over, then laid out reaching for the floor
+    leap: () => ({ jump: { frames: [fr(6, { rear: 1, amp: 0.5, mo: 0.1 }), fr(6, { rear: 12, reach: 6, amp: 1.5, mo: 0.3 }), fr(6, { rear: 6, reach: 10, amp: 3, mo: 0.2 })] }, land: { frames: [fr(4, { rear: 0, amp: 4 }), fr(6, { rear: 2, amp: 2.5 })] } }),
     anims() {
       return {
         idle: { loop: true, frames: cycle(6, 8, (t) => ({ ph: t * 0.5, amp: 2, rear: 4 + Math.sin(t * 6.28) * 1.5, mo: 0.1 })) },
@@ -442,6 +448,7 @@ Object.assign(KINDS, {
   },
   bellhermit: {
     name: 'Bell Hermit', cell: [80, 48, 40, 40], base: { out: 0 }, draw: hermitDraw,
+    leap: () => ({ jump: { frames: [fr(6, { out: 0.5 }), fr(6, { out: 1, step: 1, ph: 0.25, ca: -20 }), fr(6, { out: 1, step: 1, ph: 0.75, ca: -6 })] }, land: { frames: [fr(4, { out: 0.3, shake: 1 }), fr(6, { out: 0.8 })] } }),
     anims() {
       return {
         idle: { loop: true, frames: [fr(30, { out: 0 }), fr(10, { out: 0.25 }), fr(14, { out: 0 })] },
@@ -470,6 +477,8 @@ Object.assign(KINDS, {
   },
   angler: {
     name: 'Lure Angler', cell: [80, 64, 36, 56], base: { hy: 14, lure: -30, fn: [3, 0], ff: [-3, 0] }, draw: anglerDraw,
+    // squat, up with the stumpy feet tucked and the lure flung back, down with the feet out and the lure swinging after
+    leap: () => ({ jump: { frames: [fr(6, { hy: 11, tilt: 6, lure: -20 }), fr(6, { hy: 16, tilt: -8, fn: [5, 6], ff: [-1, 5], lure: -55 }), fr(6, { hy: 15, tilt: 8, fn: [4, 1], ff: [-3, 2], lure: -8 })] }, land: { frames: [fr(4, { hy: 11, tilt: 10, jaw: 10 }), fr(6, { hy: 13 })] } }),
     anims() {
       return {
         idle: { loop: true, frames: cycle(6, 8, (t) => ({ lure: -30 + Math.sin(t * 6.28) * 12, lg: 0.5 + 0.5 * Math.sin(t * 6.28), lb: Math.sin(t * 12.56) * 0.6, hy: 14 + Math.sin(t * 6.28) * 0.4 })) },
@@ -485,6 +494,7 @@ Object.assign(KINDS, {
   },
   cistocto: {
     name: 'Cistern Octopus', cell: [72, 72, 36, 56], base: {}, draw: octoDraw,
+    leap: () => ({ jump: { frames: [fr(6, { floor: 1, hy: 10, sq: 2.5 }), fr(6, { floor: 1, hy: 16, sq: -1.5, ph: 0.2 }), fr(6, { floor: 1, hy: 16, sq: -1.5, ph: 0.4 })] } }),
     anims() {
       return {
         hang: { loop: true, frames: cycle(6, 8, (t) => ({ ph: t })) },

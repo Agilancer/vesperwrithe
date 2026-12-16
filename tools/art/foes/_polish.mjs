@@ -11,7 +11,7 @@
 //
 // Every pixel it writes is a colour of the same master ramp as the one it replaces (tools/art/palette.mjs). It only
 // touches the frames of a kind's own animations: missiles, puffs and other effects (meta.shots, kinds named _fx) are
-// left as painted. A kind can opt out or tune it: meta.kinds[id]._polish = false | { lift, glint: false }.
+// left as painted. A kind can opt out or tune it: meta.kinds[id]._polish = false | { lift, glint: false, skip: [clip names] }.
 import * as PAL from '../palette.mjs';
 
 // ---- every master ramp, and for each colour the places it sits
@@ -37,7 +37,9 @@ export function polish(atlas, meta) {
     if (!items.length) continue; delete kind._polish;
     // which ramp each colour belongs to, for this kind: the ramp that owns the most of the kind's pixels
     const count = new Map(), weight = new Array(RAMPS.length).fill(0);
-    for (const it of items) for (const c of it.img.d) if (c >>> 24 === 255 && WHERE.has(c)) count.set(c, (count.get(c) || 0) + 1);
+    // o.skip: clips added to a kind that are polished with it but do not weigh in on its tones (so its old frames stay as they were)
+    const basis = o.skip ? (() => { const keep = framesOf(Object.fromEntries(Object.entries(kind).filter(([n]) => !o.skip.includes(n)))); return items.filter((it) => keep.has(it.name)); })() : items;
+    for (const it of (basis.length ? basis : items)) for (const c of it.img.d) if (c >>> 24 === 255 && WHERE.has(c)) count.set(c, (count.get(c) || 0) + 1);
     for (const [c, n] of count) for (const [r] of WHERE.get(c)) weight[r] += n / WHERE.get(c).length;
     const home = new Map(); for (const c of count.keys()) { let best = null; for (const w of WHERE.get(c)) if (!best || weight[w[0]] > weight[best[0]]) best = w; home.set(c, best); }
     // readability: how dark is the body?
