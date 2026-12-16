@@ -74,9 +74,9 @@ const springer = (img) => {
   rc(img, 8, 104, 22, 16, HL[3]); hl(img, 9, 104, 20, HL[5]); hl(img, 8, 105, 22, HL[4]); vl(img, 29, 106, 13, HL[4]); vl(img, 8, 106, 13, HL[2]); hl(img, 8, 111, 22, HL[1]); hl(img, 8, 119, 22, HL[1]);   // the base, two courses
   // the capital: an abacus, a bell carved with the castle's bell between two knots of stiff leaf, the astragal
   rc(img, 9, 42, 20, 2, HL[3]); for (let x = 9; x < 29; x++) { img.px(x, 42, idx(HL, 4 + ct((x - 9 + 0.5) / 20))); img.px(x, 43, HL[1]); }
-  for (let y = 36; y < 42; y++) { const w = 22 - Math.round((y - 36) * 0.8), x0 = Math.round(19 - w / 2); for (let i = 0; i < w; i++) img.px(x0 + i, y, idx(HL, 3 + ct((i + 0.5) / w))); }
+  for (let y = 36; y < 42; y++) { const w = 22 - Math.round((y - 36) * 0.8), x0 = Math.round(19 - w / 2); for (let i = 0; i < w; i++) img.px(x0 + i, y, idx(HL, 2 + ct((i + 0.5) / w) - (y === 36 ? 1 : 0))); }   // the bell of the capital, shaded under the abacus
   for (const kx of [11, 26]) { for (const [dx, dy, t] of [[0, 0, 5], [1, 0, 5], [-1, 1, 4], [0, 1, 5], [1, 1, 4], [2, 1, 4], [0, 2, 4], [1, 2, 3], [-1, 3, 2], [0, 3, 2], [1, 3, 2]]) img.px(kx + dx, 36 + dy, HL[t]); }   // stiff-leaf knots
-  bellS(img, 19, 35, HL, 4);                                                                                        // the bell, carved
+  bellS(img, 19, 35, HL, 5);                                                                                        // the bell, carved
   rc(img, 7, 32, 24, 4, HL[3]); hl(img, 7, 32, 24, HL[5]); hl(img, 7, 33, 24, HL[4]); hl(img, 7, 35, 24, HL[1]); vl(img, 30, 33, 2, HL[4]);   // the abacus
   // the hood's corbelling: three courses, each stepping out east over the one below, an ovolo on its lower edge
   for (const [y, x1, jx] of [[24, 33, 21], [16, 36, 14], [8, 39, 27]]) { for (let j = 0; j < 8; j++) for (let x = 7; x <= x1; x++) { let t = j === 0 ? 4 : j === 5 ? 4 : j === 6 ? 2 : j === 7 ? 1 : 3; if (x === x1 && j < 6) t = 4; else if (x === 7 && j > 0 && j < 6) t = 2; if (x === jx && j < 6) t = 1; img.px(x, y + j, HL[t]); } }

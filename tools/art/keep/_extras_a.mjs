@@ -30,15 +30,15 @@ import { X, idx, hash, W, CP, CPo, HL, DP, LM, Wd, G, GD, Z, ASH, I, Lt, E, rc, 
 // ---- a limewashed patch over a repaired course: new stones set in one course and washed over to match, the wash streaked by the brush,
 // thin and flaking where it spills onto the old courses above and below, the new joints showing through, a few runs of wash under it
 const limePatch = (img) => {
-  const yT = (x) => 7 - 1 - Math.round(hash(x >> 2, 3) * 3), yB = (x) => 14 + 1 + Math.round(hash(x >> 2, 5) * 3);
+  const yT = (x) => 6 - Math.round(1.5 + 1.5 * Math.sin(x / 4.3) + hash(x >> 1, 3) * 1.2), yB = (x) => 15 + Math.round(1.2 + 1.2 * Math.sin(x / 3.7 + 2) + hash(x >> 1, 5) * 1.2);
   const xL = (y) => 4 - Math.round(hash(y >> 1, 7) * 3), xR = (y) => 39 + Math.round(hash(y >> 1, 9) * 3);
   for (let y = 0; y < 22; y++) for (let x = 0; x < 44; x++) { if (y < yT(x) || y > yB(x) || x < xL(y) || x > xR(y)) continue;
     const core = y >= 7 && y <= 14, edge = y === yT(x) || y === yB(x) || x === xL(y) || x === xR(y);
-    if (!core && (edge || cell2(x, y, 4) < 0.22)) { if (cell2(x, y, 2) > 0.45) img.px(x, y, LM[1]); continue; }          // thin and flaking off the old stone
-    const stroke = (y + (x >> 3)) % 3 === 0 && cell2(x, y, 6) > 0.35; img.px(x, y, stroke ? LM[3] : LM[2]); }        // brush strokes run along the course
-  for (let x = 2; x < 42; x++) for (const y of [6, 15]) if (img.a(x, y)) img.px(x, y, LM[1]);                      // the bed joints of the new course, through the wash
-  for (const [x, y0, y1] of [[15, 7, 14], [30, 7, 14], [9, 2, 5], [24, 2, 5], [21, 16, 19], [37, 16, 19]]) for (let y = y0; y <= y1; y++) if (img.a(x, y)) img.px(x, y, LM[1]);   // and the perpends
-  for (const [x, len] of [[11, 3], [26, 2], [34, 3]]) { const y0 = yB(x) + 1; for (let j = 0; j < len; j++) img.px(x, y0 + j, j === len - 1 ? LM[1] : LM[2]); }   // runs of wash
+    if (!core) { if (edge) { if (cell2(x, y, 2) > 0.45) img.px(x, y, LM[0]); } else if (cell2(x, y, 4) > 0.18) img.px(x, y, LM[1]); continue; }   // thin over the old stone, flaking at its edge
+    const stroke = (y + (x >> 3)) % 3 === 0 && cell2(x, y, 6) > 0.35; img.px(x, y, stroke ? LM[2] : LM[1]); }        // brush strokes run along the course
+  for (let x = 2; x < 42; x++) for (const y of [6, 15]) if (img.a(x, y)) img.px(x, y, LM[0]);                      // the bed joints of the new course, through the wash
+  for (const [x, y0, y1] of [[15, 7, 14], [30, 7, 14], [9, 2, 5], [24, 2, 5], [21, 16, 19], [37, 16, 19]]) for (let y = y0; y <= y1; y++) if (img.a(x, y)) img.px(x, y, LM[0]);   // and the perpends
+  for (const [x, len] of [[11, 3], [26, 2], [34, 3]]) { const y0 = yB(x) + 1; for (let j = 0; j < len; j++) img.px(x, y0 + j, j === len - 1 ? LM[0] : LM[1]); }   // runs of wash
 };
 
 // ---- wine stain: lees spilt across the flags, the pool's surface level, its ends thin; a few drops thrown up the wall foot

@@ -152,6 +152,11 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `refectory_table` | Refectory table laid for a feast, with benches and the high chair | 216 x 111 | 1.73 | floor | back | 6 |
 | `great_hearth` | Great hooded hearth with spit and cauldron | 177 x 196 | 3.06 | floor | back | 3 |
 | `state_bed` | Canopied state bed with curtains and bells | 124 x 114 | 1.78 | floor | back | - |
+| `lg_buffet_of_state` | Buffet of state with the household's plate | 147 x 134 | 2.09 | floor | back | - |
+| `lg_armorial_overmantel` | Carved overmantel with the achievement of arms | 136 x 112 | 1.75 | wall | back | - |
+| `lg_minstrels_dais` | Minstrels' dais with a positive organ and a harp | 152 x 98 | 1.53 | floor | back | - |
+| `lg_tapestry_loom` | Upright tapestry loom with a half-woven hunt | 124 x 102 | 1.59 | floor | back | - |
+| `lg_lords_harness` | The lord's harness on its stand, his helm on a hound-carved chest | 112 x 73 | 1.14 | floor | back | - |
 
 ## Scenery
 
@@ -207,3 +212,30 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `hound_post` | Mastiff post and chain | 28 x 37 | 0.58 | floor | back | - |
 | `yoke_pails` | Yoke and pails | 38 x 55 | 0.86 | floor | back | - |
 | `roast_table` | Side table with a roast fowl | 34 x 45 | 0.7 | floor | back | - |
+
+## Extras: decals, trim, columns, light fixtures
+
+| key | what | size | strakers | at | layer | flames |
+|---|---|---|---|---|---|---|
+| `ex_limewash_patch` | A limewashed patch over a repaired course of the hall stone | 41 x 19 | 0.3 | wall | back | - |
+| `ex_wine_stain` | Wine spilt across the flags | 38 x 8 | 0.13 | floor | back | - |
+| `ex_sconce_scorch` | Scorch above a sconce | 20 x 34 | 0.53 | wall | back | - |
+| `ex_portrait_ghost` | Where a portrait hung | 34 x 42 | 0.66 | wall | back | - |
+| `ex_cracked_tile` | Heraldic tiles set in the wall, one cracked | 34 x 18 | 0.28 | wall | back | - |
+| `ex_smoke_licks` | Smoke-licks over an opening | 44 x 20 | 0.31 | wall | back | - |
+| `ex_hound_scratches` | A hound-scratched door foot | 19 x 34 | 0.53 | floor | back | - |
+| `ex_tapestry_dust` | Dust under a tapestry | 40 x 6 | 0.09 | floor | back | - |
+| `ex_water_stain` | A leak's tide stain | 24 x 44 | 0.69 | wall | back | - |
+| `ex_runner_end` | The worn end of a runner | 48 x 9 | 0.14 | floor | back | - |
+| `ex_door_frame_oak` | Carved oak door frame: moulded jambs, hound consoles, the bell boss in the frieze; opening 42 x 72 | 66 x 94 | 1.47 | floor | back | - |
+| `ex_linenfold_end` | The end of a linenfold dado, returned on a carved post | 55 x 40 | 0.63 | floor | back | - |
+| `ex_egg_dart_cornice` | Oak cornice with an egg-and-dart, gilt darts and a bead-and-reel | 96 x 12 | 0.19 | wall | back | - |
+| `ex_picture_rail` | Gilt picture rail, two brass hooks, a cut cord and its tassel | 96 x 18 | 0.28 | wall | back | - |
+| `ex_heraldic_corbel` | Heraldic corbel: a hound's mask over the house shield | 22 x 30 | 0.47 | wall | back | - |
+| `ex_hound_newel` | Oak newel post with a seated hound for its finial | 17 x 58 | 0.91 | floor | back | - |
+| `ex_pier_banner` | Clustered stone pier, an oxblood band round it and its banner with the bell | 32 x 128 | 2 | floor | back | - |
+| `ex_oak_post_antlers` | Carved oak post: hounds on its capital, a stag's antlers on its face | 38 x 126 | 1.97 | floor | back | - |
+| `ex_marble_bell_column` | Dark marble column with a gilt collar cast as the castle bell | 28 x 124 | 1.94 | floor | back | - |
+| `ex_hood_springer` | Fireplace jamb with a carved capital and the hood's corbelled springer over it | 34 x 120 | 1.88 | floor | back | - |
+| `ex_torch_bracket` | Wrought-iron hall torch bracket with a pitch-wrapped torch | 23 x 43 | 0.67 | wall | back | 1 |
+| `ex_lamp_corona` | Lamp corona: an iron hoop of seven bronze oil lamps in cups, on a ceiling hook, a gilt bell pendant | 63 x 71 | 1.11 | ceil | back | 7 |
