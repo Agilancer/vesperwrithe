@@ -75,29 +75,31 @@ export function nails(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, n = o
 // ---- dressed stone ------------------------------------------------------------------------------------------------------------------------------------------------
 // courses of dressed stone counted up from `ref` (`ch` tall), blocks of varying length whose joints wrap at 512 on a strip; each block's top arris lit, its right end
 // lit and its left end dark, ink-violet joints, tooling chips in 2..4 px clusters. o.band(row) -> [R, b] chooses each course's stone (ablaq); o.sh(x, y) shifts value.
-export function masonry(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 8, sd = o.seed ?? 1, ref = o.ref ?? y1, bw0 = o.bw ?? 26, J = o.joint;
-  for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / ch), ry = ch - 1 - (d - row * ch), [R, b] = o.band ? o.band(row) : [o.R ?? St, o.b ?? 3];
+export function courseAt(d, chs) { if (typeof chs === 'number') { const row = Math.floor(d / chs); return { row, ry: chs - 1 - (d - row * chs), ch: chs }; } let L = 0; for (const c of chs) L += c; const cyc = Math.floor(d / L); let r = d - cyc * L, i = 0; while (r >= chs[i]) { r -= chs[i]; i++; } return { row: cyc * chs.length + i, ry: chs[i] - 1 - r, ch: chs[i] }; }
+export function masonry(T, x0, y0, x1, y1, o = {}) { const chs = o.chs ?? o.ch ?? 8, sd = o.seed ?? 1, ref = o.ref ?? y1, bw0 = o.bw ?? 26, J = o.joint;
+  for (let y = y0; y < y1; y++) { const { row, ry, ch } = courseAt(ref - 1 - y, chs), [R, b] = o.band ? o.band(row) : [o.R ?? St, o.b ?? 3];
     const bw = Array.isArray(bw0) ? bw0[pmod(row, bw0.length)] : bw0, n = Math.max(1, Math.round(512 / bw)), bwx = 512 / n, off = Math.floor(hash(row, 3, sd) * bwx), jit = (k) => Math.round((hash(pmod(k, n), row, sd + 1) - 0.5) * bwx * 0.5);
     for (let x = x0; x < x1; x++) { const u = pmod(x + off - (o.ox ?? 0), 512); let k = Math.floor(u / bwx); if (u < k * bwx + jit(k)) k--; const s0 = k * bwx + jit(k), s1 = (k + 1) * bwx + jit(k + 1), lx = u - s0, len = s1 - s0;
-      const hv = hash(pmod(k, n), row, sd + 2); let t = b + (hv < 0.22 ? -0.45 : hv > 0.8 ? 0.4 : 0);
+      const hv = hash(pmod(k, n), row, sd + 2); let t = b + (hv < 0.22 ? -0.35 : hv > 0.82 ? 0.3 : 0);
       if (ry === 0) t += 0.9; else if (ry === 1 && ch > 5) t += 0.25; if (lx >= len - 1.5) t += 0.6; else if (lx < 2.5 && lx >= 1) t -= 0.4;
-      const cn = vnoise((u + row * 37) / 6, y / 4, sd + 5); if (cn > 0.84 && ry > 1 && ry < ch - 2) t -= 0.8;
+      // a worn arris: now and then a block's top right corner is knocked off (a 3 x 2 notch, dark, its lower lip lit)
+      if (hv > 0.9 && lx >= len - 4 && ry < 2) t -= 1.2; else if (hv > 0.9 && lx >= len - 4 && ry === 2) t += 0.5;
       if (o.sh) t += o.sh(x, y);
       T.px(x, y, (ry === ch - 1 || lx < 1) ? (J ?? R[0]) : at(R, t)); } } }
 // the ablaq: pale blue-grey courses alternating with violet-black ones; `pat` is the rhythm read upward from the ref line (1 pale, 0 dark)
-export const ABLAQ = { pale: [St, 3.7], dark: [Pl, 1.6] };
+export const ABLAQ = { pale: [Mb, 2.7], dark: [Pl, 1.5], chs: [9, 6] };
 export const ablaqBand = (pat = [1, 0], pale = ABLAQ.pale, dark = ABLAQ.dark) => (row) => (pat[pmod(row, pat.length)] ? pale : dark);
-export function ablaq(T, x0, y0, x1, y1, o = {}) { masonry(T, x0, y0, x1, y1, { ...o, band: o.band ?? ablaqBand(o.pat, o.pale, o.dark) }); }
+export function ablaq(T, x0, y0, x1, y1, o = {}) { masonry(T, x0, y0, x1, y1, { chs: ABLAQ.chs, ...o, band: o.band ?? ablaqBand(o.pat, o.pale, o.dark) }); }
 
 // a round DRUM of courses: block joints spaced by equal angle (they crowd toward the limbs: the roundness), each column shaded by the angle of its face to the moon
 // (upper right), the lit arris of each course only on the moon side, a dark limb on the left
 export const drumShade = (u) => { if (Math.abs(u) >= 1) return -1.4; const phi = Math.asin(u), lv = Math.cos(phi - 0.8); return u < -0.88 ? -1.3 : lv > 0.93 ? 0.9 : lv > 0.7 ? 0.4 : lv > 0.38 ? -0.15 : lv > 0.05 ? -0.6 : -1; };
-export function drum(T, cx, w, y0, y1, o = {}) { const r = w / 2, ch = o.ch ?? 8, ref = o.ref ?? y1, sd = o.seed ?? 1, nb = o.nb ?? Math.max(8, Math.round(w / 5)), J = o.joint;
+export function drum(T, cx, w, y0, y1, o = {}) { const r = w / 2, ref = o.ref ?? y1, sd = o.seed ?? 1, nb = o.nb ?? Math.max(8, Math.round(w / 5)), J = o.joint;
   const A = (x) => Math.asin(cl((x - cx) / r, -1, 1)) / (Math.PI * 2) * nb;
   for (let x = Math.floor(cx - r); x < Math.ceil(cx + r); x++) { const u = (x + 0.5 - cx) / r; if (Math.abs(u) > 1) continue; const sh = drumShade(u), a0 = A(x), a1 = A(x + 1);
-    for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / ch), ry = ch - 1 - (d - row * ch), [R, b] = o.band ? o.band(row) : [o.R ?? St, o.b ?? 3], off = (row & 1) * 0.5 + hash(row, 4, sd) * 0.25;
+    for (let y = y0; y < y1; y++) { const { row, ry, ch } = courseAt(ref - 1 - y, o.chs ?? o.ch ?? 8), [R, b] = o.band ? o.band(row) : [o.R ?? St, o.b ?? 3], off = (row & 1) * 0.5 + hash(row, 4, sd) * 0.25;
       const joint = Math.floor(a0 + off) !== Math.floor(a1 + off), k = Math.floor(a0 + off), hv = hash(k, row, sd + 2); let t = b + sh * 1.1 + (hv < 0.2 ? -0.3 : hv > 0.85 ? 0.25 : 0);
-      if (ry === 0 && sh > -0.3) t += 0.8; if (vnoise((x * 1.3 + row * 29) / 6, y / 4, sd + 5) > 0.84 && ry > 1 && ry < ch - 2) t -= 0.8; if (o.sh) t += o.sh(x, y);
+      if (ry === 0 && sh > -0.3) t += 0.8; if (o.sh) t += o.sh(x, y);
       T.px(x, y, ry === ch - 1 || joint ? (J ?? at(R, Math.min(1, b - 1.6 + sh * 0.3))) : at(R, t)); } } }
 // a carved string course round a drum (cx, r given) or along a wall: a lit weathered top, a face cut with runes, a dark drip under it and its shadow on the wall
 export function stringCourse(T, x0, x1, y, o = {}) { const h = o.h ?? 9, R = o.R ?? St, b = o.b ?? 3.6, cx = o.cx, r = o.r;
@@ -156,22 +158,19 @@ export function lancet(T, cx, y0, w = 24, h = 34, o = {}) { const ys = y0 + Math
   const inn = (x, y) => y < yb && (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw));
   const fill = (TT) => { for (let y = Math.floor(A.apex); y < yb; y++) for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { if (!inn(x, y)) continue; const q = (y - A.apex) / (yb - A.apex);
       TT.px(x, y, o.lit ? at(Gl, (o.litB ?? 2.3) - q * 1.2 - (o.dim ?? 0)) : at(Dp, q < 0.2 ? 0.2 : 1)); }
-    if (o.grille !== false) lattice(TT, Math.floor(cx - w / 2), Math.floor(A.apex), Math.ceil(cx + w / 2), yb, inn, { p: o.p ?? 6, R: St, b: o.lit ? 2 : 2.6, ox: Math.round(cx) + 1, oy: Math.floor(A.apex), rings: false, w: 1 });
+    if (o.grille !== false) lattice(TT, Math.floor(cx - w / 2), Math.floor(A.apex), Math.ceil(cx + w / 2), yb, inn, { p: o.p ?? 12, R: o.gR ?? Mb, b: o.lit ? 2.2 : 2.8, ox: Math.round(cx) - 6, oy: yb - 2 });
     else for (let y = Math.floor(A.apex) + 2; y < yb; y++) { TT.px(Math.round(cx) - 1, y, St[2]); TT.px(Math.round(cx), y, St[3]); } };
   if (o.lit && T.L && o.late !== false) T.L.push(fill); else fill(T);
   for (let x = Math.round(cx - w / 2 - 3); x < cx + w / 2 + 3; x++) { T.px(x, yb, St[5]); T.px(x, yb + 1, St[3]); T.px(x, yb + 2, St[1]); }
   return A; }
 
-// ---- interlace: the ward-lattice, a pierced stone screen of interlacing straps (two diagonal families woven over and under, a ring in every other cell) -------------
-export function lattice(T, x0, y0, x1, y1, inside, o = {}) { const p = o.p ?? 10, sw = o.w ?? 3, R = o.R ?? St, b = o.b ?? 3, ox = o.ox ?? 0, oy = o.oy ?? 0, knots = o.knots ?? p >= 10;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (inside && !inside(x, y)) continue; const X = x - ox, Y = y - oy, a = X + Y, bb = X - Y, fa = pmod(a, p), fb = pmod(bb, p), i = Math.floor(a / p), j = Math.floor(bb / p), aOver = ((i + j) & 1) === 0;
-    const inA = fa < sw, inB = fb < sw; let c = null;
-    const colA = () => at(R, b + (fa === 0 ? 0.6 : fa === sw - 1 ? -0.9 : 0)), colB = () => at(R, b + (fb === sw - 1 ? 0.9 : fb === 0 ? -0.9 : 0));
-    if (inA && inB) c = aOver ? colA() : colB();
-    else if (inA) c = (!aOver && (fb === sw || fb === p - 1)) ? R[0] : colA();
-    else if (inB) c = (aOver && (fa === sw || fa === p - 1)) ? R[0] : colB();
-    else if (knots && ((i + j) & 1) === 0) { const ca = fa - (p + sw - 1) / 2, cb = fb - (p + sw - 1) / 2; if (Math.abs(ca) + Math.abs(cb) <= 1.01) c = at(R, b + (cb > 0 || ca < 0 ? 0.6 : -0.4)); }
-    if (c) T.px(x, y, c); } }
+// ---- the ward-lattice: a pierced stone screen (a jali) of eight-point stars (a square and a diamond laid over each other), each star's outline a stone strap
+// joined to the next star's at the diamond tips; the star holes and the cross holes between them dark (or lamp-lit). p = the cell (12 or 16 best)
+export function jali(X, Y, p = 16) { const dx = pmod(X, p) - p / 2 + 0.5, dy = pmod(Y, p) - p / 2 + 0.5, rs = p * 0.36, rd = p * 0.5, ax = Math.abs(dx), ay = Math.abs(dy), m = Math.max(ax, ay), l1 = ax + ay;
+  const inU = m < rs || l1 < rd + 0.5, inU2 = m < rs - 2 || l1 < rd - 2.4; return { on: inU && !inU2, outer: !(m < rs - 1 || l1 < rd - 1), dx, dy }; }
+export function lattice(T, x0, y0, x1, y1, inside, o = {}) { const p = o.p ?? 16, R = o.R ?? Mb, b = o.b ?? 3, ox = o.ox ?? 0, oy = o.oy ?? 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (inside && !inside(x, y)) continue; const q = jali(x - ox, y - oy, p); if (!q.on) continue; const up = q.dx > 0 || q.dy < 0;
+    T.px(x, y, at(R, b + (q.outer ? (up ? 0.8 : -0.3) : (up ? -0.3 : -0.9)))); } }
 
 // ---- slate: LOZENGE slates hung on a cone or a tower skin (the exposed diamonds point down, their lower edges throwing a dark line on the slate below) ---------------
 export function lozenge(s, y, o = {}) { const sw = o.sw ?? 10, sh = o.sh ?? 6; let best = null;

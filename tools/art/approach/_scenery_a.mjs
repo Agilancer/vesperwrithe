@@ -63,8 +63,8 @@ const guardStones = () => mk(54, 22, (img) => {
   for (let x = 4; x < 15; x++) if (img.a(x, 11)) { img.px(x, 11, idx(I, 3 + (x > 10 ? 1 : 0))); img.px(x, 12, idx(I, 2 + (x > 10 ? 1 : 0))); }
   for (const [x, y] of [[11, 13], [11, 14], [12, 14], [12, 15]]) img.px(x, y, EA[3]);                        // rust run from the band
   for (const [x, y, w] of [[5, 9, 3], [6, 15, 4]]) for (let i = 0; i < w; i++) nudge(img, x + i, y, 1);    // hub scars
-  // a boundary stone, its head weathered to a slope, a deep V (his) cut in its face: where the city's road ends and his begins
-  pillow(img, [[34, 21], [34, 12], [37, 9], [47, 8], [51, 11], [52, 21]], CYC, 3, { m: 2 });
+  // a squat boundary stone with a low gabled head on a plinth, a deep V (his) cut in its face: where the city's road ends and his begins
+  pillow(img, [[35, 20], [35, 10], [43, 6], [51, 10], [51, 20]], CYC, 3, { m: 2 }); slab(img, 33, 19, 20, 3, CYC, 2, { chip: 1, seed: 5 });
   const V = ['x.....x', 'x.....x', '.x...x.', '.x...x.', '..x.x..', '..x.x..', '...x...']; V.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] === 'x') { cut(img, 40 + i, 12 + j, CYC); if (j < 2) cut(img, 40 + i + (i < 3 ? 1 : -1), 12 + j, CYC); } });
   for (const i of [-1, 0, 1, 5, 6, 7]) cut(img, 40 + i, 11, CYC);
   chips(img, 36, 18, 14, 3, 2, -1, 4); streak(img, 35, 12, 8, -1, 1, 3);
@@ -144,25 +144,32 @@ const cairn = () => mk(32, 58, (img) => {
 
 const prismTrough = () => mk(62, 22, (img) => {
   slab(img, 8, 17, 9, 5, CYC, 2, { chip: 1, seed: 3 }); slab(img, 44, 17, 10, 5, CYC, 2, { chip: 1, seed: 4 });
-  // the hollowed prism: back rim, its shaded inner face, the water, the front rim, then the long facets
-  for (let i = 3; i < 59; i++) { img.px(i, 2, BAS[6]); img.px(i, 3, BAS[2]); img.px(i, 4, (i % 13) < 4 && i > 6 && i < 54 ? GL[3] : WT[3]); }
-  img.px(2, 3, BAS[2]); img.px(59, 3, BAS[4]); img.px(2, 4, BAS[2]); img.px(59, 4, BAS[4]);
-  lying(img, 1, 5, 60, 11, { split: [0.18, 0.7], seams: [37], seed: 5 });
-  for (let i = 2; i < 60; i++) if (img.get(i, 5) !== 0) img.px(i, 5, i === 38 ? BAS[5] : BAS[6]);
-  // a spill notch worn in the front rim: the water stands at its sill, a thread runs down the face to a level puddle
-  for (let i = 8; i < 12; i++) { img.px(i, 5, WT[3]); img.px(i, 6, i === 8 || i === 11 ? BAS[2] : WT[2]); } img.px(8, 5, BAS[2]); img.px(11, 5, BAS[5]);
-  for (let y = 7; y < 16; y++) { img.px(10, y, y % 3 === 0 ? GL[4] : GL[3]); nudge(img, 9, y, -1); }
-  for (let i = 0; i < 16; i++) img.px(3 + i, 21, i > 5 && i < 9 ? GL[3] : i < 2 || i > 13 ? WT[1] : WT[2]);
-  chips(img, 14, 8, 44, 6, 4, 1, 12);
+  // a six-sided basalt prism laid on a face and hollowed: the far rim, the dark hollow, a 2 px near rim (the top facet, lit),
+  // the front facet (mid), the lower facet (dark) tucked under, each arris crisp; the west end broken open
+  const top = (x) => (x > 8 ? 4 : [0, 10, 9, 9, 8, 8, 7, 6, 5][x]);              // the near wall's top, jagged down where it broke
+  for (let x = 1; x < 61; x++) { const e = x === 60 ? 1 : x === 1 ? -1 : 0, t0 = top(x);
+    img.px(x, 1, idx(BAS, 5 + e)); for (let y = 2; y < t0; y++) img.px(x, y, x < 9 && y >= 7 ? (y === 7 ? WT[2] : WT[1]) : x < 9 ? BAS[1] : BAS[0]);
+    for (let y = t0; y < 17; y++) { let t; const k = y - t0;
+      if (y <= 5) t = (y === 4 ? 6 : 5); else if (y < 11) t = y === 6 ? 4 : 3; else if (y === 11) t = 2; else t = y === 16 ? 0 : 1;
+      if (x < 9 && k === 0) t = 5; else if (x < 9 && k === 1 && t > 3) t = 3;
+      img.px(x, y, idx(BAS, t + e)); } }
+  // the far wall's inner face shows dark through the break; the water stands at the broken sill and leaks down the end to a dull puddle
+  for (let y = 2; y < 7; y++) img.px(2, y, BAS[1]); img.px(3, 7, WT[3]); img.px(4, 7, WT[3]);
+  for (let y = 10; y < 17; y++) img.px(1, y, y % 3 === 1 ? WT[3] : WT[2]); img.px(2, 11, WT[1]);
+  for (let i = 0; i < 9; i++) img.px(i, 21, i > 2 && i < 5 ? WT[3] : i < 1 || i > 6 ? WT[1] : WT[2]);
+  // a hairline crack through the front facet, chips, a frost spall off the east end of the rim
+  for (let y = 6; y < 12; y++) img.px(37 + (y > 8 ? 1 : 0), y, BAS[1]); img.px(38, 5, BAS[3]);
+  for (let x = 56; x < 59; x++) img.px(x, 4, BAS[4]); img.px(59, 4, BAS[5]);
+  chips(img, 14, 7, 44, 4, 4, -1, 12); chips(img, 12, 12, 46, 3, 3, -1, 13);
 });
 
 export const ITEMS = [
   item('sf_milestone', 'A warm-grey column milestone (35) under a cap moulding on its squared footing, III cut deep in it, a frost spall off the cap', milestone),
-  item('sf_guard_stones', 'A road kerb of basalt prisms laid on their side, a nosed guard stone (20) with an iron hub band, and a weathered boundary stone cut with a deep V', guardStones),
+  item('sf_guard_stones', 'A road kerb of basalt prisms laid on their side, a nosed guard stone (20) with an iron hub band, and a squat gable-headed boundary stone on a plinth cut with a deep V', guardStones),
   item('sf_basalt_stumps', 'Four broken six-sided basalt column stumps (33, 25, 21, 14 tall), faceted and cross-jointed, left where the road was cut', basaltStumps),
   item('sf_fallen_block', 'A pillowed cyclopean block tumbled out of a revetment, punch-dressed, its lewis hole showing, a wedge stone behind it', fallenBlock),
   item('sf_scree_heap', 'A heap of flat, angular basalt shards at the angle of repose with a broken prism end in it', screeHeap),
   item('sf_frost_boulder', 'A basalt boulder split in two by frost, the ice wedge still in the crack and rime along its tops', frostBoulder),
   item('sf_cairn', 'A way-cairn of stacked basalt slabs and grey stones (39) with a stick and a blood-red rag streaming from its top (52)', cairn),
-  item('sf_prism_trough', 'A basalt prism laid on two chock stones and hollowed into a horse trough (17), water level in it, a wet patch at one end', prismTrough),
+  item('sf_prism_trough', 'A six-sided basalt prism laid on two chock stones and hollowed into a horse trough (17): lit rim, mid front facet, dark lower facet; its west end broken open, dull water leaking to a puddle', prismTrough),
 ];

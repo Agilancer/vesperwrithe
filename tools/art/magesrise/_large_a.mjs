@@ -186,14 +186,14 @@ const chainedGrimoire = () => mk(80, 104, (img) => { const F = 102, cx = 30;
   for (let j = 0; j < 4; j++) { img.px(cx - 19, F - 38 + j, PL[j === 0 ? 6 : 4]); img.px(cx - 18, F - 38 + j, PL[j === 0 ? 6 : 5]); }
   img.poly([[cx - 9, F - 33], [cx - 12, F - 34], [cx + 12, F - 37], [cx + 9, F - 33]], PL[3]); hl(img, cx - 8, F - 34, 18, PL[2]);
   // the grimoire, lying on the slope from the ledge: back board, page block, front board (thickness 7), bosses at its corners
-  for (let x = cx - 17; x <= cx + 12; x++) { const y = Math.round(dY(x)) - 1, end = x === cx - 17 || x === cx + 12;
-    for (let j = 0; j < 7; j++) { let c; if (j === 6 || j === 5) c = LE[j === 6 ? 3 : 2]; else if (j === 0) c = LE[1]; else c = end ? LE[2] : j === 4 ? BN[1] : j === 1 ? RB[1] : RB[2]; if (end && (j === 6)) c = LE[2]; img.px(x, y - j, c); }
-    if (!end && x % 5 === 0) img.px(x, y - 3, RB[1]); }
-  for (const x of [cx - 17, cx + 10]) { const y = Math.round(dY(x)) - 1; rc(img, x, y - 7, 3, 2, GD[2]); img.px(x + 2, y - 7, GD[3]); img.px(x, y - 1, GD[1]); img.px(x + 1, y - 1, GD[1]); }
+  for (let x = cx - 17; x <= cx + 12; x++) { const y = Math.round(dY(x)) - 1, end = x === cx - 17 || x === cx + 12, inner = x > cx - 17 && x < cx + 12;
+    // the back board (on the desk), five leaves' edges of the page block (pale, in fine lines), the front board with its lit edge
+    img.px(x, y, LE[1]); for (let j = 1; j <= 5; j++) img.px(x, y - j, end ? LE[2] : j % 2 ? BN[1] : BN[0]); img.px(x, y - 6, LE[2]); img.px(x, y - 7, end ? LE[3] : LE[4]); }
+  for (const x of [cx - 17, cx + 10]) { const y = Math.round(dY(x)) - 1; rc(img, x, y - 8, 3, 2, GD[2]); img.px(x + 2, y - 8, GD[3]); img.px(x, y - 1, GD[1]); img.px(x + 1, y - 1, GD[1]); }
   // its own iron chain from a hasp on the back board, down to a ring on the stem
   { const hx = cx - 12, hy = Math.round(dY(hx)) - 1; img.px(hx, hy, IR[4]); chain(img, [[hx, hy + 1], [hx - 2, F - 28], [cx - 7, F - 20]], { p: 2.5 }); rc(img, cx - 8, F - 21, 2, 3, IR[4]); img.px(cx - 8, F - 19, IR[2]); }
   // the Duke's chain: two turns round the book, the ends locked together under the desk
-  for (const x of [cx - 8, cx + 3]) { const y = Math.round(dY(x)) - 1; for (let j = -1; j <= 8; j++) { img.px(x, y - j + 1, j % 3 === 0 ? OC[4] : OC[2]); img.px(x + 1, y - j + 1, j % 3 === 1 ? OC[3] : OC[1]); } }
+  for (const x of [cx - 8, cx + 3]) { const y = Math.round(dY(x)) - 1; for (let j = -1; j <= 9; j++) { img.px(x, y - j + 1, j % 3 === 0 ? OC[4] : OC[2]); img.px(x + 1, y - j + 1, j % 3 === 1 ? OC[3] : OC[1]); } }
   dukeChain(img, [[cx - 7, F - 33], [cx - 4, F - 29], [cx - 1, F - 27]]); dukeChain(img, [[cx + 4, F - 35], [cx + 2, F - 30], [cx, F - 27]]); padlock(img, cx - 3, F - 27, 1);
   // the lamp standard: a brass rod on its own turned foot, a stay to the stem, a swan neck and a hung ward-lamp (the flame at 78)
   const lx = cx + 26; rc(img, cx + 6, F - 24, 2, 3, BZ[3]); img.px(cx + 7, F - 24, BZ[5]); hl(img, cx + 8, F - 23, lx - cx - 8, BZ[3]); hl(img, cx + 8, F - 22, lx - cx - 8, BZ[1]);
@@ -215,7 +215,7 @@ const crystalPylon = () => mk(70, 164, (img) => { const F = 162, cx = 34;
   for (const [x, y] of [[cx - 15, F - 38], [cx + 13, F - 38], [cx - 15, F - 14], [cx + 13, F - 14]]) nail(img, x, y, { big: true });
   block(img, cx - 20, F - 44, 40, 4, PL, 4); block(img, cx - 18, F - 47, 36, 3, PL, 4); hl(img, cx - 19, F - 41, 38, PL[1]);
   // the pylon: one long violet prism with a pointed termination
-  const base = F - 47, L = 108; crystal(img, cx, base, 0, L, 17, { b: 2, tl: 17, seed: 2, ph: 30, taper: 0.8, stri: true });
+  const base = F - 47, L = 108; crystal(img, cx, base, 0.015, L, 17, { b: 2, tl: 19, seed: 2, ph: 30, taper: 0.82, stri: true, apex: 0.3 });
   // veils inside it: short level planes a step lighter on the front face
   // three brass ward-collars, nailed
   for (const [y, hw] of [[base - 14, 9], [base - 46, 8], [base - 78, 7]]) { for (let j = 0; j < 4; j++) for (let x = cx - hw; x < cx + hw; x++) { const u = (x - cx + hw + 0.5) / (2 * hw); img.px(x, y + j, GD[cl((j === 0 ? 3 : j === 3 ? 1 : 2) + (u > 0.72 ? 1 : u < 0.2 ? -1 : 0), 0, 4)]); } nail(img, cx - 1, y + 1); }

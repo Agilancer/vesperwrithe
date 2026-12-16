@@ -87,7 +87,7 @@ const greenBanner = () => mk(46, 58, (img) => {
 // that kicks the dye-waste clear of the wall; leaks at the sockets stain the glaze, lime has bearded the lip; under the shoe the wall is
 // stained a dull plum where the madder waste splashes back, and at the foot of the wall a dark wet patch with a lime tide-line (nothing
 // falls: no drops, nothing red near the walking line)
-const wasteSpout = () => mk(26, 74, (img) => {
+const wasteSpout = () => mk(26, 72, (img) => {
   const cx = 9, wd = 7;
   // the wall hole: a dressed stone surround pointed with lime, the dark of the hole showing round the pipe
   for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) { if (Math.abs(i) + Math.abs(j - 3) * 1.3 > 8) continue; const edge = Math.abs(i) + Math.abs(j - 3) * 1.3 > 6.4; img.px(cx + i, j, edge ? LM[j < 3 || i > 3 ? 2 : 1] : DP[0]); }
@@ -107,14 +107,14 @@ const wasteSpout = () => mk(26, 74, (img) => {
   return []; }, (img) => {
   // painted after the outline, so they lie ON the wall as stains, not as objects: the splash-back under the shoe, a dull plum fan, freshest
   // at the lip, its foot ragged in broad steps (no drip legs), stopping well clear of the floor (its lowest row is 13 px over it)
-  const cx = 9, sx = cx + 10, st = (x, y) => { const dx = x + 0.5 - sx - (y - 52) * 0.25, j = y - 52; if (j < 0 || j > 8) return false; const hw = 3 + j * 0.4; if (Math.abs(dx) > hw) return false;
-    const q = dx / hw; return j <= 2 + Math.round((1 - q * q) * 5 + H(Math.floor((x - sx + 8) / 2), 4, 9) * 1.6); };
-  for (let y = 52; y <= 60; y++) for (let x = sx - 6; x <= sx + 8; x++) { if (!st(x, y) || img.a(x, y)) continue; const e = !st(x - 1, y) || !st(x + 1, y) || !st(x, y + 1);
+  const cx = 9, sx = cx + 10, st = (x, y) => { const dx = x + 0.5 - sx - (y - 52) * 0.25, j = y - 52; if (j < 0 || j > 6) return false; const hw = 3 + j * 0.4; if (Math.abs(dx) > hw) return false;
+    const q = dx / hw; return j <= 2 + Math.round((1 - q * q) * 3.4 + H(Math.floor((x - sx + 8) / 2), 4, 9) * 1.2); };
+  for (let y = 52; y <= 58; y++) for (let x = sx - 6; x <= sx + 8; x++) { if (!st(x, y) || img.a(x, y)) continue; const e = !st(x - 1, y) || !st(x + 1, y) || !st(x, y + 1);
     img.px(x, y, CPP[e ? 0 : y < 55 && x > sx ? 2 : 1]); }
   // the wet patch at the wall's foot: dark earth, low and wide, its top ragged, a pale lime tide-line where it dried back
-  const wp = (x, y) => { if (y > 73 || x < 4 || x > 25) return false; const top = 69 - Math.round(Math.sin((x - 4) * Math.PI / 21) * 2.5 + (H(x >> 1, 6, 4) - 0.5) * 2); return y >= top; };
-  for (let y = 62; y <= 73; y++) for (let x = 4; x <= 25; x++) { if (!wp(x, y) || img.a(x, y)) continue; const tl = !wp(x, y - 1), ed = !wp(x - 1, y) || !wp(x + 1, y);
-    img.px(x, y, tl ? LM[0] : ed ? EA[2] : y > 71 ? EA[1] : H(x >> 2, y >> 1, 8) > 0.6 ? EA[2] : EA[1]); }
+  const wp = (x, y) => { if (y > 71 || x < 4 || x > 25) return false; const top = 67 - Math.round(Math.sin((x - 4) * Math.PI / 21) * 2.5 + (H(x >> 1, 6, 4) - 0.5) * 2); return y >= top; };
+  for (let y = 60; y <= 71; y++) for (let x = 4; x <= 25; x++) { if (!wp(x, y) || img.a(x, y)) continue; const tl = !wp(x, y - 1), ed = !wp(x - 1, y) || !wp(x + 1, y);
+    img.px(x, y, tl ? LM[0] : ed ? EA[2] : y > 69 ? EA[1] : H(x >> 2, y >> 1, 8) > 0.6 ? EA[2] : EA[1]); }
 });
 
 // ------------------------------------------------------------ sw_pit_tools

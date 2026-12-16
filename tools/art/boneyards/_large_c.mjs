@@ -3,14 +3,16 @@ import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, ba, shade, post, beam, 
   earthHeap, sod, turf, watchLantern, handBell, wheel, drape, H, cl, idx, DP, ST, EA, GR, LF, BK, WD, I, LM, BN, DT, RU, GB, RB, AS, HL, FS, LS, CRM, BZ, CP, FL } from './_large_kit.mjs';
 
 // a coffin lying side-on: elm sides with a raised lid moulding over them (the lid narrower than the sides, stepped back), a border of
-// close-set upholstery studs, three iron grips on drop hinges, a lead plate; (x, y) top left of the lid, w x h
+// close-set upholstery studs, iron grips on drop hinges at head and foot, a base moulding run out past the sides (no plate on the side: it
+// rides on the lid, out of sight); (x, y) top left of the lid, w x h
 function coffin(img, x, y, w, h) { const lid = 5;
   for (let j = 0; j < lid; j++) { const ins = j < 2 ? 3 : j < 4 ? 1 : 0; for (let i = ins; i < w - ins; i++) img.px(x + i, y + j, WD[j === 0 ? 4 : j === 1 ? 3 : j === 2 ? 3 : j === 3 ? 2 : 1]); img.px(x + w - ins - 1, y + j, WD[j < 2 ? 4 : 3]); }
   for (let j = lid; j < h; j++) for (let i = 0; i < w; i++) { let t = 2; if (j === h - 1) t = 1; else if (i === w - 1) t = 3; else if (i === 0) t = 1; if (j > lid && j < h - 1 && H((x + i) >> 3, j >> 1, 4) > 0.84) t -= 1; img.px(x + i, y + j, WD[t]); }
   hl(img, x, h + y - 2, w, WD[1]);
   for (let i = 3; i < w - 2; i += 3) { img.px(x + i, y + lid + 1, I[4]); img.px(x + i, y + h - 3, I[3]); } for (let j = lid + 4; j < h - 4; j += 3) { img.px(x + 2, y + j, I[3]); img.px(x + w - 3, y + j, I[4]); }
-  for (const gx of [x + 9, x + Math.floor(w / 2) - 3, x + w - 16]) { rc(img, gx + 1, y + lid + 4, 2, 2, I[2]); rc(img, gx + 5, y + lid + 4, 2, 2, I[3]); hl(img, gx, y + lid + 7, 8, I[3]); hl(img, gx, y + lid + 8, 8, I[1]); img.px(gx, y + lid + 6, I[3]); img.px(gx + 7, y + lid + 6, I[4]); }
-  const px0 = x + Math.floor(w / 2) - 7; rc(img, px0, y + lid + 3, 14, 7, ST[3]); hl(img, px0, y + lid + 3, 14, ST[4]); vl(img, px0 + 13, y + lid + 4, 6, ST[4]); hl(img, px0, y + lid + 9, 14, ST[2]); letters(img, px0 + 2, y + lid + 5, 10, [9, 6], ST, 3, { lh: 2, seed: 3 }); }
+  for (const gx of [x + 10, x + w - 18]) { rc(img, gx + 1, y + lid + 4, 2, 2, I[2]); rc(img, gx + 5, y + lid + 4, 2, 2, I[3]); hl(img, gx, y + lid + 7, 8, I[3]); hl(img, gx, y + lid + 8, 8, I[1]); img.px(gx, y + lid + 6, I[3]); img.px(gx + 7, y + lid + 6, I[4]); }
+  // the base moulding: a plinth run out a pixel past the sides at head and foot
+  hl(img, x - 1, y + h - 2, w + 2, WD[2]); hl(img, x - 1, y + h - 1, w + 2, WD[1]); img.px(x + w, y + h - 2, WD[3]); }
 
 // ---------------------------------------------------------------- the coffin hoist
 const hoist = () => mk(172, 136, (img) => {
@@ -39,8 +41,9 @@ const hoist = () => mk(172, 136, (img) => {
   // the windlass lashed to the left leg: a ratchet wheel on the drum's end, a pawl dropped in its teeth, a crank with a turned handle
   const wx = 50, wy = 100;
   for (let j = -2; j < 3; j++) hl(img, wx - 6, wy + j + 8, 6, RB[j % 2 ? 2 : 3]);
-  for (let y = wy - 8; y <= wy + 8; y++) for (let x = wx - 8; x <= wx + 8; x++) { const d = Math.hypot(x + 0.5 - wx, y + 0.5 - wy), a = Math.atan2(y + 0.5 - wy, x + 0.5 - wx), tooth = ((a + Math.PI) / (Math.PI * 2) * 14) % 1 < 0.45, l = (x - wx) * 0.6 - (y - wy) * 0.8;
-    if (d <= 6 || (d <= 8 && tooth)) img.px(x, y, d > 5 ? I[l > 2 ? 4 : l > -2 ? 3 : 2] : d > 3.2 ? RB[l > 0 ? 3 : 2] : I[l > 0 ? 3 : 1]); }
+  // the drum's end flange: a plain iron-bound wooden disc (its outline whole), the ratchet small on its face, teeth inside the flange
+  for (let y = wy - 8; y <= wy + 8; y++) for (let x = wx - 8; x <= wx + 8; x++) { const d = Math.hypot(x + 0.5 - wx, y + 0.5 - wy), a = Math.atan2(y + 0.5 - wy, x + 0.5 - wx), tooth = ((a + Math.PI) / (Math.PI * 2) * 10) % 1 < 0.5, l = (x - wx) * 0.6 - (y - wy) * 0.8;
+    if (d > 7.6) continue; img.px(x, y, d > 6.6 ? I[l > 2 ? 4 : l > -2 ? 3 : 2] : d > 4.8 ? WD[l > 2 ? 4 : l > -2 ? 3 : 2] : d > 3.6 ? (tooth ? I[l > 0 ? 4 : 3] : WD[1]) : I[l > 0 ? 3 : 2]); }
   rc(img, wx - 1, wy - 1, 2, 2, I[4]);
   for (let k = 0; k < 9; k++) { img.px(wx + 9 - k, wy - 12 + Math.round(k * 0.4), I[3]); img.px(wx + 9 - k, wy - 11 + Math.round(k * 0.4), I[1]); } rc(img, wx + 8, wy - 14, 3, 3, I[2]); img.px(wx + 1, wy - 8, I[4]);
   for (let k = 0; k < 13; k++) { img.px(wx + k, wy + k, I[3]); img.px(wx + k + 1, wy + k, I[2]); } pole(img, wx + 13, wy + 12, wx + 13, wy + 20, WD, 3, 3);

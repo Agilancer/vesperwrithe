@@ -69,7 +69,7 @@ const hidesPegs = () => { const W = 70, Hh = 52, PEGS = [5, 24, 32, 45, 51, 66];
 // the dyer's pattern board: two wet oak boards hung on a nail by a thong; cloth swatches pinned in four columns (madder, woad, weld, and woad
 // over weld for green), the rows chalked I, II, III for one, two and three dips, each strength deeper; the wettest bleed down the board
 const SW = { // [dark, mid, light] per dye, per dip count
-  madder: [[HL[3], HL[4], HL[5]], [CP[1], CP[2], HL[4]], [CP[0], CP[1], CP[2]]],
+  madder: [[HL[4], HL[5], HL[6]], [CPP[2], CPP[3], HL[5]], [CPP[1], CPP[2], CPP[3]]],         // dull plum madder (carpetPool), never blood-red
   woad: [[PL[3], PL[4], PL[5]], [GL[1], GL[2], PL[4]], [GL[0], GL[1], GL[2]]],
   weld: [[RB[3], GB[2], GB[3]], [RB[2], RB[3], GB[2]], [GD[0], GD[1], RB[3]]],
   green: [[GR[2], GR[3], GR[4]], [GR[1], GR[2], GR[3]], [LF[2], GR[1], GR[2]]] };
@@ -90,7 +90,7 @@ const dyeSwatches = () => mk(38, 48, (img) => {
       if (dog && j >= len - 3 && i >= 4 && (i - 4) + (len - 1 - j) < 3) col = (i - 4) + (len - 1 - j) === 2 ? d : l; img.px(sx + i, sy + j, col); }
     img.px(sx + 2, sy, I[3]); img.px(sx + 3, sy, I[5]); }
     // three-dip swatches still wet: their dye runs down the board
-    const R = { madder: CP, woad: GL, weld: GD, green: GR }[dye], rx = x0 + 9 + c * 7, ry = y0 + 5 + 20 + 9; for (let j = 0; j < 3 + c % 2 * 2; j++) over(img, rx, ry + j, idx(R, j < 2 ? 1 : 0)); });
+    const R = { madder: CPP, woad: GL, weld: GD, green: GR }[dye], o = dye === 'madder' ? 1 : 0, rx = x0 + 9 + c * 7, ry = y0 + 5 + 20 + 9; for (let j = 0; j < 3 + c % 2 * 2; j++) over(img, rx, ry + j, idx(R, (j < 2 ? 1 : 0) + o)); });
   // chalked dip counts down the margin
   [[1], [1, 3], [0, 2, 4]].forEach((xs, r) => { for (const dx of xs) for (let j = 0; j < 4; j++) img.px(x0 + 1 + dx, y0 + 8 + r * 10 + j, j === 0 ? BN[3] : BN[2]); });
   return []; });

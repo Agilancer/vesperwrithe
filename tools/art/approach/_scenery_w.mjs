@@ -11,11 +11,11 @@
 //                                                             a thimble, the rope cast off and flaked down on the road under it
 //  sw_gate_notice    Notice board of the Gate      48x58 [40] a black board under a frosted pent hood: the red horns, a sealed edict (the castle's bell
 //                                                             in the wax), a torn bill, the toll tariff painted in pale signs
-//  sw_signal_horn    Signal horn on a hook         46x36 [54] a great banded ox horn with bronze mounts and a red cord tassel, slung by its baldric
+//  sw_signal_horn    Signal horn on a hook         46x36 [54] a great banded ox horn with bronze mounts and a leather cord tassel, slung by its baldric
 //                                                             from a forged wall hook: the guard post's alarm
-//  sw_drag_shoe      Drag shoe on a staple         56x46 [34] a carter's iron skid shoe on two wall pegs, its chain looped under it from a staple and
-//                                                             hooked back: chained under a wheel for the descent of the switchback
-//  sw_road_marker    Carved road marker            32x42 [30] an arch-headed stone tablet set in the rock: the horns, VII turns to the Gate and an
+//  sw_saddle_rack    Saddle on a wall rack         40x40 [26] the guard post's spare saddle for the gallopers: tall cantle and pommel, astride an
+//                                                             iron rack bar in two brackets, a red fringed saddlecloth, the stirrup hanging
+//  sw_road_marker    Carved road marker            32x42 [30] a gable-headed stone waymark set in the rock: the horns, VII turns to the Gate and an
 //                                                             upward chevron cut in, red paint flaking from the letters, a crack, lichen
 //  sw_thorn_curtain  Thorn root curtain            66x66 [22] a black thorn bent by the wind out of a crack, its roots spilling down the rock face in
 //                                                             a wiry curtain with hair-root tips

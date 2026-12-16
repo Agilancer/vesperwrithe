@@ -1,7 +1,7 @@
 // Tanners' Steps surfaces, part C: floors, the ground in section (roster in _surfaces_a.mjs). Row 0 is the walking line, lit; the
 // engine shows rows 0..31 at the usual depth, so the walked course and what it is bedded on sit there; the rest is the body.
 //  tn_step_flags | tn_tanbark_mulch | tn_pit_flags | tn_trodden_clay | tn_duckboards | tn_dye_setts | tn_salt_flags
-import { settleX, topArris, P, G, idx, hash, lift, soak, mkI, rect, fit, field, rubbleMap, paintCells, cellMap, cid, cset, pit, oldStain, bloom, stud, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, DT, RB, CP, GL, PO, WA, HL, MADDER_O, WOAD_O, WELD_O, LIQUOR, LIQUOR_O, MADDER, WOAD } from './_surfaces_kit.mjs';
+import { settleX, topArris, P, G, idx, hash, lift, soak, mkI, rect, fit, field, rubbleMap, paintCells, cellMap, cid, cset, pit, oldStain, bloom, stud, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, DT, RB, CP, GL, PO, WA, HL, MADDER_O, WOAD_O, WELD_O, LIQUOR, LIQUOR_O, MADDER, WOAD, CPP } from './_surfaces_kit.mjs';
 
 // a course of big stones laid across the torus at rows y..y+h-1: widths from pat, each stone a cell; o.round rounds the top corners
 // (a worn nosing) by that many px, o.dish dips the top over the middle (the hollow feet wear). Returns the stones' boxes.
@@ -32,105 +32,99 @@ export const ITEMS = [
     for (const s of [...c2, ...c3]) { const x = s.x + s.w - 1; for (let j = 1; j < s.h - 3; j++) lift(im, x, s.y + j, 0.6); for (let i = -3; i < 0; i++) lift(im, x + i, s.y + s.h - 2, -0.5); }
     return topArris(settleX(im));
   } },
-  // 12. spent tanbark thrown down as a walk: a loose crust of chips and curls (lit on top), pressed beds of old bark under it, darker
-  //     and finer with depth, fibre lying in short flat strands
-  { k: 'tn_tanbark_mulch', title: 'Spent tanbark: a loose lit crust of chips over pressed beds', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, WD, 1);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const bed = Math.floor((y + Math.round(Math.sin(x * 0.2 + y * 0.05) * 1.5)) / 6); P(im, x, y, idx(y < 8 ? WD : EA, y < 8 ? 1.6 : [3.2, 2.6, 3.6, 2.8][bed % 4] - (y > 40 ? 0.6 : 0))); }
-    // fibre: short flat strands two or three px long, lighter, along the beds
-    for (let n = 0; n < 110; n++) { const x = Math.floor(hash(n, 1, 7) * S), y = 6 + Math.floor(hash(n, 2, 7) * (S - 6)), w = 2 + Math.floor(hash(n, 3, 7) * 3), deep = y > 36;
-      for (let i = 0; i < w; i++) P(im, x + i, y, idx(deep ? EA : WD, deep ? 4.4 : 2.4 + (i === w - 1 ? 0.5 : 0))); }
-    // the crust: chips 3..7 wide, 2..3 high, lit on their upper right, lying over each other along the top
-    for (let n = 0; n < 46; n++) { const x = Math.floor(hash(n, 4, 7) * S), y = n < 26 ? 0 : 1 + Math.floor(hash(n, 5, 7) * 7), w = 3 + Math.floor(hash(n, 6, 7) * 5), h = 2 + (hash(n, 7, 7) < 0.4 ? 1 : 0), R = hash(n, 8, 7) < 0.25 ? RB : WD, b = R === RB ? 2.2 : 2.8 + (hash(n, 9, 7) < 0.3 ? 0.6 : 0);
-      for (let j = 0; j < h; j++) for (let i = (j === h - 1 ? 1 : 0); i < w - (j === 0 && w > 4 ? 1 : 0); i++) P(im, x + i, y + j, idx(R, b + (j === 0 ? 1 : j === h - 1 ? -0.8 : 0) + (i === w - 1 ? 0.5 : 0))); }
-    for (let x = 0; x < S; x++) if (G(im, x, 0) === idx(WD, 1.6)) P(im, x, 0, idx(WD, 3.2));                               // the walked line is all crust
+  // 12. spent tanbark thrown down as a walk: packed chips, every one a 2..4 px cluster lying flat (lit on its top, a dark gap under it),
+  //     tan inner bark, grey outer bark and old black bark mixed; the crust at the top looser and lit, the pack closer and darker below
+  { k: 'tn_tanbark_mulch', title: 'Spent tanbark: packed chips, loose and lit at the crust', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, EA, 0.6);
+    for (let x = 0; x < S; x++) for (let j = 0; j < 2; j++) P(im, x, j, idx(WD, 2.6 - j * 0.6));
+    const chips = []; for (let n = 0; n < 2600; n++) chips.push([Math.floor(hash(n, 1, 61) * S), Math.floor(hash(n, 2, 61) * S), n]);
+    chips.sort((p, q) => q[1] - p[1]);
+    for (const [x, y, n] of chips) { const q = hash(n, 3, 61), w = 2 + Math.floor(hash(n, 4, 61) * 3), h = hash(n, 5, 61) < 0.35 ? 2 : 1, deep = Math.min(1, y / 96);
+      const [R, b] = q < 0.42 ? [WD, 2.6] : q < 0.72 ? [BK, 3] : q < 0.9 ? [EA, 3] : [LM, 0.6];
+      for (let i = 0; i < w; i++) { for (let j = 0; j < h; j++) P(im, x + i, y + j, idx(R, b - deep * 0.9 + (j === 0 ? 0.7 : -0.3) + (i === w - 1 ? 0.3 : 0) + (y < 3 ? 0.5 : 0))); P(im, x + i, y + h, idx(EA, 0.4)); } }
+    for (let x = 0; x < S; x++) lift(im, x, 0, 0.6);
     return topArris(settleX(im));
   } },
-  // 13. the flags round a pit: big cold flags crusted with lime along their walked tops and in their joints; a drain notch cut
-  //     through one flag's face (a dark slot, lime and liquor run out of it); lime efflorescence blooming in the bed under
-  { k: 'tn_pit_flags', title: 'Lime-crusted pit-side flags with a drain notch', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, EA, 1), M = cellMap(S);
-    const top = course(M, S, 0, 15, (n, q) => 36 + Math.floor(q * 26), 21, { round: 1 });
-    const { M: R } = rubbleMap(S, { hs: [10, 12, 9, 11, 10, 12, 10, 11, 10, 8], y0: 15, seed: 22, w: (n, q) => 9 + Math.floor(q * 14), drop: 0.35 });
-    for (let y = 15; y < S; y++) for (let x = 0; x < S; x++) { const k = cid(R, x, y); if (k >= 0) cset(M, x, y, 100 + k); }
-    paintCells(im, M, (k) => k < 100 ? { R: ST, t: [3, 3.3, 2.7][k % 3] } : { R: hash(k, 1, 4) < 0.5 ? ST : LS, t: [1.6, 2, 1.8][k % 3] }, { J: [EA, 0.8], hi: 1.2, hi2: 0.4, lo: 1, e: 0.6 });
-    // the lime crust: pale clusters along the walked top (row 1..2) and down every joint of the top course
-    for (let x = 0; x < S; x++) { if (hash(x >> 1, 1, 23) < 0.55) { P(im, x, 1, idx(BN, 2)); if (hash(x >> 1, 2, 23) < 0.5) P(im, x, 2, idx(BN, 1.4)); } }
-    for (const s of top) { const jx = s.x + s.w; for (let j = 1; j < 14; j++) if (hash(j >> 1, s.k, 24) < 0.7) { P(im, jx, j, idx(BN, 1.4 - (j > 9 ? 0.6 : 0))); if (j < 6) P(im, jx - 1, j, idx(BN, 1)); } }
-    // the drain notch: a slot 6 wide through the face of one flag, its lip lit, lime and liquor run out down the face and the bed
-    const nx = top[1].x + 14; rect(im, nx, 2, 6, 3, (i, j) => idx(EA, j === 0 ? 0.4 : i === 5 ? 1.6 : 1)); for (let i = 0; i < 6; i++) P(im, nx + i, 5, idx(ST, 3.6));
-    // what ran out of it: a liquor stain down the flag's face, wider at the lip, and a lime crust along its west edge, both unbroken
-    for (let j = 6; j < 26; j++) { const w = j < 10 ? 4 : j < 18 ? 3 : 2, xo = nx + 1 + (j > 17 ? 1 : 0); for (let i = 0; i < w; i++) soak(im, xo + i, j, LIQUOR_O, i === 1 ? -1 : 0); if (j < 15) P(im, xo - 1, j, idx(BN, j < 9 ? 1.6 : 1.2)); }
-    // efflorescence in the bed: white crust along joints, in clusters
-    for (let n = 0; n < 30; n++) { const x = Math.floor(hash(n, 1, 25) * S), y = 16 + Math.floor(hash(n, 2, 25) * 100); if (cid(M, x, y) >= 0 || cid(M, x + 1, y) >= 0) continue; P(im, x, y, idx(BN, 1.2)); P(im, x + 1, y, idx(BN, 0.8)); if (cid(M, x, y + 1) < 0) P(im, x, y + 1, idx(BN, 0.6)); }
+  // 13. the flags round a pit: a course of long kerb flags (lime crusted in clusters along their tops and packed in their joints), one
+  //     with a drain notch cut 6 wide through its top, a lime lip round the cut and the liquor's stain run down the face under it;
+  //     under the kerb the pit's lining of tall upright slabs
+  { k: 'tn_pit_flags', title: 'Pit kerb flags, lime crusted, a drain notch with a lime lip', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, EA, 0.6), M = cellMap(S);
+    const top = course(M, S, 0, 17, (n, q) => 40 + Math.floor(q * 18), 31, { round: 1, gap: 1 });
+    for (const [y0, h, sd] of [[17, 37, 32], [54, 37, 33], [91, 37, 34]]) course(M, S, y0, h, (n, q) => 18 + Math.floor(q * 12), sd, { round: 0 }, 100 * (sd - 31));
+    paintCells(im, M, (k) => k < 100 ? { R: ST, t: [3.4, 3.1, 3.6][k % 3] } : { R: ST, t: [2.1, 2.4, 1.9, 2.2][k % 4] - (k >= 300 ? 0.3 : 0) }, { J: [EA, 0.6], hi: 1.3, hi2: 0.4, lo: 1, e: 0.6 });
+    // the lining's tooled margins: a band two in from each slab's edge, east lit, west dark
+    // lime: crusts 2..4 wide on the kerb's top rows, in clusters with gaps; packed into the kerb's joints
+    let x = 0; while (x < S) { const w = 2 + Math.floor(hash(x, 1, 35) * 3), gap = 1 + Math.floor(hash(x, 2, 35) * 4); if (hash(x, 3, 35) < 0.6) for (let i = 0; i < w; i++) { P(im, x + i, 1, idx(LM, i === w - 1 ? 3 : 2.4)); if (i > 0 && w > 2) P(im, x + i, 2, idx(LM, 1.6)); } x += w + gap; }
+    for (const s of top) { const jx = s.x + s.w; for (let j = 1; j < 15; j++) if (hash(j >> 1, s.k, 36) < 0.7) P(im, jx, j, idx(LM, 1.8 + (j < 4 ? 0.6 : 0))); }
+    // the drain notch: 6 wide, 6 deep; its west face lit (it faces the light), its east face and back in shadow, its floor lit
+    const nx = top[1].x + 18;
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) P(im, nx + i, j, i === 0 ? idx(ST, 4.2) : i === 1 ? idx(ST, 2.4) : idx(EA, j < 2 ? 0 : 0.6));
+    for (let i = 0; i < 6; i++) P(im, nx + i, 6, idx(ST, 4 - (i > 3 ? 0.6 : 0)));
+    for (const [i, j, t] of [[-3, 0, 2.6], [-2, 0, 3], [-1, 0, 3], [-2, 1, 2], [-1, 1, 2.4], [6, 0, 3], [7, 0, 3], [8, 0, 2.6], [6, 1, 2.4], [7, 1, 2], [1, 7, 2.4], [2, 7, 2.6], [3, 7, 2.6], [4, 7, 2.2]]) P(im, nx + i, j, idx(LM, t));
+    for (let j = 8; j < 17; j++) { const w = j < 11 ? 4 : 3; for (let i = 0; i < w; i++) soak(im, nx + 1 + i + (j > 12 ? 1 : 0), j, LIQUOR_O, i === 1 ? -1 : 0); P(im, nx + (j > 12 ? 1 : 0), j, idx(LM, j < 12 ? 1.6 : 1.2)); }
     return topArris(settleX(im));
   } },
-  // 14. the yard's trodden clay: a hard crust beaten by boots (dips where heels came down), clay beds under it, bark flecks and clotted
-  //     hair from the beam-house trodden in, and a lens of old lime
-  { k: 'tn_trodden_clay', title: 'Trodden clay with bark and hair', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, DT, 2);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const b = Math.floor((y + Math.round(Math.sin(x * 0.15 + y * 0.03) * 2)) / 7); P(im, x, y, idx(DT, y === 0 ? 4 : y === 1 ? 3.4 : y < 4 ? 2.8 : [2.2, 1.7, 2.5, 1.9, 2.3][b % 5] - (y > 44 ? 0.5 : 0))); }
-    // heel dips: the crust pressed down in 5..7 px stretches (the lit line drops one row there)
-    for (const x0 of [6, 27, 45]) { for (let i = 0; i < 6; i++) { P(im, x0 + i, 0, idx(DT, 3.4)); P(im, x0 + i, 1, idx(DT, 3)); P(im, x0 + i, 2, idx(DT, i === 0 || i === 5 ? 2.8 : 2)); } }
-    // bark flecks lying flat, hair in curled clots, a lime lens
-    for (let n = 0; n < 22; n++) { const x = Math.floor(hash(n, 1, 8) * S), y = 4 + Math.floor(hash(n, 2, 8) * 56), w = 2 + Math.floor(hash(n, 3, 8) * 3); for (let i = 0; i < w; i++) P(im, x + i, y, idx(WD, 2.8 + (i === w - 1 ? 0.6 : 0))); }
-    for (let n = 0; n < 9; n++) { const x = Math.floor(hash(n, 4, 8) * S), y = 5 + Math.floor(hash(n, 5, 8) * 50), R = hash(n, 6, 8) < 0.5 ? FC : GM; for (const [i, j, t] of [[0, 1, 1.4], [1, 0, 2.2], [2, 0, 1.8], [3, 1, 1.4], [2, 2, 1.2], [1, 2, 1.6]]) P(im, x + i, y + j, idx(R, t)); }
-    for (let x = 0; x < 12; x++) { const h = x < 2 || x > 9 ? 1 : x < 4 || x > 7 ? 2 : 3, yy = 31 - Math.floor(h / 2); for (let j = 0; j < h; j++) P(im, 26 + x, yy + j, j === 0 ? idx(BN, 0.9) : idx(LM, 0.6 + (x > 6 ? 0.4 : 0))); }
+  // 14. the yard's trodden clay: a hard crust with the dints of boots in it (a shadowed hollow, its far rim lit), the clay under it
+  //     in uneven beds; bark chips and clots of hair trodden into it in clusters, a few pebbles
+  { k: 'tn_trodden_clay', title: 'Trodden clay: boot dints, bark and hair trodden in', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, DT, 2), f = field(71, S, 5, 3), g = field(72, S, 4, 5);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = f(x, y), u = g(x, y); let t = 2 + (v > 0.3 ? 0.5 : v < -0.3 ? -0.5 : 0) + (u > 0.45 ? -0.4 : 0) - Math.min(0.6, y / 160); if (y < 4) t = [3.4, 3, 2.6, 2.3][y]; P(im, x, y, idx(DT, t)); }
+    // boot dints: a hollow in the crust, shadowed, its east rim catching the light; a heel's smaller, deeper dint beside some
+    for (const [x0, w, d] of [[8, 11, 3], [21, 6, 4], [52, 12, 3], [87, 10, 3], [99, 6, 4], [116, 9, 2]]) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, dd = Math.max(1, Math.round(Math.sin(u * Math.PI) * d));
+      for (let j = 0; j < dd; j++) P(im, x0 + i, j, idx(DT, 1.2 + j * 0.3 + (u > 0.8 ? 1.2 : 0))); P(im, x0 + i, dd, idx(DT, u > 0.5 ? 3.4 : 2.8)); }
+    // clusters trodden in: bark chips (2..4 x 1..2), hair clots (a curl of 5..6 px), pebbles (2 x 2)
+    for (let n = 0; n < 70; n++) { const x = Math.floor(hash(n, 1, 73) * S), y = 5 + Math.floor(hash(n, 2, 73) * (S - 8)), q = hash(n, 3, 73);
+      if (q < 0.5) { const w = 2 + Math.floor(hash(n, 4, 73) * 3), R = hash(n, 5, 73) < 0.6 ? WD : BK, b = R === WD ? 2.6 : 3; for (let i = 0; i < w; i++) { P(im, x + i, y, idx(R, b + 0.6)); if (hash(n, 6, 73) < 0.5) P(im, x + i, y + 1, idx(R, b - 0.6)); } }
+      else if (q < 0.8) { const R = hash(n, 4, 73) < 0.5 ? FC : GM; for (const [i, j, t] of [[0, 1, 1.2], [1, 0, 2.2], [2, 0, 2], [3, 1, 1.6], [2, 2, 1.2], [1, 2, 1.4]]) P(im, x + i, y + j, idx(R, t)); }
+      else { P(im, x, y, idx(ST, 3)); P(im, x + 1, y, idx(ST, 3.8)); P(im, x, y + 1, idx(ST, 1.8)); P(im, x + 1, y + 1, idx(ST, 2.4)); } }
     return topArris(settleX(im));
   } },
-  // 15. duckboards over the mud gutter: slats laid along the walk (the edge of one long slat is the walking line), nailed to cross
-  //     battens (their end grain seen in a row) that sit on the mud; under them the gutter: a LEVEL skin of tan liquor, mud beds below
-  { k: 'tn_duckboards', title: 'Duckboards on cross battens over a mud gutter', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, DT, 1.6);
-    // the slat: rows 0..4, butt joints every 40ish, a nail head over each batten
-    const joints = [18, 61, 100];
-    for (let x = 0; x < S; x++) for (let j = 0; j < 5; j++) { const jt = joints.includes(x); P(im, x, j, jt && j > 0 ? idx(EA, 1) : idx(WD, [4.2, 3.4, 3, 2.6, 1.6][j] + (hash(Math.floor(x / 7), j, 9) < 0.15 && j > 0 && j < 4 ? -0.6 : 0))); }
-    // the space under the slat (rows 5..10) dark, the battens' end grain 7 wide every 16, standing on the mud
-    for (let x = 0; x < S; x++) for (let j = 5; j < 11; j++) P(im, x, j, idx(EA, j === 5 ? 0 : 0.6));
-    for (let b = 0; b < S / 16; b++) { const x0 = b * 16 + 5; rect(im, x0, 5, 7, 6, (i, j) => idx(WD, (j === 0 ? 1.6 : 2.6) + (i === 6 ? 0.6 : i === 0 ? -0.6 : 0) + ((i === 3 && j === 3) || (i === 2 && j === 2) ? -0.8 : 0) - (j === 5 ? 0.8 : 0)));
-      stud(im, x0 + 2, 1, IR, 2.6); }
-    // the liquor skin: level, a lit line, two dark rows, then the mud: soft beds of dirt, darker with depth, a lens of bark
-    for (let x = 0; x < S; x++) { P(im, x, 11, idx(WD, 3)); P(im, x, 12, idx(WD, 1.6)); P(im, x, 13, idx(EA, 1.4)); }
-    for (let b = 0; b < S / 16; b++) { const x0 = b * 16 + 5; for (let i = 0; i < 7; i++) P(im, x0 + i, 11, idx(WD, 1.4)); }   // the battens stand in it
-    for (let y = 14; y < S; y++) for (let x = 0; x < S; x++) { const bd = Math.floor((y + Math.round(Math.sin(x * 0.07 + y * 0.1) * 2)) / 9); P(im, x, y, idx(DT, [1.6, 2, 1.4, 1.8][bd % 4] - (y > 70 ? 0.5 : 0) + (y === 14 ? 0.4 : 0))); }
-    for (let n = 0; n < 26; n++) { const x = Math.floor(hash(n, 1, 9) * S), y = 18 + Math.floor(hash(n, 2, 9) * 100), w = 2 + Math.floor(hash(n, 3, 9) * 4); for (let i = 0; i < w; i++) P(im, x + i, y, idx(WD, 2.2 + (i === w - 1 ? 0.4 : 0))); }
-    // a sunken old batten in the mud, half rotted
-    rect(im, 70, 40, 8, 6, (i, j) => idx(WD, 1.4 + (j === 0 ? 0.6 : 0) + (i === 7 ? 0.4 : 0) - (i === 0 ? 0.4 : 0)));
+  // 15. duckboards over the gutter, in section: the slats' sawn ends in a row (each lit on top and east), nailed down to a bearer that
+  //     runs along the walk; the bearer rests on the gutter's stone side; under the slats the dark channel, and ten px down the mud,
+  //     lying level, a wet sheen on it, darker as it goes down
+  { k: 'tn_duckboards', title: 'Duckboard slat ends on a bearer over a dark channel, mud below', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, EA, 0.4), SW = 20, mudY = 14;
+    for (let x = 0; x < S; x++) { const i = x % 8, q = hash(x >> 3, 1, 81); for (let j = 0; j < 4; j++) P(im, x, j, i === 7 ? (j === 0 ? idx(WD, 1.6) : EA[0]) : idx(WD, [3.6, 2.8, 2.4, 1.6][j] + (q < 0.3 ? -0.4 : q > 0.75 ? 0.3 : 0) + (i === 6 && j > 0 ? 0.6 : i === 0 && j > 0 ? -0.5 : 0))); }
+    for (let x = 0; x < S; x++) for (let j = 0; j < 5; j++) P(im, x, 4 + j, idx(WD, [2.8, 2.2, 2.2, 2, 1.1][j] + (j > 0 && j < 4 && hash(x >> 2, j, 82) < 0.15 ? -0.5 : 0)));
+    for (let x = 2; x < S; x += 16) { P(im, x, 5, IR[2]); P(im, x + 1, 5, IR[3]); P(im, x, 6, IR[1]); P(im, x + 1, 6, IR[2]); }
+    // the channel: dark, the mud lying level in it, a wet sheen in short runs on its top, beds darker as they go down
+    for (let y = mudY; y < S; y++) for (let x = SW; x < S; x++) { const d = y - mudY, q = hash(x >> 3, d >> 3, 83); P(im, x, y, idx(DT, d === 0 ? 2.8 : d === 1 ? 2.2 : 1.7 - Math.min(0.8, d / 90) + (q < 0.25 ? -0.3 : 0))); }
+    for (let n = 0; n < 9; n++) { const x = SW + 3 + Math.floor(hash(n, 1, 84) * (S - SW - 10)), w = 3 + Math.floor(hash(n, 2, 84) * 5); for (let i = 0; i < w; i++) P(im, x + i, mudY, idx(ST, 4 + (i === 1 ? 0.6 : 0))); }
+    for (let n = 0; n < 30; n++) { const x = SW + Math.floor(hash(n, 3, 84) * (S - SW - 4)), y = mudY + 4 + Math.floor(hash(n, 4, 84) * (S - mudY - 6)), w = 2 + Math.floor(hash(n, 5, 84) * 3), R = hash(n, 6, 84) < 0.5 ? BK : ST; for (let i = 0; i < w; i++) { P(im, x + i, y, idx(R, 2.6)); P(im, x + i, y + 1, idx(R, 1.6)); } }
+    // the gutter's stone side, coursed, lit on top and east, carrying the bearer
+    for (let y = 9; y < S; y++) { const c = Math.floor((y - 9) / 9), j = (y - 9) % 9, off = c % 2 ? 9 : 0; for (let x = 0; x < SW; x++) { const xi = (x + off) % SW, joint = j === 8 || xi === 0 || (c % 2 && xi === 10); P(im, x, y, joint ? idx(EA, 0.6) : idx(LS, 2.8 + (j === 0 ? 0.9 : 0) + (x === SW - 1 ? 0.6 : 0) - (j === 7 ? 0.6 : 0) - Math.min(0.8, y / 140) + (hash(c, (x + off) >> 3, 85) < 0.3 ? -0.3 : 0))); } }
     return topArris(settleX(im));
   } },
-  // 16. the dye yard: squared setts in a single course on a sand bed, the joints between them packed with grit stained by every
-  //     dye that was ever spilled (dull: madder, woad, weld); the stain has soaked down into the sand under each joint
-  { k: 'tn_dye_setts', title: 'Dye-yard setts, their joints stained dull, the stain soaked into the bed', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, DT, 2.4), M = cellMap(S);
-    const setts = course(M, S, 0, 10, (n, q) => 11 + Math.floor(q * 6), 31, { round: 1, gap: 2 });
-    paintCells(im, M, (k) => ({ R: hash(k, 1, 32) < 0.35 ? ST : LS, t: hash(k, 1, 32) < 0.35 ? [2.8, 3.1, 2.5][k % 3] : [2.8, 3.2, 2.6][k % 3] }), { J: [DT, 1.6], hi: 1.4, hi2: 0.4, lo: 1, e: 0.6 });
-    // the sand bed (rows 10..17): fine sand in two tones, packed; then hardcore of small stones in clay
-    for (let y = 10; y < 18; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DT, (y === 10 ? 2.4 : 3.2) + (hash(x >> 1, y >> 1, 33) < 0.3 ? -0.6 : 0) - (y > 15 ? 0.6 : 0)));
-    const { M: R } = rubbleMap(S, { hs: [8, 7, 9, 8, 7, 9, 8, 7, 9, 8, 7, 9, 4], y0: 18, seed: 34, w: (n, q) => 5 + Math.floor(q * 9), drop: 0.3, round2: 0.6 });
-    for (let y = 18; y < S; y++) for (let x = 0; x < S; x++) { const k = cid(R, x, y); if (k < 0) { P(im, x, y, idx(DT, 1.4)); continue; } const up = cid(R, x, y - 1) !== k, dn = cid(R, x, y + 1) !== k; P(im, x, y, idx(hash(k, 1, 35) < 0.5 ? LS : ST, 1.7 + (up ? 0.8 : dn ? -0.6 : 0) - (y > 70 ? 0.3 : 0))); }
-    // the joints: grit stained each its own dye, and the stain soaked down into the sand under it
-    setts.forEach((s, n) => { const jx = s.x + s.w, D = [MADDER_O, WOAD_O, WELD_O, MADDER_O, LIQUOR_O][Math.floor(hash(n, 1, 36) * 5)];
-      for (let j = 1; j < 10; j++) { soak(im, jx, j, D, j < 3 ? 1 : 0); soak(im, jx + 1, j, D, j < 3 ? 0 : -1); }
-      const len = 5 + Math.floor(hash(n, 2, 36) * 9); for (let j = 10; j < 10 + len; j++) { soak(im, jx + (j > 14 && hash(n, 3, 36) < 0.5 ? 1 : 0), j, D, 0); if (j < 10 + len - 3) soak(im, jx + 1, j, D, 0); } });
+  // 16. the dye yard: setts only, course on course, each squared stone worn round at its corners, lit on top; the joints between them
+  //     packed with grit that every spill has stained: dull madder here, woad there, plain grit between; the stain creeps a pixel into
+  //     the setts' edges. The walked joints at the very top stay plain grit.
+  { k: 'tn_dye_setts', title: 'Dye-yard setts, their joints stained dull madder and woad', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, DT, 1), M = cellMap(S);
+    const rows = []; for (let r = 0; r < 13; r++) rows.push(course(M, S, r * 10 - (r === 12 ? 0 : 0), r === 12 ? 8 : 10, (n, q) => 10 + Math.floor(q * 5), 90 + r, { round: 1, gap: 1, x0: -((r * 7) % 13) }, r * 40));
+    paintCells(im, M, (k) => ({ R: hash(k, 1, 91) < 0.3 ? LS : ST, t: (hash(k, 1, 91) < 0.3 ? 2.6 : 2.8) + [0, 0.3, -0.3][k % 3] - Math.floor(k / 40) * 0.04 }), { J: [DT, 1], hi: 1.2, hi2: 0.3, lo: 0.9, e: 0.6 });
+    const MAD = [CPP[1], CPP[1], CPP[2], CPP[3]], WO = [GL[0], PO[1], GL[1], PO[2]];
+    for (let y = 2; y < S - 1; y++) for (let x = 0; x < S; x++) { if (cid(M, x, y) >= 0) continue; const seg = hash(Math.floor(x / 9), Math.floor(y / 6), 92), D = seg < 0.34 ? MAD : seg < 0.6 ? WO : null; if (!D) continue;
+      P(im, x, y, D[cid(M, x, y - 1) < 0 && cid(M, x - 1, y) < 0 ? 1 : 2]);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (cid(M, x + dx, y + dy) >= 0 && hash(x + dx, y + dy, 93) < 0.45) soak(im, x + dx, y + dy, D, 0); }
     return topArris(settleX(im));
   } },
-  // 17. the hide-floor: cold flags under a skin of wet salt: the crust lies lumpy along the walked tops and packs the joints; where the
-  //     brine pooled the stone is dark and wet; it has run down the flags' faces; a second course of flags under, bedded in lime
-  { k: 'tn_salt_flags', title: 'Hide-floor flags under a skin of wet salt', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, EA, 1), M = cellMap(S);
-    const top = course(M, S, 0, 14, (n, q) => 34 + Math.floor(q * 24), 41, { round: 1 });
-    const c2 = course(M, S, 14, 16, (n, q) => 40 + Math.floor(q * 26), 42, { round: 1, x0: -26 }, 100);
-    const { M: R } = rubbleMap(S, { hs: [11, 12, 10, 12, 11, 12, 10, 10, 10], y0: 30, seed: 43, w: (n, q) => 10 + Math.floor(q * 14), drop: 0.3 });
-    for (let y = 30; y < S; y++) for (let x = 0; x < S; x++) { const k = cid(R, x, y); if (k >= 0) cset(M, x, y, 200 + k); }
-    paintCells(im, M, (k) => k < 100 ? { R: ST, t: [2.8, 3.1, 2.6][k % 3] } : k < 200 ? { R: ST, t: [2.1, 2.4, 1.9][k % 3] } : { R: hash(k, 2, 44) < 0.5 ? ST : DT, t: [1.5, 1.8, 1.6][k % 3] }, { J: [LM, 0.4], hi: 1.2, hi2: 0.4, lo: 1, e: 0.6 });
-    // the brine: dark wet patches soaked into the flags' faces under the crust (ragged, a step down), and runs down from them
-    for (const s of top) { const x0 = s.x + 4 + Math.floor(hash(s.k, 1, 45) * Math.max(1, s.w - 22)), w = 10 + Math.floor(hash(s.k, 2, 45) * 10);
-      for (let j = 3; j < 12; j++) { const a = (hash(j >> 1, s.k, 48) < 0.5 ? 1 : 0) + Math.floor((j - 3) / 4), b = w - (hash(j >> 1, s.k, 49) < 0.5 ? 1 : 0) - Math.floor((j - 3) / 3); for (let i = a; i < b; i++) if (cid(M, x0 + i, j) === s.k) lift(im, x0 + i, j, -1); }
-      for (const dx of [3, 7]) for (let j = 12; j < 20 + dx; j++) if (cid(M, x0 + dx, j) >= 0) lift(im, x0 + dx, j, -1); }
-    // the salt: lumps 2..5 wide on the walked top (rows 0..2), pale with a lit upper face; packed into every joint; crystals glint
-    for (let x = 0; x < S; x++) { const q = hash(x >> 1, 1, 46); P(im, x, 0, idx(BN, q < 0.6 ? 2.2 : 1.6)); if (q < 0.7) P(im, x, 1, idx(BN, 1.4 + (hash(x >> 2, 2, 46) < 0.3 ? 0.6 : 0))); if (q < 0.3) P(im, x, 2, idx(BN, 1.2)); }
-    for (const s of [...top, ...c2]) { const jx = s.x + s.w; for (let j = s.y + (s.y ? 0 : 2); j < s.y + s.h - 1; j++) if (hash(j, s.k, 47) < 0.75) P(im, jx, j, idx(BN, 1.4 + (j < s.y + 4 ? 0.6 : 0))); }
-    for (let n = 0; n < 12; n++) { const x = Math.floor(hash(n, 3, 46) * S); P(im, x, 0, idx(BN, 3)); P(im, x + 1, 0, idx(BN, 3)); }
+  // 17. the hide-floor: broad cold flags, course on course (no rubble), a skin of wet salt on the walked top in lumps of 2..4 px with
+  //     a wet sheen showing between them; salt packed into the top joints; brine soaked dark into the flags' faces in ragged patches
+  { k: 'tn_salt_flags', title: 'Hide-floor flags under lumps of wet salt and a wet sheen', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, EA, 0.6), M = cellMap(S);
+    const top = course(M, S, 0, 13, (n, q) => 24 + Math.floor(q * 9), 101, { round: 1, gap: 1 });
+    let y = 13, r = 1; const hs = [11, 10, 12, 11, 10, 12, 11, 10, 12, 16]; for (const h of hs) { course(M, S, y, h, (n, q) => 24 + Math.floor(q * 9), 101 + r, { round: 1, gap: 1, x0: -((r * 11) % 24) }, r * 50); y += h; r++; }
+    paintCells(im, M, (k) => ({ R: ST, t: (k < 50 ? 3.2 : 2.6 - Math.min(0.9, Math.floor(k / 50) * 0.1)) + [0, 0.25, -0.25][k % 3] }), { J: [EA, 0.6], hi: 1.1, hi2: 0.3, lo: 1, e: 0.6 });
+    // brine: ragged dark patches in the top flags' faces, one step down
+    for (const s of top) { const x0 = s.x + 3 + Math.floor(hash(s.k, 1, 102) * Math.max(1, s.w - 14)), w = 7 + Math.floor(hash(s.k, 2, 102) * 6);
+      for (let j = 4; j < 11; j++) { const a = Math.floor(hash(j >> 1, s.k, 103) * 2), b = w - Math.floor(hash(j >> 1, s.k, 104) * 3) - (j > 8 ? 2 : 0); for (let i = a; i < b; i++) if (cid(M, x0 + i, j) === s.k) lift(im, x0 + i, j, -1); } }
+    // the wet sheen: short cool runs on the flags' tops, between the salt
+    for (let x = 0; x < S; x++) if (hash(x >> 2, 4, 105) < 0.45) { P(im, x, 2, idx(ST, 5)); if (hash(x >> 1, 5, 105) < 0.5) P(im, x, 3, idx(ST, 4.2)); }
+    // the salt: lumps 2..4 wide on rows 0..2, each lit on its top, a shade under it; gaps between them
+    let x = 0; while (x < S) { const w = 2 + Math.floor(hash(x, 1, 106) * 3), gap = 1 + Math.floor(hash(x, 2, 106) * 3), h = hash(x, 3, 106) < 0.5 ? 2 : 3;
+      for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) P(im, x + i, j, idx(BN, j === 0 ? 2 : j === h - 1 ? 0.6 : 1.4) ); x += w + gap; }
+    for (const s of top) { const jx = s.x + s.w; for (let j = 2; j < 9; j++) P(im, jx, j, idx(BN, j < 5 ? 1.4 : 0.8)); }
     return topArris(settleX(im));
   } },
 ];

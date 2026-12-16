@@ -146,7 +146,7 @@ const ladleRack = () => mk(62, 66, (img) => {
   // the copper dipper: handle down from an S-hook, the bowl face-on, its rim lit, the inside dark with the liquor's stain
   const lx = 28, ly = sHook(img, lx, 19); for (let y = ly; y < ly + 18; y++) { img.px(lx - 1, y, ZR[2]); img.px(lx, y, ZR[3]); } img.px(lx - 1, ly, ZR[1]); img.px(lx, ly, ZR[4]);
   for (let y = ly + 17; y < ly + 30; y++) for (let x = lx - 7; x <= lx + 6; x++) { const dx = x + 0.5 - lx, dy = y + 0.5 - (ly + 23.5), d = Math.hypot(dx / 6.5, dy / 6); if (d > 1) continue;
-    let c; if (d > 0.72) c = ZR[(dx > 0 && dy < 1) ? 4 : dx > -2 && dy < -2 ? 3 : 1]; else c = d < 0.5 && dy > 0 ? CP[0] : ZR[0]; img.px(x, y, c); }
+    let c; if (d > 0.72) c = ZR[(dx > 0 && dy < 1) ? 4 : dx > -2 && dy < -2 ? 3 : 1]; else c = d < 0.5 && dy > 0 ? CPP[1] : ZR[0]; img.px(x, y, c); }
   // the skimmer: a flat copper disc face-on, pierced in a ring of holes about a centre hole
   const kx = 41, ky = sHook(img, kx, 19); for (let y = ky; y < ky + 13; y++) { img.px(kx - 1, y, ZR[2]); img.px(kx, y, ZR[3]); }
   for (let y = ky + 12; y < ky + 24; y++) for (let x = kx - 6; x <= kx + 6; x++) { const dx = x + 0.5 - kx, dy = y + 0.5 - (ky + 18), d = Math.hypot(dx, dy); if (d > 5.6) continue; let t = 2 + (dx + -dy > 3 ? 1 : dx + -dy < -4 ? -1 : 0); if (d > 4.8) t = dx > 0 && dy < 2 ? 4 : 1; img.px(x, y, ZR[t]); }
@@ -154,7 +154,7 @@ const ladleRack = () => mk(62, 66, (img) => {
   // the paddle: a hole in its handle over the hook, a broad blade stained madder
   const px = 51, py = sHook(img, px, 19); for (let y = py; y < py + 16; y++) { img.px(px - 1, y, WD[3]); img.px(px, y, WD[4]); } ring(img, px - 0.5, py + 1, 0.2, 1.5, WD, 3);
   for (let y = py + 16; y < py + 36; y++) { const hw = y < py + 19 ? 1 + (y - py - 16) : 3; for (let x = px - hw - 1; x <= px + hw - 1; x++) img.px(x, y, WD[x === px + hw - 1 ? 4 : x === px - hw - 1 ? 2 : 3]); }
-  redye(img, px - 5, py + 25, 9, 11, (x, y) => y > py + 25 + ((x * 3) % 3), CP, -1, 1); for (let x = px - 4; x <= px + 2; x++) img.px(x, py + 36, x === px + 2 ? CP[1] : CP[0]);
+  redye(img, px - 5, py + 25, 9, 11, (x, y) => y > py + 25 + ((x * 3) % 3), CPP, -1, 2); for (let x = px - 4; x <= px + 2; x++) img.px(x, py + 36, x === px + 2 ? CPP[2] : CPP[1]);
   return []; });
 
 export const ITEMS = [

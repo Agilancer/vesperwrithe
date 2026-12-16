@@ -15,8 +15,10 @@ export const Dp = E.deep, St = E.stone, Sk = E.sky, Cd = E.cloud, Mo = E.moon, I
   Fl = E.flame, Mi = E.mist, Wt = E.water, Lp = E.lampstone, Ea = E.earth, Gl = E.glass, Gb = Z.gambeson, Bn = Z.bone, Mb = E.marble;
 // basalt: deep blue-violet, moonlit prism edges; cyclopean: a warmer violet-grey (plum darks, a warm grey in the light)
 export const BS = [Dp[0], Dp[1], Dp[2], St[2], St[3], St[4], St[5], St[6]];
+// gate-stone: BLACK rock-faced blocks (the deep ramp): margins 1, boss faces 2, the boss's lit top-right edge 4..5, its cast shadow 0
+export const GS = [Dp[0], Dp[1], Dp[2], Dp[3], Dp[4], Dp[5]];
 export const CY = [Lp[0], Lp[1], Gb[0], Bn[0], Gb[1], Gb[2]];
-const WH = new Map(); for (const R of [BS, CY, Dp, St, Cd, Sk, Ir, Bk, Wd, Cp, Bl, Br, Fl, Mi, Wt, Lf, Ea, Mo, Gl, Mb]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
+const WH = new Map(); for (const R of [BS, GS, CY, Dp, St, Cd, Sk, Ir, Bk, Wd, Cp, Bl, Br, Fl, Mi, Wt, Lf, Ea, Mo, Gl, Mb]) R.forEach((c, i) => { if (!WH.has(c)) WH.set(c, [R, i]); });
 export const lit = (c, d) => { const w = WH.get(c); return w ? at(w[0], w[1] + d) : c; };
 
 // ---- the canvas: an Img whose x may wrap (parallax); `flames` = flame cores, `doors` = openings painted, `L` = lights laid after the fog ----------------------------------
@@ -83,25 +85,54 @@ export function cyclo(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? CY, sd = o.s
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (mask && !mask(x, y)) continue; const id = I.get(x, y); if (I.get(x + 1, y) !== id || I.get(x, y + 1) !== id) { T.px(x, y, o.joint ?? Dp[0]); continue; }
     const bh = hash(id, 3, sd); let v = base + (bh < 0.22 ? -0.7 : bh > 0.8 ? 0.5 : 0) + (o.vol ? o.vol(x, y) : 0);
     if (I.get(x, y - 1) !== id) v += 1.7; else if (I.get(x, y - 2) !== id) v += 0.9; else if (I.get(x + 2, y) !== id) v += 0.8; else if (I.get(x, y + 2) !== id || I.get(x - 1, y) !== id) v -= 0.8;
-    if (vnoise(x / 7 + bh * 20, y / 5, sd + 3) > (o.patch ?? 0.77)) v -= 0.8;   // a weathered patch
+    if (o.patch && vnoise(x / 7 + bh * 20, y / 5, sd + 3) > o.patch) v -= 0.8;   // a weathered patch (only where asked: stains need a cause)
     if (o.lichen && vnoise(x / 9, y / 2.5, sd + 9) > 0.8 && I.get(x, y - 3) === id) { T.px(x, y, at(o.lichen, 1 + (hash(x >> 2, y, 2) > 0.5 ? 1 : 0))); continue; }
     T.px(x, y, at(R, v)); } return I; }
 
 // ---- BLACK ROCK-FACED GATE-STONE -------------------------------------------------------------------------------------------------------------------------------------
 // courses of unequal height (16..24) of black basalt blocks, each with a 2 px tooled margin round a rough projecting boss (lit top right, shadow under), uneven joints
-export function rockface(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, ref = o.ref ?? y1, R = o.R ?? BS, t0 = o.t ?? 2.4; let yy = ref, row = 0; const rows = [];
-  while (yy > y0 - 40) { const ch = (o.ch ?? 22) + Math.floor(hash(row, 1, sd) * 9) - 4; rows.push([yy - ch, yy, row]); yy -= ch; row++; }
-  for (const [ra, rb, r] of rows) { let xx = x0 - Math.floor(hash(r, 2, sd) * 30), k = 0; while (xx < x1) { const bw = (o.bw ?? 40) + Math.floor(hash(r, k + 3, sd) * 26) - 12, bx0 = xx, bx1 = xx + bw, tv = (hash(r, k + 40, sd) - 0.5) * 0.9, bh = rb - ra, m = o.m ?? 3;
-      for (let y = Math.max(ra, y0); y < Math.min(rb, y1); y++) for (let x = Math.max(bx0, x0); x < Math.min(bx1, x1); x++) { if (o.mask && !o.mask(x, y)) continue; const lx = x - bx0, ly = y - ra; let v;
+export function rockface(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, ref = o.ref ?? y1, R = o.R && o.R !== BS ? o.R : GS, t0 = (o.t ?? 2.4) - 0.3; let yy = ref, row = 0; const rows = [], alt = o.ch === undefined || o.alt;
+  // courses alternating 12 and 20 (unless a fixed course height is asked), stones of uneven length per course; each a projecting rough BOSS inside a tooled margin:
+  // the boss lit along its top and right edges (the moon, upper right), its face in two values split by a ragged line, its shadow cast on the margin below and left
+  const ph = Math.floor(hash(0, 9, sd) * 2); while (yy > y0 - 40) { const ch = alt ? ((row + ph) & 1 ? 20 : 12) : o.ch + Math.floor(hash(row, 1, sd) * 9) - 4; rows.push([yy - ch, yy, row]); yy -= ch; row++; }
+  for (const [ra, rb, r] of rows) { const tall = rb - ra >= 18, bw0 = (o.bw ?? 40) * (alt ? (tall ? 1.1 : 0.7) : 1), P = o.period, ph = P ? Math.floor(hash(r, 2, sd) * bw0) : 0; let xx = P ? ph : x0 - Math.floor(hash(r, 2, sd) * 30), k = 0; const xe = P ? P + ph : x1;
+    while (xx < xe) { let bw = Math.max(8, Math.round(bw0 + (hash(r, k + 3, sd) - 0.5) * bw0 * 0.7)); if (P && xe - (xx + bw) < bw0 * 0.5) bw = xe - xx; const bx0 = xx, bx1 = xx + bw, tv = (hash(r, k + 40, sd) - 0.5) * 0.5, bh = rb - ra, m = o.m ?? (bh >= 18 ? 3 : 2);
+      const jl = (j) => Math.floor(hash(r * 7 + k, j, sd + 5) * 2), split = 0.35 + hash(r, k + 70, sd) * 0.3;
+      for (let y = Math.max(ra, y0); y < Math.min(rb, y1); y++) for (let x = P ? bx0 : Math.max(bx0, x0); x < (P ? bx1 : Math.min(bx1, x1)); x++) { if (o.mask && !o.mask(x, y)) continue; const lx = x - bx0, ly = y - ra; let v;
         if (lx === 0 || ly === 0) { T.px(x, y, Dp[0]); continue; }
-        if (ly <= m || lx <= m || lx >= bw - m || ly >= bh - m) v = t0 - 0.5 + tv + (ly <= m && lx > m ? 0.6 : 0);   // the tooled margin, lying back
-        else { const n = vnoise(x / 6, y / 5, sd + r * 3), bl = ly - m - 1, br2 = bw - m - 1 - lx, bb = bh - m - 1 - ly; v = t0 + 0.3 + tv + (n > 0.64 ? 0.7 : n < 0.3 ? -0.7 : 0);
-          if (bl < 2) v += 1.3; else if (br2 < 2) v += 0.7; else if (bb < 2) v -= 1.2; else if (lx - m - 1 < 1) v -= 0.6; }   // the boss: lit top and right, a shadow under it
+        const bl = m + jl(ly), br = bw - m - 1 - jl(ly + 50), bt = m + jl(lx + 100), bb = bh - m - 1 - jl(lx + 150);
+        if (lx < bl || lx > br || ly < bt || ly > bb) { v = t0 - 0.9 + tv; if ((ly > bb && ly <= bb + 1) || (lx < bl && lx >= bl - 1)) v = t0 - 2; }   // the margin; the boss's cast shadow
+        else { const u = (lx - bl) / Math.max(1, br - bl), w = (ly - bt) / Math.max(1, bb - bt); v = t0 + tv + (u - w > split - 0.5 ? 0.5 : 0); if (ly === bt) v = t0 + 2.2; else if (lx === br) v = t0 + 1.6; else if (ly === bt + 1 && u > 0.3) v = t0 + 1.2; }
         T.px(x, y, at(R, v)); } xx = bx1; k++; } } }
+
+// a damp STREAK washed down from a coping (the one stain with a cause): 2..3 px wide, tapering, one step darker on the stone under it
+export function drip(T, x, y, len) { for (let j = 0; j < len; j++) { const w = j < len * 0.5 ? 3 : 2, ox = j > len * 0.6 && (x & 1) ? 1 : 0; for (let i = 0; i < w; i++) { const c = T.get(x + i + ox, y + j); if (c >>> 24 && c !== Dp[0]) T.px(x + i + ox, y + j, lit(c, -1)); } } }
+// a FLAT GABLE END seen square (never a roof plane): the triangle in one value, a verge of coping stones along both slopes (its outer edge lit, the right slope more,
+// joints every ~10 px), kneelers at the eaves, an apex stone
+export function gable(T, x0, x1, ye, h, o = {}) { const R = o.R ?? CY, v0 = o.t ?? 2.1, mx = (x0 + x1) / 2, hw = (x1 - x0) / 2, vw = o.verge ?? 3;
+  T.poly([[x0, ye], [mx, ye - h], [x1, ye]], at(R, v0));
+  for (let y = Math.round(ye - h); y < ye; y++) { const q = (y - (ye - h)) / h, xl = Math.round(mx - hw * q), xr = Math.round(mx + hw * q), jt = Math.floor((y - (ye - h)) / 7) % 2;
+    for (let i = 0; i < vw; i++) { T.px(xl + i, y, i === 0 ? at(R, v0 + 1.4) : at(R, v0 + 0.6 - (jt && i === vw - 1 ? 0.6 : 0))); T.px(xr - i, y, i === 0 ? at(R, v0 + 2.4) : at(R, v0 + 1.1 - (jt && i === vw - 1 ? 0.6 : 0))); }
+    if ((y - Math.round(ye - h)) % 7 === 6) { T.px(xl + 1, y, Dp[0]); T.px(xr - 1, y, Dp[0]); } }
+  for (const [kx, s2] of [[x0 - 1, -1], [x1 - 4, 1]]) { T.rect(kx, ye - 4, 5, 4, at(R, v0 + 0.5)); T.hline(kx, kx + 4, ye - 4, at(R, v0 + (s2 > 0 ? 2.4 : 1.4))); T.hline(kx, kx + 4, ye - 1, Dp[0]); }
+  T.rect(Math.round(mx) - 2, Math.round(ye - h) - 3, 5, 4, at(R, v0 + 0.7)); T.hline(Math.round(mx) - 2, Math.round(mx) + 2, Math.round(ye - h) - 3, at(R, v0 + 2.2)); }
+// a DRUM seen square: courses alternating 12 and 20 of black rock-faced blocks whose joints fall at equal angles round the drum (so the blocks narrow toward both
+// edges), the value banded across the width (shadow left, the lit band right of centre, a falloff at the right limb)
+export const drumBand = (s) => (s < -0.78 ? -1.5 : s < -0.42 ? -0.9 : s < -0.05 ? -0.3 : s < 0.38 ? 0.3 : s < 0.74 ? 0.9 : 0.4);
+export function drumWall(T, cx, w, y0, y1, o = {}) { const sd = o.seed ?? 3, R = o.R ?? GS, t0 = o.t ?? 2, hw = w / 2, dA = o.dA ?? 0.32; let y = y1, r = 0;
+  while (y > y0) { const ch = r & 1 ? 12 : 20, ya = Math.max(y0, y - ch), ph = (r & 1) * dA * 0.5 + hash(r, 1, sd) * 0.1;
+    for (let yy = ya; yy < y; yy++) for (let x = Math.ceil(cx - hw); x < cx + hw; x++) { const sx = (x + 0.5 - cx) / hw; if (Math.abs(sx) >= 1) continue; const th = Math.asin(sx), k = Math.floor((th + Math.PI / 2 + ph) / dA), kt = (th + Math.PI / 2 + ph) / dA - k, ly = yy - ya;
+      const thN = Math.asin(Math.min(1, (x + 1.5 - cx) / hw)), kN = Math.floor((thN + Math.PI / 2 + ph) / dA); let v = t0 + drumBand(sx) + (hash(r, k, sd) - 0.5) * 0.4;
+      if (ly === 0 || kN !== k && x + 1 < cx + hw) { T.px(x, yy, Dp[0]); continue; }
+      const m = ch >= 18 ? 3 : 2; if (ly < m || ly >= ch - m || kt < 0.12 || kt > 0.88) v -= 0.8; else { if (ly === m) v += 1.6; else if (kt > 0.8) v += 0.9; if (ly === ch - m - 1) v -= 0.6; }
+      T.px(x, yy, at(R, v)); } y = ya; r++; } }
+// a CONE cap banded like the drum under it (never split at its axis): slate courses every 6, the eave overhang ov
+export function cone(T, cx, yb, hw, h, o = {}) { const R = o.R ?? BS, t0 = o.t ?? 2.4; for (let y = Math.round(yb - h); y < yb; y++) { const q = (y - (yb - h)) / h, w = hw * q; for (let x = Math.round(cx - w); x < cx + w; x++) { const sx = (x + 0.5 - cx) / Math.max(1, w);
+      let v = t0 + drumBand(sx) * 1.1 - ((yb - y) % 6 === 0 ? 0.6 : 0); if (x === Math.round(cx - w)) v = 0; T.px(x, y, at(R, v)); } } }
 
 // ---- small iron and cloth ---------------------------------------------------------------------------------------------------------------------------------------------
 // iron spikes pointing UP along a coping (pitch 5..7), each 2 wide with a lit right edge and a point
-export function spikes(T, x0, x1, y, o = {}) { const p = o.pitch ?? 6, h = o.h ?? 8; for (let x = x0 + 1; x < x1 - 1; x += p) { const hh = h - (hash(x, 1, 7) > 0.8 ? 2 : 0); for (let j = 0; j < hh; j++) { T.px(x, y - 1 - j, Ir[j > hh - 2 ? 3 : 1]); if (j < hh - 2) T.px(x + 1, y - 1 - j, Ir[j > hh - 4 ? 3 : 2]); } } }
+export function spikes(T, x0, x1, y, o = {}) { const p = o.pitch ?? 6, h = o.h ?? 8; for (let x = x0 + 1; x < x1 - 1; x += p) { const hh = h - (hash(x, 1, 7) > 0.8 ? 2 : 0); for (let j = 0; j < hh; j++) { T.px(x, y - 1 - j, Ir[j > hh - 2 ? (o.dull ? 2 : 3) : 1]); if (j < hh - 2) T.px(x + 1, y - 1 - j, Ir[j > hh - 4 ? (o.dull ? 2 : 3) : (o.dull ? 1 : 2)]); } } }
 // the FLAME HORNS: two horns rising from a boss, curving out and up, their outer edges licked into flame. s 0 = 7 px, 1 = 11 px, 2 = 15 px, 3 = 21 px wide
 const FH = [
   ['X.X...X.X', '.X.....X.', 'XX.....XX', 'XX.....XX', '.XX...XX.', '..XXXXX..', '...XXX...'],
@@ -149,10 +180,11 @@ export function lantern(T, cx, y0, o = {}) { const w = o.w ?? 7, h = o.h ?? 10, 
 // a flag-form tree: a leaning trunk that tapers, limbs that curve downwind (o.wind -1: to the left) and up at their ends, forks to twigs; each limb is stamped round discs
 // shaded by the moon (upper right lit, lower left dark); thorns are 2 px spurs on the thinner limbs. o.len trunk length, o.w trunk width, o.depth forks.
 export function thorn(T, x, yb, o = {}) { const sd = o.seed ?? 1, wind = o.wind ?? -1, R = o.R ?? Bk, depth = o.depth ?? 3; let n = 0;
-  const disc = (cx, cy, r) => { const rr = Math.max(0.5, r); for (let py = Math.floor(cy - rr); py <= cy + rr; py++) for (let px = Math.floor(cx - rr); px <= cx + rr; px++) { const dx = px + 0.5 - cx, dy = py + 0.5 - cy; if (dx * dx + dy * dy > rr * rr + 0.25) continue; const l = rr < 1.1 ? 0 : (dx * 0.7 - dy * 0.7) / rr; T.px(px, py, at(R, l > 0.3 ? 2.7 : l < -0.35 ? 0.7 : 1.6)); } };
+  const disc = (cx, cy, r, a = Math.PI / 2) => { const rr = Math.max(0.5, r); for (let py = Math.floor(cy - rr); py <= cy + rr; py++) for (let px = Math.floor(cx - rr); px <= cx + rr; px++) { const dx = px + 0.5 - cx, dy = py + 0.5 - cy; if (dx * dx + dy * dy > rr * rr + 0.25) continue; const l = rr < 1.1 ? 0 : (dx * 0.7 - dy * 0.7) / rr;
+    let v = l > 0.3 ? 2.7 : l < -0.35 ? 0.7 : 1.6; if (rr >= 2.6 && o.ridges !== false) { const off = dx * Math.sin(a) + dy * Math.cos(a); if (((Math.floor(off + rr + 0.5) % 3) + 3) % 3 === 0) v -= 0.9; } T.px(px, py, at(R, v)); } };
   const limb = (x0, y0, ang, len, w0, w1, lv, bend) => { n++; const steps = Math.ceil(len * 1.4); let x1 = x0, y1 = y0, a = ang; const pts = [];
     for (let i = 0; i <= steps; i++) { const t = i / steps; pts.push([x1, y1, w0 + (w1 - w0) * t, a]); a += bend / steps; x1 += Math.cos(a) * len / steps; y1 -= Math.sin(a) * len / steps; }
-    for (const [px, py, w] of pts) disc(px, py, w / 2);
+    for (const [px, py, w, aa] of pts) disc(px, py, w / 2, aa);
     if (w1 < 2.6) for (let t = 0.25; t < 0.9; t += 0.22 + hash(n, t * 9, sd) * 0.12) { const p = pts[Math.floor(t * steps)], sg = hash(n, t * 31, sd) > 0.5 ? 1 : -1, na = p[3] + sg * 0.9, r = p[2] / 2; T.px(Math.round(p[0] + Math.cos(na) * (r + 1)), Math.round(p[1] - Math.sin(na) * (r + 1)), R[1]); T.px(Math.round(p[0] + Math.cos(na) * (r + 2)), Math.round(p[1] - Math.sin(na) * (r + 2)), R[1]); }
     if (lv >= depth || w1 < 1) return; const kids = lv === 0 ? (o.limbs ?? 4) : lv === 1 ? 3 : 2;
     for (let k = 0; k < kids; k++) { const t = lv === 0 ? 0.38 + 0.6 * (k + hash(n, k, sd) * 0.5) / kids : 0.45 + 0.5 * (k + hash(n, k, sd) * 0.6) / kids, p = pts[Math.min(steps, Math.floor(t * steps))], r = hash(n, k + 3, sd);
@@ -165,7 +197,7 @@ export function thorn(T, x, yb, o = {}) { const sd = o.seed ?? 1, wind = o.wind 
 const opening = (T, x0, y0, x1, y1, topFn, o = {}) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (topFn && y < topFn(x)) continue; T.px(x, y, at(Dp, (o.v ?? 0.8) + (y - y0) / (y1 - y0) * 0.8 - (x < x0 + 4 ? 0.6 : 0) - (y < y0 + 5 ? 0.4 : 0))); } };
 // a monolith (a single great stone, rock-faced), x0..x1 by y0..y1: lit top and right arris, a few tool scars
 export function mono(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? CY, b = o.t ?? 2.5, sd = o.seed ?? 1; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let v = b + (y < y0 + 2 ? 1.6 : 0) + (x >= x1 - 2 ? 0.8 : 0) + (x === x0 ? -0.8 : 0) + (y >= y1 - 2 ? -0.8 : 0);
-    if (vnoise(x / 6, y / 5, sd) > 0.68) v -= 0.8; T.px(x, y, at(R, v)); } T.hline(x0, x1 - 1, y1 - 1, Dp[0]); T.vline(x0, y0, y1 - 1, Dp[0]); }
+    T.px(x, y, at(R, v)); } T.hline(x0, x1 - 1, y1 - 1, Dp[0]); T.vline(x0, y0, y1 - 1, Dp[0]); }
 // a TRILITHON gate: two monolith jambs, a great lintel, over it a corbelled RELIEVING TRIANGLE filled by a relief slab with the flame horns (the Approach's own gate).
 // The opening is w x h inside the jambs with its foot on yb; records it in T.doors.
 export function trilithon(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, J = o.j ?? 10, LH = o.lh ?? 14, R = o.R ?? CY, ox0 = Math.round(cx - w / 2), ox1 = ox0 + w, top = yb - h; T.doors.push({ cx, yb, w, h, x0: ox0, x1: ox1, y0: top, kind: 'trilithon' });
@@ -175,7 +207,7 @@ export function trilithon(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 7
     horns(T, cx, tb - Math.round(th * 0.62), th >= 26 ? 2 : th >= 18 ? 1 : 0, Dp[0], at(R, 4)); }
   opening(T, ox0, top, ox1, yb, null, o); for (let y = top; y < yb; y++) T.px(ox1 - 1, y, Dp[2]); }
 // a black rock-faced VOUSSOIR arch round a w x h opening (a gate passage): jambs of rock-faced blocks, a round head of wedge voussoirs with a keystone
-export function voussoir(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, J = o.j ?? 9, R = o.R ?? BS, rw = o.ring ?? 9, hw = w / 2, spring = yb - h + hw, ox0 = Math.round(cx - hw), ox1 = ox0 + w; T.doors.push({ cx, yb, w, h, x0: ox0, x1: ox1, y0: yb - h, kind: 'voussoir' });
+export function voussoir(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, J = o.j ?? 9, R = o.R ?? GS, rw = o.ring ?? 9, hw = w / 2, spring = yb - h + hw, ox0 = Math.round(cx - hw), ox1 = ox0 + w; T.doors.push({ cx, yb, w, h, x0: ox0, x1: ox1, y0: yb - h, kind: 'voussoir' });
   rockface(T, ox0 - J, spring, ox0, yb, { R, ch: 14, bw: J, seed: 11, t: o.t ?? 2.6 }); rockface(T, ox1, spring, ox1 + J, yb, { R, ch: 16, bw: J, seed: 12, t: o.t ?? 2.6 });
   const nv = o.nv ?? 9; for (let y = spring - hw - rw - 1; y <= spring; y++) for (let x = ox0 - rw; x < ox1 + rw; x++) { const dx = x + 0.5 - cx, dy = spring - y + 0.5, r = Math.hypot(dx, dy); if (dy < 0 || r < hw || r > hw + rw) continue;
     const a = Math.atan2(dy, dx), k = Math.floor(a / Math.PI * nv), ka = a / Math.PI * nv - k, key = k === (nv >> 1); let v = (o.t ?? 2.6) + (key ? 0.8 : 0) + (r > hw + rw - 2 ? 0.9 : 0) + (dx > 0 ? 0.4 : -0.2);
@@ -190,7 +222,8 @@ export function corbelArch(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 
 // scree: an apron of angular fallen rock fragments along prof(x) (the top line), small Voronoi blocks with hard lit tops
 export function scree(T, x0, x1, yb, prof, o = {}) { const sd = o.seed ?? 4; cyclo(T, x0, Math.min(...Array.from({ length: x1 - x0 }, (_, i) => prof(x0 + i))), x1, yb, { R: o.R ?? BS, sz: o.sz ?? 9, szy: o.szy ?? 6, seed: sd, base: o.t ?? 2.2, jit: 0.45, period: o.period, mask: (x, y) => y >= prof(x), patch: 0.85 }); }
 // the switchback road's edge seen side-on: a coping of big blocks on top of a wall (a parapet), lit along its top
-export function coping(T, x0, x1, y, h = 6, o = {}) { const R = o.R ?? CY, sd = o.seed ?? 2; let x = x0, k = 0; while (x < x1) { const bw = (o.bw ?? 22) + Math.floor(hash(k, 1, sd) * 14) - 6, xe = Math.min(x + bw, x1); for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < xe; xx++) T.px(xx, yy, xx === x ? Dp[0] : at(R, (yy === y ? 4 : yy === y + 1 ? 3.2 : yy === y + h - 1 ? 1.4 : 2.5) + (xx >= xe - 2 ? 0.5 : 0))); x = xe; k++; } }
+export function coping(T, x0, x1, y, h = 6, o = {}) { const R = o.R ?? CY, sd = o.seed ?? 2; let x = x0, k = 0; while (x < x1) { const bw = (o.bw ?? 22) + Math.floor(hash(k, 1, sd) * 14) - 6, xe = Math.min(x + bw, x1);
+    if (o.streak !== false && k % 3 === 1 && hash(k, 2, sd) > 0.3) drip(T, x + Math.floor(hash(k, 3, sd) * Math.max(1, xe - x - 4)), y + h, 8 + Math.floor(hash(k, 4, sd) * 12)); for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < xe; xx++) T.px(xx, yy, xx === x ? Dp[0] : at(R, (yy === y ? 4 : yy === y + 1 ? 3.2 : yy === y + h - 1 ? 1.4 : 2.5) + (xx >= xe - 2 ? 0.5 : 0))); x = xe; k++; } }
 
 // ---- road furniture ---------------------------------------------------------------------------------------------------------------------------------------------------------
 // a parapet on a retaining wall: a low wall of small cyclopean blocks x0..x1 standing on y (its foot), h tall, with a coping of long stones on top
@@ -199,10 +232,14 @@ export function parapet(T, x0, x1, y, h = 14, o = {}) { cyclo(T, x0, y - h + 5, 
 export function reliefArch(T, cx, ys, w, o = {}) { const hw = w / 2, rw = o.rw ?? 10, R = o.R ?? CY, nv = o.nv ?? 7, pointed = o.pointed;
   const inner = (x, y) => { const dx = x + 0.5 - cx, dy = ys - y; if (dy < 0) return Math.abs(dx) < hw; if (pointed) { const r = w * 0.8, ox = dx < 0 ? cx - hw + r : cx + hw - r; return Math.hypot(x + 0.5 - ox, dy) < r && Math.abs(dx) < hw; } return Math.hypot(dx, dy) < hw; };
   cyclo(T, Math.round(cx - hw), Math.round(ys - hw - 2), Math.round(cx + hw), o.yb ?? ys + 40, { sz: 11, szy: 7, seed: (o.seed ?? 3) + 50, base: (o.base ?? 2.2) - 1.1, mask: (x, y) => inner(x, y), period: o.period });
-  for (let y = Math.round(ys - hw - rw - (pointed ? hw * 0.5 : 0)); y < ys; y++) for (let x = Math.round(cx - hw - rw); x < cx + hw + rw; x++) { if (inner(x, y)) continue; const dx = x + 0.5 - cx, dy = ys - y + 0.5;
+  // the ring: opaque voussoirs (one value each, the key a step up), radial joints in ink, the intrados and the EXTRADOS cut in ink (the wall's cells end there), the
+  // outer course of each voussoir lit toward the moon; IMPOSTS (projecting slabs) at the springing on both sides
+  for (let y = Math.round(ys - hw - rw - (pointed ? hw * 0.5 : 0)) - 1; y < ys; y++) for (let x = Math.round(cx - hw - rw) - 1; x < cx + hw + rw + 1; x++) { if (inner(x, y)) continue; const dx = x + 0.5 - cx, dy = ys - y + 0.5;
     let r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (pointed) { const rr = w * 0.8, ox = dx < 0 ? -hw + rr : hw - rr; r = Math.hypot(dx - ox, dy) - (rr - hw); a = Math.atan2(dy, dx); }
-    if (r > hw + rw) continue; const k = Math.floor(a / Math.PI * nv), ka = a / Math.PI * nv - k, key = k === (nv >> 1); if (ka < 0.08 || r < hw + 1) { T.px(x, y, Dp[0]); continue; }
-    let v = (o.base ?? 2.2) + 0.4 + (key ? 0.6 : 0) + (r > hw + rw - 2 ? 1.2 : 0) + (ka > 0.85 ? 0.6 : 0) - (ka < 0.2 ? 0.5 : 0); if (vnoise(x / 5, y / 4, 21) > 0.72) v -= 0.8; T.px(x, y, at(R, v)); } }
+    if (r > hw + rw + 1) continue; if (r > hw + rw - 0.2 || r < hw + 1) { T.px(x, y, Dp[0]); continue; } const k = Math.floor(a / Math.PI * nv), ka = a / Math.PI * nv - k, key = k === (nv >> 1);
+    if (ka < 0.09) { T.px(x, y, Dp[0]); continue; } let v = (o.base ?? 2.2) + 0.5 + (key ? 0.5 : 0) + (hash(k, 3, o.seed ?? 3) - 0.5) * 0.4; if (r > hw + rw - 2.2) v += dx > 0 ? 1.3 : 0.7; else if (ka > 0.86 && dx > 0) v += 0.5; else if (ka < 0.2) v -= 0.4;
+    T.px(x, y, at(R, v)); }
+  for (const sg of [-1, 1]) { const xa = Math.round(sg < 0 ? cx - hw - rw - 3 : cx + hw - 2), xb = Math.round(sg < 0 ? cx - hw + 2 : cx + hw + rw + 3); for (let y = ys; y < ys + 5; y++) for (let x = xa; x < xb; x++) T.px(x, y, y === ys ? at(R, 4.2) : y === ys + 4 ? Dp[0] : x === xa ? Dp[0] : at(R, (o.base ?? 2.2) + 0.6 + (x >= xb - 2 ? 0.6 : 0))); } }
 // an iron fire basket on a tripod: the basket (ribs) with its foot at yb, coals only (the flame is the engine's / a far dim cluster after the fog)
 export function tripod(T, cx, yb, h = 40, o = {}) { for (const dx of [-8, 0, 8]) T.seg(cx + dx * 0.25, yb - h + 6, cx + dx, yb - 1, 2, dx > 0 ? Ir[3] : Ir[1]); for (let j = 0; j < 9; j++) { const hw = 6 - Math.floor(j / 3); for (let i = -hw; i <= hw; i++) T.px(cx + i, yb - h + j, (i + j) % 3 === 0 ? Dp[0] : at(Ir, 1.5 + (i > 0 ? 1 : 0))); } T.hline(cx - 7, cx + 7, yb - h, Ir[3]); }
 // an empty GIBBET: an upright post, an arm braced from it, a chain and a hooped cage (empty) whose foot is at cageY; the post's foot at yb

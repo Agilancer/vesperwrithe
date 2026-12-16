@@ -163,3 +163,16 @@ export function ribbon(img, pts, w, R, b, o = {}) { const P = path(pts, 0.3), le
   return P; }
 // a stamp of rows: '.' empty, digits are tone offsets from b on ramp R (0..9 -> b-4..b+5)
 export function stampT(img, rows, x, y, R, b, put) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === '.' || ch === ' ') continue; const c = idx(R, b + (+ch) - 4); if (put) put(x + i, y + j, c, +ch - 4); else img.px(x + i, y + j, c); } }); }
+// ---------------------------------------------------------------- chain, link by link (sprite links: they read at this size where rasterised ovals blur)
+// face-on and edge-on links for four directions: h (across), v (down), d (down-right), u (up-right); '#' is the bar; lit where it faces up-right
+const LINKS = { h: [['.####.', '#....#', '#....#', '.####.'], ['#####', '#####']], v: [['.##.', '#..#', '#..#', '#..#', '#..#', '.##.'], ['##', '##', '##', '##', '##']],
+  d: [['.##..', '#..#.', '#...#', '.#..#', '..##.'], ['##..', '.##.', '..##']], u: [['..##.', '.#..#', '#...#', '#..#.', '.##..'], ['..##', '.##.', '##..']] };
+export function linkAt(img, cx, cy, dir, face, R = I, b = 3, put) { const g = LINKS[dir][face ? 0 : 1], h = g.length, w = g[0].length, x0 = Math.round(cx - w / 2), y0 = Math.round(cy - h / 2);
+  g.forEach((r, j) => { for (let i = 0; i < w; i++) { if (r[i] !== '#') continue; const dx = i + 0.5 - w / 2, dy = j + 0.5 - h / 2; let l = (dx * LX + dy * LY) / Math.max(0.5, Math.hypot(dx, dy));
+    if (!face) { if (dir === 'h') l = j === 0 ? 1 : -1; else if (dir === 'v') l = i === w - 1 ? 1 : -1; else l = (i + (dir === 'd' ? -j : j)) > (dir === 'd' ? 0 : w - 2) ? 1 : -1; }
+    const c = idx(R, b + (l > 0.35 ? 1 : l < -0.35 ? -1 : 0)); if (put) put(x0 + i, y0 + j, c, l); else img.px(x0 + i, y0 + j, c); } }); }
+// links along a path every sp px, alternately face and edge, each turned to the nearest of the four directions
+export function links(img, pts, o = {}) { const sp = o.sp ?? 4.5, R = o.R || I, b = o.b ?? 3, P = path(pts, 0.25); let next = o.start ?? 0, k = o.ph ?? 0;
+  for (const [x, y, d, tx, ty] of P) { if (d < next) continue; next += sp; const ax = Math.abs(tx), ay = Math.abs(ty), dir = ay < 0.38 ? 'h' : ax < 0.38 ? 'v' : (tx * ty > 0 ? 'd' : 'u');
+    const put = o.worn ? (X, Y, c, l) => img.px(X, Y, o.worn(X, Y) ? idx(I, 3 + (l > 0.35 ? 1 : l < -0.35 ? -1 : 0)) : c) : undefined; linkAt(img, x, y, dir, k++ % 2 === 0, R, b, put); }
+  return P; }

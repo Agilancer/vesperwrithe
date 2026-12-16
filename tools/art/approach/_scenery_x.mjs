@@ -2,48 +2,50 @@
 import { mk, item, lift, basalt, over, shift, Shape, render, block, bar, bolt, spikeHead, rustRun, rustSpot, ring, chainPath, path, rope, twine, fray, whip, pole, strand,
   rime, shade, lichen, horns, thorn, leaf, H, idx, cl, lerp, cylTone, OL, ST, DP, LS, LH, CP, BL, I, BK, LF, WD, CL, MB, CR, BZ, EA, GR, BN, RG, RB, RU, DT, CY } from './_scenery_kit2.mjs';
 
-// ------------------------------------------------------------ sw_drag_shoe
-// a carter's drag shoe (a skid pan, 70 cm: the wheel is chained into it and slides down the switchback instead of turning): a forged iron slipper
-// with riveted cheeks, a heel stop and a toe turned up into an eye; laid on two iron pins in the rock, its heavy chain hanging in a loop from the toe
-// eye down under it and back up to a staple, where its end hook is hung. The sole is worn bright by the road.
-const dragShoe = () => mk(44, 46, (img) => {
-  // the staple (its crown standing off the rock, the legs driven in) and the pins
-  block(img, 3, 3, 8, 2, I, 2, { hi: 1 }); img.px(3, 5, OL); img.px(10, 5, OL);
-  // the chain: from the toe eye down round under the shoe and up to the staple; its hook over the staple's crown
-  chainPath(img, [[39, 8], [39.5, 17], [36, 26], [27, 33], [16, 34], [8, 29], [5.5, 20], [6, 12], [7, 8]], { s: 5, b: 2 });
-  for (const [x, y, c] of [[7, 7, I[3]], [7, 6, I[3]], [7, 5, I[4]], [6, 2, I[4]], [7, 2, I[4]], [8, 3, I[3]], [5, 2, I[3]], [5, 3, I[2]]]) img.px(x, y, c);
-  for (const px of [13, 30]) { spikeHead(img, px, 15, I, 2); }
-  // the shoe, side-on: a sole that sweeps up at the toe like a sledge runner into a forged eye, a riveted cheek tallest at the heel, the heel stop
-  const sh = new Shape(44, 46);
-  sh.poly([[10, 13], [31, 13], [34, 12], [36.5, 9.5], [38, 6], [40, 6.5], [39, 10.5], [36, 14.5], [32, 16], [10, 16]], 1);       // the sole and its toe sweep
-  sh.poly([[11, 6], [16, 7], [31, 10], [33, 13], [11, 13]], 2);                                                                // the cheek, falling toward the toe
-  sh.poly([[8.5, 3.5], [12, 3.5], [12, 16], [8.5, 16]], 3);                                                                     // the heel stop
-  sh.ring(39, 5, 1.2, 2.9, 4);
-  render(img, sh, { 1: { R: I, b: 2, mode: 'box', hi: 2, rt: 1, lo: 1 }, 2: { R: I, b: 2, mode: 'box', hi: 2, rt: 1, lf: 1, lo: 1 }, 3: { R: I, b: 2, mode: 'box', hi: 2, rt: 1 }, 4: { R: I, b: 3, mode: 'box', hi: 1, rt: 1 } });
-  for (let x = 11; x <= 34; x++) img.px(x, 15, x % 7 === 3 ? I[3] : I[4]);      // the sole's tread, worn bright
-  for (let x = 12; x <= 31; x++) img.px(x, 13, I[1]);                          // the shadow of the cheek's lip on the sole
-  for (const [x, y] of [[14, 8], [20, 9], [26, 10]]) bolt(img, x, y, I, 3);
-  // scores on the cheek where wheels ground in it; rust where the wet sits
-  for (let k = 0; k < 4; k++) { img.px(16 + k, 11 - (k >> 1), I[3]); img.px(23 + k, 11 + (k >> 2), I[3]); }
-  rustRun(img, 15, 11, 4, 1); rustSpot(img, 28, 13); rustRun(img, 10, 9, 5, 1);
-  rime(img, 9, 39, { seed: 3, dens: 0.6, only: (x, y) => y < 10 });
+// ------------------------------------------------------------ sw_saddle_rack
+// the guard post's spare saddle for the gallopers who carry word up to the Gate: a war saddle (60 cm: 22 px long) with a tall cantle and pommel,
+// set astride an iron rack bar held off the rock in two forged brackets; Velscour's blood-red saddlecloth under it, fringed; the leather flap,
+// the stirrup leather with its buckle and the iron stirrup hanging
+const saddleRack = () => mk(40, 40, (img) => {
+  const sh = new Shape(40, 40);
+  sh.rect(2, 16, 36, 2, 4);                                                                                                       // the rack bar
+  sh.poly([[6, 14], [34, 14], [34.5, 26], [32, 29], [8, 29], [5.5, 26]], 1);                                                     // the saddlecloth
+  sh.poly([[7.5, 16], [32.5, 16], [33, 13.5], [32, 10.5], [30.5, 8], [28.5, 7.5], [27, 9.5], [25, 11], [15, 11], [12.5, 9], [11.5, 6], [10, 4.5], [8, 4.5], [6.5, 6], [7.5, 9], [7.5, 13]], 3);  // the tree
+  sh.poly([[12, 15], [28, 15], [28.5, 22], [26, 25], [14, 25], [11.5, 22]], 2);                                                   // the flap
+  render(img, sh, { 1: { R: CP, b: 2, mode: 'box', hi: 1, rt: 1, lf: 1, lo: 1 }, 2: { R: WD, b: 2, mode: 'box', hi: 1, rt: 1, lf: 1, lo: 1 },
+    3: { R: WD, b: 3, mode: 'box', hi: 1, rt: 1, lf: 1, lo: 2, tone: (x, y) => (y > 12 ? -1 : 0) }, 4: { R: I, b: 2, mode: 'box', hi: 2, lo: 1 } });
+  // the brackets behind the bar's ends: small forged plates nailed to the rock
+  for (const bx of [2, 36]) { for (let y = 13; y <= 20; y++) { if (y === 16 || y === 17) continue; img.px(bx, y, I[1]); img.px(bx + 1, y, I[2]); } bolt(img, bx, 13, I, 3); bolt(img, bx, 19, I, 3); }
+  // the seat: a lit run along it where the moon catches the leather; the cantle's front face; the pommel's brass-bound roll
+  for (let x = 15; x <= 24; x++) img.px(x, 11, WD[4]); for (let y = 6; y <= 9; y++) img.px(12 - (y < 8 ? 1 : 0), y, WD[4]);
+  for (const [x, y, c] of [[29, 8, BZ[4]], [30, 8, BZ[5]], [31, 9, BZ[4]], [28, 9, BZ[3]]]) img.px(x, y, c);
+  // the cloth's border and fringe
+  for (let x = 8; x <= 32; x++) { img.px(x, 27, CP[1]); if (x % 2 === 0) img.px(x, 30, CP[1]); }
+  // the flap's stitched edge
+  for (let x = 14; x <= 26; x += 2) img.px(x, 23, WD[3]);
+  // the stirrup leather down over the flap, its buckle, the iron stirrup hanging under the cloth
+  for (let y = 14; y <= 31; y++) { img.px(19, y, WD[1]); img.px(20, y, WD[3]); }
+  for (const [x, y, c] of [[18, 19, I[3]], [19, 19, I[4]], [20, 19, I[4]], [21, 19, I[3]], [18, 20, I[2]], [21, 20, I[3]], [18, 21, I[2]], [19, 21, I[2]], [20, 21, I[3]], [21, 21, I[3]]]) img.px(x, y, c);
+  for (const [x, y, c] of [[18, 32, I[2]], [19, 32, I[3]], [20, 32, I[4]], [21, 32, I[3]], [17, 33, I[2]], [22, 33, I[4]], [16, 34, I[2]], [23, 34, I[3]], [16, 35, I[1]], [23, 35, I[3]]]) img.px(x, y, c);
+  for (let x = 15; x <= 24; x++) { img.px(x, 36, x > 20 ? I[4] : I[3]); img.px(x, 37, I[1]); }
+  rime(img, 7, 32, { seed: 6, dens: 0.5, only: (x, y) => y < 9 });
   return []; });
 
 // ------------------------------------------------------------ sw_road_marker
-// an arch-headed tablet of dressed grey stone set into the basalt by the road: the horns cut at its head, VII (turns left to the Gate) and an upward
-// chevron cut deep and once painted red, the paint flaking; a crack across its foot with lichen in it, frost along the arch
+// a gable-headed waymark of dressed grey stone set into the basalt by the road: the horns cut at its head, VII (turns left to the Gate) and an upward
+// chevron cut deep and once painted red, the paint flaking; a crack across its foot with lichen in it, frost along the gable
 const glyphs = { V: ['X.....X', 'X.....X', '.X...X.', '.X...X.', '.X...X.', '..X.X..', '..X.X..', '...X...'], I: ['XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX'],
   A: ['...X...', '..XXX..', '.XX.XX.', 'XX...XX'] };
 const roadMarker = () => mk(32, 42, (img) => {
   const x0 = 3, x1 = 28, y0 = 3, y1 = 39, cx = 15.5, r = 12.5, sh = new Shape(32, 42);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const top = y0 + r; if (y < top && Math.hypot(x + 0.5 - (cx + 0.5), y + 0.5 - top) > r + 0.5) continue; sh.set(x, y, 1); }
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (y < y0 + 6 - Math.floor((x1 - x0) / 2 - Math.abs(x + 0.5 - (cx + 0.5))) * 0.5 + 0.5) continue; sh.set(x, y, 1); }
   render(img, sh, { 1: { R: CY, b: 4, mode: 'box', hi: 1, rt: 1, lf: 1, lo: 1, tone: (x, y) => (H(x >> 2, y >> 1, 5) > 0.8 ? -1 : 0) } });
   // a sunk border round the face (a 1 px groove, a lit lip inside it at the foot and west)
   for (let y = y0 + 2; y <= y1 - 2; y++) for (let x = x0 + 2; x <= x1 - 2; x++) { if (!sh.get(x, y)) continue; const rim = !sh.get(x, y - 3) || !sh.get(x + 3, y) || !sh.get(x - 3, y) || !sh.get(x, y + 3);
     const inner = !sh.get(x, y - 2) || !sh.get(x + 2, y) || !sh.get(x - 2, y) || !sh.get(x, y + 2); if (inner && rim) img.px(x, y, CY[2]); }
   // cut letters: each stroke 2 px, the groove's upper-east wall in shadow, its floor painted red (flaking to the stone), a lit lip below-west
   const cut = new Set(); const put = (x, y) => cut.add(y * 64 + x);
-  horns(16, 8, 's', put);
+  horns(16, 9, 's', put);
   let gx = 7; for (const ch of 'VII') { const g = glyphs[ch]; g.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === 'X') { put(gx + i, 19 + j); if (ch === 'V') put(gx + i + 1, 19 + j); } }); gx += (ch === 'V' ? 8 : 2) + 2; }
   glyphs.A.forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === 'X') put(12 + i, 30 + j); });
   for (const k of cut) { const x = k % 64, y = Math.floor(k / 64), shadow = !cut.has((y - 1) * 64 + x) || !cut.has(y * 64 + x + 1), flaked = H(x >> 1, y >> 1, 12) > 0.7;
@@ -144,8 +146,8 @@ const tollBox = () => mk(34, 46, (img) => {
   return []; });
 
 export const ITEMS = [
-  lift(item('sw_drag_shoe', 'A carter\'s iron drag shoe laid on two pins in the rock, riveted cheeks, a heel stop, its toe turned up into an eye; the heavy chain hangs in a loop under it to a staple where its hook is hung: chained under a wheel for the descent', 'wall', dragShoe), 34),
-  lift(item('sw_road_marker', 'An arch-headed grey stone tablet set in the rock by the road: Velscour\'s horns, VII and an upward chevron cut deep, the red paint in them flaking; a crack across its foot with lichen, frost on the arch', 'wall', roadMarker), 30),
+  lift(item('sw_saddle_rack', 'The guard post\'s spare saddle for the gallopers: a war saddle with a tall cantle and pommel astride an iron rack bar in two forged brackets, Velscour\'s blood-red fringed saddlecloth under it, the stirrup hanging on its buckled leather', 'wall', saddleRack), 26),
+  lift(item('sw_road_marker', 'A gable-headed grey stone waymark set in the rock by the road: Velscour\'s horns, VII and an upward chevron cut deep, the red paint in them flaking; a crack across its foot with lichen, frost on the arch', 'wall', roadMarker), 30),
   lift(item('sw_thorn_curtain', 'A black thorn rooted in a crack of the rock, its stems thrown out and bent flat to the left by the wind, a few leaves clinging; its roots cling to the face below along its cracks, forking and tapering to hair roots', 'wall', thornCurtain), 22),
   lift(item('sw_crossbow_pegs', 'A crossbow laid flat on two oak pegs, seen from above as it hangs: tiller with groove and bone nut, the strung steel prod in its cord bridle, the stirrup; the goat\'s-foot spanning lever on a third peg and a leather bag of bolts on its strap', 'wall', crossbowPegs), 44),
   lift(item('sw_toll_box', 'The switchback\'s toll box: an iron-bound oak box let into a dressed recess under a lintel carved with the horns, a slot in a plate rubbed bright, a hasp and a heavy padlock, an iron rain-drip', 'wall', tollBox), 30),

@@ -72,8 +72,8 @@ const hideOffcut = () => mk(38, 10, (img) => {
   return []; });
 
 // ------------------------------------------------------------ sx_nosing_kerb
-// a nosing stone from the flight, broken out and lying in two pieces where it fell: the rounded nosing worn smooth along its top, the stump of
-// an iron handrail post still leaded into its socket and bent over, dye dried in the break; grit round it
+// a nosing stone from the flight, broken out and lying in two pieces where it fell, both flat: the rounded nosing worn smooth along its top,
+// the snapped stump of an iron handrail post still upright in its lead collar, dull madder dried in the break; chips round it
 const nosingKerb = () => mk(46, 14, (img) => {
   const foot = 12;
   // a stone outline filled and lit: top +2 (the nosing's round), east +1, the broken faces rough; o.round rounds its top east corner
@@ -81,18 +81,19 @@ const nosingKerb = () => mk(46, 14, (img) => {
     for (let y = 0; y < 14; y++) for (let x = 0; x < 46; x++) { if (!sh.get(x, y)) continue; let t = 3; const top = !sh.get(x, y - 1), rt = !sh.get(x + 1, y), lf = !sh.get(x - 1, y);
       if (top) t = 5; else if (!sh.get(x, y - 2)) t = 4; else if (rt) t = 4; else if (lf) t = 2; if (!sh.get(x, y + 1)) t = 2; if (!top && H(x >> 2, y >> 1, seed) > 0.8) t -= 1; img.px(x, y, ST[cl(t, 1, 6)]); }
     return sh; };
-  // the long piece lying flat (its nosing along the top, worn pale where feet went), the short piece tipped up against it on its broken end
-  stone([[2, foot + 1], [2, foot - 5], [4, foot - 6], [22, foot - 6], [24, foot - 5], [24, foot + 1]], 3);
-  for (let x = 7; x < 19; x++) img.px(x, foot - 6, ST[6]); for (let x = 3; x < 24; x++) img.px(x, foot - 3, ST[2]);
-  stone([[24, foot + 1], [29, foot - 8], [31, foot - 9], [42, foot - 3], [42, foot - 1], [40, foot + 1]], 7);
-  for (let k = 0; k < 9; k++) img.px(30 + k, foot - 7 + Math.round(k * 0.55), ST[2]);
-  // dye dried in the break, madder-dark
-  for (const [x, y] of [[24, foot - 4], [25, foot - 2], [24, foot - 1]]) over(img, x, y, CP[0]);
-  // the handrail stump in its lead collar, standing out of the tipped piece and bent over
-  for (const [x, y] of [[34, foot - 7], [35, foot - 7], [36, foot - 6]]) img.px(x, y, ST[5]);
-  for (const [x, y, c] of [[34, foot - 8], [35, foot - 9], [35, foot - 10], [36, foot - 11], [37, foot - 12], [38, foot - 12], [39, foot - 12]].map((p, i) => [...p, i < 3 ? 3 : 4])) { img.px(x, y, I[c]); img.px(x + 1, y, I[c + 1]); }
-  img.px(40, foot - 12, I[2]); for (const [x, y] of [[33, foot - 7], [37, foot - 6]]) over(img, x, y, ZR[1]);
-  for (const x of [0, 1, 43, 44]) img.px(x, foot, ST[2]);
+  // the long piece lying flat (its nosing along the top, worn pale where feet went); its broken end rough and dyed
+  stone([[2, foot + 1], [2, foot - 5], [4, foot - 6], [24, foot - 6], [26, foot - 4], [25, foot - 2], [26, foot + 1]], 3);
+  for (let x = 7; x < 18; x++) img.px(x, foot - 6, ST[6]); for (let x = 3; x < 25; x++) img.px(x, foot - 3, ST[2]);
+  // the broken-off piece lying flat beside it, low and lumpy, its break face (west) rough and dark; two chips between
+  stone([[30, foot + 1], [30, foot - 3], [32, foot - 5], [35, foot - 4], [38, foot - 5], [41, foot - 3], [43, foot - 1], [43, foot + 1]], 7);
+  for (let y = foot - 3; y <= foot; y++) { over(img, 30, y, ST[1]); over(img, 31, y, ST[2]); }
+  for (const [x, y] of [[27, foot - 1], [28, foot - 1], [27, foot], [28, foot]]) img.px(x, y, ST[y < foot ? 4 : 2]);
+  // dye dried in the break: a dull madder stain on the long piece's broken end
+  for (const [x, y] of [[25, foot - 3], [24, foot - 2], [25, foot - 1], [24, foot]]) over(img, x, y, CPP[1]);
+  // the stump of the iron handrail post in its lead collar near the long piece's end, snapped off nearly flush and rusted at the break
+  for (let i = -1; i <= 2; i++) img.px(19 + i, foot - 7, ST[i > 0 ? 6 : 5]);
+  for (let j = 8; j < 10; j++) { img.px(19, foot - j, j === 9 ? ZR[1] : I[3]); img.px(20, foot - j, j === 9 ? ZR[2] : I[4]); }
+  for (const x of [0, 1, 44, 45]) img.px(x, foot, ST[2]);
   return []; });
 
 export const ITEMS = [
@@ -100,5 +101,5 @@ export const ITEMS = [
   front('sx_lime_lump', 'Lumps of slaked lime spilled from the pits, cracked and crumbling to grit, damp grey at the foot, the broken head of a wooden lime scoop stuck in the biggest', limeLump),
   front('sx_dye_dish', 'A shallow glazed earthen dish of dull woad liquor set on the ground, the liquor level under the rim, a peeled dip stick across it, a flat dark spill beside', dyeDish),
   front('sx_hide_offcut', 'Trimmings from the fleshing beam: a strip of belly edge, a pate folded double showing its pale flesh side, a curled shank cut off clean', hideOffcut),
-  front('sx_nosing_kerb', 'A nosing stone broken out of the flight and lying in two pieces: the rounded nosing worn smooth, an iron handrail stump bent over in its leaded socket, madder dried in the break', nosingKerb),
+  front('sx_nosing_kerb', 'A nosing stone broken out of the flight and lying flat in two pieces: the rounded nosing worn smooth, the snapped stump of an iron handrail post upright in its lead collar, dull madder dried in the break, chips between', nosingKerb),
 ];

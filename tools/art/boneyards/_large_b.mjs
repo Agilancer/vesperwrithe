@@ -1,4 +1,5 @@
 // The Bone Yards large B (roster in _large_a.mjs): the bier under its pall, the Ashwardens' pyre, the Watch's lantern post.
+import { lerp } from './_large_kit.mjs';
 import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, ba, shade, post, beam, pole, cord, rope, bar, rivet, ring, padlock, rust, nodule, flintWall, ashlar, quoins, limeRun, letters, slate,
   earthHeap, sod, turf, watchLantern, handBell, wheel, drape, H, cl, idx, DP, ST, EA, GR, LF, BK, WD, I, LM, BN, DT, RU, GB, RB, AS, HL, FS, LS, CRM, BZ, CP, FL } from './_large_kit.mjs';
 
@@ -12,20 +13,21 @@ const bierHerse = () => mk(132, 76, (img) => {
   for (const x of [24, 102]) { post(img, x, 46, 5, 29, WD, 2, { seed: x }); rc(img, x - 1, 73, 7, 2, WD[1]); }
   beam(img, 24, 64, 83, 3, WD, 2, { seed: 4 });
   for (const [x0, x1, flip] of [[2, 24, 0], [107, 130, 1]]) for (let x = x0; x < x1; x++) { const fromEnd = flip ? x1 - 1 - x : x - x0, th = fromEnd < 6 ? 2 : 3, y0 = 43 + (th === 2 ? 1 : 0); for (let j = 0; j < th; j++) img.px(x, y0 + j, WD[j === 0 ? 4 : j === th - 1 ? 2 : 3]); if (fromEnd === 0) for (let j = 0; j < th; j++) img.px(x, y0 + j, WD[flip ? 4 : 2]); }
-  // the pall: hung from the ridge between two finialled uprights, sagging between them, folds down to a border, a fringe and a hem 6 over the floor
-  const sag = (x) => top + Math.round(3 * Math.sin(Math.max(0, Math.min(1, (x - 28) / 76)) * Math.PI));
-  for (let x = 20; x < 112; x++) { const y0 = x < 28 ? top + Math.round((28 - x) * 0.5) : x > 104 ? top + Math.round((x - 104) * 0.5) : sag(x);
-    for (let y = y0; y < 69; y++) { if (x < 22 && y < 30) continue; if (x > 109 && y < 30) continue; img.px(x, y, BK[2]); } }
-  // folds: tight under the ridge, flaring as they fall, each its own width; a lit crest, a shadowed trough
-  const folds = []; for (let x = 21, k = 0; x < 111; k++) { const w = 6 + Math.floor(H(k, 2, 7) * 5); folds.push([x, Math.min(w, 111 - x)]); x += w; }
-  for (const [fx, fw] of folds) for (let y = 22; y < 58; y++) { const v = (y - 22) / 36, crest = fx + Math.round(fw * (0.35 + 0.2 * v)); for (let x = fx; x < fx + fw; x++) { let t = 2; if (x === fx) t = 1; else if (x === crest || x === crest + 1) t = 3; else if (x === crest + 2 && v > 0.4) t = 3; if (x === fx + fw - 1 && v > 0.3) t = 1; if (x >= 106) t += 1; img.px(x, y, BK[t]); } }
-  for (let x = 20; x < 112; x++) { img.px(x, 22, BK[3]); img.px(x, 23, BK[2]); }
-  for (let x = 20; x < 112; x++) { const y0 = x < 28 ? top + Math.round((28 - x) * 0.5) : x > 104 ? top + Math.round((x - 104) * 0.5) : sag(x); for (let y = y0; y < 22; y++) img.px(x, y, BK[y === y0 ? 4 : y === y0 + 1 ? 3 : 2]); }
-  // the border band (bone-pale, a running stitch of oxblood), the fringe, the cross
-  for (let x = 20; x < 112; x++) { rc(img, x, 58, 1, 5, LM[x > 100 ? 2 : 1]); img.px(x, 58, LM[2]); img.px(x, 62, LM[0]); if (x % 4 < 2) img.px(x, 60, CP[1]); }
-  for (let x = 20; x < 112; x++) { const fl = 3 + ((x >> 1) % 3 === 1 ? 1 : 0); for (let j = 0; j < fl; j++) img.px(x, 63 + j, (x % 2 === 0) ? LM[j < 2 ? 1 : 0] : (j < 2 ? BK[1] : 0)); }
-  for (const [fx, fw] of folds) for (let x = fx; x < fx + fw; x++) if (x - fx === 0) { img.px(x, 58, LM[0]); }
-  for (let y = 26; y < 54; y++) { img.px(65, y, LM[1]); img.px(66, y, LM[2]); img.px(67, y, LM[1]); } for (let x = 56; x < 77; x++) { img.px(x, 33, LM[2]); img.px(x, 34, LM[1]); } for (let x = 56; x < 77; x++) img.px(x, 35, BK[1]);
+  // the pall: hung from the ridge between two finialled uprights, sagging between them; it falls in folds that fan out as they drop, so its
+  // sides flare, and its hem hangs lowest at the four corners, a bone-pale border and a fringe along it
+  const cxp = 66, hwT = 45, hwB = 50, yT = 22, yH = 58, hwAt = (y) => lerp(hwT, hwB, cl((y - yT) / (yH - yT), 0, 1)), hem = (x) => yH + Math.round(4 * Math.pow(cl(Math.abs(x + 0.5 - cxp) / hwB, 0, 1), 3));
+  const sag = (x) => top + Math.round(3 * Math.sin(Math.max(0, Math.min(1, (x - 28) / 76)) * Math.PI)), ridge = (x) => x < 28 ? top + Math.round((28 - x) * 0.5) : x > 104 ? top + Math.round((x - 104) * 0.5) : sag(x);
+  const folds = []; for (let p = 0, k = 0; p < 2 * hwT; k++) { const w = 6 + Math.floor(H(k, 2, 7) * 5); folds.push([p, Math.min(w, 2 * hwT - p)]); p += w; }
+  for (let y = yT; y < yH + 6; y++) for (let x = 14; x < 118; x++) { const hw = hwAt(y), u = (x + 0.5 - cxp) / hw; if (Math.abs(u) > 1 || y >= hem(x)) continue;
+    const v = (y - yT) / (yH - yT), pp = (u + 1) * hwT, f = folds.find(([f0, fw]) => pp >= f0 && pp < f0 + fw) || folds[folds.length - 1], ph = (pp - f[0]) / f[1], crest = 0.35 + 0.2 * v;
+    let t = 2; if (ph < 0.12) t = 1; else if (Math.abs(ph - crest) < 0.13) t = 3; else if (ph > 0.86 && v > 0.3) t = 1; if (u > 0.86) t += 1; img.px(x, y, BK[cl(t, 0, 4)]); }
+  for (let x = 20; x < 112; x++) { const y0 = ridge(x); for (let y = y0; y < yT; y++) img.px(x, y, BK[y === y0 ? 4 : y === y0 + 1 ? 3 : 2]); img.px(x, yT, BK[3]); }
+  // the border band along the hem (bone-pale, a running stitch of madder), then the fringe
+  for (let x = 14; x < 118; x++) { const hw = hwAt(yH), u = (x + 0.5 - cxp) / hw; if (Math.abs(u) > 1) continue; const y0 = hem(x);
+    for (let j = 0; j < 5; j++) img.px(x, y0 + j, LM[j === 0 ? 2 : j === 4 ? 0 : u > 0.8 ? 2 : 1]); if (x % 4 < 2) img.px(x, y0 + 2, CP[1]);
+    const fl = 3 + ((x >> 1) % 3 === 1 ? 1 : 0); for (let j = 0; j < fl; j++) img.px(x, y0 + 5 + j, (x % 2 === 0) ? LM[j < 2 ? 1 : 0] : (j < 2 ? BK[1] : 0)); }
+  // the long cross worked on its side
+  for (let y = 26; y < 52; y++) { img.px(65, y, LM[1]); img.px(66, y, LM[2]); img.px(67, y, LM[1]); } for (let x = 57; x < 76; x++) { img.px(x, 33, LM[2]); img.px(x, 34, LM[1]); img.px(x, 35, BK[1]); }
   // the herse uprights pierce the pall at its corners: iron knobs, and the tented cloth falling off them
   for (const x of [27, 104]) { rc(img, x, top - 6, 2, 8, I[3]); img.px(x + 1, top - 6, I[4]); ba && shape(img, (s) => s.ell(x + 1, top - 8, 2.5, 2.5, 1), { 1: { R: I, b: 3, mode: 'ball' } }); for (let j = 0; j < 8; j++) { img.px(x - 1, top + 2 + j, BK[1]); img.px(x + 2, top + 2 + j, BK[3]); } }
   // a wreath of yew sprigs laid on the pall's ridge
