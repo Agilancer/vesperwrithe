@@ -77,13 +77,15 @@ const silCastle = silStrip(240, (S, T, H) => { const cx = 352, dist = (x) => { l
   S.rect(c + 22, 44, c + 40, 62, 2); S.poly([[c + 20, 45], [c + 31, 32], [c + 42, 45]], 2); S.poly([[c + 28.5, 38], [c + 31, 8], [c + 33.5, 38]], 2);
   S.rect(c + 42, 36, c + 54, 84, 2); for (let x = c + 42; x < c + 54; x += 4) S.rect(x, 32, x + 2, 36, 2);
   slit(S, c - 2, 34, 2, 5); slit(S, c + 8, 48, 2, 4); slit(S, c - 46, 50, 2, 4);
-  // the town on the slopes below the crag; the castle road climbing the faces to the gate
-  const lv = [118, 134, 150, 166, 182, 198, 214], fl = [];
-  for (const [x, sg, k1] of [[262, 1, 0], [160, 1, 3], [430, -1, 3]]) { let sx = x, s = sg; for (let k = lv.length - 2; k > k1; k--) { const ex = sx + s * Math.round((lv[k] - lv[k - 1]) * 1.2); fl.push([sx, lv[k], ex, lv[k - 1]]); sx = ex + s * 2; s = -s; } }
-  const keep = (x, w, k) => fl.some(([a, , b]) => x + w > Math.min(a, b) - 2 && x < Math.max(a, b) + 2);
-  const k0 = terraced(S, (x) => { const d = dist(x); return hill(x) + 8 + (d > 30 ? (d - 30) * 0.55 : 0); }, lv, 61, { vw: 1, vh: 3, keep, lit: 0.05, jit: 56 });
-  for (const [xa, ya, xb, yb] of fl) if (k0[((xa % W) + W) % W] >= 0 && k0[((xb % W) + W) % W] >= 0 && k0[((xb % W) + W) % W] <= lv.indexOf(yb)) ribbon(S, xa, ya, xb, yb, 3);
-  roofs(S, 3, 226, 6, H, 15, { wmin: 22, wmax: 50, stacks: 0.2, gaps: 0.1 });
+  // the town on the slopes below the crag: lengths of terrace wall (lit copings) with houses packed on them, gaps of bare hill between,
+  // a flight up beside each wall's end; the right flank left to the rock
+  const lv = [116, 130, 144, 158, 172, 186, 200, 214], inT = (x, k) => { const d = dist(x); return hill(x) + 6 + (d > 24 ? (d - 24) * 0.7 : 0) < lv[k]; };
+  for (let k = 0; k < lv.length; k++) for (let i = 0, x = Math.round(hash(k, 0, 61) * 40); x < W; i++) { const len = 24 + Math.round(hash(k, i, 62) * 56), wh = 11 + Math.round(hash(k, i, 66) * 5), y = lv[k];
+    if (inT(x, k) && inT(x + len, k)) { S.rect(x, y, x + len, y + wh, 1);
+      for (let j = 0, hx = x + 1; hx < x + len - 6; j++) { const w = 7 + Math.round(hash(hx, k, 67) * 9), h = 6 + Math.round(hash(hx, k, 68) * 7); if (hx + w > x + len) break; if (hash(hx, k, 69) < 0.82) { S.rect(hx, y - h, hx + w, y, 3); const r = hash(hx, k, 70); if (r < 0.6) S.poly([[hx - 1, y - h + 1], [hx + w / 2, y - h - Math.round(w * 0.42)], [hx + w + 1, y - h + 1]], 3); else S.rect(hx - 1, y - h - 2, hx + w + 1, y - h, 3); if (hash(hx, k, 71) < 0.3) S.rect(hx + w - 4, y - h - 6, hx + w - 1, y - h + 1, 3); if (hash(hx, k, 72) < 0.07) slit(S, hx + 3, y - h + 3, 2, 3); } hx += w + Math.round(hash(hx, k, 73) * 4); }
+      const sg = dist(x) < 0 ? -1 : 1, fx = sg < 0 ? x : x + len; if (hash(k, i, 74) < 0.6) ribbon(S, fx + sg * -0 + (sg < 0 ? -16 : 16), y + wh, fx + (sg < 0 ? -1 : 1), y, 3); }
+    x += len + 6 + Math.round(hash(k, i, 63) * 34); }
+  const k0 = new Int8Array(W).fill(-1);
   return (T) => { copings(T, k0, lv, Dp[1], Dp[2], 7);
     for (const [x, y, l] of [[c - 40, 90, 16], [c - 22, 86, 22], [c + 6, 84, 26], [c + 30, 88, 18], [c + 47, 92, 14]]) for (let j = 0; j < l; j++) { const xx = x + (j > l * 0.45 ? 1 : 0); if (T.get(xx, y + j) === Dp[2]) T.px(xx, y + j, Dp[1]); if (j < l - 3 && T.get(xx + 1, y + j) === Dp[2]) T.px(xx + 1, y + j, Dp[3]); } }; });
 

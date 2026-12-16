@@ -142,9 +142,10 @@ export function net(img, x0, y0, w, h, inside, o = {}) { const c = o.c ?? 4, R =
     if (onH && onV) img.px(x, y, R[3]); else if (onH) img.px(x, y, R[(i + Math.floor(yy / c)) % 3 === 0 ? 1 : 2]); else if (onV && (yy % c) === 1) img.px(x, y, R[2]); else if (onV) img.px(x, y, R[1]); } }
 
 // a diamond-mesh net (as nets hang): twine on both diagonals every `c` px, a knot where they cross; inside(i, j) bounds it; tanned red-brown
-export function meshNet(img, x0, y0, w, h, inside, o = {}) { const c = o.c ?? 4, R = o.R || RG, b = o.b ?? 1;
+export function meshNet(img, x0, y0, w, h, inside, o = {}) { const c = o.c ?? 6, R = o.R || RG, b = o.b ?? 1;
+  // an open diamond lattice: twine 1 px on the diagonals (the rising strand lit, the falling one a step down), a 2 px knot where they cross
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!inside(i, j)) continue; const x = x0 + i, y = y0 + j, yy = j + Math.round((o.sag || 0) * Math.sin((i / Math.max(1, w)) * Math.PI)), a = ((i + yy) % c + c) % c, d = ((i - yy) % c + c) % c;
-    if (a === 0 && d === 0) img.px(x, y, R[b + 2]); else if (a === 0) img.px(x, y, R[b + 1]); else if (d === 0) img.px(x, y, R[b]); } }
+    if (a === 0 && d === 0) { img.px(x, y, R[b + 2]); if (inside(i + 1, j)) img.px(x + 1, y, R[b + 1]); } else if (a === 0) img.px(x, y, R[b + 1]); else if (d === 0 && !(((i - 1 + yy) % c + c) % c === 0 && ((i - 1 - yy) % c + c) % c === 0)) img.px(x, y, R[b]); } }
 // tint: every painted pixel in a rect takes ramp R by its own lightness (joints stay dark, lit edges stay lit): stains, silt, paint
 const LUM0 = (c) => 0.3 * (c & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * ((c >> 16) & 255);
 export function tint(img, x, y, w, h, R, o = {}) { const cut = o.cut || [14, 26, 42, 64, 92, 130]; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (!img.a(X, Y) || (o.only && !o.only(X, Y))) continue; const L = LUM0(img.get(X, Y)); let k = 0; while (k < cut.length && L >= cut[k]) k++; img.px(X, Y, R[cl(k + (o.off ?? 0), 0, R.length - 1)]); } }
@@ -204,7 +205,9 @@ export function shipLantern(img, cx, y, o = {}) { const w = o.w ?? 9, hw = w >> 
   for (let j = 0; j < 3; j++) for (let i = -1 - j - 1; i <= 1 + j + 1; i++) { const u = (i + hw) / w; img.px(cx + i, y + 4 + j, BZ[cl(3 + (j === 0 ? 1 : 0) + (u > 0.65 ? 1 : u < 0.3 ? -1 : 0), 0, 6)]); }
   hl(img, cx - hw, y + 7, w, BZ[2]); hl(img, cx - hw + 1, y + 7, w - 2, BZ[4]);
   // the glass: a dim warm core (flame 0..2), the moon's highlight on the east edge of the glass, guard wires
-  const gy = y + 8; for (let j = 0; j < gh; j++) for (let i = -hw; i <= hw; i++) { const u = Math.abs(i) / hw, v = j / gh; let c = u > 0.75 ? FL[0] : u > 0.4 ? FL[1] : v < 0.2 ? FL[1] : FL[2]; if (i === hw) c = GD[2]; if (i === -hw) c = BZ[1]; img.px(cx + i, gy + j, c); }
+  const gy = y + 8; for (let j = 0; j < gh; j++) for (let i = -hw; i <= hw; i++) { const u = Math.abs(i) / hw, v = j / gh; let c = u > 0.75 ? FL[0] : u > 0.4 ? FL[1] : v < 0.2 ? FL[1] : FL[2]; if (i === hw) c = GD[2]; if (i === -hw) c = BZ[1];
+    if (o.unlit) { c = i === hw ? MS[1] : i === hw - 1 && j < gh - 2 ? WT[2] : i === -hw ? BZ[1] : u > 0.4 ? WT[1] : v > 0.6 ? WT[0] : WT[1]; } img.px(cx + i, gy + j, c); }
+  if (o.unlit) { img.px(cx, gy + gh - 2, BK[1]); img.px(cx, gy + gh - 1, BK[0]); }
   for (const i of [-hw + 2, hw - 2]) for (let j = 0; j < gh; j++) img.px(cx + i, gy + j, IR[i > 0 ? 3 : 1]);
   hl(img, cx - hw, gy + (gh >> 1), w, IR[2]);
   // base and drip pan
