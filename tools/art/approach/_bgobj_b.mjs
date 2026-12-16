@@ -9,25 +9,33 @@ const embrasure = (T, x, y, lt) => { T.rect(x, y + 6, 16, 24, Dp[0]); T.rect(x +
   if (lt) T.L.push((T2) => { T2.rect(x + 2, y + 12, 12, 14, Wd[1]); T2.rect(x + 4, y + 14, 3, 6, Wd[2]); }); };
 
 // 5: a crossbow tower on a cyclopean base: a battered base of huge blocks, a shaft of black rock-faced gate-stone with embrasures, a timber gallery on raking struts
-// with red pavises planted along its rail and the great windlass crossbow laid out over the rail (stock, bow arms seen side-on as a curved bar, the string), a low slab roof
-export const crossbowTower = obj(230, 352, (T, W, H) => { const yb = H - 2, cx = 112, bw = 64, x0 = cx - bw / 2, x1 = cx + bw / 2, baseT = yb - 84, gy = yb - 236;
+// with red pavises planted along its rail, the great windlass crossbow laid side-on over the rail (the bow end-on at its head, the string along the stock to the nut,
+// the windlass at the butt), and a slab roof seen as a flat gable end
+export const crossbowTower = obj(230, 352, (T, W, H) => { const yb = H - 2, cx = 112, bw = 64, x0 = cx - bw / 2, x1 = cx + bw / 2, baseT = yb - 80, gy = yb - 216;
   cyclo(T, x0 - 22, baseT, x1 + 22, yb, { sz: 30, szy: 20, seed: 51, base: 2.2, mask: (x, y) => Math.abs(x + 0.5 - cx) < bw / 2 + 4 + (y - baseT) * 0.22, vol: (x) => (x > cx + 14 ? 0.8 : x < cx - 20 ? -0.7 : 0) });
   coping(T, x0 - 6, x1 + 6, baseT - 5, 5, { R: CY, seed: 52, bw: 20 });
-  rockface(T, x0, gy, x1, baseT - 5, { seed: 53, ch: 18, bw: 26, t: 2.2, ref: baseT - 5 }); for (let y = gy; y < baseT - 5; y++) { T.px(x1 - 1, y, at(BS, 4.2)); T.px(x0, y, Dp[0]); }
-  embrasure(T, cx - 8, gy + 30, false); embrasure(T, cx - 8, gy + 96, true);
-  // the gallery: a floor of beams on raking struts out of the shaft, posts, a rail, four pavises planted along it
-  const g0 = x0 - 26, g1 = x1 + 26, fl = gy - 2; for (let x = g0; x < g1; x++) for (let j = 0; j < 5; j++) T.px(x, fl + j, at(Wd, j === 0 ? 3.2 : j === 4 ? 1 : 2.1 + ((x - g0) % 23 === 0 ? -1 : 0)));
-  for (const [sx, dir] of [[g0 + 4, 1], [g1 - 6, -1]]) T.seg(sx, fl + 5, sx + dir * 24, fl + 32, 3, (x, y, j) => at(Wd, j === 2 ? 2.8 : j === 0 ? 1.2 : 2));
-  for (const px of [g0 + 2, cx - 1, g1 - 5]) { for (let y = fl - 46; y < fl; y++) for (let i = 0; i < 4; i++) T.px(px + i, y, at(Wd, i === 0 ? 1.2 : i === 3 ? 3 : 2)); }
-  [g0 + 20, g0 + 44, g1 - 46, g1 - 22].forEach((pcx, i) => pavise(T, pcx, fl, { h: 40, w: 22, dull: 0.6, prop: false, worn: i === 2, seed: i }));
-  for (let x = g0; x < g1; x++) { T.px(x, fl - 44, at(Wd, 3.2)); T.px(x, fl - 43, at(Wd, 1.6)); }
-  // the windlass crossbow laid over the rail, its stock reaching out to the right: a long stock, the bow (a curved bar seen edge-on) at its head, the string back to the nut
-  const sy = fl - 49, sx0 = cx - 18, sx1 = g1 + 34; for (let x = sx0; x < sx1; x++) for (let j = 0; j < 4; j++) T.px(x, sy + j, at(Wd, j === 0 ? 3.2 : j === 3 ? 1.2 : 2.2));
-  const by = sy + 1; for (let j = -17; j <= 17; j++) { const bx2 = sx1 - 6 - Math.round((j * j) / 40); T.rect(bx2, by + j, 3, 1, j < 0 ? Ir[3] : Ir[2]); }
-  T.seg(sx1 - 6 - 7, by - 17, sx0 + 40, sy + 1, 1, Bk[3]); T.seg(sx1 - 6 - 7, by + 17, sx0 + 40, sy + 3, 1, Bk[2]); T.rect(sx0 - 4, sy - 2, 8, 8, Ir[1]); T.rect(sx0 - 3, sy - 1, 6, 6, Ir[2]); for (let k = 0; k < 4; k++) T.seg(sx0, sy + 2, sx0 + Math.round(6 * Math.cos(k * 1.6)), sy + 2 + Math.round(6 * Math.sin(k * 1.6)), 1, Ir[3]);
-  // the roof: a low gable of slabs on the gallery posts, a pole with the iron horns
-  const rt = fl - 62; T.poly([[g0 - 6, rt + 12], [cx, rt - 14], [g1 + 6, rt + 12]], (x, y) => at(CY, ((rt + 12 - y) % 6 === 0 ? 1.4 : 2.4) + (x > cx ? 0.9 : -0.2))); for (let x = g0 - 6; x < g1 + 6; x++) T.px(x, rt + 12, Dp[0]);
-  pole(T, cx - 1, rt - 46, rt - 12, { w: 3, band: 12, finial: 'horns' }); banner(T, cx + 3, rt - 40, 12, 24, { tail: 'swallow', dull: 0.5, seed: 3, sway: -3, rod: false });
+  rockface(T, x0, gy, x1, baseT - 5, { seed: 53, bw: 30, t: 2.3, ref: baseT - 5 }); for (let y = gy; y < baseT - 5; y++) T.px(x0, y, Dp[0]);
+  embrasure(T, cx - 8, gy + 26, false); embrasure(T, cx - 8, gy + 86, true);
+  // the gallery: a floor of beams on raking struts out of the shaft, posts up to the roof, a rail, four pavises planted along it
+  const g0 = x0 - 32, g1 = x1 + 32, fl = gy - 2, eave = fl - 78; for (let x = g0; x < g1; x++) for (let j = 0; j < 5; j++) T.px(x, fl + j, at(Wd, j === 0 ? 3.2 : j === 4 ? 1 : 2.1 + ((x - g0) % 23 === 0 ? -1 : 0)));
+  for (const [sx, dir] of [[g0 + 4, 1], [g1 - 6, -1]]) T.seg(sx, fl + 5, sx + dir * 30, fl + 38, 3, (x, y, j) => at(Wd, j === 2 ? 2.8 : j === 0 ? 1.2 : 2));
+  for (const px of [g0, cx - 2, g1 - 4]) { for (let y = eave; y < fl; y++) for (let i = 0; i < 4; i++) T.px(px + i, y, at(Wd, i === 0 ? 1.2 : i === 3 ? 3 : 2)); }
+  for (let x = g0; x < g1; x++) { T.px(x, fl - 54, at(Wd, 3.2)); T.px(x, fl - 53, at(Wd, 2)); T.px(x, fl - 52, at(Wd, 1.2)); }
+  [g0 + 17, g0 + 47, g1 - 47, g1 - 17].forEach((pcx, i) => pavise(T, pcx, fl, { h: 46, w: 26, dull: 0.6, prop: false, worn: i === 2, seed: i }));
+  // the windlass crossbow laid side-on over the rail, its stock reaching out to the right: the bow seen END-ON at the head (a short iron-bound stub across the stock
+  // with a stirrup in front), the string drawn back along the top of the stock to the nut, the windlass (a drum, two crank spokes) at the butt
+  const sy = fl - 60, sx0 = cx - 20, sx1 = g1 + 36; for (let x = sx0; x < sx1; x++) for (let j = 0; j < 5; j++) T.px(x, sy + j, at(Wd, j === 0 ? 3.2 : j === 4 ? 1.2 : 2.2));
+  const bxh = sx1 - 9; T.rect(bxh, sy - 5, 5, 15, Ir[1]); T.rect(bxh + 1, sy - 4, 3, 13, Ir[2]); for (let y = sy - 4; y < sy + 9; y++) T.px(bxh + 3, y, Ir[3]); T.hline(bxh + 1, bxh + 3, sy - 4, Ir[3]);
+  T.hline(bxh - 1, bxh + 5, sy - 1, Dp[0]); T.hline(bxh - 1, bxh + 5, sy + 5, Dp[0]);   // the iron straps binding the bow to the stock
+  for (let y = sy - 2; y < sy + 8; y++) { T.px(sx1, y, y === sy - 2 || y === sy + 7 ? Ir[3] : Ir[2]); } T.px(sx1 - 1, sy - 2, Ir[2]); T.px(sx1 - 1, sy + 7, Ir[2]);   // the stirrup
+  const nut = sx0 + 34; T.hline(nut, bxh - 1, sy - 1, Bk[3]); T.rect(nut - 3, sy - 3, 4, 3, Ir[2]); T.hline(nut - 3, nut, sy - 3, Ir[3]);   // the string and the nut
+  T.rect(sx0 + 4, sy - 2, 18, 2, Ir[1]); T.hline(sx0 + 4, sx0 + 21, sy - 2, Ir[2]);   // the trigger bar
+  const wx = sx0 - 2, wy = sy + 2; T.rect(wx - 4, wy - 4, 9, 9, Ir[1]); T.rect(wx - 3, wy - 3, 7, 7, Ir[2]); T.hline(wx - 3, wx + 3, wy - 3, Ir[3]); T.px(wx, wy, Dp[0]);
+  for (let k = 0; k < 4; k++) { const a = 0.6 + k * Math.PI / 2; T.seg(wx, wy, wx + Math.round(9 * Math.cos(a)), wy + Math.round(9 * Math.sin(a)), 1, k < 2 ? Ir[3] : Ir[2]); }
+  // the roof: a slab gable end on the posts (its eave beam lit), a pole with the iron horns and a short swallow-tailed banner
+  for (let x = g0 - 6; x < g1 + 6; x++) { T.px(x, eave, at(Wd, 3)); T.px(x, eave + 1, at(Wd, 2)); T.px(x, eave + 2, at(Wd, 1)); T.px(x, eave + 3, Dp[0]); }
+  K.gable(T, g0 - 8, g1 + 8, eave, 24, { t: 2.0 }); T.rect(cx - 3, eave - 12, 6, 6, Dp[0]); T.rect(cx - 2, eave - 11, 4, 4, Dp[1]);
+  pole(T, cx - 1, eave - 66, eave - 26, { w: 3, band: 12, finial: 'horns' }); banner(T, cx + 3, eave - 60, 12, 24, { tail: 'swallow', dull: 0.5, seed: 3, sway: -3, rod: false });
   scree(T, x0 - 40, x1 + 40, yb, (x) => yb - 6 - Math.round(6 * Math.max(0, 1 - Math.abs(x - cx) / 70)), { seed: 54 }); });
 
 // 6: a switchback retaining wall with blind relieving arches (the par_relieving_arches construction), the road above with its parapet, a milestone, a banner pole, a

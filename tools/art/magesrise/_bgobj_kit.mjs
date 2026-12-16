@@ -107,7 +107,7 @@ export function stringCourse(T, x0, x1, y, o = {}) { const h = o.h ?? 9, R = o.R
   for (let x = x0; x < x1; x++) { const sh = cx !== undefined ? drumShade((x + 0.5 - cx) / r) : 0; for (let j = 0; j < h; j++) { let t = b + sh + (j === 0 ? 1.6 : j === 1 ? 0.6 : j === h - 1 ? -1.5 : j === h - 2 ? -0.5 : 0); if (x === x1 - 1) t += 0.5; T.px(x, y + j, at(R, t)); } }
   if (o.runes !== false) { const small = o.small ?? h < 10, rw = small ? 3 : 5, rh = small ? 5 : 7, ry = y + Math.round((h - rh) / 2), g = o.gap ?? 3, grp = o.grp ?? 3, panel = grp * (rw + g) + 9; let k = 0;
     for (let x = x0 + 4; x + panel < x1 - 2; x += panel) { for (let i = 0; i < grp; i++) { const xx = x + i * (rw + g), sh = cx !== undefined ? drumShade((xx + rw / 2 - cx) / r) : 0; if (sh < -0.8) continue; rune(T, xx, ry, (k++) * 3 + (o.seed ?? 0), { small, c: sh < -0.4 ? Gv[1] : Gv[2], core: sh < -0.4 ? Gv[2] : Gv[3] }); }
-      const nx = x + grp * (rw + g) + 2, sh = cx !== undefined ? drumShade((nx - cx) / r) : 0; if (sh > -0.8) { const ny = y + Math.round(h / 2) - 1; nail(T, nx, ny); T.px(nx - 1, ny + 1 - 1, at(R, b - 1)); } } }
+      const nx = x + grp * (rw + g) + 2, sh = cx !== undefined ? drumShade((nx - cx) / r) : 0; if (sh > -0.8) { const ny = y + Math.round(h / 2) - 1; nail(T, nx, ny); T.px(nx - 1, ny, at(R, b - 1)); } } } }
 // a corbel table: stepped corbels every `p` px under a band, the shadow between them
 export function corbels(T, x0, x1, y, o = {}) { const p = o.p ?? 8, h = o.h ?? 7, R = o.R ?? St, b = o.b ?? 3.2, cx = o.cx, r = o.r;
   for (let x = x0; x < x1; x++) { const k = pmod(x - x0 - 2, p), sh = cx !== undefined ? drumShade((x + 0.5 - cx) / r) : 0;

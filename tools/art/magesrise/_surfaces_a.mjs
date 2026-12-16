@@ -45,7 +45,7 @@
 //   mr_ceil_star        Pierced-star soffit (64)      a stone slab pierced with eight-point stars and crosses, dark behind
 //   mr_ceil_beam_ends   Interlace beam ends (64)      heavy beams running into the room, their carved ends knotted with interlace,
 //                                                     boarded ceiling between
-import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, blot, ring, RUNES, RUNES_S, cut, wardCut, deadCut, etch, stud, courses, block, chip, drumT,
+import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, blot, ring, field, RUNES, RUNES_S, cut, wardCut, deadCut, etch, stud, courses, block, chip, drumT,
   PL, ST, DP, IR, AU, BZ, GV, GB, IC, MO, CL, MB } from './_surfaces_kit.mjs';
 
 const S = 128;
@@ -171,28 +171,20 @@ function scorched() {
         for (let jj = 3; jj < h - 2; jj++) if (jj % 9 === 4) { T(im, x + 2, y + jj, PL, b - 0.6); T(im, x + 2, y + jj + 1, PL, b - 0.6); } }   // the slab's bed line, a tool step down its west margin
       x += w; done += w; n++; }
     y += h; });
-  // a strike: soot thrown out in rays (longer upward, where the heat rose); above the point it struck the face has spalled off in
-  // pale calcined flakes; the point itself melted, and the molten stone ran down the slab in drips that set as violet-black glass
-  const blast = (cx, cy, r, seed, o = {}) => { const dark = new Map(), put = (x, y, v) => { const k = wrap(x, S) + ',' + wrap(y, S); if ((dark.get(k) || 0) < v) dark.set(k, v); };
-    const n = o.rays || 11; for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + (h3(k, seed, 61) - 0.5) * 0.4, up = Math.max(0, -Math.sin(a)), len = r * (0.7 + 0.5 * h3(k, seed, 62)) * (1 + 0.6 * up) * (Math.sin(a) > 0.5 ? 0.6 : 1), w0 = 2.5 + 2 * h3(k, seed, 67);
-      for (let s = r * 0.2; s < len; s += 0.5) { const wd = w0 * (1 - s / len) + 0.6; for (let t = -wd / 2; t <= wd / 2; t += 0.5) put(Math.round(cx + Math.cos(a) * s - Math.sin(a) * t), Math.round(cy + Math.sin(a) * s + Math.cos(a) * t), s < len * 0.55 ? 2 : 1); } }
-    blot(im, cx, cy - 1, Math.round(r * 0.5), Math.round(r * 0.42), seed + 1, (x, y) => put(x, y, 2), 0.25);
-    for (const [k, v] of dark) { const [x, y] = k.split(',').map(Number); lift(im, x, y, -v); }
-    // spalls: two or three pale flakes broken out above and beside the strike, each with its dark broken lower edge
-    const fl = o.flakes || [[-0.45, -0.55, 0.26], [0.35, -0.6, 0.2], [0.62, -0.05, 0.14]];
-    fl.forEach(([fx, fy, fr], k) => { const x0 = cx + Math.round(fx * r), y0 = cy + Math.round(fy * r), rr = Math.max(2, Math.round(fr * r));
-      blot(im, x0, y0, rr, Math.max(2, Math.round(rr * 0.7)), seed + 9 + k, (x, y, e, dx, dy) => { let t = dy > rr * 0.35 ? 2.4 : dx - dy > rr * 0.5 ? 4.4 : 3.6; if (e > 0.8 && dy > 0) t = 1.6; T(im, x, y, MB, t); }, 0.35); });
-    // the melt: a fused cup at the strike, and drips run straight down from its lip, glassy, a moon point on each
-    blot(im, cx, cy, Math.max(2, Math.round(r * 0.24)), Math.max(2, Math.round(r * 0.18)), seed + 3, (x, y, e, dx, dy) => { let c = idx(DP, e < 0.6 ? 1 : 0); if (e > 0.35 && e < 0.7 && dx - dy > 0) c = idx(GV, 1); P(im, x, y, c); }, 0.2);
-    const nd = o.drips || 3; for (let k = 0; k < nd; k++) { const dx = Math.round((k - (nd - 1) / 2) * Math.max(2, r * 0.16) + (h3(k, seed, 68) - 0.5) * 2), len = Math.round(r * (0.35 + 0.45 * h3(k, seed, 69))), x = cx + dx, y0 = cy + Math.round(r * 0.12);
-      for (let j = 0; j < len; j++) { const w = j < len - 2 ? 2 : 1; P(im, x, y0 + j, idx(DP, 1)); if (w > 1) P(im, x + 1, y0 + j, j === 1 || j === 2 ? idx(IC, 4) : idx(GV, 1)); }
-      P(im, x, y0 + len, idx(DP, 0)); P(im, x + 1, y0 + len, idx(DP, 0)); P(im, x - 1, y0 + len - 1, idx(DP, 0)); lift(im, x, y0 + len + 1, 1); }
-    for (let k = 0; k < (o.cracks || 0); k++) { let a = [5.2, 0.5, 3.6][k] + h3(k, seed, 63) * 0.3, x = cx + Math.cos(a) * r * 0.3, y = cy + Math.sin(a) * r * 0.26; const len = r * (0.5 + 0.5 * h3(k, seed, 64));
+  // a strike: a broad scar, not a spot. Where it struck the slabs' faces fused to a glossy violet-black glaze (their joints still
+  // show through it; flow ridges stand in the glaze on the lit side, a moon sheen on the ridge tops); round that the stone is sooted
+  // black, then sooted lighter in a ragged rim that runs higher above the strike, where the heat rose; a crack or two runs off it
+  const blast = (cx, cy, r, seed, o = {}) => {
+    const F = field(seed, S, 5, 6), zone = (x, y) => { const dx = x - cx, dy = (y - cy) * (y < cy ? 0.62 : 1.15), a = Math.atan2(dy, dx); return Math.hypot(dx, dy) / r * (1 + 0.16 * Math.sin(a * 3 + seed) + 0.1 * Math.sin(a * 7 + seed * 2)) + F(x, y) * 0.12; };
+    for (let y = Math.round(cy - r * 1.7); y <= Math.round(cy + r * 0.9); y++) for (let x = Math.round(cx - r * 1.2); x <= Math.round(cx + r * 1.2); x++) {
+      const e = zone(x, y), c = G(im, x, y), jt = c === idx(DP, 0); if (e > 1) continue;
+      if (e < 0.42) { if (jt) continue; const rr = Math.hypot(x - cx, y - cy), lit = (x - cx) * 0.6 - (y - cy) * 0.8, ridge = Math.round(rr) % 5 === 0 && rr > 3 && lit > 0;
+        P(im, x, y, ridge ? idx(IC, rr < r * 0.25 ? 4 : 3) : Math.round(rr) % 5 === 1 && lit > 0 ? idx(GV, 1) : idx(DP, e < 0.2 ? 1 : 2)); }
+      else lift(im, x, y, e < 0.66 ? -2 : -1); }
+    for (let k = 0; k < (o.cracks || 0); k++) { let a = [5.4, 0.4, 3.4][k] + h3(k, seed, 63) * 0.3, x = cx + Math.cos(a) * r * 0.4, y = cy + Math.sin(a) * r * 0.4; const len = r * (0.5 + 0.4 * h3(k, seed, 64));
       for (let s = 0; s < len; s++) { a += (h3(k, s, seed) - 0.5) * 0.3; x += Math.cos(a); y += Math.sin(a); P(im, Math.round(x), Math.round(y), idx(DP, 0)); lift(im, Math.round(x), Math.round(y) + 1, 1); } }
-    for (let k = 0; k < (o.beads || 0); k++) { const a = -0.5 - h3(k, seed, 65) * 2.2, d = r * (0.62 + 0.35 * h3(k, seed, 66)), x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d * 0.9);
-      glyph(im, x, y, 'ab|cd', { a: idx(DP, 1), b: idx(IC, 3), c: idx(DP, 0), d: idx(GV, 1) }); }
   };
-  blast(40, 66, 24, 7, { cracks: 1, beads: 4, rays: 13, drips: 4 }); blast(102, 22, 11, 19, { beads: 2, rays: 9, drips: 2, flakes: [[-0.5, -0.6, 0.3], [0.5, -0.4, 0.22]] });
+  blast(42, 74, 34, 7, { cracks: 2 }); blast(104, 18, 14, 19, { cracks: 1 });
   return roll(im, 0, 20);
 }
 
