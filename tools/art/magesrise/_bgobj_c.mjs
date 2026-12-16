@@ -44,11 +44,13 @@ export const readingHall = () => mk(380, 360, (T) => { const cx = 190, yb = 359,
 // in the wound (darker, its shading turned), the broken edge fused to a dark glassy lip; scorch rings round the runes nearest the strike, a crack running down
 // from the break, a prism grown in the wound since, the fallen blocks of the crown at its foot
 export const blastedTower = () => mk(240, 330, (T) => { const cx = 110, yb = 315, w = 94, r = w / 2;
-  K.wardTower(T, cx, yb, { w, h: 300, cap: 40, storeys: [96, 88], wins: [[1, 0, false], [2, 0, false]], door: true, seed: 91, ring: 0 });
+  K.wardTower(T, cx, yb, { w, h: 300, cap: 40, storeys: [96, 88], wins: [[1, 0, false]], door: true, seed: 91, ring: 0 });
   // the break: the back edge high and ragged; the front edge torn lower toward the strike (right of centre), meeting the back edge at the limbs; between the
   // two the inside face of the far wall shows, its courses level, lit on its left (the moon comes over the far rim from the upper right)
-  const be = (x) => yb - 262 + Math.round(pn(x * 4, 64, 5) * 22 + pn(x * 4, 16, 6) * 8 + (x - cx) * 0.2);
-  const fe = (x) => { const u = (x + 0.5 - cx) / r; if (Math.abs(u) >= 1) return be(x); const dep = Math.sqrt(1 - u * u) * (40 + 46 * Math.exp(-(((u - 0.22) / 0.42) ** 2))) + pn(x * 4, 16, 4) * 10; return be(x) + Math.round(dep); };
+  // both edges follow the masonry: they step along whole blocks (about 9 px wide) and whole courses, the way dressed stone breaks
+  const qx = (x) => Math.floor((x - cx + 200) / 9) * 9 + 4.5 + cx - 200, qy = (y) => { const C = K.courseAt(yb - 14 - y, K.ABLAQ.chs); return y + C.ry - C.ch + 1; };
+  const be0 = (x) => yb - 266 + pn(x * 4, 64, 5) * 30 + pn(x * 4, 16, 6) * 10 + (x - cx) * 0.25, be = (x) => qy(Math.round(be0(qx(x))));
+  const fe = (x) => { const u = (qx(x) - cx) / r; if (Math.abs(u) >= 1) return be(x); const dep = Math.sqrt(1 - u * u) * (40 + 46 * Math.exp(-(((u - 0.22) / 0.42) ** 2))) + pn(x * 4, 16, 4) * 10; return Math.max(be(x), qy(Math.round(be0(qx(x)) + dep))); };
   for (let y = 0; y < yb; y++) for (let x = 0; x < T.w; x++) { if (Math.abs(x + 0.5 - cx) > r + 14) { if (y < yb - 120) T.px(x, y, 0); continue; } const bk = be(x), f = fe(x);
     if (y < bk) T.px(x, y, 0); else if (y < f && Math.abs(x + 0.5 - cx) < r) { const u = (x + 0.5 - cx) / r, C = K.courseAt(yb - 14 - y, K.ABLAQ.chs), pale = (C.row & 1) === 0; T.px(x, y, C.ry === 0 ? Dp[0] : at(pale ? Mb : Pl, (pale ? 1.4 : 0.9) - u * 0.7 + (y === bk ? 1 : 0))); } }
   // the fused lip along the front break: two rows of dark glass, glinting where the torn edge faces the moon

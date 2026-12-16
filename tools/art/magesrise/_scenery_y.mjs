@@ -146,8 +146,11 @@ const charmString = () => mk(26, 66, (img) => {
     img.px(x + 4, 31, RB[3]); img.px(x + 4, 32, RB[2]); }
   // a little blue charm-bag tied at its neck, its mouth frilled
   { const x = knot(41); cord(img, [[x - 1, 42], [x - 3, 44]], { w: 1, R: RB, b: 2 });
-    for (let y = 0; y < 10; y++) { const hw = y < 2 ? 2 - (y === 1 ? 1 : 0) : y === 2 ? 0.9 : Math.min(3.2, 1.5 + (y - 2) * 0.8) - (y === 9 ? 1 : 0); for (let i = Math.round(-hw); i <= Math.round(hw); i++) { const X = x - 4 + i; let t = 2 + (i > 0 ? 1 : 0) - (i < -1 ? 1 : 0) + (y === 9 ? -1 : 0); if (y < 2) t = y ? 1 : 3; img.px(X, 44 + y, GL[cl(t, 0, 3)]); } }
-    img.px(x - 4, 46, OC[3]); img.px(x - 5, 46, OC[2]); img.px(x - 3, 46, OC[3]); }
+    const X0 = x - 4, F = ['.2323.', '123232', '..11..'], W = [1.8, 2.3, 2.7, 3, 3, 3, 2.8, 2.2];
+    F.forEach((r, j) => { for (let i = 0; i < 6; i++) if (r[i] !== '.') img.px(X0 - 3 + i, 44 + j, GL[+r[i]]); });
+    img.px(X0 - 1, 46, OC[3]); img.px(X0, 46, OC[4]); img.px(X0 - 2, 46, OC[2]); img.px(X0 + 1, 46, OC[2]);
+    W.forEach((hw, j) => { for (let i = Math.round(-hw); i < Math.round(hw); i++) { const u = (i + 0.5) / hw, fold = Math.abs(u + 0.35 - j * 0.03) < 0.16 || Math.abs(u - 0.45 + j * 0.02) < 0.14; let t = 1 + (u > 0.15 ? 1 : 0) + (u > 0.6 && j < 6 ? 1 : 0) - (fold ? 1 : 0) - (j === 7 ? 1 : 0); img.px(X0 + i, 47 + j, GL[cl(t, 0, 3)]); } });
+  }
   // a small brass crotal below
   { const x = knot(52); cord(img, [[x + 2, 53], [x + 3, 55]], { w: 1, R: RB, b: 3 }); crotal(img, x + 4, 57.5, 2.4, 3); }
   // the tail: the cord's end whipped and frayed

@@ -38,29 +38,25 @@ function pedestal(img, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2)
   const cy = yb - base - 1 - dieH - cap; mould(img, x0 - 1, cy, w + 2, 'TFFd', LS, b); mould(img, x0, cy + 4, w, 'G', LS, b); mould(img, x0 + 1, cy + 5, w - 2, 'k', LS, b);
   return cy; }
 
-const hound = () => mk(84, 104, (img) => { const F = 103, cx = 42;
-  const top = pedestal(img, cx, F, 50, 30, { seed: 4 });
-  // weather on the pedestal: a stain run from the cornice drip, moss in the cornice's lee, chips at the base
-  for (const [x, l] of [[cx - 15, 7], [cx - 14, 4], [cx + 9, 5]]) for (let j = 0; j < l; j++) over(img, x, top + 7 + j, idx(LS, 2 + (j > l - 3 ? 1 : 0)));
-  mossAt(img, cx - 24, top, 7); mossAt(img, cx + 16, top + 1, 3);
-  chips(img, [[cx - 22, F - 3, 3], [cx + 17, F - 2]], LS, 4);
-  // the hound, a seated talbot clipped in yew, facing the moon: haunch, chest and body, forelegs, neck, head, ear, tail curled at the foot
-  const yT = top, s = new Shape(84, 104);
-  s.ell(cx - 9, yT - 13, 13, 13, 1);                                      // the haunch
-  s.rect(cx - 21, yT - 7, 26, 7, 1);                                       // the hind paw and the haunch's seat on the stone
-  s.poly([[cx - 18, yT - 16], [cx - 10, yT - 33], [cx - 2, yT - 40], [cx + 8, yT - 40], [cx + 14, yT - 30], [cx + 13, yT - 18], [cx - 4, yT - 8]], 2);   // body and chest
-  s.rect(cx + 3, yT - 23, 11, 23, 3); s.rect(cx + 2, yT - 4, 14, 4, 3);    // the forelegs clipped as one column, the paws
-  s.poly([[cx - 1, yT - 37], [cx + 2, yT - 50], [cx + 10, yT - 53], [cx + 15, yT - 40], [cx + 12, yT - 33]], 4);   // the neck
-  s.poly([[cx + 1, yT - 59], [cx + 11, yT - 62], [cx + 15, yT - 58], [cx + 24, yT - 56], [cx + 25, yT - 51], [cx + 15, yT - 49], [cx + 6, yT - 49], [cx + 1, yT - 53]], 5);  // the head and its square muzzle
-  s.poly([[cx + 3, yT - 58], [cx + 9, yT - 58], [cx + 9, yT - 50], [cx + 6, yT - 46], [cx + 3, yT - 49]], 6);       // the drop ear
-  s.poly([[cx - 24, yT - 4], [cx - 25, yT - 11], [cx - 21, yT - 13], [cx - 20, yT - 7], [cx - 14, yT - 4], [cx - 14, yT]], 7);   // the tail curled round the haunch
-  topiary(img, s, { 7: { rad: 2.5 }, 1: { rad: 9 }, 2: { rad: 7 }, 3: { rad: 4, facets: 6 }, 4: { rad: 5 }, 5: { rad: 4 }, 6: { rad: 2.5, lift: -0.15 } }, YEW,
-    { seed: 5, sprigs: [[cx - 4, yT - 41, -0.4, -1, 5], [cx + 15, yT - 24, 1, -0.3, 4]] });
-  // the notch between the forelegs and the breast line: the shears' cuts in shade
-  for (let j = yT - 20; j < yT - 4; j++) img.px(cx + 8, j, YEW[1]); for (let i = cx + 3; i < cx + 13; i++) if (img.a(i, yT - 23)) img.px(i, yT - 23, YEW[1]);
-  // the eye and the mouth line: two cuts deeper than the rest
-  img.px(cx + 14, yT - 57, YEW[0]); img.px(cx + 15, yT - 57, YEW[1]); hl(img, cx + 17, yT - 52, 7, YEW[1]);
-  cuts(img, [[cx + 6, yT - 40], [cx + 20, yT - 56], [cx - 12, yT - 26], [cx + 12, yT - 38]]);
+const hound = () => mk(80, 96, (img) => { const F = 95, cx = 38;
+  const top = pedestal(img, cx, F, 46, 32, { seed: 4 });
+  // weather on the pedestal: two rain streaks from the cornice drip, moss in the cornice's lee, chips at the base
+  for (const [x, l] of [[cx - 14, 8], [cx + 8, 5]]) for (let j = 0; j < l; j++) { over(img, x, top + 7 + j, idx(LS, 3)); if (j < l - 2) over(img, x + 1, top + 7 + j, idx(LS, 3)); }
+  mossAt(img, cx - 23, top, 6); chips(img, [[cx - 20, F - 3, 3], [cx + 15, F - 2]], LS, 4);
+  // the hound, a seated talbot clipped in yew, facing the moon: haunch, body and neck, forelegs, head, drop ear, tail curled at the foot
+  const yT = top, s = new Shape(80, 96);
+  s.ell(cx - 8, yT - 12, 12, 12, 1); s.rect(cx - 19, yT - 6, 22, 6, 1);
+  s.poly([[cx - 14, yT - 17], [cx - 2, yT - 33], [cx + 2, yT - 42], [cx + 6, yT - 46], [cx + 12, yT - 41], [cx + 14, yT - 31], [cx + 13, yT - 20], [cx + 2, yT - 12], [cx - 10, yT - 9]], 2);
+  s.rect(cx + 4, yT - 22, 10, 22, 3); s.rect(cx + 3, yT - 3, 13, 3, 3);
+  s.poly([[cx + 2, yT - 46], [cx + 5, yT - 51], [cx + 10, yT - 52], [cx + 14, yT - 49], [cx + 16, yT - 48], [cx + 22, yT - 47], [cx + 23, yT - 43], [cx + 22, yT - 39], [cx + 15, yT - 39], [cx + 9, yT - 41], [cx + 4, yT - 43]], 4);
+  s.poly([[cx + 4, yT - 49], [cx + 10, yT - 49], [cx + 10, yT - 41], [cx + 7, yT - 37], [cx + 4, yT - 40]], 5);
+  s.poly([[cx - 21, yT - 3], [cx - 22, yT - 9], [cx - 19, yT - 11], [cx - 18, yT - 6], [cx - 12, yT - 3], [cx - 12, yT]], 6);
+  topiary(img, s, { 6: { rad: 2 }, 2: { rad: 4 }, 1: { rad: 5 }, 3: { rad: 3, facets: 4 }, 4: { rad: 3 }, 5: { rad: 2, cap: 3 } }, YEW,
+    { seed: 5, sprigs: [[cx - 3, yT - 34, -0.5, -1, 4], [cx + 14, yT - 25, 1, -0.4, 3]] });
+  // the parting of the forelegs, the eye and the mouth: the deepest cuts of the shears
+  for (let j = yT - 19; j < yT - 3; j++) img.px(cx + 9, j, YEW[1]);
+  img.px(cx + 15, yT - 46, YEW[0]); img.px(cx + 16, yT - 46, YEW[1]); hl(img, cx + 17, yT - 41, 5, YEW[1]);
+  cuts(img, [[cx + 7, yT - 44], [cx + 19, yT - 47], [cx - 12, yT - 22]]);
 });
 
 export const ITEMS = [

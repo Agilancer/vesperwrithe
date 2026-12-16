@@ -96,12 +96,12 @@ export const ITEMS = [
     for (let y = 0; y < S; y++) { const h = course(y)[1]; if (h < 8) for (let x = 0; x < S; x++) lift(im, x, y, -(8 - h) * 0.16); }   // the turned-away courses darker
     // steam: five blooms heaped along the crown, each a cauliflower of rounds 3..5 px in radius, the lower ones first and the upper over
     // them: every round lit on its upper east, shadowed on its lower west, so the bloom reads as billows rolling out of the crown
-    const round = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = x * x + y * y; if (d > r * r + r * 0.6) continue;
-      const a = (x - y) / (r * 1.4), t = d > (r - 1) * (r - 1) + 0.5 && a < -0.2 ? 1.1 : a > 0.45 ? 2.3 : a < -0.35 ? 1.4 : 1.8; P(im, cx + x, cy + y, idx(LM, t)); } };
-    for (const [cx, hw, sd] of [[9, 10, 1], [37, 13, 2], [64, 8, 3], [91, 12, 4], [117, 9, 5]]) {
-      const n = Math.round(hw / 3); for (let q = 0; q < n; q++) round(cx - hw + 4 + Math.round(q * (2 * hw - 8) / Math.max(1, n - 1)), 103 + Math.floor(hash(q, sd, 57) * 2), 3 + Math.floor(hash(q, sd, 58) * 2));
+    const round = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (x * x + y * y > r * r + r * 0.6) continue;
+      const v = (y + r) / (2 * r); P(im, cx + x, cy + y, idx(BN, v < 0.25 ? 2.2 : v < 0.7 ? 1.6 + (x > r / 2 ? 0.3 : 0) : v < 0.9 ? 1.2 : 0.8)); } };
+    for (const [cx, hw, up, sd] of [[8, 9, 0, 1], [36, 14, 2, 2], [63, 6, 0, 3], [90, 12, 1, 4], [117, 8, 2, 5]]) {
+      const n = Math.max(2, Math.round(hw / 3)); for (let q = 0; q < n; q++) round(cx - hw + 4 + Math.round(q * (2 * hw - 8) / Math.max(1, n - 1)), 103 + Math.floor(hash(q, sd, 57) * 2), 3 + Math.floor(hash(q, sd, 58) * 2));
       for (let q = 0; q < n - 1; q++) round(cx - hw + 7 + Math.round(q * (2 * hw - 14) / Math.max(1, n - 2)) + Math.floor(hash(q, sd, 59) * 3), 99 - Math.floor(hash(q, sd, 60) * 2), 3 + Math.floor(hash(q, sd, 61) * 3));
-      round(cx + Math.round((hash(sd, 1, 62) - 0.5) * 4), 96, 3); }
+      for (let q = 0; q < up; q++) round(cx + Math.round((hash(sd, q, 62) - 0.5) * hw), 95 - q * 3, 3 - q % 2); }
     return im;
   } },
   // 22. the Lantern Watch house's ceiling: tarred boarding above, joists running into the room (their sawn ends in a row at 21..22 px
