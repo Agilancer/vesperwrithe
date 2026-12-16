@@ -369,7 +369,7 @@ TH.keep = () => {
       for (let y = 30; y < 64; y += 9) for (const x of [3, 50]) for (let i = 0; i < 9; i++) img.px(x + i, y, Hh[3]);
       for (const x of [16, 42]) { for (let y = 52; y < 66; y++) img.px(x, y, I[2]); img.px(x + 1, 52, I[4]); img.px(x - 1, 65, I[1]); img.px(x + 1, 65, I[3]); }
       const lg = new Shape(62, 66); lg.rect(15, 56, 32, 4, 1); lg.rect(19, 53, 24, 3, 2); render(img, lg, { 1: { R: Wd, b: 2, mode: 'cylH' }, 2: { R: Wd, b: 3, mode: 'cylH' } });
-      ol(img, OL); flame(img, 31, 54, 20); flame(img, 24, 55, 13); flame(img, 38, 55, 14); for (let x = 16; x < 46; x++) img.px(x, 60, E.flame[x % 5 < 2 ? 1 : 0]);
+      ol(img, OL); for (let x = 16; x < 46; x++) img.px(x, 60, E.flame[x % 5 < 2 ? 1 : 0]);
       return { img, light: [0, -18] }; },
   ];
   const hangs = [() => chandelier({ w: 44, n: 5 }), () => hangBanner({ w: 16, h: 46 })];

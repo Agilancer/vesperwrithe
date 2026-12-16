@@ -3,6 +3,7 @@
 // glow, the bellows, his pink scarf's tails, chimney smoke, and the balloons of what they say as Lord Straker passes.
 // Ents are { type: 'folk', who } (src/town.js); src/enemies.js calls updateFolk / drawFolk for each, and townTick /
 // drawTownBack / drawTownFront once a frame.
+import { drawFire, smith } from './hearths.js';
 import { G } from './state.js';
 import { ART, draw, need, atlasMeta } from './assets.js';
 import { pressed } from './input.js';
@@ -148,6 +149,8 @@ function drawSmith(ctx, e, cx, cy) {
   const fname = C.frames[e.f], F = frameMeta('folk_smith', fname), flip = e.face < 0, X = (v) => e.sx + (flip ? -v : v), x0 = e.x0;
   // the forge's fire: the coals breathe with the bellows
   const pumpLow = e.clip === 'pump' && F.hand && F.hand[1] > -44, cxl = x0 + SMITHY.coals[0];
+  smith.x = cxl; smith.y = e.y + SMITHY.coals[1];
+  drawFire(ctx, smith, cx, cy, pumpLow ? 0.28 : 0);
   const fl = ((G.tick >> 3) + (pumpLow ? 2 : 0)) % 5;
   ctx.globalCompositeOperation = 'lighter'; glow(ctx, cxl - cx, e.y - 27 - cy, 12 + (pumpLow ? 3 : 0) + (fl === 0 ? 1 : 0), '#7a2a0c', '#3c1206'); ctx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < 7; i++) { const b = ((G.tick >> 2) + i * 5) % 9; ctx.fillStyle = b < 2 || pumpLow ? '#ffd850' : b < 5 ? '#ff9a28' : '#c83a0c'; ctx.fillRect(Math.round(cxl - 9 + i * 3 - cx), Math.round(e.y - 27 - (i & 1) - cy), 2, 1); }
