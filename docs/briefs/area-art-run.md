@@ -84,6 +84,27 @@ Cinder Quarter's or the Cloister's must not look lesser: if it does, redo it bef
 3. When your groups are done: `node tools/art/arealib/mock.mjs <area> <scratch> 1,2,3,4 2` and look at your pieces in rooms.
 4. Self-critique as both critics (scale with numbers, sense, seams, repetition, silhouette variety, light, originality), fix, then report.
 
+## What the critics flagged on the first area (the Wharf, round 1): check your own pieces for these before you report
+* **A small lone flame 20 to 40 px over the floor is a candle** (the game's breakable candle burns at 33). Lanterns on props sit
+  70+ over the floor, or are unlit (dark glass, no `flames`).
+* **A box with a lid band and a centre lock on the floor is the game's openable chest** (`chest_0`, 28 x 20). Draw chests open,
+  canted, strapped, or not at all.
+* **Net, mesh, lattice and cloth are never checker dither or single-pixel speckle.** Net is an open diamond lattice: 1 px twine,
+  2 px knots, 4 to 8 px pitch, front twine lit, back twine dark, sagging in swags to a foot-rope.
+* **Anything pointing down under a ledge or a lit rail reads as teeth or spikes**: bolt heads flush, lower edges straight.
+* **Hanging bunches with a knot "head" and two weights read as hanged figures.** Taper hung things to one tail.
+* **A ledge's row 0 must contrast with a wall of the same material**: a cool sheen or a lit bevel on row 0, a dark lip under it.
+* **The brightest thing in a room is never a prop**: near-white boards, cream crates and pale soffits outshine Straker. Keep
+  pale materials at most one step under the top of their ramp; the top value only on edges.
+* **Life-size texture**: shells, pebbles and nails at real size (a mussel 4 to 6 px), not three times life; clusters of 2 to 4 px,
+  never rows of dashes (they read as text) nor isolated 1 px dots.
+* **Every other area's look is taken.** Before reporting, run `node tools/art/arealib/cross.mjs <area> surfaces <scratch>` (and
+  `parallax`) and compare honestly: level tarred boards (Cinder, Rookeries), ringed log ends (Woods), braced timber framing
+  (Barracks), waterwheels, lock gates and sluice walls (Aqueduct), plain ashlar grids. A near-copy is the critics' first fix.
+* **One landmark, one design**: when a strip and a bgobj show the same thing (a great wheel, a tower), they share its construction.
+* **Shared stamps**: a base block reused under many pieces reads as one stamp; vary it per piece.
+* **No platformer clichés**: grass-topped dirt with hanging roots, a round end-grain disc on every beam, a pale light column from nothing.
+
 ## Final report (under 350 words)
 Files you wrote; key list per group; weakest keys, honestly; deliberate scale exceptions; the last `check.mjs` line per group.
 

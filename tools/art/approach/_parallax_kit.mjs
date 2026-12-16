@@ -46,8 +46,8 @@ export function puffsDraw(T, puffs, c) { const base = c.base ?? 1.2, R = c.R ?? 
   y1 = Math.min(y1, yMax - 1); x0 -= 5; y0 -= 5; x1 += 5; y1 += 5; const w = x1 - x0 + 1, h = y1 - y0 + 1, id = new Int32Array(w * h).fill(-1);
   puffs.forEach((p, k) => { for (let y = Math.floor(p.cy - p.r); y <= Math.min(yMax - 1, p.cy + p.r); y++) for (let dx = -Math.ceil(p.r); dx <= Math.ceil(p.r); dx++) { const dy = y + 0.5 - p.cy; if (dx * dx + dy * dy > p.r * p.r) continue; id[(y - y0) * w + (Math.round(p.cx) + dx - x0)] = k; } });
   const I = (x, y) => (x < x0 || y < y0 || x > x1 || y > y1 ? -1 : id[(y - y0) * w + (x - x0)]), OFF = [[1, -1], [1, -2], [2, -2], [2, -3], [3, -4]], OFFD = [[-1, 1], [-1, 2], [-2, 2]];
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = I(x, y); if (k < 0) continue; const r = puffs[k].r; let v = base + ((k * 7) % 5 === 0 ? 0.25 : 0), done = false;
-    for (let i = 0; i < OFF.length && !done; i++) { const j = I(x + OFF[i][0], y + OFF[i][1]); if (j < 0) { v += i < 2 ? 1.9 * L : i < 4 ? 0.9 * L : 0.4 * L; done = true; } else if (j < k && i < 2 && r > 6) { v += 0.8 * L; done = true; } else if (j > k && i < 3) { v -= 0.7; done = true; } }
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = I(x, y); if (k < 0) continue; const r = puffs[k].r; let v = base + ((y + 0.5 - puffs[k].cy) / r < -0.45 ? 0.35 : 0), done = false;
+    for (let i = 0; i < OFF.length && !done; i++) { const j = I(x + OFF[i][0], y + OFF[i][1]); if (j < 0) { v += i < 2 ? 1.9 * L : i < 4 ? 0.9 * L : 0.4 * L; done = true; } else if (j < k && i < 2 && r > 7 && puffs[j].cy > puffs[k].cy - r * 0.2) { v += 0.7 * L; done = true; } else if (j > k) done = true; }
     if (!done) for (const [ox, oy] of OFFD) if (I(x + ox, y + oy) < 0) { v -= 0.8; break; }
     if (y >= yMax - 6) v -= 0.8; T.px(x, y, at(R, v)); }
   if (c.under !== false && c.x0 !== undefined) for (let x = c.x0; x < c.x1; x++) for (let y = c.y; y < c.y + 2; y++) if (fb(x, (c.seed ?? 1) + 5) > 0.55) T.px(x, y, at(R, base - 0.8)); }

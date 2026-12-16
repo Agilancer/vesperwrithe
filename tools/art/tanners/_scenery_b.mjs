@@ -55,29 +55,29 @@ const leatherRolls = () => mk(40, 32, (img) => {
 
 // ---------------------------------------------------------------- sf_hide_horse
 const hideHorse = () => mk(50, 33, (img) => {
-  // the horse: a round ridge pole whose ends show past the hide, on splayed legs; the middle pair seen under the belly
-  for (const [xt, xb] of [[8, 3], [11, 14], [38, 35], [41, 46]]) pole(img, xt, 6, xb, 32, WD, 2, 3);
-  beam(img, 13, 24, 24, 2, WD, 1, { seed: 5 });
-  shape(img, (s) => s.rect(2, 2, 46, 5, 1), { 1: cH(WD, 2) }); for (const x of [2, 47]) for (let y = 3; y < 6; y++) img.px(x, y, WD[x === 2 ? 1 : 3]); for (let y = 3; y < 6; y++) img.px(47, y, WD[4]);
-  // a whole tanned hide thrown over it, russet grain side out: the backbone along the ridge, the neck end hanging past the pole at
-  // the left, a narrow forelimb and hindlimb hanging nearly to the floor, the belly edge curving up between them, curling to show
-  // the paler flesh side; a few soft folds, the tail down the right
-  shape(img, (s) => s.poly([[8, 2], [25, 1], [41, 2], [42, 7], [43, 13], [44, 18], [46, 23], [47, 28], [46, 31], [43, 31], [42, 26], [40, 22], [36, 19], [30, 17], [22, 17], [16, 19], [13, 21], [11, 25], [9, 31], [6, 31], [5, 27], [6, 20], [6, 12], [5, 7], [6, 4]], 1), { 1: bx(RG, 2, { hi: 1, rt: 1 }) });
-  // lit where it rounds over the ridge, darkening down the flank
-  for (let y = 3; y < 7; y++) for (let x = 6; x < 44; x++) if (img.get(x, y) === RG[2]) img.px(x, y, RG[y < 5 && x > 14 ? 4 : 3]);
-  for (let y = 22; y < 32; y++) for (let x = 0; x < 50; x++) if (img.get(x, y) === RG[2]) img.px(x, y, RG[1]);
-  // soft folds: a dark trough with a lit ridge on its right, running down into the limbs
-  for (const [x0, y0, x1, y1] of [[12, 5, 8, 26], [20, 6, 19, 16], [31, 6, 33, 17], [38, 6, 44, 27]]) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-    for (let t = 0; t <= n; t++) { const u = t / n, x = Math.round(x0 + (x1 - x0) * u + Math.sin(u * Math.PI) * (x1 < x0 ? -1 : 1)), y = Math.round(y0 + (y1 - y0) * u);
-      if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), 1)); if (img.a(x + 1, y)) img.px(x + 1, y, up(img.get(x + 1, y), 1)); } }
-  // the backbone: a darker line of the thicker hide along the ridge
-  for (let x = 9; x < 41; x++) if (x % 8 < 6) img.px(x, 2, RG[x > 30 ? 2 : 1]);
-  // the curled edge showing the paler flesh side, along the belly and the ends of the limbs
-  for (let x = 12; x < 42; x++) { let y = 31; while (y > 0 && !img.a(x, y)) y--; if (y > 14 && img.a(x, y)) { img.px(x, y, FC[3]); if (x % 7 === 0) img.px(x, y - 1, FC[2]); } }
-  for (const [x0, x1] of [[6, 9], [43, 47]]) for (let x = x0; x < x1; x++) img.px(x, 31, FC[3]);
-  for (let y = 4; y < 9; y++) img.px(5 + (y > 6 ? 1 : 0), y, FC[2]);
-  // the tail
-  for (let j = 0; j < 15; j++) img.px(42 + (j > 9 ? 1 : 0), 3 + j, RG[0]); img.px(43, 18, DT[2]); img.px(43, 19, DT[2]); img.px(44, 20, DT[1]);
+  // the horse: a saddle-backed ridge (high at the ends, dipped in the middle) on splayed legs, the far pair under the belly
+  for (const [xt, xb] of [[8, 2], [12, 15], [37, 34], [41, 47]]) pole(img, xt, 8, xb, 32, WD, 2, 3);
+  beam(img, 14, 24, 21, 2, WD, 1, { seed: 5 });
+  for (let x = 1; x < 49; x++) { const u = (x - 25) / 24, y = Math.round(5 - (1 - u * u) * 2.2); for (let j = 0; j < 4; j++) img.px(x, y + j, WD[j === 0 ? 4 : j === 3 ? 1 : x > 40 ? 3 : 2]); }
+  for (const x of [1, 48]) for (let y = 5; y < 8; y++) img.px(x, y, WD[x === 1 ? 1 : 4]);
+  // a whole cow hide, hair on, thrown over it to drain: backbone on the ridge, the neck hanging past the left end, a forelimb and
+  // a hindlimb hanging in narrow flaps, the belly edge between them, the tail down the right; brown with pale patches
+  const ridge = (x) => Math.round(5 - (1 - ((x - 25) / 24) ** 2) * 2.2) - 1;
+  shape(img, (s) => s.poly([[5, ridge(5)], [25, ridge(25)], [43, ridge(43)], [44, 9], [45, 16], [46, 23], [47, 30], [46, 31], [42, 31], [40, 26], [37, 23], [31, 21], [24, 21], [18, 22], [14, 25], [12, 31], [7, 31], [6, 25], [5, 18], [3, 13], [3, 8], [4, 5]], 1), { 1: bx(RG, 2, { hi: 1 }) });
+  for (let x = 3; x < 46; x++) for (let y = 0; y < 30; y++) if (img.get(x, y) === RG[2] && y <= ridge(x) + 3) img.px(x, y, RG[x > 30 ? 4 : 3]);
+  // the patches: big, hard-edged, one across the ridge, one on the flank running into the hindlimb, one on the neck
+  for (const [cx, cy, rx, ry] of [[19, 7, 5, 3.2], [36, 15, 4.5, 5], [6, 12, 2.4, 3.5], [10, 25, 2.2, 3]]) for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+    const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, w = u * u + v * v + 0.25 * Math.sin(x * 1.7 + y * 2.3); if (w > 1 || !img.a(x, y)) continue; const c = img.get(x, y);
+    img.px(x, y, c === RG[4] || c === RG[3] ? FC[4] : c === RG[1] ? FC[2] : FC[3]); }
+  // soft folds running down into the flaps: a dark trough with a lit edge on its right
+  for (const [x0, y0, x1, y1] of [[13, 7, 9, 29], [27, 6, 26, 19], [39, 7, 44, 29]]) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let t = 2; t <= n; t++) { const u = t / n, x = Math.round(x0 + (x1 - x0) * u + Math.sin(u * Math.PI) * 1.2), y = Math.round(y0 + (y1 - y0) * u); if (!img.a(x, y) || !img.a(x + 1, y)) continue;
+      img.px(x, y, dn(img.get(x, y), 1)); img.px(x + 1, y, up(img.get(x + 1, y), 1)); } }
+  // the flaps' edges curling to show the paler flesh side, and the cut ends of the limbs
+  for (const [x0, x1] of [[7, 12], [42, 47]]) for (let x = x0; x < x1; x++) img.px(x, 31, FC[2]);
+  for (let x = 14; x < 41; x++) { let y = 30; while (y > 0 && !img.a(x, y)) y--; if (img.a(x, y) && y > 18) img.px(x, y, x % 6 < 4 ? FC[2] : RG[1]); }
+  // the tail with its switch
+  for (let j = 0; j < 16; j++) img.px(45 + (j > 8 ? 1 : 0) + (j > 13 ? 1 : 0), 4 + j, RG[j < 3 ? 2 : 1]); for (const [x, y] of [[46, 20], [47, 20], [46, 21], [47, 22]]) img.px(x, y, DT[1]);
   return []; });
 
 // ---------------------------------------------------------------- sf_knife_rack
@@ -145,7 +145,7 @@ const pegBin = () => mk(40, 32, (img) => {
 export const ITEMS = [
   item('sf_hide_bundles', 'A pack of five salted hides (24 high on two skids), each folded once with its fold to the left, hair out: brown, red-brown, black with a white patch, dun, brown; their ragged ends, shanks and a tail switch to the right; roped crosswise, wet salt along the folds', hideBundles),
   item('sf_leather_rolls', 'Four rolls of curried leather stood on end together (21 to 30 tall): brown, black, oxblood and natural buff, the outer lap\'s edge wandering down each, the hide\'s ragged edge curling buff at the top, thongs tied round them', leatherRolls),
-  item('sf_hide_horse', 'A hide horse: a round ridge pole (top 31) on splayed legs with a whole tanned hide thrown over it, the fore and hind limbs hanging to the floor at either end, the belly edge curving up between them, flank in long folds, the paler flesh side curling at the edge, the tail at the right', hideHorse),
+  item('sf_hide_horse', 'A hide horse: a saddle-backed ridge (top 31) on splayed legs with a whole cow hide thrown over it to drain, hair on: brown with big pale patches, the neck hanging past one end, narrow fore and hind limb flaps, the belly edge between, the flesh side curling at the edges, the tail and switch', hideHorse),
   item('sf_knife_rack', "The beamsman's knife rack: a boarded stand on T feet (46) with a keen bowed fleshing knife, a blunt unhairing knife and a straight scudding knife hung level on pegs, a whetstone in an oil trough on the shelf", knifeRack),
   item('sf_last_stand', "A cordwainer's lasting stand: an iron stem in an iron-bound oak block on splayed legs (top 36) holding a boot being lasted, its black upper pulled over the last and tacked to a pale sole; a hammer and an awl on the block, a pair of new boots, one stood and one tipped over, beside it", lastStand),
   item('sf_peg_bin', 'A plank bin (22) of split oak stretching pegs crowded heads-up (slanted heads, cord notches; to 28), a coil of cord on its left post, an iron-ringed wooden beetle leant head-up on its right', pegBin),

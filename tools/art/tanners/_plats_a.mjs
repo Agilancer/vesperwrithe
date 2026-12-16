@@ -18,15 +18,14 @@ export const ITEMS = [
   // 1. the coping of a terrace's retaining wall: a lampstone cap a little proud of the face (its throat a dark line), three rough
   //    courses of rubble under it, a cool stone among the warm here and there; a weep-pipe in the middle bleeds madder down the face
   mk('tnp_terrace_coping', 'Terrace coping over rubble, a weep-pipe bleeding madder', 22, OL, (img, n, W, T) => {
-    slab(img, n, [5.6, 5, 4.6, 4, 2.6], LS, jt); fillR(img, 0, W, 5, [0.6], EA);
-    const P = { 0: [[[3, 11], [7], [1, 9, 13]], [[0.3, -0.4], [0.2], [-0.3, 0.4, 0]], [null, ST, null]],
+    slab(img, n, [5.6, 5, 4.6, 4, 2.6], LS, (x, y) => (x < W - 1 ? jt(x, y) : 0)); fillR(img, 0, W, 5, [0.6], EA);
+    const P = { 0: [[[3, 11], [7], [1, 8]], [[0.3, -0.4], [0.2], [-0.3, 0.4]], [null, ST, null]],
                 1: [[[6, 13], [2, 10], [5, 12]], [[-0.3, 0.3], [0.4, -0.2], [0, -0.4]], [ST, null, null]],
                 c: [[[2, 12], [5, 11], [3, 9]], [[0.2, 0], [-0.2, 0.3], [0.3, -0.3]], [null, null, ST]] };
     T((x0, role, t) => { const p = role === 'm' ? P[alt(t)] : P.c, west = role === 'w' || role === 's', east = role === 'e' || role === 's';
-      [[6, 5], [11, 6], [17, 5]].forEach(([y, h], c) => course(img, x0, y, h, p[0][c], { R: LS, b: 3.2, tones: p[1][c], Rs: p[2][c] && [p[2][c], null, p[2][c]], west, east, MR: EA, m: 1, rough: true, seed: c * 3 + (role === 'm' ? alt(t) : 2) }));
+      [[6, 5], [11, 6], [17, 5]].forEach(([y, h], c) => course(img, x0, y, h, p[0][c], { R: LS, b: 3.2, tones: p[1][c], Rs: p[2][c] && [p[2][c], null, p[2][c]], west, east, MR: LS, m: 1.2, rough: true, seed: c * 3 + (role === 'm' ? alt(t) : 2) }));
       if (role === 'c' || role === 's') { run(img, x0 + 8, 15, 7, 6, MADDER, 3); weep(img, x0 + 5, 11); }
       if (role === 'm' && alt(t) === 1) run(img, x0 + 9, 6, 10, 5, WELD, 7);          // an old run from the terrace above, faded
-      if (role === 'w') run(img, x0 + 4, 6, 7, 3, WOAD, 5);
     });
   }),
   // 2. a tan pit's kerb: one long slab of cool stone, its arris worn round and lime-crusted along the lip, an iron cramp over a
