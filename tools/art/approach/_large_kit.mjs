@@ -224,7 +224,7 @@ export function wheel(img, cx, cy, r, o = {}) { const n = o.n ?? 10, broke = new
     img.px(x, y, d < hub * 0.42 ? I[0] : d > hub - 1.2 ? I[cl(2 + (l > 0 ? 2 : 0), 0, 5)] : idx(WD, 2 + (l > 0 ? 1 : -1))); } }
 // a hemp sack standing slumped: a full rounded body, the mouth gathered and tied with a cord, a ruffled tuft over the tie, creases; cx centre,
 // yb foot. o.lie: lying on its side (w long, h high), the tied end to the right
-export function sack(img, cx, yb, w, h, o = {}) { const R = o.R ?? HM, b = o.b ?? 2, seed = o.seed ?? 1;
+export function sack(img, cx, yb, w, h, o = {}) { const R = o.R ?? HM, b = o.b ?? 1, seed = o.seed ?? 1;
   if (o.lie) { const x0 = Math.round(cx - w / 2), y0 = yb - h;
     for (let i = 0; i < w - 4; i++) { const u = (i + 0.5) / (w - 4), hw = h * (0.86 + 0.14 * Math.sin(u * Math.PI)) * (u > 0.88 ? 1 - (u - 0.88) * 2.2 : 1), top = yb - Math.round(hw);
       for (let y = top; y < yb; y++) { const v = (y - top + 0.5) / (yb - top); let t = b + (v < 0.22 ? 1 : v < 0.5 ? 0 : v < 0.82 ? -1 : -1) + (v < 0.1 ? 1 : 0); if (i % 7 === 3 && v > 0.3 && v < 0.85) t -= 1; if (i === 0) t -= 1; img.px(x0 + i, y, idx(R, t)); } }

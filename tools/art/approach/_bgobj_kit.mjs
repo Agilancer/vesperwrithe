@@ -50,14 +50,19 @@ export function basalt(T, x0, y0, x1, yb, o = {}) { const sd = o.seed ?? 1, R = 
   const cols = []; let x = o.period ? 0 : x0 - 40; const xend = o.period ? o.period : x1 + 40; let i = 0;
   while (x < xend) { let w = wmin + Math.floor(hash(i, 1, sd) * (wmax - wmin + 1)); if (o.period && xend - (x + w) < wmin) w = xend - x; cols.push({ x, w, i, rec: hash(i, 6, sd) > 0.78, lf: Math.max(2, Math.round(w * (0.18 + hash(i, 2, sd) * 0.22))), rf: Math.max(2, Math.round(w * (0.16 + hash(i, 3, sd) * 0.2))), tv: (hash(i, 4, sd) - 0.5) * 0.9, arris: hash(i, 5, sd) > 0.45 }); x += w; i++; }
   const find = (s) => { if (o.period) s = ((s % o.period) + o.period) % o.period; let lo = 0, hi = cols.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cols[m].x <= s) lo = m; else hi = m - 1; } return cols[lo]; };
-  const jointsOf = (c) => { if (c.J) return c.J; const J = []; let y = yb - (6 + Math.floor(hash(c.i, 9, sd) * 30)); let k = 0; while (y > y0 - 60) { J.push(y); y -= (o.jmin ?? 14) + Math.floor(hash(c.i, 10 + k, sd) * ((o.jmax ?? 42) - (o.jmin ?? 14))); k++; } return (c.J = J); };
+  const per = o.period, mzs = o.mz ?? 44, nx = per ? Math.max(1, Math.round(per / mzs)) : 0, mzx = per ? per / nx : mzs, hz = (i, j) => hash(nx ? ((i % nx) + nx) % nx : i, j, sd + 20);
+  const macro = (x, y) => { const fx = x / mzx, fy = y / (mzs * 0.8), xi = Math.floor(fx), yi = Math.floor(fy), u = fx - xi, w = fy - yi, a = hz(xi, yi) + (hz(xi + 1, yi) - hz(xi, yi)) * u, b = hz(xi, yi + 1) + (hz(xi + 1, yi + 1) - hz(xi, yi + 1)) * u, m = a + (b - a) * w; return m > 0.62 ? 1 : m < 0.36 ? -1 : 0; };
+  const jointsOf = (c) => { if (c.J) return c.J; const J = []; let y = yb - (6 + Math.floor(hash(c.i, 9, sd) * 30)); let k = 0; while (y > y0 - 60) { J.push(y); y -= (o.jmin ?? 8) + Math.floor(hash(c.i, 10 + k, sd) * ((o.jmax ?? 24) - (o.jmin ?? 8))); k++; } return (c.J = J); };
   for (let y = y0; y < yb; y++) for (let x = x0; x < x1; x++) { const s = x - (lean ? lean(x, y) : 0), c = find(Math.floor(s)), lx = Math.floor(s) - c.x - (o.period ? 0 : 0); const lxx = ((lx % (o.period || 1e9)) + (o.period || 1e9)) % (o.period || 1e9);
     if (o.mask && !o.mask(x, y)) continue; const tp = top ? top(c.i, x, c) : y0; if (y < tp) continue; const J = jointsOf(c); let jt = 0, jd = 99;
     const dip = lxx > c.w * 0.3 && lxx < c.w * 0.7 ? 1 : 0; let seg = 0; for (const jy of J) { const dy = y - (jy + dip); if (dy >= -2 && dy <= 2 && Math.abs(dy) < Math.abs(jd)) jd = dy; if (y < jy + dip) seg++; }
-    let v = t0 + c.tv - (c.rec ? 0.9 : 0) + (hash(c.i, seg, sd + 8) - 0.5) * 0.9 + (o.vol ? o.vol(x, y, c) : 0); if (lxx === 0 || (c.rec && lxx === 1)) { T.px(x, y, R[0]); continue; }
-    if (o.soft) { if (lxx < c.lf && c.arris) v -= 0.9; else if (lxx >= c.w - c.rf) v += 0.8; }
-    else { if (lxx < c.lf) v -= 1.25; else if (lxx >= c.w - c.rf) v += 1.1; if (c.arris && lxx === c.w - c.rf) v += 1.1; if (lxx === c.lf) v -= 0.4; }
-    if (jd === 0) { T.px(x, y, o.soft ? at(R, v - 1.4) : R[0]); continue; } if (jd === 1) v += o.soft ? 0.7 : 1.2; else if (jd === -1 && !o.soft) v -= 0.8;
+    const zone = o.macro === false ? 0 : macro(x, y), hol = seg > 0 && seg < J.length && hash(c.i, seg, sd + 12) > (o.hollow ?? 0.95);
+    let v = t0 + c.tv * 0.6 - (c.rec ? 0.9 : 0) + (hash(c.i, seg, sd + 8) - 0.5) * 0.8 + zone * 0.9 + (o.vol ? o.vol(x, y, c) : 0); if (lxx === 0 || (c.rec && lxx === 1)) { T.px(x, y, R[0]); continue; }
+    if (hol) { T.px(x, y, jd === 1 || jd === 2 ? at(R, t0 - 0.6) : at(R, t0 - 2.4 + (lxx >= c.w - 2 ? 0.5 : 0))); continue; }   // a segment fallen out: a dark socket
+    if (o.soft) { if (lxx < c.lf && c.arris) v -= 0.9; else if (lxx >= c.w - c.rf) v += zone < 0 ? 0.3 : 0.8; }
+    else if (zone < 0) { if (lxx < c.lf) v -= 0.6; else if (lxx >= c.w - c.rf) v += 0.5; }
+    else { if (lxx < c.lf) v -= 1.1; else if (lxx >= c.w - c.rf) v += 0.9; if (c.arris && zone > 0 && lxx === c.w - c.rf) v += 1; if (lxx === c.lf) v -= 0.3; }
+    if (jd === 0) { T.px(x, y, o.soft ? at(R, v - 1.4) : R[0]); continue; } if (jd === 1) v += zone < 0 ? 0.5 : o.soft ? 0.7 : 1.1; else if (jd === -1 && !o.soft) v -= 0.7;
     if (y - tp < 2) v = lxx >= c.w - c.rf ? t0 + 3 : t0 + 2; if (y === tp && (lxx === 1)) continue;
     // a chipped corner: the top right of some segments lost a triangle (a darker hollow)
     for (const jy of J) { const dy = y - jy; if (dy > 1 && dy < 6 && lxx >= c.w - 6 + dy && hash(c.i, jy, sd + 4) > 0.72) v = t0 - 1.6; }

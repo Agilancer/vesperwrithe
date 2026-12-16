@@ -1,30 +1,30 @@
 // Tanners' Steps scenery: WALL pieces (this part and _scenery_x), CEILING pieces (_scenery_y), FRONT-layer pieces (_scenery_z). Kit: _scenery_kit2.mjs.
 // ROSTER (key, title, size w x h px, [foot = lowest edge over the floor, as anchored], what and why). 1 m is about 37 px; Straker is 64.
 // wall (sw_, mounted on the back wall; no side over 72)
-//  sw_hides_pegs     Hides on pegs               70x58 [34] a calf hide (hair on), a limed goat pelt and a tanned side hung by their necks on oak pegs
-//  sw_dye_swatches   Dyer's pattern board        34x46 [50] cloth swatches nailed in rows: madder, woad, weld and green, each at one, two and three dips
-//  sw_watch_lantern  Watch lantern, swing bracket 34x50 [66] the Lantern Watch's black-and-oxblood box lantern on a pintle-hung gallows arm (flames ~80)
-//  sw_skein_pole     Skeins on a bracket pole    70x34 [54] twisted hanks of woad and weld wool over an ash pole in two forged cradles, dripping
-//  sw_strop_hook     Strop and hone on a hook    20x44 [36] a two-ply hanging strop (bridle leather, linen) on its swivel, a hone in a leather sleeve
-//  sw_apron_gloves   Apron and gauntlets on pegs 48x48 [36] a heavy leather apron stained with madder and woad, buff gauntlets with dye-black fingers
-//  sw_watch_board    The Watch's call-board      24x40 [50] an oxblood board with the Watch's crook-lantern device, its rattle hung on a nail, a tin whistle
-//  sw_tally_slate    Pit-tally slate             26x42 [52] a cracked roof slate hung on a nail, chalked pit marks and five-bar tallies, chalk on a string
-//  sw_green_banner   The guard's banner          46x54 [72] a forest-green banner on a crossbar under a scrolled arm, the fleshing-knife device in undyed wool
-//  sw_waste_spout    Stoneware waste spout       24x62 [8]  a salt-glazed downpipe in iron holdfasts, its shoe spout bearded with lime, a madder stain below
-//  sw_pit_tools      Pit tools on wall hooks     70x24 [50] a pit-hook pole and a pierced plunger on forked wall hooks, hide tongs hung between
+//  sw_hides_pegs     Hides on pegs               70x59 [34] a calf hide (hair on), a limed goat pelt and a tanned side hung by their necks on oak pegs
+//  sw_dye_swatches   Dyer's pattern board        36x46 [50] cloth swatches nailed in rows: madder, woad, weld and green, each at one, two and three dips
+//  sw_watch_lantern  Watch lantern, swing bracket 36x43 [69] the Lantern Watch's black-and-oxblood box lantern on a pintle-hung gallows arm (flame at 82)
+//  sw_skein_pole     Skeins on a bracket pole    70x33 [54] twisted hanks of woad and weld wool over an ash pole in two forged cradles, dripping
+//  sw_strop_hook     Strop and hone on a hook    19x50 [36] a two-ply hanging strop (bridle leather, linen) on its swivel, a hone in a leather sleeve
+//  sw_apron_gloves   Apron and gauntlets on pegs 44x49 [36] a heavy leather apron stained with madder and woad, buff gauntlets with dye-black fingers
+//  sw_watch_board    The Watch's call-board      29x44 [44] an oxblood board with the Watch's great-lantern device in flaked lime-white, its rattle hung on a nail beside it
+//  sw_tally_slate    Pit-tally slate             26x41 [50] a cracked roof slate hung on a nail, chalked pit marks and five-bar tallies, chalk on a string
+//  sw_green_banner   The guard's banner          45x56 [72] a forest-green banner on a crossbar under a scrolled arm, the fleshing-knife device in undyed wool
+//  sw_waste_spout    Stoneware waste spout       20x69 [6]  a salt-glazed downpipe in iron holdfasts, its shoe spout bearded with lime, a madder stain below
+//  sw_pit_tools      Pit tools on wall hooks     72x35 [50] a pit-hook pole and a slotted plunger on forked wall hooks, hide tongs hung between
 // ceiling (sc_, hung from the top row) [in _scenery_y]
-//  sc_hide_pole      Hides over a slung pole     70x64  a heavy pole on two ropes from ceiling hooks, three hides folded over it, legs hanging
-//  sc_skein_pole     Madder skeins on a pole     64x50  a dye stick on two chains, open skeins of fresh madder wool hanging heavy and dripping
-//  sc_gin_wheel      Gin wheel and hide hook     30x88  a beam clamp, a spoked gin wheel in its fork, the fall to a three-pronged hide hook, the tail made fast
-//  sc_watch_lantern  The Watch's hanging lantern 22x70  a hexagonal lantern with an oxblood dome and crown, horn panes, on a chain from a ceiling eye (flames)
-//  sc_bark_bundle    Bundled bark on a rope      46x56  a sling of rope from a hook, a bundle of oak-bark quills bound with withies, lichen on the rind
-//  sc_ladle_rack     Dyer's ladles on a rack     60x60  an iron bar on two chains, S-hooks holding a copper ladle, a pierced skimmer, a dye stick and a paddle
+//  sc_hide_pole      Hides over a slung pole     70x63  a heavy pole on two ropes from ceiling hooks, three hides folded over it, legs hanging
+//  sc_skein_pole     Madder skeins on a pole     64x54  a dye stick on two chains, open skeins of fresh madder wool hanging heavy and dripping
+//  sc_gin_wheel      Gin wheel and hide hook     24x88  a beam clamp, a spoked gin wheel in its fork, the fall to a three-pronged hide hook, the tail made fast
+//  sc_watch_lantern  The Watch's hanging lantern 20x76  a hexagonal lantern with an oxblood dome and crown, horn panes, on a chain from a ceiling eye (flames)
+//  sc_bark_bundle    Bundled bark on a rope      20x60  a rope sling from a hook, a hanging sheaf of oak-bark strips lashed at the head and banded with a withy, lichen on the rind
+//  sc_ladle_rack     Dyer's ladles on a rack     60x63  an iron bar on two chains, S-hooks holding a copper ladle, a pierced skimmer, a dye stick and a paddle
 // front (sx_, at 'floor', layer 'front', drawn over him: at most 40 tall) [in _scenery_z]
-//  sx_bark_heap      Spent tanbark heap          46x15  wet spent bark curls and chips dumped from a pit, a few fresh quills on top
-//  sx_lime_lump      Lime lumps                  32x12  crumbling lumps of slaked lime, a broken wooden scoop in them, a white crust
-//  sx_dye_dish       Dye dish and spill          30x9   a shallow earthen dish of dull woad liquor (level), a dip stick across it, a dark spill beside
-//  sx_hide_offcut    Hide trimmings              34x10  trimmed shanks and a pate, hair side brown, flesh side pale, a knife-cut edge
-//  sx_nosing_kerb    Stair nosing kerb           42x16  the end stone of a flight's kerb: a worn rounded nosing, an iron rail stub leaded in, dye in its joint
+//  sx_bark_heap      Spent tanbark heap          47x15  wet spent bark curls and chips dumped from a pit, a few fresh quills on top
+//  sx_lime_lump      Lime lumps                  34x14  crumbling lumps of slaked lime, a broken wooden scoop in them, a white crust
+//  sx_dye_dish       Dye dish and spill          34x16  a shallow earthen dish brim-full of dull woad liquor, a dip stick leant in it, a dark spill beside
+//  sx_hide_offcut    Hide trimmings              37x7   flat trimmed pieces, hair side brown with a pale patch, flesh-side curls, a knife-cut edge
+//  sx_nosing_kerb    Stair nosing kerb           46x14  a worn kerb stone and its broken, tipped end, a bent iron rail stub in a lead collar, dye in the break
 import { mk, item, lift, over, redye, blob, Shape, board, pole, bar, block, bolt, ring, link, chain, hook, nail, path, rope, twine, drip, run, crust, hide, hidePoly, hank, skein, shade, step,
   H, idx, cl, OL, WD, EA, BK, I, CP, CPP, GL, PL, GD, ST, LS, LM, FL, GR, LF, HL, DP, FC, GB, RB, RG, BN, DT, ZR, LE, CU, MO, CL } from './_scenery_kit2.mjs';
 

@@ -39,20 +39,20 @@ function turf(img, x, yb, w, seed = 1) { for (let i = 0; i < w; i += 2) { const 
 // a scratch mask for stamping the device as cuts
 class Img0 { constructor(w, h) { this.w = w; this.h = h; this.m = new Uint8Array(w * h); } px(x, y) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.m[y * this.w + x] = 1; } a(x, y) { return this.m[y * this.w + x]; } }
 
-const milestone = () => mk(24, 40, (img) => {
-  slab(img, 2, 33, 20, 7, CYC, 3, { chip: 1, seed: 3 });
+const milestone = () => mk(24, 36, (img) => {
+  slab(img, 2, 29, 20, 7, CYC, 3, { chip: 1, seed: 3 });
   // the shaft, 14 wide, under a cap moulding 16 wide; banded round
-  const sh = new Shape(24, 40); sh.turn(12, [[2, 7], [3, 8], [5, 8], [6, 7], [33, 7]], 1);
+  const sh = new Shape(24, 36); sh.turn(12, [[2, 7], [3, 8], [5, 8], [6, 7], [29, 7]], 1);
   render(img, sh, { 1: { R: CYC, b: 3, mode: 'cyl', hi: 2, lo: 0 } });
-  for (let i = 5; i < 19; i++) { img.px(i, 6, CYC[1 + (i > 14 ? 1 : 0)]); img.px(i, 32, CYC[1]); }        // the shadow under the cap, the seat on the footing
+  for (let i = 5; i < 19; i++) { img.px(i, 6, CYC[1 + (i > 14 ? 1 : 0)]); img.px(i, 28, CYC[1]); }        // the shadow under the cap, the seat on the footing
   // III cut deep: serifs joined, the middle stroke's foot worn away; a rule over it
-  const tx = 7, ty = 11; for (let k = 0; k < 3; k++) { const x = tx + k * 3; for (let j = 0; j < 7; j++) cut(img, x + 1, ty + j, CYC); cut(img, x, ty, CYC); cut(img, x + 2, ty, CYC); if (k !== 1) { cut(img, x, ty + 6, CYC); cut(img, x + 2, ty + 6, CYC); } }
+  const tx = 7, ty = 10; for (let k = 0; k < 3; k++) { const x = tx + k * 3; for (let j = 0; j < 7; j++) cut(img, x + 1, ty + j, CYC); cut(img, x, ty, CYC); cut(img, x + 2, ty, CYC); if (k !== 1) { cut(img, x, ty + 6, CYC); cut(img, x + 2, ty + 6, CYC); } }
   for (let i = tx; i < tx + 9; i++) cut(img, i, ty - 2, CYC);
   // a frost spall off the cap's east end (a paler fracture) and a water streak down the shaded flank
   for (const [x, y] of [[19, 3], [19, 4], [20, 3], [20, 4], [19, 5]]) img.px(x, y, 0); for (const [x, y] of [[18, 3], [18, 4], [19, 6], [18, 5]]) img.px(x, y, CYC[5]);
-  streak(img, 6, 7, 20, -1, 2, 4); streak(img, 4, 34, 5, -1, 2, 2);
-  chips(img, 7, 22, 10, 8, 3, -1, 7); chips(img, 4, 35, 16, 4, 2, -1, 9);
-  turf(img, 1, 40, 6, 3); turf(img, 18, 40, 6, 5);
+  streak(img, 6, 7, 18, -1, 2, 4); streak(img, 4, 30, 5, -1, 2, 2);
+  chips(img, 7, 20, 10, 7, 3, -1, 7); chips(img, 4, 31, 16, 4, 2, -1, 9);
+  turf(img, 1, 36, 6, 3); turf(img, 18, 36, 6, 5);
 });
 
 const guardStones = () => mk(54, 22, (img) => {
@@ -157,7 +157,7 @@ const prismTrough = () => mk(62, 22, (img) => {
 });
 
 export const ITEMS = [
-  item('sf_milestone', 'A warm-grey column milestone (39) under a cap moulding on its squared footing, III cut deep in it, a frost spall off the cap', milestone),
+  item('sf_milestone', 'A warm-grey column milestone (35) under a cap moulding on its squared footing, III cut deep in it, a frost spall off the cap', milestone),
   item('sf_guard_stones', 'A road kerb of basalt prisms laid on their side, a nosed guard stone (20) with an iron hub band, and a weathered boundary stone cut with a deep V', guardStones),
   item('sf_basalt_stumps', 'Four broken six-sided basalt column stumps (33, 25, 21, 14 tall), faceted and cross-jointed, left where the road was cut', basaltStumps),
   item('sf_fallen_block', 'A pillowed cyclopean block tumbled out of a revetment, punch-dressed, its lewis hole showing, a wedge stone behind it', fallenBlock),

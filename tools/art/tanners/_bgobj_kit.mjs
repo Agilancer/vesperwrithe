@@ -192,10 +192,11 @@ export function hideFrame(T, x0, x1, y0, yb, o = {}) { const sd = o.seed ?? 1, p
     const [ex, ey] = m === dl ? [x0 + pw, py + 2] : m === dr ? [x1 - pw - 1, py + 2] : m === dt ? [px + 1, ty + 2] : [px + 1, by - 2]; T.seg(px, py, ex, ey, Bn[1]); }
   hideFill(T, pts, { R: o.R ?? Fc, b: o.b ?? 2, seed: sd }); }
 // a hide hung over a pole at (x, y): two flaps falling `h`, ragged foot with leg lobes
-export function hideHung(T, x, y, w, h, o = {}) { const sd = o.seed ?? 1, R = o.R ?? Fc, b = o.b ?? 2; for (let i = 0; i < w; i++) { const lobe = (i < 4 || i > w - 5) ? 6 + Math.floor(H0(i >> 1, 3, sd) * 4) : 0, hh = h + lobe - Math.round(H0(i >> 2, 2, sd) * 4) + (i > w * 0.4 && i < w * 0.6 ? 3 : 0);
-    for (let j = 0; j < hh; j++) { const u = i / w; T.px(x + i, y + j, at(R, b + (u > 0.72 ? 0.7 : u < 0.18 ? -0.7 : 0) + (j < 3 ? 0.6 : 0) + (vnoise((x + i) / 6, j / 4, sd) > 0.66 ? 0.5 : 0) - (j === hh - 1 ? 1 : 0))); } }
-  T.hline(x, x + w - 1, y, at(R, b + 1.4)); }
-
+export function hideHung(T, x, y, w, h, o = {}) { const sd = o.seed ?? 1, R = o.R ?? Fc, b = o.b ?? 2, legW = Math.max(3, Math.round(w * 0.16)), legL = 7 + Math.floor(H0(1, 2, sd) * 6);
+  for (let i = -1; i <= w; i++) { const u = (i + 0.5) / w, flare = Math.round(Math.sin(u * Math.PI) * -3 + 2), side = i < 0 || i >= w; const leg = i < legW + 1 && i >= 0 ? legL - (i > legW - 1 ? 4 : 0) : i > w - legW - 2 && i < w ? legL - 2 - (i < w - legW ? 4 : 0) : 0, tail = Math.abs(i - w / 2) < 1.2 ? 6 : 0;
+    const hh = side ? Math.round(h * 0.55) : h - Math.round(Math.sin(u * Math.PI) * 4) + leg + tail + Math.round((H0(i >> 1, 2, sd) - 0.5) * 3) - flare + 2;
+    for (let j = side ? 3 : 0; j < hh; j++) { const edge = j === hh - 1 || side; T.px(x + i, y + j, edge ? at(R, b - 1) : at(R, b + (u > 0.72 ? 0.7 : u < 0.18 ? -0.6 : 0) + (j < 3 ? 0.6 : 0) + (H0(Math.floor((x + i) / 2), Math.floor(j / 7), sd + 3) > 0.74 ? 0.6 : 0) + (Math.abs(i - w / 2) < 1 && j > 3 ? -0.6 : 0))); } }
+  T.hline(x - 1, x + w, y, at(R, b + 1.3)); }
 // ---- the Lantern Watch ------------------------------------------------------------------------------------------------------------------------------------------
 // tarred black upright planking (iron darks), boards 6 wide, oxblood-painted frames are painted by the caller; iron studs in pairs along the rails
 export function tar(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1; for (let x = x0; x < x1; x++) { const s = wrapS(T, x), k = Math.floor(s / 6), lx = s % 6, hv = H0(k, 0, sd);

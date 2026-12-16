@@ -1,5 +1,5 @@
 // The Castle Approach, floor scenery B: the guard's gear (roster in _scenery_a.mjs).
-import { mk, item, pillow, rock, slab, post, beam, bar, rod, ringO, lash, cloth, horns, hornsW, chips, streak, nudge, skull,
+import { mk, item, pillow, spalls, rock, slab, post, beam, bar, rod, ringO, lash, cloth, horns, hornsW, chips, streak, nudge, skull,
   Shape, render, idx, H, cl, cylTone, BAS, CYC, DP, ST, I, WD, BK, CP, BL, EA, GA, RB, RG, LT, BN, DI, HM, GR } from './_scenery_kit.mjs';
 
 // a crossbow bolt (a quarrel): a 1 px shaft from its tail (x, y) along ang, a square quarrel head at the far end, two vanes at the
@@ -31,7 +31,7 @@ const polearmBlock = () => mk(32, 86, (img) => {
   // the socket block: one squared stone of the cyclopean grey, the shafts wedged in its drilled sockets with iron wedges
   pillow(img, [[3, 86], [3, 73], [5, 72], [27, 72], [29, 74], [29, 86]], CYC, 3, { m: 2 });
   for (const [x] of shafts) { img.px(x - 1, top, I[3]); img.px(x + 2, top, I[4]); img.px(x - 1, top + 1, DP[0]); img.px(x + 2, top + 1, DP[0]); img.px(x, top, DP[1]); img.px(x + 1, top, DP[1]); }
-  chips(img, 5, 76, 22, 8, 4, -1, 3); streak(img, 5, 74, 9, -1, 2, 5);
+  chips(img, 5, 76, 22, 8, 4, -1, 3); streak(img, 5, 74, 9, -1, 2, 5); spalls(img, [[8, 77, 5], [18, 80, 6], [12, 83, 3]], CYC);
   for (let i = 4; i < 28; i++) if (i % 9 < 5) img.px(i, 85, CYC[1]);
 });
 
@@ -66,18 +66,18 @@ const boltChest = () => mk(44, 31, (img) => {
 });
 
 // ---------------------------------------------------------------- two quivers
-const quivers = () => mk(38, 30, (img) => {
+const quivers = () => mk(34, 22, (img) => {
   // hair-on piebald cowhide over a wooden former: dark brown hide, pale patches in clusters, the hair's lie lit on the east
   const hide = (x, y, w, h, vert, seed) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = vert ? i : j, al = vert ? j : i, u = (a + 0.5) / (vert ? w : h),
       pied = H(Math.floor((a + 1) / 4), Math.floor((al + 1) / 5), seed) > 0.62;
       const t = 2 + (vert ? cylTone(u) : (u < 0.3 ? 1 : u > 0.78 ? -1 : 0)); img.px(x + i, y + j, pied ? idx(GA, t) : idx(RG, t - 1)); } };
-  // the standing quiver: narrow at the foot, flaring a little to an iron mouth; the bolts' shafts and vanes stand out of it
-  for (let k = 0; k < 4; k++) { const x = 4 + k * 2, top = 1 + (k % 2) * 2; for (let j = top; j < 8; j++) img.px(x + 1, j, WD[4]); const R = k === 2 ? CP : GA; for (let j = 0; j < 3; j++) { img.px(x, top + j, idx(R, 2 + (j === 0 ? 1 : 0))); img.px(x + 2, top + j, idx(R, 3)); } }
-  hide(3, 9, 9, 20, true, 3); bar(img, 2, 7, 11, 2, 3); for (let i = 3; i < 12; i++) img.px(i, 29, WD[1]); bar(img, 3, 27, 9, 2, 2);
-  for (let j = 0; j < 9; j++) img.px(1 + (j > 0 && j < 8 ? 0 : 1), 11 + j, LT[j === 0 || j === 8 ? 2 : 3]); img.px(12, 12, I[4]); img.px(12, 13, I[3]);
+  // the standing quiver (15, about 40 cm): an iron mouth band, a strap ring; the bolts' shafts and vanes stand out of it
+  for (let k = 0; k < 3; k++) { const x = 4 + k * 2, top = 1 + (k % 2) * 2; for (let j = top; j < 6; j++) img.px(x + 1, j, WD[4]); const R = k === 1 ? CP : GA; for (let j = 0; j < 3; j++) { img.px(x, top + j, idx(R, 2 + (j === 0 ? 1 : 0))); img.px(x + 2, top + j, idx(R, 3)); } }
+  hide(3, 7, 8, 14, true, 3); bar(img, 2, 5, 10, 2, 3); for (let i = 3; i < 11; i++) img.px(i, 21, WD[1]); bar(img, 3, 19, 8, 2, 2);
+  for (let j = 0; j < 7; j++) img.px(1 + (j > 0 && j < 6 ? 0 : 1), 9 + j, LT[j === 0 || j === 6 ? 2 : 3]); img.px(11, 10, I[4]); img.px(11, 11, I[3]);
   // the second, fallen on its side, mouth east: its bolts spilled out in a fan on the road
-  hide(15, 22, 15, 7, false, 7); bar(img, 29, 22, 2, 7, 3); bar(img, 14, 22, 2, 7, 2);
-  bolt(img, 32, 25, -0.3, 4, 0, CP); bolt(img, 31, 27, 0.0, 5, 1, GA); bolt(img, 32, 28, 0.12, 3, 0, GA);
+  hide(14, 16, 13, 6, false, 7); bar(img, 26, 16, 2, 6, 3); bar(img, 13, 16, 2, 6, 2);
+  bolt(img, 29, 18, -0.3, 3, 0, CP); bolt(img, 28, 20, 0.0, 3, 1, GA); bolt(img, 29, 21, 0.1, 2, 0, GA);
 });
 
 // ---------------------------------------------------------------- a shield of the Gate on a stake
@@ -99,25 +99,24 @@ const shieldStake = () => mk(28, 68, (img) => {
 });
 
 // ---------------------------------------------------------------- a broken pavise
-const brokenPavise = () => mk(46, 40, (img) => {
+const brokenPavise = () => mk(46, 42, (img) => {
   // the stone it fell back against
-  pillow(img, [[28, 39], [29, 26], [34, 22], [41, 23], [44, 29], [44, 39]], BAS, 3, { m: 2 });
-  // the pavise: a tall board shield (46 whole, 26 wide) with a central ridge, leaning back 24 degrees; the upper east third split away
-  const a = 0.42, ux = Math.sin(a), uy = -Math.cos(a), vx = Math.cos(a), vy = Math.sin(a), ox = 6, oy = 38, W = 24, L = 42;
-  for (let y = 0; y < 40; y++) for (let x = 0; x < 46; x++) { const px = x + 0.5 - ox, py = y + 0.5 - oy, s = px * vx + py * vy, t = px * ux + py * uy; if (s < 0 || s >= W || t < 0 || t >= L) continue;
-    if (t > L - 3 && (s < 2 || s > W - 3)) continue;                                                         // the rounded top corners
-    const split = s > W * 0.52 && t > 24 + (s - W * 0.52) * 0.4 + (Math.floor(t) % 3 === 0 ? 1 : 0); if (split) continue;   // the broken-off part
-    const ridge = Math.abs(s - W / 2) < 1.5, edge = s < 1 || s >= W - 1 || t >= L - 1, local = [s, t];
-    let c; const d = Math.hypot(s - W / 2, t - 30), hornD = d > 5.6 && d < 7.9 && t < 30.5 && Math.abs(s - W / 2) > 1.6, flameD = Math.abs(s - W / 2) < 2.2 - Math.max(0, (t - 26)) * 0.45 && t > 22 && t < 30;
-    const flake = (H(Math.floor(s / 4), Math.floor(t / 4), 5) > 0.78 && (s < 6 || t < 12 || s > W - 6)) || (t < 5 && H(Math.floor(s / 3), 1, 9) > 0.45);
-    if (ridge) c = idx(WD, 3 + (s > W / 2 ? 1 : 0)); else if (edge) c = idx(I, 2 + (s >= W - 1 ? 2 : 0));
-    else if (flake) c = H(Math.floor(s / 2), Math.floor(t / 2), 3) > 0.5 ? GA[2] : WD[3];
-    else if (hornD) c = DP[1]; else if (flameD) c = DP[2]; else c = idx(CP, 2 + (s > W * 0.62 ? 1 : s < W * 0.2 ? -1 : 0));
-    img.px(x, y, c); void local; }
-  // the bolt that broke it, through the board, and the snapped prop-leg on the ground
-  bolt(img, 5, 21, -0.45, 8, 0, GA); rod(img, 14, 38, 27, 36, WD, 2, 2); for (const [x, y] of [[27, 35], [28, 35], [28, 34]]) img.px(x, y, WD[4]);
-  // splinters of the split edge
-  for (const [x, y] of [[24, 14], [25, 13], [26, 15], [23, 16]]) img.px(x, y, WD[4]);
+  pillow(img, [[29, 41], [30, 28], [35, 24], [41, 25], [44, 31], [44, 41]], BAS, 3, { m: 2 });
+  // the pavise: a tall board shield (46 whole, 24 wide), round-shouldered, iron-shod, a raised keel down its middle, leaning back 24 degrees;
+  // its upper east corner split away along the grain and across. Painted blood red with the black flame horns, flaking at the edges
+  const a = 0.42, ux = Math.sin(a), uy = -Math.cos(a), vx = Math.cos(a), vy = Math.sin(a), ox = 6, oy = 40, W = 24, L = 44, c0 = W / 2, dc = 26;
+  for (let y = 0; y < 42; y++) for (let x = 0; x < 46; x++) { const px = x + 0.5 - ox, py = y + 0.5 - oy, s = px * vx + py * vy, t = px * ux + py * uy; if (s < 0 || s >= W || t < 0 || t >= L) continue;
+    const sr = Math.min(s, W - s), tr = L - t; if (sr < 4 && tr < 4 && Math.hypot(4 - sr, 4 - tr) > 4) continue;                       // round shoulders
+    if (s > c0 + 1.5 && t > 30 - (s - c0) * 0.55 + ((Math.floor(s) % 3) === 0 ? 1 : 0)) continue;                                    // the split
+    const keel = Math.abs(s - c0) < 1.2, rim = sr < 1.3 || tr < 1.3 || t < 1.3, brk = s > c0 + 1.5 && t > 28.5 - (s - c0) * 0.55;
+    const d = Math.hypot(s - c0, t - dc), hornD = d > 5.4 && d < 7.8 && t < dc + 0.6 && Math.abs(s - c0) > 1.4, flameD = Math.abs(s - c0) < 2.2 - Math.max(0, t - (dc - 3)) * 0.5 && t > dc - 7 && t < dc + 1;
+    const flake = (H(Math.floor(s / 4), Math.floor(t / 4), 5) > 0.84 && (sr < 5 || t < 8)) || (t < 4 && H(Math.floor(s / 3), 1, 9) > 0.5);
+    let c; if (rim) c = idx(I, 2 + (s >= W - 1.3 || tr < 1.3 ? 2 : 0)); else if (brk) c = WD[4]; else if (keel) c = idx(CP, 3 + (s > c0 ? 1 : 0));
+    else if (flake) c = H(Math.floor(s / 2), Math.floor(t / 2), 3) > 0.5 ? GA[2] : WD[3]; else if (hornD || flameD) c = DP[1 + (flameD ? 1 : 0)];
+    else c = idx(CP, 2 + (s > W * 0.66 ? 1 : s < W * 0.2 ? -1 : 0));
+    img.px(x, y, c); }
+  // the bolt that split it, still in the board, and the snapped prop-leg on the ground
+  bolt(img, 3, 22, -0.45, 9, 0, GA); rod(img, 14, 41, 28, 39, WD, 2, 2); for (const [x, y] of [[28, 38], [29, 38], [29, 37]]) img.px(x, y, WD[4]);
 });
 
 // ---------------------------------------------------------------- a helm tree
@@ -160,7 +159,7 @@ export const ITEMS = [
   item('sf_polearm_block', 'A squared cyclopean socket block holding three polearms upright with iron wedges: a bill, a glaive (84) and a voulge, blood-red tassels under the heads', polearmBlock),
   item('sf_bolt_heap', 'Spent and snapped crossbow bolts swept into a heap: quarrel heads, parchment and blood-red vanes (bolts 13 long)', boltHeap),
   item('sf_bolt_chest', 'A long oak bolt chest on skids, iron-strapped, its lid thrown back, bolts standing heads-down in it, the flame horns in red paint on its face', boltChest),
-  item('sf_quivers', 'Two hair-on piebald hide bolt quivers: one standing full (17), one fallen on its side spilling its bolts', quivers),
+  item('sf_quivers', 'Two hair-on piebald hide bolt quivers (about 40 cm): one standing full, one fallen on its side spilling its bolts', quivers),
   item('sf_shield_stake', 'A black heater shield of the Gate with the red flame horns hung by its strap on a pointed stake (66) in a collar of stones, a bolt in it', shieldStake),
   item('sf_broken_pavise', 'A split pavise (46 whole) fallen back against a basalt stone, its red paint flaking to gesso and grain, the bolt that broke it still in it', brokenPavise),
   item('sf_helm_tree', 'A peg post on a braced foot (53) hung with a kettle hat, a sallet and a great helm, blackened iron', helmTree),

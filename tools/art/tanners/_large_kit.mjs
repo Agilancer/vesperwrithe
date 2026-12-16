@@ -147,9 +147,9 @@ export function hide(img, pts, R, b, o = {}) { const sh = new Shape(img.w, img.h
 // a twisted hank of dyed wool hung from a stick at (cx, y): len long, w wide, a fold over the stick at the top, the loop's round end at the
 // foot, the twist as diagonal bands in three tones, lit on the right. o.tie: a binding thread colour
 export function skein(img, cx, y, len, w, R, b, o = {}) { const tw = o.twist ?? 4, dir = o.dir ?? 1;
-  for (let j = 0; j < len; j++) { const f = j / (len - 1), hw = (w / 2) * (j < 2 ? 0.75 + j * 0.12 : f > 0.88 ? Math.sqrt(Math.max(0.05, 1 - ((f - 0.88) / 0.12) ** 2)) : 1 - 0.12 * Math.sin(f * Math.PI)), x0 = Math.round(cx - hw), x1 = Math.round(cx + hw);
-    for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw), band = ((x * dir + j * 0.7 + 50) % tw) / tw; let t = b + (u > 0.72 ? 1 : u < 0.22 ? -1 : 0);
-      if (band < 0.3) t -= 1; else if (band > 0.78 && u > 0.3) t += 1; if (j === 0) t += 1; if (f > 0.9) t -= 1;
+  for (let j = 0; j < len; j++) { const rem = len - 1 - j, hw = (w / 2) * (j < 2 ? 0.7 + j * 0.15 : rem === 0 ? 0.45 : rem === 1 ? 0.75 : rem === 2 ? 0.9 : 1 - 0.1 * Math.sin(j / len * Math.PI)), x0 = Math.round(cx - hw), x1 = Math.round(cx + hw);
+    for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw), band = (((x - cx) * dir + j * 0.75 + 50) % tw) / tw; let t = b + (u > 0.7 ? 1 : u < 0.25 ? -1 : 0);
+      if (band < 0.32) t -= 1; else if (band > 0.75 && u > 0.3) t += 1; if (j === 0) t += 1; if (rem < 2) t -= 1;
       img.px(x, y + j, idx(R, t)); } }
   if (o.tie) { const ty = y + Math.round(len * 0.18); for (let x = Math.round(cx - w / 2); x < Math.round(cx + w / 2); x++) img.px(x, ty, x > cx ? o.tie[1] : o.tie[0]); }
 }

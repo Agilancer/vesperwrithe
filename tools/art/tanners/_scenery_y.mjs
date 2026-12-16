@@ -43,6 +43,9 @@ const skeinPoleC = () => mk(66, 54, (img) => {
   for (const x of [7, 58]) { for (let j = 18; j < 23; j++) { img.px(x - 1, j, I[2]); img.px(x + 1, j, I[3]); } img.px(x, 18, I[4]); img.px(x, 22, I[1]); }
   [[12, 28, 1, 0.6, 2, CP], [22, 31, 1, -1, 0, CP], [32, 25, 4, 0.8, 3, HL], [42, 30, 1, 1.2, 0, CP], [52, 27, 0, -0.8, 2, CP]].forEach(([x, len, b, sw, dl, R], k) => {
     skein(img, x, 22, len, 6, R, b, { seed: k + 3, sway: sw, gap: 2, T: GB, tb: 1 }); const CP_ = R;
+    // the fold over the stick: the front of the skein crosses in front of the pole, its round shoulder lit, so it hangs OVER it, not from it
+    for (let yy = 18; yy <= 21; yy++) for (let i = -3; i <= 2; i++) { if (yy === 18 && (i === -3 || i === 2)) continue; const u = (i + 3.5) / 6;
+      const t = b + (yy === 18 ? 1 : 0) + (u > 0.7 ? 1 : u < 0.25 ? -1 : 0) + (H(i + 7, yy, k + 3) > 0.78 ? -1 : 0); img.px(x + i, yy, idx(R, cl(t, b - 1, b + 1))); }
     if (dl) { const X = x + Math.round(sw), Y = 22 + len; img.px(X, Y, CP_[b + 1]); img.px(X - 1, Y, CP_[b]); img.px(X, Y + 1, CP_[b]); if (dl > 2) { img.px(X, Y + 3, CP_[b + 1]); img.px(X, Y + 4, CP_[b]); } } });
   return []; });
 

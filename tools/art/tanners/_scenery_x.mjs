@@ -114,8 +114,10 @@ const wasteSpout = () => mk(26, 70, (img) => {
 const pitTools = () => mk(72, 36, (img) => {
   // the tongs first (behind the poles): two oak arms pivoted on an iron pin, a leather strap at the head
   twine(img, [[35, 3], [34, 6], [35, 9]], LE, 2); nail(img, 34, 2);
-  for (let y = 9; y < 34; y++) { const s = y < 14 ? 0 : Math.round((y - 14) / 9); img.px(33 - s, y, WD[y < 13 ? 3 : 2]); img.px(34 - s, y, WD[3]); img.px(36 + s, y, WD[3]); img.px(37 + s, y, WD[4]); }
-  for (const x of [32, 38]) { img.px(x + (x < 35 ? -1 : 1), 33, WD[1]); img.px(x + (x < 35 ? -1 : 1), 34, WD[1]); }
+  // the jaws bow apart below the pivot and close again at their iron-shod tips: the oval of a pair of tongs, not two sticks
+  for (let y = 9; y < 34; y++) { const s = y < 14 ? 0 : Math.round(3.4 * Math.sin(Math.PI * (y - 14) / 20)), tip = y > 29;
+    img.px(33 - s, y, tip ? I[1] : WD[y < 13 ? 3 : 2]); img.px(34 - s, y, tip ? I[3] : WD[3]); img.px(36 + s, y, tip ? I[3] : WD[3]); img.px(37 + s, y, tip ? I[4] : WD[4]); }
+  img.px(35, 33, I[2]);                                                                                         // the jaws' teeth meeting
   bolt(img, 34, 12, I, 3); img.px(35, 12, I[3]); img.px(36, 12, I[4]);
   // the hooks: a spiked plate, an upper and a lower crook
   for (const hx of [16, 56]) { block(img, hx - 1, 2, 4, 15, I, 1, { hi: 1 }); bolt(img, hx, 4, I, 2); bolt(img, hx, 13, I, 2);

@@ -9,8 +9,8 @@ export { Img, Shape, render, outline, idx, hash, cylTone, lerp, up, dn, skull, c
 export const DP = E.deep, ST = E.stone, LS = E.lampstone, I = E.iron, WD = E.wood, BK = E.bark, LF = E.leaf, GR = E.grass, CP = E.carpet, BL = E.blood,
   EA = E.earth, FL = E.flame, IC = E.ice, WT = E.water, MS = E.mist, FS = E.firestone, MN = E.moon, GL = E.glass;
 export const BN = Z.bone, DI = Z.dirt, GA = Z.gambeson, HM = Z.helm, RB = Z.ragB, RG = Z.rag, RU = Z.rust, LT = HP.leather;
-// basalt: black with blue-violet facets, the moon on its arrises (index 5..7 are ENV.stone 4..6)
-export const BAS = [DP[0], DP[1], DP[2], DP[3], DP[4], ST[4], ST[5], ST[6]];
+// basalt: black with blue-violet facets, the moon on its arrises (index 4..6 are ENV.stone 4..6); a step over the basalt walls behind
+export const BAS = [DP[1], DP[2], DP[3], DP[4], ST[4], ST[5], ST[6], ST[6]];
 // the cyclopean work's warm grey (bark darks rising into a dry grey), so it reads apart from the basalt
 export const CYC = [BK[0], BK[1], BK[2], GA[0], GA[1], GA[2], GA[3]];
 export const OL = DP[0];
@@ -97,6 +97,8 @@ export function pillow(img, pts, R, b, o = {}) { const m = o.m ?? 3, sh = new Sh
     if (bd < m) { const s = bd < 1 ? 1 : bd < m * 0.6 ? 0.75 : 0.4; t += Math.round((l > 0.55 ? 2 : l > 0.15 ? 1 : l < -0.35 ? -1 : 0) * s + (l < -0.35 && bd < 1 ? -0.4 : 0)); }
     if (o.flat) t += o.flat(x, y) || 0; img.px(x, y, idx(R, t)); }
   return inside; }
+// spall scars on a hewn face: a lit lip over a dark hollow, w long (the quarryman's or the frost's work), only where painted
+export function spalls(img, list, R) { for (const [x, y, w] of list) for (let i = 0; i < w; i++) { if (!img.a(x + i, y) || !img.a(x + i - 1, y + 1)) continue; img.px(x + i, y, idx(R, 4)); img.px(x + i - 1, y + 1, idx(R, 2)); if (i > 0 && i < w - 1 && img.a(x + i - 1, y + 2)) img.px(x + i - 1, y + 2, idx(R, 2)); } }
 // ---------------------------------------------------------------- timber, iron, rope
 // a squared post or plank standing (vertical grain): lit east edge, dark west edge, end grain lit on top, grain in clusters along it
 export function post(img, x, y, w, h, R = WD, b = 2, o = {}) { const seed = o.seed ?? 1;
@@ -141,15 +143,17 @@ export const hornsW = (s) => HORNS[s][0].length;
 
 // ---------------------------------------------------------------- thorn
 // a thorn branch along a curve of points (thick at its base), with paired thorns in short spurs and a few dark leaves in clusters
-export function thornBranch(img, pts, w0 = 2, o = {}) { const R = o.R || BK, seed = o.seed ?? 1, n = 60;
+export function thornBranch(img, pts, w0 = 2, o = {}) { const R = o.R || BK, seed = o.seed ?? 1, n = 60, b = o.b ?? 2;
   const P = []; for (let i = 0; i + 1 < pts.length; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-    for (let s = 0; s < n; s++) { const t = s / n, t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3); P.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); } }
-  P.push(pts[pts.length - 1]); const L = P.length;
-  P.forEach(([px, py], k) => { const v = k / L, ww = v < 0.35 ? w0 : v < 0.75 ? Math.max(1, w0 - 1) : 1, X = Math.round(px), Y = Math.round(py);
-    for (let a = 0; a < ww; a++) for (let c = 0; c < ww; c++) img.px(X + a, Y + c, idx(R, (o.b ?? 2) + (a === ww - 1 && ww > 1 ? 1 : 0) - (c === ww - 1 && ww > 1 && a === 0 ? 1 : 0))); });
-  // thorns: a 2 px spur every ~5 px along the branch, alternating sides, pointing out toward the tip
-  if (o.thorns !== false) for (let k = 6; k < L - 4; k += 4 + Math.floor(H(k, 1, seed) * 3)) { const [px, py] = P[k], [qx, qy] = P[Math.min(L - 1, k + 3)], dx = qx - px, dy = qy - py, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, sd = (k >> 2) % 2 ? 1 : -1;
-    const X = Math.round(px + nx * sd * 1.6), Y = Math.round(py + ny * sd * 1.6); img.px(X, Y, idx(R, (o.b ?? 2) + 1)); img.px(Math.round(px + nx * sd * 2.6 + dx / d), Math.round(py + ny * sd * 2.6 + dy / d), idx(R, (o.b ?? 2))); }
+    for (let s = 0; s < n; s++) { const t = s / n, t2 = t * t, t3 = t2 * t, f = (a, bb, c, d) => 0.5 * (2 * bb + (-a + c) * t + (2 * a - 5 * bb + 4 * c - d) * t2 + (-a + 3 * bb - 3 * c + d) * t3); P.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); } }
+  P.push(pts[pts.length - 1]); const L = P.length, mine = new Set(), key = (x, y) => y * 4096 + x;
+  P.forEach(([px, py], k) => { const v = k / L, ww = v < 0.4 ? w0 : v < 0.78 ? Math.max(1, w0 - 1) : 1, X = Math.round(px - (ww - 1) / 2), Y = Math.round(py - (ww - 1) / 2);
+    for (let a = 0; a < ww; a++) for (let c = 0; c < ww; c++) mine.add(key(X + a, Y + c)); });
+  // the limb lit along its upper edge by the moon, shadowed beneath
+  for (const kk of mine) { const x = kk % 4096, y = Math.floor(kk / 4096); let t = b; if (!mine.has(key(x, y - 1))) t += 1; else if (!mine.has(key(x, y + 1))) t -= 1; if (!mine.has(key(x + 1, y)) && mine.has(key(x, y - 1))) t += 0; img.px(x, y, idx(R, t)); }
+  // thorns: a 2 px spur every 6 to 9 px along the limb, alternating sides, raking toward the tip
+  if (o.thorns !== false) for (let k = 10; k < L - 8; k += (o.every ?? 9) + Math.floor(H(k, 1, seed) * 5)) { const [px, py] = P[k], [qx, qy] = P[Math.min(L - 1, k + 3)], dx = qx - px, dy = qy - py, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, sd = (k >> 2) % 2 ? 1 : -1;
+    const ww = k / L < 0.4 ? w0 : 1, r1 = ww / 2 + 0.9; img.px(Math.round(px + nx * sd * r1), Math.round(py + ny * sd * r1), idx(R, b)); img.px(Math.round(px + nx * sd * (r1 + 1) + dx / d), Math.round(py + ny * sd * (r1 + 1) + dy / d), idx(R, b + 1)); }
   return P; }
 // a cluster of small dark leaves (2 x 2 and 3 x 2), wind-combed toward -x
 export function leaves(img, x, y, seed = 1, n = 3) { for (let k = 0; k < n; k++) { const lx = x + Math.round((H(k, 1, seed) - 0.6) * 5), ly = y + Math.round((H(k, 2, seed) - 0.5) * 4);

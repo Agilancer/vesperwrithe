@@ -212,3 +212,19 @@ export function scatter(S, n, minD, sd, w = () => 0) {
 export function roll(T, dx, dy) { const S = T.S, R = T.R.slice(), v = T.v.slice(); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = y * S + x, k2 = wrap(y + dy, S) * S + wrap(x + dx, S); T.R[k2] = R[k]; T.v[k2] = v[k]; } return T; }
 // chunky chiselled facets for a rock face: each cell of a fine power diagram lit on the edges that face the moon, shaded on the others
 export function chisel(V, lit = 0.8, sh = 0.7, jit = 0.3, sd = 1) { const S = V.S; return (x, y) => { const k = wrap(y, S) * S + wrap(x, S), b = V.nx[k] * L[0] + V.ny[k] * L[1], i = V.id[k]; let t = (hash(i, 7, sd) - 0.5) * 2 * jit; if (V.d[k] < 1.1) t += b > 0.2 ? lit : b < -0.2 ? -sh : 0; return t; }; }
+
+// natural rock in beds: partings that wander (never ruled), each bed lit on its top lip; joints that step and stop short; the faces in
+// two planes and broad weathered patches (no ashlar: nothing here is cut square)
+export function rockBeds(T, S, y0, y1, sd, base = [2.8, 3.2, 3.6], R = BAS) {
+  const F = field(sd, S, 4, 2), G = field(sd + 1, S, 5, 4), H = field(sd + 2, S, 3, 2), beds = fit(y1 - y0, (k, q) => 15 + Math.floor(q * 14), sd, 10), cum = [0];
+  for (const h of beds) cum.push(cum[cum.length - 1] + h);
+  const part = (k, x) => (k === 0 ? y0 : k === beds.length ? y1 : y0 + cum[k] + Math.round(F(x + k * 37, k * 11) * 3));
+  for (let x = 0; x < S; x++) for (let k = 0; k < beds.length; k++) { const ya = part(k, x), yb = part(k + 1, x), bb = base[Math.floor(hash(k, 1, sd) * base.length)];
+    for (let y = ya; y < yb; y++) { const j = y - ya; let t = bb + 0.4 * band3(G(x, y), -0.35, 0.4) + (H(x + k * 17, y) > 0.3 ? 0.4 : 0);
+      if (j === 0 && k > 0) t = 0.9; else if (j === 1 && k > 0) t = bb + 1.2; else if (y === yb - 1) t -= 0.6;
+      T.set(x, y, R, t); } }
+  beds.forEach((h, k) => { let x = Math.floor(hash(k, 2, sd) * 30); while (x < S) { const reach = 0.4 + hash(x, k, sd + 3) * 0.6, ya = part(k, x) + 1, yb = Math.round(ya + (h - 1) * reach);
+      for (let y = ya; y < yb; y++) { const xx = x + Math.round(G(x, y) * 1.6); T.set(xx, y, R, 0.9); T.add(xx + 1, y, 0.7); }
+      x += 20 + Math.floor(hash(x, k, sd + 4) * 34); } });
+}
+
