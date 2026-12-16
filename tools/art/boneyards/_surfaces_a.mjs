@@ -1,22 +1,22 @@
 // The Bone Yards surfaces (25: walls 11, floors 8, ceilings 6, no stairs), SURF builder. Roster (key, size, what and why):
-// WALLS (back wall behind him; a step darker than what he touches once the engine dims them)
+// WALLS (back wall behind him; each set a ramp step down so its mean stays under the floors' lit tops; no two share a fill)
 //  by_flint_coursed      128  the signature: split flint nodules, glassy blue-black faces, white rind, in big and small pinning courses of lime
-//  by_flushwork_chequer  128  oblong chequer (32 x 16) of warm freestone ashlar and SQUARED knapped flint, lime washing down from the stones
-//  by_flint_galleted     128  flints islanded in wide pale lime joints pressed full of small dark flint chips (galleting)
-//  by_ledger_tablets     128  two rows of mural tablets (slate and freestone; arched, gabled, eared, oval) on string courses, letters illegible
+//  by_flushwork_chequer  256  flushwork: one blind arcade of freestone lancets set flush in flint knapped square, lime washing down below it
+//  by_flint_galleted     128  whole field flints in their grey-white skins laid UNCOURSED, the lime joints pressed with flint chips (galleting)
+//  by_ledger_tablets     256  one row of mural tablets (slate and freestone; arched, gabled, eared, oval) on one string course, random small flint
 //  by_columbarium        128  the Ashwardens' urn wall: round-headed niches in freestone, each an urn, a lettered plate, a broken plate or dark
 //  by_grave_earth        128  the earth the dead claw through, cut away: humus, chalk rubble, clay, a grave cut with a rotted coffin, roots
 //  by_yew_mass           128  an old yew's crown: flat sprays of needles in two ranks, dark gaps, the fluted red-brown trunk between
-//  by_lychgate_frame     128  oak lych-gate framing: posts, cambered tie-beam, carved arch-braces, a shingled pent, a flint dwarf wall
-//  by_memento_frieze     128  a carved freestone frieze (winged hourglass, crossed spade and mattock, bell, crossed bones) over flint and render
-//  by_pyre_wall          128  pyre-house flint laced with brick bands and brick quoins, smoke-blackened upward, raked ash scored low
+//  by_lychgate_frame     256  oak lych-gate framing: posts, cambered tie-beam, carved arch-braces, one shingled pent, a field-flint dwarf wall
+//  by_memento_frieze     256  one carved freestone frieze (winged hourglass, crossed spade and mattock, bell, crossed bones) in render over rubble
+//  by_pyre_wall          256  pyre-house flint laid HERRINGBONE between three uneven bands of tile lacing, smoke-blackened, rake-scored low
 //  by_kerb_terrace       128  a terrace wall rebuilt of old grave kerbs and broken headstones laid as walling (shoulders, lettering upside down)
 // FLOORS (the ground in section: row 0 is where he walks, about the top 32 rows show)
 //  by_turf_rows          128  grave rows: a trimmed turf skin laid in cut turves, raw clay under it with clean spade-cut faces
 //  by_fresh_clay         128  new-dug clay: a crown of lit clods, the spoil below in sticky lumps, spade blade marks
 //  by_pyre_bed           128  the pyre bed: bone-pale violet ash with charcoal over fired clay slabs, cracked and reddened
 //  by_gravel_walk        128  a gravel walk: lit gravel crown over a squared-flint kerb course, hoggin under it
-//  by_ledger_floor       128  slate ledger slabs edge-on, worn hollow on top, bedded on lime over the brick crown of a burial vault
+//  by_ledger_floor       128  slate ledger slabs edge-on, worn hollow on top, bedded on lime over the clunch crown of a burial vault
 //  by_duckboards         128  duckboards (slat ends on a runner) laid over grave mud, standing water lying level in the ruts
 //  by_yew_litter         128  rust-red dead yew needles and fallen sprigs over dark humus threaded by yew roots
 //  by_sunken_graves      128  old graves in section: shaggy turf whose skin sags into settled grave shafts of mottled backfill

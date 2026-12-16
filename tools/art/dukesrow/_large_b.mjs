@@ -11,16 +11,20 @@ const peacock = () => mk(76, 112, (img) => { const F = 111, cx = 38;
   rod(img, cx - 1, top, cx - 1, top - 12, 3, BK, 2); hl(img, cx - 3, top - 6, 5, BK[1]);
   const s = new Shape(76, 112), dT = top - 10;
   s.ell(cx, dT - 7, 16, 7.5, 1);
-  // the fan: an upright half-disc of clipped box rising behind the body, its rim cut into seven scallops
-  const fc = [cx - 1, dT - 14], fr = 20; for (let y = dT - 36; y < dT - 12; y++) for (let x = cx - 24; x < cx + 8; x++) { const dx = x + 0.5 - fc[0], dy = y + 0.5 - fc[1], a = Math.atan2(dy, dx); if (a > -0.95 || a < -Math.PI) continue; const lob = Math.abs(Math.sin(((a + Math.PI) / (Math.PI - 0.95)) * 7 * Math.PI / 2)); if (Math.hypot(dx, dy) < fr - 2.2 * (1 - lob)) s.set(x, y, 5); }
-  s.ell(cx + 5, dT - 18, 7.5, 6, 2); s.rect(cx - 2, dT - 15, 12, 2, 2);
-  s.poly([[cx + 8, dT - 20], [cx + 10, dT - 26], [cx + 10, dT - 30], [cx + 12, dT - 33], [cx + 15, dT - 32], [cx + 14, dT - 27], [cx + 13, dT - 21]], 3);
-  s.ell(cx + 13.5, dT - 34, 3.2, 2.6, 4); s.poly([[cx + 16, dT - 35.5], [cx + 20, dT - 34], [cx + 16, dT - 32.5]], 4);
-  topiary(img, s, { 1: { rad: 5 }, 5: { rad: 4, facets: 10 }, 2: { rad: 5 }, 3: { rad: 2.5 }, 4: { rad: 2 } }, BOX, { seed: 11, sprigs: [[cx - 15, dT - 3, -1, 0.6, 3]] });
-  // the fan's ribs: four radial cuts in shade from the body to the rim
-  for (const a of [-2.75, -2.3, -1.85, -1.4]) for (let r = 9; r < fr - 3; r++) { const x = Math.round(fc[0] + Math.cos(a) * r), y = Math.round(fc[1] + Math.sin(a) * r); if (s.get(x, y) === 5) img.px(x, y, BOX[1]); }
-  for (const [dx, h] of [[-2, 5], [0, 7], [2, 5]]) { const x = cx + 13 + dx; for (let j = 1; j < h; j++) img.px(x + (j > 3 ? Math.sign(dx) : 0), dT - 36 - j, BK[3]); const bx = x + (h > 3 ? Math.sign(dx) : 0), by = dT - 36 - h; rc(img, bx - 1, by - 1, 3, 2, BOX[3]); img.px(bx + 1, by - 1, BOX[4]); }
-  img.px(cx + 15, dT - 35, BOX[0]);                                                         // the eye, a deep cut
+  // the fan: an upright half-disc of clipped box rising behind the body, the rim cut into small scallops
+  const fc = [cx - 2, dT - 14], fr = 18, A0 = -Math.PI, A1 = -0.75, NL = 11;
+  for (let y = dT - 34; y < dT - 12; y++) for (let x = cx - 22; x < cx + 8; x++) { const dx = x + 0.5 - fc[0], dy = y + 0.5 - fc[1], a = Math.atan2(dy, dx); if (a > A1 || a < A0) continue; const ph = ((a - A0) / (A1 - A0)) * NL, lob = Math.abs(Math.sin(ph * Math.PI)); if (Math.hypot(dx, dy) < fr - 1.6 * (1 - lob)) s.set(x, y, 5); }
+  s.ell(cx + 4, dT - 18, 7.5, 6, 2); s.rect(cx - 3, dT - 15, 12, 2, 2);
+  s.poly([[cx + 7, dT - 20], [cx + 9, dT - 26], [cx + 9, dT - 30], [cx + 11, dT - 33], [cx + 15, dT - 32], [cx + 14, dT - 27], [cx + 13, dT - 21]], 3);
+  s.ell(cx + 13, dT - 34, 3.2, 2.6, 4); s.poly([[cx + 15.5, dT - 35.5], [cx + 19.5, dT - 34], [cx + 15.5, dT - 32.5]], 4);
+  topiary(img, s, { 1: { rad: 5 }, 5: { rad: 3, facets: 12, lift: 0.05 }, 2: { rad: 5 }, 3: { rad: 2.5 }, 4: { rad: 2 } }, BOX, { seed: 11, sprigs: [[cx - 15, dT - 3, -1, 0.6, 3]] });
+  // the fan's ribs: radial cuts in shade from the body to the scallops, each lit on its east lip; an eye cut near the rim between ribs
+  for (let k = 1; k < NL; k++) { const a = A0 + ((k) / NL) * (A1 - A0); for (let r = 7; r < fr - 1.4; r += 0.5) { const x = Math.floor(fc[0] + Math.cos(a) * r), y = Math.floor(fc[1] + Math.sin(a) * r); if (s.get(x, y) === 5) { img.px(x, y, BOX[1]); if (s.get(x + 1, y) === 5 && k % 2 === 0) img.px(x + 1, y, BOX[3]); } } }
+  for (let k = 0; k < NL; k += 2) { const a = A0 + ((k + 0.5) / NL) * (A1 - A0), x = Math.floor(fc[0] + Math.cos(a) * (fr - 5)), y = Math.floor(fc[1] + Math.sin(a) * (fr - 5)); if (s.get(x, y) === 5 && s.get(x + 1, y + 1) === 5) { img.px(x, y, BOX[0]); img.px(x + 1, y, BOX[1]); img.px(x, y + 1, BOX[4]); } }
+  // the body stands proud of the fan: a crease in shade round its back
+  for (let y = dT - 26; y < dT - 12; y++) for (let x = cx - 6; x < cx + 6; x++) if (s.get(x, y) === 5 && (s.get(x + 1, y) === 2 || s.get(x + 1, y) === 3)) img.px(x, y, BOX[0]);
+  for (const [dx, h] of [[-2, 5], [0, 7], [2, 5]]) { const x = cx + 12 + dx; for (let j = 1; j < h; j++) img.px(x + (j > 3 ? Math.sign(dx) : 0), dT - 36 - j, BK[3]); const bx = x + (h > 3 ? Math.sign(dx) : 0), by = dT - 36 - h; rc(img, bx - 1, by - 1, 3, 2, BOX[3]); img.px(bx + 1, by - 1, BOX[4]); }
+  img.px(cx + 14, dT - 35, BOX[0]);                                                         // the eye, a deep cut
   // the drum's base: fresh stubs where the gardener cut it last; clippings caught on the rim
   cuts(img, [[cx + 9, dT - 11], [cx - 8, dT - 4]]);
 });

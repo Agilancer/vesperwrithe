@@ -25,13 +25,13 @@
 //  sc_charm_string    Ward-charm string         a knotted cord from a hook strung with brass glyph-discs, a slate token and a blue tag, tapering to one tail
 //  sc_crotal_rope     Crotal bell-rope          a rope from a ceiling pulley block with crotal ward-bells (pellet bells) seized on at intervals, a tassel
 // front (sx_, at 'floor', layer 'front', drawn over him: at most 40 tall) in _scenery_z:
-//  sx_crystal_shards  Crystal shards            violet and blue shards broken loose on a cracked flag, a few stubs still rooted
-//  sx_glyph_tile      Fallen glyph tile         a broken ward tile canted against a rubble lump, its glyph faintly alight
-//  sx_sprung_lock     Sprung padlock            the Duke's chain end in a heap with his padlock, its shackle sprung open
-//  sx_low_wardstone   Low ward-stone            a squat round-shouldered boundary ward-stone, sunk and leaning, a glyph band faint
-//  sx_pried_brass     Pried brass ring          an arc of brass inlay torn up out of a ward circle, curling, its nails bent
-//  sx_slipped_slates  Slipped slates            lozenge-cut slates fallen from a tower skin, two broken, a bent slate nail
-//  sx_torn_colours    Torn colours              the guard's royal-blue colours torn down in a heap on their snapped staff
+//  sx_crystal_shards  Crystal shards            dark violet and blue splinters lying in grit, one snapped stub still standing in its rock
+//  sx_glyph_tile      Broken ward-tile          a hexagonal ward tile broken across, the larger half canted on rubble, its glyph faintly alight
+//  sx_fallen_orb      Fallen orb-lamp           the frosted orb smashed to its lower shell in its iron band, the last links of its chain trailing
+//  sx_sunk_bollard    Sunk ward-bollard         a squat octagonal ward-bollard with a ball finial, sunk and leaning, its glyph band dead
+//  sx_pried_inlay     Pried ward inlay          a lifted flag, the bronze inlay strip peeled out of its groove in a curl, the crowbar dropped by it
+//  sx_slipped_slates  Slipped slates            lozenge slates from the tower's skin fallen in a heap, one stood on its point, the snapped lath
+//  sx_torn_colours    Torn colours              the guard's royal-blue colours trodden into a heap, a swallow-tail thrown out, the staff snapped
 import { mk, item, lift, over, step, shade, block, bar, bolt, wardNail, stone, pit, glyph, glyphPx, microRun, ring, chainPath, chainV, staple, path, cord,
   crystal, cluster, folds, foldTone, drapeZ, drapeTone, ribbon, stampT, links, linkAt, lathe, haze, bay, H, idx, cl, lerp, OL, PL, ST, DP, I, GD, BZ, GV, GL, IC, WD, BK, MO, MS, CL, SK, MB, RB, GB, BN, SH, OC, BR } from './_scenery_kit2.mjs';
 
