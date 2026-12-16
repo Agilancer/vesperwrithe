@@ -81,34 +81,35 @@ const lampTree = () => mk(32, 90, (img) => {
   // the top dish, wider, on the shaft's cap
   for (let i = -5; i <= 5; i++) { img.px(cx + i, 9, BZ[i > 2 ? 5 : 4]); if (Math.abs(i) < 5) img.px(cx + i, 10, BZ[i > 2 ? 3 : 2]); }
   // the lamps: left lit (nozzle out to the left), right cold, the top one lit
-  const wl = clayLamp(img, 6, 19, { dir: -1 }); F.push(wick(img, wl[0], wl[1], 4));
-  clayLamp(img, 26, 19, { dir: 1 }); soot(img, 31, 17, 2, 2);
-  const wt = clayLamp(img, cx + 1, 9, { dir: 1, big: true }); F.push(wick(img, wt[0], wt[1], 5));
+  const wl = clayLamp(img, 6, 19, { dir: -1, R: HL, b: 4 }); F.push(wick(img, wl[0], wl[1], 4));
+  clayLamp(img, 26, 19, { dir: 1, R: HL, b: 4 }); soot(img, 31, 17, 2, 2);
+  const wt = clayLamp(img, cx + 1, 9, { dir: 1, big: true, R: HL, b: 4 }); F.push(wick(img, wt[0], wt[1], 5));
   // verdigris where the oil runs and the hand takes the stand, in clusters: the collar foot, the shaft knops' undersides, a paw
   for (const [x, y] of [[cx - 2, 81], [cx - 1, 82], [cx + 1, 46], [cx, 47], [cx - 1, 64], [4, 88], [5, 88], [cx, 30], [cx + 1, 31]]) on(img, x, y, VG[1]);
   for (const [x, y] of [[cx + 2, 81], [cx + 1, 29]]) on(img, x, y, VG[2]);
   return F; });
 
-// 2 the monks' bone lampstand: four stages of three long bones bound with bronze collars, femur struts to a tufa socket
+// 2 the monks' bone lampstand: four stages of paired long bones, knuckle to knuckle, lashed at every joint, femur struts to a tufa socket
 const boneLamp = () => mk(24, 86, (img) => {
   const cx = 12, yb = 85, F = [];
   tufa(img, 5, yb - 7, 15, 8, { seed: 7, band: 3 });
-  // the struts: a femur each side from the column's foot down to the socket's ends, lashed at the top
-  longBone(img, 9, 63, 3, yb - 2, { cond: true, w: 0.9, e: 1.7 }); longBone(img, 15, 63, 20, yb - 2, { cond: true, w: 0.9, e: 1.7 });
-  // the column: stages of three bones (a long bone each side, a shorter between, end-knuckles staggered), a collar over each joint
-  const stages = [[64, 77], [48, 63], [32, 47], [16, 31]];
-  stages.forEach(([y0, y1], k) => { const sd = k * 3;
-    longBone(img, cx - 2.5, y0 + 1, cx - 2.5, y1 - 1, { w: 0.85, e: 1.5, cond: k % 2 === 0, b: 2 });
-    longBone(img, cx + 3, y0 + 1, cx + 3, y1 - 1, { w: 0.85, e: 1.5, cond: k % 2 === 1, b: 2 });
-    longBone(img, cx + 0.5, y0 + 3 + (sd % 2), cx + 0.5, y1 - 2, { w: 0.75, e: 1.3, b: 1 }); });
-  // bronze collars at the joints, and the base collar into the socket
-  for (const y of [77, 62, 46, 30]) { for (let i = -4; i <= 5; i++) { img.px(cx + i, y, BZ[i > 2 ? 5 : i < -2 ? 3 : 4]); img.px(cx + i, y + 1, BZ[i > 2 ? 3 : 2]); } }
-  lash(img, 7, 64, 3); lash(img, 16, 64, 3);
+  // the struts: a femur each side from the column's foot down to the socket's ends
+  longBone(img, 8, 62, 3, yb - 3, { cond: true, w: 1, e: 1.8 }); longBone(img, 16, 62, 21, yb - 3, { cond: true, w: 1, e: 1.8 });
+  // the column: stages of two long bones side by side (a third, in shade, behind them), their knuckles meeting at the joints
+  const joints = [78, 62, 46, 30, 14];
+  for (let k = 0; k < 4; k++) { const y1 = joints[k] - 2, y0 = joints[k + 1] + 2;
+    longBone(img, cx + 0.5, y0 + 1, cx + 0.5, y1 - 1, { w: 0.8, e: 1.4, b: 1, crown: false });
+    longBone(img, cx - 2, y0, cx - 2, y1, { w: 1, e: 1.9, cond: k % 2 === 0 });
+    longBone(img, cx + 3, y0, cx + 3, y1, { w: 1, e: 1.9, cond: k % 2 === 1 }); }
+  // twine lashed round every joint, three turns, the ends of the knuckles swelling out above and below it
+  for (const y of joints.slice(1, 4)) for (let k = 0; k < 2; k++) for (let i = -4; i <= 5; i++) img.px(cx + i, y - 1 + k, idx(RB, 2 + (i > 2 ? 1 : 0) - k + ((i + k) % 3 === 0 ? -1 : 0)));
+  for (let k = 0; k < 2; k++) for (let i = -5; i <= 6; i++) img.px(cx + i, 76 + k, idx(RB, 2 + (i > 3 ? 1 : 0) - k));
+  lash(img, 7, 63, 3); lash(img, 15, 63, 3);
   // the crown: a bronze pan on the top knuckles, a lamp on it, lit
-  for (let i = -5; i <= 6; i++) { img.px(cx + i, 14, BZ[i > 3 ? 5 : 4]); if (i > -5 && i < 6) img.px(cx + i, 15, BZ[i > 3 ? 3 : 2]); } for (let i = -2; i <= 3; i++) img.px(cx + i, 16, BZ[1]);
-  const w = clayLamp(img, cx, 14, { dir: 1, big: true }); F.push(wick(img, w[0], w[1], 5));
-  // oil run down from the pan onto the top stage, dark
-  for (let j = 17; j < 23; j++) on(img, cx + 4, j, j > 20 ? DT[2] : DT[1]);
+  for (let i = -5; i <= 6; i++) { img.px(cx + i, 12, BZ[i > 3 ? 5 : 4]); if (i > -5 && i < 6) img.px(cx + i, 13, BZ[i > 3 ? 3 : 2]); } for (let i = -2; i <= 3; i++) img.px(cx + i, 14, BZ[1]);
+  const w = clayLamp(img, cx, 12, { dir: 1, big: true }); F.push(wick(img, w[0], w[1], 5));
+  // oil run down from the pan over the top stage, dark
+  for (let j = 15; j < 22; j++) on(img, cx + 4, j, j > 19 ? DT[2] : DT[1]);
   return F; });
 
 // 3 amphorae in a sand trough: a globular olive-oil amphora, a tall slender one with long handles, a small one; leant on a rail
@@ -118,7 +119,7 @@ const amphoraRack = () => mk(46, 40, (img) => {
   post(img, 2, 10, 3, 29, WD, 2, { seed: 3 }); post(img, 41, 10, 3, 29, WD, 2, { seed: 4 }); pole(img, 2, 13, 44, 13, WD, 3, 2);
   // a: the globular amphora (rust clay): toe, round belly, short neck, two ear handles
   shape(img, (s) => { s.turn(11.5, [[33, 1], [34, 2]], 1); s.turn(11.5, [[16, 3], [18, 6], [21, 7.5], [25, 7.5], [29, 6], [32, 3], [33, 1.5]], 1); s.turn(11.5, [[11, 2], [16, 2.5]], 2); s.rect(9, 10, 6, 2, 3); }, { 1: cy(RU, 2), 2: cy(RU, 2), 3: cy(RU, 3) });
-  for (const [hx, sg] of [[5, -1], [17, 1]]) { img.px(hx, 13, RU[1]); img.px(hx, 14, RU[2]); img.px(hx + sg * 0, 15, RU[2]); img.px(hx - sg, 12, RU[2]); img.px(hx - sg * 2, 12, RU[2]); }
+  for (const [hx, sg] of [[7, -1], [16, 1]]) { img.px(hx - sg, 11, RU[sg > 0 ? 3 : 2]); img.px(hx, 12, RU[sg > 0 ? 3 : 2]); img.px(hx + sg, 13, RU[2]); img.px(hx + sg, 14, RU[1]); img.px(hx, 15, RU[1]); }
   run(img, 10, 10, 4, DP[1]); run(img, 10, 9, 4, DP[2]);                                                             // pitch stopper
   // b: the tall slender amphora (hall clay): long toe, slim body, long neck, high bifid handles
   shape(img, (s) => { s.turn(25.5, [[30, 1], [34, 1.5]], 1); s.turn(25.5, [[12, 3.5], [15, 5], [20, 5], [26, 4], [30, 1.5]], 1); s.turn(25.5, [[3, 1.5], [12, 2]], 2); s.rect(24, 2, 4, 2, 3); }, { 1: cy(HL, 4), 2: cy(HL, 4), 3: cy(HL, 5) });
@@ -157,68 +158,65 @@ const amphoraBroken = () => mk(48, 19, (img) => {
   for (let x = 4; x <= 41; x++) if (img.a(x, yb) === 0 && img.a(x, yb - 1)) img.px(x, yb, RU[1]);
   return []; });
 
-// 5 the lamp-oil jar: a great coarse jar on a ring of tufa stones, a board lid and a weight stone, a dipper on the rim, a jug at its foot
-const oilJar = () => mk(36, 41, (img) => {
+// 5 the lamp-oil jar: a great coarse jar sunk in a ring of tufa stones, a board lid and a weight stone, a dipper hooked over the rim, a jug
+const oilJar = () => mk(38, 41, (img) => {
   const yb = 40, cx = 16;
-  // the ring of tufa stones it sits in (three faces seen)
-  tufa(img, 3, yb - 7, 9, 8, { seed: 3, band: 3, pores: false }); tufa(img, 12, yb - 6, 9, 7, { seed: 5, band: 3, pores: false }); tufa(img, 21, yb - 8, 8, 9, { seed: 6, band: 3, pores: false });
-  // the jar: a heavy ovoid, its foot hidden in the ring, a thick rolled rim
-  shape(img, (s) => s.turn(cx, [[7, 9], [9, 11], [14, 12.5], [22, 12.5], [28, 11], [33, 8.5]], 1), { 1: cy(HL, 4) });
-  for (let i = -10; i <= 10; i++) { img.px(cx + i, 5, HL[i > 4 ? 6 : 5]); img.px(cx + i, 6, HL[i > 4 ? 5 : 4]); img.px(cx + i, 7, HL[2]); }
+  // the jar: a heavy ovoid with a high shoulder and a narrow foot sunk into the stones, a thick rolled rim
+  shape(img, (s) => s.turn(cx, [[7, 7.5], [8, 9.5], [10, 11.5], [14, 12.5], [20, 12], [27, 10], [32, 7.5], [36, 5]], 1), { 1: cy(CL, 3) });
+  for (let i = -9; i <= 9; i++) { img.px(cx + i, 5, CL[i > 3 ? 5 : 4]); img.px(cx + i, 6, CL[i > 3 ? 4 : 3]); } for (let i = -7; i <= 7; i++) img.px(cx + i, 7, CL[1]);
   // a cord-impressed band round the shoulder and a combed wave below it
-  for (let i = -11; i <= 11; i++) { on(img, cx + i, 12, HL[3]); if ((i + 20) % 3 === 0) on(img, cx + i, 13, HL[3]); }
-  for (let i = -11; i <= 11; i++) on(img, cx + i, 17 + Math.round(Math.sin(i / 2) * 1), HL[3]);
+  for (let i = -11; i <= 11; i++) { on(img, cx + i, 12, CL[2]); if ((i + 20) % 3 === 0) on(img, cx + i, 13, CL[2]); }
+  for (let i = -11; i <= 10; i++) on(img, cx + i, 18 + Math.round(Math.sin(i / 2) * 1), CL[2]);
+  // the ring of tufa stones it is set in (three faces seen), over its foot
+  tufa(img, 2, yb - 8, 10, 9, { seed: 3, band: 3, pores: false }); tufa(img, 11, yb - 6, 10, 7, { seed: 5, band: 3, pores: false }); tufa(img, 20, yb - 9, 9, 10, { seed: 6, band: 3, pores: false });
   // the board lid over the mouth, the weight stone on it
-  beam(img, cx - 9, 3, 19, 2, WD, 3, { seed: 2 }); tufa(img, cx - 2, 0, 6, 4, { seed: 8, pick: false, pores: false, b: 2 });
-  // the dipper: a bronze cup hanging outside the rim on a long handle hooked over it
-  for (let j = 3; j < 18; j++) { img.px(28, j, BZ[3]); } img.px(27, 3, BZ[4]); img.px(26, 3, BZ[4]); img.px(26, 4, BZ[3]);
-  shape(img, (s) => s.turn(28.5, [[18, 3], [20, 3], [22, 2]], 1), { 1: cy(BZ, 3) }); run(img, 26, 18, 6, BZ[5]);
-  // oil runs dark down the jar from the lid's lip, on the lit side
-  for (const [x, n] of [[20, 9], [23, 6]]) for (let j = 0; j < n; j++) on(img, x, 8 + j, j > n - 3 ? HL[3] : HL[2]);
-  // a little trefoil jug at its foot, to the right
-  shape(img, (s) => { s.turn(32, [[30, 1.5], [32, 2.5], [35, 3.5], [38, 3], [40, 2.5]], 1); }, { 1: cy(CL, 3) });
-  img.px(30, 30, CL[4]); img.px(31, 29, CL[4]); img.px(33, 29, CL[5]); img.px(34, 30, CL[4]); img.px(29, 32, CL[2]); img.px(29, 33, CL[2]); img.px(30, 34, CL[1]);
+  beam(img, cx - 9, 3, 19, 2, WD, 2, { seed: 2 }); tufa(img, cx - 3, 0, 6, 4, { seed: 8, pick: false, pores: false, b: 2 });
+  // the dipper: its hooked handle over the rim, hanging down the jar's lit shoulder to a round bronze cup
+  for (const [x, y, c] of [[24, 3, BZ[4]], [25, 3, BZ[5]], [26, 4, BZ[4]], [26, 5, BZ[3]]]) img.px(x, y, c); for (let j = 6; j < 19; j++) img.px(26 + (j > 12 ? 1 : 0), j, BZ[j < 9 ? 4 : 3]);
+  shape(img, (s) => { s.turn(27.5, [[19, 3.5], [21, 3.5], [23, 2.5], [24, 1.5]], 1); }, { 1: cy(BZ, 3) }); run(img, 24, 19, 8, BZ[5]);
+  // oil runs dark down the jar from under the lid on the lit side
+  for (const [x, n] of [[20, 10], [22, 6]]) for (let j = 0; j < n; j++) on(img, x, 8 + j, j > n - 3 ? CL[2] : CL[1]);
+  // a trefoil jug at its foot, to the right: a pinched mouth, a strap handle
+  shape(img, (s) => { s.turn(33, [[28, 1.5], [30, 2], [33, 3.5], [37, 3.5], [40, 2.5]], 1); }, { 1: cy(HL, 4) });
+  for (const [x, y, c] of [[31, 27, HL[5]], [32, 26, HL[5]], [34, 26, HL[6]], [35, 27, HL[5]], [30, 29, HL[3]], [29, 30, HL[3]], [29, 31, HL[3]], [30, 32, HL[2]]]) img.px(x, y, c);
   return []; });
 
-// 6 the lamp-filler's board: a plank on two tufa chocks with six cold lamps of five forms, an oil filler, a coil of wick
-const lampBoard = () => mk(52, 16, (img) => {
+// 6 the lamp-filler's board: a plank on two tufa chocks with five cold lamps of five forms, an oil filler and a coil of wick
+const lampBoard = () => mk(58, 16, (img) => {
   const yb = 15, py = 10;
-  tufa(img, 4, py + 2, 6, 4, { pick: false, pores: false, seed: 2 }); tufa(img, 41, py + 2, 7, 4, { pick: false, pores: false, seed: 3 });
-  beam(img, 1, py, 50, 2, WD, 2, { seed: 5 });
-  // the lamps (all cold, nozzles sooted): a small round one, a big one, a long slipper lamp, a leaf-handled one, a bronze one
-  clayLamp(img, 6, py, { dir: 1 }); clayLamp(img, 16, py, { dir: 1, big: true, R: HL, b: 4 });
-  // the slipper lamp: long and low, a nozzle drawn out of the body
-  for (let i = 0; i < 10; i++) { const h = i < 2 ? 2 : i > 7 ? 1 : 3; for (let j = 0; j < h; j++) img.px(24 + i, py - 1 - j, idx(CL, 3 + (j === h - 1 ? 1 : 0) + (i > 6 ? 1 : 0) - (j === 0 ? 1 : 0))); } img.px(33, py - 2, DP[0]); img.px(26, py - 3, CL[1]);
-  // a leaf-handled lamp: a tall fin of a handle at its back
-  clayLamp(img, 39, py, { dir: 1, R: BT, b: 3 }); for (let j = 0; j < 4; j++) { img.px(35, py - 3 - j, BT[j === 3 ? 4 : 3]); img.px(34, py - 3 - j + (j > 1 ? 1 : 0), BT[2]); }
-  // a bronze lamp with a lid knob, and the oil filler (a round flask with a spout and ring handle)
-  clayLamp(img, 46, py, { dir: 1, R: BZ, b: 3 }); img.px(46, py - 5, BZ[5]); img.px(45, py - 5, BZ[4]);
-  // soot black on every nozzle, the oil gone dark round the wick holes
-  for (const [x, y] of [[10, py - 3], [21, py - 3], [43, py - 3], [50, py - 3]]) { on(img, x, y, DT[1]); on(img, x, y + 1, DT[2]); }
-  // a coil of wick on the plank, bottom left
-  for (let i = 0; i < 4; i++) { img.px(1 + i, py - 1, RB[i % 2 ? 3 : 2]); img.px(1 + i, py - 2, RB[i === 3 ? 3 : 2]); } img.px(2, py - 3, RB[3]);
+  tufa(img, 5, py + 2, 7, 4, { pick: false, pores: false, seed: 2 }); tufa(img, 45, py + 2, 8, 4, { pick: false, pores: false, seed: 3 });
+  beam(img, 1, py, 56, 2, WD, 1, { seed: 5 });
+  // the lamps, all cold, nozzles black with soot: a small round one, a big pink-ware one, a long slipper lamp, a leaf-handled one, a bronze one
+  clayLamp(img, 6, py, { dir: 1 });
+  clayLamp(img, 19, py, { dir: 1, big: true, R: HL, b: 4 });
+  for (let i = 0; i < 9; i++) { const h = i < 1 ? 2 : i > 6 ? 2 : 3; for (let j = 0; j < h; j++) img.px(29 + i, py - 1 - j, idx(CL, 3 + (j === h - 1 ? 1 : 0) + (i > 5 ? 1 : 0) - (j === 0 ? 1 : 0))); } img.px(37, py - 2, DP[0]); img.px(31, py - 3, CL[1]);
+  clayLamp(img, 43, py, { dir: 1, R: BT, b: 3 }); for (let j = 0; j < 3; j++) img.px(39, py - 3 - j, BT[j === 2 ? 4 : 3]); img.px(38, py - 4, BT[2]);
+  // the oil filler: a round bronze flask with a spout to the right and a lid knob
+  shape(img, (s) => s.turn(53, [[py - 6, 1.5], [py - 5, 3], [py - 2, 3.5], [py, 2.5]], 1), { 1: cy(BZ, 3) }); img.px(56, py - 4, BZ[4]); img.px(57, py - 5, BZ[4]); img.px(53, py - 7, BZ[5]);
+  for (const [x, y] of [[10, py - 3], [24, py - 3], [47, py - 3]]) { on(img, x, y, DT[1]); on(img, x + 1, y, DT[2]); }
+  // a coil of wick on the plank at the left end
+  for (let i = 0; i < 3; i++) { img.px(1 + i, py - 1, RB[i % 2 ? 3 : 2]); img.px(1 + i, py - 2, RB[i === 2 ? 3 : 2]); }
   return []; });
 
-// 7 a holy-water situla hung from a bronze crook stand in a tufa socket, its sprinkler leant in it
+// 7 a holy-water situla hung by its bail from the hook of a bronze crook stand in a tufa socket, its sprinkler leant in it
 const situlaStand = () => mk(28, 51, (img) => {
-  const yb = 50, sx = 9;
-  tufa(img, 3, yb - 6, 13, 7, { seed: 4, band: 3 });
-  // the stand: a bronze rod rising to a crook that curls over to the right
-  for (let j = 6; j < yb - 6; j++) { img.px(sx, j, BZ[2]); img.px(sx + 1, j, BZ[4]); }
-  for (const y of [yb - 8, 26]) for (let i = -1; i <= 2; i++) { img.px(sx + i, y, BZ[i > 0 ? 5 : 4]); img.px(sx + i, y + 1, BZ[2]); }
-  for (const [x, y, c] of [[sx, 5, BZ[3]], [sx + 1, 4, BZ[4]], [sx + 2, 3, BZ[5]], [sx + 3, 3, BZ[5]], [sx + 4, 3, BZ[4]], [sx + 5, 4, BZ[4]], [sx + 6, 5, BZ[3]], [sx + 6, 6, BZ[3]], [sx + 5, 7, BZ[2]], [sx + 1, 5, BZ[2]]]) img.px(x, y, c);
-  // the bail: a loop of bronze wire from the crook's tip down to the bucket's ears
-  const bx0 = 13, bx1 = 25, by = 22;
-  for (let k = 0; k <= 16; k++) { const t = k / 16, x = Math.round(bx0 + (bx1 - bx0) * t), y = Math.round(by - Math.sin(t * Math.PI) * 13); img.px(x, y, BZ[t > 0.5 ? 4 : 3]); }
-  // the bucket: a waisted body with a flared lip, two incised bands of little arcades, a foot ring
-  shape(img, (s) => s.turn(19, [[22, 6.5], [24, 5.5], [30, 5], [34, 5.5], [36, 6], [37, 5]], 1), { 1: cy(BZ, 3) });
-  for (let i = -6; i <= 6; i++) img.px(19 + i, 22, BZ[i > 2 ? 6 : 5]);
-  for (const y of [26, 31]) for (let i = -4; i <= 4; i++) { on(img, 19 + i, y, BZ[2]); if ((i + 9) % 3 === 1) { on(img, 19 + i, y - 1, BZ[2]); } }
-  for (const [x, y] of [[13, 23], [25, 23]]) { img.px(x, y, BZ[4]); img.px(x, y + 1, BZ[2]); }
-  // the sprinkler: a short rod out of the bucket's mouth to the upper left, a pierced knob on it
-  pole(img, 17, 21, 13, 13, BZ, 3, 1); for (const [x, y, c] of [[12, 11, BZ[4]], [13, 11, BZ[5]], [12, 12, BZ[3]], [13, 12, BZ[4]], [11, 12, BZ[2]], [12, 10, BZ[3]]]) img.px(x, y, c); img.px(12, 11, DP[2]);
-  // verdigris in clusters: where the water slops over the lip and runs down, and at the crook's tip
-  for (const [x, y] of [[23, 23], [24, 24], [23, 25], [16, 35], [17, 35], [sx + 6, 6]]) on(img, x, y, VG[1]); on(img, 24, 23, VG[2]);
+  const yb = 50, sx = 8, bc = 17;
+  tufa(img, 2, yb - 6, 13, 7, { seed: 4, band: 3 });
+  // the stand: a bronze rod rising to a crook that arches over to the right and turns down into a hook over the bucket's middle
+  for (let j = 5; j < yb - 6; j++) { img.px(sx, j, BZ[2]); img.px(sx + 1, j, BZ[3]); }
+  for (const y of [yb - 8, 27]) for (let i = -1; i <= 2; i++) { img.px(sx + i, y, BZ[i > 0 ? 4 : 3]); img.px(sx + i, y + 1, BZ[1]); }
+  for (const [x, y, c] of [[sx, 4, BZ[3]], [sx + 1, 3, BZ[4]], [sx + 2, 2, BZ[4]], [sx + 3, 1, BZ[4]], [sx + 4, 1, BZ[5]], [sx + 5, 1, BZ[5]], [sx + 6, 1, BZ[4]], [sx + 7, 2, BZ[4]], [sx + 8, 3, BZ[3]], [bc, 4, BZ[3]], [bc, 5, BZ[2]], [bc - 1, 6, BZ[2]], [sx + 1, 4, BZ[2]], [sx + 2, 3, BZ[2]]]) img.px(x, y, c);
+  // the bail: a loop of bronze wire from the ears up over the hook
+  for (let k = 0; k <= 20; k++) { const t = k / 20, x = Math.round(bc - 6 + 12 * t), y = Math.round(22 - Math.sin(t * Math.PI) * 15); img.px(x, y, BZ[t > 0.5 ? 3 : 2]); }
+  // the bucket: a waisted body with a flared lip and foot, two incised bands of little arcades; old bronze, green in the damp
+  shape(img, (s) => s.turn(bc, [[22, 6.5], [24, 5.5], [30, 5], [34, 5.5], [36, 6], [37, 5]], 1), { 1: cy(BZ, 2) });
+  for (let i = -6; i <= 6; i++) img.px(bc + i, 22, BZ[i > 2 ? 5 : i < -3 ? 3 : 4]);
+  for (const y of [26, 31]) for (let i = -4; i <= 4; i++) { on(img, bc + i, y, BZ[1]); if ((i + 9) % 3 === 1) on(img, bc + i, y - 1, BZ[1]); }
+  for (const [x, y] of [[bc - 6, 23], [bc + 6, 23]]) { img.px(x, y, BZ[3]); img.px(x, y + 1, BZ[1]); }
+  // verdigris grown in clusters where the water slopped over the lip and ran down
+  for (const [x, y, w, h] of [[bc + 2, 23, 3, 2], [bc + 3, 25, 2, 4], [bc - 3, 33, 3, 2], [bc + 1, 35, 3, 1]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) on(img, x + i, y + j, VG[j === 0 && i === w - 1 ? 2 : 1]);
+  // the sprinkler: a short rod leant in the bucket's mouth, its pierced knob up to the left
+  pole(img, bc - 3, 21, bc - 6, 14, BZ, 3, 1); for (const [x, y, c] of [[bc - 8, 12, BZ[3]], [bc - 7, 12, BZ[4]], [bc - 7, 11, BZ[4]], [bc - 8, 13, BZ[2]], [bc - 7, 13, BZ[3]], [bc - 6, 12, BZ[4]]]) img.px(x, y, c); img.px(bc - 7, 12, DP[2]);
   return []; });
 
 // 8 a basin under a seep: a trough cut from one tufa block on two chocks, water lying level, lime crust grown on its lip and down its face
@@ -231,7 +229,9 @@ const dripBasin = () => mk(42, 23, (img) => {
   water(img, 3, 6, 36, 1, 3); for (let i = 3; i < 39; i++) img.px(i, 7, TU[3]);
   // the lime crust: grown over the right end of the lip where the drip falls, a rounded cake, runs down the outer face in clusters
   for (let i = 0; i < 9; i++) { const t = Math.round(2.2 * Math.sin((i + 0.5) / 9 * Math.PI)); for (let j = 0; j <= t; j++) img.px(29 + i, 4 - j, j === t ? LM[2] : LM[1]); }
-  for (const [x, n] of [[30, 7], [32, 11], [33, 5], [35, 9], [37, 6]]) for (let j = 0; j < n; j++) { img.px(x, 5 + j + 3, j === n - 1 ? LM[0] : j < 2 ? LM[2] : LM[1]); if (j < n - 3) img.px(x + 1, 5 + j + 3, LM[0]); }
+  // the crust down the face: three rounded lobes of flowstone that have grown into one another, banded (lit right, shade left)
+  for (const [x0, w, n] of [[29, 4, 6], [32, 5, 10], [36, 3, 7]]) for (let j = 0; j < n; j++) { const hw = j > n - 3 ? w / 2 - (j - (n - 3)) * 0.8 : w / 2; for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; if (Math.abs(u - 0.5) * w > hw) continue; img.px(x0 + i, 8 + j, u > 0.66 ? LM[1] : u < 0.3 ? DT[2] : LM[0]); } }
+  for (const [x, y] of [[33, 9], [34, 9], [33, 10], [37, 9]]) img.px(x, y, LM[1]);
   // damp darkening the stone under the crust and at the foot
   stain(img, 26, 13, 14, 6, (c) => down(c), 5);
   // a bronze cup set on the rim at the left

@@ -54,7 +54,7 @@ export const wm = (H) => new K.Mask(W, H, true);
 
 // ---- silhouettes: wrapping masks in depth values, a cold rim on top and right edges, alpha sky above, an opaque foot -----------------------------------------------------
 // 1 far masonry, 2 middle, 3 near; 4 far clipped green, 5 near clipped green; 6 dull gilt; 7 a dim lit pane (no rim); 8 water; 9 a thin line (no rim); 10 lead
-export const SILPAL = { 1: [Dp[2], Cd[2], Cd[1]], 2: [Dp[1], Cd[3], Cd[2]], 3: [Dp[0], Cd[3], Cd[1]], 4: [Lf[2], Gr[3], Gr[2]], 5: [Lf[0], Gr[2], Gr[1]], 6: [Gd[0], Gd[1], Gd[0]], 7: [GG[0], 0, 0], 8: [Mi[0], Mi[2], Mi[1]], 9: [Dp[1], 0, 0], 10: [Ir[1], Ir[3], Ir[2]], 11: [Dp[3], Cd[3], Cd[2]], 12: [Lf[1], Gr[2], Gr[1]] };
+export const SILPAL = { 1: [Dp[2], Cd[2], Cd[1]], 2: [Dp[1], Cd[3], Cd[2]], 3: [Dp[0], Cd[3], Cd[1]], 4: [Lf[2], Gr[3], Gr[2]], 5: [Lf[0], Gr[2], Gr[1]], 6: [Gd[1], Gd[2], Gd[1]], 7: [GG[0], 0, 0], 8: [Mi[0], Mi[2], Mi[1]], 9: [Dp[1], 0, 0], 10: [Ir[1], Ir[3], Ir[2]], 11: [Dp[3], Cd[3], Cd[2]], 12: [Lf[1], Gr[2], Gr[1]] };
 export class Sil extends K.Mask {
   constructor(H) { super(W, H, true); }
   paint(T, pal = SILPAL) { for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const v = this.m[y * W + x]; if (!v) continue; const P = pal[v] ?? pal[1]; let c = P[0];
@@ -65,11 +65,16 @@ export const silTx = (H, fn, o = {}) => () => { const T = Tx(H), S = new Sil(H),
 
 // ---- smoke (one wind): a column off a chimney pot that leans LEFT, widens and breaks into puffs, lit on the top right, dithered only in its thin tail --------------------
 export function smoke(T, x, y, len = 60, o = {}) { const sd = o.seed ?? 1, sh = o.shade ?? Cd[1], lt = o.lit ?? Cd[2], rim = o.rim ?? Cd[3], neck = Dp[2];
-  // the path rises, then the wind bends it over; the column swells as it goes and, past halfway, breaks into puffs with widening gaps; only the tail is dithered
-  let acc = 0; for (let i = 0; i < len; i++) { const q = i / len, cx = x + WIND * Math.pow(q, 1.7) * len * 1.05, cy = y - i * (1 - 0.4 * q), r = 1.3 + q * 5.5;
-    if (q > 0.42) { const per = 7 + q * 9, gap = 1 + (q - 0.42) * 12 + hash(Math.floor(acc / per), 1, sd) * 3; if ((i % Math.round(per + gap)) >= per) continue; } acc++;
-    for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) { const d = Math.hypot(xx + 0.5 - cx, (yy + 0.5 - cy) * 1.2); if (d > r) continue; if (q > 0.78 && bayer(xx, yy) < (q - 0.78) * 4) continue;
-      const ur = (xx + 0.5 - cx) - (yy + 0.5 - cy); T.px(xx, yy, q < 0.12 ? neck : d > r - 1.1 && ur > r * 0.6 ? rim : ur > -r * 0.2 ? lt : sh); } } }
+  // a thin neck off the pot (1 px, then 2), then 3..5 separate round puffs growing as they rise, the wind bending the line of them LEFT, the gaps between them
+  // widening; each puff lit on its upper right with a rim, shaded under-left; only the last (the tail) is dithered away
+  const nk = 9; for (let j = 0; j < nk; j++) { const xx = x + Math.round(WIND * (j / nk) ** 2 * 1.4), yy = y - j; T.px(xx, yy, neck); if (j > 4) T.px(xx - WIND, yy, j > 6 ? sh : neck); }
+  const n = Math.max(3, Math.min(5, Math.round(len / 17))), P = []; let d = 0;
+  for (let i = 0; i < n; i++) { const r = 2.3 + i * 1.7 * Math.min(1.3, len / 64) + hash(i, 1, sd) * 0.8; d = i === 0 ? r * 0.6 : d + P[i - 1].r + r + (i < 2 ? -1.5 : (i - 1) * 1.6 + hash(i, 2, sd) * 2);
+    const q = d / len; P.push({ cx: x + WIND * (Math.pow(q, 1.5) * len * 0.8 + 1), cy: y - nk - d * 0.9, r }); }
+  P.forEach((p, i) => { const last = i === n - 1, rx = p.r * 1.15;
+    for (let yy = Math.floor(p.cy - p.r - 1); yy <= p.cy + p.r + 1; yy++) for (let xx = Math.floor(p.cx - rx - 1); xx <= p.cx + rx + 1; xx++) { const u = (xx + 0.5 - p.cx) / rx, v = (yy + 0.5 - p.cy) / p.r, dd = Math.hypot(u, v), an = Math.atan2(v, u), bump = 1 + 0.11 * Math.sin(an * 3 + sd + i * 2) + 0.07 * Math.sin(an * 5 + i); if (dd > bump) continue;
+      if (last && bayer(xx, yy) < 0.25 + dd * 0.45) continue;
+      const ur = u - v; T.px(xx, yy, dd > bump - 1.2 / p.r && ur > 0.4 ? rim : ur > -0.75 || dd < bump - 1.6 / p.r ? lt : sh); } }); }
 
 // ---- CASTLE VELSCOUR as a silhouette: the Approach's geometry (tools/art/approach/_parallax_kit.mjs, castleParts / castleSil), copied here line for line so the
 // castle stays ONE design across the city; seen from Dukes' Row it rises over the rooftops, far and small, in one strip only (par_sil_velscour) ------------------------------

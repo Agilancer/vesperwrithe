@@ -268,9 +268,9 @@ function grotto() {
   for (let x = 0; x < S; x++) for (let y = 99; y <= 112; y++) T(im, x, y, DP, y === 99 || y === 112 ? 0 : 1);
   for (let x = 0; x < S; x++) { T(im, x, 98, FC, 0); T(im, x, 113, FC, 2); }
   for (let k = 0; k < 8; k++) { scallop(k * 16 + 8, 110, 6, Math.PI / 2, 6); cockle(k * 16 - 2, 106); }
-  // the rosette: a hollow of mortar, six scallops opening outward round a knot of spar
-  { const cx = 42, cy = 44; for (let y = -15; y <= 15; y++) for (let x = -15; x <= 15; x++) { const d = Math.hypot(x, y); if (d > 15.5) continue; T(im, cx + x, cy + y, d > 14.5 ? (x - y > 0 ? FC : DP) : DP, d > 14.5 ? (x - y > 0 ? 2 : 0) : 1); }
-    for (let k = 0; k < 6; k++) { const a = Math.PI / 2 + (k / 6) * Math.PI * 2; scallop(Math.round(cx + Math.cos(a) * 8), Math.round(cy - Math.sin(a) * 8), 5, a, 5); }
+  // the rosette: a hollow of mortar, five scallops opening outward round a knot of spar
+  { const cx = 42, cy = 44; for (let y = -16; y <= 16; y++) for (let x = -16; x <= 16; x++) { const d = Math.hypot(x, y); if (d > 15.5) continue; T(im, cx + x, cy + y, d > 14.5 ? (x - y > 0 ? FC : DP) : DP, d > 14.5 ? (x - y > 0 ? 2 : 0) : 1); }
+    for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + (k / 5) * Math.PI * 2; scallop(Math.round(cx + Math.cos(a) * 6), Math.round(cy - Math.sin(a) * 6), 7, a, 6); }
     glyph(im, cx - 1, cy - 1, '.a.|abc|.c.', { a: SP[3], b: SP[2], c: SP[1] }); }
   return im;
 }

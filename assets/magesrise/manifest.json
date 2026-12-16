@@ -1,0 +1,1743 @@
+{
+ "note": "The magesrise art library; see docs/MAGESRISE_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_tower_feet": {
+    "title": "The feet of the ward-towers: two great drums on their terrace, the Duke's chains on one door, cones beyond under the moon",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_loggia": {
+    "title": "The college loggia: pointed horseshoe arches on paired colonnettes, the rune frieze, a dome and cones over its roof",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_college_front": {
+    "title": "A college range of ablaq: relieved doorways, two storeys of lancets, a stair-tower drum, the lantern tower beyond",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_ward_gates": {
+    "title": "The ward-gate through the curtain of the Rise between two coned drums, the Duke's chains across it, ward-stones by the road",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_crystal_outcrop": {
+    "title": "The Rise's fractured crystalline rock, radiating groups of dim violet prisms breaking out of its joints, a shrine niche cut into it, towers above",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_stone_terrace": {
+    "title": "A terrace of ward-stones on a stepped round platform above its retaining wall, the moon low over the far towers",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_rise_stair": {
+    "title": "The great stair of the Rise: two flights against the wall, each from a landing to a landing at a doorway, an arched way under",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_wardwright_court": {
+    "title": "The wardwrights' yard: arched shop-fronts, ward-stones half dressed on oak skids, a stack of ablaq blocks, a mason's banker",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_scorched_walk": {
+    "title": "The walk where the wards fought: a seared parapet, the stump of a blasted ward-tower, fallen blocks along the walk",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_glyph_hall": {
+    "title": "Inside a reading hall: bays under horseshoe arches, jali windows onto the night, ward-niches with crystals and stones, glyph-carved panels, a rune frieze",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_bell_gallery": {
+    "title": "Inside the belfry gallery: frames of graded bronze ward-bells, the gallery's open arches to the night and the towers behind",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_tower_spiral": {
+    "title": "Inside the stair towers: each drum cut open, its stair winding round the newel, near steps over it and far steps darker behind",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_ablaq_hall": {
+    "title": "Inside an ablaq hall: tall horseshoe arches over deep bays each with its own back wall (lancet, niche, glyph panel, slits), ward-eye banners, dim ward-orbs",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_lattice_screen": {
+    "title": "The end of a hall: a great jali screen of eight-point stars in three pointed arches, open night through the whole screen, a dais before it",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_sil_towers": {
+    "title": "Silhouette: the ward-towers of the Rise in three depths, their slate cones and rings of ward-stones, a few dim blue panes",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_rise": {
+    "title": "Silhouette: the hill of the Rise climbing in terraces, colleges stepping up it, the great dome on its crown",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_bridges": {
+    "title": "Silhouette: high pointed-arch bridges leaping between ward-towers over the roofs of the lower Rise",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_colleges": {
+    "title": "Silhouette: the colleges' roofline: eave bands, flat gable ends, lanterns on the ridges, a bell-cote, a stair turret",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_sil_crystal_spires": {
+    "title": "Silhouette: jagged crags of the Rise with radiating groups of faceted dim crystal prisms breaking out of them, far and near",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_domes": {
+    "title": "Silhouette: the reading halls' pointed domes on their drums in two depths, their lanterns, the ranges under them",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_sil_banners": {
+    "title": "Silhouette: a wall-walk hung with blue ward-eye banners on their poles, ward-towers behind it",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_veil": {
+    "title": "Silhouette: the ward-veil hanging over the towers of the Rise as curtains of dim violet light, fading as they fall",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   }
+  },
+  "surfaces": {
+   "mr_ablaq": {
+    "title": "Ablaq banding: pale limestone and violet-black basalt courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mr_nailward": {
+    "title": "Nail-ward ashlar: brass ward-nails in etched constellations",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mr_interlace": {
+    "title": "Interlace ward-lattice: a pierced knotwork screen in stone frames",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mr_runic_drum": {
+    "title": "Runic drum masonry: a turret's round courses under a rune-cut string course",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mr_scorched": {
+    "title": "Spell-scorched stone: blast scars fused to glass",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mr_crystal_outcrop": {
+    "title": "Crystal outcrop: jointed bedrock with violet and blue crystal breaking out",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mr_ward_plaster": {
+    "title": "Stencilled ward-plaster: knot diaper, glyph border, dado",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mr_chain_sealed": {
+    "title": "Chain-sealed wall: ward revetment under the Duke's padlocked chains",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mr_bell_wall": {
+    "title": "Ward-bell wall: bronze ward-bells on iron rails over slate-stone",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mr_voussoir": {
+    "title": "Glyph-key blind arcade over random-range walling",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mr_slate_skin": {
+    "title": "Slate-hung tower skin: lozenge slates hung on point",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "mr_tumbling": {
+    "title": "Tumbling-block marquetry floor: three-stone cubes between bronze fillets",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mr_ward_circle": {
+    "title": "Ward-circle inlay floor: a brass ring flush in the crust, dowelled into the flags",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mr_glyph_threshold": {
+    "title": "Glyph-cut threshold slabs",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mr_plinth_flags": {
+    "title": "Stepped plinth flags of the Rise",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mr_crystal_bedrock": {
+    "title": "Quarried bedrock in lifts, wedge-cracked, crystal veins",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mr_loggia_paving": {
+    "title": "Loggia pavement of banded onyx slabs",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mr_ward_channel": {
+    "title": "Iron-grated ward channel cut into the floor, its grate flush",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mr_crystal_gravel": {
+    "title": "Gravel of crushed crystal and slate flakes",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mr_ceil_coffers": {
+    "title": "Coffered ceiling, a carved ward ring and rune in each coffer",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "mr_ceil_ribs": {
+    "title": "The loggia's ribbed vault, glyph bosses at the apexes",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "mr_ceil_cone": {
+    "title": "A tower roof's oak ring-beam, the rafter heels seated in it",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "mr_ceil_orb_vault": {
+    "title": "Lantern vault with a hung ward-orb",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "mr_ceil_star": {
+    "title": "Pierced-star stone soffit, dark behind",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "mr_ceil_beam_ends": {
+    "title": "Interlace-carved oak beam ends under the boarding",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "mrp_loggia_balcony": {
+    "title": "Loggia balustrade: coping on turned balusters, rail on corbels",
+    "h": 37,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_corbel_gallery": {
+    "title": "Tower gallery on a corbel table, a rune on every corbel",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_wardstone_lintel": {
+    "title": "Ward-stone lintel on stepped corbels, runes along it",
+    "h": 31,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_ablaq_string": {
+    "title": "Ablaq string course: joggled pale and dark blocks on corbels",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_crystal_ledge": {
+    "title": "Crystal ledge: flat-cut rock, prisms breaking out up and outward",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_glyph_console": {
+    "title": "Shelf on glyph-cut consoles with scrolled feet",
+    "h": 31,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_interlace_cap": {
+    "title": "Interlace screen capping: pierced straps, sill on corbels",
+    "h": 37,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_stair_landing": {
+    "title": "Stair-tower landing on quadrant arches sprung from stepped corbels",
+    "h": 38,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_bay_roof": {
+    "title": "Window bay roof: lead flat and rolls, cornice, glyph frieze, corbelled",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_buttress_offset": {
+    "title": "Buttress offset: slate-hung cap, long-and-short courses, stepped ends",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_reading_balcony": {
+    "title": "Oak reading balcony: brass rail on the fascia, wrought scroll brackets",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_hover_stone_a": {
+    "title": "Hovering ward-stone on a violet ward-ring",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_hover_stone_b": {
+    "title": "Hovering keeled ward-slab girt by a violet ring",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mrp_chain_bell_gallery": {
+    "title": "Oak walk on an iron frame, ward-bells hung from its bar",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mrp_chain_orb_gantry": {
+    "title": "Iron-decked oak gantry beam, a caged frosted orb lamp hung at its middle",
+    "h": 31,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mrp_chain_gate_bar": {
+    "title": "Iron-banded oak drop-bar, the Duke's ochre chain wound round it, padlocked",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mrp_chain_lectern": {
+    "title": "Hung reading platform: flat oak deck, a slanted book-rest on two straps",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mrp_chain_cradle": {
+    "title": "Glyph-cutter's cradle: planks on a bearer, iron stirrups, a chisel bucket on a hook",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "mrb_wardwright_tower": {
+    "title": "The Wardwright's tower: slim ablaq drum, the Duke's chains on its door, a ward-ring of stones round its slate cone",
+    "w": 108,
+    "h": 358,
+    "anchor": [
+     54,
+     358
+    ],
+    "strakers": 5.59
+   },
+   "mrb_loggia": {
+    "title": "The loggia: pointed horseshoe arches on paired colonnettes, ablaq spandrels, a rune frieze, a jali-railed gallery",
+    "w": 400,
+    "h": 211,
+    "anchor": [
+     200,
+     211
+    ],
+    "strakers": 3.3
+   },
+   "mrb_college": {
+    "title": "A college front: jali lancets in two ablaq storeys, a relieved doorway, a lantern bell stage under a slate cone",
+    "w": 364,
+    "h": 360,
+    "anchor": [
+     182,
+     360
+    ],
+    "strakers": 5.63
+   },
+   "mrb_ward_gate": {
+    "title": "A ward-gate barred by the Duke's padlocked chains, ward-stones and royal-blue banners either side",
+    "w": 184,
+    "h": 194,
+    "anchor": [
+     92,
+     194
+    ],
+    "strakers": 3.03
+   },
+   "mrb_crystal_shrine": {
+    "title": "A crystal outcrop of the Rise with a shrine niche cut into it, a capped ward-stone inside, steps up to it",
+    "w": 304,
+    "h": 230,
+    "anchor": [
+     152,
+     230
+    ],
+    "strakers": 3.59
+   },
+   "mrb_ward_pylon": {
+    "title": "A ward-pylon: a brass-banded obelisk of ward-stone on a stepped plinth, a rune column, a crystal capstone",
+    "w": 74,
+    "h": 289,
+    "anchor": [
+     37,
+     289
+    ],
+    "strakers": 4.52
+   },
+   "mrb_bell_frame": {
+    "title": "A great ward-bell frame: oak posts on stone pads, two beams of graded bronze ward-bells, ropes, a slate eave",
+    "w": 324,
+    "h": 206,
+    "anchor": [
+     162,
+     206
+    ],
+    "strakers": 3.22
+   },
+   "mrb_stair_tower": {
+    "title": "A stair tower: slit lights climbing round its drum with the stair, a door at its foot, a wall stub at its side",
+    "w": 145,
+    "h": 341,
+    "anchor": [
+     72,
+     341
+    ],
+    "strakers": 5.33
+   },
+   "mrb_twin_gate": {
+    "title": "A twin-tower gate of ablaq: two slate-coned drums either side of the arch, a jali-railed gallery over it",
+    "w": 294,
+    "h": 348,
+    "anchor": [
+     147,
+     348
+    ],
+    "strakers": 5.44
+   },
+   "mrb_stone_ring": {
+    "title": "A ring of ward-stones on a stepped round platform, the far stones darker, a needle stone and an altar at its heart",
+    "w": 378,
+    "h": 170,
+    "anchor": [
+     189,
+     170
+    ],
+    "strakers": 2.66
+   },
+   "mrb_reading_hall": {
+    "title": "A reading hall: an ablaq front with jali clerestory windows, a pointed ribbed dome on a slit-lit drum behind",
+    "w": 362,
+    "h": 337,
+    "anchor": [
+     181,
+     337
+    ],
+    "strakers": 5.27
+   },
+   "mrb_blasted_tower": {
+    "title": "A blasted ward-tower: its crown torn off by a ward-strike, the break fused to dark glass, the fallen blocks at its foot",
+    "w": 192,
+    "h": 272,
+    "anchor": [
+     96,
+     272
+    ],
+    "strakers": 4.25
+   },
+   "mrb_ward_well": {
+    "title": "A ward-well: a round ablaq curb under a slate cap on four colonnettes, a windlass, the bucket on its chain",
+    "w": 152,
+    "h": 241,
+    "anchor": [
+     76,
+     241
+    ],
+    "strakers": 3.77
+   }
+  },
+  "scenery": {
+   "sf_ward_menhir": {
+    "title": "standing ward-stone",
+    "w": 26,
+    "h": 69,
+    "at": "floor",
+    "anchor": [
+     13,
+     69
+    ],
+    "strakers": 1.08
+   },
+   "sf_holed_stone": {
+    "title": "sighting stone",
+    "w": 32,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     16,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sf_ward_broken": {
+    "title": "broken ward-stone",
+    "w": 57,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     28,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_brass_marker": {
+    "title": "brass ward-marker",
+    "w": 20,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     10,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sf_nail_block": {
+    "title": "nail-ward blank on bearers",
+    "w": 43,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     21,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_interlace_panel": {
+    "title": "interlace screen panel",
+    "w": 40,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     20,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sf_chain_pier": {
+    "title": "gate-pier with the Duke's chain",
+    "w": 43,
+    "h": 43,
+    "at": "floor",
+    "anchor": [
+     21,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sf_tuning_forks": {
+    "title": "ward-bell tuning forks",
+    "w": 36,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     18,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sf_crystal_outcrop": {
+    "title": "crystal breaking out of rock",
+    "w": 49,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     24,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_crystal_sledge": {
+    "title": "quarried crystal on a sledge",
+    "w": 70,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     35,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_geode_half": {
+    "title": "split geode on chocks",
+    "w": 33,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     16,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_ward_cage": {
+    "title": "crystal in a ward-cage",
+    "w": 30,
+    "h": 43,
+    "at": "floor",
+    "anchor": [
+     15,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sf_chained_coffer": {
+    "title": "sealed ward-coffer",
+    "w": 38,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     19,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_orb_stand": {
+    "title": "ward-orb on a pedestal",
+    "w": 16,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     8,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_lamp_pillar": {
+    "title": "ward-lamp pillar (unlit)",
+    "w": 18,
+    "h": 86,
+    "at": "floor",
+    "anchor": [
+     9,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "sf_cracked_bell": {
+    "title": "cracked ward-bell on chocks",
+    "w": 45,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     22,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_tracer_desk": {
+    "title": "glyph-tracer's desk and stool",
+    "w": 54,
+    "h": 51,
+    "at": "floor",
+    "anchor": [
+     27,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sf_college_bench": {
+    "title": "college bench",
+    "w": 60,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     30,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sf_scroll_urn": {
+    "title": "urn of rolled ward-charts",
+    "w": 24,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     12,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sf_grimoire_weight": {
+    "title": "grimoires under a ward-weight",
+    "w": 24,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     12,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_glyph_crate": {
+    "title": "crate of ward-blanks",
+    "w": 45,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     22,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_glyph_banker": {
+    "title": "glyph-cutter's banker",
+    "w": 40,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     20,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_herb_trough": {
+    "title": "planter of ward-herbs",
+    "w": 44,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     22,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_ward_jar": {
+    "title": "ward-water jar on a socle",
+    "w": 20,
+    "h": 43,
+    "at": "floor",
+    "anchor": [
+     10,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sf_staff_tub": {
+    "title": "staves in a stand",
+    "w": 25,
+    "h": 76,
+    "at": "floor",
+    "anchor": [
+     12,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "sf_halberd_rest": {
+    "title": "guard halberds at rest",
+    "w": 30,
+    "h": 83,
+    "at": "floor",
+    "anchor": [
+     15,
+     83
+    ],
+    "strakers": 1.3
+   },
+   "sf_censer_stand": {
+    "title": "censer on a crook stand",
+    "w": 29,
+    "h": 75,
+    "at": "floor",
+    "anchor": [
+     14,
+     75
+    ],
+    "strakers": 1.17
+   },
+   "sf_sigil_post": {
+    "title": "sigil signpost",
+    "w": 47,
+    "h": 109,
+    "at": "floor",
+    "anchor": [
+     23,
+     109
+    ],
+    "strakers": 1.7
+   },
+   "sf_blue_standard": {
+    "title": "the Rise's royal-blue standard",
+    "w": 30,
+    "h": 110,
+    "at": "floor",
+    "anchor": [
+     15,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "sf_plumb_tripod": {
+    "title": "ward-setter's plumb tripod",
+    "w": 35,
+    "h": 59,
+    "at": "floor",
+    "anchor": [
+     17,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sf_tessera_tray": {
+    "title": "mosaic offcut stack",
+    "w": 47,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     23,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_slate_rack": {
+    "title": "slater's stack",
+    "w": 46,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     23,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sf_seal_press": {
+    "title": "ward-seal press",
+    "w": 44,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     22,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sw_glyph_plaque": {
+    "title": "A dressed ward-stone tablet under a drip mould: a bolection roll round a sunk field cut with one great ward-glyph whose cut glows faint violet, a brass ward-nail through each corner, a hairline crack and rain stains",
+    "w": 32,
+    "h": 39,
+    "at": "wall",
+    "anchor": [
+     16,
+     41
+    ],
+    "strakers": 0.61
+   },
+   "sw_blue_gonfalon": {
+    "title": "The Rise's royal-blue gonfalon on a turned crossbar with brass finials, slung by a cord from a wall hook; folds deepening to three tails with brass tassels, the pale ward-ring and capped tower sewn on it",
+    "w": 36,
+    "h": 70,
+    "at": "wall",
+    "anchor": [
+     18,
+     56
+    ],
+    "strakers": 1.09
+   },
+   "sw_ward_lamp": {
+    "title": "A ward-lamp on a twisted-iron arm with a scroll brace: a slate-capped lantern of dark blue panes, a cold blue flame on its wick at ~80 (it gives no heat, so no live flame)",
+    "w": 30,
+    "h": 41,
+    "at": "wall",
+    "anchor": [
+     15,
+     63
+    ],
+    "strakers": 0.64
+   },
+   "sw_interlace_window": {
+    "title": "A round-headed window, 24 x 36, in ablaq voussoirs and jambs: a glyph tympanum over a transom, a pierced stone screen of four interlocked ward-rings before the night, a drip-grooved sill",
+    "w": 36,
+    "h": 47,
+    "at": "wall",
+    "anchor": [
+     18,
+     37
+    ],
+    "strakers": 0.73
+   },
+   "sw_wand_case": {
+    "title": "A gabled oak wall case lined with royal-blue baize: ward-rods of ebony, yew, bone and blackthorn on brass pins, and the empty pins over the dark unfaded ghost of a fifth that was taken",
+    "w": 30,
+    "h": 35,
+    "at": "wall",
+    "anchor": [
+     15,
+     33
+    ],
+    "strakers": 0.55
+   },
+   "sw_silenced_bell": {
+    "title": "A squat bronze ward-bell with a band of glyphs round its waist on a forged bracket with a knotted brace; the Duke's ochre chain lashed round its mouth and over the arm, padlocked, his lead seal on the lock",
+    "w": 40,
+    "h": 50,
+    "at": "wall",
+    "anchor": [
+     20,
+     52
+    ],
+    "strakers": 0.78
+   },
+   "sw_staff_hooks": {
+    "title": "A mage's ash staff (1.75 m) on two forged wall hooks: an iron shoe, a turned knop head in an iron collar with two brass ward-nails and a crotal ward-bell, a royal-blue ward-cord knotted under it with beaded tufts",
+    "w": 68,
+    "h": 22,
+    "at": "wall",
+    "anchor": [
+     34,
+     38
+    ],
+    "strakers": 0.34
+   },
+   "sw_sigil_shield": {
+    "title": "A guardsman's heater shield of the Rise on its leather guige from a ward-nail: royal-blue paint on limewood in a riveted iron rim, the Rise's pale arms (a capped tower in a ward-ring), a sword-cut to the raw wood, paint rubbed off its foot",
+    "w": 24,
+    "h": 37,
+    "at": "wall",
+    "anchor": [
+     12,
+     39
+    ],
+    "strakers": 0.58
+   },
+   "sw_rune_calendar": {
+    "title": "A slate peg-almanac disc held by four iron cramps: twenty-eight drilled night-holes with a brass nail every seventh, a sunk band with the eight ward-glyphs (tonight's faintly alight), a hub carved with the crescent; a brass peg in tonight's hole, chained so it is never lost",
+    "w": 40,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     20,
+     44
+    ],
+    "strakers": 0.66
+   },
+   "sw_crystal_niche": {
+    "title": "A pointed niche in dressed ward-stone with a glyph keystone, a sill on a little corbel; in its dark a knuckle of the Rise's rock with violet and blue crystal grown out of it, the niche's back lifted a step by the glow",
+    "w": 28,
+    "h": 49,
+    "at": "wall",
+    "anchor": [
+     14,
+     41
+    ],
+    "strakers": 0.77
+   },
+   "sw_mantle_peg": {
+    "title": "A mage's charcoal wool mantle hung by its collar loop from a turned oak peg in a bolted block: a brass ward-clasp, folds fanning from the neck, the royal-blue lining turned back down its edge, a hem embroidered with a row of pale ward-knots",
+    "w": 27,
+    "h": 62,
+    "at": "wall",
+    "anchor": [
+     13,
+     22
+    ],
+    "strakers": 0.97
+   },
+   "sw_crystal_breach": {
+    "title": "The Rise's crystal breaking out through the foot of a wall: a ragged black hole, three dressed blocks shoved out askew round it, violet and blue prisms thrust out points up and out",
+    "w": 44,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     22,
+     4
+    ],
+    "strakers": 0.59
+   },
+   "sw_dukes_writ": {
+    "title": "The Duke's writ nailed to the wall: parchment on four iron nails, his ochre chain-mark at its head, a great initial and close black-letter lines, a torn curling corner, his ochre seal on a ribbon, rust run from the nails",
+    "w": 25,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     12,
+     47
+    ],
+    "strakers": 0.67
+   },
+   "sc_orb_lamp": {
+    "title": "A ward-orb lamp: a chain from a ceiling eye to a conical slate hood with a brass eave, a frosted violet-white orb in an iron band cage riveted with brass glyph plates, a brass knop under it (cold light, no flame)",
+    "w": 22,
+    "h": 65,
+    "at": "ceil",
+    "anchor": [
+     11,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "sc_ward_bell": {
+    "title": "A chained ward-bell of the old form: almond-mouthed, its lip arched up between two points, three rows of bosses on each side panel between raised bands, a central panel of two glowing ward-glyphs, a cast ward-ring on its striking zone; struck with a mallet",
+    "w": 25,
+    "h": 72,
+    "at": "ceil",
+    "anchor": [
+     12,
+     72
+    ],
+    "strakers": 1.13
+   },
+   "sc_hung_crystal": {
+    "title": "A lump of the Rise's rock with violet and blue crystal grown out of its top, slung in two iron slings with a belly band, on a chain from a ceiling eye; the crystals stand up and out clear of the ring",
+    "w": 31,
+    "h": 59,
+    "at": "ceil",
+    "anchor": [
+     15,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sc_banner_pole": {
+    "title": "A royal-blue swallow-tailed banner with a pale border and the ward's open eye in a ring, on loops over a turned pole slung by two chains from ceiling eyes; the Duke's ochre cord tied round the pole beside it, hanging to a tassel",
+    "w": 60,
+    "h": 84,
+    "at": "ceil",
+    "anchor": [
+     30,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "sc_tower_censer": {
+    "title": "A bronze censer cast as a little warded tower: two chains from a gathering ring to lugs under its stepped roof, the drum between pilasters pierced with glyph-shaped vents faintly violet with cold ward-incense, a moulded foot",
+    "w": 22,
+    "h": 65,
+    "at": "ceil",
+    "anchor": [
+     11,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "sc_charm_string": {
+    "title": "A ward-charm string: a laid cord from a ceiling hook knotted at intervals, a brass glyph-disc, a pale hagstone, a royal-blue charm-bag and a small brass crotal tied on, tapering to one frayed tail",
+    "w": 21,
+    "h": 66,
+    "at": "ceil",
+    "anchor": [
+     10,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "sc_crotal_rope": {
+    "title": "A bell-rope down through a bronze guide-ring in the vault: four crotal ward-bells seized on in turn, a striped royal-blue and pale woollen sally to grip, the tail whipped and frayed",
+    "w": 17,
+    "h": 96,
+    "at": "ceil",
+    "anchor": [
+     8,
+     96
+    ],
+    "strakers": 1.5
+   },
+   "sx_crystal_shards": {
+    "title": "Ward-crystal broken out of a breach: dark violet and blue splinters lying in the grit with only their tips catching the light, one snapped stub still standing in a lump of its rock",
+    "w": 46,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sx_glyph_tile": {
+    "title": "A broken ward-tile from a ward circle: the larger half canted against rubble with its glyph still faintly alight in its sunk field, the lesser half lying flat at its foot",
+    "w": 37,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sx_fallen_orb": {
+    "title": "A fallen orb-lamp: the frosted orb smashed to its lower half-shell, still in its iron equator band with brass plates, ragged teeth of glass over the band, the last links of its chain trailing, sherds",
+    "w": 44,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_sunk_bollard": {
+    "title": "A stout battered octagonal ward-bollard under a jutting collar and a round ball finial, sunk to its knees in heaved rubble and leaning: a riveted iron band, a sunk band with two glyphs cut in it, dead now",
+    "w": 30,
+    "h": 32,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     15,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sx_pried_inlay": {
+    "title": "The ward circle's inlay pried up: a broken flag lifted aslant, the bronze strip peeled out of its groove in a curl with its nails bent, the crowbar dropped across the grit",
+    "w": 46,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sx_slipped_slates": {
+    "title": "Slates slipped from a tower's skin: lozenge slates fallen one over another with their nail holes, one snapped, one stood on its point against the pile, the snapped lath they hung on",
+    "w": 45,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_torn_colours": {
+    "title": "The guard's colours torn down: the royal-blue banner trodden into a heap with its pale border through the folds and a swallow-tail point thrown out, its staff snapped across it",
+    "w": 56,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     28,
+     15
+    ],
+    "strakers": 0.23
+   }
+  },
+  "large": {
+   "lg_glyph_circle": {
+    "title": "The glyph circle: a round two-step dais of ward-stone with brass rings let into both nosings and a faint violet glyph band on its riser; four ward-stones round it seen side-on (a slant-topped menhir, a squat stone with a crystal in a brass socket bound by the Duke's padlocked chain, a needle with a brass pyramidion set back a step darker, a holed stone); one iron hoop; nail constellations",
+    "w": 210,
+    "h": 104,
+    "at": "floor",
+    "anchor": [
+     105,
+     104
+    ],
+    "strakers": 1.63
+   },
+   "lg_ward_bell_frame": {
+    "title": "A ward-bell frame: oak posts on ablaq footings, an iron-strapped head beam under a flat gable of lozenge slates, three tuned bronze bells (26, 20, 15) dead-hung by crown staples, each struck by a bell-crank hammer pivoted on a hanger; the ropes run down through a chiming rail to royal-blue sallies",
+    "w": 154,
+    "h": 110,
+    "at": "floor",
+    "anchor": [
+     77,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "lg_scrying_basin": {
+    "title": "A scrying basin: a broad shallow ward-stone bowl (rim at 37) with a glowing glyph frieze and a brass lip, its water level 1 px under the lip, on a banded baluster over a two-step round plinth; a wrought-iron crook lets a crystal plumb down on a fine chain over the water; a brass ewer on the step",
+    "w": 68,
+    "h": 87,
+    "at": "floor",
+    "anchor": [
+     34,
+     87
+    ],
+    "strakers": 1.36
+   },
+   "lg_chained_grimoire": {
+    "title": "A chained grimoire: a stone lectern seen from the front (a flared desk with a sunk panel, its slope at 36..40 tilted toward us), a grimoire lying open on it (violet-black boards, pages swelling from the gutter with lines of ward script and a small violet figure, a royal-blue ribbon), chained to the stem by its own iron chain, the Duke's ochre chain laid across its pages and padlocked to the desk; a brass lamp standard with a hung ward-lamp over it (cold light)",
+    "w": 55,
+    "h": 83,
+    "at": "floor",
+    "anchor": [
+     27,
+     83
+    ],
+    "strakers": 1.3
+   },
+   "lg_crystal_pylon": {
+    "title": "A crystal pylon: one long violet hexagonal prism with a pointed termination, bound by two nailed brass ward-collars and gripped at its foot by four brass claws, on a carved ablaq plinth with a sunk glyph panel; younger crystals breaking from its foot over the cornice",
+    "w": 46,
+    "h": 158,
+    "at": "floor",
+    "anchor": [
+     23,
+     158
+    ],
+    "strakers": 2.47
+   },
+   "lg_ward_gate": {
+    "title": "The sealed ward-gate: ablaq piers to imposts at 72, a round arch of alternating pale and violet-black voussoirs with a proud glyph keystone and nails, a hood mould, coursed spandrels to a glyph-cut cornice, slate-capped pinnacles; guard-stones at its feet; the dark 56 x 100 opening crossed by the Duke's ochre chains from staples in the jambs to one great padlock (frame and chain, no leaf)",
+    "w": 112,
+    "h": 150,
+    "at": "floor",
+    "anchor": [
+     56,
+     150
+    ],
+    "strakers": 2.34
+   },
+   "lg_mage_bench": {
+    "title": "A ward-cutter's bench (top 36): a leg vice (chop, screw, tommy bar, parallel guide and pin) gripping a raw crystal, a shallow tray of turned glyph stamps standing glyph-face down (one laid on its side shows its brass face), dividers on a peg and a brass ward-rule, a mallet, wands with crystal and brass heads in a holed block, a half-cut ward-stone on a leather pad; under it an uncut blank and an open crate of crystal offcuts",
+    "w": 145,
+    "h": 71,
+    "at": "floor",
+    "anchor": [
+     72,
+     71
+    ],
+    "strakers": 1.11
+   },
+   "lg_summoning_brazier": {
+    "title": "A summoning brazier: a broad bronze fire-bowl (rim 52) with four horns and ring handles on lugs, on a ward-stone pedestal with a brass glyph band, a turned bronze foot on claws and a round step; coal and spent crystal heaped in it under dim cold-blue tongues (flames)",
+    "w": 61,
+    "h": 78,
+    "at": "floor",
+    "anchor": [
+     30,
+     78
+    ],
+    "strakers": 1.22
+   },
+   "lg_staff_rack": {
+    "title": "A staff rack and robe stand: a low oak rack (holed foot trough, top rail at 40) with five staves 62..74 leaning in their notches, each headed differently (a crystal in brass claws, two loose brass rings, a fork, a small ward-bell on a crook, a knotted root); a turned stand with a shoulder yoke and a royal-blue robe hung with its back to us: a hood lying down the back from the neck, bell sleeves, a plain hem; no clasps, no gold (no figure)",
+    "w": 126,
+    "h": 85,
+    "at": "floor",
+    "anchor": [
+     63,
+     85
+    ],
+    "strakers": 1.33
+   }
+  },
+  "extras": {
+   "ex_glyph_burn": {
+    "title": "A ward glyph burnt into stone: char-black strokes 2 px with a soot fringe broken in clusters, a faint violet thread left in the cut",
+    "w": 18,
+    "h": 25,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "ex_blast_scorch": {
+    "title": "A spell's blast mark: a pitted heart, a ring of stone fused to violet glass and lit on its upper east, scorch rays out in broken runs",
+    "w": 38,
+    "h": 38,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     19,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "ex_frost_bloom": {
+    "title": "Rime on the floor line: a low crust of frost (6 px at most) thickest in its middle, its top edge furred into short leaning needles, in the ice ramp's low steps",
+    "w": 38,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_sigil_inlay": {
+    "title": "A brass ward-sigil let flush into a stone: a ring round an eight-point star of two interlaced squares and a nailed boss, a fine dark joint round the brass, tarnished in clusters",
+    "w": 25,
+    "h": 25,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "ex_violet_seep": {
+    "title": "A crack bleeding violet: a zig-zag crack spalled at its lips with a violet thread alive in it, crystal nubs pushing out of it, a crust run under its foot",
+    "w": 9,
+    "h": 38,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     4,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "ex_nail_tarnish": {
+    "title": "Three brass ward-nails in a constellation joined by etched lines, a short tarnish weep under each",
+    "w": 17,
+    "h": 21,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "ex_chain_scuffs": {
+    "title": "Arcs scraped pale in a quarter swing where the Duke's chain, hung from a staple, swung against the stone; an ochre rub where it hangs at rest",
+    "w": 22,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_cracked_ward_line": {
+    "title": "An etched ward line of small runes glowing violet from the west until a crack shears the stone; past it the line steps down and lies dead",
+    "w": 46,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     23,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_bluefire_soot": {
+    "title": "A ward-lamp's soot on the stone, blue-black: thickest over the flame, a fan widening up and thinning to streaked fingers",
+    "w": 24,
+    "h": 44,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "ex_quiet_graffiti": {
+    "title": "The Quiet folk's mark scratched pale into stone: a ward glyph hacked across, a ring with a bar through it (a stopped mouth), three strokes under",
+    "w": 29,
+    "h": 25,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "ex_ablaq_door_frame": {
+    "title": "An ablaq doorway frame round a 42 x 72 opening (frame only): long-and-short jambs of pale and violet-black stones, a joggled flat lintel of alternating voussoirs, a proud keystone with a faint glyph and two ward-nails; head at 82",
+    "w": 66,
+    "h": 84,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     33,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "ex_runic_string_course": {
+    "title": "A runic string course: a lit fillet, a band of runes cut in the stone with a faint violet in them, a cavetto under in shadow; block joints every 24",
+    "w": 96,
+    "h": 10,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     48,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "ex_interlace_frieze": {
+    "title": "An interlace frieze: two carved strands weaving over and under on a sunk violet-black ground between fillets (period 16, lengths abut)",
+    "w": 96,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     48,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_tower_finial": {
+    "title": "A tower cap finial: the last ablaq course of a tower drum, a brass ward-ring, a cone of lozenge slates, a brass ball and a spike threaded through an upright brass ward-ring, a small crystal held at its tip",
+    "w": 23,
+    "h": 67,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "ex_glyph_corbel": {
+    "title": "A glyph corbel: three courses stepping in under a lit top block (the middle one violet-black), a ward-lozenge cut faint in the upper course (no letter), nails at its shoulders",
+    "w": 23,
+    "h": 24,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_dado_skirting": {
+    "title": "A dado rail with its skirting for the ward-plaster walls: a plain moulded rail 5 px tall at 36..40 (lit fillet, roll, shadowed cavetto) and a jointed ward-stone plinth 8 px tall on the floor, nothing between them (the wall shows); 96 wide, lengths abut",
+    "w": 96,
+    "h": 41,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     48,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "ex_ablaq_column": {
+    "title": "An ablaq column: a plinth and moulded base, a round shaft of drums alternating pale ward-stone and violet-black, a stone astragal at the neck, a cushion capital with a faint glyph, an abacus (128)",
+    "w": 27,
+    "h": 127,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     127
+    ],
+    "strakers": 1.98
+   },
+   "ex_loggia_colonnettes": {
+    "title": "A pair of slender loggia colonnettes on one plinth, bound by a carved stone shaft-ring, small bell capitals under one impost with a faint rune (112)",
+    "w": 26,
+    "h": 110,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "ex_ward_pylon": {
+    "title": "A ward-pylon: a square violet-black pier battered toward its foot on a stepped plinth, a column of glyphs glowing faint down its face, a flared cavetto cornice carrying a brass cup with a knot of young crystal (130)",
+    "w": 27,
+    "h": 127,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     127
+    ],
+    "strakers": 1.98
+   },
+   "ex_crystal_pillar": {
+    "title": "A crystal pillar: the Rise's crystal grown floor to vault, three long straight prisms together (two violet, one blue) out of a rock foot, younger crystals at its foot (126)",
+    "w": 34,
+    "h": 126,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_ward_lamp_bracket": {
+    "title": "A ward-lantern standing on a shelf bracket: a nailed iron back plate, a flat shelf on a solid gusset pierced with a round hole, a squat bronze lantern on it (stepped foot, three blue panes between bronze posts, a dim cold flame, a pyramid roof with a ring); lifted 9 so its light is at about 77",
+    "w": 22,
+    "h": 38,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     47
+    ],
+    "strakers": 0.59
+   },
+   "ex_orb_lantern": {
+    "title": "A hung orb lantern: a chain from the vault, a brass crown, a blue glass orb caged by brass meridians with a dim cold flame inside, a drop finial",
+    "w": 15,
+    "h": 47,
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     7,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "ex_wall_brazier": {
+    "title": "A brazier of cold fire on a wall cradle: a nailed iron plate, an arm and a brace out to a basket of iron bars, coal and spent crystal in it under dim blue tongues (flames about 76 over the floor)",
+    "w": 32,
+    "h": 44,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     16,
+     44
+    ],
+    "strakers": 0.69
+   }
+  }
+ }
+}

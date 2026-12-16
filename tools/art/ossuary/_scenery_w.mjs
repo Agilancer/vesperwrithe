@@ -24,7 +24,7 @@ import { mk, item, lift, over, block, bar, bolt, nail, ring, link, chain, chainS
 // a round-headed lamp niche cut in the tufa: the monks lined its head with an arch of long-bone knuckle ends set radially in dark mortar round a
 // vertebra keystone, built its jambs of bone ends stacked in courses, and gave it a tufa sill on a little corbel; a clay lamp burns on the sill, its
 // soot black in the head of the niche and licked up over the crown of the arch
-const boneNiche = () => mk(30, 42, (img) => { const cx = 15, cy = 16, rin = 6.5, rk = 9.2, rout = 11.6, yS = 33;
+const boneNiche = () => mk(30, 38, (img) => { const cx = 15, cy = 16, rin = 6.5, rk = 9.2, rout = 11.6, yS = 29;
   // the frame's bed of dark mortar (the arch ring and the jambs), the recess inside it: soot-black in its head, a lesser dark low down
   const ring = (x, y) => { const X = x + 0.5, Y = y + 0.5, d = Math.hypot(X - cx, Y - cy), ax = Math.abs(X - cx); return Y <= cy ? d <= rout && d >= rin : ax <= rout && ax >= rin && Y <= yS; };
   for (let y = 3; y <= yS; y++) for (let x = 2; x <= 28; x++) if (ring(x, y)) img.px(x, y, DT[1]);
@@ -33,16 +33,18 @@ const boneNiche = () => mk(30, 42, (img) => { const cx = 15, cy = 16, rin = 6.5,
   // the knuckle ends round the arch, set radially at an even pitch, the keystone a vertebra; the jambs one end over another in courses
   const N = 7; for (let k = 0; k < N; k++) { if (k === 3) continue; const a = Math.PI + (k + 0.5) / N * Math.PI; knob(img, cx + Math.cos(a) * rk, cy + Math.sin(a) * rk, 2.05, { b: k < 2 ? 2 : 3 }); }
   vertebra(img, cx - 3, cy - rout - 0.6, 1, { b: 3 });
-  for (let c = 0; c < 4; c++) { const y = cy + 2.6 + c * 4.1; knob(img, cx - rk, y, 2.0, { b: 2 }); knob(img, cx + rk, y, 2.0, { b: 3 }); }
+  for (let c = 0; c < 3; c++) { const y = cy + 2.4 + c * 4.0; knob(img, cx - rk, y, 2.0, { b: 2 }); knob(img, cx + rk, y, 2.0, { b: 3 }); }
   // finger bones in the joints of the arch, set like pins between the ends
   for (const k of [1, 2, 4, 5]) { const a = Math.PI + k / N * Math.PI, X = Math.round(cx + Math.cos(a) * (rout - 0.6)), Y = Math.round(cy + Math.sin(a) * (rout - 0.6)); img.px(X, Y, BO[k > 3 ? 4 : 3]); }
-  // the tufa sill: a slab across the foot of the niche, a soft lit arris, pick marks; the lamp's oil stain on it
-  tufa(img, (x, y) => y >= yS + 1 && y <= yS + 3 && x >= 2 && x <= 28 && !(y === yS + 3 && (x === 2 || x === 28)), TF, 3, { seed: 4, hi: 1, box: [1, yS, 29, yS + 4] });
-  for (const [x, w] of [[11, 6]]) for (let i = 0; i < w; i++) over(img, x + i, yS + 2, TF[2]);
+  // the tufa sill: a slab across the foot of the niche, its arris worn round and lit toward the east, a chip off its west corner, its face darker;
+  // the lamp's oil has soaked into it under the lamp and run down its face
+  for (let x = 2; x <= 28; x++) for (let j = 1; j <= 3; j++) { if (x <= 3 && j === 1) continue; let c = j === 1 ? TF[x > cx + 5 ? 5 : x > 6 ? 4 : 3] : j === 2 ? TF[3] : TF[2]; if (x === 28 && j > 1) c = TF[j === 2 ? 4 : 3]; img.px(x, yS + j, c); }
+  for (const [x, y] of [[8, 2], [9, 2], [22, 3], [23, 3]]) img.px(x, yS + y, TF[2]);
+  for (const [x, y] of [[cx, 1], [cx + 1, 1], [cx + 2, 1], [cx + 3, 1], [cx + 1, 2], [cx + 2, 2], [cx + 2, 3]]) img.px(x, yS + y, y === 1 ? TF[3] : TF[1]);
   // soot: black in the head of the niche and licked up out over the keystone
   soot(img, cx + 0.5, cy - rin + 1, 5, 9, { seed: 2 });
-  // the lamp on the sill, its nozzle into the middle of the niche
-  const w = lucerna(img, cx - 3, yS, { b: 3, bw: 4 });
+  // the lamp on the sill, its nozzle into the middle of the niche, its handle to the east
+  const w = lucerna(img, cx - 2, yS - 4, { b: 3, small: true, west: true });
   return [w]; });
 
 export const ITEMS = [

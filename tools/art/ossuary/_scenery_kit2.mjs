@@ -142,18 +142,16 @@ export function skull(img, x, y, o = {}) { const R = o.R || BO, b = o.b ?? 3; SK
   let t = ch === 'k' ? 0 : ch === 'L' ? b + 1 : ch === 't' ? b - 1 : b; if (ch === 'x' && i === 0) t = b - 1; if (ch === 'x' && j >= 8) t = b - 1; if (ch === 'x' && j === 0 && i > 4) t = b + 1; if (ch === 'L' && j === 1 && o.crown !== false) t = b + 2; img.px(x + i, y + j, idx(R, t)); } }); }
 
 // ---------------------------------------------------------------- lamps and flame
-// a clay oil lamp (lucerna) side-on, about 10 x 4: a low round body with its discus dished to a filling hole, a nozzle out to the east (o.west: to
-// the west) whose tip carries the wick, a knob handle at the back; (x, y) the west end of its foot row. Returns the flame point (the wick).
-// o.R its clay, o.b its body tone, o.cold: a dead wick, no flame
-export function lucerna(img, x, y, o = {}) { const R = o.R || CY, b = o.b ?? 3, f = o.west ? -1 : 1, bw = o.bw ?? 5, W = bw + 5, X = (i) => (f > 0 ? x + i : x + W - 1 - i), put = (i, j, t) => img.px(X(i), y + j, idx(R, t));
-  for (let i = 2; i < 2 + bw; i++) { const u = (i - 2 + 0.5) / bw; put(i, -2, b + (u > 0.6 ? 1 : u < 0.25 ? -1 : 0)); put(i, -1, b - (u < 0.3 ? 1 : 0) - (i === 2 || i === bw + 1 ? 1 : 0)); if (i > 2 && i < bw + 1) put(i, -3, u > 0.55 ? b + 2 : b + 1); if (i > 2 && i < bw + 1) put(i, 0, b - 2); }
-  put(3 + (bw >> 1) - 1, -3, b - 2);                                                     // the filling hole
-  put(bw + 2, -2, b + 1); put(bw + 3, -2, b + 1); put(bw + 4, -2, b + 1); put(bw + 2, -1, b - 1); put(bw + 3, -1, b - 1); put(bw + 4, -3, b);   // the nozzle, its tip up
-  put(1, -3, b - 1); put(1, -2, b - 1); put(0, -3, b - 2);                                // the handle knob
-  const wick = [X(bw + 4), y - 4]; if (!o.cold) flameStub(img, wick[0], wick[1]); else img.px(wick[0], wick[1], DP[1]);
+// a clay oil lamp (lucerna) side-on: a low round body with a shoulder rim round its dished discus, a ring handle at the back, a nozzle out to the
+// east (o.west: to the west) with the wick near its tip; (x, y) the top-left of its 11 x 5 box (o.small: 9 x 5). Returns the flame point (over the
+// wick). o.R its clay, o.b its body tone, o.cold: a dead wick, no flame
+const LUC = [['hh.........', 'hHtooTt....', 'hdbbbBBnnnN', '.ddbbbBuuu.', '..fffff....'], ['hh.......', 'hHtoTt...', 'hdbbBnnN.', '.ddbBuu..', '..fff....']];
+export function lucerna(img, x, y, o = {}) { const R = o.R || CY, b = o.b ?? 3, g = LUC[o.small ? 1 : 0], W = g[0].length, T = { h: b - 1, H: b, t: b + 1, T: b + 2, o: b - 1, b, B: b + 1, d: b - 1, f: b - 2, n: b + 1, N: b + 2, u: b - 1 };
+  g.forEach((row, j) => { for (let i = 0; i < W; i++) { const ch = row[i]; if (ch === '.') continue; img.px(o.west ? x + W - 1 - i : x + i, y + j, idx(R, T[ch])); } });
+  const wi = W - 2, wx = o.west ? x + W - 1 - wi : x + wi, wick = [wx, y]; if (!o.cold) flameStub(img, wx, y); else { img.px(wx, y + 1, DP[1]); }
   return wick; }
 // the little flame painted on its wick (the game lays its own live flame over the point): 3 rows, hard bands
-export function flameStub(img, x, y) { img.px(x, y, FL[3]); img.px(x, y - 1, FL[4]); img.px(x - 1, y, FL[2]); img.px(x, y + 1, FL[2]); img.px(x, y - 2, FL[3]); }
+export function flameStub(img, x, y) { img.px(x, y + 1, FL[2]); img.px(x, y, FL[3]); img.px(x, y - 1, FL[4]); img.px(x + 1, y, FL[2]); }
 
 // ---------------------------------------------------------------- tufa, soot, plaster
 // pick-tooled tufa over a mask: a body tone with diagonal pick strokes (2..4 px, falling to the right) in bands, a rounded lit arris on top and east

@@ -62,18 +62,24 @@ export const shade = (T, x0, y0, x1, y1, d = -1) => T.map(x0, y0, x1, y1, (c) =>
 // =================================================================================================================================================================
 // MATERIALS
 // =================================================================================================================================================================
-// ---- TUFA, cut by pick: big soft patches in three hard values, the pick's grooves in 8 px LIFTS (each lift its own slope and density; a groove is 2 px: its left wall
-// lit, its right wall dark; in patches where the tooling survives, smoothed elsewhere), pumice lapilli in 2 px clusters, damp darkening the foot.
-// o.b base index on TU, o.ref the floor the lifts count up from, o.mask clip, o.picks density (0 = smooth), o.damp rows of damp at the foot
-export function tufa(T, x0, y0, x1, y1, o = {}) { const b = o.b ?? 3, sd = o.seed ?? 1, ref = o.ref ?? y1, R = o.R ?? TU, damp = o.damp ?? 0, picks = o.picks ?? 1;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (o.mask && !o.mask(x, y)) continue;
-    const m = pn(x, y, 32, 22, sd) * 0.62 + pn(x, y, 8, 7, sd + 5) * 0.38; let v = b + (m > 0.63 ? 1 : m < 0.33 ? -1 : 0);
-    const d = ref - 1 - y, r = Math.floor(d / 8), yl = 7 - (d - r * 8), steep = hash(r, 1, sd) > 0.5, u = x - (steep ? yl >> 1 : yl), P = 8, cell = Math.floor(u / P), ci = ((cell % 64) + 64) % 64;
-    const h1 = hash(ci, r, sd + 11), len = 3 + Math.floor(hash(ci, r, sd + 12) * 4), st = Math.floor(hash(ci, r, sd + 13) * (8 - len)), off = Math.floor(hash(ci, r, sd + 14) * 4);
-    if (picks > 0 && h1 < 0.82 && pn(x, r * 8, 64, 8, sd + 15) > 0.42 - 0.25 * (picks - 1) && yl >= st && yl < st + len) { const k = u - cell * P - off; if (k === 1) v -= 1; else if (k === 0 && yl > st) v += 1; }
-    const lx = Math.floor(x / 8), ly = Math.floor(y / 6), lh = hx(lx * 8, ly, sd + 21); if (lh > 0.9) { const ox = Math.floor(hx(lx * 8, ly, sd + 22) * 6), oy = Math.floor(hx(lx * 8, ly, sd + 23) * 4); const ix = x - lx * 8 - ox, iy = y - ly * 6 - oy; if (ix >= 0 && ix < 2 && iy >= 0 && iy < (lh > 0.96 ? 2 : 1)) v += lh > 0.95 ? -2 : 1; }
-    if (damp && y >= ref - damp + Math.floor(pn(x, 0, 16, 1, sd + 31) * 6)) v -= 1;
-    T.px(x, y, at(R, v)); } }
+// ---- TUFA, cut by pick: a warm base laid in long soft BEDS (the tuff's layering, hard-edged, low contrast), vesicles (2 px pores) and pumice lapilli, the pick's SCARS
+// in 8 px LIFTS (only some lifts keep their tooling; in a lift every scar leans the same way, 4..6 px long, a lit left wall and a dark right wall, spaced 9..16 px,
+// never a uniform hatch), damp darkening the foot. o.b base index on TU, o.ref the floor the lifts count up from, o.mask clip, o.picks 0..1.5 tooling density
+export function tufa(T, x0, y0, x1, y1, o = {}) { const b = o.b ?? 3, sd = o.seed ?? 1, ref = o.ref ?? y1, R = o.R ?? TU, damp = o.damp ?? 0, picks = o.picks ?? 1, M = (x, y) => !o.mask || o.mask(x, y);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!M(x, y)) continue;
+    const m = pn(x, y + Math.round(3 * pn(x, 0, 64, 1, sd + 2)), 64, 9, sd) * 0.7 + pn(x, y, 16, 5, sd + 5) * 0.3; let v = b + (m > 0.68 ? 0.7 : m < 0.3 ? -0.8 : 0);
+    const lx = Math.floor(x / 8), ly = Math.floor(y / 5), lh = hx(lx * 8, ly, sd + 21); if (lh > 0.86) { const ox = Math.floor(hx(lx * 8, ly, sd + 22) * 6), oy = Math.floor(hx(lx * 8, ly, sd + 23) * 3), ix = x - lx * 8 - ox, iy = y - ly * 5 - oy;
+      if (ix >= 0 && ix < 2 && iy === 0) v += lh > 0.95 ? 1 : -1.6; else if (lh <= 0.95 && ix >= 0 && ix < 2 && iy === 1) v += 0.6; }
+    if (damp && y >= ref - damp + Math.floor(pn(x, 0, 16, 1, sd + 31) * 6)) v -= 0.8;
+    T.px(x, y, at(R, v)); }
+  if (picks <= 0) return;
+  for (let r = 0; ; r++) { const top = ref - (r + 1) * 8; if (top + 8 <= y0) break; if (top >= y1) continue; if (hash(r, 2, sd) > 0.55 * picks + 0.12) continue;
+    const s = 0.45 + hash(r, 3, sd) * 0.6, dir = hash(r, 4, sd) > 0.3 ? 1 : -1; let x = Math.floor(hash(r, 5, sd) * 12), i = 0;
+    while (x < W) { const len = 4 + Math.floor(hash(i, r, sd + 6) * 3), st = Math.floor(hash(i, r, sd + 7) * 3), cv = (hash(i, r, sd + 8) - 0.5) * 0.25;
+      if (hash(i, r, sd + 9) < 0.72 && pn(x, top, 64, 8, sd + 10) > 0.3) for (let k = Math.floor((x0 - x) / W) - 1; k <= Math.ceil((x1 - x) / W); k++) { const bx = x + k * W;
+        for (let j = 0; j < len; j++) { const px = bx + Math.round(dir * j * (s + cv * j)), py = top + st + j; if (py < y0 || py >= y1 || px < x0 - 1 || px >= x1 + 1) continue;
+          if (M(px + 1, py) && px + 1 >= x0 && px + 1 < x1) { const c = T.get(px + 1, py); if (c >>> 24) T.px(px + 1, py, lit(c, -1)); } if (j > 0 && j < len - 1 && M(px, py) && px >= x0 && px < x1) { const c = T.get(px, py); if (c >>> 24) T.px(px, py, lit(c, 1)); } } }
+      x += 9 + Math.floor(hash(i, r, sd + 11) * 8); i++; } } }
 
 // ---- a cut opening in the rock or the wall: the hole filled by o.fill(x, y, e) (e: 'soffit' top row, 'reveal' left inner face, 'sill' bottom row, 'in'), and its SOFT
 // rounded arris round it (2 px: a lintel's underside arris dark, a sill's lip lit, a left jamb's arris lit, a right one dark). inside(x, y) says which pixels are hole.
@@ -143,14 +149,16 @@ export function garland(T, xa, ya, xb, yb, sag, o = {}) { const v = o.v ?? 0, le
 // tiles stood on edge across an opening (x0, y0, w, h): mortar joints, a lit top, one or two cracked or chipped; o.gone = indices of tiles broken out
 function tiles(T, x0, y0, w, h, o = {}) { const n = Math.max(2, Math.round(w / (o.tw ?? 12))), sd = o.seed ?? 1, v = o.v ?? 0;
   for (let i = 0; i < n; i++) { const a = x0 + Math.round(i * w / n), b = x0 + Math.round((i + 1) * w / n) - 1; if (o.gone && o.gone.includes(i)) continue; const crack = hash(i, 2, sd) > 0.72, cx = a + 2 + Math.floor(hash(i, 3, sd) * Math.max(1, b - a - 4));
-    for (let y = y0; y < y0 + h; y++) for (let x = a; x < b; x++) { let t = 2 + v; if (y === y0) t += 1.2; if (x === b - 1) t += 0.6; if (x === a) t -= 0.7; if (y === y0 + h - 1) t -= 0.8; if (hash(i, 4, sd) > 0.6) t -= 0.5;
-      if (crack && Math.abs(x - (cx + Math.round((y - y0) * 0.4))) < 1 && y > y0 + 1) t = 0; T.px(x, y, at(TL, t)); }
-    T.vline(b, y0, y0 + h - 1, at(PL, 1 + v)); if (hash(i, 5, sd) > 0.7) { T.rect(b - 2, y0, 2, 2, Dp[0]); } } }
+    const tv = hash(i, 4, sd) > 0.55 ? -0.6 : 0, ck = hash(i, 6, sd) > 0.5 ? 0.5 : -0.4;
+    for (let y = y0; y < y0 + h; y++) for (let x = a; x < b; x++) { let t = 1.7 + v + tv; if (y === y0) t += 1.1; else if (x === b - 1) t += 0.6; if (x === a) t -= 0.7; if (y === y0 + h - 1) t -= 0.8;
+      if (crack && x === cx + Math.round((y - y0) * ck) && y > y0 + 1 && y < y0 + h - 2) t = 0; T.px(x, y, at(TL, t)); }
+    if (hash(i, 7, sd) > 0.55) { const my = y0 + 2 + Math.floor(hash(i, 8, sd) * (h - 4)); T.rect(b - 1, my, 2, 2, at(PL, 1 + v)); }
+    T.vline(b, y0, y0 + h - 1, at(PL, 0.6 + v)); if (hash(i, 5, sd) > 0.7) { T.rect(b - 3, y0, 3, 2, Dp[0]); T.px(b - 2, y0 + 2, Dp[0]); } } }
 // a marble slab with worn lettering (strokes, never legible) and an incised palm or dove-and-branch sign; o.broken knocks a corner off
 function slab(T, x0, y0, w, h, o = {}) { const sd = o.seed ?? 1, v = o.v ?? 0;
-  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { let t = 3 + v; if (y === y0) t += 1; if (x === x0 + w - 1) t += 0.6; if (x === x0) t -= 0.6; if (y === y0 + h - 1) t -= 0.8; if (pn(x, y, 16, 8, sd) > 0.68) t -= 0.6; T.px(x, y, at(Mb, t)); }
-  const rows = h >= 12 ? 2 : 1; for (let r = 0; r < rows; r++) { const y = y0 + 3 + r * 5; let x = x0 + 4; while (x < x0 + w - 6) { const l = 2 + Math.floor(hash(x, y, sd) * 3); if (hash(x, y, sd + 1) > 0.25) for (let i = 0; i < l; i++) { T.px(x + i, y, at(Mb, 1 + v)); if (i === 0 || hash(x + i, y, sd + 2) > 0.6) T.px(x + i, y + 1, at(Mb, 1.6 + v)); } x += l + 2; } }
-  if (o.sign && w > 20) { const sx = x0 + w - 7, sy = y0 + 2; T.vline(sx, sy, sy + h - 5, at(Mb, 1 + v)); for (let k = 0; k < 3; k++) { T.px(sx - 1 - (k & 1), sy + 1 + k * 2, at(Mb, 1 + v)); T.px(sx + 1 + (k & 1), sy + 1 + k * 2, at(Mb, 1 + v)); } }
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { let t = 2.2 + v; if (y === y0) t += 1; if (x === x0 + w - 1) t += 0.6; if (x === x0) t -= 0.6; if (y === y0 + h - 1) t -= 0.8; if (pn(x, y, 16, 8, sd) > 0.66) t -= 0.7; T.px(x, y, at(Mb, t)); }
+  const rows = h >= 12 ? 2 : 1; for (let r = 0; r < rows; r++) { const y = y0 + 3 + r * 5; let x = x0 + 4; while (x < x0 + w - 6) { const l = 2 + Math.floor(hash(x, y, sd) * 3); if (hash(x, y, sd + 1) > 0.3) for (let i = 0; i < l; i++) { T.px(x + i, y, at(Mb, 0.8 + v)); if (i === 0 && hash(x, y, sd + 2) > 0.5) T.px(x + i, y + 1, at(Mb, 0.8 + v)); } x += l + 2 + Math.floor(hash(x, y, sd + 3) * 2); } }
+  if (o.sign && w > 20) { const sx = x0 + w - 7, sy = y0 + 2; T.vline(sx, sy, sy + h - 5, at(Mb, 0.8 + v)); for (let k = 0; k < 3; k++) { T.px(sx - 1 - (k & 1), sy + 1 + k * 2, at(Mb, 0.8 + v)); T.px(sx + 1 + (k & 1), sy + 1 + k * 2, at(Mb, 0.8 + v)); } }
   if (o.broken) { const bx = x0 + w - 1, by = y0 + h - 1; for (let j = 0; j < 5; j++) for (let i = 0; i < 6 - j; i++) T.px(bx - i, by - j, Dp[0]); } }
 // a LOCULUS cut in the tufa at (x, y), w x h: kind 'tiles' | 'slab' | 'open' | 'broken'; bones show dull in an open one
 export function loculus(T, x, y, w, h, o = {}) { const kind = o.kind ?? 'tiles', sd = o.seed ?? (x * 7 + y), b = o.b ?? 3, v = o.v ?? 0;
@@ -158,8 +166,8 @@ export function loculus(T, x, y, w, h, o = {}) { const kind = o.kind ?? 'tiles',
   if (kind === 'tiles') tiles(T, x + 1, y + 1, w - 2, h - 1, { seed: sd, v, tw: o.tw });
   else if (kind === 'slab') slab(T, x + 1, y + 1, w - 2, h - 1, { seed: sd, v: v + 0.5, sign: hash(sd, 1, 3) > 0.5, broken: o.broken ?? hash(sd, 2, 3) > 0.7 });
   else { const yb = y + h - 1; // the dead within: a low heap of long-bone ends, a dull skull now and then; a stub of the broken seal at one side
-    for (let i = 0; x + 3 + i * 5 < x + w - 5; i++) { const hh = 2 + Math.floor(hash(i, 1, sd) * 2); boneEnd(T, x + 3 + i * 5, yb - hh - 1, 4, hh + 1, { v: v - 1.5, glint: false, seed: sd + i }); }
-    if (h >= 12 && hash(sd, 4, 1) > 0.45) skull(T, x + Math.floor(w * (0.3 + hash(sd, 5, 1) * 0.4)), yb - 7, 's', { v: v - 1.2 });
+    const nb = 2 + Math.floor(hash(sd, 6, 1) * 2); for (let i = 0; i < nb; i++) { const bl = Math.min(w - 8, 12 + Math.floor(hash(i, 7, sd) * 8)), bx = x + 3 + Math.floor(hash(i, 8, sd) * Math.max(1, w - 6 - bl)), by = yb - 2 - (i === nb - 1 && nb > 2 ? 2 : 0) - (i % 2), tilt = hash(i, 9, sd) > 0.6 ? 1 : 0; longBone(T, bx, by, bx + bl, by - tilt, { v: v - 2 - (i % 2) * 0.5, knob: 1.5 }); }
+    if (h >= 12 && hash(sd, 4, 1) > 0.4) skull(T, x + Math.floor(w * (0.55 + hash(sd, 5, 1) * 0.3)) - 3, yb - 7, 's', { v: v - 2 });
     if (kind === 'broken') tiles(T, x + 1, y + 1, Math.max(8, Math.round((w - 2) * 0.45)), h - 1, { seed: sd, v, tw: o.tw ?? 12, gone: [] }); } }
 // tiers of loculi along a wall (x0..x1, from yTop down to yBot), niches w x h with gaps; kinds by hash (open ones fewer up high, where robbers' ladders did not reach)
 export function loculi(T, x0, x1, yTop, yBot, o = {}) { const lh = o.h ?? 16, gap = o.gap ?? 10, sd = o.seed ?? 3, rows = Math.max(1, Math.floor((yBot - yTop + gap) / (lh + gap)));

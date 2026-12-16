@@ -20,18 +20,21 @@ const velscour = silTx(256, (S, T, H) => { const yb = H - 54; P.castleSil(S, 300
   return (TT) => { P.castleLights(TT, 300, yb, 0.9); for (const [x, y] of p2) { TT.px(x, y, GG[0]); TT.px(x + 1, y, GG[0]); TT.px(x, y + 1, Dp[3]); TT.px(x + 1, y + 1, Dp[3]); } }; });
 
 // 19 (silhouette): THE LIME ROWS going away: three ranks of pleached limes, the far one small and high (stems on 32), the middle on 64, the near on 128 with its
-// trained limbs, each box flat-topped and square-cut; a hedge foot
+// trained limbs, each box flat-topped and square-cut, each rank standing on its own ground line; a hedge foot
 const limeRows = silTx(224, (S, T, H) => { const g = H - 14;
   const rank = (gy, stilt, ch, pitch, off, sw, v) => { for (let x = off; x < W; x += pitch) S.rect(x - sw / 2, gy - stilt, x + sw / 2, gy, v === 4 ? 4 : v); for (let x = 0; x < W; x++) { const lip = Math.round(pn(x, 16, gy) * 1.5); S.rect(x, gy - stilt - ch, x + 1, gy - stilt - lip, v); } };
-  rank(g - 40, 50, 26, 32, 16, 3, 4); rank(g - 20, 86, 34, 64, 32, 5, 12); rank(g, 130, 50, 128, 64, 8, 5);
+  rank(g - 40, 50, 26, 32, 16, 3, 4); S.rect(0, g - 40, W, g - 20, 4); rank(g - 20, 86, 34, 64, 32, 5, 12); S.rect(0, g - 20, W, g, 12); rank(g, 130, 50, 128, 64, 8, 5);
   for (let x = 0; x < W; x++) S.set(x, g - 130 + 1, 5); S.rect(0, g, W, H, 5); });
 
 // 20 (silhouette): THE DOVECOTE (drb_dovecote's own stages) at 0.8 behind a garden wall with capped piers on 128 and its gilt dove vane against the sky; a pleached
 // lime screen and clipped cones behind the wall elsewhere
 const dovecote = silTx(256, (S, T, H) => { const wt = H - 60;
-  for (let x = 0; x < W; x++) { const q = ((x % 128) + 128) % 128; if (q > 44 && q < 116 && !(x > 230 && x < 420)) { S.rect(x, wt - 64, x + 1, wt - 30 - Math.round(pn(x, 16, 3)), 4); if (q % 16 === 8) S.rect(x - 1, wt - 32, x + 1, wt, 4); } }
-  for (const cx of [32, 160, 480]) K.shapes.cone(S, cx, wt + 1, 24, 96, 4);
-  P.dovecoteSil(S, 320, wt + 34, 0.9, 1, 10);
+  // pleached lime screens behind the wall at an uneven pitch: each box clipped with softened corners on three or four trunks
+  for (const [x0, x1, nt] of [[34, 112, 3], [164, 246, 4], [404, 474, 3]]) { const top = wt - 66, bot = wt - 32, rr = 4;
+    for (let x = x0; x < x1; x++) { const t = top + Math.round(pn(x, 8, 3) * 2.5), bl = Math.round(pn(x, 8, 7) * 3), cut = x - x0 < rr ? rr - (x - x0) : x1 - 1 - x < rr ? rr - (x1 - 1 - x) : 0, k = cut ? Math.round(rr - Math.sqrt(rr * rr - cut * cut)) : 0; S.rect(x, t + k, x + 1, bot - k - bl, 4); }
+    for (let i = 0; i < nt; i++) { const tx = Math.round(x0 + (x1 - x0) * (i + 0.5) / nt); S.rect(tx - 1, bot - 2, tx + 2, wt, 4); S.rect(tx - 2, wt - 3, tx + 3, wt, 4); } }
+  for (const cx of [140, 380, 498]) K.shapes.cone(S, cx, wt + 1, 24, 90, 4);
+  P.dovecoteSil(S, 320, H - 6, 0.8, 1, 10);
   S.rect(0, wt, W, H, 2); S.rect(0, wt - 4, W, wt, 2); for (let px = 0; px < W; px += 128) { S.rect(px - 10, wt - 14, px + 10, H, 2); S.rect(px - 12, wt - 18, px + 12, wt - 14, 2); S.ell(px, wt - 24, 5, 5, 2); } });
 
 // 21 (silhouette): THE FOUNTAIN JETS of the long canal: jets on 64, tall and short in turn, each a column of water that opens at its top into a crown falling
