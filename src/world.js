@@ -1,6 +1,6 @@
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { furnitureFire } from './hearths.js';
-import { ROOMS, TILE, T } from './rooms.js';
+import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
@@ -17,21 +17,28 @@ export function sleeping(e, hh) {
   if (onScreen(e.x, e.y - hh, e.awake ? 220 : 6)) { e.awake = true; return false; }
   e.awake = false; return true;
 }
-// An open stair is a flight with nothing built under it (slope tiles over air): he walks past its foot unless he means
-// to climb (src/player.js), so a way can run under it. noOpen leaves such flights out of the search.
-const openTile = (tx, ty, t) => (t === T.UP || t === T.DOWN) && !(G.room.at(tx, ty + 1) === T.SOLID && G.room.at(tx + (t === T.UP ? 1 : -1), ty) === T.SOLID);   // built solid under itself and under the next step up: a ramp, not a flight
-export const openStair = (x, y) => { const tx = Math.floor(x / TILE), ty = Math.floor((y - 0.5) / TILE); return openTile(tx, ty, G.room.at(tx, ty)); };
-export function floorAt(x, y0, y1, plats = true, noOpen = false) {
-  const tx = Math.floor(x / TILE), lx = x - tx * TILE;
+// Stairs (flightAt in src/rooms.js): a bridge is simply walked; a ledge (a flight a way runs on under) is a platform he
+// walks past and under, lands on from a jump and drops through (plats false leaves ledges out, as it does ledges of
+// plank); a landing flight is walked onto from its foot (src/player.js). noOver leaves ledges and landings both out,
+// and skip the one flight whose foot (flightFoot) it names. Under a ledge or a landing flight nothing is 'already inside'
+// it, unless land asks for it (a jump coming down onto it): then within LAND_CATCH px of its tread. floorHit says what
+// the last floorAt stood on: the tile, its kind, and the flight's kind ('bridge', 'ledge', 'landing').
+export const floorHit = { tx: 0, ty: 0, t: T.AIR, k: null };
+const SLOPE = (t) => t === T.UP || t === T.DOWN;
+const LAND_CATCH = 8;   // px: a jump onto a flight going uphill has the steps rise past his feet faster than he falls; they still catch him
+export function floorAt(x, y0, y1, plats = true, noOver = false, skip = null, land = false) {
+  const tx = Math.floor(x / TILE), lx = x - tx * TILE, r = G.room;
   for (let ty = Math.floor(y0 / TILE); ty <= Math.floor(y1 / TILE); ty++) {
-    const t = G.room.at(tx, ty); let s = null;
-    if (noOpen && openTile(tx, ty, t)) continue;
+    const t = r.at(tx, ty); let s = null, k = null;
+    if (SLOPE(t)) { k = flightAt(r, tx, ty); if (k === 'ledge' ? noOver || !plats : noOver && k === 'landing') continue; if (skip && flightFoot(tx, ty, t) === skip) continue; }
     if (t === T.SOLID) s = ty * TILE; else if (t === T.UP) s = ty * TILE + TILE - lx; else if (t === T.DOWN) s = ty * TILE + lx; else if (t === T.PLAT && plats) s = ty * TILE;
-    if (s !== null && s >= y0 - 0.01 && s <= y1 + 0.01) return s;
-    if (s !== null && t !== T.PLAT && s < y0 && ty * TILE + TILE > y0) return s; // already inside a block: its top
+    const open = k === 'ledge' || k === 'landing', hit = s !== null && (s >= y0 - 0.01 && s <= y1 + 0.01 || t !== T.PLAT && s < y0 && ty * TILE + TILE > y0 && (!open || land && s >= y0 - LAND_CATCH));   // in the span, or already inside a block: its top
+    if (hit) { floorHit.tx = tx; floorHit.ty = ty; floorHit.t = t; floorHit.k = k; return s; }
   }
   return null;
 }
+// a flight's foot, as a key for the room: walked down from one of its steps
+export function flightFoot(tx, ty, t) { const d = t === T.UP ? 1 : -1; while (G.room.at(tx - d, ty + 1) === t) { tx -= d; ty++; } return G.roomId + ':' + tx + ',' + ty; }
 // Stairs are walked as a smooth 45-degree ramp, but painted as two 8 px treads a tile (tools/art/tiles.mjs stairSet):
 // how far to drop or lift a body drawn with its feet at (x, y) so they stand on the painted tread, -4..+4 px
 // r.treads is where the treads are centred, mod 8: 4 for a room composed from a tileset, 0 for the baked hall and road
@@ -47,6 +54,10 @@ export function wallAt(x, y, hw, h, step = 14) {
   for (let yy = y - h + 1; yy <= y - step; yy += 8) if (solid(x - hw, yy) || solid(x + hw, yy)) return true;
   return solid(x - hw, y - step) || solid(x + hw, y - step);
 }
+
+// a room he is about to be carried to (a warp, which takes its time): its tileset and props start loading now, so the
+// ground isn't bare for a frame when he arrives
+export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }
 
 export function enterRoom(id) {
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
@@ -155,10 +166,11 @@ export function composeRoom(r) {
         if (n && w) draw(t, at, V('cNW'), X, Y); if (n && e) draw(t, at, V('cNE'), X, Y); if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
         if (r.earth && (n || !Sx(x, y - 2)) && r.earth.some(([a0, a1]) => x >= a0 && x <= a1) && has('ea0')) draw(t, at, (n ? 'eaN' : 'ea') + (x & 3), X, Y);   // bare earth, where the dead come up (src/phobos.js)
       } else if (g === T.PLAT && !r.bm[y * W + x]) {
-        const l = r.at(x - 1, y) === T.PLAT, rr = r.at(x + 1, y) === T.PLAT, q = platKind(r, x, y, kinds);
+        const j = r.bj && r.bj[y * W + x], l = r.at(x - 1, y) === T.PLAT || j === 'l', rr = r.at(x + 1, y) === T.PLAT || j === 'r', q = platKind(r, x, y, kinds);   // woods: a bough's end at its bole is joined (src/woods.js r.bj)
         if (q) { const n = q.x1 - q.x0 + 1, i = x - q.x0, k = 'q' + q.k;
           draw(t, at, k + (n === 1 ? 's' : i === 0 ? 'l' : i === n - 1 ? 'r' : n % 2 && i === (n - 1) / 2 ? 'c' : i % 2 ? 'm' : 'a'), X, Y);
           if (q.chain && (i === 0 || i === n - 1)) for (const cx of n === 1 ? [2, 10] : [i ? 10 : 2]) for (let yy = y - 1; yy >= q.chain; yy--) draw(t, at, 'qchain', X + cx, yy * TILE); }
+        else if (r.bk && r.bk[y * W + x] && has(V(r.bk[y * W + x]))) draw(t, at, V(r.bk[y * W + x]), X, Y);   // woods: a limb grown out of its bole, deep at its root (src/woods.js r.bk)
         else if (has('pm')) { let pk = V(l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1'); if (l && rr) { const v = vAt(x, y, 2, 3); if (v && has(pk + v)) pk += v; } draw(t, at, pk, X, Y); } else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }   // a bough's middle in up to three variants (pm, pm1, pm2: the woods)
       } else if (g === T.UP || g === T.DOWN) {
         if (r.lipN) for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }   // woods: the room's own earth under a slope, in steps, so it runs on into the ground beside it; the slope is only its lip
@@ -169,6 +181,11 @@ export function composeRoom(r) {
     for (const [k, X, Y, open] of late) { if (open) { t.save(); t.beginPath(); t.rect(X, Y - 8, TILE, TILE + 8); t.clip(); } draw(t, at, k, X, Y); if (open) t.restore(); }   // (nothing under it: kept to its own cell)
     // what a room lays over its ground once the tiles are down (src/woods.js: tufts, roots, stones, leaves along the boughs)
     for (const o of r.over || []) { const f = has(o.k); if (f && o.x + f.w >= sx && o.x - f.w <= sx + sw) draw(t, at, o.k, o.x - sx, o.y, !!o.flip); }   // woods: a piece may be mirrored (a bank's roots face the way the bank does)
+    // woods: where a bough meets its bole, the bole (and what stands in front of it on the back layer) drawn again over
+    // the bough's root, so the limb comes out of the bole's side (src/woods.js r.reback); its joint is an `over` piece
+    for (const [x, y, w, h] of r.reback || []) { if (x + w < sx || x > sx + sw) continue; t.save(); t.beginPath(); t.rect(x - sx, y, w, h); t.clip();
+      for (const f of own) { if (f.layer === 'front' || f.layer === 'over' || (f.z ?? 0) < 2 || !ownIn(f, x, w)) continue; const fr = ART.atlases[f.atlas].frames[f.k]; if (f.y - fr.oy > y + h || f.y - fr.oy + fr.h < y) continue; draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip); }
+      t.restore(); }
     for (const f of own) if (f.layer === 'over' && ownIn(f, sx, sw)) draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // woods: set pieces that stand in front of the ground's lip
     // doorways: an arch over each, at the inner face of its wall
     for (const d of r.doors) { if (d.bare) continue; const west = d.x <= 0, fl = d.y + d.h, inner = r.inner;   // a bare way (one street into the next) has no arch   // a shaft's walls stand in from the room's ends (src/castle.js)

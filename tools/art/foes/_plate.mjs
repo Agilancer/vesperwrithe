@@ -381,6 +381,7 @@ export function plateRig(cfg) {
   };
   const kindOf = (anims) => ({ look: null, anims: () => finish(anims()), draw: (p, o) => figure(p, o) });
   const R = { cfg, S, B, k, wd, st, G, solve, figure, tipOf, secondary, finish, P, stepFoot, kindOf, piece, stampHand, HELMS };
+  R.limbs = { arm: drawArm, leg: drawLeg };   // the rig's own limbs, for a kind whose cfg.arm / cfg.leg paints over them
   return R;
 }
 // the oath lets go, the same for every armour: 14 frames on the garrison's clock (4 7 5 10 4 4 4 5 6 8 30 5 5 5). o:

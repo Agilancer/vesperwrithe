@@ -624,3 +624,364 @@ node tools/check_enemy_art.mjs d9a9f130 duellistduke charnelknight lich
 
 The check covers 19 clips, 102 timeline entries and 398 unchanged frame keys. Next set: the Glacier Knight, the
 Barnacle Knight and the Hell Knight, through `bakePlatedAs` in their own families.
+
+## The elements' knights · set 8 · Glacier Knight, Barnacle Knight, Hell Knight · 16 December 2026
+
+`_glacialknight.mjs`, `_barnacleknight.mjs` and `_hellknight.mjs` are the first plate-rig kinds in the elements'
+families (frost, deep, demons), through `bakePlatedAs`: each clip gives that family's own form (`hit` as a list of
+frames, one `box`, `at` points) in its `meta`. A plated kind that still throws the family's own missile keeps a
+shots-only stub in its place (`unplated`), so the Hell Knight's wave of fire bakes pixel for pixel as it did. A kind's
+finishing-pass setting rides on its own `extra` (`meta.kinds[id]._polish`), which `bakePlatedAs` now keeps. The review
+sheets (`tools/foe_sheets.mjs`) read the elements' clip form and a `move` clip for the walk, and name the Phobos form's
+events.
+
+- Glacier Knight: plate glazed in pale ice a step short of white, a frozen surcoat hung with icicles, a square great
+  helm with rime on the crown, a breath ridge and one sight, a violet crystal boss inside the cheek; a kite shield of
+  dark clear ice and a rimed lance with a crystal head. He gathers behind the shield to brace, thrusts with one streak
+  laid off the shaft, and charges in a skater's lunge kicking up snow. To die he freezes white, the ice bursts off,
+  the shield breaks in three and the bare plate topples like a statue, the helm flying ahead to lie on its side.
+- Barnacle Knight: a drowned knight in blue-grey iron, verdigris and slime only in the hollows and the lower legs,
+  barnacle cones with dark mouths clustered toward the back, weed at the nape, belt and skirt, one yellow-green
+  fish-eye in a bucket helm's slit. He hauls his anchor across, heaves it overhead and brings it down crown first, a
+  smear swept round his shoulder. To die the water pours straight down out of the visor, the gorget and the elbows
+  and he sinks into his pool, the helm last.
+- Hell Knight: black plate read by its cool lit edges and ink seams, coals glowing in the gorget, elbows, waist and
+  knees, a furnace helm with three slits and a ribbed ram's horn curling low, a greatsword with a red-hot edge. The
+  sword goes up behind the helm and comes over in one ember smear to bite the floor where his wave of fire runs on.
+  He does not give ground when hurt. To die the coals gutter, the plate sinks into a heap of cooling ash under a
+  wavering wisp of smoke and the helm tumbles off in front.
+
+What the reviews taught, beyond set 7:
+
+- Black plate reads by its edges, not by its glow: a 1–2 px cool lit edge on every upper-front plane, an ink gorget
+  gap and an ink seam round the arm. Put the heat in the joints so it parts the pieces too.
+- Paint a fouled knight's metal first; the sea, the slime and the weed go in the hollows. A figure that is all green
+  on its lit planes is a fish-man.
+- A crystal or a fin standing off the back of a helm at sight height is an ear. Keep it inside the outline.
+- A heavy weapon that falls 70 px between two frames needs a smear swept about the shoulder through both positions;
+  a fan about the fists shades only the corner ahead of them.
+- The finishing pass lifts a kind's lightest tone a step. A kind painted short of white, or meant dark, opts out.
+- Water out of a visor falls; an arc reads as vomiting.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on all three (the Glacier's fin read as an ear, the
+Barnacle as a fish-man, the Hell Knight's plate as one dark mass) and the animation critic approved the Glacier and
+the Hell Knight and asked for a revision on the Barnacle (a hit-frame smear that did not read, a 180° flip into the
+tell); round 2 both approved all three.
+
+Known open items, the critics' optional polish: the Glacier Knight is still a little brighter than the hero (ice; the
+greaves and shield face could go a step down) and pops from charge to idle (no frame for it in the contract); the
+Barnacle Knight's anchor ring and stock sit at chin and chest height in the plate's own grey, a tangle at 1x (lower
+it 3–4 px, a step darker), and the cones at the front of his crown can read as two spikes; the Hell Knight's horn is
+a closed round coil that can read as an earmuff at 1x (open the tip forward and down, notch the ridge), his upper body
+is busy with stacked plate lines, and the near arm hides the waist coal at idle. Live review was each spawned next to
+the hero on desktop and phone size; the roster reports frost 11, deep 12 and demons 10 moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 632ef966 glacialknight barnacleknight hellknight
+```
+
+The check covers 17 clips, 92 timeline entries and 1131 unchanged frame keys. Next set: the Hollow Harness (the
+spectres' Pack takes plate-rig kinds through `bakePlatedAs` too), the Iron Ward Halberdier and the Iron Ward Swordsman.
+
+## The empty harness and the Iron Ward · set 9 · Hollow Harness, Iron Ward Halberdier, Iron Ward Swordsman · 16 December 2026
+
+`_hollowplate.mjs` is the first plate-rig kind in the spectres' Pack (`_dead.mjs`): `spectres.mjs` has `PLATE` and bakes
+it in its place in the kind order through `bakePlatedAs`, its clips in the Pack's own form (`fire`, `at`, `blink`,
+`adv`). A stub keeps the count of frame names the old painter took (`plated: 28`), so every later spectre keeps its
+frame names; drop it when the rest of the family moves to the rig. His thrown sword (`_fx.sword`) is repainted as his
+own blade at eight headings. `_ironhalberd.mjs` and `_ironsword.mjs` are the first soldiers on the rig (`PLATE` in
+`soldiery.mjs`, through `bakePlated`); the soldiery now packs 1536 wide. `tools/check_enemy_art.mjs` takes
+`<kind>.<clip>` for one clip whose pictures change while its timing and meta may not (`_fx.sword`).
+
+- Hollow Harness: an empty suit of dark marble-grey steel, a step down its ramp. An egg-shaped armet with a lit ridge
+  and a beaked visor floats two rows over an open gorget, broad pauldrons over a short cuirass, three rows of nothing
+  at the waist, faint teal light only in the slit. The pieces hang apart and settle a step behind each foot. He draws
+  the blade behind the armet, hurls it end over end, waits empty-handed and catches it point up before his face. To
+  die the harness bursts and falls as separate pieces, the armet coming to rest on its back.
+- Iron Ward Halberdier: a drilled foot soldier of General Varkoth's Ward in grey plate with gilt, a sallet with a
+  swept tail, bevor and gilt comb, the Ward's chevron, tassets over hose and a lit knee, tall brown boots, a Swiss
+  halberd carried slanted across. Cocked over the shoulder, over the top, level through the chest and down to the
+  knee. To die he reels, the halberd slips and topples across his shins, he sits hard and lies back.
+- Iron Ward Swordsman: the same company and ramp, a comb morion over a face with a chin strap, a kite shield with the
+  gilt V, an arming sword. The tell lays the sword behind his head with the shield thrust out; the cut goes over the
+  rim and down. He blocks with the shield to the brim. To die he flings the arm up, drops the sword, kneels on the
+  shield's point and pitches face-down onto it as the morion rolls ahead.
+
+What the reviews taught, beyond set 8:
+
+- A round helm as wide as the cuirass is a bobble-head; an empty harness needs its helm smaller than the shoulders,
+  taller than wide, with a ridge and a visor that projects. On the floor it must read as a shell, not a head.
+- Two men of one company share one ramp and one set of body lines: hip, shoulder and knee at the same rows. A 16-row
+  helm over a 4-row stretch of hose reads as a dwarf.
+- A projectile the hero must dodge needs a near-white edge at every heading.
+- Two men of one company dying side by side must not die alike: vary the beat, not only the props.
+- A death's first frame must not repeat the tell's silhouette.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on the Harness (the round head) and the Halberdier
+(the dwarf proportions) and approved the Swordsman with should-fixes (too bright, the Halberdier's death); the
+animation critic approved all three with should-fixes (a sliding throw, a death that copied the tell). Round 2 both
+approved all three.
+
+Known open items: a 1 px seam between the Harness's pauldron and cuirass would part the top into two plates; the
+Swordsman's dropped sword lands about 18 px behind his hand in six ticks, as if flung; the Halberdier's last blow
+stops at the knee because his box allows no lower. Live review was each spawned next to the hero in the Barracks on
+desktop and phone size; the roster reports spectres 11 and soldiery 13 moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 62a51d55 hollowplate _fx.sword ironhalberd ironsword
+```
+
+The check covers 19 clips, 101 timeline entries and 642 unchanged frame keys. Next set: the Blood-red Spearman, the
+Wall Archer and the Blood-red Shield-bearer, the first soldiers he meets in the Barbican.
+
+## The Barbican's blood-red line · set 10 · Blood-red Spearman, Wall Archer, Blood-red Shield-bearer · 16 December 2026
+
+`_redspear.mjs`, `_wallarcher.mjs` and `_redshield.mjs` are the first of Velscour's blood-red city line on the plate
+rig, the soldiers Straker meets first in the Barbican. The owner's way is one soldier in liveries, so they share one
+blood-red tabard with the gilt V, mail and brown boots, and are told apart by their heads and their arms. The arrow
+and the bolt are untouched.
+
+- Blood-red Spearman: a mail hauberk under the tabard, a mail coif in offset links round a stubbled face under a plain
+  iron cap, a long ash spear with a leaf head held at the hip. He draws the spear back along his hip, steps deep and
+  jabs level with one streak off the shaft. To die he is blown off his feet and thrown back, the spear spinning up and
+  landing along him.
+- Wall Archer: a steel kettle hat over a red hood, grey gambeson sleeves, a short tabard, a quiver of red-fletched
+  arrows, a yew longbow whose limbs flex and keep their length. A half draw, a long hold at the jaw, the loose with the
+  string hand flying back past the ear, the next arrow drawn from the quiver. To die he puts a hand to his chest, the
+  bow topples away, he sags to his knees and slumps onto his side, the quiver spilling.
+- Blood-red Shield-bearer: the line's big man in a visored sallet and greaves behind a blood-red tower shield with the
+  gilt V and brass studs, a short bright sword over the rim. He hunches behind the shield, steps and shoves with his
+  whole body behind it; he blocks with the shield grounded before him. To die the shield slams flat and he falls
+  face-down across it.
+
+What the reviews taught, beyond set 9:
+
+- One company reads by its livery and is told apart by its heads and its arms; keep each man's device clear of his
+  own arm at rest.
+- Mail at this size reads only as a regular rhythm of 2 px links offset by row, lit on the upper front; a flat grey
+  is a cloth hood.
+- A shove's blow box is the shield: put the rim on the box front for the whole window, or the hero is shoved by air.
+- A dropped weapon falls the way it will lie, and never through the floor.
+- Two men who stand together must not die alike: the Spearman's fall on his back left the Wall Archer a crumple.
+- A bow draw has a half draw before the hold, or the tell has nothing to build from; the next arrow comes from the
+  quiver, not out of the air.
+
+Reviews: two rounds and a third set of fixes. Round 1 the art critic approved all three with should-fixes (the V
+under the Spearman's arm, a flat grey coif, the Archer's draw with no half draw); the animation critic asked for a
+revision of the Shield-bearer (his shove box was 4 px of air, his dropped sword sank into the floor). Round 2 the art
+critic approved all three with one must-fix on the Archer (the hood's opening read as an empty face) that was fixed
+without a third look; the animation critic approved the Archer and the Shield-bearer with should-fixes (the kneeling
+toes, the hip at 35) and asked once more for the Spearman's pelvis to stay over the body box on the lunge. Those three
+fixes were made and checked by measurement, not by a third review.
+
+Known open items: on the Spearman's lunge the pelvis is inside the body box, but his chest still leans past it; the
+Archer's dead head reads as a hooded head only by its seam and one jaw pixel, and his death spreads from about x -45
+to x 84; the Shield-bearer's shield is drawn in front of his legs when he lies dead, and the gentler walk bob that
+came with his hip fix was not reviewed. Live review was each spawned next to the hero in the Barbican on desktop and
+phone size; the roster reports soldiery 13 moved, 3 shoot, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs de2d9f7b redspear wallarcher redshield
+```
+
+The check covers 16 clips, 89 timeline entries and 332 unchanged frame keys. Next set: the Blood-red Halberdier, the
+Blood-red Swordsman and the Blood-red Crossbowman, the rest of the Barbican's line.
+
+## The Barbican's blood-red line, the rest · set 11 · Blood-red Halberdier, Blood-red Swordsman, Blood-red Crossbowman · 16 December 2026
+
+`_redhalberd.mjs`, `_redsword.mjs` and `_redbow.mjs` finish the Barbican's blood-red line on the plate rig. They wear
+the company's tabard with the gilt V, mail and brown boots, and like the first three are told apart by their heads and
+their arms. The bolt is untouched.
+
+- Blood-red Halberdier: a comb morion over a dark mail coif, a young face with a dark moustache, a glaive with a back
+  hook on a haft taller than he is, its butt grounded at rest. A tail-guard tell with the blade low behind him, the
+  wheel over the top, and a chop from level through the chest to the knee; the haft slides through his fists for the
+  reach (`p.slide`). To die he clings to the grounded pole and slides down it, it tips away, and he folds face-down
+  over his knees.
+- Blood-red Swordsman: a broad-brimmed kettle hat over a mail aventail, a brown beard, a broad clipped falchion. He
+  rests the blade on his shoulder, lays it back at arm's length with the free hand thrust out, wheels it over the top
+  and cuts down across the chest; a band swept by the whole blade (`drawSweep`) carries the back half of the cut. To
+  die he loses the sword, dives after it, falls a hand short, and the hat rolls on ahead.
+- Blood-red Crossbowman: a tall cabasset over an old grey-bearded face. He kneels to aim with the stock at his cheek,
+  the loose turns the spanned prod to a straight bar, and he spans again on his knee, the bow nose-down with his toe in
+  the stirrup and the claw on the string. To die he looses at the sky, drops to his knees and falls back over his
+  heels; the bow lies on its butt and a prod tip, the cabasset upturned behind him.
+
+What the reviews taught, beyond set 10:
+
+- Six men of one company need six heads: two grey beards under two tall pointed hats read as one man twice.
+- Reach comes from the grip, not the pelvis: slide the haft through the fists and keep its length.
+- A grounded pole stays put while the hands slide down it.
+- A face-down heap reads as a man by its boots, a knee, the brim on the floor; a hump with a crest and a snout of
+  gloves is an animal.
+- A dropped crossbow needs its prod and string to read as a cross; a fallen hat needs its own height above the floor.
+- A cut carried straight down needs a band swept by the whole blade; a fan from the point alone barely shows.
+
+Reviews: two rounds. Round 1 the art critic asked for a revision of the Halberdier (his head matched the
+Crossbowman's, his heap read as an animal) and approved the Swordsman and the Crossbowman with should-fixes (the gilt V
+hidden at rest on all three, a peaked-cap hat, the reload and the fallen bow); the animation critic asked for
+revisions of all three (the glaive and the falchion short of their boxes, the pole sinking, the falchion buried, the
+cabasset clipped under the floor). Round 2 both approved all three.
+
+Known open items: the morion's comb rises about 1 px off the crown, so at 1x it reads partly as a kettle hat; the
+Halberdier's face-down cheek is a dull oval and his soles read as wedges at 1x, and his haft dips 1.5 px into the
+floor on hurt f1; the Swordsman's push-off foot jumps 21 px back from the dive to the lie; the Crossbowman's upturned
+cabasset reads as a funnel, his dead head is lost under his arms, and his front foot slides 2 px into the stirrup.
+Live review was each spawned next to the hero in the Barbican on desktop and phone size, and all six of the line
+together; the roster reports soldiery 13 moved, 3 shoot, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 9d0a7386 redhalberd redsword redbow
+```
+
+The check covers 15 clips, 93 timeline entries and 335 unchanged frame keys. Next set: the Drowned Bosun, the Tide
+Priest and the Mad Astronomer.
+
+## The scattered people, the deep and the cold · set 12 · Drowned Bosun, Tide Priest, Mad Astronomer · 16 December 2026
+
+`_bosun.mjs` and `_tidepriest.mjs` (deep) and `_astronomer.mjs` (frost) repaint three of the people scattered through
+the elements' areas, on the plate rig in cloth (`cfg.arm`, `cfg.leg`, `cfg.hand`, `cfg.prof`). The harpoon, the
+geyser, the meteor and the sigil still bake from the old defs through shots-only stubs and are untouched.
+
+- Drowned Bosun: a dead sailor, waterlogged, in a navy reefer open on a striped jersey, a red watch cap, a bosun's call
+  on its lanyard, grey-blue skin and a milky eye. He cocks the harpoon over his shoulder with the free hand aimed,
+  throws, and draws the next from the sling at his far shoulder. To die the sea runs out of him in thin threads from
+  his cuffs, hem and cap, he sits down hard in the wet and goes over on his back.
+- Tide Priest: a living priest of the drowned in sodden kelp-green vestments, a hemp-net stole with a pearl shell, an
+  old bearded face in a plain hood, a staff crowned with a bone-pale conch. He raises it with a bent knee, drives it
+  down, and the water runs along the floor at the hero. To die the sea takes him: he melts into a spill, and his empty
+  robe lies in it, hood down, with the stole and the staff.
+- Mad Astronomer: a stooped bald scholar with a ragged white fringe, a brass loupe band and a frost-tipped beard, in a
+  deep-blue robe with clustered four-point stars, a staff crowned with a glass globe in an armillary ring. He heaves
+  the globe overhead (the sleeve fallen to the elbow, the fist above his crown) and the meteor answers. To die he
+  staggers back onto his back as the globe shatters past his feet and a thread of starlight rises.
+
+What the reviews taught, beyond set 11:
+
+- Water out of a mouth is vomit; let the sea drain from the whole man in thin straight threads.
+- Stripes on a dead chest are ribs unless they run edge to edge under cloth and stay below the loudest mark.
+- A smooth oval behind the ear is an earmuff; hair is a ragged fringe in the hair's own whites with wisps.
+- A raised arm needs its elbow and a forearm; one sleeve straight up the back of the head is a hood or a pillar.
+- A hood's dark opening on a heap is an eye, and a ringed pearl beside it is the second; turn the hood over.
+- A carried staff lifts off the floor between plants, and what falls stays where it lands.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions of the Bosun (the water from his mouth read as
+vomiting, the jersey as ribs) and the Astronomer (his hair read as an earmuff) and approved the Tide Priest with
+should-fixes; the animation critic approved all three with should-fixes (a harpoon flipping into the recovery, a
+floating toe, a skating front foot, a carried staff on the floor, props sliding after the fall). Round 2 both
+approved all three; the art critic's one must-fix on the Astronomer's raised arm was made without a third look, as
+it allowed, and two small should-fixes followed (the Bosun's stripes dimmed under the lapels, the Priest's hood
+turned over and the pearl moved off it).
+
+Known open items: the Bosun's jersey shows only 2–3 px between the lapels; the Priest's hood leans about 3 px past
+his body box in the stroke; the Astronomer's staff jumps about 10 px from before his face to behind his head between
+the tell and the hit, his head juts forward under the raised arm, and the loose staff's foot jumps from x 12 to x −12
+as it falls flat. The roster's Bell Hermit (not repainted) is sometimes left alive by the roster's kill loop, because it
+guards while idle or hiding; tested alone it does the same on main. Live review was each spawned next to the hero in
+the Barbican (and the Bosun in the aqueduct) on desktop and phone size; the roster reports deep and frost 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 2300ac23 bosun tidepriest astronomer
+```
+
+The check covers 15 clips, 91 timeline entries and 742 unchanged frame keys. Next set: the Rime Archer, the Kite
+Rider and the Sky Lancer.
+
+## The scattered people, the ramparts · set 13 · Rime Archer, Kite Rider, Sky Lancer · 16 December 2026
+
+`_frostarcher.mjs` (frost) and `_kiterider.mjs` and `_skylancer.mjs` (sky) repaint three more of the scattered people:
+an archer of the observatory and two fliers of the ramparts, the sky family's first plate-rig kinds (`PLATE` through
+`bakePlatedAs('sk', ...)`). The arrow, the firepot and the blaze still bake from the old defs and are untouched.
+
+- Rime Archer: a ranger in warm grey wool, an 11 px hood with a short liripipe over a white fur ruff, a teal scarf over
+  the lower face, a quilted blue-grey jerkin, fur-wrapped shins, a short horn recurve with hoar. A half draw, an
+  18-tick hold at the jaw from a braced bent-knee stance, the loose with the string hand thrown back, the next arrow
+  pulled up out of the quiver and laid on the string. To die he is jolted, bows over and pitches face-down over his
+  feet; the cloak lies over him and the bow rests tipped on his glove.
+- Kite Rider: the owner's goblin under a blood-red war-kite with a painted roundel and a tail of bows, a leather cap
+  with goggles pushed up, a mustard scarf streaming, a strap harness, a bag of firepots. He hangs from a bridle toggle,
+  the body a quarter beat behind the kite and the legs a quarter behind the body. He lights a pot at his shoulder and
+  lets it drop from his open hand at the release point. To die the spar snaps and the kite tears, he tumbles under the
+  rag and lands on his back in the wreck just as the runtime brings him to the floor.
+- Sky Lancer: a soldier of the sky-guard in a sallet, a breastplate and mail on strapped brown-and-cream hawk wings,
+  with a pennoned lance. He rears back with the wings thrown up and the lance coming level, folds them and jousts past
+  at his own height with one streak off the shaft. To die he falls face-down with one wing draped over him and his
+  hand on the lance.
+
+What the reviews taught, beyond set 12:
+
+- A hood as wide as the shoulders is a bobble-head: keep it to 11 px with a neck of fur under it.
+- A missile leaves where the hand opens: if `at` is fixed, the art goes to it, or the pot hops back at the release.
+- A dead flier falls under the runtime's gravity: time the last tumble frame and the heap to the landing.
+- A dead wing needs uneven, tapering bands; a checker or even stripes read as noise or a log.
+- A hand at the front of a face-down helm with wings beside it is a dead bird's beak.
+- A limb standing straight up out of a heap is a cartoon death.
+- A bow lying dead level with both tips up is a sled; tip it onto something.
+
+Reviews: two rounds. Round 1 the art critic asked for a revision of the Rime Archer (his hood made him a hooded
+child) and approved the Kite Rider and the Sky Lancer with should-fixes (a weak tell, cords like antennae, a dead
+hawk's beak, a checkered wing); the animation critic asked for a revision of the Kite Rider (his pot jumped back on
+release) and approved the other two with should-fixes (a fall that pivoted about the head, a heap that fell through
+the air). Round 2 both approved all three, and a few last cheap should-fixes followed (the bow tipped onto his glove,
+a lit edge on the cloak, the boots standing whole, the dead goblin's arm laid down, the kite's eye shrunk to a
+roundel, the dead wing's bands staggered).
+
+Known open items: the arrow laid on the string at the end of the Archer's attack is gone in the idle that follows;
+the Archer stands 53 px against the Wall Archer's 66; the goblin's open hand on the release is green on green; the
+Kite Rider is 56–58 px tall with the kite against a 52 px body; a little fine texture is left where the Lancer's far
+wing shows under the dead one. Live review was each spawned next to the hero in the Barbican (the fliers above him)
+on desktop and phone size; the roster reports frost and sky 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs dd72e5a7 frostarcher kiterider skylancer
+```
+
+The check covers 16 clips, 68 timeline entries and 586 unchanged frame keys. Next set: the Storm Herald, the last of
+the seven scattered people.
+
+## The scattered people, the last · set 14 · Storm Herald · 16 December 2026
+
+`_stormherald.mjs` (sky) repaints the last of the seven scattered people, on the plate rig through
+`bakePlatedAs('sk', ...)` like the Kite Rider and the Sky Lancer. His strike (the bolts along the floor) still bakes
+from the old def, which is cut to a shots-only stub, and is untouched.
+
+- Storm Herald: the storm's crier, a lean, hard-faced man in a slate-grey cowl and cloak. The mantle lies over his
+  shoulders with the pale bolt for a clasp, over an indigo tabard, a black belt and soft boots. He carries a tall iron rod,
+  taller than he is, with a tuning fork's two tines at its head, and plants its foot as he walks. To call the storm he swings
+  it up over his head (the arm goes up behind the cowl, so his face stays clear) and throws his free hand out at the
+  place he means. The fork crackles at each bolt, and the charged air lifts his hem, his cloak and the hair at the
+  cowl's edge. He dies by his own rod: the last bolt comes down into the fork, he goes rigid and smoking, the rod gets away from
+  him, and he topples forward like a felled post, face down with his hand out ahead of him and smoke going up off his
+  back.
+
+The runtime fix (`src/foes/_elements.js`): `away()`, the elements families' backing-off, now paces the walk clip to
+the ground the foe really covers, and plays it backward when the foe keeps facing him as it backs off. Before this,
+every foe of deep, demons, drakes, frost and sky that kept his eyes on Straker while retreating moonwalked: it slid
+back under a walk played forward at another speed. The Storm Herald, who keeps his distance behind his rod, showed it
+worst. Checked tick by tick: the Herald backs off at 0.7 px a tick with his clip running backward at the same pace,
+and the Rime Archer at 1.1. A foe that turns its back to retreat walks forward as before.
+
+What the reviews taught, beyond set 13:
+
+- A foe that keeps its distance will be seen walking backward more than forward: pace the clip to the ground and run
+  it in reverse, or the feet skate.
+- A crackle at 1x is a few pixels: draw it as zig-zags joined end to end, never as loose dots, or it reads as noise.
+- A pole taller than the figure needs its foot planted on every walk contact, or the whole figure seems to float.
+
+Reviews: two rounds. In round 1 the art critic approved, with should-fixes (loose crackle pixels, a square hem in the
+second death frame). The animation critic asked for a revision: the Herald moonwalked while backing away, which was
+fixed in the runtime as above, not in his art. In round 2 both approved. The polish that followed joined the crackle
+into zig-zags with no loose pixels and tapered the hem in the second death frame.
+
+Known open items: the crackle is small at 1x; only about 8 px of the rod shows past his body where it lies after his
+death; the rod leans out to 160 px wide in the swing. Live review spawned him next to the hero in the Barbican on
+desktop and phone size. The roster reports sky, frost, drakes and demons 0 bad, and deep 1 (`bellhermit:alive`, the
+Bell Hermit flake noted in set 12, which also happens on main).
+
+```sh
+node tools/check_enemy_art.mjs 124edccb stormherald
+```
+
+The check covers 5 clips, 31 timeline entries and 260 unchanged frame keys. That finishes the seven scattered people
+(sets 12–14). Next: the remaining core humans of the city's families (cutpurses, magi, the rest of the soldiery and
+lords, and the like), still three at a time.

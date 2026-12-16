@@ -1,5 +1,7 @@
 // Compare enemy bakes against a Git revision. Run from the repo root.
 // node tools/check_enemy_art.mjs <base revision> <kind> [kind ...]
+// A kind's one clip may be named <kind>.<clip> (as _fx.sword: one missile repainted with its kind): its frames may
+// change, its timing may not, and every other clip of that kind stays pixel-identical.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -33,10 +35,11 @@ function unpack(b){
   return {pixels,ox:r.ox,oy:r.oy,w:r.w,h:r.h};
  };
 }
+const kinds=ids.filter(s=>!s.includes('.')),one=new Set(ids.filter(s=>s.includes('.')));
 const found=new Set();
 let clips=0,entries=0,unchanged=0;
 for(const [key,a] of Object.entries(old)){
- if(!a.kinds||!Object.keys(a.kinds).some(id=>ids.includes(id)))continue;
+ if(!a.kinds||!Object.entries(a.kinds).some(([id,an])=>kinds.includes(id)||Object.keys(an).some(n=>one.has(id+'.'+n))))continue;
  const b=now[key];
  const {frames:af,kinds:ak,...ao}=a,{frames:bf,kinds:bk,...bo}=b;
  assert.deepEqual(ao,bo,key);
@@ -44,12 +47,13 @@ for(const [key,a] of Object.entries(old)){
  const before=unpack(oldFile(a.src)),after=unpack(fs.readFileSync('assets/'+b.src));
  const allowed=new Set();
  for(const [id,anims] of Object.entries(ak)){
-  const changed=ids.includes(id);
+  const changed=kinds.includes(id);
   if(changed)found.add(id);
   assert.deepEqual(Object.keys(anims).sort(),Object.keys(bk[id]).sort());
   for(const [name,spec] of Object.entries(anims)){
-   const next=bk[id][name];
-   if(!changed||!Array.isArray(spec.frames)){assert.deepEqual(spec,next);continue;}
+   const next=bk[id][name],clip=one.has(id+'.'+name);
+   if(clip)found.add(id+'.'+name);
+   if((!changed&&!clip)||!Array.isArray(spec.frames)){assert.deepEqual(spec,next);continue;}
    const {frames:prev,...aMeta}=spec,{frames:post,...bMeta}=next;
    assert.deepEqual(aMeta,bMeta,id+'/'+name);
    assert.equal(prev.length,post.length);

@@ -19,13 +19,13 @@ const profiles = {
   '..11234b43...'],
  bravo: [
   '.....aaabbb....','..aabbbbbbbba..','.abbbaaaabbbba.','aabbbaabbbbba..',
-  '.aa11222233321.','..122333444443.','..112223311112.','...1233320g02..',
-  '...12434333344.', '....123433221..','...a1122aaaaaa.','..aa.1122333..a',
-  '......111aa....','.........a.....'],
+  '.aaHHhjh123341.','..hHhhHh123343.','..hh234h100003.','...h142h2g034..',
+  '...h1231233344.', '....h1u123321..','...a1uuvHHhhHa.','..aa.1uu2321..a',
+  '......11uHa....','.........a.....'],
  chainman: [
   '.......2223....','......234443...','.....23344443..','....123333334..',
-  '...12222233334.','..122330001223.','.122230e0010e0.','11222300023001.',
-  '11222330233431.','11222233aaaab..','.11222a0000a...','..1222bababab..',
+  '...12222233334.','..122330011123.','.122230AB0000C.','1122230ABg0BC1.',
+  '11222330ABCC41.','11222233aaaab..','.11222a0000a...','..1222bababab..',
   '...1122aaaaa...','....1111222....'],
  roofrunner: [
   '..12333444....','...122344543..','..12233334443.','.112232222334.',
@@ -41,10 +41,10 @@ const profiles = {
   '..11231000230.', '...1223323443.', '....1120e0e0..','...11210a0a0..',
   '....1223333...','.....11221....'],
  bruiser: [
-  '.....2233333....','...1233344443...','..123344444443..','..1233444a44443.',
-  '.1122333a333333.','.122233a2211111.','..1233a330g1103.','..2233433443344.',
-  '..123333333222..','...11112211111..','...01111222332..','....0111111111..',
-  '.....00111111...','.......0000.....']
+  '.....1223333....','...1222334443...','..112233444443..','..1122334a33443.',
+  '.1112233a223343.','.1u1122a2100003.','..u234a12g01334.','..u132112333344.',
+  '..u112uv233212..','...uuvv2310012..','...0uuvv223332..','....0uuuvv2211..',
+  '.....00uuuuu1...','.......0000.....']
 };
 
 const fabrics = {
@@ -61,6 +61,42 @@ const fallen = [
  '.123310001a23.', '.122231001a2..','..11232111a...',
  '.....11221....'
 ];
+// Side profiles retain the same socket and coverage as the shared fall.
+const fallenFaces = {
+ bravo: [
+  '....hhHHHjh...',
+  '...hhHjjHHhh..',
+  '..hHHhhHHhHhh.',
+  '.hhHh2322hhHh.',
+  'hhHh123432hhH.',
+  'hhHh123210hhH.',
+  '.1uuv23210HHh.',
+  '.1uuvv3210Ha..',
+  '..1uu2321Ha...',
+  '.....11221....'],
+ bruiser: [
+  '....1122233...',
+  '...112233443..',
+  '..11223334443.',
+  '.112233a33443.',
+  '1uu123a233344.',
+  '1uuv122100334.',
+  '.uuvv22100123.',
+  '.0uuuvv22123..',
+  '..00uuuvv21...',
+  '.....01111....'],
+ chainman: [
+  '....1122233...',
+  '...112223333..',
+  '..11222333343.',
+  '.112223334443.',
+  '1122233333344.',
+  '1122300AB0123.',
+  '.1122a0AB0013.',
+  '.1122ba00a13..',
+  '..112aabba1...',
+  '.....11221....'],
+};
 // A released pot also sets gone. Only turn the head sideways on the fall.
 const fallenPose=p=>p.head==='flat'||(p.gone&&p.lean>=55);
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -81,6 +117,9 @@ export function dressMarket(look,id){
  const pal={...base,0:PH.black[0],a:trim[2],b:trim[3],c:trim[4],g:mage?PH.rune[4]:PH.bone[5],
    e:mage?PH.violet[5]:PH.ember[4],s:PH.plate[2],t:PH.plate[4],u:PH.plate[5],
    w:PH.bone[4],l:PH.leather[2],m:PH.leather[4],G:ENV.gold[4]};
+ // Facial tones are local to these profiles. The hood and grille retain their own ramps.
+ if(fop||big)Object.assign(pal,{h:HERO.hair[0],H:HERO.hair[2],j:HERO.hair[4],u:HERO.stubble[0],v:HERO.stubble[1],g:HERO.shirt[3]});
+ if(jailer)Object.assign(pal,{g:ENV.gold[5],A:HERO.skin[0],B:HERO.skin[1],C:HERO.skin[2]});
  const draw=(L,q,x,y,rows)=>drawGrid(L,q,rows,pal,x,y);
  const oldUnder=look.under,oldMid=look.mid,oldOver=look.over;
  look.head=null;
@@ -122,7 +161,7 @@ export function dressMarket(look,id){
   const lift=pot&&!fallenPose(p)?Math.min(1,Math.max(0,(4-(p.hn?.[1]??5))/8)):0;
   const h=T(add(socket,[-3*lift,-2*lift]));
   if(fallenPose(p)){
-   draw(L,h,-1,-5,fallen);
+   draw(L,h,-1,-5,fallenFaces[id] || fallen);
    if(fop){
     draw(L,h,7,-7,['.aaa..','aabba.','abbba.','abbbba','aabbba','.abbba','.abbaa','..aaa.']);
     draw(L,h,7,-12,['ww...','.ww..','..ww.','...wt','....t']);

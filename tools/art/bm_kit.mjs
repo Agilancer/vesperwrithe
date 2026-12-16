@@ -118,7 +118,8 @@ function poolOn(P, L, cx, cy, bands, sy, o = {}) {
     if (si >= 0) up = Math.min(up - 1, 5 - si);
     // on a flat coat of limewash a pool would sit as a pale disc: there the core goes a step up and warm, the band
     // round it only warm
-    else if (PLASTER.has(c) && !o.fire) up = d <= rc ? 1 : 0;
+    // (P.flat: the colours of any other flat coat in the room, a wall hung with damask)
+    else if ((PLASTER.has(c) || (P.flat && P.flat.has(c))) && !o.fire) up = d <= rc ? 1 : 0;
     if (up > 0) L.add(x, y, up);
     if (o.fire) { L.tint[i] = 2; L.keep[i] = 0; } else if (L.tint[i] !== 2) { L.tint[i] = 1; L.keep[i] = 0; }
   }

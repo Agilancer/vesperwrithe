@@ -3,7 +3,7 @@
 // river, the wind-bent thorn and the hanging tree of Gallows Hill, birch and yew among the barrows, the burnt pines
 // before Phobos. Every picture is [img, ox, oy] with its foot on the ground line. They stand on a room's back layer
 // (behind him), so a crown may come down as low as it likes; the moon is upper right.
-import { Img, hash, rng, clamp, lerp, idx, cylTone, trunk, knot, branch, roots, mass, lobe, leaves, fringe, hang, withies, outline, noose, crow,
+import { Img, hash, rng, clamp, lerp, idx, cylTone, trunk, bark, knot, branch, roots, mass, lobe, leaves, fringe, hang, withies, outline, noose, crow,
   BK, LF, RT, MO, CL, FOL, OLV, BIR, YEW, CHAR, AUT, EA, GR, FUNG, CAP, EMB, ST, OL, LICH } from './woods_kit.mjs';
 
 const HAZ = [OLV[0], OLV[1], OLV[2], OLV[3], OLV[4], OLV[5]];
@@ -35,14 +35,55 @@ export function trunkSet(style, o = {}) {
   // the limb that carries a bough: out of the bole and up to the bough's underside, 50 px out (the room lays it under a
   // bough that stands well clear of the ground, mirrored for a bough to the west: src/woods.js)
   F.br = () => { const img = new Img(56, 36); branch(img, [[2, 30], [22, 22], [38, 9], [51, 5]], 9, 5, { R: o.R, b: o.b }); outline(img, o.ol ?? OL); return [img, 0, 0]; };
+  const BARKED = { oak: 1, alder: 1, char: 1 }, TR = o.R || (style === 'yew' ? RT : style === 'char' ? CHAR : BK), tb = o.b ?? (style === 'alder' || style === 'char' ? 1 : 2), RB = style === 'char' ? CHAR : BK, OLc = o.ol ?? OL, hw = Math.round(w / 2);
+  // Where a limb leaves the bole (src/woods.js puts one at every bough's root, the bole having been drawn over the limb's
+  // root first, r.reback, all but the limb's top two rows, which run on across the bole's face: what he stands on): the
+  // limb swells as it meets the bark, its belly rounding down the bole's edge (convex, never a straight gusset), its top
+  // on the walk line and no higher; in the limb's own bark, shaded round as the limb is, its furrows running on into it.
+  // No two sides alike: one with the bark's ridge creased up the bole over it, one bellied deeper, moss on one, a knot
+  // in one (a bough through a bole is two limbs, not a crossarm).
+  const joint = (sides) => { const W = w + 40, H = 32, OX = W >> 1, OY = 8, img = new Img(W, H), P = (dx, dy, c) => img.px(OX + dx, OY + dy, c), x0 = -hw - 1, x1 = hw;
+    const top = (dx, moss) => moss && o.LR ? MO[hash(dx >> 1, 3, w) > 0.4 ? 4 : 3] : moss ? MO[hash(dx >> 1, 3, w) > 0.5 ? 3 : 2] : style === 'char' ? CHAR[3 + (hash(dx >> 1, 3, w) > 0.6 ? 1 : 0)] : idx(RB, 5);
+    for (const [s, B, ridge, moss, kn] of sides) { const e = s > 0 ? x1 : x0;
+      for (let d = -2; d < 11; d++) { const dx = e + s * d, f = Math.cos(Math.min(1, Math.max(0, d) / 10) * Math.PI / 2), bot = 12 + Math.round(B * f);
+        for (let y = 0; y < bot; y++) { const q = y / (bot - 1); P(dx, y, y === 0 ? top(dx, moss && d > 0 && d < 8) : idx(RB, 3 + (q < 0.2 ? 1 : q < 0.55 ? 0 : q < 0.8 ? -1 : -2) - (d < 0 && hash(dx, y, w) > 0.6 ? 1 : 0))); }
+        P(dx, bot, OLc); if (d >= 0) P(dx, bot + 1, OLc);
+        for (const fy of [2, 4, 7]) if (fy < bot - 2 && hash(dx >> 1, fy, w) > 0.25) { P(dx, fy + (d > 1 && d < 6 && fy === 4 ? 1 : 0), idx(RB, 1)); if (fy > 2) P(dx, fy - 1, idx(RB, 4)); } }   // the furrows
+      if (ridge) for (let k = 1; k < 7; k++) { const dx = e - s * k, y = -1 - Math.round(k * 0.8 + (k > 3 ? (k - 3) * 0.5 : 0)); P(dx, y, idx(RB, 1)); P(dx, y - 1, idx(RB, s > 0 ? 4 : 3)); }   // the bark's ridge over the limb, up the bole
+      if (kn) { const kx = e + s * 5; for (const [a, b, c] of [[-1, 0, 1], [0, 0, 0], [1, 0, 1], [0, 1, 1], [0, -1, 4], [1, -1, 4]]) P(kx + a, 6 + b, idx(RB, c)); } }   // a knot
+    return [img, OX, OY]; };
+  // [side, belly, ridge, moss, knot]
+  F.bjX = () => joint([[-1, 4, true, false, false], [1, 7, false, true, true]]); F.bjE = () => joint([[1, 6, true, false, false]]); F.bjE1 = () => joint([[1, 5, false, true, true]]);
+  F.bjW = () => joint([[-1, 6, true, true, false]]); F.bjW1 = () => joint([[-1, 4, false, false, true]]);
+  // a limb off a bare length of bole, rising from behind its edge (src/woods.js gives one to a trunk that would stand a
+  // bare pole between its boughs): no bough, it climbs too steep and thin to stand on, and ends in twigs (and in a leafy
+  // stretch, o.LR, a spray of leaves). Its origin is its root; the room mirrors it for the west side.
+  for (let v = 0; v < 2; v++) F['lb' + v] = () => { const img = new Img(66, 56), L = v ? 0.8 : 1, tip = [Math.round(58 * L), 8 + v * 8];
+    branch(img, [[3, 52], [Math.round(20 * L), 41], [Math.round(40 * L), 24], tip], 8, 1.5, { R: TR, b: tb });
+    branch(img, [[Math.round(24 * L), 38], [Math.round(30 * L), 27], [Math.round(31 * L), 17]], 3, 1, { R: TR, b: tb });   // a twig up off it
+    branch(img, [[Math.round(44 * L), 21], [Math.round(53 * L), 24]], 2, 1, { R: TR, b: tb });
+    if (o.LR) { lobe(img, tip[0] - 1, tip[1] + 1, 9, 6, 300 + v * 7 + w, { R: o.LR, b: 1, size: 4 }); lobe(img, Math.round(33 * L), 17, 6, 4, 320 + v * 7 + w, { R: o.LR, b: 1, size: 4 }); }
+    outline(img, OLc); return [img, 3, 52]; };
   return F;
 }
 // a bole close to the eye, in front of him (14 px: narrower than a man, it never hides one), black against the wood, the moon down its
 // east edge; its foot on the ground line, its head out of the top of the view. Only ever at the ends of a room.
-export function foreBole(NT, rim, seed = 3) { const W = 18, H = 344, img = new Img(W, H);
-  for (let y = 0; y < H; y++) { const fl = y > H - 14 ? Math.round(((y - (H - 14)) / 14) ** 2 * 2) : 0, x0 = 2 - fl, x1 = 16 + fl;
+// It keeps its limbs high, over the heads of everyone (two, one each way, climbing out of the view), so it is a tree
+// and not a pole; they are black as it is, the moon along their upper edges.
+export function foreBole(NT, rim, seed = 3) { const M = 52, W = 18 + M * 2, H = 344, img = new Img(W, H);
+  const limb = (pts, w0, w1) => { let tot = 0; for (let i = 1; i < pts.length; i++) tot += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); let acc = 0;
+    for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], L = Math.hypot(bx - ax, by - ay), n = Math.ceil(L * 2);
+      for (let k = 0; k <= n; k++) { const t = k / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, r = lerp(w0, w1, (acc + L * t) / tot) / 2;
+        for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) for (let dx = -Math.ceil(r); dx <= Math.ceil(r); dx++) { if (dx * dx + dy * dy > r * r + 0.3) continue; const X = Math.round(x) + dx, Y = Math.round(y) + dy;
+          img.px(X, Y, dy < -r + 1.2 ? NT[1] : NT[0]); } }
+      acc += L; }
+    // the moon on its upper edge: the topmost pixel of each column it covers, where that column has sky over it
+    for (let x = 0; x < W; x++) for (let y = 1; y < H; y++) if (img.a(x, y) && !img.a(x, y - 1) && (x < M || x >= M + 18)) { img.px(x, y, (x + y) % 5 ? rim : NT[1]); break; } };
+  limb([[M + 4, H - 252], [M - 14, H - 270], [M - 34, H - 300], [M - 48, H - 330]], 7, 1.5); limb([[M - 16, H - 272], [M - 26, H - 274], [M - 38, H - 272]], 2.5, 1);
+  limb([[M + 14, H - 214], [M + 30, H - 236], [M + 44, H - 262], [M + 50, H - 290]], 6, 1.5); limb([[M + 33, H - 240], [M + 44, H - 238]], 2, 1);
+  for (let y = 0; y < H; y++) { const fl = y > H - 14 ? Math.round(((y - (H - 14)) / 14) ** 2 * 2) : 0, x0 = M + 2 - fl, x1 = M + 16 + fl;
     for (let x = x0; x < x1; x++) { const k = x - x0, col = k >> 1, run = hash(col, Math.floor((y + hash(col, 1, seed) * 30) / 12), seed); img.px(x, y, x === x1 - 1 ? rim : x >= x1 - 3 ? NT[1] : run < 0.2 && k > 3 ? NT[1] : NT[0]); } }
-  return [img, 9, H - 1]; }
+  return [img, M + 9, H - 1]; }
 // a crown over a climbing trunk (hangs from y 0): three shapes
 export function crownPic(shape, s, seed, R = FOL) {
   const W = Math.round(260 * s), H = Math.round(150 * s), img = new Img(W, H), cx = W / 2;
@@ -168,7 +209,7 @@ export function alder(seed, o = {}) { const W = 200, H = 330, img = new Img(W, H
   lobe(img, cx + lean(0), 22, 28, 14, seed * 7 + 9, { R: FOL, b: 2, size: 4 });
   outline(img, LF[0]); return [img, cx, H - 2]; }
 // a weeping willow (about 250 tall, 280 wide): a thick leaning bole, limbs arching out, the withies hung to the ground
-export function willow(seed, o = {}) { const W = 290, H = 256, img = new Img(W, H), cx = 130, r = rng(seed);
+export function willow(seed, o = {}) { const W = 290, H = 256, img = new Img(W, H), cx = 130, r = rng(seed), strands = [];
   const arcs = [[-1, 110, 70], [1, 130, 60], [-1, 60, 96], [1, 76, 100], [1, 30, 116]];
   for (const [s, dx, up] of arcs) branch(img, [[cx + 10, 120], [cx + 10 + s * dx * 0.45, 120 - up * 0.8], [cx + 10 + s * dx, 120 - up * 0.72]], 10, 3, { b: 2 });
   trunk(img, cx, 110, H - 2, 26, { wb: 40, seed, style: 'alder', lean: (v) => (1 - v) * 12 }); roots(img, cx, H - 2, 40, { seed, n: 2, len: 20, rise: 16 });
@@ -176,8 +217,15 @@ export function willow(seed, o = {}) { const W = 290, H = 256, img = new Img(W, 
   const top = (x) => { const u = (x - 12) / (W - 24); return Math.round(26 + Math.pow(Math.abs(u - 0.5) * 2, 2) * 34 + Math.sin(x / 13) * 5); };
   if (!o.dead) { for (let x = 16; x < W - 16; x += 30) lobe(img, x + r() * 10, top(x) + 6, 24, 12, seed + x, { R: WIL, b: 2, size: 4 });
     withies(img, 14, W - 14, (x) => top(x) + 8, (x) => { const u = Math.abs((x - W / 2) / (W / 2)); return 120 + u * 70; }, seed, { R: WIL, b: 2, gap: 0.14 }); }
-  else withies(img, 30, W - 30, (x) => top(x) + 14, () => 70, seed, { R: [BK[1], BK[1], BK[2], BK[3], BK[3]], b: 2, gap: 0.5 });
-  outline(img, LF[0]); return [img, cx, H - 2]; }
+  else for (const [s, dx, up] of arcs) {   // dead: twigs weep off each limb's outer half, the dead withies hang from the limb in strands of their own lengths, swaying
+    const P = [[cx + 10, 120], [cx + 10 + s * dx * 0.45, 120 - up * 0.8], [cx + 10 + s * dx, 120 - up * 0.72]], at = (t) => { const k = t < 0.5 ? 0 : 1, f = t < 0.5 ? t * 2 : t * 2 - 1; return [P[k][0] + (P[k + 1][0] - P[k][0]) * f, P[k][1] + (P[k + 1][1] - P[k][1]) * f]; };
+    const [ex, ey] = P[2]; branch(img, [[ex, ey], [ex + s * dx * 0.12, ey + 4], [ex + s * dx * 0.2, ey + 16]], 3, 1, { b: 1 });   // the limb's end, bowed down
+    for (let t = 0.45; t < 1; t += 0.11) { const [x, y] = at(t), L = 10 + r() * 14; branch(img, [[x, y], [x + s * L * 0.5, y - 4], [x + s * L * 0.8, y + L * 0.4]], 2, 1, { b: 1 }); }
+    for (let t = 0.3; t <= 1; t += 0.035) { if (r() < 0.35) continue; const [x0, y0] = at(t); strands.push([x0, y0 + 1, 18 + r() * 60 * t, r() * 6, s]); } }
+  outline(img, LF[0]);
+  for (const [x0, y0, L, ph, s] of strands) for (let j = 0; j < L; j++) { const x = Math.round(x0 + Math.sin(j / 11 + ph) * 1.6 + s * j * 0.04), y = Math.round(y0 + j); if (y >= H) break;   // a strand one pixel wide, laid after the outline
+    img.px(x, y, idx(BK, 1 + (j % 9 === 0 ? 1 : 0) + (j < L * 0.3 ? 1 : 0))); if (j % 13 === 5 && hash(x, y, 3) < 0.5) img.px(x + 1, y, BK[3]); }
+  return [img, cx, H - 2]; }
 // a pollard willow on the bank (about 130 tall): a fat stub, a head of knuckles, shoots straight up
 export function pollard(seed) { const W = 120, H = 140, img = new Img(W, H), cx = 60;
   for (let k = 0; k < 15; k++) { const a = -Math.PI * (0.16 + (k / 14) * 0.68), len = 62 + hash(seed, k) * 34, ex = cx + Math.cos(a) * len * 0.8, ey = 70 + Math.sin(a) * len; branch(img, [[cx + Math.cos(a) * 12, 72], [ex, ey]], 3, 1, { R: WIL, b: 2 + (k % 3 ? 0 : 1) });
@@ -199,13 +247,18 @@ export function hangTree() { const W = 400, H = 346, img = new Img(W, H), cx = 1
   branch(img, [[cx + 150, G - 206], [cx + 176, G - 250], [cx + 168, G - 290]], 8, 2, {}); branch(img, [[cx + 84, G - 212], [cx + 100, G - 262], [cx + 126, G - 292]], 7, 2, {});
   branch(img, [[cx - 4, G - 240], [cx - 50, G - 270], [cx - 104, G - 280]], 15, 4, {}); branch(img, [[cx - 50, G - 270], [cx - 62, G - 312], [cx - 46, G - 338]], 7, 2, {}); branch(img, [[cx - 88, G - 278], [cx - 124, G - 304]], 5, 2, {});
   branch(img, [[cx, G - 250], [cx + 12, G - 300], [cx + 2, G - 340]], 18, 4, {}); branch(img, [[cx + 10, G - 296], [cx + 44, G - 326]], 6, 2, {}); branch(img, [[cx + 6, G - 280], [cx - 24, G - 322]], 6, 2, {});
-  // the perches: thick, nearly level, each with an elbow down to the bole
-  branch(img, [[cx - 6, G - 56], [cx - 40, G - 72], [cx - 90, G - 72], [cx - 134, G - 74]], 18, 9, {}); branch(img, [[cx - 100, G - 72], [cx - 122, G - 100]], 5, 2, {});
-  branch(img, [[cx + 6, G - 100], [cx + 36, G - 120], [cx + 80, G - 120], [cx + 116, G - 122]], 18, 9, {}); branch(img, [[cx + 90, G - 120], [cx + 110, G - 150]], 5, 2, {});
+  // the perches he walks (src/woods.js lays them as collision only, k.perch, rows 13 and 10 over the foot at row 18):
+  // thick at the bole and thinning out, their tops on the walk lines, G - 82 west and G - 130 east, a twig up off each
+  const WW = G - 82, WE = G - 130, along = (y0, pts) => pts.map(([x, r]) => [x, y0 + r]);
+  branch(img, along(WW, [[cx - 6, 9], [cx - 40, 7.8], [cx - 90, 6], [cx - 132, 4.6]]), 18, 9, {}); branch(img, [[cx - 100, WW + 4], [cx - 122, WW - 26]], 5, 2, {});
+  branch(img, along(WE, [[cx + 6, 9], [cx + 40, 7.6], [cx + 80, 6], [cx + 116, 4.6]]), 18, 9, {}); branch(img, [[cx + 90, WE + 4], [cx + 110, WE - 26]], 5, 2, {});
   trunk(img, cx, G - 256, G, bw * 0.78, { wf: (v) => bw * (0.78 + 0.22 * v) + (v > 0.82 ? Math.pow((v - 0.82) / 0.18, 2) * bw * 0.5 : 0), seed: 5, lean: (v) => Math.sin(v * 3) * 4 });
   roots(img, cx, G, bw * 1.4, { seed: 5, n: 3, len: 30, rise: 28 });
   img.ellipse(cx + 2, G - 150, 9, 15, (x, y, u, v) => (Math.hypot(u, v) > 0.76 ? idx(BK, u > 0 ? 4 : 1) : EA[0]));   // a hollow like a mouth
-  knot(img, cx - 10, G - 80); knot(img, cx + 8, G - 210);
+  knot(img, cx - 10, G - 60); knot(img, cx + 8, G - 210);
+  // where the perches meet the bole, their tops run on across its face to the middle (his footing there), a lit row and
+  // a shade row under it, broken where the bark's furrows cross
+  for (const [y0, xa, xb] of [[WW, cx - 30, cx - 1], [WE, cx, cx + 30]]) for (let x = xa; x <= xb; x++) { if (!img.a(x, y0) && !img.a(x, y0 + 1)) continue; img.px(x, y0, idx(BK, 5 - (hash(x, 1, 7) > 0.85 ? 1 : 0))); img.px(x, y0 + 1, hash(x >> 1, 2, 7) > 0.8 ? BK[1] : BK[3]); }
   for (const [x, len] of [[cx + 110, 56], [cx + 160, 84], [cx + 206, 44]]) noose(img, x, G - 202, G - 202 + len);
   for (let y = G - 204; y < G - 180; y++) { img.px(cx + 62, y, RT[3]); img.px(cx + 63, y, RT[1]); }   // one rope cut short
   crow(img, cx + 190, G - 218, true); crow(img, cx - 80, G - 288);

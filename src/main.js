@@ -5,11 +5,11 @@ import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRu
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
-import './town.js';   // Bellmourn, where the journey starts
+import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
 import { drawTownFront } from './folk.js';
 import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
-import { drawHearths } from './hearths.js';
-import { enterRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
+import { drawHearths, drawPendulum } from './hearths.js';
+import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools } from './enemies.js';
@@ -164,7 +164,7 @@ function updateWarp() {
   const w = G.warpSel, n = w.ids.length;
   if (pressed.left) { w.i = (w.i + n - 1) % n; sfx('tick'); } if (pressed.right) { w.i = (w.i + 1) % n; sfx('tick'); }
   if (pressed.dash || pressed.menu) { G.warpSel = null; return; }
-  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { const here = G.ents.find((e) => e.type === 'warp'); if (here) startWarp(here, id); else warpTo(id); } }   // the ring he stands on carries him (src/shrines.js)
+  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { const here = G.ents.find((e) => e.type === 'warp'); if (here) { prefetchRoom(id); startWarp(here, id); } else warpTo(id); } }   // the ring he stands on carries him (src/shrines.js)
 }
 // he is set down on the far ring
 function warpTo(id) { const t = ROOMS[id]; t.at(0, 0); const st = t.ents.find((e) => e.type === 'warp'); if (st) goRoom(id, st.x, st.y); else goRoom(id); const e = G.ents.find((q) => q.type === 'warp'); if (e) arriveWarp(e); }
@@ -230,6 +230,7 @@ function render() {
   drawLayer(w, 'back', cx, cy);
   drawHearths(w, cx, cy);
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
+  drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
   drawDecals(w, G.wallDecals, cx, cy);
   drawLayer(w, 'tiles', cx, cy);
   drawPools(w, 'tiles', cx, cy);
