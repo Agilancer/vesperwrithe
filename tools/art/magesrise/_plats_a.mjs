@@ -41,8 +41,8 @@ ITEMS.push(mk('mrp_corbel_gallery', 'Tower gallery on a corbel table, a rune on 
   const y = top(img, W, PL, [4.6, 4, 3.6, 3.2]);
   fillR(img, 0, W, y, [3.2, 2.2], PL);
   // each corbel: three courses barely stepping in, the lowest a block with its under-arrises chamfered (blunt, never a point)
-  T((x0, role, t) => { const end = role !== 'm' && role !== 'c', ws = end ? [13, 12, 11, 10] : [12, 11, 10];
-    ws.forEach((w, k) => { const xs = x0 + 8 - Math.floor(w / 2), last = k === ws.length - 1; for (let j = 0; j < 4; j++) for (let i = 0; i < w; i++) { if (last && j === 3 && (i === 0 || i === w - 1)) continue;
+  T((x0, role, t) => { const end = role !== 'm' && role !== 'c', ws = end ? [13, 11, 9, 7] : [12, 10, 8];
+    ws.forEach((w, k) => { const xs = x0 + 8 - Math.floor(w / 2), last = k === ws.length - 1; for (let j = 0; j < 4; j++) for (let i = 0; i < w; i++) { 
       let tt = 3.1 - k * 0.2 + (j === 0 ? 0.9 : 0); if (i === w - 1) tt += 0.7; else if (i === 0) tt -= 0.9; if (j === 3) tt -= 1; P(img, xs + i, y + 2 + k * 4 + j, PL, tt); } });
     rune(img, x0 + 7, y + 6, t * 3 + 1, PL, 2.9, { dead: (t % 4) === 2, glow: 2 }); });
 }));
@@ -72,19 +72,21 @@ ITEMS.push(mk('mrp_ablaq_string', 'Ablaq string course: joggled pale and dark bl
 }));
 
 // 5. a crystal ledge: a crystal mass cleaved flat on top (the walking line, cool), the prisms under the cleavage packed upright,
-// each 5..8 px across with a dark west facet, a face and a lit east facet; their feet are bedded in a lump of dark rock, rounded
+// each 4..7 px across with a dark west facet, a face and a lit east facet; their feet are bedded in a lump of dark rock, rounded
 // below, that swells into a round boss under the ends where it grows out of the wall; at each end a prism breaks out sideways and up
 ITEMS.push(mk('mrp_crystal_ledge', 'Crystal mass cleaved flat, packed prisms, grown out of rock', 30, OL, (img, n, W, T) => {
   for (let x = 0; x < W; x++) { P(img, x, 0, IC, 5.2); P(img, x, 1, IC, 4.2); }
-  const RS = [[GV, 1.8], [IC, 2.6], [GB, 2], [GV, 2.2], [IC, 2.2]];
+  const RS = [[IC, 2.2], [GB, 1.8], [IC, 2.8], [GV, 1.6], [GB, 2.2], [IC, 2.4]];
   T((x0, role, t) => { const ws = [[6, 5, 5], [5, 7, 4], [7, 4, 5], [4, 6, 6]][t % 4];
     let x = x0; ws.forEach((w, k) => { const [R, b] = RS[(t * 3 + k) % RS.length], d = 8 + ((t + k * 2) % 3);
-      for (let i = 0; i < w; i++) for (let j = 2; j < 2 + d; j++) { let tt = b + (i === w - 1 ? 1.3 : i === w - 2 ? 0.6 : i === 0 ? -1 : 0); if (j === 2) tt += 0.7; P(img, x + i, j, R, tt); }
+      for (let i = 0; i < w; i++) for (let j = 2; j < 2 + d; j++) { let tt = b + (i === w - 1 ? 1.3 : i === w - 2 ? 0.6 : i === 0 ? -1.2 : 0); if (j === 2) tt += 0.7; P(img, x + i, j, R, tt); }
       x += w; });
-    const lump = role === 'w' || role === 'e' || role === 's' ? 16 : role === 'c' ? 9 : 0;
-    for (let i = 0; i < 16; i++) { const u = (i + 0.5 - 8) / 8, bot = 15 + Math.round(Math.cos(((i + 0.5) / 16) * Math.PI * 2) * -1) + (lump ? Math.round(lump * Math.sqrt(Math.max(0, 1 - u * u))) : 0);
-      const tp = 9 + ((i + t * 5) % 7 === 0 ? -1 : (i + t * 3) % 5 === 0 ? 1 : 0);
-      for (let yy = tp; yy < bot; yy++) { let tt = 1.6 + (yy === tp ? 1 : yy === tp + 1 ? 0.5 : 0) + (u > 0.3 && lump ? 0.4 : u < -0.5 && lump ? -0.3 : 0); if (yy === bot - 1) tt = 0.9; P(img, x0 + i, yy, PL, tt); } }
+    // the rock: a lumpy band under the feet of the prisms; under an end it swells into a round boss against the wall (largest at the
+    // wall side, easing off along the run), under the middle a small round knob
+    for (let i = 0; i < 16; i++) { const v = (i + 0.5) / 16; let add = 0;
+      if (role === 'w') add = 10 * Math.sqrt(Math.max(0, 1 - v * v)); else if (role === 'e') add = 10 * Math.sqrt(Math.max(0, 1 - (1 - v) ** 2)); else if (role === 's') add = 10 * Math.sqrt(Math.max(0, 1 - ((v - 0.5) * 2) ** 2)); else if (role === 'c') add = 4 * Math.sqrt(Math.max(0, 1 - ((v - 0.5) * 2.4) ** 2));
+      const bot = 15 + (i % 16 >= 6 && i % 16 <= 10 ? 1 : 0) + Math.round(add), tp = 9 + ((i + t * 5) % 7 === 0 ? -1 : (i + t * 3) % 5 === 0 ? 1 : 0);
+      for (let yy = tp; yy < bot; yy++) { let tt = 1.6 + (yy === tp ? 1 : yy === tp + 1 ? 0.5 : 0) + (h3((x0 + i) >> 2, yy >> 2, 61) < 0.3 ? 0.3 : 0); if (yy === bot - 1) tt = 0.9; P(img, x0 + i, yy, PL, tt); } }
     if (role === 'w' || role === 's') for (let s = 0; s < 6; s++) { P(img, x0 + 1 - s, 8 - Math.round(s * 0.7), GV, 2.4); P(img, x0 + 2 - s, 8 - Math.round(s * 0.7), GV, 3.4); P(img, x0 + 1 - s, 9 - Math.round(s * 0.7), GV, 1.2); }
     if (role === 'e' || role === 's') for (let s = 0; s < 6; s++) { P(img, x0 + 14 + s, 8 - Math.round(s * 0.7), IC, 2.2); P(img, x0 + 15 + s, 8 - Math.round(s * 0.7), IC, 4); P(img, x0 + 14 + s, 9 - Math.round(s * 0.7), IC, 1.4); } });
 }));

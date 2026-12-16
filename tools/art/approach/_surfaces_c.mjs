@@ -133,13 +133,13 @@ export const ITEMS = [
   } },
 
   // 16. the gate yard in section: two courses of black basalt flags, long and thin (60..90 by 10..12), each on its lime bed with the
-  //     joints broken, over a bed of broken basalt rubble packed in a dark matrix; a corner spalled here and there, one flag cracked through; a drain cut down through the top two courses,
-  //     its rust-red iron grate in a warm stone frame over the culvert (dark, a thread of water lying level in its floor)
+  //     joints broken, over a bed of broken basalt rubble packed in a dark matrix; a corner spalled here and there, one flag cracked
+  //     through; a drain cut down through both courses, its rust-red iron grate in a warm stone frame over the culvert (dark, a thread of water lying level in its floor)
   { k: 'ap_gateyard_flags', title: 'Gate-yard: two courses of long black flags on lime beds over rubble, a rust-red drain grate', kind: 'floor', paint() {
-    const S = 128, T = new Tx(S, CYC, 1.6), DX = 72, DW = 18, hs = [11, 12], RB = 27, G = field(201, S, 4, 3);
+    const S = 128, T = new Tx(S, CYC, 1.6), DX = 72, DW = 18, hs = [11, 12], RB = 27;
     // the rubble bed under the flags: broken basalt packed in a dark lime-and-earth matrix, the lumps bigger toward the bottom
-    for (let y = RB; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, CYC, 1.4 + (G(x, y) > 0.3 ? 0.5 : 0));
-    const rub = scatter(S, 70, 8, 208).map((p, k) => ({ x: p.x, y: RB + 2 + (p.y / S) * (S - RB - 2), r: 3.5 + (p.y / S) * 4 + hash(k, 1, 209) * 2.5, k })).sort((p, q) => q.r - p.r);
+    for (let y = RB; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, CYC, 1.3);
+    const rub = scatter(S, 190, 5.5, 208).map((p, k) => ({ x: p.x, y: RB + 1 + (p.y / S) * (S - RB), r: 3.5 + (p.y / S) * 3.5 + hash(k, 1, 209) * 2.5, k })).sort((p, q) => q.r - p.r);
     flakes(T, rub, 209, [1.8, 2.2, 2.6], BAS, 0.7, (y) => y >= RB && y < S - 1);
     let y0 = 0;
     hs.forEach((h, c) => {
