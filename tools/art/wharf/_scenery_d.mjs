@@ -27,7 +27,7 @@ const rudder = () => mk(64, 75, (img) => {
   sheen(img, Math.round(5 + sk(2)), 2, 6, 3);
 });
 
-// ---------------------------------------------------------------- 22 heaped net floats
+// ---------------------------------------------------------------- 22 a seine heaped with its floats
 // cork floats off a seine's head-rope, heaped where the net was stripped: turned spindles with the line out of both points, and
 // end-on rings with the line through the bore; dull cork (dirt 1..4) lit to the upper right, the owner's notch burned into some
 // paint one float on its own, then rim it: a dark line where it turns away from the moon, a lit one where it faces it
@@ -53,7 +53,7 @@ const corkFloats = () => mk(48, 18, (img) => {
   // the foot-rope along the floor, its lead sinkers every hand-span
   for (let x = 2; x <= 40; x++) img.px(x, 16, x % 7 === 3 || x % 7 === 4 ? IR[2] : RG[1]); for (let x = 2; x <= 39; x++) if (x % 7 === 3 || x % 7 === 4) img.px(x, 15, IR[x % 7 === 4 ? 3 : 2]);
   // the head-rope across the heap's face in a long bight, a cork every hand-span along it, running off to the keg that marked the net's end
-  const P = [[2, 15], [7, 12], [13, 10], [21, 9.5], [28, 11], [34, 13], [39, 14.5], [41, 15]]; rope(img, P, ROPE, 3, 2, { curve: true });
+  const P = [[2, 15], [7, 12], [13, 10], [21, 9.5], [28, 11], [34, 13], [39, 14.5], [41, 15]]; rope(img, P, ROPE, 1, 2, { curve: true });
   for (const [x0, y0, x1, y1] of [[4, 13.8, 8, 11.6], [11, 10.6, 15, 9.6], [18.5, 9.4, 22.5, 9.6], [26, 10.4, 30, 11.8], [32.5, 12.6, 36, 14]]) spindle(img, x0, y0, x1, y1, 4.6);
   // the keg float: wet tarred staves, two iron hoops, the moon along it, a rope eye with the head-rope made fast
   for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { if ((i === 0 || i === 7) && (j === 0 || j === 5)) continue; img.px(39 + i, 11 + j, idx(BK, 2 + (j === 0 ? 2 : j === 1 ? 1 : j === 5 ? -1 : 0) + (i === 7 ? 1 : i === 0 ? -1 : 0))); }
@@ -155,7 +155,7 @@ const kneeStack = () => mk(60, 30, (img) => {
 
 export const ITEMS = [
   item('sf_rudder', "a barge's rudder", rudder),
-  item('sf_cork_floats', 'heaped net floats', corkFloats),
+  item('sf_cork_floats', 'a seine heaped with its floats', corkFloats),
   item('sf_guard_lantern', "the guard's lantern post", guardLantern),
   item('sf_cask_buoy', 'cask buoy on chocks', caskBuoy),
   item('sf_net_horse', 'net-mending horse', netHorse),

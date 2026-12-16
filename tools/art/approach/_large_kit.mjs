@@ -9,6 +9,10 @@ export { Img, Shape, render, outline, idx, hash, block, E, Z, cylTone, lerp };
 export const ST = E.stone, DP = E.deep, LS = E.lampstone, I = E.iron, WD = E.wood, BK = E.bark, CP = E.carpet, BL = E.blood, LF = E.leaf, GR = E.grass,
   FL = E.flame, BZ = E.bronze, CL = E.cloud, IC = E.ice, MN = E.moon, EA = E.earth, HL = E.hall, HM = Z.gambeson, RB = Z.ragB, FB = Z.fleshB, BN = Z.bone, DT = Z.dirt;
 export const OL = DP[0];
+// basalt: black with blue-violet facets, the moon on its arrises (5..7 are ENV.stone 4..6); the cyclopean work's warm grey (bark darks rising
+// into a dry grey) so the two read apart. The same ramps as the floor scenery's, so the area speaks with one voice.
+export const BAS = [DP[0], DP[1], DP[2], DP[3], DP[4], ST[4], ST[5], ST[6]];
+export const CYC = [BK[0], BK[1], BK[2], BK[3], BK[4], HM[1], HM[2]];
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export const P = (img, x, y, R, t) => img.px(x, y, idx(R, t));
@@ -32,36 +36,35 @@ export function shade(img, x, y, w, h, d = -1, keep) { for (let j = 0; j < h; j+
 // ball-and-socket joints of columnar basalt): a dark line, the drum below it lit on top. Chips bite the arrises. o.top: 'flat' (the hex
 // end lit), 'broken' (a fracture stepping down to the left), or none.
 export function prism(img, x, y, w, h, o = {}) {
-  const seed = o.seed ?? 1, b = o.b ?? 2, fl = Math.max(2, Math.round(w * 0.24)), fr = Math.max(2, Math.round(w * 0.22)), fc = w - fl - fr;
-  const joints = o.joints ?? (() => { const js = []; let yy = (o.j0 ?? 9 + Math.floor(H(seed, 1, 3) * 16)); while (yy < h - 7) { js.push(yy); yy += (o.jmin ?? 13) + Math.floor(H(yy, seed, 5) * (o.jvar ?? 20)); } return js; })();
-  const cup = (i) => Math.round(Math.sin(((i + 0.5) / w) * Math.PI) * (o.cupH ?? 1));
-  let topCut = () => 0; if (o.top === 'broken') { const a = 2 + Math.floor(H(seed, 9) * 4); topCut = (i) => Math.max(0, Math.round((w - 1 - i) * a / w) - (i > w * 0.6 ? 0 : 0)); }
-  for (let i = 0; i < w; i++) { const face = i < fl ? 0 : i < fl + fc ? 1 : 2, t0 = topCut(i);
-    for (let j = t0; j < h; j++) { const X = x + i, Y = y + j; let k = 0; for (const jy of joints) if (j > jy + cup(i)) k++;
-      const sv = H(k, seed, 7), segT = sv < 0.3 ? -1 : sv > 0.78 ? 1 : 0, onJoint = joints.some((jy) => j === jy + cup(i)), below = joints.some((jy) => j === jy + cup(i) + 1);
-      let c;
-      if (onJoint) c = face === 2 ? DP[1] : DP[0];
-      else if (face === 0) c = idx(DP, b + 1 + (segT > 0 ? 1 : 0) - (i === 0 ? 1 : 0) + (below ? 1 : 0));
-      else if (face === 1) { let t = b + segT + (below || j === t0 ? 1 : 0); if (i === fl && !below) t -= 1; c = idx(ST, t); }
-      else { let t = b + 2 + (below || j === t0 ? 1 : 0) + (segT < 0 ? -1 : 0); if (i === w - 1 && H(k, j >> 2, seed + 3) > 0.45) t += 1; c = idx(ST, cl(t, 0, o.max ?? 6)); }
-      img.px(X, Y, c); } }
-  if (o.top === 'flat') { for (let i = fl; i < w; i++) img.px(x + i, y, ST[cl(b + 3 + (i >= fl + fc ? 1 : 0), 0, 6)]); for (let i = 0; i < fl; i++) img.px(x + i, y, DP[cl(b + 3, 0, 5)]); }
-  // chips: small bites out of an arris, the bitten face a step darker with a lit lip under it
-  const nChip = o.chips ?? Math.round(h / 34);
-  for (let c = 0; c < nChip; c++) { const cy = y + 6 + Math.floor(H(c, seed, 11) * (h - 12)), right = H(c, seed, 13) > 0.45, cw = 2 + Math.floor(H(c, seed, 15) * 2), ch = 3 + Math.floor(H(c, seed, 17) * 3);
-    for (let j = 0; j < ch; j++) for (let i = 0; i < cw - (j === 0 || j === ch - 1 ? 1 : 0); i++) { const X = right ? x + w - 1 - i : x + i; if (j === ch - 1) img.px(X, cy + j, right ? ST[5] : DP[3]); else img.px(X, cy + j, right ? ST[2] : DP[1]); } }
+  const seed = o.seed ?? 1, R = o.R ?? BAS, b = o.b ?? 3, fl = Math.max(2, Math.round(w * 0.25)), fr = Math.max(2, Math.round(w * 0.24)), fc = w - fl - fr;
+  const joints = o.joints ?? (() => { const js = []; let yy = (o.j0 ?? 9 + Math.floor(H(seed, 1, 3) * 16)); while (yy < h - 7) { js.push(yy); yy += (o.jmin ?? 14) + Math.floor(H(yy, seed, 5) * (o.jvar ?? 22)); } return js; })();
+  const face = (i) => (i < fl ? 0 : i < fl + fc ? 1 : 2), jrow = (jy, i) => jy + (face(i) === 1 ? 1 : 0);   // the joint dips a row on the face: a cupped joint seen across three faces
+  let topCut = () => 0; if (o.top === 'broken') { const a = 2 + Math.floor(H(seed, 9) * 4), lo = H(seed, 4) > 0.5; topCut = (i) => Math.max(0, Math.round((lo ? w - 1 - i : i) * a / w)); }
+  for (let i = 0; i < w; i++) { const f = face(i), t0 = topCut(i);
+    for (let j = t0; j < h; j++) { let k = 0; for (const jy of joints) if (j > jrow(jy, i)) k++;
+      const sv = H(k, seed, 7), segT = sv < 0.25 ? -1 : sv > 0.8 ? 1 : 0, onJ = joints.some((jy) => j === jrow(jy, i)), lip = joints.some((jy) => j === jrow(jy, i) + 1);
+      let t = b + (f === 0 ? -1 : f === 2 ? 1 : 0) + (f === 1 ? segT : 0);
+      if (f === 2 && i === fl + fc) t += 1;                                             // the east arris catches the moon
+      if (f === 2 && i === w - 1 && H(k, j >> 2, seed + 3) > 0.55) t += 1;
+      if (onJ) t = f === 2 ? 2 : 1; else if (lip || j === t0) t += f === 0 ? 1 : 2;
+      if (j >= h - 2 && o.foot !== false) t -= 1;
+      img.px(x + i, y + j, idx(R, cl(t, 0, o.max ?? 7))); } }
+  // vesicles and frost pits: small dark clusters on the faces; chips bite the arrises (the bitten face darker, a lit lip under it)
+  for (let k = 0; k < Math.round(w * h / 110); k++) { const cx = x + 1 + Math.floor(H(k, 1, seed) * (w - 3)), cy = y + 3 + Math.floor(H(k, 2, seed) * (h - 6)); if (!img.a(cx, cy - 2)) continue; shift(img, cx, cy, -1); shift(img, cx + 1, cy, -1); if (H(k, 3, seed) > 0.5) shift(img, cx + 1, cy + 1, -1); }
+  for (let c = 0; c < (o.chips ?? Math.round(h / 36)); c++) { const cy = y + 6 + Math.floor(H(c, seed, 11) * (h - 12)), right = H(c, seed, 13) > 0.45, cw = 2 + Math.floor(H(c, seed, 15) * 2), ch = 3 + Math.floor(H(c, seed, 17) * 3);
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw - (j === 0 || j === ch - 1 ? 1 : 0); i++) { const X = right ? x + w - 1 - i : x + i; img.px(X, cy + j, j === ch - 1 ? (right ? R[6] : R[3]) : (right ? R[3] : R[1])); } }
   return joints; }
 // a run of prisms side by side (a basalt face or a plinth of stubs): widths from o.widths or 10..18, heights h(i) each
 export function prismRun(img, x, yb, w, hOf, o = {}) { let xx = x, k = 0; const out = [];
   while (xx < x + w) { const pw = Math.min(x + w - xx, o.widths ? o.widths[k % o.widths.length] : 10 + Math.floor(H(k, o.seed ?? 3, 2) * 8)); if (pw < 5) break; const ph = hOf(k, pw);
-    prism(img, xx, yb - ph, pw, ph, { seed: (o.seed ?? 3) * 31 + k, b: o.b ?? 2, top: o.top ?? 'flat', chips: o.chips }); out.push([xx, pw, ph]); xx += pw; k++; }
+    prism(img, xx, yb - ph, pw, ph, { seed: (o.seed ?? 3) * 31 + k, b: o.b ?? 3, top: o.top ?? 'flat', chips: o.chips }); out.push([xx, pw, ph]); xx += pw; k++; }
   return out; }
 
 // ---------------------------------------------------------------- cyclopean masonry
 // Huge unmortared blocks of five to seven sides fitted tight: Voronoi cells of jittered sites cs apart (a little wider than tall). Each block
 // is lit on its upper and right edges (a two-pixel chamfer on top), dark on its lower and left, with a slight bulge to the upper right and
 // pocks in 2 px groups; joints are one tight dark pixel. o.inside(x, y) masks the outline (a battered pier, a coping end).
-export const CY = [LS[0], LS[1], LS[2], FB[1], ST[4], ST[5], ST[6]];   // the warm-grey block ramp: lampstone darks, a violet-grey face, a cold moonlit arris
+export const CY = CYC;
 export function cyclo(img, x, y, w, h, o = {}) {
   const cs = o.cs ?? 24, sy = o.sy ?? 0.72, seed = o.seed ?? 1, R = o.R ?? CY, b = o.b ?? 2, inside = o.inside ?? (() => true);
   const site = (gx, gy) => [(gx + 0.18 + 0.64 * H(gx, gy, seed)) * cs, (gy + 0.18 + 0.64 * H(gx, gy, seed + 1)) * cs * sy];

@@ -84,8 +84,9 @@ function hullCeil() {
 function netLoft() {
   const im = mkI(S, TAR, 1);
   // sarking boards: long boards in courses of 8, butts staggered, a hair of light on each board's top edge
-  for (let y = 0; y < 96; y++) for (let x = 0; x < S; x++) { const c = y >> 3, by = y & 7, bx = (x + c * 29) % 48; let t = 1.1 + (h3(c, Math.floor((x + c * 29) / 48), 3) < 0.4 ? 0.3 : 0);
-    if (by === 0) t = 0.2; else if (by === 1) t += 0.6; if (bx === 0) t = 0.3; T(im, x, y, TAR, t); }
+  for (let y = 0; y < 96; y++) for (let x = 0; x < S; x++) { const c = Math.floor(y / 12), by = y % 12, bx = (x + c * 53) % 128; let t = 1.1 + (h3(c, 0, 3) < 0.4 ? 0.25 : 0);
+    if (by === 0) t = 0.2; else if (by === 1) t += 0.5; if (bx === 0) t = 0.3; else if (bx === 1) t += 0.6; T(im, x, y, TAR, t); }
+  for (let c = 0; c < 8; c++) grainH(im, 0, c * 12 + 2, S, 9, TAR, 1.1, 90 + c, { n: 4 });
   // purlins side-on (rows 22..31 and 60..69), an oar and a sweep laid up along them, a rope coil on a peg
   for (const py of [22, 60]) { for (let x = 0; x < S; x++) for (let j = 0; j < 10; j++) T(im, x, py + j, WD, j === 0 ? 2.4 : j === 9 ? 0.3 : j === 8 ? 0.9 : 1.6); grainH(im, 0, py + 1, S, 7, WD, 1.6, py, { n: 6 });
     for (let x = 0; x < S; x++) lift(im, x, py + 10, -0.7); }
@@ -96,10 +97,10 @@ function netLoft() {
   for (let j = 0; j < 3; j++) for (let i = 0; i < 48; i++) T(im, 52 + i, 19 + j, WD, j === 0 ? 2.8 : j === 1 ? 2 : 1);
   // the coil: a peg in the lower purlin, the coil hanging under it in turns
   const kx = 18; glyph(im, kx + 4, 66, 'ab|cd', { a: WD[3], b: WD[4], c: WD[1], d: WD[2] });
-  for (let t = 0; t < 4; t++) { const rx = 7 - t, ry = 9 - t; for (let a = 0; a < 64; a++) { const th = (a / 64) * Math.PI * 2, x = Math.round(kx + 5 + Math.cos(th) * rx), yy = Math.round(78 + Math.sin(th) * ry); if (yy < 70) continue;
-      T(im, x, yy, RG, Math.sin(th) < -0.2 ? 2.8 : Math.cos(th) > 0.4 ? 2.4 : 1.4); } }
-  for (let j = 68; j < 72; j++) { T(im, kx + 5, j, RG, 2.2); T(im, kx + 6, j, RG, 1.2); }
-  for (let j = 88; j < 92; j++) { T(im, kx + 6, j, RG, 1.8); T(im, kx + 7, j + 2, RG, 1.2); }
+  for (let yy = 70; yy < 92; yy++) { const v = (yy - 70) / 21, hw = Math.round(1 + 5 * Math.sin(Math.PI * Math.min(1, v * 0.62 + 0.08)));
+    for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 4; k++) { const x = kx + 5 + side * (hw - k) + (side < 0 ? 0 : 0); T(im, x, yy, RG, (k === 0 ? (side > 0 ? 2.6 : 1) : k === 1 ? 2.2 : k === 2 ? 1.6 : 1.2) - ((yy + k * 2) % 3 === 0 ? 0.5 : 0)); } }
+  for (let i = 0; i < 11; i++) for (let j = 88; j < 92; j++) T(im, kx + i, j, RG, j === 88 ? 2.4 : j === 91 ? 0.8 : 1.8 - ((i + j) % 3 === 0 ? 0.5 : 0));
+  for (let j = 70; j < 75; j++) for (let i = 3; i < 8; i++) T(im, kx + i, j, RG, (j - 70) % 2 ? 1.2 : 2.6);
   // the rafter ends (rows 96..108), end-on, every 32
   for (let x = 0; x < S; x++) for (let y = 96; y < S; y++) T(im, x, y, TAR, y === 96 ? 0.2 : 0.7);
   const RX = [10, 42, 74, 106];
@@ -110,7 +111,7 @@ function netLoft() {
     for (let x = 0; x < S; x++) { const lo = low(x), fold = Math.cos((2 * Math.PI * x) / 16 + ph);
       for (let yy = y0 - 2; yy < lo; yy++) { const v = yy - (y0 - 2), u = x + 1.5 * Math.sin((2 * Math.PI * x) / 16 + ph);
         const a = ((u + v * 0.85) % mesh + mesh) % mesh, c = ((u - v * 0.85) % mesh + mesh) % mesh;
-        if (a < 1 && c < 1) T(im, x, yy, R, b + 0.7); else if (a < 1 || c < 1) T(im, x, yy, R, b + (fold > 0.4 ? 0.4 : fold < -0.4 ? -0.6 : 0)); }
+        if (a < 1 && c < 1) T(im, x, yy, R, b + 0.5); else if (a < 1 || c < 1) T(im, x, yy, R, b + (fold > 0.4 ? 0.2 : fold < -0.4 ? -0.7 : -0.2)); }
       T(im, x, lo, R, b + 0.9); T(im, x, lo + 1, R, b - 0.5); }
     if (floats) for (let x = 2; x < S; x += 7) { const lo = low(x + 2); if (lo - y0 < 4) continue; glyph(im, x, lo - 1, '.ab.|cddb|.ee.', { a: WD[3], b: WD[4], c: WD[1], d: WD[3], e: WD[1] }); }
   };
@@ -125,15 +126,18 @@ function netLoft() {
 // rod and two queen rods with nuts and plates), the heavy oak tie-beam along the bottom, iron stirrups round it where the rods come down
 function truss() {
   const im = mkI(S, TAR, 0.8);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const by = y % 16, bx = (x + (y >> 4) * 37) % 64; T(im, x, y, TAR, by === 0 ? 0.2 : by === 1 ? 1.4 : bx === 0 ? 0.3 : 1 + (h3(y >> 4, Math.floor((x + (y >> 4) * 37) / 64), 5) < 0.3 ? 0.2 : 0)); }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = y >> 4, by = y % 16, bx = (x + c * 53) % 128; T(im, x, y, TAR, by === 0 ? 0.2 : by === 1 ? 1.4 : bx === 0 ? 0.3 : bx === 1 ? 1.5 : 0.9 + (h3(c, 0, 5) < 0.4 ? 0.25 : 0)); }
+  for (let c = 0; c < 8; c++) grainH(im, 0, c * 16 + 2, S, 13, TAR, 0.9, 20 + c, { n: 4 });
   const beam = (x0, y0, x1, y1, th, b) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let s = 0; s <= n; s++) { const x = Math.round(x0 + ((x1 - x0) * s) / n), y = Math.round(y0 + ((y1 - y0) * s) / n);
       for (let i = 0; i < th; i++) T(im, x + i, y, WD, b + (i === 0 ? -0.9 : i === th - 1 ? 0.9 : i === 1 ? -0.3 : 0)); lift(im, x - 1, y, -0.8); } };
+  const plank = (x, y, b, sd) => { for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) T(im, x + i, y + j, WD, j === 0 ? b + 1 : j === 8 ? b - 1.4 : i === 8 ? b + 0.6 : i === 0 ? b - 0.8 : b);
+    const cx = 3 + Math.floor(h3(sd, 1, 2) * 3); for (let j = 2; j < 6; j++) T(im, x + cx + (j > 3 ? 1 : 0), y + j, WD, b - 1.2); };
   // principal rafters from the heels (rows 114) to the apex (row 2); struts from the king rod's foot to the rafters' middles
   beam(-1, 114, 57, 2, 10, 2.1); beam(62, 2, 120, 114, 10, 2.1);
   beam(57, 110, 31, 58, 8, 1.8); beam(63, 110, 89, 58, 8, 1.8);
   // purlins end-on along the rafters' backs
-  for (let k = 0; k < 4; k++) { const v = 0.15 + k * 0.22, yl = Math.round(114 - v * 112), xl = Math.round(-1 + v * 58) - 10, xr = Math.round(120 - v * 58) + 10;
-    endGrain(im, xl, yl - 10, 10, 10, WD, 1.5, k); endGrain(im, xr, yl - 10, 10, 10, WD, 1.5, k + 9); }
+  for (let k = 0; k < 4; k++) { const v = 0.12 + k * 0.23, yl = Math.round(114 - v * 112), xl = Math.round(-1 + v * 58), xr = Math.round(62 + (1 - v) * 58) + 10;
+    plank(xl - 8, yl - 6, 1.5, k); plank(xr - 1, yl - 6, 1.5, k + 9); }
   // the apex: a joggled head where the rafters meet the king rod
   for (let j = 0; j < 9; j++) for (let i = 0; i < 12; i++) T(im, 58 + i, 1 + j, WD, j === 0 ? 2.8 : i === 11 ? 2.6 : i === 0 ? 1.2 : j === 8 ? 0.6 : 2);
   // iron: king rod and queen rods, darkened, a nut and a plate where each meets timber, rust weeping from the nuts

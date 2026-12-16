@@ -21,7 +21,7 @@
 //  c  sf_sunk_cart       mud-sunk cart                 72 x 44  a two-wheeled hand cart sunk to its hubs in silt, shafts in the air, a tide line on it
 //  c  sf_oar_rack        oars and sculls in a rack     40 x 110 a tarred rack of oars (110) and sculls stood blades down, leathers and rope polish
 //  d  sf_rudder          barge rudder and tiller       60 x 74  a barge's rudder leant up: oak blade tarred below, iron straps and pintles, its tiller shipped, copper heel
-//  d  sf_cork_floats     heaped net floats             42 x 16  dull cork floats heaped on a length of head-rope, a few corks still threaded
+//  d  sf_cork_floats     a seine heaped with its floats 48 x 18 a tanned net heaped in two lumps, its cork line across it, lead sinkers, keg float
 //  d  sf_guard_lantern   guard's lantern post          26 x 98  a tarred post with a caged ship's lantern on a bracket (flame at ~84), forest-green rag
 //  d  sf_cask_buoy       cask buoy on chocks           36 x 34  a hooped barrel buoy hauled out for scraping: banded, weeded and barnacled below its line
 //  d  sf_net_horse       net-mending horse             56 x 42  an A-trestle with a net hung over its bar, corks on the head-rope, a netting needle
