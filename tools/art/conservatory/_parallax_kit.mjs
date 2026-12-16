@@ -56,7 +56,7 @@ export function towersSil(S, cx, yb, s = 1, v = 3) { const R = (x0, y0, x1, y1) 
 
 // ---- what shows through the glass: the castle's night, other glasshouses in it (ranges with ridge-and-furrow roofs, a dome, a chimney), dark and low;
 // o.towers / o.moon only in the far strip. Painted in plain night tones: glazing() tints it.
-export function farView(T, y0, y1, o = {}) { const H = T.h; night(T, 0, y0, W, y1, { top: o.top ?? 1.6, bot: o.bot ?? 4.6, hard: o.hard ?? true });
+export function farView(T, y0, y1, o = {}) { const H = T.h; night(T, 0, y0, W, y1, { top: o.top ?? 1.6, bot: o.bot ?? 4.6, hard: o.hard ?? true, band: o.band ?? 0.35 });
   if (o.stars) stars(T, y0 + 2, y0 + (y1 - y0) * 0.5, o.stars, o.seed ?? 3);
   if (o.moon) moon(T, o.moon[0], o.moon[1], o.moon[2] ?? 9);
   const S = new Sil(H); if (o.towers) towersSil(S, o.towers[0], y1 - (o.towers[2] ?? 30), o.towers[1] ?? 0.5, 3);

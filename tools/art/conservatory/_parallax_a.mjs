@@ -153,7 +153,9 @@ function stoveHouse(T, H) { const yb = H, rb = 54, wy = rb + 6;
 
 // ---- the range from the court ------------------------------------------------------------------------------------------------------------------------------------
 function glassRange(T, H) { const yb = H, path = yb - 16, eave = 120, rise = 22;
-  K.night(T, 0, 0, W, eave, { top: 0.8, bot: 3.2 }); P.stars(T, 2, 70, 26, 71);
+  K.night(T, 0, 0, W, eave, { top: 0.8, bot: 3.4, band: 0.3 }); P.stars(T, 2, 70, 26, 71);
+  // beyond the range, dark: the palm house's dome over its aisles (its own design), the campanile stack of the stoke-hole, its smoke going left
+  { const S = new P.Sil(H); let m; P.fromPaint(S, (C) => { K.palmHouse(C, 320, eave + 8, { aw: 58, ah: 30, cw: 76, ch: 62, R: 40, rr: 18, seed: 61 }); m = K.chimney(C, 120, eave + 8, 18, 104, { seed: 62 }); }, 3); S.paint(T); if (m) K.smoke(T, m[0], m[1], 64, { seed: 63, b: 1, r1: 11 }); }
   // the roof: a sawtooth of glazed gables (ridge-and-furrow), every 64; glazed with bars every 8, the ridge bar, a finial (now and then a bell), the valley gutters
   const inG = (x, y) => { const u = pmod(x, 64), d = Math.abs(u - 32); return y < eave && y >= eave - rise + d * rise / 32; };
   const xs = []; for (let x = 0; x < W; x += 8) if (pmod(x, 64) !== 0) xs.push(x);

@@ -144,7 +144,7 @@ export function briarMass(T, x0, x1, y, o = {}) { const n = o.n ?? Math.max(3, M
 // ---- glass -------------------------------------------------------------------------------------------------------------------------------------------------------
 // the night outside: the sky ramp low, banded (dithered only between bands), lighter toward the horizon y1
 export function night(T, x0, y0, x1, y1, o = {}) { const t0 = o.top ?? 1, t1 = o.bot ?? 3.2, yh = o.yh ?? y1;
-  for (let y = y0; y < y1; y++) { const q = cl((y - y0) / Math.max(1, yh - y0), 0, 1), v = t0 + (t1 - t0) * q, k = Math.floor(v), fr = v - k; for (let x = x0; x < x1; x++) T.px(x, y, at(SK, o.hard ? Math.round(v) : k + (fr > bayer(x, y) ? 1 : 0))); } }
+  for (let y = y0; y < y1; y++) { const q = cl((y - y0) / Math.max(1, yh - y0), 0, 1), v = t0 + (t1 - t0) * q, k = Math.floor(v), fr = v - k; for (let x = x0; x < x1; x++) T.px(x, y, at(SK, o.hard ? Math.round(v) : o.band ? k + (fr > 1 - o.band && (fr - 1 + o.band) / o.band > bayer(x, y) ? 1 : 0) : k + (fr > bayer(x, y) ? 1 : 0))); } }
 // tint what is painted in [x0, x1) x [y0, y1) where inside(x, y): its value on the green glass ramp, + fog(x, y) (float: condensation, dithered only at
 // a fractional edge), + a sheen on the upper right of the pane field. Raw pixels (holes) are left where hole(x, y).
 export function tint(T, x0, y0, x1, y1, o = {}) { const ins = o.inside ?? (() => true), fog = o.fog ?? (() => 0), hole = o.hole ?? (() => false), lift = o.lift ?? 0;
@@ -427,14 +427,14 @@ export function chimney(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w 
   return [cx - 1, fy - 22]; }
 // PULHAMITE: artificial rock of cement over rubble, modelled as FALSE STRATA: pillowy boulders stretched along their beds (a jittered cell field, each cell
 // lit on its upper-right rim and dark under its lower-left, dark crevices between), long wavy bedding fissures, moss on the ledges; inside a mask
-export function rockwork(T, inside, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 6, cw = o.cw ?? 26, ch = o.ch ?? 11, P = [], sy = o.sy ?? 2.3, L = [0.6, -0.8];
-  for (let r = Math.floor(y0 / ch) - 1; r <= Math.ceil(y1 / ch) + 1; r++) for (let c = Math.floor(x0 / cw) - 1; c <= Math.ceil(x1 / cw) + 1; c++) P.push([(c + 0.5 + (r % 2) * 0.5 + (hash(c, r, sd) - 0.5) * 0.7) * cw, (r + 0.5 + (hash(c, r, sd + 1) - 0.5) * 0.5) * ch, hash(c, r, sd + 2)]);
-  const bedY = (x, k) => k * (o.bed ?? 34) + 6 * Math.sin(x / 23 + k * 1.7) + 3 * Math.sin(x / 7.3 + k);
+export function rockwork(T, inside, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 6, cw = o.cw ?? 26, ch = o.ch ?? 11, P = [], sy = o.sy ?? 2.3, L = [0.6, -0.8], hc = o.wrap ? (c) => pmod(c, Math.round(PW / cw)) : (c) => c, TW = 2 * Math.PI / PW;
+  for (let r = Math.floor(y0 / ch) - 1; r <= Math.ceil(y1 / ch) + 1; r++) for (let c = Math.floor(x0 / cw) - 1; c <= Math.ceil(x1 / cw) + 1; c++) P.push([(c + 0.5 + (pmod(r, 2)) * 0.5 + (hash(hc(c), r, sd) - 0.5) * 0.7) * cw, (r + 0.5 + (hash(hc(c), r, sd + 1) - 0.5) * 0.5) * ch, hash(hc(c), r, sd + 2)]);
+  const bedY = o.wrap ? (x, k) => k * (o.bed ?? 34) + 6 * Math.sin(x * TW * 22 + k * 1.7) + 3 * Math.sin(x * TW * 70 + k) : (x, k) => k * (o.bed ?? 34) + 6 * Math.sin(x / 23 + k * 1.7) + 3 * Math.sin(x / 7.3 + k);
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; let d1 = 1e9, d2 = 1e9, s1 = null;
     for (const p of P) { if (Math.abs(p[0] - x) > cw * 1.6 || Math.abs(p[1] - y) > ch * 1.8) continue; const d = Math.hypot(x + 0.5 - p[0], (y + 0.5 - p[1]) * sy); if (d < d1) { d2 = d1; d1 = d; s1 = p; } else if (d < d2) d2 = d; }
     const e = d2 - d1, dx = x + 0.5 - s1[0], dy = (y + 0.5 - s1[1]) * sy, m = Math.hypot(dx, dy) || 1, sh = (dx * L[0] + dy * L[1]) / m;
     let k = 2 + (s1[2] > 0.75 ? -1 : 0); if (e < 6) k += sh > 0.35 ? 1 : sh < -0.3 ? -1 : 0; if (e < 3 && sh > 0.65) k += 1; if (e < 1.6) k = sh > 0.2 ? 1 : 0;
-    const bk = Math.floor((y + 3 * Math.sin(x / 11)) / (o.bed ?? 34)), bd = y - bedY(x, bk + 1); if (bd > -1.2 && bd <= 0) k = 0; else if (bd > -2.4 && bd <= -1.2) k = Math.min(k, 1);
+    const bk = Math.floor((y + 3 * Math.sin(o.wrap ? x * TW * 46 : x / 11)) / (o.bed ?? 34)), bd = y - bedY(x, bk + 1); if (bd > -1.2 && bd <= 0) k = 0; else if (bd > -2.4 && bd <= -1.2) k = Math.min(k, 1);
     if (!inside(x, y - 1) && inside(x, y + 1)) k = 3;
     T.px(x, y, at(RK, k)); }
   // moss on the ledges: where rock lies under a crevice or the air, on the lit tops
