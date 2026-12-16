@@ -29,7 +29,7 @@
 //  os_ceil_bone_coffers 64 coffers framed in long bones, a rosette of finger bones round a vertebra in each, dark between
 // Part A: the first five walls.
 import { mkI, P, rect, idx, hash, lift, shade, blot, tufa, pores, pickBand, pickWall, boneEnd, skull, longBone, marks, crack, tagAt,
-  TF, LM, RU, FS, DP, OC, CP, HL, EA, BW, BC, GF } from './_surfaces_kit.mjs';
+  TF, LM, RU, FS, DP, OC, CP, CPP, HL, EA, BW, BC, BB, GF } from './_surfaces_kit.mjs';
 
 // a rectangular niche cut in the rock (x, y, w, h): the lip over it and its east jamb in shadow, the west jamb lit, the sill lit
 export function cutNiche(im, x, y, w, h, fill) {
@@ -92,13 +92,18 @@ export const ITEMS = [
     const S = 128, im = mkI(S); pickWall(im, 3.0, 31, [14, 12, 16, 13, 15, 12, 16, 14, 16], { y0: 6 });
     const x0 = 22, x1 = 106, cx = 64, r = 42, spring = 52, mensa = 80;
     for (let y = 0; y < mensa; y++) for (let x = x0; x < x1; x++) if (y >= spring || Math.hypot(x + 0.5 - cx, y + 0.5 - spring) < r) lift(im, x, y, -2);
-    const holes = new Set(); for (const [hx, hy, rx, ry, sd] of [[40, 50, 9, 6, 1], [86, 62, 10, 7, 2], [70, 24, 6, 4, 3], [52, 72, 7, 4, 4], [96, 38, 4, 6, 5]]) blot(im, hx, hy, rx, ry, sd, (x, y) => holes.add(x + ',' + y), 0.3);
+    const holes = new Set(); for (const [hx, hy, rx, ry, sd] of [[38, 54, 8, 5, 1], [88, 66, 9, 6, 2], [74, 20, 5, 3, 3], [50, 74, 6, 3, 4], [97, 42, 3, 5, 5], [30, 36, 3, 4, 6]]) blot(im, hx, hy, rx, ry, sd, (x, y) => holes.add(x + ',' + y), 0.1);
     const plaster = (x, y) => { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - spring); return y >= 10 && y < mensa - 2 && x >= x0 + 4 && x < x1 - 4 && (y >= spring || d < r - 4) && !holes.has(x + ',' + y); };
-    for (let y = 10; y < mensa - 2; y++) for (let x = x0 + 4; x < x1 - 4; x++) { if (!plaster(x, y)) { if (holes.has(x + ',' + y)) lift(im, x, y, plaster(x, y - 1) ? 0 : 1); continue; }
+    for (let y = 10; y < mensa - 2; y++) for (let x = x0 + 4; x < x1 - 4; x++) { if (!plaster(x, y)) { if (holes.has(x + ',' + y)) P(im, x, y, idx(TF, plaster(x, y - 1) ? 1.6 : hash(x >> 1, y, 61) < 0.2 ? 2 : 2.6)); continue; }
       const d = Math.hypot(x + 0.5 - cx, y + 0.5 - spring); let c = idx(LM, 0.4 + (hash(x >> 3, y >> 2, 35) < 0.3 ? 0.4 : 0));
       const dd = y >= spring ? Math.min(x - (x0 + 4), x1 - 5 - x, mensa - 3 - y) : r - 4 - d; if (dd >= 0 && dd < 2) c = idx(CP, 2); else if (dd >= 3 && dd < 4) c = idx(OC, 2);
-      P(im, x, y, c); if (!plaster(x, y - 1) && y > 10) lift(im, x, y, 1); }
-    for (let x = cx - 12; x <= cx + 12; x++) { const y = 30 + Math.round(((x - cx) / 12) ** 2 * -4 + 4); if (hash(x, 1, 36) < 0.85) { P(im, x, y, idx(GF, 2)); if (x % 3 === 0) P(im, x, y + 1, idx(GF, 1)); } }
+      P(im, x, y, c); if (!plaster(x, y - 1) && y > 10 && dd > 1) lift(im, x, y, 1); }
+    // the lunette's picture, faded: a two-handled cup (kantharos) in ochre, a vine climbing out of it either way in a dull green
+    const paint = (x, y, c) => { if (plaster(x, y)) P(im, x, y, c); }, ky = 60;
+    for (let j = 0; j < 11; j++) { const hw = j < 2 ? 5 : j < 6 ? 4 - (j - 2) * 0.6 : j < 8 ? 1 : 3; for (let i = -Math.round(hw); i <= Math.round(hw); i++) paint(cx + i, ky + j, idx(OC, i > 0 && j < 6 ? 2 : 1.4)); }
+    for (const sx of [-1, 1]) { paint(cx + sx * 6, ky + 1, idx(OC, 1.4)); paint(cx + sx * 6, ky + 2, idx(OC, 1.4)); paint(cx + sx * 5, ky + 3, idx(OC, 1.4));
+      let px = cx + sx * 3, py = ky - 1; for (let k = 0; k < 30; k++) { px += sx; py = ky - 2 - Math.round(Math.sin(k * 0.35) * 5 + k * 0.5); paint(px, py, idx(GF, 1.6));
+        if (k % 6 === 3) { paint(px, py - 1, idx(GF, 2)); paint(px + sx, py - 1, idx(GF, 2)); paint(px + sx, py - 2, idx(GF, 2.4)); } if (k % 9 === 7) { paint(px, py + 1, idx(CPP, 2)); paint(px + 1, py + 1, idx(CPP, 2)); paint(px, py + 2, idx(CPP, 1.4)); } } }
     for (let a = 0; a <= 180; a++) { const t = (a * Math.PI) / 180, x = Math.round(cx - Math.cos(t) * (r - 0.5)), y = Math.round(spring - Math.sin(t) * (r - 0.5)); lift(im, x, y, -1); lift(im, x, y + 1, -1); lift(im, x, y - 1, 1); }
     for (let y = spring; y < mensa; y++) { lift(im, x0, y, 2); lift(im, x0 + 1, y, 1); lift(im, x1 - 1, y, -1); lift(im, x1 - 2, y, -1); }
     for (let x = x0 - 2; x < x1 + 2; x++) { P(im, x, mensa, idx(TF, 5)); P(im, x, mensa + 1, idx(TF, 4)); P(im, x, mensa + 2, idx(TF, 2)); }
@@ -123,8 +128,8 @@ export const ITEMS = [
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (hash(x >> 2, y >> 1, 41) < 0.35) P(im, x, y, idx(EA, 2));
     for (let c = 0; c < 8; c++) { const y = c * 8; for (let x = 0; x < S; x++) P(im, x, y + 7, idx(HL, 0));
       let x = Math.floor(hash(c, 1, 42) * 5); const xe = x + S;
-      while (x < xe - 4) { const q = hash(x, c, 43), kind = q < 0.45 ? 'condyle' : q < 0.65 ? 'head' : q < 0.8 ? 'ball' : 'shaft', w = kind === 'condyle' ? 7 + (q < 0.12 ? 1 : 0) : kind === 'head' ? 7 : kind === 'ball' ? 5 + (q > 0.7 ? 1 : 0) : 5;
-        const ww = Math.min(w, xe - x - 1), h = kind === 'shaft' ? 5 : 6, R = hash(x, c, 44) < 0.15 ? BC : BW, back = hash(x, c, 45) < 0.12, gone = hash(x, c, 46) < 0.04;
+      while (x < xe - 4) { const q = hash(x, c, 43), kind = q < 0.4 ? 'condyle' : q < 0.6 ? 'head' : q < 0.75 ? 'ball' : 'shaft', w = kind === 'condyle' ? 8 - (q < 0.12 ? 1 : 0) : kind === 'head' ? 7 : kind === 'ball' ? 5 + (q > 0.7 ? 1 : 0) : 5;
+        const ww = Math.min(w, xe - x - 1), h = kind === 'shaft' ? 5 : 6, R = [BW, BW, BW, BW, BW, BB, BB, BC][Math.floor(hash(x, c, 44) * 8)], back = hash(x, c, 45) < 0.12, gone = hash(x, c, 46) < 0.04;
         if (gone) rect(im, x, y + 1, ww, 6, idx(HL, 0));
         else if (ww >= 4) boneEnd(im, x, y + (h === 5 ? 1 : 0) + (hash(x, c, 47) < 0.3 ? 1 : 0), ww, h, kind, R, back ? 1.6 : 2.4, x + c, { crown: !back && hash(x, c, 48) < 0.6 });
         x += ww + 1 + (hash(x, c, 49) < 0.2 ? 1 : 0); } }
@@ -141,7 +146,7 @@ export const ITEMS = [
     for (let c = 0; c < 14; c++) { const y = (BAND + 16 + c * 8) % S; for (let x = 0; x < S; x++) P(im, x, y + 7, idx(HL, 0));
       let x = (c % 2) * 3; const xe = x + S;
       while (x < xe - 4) { const q = hash(x, c, 53), kind = q < 0.45 ? 'condyle' : q < 0.7 ? 'shaft' : 'ball', w = kind === 'condyle' ? 6 : 5, ww = Math.min(w, xe - x - 1);
-        if (ww >= 4) boneEnd(im, x, y + 1, ww, kind === 'condyle' ? 6 : 5, kind, hash(x, c, 54) < 0.3 ? BC : BW, hash(x, c, 55) < 0.15 ? 1.6 : 2.4, x + c, { crown: hash(x, c, 56) < 0.4 });
+        if (ww >= 4) boneEnd(im, x, y + 1, ww, kind === 'condyle' ? 6 : 5, kind, [BW, BW, BW, BB, BC][Math.floor(hash(x, c, 54) * 5)], hash(x, c, 55) < 0.15 ? 1.6 : 2.4, x + c, { crown: hash(x, c, 56) < 0.4 });
         x += ww + 1; } }
     for (const cy of [BAND + 1, BAND + 14]) { for (let x = 0; x < S; x++) for (let j = -1; j < 3; j++) P(im, x, cy + j, idx(HL, 0)); let x = cy > BAND + 5 ? 7 : 0;
       while (x < S + (cy > BAND + 5 ? 7 : 0) - 4) { const len = Math.min(14 + Math.floor(hash(x, cy, 57) * 5), S + (cy > BAND + 5 ? 7 : 0) - x - 1); longBone(im, x, cy, len, 2, hash(x, cy, 58) < 0.7 ? BW : BC, 2.4, { crown: hash(x, cy, 59) < 0.5 }); x += len + 1; } }

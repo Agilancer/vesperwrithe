@@ -105,11 +105,12 @@ ITEMS.push(mk('drp_pergola_beam', 'Oak pergola beam with jasmine on oak knee bra
     if (!legRole(role)) return;
     if (role === 's') { corbel(img, x0 + 8, 10, 14, 3, 4, 1, LS, 3.6); return; }
     // the knee: an oak wall plate down the wall (its foot curled into a scroll) and a brace from it up to the beam's underside
-    const knee = (wx, dir) => { for (let y = 10; y < 27; y++) { P(img, wx, y, WD, dir > 0 ? 1.6 : 3); P(img, wx + dir, y, WD, 2.4); P(img, wx + dir * 2, y, WD, dir > 0 ? 3 : 1.6); }
-      for (let s2 = 0; s2 <= 12; s2++) { const x = wx + dir * (3 + s2 * 0.8), y = Math.round(23 - s2); for (let k = 0; k < 2; k++) P(img, Math.round(x) + dir * k, y, WD, k ? 2 : 3); P(img, Math.round(x), y + 1, WD, 1.2); }
+    // (the brace is kept inside its own tile: a run lays its tiles in many orders, so nothing may reach into the next one)
+    const knee = (wx, dir, sl = 0.75) => { for (let y = 10; y < 27; y++) { P(img, wx, y, WD, dir > 0 ? 1.6 : 3); P(img, wx + dir, y, WD, 2.4); P(img, wx + dir * 2, y, WD, dir > 0 ? 3 : 1.6); }
+      for (let s2 = 0; s2 <= 12; s2++) { const x = wx + dir * (3 + s2 * sl), y = Math.round(23 - s2); for (let k = 0; k < 2; k++) P(img, Math.round(x) + dir * k, y, WD, k ? 2 : 3); P(img, Math.round(x), y + 1, WD, 1.2); }
       gl(img, dir > 0 ? wx - 1 : wx - 2, 27, dir > 0 ? '.abb|a..c|.bc.' : 'bba.|c..a|.cb.', { a: idx(IR, 3), b: idx(IR, 2.4), c: idx(IR, 1.4) });
       bolt(img, dir > 0 ? wx : wx - 1, 13, IR, 2.6); };
-    if (role === 'w') knee(x0 + 1, 1); else if (role === 'e') knee(x0 + 14, -1); else knee(x0 + 3, 1);
+    if (role === 'w') knee(x0 + 1, 1, 0.7); else if (role === 'e') knee(x0 + 14, -1, 0.7); else knee(x0 + 3, 1, 0.55);
   });
 }));
 

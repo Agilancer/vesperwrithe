@@ -11,6 +11,7 @@ export { Img, hash, rng, idx, E, Z };
 export const TF = E.lampstone, TG = Z.fleshC, DT = Z.dirt, BN = Z.bone, CR = E.creamH, FB = Z.fleshB, DP = E.deep, LM = E.limeH, RU = Z.rust,
   FS = E.firestone, BT = Z.boot, MO = E.moon, OC = Z.ragB, CP = E.carpet, CPP = E.carpetPool, HL = E.hall, EA = E.earth, PO = E.pool, WA = E.water,
   WD = E.wood, IR = E.iron, ST = E.stone, MB = E.marble, VG = E.verdigris, GF = Z.flesh, SH = Z.shroud, BZ = E.bronze;
+export const BB = [HL[1], DT[1], DT[2], DT[3], DT[4], CR[2], BN[2]];          // bone stained brown by the earth it lay in
 // bone as the wall shows it: plum hollow, plum-grey shade, aged cream body, ivory crown (composite ramps, every step a master colour)
 export const BW = [HL[1], HL[2], CR[0], CR[1], CR[2], BN[2], BN[3]];        // warm aged bone (most of the walls)
 export const BC = [DP[1], FB[0], BN[0], FB[2], BN[1], BN[2], BN[3]];        // cool grey bone (older, damp)
@@ -97,7 +98,7 @@ export function liftLine(im, y, seed, o = {}) {
 // pick-cut tufa, whole: the rock, soft swells, then bands of pick work between lift ridges (rows: band heights)
 export function pickWall(im, b, seed, rows, o = {}) {
   const S = im.w; tufa(im, 0, 0, S, S, b, seed, { pores: 3, grey: 0.15, ...o });
-  let y = o.y0 ?? 0; rows.forEach((h, k) => { pickBand(im, y, h, hash(k, 3, seed) < 0.62 ? 1 : -1, seed * 7 + k, o); liftLine(im, y, seed + k * 3); y += h; });
+  let y = o.y0 ?? 4; rows.forEach((h, k) => { pickBand(im, y, h, hash(k, 3, seed) < 0.62 ? 1 : -1, seed * 7 + k, o); liftLine(im, y, seed + k * 3); y += h; });
 }
 
 // ---- BONE. One end of a long bone seen end-on in a wall (w x h at x, y), R a bone ramp (BW / BC), b its body step:
@@ -116,7 +117,7 @@ export function boneEnd(im, x, y, w, h, kind, R = BW, b = 3, seed = 1, o = {}) {
     const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1, l = u * 0.6 - v * 0.8, up = !inn(i, j - 1), dn = !inn(i, j + 1), lf = !inn(i - 1, j), rt = !inn(i + 1, j);
     let t = b + (l > 0.5 ? 1 : l < -0.45 ? -1 : 0); if ((up || rt) && l > -0.1) t += 1; if (dn || lf) t -= 1;
     P(im, x + i, y + j, idx(R, Math.min(t, b + 1))); tagSet(im, x + i, y + j, 1); }
-  if (kind === 'condyle') { const c0 = Math.floor((w - 1) / 2), c1 = Math.ceil((w - 1) / 2); for (let j = Math.round(h * 0.6); j < h; j++) { P(im, x + c0, y + j, idx(R, 0)); P(im, x + c1, y + j, idx(R, 0)); } }
+  if (kind === 'condyle') { const c0 = Math.floor((w - 1) / 2), c1 = Math.ceil((w - 1) / 2); for (let j = Math.round(h * 0.5); j < h; j++) { P(im, x + c0, y + j, idx(R, 0)); P(im, x + c1, y + j, idx(R, 0)); } }
   if (kind === 'head') { const nx = Math.round(w * 0.66); P(im, x + nx, y + h - 1, idx(R, 0)); P(im, x + nx, y + h - 2, idx(R, b - 1)); }
   if (kind === 'shaft') { const cx = x + Math.floor((w - 2) / 2), cy = y + Math.floor((h - 2) / 2); rect(im, cx, cy, 2, h > 4 ? 2 : 1, idx(R, 0)); P(im, cx, cy + (h > 4 ? 2 : 1), idx(R, b)); }
   if (o.crown !== false) { const cx = x + Math.round(w * (kind === 'head' ? 0.42 : 0.56)), cy = y + (h > 4 ? 1 : 0); if (inn(cx - x, cy - y) && inn(cx - x + 1, cy - y)) { P(im, cx, cy, idx(R, b + 2)); P(im, cx + 1, cy, idx(R, b + 2)); } }
@@ -163,15 +164,15 @@ export function marks(im, x, y, w, n, c, l, seed = 1, o = {}) {
       if (l !== undefined && hash(k, r, seed + 1) < 0.45) P(im, cx + gw - 1, yy + 3, l);
       cx += gw + 1 + (hash(k, r, seed + 2) < 0.2 ? 2 : 0); } }
 }
-// soot from a lamp: a plume rising from (x, y), widening, tongues licking up, in hard steps of DEEP laid over what is there
-// (dense low, thin high); h tall, w wide at its top
+// soot from a lamp: a stain rising from (x, y), widening like a flame's ghost, tongues licking up; it sinks what is there down its
+// own ramp (2 steps low, 1 higher, its ragged edge untouched), so the rock still shows through; h tall, w wide at its top
 export function soot(im, x, y, h, w, seed = 1, o = {}) {
   const k = o.k ?? 1;
-  for (let j = 0; j < h; j++) { const f = j / h, hw = 1 + (w / 2 - 1) * Math.pow(f, 0.7), wob = Math.sin(j * 0.45 + seed) * f * 1.6;
+  for (let j = 0; j < h; j++) { const f = j / h, hw = 1.5 + (w / 2 - 1.5) * Math.sin(Math.min(1, f * 1.4) * Math.PI / 2) * (f > 0.75 ? 1 - (f - 0.75) * 1.6 : 1), wob = Math.sin(j * 0.4 + seed) * f * 1.2;
     for (let i = -Math.ceil(hw) - 1; i <= Math.ceil(hw) + 1; i++) { const e = Math.abs(i - wob) / hw; if (e > 1) continue;
-      const tongue = hash(Math.floor((i + 8) / 2), Math.floor(j / 3), seed) < 0.3 && f > 0.55, dense = f < 0.35 ? 2 : f < 0.7 ? 1 : tongue ? 0 : 1;
-      if (e > 0.75 && f > 0.4 && dense < 2) continue; const px = x + i, py = y - j, c = G(im, px, py), e2 = MAP.get(c);
-      const base = e2 ? e2[1] : 3; P(im, px, py, idx(DP, Math.max(0, Math.min(3, (base >= 4 ? 2 : base >= 2 ? 1 : 0) + 1 - dense * k + (e > 0.6 ? 1 : 0))))); } }
+      const tongue = hash(Math.floor((i + 9 + seed) / 2), Math.floor(j / 3), seed) < 0.45;
+      const d = f < 0.3 ? (e < 0.7 ? 3 : 2) : f < 0.6 ? (e < 0.55 ? 2 : 1) : (tongue && e < 0.6 ? 1 : 0);
+      if (d) lift(im, x + i, y - j, -d * k); } }
 }
 // a crack: a wandering dark line from (x, y) down (dy 1) or across, its lit lower lip; len steps
 export function crack(im, x, y, len, seed = 1, o = {}) {
@@ -181,3 +182,19 @@ export function crack(im, x, y, len, seed = 1, o = {}) {
 }
 // mean brightness (luma) of rows y0..y1 of a picture: the yardstick (a back wall's mean stays under the floors' lit tops)
 export function luma(im, y0 = 0, y1 = im.h) { let s = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = 0; x < im.w; x++) { const c = im.d[y * im.w + x]; if (!(c >>> 24)) continue; s += 0.299 * (c & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * ((c >> 16) & 255); n++; } return n ? s / n : 0; }
+// a polygon on the torus: f(x, y, edge) for each pixel inside pts (edge: which neighbours are outside: { up, dn, lf, rt })
+export function poly(im, pts, f) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+  const inn = (px, py) => { let c = false; for (let k = 0, l = pts.length - 1; k < pts.length; l = k++) { const [xa, ya] = pts[k], [xb, yb] = pts[l]; if ((ya > py) !== (yb > py) && px < ((xb - xa) * (py - ya)) / (yb - ya) + xa) c = !c; } return c; };
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (!inn(x + 0.5, y + 0.5)) continue;
+    f(x, y, { up: !inn(x + 0.5, y - 0.5), dn: !inn(x + 0.5, y + 1.5), lf: !inn(x - 0.5, y + 0.5), rt: !inn(x + 1.5, y + 0.5) }); }
+}
+// a character grid stamped on the torus: pal maps a character to a colour ('.' and missing keys leave the pixel)
+export function glyph(im, x, y, rows, pal) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = pal[r[i]]; if (c !== undefined) P(im, x + i, y + j, c); } }); }
+// a clay oil lamp (side-on, 8 x 4): the body, its nozzle to the east with a black wick hole, a loop handle west; unlit (no flame)
+export function clayLamp(im, x, y, b = 2.2, o = {}) {
+  const R = o.R || BT;
+  glyph(im, x, y, ['..abba..', '.hbbbbcd', 'hbbbbbbe', '.ffff...'], { a: idx(R, b + 1), b: idx(R, b), c: idx(R, b + 1), d: DP[0], e: idx(R, b - 1), h: idx(R, b - 1), f: idx(R, b - 1.4) });
+}
+// the picture rolled on its torus by (dx, dy): a texture's cut falls where it is quietest
+export function roll(im, dx, dy = 0) { const S = im.w, out = new Img(S, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < S; x++) out.d[y * S + x] = im.d[wrap(y - dy, im.h) * S + wrap(x - dx, S)]; return out; }

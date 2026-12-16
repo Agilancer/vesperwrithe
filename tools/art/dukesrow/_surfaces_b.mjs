@@ -54,12 +54,13 @@ function treillage() {
   const lath = (x, y, lit) => T(im, x, y, VG, lit ? 2 : 1), dk = (x, y) => T(im, x, y, VG, 0);
   // the ground behind: shadow, the stucco of the garden wall dimly seen through the lattice
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T(im, x, y, (x + y * 3) % 23 < 2 ? HL : DP, (x + y * 3) % 23 < 2 ? 1 : 1);
-  // the square lattice behind everything (laths every 6, the horizontal laths over the upright ones)
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (x % 6 === 0) { T(im, x, y, VG, 1); T(im, x + 1, y, VG, 0); } }
-  for (let y = 0; y < S; y += 6) for (let x = 0; x < S; x++) { T(im, x, y, VG, 2); T(im, x, y + 1, VG, 0); }
-  // the narrow bay (x 100..115): diamond lattice in front, on a dark field
+  // the diamond lattice behind everything: laths on the two diagonals every 8 (diamonds 8 px), the laths rising to the east lit
+  // along their length and laid over the others, each throwing a pixel of shadow under it
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const a = (x + y) % 8, b = (x - y + 128) % 8;
+    if (a === 0) T(im, x, y, VG, 2); else if (b === 0) T(im, x, y, VG, 1); else if (a === 1) T(im, x, y, DP, 0); }
+  // the narrow bay (x 100..115): an upright lattice in front (laths every 4), on a dark field
   const nb0 = 100, nb1 = 116;
-  for (let y = 0; y < S; y++) for (let x = nb0; x < nb1; x++) { const a = (x + y) % 8, b = (x - y + 128) % 8; T(im, x, y, DP, 0); if (a === 0) T(im, x, y, VG, 2); else if (b === 0) T(im, x, y, VG, 1); else if (a === 1 || b === 1) T(im, x, y, DP, 1); }
+  for (let y = 0; y < S; y++) for (let x = nb0; x < nb1; x++) { const u = (x - nb0) % 4; T(im, x, y, u === 1 ? VG : DP, u === 1 ? 2 : u === 2 ? 0 : 1); if (u === 0) T(im, x, y, VG, 1); }
   // the pilasters (12 wide): a frame of boards, a narrow lattice infill, a capital of stacked laths under the entablature
   const pil = (px) => { for (let y = 12; y < 118; y++) { mouldV(im, px, y, y + 1, [[VG, 0], [VG, 1], [VG, 2], [DP, 0], [DP, 0], [DP, 0], [DP, 0], [DP, 0], [DP, 0], [VG, 2], [HP.verdigris, 1], [VG, 0]]);
       for (let i = 3; i < 9; i++) { const a = (i + y) % 6, b = (i - y + 120) % 6; if (a === 0) T(im, px + i, y, VG, 2); else if (b === 0) T(im, px + i, y, VG, 1); } }
@@ -83,7 +84,9 @@ function treillage() {
   for (let x = 2; x < S; x += 8) { T(im, x, 5, VG, 1); T(im, x, 6, VG, 1); T(im, x, 7, VG, 2); }                                                                          // block modillions
   mould(im, 0, S, 118, [[HP.verdigris, 1], [VG, 2], [VG, 1], [VG, 1], [VG, 1], [VG, 0], [DP, 0], [VG, 2], [VG, 1], [VG, 0]]);
   // jasmine: a stem twining up each pilaster and along the arch's outer ring; leaves in threes; small white stars in clusters
-  const flower = (x, y) => glyph(im, x, y, 'ab|.a', { a: LM[2], b: LM[3] });
+  // a jasmine flower: a small five-point star 3 px across, a lit heart; they come in clusters of two or three
+  const star = (x, y) => glyph(im, x, y, '.a.|aba|.a.', { a: LM[1], b: LM[2] });
+  const flower = (x, y) => { star(x, y); star(x + 3, y + 2); if (h3(x, y, 61) < 0.6) star(x - 1, y + 4); };
   const vine = (pts, seed) => { let k = 0; for (const [x, y] of pts) { T(im, x, y, GR, 1); T(im, x + 1, y, GR, 2);
       if (k % 4 === 0) leaf3(im, x + (k % 8 ? 1 : -3), y - 1, LF, GR, 3, k % 8 === 0); if (k % 13 === 5 && h3(k, 1, seed) < 0.7) flower(x + (k % 2 ? 2 : -3), y - 2); if (k % 29 === 9) { flower(x - 3, y + 1); flower(x + 1, y + 3); } k++; } };
   const up = (x0, seed) => { const pts = []; for (let y = 118; y > 14; y--) pts.push([x0 + Math.round(Math.sin(y * 0.21 + seed) * 2.4), y]); vine(pts, seed); };

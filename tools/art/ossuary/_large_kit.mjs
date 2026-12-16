@@ -15,7 +15,7 @@ export { Img, Shape, render, outline, idx, hash, cylTone, chainV, chainS, E, Z, 
 
 export const TF = [Z.dirt[0], Z.fleshC[0], E.lampstone[2], Z.fleshC[1], E.lampstone[3], Z.fleshC[2], E.lampstone[4], Z.fleshC[3], Z.fleshC[4]];   // 16 27 44 55 68 89 97 130 172
 export const BN = [E.deep[0], E.hall[1], E.hall[2], E.hall[3], Z.bone[0], Z.bone[1], Z.bone[2], Z.bone[3]];                                 // 10 24 37 54 71 128 188 232
-export const DS = [E.deep[0], E.hall[1], E.hall[2], Z.gambeson[0], Z.fleshB[1], Z.gambeson[1], Z.gambeson[2], Z.gambeson[3]];               // 10 24 37 46 69 84 131 176
+export const DS = [E.deep[0], E.hall[1], E.hall[2], Z.gambeson[0], Z.bone[0], Z.gambeson[1], Z.gambeson[2], Z.gambeson[3]];                // 10 24 37 46 71 84 131 176
 export const PL = [Z.dirt[1], E.limeH[0], E.creamH[0], E.limeH[1], E.creamH[1], E.limeH[2]];                                                // 31 62 69 106 109 153
 export const CY = [Z.boot[0], Z.boot[1], Z.boot[2], Z.boot[3], Z.boot[4], Z.rust[3]];                                                         // 19 33 51 77 108 124
 export const FR = E.firestone, OC = Z.ragB, VG = E.verdigris, LF = E.leaf, DP = E.deep, WD = E.wood, BK = E.bark, I = E.iron, BZ = E.bronze, FL = E.flame,

@@ -5,39 +5,39 @@
 //                                                     worm-tracked in meandering grooves (each block its own tracks), dirt and moss low in them
 //   dr_stucco_quoins    Honey stucco, painted quoins  256: a smooth honey render, a moulded string course with a gilt fillet once per
 //                                                     storey, painted long-and-short quoins flaking, water streaks under the course, a crack
-//   dr_espalier         Espaliered pear on brick      a pear trained as a five-armed candelabrum on wires, spurs, leaves and a few pears,
+//   dr_espalier         Espaliered pear on brick      a pear trained as a joined candelabrum on wires, pear leaves alternate on spurs, dull pears,
 //                                                     on a warm narrow-brick garden wall in English garden-wall bond; one unpruned water shoot
-//   dr_yew_niche        Clipped yew with a niche      256: a clipped yew face (shear passes, a few unclipped sprigs) with one round-headed niche,
+//   dr_yew_niche        Clipped yew with a niche      256: a clipped yew face (shear passes of planes, a 2 px leaf, unclipped sprigs) with a niche,
 //                                                     its lit west reveal, its dark soffit and an empty honey plinth
 //   dr_boiserie         Grey-and-gold boiserie        grey painted panelling: cornice, rococo-headed panels with gilt beads and cartouches,
 //                                                     narrow panels with gilt drops, dado and skirting; a shrinkage line, worn gilt
 //   dr_damask           Plum damask silk              (B) a silk wall in an ogival damask, pomegranate and palmette in two plum sheens,
 //                                                     half-drop, gilt fillets at the panel seams, a faded fold
 //   dr_treillage        Treillage arcade              (B) green-painted trellis architecture: lattice pilasters, a round arch of laths,
-//                                                     square lattice behind, climbing jasmine with small white stars
-//   dr_railing_screen   Gilded railing screen         (B) a tall wrought-iron screen in front of the dark garden: round bars, a rail with gilt
-//                                                     collars, dog bars ending in spear finials pointing UP, gilt tips, yews behind
-//   dr_bossage          Bossaged basement             (B) smooth banded rustication: long low courses, deep V-joints both ways, dirt streaks
+//                                                     a diamond lattice behind, climbing jasmine in clusters of small stars
+//   dr_railing_screen   Gilded railing screen         (B) 256: a wrought-iron screen on a honey dwarf wall: round bars, rails with gilt
+//                                                     collars, spear finials 110 px up, only the dark yews above them
+//   dr_bossage          Bossaged basement             (B) smooth banded rustication in a dusk buff: long low courses, deep V-joints, dirt streaks
 //                                                     out of the lower bevels, a grating-free plain face
-//   dr_trompe_arcade    Trompe-l'oeil garden wall     (B) 256: a painted false arcade on stucco (painted piers, voussoirs, a painted view of
-//                                                     sky, clipped cones and a balustrade), the paint peeling in flakes to the render
-//   dr_grotto           Shell-and-tufa grotto         (B) lumpy porous tufa rubble set with shellwork: scallop rosettes and cockle bands,
-//                                                     damp seeps, dull (not the Wharf's oyster tabby)
+//   dr_trompe_arcade    Trompe-l'oeil garden wall     (B) 256: a painted false arcade on honey stucco, gilt fillets, a painted view gone dim (an
+//                                                     avenue of limes, a basin), the paint off in three patches at the crack and damp foot
+//   dr_grotto           Shell-and-tufa grotto         (B) dark porous tufa lumps, pitted, lit upper right; a border and a rosette of scallops,
+//                                                     cockles, damp seeps, dull (not the Wharf's oyster tabby)
 //  floors (C): row 0 is the lit walking crust; the engine shows the top 32 rows, so the section's story is told there
-//   dr_raked_gravel     Raked gravel, box edging      the raked crust (the rake's comb in profile), pea gravel, hoggin, a clipped box edging
-//                                                     along the near side, its roots in loam
-//   dr_pebble_mosaic    Pebble mosaic on edge         long pebbles set on edge and leaning along the scrolls, dark and pale runs, in a lime bed
-//   dr_carriage_sweep   Carriage sweep                rolled buff gravel over graded broken stone, a long dressed kerb with a bullnosed arris
-//   dr_terrace_flags    Terrace flags, drain grate    thick honey flags on a mortar bed, a gilt-bronze grate over a stone channel once per tile
-//   dr_marquetry        Marquetry floor in section    a strapwork veneer in light and dark woods on oak boards, joists with pugging, the
+//   dr_raked_gravel     Raked gravel, box edging      the raked crust (the rake's comb in profile) over a clipped box edging (a lit crest),
+//                                                     its roots in loam, a hardcore
+//   dr_pebble_mosaic    Pebble mosaic on edge         rounded pebble ends in dark lime mortar, a pale scroll through dark ends, lit tops only
+//   dr_carriage_kerb    Carriage kerb                 a honey lampstone kerb with a moulded bullnose behind a band of rolled gravel
+//   dr_terrace_flags    Terrace flags, drain grate    thick honey flags on a mortar bed, a flush gilt-bronze grate over a channel once a tile
+//   dr_marquetry        Marquetry floor in section    an interlaced strapwork inlay on the board edge, oak boards, joists with pugging, the
 //                                                     ceiling of the room below with a gilt bead
-//   dr_mown_turf        Mown turf on a rolled bed     a close-mown sward, the root thatch, rolled loam and sand in ruled layers, a field drain
+//   dr_mown_turf        Mown turf on a rolled bed     a close-mown sward in blade clusters, the root thatch, rolled loam and sand in ruled layers
 //   dr_orangery_tiles   Orangery tiles, hypocaust     square terracotta tiles on a lime bed over the warm-air flues of the orangery, brick pilae
 //   dr_crushed_brick    Lead-edged crushed brick      a parterre path of crushed brick in lead-edged compartments (one of coal), on hoggin
 //  ceilings (D): the soffit is the last rows (the engine shows the bottom 32)
 //   dr_ceil_coffers     Coffered stucco, gilt roses   deep honey coffers in section: moulded beams, gilt beads, a gilt rosette in each coffer
-//   dr_ceil_pleached    Pleached limes overhead       trained lime limbs lashed to an iron frame, the clipped flat underside of the leaves
-//   dr_ceil_painted_sky Painted sky, cracked          a plaster ceiling painted as a moonlit sky with clouds, cracked and flaked, a gilt cove rim
+//   dr_ceil_pleached    Pleached limes overhead       small leaf clusters, the trained limbs under them on an iron bar, the clipped underside
+//   dr_ceil_painted_sky Painted sky, cracked          a plaster ceiling painted as a day sky gone dim, clouds, a crack, one flake, a gilt cove
 //   dr_ceil_trellis     Treillage tunnel              the inside of a trellis barrel: hoops, diamond laths closing toward the crown, jasmine
 //   dr_ceil_porch       Gilt-ribbed porch soffit      a porch's arcade of segmental arch heads in grey stone, gilt-ribbed intrados, keystones
 //   dr_ceil_canopy      Velvet canopy, tassels        a plum velvet canopy gathered to a gilt valance rail, swags with gilt fringe and tassels
@@ -214,7 +214,9 @@ function yewNiche() {
   for (const [x, y, h] of [[34, 22, 9], [190, 60, 8], [76, 104, 7], [226, 170, 9], [160, 18, 7]]) {
     for (let j = 0; j < h; j++) { T(im, x + (j > h - 3 ? 1 : 0), y - j, WD, j < 2 ? 2 : 3); }
     for (let j = 1; j < h; j += 2) { glyph(im, x - 3, y - j - 1, 'abb', { a: GR[2], b: GR[4] }); glyph(im, x + 1, y - j, 'bba', { a: GR[3], b: GR[4] }); } glyph(im, x, y - h - 1, 'ab|bc', { a: GR[4], b: GR[4], c: GR[3] }); }
-  return im;
+  // no lone pixel: one none of whose four neighbours matches it takes the colour of the one under it (twice, for any it leaves)
+  for (let q = 0; q < 3; q++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = G(im, x, y); if (c !== G(im, x - 1, y) && c !== G(im, x + 1, y) && c !== G(im, x, y - 1) && c !== G(im, x, y + 1)) P(im, x, y, G(im, x, y + 1)); }
+  return roll(im, 0, 9);                                                  // the wrap falls mid-pass, not on a crest
 }
 
 // 5. grey-and-gold boiserie: painted panelling in the livery grey with gilt beads; rococo-headed panels with a cartouche each, narrow

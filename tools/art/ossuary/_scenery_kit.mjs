@@ -14,8 +14,9 @@ export const DP = E.deep, ST = E.stone, I = E.iron, WD = E.wood, BK = E.bark, BZ
 export const TF = Z.fleshC, DT = Z.dirt, BN = Z.bone, GB = Z.gambeson, AS = Z.fleshB, RU = Z.rust, BT = Z.boot, RB = Z.ragB, RG = Z.rag, SH = Z.shroud;
 // TUFA, the soft golden-brown rock of the galleries, as one ramp: dirt gap, fleshC shade, lampstone body and light, fleshC crowns
 export const TU = [DT[1], TF[1], LS[3], LS[4], TF[3], TF[4]];
-// BONE as the monks left it, held down: a plum gap, then the old-ivory gambeson steps (shade, body, light, a crown on lit edges only)
-export const OB = [DT[1], GB[0], GB[1], GB[2], GB[3]];
+// BONE as the monks left it, held down: a plum gap, the old-ivory gambeson steps for shade and body, fleshC's warm tan as the light
+// (130, never over the yardstick's p90) and the ivory crown on lit knuckles only
+export const OB = [DT[1], GB[0], GB[1], TF[3], GB[3]];
 // terracotta of the lamps and jars: boot browns, a rust light on the crown
 export const CL = [BT[0], BT[1], BT[2], BT[3], BT[4], RU[3]];
 export const OL = DT[0];
@@ -81,7 +82,7 @@ export function longBone(img, x0, y0, x1, y1, o = {}) { const R = o.R || OB, b =
     if (s < 0 || s > L) { const ex = s < 0 ? 0 : L; const dd = Math.hypot(s - ex, d); if (dd > re) continue; r = re; gx = (s - ex) / (dd || 1); gy = d / (dd || 1); if (o.cond && s > L && Math.abs(d) < 0.55 && s - L > re * 0.35) continue; }
     else { const k = Math.max(0, 1 - e / (re * 1.7)); r = rs + (re - rs) * k * k * (3 - 2 * k); if (Math.abs(d) > r) continue; gx = 0; gy = d / r; }
     const vx = gx * ux + gy * nx, vy = gx * uy + gy * ny, lit = vx * LX + vy * LY, knuck = e < re * 1.2 || s < 0 || s > L;
-    let t = b + (lit > 0.45 ? 1 : lit < -0.4 ? -1 : 0); if (crown && knuck && lit > 0.75) t = b + 2;
+    let t = b + (lit > 0.15 ? 1 : lit < -0.5 ? -1 : 0); if (crown && knuck && lit > 0.75) t = b + 2;
     img.px(px, py, idx(R, t)); }
   return img; }
 

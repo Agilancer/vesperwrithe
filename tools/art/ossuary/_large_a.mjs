@@ -44,14 +44,14 @@ const chandelier = () => mk(104, 124, (img) => {
   // the crown: an iron collar with lugs for the three suspension chains
   box(img, cx - 7, 44, 14, 4, I, 2, { hi: 2 }); hl(img, cx - 6, 47, 12, I[1]); for (const x of [cx - 7, cx + 6]) { img.px(x, 48, I[3]); img.px(x, 49, I[2]); }
   // the suspension chains: left and right to the ring's ends, the front one straight down to its middle
-  chainS(img, cx - 7, 50, cx - 27, 70, I, 1); chainS(img, cx + 6, 50, cx + 26, 70, I, 1); chain(img, cx, 49, 70);
+  chainS(img, cx - 7, 50, cx - 27, 66, I, 1); chainS(img, cx + 6, 50, cx + 26, 66, I, 1); chain(img, cx, 49, 66);
   // the corona seen edge-on: long-bone rails top and bottom, a course of skulls between, the ends curving away (the left into shade)
   const x0 = cx - 29, w = 58;
-  rc(img, x0 + 1, 72, w - 2, 12, BN[1]);
-  skullCourse(img, x0 + 1, 73, w - 2, { seed: 11, edgeTurn: true, lit: (x) => (x < x0 + 9 ? -1 : 0), crown: 0.75 });
-  for (const yy of [70, 83]) { for (let k = 0; k < 4; k++) longBone(img, x0 + 3 + k * 14, yy + 1, x0 + 13 + k * 14, yy + 1, { w: 3, b: yy === 70 ? 4 : 3, crown: yy === 70 && k > 1 });
-    for (let k = 0; k <= 4; k++) { const X = x0 + 1 + k * 14 - (k === 4 ? 1 : 0); box(img, X - 1, yy - 1, 3, 4, I, 2, { hi: 1 }); } }
-  shade(img, x0, 70, 3, 16, -1);
+  rc(img, x0 + 1, 69, w - 2, 15, BN[1]);
+  skullCourse(img, x0 + 1, 71, w - 2, { seed: 11, edgeTurn: true, gap: 1, lit: (x) => (x < x0 + 9 ? -1 : 0), crown: 0.75 });
+  for (const yy of [68, 83]) { for (let k = 0; k < 4; k++) longBone(img, x0 + 3 + k * 14, yy, x0 + 13 + k * 14, yy, { w: 3, b: yy === 68 ? 4 : 3, crown: yy === 68 && k > 1 });
+    for (let k = 0; k <= 4; k++) { const X = x0 + 1 + k * 14 - (k === 4 ? 1 : 0); box(img, X - 1, yy - 2, 3, 4, I, 2, { hi: 1 }); } }
+  shade(img, x0, 66, 3, 22, -1);
   // the arms: the outer pair from under the ring's ends, out and up; the front pair from its foot, down, forward and up
   fl.push(arm(img, [[x0 + 5, 85], [x0 - 3, 94], [x0 - 12, 90], [x0 - 15, 79]], -1, 3));
   fl.push(arm(img, [[x0 + w - 5, 85], [x0 + w + 3, 94], [x0 + w + 12, 90], [x0 + w + 15, 79]], 1, 4));
@@ -65,21 +65,21 @@ const chandelier = () => mk(104, 124, (img) => {
 
 // ---------------------------------------------------------------- the sarcophagus
 // a fluted pilaster x..x+w from y0 to y1 (the flutes dark grooves, the fillets between lit on their right)
-function pilaster(img, x, y0, y1, w) { for (let j = y0; j <= y1; j++) for (let i = 0; i < w; i++) { const p = (i - 1) % 3; let t = 5; if (i === 0) t = 4; else if (i === w - 1) t = 6; else if (p === 0) t = 3; else if (p === 1) t = 5; else t = 6; if (j === y0 || j === y1) t = j === y0 ? 6 : 4; img.px(x + i, j, idx(DS, t - (j > y1 - 3 && t > 4 ? 0 : 0))); } }
+function pilaster(img, x, y0, y1, w) { for (let j = y0; j <= y1; j++) for (let i = 0; i < w; i++) { const p = (i - 1) % 3; let t = 5; if (i === 0) t = 4; else if (i === w - 1) t = 6; else if (p === 0) t = 3; else if (p === 1) t = 4; else t = 5; if (j === y0 || j === y1) t = j === y0 ? 6 : 4; img.px(x + i, j, idx(DS, t - (j > y1 - 3 && t > 4 ? 0 : 0))); } }
 // strigils: S-flutes across x0..x1 between y0 and y1, leaning toward `dir` (+1: their middles swing right), pitch 3: a dark groove, a lit ridge
 function strigils(img, x0, x1, y0, y1, dir) { const hh = y1 - y0;
   for (let j = y0; j <= y1; j++) { const v = (j - y0) / hh, sh = Math.round(dir * 3.2 * Math.sin((v - 0.5) * Math.PI)), up = dir * Math.cos((v - 0.5) * Math.PI) * (v < 0.5 ? 1 : -1);
-    for (let X = x0; X <= x1; X++) { const p = ((X - x0 - sh) % 3 + 3) % 3; let t = p === 0 ? 3 : p === 1 ? (v < 0.4 || (dir > 0 ? v > 0.85 : false) ? 6 : 5) : 4; if (j === y0 || j === y1) t = 4; img.px(X, j, idx(DS, t)); } } }
+    for (let X = x0; X <= x1; X++) { const p = ((X - x0 - sh) % 3 + 3) % 3; let t = p === 0 ? 3 : p === 1 ? (v < 0.25 ? 6 : 5) : 4; if (j === y0 || j === y1) t = 4; img.px(X, j, idx(DS, t)); } } }
 const sarcophagus = () => mk(104, 72, (img) => {
   const yb = 71;
   // the plinth: two steps of peperino, the lower one chipped at its left end
   stone(img, 3, 66, 98, 6, { b: 4, seed: 3 }); for (const x of [30, 62, 88]) vl(img, x, 67, 4, DS[2]);
-  stone(img, 7, 61, 90, 5, { b: 5, seed: 4 }); for (const x of [40, 74]) vl(img, x, 62, 3, DS[2]);
+  stone(img, 7, 61, 90, 5, { b: 4, seed: 4 }); for (const x of [40, 74]) vl(img, x, 62, 3, DS[2]);
   clr4(img, 3, 66); clr4(img, 4, 66);
   // the chest: base moulding, a field between corner pilasters, a top moulding
   stone(img, 10, 29, 84, 32, { b: 4, seed: 6, tool: false, nicks: false });
-  moulding(img, 9, 55, 86, [2, 0, -1, 1, 0, -2], DS, 5);
-  moulding(img, 9, 29, 86, [2, 1, -1, -2, 0], DS, 5);
+  moulding(img, 9, 55, 86, [2, 0, -1, 1, 0, -2], DS, 4);
+  moulding(img, 9, 29, 86, [3, 1, -1, -2, 0], DS, 4);
   pilaster(img, 11, 34, 54, 8); pilaster(img, 85, 34, 54, 8);
   strigils(img, 20, 44, 35, 53, 1); strigils(img, 60, 84, 35, 53, -1);
   // the clipeus in the middle: a round shield with a raised rim and a scallop shell, its ribs fanning up from the hinge
@@ -98,7 +98,7 @@ const sarcophagus = () => mk(104, 72, (img) => {
   // the dark gap the lift opens (the chest is open behind its top), a bone end inside, the wedge and the bar
   for (let x = lx0 + 30; x < 94; x++) { const g = 29 - (yAt(x) + 9); for (let j = 0; j < g; j++) img.px(x, 29 - 1 - j, DP[0]); }
   knob(img, 78, 25, 0, { d: -2, dim: true }); knob(img, 84, 26, 1, { d: -2, dim: true });
-  for (let x = lx0; x <= lx1; x++) { const top = yAt(x); for (let j = 0; j < 9; j++) { let t = j === 0 ? 7 : j === 1 ? 6 : j === 2 ? 3 : j === 8 ? 3 : j === 7 ? 5 : 4; if (x === lx1) t += 1; if (x === lx0) t -= 1; img.px(x, top + j, idx(DS, t)); } }
+  for (let x = lx0; x <= lx1; x++) { const top = yAt(x); for (let j = 0; j < 9; j++) { let t = j === 0 ? 7 : j === 1 ? 5 : j === 2 ? 3 : j === 8 ? 3 : j === 7 ? 5 : 4; if (x === lx1) t += 1; if (x === lx0) t -= 1; img.px(x, top + j, idx(DS, t)); } }
   // a sunk tabula with dovetail ears in the lid's middle, its inscription worn to nothing but a few strokes
   for (let x = 40; x <= 64; x++) { const top = yAt(x); for (let j = 3; j <= 6; j++) img.px(x, top + j, idx(DS, x === 40 || j === 3 ? 2 : x === 64 || j === 6 ? 5 : 3)); }
   for (const [x, d] of [[38, -1], [66, 1]]) { const top = yAt(x); img.px(x, top + 4, DS[2]); img.px(x, top + 5, DS[2]); img.px(x + d, top + 4, DS[3]); img.px(x + d, top + 5, DS[3]); }
@@ -131,21 +131,24 @@ const monstrance = () => mk(72, 118, (img) => {
   stone(img, 14, 105, 44, 13, { b: 4, seed: 2 }); moulding(img, 15, 103, 42, [1, 0, -1], DS, 5);
   stone(img, 19, 81, 34, 22, { b: 5, seed: 5 });
   for (let j = 85; j < 99; j++) for (let i = 23; i < 49; i++) img.px(i, j, idx(DS, i === 23 || j === 85 ? 3 : i === 48 || j === 98 ? 6 : 4));
-  // in the panel, two long bones crossed under a skull's place left blank: the monks' sign cut shallow (no skull: the bones only)
-  longBone(img, 27, 88, 45, 96, { w: 2, b: 4, R: DS, crown: false }); longBone(img, 45, 88, 27, 96, { w: 2, b: 4, R: DS, crown: false });
+  // in the panel a plain Latin cross carved in low relief, lit on its top and right edges
+  box(img, 34, 86, 4, 12, DS, 5, { hi: 1 }); box(img, 30, 89, 12, 3, DS, 5, { hi: 1 });
   moulding(img, 15, 77, 42, [2, 1, -1, -2], DS, 5);
   // the cloth over the cap: wine, three tones, hanging over the front in pleats with a fringe
-  drape(img, 18, 76, 36, 6, CP, 2, { p: 5, seed: 4 }); for (let i = 18; i < 54; i += 2) { img.px(i, 82, CP[1]); img.px(i, 83, CP[0]); }
-  hl(img, 16, 76, 40, CP[3]);
+  drape(img, 18, 76, 36, 6, CP, 1, { p: 5, seed: 4 }); for (let i = 18; i < 54; i += 2) { img.px(i, 82, CP[1]); img.px(i, 83, CP[0]); }
+  hl(img, 16, 76, 40, CP[2]);
   // the foot (a pelvis), the stem of vertebrae with a knop, a collar under the lunette's frame
   boneGrid(img, PELVIS, cx - 10, 68, { d: -1 });
   let y = 67; const stem = [1, 0, 1, 0, 'k', 0, 1, 0]; for (const s of stem) { if (s === 'k') { boneGrid(img, ['..sxx..', '.soxxx.', 'sooooxx', '.soooxx', '..sso..'], cx - 3, y - 5, { d: -1 }); y -= 5; continue; } y -= 3; vertebra(img, cx, y, { s, d: -1 }); }
-  // the sunburst: rays of long bones and ribs round the lunette (none straight down: the stem is there)
+  // the sunburst: straight rays of long bones and, between them, wavy rays of finger bones jointed in threes (none straight down: the stem)
   const sy = 30;
-  for (let k = 0; k < 16; k++) { const a = -Math.PI / 2 + k * Math.PI / 8; if (Math.abs(((a + Math.PI / 2) % (2 * Math.PI)) - Math.PI) < 0.5) continue;
-    const long = k % 2 === 0, r0 = 11, r1 = long ? 25 : 18, ca = Math.cos(a), sa = Math.sin(a);
-    if (long) longBone(img, cx + ca * r0, sy + sa * r0, cx + ca * r1, sy + sa * r1, { w: 2, b: 3, crown: sa < 0.2 && ca > -0.2 });
-    else for (let s = r0; s < r1; s += 0.5) { const bend = (s - r0) / (r1 - r0), X = cx + Math.cos(a + bend * 0.25) * s, Y = sy + Math.sin(a + bend * 0.25) * s; img.px(Math.round(X), Math.round(Y), idx(BN, 4 + (ca > 0.3 && sa < 0.3 ? 1 : 0))); img.px(Math.round(X), Math.round(Y) + 1, BN[3]); } }
+  for (let k = 1; k < 16; k++) { const a = -Math.PI / 2 + k * Math.PI / 8, ca = Math.cos(a), sa = Math.sin(a); if (sa > 0.8) continue;
+    const lit = ca * 0.6 - sa * 0.8 > 0.1;
+    if (k % 2 === 0) longBone(img, cx + ca * 12, sy + sa * 12, cx + ca * 23, sy + sa * 23, { w: 2, b: lit ? 4 : 3, crown: lit });
+    else { const pts = []; for (let s2 = 0; s2 <= 3; s2++) { const r = 11.5 + s2 * 2.6, wob = (s2 % 2 ? 1 : -1) * 0.08; pts.push([cx + Math.cos(a + wob) * r, sy + Math.sin(a + wob) * r]); }
+      boneCurve(img, pts, { w: 2, b: lit ? 4 : 3 }); for (const q of pts.slice(1, 3)) img.px(Math.round(q[0]), Math.round(q[1]), BN[2]); } }
+  // the stem of the cross rising from the top of the frame
+  longBone(img, cx, sy - 11, cx, sy - 15, { w: 2, b: 4, ends: false });
   // the bead ring of small vertebrae round the lunette
   for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2, X = Math.round(cx + Math.cos(a) * 9), Y = Math.round(sy + Math.sin(a) * 9), l = Math.cos(a) * 0.6 - Math.sin(a) * 0.8; boneGrid(img, ['so', 'sx'].map((r) => r), X - 1, Y - 1, { d: l > 0.3 ? 0 : -1 }); }
   // the lunette: a disc of dark glass with a glint on its upper right; behind it the relic, a fragment of bone on a wine cushion
@@ -153,7 +156,7 @@ const monstrance = () => mk(72, 118, (img) => {
   rc(img, cx - 3, sy + 1, 7, 3, CP[1]); hl(img, cx - 3, sy + 1, 7, CP[2]); boneGrid(img, ['.sox', 'soxx'], cx - 2, sy - 1, { d: -1 });
   img.px(cx + 3, sy - 4, E.glass[3]); img.px(cx + 4, sy - 3, E.glass[3]); img.px(cx + 4, sy - 4, E.glass[2]);
   // the cross on top: two long bones, upright and across
-  longBone(img, cx, sy - 26, cx, sy - 13, { w: 2, b: 4 }); longBone(img, cx - 5, sy - 22, cx + 5, sy - 22, { w: 2, b: 4 });
+  longBone(img, cx, sy - 27, cx, sy - 14, { w: 2, b: 4 }); longBone(img, cx - 5, sy - 23, cx + 5, sy - 23, { w: 2, b: 4 });
 });
 
 export const ITEMS = [
