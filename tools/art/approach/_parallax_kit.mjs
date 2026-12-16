@@ -29,11 +29,15 @@ export function clouds(T, c) { const sd = c.seed ?? 1, x0 = c.x0 ?? 0, x1 = c.x1
   for (let x = x0, i = 0; x < x1; x += step * (0.6 + hash(i, 1, sd) * 0.8), i++) { const env = c.env ? c.env(x) : 1, hh = c.h * env * (0.35 + 0.65 * fb(x, sd)), r = Math.max(4, hh * (0.45 + hash(i, 2, sd) * 0.3));
     puffs.push({ cx: x, cy: c.y - hh + r * 0.9, r, z: hash(i, 3, sd) }); if (hh > 14) puffs.push({ cx: x + (hash(i, 4, sd) - 0.5) * r, cy: c.y - hh * 0.55 + r * 0.6, r: r * 0.85, z: hash(i, 5, sd) + 1 }); }
   puffsDraw(T, puffs, c); }
+// a shelf of cloud (an anvil top, a wrack): a flat-bottomed lens x0..x1 whose top bulges th over its base y, ragged by noise; a lit top band, a dark lip under
+export function shelf(T, x0, x1, y, th, c = {}) { const sd = c.seed ?? 1, base = c.base ?? 1, R = c.R ?? Cd, span = x1 - x0;
+  for (let x = Math.floor(x0); x < x1; x++) { const u = (x - x0) / span, bulge = Math.pow(Math.sin(Math.PI * Math.min(1, u * (c.taper ? 1 : 1))), 0.55), h = Math.round(th * bulge * (0.7 + 0.5 * pn(x, 16, sd)) + 2 * (pn(x, 8, sd + 2) - 0.5));
+    const top = Math.round(y - h), bot = Math.round(y + th * 0.25 * bulge); for (let yy = top; yy <= bot; yy++) { const d = yy - top; let v = base + (d < 2 ? 1.8 * (c.lit ?? 1) * (u > 0.25 ? 1 : 0.6) : d < 4 ? 0.8 : 0) - (yy >= bot - 1 ? 0.9 : 0); T.px(x, yy, at(R, v)); } } }
 // a towering storm head: a column of puffs narrowing upward from a flat dark base at `base`, h tall, w wide, its top spread into an anvil sheared downwind (o.shear)
 export function stormHead(T, cx, base, h, w, c = {}) { const sd = c.seed ?? 1, puffs = []; let i = 0;
   for (let y = base - w * 0.2; y > base - h; y -= w * 0.16, i++) { const q = (base - y) / h, r = w * (0.34 - q * 0.12) * (0.8 + hash(i, 1, sd) * 0.4), n = q < 0.5 ? 3 : 2;
     for (let k = 0; k < n; k++) puffs.push({ cx: cx + (k - (n - 1) / 2) * r * 0.9 + (hash(i, k + 2, sd) - 0.5) * r * 0.8 + q * q * (c.shear ?? 0), cy: y, r: r * (0.75 + hash(i, k + 5, sd) * 0.4), z: q + hash(i, k, sd) * 0.2 }); }
-  if (c.anvil !== false) for (let k = 0; k < 13; k++) { const u = (k - 6) / 6, r = w * 0.13 * (1.15 - Math.abs(u) * 0.55) * (0.85 + hash(k, 8, sd) * 0.3); puffs.push({ cx: cx + u * w * 0.8 + (c.shear ?? 0) * (1 - u * 0.3), cy: base - h + r * 0.5 + Math.abs(u) * r * 0.5 + (u < 0 && c.shear < 0 ? -u * r * 0.3 : 0), r, z: 2 + (1 - Math.abs(u)) + hash(k, 9, sd) * 0.3 }); }
+  if (c.anvil !== false) { const aw = w * (c.aw ?? 1.6), ax = cx + (c.shear ?? 0) - aw * 0.5 + w * 0.1, ay = base - h + w * 0.12; shelf(T, ax, ax + aw, ay + w * 0.06, w * 0.16, { ...c, seed: sd + 3, taper: 0.7 }); }
   puffsDraw(T, puffs, { ...c, y: base }); }
 export function puffsDraw(T, puffs, c) { const base = c.base ?? 1.2, R = c.R ?? Cd, yMax = c.y ?? 1e9; puffs.sort((a, b) => a.z - b.z);
   for (const p of puffs) for (let y = Math.floor(p.cy - p.r); y <= Math.min(yMax - 1, p.cy + p.r); y++) for (let dx = -Math.ceil(p.r); dx <= Math.ceil(p.r); dx++) { const dy = y + 0.5 - p.cy, d2 = dx * dx + dy * dy; if (d2 > p.r * p.r) continue;
@@ -48,10 +52,10 @@ export function cragMasses(B, masses, H, o = {}) { const [wmin, wmax] = o.w ?? [
     // tiers: each lava flow its own colonnade; a ledge of rubble between flows (lit lip, dark undercut)
     const tiers = m.tiers ?? [], bands = [0, ...tiers, H + 1];
     for (let t = 0; t + 1 < bands.length; t++) { const ya = bands[t], yb2 = bands[t + 1];
-      K.basalt(B, m.x0, 0, m.x1, H, { period: W, seed: (o.seed ?? 3) + k * 7 + t * 31, wmin: wmin + (t & 1), wmax: wmax + (t & 1) * 2, t: (o.t ?? 0) + (m.t ?? 0) - t * 0.15, jmin: o.jmin ?? 5, jmax: o.jmax ?? 14,
+      K.basalt(B, m.x0, 0, m.x1, H, { period: W, soft: o.soft, seed: (o.seed ?? 3) + k * 7 + t * 31, wmin: wmin + (t & 1), wmax: wmax + (t & 1) * 2, t: (o.t ?? 0) + (m.t ?? 0) - t * 0.15, jmin: o.jmin ?? 5, jmax: o.jmax ?? 14,
         mask: (x, y) => inside(x) && y >= m.top(x) && y >= ya && y < yb2,
         top: (i, x, c) => Math.max(ya, m.top(x) + Math.floor(hash(Math.floor(i / (2 + (i % 3))), 7, k + t + (o.seed ?? 3)) * (m.step ?? 8))), lean: m.lean, vol: (x, y) => { const u = ux(x); return (u > 0.7 ? 1 : u > 0.45 ? 0.3 : u < 0.15 ? -1 : -0.3) - (y > H - 30 ? 0.5 : 0); } });
-      if (t > 0) for (let x = m.x0; x < m.x1; x++) { const ty = ya + Math.round(2 * (pn(x, 16, k + t) - 0.5)); if (ty < m.top(x) + 3) continue; B.px(x, ty - 1, at(CY, 3.4)); B.px(x, ty, at(CY, 2.4)); B.px(x, ty + 1, Dp[0]); if (pn(x, 8, k + t + 5) > 0.6) B.px(x, ty - 2, at(CY, 2.8)); } }
+      if (t > 0) for (let x = m.x0; x < m.x1; x++) { const ty = ya + Math.round(2 * (pn(x, 16, k + t) - 0.5)); if (ty < m.top(x) + 3) continue; B.px(x, ty - 1, at(BS, o.soft ? 3.6 : 4.4)); B.px(x, ty, Dp[0]); if (!o.soft) B.px(x, ty + 1, Dp[1]); } }
     if (m.cleft !== false) for (let y = 0; y < H; y++) { const x = m.x0; if (y >= m.top(x) + 4) { B.px(x, y, Dp[0]); B.px(x + 1, y, Dp[1]); } } }); }
 
 // a haze band: lift what is under it by a dithered step (mist, value not blur)

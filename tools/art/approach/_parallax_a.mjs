@@ -33,17 +33,17 @@ export function farRoad(B, pts, o = {}) { for (let i = 0; i + 1 < pts.length; i+
 export const velscourStorm = strip(256, { top: 0.3, bot: 3.6, moon: [456, 36, 11], stars: 18, starsY: 40 }, (ctx, H, T) => { const cx = 256, yb = 164;
   // the storm behind: two towering heads with anvils sheared downwind (left), their moon sides lit; a thin wrack under the moon
   P.stormHead(T, 196, 176, 158, 132, { seed: 3, base: 0.6, shear: -46 }); P.stormHead(T, 372, 176, 116, 96, { seed: 5, base: 0.4, shear: -30 }); P.stormHead(T, 40, 186, 84, 80, { seed: 8, base: 0.2, shear: -20, anvil: false });
-  clouds(T, { y: 58, h: 12, seed: 9, base: 0.4, step: 8, x0: 380, x1: 530, lit: 0.7 });
+  P.shelf(T, 360, 560, 58, 7, { seed: 9, base: 0.3, lit: 0.8 }); P.shelf(T, 410, 520, 72, 4, { seed: 11, base: 0.2, lit: 0.6 });
   const J = (x, a, sd) => Math.round(a * (pn(x, 16, sd) - 0.5) + (a * 0.6) * (pn(x, 8, sd + 1) - 0.5));
   ctx.layer(0.5, (B) => { P.cragMasses(B, [
       { x0: 60, x1: 460, top: (x) => yb - 2 + J(x, 6, 1), t: -0.4, step: 6, cleft: false, tiers: [196, 226] },
       { x0: 440, x1: 650, top: (x) => 196 + Math.round(Math.abs(wrapd(x, 30)) * 0.12) + J(x, 10, 2), step: 10, tiers: [232] },
       { x0: 330, x1: 470, top: (x) => yb + 10 + Math.round(Math.max(0, x - 400) * 0.5) + J(x, 8, 3), step: 8, tiers: [204, 236] },
       { x0: 30, x1: 190, top: (x) => yb + 14 + Math.round(Math.max(0, 110 - x) * 0.45) + J(x, 8, 4), step: 9, tiers: [210, 238] },
-      { x0: 170, x1: 350, top: (x) => yb + 30 + J(x, 10, 5), step: 10, t: 0.2, tiers: [222] }], H, { seed: 3, w: [4, 7] });
-    farRoad(B, [[2, 250], [148, 236], [70, 220], [210, 206], [166, 194], [236, 184]], { poles: 26 }); farRoad(B, [[508, 248], [388, 238], [446, 222], [336, 210], [300, 196]], { poles: 30 }); });
+      { x0: 170, x1: 350, top: (x) => yb + 30 + J(x, 10, 5), step: 10, t: 0.2, tiers: [222] }], H, { seed: 3, w: [5, 8], soft: true, jmin: 8, jmax: 22 });
+    farRoad(B, [[-60, 252], [150, 236], [72, 218], [214, 202], [170, 188], [238, 176]], { poles: 26 }); });
   const lights = []; ctx.layer(0.3, (B) => lights.push(...castle(B, cx, yb, 0.76, { seed: 4, litP: 0.8 })));
-  castleLights(T, lights); for (const [x, y] of [[148, 235], [70, 219], [210, 205], [166, 193], [388, 237], [446, 221], [336, 209]]) coals(T, x, y - 2);
+  castleLights(T, lights); for (const [x, y] of [[150, 236], [72, 218], [214, 202], [170, 188]]) coals(T, x, y - 3);
   // the storm's floor: a sea of cloud round the crag's foot (over the city)
   clouds(T, { y: H, h: 24, seed: 21, base: 0.8, step: 11, under: false, env: (x) => 0.45 + 0.55 * Math.min(1, Math.abs(wrapd(x, cx)) / 150) });
   mist(T, 228, H, { k: 0.9, seed: 6 }); });

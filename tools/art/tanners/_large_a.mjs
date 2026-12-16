@@ -60,15 +60,15 @@ const fleshingBeam = () => mk(156, 80, (img) => {
   pole(fg, 34, F - 6, 84, F - 34, 10, WD, 2, { grain: true, seed: 7 });                    // the beam: an oak half-log, its head 38 over the floor
   // the limed hide thrown over the beam's upper half, falling over its head: scraped pale above, still fleshy (pinker, darker) below
   const cy = (x) => F - 6 - (x - 34) * 0.56;
-  const pts = [[48, cy(48) - 6]]; for (let x = 52; x <= 84; x += 4) pts.push([x, cy(x) - 6.5]);
-  pts.push([87, F - 41], [90, F - 38.5], [92, F - 34], [93, F - 27], [95, F - 20], [94, F - 14], [91, F - 12], [89, F - 14], [88, F - 8], [86, F - 4], [84, F - 5], [85, F - 11], [83, F - 16],
-    [79, F - 15], [75, F - 13], [71, F - 15], [68, F - 12], [67, F - 6], [65, F - 5], [64, F - 10], [62, F - 14], [57, F - 13], [53, F - 12], [50, F - 15], [47, F - 17]);
-  const fold = (x) => Math.sin(x * 0.62 + 0.8);
-  const msk = hide(fg, pts, FC, 3, { seed: 2, veins: 5, mottle: false, tone: (x, y) => { const top = cy(x) - 6.5, f = fold(x); if (x < 88 && y < top + 2) return 1; if (x < 88 && y < cy(x) + 4) return 0; if (x < 88 && y < cy(x) + 6) return -1;
-    if (x >= 88 && y < F - 36) return 1; return (f > 0.5 ? 0 : f < -0.45 ? -2 : -1) + (x >= 88 && x > 91 ? 1 : 0); } });
-  for (let y = 0; y < fg.h; y++) for (let x = 0; x < 70; x++) if (msk.get(x, y) && x < 63 + Math.round(3 * Math.sin(y * 0.5))) shift(fg, x, y, -1);   // unscraped: darker, still fleshy
+  const pts = [[54, cy(54) - 6]]; for (let x = 58; x <= 84; x += 4) pts.push([x, cy(x) - 6.5]);
+  pts.push([86, F - 40.5], [88.5, F - 39.5], [90.5, F - 37], [91.5, F - 33], [92, F - 27], [93.5, F - 21], [95, F - 16], [94, F - 13], [91, F - 13], [90, F - 9], [91, F - 4], [89, F - 2], [87, F - 4], [87, F - 10], [85, F - 15],
+    [81, F - 17], [77, F - 16], [73, F - 18], [70, F - 15], [69, F - 8], [67, F - 5], [65, F - 7], [66, F - 14], [64, F - 17], [60, F - 15], [56, F - 16], [53, F - 18]);
+  const fold = (x) => Math.sin(x * 0.7 + 0.8);
+  const msk = hide(fg, pts, FC, 3, { seed: 2, veins: 4, mottle: false, tone: (x, y) => { const top = cy(x) - 6.5, f = fold(x); if (x < 88 && y < top + 1) return 1; if (x < 88 && y < cy(x) + 2) return 0; if (x < 88 && y < cy(x) + 5) return -1;
+    if (x >= 86 && y < F - 37) return x > 88 ? 0 : 1; if ((x >= 87 && x <= 91 && y > F - 13) || (x >= 65 && x <= 70 && y > F - 15)) return y > F - 4 ? -1 : 0; return (f > 0.45 ? 0 : f < -0.45 ? -2 : -1) + (x > 91 ? 1 : 0); } });
+  for (let y = 0; y < fg.h; y++) for (let x = 0; x < 70; x++) if (msk.get(x, y) && x < 64 + Math.round(2 * Math.sin(y * 0.5)) && !(x >= 65 && y > F - 15)) shift(fg, x, y, -1);   // unscraped: darker, still fleshy
   for (const [x0, len] of [[66, 8], [75, 7]]) for (let s = 0; s < len; s++) { const x = x0 + s; fg.px(x, Math.round(cy(x) - 5), FC[4]); }                // knife strokes down the beam
-  for (const [x, y] of [[52, F - 19], [53, F - 19], [57, F - 23], [58, F - 23], [55, F - 16], [56, F - 16], [56, F - 15]]) fg.px(x, y, MP[1]);       // flesh left on
+  for (const [x, y] of [[57, F - 22], [58, F - 22], [61, F - 24], [62, F - 24], [59, F - 17], [60, F - 17], [60, F - 16]]) fg.px(x, y, MP[1]);       // flesh left on
   for (let x = 47; x < 96; x++) for (let y = F - 30; y < F; y++) if (msk.get(x, y) && !msk.get(x, y + 1)) { fg.px(x, y, FC[1]); }                    // the hide's thick edge
   // fleshings and hair under the beam (glue-stock): dull pink-brown lumps and dark hanks
   for (const [x, y, w, h, R, b] of [[41, F - 3, 5, 3, FC, 1], [46, F - 2, 4, 2, MP, 0], [50, F - 3, 4, 3, FC, 1], [54, F - 2, 3, 2, MP, 1], [44, F - 1, 3, 1, FC, 0]]) box(fg, x, y, w, h, R, b, { hi: 1 });
@@ -76,10 +76,10 @@ const fleshingBeam = () => mk(156, 80, (img) => {
   leatherBucket(fg, 104, F);
   // a heap of limed pelts waiting for the beam, folded over one another on two battens: the folded edges as dark creases, a shank hanging
   for (const x of [121, 143]) box(fg, x, F - 2, 5, 3, WD, 1, { hi: 1 });
-  const heap = [[116, F - 2], [117, F - 7], [119, F - 11], [124, F - 14], [131, F - 15], [138, F - 14], [144, F - 12], [149, F - 9], [151, F - 5], [150, F - 2]];
-  const hm = hide(fg, heap, GB, 2, { seed: 7, mottle: false, tone: (x, y) => (y < F - 12 ? 1 : 0) + (x > 145 ? 1 : 0) + (y > F - 4 ? -1 : 0) });
-  for (const [x0, y0, x1, y1, sag] of [[118, F - 6, 150, F - 6, 1], [121, F - 10, 147, F - 10, -1], [127, F - 13, 142, F - 13, 0]]) for (let x = x0; x <= x1; x++) { const t = (x - x0) / (x1 - x0), y = Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag); if (hm.get(x, y)) { fg.px(x, y, GB[0]); if (hm.get(x, y - 1)) fg.px(x, y - 1, GB[1]); if (hm.get(x, y + 1)) fg.px(x, y + 1, GB[3]); } }
-  hide(fg, [[117, F - 8], [120, F - 8], [119, F - 3], [117, F - 1], [115, F - 3]], GB, 1, { mottle: false });
+  const heap = [[117, F - 2], [118, F - 6], [121, F - 9], [125, F - 10], [128, F - 13], [134, F - 14], [139, F - 12], [143, F - 11], [147, F - 8], [149, F - 5], [148, F - 2]];
+  const hm = hide(fg, heap, GB, 2, { seed: 7, mottle: false, tone: (x, y) => (y < F - 11 ? 1 : 0) + (x > 144 ? 1 : 0) + (y > F - 4 ? -1 : 0) });
+  for (const [x0, y0, len, d] of [[120, F - 6, 9, 0], [133, F - 5, 11, 1], [126, F - 9, 8, -1], [138, F - 10, 7, 1], [129, F - 12, 5, 0]]) for (let i = 0; i < len; i++) { const x = x0 + i, y = y0 + Math.round(Math.sin(i / len * Math.PI) * d); if (hm.get(x, y) && hm.get(x, y - 1)) { fg.px(x, y, GB[0]); fg.px(x, y - 1, GB[3]); } }
+  hide(fg, [[116, F - 7], [119, F - 6], [119, F - 2], [117, F], [115, F - 2]], GB, 1, { mottle: false });
   overlay(img, fg);
   return []; });
 

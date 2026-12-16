@@ -61,7 +61,7 @@ export const dyeworks = strip(224, { moon: [96, 34, 8], clouds: [[70, 12, 6, 1.1
 
 // 3: a row of tall louvred drying lofts: four of unequal width and height over rubble ground storeys, two with hoists over loading hatches, one with an outside
 // flight to its loft door, hides glimpsed behind the slats; far lofts and ridge vents in the haze behind
-export const loftRow = strip(256, { moon: [300, 26, 9], clouds: [[52, 10, 3, 1.2]], stars: 30, starsY: 36 }, (ctx, H) => { const yb = H - 1;
+export const loftRow = strip(256, { shift: 40, moon: [300, 26, 9], clouds: [[52, 10, 3, 1.2]], stars: 30, starsY: 36 }, (ctx, H) => { const yb = H - 1;
   ctx.layer(0.76, (B) => { for (const [x0, w, n, sd] of [[30, 80, 2, 1], [150, 100, 3, 2], [320, 70, 2, 3], [420, 96, 3, 4]]) tannery(B, { x0, w, yb: yb - 40, g: 50, lofts: Array(n).fill(40), far: 2, roof: sd & 1 ? 'vent' : 'gable', rise: 20, seed: sd + 40 }); });
   ctx.layer(0.42, (B) => { tannery(B, { x0: 0, w: 92, yb, g: 92, lofts: [64, 58], door: [30, 'lintel', 1], wins: [[72, 'shutter']], hatch: 46, hoist: -1, roof: 'gable', rise: 26, seed: 1 });
     tannery(B, { x0: 108, w: 132, yb, g: 92, lofts: [66, 60, 52], door: [94, 'arch'], wins: [[30, 'dark', 1]], roof: 'vent', seed: 2 });
@@ -84,7 +84,7 @@ export const watchRow = strip(240, { moon: [470, 32, 9], clouds: [[60, 12, 7, 1.
 
 // 5: the bark store and the mill: a long open shed on oak posts holding walls of stacked oak bark under its eave; the horse-mill shed with its runner stone in the
 // stone trough ring, the upright shaft to the roof beam and the sweep arm out to the left; spent tan heaped by the wall; drying lofts in the haze behind
-export const barkMill = strip(200, { moon: [140, 30, 8], clouds: [[56, 10, 5, 1.1]], stars: 24, starsY: 36 }, (ctx, H) => { const yb = H - 1;
+export const barkMill = strip(200, { shift: 50, moon: [140, 30, 8], clouds: [[56, 10, 5, 1.1]], stars: 24, starsY: 36 }, (ctx, H) => { const yb = H - 1;
   ctx.layer(0.76, (B) => { for (const [x0, w, n, sd] of [[0, 96, 1, 1], [120, 70, 2, 2], [250, 110, 1, 3], [400, 90, 2, 4]]) tannery(B, { x0, w, yb: yb - 30, g: 46, lofts: Array(n).fill(38), far: 2, roof: sd & 1 ? 'gable' : 'vent', rise: 18, seed: sd + 70 }); });
   ctx.layer(0.4, (B) => { const x0 = 4, x1 = 276; rubble(B, x0, yb - 96, x1, yb, { ref: yb, seed: 5, base: 1.8 }); for (const [a, b, sd] of [[x0 + 8, 86, 1], [96, 178, 2], [190, 268, 3]]) barkStack(B, a, yb - 74 + sd * 4, b, yb, { seed: sd });
     for (const px of [x0, 90, 182, x1 - 6]) post(B, px, yb - 96, px + 6, yb, { b: 1.6, seed: px }); beam(B, x0 - 4, yb - 102, x1 + 4, yb - 96, { b: 1.8 }); eave(B, x0 - 8, x1 + 8, yb - 108, 6);
@@ -96,7 +96,7 @@ const T_swingle = (B, x, y) => { B.vline(x, y, y + 10, Ir[2]); B.rect(x - 6, y +
 
 // 6: the skein lane: dye houses of splashed render and rubble down a lane, iron brackets carrying poles across the gaps and along the fronts at 100..150, every
 // pole loaded with a batch of hanks (madder, woad, weld, murrey, undyed: dull); far poles and roofs in the haze
-export const skeinLane = strip(224, { moon: [380, 28, 8], clouds: [[64, 12, 2, 1.1]], stars: 28, starsY: 40 }, (ctx, H) => { const yb = H - 1;
+export const skeinLane = strip(224, { shift: 60, moon: [380, 28, 8], clouds: [[64, 12, 2, 1.1]], stars: 28, starsY: 40 }, (ctx, H) => { const yb = H - 1;
   ctx.layer(0.74, (B) => { for (const [x0, w, sd] of [[0, 110, 1], [130, 90, 2], [240, 130, 3], [390, 110, 4]]) { house(B, { x0, w, yb: yb - 20, g: 70, u: 50, far: 2, roof: sd & 1 ? 'eave' : 'gable', rise: 22, seed: sd + 80 }); }
     for (const [a, b, y, d] of [[100, 140, 110, ['madder']], [210, 250, 104, ['woad']], [360, 400, 112, ['weld']]]) skeinRun(B, a, b, y, { dyes: d, len: 18, seed: a }); });
   ctx.layer(0.44, (B) => { house(B, { x0: 0, w: 136, yb, g: 92, u: 82, wins: [[28, 'dark'], [108, 'dark', 1], [28, 'shutter', 0, 1], [108, 'dark', 0, 1]], door: [68, 'lintel', 1], roof: 'eave', render: [0, 136], seed: 31 });

@@ -105,58 +105,66 @@ export const ITEMS = [
   } },
 
   // 4. the quarry face of the crag: benches cut flat and split into plates along drilled lines; every split edge keeps its row of half
-  //    drill-holes; one row split only part way, the plug-and-feather wedges still driven in; chisel striations where a face was dressed
+  //    drill-holes; the faces broke in a few flat planes with rough hackle at their toes; one row was split only part way and the
+  //    plug-and-feather irons are still in it; chisel striations where a face was dressed
   { k: 'ap_quarry_face', title: 'Quarry face: split benches with half drill-holes and iron wedges', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, BAS, 4.2);
-    [[0, 44], [44, 40], [84, 44]].forEach(([y0, h], bi) => {
+    const S = 128, T = new Tx(S, BAS, 4.2), Y0 = 18;
+    // the planes each plate broke in: a coarse power diagram over the whole face, read only as small tone steps
+    const PV = pvor(S, scatter(S, 22, 20, 63)), FC = facets(PV, 1, 0, 1);
+    [[0, 44], [44, 40], [84, 44]].forEach(([yb, h], bi) => { const y0 = yb + Y0;
       const cuts = fit(S, (k, q) => 28 + Math.floor(q * 30), bi * 7 + 1, 14); let x = Math.floor(hash(bi, 2, 61) * 30);
-      cuts.forEach((w, n) => { const b = [3.8, 4.3, 4.7][Math.floor(hash(n, bi, 62) * 3)], back = hash(n, bi, 63) < 0.3, fx = 4 + Math.floor(hash(n, bi, 68) * (w - 8)), fy = 8 + Math.floor(hash(n, bi, 69) * (h - 16)), slope = hash(n, bi, 70) - 0.5;
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b;
-          const fct = (i - fx) + (j - fy) * slope * 3; t += fct > 0 ? 0.35 : -0.25;                       // the plate broke in two flat planes
+      cuts.forEach((w, n) => { const b = [3.8, 4.3, 4.7][Math.floor(hash(n, bi, 62) * 3)], back = hash(n, bi, 63) < 0.3;
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const xx = x + i, yy = y0 + j, k = (((yy % S) + S) % S) * S + (((xx % S) + S) % S), pl = PV.id[k], pd = PV.d[k];
+          let t = b + [-0.35, 0, 0.4][pl % 3]; if (pd < 0.6) t -= 0.5; else if (pd < 1.6 && PV.nx[k] * L[0] + PV.ny[k] * L[1] > 0.3) t += 0.4;   // plane edges: a soft step, lit toward the moon
+          if (j > h - 7) { const r = hash(Math.floor((xx + 50) / 3), Math.floor(yy / 2), 71); t += r < 0.3 ? -0.9 : r > 0.75 ? 0.6 : 0; }               // the rough toe where the plate snapped
           if (back) { t -= 1.1; if (j < 3) t = b - 2.2; if (i >= w - 3) t -= 0.9; }
-          if (j === 0) t = 0.8; else if (j === 1 && !back) t = b + 1.5; else if (j === h - 1) t -= 0.5;
+          if (j === 0) t = 0.8; else if (j === 1 && !back) t = b + 1.5; else if (j === h - 1) t -= 0.6;
           if (i === 0) t = 0.9; else if (i === 1) t += 0.8;
-          T.set(x + i, y0 + j, BAS, t); }
+          T.set(xx, yy, BAS, t); }
         for (let gx = 3 + (n % 2) * 2; gx < w - 4; gx += 5) { const gl = 9 + Math.floor(hash(gx, n, bi + 64) * 3);   // half drill-holes from the split edge down
-          for (let j = 2; j < 2 + gl; j++) { const end = j === 1 + gl; T.set(x + gx, y0 + j, BAS, back ? 1.2 : 2.0); T.set(x + gx + 1, y0 + j, BAS, (back ? 2.2 : 3.0) + (end ? 0.6 : 0)); T.set(x + gx + 2, y0 + j, BAS, (back ? 3.4 : 5.4) - (end ? 1.2 : 0)); } }
-        if (!back && hash(n, bi, 65) < 0.65) { const px = x + 6 + Math.floor(hash(n, bi, 66) * (w - 20)), py = y0 + 17 + Math.floor(hash(n, bi, 67) * (h - 27));   // chisel striations
+          for (let j = 2; j < 2 + gl; j++) { const end = j === 1 + gl; T.set(x + gx, y0 + j, BAS, back ? 1.2 : 1.8); T.set(x + gx + 1, y0 + j, BAS, (back ? 2.2 : 3.0) + (end ? 0.6 : 0)); T.set(x + gx + 2, y0 + j, BAS, (back ? 3.4 : 5.4) - (end ? 1.2 : 0)); } }
+        if (!back && hash(n, bi, 65) < 0.65) { const px = x + 6 + Math.floor(hash(n, bi, 66) * (w - 20)), py = y0 + 16 + Math.floor(hash(n, bi, 67) * (h - 30));   // chisel striations
           for (let s = 0; s < 4; s++) for (let k = 0; k < 5; k++) { T.add(px + s * 3 + k, py + k, -1.2); T.add(px + s * 3 + k + 1, py + k, 0.6); } }
         x += w; });
     });
-    for (let i = 0; i < 36; i++) { const yy = 66 + (i > 22 ? 1 : 0) - (i < 6 ? 1 : 0); T.set(68 + i, yy, BAS, 1.0); T.add(68 + i, yy + 1, 0.8); }   // the half-made split
-    for (const wx of [74, 84, 94]) { T.rect(wx, 62, 3, 4, IR, (i, j) => 2.4 + (j === 0 ? 1.6 : 0) + (i === 2 ? 0.8 : 0) - (i === 0 ? 0.6 : 0)); T.rect(wx - 1, 66, 5, 2, IR, (i, j) => 1.4 + (j === 0 ? 1 : 0) + (i === 4 ? 0.6 : 0)); T.rect(wx + 1, 68, 2, 4, RU, (i, j) => 2 - j * 0.4); }
-    stain(T, 20, 46, 26, 4, -0.8, 3); stain(T, 112, 88, 22, 3, -0.8, 9);
+    // the half-made split: a hairline crack, three holes with their plugs (wedges) between pairs of feathers still driven in, rust under them
+    const CY = 44 + Y0 + 20;
+    for (let i = 0; i < 38; i++) { const yy = CY + (i > 24 ? 1 : 0) - (i < 6 ? 1 : 0); T.set(64 + i, yy, BAS, 0.9); T.add(64 + i, yy + 1, 0.8); }
+    for (const wx of [70, 82, 94]) { T.rect(wx - 1, CY - 5, 5, 2, IR, (i, j) => 2.6 + (j === 0 ? 1.6 : 0) + (i === 4 ? 0.6 : 0) - (i === 0 ? 0.6 : 0));   // the wedge's struck head
+      T.rect(wx, CY - 3, 3, 3, IR, (i, j) => (i === 1 ? 3.6 : 1.6) - j * 0.3);                                                                // the wedge between its feathers
+      T.rect(wx - 1, CY - 3, 1, 3, IR, 2.2); T.rect(wx + 3, CY - 3, 1, 3, IR, 4.0);
+      T.rect(wx, CY + 2, 2, 4, RU, (i, j) => 2.2 - j * 0.4 + (i ? 0.4 : 0)); }
+    stain(T, 20, 64, 26, 4, -0.8, 3); stain(T, 112, 106, 22, 3, -0.8, 9);
     return T.img();
   } },
 
   // 5. a tier of the switchback's parapet: basalt prisms laid as headers (their many-sided ends in a lime mortar), under a saddleback
   //    coping that carries an iron rail of spear-headed spikes pointing UP; rust weeps from the rail's straps
   { k: 'ap_spiked_parapet', title: 'Spiked parapet: a rail of iron spikes on a saddleback coping over prism-end headers', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, CYC, 4.4), CY = 58, CH = 14;
-    // prism ends: a hex lattice of seeds 12 apart, jittered (real columns run to four, five, six and seven sides)
+    const S = 128, T = new Tx(S, CYC, 4.4), CY = 60;
     const seeds = []; for (let r = 0; r < 12; r++) for (let q = 0; q < 11; q++) seeds.push({ x: (q * 11.64 + (r % 2) * 5.82 + (hash(q, r, 81) - 0.5) * 3.5 + S) % S, y: (r * 10.67 + (hash(q, r, 82) - 0.5) * 3 + S) % S, w: (hash(q, r, 83) - 0.5) * 24 });
     const V = pvor(S, seeds), FC = facets(V, 2, 0.5, 84, 0.6);
-    blocks(T, V, BAS, (i) => [2.6, 3.1, 3.6][Math.floor(hash(i, 1, 85) * 3)], { JR: CYC, jw: 1.1, jt: (x, y) => 3.4 + ((x + y) % 7 === 0 ? -0.6 : 0), lit: 1.4, shade: 0.9, bev: 1.6, f: (x, y, i) => FC(x, y, i) - (y < CY ? 0.4 : 0) });
-    // the coping: a ridge, the weathered front slope in three steps, the throat, the fillet and its shadow on the headers below
-    const cl = fit(S, (k, q) => 24 + Math.floor(q * 16), 86, 12); let x = 9;
-    cl.forEach((w, n) => { const b = [4.6, 5.0, 5.4][Math.floor(hash(n, 1, 87) * 3)];
-      for (let i = 0; i < w; i++) { const xx = x + i, col = [b + 2.0, b + 1.3, b + 1.3, b + 0.7, b + 0.7, b + 0.2, b + 0.2, b - 0.3, b - 0.3, 0.9, b + 0.6, b - 0.8];
-        col.forEach((t, j) => T.set(xx, CY + j, CYC, i === 0 && j > 0 ? 0.8 : t + (i === w - 1 && j > 0 && j < 9 ? 0.5 : 0) + (i === 1 && j > 0 ? -0.4 : 0)));
-        T.set(xx, CY + 12, BAS, 0.6); T.set(xx, CY + 13, BAS, 1.2); }
-      if (hash(n, 2, 87) < 0.5) { const cx = x + 4 + Math.floor(hash(n, 3, 87) * (w - 8)); for (let k = 0; k < 3; k++) T.add(cx + k, CY + 1 + k, -1.3); }   // a chipped arris
+    blocks(T, V, BAS, (i) => [2.6, 3.1, 3.6][Math.floor(hash(i, 1, 85) * 3)], { JR: CYC, jw: 1.1, jt: (x, y) => 3.4 + ((x + y) % 7 === 0 ? -0.6 : 0), lit: 1.4, shade: 0.9, bev: 1.6, f: (x, y, i) => FC(x, y, i) - (y < CY ? 0.5 : 0) });
+    // the coping, 16 rows: the ridge, the weathered slope toward us (one lit plane), a hard arris, the upright face, the throat, the drip
+    //    fillet and its shadow on the headers; stones 20..34 long with their ends showing
+    const cl = fit(S, (k, q) => 20 + Math.floor(q * 15), 86, 12); let x = 9;
+    const prof = (b) => [b + 2.2, b + 1.6, b + 1.6, b + 1.6, b + 1.2, b + 1.2, 1.4, b - 0.2, b - 0.2, b - 0.2, b - 0.4, b - 0.6, 0.6, b + 0.4, b - 1.0];
+    cl.forEach((w, n) => { const b = [4.4, 4.8, 5.2][Math.floor(hash(n, 1, 87) * 3)], P = prof(b);
+      for (let i = 0; i < w; i++) { P.forEach((t, j) => T.set(x + i, CY + j, CYC, i === 0 && j > 0 && j !== 6 ? 0.7 : t + (i === w - 1 && j > 0 && j < 12 && j !== 6 ? 0.6 : 0) + (i === 1 && j > 0 && j !== 6 ? -0.5 : 0)));
+        T.set(x + i, CY + 15, BAS, 0.6); T.set(x + i, CY + 16, BAS, 1.1); T.add(x + i, CY + 17, -0.7); }
+      if (hash(n, 2, 87) < 0.6) { const cx = x + 4 + Math.floor(hash(n, 3, 87) * (w - 10)); for (let k = 0; k < 3; k++) for (let q = 0; q < 4 - k; q++) T.add(cx + q, CY + 7 + k, -1.2); T.add(cx, CY + 10, 0.6); T.add(cx + 1, CY + 10, 0.6); }
       x += w; });
-    // the rail on the ridge and its spikes: square bars every 6, tall and short in turn, spear heads; two bent by a blow, one gone
-    for (let i = 0; i < S; i++) { T.set(i, CY - 2, IR, 3.6); T.set(i, CY - 1, IR, 1.8); }
-    for (let k = 0; k < S / 6.4; k++) { const sx = Math.round(k * 6.4) + 2, h = k % 2 ? 13 : 18, lean = k === 4 ? 1 : k === 13 ? -1 : 0, gone = k === 9;
-      if (gone) { T.set(sx, CY - 3, IR, 3.4); T.set(sx + 1, CY - 3, IR, 2.4); continue; }
-      const top = CY - 2 - h;
-      for (let y = CY - 3; y > top + 4; y--) { const dx = lean && y < CY - 2 - h * 0.5 ? lean : 0; T.set(sx + dx, y, IR, 2.2); T.set(sx + dx + 1, y, IR, 3.8); }
-      const hx = sx + lean, HD = [[0, 2, 4.4, 4.9], [-1, 4, 2.4, 4.4], [-1, 4, 2.0, 3.8], [0, 2, 2.2, 3.4]];   // the head: a leaf 4 wide over a collar
-      T.set(hx, top, IR, 3.6); T.set(hx + 1, top, IR, 4.8);
-      HD.forEach(([a, w, t0, t1], j) => { for (let i = 0; i < w; i++) T.set(hx + a + i, top + 1 + j, IR, i < w / 2 ? t0 : t1); });
-      T.set(hx - 1, top + 5, IR, 2.6); T.set(hx, top + 5, IR, 3.0); T.set(hx + 1, top + 5, IR, 4.2); T.set(hx + 2, top + 5, IR, 3.0);
+    // the rail on the ridge: a flat bar leaded down by straps every 32; spikes every 8, tall and short in turn, each a square bar to a
+    //    spear head with a collar; one bent by a blow, one snapped off at the rail
+    for (let i = 0; i < S; i++) { T.set(i, CY - 3, IR, 4.0); T.set(i, CY - 2, IR, 2.8); T.set(i, CY - 1, IR, 1.4); }
+    const HEAD = ['..X..', '.XXX.', 'XXXXX', 'XXXXX', '.XXX.', '..X..', '.XXX.'];
+    for (let k = 0; k < S / 8; k++) { const sx = k * 8 + 4, h = k % 2 ? 16 : 21, lean = k === 5 ? 1 : 0, gone = k === 11;
+      if (gone) { T.rect(sx, CY - 5, 2, 2, IR, (i, j) => (i ? 4.2 : 2.6)); continue; }
+      const top = CY - 3 - h;
+      for (let y = CY - 4; y > top + 6; y--) { const dx = lean && y < CY - 3 - h * 0.45 ? 1 : 0; T.set(sx + dx, y, IR, 2.0); T.set(sx + dx + 1, y, IR, 3.8); }
+      HEAD.forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === 'X') T.set(sx - 2 + lean + i, top + j, IR, j === 6 ? (i < 2 ? 2.2 : 3.6) : i < 2 ? 2.2 + (j < 2 ? 0.6 : 0) : i === 2 ? 4.4 : 3.6 + (j < 3 ? 0.8 : 0)); });
     }
-    for (const sx of [14, 46, 78, 110]) { T.rect(sx, CY - 2, 3, 6, IR, (i, j) => 2.4 + (i === 2 ? 1 : 0) + (j === 0 ? 0.8 : 0)); for (let j = 4; j < 10; j++) { T.set(sx, CY + j, RU, 1.4 - (j > 7 ? 0.6 : 0)); T.set(sx + 1, CY + j, RU, 2.2 - (j > 7 ? 0.8 : 0)); } }
+    for (const sx of [14, 46, 78, 110]) { T.rect(sx, CY - 3, 3, 7, IR, (i, j) => 2.4 + (i === 2 ? 1 : 0) + (j === 0 ? 0.8 : 0) - (j === 6 ? 1 : 0)); for (let j = 4; j < 11; j++) { T.set(sx, CY + j, RU, 1.6 - (j > 8 ? 0.8 : 0)); T.set(sx + 1, CY + j, RU, 2.4 - (j > 8 ? 0.8 : 0)); } }
     return T.img();
   } },
 ];

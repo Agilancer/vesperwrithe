@@ -55,8 +55,9 @@ export function basalt(T, x0, y0, x1, yb, o = {}) { const sd = o.seed ?? 1, R = 
     if (o.mask && !o.mask(x, y)) continue; const tp = top ? top(c.i, x, c) : y0; if (y < tp) continue; const J = jointsOf(c); let jt = 0, jd = 99;
     const dip = lxx > c.w * 0.3 && lxx < c.w * 0.7 ? 1 : 0; let seg = 0; for (const jy of J) { const dy = y - (jy + dip); if (dy >= -2 && dy <= 2 && Math.abs(dy) < Math.abs(jd)) jd = dy; if (y < jy + dip) seg++; }
     let v = t0 + c.tv - (c.rec ? 0.9 : 0) + (hash(c.i, seg, sd + 8) - 0.5) * 0.9 + (o.vol ? o.vol(x, y, c) : 0); if (lxx === 0 || (c.rec && lxx === 1)) { T.px(x, y, R[0]); continue; }
-    if (lxx < c.lf) v -= 1.25; else if (lxx >= c.w - c.rf) v += 1.1; if (c.arris && lxx === c.w - c.rf) v += 1.1; if (lxx === c.lf) v -= 0.4;
-    if (jd === 0) { T.px(x, y, R[0]); continue; } if (jd === 1) v += 1.2; else if (jd === -1) v -= 0.8;
+    if (o.soft) { if (lxx < c.lf && c.arris) v -= 0.9; else if (lxx >= c.w - c.rf) v += 0.8; }
+    else { if (lxx < c.lf) v -= 1.25; else if (lxx >= c.w - c.rf) v += 1.1; if (c.arris && lxx === c.w - c.rf) v += 1.1; if (lxx === c.lf) v -= 0.4; }
+    if (jd === 0) { T.px(x, y, o.soft ? at(R, v - 1.4) : R[0]); continue; } if (jd === 1) v += o.soft ? 0.7 : 1.2; else if (jd === -1 && !o.soft) v -= 0.8;
     if (y - tp < 2) v = lxx >= c.w - c.rf ? t0 + 3 : t0 + 2; if (y === tp && (lxx === 1)) continue;
     // a chipped corner: the top right of some segments lost a triangle (a darker hollow)
     for (const jy of J) { const dy = y - jy; if (dy > 1 && dy < 6 && lxx >= c.w - 6 + dy && hash(c.i, jy, sd + 4) > 0.72) v = t0 - 1.6; }

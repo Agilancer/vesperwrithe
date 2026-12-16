@@ -36,10 +36,9 @@ const pavRack = () => mk(178, 82, (img) => {
   for (const x0 of [11, 77]) { rod(img, x0, FY - 55, x0 + 10, FY - 63, WD, 2, 3); rod(img, x0 + 59, FY - 55, x0 + 49, FY - 63, WD, 2, 3); }
   timber(img, 1, FY - 69, 148, 6, { seed: 4, b: 2 }); for (let i = 0; i < 150; i++) { img.px(i, FY - 71, WD[3]); img.px(i, FY - 70, WD[i > 146 ? 3 : 2]); }
   for (const x of [7, 73, 139]) { rivet(img, x, FY - 67); }
-  finial(img, 8, FY - 72, 9); finial(img, 140, FY - 72, 9);
-  // two spent bolts shot into the cap beam, a hook with a coil of rope
+  finial(img, 8, FY - 72, 10); finial(img, 140, FY - 72, 10);
+  // two spent bolts shot into the cap beam
   for (const [x, y] of [[40, FY - 66], [101, FY - 65]]) { for (let i = 0; i < 8; i++) img.px(x - i, y - (i >> 2), i < 5 ? WD[3 + (i & 1)] : CP[2 - (i & 1)]); img.px(x + 1, y, DP[0]); }
-  hook(img, 120, FY - 63); coil(img, 122, FY - 57, 9, 12);
   // the pavises: on the ground in front of the rack, leaning on the rail; one black with red horns, one shot through, the newest unworn
   pavise(img, 9, FY - 49, 26, 46, { seed: 2, wear: 4 });
   pavise(img, 35, FY - 48, 25, 45, { seed: 5, wear: 2, bolt: [18, 12] });

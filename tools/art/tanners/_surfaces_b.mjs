@@ -1,0 +1,101 @@
+// Tanners' Steps surfaces, part B: walls of timber, hide and wool (roster in _surfaces_a.mjs).
+//  tn_loft_louvres | tn_pegged_hides | tn_skein_racks | tn_tanbark_stack | tn_watch_planking
+import { settle, P, G, idx, hash, lift, soak, mkI, rect, line, fit, field, paintCells, cellMap, cid, cset, pit, box, stud, pole, skein, oldStain, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CP, CPP, GL, PO, GD, HL, MADDER, WOAD, WELD, MADDER_O, WOAD_O, WELD_O, LIQUOR_O } from './_surfaces_kit.mjs';
+
+// a hide's outline: a stretched skin (body, four leg tabs, a neck tab) as a set of pegs around it; the edge between two pegs is
+// pulled in toward the middle (the scallop of a pegged skin). Returns { inside(x, y), pegs: [[x, y]] } in local coordinates.
+function hideShape(w, h, seed) {
+  const q = (n) => hash(n, seed, 91), cx = w / 2, cy = h / 2, pts = [];
+  // pegs at angles round an ellipse, the four legs and the neck pulled further out
+  const legs = [0.62 + q(1) * 0.12, 2.36 + q(2) * 0.12, 3.82 + q(3) * 0.12, 5.6 + q(4) * 0.12], neck = 4.71 + (q(5) - 0.5) * 0.2, tail = 1.57 + (q(6) - 0.5) * 0.2;
+  const n = 14 + Math.floor(q(7) * 4);
+  for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832 + q(8) * 0.3; let r = 0.78 + (q(k + 20) - 0.5) * 0.12;
+    for (const L of legs) { const d = Math.abs(((a - L + 9.42) % 6.2832) - 3.14); if (d < 0.32) r += (0.32 - d) * 0.9; }
+    { const d = Math.abs(((a - neck + 9.42) % 6.2832) - 3.14); if (d < 0.3) r += (0.3 - d) * 0.7; }
+    { const d = Math.abs(((a - tail + 9.42) % 6.2832) - 3.14); if (d < 0.18) r += (0.18 - d) * 0.8; }
+    pts.push([cx + Math.cos(a) * r * cx, cy + Math.sin(a) * r * cy]); }
+  // inside: polygon with each edge bowed inward at its middle (a scallop of depth ~ 8% of its length)
+  const poly = []; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; poly.push(a); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]); const dx = cx - mx, dy = cy - my, dl = Math.hypot(dx, dy) || 1; poly.push([mx + (dx / dl) * len * 0.1, my + (dy / dl) * len * 0.1]); }
+  const inside = (x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (((yi > y) !== (yj > y)) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  return { inside, pegs: pts };
+}
+
+export const ITEMS = [
+  // 6. a drying loft's louvres: oak posts and rails, boards set slanting so the rain runs off and the air goes through, each board's
+  //    lit lip and its shadow on the dark gap under it; through the gaps the hides hung inside show in slices; a board gone, one split
+  { k: 'tn_loft_louvres', title: 'Drying-loft louvres between oak posts, hides glimpsed in the gaps', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, EA, 0);
+    const bays = [[0, 44], [44, 42], [86, 42]], PO_W = 6;
+    // the hides inside: pale, raw and tanned skins hung on poles at different heights; only the gaps will show them
+    const inside = new Int8Array(S * S).fill(-1), hides = [[10, 4, 20, 46, 0], [36, 30, 14, 40, 1], [58, 8, 22, 52, 2], [92, 20, 18, 44, 0], [112, 0, 16, 38, 1], [70, 70, 20, 50, 1], [20, 72, 18, 44, 2], [100, 80, 22, 40, 0]];
+    hides.forEach(([x0, y0, w, h, kind]) => { for (let j = 0; j < h; j++) { const ww = Math.round(w * (j < 3 ? 0.9 : 1 - Math.max(0, j - h * 0.7) / h * 0.8)); for (let i = 0; i < ww; i++) { const X = ((x0 + i + Math.round((w - ww) / 2)) % S + S) % S, Y = ((y0 + j) % S + S) % S; inside[Y * S + X] = kind * 4 + (i < 2 ? 0 : i > ww - 3 ? 2 : 1); } } });
+    const HIDE = [[FC, 0.6], [GM, 0.4], [LT, 1]];
+    for (const [bx, bw] of bays) {
+      for (let y = 0; y < S; y++) { const r = y % 64; const rail = r < 7, j = (r - 7) % 7, gap = !rail && j >= 4;
+        for (let x = bx + PO_W; x < bx + bw; x++) { const xi = x - bx - PO_W, W = bw - PO_W;
+          if (rail) { P(im, x, y, idx(WD, [3.6, 3, 2.6, 2.4, 2.2, 1.8, 1].slice(r)[0] + (xi === W - 1 ? 0.5 : 0))); continue; }
+          const board = Math.floor((r - 7) / 7), missing = (bx === 44 && board === 4 && Math.floor(y / 64) === 0), split = bx === 86 && board === 2 && Math.floor(y / 64) === 1 && xi > 14 && xi < 26;
+          if (gap || missing) { const h = inside[y * S + x], deep = j === 4 || (missing && j === 0); if (h >= 0) { const [R, b] = HIDE[h >> 2]; P(im, x, y, idx(R, b + (h & 3) * 0.5 - (deep ? 0.8 : 0))); } else P(im, x, y, idx(EA, deep ? 0 : 0.6)); continue; }
+          // the board's face: lit lip, the face, the shaded lower edge; a short grain cluster here and there along it
+          let t = [3.5, 2.9, 2.5, 2][j] + (xi === W - 1 ? 0.4 : xi === 0 ? -0.6 : 0); if (j > 0 && j < 3 && hash(Math.floor((xi + board * 5) / 6), board + y, 7) < 0.18) t -= 0.6;
+          if (split && j === 2) t = 0.6;
+          P(im, x, y, idx(WD, t));
+        }
+      }
+      // the post: 6 wide, oak, east face lit, the rails' tenons pinned through it
+      for (let y = 0; y < S; y++) for (let i = 0; i < PO_W; i++) P(im, bx + i, y, idx(WD, [1.4, 2.4, 2.8, 3, 3.3, 2][i] + (y % 64 === 0 ? 0.6 : 0)));
+      for (const y of [2, 66]) { rect(im, bx + 2, y, 2, 2, (i, j) => idx(WD, j === 0 ? 4 : 1.6)); }
+    }
+    return settle(im);
+  } },
+  // 7. stretched hides pegged flat on a wall of boards to dry: every skin its own shape (legs, neck, a tail stub), the edge scalloped
+  //    between the pegs that hold it, tension lines running in from each peg; flesh sides limed pale, hair sides dark, one tanned red
+  { k: 'tn_pegged_hides', title: 'Stretched hides pegged flat on boards, each its own shape', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, WD, 1.6);
+    // the boards behind: upright, 10..14 wide, a dark joint, a nail pair at each cross batten
+    const ws = fit(S, (n, q) => 10 + Math.floor(q * 5), 17); let x = 0;
+    for (const w of ws) { const t = [1.4, 1.8, 2.1][Math.floor(hash(x, 1, 17) * 3)]; for (let y = 0; y < S; y++) for (let i = 0; i < w; i++) P(im, x + i, y, idx(WD, i === 0 ? 0.4 : t + (i === w - 1 ? 0.5 : 0) + (hash(x + i, y >> 3, 18) < 0.06 ? -0.6 : 0)));
+      for (const y of [30, 94]) { P(im, x + 3, y, idx(IR, 2)); P(im, x + w - 4, y, idx(IR, 2)); } x += w; }
+    // the hides: x, y (top left), w, h, colour [R, base], seed
+    const H = [[2, 4, 40, 52, [GM, 2], 1], [50, 10, 34, 44, [FC, 2.3], 2], [90, 2, 36, 56, [FC, 1.3], 3], [16, 66, 30, 40, [LT, 2.6], 4], [56, 62, 40, 58, [GM, 1.7], 5], [100, 70, 26, 38, [FC, 2.7], 6]];
+    for (const [hx, hy, w, h, [R, b], sd] of H) { const { inside, pegs } = hideShape(w, h, sd), I = (i, j) => inside(i + 0.5, j + 0.5);
+      for (let j = -2; j < h + 2; j++) for (let i = -2; i < w + 2; i++) { if (!I(i, j)) continue;
+        const up = !I(i, j - 1), dn = !I(i, j + 1), rt = !I(i + 1, j), lf = !I(i - 1, j);
+        let t = b + ((i - w / 2) - (j - h / 2)) / (w + h) * 1.2;                      // the skin is lit a touch toward its upper right
+        if (up || rt) t += 0.9; else if (dn || lf) t -= 0.9;
+        if (hash(Math.floor((i + sd * 3) / 4), Math.floor((j + sd) / 3), 92) < 0.12 && !up && !dn) t -= 0.6;     // patches where the fat was thick
+        P(im, hx + i, hy + j, idx(R, t)); }
+      // the shadow the skin's thickness throws on the boards (west and under)
+      for (let j = -2; j < h + 3; j++) for (let i = -3; i < w + 2; i++) if (!I(i, j) && (I(i + 1, j) || I(i, j - 1) || I(i + 1, j - 1))) lift(im, hx + i, hy + j, -1);
+      // a backbone line down the middle of the skin, and the tension lines from each peg toward the heart
+      for (let j = Math.round(h * 0.18); j < Math.round(h * 0.82); j++) if (j % 5 < 3) lift(im, hx + Math.round(w / 2 + Math.sin(j * 0.2 + sd) * 0.8), hy + j, -0.6);
+      for (const [px, py] of pegs) { const dx = w / 2 - px, dy = h / 2 - py, d = Math.hypot(dx, dy) || 1; for (let k = 2; k < 5; k++) lift(im, hx + Math.round(px + (dx / d) * k), hy + Math.round(py + (dy / d) * k), -0.5);
+        const X = hx + Math.round(px), Y = hy + Math.round(py); P(im, X, Y, idx(WD, 4)); P(im, X + 1, Y, idx(WD, 3)); P(im, X, Y + 1, idx(WD, 2)); P(im, X + 1, Y + 1, idx(EA, 1)); }
+    }
+    return settle(im);
+  } },
+  // 8. skeins (twisted hanks of wool) hung on poles to dry, the dyer's batches side by side: madder, woad, weld and undyed, each hank
+  //    folded over its pole (the fold rides over the pole), the twist in three tones; the poles on iron brackets; the wet ones drip
+  { k: 'tn_skein_racks', title: 'Dyed skeins on poles: madder, woad, weld and undyed', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, EA, 1);
+    // a dark board wall behind (it is all but hidden)
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const b = Math.floor(x / 16); P(im, x, y, idx(EA, x % 16 === 0 ? 0.4 : 1.4 + (hash(b, 1, 3) < 0.4 ? 0.5 : 0) + ((x % 16) === 15 ? 0.4 : 0))); }
+    const BATCH = [[CP[0], CP[1], CP[2]], [HL[2], HL[3], HL[4]], [GL[0], GL[1], GL[2]], [PO[1], PO[2], PO[3]], [GD[0], RB[2], RB[3]], [GD[0], GD[1], RB[3]], [GM[1], GM[2], GM[3]], [BN[0], BN[1], BN[2]]];
+    for (const [py, sd] of [[4, 1], [68, 2]]) {
+      // the pole: round, 4 rows, oak, carried on iron brackets every 64 (a strap down to a spike in the wall)
+      for (let x2 = 0; x2 < S; x2++) for (let j = 0; j < 4; j++) P(im, x2, py + 1 + j, idx(WD, [3.6, 3, 2.4, 1.2][j]));
+      for (let x2 = 0; x2 < S; x2++) lift(im, x2, py + 5, -1);
+      for (const bx of [30, 94]) { rect(im, bx, py - 3, 3, 10, (i, j) => idx(IR, 2.4 + (i === 2 ? 1 : i === 0 ? -0.8 : 0) + (j === 0 ? 0.8 : 0))); rect(im, bx - 1, py + 7, 5, 2, (i, j) => idx(IR, j === 0 ? 3 : 1.4)); }
+      // the batches: runs of 3..5 hanks of one dye, then another; each hank covers the pole where it is folded over it
+      let x = 2, bi = Math.floor(hash(sd, 1, 81) * 8);
+      while (x < S - 6) { const n = 3 + Math.floor(hash(x, sd, 82) * 3), D = BATCH[bi % 8];
+        for (let k = 0; k < n && x < S - 6; k++) { const w = 6 + (hash(x, sd, 83) < 0.4 ? 1 : 0), len = 30 + Math.floor(hash(x, sd, 84) * 18);
+          if ((x >= 28 && x <= 33) || (x >= 92 && x <= 97)) { x += 4; continue; }                                         // leave the brackets clear
+          skein(im, x, py, w, len, D, { twist: 5, flip: k % 2 === 1, seed: x + sd, tie: [EA[1], EA[2]] });
+          if (bi % 8 < 6 && hash(x, sd, 85) < 0.4) for (let j = 0; j < 3; j++) { const yy = py + len + 3 + j * 4; soak(im, x + 2, yy, [D[0], D[0], D[1], D[1]], 0); soak(im, x + 3, yy, [D[0], D[0], D[1], D[1]], 0); soak(im, x + 2, yy + 1, [D[0], D[0], D[1], D[1]], 0); }
+          x += w + 1 + (hash(x, sd, 86) < 0.3 ? 1 : 0); }
+        x += 2; bi += 1 + Math.floor(hash(x, sd, 87) * 3); }
+    }
+    return settle(im);
+  } },
+];

@@ -30,12 +30,12 @@ ITEMS.push(mk('whp_pier_head', 'Pier head: deck on a pile stub, knee braces, sto
   T((x0, role, t) => { grain(img, x0 + 1, x0 + 15, 10, 14, TAR, 2.5, t * 7 + 1, 2); bolt(img, x0 + 7, 10, IR, 2.6);
     if (!legRole(role)) return;
     const cx = x0 + 8;
-    endOn(img, cx - 7, 16, 14, 8, WD, 2.2, t + 3);                                                      // the cap-beam end
-    post(img, cx - 4, 24, 37, 8, WD, 1.9, (i, y) => (y < 27 ? 0.3 : y > 33 ? -0.5 : 0));                // the pile stub, weathered
-    for (let y = 26; y < 33; y++) if (y % 3 !== 1) { P(img, cx - 1, y, GM, 1.6); }                      // the bleached split down its face
-    for (let y = 29; y < 32; y++) P(img, cx + 2, y, WD, 1);
-    barn(img, cx - 3, 34, 0.6);
-    brace(img, cx - 7, 24, cx - 5, 32, 2, WD, 1.7); brace(img, cx + 4, 32, cx + 6, 24, 2, WD, 2.2);    // knee braces, pile to cap
+    // the bolster on the pile's head, its two knees curving down into the pile, the pile stub, the stone corbel it stands on
+    for (let j = 0; j < 5; j++) for (let i = 0; i < 14; i++) P(img, cx - 7 + i, 16 + j, WD, j === 0 ? 3 : j === 4 ? 1.2 : i === 13 ? 2.8 : i === 0 ? 1.4 : 2.2);
+    for (let j = 0; j < 7; j++) { const w = Math.round(3 * Math.sqrt(1 - ((j + 0.5) / 7) ** 2) * 1.2); for (let i = 0; i < w; i++) { P(img, cx - 4 - 1 - i, 21 + j, WD, i === w - 1 ? 1.2 : 1.8); P(img, cx + 4 + i, 21 + j, WD, i === w - 1 ? 2.6 : 2.2); } }
+    post(img, cx - 4, 21, 37, 8, WD, 1.9, (i, y) => (y > 33 ? -0.5 : 0));
+    for (let y = 24; y < 34; y++) if (y % 4 !== 3) P(img, cx - 1, y, WD, 1);                            // a check down the pile's face
+    bolt(img, cx - 1, 18, IR, 2.6); barn(img, cx - 3, 34, 0.6);
     for (let j = 0; j < 7; j++) { const ins = j < 3 ? 0 : (j - 2); for (let i = ins; i < 14 - ins; i++) P(img, cx - 7 + i, 37 + j, ST, (j === 0 ? 4.4 : j === 1 ? 3.6 : j === 6 || (j > 2 && i === ins) ? 1.4 : 3) + (i === 13 - ins ? 0.6 : 0)); } });   // the corbel, chamfered under
 }));
 
@@ -64,13 +64,11 @@ ITEMS.push(mk('whp_netloft_gallery', 'Net-loft gallery on joist ends, a net hung
   T((x0, role, t) => {
     grain(img, x0, x0 + 16, 4, 7, TAR, 2.2, t + 21, 2);
     endOn(img, x0 + 4, 8, 8, 9, WD, 2.2, t + 5);
-    // the net: from this joist's end to the next one east (x0 + 12 .. x0 + 20), and arriving from the last one west (x0 - 4 .. x0 + 4)
-    const swag = (x) => { const u = (((x - x0 - 12) % 16) + 16) % 16; if (u > 7) return -1; return Math.round(10 + 11 * Math.sin((Math.PI * (u + 0.5)) / 8)); };
-    for (let x = x0; x < x0 + 16; x++) { const u = x - x0; if ((u > 3 && u < 12) || (u <= 3 && (role === 'w' || role === 's')) || (u >= 12 && (role === 'e' || role === 's'))) continue;
-      const lo = swag(x); if (lo < 0) continue;
-      for (let y = 10; y <= lo; y++) { const a = (x + y) % 3, b = (x - y + 30) % 3; if (y === lo) P(img, x, y, BL, 2.2); else if (a === 0 || b === 0) P(img, x, y, BL, a === 0 && b === 0 ? 1.8 : 1.1); } }
-    if (role === 'm' || role === 'w' || role === 'c') gl(img, x0 + 14, 20, '.ab.|cdde|.ff.', { a: WD[4], b: WD[5], c: WD[2], d: WD[3], e: WD[4], f: WD[2] });
-    if (role === 'm' || role === 'e' || role === 'c') gl(img, x0 - 2, 20, '.ab.|cdde|.ff.', { a: WD[4], b: WD[5], c: WD[2], d: WD[3], e: WD[4], f: WD[2] });
+    // the net thrown over the fascia: its mesh hangs in front of the joist ends in a scallop to each tile, a cork at each low point
+    for (let x = x0; x < x0 + 16; x++) { const u = x - x0; if ((u < 2 && (role === 'w' || role === 's')) || (u > 13 && (role === 'e' || role === 's'))) continue;
+      const lo = Math.round(12 + 7 * Math.sin((Math.PI * (u + 0.5)) / 16));
+      for (let y = 6; y <= lo; y++) { const a = (x + y) % 4, b = (x - y + 40) % 4; if (y === lo) P(img, x, y, BL, 2.4); else if (y === lo - 1) P(img, x, y, BL, 1.2); else if (a === 0 || b === 0) P(img, x, y, BL, a === 0 && b === 0 ? 2.2 : y < 8 ? 1.8 : 1.3); } }
+    gl(img, x0 + 6, 19, '.ab.|cdde|.ff.', { a: WD[4], b: WD[5], c: WD[2], d: WD[3], e: WD[4], f: WD[2] });
   });
 }));
 
@@ -101,7 +99,7 @@ ITEMS.push(mk('whp_barge_gunwale', 'Barge gunwale: cap rail, rubbing strake, cli
       if (y < 4) { R = WD; t = [4.3, 3.6, 2.8, 1.4][y]; }
       else if (y < 9) t = y === 4 ? 0.6 : y === 5 ? 3.2 : 2.4 - (y === 8 ? 0.8 : 0);
       else if (y < 13) { R = GM; t = [2.8, 3.2, 2.2, 0.9][y - 9]; }
-      else { const s = (y - 13) % 6; t = s === 0 ? 0.4 : s === 1 ? 3 : 2 - (y > 24 ? 0.4 : 0); if (y > 19 && hash(x >> 2, y >> 1, 41) < 0.25 && s > 1) { R = SL; t = 1.2; } }
+      else { const s = (y - 13) % 6; t = s === 0 ? 0.4 : s === 1 ? 3 : 2 - (y > 24 ? 0.4 : 0); if (y > 22 + Math.floor(hash(x >> 2, 3, 41) * 4) && s > 1) { R = SL; t = y > 28 ? 0.8 : 1.2; } }
       if (y >= 33 || y >= b - 2) { R = CU; t = y === b ? 0 : x % 12 === 0 ? 0 : (y === 33 || y === b - 2) && x % 4 === 1 ? 1 : 0; }
       if (y === b && R !== CU) t = 0.4;
       if (x === W - 1 && y > 3) t += 0.5; if (x === 0 && y > 3) t -= 0.6;

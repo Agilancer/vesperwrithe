@@ -46,70 +46,66 @@ import { mk, item, lift, over, Shape, render, block, bar, bolt, spikeHead, rustR
   BN, RG, RB, RU, DT, CY } from './_scenery_kit2.mjs';
 
 // ------------------------------------------------------------ sw_horn_shield
-// a heater shield (26 px: 70 cm), boards running down it, faced and painted blood red with the black horns, bound in iron; hung by its guige
-// (a leather strap from the back near both top corners) over a spike in the rock. A sword hacked its upper left corner away; a bolt sticks in it.
-const hornShield = () => mk(30, 44, (img) => {
+// a heater shield (26 px: 70 cm) of boards, faced and painted blood red with the black horns, bound in iron; hung by its guige (a strap fixed to
+// the back near both top corners) over a spike in the rock. A sword hacked its upper left corner away; a crossbow bolt still stands in it.
+const hornShield = () => mk(32, 46, (img) => {
   const x0 = 4, x1 = 26, y0 = 15, y1 = 41, cx = 15, W = x1 - x0 + 1;
   const hw = (y) => { const v = (y - y0) / (y1 - y0); return v < 0.36 ? W / 2 : (W / 2) * Math.pow(Math.max(0, Math.cos(((v - 0.36) / 0.64) * Math.PI / 2)), 0.72); };
-  const hacked = (x, y) => (x - x0) + (y - y0) * 1.25 < 5;                                                  // the corner hacked away
+  const hacked = (x, y) => (x - x0) + (y - y0) * 1.2 < 5;                                                    // the corner hacked away
   const inS = (x, y) => y >= y0 && y <= y1 && Math.abs(x + 0.5 - (cx + 0.5)) <= hw(y) && !hacked(x, y);
-  // the guige: from both upper corners, behind the shield, up to the spike
-  strand(img, [[6, y0 + 1], [9, 10], [13, 4.5]], 2, 2, WD, 1); strand(img, [[24, y0 + 1], [21, 10], [16, 4.5]], 2, 2, WD, 2);
-  spikeHead(img, 13, 2, I, 2); img.px(16, 4, I[3]);
-  // the face: curved across (dark west, lit east), the iron binding round it, paint worn through to the boards in clusters
-  const dev = new Set(); horns(cx, y0 + 4, 'm', (x, y) => dev.add(y * 64 + x));
+  // the guige: up from behind the shield's top edge to the spike, over it
+  strand(img, [[8, y0], [10, 10], [13.5, 5]], 2, 2, WD, 1); strand(img, [[22, y0], [20, 10], [16, 5]], 2, 2, WD, 2);
+  spikeHead(img, 13, 2, I, 2);
+  // the face: curved across (dark west band, lit east band), paint over the boards, the iron binding round it
+  const dev = new Set(); horns(cx, y0 + 3, 'm', (x, y) => dev.add(y * 64 + x));
+  const chips = new Set(); for (const [x, y, w, h] of [[5, 22, 2, 3], [7, 33, 2, 2], [11, 38, 3, 2], [14, 40, 2, 1], [24, 19, 2, 2], [9, 17, 2, 2], [18, 37, 2, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) chips.add((y + j) * 64 + x + i);
   for (let y = y0; y <= y1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { if (!inS(x, y)) continue; const edge = !inS(x - 1, y) || !inS(x + 1, y) || !inS(x, y - 1) || !inS(x, y + 1);
-    const u = (x - x0 + 0.5) / W, cur = u < 0.16 ? -1 : u > 0.82 ? 1 : 0;
-    if (edge) { const lit = !inS(x, y - 1) || !inS(x + 1, y), cut = hacked(x - 1, y) || hacked(x, y - 1); img.px(x, y, cut ? WD[4] : I[lit ? (u > 0.5 ? 4 : 3) : 1]); continue; }
-    const worn = H(x >> 1, y >> 1, 41) > 0.84 && (u < 0.22 || y > y1 - 9 || y < y0 + 3), grainDark = (x - x0) % 6 === 5;
-    if (worn) { img.px(x, y, WD[cl(2 + cur + (grainDark ? -1 : 0), 1, 4)]); continue; }
+    const u = (x - x0 + 0.5) / W, cur = u < 0.17 ? -1 : u > 0.8 ? 1 : 0;
+    if (edge) { const top = !inS(x, y - 1), east = !inS(x + 1, y), cut = hacked(x - 1, y) || hacked(x, y - 1); img.px(x, y, cut ? WD[3] : I[top ? (u > 0.55 ? 4 : 3) : east ? 3 : 1]); continue; }
+    if (chips.has(y * 64 + x)) { img.px(x, y, WD[cl(2 + cur, 1, 3)]); continue; }
     if (dev.has(y * 64 + x)) { img.px(x, y, BK[cl(1 + cur, 0, 2)]); continue; }
-    img.px(x, y, CP[cl(2 + cur + (grainDark && y > y0 + 1 ? -1 : 0), 1, 3)]); }
-  // the hacked corner: raw splintered boards along the cut
-  for (let k = 0; k < 4; k++) { img.px(x0 + 4 - k, y0 + k + 1, WD[3]); img.px(x0 + 5 - k, y0 + k + 1, WD[2]); }
-  img.px(x0 + 1, y0 + 4, WD[4]); img.px(x0 + 4, y0, WD[4]);
-  // a split down the boards from the top edge
-  for (let y = y0 + 1; y < y0 + 10; y++) { img.px(19 + (y > y0 + 6 ? 1 : 0), y, CP[0]); img.px(20 + (y > y0 + 6 ? 1 : 0), y, CP[3]); }
-  // rivets along the binding
-  for (const [x, y] of [[9, y0 + 1], [15, y0 + 1], [22, y0 + 1], [x1 - 1, y0 + 7], [x0 + 1, y0 + 9], [x1 - 2, y0 + 15], [x0 + 3, y0 + 17], [cx, y1 - 2]]) img.px(x, y, I[4]);
-  // a crossbow bolt driven into the lower right, its shaft standing out toward us and up, two vanes
-  const bx = 20, by = 31; img.px(bx, by, BK[0]); img.px(bx - 1, by + 1, CP[0]);
-  strand(img, [[bx + 0.5, by - 0.5], [bx + 4, by - 3.5], [bx + 7.5, by - 6.5]], 2, 1, WD, 3);
-  for (let k = 0; k < 3; k++) { img.px(bx + 6 + k, by - 7 - k + 1, BN[2]); img.px(bx + 7 + k, by - 6 - k + 1, BN[1]); img.px(bx + 5 + k, by - 8 - k + 1, BN[3]); }
-  rime(img, 4, 26, { seed: 5, dens: 0.5, only: (x, y) => y >= y0 - 1 });
-  rime(img, 13, 15, { seed: 2, dens: 1, only: (x, y) => y < 6 });
-  rustRun(img, x1 - 1, y0 + 8, 5, 1); rustRun(img, x0 + 1, y0 + 11, 4, 1);
+    img.px(x, y, CP[cl(2 + cur, 1, 3)]); }
+  // the hacked corner: raw boards along the cut, a splinter or two
+  for (let k = 0; k < 5; k++) { const X = x0 + 4 - k, Y = y0 + Math.round(k * 0.85); if (inS(X + 1, Y)) img.px(X + 1, Y, WD[2]); }
+  img.px(x0 + 5, y0 - 1, WD[4]); img.px(x0, y0 + 5, WD[3]);
+  // a split down the boards from the top edge, its east lip catching the moon
+  for (let y = y0 + 1; y < y0 + 9; y++) { const X = 19 + (y > y0 + 5 ? 1 : 0); img.px(X, y, CP[0]); img.px(X + 1, y, CP[3]); }
+  // the bolt: it went in low on the right and stands out toward us, slanting up; its shadow on the paint, two pale vanes at its end
+  const bx = 21, by = 33; img.px(bx, by, OL); img.px(bx - 1, by + 1, CP[1]); img.px(bx - 2, by + 2, CP[1]);
+  for (let k = 1; k <= 6; k++) { img.px(bx + k, by - k, WD[3]); img.px(bx + k, by - k - 1, k > 1 ? WD[4] : WD[3]); }
+  for (const [x, y, c] of [[bx + 6, by - 9, BN[3]], [bx + 7, by - 9, BN[2]], [bx + 7, by - 8, BN[2]], [bx + 8, by - 8, BN[1]], [bx + 7, by - 6, BN[1]], [bx + 8, by - 6, BN[1]], [bx + 8, by - 7, BN[2]]]) img.px(x, y, c);
+  rime(img, 5, 26, { seed: 5, dens: 0.55, only: (x, y) => y >= y0 - 1 && y <= y0 + 1 });
+  rime(img, 13, 15, { seed: 2, dens: 1, only: (x, y) => y < 4 });
+  rustRun(img, x1, y0 + 6, 5, 1); rustRun(img, x0 + 1, y0 + 12, 4, 1);
   return []; });
 
 // ------------------------------------------------------------ sw_banner_rod
 // Velscour's gonfanon: blood red, hung by rings on an iron rod that rests in two forged wall hooks; the horns large on it; its foot is cut into
-// three tongues of flame, edged black, swept left by the wind off the crag. A bolt hole, a torn tongue, the hem darkened by weather.
+// three tongues of flame, edged black, licking left in the wind off the crag. A bolt hole, a torn tongue, the hem weathered dark.
 const bannerRod = () => mk(42, 72, (img) => {
-  const W = 42, Hh = 72, top = 8, body = 44, xl = 7, xr = 34, sh = new Shape(W, Hh);
-  // the tongues: centre at their root, length, width, how far the wind takes their tips
-  const tongues = [[11.5, 17, 9.5, 3.5], [20.5, 24, 9.5, 5], [29.5, 15, 9.5, 3]];
-  const tongueAt = (x, y) => { for (const [c, len, w, sw] of tongues) { const v = (y - body) / len; if (v < 0 || v > 1) continue; const off = -sw * Math.pow(v, 1.6) + Math.sin(v * 5 + c) * 0.7 * v, hw = (w / 2) * Math.pow(1 - v, 0.85) * (1 + 0.25 * Math.sin(v * Math.PI));
-      if (Math.abs(x + 0.5 - (c + off)) <= hw) return { c: c + off, hw, v }; } return null; };
-  for (let y = top; y < Hh; y++) for (let x = xl; x <= xr; x++) { const head = y === top && (x - xl) % 5 === 2; if (head) continue;
-    if (y < body) { if (y > body - 3 && x === 34 && y > body - 2) continue; sh.set(x, y, 1); continue; }
-    const t = tongueAt(x, y); if (t) { if (t.c > 27 && t.v > 0.3 && t.v < 0.5 && x + 0.5 > t.c + t.hw * 0.2) continue; sh.set(x, y, Math.abs(x + 0.5 - t.c) > t.hw - 1.1 ? 2 : 1); } }
-  // edge the tongues and the hem above them in black (the flame's outline)
-  for (let x = xl; x <= xr; x++) { if (sh.get(x, body - 1)) sh.set(x, body - 1, 2); if (sh.get(x, body - 2) && !tongueAt(x, body)) sh.set(x, body - 2, 2); }
-  for (let y = body; y < Hh; y++) for (let x = xl; x <= xr; x++) if (sh.get(x, y) === 1 && !sh.get(x, y + 1)) sh.set(x, y, 2);
-  // the horns, black
-  horns(20.5 | 0, 15, 'l', (x, y) => sh.set(x + 1, y, 3));
-  const fold = (x, y) => { const v = cl((y - top) / 30, 0, 1), scal = Math.cos(((x - xl - 2) * 2 * Math.PI) / 5), sway = y > body ? -(y - body) * 0.18 : 0,
-      broad = Math.sin(((x - xl + sway + 1.6 * Math.sin(y / 9)) * 2 * Math.PI) / 9.2 + 0.9); let f = lerp(scal * 0.9, broad, Math.min(1, v * 2.2)); if (x <= xl + 1) f -= 0.45; if (x >= xr - 1) f += 0.3; return f; };
-  cloth(img, sh, { 1: { R: CP, b: 2, max: 3 }, 2: { R: BK, b: 1, max: 2 }, 3: { R: BK, b: 1, max: 2 } }, fold);
-  // weather: the lower body darker in clusters, a bolt hole with frayed lips
-  shade(img, xl, body - 9, xr - xl + 1, 9, 1, (x, y) => H(x >> 1, y >> 2, 17) > 0.55 && sh.get(x, y) === 1);
-  for (const [x, y, c] of [[27, 33, OL], [28, 33, OL], [27, 34, OL], [28, 34, CP[0]], [26, 35, CP[3]], [29, 32, CP[3]]]) img.px(x, y, c);
-  // the rod and its rings, the two forged hooks from the wall, finials like little horns
-  for (let x = 2; x <= 39; x++) { img.px(x, 5, I[x > 30 ? 4 : 3]); img.px(x, 6, I[1]); }
-  for (let x = xl + 2; x <= xr; x += 5) { ring(img, x + 0.5, 6.5, 0.9, 2.4, I, 3); }
-  for (const hx of [5, 36]) { block(img, hx - 1, 0, 3, 5, I, 2, { hi: 1 }); img.px(hx - 2, 7, I[2]); img.px(hx - 2, 6, I[2]); img.px(hx + 2, 7, I[3]); img.px(hx + 2, 6, I[4]); img.px(hx - 1, 8, I[2]); img.px(hx, 8, I[2]); img.px(hx + 1, 8, I[3]); }
-  for (const [x, d] of [[1, -1], [40, 1]]) { img.px(x, 5, I[3]); img.px(x, 6, I[2]); img.px(x + d, 4, I[d > 0 ? 4 : 3]); img.px(x + d, 7, I[2]); }
-  rime(img, 2, 39, { seed: 8, dens: 0.55, only: (x, y) => y < 6 });
+  const W = 42, Hh = 72, top = 8, body = 45, xl = 7, xr = 34, sh = new Shape(W, Hh), rings = [9, 14, 19, 24, 29, 34 - 1];
+  // the tongues: root centre, length, root width, how far the wind takes the tip, the phase of its lick
+  const T = [[11.5, 16, 9, 4, 0.4], [20.5, 23, 9.5, 6, 2.1], [29.5, 14, 9, 3.5, 3.6]];
+  const at = (x, y) => { for (const [c, len, w, sw, ph] of T) { const v = (y - body) / len; if (v < 0 || v > 1) continue; const off = -sw * v * v + Math.sin(v * Math.PI * 1.5 + ph) * 1.3 * v, hw = (w / 2) * Math.pow(1 - v, 0.9);
+      if (Math.abs(x + 0.5 - (c + off)) <= hw) return { c: c + off, hw, v, c0: c }; } return null; };
+  for (let y = top; y < Hh; y++) for (let x = xl; x <= xr; x++) {
+    if (y === top && !rings.some((r) => Math.abs(x - r) <= 1)) continue;                                     // the head sags between the rings
+    if (y < body) { sh.set(x, y, y >= body - 2 ? 2 : 1); continue; }
+    const t = at(x, y); if (!t) continue; if (t.c0 > 27 && t.v > 0.32 && t.v < 0.5 && x + 0.5 > t.c) continue;   // a tear in the east tongue
+    sh.set(x, y, Math.abs(x + 0.5 - t.c) > t.hw - 1 || t.v > 0.82 ? 2 : 1); }
+  horns(20, 13, 'l', (x, y) => sh.set(x, y, 3));
+  const fold = (x, y) => { const m = cl((y - top) / 12, 0, 1), mm = m * m * (3 - 2 * m), lean = y > body ? -(y - body) * 0.3 : 0;
+    let f = (1 - mm) * 0.9 * Math.cos(((x - rings[0]) * 2 * Math.PI) / 5) + mm * Math.sin(((x - xl + lean) * 2 * Math.PI) / 9 + 0.9); if (x <= xl) f -= 0.5; if (x >= xr) f += 0.3; return f; };
+  cloth(img, sh, { 1: { R: CP, b: 2, min: 1, max: 3 }, 2: { R: BK, b: 1, min: 0, max: 2 }, 3: { R: BK, b: 1, min: 0, max: 1 } }, fold);
+  // weather: damp in the cloth over the hem, a bolt hole with frayed lips
+  shade(img, xl, body - 8, xr - xl + 1, 6, 1, (x, y) => sh.get(x, y) === 1 && H(x >> 1, y >> 1, 17) > 0.62);
+  for (const [x, y, c] of [[27, 34, OL], [28, 34, OL], [27, 35, OL], [28, 35, BK[0]], [26, 36, CP[3]], [29, 33, CP[3]], [26, 35, CP[1]]]) img.px(x, y, c);
+  // the rod on its rings, the forged wall hooks it rests in, horn-tipped finials
+  for (let x = 2; x <= 39; x++) { img.px(x, 5, I[x > 28 ? 4 : 3]); img.px(x, 6, I[1]); }
+  for (const r of rings) { img.px(r - 1, 5, I[2]); img.px(r - 1, 6, I[1]); img.px(r - 1, 7, I[2]); img.px(r + 1, 5, I[4]); img.px(r + 1, 6, I[3]); img.px(r + 1, 7, I[3]); img.px(r, 4, I[3]); img.px(r, 8, I[2]); }
+  for (const hx of [5, 36]) { block(img, hx - 1, 1, 3, 3, I, 2, { hi: 1 }); img.px(hx, 4, I[2]); img.px(hx - 1, 7, I[2]); img.px(hx, 7, I[2]); img.px(hx + 1, 7, I[3]); img.px(hx + 1, 6, I[3]); img.px(hx - 1, 6, I[1]); }
+  for (const [x, d] of [[1, -1], [40, 1]]) { img.px(x, 5, I[3]); img.px(x, 6, I[2]); img.px(x + d, 4, I[d > 0 ? 4 : 3]); img.px(x + d, 3, I[d > 0 ? 4 : 2]); img.px(x + d, 7, I[2]); }
+  rime(img, 2, 39, { seed: 8, dens: 0.5, only: (x, y) => y < 6 });
   return []; });
 
 // ------------------------------------------------------------ sw_guard_lantern

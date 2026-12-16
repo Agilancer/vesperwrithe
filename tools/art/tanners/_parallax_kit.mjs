@@ -38,7 +38,9 @@ export function comp(T, B) { for (let i = 0; i < B.d.length; i++) if (B.d[i] >>>
 // a strip: the sky (or an interior's back wall: so.interior = fn(T, H)), then layers: ctx.layer(t, fn) paints fn(B, H) on a clear layer, fogs it by t, rims it, lays it over
 export const strip = (H, so, fn) => () => { const T = new Cv(W, H, true); if (so.interior) so.interior(T, H); else sky(T, H, so);
   const ctx = { H, T, so, layer(t, f, o = {}) { const B = new Cv(W, H, true); f(B, H); if (t > 0 && !globalThis.__NOFOG) fog(B, t, H, so); if (o.rim !== false && !so.interior) rimL(B, t, H, so); comp(T, B); for (const l of B.L) l(T); T.flames.push(...B.flames); T.doors.push(...B.doors); return B; } };
-  fn(ctx, H, T); if (so.foot !== false) foot(T, so.ft ?? 5); return T; };
+  fn(ctx, H, T); if (so.foot !== false) foot(T, so.ft ?? 5); return so.shift ? rotate(T, so.shift) : T; };
+// turn a torus strip so that column `sh` becomes column 0 (lossless; puts the wrap point in a calm stretch of wall)
+export function rotate(T, sh) { const O = new Cv(W, T.h, true); for (let y = 0; y < T.h; y++) for (let x = 0; x < W; x++) O.d[y * W + x] = T.d[y * W + (((x + sh) % W) + W) % W]; O.flames = T.flames.map(([x, y]) => [(((x - sh) % W) + W) % W, y]); O.doors = T.doors; return O; }
 // darken the last rows a step: the strip's foot sits on the floor line
 export function foot(T, n = 5) { for (let y = T.h - n; y < T.h; y++) for (let x = 0; x < W; x++) { const c = T.get(x, y); if (c >>> 24 && (y - (T.h - n)) / n > 0.4) T.px(x, y, K.lit(c, -1)); } }
 // the lane at the foot of a strip: worn setts in rows 5 tall (lit tops), a dye stain in the joints where the gutter runs, h tall
@@ -65,6 +67,6 @@ export class Sil {
   paint(T, o = {}) { const B = { 1: o.base ?? Dp[1], 2: o.base2 ?? Dp[2], 3: o.base3 ?? Dp[0], 4: o.base4 ?? Dp[3] }, RT = { 1: St[3], 2: St[3], 3: St[2], 4: St[4] }, RR = { 1: St[2], 2: Dp[4], 3: St[1], 4: St[3] }, rank = { 0: -1, 4: 0, 2: 1, 1: 2, 3: 3 };
     for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const v = this.m[y * W + x]; if (!v) continue; let c = B[v]; if (rank[this.get(x, y - 1)] < rank[v]) c = o.rimT ?? RT[v]; else if (rank[this.get(x + 1, y)] < rank[v]) c = o.rimR ?? RR[v]; T.px(x, y, c); } }
 }
-export const silStrip = (H, fn, o = {}) => () => { const T = new Cv(W, H, true), S = new Sil(H), post = fn(S, T, H); S.paint(T, o); for (const l of S.lights) l(T); if (typeof post === 'function') post(T, H, S); return T; };
+export const silStrip = (H, fn, o = {}) => () => { const T = new Cv(W, H, true), S = new Sil(H), post = fn(S, T, H); S.paint(T, o); for (const l of S.lights) l(T); if (typeof post === 'function') post(T, H, S); return o.shift ? rotate(T, o.shift) : T; };
 // a dim warm pane on a silhouette (two values), laid after the mask
 export const slit = (S, x, y, w = 3, h = 5) => S.lights.push((T) => { T.rect(x, y, w, h, Wd[2]); T.rect(x, y + (h >> 1) + 1, w, h - (h >> 1) - 1, Wd[1]); });
