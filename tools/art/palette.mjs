@@ -96,7 +96,7 @@ export const ENV = {
   glassV: ramp('#1a0624', '#350a42', '#581466', '#82248a', '#ae46a8', '#da86c8'),
   // Bellmourn's lights (tools/art/bm_kit.mjs), index-parallel to `stone`: stone in lamplight, a warm grey at the stone's
   // own values that tops out warm white (never gold); stone by a fire, orange falling off to ember red-brown
-  lampstone: ramp('#120b14', '#231720', '#3a262a', '#553e37', '#745d48', '#978161', '#bdaf89', '#d9d7cb'),
+  lampstone: ramp('#120b14', '#231720', '#3a262a', '#5a3d32', '#7d5a3e', '#a47a48', '#c99f5e', '#e4c690'),
   firestone: ramp('#140a0e', '#2a1014', '#461a16', '#6a2818', '#92401c', '#b85c22', '#dc822e', '#f2a84a'),
   // limewash and daub by a fire, index-parallel to ARMS.linen and FOLK.cream
   fireplaster: ramp('#3e1c16', '#7a3a1c', '#b05a22', '#d8822e', '#f2aa4c'),

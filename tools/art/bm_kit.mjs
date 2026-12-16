@@ -105,9 +105,12 @@ function poolOn(P, L, cx, cy, bands, sy, o = {}) {
     const sc = si >= 0 ? stoneAt(img, x, y, c) : null;
     const d = sc ? Math.hypot(sc[0] + 0.5 - cx, (sc[1] + 0.5 - cy) / sy) : Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / sy); if (d > rw) continue;
     // stone by a fire stays stone: only the stones at its heart take the fire's ramp, a step up and never past the
-    // fifth (under the flames' own); round them the warm grey a step up, then warmth alone out to the edge. Brick,
+    // fifth (under the flames' own; the one exception is a hearth arch's own ring, laid by hand with lightRegion in
+    // paintLodge, which faces the fire all round); round them the warm grey a step up, then warmth alone out to the edge. Brick,
     // plaster and wood take the fire's ramps: a core two up, a band one, then the ember's tint alone.
-    if (o.fire && si >= 0) { const heart = d <= rc, up = d <= rc * 1.6 ? Math.min(1, 5 - si) : 0; if (up > 0 || (heart && up < 0)) L.add(x, y, up); L.tint[i] = heart ? 2 : 1; L.keep[i] = 0; continue; }
+    // (stone that is no stone's face, a moulding or a shadow line, takes nothing past the middle band: a pool's edge
+    // judged by the pixel would draw a compass arc across it)
+    if (o.fire && si >= 0) { if (!sc && d > rc * 1.6) continue; const heart = d <= rc, up = d <= rc * 1.6 ? Math.min(1, 5 - si) : 0; if (up > 0 || (heart && up < 0)) L.add(x, y, up); L.tint[i] = heart || L.tint[i] === 2 ? 2 : 1; L.keep[i] = 0; continue; }
     let up = d <= rc ? 2 : o.fire ? (d <= rc * 1.6 ? 1 : 0) : 1;
     if (o.cold) { if (si < 6) { L.add(x, y, up); if (!L.tint[i]) L.keep[i] = 1; } continue; }
     // stone under a lamp: its core a step up, the band round it warm and no brighter (the warm grey sits half a step
@@ -209,13 +212,14 @@ export function win(P, x, y, w, h, o = {}) {
   if (o.shutters) { const sw = Math.ceil(w / 2) + 1, R = o.shutters; for (const sx of [x - 3 - sw, x + w + 3]) { planks(img, sx, y - 2, sw, h + 4, R, 2, 4, true, sx); rect(img, sx, y - 2, sw, 1, idx(R, 3)); for (const yy of [y + 3, y + h - 5]) { rect(img, sx, yy, sw, 2, IR[1]); rect(img, sx, yy, sw, 1, IR[3]); } } }
   if (o.box) flowerBox(img, x - 3, y + h + 5, w + 6, o.box);
   if (o.cat) cat(img, x + w - 9, y + h + 2, o.cat);
-  if (lit && !o.shut) { if (MODE.town) spill(P, x, y + h + (o.stone ? 3 : 2), w, 10); else glow(P, cx, y + h / 2, [[Math.max(w, h) * 0.5 + 6, 1]], 1);
+  if (lit && !o.shut) { if (MODE.town) { if (o.nosill) spill(P, x, y + h, w, 0); else spill(P, x - 4, y + h + (o.stone ? 3 : 2), w + 8, 3); } else glow(P, cx, y + h / 2, [[Math.max(w, h) * 0.5 + 6, 1]], 1);
     if (o.spill) { P.lm.region(Math.round(cx - 26), P.FLY, Math.round(cx + 26), P.FLY + 3, (xx, yy) => (Math.abs(xx - cx) < 26 - (yy - P.FLY) * 5 ? 1 : 0)); for (let xx = Math.round(cx - 26); xx <= cx + 26; xx++) for (let yy = P.FLY; yy < P.FLY + 4; yy++) P.lm.cool(xx, yy); } }
   if (MODE.town) (P.wins ||= []).push([x - 2, y - 2, w + 4, h + 4 + (o.nosill ? 0 : 5)]);
 }
-// a lit window's light falling out over its sill and down the wall under it: a short warm wedge, narrowing as it falls
-// (the sill a step up; under it on timber and limewash a step, on stone only warmth, so it never sits as a pale ledge)
-export function spill(P, x, ys, w, depth) { for (let r = 0; r < depth; r++) { const hw = w / 2 + 3 - r * 0.8, cx = x + w / 2; for (let xx = Math.floor(cx - hw); xx < cx + hw; xx++) { const c = P.back.get(xx, ys + r); if (r < 3 || !SI.has(c)) P.lm.add(xx, ys + r, 1); P.lm.cool(xx, ys + r); } } }
+// A lit window's light out of doors: the sill a step up and warm (its own width, no further: the caller passes it),
+// then three rows under it warm, the first a step up on timber and limewash only, narrowing (no stamp down the wall).
+// ys: the sill's top row, sh its height.
+export function spill(P, x, ys, w, sh = 2) { for (let r = 0; r < sh + 3; r++) { const u = r - sh, hw = u < 0 ? w / 2 : w / 2 + 2 - u * 1.5, cx = x + w / 2; for (let xx = Math.floor(cx - hw); xx < cx + hw; xx++) { const c = P.back.get(xx, ys + r); if (u < 0 || (u === 0 && !SI.has(c))) P.lm.add(xx, ys + r, 1); P.lm.cool(xx, ys + r); } } }
 export function flowerBox(img, x, y, w, kind = 1) {
   box(img, x, y, w, 6, W, 2, { flat: 1 }); rect(img, x + 2, y + 6, 2, 3, IR[1]); rect(img, x + w - 4, y + 6, 2, 3, IR[1]);
   const FLW = kind === 2 ? [E.gold[4], A.plum[3], E.gold[4]] : kind === 3 ? [A.linen[4], A.plum[4], A.linen[4]] : [A.crimson[3], A.crimson[4], E.gold[4]];
@@ -384,7 +388,7 @@ export function shopWindow(P, x, y0, w, kind = 0) {
   // what is in it: a row of things in silhouette against the light
   for (let i = 0; i < Math.floor(w / 12); i++) { const cx = x + 6 + i * 12, t = (i + kind) % 4, D = W[0]; if (t === 0) { rect(img, cx - 3, y + h - 12, 6, 12, D); rect(img, cx - 1, y + h - 16, 2, 4, D); } else if (t === 1) img.ellipse(cx, y + h - 6, 4, 6, D); else if (t === 2) { rect(img, cx - 4, y + h - 5, 8, 5, D); rect(img, cx - 2, y + h - 9, 4, 4, D); } else { rect(img, cx - 1, y + h - 18, 2, 18, D); rect(img, cx - 3, y + h - 14, 6, 2, D); } }
   box(img, x - 6, y + h + 3, w + 12, 4, W, 3, { flat: 1 }); for (const k of [0, w - 3]) { rect(img, x + k, y + h + 7, 3, 9, W[1]); line(img, x + k + 1, y + h + 7, x + k + (k ? 5 : -5), y + h - 4, IR[2]); }
-  if (MODE.town) { spill(P, x - 4, y + h + 3, w + 8, 12); for (let xx = x - 10; xx <= x + w + 10; xx++) for (let yy = y0; yy < y0 + 4; yy++) if (Math.abs(xx - x - w / 2) < w / 2 + 10 - (yy - y0) * 6) { P.lm.add(xx, yy, 1); P.lm.cool(xx, yy); } (P.wins ||= []).push([x - 3, y - 3, w + 6, h + 10]); }
+  if (MODE.town) { spill(P, x - 6, y + h + 3, w + 12, 4); for (let xx = x - 10; xx <= x + w + 10; xx++) for (let yy = y0; yy < y0 + 4; yy++) if (Math.abs(xx - x - w / 2) < w / 2 + 10 - (yy - y0) * 6) { P.lm.add(xx, yy, 1); P.lm.cool(xx, yy); } (P.wins ||= []).push([x - 3, y - 3, w + 6, h + 10]); }
   else { glow(P, x + w / 2, y + h / 2, [[w * 0.5 + 8, 1]], 0.9); P.lm.region(x - 10, y0, x + w + 10, y0 + 3, (xx, yy) => (Math.abs(xx - x - w / 2) < w / 2 + 10 - (yy - y0) * 6 ? 1 : 0)); }
 }
 
