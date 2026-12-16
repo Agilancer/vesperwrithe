@@ -9,7 +9,7 @@
 //  sw_oilskins      Oilskins on pegs            50x46 [38] an oiled smock, a sou'wester and tarred sea boots hung on a peg rail
 //  sw_fish_string   A string of fish            26x39 [36] three mackerel and a codling through the gills on a withy rod slung from a spike
 //  sw_green_pennant The guard's pennant         56x60 [80] a forest-green swallow-tail on an ash staff in an iron wall socket, hanging limp and wet
-//  sw_cleat_hank    Cleat with a hung coil      28x38 [30] a cast-iron horn cleat on an oak pad, a line made fast in figure-eights, its coil hung from a horn in a tall loop
+//  sw_cleat_hank    Cleat with a hung coil      28x38 [66] a cast-iron horn cleat on an oak pad, a line made fast in figure-eights, its coil hung from a horn in a tall loop
 //  sw_tide_board    Tide-table board            32x42 [52] a weathered board under a drip-cap: moon-phase row, ruled columns of worn figures (illegible)
 //  sw_rope_fender   Rope fender                 18x46 [30] a coach-whipped rope fender on a short chain from a ringbolt, rubbed pale where hulls ground it
 // ceiling (sc_, hung from the top row)
@@ -310,7 +310,7 @@ export const ITEMS = [
   lift(item('sw_oilskins', 'Oilskins on a tarred peg rail: an oiled smock hung by its neck loop with stiff shining creases, a black sou\'wester by its tie, a pair of tarred sea boots by their pull loops', 'wall', oilskins), 38),
   lift(item('sw_fish_string', 'A string of fish through the gills on a withy rod, slung by a cord from an iron spike: three mackerel (18 px, 40 cm) with barred blue backs and a mottled codling (25 px, 60 cm)', 'wall', fishString), 36),
   lift(item('sw_green_pennant', 'The Wharf guard\'s forest-green swallow-tail lashed along an ash staff in an iron wall socket, hanging limp and wet, a pale anchor half worn off at the hoist', 'wall', greenPennant), 80),
-  lift(item('sw_cleat_hank', 'A cast-iron horn cleat bolted to a tarred oak pad, a line made fast on it in figure-eights, the rest coiled and hung from the east horn by a bight through its neck, falling in a tall loop', 'wall', cleatHank), 30),
+  lift(item('sw_cleat_hank', 'A cast-iron horn cleat bolted to a tarred oak pad, a line made fast on it in figure-eights, the rest coiled and hung from the east horn by a bight through its neck, falling in a tall loop', 'wall', cleatHank), 66),
   lift(item('sw_tide_board', 'A painted tide-table board under a little gable drip-cap: a row of moon phases, ruled columns of worn figures, a wave mark; damp and salt-bloomed at its foot', 'wall', tideBoard), 52),
   lift(item('sw_rope_fender', 'A coach-whipped rope fender on a short chain from a ringbolt, a tarred crown, rubbed pale where hulls ground it, its core\'s tail frayed', 'wall', ropeFender), 30),
 ];
