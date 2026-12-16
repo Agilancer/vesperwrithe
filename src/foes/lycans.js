@@ -10,8 +10,8 @@ const done = (e, F, cd, rest = 'idle') => { if (F.done(e)) { go(e, F, rest); e.c
 // the hunter's day: far off it runs on all fours, near it prowls upright; a wall or a drop stops it
 function hunt(e, F, stop, fast = 2.6, far = 110) {
   const dx = Math.abs(F.dx(e));
-  if (dx > far) { if (e.state !== 'run') go(e, F, 'run'); if (!toward(e, F, fast, stop)) go(e, F, 'idle'); return; }
-  if (toward(e, F, undefined, stop)) { if (e.state !== 'move') go(e, F, 'move'); } else if (e.state !== 'idle') go(e, F, 'idle');
+  if (dx > far) { if (e.state !== 'run' || e.anim !== 'run') go(e, F, 'run'); if (!toward(e, F, fast, stop)) go(e, F, 'idle'); return; }
+  if (toward(e, F, undefined, stop)) { if (e.state !== 'move' || e.anim !== 'move') go(e, F, 'move'); } else if (e.state !== 'idle') go(e, F, 'idle');
 }
 // the spring: a crouch (the tell), the leap at where he is, the claws out all the way down, the landing
 function spring(e, F, vy, vmax) {
@@ -48,8 +48,10 @@ function rally(e, F) {
 }
 // on its cooldown, near him: it prowls to and fro at a length off, facing him, never stood still in his reach
 function stalk(e, F, hold) {
+  if (F.G.enemies.some((o) => o !== e && !o.dead && !o.dying && o.ground !== false && Math.abs(o.y - e.y) < 20 && Math.abs(o.x - e.x) < 20)) e.wide = F.G.tick + 40;   // a body at its shoulder: a stride wider
+  if (e.wide > F.G.tick) hold += 30;
   const p = F.p, sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.05) * 14, d = p.x + (Math.sign(e.x - p.x) || 1) * (hold + sway) - e.x;
-  if (Math.abs(d) > 3) { e.face = Math.sign(d); const m = F.walk(e, speedOf(e, F)); F.face(e); if (m) { if (e.state !== 'move') go(e, F, 'move'); return; } }
+  if (Math.abs(d) > 3) { e.face = Math.sign(d); const m = F.walk(e, speedOf(e, F)); F.face(e); if (m) { if (e.state !== 'move' || e.anim !== 'move') go(e, F, 'move'); return; } }
   F.face(e); if (e.state !== 'idle') go(e, F, 'idle');
 }
 const tok = (e, F) => F.claimToken(e, 1, 140);

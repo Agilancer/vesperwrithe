@@ -51,7 +51,7 @@ const crowded = (e, F) => F.G.enemies.some((o) => o !== e && !o.dead && !o.dying
 function prowl(e, F, p, hold) {
   const sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.05) * 10, tx = p.x + (Math.sign(e.x - p.x) || 1) * (hold + sway), d = tx - e.x;
   let m = false; if (Math.abs(d) > 3) { e.face = Math.sign(d); m = F.walk(e, spd(e, F, 1) * 0.6); }
-  F.face(e); F.anim(e, m ? 'walk' : 'idle');
+  F.face(e); F.anim(e, m ? 'walk' : 'idle'); return m;
 }
 
 export default {
@@ -141,14 +141,14 @@ export default {
   hound(e, F, p, st, dx) {
     const ad = Math.abs(dx), sp = e.rally > F.G.tick ? 1.15 : 1;
     switch (e.state) {
-      case 'run': {
-        F.face(e); const k = rankOf(e, F, p), mate = k.ahead;
+      case 'run': case 'hold': {
+        F.face(e); const k = rankOf(e, F, p), mate = k.ahead; e.state = 'run';
         if (mate && ad < 150 && Math.abs(p.y - e.y) < 50 && e.ground && !(e.flankT > F.G.tick) && (mate.state === 'run' || mate.state === 'crouch')) {   // a mate in front of it: over him, to his back
           if (F.vault(e, p.x - Math.sign(dx) * F.irnd(40, 56))) { e.flankT = F.G.tick + 200; e.mv.after = (q) => { q.cd = Math.min(q.cd, 12); F.face(q); }; if (mate.state === 'run' && mate.cd > 0) go(mate, 'feint', F, 'attack'); return; }
         }
         const hold = k.n ? 70 + 34 * k.n : 0;   // the hounds behind keep a length apiece back
         if (ad > hold + 8 || ad > 150) { F.anim(e, ad > 150 ? 'run' : 'walk'); if (!stride(e, F, spd(e, F, 1) * sp)) F.anim(e, 'idle'); }
-        else prowl(e, F, p, hold);
+        else if (!prowl(e, F, p, hold)) e.state = 'hold';   // stood on its length (not a run that is stuck)
         if (e.cd <= 0 && e.ground && ad < 130 && ad > 44 && Math.abs(p.y - e.y) < 60) { if (F.claimToken(e, 1, 120)) go(e, 'crouch', F, 'attack'); else e.cd = F.irnd(14, 26); }
         else if (ad < 26 && e.ground) { e.face = -Math.sign(dx) || -e.face; go(e, 'back', F, 'run'); }
         return;
@@ -188,7 +188,10 @@ export default {
         if (crowded(e, F)) e.wide = F.G.tick + 40;   // a body at its shoulder: it takes the ring a stride wider a while
         const k = rankOf(e, F, p, e.side), ring = 58 + 38 * k.n + (e.jit ?? (e.jit = F.irnd(0, 10))) + (e.wide > F.G.tick ? 30 : 0), sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.05) * 18;
         if (k.same - k.other >= 2 && k.n === 0 && ad < 120 && F.vault(e, p.x - e.side * ring)) { e.side = -e.side; return; }   // the side is crowded: over him to the other
+        const at = Math.sign(e.x - p.x) || e.side;   // its ring is on his far side: over him to it, close to (never through him); or it keeps this side
+        if (at !== e.side && ad < 110) { if (!(e.ground && ad > 30 && F.vault(e, F.clamp(p.x + e.side * ring, 24, F.G.rw - 24)))) e.side = at; return; }
         const tx = F.clamp(p.x + e.side * (ring + sway), 24, F.G.rw - 24), d = tx - e.x;
+        if (Math.abs(tx - p.x) < ring - 24) { e.side = -e.side; return; }   // no room on this side (the room's end): the other
         if (Math.abs(d) > 2) { e.face = Math.sign(d); F.anim(e, Math.abs(d) > 70 ? 'run' : 'walk'); if (F.navStep(e, e.face * spd(e, F, 1) * (Math.abs(d) > 70 ? 1.6 : 1)) && !e.mv) e.side = -e.side; }
         else { F.face(e); F.anim(e, 'idle'); }
         return;
@@ -204,8 +207,11 @@ export default {
         return;
       case 'flank':   // the sprint past him: along the floor, over him when it is close, then round on his back
         if (Math.sign(e.x - p.x) !== e.bside || Math.abs(e.x - p.x) < 24) {
-          e.face = Math.sign(dx) || e.face; F.anim(e, 'run'); stride(e, F, spd(e, F, 2.6) * 1.15);
+          e.face = Math.sign(dx) || e.face; F.anim(e, 'run');
+          if (F.navStep(e, e.face * spd(e, F, 2.6) * 1.15)) { if (!e.mv) { F.releaseToken(e); go(e, 'circle', F, 'walk'); } return; }   // the way is shut: back to its ring
+          if (e.mv) { e.mv.after = (q) => { q.state = 'flank'; }; return; }   // a ledge or a gap hopped on the way
           if (ad < 64 && e.ground && F.vault(e, p.x + e.bside * F.irnd(40, 52))) { e.mv.after = (q) => { q.state = 'flank'; F.face(q); q.tm = 200; }; return; }
+          if (ad < 36 && Math.abs(p.y - e.y) < 40) { go(e, 'bite', F, 'attack'); return; }   // no way over him: it bites where it is
           if (e.tm > 160) { F.releaseToken(e); go(e, 'circle', F, 'walk'); }
           return;
         }
@@ -224,9 +230,10 @@ export default {
   turn(P, F, p) {
     P.t = F.irnd(50, 100); const free = P.m.filter((w) => !w.dead && !w.dying && w.state === 'circle' && !w.mv);
     if (!free.length) return;
-    const front = free.filter((w) => Math.sign(w.x - p.x) === p.face).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+    const score = (w) => Math.abs(w.x - p.x) - (Math.sign(w.x - p.x) === p.face ? 400 : 0), front = free.slice().sort((a, b) => score(a) - score(b))[0];   // the feint comes at his face if it can
     const fl = front && free.find((w) => w !== front);
-    if (fl && F.claimToken(fl, 1, 260)) { go(front, 'feint', F, 'run'); front.fk = undefined; go(fl, 'flank', F, 'run'); fl.bside = -Math.sign(front.x - p.x) || -p.face; P.t += 40; return; }
+    const bside = -Math.sign(front.x - p.x) || -p.face, bx = p.x + bside * 48, room = bx > 24 && bx < F.G.rw - 24 && F.floorAt(bx, p.y - 30, p.y + 30) !== null;   // room at his back to land in
+    if (fl && room && F.claimToken(fl, 1, 260)) { go(front, 'feint', F, 'run'); front.fk = undefined; go(fl, 'flank', F, 'run'); fl.bside = bside; P.t += 40; return; }
     const pick = free[F.irnd(0, free.length - 1)]; if (F.claimToken(pick, 1, 180)) go(pick, 'rush', F, 'run'); else P.t = F.irnd(16, 30);
   },
   // ---- the tusk boar: rakes the floor with a forefoot twice, then charges in a straight line until something
