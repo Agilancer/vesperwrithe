@@ -64,7 +64,7 @@ export function tube(img, pts, o = {}) { const R = o.R || I, b = o.b ?? 2, P = p
   for (const [x, y, s, tx, ty] of P) { if (o.from !== undefined && s < o.from) continue; if (o.to !== undefined && s > o.to) continue;
     const t = s / (L || 1), w = o.w0 !== undefined ? lerp(o.w0, o.w1 ?? o.w0, t) : (o.w ?? 2), n = Math.max(1, Math.round(w));
     let nx = -ty, ny = tx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; }
-    for (let k = 0; k < n; k++) { const off = k - (n - 1) / 2, u = (k + 0.5) / n;
+    for (let k = 0; k < n; k++) { const off = k - (n - 1) / 2 + (o.off ?? 0), u = (k + 0.5) / n;
       let tt = b + (n === 1 ? 0 : n === 2 ? (k === 1 ? 1 : -1) : u < 0.34 ? -1 : u > 0.67 ? 1 : 0);
       if (o.glint && n >= 2 && k === n - 1 && Math.floor(s / o.glint) % 3 === 0) tt += 1;
       img.px(Math.round(x + nx * off), Math.round(y + ny * off), idx(R, tt)); } }
@@ -73,9 +73,10 @@ export function tube(img, pts, o = {}) { const R = o.R || I, b = o.b ?? 2, P = p
 // a darker midrib, o.lobes: scalloped edge (acanthus) with that many px per lobe
 export function blade(img, pts, wmax, R, b, o = {}) { const P = path(pts, 0.3), L = P.length ? P[P.length - 1][2] : 1;
   for (const [x, y, s, tx, ty] of P) { const t = s / L; let w = o.base ? wmax * Math.pow(1 - t, 0.8) : wmax * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.05)), 0.7);
-    if (o.lobes) w *= 0.7 + 0.3 * Math.abs(Math.sin(s * Math.PI / o.lobes)); let nx = -ty, ny = tx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; }
+    let notch = false; if (o.lobes) { const f = (s / o.lobes) % 1; w *= o.sharp ? 0.5 + 0.5 * Math.sqrt(f) : 0.7 + 0.3 * Math.abs(Math.sin(s * Math.PI / o.lobes)); notch = o.sharp && f < 0.18 && t > 0.15 && t < 0.9; }
+    let nx = -ty, ny = tx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; }
     for (let k = -Math.ceil(w); k <= Math.ceil(w); k++) { if (Math.abs(k) > w) continue; const lit = k > 0, edge = Math.abs(k) >= w - 0.8;
-      let tt = b + (lit ? (edge ? 1 : 1) : edge ? -1 : 0); if (Math.abs(k) < 0.6 && o.rib !== false && w > 1.2) tt = b - 1 + (o.ribLit ? 2 : 0);
+      let tt = b + (lit ? 1 : edge ? -1 : 0); if (Math.abs(k) < 0.6 && o.rib !== false && w > 1.2) tt = b - 1 + (o.ribLit ? 2 : 0); if (notch && Math.abs(k) > w * 0.45) tt = b - 1;
       img.px(Math.round(x + nx * k), Math.round(y + ny * k), idx(R, tt)); } }
   return P; }
 
@@ -117,10 +118,16 @@ export function gScroll(img, pts, o = {}) { const all = [...pts]; const R = o.R 
     // the curl's centre sits to one side of the tangent, so the spiral leaves the spine smoothly
     const side = dir, cx = p[0] + Math.cos(ang + side * Math.PI / 2) * r, cy = p[1] + Math.sin(ang + side * Math.PI / 2) * r, a0 = Math.atan2(p[1] - cy, p[0] - cx);
     return spiral(cx, cy, r, a0, o.turns ?? 0.95, side, 0.35); };
-  if (o.v0) tube(img, curl(false, o.v0).reverse(), { R, b, w0: 1, w1: w });
+  const c0 = o.v0 ? curl(false, o.v0).reverse() : null, c1 = o.v1 ? curl(true, o.v1) : null;
+  if (c0) tube(img, c0, { R, b, w0: 1, w1: w });
   tube(img, all, { R, b, w, glint: o.glint });
-  if (o.v1) tube(img, curl(true, o.v1), { R, b, w0: w, w1: 1 });
+  if (c1) tube(img, c1, { R, b, w0: w, w1: 1 });
+  if (w >= 3 && o.groove !== false) { const sp = [...(c0 ? c0.slice(0, -1) : []), ...all, ...(c1 ? c1.slice(1) : [])]; tube(img, sp, { R, b: b - 1, w: 1, off: -(w - 1) / 2 + 0.5, from: 2, to: path(sp).slice(-1)[0][2] - 2 }); }
   return img; }
+// an acanthus leaf with pointed lobes toward its tip and a curled-over tip (a little volute), lit above
+export function acanthusL(img, pts, w = 2.8, o = {}) { const R = o.R || G, b = o.b ?? 2; const P = blade(img, pts, w, R, b, { lobes: o.lobes ?? 3, sharp: true, base: o.base });
+  if (o.curl) { const e = P[P.length - 1], [r, dir] = o.curl, cx = e[0] - e[4] * dir * r, cy = e[1] + e[3] * dir * r; tube(img, spiral(cx, cy, r, Math.atan2(e[1] - cy, e[0] - cx), 0.85, dir, 0.4), { R, b, w0: 2, w1: 1 }); }
+  return P; }
 // a run of gilt beads along a horizontal line (a bead-and-reel moulding): every `step` px a bead, reels between in the shade tone
 export function beadRow(img, x0, x1, y, step = 3) { for (let x = x0; x <= x1; x++) { const k = (x - x0) % step; img.px(x, y, k === 0 ? G[3] : k === 1 ? G[2] : G[1]); img.px(x, y + 1, k === 0 ? G[2] : G[0]); } }
 // an acanthus leaf: a gilt blade curling over at its tip, scalloped, from (x0, y0) along pts

@@ -85,11 +85,11 @@ export const ITEMS = [
   { k: 'by_memento_frieze', title: 'Memento mori frieze over rendered flint', kind: 'wall', paint() {
     const S = 256, im = mkI(S, LM, 1.6), F = field(9, S, 5, 5), Hf = field(4, S, 4, 3);
     // the flint under the render
-    limeGround(im, 1, 51); rubble(im, { seed: 23, tries: 4000, w: (f, q) => 6 + Math.floor(q * 5), h: (f, q) => 5 + Math.floor(q * 4), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 23)), seed: 2300 + k }) }); jointShade(im, -1);
+    limeGround(im, 1, 51); rubble(im, { seed: 23, tries: 30000, w: (f, q) => (f < 0.2 ? 9 : f < 0.6 ? 6 : 4) + Math.floor(q * 5), h: (f, q) => (f < 0.2 ? 7 : f < 0.6 ? 5 : 3) + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 23)), seed: 2300 + k }) }); jointShade(im, -1);
     // the lime render over it: rough-cast in small 2 x 2 clusters, fallen away in three ragged patches that show the flint
     const holes = [[26, 30, 26, 14, 3], [170, 40, 18, 10, 5], [58, 190, 30, 16, 8], [200, 222, 20, 12, 6]], bare = (x, y) => holes.some(([hx, hy, rx, ry, sd]) => { const dx = ((((x - hx) % S) + S + S / 2) % S) - S / 2, dy = ((((y - hy) % S) + S + S / 2) % S) - S / 2, a = Math.atan2(dy / ry, dx / rx); return Math.hypot(dx / rx, dy / ry) * (1 + 0.22 * Math.sin(a * 3 + sd) + 0.14 * Math.sin(a * 5 + sd * 2)) < 1; });
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (bare(x, y)) { if (!bare(x, y - 1)) P(im, x, y, idx(LM, 0.4)); else if (!bare(x - 1, y)) P(im, x, y, idx(LM, 0.7)); continue; }
-      let t = 1.25 + (F(x, y) < -0.5 ? -0.4 : 0) + (y > 108 && y < 150 && hash(x >> 2, 1, 57) < 0.3 && hash(x >> 2, 2, 57) * 42 > y - 108 ? -0.5 : 0); if (bare(x, y + 1) || bare(x + 1, y)) t = 2.8; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (bare(x, y)) { if (!bare(x, y - 1) || !bare(x, y - 2)) P(im, x, y, idx(LM, 0.4)); else if (!bare(x - 1, y)) P(im, x, y, idx(LM, 0.7)); continue; }
+      let t = 1.25 + (F(x, y) < -0.5 ? -0.4 : 0) + (y > 108 && y < 150 && hash(x >> 2, 1, 57) < 0.3 && hash(x >> 2, 2, 57) * 42 > y - 108 ? -0.5 : 0); if (bare(x, y + 1) || bare(x + 1, y)) t = 2.4; else if (bare(x, y + 2) || bare(x + 2, y)) t = 1.9; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
     // the frieze, y 78..106: cornice, sunk field, astragal
     const fy = 78;
     for (let x = 0; x < S; x++) { [3, 2.4, 1.6, 1].forEach((t, j) => P(im, x, fy + j, idx(LM, t))); for (let j = 4; j < 25; j++) P(im, x, fy + j, idx(LM, j === 4 ? 0.6 : 1.3 + (hash(x >> 2, j >> 2, 3) < 0.1 ? -0.5 : 0))); [2.6, 2, 1, 0.4].forEach((t, j) => P(im, x, fy + 25 + j, idx(LM, t))); lift(im, x, fy + 29, -1); lift(im, x - 1, fy + 30, -1); }

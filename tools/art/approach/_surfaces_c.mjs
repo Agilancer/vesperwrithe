@@ -104,20 +104,18 @@ export const ITEMS = [
   } },
 
   // 15. wind-burnt turf: a dun mat of dead grass 2..5 px deep, its fibres combed flat toward the west by the wind from the right, torn
-  //     off the rock in two places; under it the rock fissured into clints (blocks with rounded tops) by deep grikes that open upward,
-  //     soil packed into their mouths
-  { k: 'ap_burnt_turf', title: 'Wind-burnt dun turf mat, torn in places, over fissured rock', kind: 'floor', paint() {
+  //     off the rock in two places; under it the rock fissured by frost into a network of fine cracks (nothing hangs from the mat)
+  { k: 'ap_burnt_turf', title: 'Wind-burnt dun turf mat, torn in places, over frost-fissured rock', kind: 'floor', paint() {
     const S = 64, T = new Tx(S, BAS, 2.8), F = field(191, S, 4, 3), G = field(192, S, 4, 2);
-    // the rock: clints between grikes; each grike wanders down from the top, 3 wide at its mouth closing to a hairline
-    const gr = fit(S, (k, q) => 11 + Math.floor(q * 9), 193, 8), gx = []; let x = 4; for (const w of gr) { gx.push(x); x += w; }
-    for (let y = 0; y < S; y++) for (let xx = 0; xx < S; xx++) { let k = gx.findIndex((g, i) => xx >= g && xx < (gx[i + 1] ?? S + 4)); if (k < 0) k = gx.length - 1;
-      T.set(xx, y, BAS, [2.5, 2.9, 3.3][Math.floor(hash(k, 1, 194) * 3)] + (xx === gx[k] + 3 ? 0.4 : 0)); }
-    for (const yp of [30, 50]) for (let xx = 0; xx < S; xx++) { const y = yp + Math.round(F(xx, yp) * 2.5); T.set(xx, y, BAS, 0.9); T.add(xx, y + 1, 0.8); }   // two bedding partings
-    gx.forEach((g, k) => { const dpt = 13 + Math.floor(hash(k, 2, 194) * 7), wm = 6 + Math.floor(hash(k, 3, 194) * 2), lean = hash(k, 4, 194) < 0.5 ? -1 : 1;   // a grike: a V opening upward,
-      for (let y = 0; y < 30; y++) { const f = Math.max(0, 1 - y / dpt), w = y < dpt ? Math.max(1, Math.round(wm * f ** 1.15 + 0.4)) : 1, cx = g + Math.round((y / dpt) * lean * 1.5) - (w >> 1);   // the clints' shoulders rounding into it
-        if (y >= dpt && hash(k, 5, 194) < 0.5) break;                                                                                   // the crack below it, to the parting, or not
-        for (let i = 0; i < w; i++) T.set(cx + i, y, y < 7 && w > 1 ? E.earth : BAS, y < 7 && w > 1 ? 2.2 - (y > 4 ? 0.8 : 0) - (i === 0 ? 0.5 : 0) : 0.5);
-        T.add(cx - 1, y, 1.0); T.add(cx + w, y, -0.6); } });
+    // the rock: split by frost into a network of fine cracks (wandering, mostly along the bedding, a few steep, ending against each other),
+    //    each piece its own tone, lit along the crack edges that face the moon; two bedding partings run through it
+    const lines = []; for (let k = 0; k < 11; k++) { let x = hash(k, 1, 193) * S, y = 7 + hash(k, 2, 193) * 54, a = hash(k, 3, 193) < 0.3 ? (hash(k, 4, 193) < 0.5 ? 1.0 : -1.0) : (hash(k, 4, 193) - 0.5) * 0.8;
+      const P = [[x, y]], len = 18 + hash(k, 5, 193) * 26; for (let d = 0; d < len; d += 5) { a += (hash(k, d, 194) - 0.5) * 0.6; x += Math.cos(a) * 5; y = clamp(y + Math.sin(a) * 5, 6, 62); P.push([x, y]); } lines.push(P); }
+    for (const yp of [30, 50]) { const P = []; for (let xx = 0; xx <= S; xx += 4) P.push([xx, yp + F(xx, yp) * 2.5]); lines.push(P); }
+    const N = tnet(S, lines, 3), id = label(N, 0.7);
+    for (let k = 0; k < S * S; k++) { const xx = k % S, y = (k / S) | 0; let t = [2.5, 2.9, 3.3][Math.floor(hash(id[k], 1, 195) * 3)];
+      if (N.d[k] < 0.7) t = 0.7; else if (N.d[k] < 1.7) { const dl = N.nx[k] * L[0] + N.ny[k] * L[1]; t += dl > 0.3 ? 0.9 : dl < -0.3 ? -0.6 : 0; }
+      T.set(xx, y, BAS, t); }
     // the mat: 2..5 deep; bundles of fibres lying toward the west (each bundle its own tone), the top lit, a dark root line under it
     const bare = (xx) => { const u = wrap(xx, S); return (u >= 21 && u < 30) || (u >= 49 && u < 54); };
     for (let xx = 0; xx < S; xx++) { if (bare(xx)) { T.set(xx, 0, BAS, 4.2); T.set(xx, 1, BAS, 3.4); continue; }   // the bare rock, its top lit
@@ -137,9 +135,9 @@ export const ITEMS = [
     let y0 = 0;
     hs.forEach((h, c) => {
       const lens = fit(S, (k, q) => 60 + Math.floor(q * 30), 201 + c, 40); let x = Math.floor(hash(c, 1, 202) * S);
-      lens.forEach((w, n) => { const b = [1.7, 2.1, 2.5][Math.floor(hash(n, c, 203) * 3)], chipL = hash(n, c, 204) < 0.4, crack = c === 1 && n === 0 ? 20 + Math.floor(hash(n, c, 205) * (w - 40)) : -1;
+      lens.forEach((w, n) => { const b = [1.7, 2.1, 2.5][Math.floor(hash(n, c, 203) * 3)], chipL = hash(n, c, 204) < 0.22, crack = c === 1 && n === 0 ? 20 + Math.floor(hash(n, c, 205) * (w - 40)) : -1;
         for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { let t = j === 0 ? b + (c === 0 ? 2.2 : 1.6) : j === 1 ? b + 0.6 : j === h - 1 ? b - 0.8 : b + (i === w - 1 ? 0.6 : 0) + (i === 1 ? -0.4 : 0);
-          if (i === 0) t = 0.6; if (chipL && i < 4 && j < 3 - Math.floor(i / 2)) t = j === 2 - Math.floor(i / 2) ? b + 0.8 : 0.9;   // a spalled corner
+          if (i === 0) t = 0.6; if (chipL && i < 7 && j < 3 - Math.floor(i / 3)) t = j === 2 - Math.floor(i / 3) ? b + 1.0 : 1.0;   // a spalled corner
           T.set(x + i, y0 + j, BAS, t); }
         if (crack >= 0) { let cx = x + crack; for (let j = 0; j < h; j++) { if (j % 3 === 2) cx += hash(j, n, 206) < 0.5 ? -1 : 1; T.set(cx, y0 + j, BAS, 0.6); T.add(cx + 1, y0 + j, 0.7); } }
         x += w; });

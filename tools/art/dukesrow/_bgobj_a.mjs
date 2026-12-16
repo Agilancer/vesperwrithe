@@ -22,24 +22,6 @@
 import * as K from './_bgobj_kit.mjs';
 const { mk, at, hash, pn, Ls, Cr, DR, STU, St, Gd, Ir, Dp, Sk, Cd, Hl, Bk, Wd, Gr, Ea, YEW, BOX } = K;
 
-// a straight stair flight seen side-on against the wall: n steps of `rise` x `go` rising from its foot (fx at yb) toward dir (+1 right), solid masonry under the
-// treads (bossaged flank), each nosing lit, a raking gilt-collared iron rail along its outer edge; returns the top tread's end x
-export function flight(T, fx, yb, n, rise, go, dir = 1, o = {}) { const R = o.R ?? DR, b = o.b ?? 3, L = n * go, xs = (k) => fx + dir * k * go;
-  for (let i = 0; i < L + (o.tail ?? 0); i++) { const x = fx + dir * i, k = Math.min(n - 1, Math.floor(i / go)), top = yb - (k + 1) * rise, li = i - k * go;
-    for (let y = top; y < yb; y++) { const d = y - top; let t = b + (d === 0 ? 1.3 : d === 1 ? 0.4 : 0) - 0.4; if (d > 1 && (y - yb + 999) % 8 === 0) t = b - 1.6; if (d > 1 && ((x + (Math.floor((yb - y) / 8) & 1) * 9) % 18) === 0) t = b - 1.5; if (d === 0 && li === (dir > 0 ? 0 : go - 1)) t = b + 0.6; T.px(x, y, at(R, t)); } }
-  // the rail: bars from each tread, a raking handrail, gilt collars
-  const hr = o.rail ?? 26; for (let k = 0; k < n; k++) for (const off of [2, 7]) { const x = xs(k) + dir * off, top = yb - (k + 1) * rise; if (off >= go) continue; for (let y = top - hr + 3; y < top; y++) T.px(x, y, Ir[2]); T.rect(x - 1, top - Math.round(hr * 0.45), 2, 2, Gd[1]); }
-  for (let i = 0; i <= L; i++) { const x = fx + dir * i, y = Math.round(yb - hr - (i / go) * rise + 2); T.px(x, y - 1, Ir[3]); T.px(x, y, Ir[1]); }
-  return fx + dir * L; }
-// a stone newel pedestal at a stair foot with a pineapple finial
-export function newel(T, cx, yb, h = 22, o = {}) { for (let y = yb - h; y < yb; y++) for (let x = cx - 5; x < cx + 5; x++) T.px(x, y, at(DR, 2.8 + (x === cx + 4 ? 0.8 : x === cx - 5 ? -0.8 : 0) + (y === yb - h ? 1 : 0) + (y === yb - h + 2 ? -1 : 0))); K.pineapple(T, cx, yb - h, o.ph ?? 14, {}); }
-// a ducal coronet in gilt: a jewelled band, five strawberry leaves standing on it (the middle and the two outer tallest), a plum cap showing between
-export function coronet(T, cx, yb, hw = 9) { for (let x = cx - hw; x <= cx + hw; x++) { T.px(x, yb, Gd[1]); T.px(x, yb - 1, (x - cx) % 3 === 0 ? Gd[3] : Gd[2]); T.px(x, yb - 2, Gd[2]); }
-  for (let x = cx - hw + 2; x <= cx + hw - 2; x++) T.px(x, yb - 3, K.Pl[1]); for (let x = cx - hw + 3; x <= cx + hw - 3; x++) T.px(x, yb - 4, K.Pl[2]);
-  for (const [dx, h] of [[-hw, 4], [-Math.round(hw / 2), 3], [0, 5], [Math.round(hw / 2), 3], [hw, 4]]) for (let j = 0; j < h; j++) { const w = j === h - 1 ? 0 : 1; for (let i = -w; i <= w; i++) T.px(cx + dx + i, yb - 3 - j, i > 0 || dx > 0 ? Gd[3] : Gd[2]); } }
-// moss settled in the gilt and on the copings: small clusters of 2..3 px along the top edges of what is painted in a box
-export function moss(T, x0, y0, x1, y1, dens = 0.06, sd = 7) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!T.a(x, y) || T.a(x, y - 1)) continue; if (hash(x >> 2, y, sd) > dens) continue; if ((x & 3) !== 0) continue; T.px(x, y, Gr[3]); T.px(x + 1, y, Gr[2]); T.px(x + 1, y - 1, Gr[3]); if (hash(x, y, sd + 1) > 0.5) T.px(x + 2, y, Gr[2]); } }
-
 // 1: DUKE ORMOLU'S HOUSE
 export const ormoluMansion = () => mk(420, 360, (T) => { const cx = 210, yb = 359, x0 = 40, x1 = 380, nb = 5, bw = (x1 - x0) / nb, bx = (i) => Math.round(x0 + bw * (i + 0.5));
   const yG = yb - 44, yN = yG - 5 - 104, yA = yN - 5 - 84, sd = 11;
@@ -68,15 +50,15 @@ export const ormoluMansion = () => mk(420, 360, (T) => { const cx = 210, yb = 35
   K.balustrade(T, x0 - 3, Math.round(x0 + bw) + 8, yC, { h: 30, n: 4, urns: 'urn', uh: 16, seed: sd });
   K.balustrade(T, Math.round(x0 + bw * 4) - 8, x1 + 3, yC, { h: 30, n: 4, urns: 'urn', uh: 16, seed: sd + 1 });
   { const px0 = Math.round(x0 + bw) - 6, px1 = Math.round(x0 + bw * 4) + 6, rise = 46; K.pedimentTri(T, px0 - 4, px1 + 4, yC, rise, { cart: false, th: 7 });
-    K.cartouche(T, cx, yC - 19, 11); coronet(T, cx, yC - 33, 9);
+    K.cartouche(T, cx, yC - 19, 11); K.coronet(T, cx, yC - 33, 9);
     for (const s of [-1, 1]) for (let k = 0; k <= 22; k++) { const xx = cx + s * (12 + k), yy = yC - 17 + Math.round(Math.sin(k / 22 * Math.PI) * 6); T.px(xx, yy, Gd[1]); T.px(xx, yy - 1, k > 3 && k < 19 ? Gd[2] : Gd[1]); if (k === 22) { T.px(xx, yy + 1, Gd[1]); T.px(xx, yy + 2, Gd[1]); T.px(xx - s, yy + 3, Gd[2]); } }
     K.urn(T, cx, yC - rise + 3, 18, {}); K.ballFinial(T, px0 - 2, yC, 10, {}); K.ballFinial(T, px1 + 2, yC, 10, {}); }
   // the double perron: landing on the podium face, two flights, newels at their feet
   const lw = 34; for (let y = yG - 1; y < yG + 4; y++) for (let x = cx - lw; x < cx + lw; x++) T.px(x, y, at(DR, 3 + (y === yG - 1 ? 1.4 : y === yG + 3 ? -1.3 : 0.1) + (x === cx + lw - 1 ? 0.5 : 0)));
-  for (const s of [-1, 1]) { const fx = cx + s * (lw + 60); flight(T, fx, yb, 6, 7.4, 10, -s, { tail: 0, rail: 26 }); newel(T, fx + s * 4, yb, 22); }
+  for (const s of [-1, 1]) { const fx = cx + s * (lw + 60); K.flight(T, fx, yb, 6, 7.4, 10, -s, { tail: 0, rail: 26 }); K.newel(T, fx + s * 4, yb, 22); }
   for (const s of [-1, 1]) { const px = cx + s * (lw - 2); for (let y = yG - 26; y < yG - 1; y++) { T.px(px, y, Ir[2]); T.px(px + 1, y, Ir[3]); } T.rect(px - 1, yG - 29, 4, 3, Gd[2]); T.px(px + 1, yG - 30, Gd[3]); }
   T.map(x0, yb - 8, x1, yb, (c) => K.lit(c, -1));
-  moss(T, x0 - 6, yC - 80, x1 + 6, yC + 12, 0.12, 3); moss(T, cx - 100, yb - 60, cx + 100, yb - 2, 0.05, 5);
+  K.moss(T, x0 - 6, yC - 80, x1 + 6, yC + 12, 0.12, 3);  K.moss(T, cx - 100, yb - 60, cx + 100, yb - 2, 0.05, 5);
 });
 
 export const ITEMS = [

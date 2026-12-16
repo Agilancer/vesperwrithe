@@ -1,0 +1,97 @@
+// Dukes' Row large B: the peacock topiary, the sundial, the coach lamps on their post, the bay standard (roster in _large_a.mjs).
+import { mk, lg, Img, Shape, render, H, cl, idx, lerp, cylTone, LS, CR, GD, GILT, GLINT, BOLE, IR, ST, LIV, PL, LF, GR, BK, WD, FS, HL, DP, BZ, VG, GG, MO, DT, BN, SH, RU,
+  YEW, BOX, BAY, LEAD, hl, vl, rc, over, line, blk, lathe, mould, vermic, bossage, chips, mossAt, giltStroke, curlEnd, cscroll, spiral, topiary, cuts, caisse, coachLamp, timber, rod, trail } from './_large_kit.mjs';
+
+// ---------------------------------------------------------------- the peacock topiary in a Versailles caisse
+const peacock = () => mk(76, 112, (img) => { const F = 111, cx = 38;
+  // the caisse: oak boards in an iron frame, gilt acorn finials, iron corner plates; soil just over the rim
+  const { top } = caisse(img, cx, F, { w: 34, h: 27, post: 5, feet: 3, panel: 'boards', R: WD, b: 2, PR: IR, pb: 2, fin: 'acorn', FR: GILT, fb: 1 });
+  // a bare stem out of the soil, then the clipped box: a drum tier, the peacock on it (body, a curved neck, a small head with a beak, a crest
+  // of three shoots each clipped to a bead), and his long clipped train laid back over the drum
+  rod(img, cx - 1, top, cx - 1, top - 9, 3, BK, 2);
+  const s = new Shape(76, 112), dT = top - 8;
+  s.rect(cx - 15, dT - 14, 30, 14, 1);
+  s.ell(cx + 2, dT - 21, 10, 7, 2); s.rect(cx - 6, dT - 16, 16, 3, 2);
+  s.poly([[cx + 6, dT - 25], [cx + 9, dT - 32], [cx + 9, dT - 38], [cx + 12, dT - 41], [cx + 15, dT - 38], [cx + 14, dT - 31], [cx + 11, dT - 22]], 3);
+  s.poly([[cx + 9, dT - 41], [cx + 12, dT - 45], [cx + 16, dT - 44], [cx + 20, dT - 41], [cx + 15, dT - 39], [cx + 11, dT - 38]], 4);
+  s.poly([[cx - 6, dT - 26], [cx - 16, dT - 25], [cx - 27, dT - 22], [cx - 33, dT - 18], [cx - 34, dT - 14], [cx - 28, dT - 14], [cx - 18, dT - 16], [cx - 6, dT - 16]], 5);
+  topiary(img, s, { 1: { rad: 4 }, 5: { rad: 3 }, 2: { rad: 6 }, 3: { rad: 3 }, 4: { rad: 2 } }, BOX, { seed: 11, sprigs: [[cx - 14, dT - 1, -1, 0.5, 3]] });
+  // the train's feathering: a few clipped eyes cut into its face (darker hollows with a lit lip), the crest of three shoots with beads
+  for (const [x, y] of [[cx - 26, dT - 19], [cx - 19, dT - 21], [cx - 12, dT - 22]]) { rc(img, x, y, 3, 2, BOX[1]); hl(img, x, y + 2, 3, BOX[4]); }
+  for (const [dx, h] of [[-1, 6], [1, 7], [3, 5]]) { const x = cx + 13 + dx; for (let j = 1; j < h; j++) img.px(x + (j > 3 ? Math.sign(dx) : 0), dT - 44 - j, BK[3]); const bx = x + (h > 3 ? Math.sign(dx) : 0), by = dT - 44 - h; rc(img, bx - 1, by - 1, 3, 2, BOX[3]); img.px(bx + 1, by - 1, BOX[4]); }
+  img.px(cx + 16, dT - 42, BOX[0]);                                                         // the eye, a deep cut
+  // the drum's base: fresh stubs where the gardener cut it last; clippings caught on the rim
+  cuts(img, [[cx + 8, dT - 9], [cx - 10, dT - 4]]);
+});
+
+// ---------------------------------------------------------------- the sundial on a baluster
+const sundial = () => mk(64, 76, (img) => { const F = 75, cx = 32;
+  // two round steps of honey stone (seen square: a tread and a riser each), lichen on the lower tread
+  for (const [w, y, h] of [[48, F - 7, 7], [36, F - 14, 7]]) { const x0 = cx - w / 2; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; let t = 4 + (j === 0 ? 2 : j === 1 ? 1 : 0) + (j > 1 ? cylTone(u) * 0.5 : 0) - (j === h - 1 ? 1 : 0); img.px(x0 + i, y + j, idx(LS, Math.round(t))); } }
+  for (const [x, w] of [[cx - 22, 4], [cx + 9, 3]]) { hl(img, x, F - 7, w, BN[1]); hl(img, x + 1, F - 6, w - 1, VG[1]); }
+  chips(img, [[cx + 14, F - 4, 3], [cx - 11, F - 11]], LS, 4);
+  // the baluster: a square plinth, a turned vase (belly low, a slender neck, a ring), a square cap
+  const B = F - 14;
+  mould(img, cx - 8, B - 4, 16, 'TFFd', LS, 4);
+  lathe(img, cx, [[B - 34, 4], [B - 32, 3], [B - 30, 3], [B - 29, 4.2], [B - 27, 3.4], [B - 22, 3.6], [B - 16, 5.6], [B - 11, 7.4], [B - 8, 7], [B - 6, 5], [B - 5, 6], [B - 4, 6]], LS, 4, { smooth: true });
+  mould(img, cx - 8, B - 38, 16, 'TFfd', LS, 4);
+  // verdigris washed down the cap and the neck from the bronze, in two runs
+  for (const [x, l] of [[cx + 3, 9], [cx - 5, 4]]) for (let j = 0; j < l; j++) { over(img, x, B - 37 + j, VG[j > l - 3 ? 0 : 1]); if (j < l - 3) over(img, x + 1, B - 37 + j, VG[1]); }
+  // the dial: a bronze plate edge-on, a moulded rim; the gnomon: its style rises from the dial centre to the north (left) at the latitude,
+  // the sloped edge facing the moon, a scroll pierced in its web; its shadow lies on the plate to the west
+  const D = B - 39; for (let i = -11; i <= 11; i++) { img.px(cx + i, D, idx(BZ, 4 + (i > 6 ? 1 : 0))); img.px(cx + i, D + 1, idx(BZ, 2)); }
+  for (let i = -10; i <= 2; i++) img.px(cx + i, D - 1, idx(BZ, 1));
+  const gx0 = cx - 7, gx1 = cx + 5, gh = 11;
+  for (let x = gx0; x <= gx1; x++) { const hgt = Math.round(gh * (gx1 - x) / (gx1 - gx0)); for (let j = 1; j <= hgt; j++) { const y = D - j, edge = j === hgt; img.px(x, y, edge ? GILT[x > cx - 4 ? 3 : 2] : x === gx0 ? BZ[2] : BZ[3]); } }
+  for (let j = 1; j <= gh; j++) img.px(gx0 - 1, D - j, BZ[2]);
+  for (const [x, y] of [[cx - 4, D - 4], [cx - 3, D - 4], [cx - 4, D - 5], [cx - 2, D - 3], [cx - 1, D - 3]]) img.px(x, y, 0);   // the pierced scroll
+  img.px(cx - 3, D - 5, BZ[4]); img.px(cx - 5, D - 3, BZ[4]);
+});
+
+// ---------------------------------------------------------------- the coach lamps on their post
+const coachPost = () => mk(64, 108, (img) => { const F = 107, cx = 32;
+  // a honey pedestal: base, a chamfered die, a cap
+  mould(img, cx - 10, F - 4, 20, 'tFFf', LS, 4);
+  for (let j = F - 20; j < F - 4; j++) for (let i = 0; i < 16; i++) { const ch = (i === 0 || i === 15) && (j === F - 20 || j === F - 5); if (ch) continue; img.px(cx - 8 + i, j, idx(LS, 4 + (i === 15 ? 1 : i === 0 ? -1 : 0) + (i === 1 ? -1 : i === 14 ? 1 : 0))); }
+  chips(img, [[cx - 5, F - 9], [cx + 4, F - 16, 3]], LS, 4);
+  mould(img, cx - 10, F - 24, 20, 'TFd', LS, 4);
+  // the cast standard: a gilt acanthus collar, a fluted shaft tapering 7 -> 5, a gilt ring at mid height, a capital
+  const S0 = F - 24, S1 = F - 74;
+  lathe(img, cx, [[S0 - 6, 4], [S0 - 4, 5], [S0 - 2, 6], [S0, 6.5]], GILT, 1, { tone: (x) => ((x - cx + 20) % 3 === 0 ? -1 : 0) });
+  lathe(img, cx, [[S1 + 6, 2.6], [S0 - 6, 3.6]], IR, 2, { tone: (x, y, u) => (u > 0.3 && u < 0.85 && Math.round((x - cx + 20)) % 2 === 0 ? -1 : 0) });
+  lathe(img, cx, [[F - 52, 3.2], [F - 51, 4], [F - 50, 4], [F - 49, 3]], GILT, 1);
+  lathe(img, cx, [[S1, 3], [S1 + 2, 4.5], [S1 + 4, 3.5], [S1 + 6, 3]], IR, 2);
+  // the cross-arm: an iron bar with a scrolled bracket under each side, and a gilt pineapple finial over the post
+  const A = S1 - 1; for (let x = cx - 19; x <= cx + 19; x++) { img.px(x, A, IR[x > cx ? 4 : 3]); img.px(x, A + 1, IR[2]); img.px(x, A + 2, IR[1]); }
+  for (const sd of [-1, 1]) { giltStroke(img, curlEnd([[cx + sd * 3, A + 10], [cx + sd * 7, A + 7], [cx + sd * 12, A + 4], [cx + sd * 16, A + 3]], 2, 0.8, 0.3), 1, IR, 2);
+    giltStroke(img, curlEnd([[cx + sd * 3, A + 10], [cx + sd * 5, A + 13], [cx + sd * 7, A + 13]], 1.5, 0.9, 0.3), 1, IR, 2); }
+  lathe(img, cx, [[A - 10, 0.6], [A - 9, 1.6], [A - 7, 2.6], [A - 4, 2.8], [A - 3, 1.4], [A - 2, 2.4], [A - 1, 2]], GILT, 1, { tone: (x, y) => ((x + y) % 3 === 0 ? -1 : 0) });
+  // the lamps on the arm's ends: the east one lit (flame at 86 over the floor), the west one cold, a pane cracked
+  const fl = coachLamp(img, cx + 16, A - 1, { lit: true, w: 11, h: 14 });
+  coachLamp(img, cx - 16, A - 1, { lit: false, w: 11, h: 14, crack: true });
+  img.px(cx + 17, A - 30, GLINT);
+  // weather: soot over the lit lamp's chimney is never baked (the engine's light); the post greened at its collar
+  mossAt(img, cx - 9, F - 24, 4);
+  return [fl]; });
+
+// ---------------------------------------------------------------- the bay standard in a Versailles box
+const bay = () => mk(60, 94, (img) => { const F = 93, cx = 30;
+  // the box: fielded panels painted the livery grey with gilt beads, iron posts, dull gilt ball finials, iron corner plates and the panel hook
+  const { top } = caisse(img, cx, F, { w: 30, h: 24, post: 4, feet: 3, panel: 'field', R: LIV, b: 4, gilt: true, PR: IR, pb: 2, fin: 'ball', FR: GILT, fb: 1 });
+  // the stem: clean bark, a little crooked, tied to a cane with two raffia ties
+  const stem = [[cx, top], [cx, top - 10], [cx + 1, top - 20], [cx, top - 30]];
+  const s2 = new Shape(60, 94); s2.curve(stem, 1, 3, 30); render(img, s2, { 1: { R: BK, b: 2, mode: 'cyl' } });
+  for (let j = top; j > top - 32; j--) img.px(cx + 3, j, j % 6 === 0 ? WD[3] : WD[4]);
+  for (const y of [top - 9, top - 21]) { hl(img, cx - 1, y, 5, CR[2]); img.px(cx + 3, y, CR[3]); img.px(cx - 1, y + 1, CR[1]); }
+  // the head: a clipped ball of bay, glossy (a cool sheen on the lit leaves), a few leaves standing proud where it wants cutting
+  const s = new Shape(60, 94); s.ell(cx + 0.5, top - 44, 14, 14, 1);
+  topiary(img, s, { 1: { rad: 12, facets: 8 } }, BAY, { seed: 13, tips: 0.55, sprigs: [[cx + 9, top - 57, 1, -1, 3], [cx - 13, top - 52, -1, -0.6, 3]] });
+  for (let k = 0; k < 14; k++) { const a = -0.3 - k * 0.27, r = 9 + (k % 3), x = Math.round(cx + Math.cos(a) * r), y = Math.round(top - 44 + Math.sin(a) * r); if (H(k, 2, 3) > 0.45) { img.px(x, y, GR[5]); img.px(x + 1, y, GR[4]); } }
+});
+
+export const ITEMS = [
+  lg('lg_peacock_topiary', 'box peacock topiary in a Versailles caisse', 'floor', peacock),
+  lg('lg_sundial', 'bronze sundial on a honey baluster and steps', 'floor', sundial),
+  lg('lg_coach_lamps', 'a pair of coach lamps on a cast-iron post', 'floor', coachPost),
+  lg('lg_bay_standard', 'bay standard in a Versailles box', 'floor', bay),
+];

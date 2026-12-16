@@ -10,7 +10,7 @@ import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, blot, ring, field
 // a crystal vein along one lift line in short lit runs
 function crystalBedrock() {
   const S = 128, im = mkI(S, DP, 2), LIFTS = [0, 14, 27, 41, 55, 66, 80, 93, 105, 117, 128];
-  const lineY = (k, x) => LIFTS[k] + (k > 0 && k < LIFTS.length - 1 && h3(x >> 4, k, 160) < 0.35 ? 1 : 0);
+  const lineY = (k, x) => { if (k === 0 || k === LIFTS.length - 1) return LIFTS[k]; const v = h3(Math.floor((x + k * 13) / 9), k, 160); return LIFTS[k] + (v < 0.25 ? -1 : v > 0.7 ? 1 : 0) + (v > 0.93 ? 1 : 0); };
   for (let k = 0; k < LIFTS.length - 1; k++) { const b = [2.1, 1.8, 2.3, 1.9, 2.2, 1.7, 2.0, 2.3, 1.8, 2.1][k], tooled = [0.5, 1, 0, 1, 0.4, 1, 0, 0.7, 1, 0.3][k];
     for (let x = 0; x < S; x++) { const y0 = lineY(k, x), y1 = lineY(k + 1, x); for (let y = y0; y < y1; y++) T(im, x, y, DP, y === y0 ? b + 1.2 : y === y0 + 1 ? b + 0.5 : y === y1 - 1 ? b - 0.6 : b); if (k > 0) T(im, x, y0 - 1, DP, 0.6); }
     // the pick strokes: curved, 2 px (a groove and its lit east lip), spaced 6..12 apart, broken where the pick skipped
@@ -19,17 +19,23 @@ function crystalBedrock() {
       const len = h - 4 - Math.floor(h3(n, k, 164) * 3), top = LIFTS[k] + 2 + Math.floor(h3(n, k, 165) * 2);
       for (let j = 0; j < len; j++) { const v = j / len, xx = x + Math.round(dir * (v * v * 3 + v)); T(im, xx, top + j, DP, b - 0.9); T(im, xx + 1, top + j, DP, b + 0.7); } } }
   for (let x = 0; x < S; x++) { T(im, x, 0, DP, 5); T(im, x, 1, DP, 4); T(im, x, 2, DP, 3.2); T(im, x, S - 2, DP, 3.6); T(im, x, S - 1, DP, 5); }
+  // natural breaks inside the lifts: short slanted fractures, dark with a lit upper lip, a few to each lift
+  for (let k = 0; k < LIFTS.length - 1; k++) for (let n = 0; n < 3; n++) { if (h3(n, k, 167) < 0.3) continue; const x0 = Math.floor(h3(n, k, 168) * S), y0 = LIFTS[k] + 3, len = LIFTS[k + 1] - LIFTS[k] - 5, sl = h3(n, k, 169) < 0.5 ? 0.6 : -0.5;
+    for (let j = 0; j < len; j++) { const x = x0 + Math.round(sl * j + (j > len / 2 ? 1 : 0)); T(im, x, y0 + j, DP, 0.4); T(im, x - 1, y0 + j, DP, 2.9); } }
   const geode = (cx, cy, rx, ry, sd) => {
-    for (let y = -ry - 1; y <= ry + 1; y++) for (let x = -rx - 1; x <= rx + 1; x++) { const u = (x + 0.5) / rx, v = (y + 0.5) / ry, e = Math.hypot(u, v) * (1 + 0.08 * Math.sin(Math.atan2(v, u) * 3 + sd)); if (e > 1.06) continue;
+    const rim = (a) => 1 + 0.09 * Math.sin(a * 3 + sd) + 0.06 * Math.sin(a * 5 + sd * 2);
+    for (let y = -ry - 2; y <= ry + 2; y++) for (let x = -rx - 2; x <= rx + 2; x++) { const u = (x + 0.5) / rx, v = (y + 0.5) / ry, e = Math.hypot(u, v) / rim(Math.atan2(v, u)); if (e > 1.04) continue;
       const lit = -u * 0.6 + v * 0.8; let c;
-      if (e > 0.94) c = idx(DP, 0.6); else if (e > 0.84) c = idx(MB, 3); else if (e > 0.76) c = idx(PL, 2); else if (e > 0.68) c = idx(IC, 2);
-      else c = lit > 0.35 ? idx(GV, 1) : lit > -0.2 ? idx(DP, 1) : idx(DP, 0);
+      if (e > 0.92) c = idx(DP, 0.5); else if (e > 0.82) c = idx(MB, lit > 0 ? 3.4 : 2.6); else if (e > 0.74) c = idx(PL, 2); else if (e > 0.64) c = idx(IC, 2);
+      else c = lit > 0.3 ? idx(GB, 1.4) : idx(DP, 1);
       P(im, cx + x, cy + y, c); }
-    const n = Math.round((rx + ry) * 0.9); for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + h3(k, sd, 152) * 0.3, bx = cx + Math.cos(a) * rx * 0.7, by = cy + Math.sin(a) * ry * 0.7, ang = Math.atan2(cx - bx, -(cy - by));
-      prism(im, Math.round(bx), Math.round(by), 2.5 + h3(k, sd, 153) * Math.min(rx, ry) * 0.45, 2.2, ang, [GV, IC, GB][k % 3], k % 3 === 1 ? 3 : 2.4, { tip: 1 }); } };
+    // the teeth fill the hollow nearly to its heart: a small dark pocket is left, upper-east of centre
+    const n = Math.round((rx + ry) * 1.1); for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + h3(k, sd, 152) * 0.3, bx = cx + Math.cos(a) * rx * 0.66, by = cy + Math.sin(a) * ry * 0.66, tx = cx + 1.5, ty = cy - 1, ang = Math.atan2(tx - bx, -(ty - by));
+      prism(im, Math.round(bx), Math.round(by), Math.hypot(tx - bx, ty - by) * (0.6 + h3(k, sd, 153) * 0.3), Math.min(3, 1.6 + Math.min(rx, ry) * 0.12), ang, [GV, IC, GB][k % 3], k % 3 === 1 ? 2.6 : 2, { tip: 1 }); }
+    glyph(im, cx + 1, cy - 2, 'ab|bb', { a: idx(DP, 0), b: idx(DP, 0.5) }); };
   geode(36, 17, 12, 9, 1); geode(99, 72, 8, 6, 3); geode(22, 100, 6, 5, 4);
-  // the vein: along the lift line at 41, in runs of 4..9 lit crystal, a dark seam under it
-  for (let x = 58, n = 0; x < 124; n++) { const run = 4 + Math.floor(h3(n, 2, 166) * 6); for (let i = 0; i < run; i++) { const y = lineY(3, x + i) - 1; T(im, x + i, y, GV, i === run - 1 ? 3 : 2); } x += run + 3 + Math.floor(h3(n, 3, 166) * 8); }
+  // the vein: one crack the crystal grew into, crossing the lifts on a slant, 2 px, its lit edge east
+  for (let y = 44, x = 66; y < 92; y++) { x += h3(y >> 2, 5, 166) < 0.55 ? 1 : 0; T(im, x, y, GV, 1.4); T(im, x + 1, y, (y >> 3) % 2 ? IC : GV, 2.4); T(im, x + 2, y, DP, 0.6); }
   return im;
 }
 
@@ -51,50 +57,51 @@ function loggiaPaving() {
   return im;
 }
 
-// 18. grated ward channel (64): a long kerb of ward-stone, two stones to the bay, cut across every 64 by a channel 16 wide; an
-// iron grate bar laid flush over the channel carries the walking line on; down in the channel the ward water lies level, its
-// surface one cool sheen row, a faint violet glow on the lining just above it; under the kerb a roll moulding and the dark footing
+// 18. grated ward channel (64): a kerb of ward-stone cut across every 64 by a channel 16 wide that runs back into the floor;
+// the ward water stands in it brim-full, level 2 px under the iron grate bar that carries the walking line across (its surface
+// one cool sheen row, the water under it glowing a faint violet that fades with depth); where the water slops over, a pale lime
+// bloom runs down the kerb either side; under the kerb a roll moulding, then the dark footing
 function wardChannel() {
-  const S = 64, im = mkI(S, DP, 1), C0 = 24, C1 = 40, W0 = 15, BOT = 21, KB = 25;
-  for (let y = 0; y < KB; y++) for (let x = 0; x < S; x++) { const kx = wrap(x - C1, S), stone = kx < 12 ? 0 : 1, sx = stone ? kx - 12 : kx, sw = stone ? 36 : 12;
-    let t = 2.6 + (stone ? 0 : -0.3); if (y === 0) t = 5; else if (y === 1) t = 4; else if (y === 2) t = 3.2; else if (y === KB - 1) t = 1.6;
-    if (sx === 0 && y > 1) t = 0.6; else if (sx === sw - 1 && y > 1) t += 0.7;
+  const S = 64, im = mkI(S, DP, 1), C0 = 24, C1 = 40, W0 = 4, BOT = 19, KB = 24, J = 6;
+  for (let y = 0; y < KB; y++) for (let x = 0; x < S; x++) { const kx = wrap(x - C1, S), sx = kx < J ? kx + S - 16 : kx - J, sw = S - 16;
+    let t = 2.5; if (y === 0) t = 5; else if (y === 1) t = 4; else if (y === 2) t = 3.2; else if (y === KB - 1) t = 1.6;
+    if (kx === J && y > 1) t = 0.6; else if (kx === J - 1 && y > 1) t += 0.6;
     T(im, x, y, PL, t); }
+  // lime bloom where the water slopped over the rim: pale runs down the kerb, longest by the channel
+  for (const [x, len, w] of [[C0 - 4, 11, 3], [C0 - 8, 6, 2], [C1 + 1, 13, 3], [C1 + 5, 7, 2], [C1 + 9, 4, 2]]) for (let j = 3; j < 3 + len; j++) for (let i = 0; i < w - (j > len ? 1 : 0); i++) T(im, x + i, j, MB, j < 3 + len - 2 ? 2.6 : 2);
   for (let x = 0; x < S; x++) { T(im, x, KB, PL, 4); T(im, x, KB + 1, PL, 3); T(im, x, KB + 2, PL, 1.6); T(im, x, KB + 3, DP, 0.4); }
-  // the footing: big dark blocks laid at random
   for (let y = KB + 4, j = 0; y < S - 1; j++) { const h = 9 + Math.floor(h3(j, 1, 172) * 6), hh = Math.min(h, S - 1 - y);
     for (let x = Math.floor(h3(j, 2, 172) * S), n = 0, done = 0; done < S; n++) { let w = 14 + Math.floor(h3(n, j, 173) * 16); if (done + w > S - 8) w = S - done;
       const b = 1.2 + h3(n, j, 174) * 0.8; for (let jj = 0; jj < hh; jj++) for (let i = 0; i < w; i++) T(im, x + i, y + jj, DP, i === 0 || jj === 0 ? 0.3 : jj === 1 ? b + 0.8 : i === w - 1 ? b + 0.5 : jj === hh - 1 ? b - 0.4 : b);
       x += w; done += w; }
     y += hh; }
   for (let x = 0; x < S; x++) T(im, x, S - 1, x >= C0 - 2 && x <= C1 + 1 ? IR : PL, x >= C0 - 2 && x <= C1 + 1 ? 4.4 : 5);
-  // the channel
-  for (let y = 0; y < BOT; y++) for (let x = C0; x < C1; x++) { let c = idx(DP, 0);
-    if (y === W0) c = (x - C0) % 11 < 8 ? idx(IC, 4) : idx(IC, 3); else if (y === W0 + 1) c = idx(GV, 1); else if (y > W0 + 1) c = idx(DP, 0.6);
-    if (y < W0 && y >= W0 - 3 && (x === C0 || x === C1 - 1)) c = idx(GV, y === W0 - 1 ? 2 : 1);
-    if (x === C1 - 1 && y < W0 - 3 && y > 2) c = idx(DP, 1);
+  // the channel: the gap under the bar, the sheen, the water glowing faintly and darkening with depth, the channel's bed
+  for (let y = 0; y < BOT; y++) for (let x = C0; x < C1; x++) { const d = y - W0; let c;
+    if (d < 0) c = idx(DP, 0); else if (d === 0) c = (x - C0) % 11 < 8 ? idx(IC, 4) : idx(IC, 3); else if (d === 1) c = idx(GV, 2); else if (d < 5) c = idx(GV, 1.4); else if (d < 9) c = idx(GV, 1); else c = idx(DP, 1);
+    if ((x === C0 || x === C1 - 1) && d > 0) c = idx(x === C0 ? DP : PL, x === C0 ? 0.6 : 1.4);
     P(im, x, y, c); }
-  for (let x = C0; x < C1; x++) T(im, x, BOT, PL, 1.4);
-  // the grate bar, resting on rebates cut in the kerb ends
+  // ripple bands in the water: two long lighter runs, as the flow catches the glow
+  for (const [y, x0, len] of [[W0 + 3, C0 + 2, 7], [W0 + 6, C0 + 6, 8]]) for (let i = 0; i < len; i++) T(im, x0 + i, y, GV, 2);
+  for (let x = C0; x < C1; x++) { T(im, x, BOT, PL, 1.4); T(im, x, BOT + 1, PL, 2); }
   for (let x = C0 - 2; x <= C1 + 1; x++) { T(im, x, 0, IR, 4.4); T(im, x, 1, IR, 3.2); T(im, x, 2, IR, 1.6); }
-  for (const x of [C0 - 2, C1]) { T(im, x, 3, IR, 1); T(im, x + 1, 3, IR, 1); }
   return im;
 }
 
 // 19. crystal-and-slate gravel (64): a bed of flat slate flakes lapping each other the way water left them (all dipping the same
 // way), lit on their upper edges and east ends, with a few crushed crystal shards lying flat among them, in a dark grit
 function crystalGravel() {
-  const S = 64, im = mkI(S, DP, 0.8), F = field(57, S, 3, 3), taken = new Uint8Array(S * S);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (F(x, y) > 0.35 && ((x >> 1) + (y >> 1) * 3) % 5 === 0) { T(im, x, y, IR, 1); }
+  const S = 64, im = mkI(S, DP, 1.1), F = field(57, S, 3, 3), taken = new Uint8Array(S * S);
+  for (let k = 0; k < 150; k++) { const x = Math.floor(h3(k, 1, 180) * S), y = Math.floor(h3(k, 2, 180) * S), f = F(x, y); if (f < -0.15) continue; glyph(im, x, y, h3(k, 3, 180) < 0.5 ? 'ab' : 'a|b', { a: idx(IR, 1.3 + f * 0.8), b: idx(DP, 0.5) }); }
   let placed = 0;
-  for (let k = 0; k < 400 && placed < 26; k++) { const w = 7 + Math.floor(h3(k, 3, 181) * 10), h = 2 + Math.floor(h3(k, 4, 181) * 2.6), x0 = Math.floor(h3(k, 1, 181) * S), y0 = 3 + Math.floor(h3(k, 2, 181) * (S - 6)), dip = h3(k, 5, 181) < 0.75 ? 1 : 0;
-    let ok = true; for (let j = -1; j <= h + dip; j++) for (let i = -1; i <= w; i++) if (taken[wrap(y0 + j, S) * S + wrap(x0 + i, S)]) ok = false; if (!ok) continue;
-    placed++; const b = 1.6 + h3(k, 6, 181) * 1.2;
-    for (let i = 0; i < w; i++) { const sh = dip ? -Math.round((i / (w - 1)) * 1) : 0, end = i === 0 || i === w - 1;
+  for (let k = 0; k < 900 && placed < 46; k++) { const w = 5 + Math.floor(h3(k, 3, 181) * 9), h = 2 + Math.floor(h3(k, 4, 181) * 2.2), x0 = Math.floor(h3(k, 1, 181) * S), y0 = 3 + Math.floor(h3(k, 2, 181) * (S - 6)), dip = w > 8 && h3(k, 5, 181) < 0.75 ? 1 : 0;
+    let ok = true; for (let j = 0; j <= h + dip; j++) for (let i = -1; i <= w; i++) if (taken[wrap(y0 + j, S) * S + wrap(x0 + i, S)]) ok = false; if (!ok) continue;
+    placed++; const b = 1.7 + h3(k, 6, 181) * 1.3;
+    for (let i = 0; i < w; i++) { const sh = dip ? -Math.round(i / (w - 1)) : 0, end = i === 0 || i === w - 1;
       for (let j = end ? 1 : 0; j < h; j++) { let t = b; if (j === 0) t += 1.3; else if (j === h - 1 && h > 2) t -= 0.7; if (i >= w - 2) t += 0.6; T(im, x0 + i, y0 + j + sh + dip, IR, t); taken[wrap(y0 + j + sh + dip, S) * S + wrap(x0 + i, S)] = 1; }
       T(im, x0 + i, y0 + h + sh + dip, DP, 0); taken[wrap(y0 + h + sh + dip, S) * S + wrap(x0 + i, S)] = 1; } }
   // crushed crystal: four shards lying nearly flat, one in each quarter
-  for (const [x, y, ang, R, b] of [[12, 9, 1.25, GV, 2.2], [44, 22, -1.3, IC, 3], [30, 40, 1.35, GB, 2.4], [54, 52, -1.2, GV, 2.2]]) prism(im, x, y, 6, 3, ang, R, b, { tip: 0.8 });
+  for (const [x, y, ang, R, b] of [[12, 9, 1.25, IC, 2.4], [44, 22, -1.3, GV, 1.6], [30, 40, 1.35, GB, 2], [54, 52, -1.2, IC, 2.6]]) prism(im, x, y, 6, 3, ang, R, b, { tip: 0.8 });
   for (let x = 0; x < S; x++) { T(im, x, 0, IR, 4.2); T(im, x, 1, IR, (x >> 2) % 3 === 1 ? 2.2 : 3); T(im, x, S - 1, IR, 4); }
   return im;
 }

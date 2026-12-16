@@ -357,3 +357,23 @@ export function bow(T, o) { const { cx, r, yb } = o, st = o.st ?? [96, 104], yG 
     sash(T, wx, yb - 42 - 34, ww, 34, { head: 'key', lit: (o.litG ?? []).includes(a), nx: sc > 0.8 ? 3 : 2, seed: sd + 5 + Math.round(a * 10) }); }
   if (o.balc) { const by = yG - 5; for (let y = by - 2; y < by + 4; y++) for (let x = cx - r - 4; x < cx + r + 4; x++) T.px(x, y, at(DR, 3.1 + (y === by - 2 ? 1 : y === by + 3 ? -1.2 : 0))); for (const kx of [cx - r + 6, cx - 10, cx + 8, cx + r - 10]) for (let y = by + 4; y < by + 14; y++) for (let x = kx; x < kx + 5 - Math.floor((y - by - 4) / 3); x++) T.px(x, y, at(DR, 2.9 + (x === kx ? -0.6 : 0.3))); railing(T, cx - r - 4, cx + r + 4, by - 2, 20, { pitch: 4, finial: false, collars: true, std: 24 }); }
   band(T, cx - r, cx + r, yN - 11, 'cornice', { ov: 4, seed: sd + 2 }); return { yG, yN, top: yN - 11 }; }
+
+// ---- stairs, newels, the coronet, moss ----------------------------------------------------------------------------------------------------------------------------------------
+// a straight stair flight seen side-on against the wall: n steps of `rise` x `go` rising from its foot (fx at yb) toward dir (+1 right), solid masonry under the
+// treads (bossaged flank), each nosing lit, a raking gilt-collared iron rail along its outer edge; returns the top tread's end x
+export function flight(T, fx, yb, n, rise, go, dir = 1, o = {}) { const R = o.R ?? DR, b = o.b ?? 3, L = n * go, xs = (k) => fx + dir * k * go;
+  for (let i = 0; i < L + (o.tail ?? 0); i++) { const x = fx + dir * i, k = Math.min(n - 1, Math.floor(i / go)), top = yb - (k + 1) * rise, li = i - k * go;
+    for (let y = top; y < yb; y++) { const d = y - top; let t = b + (d === 0 ? 1.3 : d === 1 ? 0.4 : 0) - 0.4; if (d > 1 && (y - yb + 999) % 8 === 0) t = b - 1.6; if (d > 1 && ((x + (Math.floor((yb - y) / 8) & 1) * 9) % 18) === 0) t = b - 1.5; if (d === 0 && li === (dir > 0 ? 0 : go - 1)) t = b + 0.6; T.px(x, y, at(R, t)); } }
+  // the rail: bars from each tread, a raking handrail, gilt collars
+  const hr = o.rail ?? 26; for (let k = 0; k < n; k++) for (const off of [2, 7]) { const x = xs(k) + dir * off, top = yb - (k + 1) * rise; if (off >= go) continue; for (let y = top - hr + 3; y < top; y++) T.px(x, y, Ir[2]); T.rect(x - 1, top - Math.round(hr * 0.45), 2, 2, Gd[1]); }
+  for (let i = 0; i <= L; i++) { const x = fx + dir * i, y = Math.round(yb - hr - (i / go) * rise + 2); T.px(x, y - 1, Ir[3]); T.px(x, y, Ir[1]); }
+  return fx + dir * L; }
+// a stone newel pedestal at a stair foot with a pineapple finial
+export function newel(T, cx, yb, h = 22, o = {}) { for (let y = yb - h; y < yb; y++) for (let x = cx - 5; x < cx + 5; x++) T.px(x, y, at(DR, 2.8 + (x === cx + 4 ? 0.8 : x === cx - 5 ? -0.8 : 0) + (y === yb - h ? 1 : 0) + (y === yb - h + 2 ? -1 : 0))); pineapple(T, cx, yb - h, o.ph ?? 14, {}); }
+// a ducal coronet in gilt: a jewelled band, five strawberry leaves standing on it (the middle and the two outer tallest), a plum cap showing between
+export function coronet(T, cx, yb, hw = 9) { for (let x = cx - hw; x <= cx + hw; x++) { T.px(x, yb, Gd[1]); T.px(x, yb - 1, (x - cx) % 3 === 0 ? Gd[3] : Gd[2]); T.px(x, yb - 2, Gd[2]); }
+  for (let x = cx - hw + 2; x <= cx + hw - 2; x++) T.px(x, yb - 3, Pl[1]); for (let x = cx - hw + 3; x <= cx + hw - 3; x++) T.px(x, yb - 4, Pl[2]);
+  for (const [dx, h] of [[-hw, 4], [-Math.round(hw / 2), 3], [0, 5], [Math.round(hw / 2), 3], [hw, 4]]) for (let j = 0; j < h; j++) { const w = j === h - 1 ? 0 : 1; for (let i = -w; i <= w; i++) T.px(cx + dx + i, yb - 3 - j, i > 0 || dx > 0 ? Gd[3] : Gd[2]); } }
+// moss settled in the gilt and on the copings: small clusters of 2..3 px along the top edges of what is painted in a box
+export function moss(T, x0, y0, x1, y1, dens = 0.06, sd = 7) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!T.a(x, y) || T.a(x, y - 1)) continue; if (hash(x >> 2, y, sd) > dens) continue; if ((x & 3) !== 0) continue; T.px(x, y, Gr[3]); T.px(x + 1, y, Gr[2]); T.px(x + 1, y - 1, Gr[3]); if (hash(x, y, sd + 1) > 0.5) T.px(x + 2, y, Gr[2]); } }
+

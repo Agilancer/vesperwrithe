@@ -36,7 +36,7 @@
 // Light: the moon, upper right. Outline: ENV.hall[0]. Gilt dull (gold 1..3) and never on the walking row.
 import { mk, item, Shape, render, box, cyl, cylH, flat, lathe, solid, foliage, leafTone, rimLit, sprig, shag, block, moulding, moss, streak, crack, pebbles, bed,
   giltLine, bead, giltV, giltBall, limb, arcBar, stroke, wire, bar, lit, band, up, dn, idx, cylTone, H, cl, lerp, tp,
-  LS, CR, LM, GD, IR, CP, ST, LF, GR, BK, WD, FS, DT, FC, BN, DP, VG, YEW, BOX, GILT, BOLE, LEAD, EA } from './_scenery_kit.mjs';
+  LS, CR, LM, GD, IR, CP, ST, LF, GR, BK, WD, FS, DT, FC, BN, DP, VG, RB, YEW, BOX, GILT, BOLE, LEAD, EA } from './_scenery_kit.mjs';
 
 export const TERRA = [FS[1], FS[2], FS[3], FS[4], FS[5]];
 // lime bloom on old terracotta or lead: pale 2..3 px patches over painted pixels in a rect
@@ -88,12 +88,12 @@ function leadTub(img, x, y, w, yb, seed = 1) { const h = yb - y + 1, T = (X, Y, 
   const fy0 = y + 5, fy1 = yb - 2; const relief = (X, Y, lit) => { T(X, Y, lit ? 4 : 3); };
   for (let i = x + 1; i < x + w - 1; i++) { T(i, fy0, 3); T(i, fy1, 3); T(i, fy1 + 1, 1); }
   const pil = [x + Math.round(w / 3) - 1, x + Math.round(2 * w / 3) - 1]; for (const px of pil) for (let j = fy0; j <= fy1; j++) { T(px, j, 1); T(px + 1, j, 4); T(px + 2, j, 3); }
-  // the middle roundel: a ring with petals, a boss in its heart
-  const mx = (pil[0] + pil[1]) / 2 + 1.5, my = (fy0 + fy1) / 2 + 0.5;
-  for (let jj = -4; jj <= 4; jj++) for (let ii = -4; ii <= 4; ii++) { const X = Math.floor(mx + ii), Y = Math.floor(my + jj), dx = X + 0.5 - mx, dy = Y + 0.5 - my, d = Math.hypot(dx, dy); if (d > 3.6) continue;
-    const a = Math.atan2(dy, dx), side = dx * 0.6 - dy * 0.8; if (d > 2.6) T(X, Y, side > 0 ? 4 : 1); else if (d > 1.4) T(X, Y, (Math.round((a + Math.PI) / (Math.PI / 4)) & 1) ? 3 : 1); else T(X, Y, side > 0 ? 4 : 3); }
-  // husk drops: three graded beads hung from a bow under each panel's top
-  for (const cx of [(x + pil[0]) / 2 + 1, (pil[1] + 2 + x + w) / 2 - 1]) { const X = Math.round(cx); T(X - 1, fy0 + 2, 3); T(X + 1, fy0 + 2, 3); T(X, fy0 + 2, 4); [[3, 2], [6, 2], [8, 1]].forEach(([dy, r]) => { for (let ii = -r + 1; ii < r; ii++) { T(X + ii, fy0 + dy, ii >= 0 ? 4 : 3); T(X + ii, fy0 + dy + 1, ii > 0 ? 3 : 1); } }); }
+  // a sunflower roundel in each side panel (a ring with petals, a boss in its heart), a swag of husks hung across the middle panel
+  for (const mx of [(x + 1 + pil[0]) / 2 + 0.5, (pil[1] + 3 + x + w - 1) / 2 - 0.5]) { const my = (fy0 + fy1) / 2 + 0.5;
+    for (let jj = -4; jj <= 4; jj++) for (let ii = -4; ii <= 4; ii++) { const X = Math.floor(mx + ii), Y = Math.floor(my + jj), dx = X + 0.5 - mx, dy = Y + 0.5 - my, d = Math.hypot(dx, dy); if (d > 3.4) continue;
+      const a = Math.atan2(dy, dx), side = dx * 0.6 - dy * 0.8; if (d > 2.5) T(X, Y, side > 0 ? 4 : 1); else if (d > 1.3) T(X, Y, (Math.round((a + Math.PI) / (Math.PI / 4)) & 1) ? 3 : 1); else T(X, Y, side > 0 ? 4 : 3); } }
+  // the middle panel: a raised plain tablet with a lit bead round it (the plumber's place for a date, left blank)
+  { const tx0 = pil[0] + 4, tx1 = pil[1] - 2, ty0 = fy0 + 2, ty1 = fy1 - 2; for (let X = tx0; X <= tx1; X++) for (let Y = ty0; Y <= ty1; Y++) T(X, Y, Y === ty0 ? 4 : X === tx1 ? 3 : Y === ty1 ? 1 : X === tx0 ? 1 : 2); }
   // pale oxide in clusters on the lit lip, one wash down the right panel; the foot dark with damp
   for (let i = 1; i < w - 1; i += 2) if (H(i >> 1, seed, 3) > 0.5) { img.px(x + i, y, LM[2]); img.px(x + i + 1, y, LM[1]); }
   for (let j = 3; j < 9; j++) { const X = x + w - 6 + (j > 6 ? 1 : 0); if (img.a(X, y + j)) img.px(X, y + j, j < 7 ? LM[1] : LEAD[3]); }
@@ -120,8 +120,10 @@ function garlandPot(img, cx, y, yb, rTop, rFoot, seed = 1) { const h = yb - y;
   lathe(img, cx, y, y + 3, () => rTop + 0.6, (x, yy, l) => idx(TERRA, 2 + band(l) + (yy === y ? 1 : yy === y + 3 ? -1 : 0)));        // the rolled rim
   lathe(img, cx, yb - 2, yb, () => rFoot + 0.8, solid(TERRA, 1));                                                                       // the foot ring
   // the garland: a band of leaf-and-berry relief, each boss lit on its upper right
-  const gy = y + 6; for (let x = Math.round(cx - rTop + 2); x < cx + rTop - 2; x += 3) { const k = ((x - cx + 40) / 3) | 0, yy = gy + (k % 2), u = (x - cx) / rTop; const tt = u > 0.2 ? 4 : u < -0.5 ? 2 : 3; img.px(x, yy, TERRA[tt]); img.px(x + 1, yy, TERRA[Math.min(4, tt)]); img.px(x, yy + 1, TERRA[1]); img.px(x + 1, yy + 1, TERRA[tt - 1]); }
-  bloom(img, cx - rTop, y + 2, rTop * 2, h - 2, 0.12, seed, FC[2], FC[3]); }
+  const gy = y + 5, gx0 = Math.round(cx - rTop + 2), gx1 = Math.round(cx + rTop - 2); for (let X = gx0; X < gx1; X++) { const t = (X - gx0) / (gx1 - gx0), sw = Math.sin(((t * 2) % 1) * Math.PI) * 2.2, Y = Math.round(gy + sw), u = (X - cx) / rTop, lt = u > 0.15 ? 1 : 0;
+    img.px(X, Y, TERRA[3 + lt]); img.px(X, Y + 1, TERRA[1]); if (X % 2) img.px(X, Y - 1, TERRA[2 + lt]); }
+  for (const X of [gx0, Math.round(cx), gx1 - 1]) { img.px(X, gy - 1, TERRA[4]); img.px(X, gy, TERRA[3]); img.px(X, gy + 1, TERRA[1]); }
+  bloom(img, cx - rTop, y + 9, rTop * 2, h - 11, 0.07, seed, FC[2], FC[2]); }
 const pompomPot = () => mk(30, 60, (img) => {
   const cx = 15, yb = 59;
   // the twisted bare stem: two strands wound round each other, lit east
@@ -157,18 +159,20 @@ const coneVase = () => mk(28, 60, (img) => {
 function plumTub(img, cx, y, yb, rTop, rFoot, seed = 1) { const h = yb - y;
   for (let j = 0; j <= h; j++) { const v = j / h, r = lerp(rTop, rFoot, v), x0 = Math.round(cx - r), x1 = Math.round(cx + r);
     for (let x = x0; x < x1; x++) { const u = (x + 0.5 - (cx - r)) / (2 * r), st = Math.floor((x - cx + 60) / 4); let t = 2 + cylTone(u); if ((x - cx + 60) % 4 === 0 && x > x0 + 1 && x < x1 - 1) t -= 1; if (j === 0) t += 1; if (j >= h - 1) t -= 1;
-      const flake = H(st, (j + st * 5) >> 2, seed) < 0.28 && j > 2 && j < h - 2 && H((x >> 1), j >> 1, seed + 3) < 0.75; img.px(x, y + j, flake ? idx(RB, 2 + (u > 0.6 ? 1 : 0) - (j === h - 2 ? 1 : 0)) : idx(CP, t)); } }
+      const flake = H(st, (j + st * 3) >> 3, seed) < 0.22 && j > 3 && j < h - 2 && (x - cx + 60) % 4 !== 0 && H(st, j >> 1, seed + 3) < 0.8; img.px(x, y + j, flake ? idx(BK, 3 + (u > 0.6 ? 1 : 0) - (u < 0.2 ? 1 : 0)) : idx(CP, t)); } }
   for (const [hy, wear] of [[2, 0.2], [h - 5, 0.45]]) for (let j = 0; j < 2; j++) { const r = lerp(rTop, rFoot, (hy + j) / h) + 0.4; for (let x = Math.round(cx - r); x < Math.round(cx + r); x++) { const u = (x + 0.5 - (cx - r)) / (2 * r), t = 2 + Math.round(cylTone(u) * 0.8) + (j === 0 ? 0 : -1); img.px(x, y + hy + j, H(x >> 1, hy, seed + 5) < wear ? IR[2 + (j === 0 ? 1 : 0)] : idx(GILT, t)); } }
-  for (const [sx, d] of [[Math.round(cx - rTop) - 1, -1], [Math.round(cx + rTop), 1]]) { img.px(sx, y + 5, IR[3]); for (let k = 0; k < 5; k++) { const a = (k / 4) * Math.PI, X = sx + d * Math.round(Math.sin(a) * 1.6), Y = y + 6 + Math.round((1 - Math.cos(a)) * 2); img.px(X, Y, IR[d > 0 ? 4 : 2]); } } }
+  // drop-ring handles hung from a lug on each side
+  for (const [sx, d] of [[Math.round(cx - rTop) - 1, -1], [Math.round(cx + rTop), 1]]) { img.px(sx, y + 4, IR[3]); img.px(sx, y + 5, IR[2]);
+    for (const [dx, dy] of [[0, 6], [d, 7], [d, 8], [d, 9], [0, 10], [-d, 9], [-d, 8], [-d, 7]]) img.px(sx + dx, y + dy, IR[(d > 0 ? dx >= 0 : dx <= 0) ? 4 : 2]); } }
 const ballShaggy = () => mk(44, 50, (img) => {
   const cx = 22, yb = 49, R = 14.6, cy = 19;
   // a season without the shears: leafy lumps stand out of the shade side and over the crown, long shoots out of them
-  shag(img, cx, cy, R, Math.PI * 0.82, Math.PI * 1.66, BOX, 3, 13, 12);
+  shag(img, cx, cy, R + 1, Math.PI * 0.78, Math.PI * 1.7, BOX, 3, 13, 15); shag(img, cx, cy, R - 0.5, Math.PI * 0.9, Math.PI * 1.55, BOX, 3, 17, 10);
   lathe(img, cx, Math.round(cy - R), Math.round(cy + R), (yy) => Math.sqrt(Math.max(0, R * R - (yy - cy) * (yy - cy))), foliage(BOX, 3, 12, { k: 1 }));
   rimLit(img, 0, 0, 43, 34, BOX, 1, { right: cx + 3 });
   for (const [x, y, dx, dy, l] of [[7, 11, -1, -1.1, 5], [13, 4, -0.5, -1.4, 5], [21, 2, 0.2, -1.5, 4], [5, 19, -1.4, -0.2, 4]]) sprig(img, x, y, dx, dy, l, BOX, 3);
   bed(img, 10, 35, 24, 2, 8);
-  plumTub(img, cx, 34, yb, 14, 11.5, 9);
+  plumTub(img, cx, 34, yb, 15, 10.5, 9);
 });
 
 // ---------------------------------------------------------------- 6 a yew clipped as a finial, planted in the ground behind box edging
@@ -183,9 +187,10 @@ const yewFinial = () => mk(34, 108, (img) => {
   for (const gy of [33, 44]) for (let x = 0; x < 34; x++) if (img.a(x, gy)) { img.px(x, gy, idx(YEW, 1)); if (img.a(x, gy + 1)) img.px(x, gy + 1, idx(YEW, x > cx ? 4 : 3)); }
   rimLit(img, 0, 0, 33, 100, YEW, 1, { right: cx });
   sprig(img, 3, 80, -1, -0.5, 3, YEW, 3); sprig(img, 11, 13, -1, -1, 3, YEW, 3); sprig(img, 7, 60, -1, -1, 3, YEW, 3);
-  // the box edging in front: a low clipped band with a soft crown, a gap where a plant died back to its brown twigs
-  for (let x = 1; x < 33; x++) { const t = 6 - (x === 1 || x === 32 ? 1 : 0); for (let j = 0; j < t; j++) { const y = yb - j, l = j === t - 1 ? 0.95 : j === t - 2 ? 0.7 : x > 26 ? 0.5 : 0.3; img.px(x, y, idx(BOX, 3 + leafTone(x, y, l, 31))); } }
-  for (let x = 8; x < 13; x++) for (let j = 1; j < 4; j++) img.px(x, yb - j, j === 3 && (x & 1) ? WD[3] : (x + j) % 3 === 0 ? BK[2] : WD[2]);
+  // the box edging in front: a low clipped band with a soft crown; one plant died back, its brown twigs standing in a dip
+  for (let x = 1; x < 33; x++) { const dead = x >= 9 && x < 13, t = 6 - (x === 1 || x === 32 ? 1 : 0) - (dead ? 2 + (x === 10 || x === 11 ? 1 : 0) : 0); for (let j = 0; j < t; j++) { const y = yb - j, l = j === t - 1 ? 0.95 : j === t - 2 ? 0.7 : x > 26 ? 0.55 : 0.3;
+    img.px(x, y, dead ? (j === t - 1 ? WD[(x & 1) ? 3 : 2] : (x + j) % 3 === 0 ? BK[3] : DT[1]) : idx(BOX, 3 + leafTone(x, y, l, 31))); } }
+  for (const [x, y] of [[9, yb - 5], [12, yb - 5]]) { img.px(x, y, BK[3]); img.px(x, y - 1, WD[2]); }
 });
 
 // ---------------------------------------------------------------- 7 parterre box edging with a ball on its end
@@ -194,10 +199,9 @@ const parterreEdge = () => mk(70, 28, (img) => {
   // the hedge: a clipped block, flat lit top, rounded shoulders, a soft foot shaded
   for (let x = 2; x < 60; x++) { const e = Math.min(x - 2, 59 - x), drop = e === 0 ? 2 : e === 1 ? 1 : 0; for (let y = top + drop; y <= yb - 2; y++) { const v = (y - top) / (yb - 2 - top); let l = y <= top + drop ? 0.95 : v < 0.18 ? 0.7 : v < 0.75 ? 0.35 : 0.05; if (x === 59 || (x === 58 && v > 0.2)) l += 0.3; if (x <= 3) l -= 0.35;
     img.px(x, y, idx(BOX, 3 + leafTone(x, y, l, 41, { k: 1 }))); } }
-  // a gap where a plant died: brown twigs and a few dead leaves standing in it
-  for (let x = 20; x < 27; x++) for (let y = top + 3; y <= yb - 2; y++) { const p = H(x, y >> 1, 4); img.px(x, y, p > 0.6 ? WD[2] : p > 0.3 ? BK[2] : 0); }
-  for (const [x, y] of [[21, top + 2], [24, top + 1], [25, top + 4]]) { img.px(x, y, WD[3]); img.px(x + 1, y, WD[2]); }
-  for (let x = 20; x < 27; x++) if (!img.a(x, yb - 2)) img.px(x, yb - 2, BK[1]);
+  // a gap where a plant died: the crown dips, the hollow is dark with brown twigs standing in it and a few dead leaves on them
+  for (let x = 20; x < 27; x++) { const dip = x === 20 || x === 26 ? 1 : x === 21 || x === 25 ? 2 : 3; for (let y = top; y <= yb - 2; y++) { if (y < top + dip) { img.px(x, y, 0); continue; } const tw = (x * 2 + y) % 5 === 0 || (x * 2 - y) % 7 === 0; img.px(x, y, y === top + dip ? WD[(x & 1) ? 3 : 2] : tw ? BK[3] : DT[1]); } }
+  for (const [x, y] of [[22, top + 1], [24, top + 2]]) { img.px(x, y, BK[3]); img.px(x, y - 1, WD[3]); img.px(x + 1, y - 1, WD[2]); }
   // the corner ball, sitting on a clipped shoulder at the east end
   const R = 7.4, cx = 61.5, cy = top - 2; lathe(img, cx, Math.round(cy - R), Math.round(cy + R) + 1, (yy) => (yy > cy + R ? 0 : Math.sqrt(Math.max(0, R * R - (yy - cy) * (yy - cy)))), foliage(BOX, 3, 43));
   for (let x = 55; x < 69; x++) for (let y = top + 4; y <= yb - 2; y++) img.px(x, y, idx(BOX, 3 + leafTone(x, y, x > 66 ? 0.62 : 0.3, 44)));
@@ -210,43 +214,54 @@ const parterreEdge = () => mk(70, 28, (img) => {
 });
 
 // ---------------------------------------------------------------- 8 treillage obelisk with a jasmine climbing it
-const trellisObelisk = () => mk(26, 90, (img) => {
-  const cx = 13, yb = 89, y0 = 12, wB = 9.5, wT = 2.2, P = [ST, 4];
-  const half = (y) => lerp(wT, wB, (y - y0) / (yb - 3 - y0));
-  // the lattice inside: laths on the two diagonals, a pixel wide, the far laths a step darker than the near
-  for (let y = y0 + 2; y < yb - 3; y++) { const hw = half(y); for (let x = Math.round(cx - hw) + 1; x < Math.round(cx + hw) - 1; x++) { const a = ((x + y) % 6 + 6) % 6, c = ((x - y) % 6 + 6) % 6;
-    if (a === 0 && c === 0) img.px(x, y, idx(P[0], P[1] + 1)); else if (a === 0) img.px(x, y, idx(P[0], P[1] - (x < cx ? 1 : 0))); else if (c === 0) img.px(x, y, idx(P[0], P[1] - 2)); } }
-  // the four corner standards seen as two raking rails, rings of lath every 10 px, a cap and a gilt ball on a spike
-  for (const s of [-1, 1]) limb(img, cx + s * wT, y0, cx + s * wB, yb - 1, 2.2, 2.6, P[0], P[1] + (s > 0 ? 1 : -1));
-  for (let y = y0 + 8; y < yb - 4; y += 10) { const hw = half(y); for (let x = Math.round(cx - hw - 1); x <= Math.round(cx + hw); x++) { img.px(x, y, idx(P[0], P[1] + 2 - (x < cx - hw + 1 ? 2 : 0))); img.px(x, y + 1, idx(P[0], P[1] - 1)); } }
-  for (let x = cx - 3; x <= cx + 3; x++) { img.px(x, y0 - 1, idx(P[0], P[1] + 2)); img.px(x, y0, idx(P[0], P[1] - 1)); }
-  img.px(cx, y0 - 2, IR[3]); img.px(cx, y0 - 3, IR[4]); giltBall(img, cx + 0.5, y0 - 6, 2.6);
-  // the jasmine: a stem wound up the west rail and across, leaf pairs in 2 x 2 clumps, a few star flowers high up
-  const vine = []; for (let y = yb - 2; y > y0 + 10; y -= 1) { const hw = half(y), t = (yb - y) / (yb - y0); vine.push([cx - hw * (0.95 - 0.7 * Math.max(0, Math.sin(t * 9.4))) , y]); }
-  stroke(img, vine, 1, (c, s) => idx(BK, 3 + ((s | 0) % 4 === 0 ? 1 : 0)), { curve: false });
-  for (let k = 0; k < vine.length; k += 3) { const [vx, vy] = vine[k], side = (k / 3) & 1 ? 1 : -1, x = Math.round(vx) + side * 2 - (side < 0 ? 1 : 0), y = Math.round(vy), t = k / vine.length;
-    if (t > 0.92) continue; const lt = (x > cx ? 1 : 0); img.px(x, y, GR[2 + lt]); img.px(x + 1, y, GR[3 + lt]); img.px(x, y + 1, LF[3]); img.px(x + 1, y + 1, GR[2]); }
-  for (const [x, y] of [[cx - 4, 36], [cx + 1, 30], [cx - 2, 47]]) { img.px(x, y, CR[3]); img.px(x + 1, y, CR[2]); img.px(x, y + 1, CR[2]); }
-  // the mound it stands in, moss on it
-  bed(img, 2, yb, 22, 4, 9); moss(img, 3, yb - 3, 20, 3, 0.25, 4);
+// the garden carpenter's lattice painted the livery grey: two stages (square lattice under a moulded rail, diamond lattice over it), a
+// boarded cap and a gilt ball on a spike; the far laths seen through the near ones a step darker
+const TREL = [ST[1], ST[2], ST[3], ST[4], ST[5]];
+const trellisObelisk = () => mk(28, 82, (img) => {
+  const cx = 14, yb = 81, T = (x, y, t) => img.px(x, y, idx(TREL, t));
+  const S1 = [46, 76], S2 = [23, 42], hw1 = (y) => lerp(8.5, 10.5, (y - S1[0]) / (S1[1] - S1[0])), hw2 = (y) => lerp(4.6, 7.6, (y - S2[0]) / (S2[1] - S2[0]));
+  // stage 1: square lattice, the far face first
+  for (let y = S1[0]; y <= S1[1]; y++) { const h = hw1(y); for (const f of [-0.42, 0, 0.42]) T(Math.round(cx + f * h), y, 1); if ((y - S1[0]) % 5 === 2) for (let x = Math.round(cx - h) + 2; x < Math.round(cx + h) - 1; x++) T(x, y, 1);
+    for (const f of [-0.64, -0.21, 0.21, 0.64]) T(Math.round(cx + f * h), y, f > 0 ? 3 : 2); if ((y - S1[0]) % 5 === 0) for (let x = Math.round(cx - h) + 2; x < Math.round(cx + h) - 1; x++) T(x, y, x > cx ? 4 : 3); }
+  // stage 2: diamond lattice
+  for (let y = S2[0]; y <= S2[1]; y++) { const h = hw2(y); for (let x = Math.round(cx - h) + 2; x < Math.round(cx + h) - 1; x++) { const a = ((x + y) % 5 + 5) % 5, c = ((x - y) % 5 + 5) % 5; if (a === 0 && c === 0) T(x, y, 4); else if (a === 0) T(x, y, 3); else if (c === 0) T(x, y, 2); else if (((x + y + 2) % 5 + 5) % 5 === 0) T(x, y, 1); } }
+  // the corner stiles, raked to the taper, lit east
+  for (const s of [-1, 1]) { limb(img, cx + s * hw1(S1[0]), S1[0], cx + s * hw1(S1[1]), yb, 2.2, 2.4, TREL, s > 0 ? 3 : 2); limb(img, cx + s * hw2(S2[0]), S2[0], cx + s * hw2(S2[1]), S2[1] + 3, 2, 2.2, TREL, s > 0 ? 3 : 2); }
+  // the rails: a foot rail, the moulded rail between the stages, the cap's bed
+  const rail = (y, h, rows) => rows.forEach((d, j) => { for (let x = Math.round(cx - h) - 1; x <= Math.round(cx + h); x++) T(x, y + j, d + (x === Math.round(cx + h) ? 1 : x === Math.round(cx - h) - 1 ? -1 : 0)); });
+  rail(S1[1] - 1, hw1(S1[1]), [3, 1]); rail(S1[0] - 4, hw1(S1[0]) + 1, [4, 3, 1, 2]); rail(S2[0] - 3, hw2(S2[0]) + 1, [4, 3, 1]);
+  // the boarded cap and the finial
+  for (let y = 13; y < S2[0] - 3; y++) { const h = lerp(1.2, 5.6, (y - 13) / (S2[0] - 16)); for (let x = Math.round(cx - h); x < Math.round(cx + h); x++) T(x, y, 2 + (x >= cx ? 1 : 0) + (x === Math.round(cx + h) - 1 ? 1 : 0) - (x === Math.round(cx - h) ? 1 : 0)); }
+  img.px(cx, 12, IR[4]); img.px(cx - 1, 12, IR[2]); img.px(cx, 11, IR[3]); giltBall(img, cx + 0.5, 8, 2.6);
+  // the jasmine: a woody stem climbing the west stile and across the lattice; leaf clumps thick below and thinning up; white stars
+  const vine = []; for (let y = yb - 1; y > 30; y--) { const t = (yb - y) / (yb - 30), h = y > S1[0] - 4 ? hw1(Math.max(S1[0], y)) : hw2(Math.min(S2[1], Math.max(S2[0], y))); vine.push([cx - h * (0.85 - 0.95 * Math.max(0, Math.sin(t * 7.5 - 0.6))) + 0.5, y]); }
+  stroke(img, vine, 1, (c, s2) => (s2 | 0) % 5 === 0 ? WD[3] : BK[3], { curve: false });
+  const clump = (x, y, lt) => { img.px(x, y, GR[3 + lt]); img.px(x + 1, y, GR[4]); img.px(x, y + 1, LF[2]); img.px(x + 1, y + 1, GR[2 + lt]); if (lt) img.px(x + 2, y, GR[3]); };
+  vine.forEach(([vx, vy], k) => { const t = k / vine.length; if (H(k, 3, 7) > 1.1 - t * 0.6 || k % 2) return; const side = H(k, 5, 7) > 0.5 ? 1 : -2, x = Math.round(vx) + side, y = Math.round(vy) - 1; clump(x, y, x > cx ? 1 : 0); if (t < 0.7 && H(k, 6, 7) > 0.2) clump(x + (side > 0 ? 2 : -3), y + 2, 0); if (t < 0.5 && H(k, 8, 7) > 0.3) clump(x + (side > 0 ? -2 : 2), y + 3, 1); if (t < 0.3) clump(x + (side > 0 ? 4 : -4), y + 1, 0); });
+  for (const [x, y] of [[cx - 6, 64], [cx - 2, 52], [cx + 3, 58], [cx - 4, 38]]) { img.px(x, y, CR[3]); img.px(x + 1, y, CR[2]); img.px(x, y + 1, CR[1]); }
+  // set in a mound of earth, moss creeping on it
+  bed(img, 2, yb, 24, 4, 9); moss(img, 3, yb - 3, 22, 3, 0.25, 4);
 });
 
 // ---------------------------------------------------------------- 9 auricula theatre
 // a potted auricula: a small terracotta pot, a mealy rosette, a stalk and a head of plum flowers with pale eyes (or a dead head)
-function auricula(img, x, yb, seed, dead = false) {
-  for (let j = 0; j < 5; j++) for (let i = 0; i < 5 - (j > 3 ? 1 : 0); i++) img.px(x + i + (j > 3 ? 0 : 0), yb - j, TERRA[(j === 4 ? 3 : 2) + (i === 4 ? 1 : i === 0 ? -1 : 0)]);
-  for (let i = -1; i < 6; i++) { const t = i >= 3 ? 3 : 2; img.px(x + i, yb - 5, GR[t]); if (i > -1 && i < 5) img.px(x + i, yb - 6, i === 2 ? LM[1] : GR[t + (i === 3 ? 1 : 0)]); }
-  if (dead) { img.px(x + 2, yb - 7, WD[2]); img.px(x + 2, yb - 8, WD[2]); img.px(x + 3, yb - 9, WD[3]); return; }
-  img.px(x + 2, yb - 7, GR[2]); img.px(x + 2, yb - 8, GR[3]);
-  const fy = yb - 11; for (const [dx, dy, c] of [[0, 1, CP[2]], [1, 0, CP[3]], [2, 0, CP[4]], [3, 1, CP[3]], [1, 1, CR[2]], [2, 1, CP[3]], [1, 2, CP[1]], [2, 2, CP[2]], [3, 0, CP[4]]]) img.px(x + dx, fy + dy, c); }
+function auricula(img, x, yb, seed, dead = false, tall = 2) { const pw = 4 + (seed % 2), ph = 4 + ((seed >> 1) % 2);
+  for (let j = 0; j < ph; j++) for (let i = 0; i < pw - (j === 0 ? 1 : 0); i++) img.px(x + i + (j === 0 ? 0 : 0), yb - j, TERRA[(j === ph - 1 ? 3 : 2) + (i === pw - 1 ? 1 : i === 0 ? -1 : 0)]);
+  const ry = yb - ph; for (let i = -1; i < pw + 1; i++) { const t = i >= pw / 2 ? 3 : 2; img.px(x + i, ry, GR[t]); if (i > -1 && i < pw) img.px(x + i, ry - 1, i === (pw >> 1) ? LM[1] : GR[t + (i === pw - 1 ? 1 : 0)]); }
+  const sx = x + (pw >> 1); if (dead) { for (let j = 2; j < 2 + tall + 1; j++) img.px(sx, ry - j, WD[2]); img.px(sx + 1, ry - tall - 2, WD[3]); img.px(sx - 1, ry - tall - 1, WD[2]); return; }
+  for (let j = 2; j < 2 + tall; j++) img.px(sx, ry - j, GR[2 + (j & 1)]);
+  const fy = ry - 2 - tall - 3, fx = sx - 2; for (const [dx, dy, c] of [[0, 1, CP[2]], [1, 0, CP[3]], [2, 0, CP[4]], [3, 1, CP[3]], [1, 1, CR[2]], [2, 1, CP[3]], [1, 2, CP[1]], [2, 2, CP[2]], [3, 0, CP[4]], [4, 1, CP[2]]]) img.px(fx + dx, fy + dy, c); }
 const plantTheatre = () => mk(52, 68, (img) => {
   const x0 = 4, x1 = 47, yb = 67, top = 10;
   // the back: boards painted near-black to show the flowers, in upright planks
   for (let y = top + 6; y < yb - 2; y++) for (let x = x0 + 3; x <= x1 - 3; x++) img.px(x, y, (x - x0) % 6 === 0 ? DP[1] : DP[2]);
   // three stepped shelves, each a lit edge-board with its row of pots; the top one in the pelmet's shadow
-  const shelves = [[top + 20, [8, 14, 20, 26, 32, 38], 1], [top + 34, [10, 17, 24, 31, 38], 0], [top + 48, [8, 15, 22, 29, 36], 0]];
+  const shelves = [[top + 20, [9, 16, 22, 30, 37], 1], [top + 34, [8, 14, 21, 33, 39], 0], [top + 48, [10, 17, 25, 31, 37], 0]];
   shelves.forEach(([sy, xs, shade], k) => { for (let x = x0 + 3; x <= x1 - 3; x++) { img.px(x, sy, idx(ST, 5 - shade)); img.px(x, sy + 1, idx(ST, 3 - shade)); img.px(x, sy + 2, ST[1]); }
-    xs.forEach((px, i) => auricula(img, px, sy - 1, k * 10 + i, (k === 1 && i === 3))); });
+    xs.forEach((px, i) => auricula(img, px, sy - 1, k * 10 + i, (k === 1 && i === 2) || (k === 2 && i === 4), 1 + ((k * 7 + i * 3) % 3))); });
+  // a pot knocked over on the middle shelf, its earth spilt; a ring where a pot stood on the top one
+  { const sy = top + 33, x = 27; for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) img.px(x + i, sy - j, TERRA[(j === 3 ? 3 : 2) - (i === 0 ? 1 : 0)]); for (let j = 0; j < 4; j++) img.px(x + 5, sy - j, j === 0 || j === 3 ? TERRA[3] : DT[1]); img.px(x + 6, sy, DT[2]); img.px(x + 7, sy, DT[3]); img.px(x + 6, sy - 1, DT[2]); }
+  for (let i = 0; i < 4; i++) img.px(43 - 0 + i - 1, top + 19, i === 0 || i === 3 ? DP[2] : ST[3]);
   // the two cheeks with shaped heads, grey with a gilt line, standing on the floor
   for (const [cx, e] of [[x0, -1], [x1 - 3, 1]]) { for (let y = top + 2; y <= yb; y++) for (let i = 0; i < 4; i++) img.px(cx + i, y, idx(ST, 4 + (i === 3 ? 1 : i === 0 ? -1 : 0) + (y === yb ? -1 : 0)));
     for (let y = top + 8; y < yb - 4; y++) img.px(cx + (e < 0 ? 2 : 1), y, GILT[e < 0 ? 1 : 2]); }

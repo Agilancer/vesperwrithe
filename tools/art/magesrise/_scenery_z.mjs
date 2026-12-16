@@ -2,7 +2,7 @@
 // Kit: _scenery_kit2.mjs. All low (12 to 24 px) and a step darker than touchable things, so they never fight him: the wreck of the Rise's
 // wards after the Duke's men came through (shards, a broken ward-tile, a fallen orb-lamp, a sunk ward-bollard, pried inlay, slipped slates,
 // the guard's colours torn down). No gold on the walking line but dull bronze; the one glyph alight is faint.
-import { mk, front, over, step, shade, block, bolt, glyph, glyphPx, ring, path, crystal, H, idx, cl, lerp,
+import { mk, front, over, step, shade, block, bolt, glyph, glyphPx, ring, path, links, crystal, H, idx, cl, lerp,
   PL, ST, DP, I, BZ, GV, GL, IC, WD, SH, BR } from './_scenery_kit2.mjs';
 
 // a low heap of grit and broken stone from x0 to x1 standing on the foot row, hm at its crown: lit along its crest and east flank, darker
@@ -19,6 +19,12 @@ function rubble(img, x0, x1, foot, hm, R, b, seed = 1, o = {}) {
   return inM;
 }
 
+// a splinter of crystal lying nearly flat from (x0, y0) to its point at (x1, y1): w0 thick at the root thinning to one, its upper face lit,
+// its under face dark, its last quarter a step brighter
+function splinter(img, x0, y0, x1, y1, w0, R, b) { const n = Math.abs(x1 - x0), d = Math.sign(x1 - x0) || 1;
+  for (let k = 0; k <= n; k++) { const u = k / Math.max(1, n), x = x0 + d * k, y = Math.round(lerp(y0, y1, u)), th = Math.max(1, Math.round(w0 * Math.pow(1 - u, 0.6)));
+    for (let j = 0; j < th; j++) img.px(x, y + j, idx(R, b + (j === 0 ? 1 : j === th - 1 ? -1 : 0) + (u > 0.72 ? 1 : 0))); } }
+
 // ------------------------------------------------------------ sx_crystal_shards
 // ward-crystal broken out of a breach and fallen: long splinters lying in the grit, dark (only their tips catch the light), one snapped stub
 // still standing in a lump of its rock with its broken top showing a paler face; grit chips over their buried roots
@@ -29,13 +35,14 @@ const crystalShards = () => mk(48, 16, (img) => {
   for (let y = foot - 7; y <= foot; y++) for (let x = 19; x <= 30; x++) { const u = (x + 0.5 - 24.5) / 6, v = (foot + 1 - y) / 8; if (u * u + v * v * 0.9 > 1) continue; const l = u * 0.6 + v * 0.8; img.px(x, y, ST[l > 0.7 ? 5 : l > 0.25 ? 4 : 3]); }
   crystal(img, 24, foot - 5, 0.15, -1, 9, 2.4, GV, 1, { root: 2, tip: 1 });
   { let ty = 99; for (let y = 0; y < foot; y++) for (let x = 21; x < 29; x++) if (img.get(x, y) && GV.includes(img.get(x, y))) ty = Math.min(ty, y); for (let x = 21; x < 29; x++) { if (GV.includes(img.get(x, ty))) img.px(x, ty, GV[x > 24 ? 4 : 3]); if (GV.includes(img.get(x, ty + 1))) img.px(x, ty + 1, GV[x > 24 ? 3 : 2]); } }
-  // the splinters lying in the grit
-  crystal(img, 5, foot - 3, 1, -0.22, 15, 2, GV, 1, { root: 3, tip: 4 });
-  crystal(img, 42, foot - 2, -1, -0.3, 12, 1.8, GL, 1, { root: 3, tip: 4 });
-  crystal(img, 31, foot - 1, 1, -0.06, 7, 1.3, GL, 1, { root: 1, tip: 3 });
-  crystal(img, 15, foot - 2, -0.45, -0.9, 5, 1.3, GV, 1, { root: 1, tip: 2 });
+  crystal(img, 28, foot - 6, 0.8, -0.6, 5, 1.3, GV, 1, { root: 1, tip: 3 });
+  // the splinters lying in the grit, their points out
+  splinter(img, 17, foot - 3, 3, foot - 6, 3, GV, 1);
+  splinter(img, 13, foot - 2, 5, foot - 1, 2, GL, 1);
+  splinter(img, 31, foot - 3, 45, foot - 5, 3, GL, 1);
+  splinter(img, 33, foot - 1, 41, foot - 1, 2, GV, 1);
   // grit over their roots
-  for (const [x, w] of [[3, 4], [39, 5], [13, 3], [29, 3]]) for (let i = 0; i < w; i++) { img.px(x + i, foot - 2, ST[i === w - 1 ? 5 : 4]); img.px(x + i, foot - 1, ST[i === w - 1 ? 3 : 2]); }
+  for (const [x, w] of [[15, 4], [30, 4], [11, 3]]) for (let i = 0; i < w; i++) { img.px(x + i, foot - 2, ST[i === w - 1 ? 5 : 4]); img.px(x + i, foot - 1, ST[i === w - 1 ? 3 : 2]); }
   return [];
 });
 
@@ -48,13 +55,15 @@ const glyphTile = () => mk(42, 21, (img) => {
   // the canted half: a hexagonal tile 16 wide and 15 high (flat top and foot), leaning east by 6 over its height; broken off along its east
   const X0 = 3, Hh = 15, Ww = 16, sh = (y) => Math.round(6 * (foot - y) / Hh), ins = (j) => Math.max(0, 4 - j, j - (Hh - 5)), brk = (j) => Math.round(4 + 2.2 * Math.sin(j * 1.1 + 0.5) + j * 0.2);
   const inT = (x, y) => { const j = foot - y; if (j < 0 || j >= Hh) return false; const i = x - X0 - sh(y), r = Hh - 1 - j; return i >= ins(r) && i < Ww - Math.max(ins(r), brk(j)); };
-  for (let y = foot - Hh; y <= foot; y++) for (let x = X0; x < X0 + Ww + 8; x++) { if (!inT(x, y)) continue; const i = x - X0 - sh(y), j = foot - y, r = Hh - 1 - j;
-    const rim = !inT(x - 1, y) || !inT(x, y - 1) || !inT(x - 2, y) || !inT(x, y - 2) || !inT(x, y + 1) || !inT(x + 1, y);
-    let t = rim ? 3 : 2; if (!inT(x, y - 1)) t = 5; else if (!inT(x - 1, y)) t = 2; else if (!inT(x + 1, y)) t = 4; else if (!inT(x, y + 1)) t = 1;
-    if (!rim && (!inT(x - 3, y) || !inT(x, y - 3))) t = 1; img.px(x, y, PL[t]); }
+  const inH = (x, y) => { const j = foot - y; if (j < 0 || j >= Hh) return false; const i = x - X0 - sh(y), r = Hh - 1 - j; return i >= ins(r) && i < Ww - ins(r); };
+  const inF = (x, y) => inH(x - 2, y) && inH(x + 2, y) && inH(x, y - 2) && inH(x, y + 2);
+  for (let y = foot - Hh; y <= foot; y++) for (let x = X0; x < X0 + Ww + 8; x++) { if (!inT(x, y)) continue; let t;
+    if (!inT(x, y - 1)) t = 5; else if (!inT(x + 1, y)) t = 4; else if (!inT(x - 1, y)) t = 2; else if (!inT(x, y + 1)) t = 1;
+    else if (inF(x, y)) t = !inF(x, y - 1) || !inF(x - 1, y) ? 1 : !inF(x, y + 1) || !inF(x + 1, y) ? 4 : 2; else t = 3;
+    img.px(x, y, PL[t]); }
   for (const [x, y] of [[X0 + 10, foot - 5], [X0 + 9, foot - 4], [X0 + 9, foot - 3]]) over(img, x + sh(y), y, PL[1]);
   // the glyph in its sunk field, sheared with the slab: faintly alight
-  const P = glyphPx(4, 0, 0, 5, 7); for (const [gx, gy] of P) { const y = foot - Hh + 4 + gy, x = X0 + 5 + gx + sh(y); if (!inT(x, y)) continue; img.px(x, y, H(gx, gy, 4) < 0.18 ? GV[3] : GV[2]); if (inT(x, y + 1) && !P.some(([a, b]) => a === gx && b === gy + 1)) step(img, x, y + 1, 1); }
+  const P = glyphPx(5, 0, 0, 7, 6); for (const [gx, gy] of P) { const y = foot - Hh + 4 + gy, x = X0 + 4 + gx + sh(y); if (!inT(x, y)) continue; img.px(x, y, H(gx, gy, 4) < 0.18 ? GV[3] : GV[2]); if (inT(x, y + 1) && !P.some(([a, b]) => a === gx && b === gy + 1)) step(img, x, y + 1, 1); }
   // the lesser piece lying flat in front: a slab 13 long and 3 thick, its top lit, one canted end of its hexagon
   for (let x = 20; x <= 33; x++) { for (let j = 0; j < 3; j++) { const y = foot - 2 + j; if (x === 33 && j < 2) continue; if (x === 32 && j === 0) continue; if (x === 20 && j === 0) continue; img.px(x, y, PL[j === 0 ? (x > 29 ? 5 : 4) : j === 1 ? 3 : 1]); } }
   for (const x of [23, 24, 27]) img.px(x, foot - 2, PL[2]);
@@ -62,54 +71,51 @@ const glyphTile = () => mk(42, 21, (img) => {
 });
 
 // ------------------------------------------------------------ sx_fallen_orb
-// an orb-lamp come down from its chain: the slate hood lying on its side with its brass eave and its dark mouth, the frosted orb smashed to
-// the lower half of its shell (ragged rim, its inside showing over the break), its iron equator band torn off and lying bent with a brass
-// plate still riveted to it; frosted sherds round it
-const fallenOrb = () => mk(44, 17, (img) => {
-  const foot = 16;
-  // the hood: a cone lying on its flank, apex west, mouth east
-  const ax = 3, mx = 14, hr = (x) => (x - ax) / (mx - ax) * 5.5;
-  for (let x = ax; x <= mx; x++) { const r = hr(x), top = Math.round(foot - 2 * r); for (let y = top; y <= foot; y++) { const v = (y - top) / Math.max(1, foot - top); img.px(x, y, I[v < 0.2 ? 3 : v < 0.55 ? 2 : 1]); } }
-  for (let y = foot - 11; y <= foot; y++) { const v = (y + 0.5 - (foot - 5.5)) / 5.8; if (Math.abs(v) > 1) continue; const e = Math.round(1.1 * Math.sqrt(1 - v * v)); img.px(mx - e, y, BZ[2]); img.px(mx + e, y, BZ[v < 0 ? 3 : 2]); for (let x = mx - e + 1; x < mx + e; x++) img.px(x, y, I[v < -0.3 ? 0 : 1]); }
-  img.px(ax, foot, I[2]); img.px(ax - 1, foot, I[1]);
-  // the broken orb: the lower half-shell, cup up, its rim ragged; the back of its inside showing above the front break
-  const cx = 25.5, cy = foot - 6.5, r = 7.3, rim = (x) => cy - 0.5 + Math.round(2.2 * Math.sin(x * 1.7) + 1.3 * Math.sin(x * 0.6 + 1));
-  for (let y = Math.floor(cy - 3); y <= foot; y++) for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) { const u = (x + 0.5 - cx) / r, v = (y + 0.5 - cy) / r; if (u * u + v * v > 1) continue;
-    if (y < rim(x)) { if (y >= cy - 1.5 && Math.abs(u) < 0.86) img.px(x, y, SH[0]); continue; }
-    const l = u * 0.6 - v * 0.8 + 0.3 * Math.sqrt(Math.max(0, 1 - u * u - v * v)); img.px(x, y, SH[l > 0.45 ? 2 : l > -0.15 ? 1 : 0]); }
-  for (let x = Math.floor(cx - r) + 1; x < cx + r; x++) { const y = rim(x); if (img.a(x, y) && img.get(x, y) !== SH[0]) img.px(x, y, SH[x > cx ? 3 : 2]); }
-  // the torn equator band: an iron strip lying bent from under the shell to its east, a brass plate riveted on it
-  const B = path([[30, foot - 0.5], [35, foot - 1], [39, foot - 4], [41.5, foot - 8], [40, foot - 10]], 0.3);
-  for (const [x, y] of B) { const X = Math.round(x), Y = Math.round(y); img.px(X, Y, I[4]); img.px(X, Y + 1, I[2]); }
-  for (const [x, y] of [[36, foot - 3]]) { img.px(x, y, BZ[4]); img.px(x + 1, y, BZ[5]); img.px(x, y + 1, BZ[2]); img.px(x + 1, y + 1, BZ[3]); }
+// an orb-lamp come down from its chain: the frosted orb smashed to the lower half of its shell, rolled a little on its side, still held in its
+// iron equator band with the brass plates riveted on it; ragged teeth of the upper shell left standing over the band, the inside dark behind
+// them; the lug of the band with the last links of its chain trailing on the flags; frosted sherds round it
+const fallenOrb = () => mk(46, 16, (img) => {
+  const foot = 15, cx = 17.5, r = 9, ca = -0.22, sa = Math.sin(ca), co = Math.cos(ca), cy = foot - r * 0.78;
+  const loc = (x, y) => { const dx = x + 0.5 - cx, dy = y + 0.5 - cy; return [dx * co + dy * sa, -dx * sa + dy * co]; };
+  // the lower half-shell (local v > 0 below the band), the inside of its back wall showing above the band between the teeth
+  for (let y = 0; y <= foot; y++) for (let x = 6; x < 30; x++) { const [u, v] = loc(x, y), d = Math.hypot(u, v); if (d > r) continue;
+    if (v < -1) { const tooth = v > -1 - Math.max(0, 3.2 * Math.sin(u * 1.3 + 0.6) + 1.2 * Math.sin(u * 2.9)); if (tooth) { const l = u / r * 0.6 - v / r * 0.8; img.px(x, y, SH[l > 0.25 ? 3 : 2]); } else if (v > -4 && Math.abs(u) < r - 2) img.px(x, y, DP[1]); continue; }
+    if (v <= 1) continue; const l = (u / r) * 0.6 - (v / r) * 0.8 + 0.35 * Math.sqrt(Math.max(0, 1 - (d / r) ** 2)); img.px(x, y, SH[l > 0.3 ? 2 : l > -0.15 ? 1 : 0]); }
+  // the iron band across its widest, with three brass plates riveted on
+  for (let y = 0; y <= foot; y++) for (let x = 6; x < 31; x++) { const [u, v] = loc(x, y); if (Math.abs(u) > r + 0.4 || v < -1 || v > 1) continue; img.px(x, y, I[v < 0 ? (u > 3 ? 5 : 4) : 2]); }
+  for (const pu of [-5, 0, 5]) { const x = Math.round(cx + pu * co), y = Math.round(cy + pu * sa); img.px(x, y - 1, BZ[pu > 0 ? 5 : 4]); img.px(x + 1, y - 1, BZ[pu > 0 ? 5 : 4]); img.px(x, y, BZ[3]); img.px(x + 1, y, BZ[3]); }
+  // the knop under the orb, the lug at the band's east end and the trailing chain
+  { const x = Math.round(cx - sa * r) - 1, y = Math.min(foot, Math.round(cy + co * r)); img.px(x, y, BZ[2]); img.px(x + 1, y, BZ[3]); }
+  const lx = Math.round(cx + (r + 1) * co), ly = Math.round(cy + (r + 1) * sa); ring(img, lx + 0.5, ly + 0.5, 0.6, 1.7, I, 3);
+  links(img, [[lx + 2, ly + 2], [lx + 6, foot - 1], [lx + 12, foot - 1], [lx + 15, foot - 1.5]], { R: I, b: 3, sp: 3.4 });
   // the sherds: curved flakes of frosted glass, each lit on its upper edge
-  for (const [x, y, w] of [[15, foot, 3], [34, foot, 2], [18, foot - 1, 2], [42, foot, 2]]) for (let i = 0; i < w; i++) { img.px(x + i, y, SH[1]); if (i > 0) img.px(x + i, y - 1, SH[2]); }
+  for (const [x, y, w] of [[3, foot, 3], [31, foot, 3], [44, foot, 2]]) for (let i = 0; i < w; i++) { img.px(x + i, y, SH[1]); if (i > 0) img.px(x + i, y - 1, SH[2]); }
   return [];
 });
 
 // ------------------------------------------------------------ sx_sunk_bollard
-// a squat ward-bollard at the edge of a ward circle, its footing heaved so it stands sunk and leaning: an octagonal post of ward-stone (west
-// face dark, broad face, lit east face) under a broad four-sided cap, an iron collar riveted round its neck, a sunk band
-// cut with two glyphs (one still faintly alight); rubble heaved round its foot
-const sunkBollard = () => mk(30, 24, (img) => {
-  const foot = 23, top = 3, bx = 7, W = 15, lean = (y) => -Math.round((foot - y) / 8);
-  // the post: west face, broad face, lit east face, the arrises between them a step off
-  for (let y = top + 4; y <= foot; y++) for (let i = 0; i < W; i++) { let t = i < 3 ? 2 : i >= W - 3 ? 4 : 3; if (i === 0) t = 1; if (i === W - 1) t = 5; if (i === 3 || i === W - 3) t -= 1;
+// a squat ward-bollard from the rim of a ward circle, its footing heaved so it stands sunk and leaning: an octagonal post of ward-stone (west
+// face dark, broad face, lit east face) under a moulded neck and a ball finial; an iron collar riveted round it, a sunk band with two glyphs
+// cut in it, dead now; rubble heaved round its foot
+const sunkBollard = () => mk(28, 24, (img) => {
+  const foot = 23, bx = 8, W = 12, lean = (y) => -Math.round((foot - y) / 8), pt = 11;
+  // the post
+  for (let y = pt; y <= foot; y++) for (let i = 0; i < W; i++) { let t = i < 3 ? 2 : i >= W - 3 ? 4 : 3; if (i === 0) t = 1; if (i === W - 1) t = 5; if (i === 3 || i === W - 3) t -= 1;
     if (H(i >> 1, y >> 1, 11) > 0.86) t -= 1; img.px(bx + i + lean(y), y, PL[t]); }
-  // the cap: a broad shallow four-sided cap overhanging the post by one, its drip edge lit, a chip out of its east corner
-  for (let y = top; y < top + 5; y++) { const j = y - top, inset = j < 4 ? (3 - j) * 2 + 1 : -1; for (let i = inset; i < W - inset; i++) { const u = (i + 0.5) / W;
-      let t = j === 4 ? (u > 0.75 ? 5 : u < 0.2 ? 3 : 4) : u < 0.3 ? 3 : u > 0.7 ? 6 : 5; img.px(bx + i + lean(y), y, PL[t]); } }
-  for (let i = 0; i < W; i++) img.px(bx + i + lean(top + 5), top + 5, PL[i < 3 ? 1 : 1]);
-  step(img, bx + W - 1 + lean(top + 4), top + 4, -3); step(img, bx + W + lean(top + 4), top + 4, -3);
-  // the iron collar under the cap, riveted
-  for (const y of [top + 7, top + 8]) for (let i = 0; i < W; i++) img.px(bx + i + lean(y), y, I[y === top + 7 ? (i > W - 4 ? 4 : 3) : (i > W - 4 ? 2 : 1)]);
-  for (const i of [1, 7, 13]) { img.px(bx + i + lean(top + 7), top + 7, I[5]); }
-  // the sunk glyph band; its two glyphs
-  const gy = top + 11; for (let y = gy; y < gy + 6; y++) for (let i = 2; i < W - 2; i++) step(img, bx + i + lean(y), y, y === gy ? -2 : -1);
+  // the cap moulding over the post, the neck, the ball
+  for (const [y, inset, lit] of [[pt - 2, -1, 5], [pt - 1, -1, 2], [pt - 3, 2, 3], [pt - 4, 3, 2]]) for (let i = inset; i < W - inset; i++) img.px(bx + i + lean(y), y, PL[cl(lit + (i > W - 4 ? 1 : 0) - (i < 1 ? 1 : 0), 0, 7)]);
+  const bcx = bx + W / 2 + lean(pt - 8), bcy = pt - 8.5, br = 4.2;
+  for (let y = Math.floor(bcy - br); y <= Math.ceil(bcy + br); y++) for (let x = Math.floor(bcx - br); x <= Math.ceil(bcx + br); x++) { const u = (x + 0.5 - bcx) / br, v = (y + 0.5 - bcy) / br; if (u * u + v * v > 1) continue;
+    const l = u * 0.6 - v * 0.8 + 0.4 * Math.sqrt(Math.max(0, 1 - u * u - v * v)); img.px(x, y, PL[l > 0.75 ? 6 : l > 0.35 ? 5 : l > -0.1 ? 4 : l > -0.5 ? 3 : 2]); }
+  // the iron collar, riveted
+  for (const y of [pt + 1, pt + 2]) for (let i = 0; i < W; i++) img.px(bx + i + lean(y), y, I[y === pt + 1 ? (i > W - 4 ? 4 : 3) : (i > W - 4 ? 2 : 1)]);
+  for (const i of [1, 6, 10]) img.px(bx + i + lean(pt + 1), pt + 1, I[5]);
+  // the sunk glyph band; its two glyphs, cut dark
+  const gy = pt + 5; for (let y = gy; y < gy + 6; y++) for (let i = 2; i < W - 2; i++) step(img, bx + i + lean(y), y, y === gy ? -2 : -1);
   for (let i = 2; i < W - 2; i++) step(img, bx + i + lean(gy + 6), gy + 6, 1);
-  glyph(img, 6, bx + 3 + lean(gy + 2), gy + 1, 3, 4, { R: PL, b: 3 }); glyph(img, 2, bx + 9 + lean(gy + 2), gy + 1, 3, 4, { glow: true, hot: 0.1, seed: 9 });
+  glyph(img, 6, bx + 2 + lean(gy + 2), gy + 1, 3, 4, { R: PL, b: 3 }); glyph(img, 2, bx + 7 + lean(gy + 2), gy + 1, 3, 4, { R: PL, b: 3 });
   // the heave round its foot, drawn over it
-  rubble(img, 1, 28, foot, 4, ST, 2, 13, { peak: 0.55, chips: 5 });
+  rubble(img, 1, 26, foot, 4, ST, 2, 13, { peak: 0.55, chips: 5 });
   return [];
 });
 
@@ -121,9 +127,9 @@ const priedInlay = () => mk(48, 17, (img) => {
   rubble(img, 2, 30, foot, 4, ST, 1, 17, { peak: 0.6, chips: 3 });
   // the lifted flag: a slab 16 long, 3 thick, its west end on the grit, its east end raised 4
   const fy = (x) => foot - 2 - Math.round((x - 4) / 16 * 4);
-  for (let x = 4; x <= 20; x++) { const y0 = fy(x); for (let j = 0; j < 4; j++) img.px(x, y0 + j - 1, ST[j === 0 ? 5 : j === 1 ? 4 : j === 3 ? 2 : 3]); }
+  for (let x = 4; x <= 20; x++) { const y0 = fy(x); for (let j = 0; j < 4; j++) img.px(x, y0 + j - 1, PL[j === 0 ? 5 : j === 1 ? 4 : j === 3 ? 2 : 3]); }
   for (let x = 6; x <= 19; x++) img.px(x, fy(x) - 1, DP[1]);
-  for (let y = fy(20) - 1; y <= fy(20) + 2; y++) img.px(21, y, ST[3]);
+  for (let y = fy(20) - 1; y <= fy(20) + 2; y++) img.px(21, y, PL[4]);
   // the peeled strip: out of the groove's east end, curling up and over
   const S = path([[19, fy(19) - 1.5], [24, fy(19) - 3], [28, 4.5], [31, 2], [34.5, 2.5], [35.5, 5.5], [33.5, 7.5]], 0.25);
   let k = 0; for (const [x, y] of S) { const X = Math.round(x), Y = Math.round(y); img.px(X, Y, BZ[3]); img.px(X + 1, Y, BZ[X > 31 ? 4 : 3]); img.px(X, Y + 1, BZ[1]); k++; }
@@ -138,58 +144,62 @@ const priedInlay = () => mk(48, 17, (img) => {
 });
 
 // ------------------------------------------------------------ sx_slipped_slates
-// slates slipped from a tower's skin and broken on the flags: a few lying in a fallen fan (each a thin slab, its upper edge lit), two lozenge
-// slates leaning on the heap with their nail holes, one snapped across its lower point; a bent slate nail by them
-const slippedSlates = () => mk(46, 15, (img) => {
-  const foot = 14;
-  // the flat ones, in an overlapping fan, each 2 thick, tilted a little
-  for (const [x0, len, y0, d] of [[2, 15, foot - 1, 0], [10, 14, foot - 3, -1], [24, 13, foot - 1, 0], [30, 12, foot - 3, 1], [17, 10, foot - 4, 0]]) for (let i = 0; i < len; i++) { const y = y0 + Math.round(d * i / len);
-    img.px(x0 + i, y, I[i === len - 1 ? 4 : 3]); img.px(x0 + i, y + 1, I[i === len - 1 ? 2 : 1]); }
-  // the leaning lozenges: diamonds 9 wide and 12 high, lit on their east halves, a nail hole near the top point
-  const loz = (cx, by, sk, snap, hy = 5.5, hw = 4.5) => { const cy = by - hy; for (let y = Math.floor(cy - hy); y <= by; y++) for (let x = Math.floor(cx - hw - 6); x <= Math.ceil(cx + hw + 6); x++) {
-      const u = (x + 0.5 - cx - sk * (cy - y)) / hw, v = (y + 0.5 - cy) / hy; if (Math.abs(u) + Math.abs(v) > 1) continue; if (snap && v > 0.35 + 0.15 * Math.sin(x * 2.1)) continue;
-      let t = u > 0.1 ? 3 : 2; if (Math.abs(u) + Math.abs(v) > 0.8) t += u > 0 && v < 0 ? 1 : -1; img.px(x, y, I[t]); }
-    const hx = Math.round(cx + sk * (hy - 3)); img.px(hx - 1, Math.round(cy - hy) + 3, DP[0]); img.px(hx, Math.round(cy - hy) + 3, DP[0]); };
-  loz(14.5, foot - 2, 0.55, false); loz(34.5, foot - 1, -0.7, true, 5, 4);
-  // the snapped-off point lying by it
-  for (const [x, y, c] of [[40, foot, I[2]], [41, foot, I[3]], [42, foot, I[3]], [41, foot - 1, I[4]]]) img.px(x, y, c);
-  // the bent nail
-  for (const [x, y, c] of [[6, foot - 3, I[4]], [7, foot - 3, I[4]], [7, foot - 2, I[2]], [8, foot - 2, I[2]], [9, foot - 3, I[3]]]) img.px(x, y, c);
+// a run of the tower's slate skin come down whole: a broken oak lath fallen aslant on a heap of slate bits, with three lozenge slates still
+// nailed to it by their top points, each hanging down the slope over the next (their lower points snapped off one), a bent nail by them
+const slippedSlates = () => mk(48, 18, (img) => {
+  const foot = 17;
+  rubble(img, 12, 46, foot, 4, I, 1, 21, { peak: 0.6, chips: 6 });
+  // the lath: from the ground at the west up over the heap, snapped at its east end
+  const L0 = [2, foot - 1], L1 = [38, foot - 13], ly = (x) => lerp(L0[1], L1[1], (x - L0[0]) / (L1[0] - L0[0]));
+  // the slates: lozenges hung by their top points from the lath, lying down its slope (their long axis along it), lit along their upper edges
+  const slate = (px, snap) => { const ax = 0.94, ay = 0.33, nx = -ay, ny = ax, Lg = 13, hw = 4.2, cx0 = px + ax * Lg / 2, cy0 = ly(px) + 2 + ay * Lg / 2;
+    for (let y = 0; y <= foot; y++) for (let x = 0; x < 48; x++) { const dx = x + 0.5 - cx0, dy = y + 0.5 - cy0, a = (dx * -ax + dy * -ay) / (Lg / 2), b = (dx * nx + dy * ny) / hw;
+      if (Math.abs(a) + Math.abs(b) > 1) continue; if (snap && a < -0.45 + 0.2 * Math.sin(b * 4)) continue; const e = Math.abs(a) + Math.abs(b) > 0.78;
+      img.px(x, y, I[e ? (b < 0 ? 4 : 1) : b < -0.1 ? 3 : 2]); } };
+  slate(4, false); slate(13, false); slate(22, true);
+  for (let x = L0[0]; x <= L1[0]; x++) { const y = Math.round(ly(x)); img.px(x, y, WD[x > 28 ? 4 : 3]); img.px(x, y + 1, WD[1]); }
+  for (const [x, y, c] of [[39, foot - 14, WD[4]], [39, foot - 13, WD[2]], [40, foot - 15, WD[3]]]) img.px(x, y, c);
+  // the nail heads at their top points
+  for (const px of [5, 14, 23]) { const x = px + 2, y = Math.round(ly(x)); img.px(x, y, I[5]); img.px(x + 1, y, I[4]); }
+  // a snapped slate point and a bent nail on the flags
+  for (const [x, y, c] of [[42, foot, I[2]], [43, foot, I[3]], [44, foot, I[3]], [43, foot - 1, I[4]], [44, foot - 1, I[3]]]) img.px(x, y, c);
+  for (const [x, y, c] of [[8, foot, I[4]], [9, foot, I[4]], [10, foot, I[3]], [10, foot - 1, I[3]]]) img.px(x, y, c);
   return [];
 });
 
 // ------------------------------------------------------------ sx_torn_colours
 // the guard's colours torn down: the royal-blue banner trodden into a low heap of folds, its pale border running through them and one
 // swallow-tail point thrown out flat at its east end, the turned staff it hung from snapped and lying across it, a bronze finial at its foot
-const tornColours = () => mk(54, 17, (img) => {
-  const foot = 16, x0 = 4, x1 = 40, hm = 9;
-  const prof = (x) => { if (x < x0 || x > x1) return 0; const u = (x - x0) / (x1 - x0); return Math.max(1, Math.round(Math.pow(Math.sin(u * Math.PI), 0.7) * hm + Math.sin(x * 0.7) * 1.2)); };
+const tornColours = () => mk(56, 18, (img) => {
+  const foot = 17, x0 = 4, x1 = 40, hm = 11;
+  const prof = (x) => { if (x < x0 || x > x1) return 0; const u = (x - x0) / (x1 - x0); return Math.max(1, Math.round(Math.pow(Math.sin(u * Math.PI), 0.7) * hm + Math.sin(x * 0.55) * 1.4)); };
   const inM = (x, y) => y <= foot && y > foot - prof(x);
-  const z = (x, y) => Math.sin(x / 4.2 + y / 3.1) * 1.1 + Math.sin(x / 2.6 - y / 5 + 1.3) * 0.6;
-  // the heap: broad folds lit on their upper east slopes
-  for (let x = x0; x <= x1; x++) for (let y = foot - prof(x) + 1; y <= foot; y++) { const gx = z(x + 1, y) - z(x - 1, y), gy = z(x, y - 1) - z(x, y + 1), l = gx * 0.6 + gy * 0.8;
-    let t = 1 + (l > 0.55 ? 1 : l < -0.55 ? -1 : 0); if (!inM(x, y - 1)) t += 1; if (y >= foot - 1) t -= 1; img.px(x, y, GL[cl(t, 0, 3)]); }
-  // the pale border running through the folds
-  for (let x = x0 + 3; x <= x1 - 2; x++) { const y = Math.round(foot - 3 - 2.6 * Math.sin((x - x0) / 6.5) - (x > 22 ? 1 : 0)); for (const [dy, b] of [[0, 4], [1, 3]]) { if (!inM(x, y + dy)) continue; const gx = z(x + 1, y) - z(x - 1, y); img.px(x, y + dy, ST[cl(b + (gx > 0.5 ? 1 : gx < -0.5 ? -1 : 0) + (dy ? 0 : 0), 2, 6)]); } }
-  // the swallow-tail thrown out flat east of the heap, its border along its edges
-  for (let x = x1 - 2; x <= 52; x++) for (let y = foot - 4; y <= foot; y++) { const i = x - (x1 - 2); if (y === foot - 4 && i > 9) continue; if (y === foot - 2 && i > 6) continue; if (y === foot - 3 && i > 8) continue; if (i > 12 - (y === foot ? 0 : 1)) continue;
-    const edge = y === foot - 4 || y === foot || (i > 6 && (y === foot - 3 || y === foot - 1)); img.px(x, y, edge ? ST[y === foot ? 2 : 4] : GL[y === foot - 1 ? 1 : 2]); }
+  // broad folds: ridges running down the heap, each lit on its east slope, the troughs deep
+  const z = (x, y) => Math.sin((x + (foot - y) * 0.45) / 2.6) + 0.5 * Math.sin((x - (foot - y) * 0.8) / 4.1 + 1.2);
+  for (let x = x0; x <= x1; x++) for (let y = foot - prof(x) + 1; y <= foot; y++) { const g = z(x + 0.5, y) - z(x - 0.5, y), zz = z(x, y);
+    let t = 2 + (g > 0.18 ? 1 : g < -0.3 ? -1 : 0) + (zz < -0.9 ? -1 : 0); if (!inM(x, y - 1)) t = Math.max(t, 3); if (y >= foot - 1) t -= 1; img.px(x, y, GL[cl(t, 0, 4)]); }
+  // the pale border running through the folds, 2 wide, taking their light
+  for (let x = x0 + 2; x <= x1 - 1; x++) { const y = Math.round(foot - 4 - 3 * Math.sin((x - x0) / 7) - (x > 24 ? 1 : 0)); for (const dy of [0, 1]) { if (!inM(x, y + dy)) continue; const g = z(x + 0.5, y) - z(x - 0.5, y); img.px(x, y + dy, ST[cl(4 - dy + (g > 0.18 ? 1 : g < -0.3 ? -1 : 0), 2, 6)]); } }
+  // the swallow-tail thrown out east down the heap's flank onto the flags: two tongues and the notch between, a pale edge on each tongue
+  const tail = (x, y) => { const i = x - 36; if (i < 0 || y > foot) return 0; const r = foot - y; if (r > 6 - i * 0.25) return 0; if (r >= 4 && i > 13) return 0; if (r >= 2 && r < 4 && i > 9 + (r - 2) * 0) return 0; if (r < 2 && i > 18) return 0; return r >= 4 ? 1 : r < 2 ? 2 : 0; };
+  for (let y = foot - 7; y <= foot; y++) for (let x = 36; x < 56; x++) { const k = tail(x, y); if (!k) continue; const top = !tail(x, y - 1), bot = !tail(x, y + 1) || y === foot, tip = !tail(x + 1, y);
+    img.px(x, y, top || tip ? ST[tip && !top ? 3 : 4] : bot ? GL[1] : GL[x > 46 ? 3 : 2]); }
   // the snapped staff lying across: from its finial on the grit at the west, over the heap, to its splintered end
-  const s0 = [2, foot - 1], s1 = [37, foot - 9];
+  const s0 = [2, foot - 1], s1 = [37, foot - 11];
   for (let k = 0; k <= 70; k++) { const t = k / 70, x = Math.round(lerp(s0[0], s1[0], t)), y = Math.round(lerp(s0[1], s1[1], t)); img.px(x, y, WD[x > 26 ? 4 : 3]); img.px(x, y + 1, WD[1]); }
-  for (const [x, y, c] of [[38, foot - 10, WD[4]], [38, foot - 9, WD[2]], [39, foot - 11, WD[3]], [37, foot - 11, WD[3]]]) img.px(x, y, c);
-  for (const [x, y, c] of [[0, foot - 1, BZ[3]], [1, foot - 1, BZ[4]], [0, foot, BZ[1]], [1, foot, BZ[2]], [-0, foot - 2, BZ[2]], [1, foot - 2, BZ[4]]]) img.px(x, y, c);
+  for (const [x, y, c] of [[38, foot - 12, WD[4]], [38, foot - 11, WD[2]], [39, foot - 13, WD[3]], [37, foot - 13, WD[3]]]) img.px(x, y, c);
+  for (const [x, y, c] of [[0, foot - 1, BZ[3]], [1, foot - 1, BZ[4]], [0, foot, BZ[1]], [1, foot, BZ[2]], [0, foot - 2, BZ[2]], [1, foot - 2, BZ[4]]]) img.px(x, y, c);
   // two of its loops still on the staff
-  for (const lx of [16, 24]) { const t = (lx - s0[0]) / (s1[0] - s0[0]), y = Math.round(lerp(s0[1], s1[1], t)); img.px(lx, y - 1, GL[2]); img.px(lx + 1, y - 1, GL[3]); img.px(lx, y + 2, GL[1]); img.px(lx + 1, y + 2, GL[2]); }
+  for (const lx of [16, 25]) { const t = (lx - s0[0]) / (s1[0] - s0[0]), y = Math.round(lerp(s0[1], s1[1], t)); img.px(lx, y - 1, GL[3]); img.px(lx + 1, y - 1, GL[4]); img.px(lx, y + 2, GL[1]); img.px(lx + 1, y + 2, GL[2]); }
   return [];
 });
 
 export const ITEMS = [
   front('sx_crystal_shards', 'Ward-crystal broken out of a breach: dark violet and blue splinters lying in the grit with only their tips catching the light, one snapped stub still standing in a lump of its rock', crystalShards),
   front('sx_glyph_tile', 'A broken ward-tile from a ward circle: the larger half canted against rubble with its glyph still faintly alight in its sunk field, the lesser half lying flat at its foot', glyphTile),
-  front('sx_fallen_orb', 'A fallen orb-lamp: its slate hood on its side with a brass eave and a dark mouth, the frosted orb smashed to its lower half-shell, the iron equator band torn off and bent, sherds', fallenOrb),
-  front('sx_sunk_bollard', 'A squat octagonal ward-bollard sunk and leaning in heaved rubble: a broad four-sided cap, a riveted iron collar, a sunk band with two glyphs, one faintly alight', sunkBollard),
+  front('sx_fallen_orb', 'A fallen orb-lamp: the frosted orb smashed to its lower half-shell, still in its iron equator band with brass plates, ragged teeth of glass over the band, the last links of its chain trailing, sherds', fallenOrb),
+  front('sx_sunk_bollard', 'A squat octagonal ward-bollard with a ball finial, sunk and leaning in heaved rubble: a riveted iron collar, a sunk band with two glyphs cut in it, dead now', sunkBollard),
   front('sx_pried_inlay', 'The ward circle\'s inlay pried up: a broken flag lifted aslant, the bronze strip peeled out of its groove in a curl with its nails bent, the crowbar dropped across the grit', priedInlay),
-  front('sx_slipped_slates', 'Slates slipped from a tower\'s skin: a fallen fan of flat slates, two lozenge slates leaning with their nail holes, one snapped across its point, a bent slate nail', slippedSlates),
+  front('sx_slipped_slates', 'A run of a tower\'s slate skin come down: a broken oak lath fallen aslant on slate bits with three lozenge slates still nailed to it by their points, one snapped, a bent nail', slippedSlates),
   front('sx_torn_colours', 'The guard\'s colours torn down: the royal-blue banner trodden into a heap with its pale border through the folds and a swallow-tail point thrown out, its staff snapped across it', tornColours),
 ];

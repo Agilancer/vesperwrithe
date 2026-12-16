@@ -197,11 +197,14 @@ export function shade(im, d, y0 = 0, y1 = im.h) {
 // uncoursed rubble: stones tried at random places on the torus, biggest first, each laid only where it clears the stones already laid by
 // a joint; draw(x, y, w, h, k) paints one. Not courses: no two keys share this with flintCourses.
 export function rubble(im, o) {
-  const S = im.w, sd = o.seed ?? 1, occ = new Uint8Array(S * im.h), n = o.tries ?? 1400, J = o.joint ?? 1;
-  for (let k = 0; k < n; k++) { const f = k / n, w = o.w(f, hash(k, 1, sd)), h = o.h(f, hash(k, 2, sd)), x = Math.floor(hash(k, 3, sd) * S), y = Math.floor(hash(k, 4, sd) * im.h);
-    let ok = w >= 3 && h >= 3; for (let j = -J; j < h + J && ok; j++) for (let i = -J; i < w + J; i++) if (occ[wrap(y + j, im.h) * S + wrap(x + i, S)]) { ok = false; break; }
-    if (!ok) continue; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ[wrap(y + j, im.h) * S + wrap(x + i, S)] = 1;
-    o.draw(x, y, w, h, k); }
+  const S = im.w, H = im.h, sd = o.seed ?? 1, occ = new Uint8Array(S * H), J = o.joint ?? 1, fits = (x, y, w, h) => { for (let j = -J; j < h + J; j++) for (let i = -J; i < w + J; i++) if (occ[wrap(y + j, H) * S + wrap(x + i, S)]) return false; return true; };
+  const lay = (x, y, w, h, k) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ[wrap(y + j, H) * S + wrap(x + i, S)] = 1; o.draw(x, y, w, h, k); };
+  let k = 0;
+  // first the big stones at random, then every gap left is filled in a raster sweep, the stone shrunk until it fits
+  for (let t = 0; t < (o.tries ?? 300); t++) { const w = o.w(0, hash(t, 1, sd)), h = o.h(0, hash(t, 2, sd)), x = Math.floor(hash(t, 3, sd) * S), y = Math.floor(hash(t, 4, sd) * H); if (fits(x, y, w, h)) lay(x, y, w, h, k++); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) { if (occ[y * S + x]) continue; let w = o.w(0.7, hash(x, y, sd + 7)), h = o.h(0.7, hash(x, y, sd + 8));
+    while ((w >= 3 || h >= 3) && !fits(x, y, w, h)) { if (w >= h && w > 3) w--; else if (h > 3) h--; else break; }
+    if (w >= 3 && h >= 3 && fits(x, y, w, h)) lay(x, y, w, h, k++); }
 }
 // herringbone: long flints split and set aslant, a course leaning one way, the next the other; stones 2..4 px thick with lime between,
 // lit along the upper edge that faces the light, the odd one short or broken. A course from y0, h tall, lean +1 ( / ) or -1 ( \ ).

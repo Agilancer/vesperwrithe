@@ -1,7 +1,7 @@
 // The Bone Yards surfaces, part C: the eight floors (roster in _surfaces_a.mjs). A floor is the ground in section: row 0 is the
 // walking line (lit, quiet), the top 32 rows are what a room shows, and the rest carries on down and wraps.
 //  by_turf_rows | by_fresh_clay | by_pyre_bed | by_gravel_walk | by_ledger_floor | by_duckboards | by_yew_litter | by_sunken_graves
-import { P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, pebble, root, spray, tagSet, tagAt, ST, DP, LM, BN, EA, DT, GR, LF, RU, WD, AS, IR, BK, HL, SK, E } from './_surfaces_kit.mjs';
+import { shade, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, pebble, root, spray, tagSet, tagAt, ST, DP, LM, BN, EA, DT, GR, LF, RU, WD, AS, IR, BK, HL, SK, E } from './_surfaces_kit.mjs';
 
 const W = E.water;
 // laminated ground: R at tone b, short 5..9 px streaks of +-1 laid along the beds (sediment), never single pixels
@@ -97,17 +97,17 @@ export const ITEMS = [
     for (let x = 0; x < S; x++) if (G(im, x, 0) === idx(DT, 1.4)) P(im, x, 0, idx(DT, 2.6));   // no dark gaps on the walking line
     return rebase(im);
   } },
-  // 16. slate ledger slabs edge-on (split in laminae, worn round on top), bedded on lime over the brick crowns of burial vaults
-  { k: 'by_ledger_floor', title: 'Slate ledgers worn hollow over brick vault crowns', kind: 'floor', paint() {
+  // 16. slate ledger slabs edge-on (split in laminae, worn round on top), bedded on lime over the clunch crowns of burial vaults
+  { k: 'by_ledger_floor', title: 'Slate ledgers worn hollow over clunch vault crowns', kind: 'floor', paint() {
     const S = 128, im = mkI(S, DT, 1);
     beds(im, 0, S, DT, 1.6, 51, { f: (x, y) => (y > 70 ? -0.4 : 0) });
-    // the vaults: two brick barrels in section, voussoirs radiating, their hollow dark; rubble fill in the spandrels
+    // the vaults: two clunch (chalk block) barrels in section, voussoirs radiating, their hollow dark; rubble fill in the spandrels
     for (const cx of [32, 96]) { const r0 = 22, r1 = 28, cy = 42;
       for (let y = cy - r1; y < cy + 40; y++) for (let x = cx - r1 - 1; x <= cx + r1 + 1; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, Math.min(0, dy));
         if (dy <= 0 && d >= r0 && d < r1) { const a = Math.atan2(dy, dx), k = Math.floor(((a + Math.PI) / Math.PI) * 22), q = hash(k, cx, 53), seam = Math.floor(((a + Math.PI) / Math.PI) * 22 * 6) % 6 === 0;
-          P(im, x, y, seam ? idx(LM, 0.6) : idx(HL, 2.4 + (q < 0.3 ? -0.5 : q > 0.75 ? 0.5 : 0) + (d > r1 - 1.5 ? 0.8 : 0) - (d < r0 + 1 ? 0.6 : 0))); }
+          P(im, x, y, seam ? idx(LM, 0.6) : idx(BN, 1.2 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.3 : 0) + (d > r1 - 1.5 ? 0.7 : 0) - (d < r0 + 1 ? 0.6 : 0))); }
         else if ((dy <= 0 && d < r0) || (dy > 0 && Math.abs(dx) < r0)) P(im, x, y, idx(DP, y < cy - r0 + 4 ? 0 : 0.6 + (Math.abs(dx) > r0 - 4 ? 0.5 : 0))); }
-      for (let y = cy; y < cy + 40; y++) for (const side of [-1, 1]) for (let i = 0; i < 6; i++) { const x = cx + side * (r0 + i); P(im, x, y, idx(HL, 2 + (i === 0 && side < 0 ? 0.6 : 0) - ((y - cy) % 4 === 3 ? 1.2 : 0))); } }
+      for (let y = cy; y < cy + 40; y++) for (const side of [-1, 1]) for (let i = 0; i < 6; i++) { const x = cx + side * (r0 + i); P(im, x, y, idx(BN, 1 + (i === 0 && side < 0 ? 0.5 : 0) - ((y - cy) % 6 === 5 ? 0.8 : 0))); } }
     // the lime bed and the slabs: 30..58 long, 8 deep, laminae along the edge, the top arris worn round, a cool sheen on row 0
     for (let x = 0; x < S; x++) { P(im, x, 9, idx(LM, 1.4)); P(im, x, 10, idx(LM, 0.8)); }
     for (let x = -6, k = 0; x < S - 6; k++) { const w = Math.min(30 + Math.floor(hash(k, 1, 55) * 28), S - 6 - x), q = hash(k, 2, 55), b = 2.1 + (q < 0.4 ? -0.3 : q > 0.7 ? 0.3 : 0), dip = 0.6 + q * 0.6;
@@ -178,3 +178,7 @@ export const ITEMS = [
     return rebase(im);
   } },
 ];
+
+// the walked top of a floor is its lit band: these get their top rows raised a step along their ramps (the back walls' means stay under them)
+const LIT = { by_turf_rows: [2, 1, 1], by_ledger_floor: [1, 1, 0], by_duckboards: [2, 1, 1], by_yew_litter: [1, 1, 0], by_sunken_graves: [1, 1, 1], by_gravel_walk: [1, 1, 0] };
+for (const it of ITEMS) if (LIT[it.k]) { const p = it.paint; it.paint = () => { const im = p(); LIT[it.k].forEach((d, y) => { if (d) shade(im, d, y, y + 1); }); return rebase(im); }; }

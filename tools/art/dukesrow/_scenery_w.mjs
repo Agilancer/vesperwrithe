@@ -31,64 +31,69 @@
 //  sx_smashed_lamp   Smashed coach lamp              30x14  a coach lamp fallen on its side, cap dented, glass broken out in shards round it, unlit
 //  sx_pot_stack      Stacked pots                    28x24  orangery pots stacked upside down in a leaning column, one rolled off, a shard
 import { mk, item, lift, over, block, bar, bolt, bead, shade, shift, path, spiral, line1, tube, blade, turned, ball, ring, link, chain, flameS, candleCup,
-  gScroll, beadRow, acanthus, rubbed, mossy, soot, H, idx, cl, OL, G, BZ, I, ST, LS, CR, LM, CP, GV, LF, GR, BK, WD, FS, GG, FL, CL, MO, MS, WT, PL, VG, HL, DP, WX,
+  gScroll, beadRow, acanthus, acanthusL, rubbed, mossy, soot, H, idx, cl, OL, G, BZ, I, ST, LS, CR, LM, CP, GV, LF, GR, BK, WD, FS, GG, FL, CL, MO, MS, WT, PL, VG, HL, DP, WX,
   BN, RG, RB, RU, DT, FC } from './_scenery_kit2.mjs';
 
 // ------------------------------------------------------------ sw_coach_lamp
-// a coach lamp taken off its carriage and socketed on a wall arm: a box body with a bevelled front glass and a silvered reflector behind the candle,
-// a domed cap with vent slots, a chimney and ball finial; the spring candle tube under it tapering to an acorn. The arm comes off a gilt-edged
-// backplate, a scroll brace under it.
-const coachLamp = () => mk(28, 42, (img) => { const cx = 19;
+// a coach lamp taken off its carriage and socketed on a wall arm, as the dukes hang them by their doors: a black japanned box with gilt beading,
+// a bevelled front glass over a silvered reflector that throws the candle forward, a domed vented cap with a gilt collar and ball, and under it the
+// spring candle tube ringed in gilt, tapering to an acorn. The arm comes off a gilt-edged backplate; a scroll brace curls under it.
+const coachLamp = () => mk(29, 42, (img) => { const cx = 20;
   // the backplate and its gilt fillet, two nails
-  block(img, 1, 11, 4, 20, I, 1, { hi: 1 }); for (let y = 12; y < 30; y++) img.px(4, y, G[y === 12 ? 3 : 1 + (y % 6 === 2 ? 1 : 0)]); bolt(img, 1, 13, I, 2); bolt(img, 1, 26, I, 2);
-  // the scroll brace under the arm (a curl at its foot against the plate), then the arm with a gilt collar
-  gScroll(img, [[5, 27], [7, 24], [9, 21], [12, 19.5]], { R: I, b: 2, w: 2, v0: [2.2, 1] });
-  bar(img, 5, 16, 8, 3, 2); img.px(8, 16, G[3]); img.px(9, 16, G[3]); img.px(8, 17, G[2]); img.px(9, 17, G[2]); img.px(8, 18, G[1]); img.px(9, 18, G[1]);
-  // the cap: chimney, ball finial, domed cap with vents
-  ball(img, cx, 2.5, 1.9, G, 2); turned(img, cx, [[4, 1.6], [7, 1.6], [8, 2.6]], BZ, 4);
-  turned(img, cx, [[8, 3], [9, 4.5], [10, 5.5], [11, 6.5], [12, 7.2], [13, 7.5]], G, 2);
-  for (const x of [cx - 4, cx - 1, cx + 2]) { img.px(x, 10, BZ[1]); img.px(x + 1, 10, BZ[2]); }
-  // the frame bands and the corner posts
-  for (let x = cx - 7; x <= cx + 7; x++) { img.px(x, 14, G[x > cx + 3 ? 4 : 3]); img.px(x, 15, G[x > cx + 4 ? 2 : 1]); img.px(x, 27, G[x > cx + 3 ? 3 : 2]); img.px(x, 28, G[0]); }
-  for (let y = 16; y < 27; y++) { img.px(cx - 7, y, G[1]); img.px(cx - 6, y, G[2]); img.px(cx + 6, y, G[2]); img.px(cx + 7, y, G[3]); }
-  // the glass: the silvered reflector glowing round the candle flame, dimmer to the corners; the bevel takes a cold moon glint top right
-  for (let y = 16; y < 27; y++) for (let x = cx - 5; x <= cx + 5; x++) { const d = Math.hypot((x - cx) * 0.8, (y - 21) * 0.9); img.px(x, y, d < 2.2 ? GG[2] : d < 4.6 ? GG[1] : d < 6.4 ? BZ[3] : BZ[2]); }
-  for (let x = cx - 5; x <= cx + 5; x++) img.px(x, 16, x > cx + 1 ? CL[4] : BZ[1]); for (let y = 17; y < 22; y++) img.px(cx + 5, y, CL[3]); img.px(cx + 4, 17, CL[4]); img.px(cx + 3, 17, CL[3]);
-  // the candle's spring cup and flame
-  img.px(cx - 1, 25, G[1]); img.px(cx, 25, G[2]); img.px(cx + 1, 25, G[2]); for (let y = 23; y < 25; y++) { img.px(cx - 1, y, WX[0]); img.px(cx, y, WX[1]); } img.px(cx, 22, I[1]);
+  block(img, 1, 11, 4, 20, I, 1, { hi: 1 }); for (let y = 12; y < 30; y++) img.px(4, y, G[y === 12 ? 3 : y % 6 === 2 ? 2 : 1]); bolt(img, 1, 13, I, 2); bolt(img, 1, 26, I, 2);
+  // the scroll brace: down from under the arm's socket and rolled into a volute against the plate
+  tube(img, [[13, 20], [10, 21.5], [8, 24], ...spiral(8, 26.6, 2.6, -Math.PI / 2, 0.85, -1, 0.35).slice(1)], { R: I, b: 2, w0: 2, w1: 1 });
+  bar(img, 5, 16, 9, 3, 2); for (let y = 16; y < 19; y++) { img.px(9, y, G[y === 16 ? 3 : 2 - (y - 16)]); img.px(10, y, G[y === 16 ? 3 : 2]); }
+  // the cap: a gilt ball on a short chimney with a gilt collar, the black dome with its vent slots
+  ball(img, cx, 2.5, 1.9, G, 1); turned(img, cx, [[4, 1.5], [7, 1.5]], I, 2); for (let x = cx - 2; x <= cx + 2; x++) img.px(x, 7, G[x > cx ? 3 : 2]);
+  turned(img, cx, [[8, 3.2], [9, 4.6], [10, 5.6], [11, 6.4], [12, 7]], I, 1);
+  for (const x of [cx - 4, cx - 1, cx + 2]) { img.px(x, 10, I[0]); img.px(x + 1, 10, I[0]); img.px(x + 1, 9, I[3]); }
+  // the gilt bead under the cap, the black frame of the box with its corner beads, the bottom bead
+  beadRow(img, cx - 7, cx + 7, 13, 3); for (let x = cx - 7; x <= cx + 7; x++) img.px(x, 12, I[x > cx + 3 ? 3 : 2]);
+  for (let y = 15; y < 27; y++) { img.px(cx - 7, y, I[1]); img.px(cx - 6, y, I[2]); img.px(cx + 6, y, I[2]); img.px(cx + 7, y, I[3]); }
+  beadRow(img, cx - 7, cx + 7, 27, 3); for (const y of [15, 25]) { bead(img, cx - 7, y); bead(img, cx + 6, y); }
+  // the glass: the silvered reflector (a dish of light round the candle), dark in the corners; the bevel takes a cold moon glint top right
+  for (let y = 15; y < 27; y++) for (let x = cx - 5; x <= cx + 5; x++) { const d = Math.hypot((x - cx) * 0.85, (y - 21) * 0.95); img.px(x, y, d < 2.3 ? GG[2] : d < 4.2 ? GG[1] : d < 5.2 ? BZ[3] : d < 6.3 ? BZ[2] : BK[2]); }
+  for (let x = cx + 1; x <= cx + 5; x++) img.px(x, 15, CL[x > cx + 3 ? 4 : 3]); for (let y = 16; y < 20; y++) img.px(cx + 5, y, CL[3]);
+  // the candle's cup, its stub of wax, the flame
+  img.px(cx - 1, 24, G[1]); img.px(cx, 24, G[2]); img.px(cx + 1, 24, G[2]); img.px(cx - 1, 23, WX[0]); img.px(cx, 23, WX[1]); img.px(cx, 22, I[1]);
   const f = flameS(img, cx, 22, 4);
-  // the candle tube under the body: a turned tube with a collar, tapering into an acorn finial
-  turned(img, cx, [[29, 3.2], [30, 2.6], [32, 2.2], [33, 3], [34, 2], [36, 1.6]], G, 2);
-  turned(img, cx, [[36, 2], [37, 2.6], [38, 2.4], [39, 1.6], [40, 0.6]], BZ, 4);
-  rubbed(img, cx - 6, 9, 10, 4, 3, 2); soot(img, cx, 7, 3, 4, 2);
+  // the candle tube: black, two gilt rings, tapering to a gilt acorn
+  turned(img, cx, [[29, 3.2], [31, 2.6], [36, 1.8]], I, 1); for (const [y, hw] of [[30, 3], [34, 2]]) for (let x = cx - hw; x < cx + hw; x++) img.px(x, y, G[x >= cx ? 3 : 1]);
+  turned(img, cx, [[36, 2], [37, 2.6], [38, 2.4], [39, 1.6], [40, 0.6]], G, 1); for (let x = cx - 2; x < cx + 2; x++) img.px(x, 37, G[x >= cx ? 2 : 0]);
+  soot(img, cx, 6, 3, 4, 2);
   return [f]; });
 
 // ------------------------------------------------------------ sw_lantern_arm
-// a swan-neck wall arm of black iron with gilt collars and a gilt leaf at its elbow, a scrolled brace under it; from a ring at its end hangs a
-// tapered square lantern (wider at the top, as Georgian street lanterns are): a crown of four gilt C-scrolls round a ball, glass, a burner, a cone foot
+// a black wrought-iron wall arm with gilt collars: a straight bar off a gilt-edged plate, its end rolled down in a curl, a big S-scroll bracket
+// under it (a volute against the plate, a small curl over into the arm) and a gilt leaf where they meet; from a ring at its end hangs a tapered
+// square lantern (wider at the top, as street lanterns are): a crown of gilt C-scrolls round a ball, glass, a burner, a black cone foot and a ball
 const lanternArm = () => mk(36, 42, (img) => { const cx = 26;
-  block(img, 1, 2, 4, 24, I, 1, { hi: 1 }); bolt(img, 1, 4, I, 2); bolt(img, 1, 21, I, 2); for (let y = 3; y < 25; y++) img.px(4, y, G[y === 3 ? 3 : y % 7 === 3 ? 2 : 1]);
-  // the arm: up out of the plate in a swan's neck, then level out to the ring, its end rolled down in a curl
-  tube(img, [[5, 12], [8, 10], [10, 6], [13, 4], [17, 3.5], [24, 3.5], [29, 3.5], [31, 4.5]], { R: I, b: 2, w: 2 });
-  tube(img, spiral(30.5, 6.5, 2.2, -Math.PI / 2, 0.9, 1, 0.35), { R: I, b: 2, w0: 2, w1: 1 });
-  // the brace: from low on the plate a C-scroll up into the arm, its foot curled; a gilt bud at its top
-  gScroll(img, [[5, 22], [9, 19], [13, 14], [16, 9], [18, 5]], { R: I, b: 2, w: 2, v0: [2.4, -1] });
-  for (const x of [11, 21]) { img.px(x, 2, G[3]); img.px(x + 1, 2, G[4]); img.px(x, 3, G[2]); img.px(x + 1, 3, G[3]); img.px(x, 4, G[1]); img.px(x + 1, 4, G[2]); img.px(x, 5, G[0]); img.px(x + 1, 5, G[1]); }
-  blade(img, [[14, 9], [16, 7], [19, 7], [21, 8.5]], 1.6, G, 2, { lobes: 2 });
+  block(img, 1, 1, 4, 26, I, 1, { hi: 1 }); bolt(img, 1, 3, I, 2); bolt(img, 1, 23, I, 2); for (let y = 2; y < 26; y++) img.px(4, y, G[y === 2 ? 3 : y % 7 === 3 ? 2 : 1]);
+  // the arm, level, its end rolled down over the ring
+  tube(img, [[5, 4], [17, 4], [29, 4], [30.5, 4.5]], { R: I, b: 2, w: 2 }); tube(img, spiral(30.5, 6.8, 2.3, -Math.PI / 2, 0.9, 1, 0.35), { R: I, b: 2, w0: 2, w1: 1 });
+  // the S-scroll bracket: a volute low against the plate, sweeping up and out to touch the arm, curling back over at the top
+  tube(img, [...spiral(8.6, 19.6, 3.2, -Math.PI * 0.95, 0.85, 1, 0.33).reverse(), [9, 14.4], [12, 10.5], [16, 7.5], [20, 6.5], [23, 7.8]], { R: I, b: 2, w: 2 });
+  tube(img, spiral(22.4, 9.6, 1.9, -Math.PI / 2 + 0.3, 0.85, 1, 0.4), { R: I, b: 2, w0: 2, w1: 1 });
+  // the gilt collars on the arm, and the gilt leaf where the bracket meets it
+  for (const x of [8, 19]) for (let y = 3; y < 6; y++) { img.px(x, y, G[y === 3 ? 3 : 1]); img.px(x + 1, y, G[y === 3 ? 4 : 2]); }
+  acanthusL(img, [[13, 9], [15, 7], [17, 6.4]], 1.6, { lobes: 1.6 });
   // the ring and the bail
-  ring(img, cx, 6.5, 0.9, 2.3, G, 2); img.px(cx - 4, 9, G[1]); img.px(cx + 4, 9, G[2]); img.px(cx - 3, 8, G[1]); img.px(cx + 3, 8, G[2]); img.px(cx - 2, 8, G[1]); img.px(cx + 2, 8, G[2]);
-  // the crown: four little C-scrolls round a ball
-  ball(img, cx, 10.5, 1.6, G, 2);
-  for (const [x, d] of [[cx - 5, -1], [cx + 5, 1]]) { tube(img, spiral(x, 11.5, 1.7, d < 0 ? 0 : Math.PI, 0.8, d, 0.4), { R: G, b: 2, w: 1 }); }
-  for (let x = cx - 7; x <= cx + 7; x++) { img.px(x, 13, G[x > cx + 3 ? 4 : 3]); img.px(x, 14, G[x > cx + 4 ? 2 : 1]); }
-  // the tapered glass body: posts slanting in from 14 wide to 10, the burner and flame, cool glint on the upper right pane
+  ring(img, cx, 7.5, 0.9, 2.3, G, 1); img.px(cx - 3, 9, G[1]); img.px(cx + 3, 9, G[2]); img.px(cx - 2, 9, G[1]); img.px(cx + 2, 9, G[2]);
+  // the crown: a ball over two C-scrolls
+  ball(img, cx, 11.2, 1.6, G, 1);
+  for (const [x, d] of [[cx - 4, -1], [cx + 4, 1]]) tube(img, spiral(x, 11.8, 1.8, d < 0 ? 0 : Math.PI, 0.8, d, 0.4), { R: G, b: 1, w: 1 });
+  for (let x = cx - 7; x <= cx + 7; x++) { img.px(x, 13, G[x > cx + 3 ? 3 : 2]); img.px(x, 14, I[x > cx + 4 ? 2 : 1]); }
+  // the tapered glass body: black posts slanting in from 14 wide to 10 with gilt beads at their heads, the burner and flame, a cool glint top right
   for (let y = 15; y < 29; y++) { const t = (y - 15) / 13, hw = Math.round(6.5 - t * 2.2); for (let x = cx - hw; x <= cx + hw; x++) { const edge = x === cx - hw || x === cx + hw, d = Math.hypot((x - cx) * 0.9, y - 22.5);
-      img.px(x, y, edge ? (x < cx ? I[1] : I[3]) : x === cx - hw + 1 ? G[1] : x === cx + hw - 1 ? G[2] : d < 2.4 ? GG[2] : d < 5 ? GG[1] : BZ[2]); } }
-  for (let y = 16; y < 21; y++) img.px(cx + 4, y, CL[3]); img.px(cx + 3, 16, CL[4]); img.px(cx + 2, 16, CL[3]);
-  img.px(cx - 1, 26, G[1]); img.px(cx, 26, G[2]); img.px(cx + 1, 26, G[3]); img.px(cx, 25, BZ[3]);
+      img.px(x, y, edge ? (x < cx ? I[1] : I[3]) : x === cx - hw + 1 ? I[2] : d < 2.4 ? GG[2] : d < 4.6 ? GG[1] : d < 6 ? BZ[3] : BZ[2]); } }
+  bead(img, cx - 7, 15); bead(img, cx + 6, 15);
+  for (let y = 17; y < 21; y++) img.px(cx + 4, y, CL[3]); img.px(cx + 3, 16, CL[4]); img.px(cx + 2, 16, CL[3]);
+  img.px(cx - 1, 26, G[1]); img.px(cx, 26, G[2]); img.px(cx + 1, 26, G[2]); img.px(cx, 25, BZ[3]);
   const f = flameS(img, cx, 25, 5);
-  for (let x = cx - 5; x <= cx + 5; x++) { img.px(x, 29, G[x > cx + 2 ? 3 : 2]); img.px(x, 30, G[x > cx + 3 ? 2 : 0]); }
-  turned(img, cx, [[31, 4.5], [33, 3], [35, 1.6], [36, 1.2]], I, 2); ball(img, cx, 37.5, 1.7, G, 2);
+  beadRow(img, cx - 5, cx + 5, 29, 3);
+  turned(img, cx, [[31, 4.5], [33, 3], [35, 1.6], [36, 1.2]], I, 1); ball(img, cx, 37.5, 1.7, G, 1);
+  soot(img, cx, 12, 3, 3, 4);
   return [f]; });
 
 // ------------------------------------------------------------ sw_girandole
