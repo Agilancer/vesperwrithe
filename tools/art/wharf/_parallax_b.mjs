@@ -49,7 +49,7 @@ export const riverWall = strip(192, { top: 1.0, bot: 4.2, y1: 70, moon: [140, 22
     for (const [rx, ry] of [[48, 112], [196, 104], [262, 114], [430, 108]]) K.ring(B, rx, ry, 4);
     { const dx = 372, dy = 116; for (let y = -7; y <= 7; y++) for (let x = -8; x <= 8; x++) { const d = Math.hypot(x + 0.5, (y + 0.5) * 1.1); if (d < 8) B.px(dx + x, dy + y, d < 6 ? Dp[0] : St[3]); } for (let y = dy + 7; y < yW; y++) for (let x = dx - 3; x < dx + 3; x++) { const c = B.get(x, y); if (c >>> 24) B.px(x, y, (x + y) % 3 ? Sl[1] : Sl[2]); } }
     // cast bollards on the coping, a timber jib crane
-    for (const bx of [40, 168, 248, 404, 470]) { for (let y = top - 18; y < top; y++) { const q = (y - (top - 18)) / 18, hw = q < 0.25 ? 6 : q < 0.4 ? 4 : 5; for (let x = bx - hw; x < bx + hw; x++) B.px(x, y, at(Ir, 1.4 + ((x - bx) / hw > 0.3 ? 1.2 : (x - bx) / hw < -0.5 ? -0.8 : 0) + (q < 0.08 ? 1 : 0))); } }
+    for (const bx of [40, 168, 248, 404, 470]) { const HW = [3, 5, 5, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6]; for (let j = 0; j < 13; j++) { const y = top - 13 + j, hw = HW[j]; for (let x = bx - hw; x < bx + hw; x++) { const u = (x + 0.5 - bx) / hw; B.px(x, y, at(Ir, 1.5 + (u > 0.35 ? 1.2 : u < -0.5 ? -0.8 : 0) + (j === 0 || j === 1 ? 0.8 : 0) + (j === 3 ? -0.6 : 0))); } } }
     K.timber(B, 326, top - 96, 334, top, { R: Wd, b: 1.6 }); K.brace(B, 330, top - 92, 392, top - 116, 6, { R: Wd, b: 1.8 }); K.brace(B, 334, top - 50, 380, top - 110, 4, { R: Wd, b: 1.5 }); K.block(B, 388, top - 114, 7); K.rope(B, 387, top - 104, 387, top - 40, 0); K.hook(B, 387, top - 40); K.timber(B, 318, top - 8, 346, top, { R: Wd, b: 2 });
     for (const [a, b2] of [[40, 214], [470, 376]]) K.rope(B, a, top - 6, b2, yW - 10, 12, { w: 2 }); } },
   { water: { y: 150, depth: 30, seed: 8 } },

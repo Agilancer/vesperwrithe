@@ -40,3 +40,35 @@ export const bolt = (T, x, y) => { T.set(x, y, IR, 2.4); T.set(x + 1, y, IR, 4.6
 export function eyes(T, W, y = 1) { for (const x of [2, W - 6]) { T.rect(x, y, 4, 4, IR, (i, j) => (i === 0 || j === 3 ? 1.6 : i === 3 || j === 0 ? 4.4 : 3)); T.set(x + 1, y + 1, IR, 0.4); T.set(x + 2, y + 1, IR, 0.6); T.set(x + 1, y + 2, IR, 0.6); T.set(x + 2, y + 2, IR, 2); } }
 // stamp the flame horns (HORNS size) centred on cx at y with f(x, y, lit) -> [R, v]
 export function hornsAt(T, cx, y, size, f) { const g = HORNS[size], w = g[0].length, x0 = cx - (w >> 1); g.forEach((row, j) => { for (let i = 0; i < w; i++) { if (row[i] !== 'X') continue; const lit = !(g[j - 1] && g[j - 1][i] === 'X') || row[i + 1] !== 'X'; const r = f(x0 + i, y + j, lit); if (r) T.set(x0 + i, y + j, r[0], r[1]); } }); }
+
+// polygonal stones in one tile: a Voronoi of tile-local seeds {x, y, v?, b?, e?}. The e seeds stand on the tile line (given at x 0, copied
+// to x 16) and columns 0, 1, 14 and 15 see only those, so every tile meets its neighbour the same way whatever its variant. A seed's b is
+// the row its stone ends on (air below). f(x, y, seed, d, nx, ny, foot) -> [R, v]: d is the distance to the nearest joint and (nx, ny) the
+// joint's outward normal; foot is true on the stone's last row.
+export function vtile(T, x0, y0, y1, seeds, f, sx = 0.8) {
+  const S = [...seeds]; for (const s of seeds) if (s.e) S.push({ ...s, x: s.x + 16 });
+  for (let i = 0; i < 16; i++) for (let y = y0; y < y1; y++) {
+    const eo = i <= 1 || i >= 14, px = i + 0.5, py = y + 0.5; let b = -1, bd = 1e9;
+    S.forEach((s, k) => { if (eo && !s.e) return; const dx = (px - s.x) * sx, dy = py - s.y, d = dx * dx + dy * dy; if (d < bd) { bd = d; b = k; } });
+    const B = S[b]; if (B.b !== undefined && y > B.b) continue;
+    let m = 1e9, nx = 0, ny = 0;
+    S.forEach((s, k) => { if (k === b || (eo && !s.e)) return; const ux = (s.x - B.x) * sx, uy = s.y - B.y, ul = Math.hypot(ux, uy); if (!ul) return;
+      const dd = ul / 2 - ((px - B.x) * sx * ux + (py - B.y) * uy) / ul; if (dd < m) { m = dd; nx = ux / ul; ny = uy / ul; } });
+    const r = f(x0 + i, y, B, m, nx, ny, B.b !== undefined && y === B.b); if (r) T.set(x0 + i, y, r[0], r[1]);
+  }
+}
+// the usual face for vtile: a joint where d < jw, a lit bevel on the edges that face the light, a dark one on those that face away
+export const face = (R, o = {}) => (x, y, s, d, nx, ny, foot) => { if (d < (o.jw ?? 0.7)) return [R, o.jt ?? 1.2];
+  const dl = nx * 0.7071 - ny * 0.7071; let v = (s.v ?? o.base ?? 4) + (o.f ? o.f(x, y, s, d) : 0);
+  if (d < (o.bev ?? 1.7)) v += dl > 0.3 ? (o.lit ?? 1.1) : dl < -0.3 ? -(o.sh ?? 0.9) : 0; if (foot) v -= 1; return [R, v]; };
+// a straight member w wide from (ax, ay) to (bx, by): f(x, y, u, side) -> [R, v], u 0..1 along it, side across it (positive toward
+// the upper right when lit(): use it to light the face that looks at the light); clip(x, y) may refuse a pixel
+export function seg(T, ax, ay, bx, by, w, f, clip) {
+  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, len = Math.sqrt(L2); let nx = -dy / len, ny = dx / len; if (nx * 0.7071 - ny * 0.7071 < 0) { nx = -nx; ny = -ny; }
+  for (let y = Math.floor(Math.min(ay, by) - w); y <= Math.ceil(Math.max(ay, by) + w); y++) for (let x = Math.floor(Math.min(ax, bx) - w); x <= Math.ceil(Math.max(ax, bx) + w); x++) {
+    const px = x + 0.5, py = y + 0.5, u = ((px - ax) * dx + (py - ay) * dy) / L2; if (u < 0 || u > 1) continue;
+    const side = (px - ax) * nx + (py - ay) * ny; if (Math.abs(side) > w / 2) continue; if (clip && !clip(x, y)) continue;
+    const r = f(x, y, u, side); if (r) T.set(x, y, r[0], r[1]); }
+}
+// a per-variant number: the same for a role and k in every run
+export const rh = (role, k, sd = 0) => hash(role.charCodeAt(0), k, 700 + sd);

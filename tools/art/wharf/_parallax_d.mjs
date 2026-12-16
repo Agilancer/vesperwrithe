@@ -26,18 +26,23 @@ export const silMasts = silTx(240, (S, T, H) => { const yW = 216;
 }, { water: { y: 216, seed: 6 } });
 
 // 14: the city wall's river towers and water-gate, the castle on its crag far beyond (four depths)
-export const silCityWall = silTx(224, (S, T, H) => { const yW = 206;
+export const silCityWall = silTx(224, (S, T, H) => { const yW = 206, cw = 96;
   // the crag and the castle, far
-  for (let x = 0; x < W; x++) { const d = Math.min(Math.abs(x - 300), W - Math.abs(x - 300)), h = Math.round(Math.max(0, 70 - d * 0.42) + 18 * pn(x, 32, 7)); S.rect(x, yW - 40 - h, x + 1, yW - 30, 4); }
-  for (const [cx, w, h, cap] of [[270, 16, 64, 'cone'], [292, 22, 92, 'flat'], [318, 14, 74, 'cone'], [340, 20, 56, 'flat'], [248, 12, 46, 'cone']]) { const base = yW - 100; S.rect(cx - w / 2, base - h, cx + w / 2, base + 10, 4); if (cap === 'cone') S.poly([[cx - w / 2 - 2, base - h + 1], [cx, base - h - w * 1.3], [cx + w / 2 + 2, base - h + 1]], 4); else for (let k = -w / 2; k < w / 2; k += 4) S.rect(cx + k, base - h - 4, cx + k + 2, base - h, 4); }
-  S.rect(256, yW - 112, 350, yW - 96, 4);
+  for (let x = 0; x < W; x++) { const d = Math.min(Math.abs(x - 300), W - Math.abs(x - 300)), h = Math.round(Math.max(0, 70 - d * 0.42) + 18 * pn(x, 32, 7)); S.rect(x, yW - 66 - h, x + 1, yW - 56, 4); }
+  for (const [cx, w, h, cap] of [[270, 14, 44, 'cone'], [292, 20, 64, 'flat'], [318, 12, 52, 'cone'], [340, 18, 40, 'flat'], [248, 10, 32, 'cone']]) { const base = yW - 126; S.rect(cx - w / 2, base - h, cx + w / 2, base + 10, 4); if (cap === 'cone') S.poly([[cx - w / 2 - 2, base - h + 1], [cx, base - h - w * 1.3], [cx + w / 2 + 2, base - h + 1]], 4); else for (let k = -w / 2; k < w / 2; k += 4) S.rect(cx + k, base - h - 4, cx + k + 2, base - h, 4); }
+  S.rect(256, yW - 136, 350, yW - 122, 4);
   // the city's roofs behind the wall
-  for (let x = 0; x < W; x += 1) { const h = 26 + Math.round(pn(x, 16, 4) * 18) + (pn(x, 64, 2) > 0.6 ? 12 : 0); S.rect(x, yW - 58 - h, x + 1, yW - 50, 3); }
-  // the curtain with its hoarding, river towers with cone caps, the water-gate
-  S.rect(0, yW - 70, W, yW + 1, 1); for (let x = 0; x < W; x += 10) S.rect(x, yW - 76, x + 6, yW - 70, 1);
-  for (const [tx, tw, th] of [[60, 46, 128], [196, 40, 112], [330, 48, 136], [462, 40, 116]]) { S.rect(tx - tw / 2, yW - th, tx + tw / 2, yW + 1, 5); S.poly([[tx - tw / 2 - 5, yW - th + 1], [tx, yW - th - tw * 0.95], [tx + tw / 2 + 5, yW - th + 1]], 5); S.line(tx, yW - th - tw * 0.95 - 10, tx, yW - th - tw * 0.95, 9); for (const sy of [yW - th + 20, yW - th + 56]) S.rect(tx - 1, sy, tx + 1, sy + 12, 0); }
-  { const gx = 262, gw = 46; for (let y = yW - 46; y <= yW; y++) for (let x = gx - gw / 2; x < gx + gw / 2; x++) { const d = Math.hypot(x + 0.5 - gx, Math.max(0, yW - 46 + gw / 2 - y)); if (d < gw / 2) S.set(x, y, 0); } }
-  return (T) => { for (const [x, y] of [[288, yW - 150], [310, yW - 132], [96, yW - 82], [420, yW - 90]]) ember(T, x, y, 3, 4, { dim: 1.2 }); };
+  for (let x = 0; x < W; x += 1) { const h = 22 + Math.round(pn(x, 16, 4) * 16) + (pn(x, 64, 2) > 0.6 ? 10 : 0); S.rect(x, yW - cw + 10 - h, x + 1, yW - cw + 14, 3); }
+  // the curtain, its hoarding along the wall-walk
+  S.rect(0, yW - cw, W, yW + 1, 1); S.rect(0, yW - cw - 12, W, yW - cw, 1); for (let x = 0; x < W; x += 16) S.rect(x, yW - cw - 2, x + 2, yW - cw + 5, 1); S.poly([[0, yW - cw - 12], [W, yW - cw - 12], [W, yW - cw - 16], [0, yW - cw - 16]], 1);
+  // river towers: two with timber hoardings on brackets under flat gable caps, two with machicolated parapets (corbels with the drop-holes between) and crenels
+  for (const [tx, tw, th, kind] of [[60, 46, 150, 'hoard'], [196, 40, 134, 'mach'], [330, 48, 156, 'hoard'], [462, 40, 138, 'mach']]) { const top = yW - th, x0 = tx - tw / 2, x1 = tx + tw / 2; S.rect(x0, top, x1, yW + 1, 5);
+    if (kind === 'hoard') { S.rect(x0 - 7, top - 16, x1 + 7, top, 5); for (let x = x0 - 6; x < x1 + 6; x += 6) { S.rect(x, top - 13, x + 1, top - 4, 7); } for (let k = 0; k < 5; k++) { const bx = x0 - 6 + k * (tw + 12) / 4; S.poly([[bx, top], [bx + 3, top], [bx + 3, top + 7]], 5); } S.poly([[x0 - 10, top - 15], [tx, top - 16 - tw * 0.6], [x1 + 10, top - 15]], 5); }
+    else { S.rect(x0 - 5, top - 10, x1 + 5, top, 5); for (let x = x0 - 5; x < x1 + 5; x += 7) S.rect(x, top - 16, x + 4, top - 10, 5); for (let x = x0 - 5; x < x1 + 5; x += 7) S.rect(x + 4, top, x + 7, top + 5, 5); }
+    for (const sy of [top + 22, top + 60, top + 98]) if (sy + 12 < yW - 40) S.rect(tx - 1, sy, tx + 1, sy + 12, 0); }
+  // the water-gate: a round-headed arch 70 clear over the water, 48 wide
+  { const gx = 262, gw = 48, gh = 70; for (let y = yW - gh; y <= yW; y++) for (let x = gx - gw / 2; x < gx + gw / 2; x++) { const d = Math.hypot(x + 0.5 - gx, Math.max(0, yW - gh + gw / 2 - y)); if (d < gw / 2) S.set(x, y, 0); } for (let x = gx - gw / 2; x < gx + gw / 2; x += 6) S.rect(x, yW - gh + gw / 2 - 2, x + 2, yW - gh + gw / 2 + 8, 1); }
+  return (T) => { for (const [x, y] of [[288, yW - 170], [310, yW - 154], [96, yW - 110], [420, yW - 116]]) ember(T, x, y, 3, 4, { dim: 1.2 }); };
 }, { water: { y: 206, seed: 8 } });
 
 // 15: a treadwheel crane, a jib crane and a travelling gantry over low warehouses on the quay

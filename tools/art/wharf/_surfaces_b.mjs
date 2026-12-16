@@ -134,7 +134,7 @@ function musselBed() {
     for (const [x, y, v] of pts) { glyph(im, x - 1, y - 2, M[v].replace(/[a-e]/g, (ch) => ch), pal); if (h3(x, y, 64) < 0.3) { T(im, x, y + 3, BL, 1.6); } } }
   // barnacles: white crusts 2 to 4 px, on the stone and on the shells
   for (let k = 0; k < 36; k++) { const x = Math.floor(h3(k, 1, 70) * S), y = Math.floor(h3(k, 2, 70) * S), v = k % 3; glyph(im, x, y, ['ab|cd', 'abb|cdd', '.ab|cdd'][v], { a: BN[2], b: BN[3], c: BN[0], d: BN[1] }); }
-  return im;
+  return roll(im, 0, -10);
 }
 
 export const ITEMS = [

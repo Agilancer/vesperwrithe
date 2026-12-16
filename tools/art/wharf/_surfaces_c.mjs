@@ -49,47 +49,41 @@ function deckSection() {
   return im;
 }
 
-// 12. black silt in level laminations: plum-black and brown-black, shell lenses, cockles, eel holes and burrows, a wet sheen on top
+// 12. black silt in level laminations: shell bits in small heaps, U-shaped eel burrows, round burrow mouths, an unbroken wet sheen on top
 function blackSilt() {
   const im = mkI(S, EA, 1);
   let y = 3, k = 0; const tones = [[EA, 0.6], [EA, 1.4], [DT, 1.2], [ST, 1.2], [DT, 0.6], [EA, 1], [DT, 1.7], [EA, 2]];
   while (y < S - 1) { const h = Math.min(S - 1 - y, 2 + Math.floor(h3(k, 1, 5) * 7)), [R, t] = tones[(k * 3 + Math.floor(h3(k, 2, 5) * 2)) % tones.length];
     for (let j = 0; j < h; j++) for (let x = 0; x < S; x++) T(im, x, y + j, R, t + (j === 0 && h > 2 ? 0.4 : 0) + (h3(x >> 3, k, 6) < 0.15 && j === h - 1 ? -0.5 : 0));
-    // a lens of broken shell lying along this band
-    if (h >= 3 && h3(k, 3, 5) < 0.45) { const x0 = Math.floor(h3(k, 4, 5) * S), len = 20 + Math.floor(h3(k, 5, 5) * 40); for (let i = 0; i < len; i += 5 + Math.floor(h3(i, k, 7) * 5)) { const w = 3 + (i % 2); for (let q = 0; q < w; q++) { T(im, x0 + i + q, y + 1, BN, q === w - 1 ? 1.8 : 1.2); T(im, x0 + i + q, y + 2, BN, 0.4); } } }
     y += h; k++; }
-  // the surface: a wet crust, the moon in long level dashes on it
-  for (let x = 0; x < S; x++) { T(im, x, 0, EA, 3); T(im, x, 1, EA, 2.2); T(im, x, 2, EA, 1.4); }
-  glint(im, 0, 0, S, 3, CL, 4);
-  // cockles lying in the silt (ribbed, lit on top), a whelk
-  for (let c = 0; c < 9; c++) { const cx = Math.floor(h3(c, 1, 8) * S), cy = 8 + Math.floor(h3(c, 2, 8) * 110); glyph(im, cx, cy, '.aaba.|cadadb|.cccc.', { a: BN[2], b: BN[1], c: BN[0], d: BN[1] }); }
+  // broken shell in irregular clusters: a few bits of 2 to 4 px heaped together, lit on top
+  for (let c = 0; c < 16; c++) { const cx = Math.floor(h3(c, 1, 7) * S), cy = 10 + Math.floor(h3(c, 2, 7) * 110), n = 3 + Math.floor(h3(c, 3, 7) * 4);
+    for (let q = 0; q < n; q++) { const bx = cx + Math.floor(h3(q, c, 8) * 8) - 4, by = cy + Math.floor(h3(q, c, 9) * 4) - 2, v = Math.floor(h3(q, c, 10) * 3);
+      glyph(im, bx, by, ['ab|c.', 'aab|cc.', 'ab|cb'][v], { a: BN[1], b: BN[2], c: BN[0] }); } }
   glyph(im, 70, 60, '..a..|.abc.|abbbc|.dbc.|..d..', { a: BN[2], b: BN[1], c: BN[3], d: BN[0] });
-  // eel holes at the top and their burrows wandering down
-  for (const [hx, len, dir] of [[20, 26, 1], [57, 18, -1], [96, 30, 1], [118, 14, -1]]) {
-    glyph(im, hx, 1, 'abba|cddc|.ee.', { a: EA[0], b: EA[0], c: EA[1], d: EA[0], e: EA[3] });
-    for (let j = 4; j < 4 + len; j++) { const bx = hx + 1 + Math.round(Math.sin(j * 0.25) * 2 * dir); T(im, bx, j, EA, 0); T(im, bx + 1, j, EA, 0); T(im, bx + 2, j, EA, 2.4); }
-  }
-  // worm casts on the surface? no: they would break the walking line. Two rootlets of old eelgrass, pale threads
+  // eel burrows: a U in section, two shafts down from just under the crust joined by a curve, dark, lit on the lower inside wall;
+  // and burrows cut across lower down, round dark mouths with a lit lower lip
+  for (const [hx, w, d] of [[14, 11, 16], [62, 9, 22], [100, 13, 13]]) {
+    for (let j = 3; j < 3 + d; j++) for (const sx of [hx, hx + w]) { T(im, sx, j, EA, 0); T(im, sx + 1, j, EA, 0); T(im, sx + 2, j, EA, 2.6); }
+    for (let i = 0; i <= w; i++) { const yy = 3 + d + Math.round(3 * Math.sin((Math.PI * i) / w)); T(im, hx + i, yy, EA, 0); T(im, hx + i + 1, yy, EA, 0); T(im, hx + i, yy + 1, EA, 0); T(im, hx + i, yy + 2, EA, 2.6); } }
+  for (const [mx, my] of [[36, 52], [88, 78], [20, 96], [110, 110], [50, 118]]) glyph(im, mx, my, '.aa.|abba|abba|.cc.', { a: EA[0], b: EA[0], c: EA[3] });
+  // the surface: a wet crust with one unbroken sheen of moon on it
+  for (let x = 0; x < S; x++) { T(im, x, 0, CL, 3); T(im, x, 1, EA, 2.4); T(im, x, 2, EA, 1.4); }
   crust(im, 0);
   return im;
 }
 
-// 13. an oyster-shell midden: dump on dump of whole shells (big rough plates, edge-on, tilted, cupped) between thin silt bands, packed
-// in dark silt; a crust of crushed shell on top
+// 13. an oyster-shell midden: layer on layer of small whole shells, cupped up or down, between silt bands; crushed shell on top
 function oysterMidden() {
   const im = mkI(S, DT, 1);
   const bands = [[4, 22], [26, 46], [50, 64], [68, 92], [96, 112], [115, 126]];          // the dumps; between them, silt
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const inB = bands.some(([a, b]) => y >= a && y < b); T(im, x, y, inB ? DT : EA, inB ? 0.8 : 1.6 + (y % 3 === 0 ? 0.3 : 0)); }
-  bands.forEach(([a, b], n) => {
-    for (let k = 0; k < (b - a) * 0.95; k++) {
-      const w = 8 + Math.floor(h3(k, n, 3) * 9), x0 = Math.floor(h3(k, n, 1) * S), y0 = a + 1 + Math.floor(h3(k, n, 2) * (b - a - 4)), sl = (h3(k, n, 4) - 0.5) * 0.6, cup = h3(k, n, 5) < 0.4 ? 1 : -1, sd = k * 7 + n;
-      for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, dy = Math.round(sl * (i - w / 2) + cup * (Math.pow(2 * u - 1, 2) - 1) * 1.4), th = 2 + (u > 0.15 && u < 0.85 ? 1 : 0) + (u > 0.35 && u < 0.6 && h3(sd, 1, 6) < 0.5 ? 1 : 0);
-        for (let j = 0; j < th; j++) { let R = BN, t = j === 0 ? 1.4 : j === th - 1 ? 0 : 0.7; if (j === 0 && cup > 0 && u > 0.3 && u < 0.7) { R = ST; t = 3.4; } if (j === 1 && (i + sd) % 5 === 0) t = 0.6; if (i === w - 1 && j === 0) t += 0.4; T(im, x0 + i, y0 + dy + j, R, t); }
-        T(im, x0 + i, y0 + dy + th, DT, 0.2); }
-    }
-  });
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const inB = bands.some(([a, b]) => y >= a && y < b); T(im, x, y, inB ? DT : EA, inB ? 0.7 : 1.6 + (y % 3 === 0 ? 0.3 : 0)); }
+  // whole shells 4 to 6 long lying in layers, cupped up or down, a lit top edge and a dark underside, packed in dark silt
+  bands.forEach(([a, b], n) => { for (let r = a + 2; r < b - 1; r += 3) { let x = Math.floor(h3(r, n, 1) * 5);
+      while (x < S + 4) { const w = 4 + Math.floor(h3(x, r, 2) * 3), cup = h3(x, r, 3) < 0.5 ? 1 : -1, yy = r + Math.floor(h3(x, r, 4) * 2), bb = 1 + h3(x, r, 5) * 0.8;
+        for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1, dy = e ? (cup > 0 ? -1 : 0) : (cup > 0 ? 0 : -1); T(im, x + i, yy + dy, BN, bb + (i === w - 1 ? 0.5 : 0)); T(im, x + i, yy + dy + 1, BN, bb - 1.1); }
+        x += w + 1 + Math.floor(h3(x, r, 6) * 3); } } });
   for (let x = 0; x < S; x++) { T(im, x, 0, BN, 1.6); T(im, x, 1, BN, 0.8); T(im, x, 2, DT, 1.2); T(im, x, 3, DT, 0.6); }
-  for (let i = 0; i < S; i += 4 + Math.floor(h3(i, 1, 9) * 4)) { const w = 2 + Math.floor(h3(i, 2, 9) * 3); for (let q = 0; q < w; q++) { T(im, i + q, 0, BN, q === w - 1 ? 2.6 : 2); T(im, i + q, 1, BN, 1.2); } }
   crust(im, 0);
   return im;
 }
@@ -115,84 +109,61 @@ function slipway() {
   return im;
 }
 
-// 15. shingle: loose rounded stones of many sizes and stones (flint, slate, sandstone, quartz), graded small on top to large below,
-// packed so the lower ones lie in front; every top wet with a moon glint
+// 15. shingle: rounded stones 4 to 10 px in two families (slate-grey, brown) and three values, wet crowns, a lit crest, darker below
 function shingle() {
-  const im = mkI(S, EA, 0), fam = [[ST, 2.6], [IR, 2.5], [HL, 2.5], [EA, 3.3], [GM, 1.4], [BN, 1.2], [ST, 3.4]];
+  const im = mkI(S, EA, 0), fam = [[ST, [2.2, 3, 3.8]], [DT, [1.6, 2.3, 3]]];
   const st = [];
-  for (let r = 0; r < 34; r++) { const y = r * 4 - 2, big = y > 40 ? Math.min(1, (y - 40) / 60) : 0; let x = Math.floor(h3(r, 0, 1) * 6);
-    while (x < S + 8) { const rx = 2 + Math.floor(h3(x, r, 2) * (2 + big * 4)), ry = Math.max(1, Math.round(rx * (0.55 + h3(x, r, 3) * 0.25))), f = fam[Math.floor(h3(x, r, 4) * fam.length)];
-      st.push([x + rx, y + Math.floor(h3(x, r, 5) * 3), rx, ry, f[0], f[1] + (h3(x, r, 6) - 0.5) * 0.6]); x += rx * 2 + Math.floor(h3(x, r, 7) * 2); } }
+  for (let r = 0; r < 26; r++) { const y = 3 + r * 5; let x = Math.floor(h3(r, 0, 1) * 7);
+    while (x < S + 10) { const rx = 2 + Math.floor(h3(x, r, 2) * 4), ry = Math.max(2, Math.round(rx * (0.55 + h3(x, r, 3) * 0.2))), f = fam[h3(x, r, 4) < 0.55 ? 0 : 1], v = f[1][Math.floor(h3(x, r, 5) * 3)];
+      st.push([x + rx, y + Math.floor(h3(x, r, 6) * 3), rx, ry, f[0], v]); x += rx * 2 + 1; } }
   st.sort((p, q) => p[1] - q[1]);
-  for (const [x, y, rx, ry, R, b] of st) pebble(im, x, y, rx, ry, R, b, { wet: rx >= 3 ? 2 : 0 });
-  // the top: a raked line of fine wet shingle
-  for (let x = 0; x < S; x++) { const q = h3(x >> 1, 0, 9); T(im, x, 0, q < 0.35 ? ST : q < 0.7 ? GM : IR, q < 0.35 ? 3.6 : q < 0.7 ? 2 : 3.4); T(im, x, 1, EA, 1.6 + (q > 0.8 ? 0.6 : 0)); }
+  for (const [x, y, rx, ry, R, b] of st) { const d = y > 16 ? 0.8 : 0;
+    for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) { const u = (i + 0.5) / (rx + 0.5), v = (j + 0.5) / (ry + 0.5); if (u * u + v * v > 1) continue;
+      const l = u * 0.55 - v * 0.8; T(im, x + i, y + j, R, b - d + (l > 0.4 ? 0.7 : l > -0.2 ? 0 : -0.8) - (v > 0.6 ? 0.4 : 0)); }
+    const cx = x + Math.max(1, Math.round(rx * 0.35)), cy = y - ry + 1; T(im, cx, cy, MO, 0); T(im, cx + 1, cy, CL, 4); }
+  // the crest: a continuous lit line of fine wet shingle, a darker row under it
+  for (let x = 0; x < S; x++) { T(im, x, 0, ST, 4.4); T(im, x, 1, ST, 2.6 + (h3(x >> 2, 0, 9) < 0.4 ? 0.6 : 0)); }
   crust(im, 0);
   return im;
 }
 
-// 16. drowned floorboards: a level skin of standing water over sunk boards; under them flooded bays between the joists, silt risen in
-// the bays, the sill beam the joists stand on, and the rubble footing under the sill
+// 16. drowned floorboards: a level skin of water over sunk boards (seen through it a step darker, a pixel off), wrack floating on
+// it, the boards on plain sleepers bedded in silt
 function drownedBoards() {
-  const im = mkI(S, EA, 1), JX = [8, 51, 94];
-  // the rubble footing (rows 76 down)
-  for (let r = 0; r < 9; r++) for (let c = 0; c < 12; c++) { const y = 80 + r * 6 + Math.floor(h3(r, c, 1) * 2), x = c * 11 + (r % 2) * 5 + Math.floor(h3(r, c, 2) * 3), rx = 3 + Math.floor(h3(r, c, 3) * 3), ry = 2 + Math.floor(h3(r, c, 4) * 2);
-    if (y < S - 3) pebble(im, x, y, rx, ry, h3(r, c, 5) < 0.7 ? ST : EA, h3(r, c, 5) < 0.7 ? 1.8 : 2.4); }
-  // the sill beam (rows 64..75), side-on, rotten at the top, spiked to the joists
-  for (let x = 0; x < S; x++) for (let j = 64; j < 76; j++) T(im, x, j, WD, j === 64 ? 2.2 : j === 75 ? 0.3 : j === 74 ? 0.9 : 1.4 + (Math.floor((x + 9) / 45) % 2 ? 0.3 : 0));
-  grainH(im, 0, 66, S, 7, WD, 1.4, 41, { n: 6 });
-  for (const [rx, rw] of [[30, 9], [77, 6], [118, 7]]) for (let i = 0; i < rw; i++) { T(im, rx + i, 64, EA, 0.6); if (i > 0 && i < rw - 1) T(im, rx + i, 65, EA, 1); }
-  for (let x = 0; x < S; x++) { lift(im, x, 76, -2); lift(im, x, 77, -1); }
-  // silt risen in the bays (rows 34..63), banded, a shell or two, eel holes
-  for (let y = 34; y < 64; y++) for (let x = 0; x < S; x++) { const b = Math.floor((y - 34) / 6) % 3; T(im, x, y, b === 1 ? DT : EA, b === 0 ? 1.5 : b === 1 ? 1 : 0.7); }
-  for (const [hx, hy] of [[34, 36], [80, 37], [116, 36]]) { glyph(im, hx, hy, 'abba|.cc.', { a: EA[0], b: EA[0], c: EA[2] }); for (let j = 2; j < 12; j++) { const bx = hx + 1 + Math.round(Math.sin(j * 0.3) * 1.5); T(im, bx, hy + j, EA, 0); T(im, bx + 1, hy + j, EA, 0); } }
-  for (let c = 0; c < 4; c++) glyph(im, 24 + c * 31, 44 + (c % 2) * 9, '.aaba.|cadadb|.cccc.', { a: BN[1], b: BN[0], c: EA[0], d: BN[1] });
-  // the flooded bays: dark still water under the boards, a dim level reflection, weed hanging from the boards into it
-  for (let y = 12; y < 34; y++) for (let x = 0; x < S; x++) T(im, x, y, WA, y < 14 ? 0 : 0.6 + (y > 26 ? 0.4 : 0));
-  for (const ry of [19, 27]) glint(im, 7 + ry, ry, S - 20, ry, MI, ry === 19 ? 1 : 0.6);
-  for (let x = 0; x < S; x++) { T(im, x, 33, EA, 2.2); T(im, x, 34, EA, 1.8); }
-  for (let k = 0; k < 10; k++) strand(im, Math.floor(h3(k, 1, 3) * S), 12, 5 + Math.floor(h3(k, 2, 3) * 10), k % 2 ? GR : SL, 1.4, k, { sway: 0.8 });
-  // the joists, end-on in the water and side-on where the silt holds them, down to the sill
-  for (const jx of JX) for (let y = 12; y < 64; y++) for (let i = 0; i < 13; i++) { const r = Math.hypot(i - 6, y - 19), ring = Math.floor(r / 2) % 2;
-    let R = y < 34 ? MI : WD, t = y < 26 ? 1.6 + (ring ? -0.5 : 0) : y < 34 ? 1.4 + cyl(i, 13) * 0.6 : 1.2 + cyl(i, 13) * 0.7; if (i === 0) t -= 0.7; if (i === 12) t += 0.6; if (y === 12) t = 0.4; T(im, jx + i, y, R, t); }
-  for (const jx of JX) { glyph(im, jx + 5, 62, 'ab|cd', { a: IR[2], b: IR[3], c: IR[1], d: IR[1] }); }
-  // the boards: long, side-on, under the water (so seen in its cold tones), nail heads rusted, a rotten hole, butt joints
-  for (let x = 0; x < S; x++) for (let j = 4; j < 12; j++) T(im, x, j, MI, j === 4 ? 2.4 : j === 11 ? 0.3 : j === 10 ? 1 : 1.6 + (Math.floor((x + 18) / 58) % 2 ? 0.3 : 0));
-  grainH(im, 0, 5, S, 5, MI, 1.6, 31, { n: 6 });
-  for (const bx of [40, 98]) for (let j = 5; j < 11; j++) { T(im, bx, j, MI, 0.2); T(im, bx + 1, j, MI, 2.4); }
-  for (let x = 6; x < S; x += 21) { P(im, x, 6, RU[1]); P(im, x + 1, 6, RU[2]); P(im, x, 7, RU[0]); }
-  glyph(im, 70, 7, '.aaaa.|abbbbc|.dddd.', { a: MI[0], b: WA[0], c: MI[1], d: MI[2] });
-  // the water's skin over all of it: the walked line, level, with the moon broken on it
-  for (let x = 0; x < S; x++) { T(im, x, 0, WA, 3); T(im, x, 1, WA, 2.4); T(im, x, 2, WA, 2); T(im, x, 3, WA, 1.6); }
-  glint(im, 0, 0, S, 11, MO, 0); glint(im, 13, 1, S - 30, 12, CL, 4);
+  const im = mkI(S, DT, 1);
+  // silt under everything, laminated, darker going down, a few shell clusters
+  for (let y = 10; y < S; y++) for (let x = 0; x < S; x++) { const band = Math.floor((y + Math.round(1.2 * Math.sin(x * 0.05))) / 6); T(im, x, y, band % 3 === 1 ? EA : DT, (band % 3 === 0 ? 1.3 : band % 3 === 1 ? 1.2 : 0.9) - (y > 70 ? 0.3 : 0)); }
+  for (let c = 0; c < 10; c++) { const cx = Math.floor(h3(c, 1, 17) * S), cy = 34 + Math.floor(h3(c, 2, 17) * 88); for (let q = 0; q < 4; q++) glyph(im, cx + Math.floor(h3(q, c, 18) * 7), cy + Math.floor(h3(q, c, 19) * 3), 'ab|c.', { a: BN[1], b: BN[2], c: BN[0] }); }
+  // the sleepers the boards lie on: plain square ends every 32, bedded in the silt
+  for (let sx = 9; sx < S; sx += 32) { for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) T(im, sx + i, 11 + j, TAR, j === 0 ? 2.6 : i === 11 ? 2.2 : i === 0 ? 0.8 : j === 11 ? 0.5 : 1.6); for (let j = 11; j < 23; j++) lift(im, sx - 1, j, -1); }
+  // the floorboards, side-on: one board 8 deep, butts here and there, nail heads
+  const board = (x, y) => { const k = Math.floor((x + 6) / 43), u = (x + 6) % 43; if (u === 0) return [TAR, 0.3]; return [WD, y === 3 ? 2.8 : y === 10 ? 0.6 : 1.9 + (k % 3 === 1 ? 0.3 : 0) + (u === 42 ? 0.5 : 0)]; };
+  for (let x = 0; x < S; x++) for (let y = 3; y < 11; y++) { const [R, t] = board(x, y); T(im, x, y, R, t); }
+  for (let x = 15; x < S; x += 32) T(im, x, 6, IR, 2.2);
+  // the water: a level surface line, and for two rows under it the boards seen through it, a step darker and shifted a pixel
+  for (let x = 0; x < S; x++) { T(im, x, 0, CL, (x % 37) < 9 ? 4 : 3); for (const y of [1, 2]) { const [R, t] = board(x - 1, y + 2); T(im, x, y, R === WD ? WD : TAR, t - 1); } }
+  for (let x = 0; x < S; x++) { T(im, x, 3, WA, 1); }
+  // wrack floating on it: a few flat clumps lying on the surface
+  for (const [wx, w] of [[22, 9], [71, 6], [104, 11]]) for (let i = 0; i < w; i++) { T(im, wx + i, 0, i % 4 === 1 ? GR : BL, i % 4 === 1 ? 2.6 : 2.4); if (i > 1 && i < w - 1) T(im, wx + i, 1, BL, 1.2); }
   crust(im, 0);
   return im;
 }
 
-// 17. an eelgrass bank: the blades combed flat by the ebb into a glossy mat on top; under it the rhizome runner with its nodes, root
-// tufts and leaf sheaths; the silt bank below with clods, old dead rhizome and shells
+// 17. an eelgrass bank: flat ribbon blades lying combed one way along the top, a mat of pale rhizomes under them, wet silt below
 function eelgrass() {
-  const im = mkI(S, EA, 1);
-  for (let y = 12; y < S - 1; y++) for (let x = 0; x < S; x++) { const b = Math.floor((y - 12 + Math.round(Math.sin(x * 0.05) * 2)) / 11) % 4; T(im, x, y, b === 2 ? DT : EA, [1.4, 1, 1.3, 0.7][b]); }
-  for (let k = 0; k < 40; k++) { const cx = Math.floor(h3(k, 1, 30) * S), cy = 24 + Math.floor(h3(k, 2, 30) * 100), w = 3 + Math.floor(h3(k, 3, 30) * 5); for (let i = 0; i < w; i++) { T(im, cx + i, cy, EA, 2.2); T(im, cx + i, cy + 1, EA, i === w - 1 ? 1.8 : 1.6); if (i > 0 && i < w - 1) T(im, cx + i, cy + 2, EA, 0.4); } }
-  // old dead rhizome deep in the bank: dark segments with their nodes
-  for (let k = 0; k < 9; k++) { const x0 = Math.floor(h3(k, 4, 31) * S), y0 = 40 + Math.floor(h3(k, 5, 31) * 80), len = 10 + Math.floor(h3(k, 6, 31) * 16), sl = (h3(k, 7, 31) - 0.5) * 0.4;
-    for (let i = 0; i < len; i++) { const y = y0 + Math.round(i * sl); T(im, x0 + i, y, BL, (i % 7 === 0 ? 0.2 : 1.1)); T(im, x0 + i, y + 1, BL, 0.4); } }
-  for (let c = 0; c < 6; c++) glyph(im, Math.floor(h3(c, 1, 8) * S), 40 + Math.floor(h3(c, 2, 8) * 80), '.aaba.|cadadb|.cccc.', { a: BN[2], b: BN[1], c: BN[0], d: BN[1] });
-  // the live runner under the mat: a pale stem wandering, a node every 9 with a root tuft down and a sheath up to the mat
-  const ry = (x) => 17 + Math.round(Math.sin(x * 0.049 + 1) * 3);
-  for (let x = 0; x < S; x++) { T(im, x, ry(x), SL, 3); T(im, x, ry(x) + 1, SL, 1.8); }
-  for (let x = 4; x < S; x += 9) { const y = ry(x); glyph(im, x - 1, y - 1, 'abc|dbe', { a: SL[2], b: SL[1], c: SL[3], d: SL[0], e: SL[1] });
-    const n = 3 + Math.floor(h3(x, 1, 2) * 3); for (let r = 0; r < n; r++) { const len = 4 + Math.floor(h3(x, r, 3) * 9), dx = r - (n >> 1); for (let j = 2; j < 2 + len; j++) T(im, x + dx + Math.round((j / len) * dx * 0.8), y + j, GM, j < 4 ? 1.3 : 0.8); }
-    for (let j = 12; j < y - 1; j++) { T(im, x, j, GR, 1.4); T(im, x + 1, j, GR, 2); } }
-  // the mat: blades lying flat to the east in five layers, each a 2-px ribbon (lit top, dark under) whose end curls down
-  for (let x = 0; x < S; x++) { for (let j = 0; j < 11; j++) T(im, x, j, GR, 0.6); T(im, x, 11, EA, 0.3); T(im, x, 12, EA, 0.6); }
-  for (let l = 0; l < 5; l++) { let x = Math.floor(h3(l, 0, 3) * 10);
-    while (x < S + 20) { const len = 16 + Math.floor(h3(x, l, 4) * 30), y0 = 9 - l * 2 + (h3(x, l, 5) < 0.3 ? 1 : 0), b = [1.4, 1.8, 2.2, 2.6, 3][l];
-      for (let i = 0; i < len; i++) { const dy = i > len - 6 ? 1 : 0; T(im, x + i, y0 + dy, GR, b + (l === 4 && i % 11 < 7 ? 0.5 : 0)); T(im, x + i, y0 + dy + 1, GR, b - 1.2); }
-      for (let j = y0 + 2; j < 12; j++) T(im, x, j, GR, b - 0.6);
-      if (l >= 3 && h3(x, l, 6) < 0.4) for (let i = 3; i < 8; i++) T(im, x + i, y0, CL, 4);
-      x += 9 + Math.floor(h3(x, l, 7) * 12); } }
+  const im = mkI(S, DT, 0.8);
+  // wet silt under it all, laminated
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const band = Math.floor((y + Math.round(Math.sin(x * 0.07) * 1.5)) / 5); T(im, x, y, band % 2 ? EA : DT, (band % 3 === 0 ? 1.2 : band % 3 === 1 ? 0.9 : 1.4) - (y > 60 ? 0.3 : 0)); }
+  for (let c = 0; c < 8; c++) { const cx = Math.floor(h3(c, 1, 27) * S), cy = 30 + Math.floor(h3(c, 2, 27) * 90); for (let q = 0; q < 3; q++) glyph(im, cx + q * 3, cy + (q % 2), 'ab', { a: BN[1], b: BN[2] }); }
+  for (let x = 0; x < S; x += 19) glint(im, x, 30 + (x % 3) * 23, 7, x, CL, 2);
+  // the rhizome mat (rows 7..15): pale runners lying along, overlapping, a node every 7 with its dark scar
+  for (let r = 0; r < 5; r++) { const y0 = 8 + r * 2, ph = h3(r, 1, 21) * 6.28;
+    for (let x = 0; x < S; x++) { const y = y0 + Math.round(1.4 * Math.sin((2 * Math.PI * x) / 64 + ph)), node = (x + r * 3) % 7 === 0; if (h3(x >> 4, r, 22) < 0.18) continue;
+      T(im, x, y, GM, node ? 0.6 : 2.2); T(im, x, y + 1, GM, node ? 0.4 : 1.1); } }
+  // the blades: flat ribbons 1 to 2 px wide, 10 to 20 long, all combed one way along the top; back ones dark, front ones lit
+  for (let l = 0; l < 3; l++) for (let k = 0; k < 22; k++) { const x0 = Math.floor(h3(k, l, 23) * S), y0 = 1 + Math.floor(h3(k, l, 24) * 4) + l, len = 10 + Math.floor(h3(k, l, 25) * 11), sl = 0.08 + h3(k, l, 26) * 0.15, wd = h3(k, l, 27) < 0.5 ? 2 : 1, b = [1.6, 2.2, 3][l];
+    for (let i = 0; i < len; i++) { const y = y0 + Math.round(i * sl); for (let q = 0; q < wd; q++) T(im, x0 + i, y + q, GR, b - (q === 1 ? 0.8 : 0) + (i === len - 1 ? -0.6 : 0)); } }
+  for (let x = 0; x < S; x++) { T(im, x, 0, GR, (x >> 3) % 3 === 1 ? 3.6 : 3.2); }
   crust(im, 0);
   return im;
 }

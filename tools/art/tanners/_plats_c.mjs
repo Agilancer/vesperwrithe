@@ -39,9 +39,9 @@ export const ITEMS = [
     T((x0, role, t) => {
       for (const sx of [2, 12]) { for (let y = 4; y < 11; y++) { img.px(x0 + sx, y, idx(IR, 1.6)); img.px(x0 + sx + 1, y, idx(IR, 3.2)); } }
       const what = role === 'm' ? (alt(t) ? 'cloth' : 'leather') : role === 'c' ? 'leather' : role === 's' ? 'cloth' : null;
-      if (what) { const [R, b] = what === 'leather' ? [LT, 3] : [GM, 2];
-        for (let i = 4; i < 12; i++) { const L = 11 - (i === 4 || i === 11 ? 1 : 0) - (hash(i >> 1, 2, t + 3) < 0.35 ? 1 : 0);
-          for (let j = 0; j < L; j++) img.px(x0 + i, 9 + j, idx(R, b + (j === 0 ? 0.9 : 0) + (i === 11 ? 0.6 : i === 4 ? -0.6 : 0) - (j === L - 1 ? 0.9 : 0) - (i === 7 && j > 2 && j < L - 1 ? 0.7 : 0))); } }
+      if (what) { const [R, b] = what === 'leather' ? [LT, 2.6] : [GM, 1.8];
+        for (let i = 1; i < 15; i++) { const L = 10 - (i === 1 || i === 14 ? 1 : 0) - (hash(Math.floor(i / 3), 2, t + 3) < 0.35 ? 1 : 0);
+          for (let j = 0; j < L; j++) img.px(x0 + i, 9 + j, idx(R, b + (j === 0 ? 0.9 : 0) + (i === 14 ? 0.6 : i === 1 ? -0.6 : 0) - (j === L - 1 ? 0.9 : 0) - ((i === 5 || i === 10) && j > 2 && j < L - 1 ? 0.7 : 0) + ((i === 6 || i === 11) && j > 2 && j < L - 1 ? 0.3 : 0))); } }
     });
     // the pole, round, in front of the stirrups' feet
     for (let x = 0; x < W; x++) [3.4, 2.6, 1.4].forEach((t, j) => img.px(x, 8 + j, idx(WD, t + (x === 0 ? -0.6 : 0))));

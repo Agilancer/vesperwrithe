@@ -153,23 +153,26 @@ export function win(T, cx, y0, w = 24, h = 34, o = {}) { const x0 = Math.round(c
 // only under the rim), an arched firebox mouth 16..20 tall with a dim fire on its grate (o.fire: a flame core is recorded), an ash-pit slot under it, a stirring pole
 export function boiler(T, cx, yb, w = 56, h = 40, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h; brick(T, x0, top, x1, yb, { ref: yb, seed: o.seed ?? 4 });
   for (let x = x0 - 2; x < x1 + 2; x++) { T.px(x, top, at(Fs, 3.4)); T.px(x, top + 1, at(Fs, 2.4)); T.px(x, top + 2, Dp[1]); }
-  const cw = w - 8, ca = Math.round(cx - cw / 2), sh = o.sh ?? 13, sd = o.seed ?? 4;
-  for (let j = 0; j < sh; j++) { const y = top - 1 - j, lip = j >= sh - 2, ins = lip ? -2 : j > sh - 5 ? 1 : 0; for (let x = ca + ins; x < ca + cw - ins; x++) { const u = (x - ca) / cw;
-      let t = u < 0.12 ? 0.2 : u < 0.5 ? 0.9 : u < 0.72 ? 1.5 : u < 0.82 ? 2.2 : u < 0.9 ? 1.4 : 0.8; if (lip) t = j === sh - 1 ? (u > 0.6 ? 2.4 : 1.8) : 0.6; else if (j < 2) t -= 0.5; T.px(x, y, at(Cu, t)); } }
-  T.hline(ca + 1, ca + cw - 2, top - 1, Dp[1]); for (let x = ca - 2; x < ca + cw + 2; x++) T.px(x, top - sh - 1, Dp[0]);
-  for (let k = 0; k < 2; k++) { const vx = ca + 4 + Math.floor(H0(k, 2, sd) * (cw - 10)), vl = 3 + Math.floor(H0(k, 3, sd) * 4); for (let j = 0; j < vl; j++) { T.px(vx, top - sh + 2 + j, j < 2 ? Vg[1] : Vg[0]); if (j < vl - 2) T.px(vx + 1, top - sh + 2 + j, Vg[0]); } }
-  const lw = Math.round(cw * 0.55); for (let j = 0; j < 3; j++) for (let x = ca - 1; x < ca - 1 + lw; x++) T.px(x, top - sh - 2 - j, j === 2 ? at(Wd, 3) : (x - ca) % 9 === 8 ? Wd[0] : at(Wd, 1.7 + (j === 1 ? 0.3 : 0))); T.rect(ca + (lw >> 1) - 3, top - sh - 6, 6, 2, at(Wd, 2.2)); T.px(ca + (lw >> 1) + 2, top - sh - 6, Wd[3]);
+  // the copper: its shoulder standing proud of the setting under a rolled lip, then a domed copper lid with a riveted seam and a vapour pipe; light from the right
+  const cw = w - 10, sd = o.seed ?? 4, sh = o.sh ?? 7, dr = o.dome ?? Math.round(cw * 0.16), lipY = top - sh;
+  const cu = (x, y, ext = 0) => { const u = (x + 0.5 - (cx - cw / 2 - ext)) / (cw + ext * 2); return u < 0.1 ? 0.2 : u < 0.42 ? 0.9 : u < 0.66 ? 1.4 : u < 0.76 ? 2.3 : u < 0.86 ? 1.5 : 0.7; };
+  for (let j = 0; j < sh; j++) { const y = top - 1 - j, hw = cw / 2 - (j < 2 ? 1 : 0); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) T.px(x, y, at(Cu, cu(x, y) - (j < 2 ? 0.6 : 0))); }
+  for (let x = Math.round(cx - cw / 2 - 2); x < Math.round(cx + cw / 2 + 2); x++) { T.px(x, lipY, at(Cu, cu(x, lipY, 2) + 0.6)); T.px(x, lipY - 1, at(Cu, cu(x, lipY, 2) + 1)); T.px(x, lipY + 1, Dp[1]); }
+  for (let y = lipY - 1 - dr; y < lipY - 1; y++) { const v = (lipY - 1 - y) / dr, hw = (cw / 2) * Math.sqrt(Math.max(0, 1 - v * v)); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const top1 = y === lipY - 1 - dr || !(((cw / 2) * Math.sqrt(Math.max(0, 1 - ((v + 1 / dr) ** 2)))) >= Math.abs(x + 0.5 - cx)); T.px(x, y, at(Cu, cu(x, y) + (top1 ? 0.8 : 0) - 0.3)); } }
+  const sy = lipY - 1 - Math.round(dr * 0.5), shw = Math.round((cw / 2) * Math.sqrt(1 - 0.25)); for (let x = Math.round(cx - shw) + 1; x < Math.round(cx + shw) - 1; x++) T.px(x, sy, at(Cu, cu(x, sy) - 0.9));
+  for (let k = 0; k < 3; k++) { const vx = Math.round(cx - cw / 2 + 4 + H0(k, 2, sd) * (cw - 10)), vl = 2 + Math.floor(H0(k, 3, sd) * 4); for (let j = 0; j < vl; j++) { T.px(vx, lipY + 2 + j, j < 1 ? Vg[1] : Vg[0]); if (j < vl - 1) T.px(vx + 1, lipY + 2 + j, Vg[0]); } T.rect(vx - 1, lipY - 2, 3, 1, Vg[1]); }
+  const px0 = Math.round(cx + cw * 0.12), pt = o.pipe ?? 26; T.rect(px0, lipY - dr - pt, 4, pt, (x) => at(Cu, x === px0 + 2 ? 2.2 : x === px0 + 3 ? 1.2 : 0.8)); T.rect(px0 - 1, lipY - dr - 1, 6, 2, at(Cu, 1.6)); T.hline(px0 - 1, px0 + 4, lipY - dr - pt + 8, Cu[0]);
   const fw = o.fw ?? 18, fh = o.fh ?? 18, fx = Math.round(cx - fw / 2), fb = yb - 8, spring = fb - fh + fw / 2;
   for (let y = fb - fh - 3; y < fb + 1; y++) for (let x = fx - 3; x < fx + fw + 3; x++) { const dx = x + 0.5 - cx, dy = spring - y, r = Math.hypot(dx, dy), inn = dy > 0 ? r <= fw / 2 : Math.abs(dx) <= fw / 2, out = dy > 0 ? r <= fw / 2 + 3 : Math.abs(dx) <= fw / 2 + 3; if (!out) continue;
     if (inn && y < fb) { const q = (fb - y) / fh; T.px(x, y, o.fire ? (q < 0.3 ? at(Cp, 1.6 - q * 2) : q < 0.55 ? Cp[0] : Dp[0]) : at(Dp, 0.5 + q * 0.4)); } else if (!inn) T.px(x, y, at(Ir, dx > fw / 4 ? 2.6 : 1.6)); }
   if (o.fire) { T.rect(Math.round(cx) - 4, fb - 3, 3, 2, Fl[1]); T.rect(Math.round(cx) + 1, fb - 4, 3, 2, Fl[0]); T.rect(Math.round(cx) - 1, fb - 2, 3, 2, Fl[2]); T.flames.push([Math.round(cx), fb - 4]); }
   T.rect(fx - 1, fb + 1, fw + 2, 1, Ir[3]); T.rect(fx + 2, yb - 6, fw - 4, 4, Dp[0]); T.hline(fx + 2, fx + fw - 3, yb - 2, Ir[2]);
-  if (o.pole !== false) { const px = x1 - 10; T.seg(px - 12, top - 46, px, top - sh, (j) => (j === 0 ? Wd[3] : Wd[1]), 2); } }
+  if (o.pole !== false) { const px = Math.round(cx - cw * 0.3); T.seg(px - 10, lipY - dr - 30, px + 2, lipY - 2, (j) => (j === 0 ? Wd[3] : Wd[1]), 2); } }
 // steam: a column of round lobes rising, swelling and drifting from (x, y), painted oldest (top) first so each newer lobe overlaps the one above; every lobe in
 // three hard tones of its ramp (lit crescent upper right, body, shadowed lower left), the top lobes thinning by dither (haze only there)
 export function steam(T, x, y, h, o = {}) { const sd = o.seed ?? 1, drift = o.drift ?? 0.3, R = o.R ?? Cd, b = o.base ?? 3.3, step = o.step ?? 7, n = Math.max(2, Math.ceil(h / step)), L = [];
-  for (let i = 0; i < n; i++) { const t = i / n; L.push([x + i * step * drift + (H0(i, 1, sd) - 0.5) * 6, y - i * step, (o.r0 ?? 4) + t * (o.r1 ?? 12) + H0(i, 2, sd) * 2.5, t]); }
-  for (let i = n - 1; i >= 0; i--) { const [cx, cy, r, t] = L[i], fade = t > 0.7 ? (t - 0.7) / 0.3 : 0;
+  for (let i = 0; i < n; i++) { const t = i / n, r = (o.r0 ?? 4) + t * (o.r1 ?? 12) + H0(i, 2, sd) * 2.5, cx = x + i * step * drift + Math.sin(i * 1.3 + sd) * (2 + t * 5) + (H0(i, 1, sd) - 0.5) * 4; L.push([cx, y - i * step, r, t]); if (i > 0 && H0(i, 5, sd) > 0.35) { const sg = H0(i, 6, sd) > 0.5 ? 1 : -1; L.push([cx + sg * r * 0.8, y - i * step + r * 0.25, r * 0.6, t]); } }
+  for (let i = L.length - 1; i >= 0; i--) { const [cx, cy, r, t] = L[i], fade = t > 0.7 ? (t - 0.7) / 0.3 : 0;
     for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) { const u = (xx + 0.5 - cx) / r, v = (yy + 0.5 - cy) / r, d = u * u + v * v; if (d > 1) continue;
       const l = u * 0.7 - v * 0.7, inner = Math.hypot(u - 0.35, v + 0.35) < 0.55; if (fade && d > 1 - fade * 0.5) continue; T.px(xx, yy, at(R, b + (inner && l > 0.2 ? 1.2 : l > -0.35 ? 0.4 : -0.6) - t * 0.8)); } } }
 // one dyed skein: a twisted hank hung over a pole at (x, y): `w` wide (4..6), `len` long, diagonal twist bands in its three dye tones, a tie at the neck, a rounded loop foot

@@ -1,0 +1,89 @@
+// The Castle Approach background objects, part C (roster in part A): the fallen colossal head, the flame-horn banner pylon, the cliff-edge hoist crane.
+import * as K from './_bgobj_kit.mjs';
+import { obj, cage } from './_bgobj_a.mjs';
+const { basalt, cyclo, mono, scree, pole, banner, streamer, horns, lantern, at, hash, vnoise, Dp, St, Ir, Bk, Wd, Cp, BS, CY } = K;
+
+const inPoly = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+const g2 = (x, y, cx, cy, s) => Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * s * s));
+const segD = (x, y, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy))); return Math.hypot(x - ax - vx * t, y - ay - vy * t); };
+
+// 8: the colossal head of an old lord, fallen from the gate and lying tipped back in the scree, his face turned up at the moon: carved as a relief (a height field
+// shaded by the moon from the upper right, cut to a few flat steps of the basalt ramp): brow, a deep socket, the broken nose, a carved moustache and beard in locks,
+// hair in ridges, an ear; the flame-horn crown on his brow, one horn snapped off and lying in the scree. A dark crack runs through. Not a figure: a ruin of stone.
+export const fallenHead = obj(360, 260, (T, W, H) => { const yb = H - 2, ox = 150, oy = 218, a = -0.95, ca = Math.cos(a), sa = Math.sin(a);
+  // the outline in the head's own frame (x toward the face, y down; origin under the jaw), the nose broken off flat
+  const OUT = [[-62, -70], [-54, -100], [-34, -118], [0, -124], [34, -118], [56, -100], [66, -80], [70, -64], [66, -57], [72, -49], [86, -32], [87, -24], [79, -19], [74, -13], [79, -7], [77, 1], [83, 10], [85, 24], [79, 40], [66, 54], [46, 64], [20, 67], [-4, 59], [-24, 45], [-40, 31], [-56, 9], [-66, -20], [-68, -46]];
+  const CROWN = [[-46, -104], [-30, -119], [4, -126], [36, -120], [58, -103], [62, -92], [52, -90], [32, -106], [2, -112], [-28, -106], [-42, -92]];
+  const HORN = [[10, -120], [16, -140], [30, -162], [40, -170], [36, -156], [30, -142], [28, -124]], STUB = [[-30, -112], [-34, -126], [-30, -132], [-26, -127], [-24, -134], [-18, -124], [-16, -110]];
+  const loc = (x, y) => { const dx = x - ox, dy = y - oy; return [dx * ca + dy * sa, -dx * sa + dy * ca]; };
+  const part = (lx, ly) => inPoly(HORN, lx, ly) ? 'horn' : inPoly(STUB, lx, ly) ? 'horn' : inPoly(CROWN, lx, ly) ? 'crown' : inPoly(OUT, lx, ly) ? 'head' : null;
+  // the relief: a dome plus the carved features, in px of depth
+  const hf = (lx, ly, pt) => { if (pt === 'horn') return 30 + (lx - 20) * 0.2; if (pt === 'crown') return 52 + 3 * Math.sin((lx + 40) / 9 * Math.PI) * (ly > -112 ? 1 : 0.3);
+    const ex = (lx - 4) / 78, ey = (ly + 36) / 96, d = Math.min(1, ex * ex + ey * ey); let h = 54 * Math.sqrt(1 - d);
+    h += 7 * Math.exp(-((ly + 68) ** 2) / 18) * (lx > 28 && lx < 72 ? 1 : 0);   // the brow ridge
+    h -= 11 * g2(lx, ly, 52, -57, 7); h += 4 * g2(lx, ly, 53, -55, 3);           // the socket and the stone eye
+    h += 9 * Math.exp(-(segD(lx, ly, 64, -54, 84, -30) ** 2) / 22);              // the nose ridge
+    h += 5 * g2(lx, ly, 40, -36, 12) + 3 * g2(lx, ly, 72, -24, 4);               // the cheekbone and the nostril wing
+    h -= 6 * Math.exp(-(segD(lx, ly, 62, -11, 80, -7) ** 2) / 2.5);              // the mouth
+    if (ly > -16 && lx > 10) h += 2.6 * Math.abs(Math.sin((lx * 0.85 + ly * 0.42) / 4.2 * Math.PI)) - (ly > -4 && lx > 50 ? 0 : 0);   // moustache and beard in locks
+    if (lx < 18 && ly < 20 && !(lx > -16 && lx < 8 && ly > -58 && ly < -28)) h += 2.4 * Math.abs(Math.sin((ly * 0.95 - lx * 0.3) / 4.6 * Math.PI));   // the hair in ridges
+    const er = Math.hypot(lx + 4, ly + 43); if (er < 11) h += er > 6 ? 3 : -2;   // the ear
+    return h; };
+  const HF = (x, y) => { const [lx, ly] = loc(x + 0.5, y + 0.5), pt = part(lx, ly); return pt ? hf(lx, ly, pt) : null; };
+  const L = [0.52, -0.62, 0.58], Ln = Math.hypot(...L);
+  for (let y = 0; y < yb; y++) for (let x = 0; x < W; x++) { const h = HF(x, y); if (h === null) continue; const [lx, ly] = loc(x + 0.5, y + 0.5), pt = part(lx, ly);
+    const hl = HF(x - 1, y) ?? h - 3, hr = HF(x + 1, y) ?? h - 3, hu = HF(x, y - 1) ?? h - 3, hd = HF(x, y + 1) ?? h - 3, gx = (hr - hl) / 2, gy = (hd - hu) / 2, n = Math.hypot(gx, gy, 1);
+    const s = (-gx * L[0] - gy * L[1] + L[2]) / (n * Ln); let v = pt === 'crown' || pt === 'horn' ? 1.4 + s * 3.2 : 1.1 + s * 3.6;
+    if (vnoise(x / 6, y / 5, 3) > 0.74) v -= 0.6; if (hl - h > 4 || hu - h > 4) v = 0;   // a cut edge (the far side of a deep groove) in ink
+    T.px(x, y, at(pt === 'head' ? BS : CY, Math.max(0, Math.min(5.4, v)))); }
+  // the crack through the skull: a jagged line, a lit lip under it
+  let cx2 = 96, cy2 = 120; for (let i = 0; i < 46; i++) { const c = T.get(cx2, cy2); if (c >>> 24) { T.px(cx2, cy2, Dp[0]); const c2 = T.get(cx2, cy2 + 1); if (c2 >>> 24 && c2 !== Dp[0]) T.px(cx2, cy2 + 1, at(BS, 4)); } cx2 += 1; cy2 += hash(i, 1, 4) > 0.55 ? 1 : 0; if (hash(i, 2, 4) > 0.8) cy2 -= 1; }
+  // the scree he lies in (burying the back of the head and the beard's end), the snapped horn lying in it, a few great blocks
+  const prof = (x) => yb - 10 - Math.round(52 * Math.max(0, 1 - Math.abs(x - 96) / 110) ** 1.3 + 14 * Math.max(0, 1 - Math.abs(x - 262) / 70) + 4 * Math.sin(x / 9));
+  scree(T, 4, 356, yb, prof, { seed: 13, sz: 10, szy: 7, t: 2 });
+  for (const [bx, by, bw, bh, sd] of [[24, yb - 40, 34, 22, 1], [300, yb - 30, 40, 26, 2], [236, yb - 22, 26, 16, 3]]) mono(T, bx, by, bx + bw, by + bh, { R: BS, t: 2.2, seed: sd });
+  T.poly([[262, yb - 40], [272, yb - 58], [286, yb - 66], [282, yb - 54], [280, yb - 42]], (x, y) => at(CY, x > 276 ? 3.4 : 2)); });
+
+// 9: the flame-horn banner pylon: two tall poles with iron bands and horn finials, a crossbar, a long blood-red banner hung from it with the great horns on it in
+// black, a fringe at its foot, a pennant streaming from each pole top; guy ropes to anchor stones with iron rings
+const bigHorns = (T, cx, y, w, h, c) => { for (const sg of [-1, 1]) { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, x = cx + sg * (4 + w * 0.5 * Math.sin(t * Math.PI * 0.75)), yy = y + h - h * t; pts.push([x, yy, 5.5 - t * 4]); }
+    for (const [x, yy, r] of pts) for (let py = Math.floor(yy - r / 2); py <= yy + r / 2; py++) for (let px = Math.floor(x - r / 2); px <= x + r / 2; px++) T.px(px, py, c);
+    const [tx, ty] = pts[40]; for (let k = 0; k < 6; k++) { T.px(tx - sg * k * 0.5, ty - k, c); T.px(tx + sg * (2 + k * 0.4), ty - k * 0.7 + 1, c); } }
+  for (let py = y + h - 4; py < y + h + 6; py++) for (let px = cx - 7 + (py - y - h + 4) * 0.6; px <= cx + 7 - (py - y - h + 4) * 0.6; px++) T.px(px, py, c); };
+export const bannerPylon = obj(300, 356, (T, W, H) => { const yb = H - 4, cx = 150, top = yb - 300, pl = cx - 56, pr = cx + 52;
+  for (const [ax, sd] of [[16, 1], [278, 2]]) { mono(T, ax - 10, yb - 14, ax + 10, yb, { R: CY, t: 2.2, seed: sd }); T.rect(ax - 2, yb - 18, 4, 4, Ir[2]); T.px(ax + 1, yb - 18, Ir[4]); }
+  for (const [px, ax] of [[pl, 16], [pr + 4, 278]]) { T.seg(px, top + 14, ax, yb - 17, 1, Bk[2]); T.seg(px, top + 60, ax + (ax < cx ? 14 : -14), yb - 15, 1, Bk[1]); }
+  for (const px of [pl, pr]) { mono(T, px - 8, yb - 12, px + 12, yb, { R: CY, t: 2.4, seed: px }); pole(T, px, top, yb - 12, { w: 5, band: 30, finial: 'horns' }); }
+  // the crossbar and its iron straps; the banner on rings below it
+  for (let x = pl - 10; x < pr + 15; x++) for (let j = 0; j < 5; j++) T.px(x, top + 22 + j, at(Bk, j === 0 ? 3.2 : j === 4 ? 0.8 : 2)); for (const px of [pl - 1, pr - 1]) T.rect(px, top + 21, 7, 7, Ir[2]);
+  const bx0 = pl + 12, bw = pr - pl - 18; for (let x = bx0 + 2; x < bx0 + bw; x += 9) T.rect(x, top + 27, 2, 4, Ir[3]);
+  banner(T, bx0, top + 31, bw, 218, { tail: 'fringe', dull: 0.2, seed: 6, folds: 4, sway: -10, device: false, rod: false });
+  bigHorns(T, bx0 + bw / 2 - 3, top + 60, 46, 46, Dp[0]); for (let x = bx0 + 6; x < bx0 + bw - 6; x++) { T.px(x - 1, top + 128 + Math.round(x * 0), at(Cp, 0.6)); }
+  streamer(T, pl + 2, top - 4, 64, 10, { dir: -1, dull: 0.6, seed: 2, amp: 3 }); streamer(T, pr + 2, top - 4, 54, 10, { dir: -1, dull: 0.8, seed: 5, amp: 3 }); });
+
+// 10: a cliff-edge hoist crane (a great swape): a timber post braced on the basalt edge, a long beam pivoted on its head, the short end weighted with a box of
+// stones, the long end out over the drop with the rope and an EMPTY iron cage hanging in the void; the hauling line down to a cleat; a lantern on the post
+export const hoistCrane = obj(340, 330, (T, W, H) => { const yb = H - 2, ct = yb - 150, px = 120, ph = 120, pivY = ct - ph;
+  basalt(T, 2, ct - 6, 196, yb, { seed: 91, wmin: 12, wmax: 18, jmin: 14, jmax: 30, mask: (x, y) => x < 186 - Math.max(0, (y - ct) * 0.05), top: (i, x) => ct + (x > 160 ? Math.round((x - 160) * 0.5) : 0) + Math.floor(hash(i, 2, 91) * 6), vol: (x) => (x > 160 ? 1 : x < 30 ? -0.8 : 0) });
+  // the post and its two raking braces, the pivot block
+  for (let y = pivY; y < ct; y++) for (let i = 0; i < 7; i++) T.px(px + i, y, at(Wd, i === 0 ? 1 : i >= 5 ? 3 : 2)); for (let y = pivY + 20; y < ct - 8; y += 30) { T.hline(px - 1, px + 7, y, Ir[2]); T.hline(px - 1, px + 7, y + 1, Ir[1]); }
+  T.seg(px - 34, ct - 1, px + 1, ct - 56, 4, (x, y, j) => at(Wd, j === 3 ? 2.8 : j === 0 ? 1.2 : 2)); T.seg(px + 40, ct - 1, px + 6, ct - 56, 4, (x, y, j) => at(Wd, j === 3 ? 3 : j === 0 ? 1.2 : 2.2));
+  for (const bx of [px - 38, px + 36]) mono(T, bx, ct - 6, bx + 10, ct, { R: CY, t: 2.4, seed: bx });
+  // the beam: from the counterweight end low at the back, through the pivot, up and out over the drop
+  const b0 = [px - 70, pivY + 30], b1 = [px + 212, pivY - 48], beam = (t) => [b0[0] + (b1[0] - b0[0]) * t, b0[1] + (b1[1] - b0[1]) * t];
+  T.seg(b0[0], b0[1], b1[0], b1[1], 6, (x, y, j) => at(Wd, j === 0 ? 3.2 : j >= 5 ? 1 : 2.2)); T.rect(px - 2, pivY - 5, 11, 10, Ir[1]); T.rect(px, pivY - 3, 7, 6, Ir[2]); T.px(px + 5, pivY - 2, Ir[4]);
+  for (const t of [0.12, 0.5, 0.88]) { const [x, y] = beam(t); T.rect(Math.round(x) - 1, Math.round(y) - 3, 3, 8, Ir[2]); }
+  // the counterweight: an iron-strapped box of stones hung from the back end
+  const [cwx, cwy] = beam(0.02); T.vline(Math.round(cwx) + 2, Math.round(cwy) + 2, Math.round(cwy) + 14, Bk[3]); const kx = Math.round(cwx) - 11, ky = Math.round(cwy) + 14;
+  T.rect(kx, ky, 26, 24, Wd[1]); for (let i = 0; i < 6; i++) mono(T, kx + 2 + (i % 3) * 8, ky + 2 + Math.floor(i / 3) * 10, kx + 9 + (i % 3) * 8, ky + 11 + Math.floor(i / 3) * 10, { R: CY, t: 2.3 + (i % 2) * 0.4, seed: i }); for (const yy of [ky, ky + 12, ky + 23]) T.hline(kx, kx + 25, yy, Ir[2]);
+  // the long end: a sheave, the rope down into the void, the empty cage; the hauling line back to a cleat at the post's foot
+  const [ex, ey] = beam(0.97), hx = Math.round(ex); for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if (i * i + j * j <= 17) T.px(hx + i, Math.round(ey) + 6 + j, i * i + j * j < 4 ? Ir[1] : i > 0 ? Ir[3] : Ir[2]);
+  for (let y = Math.round(ey) + 10; y < ct + 30; y++) T.px(hx + 4, y, (y & 3) ? Bk[3] : Bk[2]); cage(T, hx + 4, ct + 33, 26, 48);
+  T.seg(hx - 4, Math.round(ey) + 8, px + 10, ct - 14, 1, Bk[2]); T.rect(px + 8, ct - 16, 6, 3, Ir[2]);
+  lantern(T, px + 15, pivY + 40, { w: 7, h: 11, lit: 2.4, flames: T.flames }); for (let i = 0; i < 9; i++) T.px(px + 7 + i, pivY + 39, Ir[3]); T.L.push((T2) => T2.rect(px + 14, pivY + 45, 2, 4, Wd[3])); });
+
+export const ITEMS = [
+  { k: 'apb_fallen_head', title: 'The colossal head of an old lord fallen from the gate, tipped back in the scree with his face to the moon, the flame-horn crown broken', paint: fallenHead },
+  { k: 'apb_banner_pylon', title: 'The flame-horn banner pylon: two tall banded poles and a crossbar, a long blood-red banner with the great black horns, pennants, guys to anchor stones', paint: bannerPylon },
+  { k: 'apb_hoist_crane', title: 'A cliff-edge hoist crane: a great swape on a braced post, a box of stones on its short end, an empty iron cage hung over the drop from its long end', paint: hoistCrane },
+];

@@ -75,7 +75,7 @@ export const ITEMS = [
     // bark flecks lying flat, hair in curled clots, a lime lens
     for (let n = 0; n < 22; n++) { const x = Math.floor(hash(n, 1, 8) * S), y = 4 + Math.floor(hash(n, 2, 8) * 56), w = 2 + Math.floor(hash(n, 3, 8) * 3); for (let i = 0; i < w; i++) P(im, x + i, y, idx(WD, 2.8 + (i === w - 1 ? 0.6 : 0))); }
     for (let n = 0; n < 9; n++) { const x = Math.floor(hash(n, 4, 8) * S), y = 5 + Math.floor(hash(n, 5, 8) * 50), R = hash(n, 6, 8) < 0.5 ? FC : GM; for (const [i, j, t] of [[0, 1, 1.4], [1, 0, 2.2], [2, 0, 1.8], [3, 1, 1.4], [2, 2, 1.2], [1, 2, 1.6]]) P(im, x + i, y + j, idx(R, t)); }
-    for (let x = 0; x < 22; x++) { const yy = 30 + Math.round(Math.sin(x * 0.3) * 0.6), h = x < 3 || x > 18 ? 1 : 2; for (let j = 0; j < h; j++) P(im, 20 + x, yy + j, idx(BN, j === 0 ? 1.4 : 0.9)); }
+    for (let x = 0; x < 12; x++) { const h = x < 2 || x > 9 ? 1 : x < 4 || x > 7 ? 2 : 3, yy = 31 - Math.floor(h / 2); for (let j = 0; j < h; j++) P(im, 26 + x, yy + j, j === 0 ? idx(BN, 0.9) : idx(LM, 0.6 + (x > 6 ? 0.4 : 0))); }
     return topArris(settleX(im));
   } },
   // 15. duckboards over the mud gutter: slats laid along the walk (the edge of one long slat is the walking line), nailed to cross

@@ -1,0 +1,109 @@
+// The Castle Approach's ledges (SURF builder). ROSTER (14: ten held up, four on chains; chains ENV.iron):
+//  part A (held up): app_switchback_coping | app_gallery_corbels | app_prism_stubs | app_trestle_bridge | app_guard_pier
+//  part B (held up): app_cyclopean_stepout | app_milestone_kerb | app_pavise_deck | app_arch_crown | app_thorn_rock_ledge
+//  part C (chains):  app_chain_bridge_leaf | app_chain_hoist_cage | app_chain_banner_gallery | app_chain_gibbet_floor
+// Every walking row is quiet stone or oak, lit (one step under the top of its ramp) with a darker lip under it; undersides end straight
+// and blunt; whatever holds a ledge up is drawn (corbels, a pier head, a truss on bearing stones, the rock itself, chains to eye plates).
+import { kind, slab, oak, vtile, face, seg, rh, bolt, BAS, CYC, OAK, IR, hash } from './_plats_kit.mjs';
+
+// stepped corbel courses: [[y0, h, inset], ...] measured from the run's ends; paint(x, y, j, hh, i, w) -> [R, v]
+function courses(T, W, list, paint) { for (const [y0, hh, ins] of list) for (let j = 0; j < hh; j++) for (let x = ins; x < W - ins; x++) { const r = paint(x, y0 + j, j, hh, x - ins, W - 2 * ins); if (r) T.set(x, y0 + j, r[0], r[1]); } }
+
+export const ITEMS = [
+  // 1. the top of a switchback wall: a flat coping slab overhanging a band of polygonal masonry (the cyclopean walls of the road), its
+  // shadow on the wall's head, and a levelling course of long flat stones under the polygons
+  kind('app_switchback_coping', 'Switchback wall top: coping over polygonal masonry', 26, (T, n, W, each) => {
+    const CJ = { m: 9, c: 6 }, LJ = { m: 4, a: 12, c: 9, w: 10, e: 6, s: 8 };
+    const SEEDS = { m: [{ x: 8, y: 6 }, { x: 9, y: 17 }], a: [{ x: 7, y: 13 }], c: [{ x: 6, y: 8 }, { x: 10, y: 13 }, { x: 7, y: 20 }], w: [{ x: 8, y: 12 }], e: [{ x: 8, y: 15 }], s: [{ x: 8, y: 9 }, { x: 8, y: 19 }] };
+    each((x0, role) => {
+      const ins = (i) => (role === 'w' || role === 's') && i < 2 || (role === 'e' || role === 's') && i > 13;
+      const seeds = [{ x: 0, y: 9, e: 1, v: 4.4 }, { x: 0, y: 20, e: 1, v: 4.0 }, ...SEEDS[role].map((s, k) => ({ ...s, v: 3.9 + rh(role, k, 1) * 0.9 }))];
+      vtile(T, x0, 5, 21, seeds, face(CYC, { jt: 1.5, lit: 1.0, sh: 0.9, f: (x, y) => (y < 7 ? -1.3 : 0) }));
+      for (let i = 0; i < 16; i++) { const x = x0 + i;
+        [7.0, 5.2, 5.4, 5.0, 3.4].forEach((v, y) => { let t = v; if (y > 0 && CJ[role] === i) t = 1.8; if (y > 0 && CJ[role] === i + 1) t += 0.7; T.set(x, y, CYC, t); });
+        T.set(x, 21, CYC, 1.4); [4.8, 4.2, 4.0, 2.6].forEach((v, j) => T.set(x, 22 + j, CYC, LJ[role] === i ? 1.5 : v + (LJ[role] === i + 1 ? 0.6 : 0) + (rh(role, i > LJ[role] ? 1 : 0, 2) - 0.5) * 0.6));
+        if (ins(i)) for (let y = 5; y < 26; y++) T.clear(x, y);
+      }
+      if (role === 'c' || role === 's') for (let j = 0; j < 2; j++) { T.set(x0 + 4, 23 + j, CYC, 0.4); T.set(x0 + 5, 23 + j, CYC, 0.6); }   // a weep hole
+    });
+    for (let y = 1; y < 5; y++) { T.add(0, y, -0.9); T.add(W - 1, y, 0.8); }
+  }),
+
+  // 2. the crossbow gallery's walk: a plank deck on a squared oak runner, the runner scarfed and strapped, carried on basalt corbels
+  // that step back into the wall every other tile (and at both ends)
+  kind('app_gallery_corbels', 'Crossbow gallery walk on basalt corbels', 32, (T, n, W, each) => {
+    oak(T, 0, W, 0, [4.4, 3.4, 3.2, 1.8], 3, (x) => x % 32 === 27);
+    for (let x = 0; x < W; x++) T.set(x, 4, OAK, 0.8);
+    oak(T, 0, W, 5, [3.6, 3.0, 2.8, 2.8, 2.6, 1.4], 5);
+    each((x0, role) => {
+      if (role === 'c') { for (let y = 6; y < 11; y++) T.set(x0 + (y < 8 ? 4 : 9), y, OAK, 0.9); for (let i = 4; i <= 9; i++) T.set(x0 + i, 8, OAK, 0.9); bolt(T, x0 + 2, 7); bolt(T, x0 + 11, 8); }   // a stepped scarf
+      if (role === 'm' || role === 'w' && n > 1) return;
+      const cx = role === 'w' ? x0 + 9 : role === 'e' ? x0 + 6 : x0 + 8;
+      [[11, 7, 12], [18, 7, 10], [25, 7, 8]].forEach(([y0, hh, w], c) => { const xl = cx - w / 2;
+        for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) T.set(xl + i, y0 + j, BAS, 4.0 + (c === 0 ? 0.4 : 0) + (j === 0 ? 1.3 : j === hh - 1 ? -1.3 : 0) + (i === w - 1 ? 0.9 : i === 0 ? -0.8 : 0) + (j > 1 && j < hh - 2 && i === (c * 3 + 2) % w ? -0.6 : 0)); });
+      T.rect(cx - 1, 5, 2, 8, IR, (i, j) => 2.8 + (i ? 1.0 : 0) + (j === 0 ? 0.8 : 0) - (j === 7 ? 1 : 0)); bolt(T, cx - 1, 7); bolt(T, cx - 1, 11);   // the stirrup strap
+    });
+  }),
+
+  // 3. a natural shelf of columnar basalt: the heads of the prisms make the flat top; each column shows its faces (seen on a corner, or
+  // square with two narrow sides), a cross-joint where it is cracked through, and every column ends on one straight bed (no teeth)
+  kind('app_prism_stubs', 'Shelf of basalt column stubs', 28, (T, n, W, each) => {
+    const SPLIT = { w: [8], m: [7], a: [9], c: [6, 11], e: [8], s: [7] };
+    each((x0, role) => {
+      const cut = [0, ...SPLIT[role], 16];
+      for (let k = 0; k + 1 < cut.length; k++) { const a = cut[k], b = cut[k + 1], w = b - a, q = rh(role, k, 3), corner = q < 0.5, cj = 10 + Math.floor(rh(role, k, 4) * 9), foot = 27 - (rh(role, k, 5) < 0.35 ? 1 : 0);
+        for (let i = a; i < b; i++) { const u = i - a;
+          let f; if (corner) { const c = Math.round(w * 0.45); f = u < c ? 3.4 : u === c ? 5.8 : 4.8; } else f = u === 0 ? 2.8 : u === w - 1 ? 5.4 : 4.2;
+          for (let y = 0; y <= foot; y++) { let t = y === 0 ? 7.0 : y === 1 ? (f > 4 ? 6.0 : 5.0) : y === 2 ? 3.0 : f;
+            if (y > 2 && u === 0) t = 1.2;
+            if (y === cj && u > 0) t = 1.6; if (y === cj + 1 && u > 0) t += 0.8;
+            if (y === foot) t -= 1.2; T.set(x0 + i, y, BAS, t); } } }
+    });
+    for (let y = 3; y < 28; y++) if (T.has(0, y)) T.add(0, y, -0.6);
+  }),
+
+  // 4. the gully bridge: a deck of cross planks on a timber truss (diagonal struts in alternate bays, iron rods for the verticals, iron
+  // shoes at the nodes), its ends bearing on stepped stone corbels set in the gully's sides
+  kind('app_trestle_bridge', 'Timber truss bridge on stone bearings', 34, (T, n, W, each) => {
+    const PL = [4, 9, 15];
+    each((x0, role) => {
+      for (let i = 0; i < 16; i++) { const x = x0 + i, gap = PL.includes(i);
+        T.set(x, 0, OAK, 4.4); for (let j = 1; j < 4; j++) T.set(x, j, OAK, gap ? 0.7 : 3.0 + (j === 1 ? 0.5 : 0) + (PL.includes(i + 1) ? 0.6 : 0) - (j === 3 ? 0.5 : 0) + (rh(role, i > 9 ? 2 : i > 4 ? 1 : 0, 6) - 0.5) * 0.7);
+        T.set(x, 4, OAK, 1.0); [3.6, 3.0, 2.8, 1.4].forEach((v, j) => T.set(x, 5 + j, OAK, v)); [3.4, 2.8, 2.6, 1.2].forEach((v, j) => T.set(x, 22 + j, OAK, v)); }
+      const strut = (ax, ay, bx, by) => seg(T, x0 + ax, ay, x0 + bx, by, 3, (x, y, u, s) => [OAK, 2.8 + (s > 0.6 ? 0.9 : s < -0.6 ? -0.9 : 0)]);
+      const rod = (i) => { for (let y = 9; y < 22; y++) { T.set(x0 + i, y, IR, 2.6); T.set(x0 + i + 1, y, IR, 4.0); } };
+      const shoe = (i) => { T.rect(x0 + i, 9, 4, 2, IR, (a, b) => 3 + (b === 0 ? 0.8 : -0.4) + (a === 3 ? 0.6 : 0)); T.rect(x0 + i, 20, 4, 2, IR, (a, b) => 3 + (b === 0 ? 0.8 : -0.6) + (a === 3 ? 0.6 : 0)); };
+      if (role === 'm') strut(2, 21, 14, 9); else if (role === 'a' || role === 'c') strut(2, 9, 14, 21);
+      else if (role === 'w') strut(4, 9, 15, 21); else if (role === 'e') strut(1, 21, 12, 9);
+      if (role !== 'w' && role !== 's') { rod(-1); shoe(-2); }
+      if (role !== 'e' && role !== 's') { rod(15); shoe(14); }
+      if (role === 'w' || role === 's') { T.rect(x0, 5, 3, 21, OAK, (i, j) => 3.0 + (i === 2 ? 0.8 : i === 0 ? -0.8 : 0)); bolt(T, x0, 7); bolt(T, x0, 23); }   // the end posts
+      if (role === 'e' || role === 's') { T.rect(x0 + 13, 5, 3, 21, OAK, (i, j) => 3.0 + (i === 2 ? 0.8 : i === 0 ? -0.8 : 0)); bolt(T, x0 + 13, 7); bolt(T, x0 + 13, 23); }
+      if (role === 'w' || role === 'e' || role === 's') {   // the bearing stones, stepping back into the gully side
+        const L = role !== 'e', R = role !== 'w', st = (y0, hh, a, b) => { for (let j = 0; j < hh; j++) for (let i = a; i < b; i++) T.set(x0 + i, y0 + j, CYC, 4.2 + (j === 0 ? 1.2 : j === hh - 1 ? -1.3 : 0) + (i === b - 1 ? 0.8 : i === a ? -0.8 : 0)); };
+        st(26, 4, L ? 0 : 4, R ? 16 : 12); st(30, 4, L ? 0 : 8, R ? 16 : 8);
+        if (role === 's') { st(30, 4, 0, 5); st(30, 4, 11, 16); for (let j = 30; j < 34; j++) for (let i = 5; i < 11; i++) T.clear(x0 + i, j); }
+      }
+    });
+  }),
+
+  // 5. a guard post's platform: a plank floor on squared joists (their sawn ends in a row, no rings), a wall plate, and the pier head
+  // under it: a capstone, then three rusticated courses stepping in to the pier, iron anchor straps let into the cap
+  kind('app_guard_pier', 'Guard-post platform on a corbelled stone pier', 40, (T, n, W, each) => {
+    oak(T, 0, W, 0, [4.4, 3.4, 3.2, 1.6], 7, (x) => x % 32 === 21);
+    each((x0, role) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 5; j++) { const u = i % 8, inJ = u >= 1 && u <= 5, q = rh(role, i >> 3, 8);
+      T.set(x0 + i, 4 + j, OAK, !inJ ? 0.6 + (j === 0 ? 0.3 : 0) : 2.6 + (q - 0.5) * 0.8 + (j === 0 ? 0.9 : 0) + (u === 5 ? 0.6 : u === 1 ? -0.5 : 0) - (j === 4 ? 0.6 : 0) - (q > 0.6 && u === 3 && j > 0 && j < 4 ? 1.1 : 0)); } });
+    oak(T, 0, W, 9, [3.4, 3.0, 2.8, 1.2], 9);
+    const ins = n === 1 ? [0, 1, 2, 4] : [0, 2, 5, 8];
+    courses(T, W, [[13, 5, ins[0]]], (x, y, j, hh, i, w) => [BAS, [6.0, 5.0, 4.8, 4.6, 2.6][j] + (i === w - 1 ? 0.8 : i === 0 ? -0.8 : 0)]);
+    [[18, 7, ins[1], 8], [25, 7, ins[2], 0], [32, 8, ins[3], 8]].forEach(([y0, hh, s, jx], c) => courses(T, W, [[y0, hh, s]], (x, y, j, hh2, i, w) => {
+      const jx2 = (x - jx + 32) % 16, blk = Math.floor((x - jx + 32) / 16), q = hash(blk, c, 31);
+      if (jx2 === 0 && i > 0) return [BAS, 1.2];
+      const edge = j === 0 || j === hh2 - 1 || jx2 === 1 || jx2 === 15 || i === 0 || i === w - 1, boss = !edge && j > 1 && j < hh2 - 2 && jx2 > 2 && jx2 < 14;
+      let v = 3.8 + (q - 0.5) * 0.6; if (j === 0) v += 1.4; if (j === hh2 - 1) v -= 1.3; if (jx2 === 15 || i === w - 1) v += 0.7; if (jx2 === 1 || i === 0) v -= 0.7;
+      if (boss) v += 0.5 + (hash(x >> 1, y >> 1, 32 + c) < 0.3 ? -0.6 : 0) + (jx2 > 10 && j < 3 ? 0.5 : 0);
+      return [BAS, v]; }));
+    each((x0, role) => { if (role === 'w' || role === 'e' || role === 'c' || role === 's') { const sx = x0 + (role === 'w' ? 10 : role === 'e' ? 4 : 7);
+      T.rect(sx, 9, 2, 9, IR, (i, j) => 2.8 + (i ? 1.0 : 0) + (j === 0 ? 0.8 : 0)); bolt(T, sx, 10); bolt(T, sx, 15); } });
+  }),
+];

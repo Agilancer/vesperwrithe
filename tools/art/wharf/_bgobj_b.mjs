@@ -79,33 +79,38 @@ export const waterGate = () => mk(400, 300, (T) => { const yW = 262, yb = 299, t
   K.water(T, 4, 396, yW, yb + 1, { seed: 3, moonX: 200 }); K.reflect(T, 4, 396, yW, yb + 1 - yW, { seed: 8 });
   for (let i = 0; i < 4; i++) { const xa = o0 - 20 + i * 46, xb = xa + 42; for (let x = xa; x < xb; x++) for (let j = 0; j < 7; j++) { const e = x === xa || x === xb - 1; T.px(x, yW - 3 + j, e ? at(Rb, 2.4 - j * 0.3) : at(j < 4 ? Rb : Bk, j === 0 ? 2.6 : j === 1 ? 2 : j < 4 ? 1.5 : 1.6 - (j - 4) * 0.5)); } T.rect(xb - 2, yW - 1, 8, 2, Ir[2]); T.hline(xb - 2, xb + 5, yW - 1, Ir[3]); } });
 
-// 7: a pair of lock gates shut, seen square from below the lock: each leaf framed by heel and mitre posts, rails, a raking brace, iron corner plates; the plank
-// footway on the top rails with its hand-rail; the paddle gear on each leaf (a toothed rack rising out of its spindle box); a lantern on the rail; the chamber walls left and right with coping and a ladder recess; a thin seep down the mitre; the low water below
-export const mitreGate = () => mk(340, 236, (T) => { const yb = 235, yW = 204, tide = 186, g0 = 74, g1 = 266, gm = 170, gt = 64;
-  // chamber walls
-  for (const [w0, w1, sd] of [[2, g0, 1], [g1, 338, 2]]) { K.quay(T, w0, 76, w1, yb + 1, { ch: 14, bw: 28, seed: sd, tide, fp: 0, b: 2, ox: w0, cdens: 0.4 }); K.timber(T, w0 - 2, 68, w1 + 2, 76, { R: St, b: 3.2, end: true }); }
-  for (const [rx0] of [[24], [300]]) { T.rect(rx0, 84, 16, yW - 84, Dp[0]); for (let y = 90; y < yW; y += 10) { T.hline(rx0 + 2, rx0 + 13, y, Ir[3]); T.hline(rx0 + 2, rx0 + 13, y + 1, Ir[1]); } }
-  // the leaves: planking behind the frame, rails, posts, braces
+// 7: a pair of lock gates shut, seen square from below the lock: tarred leaves framed by heel and mitre posts and rails, a raking brace each, iron straps
+// at every joint; the balance beams (tarred baulks, iron-shod) running out over the quay from each heel post; the plank footway and its hand-rail; the
+// paddle gear on each leaf; a lantern on the rail; the chamber set in the fendered quay (oak fenders, iron dog-bone cramps across the joints, a ladder
+// recess); a thin seep down the mitre; the low water below
+export const mitreGate = () => mk(420, 236, (T) => { const yb = 235, yW = 204, tide = 186, g0 = 112, g1 = 308, gm = 210, gt = 64, cop = 76;
+  for (const [w0, w1, sd] of [[4, g0, 1], [g1, 416, 2]]) { K.quay(T, w0, cop, w1, yb + 1, { ch: 14, bw: 28, seed: sd, tide, fp: 34, f0: 10, fTop: cop + 2, b: 1.9, ox: w0, cdens: 0.75, skip: [[w0 < 100 ? 40 : 360, w0 < 100 ? 62 : 382]] }); K.timber(T, w0 - 2, cop - 8, w1 + 2, cop, { R: St, b: 2.6, end: true }); }
+  for (const rx0 of [44, 364]) { T.rect(rx0, cop + 6, 16, yW - cop - 6, Dp[0]); for (let y = cop + 12; y < yW; y += 10) { T.hline(rx0 + 2, rx0 + 13, y, Ir[2]); T.hline(rx0 + 2, rx0 + 13, y + 1, Ir[0]); } }
+  // the leaves, tarred: planking, rails, heel and mitre posts, the raking brace, iron straps at the joints
   for (const [x0, x1, s] of [[g0, gm, 1], [gm, g1, -1]]) {
-    for (let y = gt + 8; y < yb + 1; y++) for (let x = x0; x < x1; x++) { const d = (y - gt) % 8; T.px(x, y, at(Bk, 1.8 + (d === 0 ? 1 : d === 7 ? -1 : 0) + (K.vnoise(x / 7, y / 5, s + 4) > 0.74 ? 0.6 : 0))); }
-    for (const ry of [gt + 34, gt + 74, gt + 112]) K.timber(T, x0, ry, x1, ry + 8, { R: Wd, b: 1.3, seed: ry });
-    K.timber(T, x0, gt, x1, gt + 12, { R: Wd, b: 1.5, end: s < 0 });
-    const hx = s > 0 ? x0 : x1 - 14, mx = s > 0 ? x1 - 10 : x0; K.timber(T, hx, gt - 6, hx + 14, yb + 1, { R: Wd, b: 1.5, seed: hx }); K.timber(T, mx, gt, mx + 10, yb + 1, { R: Wd, b: 1.3, seed: mx });
-    K.brace(T, s > 0 ? x0 + 14 : x1 - 14, yb - 6, s > 0 ? x1 - 10 : x0 + 10, gt + 14, 8, { R: Wd, b: 1.3, seed: s + 9 });
-    for (const [cx0, cy0] of [[hx - 2, gt + 2], [mx - 2, gt + 2]]) { T.rect(cx0, cy0, 16, 10, Ir[1]); T.hline(cx0, cx0 + 15, cy0, Ir[3]); K.bolt(T, cx0 + 3, cy0 + 4); K.bolt(T, cx0 + 11, cy0 + 4); }
-    // the paddle gear: spindle box on the top rail, the rack rising from it, a crank boss
-    const px = x0 + ((x1 - x0) >> 1) - 4 + s * 4; T.rect(px - 6, gt - 12, 16, 12, Ir[1]); T.hline(px - 6, px + 9, gt - 12, Ir[3]); T.vline(px + 9, gt - 11, gt - 1, Ir[3]); K.bolt(T, px - 4, gt - 6); T.rect(px + 1, gt - 8, 3, 3, Ir[4]);
-    for (let y = gt - 40; y < gt - 12; y++) { T.px(px, y, Ir[2]); T.px(px + 1, y, Ir[3]); T.px(px + 2, y, Ir[2]); if ((y & 3) === 0) { T.px(px + 3, y, Ir[3]); T.px(px - 1, y, Ir[1]); } } T.hline(px - 1, px + 3, gt - 41, Ir[4]); }
-  // the footway and hand-rail
-  K.timber(T, g0 - 6, gt - 4, g1 + 6, gt, { R: Wd, b: 2.1, end: true }); for (const x of [g0 + 20, g0 + 60, gm - 6, gm + 30, g1 - 46]) K.timber(T, x, gt - 30, x + 4, gt - 4, { R: Wd, b: 1.8 }); K.timber(T, g0 + 18, gt - 32, g1 - 40, gt - 28, { R: Wd, b: 2, end: true }); K.lantern(T, gm - 4, gt - 28);
+    for (let y = gt + 8; y < yb + 1; y++) for (let x = x0; x < x1; x++) { const d = (y - gt) % 8; T.px(x, y, at(Bk, 1.2 + (d === 0 ? 0.9 : d === 7 ? -1 : 0) + (K.vnoise(x / 7, y / 5, s + 4) > 0.76 ? 0.5 : 0))); }
+    for (const ry of [gt + 34, gt + 74, gt + 112]) K.timber(T, x0, ry, x1, ry + 8, { R: Bk, b: 2.1, seed: ry });
+    K.timber(T, x0, gt, x1, gt + 12, { R: Bk, b: 2.3, end: s < 0 });
+    const hx = s > 0 ? x0 : x1 - 14, mx = s > 0 ? x1 - 10 : x0; K.timber(T, hx, gt - 6, hx + 14, yb + 1, { R: Bk, b: 2.2, seed: hx }); K.timber(T, mx, gt, mx + 10, yb + 1, { R: Bk, b: 2, seed: mx });
+    K.brace(T, s > 0 ? x0 + 14 : x1 - 14, yb - 6, s > 0 ? x1 - 10 : x0 + 10, gt + 14, 8, { R: Bk, b: 1.9, seed: s + 9 });
+    for (const ry of [gt, gt + 34, gt + 74, gt + 112]) for (const [sx, d] of [[hx + (s > 0 ? 14 : -1), s], [mx + (s > 0 ? -1 : 10), -s]]) { for (let i = 0; i < 18; i++) { T.px(sx + d * i, ry + 3, Ir[2]); T.px(sx + d * i, ry + 4, Ir[1]); } for (let j = -6; j < 14; j++) { T.px(sx - d, ry + j, Ir[1]); } T.px(sx + d * 6, ry + 3, Ir[3]); T.px(sx + d * 13, ry + 3, Ir[3]); }
+    // the paddle gear: spindle box on the top rail, the rack rising from it
+    const px = x0 + ((x1 - x0) >> 1) - 4 + s * 4; T.rect(px - 6, gt - 12, 16, 12, Ir[1]); T.hline(px - 6, px + 9, gt - 12, Ir[3]); T.vline(px + 9, gt - 11, gt - 1, Ir[2]); K.bolt(T, px - 4, gt - 6);
+    for (let y = gt - 36; y < gt - 12; y++) { T.px(px, y, Ir[1]); T.px(px + 1, y, Ir[2]); T.px(px + 2, y, Ir[1]); if ((y & 3) === 0) { T.px(px + 3, y, Ir[2]); T.px(px - 1, y, Ir[1]); } } T.hline(px - 1, px + 3, gt - 37, Ir[3]); }
+  // the balance beams: tarred baulks out over the quay from each heel post, tapering to a hand end, iron-shod at the heel with a strap and two bolts
+  for (const [xa, xb, s] of [[g0 + 14, g0 - 82, -1], [g1 - 14, g1 + 82, 1]]) { const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
+    for (let x = x0; x < x1; x++) { const q = Math.abs(x - xa) / 96, h = Math.round(10 - q * 3); for (let j = 0; j < h; j++) T.px(x, gt - 18 + j + (10 - h), at(Bk, 2 + (j === 0 ? 1.2 : j === h - 1 ? -1 : j === 1 ? 0.4 : 0))); }
+    const ex = s > 0 ? x1 - 1 : x0; for (let j = 0; j < 7; j++) T.px(ex, gt - 15 + j, Bk[3]); for (let i = 0; i < 16; i++) { const x = xa + s * i; T.px(x, gt - 18, Ir[2]); T.px(x, gt - 9, Ir[1]); } K.bolt(T, xa + s * 5 - 1, gt - 15); K.bolt(T, xa + s * 11 - 1, gt - 15); }
+  // the footway and hand-rail, a lantern on it
+  K.timber(T, g0 - 6, gt - 4, g1 + 6, gt, { R: Bk, b: 2.5, end: true }); for (const x of [g0 + 22, g0 + 60, gm - 6, gm + 30, g1 - 46]) K.timber(T, x, gt - 30, x + 4, gt - 4, { R: Bk, b: 2.2 }); K.timber(T, g0 + 20, gt - 32, g1 - 40, gt - 28, { R: Bk, b: 2.6, end: true }); K.lantern(T, gm - 4, gt - 28);
   // the seep down the mitre, the weed and the tide line, the low water
   for (let y = gt + 20; y < yW; y++) { if (hash(1, y >> 2, 3) > 0.3) T.px(gm - 1, y, y % 6 < 3 ? Mi[1] : Wt[3]); T.px(gm, y, Wt[2]); }
-  for (const [a, b] of [[g0, g1]]) { K.tideLine(T, a, b, tide, { band: 4 }); K.weed(T, a, b, tide + 1, 9, { seed: 3, dens: 0.6 }); }
-  K.water(T, 2, 338, yW, yb + 1, { seed: 5, moonX: 250 }); K.reflect(T, 2, 338, yW, yb + 1 - yW, { seed: 4 }); });
+  K.tideLine(T, g0, g1, tide, { band: 4 }); K.weed(T, g0, g1, tide + 1, 9, { seed: 3, dens: 0.6 }); K.barnacles(T, g0, g1, tide + 3, yW, { seed: 8, dens: 0.5 });
+  K.water(T, 4, 416, yW, yb + 1, { seed: 5, moonX: 300 }); K.reflect(T, 4, 416, yW, yb + 1 - yW, { seed: 4 }); });
 
 export const ITEMS = [
   { k: 'wb_net_tower', title: 'A tall tarred net-loft tower: three lofts with open hatch doors, a davit at the gable, nets on a drying horse, a lean-to with barrels', paint: netTower },
   { k: 'wb_beacon', title: 'A river beacon: a braced oak trestle on a cut-stone foot with a tide stave, a ladder, the railed platform and its cold iron cresset', paint: beacon },
   { k: 'wb_water_gate', title: 'The water-gate in the city wall: a passage under a great oak lintel, the portcullis raised to its teeth, hoarded towers, fenders, a log boom', paint: waterGate },
-  { k: 'wb_mitre_gate', title: 'A pair of lock gates shut, seen from below: framed leaves with raking braces, the footway and rail, paddle gear, a lantern, a seep', paint: mitreGate },
+  { k: 'wb_mitre_gate', title: 'A pair of tarred lock gates shut in a fendered quay: iron-strapped leaves, raking braces, balance beams out over the quay, paddle gear, a lantern', paint: mitreGate },
 ];

@@ -61,7 +61,7 @@ export const ITEMS = [
     return bands((b) => {
       for (let y = 0; y < B; y++) for (let x = 0; x < W; x++) Pb(b, x, y, idx(SK, 1 + (y > 10 && y < 22 ? 0.6 : 0)));
       // slats: 45 degree bars 3 thick every 7 px, lit on their upper edge
-      for (let y = 4; y < 27; y++) for (let x = 0; x < W; x++) { const u = ((x + y) % 7 + 7) % 7; if (u < 3) Pb(b, x, y, idx(WD, [2.8, 2.2, 1.4][u])); else if (u === 3) Pb(b, x, y, idx(EA, 0.6)); }
+      for (let y = 4; y < 27; y++) for (let x = 0; x < W; x++) { const u = ((x + y) % 7 + 7) % 7; if (u < 3) Pb(b, x, y, idx(WD, [2.4, 2, 1.4][u])); else if (u === 3) Pb(b, x, y, idx(EA, 1)); }
       for (let x = 0; x < W; x++) { for (let j = 0; j < 4; j++) Pb(b, x, j, idx(WD, [1.4, 2.4, 2, 1][j])); for (let j = 0; j < 5; j++) Pb(b, x, 27 + j, idx(WD, [3.2, 2.6, 2.2, 1.8, 0.8][j])); }
       for (let r = 0; r < W / 32; r++) { const x0 = r * 32 + 12; for (let y = 0; y < 27; y++) for (let i = 0; i < 6; i++) Pb(b, x0 + i, y, idx(WD, [1, 1.8, 2.2, 2.4, 2.8, 2][i])); }
     });
@@ -77,10 +77,10 @@ export const ITEMS = [
       // damp: dark patches round the streaks; the streaks: pale mineral runs 1..2 wide from a joint down over the next stone
       for (const [x0, y0, len, w0] of [[8, 0, 16, 6], [30, 10, 14, 5], [47, 0, 24, 7], [66, 21, 10, 4], [83, 10, 18, 6], [101, 0, 12, 5], [118, 21, 9, 4]]) {
         // the wet: a dark tongue wider than the streak, narrowing as it runs
-        for (let j = 0; j < len + 2; j++) { const y = y0 + j; if (y >= B) break; const hw = (w0 / 2 + 1.5) * (1 - j / (len + 4)); for (let i = -Math.ceil(hw) - 1; i <= Math.ceil(hw) + 1; i++) if (Math.abs(i + 0.5) <= hw && hash(x0 + i, y >> 1, 4) < 0.8) stepR(b, ST, x0 + i, y, -1); }
+        for (let j = 0; j < len + 2; j++) { const y = y0 + j; if (y >= B) break; const hw = (w0 / 2 + 1.5) * (1 - j / (len + 4)); for (let i = -Math.ceil(hw) - 1; i <= Math.ceil(hw) + 1; i++) if (Math.abs(i + 0.5) <= hw && j > len * 0.5 && hash(x0 + i, y >> 1, 4) < 0.5) stepR(b, ST, x0 + i, y, 0); }
         // the mineral film: the stone paled where it runs (a ramp step, not a new colour), ragged-edged, fading as it goes, and the
         // joint it comes from crusted white along a short length
-        for (let j = 0; j < len; j++) { const y = y0 + j; if (y >= B) break; const hw = Math.max(0.5, w0 / 3 + (hash(x0, j >> 1, 9) - 0.5) * 1.4 - (j > len - 3 ? 1 : 0)); const l = Math.round(-hw), r = Math.round(hw) - 1;
+        for (let j = 0; j < len; j++) { const y = y0 + j; if (y >= B) break; const hw = j < len * 0.6 ? 1 : 0.5; const l = Math.round(-hw), r = Math.round(hw) - 1;
           for (let i = l; i <= r; i++) stepR(b, ST, x0 + i, y, 1 + (i === r && j < len * 0.6 ? 1 : 0)); }
         { const y = y0 === 0 ? 0 : y0 - 1; Pb(b, x0, y, idx(LM, 0.6)); Pb(b, x0 + 1, y, idx(LM, 1)); }
       }

@@ -7,7 +7,7 @@
 //  B  wb_net_tower        ~130x330  a tall tarred net-loft tower: three lofts, a davit arm, nets drying on its outrigger poles, a ladder, a lean-to
 //  B  wb_beacon           ~140x350  a river beacon: a braced oak trestle tower on a pile-and-stone foot, a ladder, the cold cresset (black coals) on top
 //  B  wb_water_gate       ~380x300  the water-gate arch in the city wall: river towers, the portcullis raised in its slot, an oak fender frame, the waterway
-//  B  wb_mitre_gate       ~330x220  a lock's mitre gate leaf seen square: heel and mitre posts, rails, a diagonal brace, paddle gear, the balance beam
+//  B  wb_mitre_gate       ~420x236  a pair of tarred lock gates shut in the fendered quay: iron-strapped leaves, braces, paddle gear, balance beams over the quay
 //  C  wb_boat_shed        ~400x230  an open boat-shed on posts: a ship in frame on the stocks, keel blocks, shores and staging, a flat gable over it
 //  C  wb_fish_hall        ~400x220  the open-sided fish-market hall: posts with knee braces, a louvred roof lantern, stalls, a steelyard hung high
 //  C  wb_cog_bow          ~280x280  a sunk cog's bow rearing out of the silt: clinker strakes, the raking stem, the forecastle on its beams, barnacles
