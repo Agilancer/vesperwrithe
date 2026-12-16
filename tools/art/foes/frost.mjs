@@ -405,4 +405,6 @@ export const KINDS = {
 // kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
 export const PLATE = {};
 PLATE.glacialknight = glacialknight();
-export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('fr', PLATE, atlas, meta); return { atlas, meta }; }
+// the Glacier Knight's plate is painted a step short of white so the whitest ice is left to his rime and his lance's
+// glint: the finishing pass (tools/art/foes/_polish.mjs) must not spread his lightest tone back up a step
+export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('fr', PLATE, atlas, meta); meta.kinds.glacialknight._polish = { lift: 0, spread: false }; return { atlas, meta }; }
