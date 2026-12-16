@@ -13,7 +13,7 @@ function flueWall() {
     tex: (x, y, n, r, kx, j) => (j > 1 && j < 6 && kx > 1 && h3(Math.floor(x / 3), y, 601) < 0.08 ? -0.6 : 0) });
   // the soot door: a cast frame 14 x 13 on two courses, its door with a turn-button latch, soot licked up the brick above it
   const dx = 92, dy = 16;
-  for (let j = 0; j < 30; j++) for (let i = -2 - Math.floor(j / 5); i < 16 + Math.floor(j / 5); i++) if (h3(Math.floor((dx + i) / 2), Math.floor((dy - 1 - j) / 2), 602) < 0.9 - j / 34) lift(im, dx + i, dy - 1 - j, -1);
+  for (let j = 0; j < 30; j++) for (let i = -2 - Math.floor(j / 5); i < 16 + Math.floor(j / 5); i++) { const v = h3(Math.floor((dx + i) / 4), Math.floor((dy - 1 - j) / 4), 602), lim = 1.05 - j / 26 - Math.abs(i - 7) / 30; if (v < lim) lift(im, dx + i, dy - 1 - j, v < lim - 0.45 ? -2 : -1); }
   for (let j = 0; j < 13; j++) for (let i = 0; i < 14; i++) { const fr = i < 2 || i > 11 || j < 2 || j > 10; T(im, dx + i, dy + j, IR, fr ? (j === 0 || i === 13 ? 3 : i === 0 || j === 12 ? 1 : 2.2) : (i === 11 || j === 2 ? 1.2 : 1.8)); }
   glyph(im, dx + 8, dy + 5, 'ab|cd|ef', { a: idx(IR, 3), b: idx(IR, 4), c: idx(IR, 2), d: idx(IR, 3), e: idx(IR, 1), f: idx(IR, 2) });
   for (const [x, y] of [[dx + 3, dy + 3], [dx + 3, dy + 8]]) glyph(im, x, y, 'a|b', { a: idx(IR, 3), b: idx(IR, 1) });
@@ -28,8 +28,8 @@ function flueWall() {
   for (let j = 1; j < 8; j++) { T(im, vx + 4, Y1 - 3 - j, IR, 3); T(im, vx + 3, Y1 - 3 - j, IR, 1.6); }
   for (let i = -1; i < 10; i++) { T(im, vx + i, Y1 - 12, IR, i > 6 ? 3.4 : 2.6); T(im, vx + i, Y1 - 11, IR, 1.4); }
   // the pipes sweat: damp green on the brick in the shelter under the return, in clusters
-  for (let x = 0; x < S; x++) { const d = Math.floor(h3(Math.floor(x / 3), 2, 613) * 5); for (let j = 0; j < d; j++) if (h3(x, j, 614) < 0.7) T(im, x, Y2 + 8 + j, j < 2 ? VG : GR, j < 2 ? 0 : 1); }
-  return im;
+  for (const [x, w] of [[6, 9], [40, 6], [70, 11], [110, 7]]) blot(im, x, Y2 + 10, w, 3, x, (X, Y, e) => T(im, X, Y, e < 0.55 ? VG : GR, e < 0.55 ? 0 : 1));
+  return roll(im, 0, 3);
 }
 
 // 7. pulhamite fernery (128): artificial rockwork, cement cast and tooled to look like sandstone: rounded strata slabs, each lit on its
@@ -41,16 +41,17 @@ function pulhamite() {
   for (let x = 0; x < S; x++) for (let k = 0; k < BANDS.length; k++) { const y0 = top(k, x), y1 = top((k + 1) % BANDS.length, x) + (k === BANDS.length - 1 ? S : 0), h = y1 - y0;
     for (let y = y0; y < y1; y++) { const j = y - y0, v = j / h; let t = 1.6;
       if (j === 0) t = 3; else if (j === 1) t = 2.6; else if (j < 4) t = 2.2; else if (v > 0.82) t = 0.8; else if (v > 0.68) t = 1.2;
-      if (j > 3 && v < 0.68 && wrap(x * 2 + j * 5 + k * 7, 11) < 2 && h3(Math.floor(x / 4), j, 701 + k) < 0.5) t -= 0.6;          // the tooled ripples
       T(im, x, y, RB, t); }
     for (let q = 1; q <= 2; q++) T(im, x, y1 - q, q === 1 ? EA : RB, q === 1 ? 0 : 0.4); }                                         // the undercut
+  // the tooling: small pits pressed in the cement, each a dark top-right and a lit lower-left (lit from the upper right, into the hollow)
+  for (let k = 0; k < 70; k++) { const x = Math.floor(h3(k, 1, 705) * S), y = Math.floor(h3(k, 2, 705) * S), c = G(im, x, y); if (c !== idx(RB, 1.6) && c !== idx(RB, 1.2)) continue; glyph(im, x, y, k % 3 ? 'ab|c.' : '.ab|cc.', { a: idx(RB, 0.6), b: idx(RB, 0.4), c: idx(RB, 2.4) }); }
   // fissures: a dark crack through each band here and there, its east lip lit
   for (let k = 0; k < BANDS.length; k++) for (const fx of [Math.floor(h3(k, 1, 702) * S), Math.floor(h3(k, 2, 702) * S)]) { const y0 = top(k, fx) + 1, y1 = top((k + 1) % BANDS.length, fx) + (k === BANDS.length - 1 ? S : 0) - 2;
     for (let y = y0; y < y1; y++) { const x = fx + Math.round(Math.sin(y * 0.4 + k) * 1.2); T(im, x, y, EA, 0); T(im, x + 1, y, RB, 2.4); } }
   // the planting pockets: dark hollows, a fern in each, a stain run down from each
   const pockets = [[30, 36, 9, 6, 'tongue'], [92, 58, 11, 7, 'shield'], [60, 108, 10, 6, 'shield'], [116, 12, 8, 5, 'tongue']];
   for (const [cx, cy, rx, ry, kind] of pockets) {
-    for (let j = 0; j < 12; j++) for (let i = -rx + 3; i < rx - 3; i++) if (h3(i, j, 703 + cx) < 0.75 - j / 16) lift(im, cx + i, cy + ry + j, -1);
+    for (let j = 0; j < 14; j++) { const hw = Math.max(1, Math.round((rx - 3) * (1 - j / 18))); for (let i = -hw; i < hw; i++) lift(im, cx + i + Math.round(Math.sin(j * 0.5) * 0.8), cy + ry + j, -1); }
     blot(im, cx, cy, rx, ry, cx, (x, y, e) => T(im, x, y, e > 0.8 ? RB : EA, e > 0.8 ? 0.6 : e > 0.5 ? 1 : 0));
     for (let i = -rx; i <= rx; i++) T(im, cx + i, cy - ry - 1 + Math.round((i / rx) ** 2 * 2), RB, 3);                                // the lip of the pocket, lit
     if (kind === 'tongue') { for (const [dx, len, a] of [[-5, 14, -2.4], [-1, 17, -1.8], [3, 15, -1.2], [6, 11, -0.7], [-3, 10, -2.9]]) { const pts = []; for (let s = 0; s <= len; s += 3) { const aa = a + (s / len) * (a < -1.6 ? -0.5 : 0.6); pts.push([cx + dx + Math.cos(aa) * s, cy + 1 + Math.sin(aa) * s + (s * s) / 60]); }
@@ -109,7 +110,6 @@ function fretSpandrel() {
 function stagingWall() {
   const S = 128, im = mkI(S, WD, 0);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = wrap(x, 9); T(im, x, y, WD, k === 0 ? 0 : k === 1 ? 1.4 : k === 8 ? 0.4 : 0.9 + (h3(Math.floor(x / 9), Math.floor(y / 48), 901) < 0.3 ? -0.4 : 0)); }
-  for (const [x, y] of [[30, 20], [84, 90]]) blot(im, x, y, 10, 6, x, (X, Y, e) => { if (e > 0.6 || h3(X, Y >> 1, 902) < 0.4) lift(im, X, Y, -1); });                 // damp mould on the boards
   const sprouts = (x0, y, n) => { for (let i = 0; i < n; i++) { const x = x0 + i * 2 + (i % 2), hh = 1 + Math.floor(h3(x, y, 903) * 3); for (let j = 0; j < hh; j++) T(im, x, y - j, GR, 3); T(im, x - 1, y - hh, GR, 3.6); T(im, x + 1, y - hh, GR, 4); } };
   const tray = (x, yb, w) => { for (let i = 0; i < w; i++) { T(im, x + i, yb - 5, WD, 3.6); for (let j = 4; j >= 1; j--) T(im, x + i, yb - j, WD, i === w - 1 ? 3 : i === 0 ? 1.6 : 2.4); T(im, x + i, yb - 6, DT, 1); } sprouts(x + 2, yb - 7, Math.floor((w - 4) / 2)); };
   const tpot = (cx, yb, v) => { for (let j = 0; j < 9; j++) { const w = j < 2 ? 8 : Math.round(7 - (j - 2) * 0.4), xs = Math.round(cx - w / 2); for (let i = 0; i < w; i++) T(im, xs + i, yb - 9 + j, FS, 3 + (v > 0.6 ? 0.5 : 0) + (i === w - 1 ? 0.8 : i === 0 ? -1 : 0) + (j === 0 ? 1 : 0)); }
@@ -125,11 +125,9 @@ function stagingWall() {
     tray(wrap(4 + o, S), sy, 26); tpot(wrap(38 + o, S), sy, 0.2); tpot(wrap(48 + o, S), sy, 0.8); label(wrap(43 + o, S), sy - 9);
     tray(wrap(58 + o, S), sy, 20); label(wrap(60 + o, S), sy - 7); tpot(wrap(86 + o, S), sy, 0.5); tray(wrap(96 + o, S), sy, 28); label(wrap(120 + o, S), sy - 7);
   }
-  // the riddle: a round bentwood rim on its nail, coarse wire squares in it (3 px), seen flat against the boards
-  const rx = 100, ry = 26, r = 10;
-  for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > r + 0.4) continue; const l = (x * 0.7 - y * 0.7) / Math.max(1, d);
-    if (d > r - 1.6) T(im, rx + x, ry + y, WD, 3 + (l > 0.3 ? 1 : l < -0.4 ? -1 : 0)); else if (wrap(x, 3) === 0 || wrap(y, 3) === 0) T(im, rx + x, ry + y, IR, wrap(x, 3) === 0 && wrap(y, 3) === 0 ? 3 : 2); }
-  glyph(im, rx - 1, ry - r - 3, 'ab|.c', { a: idx(IR, 2), b: idx(IR, 3), c: idx(IR, 1) });
+  // a bundle of split canes leaned on the boards from the bearer below, tied with twine in two places
+  for (let k = 0; k < 6; k++) { const x0 = 104 + k, y0 = 115, x1 = 112 + k * 1.4, y1 = 66 - (k % 3) * 2; line(im, x0, y0, x1, y1, idx(k % 2 ? GM : RB, k % 2 ? 2 : 2.6)); }
+  for (const t of [0.3, 0.7]) for (let i = -1; i < 8; i++) { const y = Math.round(115 - 49 * t), x = Math.round(104 + 10 * t) + i; T(im, x, y, DT, 1); T(im, x, y + 1, DT, 2); }
   return im;
 }
 
@@ -169,7 +167,7 @@ function wardianShelves() {
     // the fern inside, then the glass over it (fogged above, clearer below, runs), the frame over all
     const ferns = []; for (let k = 0; k < 4; k++) { const a = -2.6 + k * 0.6, len = h * 0.7 + h3(k, seed, 1102) * 6, pts = []; for (let s = 0; s <= len; s += 3) { const aa = a + (s / len) * (a < -1.6 ? -0.5 : 0.5); pts.push([x0 + w / 2 + Math.cos(aa) * s, gy - 1 + Math.sin(aa) * s + (s * s) / 60]); } ferns.push(pts); }
     const tmp = new Map(); for (let y = top - w; y < gy; y++) for (let x = x0; x < x0 + w; x++) if (inside(x, y)) { tmp.set(x + ',' + y, 1); T(im, x, y, LF, 1); }
-    for (const pts of ferns) frond(im, pts, GR, 2.4, { len: 3 });
+    for (const pts of ferns) frond(im, pts, GR, 2.6, { len: 4, pitch: 2 });
     for (const k of tmp.keys()) { const [x, y] = k.split(',').map(Number); const hx = hole && x > hole[0] && x < hole[0] + hole[2] && y > hole[1] && y < hole[1] + hole[3]; if (hx) continue; const fog = y < top + h * 0.45;
       const c = G(im, x, y), was = c === idx(LF, 1); if (fog) T(im, x, y, FL, was ? 0.7 : 1.4); else if (!was) lift(im, x, y, -1); }
     for (let r = 0; r < 3; r++) { const rx = x0 + 3 + Math.floor(h3(r, seed, 1103) * (w - 6)); for (let j = 0; j < h * 0.4; j++) if (inside(rx, top + 2 + j) && !(hole && rx > hole[0] && rx < hole[0] + hole[2])) T(im, rx, top + 2 + j, LF, 1.4); }

@@ -6,7 +6,7 @@
 //   ex_lime_seep      wall  28x50  flowstone: lime seeped from a crack and hung in lobes, rippled, each lobe drawn to a drip
 //   ex_fresco_flake   wall  40x34  a flake of fresco left on the tufa: a red and green panel corner, a flowering spray, losses to the rock
 //   ex_tufa_crumble   floor 44x8   tufa crumbs and grit fallen at a wall foot: angular lumps, a low fan of dust
-//   ex_oil_runs       wall  26x40  lamp oil soaked into the rock under a lamp shelf and run down in glossy dark streaks to drops
+//   ex_mortar_patch   wall  34x28  a hole stopped with lime mortar: the grey skin proud of the rock, trowel sweeps, tile shards pressed in
 //   ex_root_crack     wall  36x48  a crack down the tufa with hair roots from the garden above pushed through and hanging in a tuft
 //   ex_drag_marks     floor 46x8   two grooves dragged through the floor dust by a chest or a coffin, the dust ridged and heaped at the end
 //   ex_salt_bloom     wall  36x30  a damp patch with its tide line crusted in salt-petre, fuzzy white clusters along the drying edge
@@ -20,7 +20,7 @@
 //   a small Ionic capital packed with tile), ex_timber_shore (a single oak prop on wedges with its head-board)
 // lights, 2 (_extras_d, flames): ex_lamp_bracket (a clay lamp in an iron wall bracket, flame 82), ex_bone_lamp_holder (three clay lamps on a
 //   long-bone arm held in iron collars, flames 78)
-import { Img, ex, line, poly, blob, walkMask, hl, vl, rc, on, H, cl, idx, lump, TF, PL, DP, BK, WD, DT, FR, VG, OC, LF } from './_extras_kit.mjs';
+import { Img, ex, line, poly, blob, walkMask, hl, vl, rc, on, H, cl, idx, lump, TF, PL, DP, BK, WD, DT, FR, VG, OC, LF, CY } from './_extras_kit.mjs';
 
 // ---- soot licks: two plumes rising from where lamps sat on a ledge (the bottom row): a black core low down, a dark band, a brown-black
 // rim; the top breaks into wisps 2 px wide, each giving out at its own height, the plumes leaning with the draught
@@ -109,15 +109,25 @@ const tufaCrumble = (img) => {
   for (const [x, y] of [[5, 6], [18, 6], [25, 5], [41, 6]]) { hl(img, x, y, 2, TF[6]); hl(img, x, y + 1, 2, TF[3]); }
 };
 
-// ---- oil runs: lamp oil soaked into the rock under a shelf, a dark amber stain at the top running down in streaks, glossy on their right
-// side near the top, each ending in a swollen drop
-const oilRuns = (img) => {
-  for (let x = 1; x < 25; x++) { const dep = 3 + Math.floor(H(x >> 1, 6, 2) * 4) - (x < 3 || x > 22 ? 2 : 0);
-    for (let y = 0; y <= dep; y++) img.px(x, y, y === 0 ? WD[1] : y < dep - 1 ? BK[1] : y < dep ? WD[1] : TF[1]); }
-  for (const [x, L, s] of [[3, 17, 1], [8, 33, 2], [12, 11, 3], [16, 25, 4], [21, 15, 5]]) { let ox = 0;
-    for (let j = 4; j < L; j++) { if (j > 8 && H(j >> 2, s, 4) > 0.8) ox += H(j, s, 5) > 0.5 ? 1 : -1; ox = cl(ox, -1, 1);
-      img.px(x + ox, j, BK[1]); img.px(x + ox + 1, j, j < 12 && j > 5 ? WD[2] : WD[1]); }
-    hl(img, x + ox, L, 2, BK[1]); img.px(x + ox + 1, L, WD[2]); hl(img, x + ox, L + 1, 2, WD[1]); }
+// ---- mortar patch: a hole in the rock stopped with lime mortar long ago: a rough grey skin standing proud of the tufa (lit on its top and
+// right, its shadow at the lower left), trowel sweeps in it, and broken roof-tile shards and a tufa chip pressed in to bulk it
+const mortarPatch = (img) => {
+  const m = new Img(img.w, img.h);
+  blob(m, 17, 14, 15, 12, 21, (x, y) => m.px(x, y, 0xffffffff), 0.24);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (m.a(x, y)) img.px(x, y, H(x >> 2, y >> 1, 4) > 0.7 ? PL[2] : PL[1]);
+  // trowel sweeps: shallow arcs, a dark furrow with a lit lip under it
+  for (const [cx, cy0, r, a0, a1] of [[10, 22, 9, 3.6, 5.2], [24, 20, 8, 3.8, 5.4], [16, 30, 11, 4.0, 5.0]]) for (let a = a0; a <= a1; a += 0.05) { const x = Math.round(cx + r * Math.cos(a)), y = Math.round(cy0 + r * Math.sin(a)); if (!m.a(x, y) || !m.a(x, y + 1)) continue; img.px(x, y, PL[0]); img.px(x, y + 1, PL[3]); }
+  // shards: broken tegula (red, lit top edge, dark foot) and a tufa chip
+  const shard = (pts, R, b) => { const sh = new Img(img.w, img.h); sh.poly ? sh.poly(pts, 0xffffffff) : null;
+    let y0 = 99, y1 = -1; for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    for (let y = y0; y <= y1; y++) { const xs = []; for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx0, by0] = pts[(i + 1) % pts.length]; if ((ay <= y + 0.5) !== (by0 <= y + 0.5)) xs.push(ax + (y + 0.5 - ay) / (by0 - ay) * (bx0 - ax)); } xs.sort((p, q) => p - q);
+      for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x < Math.round(xs[k + 1]); x++) sh.px(x, y, 0xffffffff); }
+    for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!sh.a(x, y)) continue; let t = b; if (!sh.a(x, y - 1)) t += 2; else if (!sh.a(x + 1, y)) t += 1; else if (!sh.a(x, y + 1) || !sh.a(x - 1, y)) t -= 1; img.px(x, y, idx(R, t)); if (!sh.a(x - 1, y + 1)) img.px(x - 1, y + 1, PL[0]); } };
+  shard([[6, 8], [15, 6], [16, 10], [7, 12]], CY, 2);
+  shard([[19, 15], [28, 13], [27, 18], [21, 19]], CY, 2);
+  shard([[9, 18], [14, 17], [13, 22], [8, 22]], TF, 5);
+  shard([[22, 4], [27, 5], [26, 8], [21, 8]], CY, 1);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!m.a(x, y)) continue; if (!m.a(x, y - 1) || !m.a(x + 1, y)) img.px(x, y, PL[3]); if (!m.a(x - 1, y + 1) && x > 0) img.px(x - 1, y + 1, DT[1]); }
 };
 
 // ---- root crack: a crack zig-zagging down the tufa, its left lip catching the light and its right lip in shade where it opens; out of its
@@ -159,7 +169,7 @@ const saltBloom = (img) => {
   // the salt: a crust along the upper tide line where the water breathes out, in 2 x 2 tufts, three tones, and a few tufts lower down
   for (let y = 0; y < img.h; y += 2) for (let x = 0; x < img.w; x += 2) { let edge = 0;
     for (let j = -2; j <= 3; j++) for (let i = -2; i <= 3; i++) if (D.a(x + i, y + j) !== D.a(x, y)) edge = 1;
-    if (!edge) continue; const g = H(x >> 1, y >> 1, 9), top = y < 14; if (g < (top ? 0.22 : 0.74)) continue;
+    if (!edge) continue; const g = H(x >> 1, y >> 1, 9), top = y < 14; if (g < (top ? 0.22 : 0.9)) continue;
     const a = g > 0.8 && top ? PL[5] : PL[4], b = PL[3]; img.px(x, y, a); img.px(x + 1, y, g > 0.5 ? a : b); img.px(x, y + 1, b); if (g > 0.45) img.px(x + 1, y + 1, b); }
 };
 
@@ -181,7 +191,7 @@ export const ITEMS = [
   ex('ex_lime_seep', 'Flowstone: lime seeped from a crack and hung down the rock in rippled lobes, each drawn to a point with a drip', 'wall', 28, 50, limeSeep, { ol: false }),
   ex('ex_fresco_flake', 'A flake of fresco left on the tufa: a red border and a green fillet at a panel corner, a flowering spray, losses to the rock', 'wall', 40, 34, frescoFlake, { ol: false }),
   ex('ex_tufa_crumble', 'Tufa crumbs and grit fallen at the foot of a wall: angular lumps lit on top, a low fan of dust', 'floor', 44, 8, tufaCrumble, { ol: false }),
-  ex('ex_oil_runs', 'Lamp oil soaked into the rock under a lamp shelf, run down in glossy dark streaks ending in drops', 'wall', 26, 40, oilRuns, { ol: false }),
+  ex('ex_mortar_patch', 'A hole in the rock stopped with lime mortar long ago: the grey skin proud of the tufa, trowel sweeps, broken roof-tile shards and a tufa chip pressed in', 'wall', 34, 28, mortarPatch, { ol: false }),
   ex('ex_root_crack', 'A crack down the tufa with hair roots from the garden above pushed through and hanging in a tuft, one woody root among them', 'wall', 36, 48, rootCrack, { ol: false }),
   ex('ex_drag_marks', 'Two grooves dragged through the floor dust by a chest, the dust ridged along them and heaped where it stopped', 'floor', 46, 8, dragMarks, { ol: false }),
   ex('ex_salt_bloom', 'A damp patch spread from a joint, its tide line crusted with salt-petre in fuzzy clusters, thickest along the top', 'wall', 36, 30, saltBloom, { ol: false }),

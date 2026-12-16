@@ -10,9 +10,9 @@
 //   par_collapsed        224  a collapsed gallery: the vault fallen in, blocks and rubble cones, broken loculi gaping, a last shoring frame, the rock face raw
 //   par_flooded          224  the flooded gallery: still water under the loculi, the Aqueduct's arched culvert and its iron grate, a seep line, level reflections
 //   par_ossuary_store    240  the ossuary store: shelves cut in the tufa stacked with lidded limestone bone-boxes, some lids off, a sexton's ladder
-//   par_stair_gallery    256  a stair gallery cut down through the tufa: switchback flights on corbelled landings, loculi beside the flights, a lucernarium above
+//   par_stair_gallery    256  a stair gallery cut down through the tufa: one long flight cut slantwise up the wall to an upper gallery's mouth, loculi clear of the cut, a lucernarium above
 //   par_pilgrim_chapel   240  the pilgrims' chapel: a rock-cut apse with its altar slab, plaster scratched all over with names and crosses, ex-voto plaques, lamps
-//   par_shored_gallery   224  a gallery shored with timber: square posts, cap beams and knee braces every bay, wedges, the tufa bulging between, a lamp hook
+//   par_shored_gallery   224  a gallery shored with timber: two cap-beam frames, a raking shore, a crib under a post, wedges and sole plates, cracks in the vault, a lamp hook
 //   par_bone_rows        208  the deep end's wall: courses of knuckle ends and stacked long bones, skull bands, an arched recess of bone in every bay
 //   par_deep_galleries   256  the farthest layer: galleries opening on galleries in the dark, tier behind tier, one thin shaft far off
 //  SILHOUETTES (alpha above an opaque foot: laid over a farther strip)
@@ -69,7 +69,7 @@ const armsWall = room(240, (c, H) => { const yf = H - 8;
 // 5: the painted gallery: plaster panels of vines and doves ruled in red ochre and green, an ochre dado, faded and flaking (worst at the damp foot); arcosolia between
 const frescoGallery = room(224, (c, H) => { const yf = H - 10;
   c.layer(0, (B) => { K.tufa(B, 0, 0, W, H, { b: 3, seed: 17, ref: yf, damp: 14 }); vaultBand(B, 18);
-    for (const [x0, x1, m] of [[16, 150, 'vine'], [214, 346, 'doves'], [410, 540, 'vine2']]) { const has = K.plaster(B, x0, 26, x1, yf - 4, { seed: x0 + 1 }), cx = (x0 + x1) >> 1;
+    for (const [x0, x1, m] of [[16, 150, 'vine'], [214, 346, 'doves'], [410, 540, 'vine2']]) { const has = K.plaster(B, x0, 26, x1, yf - 4, { seed: x0 + 1, b: 2.3, keep: 0.32 }), cx = (x0 + x1) >> 1;
       K.frameLine(B, x0 + 5, 32, x1 - 6, yf - 48, has, Cp[1]); K.frameLine(B, x0 + 8, 35, x1 - 9, yf - 51, has, K.Vg[0]);
       for (let x = x0 + 2; x < x1 - 2; x++) for (let y = yf - 42; y < yf - 26; y++) if (has(x, y)) B.px(x, y, at(Rb, (y === yf - 42 ? 2 : 1) + (P.pn(x, y, 8, 4, 3) > 0.66 ? 1 : 0)));
       if (m === 'doves') { K.kantharos(B, cx, yf - 58, has); K.dove(B, cx - 20, yf - 64, 1, has); K.dove(B, cx + 12, yf - 64, -1, has); K.vine(B, x0 + 14, x1 - 14, 56, 6, has, { seed: x0, per: 16 }); K.dove(B, cx - 4, 74, 1, has); }

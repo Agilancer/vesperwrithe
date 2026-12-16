@@ -1,7 +1,7 @@
 // The Ossuary Catacombs' surfaces, part D: the six ceilings (roster in _surfaces_a.mjs). A ceiling is a soffit: its LAST row meets
 // the passage's air and about the bottom 32 rows show; the light is still the upper right, so the underside itself lies in shadow
 // and only an arris catches it. Moonlight only where a shaft lets it in, in thin bands; no warmth but soot from the lamps below.
-import { Img, mkI, P, G, idx, hash, rng, lift, field, blot, tufa, pores, pickMark, pickBand, pickWall, liftLine, boneEnd, longBone, vertebra, marks,
+import { Img, mkI, P, G, idx, hash, rng, lift, field, blot, tufa, pores, pickMark, pickBand, pickWall, liftLine, boneEnd, longBone, vertebra, marks, crack,
   tagSet, tagAt, rampOf, TF, TG, LM, CR, DP, OC, CP, RU, PO, ST, MO, BW, BB, BC } from './_surfaces_kit.mjs';
 
 // a ceiling tiles upward too: its first row takes the soffit row's colours, so a deep run of it meets itself
@@ -60,8 +60,8 @@ export const ITEMS = [
     const prof = [0.4, 1.2, 1.7, 1, 1.9, 2.7, 2.1, 0.5, 1.7, 2.3];   // fillet, chamfer, roll (lit east), fillet, chamfer lit east
     for (const rx of [10, 42]) {
       for (let y = 0; y < S - 4; y++) { lift(im, rx - 1, y, -2); lift(im, rx - 2, y, -1); }   // its shadow cast west on the web
-      for (let y = 0; y < S; y++) { const v = Math.floor((y + 4) / 8), j = (y + 4) % 8, q = hash(v, rx, 315), d = q < 0.3 ? -0.3 : q > 0.7 ? 0.3 : 0;
-        prof.forEach((t, i) => { let tt = t + d; if (j === 7 && i > 0 && i < 9 && i !== 3 && i !== 7) tt -= 0.9; else if (j === 0 && (i === 5 || i === 9)) tt += 0.4; if (y >= S - 2) tt -= y === S - 1 ? 1.2 : 0.5;
+      for (let y = 0; y < S; y++) { const v = Math.floor((y + 4 + rx) / 16), j = (y + 4 + rx) % 16, q = hash(v, rx, 315), d = q < 0.3 ? -0.3 : q > 0.7 ? 0.3 : 0;
+        prof.forEach((t, i) => { let tt = t + d; if (j === 15 && i > 0 && i < 9 && i !== 3 && i !== 7) tt -= 0.9; else if (j === 0 && (i === 5 || i === 9)) tt += 0.4; if (y >= S - 2) tt -= y === S - 1 ? 1.2 : 0.5;
           P(im, rx + i, y, idx(TG, tt)); tagSet(im, rx + i, y, 2); }); } }
     for (let x = 0; x < S; x++) if (tagAt(im, x, S - 1) !== 2) { lift(im, x, S - 6, 1); [0.9, 0.6, 0.3, 0].forEach((t, j) => P(im, x, S - 4 + j, idx(DP, t))); }   // the web's soffit, its recess black
     return rebaseUp(im);
@@ -122,10 +122,7 @@ export const ITEMS = [
     for (const [x, y] of [[5, 2], [37, 2], [21, 18], [53, 18], [5, 34], [37, 34]]) star(BIG, x, y, 342);
     for (const [x, y] of [[23, 7], [55, 7], [7, 23], [39, 23], [23, 39], [55, 39], [7, 47], [39, 47]]) star(SMALL, x, y, 343);
     for (let x = 0; x < S; x++) { P(im, x, 53, idx(OC, 1.6)); for (let j = 56; j < 60; j++) P(im, x, j, idx(CP, j === 56 ? 2 : F(x, j) > 0.2 ? 1.6 : 1.2)); P(im, x, 60, idx(ST, 1)); }
-    const Fk = field(344, S, 5, 4, 4), off = (x, y) => Fk(x, y) > 0.5;
-    for (let y = 0; y < S - 4; y++) for (let x = 0; x < S; x++) if (off(x, y)) { const rim = !off(x - 1, y) || !off(x + 1, y) || !off(x, y - 1) || !off(x, y + 1);
-      P(im, x, y, rim ? idx(LM, 0) : idx(TF, 2 + (Fk(x, y) > 0.68 ? -0.6 : 0) + (hash(x >> 1, y >> 1, 345) < 0.2 ? 0.6 : 0))); }
-    for (let y = 0; y < S - 4; y++) for (let x = 0; x < S; x++) if (off(x, y) && !off(x, y - 1) && !off(x, y - 2)) lift(im, x, y + 1, -1);   // the paint's edge shadows the rock under it
+    crack(im, 44, 4, 30, 344, { dy: 1, d: -1 }); crack(im, 12, 26, 20, 345, { dx: 1, dy: 0, d: -1 });   // the plaster's hairline cracks
     lip(im, 347);
     return rebaseUp(im);
   } },
@@ -136,9 +133,11 @@ export const ITEMS = [
   { k: 'os_ceil_bone_coffers', title: 'Bone coffers: long-bone frames, femur-head bosses, vertebra-and-phalanx rosettes', kind: 'ceiling', paint() {
     const S = 64, im = mkI(S, DP, 1), F = field(351, S, 3, 2, 2);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (F(x, y) > 0.3) P(im, x, y, idx(DP, 2));
-    const b = 2.8, Rb = (k) => (hash(k, 1, 352) < 0.25 ? BB : BW);
-    for (const c of [15, 47]) for (const a of [20, 52]) { bone(im, a, c, 24, false, Rb(a * 3 + c), b); bone(im, a, c, 24, true, Rb(a + c * 3), b); }
-    for (const cx of [12, 44]) for (const cy of [12, 44]) boneEnd(im, cx, cy + 1, 8, 6, 'condyle', BW, b, cx + cy);   // a knee's knuckles where they cross
+    // each span two bones laid end to end, their knuckles meeting mid-span; the standing bones run through, the laid ones stop
+    // short of them, knobs touching (as the brethren wired them)
+    const b = 2.8, bt = (k) => b - (hash(k, 1, 352) < 0.35 ? 0.4 : 0);
+    for (const c of [15, 47]) for (const a of [18, 50]) for (const h of [0, 14]) bone(im, a + h, c, 13, false, BW, bt(a + h + c * 5));
+    for (const c of [15, 47]) for (const a of [0, 32]) for (const h of [0, 16]) bone(im, a + h, c, 16, true, BW, bt(a + h + c * 7 + 1));
     for (const cx of [31, 63]) for (const cy of [31, 63]) { const R = (cx + cy) % 2 ? BB : BW;
       for (const [dx, dy, ox, oy] of [[0, -1, 0, -3], [0, 1, 0, 3], [1, 0, 4, 0], [-1, 0, -4, 0]]) phalanx(im, cx + ox, cy + oy, dx, dy, 4, R, b);
       for (const [dx, dy] of [[1, -1], [-1, -1], [1, 1], [-1, 1]]) phalanx(im, cx + dx * 3, cy + dy * 3, dx, dy, 3, R, b - 0.4);

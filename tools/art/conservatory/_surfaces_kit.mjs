@@ -99,17 +99,22 @@ export function frond(im, pts, R = GR, b = 2, o = {}) {
     for (let j = 1; j <= L; j++) { const X = Math.round(p.x + nx * j - p.tx * j * 0.45), Y = Math.round(p.y + ny * j - p.ty * j * 0.45); T(im, X, Y, R, b + (up ? (j === L ? 0.4 : 0.8) : -0.2)); } }
   return S;
 }
-// a nettle stem: a square stem (2 px) with pairs of opposite toothed leaves (heart-based, pointed), a drooping string of flower
-// tassels from some leaf axils. Nettles are grey-green (Z.flesh), duller than the briar's leaves
+// a nettle: a square stem (2 px) with pairs of opposite heart-based, pointed, toothed leaves that droop; the pairs cross (decussate), so
+// every other pair is seen spread left and right and the next one end-on (two short leaves over the stem); strings of flower tassels hang
+// from some axils. Nettles are grey-green (Z.flesh), duller than the briar's leaves
 export function nettle(im, x, y0, h, seed, o = {}) {
-  const lean = (h3(seed, 1, 77) - 0.5) * 0.25, b = o.b ?? 1.4;
-  for (let j = 0; j < h; j++) { const X = Math.round(x + lean * j); T(im, X, y0 - j, FL, b - 0.6); T(im, X + 1, y0 - j, FL, b); }
-  for (let j = 6, k = 0; j < h - 2; j += 7 + (k % 2), k++) { const X = Math.round(x + lean * j), Y = y0 - j, s = Math.max(2, Math.round(5 - (j / h) * 2.5));
-    for (const sd of [-1, 1]) { for (let i = 1; i <= s + 1; i++) for (let q = 0; q < 3; q++) { const yy = Y - 1 + q - Math.round(i * 0.35), w = q === 1 ? 1 : i > 1 && i < s ? 1 : 0; if (!w) continue;
-        const xx = sd > 0 ? X + 1 + i : X - i, toothed = q !== 1 && i % 2 === 0; T(im, xx, yy, FL, b + (sd > 0 ? 0.8 : -0.1) + (q === 0 ? 0.5 : q === 2 ? -0.6 : 0) - (toothed ? 0.5 : 0)); }
-      T(im, sd > 0 ? X + s + 3 : X - s - 2, Y - 1 - Math.round((s + 1) * 0.35), FL, b + (sd > 0 ? 0.6 : -0.3)); }
-    if (o.tassels !== false && k % 2 === 1) for (let q = 0; q < 4; q++) { T(im, X + 2 + (q > 1 ? 1 : 0), Y + 1 + q, FL, b + 0.5 - (q % 2) * 0.6); } }
-  T(im, Math.round(x + lean * h), y0 - h, FL, b + 1);
+  const lean = (h3(seed, 1, 77) - 0.5) * 0.22, b = o.b ?? 1.4, X = (j) => Math.round(x + lean * j);
+  for (let j = 0; j < h; j++) { T(im, X(j), y0 - j, FL, b - 0.6); T(im, X(j) + 1, y0 - j, FL, b + 0.2); }
+  const leaf = (ax, ay, sd, L, W, a) => { const dx = sd * Math.cos(a), dy = Math.sin(a);
+    for (let j = -W - 2; j <= L + 2; j++) for (let i = -L - 2; i <= L + 2; i++) { const px = i + 0.5, py = j + 0.5, s = px * dx + py * dy, t = -px * dy + py * dx; if (s < 0 || s > L) continue;
+      const u = s / L, half = W * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.08)), 0.9) * (u > 0.85 ? (1 - u) / 0.15 : 1); if (Math.abs(t) > half + 0.2) continue;
+      const upper = t * sd < 0 === (sd > 0), edge = Math.abs(t) > half - 0.9, tooth = edge && Math.floor(s) % 2 === 0;
+      T(im, ax + i, ay + j, FL, b + (upper ? 1 : -0.2) + (Math.abs(t) < 0.5 ? 0.4 : 0) - (tooth ? 0.8 : 0)); } };
+  for (let j = 7, k = 0; j < h - 3; j += 9 + (k % 2), k++) { const ax = X(j), ay = y0 - j, L = Math.max(4, Math.round(7 - (j / h) * 3)), W = Math.max(1.6, L * 0.38);
+    if (k % 2 === 0) { leaf(ax + 2, ay, 1, L, W, 0.5); leaf(ax - 1, ay, -1, L, W, 0.5); }
+    else { leaf(ax + 1, ay - 1, 1, Math.round(L * 0.45), W * 0.9, 1.15); leaf(ax, ay - 1, -1, Math.round(L * 0.4), W * 0.8, 1.25); }
+    if (o.tassels !== false && k % 3 === 1 && j < h - 10) for (const sd of [-1, 1]) for (let q = 0; q < 6; q++) T(im, ax + (sd > 0 ? 3 : -2) + Math.round(q * 0.2 * sd), ay + 1 + q, FL, b + 0.8 - (q % 2) * 0.7); }
+  for (let q = 0; q < 3; q++) T(im, X(h) + (q === 1 ? 1 : 0), y0 - h - q, FL, b + 0.8);
 }
 
 // ---------------------------------------------------------------- glass

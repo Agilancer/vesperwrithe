@@ -185,7 +185,7 @@ function rosette(img, x, y, n, L, R, b, o = {}) { // a vase of strap leaves fann
     const b2 = b + (Math.abs(ca) < 0.3 ? 1 : 0);
     if ((o.w ?? 2) > 1.2) blade(img, pts, o.w ?? 2, R, b2, { shape: 'strap', rib: false });
     else stroke(img, pts, (t) => idx(R, b2 + (ca > 0 ? 1 : 0)));
-    if (o.bands) { const S = spline(pts, 0.5); for (const s of S) if (Math.floor(s.s) % 3 === 2 && s.t > 0.2 && s.t < 0.92) on(img, Math.floor(s.x), Math.floor(s.y), idx(o.bandR || R, b + 2)); } } }
+    if (o.bands) { const S = spline(pts, 0.5); for (const s of S) if (Math.floor(s.s) % 3 === 2 && s.t > 0.2 && s.t < 0.92) on(img, Math.floor(s.x), Math.floor(s.y), idx(o.bandR || R, o.bandB ?? b + 2)); } } }
 const bromeliadLog = () => mk(56, 40, (img) => {
   // the log: a length of cork-oak bark lying on the floor, thick corky ridges in long runs, a split along its top, its near end hollow
   const y0 = 26, y1 = 39, x0 = 3, x1 = 51;
@@ -202,7 +202,7 @@ const bromeliadLog = () => mk(56, 40, (img) => {
   const TB = [Z.tabard[0], Z.tabard[1], Z.tabard[2], Z.tabard[3]];
   for (let j = 0; j < 15; j++) { const w = j < 1 ? 1 : j < 3 ? 3 : j < 12 ? 5 : 3, x0 = 16 - (w >> 1); for (let i = 0; i < w; i++) { const scale = (j + Math.abs(i - (w - 1) / 2) * 1.3) % 3; img.px(x0 + i, 2 + j, idx(TB, (scale < 1.1 ? 1 : 2) + (i >= w - 1 && w > 1 ? 1 : 0) - (i === 0 && w > 2 ? 1 : 0))); } }
   rosette(img, 16, 27, 7, 14, GN, 3, { w: 2.8, a0: 0.02, a1: 0.98, curl: 4 });
-  rosette(img, 34, 27, 6, 11, NT, 2, { w: 2.8, bands: true, bandR: FB, curl: 3.5, a0: 0.05, a1: 0.95 }); for (const [x, y, t] of [[33, 18, 2], [34, 17, 3], [35, 18, 2], [34, 19, 2]]) img.px(x, y, CPP[t]);
+  rosette(img, 34, 27, 6, 11, NT, 2, { w: 2.8, bands: true, bandR: FB, bandB: 2, curl: 3.5, a0: 0.05, a1: 0.95 }); for (const [x, y, t] of [[33, 18, 2], [34, 17, 3], [35, 18, 2], [34, 19, 2]]) img.px(x, y, CPP[t]);
   rosette(img, 45, 27, 7, 8, NT, 3, { w: 1, curl: 5, a0: 0.0, a1: 1.0 });
   for (const [x, y] of [[13, 27], [14, 27], [16, 27], [17, 27], [33, 27], [35, 27], [44, 27], [46, 27]]) img.px(x, y, GR[2]);
 });
@@ -254,7 +254,7 @@ const spiderStand = () => mk(54, 66, (img) => {
   // the runners: three pale stalks bowing out and down, a plantlet at each tip (a tiny rosette with a few roots) and one part way
   const baby = (bx, by, s = 1) => { for (let k = 0; k < 6; k++) { const a = -Math.PI * (0.08 + 0.84 * (k / 5)), L = s * (2.4 + (k % 2)); stroke(img, [[bx, by], [bx + Math.cos(a) * L, by + Math.sin(a) * L + (Math.abs(Math.cos(a)) > 0.6 ? 1 : 0)]], GN[3 + (Math.cos(a) > 0 ? 1 : 0)]); }
     img.px(bx, by + 1, RB[2]); img.px(bx - 1, by + 2, RB[1]); img.px(bx + 1, by + 2, RB[1]); };
-  for (const [s, ex, ey, mid, hx] of [[-1, 8, 41, 0.55, 14], [1, 46, 46, 0, 18]]) { const pts = [[cx + s * 3, 24], [cx + s * hx, 18], [ex + s * 1, ey - 7], [ex, ey]];
+  for (const [s, ex, ey, mid, hx] of [[-1, 7, 44, 0.5, 12], [1, 47, 49, 0, 13]]) { const pts = [[cx + s * 3, 26], [cx + s * hx, 23], [ex - s * 1, ey - 9], [ex, ey]];
     stroke(img, pts, (t) => idx(RB, 3 - (t > 0.6 ? 1 : 0))); baby(ex, ey); if (mid) { const q = spline(pts).find((p) => p.t > mid); baby(Math.floor(q.x), Math.floor(q.y), 0.8); } }
 });
 
