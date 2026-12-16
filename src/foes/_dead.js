@@ -87,12 +87,15 @@ export function pace(e, F, lo, hi, o = {}) {
   let want = ad > hi ? 1 : ad < lo ? -1 : 0;
   if (!want) {   // in the band: a measure in, a measure out, now and then a breath
     if (!(e.pcT > 0)) { e.pcT = F.irnd(o.tLo || 26, o.tHi || 46); e.pcD = Math.random() < (o.rest ?? 0.15) ? 0 : e.pcD > 0 ? -1 : 1; }
-    e.pcT--; want = (ad > hi - 10 && e.pcD < 0) || (ad < lo + 10 && e.pcD > 0) ? 0 : e.pcD;   // a measure that would leave the band is not taken
+    e.pcT--; if ((ad > hi - 10 && e.pcD < 0) || (ad < lo + 10 && e.pcD > 0)) e.pcD = -e.pcD;   // a measure that would leave the band turns about
+    want = e.pcD;
   }
   if (want < 0 && e.pin > 0) { e.state = 'idle'; play(e, F, 'idle'); return 'pinned'; }
   if (want > 0 && e.pinF > 0) { e.state = 'idle'; play(e, F, 'idle'); return 'blocked'; }
   if (!want) { e.state = 'idle'; play(e, F, 'idle'); return 'rest'; }
-  e.state = 'pace'; play(e, F, 'walk');
+  e.state = 'pace'; walkOn(e, F);
   if (want > 0 ? stride(e, F) : backstep(e, F)) return 'walk';
   e.pcT = 0; e.state = 'idle'; play(e, F, 'idle'); if (want < 0) { e.pin = F.irnd(50, 80); return 'pinned'; } e.pinF = F.irnd(30, 50); return 'blocked';
 }
+// into the walk with the first step taken at once (root motion otherwise waits out the first frame standing)
+export function walkOn(e, F, name = 'walk') { if (e.anim === name) return; play(e, F, name); const a = F.an(e); if (a && a.adv) e.fi = a.frames.length - 1; }

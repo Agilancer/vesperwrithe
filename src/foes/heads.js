@@ -103,7 +103,8 @@ function pool(s, F) { const e = s.src; if (!e || s.t > s.life) return; const f =
 // it hops off a little way to chatter before the next
 AI.chatterskull = (e, F) => {
   if (e.state === 'leap') {
-    if (fr(e, F) === 2 && !e.jumped && e.ground) { e.jumped = true; F.jump(e, 3.6, F.clamp((e.lx - e.x) / 29, -3, 3)); F.sfx('jump'); }
+    if (fr(e, F) === 2 && !e.jumped && !e.ground) e.at--;   // still coming down from a hop: it springs once it is down
+    else if (fr(e, F) === 2 && !e.jumped) { e.jumped = true; F.jump(e, 3.6, F.clamp((e.lx - e.x) / 29, -3, 3)); F.sfx('jump'); }
     if (e.jumped && !e.ground && !e.struck && F.strike(e, NIP)) e.struck = true; else blow(e, F);
     if (F.done(e) && e.ground) {
       F.spawnFx('dust', e.x, e.y); F.sfx('tick');
@@ -117,12 +118,17 @@ AI.chatterskull = (e, F) => {
   e.state = 'hop'; play(e, F, 'walk');
   if (e.cd > 0 && Math.abs(F.dx(e)) < 30 && !(e.away > 0)) e.away = F.irnd(20, 32);
   if (e.away > 0) { e.away--; e.face = -(Math.sign(F.dx(e)) || e.face); }   // a skip or two back off him between pounces
+  const edge = e.x < 18 ? 1 : e.x > F.G.rw - 18 ? -1 : 0; if (edge) { e.face = edge; e.away = 0; }   // pressed to the room's end: out again
+  else if (!clear(e, F, e.x + e.face * 22)) { if (e.away > 0) e.away = 0; F.face(e); if (!clear(e, F, e.x + e.face * 22)) e.face = -e.face; }
   const i = fr(e, F); if (i === 3) e.hopped = false; if (e.ground && i === 1 && !e.hopped) { e.hopped = true; F.jump(e, 2.2, e.face * 1.3); F.sfx('tick'); }
 };
 const NIP = [-2, -16, 14, 16];
+// a hop's landing: clear of walls and the room's ends
+const clear = (e, F, x) => x > 16 && x < F.G.rw - 16 && !F.wallAt(x, e.y, 6, 14, 4);
 // rock back and spring: it means to land on his spot as it is now (the floor marked there till it does)
 function pounce(e, F) {
-  F.face(e); const d = F.clamp(F.dx(e) - e.face * 10, -87, 87); e.lx = e.x + (Math.abs(d) < 20 ? e.face * 20 : d);
+  F.face(e); const d = F.clamp(F.dx(e) - e.face * 10, -87, 87), s = Math.sign(d) || e.face; let x = e.x; const to = e.x + (Math.abs(d) < 20 ? e.face * 20 : d);
+  while (Math.abs(to - x) > 4 && clear(e, F, x + s * 4)) x += s * 4; e.lx = x;   // short of any wall on the way
   const f = F.floorAt(e.lx, e.y - 30, e.y + 30); F.rune(e.lx, f ?? e.y, 30, { w: 14 });
   e.state = 'leap'; e.jumped = false; play(e, F, 'leap', true);
 }

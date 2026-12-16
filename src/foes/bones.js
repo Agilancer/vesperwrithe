@@ -87,13 +87,24 @@ AI.knitbones = {
 };
 const heapBox = (e) => { const b = e.hb || (e.hb = [0, 0, 0, 0]); b[0] = e.x - 13; b[1] = e.y - 16; b[2] = 26; b[3] = 16; e.box = b; };
 
-// holds its distance at a pike's length; sets, draws back and lunges; drives the point up at a jumper
+// holds its distance at a pike's length: a quick poke, then a held breath and the long lunge; drives the point up at a
+// jumper; too close, it skips back out of the pike's way
 AI.bonespear = (e, F) => {
-  const ad = Math.abs(F.dx(e)), dy = F.dy(e);
-  if (e.state === 'thrust' || e.state === 'thrustUp') { blow(e, F); if (fr(e, F) === 3 && e.fi !== 3) { e.fi = 3; F.sfx('stab'); } if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(40, 80); } return; }
+  const ad = Math.abs(F.dx(e)), dy = F.dy(e), i = fr(e, F);
+  if (e.state === 'thrust' || e.state === 'thrustUp' || e.state === 'lunge') {
+    blow(e, F); if (i === 3 && e.fi !== 3) { e.fi = 3; F.sfx('stab'); }
+    if (e.state === 'lunge') {   // its own tell on the windup (it stands in for the automatic one), a slide on the live frames
+      if (i === 2 && !e.sp) { e.sp = -1; F.telegraph(e, 'glint', F.irnd(14, 24), { tip: [12, -32, 52, 12] }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
+      if (i >= 3 && i <= 5) { if (e.sp <= 0) { e.sp = 3.2; F.trail(e, 12); F.sfx('dash'); } F.walk(e, e.sp); e.sp *= 0.88; }
+    }
+    if (e.state === 'thrust' && i >= 5 && e.poke) { e.poke = false; F.face(e); if (ad < 100 && Math.abs(dy) < 30) { e.state = 'lunge'; play(e, F, 'thrust', true); e.sp = 0; return; } }
+    if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(40, 80); F.releaseToken(e); } return;
+  }
   F.face(e); e.cd--;
-  if (e.cd <= 0 && ad < 46 && dy < -36 && dy > -110) { e.state = 'thrustUp'; play(e, F, 'thrustUp'); return; }
-  if (e.cd <= 0 && ad > 24 && ad < 76 && Math.abs(dy) < 30) { e.state = 'thrust'; play(e, F, 'thrust'); return; }
+  if (!F.p.onGround && ad < 56 && dy < -24 && dy > -110 && e.t >= (e.aaT || 0) && F.claimToken(e)) { e.aaT = e.t + 80; e.state = 'thrustUp'; play(e, F, 'thrustUp'); return; }
+  if (ad < 24 && e.t >= (e.brT || 0)) { e.brT = e.t + 70; if (F.hopBack(e, 0.85)) { e.mv.after = (q) => { q.cd = Math.min(q.cd, 4); }; return; } }
+  if (e.cd <= 0 && ad < 46 && dy < -36 && dy > -110 && F.claimToken(e)) { e.state = 'thrustUp'; play(e, F, 'thrustUp'); return; }
+  if (e.cd <= 0 && ad > 24 && ad < 76 && Math.abs(dy) < 30) { if (F.claimToken(e)) { e.state = 'thrust'; play(e, F, 'thrust'); e.at = 9; e.poke = true; } else e.cd = F.irnd(14, 26); return; }
   keepAt(e, F, 40, 62);
 };
 
@@ -126,24 +137,41 @@ function loose(e, F, q, how) {
   missile(e, F, 'arrow', { x: q[0], y: q[1], vx, vy, g, r: 3, parry: true, stick: 50, life: 240, dmg: Math.ceil(F.st(e).atk * (e.pair ? 0.75 : 1)) }); F.sfx('shot');
 }
 
-// advances behind its pavise; blows from the front ring off unless they are heavy, crushing or charged with power;
-// shoves when he is close and chops over the rim
+// marches in behind its pavise; blows from the front ring off unless they are heavy, crushing or charged with power;
+// shoves when he is close and chops over the rim. Two blows rung off it and it answers: a guard-break shove after a
+// long crimson tell, the chop after it, and then it is slow to come round to a man behind it
 AI.boneshield = {
   think(e, F) {
     const ad = Math.abs(F.dx(e));
-    if (e.state === 'bash' || e.state === 'chop') { blow(e, F); if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(40, 70); } return; }
-    if (e.state === 'block') { if (F.done(e)) { e.state = 'idle'; e.cd = Math.min(e.cd, 12); } return; }
+    if (e.state === 'bash' || e.state === 'chop' || e.state === 'gbreak') {
+      blow(e, F);
+      if (e.state === 'gbreak' && fr(e, F) === 1 && !e.dl) { e.dl = 1; F.telegraph(e, 'heavy', 28, { tip: [6, -46, 24, 46] }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
+      if (F.done(e)) {
+        if (e.state === 'gbreak') { e.state = 'chop'; e.ctr = true; play(e, F, 'chop', true); return; }
+        if (e.ctr) { e.ctr = false; e.state = 'recover'; play(e, F, 'idle'); e.rt = 0; e.behind = 0; return; }
+        e.state = 'idle'; e.cd = F.irnd(40, 70); F.releaseToken(e);
+      }
+      return;
+    }
+    if (e.state === 'recover') {   // open, and turning to a man behind it only slowly
+      if (Math.sign(F.dx(e)) !== e.face) { if (++e.behind >= 26) { e.face = -e.face; e.behind = 0; } } else e.behind = 0;
+      if (++e.rt > 36) { e.state = 'idle'; e.cd = Math.max(e.cd, 20); F.releaseToken(e); } return;
+    }
+    if (e.state === 'block') { if (F.done(e)) { e.state = 'idle'; if (!(e.counter && guardBreak(e, F))) e.cd = Math.min(e.cd, 12); } return; }
     F.face(e); e.cd--;
-    if (e.cd <= 0 && near(e, F, 30, 40)) { e.state = 'bash'; play(e, F, 'bash'); return; }
-    if (e.cd <= 0 && near(e, F, 46, 50)) { e.state = 'chop'; play(e, F, 'chop'); return; }
-    play(e, F, 'walk'); if (ad > 26 && !stride(e, F)) play(e, F, 'idle');
+    if (e.counter && e.cd <= 0 && near(e, F, 60, 40) && guardBreak(e, F)) return;
+    if (e.cd <= 0 && near(e, F, 30, 40)) { if (F.claimToken(e)) { e.state = 'bash'; play(e, F, 'bash'); } else e.cd = F.irnd(14, 26); return; }
+    if (e.cd <= 0 && near(e, F, 46, 50)) { if (F.claimToken(e)) { e.state = 'chop'; play(e, F, 'chop'); } else e.cd = F.irnd(14, 26); return; }
+    if (ad > 26) { play(e, F, 'walk'); if (!stride(e, F)) play(e, F, 'idle'); } else play(e, F, 'idle');   // the march: shield up all the way in
   },
   hit(e, dmg, a, F) {
     const front = Math.sign(F.p.x - e.x) === e.face, guarded = e.state === 'idle' || e.state === 'block' || (e.state === 'chop' && fr(e, F) > 4);
     const breaks = a.cls === 'heavy' || a.kind === 'crush' || a.id === 'mace' || a.el;   // a great blade, a mace, or power
-    if (front && guarded && !breaks) { play(e, F, 'block', true); e.state = 'block'; F.sfx('thud'); return false; }
+    if (front && !breaks && e.state === 'gbreak' && fr(e, F) < 2) { F.sfx('thud'); return false; }   // the pavise is up in the counter's tell too
+    if (front && guarded && !breaks) { play(e, F, 'block', true); e.state = 'block'; F.sfx('thud'); e.blocks = (e.blocks || 0) + 1; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false; }
   },
 };
+function guardBreak(e, F) { if (!F.claimToken(e)) return false; F.face(e); e.counter = false; e.state = 'gbreak'; play(e, F, 'bash', true); e.dl = 0; e.cd = F.irnd(70, 100); return true; }
 
 // lumbers in shaking the floor; smashes its thighbone down on him close, stamps a shock along the floor from further
 AI.bonegiant = (e, F) => {

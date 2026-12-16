@@ -3,7 +3,7 @@
 // lamplighter, a courtier bowling his own head, a chorister, a soul in chains, a ballroom shade, a winding sheet that
 // drops from the ceiling, a phantom scribe, and corpse-candles. A family module (contract: top of src/foes.js); art:
 // tools/art/foes/spectres.mjs -> foe_spectres. A blade passes half through them; holy light undoes them.
-import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, pace, family, glow, drawBlink } from './_dead.js';
+import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, pace, walkOn, family, glow, drawBlink } from './_dead.js';
 
 const GHOST = ['#222c56', '#3a5482', '#628aaa', '#9fc4d0'], VIOL = ['#311e4c', '#573a78', '#896ea8', '#c2b0d6'], IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88'];
 const SPEC = { bloodless: true, bits: GHOST, weak: ['holy'], resist: ['slash', 'dark'] };
@@ -94,7 +94,7 @@ function unarmed(e, F) {
   if (ad < 46 && Math.abs(F.dy(e)) < 30 && !(e.chk > F.G.tick) && F.claimToken(e, 1, 90, 'melee')) {
     e.chk = F.G.tick + 120; e.state = 'brace'; play(e, F, 'walk', true); F.telegraph(e, 'heavy', 28, { tip: [-2, -46, 8, 10] }); return;
   }
-  if (ad > (e.state === 'stalk' ? 24 : 40) && !(e.stF > F.G.tick)) { e.state = 'stalk'; play(e, F, 'walk'); if (stride(e, F)) return; e.stF = F.G.tick + 40; }
+  if (ad > (e.state === 'stalk' ? 24 : 40) && !(e.stF > F.G.tick)) { e.state = 'stalk'; walkOn(e, F); if (stride(e, F)) return; e.stF = F.G.tick + 40; }
   e.state = 'wait'; play(e, F, 'wait');
 }
 // out, slowing, and home again to the hand that threw it (a dotted line shows the way home as it turns)

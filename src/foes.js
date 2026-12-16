@@ -502,7 +502,7 @@ export function updateFoes(onDown) {
 // gravity and the floor, for everything that does not fly
 function fall(e, st) {
   e.vy = Math.min(6, e.vy + 0.25);
-  if (e.vx && !e.ground) { if (!wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h))) e.x += e.vx; else e.vx = 0; }
+  if (e.vx && !e.ground) { const nx = e.x + e.vx; if (nx > st.w + 2 && nx < G.rw - st.w - 2 && !wallAt(nx, e.y, st.w, Math.min(30, st.h))) e.x = nx; else e.vx = 0; }   // walls and the room's ends
   if (e.vy >= 0) { const f = floorAt(e.x, e.y - 2, e.y + e.vy + 1); if (f !== null) { if (!e.ground && e.vy > 2) e.landed = true; e.y = f; e.vy = 0; e.ground = true; if (!e.reel) e.vx = 0; return; } }
   else if (solid(e.x, e.y - st.h + e.vy)) e.vy = 0;
   e.y += e.vy; e.ground = false;
