@@ -260,7 +260,7 @@ export function cluster(T, cx, yb, size, o = {}) { const n = o.n ?? 5, sd = o.se
 
 // ---- bedrock of the Rise: dark beds stepping back, split by joints, each bed's top lit, cracks in 2..3 px clusters (top may be a function of x) ------------------------
 export function bedrock(T, x0, x1, top, yb, o = {}) { const sd = o.seed ?? 3, R = o.R ?? St, b = o.b ?? 1.7, bed = o.bed ?? 11;
-  for (let x = x0; x < x1; x++) { const t0 = Math.floor(typeof top === 'function' ? top(x) : top); for (let y = t0; y < yb; y++) { const by = y - (o.ref ?? 0) + Math.round((pn(x, 64, sd) - 0.5) * 6 + (x - x0) * (o.dip ?? 0)), row = Math.floor(by / bed), ry = by - row * bed, jo = pn(x + row * 47, 16, sd + row) > 0.86;
+  for (let x = x0; x < x1; x++) { const t0 = Math.floor(typeof top === 'function' ? top(x) : top); for (let y = t0; y < yb; y++) { const by = y - (o.ref ?? 0) + Math.round((pn(x, 64, sd) - 0.5) * 6 + (x - x0) * (o.dip ?? 0) + (o.warp ? o.warp(x) : 0)), row = Math.floor(by / bed), ry = by - row * bed, jo = pn(x + row * 47, 16, sd + row) > 0.86;
       let t = b + (hash(row, 1, sd) - 0.5) * 0.7 + (ry === 0 ? 1 : ry === 1 ? 0.35 : ry >= bed - 2 ? -0.7 : 0) + (y === t0 ? 1.4 : y === t0 + 1 ? 0.6 : 0);
       if (jo && ry > 0) t -= 1.1; if (vnoise(x / 6, y / 4, sd + 9) > 0.8) t -= 0.6; T.px(x, y, at(R, t)); } } }
 

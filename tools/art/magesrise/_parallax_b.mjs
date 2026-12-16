@@ -16,7 +16,7 @@ const retaining = (B, top, yb, o = {}) => { K.ablaq(B, 0, top, W, yb, { ref: yb,
 export const crystalOutcrop = strip(224, { stars: [80, 18], clouds: [[60, 4, 11, 100, 220]] }, [
   { t: 0.62, fn: (B) => farRise(B, 92, { towers: [[60, 0], [150, 30], [420, 12]] }) },
   { t: 0.2, fn: (B, H) => { const yb = H - 10, top = (x) => yb - 30 - pn(x, 256, 4) * 110 - pn(x, 64, 5) * 34 - pn(x, 16, 6) * 10;
-      K.bedrock(B, 0, W, top, yb, { seed: 7, b: 1.6, bed: 11, dip: 0 });
+      K.bedrock(B, 0, W, top, yb, { seed: 7, b: 1.6, bed: 11, warp: (x) => 16 * Math.sin(x / W * Math.PI * 2) + 7 * Math.sin(x / W * Math.PI * 6 + 1) });
       for (const [x, n, sz, ln] of [[96, 6, 66, 0.3], [236, 4, 44, -0.35], [470, 4, 36, 0.2]]) { const y = Math.round(top(x)) + 10; for (let j = 0; j < 18; j++) { B.px(x + Math.round(pn(j * 16, 32, x) * 3), y + j, Dp[0]); } K.cluster(B, x, y, sz, { n, seed: x, spread: 1, lean: ln, R: Gv, mix: true, R2: Ic, b: 1.0, wk: 0.17 }); }
       K.shrineNiche(B, 360, yb, 40); } },
   { t: 0.04, fn: (B, H) => { const y0 = H - 10; K.ablaq(B, 0, y0 - 8, W, y0, { ref: y0, seed: 9 }); for (let x = 0; x < W; x++) { B.px(x, y0 - 9, Mb[4]); B.px(x, y0 - 8, Mb[3]); } paving(B, y0, H); } },

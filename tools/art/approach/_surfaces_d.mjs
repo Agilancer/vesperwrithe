@@ -72,16 +72,16 @@ export const ITEMS = [
     const path = (P, w0, w1) => { for (let k = 0; k + 1 < P.length; k++) { const [ax, ay] = P[k], [bx, by] = P[k + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay) * 1.5);
       for (let s = 0; s < n; s++) { const u = (k + s / n) / (P.length - 1); pts.push([ax + ((bx - ax) * s) / n, ay + ((by - ay) * s) / n, w0 + (w1 - w0) * u]); } } };
     // A: four strands off the left crack braid into one cord, the tail hanging nearly straight
-    for (const [sx, bend] of [[8, 3], [15, 1], [27, -1], [36, -3]]) path([[sx, 61], [sx + (21 - sx) * 0.45, 62], [21 + bend, 74], [20 + bend * 0.5, 84], [21, 92]], 2.4, 2);
-    path([[21, 92], [22, 102], [20, 112], [21, 120]], 2.6, 1);
+    for (const [sx, sy, jy] of [[12, 61, 80], [17, 60, 86], [26, 62, 92], [31, 61, 98]]) path([[sx, sy], [sx + (21 - sx) * 0.6, sy + (jy - sy) * 0.5], [21 + (sx > 21 ? 0.6 : -0.6), jy]], 2.2, 2);   // each joins the cord lower down
+    path([[21, 78], [21, 92], [22, 102], [20, 112], [21, 120]], 3, 1);
     // B: three short strands twist together and the cord is blown west
-    for (const [sx, bend] of [[52, 2], [60, 0], [72, -2]]) path([[sx, 85], [sx + (63 - sx) * 0.5, 86], [63 + bend, 93], [63, 99]], 2.2, 2);
+    for (const [sx, sy] of [[57, 85], [63, 84], [70, 86]]) path([[sx, sy], [sx + (63 - sx) * 0.4 + 1, 92], [63, 99]], 2.2, 2);
     path([[63, 99], [61, 106], [56, 112], [51, 115]], 2.4, 1);
     // C: five strands off the long crack, two meet early; the cord loops once before its tail
-    for (const [sx, mx] of [[88, 98], [95, 98], [104, 104], [113, 108], [121, 110]]) path([[sx, 59], [sx + (mx - sx) * 0.6, 61], [mx, 72], [104, 82]], 2.2, 2);
-    path([[104, 82], [106, 92], [112, 98], [114, 104], [109, 108], [104, 104], [104, 112], [102, 121]], 2.6, 1);
+    for (const [sx, sy, mx] of [[90, 60, 98], [95, 59, 98], [104, 61, 104], [114, 58, 108], [120, 60, 110]]) path([[sx, sy], [mx, 71], [104, 82]], 2.2, 2);   // two meet early, then all
+    path([[104, 82], [106, 92], [112, 98], [114, 104], [109, 108], [104, 104], [104, 112], [102, 121]], 3, 1);
     const seen = new Set(); for (const [x, y, w] of pts) { const X = Math.round(x), Y = Math.round(y); for (let q = 0; q < Math.round(w); q++) { const kk = (X + q) + ',' + Y; if (!seen.has(kk)) { seen.add(kk); T.add(X + q - 2, Y + 2, -0.6); } } }
-    for (const [x, y, w] of pts) { const X = Math.round(x), Y = Math.round(y); if (Math.round(w) >= 2) T.set(X + 1, Y, THORN, 4.6); }   // the rims, then the cores
+    for (const [x, y, w] of pts) { const X = Math.round(x), Y = Math.round(y); if (Math.round(w) >= 2) T.set(X + 1, Y, THORN, 4.6); if (Math.round(w) >= 3) T.set(X - 1, Y, THORN, 2.4); }   // the rims, then the cores
     for (const [x, y, w] of pts) T.set(Math.round(x), Math.round(y), THORN, Math.round(w) >= 2 ? 1.3 : 3.0);
     return T.img();
   } },

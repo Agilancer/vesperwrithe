@@ -52,28 +52,32 @@ export const ITEMS = [
     for (const [x, y, n] of [[22, 30, 9], [87, 70, 12], [55, 108, 7]]) for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) if (tagAt(im, x + i, y + j) === 1) P(im, x + i, y + j, idx(LM, j < n - 3 ? 1 + i * 0.6 : 0.6));
     return shade(im, -1);
   } },
-  // 2. flushwork chequer: oblong panels of warm ashlar and of flint knapped SQUARE (tight courses, hairline joints)
-  { k: 'by_flushwork_chequer', title: 'Flushwork chequer: oblong ashlar panels and squared knapped flint', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, LM, 0.8), W = field(7, S, 5, 4);
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) {
-      const x = c * 32 + (r % 2 ? 0 : 0), y = r * 16;
-      if ((r + c) % 2 === 0) {
-        const q = hash(c, r, 3), b = 1.9 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.3 : 0);
-        ashlarBlock(im, x + 1, y, 31, 15, LM, b, { f: (i, j) => (W(x + i, y + j) < -0.45 ? -0.8 : 0) + (j > 10 && i < 6 ? -0.4 : 0), chip: q > 0.6 ? 'ne' : q < 0.2 ? 'sw' : null });
-        if (q > 0.82) for (let j = 3; j < 12; j++) P(im, x + 14 + (j > 7 ? 1 : 0), y + j, idx(LM, 0.6));          // a hairline crack
-      } else {
-        for (let rr = 0; rr < 4; rr++) { let xx = x + 1 - (rr % 2 ? 2 : 0), k = 0;
-          while (xx < x + 32) { const q = hash(k, r * 4 + rr, c + 9), w = Math.min(4 + Math.floor(q * 3), x + 32 - xx); if (w < 2) break;
-            const R = q < 0.7 ? ST : DP, b = q < 0.7 ? 1.6 : 2.6;
-            for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { if (xx + i < x + 1) continue; let t = b + (j === 0 ? 1 : 0) + (i === w - 1 ? 0.7 : 0) - (j === 2 && i < 2 ? 0.7 : 0); P(im, xx + i, y + rr * 4 + j, idx(R, t)); tagSet(im, xx + i, y + rr * 4 + j, 1); }
-            if (hash(k, r * 4 + rr, c + 19) < 0.32 && w >= 4 && xx + w - 3 >= x + 1) { P(im, xx + w - 3, y + rr * 4, idx(ST, 5)); P(im, xx + w - 2, y + rr * 4, idx(ST, 6)); }   // the glint on a squared face
-            xx += w + 1; k++; } }
-      }
+  // 2. flushwork: a blind arcade of freestone lancets set FLUSH into a wall of flint knapped square (tight courses, hairline joints);
+  // one arcade band in the tile's 256 px of height
+  { k: 'by_flushwork_chequer', title: 'Flushwork: a blind arcade of freestone lancets set flush in squared knapped flint', kind: 'wall', paint() {
+    const S = 256, im = mkI(S, LM, 0.8);
+    // the squared flint, everywhere: courses 4 high, faces 3..6 wide, a glint on some
+    for (let rr = 0; rr < S / 4; rr++) { let xx = -(rr % 2 ? 2 : 0) - Math.floor(hash(rr, 1, 7) * 3), k = 0;
+      while (xx < S) { const q = hash(k, rr, 9), w = 3 + Math.floor(q * 4), R = q < 0.7 ? ST : DP, b = q < 0.7 ? 1.6 : 2.6;
+        for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { const t = b + (j === 0 ? 1 : 0) + (i === w - 1 ? 0.7 : 0) - (j === 2 && i < 2 ? 0.7 : 0); P(im, xx + i, rr * 4 + j, idx(R, t)); tagSet(im, xx + i, rr * 4 + j, 1); }
+        if (hash(k, rr, 19) < 0.25 && w >= 4) { P(im, xx + w - 3, rr * 4, idx(ST, 5)); P(im, xx + w - 2, rr * 4, idx(ST, 6)); }
+        xx += w + 1; k++; } }
+    // the arcade band, y 96..168: a moulded string above and a sill below, mullions every 32, each bay a lancet with a pointed head
+    const fs = (x, y, t) => { P(im, x, y, idx(LM, t)); tagSet(im, x, y, 2); };
+    for (let x = 0; x < S; x++) { [2.6, 2, 1.5, 0.7].forEach((t, j) => fs(x, 96 + j, t)); [2.4, 1.8, 1.4, 0.7].forEach((t, j) => fs(x, 164 + j, t)); }
+    for (let bx = 0; bx < S; bx += 32) { for (let y = 100; y < 164; y++) for (let i = 0; i < 4; i++) fs(bx + i, y, i === 0 ? 1.2 : i === 3 ? 2.2 : 1.7);
+      const L = bx + 4, R = bx + 32, spring = 124, w = R - L;
+      for (let y = 100; y < 164; y++) for (let x = L; x < R; x++) { const inL = x - L < 3, inR = R - 1 - x < 3;
+        if (y >= spring) { if (inL) fs(x, y, x - L === 0 ? 1.3 : 1.8); else if (inR) fs(x, y, R - 1 - x === 0 ? 2.3 : 1.7); continue; }
+        const dl = Math.hypot(x + 0.5 - R, y + 0.5 - spring), dr = Math.hypot(x + 0.5 - L, y + 0.5 - spring);         // the two arcs of the pointed head
+        const outside = (x + 0.5 < (L + R) / 2 ? dl : dr) > w; if (outside) { fs(x, y, 1.6 + (y < 102 ? -0.4 : 0)); continue; }   // the spandrel, freestone
+        const d = x + 0.5 < (L + R) / 2 ? dl : dr; if (d > w - 3) fs(x, y, d > w - 1 ? 1.2 : 2.3); }
+      // a cusp in each head: a trefoil cut through the freestone of the spandrel above the point
+      const cx = (L + R) >> 1; for (const [i, j] of [[0, 0], [-1, 1], [1, 1], [0, 1], [0, 2], [-2, 1], [2, 1]]) P(im, cx + i, 101 + j, idx(ST, j === 0 ? 1 : 2));
     }
     jointShade(im, -1);
-    // rain washes lime from the ashlar down over the flint panel beneath: pale runs 2 wide
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) if ((r + c) % 2 === 0 && hash(c, r, 41) < 0.55) { const x = c * 32 + 6 + Math.floor(hash(c, r, 42) * 20), n = 4 + Math.floor(hash(c, r, 43) * 6);
-      for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) P(im, x + i, r * 16 + 16 + j, idx(LM, j < n - 2 ? 1.6 + i * 0.5 : 1)); }
+    // rain washes lime off the string course down over the flint beneath it, pale runs 2 wide
+    for (let k = 0; k < 5; k++) { const x = 8 + k * 51 + Math.floor(hash(k, 2, 42) * 10), n = 5 + Math.floor(hash(k, 3, 43) * 8); for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) P(im, x + i, 168 + j, idx(LM, j < n - 2 ? 1.4 + i * 0.4 : 0.9)); }
     return settle(shade(im, -1));
   } },
   // 3. galleting: flints islanded in wide lime joints, the joints pressed full of small dark flint chips
