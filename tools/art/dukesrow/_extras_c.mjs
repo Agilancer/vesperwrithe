@@ -9,7 +9,7 @@
 //                                 capital carrying a dull gilt pine-cone finial
 //   ex_candle_sconce     ~34x40   a gilt girandole: a rococo backplate dropping to a finial, three scrolled arms with drip pans and sockets,
 //                                 a wax candle in each socket (flames)
-//   ex_lantern_crook     ~34x46   a gilt iron crook: a wall plate, an arm that curls over like a shepherd's crook, a scrolled brace under it;
+//   ex_lantern_crook     ~34x52   a gilt iron crook: a wall plate, an arm that curls over like a shepherd's crook, a scrolled brace under it;
 //                                 a small glazed lantern hung on two links from the crook's end (flames)
 import { D, Img, Shape, render, H, idx, lerp, cylTone, LS, CR, GILT, GLINT, BOLE, LIV, IR, GR, LF, BK, WD, HL, DP, BN, WX, GG, MO, ST, TRG, VG,
   hl, vl, rc, over, line, blk, lathe, mould, vermic, rustic, bossage, giltStroke, cscroll, curlEnd, spiral, shell, chips, mossAt, coachLamp, trail } from './_extras_kit.mjs';
@@ -103,10 +103,11 @@ const sconce = (img) => { const cx = 17, fl = [];
 // ---- a lantern on a gilt crook
 const crook = (img) => { const fl = [];
   // the wall plate, the arm out and over in a crook, the scrolled brace under it
-  rc(img, 1, 2, 3, 40, IR[2]); vl(img, 3, 2, 40, IR[3]); hl(img, 1, 2, 3, IR[4]); for (const y of [5, 38]) { img.px(2, y, IR[5]); img.px(2, y + 1, IR[1]); }
+  // (the plate runs 52 down the wall so that, mounted at 48, the flame burns 72 over the floor; the brace springs from its foot)
+  rc(img, 1, 2, 3, 50, IR[2]); vl(img, 3, 2, 50, IR[3]); hl(img, 1, 2, 3, IR[4]); for (const y of [5, 27, 48]) { img.px(2, y, IR[5]); img.px(2, y + 1, IR[1]); }
   giltStroke(img, curlEnd([[3, 8], [12, 8], [22, 7], [28, 5], [31, 8], [30, 12]], 2, 0.6, 0.45, 1), 2, GILT, 2);
-  giltStroke(img, curlEnd([[3, 40], [5, 32], [9, 22], [14, 13], [16, 10]], 2.2, 0.95, 0.3), 1, GILT, 1);
-  giltStroke(img, curlEnd([[4, 30], [8, 30], [10, 27]], 1.6, 0.9, 0.3), 1, GILT, 1);
+  giltStroke(img, curlEnd([[3, 50], [5, 40], [8, 28], [12, 17], [16, 10]], 2.2, 0.95, 0.3), 2, GILT, 1);
+  giltStroke(img, curlEnd([[4, 36], [7, 36], [9, 33]], 1.6, 0.9, 0.3), 1, GILT, 1);
   // two links and a ring from the crook's end; the lantern: a pyramidal hood, a glazed lit body, a cup
   const lx = 29; for (const [y, o] of [[13, 0], [15, 1]]) { img.px(lx + o, y, IR[4]); img.px(lx + o, y + 1, IR[2]); }
   const top = 17; for (let j = 0; j < 4; j++) for (let i = -1 - j; i <= 1 + j; i++) img.px(lx + i, top + j, j === 0 ? GILT[2] : IR[i > 0 ? 3 : 2]); hl(img, lx - 5, top + 4, 11, GILT[2]); img.px(lx + 5, top + 4, GILT[3]);
@@ -121,5 +122,5 @@ export const ITEMS = [
   D('ex_lamp_column', 'cast-iron lamp column with a lantern', 'floor', 26, 128, lampCol),
   D('ex_banded_column', 'gilt-banded garden column with a pine finial', 'floor', 30, 128, banded),
   D('ex_candle_sconce', 'gilt girandole sconce', 'wall', 34, 38, sconce),
-  D('ex_lantern_crook', 'lantern on a gilt crook bracket', 'wall', 36, 44, crook),
+  D('ex_lantern_crook', 'lantern on a gilt crook bracket', 'wall', 36, 54, crook),
 ];

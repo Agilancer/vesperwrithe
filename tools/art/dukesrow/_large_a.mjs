@@ -71,8 +71,8 @@ const hound = () => mk(80, 96, (img) => { const F = 95, cx = 38;
 function key(img, x, y) { for (const [i, j] of [[1, 0], [2, 0], [0, 1], [3, 1], [0, 2], [3, 2], [1, 3], [2, 3]]) img.px(x + i, y + j, GILT[j < 2 ? 3 : 1]);
   hl(img, x + 4, y + 1, 7, GILT[2]); hl(img, x + 4, y + 2, 7, GILT[1]); rc(img, x + 8, y + 3, 1, 2, GILT[1]); rc(img, x + 10, y + 3, 1, 2, GILT[2]); }
 const sedan = () => mk(132, 70, (img) => { const F = 69, x0 = 49, x1 = 83, w = x1 - x0, cx = (x0 + x1) / 2;
-  // turned bun feet
-  for (const fx of [x0 + 4, x1 - 4]) lathe(img, fx, [[F - 3, 2.5], [F - 2, 3.2], [F - 1, 3], [F, 2]], GILT, 1);
+  // turned bun feet, painted with the cabin (no gilt down on the walking line)
+  for (const fx of [x0 + 4, x1 - 4]) lathe(img, fx, [[F - 3, 2.5], [F - 2, 3.2], [F - 1, 3], [F, 2]], LIV, 3);
   // the base: a lit rail, a gilt bead, a face, the underside
   mould(img, x0 - 1, F - 8, w + 2, 'TBFd', LIV, 4);
   // the lower panel: livery grey, a gilt-framed field, the key in a cartouche of two C-scrolls; a crack in the paint
@@ -154,33 +154,39 @@ const exedra = () => mk(180, 78, (img) => { const F = 77, xL = 6, xR = 174;
     lathe(img, x + 8, [[F - 55, 3], [F - 54, 4], [F - 53, 4]], LS, 4);
     lathe(img, x + 8, [[F - 64, 2], [F - 63, 3.4], [F - 61, 4.2], [F - 59, 4.2], [F - 57, 3.2], [F - 56, 1.6]], GILT, 1, { smooth: true }); }
   img.px(xR - 6, F - 62, GLINT);
-  // the back: a moulded rail over the seat, an upper rail with a gilt fillet; between them the gilt wrought-iron panel: a running Vitruvian
-  // scroll (waves curling to the east) riveted to an iron bar top and bottom, three iron stays
-  const bx0 = xL + 16, bx1 = xR - 16, bw = bx1 - bx0, top = F - 47;
-  mould(img, bx0, top, bw, 'TFGFd', LS, 4); mould(img, bx0, F - 26, bw, 'TFd', LS, 4);
-  // the panel: the livery's grey ground in a sunk frame, a gilt running scroll in relief along it (each wave rising from the line and rolling
-  // back into a curl), a convex gilt medallion in the middle between two C-scrolls
-  const y0 = top + 5, y1 = F - 26;
+  // the back: a moulded rail over the seat, an upper rail with a gilt fillet; between them a panel of the livery's grey with a gilt rinceau
+  // in relief: one stem waving out from the middle each way, a curl rolled up from every crest and down from every trough, a leaf at each fork
+  const bx0 = xL + 16, bx1 = xR - 16, bw = bx1 - bx0, top = F - 47, S = F - 21;
+  mould(img, bx0, top, bw, 'TFGFd', LS, 4); mould(img, bx0, S - 3, bw, 'TFd', LS, 4);
+  const y0 = top + 5, y1 = S - 3;
   for (let j = y0; j < y1; j++) for (let i = bx0; i < bx1; i++) img.px(i, j, idx(LIV, j === y0 ? 1 : j === y0 + 1 ? 2 : j === y1 - 1 ? 4 : 3));
   for (let j = y0; j < y1; j++) { img.px(bx0, j, LIV[2]); img.px(bx1 - 1, j, LIV[4]); }
-  const mx = Math.round((bx0 + bx1) / 2), mid = (y0 + y1) / 2, P = 13, base = y1 - 3;
-  const runs = [[bx0 + 3, mx - 12], [mx + 12, bx1 - 3]];
-  for (const [ra, rb] of runs) { giltStroke(img, [[ra, base], [rb, base]], 1, GILT, 1);
-    for (let xa = ra; xa + P <= rb + 1; xa += P) giltStroke(img, curlEnd([[xa, base], [xa + 4, base - 1], [xa + 8, base - 4], [xa + 10, mid - 1], [xa + 9, y0 + 4], [xa + 6, y0 + 3]], 2.6, 0.95, 0.25), 1); }
-  for (const [x, y] of [[bx0 + 9, base - 1], [bx0 + 10, base - 1], [bx1 - 21, base - 1]]) over(img, x, y, GR[3]);          // moss in the scroll's hollow
+  const mx = Math.round((bx0 + bx1) / 2), mid = Math.round((y0 + y1) / 2), P = 24, A = 2.4;
+  for (const sg of [1, -1]) { const xa = mx + sg * 12, len = Math.round(bw / 2) - 16, X = (u) => xa + sg * u, Y = (u) => mid - A * Math.sin((2 * Math.PI * u) / P);
+    const stem = []; for (let u = 0; u <= len; u++) stem.push([X(u), Y(u)]); giltStroke(img, stem, 1, GILT, 2);
+    for (let u0 = P / 4, n = 0; u0 < len - 4; u0 += P / 2, n++) { const up = n % 2 === 0, d = up ? -1 : 1, xc = X(u0 + 4.5), yc = mid + d * 4.4;
+      // the branch leaves the stem just before the crest and rolls back over itself into a curl
+      const br = [[X(u0 - 1), Y(u0 - 1)], [X(u0 + 1), Y(u0) + d * 1.2], ...spiral(xc, yc, 3.4, Math.atan2(Y(u0) + d * 1.2 - yc, X(u0 + 1) - xc), 0.8, sg * (up ? 1 : -1), 0.4, 16)];
+      giltStroke(img, br, 1, GILT, 2);
+      over(img, X(u0 - 3), Y(u0 - 3) - d, GILT[up ? 2 : 1]); over(img, X(u0 - 4), Y(u0 - 4) - d, GILT[1]); }
+    // the stem ends in a last tight curl at the pedestal
+    giltStroke(img, curlEnd([[X(len - 4), Y(len - 4)], [X(len - 2), Y(len - 2)], [X(len), Y(len)]], 2, 0.9, 0.3), 1, GILT, 1); }
+  for (const [x, y] of [[bx0 + 7, y1 - 1], [bx0 + 8, y1 - 1], [bx1 - 23, y1 - 1]]) over(img, x, y, GR[3]);          // moss on the lower rail
   giltStroke(img, cscroll([mx - 8, y0 + 1], [mx - 8, y1 - 2], -3.5, 2), 1); giltStroke(img, cscroll([mx + 8, y1 - 2], [mx + 8, y0 + 1], -3.5, 2), 1);
-  for (let j = y0 + 2; j < y1 - 2; j++) for (let i = -5; i <= 5; i++) { const u = (i + 0.5) / 5.6, v = (j + 0.5 - mid) / ((y1 - y0) / 2 - 1.6); if (u * u + v * v > 1) continue; const nz = Math.sqrt(Math.max(0, 1 - u * u - v * v)), l = u * 0.48 - v * 0.62 + nz * 0.62; img.px(mx + i, j, GILT[l > 0.95 ? 3 : l > 0.6 ? 2 : l > 0.2 ? 1 : 0]); }
+  const md = (y0 + y1) / 2;
+  for (let j = y0 + 2; j < y1 - 2; j++) for (let i = -5; i <= 5; i++) { const u = (i + 0.5) / 5.6, v = (j + 0.5 - md) / ((y1 - y0) / 2 - 1.6); if (u * u + v * v > 1) continue; const nz = Math.sqrt(Math.max(0, 1 - u * u - v * v)), l = u * 0.48 - v * 0.62 + nz * 0.62; img.px(mx + i, j, GILT[l > 0.95 ? 3 : l > 0.6 ? 2 : l > 0.2 ? 1 : 0]); }
   // the cresting over the middle: a die carrying a gilt scallop shell
   mould(img, mx - 12, top - 3, 24, 'TF', LS, 4); for (let j = top - 8; j < top - 3; j++) for (let i = -8; i < 8; i++) img.px(mx + i, j, idx(LS, 4 + (i === 7 ? 1 : i === -8 ? -1 : 0) + (j === top - 8 ? 2 : 0)));
   shell(img, mx, top - 8, 15, 10, GILT, 1);
-  // the seat: a slab with a rounded nosing on three scroll consoles; the dark under it
-  for (let j = F - 20; j < F; j++) for (let i = bx0; i < bx1; i++) img.px(i, j, j > F - 3 ? LS[2] : LS[1]);
-  mould(img, bx0 - 1, F - 24, bw + 2, 'TtFd', LS, 4);
-  for (const cxs of [bx0 + 8, mx, bx1 - 8]) { for (let j = F - 20; j < F; j++) { const v = (j - (F - 20)) / 20, hw = v < 0.3 ? 5 : v > 0.85 ? 5 : 4; for (let i = -hw; i < hw; i++) img.px(cxs + i, j, idx(LS, 4 + (i === hw - 1 ? 1 : i === -hw ? -1 : 0) + (j === F - 1 ? -1 : 0))); }
+  // the seat (its top 21 up, a sitting height): a slab with a rounded nosing on three scroll consoles; the dark under it
+  for (let j = S + 4; j < F; j++) for (let i = bx0; i < bx1; i++) img.px(i, j, j > F - 3 ? LS[2] : LS[1]);
+  mould(img, bx0 - 1, S, bw + 2, 'TtFd', LS, 4);
+  const cH = F - S - 4;
+  for (const cxs of [bx0 + 8, mx, bx1 - 8]) { for (let j = S + 4; j < F; j++) { const v = (j - (S + 4)) / cH, hw = v < 0.3 ? 5 : v > 0.85 ? 5 : 4; for (let i = -hw; i < hw; i++) img.px(cxs + i, j, idx(LS, 4 + (i === hw - 1 ? 1 : i === -hw ? -1 : 0) + (j === F - 1 ? -1 : 0))); }
     const vol = (yc, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (d > r + 0.3) continue; img.px(cxs + i, yc + j, idx(LS, d > r - 0.7 ? ((i > 0 || j < 0) ? 6 : 3) : d < 1.2 ? 5 : 2)); } };
-    vol(F - 16, 3); for (let j = F - 12; j < F - 3; j++) { img.px(cxs - 1, j, LS[2]); img.px(cxs, j, LS[5]); } }
+    vol(S + 8, 3); for (let j = S + 12; j < F - 3; j++) { img.px(cxs - 1, j, LS[2]); img.px(cxs, j, LS[5]); } }
   // a worn seat front where generations sat, and moss at the foot of the west pedestal
-  chips(img, [[bx0 + 30, F - 22, 3], [bx1 - 44, F - 22]], LS, 4); mossAt(img, xL + 1, F - 6, 7); mossAt(img, xR - 5, F - 6, 3);
+  chips(img, [[bx0 + 30, S + 2, 3], [bx1 - 44, S + 2]], LS, 4); mossAt(img, xL + 1, F - 6, 7); mossAt(img, xR - 5, F - 6, 3);
 });
 
 export const ITEMS = [

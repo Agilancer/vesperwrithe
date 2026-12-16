@@ -12,12 +12,12 @@
 //             mrp_buttress_offset   a corbelled buttress offset: a slate-hung cap over courses stepping in to a blunt corbel
 //             mrp_reading_balcony   an oak reading balcony: boarded floor, a brass rail on the fascia, wrought scroll brackets
 //             mrp_hover_stone_a     a thick dressed ward-stone held over a violet ward-ring seen edge-on, runes riding the ring
-//             mrp_hover_stone_b     a thin slab over a stepped keel, girt by a violet ring that passes round the stone, runes alight
+//             mrp_hover_stone_b     a thin slab over a deep square keel, girt by a violet ring that passes round the keel, a rune alight
 //  C (chains) mrp_chain_bell_gallery an oak walk on an iron frame, small ward-bells hung along its bar
 //             mrp_chain_orb_gantry  an iron lattice gantry, a ward-orb lamp hung at its middle
 //             mrp_chain_gate_bar    a great iron-banded oak drop-bar, the Duke's ochre chain wound round it, his padlock at the middle
-//             mrp_chain_lectern     a hung reading platform: a round oak floor on a turned bowl ending in a rounded boss
-//             mrp_chain_cradle      a glyph-cutter's cradle: planks on end-on bearers, a toe-board, a chisel bucket on a hook
+//             mrp_chain_lectern     a hung reading platform: a round oak floor on a shallow turned bowl, a flattened boss under it
+//             mrp_chain_cradle      a glyph-cutter's cradle: planks on a long bearer, iron stirrups, a chisel bucket on a hook
 import { mk, fillR, rc, gl, idx, P, h3, legRole, top, bolt, nail, eyes, rune, spell, brace, block, corbel, console_,
   PL, ST, DP, IR, AU, BZ, GV, GB, IC, OC, MB, WD, BK, MO, OL } from './_plats_kit.mjs';
 

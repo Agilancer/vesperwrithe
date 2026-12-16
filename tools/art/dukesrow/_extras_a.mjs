@@ -2,7 +2,7 @@
 // decals (_extras_a, 10; stains and damp take no outline: they are on the wall, not objects):
 //   ex_moss_gilt         wall   38x12  a length of gilt bead-and-fillet with moss cushions in its hollows, the gilt worn to the red bole there
 //   ex_peel_stucco       wall   40x30  honey stucco fallen away: narrow warm garden brick in lime, the broken stucco's lit lower lip, a curled flake
-//   ex_balcony_stain     wall   48x40  the drip line under a balcony: a darkened band, green at its head, streaks run down to ragged tails
+//   ex_balcony_stain     wall   48x22  the drip line under a balcony: a darkened wash, its head darkest, three broad runs that end square
 //   ex_faded_quoin       wall   24x82  painted quoins on stucco (long and short in turn, ruled joints), faded and flaking to the stucco
 //   ex_gilt_wear         wall   44x6   a gilt fillet worn in runs: gilt, the red bole under it, the stucco where both are gone
 //   ex_soot_lamp         wall   22x36  the soot plume a coach lamp's chimney leaves on stucco: narrow and black at its foot, widening and fading up
@@ -37,8 +37,10 @@ const peel = (img) => { const inside = new Uint8Array(40 * 30);
 // ---- the stain under a balcony: the drip line (a band darkened, greened at its head) and runs of even width that end square, a step under
 // the stucco (never tapering to points: under a ledge a point reads as a spike)
 const balcony = (img) => { const R = LS;
-  for (let x = 0; x < 48; x++) { const d = 5 + Math.round(2 * Math.sin(x * 0.33) + H(x >> 2, 1, 4) * 2); for (let y = 0; y < d; y++) img.px(x, y, y === 0 ? GR[2] : y === 1 && (x >> 1) % 3 ? GR[1] : y < 3 ? R[2] : R[3]); }
-  for (const [x, l, w] of [[1, 12, 4], [9, 22, 3], [20, 28, 4], [28, 12, 3], [34, 19, 3], [43, 15, 4]]) for (let j = 0; j < l; j++) for (let i = 0; i < w; i++) { if (j > l - 3 && i === w - 1) continue; img.px(x + i, 5 + j, R[3]); } };
+  // the wash: the drip line darkest along its head, its lower edge in broad steps; three wide runs below where the drips gather, ending square
+  for (let x = 0; x < 48; x++) { const d = 6 + Math.round(1.5 * Math.sin(x * 0.21 + 1) + (H(x >> 3, 1, 4) > 0.5 ? 1 : 0)); for (let y = 0; y < d; y++) img.px(x, y, y < 2 ? R[2] : R[3]); }
+  for (const [x, l, w] of [[4, 9, 7], [19, 15, 8], [36, 11, 6]]) for (let j = 0; j < l; j++) for (let i = 0; i < w; i++) { if (j >= l - 3 && (i === 0 || i === w - 1)) continue; img.px(x + i, 6 + j, R[3]); }
+};
 
 // ---- painted quoins, faded: alternate long (24) and short (16) blocks in a paler wash with ruled joints, the wash flaked off in patches
 const quoin = (img) => { const R = CR;
@@ -87,7 +89,7 @@ const scatter = (img) => { clippings(img, 0, 42, 6, 4, YEW, 23, 26); clippings(i
 export const ITEMS = [
   D('ex_moss_gilt', 'moss in a gilt bead moulding', 'wall', 38, 12, mossGilt),
   D('ex_peel_stucco', 'peeling honey stucco over garden brick', 'wall', 40, 30, peel, { ol: false }),
-  D('ex_balcony_stain', 'water stain under a balcony', 'wall', 48, 40, balcony, { ol: false }),
+  D('ex_balcony_stain', 'water stain under a balcony', 'wall', 48, 24, balcony, { ol: false }),
   D('ex_faded_quoin', 'faded painted quoins on stucco', 'wall', 26, 84, quoin, { ol: false }),
   D('ex_gilt_wear', 'gilt fillet worn to the bole', 'wall', 44, 3, giltWear, { ol: false }),
   D('ex_soot_lamp', 'soot plume over a coach lamp', 'wall', 22, 36, soot, { ol: false }),

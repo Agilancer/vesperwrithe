@@ -40,31 +40,41 @@ const tabouret = () => mk(26, 18, (img) => {
   for (const x of [8, 18]) for (let y = 11; y <= yb; y++) img.px(x, y, GILT[y > yb - 2 ? 0 : 1]);
   cabriole(img, 4, 10, yb - 10, -1, GILT, 2, { w: 3 }); cabriole(img, 21.5, 10, yb - 10, 1, GILT, 2, { w: 3 }); for (const x of [3, 4, 21, 22]) img.px(x, yb, GILT[0]);
   // the cushion: tufted plum velvet, a gilt bullion fringe all round its edge
-  velvet(img, 2, 2, 22, 7, { b: 2, sp: 5, seed: 4, wear: 0.3 }); for (let x = 3; x < 23; x++) img.px(x, 1, CP[4]);
+  velvet(img, 2, 2, 22, 7, { b: 2, buttons: false, seed: 4, wear: 0.3 }); img.px(12, 4, CP[1]); img.px(13, 4, CP[0]); img.px(13, 3, CP[4]); img.px(12, 5, CP[1]); for (let x = 3; x < 23; x++) img.px(x, 1, CP[4]);
   fringe(img, 2, 9, 22, 3, { b: 2 });
 });
 
 // ---------------------------------------------------------------- 26 a hall porter's hooded chair
 const porterChair = () => mk(36, 66, (img) => {
-  const yb = 65, cx = 18, x0 = 4, x1 = 31, ay = 16, r = (x1 - x0) / 2;
-  // the hood: plum leather over an arch, its dark hollow, the buttoned back inside it
-  const inHood = (x, y) => { if (x < x0 || x > x1 || y > 44) return false; if (y >= ay) return true; const dx = x + 0.5 - cx, dy = y + 0.5 - ay; return dx * dx + dy * dy <= (r + 0.5) * (r + 0.5); };
-  const inHollow = (x, y) => { if (x < x0 + 4 || x > x1 - 4 || y > 44) return false; if (y >= ay + 2) return true; const dx = x + 0.5 - cx, dy = y + 0.5 - (ay + 2); return dx * dx + dy * dy <= (r - 3.5) * (r - 3.5); };
-  for (let y = 0; y <= 44; y++) for (let x = 0; x < 36; x++) { if (!inHood(x, y)) continue;
-    if (inHollow(x, y)) { const depth = y < ay + 8 ? 0 : 1; img.px(x, y, (x - cx + y) % 6 === 0 && y > ay + 4 && (x + y) % 4 === 0 ? CP[1] : depth ? CP[0] : DP[1]); continue; }
-    const dx = x + 0.5 - cx, dy = y + 0.5 - ay, a = y < ay ? Math.atan2(dy, dx) : (x > cx ? 0 : Math.PI), s = Math.cos(a) * 0.6 - Math.sin(a) * 0.8, edge = !inHood(x - 1, y) || !inHood(x + 1, y) || !inHood(x, y - 1);
-    img.px(x, y, idx(CP, 2 + (s > 0.5 ? 1 : s < -0.3 ? -1 : 0) + (edge && s > 0 ? 1 : 0))); }
-  // gilt nails close along the hood's front edge (every 3 px), a split in the leather showing the horsehair
-  for (let k = 0; k <= 26; k++) { const t = k / 26, a = Math.PI + t * Math.PI, X = Math.round(cx + Math.cos(a) * (r - 1.8) - 0.5), Y = Math.round(ay + Math.sin(a) * (r - 1.8)); if (k % 2 === 0) img.px(X, Y, GILT[Math.cos(a) > 0 ? 3 : 2]); }
-  for (const x of [x0 + 2, x1 - 2]) for (let y = ay + 2; y < 44; y += 3) img.px(x, y, GILT[x > cx ? 3 : 2]);
-  for (let j = 0; j < 6; j++) { img.px(x0 + 1, 26 + j, RB[2 + (j & 1)]); img.px(x0 + 2, 27 + j, RB[1]); }
-  // the squab inside, the seat rail; the oak base with a coal drawer and its two brass pulls, bun feet
-  velvet(img, x0 + 4, 38, x1 - x0 - 7, 5, { b: 1, buttons: false, seed: 6 });
-  block(img, x0 - 1, 44, x1 - x0 + 3, 3, WD, 3, { chips: false });
-  block(img, x0, 47, x1 - x0 + 1, 15, WD, 2, { chips: false, damp: 2 });
-  for (let y = 49; y < 59; y++) { img.px(x0 + 3, y, WD[1]); img.px(x1 - 3, y, WD[3]); } for (let x = x0 + 3; x <= x1 - 3; x++) { img.px(x, 49, WD[1]); img.px(x, 59, WD[3]); }
-  for (const px of [x0 + 8, x1 - 8]) { img.px(px - 1, 53, BZ[4]); img.px(px, 53, BZ[5]); img.px(px + 1, 53, BZ[4]); img.px(px - 1, 54, BZ[3]); img.px(px + 1, 54, BZ[3]); img.px(px, 55, BZ[3]); }
-  for (const x of [x0 + 1, x1 - 4]) for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(x + i, 62 + j, idx(WD, 2 + (i === 3 ? 1 : i === 0 ? -1 : 0) + (j === 0 ? 1 : 0) - (j === 2 ? 1 : 0)));
+  const yb = 65, cx = 18, ay = 15, r = 13.5;
+  // the hood: plum leather over a dome whose sides flare out into the wings at the arms; a gilt crest on its apex
+  const wHalf = (y) => (y < ay ? Math.sqrt(Math.max(0, r * r - (ay - y - 0.5) * (ay - y - 0.5))) : r + (y > 30 ? Math.min(2.5, (y - 30) * 0.35) : 0));
+  const inHood = (x, y) => y >= 1 && y <= 45 && Math.abs(x + 0.5 - cx) <= wHalf(y);
+  const hHalf = (y) => (y < ay + 3 ? Math.sqrt(Math.max(0, (r - 4) * (r - 4) - (ay + 3 - y - 0.5) * (ay + 3 - y - 0.5))) : r - 4);
+  const inHollow = (x, y) => y >= 7 && y <= 43 && Math.abs(x + 0.5 - cx) <= hHalf(y);
+  for (let y = 0; y <= 45; y++) for (let x = 0; x < 36; x++) { if (!inHood(x, y) || inHollow(x, y)) continue;
+    const u = (x + 0.5 - cx) / Math.max(1, wHalf(y)), s = y < ay ? u * 0.55 + ((ay - y) / r) * 0.8 : u * 0.9, edge = !inHood(x + 1, y) || !inHood(x, y - 1);
+    img.px(x, y, idx(CP, 2 + (s > 0.45 ? 1 : s < -0.5 ? -1 : 0) + (edge && s > 0.2 ? 1 : 0))); }
+  // the hollow: buttoned leather lining, in the hood's shadow at the top, lit lower down where the moon reaches in
+  for (let y = 7; y <= 43; y++) for (let x = 0; x < 36; x++) { if (!inHollow(x, y)) continue; const v = (y - 7) / 36, rim = !inHollow(x, y - 2) || !inHollow(x - 2, y);
+    let t = v < 0.22 ? 0 : v < 0.5 ? 1 : 2; if (rim) t = 0; if (x > cx + 6 && v > 0.3) t += 1; img.px(x, y, rim && v < 0.4 ? DP[1] : idx(CP, t)); }
+  for (let r2 = 0, by = 19; by < 38; r2++, by += 5) for (let bx = cx - 7 + ((r2 & 1) ? 3 : 0); bx <= cx + 6; bx += 6) { if (!inHollow(bx - 2, by) || !inHollow(bx + 2, by)) continue; const t = by < 24 ? 1 : 2; img.px(bx, by, idx(CP, t - 2)); img.px(bx + 1, by - 1, idx(CP, t + 1)); img.px(bx - 1, by + 1, idx(CP, t - 1)); }
+  // gilt nails along the hood's front edge (dull, every other step) and a carved gilt crest at the apex
+  for (let k = 0; k <= 22; k += 2) { const a = Math.PI + (k / 22) * Math.PI, X = Math.round(cx + Math.cos(a) * (r - 2) - 0.5), Y = Math.round(ay + Math.sin(a) * (r - 2)); img.px(X, Y, GILT[Math.cos(a) > 0.2 ? 2 : 1]); }
+  for (const x of [Math.round(cx - r + 1), Math.round(cx + r - 2)]) for (let y = ay + 2; y < 30; y += 4) img.px(x, y, GILT[x > cx ? 2 : 1]);
+  giltBall(img, cx, 1.4, 1.6); img.px(cx - 1, 3, GILT[1]); img.px(cx, 3, GILT[2]);
+  // the padded arms: a rolled leather arm on each side at elbow height, curling over at the front
+  for (const d of [-1, 1]) { const x0 = d < 0 ? Math.round(cx - r - 2) : Math.round(cx + r - 6); for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) { const X = x0 + i; if (j === 0 && (i === 0 || i === 7)) continue; img.px(X, 32 + j, idx(CP, 2 + (j === 0 ? 2 : j === 1 ? 1 : j === 4 ? -1 : 0) + (d > 0 && i > 5 ? 1 : 0) - (d < 0 && i < 2 ? 1 : 0))); }
+    const sx = d < 0 ? x0 + 6 : x0 + 1; img.px(sx, 34, CP[0]); img.px(sx + d, 34, CP[1]); img.px(sx, 35, CP[1]); }
+  // the seat squab, its front edge lit; a split in the leather on the west wing showing the horsehair
+  for (let x = cx - 9; x < cx + 9; x++) for (let j = 0; j < 4; j++) img.px(x, 40 + j, idx(CP, 2 + (j === 0 ? 2 : j === 1 ? 1 : j === 3 ? -1 : 0) + (x > cx + 5 ? 1 : 0)));
+  for (let j = 0; j < 5; j++) { img.px(5, 22 + j, RB[2 + (j & 1)]); img.px(6, 23 + j, RB[1]); }
+  // the oak base: a moulded rail, a coal drawer with two brass pulls, bun feet
+  block(img, 3, 45, 30, 3, WD, 3, { chips: false });
+  block(img, 4, 48, 28, 14, WD, 2, { chips: false, damp: 2 });
+  for (let y = 50; y < 59; y++) { img.px(7, y, WD[1]); img.px(28, y, WD[3]); } for (let x = 7; x <= 28; x++) { img.px(x, 50, WD[1]); img.px(x, 59, WD[3]); }
+  for (const px of [12, 23]) { img.px(px - 1, 54, BZ[4]); img.px(px, 54, BZ[5]); img.px(px + 1, 54, BZ[4]); img.px(px - 1, 55, BZ[3]); img.px(px + 1, 55, BZ[3]); img.px(px, 56, BZ[3]); }
+  for (const x of [5, 27]) for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) img.px(x + i, 62 + j, idx(WD, 2 + (i === 3 ? 1 : i === 0 ? -1 : 0) + (j === 0 ? 1 : 0) - (j === 2 ? 1 : 0)));
 });
 
 // ---------------------------------------------------------------- 27 a plum-lacquer longcase clock, stopped
@@ -76,9 +86,11 @@ const longcase = () => mk(24, 84, (img) => {
   LQ(4, 36, 16, 32, 2);
   for (let y = 38; y < 66; y++) { img.px(6, y, CP[1]); img.px(17, y, CP[3]); } for (let x = 6; x <= 17; x++) { img.px(x, 38, CP[1]); img.px(x, 66, CP[3]); }
   for (let y = 39; y < 66; y++) for (let x = 7; x < 17; x++) img.px(x, y, idx(CP, 2 + (x > 14 ? 1 : 0)));
-  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (i * i + j * j <= 5) img.px(cx + i, 58 + j, i * i + j * j > 2 ? GILT[i - j > 0 ? 3 : 1] : DP[1]); img.px(cx, 58, GILT[2]);
-  // gilt chinoiserie on the door: a little clipped tree in a tub, a bridge and a bird going off
-  for (const [x, y, t] of [[11, 44, 2], [12, 43, 3], [12, 44, 2], [11, 45, 1], [12, 45, 2], [13, 45, 2], [12, 46, 1], [12, 47, 1], [11, 48, 1], [12, 48, 2], [13, 48, 1], [8, 51, 1], [9, 50, 2], [10, 50, 2], [11, 51, 1], [15, 41, 2], [16, 40, 1]]) img.px(x, y, GILT[t]);
+  // the pendulum glass: a tall oval lenticle low in the door, the brass bob seen through it on its rod; a gilt fillet round the door
+  for (let j = -4; j <= 4; j++) for (let i = -2; i <= 2; i++) { const e = (i * i) / 6.2 + (j * j) / 20.5; if (e > 1) continue; img.px(cx + i, 57 + j, e > 0.55 ? GILT[i - j * 0.4 > 0 ? 2 : 1] : DP[1]); }
+  for (let y = 53; y < 58; y++) img.px(cx, y, GD[1]); for (const [i, j, t] of [[-1, 1, 2], [0, 1, 3], [-1, 2, 1], [0, 2, 2]]) img.px(cx + i, 57 + j, GILT[t]);
+  for (let y = 41; y <= 63; y++) { img.px(8, y, GILT[1]); img.px(15, y, GILT[2]); } for (let x = 8; x <= 15; x++) { img.px(x, 41, GILT[2]); img.px(x, 63, GILT[1]); }
+  for (const [x, y] of [[9, 42], [14, 42], [9, 62], [14, 62]]) img.px(x, y, GILT[1]);
   moulding(img, 2, 32, 20, [2, 1, 0, -1], CP, 2);
   // the hood: its glazed door over a break-arch dial, gilt spandrels, colonnettes, a swan-neck pediment and three ball finials
   LQ(2, 10, 20, 22, 2);
@@ -144,12 +156,14 @@ const poleScreen = () => mk(24, 62, (img) => {
   // the shield: a gilt frame with a shaped head round grey silk, a key worked in gold thread on it; the silk faded and torn at one corner
   const sx0 = 3, sx1 = 21, sy0 = 12, sy1 = 40, inS = (x, y) => { if (x < sx0 || x > sx1 || y < sy0 || y > sy1) return false; const u = (x + 0.5 - (sx0 + sx1 + 1) / 2) / ((sx1 - sx0 + 1) / 2); if (y < sy0 + 4) return Math.abs(u) <= 0.55 + (y - sy0) * 0.12; if (y > sy1 - 7) return Math.abs(u) <= 1 - Math.pow((y - (sy1 - 7)) / 7.5, 1.6); return true; };
   for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) { if (!inS(x, y)) continue; const edge = !inS(x - 1, y) || !inS(x + 1, y) || !inS(x, y - 1) || !inS(x, y + 1); if (edge) { img.px(x, y, GILT[(!inS(x + 1, y) || !inS(x, y - 1)) ? 3 : 1]); continue; }
-    img.px(x, y, idx(ST, 4 + (x > 16 ? 1 : 0) - (y > 34 ? 1 : 0) + ((x * 3 + y) % 7 === 0 ? -1 : 0))); }
-  // the key: its bow a ring with a quatrefoil, the stem, the bit with two wards
-  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const d = Math.hypot(i, j); if (d > 2.4 || d < 1.2) continue; img.px(cx + 1 + i, 20 + j, GILT[i - j > 0 ? 3 : 2]); }
-  for (let y = 23; y < 33; y++) { img.px(cx + 1, y, GILT[2]); } for (const [x, y] of [[cx + 2, 30], [cx + 3, 30], [cx + 2, 32], [cx + 3, 32], [cx + 3, 31]]) img.px(x, y, GILT[2]);
-  for (const [x, y] of [[sx0 + 3, 16], [sx1 - 3, 16], [sx0 + 3, 33], [sx1 - 3, 33]]) img.px(x, y, GILT[1]);
-  for (const [x, y] of [[sx1 - 3, 36], [sx1 - 4, 37], [sx1 - 3, 37], [sx1 - 5, 38]]) img.px(x, y, DP[1]); img.px(sx1 - 2, 38, ST[5]);
+    const f = Math.sin((x - sx0) * 0.75); img.px(x, y, idx(ST, 4 + (x > 16 ? 1 : 0) - (y > 35 ? 1 : 0) + (f > 0.8 && y > 15 && y < 36 ? 1 : 0))); }
+  // worked on it in gold thread: a laurel wreath, its two branches tied at the foot with a plum bow
+  const wx = cx + 1, wy = 25.5, wr = 5.6;
+  for (let y = Math.floor(wy - wr * 1.15 - 2); y <= wy + wr * 1.15 + 2; y++) for (let x = wx - 8; x <= wx + 8; x++) { const u = (x + 0.5 - wx + 0.5) / wr, v = (y + 0.5 - wy) / (wr * 1.15), d = Math.hypot(u, v); if (d < 0.8 || d > 1.18) continue;
+    const a = Math.atan2(v, u); if (a < -1.25 && a > -1.9) continue; const along = Math.floor((a + 4) * wr / 1.6), lt = u * 0.6 - v * 0.8 > 0.1; img.px(x, y, GILT[cl((along & 1 ? 1 : 2) + (lt ? 1 : 0) - (d > 1.08 ? 1 : 0), 0, 3)]); }
+  for (const [i, j, t] of [[-2, 0, 3], [-1, 0, 2], [0, 0, 1], [1, 0, 2], [2, 0, 3], [-1, 1, 2], [1, 1, 3], [-2, 2, 2], [2, 2, 3]]) img.px(wx - 0.5 + i | 0, Math.round(wy + wr * 1.15) + j, CP[t + 1]);
+  // the silk faded to a rent at its lit lower corner
+  for (const [x, y] of [[sx1 - 4, 33], [sx1 - 4, 34], [sx1 - 5, 35], [sx1 - 5, 36]]) img.px(x, y, DP[1]); img.px(sx1 - 3, 34, ST[6]); img.px(sx1 - 3, 35, ST[6]);
 });
 
 // ---------------------------------------------------------------- 31 a plum velvet daybed with scrolled ends
@@ -164,9 +178,9 @@ const daybed = () => mk(68, 32, (img) => {
   giltStroke(img, [[x0 + 3, 22], [x0 + 3, 12], [x0 + 1, 5], [x0 - 3, 3]], 2); volute(img, x0 - 3, 6, 3, -Math.PI / 2, 0.85, -1, GILT, 2, 2);
   for (let y = 10; y < 23; y++) { const t = (y - 10) / 12, out = Math.round(t < 0.25 ? (0.25 - t) * 10 : 0); for (let x = x1 - 2; x < x1 + 4 - out + 0; x++) img.px(x, y, idx(CP, 2 + (y < 12 ? 1 : 0) + (x >= x1 + 3 - out ? 1 : 0))); }
   giltStroke(img, [[x1 - 3, 22], [x1 - 3, 14], [x1, 10], [x1 + 3, 11]], 2); volute(img, x1 + 3, 13, 2.2, -Math.PI / 2, 0.85, 1, GILT, 3, 1);
-  // the bolster's round end at the head, pleated to a gilt button, a tassel
-  for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const d = Math.hypot(i, j); if (d > 4.3) continue; const a = Math.atan2(j, i), pl = Math.floor((a + 4) / 0.5) & 1, s = (i * 0.6 - j * 0.8) / Math.max(1, d); img.px(x0 + 7 + i, 12 + j, d < 1.2 ? GILT[2] : idx(CP, 2 + (s > 0.3 ? 1 : s < -0.3 ? -1 : 0) - pl)); }
-  for (let j = 0; j < 4; j++) img.px(x0 + 7, 17 + j, GILT[j === 3 ? 1 : 2]); img.px(x0 + 6, 20, GILT[1]); img.px(x0 + 8, 20, GILT[2]);
+  // the bolster's round end at the head, lit on its upper right, a soft pleat ring and a sunk button (no gilt)
+  for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const d = Math.hypot(i + 0.5, j + 0.5); if (d > 4.4) continue; const s2 = ((i + 0.5) * 0.6 - (j + 0.5) * 0.8) / Math.max(1, d), ring = d > 2.2 && d < 3.1;
+    img.px(x0 + 7 + i, 12 + j, d < 1.1 ? CP[1] : idx(CP, 2 + (s2 > 0.35 ? 1 : s2 < -0.4 ? -1 : 0) + (d > 3.6 && s2 > 0.3 ? 1 : 0) - (ring && s2 < 0.2 ? 1 : 0))); }
   // a grey throw cast over the foot end, folding over the rail and falling in three folds, fringed
   for (let x = 40; x <= x1 + 1; x++) { const t = (x - 40) / (x1 + 1 - 40), lift = Math.round(Math.sin(t * Math.PI) * 1.5), drop = 22 + Math.round((t > 0.4 ? (t - 0.4) * 9 : 0) + Math.sin(x * 0.9) * 0.8); for (let y = 15 - lift; y <= drop; y++) { const f = Math.sin((x - 40) * 0.8 + y * 0.05); img.px(x, y, idx(ST, 4 + (y < 17 - lift ? 1 : 0) + (f > 0.55 ? 1 : f < -0.55 ? -1 : 0) + (x === x1 + 1 ? 1 : 0))); } if (x % 2 === 0) { img.px(x, drop + 1, GILT[1]); } }
 });
@@ -188,33 +202,39 @@ const birdCage = () => mk(26, 86, (img) => {
   for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2, X = Math.round(cx + Math.cos(a) * 2.2 - 0.5), Y = Math.round(5.5 + Math.sin(a) * 2.6); img.px(X, Y, GILT[Math.cos(a) > 0 ? 3 : 2]); } img.px(cx - 1, 8, GILT[2]); img.px(cx, 8, GILT[3]);
   // the perch, a seed cup, and the little door hinged at its top and swung up and open
   for (let x = cx - 7; x <= cx + 7; x++) img.px(x, 31, WD[x > cx ? 4 : 3]); for (let x = cx + 3; x < cx + 7; x++) { img.px(x, 39, LM[2]); img.px(x, 40, LM[1]); }
-  for (let y = 33; y <= 40; y++) for (let x = cx - 4; x <= cx - 1; x++) img.px(x, y, 0);
-  for (let i = 0; i < 5; i++) { img.px(cx - 4 - i, 33 - i, GILT[2]); img.px(cx - 1 - i, 33 - i, GILT[2]); img.px(cx - 2 - i, 33 - i, GILT[1]); }
+  // the door: its wires gone from the front, the little door swung out toward us on its west hinge (a narrow frame, two wires)
+  for (let y = 33; y <= 40; y++) for (let x = cx - 4; x <= cx - 1; x++) img.px(x, y, y > 37 ? GILT[0] : DP[0]);
+  for (let j = 0; j <= 8; j++) { const y = 32 + j; img.px(cx - 8, y + 1, GILT[2]); img.px(cx - 5, y, GILT[1]); if (j === 0 || j === 8) for (let x = cx - 8; x <= cx - 5; x++) img.px(x, y + (x < cx - 6 ? 1 : 0), GILT[j ? 1 : 3]); }
+  img.px(cx - 7, 36, GILT[1]); img.px(cx - 6, 36, GILT[1]);
 });
 
 // ---------------------------------------------------------------- 33 a painted folding screen, one leaf torn
 const foldingScreen = () => mk(60, 62, (img) => {
-  const yb = 61, leaves = [[2, 19, 1], [21, 38, -1], [40, 57, 1]];
-  leaves.forEach(([x0, x1, face], k) => { const top = 4 + (k === 1 ? 0 : 3), mid = (x0 + x1) / 2;
-    // the shaped head of each leaf, its gilt frame and grey painted canvas (the middle leaf turned from the moon, a step darker)
-    const inL = (x, y) => { if (x < x0 || x > x1 || y > yb - 3) return false; const dx = x + 0.5 - mid, hd = (x1 - x0 + 1) / 2; return y >= top + 5 || (y >= top && (dx * dx) / (hd * hd) + Math.pow((top + 5 - y - 0.5) / 5.5, 2) <= 1); };
-    for (let y = top; y <= yb - 3; y++) for (let x = x0; x <= x1; x++) { if (!inL(x, y)) continue; const edge = !inL(x - 1, y) || !inL(x + 1, y) || !inL(x, y - 1) || !inL(x, y + 1), edge2 = !inL(x - 2, y) || !inL(x + 2, y) || !inL(x, y - 2) || !inL(x, y + 2);
-      if (edge) img.px(x, y, GILT[cl((face > 0 ? 2 : 1) + ((!inL(x + 1, y) || !inL(x, y - 1)) ? 1 : -1), 0, 3)]); else if (edge2) img.px(x, y, ST[face > 0 ? 2 : 1]);
-      else { const v = (y - top) / (yb - top); img.px(x, y, idx(ST, (face > 0 ? 4 : 3) + (v < 0.55 ? 0 : -1) + (x > x1 - 4 && face > 0 ? 1 : 0))); } }
-    // painted on each: a ground line and a clipped tree in a tub, a different form on each leaf
-    const gy = yb - 12; for (let x = x0 + 3; x <= x1 - 3; x++) img.px(x, gy, idx(GR, face > 0 ? 2 : 1));
-    const tx = Math.round(mid), G = (x, y, t) => { if (inL(x, y)) img.px(x, y, idx(GR, t - (face > 0 ? 0 : 1))); };
-    for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) img.px(tx + i, gy - 1 - j, idx(ST, (face > 0 ? 2 : 1) + (i === 2 ? 1 : 0)));
-    if (k === 0) for (let j = 0; j < 22; j++) { const hw = Math.round(j * 0.26); for (let i = -hw; i <= hw; i++) G(tx + i, gy - 26 + j, 3 + (i > 0 ? 1 : 0) - (j > 18 ? 1 : 0)); }
-    if (k === 1) { for (let j = 0; j < 10; j++) G(tx, gy - 5 - j, 1); for (const [cy, r] of [[gy - 18, 4.5], [gy - 27, 3.2]]) for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) if (i * i + j * j <= r * r) G(tx + i, Math.round(cy) + j, 3 + (i - j > 1 ? 1 : 0)); }
-    if (k === 2) for (let j = 0; j < 24; j++) { const hw = 1 + Math.round(j * 0.25), ph = ((j + 0.0) % 6) < 4; for (let i = -hw; i <= hw; i++) if (ph || Math.abs(i) < 1) G(tx + i, gy - 28 + j, 3 + (i > 0 ? 1 : 0) - (((j % 6) === 3) ? 1 : 0)); }
+  const yb = 61, leaves = [[2, 19, 1], [21, 36, -1], [38, 56, 1]];
+  leaves.forEach(([x0, x1, face], k) => { const top = 5 + (k === 1 ? 2 : 0), mid = (x0 + x1) / 2, hd = (x1 - x0 + 1) / 2;
+    // each leaf: a shaped head, a moulded gilt frame, grey painted canvas (the middle leaf turned from the moon, a step darker)
+    const inL = (x, y) => { if (x < x0 || x > x1 || y > yb - 3) return false; const dx = x + 0.5 - mid; return y >= top + 6 || (y >= top && (dx * dx) / (hd * hd) + Math.pow((top + 6 - y - 0.5) / 6.5, 2) <= 1); };
+    const g = face > 0 ? 0 : -1;
+    for (let y = top; y <= yb - 3; y++) for (let x = x0; x <= x1; x++) { if (!inL(x, y)) continue; const e1 = !inL(x - 1, y) || !inL(x + 1, y) || !inL(x, y - 1) || !inL(x, y + 1), e2 = !inL(x - 2, y) || !inL(x + 2, y) || !inL(x, y - 2) || !inL(x, y + 2);
+      if (e1) img.px(x, y, GILT[cl(2 + g + ((!inL(x + 1, y) || !inL(x, y - 1)) ? 1 : -1), 0, 3)]); else if (e2) img.px(x, y, GILT[cl(1 + g, 0, 3)]);
+      else img.px(x, y, idx(ST, 4 + g + (x > x1 - 4 && face > 0 ? 1 : 0) - (y > yb - 8 ? 1 : 0))); }
+    // a painted gilt ribbon border inside the frame, scrolled at the head, and a dado panel at the foot
+    for (let y = top + 9; y <= yb - 12; y++) { img.px(x0 + 3, y, GILT[1 + (g < 0 ? -1 : 0)]); img.px(x1 - 3, y, GILT[1 + (g < 0 ? 0 : 1)]); }
+    for (let x = x0 + 3; x <= x1 - 3; x++) { img.px(x, yb - 12, GILT[1 + g + 1]); img.px(x, yb - 8, GILT[1 + g + 0]); } 
+    for (const s of [-1, 1]) volute(img, mid + s * (hd - 5.5), top + 7.2, 1.6, s > 0 ? Math.PI : 0, 0.8, s > 0 ? 1 : -1, GILT, 1 + g + 1);
+    // painted on each, inside the border: a clipped tree in a gilt tub, a different form on each leaf
+    const gy = yb - 14, tx = Math.round(mid), G = (x, y, t) => { if (inL(x, y) && x > x0 + 3 && x < x1 - 3) img.px(x, y, idx(GR, t + g)); };
+    for (let j = 0; j < 3; j++) for (let i = -2; i <= 2; i++) img.px(tx + i, gy - j, GILT[cl(1 + g + (i === 2 ? 1 : 0) + (j === 2 ? 1 : 0), 0, 3)]);
+    if (k === 0) { for (let j = 0; j < 22; j++) { const hw = Math.round(j * 0.22); for (let i = -hw; i <= hw; i++) G(tx + i, gy - 25 + j, 3 + (i > 0 ? 1 : 0) - (j > 18 ? 1 : 0)); } }
+    if (k === 1) { for (let j = 0; j < 9; j++) G(tx, gy - 3 - j, 1); for (const [cy, rr] of [[gy - 15, 4.2], [gy - 23, 3]]) for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) if ((i + 0.5) ** 2 + (j + 0.5) ** 2 <= rr * rr) G(tx + i, Math.round(cy) + j, 3 + (i - j > 1 ? 1 : 0) - (j > 2 ? 1 : 0)); }
+    if (k === 2) for (let j = 0; j < 24; j++) { const tier = Math.floor(j / 6), jj = j % 6, hw = 1 + tier * 1.3 + (jj < 4 ? 1.2 : 0); if (jj >= 4) { G(tx, gy - 27 + j, 1); continue; } for (let i = -Math.round(hw); i <= Math.round(hw); i++) G(tx + i, gy - 27 + j, 3 + (i > 0 ? 1 : 0) - (jj === 3 ? 1 : 0)); }
     // the feet
     for (const fx of [x0 + 1, x1 - 3]) for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) img.px(fx + i, yb - 2 + j, idx(WD, 2 + (i === 2 ? 1 : 0) - (j === 2 ? 1 : 0))); });
-  // the hinges, gilt, two to a join
-  for (const x of [20, 39]) for (const y of [16, 48]) { img.px(x, y, GILT[2]); img.px(x, y + 1, GILT[1]); }
-  // the torn leaf: a rip down the third leaf, its canvas flap hanging, the dark behind showing through
-  for (let j = 0; j < 14; j++) { const x = 46 + Math.round(j * 0.35); img.px(x, 22 + j, DP[0]); img.px(x + 1, 22 + j, DP[1]); }
-  for (let j = 0; j < 9; j++) { img.px(49 + Math.round(j * 0.4), 24 + j, ST[5]); img.px(50 + Math.round(j * 0.4), 24 + j, ST[3]); }
+  // the hinges, gilt, two to a join, and the dark gap of each join
+  for (const x of [20, 37]) { for (let y = 14; y <= yb - 3; y++) img.px(x, y, DP[0]); for (const y of [16, 48]) { img.px(x, y, GILT[2]); img.px(x, y + 1, GILT[1]); } }
+  // the torn leaf: a rent across the third leaf's canvas, a flap of it hanging down and curling, dark behind
+  for (let j = 0; j < 12; j++) { const x = 43 + Math.round(j * 0.5); img.px(x, 18 + j, DP[0]); img.px(x + 1, 18 + j, DP[0]); img.px(x + 2, 18 + j, DP[1]); }
+  for (let j = 0; j < 10; j++) { const x = 46 + Math.round(j * 0.5); img.px(x, 19 + j, ST[3]); img.px(x + 1, 19 + j, ST[5]); } img.px(49, 29, ST[4]); img.px(50, 29, ST[3]);
 });
 
 export const ITEMS = [

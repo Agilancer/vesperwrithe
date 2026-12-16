@@ -20,7 +20,7 @@ const barrow = () => mk(132, 78, (img) => { const F = 77;
   for (const x of [rx0 - 1, rx1]) { rc(img, x, rT + 5, 1, 4, IR[x > rx0 ? 4 : 2]); }
   const rcx = (rx0 + rx1) / 2;
   rod(img, rx0 - 1, rT + 6, rcx - 1, rT - 9, 1.6, IR, 3); rod(img, rx1, rT + 6, rcx + 1, rT - 9, 1.6, IR, 3);
-  rod(img, rcx, rT - 9, rcx + 1, F - 60, 2, IR, 3); for (let x = Math.round(rcx) - 4; x <= Math.round(rcx) + 5; x++) { img.px(x, F - 62, WD[x > rcx ? 4 : 3]); img.px(x, F - 61, WD[2]); }
+  rod(img, rcx, rT - 9, rcx + 7, F - 62, 2, IR, 3); for (let i = -4; i <= 5; i++) { const x = Math.round(rcx + 7) + i, y = F - 64 + Math.round(i * -0.2); img.px(x, y, WD[i > 0 ? 4 : 3]); img.px(x, y + 1, WD[2]); }
   // ---- the barrow: a wheel, the near shaft (axle to grip) on a leg with an iron stay, the oak tray on it, a load of yew clippings
   const wx = 103, wy = F - 9; wheel(img, wx, wy, 9);
   rod(img, wx - 1, wy - 1, 38, F - 24, 3, WD, 3); for (let i = 0; i < 4; i++) img.px(36 + i, F - 25 + (i > 2 ? 1 : 0), WD[i === 0 ? 2 : 4]);

@@ -78,7 +78,8 @@ export function clipped(T, M, x0, y0, x1, y1, o = {}) { const R = o.R ?? YEW, b 
     let t = b + (ul === 0 ? 2.1 : ul === 1 ? 1.2 : ul <= 3 ? 0.5 : 0) - (sh === 0 ? 1.2 : sh === 1 ? 0.6 : 0);
     if (!ins(x, y - 1)) t = Math.max(t, b + 1.4);
     const gy = Math.floor(y / 3), gx = Math.floor((x + (gy & 1) * 2) / 4), lx = (x + (gy & 1) * 2) - gx * 4, ly = y - gy * 3, h = hash(gx, gy, sd);
-    if (ul > 1 && sh > 0 && h > 0.45 && lx < 2) { if (ly === 0) t += 0.7; else if (ly === 1) t -= 0.8; }
+    if (o.mass && ul > 1 && sh > 0) { const n = pn2(x, y, o.mass, o.mass * 0.5, sd), nr = pn2(x + 2, y - 2, o.mass, o.mass * 0.5, sd); t += n > 0.64 ? (nr < 0.64 ? 1.1 : 0.5) : n < 0.3 ? (nr > 0.3 ? -0.4 : -0.9) : 0; }
+    if (ul > 1 && sh > 0 && h > (o.marks ?? 0.45) && lx < 2) { if (ly === 0) t += 0.7; else if (ly === 1) t -= 0.8; }
     T.px(x, y, at(R, t)); }
   if (o.rough) for (let x = x0; x < x1; x++) { let top = -1; for (let y = y0; y < y1; y++) if (ins(x, y)) { top = y; break; } if (top < 0 || hash(x >> 1, 7, sd) > o.rough) continue; const hgt = 2 + Math.floor(hash(x, 8, sd) * 3); for (let j = 1; j <= hgt; j++) T.px(x + (j > 2 ? 1 : 0), top - j, at(R, b + (j === hgt ? 1 : 0))); } }
 // shapes (into a mask): a cone on its base line, a ball, a three-tier spiral, a squat drum, a sitting hound, a peacock; each returns nothing
@@ -419,3 +420,20 @@ export function carve(T, M, x0, y0, x1, y1, parts) { for (let y = y0; y < y1; y+
     const nb = M.get(x - 1, y), nd = M.get(x, y + 1); if ((nb && nb !== v && (parts[nb]?.z ?? 0) > (P.z ?? 0)) || (nd && nd !== v && (parts[nd]?.z ?? 0) > (P.z ?? 0))) t = P.b - 1.6;
     if (P.fold && (x * 7 + y * 3) % P.fold === 0 && ul > 1 && sh > 0) t -= 0.7;
     T.px(x, y, at(P.R, t)); } }
+
+// ---- the DOVECOTE, one design for the bgobj (drb_dovecote) and the far silhouette (par_sil_dovecote_vane) -------------------------------------------------------------
+// a round drum of garden brick r 54 x 150 on a stone plinth, two stone rat courses, three tiers of ledged holes under a dentil eave, a lead OGEE cap 56 high with
+// rolls, an open glover (the pigeons' lantern) 22 high, its own little ogee, a gilt ball and the gilt DOVE VANE (a dove flying over an arrow, compass arms)
+export const DOVE = { r: 54, plinth: 10, drum: 150, rats: [40, 96], eave: 8, cap: 56, glR: 12, glover: 22, cap2: 14, ball: 5, vane: 34 };
+export const ogeeW = (q) => 1 - q * q * (3 - 2 * q);
+// the heights of each stage over yb (scaled), shared by both painters
+export function doveStages(yb, s = 1) { const D = DOVE, Rd = (v) => Math.round(v * s); const p = yb - Rd(D.plinth), d = p - Rd(D.drum), e = d - Rd(D.eave), c = e - Rd(D.cap), g = c - Rd(D.glover), c2 = g - Rd(D.cap2), b = c2 - Rd(D.ball), v = b - Rd(D.vane);
+  return { p, d, e, c, g, c2, b, v, r: D.r * s, glR: D.glR * s }; }
+// the vane drawn through a setter (tone 0 shade, 1 body, 2 lit, 3 glint) so the bgobj paints it gilt and a silhouette paints it in its own values; foot = top of the ball
+const DOVE_BIRD = ['......##..........', '.......##.........', '........###.......', '.........###......', '..........###..###', '###......#########', '.##############...', '..###########.....', '....##....#.......'];
+export function vaneDraw(set, cx, foot, s = 1) { const h = Math.round(DOVE.vane * s); for (let y = foot - h; y < foot; y++) { set(cx, y, 1); set(cx + 1, y, 2); }
+  const ay = foot - Math.round(h * 0.42), aw = Math.max(5, Math.round(9 * s)); for (let x = cx - aw; x <= cx + aw + 1; x++) set(x, ay, x > cx ? 2 : 1); for (const x of [cx - aw, cx + aw + 1]) { set(x, ay - 1, 2); set(x, ay + 1, 0); set(x - 1, ay, 1); set(x + 1, ay, 2); }
+  const ty = foot - h + Math.round(4 * s), al = Math.round(15 * s); for (let x = cx - al; x <= cx + al; x++) set(x, ty, x > cx ? 2 : 1); for (let k = 1; k <= Math.max(2, Math.round(3 * s)); k++) { set(cx + al - k, ty - k, 2); set(cx + al - k, ty + k, 1); }
+  for (let k = 0; k < Math.max(2, Math.round(4 * s)); k++) { set(cx - al + k, ty - 1 - (k & 1), 1); set(cx - al + k, ty + 1 + (k & 1), 0); }
+  if (s >= 0.8) DOVE_BIRD.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') set(cx - 9 + i, ty - DOVE_BIRD.length + j, j < 5 && i > 9 ? 3 : j < 5 ? 2 : j > 6 ? 0 : 1); });
+  else for (let i = -3; i <= 3; i++) { set(cx + i, ty - 2, i > 0 ? 2 : 1); if (Math.abs(i) < 2) set(cx + i, ty - 3, 2); } }

@@ -61,17 +61,17 @@ const coachPost = () => mk(64, 108, (img) => { const F = 107, cx = 32;
   chips(img, [[cx - 5, F - 9], [cx + 4, F - 16, 3]], LS, 4);
   mould(img, cx - 10, F - 24, 20, 'TFd', LS, 4);
   // the cast standard: a gilt acanthus collar, a fluted shaft tapering 7 -> 5, a gilt ring at mid height, a capital
-  const S0 = F - 24, S1 = F - 74;
+  const S0 = F - 24, S1 = F - 66;
   lathe(img, cx, [[S0 - 6, 4], [S0 - 4, 5], [S0 - 2, 6], [S0, 6.5]], GILT, 1, { tone: (x) => ((x - cx + 20) % 3 === 0 ? -1 : 0) });
   lathe(img, cx, [[S1 + 6, 2.6], [S0 - 6, 3.6]], IR, 2, { tone: (x, y, u) => (u > 0.3 && u < 0.85 && Math.round((x - cx + 20)) % 2 === 0 ? -1 : 0) });
-  lathe(img, cx, [[F - 52, 3.2], [F - 51, 4], [F - 50, 4], [F - 49, 3]], GILT, 1);
+  lathe(img, cx, [[F - 48, 3.2], [F - 47, 4], [F - 46, 4], [F - 45, 3]], GILT, 1);
   lathe(img, cx, [[S1, 3], [S1 + 2, 4.5], [S1 + 4, 3.5], [S1 + 6, 3]], IR, 2);
   // the cross-arm: an iron bar with a scrolled bracket under each side, and a gilt pineapple finial over the post
   const A = S1 - 1; for (let x = cx - 19; x <= cx + 19; x++) { img.px(x, A, IR[x > cx ? 4 : 3]); img.px(x, A + 1, IR[2]); img.px(x, A + 2, IR[1]); }
   for (const sd of [-1, 1]) { giltStroke(img, curlEnd([[cx + sd * 3, A + 10], [cx + sd * 7, A + 7], [cx + sd * 12, A + 4], [cx + sd * 16, A + 3]], 2, 0.8, 0.3), 1, IR, 2);
     giltStroke(img, curlEnd([[cx + sd * 3, A + 10], [cx + sd * 5, A + 13], [cx + sd * 7, A + 13]], 1.5, 0.9, 0.3), 1, IR, 2); }
   lathe(img, cx, [[A - 10, 0.6], [A - 9, 1.6], [A - 7, 2.6], [A - 4, 2.8], [A - 3, 1.4], [A - 2, 2.4], [A - 1, 2]], GILT, 1, { tone: (x, y) => ((x + y) % 3 === 0 ? -1 : 0) });
-  // the lamps on the arm's ends: the east one lit (flame at 86 over the floor), the west one cold, a pane cracked
+  // the lamps on the arm's ends: the east one lit (flame at 78 over the floor), the west one cold, a pane cracked
   const fl = coachLamp(img, cx + 16, A - 1, { lit: true, w: 11, h: 14 });
   coachLamp(img, cx - 16, A - 1, { lit: false, w: 11, h: 14, crack: true });
   img.px(cx + 17, A - 30, GLINT);
@@ -84,14 +84,14 @@ const bay = () => mk(60, 94, (img) => { const F = 93, cx = 30;
   // the box: fielded panels painted the livery grey with gilt beads, iron posts, dull gilt ball finials, iron corner plates and the panel hook
   const { top } = caisse(img, cx, F, { w: 30, h: 24, post: 4, feet: 3, panel: 'field', R: LIV, b: 4, gilt: true, PR: IR, pb: 2, fin: 'ball', FR: GILT, fb: 1 });
   // the stem: clean bark, a little crooked, tied to a cane with two raffia ties
-  const stem = [[cx, top], [cx, top - 10], [cx + 1, top - 20], [cx, top - 30]];
+  const stem = [[cx, top], [cx, top - 8], [cx + 1, top - 16], [cx, top - 25]];
   const s2 = new Shape(60, 94); s2.curve(stem, 1, 3, 30); render(img, s2, { 1: { R: BK, b: 2, mode: 'cyl' } });
-  for (let j = top; j > top - 32; j--) img.px(cx + 3, j, j % 6 === 0 ? WD[3] : WD[4]);
-  for (const y of [top - 9, top - 21]) { hl(img, cx - 1, y, 5, CR[2]); img.px(cx + 3, y, CR[3]); img.px(cx - 1, y + 1, CR[1]); }
+  for (let j = top; j > top - 27; j--) img.px(cx + 3, j, j % 6 === 0 ? WD[3] : WD[4]);
+  for (const y of [top - 8, top - 18]) { hl(img, cx - 1, y, 5, CR[2]); img.px(cx + 3, y, CR[3]); img.px(cx - 1, y + 1, CR[1]); }
   // the head: a clipped ball of bay, glossy (a cool sheen on the lit leaves), a few leaves standing proud where it wants cutting
-  const s = new Shape(60, 94); s.ell(cx + 0.5, top - 44, 14, 14, 1);
-  topiary(img, s, { 1: { rad: 12, facets: 8 } }, BAY, { seed: 13, tips: 0.55, sprigs: [[cx + 9, top - 57, 1, -1, 3], [cx - 13, top - 52, -1, -0.6, 3]] });
-  for (let k = 0; k < 14; k++) { const a = -0.3 - k * 0.27, r = 9 + (k % 3), x = Math.round(cx + Math.cos(a) * r), y = Math.round(top - 44 + Math.sin(a) * r); if (H(k, 2, 3) > 0.45) { img.px(x, y, GR[5]); img.px(x + 1, y, GR[4]); } }
+  const s = new Shape(60, 94); s.ell(cx + 0.5, top - 38, 13, 13, 1);
+  topiary(img, s, { 1: { rad: 12, facets: 8 } }, BAY, { seed: 13, tips: 0.55, sprigs: [[cx + 8, top - 50, 1, -1, 3], [cx - 12, top - 46, -1, -0.6, 3]] });
+  for (let k = 0; k < 14; k++) { const a = -0.3 - k * 0.27, r = 8 + (k % 3), x = Math.round(cx + Math.cos(a) * r), y = Math.round(top - 38 + Math.sin(a) * r); if (H(k, 2, 3) > 0.45) { img.px(x, y, GR[5]); img.px(x + 1, y, GR[4]); } }
 });
 
 export const ITEMS = [

@@ -133,6 +133,21 @@ Cinder Quarter's or the Cloister's must not look lesser: if it does, redo it bef
 * **Stairs and doors make sense**: a flight never runs into a pier or ends at an unbroken rail; a hut sits on its plinth, not 2 px
   over it. A bgobj's brightest tenth stays under Straker's lit parts (about 90).
 
+## And on the fourth (the Bone Yards, round 1, both critics)
+* **The brightness yardstick**: Straker's mean is 57, his p90 97. A prop or ledge body keeps its mean at 80 or under and its p90
+  at 130 or under, the top value only on lit top edges. Pale freestone, chalk, marble, lime and bone are the usual offenders.
+* **No skulls as ornament in the city**: skull and crossbones reads as a poison sign and is the Ossuary's; shelves of skulls are the
+  Ossuary's too. No legible lettering anywhere (it reads as text): inscriptions are worn strokes.
+* **Ledges**: a single-tile frame is flat-bottomed (no point or stem); over a dark wall, row 0 needs a 2 px lit bevel and a 1 px dark
+  lip under it; brace and arch feet land on a corbel or post, never in the air.
+* **Things fit him**: a door frame clears 42 wide and springs at 72 or more; a bench seat is 17..18 and a stool at the knee 18..20;
+  a sentry box is 74 clear inside; a coffin is about 70 x 22.
+* **One wind per district**: smoke, banners and branches lean the same way in every strip and bgobj. Smoke widens and breaks into
+  puffs; dither only in its thin tail.
+* **Wrapping strips**: every repeat pitch (merlons, arcade bays) divides 512; far strips are darker and finer than near ones.
+* **More taken looks**: chequer flint (Bellmourn), herringbone (Armoury, Bellmourn nogging, Cloister), red-brick ovens (Cinder,
+  Undercroft), voussoir rings with black voids (Aqueduct).
+
 ## Final report (under 350 words)
 Files you wrote; key list per group; weakest keys, honestly; deliberate scale exceptions; the last `check.mjs` line per group.
 
