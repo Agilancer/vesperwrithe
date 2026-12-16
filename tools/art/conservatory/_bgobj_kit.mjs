@@ -95,40 +95,47 @@ export function tube(T, P, w, R, o = {}) { const best = new Map(), L = P.length 
 export function line(T, x0, y0, x1, y1, c) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))); for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; T.px(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), typeof c === 'function' ? c(i, n) : c); } }
 
 // ---- leaves -----------------------------------------------------------------------------------------------------------------------------------------------------
-// one leaflet: a pointed oval along direction a (radians), len x wid, inked round, lit on its upper-right half, a dark midrib on bigger ones
-export function leaflet(T, x, y, a, len, wid, R = LF, o = {}) { const ca = Math.cos(a), sa = Math.sin(a), b = o.b ?? 2, ink = o.ink ?? OL, pts = [];
+// one leaflet: a pointed oval along direction a (radians), len x wid, lit on its upper-right half, a dark midrib on bigger ones; o.ink an ink rim
+export function leaflet(T, x, y, a, len, wid, R = LF, o = {}) { const ca = Math.cos(a), sa = Math.sin(a), b = o.b ?? 2, ink = o.ink, pts = [];
   for (let j = Math.floor(-len - 2); j <= len + 2; j++) for (let i = Math.floor(-len - 2); i <= len + 2; i++) { const px = i + 0.5, py = j + 0.5, u = px * ca + py * sa, v = -px * sa + py * ca;
-    if (u < -0.5 || u > len + 0.5) continue; const q = u / len, hw = wid * Math.sin(Math.PI * Math.min(1, q * 0.92 + 0.08)) * (q > 0.7 ? 1 - (q - 0.7) * 1.4 : 1);
-    if (Math.abs(v) <= hw + 0.9) pts.push([x + i, y + j, Math.abs(v) <= hw ? (v * -sa * 0.6 + v * ca * -0.8 < 0 ? 1 : -1) * (Math.abs(v) > hw * 0.35 ? 1 : 0) : 9, u, v]); }
-  for (const [px, py, s] of pts) if (s === 9 && ink) T.px(px, py, ink);
-  for (const [px, py, s, u, v] of pts) if (s !== 9) { let k = b + s; if (len >= 5 && Math.abs(v) < 0.5 && u > 1 && u < len - 1) k = b - 1; T.px(px, py, at(R, k)); } }
-// a bramble leaf: three (or five) leaflets on a short stalk, pointing along a
-export function brambleLeaf(T, x, y, a, s = 4, R = LF, o = {}) { const n = o.n ?? 3, tl = s, ex = x + Math.cos(a) * 2, ey = y + Math.sin(a) * 2;
-  if (n >= 5) for (const d of [-1.5, 1.5]) leaflet(T, ex, ey, a + d, tl * 0.7, tl * 0.32, R, o);
-  for (const d of [-0.75, 0.75]) leaflet(T, ex, ey, a + d, tl * 0.85, tl * 0.36, R, o); leaflet(T, ex, ey, a, tl, tl * 0.4, R, o); }
+    if (u < -0.3 || u > len + 0.3) continue; const q = u / len, hw = wid * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, q * 0.85 + 0.12)))) * (q > 0.55 ? 1 - (q - 0.55) * 1.6 : 1);
+    if (Math.abs(v) <= hw + (ink ? 0.9 : 0)) pts.push([x + i, y + j, Math.abs(v) <= hw ? ((-v * sa * 0.6 - v * ca * 0.8) * 0 + (v * (ca * -0.8 - sa * 0.6) > 0 ? 1 : -1)) : 9, u, v]); }
+  // lit side: the half whose outward normal points up-right
+  const nx = -sa, ny = ca, litSide = (nx * 0.6 + ny * -0.8) > 0 ? 1 : -1;
+  if (ink) for (const [px, py, s] of pts) if (s === 9) T.px(px, py, ink);
+  for (const [px, py, s, u, v] of pts) if (s !== 9) { let k = b + (Math.sign(v) === litSide && Math.abs(v) > 0.4 ? 1 : Math.abs(v) > 0.6 ? -1 : 0); if (len >= 6 && Math.abs(v) < 0.5 && u > 1 && u < len - 1) k = b - 1; T.px(px, py, at(R, k)); } }
+// a bramble leaf: three (or five) small leaflets on a short stalk, pointing along a
+export function brambleLeaf(T, x, y, a, s = 4, R = LF, o = {}) { const n = o.n ?? 3, ex = x + Math.cos(a) * 1.5, ey = y + Math.sin(a) * 1.5;
+  if (n >= 5) for (const d of [-1.6, 1.6]) leaflet(T, ex, ey, a + d, s * 0.6, s * 0.26, R, o);
+  for (const d of [-0.85, 0.85]) leaflet(T, ex, ey, a + d, s * 0.8, s * 0.3, R, o); leaflet(T, ex, ey, a, s, s * 0.34, R, o); }
 
-// ---- BRIAR: black-red canes that root, arch over and droop at the tip, hooked pale thorns every few px (pointing back down the cane), small dark leaves in
-// threes on short side shoots, now and then a dull hip at a tip; o.dim steps a cane back into the dark
-export function cane(T, P, o = {}) { const w0 = o.w0 ?? 4, w1 = o.w1 ?? 1.6, dim = o.dim ?? 0, sd = o.seed ?? 1, R = BR.map((c) => lit(c, -dim)).map((c, i) => (i === 0 ? BR[0] : c));
-  tube(T, P, (t) => w0 + (w1 - w0) * t, R, { b: 2, hi: 1 });
+// ---- BRIAR: black-red canes that root, arch over under their own weight and droop at the tip (where a bramble roots again), hooked thorns every few px
+// pointing back down the cane (pale tips only on the thick ones), small dark leaves in threes on short side shoots facing the light, now and then a dull hip
+export function cane(T, P, o = {}) { const w0 = o.w0 ?? 4, w1 = o.w1 ?? 1.6, dim = o.dim ?? 0, sd = o.seed ?? 1, R = [BR[0], ...BR.slice(1).map((c) => lit(c, -dim))];
+  tube(T, P, (t) => w0 + (w1 - w0) * t, o.dead ? DW.map((c) => lit(c, -dim)) : R, { b: o.dead ? 1 : 2, hi: 1, edge: 0.55 });
   const S = walk(P, 1), tot = S.length, sp = o.thorn ?? 6;
-  // thorns: alternate sides, tilted back toward the root, a pale tip
   for (let k = Math.floor(sp * 0.7), side = 1; k < tot - 3; k += sp + Math.floor(hash(k, 3, sd) * 3), side = -side) { const [x, y, tx, ty] = S[k], t = k / tot, r = (w0 + (w1 - w0) * t) / 2, nx = -ty * side, ny = tx * side;
-    const bx = x + nx * (r + 0.4), by = y + ny * (r + 0.4); T.px(bx, by, at(BR, 3 - dim)); T.px(bx + nx * 1 - tx * 0.9, by + ny * 1 - ty * 0.9, dim > 1 ? BR[3] : Z.bone[0]);
-    if (r > 1.6) { T.px(bx + nx * 0.2 + tx * 0.9, by + ny * 0.2 + ty * 0.9, at(BR, 2 - dim)); T.px(bx + nx * 2 - tx * 1.8, by + ny * 2 - ty * 1.8, dim > 0 ? Z.bone[0] : Z.bone[1]); } }
-  // leaves on short side shoots, and a hip or two
-  const nl = o.leaves ?? Math.floor(tot / 16), LR = dim ? LF.map((c) => lit(c, -dim)) : LF;
-  for (let i = 0; i < nl; i++) { const k = Math.floor(tot * (0.25 + 0.7 * hash(i, 5, sd))), [x, y, tx, ty] = S[Math.min(tot - 1, k)], side = hash(i, 6, sd) > 0.5 ? 1 : -1, a = Math.atan2(ty, tx) + side * (0.9 + 0.5 * hash(i, 7, sd));
-    const sx = x + Math.cos(a) * 3, sy = y + Math.sin(a) * 3; line(T, x, y, sx, sy, at(BR, 2 - dim)); brambleLeaf(T, sx, sy, a + (hash(i, 8, sd) - 0.5) * 0.6, o.leaf ?? (4 + Math.round(hash(i, 9, sd) * 2)), LR, { b: 2, n: hash(i, 10, sd) > 0.7 ? 5 : 3 }); }
-  if (o.hips) for (let i = 0; i < o.hips; i++) { const k = Math.floor(tot * (0.55 + 0.4 * hash(i, 11, sd))), [x, y] = S[Math.min(tot - 1, k)]; hip(T, x + 2, y + 2, dim); } }
-export function hip(T, x, y, dim = 0) { T.px(x, y - 1, BR[1]); T.rect(x - 1, y, 2, 3, Z.rot[1]); T.px(x, y, dim ? Z.rot[1] : Z.rot[2]); T.px(x - 1, y + 2, Z.rot[0]); }
-// a cane from a root (x, y): rises at `ang` (radians from straight up, + leans right), arches over `reach` px and droops its tip `droop` px under its crest
-export function arch(x, y, h, reach, droop = 0.4, lean = 0) { const cx = x + reach * 0.15 + lean, top = y - h;
-  return bez([x, y], [cx, top - h * 0.1], [x + reach * 0.75, top - h * 0.15], [x + reach, top + h * droop]); }
-// a mass of briar: n canes rooted along [x0, x1] at y, crossing, the back ones a step darker; o.h the height they reach
-export function briarMass(T, x0, x1, y, o = {}) { const n = o.n ?? Math.max(3, Math.round((x1 - x0) / 14)), sd = o.seed ?? 7, h = o.h ?? 60;
-  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { if ((i % 2) !== pass) continue; const rx = x0 + (x1 - x0) * (i + 0.5) / n + (hash(i, 1, sd) - 0.5) * 10, hh = h * (0.55 + 0.45 * hash(i, 2, sd)), dir = hash(i, 3, sd) > 0.5 ? 1 : -1, reach = dir * hh * (0.6 + 0.6 * hash(i, 4, sd));
-    cane(T, arch(rx, y, hh, reach, 0.3 + 0.4 * hash(i, 5, sd)), { w0: (o.w ?? 4) * (0.7 + 0.4 * hash(i, 6, sd)), w1: 1.2, dim: pass === 0 ? (o.backDim ?? 1) : 0, seed: sd * 31 + i, hips: hash(i, 7, sd) > 0.7 ? 1 : 0, leaves: o.leaves }); } }
+    const bx = x + nx * (r + 0.3), by = y + ny * (r + 0.3); T.px(bx, by, at(R, 2)); if (r > 1.2) T.px(bx + nx * 1 - tx * 1, by + ny * 1 - ty * 1, dim ? at(R, 3) : (r > 1.7 && side * ny < 0 ? Z.bone[0] : BR[3])); }
+  const nl = o.leaves ?? Math.floor(tot / 18), LR = LF.map((c) => lit(c, -dim));
+  for (let i = 0; i < nl; i++) { const k = Math.floor(tot * (0.3 + 0.65 * hash(i, 5, sd))), [x, y, tx, ty] = S[Math.min(tot - 1, k)], up = (-ty * 1 > 0 ? 1 : -1), side = hash(i, 6, sd) > 0.3 ? (tx >= 0 ? -1 : 1) : (tx >= 0 ? 1 : -1), a = Math.atan2(ty, tx) + side * (0.9 + 0.5 * hash(i, 7, sd));
+    const sx = x + Math.cos(a) * 2.5, sy = y + Math.sin(a) * 2.5; line(T, x, y, sx, sy, at(R, 2)); brambleLeaf(T, sx, sy, a + (hash(i, 8, sd) - 0.5) * 0.5 - 0.3, o.leaf ?? (4 + Math.round(hash(i, 9, sd) * 1.5)), LR, { b: 2, n: hash(i, 10, sd) > 0.75 ? 5 : 3, ink: dim ? null : OL }); }
+  if (o.hips) for (let i = 0; i < o.hips; i++) { const k = Math.floor(tot * (0.6 + 0.35 * hash(i, 11, sd))), [x, y] = S[Math.min(tot - 1, k)]; hip(T, x + 1, y + 2, dim); } }
+export function hip(T, x, y, dim = 0) { T.px(x, y - 1, BR[1]); T.rect(x - 1, y, 2, 3, Z.rot[1]); if (!dim) T.px(x, y, Z.rot[2]); T.px(x - 1, y + 2, Z.rot[0]); }
+// a cane GROWN from a root (x, y): it rises at `lean` (radians off the vertical, + right), bends over under its weight as it lengthens (more for an old
+// cane), with a little wander, `len` px long; returns the polyline
+export function grow(x, y, len, lean = 0, bend = 0.035, sd = 1) { const P = [[x, y]]; let a = -Math.PI / 2 + lean, px = x, py = y; const dir = lean >= 0 ? 1 : -1;
+  for (let s = 0; s < len; s += 2) { px += Math.cos(a) * 2; py += Math.sin(a) * 2; P.push([px, py]); const g = bend * (0.4 + s / len) * dir; a += g + (hash(s >> 3, 1, sd) - 0.5) * 0.06; a = Math.max(-Math.PI * 1.05, Math.min(Math.PI * 0.05 + (dir > 0 ? Math.PI * 0.5 : 0), a)); if (dir < 0) a = Math.max(-Math.PI * 1.5, Math.min(-Math.PI / 2 + 0.6, a)); }
+  return P; }
+// a cane that arches from a root over `reach` to droop at the far end (a hand-placed arch)
+export function arch(x, y, h, reach, droop = 0.4, lean = 0) { const cx = x + reach * 0.1 + lean, top = y - h;
+  return bez([x, y], [cx, top - h * 0.15], [x + reach * (0.6 + droop * 0.2), top - h * 0.1], [x + reach, top + h * (0.2 + droop)]); }
+// a THICKET of briar rooted along [x0, x1] at y: old canes arching high and drooping, young canes whipping up straighter, a grey dead cane or two, the
+// back ones a step darker; o.h the height reached
+export function briarMass(T, x0, x1, y, o = {}) { const n = o.n ?? Math.max(3, Math.round((x1 - x0) / 12)), sd = o.seed ?? 7, h = o.h ?? 60, C = [];
+  for (let i = 0; i < n; i++) { const rx = x0 + (x1 - x0) * (i + 0.5) / n + (hash(i, 1, sd) - 0.5) * 12, kind = hash(i, 2, sd), dir = hash(i, 3, sd) > 0.5 ? 1 : -1;
+    const old = kind < 0.55, dead = kind > 0.92, len = h * (old ? 1.3 + hash(i, 4, sd) * 0.8 : 0.8 + hash(i, 4, sd) * 0.5), lean = dir * (old ? 0.15 + hash(i, 5, sd) * 0.35 : 0.05 + hash(i, 5, sd) * 0.2);
+    C.push({ P: grow(rx, y, len, lean, old ? 0.06 + hash(i, 6, sd) * 0.03 : 0.02 + hash(i, 6, sd) * 0.02, sd * 13 + i), w0: (o.w ?? 4) * (old ? 1 : 0.65), dead, back: hash(i, 7, sd) < 0.45, i }); }
+  for (const pass of [true, false]) for (const c of C) if (c.back === pass) cane(T, c.P.filter(([px, py]) => py <= y + 1), { w0: c.w0, w1: 1.1, dim: pass ? (o.backDim ?? 1) : 0, seed: sd * 31 + c.i, hips: !c.dead && hash(c.i, 8, sd) > 0.75 ? 1 : 0, leaves: c.dead ? 0 : o.leaves, dead: c.dead }); }
 
 // ---- glass -------------------------------------------------------------------------------------------------------------------------------------------------------
 // the night outside: the sky ramp low, banded (dithered only between bands), lighter toward the horizon y1
@@ -279,12 +286,14 @@ export function treeFern(T, x, yb, o = {}) { const h = o.h ?? 110, tw = o.tw ?? 
     tube(T, P, (t) => 2 - t, Dw, { b: 2 }); }
   // the croziers: tight coils on short stalks at the crown
   for (const [dx, r] of o.croz ?? [[-3, 3], [4, 2]]) { const cx = top[0] + dx, cy = top[1] - 7 - r; tube(T, [[top[0] + dx * 0.3, top[1]], [cx + r * 0.6, cy + r + 2], [cx + r, cy]], 2, Dw, { b: 2 }); for (let k = 0; k < 18; k++) { const th = k / 18 * Math.PI * 3.2, rr = r * (1 - k / 22); T.px(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr, at(Dw, k < 8 ? 3 : 2)); } } }
-// a nettle clump: upright square stems with paired toothed leaves drooping in tiers (flesh ramp), seed tassels hanging at the top
-export function nettles(T, x0, x1, yb, o = {}) { const sd = o.seed ?? 4, h = o.h ?? 26, dim = o.dim ?? 0, R = NT.map((c) => lit(c, -dim));
-  for (let x = x0 + 1; x < x1 - 1; x += 3 + Math.floor(hash(x, 1, sd) * 3)) { const hh = Math.round(h * (0.55 + 0.45 * hash(x, 2, sd))), lean = (hash(x, 3, sd) - 0.5) * 4;
-    for (let j = 0; j < hh; j++) T.px(x + Math.round(lean * j / hh), yb - j, at(R, 1));
-    for (let j = 4; j < hh - 2; j += 5) { const xx = x + Math.round(lean * j / hh); for (const s of [-1, 1]) { const ln = 2 + Math.floor((1 - j / hh) * 3); for (let k = 1; k <= ln; k++) { T.px(xx + s * k, yb - j + Math.floor(k / 2), at(R, s > 0 ? 2 : 1)); if (k < ln) T.px(xx + s * k, yb - j + Math.floor(k / 2) + 1, at(R, 0)); } } }
-    const tx = x + Math.round(lean), ty = yb - hh; T.px(tx, ty - 1, at(R, 2)); T.px(tx - 1, ty + 1, at(R, 2)); T.px(tx + 1, ty + 1, at(R, 3)); T.px(tx - 1, ty + 2, at(R, 1)); T.px(tx + 1, ty + 2, at(R, 2)); } }
+// a nettle clump: upright stems with opposite pairs of toothed heart-shaped leaves drooping in tiers (flesh ramp, larger low down), the seed tassels hanging
+// from the top leaf axils
+export function nettles(T, x0, x1, yb, o = {}) { const sd = o.seed ?? 4, h = o.h ?? 26, dim = o.dim ?? 0, R = NT.map((c) => lit(c, -dim)), S = [];
+  for (let x = x0 + 2; x < x1 - 2; x += 4 + Math.floor(hash(x, 1, sd) * 4)) S.push([x, Math.round(h * (0.55 + 0.45 * hash(x, 2, sd))), (hash(x, 3, sd) - 0.5) * 0.25]);
+  for (const [x, hh, lean] of S) { const at2 = (j) => [x + Math.sin(lean) * j, yb - j]; for (let j = 0; j < hh; j++) { const [px, py] = at2(j); T.px(px, py, at(R, 1)); }
+    for (let j = 5, k = 0; j < hh - 2; j += 4 + (k & 1), k++) { const [px, py] = at2(j), sz = 2.5 + (1 - j / hh) * 2.2; for (const s of [-1, 1]) leaflet(T, px + s, py, s > 0 ? 0.55 : Math.PI - 0.55, sz, sz * 0.5, R, { b: 2 });
+      if (j > hh * 0.55 && k % 2 === 0) for (const s of [-1, 1]) for (let q = 1; q < 4; q++) T.px(px + s * (1 + (q >> 1)), py + q, at(R, q === 3 ? 1 : 2)); }
+    const [tx, ty] = at2(hh); leaflet(T, tx, ty + 1, -Math.PI / 2, 3, 1.3, R, { b: 3 }); } }
 
 // ---- the glasshouse elevations (ONE design each, used by bgobj and strips) ------------------------------------------------------------------------------------
 // the behind of a glasshouse wall at night: the night, the dark shapes pressing on the glass from inside (palms), passed to glazing()
