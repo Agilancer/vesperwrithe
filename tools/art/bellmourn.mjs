@@ -10,7 +10,7 @@ import { SMITHY } from '../../src/town.js';
 import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, SH, h2, coursed, dressed, rect, box, line, planks, beam, post, brace, plaster, frame, finish, street, drain, win, door, wallLantern, roofEave, gable, dormer, chimney, house, backRow, alley, hangSign, ICON, cat, flowerBox, glow, warmth, flushGlows, WARM, applyLM, bakeFire, castShade, lightRegion } from './bm_kit.mjs';
 import { MODE, grain, streaks, panels } from './bm_mat.mjs';
 import { earth as woodsEarth } from './woods_ground.mjs';
-import { HEARTH, lampPool, townView, cobweb, corona, chimneypiece, hearthstone, candlestick, panel, panelRow, lozengeBand, wallPost, archBrace, gothicWindow, moulding, cornice, damask, bookcase, curtain, pole, castleView, portrait, testerBed, trunk, wingChair, wineTable, longcase, globe, desk, xChair, chart, pegRail, fireIrons, sconce, mantelClock, rug } from './bm_chamber.mjs';
+import { HEARTH, lampPool, townView, cobweb, corona, chimneypiece, hearthstone, candlestick, panel, panelRow, lozengeBand, wallPost, archBrace, gothicWindow, moulding, cornice, damask, bookcase, curtain, pole, castleView, portrait, testerBed, trunk, wingChair, wineTable, longcase, globe, desk, deskChair, chart, pegRail, fireIrons, sconce, mantelClock, rug } from './bm_chamber.mjs';
 import { lamp, barrel, crate, sack, produce, bucket, wheel, cart, wagon, wheelbarrow, well, tree, bush, hay, bale, bench, stool, table, ladder, notice, woodpile, pump, trough, fence, paling, lowWall, milestone, mountingBlock, hitch, signpost, crow, broom, washing, stall, GOODS } from './bm_props.mjs';
 
 // a platform's boards (one-way) on the tiles layer. Its top is the line he stands on, to the pixel. Timber: the deck
@@ -438,7 +438,7 @@ function paintLodge(room) {
   // the moon through them, cold and hard: down the wall and over the boards from the bedchamber's lights, raking the
   // wainscot to the floor from the hall's (each light its own bar, the mullions' shade between)
   const moon = () => { const L = P.lm; L.keep ||= new Uint8Array(L.w * L.h);
-    const bar = (xa, xb, ya, yb, sill) => { for (let y = ya; y <= yb; y++) { const sh = Math.round((y - sill) * 0.5); for (let x = xa - sh; x < xb - sh; x++) { if (x < 17) continue; L.add(x, y, 1); L.keep[y * L.w + x] = 1; } } };
+    const bar = (xa, xb, ya, yb, sill) => { for (let y = ya; y <= yb; y++) { const sh = Math.round((y - sill) * 0.5); for (let x = xa - sh; x < xb - sh; x++) { if (x < 17) continue; L.add(x, y, y === gy || y === y0 || y === gy + 1 || y === y0 + 1 ? 2 : 1); L.keep[y * L.w + x] = 1; } } };
     for (const [xa, xb] of [[198, 220], [224, 246]]) bar(xa, xb, 160, gy + 2, 150);
     for (const [xa, xb] of [[511, 527], [531, 547], [551, 567]]) { bar(xa, xb, 250, 296, 236); bar(xa, xb, 302, y0 + 2, 236); } };
   // ---- the wall posts and their braces (proud of everything hung on the wall between them)
@@ -451,15 +451,15 @@ function paintLodge(room) {
   // gallery, where the flue has gathered); the chimneypiece at its foot, his forebear in oils over the shelf
   { const cx0 = 24, cw = 92, hx = cx0 + cw / 2; P.planes.push([cx0, 32, cx0 + cw, y0]);
     rect(b, 16, 46, 14, y0 - 46, W[0]);                                                      // the breast's shade on the wall west of it
-    dressed(b, cx0 + 6, 46, cw - 12, gy - 46, S, { bh: 14, bw: 26, base: 3, seed: 61, gy }); rect(b, cx0 + cw - 7, 46, 1, gy - 46, S[5]); rect(b, cx0 + 6, 46, 1, gy - 46, S[1]);
-    dressed(b, cx0, gy + 7, cw, y0 - 58 - gy - 7, S, { bh: 14, bw: 26, base: 3, seed: 62, gy: y0 - 58 }); rect(b, cx0 + cw - 1, gy + 7, 1, y0 - 65 - gy, S[5]); rect(b, cx0, gy + 7, 1, y0 - 65 - gy, S[1]);
+    dressed(b, cx0 + 6, 46, cw - 12, gy - 46, S, { bh: 14, bw: 26, base: 3, seed: 61, gy, vary: 0 }); rect(b, cx0 + cw - 7, 46, 1, gy - 46, S[5]); rect(b, cx0 + 6, 46, 1, gy - 46, S[1]);
+    dressed(b, cx0, gy + 7, cw, y0 - 58 - gy - 7, S, { bh: 14, bw: 26, base: 3, seed: 62, gy: y0 - 58, vary: 0 }); rect(b, cx0 + cw - 1, gy + 7, 1, y0 - 65 - gy, S[5]); rect(b, cx0, gy + 7, 1, y0 - 65 - gy, S[1]);
     chimneypiece(P, cx0, cw, y0); portrait(b, hx - 23, gy + 30, 46, 58); shade(hx - 27, gy + 34, hx - 24, gy + 88);
     mantelClock(b, hx - 5, y0 - 58); candlestick(P, cx0 + 9, y0 - 58, 15); candlestick(P, cx0 + cw - 11, y0 - 58, 15);
     // one stone, and a warm one: the whole breast takes the lamps' ramp at its own values; the fire's key is the
     // reveal of the arch (a band of it, three px deep) and the glow it throws on the hearth and the boards
     for (let y = 46; y < y0 + 6; y++) for (let x = (y < y0 ? cx0 - 7 : 18); x < (y < y0 ? cx0 + cw + 7 : 126); x++) P.lm.cool(x, y);
     glow(P, hx, y0 - 18, [[24, 2], [56, 1]], 0.9, P.lm, { fire: 1 });
-    lightRegion(P, hx - 34, y0 - 48, hx + 34, y0 - 1, (xx, yy) => { const d = archD(xx, yy, hx, y0, HEARTH.w, HEARTH.h, HEARTH.k); return d > 0 && d < 3.2 && !(Math.abs(xx + 0.5 - hx) < 7 && yy < y0 - 37) ? 2 : 0; }, 2); lightRegion(P, hx - 60, y0, hx + 90, y0 + 3, (xx, yy) => (Math.abs(xx - hx - 12) < 72 - (yy - y0) * 12 ? 1 : 0), 2); }
+    lightRegion(P, hx - 34, y0 - 48, hx + 34, y0 - 1, (xx, yy) => { const d = archD(xx, yy, hx, y0, HEARTH.w, HEARTH.h, HEARTH.k); return d > 0 && d < 3.2 && !(Math.abs(xx + 0.5 - hx) < 7 && yy < y0 - 37) ? (Math.abs(xx + 0.5 - hx) < 13 ? 1 : 2) : 0; }, 2); lightRegion(P, hx - 60, y0, hx + 90, y0 + 3, (xx, yy) => (Math.abs(xx - hx - 12) < 72 - (yy - y0) * 12 ? 1 : 0), 2); }
   // ---- the bedchamber on the gallery: the tester bed
   testerBed(P, 57, gy, 92);
   // the gallery's boards are the platform; under its edge a moulded beam on oak posts
@@ -480,7 +480,7 @@ function paintLodge(room) {
   // under the stair: the clock, the globe, his trunks as they came off the coach; the chart of the road on the stair's wall
   longcase(b, 289, y0, 84); globe(b, 348, y0, 50); trunk(b, 374, y0, 36, 15); trunk(b, 379, y0 - 15, 24, 10); chart(b, 394, gy + 26, 54, 36);
   // ---- east of the stair: the writing table and its chair under the great window; his hat and his sword by the door
-  xChair(b, 478, y0, 1); desk(b, 504, y0, 64, 31); pegRail(b, 572, y0 - 64);
+  deskChair(b, 480, y0, 1); desk(b, 504, y0, 64, 31); pegRail(b, 572, y0 - 64);
   // the door to the street: a moulded case, its head carved with the lozenge band, the porch's boards in the dark
   // beyond (the oak leaf is the game's: src/doors.js)
   { const hx = 40 * TILE - 30, dt = 18 * TILE; rect(b, hx, dt, 30, y0 - dt, F.black[0]); for (let x = hx + 4; x < hx + 30; x += 7) rect(b, x, dt + 6, 1, y0 - dt - 6, F.black[1]); rect(b, hx, y0 - 3, 30, 3, F.black[2]);
@@ -488,7 +488,7 @@ function paintLodge(room) {
     rect(b, hx - 10, dt - 16, 40, 16, W[2]); rect(b, hx - 11, dt - 18, 42, 3, W[2]); rect(b, hx - 10, dt - 18, 40, 1, W[3]); lozengeBand(b, hx - 8, dt - 13, 38, 2); rect(b, hx - 10, dt - 3, 40, 2, W[3]); rect(b, hx - 10, dt - 1, 40, 1, W[0]); }
   // ---- solid things. The ceiling: joists end on, a principal beam's moulded end over each wall post. The end walls
   // in the same oak. The floor: broad boards butted where they fall, a nail each side; joists and stone under them.
-  rect(t, 0, 0, Wd, 2 * TILE, W[0]); rect(t, 0, 2 * TILE - 13, Wd, 2, W[1]);
+  rect(t, 0, 0, Wd, 2 * TILE, W[0]); rect(t, 0, 2 * TILE - 13, Wd, 2, W[1]); rect(t, 0, 2 * TILE - 11, Wd, 3, F.black[0]);
   for (let x = 6; x < Wd; x += 23) { if (POSTS.some((px) => Math.abs(x + 4 - px - 5) < 16)) continue; rect(t, x, 2 * TILE - 9, 8, 9, W[1]); rect(t, x + 7, 2 * TILE - 9, 1, 9, W[2]); rect(t, x, 2 * TILE - 1, 8, 1, W[0]); }
   for (const px of POSTS) { rect(t, px - 3, 2 * TILE - 14, 16, 14, W[2]); rect(t, px + 12, 2 * TILE - 14, 1, 14, W[3]); rect(t, px - 3, 2 * TILE - 14, 1, 14, W[1]); rect(t, px - 3, 2 * TILE - 4, 16, 1, W[1]); rect(t, px - 3, 2 * TILE - 3, 16, 2, W[3]); rect(t, px - 3, 2 * TILE - 1, 16, 1, W[0]); rect(t, px + 2, 2 * TILE - 11, 6, 5, W[1]); rect(t, px + 2, 2 * TILE - 7, 6, 1, W[3]); }
   for (const [wx, wh] of [[0, P.H], [39 * TILE, 18 * TILE]]) { rect(t, wx, 0, TILE, wh, W[1]); for (let yy = 40; yy < wh - 30; yy += 62) panel(t, wx + 3, yy, TILE - 6, 54, 1, 0); rect(t, wx ? wx : TILE - 1, 0, 1, wh, W[wx ? 0 : 2]); }
@@ -505,7 +505,7 @@ function paintLodge(room) {
   shade(126, gy + 14, 265, gy + 40);
   for (let x = 276; x < 448; x++) shade(x, gy + (x - 272) + 22, x, Math.min(y0 - 1, gy + (x - 272) + 31));
   for (const px of POSTS) shade(px - 5, 64, px - 1, px === 614 ? 18 * TILE - 20 : y0 - 13);
-  shade(324, 118, 327, 172); shade(390, gy + 28, 393, gy + 64); shade(285, y0 - 78, 288, y0 - 1); shade(498, y0 - 30, 503, y0 - 1); shade(144, y0 - 46, 148, y0 - 1); shade(369, y0 - 24, 373, y0 - 1);
+  shade(324, 118, 327, 172); shade(390, gy + 28, 393, gy + 64); shade(285, y0 - 78, 288, y0 - 1); shade(498, y0 - 30, 503, y0 - 1); shade(144, y0 - 46, 148, y0 - 1);
   for (const [x0, x1] of [[146, 208], [288, 312], [334, 364], [372, 412], [478, 570]]) shade(x0, y0, x1, y0);
   // ---- candles are the game's; their pools are patches, by the same rule as every other flame's
   const candles = room.ents.filter((e) => e.type === 'candle');

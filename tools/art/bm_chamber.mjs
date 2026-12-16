@@ -316,7 +316,7 @@ export function testerBed(P, x, y0, len = 92) {
 // a travelling trunk: dark hide over a domed lid, two straps with their buckles, a carrying handle on its end, a
 // small plate with his initial
 export function trunk(img, x, y0, w = 36, h = 18) {
-  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const dome = j === 0 && (k < 2 || k > w - 3); if (dome) continue; img.px(x + k, y0 - h + j, idx(LE, j === 0 ? 3 : j === h - 1 || k === 0 ? 0 : j === 5 ? 0 : j === 6 ? 2 : k === w - 1 ? 3 : j < 5 ? 2 : 1)); }
+  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const dome = j === 0 && (k < 2 || k > w - 3); if (dome) continue; img.px(x + k, y0 - h + j, idx(LE, j === 0 ? 4 : j === 1 ? 3 : j === h - 1 || k === 0 ? 0 : j === 5 ? 0 : j === 6 ? 2 : k >= w - 2 ? 3 : j < 5 ? 2 : 1)); }
   for (const k of [7, w - 10]) { rect(img, x + k, y0 - h, 3, h, CL[2]); rect(img, x + k + 2, y0 - h, 1, h, CL[4]); rect(img, x + k, y0 - h, 3, 1, CL[4]); rect(img, x + k, y0 - h + 7, 3, 2, BZ[4]); img.px(x + k + 1, y0 - h + 7, BZ[6]); }
   rect(img, x + (w >> 1) - 2, y0 - h + 8, 5, 4, BZ[3]); rect(img, x + (w >> 1) - 2, y0 - h + 8, 5, 1, BZ[5]); rect(img, x + (w >> 1) - 1, y0 - h + 10, 3, 1, LE[0]);
   rect(img, x + w, y0 - h + 7, 1, 5, CL[2]); rect(img, x + w + 1, y0 - h + 8, 1, 3, CL[4]);
@@ -329,9 +329,9 @@ export function wingChair(img, x, y0, side = -1) {
   im.poly([[28, 2], [36, 2], [38, 5], [36, 42], [26, 42], [27, 5]], (xx, yy) => L[yy < 4 ? 4 : 3]);
   for (let j = 5; j < 42; j++) { const xr = Math.round(37.4 - (j - 5) * 0.05); im.px(xr, j, L[4]); im.px(xr - 1, j, L[4]); im.px(xr - 2, j, L[j % 9 === 4 ? 2 : 3]); }
   im.poly([[29, 4], [21, 4], [17, 7], [15, 13], [15, 19], [17, 24], [21, 27], [28, 27]], (xx, yy) => L[yy > 22 ? 2 : xx < 18 ? 4 : 3]);
-  im.line(28, 4, 21, 4, L[4]); im.line(21, 4, 17, 7, L[4]); for (let j = 6; j < 27; j++) im.px(28, j, L[1]); im.line(19, 9, 19, 21, L[2]); im.line(23, 8, 23, 23, L[2]);
+  im.line(28, 4, 21, 4, L[4]); im.line(28, 5, 21, 5, L[4]); im.line(21, 4, 17, 7, L[4]); im.line(21, 5, 18, 7, L[4]); for (let j = 6; j < 27; j++) im.px(28, j, L[1]); im.line(19, 9, 19, 21, L[2]); im.line(23, 8, 23, 23, L[2]);
   rect(im, 9, 27, 19, 7, L[3]); rect(im, 9, 27, 19, 1, L[4]); rect(im, 9, 33, 19, 1, L[1]);
-  im.ellipse(9, 30.5, 5, 5, (xx, yy, u, v) => L[v < -0.3 ? 4 : v > 0.55 ? 2 : 3]); im.ellipse(8.5, 30.5, 2, 2, L[2]); rect(im, 8, 30, 1, 1, BZ[5]);
+  im.ellipse(9, 30.5, 4.5, 4.5, (xx, yy, u, v) => L[v < -0.35 ? 4 : v > 0.5 ? 2 : 3]);
   rect(im, 8, 34, 20, 4, L[3]); rect(im, 8, 34, 20, 1, L[4]); rect(im, 8, 37, 20, 1, L[1]); im.ellipse(7, 36.5, 3, 2.5, (xx, yy, u, v) => L[v < -0.2 ? 4 : 3]);
   rect(im, 8, 38, 20, 4, L[2]);
   rect(im, 6, 42, 31, 3, L[1]); rect(im, 6, 42, 31, 1, L[2]); for (let k = 7; k < 36; k += 3) im.px(k, 43, BZ[5]);
@@ -408,18 +408,17 @@ export function desk(img, x, y0, w = 64, h = 31) {
   rect(img, x + 42, t - 4, 5, 4, IR[2]); rect(img, x + 42, t - 4, 5, 1, IR[4]); rect(img, x + 46, t - 3, 1, 3, IR[3]); img.blit(grid(QUILL, { p: PL[3], P: PL[4] }), x + 44, t - 15);
   img.blit(grid(THINGS.glass[0], THINGS.glass[1]()), x + 51, t - 7); glass(img, x + 58, t);
 }
-// An X-chair: two curved frames crossing under a leather seat slung between the arms, a brass boss where they
-// cross, a leather back. side 1 faces east. 22 wide, 38 tall.
-export function xChair(img, x, y0, side = 1) {
-  const im = new Img(24, 40);
-  for (const dir of [1, -1]) for (let i = 0; i <= 60; i++) { const s = i / 60, px = Math.round(12 + dir * (-9 + 18 * s)), py = Math.round(38 - 25 * (0.5 - 0.5 * Math.cos(Math.PI * s)) - s * 0); for (let q = 0; q < 2; q++) { im.px(px + q, py, W[q ? (dir > 0 ? 4 : 3) : 2]); } }
-  rect(im, 1, 11, 22, 2, W[3]); rect(im, 1, 11, 22, 1, W[5]); for (const kx of [0, 21]) { rect(im, kx, 10, 3, 4, W[3]); rect(im, kx + 1, 10, 2, 2, W[5]); }
-  for (let k = 3; k < 21; k++) { const sag = Math.round(2 * Math.sin(((k - 3) / 17) * Math.PI)); rect(im, k, 13 + sag, 1, 3, LE[2]); im.px(k, 13 + sag, LE[4]); im.px(k, 15 + sag, LE[1]); }
-  rect(im, 2, 1, 2, 10, W[2]); rect(im, 3, 1, 1, 10, W[4]); rect(im, 1, 2, 5, 7, LE[2]); rect(im, 5, 2, 1, 7, LE[4]); rect(im, 1, 2, 5, 1, LE[3]); rect(im, 2, 0, 2, 1, W[4]);
-  rect(im, 11, 24, 3, 3, BZ[4]); rect(im, 12, 24, 2, 2, BZ[6]);
-  for (const fx of [1, 19]) { rect(im, fx, 38, 4, 2, W[3]); rect(im, fx, 38, 4, 1, W[4]); }
+// A low-backed chair for the writing table, from the side (side 1 faces east): a turned back post with a leather
+// rest, a stuffed leather seat on its rail, turned front leg, a stretcher. 19 wide, 37 tall.
+export function deskChair(img, x, y0, side = 1) {
+  const im = new Img(21, 39);
+  rect(im, 2, 3, 3, 35, W[2]); rect(im, 4, 3, 1, 35, W[4]); rect(im, 2, 1, 3, 2, W[3]); rect(im, 3, 0, 2, 1, W[5]); rect(im, 1, 16, 5, 2, W[3]);
+  rect(im, 5, 4, 3, 11, LE[2]); rect(im, 7, 4, 1, 11, LE[4]); rect(im, 5, 4, 3, 1, LE[3]); rect(im, 5, 14, 3, 1, LE[1]);
+  rect(im, 3, 19, 16, 4, LE[3]); rect(im, 4, 18, 14, 1, LE[4]); rect(im, 3, 22, 16, 1, LE[1]); rect(im, 18, 19, 1, 3, LE[4]);
+  rect(im, 2, 23, 18, 3, W[2]); rect(im, 2, 23, 18, 1, W[4]); for (let k = 4; k < 19; k += 3) im.px(k, 24, BZ[5]);
+  rect(im, 16, 26, 3, 12, W[2]); rect(im, 18, 26, 1, 12, W[4]); rect(im, 15, 30, 5, 2, W[3]); rect(im, 5, 32, 11, 2, W[2]); rect(im, 5, 32, 11, 1, W[3]);
   im.outline(W[0]);
-  img.blit(side > 0 ? im : im.flipX(), x, y0 - 40);
+  img.blit(side > 0 ? im : im.flipX(), x, y0 - 39);
 }
 // a chart of the Long Road in an oak frame, hung by a cord from a nail: the coast, the road in red, a compass rose
 export function chart(img, x, y, w, h) {
@@ -472,7 +471,7 @@ export function corona(P, cx, yTop, drop = 30, img = P.back) {
   for (const dx of [-12, 12]) img.blit(grid(['.x.', 'xXx', '.X.', 'xXx'], { x: BZ[4], X: BZ[6] }), cx + dx - 1, ry);
   candle(cx - 24, ry - 1, false); candle(cx, ry + 3, false); candle(cx + 23, ry - 1, false);
   rect(img, cx, ry + 6, 1, 4, BZ[3]); rect(img, cx - 1, ry + 10, 3, 3, BZ[5]); rect(img, cx - 1, ry + 12, 3, 1, BZ[3]); img.px(cx, ry + 13, BZ[4]);
-  lampPool(P, cx + 0.5, ry - 6, 40);
+  lampPool(P, cx, ry - 6, 34);
 }
 // a fender before the fire and the two firedogs behind it, on the layer the flames are drawn under
 export function fender(img, cx, y0, hw = 31, dog = 19) {
@@ -512,7 +511,7 @@ export function chimneypiece(P, cx0, cw, y0) {
   // The iron basket on its feet; three split logs in it (round in section, bark outside, the pale end grain to the
   // east, embers along the top). The live fire is drawn by src/hearths.js, under the fender and the firedogs.
   for (let k = -18; k < 18; k++) { b.px(hx + k, y0 - 6, IR[3]); if ((k + 18) % 6 === 0) for (let j = 0; j < 6; j++) b.px(hx + k, y0 - 6 + j, IR[2]); }
-  for (const [lx, ly, lw] of [[-17, 9, 21], [-3, 9, 20], [-10, 13, 19]]) { for (let k = 0; k < lw; k++) for (let j = 0; j < 4; j++) { if ((j === 0 || j === 3) && (k === 0 || k >= lw - 1)) continue; b.px(hx + lx + k, y0 - ly + j, j === 0 ? A.ember[3] : j === 3 ? E.bark[0] : j === 1 ? E.bark[3] : E.bark[(k % 7) === 3 ? 1 : 2]); }
+  for (const [lx, ly, lw] of [[-17, 9, 21], [-3, 9, 20], [-10, 13, 19]]) { for (let k = 0; k < lw; k++) for (let j = 0; j < 4; j++) { if ((j === 0 || j === 3) && (k === 0 || k >= lw - 1)) continue; if (j === 0 && (k < 2 || k >= lw - 2)) continue; b.px(hx + lx + k, y0 - ly + j, j === 0 ? A.ember[k % 5 === 2 ? 2 : 3] : j === 3 ? E.bark[0] : j === 1 ? E.bark[3] : E.bark[1]); }
     b.ellipse(hx + lx + lw - 2, y0 - ly + 2, 2, 2, (xx, yy, u, v) => (Math.hypot(u, v) < 0.5 ? W[3] : W[4])); }
   fender(P.tiles, hx, y0, 31, 14);
 }
