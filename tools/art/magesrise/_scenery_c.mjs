@@ -2,7 +2,7 @@
 //  sf_tracer_desk sf_college_bench sf_scroll_urn sf_grimoire_weight sf_glyph_crate sf_glyph_banker sf_herb_trough sf_ward_jar
 import { mk, item, shifted, Shape, render, box, cyl, flat, block, stoneSh, streaks, footGrime, glyph, etch, nail, prism, rock, limb, strap, post, timber, turned,
   chain, padlock, hangCloth, idx, cylTone, up, dn, H, cl, lerp, PL, ST, DP, IR, BZ, GV, GL, IC, WD, BK, EA, GR, LF, MS, VB, OC, ROY, CRV, CRB, OAK, SLT, RB, RG, RK, VG,
-  SH, FB, GB, HS, BN } from './_scenery_kit.mjs';
+  SH, FB, GB, HS, BN, CD } from './_scenery_kit.mjs';
 import { Z } from './_scenery_kit.mjs';
 const FL = Z.flesh;                                                                              // sage grey-green
 
@@ -33,13 +33,12 @@ const tracerDesk = () => mk(56, 52, (im) => { const img = shifted(im, 6);
 });
 
 // ---------------------------------------------------------------- 18 college bench
-const collegeBench = () => mk(62, 28, (img) => {
-  // two stone ends pierced with a lozenge in a lozenge (the Rise's slate cut), the oak seat bedded on them at 22
-  for (const x0 of [6, 45]) { const sh = new Shape(62, 28); sh.poly([[x0, 28], [x0, 9], [x0 + 11, 9], [x0 + 11, 28]], 1);
-    for (let y = 12; y < 26; y++) for (let x = x0; x < x0 + 11; x++) { const d = Math.abs(x + 0.5 - (x0 + 5.5)) / 3.6 + Math.abs(y + 0.5 - 19) / 5.6; if ((d < 1 && d > 0.62) || d < 0.28) sh.set(x, y, 0); }
-    stoneSh(img, sh, 1, PL, 3, { tone: (x, y) => (y > 25 ? -1 : 0) });
-    for (let y = 12; y < 26; y++) for (let x = x0; x < x0 + 11; x++) { if (img.a(x, y)) continue; if (img.a(x, y - 1) && !img.a(x, y)) {} }
-    for (let y = 12; y < 27; y++) for (let x = x0 + 1; x < x0 + 11; x++) if (!img.a(x, y) && img.a(x, y + 1) && y < 26) img.px(x, y + 1, PL[4]);    // the lit sills of the piercings
+const collegeBench = () => mk(62, 24, (img) => {
+  // two stone ends pierced with a lozenge in a lozenge (the Rise's slate cut), the oak seat bedded on them at 18
+  for (const x0 of [6, 45]) { const sh = new Shape(62, 24); sh.poly([[x0, 24], [x0, 9], [x0 + 11, 9], [x0 + 11, 24]], 1);
+    for (let y = 11; y < 23; y++) for (let x = x0; x < x0 + 11; x++) { const d = Math.abs(x + 0.5 - (x0 + 5.5)) / 3.6 + Math.abs(y + 0.5 - 16.5) / 4.6; if ((d < 1 && d > 0.62) || d < 0.28) sh.set(x, y, 0); }
+    stoneSh(img, sh, 1, PL, 3, { tone: (x, y) => (y > 21 ? -1 : 0) });
+    for (let y = 11; y < 22; y++) for (let x = x0 + 1; x < x0 + 11; x++) if (!img.a(x, y) && img.a(x, y + 1)) img.px(x, y + 1, PL[4]);    // the lit sills of the piercings
   }
   timber(img, 2, 6, 58, 4, OAK, 3, { seed: 5 });
   for (let x = 3; x < 59; x += 9) { img.px(x, 6, OAK[5]); img.px(x + 1, 6, OAK[5]); }
@@ -47,42 +46,42 @@ const collegeBench = () => mk(62, 28, (img) => {
   // the royal-blue mantle folded over the west end: two folds lying on the seat, the rest hanging down its front edge
   for (let y = 3; y < 6; y++) for (let x = 7; x < 21; x++) { const ph = (x - 7) % 5; img.px(x, y, idx(ROY, 3 + (y === 3 ? 1 : 0) + (ph === 4 ? -1 : ph > 1 ? 1 : 0))); }
   hangCloth(img, 7, 20, 6, 11, ROY, 3, { fold: 4, seed: 3, slant: 4 });
-  for (let x = 7; x < 21; x++) { let y = 6; while (img.a(x, y + 1) && y < 22) y++; img.px(x, y, GL[3]); }  // the hem's lighter braid
+  for (let x = 7; x < 21; x++) { let y = 6; while (img.a(x, y + 1) && y < 20) y++; img.px(x, y, GL[3]); }  // the hem's lighter braid
 });
 
 // ---------------------------------------------------------------- 19 urn of rolled ward-charts
 const scrollUrn = () => mk(28, 44, (im) => { const img = shifted(im, 2);
   // the charts first (the urn's mouth covers their feet): rolled, tied, at their own angles
   const rolls = [[9, 16, 5, 1, 4, OC], [12, 16, 10, -4, 3, ROY], [15, 16, 14, 0, 4, null], [18, 16, 22, 3, 3, OC], [21, 16, 20, 6, 4, ROY], [14, 16, 6, -7, 3, null]];
-  for (const [x, y, x1, y1, w, tie] of rolls) { limb(img, x, y, x1, y1, w, w, GB, 2); const tx = lerp(x, x1, 0.55), ty = lerp(y, y1, 0.55); if (tie) for (let k = -1; k <= 0; k++) for (let j = -1; j <= 1; j++) img.px(Math.round(tx + j * 0.6), Math.round(ty + k), tie[2 + (j > 0 ? 1 : 0)]);
-    const L = Math.hypot(x1 - x, y1 - y), ex = x1 + (x1 - x) / L * 0.5, ey = y1 + (y1 - y) / L * 0.5; img.px(Math.round(ex), Math.round(ey), GB[4]); }
+  for (const [x, y, x1, y1, w, tie] of rolls) { limb(img, x, y, x1, y1, w, w, GB, 1); const tx = lerp(x, x1, 0.55), ty = lerp(y, y1, 0.55); if (tie) for (let k = -1; k <= 0; k++) for (let j = -1; j <= 1; j++) img.px(Math.round(tx + j * 0.6), Math.round(ty + k), tie[2 + (j > 0 ? 1 : 0)]);
+    const L = Math.hypot(x1 - x, y1 - y), ex = x1 + (x1 - x) / L * 0.5, ey = y1 + (y1 - y) / L * 0.5; img.px(Math.round(ex), Math.round(ey), GB[2]); }
   // the urn: a turned stoneware body, slate-blue glaze over a ribbed belly, the foot left raw buff clay
   turned(img, 14, [[15, 9], [16, 10], [17, 8.5], [19, 7], [21, 8], [24, 10], [29, 10.5], [33, 9.5], [36, 7], [37, 5.5], [38, 6.5], [41, 6.5]], SLT, 3);
   for (let y = 15; y < 42; y++) for (let x = 0; x < 28; x++) { const c = img.get(x, y); if (!img.a(x, y)) continue; const i = SLT.indexOf(c); if (i < 0) continue;
-    if (y >= 36) img.px(x, y, idx(GB, i - 1)); else if ((y === 25 || y === 28 || y === 31) ) img.px(x, y, idx(SLT, i - 1)); }
+    if (y >= 36) img.px(x, y, idx(GB, Math.min(2, i - 2))); else if ((y === 25 || y === 28 || y === 31) ) img.px(x, y, idx(SLT, i - 1)); }
   for (let x = 4; x < 25; x++) if (img.a(x, 15)) img.px(x, 15, x > 16 ? SLT[5] : SLT[4]);                   // the lip
   for (let x = 6; x < 23; x++) if (img.a(x, 16)) img.px(x, 16, DP[0]);                                    // the dark of the mouth
   glyph(img, 11, 19, 4, 0, { rows: [0, 1, 2, 3, 4], cols: [0, 1, 2, 3, 4] });
 });
 
 // ---------------------------------------------------------------- 20 grimoires under a ward-weight
-const grimoireWeight = () => mk(36, 32, (im) => { const img = shifted(im, 2);
-  // three thick books lying flat, spines to us, each a different binding, raised cords on the spines, brass corners
-  // three grimoires lying flat, their fore-edges to us: thick page-blocks between boards that stand proud of them, each binding different
-  const books = [[3, 22, 30, 7, HS, 2], [5, 16, 26, 6, VG, 1], [4, 10, 28, 6, BK, 3]];
+const grimoireWeight = () => mk(28, 32, (im) => { const img = shifted(im, 2);
+  // three grimoires lying flat (about half a metre long), their fore-edges to us: thick page-blocks between boards that stand proud of
+  // them, each binding different; the old leaves gone dun, their lines dark, only the top leaf catching the moon
+  const books = [[3, 22, 22, 7, HS, 2], [5, 16, 19, 6, VG, 1], [4, 10, 21, 6, BK, 3]];
   for (const [x, y, w, h, R, b] of books) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let c;
       if (j === 0 || j === h - 1) c = idx(R, b + (j === 0 ? 1 : -1) + (i === w - 1 ? 1 : 0));                         // the boards
       else if (i === 0 || i === w - 1) c = idx(R, b + (i === w - 1 ? 0 : -1));                                         // the covers' turn-ins at the ends
-      else { const lit = j === 1; c = (j + (i >> 3)) % 2 && !lit ? GB[1] : GB[lit ? 3 : 2]; if (i > w - 4) c = GB[lit ? 4 : 3]; }          // the page-block, its leaves in lines
+      else { const lit = j === 1; c = lit ? GB[i > w - 5 ? 2 : 1] : (j + (i >> 3)) % 2 ? RB[1] : GB[1]; if (!lit && i > w - 4) c = GB[1]; }   // the page-block, its leaves in lines
       img.px(x + i, y + j, c); }
-    for (const i of [0, w - 2]) { img.px(x + i, y, BZ[3]); img.px(x + i + 1, y, BZ[4]); img.px(x + i, y + h - 1, BZ[2]); img.px(x + i + 1, y + h - 1, BZ[3]); } }
-  for (const [x, y] of [[12, 13], [13, 13], [20, 19], [21, 19], [27, 25], [28, 25]]) img.px(x, y, BK[1]);                // a ribbon's end, a torn leaf
+    for (const i of [0, w - 2]) { img.px(x + i, y, BZ[2]); img.px(x + i + 1, y, BZ[3]); img.px(x + i, y + h - 1, BZ[1]); img.px(x + i + 1, y + h - 1, BZ[2]); } }
+  for (const [x, y] of [[10, 13], [11, 13], [15, 19], [16, 19], [21, 25], [22, 25]]) img.px(x, y, BK[1]);                // a ribbon's end, a torn leaf
   // the strap round the stack, its buckle
-  for (let y = 10; y < 29; y++) { img.px(24, y, RG[2]); img.px(25, y, RG[3]); } for (const [dx, dy] of [[-1, 0], [2, 0], [-1, 1], [2, 1], [-1, 2], [0, 2], [1, 2], [2, 2]]) img.px(24 + dx, 18 + dy, IR[dx > 0 ? 4 : 2]);
+  for (let y = 10; y < 29; y++) { img.px(19, y, RG[2]); img.px(20, y, RG[3]); } for (const [dx, dy] of [[-1, 0], [2, 0], [-1, 1], [2, 1], [-1, 2], [0, 2], [1, 2], [2, 2]]) img.px(19 + dx, 18 + dy, IR[dx > 0 ? 4 : 2]);
   // the ward-weight: a tapered block of glyph-stone (a scale-weight's shape) with an iron lifting ring on its top
-  const wt = new Shape(36, 30); wt.poly([[8, 10], [10, 3], [20, 3], [22, 10]], 1); stoneSh(img, wt, 1, PL, 3, { east: 0.74 });
-  glyph(img, 13, 3, 1, 1, { rows: [1, 2, 3, 4, 5, 6] });
-  for (const [dx, dy, t] of [[0, 0, 3], [1, 0, 4], [2, 0, 4], [-1, 1, 2], [3, 1, 4], [-1, 2, 2], [3, 2, 3]]) img.px(14 + dx, 0 + dy, IR[t]);
+  const wt = new Shape(28, 30); wt.poly([[7, 10], [9, 3], [19, 3], [21, 10]], 1); stoneSh(img, wt, 1, PL, 3, { east: 0.74 });
+  glyph(img, 12, 3, 1, 1, { rows: [1, 2, 3, 4, 5, 6] });
+  for (const [dx, dy, t] of [[0, 0, 3], [1, 0, 4], [2, 0, 4], [-1, 1, 2], [3, 1, 4], [-1, 2, 2], [3, 2, 3]]) img.px(13 + dx, 0 + dy, IR[t]);
 });
 
 // ---------------------------------------------------------------- 21 crate of ward-blanks
@@ -143,16 +142,18 @@ const DT = Z.dirt;
 // ---------------------------------------------------------------- 24 ward-water jar on a ring-stand
 const wardJar = () => mk(26, 44, (img) => {
   const cx = 13;
-  // the iron ring-stand: three legs (two seen, one behind), a ring round the jar's belly, a hook for the dipper
-  limb(img, 6, 25, 3, 43, 2, 2, IR, 2); limb(img, 20, 25, 23, 43, 2, 2, IR, 3); limb(img, 13, 26, 13, 42, 2, 2, IR, 1);
-  // the jar: lidded, a blue glaze, a band of raw clay with the glyphs, its foot unglazed
-  turned(img, cx, [[6, 3], [7, 5], [8, 5], [9, 4.5], [10, 5.5], [13, 8], [18, 9.5], [24, 9], [30, 7], [34, 5], [35, 4.5]], GL, 1);
-  for (let y = 0; y < 44; y++) for (let x = 0; x < 26; x++) { const c = img.get(x, y), i = GL.indexOf(c); if (i < 0) continue; if (y >= 32) img.px(x, y, idx(GB, i - 1)); else if (y >= 15 && y <= 19) img.px(x, y, idx(GB, i)); }
+  // a squat ward-stone socle for it to stand on: a drum and a set-back top course
+  block(img, 4, 37, 18, 7, PL, 2, { hi: 1, seed: 3 }); block(img, 6, 35, 14, 2, PL, 3, { hi: 1, bevel: false });
+  // the jar: a dull blue matte glaze in three hard tones (no shine), a band of raw clay round it with the glyphs, its foot unglazed
+  const prof = [[2, 1.2], [3, 1.6], [4, 4], [5, 5.5], [6, 5.5], [7, 4.4], [9, 4.4], [10, 5.6], [12, 7.6], [14, 8.7], [18, 9.5], [23, 9.4], [27, 8.2], [31, 6.2], [33, 5], [34, 5]];
+  const rAt = (y) => { for (let i = 0; i + 1 < prof.length; i++) { const [y0, r0] = prof[i], [y1, r1] = prof[i + 1]; if (y >= y0 && y <= y1) return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0 || 1); } return 0; };
+  for (let y = 2; y <= 34; y++) { const r = rAt(y + 0.5), grow = r - rAt(y - 0.5); for (let x = 0; x < 26; x++) { const u = (x + 0.5 - cx) / r; if (Math.abs(u) > 1) continue;
+    let t = (u < -0.55 ? -1 : u > 0.4 ? 1 : 0) + (grow > 0.5 ? 1 : 0) - (y === 6 ? 1 : 0);
+    if (y >= 31) img.px(x, y, idx(GB, 1 + Math.min(t, 0) + (u > 0.4 ? 0 : 0)));
+    else if (y >= 15 && y <= 19) img.px(x, y, idx(GB, 1 + Math.min(t, 1)));
+    else img.px(x, y, idx(CD, 3 + t)); } }
+  for (let x = cx - 4; x <= cx + 4; x++) img.px(x, 34, PL[1]);                                       // its shadow on the socle
   for (let k = 0; k < 3; k++) glyph(img, 6 + k * 5, 15, [5, 0, 2][k], 0, { rows: [0, 2, 3, 4, 6], cols: [0, 1, 2, 3] });
-  turned(img, cx, [[2, 1], [3, 1.5], [4, 4], [5, 6], [6, 6]], GL, 2);                                    // the lid and its knop
-  for (let x = cx - 9; x <= cx + 9; x++) if (img.a(x, 25)) img.px(x, 25, IR[x > cx ? 4 : 3]), img.px(x, 26, IR[1]);   // the ring at its belly
-  // the dipper hung on the ring
-  for (let j = 0; j < 9; j++) { img.px(22, 27 + j, BZ[3]); } for (let j = 0; j < 4; j++) for (let i = -2; i <= 1; i++) img.px(22 + i, 36 + j, BZ[j === 0 ? 4 : i > 0 ? 3 : 2]);
 });
 
 export const ITEMS = [
@@ -163,5 +164,5 @@ export const ITEMS = [
   item('sf_glyph_crate', 'crate of ward-blanks', glyphCrate),
   item('sf_glyph_banker', "glyph-cutter's banker", glyphBanker),
   item('sf_herb_trough', 'planter of ward-herbs', herbTrough),
-  item('sf_ward_jar', 'ward-water jar on a ring-stand', wardJar),
+  item('sf_ward_jar', 'ward-water jar on a socle', wardJar),
 ];

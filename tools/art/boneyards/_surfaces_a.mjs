@@ -189,58 +189,63 @@ export const ITEMS = [
     }
     return settle(shade(im, -1));
   } },
-  // 6. the grave earth cut away: crisp strata (dark humus, packed chalk rubble, laminated brown clay, a flint gravel seam, dark
-  // clay), a grave cut through them backfilled in mixed lumps, the old coffin at its foot seen from the side, yew roots
-  { k: 'by_grave_earth', title: 'Grave earth cut away: strata, a rotted coffin, yew roots', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, DT, 1), Wv = field(5, S, 4, 3), Wv2 = field(8, S, 4, 4);
-    const tops = [0, 13, 30, 60, 76, 96], edge = (n, x) => tops[n] + Math.round(Wv(x, n * 9) * 2.6 + Wv2(x * 2, n) * 1.6);
+  // 6. the grave earth cut away, 256: crisp strata (dark humus, packed chalk rubble, laminated brown clay, a flint gravel seam, grey
+  // clay, dark clay), one grave cut through them and backfilled in mixed lumps, and at its foot ONE old coffin seen from its side: two
+  // side planks, no fittings; its lid has broken across the middle and gone down into the box in a V, the side board rotted away above
+  // it, the backfill run in over the broken boards. Yew roots of every size thread it, wandering, branching. No stone brighter than 130.
+  { k: 'by_grave_earth', title: 'Grave earth cut away: strata, a coffin with its lid fallen in, yew roots', kind: 'wall', paint() {
+    const S = 256, im = mkI(S, DT, 1), Wv = field(5, S, 4, 3), Wv2 = field(8, S, 5, 5);
+    const tops = [0, 22, 52, 108, 126, 170], edge = (n, x) => tops[n] + (n ? Math.round(Wv(x, n * 9) * 3 + Wv2(x * 2, n) * 1.6) : 0);
     const bandAt = (x, y) => { let k = 0; for (let n = 0; n < tops.length; n++) if (y >= edge(n, x)) k = n; return k; };
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       const k = bandAt(x, y), d = y - edge(k, x), lam = hash(Math.floor((x + y * 5) / 7), y, 31);
       let c;
-      if (k === 0) c = idx(DT, 1 + (lam < 0.2 ? -0.6 : lam > 0.85 ? 0.6 : 0));                                            // humus
-      else if (k === 1) c = idx(DT, 2.2);                                                                                 // rubble matrix (chalk laid next)
-      else if (k === 2) c = idx(EA, 3.2 + (lam < 0.22 ? -0.8 : lam > 0.86 ? 0.8 : 0));                                     // brown clay, laminated
-      else if (k === 3) c = idx(DT, 1.4);                                                                                 // gravel matrix
-      else if (k === 4) c = idx(EA, 2.2 + (lam < 0.2 ? -0.8 : lam > 0.88 ? 0.8 : 0));                                     // grey-brown clay
-      else c = idx(DT, 1 + (lam < 0.18 ? 0.7 : 0));                                                                       // dark clay
-      if (d === 0 && k > 0) c = idx(k === 2 || k === 4 ? EA : DT, k === 2 ? 4 : k === 4 ? 3 : 2.6);                       // a lit lip where each bed starts
-      P(im, x, y, c);
-    }
-    for (let x = 0; x < S; x++) { const y = edge(3, x) - 1; P(im, x, y, idx(RU, 1)); }                                     // iron pan at the clay's foot
-    // packed chalk lumps in the rubble bed, flint pebbles in the gravel seam (each a whole stone, lit, seated)
-    for (const [k, R] of [[1, BN], [3, ST]]) for (let x = 0; x < S;) { const q = hash(x, k, 51), w = (k === 1 ? 4 : 5) + Math.floor(q * 4), y0 = edge(k, x + (w >> 1)) + 1 + Math.floor(hash(x, k, 52) * 2), h = Math.max(3, Math.min(edge(k + 1, x + (w >> 1)) - y0 - 1, 3 + Math.floor(q * 4)));
-      for (let rr = 0; y0 + rr * (h + 1) + h < edge(k + 1, x + (w >> 1)); rr++) { const yy = y0 + rr * (h + 1) + (rr % 2), ww = rr % 2 ? w - 1 : w;
-        if (k === 1) pebble(im, x + (rr % 2 ? 2 : 0), yy, ww, h, BN, 1.3 + (hash(x, rr, 53) > 0.6 ? 0.6 : 0), { seat: false });
-        else nodule(im, x + (rr % 2 ? 2 : 0), yy, ww, h, { ...flintTone(hash(x, rr, 54)), seed: x * 7 + rr, cortex: 0.6, gleam: ww > 6, tag: 0 }); }
-      x += w + 1 + (hash(x, k, 55) < 0.3 ? 1 : 0); void R; }
-    // the grave cut and its backfill: lumps of every bed mixed, a few chalk lumps in it
-    const cutL = (y) => 46 + Math.round(y * 0.05), cutR = (y) => 124 - Math.round(y * 0.04), cy0 = 3, cy1 = 99;
-    const BF = field(22, S, 7, 9);
-    for (let y = cy0; y < cy1; y++) for (let x = cutL(y); x < cutR(y); x++) { const g = BF(x, y * 1.5); P(im, x, y, g > 0.3 ? idx(EA, 2.6) : g < -0.3 ? idx(DT, 1.1) : idx(DT, 1.8)); }
-    for (let k = 0; k < 34; k++) { const y = cy0 + 3 + Math.floor(hash(k, 2, 26) * (cy1 - cy0 - 24)), x = cutL(y) + 3 + Math.floor(hash(k, 1, 26) * (cutR(y) - cutL(y) - 10)), q = hash(k, 3, 26);
-      if (q < 0.4) pebble(im, x, y, 3 + Math.floor(q * 6), 2 + Math.floor(q * 3), BN, 0.8); else if (q < 0.75) pebble(im, x, y, 4 + Math.floor(q * 3), 3, EA, 3.4); else pebble(im, x, y, 5, 3, DT, 0.6, { seat: false }); }
+      if (k === 0) c = idx(DT, 1 + (lam < 0.2 ? -0.6 : lam > 0.85 ? 0.6 : 0));
+      else if (k === 1) c = idx(DT, 2);
+      else if (k === 2) c = idx(EA, 3.2 + (lam < 0.22 ? -0.8 : lam > 0.86 ? 0.8 : 0));
+      else if (k === 3) c = idx(DT, 1.4);
+      else if (k === 4) c = idx(EA, 2.2 + (lam < 0.2 ? -0.8 : lam > 0.88 ? 0.8 : 0));
+      else c = idx(DT, 1.4 + (lam < 0.18 ? 0.7 : lam > 0.9 ? -0.6 : 0));
+      if (d === 0 && k > 0) c = idx(k === 2 || k === 4 ? EA : DT, k === 2 ? 4 : k === 4 ? 3 : 2.6);
+      P(im, x, y, c); }
+    for (let x = 0; x < S; x++) P(im, x, edge(3, x) - 1, idx(RU, 1));                                                     // iron pan at the clay's foot
+    // chalk lumps packed in the rubble bed, flint pebbles in the gravel seam: whole stones, lit dull, seated
+    for (let k = 0; k < 70; k++) { const x = Math.floor(hash(k, 1, 51) * S), w = 4 + Math.floor(hash(k, 2, 51) * 5), y = edge(1, x) + 2 + Math.floor(hash(k, 3, 51) * 24); if (y + 4 >= edge(2, x)) continue; pebble(im, x, y, w, 3 + Math.floor(hash(k, 4, 51) * 2), BN, hash(k, 5, 51) < 0.6 ? 0.4 : 0); }
+    for (let k = 0; k < 40; k++) { const x = Math.floor(hash(k, 1, 52) * S), w = 5 + Math.floor(hash(k, 2, 52) * 4), y = edge(3, x) + 2 + Math.floor(hash(k, 3, 52) * 10); if (y + 5 >= edge(4, x)) continue; nodule(im, x, y, w, 4 + Math.floor(hash(k, 4, 52) * 2), { ...flintTone(hash(k, 5, 52)), seed: 520 + k, cortex: 0, gt: 4, tag: false }); }
+    // the grave cut and its backfill: lumps of every bed thrown back mixed, a few chalk lumps in it
+    const cutL = (y) => 98 + Math.round(y * 0.04), cutR = (y) => 206 - Math.round(y * 0.03), cy0 = 3, cy1 = 214, BF = field(22, S, 7, 9);
+    const inCut = (x, y) => { x = ((x % S) + S) % S; return y >= cy0 && y < cy1 && x >= cutL(y) && x < cutR(y); };
+    for (let y = cy0; y < cy1; y++) for (let x = cutL(y); x < cutR(y); x++) P(im, x, y, idx(DT, BF(x, y * 1.5) > 0.2 ? 1.4 : 0.8));
+    rubble(im, { seed: 27, tries: 4000, joint: 1, w: (f, q) => (f ? 4 : 6) + Math.floor(q * (f ? 4 : 7)), h: (f, q) => 3 + Math.floor(q * (f ? 2 : 4)),
+      draw: (x, y, w, h, k) => { const q = hash(k, 1, 28), R = q < 0.35 ? EA : DT, b = q < 0.35 ? 2.8 : q < 0.7 ? 1.7 : 1.2;
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!inCut(x + i, y + j) || ((i === 0 || i === w - 1) && (j === 0 || j === h - 1))) continue;
+          P(im, x + i, y + j, idx(R, b + (j === 0 ? (i > w / 2 ? 0.7 : 0.3) : 0) - (j === h - 1 ? 0.7 : 0) - (i === 0 ? 0.3 : 0))); } } });
+    for (let k = 0; k < 40; k++) { const y = cy0 + 4 + Math.floor(hash(k, 2, 26) * 170), x = cutL(y) + 3 + Math.floor(hash(k, 1, 26) * (cutR(y) - cutL(y) - 10)), q = hash(k, 3, 26);
+      if (q < 0.4) pebble(im, x, y, 3 + Math.floor(q * 6), 2 + Math.floor(q * 3), BN, 0.3); else if (q < 0.75) pebble(im, x, y, 4 + Math.floor(q * 3), 3, EA, 3.4); else pebble(im, x, y, 5, 3, DT, 0.6, { seat: false }); }
     for (let y = cy0; y < cy1; y++) { P(im, cutL(y) - 1, y, idx(DT, 0.4)); P(im, cutL(y) - 2, y, idx(DT, 0.8)); P(im, cutR(y), y, idx(EA, 4)); P(im, cutR(y) + 1, y, idx(EA, 3)); }
-    // the coffin at the foot of the cut, a 2 m box seen from its side: moulded lid, side board in two planks, grips, nail heads; the
-    // board rotted through near the foot end shows the dark inside and the far board; the lid sags over it
-    const x0 = 54, x1 = 118, yl = 80, yb = 98, hole = (x, y) => { const u = (x - 90) / 12, v = (y - 90) / 5.6; return u * u + v * v + 0.22 * Math.sin(x * 0.8) + 0.15 * Math.sin(y * 1.3) < 1; };
-    for (let x = x0 - 1; x <= x1; x++) for (let y = yl - 1; y <= yb; y++) P(im, x, y, idx(DT, 0.5));
-    for (let x = x0; x < x1; x++) { const sag = x > 76 && x < 104 ? Math.round(Math.sin(((x - 76) / 28) * Math.PI) * 2) : 0;
-      for (let y = yl; y < yb; y++) { const j = y - yl; let c;
-        if (j < sag) c = idx(DT, 0.5);
-        else if (j - sag < 3) c = idx(WD, [2.7, 2, 1.2][j - sag]);                                       // the lid board and its lit arris
-        else if (j === 3 + sag) c = idx(WD, 0.6);
-        else if (hole(x, y)) c = y > 94 ? idx(DT, 1.2 + (hash(x >> 1, 3, 5) < 0.4 ? 0.7 : 0)) : x > 96 ? idx(WD, 0.6) : idx(BK, 0);
-        else { let t = 1.8; if (j === 10) t = 0.8; else if (j === 11) t = 2.2; if (y === yb - 1) t = 0.8; const g = hash(Math.floor((x + j * 7) / 6), j, 17); if (g < 0.16 && j !== 11) t -= 0.8; c = idx(WD, t); }
-        P(im, x, y, c); } }
-    for (let y = yl; y < yb; y++) { P(im, x0, y, idx(WD, 0.9)); P(im, x1 - 1, y, idx(WD, 2.4)); }
-    for (let x = x0 + 4; x < x1 - 3; x += 7) if (!hole(x, yl + 5) && !hole(x + 1, yl + 5)) { P(im, x, yl + 5, idx(IR, 1)); P(im, x + 1, yl + 5, idx(IR, 2.6)); }   // nail heads along the lid
-    for (const gx of [x0 + 6, x0 + 46]) { for (let i = 0; i < 10; i++) { P(im, gx + i, yl + 13, idx(IR, i === 0 || i === 9 ? 1.4 : 2.6)); P(im, gx + i, yl + 14, idx(IR, 0.8)); }   // the iron grips, a bar on two plates
-      for (const px of [gx, gx + 8]) for (let j = 0; j < 4; j++) { P(im, px, yl + 10 + j, idx(IR, 1.2)); P(im, px + 1, yl + 10 + j, idx(IR, 2.4 + (j === 0 ? 0.6 : 0))); } }
-    // yew roots: thick red-brown runners lit along their tops, tapering; one feeds in through the rotted board
-    root(im, [[-8, 18], [8, 22], [22, 30], [38, 34], [56, 44], [70, 58], [82, 74], [88, 88]], (t) => (t < 0.3 ? 4 : t < 0.65 ? 3 : 2), RU, [1.6, 0.8, 0]);
-    root(im, [[22, 31], [16, 44], [20, 58], [10, 72], [14, 88], [6, 104], [10, 120]], (t) => (t < 0.5 ? 2 : 1), RU, [1.4, 0.7, 0]);
-    root(im, [[54, 47], [70, 43], [88, 49], [104, 45], [122, 53], [136, 51]], (t) => (t < 0.4 ? 2 : 1), RU, [1.4, 0.7, 0]);
+    // yew roots: a great one wandering down from the humus with two branches, two middling ones, and fine rootlets, each its own path
+    const walk = (x, y, n, a, sd) => { const pts = [[x, y]]; for (let k = 0; k < n; k++) { a = Math.max(-1.25, Math.min(1.25, a + (hash(k, 1, sd) - 0.5) * 1.1)); const l = 6 + hash(k, 2, sd) * 9; x += Math.sin(a) * l; y += Math.cos(a) * l * (0.55 + hash(k, 3, sd) * 0.4); pts.push([x, y]); } return pts; };
+    const big = walk(30, 4, 14, 0.5, 71); root(im, big, (t) => Math.max(2, Math.round(5 - t * 3.4)), RU, [1.8, 0.8, 0.1]);
+    for (const [i, a, n, sd] of [[4, -0.9, 6, 72], [9, 0.9, 5, 73]]) { const [bx, by] = big[i]; root(im, walk(bx, by, n, a, sd), (t) => (t < 0.5 ? 3 : 2), RU, [1.6, 0.8, 0]); }
+    root(im, walk(228, 6, 9, -0.4, 74), (t) => (t < 0.4 ? 3 : 2), WD, [2.4, 1.4, 0.4]); root(im, walk(150, 10, 7, 0.7, 75), (t) => (t < 0.6 ? 3 : 2), RU, [1.6, 0.8, 0]);
+    for (const [x, y, n, a, sd] of [[70, 14, 4, -0.6, 76], [118, 30, 3, 0.4, 77], [182, 18, 4, -0.2, 78], [246, 60, 3, 0.8, 79], [12, 120, 3, 0.3, 80], [210, 140, 3, -0.7, 81]])
+    for (const [x, y, n, a, sd] of [[70, 14, 4, -0.6, 76], [118, 30, 3, 0.4, 77], [182, 18, 4, -0.2, 78], [246, 60, 3, 0.8, 79], [12, 120, 3, 0.3, 80], [210, 140, 3, -0.7, 81]]) root(im, walk(x, y, n, a, sd), 1, RU, [1.4, 1.4, 1.4]);
+    // the coffin, x 104..198, y 182..207: the side in two planks on a dark foot, the lid's edge on top; the side's top rotted out over the
+    // middle, and through the rot the lid's two halves gone down in a V, splintered where they broke, the backfill run in over them
+    const x0 = 104, x1 = 198, yt = 182, yb = 207, mid = 152, gap = (x) => { const u = (x - mid) / 15; return Math.abs(u) < 1 ? Math.max(0, Math.round(9 * (1 - u * u) + Math.sin(x * 1.7) * 1.3)) : 0; };
+    for (let x = x0 - 1; x <= x1; x++) { P(im, x, yb + 1, idx(DT, 0.4)); P(im, x, yb + 2, idx(DT, 0.8)); }
+    for (let x = x0; x < x1; x++) for (let y = yt; y <= yb; y++) { const j = y - yt, g = gap(x); let t;
+      if (j < g) continue;
+      if (j === g && g) t = 3; else if (j < 3) t = [3.4, 2.6, 1.6][j];
+      else if (j === 3 || j === 14) t = 0.8; else if (j === 15) t = 3; else if (y >= yb - 1) t = 0.8;
+      else { t = 2.4; const q = hash(Math.floor((x + j * 7) / 7), j, 17); if (q < 0.16) t -= 0.8; else if (q > 0.9) t += 0.5; }
+      if (x === x0) t -= 1; else if (x === x1 - 1 && j > 0) t += 0.6;
+      P(im, x, y, idx(WD, t)); }
+    for (let x = x0; x < x1; x++) { const g = gap(x); if (!g) continue; const lv = yt + 1 + Math.round((15 - Math.abs(x + 0.5 - mid)) * 0.55);
+      for (let y = yt; y < yt + g; y++) P(im, x, y, y < lv ? G(im, x, y - 40) : y < lv + 3 ? idx(WD, [3, 2, 1.2][y - lv]) : idx(WD, 0.8)); }
+    for (const [x, d] of [[x0 - 2, -1], [x0 - 1, 0], [x1, 0], [x1 + 1, -1]]) [3.4, 2.6, 1.6].forEach((t, j) => P(im, x, yt + j, idx(WD, t + d)));     // the lid's moulded edge overhangs the box
+    for (const [x, d] of [[x0 - 1, -1], [x1, 0]]) { P(im, x, yb - 1, idx(WD, 1.6 + d)); P(im, x, yb, idx(WD, 0.8)); }                         // and so does its foot
+    for (const [x, y, t] of [[mid - 2, 190, 3.4], [mid - 1, 191, 2.6], [mid + 1, 191, 2.6], [mid + 2, 190, 3.4]]) P(im, x, y, idx(WD, t));
     return im;
   } },
 ];
