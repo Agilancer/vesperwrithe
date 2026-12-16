@@ -1,52 +1,57 @@
 // Castle Approach large B: the toll bar, the gibbet and the broken supply cart (roster in _large_a.mjs). Every mechanism works: the bar turns on a
-// pin in an iron fork against an iron basket of basalt stones and is pulled down by a chain; the gibbet's chain runs over two sheaves to a winch
+// pin in an iron fork against an iron basket of basalt stones and is held up by a chain on a cleat; the gibbet's chain runs over two sheaves to a winch
 // drum held by a pawl; the cart's front wheel has come off its arm and the bed has nosed down onto the axle stump.
 import { mk, lg, Img, Shape, idx, E, Z, FB, ST, DP, I, WD, BK, CP, HM, RB, BAS, CYC, H, cl, hl, vl, rc, over, shift, shade,
   prism, cyclo, rockFace, timber, strap, rivet, rod, chain, chainLine, rope, pulley, hook, flameHorns, thorn, scree, wheel, sack, spill, stone, incise, tilted,
   bolt, coil } from './_large_kit.mjs';
 
-// ---------------------------------------------------------------- 5 the toll bar
-const tollBar = () => mk(198, 80, (img) => {
-  const FY = 79, top = FY - 58, PX = 31, PY = FY - 40, TX = 186, TY = FY - 36;
-  // the pier: unmortared polygonal blocks, battered a little, a rock-faced cap and a gabled crown stone with the mark cut in it
-  const inside = (x, y) => { const b = Math.round((y - top) / 22); return x >= 19 - b && x <= 42 + b && y >= top && y <= FY; };
-  cyclo(img, 15, top, 32, 59, { cs: 15, sy: 0.75, seed: 31, inside });
-  rockFace(img, 16, top - 6, 30, 6, { seed: 3 });
-  for (let y = top - 13; y < top - 6; y++) { const hw = (y - (top - 13)) * 1.9 + 2; for (let x = Math.round(31 - hw); x < Math.round(31 + hw); x++) img.px(x, y, CYC[x >= Math.round(31 + hw) - 1 ? 5 : x > 31 ? 4 : 3]); }
-  { const m = flameHorns(new Img(img.w, img.h), 31, top - 7, 6, () => {}); incise(img, (x, y) => !!m.get(x, y) && y < top - 6, CYC, 4); }
-  // the rest post at the far end: a squared oak post, the bar's tip in an iron crutch, locked down by a staple and padlock
-  timber(img, 178, TY + 2, 7, FY - TY - 1, { seed: 8, vert: true }); strap(img, 178, FY - 12, 7); stone(img, 175, FY - 4, 13, 5, { seed: 6 });
-  for (let y = TY - 6; y <= TY + 3; y++) { img.px(177, y, I[2]); img.px(185, y, I[4]); } hl(img, 177, TY + 3, 9, I[3]);
-  // the bar: oak, the short arm bare, the long arm banded blood red and black, tapering to its tip; it passes in front of the pier
-  const yOf = (x) => PY + (x - PX) * (TY - PY) / (TX - PX), thick = (x) => x < PX ? 6 : Math.round(6 - 3 * (x - PX) / (TX - PX));
-  for (let x = 3; x <= TX; x++) { const yc = yOf(x), th = thick(x), y0 = Math.round(yc - th / 2); const band = x > PX + 6 ? Math.floor((x - PX - 6) / 11) % 2 : -1;
-    for (let j = 0; j < th; j++) { const lit = j === 0, dark = j === th - 1; let c;
-      if (band < 0) c = lit ? WD[4] : dark ? WD[1] : WD[(x >> 3) % 3 === 0 && j === 2 ? 2 : 3];
-      else if (band === 0) c = lit ? CP[4] : dark ? CP[1] : CP[2 + (j === 1 ? 1 : 0)]; else c = lit ? DP[4] : dark ? DP[0] : DP[1 + (j === 1 ? 1 : 0)];
-      if (band >= 0 && H(x >> 1, j, 5) > 0.9) c = WD[3]; img.px(x, y0 + j, c); } }
-  for (let y = TY - 4; y <= TY + 1; y++) img.px(181, y, I[3]);
-  for (let y = TY - 2; y <= TY + 2; y++) { img.px(180, y, I[2]); img.px(182, y, I[4]); } rc(img, 179, TY + 3, 5, 4, I[2]); hl(img, 179, TY + 3, 5, I[4]); img.px(181, TY + 5, DP[0]); vl(img, 183, TY + 4, 3, I[3]);
-  // the fork on the pier: two iron cheeks bolted into the blocks, the pivot pin through the bar
-  for (let y = PY - 8; y <= PY + 7; y++) for (let x = PX - 4; x <= PX + 4; x++) img.px(x, y, x === PX + 4 ? I[4] : x === PX - 4 ? I[1] : y === PY - 8 ? I[4] : I[2]);
-  for (const y of [PY - 6, PY + 5]) { img.px(PX - 2, y, I[4]); img.px(PX + 2, y, I[4]); } rivet(img, PX - 1, PY - 1);
-  // the counterweight: an iron basket of basalt stones hung from the short arm on two straps; the pull chain at the very end with a hand ring
-  for (const x of [8, 20]) { for (let y = PY + 3; y < PY + 9; y++) { img.px(x, y, I[2]); img.px(x + 1, y, I[3]); } }
-  scree(img, 7, PY + 23, 16, 14, { seed: 9, cs: 4, prof: () => 1 });
-  for (let x = 6; x <= 23; x += 4) for (let y = PY + 9; y <= PY + 23; y++) img.px(x, y, I[x > 18 ? 4 : 2]); for (const y of [PY + 9, PY + 16, PY + 23]) for (let x = 6; x <= 24; x++) img.px(x, y, I[y === PY + 9 ? 4 : 2]);
-  chain(img, 3, PY + 1, FY - 20, { s: 6 }); for (const [dx, dy] of [[-2, 0], [-2, 1], [-1, 2], [0, 2], [1, 1], [1, 0], [0, -1], [-1, -1]]) img.px(3 + dx, FY - 17 + dy, I[dx > 0 ? 4 : 2]);
-  // the toll sign: a red board hung under the bar on two rings, the horns painted on it
-  for (const x of [96, 116]) { const y = Math.round(yOf(x)) + 2; img.px(x, y, I[3]); img.px(x, y + 1, I[4]); img.px(x - 1, y + 2, I[2]); img.px(x + 1, y + 2, I[3]); }
-  const sy0 = Math.round(yOf(106)) + 5; for (let y = sy0; y < sy0 + 12; y++) for (let x = 92; x < 121; x++) { const e = y === sy0 || x === 92 || x === 120 || y === sy0 + 11; img.px(x, y, e ? (y === sy0 ? WD[4] : x === 120 ? WD[3] : WD[1]) : CP[x > 116 ? 3 : 2]); }
-  flameHorns(img, 106, sy0 + 9, 7, (x, y) => img.px(x, y, DP[0]));
+// ---------------------------------------------------------------- 5 the toll bar (raised: the toll stands open)
+// A bascule toll bar standing OPEN: a tarred square beam bound with iron bands, pinned in an iron fork on a cyclopean pier and thrown up at
+// 35 degrees, its short arm down over the pier's lower stage where the iron basket of basalt stones has come to rest; the pull chain made fast
+// on a cleat in the pier holds it up. Across the road the rest post stands empty, its crutch open and the padlock hanging unlocked on its
+// staple, the toll board nailed to it. The beam is rasterised along its axis pixel by pixel (never a rotated bitmap).
+const tollBar = () => mk(198, 150, (img) => {
+  const FY = 149, PX = 38.5, PY = FY - 70.5, A = 35 * Math.PI / 180, dx = Math.cos(A), dy = -Math.sin(A), L1 = 32, L2 = 121;
+  // the pier: a lower stage on the left (where the counterweight rests) and the main stage under the fork, polygonal blocks, a rock-faced cap
+  cyclo(img, 3, FY - 32, 25, 33, { cs: 13, sy: 0.8, seed: 37, b: 2, inside: (x, y) => x >= 3 + Math.round((y - (FY - 32)) * -0.04) && x <= 27 && y <= FY });
+  cyclo(img, 26, FY - 60, 27, 61, { cs: 15, sy: 0.78, seed: 31, b: 2, inside: (x, y) => { const k = Math.round((FY - y) * 0.03); return x >= 26 + k && x <= 52 - k && y <= FY; } });
+  rockFace(img, 24, FY - 66, 31, 6, { seed: 3 }); hl(img, 3, FY - 33, 24, CYC[4]);
+  { const m = flameHorns(new Img(img.w, img.h), 39, FY - 22, 9, () => {}); incise(img, (x, y) => !!m.get(x, y), CYC, 4); }
+  // the beam: tarred, square, its top face catching the moon, iron bands, an iron shoe on the tip; thinning from 8 to 5 along the long arm
+  const th = (u) => (u < 0 ? 8 : 8 - 3 * u / L2), bands = [-27, -12, 9, 33, 58, 83, 107];
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const rx = x + 0.5 - PX, ry = y + 0.5 - PY, u = rx * dx + ry * dy, v = -rx * dy + ry * dx, t = th(u);
+    if (u < -L1 || u > L2 || Math.abs(v) > t / 2) continue; const vt = v + t / 2, top = vt < 1.2, bot = vt > t - 1.2, band = bands.some((b) => u >= b && u < b + 3);
+    let c; if (u > L2 - 4 || u < -L1 + 3 || band) c = top ? I[4] : bot ? I[1] : (u > L2 - 4 && vt > t / 2) ? I[2] : I[3];
+    else if (top) c = H(Math.floor(u / 5), 1, 7) > 0.78 ? WD[2] : BK[3]; else if (bot) c = DP[0];
+    else c = H(Math.floor(u / 6), Math.round(vt), 9) > 0.84 ? BK[1] : vt < 2.4 ? BK[2] : BK[1 + (H(Math.floor(u / 9), 3, 5) > 0.5 ? 1 : 0)];
+    img.px(x, y, c); }
+  // the fork: an iron cheek bolted into the cap, in front of the beam, the pivot pin's boss on it
+  for (let y = FY - 79; y <= FY - 66; y++) for (let x = 34; x <= 43; x++) { const r = y < FY - 75 ? Math.hypot(x + 0.5 - 38.5, y + 0.5 - (FY - 75)) : 0; if (r > 4.8) continue; img.px(x, y, x === 43 || y === FY - 79 + (Math.abs(x - 38) > 2 ? 1 : 0) ? I[4] : x === 34 ? I[1] : I[2]); }
+  rivet(img, 38, FY - 71); for (const [x, y] of [[35, FY - 68], [41, FY - 68]]) { img.px(x, y, I[4]); img.px(x, y + 1, I[1]); }
+  // the counterweight: an iron basket of basalt stones on two straps from the short arm, come down to rest on the lower stage
+  scree(img, 7, FY - 33, 18, 11, { seed: 9, cs: 4, prof: () => 1 });
+  for (const y of [FY - 44, FY - 34]) for (let x = 6; x <= 25; x++) img.px(x, y, I[y === FY - 44 ? 4 : 2]); for (const x of [6, 15, 25]) for (let y = FY - 44; y <= FY - 34; y++) img.px(x, y, I[x === 25 ? 4 : 2]);
+  for (const x of [9, 22]) { const yb = Math.round(PY + (x + 0.5 - PX) * (dy / dx) + 4.6); for (let y = yb; y < FY - 44; y++) { img.px(x, y, I[2]); img.px(x + 1, y, I[3]); } }
+  // the pull chain from the long arm, made fast on an iron cleat in the pier's face, a hand ring at its end
+  { const cx = 54, y0 = Math.round(PY + (cx - PX) * (dy / dx) + 4); chain(img, cx, y0, FY - 41, { s: 5 }); rc(img, 51, FY - 41, 5, 2, I[3]); hl(img, 51, FY - 41, 5, I[4]); img.px(55, FY - 42, I[4]);
+    for (const [ex, ey] of [[-1, 0], [-1, 1], [0, 2], [1, 2], [2, 1], [2, 0], [1, -1], [0, -1]]) img.px(cx + ex, FY - 36 + ey, I[ex > 0 ? 4 : 2]); chain(img, cx, FY - 39, FY - 37, { s: 3 }); }
+  // the rest post across the road: squared oak on a footing stone, the crutch open and empty, the padlock hanging unlocked from its staple
+  timber(img, 180, FY - 38, 7, 37, { seed: 8, vert: true }); strap(img, 180, FY - 10, 7); stone(img, 177, FY - 4, 13, 5, { seed: 6 });
+  hl(img, 179, FY - 39, 9, I[3]); hl(img, 179, FY - 38, 9, I[1]); for (let y = FY - 46; y < FY - 39; y++) { img.px(179, y, I[2]); img.px(187, y, I[4]); } img.px(178, FY - 46, I[2]); img.px(188, FY - 46, I[4]);
+  rc(img, 186, FY - 34, 3, 2, I[3]); img.px(188, FY - 33, I[4]); for (let j = 0; j < 3; j++) img.px(189, FY - 32 + j, I[3]);
+  rc(img, 188, FY - 29, 5, 4, I[2]); hl(img, 188, FY - 29, 5, I[4]); img.px(192, FY - 28, I[3]); img.px(190, FY - 27, DP[0]); img.px(191, FY - 31, I[3]); img.px(192, FY - 30, I[3]);
+  // the toll board nailed to the post: red, the horns painted black on it
+  for (let y = FY - 30; y < FY - 19; y++) for (let x = 168; x < 186; x++) { const e = y === FY - 30 || x === 168 || x === 185 || y === FY - 20; img.px(x, y, e ? (y === FY - 30 ? WD[4] : x === 185 ? WD[3] : WD[1]) : CP[x > 181 ? 3 : 2]); }
+  flameHorns(img, 177, FY - 22, 7, (x, y) => img.px(x, y, DP[0])); for (const x of [170, 183]) img.px(x, FY - 28, I[4]);
   // the keeper's toll box on a basalt stub by the pier, standing open (its lid thrown back on its hinges, the box empty) and chained to the
   // stub by a staple, so it reads as an iron-bound box left open and never as a chest to be opened
-  prism(img, 50, FY - 17, 15, 18, { seed: 17, joints: [], top: 'flat', foot: false });
-  rc(img, 51, FY - 24, 13, 7, I[2]); hl(img, 51, FY - 24, 13, DP[0]); hl(img, 52, FY - 23, 11, I[1]); vl(img, 63, FY - 23, 6, I[3]); vl(img, 51, FY - 23, 6, I[1]);
-  for (const x of [54, 60]) vl(img, x, FY - 23, 6, I[3]); hl(img, 51, FY - 18, 13, I[1]);
-  for (let j = 0; j < 9; j++) { const x = 51 - Math.round(j * 0.45), y = FY - 25 - j; img.px(x, y, I[2]); img.px(x + 1, y, I[3]); img.px(x + 2, y, j > 6 ? I[4] : I[3]); if (j % 4 === 1) img.px(x + 1, y, I[4]); }
-  img.px(51, FY - 24, I[4]); img.px(52, FY - 24, I[3]);
-  for (let j = 0; j < 3; j++) { img.px(64 + (j & 1), FY - 20 + j * 2, I[3]); img.px(64 + (j & 1), FY - 19 + j * 2, I[2]); } img.px(64, FY - 14, I[4]); img.px(65, FY - 14, I[3]);
-  scree(img, 10, FY + 1, 40, 3, { seed: 12, cs: 4 });
+  const bx = 9; prism(img, 50 + bx, FY - 17, 15, 18, { seed: 17, joints: [], top: 'flat', foot: false });
+  rc(img, 51 + bx, FY - 24, 13, 7, I[2]); hl(img, 51 + bx, FY - 24, 13, DP[0]); hl(img, 52 + bx, FY - 23, 11, I[1]); vl(img, 63 + bx, FY - 23, 6, I[3]); vl(img, 51 + bx, FY - 23, 6, I[1]);
+  for (const x of [54, 60]) vl(img, x + bx, FY - 23, 6, I[3]); hl(img, 51 + bx, FY - 18, 13, I[1]);
+  for (let j = 0; j < 9; j++) { const x = 51 + bx - Math.round(j * 0.45), y = FY - 25 - j; img.px(x, y, I[2]); img.px(x + 1, y, I[3]); img.px(x + 2, y, j > 6 ? I[4] : I[3]); if (j % 4 === 1) img.px(x + 1, y, I[4]); }
+  img.px(51 + bx, FY - 24, I[4]); img.px(52 + bx, FY - 24, I[3]);
+  for (let j = 0; j < 3; j++) { img.px(64 + bx + (j & 1), FY - 20 + j * 2, I[3]); img.px(64 + bx + (j & 1), FY - 19 + j * 2, I[2]); } img.px(64 + bx, FY - 14, I[4]); img.px(65 + bx, FY - 14, I[3]);
+  scree(img, 4, FY + 1, 70, 3, { seed: 12, cs: 4 }); scree(img, 150, FY + 1, 30, 2, { seed: 13, cs: 3 });
 });
 
 // ---------------------------------------------------------------- 6 the gibbet
@@ -119,7 +124,7 @@ const cart = () => mk(200, 74, (img) => {
 });
 
 export const ITEMS = [
-  lg('lg_toll_bar', 'A counterweighted toll bar: a battered cyclopean pier with an iron fork and the pivot pin, the bar banded blood red and black, an iron basket of basalt stones on the short arm and a pull chain, its tip locked in an iron crutch on a post, a red toll board hung from it, the keeper\'s toll box standing open and chained on a basalt stub', 'floor', tollBar),
+  lg('lg_toll_bar', 'A bascule toll bar standing open: a tarred square beam bound in iron, pinned in an iron fork on a cyclopean pier and thrown up at 35 degrees, its iron basket of basalt stones come to rest on the pier\'s lower stage, the pull chain made fast on a cleat; across the road the rest post stands empty with its crutch open, the padlock hanging unlocked and the red toll board nailed on; the keeper\'s toll box open and chained on a basalt stub', 'floor', tollBar),
   lg('lg_gibbet_cage', 'An empty gibbet: a banded post in a cairn with a braced arm, a sheave at the arm\'s end and one by the post, the chain run down to a winch drum with its crank and pawl, Velscour\'s red notice nailed up, a strap cage hung with its foot 90 over the road', 'floor', gibbet),
   lg('lg_broken_cart', 'A broken supply cart on the switchback: the front wheel shed and stood against a boulder (two spokes snapped), the bed nosed down onto the axle stump, sacks slid out (one split and spilling), a lashed cask, a bundle of red-fletched bolts, the shaft on the road, the rear wheel chocked', 'floor', cart),
 ];

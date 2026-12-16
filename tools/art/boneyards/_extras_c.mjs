@@ -58,11 +58,14 @@ const mausoleumColumn = (img) => {
 // padstone; the two curved arch braces spring from it into the beam, tenoned and pegged, the spandrels behind them open
 const lychPost = (img) => {
   const pad = 98, bY = 6, bH = 8, pL = 17, pR = 27;
-  // the braces: a curved oak timber 5 thick each side, its soffit an ellipse about the middle of the opening; the spandrel behind it left open
-  for (const side of [-1, 1]) { const ex0 = side < 0 ? 2 : 42, arc = []; for (let k = 0; k <= 90; k++) { const t = k / 90 * Math.PI / 2; arc.push([ex0 - side * 15 * Math.cos(t), 50 - 36 * Math.sin(t)]); }
-    for (let y = bY; y < 51; y++) for (let x = 1; x < 43; x++) { if (side < 0 ? x >= pL : x < pR) continue; const dx = x + 0.5 - ex0, dy = y + 0.5 - 50; if ((dx / 15) ** 2 + (dy / 36) ** 2 < 1 || dy > 0) continue;
-      let d = 99; for (const [ax, ay] of arc) d = Math.min(d, Math.hypot(x + 0.5 - ax, y + 0.5 - ay)); if (d > 5) continue;
-      img.px(x, y, GB[d < 1.4 ? 1 : d > 4 ? (side < 0 ? 3 : 2) : 2]); } }
+  // the braces: a curved oak timber 5 thick each side, its soffit a curve from low on the post up into the beam's end; the spandrel behind open
+  for (const side of [-1, 1]) { const P = [[16.5, 46], [12, 31], [7, 18], [2.5, 14.5]].map(([x, y]) => [side < 0 ? x : 44 - x, y]), arc = [];
+    for (let k = 0; k <= 120; k++) { const t = k / 120, u = 1 - t, f = (i) => u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i]; arc.push([f(0), f(1)]); }
+    const cxr = side < 0 ? pL : pR, crn = [cxr, bY + bH];
+    for (let y = bY; y < 50; y++) for (let x = 1; x < 43; x++) { if (side < 0 ? x >= pL : x < pR) continue; let d = 99, kk = 0; for (let k = 0; k < arc.length; k++) { const dd = Math.hypot(x + 0.5 - arc[k][0], y + 0.5 - arc[k][1]); if (dd < d) { d = dd; kk = k; } }
+      const k0 = Math.max(0, kk - 1), k1 = Math.min(arc.length - 1, kk + 1), tx = arc[k1][0] - arc[k0][0], ty = arc[k1][1] - arc[k0][1], nx = -ty, ny = tx, sgn = Math.sign(nx * (crn[0] - arc[kk][0]) + ny * (crn[1] - arc[kk][1]));
+      if (Math.sign(nx * (x + 0.5 - arc[kk][0]) + ny * (y + 0.5 - arc[kk][1])) !== sgn || d > 4.6) continue;
+      img.px(x, y, GB[d < 1.3 ? 1 : d > 3.6 ? (side < 0 ? 3 : 2) : 2]); } }
   // the post, jowled under the beam, its arrises chamfered between stops
   post(img, pL, bY + bH, 10, pad - bY - bH, GB, 1, { seed: 7 });
   for (let j = 0; j < 6; j++) { const g = j < 4 ? 1 : 6 - j - 1; hl(img, pL - g, bY + bH + j, 10 + 2 * g, GB[1]); img.px(pL - g, bY + bH + j, GB[0]); img.px(pR - 1 + g, bY + bH + j, GB[2]); }

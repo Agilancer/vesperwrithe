@@ -184,7 +184,7 @@ const gateNotice = () => mk(48, 58, (img) => {
   horns(24, 14, 'm', (x, y, ch) => img.px(x, y, ch === 'f' || ch === 'F' ? CP[ch === 'F' ? 4 : 3] : CP[ch === 'X' ? 3 : 2]));
   // the edict: parchment nailed at its head, lines of hand, its foot curling up; the seal and its tails
   for (let y = 28; y <= 47; y++) for (let x = 7; x <= 27; x++) { if (y === 47 && x > 24) continue; if (y === 46 && x > 26) continue; const curl = x > 22 && y > 44 && x - 22 > 47 - y;
-    let c = curl ? CR[2] : (H(x >> 2, y >> 2, 4) > 0.8 ? CR[2] : CR[3]); if (x === 27 || y === 28) c = CR[4]; if (x === 7) c = CR[2]; img.px(x, y, c); }
+    let c = curl ? CR[1] : (H(x >> 2, y >> 2, 4) > 0.8 ? CR[1] : CR[2]); if (x === 27 && !curl) c = CR[3]; if (x === 7) c = CR[1]; img.px(x, y, c); }
   for (let r = 0; r < 6; r++) { const y = 31 + r * 2 + (r > 0 ? 1 : 0); let x = 9; while (x < 25) { const len = 2 + Math.floor(H(x, r, 3) * 4); for (let i = 0; i < len && x + i < 26; i++) img.px(x + i, y, r === 0 ? CP[1] : WD[1]); x += len + 1 + (H(x, r, 9) > 0.8 ? 1 : 0); } }
   shade(img, 8, 43, 20, 5, 1, (x, y) => H(x >> 2, 1, 3) > 0.4);
   for (const [x, y] of [[8, 28], [25, 28]]) bolt(img, x, y, I, 3);
@@ -192,12 +192,12 @@ const gateNotice = () => mk(48, 58, (img) => {
   img.px(16, 44, CP[0]); img.px(15, 45, CP[0]); img.px(16, 45, CP[0]); img.px(17, 45, CP[0]); img.px(15, 46, CP[1]); img.px(17, 46, CP[1]);   // the bell in the wax
   for (let j = 0; j < 6; j++) { img.px(15 - (j >> 2), 48 + j, CP[1]); img.px(18 + (j >> 2), 48 + j, CP[2]); } img.px(14, 53, CP[0]); img.px(20, 53, CP[1]);
   // a bill torn by the wind: its head nailed, its foot ripped away on a slant, one strip hanging; three lines of hand left on it
-  for (let y = 27; y <= 36; y++) for (let x = 31; x <= 41; x++) { if (y > 31 + Math.round((41 - x) * 0.45) + (x % 3 === 0 ? 1 : 0)) continue; img.px(x, y, x === 41 || y === 27 ? LH[4] : x === 31 ? LH[2] : LH[3]); }
-  for (let y = 36; y <= 38; y++) { img.px(32, y, LH[y > 37 ? 2 : 3]); img.px(33, y, LH[2]); }
+  for (let y = 27; y <= 36; y++) for (let x = 31; x <= 41; x++) { if (y > 31 + Math.round((41 - x) * 0.45) + (x % 3 === 0 ? 1 : 0)) continue; img.px(x, y, x === 41 ? LH[3] : x === 31 ? LH[1] : LH[2]); }
+  for (let y = 36; y <= 38; y++) { img.px(32, y, LH[y > 37 ? 1 : 2]); img.px(33, y, LH[1]); }
   for (const [y, x0, x1] of [[29, 33, 39], [31, 33, 38], [33, 36, 39]]) for (let x = x0; x <= x1; x++) if (x !== x0 + 3) img.px(x, y, WD[1]);
   bolt(img, 35, 27, I, 3);
   // the tariff in pale paint: a cart wheel and three strokes; a horseshoe and one
-  const pale = LH[3], hi = LH[4];
+  const pale = LH[1], hi = LH[2];
   ['..XXX..', '.X.X.X.', 'X..X..X', 'XXXXXXX', 'X..X..X', '.X.X.X.', '..XXX..'].forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] === 'X') img.px(30 + i, 40 + j, j < 2 || i > 4 ? hi : pale); });
   for (const x of [38, 40, 42]) for (let j = 0; j < 7; j++) img.px(x, 40 + j, j === 0 ? hi : pale);
   ['X...X', 'X...X', '.XXX.'].forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === 'X') img.px(31 + i, 48 + j, j === 0 || i === 4 ? hi : pale); });

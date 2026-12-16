@@ -29,30 +29,31 @@ const watchBoard = () => mk(30, 50, (img) => {
   return []; });
 
 // ------------------------------------------------------------ sw_tally_slate
-// a cracked roof slate reused as the pit-tally: hung on a nail through its old peg hole, the head chipped round and one corner broken off;
-// chalked with three pit marks across the top and five-bar tallies of hides under each, one row rubbed out with a thumb; a stub of chalk
-// hangs on a string from a second hole
-const tallySlate = () => mk(28, 46, (img) => {
-  const x0 = 2, y0 = 4, w = 22, h = 30;
-  const inS = (x, y) => { if (x < x0 || x >= x0 + w || y < y0 || y >= y0 + h) return false; if (y < y0 + 3) { const dx = Math.abs(x + 0.5 - (x0 + w / 2)); if (dx > w / 2 - (3 - (y - y0)) * 1.6) return false; }
-    if (x - x0 + (y0 + h - 1 - y) < 5) return false; if (x > x0 + w - 4 && y < y0 + 6 && (x - (x0 + w - 4)) + (y0 + 6 - y) > 5) return false; return true; };
+// a square of roof slate reused as the pit-tally: hung on a nail through one hole at the top (its old peg hole beside it, empty), square
+// cut, one corner broken off and a crack running from the break; chalked (dim, rubbed) with three pit marks across the top and five-bar
+// tallies of hides under them, one tally rubbed out with a thumb; a stub of chalk hangs on a string from the nail
+const tallySlate = () => mk(28, 40, (img) => {
+  const x0 = 1, y0 = 3, w = 24, h = 22;
+  const inS = (x, y) => x >= x0 && x < x0 + w && y >= y0 && y < y0 + h && x - x0 + (y0 + h - 1 - y) >= 5;
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { if (!inS(x, y)) continue; let t = 2; if (!inS(x, y - 1)) t = 4; else if (!inS(x + 1, y)) t = 3; else if (!inS(x - 1, y) || !inS(x, y + 1)) t = 1;
     else { const g = H(x >> 2, (y + (x >> 3)) >> 1, 7); if (g > 0.85) t = 3; else if (g < 0.1) t = 1; } img.px(x, y, ST[t]); }
-  // the crack, running from the broken corner up and across
-  for (const [x, y] of path([[x0 + 4, y0 + h - 2], [x0 + 8, y0 + 21], [x0 + 11, y0 + 17], [x0 + 15, y0 + 15]]).map((p) => [Math.round(p[0]), Math.round(p[1])])) { over(img, x, y, ST[0]); over(img, x + 1, y, ST[3]); }
-  // the nail through the head's peg hole; the string hole
-  img.px(x0 + 10, y0 + 2, ST[0]); img.px(x0 + 11, y0 + 2, ST[0]); nail(img, x0 + 10, y0 + 1);
-  // chalk: three pit marks (a ring, a ring with a bar, a ring with two bars), then the tallies: four strokes and a slash, in rows
-  const ch = (x, y, c = BN[1]) => over(img, x, y, c);
-  [x0 + 3, x0 + 9, x0 + 15].forEach((px, k) => { for (const [dx, dy] of [[0, 0], [1, 0], [2, 1], [2, 2], [1, 3], [0, 3], [-1, 2], [-1, 1]]) ch(px + dx, y0 + 6 + dy, dx > 0 && dy < 2 ? BN[2] : BN[1]);
-    for (let b = 0; b < k; b++) for (let j = 0; j < 4; j++) ch(px + 4 + b * 2, y0 + 6 + j); });
-  const tally = (x, y, n) => { for (let s = 0; s < Math.min(4, n); s++) for (let j = 0; j < 5; j++) ch(x + s * 2, y + j, j === 0 ? BN[2] : BN[1]); if (n >= 5) for (let k = 0; k < 9; k++) ch(x - 1 + k, y + 4 - Math.floor(k / 2), BN[2]); };
-  tally(x0 + 3, y0 + 13, 5); tally(x0 + 13, y0 + 13, 3);
-  tally(x0 + 3, y0 + 20, 5); tally(x0 + 13, y0 + 20, 5);
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 10; i++) if (H(i >> 1, j, 3) > 0.4) ch(x0 + 6 + i, y0 + 27 + j, j === 1 ? BN[0] : ST[3]);        // a rubbed-out row
-  // the chalk on its string
-  twine(img, [[x0 + 12, y0], [x0 + 18, y0 + 1], [x0 + 22, y0 + 6], [x0 + 23, y0 + 16], [x0 + 23, y0 + 35]], RG, 3);
-  img.px(x0 + 22, y0 + 36, BN[1]); img.px(x0 + 23, y0 + 36, BN[2]); img.px(x0 + 22, y0 + 37, BN[1]); img.px(x0 + 23, y0 + 37, BN[2]); img.px(x0 + 22, y0 + 38, BN[0]); img.px(x0 + 23, y0 + 38, BN[1]);
+  // the broken corner's fresh edge a step paler; the crack running from it up and across
+  for (let k = 0; k < 5; k++) over(img, x0 + k, y0 + h - 5 + k, ST[3]);
+  for (const [x, y] of path([[x0 + 2, y0 + 17], [x0 + 4, y0 + 16], [x0 + 6, y0 + 15]]).map((p) => [Math.round(p[0]), Math.round(p[1])])) { over(img, x, y, ST[0]); over(img, x, y + 1, ST[3]); }
+  // the nail through the hole at the top, and the old peg hole beside it, empty
+  img.px(x0 + 11, y0 + 2, ST[0]); img.px(x0 + 12, y0 + 2, ST[0]);
+  for (const [x, y] of [[x0 + 4, y0 + 2], [x0 + 5, y0 + 2], [x0 + 4, y0 + 3]]) img.px(x, y, ST[0]); img.px(x0 + 5, y0 + 3, ST[1]);
+  // chalk, a step dimmer (dry, half rubbed): three pit marks (a ring, a ring and a bar, a ring and two bars), then four-and-a-slash tallies
+  const ch = (x, y, c = BN[0]) => over(img, x, y, c);
+  [x0 + 3, x0 + 10, x0 + 17].forEach((px, k) => { for (const [dx, dy] of [[0, 0], [1, 0], [2, 1], [2, 2], [1, 3], [0, 3], [-1, 2], [-1, 1]]) ch(px + dx, y0 + 5 + dy, dx > 0 && dy < 2 ? BN[1] : BN[0]);
+    for (let b = 0; b < k; b++) for (let j = 0; j < 4; j++) ch(px + 4 + b * 2, y0 + 5 + j); });
+  const tally = (x, y, n) => { for (let s = 0; s < Math.min(4, n); s++) for (let j = 0; j < 5; j++) ch(x + s * 2, y + j, j === 0 ? BN[1] : BN[0]); if (n >= 5) for (let k = 0; k < 9; k++) ch(x - 1 + k, y + 4 - Math.floor(k / 2), BN[1]); };
+  tally(x0 + 4, y0 + 10, 5); tally(x0 + 14, y0 + 10, 3); tally(x0 + 9, y0 + 16, 5);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) if (H(i >> 1, j, 3) > 0.35) ch(x0 + 18 + i, y0 + 16 + j, j === 1 ? BN[0] : ST[3]);        // a tally rubbed out
+  // the chalk on its string from the nail, round the slate's east edge
+  twine(img, [[x0 + 12, y0 + 1], [x0 + 18, y0], [x0 + 23, y0 + 3], [x0 + 25, y0 + 10], [x0 + 25, y0 + 30]], RG, 3);
+  for (const [x, y, c] of [[24, 0, 1], [25, 0, 2], [24, 1, 1], [25, 1, 2], [24, 2, 0], [25, 2, 1]]) img.px(x0 + x, y0 + 31 + y, BN[c]);
+  nail(img, x0 + 11, y0 + 1);                                                                                         // the nail, over the string's knot
   return []; });
 
 // ------------------------------------------------------------ sw_green_banner
@@ -145,7 +146,7 @@ const pitTools = () => mk(72, 36, (img) => {
 
 export const ITEMS = [
   lift(item('sw_watch_board', 'The Lantern Watch\'s call-board: a round-headed oxblood board in a tarred black frame, the Watch\'s great-lantern device painted on it in flaking lime white; the watchman\'s rattle (slats, clapper, cog, handle) hung by its thong from a nail beside its foot', 'wall', watchBoard), 44),
-  lift(item('sw_tally_slate', 'A cracked roof slate reused as the pit-tally, hung on a nail through its peg hole, head chipped round, a corner broken off: three pit marks and five-bar tallies of hides in chalk, a row rubbed out, a stub of chalk on a string', 'wall', tallySlate), 50),
+  lift(item('sw_tally_slate', 'A square of roof slate reused as the pit-tally, hung on a nail through a hole at its top (an old empty peg hole beside it), one corner broken off and cracked: three pit marks and five-bar tallies of hides in dim rubbed chalk, one rubbed out, a stub of chalk on a string', 'wall', tallySlate), 50),
   lift(item('sw_green_banner', 'The Steps\' guard banner: forest-green wool sleeved over a turned crossbar, hung on two cords from a forged arm with a scrolled brace, its foot in three tongues; the tanner\'s two-handled fleshing knife over a pegged-out hide in undyed wool', 'wall', greenBanner), 72),
   lift(item('sw_waste_spout', 'A salt-glazed stoneware waste pipe out of a lime-pointed wall hole, two socketed lengths in iron holdfasts, a shoe kicking the waste clear; leak stains at the socket, lime bearding the lip, the wall under the shoe stained a dull plum by the madder waste, a dark wet patch with a lime tide-line at its foot', 'wall', wasteSpout), 0),
   lift(item('sw_pit_tools', 'The handlers\' tools racked on two forked wall hooks: the pit-hook (an ash pole with a forged spike and back-hook) and the plunger (a pierced oak head on a pole, limed), with the wooden hide tongs hung jaws-down from a nail between', 'wall', pitTools), 50),

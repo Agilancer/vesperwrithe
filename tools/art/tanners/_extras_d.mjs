@@ -1,34 +1,40 @@
 // Tanners' Steps extras, part D: lights (flames, no glow baked; outlined). See the roster at the top of _extras_a.mjs.
 import { D, H, T, hl, vl, rc, box, pole, rope, ring, bolt, I, WD, BK, EA, DP, MD, GD } from './_extras_kit.mjs';
 
-// a small Watch lantern hung from its top ring at (cx, y): a pyramid hood with an oxblood band, an iron frame, horn panes (the warmth the
-// Watch is allowed), a base and a drip cone. Returns the flame point.
-function watchLantern(img, cx, y) {
-  ring(img, cx, y + 1, 1.5, I, 3);
-  for (let j = 0; j < 4; j++) { const w = 3 + j * 2; for (let i = 0; i < w; i++) img.px(cx - (w >> 1) + i, y + 3 + j, j === 3 ? (i > w - 4 ? MD[2] : MD[1]) : I[i > w / 2 ? 3 : 2]); }
-  hl(img, cx - 5, y + 7, 11, I[3]); const b = y + 8;
-  rc(img, cx - 4, b, 9, 9, I[1]);
-  for (let j = 0; j < 7; j++) for (let i = 0; i < 3; i++) { img.px(cx - 3 + i, b + 1 + j, j < 2 ? GD[1] : GD[2]); img.px(cx + 1 + i, b + 1 + j, i === 2 || j < 2 ? GD[1] : GD[2]); }
-  vl(img, cx, b + 1, 7, I[2]); vl(img, cx + 4, b, 9, I[3]);
-  hl(img, cx - 4, b + 9, 9, I[3]); hl(img, cx - 3, b + 10, 7, I[1]); hl(img, cx - 1, b + 11, 3, I[2]);
-  return [cx, b + 6];
+// the Watch's great lantern hung from its top ring at (cx, y): a vent cap, an iron pyramid hood with an oxblood band, a brim, three horn
+// panes between iron posts (the side panes in shadow, the front one quartered by a bar), a base and a drip cone. Returns [flame, lowest y]
+function greatLantern(img, cx, y) {
+  ring(img, cx, y + 1, 1.5, I, 3); rc(img, cx - 2, y + 3, 5, 2, I[2]); hl(img, cx - 2, y + 3, 5, I[3]); img.px(cx + 2, y + 4, I[3]);
+  for (let j = 0; j < 5; j++) { const w = 7 + j * 2; for (let i = 0; i < w; i++) img.px(cx - (w >> 1) + i, y + 5 + j, j === 4 ? (i > w - 5 ? MD[2] : MD[1]) : I[i > w * 0.6 ? 3 : i < 2 ? 1 : 2]); }
+  hl(img, cx - 8, y + 10, 17, I[3]); img.px(cx + 8, y + 10, I[4]); const b = y + 11, h = 12;
+  rc(img, cx - 7, b, 15, h, I[1]);
+  for (let j = 1; j < h - 1; j++) { for (let i = 0; i < 3; i++) { img.px(cx - 6 + i, b + j, j < 3 ? GD[0] : GD[1]); img.px(cx + 4 + i, b + j, j < 3 ? GD[1] : i === 2 ? GD[1] : GD[2]); }
+    for (let i = 0; i < 5; i++) img.px(cx - 2 + i, b + j, j < 3 ? GD[1] : GD[2]); }
+  hl(img, cx - 2, b + 6, 5, I[2]); for (const x of [cx - 3, cx + 3]) vl(img, x, b, h, I[2]); vl(img, cx + 7, b, h, I[3]);
+  hl(img, cx - 7, b + h, 15, I[3]); hl(img, cx - 6, b + h + 1, 13, I[1]);
+  for (let j = 0; j < 3; j++) { const w = 7 - j * 2; for (let i = 0; i < w; i++) img.px(cx - (w >> 1) + i, b + h + 2 + j, I[i === w - 1 ? 3 : 2]); }
+  return [[cx, b + 8], b + h + 4];
 }
 
-// ---- 1. the Lantern Watch's crook lantern: a wall plate spiked into the joints, an arm out from it curled over into a crook, a scrolled
-// brace under it, the lantern on a short chain from the crook's tip. Lowest edge 88 over the floor (lifted), flame about 94.
+// ---- 1. the Lantern Watch's crook lantern: a tall iron crook clamped to the wall by a plate, its staff rising and curling over in a big
+// hook with a scroll inside it, the great lantern on a short chain from the hook's tip. Lowest edge 88 over the floor (lifted).
+let crookLow = 0;
 const crookPaint = (img) => {
-  box(img, 2, 3, 5, 18, I, 1, { hi: 1 }); bolt(img, 3, 5); bolt(img, 3, 17); hl(img, 2, 21, 5, I[0]);
-  for (let x = 7; x < 25; x++) { img.px(x, 7, I[3]); img.px(x, 8, I[2]); img.px(x, 9, I[1]); }
-  const cr = [[25, 7], [26, 7], [27, 6], [28, 5], [29, 4], [29, 3], [29, 2], [28, 1], [27, 0], [26, 0], [25, 1], [24, 2], [24, 3]];
-  for (const [x, y] of cr) { img.px(x, y + 2, I[3]); img.px(x + (x >= 28 ? -1 : 0), y + 3, I[2]); }
-  img.px(25, 2, I[4]); img.px(26, 2, I[4]); img.px(28, 4, I[4]);
-  for (let i = 0; i < 11; i++) { const x = 7 + i, y = 19 - i; img.px(x, y, I[2]); img.px(x, y + 1, I[1]); }
-  for (const [x, y] of [[9, 14], [10, 13], [11, 13], [12, 14], [11, 15], [10, 15]]) img.px(x, y, I[3]);
-  vl(img, 24, 6, 2, I[2]); rope(img, 24, 8, 24, 13, I, 2); img.px(23, 10, I[1]); img.px(25, 12, I[3]);
-  return [watchLantern(img, 24, 12)];
+  box(img, 3, 30, 6, 33, I, 1, { hi: 1 }); for (const y of [32, 46, 60]) bolt(img, 5, y);
+  pole(img, 11, 62, 11, 20, 3, I, 2, { cap: true });
+  const cx = 22, cy = 20, r = 10;
+  for (let y = cy - r - 2; y <= cy + r + 2; y++) for (let x = cx - r - 2; x <= cx + r + 2; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(-dy, dx);
+    if (Math.abs(d - r) > 1.5) continue; if (dy > 0 && dx < 0) continue; if (dy > 0 && a < -0.62) continue;
+    const l = (dx * 0.62 - dy * 0.78) / d; img.px(x, y, I[Math.abs(d - r) > 0.8 ? (d > r ? (l > 0.2 ? 4 : 2) : 1) : (l > 0.3 ? 3 : 2)]); }
+  for (let t = 0; t < 26; t++) { const a = t / 26 * Math.PI * 1.6, rr = 4.5 - t * 0.13, x = Math.round(15 + Math.cos(a + 1.2) * rr), y = Math.round(18 - Math.sin(a + 1.2) * rr); img.px(x, y, I[t < 13 ? 3 : 2]); }
+  for (let j = 0; j < 4; j++) img.px(13, 20 + j, I[2]);
+  for (const y of [34, 56]) { rc(img, 8, y, 6, 2, I[3]); hl(img, 8, y + 2, 6, I[1]); }
+  const tx = 30, ty = 27; for (let j = 0; j < 3; j++) { img.px(tx, ty + j * 2, I[3]); img.px(tx, ty + j * 2 + 1, I[1]); }
+  const [fl, low] = greatLantern(img, tx, ty + 5); crookLow = low;
+  return [fl];
 };
-function crookLantern() { const it = D('ex_crook_lantern', 'The Lantern Watch\'s crook lantern: a wall plate spiked into the joints, an iron arm curled over into a crook with a scrolled brace, a horn-paned lantern with an oxblood hood band on a short chain (lowest edge 88 over the floor, flame about 94)', 'wall', 32, 40, crookPaint, { ol: true });
-  const r = it.paint(), b = r.img.bounds(); return { ...it, anchor: [4 - b.x, b.h + (88 - 48)] }; }
+function crookLantern() { const it = D('ex_crook_lantern', 'The Lantern Watch\'s crook lantern: a tall iron crook clamped to the wall by a bolted plate, curling over into a big hook with a scroll inside, the great lantern (iron hood with an oxblood band, three horn panes, a drip cone) on a short chain from its tip (lowest edge 88 over the floor, flame about 98)', 'wall', 54, 66, crookPaint, { ol: true });
+  const r = it.paint(), b = r.img.bounds(); return { ...it, anchor: [8 - b.x, crookLow - b.y + 1 + 40] }; }
 
 // ---- 2. a boiler-house cresset: an open cage of strap iron on a pole, heaped with tan-cakes (spent bark pressed into bricks, the boiler's
 // fuel), the pole socketed in a tripod of splayed legs that stands in an iron drip pan; a rake hangs on a hook from the pole. Flame ~72.

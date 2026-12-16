@@ -124,13 +124,18 @@ const currierBench = () => mk(200, 76, (img) => {
   timber(img, kx - 1, F - 34, 7, 28, WD, 2, { vert: true, seed: 17, checks: 1 }); strap(img, kx - 2, F - 34, 9, 3);
   box(img, kx - 2, F - 37, 9, 3, I, 2, { hi: 1 }); for (let y = -7; y <= 0; y++) for (let x = -9; x <= 9; x++) { const d = Math.hypot(x, y * 1.25); if (d > 9) continue; img.px(kx + 2 + x, F - 38 + y, d > 7.8 ? I[x - y > 3 ? 5 : 3] : T(I, 2 + (x > 2 ? 1 : 0))); }
   hide(img, [[kx - 8, F - 46], [kx - 2, F - 47], [kx + 1, F - 46], [kx - 1, F - 42], [kx - 4, F - 36], [kx - 5, F - 28], [kx - 9, F - 27], [kx - 10, F - 34], [kx - 11, F - 41]], BT, 3, { mottle: false, tone: (x, y) => (y < F - 44 ? 1 : 0) + (x < kx - 8 ? -1 : 0) });
-  // a few finished rolls stood on end against the stake's block, tied with thongs
-  for (const [x, h, R, b] of [[176, 30, LE, 3], [184, 26, BT, 3], [191, 32, FC, 2]]) { for (let j = 0; j < h; j++) for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7; img.px(x + i, F - h + 1 + j, T(R, b + (u > 0.72 ? 1 : u < 0.25 ? -1 : 0) + (j === 0 ? 1 : 0) + ((j + i) % 9 === 0 ? -1 : 0))); }
-    for (const y of [F - h + 6, F - 6]) hl(img, x, y, 7, GB[1]); hl(img, x + 1, F - h, 5, T(R, b + 2)); img.px(x + 3, F - h + 1, T(R, b - 2)); }
+  // finished sides folded and stacked on a pallet of two battens and a board: each a folded edge (rounded, lit) at the right, the ragged
+  // hide edge at the left, the top one's shank hanging over the front
+  for (const x of [173, 191]) box(img, x, F - 2, 5, 3, WD, 1, { hi: 1 }); box(img, 171, F - 4, 28, 2, WD, 2, { hi: 1 });
+  [[LE, 3, 26, 0], [BT, 2, 25, 2], [LE, 2, 26, 1], [BT, 3, 24, 3]].forEach(([R, b, w, s], k) => { const y0 = F - 8 - k * 4, x0 = 172 + (k % 2);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < w; i++) { const fold = i > w - 4, rag = i < 2 && H(k, j, 4 + i) > 0.5; if (rag || (fold && (j === 0 || j === 3) && i === w - 1)) continue;
+      img.px(x0 + i, y0 + j, T(R, b + (j === 0 ? 1 : j === 3 ? -1 : 0) + (fold && j < 2 ? 1 : 0) + (i === w - 2 && j === 2 ? -1 : 0))); }
+    hl(img, x0 + 2, y0 + 2, w - 6, T(R, b - 1)); });
+  for (let j = 0; j < 7; j++) { const x = 176 + Math.round(j * 0.3); img.px(x, F - 20 + j, T(BT, j > 4 ? 2 : 3)); img.px(x + 1, F - 20 + j, T(BT, 4)); img.px(x + 2, F - 20 + j, T(BT, 3)); }
   return []; });
 
 export const ITEMS = [
   lg('lg_skein_gantry', 'A skein-dipping gantry: oak sheerlegs at each end carrying a top beam over a stone vat of woad (coping 22); on the near legs a reel at 60 (a spoked wheel with an iron-bound hub and the rope drum behind it, an iron crank with its grip); the rope runs over two sheaves to a ring and bridle that lift a bar of six wet skeins dipped in the woad, dripping; dry madder, weld and undyed skeins on a pole hung under the beam', 'floor', skeinGantry),
   lg('lg_watch_post', 'The Lantern Watch post: a sentry box (gable 100 over the floor) of tarred black boards with oxblood corner posts, bargeboards and door frame studded with iron, a 26 x 74 opening onto a dark bench; the alarm bell in a little cote on the gable, its rope down to a cleat; beside it an iron crook in a stone socket, strapped to the box, with the Watch\'s great lantern (horn panes lit dull amber) hung from its tip, its lowest edge 92 over the floor (flames)', 'floor', watchPost),
-  lg('lg_currier_bench', 'A currier\'s shop: a perch (oak posts, the pole at 64) with a hide hung over it for shaving, clamped at the foot by a weighted bar, and the moon knife on its post; a slate-topped currying table (top 36) with a hide set out on it, the slicker and a dubbin pot with its brush, rolled leather on the shelf below; a staking post with a blunt half-moon iron and a piece of leather drawn over it; finished rolls stood on end', 'floor', currierBench),
+  lg('lg_currier_bench', 'A currier\'s shop: a perch (oak posts, the pole at 64) with a hide hung over it for shaving, clamped at the foot by a weighted bar, and the moon knife on its post; a slate-topped currying table (top 36) with a hide set out on it, the slicker and a dubbin pot with its brush, rolled leather on the shelf below; a staking post with a blunt half-moon iron and a piece of leather drawn over it; finished sides folded and stacked on a pallet', 'floor', currierBench),
 ];

@@ -81,58 +81,66 @@ const wardMenhir = () => mk(28, 70, (img) => {
   footGrime(img, 6, 21, 62, 3, 4, 0.5);
 });
 
-// ---------------------------------------------------------------- 2 sighting stone
-const holedStone = () => mk(34, 42, (img) => {
-  block(img, 3, 36, 28, 6, PL, 2, { seed: 2, chip: 1 });                                            // its footing slab
-  const sh = new Shape(34, 42); sh.poly([[7, 36], [27, 36], [26.6, 12], [25.6, 6.5], [21, 2.5], [12, 2.5], [8.2, 6], [7.4, 12]], 1);
-  const cx = 17, cy = 13;
-  for (let y = 0; y < 42; y++) for (let x = 0; x < 34; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) < 4.2) sh.set(x, y, 0);   // the bore
-  stoneSh(img, sh, 1, ST, 3, { east: 0.78 });
-  // the brass sight-ring round the bore: its upper-right arc in the moon, its lower-left in shade
-  for (let y = 0; y < 42; y++) for (let x = 0; x < 34; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d < 4.2 || d >= 5.4) continue; const l = dx * 0.6 - dy * 0.8; img.px(x, y, BZ[l > 1.6 ? 5 : l > -0.5 ? 4 : l > -2.6 ? 3 : 2]); }
-  for (let y = 0; y < 42; y++) for (let x = 0; x < 34; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d >= 5.4 && d < 6.4 && dy < 0 && img.a(x, y)) img.px(x, y, dn(img.get(x, y), 1)); }   // the seat cut for it
-  // four sight-lines cut outward and a ward-glyph under the bore
-  etch(img, cx - 0.5, 7, cx - 0.5, 4, GV[2]); etch(img, cx - 0.5, 19, cx - 0.5, 21, GV[2]); etch(img, 11, cy - 0.5, 9, cy - 0.5, GV[2]); etch(img, 23, cy - 0.5, 25, cy - 0.5, GV[2]);
-  glyph(img, 15, 24, 3, 1);
-  streaks(img, 9, 26, 4, 18, 0.4, 5, ST); footGrime(img, 8, 26, 35, 3, 6, 0.45);
-  for (let x = 6; x < 29; x++) if (img.a(x, 36)) img.px(x, 36, x < 8 || x > 26 ? PL[4] : DP[1]);   // the seat line on the footing
+// ---------------------------------------------------------------- 2 sighting stone (a holed ring-stone stood in a slotted socket)
+const holedStone = () => mk(36, 40, (img) => {
+  const cx = 17.5, cy = 17, R0 = 15, R1 = 5.2;
+  block(img, 3, 33, 30, 7, VB, 3, { seed: 2 });                                                       // the slotted socket block
+  // the ring-stone: a thick disc of ward-stone, its bore through the middle, dressed and lit as a disc face-on (the moon on its upper-right rim)
+  for (let y = 0; y < 40; y++) for (let x = 0; x < 36; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d >= R0 || d < R1 || y > 34) continue;
+    const l = (dx * 0.6 - dy * 0.8) / d; let t = 3; if (d > R0 - 1.6) t += l > 0.35 ? 2 : l < -0.4 ? -1 : 0; else if (d > R0 - 3.2) t += l > 0.2 ? 1 : 0;
+    if (d < R1 + 1.4) t += l < -0.3 ? 1 : l > 0.4 ? -1 : 0;                                         // the bore's chamfer: lit on its lower-left, shaded on its upper-right
+    img.px(x, y, idx(ST, t)); }
+  // the brass sight-ring set in the bore's chamfer
+  for (let y = 0; y < 40; y++) for (let x = 0; x < 36; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d < R1 || d >= R1 + 1) continue; const l = (dx * 0.6 - dy * 0.8) / d; img.px(x, y, BZ[l > 0.5 ? 4 : l > -0.3 ? 3 : 2]); }
+  // twelve sight-lines cut round the face, the four cardinal ones long and holding the violet
+  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, c4 = k % 3 === 0, r0 = c4 ? 7.5 : 10, r1 = 12.6;
+    etch(img, cx - 0.5 + Math.cos(a) * r0, cy - 0.5 + Math.sin(a) * r0, cx - 0.5 + Math.cos(a) * r1, cy - 0.5 + Math.sin(a) * r1, c4 ? GV[2] : (c) => dn(c, 1)); }
+  for (const [x, y] of [[29, 9], [30, 10], [6, 24], [5, 23]]) if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), 1));   // weather in the rim
+  streaks(img, 8, 27, 4, 12, 0.35, 5, ST);
+  for (let x = 5; x < 31; x++) img.px(x, 33, x > 8 && x < 27 ? DP[0] : VB[4]);                     // the slot it stands in
+  footGrime(img, 9, 26, 32, 2, 6, 0.4);
 });
 
 // ---------------------------------------------------------------- 3 broken ward-stone
-const wardBroken = () => mk(60, 30, (img) => {
-  block(img, 2, 25, 22, 5, VB, 3, { seed: 4 });                                                       // the socket
-  // the stump, its jagged break
-  const sh = new Shape(60, 30), brk = [[5, 10], [7, 8], [9, 9], [11, 6], [13, 7], [15, 4], [17, 5], [19, 8], [21, 9]];
-  sh.poly([[5, 26], [21, 26], ...brk.slice().reverse().map(([x, y]) => [x + 0.5, y])], 1);
-  // the fallen head on its side: broken end to the west, the peak to the east
-  sh.poly([[28, 29], [27, 26], [28.5, 24], [27, 21.5], [29, 19.5], [48, 19.5], [53, 21], [57, 24.5], [56, 27], [52, 29]], 2);
-  stoneSh(img, sh, 1, PL, 3); stoneSh(img, sh, 2, PL, 2, { tone: (x, y) => (y >= 27 ? -1 : 0) });
-  // the break faces: raw stone a step paler where it is fresh, then the violet seeping out of the cut in the stump
-  for (const [x, y] of brk) for (let i = 0; i < 2; i++) if (img.a(x + i, y + 1)) img.px(x + i, y + 1, PL[5]);
-  for (let x = 6; x < 21; x++) { let top = 0; while (top < 30 && !img.a(x, top)) top++; for (let j = 2; j < 4; j++) if (img.a(x, top + j)) img.px(x, top + j, H(x >> 1, 3, 9) > 0.45 ? GV[2] : dn(img.get(x, top + j), 1)); }
-  // crystal teeth in the break
-  prism(img, 10, 8, -Math.PI / 2 - 0.25, 6, 3, CRV, 3, { free: true }); prism(img, 14, 6, -Math.PI / 2 + 0.15, 7, 3, CRV, 3, { free: true }); prism(img, 18, 7, -Math.PI / 2 + 0.55, 5, 3, CRV, 2, { free: true });
-  glyph(img, 10, 14, 1, 2); nail(img, 7, 22); nail(img, 18, 21);
-  // the fallen head's glyphs: dead, grey, run along its length now; two nails
-  glyph(img, 33, 21, 0, 0, { rows: [1, 2, 3, 4, 5], cols: [0, 1, 2, 3, 4] }); glyph(img, 41, 21, 2, 0, { rows: [1, 2, 3, 4, 5] }); nail(img, 49, 23);
-  streaks(img, 30, 52, 20, 5, 0.4, 3, PL);
-  // knocked-off chips at the foot between them
-  for (const [x, y, w, h] of [[23, 26, 3, 3], [25, 27, 2, 2]]) block(img, x, y, w, h, PL, 3, { hi: 1, bevel: false });
-  for (let x = 4; x < 22; x++) img.px(x, 25, x > 5 && x < 21 ? DP[1] : VB[4]);
-  footGrime(img, 28, 55, 28, 2, 8, 0.4);
+const wardBroken = () => mk(60, 36, (img) => {
+  block(img, 2, 31, 22, 5, VB, 3, { seed: 4 });                                                       // the socket
+  // the stump: the foot of a tall stone, snapped on a slant, the break raw
+  const sh = new Shape(60, 36), brk = [[5, 13], [7, 11], [9, 12], [11, 9], [13, 10], [15, 7], [17, 8], [19, 11], [21, 12]];
+  sh.poly([[5, 32], [21, 32], ...brk.slice().reverse().map(([x, y]) => [x + 0.5, y])], 1);
+  // the fallen head lies on its back along the ground: its snapped end to the west, its point to the east, squared arrises
+  sh.poly([[27, 35], [26, 32], [28, 30], [26.5, 27.5], [28, 25.5], [46, 25.5], [52, 27], [57, 30.5], [57, 31.5], [52, 35]], 2);
+  // a second fragment between them
+  sh.poly([[22, 35], [22.5, 32], [25, 31], [26, 35]], 3);
+  stoneSh(img, sh, 1, PL, 3); stoneSh(img, sh, 2, PL, 2, { tone: (x, y) => (y >= 33 ? -1 : 0) }); stoneSh(img, sh, 3, PL, 2);
+  // the break: fresh stone a step pale on its sunward lumps; the ward's violet guttering in the broken cut
+  for (const [x, y] of brk) for (let i = 0; i < 2; i++) if (img.a(x + i, y + 1)) img.px(x + i, y + 1, x > 12 ? PL[5] : PL[4]);
+  for (let x = 6; x < 21; x++) { let top = 0; while (top < 36 && !img.a(x, top)) top++; for (let j = 2; j < 4; j++) if (img.a(x, top + j) && H(x >> 1, j, 9) > 0.5) img.px(x, top + j, GV[2]); }
+  // ice-blue crystal pushing out of the break: two squat faceted teeth
+  prism(img, 11.5, 11, -Math.PI / 2 - 0.3, 7, 4, CRB, 3, { free: true, tip: 3 }); prism(img, 16.5, 9, -Math.PI / 2 + 0.25, 5, 4, CRB, 2, { free: true, tip: 3 });
+  glyph(img, 10, 18, 1, 2); nail(img, 7, 27); nail(img, 18, 26);
+  // the fallen head: a cut column of its glyph-band, dead and grey, and two nails
+  for (const gx of [32, 39]) { for (let y = 27; y < 33; y++) img.px(gx, y, dn(img.get(gx, y), 2)); for (let y = 27; y < 33; y++) img.px(gx + 5, y, dn(img.get(gx + 5, y), 2)); }
+  glyph(img, 33, 27, 3, 0, { rows: [0, 1, 2, 3, 4, 6], cols: [0, 1, 2, 3] }); glyph(img, 40, 27, 6, 0, { rows: [0, 1, 2, 3, 4, 6], cols: [0, 1, 2, 3] }); nail(img, 48, 28);
+  streaks(img, 30, 52, 26, 4, 0.4, 3, PL);
+  for (let x = 4; x < 22; x++) img.px(x, 31, x > 5 && x < 21 ? DP[1] : VB[4]);
+  footGrime(img, 27, 55, 34, 2, 8, 0.4);
 });
 
 // ---------------------------------------------------------------- 4 brass ward-marker
-const brassMarker = () => mk(18, 30, (img) => {
-  block(img, 1, 26, 16, 4, PL, 2, { seed: 5 });
-  const sh = new Shape(18, 30); sh.rect(4, 9, 10, 17, 1); stoneSh(img, sh, 1, ST, 3, { hi: 0, bevel: false, east: 0.72, west: 0.25 });
-  for (let y = 9; y < 26; y++) { img.px(5, y, dn(img.get(5, y), 1)); img.px(12, y, up(img.get(12, y), 1)); }   // the chamfers of the octagon
-  // the cap: a low brass dome on a flat cap plate, one band under it and one at the foot
-  turned(img, 9, [[3, 2], [4, 3.5], [5, 4.5], [7, 5], [8, 5.5], [9, 5.5]], BZ, 3, { hi: 1 });
-  for (const [y, h] of [[11, 2], [23, 2]]) for (let j = 0; j < h; j++) for (let x = 4; x < 14; x++) img.px(x, y + j, idx(BZ, 2 + (j === 0 ? 1 : 0) + cylTone((x - 4 + 0.5) / 10)));
-  glyph(img, 7, 14, 7, 1, { cols: [0, 1, 2, 3, 4], rows: [0, 1, 2, 3, 4, 5, 6] });
-  for (let x = 4; x < 14; x++) img.px(x, 25, DP[1]);
-  streaks(img, 5, 12, 13, 6, 0.5, 2, ST);
+const brassMarker = () => mk(18, 32, (img) => {
+  block(img, 1, 28, 16, 4, PL, 2, { seed: 5 });
+  // an octagonal stone bollard (three faces seen) under a pyramid head
+  const sh = new Shape(18, 32); sh.rect(4, 9, 10, 19, 1); sh.poly([[3.5, 9], [9, 2.5], [14.5, 9]], 2);
+  stoneSh(img, sh, 1, ST, 3, { hi: 0, bevel: false, east: 0.7, west: 0.28 });
+  render(img, sh, { 2: { R: ST, b: 3, mode: 'flat', tone: (x, y) => (x >= 9 ? 2 : 0) + (y === 8 ? -1 : 0) } });
+  for (let y = 9; y < 28; y++) { img.px(6, y, dn(img.get(6, y), 0)); img.px(11, y, up(img.get(11, y), 0)); }
+  // the brass ward-band round its neck with its nails, and the brass plate let into its face with the glyph cut through it
+  for (let j = 0; j < 3; j++) for (let x = 4; x < 14; x++) img.px(x, 10 + j, idx(BZ, 2 + (j === 0 ? 1 : j === 2 ? -1 : 0) + cylTone((x - 4 + 0.5) / 10)));
+  for (const x of [5, 8, 11]) img.px(x, 11, BZ[5]);
+  for (let y = 15; y < 24; y++) for (let x = 6; x < 12; x++) img.px(x, y, idx(BZ, 2 + (y === 15 ? 1 : 0) + (x === 11 ? 1 : 0) - (y === 23 ? 1 : 0)));
+  glyph(img, 6, 16, 7, 1, { cols: [0, 1, 2, 3, 4, 4], rows: [0, 1, 2, 3, 4, 5, 6] });
+  for (let x = 4; x < 14; x++) img.px(x, 27, DP[1]);
+  streaks(img, 4, 13, 13, 8, 0.5, 2, ST);
 });
 
 // ---------------------------------------------------------------- 5 nail-ward blank on bearers

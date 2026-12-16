@@ -40,7 +40,7 @@
 //  sc_yew_bough     Yew bough                 62x64     a red-barked yew limb coming down out of the canopy, flat two-ranked needle sprays hanging in layers,
 //                                                         a few dull red arils
 //  sc_ember_pot     The Ashwarden's fire-pot  28x70     a cauldron-bellied iron pot on a bail from an S-hook and chain, its pierced domed lid glowing with
-//                                                         embers kept for the pyres (flames), ash on its belly, a thread of smoke
+//                                                         embers kept for the pyres (flames), soot on its shoulder, a thread of smoke
 // front (sx_, at 'floor', layer 'front', drawn over him: at most 40 tall)
 //  sx_toppled_board Toppled grave board       56x26     a weathered oak bed-head board still nailed to one post, its other end fallen into a turf tussock
 //  sx_clods         Grave clods               46x14     spade-cut clods of grave clay, one turf-topped with roots out of its cut face, a flint nodule

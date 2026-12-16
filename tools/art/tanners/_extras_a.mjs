@@ -22,7 +22,7 @@
 //   ex_buttress_col     36x120       a stepped buttress: set-offs with sloped weatherings, long-and-short quoins, mixed rubble
 //   ex_rail_standard    22x104       a cast-iron handrail standard: rail stub collar at 36, a small Watch lamp on top (flame ~94)
 // lights (_extras_d):
-//   ex_crook_lantern    32x40 wall   the Lantern Watch's crook lantern on a wall plate, lowest edge 88, flame about 94 (flames)
+//   ex_crook_lantern    54x66 wall   the Lantern Watch's tall iron crook on a wall plate, the great lantern from its tip; lowest edge 88, flame ~98
 //   ex_boiler_cresset   26x76 floor  a boiler-house cresset: an iron cage of tan-cakes on a pole in a tripod over a drip pan (flame ~72)
 import { D, lift, Shape, H, T, hl, vl, rc, box, kerb, rubble, pole, rope, ring, ST, LS, LM, BN, WD, BK, EA, I, DP, FC, GB, LE, BT, MD, MP, WO, PO, WE, GD, WT, MS, HR, CR, OL } from './_extras_kit.mjs';
 

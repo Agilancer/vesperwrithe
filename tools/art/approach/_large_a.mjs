@@ -8,8 +8,8 @@
 //                                 the mile cut in a tablet (III), the flame horns cut above, a gabled cap; travellers' pebbles and a thorn sprig
 //  lg_brazier_halberds  ~120x84  a guard fire: an iron fire bowl with vents and ring handles on a basalt stub (rim 34, coals, flames), a stand of three
 //                                 halberds blades up and one empty loop, a kettle hat on a peg, a poker, cordwood stacked
-//  lg_toll_bar          ~196x76  a counterweighted toll bar: a cyclopean pier with an iron fork, the bar banded red and black, an iron basket of
-//                                 basalt stones on the short arm with a pull chain, its tip locked in a crutch post, an open toll box chained on a stub
+//  lg_toll_bar          ~196x148 a bascule toll bar standing OPEN: a tarred square beam in iron bands thrown up at 35 degrees on a cyclopean pier's
+//                                 fork, its basket of basalt stones at rest on the pier, the chain cleated; the rest post empty, an open toll box
 //  lg_gibbet_cage       ~96x176  an empty gibbet: a banded post in a cairn, a braced arm, a sheave at its end and one at the post, the chain down to
 //                                 a winch drum with crank and pawl; a strap cage (46) hung with its foot at 90
 //  lg_broken_cart       ~196x72  a supply cart on the switchback: its front wheel shed (leaning on a boulder, two spokes snapped), the bed nosed down

@@ -50,7 +50,7 @@ const bellBeam = () => mk(48, 76, (img) => { const cx = 22;
   for (let x = cx - 6; x < cx + 6; x++) { img.px(x, 26, x > cx + 2 ? BZ[5] : BZ[4]); img.px(x, 29, x > cx + 2 ? BZ[4] : BZ[3]); }
   letters(img, cx - 5, 27, 10, 1, { ink: BZ[1], seed: 81, gh: 2 });
   for (let x = cx - 10; x < cx + 10; x++) img.px(x, 35, x > cx + 4 ? BZ[5] : x < cx - 6 ? BZ[2] : BZ[4]);
-  for (const [x, y, n] of [[cx - 5, 30, 3], [cx + 4, 30, 2]]) for (let j = 0; j < n; j++) { over(img, x, y + j, VG[0]); over(img, x + 1, y + j, j ? VG[0] : VG[1]); }
+  for (let j = 0; j < 5; j++) { over(img, cx - 5 + (j > 2 ? 1 : 0), 30 + j, j ? VG[0] : VG[1]); if (j < 2) over(img, cx - 4, 30 + j, VG[0]); }
   for (const [x, y, c] of [[cx - 1, 38, I[2]], [cx, 38, I[3]], [cx - 1, 39, I[1]], [cx, 39, I[2]]]) img.px(x, y, c);
   // the lever and the rope
   rope(img, [[37, 19], [40, 21], [43, 24]], { w: 2, R: I, b: 3, lay: 99 }); ring(img, 43.5, 25.5, 0.6, 1.8, I, 3);
@@ -146,7 +146,7 @@ const yewBough = () => mk(62, 64, (img) => {
 
 // ------------------------------------------------------------ sc_ember_pot
 // a ceiling eye, a chain and an S-hook; an iron bail on two lugs; a cauldron-bellied pot with a pierced domed lid: the embers kept for the pyres glow
-// through the piercings and in the gap under the lid; three stub feet; soot on its shoulder, pale ash runs on its belly; a thread of smoke from a vent
+// through the piercings and in the gap under the lid; a round foot with no legs (nothing points down from a hung thing); soot on its shoulder; a thread of smoke
 const emberPot = () => mk(30, 68, (img) => { const cx = 14;
   ceilEye(img, cx); chain(img, cx, 10, 30, { s: 6, ph: 1 });
   rope(img, [[cx, 29], [cx - 1.5, 31], [cx - 1, 33.5], [cx, 36], [cx + 1, 38.5], [cx, 40.5], [cx - 1.5, 40]], { w: 2, R: I, b: 3, lay: 99 });
@@ -154,16 +154,14 @@ const emberPot = () => mk(30, 68, (img) => { const cx = 14;
   const bail = []; for (let k = 0; k <= 16; k++) { const a = Math.PI + k / 16 * Math.PI; bail.push([cx + Math.cos(a) * 10, 51 + Math.sin(a) * 10.5]); } rope(img, bail, { w: 2, R: I, b: 2, lay: 99 });
   // the lid: domed, a knob, two rows of piercings glowing
   turned(img, cx, [[43, 1.2], [44, 1.6], [45, 3.6], [46, 5.6], [47, 7], [48, 7.8], [49, 8.4]], I, 2);
-  for (const [y, xs] of [[46, [-4, -1, 2]], [48, [-6, -3, 0, 3, 5]]]) for (const dx of xs) { const near = Math.abs(dx) < 4; img.px(cx + dx, y, near ? FL[3] : FL[2]); img.px(cx + dx + 1, y, near ? FL[2] : FL[1]); }
+  for (const [y, xs] of [[46, [-3, 2]], [48, [-6, -1, 4]]]) for (const dx of xs) { const near = Math.abs(dx) < 4; img.px(cx + dx, y, near ? FL[3] : FL[2]); img.px(cx + dx + 1, y, near ? FL[2] : FL[1]); }
   // the rim and the ember line under the lid
-  for (let x = cx - 10; x < cx + 10; x++) { img.px(x, 50, x > cx + 4 ? I[4] : I[3]); img.px(x, 51, Math.abs(x + 0.5 - cx) < 6 ? (H(x >> 1, 1, 4) > 0.5 ? FL[2] : FL[1]) : I[1]); }
+  for (let x = cx - 10; x < cx + 10; x++) { img.px(x, 50, x > cx + 4 ? I[4] : I[3]); img.px(x, 51, Math.abs(x + 0.5 - cx) < 6 ? (Math.abs(x + 0.5 - cx) < 3 ? FL[2] : FL[1]) : I[1]); }
   // the belly
   turned(img, cx, [[52, 9.4], [54, 10.2], [57, 10.2], [59, 9.2], [61, 7.6], [62, 6.4]], I, 2);
-  for (let x = cx - 9; x < cx + 9; x++) { over(img, x, 52, BK[2]); if (x & 1) over(img, x, 53, BK[3]); }
-  for (const [x, y, n] of [[cx - 6, 54, 5], [cx + 3, 55, 4], [cx - 2, 56, 3]]) for (let j = 0; j < n; j++) { over(img, x, y + j, FB[2]); if (j < n - 1) over(img, x + 1, y + j, FB[3]); }
-  // lugs and feet
+  for (let x = cx - 9; x < cx + 9; x++) over(img, x, 52, BK[2]);
+  // the lugs the bail turns in (a hung pot, no feet)
   for (const lx of [cx - 11, cx + 10]) block(img, lx, 49, 2, 4, I, 2, { hi: 1 });
-  for (const fx of [cx - 6, cx - 1, cx + 4]) for (let y = 63; y <= 65; y++) { img.px(fx, y, I[2]); img.px(fx + 1, y, I[3]); }
   // a thread of smoke out of the lid's east vent, rising and drifting
   twine(img, [[cx + 6, 47], [cx + 8, 45], [cx + 8, 42], [cx + 10, 39], [cx + 10, 35]], FB, 1);
   return [[cx, 48]]; });
@@ -175,5 +173,5 @@ export const ITEMS = [
   item('sc_herb_bunches', 'Rue and rosemary drying: a lath slung on two cords from ceiling hooks, four bunches hung head down by twine, each tapering to one tail: silver-green rosemary, blue-green rue with dry yellow heads', 'ceil', herbBunches),
   item('sc_pall_pole', 'A funeral pall on a pole: black velvet thrown over a turned oak pole slung on cords from two hooks, a great bone-white cross, a bone border at the hem, a dull bullion fringe, folds in three tones', 'ceil', pallPole),
   item('sc_yew_bough', 'A yew bough coming down out of the canopy: a red-brown flaking limb, drooping branchlets with flat two-ranked needle sprays in two layers, a few dull red arils', 'ceil', yewBough),
-  item('sc_ember_pot', 'The Ashwardens\' fire-pot: a cauldron-bellied iron pot on its bail from an S-hook and chain, embers for the pyres glowing through its pierced domed lid (flames), soot and ash on it, a thread of smoke', 'ceil', emberPot),
+  item('sc_ember_pot', 'The Ashwardens\' fire-pot: a cauldron-bellied iron pot on its bail from an S-hook and chain, embers for the pyres glowing through its pierced domed lid (flames), soot on its shoulder, a thread of smoke', 'ceil', emberPot),
 ];
