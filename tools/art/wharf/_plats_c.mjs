@@ -1,6 +1,6 @@
 // Drowned Wharf ledges, part C: four slung on chains from the vault (ENV.iron; the chains come down to the eye plates at x 2 and W - 6).
 //  whp_chain_pallet | whp_chain_gangplank | whp_chain_sluice_leaf | whp_chain_basket_rack
-import { mk, slab, fillR, rc, gl, idx, hash, P, h3, bolt, plate, grain, endOn, ropeV, ropeH, eyes, cylT,
+import { wetTop, mk, slab, fillR, rc, gl, idx, hash, P, h3, bolt, plate, grain, endOn, ropeV, ropeH, eyes, cylT,
   TAR, WD, GM, BL, RG, IR, RU, ST, GR, SL, BN, WA, CL, OL } from './_plats_kit.mjs';
 
 export const ITEMS = [];
@@ -17,14 +17,14 @@ ITEMS.push(mk('whp_chain_pallet', 'Cargo pallet in a rope sling on the hoist cha
   T((x0, role, t) => { grain(img, x0, x0 + 16, 5, 9, WD, 2.1, t + 81, 2); bolt(img, x0 + 7, 7, IR, 2.4);
     if (role === 'w' || role === 's') { ropeV(img, x0 + 3, 5, 14, RG, 2.4); P(img, x0 + 2, 15, RG, 1.6); }
     if (role === 'e' || role === 's') { ropeV(img, x0 + 11, 5, 14, RG, 2.4); P(img, x0 + 13, 15, RG, 1.6); } });
-  eyes(img, W, 1);
+  wetTop(img, W); eyes(img, W, 1);
 }, { chain: true }));
 
 // 12. a gangplank slung on two chains: a long thick plank, battens across its underside to hold it flat, iron straps round its ends
-ITEMS.push(mk('whp_chain_gangplank', 'Gangplank slung on chains, battens under it', 11, OL, (img, n, W, T) => {
+ITEMS.push(mk('whp_chain_gangplank', 'Gangplank slung on chains, a cleat along its underside', 10, OL, (img, n, W, T) => {
   slab(img, n, [4.2, 3.2, 2.6, 2.4, 2.2, 0.8], WD);
   T((x0, role, t) => { grain(img, x0, x0 + 16, 2, 5, WD, 2.4, t + 91, 2);
-    rc(img, x0 + 5, 6, 6, 4, (i, j) => idx(TAR, j === 0 ? 1 : j === 3 ? 0.6 : i === 5 ? 3 : i === 0 ? 1.4 : 2.2)); bolt(img, x0 + 7, 7, IR, 2.4);
+    const c0 = role === 'w' || role === 's' ? 3 : 0, c1 = role === 'e' || role === 's' ? 13 : 16; rc(img, x0 + c0, 6, c1 - c0, 3, (i, j) => idx(TAR, j === 0 ? 1 : j === 2 ? 0.6 : 2)); bolt(img, x0 + 4 + (t % 3) * 2, 6, IR, 2.2);
     if (role === 'w' || role === 's') rc(img, x0, 0, 2, 7, (i, j) => idx(IR, j === 0 ? 4.4 : j === 6 ? 1 : i ? 3.2 : 2));
     if (role === 'e' || role === 's') rc(img, x0 + 14, 0, 2, 7, (i, j) => idx(IR, j === 0 ? 4.4 : j === 6 ? 1.2 : i ? 3.6 : 2.4)); });
   eyes(img, W, 1);
@@ -64,5 +64,5 @@ ITEMS.push(mk('whp_chain_basket_rack', 'Slatted rack with willow creels slung un
         P(img, x, y, R, tt); } }
     if (h3(t, 2, 112) < 0.5) for (let i = 0; i < 4; i++) P(img, x0 + 9 + i, top + 3, BN, i === 3 ? 2.4 : 1.4);                   // a fish tail showing through the weave
   });
-  eyes(img, W, 1);
+  wetTop(img, W); eyes(img, W, 1);
 }, { chain: true }));

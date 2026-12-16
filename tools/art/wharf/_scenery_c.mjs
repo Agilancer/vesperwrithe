@@ -169,22 +169,25 @@ const sunkCart = () => mk(72, 45, (img) => {
   weed(img, 52, 60, 11, 4, 3, false);
 });
 
-// ---------------------------------------------------------------- 20 oars and sculls in a rack, blades up
-function oar(img, x, yb, len, blade, bw, lean) {
-  // grip, loom, leather, shaft into a flat spoonless blade with a ridge; lean = px the top stands right of the foot
+// ---------------------------------------------------------------- 20 oars and sculls in a rack, three blades up, one stood handle-up
+function oar(img, x, yb, len, blade, bw, lean, down = false) {
+  // ash: grip, loom, leather, then a flat blade that flares from the throat to its widest at a squared tip, the tip banded in tar.
+  // lean = px the top stands right of the foot; down = stood handle-up, the blade in the trough
   const at = (y) => x + lean * (yb - y) / len;
-  for (let y = yb; y > yb - len; y--) { const d = yb - y, X = Math.round(at(y)); let w, R = BLE, b = 2;
-    if (d < 9) { w = 2; b = 3; } else if (d < len - blade) { w = 3; } else { const t = (d - (len - blade)) / blade; w = Math.round(3 + (bw - 3) * Math.min(1, t * 3)) - (d >= len - 2 ? 2 : 0); }
-    for (let i = 0; i < w; i++) { const xx = X - Math.floor(w / 2) + i; let t = b + (i === w - 1 ? 1 : i === 0 ? -1 : 0); if (w > 4 && i === Math.floor(w / 2)) t += 1; if (d >= len - blade && d >= len - 4 && i === w - 1) t += 0; img.px(xx, y, idx(R, t)); } }
-  for (let j = 0; j < 4; j++) { const y = yb - Math.round(len * 0.38) - j, X = Math.round(at(y)); for (let i = -2; i <= 1; i++) img.px(X + i, y, RG[2 + (i === 1 ? 1 : 0) - (j === 3 ? 1 : 0)]); }   // the leather
-  for (let j = 0; j < 4; j++) { const y = yb - j, X = Math.round(at(y)); img.px(X, y, WD[5]); }                                                   // the grip, polished by hands
-  for (let j = 0; j < 2; j++) { const y = yb - len + 1 + j, X = Math.round(at(y)); for (let i = -Math.floor(bw / 2); i < Math.ceil(bw / 2); i++) if (img.a(X + i, y)) img.px(X + i, y, BLE[j === 0 && i > 0 ? 2 : 1]); }   // the tip, split and worn dark
+  for (let d = 0; d < len; d++) { const y = yb - d, X = Math.round(at(y)), bd = down ? d : len - 1 - d, gd = down ? len - 1 - d : d; let w, col;
+    if (bd < blade) { const f = 1 - bd / blade; w = Math.round(3 + (bw - 3) * Math.min(1, f * 1.3));
+      col = (i) => bd < 3 ? BK[(i === 0 ? 1 : i === w - 1 ? 3 : 2) + (bd === 0 && !down && i > 0 ? 1 : 0)] : i === 0 ? WD[3] : i === w - 1 ? WD[5] : (w >= 5 && i === Math.floor(w / 2) && f > 0.3) ? WD[5] : WD[4]; }
+    else if (gd < 4) { w = 2; col = (i) => (i ? WD[5] : WD[4]); }
+    else { w = 3; col = (i) => WD[2 + i]; }
+    for (let i = 0; i < w; i++) img.px(X - Math.floor(w / 2) + i, y, col(i)); }
+  const ly = (j) => down ? yb - len + 1 + Math.round(len * 0.38) + j : yb - Math.round(len * 0.38) - j;          // the leather, where it works in the rowlock
+  for (let j = 0; j < 4; j++) { const y = ly(j), X = Math.round(at(y)); for (let i = -2; i <= 1; i++) img.px(X + i, y, RG[2 + (i === 1 ? 1 : 0) - (j === 3 ? 1 : 0)]); }
 }
 const oarRack = () => mk(40, 110, (img) => {
   // the rack: a tarred foot trough the grips stand in, two uprights, a notched head rail the looms rest in
   for (const x of [2, 35]) post(img, x, 40, 3, 70, BK, 2, { seed: x });
-  oar(img, 9, 104, 103, 26, 8, 1); oar(img, 17, 104, 82, 20, 7, 2); oar(img, 24, 104, 103, 26, 8, -1); oar(img, 31, 104, 86, 22, 7, 0);
-  beam(img, 1, 40, 38, 4, BK, 2, { wet: true, seed: 2 }); for (const x of [8, 17, 24, 30]) { img.px(x, 40, DP[0]); img.px(x + 1, 40, DP[0]); img.px(x + 2, 40, DP[0]); }
+  oar(img, 9, 104, 103, 24, 7, 1); oar(img, 17, 104, 84, 20, 6, 2, true); oar(img, 25, 104, 103, 24, 7, -1); oar(img, 32, 104, 86, 20, 6, 0);
+  beam(img, 1, 40, 38, 4, BK, 2, { wet: true, seed: 2 }); for (const x of [8, 18, 23, 31]) { img.px(x, 40, DP[0]); img.px(x + 1, 40, DP[0]); img.px(x + 2, 40, DP[0]); }
   beam(img, 1, 101, 38, 9, BK, 2, { wet: true, seed: 5 }); for (const x of [4, 18, 33]) bolt(img, x, 104, IR, 3);
   tide(img, 1, 38, 104, 109, 4, 0.4);
 });

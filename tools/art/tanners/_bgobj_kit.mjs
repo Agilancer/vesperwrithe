@@ -168,7 +168,7 @@ export function steam(T, x, y, h, o = {}) { const sd = o.seed ?? 1, drift = o.dr
   for (let i = 0; i < n; i++) { const t = i / n; L.push([x + i * step * drift + (H0(i, 1, sd) - 0.5) * 6, y - i * step, (o.r0 ?? 4) + t * (o.r1 ?? 12) + H0(i, 2, sd) * 2.5, t]); }
   for (let i = n - 1; i >= 0; i--) { const [cx, cy, r, t] = L[i], fade = t > 0.7 ? (t - 0.7) / 0.3 : 0;
     for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) { const u = (xx + 0.5 - cx) / r, v = (yy + 0.5 - cy) / r, d = u * u + v * v; if (d > 1) continue;
-      const l = u * 0.7 - v * 0.7, inner = Math.hypot(u - 0.35, v + 0.35) < 0.55; if (fade && d > 0.55 && bayer(xx, yy) < fade) continue; T.px(xx, yy, at(R, b + (inner && l > 0.2 ? 1.2 : l > -0.35 ? 0.4 : -0.6) - t * 0.8)); } } }
+      const l = u * 0.7 - v * 0.7, inner = Math.hypot(u - 0.35, v + 0.35) < 0.55; if (fade && d > 1 - fade * 0.5) continue; T.px(xx, yy, at(R, b + (inner && l > 0.2 ? 1.2 : l > -0.35 ? 0.4 : -0.6) - t * 0.8)); } } }
 // one dyed skein: a twisted hank hung over a pole at (x, y): `w` wide (4..6), `len` long, diagonal twist bands in its three dye tones, a tie at the neck, a rounded loop foot
 export function skein(T, x, y, len, dye = DYE.madder, o = {}) { const w = o.w ?? 5, tw = o.tw ?? 3;
   for (let j = 0; j < len; j++) { const nar = j < 2 ? 1 : j > len - 3 ? (j === len - 1 ? 2 : 1) : 0; for (let i = nar; i < w - nar; i++) { const band = Math.floor((j + i * (o.dir ?? 1)) / tw) % 3; let c = dye[band === 0 ? 2 : band === 1 ? 1 : 0]; if (i === w - 1 - nar && band !== 2) c = dye[Math.min(2, (band === 0 ? 2 : 1) + 0)]; if (i === nar && band === 0) c = dye[1]; T.px(x + i, y + j, c); } }
@@ -192,10 +192,10 @@ export function hideFrame(T, x0, x1, y0, yb, o = {}) { const sd = o.seed ?? 1, p
     const [ex, ey] = m === dl ? [x0 + pw, py + 2] : m === dr ? [x1 - pw - 1, py + 2] : m === dt ? [px + 1, ty + 2] : [px + 1, by - 2]; T.seg(px, py, ex, ey, Bn[1]); }
   hideFill(T, pts, { R: o.R ?? Fc, b: o.b ?? 2, seed: sd }); }
 // a hide hung over a pole at (x, y): two flaps falling `h`, ragged foot with leg lobes
-export function hideHung(T, x, y, w, h, o = {}) { const sd = o.seed ?? 1, R = o.R ?? Fc, b = o.b ?? 2, legW = Math.max(3, Math.round(w * 0.16)), legL = 7 + Math.floor(H0(1, 2, sd) * 6);
-  for (let i = -1; i <= w; i++) { const u = (i + 0.5) / w, flare = Math.round(Math.sin(u * Math.PI) * -3 + 2), side = i < 0 || i >= w; const leg = i < legW + 1 && i >= 0 ? legL - (i > legW - 1 ? 4 : 0) : i > w - legW - 2 && i < w ? legL - 2 - (i < w - legW ? 4 : 0) : 0, tail = Math.abs(i - w / 2) < 1.2 ? 6 : 0;
-    const hh = side ? Math.round(h * 0.55) : h - Math.round(Math.sin(u * Math.PI) * 4) + leg + tail + Math.round((H0(i >> 1, 2, sd) - 0.5) * 3) - flare + 2;
-    for (let j = side ? 3 : 0; j < hh; j++) { const edge = j === hh - 1 || side; T.px(x + i, y + j, edge ? at(R, b - 1) : at(R, b + (u > 0.72 ? 0.7 : u < 0.18 ? -0.6 : 0) + (j < 3 ? 0.6 : 0) + (H0(Math.floor((x + i) / 2), Math.floor(j / 7), sd + 3) > 0.74 ? 0.6 : 0) + (Math.abs(i - w / 2) < 1 && j > 3 ? -0.6 : 0))); } }
+export function hideHung(T, x, y, w, h, o = {}) { const sd = o.seed ?? 1, R = o.R ?? Fc, b = o.b ?? 2, ut = 0.3 + H0(1, 2, sd) * 0.4, tl = 6 + Math.floor(H0(1, 3, sd) * 6);
+  // a hide folded over a pole: its lower edge ragged and falling to ONE tail (the tail of the beast), never two weighted corners
+  for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, q = Math.max(0, 1 - Math.abs(u - ut) / Math.max(ut, 1 - ut)), hh = Math.round(h * 0.62 + (h * 0.38 + tl) * Math.pow(q, 1.8) + (H0(i >> 1, 2, sd) - 0.5) * 3) - (i === 0 || i === w - 1 ? 2 : 0);
+    for (let j = 0; j < hh; j++) { const edge = j === hh - 1 || i === 0 || i === w - 1; T.px(x + i, y + j, edge ? at(R, b - 1) : at(R, b + (u > 0.72 ? 0.7 : u < 0.18 ? -0.6 : 0) + (j < 3 ? 0.6 : 0) + (H0(Math.floor((x + i) / 2), Math.floor(j / 7), sd + 3) > 0.74 ? 0.6 : 0) + (Math.abs(u - ut) < 0.06 && j > 3 ? -0.6 : 0))); } }
   T.hline(x - 1, x + w, y, at(R, b + 1.3)); }
 // ---- the Lantern Watch ------------------------------------------------------------------------------------------------------------------------------------------
 // tarred black upright planking (iron darks), boards 6 wide, oxblood-painted frames are painted by the caller; iron studs in pairs along the rails

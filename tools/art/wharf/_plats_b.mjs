@@ -1,6 +1,6 @@
 // Drowned Wharf ledges, part B: five more held from below or from the wall (roster in _plats_a.mjs).
 //  whp_crane_catwalk | whp_crib_top | whp_fish_crates | whp_mooring_dolphin | whp_hull_plank
-import { mk, slab, fillR, rc, gl, idx, hash, P, h3, legRole, bolt, plate, brace, post, grain, endOn, ropeV, ropeH, barn, cylT,
+import { wetTop, mk, slab, fillR, rc, gl, idx, hash, P, h3, legRole, bolt, plate, brace, post, grain, endOn, ropeV, ropeH, barn, cylT,
   TAR, WD, GM, BL, RG, IR, RU, ST, LF, GR, SL, BN, WA, CL, CU, EA, OL } from './_plats_kit.mjs';
 
 export const ITEMS = [];
@@ -14,12 +14,12 @@ ITEMS.push(mk('whp_crane_catwalk', 'Iron grating catwalk on triangular wall brac
   T((x0, role, t) => { bolt(img, x0 + 3, 6, IR, 3.4); bolt(img, x0 + 11, 6, IR, 3.4);
     if (!legRole(role)) return;
     // the bracket: the leg (3 wide) on its wall plate, the strut from the leg's foot to the channel, a gusset at the top corner
-    const leg = (lx, dir) => { for (let y = 10; y < 26; y++) for (let i = 0; i < 3; i++) P(img, lx + i, y, IR, 2.8 + (i === 2 ? 1 : i === 0 ? -1 : 0));
-      plate(img, lx - 1, 24, 5, 6, IR, 2.4); bolt(img, lx, 25, IR, 3.6); bolt(img, lx + 1, 27, IR, 1.6);
+    const leg = (lx, dir) => { plate(img, lx - 1, 9, 5, 21, IR, 1.8); bolt(img, lx, 26, IR, 3.4);
+      for (let y = 10; y < 26; y++) for (let i = 0; i < 3; i++) P(img, lx + i, y, IR, 2.8 + (i === 2 ? 1 : i === 0 ? -1 : 0));
       brace(img, lx + dir * 1 + (dir > 0 ? 2 : -2), 22, lx + dir * 11, 10, 2, IR, 2.8);
       for (let j = 0; j < 3; j++) for (let i = 0; i < 3 - j; i++) P(img, lx + (dir > 0 ? 3 + i : -1 - i), 10 + j, IR, 2.6); bolt(img, lx, 11, IR, 3.6); };
-    if (role === 'w') leg(x0 + 2, 1); else if (role === 'e') leg(x0 + 11, -1); else { for (let y = 10; y < 26; y++) for (let i = 0; i < 3; i++) P(img, x0 + 7 + i, y, IR, 2.8 + (i === 2 ? 1 : i === 0 ? -1 : 0));
-      plate(img, x0 + 6, 24, 5, 6, IR, 2.4); bolt(img, x0 + 7, 25, IR, 3.6); bolt(img, x0 + 7, 11, IR, 3.6);
+    if (role === 'w') leg(x0 + 2, 1); else if (role === 'e') leg(x0 + 11, -1); else { plate(img, x0 + 6, 9, 5, 21, IR, 1.8); bolt(img, x0 + 7, 26, IR, 3.4);
+      for (let y = 10; y < 26; y++) for (let i = 0; i < 3; i++) P(img, x0 + 7 + i, y, IR, 2.8 + (i === 2 ? 1 : i === 0 ? -1 : 0)); bolt(img, x0 + 7, 11, IR, 3.6);
       brace(img, x0 + 5, 20, x0 + 1, 10, 2, IR, 2.4); brace(img, x0 + 10, 20, x0 + 13, 10, 2, IR, 2.8); } });
 }));
 
@@ -39,15 +39,17 @@ ITEMS.push(mk('whp_crib_top', 'Log crib top: squared stretchers, header ends, ru
     endOn(img, x0 + 3, 10, 11, 11, WD, 2.3, t + 7);
     if (role === 'w' || role === 's') for (let y = 0; y < 31; y++) if (y < 10 || y > 20) P(img, x0, y, WD, y === 0 ? 3.6 : 1.4);
     if (role === 'e' || role === 's') for (let y = 0; y < 31; y++) if (y < 10 || y > 20) P(img, x0 + 15, y, WD, y === 0 ? 4.2 : 3); });
+
+  wetTop(img, W);
 }));
 
 // 8. a stack of fish crates: rough deal, slats with dark gaps, corner posts, a hand-hole in each end board; a crate to each tile, two high,
 // the catch showing through the gaps (a silver flank, a tail), weed packed in with it
 ITEMS.push(mk('whp_fish_crates', 'Stack of slatted fish crates, the catch in the gaps', 32, OL, (img, n, W, T) => {
-  fillR(img, 0, W, 0, [3.4], GM);
-  T((x0, role, t) => { for (let c = 0; c < 2; c++) { const y0 = c * 16, dx = c === 1 && h3(t, 1, 51) < 0.5 ? 1 : 0, b = 2.1 + (h3(t, c, 52) - 0.5) * 0.6;
+  fillR(img, 0, W, 0, [3], BL);
+  T((x0, role, t) => { for (let c = 0; c < 2; c++) { const y0 = c * 16, dx = c === 1 && h3(t, 1, 51) < 0.5 ? 1 : 0, b = 2.2 + (h3(t, c, 52) - 0.5) * 0.5;
       for (let y = y0 + (c ? 0 : 1); y < y0 + 16; y++) for (let i = 0; i < 16; i++) { const x = x0 + i, j = y - y0, post = i < 2 + dx || i > 13 - (dx ? 0 : 0) - 0 && i > 13;
-        let R = GM, tt; const slat = j % 5; // slats 4 high, a gap of 1
+        let R = BL, tt; const slat = j % 5; // slats 4 high, a gap of 1
         if (i === 0 + dx) tt = b - 1.1; else if (i < 2 + dx || i > 13) tt = b - 0.3 + (i === 15 ? 0.6 : 0); else if (slat === 4) { R = TAR; tt = 0.4; } else tt = b + (slat === 0 ? 0.7 : slat === 3 ? -0.5 : 0);
         if (j === 15) { R = TAR; tt = 0.6; } if (c === 0 && j === 0) continue; P(img, x, y, R, tt); }
       // the catch in a gap: a silver flank with its dark back, or a tail, or a strand of weed packed in
@@ -56,23 +58,27 @@ ITEMS.push(mk('whp_fish_crates', 'Stack of slatted fish crates, the catch in the
       else if (kind === 1) { gl(img, gx, gy - 1, 'a.a|bcb', { a: idx(BN, 1), b: idx(BN, 1.6), c: idx(BN, 2.4) }); }
       else { for (let i = 0; i < 4; i++) P(img, gx + i, gy, GR, 2.4); P(img, gx + 1, gy + 1, GR, 1.6); P(img, gx + 2, gy + 1, GR, 1.6); }
       rc(img, x0 + 6 + dx, y0 + 2 + (c ? 0 : 0), 4, 2, (i, j) => idx(TAR, j === 0 ? 0.4 : 1));                // the hand-hole
-    } });
+    }
+    if (role === 'e' || role === 's') for (let y = 0; y < 31; y++) if (y % 16 !== 15) { P(img, x0 + 15, y, GM, 3.2); P(img, x0 + 14, y, GM, 2.4); } });
 }));
 
-// 9. a mooring dolphin: a cluster of piles driven together, their cut heads bleached by the sun, bound round with two turns of chain;
-// below the tide line they go dark and slimed, barnacled, weed hanging from them
-ITEMS.push(mk('whp_mooring_dolphin', 'Mooring dolphin: piles bound with chain, barnacled', 44, OL, (img, n, W, T) => {
-  T((x0, role, t) => { for (let p = 0; p < 2; p++) { const px = x0 + p * 8, sd = t * 2 + p, tide = 26 + Math.floor(h3(sd, 1, 61) * 3);
-      for (let y = 0; y < 44; y++) for (let i = 0; i < 8; i++) { const c = cylT(i, 8); let R, b;
-        if (y === 0) { P(img, px + i, y, GM, 3.6 - (i === 0 ? 0.6 : 0)); continue; }
-        if (y < 14) { R = GM; b = 2.2 - y * 0.04; } else if (y < tide) { R = WD; b = 1.9; } else { R = y < tide + 2 ? SL : TAR; b = y < tide + 2 ? 1.6 : 1.6; }
-        P(img, px + i, y, R, b + c + (y === 1 ? 0.6 : 0) - (y === 43 ? 1 : 0)); }
-      for (let y = 3; y < 12; y++) if ((y + p * 2) % 4 !== 0) P(img, px + 3 + (y > 7 ? 1 : 0), y, GM, 1);                      // a weather check
-      barn(img, px + 2, tide + 4 + (p ? 2 : 0), 0.6); barn(img, px + 4, tide + 9, 0.4);
-      for (let k = 0; k < 2; k++) { const sx = px + 1 + k * 4 + (p ? 1 : 0); for (let j = 0; j < 5 + ((sd + k) % 3) * 2; j++) P(img, sx + (j > 3 ? 1 : 0), 37 + j, GR, j > 4 ? 1.2 : 2); } }
+// 9. a mooring dolphin, down to the tide line: a cluster of piles driven together, their cut heads weathered grey, no two alike (one split,
+// one leaning, the grey running down them unevenly), bound round with two turns of chain; at the waterline a band of slime and barnacle
+ITEMS.push(mk('whp_mooring_dolphin', 'Mooring dolphin: piles bound with chain, down to the tide line', 26, OL, (img, n, W, T) => {
+  T((x0, role, t) => { rc(img, x0, 1, 16, 25, idx(TAR, 0.4));
+    const split = h3(t, 1, 62) < 0.5 ? 0 : 1, lean = 1 - split;
+    for (let p = 0; p < 2; p++) { const px = x0 + p * 8, sd = t * 2 + p, grey = 3 + Math.floor(h3(sd, 2, 61) * 5), bev = h3(sd, 3, 61) < 0.5;
+      for (let y = 1; y < 26; y++) { const off = p === lean ? Math.round((y - 1) * 0.06) * (t % 2 ? 1 : -1) : 0;
+        for (let i = 0; i < 8; i++) { if ((off > 0 && i === 7) || (off < 0 && i === 0)) continue; const c = cylT(i, 8), gr = y <= grey + (h3(i >> 1, sd, 63) < 0.5 ? 1 : -1);
+          let R = gr ? GM : WD, b = gr ? 1.6 : 1.8; if (y === 1 && bev && (i === 0 || i === 7)) { R = TAR; b = 1; }
+          if (y >= 22) { R = y < 24 ? SL : TAR; b = y < 24 ? (y === 22 ? 1.8 : 1.2) : 1.2; } if (y === 25) b = 0.6;
+          P(img, px + i + off, y, R, b + c); } }
+      if (p === split) for (let y = 1; y < 8; y++) { P(img, px + 3 + (y > 4 ? 1 : 0), y, TAR, 0.3); if (y < 6) P(img, px + 4 + (y > 4 ? 1 : 0), y, GM, 2.6); }
+      barn(img, px + 1 + (sd % 3), 23, 0.9); }
+    for (let x = x0; x < x0 + 16; x++) P(img, x, 0, GM, (x - x0) % 8 >= 5 ? 3 : 2.3);
     // two turns of chain round the cluster: links along it, every other one end-on
-    for (const cy of [7, 19]) for (let i = 0; i < 16; i += 8) { gl(img, x0 + i, cy, '.abbc.|d....e|.ffff.', { a: IR[3], b: IR[4], c: IR[4], d: IR[2], e: IR[3], f: IR[1] }); gl(img, x0 + i + 5, cy + 1, 'abc', { a: IR[2], b: IR[4], c: IR[3] }); }
-    for (let i = 0; i < 16; i++) if (img.a(x0 + i, 20 + 3)) P(img, x0 + i, 22, RU, 1); });
+    for (const cy of [6, 15]) for (let i = 0; i < 16; i += 8) { gl(img, x0 + i, cy, '.abbc.|d....e|.ffff.', { a: IR[3], b: IR[4], c: IR[4], d: IR[2], e: IR[3], f: IR[1] }); gl(img, x0 + i + 5, cy + 1, 'abc', { a: IR[2], b: IR[4], c: IR[3] }); }
+    for (let i = 0; i < 16; i += 5) P(img, x0 + i + 2, 18, RU, 1); });
 }));
 
 // 10. a salvaged hull plank: two clinker strakes still clenched together, laid along as a shelf, the land's lap and its nail row
@@ -90,4 +96,6 @@ ITEMS.push(mk('whp_hull_plank', 'Salvaged clinker strakes on iron hanging knees'
       bolt(img, ax + (dir > 0 ? 0 : -1), 17, IR, 3.4); bolt(img, ax + (dir > 0 ? 0 : -1), 22, IR, 3.4); bolt(img, ax + dir * 8 - (dir < 0 ? 1 : 0), 11, IR, 3.6);
       for (let j = 0; j < 4; j++) P(img, ax + dir * 1, 26 - 1 - j + 0, RU, 1.2); };
     if (role === 'w') knee(x0 + 2, 1); else if (role === 'e') knee(x0 + 13, -1); else { knee(x0 + 8, 1); knee(x0 + 7, -1); } });
+
+  wetTop(img, W);
 }));

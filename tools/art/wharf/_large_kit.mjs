@@ -176,14 +176,20 @@ export function silt(img, x, yb, w, h, o = {}) { const seed = o.seed ?? 1, prof 
 
 // ---------------------------------------------------------------- stone
 // quay stone: big dressed blocks (bw x ch) in courses, chisel-drafted margins, tide-green low down, iron dog-cramps across some joints
-export function quay(img, x, y, w, h, o = {}) { const ch = o.ch ?? 14, bw = o.bw ?? 26, seed = o.seed ?? 1, b = o.b ?? 3;
+export function quay(img, x, y, w, h, o = {}) { const ch = o.ch ?? 14, bw = o.bw ?? 26, seed = o.seed ?? 1, b = o.b ?? 3, joints = [];
   for (let r = 0, yy = y; yy < y + h; r++, yy += ch) { const rh = Math.min(ch, y + h - yy), off = (r % 2) * (bw >> 1) + Math.floor(H(r, seed, 1) * 5);
-    for (let k = -1, xx = x - off; xx < x + w; k++, xx += bw) { const hh = H(k, r, seed), t0 = b + (hh < 0.3 ? -1 : 0);
+    for (let k = -1, xx = x - off; xx < x + w; k++, xx += bw) { const hh = H(k, r, seed), t0 = b + (hh < 0.3 ? -1 : 0); if (xx > x + 4 && xx < x + w - 5) joints.push([xx, yy, rh, r]);
       for (let j = 0; j < rh; j++) for (let i = 0; i < bw; i++) { const X = xx + i, Y = yy + j; if (X < x || X >= x + w) continue; let t = t0;
         if (j === rh - 1 && rh === ch) { img.px(X, Y, ST[1]); continue; } if (i === 0) { img.px(X, Y, ST[1]); continue; }
         if (j === 0) t += 2; else if (j === 1 || i === bw - 1) t += 1; else if (i === 1 || j === rh - 2) t -= 0; else if (H((X >> 2) + k, (Y >> 1), seed + 9) > 0.86) t -= 1;
         img.px(X, Y, idx(ST, t)); } } }
-  if (o.right !== false) for (let j = 0; j < h; j++) img.px(x + w - 1, y + j, ST[5]); }
+  if (o.right !== false) for (let j = 0; j < h; j++) img.px(x + w - 1, y + j, ST[5]); return joints; }
+// iron dog-bone cramps across some of a quay's upright joints (joints from quay()), near the top of their course; `pick` chooses which
+export function crampJoints(img, joints, pick = (j, k) => k % 2 === 0) { joints.forEach((j, k) => { if (pick(j, k)) cramp(img, j[0] - 3, j[1] + 3, 7); }); }
+// an oak fender: a tarred upright timber bolted to a stone face, iron straps top and foot, its east edge chafed pale where hulls bore on it
+export function fender(img, x, y, w, h, o = {}) { const seed = o.seed ?? 1; timber(img, x, y, w, h, TAR, 3, { seed, vert: true, checks: Math.max(1, Math.round(h / 20)) });
+  for (const sy of o.straps || [y + 2, y + h - 5]) { strap(img, x - 1, sy, w + 2, 3, { b: 2 }); img.px(x + (w >> 1), sy + 1, IR[5]); img.px(x + (w >> 1), sy + 2, IR[1]); }
+  if (o.chafe) { const [c0, c1] = o.chafe; for (let yy = c0; yy < c1; yy++) { if (!img.a(x + w - 1, yy) || (yy - c0) % 7 === 6) continue; img.px(x + w - 1, yy, RB[3]); img.px(x + w - 2, yy, RB[2]); } } }
 // an iron dog-cramp (dog-bone) let into a joint: w wide, at (x, y)
 export function cramp(img, x, y, w = 8) { for (let i = 0; i < w; i++) { img.px(x + i, y, IR[3]); img.px(x + i, y + 1, IR[1]); } for (const e of [x - 1, x + w - 1]) { rc(img, e, y - 1, 2, 4, IR[2]); img.px(e + 1, y - 1, IR[4]); } weep(img, x + (w >> 1), y + 2, 5); }
 

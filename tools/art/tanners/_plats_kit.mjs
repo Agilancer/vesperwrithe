@@ -48,11 +48,11 @@ export function board(img, x0, x1, y0, h, o = {}) {
     if (butts.includes(x % 16) && j > 0) t -= 1.6; if (butts.includes((x + 15) % 16) && j > 0 && j < h - 1) t += 0.5;
     img.px(x, y0 + j, idx(R, t)); }
 }
-// a timber's end grain, w x h at (x, y): a lit top and east, a dark west and foot, the heart a ring, a check from the heart
+// a sawn timber's end, w x h at (x, y): a lit top and east, a dark west and foot, a check from the heart (no rings: not a log)
 export function endGrain(img, x, y, w, h, o = {}) {
   const R = o.R || WD, b = o.b ?? 2.6, cx = (w - 1) / 2 + 0.3, cy = (h - 1) / 2 + 0.6;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b + (j === 0 ? 1 : 0) + (i === w - 1 ? 0.7 : 0) - (i === 0 ? 0.8 : 0) - (j === h - 1 ? 1 : 0);
-    const r = Math.hypot((i - cx) / (w / 2), (j - cy) / (h / 2)); if (i > 0 && j > 0 && i < w - 1 && j < h - 1 && Math.abs(r - 0.55) < 0.12) t -= 0.5; img.px(x + i, y + j, idx(R, t)); }
+    const r = Math.hypot((i - cx) / (w / 2), (j - cy) / (h / 2)); if (o.ring && i > 0 && j > 0 && i < w - 1 && j < h - 1 && Math.abs(r - 0.55) < 0.12) t -= 0.5; img.px(x + i, y + j, idx(R, t)); }
   if (o.check !== false) for (let j = Math.round(cy); j < h - 1; j++) img.px(x + Math.round(cx) - (j > cy + 2 ? 1 : 0), y + j, idx(R, b - 1.4));
 }
 // an upright, w wide, rows y0..y1-1: dark west, lit east

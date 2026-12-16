@@ -1,7 +1,7 @@
 // The Drowned Wharf scenery: WALL pieces (this part), CEILING pieces (_scenery_x) and FRONT-layer pieces (_scenery_y). Kit: _scenery_kit2.mjs.
 // ROSTER (key, title, size w x h px, [foot = lowest edge over the floor, as anchored], what and why)
 // wall (sw_, mounted on the back wall; no side over 72)
-//  sw_net_pegs      Net drying on pegs         64x56 [36]  a tanned seine hung over three pegs: bunched at the pegs, open mesh swags between, cork floats, lead sinkers
+//  sw_net_pegs      Net drying on pegs         64x38 [40] one tanned net over three pegs: two open-mesh swags, a short tapering bunch under each peg, sinkers on the foot-rope
 //  sw_ship_lantern  Ship's lantern on a bracket 30x40 [70] a bronze globe lantern on a forged scroll bracket, flame at ~80 (flames): the wharf's warm light
 //  sw_mooring_ring  Mooring ring and parted line 24x40 [18] a ringbolt plate, a heavy ring with barnacles and weed, a parted hawser end hitched to it
 //  sw_davit_block   Davit with block and fall   46x62 [28] an iron davit in two collars on a tarred post, a strapped block, the fall belayed on a cleat, a hook
@@ -9,7 +9,7 @@
 //  sw_oilskins      Oilskins on pegs            50x46 [38] an oiled smock, a sou'wester and tarred sea boots hung on a peg rail
 //  sw_fish_string   A string of fish            26x39 [36] three mackerel and a codling through the gills on a withy rod slung from a spike
 //  sw_green_pennant The guard's pennant         56x60 [80] a forest-green swallow-tail on an ash staff in an iron wall socket, hanging limp and wet
-//  sw_cleat_hank    Cleat with a stowed line    29x30 [30] a cast-iron horn cleat on an oak pad, a line made fast in figure-eights, the rest stowed over it in a coil
+//  sw_cleat_hank    Cleat with a hung coil      28x38 [30] a cast-iron horn cleat on an oak pad, a line made fast in figure-eights, its coil hung from a horn in a tall loop
 //  sw_tide_board    Tide-table board            32x42 [52] a weathered board under a drip-cap: moon-phase row, ruled columns of worn figures (illegible)
 //  sw_rope_fender   Rope fender                 18x46 [30] a coach-whipped rope fender on a short chain from a ringbolt, rubbed pale where hulls ground it
 // ceiling (sc_, hung from the top row)
@@ -29,45 +29,44 @@ import { mk, item, lift, over, Shape, render, board, tar, bleached, pole, bar, b
   sinker, mesh, barnacles, wrack, salt, shade, H, idx, cl, OL, BK, WD, CL, I, LF, GR, WT, MS, MO, EA, FL, ST, BZ, LS, DP, RG, RB, BN, FS, RU, DT } from './_scenery_kit2.mjs';
 
 // ------------------------------------------------------------ sw_net_pegs
-// three pegs in a tarred rail; the head-rope sags between them; the net is gathered into a lumpy hanging bunch under each peg (meshes crowded, back
-// layers dark between them) and hangs in open mesh swags between; cork floats on the head-rope, lead sinkers along the foot
-const netPegs = () => { const W = 66, Hh = 58, pegs = [10, 33, 56], sag = [11, 8], deep = 53;
-  const yH = (x) => { if (x < pegs[0] || x > pegs[2]) return null; const s = x < pegs[1] ? 0 : 1, x0 = pegs[s], x1 = pegs[s + 1], t = (x - x0) / (x1 - x0); return 5 + sag[s] * Math.sin(Math.PI * t); };
-  const yF = (x) => { const s = x < pegs[1] ? 0 : 1, x0 = pegs[s], x1 = pegs[s + 1], t = (x - x0) / (x1 - x0); return deep - (s ? 14 : 19) * Math.pow(Math.sin(Math.PI * t), 0.7) + (s ? 1 : 0); };
-  // a bunch: its half-width (lumpy, broad where it drapes off the peg) and its sway
-  const hwB = (p, y) => { const v = (y - 5) / (deep - 5); return 2.6 + (1 - v) * 2.2 + Math.sin(y / 3.1 + p * 1.7) * 0.9 + Math.sin(y / 7.3 + p) * 0.7; };
-  const sway = (p, y) => Math.sin((y - 5) / 15 + p * 2.1) * 1.6 * ((y - 5) / 48);
-  const lenB = [deep - 3, deep + 1, deep - 6];
+// one tanned net drying over three pegs in a tarred rail: its head-rope sags in two swags between the pegs, cork floats on it; under each peg the
+// net is gathered into a short tapering bunch (crowded meshes, dark inner layers) ending in a single tail; open diamond mesh in the swags,
+// the foot-rope below with its lead sinkers spread along it; weed caught in one swag, a torn place in the other
+const netPegs = () => { const W = 66, Hh = 42, pegs = [10, 33, 56], sag = [8, 6], lenB = [21, 23, 20];
+  const span = (x) => { const s = x < pegs[1] ? 0 : 1; return [s, (x - pegs[s]) / (pegs[s + 1] - pegs[s])]; };
+  const yH = (x) => { if (x < pegs[0] || x > pegs[2]) return null; const [s, t] = span(x); return 5 + sag[s] * Math.sin(Math.PI * t); };
+  const yF = (x) => { const [s, t] = span(x); return yH(x) + 13 + 9 * Math.pow(Math.sin(Math.PI * t), 1.2); };
+  // a bunch: half-width tapering from the peg to its tail, a slight sway
+  const hwB = (p, y) => { const v = (y - 5) / lenB[p]; return v > 1 ? -1 : 0.7 + 4 * Math.pow(1 - v, 0.9); };
+  const cxB = (p, y) => pegs[p] + Math.sin((y - 5) / 9 + p * 1.9) * 1.1 * ((y - 5) / lenB[p]);
+  const inBunch = (x, y, pad = 0) => pegs.some((_, p) => y >= 4 && y < 5 + lenB[p] + 4 + pad && Math.abs(x - cxB(p, Math.min(y, 5 + lenB[p]))) <= Math.max(1.2, hwB(p, Math.min(y, 4 + lenB[p]))) + pad);
   return mk(W, Hh, (img) => {
-    tar(img, 2, 1, 62, 5, { seed: 4 }); for (const x of [4, 22, 44]) bolt(img, x, 2, I, 2);
-    // the bunches: crowded meshes (a fine lattice of strands), dark back layers between them, rounded across, the lit crest to the east
+    tar(img, 2, 1, 62, 5, { seed: 4 }); for (const x of [4, 22, 44, 61]) bolt(img, x, 2, I, 2);
+    // the bunches: the gathered meshes drawn as a tight diamond lattice over the dark inner layers, rounded across and lit on the east
     pegs.forEach((px, p) => { const len = lenB[p];
-      for (let y = 6; y < len; y++) { const hw = hwB(p, y), cx = px + sway(p, y), x0 = cx - hw, rolls = 3; for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) { const u = (x + 0.5 - x0) / (2 * hw + 1);
-          // the gathered net falls in three rolls; each is rounded, its meshes crowded on their own slant; dark creases between the rolls
-          const ru = u * rolls + Math.sin(y / 5 + p) * 0.25, r = Math.min(rolls - 1, Math.floor(ru)), f = ru - r, m = mesh(x + r * 2 + p, y + r * 3, 3, r === 1 ? 1.1 : 1.6);
-          let t = (u > 0.66 ? 2 : u > 0.33 ? 1 : 0) + (f > 0.55 ? 1 : 0); if (f < 0.16 || f > 0.92) t = r === rolls - 1 ? 1 : 0; else if (m === 0) t -= 1; else if (m === 3) t += 1;
-          img.px(x, y, RG[cl(t, 0, 3)]); } }
-      // the bunch's foot splits into two or three hanging tails of mesh, each with its sinker
-      const fx = px + sway(p, len); [[-2, 3 + p % 2], [0, 6 - p], [2, 2 + p]].forEach(([dx, l], j) => { if (l < 1) return; const X = Math.round(fx + dx); for (let y = len; y < len + l; y++) { img.px(X, y, RG[1]); img.px(X + 1, y, RG[(y + j) % 3 ? 2 : 1]); } sinker(img, X - 1 + (j % 2), len + l); }); });
-    // the head-rope over the pegs (2 px), its ends led down as tails
-    rope(img, [[2, 29], [3, 16], [5, 7], [9, 4], [10, 4.5]], { w: 2, R: RG, b: 2 }); fray(img, 2, 30, 0, 1, RG, 1);
+      for (let y = 5; y < 5 + len; y++) { const hw = hwB(p, y), cx = cxB(p, y), x0 = Math.round(cx - hw), x1 = Math.round(cx + hw);
+        for (let x = x0; x <= x1; x++) { const u = (x - x0 + 0.5) / (x1 - x0 + 1), m = mesh(x - Math.round(cx) + 30, y, 3, 2.2);
+          let t = m === 0 ? 0 : 2 + (m === 3 ? 1 : 0) + (u > 0.62 ? 1 : 0) - (u < 0.3 ? 1 : 0); if (m === 0 && u > 0.7) t = 1; img.px(x, y, RG[cl(t, 0, 4)]); } }
+      // the single tail the bunch tapers into: two twisted strands, then one
+      const tx = Math.round(cxB(p, 5 + len)), ty = 5 + len; for (let j = 0; j < 4; j++) { img.px(tx, ty + j, RG[(j + p) % 2 ? 1 : 2]); if (j < 2) img.px(tx + 1, ty + j, RG[(j + p) % 2 ? 3 : 2]); } });
+    // the head-rope (2 px) in its two swags, the ends made fast round the outer pegs with a few turns
     for (let s = 0; s < 2; s++) { const x0 = pegs[s], x1 = pegs[s + 1], pts = []; for (let k = 0; k <= 8; k++) { const x = x0 + (x1 - x0) * k / 8; pts.push([x, yH(x) - 0.5]); } rope(img, pts, { w: 2, R: RG, b: 2 }); }
-    rope(img, [[56, 4.5], [59, 5], [62, 10], [63, 20], [62, 25]], { w: 2, R: RG, b: 2 }); fray(img, 62, 26, 0, 1, RG, 1);
-    // the pegs: turned oak ends standing proud of the rail, the rope over them
-    pegs.forEach((px) => { block(img, px - 2, 1, 5, 4, RB, 2, { hi: 1 }); img.px(px + 2, 1, RB[3]); img.px(px - 2, 4, RB[0]); img.px(px - 1, 2, RB[1]); img.px(px, 2, RB[1]); });
-    // cork floats threaded on the spans: pale bark ovals, 6 x 4, the rope running through
-    for (const x of [16, 24, 39, 47]) { const y = Math.round(yH(x)) - 2; for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { if ((j === 0 || j === 3) && (i === 0 || i === 5)) continue; img.px(x - 3 + i, y + j, RB[cl((j === 0 ? 3 : j === 3 ? 1 : 2) + (i >= 4 && j > 0 && j < 3 ? 1 : i === 0 ? -1 : 0), 0, 3)]); } img.px(x + 1, y, RG[4]); img.px(x + 2, y, RG[4]); img.px(x - 2, y + 2, RB[1]); img.px(x - 1, y + 2, RB[1]); }
+    // the pegs: turned oak ends standing proud of the rail, the head-rope over them; turns of it round the outer two
+    pegs.forEach((px, p) => { block(img, px - 2, 1, 5, 4, RB, 2, { hi: 1 }); img.px(px + 2, 1, RB[3]); img.px(px - 2, 4, RB[0]); img.px(px - 1, 2, RB[1]); img.px(px, 2, RB[1]);
+      if (p !== 1) for (let j = 0; j < 2; j++) for (let i = -2; i <= 2; i++) img.px(px + i, 3 + j, RG[cl(2 + (i > 0 ? 1 : 0) + ((i + j) % 3 === 0 ? -1 : 0), 0, 4)]); });
+    // cork floats threaded on the swags: pale bark ovals, 6 x 4, the rope running through
+    for (const x of [17, 26, 40, 48]) { const y = Math.round(yH(x)) - 2; for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { if ((j === 0 || j === 3) && (i === 0 || i === 5)) continue; img.px(x - 3 + i, y + j, RB[cl((j === 0 ? 3 : j === 3 ? 1 : 2) + (i >= 4 && j > 0 && j < 3 ? 1 : i === 0 ? -1 : 0), 0, 3)]); } img.px(x + 1, y, RG[4]); img.px(x + 2, y, RG[4]); img.px(x - 2, y + 2, RB[1]); img.px(x - 1, y + 2, RB[1]); }
     return [];
   }, (img) => {
-    // the open mesh between the bunches, painted after the outline so the holes stay clear: diamonds hanging long, folds in three tones
-    for (let x = 0; x < W; x++) { const yh = yH(x); if (yh === null) continue; const yf = yF(x); let near = 99, pn = 0; for (const [k, p] of pegs.entries()) if (Math.abs(x - p) < near) { near = Math.abs(x - p); pn = k; } if (near < hwB(pn, 20) + 1) continue;
-      const fold = Math.sin(x * 2 * Math.PI / 7.5 + 0.6), torn = x > 41 && x < 46;
-      for (let y = Math.ceil(yh + 2); y <= yf; y++) { const v = y - yh, m = mesh(x, v, 5, 1.75); let c = 0;
-        if (torn && v > 5 && v < 14) { if (m && (x === 42 || x === 45) && v > 8) c = RG[1]; else continue; }
-        if (m === 3) c = RG[fold > 0.2 ? 4 : 3]; else if (m === 1) c = RG[fold > 0.3 ? 3 : 2]; else if (m === 2) c = RG[fold < -0.3 ? 1 : 2]; else if (fold < -0.75) c = RG[0];
-        if (y > yf - 1) c = RG[1]; if (c) img.px(x, y, c); }
-      if ((x % 6) === 2 && yf > yh + 6) sinker(img, x - 1, Math.round(yf)); }
-    wrack(img, 48, 30, 10, 3, { amp: 0.8 }); wrack(img, 51, 29, 7, 5, { amp: 0.6 });
+    // the open mesh of the two swags, painted after the outline so the holes stay clear: diamonds hanging long, folds in three tones
+    for (let x = pegs[0] + 1; x < pegs[2]; x++) { const yh = yH(x), yf = yF(x), fold = Math.sin(x * 2 * Math.PI / 8 + 0.6), torn = x > 41 && x < 46;
+      for (let y = Math.ceil(yh + 2); y < yf; y++) { if (inBunch(x, y, 1) || img.a(x, y)) continue; const v = y - yh, m = mesh(x, v, 5, 1.5); let c = 0;
+        if (torn && v > 6 && v < 14) { if (m && x === 43 && v > 9) c = RG[1]; else continue; }
+        if (m === 3) c = RG[fold > 0.2 ? 4 : 3]; else if (m === 1) c = RG[fold > 0.3 ? 3 : 2]; else if (m === 2) c = RG[fold < -0.3 ? 1 : 2]; else if (fold < -0.8 && v > 4) c = RG[0];
+        if (c) img.px(x, y, c); }
+      // the foot-rope, and a lead sinker every seven or so along it
+      const Y = Math.round(yf); if (!inBunch(x, Y, 1)) { img.px(x, Y, RG[(x % 3) ? 2 : 3]); img.px(x, Y + 1, RG[1]); if (x % 7 === 2 && !inBunch(x + 2, Y, 1) && !inBunch(x - 1, Y, 1)) sinker(img, x - 1, Y + 2); } }
+    { const x = 23, y = Math.round(yF(x)) + 1; wrack(img, x, y, 7, 3, { amp: 0.7 }); }   // a weed strand caught on the foot-rope
   }); };
 
 // ------------------------------------------------------------ sw_ship_lantern
@@ -172,21 +171,19 @@ const nameBoard = () => mk(70, 20, (img) => {
 const oilskins = () => mk(58, 46, (img) => {
   tar(img, 1, 1, 56, 4, { seed: 9 }); for (const x of [3, 38]) bolt(img, x, 2, I, 2);
   const sheen = (x, y, n = 2) => { for (let j = 0; j < n; j++) over(img, x, y + j, BN[1]); };
-  // the smock: hood bunched under the peg, sloping shoulders, sleeves hanging clear of the body, stiff creases, a flared uneven hem
-  const sx = 11;
-  for (let y = 4; y < 9; y++) { const hw = y < 6 ? 3 : 4; for (let x = sx - hw; x <= sx + hw; x++) img.px(x, y, RB[cl(1 + (x > sx + 1 ? 1 : 0) + (y === 4 ? 1 : 0) - ((x + y) % 4 === 0 ? 1 : 0), 0, 3)]); }
-  for (let y = 8; y < 41; y++) { const v = (y - 8) / 32, sh = y < 12 ? 4 + (y - 8) * 1.1 : 7 + v * 1.4, hem = y > 37 ? ((Math.floor((sx * 7 + y) / 1) % 3) === 0 ? 0 : 0) : 0; void hem;
-    const x0 = Math.round(sx - sh), x1 = Math.round(sx + sh);
-    for (let x = x0; x <= x1; x++) { const u = (x - x0 + 0.5) / (x1 - x0 + 1), cr = Math.sin(u * Math.PI * 3.6 - 0.3 + (y > 30 ? (y - 30) * 0.06 : 0));
-      if (y > 38 && ((x * 5) % 7) < (y - 38) * 2) continue;
-      let t = 2 + (cr > 0.6 ? 1 : cr < -0.62 ? -1 : 0) + (u > 0.86 ? 1 : 0) - (u < 0.12 ? 1 : 0); if (y > 37) t -= 1; img.px(x, y, RB[cl(t, 0, 3)]); } }
-  // sleeves: tubes from the shoulder, a dark seam where each meets the body, cuffs turned back
-  for (let y = 11; y < 31; y++) { const v = (y - 11) / 20, lx = Math.round(sx - 9.5 - v * 1.6), rx = Math.round(sx + 7.5 + v * 1.6);
-    for (let i = 0; i < 4; i++) { img.px(lx + i, y, RB[cl((i === 0 ? 0 : i === 3 ? 1 : 1) + (y > 28 ? 1 : 0), 0, 3)]); img.px(rx + i, y, RB[cl((i === 0 ? 1 : i === 3 ? 3 : 2) + (y > 28 ? 1 : 0), 0, 3)]); }
-    img.px(lx + 4, y, RB[0]); img.px(rx - 1, y, RB[0]); }
-  for (let i = 0; i < 5; i++) { img.px(Math.round(sx - 11.1) + i, 31, RB[1]); img.px(Math.round(sx + 9.1) + i, 31, RB[2]); }
-  sheen(sx + 3, 15, 3); sheen(sx + 4, 24, 3); sheen(sx - 2, 20, 2); sheen(sx + 11, 14, 3); sheen(sx + 6, 34, 2);
-  block(img, sx - 5, 25, 4, 5, BK, 1, { hi: 1 });                                                                          // a tarred patch
+  // the smock: hood bunched under the peg, sloping shoulders, a straight body with two stiff creases, a turned straight hem;
+  // the sleeves hang down its sides, apart from the body below the armpit, cuffs turned back
+  const sx = 11, hwB = (y) => 6 + (y - 12) / 23 * 1.2;
+  for (let y = 4; y < 9; y++) { const hw = y < 6 ? 3 : 4; for (let x = sx - hw; x <= sx + hw; x++) img.px(x, y, RB[cl(1 + (x > sx + 1 ? 1 : 0) + (y === 4 ? 1 : 0) - (x === sx - 1 && y > 5 ? 1 : 0), 0, 3)]); }
+  for (let y = 9; y < 12; y++) { const hw = 5 + (y - 9) * 2.2; for (let x = Math.round(sx - hw); x <= Math.round(sx + hw); x++) img.px(x, y, RB[cl(2 + (x > sx + 4 ? 1 : 0) - (x < sx - 5 ? 1 : 0) + (y === 9 && x > sx ? 1 : 0), 0, 3)]); }
+  for (let y = 12; y < 36; y++) { const hw = hwB(y), x0 = Math.round(sx - hw), x1 = Math.round(sx + hw);
+    for (let x = x0; x <= x1; x++) { let t = 2; if (x === x0) t = 1; else if (x === x1) t = 3; else if (x === sx - 3 || x === sx + 3) t = 1; else if (x === sx - 2 || x === sx + 4) t = 3;
+      if (y === 34) t = Math.max(1, t - 1); if (y === 35) t = x > sx + 2 ? 2 : 1; img.px(x, y, RB[t]); } }
+  for (let y = 12; y < 31; y++) { const hw = hwB(y), gapL = Math.round(sx - hw) - 1, gapR = Math.round(sx + hw) + 1, cuff = y >= 29;
+    for (let i = 0; i < 4 + (cuff ? 1 : 0); i++) { const xl = gapL - 4 + i - (cuff ? 1 : 0), xr = gapR + 1 + i;
+      img.px(xl, y, RB[cl((i === 0 ? 0 : i >= 3 ? 2 : 1) + (cuff ? 1 : 0), 0, 3)]); img.px(xr, y, RB[cl((i === 0 ? 1 : i >= 3 ? 3 : 2) + (cuff ? 1 : 0) - (y === 30 ? 1 : 0), 0, 3)]); }
+    if (y < 19) { img.px(gapL, y, RB[0]); img.px(gapR, y, RB[1]); } }
+  sheen(sx - 2, 15, 3); sheen(sx + 4, 22, 3); sheen(sx + 11, 14, 3);
   twine(img, [[sx - 2, 5], [sx - 1, 2.5], [sx + 1, 2.5], [sx + 2, 5]], RG, 3);
   // the sou'wester, hung by its tie: a rounded crown, the broad back flap hanging down and away, a short front brim turned up
   { const sh = new Shape(58, 46), hx = 34;
@@ -249,19 +246,22 @@ const greenPennant = () => mk(58, 62, (img) => {
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 // ------------------------------------------------------------ sw_cleat_hank
-// a halyard comes down from a lead block, is belayed on a cast-iron horn cleat on an oak pad in figure-eights, and its coil hangs over the cleat
-const cleatHank = () => mk(30, 44, (img) => {
-  tar(img, 8, 15, 12, 20, { vert: true, seed: 3 }); for (let i = 8; i < 20; i++) img.px(i, 15, i > 14 ? CL[3] : BK[3]); bolt(img, 9, 17, I, 2); bolt(img, 17, 17, I, 2); bolt(img, 9, 32, I, 2);
+// a cast-iron horn cleat on a tarred oak pad, a line made fast on it in figure-eights; the rest of the line coiled and hung from the cleat's
+// east horn by a bight through its neck, the turns falling in a tall loop
+const cleatHank = () => mk(32, 44, (img) => {
+  tar(img, 8, 3, 12, 20, { vert: true, seed: 3 }); for (let i = 8; i < 20; i++) img.px(i, 3, i > 14 ? CL[3] : BK[3]); bolt(img, 9, 5, I, 2); bolt(img, 17, 5, I, 2); bolt(img, 9, 20, I, 2); bolt(img, 17, 20, I, 2);
   // the cleat: two horns on a waist, iron, lit on top
-  for (let x = 3; x <= 24; x++) { const horn = x < 9 || x > 18, th = horn ? (x < 6 || x > 21 ? 1 : 2) : 3; for (let j = 0; j < th; j++) img.px(x, 24 + (horn && th === 1 ? 1 : 0) + j, I[cl((j === 0 ? 4 : 2) + (x > 18 && j > 0 ? 1 : 0), 0, 5)]); }
-  for (let y = 27; y < 30; y++) for (let x = 11; x <= 16; x++) img.px(x, y, I[x === 16 ? 3 : x === 11 ? 1 : 2]);
+  for (let x = 3; x <= 24; x++) { const horn = x < 9 || x > 18, th = horn ? (x < 6 || x > 21 ? 1 : 2) : 3; for (let j = 0; j < th; j++) img.px(x, 12 + (horn && th === 1 ? 1 : 0) + j, I[cl((j === 0 ? 4 : 2) + (x > 18 && j > 0 ? 1 : 0), 0, 5)]); }
+  for (let y = 15; y < 18; y++) for (let x = 11; x <= 16; x++) img.px(x, y, I[x === 16 ? 3 : x === 11 ? 1 : 2]);
   // the figure-eights over the horns
-  rope(img, [[17, 22], [14, 25], [10, 28]], { w: 2, R: RG, b: 3 }); rope(img, [[9, 22], [13, 25], [17, 28]], { w: 2, R: RG, b: 2 }); rope(img, [[19, 22.5], [16.5, 25.5], [14, 28]], { w: 2, R: RG, b: 3 });
-  // the line's coil, stowed over the cleat: seven turns side by side in a wide flat hank, open in the middle, its neck bound with the last turns
-  const loop = (w, hgt, dx, b) => { const cx = 14 + dx, top = 30, pts = []; for (let k = 0; k <= 28; k++) { const a = Math.PI / 2 + (k / 28) * Math.PI * 2, pinch = k < 3 || k > 25 ? 0.35 : 1; pts.push([cx + Math.cos(a) * w / 2 * pinch, top + hgt / 2 - Math.sin(a) * hgt / 2]); } rope(img, pts, { w: 2, R: RG, b }); };
-  [[26, 13, -0.4, 1], [24, 12.5, 0.4, 2], [22, 12, 0, 2], [20, 11.5, -0.3, 3], [18, 11, 0.3, 2], [16, 10.5, 0, 3], [14, 10, 0.2, 2]].forEach(([w, h, dx, b]) => loop(w, h, dx, b));
-  for (let y = 28; y < 33; y++) for (let x = 10; x <= 18; x++) { const t = (y + (x >> 1)) % 2 ? 2 : 3; img.px(x, y, RG[x > 16 ? t + 1 : x < 12 ? t - 1 : t]); }
-  for (let x = 10; x <= 18; x++) img.px(x, 33, RG[1]);
+  rope(img, [[17, 10], [14, 13], [10, 16]], { w: 2, R: RG, b: 3 }); rope(img, [[9, 10], [13, 13], [17, 16]], { w: 2, R: RG, b: 2 }); rope(img, [[19, 10.5], [16.5, 13.5], [14, 16]], { w: 2, R: RG, b: 3 });
+  // the coil: five turns in a tall loop, about 14 x 22, pinched at the neck under the east horn
+  const cx = 21, top = 17, loopPts = (w, h, dx) => { const pts = []; for (let k = 0; k <= 26; k++) { const a = -Math.PI / 2 + (k / 26) * Math.PI * 2, pinch = Math.sin(a) < -0.9; pts.push([cx + dx + Math.cos(a) * (w / 2) * (pinch ? 0.3 : 1), top + h / 2 + Math.sin(a) * h / 2]); } return pts; };
+  [[14, 23, -0.5, 1], [12.5, 22.5, 0.4, 2], [11, 22, -0.2, 3], [9.5, 21.5, 0.3, 2], [8, 21, 0, 3]].forEach(([w, h, dx, b]) => rope(img, loopPts(w, h, dx).map(([x, y]) => [x, Math.max(top, y)]), { w: 2, R: RG, b }));
+  // the neck: the last turns wrapped round the coil, and the bight up through it and over the horn
+  for (let y = 16; y < 21; y++) for (let x = cx - 3; x <= cx + 3; x++) { const t = (y % 2) ? 2 : 3; img.px(x, y, RG[cl(t + (x > cx + 1 ? 1 : x < cx - 1 ? -1 : 0), 0, 4)]); }
+  for (let x = cx - 3; x <= cx + 3; x++) img.px(x, 21, RG[1]);
+  rope(img, [[cx - 1, 16], [cx - 0.5, 13.5], [cx + 1.5, 11], [cx + 3.5, 11]], { w: 2, R: RG, b: 2 }); rope(img, [[cx + 1, 16], [cx + 2, 14], [cx + 3.5, 13.5]], { w: 1, R: RG, b: 3 });
   return []; });
 
 // ------------------------------------------------------------ sw_tide_board
@@ -302,7 +302,7 @@ const ropeFender = () => mk(20, 50, (img) => {
   return []; });
 
 export const ITEMS = [
-  lift(item('sw_net_pegs', 'A tanned seine drying on three pegs in a tarred rail: gathered into a bunch under each peg, open mesh swags between, cork floats on the head-rope, lead sinkers on the foot, weed caught in it, a torn place', 'wall', netPegs), 36),
+  lift(item('sw_net_pegs', 'One tanned net drying over three pegs in a tarred rail: its head-rope in two sagging swags with cork floats, open diamond mesh between, a short bunch tapering to a tail under each peg, lead sinkers spread along the foot-rope, weed in one swag and a torn place in the other', 'wall', netPegs), 40),
   lift(item('sw_ship_lantern', 'A bronze ship\'s lantern (vent cap, dome, glass globe in guard wires, fount) hung from a forged arm with a scroll brace on a wall plate; flame at ~80 (flames)', 'wall', shipLantern), 70),
   lift(item('sw_mooring_ring', 'A ringbolt plate spiked into the quay, a heavy iron ring slimed and barnacled below the tide mark, a parted hawser still hitched to it, weed', 'wall', mooringRing), 18),
   lift(item('sw_davit_block', 'A small iron davit turning in two collars on a tarred post: a strapped elm block at its eye, the fall belayed on an oak cleat, a hook on the other part', 'wall', davitBlock), 28),
@@ -310,7 +310,7 @@ export const ITEMS = [
   lift(item('sw_oilskins', 'Oilskins on a tarred peg rail: an oiled smock hung by its neck loop with stiff shining creases, a black sou\'wester by its tie, a pair of tarred sea boots by their pull loops', 'wall', oilskins), 38),
   lift(item('sw_fish_string', 'A string of fish through the gills on a withy rod, slung by a cord from an iron spike: three mackerel (18 px, 40 cm) with barred blue backs and a mottled codling (25 px, 60 cm)', 'wall', fishString), 36),
   lift(item('sw_green_pennant', 'The Wharf guard\'s forest-green swallow-tail lashed along an ash staff in an iron wall socket, hanging limp and wet, a pale anchor half worn off at the hoist', 'wall', greenPennant), 80),
-  lift(item('sw_cleat_hank', 'A cast-iron horn cleat bolted to a tarred oak pad, a line made fast on it in figure-eights and the rest stowed over it in a wide flat coil', 'wall', cleatHank), 30),
+  lift(item('sw_cleat_hank', 'A cast-iron horn cleat bolted to a tarred oak pad, a line made fast on it in figure-eights, the rest coiled and hung from the east horn by a bight through its neck, falling in a tall loop', 'wall', cleatHank), 30),
   lift(item('sw_tide_board', 'A painted tide-table board under a little gable drip-cap: a row of moon phases, ruled columns of worn figures, a wave mark; damp and salt-bloomed at its foot', 'wall', tideBoard), 52),
   lift(item('sw_rope_fender', 'A coach-whipped rope fender on a short chain from a ringbolt, a tarred crown, rubbed pale where hulls ground it, its core\'s tail frayed', 'wall', ropeFender), 30),
 ];

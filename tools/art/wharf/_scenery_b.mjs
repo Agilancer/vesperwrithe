@@ -51,36 +51,42 @@ const herringBarrel = () => mk(28, 35, (img) => {
 });
 
 // ---------------------------------------------------------------- 10 sea chest
-const seaChest = () => mk(40, 25, (img) => {
-  const sh = new Shape(40, 25);
-  sh.poly([[7, 9], [33, 9], [35, 23], [5, 23]], 1);                                                  // the body: sides splayed, wider at the foot
-  sh.rect(5, 5, 30, 4, 2); sh.rect(6, 4, 28, 1, 2);                                                  // the lid, overhanging, its edge moulded
-  sh.rect(6, 23, 6, 2, 3); sh.rect(28, 23, 6, 2, 3);                                                 // the skids
-  render(img, sh, { 1: box(HL, 3, { hi: 1, tone: (x, y) => (y === 10 ? -1 : 0) }), 2: box(HL, 3, { tone: (x, y) => (y === 7 ? -1 : y === 8 ? -2 : 0) }), 3: box(BK, 2) });
-  // worn to the oak at the corners and the lid edge where hands and knees went
-  for (const [x, y, w, h] of [[5, 5, 3, 2], [32, 5, 3, 1], [5, 20, 2, 3], [33, 19, 2, 4], [24, 5, 5, 1]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (img.a(x + i, y + j)) img.px(x + i, y + j, idx(WD, 3 + (j === 0 && y === 5 ? 1 : 0) - (i === 0 ? 1 : 0)));
-  // the painted panel: a faded ship on a dull sea-blue ground, in a moulded frame
+const seaChest = () => mk(40, 30, (img) => {
+  // a sailor's chest stood open, its flat lid swung back on its hinges and held by a lanyard: the box tarred (bark), canted so the
+  // foot stands 4 px wider than the mouth, worn to the oak where hands and knees went; no lock, no bands: the lid shows its painted inside
+  const top = 15, yb = 27, xl = (y) => Math.round(7 - 2 * (y - top) / (yb - top)), xr = (y) => Math.round(32 + 2 * (y - top) / (yb - top));
+  // the lid, swung back: tarred rim, a bead of oak inside it, the panel painted with a ship under a moon on a dull sea-blue ground
+  for (let y = 2; y <= 14; y++) for (let x = 7; x <= 32; x++) { const rim = y < 4 || y > 12 || x < 9 || x > 30, bead = !rim && (y === 4 || y === 12 || x === 9 || x === 30);
+    img.px(x, y, rim ? idx(BK, 2 + (y === 2 ? 2 : 0) + (x === 32 ? 1 : x === 7 ? -1 : 0) + (y === 14 ? -1 : 0)) : bead ? WD[x === 30 || y === 4 ? 3 : 2] : ST[2]); }
   const P = [
-    '..................',
-    '.......b..........',
-    '.......bss........',
-    '......sbsss.......',
-    '.....ssbsss.......',
-    '.....ssb.....q....',
-    '..kkkkkkkkkkkkk...',
-    '...KKKKKKKKKKK....',
-    'ww.www.ww.wwww.ww.',
-    '..................'];
-  for (let j = 0; j < 10; j++) for (let i = 0; i < 18; i++) { const ch = P[j][i], X = 11 + i, Y = 12 + j;
-    img.px(X, Y, j === 0 || i === 0 ? HL[1] : j === 9 || i === 17 ? HL[4] : ch === 'b' ? RB[1] : ch === 's' ? (i > 7 ? BN[1] : RB[3]) : ch === 'k' ? BK[2] : ch === 'K' ? BK[1] : ch === 'w' ? ST[3] : ch === 'q' ? RB[2] : ST[2]); }
-  // iron: a hasp over the lid seam and a padlock, corner straps
-  strap(img, 19, 6, 2, 3, 3); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) img.px(18 + i, 8 + j - 0, idx(IR, 2 + (i === 3 ? 1 : 0) + (j === 0 ? 1 : 0) - (j === 3 ? 1 : 0))); img.px(19, 7, IR[3]); img.px(20, 7, IR[4]); img.px(19, 10, IR[0]);
-  for (const x of [6, 31]) { strap(img, x, 9, 3, 1, 3); strap(img, x === 6 ? 6 : 33, 10, 1, 4, 2); }
-  rustRun(img, 19, 11, 1, 1, 2);
+    '..........qq........',
+    '.....b....qq........',
+    '....sbs.............',
+    '...ssbss.b..........',
+    '..sssbsssbs.........',
+    '.kkkkkkkkkkkk.......',
+    'w.KKKKKKKKKK..ww..w.'];
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 20; i++) { const ch = P[j][i]; if (ch === '.') continue; img.px(10 + i, 5 + j, { b: RB[1], s: i > 6 ? BN[1] : RB[3], k: BK[2], K: BK[1], w: ST[3], q: BN[1] }[ch]); }
+  // the box
+  for (let y = top; y <= yb; y++) for (let x = xl(y); x <= xr(y); x++) { let t = 3;
+    if (y === top) t = 4; else if (x === xr(y)) t = 4; else if (x === xl(y)) t = 2; if (y === yb) t -= 1;
+    if (y === 21) t = 1; else if (y === 22 && x > xl(y) && x < xr(y)) t = 4;                                          // the seam between its two boards
+    if (y === 25 && x > xl(y)) t += 1;                                                                                  // the plinth moulding's top
+    if (y > top && y !== 21 && y !== 22 && x > xl(y) && x < xr(y) && H((x + y * 7) >> 2, y, 13) > 0.86) t -= 1;
+    img.px(x, y, idx(BK, t)); }
+  for (let x = 7; x <= 32; x++) img.px(x, top, WD[x > 26 ? 4 : 3]);                                                     // the mouth's edge, worn to the oak
+  for (const [x, y, w, h] of [[8, 16, 2, 2], [30, 16, 2, 3], [6, 24, 2, 3], [32, 23, 2, 4], [17, 16, 5, 1]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (img.a(x + i, y + j)) img.px(x + i, y + j, idx(WD, 2 + (i === w - 1 ? 1 : 0)));
+  for (let y = 27; y <= 28; y++) for (const x0 of [7, 27]) for (let i = 0; i < 6; i++) img.px(x0 + i, y, idx(WD, 2 + (y === 27 ? 0 : -1) + (i === 5 ? 1 : 0)));   // the skids
+  // what it holds, showing over the mouth: a folded watch-coat and a hank of marline
+  for (let x = 11; x <= 19; x++) { const h = x === 11 || x === 19 ? 1 : 2; for (let j = 0; j < h; j++) img.px(x, top - 1 - j, GB[j === h - 1 ? (x > 15 ? 2 : 1) : 0]); }
+  rope(img, [[22, 14], [24.5, 13], [27, 14]], ROPE, 2, 2, { curve: true });
+  // the hinges, and the lanyard that holds the lid back, made fast to the right-hand becket's cleat
+  for (const x of [11, 27]) for (let y = 12; y <= 16; y++) { img.px(x, y, IR[y === 12 ? 3 : 1]); img.px(x + 1, y, IR[y === 12 ? 4 : 2]); }
+  for (let k = 0; k <= 10; k++) img.px(Math.round(33 + k * 0.2), 4 + k, ROPE[k % 3 === 0 ? 3 : 2]);
   // rope beckets: a grommet through an oak cleat on each end, hanging out past the sides
-  for (const [cx, d] of [[5, -1], [34, 1]]) { for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) img.px(cx + i * d + (d < 0 ? -1 : 1), 11 + j, idx(WD, 2 + (j === 0 ? 1 : 0)));
-    const pts = []; for (let a = 0; a <= 12; a++) { const A = (a / 12) * Math.PI; pts.push([cx + d * (2 + Math.sin(A) * 3.2), 11.5 + (1 - Math.cos(A)) * 2.4]); } rope(img, pts, ROPE, 2, 2); }
-  salt(img, 5, 21, 30, 3, 0.3, 6, { down: true });
+  for (const [cx, d] of [[4, -1], [35, 1]]) { for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) img.px(cx + i * d + (d < 0 ? 0 : 0), 17 + j, idx(WD, 2 + (j === 0 ? 1 : 0)));
+    const pts = []; for (let k = 0; k <= 12; k++) { const A = (k / 12) * Math.PI; pts.push([cx + d * (1.5 + Math.sin(A) * 2.4), 17.5 + (1 - Math.cos(A)) * 2.2]); } rope(img, pts, ROPE, 2, 2); }
+  salt(img, 5, 24, 30, 3, 0.16, 6, { down: true });
 });
 
 // ---------------------------------------------------------------- 11 ballast hand-barrow

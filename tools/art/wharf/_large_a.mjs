@@ -93,11 +93,10 @@ const capstan = () => mk(216, 90, (img) => { const F = 89, cx = 112;
 // The rack lifts the paddle (down in the culvert under the housing). Crank -> crank pinion -> great spur wheel -> rack pinion (on the
 // spur wheel's shaft, in front of it) -> rack. The pawl drops into the spur wheel's teeth and holds the paddle up.
 const sluiceGear = () => mk(112, 172, (img) => { const F = 171, y = (h) => F - h;
-  // ---- the housing: three courses of quay stone, a tide line low down with weed and barnacles, dog-cramps across two joints
-  quay(img, 16, y(35), 80, 36, { ch: 12, bw: 26, seed: 5, b: 3 });
-  tideGreen(img, 16, y(13), 80, 14, { seed: 4 }); for (let x = 16; x < 96; x++) img.px(x, y(14), x > 92 ? FS[2] : FS[1]);
-  for (const [x0, x1] of [[20, 30], [48, 56], [76, 88]]) weed(img, x0, x1, y(13), 7, { seed: x0, gap: 0.1 }); barnacles(img, 18, y(6), 74, 5, { seed: 3, n: 4 });
-  cramp(img, 37, y(24), 8); cramp(img, 66, y(12) - 12, 8);
+  // ---- the housing: three courses of quay stone tied with iron dog-bone cramps across their joints, an oak fender at each corner where
+  // the lighters come alongside to the sluice
+  const hj = quay(img, 16, y(35), 80, 36, { ch: 12, bw: 26, seed: 5, b: 3 }); crampJoints(img, hj, (j, k) => k % 2 === 1 || j[3] === 0);
+  fender(img, 16, y(33), 6, 34, { seed: 4, straps: [y(31), y(9)] }); fender(img, 89, y(33), 7, 34, { seed: 9, straps: [y(30), y(10)], chafe: [y(26), y(12)] });
   // ---- the bed plate, bolted to the stone; the gland box the rack rises through
   rc(img, 13, y(39), 86, 4, IR[2]); hl(img, 13, y(39), 86, IR[4]); hl(img, 13, y(36), 86, IR[1]); vl(img, 98, y(39), 4, IR[3]);
   for (const x of [17, 30, 82, 93]) bolt(img, x, y(41), { nut: true });
@@ -142,9 +141,9 @@ function bale(img, x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i <
   // a merchant's mark stencilled on the canvas: a cross on a four, in a ring
   const mx = x + 14, my = y + 4; for (const [i, j] of [[1, 0], [2, 0], [0, 1], [3, 1], [0, 2], [3, 2], [1, 3], [2, 3], [1, 1], [1, 2], [2, 2]]) img.px(mx + i - 3, my + j, i === 1 && j > 0 ? CV[0] : CV[1]); }
 const crane = () => mk(170, 192, (img) => { const F = 191, y = (h) => F - h;
-  // ---- the pier: quay stone, greened and crusted low down; the iron collar the post turns in
-  quay(img, 18, y(19), 50, 20, { ch: 10, bw: 25, seed: 11, b: 3 }); tideGreen(img, 18, y(8), 50, 9, {}); for (let x = 18; x < 68; x++) img.px(x, y(9), FS[1]);
-  barnacles(img, 20, y(6), 44, 5, { seed: 8, n: 3 }); cramp(img, 48, y(14), 7);
+  // ---- the pier: two courses of quay stone, a cramp across a joint, an oak fender bolted on its seaward end; the iron collar the post turns in
+  const pj = quay(img, 18, y(19), 50, 20, { ch: 10, bw: 25, seed: 11, b: 3 }); crampJoints(img, pj, (j) => j[0] > 46);
+  fender(img, 60, y(18), 6, 19, { seed: 3, straps: [y(16), y(5)], chafe: [y(14), y(6)] });
   // ---- the post, iron-banded, with its cap and the masthead sheave in a strap fork
   timber(img, 36, y(166), 12, 147, TAR, 3, { seed: 21, vert: true });
   for (const h of [112, 150]) { strap(img, 35, y(h), 14, 3, { b: 2 }); bolt(img, 41, y(h) + 1); }
@@ -185,6 +184,6 @@ const crane = () => mk(170, 192, (img) => { const F = 191, y = (h) => F - h;
 
 export const ITEMS = [
   lg('lg_capstan', 'A quay capstan: oak bed, cast pawl ring with notches and two pawls, a waisted barrel of six whelps, an iron-hooped drumhead with sockets and four oak bars at belt height (35..38; one points at us, one is hidden), three turns of stud chain led to an old cannon bollard, the slack flaked on the deck, spare bars racked upright', 'floor', capstan),
-  lg('lg_sluice_gear', 'The sluice paddle gear (ph_sluice): a quay-stone housing with dog-cramps and a tide line, a cast-iron A standard on a bolted bed plate, a toothed rack rising from its gland past the rack pinion and through two guides to a lifting eye (165), the great spur wheel, the crank pinion and crank at chest height (handle 45..70), and a weighted pawl in the spur teeth', 'floor', sluiceGear),
-  lg('lg_wharf_crane', 'A timber post crane on a stone pier: the oak post turns in an iron collar, a bleached oak jib rakes from an iron shoe to its head (176), an iron tie with a turnbuckle; the winch (drum, spur wheel, crank pinion, crank, pawl) on the post; the fall over the masthead and jib-head sheaves to a forged hook and a corded canvas bale with a merchant\'s mark, lowest edge 92', 'floor', crane),
+  lg('lg_sluice_gear', 'The sluice paddle gear (ph_sluice): a quay-stone housing with dog-bone cramps and oak corner fenders, a cast-iron A standard on a bolted bed plate, a toothed rack rising from its gland past the rack pinion and through two guides to a lifting eye (165), the great spur wheel, the crank pinion and crank at chest height (handle 45..70), and a weighted pawl in the spur teeth', 'floor', sluiceGear),
+  lg('lg_wharf_crane', 'A timber post crane on a cramped stone pier with an oak fender: the oak post turns in an iron collar, a bleached oak jib rakes from an iron shoe to its head (176), an iron tie with a turnbuckle; the winch (drum, spur wheel, crank pinion, crank, pawl) on the post; the fall over the masthead and jib-head sheaves to a forged hook and a corded canvas bale with a merchant\'s mark, lowest edge 92', 'floor', crane),
 ];

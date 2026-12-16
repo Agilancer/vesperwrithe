@@ -39,3 +39,6 @@ export function ropeV(img, x, y0, y1, R = RG, b = 2.4) { for (let y = y0; y < y1
 export function ropeH(img, x0, x1, y, R = RG, b = 2.4) { for (let x = x0; x < x1; x++) { const k = x % 3; P(img, x, y, R, b + (k === 0 ? 1 : k === 1 ? 0.3 : -0.2)); P(img, x, y + 1, R, b - 0.8 + (k === 2 ? 0.5 : 0)); } }
 // a barnacle cluster (3 wide, 2 high), dim: they sit in the shade under the walking line
 export const barn = (img, x, y, b = 1) => gl(img, x, y, '.ab|cde', { a: idx(BN, b + 0.6), b: idx(BN, b + 1), c: idx(BN, b - 1), d: idx(BN, b), e: idx(BN, b + 0.6) });
+// the walking line of a timber ledge: wet tar catching the moon (cloud 3, a run of cloud 4 toward each tile's lit east side), the worn
+// wood under it, a dark lip under that, so the line reads against any wall behind
+export function wetTop(img, W) { for (let x = 0; x < W; x++) { const u = x % 16; P(img, x, 0, CL, (u >= 9 && u <= 13) || x === W - 1 ? 4 : 3); P(img, x, 1, WD, 4); P(img, x, 2, TAR, 1); } }

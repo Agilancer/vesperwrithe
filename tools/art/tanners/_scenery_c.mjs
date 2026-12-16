@@ -42,13 +42,17 @@ const indigoBoard = () => mk(64, 34, (img) => {
   return []; });
 
 // ---------------------------------------------------------------- sf_madder_rack
-// a bunch of madder roots laid on a shelf: a tangled mat, a tied crown, and locks of root hanging over the front edge
+// a bunch of madder roots laid on a shelf
 function roots(img, x, y, w, seed) { const R = [EA[1], BT[1], BT[2], BT[3], CU[2]];
-  for (let i = 0; i < w; i++) { const hh = 2 + Math.round(1.5 * Math.abs(Math.sin((i + seed) * 0.6))); for (let j = 0; j < hh; j++) img.px(x + i, y - 1 - j, R[cl(2 + (j === hh - 1 ? 1 : 0) - ((i + seed) % 4 === 0 ? 1 : 0) + (j === hh - 1 && (i + seed) % 5 === 2 ? 1 : 0), 0, 4)]); }
-  // wiry locks of root hanging over the front edge: one px strands that kink, in pairs, lit on the right one
-  for (let k = 0; k < Math.floor(w / 3); k++) { const lx = x + 1 + k * 3 + (k % 2), len = 4 + Math.floor(H(k, seed, 7) * 6), sw = H(k, seed, 8) > 0.5 ? 1 : -1;
-    for (let j = 0; j < len; j++) { const X = lx + (j > len / 2 ? sw : 0); img.px(X, y + 3 + j, R[j === len - 1 ? 1 : 2]); if (j < len - 3) img.px(X + 2, y + 3 + j + 1, R[3]); } }
-  img.px(x + (w >> 1), y - 3, RB[3]); img.px(x + (w >> 1) + 1, y - 3, RB[2]); }
+  // a bunch of dug madder root lying on the slats: long wiry roots, each 2 px thick (lit above, dark below), heaped in three layers
+  // that wander and cross, tapering at their ends; a withy tie round the middle; nothing hangs under the shelf
+  const n = Math.max(4, Math.round(w / 2.5));
+  for (let k = 0; k < n; k++) { const lvl = k % 3, x0 = x + Math.floor(H(k, seed, 1) * 3) - (lvl === 1 ? 1 : 0), x1 = x + w - 1 - Math.floor(H(k, seed, 2) * 3) + (lvl === 2 ? 1 : 0), ph = H(k, seed, 3) * 6, fq = 1 + H(k, seed, 4) * 1.5, lit = (k + seed) % 2;
+    for (let X = x0; X <= x1; X++) { const t = (X - x0) / Math.max(1, x1 - x0), Y = Math.round(y - 2 - lvl * 1.4 - Math.sin(t * Math.PI * fq + ph) * 0.9), end = X - x0 < 2 || x1 - X < 2;
+      img.px(X, Y, R[cl(2 + lit + (X > x + w * 0.6 ? 1 : 0), 1, 4)]); if (!end) img.px(X, Y + 1, R[1]); } }
+  // the tie, and a cut end showing the red heart at the right
+  for (let j = 0; j < 6; j++) { const X = x + (w >> 1); img.px(X, y - 1 - j, RB[j === 5 ? 3 : 2]); img.px(X + 1, y - 1 - j, RB[j > 3 ? 3 : 2]); }
+  img.px(x + w - 2, y - 3, CU[3]); img.px(x + w - 1, y - 3, CU[2]); }
 const madderRack = () => mk(38, 48, (img) => {
   // the rack: two posts on short feet, three slatted shelves
   for (const x of [2, 33]) { post(img, x, 2, 3, 46, WD, 2, { seed: x }); beam(img, x - 2, 45, 7, 3, WD, 2, { seed: x + 2 }); }
@@ -123,7 +127,7 @@ const clothPress = () => mk(42, 66, (img) => {
 export const ITEMS = [
   item('sf_skein_baskets', 'Skein baskets: a tall randed withy basket (19) with two loop handles, heaped with madder and woad skeins, two twisted ends hung over its rim; a low maund of undyed skeins coiled beside it', skeinBaskets),
   item('sf_indigo_board', 'Woad drying: a slatted board (top 28) on two trestles seen end-on, dark green woad balls and rows of pressed woad cakes on it, a cake mould at the end, blue runs down its edge', indigoBoard),
-  item('sf_madder_rack', 'A madder rack: three slatted shelves between two posts (48), bunches of red-brown madder root drying on each, tied at the crown, their locks hanging over the shelf edges', madderRack),
+  item('sf_madder_rack', 'A madder rack: three slatted shelves between two posts (48), bunches of long red-brown madder root drying on each, heaped and tied round the middle, nothing hanging over the edges', madderRack),
   item('sf_skein_horse', 'A skein drying horse: two posts on T feet and a pole through their heads at 58, eight twisted hanks of madder, woad, weld and undyed wool hung over it, dripping into a lead trough between the feet', skeinHorse),
   item('sf_wringing_post', "A dyer's wringing post: an oak post (58) in a stone socket, an iron hook at 44 with a madder skein looped over it and wrung tight by a stick through its foot loop, dye run down the post, drips into a stone gully", wringingPost),
   item('sf_fleece_hurdle', 'Washed fleeces drying on a hurdle: a sawn hurdle (stiles on cross feet, three rails, a brace; 31 high) stood like a fence panel, two fleeces thrown over the top rail and a third over the middle, lumpy staples, ragged hems', fleeceHurdle),

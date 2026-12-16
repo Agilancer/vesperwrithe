@@ -3,13 +3,13 @@
 //  a  sf_iron_bitts      cast-iron twin bollard        46 x 27  a pair of cast bitts on an oak sill, rope polish on the necks, a level tide line, barnacles
 //  a  sf_oak_bollard     oak bollard with a rope wrap  32 x 32  a squat oak mooring post, bleached cap, tarred below, three round turns and the standing part run off
 //  a  sf_hawser_coil     hawser coil                   41 x 15  four layers of laid hemp hawser faked down flat, its spliced eye and thimble over the top
-//  a  sf_anchor          stocked anchor                48 x 59  an oak-stocked iron anchor stood on its crown, arrowhead palms, river mud and weed on them
+//  a  sf_anchor          stocked anchor                48 x 59  an oak-stocked iron anchor, its crown and lower arms bedded in a silt mound, arrowhead palms, weed
 //  a  sf_grapnel         grapnel and its line          45 x 25  a four-armed grapnel standing on its arms, its line coiled beside it
 //  a  sf_crab_pots       crab pots                     50 x 36  netted creels on oak runners, two side-on stacked and one end-on, eyes, weights, a cork float
 //  a  sf_eel_trap        eel trap of slats             63 x 21  a long tapering trap of bleached slats on iron hoops, lying on its belly, its tail bunged, wrack on it
 //  b  sf_fish_swills     swills of herring and eels    50 x 21  two oak-spelk swills (wide-strip baskets), one heaped with herring, one with eels over the rim
 //  b  sf_herring_barrel  open salt-herring barrel      25 x 35  a herring cask on hazel hoops, salt heaped over the brim, a wooden scoop, brine and salt bloom
-//  b  sf_sea_chest       sea chest                     40 x 22  a sailor's chest with sloped sides, rope beckets in cleats, a padlock, a faded painted ship
+//  b  sf_sea_chest       sea chest, open               38 x 28  a tarred sailor's chest stood open, canted sides, the ship painted inside its lid, a lanyard, beckets
 //  b  sf_ballast_barrow  ballast hand-barrow           70 x 22  a stretcher barrow of deal on an ash pole, heaped with river shingle for a barge's ballast
 //  b  sf_boathooks       boat-hook and gaff            70 x 58  a boat-hook and a gaff resting in a forked crutch post, a heaving line on its peg, butts on the ground
 //  b  sf_harpoon_rack    harpoons in a rack            32 x 85  three harpoons stood points UP in a notched rack over the tub their line is coiled in
@@ -19,7 +19,7 @@
 //  c  sf_gut_table       gutting table                 66 x 44  a trestle table at belt height (top 36), a split cod, a knife, herring heads, a gut tub underneath
 //  c  sf_salt_sacks      salt sacks                    46 x 30  jute sacks of salt: one stood open with a scoop in it, two lying tied, one split and running salt
 //  c  sf_sunk_cart       mud-sunk cart                 72 x 45  a hand cart tipped back and sunk to its hub in black silt, its shaft in the air, a tide line on it
-//  c  sf_oar_rack        oars and sculls in a rack     40 x 109 a tarred rack of oars (103..110) and sculls stood blades up, leathers and worn tips
+//  c  sf_oar_rack        oars and sculls in a rack     40 x 109 a tarred rack of oars (103) and sculls, squared blades tipped in tar, one stood handle-up
 //  d  sf_rudder          barge rudder and tiller       55 x 84  a barge's rudder leant up: oak blade tarred below, iron straps and pintles, its tiller raked up, copper heel
 //  d  sf_cork_floats     a seine heaped with its floats 47 x 14 a tanned net heaped in two lumps, its cork line across it, lead sinkers, a keg float
 //  d  sf_guard_lantern   guard's lantern post          28 x 94  a tarred spar with a caged ship's lantern on a bracket (flame at ~76), forest-green rag
@@ -108,6 +108,9 @@ const anchor = () => mk(48, 60, (img) => {
   silt(img, 0, 36, 48, 24, 0.55, 3);
   { const [x, y] = T(0, -9); barnacle(img, Math.round(x) - 2, Math.round(y)); barnacle(img, Math.round(x) + 1, Math.round(y) + 3, 1); }
   { const [x, y] = T(-22, -12); weed(img, Math.round(x) - 1, Math.round(x) + 3, Math.round(y) + 2, 6, 3, false); }
+  // the crown and the lower arms bedded in a mound of black river silt: it stands because the mud holds it
+  siltBed(img, 6, 59, 37, 8, 4);
+  for (const [x, y] of [[13, 55], [30, 54], [36, 56]]) { img.px(x, y, EA[1]); img.px(x + 1, y, EA[1]); }                       // wet hollows where the mud settled
 });
 
 // ---------------------------------------------------------------- 5 grapnel standing on its arms, its line coiled

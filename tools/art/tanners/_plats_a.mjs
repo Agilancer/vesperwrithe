@@ -82,7 +82,7 @@ export const ITEMS = [
   //    out of the culvert's walls; the knees stained at the foot where the dyed water runs
   mk('tnp_culvert_bridge', 'Plank bridge on stone knees over a dye culvert', 32, OL, (img, n, W, T) => {
     T((x0, role, t) => { const b = role === 'm' ? (alt(t) ? [6] : [11]) : role === 'c' ? [3] : role === 'w' ? [12] : role === 'e' ? [4] : [];
-      board(img, x0, x0 + 16, 0, 4, { b: 3.6, seed: 11 + (role === 'm' ? alt(t) : 2), butts: b, west: role === 'w' || role === 's', east: role === 'e' || role === 's' }); });
+      board(img, x0, x0 + 16, 0, 4, { b: 3.3, seed: 11 + (role === 'm' ? alt(t) : 2), butts: b, west: role === 'w' || role === 's', east: role === 'e' || role === 's' }); });
     board(img, 0, W, 4, 6, { b: 2.2, seed: 5, west: true, east: true }); fillR(img, 0, W, 4, [1.4], WD);
     T((x0, role) => {
       if (role === 'c' || role === 'm') { nail(img, x0 + 7, 6, 3.2); return; }

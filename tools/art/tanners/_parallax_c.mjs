@@ -85,13 +85,14 @@ const silCastle = silStrip(240, (S, T, H) => { const cx = 352, dist = (x) => { l
       for (let j = 0, hx = x + 1; hx < x + len - 6; j++) { const w = 7 + Math.round(hash(hx, k, 67) * 9), h = 6 + Math.round(hash(hx, k, 68) * 7); if (hx + w > x + len) break; if (hash(hx, k, 69) < 0.82) { S.rect(hx, y - h, hx + w, y, 3); const r = hash(hx, k, 70); if (r < 0.6) S.poly([[hx - 1, y - h + 1], [hx + w / 2, y - h - Math.round(w * 0.42)], [hx + w + 1, y - h + 1]], 3); else S.rect(hx - 1, y - h - 2, hx + w + 1, y - h, 3); if (hash(hx, k, 71) < 0.3) S.rect(hx + w - 4, y - h - 6, hx + w - 1, y - h + 1, 3); if (hash(hx, k, 72) < 0.07) slit(S, hx + 3, y - h + 3, 2, 3); } hx += w + Math.round(hash(hx, k, 73) * 4); }
       const sg = dist(x) < 0 ? -1 : 1, fx = sg < 0 ? x : x + len; if (hash(k, i, 74) < 0.6) ribbon(S, fx + sg * -0 + (sg < 0 ? -16 : 16), y + wh, fx + (sg < 0 ? -1 : 1), y, 3); }
     x += len + 6 + Math.round(hash(k, i, 63) * 34); }
+  roofs(S, 3, 226, 8, H, 15, { wmin: 22, wmax: 50, stacks: 0.25, gaps: 0.2 });
   const k0 = new Int8Array(W).fill(-1);
-  return (T) => { copings(T, k0, lv, Dp[1], Dp[2], 7);
+  return (T) => { copings(T, k0, lv, Dp[1], Dp[2], 7, false);
     for (const [x, y, l] of [[c - 40, 90, 16], [c - 22, 86, 22], [c + 6, 84, 26], [c + 30, 88, 18], [c + 47, 92, 14]]) for (let j = 0; j < l; j++) { const xx = x + (j > l * 0.45 ? 1 : 0); if (T.get(xx, y + j) === Dp[2]) T.px(xx, y + j, Dp[1]); if (j < l - 3 && T.get(xx + 1, y + j) === Dp[2]) T.px(xx + 1, y + j, Dp[3]); } }; });
 
 // skeins dyed dark in the silhouette: madder, woad, weld, murrey or undyed by batch
 const HANK = [Cp[0], Gl[0], Rb[0], Po[1], null];
-function hank(S, x, y, len, v) { S.rect(x, y - 1, x + 4, y + 2, v); for (let j = 2; j < len; j++) { const yy = y + j; if (j === 3) { S.rect(x + 1, yy, x + 3, yy + 1, v); continue; } let a = x, b = x + 4; if (j % 4 === 1) a++; if (j % 4 === 3) b--; if (j >= len - 2) { a = x + 1; b = x + 3; } S.rect(a, yy, b, yy + 1, v); } }
+function hank(S, x, y, len, v) { S.rect(x, y - 1, x + 4, y + 2, v); for (let j = 2; j < len; j++) { const yy = y + j; let a = x, b = x + 4; if (j < len - 1 && j % 4 === 1) a++; if (j < len - 1 && j % 4 === 3) b--; S.rect(a, yy, b, yy + 1, v); } }
 // a skein frame: two posts, one or two poles across, braces, a batch of hanks on each pole
 function sframe(S, x0, x1, y, tiers, H, v, sd) { S.rect(x0, y - 3, x0 + 2, H, v); S.rect(x1 - 2, y - 3, x1, H, v); S.rect(x0 - 1, y - 4, x0 + 3, y - 2, v); S.rect(x1 - 3, y - 4, x1 + 1, y - 2, v);
   for (let t = 0; t < tiers; t++) { const py = y + t * 26, dye = Math.floor(hash(x0, t, sd) * HANK.length), len = 12 + Math.round(hash(x0, t + 7, sd) * 8);
@@ -141,23 +142,33 @@ const silLanterns = silStrip(240, (S, T, H) => { S.tw = [];
   roofs(S, 3, 206, 8, H, 57, { wmin: 18, wmax: 44, stacks: 0.25 });
   return (T) => { for (const [x, w, y0, y1] of S.tw) for (let yy = y0; yy < y1; yy++) for (let xx = x + 3; xx < x + w - 1; xx += 4) if (T.get(xx, yy) === Dp[1]) T.px(xx, yy, Dp[0]); }; });
 
-// a rolling bank of steam: lobes along a line, lit from the moon's side, dark undersides
-function bank(T, x0, x1, y, sd, b = 2.2) { const L = []; for (let x = x0, i = 0; x < x1; i++) { const r = 7 + hash(i, 1, sd) * 9; L.push([x, y + (hash(i, 2, sd) - 0.5) * 8 - r * 0.3, r]); x += r * (0.9 + hash(i, 3, sd) * 0.5); }
-  L.sort((p, q) => p[1] - q[1]); for (const [cx, cy, r] of L) for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) { const u = (xx + 0.5 - cx) / r, v = (yy + 0.5 - cy) / r, d = u * u + v * v; if (d > 1 || yy < 6) continue;
-    const l = u * 0.6 - v * 0.8; T.px(xx, yy, at(Cd, b + (l > 0.45 && d < 0.7 ? 1.1 : l > -0.2 ? 0.3 : v > 0.45 ? -0.9 : -0.4))); } }
+// a rolling bank of steam: flattened lobes along a line, a thin moonlit crescent on each upper right rim, dark undersides
+function bank(T, x0, x1, y, sd, b = 2.4) { const L = []; for (let x = x0, i = 0; x < x1; i++) { const r = 6 + hash(i, 1, sd) * 8; L.push([x, y + (hash(i, 2, sd) - 0.5) * 8 - r * 0.25, r * 1.35, r]); x += r * (1.0 + hash(i, 3, sd) * 0.6); }
+  L.sort((p, q) => p[1] - q[1]); for (const [cx, cy, rx, ry] of L) for (let yy = Math.floor(cy - ry); yy <= cy + ry; yy++) for (let xx = Math.floor(cx - rx); xx <= cx + rx; xx++) { const u = (xx + 0.5 - cx) / rx, v = (yy + 0.5 - cy) / ry, d = u * u + v * v; if (d > 1 || yy < 6) continue;
+    const e = Math.hypot(u + 0.22, v - 0.22), k = e > 0.98 && u - v > 0.25 ? 1 : v > 0.55 ? -1 : 0; T.px(xx, yy, at(St, b + k)); } }
+// a dye house's open boiler shed: a roof on posts, coppers in their brick settings under it, a louvred ridge
+function boilerShed(S, x0, w, top, base, v) { S.poly([[x0 - 4, top + 2], [x0 + 2, top - 8], [x0 + w - 2, top - 8], [x0 + w + 4, top + 2]], v); S.rect(x0 + 10, top - 14, x0 + w - 10, top - 8, v); S.poly([[x0 + 7, top - 13], [x0 + 12, top - 18], [x0 + w - 12, top - 18], [x0 + w - 7, top - 13]], v);
+  for (let x = x0; x <= x0 + w - 3; x += Math.round((w - 3) / 4)) S.rect(x, top + 2, x + 3, base, v);
+  const n = Math.max(2, Math.round(w / 30)); for (let i = 0; i < n; i++) { const cx = x0 + (w / n) * (i + 0.5); S.rect(cx - 9, base - 12, cx + 9, base, v); S.ell(cx, base - 12, 8, 5, v); S.rect(cx - 9, base - 13, cx + 9, base - 11, v); S.rect(cx + 6, base - 24, cx + 8, base - 14, v); }
+  S.vents.push([x0 + 11, top - 13, x0 + w - 11, top - 9]); }
 
-// 17: boiler houses and their square stacks, plumes rising into the banks of steam that roll over the works
-const silSteam = silStrip(208, (S, T, H) => { S.st = [];
+// 17: the Dye Works roofscape: open boiler sheds with coppers under them, louvred lofts, square stacks, plumes into rolling banks of steam
+const silSteam = silStrip(208, (S, T, H) => { S.st = []; S.vents = []; S.pl = []; S.louv = [];
   roofs(S, 4, 146, 16, H, 71, { wmin: 14, wmax: 34, stacks: 0.4 });
-  for (const [x0, w, top] of [[10, 110, 140], [150, 140, 128], [322, 96, 146], [436, 70, 136]]) { S.rect(x0, top, x0 + w, H, 2); S.poly([[x0 - 3, top + 1], [x0 + 4, top - 9], [x0 + w - 4, top - 9], [x0 + w + 3, top + 1]], 2);
-    S.rect(x0 + 14, top - 15, x0 + w - 14, top - 9, 2); S.poly([[x0 + 11, top - 14], [x0 + 16, top - 19], [x0 + w - 16, top - 19], [x0 + w - 11, top - 14]], 2); S.vents = (S.vents || []).concat([[x0 + 15, top - 14, x0 + w - 15, top - 9]]); }
-  for (const [x, w, top] of [[40, 14, 66], [118, 10, 96], [214, 16, 44], [270, 12, 80], [352, 12, 70], [460, 14, 58]]) { sstack(S, x, w, top, H, 1); S.st.push([x, w, top]); }
-  roofs(S, 3, 182, 8, H, 77, { wmin: 18, wmax: 44, stacks: 0.2 });
-  slit(S, 60, 160, 3, 4); slit(S, 200, 150, 3, 4); slit(S, 372, 164, 3, 4);
-  return (T) => { for (const [x0, y0, x1, y1] of S.vents) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if ((x - x0) % 8 > 1 && T.get(x, y) === Dp[2]) T.px(x, y, (y - y0) % 2 ? Dp[0] : Dp[1]);
+  for (const [x0, w, top] of [[0, 70, 132], [262, 92, 138], [440, 60, 128]]) { S.rect(x0, top, x0 + w, H, 2); S.poly([[x0 - 3, top + 1], [x0 + 4, top - 9], [x0 + w - 4, top - 9], [x0 + w + 3, top + 1]], 2);
+    S.rect(x0 + 12, top - 15, x0 + w - 12, top - 9, 2); S.poly([[x0 + 9, top - 14], [x0 + 14, top - 19], [x0 + w - 14, top - 19], [x0 + w - 9, top - 14]], 2); S.vents.push([x0 + 13, top - 14, x0 + w - 13, top - 10]); S.pl.push([x0 + w / 2, top - 20, 0.6]); }
+  boilerShed(S, 92, 116, 124, 186, 1); S.pl.push([150, 104, 1]);
+  boilerShed(S, 372, 62, 134, 186, 1); S.pl.push([403, 114, 0.8]);
+  loft(S, 226, 34, 92, H, 1, { gable: true, lh: 40 });
+  for (const [x, w, top] of [[50, 14, 62], [212, 12, 52], [352, 12, 72], [470, 12, 84]]) { sstack(S, x, w, top, H, 1); S.st.push([x, w, top]); }
+  roofs(S, 3, 186, 8, H, 77, { wmin: 18, wmax: 44, stacks: 0.2 });
+  slit(S, 300, 160, 3, 4); slit(S, 20, 156, 3, 4);
+  return (T) => { let q = 0; for (const z of S.louv) louv(T, z, 9 + q++);
+    for (const [x0, y0, x1, y1] of S.vents) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = T.get(x, y); if ((x - x0) % 7 !== 0 && (c === Dp[2] || c === Dp[1])) T.px(x, y, y === y0 ? (c === Dp[2] ? Dp[1] : Dp[0]) : Dp[0]); }
     for (const [x, w, top] of S.st) for (const by of [top + 12, top + 28]) for (let xx = x; xx < x + w; xx++) if (T.get(xx, by) === Dp[1]) T.px(xx, by, Dp[0]);
-    bank(T, 150, 330, 34, 3); bank(T, 360, 500, 26, 5, 2.0); bank(T, 30, 96, 30, 7, 1.9);
-    S.st.forEach(([x, w, top], i) => steam(T, x + w / 2, top - 4, top - 36, { seed: 11 + i, drift: -0.45, r0: 3, r1: 10, base: 2.5, step: 6 })); }; });
+    bank(T, 150, 320, 30, 3); bank(T, 392, 490, 24, 5, 2.1);
+    S.st.forEach(([x, w, top], i) => steam(T, x + w / 2, top - 4, Math.max(20, top - 34), { seed: 11 + i, drift: -0.4, r0: 3, r1: 8, base: 2.6, step: 6, R: St }));
+    S.pl.forEach(([x, y, s], i) => steam(T, x, y, 26 * s + 10, { seed: 31 + i, drift: -0.3, r0: 3 * s + 1, r1: 9 * s + 2, base: 2.4, step: 5, R: St })); }; });
 
 // 18: a far hillside of terrace walls faced to us, flights zig-zagging up across their faces, houses along every coping, nearer roofs at its foot
 const silStairhill = silStrip(224, (S, T, H) => { const hill = (x) => 112 - 150 * (pn(x, 128, 51) * 0.62 + pn(x, 32, 54) * 0.38 - 0.3), lv = [70, 90, 110, 130, 150, 170, 190];
@@ -168,13 +179,13 @@ const silStairhill = silStrip(224, (S, T, H) => { const hill = (x) => 112 - 150 
   const k0 = terraced(S, hill, lv, 81, { vw: 2, vh: 1, keep, dens: 0.72, gap: 10, lit: 0.04 });
   for (const [xa, ya, xb, yb] of fl) ribbon(S, xa, ya, xb, yb, 1);
   roofs(S, 3, 206, 8, H, 93, { wmin: 20, wmax: 50, stacks: 0.3, gaps: 0.15 });
-  return (T) => copings(T, k0, lv, Dp[2], Dp[3], 9); });
+  return (T) => copings(T, k0, lv, Dp[2], Dp[3], 9, false); });
 
 export const ITEMS = [
   { k: 'par_sil_lofts', title: 'Silhouette: louvred drying lofts against the sky, ridge ventilators, hoist beams out of the gable ends, square stacks', paint: silLofts },
   { k: 'par_sil_castle', title: 'Silhouette: the terraces climbing the hill to the castle on its crag, a flight up every retaining wall', paint: silCastle },
   { k: 'par_sil_skeins', title: 'Silhouette: skein frames over the rooftops, twisted hanks hung in batches, their dyes just showing in the dark', paint: silSkeins },
   { k: 'par_sil_lanterns', title: "Silhouette: the Lantern Watch's galleried towers over the roofs, each lantern room a dim warm cage, great lanterns on crooks", paint: silLanterns },
-  { k: 'par_sil_steam', title: 'Silhouette: boiler houses and square stacks, plumes rising into rolling banks of steam', paint: silSteam },
+  { k: 'par_sil_steam', title: 'Silhouette: the Dye Works roofscape, open boiler sheds with coppers under them, a loft and square stacks, plumes into rolling banks of steam', paint: silSteam },
   { k: 'par_sil_stairhill', title: 'Silhouette: a far hillside of terrace walls faced to us, flights zig-zagging up across their faces, houses along every coping', paint: silStairhill },
 ];

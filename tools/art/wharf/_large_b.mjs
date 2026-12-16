@@ -18,9 +18,10 @@ const tidePost = () => mk(64, 200, (img) => { const F = 199, y = (h) => F - h, p
   // ---- the gauge board: lime-white paint in the moonlight, a black mark every foot (11 px) and a tick at the half, figures 1..9, the paint
   // flaked in clusters to the tar, two iron straps; below the flood line (h 64) silt-stained, greened at the foot, barnacles low down
   const bx = px0 - 1, bw = 14, b0 = 6, b1 = 118;
-  for (let h = b0; h < b1; h++) for (let i = 0; i < bw; i++) { let c = i === bw - 1 ? LM[3] : i === 0 ? LM[1] : LM[2]; if (h === b1 - 1) c = LM[3]; if (h === b0) c = LM[1]; img.px(bx + i, y(h), c); }
+  // the paint is old and dirty: the bleached-rag ramp's top step, a step down on the west column; the moon only on a 2 px line down the east
+  for (let h = b0; h < b1; h++) for (let i = 0; i < bw; i++) { let c = i >= bw - 2 ? (i === bw - 1 ? LM[3] : LM[2]) : i === 0 ? RB[2] : RB[3]; if (h === b1 - 1 && i < bw - 2) c = RB[3]; if (h === b0) c = RB[1]; img.px(bx + i, y(h), c); }
   for (let f = 0; f <= 9; f++) { const h = 10 + f * 11; for (let i = 0; i < 6; i++) { img.px(bx + 1 + i, y(h), BK[0]); img.px(bx + 1 + i, y(h) + 1, BK[1]); } if (f < 9) for (let i = 0; i < 3; i++) img.px(bx + 1 + i, y(h + 5), BK[1]);
-    if (f > 0) digit(img, bx + 9, y(h) - 7, f, BK[0]); }
+    if (f > 0) { const gx = bx + 8, gy = y(h) - 7; digit(img, gx, gy, f, BK[0]); DIG[f].forEach((r, j) => { for (let i = 0; i < 3; i++) if (r[i] === 'x' && r[i + 1] !== 'x') img.px(gx + i + 1, gy + j, LM[3]); }); } }
   for (const [x, h, w, hh] of [[bx + 9, 32, 3, 3], [bx + 2, 79, 3, 2], [bx + 10, 97, 2, 3], [bx + 3, 56, 3, 2], [bx + 11, 110, 2, 2], [bx + 1, 42, 2, 3], [bx + 6, 88, 2, 2]]) { rc(img, x, y(h), w, hh, TAR[2]); hl(img, x, y(h) + hh, w, LM[0]); }
   for (const h of [26, 94]) { strap(img, bx - 1, y(h), bw + 2, 3, { b: 2 }); bolt(img, bx + 1, y(h) + 1); bolt(img, bx + bw - 3, y(h) + 1); }
   tint(img, px0 - 1, y(63), 15, 58, [BK[0], RB[0], RB[0], RB[1], RB[1], RB[2], RB[2]], { cut: [12, 30, 52, 80, 112, 150] });
@@ -60,7 +61,7 @@ const boatShelter = () => mk(196, 92, (img) => { const F = 91, y = (h) => F - h,
     rc(img, tx - 3, y(top), 7, 5, BLE[2]); hl(img, tx - 3, y(top), 7, BLE[4]); vl(img, tx + 3, y(top), 5, BLE[3]); for (const [i, j] of [[1, 2], [2, 1], [3, 2]]) img.px(tx - 2 + i, y(top) + j, BLE[1]); }
   // ---- under her, in the shade: two crab pots (net over hoops) on the ground, a coil of line, and a lantern hung from a nail under the gunwale
   for (const [cx, w] of [[72, 18], [92, 16]]) { const h = 12; for (let j = 0; j < h; j++) { const v = j / h, hw = (w / 2) * Math.sqrt(Math.max(0, 1 - Math.pow(1 - v * 1.8, 2))) || 0; for (let x = Math.round(cx - w / 2); x < Math.round(cx + w / 2); x++) { const u = (x - (cx - w / 2)) / w; if (v < 0.55 && Math.abs(x + 0.5 - cx) > (w / 2) * Math.sqrt(1 - Math.pow((0.55 - v) / 0.55, 2))) continue;
-      const hoop = Math.abs(x + 0.5 - cx) > w / 2 - 1.2 || (x - Math.round(cx - w / 2)) % 6 === 0, mesh = (x + j) % 3 === 0 || (x - j + 30) % 3 === 0; img.px(x, y(h - j), hoop ? RB[u > 0.6 ? 3 : 2] : mesh ? RB[1] : DP[0]); } }
+      const hoop = Math.abs(x + 0.5 - cx) > w / 2 - 1.2 || (x - Math.round(cx - w / 2)) % 6 === 0, a = ((x + j) % 5 + 5) % 5, d = ((x - j + 50) % 5 + 5) % 5; img.px(x, y(h - j), hoop ? RB[u > 0.6 ? 3 : 2] : a === 0 && d === 0 ? RB[2] : a === 0 ? RB[1] : d === 0 ? RB[0] : DP[0]); } }
     hl(img, Math.round(cx - w / 2), y(0), w, RB[1]); }
   for (let k = 0; k < 4; k++) { const r = 8 - k; for (let i = -r; i <= r; i++) { img.px(110 + i, y(1 + k), RG[i > r - 3 ? 3 : 2]); } hl(img, 110 - r, y(1 + k) + 0, 1, RG[1]); }
   // ---- the hull
@@ -87,17 +88,20 @@ const boatShelter = () => mk(196, 92, (img) => { const F = 91, y = (h) => F - h,
   { const nx0 = 34, nx1 = 66, mid = (nx0 + nx1) / 2;
     meshNet(img, nx0 - 8, y(70), nx1 - nx0 + 16, 70, (i, j) => { const x = nx0 - 8 + i, h = 70 - j, k = keel(x) + 1, g = gun(x); if (h > k || h < 1) return false;
       if (h >= g - 1) { const lo = x < nx0 ? (nx0 - x) * 9 : x > nx1 ? (x - nx1) * 9 : 0; return h >= lo + g - 2 || (x >= nx0 && x <= nx1); }
-      const v = h / g, half = (nx1 - nx0) / 2 * (0.7 + 0.3 * v) + (h < 5 ? (5 - h) * 1.8 : 0); return Math.abs(x + 0.5 - mid) <= half; }, { c: 4, R: RG, b: 1 });
+      const v = h / g, half = (nx1 - nx0) / 2 * (0.7 + 0.3 * v) + (h < 5 ? (5 - h) * 1.8 : 0); return Math.abs(x + 0.5 - mid) <= half; }, { c: 6, R: RG, b: 1 });
     for (const fx of [mid - 9, mid - 1, mid + 7]) for (let h = 3; h < 36; h++) { const x = Math.round(fx + Math.sin(h * 0.35) * 0.8); over(img, x, y(h), RG[2]); }
     for (let x = nx0 - 1; x <= nx1 + 1; x += 4) { const h = Math.round(keel(x)) + 1; rc(img, x, y(h) - 1, 3, 2, RB[3]); img.px(x + 2, y(h) - 1, WD[4]); hl(img, x, y(h) + 1, 3, RB[1]); }
     for (let x = nx0 - 2; x <= nx1 + 2; x++) img.px(x, y(Math.round(keel(x)) + 1), RG[2]);
-    for (let x = Math.round(mid - 24); x <= mid + 24; x++) { const e = Math.abs(x - mid) / 24, hh = Math.round(3 * (1 - e * e)); for (let j = 0; j <= hh; j++) img.px(x, y(j), (x + j) % 3 === 0 ? RG[3] : j === hh ? RG[2] : RG[1]); } }
+    // the heap on the ground: lumps of gathered net, each lit on its top and east, creased dark between, the mesh showing in a few holes
+    for (let x = Math.round(mid - 24); x <= mid + 24; x++) { const e = Math.abs(x - mid) / 24, lump = Math.sin((x - mid + 24) / 48 * Math.PI * 5), hh = Math.max(0, Math.round(3 * (1 - e * e) + lump * 0.8));
+      for (let j = 0; j <= hh; j++) img.px(x, y(j), j === hh ? (lump > 0.2 ? RG[3] : RG[2]) : j === hh - 1 ? RG[2] : RG[1]); if (Math.abs(lump) < 0.25 && hh > 1) img.px(x, y(hh - 1), RG[0]); }
+    for (const hx of [mid - 15, mid - 4, mid + 9]) { img.px(hx, y(1), DP[0]); img.px(hx + 1, y(1), DP[0]); } }
   // ---- an oar leant against her transom, blade up
   beam(img, 188, y(1), 160, y(80), 3, BLE, 2, { seed: 2, sheen: false });
   for (let s = 0; s < 22; s++) { const X = lerp(167, 159, s / 22), Y = lerp(y(64), y(86), s / 22), hw = s < 3 ? 1.5 : 2.5; for (let q = -hw; q <= hw; q += 0.5) img.px(Math.round(X + q), Math.round(Y), BLE[q > 1 ? 4 : q < -1 ? 2 : 3]); }
-  // the lantern under her, on a nail in the gunwale (dim; the game lights it)
+  // a lantern under her, hung on a nail in the gunwale, unlit (dark glass, a burnt wick): the shelter's tenant is out
   const lx = 104, ly = y(Math.round(gun(lx))) + 2; vl(img, lx, ly, 2, IR[3]);
-  return [shipLantern(img, lx, ly + 2, { w: 7, gh: 5 })];
+  shipLantern(img, lx, ly + 2, { w: 7, gh: 5, unlit: true });
 });
 
 // ---------------------------------------------------------------- the fish-drying stage
@@ -148,7 +152,7 @@ const fishStage = () => mk(188, 116, (img) => { const F = 115, y = (h) => F - h;
 // a river lighter in still water: a tarred carvel hull with bleached wales, a bluff raked stem at the west, a raked transom at the east with
 // a barn-door rudder on pintles and a curved tiller; bitts at the bow with the hawser made fast to a pile; a hatch under a tarpaulin with
 // battens and wedges; a deckhouse with a lit window and a stovepipe; a ship's lantern on its corner; a water cask lashed by the deckhouse
-const barge = () => mk(224, 82, (img) => { const F = 81, y = (h) => F - h, X0 = 20, X1 = 206;
+const barge = () => mk(224, 92, (img) => { const F = 91, y = (h) => F - h, X0 = 20, X1 = 206;
   const sheer = (x) => { const u = (x - 116) / 96; return 25 + 5 * u * u; };
   const bow = (h) => X0 + 10 - (h - 6) * 0.42 + Math.pow(Math.max(0, (h - 6) / 24), 3) * 1.5, stern = (h) => X1 - 2 + (h - 6) * 0.22;
   // ---- the mooring pile at the far west, with the bow hawser
@@ -186,9 +190,16 @@ const barge = () => mk(224, 82, (img) => { const F = 81, y = (h) => F - h, X0 = 
   for (let h = ds + 24; h <= ds + 38; h++) { img.px(160, y(h), IR[1]); img.px(161, y(h), IR[3]); img.px(162, y(h), IR[4]); } for (let j = 0; j < 3; j++) hl(img, 159 - j, y(ds + 40) + j, 5 + j * 2, IR[j === 0 ? 4 : j === 1 ? 3 : 1]); rc(img, 159, y(ds + 28), 5, 2, IR[3]); hl(img, 159, y(ds + 28), 5, IR[4]);
   // a water cask lashed against the deckhouse's after end
   for (let j = 0; j < 12; j++) { const v = (j + 0.5) / 12, hw = 5 + Math.sin(v * Math.PI) * 1; for (let x = Math.round(178 - hw); x < Math.round(178 + hw); x++) { const u = (x + 0.5 - (178 - hw)) / (2 * hw); img.px(x, y(ds + 12) + j, (j === 2 || j === 9) ? IR[2 + (u > 0.6 ? 1 : 0)] : OAK[cl(2 + cylTone(u), 0, 5)]); } }
-  // ---- the ship's lantern on an iron bracket at the deckhouse's forward corner (dim; the game lights it)
-  rc(img, dx0 - 1, y(ds + 22), 2, 6, IR[2]); hl(img, dx0 - 8, y(ds + 22), 8, IR[3]); hl(img, dx0 - 8, y(ds + 21), 8, IR[4]); vl(img, dx0 - 7, y(ds + 21), 2, IR[3]);
-  const fl = shipLantern(img, dx0 - 7, y(ds + 19), { w: 7, gh: 5 });
+  // ---- the riding light: a tarred lamp pole stepped on the deckhouse roof (a block under its heel, two iron stays to the roof's ends), an iron
+  // arm at its head and the ship's lantern hung from it, high enough to be seen across the water (the game lights it; flame 72 over the foot)
+  const lp = 135, rf = ds + 24; rc(img, lp - 2, y(rf + 2), 7, 2, TAR[3]); hl(img, lp - 2, y(rf + 2), 7, TAR[5]);
+  for (let h = rf + 3; h <= 88; h++) { img.px(lp, y(h), TAR[1]); img.px(lp + 1, y(h), TAR[3]); img.px(lp + 2, y(h), h % 7 < 4 ? TAR[5] : TAR[4]); }
+  for (let i = -1; i <= 3; i++) img.px(lp + i, y(89), TAR[i > 1 ? 5 : 3]);
+  for (const [x0, x1] of [[dx0 + 1, lp], [dx1 - 3, lp + 2]]) line(img, x0, y(rf + 1), x1, y(rf + 16), IR[2]);
+  for (const h of [rf + 16, 78]) { hl(img, lp - 1, y(h), 5, IR[3]); hl(img, lp - 1, y(h) + 1, 5, IR[1]); }
+  for (let x = lp - 10; x <= lp + 1; x++) { img.px(x, y(85), IR[x > lp - 3 ? 4 : 3]); img.px(x, y(84), IR[2]); } line(img, lp - 6, y(84), lp, y(80), IR[2]);
+  rc(img, lp - 10, y(85), 2, 3, IR[3]);
+  const fl = shipLantern(img, lp - 9, y(83), { w: 7, gh: 5 });
   // ---- the water: level, in front of her boot-top and the pile's foot
   waterBand(img, 0, y(6), 224, 7, { seed: 5 });
   return [fl];
@@ -196,7 +207,7 @@ const barge = () => mk(224, 82, (img) => { const F = 81, y = (h) => F - h, X0 = 
 
 export const ITEMS = [
   lg('lg_tide_post', 'The tide post: a tarred oak post driven in the silt, an iron cap and an iron fish vane; a painted gauge board in feet (figures 1..9, a foot 11 px) flaking to the tar, stained and greened below the flood line, barnacles low down; step irons; a little oak gallows with a bronze warning bell (lip at 146) and its pull rope led by a fairlead to a cleat at hand height', 'floor', tidePost),
-  lg('lg_boat_shelter', 'A 4 m clinker skiff turned over on two bleached trestles as a shelter: lands lit along each lap, clench nails, a copper tingle on her bottom, an iron stovepipe through her planks, a net hung drying over her bow with cork floats, crab pots and a coil of line in her shade, an oar leant on her transom, a lantern on a nail (flames)', 'floor', boatShelter),
+  lg('lg_boat_shelter', 'A 4 m clinker skiff turned over on two bleached trestles as a shelter: lands lit along each lap, clench nails, a copper tingle on her bottom, an iron stovepipe through her planks, a net hung drying over her bow with cork floats, crab pots and a coil of line in her shade, an oar leant on her transom, an unlit lantern on a nail', 'floor', boatShelter),
   lg('lg_fish_stage', 'A fish-drying stage: three tarred posts, two bleached rails with knee braces and rope lashings, a curtain of stockfish hung over both rails, slatted eel pots stacked under it, a ladder to the top rail', 'floor', fishStage),
-  lg('lg_moored_barge', 'A river lighter moored in still water: tarred carvel hull with bleached wales, bow bitts with the hawser made fast to a pile, a hatch under a tarpaulin with battens and wedges, a deckhouse with a dim lit window and a stovepipe, a lashed water cask, a barn-door rudder on pintles with a curved tiller, a ship\'s lantern on a bracket (flames)', 'floor', barge),
+  lg('lg_moored_barge', 'A river lighter moored in still water: tarred carvel hull with bleached wales, bow bitts with the hawser made fast to a pile, a hatch under a tarpaulin with battens and wedges, a deckhouse with a dim lit window and a stovepipe, a lashed water cask, a barn-door rudder on pintles with a curved tiller, a riding light on a pole off the deckhouse roof (flames, 72 over the foot)', 'floor', barge),
 ];
