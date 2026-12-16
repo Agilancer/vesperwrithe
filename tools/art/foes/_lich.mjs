@@ -125,7 +125,7 @@ const R = plateRig({
   M, k: K, wide: WD, chest: 1, pauldron: 0, neck: 0.4, shN: -1.0, shF: 1.8,
   B: { T: 18.5, UA: 9.6, FA: 9.0, TH: 15.5, SH: 15 },
   helm: HELM, prof, arm, leg: () => {}, hand,
-  stand: { hip: [0, 37], lean: 3, curl: 2, anT: [8, 37], afT: [13, 44], wn: null, wf: 180, hn: 'claw', hf: 'fist', fn: [4, 4, 0], ff: [-4, 4, 0], hem: 4 },
+  stand: { hip: [0, 37], lean: 3, curl: 2, anT: [8, 37], afT: [13, 44], wn: null, wf: 180, hn: 'claw', hf: 'fist', fn: [4, 4, 0], ff: [-4, 4, 0], hem: 7 },
   wlen: 30,
   springs: { rb: ['hip', 0.07, 0.22, 0.9, 0.5], mt: ['neck', 0.06, 0.2, 1.1, 0.4] },
   weapon: (L, h, u, p) => staff(L, h, u, p),
@@ -154,7 +154,7 @@ const R = plateRig({
   // behind him: the staff when it has left his hand, and the mantle from the shoulders to near the hem
   back: (L, { T, g, p }) => { if (p.staffAt) { const [x, h, w] = p.staffAt, u = snapU(dir(w)); staff(L, add(T([x, -h]), u, SB), u, { orb: p.orb ?? 0.2 }); } if (!p.gone) mantle(L, T, g, p); },
   backSep: MN[1],
-  // the standing collar behind the skull, its face rot-red, gilt at its point
+  // the standing collar behind the skull, its face rot-red, gilt along its top
   crest: (L, { T, g, p }) => collar(L, T, g, p),
   front: (L, ctx) => fallen(L, ctx),
   glow: (L, ctx) => light(L, ctx),
@@ -192,7 +192,7 @@ function staff(L, h, u, p) {
 // ---- the robe below the waist
 function robe(L, T, g, p) {
   const uS = 2.6, top = g.at(uS), fT = g.at(uS, 4.0 * WD)[0], bT = g.at(uS, -4.4 * WD)[0], yT = top[1];
-  const pool = p.pool || 0, yH = -(p.hem ?? 4), sw = clamp(p.rb || 0, -6, 8) * 0.7 - (p.stir || 0);
+  const pool = p.pool || 0, yH = -(p.hem ?? 7), sw = clamp(p.rb || 0, -6, 8) * 0.7 - (p.stir || 0), rip = p.rip, lit0 = !pool && (p.glowPool ?? 1) > 0.5;
   const fH = fT + 2.4 + pool * 6, bH = bT - 5.5 - pool * 7;
   const edge = (y) => { const t = clamp((y - yT) / (yH - yT)), e = t ** 1.35; return [lerp(bT, bH, e) - sw * e * 1.2, lerp(fT, fH, e) - sw * e, t]; };
   const xbH = edge(yH)[0];
@@ -200,11 +200,15 @@ function robe(L, T, g, p) {
     const [xb, xf, t] = edge(y + 0.5), wv = xf - xb;
     for (let x = Math.floor(xb); x <= Math.ceil(xf); x++) {
       const cx = x + 0.5; if (cx < xb || cx > xf) continue;
-      const c = Math.floor(cx - xbH), tri = Math.abs(((c % 5) + 5) % 5 - 2) / 2, cut = pool ? 0.3 + tri : 0.8 + tri * 2.6 + (hash(c, 11) < 0.25 ? 1 : 0), up = yH - (y + 0.5);
+      // the rags: a ragged triangle wave along the hem; walking, it runs back along the hem and the hem's line rolls
+      const c = Math.floor(cx - xbH + (rip ?? 0) * 5), tri = Math.abs(((c % 5) + 5) % 5 - 2) / 2;
+      const roll = rip === undefined ? 0 : Math.round(Math.sin((cx - xbH) * 0.42 + rip * Math.PI * 2) * 1.1);
+      const cut = pool ? 0.3 + tri : 0.8 + tri * 2.6 + (hash(c, 11) < 0.25 ? 1 : 0) + roll, up = yH - (y + 0.5);
       if (up < cut) continue;
       const dfp = xf - cx, dbp = cx - xb, q = dbp / wv;
       let k;
-      if (up < cut + 1.4) k = dfp < 1 ? RT[2] : RT[1];                                             // the hem gone to rot
+      if (lit0 && up < cut + 1) k = NC[1];                                                          // its underside, in the grave-light
+      else if (up < cut + 1.4) k = dfp < 1 ? RT[2] : RT[1];                                        // the hem gone to rot
       else if (dfp < 1) k = GO[t > 0.8 ? 2 : 3];
       else if (dfp < 2.6) k = RT[1];
       else if (dbp < 1.1) k = RB[1];
@@ -223,7 +227,7 @@ function robe(L, T, g, p) {
 // trailing as he moves (p.mt); its rotted lower edge turns up its red lining
 function mantle(L, T, g, p) {
   const ys = Math.round(g.at(16.8, -3)[1]), xs = g.at(16.2, -6.4)[0], pool = p.pool || 0;
-  const yB = -(p.hem ?? 4) - 1, sw = clamp(p.mt || 0, -6, 9) * 0.9 - (p.stir || 0) * 0.8, spine = (y) => { const t = clamp((y - g.hip[1]) / (g.neck[1] - g.hip[1])); return lerp(g.hip[0], g.neck[0], t); };
+  const yB = -(p.hem ?? 7) - 1, sw = clamp(p.mt || 0, -6, 9) * 0.9 - (p.stir || 0) * 0.8, spine = (y) => { const t = clamp((y - g.hip[1]) / (g.neck[1] - g.hip[1])); return lerp(g.hip[0], g.neck[0], t); };
   for (let y = ys; y <= yB; y++) {
     const t = clamp((y + 0.5 - ys) / (yB - ys)), e = t ** 1.1, xb = xs - e * (8.5 + pool * 6) - sw * e * 1.3 - Math.sin(t * Math.PI) * 1.2, xf = Math.max(xb + 2, spine(y + 0.5));
     const c0 = Math.floor(xb), up = yB - (y + 0.5);
@@ -242,27 +246,31 @@ function mantle(L, T, g, p) {
   }
 }
 
-// ---- the standing collar: stiff black rising from the capelet behind the skull to above the circlet, its back edge
-// sweeping up to a point; its face lined in rot-red, its rim gilt, a stay of bone down its middle
+// ---- the standing collar: stiff black flaring up and back from the capelet behind the skull, its top a rounded edge
+// in three shallow scallops that stays below the circlet's band, gilt all along it; its face lined in rot-red. It
+// tilts with his back; leaning back, it is pressed lower so it stays behind the skull; p.sag folds it down as the robe
+// empties
 function collar(L, T, g, p) {
   if (p.gone) return;
+  const tilt = Math.max(0, -(p.lean + (p.curl || 0))), z = (1 - tilt / 70) * (1 - (p.sag || 0) * 0.45);
   const base = T(add(g.neck, g.u2, -2.6)), up = g.u2, fw = g.f2;
-  local(L, base, up, fw, 20, (a, b) => {
-    if (a < 0) return 0; const bb = -7 - a * 0.12 - Math.max(0, a - 9) * 0.3, bf = -1; if (b < bb || b > bf) return 0;
-    const q = (b - bb) / (bf - bb), top = 11.8 + (1 - q) ** 1.8 * 2.6;                                     // its top sweeping up to the back
+  local(L, base, up, fw, 16, (a, b) => {
+    if (a < 0 || b > -1) return 0; a /= z;
+    const w = -b - 1, bb = 7.2 + a * 0.5 + (p.sag || 0) * 2;                                                // its flare back
+    if (w > bb) return 0;
+    const top = 11 - (w / 10) ** 2 * 3.6 - Math.abs(Math.sin(w * Math.PI / 3.4)) * 0.8;                    // rounded, scalloped
     if (a > top) return 0;
-    if (a > top - 1) return q < 0.3 ? GO[3] : q < 0.5 ? GO[2] : MN[4];                                   // the rim, gilt at its point
-    if (bf - b < 2.2) return a > 8 ? RT[2] : RT[1];                                                   // the lining, facing the skull
-    if (b - bb < 1) return MN[1];
-    if (Math.abs(q - 0.45) < 0.1 && a > 2.5) return BN[a > 8 ? 3 : 2];                                // its stay
-    return a > 7 ? MN[3] : MN[2];
+    if (a > top - 1.15) return w < 4.5 ? GO[3] : GO[2];                                                    // the gilt edge
+    if (w < 2.2) return a > 7 ? RT[2] : RT[1];                                                             // the lining, by the skull
+    if (w > bb - 1) return MN[1];
+    return a > top - 2.4 ? MN[3] : MN[2];
   });
 }
 
 // ---- over him: the dither of the casting hand's path, and the collar standing empty once the skull has dropped out of it
 function over(L, { T, g, p }) {
   if (p.sweep) { const s = p.sweep, c = T([s.c[0], -s.c[1]]); sweep(L, c, s.a0, s.a1, s.r0, s.r1); }
-  if (p.helmOff && !p.gone) collar(L, T, g, p);
+  if (p.helmOff && !p.gone) collar(L, T, g, p);   // standing empty
 }
 // ---- what lies on the flags (the crown, the heap of the robe) and what he holds (the light in his palm): drawn over
 // him; the loose crown is all gold (the bone between its tines was the skull's)
@@ -277,7 +285,7 @@ function fallen(L, { T, g, p }) {
   if (p.crown) { const im = crownImg(p.crown.k), q = T([p.crown.x, -p.crown.h]); L.blit(im, Math.round(q[0] - im.w / 2), Math.round(q[1] - im.h)); }
 }
 // the heap: the robe sunk on the flags, the mantle fallen over its back, the collar lying open on top of it; the rotted
-// hem round its foot and the stole's gold down its front
+// hem round its foot and the stole's gold down its front and over its top
 function heap(L, T, p) {
   const w0 = -15, w1 = 11, H = p.heap.h ?? 12, pk = -3;
   const top = (x) => { const t = x < pk ? (x - w0) / (pk - w0) : 1 - (x - pk) / (w1 - pk); return H * Math.sin(clamp(t) * Math.PI / 2) ** (x < pk ? 0.6 : 0.9) - (hash(x, 5) < 0.25 ? 1 : 0); };
@@ -292,6 +300,8 @@ function heap(L, T, p) {
       else if (Math.abs(x - 4 - (y - 2) * -0.55) < 0.6) k = GO[3];                                          // the stole's gilt edge
       else if (Math.abs(x - 5.2 - (y - 2) * -0.55) < 0.7) k = RT[1];
       else k = up < 1 ? RB[4] : Math.abs(((x + y * 0.7) % 4) - 2) < 0.5 ? RB[2] : RB[3];
+      if (up < 1 && x > pk && x < 8) k = GO[3];                                                             // the stole, over its top
+      else if (up < 2 && up >= 1 && x > pk && x < 8) k = RT[1];
       put(x, y, k);
     }
   }
@@ -300,14 +310,15 @@ function heap(L, T, p) {
 }
 // ---- light that is not drawn round: the pool of grave-light under his hem, the halo of the staff's ball, the flare as
 // the skull leaves his hand, the stroke of the staff on the flags, the last thread of the light leaving the skull
-function light(L, { F, T, g, p }) {
+function light(L0, { F, T, g, p }) {
+  const L = { px: (x, y, k) => { if (y < F.oy) L0.px(x, y, k); } };                                    // nothing below the floor
   const pool = p.glowPool ?? 1;
-  if (pool) {
-    const c = T([0, 0]), hw = 11 * pool;
+  if (pool) {                                                                                            // a glow, densest under him
+    const c = T([0, 0]), hw = 12 * pool;
     for (let y = -3; y <= -1; y++) for (let x = -Math.ceil(hw); x <= Math.ceil(hw); x++) {
-      const e = (x / hw) ** 2 + ((y + 1.2) / 1.9) ** 2; if (e > 1) continue;
-      const v = 1 - e; if (bayer(x + 40, y + 40) > v * 1.5) continue;
-      const q = [c[0] + x, c[1] + y]; if (!F.img.a(q[0], q[1])) L.px(q[0], q[1], NC[v > 0.6 ? 3 : v > 0.3 ? 2 : 1]);
+      const e = (x / hw) ** 2 + ((y + 1) / 2.4) ** 2; if (e > 1) continue;
+      const v = (1 - e) ** 0.8; if (bayer(x + 40, y + 40) > v * 1.05) continue;
+      const q = [c[0] + x, c[1] + y]; if (!F.img.a(q[0], q[1])) L.px(q[0], q[1], NC[v > 0.62 && y === -1 ? 3 : v > 0.3 ? 2 : 1]);
     }
   }
   if (p.halo && p.wf !== undefined) { const c = orbAt(T(g.armF.hand), snapU(dir(p.wf))); halo(L, F, c, p.halo); }
@@ -348,66 +359,78 @@ function thread(L, q, t) {
     L.px(Math.floor(q[0]) + x, Math.floor(q[1]) - y, NC[fade < 0.3 ? 4 : fade < 0.65 ? 3 : 2]);
   }
 }
-// a dither sector of grave-light: the path his casting hand swept about the shoulder (screen radians)
-function sweep(L, c, a0, a1, r0, r1) {
-  const ccw = a1 < a0;
-  for (let y = Math.floor(c[1] - r1 - 1); y <= Math.ceil(c[1] + r1 + 1); y++) for (let x = Math.floor(c[0] - r1 - 1); x <= Math.ceil(c[0] + r1 + 1); x++) {
-    const dx = x + 0.5 - c[0], dy = y + 0.5 - c[1], r = Math.hypot(dx, dy); if (r < r0 || r > r1) continue; let an = Math.atan2(dy, dx);
+// the trail of the cast: an open arc of grave-light along the path the hand swept about the shoulder (screen radians;
+// its radius goes from rs to re as the arm straightens), a sparse dither behind a bright leading edge; broken in its
+// first third, brightest at the hand
+function sweep(L, c, a0, a1, rs, re) {
+  const ccw = a1 < a0, R1 = Math.max(rs, re) + 1;
+  for (let y = Math.floor(c[1] - R1); y <= Math.ceil(c[1] + R1); y++) for (let x = Math.floor(c[0] - R1); x <= Math.ceil(c[0] + R1); x++) {
+    const dx = x + 0.5 - c[0], dy = y + 0.5 - c[1], r = Math.hypot(dx, dy); let an = Math.atan2(dy, dx);
     if (ccw) { while (an > a0) an -= Math.PI * 2; while (an < a0 - Math.PI * 2) an += Math.PI * 2; } else { while (an < a0) an += Math.PI * 2; while (an > a0 + Math.PI * 2) an -= Math.PI * 2; }
     const t = (an - a0) / (a1 - a0); if (t < 0 || t > 1) continue;
-    const k = (r - r0) / (r1 - r0), v = t * (0.35 + 0.65 * k);
-    let c2 = 0;
-    if (r > r1 - 1.2) c2 = t > 0.6 ? NC[4] : t > 0.3 ? NC[3] : bayer(x, y) < t * 3 ? NC[2] : 0;
-    else if (v > 0.15 && bayer(x, y) < v * 0.62) c2 = NC[v > 0.55 ? 3 : 2];
-    if (c2) L.px(x, y, c2);
+    const rp = lerp(rs, re, t), w = lerp(1.2, 3.4, t), d = rp - r; if (d < -0.5 || d > w) continue;
+    if (t < 0.34 && Math.floor(t * 14) % 2) continue;                                                    // broken at its tail
+    let k = 0;
+    if (d < 0.5) k = NC[t > 0.8 ? 5 : t > 0.55 ? 4 : 3];                                                   // the edge, the hand's own path
+    else if (bayer(x, y) < t * 0.55 * (1 - d / w)) k = NC[t > 0.6 ? 3 : 2];
+    if (k) L.px(x, y, k);
   }
 }
 R.cfg.over = over;
 
+// he floats: the body is carried LIFT above where it stood on the old clips, the hem a hand's breadth over the pool of
+// grave-light; a frame's targets (hip, hands) are lifted with it unless pinned (the release point)
+const LIFT = 2;
+const up2 = (q) => q && [q[0], q[1] + LIFT];
+const Q = (o, pin = {}) => { const st = R.cfg.stand, anT = o.an ? undefined : o.anT ?? st.anT, afT = o.af ? undefined : o.afT ?? st.afT;
+  return P({ ...o, hip: up2(o.hip), ...(anT && { anT: pin.anT ? anT : up2(anT) }), ...(afT && { afT: up2(afT) }) }); };
+
 function anims() {
-  // idle: he hangs in the air and rises and settles on it; the hem and the mantle answer a beat late; the light in his
-  // eyes and in the staff swells as he rises
-  const bob = [0, 1, 2, 1];
-  const idle = { loop: true, frames: bob.map((b, i) => f(12, P({ hip: [0, 37 + b], anT: [8, 37 + b - (i === 2 ? 1 : 0)], afT: [13, 44 + b], orb: [0.5, 0.8, 1, 0.8][i], helm: i === 2 ? hk('f', 'level') : undefined }))) };
-  // walk: he glides, leaning into it, the hem and the mantle streaming back; the staff carried a little forward
-  const walk = { loop: true, frames: [0, 1, 2, 1].map((b) => f(8, P({ hip: [1, 38 + b], lean: 9, curl: 3, anT: [6, 36 + b], afT: [15, 45 + b], wf: 175, orb: 0.6 + b * 0.15 }), { adv: 7.2 })) };
+  // idle: he hangs in the air and rises and settles on it, the hem rising and settling a beat behind him; the light in
+  // his eyes and in the staff swells as he rises
+  const bob = [0, 1, 2, 1], late = (i) => bob[(i + 3) % 4];
+  const idle = { loop: true, frames: bob.map((b, i) => f(12, Q({ hip: [0, 37 + b], anT: [8, 37 + b - (i === 2 ? 1 : 0)], afT: [13, 44 + b], hem: 7 + late(i), orb: [0.5, 0.8, 1, 0.8][i], helm: i === 2 ? hk('f', 'level') : undefined }))) };
+  // walk: he drifts, leaning into it, the hem riding the bob a beat late and a ripple running back along it, the mantle
+  // streaming; the staff carried a little forward
+  const walk = { loop: true, frames: bob.map((b, i) => f(8, Q({ hip: [1, 38 + b], lean: 9, curl: 3, anT: [6, 36 + b], afT: [15, 45 + b], wf: 175, hem: 8 + late(i), rip: i / 4, orb: 0.6 + b * 0.15 }), { adv: 7.2 })) };
   // ---- the cast. He turns his palm up; draws it back to his hip, where a skull of grave-light kindles in it (the
   // tell, held); swells it there, leaning back from it; throws it underhand from the open hand at you, the light
   // bursting from his fingers as it goes; holds the hand out; and takes it back
   const shN = (p) => { const q = solve(p).shN; return [q[0], -q[1]]; };
-  const a3 = P({ hip: [2, 37], lean: 8, curl: 4, tw: 0.4, anT: [22, 51], hn: 'open', ht: 3, helm: hk('f', 'level'), orb: 1, afT: [17, 41], flare: { at: [25, -51], r: 5 } });
+  const from = [-7, 37 + LIFT], to = [22, 51];
+  const a3 = Q({ hip: [2, 37], lean: 8, curl: 4, tw: 0.4, anT: to, hn: 'open', ht: 3, helm: hk('f', 'level'), orb: 1, afT: [17, 41], hem: 7, flare: { at: [25, -51], r: 5 } }, { anT: 1 });
   const c3 = shN(a3), ang = (q) => Math.atan2(-(q[1] - c3[1]), q[0] - c3[0]);
   const attack = { loop: false, frames: [
-    f(6, P({ hip: [0, 37], lean: 1, anT: [9, 42], hn: 'cup', orb: 0.8 })),
-    f(8, P({ hip: [0, 37], lean: -3, tw: -0.3, anT: [-4, 38], hn: 'cup', ht: -3, light: { r: 2.4, up: 3 }, orb: 1.1, helm: hk('', 'back') }), { ev: { tell: 1 } }),
-    f(14, P({ hip: [-1, 37], lean: -6, curl: -2, tw: -0.5, anT: [-7, 37], hn: 'cup', ht: -6, helm: hk('f', 'back'), light: { r: 4.2, up: 4 }, orb: 1.4, stir: 1 }), { ev: { tell: 1 } }),
-    f(3, { ...a3, sweep: { c: c3, a0: ang([-7, 37]), a1: ang([22, 51]), r0: 7, r1: len(sub([22, 51], c3)) + 1 } }, { rel: [25, -51] }),
-    f(6, P({ hip: [2, 37], lean: 7, curl: 3, tw: 0.3, anT: [21, 49], hn: 'open', ht: 2, orb: 0.8, afT: [17, 42], flare: { at: [25, -51], r: 3, t: 0.6 } })),
-    f(8, P({ hip: [1, 37], lean: 5, curl: 2, anT: [12, 41], ht: 1, orb: 0.6, afT: [15, 43] })),
+    f(6, Q({ hip: [0, 37], lean: 1, anT: [9, 42], hn: 'cup', orb: 0.8, hem: 7 })),
+    f(8, Q({ hip: [0, 37], lean: -3, tw: -0.3, anT: [-4, 38], hn: 'cup', ht: -3, light: { r: 2.4, up: 3 }, orb: 1.1, helm: hk('', 'back'), hem: 7 }), { ev: { tell: 1 } }),
+    f(14, Q({ hip: [-1, 37], lean: -6, curl: -2, tw: -0.5, anT: [-7, 37], hn: 'cup', ht: -6, helm: hk('f', 'back'), light: { r: 4.2, up: 4 }, orb: 1.4, stir: 1, hem: 8 }), { ev: { tell: 1 } }),
+    f(3, { ...a3, sweep: { c: c3, a0: ang(from), a1: ang(to), r0: len(sub(from, c3)), r1: len(sub(to, c3)) } }, { rel: [25, -51] }),
+    f(6, Q({ hip: [2, 37], lean: 7, curl: 3, tw: 0.3, anT: [21, 49], hn: 'open', ht: 2, orb: 0.8, afT: [17, 42], hem: 7, flare: { at: [25, -51], r: 3, t: 0.6 } }, { anT: 1 })),
+    f(8, Q({ hip: [1, 37], lean: 5, curl: 2, anT: [12, 41], ht: 1, orb: 0.6, afT: [15, 43], hem: 7 })),
   ] };
   // ---- the summoning. He lifts the staff off the flags and turns his palm up; takes it in both hands and holds it high
-  // over him, rising on the air, the ball and his eyes blazing (the tell); drives its foot down onto the flags and the
-  // light runs out over the stones (the call: the dead come up); and lets it stand again
+  // over him, rising on the air, the hem rising with him, the ball and his eyes blazing (the tell); sinks and drives its
+  // foot down onto the flags and the light runs out over the stones (the call: the dead come up); and lets it stand
   const summon = { loop: false, frames: [
-    f(8, P({ hip: [0, 38], lean: -2, anT: [10, 44], hn: 'cup', afT: [13, 49], orb: 1.2, ht: -2 })),
-    f(14, P({ hip: [0, 41], lean: -5, curl: -3, anT: [13, 47], hn: 'fist', afT: [13, 62], orb: 2, halo: 5, ht: -6, helm: hk('f', 'back'), stir: 2 }), { ev: { tell: 1 } }),
-    f(16, P({ hip: [1, 36], lean: 7, curl: 4, anT: [18, 31], hn: 'fist', afT: [18, 40], orb: 1.6, ht: 6, helm: hk('f', 'level'), stroke: { x: 18 } }), { ev: { call: 1 } }),
-    f(8, P({ hip: [1, 37], lean: 4, curl: 2, anT: [9, 38], afT: [14, 43], orb: 0.9, ht: 2 })),
+    f(8, Q({ hip: [0, 38], lean: -2, anT: [10, 44], hn: 'cup', afT: [13, 49], orb: 1.2, ht: -2, hem: 7 })),
+    f(14, Q({ hip: [0, 41], lean: -5, curl: -3, anT: [13, 47], hn: 'fist', afT: [13, 62], orb: 2, halo: 5, ht: -6, helm: hk('f', 'back'), stir: 2, hem: 10 }), { ev: { tell: 1 } }),
+    f(16, P({ hip: [1, 34], lean: 7, curl: 4, anT: [15, 45], hn: 'fist', afT: [15, 37.5], orb: 1.6, ht: 6, helm: hk('f', 'level'), stroke: { x: 15 }, hem: 7 }), { ev: { call: 1 } }),
+    f(8, Q({ hip: [1, 37], lean: 4, curl: 2, anT: [9, 38], afT: [14, 43], orb: 0.9, ht: 2, hem: 7 })),
   ] };
-  // hurt: thrown back on the air, the skull snapped back, the staff rocked; then hanging, steadying
+  // hurt: thrown back on the air, the hem flung up, the skull snapped back, the staff rocked; then hanging, steadying
   const hurt = { loop: false, frames: [
-    f(4, P({ hip: [-3, 38], lean: -15, curl: -6, anT: [-2, 42], hn: 'open', afT: [10, 45], wf: 192, ht: -12, helm: hk('f', 'back'), orb: 1.2, stir: -2 })),
-    f(8, P({ hip: [-2, 37], lean: -6, curl: -2, anT: [5, 37], afT: [12, 44], wf: 185, ht: -4, orb: 0.7 })),
+    f(4, Q({ hip: [-3, 38], lean: -15, curl: -6, anT: [-2, 42], hn: 'open', afT: [10, 45], wf: 192, ht: -12, helm: hk('f', 'back'), orb: 1.2, stir: -2, hem: 9 })),
+    f(8, Q({ hip: [-2, 37], lean: -6, curl: -2, anT: [5, 37], afT: [12, 44], wf: 185, ht: -4, orb: 0.7, hem: 7 })),
   ] };
   // death, his own: the blow throws him back, the light flaring in his eyes; it fails: the skull drops, the arms hang,
-  // the staff leaves his hand and he sags on the air; the robe empties and goes down, the skull falling out of the
-  // collar, the crown flung off it; a heap of cloth with the skull on it and the crown on the flags, and the last of
-  // the light going up out of the skull
+  // the staff leaves his hand and he sags down the air to the flags; the robe empties and goes down, the skull falling
+  // out of the collar as it folds, the crown flung off it; a heap of cloth with the skull rolled off it and the crown
+  // on the flags, and the last of the light going up out of the skull
   const heapP = { hip: [0, -80], gone: true, wf: undefined, glowPool: 0, staffAt: [13, 1.5, 270], helmOff: { x: 19, h: 0, k: 'bdnod' }, crown: { x: 31, h: 0, k: 'down' }, heap: {} };
   const death = { loop: false, frames: [
-    f(6, P({ hip: [-4, 39], lean: -18, curl: -8, anT: [-6, 46], hn: 'open', afT: [9, 46], wf: 196, ht: -14, helm: hk('f', 'back'), orb: 1.6, stir: -3 })),
+    f(6, Q({ hip: [-4, 39], lean: -18, curl: -8, anT: [-6, 46], hn: 'open', afT: [9, 46], wf: 196, ht: -14, helm: hk('f', 'back'), orb: 1.6, stir: -3, hem: 9 })),
     f(8, P({ hip: [0, 31], lean: 10, curl: 14, anT: [9, 22], hn: 'limp', afT: [6, 28], hf: 'limp', wf: undefined, ht: 20, helm: hk('d', 'nod'), hem: 1, staffAt: [12, 0.5, 215], orb: 0.3, glowPool: 0.6 })),
-    f(10, P({ hip: [-1, 9], lean: -6, curl: 8, an: [8, 6], af: [-8, 6], empty: true, wf: undefined, pool: 1, hem: 0, helmOff: { x: 5, h: 12, k: 'bdnod' }, crown: { x: 19, h: 30, k: 'air' }, staffAt: [13, 1.5, 270], glowPool: 0.3 })),
+    f(10, P({ hip: [-1, 9], lean: -6, curl: 8, an: [8, 6], af: [-8, 6], empty: true, wf: undefined, pool: 1, hem: 0, sag: 1, helmOff: { x: 5, h: 12, k: 'bdnod' }, crown: { x: 19, h: 30, k: 'air' }, staffAt: [13, 1.5, 270], glowPool: 0.3 })),
     f(16, P({ ...heapP, thread: { t: 0 } })),
     f(5, P({ ...heapP, helmOff: { ...heapP.helmOff, k: 'bonod' }, thread: { t: 0.6 } }), { o: { dissolve: 0.35 } }),
     f(5, P({ ...heapP, helmOff: { ...heapP.helmOff, k: 'bonod' } }), { o: { dissolve: 0.7 } }),
