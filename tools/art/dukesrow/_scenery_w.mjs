@@ -20,8 +20,8 @@
 //  sc_pagoda_cage    Pagoda bird cage                34x68  an empty chinoiserie cage in gilt wire under a two-tier pagoda roof with bells at the eaves, its door open, a feather on the tray
 //  sc_velvet_swag    Velvet swag                     72x38  a plum velvet swag between two gilt rosette hooks, folds in three tones, bullion fringe, a cascading tail and tassel at each end
 //  sc_hang_basket    Hanging basket                  38x63  a gilt wirework bowl on three chains, moss lining behind the wires, ivy-leaf pelargoniums trailing in tresses, one tress dead
-//  sc_crystal_lustre Crystal lustre                  40x66  a lustre of cut glass with no candle: a gilt canopy and hoop, festoons of beads, prism drops, a faceted pear drop
-//  sc_corona         Corona of estate                44x86  a gilt ducal coronet on a chain from a ceiling rose, plum velvet curtains falling straight and closed from it, gold fringe and tassels
+//  sc_crystal_lustre Crystal lustre                  33x61  a lustre of cut glass with no candle: a gilt canopy and hoop, festoons of beads, prism drops, a faceted pear drop
+//  sc_corona         Corona of estate                34x86  a gilt ducal coronet on a chain from a ceiling rose, plum velvet curtains falling straight and closed from it, gold fringe and tassels
 // front (sx_, at 'floor', layer 'front', drawn over him: all well under 40 px)
 //  sx_camellia_fall  Fallen camellias                46x13  camellia heads dropped whole on the gravel: a rose one face up on its gold boss, a plum one face down, one browned, petals, a glossy sprig
 //  sx_gravel_kerb    Gravel kerb                     62x11  two honey-stone kerbs with rounded noses, one broken short, a fresh chip, tyre scores, moss in the joint, gravel spilled over the foot

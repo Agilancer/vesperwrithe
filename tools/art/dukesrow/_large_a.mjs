@@ -174,7 +174,14 @@ const exedra = () => mk(180, 78, (img) => { const F = 77, xL = 6, xR = 174;
   for (const [x, y] of [[bx0 + 7, y1 - 1], [bx0 + 8, y1 - 1], [bx1 - 23, y1 - 1]]) over(img, x, y, GR[3]);          // moss on the lower rail
   giltStroke(img, cscroll([mx - 8, y0 + 1], [mx - 8, y1 - 2], -3.5, 2), 1); giltStroke(img, cscroll([mx + 8, y1 - 2], [mx + 8, y0 + 1], -3.5, 2), 1);
   const md = (y0 + y1) / 2;
-  for (let j = y0 + 2; j < y1 - 2; j++) for (let i = -5; i <= 5; i++) { const u = (i + 0.5) / 5.6, v = (j + 0.5 - md) / ((y1 - y0) / 2 - 1.6); if (u * u + v * v > 1) continue; const nz = Math.sqrt(Math.max(0, 1 - u * u - v * v)), l = u * 0.48 - v * 0.62 + nz * 0.62; img.px(mx + i, j, GILT[l > 0.95 ? 3 : l > 0.6 ? 2 : l > 0.2 ? 1 : 0]); }
+  // the medallion: a gilt ring (lit on its upper right, shaded on its lower left) round a sunk grey field, a gilt rosette in relief on it
+  // (four petals and a boss, each lit on its upper right with a shadow cast to the lower left on the field)
+  const ry = (y1 - y0) / 2 - 1.2;
+  for (let j = y0 + 1; j < y1 - 1; j++) for (let i = -6; i <= 6; i++) { const u = (i + 0.5) / 6.2, v = (j + 0.5 - md) / ry, d = Math.hypot(u, v); if (d > 1) continue;
+    const up = u * 0.6 - v * 0.8; img.px(mx + i, j, d > 0.74 ? GILT[up > 0.25 ? 3 : up > -0.25 ? 2 : 1] : d > 0.62 ? GILT[0] : LIV[up < -0.3 ? 1 : 2]); }
+  const rose = (x, y, big) => { const n = big ? 3 : 2; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) img.px(x + i, y + j, GILT[i === n - 1 && j === 0 ? 3 : i === 0 || j === n - 1 ? 1 : 2]); img.px(x - 1, y + n, LIV[1]); img.px(x, y + n, LIV[1]); };
+  const my = Math.round(md) - 1;
+  rose(mx - 1, my - 4, false); rose(mx + 2, my, false); rose(mx - 1, my + 3, false); rose(mx - 4, my, false); rose(mx - 1, my - 1, true);
   // the cresting over the middle: a die carrying a gilt scallop shell
   mould(img, mx - 12, top - 3, 24, 'TF', LS, 4); for (let j = top - 8; j < top - 3; j++) for (let i = -8; i < 8; i++) img.px(mx + i, j, idx(LS, 4 + (i === 7 ? 1 : i === -8 ? -1 : 0) + (j === top - 8 ? 2 : 0)));
   shell(img, mx, top - 8, 15, 10, GILT, 1);

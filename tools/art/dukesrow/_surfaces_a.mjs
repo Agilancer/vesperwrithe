@@ -44,24 +44,25 @@
 import { Z, P, G, T, glyph, h3, fit, bandNoise, mask, mi, despeckle, emboss, crack, streak, moss, beadRow, fillet, mould, mouldV, foliage, leaf3,
   barV, barH, cyl, pebble, lift, roll, fbm, streakNoise, clipped, passes, shell, cscroll, mkI, wrap, idx, LS, CR, LM, AU, IR, CP, GV, ST, LF, GR, BK, WD, FS, FC, BN, GG, HL, DP, EA, GM } from './_surfaces_kit.mjs';
 
-// 1. vermiculated rustication: four courses of 32, blocks of 48..80 breaking joint, each a drafted margin round a worm-tracked face
+// 1. vermiculated rustication: four courses of 32, blocks of 48..80 breaking joint, each a drafted margin round a face cut back into a
+// dense maze of 2 px channels round 2..3 px raised ribs (the ribs lit upper right)
 function vermiculated() {
-  const S = 128, im = mkI(S, LS, 3), M = mask(S), face = mask(S), F = new Float32Array(S * S), worm = bandNoise(S, 17, 8, 10, 18), drift = bandNoise(S, 99, 4, 6, 6);
+  const S = 128, im = mkI(S, LS, 3), M = mask(S), face = mask(S), F = new Float32Array(S * S), worm = bandNoise(S, 17, 15, 18, 26), drift = bandNoise(S, 99, 6, 8, 8);
   const rows = [[72, 56], [48, 80], [64, 64], [52, 76]], offs = [0, 34, 98, 62], blocks = [], TINT = [0, -0.3, 0.25, 0, -0.2, 0.3, 0.1, -0.35, 0.15];
   rows.forEach((W, r) => { let x = offs[r]; for (const w of W) { blocks.push({ x, y: r * 32, w, h: 32, k: blocks.length }); x += w; } });
   // the worm tracks: the zero contours of a band-limited field, cut 2 px wide (a groove of even width that meanders and never ends)
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) F[y * S + x] = worm(x, y) + 0.35 * drift(x, y);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) F[y * S + x] = worm(x, y) + 0.25 * drift(x, y);
   M.fill(1);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const a = F[mi(S, x, y)], r = F[mi(S, x + 1, y)], d = F[mi(S, x, y + 1)];
     if ((a > 0) !== (r > 0) || (a > 0) !== (d > 0)) { M[mi(S, x, y)] = 0; M[mi(S, x - 1, y + 1)] = 0; } }
   for (const b of blocks) {
     const tint = TINT[b.k % 9], inF = (x, y) => { const i = wrap(x - b.x, S), j = wrap(y - b.y, S); return i >= 6 && i < b.w - 6 && j >= 6 && j < b.h - 6; };
     for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) {
-      const x = b.x + i, y = b.y + j; let t = 4 + tint * 0.6;
-      if (j === 0) t = 6.2; else if (j === 1) t = 5.3;                       // the upper bevel of the V faces the moon
-      else if (j === b.h - 1) t = 1.4; else if (j === b.h - 2) t = 2.6;       // the lower bevel faces the ground
-      else if (i === 0) t = 2; else if (i === 1) t = 3.1;                     // west bevel in shade
-      else if (i === b.w - 1) t = 5.4; else if (i === b.w - 2) t = 4.7;       // east bevel lit
+      const x = b.x + i, y = b.y + j; let t = 3.2 + tint * 0.6;
+      if (j === 0) t = 5; else if (j === 1) t = 4.4;                         // the upper bevel of the V faces the moon
+      else if (j === b.h - 1) t = 0.6; else if (j === b.h - 2) t = 1.6;       // the lower bevel faces the ground
+      else if (i === 0) t = 1.4; else if (i === 1) t = 2.2;                   // west bevel in shade
+      else if (i === b.w - 1) t = 4.4; else if (i === b.w - 2) t = 3.8;       // east bevel lit
       else if (j === 2) t += 0.6;
       T(im, x, y, LS, t);
       if (inF(x, y)) face[mi(S, x, y)] = 1;
@@ -70,10 +71,10 @@ function vermiculated() {
     for (let j = 5; j < b.h - 5; j++) for (let i = 5; i < b.w - 5; i++) if (i === 5 || j === 5 || i === b.w - 6 || j === b.h - 6) M[mi(S, b.x + i, b.y + j)] = 0;
   }
   const inFace = (x, y) => face[mi(S, x, y)] === 1, inFaceQ = (x, y) => inFace(x, y) || inFace(x + 1, y) || inFace(x - 1, y) || inFace(x, y + 1) || inFace(x, y - 1);
-  despeckle(M, S, 1, 6, inFaceQ); despeckle(M, S, 0, 4, inFace);
+  despeckle(M, S, 1, 5, inFaceQ); despeckle(M, S, 0, 3, inFace);
   // dirt lies in the lower grooves of each face; the tone of the face varies block to block
   const tintAt = (x, y) => { for (const b of blocks) { const i = wrap(x - b.x, S), j = wrap(y - b.y, S); if (i < b.w && j < b.h) return TINT[b.k % 9] + (j > b.h - 13 ? -0.4 : 0); } return 0; };
-  emboss(im, M, S, inFaceQ, LS, 4, { sunk: -1.7, shade: -2.5, lit: 1.1, f: (x, y, m) => tintAt(x, y) * (m ? 0.8 : 1.3) });
+  emboss(im, M, S, inFaceQ, LS, 3, { sunk: -1.3, shade: -2.2, lit: 1, f: (x, y, m) => tintAt(x, y) * (m ? 0.6 : 0.8) });
   // moss in the bottom grooves of three faces (the quarter's neglect), a dark weep out of two joints
   for (const [x, y, w] of [[20, 24, 4], [88, 89, 5], [46, 121, 3], [112, 57, 4]]) moss(im, x, y, w, x + y);
   streak(im, 98, 32, 9, 2, -1, 5); streak(im, 34, 96, 7, 2, -1, 6);

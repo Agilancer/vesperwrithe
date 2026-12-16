@@ -155,7 +155,7 @@ const hangBasket = () => mk(46, 68, (img) => { const cx = 23, rimY = 29, rx = 16
 const lustre = () => mk(40, 66, (img) => { const cx = 20, hy = 32;
   const ey = ceilRose(img, cx, 9); gChain(img, cx, ey - 1, 19);
   turned(img, cx, [[19, 1.5], [20, 3.5], [21, 4.5], [22, 3]], G, 1);
-  const glass = (i) => (i % 3 === 0 ? CL[4] : i % 3 === 1 ? CL[3] : CL[1]);
+  const glass = (i) => (i % 3 === 0 ? MO[0] : i % 3 === 1 ? CL[4] : CL[2]);
   // the strands from the canopy to the hoop
   for (const dx of [-13, 13]) line1(img, [[cx + Math.sign(dx) * 3, 22], [cx + dx, hy - 1]], glass);
   line1(img, [[cx, 23], [cx, hy - 2]], glass);
@@ -165,12 +165,12 @@ const lustre = () => mk(40, 66, (img) => { const cx = 20, hy = 32;
   for (const [x0, x1, y0, sag] of [[-14, -5, 0, 6], [-5, 5, 2, 6], [5, 14, 0, 6], [-12, 0, 4, 9], [0, 12, 4, 9]]) { const pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push([cx + lerp(x0, x1, t), hy + y0 + lerp(0, (x0 === -5 ? 0 : 0), t) + Math.sin(t * Math.PI) * sag]); } line1(img, pts, glass); }
   tube(img, [[cx - 14, hy], [cx - 7, hy + 1.6], [cx, hy + 2], [cx + 7, hy + 1.6], [cx + 14, hy]], { R: G, b: 2, w: 2 });
   // prism drops at the hanging points: a gilt cap, a pointed glass pendant lit on its east facet
-  const prism = (x, y, h = 5) => { img.px(x, y, G[1]); img.px(x + 1, y, G[2]); for (let j = 1; j < h; j++) { img.px(x, y + j, j === 2 ? MO[0] : CL[j < h - 1 ? 2 : 1]); if (j < h - 1) img.px(x + 1, y + j, j === 1 ? CL[5] : CL[4]); } };
+  const prism = (x, y, h = 5) => { img.px(x, y, G[1]); img.px(x + 1, y, G[2]); for (let j = 1; j < h; j++) { img.px(x, y + j, j === 2 ? MO[0] : CL[j < h - 1 ? 3 : 2]); if (j < h - 1) img.px(x + 1, y + j, j === 1 ? MO[1] : CL[5]); } };
   for (const dx of [-14, -5, 5, 14]) prism(cx + dx - (dx < 0 ? 1 : 0), hy + (Math.abs(dx) > 10 ? 1 : 3), Math.abs(dx) > 10 ? 6 : 5);
   // the pear drop at the heart, faceted, on a short strand
   line1(img, [[cx, hy + 3], [cx, hy + 13]], glass);
-  const pw = [1, 2, 3, 4, 5, 5, 5, 4, 3, 2]; pw.forEach((w, j) => { const y = hy + 14 + j; for (let i = 0; i < w; i++) { const x = Math.round(cx - w / 2 + i), u = (i + 0.5) / w; img.px(x, y, u > 0.7 ? CL[4] : u > 0.4 ? CL[3] : CL[1]); } });
-  img.px(cx + 1, hy + 17, MO[0]); img.px(cx + 1, hy + 18, CL[5]); img.px(cx - 2, hy + 21, GG[1]); img.px(cx - 1, hy + 21, GG[0]);
+  const pw = [1, 2, 3, 4, 5, 5, 5, 4, 3, 2]; pw.forEach((w, j) => { const y = hy + 14 + j; for (let i = 0; i < w; i++) { const x = Math.round(cx - w / 2 + i), u = (i + 0.5) / w; img.px(x, y, u > 0.7 ? CL[5] : u > 0.4 ? CL[4] : CL[2]); } });
+  img.px(cx + 1, hy + 17, MO[1]); img.px(cx + 1, hy + 18, MO[0]); img.px(cx - 2, hy + 21, GG[1]); img.px(cx - 1, hy + 21, GG[0]);
   img.px(cx, hy + 24, CL[2]); img.px(cx, hy + 25, G[1]); ball(img, cx + 0.5, hy + 26.5, 1, G, 1);
   return []; });
 
@@ -181,11 +181,12 @@ const corona = () => mk(50, 86, (img) => { const cx = 25;
   const ey = ceilRose(img, cx, 11); gChain(img, cx, ey - 1, 16);
   // the curtains: two drops of plum velvet falling straight and closed from under the circlet, meeting at the middle in a dark seam, flaring a
   // little to the floor-ward hem; deep folds in three tones, the east drop a step lighter; a gilt fringe along the hem, a tassel at each outer corner
-  const yF = 78; for (const d of [-1, 1]) for (let y = 24; y <= yF; y++) { const v = (y - 24) / (yF - 24), o = 11.5 + 2.2 * v;
-    for (let a = 0; a <= Math.round(o); a++) { const x = cx + d * a - (d < 0 ? 1 : 0), fold = ((a + (d > 0 ? 1 : 3)) % 4 + 4) % 4;
-      let t = fold === 0 ? 1 : fold === 3 ? 3 : 2; if (d > 0) t += a > o - 2 ? 0 : 1; else if (a > o - 1.5) t -= 1; if (a === 0) t = 0; if (y === yF) t -= 1;
-      img.px(x, y, CP[cl(t, 0, 4)]); }
-    if (y === yF) for (let a = 0; a <= Math.round(o); a++) { const x = cx + d * a - (d < 0 ? 1 : 0); for (let j = 1; j <= 3; j++) img.px(x, y + j, x % 2 ? G[1] : G[2]); } }
+  const yF = 78, fd = (d, a) => ((a + (d > 0 ? 1 : 3)) % 4 + 4) % 4, hem = (d, a) => yF - (fd(d, a) === 3 ? 0 : fd(d, a) === 0 ? 2 : 1);
+  for (const d of [-1, 1]) for (let y = 24; y <= yF; y++) { const v = (y - 24) / (yF - 24), o = 11.5 + 2.2 * v + 0.6 * Math.sin(y * 0.23 + d);
+    for (let a = 0; a <= Math.round(o); a++) { if (y > hem(d, a)) continue; const x = cx + d * a - (d < 0 ? 1 : 0), fold = fd(d, a);
+      let t = fold === 0 ? 1 : fold === 3 ? 3 : 2; if (d > 0) t += a > o - 2 ? 0 : 1; else if (a > o - 1.5) t -= 1; if (a === 0) t = 0; if (y === hem(d, a)) t -= 1;
+      img.px(x, y, CP[cl(t, 0, 4)]); } }
+  for (const d of [-1, 1]) for (let a = 0; a <= 14; a++) { const x = cx + d * a - (d < 0 ? 1 : 0), y = hem(d, a); if (!img.a(x, y)) continue; for (let j = 1; j <= 3; j++) img.px(x, y + j, x % 2 ? G[1] : G[2]); }
   for (const d of [-1, 1]) { const px = cx + d * 14 - (d < 0 ? 1 : 0); ball(img, px + 0.5, yF + 2.5, 1.5, G, 1); for (let y = yF + 4; y < yF + 7; y++) { img.px(px, y, G[1]); img.px(px + 1, y, G[2]); } }
   // the coronet: a circlet with jewels, five strawberry leaves (the outer two seen aslant), pearls between
   for (let x = cx - 13; x <= cx + 12; x++) { const u = (x + 0.5 - cx) / 13; for (let y = 20; y < 25; y++) img.px(x, y, G[cl((y === 20 ? 3 : y === 24 ? 0 : 2) + (u > 0.55 ? 1 : u < -0.6 ? -1 : 0), 0, 4)]); }

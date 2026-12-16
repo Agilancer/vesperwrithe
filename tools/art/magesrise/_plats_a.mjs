@@ -4,7 +4,7 @@
 //             mrp_corbel_gallery    a tower's gallery slab on a corbel table: a three-course corbel under every tile, a rune in each
 //             mrp_wardstone_lintel  a deep ward-stone lintel with runes cut along it, its ends on stepped corbels from the wall
 //             mrp_ablaq_string      an ablaq string course: a pale coping over joggled pale and dark blocks, on ablaq corbels
-//             mrp_crystal_ledge     a crystal mass cleaved flat on top, its prisms packed upright, grown out of a lump of rock
+//             mrp_crystal_ledge     a dark rock mass cut flat on top, crystal prisms breaking out of its face pointing up and out
 //             mrp_glyph_console     a shelf on frontal consoles, each with a column of cut glyphs and a scroll at its foot
 //  B (held)   mrp_interlace_cap     the coping of a pierced interlace screen (open behind the straps), its sill on corbels
 //             mrp_stair_landing     a thick landing slab, its ends carried on quadrant arches sprung from corbels at the wall
@@ -69,25 +69,31 @@ ITEMS.push(mk('mrp_ablaq_string', 'Ablaq string course: joggled pale and dark bl
   T((x0, role) => { if (!legRole(role)) return; (role === 's' ? [[14, MB, 3], [14, PL, 1.8], [13, MB, 2.8]] : [[10, MB, 3], [8, PL, 1.8], [6, MB, 2.8]]).forEach(([w, R, b], k) => { for (let j = 0; j < 3; j++) for (let i = 0; i < w; i++) { let t = b + (j === 0 ? 0.6 : 0); if (i === w - 1) t += 0.6; else if (i === 0) t -= 0.8; if (j === 2) t -= 0.7; P(img, x0 + 8 - Math.floor(w / 2) + i, y + 10 + k * 3 + j, R, t); } }); });
 }));
 
-// 5. a crystal ledge: a crystal mass cleaved flat on top (the walking line, cool), the prisms under the cleavage packed upright,
-// each 4..7 px across with a dark west facet, a face and a lit east facet; their feet are bedded in a lump of dark rock, rounded
-// below, that swells into a round boss under the ends where it grows out of the wall; at each end a prism breaks out sideways and up
-ITEMS.push(mk('mrp_crystal_ledge', 'Crystal mass cleaved flat, packed prisms, grown out of rock', 31, OL, (img, n, W, T) => {
-  const RS = [[IC, 1.8], [GB, 1.6], [IC, 2.2], [GV, 1.4], [GB, 1.9], [IC, 2]];
-  T((x0, role, t) => { const ws = [[6, 5, 5], [5, 7, 4], [7, 4, 5], [4, 6, 6]][t % 4];
-    let x = x0; ws.forEach((w, k) => { const [R, b] = RS[(t * 3 + k) % RS.length], d = 8 + ((t + k * 2) % 3);
-      for (let i = 0; i < w; i++) for (let j = 3; j < 3 + d; j++) { let tt = b + (i === w - 1 ? 1.1 : i === w - 2 ? 0.5 : i === 0 ? -1.1 : 0); if (j === 3) tt += 0.6; P(img, x + i, j, R, tt); }
-      x += w; });
-    // the rock: a lumpy band under the feet of the prisms; under an end it swells into a round boss against the wall (largest at the
-    // wall side, easing off along the run), under the middle a slight swell
-    for (let i = 0; i < 16; i++) { const v = (i + 0.5) / 16; let add = 0;
-      const se = (q) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(q)), 3)), 0.5);
-      if (role === 'w') add = 10 * se(v); else if (role === 'e') add = 10 * se(1 - v); else if (role === 's') add = 6 * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs((v - 0.5) * 2.1)), 6)), 0.5); else if (role === 'c') add = 2 * se((v - 0.5) * 2);
-      const bot = 16 + (i % 16 >= 6 && i % 16 <= 10 && role !== 's' ? 1 : 0) + Math.round(add), tp = 10 + ((i + t * 5) % 7 === 0 ? -1 : (i + t * 3) % 5 === 0 ? 1 : 0);
-      for (let yy = tp; yy < bot; yy++) { let tt = 1.6 + (yy === tp ? 1 : yy === tp + 1 ? 0.5 : 0) + (h3((x0 + i) >> 2, yy >> 2, 61) < 0.3 ? 0.3 : 0); if (yy === bot - 1) tt = 0.9; P(img, x0 + i, yy, PL, tt); } }
-    if (role === 'w' || role === 's') for (let s = 0; s < 6; s++) { P(img, x0 + 1 - s, 9 - Math.round(s * 0.7), GV, 2.4); P(img, x0 + 2 - s, 9 - Math.round(s * 0.7), GV, 3); P(img, x0 + 1 - s, 10 - Math.round(s * 0.7), GV, 1.2); }
-    if (role === 'e' || role === 's') for (let s = 0; s < 6; s++) { P(img, x0 + 14 + s, 9 - Math.round(s * 0.7), IC, 2); P(img, x0 + 15 + s, 9 - Math.round(s * 0.7), IC, 3.4); P(img, x0 + 14 + s, 10 - Math.round(s * 0.7), IC, 1.4); } });
-  bevel(img, W, IC, 5.2, IC, 4.2);
+// 5. a crystal ledge: a mass of the Rise's dark rock cut flat on top (the walking line: a 2 px lit bevel and its dark lip), its face
+// broken in facets; out of its lower face crystal prisms break, pointing up and out (never down), ice and blue near the top, the
+// violet only deep in the rock (nothing violet within 4 rows of the walk); under the ends the rock swells down into the wall; a lone
+// tile is one block of it, flat below, with a prism breaking out of each side
+const xtal = (img, x0, y0, L, w, ang, R, b, clip) => {                                                  // a prism rasterised at its own angle
+  const ax = Math.sin(ang), ay = -Math.cos(ang), nx = -ay, ny = ax, hw = w / 2, tl = Math.max(2, w * 0.9);
+  for (let y = Math.floor(y0 - L - 2); y <= y0 + 2; y++) for (let x = Math.floor(x0 - L - 2); x <= x0 + L + 2; x++) { if (clip && !clip(x, y)) continue;
+    const dx = x + 0.5 - x0, dy = y + 0.5 - y0, s = dx * ax + dy * ay, t = dx * nx + dy * ny; if (s < 0 || s > L) continue; const lim = s > L - tl ? (hw * (L - s)) / tl : hw; if (Math.abs(t) > lim + 0.15) continue;
+    const u = t / hw; let v = u > 0.34 ? b + 1 : u < -0.34 ? b - 1.1 : b; if (s > L - tl) v += 0.6; P(img, x, y, R, v); } };
+ITEMS.push(mk('mrp_crystal_ledge', 'Crystal ledge: flat-cut rock, prisms breaking out up and outward', 30, OL, (img, n, W, T) => {
+  const RT = 13;                                                                                     // the rock's usual underside
+  T((x0, role, t) => {
+    // the rock: facets by column groups, the underside lumpy; under an end it swells down into the wall; a lone tile flat below
+    for (let i = 0; i < 16; i++) { const x = x0 + i, v = (i + 0.5) / 16, se = (q) => Math.sqrt(Math.max(0, 1 - Math.min(1, Math.abs(q)) ** 2));
+      let bot = RT + ((i + t * 3) % 5 === 0 ? 1 : 0); if (role === 'w') bot = RT + Math.round(12 * se(v * 1.15)); else if (role === 'e') bot = RT + Math.round(12 * se((1 - v) * 1.15)); else if (role === 's') bot = RT + 4;
+      const fac = Math.floor((i + t * 5) / 5) % 3;
+      for (let y = 3; y < bot; y++) { let tt = 2.2 + (fac === 1 ? 0.4 : fac === 2 ? -0.3 : 0); if (y === 3) tt += 0.6; if (y === bot - 1) tt = 0.9; else if (y === bot - 2) tt -= 0.5;
+        if ((i + t * 5) % 5 === 0 && y > 4 && y < bot - 2) tt = 1.2; P(img, x, y, PL, tt); } }
+    // the prisms: rooted low in the rock, pointing up and out (west tiles lean west, east tiles east, the middle both ways)
+    const inT = (x) => x >= x0 && x < x0 + 16, clip = (x, y) => inT(x) && y >= 5;
+    const set = role === 'w' ? [[x0 + 6, 18, 9, 4, -0.7, IC, 2.2], [x0 + 10, 15, 6, 3, -0.4, GB, 2]] : role === 'e' ? [[x0 + 9, 18, 9, 4, 0.7, IC, 2.2], [x0 + 5, 15, 6, 3, 0.4, GB, 2]]
+      : role === 's' ? [[x0 + 3, 16, 8, 4, -0.75, IC, 2.2], [x0 + 12, 16, 8, 4, 0.75, GB, 2]]
+      : [[x0 + 4 + (t % 3), 13, 6, 3, t % 2 ? 0.5 : -0.5, t % 2 ? GB : IC, 2], [x0 + 11 - (t % 2), 13, 5, 3, t % 2 ? -0.45 : 0.45, GV, 1.8]];
+    for (const [rx, ry, L, w, a, R, b] of set) { const RR = R === GV && ry - L < 9 ? GB : R; xtal(img, rx, ry, L, w, a, RR, b, (x, y) => clip(x, y) && (RR !== GV || y > 8)); } });
+  bevel(img, W, PL, 5, PL, 4);
 }));
 
 // 6. a glyph console shelf: a ward-stone shelf with a bed mould, on frontal consoles under the ends and middle: each a head block,
