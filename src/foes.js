@@ -86,7 +86,7 @@ export const F = {
   // family: a kerb or a step of one tile is walked up, a bank of two rows is walked down, and a wide body is tested at
   // its middle, so nothing hangs on a root, a tread or the lip of a slope. Only a wall over 20 px or a real drop stops it.
   // A foe walking at him that meets a ledge it can climb, a gap it can clear or the drop down to him takes it (navStep)
-  step(e, dx, mayDrop = false) { const r = stepRaw(e, dx, mayDrop); return r && pursuing(e, dx) && nav(e, dx, r) === 0 ? 0 : r; },
+  step(e, dx, mayDrop = false) { const b = passBody(e, dx); if (b !== null) return b; const r = stepRaw(e, dx, mayDrop); return r && pursuing(e, dx) && nav(e, dx, r) === 0 ? 0 : r; },
   // a jump: up, and along by its own vx while airborne (fall() moves it)
   jump: (e, vy, vx = 0) => { e.vy = -vy; e.vx = vx; e.ground = false; },
   // the air: steer toward (tx, ty) at accel a, speed capped at m (ghosts pass walls; others slide along them)
@@ -102,7 +102,7 @@ export const F = {
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
   // spin (frames advance with time), home (turn rate toward him), think(s, F) per tick, onEnd(s, F) when it ends
-  shoot(e, o) { const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
+  shoot(e, o) { e.shotT = G.tick; const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
   // another foe of any family (a boss calling its adds): returns it
   spawn(kind, x, y, o = {}) { if (!KINDS[kind]) return null; const e = makeFoe(kind, x, y, o.lv ?? 0, o.zone || null, o); return e; },
   gone: (e) => { e.dead = true; },
@@ -127,6 +127,7 @@ export const F = {
     if (!F.isAttack(e, anim)) { if (anim === 'idle' || anim === 'walk') F.releaseToken(e); return true; }
     if (!FREE_ST.test(e.state || 'idle')) return true;   // a follow-up within a string of blows keeps the token it has
     const an = animOf(e, anim), ranged = !(an && firstHit(an)) && RANGED_RE.test(anim);
+    if (!ranged && an && firstHit(an) && e.ground !== false && !fst(e).fly && Math.abs(F.dy(e)) > 40) { e.cd = Math.max(e.cd || 0, 10); return false; }   // he is on another floor: no swing at the air, it finds the way to him
     if (F.claimToken(e, 1, 150, ranged ? 'ranged' : 'melee')) return true;
     e.cd = Math.max(e.cd || 0, irnd(14, 26)); return false;
   },
@@ -160,7 +161,7 @@ export const F = {
   },
   // a step that finds a way: a low ledge is hopped, a short gap jumped, and off an edge it drops when he is below.
   // Returns as F.step (0 it moved, or a manoeuvre began; 1 a wall; 2 the ground ends)
-  navStep(e, dx, o = {}) { const r = stepRaw(e, dx, o.mayDrop); return r === 0 || o.hop === false ? r : nav(e, dx, r, o); },
+  navStep(e, dx, o = {}) { const b = passBody(e, dx); if (b !== null) return b; const r = stepRaw(e, dx, o.mayDrop); return r === 0 || o.hop === false ? r : nav(e, dx, r, o); },
   // footsies while it waits to strike again: between lo and hi px off it creeps, shield-marches or backsteps by its style.
   // True while it is doing something (the caller leaves it be)
   weave(e, lo = 30, hi = 70) {
@@ -277,6 +278,21 @@ function stepRaw(e, dx, mayDrop = false) {
   if (!mayDrop && e.ground && floorAt(nx + s * hw, e.y - 20, e.y + 36) === null) return 2;
   e.x = nx; if (e.ground) { const f = floorAt(e.x, e.y - 20, e.y + 12); if (f !== null) e.y = f; else e.ground = false; } return 0;
 }
+// a body of its own side just ahead on its floor while it runs at him: the nimble (or a runner at speed) go over it, a
+// hop clean over its back; the rest are stopped by it (1, as by a wall) rather than walk through it. null: the way is clear
+function passBody(e, dx) {
+  if (!dx || !e.ground || e.mv || e.boss || !e.fam || NOPUSH_F[e.fam] || fst(e).fly || Math.abs(dx) < 0.3) return null; const s = Math.sign(dx);
+  if (Math.sign(G.player.x - e.x) !== s) return null;
+  for (const o of G.enemies) {
+    if (o === e || o.dead || o.dying || o.asleep || o.boss || (o.fam && (o.ground === false || fst(o).fly || NOPUSH_F[o.fam])) || o.placedStill) continue;
+    const d = (o.x - e.x) * s, gap = halfW(e) + halfW(o) + 2; if (d <= 0 || d > gap + Math.abs(dx) || Math.abs(o.y - e.y) > 20) continue;
+    if ((o.x - G.player.x) * s > -6) continue;   // it stands at him or past him: nothing to pass
+    const st = fst(e), land = o.x + s * (halfW(o) + halfW(e) + 6);
+    if ((F.agile(e) || Math.abs(dx) > 1.6) && Math.abs(land - G.player.x) > 14 && (land - G.player.x) * s < 0 && !wallAt(land, e.y, Math.min(st.w, 8), Math.min(40, st.h), 20) && floorAt(land, e.y - 24, e.y + 24) !== null && (e.navT ?? 0) <= G.tick && hop(e, s, 3.4, (land - e.x) / 26, 'hop', 0)) { e.navT = G.tick + 24; return 0; }
+    return 1;
+  }
+  return null;
+}
 // how high a body can climb in one hop: the nimble higher, plate lower (a kind may say: climb)
 const climbOf = (e, st) => st.climb ?? (F.agile(e) ? 56 : F.style(e) === 'heavy' ? 36 : 46);   // (a one-way floor, jumped up through, is reached 14 px higher)
 // walking at him (not away), near enough to be after him, a body that moves on its own feet
@@ -306,12 +322,12 @@ function pathfind(e, st) {
   if (!e.ground || e.boss || e.noNav || NOPUSH_F[e.fam] || !FREE_ST.test(e.state || '') || (e.navT ?? 0) > G.tick) return;
   if (!animOf(e, 'walk') && !animOf(e, 'run') && !animOf(e, 'move')) return;   // a thing that does not walk (a turret, a pot)
   const p = G.player, dx = p.x - e.x, dy = p.y - e.y, adx = Math.abs(dx), s = Math.sign(dx) || e.face, hw = Math.min(st.w, 8), up = climbOf(e, st);
-  if (p.dead || adx > 260 || Math.abs(dy) < 24 || Math.abs(dy) > 220 || (F.style(e) === 'ranged' && Math.abs(dy) < 90)) return;
+  if (p.dead || adx > 260 || Math.abs(dy) < 24 || Math.abs(dy) > 220 || (F.style(e) === 'ranged' && Math.abs(dy) < 90 && G.tick - (e.shotT ?? -1e9) < 200)) return;   // a bowman that has its shot from here stays
   e.navT = G.tick + 12;
   if (dy > 0 && plat(e.x, e.y) && adx < 90) { e.mv = mv(e, 'drop'); e.dropT = G.tick + 14; e.ground = false; e.vy = 0.5; e.navT = G.tick + 40; return; }   // down through the one-way floor
   for (let d = 6; d <= 200; d += 6) {
     const x = e.x + s * d; if (x < st.w + 4 || x > G.rw - st.w - 4 || wallAt(x, e.y, hw, Math.min(40, st.h), 20)) {
-      if (dy < 0) { const h = ledgeUp({ x: x - s * (hw + 3), y: e.y }, s, hw, st.h, up); if (h > 0 && h <= up) return walkTo(e, x - s * (hw + 4), 'hop'); }
+      if (dy < 0) { const bx = x - s * 2, h = ledgeUp({ x: bx, y: e.y }, s, hw, st.h, up); if (h > 0 && h <= up) return walkTo(e, bx, 'hop'); }   // where it will stand, the wall a step off
       return;
     }
     if (dy < 0) {   // a one-way floor overhead, reachable: hop up through it
@@ -359,11 +375,11 @@ function manoeuvre(e, st) {
   if (m.k === 'path') {   // walking to the place it climbs or drops from
     const d = m.tx - e.x, s = Math.sign(d); e.face = s || e.face; const wa = pickAnim(e, ['walk', 'run', 'move']); if (wa) setAnim(e, wa);
     const sp = Math.min(Math.abs(d), Math.max(0.6, (animOf(e, wa) || {}).speed || 0.9));
-    if (Math.abs(d) < 1.5 || stepRaw(e, s * sp, true) || m.t > 150) {
+    if (Math.abs(d) < 1.5 || stepRaw(e, s * sp, true) || m.t > 400) {
       e.mv = null; const st2 = fst(e), hw = Math.min(st2.w, 8), face = Math.sign(G.player.x - e.x) || e.face;
       if (m.then === 'drop') { e.mv = null; e.state = m.s0; dropOff(e, face, hw); e.mv.s0 = m.s0; e.mv.a0 = m.a0; return; }
       if (m.then === 'up') { const h = e.y - m.fy; if (hop(e, face, Math.sqrt(0.5 * (h + 18)), face * 1.2, 'hop', 5)) { e.mv.s0 = m.s0; e.mv.a0 = m.a0; return; } }
-      if (m.then === 'hop') { e.mv = m; if (nav(e, face, 1) === 0) { e.mv.s0 = m.s0; e.mv.a0 = m.a0; return; } e.mv = null; }
+      if (m.then === 'hop') { e.navT = 0; if (nav(e, face, 1) === 0 && e.mv) { e.mv.s0 = m.s0; e.mv.a0 = m.a0; return; } e.mv = null; }
       e.mv = m; endMove(e); e.navT = G.tick + 60;
     }
     return;
@@ -421,7 +437,8 @@ function choreo(e, st) {
   if (st.fly && !e.boss && !e.hang) airSpace(e, st);
   if (e.mv || st.fly || e.boss) return;
   F.separate(e, 24);
-  if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0 && (Math.abs(e.x - (e.px0 ?? 1e9)) < 3 || (Math.abs(F.dy(e)) >= 40 && Math.abs(F.dx(e)) < 100))) pathfind(e, st);   // standing, or milling about under (or over) him if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0) e.px0 = e.x;
+  if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0 && (Math.abs(e.x - (e.px0 ?? 1e9)) < 3 || (Math.abs(F.dy(e)) >= 40 && Math.abs(F.dx(e)) < 100))) pathfind(e, st);   // standing, or milling about under (or over) him
+  if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0) e.px0 = e.x;
   // stuck: walking 18 ticks for under a pixel of way
   const h = e.sh || (e.sh = []);
   if (!e.ground || !(WALK_RE.test(e.state || '') || WALK_RE.test(e.anim || ''))) { h.length = 0; return; }

@@ -14,14 +14,15 @@ const { chromium } = req(PW), CHROME = ['/usr/bin/google-chrome', '/opt/pw-brows
 const want = (process.argv[2] || 'all').split(','), TICKS = +(process.argv[3] || 600);
 const b = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ['--no-sandbox'] });
 const page = await b.newPage({ viewport: { width: 960, height: 540 } }); const errs = [];
-page.on('pageerror', (e) => errs.push(String(e)));
+page.on('pageerror', (e) => errs.push(String(e))); if (process.env.TRACE) page.on('console', (m) => { if (/^pf/.test(m.text())) console.log(m.text()); });
 await page.goto(`http://127.0.0.1:${process.env.PORT || 8410}/index.html?play=new&room=cloister_a&abil=all`);
 await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 15000 });
 await page.evaluate(() => window.__game.stop());
 const TRACE = process.env.TRACE || '';
-const res = await page.evaluate(async ({ want, TICKS, TRACE }) => {
+const EVERY = +(process.env.EVERY || 15);
+const res = await page.evaluate(async ({ want, TICKS, TRACE, EVERY }) => {
   const W = window.__game, G = W.G, { KINDS } = await import('/src/foes.js'), { spawnAt } = await import('/src/enemies.js'), { T } = await import('/src/rooms.js'), { F } = await import('/src/foes.js'), { need } = await import('/src/assets.js'), { ZOMBIES } = await import('/src/state.js');
-  const r = G.room, TL = 16, X0 = 8, X1 = Math.min(r.w - 8, 60), FY = Math.min(r.h - 4, 20);   // the course: tiles X0..X1, its floor's top row FY
+  globalThis.__nd = !!TRACE; const r = G.room, TL = 16, X0 = 8, X1 = Math.min(r.w - 8, 60), FY = Math.min(r.h - 4, 20);   // the course: tiles X0..X1, its floor's top row FY
   const box = (x0, x1, y0, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) r.set(x, y, t); };
   const reset = () => { box(X0, X1, FY - 14, FY - 1, T.AIR); box(X0, X1, FY, FY + 3, T.SOLID); };
   const mid = X0 + 20;
@@ -42,13 +43,14 @@ const res = await page.evaluate(async ({ want, TICKS, TRACE }) => {
     const fails = [];
     for (const [name, make] of Object.entries(C)) {
       if (!K && (name === 'gap' || name === 'plat')) continue;
+      if (TRACE && TRACE !== name) continue;
       reset(); const [px, py, ex, ey] = make(); G.enemies.length = 0; G.slots = []; G.foeShots = [];
       const p = G.player; p.x = px * TL + 8; p.y = py * TL; p.vx = p.vy = 0; p.onGround = true;
       const e = spawnAt(k, ex * TL + 8, ey * TL, 0, { awake: true, aw: true }); if (!e) { fails.push(name + '(spawn)'); continue; }
       let ok = false;
       for (let t = 0; t < TICKS && !ok; t++) {
         p.x = px * TL + 8; p.y = py * TL; p.vx = 0; p.inv = 5; G.save.hp = G.save.hpMax; W.step(1);
-        if (TRACE === name && t % 15 === 0) (out.trace || (out.trace = [])).push(`${k} ${t} ${e.state}/${e.anim} x${(e.x - p.x) | 0} y${(e.y - p.y) | 0} g${e.ground} mv${e.mv ? e.mv.k : ''} cd${e.cd | 0} want${e.want | 0}`);
+        if (TRACE === name && t % EVERY === 0) (out.trace || (out.trace = [])).push(`${k} ${t} ${e.state}/${e.anim} x${(e.x - p.x) | 0} y${(e.y - p.y) | 0} g${e.ground} mv${e.mv ? e.mv.k : ''} cd${e.cd | 0} want${e.want | 0}`);
         if (e.dead) break; if (Math.abs(e.y - p.y) < 6 && Math.abs(e.x - p.x) < 200 && (name !== 'gap' || e.x > (mid + 2) * TL)) ok = true;
         if (e.fam && (F.style(e) === 'ranged' || (G.foeShots || []).length) && Math.abs(e.y - p.y) < 60 && Math.abs(e.x - p.x) < 220 && ((G.foeShots || []).length || /cast|throw|shoot|fire|bolt|spit|lob|volley/.test(e.state + ' ' + e.anim))) ok = true;   // a bowman shooting up at him from where it stands is fighting, not stuck
       }
@@ -57,7 +59,7 @@ const res = await page.evaluate(async ({ want, TICKS, TRACE }) => {
     out[k] = fails;
   }
   return out;
-}, { want, TICKS, TRACE });
+}, { want, TICKS, TRACE, EVERY });
 let n = 0, bad = 0; const byCourse = {};
 if (res.trace) { console.log(res.trace.join('\n')); delete res.trace; }
 for (const [k, f] of Object.entries(res)) { n++; if (f.length) { bad++; console.log(k.padEnd(16), f.join(' ')); for (const c of f) byCourse[c] = (byCourse[c] || 0) + 1; } }
