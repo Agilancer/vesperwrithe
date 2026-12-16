@@ -69,11 +69,12 @@ export function quoins(T, x, y0, y1, dir = 1, o = {}) { const R = o.R ?? Ls, b =
 export function coping(T, x0, x1, y, h = 5, o = {}) { const R = o.R ?? Ls, b = o.base ?? 3.1, sd = o.seed ?? 3;
   for (let x = x0 - 2; x < x1 + 2; x++) { const s = wrapS(T, x), j = (s + Math.floor(H0(Math.floor(s / 23), 0, sd) * 7)) % 23 === 0; for (let yy = y; yy < y + h; yy++) T.px(x, yy, j ? Ls[1] : yy === y ? at(R, b + 1.6) : yy === y + h - 1 ? at(R, b - 1.2) : at(R, b + (yy === y + 1 ? 0.6 : 0) + (H0(Math.floor(s / 23), yy, sd) > 0.85 ? -0.6 : 0))); T.px(x, y + h, Dp[0]); } }
 // weep-holes along a row with the dye run bleeding from each: dark 4 x 3 hole, a lit lip under it, a run 2..3 wide wandering down `len` (dull dye, wet stone beside)
-export function weep(T, x, y, len, dye = DYE.madder, o = {}) { T.rect(x, y, 4, 3, Dp[0]); T.hline(x, x + 3, y - 1, Ls[1]); T.hline(x, x + 3, y + 3, Ls[3]); const sd = o.seed ?? x;
-  // a stain fanning out of the hole (wet stone and dye in clusters), then one or two threads wandering down, broken where the stone is proud, fading out
-  for (let j = 0; j < 6; j++) for (let i = -1; i < 5 + (j >> 1); i++) { const xx = x + i - (j >> 2), yy = y + 4 + j; if (!T.a(xx, yy)) continue; const n = H0(Math.floor((xx) / 2), Math.floor(yy / 2), sd); T.px(xx, yy, n > 0.55 ? dye[j < 3 ? 1 : 0] : lit(T.get(xx, yy), -1)); }
-  for (const [ox, f] of [[1, 1], [3, 0.6]]) { let cx = x + ox; const L = Math.round(len * f); for (let j = 6; j < L; j++) { const yy = y + 4 + j; if (j % 6 === 5) cx += H0(j, ox, sd) > 0.62 ? 1 : H0(j, ox, sd) < 0.3 ? -1 : 0; const q = j / L, gap = H0(j >> 1, ox, sd + 1) > 0.85;
-      if (!gap) T.px(cx, yy, q < 0.55 ? dye[1] : dye[0]); if (q < 0.7 && !gap) T.px(cx + 1, yy, q < 0.3 ? dye[0] : lit(T.get(cx + 1, yy), -1)); if (T.a(cx - 1, yy)) T.px(cx - 1, yy, lit(T.get(cx - 1, yy), -1)); } } }
+export function weep(T, x, y, len, dye = DYE.madder, o = {}) { const sd = o.seed ?? x; T.rect(x - 1, y, 6, 3, Dp[0]); T.hline(x - 1, x + 4, y - 1, Ls[1]); T.hline(x - 1, x + 4, y + 3, Ls[3]);
+  // the wash out of the slot: a band about as wide as the slot, widening a little as it falls, striated column by column (each stops at its own length),
+  // dye strong near the slot and thinning to wet-darkened stone; no separate threads, no fan under a "head"
+  for (let i = -1; i < 7; i++) { const cl = Math.round(len * (0.45 + 0.55 * H0(i + 9, 1, sd))) - (i < 0 || i > 5 ? Math.round(len * 0.35) : 0);
+    for (let j = 4; j < cl; j++) { const xx = x + i - (j > len * 0.5 && i < 2 ? 1 : 0), yy = y + j; if (!T.a(xx, yy)) continue; const q = j / Math.max(1, cl), n = H0(Math.floor((xx + sd) / 2), Math.floor(yy / 3), sd + 4);
+      T.px(xx, yy, q < 0.45 && n > 0.3 ? dye[q < 0.2 ? 1 : 0] : n > 0.62 && q < 0.8 ? dye[0] : lit(T.get(xx, yy), -1)); } } }
 // ---- BRICK (dye works and boiler settings): Flemish bond, courses 5 (4 brick + 1 joint), a stretcher 11 and a burnt header 5 a period of 16, headers centred over stretchers
 export function brick(T, x0, y0, x1, y1, o = {}) { const ref = o.ref ?? y1, sd = o.seed ?? 1, R = o.R ?? Fs, b = o.base ?? 2.2, mort = o.mort ?? Ls[2];
   for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / 5), ry = d - row * 5;
@@ -81,7 +82,7 @@ export function brick(T, x0, y0, x1, y1, o = {}) { const ref = o.ref ?? y1, sd =
       if (ry === 4 || lx === 0 || lx === 11) c = mort;
       else if (hdr) c = ry === 3 ? at(Hl, 2.4) : at(Hl, hv > 0.7 ? 2 : 1.2 + (ry === 0 ? 0.6 : 0));
       else c = at(R, b + (hv < 0.2 ? -0.7 : hv > 0.85 ? 0.6 : 0) + (ry === 3 ? 0.8 : 0) + (ry === 0 ? -0.5 : 0) + (lx === 10 ? 0.4 : 0));
-      if (o.soot && vnoise(x / 5, y / 30, sd + 4) > 0.7) c = lit(c, -1); T.px(x, y, c); } } }
+      if (o.soot && vnoise(x / 9, y / 44, sd + 4) > 0.8) c = lit(c, -1); T.px(x, y, c); } } }
 // a square stack in Flemish brick: straight sides, a band of three oversailing courses every `band`, a corbelled crown and a dark flue mouth; lit right, dark left
 export function stack(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h; brick(T, x0, top + 9, x1, yb, { ref: yb, seed: o.seed ?? 3 });
   for (let y = top + 9; y < yb; y++) { T.px(x0, y, Dp[1]); T.px(x0 + 1, y, lit(T.get(x0 + 1, y), -1)); T.px(x1 - 1, y, lit(T.get(x1 - 1, y), 1)); }
@@ -152,16 +153,18 @@ export function win(T, cx, y0, w = 24, h = 34, o = {}) { const x0 = Math.round(c
 // only under the rim), an arched firebox mouth 16..20 tall with a dim fire on its grate (o.fire: a flame core is recorded), an ash-pit slot under it, a stirring pole
 export function boiler(T, cx, yb, w = 56, h = 40, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h; brick(T, x0, top, x1, yb, { ref: yb, seed: o.seed ?? 4 });
   for (let x = x0 - 2; x < x1 + 2; x++) { T.px(x, top, at(Fs, 3.4)); T.px(x, top + 1, at(Fs, 2.4)); T.px(x, top + 2, Dp[1]); }
-  const cw = w - 8, ca = Math.round(cx - cw / 2), sh = o.sh ?? 7; for (let j = 0; j < sh; j++) { const y = top - 1 - j, ins = j < 2 ? 0 : 1, lip = j >= sh - 2; for (let x = ca + ins - (lip ? 2 : 0); x < ca + cw - ins + (lip ? 2 : 0); x++) { const u = (x - ca) / cw;
-      let t = u < 0.18 ? 0.4 : u < 0.55 ? 1 : u < 0.78 ? 1.6 : u < 0.86 ? 2.2 : 1.4; if (lip) t += j === sh - 1 ? 0.8 : 0.3; T.px(x, y, at(Cu, t)); } }
-  for (let x = ca - 2; x < ca + cw + 2; x++) T.px(x, top - sh - 1, Dp[0]); for (let k = 0; k < 3; k++) { const vx = ca + 3 + Math.floor(H0(k, 2, o.seed ?? 4) * (cw - 8)); T.rect(vx, top - sh + 1, 3, 1, Vg[1]); T.rect(vx + 1, top - sh + 2, 2, 1, Vg[0]); }
-  T.hline(ca + 1, ca + cw - 2, top - 1, Dp[1]);
+  const cw = w - 8, ca = Math.round(cx - cw / 2), sh = o.sh ?? 13, sd = o.seed ?? 4;
+  for (let j = 0; j < sh; j++) { const y = top - 1 - j, lip = j >= sh - 2, ins = lip ? -2 : j > sh - 5 ? 1 : 0; for (let x = ca + ins; x < ca + cw - ins; x++) { const u = (x - ca) / cw;
+      let t = u < 0.12 ? 0.2 : u < 0.5 ? 0.9 : u < 0.72 ? 1.5 : u < 0.82 ? 2.2 : u < 0.9 ? 1.4 : 0.8; if (lip) t = j === sh - 1 ? (u > 0.6 ? 2.4 : 1.8) : 0.6; else if (j < 2) t -= 0.5; T.px(x, y, at(Cu, t)); } }
+  T.hline(ca + 1, ca + cw - 2, top - 1, Dp[1]); for (let x = ca - 2; x < ca + cw + 2; x++) T.px(x, top - sh - 1, Dp[0]);
+  for (let k = 0; k < 2; k++) { const vx = ca + 4 + Math.floor(H0(k, 2, sd) * (cw - 10)), vl = 3 + Math.floor(H0(k, 3, sd) * 4); for (let j = 0; j < vl; j++) { T.px(vx, top - sh + 2 + j, j < 2 ? Vg[1] : Vg[0]); if (j < vl - 2) T.px(vx + 1, top - sh + 2 + j, Vg[0]); } }
+  const lw = Math.round(cw * 0.55); for (let j = 0; j < 3; j++) for (let x = ca - 1; x < ca - 1 + lw; x++) T.px(x, top - sh - 2 - j, j === 2 ? at(Wd, 3) : (x - ca) % 9 === 8 ? Wd[0] : at(Wd, 1.7 + (j === 1 ? 0.3 : 0))); T.rect(ca + (lw >> 1) - 3, top - sh - 6, 6, 2, at(Wd, 2.2)); T.px(ca + (lw >> 1) + 2, top - sh - 6, Wd[3]);
   const fw = o.fw ?? 18, fh = o.fh ?? 18, fx = Math.round(cx - fw / 2), fb = yb - 8, spring = fb - fh + fw / 2;
   for (let y = fb - fh - 3; y < fb + 1; y++) for (let x = fx - 3; x < fx + fw + 3; x++) { const dx = x + 0.5 - cx, dy = spring - y, r = Math.hypot(dx, dy), inn = dy > 0 ? r <= fw / 2 : Math.abs(dx) <= fw / 2, out = dy > 0 ? r <= fw / 2 + 3 : Math.abs(dx) <= fw / 2 + 3; if (!out) continue;
     if (inn && y < fb) { const q = (fb - y) / fh; T.px(x, y, o.fire ? (q < 0.3 ? at(Cp, 1.6 - q * 2) : q < 0.55 ? Cp[0] : Dp[0]) : at(Dp, 0.5 + q * 0.4)); } else if (!inn) T.px(x, y, at(Ir, dx > fw / 4 ? 2.6 : 1.6)); }
   if (o.fire) { T.rect(Math.round(cx) - 4, fb - 3, 3, 2, Fl[1]); T.rect(Math.round(cx) + 1, fb - 4, 3, 2, Fl[0]); T.rect(Math.round(cx) - 1, fb - 2, 3, 2, Fl[2]); T.flames.push([Math.round(cx), fb - 4]); }
   T.rect(fx - 1, fb + 1, fw + 2, 1, Ir[3]); T.rect(fx + 2, yb - 6, fw - 4, 4, Dp[0]); T.hline(fx + 2, fx + fw - 3, yb - 2, Ir[2]);
-  if (o.pole !== false) { const px = x1 - 8; T.seg(px - 14, top - 40, px, top - 4, (j) => (j === 0 ? Wd[3] : Wd[1]), 2); } }
+  if (o.pole !== false) { const px = x1 - 10; T.seg(px - 12, top - 46, px, top - sh, (j) => (j === 0 ? Wd[3] : Wd[1]), 2); } }
 // steam: a column of round lobes rising, swelling and drifting from (x, y), painted oldest (top) first so each newer lobe overlaps the one above; every lobe in
 // three hard tones of its ramp (lit crescent upper right, body, shadowed lower left), the top lobes thinning by dither (haze only there)
 export function steam(T, x, y, h, o = {}) { const sd = o.seed ?? 1, drift = o.drift ?? 0.3, R = o.R ?? Cd, b = o.base ?? 3.3, step = o.step ?? 7, n = Math.max(2, Math.ceil(h / step)), L = [];
@@ -238,9 +241,14 @@ export function barkStack(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, I
       x += sw; k++; }
     yb -= th - 1; row++; } }
 // a runner stone seen face-on: a dressed gritstone disc of radius r (furrow rings, a lit upper-right edge), an iron hub plate and the axle's square end
-export function runner(T, cx, cy, r, o = {}) { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d > r) continue; const l = (dx - dy) / r, ring = Math.abs(d - r * 0.62) < 0.7 || Math.abs(d - r * 0.36) < 0.6;
-    T.px(x, y, d > r - 1.2 ? at(St, l > 0.3 ? 5 : l < -0.5 ? 2 : 3) : ring ? at(St, 2.2) : at(St, 3 + (l > 0.5 ? 0.8 : l < -0.4 ? -0.7 : 0) + (H0(Math.floor(x / 3), Math.floor(y / 3), 6) > 0.82 ? -0.6 : 0))); }
-  for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if (x * x + y * y <= 26) T.px(cx + x, cy + y, at(Ir, 2 + (x - y > 2 ? 1 : 0))); T.rect(Math.round(cx) - 2, Math.round(cy) - 2, 4, 4, Ir[1]); T.rect(Math.round(cx) - 1, Math.round(cy) - 2, 3, 1, Ir[3]); }
+export function runner(T, cx, cy, r, o = {}) { const R = o.R ?? Ls, sd = o.seed ?? 6;
+  for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d > r) continue; const l = (dx - dy) / (r * 1.41);
+    const ring = [0.78, 0.56].some((f) => Math.abs(d - r * f) < 0.55), lite = ring && Math.abs(d - r * 0.78) < 0.55 ? 0 : 0;
+    let t = d > r - 1.3 ? (l > 0.25 ? 4.4 : l < -0.35 ? 1.4 : 2.8) : d > r - 4 ? 2.3 + l * 1.2 : 2.9 + (l > 0.35 ? 0.7 : l < -0.3 ? -0.6 : 0); if (ring) t -= 0.9 - lite; T.px(x, y, at(R, t)); if (ring && l > 0.1 && d < r - 4) T.px(x + 1, y + 1, at(R, t + 1.3)); }
+  for (let k = 0; k < 7; k++) { const an = H0(k, 1, sd) * 6.28, rr = r * (0.3 + 0.5 * H0(k, 2, sd)), px = Math.round(cx + Math.cos(an) * rr), py = Math.round(cy + Math.sin(an) * rr); T.rect(px, py, 2, 1, at(R, 1.8)); T.px(px, py + 1, at(R, 3.6)); }
+  const e = Math.round(r * 0.2); for (let y = -e - 1; y <= e + 1; y++) for (let x = -e - 1; x <= e + 1; x++) T.px(Math.round(cx) + x, Math.round(cy) + y, Math.abs(x) > e || Math.abs(y) > e ? Ir[1] : at(Ir, 2 + (x - y > 0 ? 1 : 0)));
+  for (const [bx, by] of [[-e, -e], [e - 1, -e], [-e, e - 1], [e - 1, e - 1]]) T.px(Math.round(cx) + bx, Math.round(cy) + by, Ir[4]);
+  T.rect(Math.round(cx) - 2, Math.round(cy) - 2, 5, 5, Ir[0]); T.rect(Math.round(cx) - 1, Math.round(cy) - 1, 3, 3, at(Ir, 2)); T.px(Math.round(cx), Math.round(cy) - 1, Ir[4]); }
 // a heap (lime / spent bark / hair) with a lumpy profile and a lit top
 export function heap(T, cx, yb, w, h, o = {}) { const sd = o.seed ?? 1, R = o.R ?? Lm, b = o.b ?? 1.6; for (let x = Math.round(cx - w / 2); x < Math.round(cx + w / 2); x++) { const q = (x - (cx - w / 2)) / w, hh = Math.round(h * Math.pow(Math.sin(q * Math.PI), 0.8) * (0.85 + 0.15 * vnoise(x / 5, 0, sd)));
     for (let y = yb - hh; y < yb; y++) { const cell = H0(Math.floor((x + (Math.floor(y / 3) & 1) * 2) / 4), Math.floor(y / 3), sd); T.px(x, y, at(R, b + (y < yb - hh + 2 ? 1.2 : 0) + (q > 0.6 ? 0.5 : q < 0.25 ? -0.5 : 0) + (cell > 0.8 ? -0.7 : cell < 0.15 ? 0.5 : 0))); } } }
@@ -290,7 +298,7 @@ const K_vn = (x, y, s) => vnoise(x, y, s);
 export function render(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, foot = (x) => y1 - Math.round((o.footH ?? 10) * (0.4 + 0.6 * vnoise(x / 9, 1, sd))), sp = o.spalls ?? 2, SP = [];
   for (let k = 0; k < sp; k++) SP.push([x0 + 8 + H0(k, 1, sd) * (x1 - x0 - 16), y0 + 8 + H0(k, 2, sd) * (y1 - y0 - 24), 6 + H0(k, 3, sd) * 8, 4 + H0(k, 4, sd) * 5]);
   const hole = (x, y) => y >= foot(x) || SP.some(([cx, cy, rx, ry]) => { const u = (x - cx) / rx, v = (y - cy) / ry; return u * u + v * v + (vnoise(x / 3, y / 3, sd + 9) - 0.5) * 0.6 < 1; });
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (hole(x, y)) { if (!hole(x, y - 1) && y > y0) T.px(x, y, Ls[1]); continue; } const q = (y - y0) / (y1 - y0); let t = (o.b ?? 1.2) + (x > x1 - 3 ? 0.4 : 0) - (q > 0.75 ? 0.4 : 0) - (vnoise(x / 2.5, y / 16, sd + 2) > 0.74 ? 0.5 : 0); if (hole(x, y + 1)) t += 0.7; T.px(x, y, at(Lm, Math.min(2, t))); }
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (hole(x, y)) { if (!hole(x, y - 1) && y > y0) T.px(x, y, Ls[1]); continue; } const q = (y - y0) / (y1 - y0); let t = (o.b ?? 1.05) + (x > x1 - 3 ? 0.4 : 0) - (q > 0.75 ? 0.4 : 0) - (vnoise(x / 2.5, y / 16, sd + 2) > 0.74 ? 0.5 : 0); if (hole(x, y + 1)) t += 0.7; T.px(x, y, at(Lm, Math.min(1.6, t))); }
   if (o.splash) { const [sy0, sy1] = o.splash, D = DYE[o.dye ?? 'madder']; for (let y = sy0; y < sy1; y++) for (let x = x0; x < x1; x++) { if (!T.a(x, y)) continue; const n = vnoise(x / 3, y / 2.5, sd + 5); if (n > 0.7) T.px(x, y, D[n > 0.82 ? 1 : 0]); }
     for (let k = 0; k < (x1 - x0) / 10; k++) { const dx = x0 + 3 + Math.floor(H0(k, 1, sd) * (x1 - x0 - 6)), l = 5 + Math.floor(H0(k, 2, sd) * 12); for (let j = 0; j < l; j++) if (T.a(dx, sy1 + j)) T.px(dx + (j > l * 0.6 && H0(k, 3, sd) > 0.5 ? 1 : 0), sy1 + j, D[j < l * 0.5 ? 1 : 0]); } } }
 // a segmental brick arch opening (cx, yb, w wide, h to the crown): a ring of burnt headers (radial joints), the inside dark, returns the springing y
@@ -308,7 +316,7 @@ export function dyeHouse(T, o) { const { x0, w, yb } = o, x1 = x0 + w, h = o.h ?
   const cy = yb - h + 8; for (let x = x0 + 8; x < x1 - 8; x += 26) { louvres(T, x, cy, Math.min(x + 18, x1 - 8), cy + 12, { pitch: 4, hides: 0, seed: x, b: 1.2 }); T.hline(x - 1, Math.min(x + 18, x1 - 8), cy + 12, Ls[3]); }
   if (o.splash) { const D = DYE[o.splash]; for (let y = yb - 46; y < yb - 30; y++) for (let x = x0; x < x1; x++) { const c = T.get(x, y); if (!WH.has(c) || WH.get(c)[0] !== Fs) continue; const n = vnoise(x / 3, y / 2.5, sd + 5); if (n > 0.66) T.px(x, y, D[n > 0.8 ? 1 : 0]); } }
   eave(T, x0 - 5, x1 + 5, yb - h - 5, 5); if (o.vent !== false) { const vw = Math.round(w * 0.55); louvres(T, x0 + (w - vw) / 2, yb - h - 19, x0 + (w + vw) / 2, yb - h - 5, { pitch: 4, hides: 0, b: 1.3 }); eave(T, x0 + (w - vw) / 2 - 4, x0 + (w + vw) / 2 + 4, yb - h - 24, 4);
-    if (o.steam !== false) for (let k = 0; k < 3; k++) steam(T, x0 + (w - vw) / 2 + vw * (0.2 + k * 0.3), yb - h - 26, 34 + k * 8, { seed: sd + k, drift: 0.35, r0: 4, r1: 10, base: 3 }); } }
+    if (o.steam !== false) for (let k = 0; k < 3; k++) steam(T, x0 + (w - vw) / 2 + vw * (0.2 + k * 0.3), yb - h - 26, 34 + k * 8, { seed: sd + k, drift: 0.35, r0: 4, r1: 10, base: 3.1, R: St }); } }
 // the Lantern Watch house: tarred black planking with oxblood corner boards and frames, an oxblood string rail with iron studs between storeys, the door frame
 // (oak, oxblood lintel) with the great lantern on its crook over it, windows (o.wins [[dx, lit, storey]]), and a lantern tower on the roof (o.tower [dx, w, h])
 export function watchHouse(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ?? 92, u = o.u ?? 84, top = yb - g - (u ? u + 6 : 0), sd = o.seed ?? 4;

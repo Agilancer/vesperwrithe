@@ -3,7 +3,7 @@
 //  _large_a  lg_fleshing_beam   ~154x76   a 30-degree oak beam on a splayed trestle (head 38) with a big limed hide thrown over it, half scraped;
 //                                         the two-handled knife on pegs and a leather apron on the terrace wall behind (rubble, coping, a weep-hole
 //                                         bleeding madder), fleshings and hair under the beam, a leather bucket of lime-water, a stack of folded pelts
-//  _large_a  lg_tanning_pits    ~220x98   three pits in one dressed kerb (coping 14 over the floor): milky lime, a handler pit with three wet hides
+//  _large_a  lg_tanning_pits    ~220x98   three pits in one dressed kerb (coping 14 over the floor): milky lime, a handler pit with two wet hides over a pole
 //                                         on a pole lifted on forked props, a strong-liquor pit under a bark crust; a cleated plank across, a hook
 //                                         post with the pole-hook standing in its staples, liquor slopped down the kerb face, spent bark at its foot
 //  _large_b  lg_dye_boiler      ~116x160  a copper set in a Flemish-bond brick setting (top 42): rolled copper rim crusted with verdigris, firebox
@@ -95,7 +95,7 @@ const tanningPits = () => mk(230, 74, (img) => {
   crust(img, 30, F - 19, 10, 2, 11, LM, 1);
   // the piers between the pits: dressed blocks under a cap
   for (const px of piers) { for (const [y, h] of [[back - 3, 13], [back + 10, 13]]) box(img, px, y, 8, h, ST, 3, { hi: 1 }); box(img, px - 1, back - 5, 10, 3, ST, 4, { hi: 1 }); vl(img, px + 7, back - 2, top - back + 2, ST[4]); }
-  // three wet hides hung over a pole laid on the two piers of the handler pit, going down into the liquor
+  // a pole laid on the two piers of the handler pit
   const fg = layer(img);
   pole(fg, 70, back - 6.5, 138, back - 6.5, 3, WD, 3, { grain: true, cap: true });
   // two hides thrown over the pole lengthwise to drain, the way a pelt is thrown over a rail: spine along the pole (the fold over it lit),

@@ -4,10 +4,11 @@
 import { ex, blob, crack, Img, idx, hash, E, Z, ST, DP, I, WD, BK, CP, LF, GR, FB, BN, HM, BAS, CYC, IC, EA, H, cl, hl, vl, rc, over, flameHorns, incise, stone } from './_extras_kit.mjs';
 const LI = Z.flesh, RU = Z.rust;
 
-// lichen crust: the crag's grey-green map lichen in patches drawn out sideways by the wind, each with a pale growing rim and an older dark
-// ring inside, small satellites strung out downwind to the left (never the Woods' leafy rosettes)
-const lichen = (img) => { const P0 = [[30, 8, 7.5, 4.2], [20, 11, 4.8, 3.0], [34, 13.5, 3.6, 2.4], [12, 8, 3.0, 2.0], [6, 11, 2.0, 1.5], [24, 4.5, 2.6, 1.8], [15, 14, 2.0, 1.5]];
-  P0.forEach(([cx, cy, rx, ry], k) => blob(img, cx, cy, rx, ry, k + 3, (x, y, d, u, v) => { if (d > 0.72) return img.px(x, y, u - v > 0.2 ? LI[3] : LI[2]); if (rx > 3 && d > 0.42 && d < 0.6) return img.px(x, y, LI[1]); img.px(x, y, H(x >> 1, y >> 1, k) > 0.78 ? LI[1] : LI[2]); }, 0.28)); };
+// wind-streaked lichen: thin grey-green streaks drawn out along the wind (not the Woods' rosettes), each a lens two pixels at its thickest
+// and one at its ends, lit along its top edge, laid in an overlapping drift that follows the stone's grain down to the left
+const lichen = (img) => { const S = [[22, 3, 16], [30, 6, 12], [14, 7, 13], [25, 10, 18], [8, 12, 10], [33, 13, 8], [17, 15, 14], [4, 17, 7], [27, 17, 9]];
+  for (const [x0, y0, len] of S) for (let i = 0; i < len; i++) { const x = x0 + len - 1 - i, y = y0 + Math.round(i * 0.12), mid = i > len * 0.2 && i < len * 0.75;
+    img.px(x, y, i < 2 ? LI[2] : mid ? LI[3] : LI[2]); if (mid || (i > 1 && i < len - 2 && H(x, y0, 3) > 0.5)) img.px(x, y + 1, mid && H(x >> 2, y0, 5) > 0.6 ? LI[2] : LI[1]); } };
 
 // frost rime in a crack: the split dark with its lower lip lit; white rime grown out of the windward (right) lip in feathers pointing into
 // the wind, a few crusts caught on the lee lip
@@ -34,9 +35,9 @@ const paint = (img) => { const m = new Img(30, 26), ON = 0xffffffff;
 
 // cart ruts worn into bedrock: two grooves (a lit far lip, the dark trough, a grit floor) tapering out at either end, grit in the bottoms,
 // rain standing dark in one with a dull gleam
-const ruts = (img) => { for (const [y0, sd, a, b] of [[0, 1, 1, 58], [4, 2, 3, 59]]) for (let x = a; x < b; x++) { const e = Math.min(x - a, b - 1 - x), y = y0 + (H((x + sd * 7) >> 4, sd, 3) > 0.7 ? 1 : 0), grit = H(x >> 1, sd, 5) > 0.72;
+const ruts = (img) => { for (const [y0, sd, a, b] of [[0, 1, 1, 46], [4, 2, 3, 47]]) for (let x = a; x < b; x++) { const e = Math.min(x - a, b - 1 - x), y = y0 + (H((x + sd * 7) >> 4, sd, 3) > 0.7 ? 1 : 0), grit = H(x >> 1, sd, 5) > 0.72;
     if (e < 2) { img.px(x, y + 1, DP[1]); continue; } img.px(x, y, e < 5 ? DP[3] : BAS[4]); img.px(x, y + 1, DP[0]); img.px(x, y + 2, grit ? BAS[3] : DP[1]); }
-  for (let x = 36; x < 44; x++) { img.px(x, 6, x === 36 || x === 43 ? DP[0] : DP[2]); } hl(img, 39, 6, 2, ST[4]); };
+  for (let x = 28; x < 36; x++) { img.px(x, 6, x === 28 || x === 35 ? DP[0] : DP[2]); } hl(img, 31, 6, 2, ST[4]); };
 
 // a quarryman's drill-hole row on a split face: under the block's lit top arris, half-round channels left by plug-and-feather (the inner wall
 // facing the moon lit, the far one dark, the round of the drill tip at each foot), one iron plug still driven between its feathers, its head
@@ -68,25 +69,24 @@ const lime = (img) => { hl(img, 3, 2, 10, DP[0]); hl(img, 4, 1, 8, DP[1]); hl(im
   for (const [x, y] of [[12, 13], [3, 15]]) { img.px(x, y, BN[1]); img.px(x + 1, y, BN[2]); img.px(x, y + 1, FB[2]); }
   for (let i = 0; i < 5; i++) { img.px(12 + i, 1 + (i >> 1), i === 0 ? DP[3] : DP[1]); if (i > 0 && i < 4) img.px(12 + i, (i >> 1), DP[3]); } };
 
-// a seep frozen down the basalt: water out of a joint glazed to a sheet of dark ice that widens as it goes (the moon along its right edge and
-// on its bulges), a beard of icicles under the joint's lip, a frozen boss where it gathers at the foot
-const seep = (img) => { hl(img, 2, 0, 14, DP[0]); hl(img, 2, 1, 14, BAS[5]);
-  for (let y = 2; y < 40; y++) { const t = (y - 2) / 38, w = Math.round(3 + t * 5 + Math.sin(y * 0.35) * 0.8), x0 = Math.round(8.5 - w / 2 + Math.sin(y * 0.12) * 1.2);
-    for (let i = 0; i < w; i++) { if (i > 0 && i < w - 1 && (x0 + i) % 3 === 0 && H(x0 + i, y >> 2, 3) > 0.45) { img.px(x0 + i, y, DP[2]); continue; } img.px(x0 + i, y, i === 0 ? IC[0] : (x0 + i) % 3 === 1 ? IC[2] : IC[1]); }
-    img.px(x0 + w, y, (y % 9 < 2 && y > 4) ? IC[5] : IC[3]); }
-  for (const [x, len] of [[4, 4], [6, 7], [11, 5], [13, 3]]) for (let j = 0; j < len; j++) { const w = j < len - 2 ? 2 : 1; for (let i = 0; i < w; i++) img.px(x + i, 2 + j, i === w - 1 ? IC[4] : IC[2]); }
-  for (let y = 39; y < 43; y++) { const w = y === 39 ? 9 : y < 42 ? 11 : 9, x0 = Math.round(9 - w / 2); for (let i = 0; i < w; i++) img.px(x0 + i, y, y === 39 ? IC[3] : i === w - 1 ? IC[3] : y === 42 ? IC[0] : IC[1]); }
-  img.px(8, 39, IC[5]); img.px(9, 39, IC[5]); };
+// a water stain down the basalt, frozen as it runs: the seep out of a short joint glazed to a sheet of dark ice under it, parting into three runs
+// that meander down and stop at different heights, each with a frozen bead at its end; the moon in small sheens along their right edges
+const seep = (img) => { for (let x = 4; x < 13; x++) { img.px(x, 0, DP[0]); if (x > 4 && x < 12) img.px(x, 1, x < 9 ? BAS[5] : DP[1]); }
+  const run = (x0, y0, len, w0, sd) => { for (let j = 0; j < len; j++) { const y = y0 + j, w = Math.max(1, Math.round(w0 - (j / len) * (w0 - 1.4))), x = x0 + Math.round(Math.sin((y + sd * 5) * 0.21) * 1.2);
+      for (let i = 0; i < w; i++) img.px(x + i, y, i === 0 ? DP[1] : (i === 1 && (y >> 2) % 3 === sd % 3) ? DP[0] : DP[2]); const sh = (y + sd * 4) % 11; img.px(x + w, y, sh < 2 ? IC[4] : sh < 4 ? IC[2] : DP[3]);
+      if (j === len - 1) { hl(img, x - 1, y + 1, w + 2, DP[2]); img.px(x + w, y + 1, IC[3]); hl(img, x, y + 2, w, DP[1]); } } };
+  for (let y = 2; y < 12; y++) { const w = 8 - (y > 8 ? 1 : 0), x0 = 4 + (y > 6 ? 1 : 0); for (let i = 0; i < w; i++) img.px(x0 + i, y, i === 0 ? DP[1] : i === 3 && y > 3 ? DP[1] : DP[2]); img.px(x0 + w, y, y === 4 || y === 5 ? IC[4] : y === 6 ? IC[2] : DP[3]); }
+  run(4, 12, 15, 3, 1); run(8, 12, 29, 3, 2); run(11, 11, 9, 2, 3); };
 
 export const ITEMS = [
-  ex('ex_lichen_crust', 'Lichen crust: grey-green map lichen in wind-drawn patches with pale rims and dark inner rings, satellites strung out downwind', 'wall', 42, 20, lichen, { ol: false }),
+  ex('ex_lichen_streaks', 'Wind-streaked lichen: thin grey-green streaks drawn out along the wind in an overlapping drift, lit along their tops (not rosettes)', 'wall', 44, 20, lichen, { ol: false }),
   ex('ex_frost_rime', 'Frost rime in a crack: a deep split with white-blue rime feathered out of both lips', 'wall', 32, 32, rime, { ol: false }),
   ex('ex_brazier_scorch', 'Scorch under a standing brazier: blackened setts, a rim of pale ash, dead embers and a charred stick end', 'floor', 40, 9, scorch, { ol: false }),
   ex('ex_paint_flaking', 'Velscour\'s blood-red paint flaking off a stone in islands, curled edges lit, two runs dripped down', 'wall', 30, 26, paint, { ol: false }),
-  ex('ex_cart_ruts', 'Cart ruts worn into bedrock: two grooves with a lit far lip and grit in the trough, tyre-polished runs', 'floor', 60, 8, ruts, { ol: false }),
+  ex('ex_cart_ruts', 'Cart ruts worn into bedrock: two grooves with a lit far lip and grit in the trough, tyre-polished runs', 'floor', 48, 8, ruts, { ol: false }),
   ex('ex_drill_holes', 'A quarryman\'s drill-hole row on a split face: half-round plug-and-feather channels over the split line, one iron wedge still in its hole', 'wall', 42, 18, drill, { ol: false }),
   ex('ex_spike_rust', 'Rust bled from an iron spike driven into the stone: a square head and a stain running down, pooled on a ledge', 'wall', 12, 34, spikeRust, { ol: false }),
   ex('ex_flamehorn_mark', 'Velscour\'s mark cut in stone: the two flame horns incised in a ring', 'wall', 24, 24, mark, { ol: false }),
   ex('ex_bird_lime', 'Crows\' lime under a roost crevice: chalky splashes and runs, a black feather caught at the lip', 'wall', 16, 28, lime, { ol: false }),
-  ex('ex_ice_seep', 'A seep frozen down the basalt: a sheet of dark ice out of a joint, a beard of icicles under its lip, a frozen boss at the foot', 'wall', 18, 44, seep, { ol: false }),
+  ex('ex_water_stain', 'A water stain down the basalt, frozen: the seep out of a joint glazed to dark ice, parting into three runs that stop in frozen beads, the moon in small sheens', 'wall', 18, 46, seep, { ol: false }),
 ];

@@ -77,3 +77,13 @@ export class Sil {
 export const silTx = (H, fn, o = {}) => () => { const T = Tx(H), S = new Sil(H), post = fn(S, T, H); S.paint(T, o.pal ?? SILPAL);
   if (o.water) { const y = o.water.y; K.water(T, 0, W, y, H, { moonX: -999, glint: 0.06, ...o.water }); K.reflect(T, 0, W, y, H - y, { mask: (x, yy) => S.get(x, yy) > 0, seed: o.water.seed ?? 5 }); }
   if (typeof post === 'function') post(T, H, S); return T; };
+// THE GREAT WHEEL as a silhouette mask, the same design as K.gwWheel: drum, twelve spokes, felloes and tyre with the chain groove over the top (value vg),
+// the nave and its ratchet teeth (vg); o.chain = the y the hauling chain hangs down to from both sides
+export function gwSil(S, cx, cy, R, o = {}) { const { ty, rIn, hub, rat, drum } = K.gwR(R), v = o.v ?? 2, vg = o.vg ?? 5, n = K.GW.teeth;
+  S.ell(cx, cy, drum, drum, v);
+  for (let i = 0; i < K.GW.n; i++) { const a = K.gwAng(i), w = Math.max(3, Math.round(R * 0.055)); S.seg(cx + Math.cos(a) * rat, cy + Math.sin(a) * rat, cx + Math.cos(a) * (rIn + 1), cy + Math.sin(a) * (rIn + 1), w, v); }
+  S.ring(cx, cy, rIn, R, v); S.ring(cx, cy, R - ty + 1.5, R - 1.5, vg, -Math.PI, 0);
+  const r1 = rat - (rat - hub) * 0.45; S.ell(cx, cy, r1, r1, vg); for (let t = 0; t < n; t++) { const a0 = t / n * Math.PI * 2 - Math.PI, a1 = (t + 1) / n * Math.PI * 2 - Math.PI; S.poly([[cx + Math.cos(a0) * r1, cy + Math.sin(a0) * r1], [cx + Math.cos(a1) * rat, cy + Math.sin(a1) * rat], [cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1]], vg); }
+  S.ell(cx, cy, hub * 0.5, hub * 0.5, v);
+  if (o.chain) for (const x of [cx - R + 3, cx + R - 4]) S.rect(x - 1, cy, x + 1, o.chain, vg); }
+

@@ -90,7 +90,7 @@ export const ITEMS = [
         for (let k = 0; k < n && x < S - 6; k++) { const w = 6 + (hash(x, sd, 83) < 0.4 ? 1 : 0), len = 30 + Math.floor(hash(x, sd, 84) * 18);
           if ((x >= 28 && x <= 33) || (x >= 92 && x <= 97)) { x += 4; continue; }                                         // leave the brackets clear
           skein(im, x, py, w, len, D, { twist: 5, flip: k % 2 === 1, seed: x + sd, tie: [EA[1], EA[2]] });
-          if (bi % 8 < 6 && hash(x, sd, 85) < 0.4) for (let j = 0; j < 3; j++) { const yy = py + len + 3 + j * 4; soak(im, x + 2, yy, [D[0], D[0], D[1], D[1]], 0); soak(im, x + 3, yy, [D[0], D[0], D[1], D[1]], 0); soak(im, x + 2, yy + 1, [D[0], D[0], D[1], D[1]], 0); }
+          if (bi % 8 < 6 && hash(x, sd, 85) < 0.4) { const L = 4 + Math.floor(hash(x, sd, 88) * 5); for (let j = 0; j < L; j++) { const yy = py + len - 1 + j; soak(im, x + 2, yy, [D[0], D[0], D[1], D[1]], 0); if (j < L - 2) soak(im, x + 3, yy, [D[0], D[0], D[1], D[1]], 0); } }   // wet dye runs down the boards under a dripping hank
           x += w + 1 + (hash(x, sd, 86) < 0.3 ? 1 : 0); }
         x += 2; bi += 1 + Math.floor(hash(x, sd, 87) * 3); }
     }

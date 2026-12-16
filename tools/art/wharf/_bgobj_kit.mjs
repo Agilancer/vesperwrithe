@@ -117,7 +117,7 @@ export function block(T, cx, y, s = 8, o = {}) { const w = Math.round(s * 0.75);
 // ---- tide: weed, barnacles, slime --------------------------------------------------------------------------------------------------------------------------------------
 // a weed beard hanging from y: strands 3..len long in leaf and grass greens, denser where `dens` is high (bladders as 2-px knots on the long ones)
 export function weed(T, x0, x1, y, len = 8, o = {}) { const sd = o.seed ?? 4, dens = o.dens ?? 0.55;
-  for (let x = x0; x < x1; x++) { if (pn(x, 4, sd) < 1 - dens) continue; const L = Math.round(2 + (len - 2) * pn(x, 8, sd + 1) * (0.6 + 0.4 * hash(x, 0, sd))); const R = hash(x >> 1, 1, sd) > 0.45 ? Lf : Gr, b = R === Lf ? 2.4 : 2;
+  for (let x = x0; x < x1; x++) { if (pn(x, 4, sd) < 1 - dens) continue; const L = Math.round(2 + (len - 2) * pn(x, 8, sd + 1) * (0.6 + 0.4 * hash(x, 0, sd))); const R = hash(x >> 1, 1, sd) > 0.45 ? Lf : Sl, b = R === Lf ? 2.4 : 1.4;
     for (let j = 0; j < L; j++) { const xx = x + (j > 4 && hash(x, 3, sd) > 0.6 ? 1 : 0); if (!T.a(xx, y + j) && !o.free) continue; T.px(xx, y + j, at(R, b - (j > L * 0.6 ? 1 : 0) + (j === 0 ? 0.5 : 0))); }
     if (L > 6 && hash(x, 5, sd) > 0.75) { T.px(x, y + L - 2, Sl[2]); T.px(x + 1, y + L - 2, Sl[1]); } } }
 // barnacles: 2..4 px clusters (a lit cap and a dark mouth) set only in the joints, laps and checks of what is painted (a pixel darker than its neighbours
@@ -279,8 +279,8 @@ export function gwWheel(T, cx, cy, R, o = {}) { const { ty, fe, rIn, hub, rat } 
     if (d > hub) { const f = (((ang + Math.PI) / (Math.PI * 2)) * GW.teeth) % 1; if (d <= hub + 1 + (rat - hub - 1) * f) c = f > 0.8 ? Ir[2] : Ir[1]; }
     else if (d > hub - 2 || (d > hub * 0.55 && d < hub * 0.55 + 1.5)) c = u > 0.5 ? Ir[2] : Ir[1]; else if (Math.abs(x + 0.5) < hub * 0.28 && Math.abs(y + 0.5) < hub * 0.28) c = u > 0.2 ? Ir[2] : Ir[1]; else c = A(Bk, 1.4 + (u > 0.4 ? 0.6 : u < -0.4 ? -0.6 : 0));
     if (c) P(cx + x, cy + y, c); }
-  if (o.pawl !== false) { const px = Math.round(cx + rat * 0.95), py = Math.round(cy - rat * 1.3), ta = -Math.PI * 0.32, tx = cx + Math.cos(ta) * (rat - 1), tyy = cy + Math.sin(ta) * (rat - 1), n = Math.ceil(Math.hypot(tx - px, tyy - py));
-    for (let i = 0; i <= n; i++) { const x = Math.round(px + (tx - px) * i / n), y = Math.round(py + (tyy - py) * i / n); P(x, y, Ir[2]); P(x + 1, y, Ir[1]); }
+  if (o.pawl !== false) { const px = Math.round(cx + rat * 1.4), py = Math.round(cy - rat * 1.2), ta = -Math.PI * 0.2, tx = cx + Math.cos(ta) * (rat - 1), tyy = cy + Math.sin(ta) * (rat - 1), n = Math.ceil(Math.hypot(tx - px, tyy - py));
+    for (let i = 0; i <= n; i++) { const x = Math.round(px + (tx - px) * i / n), y = Math.round(py + (tyy - py) * i / n); P(x, y - 1, Ir[2]); P(x, y, Ir[2]); P(x + 1, y, Ir[1]); P(x, y + 1, Ir[0]); }
     for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) P(px + x, py + y, Math.abs(x) + Math.abs(y) < 2 ? Ir[2] : Ir[1]); P(px, py, Ir[0]); } }
 const K_vn = (x, y) => vnoise(x, y, 3);
 

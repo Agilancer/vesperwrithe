@@ -107,8 +107,8 @@ export const sluiceHouse = strip(240, { top: 0.9, bot: 4.2, moon: [86, 36, 9], c
       for (const by of [lt + 1, lt + 21, lt + 41]) { for (let x = x0; x < x1; x++) { B.px(x, by, Ir[2]); B.px(x, by + 1, Ir[1]); } for (let x = x0 + 4; x < x1 - 2; x += 10) B.px(x, by, Ir[3]); }
       for (const ex of main ? [lc, lc + 9] : [sx]) { B.rect(ex - 2, lt - 5, 5, 5, Ir[1]); B.rect(ex - 1, lt - 4, 3, 2, Dp[0]); K.chainV(B, ex, base, lt - 4, { s: 5, b: 1.3 }); } }
     // tarred piles before the crib, the tide line, weed beards, barnacles in the joints
-    for (let x = 24; x < W; x += 46) { if (leaves.some(([sx, w]) => x + 8 > sx - w / 2 - 12 && x - 8 < sx + w / 2 + 12)) continue; K.pile(B, x, base - 10, H, { w: 10, tide, top: 'round', R: Bk, b: 1.7, weed: 14, seed: x }); }
-    K.tideLine(B, 0, W, tide, { band: 4 }); K.weed(B, 0, W, tide + 1, 13, { seed: 9, dens: 0.6 }); K.barnacles(B, 0, W, tide + 3, H, { seed: 4, dens: 0.45 });
+    for (let x = 24; x < W; x += 46) { if (leaves.some(([sx, w]) => x + 8 > sx - w / 2 - 12 && x - 8 < sx + w / 2 + 12)) continue; K.pile(B, x, base - 10, H, { w: 10, tide, top: 'round', R: Bk, b: 1.7, weed: 12, seed: x }); }
+    K.tideLine(B, 0, W, tide, { band: 4, salt: St[2] }); K.weed(B, 0, W, tide + 1, 9, { seed: 9, dens: 0.45 }); K.barnacles(B, 0, W, tide + 3, H, { seed: 4, dens: 0.25 });
     // the oak-framed storey
     for (let y = eaveY; y < base; y++) for (let x = 0; x < W; x++) B.px(x, y, at(Bk, 1.3 + (((x + 3) % 7) === 0 ? -1 : ((x + 3) % 7) === 6 ? 0.6 : 0) + (K.vnoise(x / 9, y / 13, 4) > 0.74 ? -0.4 : 0)));
     K.timber(B, 0, base - 6, W, base, { R: Wd, b: 1.6, seed: 4 }); K.timber(B, 0, eaveY, W, eaveY + 6, { R: Wd, b: 1.7, seed: 5 }); K.timber(B, 0, 104, W, 109, { R: Wd, b: 1.5, seed: 6 });

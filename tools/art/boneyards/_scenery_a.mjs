@@ -98,7 +98,7 @@ const headboard = () => mk(34, 41, (img) => {
   // the white paint, whole up top, flaking off in the splash zone at the foot and along the joint where the rain runs
   for (let y = top + 1; y < top + 38; y++) for (let x = x0 + 1; x < x0 + w - 1; x++) { const foot = (y - top - 26) / 12, nearJoint = Math.abs(x - (x0 + 10.5)) < 2.5;
     const peeled = (foot > 0 && H(x >> 1, y >> 1, 31) < 0.25 + foot * 0.6) || (nearJoint && H(x, y >> 2, 33) < 0.55) || (x === x0 + 1 || x === x0 + w - 2);
-    if (!peeled && img.a(x, y) && img.get(x, y) !== GB[0]) img.px(x, y, LM[x > x0 + 15 ? 3 : 2]); }
+    if (!peeled && img.a(x, y)) img.px(x, y, LM[x > x0 + 15 ? 3 : 2]); }
   for (let j = top + 1; j < top + 40; j++) on(img, x0 + 10, j, GB[0]);
   // a black-painted cross in the head and black letters
   for (let j = 0; j < 7; j++) { img.px(x0 + 10, top + 3 + j, BK[1]); img.px(x0 + 11, top + 3 + j, BK[2]); } for (let i = -2; i <= 3; i++) img.px(x0 + 10 + i, top + 5, BK[i > 0 ? 2 : 1]);

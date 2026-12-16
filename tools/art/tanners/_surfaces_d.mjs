@@ -27,7 +27,7 @@ export const ITEMS = [
         const RR = { FC, LT, GM }[R];
         // folded double over the pole, its hem is the skin's own outline: the legs hang lower as rounded lobes at the corners, the
         // belly between them rides up in a curve; the sides flare a little as they fall; hair lies in short downward strokes
-        for (let i = -2; i < w + 2; i++) { const u = (i + 0.5) / w, lobe = Math.max(0, 1 - Math.abs(u - 0.12) / 0.14) * 4 + Math.max(0, 1 - Math.abs(u - 0.88) / 0.14) * 4, belly = Math.sin(Math.max(0, Math.min(1, u)) * Math.PI) * 3;
+        for (let i = -2; i < w + 2; i++) { const u = (i + 0.5) / w, lobe = Math.floor(hash(Math.floor((i + x0) / 3), 3, x0) * 2.4), belly = 0;
           const L = Math.round(len - 4 + lobe - belly + (hash(x0, 7, 5) < 0.5 && Math.abs(u - 0.5) < 0.08 ? 2 : 0));
           for (let j = 0; j < L; j++) { const flare = Math.floor(j / 7); if (i < -flare || i >= w + flare) continue; const y = 7 + j; let tt = t;
             if (j === 0) tt += 1; else if (j === 1) tt += 0.5; if (i >= w - 1 + flare - 0 && j > 1) tt += 0.6; else if (i <= -flare && j > 1) tt -= 0.6; if (j === L - 1) tt -= 0.8;
@@ -82,7 +82,7 @@ export const ITEMS = [
         // joint it comes from crusted white along a short length
         for (let j = 0; j < len; j++) { const y = y0 + j; if (y >= B) break; const hw = Math.max(0.5, w0 / 3 + (hash(x0, j >> 1, 9) - 0.5) * 1.4 - (j > len - 3 ? 1 : 0)); const l = Math.round(-hw), r = Math.round(hw) - 1;
           for (let i = l; i <= r; i++) stepR(b, ST, x0 + i, y, 1 + (i === r && j < len * 0.6 ? 1 : 0)); }
-        for (let i = -w0; i < w0; i++) { const y = y0 === 0 ? 0 : y0 - 1; if (Math.abs(i) < w0 - (hash(i, x0, 2) < 0.4 ? 1 : 0)) Pb(b, x0 + i, y, idx(LM, i > 0 ? 1.2 : 0.7)); }
+        { const y = y0 === 0 ? 0 : y0 - 1; Pb(b, x0, y, idx(LM, 0.6)); Pb(b, x0 + 1, y, idx(LM, 1)); }
       }
     }, 5);
   } },

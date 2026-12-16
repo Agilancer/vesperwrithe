@@ -74,13 +74,12 @@ export const silPiles = silTx(200, (S, T, H) => { const yW = 178;
 }, { water: { y: 178, seed: 4 } });
 
 // 18: the great wheel's rim rising over the sluice-house roofs: iron tyre on oak felloes, hand-pegs standing out from it, spokes to a hub hidden by the roofs
-export const silWheelRim = silTx(256, (S, T, H) => { const cx = 256, cy = 258, R = 210, yW = 240, rf = 200;
-  S.ring(cx, cy, R - 10, R, 2, -Math.PI, 0); S.ring(cx, cy, R - 14, R - 10, 3, -Math.PI, 0);
-  for (let i = 0; i < 40; i++) { const a = -Math.PI + (i + 0.5) / 40 * Math.PI; S.seg(cx + Math.cos(a) * R, cy + Math.sin(a) * R, cx + Math.cos(a) * (R + 12), cy + Math.sin(a) * (R + 12), 3, 2); S.ell(cx + Math.cos(a) * (R + 12), cy + Math.sin(a) * (R + 12), 2.2, 2.2, 2); }
-  for (let i = 0; i <= 12; i++) { const a = -Math.PI + i / 12 * Math.PI; S.seg(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30, cx + Math.cos(a) * (R - 12), cy + Math.sin(a) * (R - 12), 5, 2); }
-  S.ring(cx, cy, R * 0.55 - 3, R * 0.55 + 2, 2, -Math.PI, 0);
-  S.rect(0, rf, W, yW + 1, 1); for (let x = 0; x < W; x += 1) { const k = ((x % 128) + 128) % 128, g = Math.round(30 * (1 - Math.abs(k - 64) / 64)); if (x > 120 && x < 392) continue; S.rect(x, rf - g, x + 1, rf, 1); }
-  S.rect(120, rf - 14, 392, rf, 5); for (const [x, h] of [[60, 52], [452, 46]]) { S.rect(x - 4, rf - 30 - h, x + 4, rf - 28, 1); }
+export const silWheelRim = silTx(256, (S, T, H) => { const cx = 256, cy = 178, R = 168, yW = 240, rf = 200, L0 = 58, L1 = 454;
+  // the gantry behind it (as wb_sluice_wheel): a flat gable over the head beam, the posts, the bearing beam; then THE GREAT WHEEL in the one design
+  S.poly([[L0 - 16, 46], [(L0 + L1) / 2, 18], [L1 + 16, 46]], 1); S.rect(L0 - 8, 44, L1 + 8, 56, 1); for (const x of [L0, L1 - 14]) S.rect(x, 44, x + 14, rf, 1); S.rect(L0, cy - 6, L1, cy + 6, 1);
+  for (const s of [-1, 1]) { const px = s < 0 ? L0 + 14 : L1 - 14; S.seg(px, 110, px - s * 40, 56, 6, 1); }
+  P.gwSil(S, cx, cy, R, { v: 2, vg: 5, chain: rf });
+  S.rect(0, rf, W, yW + 1, 1); for (let x = 0; x < W; x += 1) { const k = ((x % 128) + 128) % 128, g = Math.round(30 * (1 - Math.abs(k - 64) / 64)); if (x > 96 && x < 416) continue; S.rect(x, rf - g, x + 1, rf, 1); }
   return (T) => { for (const [x, y] of [[30, rf + 12], [470, rf + 16]]) ember(T, x, y, 4, 6, { dim: 1 }); };
 }, { water: { y: 240, seed: 10 } });
 
@@ -90,5 +89,5 @@ export const ITEMS = [
   { k: 'par_sil_cranes', title: 'Silhouette: a treadwheel crane, a jib crane and a travelling gantry with a slung load over low warehouses on the quay', paint: silCranes },
   { k: 'par_sil_far_bank', title: "Silhouette: the far bank's roofs, a spire and a post mill over a wide band of still water that mirrors them", paint: silFarBank },
   { k: 'par_sil_piles', title: 'Silhouette: a forest of drowned piles and a broken jetty in three depths of river mist', paint: silPiles },
-  { k: 'par_sil_wheel_rim', title: "Silhouette: the great wheel's rim, hand-pegs and spokes rising over the sluice-house roofs", paint: silWheelRim },
+  { k: 'par_sil_wheel_rim', title: "Silhouette: the great wheel on its gantry over the sluice-house roofs: grooved tyre, twelve spokes, ratchet, drum, the hauling chain", paint: silWheelRim },
 ];

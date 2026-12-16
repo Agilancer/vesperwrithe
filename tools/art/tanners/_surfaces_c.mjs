@@ -58,9 +58,9 @@ export const ITEMS = [
     for (let x = 0; x < S; x++) { if (hash(x >> 1, 1, 23) < 0.55) { P(im, x, 1, idx(BN, 2)); if (hash(x >> 1, 2, 23) < 0.5) P(im, x, 2, idx(BN, 1.4)); } }
     for (const s of top) { const jx = s.x + s.w; for (let j = 1; j < 14; j++) if (hash(j >> 1, s.k, 24) < 0.7) { P(im, jx, j, idx(BN, 1.4 - (j > 9 ? 0.6 : 0))); if (j < 6) P(im, jx - 1, j, idx(BN, 1)); } }
     // the drain notch: a slot 6 wide through the face of one flag, its lip lit, lime and liquor run out down the face and the bed
-    const nx = top[1].x + 14; rect(im, nx - 1, 3, 9, 8, (i, j) => idx(EA, j < 2 ? 0 : i >= 7 ? 1.4 : 0.6)); for (let i = -2; i < 9; i++) { P(im, nx + i, 11, idx(ST, 3.8)); P(im, nx + i, 2, idx(ST, 2)); }
-    for (let j = 12; j < 30; j++) { soak(im, nx + 2 + (j > 20 ? 1 : 0), j, LIQUOR_O, -1); soak(im, nx + 3 + (j > 20 ? 1 : 0), j, LIQUOR_O, 0); if (j < 16) soak(im, nx + 4, j, LIQUOR_O, 0); }
-    for (let j = 11; j < 22; j += 2) P(im, nx + 1, j, idx(BN, 1.6));
+    const nx = top[1].x + 14; rect(im, nx, 2, 6, 3, (i, j) => idx(EA, j === 0 ? 0.4 : i === 5 ? 1.6 : 1)); for (let i = 0; i < 6; i++) P(im, nx + i, 5, idx(ST, 3.6));
+    // what ran out of it: a liquor stain down the flag's face, wider at the lip, and a lime crust along its west edge, both unbroken
+    for (let j = 6; j < 26; j++) { const w = j < 10 ? 4 : j < 18 ? 3 : 2, xo = nx + 1 + (j > 17 ? 1 : 0); for (let i = 0; i < w; i++) soak(im, xo + i, j, LIQUOR_O, i === 1 ? -1 : 0); if (j < 15) P(im, xo - 1, j, idx(BN, j < 9 ? 1.6 : 1.2)); }
     // efflorescence in the bed: white crust along joints, in clusters
     for (let n = 0; n < 30; n++) { const x = Math.floor(hash(n, 1, 25) * S), y = 16 + Math.floor(hash(n, 2, 25) * 100); if (cid(M, x, y) >= 0 || cid(M, x + 1, y) >= 0) continue; P(im, x, y, idx(BN, 1.2)); P(im, x + 1, y, idx(BN, 0.8)); if (cid(M, x, y + 1) < 0) P(im, x, y + 1, idx(BN, 0.6)); }
     return topArris(settleX(im));
@@ -128,7 +128,7 @@ export const ITEMS = [
       for (let j = 3; j < 12; j++) { const a = (hash(j >> 1, s.k, 48) < 0.5 ? 1 : 0) + Math.floor((j - 3) / 4), b = w - (hash(j >> 1, s.k, 49) < 0.5 ? 1 : 0) - Math.floor((j - 3) / 3); for (let i = a; i < b; i++) if (cid(M, x0 + i, j) === s.k) lift(im, x0 + i, j, -1); }
       for (const dx of [3, 7]) for (let j = 12; j < 20 + dx; j++) if (cid(M, x0 + dx, j) >= 0) lift(im, x0 + dx, j, -1); }
     // the salt: lumps 2..5 wide on the walked top (rows 0..2), pale with a lit upper face; packed into every joint; crystals glint
-    for (let x = 0; x < S; x++) { const q = hash(x >> 1, 1, 46); P(im, x, 0, idx(BN, q < 0.6 ? 2.6 : 2.1)); if (q < 0.7) P(im, x, 1, idx(BN, 1.8 + (hash(x >> 2, 2, 46) < 0.3 ? 0.6 : 0))); if (q < 0.3) P(im, x, 2, idx(BN, 1.2)); }
+    for (let x = 0; x < S; x++) { const q = hash(x >> 1, 1, 46); P(im, x, 0, idx(BN, q < 0.6 ? 2.2 : 1.6)); if (q < 0.7) P(im, x, 1, idx(BN, 1.4 + (hash(x >> 2, 2, 46) < 0.3 ? 0.6 : 0))); if (q < 0.3) P(im, x, 2, idx(BN, 1.2)); }
     for (const s of [...top, ...c2]) { const jx = s.x + s.w; for (let j = s.y + (s.y ? 0 : 2); j < s.y + s.h - 1; j++) if (hash(j, s.k, 47) < 0.75) P(im, jx, j, idx(BN, 1.4 + (j < s.y + 4 ? 0.6 : 0))); }
     for (let n = 0; n < 12; n++) { const x = Math.floor(hash(n, 3, 46) * S); P(im, x, 0, idx(BN, 3)); P(im, x + 1, 0, idx(BN, 3)); }
     return topArris(settleX(im));

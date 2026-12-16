@@ -1,35 +1,30 @@
 // TANNERS' STEPS EXTRAS (21): the LARGE builder's roster. Sizes in px. Everything SOAKED, SCRAPED, STRETCHED, DYED or STAINED.
 // decals (_extras_a, flat stains, no outline; dyes dull, never on a walking row):
-//   ex_dye_run_madder   16x46 wall   a weep-hole under its lintel slab bleeding madder: a soaked tongue, three trails, beads, an alum edge
-//   ex_dye_run_woad     22x56 wall   a stoneware pipe mouth in the wall weeping woad: a sheet that splits into a curtain of drips
-//   ex_splash_band      64x18 wall   splashes of madder, woad and weld flung at vat height, each a blot with a short run (foot 24 over the floor)
-//   ex_lime_bloom       30x26 wall   efflorescence: lime crystals in 2..3 px groups, densest at the heart, washed down in two streaks
-//   ex_liquor_tide      40x22 floor  where a tub of tan liquor stood against a wall: a dark stain rising from the floor with three level tide lines
-//   ex_scrape_marks     44x6  floor  a greasy smear on a flag, three long knife strokes curving across it, two scraps of flesh
-//   ex_salt_patch       38x6  floor  a wet patch where salted hides lay, crusted with salt in clusters
-//   ex_hair_gutter      46x8  floor  the lip of a stone gutter with clumps of scraped hair caught in it and a thread of water
-//   ex_boiler_soot      44x34 wall   soot fanned up a wall from a boiler door's head, the steam's condensation running pale through it
+//   ex_dye_run_madder   18x46 wall   a weep-hole under its lintel slab bleeding madder: a streaked wedge breaking into runs, an alum edge
+//   ex_dye_run_woad     24x56 wall   a stoneware pipe mouth in the wall weeping woad: a sheet that spreads and splits into runs
+//   ex_splash_band      64x18 wall   madder, woad and weld flung up off a paddle at vat height: head, tail, droplets, two runs (foot 24)
+//   ex_lime_bloom       40x24 wall   efflorescence along a damp mortar line: crystal groups, brightest at the top, faint streaks below
+//   ex_liquor_tide      42x24 floor  where a tub of tan liquor stood against a wall: dark humps wicked up the stone, a pale tide mark
+//   ex_scrape_marks     44x8  floor  a greasy smear on a flag, three long knife strokes curving across it, two scraps of flesh
+//   ex_salt_patch       38x8  floor  a wet patch where salted hides lay, salt left in lumps and a heap at one end
+//   ex_hair_gutter      46x8  floor  the lip of a stone gutter with matted clumps of scraped hair trailing strands, a thread of water
+//   ex_boiler_soot      44x44 wall   a boiler-house air brick (iron grille) with its soot fanned up the wall, leaning, condensation runs
 //   ex_watch_chalk      22x22 wall   the Lantern Watch's chalk mark: a crook with its lantern, a tally of five and a cross (curfew kept)
 // trims (_extras_b, outlined):
-//   ex_nosing_end       34x34 floor  the end of a stone flight: two treads (rise 16) with rounded, worn nosings, a cheek stone
-//   ex_door_frame_oak   60x84 floor  a doorway frame of black oak posts on stone pads under an oxblood-painted lintel; opening 42 x 72
-//   ex_kerb_endcap      22x16 floor  a pit kerb's end cap: a bullnosed dressed block with an iron cramp, lime crust and a tide stain
-//   ex_loft_gable_board 88x36 wall   a drying loft's gable: two bargeboards to a finial, louvred boards in the triangle
-//   ex_lead_gutter      84x30 wall   a lead gutter on iron brackets with a hopper head and a downpipe stub, a dark drip stain
+//   ex_nosing_end       36x35 floor  the end of a stone flight: two treads (rise 16), nosings over the risers, worn hollows, rubble cheek
+//   ex_door_frame_oak   62x84 floor  a doorway frame of black oak posts on chamfered pads under an oxblood-painted lintel; opening 42 x 72
+//   ex_kerb_endcap      22x16 floor  a pit kerb's end cap: a bullnosed dressed block with an iron cramp, wet at its foot, lime crust
+//   ex_loft_gable_board 89x37 wall   a drying loft's gable: two bargeboards to a finial and pendant, louvres (foot 104 over the floor)
+//   ex_lead_gutter      84x32 wall   a lead gutter in iron brackets with a hopper head and a downpipe stub with a shoe (foot 92)
 // columns (_extras_c, at floor, up to 126):
-//   ex_terrace_pier     30x120       a rubble pier under a dressed cap, two weep-holes bleeding madder and woad
-//   ex_loft_post        22x126       an oak post of a drying loft with a jowled head, brace mortises and a row of peg holes, pegs in two
-//   ex_buttress_col     36x120       a stepped buttress: three set-offs with sloped weatherings, dressed quoins, mixed rubble
-//   ex_rail_standard    22x104       a cast-iron handrail standard: socketed rail stub at 36, fluted shaft, a small lamp on top (flames)
+//   ex_terrace_pier     30x120       a rubble pier under a dressed cap, two weep-holes bleeding madder and woad, tide line, lime
+//   ex_loft_post        22x126       a drying-loft oak post: jowled head, iron dog to the plate, brace mortise, peg holes, two pegs
+//   ex_buttress_col     36x120       a stepped buttress: set-offs with sloped weatherings, long-and-short quoins, mixed rubble
+//   ex_rail_standard    22x104       a cast-iron handrail standard: rail stub collar at 36, a small Watch lamp on top (flame ~94)
 // lights (_extras_d):
-//   ex_crook_lantern    34x46 wall   the Lantern Watch's crook lantern on a wall plate, flame 80 over the floor (flames)
-//   ex_boiler_cresset   28x76 floor  a boiler-house cresset: an iron basket of tan-cakes on a pole in a tripod foot over a drip pan (flames 70)
+//   ex_crook_lantern    32x40 wall   the Lantern Watch's crook lantern on a wall plate, lowest edge 88, flame about 94 (flames)
+//   ex_boiler_cresset   26x76 floor  a boiler-house cresset: an iron cage of tan-cakes on a pole in a tripod over a drip pan (flame ~72)
 import { D, lift, Shape, H, T, hl, vl, rc, box, kerb, rubble, pole, rope, ring, ST, LS, LM, BN, WD, BK, EA, I, DP, FC, GB, LE, BT, MD, MP, WO, PO, WE, GD, WT, MS, HR, CR, OL } from './_extras_kit.mjs';
-
-// a trail of dye: from (x, y) down `len`, w wide, wandering; edge tone e, core tone c; a bead at its foot
-function trail(img, x, y, len, w, e, c, seed) { let ox = 0; for (let j = 0; j < len; j++) { if (j > 2 && H(j >> 1, seed, 7) > 0.84) ox += H(j, seed, 2) > 0.5 ? 1 : -1; const ww = j > len - 4 ? 1 : w;
-    for (let i = 0; i < ww; i++) img.px(x + ox + i, y + j, ww > 1 && i === 0 ? e : c); }
-  img.px(x + ox, y + len, c); img.px(x + ox + 1, y + len, e); img.px(x + ox, y + len + 1, e); }
 
 // a dye stain on a wall face below its source: a wedge that spreads as it runs (w0 at the top to w1), every column a streak that
 // stops at its own length, so the foot breaks into runs; the longest two end in a bead. tones: [edge, body, core]

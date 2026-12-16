@@ -147,7 +147,7 @@ function logCrib() {
     for (let k = 0; k < 4; k++) { const tx = off + k * 32, ty = y0 + 16, sd = c * 4 + k;
       for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) T(im, tx + i, ty + j, WD, j === 0 ? 2.2 : i === 11 ? 1.8 : i === 0 ? 0.6 : j === 11 ? 0.5 : 1.3 + (((i >> 2) + j * 3 + sd) % 5 === 0 ? -0.3 : 0));
       for (let j = 0; j < 12; j++) lift(im, tx - 1, ty + j, -1);
-      const hx = 5 + (sd % 3), hy = 5 + ((sd >> 1) % 3); for (const [dx, dy, n] of [[1, -1, 4], [-1, 1, 3], [1, 1, 3]]) for (let s = 1; s <= n; s++) T(im, tx + hx + dx * s, ty + hy + Math.round(dy * s * 0.7), WD, 0.2);
+      const hx = 4 + (sd % 4), hy = 4 + ((sd >> 1) % 4); T(im, tx + hx, ty + hy, WD, 0.4); for (let s = 1; s < 6; s++) T(im, tx + hx + (s > 2 ? 1 : 0) * (sd % 2 ? 1 : -1), ty + hy - s, WD, 0.3); for (let s = 1; s < 3; s++) T(im, tx + hx + s, ty + hy + 1, WD, 0.5);
       glyph(im, tx + 5, y0 + 5, 'ab|cd', { a: IR[3], b: IR[4], c: IR[1], d: IR[2] }); }                                // the drift-bolt's head in the stretcher over the tie
   }
   return roll(im, 0, -5);
