@@ -78,12 +78,12 @@ const dado = (img) => { const R = LIV, F = 33;
 // ---- the crown of a coach-house arch: voussoirs on radial joints (each stone 7 px at the soffit), their tops cut level with the wall's
 // 6 px courses so they bond in (the extrados in steps), the soffit edge in shade; the great keystone wider at its head, dropped 4 below the
 // soffit, scrolled at its sides, the duke's gilt key on its face
-const keystone = (img) => { const W = 84, cx = 42, R = LS, b = 4, rad = 70, soff = 20, cyA = soff + rad, depth = 13, step = 7 / rad;
+const keystone = (img) => { const W = 84, cx = 42, R = LS, b = 4, rad = 64, soff = 22, cyA = soff + rad, depth = 16, step = 9 / rad;
   for (let y = 0; y < 34; y++) for (let x = 0; x < W; x++) { const dx = x + 0.5 - cx, dy = cyA - (y + 0.5), r = Math.hypot(dx, dy), a = Math.atan2(dx, dy); if (r < rad || Math.abs(dx) < 6) continue;
-    const k = Math.round(a / step), ka = k * step, outer = cyA - (rad + depth) * Math.cos(ka + Math.sign(k) * step / 2), cut = Math.max(2, Math.round(outer / 6) * 6 + 2); if (y < cut || r > rad + depth + 9) continue;
+    const k = Math.round(a / step), ak = Math.abs(k), cut = ak <= 2 ? 4 : ak <= 3 ? 10 : 16; if (y < cut || r > rad + depth + 12) continue;
     const f = a / step - k; let t = b + (Math.abs(k) % 2 ? 0 : 1); if (Math.abs(f) > 0.4) t = b - 2; else if (y === cut) t = b + 2; else if (r < rad + 1.2) t = b - 1; else if (f > 0.25) t = b + 1;
     img.px(x, y, idx(R, t)); }
-  for (let y = 0; y < soff + 4; y++) { const hw = 7 - Math.floor(y / 8); for (let i = -hw; i < hw; i++) { let t = b + 1; if (y === 0) t = b + 3; else if (i === hw - 1) t = b + 2; else if (i === -hw) t = b - 1; if (y >= soff + 2) t = b - 1; img.px(cx + i, y, idx(R, t)); } }
+  for (let y = 0; y < soff + 4; y++) { const hw = 7 - Math.floor(y / 9); for (let i = -hw; i < hw; i++) { let t = b + 1; if (y === 0) t = b + 3; else if (i === hw - 1) t = b + 2; else if (i === -hw) t = b - 1; if (y >= soff + 2) t = b - 1; img.px(cx + i, y, idx(R, t)); } }
   for (const s of [-1, 1]) giltStroke(img, curlEnd([[cx + s * 5, 3], [cx + s * 6, 8], [cx + s * 5, 13], [cx + s * 4, 17]], 1.4, 0.9, 0.3), 1, R, b + 1);
   for (const [i, j] of [[0, 0], [1, 0], [-1, 1], [2, 1], [-1, 2], [2, 2], [0, 3], [1, 3]]) img.px(cx + i, 4 + j, GILT[j < 2 ? 3 : 1]);
   for (let j = 8; j < 18; j++) { img.px(cx, j, GILT[2]); img.px(cx + 1, j, GILT[1]); } for (const j of [14, 17]) { img.px(cx + 2, j, GILT[2]); img.px(cx + 3, j, GILT[1]); }
