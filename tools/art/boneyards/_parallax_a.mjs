@@ -33,11 +33,11 @@ const kerbWall = (B, y, yb, sd) => { flint(B, 0, y, W, yb, { seed: sd, ref: yb, 
 
 // 1: rows on rows of graves on three terraces, mist in each hollow
 export const graveTiers = strip(224, { top: 0.7, bot: 4.2, moon: [418, 34, 10], stars: 46, wisps: [[58, 130, 40, 2], [26, 90, 250, 5]] }, (c, H) => {
-  c.layer(0.6, (B) => { const yt = 116; turf(B, 0, W, yt, 132); graveRow(B, 0, W, yt, { seed: 7, s: 0.62 }); yewCol(B, 150, yt, 60, 18, { seed: 4 }); yew(B, 350, yt, { h: 62, w: 74, tw: 16, th: 16, seed: 3, limbs: [], n0: 16, n1: 14, n2: 10, n3: 10 }); kerbWall(B, yt + 2, 132, 3); });
+  c.layer(0.6, (B) => { const yt = 116; turf(B, 0, W, yt, 132); graveRow(B, 0, W, yt, { seed: 7, s: 0.62 }); yewCol(B, 150, yt, 60, 18, { seed: 4 }); yew(B, 350, yt, { h: 66, w: 62, tw: 14, th: 9, seed: 3, limbs: [], n0: 18, n1: 16, n2: 10, n3: 10 }); kerbWall(B, yt + 2, 132, 3); });
   c.mist(132, 16, { k: 0.6, seed: 2 });
   c.layer(0.34, (B) => { const yt = 162; turf(B, 0, W, yt, 184); graveRow(B, 0, W, yt, { seed: 11, s: 0.8 }); kerbWall(B, yt + 2, 184, 5); flight(B, 300, 184, yt + 1, { rise: 6, run: 8 }); B.rect(300, yt - 1, 46, 3, Lm[1]); });
   c.mist(184, 18, { k: 0.5, seed: 6 });
-  c.layer(0.08, (B) => { const yt = H - 8; turf(B, 0, W, yt, H); graveRow(B, 0, W, yt, { seed: 17, s: 1 }); K.tableTomb(B, 226, yt, 50, 34); K.ironCross(B, 460, yt, 40, { lean: -2 }); });
+  c.layer(0.08, (B) => { const yt = H - 8; turf(B, 0, W, yt, H); graveRow(B, 0, W, yt, { seed: 17, s: 1 }); K.tableTomb(B, 226, yt, 50, 34, { b: 0.7 }); B.map(196, yt - 36, 256, yt - 30, (cc) => K.lit(cc, -1)); K.ironCross(B, 460, yt, 40, { lean: -2 }); }); // the table tomb weathered dull, under the terraces in value
   c.mist(H - 6, 10, { k: 0.4, seed: 9 }); });
 
 // 2: two charnel houses end-on and the long bone-range between them (barred undercroft lights, a side door)

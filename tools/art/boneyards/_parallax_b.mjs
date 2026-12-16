@@ -14,14 +14,14 @@ function drum(B, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2), x1 =
 
 // 6: the city wall beyond the yards, over the yards' own coped boundary
 export const cityWall = strip(256, { top: 0.6, bot: 4.0, moon: [150, 36, 9], stars: 40, wisps: [[30, 120, 320, 3]] }, (c, H) => {
-  c.layer(0.55, (B) => { const yb = H - 30, wt = yb - 92; flint(B, 0, wt, W, yb, { seed: 7, ref: yb, period: W, ch: 4, wmin: 3, wmax: 4, dk: -0.4, mort: 0 }); for (let y = yb - 18; y > wt + 6; y -= 24) band(B, 0, W, y, 3, { b: 1.3 }); // the curtain: flint at its distant scale (3..4 px), laced with freestone courses
+  c.layer(0.55, (B) => { const yb = H - 30, wt = yb - 92; flint(B, 0, wt, W, yb, { seed: 7, ref: yb, period: W, ch: 4, wmin: 3, wmax: 4, dk: -0.8, mort: 0 }); for (let y = yb - 18; y > wt + 6; y -= 24) band(B, 0, W, y, 3, { b: 1.3 }); // the curtain: flint at its distant scale (3..4 px), laced with freestone courses
     for (let x = 0; x < W; x++) for (let j = 0; j < 5; j++) B.px(x, wt - 5 + j, at(Lm, j === 0 ? 2.2 : j === 4 ? 0.4 : 1.3)); for (let x = 0; x < W; x += 16) B.rect(x, wt - 13, 8, 8, (xx, yy) => at(Lm, yy === wt - 13 ? 2.2 : 1.3 + (xx === x + 7 ? 0.7 : 0)));
     for (let x = 30; x < W; x += 64) if ((x / 64 | 0) % 3 !== 1) { B.rect(x, wt + 30, 3, 12, Dp[0]); }
     drum(B, 70, yb, 54, 140, { cap: true, slits: [[0, 60], [0, 110]], lit: true }); drum(B, 262, yb, 60, 128, { slits: [[-12, 60], [12, 96]], lit: true }); drum(B, 330, yb, 60, 128, { slits: [[0, 74]] });
     const gx = 296; ashlar(B, gx - 26, yb - 92, gx + 26, yb, { ch: 8, bw: 18, b: 1.3, seed: 3 }); const gtf = K.voussoirs(B, gx, yb - 44, 18, { kind: 'pointed', k: 0.7, vw: 6, b: 1.4 }); darkIn(B, gx - 18, yb - 70, gx + 18, yb, gtf); // the gate between its towers
     drum(B, 452, yb, 50, 150, { cap: true, slits: [[0, 80], [6, 124]], lit: true }); }, { night: true });
   c.mist(H - 30, 22, { k: 0.55, seed: 4 });
-  c.layer(0.12, (B) => { const yb = H - 4; graveRow(B, 0, W, yb - 30, { seed: 23, s: 0.85, mounds: false }); kerbWall(B, yb - 30, H, 31, { dk: -0.6, mort: 0 }); for (const px of [96, 224, 352, 480]) { B.rect(px - 7, yb - 40, 14, 10, (x, y) => at(Lm, y === yb - 40 ? 2.3 : 1.3 + (x > px + 4 ? 0.6 : 0))); B.rect(px - 4, yb - 46, 8, 6, (x, y) => at(Lm, 1.5 + (x > px + 1 ? 0.7 : 0))); } }, { night: true }); });
+  c.layer(0.12, (B) => { const yb = H - 4; graveRow(B, 0, W, yb - 30, { seed: 23, s: 0.85, mounds: false }); B.map(0, yb - 80, W, yb - 30, (cc) => K.lit(cc, -1)); kerbWall(B, yb - 30, H, 31, { dk: -1, mort: 0 }); for (const px of [96, 224, 352, 480]) { B.rect(px - 7, yb - 40, 14, 10, (x, y) => at(Lm, y === yb - 40 ? 2.3 : 1.3 + (x > px + 4 ? 0.6 : 0))); B.rect(px - 4, yb - 46, 8, 6, (x, y) => at(Lm, 1.5 + (x > px + 1 ? 0.7 : 0))); } }, { night: true }); });
 
 // 7: the mortuary chapel among table tombs and graves, a yew behind its chancel
 export const mortuaryChapel = strip(256, { top: 0.6, bot: 4.1, stars: 40, wisps: [[44, 140, 20, 8]] }, (c, H) => { const yb = H - 8;
@@ -47,13 +47,14 @@ export const columbariumGallery = strip(240, { top: 0.6, bot: 4.0, stars: 30, wi
       const acx = bx + 32; ashlar(B, acx - 26, s1 - 28, acx - 20, s1 - 6, { ch: 6, bw: 6, b: 1.1 }); ashlar(B, acx + 20, s1 - 28, acx + 26, s1 - 6, { ch: 6, bw: 6, b: 1.5 }); const tf = K.voussoirs(B, acx, s1 - 28, 20, { vw: 6, b: 1.3, seed: k }); // the gallery arch on its imposts
       for (let y = s1 - 50; y < s1 - 6; y++) for (let x = acx - 20; x < acx + 20; x++) if (y >= tf(x)) B.px(x, y, at(Dp, y > s1 - 20 ? 1 : 0.3));
       for (let x = acx - 18; x < acx + 18; x += 5) { B.rect(x, s1 - 18, 3, 12, (xx, yy) => at(Lm, 1.4 + (xx === x + 2 ? 0.8 : 0) + (yy === s1 - 18 || yy === s1 - 7 ? 0.6 : 0) - (yy > s1 - 15 && yy < s1 - 10 && xx === x ? 0.8 : 0))); } B.rect(acx - 20, s1 - 20, 40, 2, Lm[2]); // the balustrade across the gallery
-      for (let r = 0; r < 2; r++) for (const nx of [acx - 14, acx + 2]) { const ny = s1 - 46 + r * 0; if (r === 0 && hash(k, nx, 2) > 0.4) { B.rect(nx, ny + 4, 12, 13, Dp[0]); urn(B, nx + 6, ny + 17, Math.floor(hash(k, nx, 3) * 4), 0.8); } } }
+      const sy = s1 - 27; for (let x = acx - 20; x < acx + 20; x++) { B.px(x, sy, at(Lm, 1.9)); B.px(x, sy + 1, at(Lm, 1.1)); B.px(x, sy + 2, at(Lm, 0.3)); B.px(x, sy + 3, Dp[0]); } // a stone shelf across the back of the arch, at its springing
+      for (const dx of [-12, 0, 12]) if (dx === 0 || hash(k, dx, 2) > 0.35) urn(B, acx + dx, sy, Math.floor(hash(k, dx, 3) * 4), 0.8); } // the urns stood on it
     band(B, 0, W, s1 - 4, 4, { b: 1.5 }); band(B, 0, W, top - 4, 4, { b: 1.6 }); for (let x = 0; x < W; x += 6) B.rect(x, top - 7, 3, 3, at(Lm, 1.6)); band(B, 0, W, top - 10, 3, { b: 1.7 }); slates(B, -6, W + 6, top - 30, top - 10, { seed: 8, moss: true }); }, { night: true });
   c.mist(H - 2, 10, { k: 0.4, seed: 3 }); });
 
 // 9: the grave-diggers' sheds and spoil tips, an open grave shored with planks
 export const diggerSheds = strip(224, { top: 0.7, bot: 4.2, stars: 34, wisps: [[40, 100, 120, 6]] }, (c, H) => { const yb = H - 20;
-  c.layer(0.55, (B) => { turf(B, 0, W, yb - 46, yb - 30); graveRow(B, 0, W, yb - 46, { seed: 51, s: 0.6 }); yew(B, 250, yb - 46, { h: 90, w: 100, tw: 20, th: 22, seed: 4, limbs: [] }); });
+  c.layer(0.55, (B) => { turf(B, 0, W, yb - 46, yb - 30); graveRow(B, 0, W, yb - 46, { seed: 51, s: 0.6 }); yew(B, 250, yb - 46, { h: 92, w: 88, tw: 18, th: 12, seed: 4, limbs: [] }); });
   c.mist(yb - 30, 16, { k: 0.5, seed: 9 });
   c.layer(0.2, (B) => { shed(B, 20, yb, { w: 110, h: 80, ow: 52, ox: 12, tipX: 196, tipW: 96, tipH: 44, seed: 111 }); shed(B, 330, yb, { w: 96, h: 74, ow: 44, ox: 40, tipX: 300, tipW: 70, tipH: 30, seed: 121 });
     turf(B, 0, W, yb, H, { flat: true });

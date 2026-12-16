@@ -82,7 +82,7 @@ export function clipped(T, M, x0, y0, x1, y1, o = {}) { const R = o.R ?? YEW, b 
     const gy = Math.floor(y / 3), gx = Math.floor((x + (gy & 1) * 2) / 4), lx = (x + (gy & 1) * 2) - gx * 4, ly = y - gy * 3, h = hash(gx, gy, sd);
     // inside: broad lumps of growth (a soft low-frequency swell), then single leaves caught by the moon on a jittered scatter, never in rows: a lit leaf with
     // its shadow under-left, in three shapes
-    if (ul > 1 && sh > 0) { const mm = o.mass ?? 32, nm = pn2(x, y, mm, mm * 0.5, sd + 5); t += nm < 0.24 ? -0.7 : nm > 0.8 ? 0.5 : 0;
+    if (ul > 1 && sh > 0) { const mm = o.mass ?? 16, nm = pn2(x, y, mm, mm * 0.5, sd + 5), nu = pn2(x + 1, y - 2, mm, mm * 0.5, sd + 5); t += nm < 0.2 ? (nu >= 0.2 ? -0.9 : -0.5) : 0;
       const gy = Math.floor(y / 4), gx = Math.floor((x + (gy % 3) * 2) / 5), hc = hash(gx, gy, sd);
       if (hc > (o.marks ?? 0.35)) { const jx = gx * 5 - (gy % 3) * 2 + 1 + Math.floor(hash(gx, gy, sd + 1) * 3), jy = gy * 4 + Math.floor(hash(gx, gy, sd + 2) * 2), dx = x - jx, dy = y - jy, sh3 = Math.floor(hash(gx, gy, sd + 3) * 3);
         if (dx === 0 && dy === 0) t += 0.9; else if (sh3 === 0 && dx === 1 && dy === 0) t += 0.5; else if (sh3 === 1 && dx === 1 && dy === -1) t += 0.6; else if ((dx === 0 || (sh3 === 2 && dx === -1)) && dy === 1) t -= 0.8; } }
@@ -470,3 +470,21 @@ export function clockTurret(T, ax, tb, sd = 41) { const tw = 34, tx = ax - tw / 
     const M = new Mask(T.w, T.h, T.wrap), hx = ax - 1, hy = vy - 13; M.ell(hx, hy, 7, 3); M.poly([[hx + 4, hy - 2], [hx + 8, hy - 7], [hx + 11, hy - 7], [hx + 12, hy - 5], [hx + 9, hy - 4], [hx + 7, hy]]); M.poly([[hx + 9, hy - 8], [hx + 10, hy - 10], [hx + 10, hy - 7]]);
     M.seg(hx + 5, hy + 2, hx + 11, hy + 1, 2); M.seg(hx + 4, hy + 2, hx + 9, hy + 5, 1.6); M.seg(hx - 5, hy + 2, hx - 11, hy + 5, 2); M.seg(hx - 4, hy + 2, hx - 9, hy + 6, 1.6); M.poly([[hx - 6, hy - 2], [hx - 13, hy - 1], [hx - 15, hy + 2], [hx - 11, hy + 1], [hx - 6, hy + 1]]);
     for (let y = vy - 26; y < vy - 6; y++) for (let x = ax - 18; x < ax + 16; x++) if (M.get(x, y)) T.px(x, y, !M.get(x, y - 1) || !M.get(x + 1, y) ? Gd[3] : M.get(x, y + 1) ? Gd[2] : Gd[1]); }
+
+// an ORANGERY BAY (one design for drb_orangery and par_orangery): a tall round-headed sash ww x wh over the sill line ys, the glass dark with an orange tree
+// in its Versailles box behind it (the fruit a dull firestone, never gold), glazing bars and a radial head, voussoirs with a keystone, a stone sill; o.glimmer
+// leaves a dim warm glow low in the glass (a stove lit inside)
+export function orangeryBay(T, cx, ys, ww, wh, sd = 81, o = {}) { const wy = ys - 4 - wh;
+    // the glass first: dark, the tree in its box behind it, then the bars and the sky in the upper panes
+    for (let y = wy; y < ys - 4; y++) for (let x = cx - ww / 2; x < cx + ww / 2; x++) { const yc = wy + ww / 2; if (y < yc && Math.hypot(x + 0.5 - cx, y + 0.5 - yc) > ww / 2) continue; T.px(x, y, at(Dp, y > ys - 30 ? 1.4 : 0.9)); }
+    const tb = ys - 6, tt = tub(T, cx, tb, 20, 18, { b: 2.4 }); for (let y = tt - 30; y < tt; y++) T.px(cx, y, Bk[2]); const Mt = new Mask(T.w, T.h, T.wrap); Mt.ell(cx, tt - 42, 13, 14); clipped(T, Mt, cx - 15, tt - 58, cx + 15, tt - 26, { R: BOX, b: 1.2, seed: cx });
+    for (let k = 0; k < 6; k++) { const ox = cx - 9 + Math.floor(hash(k, cx, sd) * 18), oy = tt - 52 + Math.floor(hash(k, cx + 1, sd) * 20); if (Mt.get(ox, oy) && Mt.get(ox + 1, oy + 1)) { T.px(ox, oy, Fs[4]); T.px(ox + 1, oy, Fs[3]); T.px(ox, oy + 1, Fs[3]); T.px(ox + 1, oy + 1, Fs[2]); } }
+    if (o.glimmer) for (let y = tb - 16; y < tb; y++) for (let x = cx - 12; x < cx + 12; x++) if (((x + y) & 1) === 0 && T.get(x, y) === at(Dp, 1.4)) T.px(x, y, Hl[2]);
+    T.map(cx - ww / 2, wy, cx + ww / 2, ys - 4, (c, x, y) => { const yc = wy + ww / 2; if (y < yc && Math.hypot(x + 0.5 - cx, y + 0.5 - yc) > ww / 2) return 0; return lit(c, -1); });
+    for (let y = wy; y < wy + 30; y++) for (let x = cx - ww / 2; x < cx + ww / 2; x++) { const yc = wy + ww / 2; if (y < yc && Math.hypot(x + 0.5 - cx, y + 0.5 - yc) > ww / 2) continue; if ((Math.floor((x - cx + 17) / 7) + Math.floor((y - wy) / 10)) % 3 === 0 && x > cx) T.px(x, y, Sk[2]); }
+    for (let k = 1; k < 5; k++) T.vline(cx - ww / 2 + Math.round(k * ww / 5), wy + (k === 1 || k === 4 ? 6 : 1), ys - 5, DR[1]); for (let y = wy + ww / 2; y < ys - 4; y += 11) T.hline(cx - ww / 2, cx + ww / 2 - 1, y, DR[1]);
+    for (let k = 0; k < 20; k++) { const a = Math.PI * k / 19; T.px(Math.round(cx + Math.cos(a) * (ww / 2 - 6)), Math.round(wy + ww / 2 - Math.sin(a) * (ww / 2 - 6)), DR[1]); }
+    // the arch's voussoirs and keystone in the rustication, the sill
+    for (let y = wy - 8; y < wy + ww / 2; y++) for (let x = cx - ww / 2 - 7; x < cx + ww / 2 + 7; x++) { const yc = wy + ww / 2, d = Math.hypot(x + 0.5 - cx, y + 0.5 - yc); if (d < ww / 2 || d > ww / 2 + 6) continue; const a = Math.atan2(yc - y, x + 0.5 - cx), s = (a / Math.PI) * 9; T.px(x, y, at(DR, 3 + (d > ww / 2 + 5 ? 0.8 : 0) + (x > cx ? 0.3 : -0.2) + (Math.abs(s - Math.round(s)) < 0.13 ? -1.6 : 0))); }
+    T.poly([[cx - 4, wy - 10], [cx + 4, wy - 10], [cx + 3, wy - 2], [cx - 3, wy - 2]], (x, y) => at(DR, 3 + (x > cx ? 0.9 : 0.2) + (y === wy - 10 ? 0.6 : 0)));
+    for (let x = cx - ww / 2 - 4; x < cx + ww / 2 + 4; x++) { T.px(x, ys - 4, at(DR, 4)); T.px(x, ys - 3, at(DR, 3)); T.px(x, ys - 2, at(DR, 1.6)); } }

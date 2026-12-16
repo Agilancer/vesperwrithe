@@ -27,13 +27,13 @@ function turfFront(im, seed, o = {}) {
     for (let i = 0; i < w; i++) { id[x + i] = k; pos[x + i] = i; wid[x + i] = w; } x += w + g; }
   for (let x = 0; x < S; x++) { const d = dip(x), t = id[x], i = pos[x], w = wid[x];
     let col;
-    if (t < 0) col = [3, 2, 1.6, 1];
+    if (t < 0) col = [2, 1.6, 2.2, 1];
     else { const east = i >= w - 2, lit = east || hash(t * 7 + i, 4, seed) < 0.3, low = (i === 0 || (i === w - 1 && w > 4)) && hash(t, 5, seed) < 0.6;
-      col = low ? [3, east ? 4 : 3.6, 2.4, 1.4] : [east ? 5 : 4, lit ? 3.6 : 3, lit ? 3 : 2.2, 1.4]; }
+      col = low ? [2, east ? 4 : 3, 2.4, 1.4] : [east ? 5 : 4, lit ? 4 : 3, lit ? 3 : 2, 1.4]; }
     col.forEach((v, j) => P(im, x, d + j, idx(GR, v)));
     P(im, x, d + 4, idx(DT, hash(x >> 1, 6, seed) < 0.45 ? 1.6 : 1));
-    P(im, x, d + 5, idx(DT, 0.3));
-    if (t >= 0 && i === (w >> 1) && hash(t, 7, seed) < 0.7) { const n = 2 + (hash(t, 8, seed) < 0.5 ? 1 : 0); for (let j = 0; j < n; j++) P(im, x + (j === 2 ? 1 : 0), d + 5 + j, idx(DT, 3 - j * 0.5)); }
+    P(im, x, d + 5, idx(DT, 0.8));
+    if (t >= 0 && i === (w >> 1) && hash(t, 7, seed) < 0.35) { const n = 2 + (hash(t, 8, seed) < 0.5 ? 1 : 0); for (let j = 0; j < n; j++) P(im, x + (j === 2 ? 1 : 0), d + 5 + j, idx(DT, 2.2 - j * 0.3)); }
   }
 }
 
@@ -80,31 +80,35 @@ export const ITEMS = [
     const lay = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ[(y + j) * S + (((x + i) % S) + S) % S] = 1; slabs.push([x, y, w, h]); };
     for (let t = 0; t < 5000; t++) { const w = 24 + Math.floor(hash(t, 1, 91) * 17), h = 12 + Math.floor(hash(t, 2, 91) * 5), x = Math.floor(hash(t, 3, 91) * S), y = Y0 + Math.floor(hash(t, 4, 91) * (Y1 - Y0 - h + 1)); if (fits(x, y, w, h)) lay(x, y, w, h); }
     for (let y = Y0; y < Y1; y++) for (let x = 0; x < S; x++) { if (!fits(x, y, 1, 1)) continue; let w = 30, h = 14;
-      while ((w > 6 || h > 4) && !fits(x, y, w, h)) { if (w > 6 && (w > h * 2 || h <= 4)) w--; else h--; }
-      if (w >= 6 && h >= 4 && fits(x, y, w, h)) lay(x, y, w, h); }
-    const F = field(92, S, 6, 4);
-    slabs.forEach(([x, y, w, h], n) => { const q = hash(n, 1, 93), R = q < 0.45 ? HL : q < 0.78 ? EA : DT, b = R === HL ? 3.6 : R === EA ? 4.6 : 2.6;
-      const sc = Math.max(0, 1 - (y - Y0) / 60), soot = Math.round(sc * 3);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1) && hash(n, i + j, 94) < 0.8) continue;     // the corners knocked off
-        let t = b + (j === 0 ? 1 : 0) + (i === w - 1 && j > 0 ? 0.6 : 0) - (i === 0 && j > 0 ? 0.5 : 0) - (j === h - 1 ? 1 : 0);
-        if (j > 0 && j < soot + 1) t -= 1.2;                                                             // soot driven down from the top
-        if (j > 0 && F(x + i, (y + j) * 1.6) > 0.5 - sc * 0.5) t -= 1.2;                                 // scorch blots, worse nearer the fire
-        P(im, x + i, y + j, idx(R, t)); }
-      for (let c = 0; c < (w > 20 ? 2 : w > 10 ? 1 : 0); c++) { let cx = x + 4 + Math.floor(hash(n, c, 95) * (w - 8)); const len = Math.min(h - 3, 5 + Math.floor(hash(n, c, 96) * 6));
-        for (let j = 1; j < 1 + len; j++) { P(im, cx, y + j, idx(R, b - 1.6)); if (hash(n, j * 3 + c, 97) < 0.4) cx += hash(n, j, 98) < 0.5 ? 1 : -1; } } });
-    // the joints: ash grit, a step darker in the shade of the slab above
-    for (let y = Y0; y < Y1; y++) for (let x = 0; x < S; x++) if (!at(x, y)) P(im, x, y, idx(AS, y > Y0 && at(x, y - 1) ? 0.4 : 1));
+      while ((w > 9 || h > 5) && !fits(x, y, w, h)) { if (w > 9 && (w > h * 2 || h <= 5)) w--; else h--; }
+      if (w >= 9 && h >= 5 && fits(x, y, w, h)) lay(x, y, w, h); }
+    const F = field(92, S, 5, 4);
+    slabs.forEach(([x, y, w, h], n) => { const q = hash(n, 1, 93), R = q < 0.5 ? HL : q < 0.9 ? EA : DT, b = R === HL ? 3.6 : R === EA ? 4.6 : 2.6;
+      const sc = Math.max(0, 1 - (y - Y0) / 60), soot = Math.round(sc * 3), r = (m) => Math.floor(hash(n, m, 99) * 3);
+      // its outline: each side leans a pixel or two, the corners knocked off, so no two slabs are the same box
+      const l0 = r(1), l1 = r(2), r0 = r(3), r1 = r(4), t0 = r(5) >> 1, t1 = r(6) >> 1, cut = [r(7) >> 1, r(8) >> 1, r(9) >> 1, r(10) >> 1].map((c, m) => c + (hash(n, m, 90) < 0.25 ? 1 : 0));
+      const L = (j) => Math.round(l0 + (l1 - l0) * j / (h - 1)), Rr = (j) => w - 1 - Math.round(r0 + (r1 - r0) * j / (h - 1)), T = (i) => Math.round(t0 + (t1 - t0) * i / (w - 1));
+      const inS = (i, j) => j >= T(i) && j < h && i >= L(j) && i <= Rr(j) && !(i - L(j) + j - T(i) < cut[0]) && !(Rr(j) - i + j - T(i) < cut[1]) && !(i - L(j) + h - 1 - j < cut[2]) && !(Rr(j) - i + h - 1 - j < cut[3]);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!inS(i, j)) continue;
+        const top = !inS(i, j - 1), bot = !inS(i, j + 1), east = !inS(i + 1, j), west = !inS(i - 1, j), dj = j - T(i);
+        let t = b + (top ? 1 : 0) + (east && !top ? 0.6 : 0) - (west && !top ? 0.5 : 0) - (bot ? 1 : 0);
+        if (!top && dj <= soot) t -= 1.2;                                                                  // soot driven down from the top
+        if (!top && !bot && F(x + i, y + j) > 0.52 - sc * 0.5) t -= 1.2;                                   // scorch blots, worse nearer the fire
+        P(im, x + i, y + j, idx(R, t)); occ[(y + j) * S + (((x + i) % S) + S) % S] = 2; }
+      for (let c = 0; c < (w > 20 ? 2 : w > 11 ? 1 : 0); c++) { let cx = x + 5 + Math.floor(hash(n, c, 95) * (w - 10)); const len = Math.min(h - 4, 5 + Math.floor(hash(n, c, 96) * 6));
+        for (let j = 2; j < 2 + len; j++) { if (inS(cx - x, j)) P(im, cx, y + j, idx(R, b - 1.6)); if (hash(n, j * 3 + c, 97) < 0.4) cx += hash(n, j, 98) < 0.5 ? 1 : -1; } } });
+    // the joints: packed ash and char, a fleck of paler ash here and there
+    for (let y = Y0; y < Y1; y++) for (let x = 0; x < S; x++) if (at(x, y) !== 2) P(im, x, y, hash(Math.floor((x + y * 7) / 3), y, 89) < 0.12 ? idx(AS, 1) : idx(AS, 0));
     // the ash: drifts of bone-pale ash 9..13 deep, laid in streaks 6 long; under it a char layer down to the slabs
     const D = field(36, S, 3, 3);
     for (let x = 0; x < S; x++) { const d = 11 + Math.round(D(x, 0) * 2);
       for (let j = 0; j < Y0; j++) { const q = hash(Math.floor((x + j * 5) / 6), j, 37);
         P(im, x, j, j === 0 ? idx(BN, 2) : j < d ? idx(AS, (j < 4 ? 3 : 2) - (q < 0.22 ? 1 : 0) + (j >= 4 && q > 0.9 ? 1 : 0)) : idx(BK, j === d ? 2 : j === Y0 - 1 ? 0 : 1)); } }
     // charcoal lumps sunk in the ash: blocky, cracked across like burnt oak, a cold sheen on the upper face
-    for (let k = 0; k < 11; k++) { const w = 4 + Math.floor(hash(k, 3, 39) * 6), h = 3 + Math.floor(hash(k, 4, 39) * 2), x = Math.floor(hash(k, 1, 39) * S), y = 2 + Math.floor(hash(k, 2, 39) * (8 - h));
+    for (let k = 0; k < 9; k++) { const w = 3 + Math.floor(hash(k, 3, 39) * 6), h = 2 + Math.floor(hash(k, 4, 39) * 3), x = Math.floor(hash(k, 1, 39) * S), y = 2 + Math.floor(hash(k, 2, 39) * (8 - h));
       const ck = 1 + Math.floor(hash(k, 5, 39) * (w - 2));
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && j === 0) continue;
-        P(im, x + i, y + j, j === 0 ? idx(ST, 3) : i === ck ? idx(BK, 0) : idx(BK, 1 + (i === w - 1 ? 1 : 0))); } }
+      for (let i = 0; i < w; i++) { const tp = (i === 0 || i === w - 1 || hash(k, i >> 1, 40) < 0.3) ? 1 : 0, bt = h - (hash(k, i >> 1, 41) < 0.3 ? 1 : 0);
+        for (let j = tp; j < Math.max(bt, tp + 1); j++) P(im, x + i, y + j, j === tp ? (i >= w - 3 ? idx(ST, 3) : idx(BK, 2)) : i === ck && w > 4 ? idx(BK, 0) : idx(BK, 1 + (i === w - 1 ? 1 : 0))); } }
     return rebase(im);
   } },
   // 15. a gravel walk: the lit gravel crown, a kerb course of squared flint along its edge, hoggin and clay beneath
@@ -132,11 +136,12 @@ export const ITEMS = [
     const S = 128, im = mkI(S, DT, 1.4);
     beds(im, 0, S, DT, 1.6, 51, { f: (x, y) => (y > 60 ? -0.5 : 0) });
     for (let k = 0; k < 9; k++) { const x = Math.floor(hash(k, 1, 52) * S), y = 34 + Math.floor(hash(k, 2, 52) * 84); nodule(im, x, y, 6 + Math.floor(hash(k, 3, 52) * 4), 4, { ...flintTone(hash(k, 4, 52)), seed: k + 30, cortex: 0.4, tag: false }); }
-    // the hardcore: chalk lumps rammed in lime, rows 13..25, its two faces dressed level by the rammer
-    for (let y = 13; y < 26; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LM, 0));
+    // the hardcore: chalk and clunch lumps rammed in earth, rows 13..25, its two faces dressed level by the rammer
+    for (let y = 13; y < 26; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DT, 1.2));
     rubble(im, { seed: 57, tries: 2500, joint: 1, w: (f, q) => 4 + Math.floor(q * (f ? 4 : 7)), h: (f, q) => 3 + Math.floor(q * 3),
-      draw: (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const yy = ((y + j) % S + S) % S; if (yy < 13 || yy > 25) continue;
-        P(im, x + i, yy, idx(BN, 0.6 + (j === 0 || yy === 13 ? 0.8 : 0) + (i === w - 1 ? 0.4 : 0) - (j === h - 1 || yy === 25 ? 0.6 : 0) - (i === 0 ? 0.3 : 0))); } } });
+      draw: (x, y, w, h, k) => { const R = hash(k, 1, 58) < 0.4 ? BN : LM, b = R === BN ? 0 : 1;
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const yy = ((y + j) % S + S) % S; if (yy < 13 || yy > 25 || ((i === 0 || i === w - 1) && (j === 0 || j === h - 1))) continue;
+          P(im, x + i, yy, idx(R, b + (j === 0 ? (i >= w / 2 ? 1 : 0.4) : 0) + (i === w - 1 && j > 0 ? 0.3 : 0) - (j === h - 1 ? 0.8 : 0))); } } });
     for (let x = 0; x < S; x++) P(im, x, 26, idx(DT, 0.4));
     // the lime bed under the slates
     for (let x = 0; x < S; x++) { P(im, x, 11, idx(LM, 1.2)); P(im, x, 12, idx(LM, 0.4)); }
@@ -144,7 +149,7 @@ export const ITEMS = [
     for (let x = 0, k = 0; x < S; k++) { let w = 38 + Math.floor(hash(k, 1, 55) * 27); if (S - x - w < 34) w = S - x;
       const th = 10 + Math.floor(hash(k, 3, 55) * 3), q = hash(k, 2, 55), b = 2.6 + (q < 0.35 ? -0.3 : q > 0.7 ? 0.3 : 0), wl = w - 1;
       for (let j = 0; j < th; j++) for (let i = 0; i < wl; i++) {
-        let t = b + (j === 0 ? 1.8 : j === 1 ? 0.8 : 0) + (i === wl - 1 && j > 0 ? 0.6 : 0) - (i === 0 && j > 0 ? 0.4 : 0) - (j === th - 1 ? 1 : 0);
+        let t = b + (j === 0 ? 2.4 : j === 1 ? 0.8 : 0) + (i === wl - 1 && j > 0 ? 0.6 : 0) - (i === 0 && j > 0 ? 0.4 : 0) - (j === th - 1 ? 1 : 0);
         if (j > 1 && j < th - 1 && hash(Math.floor((i + j * 7) / 9), j, 56 + k) < 0.22) t -= 0.7;                       // the laminae
         if (j === 0 && (i === 0 || i === wl - 1)) t = -9;                                                               // the arris worn round
         else if ((j === 0 && (i === 1 || i === wl - 2)) || (j === 1 && (i === 0 || i === wl - 1))) t -= 1;
@@ -180,11 +185,11 @@ export const ITEMS = [
     for (const i of [58, 61, 66, 69]) { P(im, i, 6, idx(IR, 4)); P(im, i, 7, idx(IR, 1)); }
     // the mud humps the runners bear on, and the water standing level between them at their foot (rows 10..12), the runners'
     // dark undersides doubled in it, broken where the surface catches the light
-    const humps = [[14, 22], [44, 16], [86, 24], [114, 14]];
-    const hump = (x) => { for (const [c, w] of humps) { const u = Math.abs(((x - c + S + S / 2) % S) - S / 2) / (w / 2); if (u < 1) return 10 + Math.round(4 * u * u); } return 99; };
+    const humps = [[14, 24], [50, 14], [88, 26]];
+    const hump = (x) => { for (const [c, w] of humps) { const u = Math.abs(((x - c + S + S / 2) % S) - S / 2) / (w / 2); if (u < 1) return 10 + Math.round(4 * u ** 4); } return 99; };
     for (let x = 0; x < S; x++) { const top = hump(x);
       for (let y = 10; y < 15; y++) {
-        if (y >= top) P(im, x, y, idx(DT, y === top ? 2.6 : y === top + 1 ? 1.8 : 1.2));
+        if (y >= top) P(im, x, y, idx(DT, y === top ? 2 : 1.2 - (y === 10 + 4 && top < 12 ? 0 : 0)));
         else P(im, x, y, y === 10 ? idx(W, 3) : y === 11 ? (hash(x >> 2, 1, 67) < 0.6 ? idx(WD, 1) : idx(W, 2)) : y === 12 ? idx(W, 2) : idx(W, 1)); }
       if (top > 14) P(im, x, 14, idx(DT, 0.4)); }
     return rebase(im);
@@ -205,26 +210,27 @@ export const ITEMS = [
     root(im, [[96, 34], [106, 50], [100, 66], [112, 86], [108, 104], [118, 124]], 2, RU, [1.1, 0.5, 0]);
     return rebase(im);
   } },
-  // 19. old graves in section: where a coffin has given way the ground has sunk, and the shaggy turf dips over each shaft in a shallow
-  // lens (5 deep at most) that has silted up with dark leaf mould to the walking line; under the dipped skin the shaft's old fill,
-  // settled darker and closer than the clay round it, straight-sided, flat at the foot
+  // 19. old graves in section: where a coffin has given way the ground has sunk. Over each shaft the shaggy turf sags two rows (silted
+  // level with dark leaf mould), and under the sagged skin the old topsoil lies in a shallow lens of darker fill, 8 deep at the most;
+  // below that the shaft's settled fill, darker and closer than the clay round it, straight-sided, flat at the foot
   { k: 'by_sunken_graves', title: 'Sunken old graves in section under shaggy turf', kind: 'floor', paint() {
     const S = 128, im = mkI(S, DT, 2.4);
     beds(im, 0, S, DT, 2.4, 81, { f: (x, y) => (y > 64 ? -0.5 : 0) });
     for (let k = 0; k < 12; k++) { const x = Math.floor(hash(k, 1, 83) * S), y = 30 + Math.floor(hash(k, 2, 83) * 90); pebble(im, x, y, 3 + Math.floor(hash(k, 3, 83) * 3), 2, BN, 0.8); }
     const graves = [[26, 19, 44], [90, 21, 50]];
-    const dip = (x) => { for (const [cx, hw] of graves) { const u = (x + 0.5 - cx) / hw; if (Math.abs(u) < 1) return Math.round(5 * (1 - u * u)); } return 0; };
-    const Fs = field(84, S, 5, 4);
+    const u = (x) => { for (const [cx, hw] of graves) { const v = (x + 0.5 - cx) / hw; if (Math.abs(v) < 1) return 1 - v * v; } return 0; };
+    const dip = (x) => Math.round(2 * u(x)), lens = (x) => Math.round(8 * Math.sqrt(u(x)));
+    const Fs = field(84, S, 6, 4);
     for (const [cx, hw, dep] of graves) {
       const yb = (x) => Math.floor(6 + dep * Math.pow(Math.max(0, 1 - Math.abs((x + 0.5 - cx) / hw) ** 6), 0.5));
-      for (let x = cx - hw; x < cx + hw; x++) { const b = yb(x);
-        for (let y = 6 + dip(x); y < b; y++) { const f = Fs(x, y * 1.5); P(im, x, y, f > 0.34 ? idx(EA, 3.6) : f < -0.3 ? idx(DT, 0.8) : idx(DT, 1.4 + (hash(x >> 2, y >> 2, 85) < 0.2 ? 0.6 : 0))); }
+      for (let x = cx - hw; x < cx + hw; x++) { const b = yb(x), y0 = 6 + dip(x), l = y0 + lens(x);
+        for (let y = y0; y < b; y++) { const f = Fs(x, y * 2.4);
+          if (y < l) P(im, x, y, idx(DT, 0.9 + (hash(Math.floor((x + y * 3) / 5), y, 88) < 0.25 ? 0.7 : 0)));            // the sunk topsoil
+          else P(im, x, y, f > 0.36 ? idx(EA, 3) : idx(DT, f < -0.3 ? 1 : 1.6)); }
         P(im, x, b, idx(DT, 0.4)); }
-      for (let y = 6; y < 6 + dep; y++) { let xl = cx - hw, xr = cx + hw - 1; while (xl < cx && yb(xl) <= y) xl++; while (xr > cx && yb(xr) <= y) xr--; P(im, xl - 1, y, idx(DT, 3.4)); P(im, xr + 1, y, idx(DT, 1.2)); } }
-    // the lens: dark leaf mould silted into the hollow, lit along the walking line, a few dead leaves lying flat in it
-    for (let x = 0; x < S; x++) { const d = dip(x); for (let j = 0; j < d; j++) P(im, x, j, idx(DT, j === 0 ? 2.6 : 1 + (hash(Math.floor((x + j * 3) / 4), j, 86) < 0.3 ? 0.6 : 0))); }
-    for (let k = 0; k < 6; k++) { const [cx, hw] = graves[k % 2], x = cx - hw + 6 + Math.floor(hash(k, 1, 87) * (2 * hw - 14)); if (dip(x) < 3 || dip(x + 3) < 3) continue; const y = 1 + Math.floor(hash(k, 2, 87) * (Math.min(dip(x), dip(x + 3)) - 2));
-      for (let i = 0; i < 4; i++) P(im, x + i, y, idx(EA, i === 3 ? 5 : 4)); }
+      for (let y = 6; y < 6 + dep; y++) { let xl = cx - hw, xr = cx + hw - 1; while (xl < cx && yb(xl) <= y) xl++; while (xr > cx && yb(xr) <= y) xr--; P(im, xl - 1, y, idx(DT, 3)); P(im, xr + 1, y, idx(DT, 1.2)); } }
+    // the sag silted level with leaf mould, lit along the walking line
+    for (let x = 0; x < S; x++) for (let j = 0; j < dip(x); j++) P(im, x, j, idx(DT, j === 0 ? 2.6 : 1.4));
     turfFront(im, 7, { shaggy: true, dip });
     return rebase(im);
   } },
