@@ -1,4 +1,4 @@
-# Builders' guide: an area's art library (145 pieces)
+# Builders' guide: an area's art library (tiered: 140 / 170 / 190 pieces)
 
 You are one of several builders. Each builder owns some groups of one area's library and nothing else. You write painters in
 code; the art is baked from code, never hand-edited (`CLAUDE.md`). Read first: `CLAUDE.md`, `docs/ART_BIBLE.md`,
@@ -21,6 +21,29 @@ The contract header is in `tools/art/<area>/index.mjs`. A group module exports `
 `export const chain = <ramp>` for its chains). Every `k` is unique within the group and is the file name. A "texture" group
 (parallax, surfaces) must wrap: paint on a torus, or build with helpers that wrap (`armoury/_parallax_kit.mjs` `Tx`,
 `armoury/_surfaces_kit.mjs`); `check.mjs` measures the seam.
+
+## TIERED COUNTS (the current rule for every library built from December 2026 on; it supersedes the 282-piece NEW COUNTS below)
+An audit of the ten wired areas (`src/areas/*.js`, 16 rooms each on average) found that the 282-piece spec built about twice what the
+rooms use: on average **143.7 of 282** pieces are placed (49.1% unused). Stair surfaces were 91.5% unused (0.5 of 5.9: `src/areakit.js`
+draws open stairs itself with `ownTreads` / `stairTones`), ledges 70% unused (12.1 of 40), bgobj 71% (8.7 of 30) and extras 64% (17.1 of 48);
+while floor scenery (80.3% used), ceilings (93.2%), floors (86.4%), large showpieces (57.5%, 11 of 12 in the Lab) and parallax (55.8%) carry
+every room's identity. So a new library is sized by the area's tier, and the compute saved goes into craft:
+
+| group | Tier S: small district (140) | Tier M: standard area (170) | Tier L: climax wing (190) | mix and notes |
+|---|---:|---:|---:|---|
+| `surfaces` | 22 | 25 | 26 | floors 7 to 8, ceilings 5 to 6, walls 10 to 12, stairs 0 to 1 (no stair sets: the engine draws treads). 128 x 128 torus only where an inlay, medallion or vein path needs it |
+| `plats` | 14 | 18 | 20 | about 70% bracketed / corbelled / propped ledges and 30% chain-hung (`chain: true`); a crisp walking line, `h <= 48`, no alpha hole at y = 0 |
+| `scenery` | 48 | 60 | 65 | about 55% `floor`, 22% `wall`, 12% `ceil` (hung), 11% `front` (at most 40 px tall). Dense with story |
+| `bgobj` | 10 | 13 | 15 | monumental, 100 to 420 wide, up to 360 tall, foot at bottom centre: every one a showstopper |
+| `large` | 7 | 9 | 12 | the set pieces players stop and screenshot, 64 to 224 px: spend the most craft here |
+| `parallax` | 18 | 22 | 26 | about 65% opaque architectural / horizon strips (used as `r.par` and as `r.bands` back walls) and 35% alpha sky / depth silhouettes; all 512 wide, seamless left-right |
+| `extras` | 21 | 23 | 26 | about 45% decals and weathering, 25% trims (frames, lintels, newels, skirting, end caps), 20% columns and piers (up to 130 px), 10% signature light fixtures (2 or 3: `K.candles()` handles the gameplay candles) |
+| **total** | **140** | **170** | **190** | every piece usable, no filler |
+
+Tier S: the small Phobos districts (`wharf`, `tanners`, `approach`). Tier M: the standard districts and castle wings (`boneyards`, `magesrise`,
+`dukesrow`, `ossuary`, `conservatory`, `menagerie`, `mirrors`, `foundry`, `observatory`, `ramparts`). Tier L: the climax wings (`clock`, `spire`).
+The earlier partial libraries (Armoury, Keep, Oubliette) keep what they have and are topped up with 22 extras each (the Keep to 10 large,
+the Oubliette to 9). Set `GROUPS` in `tools/art/<area>/index.mjs` to the tier's numbers exactly; `check.mjs` reads them.
 
 ## What you own, what you must not touch
 * You create and edit ONLY the files of your groups in `tools/art/<area>/` (`parallax.mjs`, `_parallax_a.mjs`, ..., your own kit
@@ -132,7 +155,7 @@ construction, not just the colour: a different course size, bond, joint, materia
 be things no other area has; shared archetypes (a barrel, a torch bracket) must at least differ in design and character; (5) do not copy or recolour the
 ChatGPT pieces; the ChatGPT area set is only a reference for what NOT to repeat.
 
-## NEW COUNTS for areas built from the Cloister and Undercroft on (the owner asked for more; erring on too many)
+## OLD NEW COUNTS (the Cloister to the Woods; superseded by TIERED COUNTS above, kept for the record)
 parallax **36** (24 opaque, 12 silhouettes) | surfaces **36** (16 walls, 8 floors, 6 ceilings, 6 stairs) | plats **40** (10 chain-hung) | bgobj **30** | scenery **80**
 (40 floor, 20 wall, 10 hung from the vault, 10 low front-layer of at most 40 px) | large **12** showpieces | **extras 48** in `extras.mjs` (same item format as scenery):
 24 decals (cracks, stains, moss, cobweb corners, leaks, scorch, drips; each its own picture, 8 to 48 px), 12 edge and trim pieces (ledge end caps, wall-to-floor corners,

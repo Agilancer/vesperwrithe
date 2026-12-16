@@ -1,0 +1,123 @@
+# The December 2026 production run: what every builder of an area library needs
+
+This run builds the last fifteen area libraries (six Phobos districts, nine castle wings) and tops up three early ones (Armoury,
+Keep, Oubliette). One lead writes each area's identity brief (`docs/briefs/art-<area>.md`), lays the skeleton, bakes, commits and
+updates the signatures; builders paint the pieces, each owning disjoint groups of one area. This file is the builders' common
+brief; the area brief says what the place IS. Read, in this order:
+
+1. `CLAUDE.md`, `docs/ART_BIBLE.md` (law), `docs/briefs/area-art-builders.md` (the contract, the Straker scale table, MAKES SENSE,
+   ORIGINALITY and the **TIERED COUNTS** section), `docs/briefs/area-art-critics.md` (the rubric you are building to pass).
+2. `docs/briefs/art-signatures.md`: every other area's surface families and motifs. Do not repeat any of them.
+3. Your area's brief `docs/briefs/art-<area>.md`.
+4. The benchmark libraries, in code and in pictures: `tools/art/cinder/` (district), `tools/art/cloister/` and `tools/art/armoury/`
+   (castle), `tools/art/lab/`. Render their sheets before you start and keep them open as the bar:
+   `node tools/art/arealib/sheet.mjs cinder large <scratch>` (also `scenery`, `extras`, `bgobj`, `parallax`, `surfaces`, `plats`).
+
+## Hard rules the checker enforces
+* **Palette: only `ENV`, `ZOMBIE` and `HERO` from `tools/art/palette.mjs`.** `check.mjs` reads only those three tables; the other
+  tables in that file (`PHOBOS`, `FOES_*`, `BOSSES_*`, `ARMS`, `FOLK`, ...) count as OFF-RAMP and more than 2% of them fails a piece.
+  `ENV` has many ramps worth knowing: stone, hall, deep, earth, grass, leaf, bark, wood, iron, carpet, gold, sky, cloud, moon, glass,
+  glassR, glassG, flame, mist, water, blood, bronze, verdigris, pool, carpetPool, wax, marble, ice, glassV, lampstone, firestone,
+  fireplaster, limeH, creamH. `ZOMBIE`: flesh, rag, fleshB, shroud, hair, fleshC, gambeson, rust, helm, tabard, hose, boot, ragB,
+  rot, gut, bone, dirt. `HERO`: skin, hair, buzz, stubble, coat, lining, scarf, shirt, trouser, leather, glove, steel, gold, iron,
+  rust, verdigris, smear (keep the hero's own scarf violet and coat petrol OFF the scenery).
+* Sizes (`check.mjs` RANGE): parallax 512 wide x 160..256; surfaces 64..256 square, seamless both ways; bgobj 100..420 x 100..360;
+  scenery 8..72 wide x 8..110; extras 8..96 x 8..130; large 60..230 square-ish bounds; plats `h <= 48`, `run(3)` exactly 48 x h, no
+  transparent pixel anywhere on row 0.
+* Keys unique within a group; a key is the file name (lowercase, digits, underscore).
+
+## How the files fit (do not edit the group modules or `index.mjs`)
+The lead has written `tools/art/<area>/index.mjs` (GROUPS = the tier's counts) and one module per group that **collects every part
+file `_<group>_<name>.mjs` in the folder automatically** (sorted by file name; any name containing `kit` is skipped). So:
+* write your pieces in part files of about 8 to 12, e.g. `_scenery_a.mjs`, `_scenery_b.mjs` (the letter ranges you own are in your
+  task), each `export const ITEMS = [ ... ]` (plats too: an array of ledge kinds `{ k, title, h, chain?, run(n) }`);
+* write helpers in your own kit, `_<group>_kit.mjs` (or `_<group>_kit2.mjs`); you may import other kits of THIS area read-only once
+  they exist, but never rely on another builder's file being finished;
+* write each part to disk as soon as it passes; a crash then loses little.
+* Never touch: other areas' folders, `tools/art/arealib/`, `palette.mjs`, `px.mjs`, `deco/*`, `env.mjs`, `tiles.mjs`, `src/`, `assets/`,
+  docs. No `git`. Do not run `bake.mjs`. Scratch pictures go under `/tmp/claude-0/s/403359671781/scratchpad/<area>-<your role>/`.
+
+## The piece contracts in one place
+* parallax `{ k, title, paint() -> Img(512, 160..256) }`: seamless left-right (paint on a torus: x wraps modulo 512). About 65%
+  OPAQUE architectural strips (bottom row and the top-left corner opaque: the engine uses them as back-wall bands as well as far
+  layers) and 35% SILHOUETTES (alpha sky above an opaque foot, for open air). Depth by value: far things darker and cooler; a far
+  doorway is never under 56 px.
+* surfaces `{ k, title, kind: 'wall'|'floor'|'ceiling'|'stair', paint() -> Img }` 64 (or 128 where the design needs it) square,
+  seamless both ways. Walls are the back wall behind him (darker than what he touches); floors are the walked masonry seen side-on
+  (a ground band: its top rows are the lit walking surface); ceilings are soffits.
+* plats `{ k, title, h, chain?, run(n) -> Img(16 n, h) }`: format in the header of `tools/art/plats.mjs` (cut into l/m/a/c/r/s frames:
+  the ends at x < 16 and x >= W - 16 may differ; everything between must repeat on a 16 px period with the seam on the tile line).
+  Row 0 is the walking line: fully opaque, quiet, lit, readable against any wall. Something real holds every ledge up (corbels,
+  brackets, posts, a beam into the wall) or it hangs on chains (`chain: true`; the engine draws the chains to the vault from x+2 and
+  x+W-6). Nothing points down under a ledge (reads as spikes).
+* bgobj `{ k, title, paint() -> Img }` alpha, foot at the bottom centre, 100..420 wide, up to 360 tall: monumental back-layer
+  landmarks (a hall front, a tower, a great machine) drawn a step darker than touchable things.
+* scenery / extras / large `{ k, title, at: 'floor'|'wall'|'ceil', layer?: 'back'|'front', paint() -> Img | { img, flames: [[x, y]] } }`.
+  The baker crops empty rows and columns, so **never pad** a piece to set its height: a floor piece's foot is its lowest opaque row,
+  a wall piece is mounted by the engine (48 px up by default), a ceil piece hangs from its top row. `flames` marks a flame's hot core
+  for the engine's light patch (fire is never baked in as a glow on the surroundings). Front-layer pieces (drawn over him) at most
+  40 px tall.
+
+## Scale, sense and the traps (the critics flag these first)
+Straker: 64 px tall, ~26 wide, eye 56, shoulder 50, belt 34 to 40, raised hand 80. Tile 16. Doorway 72 x 42 inside the jambs. 1 m is
+about 37 px. Use the table in `area-art-builders.md`. Wall-mounted lights put the flame 70 to 90 px over the floor. Hung things over
+his path have their lowest edge at 88 or more. Every hung thing hangs from something real; every ledge is held up.
+Never: a candle look-alike (a pale cylinder with a flame is a candle: the game's candles are breakable pickups); a gold or bright
+red/blue dot on a walking line (pickup/hazard); blades or stakes pointing down under a ledge (spikes); a bright humanoid or skeleton
+(enemy); a door leaf painted on a wall (doors come from `tools/art/door.mjs`: give FRAMES, jambs, lintels, arch heads, never a
+leaf); a top-down ellipse for something round in this side-on world; a rotated or scaled bitmap; single-pixel noise; dither as
+cloth or mail ("dither tarps"); fire with no fuel; water not level; grain across the plank; mirrored-twin stamping.
+
+## Craft (what separates the benchmark from filler)
+Each piece is a real object built the way the real one is built, at its real size, lit from the UPPER RIGHT (tops +2, right faces
++1, left faces and feet -1), shaded in hard bands, with a selective tinted-dark outline (`outline()` in `tools/art/deco/_brush.mjs`;
+the area brief names its outline ink). Texture is clusters: chips, stains and wear in 2 to 4 px groups placed with intent (where water
+runs, where hands touch, where feet scuff). Vary silhouette, size and material inside every group. A sheet of yours set beside the
+Cinder Quarter's or the Cloister's must not look lesser: if it does, redo it before you move on.
+
+## Work loop
+1. Put your ROSTER (key, title, size, one line of what and why) in a comment at the top of your first part file.
+2. Part by part: `node tools/art/arealib/check.mjs <area> <group>` must report 0 problems for your items (the "want N" count is met
+   only when every builder is done: ignore that line until then); heed every SCALE flag. Then render with Straker beside each piece,
+   `node tools/art/arealib/sheet.mjs <area> <group> <scratch> [first [count]]` (`ZOOM=2`, `ZOOM=3` for small things), and LOOK at the
+   PNGs with the Read tool. Fix what is wrong.
+3. When your groups are done: `node tools/art/arealib/mock.mjs <area> <scratch> 1,2,3,4 2` and look at your pieces in rooms.
+4. Self-critique as both critics (scale with numbers, sense, seams, repetition, silhouette variety, light, originality), fix, then report.
+
+## Final report (under 350 words)
+Files you wrote; key list per group; weakest keys, honestly; deliberate scale exceptions; the last `check.mjs` line per group.
+
+## Phobos districts (wharf, tanners, approach, boneyards, magesrise, dukesrow): the city rules
+Learned on the Barbican, Chainmarket, Cinder Quarter, Rookeries and Barracks (their briefs hold the long form: `docs/briefs/art-cinder.md`, RULES):
+* Everything is a FLAT SIDE-ON FACADE seen square, like a stage flat: no 3/4 views, no visible side walls, no roof planes (a roof is
+  an eave band, a flat gable end or a sawtooth of flat triangles), no top-down yards, no sloped lanes drawn in perspective.
+* A doorway is a frame round a dark (or dimly lit) opening 72 tall x 42 wide inside the jambs, head at 80 to 84; never a painted leaf.
+  Stoop steps stand OUTSIDE the jambs; nothing (sill, trough, plinth, barrel) across an opening. Windows 22..28 wide x 30..38 tall,
+  sill 38..46 over the storey floor; a ground storey 88 to 96, an upper storey 80 to 88.
+* Nothing at head height over his path: clear air 0..80 over the walking line; every sign, lamp, hoist, awning has its lowest edge
+  at 88 or more and hangs from something real.
+* Light: the MOON, upper right, cold; warmth only in small lit panes, lanterns and fires (kept dim, flagged with `flames` where a flame
+  burns). Livery colours appear on cloth (banners, awnings, sashes), never as bright dots on a walking line.
+* Ordinary things (houses, doors, carts, stalls) are scaled to Straker; only landmarks (a sluice wheel, a tower, a cliff) may be huge.
+* The city's people are foes: draw no people. The dead only claw up out of earth.
+
+## Castle Velscour wings (ossuary, conservatory, menagerie, mirrors, foundry, observatory, ramparts, clock, spire)
+* Interiors of one castle: the back wall reads in **8 px courses** wherever it is masonry (he is eight courses tall); halls are 288
+  to 336 px high, so the tall pieces (bgobj, columns, parallax) have room. Light from the UPPER RIGHT (a window, the moon, a lamp).
+* **The castle's device is a bell** (ART_BIBLE rule 9): carry it tastefully somewhere in every wing (a bell boss, a clapper, a
+  bell-shaped finial, a bell in a frame, a bell on a banner), never on everything.
+* Each wing already has a few generated props in `tools/art/deco/<area>.mjs` (listed in the area brief): do not redraw them; build
+  the library's own, better and different.
+
+## The five builder roles of a new area (each owns disjoint files in `tools/art/<area>/`)
+Counts by tier S / M / L. Every role first renders and studies the benchmark sheets of its groups (`cinder`, `cloister`, plus the
+library named in the area brief as the one NOT to look like) and reads the matching benchmark kits and parts for technique.
+| role | delivers | owns | key prefixes |
+|---|---|---|---|
+| SURF | surfaces 22 / 25 / 26 (walls, floors, ceilings as the area brief splits them; at most 1 stair) and plats 14 / 18 / 20 (~70% held up, ~30% `chain: true`) | `_surfaces_kit.mjs`, `_surfaces_a..e.mjs`, `_plats_kit.mjs`, `_plats_a..c.mjs` | `<area code>_`, `<area code>p_` |
+| PAR | parallax 18 / 22 / 26 (~65% opaque, ~35% silhouettes) and bgobj 10 / 13 / 15 | `_parallax_kit.mjs`, `_parallax_a..e.mjs`, `_bgobj_kit.mjs`, `_bgobj_a..c.mjs` | `par_`, `<area code>b_` |
+| FLOOR | floor scenery 26 / 33 / 36 (`at: 'floor'`, back layer) | `_scenery_kit.mjs`, `_scenery_a..d.mjs` | `sf_` |
+| WALL | wall, ceiling and front scenery 22 / 27 / 29 (about half wall, a quarter ceil, a quarter front at most 40 tall) | `_scenery_kit2.mjs`, `_scenery_w..z.mjs` | `sw_`, `sc_`, `sx_` |
+| LARGE | large 7 / 9 / 12 and extras 21 / 23 / 26 (~45% decals, ~25% trims, ~20% columns, 2..3 lights) | `_large_kit.mjs`, `_large_a..c.mjs`, `_extras_kit.mjs`, `_extras_a..d.mjs` | `lg_`, `ex_` |
+Scratch: `/tmp/claude-0/s/403359671781/scratchpad/<area>-<role>/`. Sheets: surfaces/plats/parallax at the default zoom; bgobj with
+`ZOOM=2 TAG=_2x`; scenery and extras with `ZOOM=3`; large at the default (2). Finish with `mock.mjs <area> <scratch> 1,2,3,4 2`.
