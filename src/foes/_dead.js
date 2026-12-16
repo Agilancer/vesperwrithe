@@ -87,7 +87,7 @@ export function pace(e, F, lo, hi, o = {}) {
   let want = ad > hi ? 1 : ad < lo ? -1 : 0;
   if (!want) {   // in the band: a measure in, a measure out, now and then a breath
     if (!(e.pcT > 0)) { e.pcT = F.irnd(o.tLo || 26, o.tHi || 46); e.pcD = Math.random() < (o.rest ?? 0.15) ? 0 : e.pcD > 0 ? -1 : 1; }
-    e.pcT--; want = ad > hi - 8 && e.pcD > 0 ? 0 : ad < lo + 8 && e.pcD < 0 ? 0 : e.pcD;
+    e.pcT--; want = (ad > hi - 10 && e.pcD < 0) || (ad < lo + 10 && e.pcD > 0) ? 0 : e.pcD;   // a measure that would leave the band is not taken
   }
   if (want < 0 && e.pin > 0) { e.state = 'idle'; play(e, F, 'idle'); return 'pinned'; }
   if (want > 0 && e.pinF > 0) { e.state = 'idle'; play(e, F, 'idle'); return 'blocked'; }

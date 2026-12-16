@@ -46,6 +46,12 @@ function rally(e, F) {
   }
   e.rally = F.G.tick + 300;
 }
+// on its cooldown, near him: it prowls to and fro at a length off, facing him, never stood still in his reach
+function stalk(e, F, hold) {
+  const p = F.p, sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.05) * 14, d = p.x + (Math.sign(e.x - p.x) || 1) * (hold + sway) - e.x;
+  if (Math.abs(d) > 3) { e.face = Math.sign(d); const m = F.walk(e, speedOf(e, F)); F.face(e); if (m) { if (e.state !== 'move') go(e, F, 'move'); return; } }
+  F.face(e); if (e.state !== 'idle') go(e, F, 'idle');
+}
 const tok = (e, F) => F.claimToken(e, 1, 140);
 const busy = (e, F) => { e.cd = Math.max(e.cd, F.irnd(14, 26)); return false; };   // no turn to strike: footsies instead
 // ---- the lycan's predatory kit
@@ -150,7 +156,7 @@ function tremor(e, F, s) {
 
 export default family('lycans', 'The Lycans', {
   lycan: {
-    name: 'Gallowswood Lycan', areas: ['woods'], hp: 34, atk: 10, def: 1, xp: 16, gold: [2, 6], w: 11, h: 60, spawn: 'edge', touch: 0.5, weak: ['holy', 'fire', 'slash'], resist: ['dark'], reel: 4,
+    name: 'Gallowswood Lycan', areas: ['woods'], hp: 34, atk: 10, def: 1, xp: 16, gold: [2, 6], w: 11, h: 60, spawn: 'edge', touch: 0.5, weak: ['holy', 'fire', 'slash'], resist: ['dark'], reel: 4, style: 'agile',
     think(e, F) {
       if (perched(e, F) || swipe(e, F) || spring(e, F, 4.4, 3.2) || kit(e, F)) return;
       if (e.state === 'howl') { howling(e, F, 10); return; }
@@ -170,7 +176,8 @@ export default family('lycans', 'The Lycans', {
       }
       // waiting on its next turn: footsies at the edge of his reach, never stood still in it
       if (e.cd > 0 && e.ground && dx < 120 && level(e, F, 40) && F.weave(e, 46, 96)) return;
-      hunt(e, F, e.cd > 0 ? 60 : 26, fast);
+      if (e.cd > 0 && dx < 120 && level(e, F, 40)) return stalk(e, F, 64);
+      hunt(e, F, 26, fast);
     },
   },
   moonhowler: {
@@ -193,7 +200,8 @@ export default family('lycans', 'The Lycans', {
         return go(e, F, 'crouch');
       }
       if (e.cd > 0 && e.ground && dx < 130 && level(e, F, 50) && F.weave(e, 56, 110)) return;
-      hunt(e, F, e.cd > 0 ? 70 : 34, 2.8);
+      if (e.cd > 0 && dx < 140 && level(e, F, 50)) return stalk(e, F, 80);
+      hunt(e, F, 34, 2.8);
     },
   },
   lycanwhelp: {

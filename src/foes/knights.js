@@ -122,7 +122,7 @@ B.axeknight = {
     if (!aware(e, F)) return; const dx = F.dx(e), adx = Math.abs(dx), dy = F.dy(e);
     if (e.axe && e.axe.dead) e.axe = null;
     // in at arm's length: the axe in his hand comes back across at him, haft and pommel first
-    if (adx < 36 && level(e, F, 40) && e.t >= (e.swT || 0) && F.claimToken(e, 1, 90)) { F.face(e); force(e, 'throwLo', 'pommel'); seek(e, F, 0); e.at = 3; e.swT = e.t + 80; return; }
+    if (adx < 36 && level(e, F, 40) && e.t >= (e.swT || 0) && F.claimToken(e, 1, 90)) { F.face(e); force(e, 'throwLo', 'pommel'); e.at = 3; e.dl = 0; e.swT = e.t + 80; return; }
     if (adx > 230 || (e.axe && adx > 120)) { close(e, F, e.axe ? 110 : 200); return; }
     if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
     if (e.cd > 0 || adx < 36) return;
@@ -135,7 +135,7 @@ B.axeknight = {
   // the back-swing: a short arc at his chest on the throw's own swing (nothing leaves the hand), then a step off to throw
   pommel(e, F) {
     const i = F.frame(e);
-    if (i === 1 && !e.tg && !e.tgDone) tell(e, F, 'glint', 6, [4, -50, 30, 30]);
+    if (i === 1 && !e.dl) { e.dl = 1; tell(e, F, 'glint', 6, [4, -50, 30, 30]); }
     if (i >= 3 && i <= 4 && !e.hd && F.strike(e, [2, -52, 36, 36], dmgOf(e, F))) e.hd = true;
     if (F.done(e)) { rest(e, F, Math.min(e.cd, 24)); if (F.hopBack(e, 0.9)) e.mv.after = (q) => { q.cd = Math.min(q.cd, 16); }; }
   },
@@ -177,7 +177,7 @@ B.shieldknight = {
   recover,
 };
 // the shield's answer after two blows rung off it: a guard-break bash with a long tell
-function counter(e, F, anim) { F.face(e); if (!play(e, F, anim, 'gbreak')) return; e.counter = false; tell(e, F, 'heavy', 28, [8, -46, 16, 36]); e.cd = F.irnd(70, 100); }
+function counter(e, F, anim) { F.face(e); if (!play(e, F, anim, 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; tell(e, F, 'heavy', 28, [8, -46, 16, 36]); e.cd = F.irnd(70, 100); }
 // after the counter: he stands open, and turns to a man behind him only slowly
 function recover(e, F) { slowTurn(e, F, 26); if (++e.rt > 36) rest(e, F, Math.max(e.cd, 20)); }
 // Halberdier: a long thrust at the man in front, a high sweep for the man in the air. He keeps his distance.
@@ -256,7 +256,7 @@ B.flailknight = {
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
     if (close(e, F, 110)) return; F.face(e);
-    if (e.cd <= 0 && adx < 150 && level(e, F, 60)) { play(e, F, 'windup'); e.wt = 0; }
+    if (e.cd <= 0 && adx < 150 && level(e, F, 60)) { if (F.claimToken(e, 1, 240)) { play(e, F, 'windup'); e.wt = 0; } else e.cd = F.irnd(14, 26); }
   },
   windup(e, F) { if (F.done(e)) play(e, F, 'whirl'); },
   whirl(e, F) {

@@ -48,8 +48,8 @@ function rankOf(e, F, p, side = Math.sign(e.x - p.x) || 1) {
 // a hound held back waits on its length: a slow to-and-fro, facing him
 function prowl(e, F, p, hold) {
   const sway = Math.sin((e.t + (e.ph ?? (e.ph = F.irnd(0, 99)))) * 0.05) * 10, tx = p.x + (Math.sign(e.x - p.x) || 1) * (hold + sway), d = tx - e.x;
-  if (Math.abs(d) > 3) { e.face = Math.sign(d); F.anim(e, 'walk'); F.walk(e, spd(e, F, 1) * 0.6); }
-  F.face(e); if (Math.abs(d) <= 3) F.anim(e, 'idle');
+  let m = false; if (Math.abs(d) > 3) { e.face = Math.sign(d); m = F.walk(e, spd(e, F, 1) * 0.6); }
+  F.face(e); F.anim(e, m ? 'walk' : 'idle');
 }
 
 export default {
