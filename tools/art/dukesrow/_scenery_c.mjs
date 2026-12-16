@@ -87,14 +87,14 @@ const sedanPoles = () => mk(24, 108, (img) => {
 // ---------------------------------------------------------------- 22 an empty gilt frame, its canvas cut out
 const cutFrame = () => mk(38, 54, (img) => {
   const yb = 53, x0 = 3, y0 = 6, x1 = 34, y1 = 48, mw = 5;
-  // the stretcher seen through the hole: a cross of deal behind
-  for (let y = y0 + mw; y < y1 - mw + 1; y++) { img.px(18, y, WD[1]); img.px(19, y, WD[2]); } for (let x = x0 + mw; x < x1 - mw + 1; x++) { img.px(x, 26, WD[2]); img.px(x, 27, WD[1]); }
   // the moulding: outer bead, cove, flat, ogee and sight edge, the top and east members in the light
-  const prof = [3, 1, 2, 3, 1];
+  const prof = [2, 0, 1, 2, 0];
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const dl = x - x0, dr = x1 - x, dt = y - y0, db = y1 - y, d = Math.min(dl, dr, dt, db); if (d >= mw) continue;
     const side = d === dt ? 1 : d === dr ? 0.5 : d === db ? -1 : -0.6; img.px(x, y, idx(GILT, prof[d] + (side > 0.8 ? (d === 0 ? 0 : 1) : side > 0 ? 0 : -1) + (d === 2 && (x + y) % 3 === 0 ? -1 : 0))); }
   // the canvas left in the frame where the knife ran round: a ragged strip of dark varnished paint along the sight edge
   for (let y = y0 + mw; y <= y1 - mw; y++) for (let x = x0 + mw; x <= x1 - mw; x++) { const d = Math.min(x - x0 - mw, x1 - mw - x, y - y0 - mw, y1 - mw - y), rag = 1 + Math.floor(H((x + y) >> 1, 3, 5) * 2.6); if (d < rag) img.px(x, y, d === rag - 1 ? HL[3] : (y < 20 ? HL[2] : EA[3])); }
+  // a flap of the canvas the knife did not finish, hanging from the top rail and curling forward, its back the raw linen
+  for (let j = 0; j < 13; j++) { const w = Math.max(1, 6 - Math.floor(j / 2.6)), x = 22 + Math.round(j * 0.25); for (let i = 0; i < w; i++) img.px(x + i, y0 + mw + 1 + j, i === w - 1 ? FC[3] : j < 9 ? (i < 2 ? HL[2] : HL[3]) : FC[2]); }
   // rocaille: shells and C-scrolls breaking out at the corners and over the top
   const shell = (cx, cy, r, up) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (d > r + 0.3 || (up ? j > 1 : j < -1)) continue; const a = Math.atan2(j, i), rib = Math.floor((a + 4) / 0.55) & 1; img.px(cx + i, cy + j, GILT[cl(2 + (i - j > 1 ? 1 : 0) - rib + (d > r - 0.8 ? 0 : 0), 0, 3)]); } };
   shell(18, y0 - 1, 4, true); img.px(18, y0 - 5, GILT[3]);

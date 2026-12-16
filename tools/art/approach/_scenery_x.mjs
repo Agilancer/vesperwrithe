@@ -96,16 +96,16 @@ const crossbowPegs = () => mk(70, 42, (img) => {
   strand(img, [[15, 23], [12, 27], [10, 30]], 1.6, 1.6, WD, 1); strand(img, [[17, 23], [18.5, 27], [19, 30]], 1.6, 1.6, WD, 2);
   for (let y = 30; y <= 40; y++) { const hw = y < 32 ? 4 : y > 38 ? 4.5 - (y - 38) : 5.5; for (let x = Math.round(14.5 - hw); x <= Math.round(14.5 + hw); x++) { const u = (x - (14.5 - hw)) / (2 * hw); img.px(x, y, RG[cl(1 + (u > 0.66 ? 1 : 0) + (u > 0.85 && y < 37 ? 1 : 0) - (u < 0.2 ? 1 : 0) - (y > 38 ? 1 : 0), 0, 4)]); } }
   for (let x = 10; x <= 19; x++) img.px(x, 31, RG[x % 2 ? 2 : 0]);
-  for (const [x, l] of [[11, 4], [13, 6], [16, 5], [18, 3]]) { for (let j = 1; j <= l; j++) img.px(x, 30 - j, WD[3]); img.px(x - 1, 29 - l, BN[2]); img.px(x, 29 - l, BN[3]); img.px(x - 1, 30 - l, BN[1]); img.px(x + 1, 30 - l, BN[2]); }
+  for (const [x, l] of [[11, 4], [13, 6], [16, 5], [18, 3]]) { for (let j = 1; j <= l; j++) img.px(x, 30 - j, WD[3]); img.px(x - 1, 29 - l, BN[1]); img.px(x, 29 - l, BN[2]); img.px(x - 1, 30 - l, BN[0]); img.px(x + 1, 30 - l, BN[1]); }
   // the tiller (walnut-dark oak): a broad butt narrowing to the fore end, grain along it, the groove down its top, the nut, an iron band at the fore end
   const sh = new Shape(70, 42); sh.poly([[3, 17], [10, 16.5], [24, 18], [46, 18.5], [46, 23.5], [24, 23], [10, 24.5], [3, 25]], 1); render(img, sh, { 1: { R: WD, b: 2, mode: 'box', hi: 2, rt: 1, lf: 1, lo: 1, tone: (x, y) => (H(Math.floor((x + y * 7) / 6), y, 3) > 0.82 ? -1 : 0) } });
   for (let x = 24; x <= 44; x++) img.px(x, 20, WD[1]); for (let x = 24; x <= 44; x++) img.px(x, 21, WD[3]);
-  for (const [x, y, c] of [[27, 19, BN[3]], [28, 19, BN[3]], [26, 20, BN[2]], [27, 20, BN[2]], [28, 20, BN[1]], [27, 21, BN[1]], [26, 21, BN[1]]]) img.px(x, y, c);
+  for (const [x, y, c] of [[27, 19, BN[2]], [28, 19, BN[2]], [26, 20, BN[1]], [27, 20, BN[1]], [28, 20, BN[0]], [27, 21, BN[0]], [26, 21, BN[0]]]) img.px(x, y, c);
   peg(13, 23); peg(39, 23);
   // the prod: a steel bow bound across the fore end, its tips drawn back toward the string; the bridle of cord lashing it on
   const prod = []; for (let k = 0; k <= 12; k++) { const v = k / 12 * 2 - 1; prod.push([50 - 5.5 * v * v, 21 + v * 17]); } strand(img, prod, 3, 3, I, 2, { lit: 1 });
   for (const [x, y] of [[44.5, 4], [44.5, 38]]) { img.px(Math.round(x), Math.round(y), I[4]); img.px(Math.round(x) + 1, Math.round(y), I[3]); }
-  twine(img, [[45, 4.5], [46, 21], [45, 37.5]], BN, 1);
+  twine(img, [[45, 4.5], [46, 21], [45, 37.5]], BN, 0);
   for (let k = 0; k < 4; k++) { img.px(45 + (k % 2), 18 + k, RB[3]); img.px(47 + (k % 2), 18 + k, RB[2]); img.px(45 + (k % 2), 21 + k, RB[2]); }
   block(img, 43, 17, 2, 7, I, 2, { hi: 1 });
   // the stirrup, a D of iron at the fore end

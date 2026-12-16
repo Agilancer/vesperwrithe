@@ -84,9 +84,9 @@ const thornRoots = () => mk(58, 66, (img) => {
   basalt(img, 27, 32, 5, 5, { dome: 1 });
   // a strip torn off a banner, snagged over a fork and hanging flat: 3 px wide, dark with damp, its foot ragged and notched
   { const f = P[5][Math.floor(P[5].length * 0.5)], rx = Math.round(f[0]) - 1, ry = Math.round(f[1]);
-    for (let i = -1; i <= 3; i++) img.px(rx + i, ry - 1, CP[i === 3 ? 2 : i < 1 ? 0 : 1]);                                         // the lap over the root
+    for (let i = -1; i <= 3; i++) img.px(rx + i, ry - 1, CP[i === 3 ? 2 : 1]);                                         // the lap over the root
     for (let j = 0; j < 13; j++) { const sx = rx + (j > 7 ? 1 : 0); for (let i = 0; i < 3; i++) { if (j === 12 && i === 1) continue; if (j === 11 && i === 2) continue;
-      img.px(sx + i, ry + j, CP[cl((i === 2 ? 1 : i === 0 ? 0 : 1) - (j > 9 || j === 7 ? 1 : 0) + (j < 2 && i === 2 ? 1 : 0), 0, 2)]); } } }
+      img.px(sx + i, ry + j, CP[cl((i === 2 ? 2 : 1) - (j > 9 || j === 7 ? 1 : 0) + (j < 2 && i === 2 ? 1 : 0), 1, 2)]); } } }
   return []; });
 
 // ------------------------------------------------------------ sc_hoist_weight

@@ -50,9 +50,10 @@ export function corbel(img, cx, y, ws, h, R, b, o = {}) {
       for (let i = cut; i < w - cut; i++) { let t = b + (j === 0 ? 0.9 : 0) - k * 0.25; if (i === w - 1 - cut) t += 0.7; else if (i === cut) t -= 0.9; if (j === h - 1) t -= 1; if (o.tone) t += o.tone(i, j, k) || 0; P(img, x0 + i, y + k * h + j, R, t); } } });
   return y + ws.length * h;
 }
-// a cut cavetto (quarter-hollow) console profile, its wall side on `side` (-1 = the wall is west of it), w wide, h tall
-export function cavetto(img, x, y, w, h, R, b, side = -1) {
-  for (let j = 0; j < h; j++) { const v = (j + 0.5) / h, lim = Math.max(2, Math.round(w * (1 - Math.sqrt(Math.max(0, 1 - (1 - v) ** 2))) * 0.9 + w * 0.1 * (1 - v)));
-    const width = Math.max(3, Math.round(w - (w - 3) * (1 - Math.sqrt(1 - v * v)))), ww = Math.min(w, width);
-    for (let i = 0; i < ww; i++) { const xx = side < 0 ? x + i : x + w - 1 - i, faceLit = side < 0 ? i === ww - 1 : i === 0; let t = b + (j === 0 ? 0.8 : 0); if (faceLit) t += side < 0 ? 0.8 : -0.9; else if (i === 0) t += side < 0 ? -0.9 : 0.8; if (j === h - 1) t -= 1; P(img, xx, y + j, R, t); } }
+// a console in profile, its wall side on `side` (-1 = the wall is west of it), w wide at its head, 3 at its foot, h tall: o.convex
+// gives a quarter-round (ovolo), else a quarter-hollow (cavetto); its outer face lit when it faces east
+export function console_(img, x, y, w, h, R, b, side = -1, o = {}) {
+  for (let j = 0; j < h; j++) { const v = (j + 0.5) / h, ww = Math.round(3 + (w - 3) * (o.convex ? Math.sqrt(1 - v * v) : 1 - Math.sqrt(1 - (1 - v) ** 2)));
+    for (let i = 0; i < ww; i++) { const xx = side < 0 ? x + i : x + w - 1 - i, outer = i === ww - 1, wall = i === 0; let t = b + (j === 0 ? 0.8 : 0);
+      if (outer) t += side < 0 ? 0.8 : -0.9; else if (wall) t += side < 0 ? -0.9 : 0.8; if (j === h - 1) t -= 1; if (o.tone) t += o.tone(i, j, ww) || 0; P(img, xx, y + j, R, t); } }
 }

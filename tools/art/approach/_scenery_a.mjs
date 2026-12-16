@@ -121,8 +121,10 @@ const frostBoulder = () => mk(42, 30, (img) => {
   for (const [x, y, w] of [[6, 16, 5], [12, 22, 4], [27, 14, 5], [31, 21, 4]]) for (let i = 0; i < w; i++) { img.px(x + i, y, BAS[4]); img.px(x + i - 1, y + 1, BAS[2]); }   // fracture steps across the faces
   for (let y = 5; y < 29; y++) for (let x = 19; x < 24; x++) if (!img.a(x, y) && y > 6) img.px(x, y, y < 18 ? DP[0] : DP[1]);
   // the ice wedge in the crack's mouth (pale, lit east), and rime crust along the tops in runs
-  for (let y = 5; y < 14; y++) { const hw = Math.max(0, (14 - y) * 0.28); for (let x = Math.round(21.5 - hw); x <= Math.round(21.5 + hw); x++) img.px(x, y, IC[x > 21 ? 5 : y < 8 ? 4 : 3]); }
-  for (const [x0, x1] of [[5, 9], [12, 18], [25, 30], [32, 35]]) for (let x = x0; x <= x1; x++) { let y = 0; while (y < 30 && !img.a(x, y)) y++; img.px(x, y, x % 4 === 1 ? IC[6] : IC[5]); if (x % 3 !== 0) img.px(x, y + 1, IC[4]); }
+  for (let y = 5; y < 14; y++) { const hw = Math.max(0, (14 - y) * 0.28); for (let x = Math.round(21.5 - hw); x <= Math.round(21.5 + hw); x++) img.px(x, y, IC[x > 21 ? 4 : y < 8 ? 3 : 2]); }
+  // the brightest frost only on each half's crest, the rest of the rime a step or two down
+  const topOf = (x) => { let y = 0; while (y < 30 && !img.a(x, y)) y++; return y; }, crest = (a, b) => { let m = 30; for (let x = a; x <= b; x++) m = Math.min(m, topOf(x)); return m; }, cL = crest(1, 18), cR = crest(24, 41);
+  for (const [x0, x1] of [[5, 9], [12, 18], [25, 30], [32, 35]]) for (let x = x0; x <= x1; x++) { const y = topOf(x), c = x < 21 ? cL : cR; img.px(x, y, y === c ? IC[6] : y === c + 1 ? IC[5] : IC[4]); if (x % 3 !== 0) img.px(x, y + 1, IC[3]); }
   chips(img, 4, 18, 14, 10, 4, -1, 3); chips(img, 26, 18, 12, 10, 4, -1, 5);
 });
 
