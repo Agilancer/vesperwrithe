@@ -46,8 +46,8 @@
 //  c  sf_bell_frame     a bell in a bone frame      30 x 38  a bronze handbell hung in a low frame of two long-bone uprights and a lashed bar
 //  d  sf_register_lectern the register of the dead  28 x 48  an oak lectern (desk at 38) on a cross foot with a closed book chained to it
 //  d  sf_pick_basket    a fossor's pick and basket  40 x 34  a double-headed digging pick leant head-up on a two-handled withy basket of spoil
-//  d  sf_tile_stack     sealing tiles              46 x 28  great square tiles for closing loculi stacked flat, two leant on the stack
-//  d  sf_mortar_tub     a mortar trough            52 x 28  an oak trough of lime mortar on short legs, a trowel in it, a hawk leant on it
+//  d  sf_tile_stack     sealing tiles              48 x 23  great square tiles for closing loculi stacked flat, three leant edge-on on it
+//  d  sf_mortar_tub     a mortar trough            54 x 29  an oak trough of lime mortar on skids, a trowel in it, a shovel leant on it
 //  d  sf_painter_trestle the fresco painter's stool  52 x 40 a low trestle with pots of ochre, green earth and madder, brushes in a jar,
 //                                                              a lime bucket under it
 //  d  sf_step_ladder    the loculi ladder           36 x 86  a tall oak step-ladder (platform at 78) for the upper tiers of niches, a tool tray

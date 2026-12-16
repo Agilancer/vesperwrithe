@@ -57,7 +57,7 @@ export const tagSet = (im, x, y, v) => { tags(im)[wrap(y, im.h) * im.w + wrap(x,
 export function tufa(im, x0, y0, w, h, b = 3.4, seed = 1, o = {}) {
   const S = im.w, F = field(seed, S, 5, 2, 5), Gf = field(seed + 7, S, 4, 2, 4), grey = o.grey ?? 0.35;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + i, y = y0 + j, f = F(x, y), g = Gf(x, y);
-    let t = b + (f > 0.34 ? 1 : f < -0.36 ? -1 : 0) + (o.f ? o.f(x, y) || 0 : 0);
+    let t = b + (f > 0.4 ? 1 : f < -0.5 ? -1 : 0) + (o.f ? o.f(x, y) || 0 : 0);
     P(im, x, y, g > 1 - grey * 1.3 ? idx(TG, t - 1.4) : idx(TF, t)); }
   pores(im, x0, y0, w, h, seed + 3, o.pores ?? 9);
 }

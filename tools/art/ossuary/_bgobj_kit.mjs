@@ -378,28 +378,13 @@ export function lionSarc(T, cx, yb, w, h, o = {}) { const v = o.v ?? 0, x0 = Mat
     for (let y = cy1; y < yb; y++) for (let x = fx; x < fx + 12; x++) { const q = (y - cy1) / ph, wv = q < 0.4 ? 8 : 12, ox = q < 0.4 ? 2 : 0; if (x < fx + ox || x >= fx + ox + wv) continue; let t = 3 + v + (x >= fx + ox + wv - 2 ? 0.8 : x < fx + ox + 1 ? -0.8 : 0) + (y === cy1 ? 0.8 : 0); if (q >= 0.5 && ((x - fx) % 4 === 3)) t -= 1.3; if (y === yb - 1) t -= 1; T.px(x, y, at(Mb, t)); } }
   T.hline(x0 + 14, x1 - 15, cy1, at(Mb, 1 + v)); }
 
-// a rock-cut STAIR rising up a shaft wall in switchback flights, each on a corbelled landing; flat (side-on), on the wall of a shaft x0..x1, from yb up to yTop
-export function shaftStair(T, x0, x1, yb, yTop, o = {}) { const rise = 6, run = 8, fh = o.fh ?? 54, b = o.b ?? 3; let y = yb, dir = 1, k = 0;
-  while (y - fh > yTop) { const n = Math.floor(fh / rise), len = n * run, xs = dir > 0 ? x0 + 8 : x1 - 8; flight(T, xs, y, y - fh, { rise, run, dir, b: b - (k > 1 ? 0.5 : 0) });
-    // the landing slab and the corbel under it
-    const lx = dir > 0 ? xs + len : xs - len - 14, ly = y - n * rise; for (let x = lx; x < lx + 14; x++) { T.px(x, ly, at(TU, b + 1)); T.px(x, ly + 1, at(TU, b)); T.px(x, ly + 2, at(TU, b - 1)); }
-    for (let j = 0; j < 6; j++) for (let x = lx + 3 + j; x < lx + 11 - j; x++) T.px(x, ly + 3 + j, at(TU, b - 1 - (j > 3 ? 0.6 : 0)));
+// a rock-cut STAIR rising up a shaft wall in switchback flights, each cut into the wall (its headroom a darker recess) and ending on a landing slab carried by a
+// corbel; flat (side-on), on the wall of a shaft x0..x1, from yb up to yTop
+export function shaftStair(T, x0, x1, yb, yTop, o = {}) { const rise = 7, run = 9, fh = o.fh ?? 56, b = o.b ?? 3, head = o.head ?? 40; let y = yb, dir = 1, k = 0;
+  while (y - fh > yTop) { const n = Math.floor(fh / rise), len = n * run, xs = dir > 0 ? x0 + 4 : x1 - 4; flight(T, xs, y, y - n * rise, { rise, run, dir, b, head });
+    const ly = y - n * rise, lx = dir > 0 ? xs + len : xs - len - 16; for (let x = lx; x < lx + 16; x++) { T.px(x, ly, at(TU, b + 2)); T.px(x, ly + 1, at(TU, b + 0.6)); T.px(x, ly + 2, at(TU, b - 1)); for (let yy = ly - head; yy < ly; yy++) T.px(x, yy, at(TU, b - 1 - (yy === ly - head ? 1 : 0))); }
+    for (let j = 0; j < 7; j++) for (let x = lx + 2 + j; x < lx + 14 - j; x++) T.px(x, ly + 3 + j, at(TU, (j === 0 ? b : b - 1) + (x === lx + 13 - j ? 0.6 : 0)));
     y = ly; dir = -dir; k++; } }
-
-// ---- an object: paint on a canvas, crop to its bounds, add the tinted outline, pad to at least 100 x 100 (the foot stays bottom centre) ---------------------------
-// THE CRYPT GRADE of a background object: it stands behind the play, so its brightest tenth stays under Straker's lit parts (luma ~90). Each colour goes to the master
-// colour nearest a compressed value (darks kept, mids and lights pulled down) and nearest its own hue; flames keep their heat. One table, the same for every piece.
-const NSET = [...new Set([Dp, St, Lp, Lm, Hl, Mi, Wd, Ir, Bz, Fs, Mb, Wt, Po, Ea, Vg, Fc, Dt, Bn, Gb, Rb, Ru, Bt, Fb].flat())], NL = new Map();
-export function grade(c, k = 0.5, knee = 48) { if (!(c >>> 24)) return c; const w = WH.get(c); if (w && (w[0] === Fl || w[0] === Cp)) return c; const key = c + ':' + k + ':' + knee; let r = NL.get(key); if (r !== undefined) return r;
-  const l = L(c), tl = l < knee ? l : knee + (l - knee) * k, cr = (c & 255) - l, cb = ((c >> 16) & 255) - l; let bd = 1e9; r = c;
-  for (const q of NSET) { const ql = L(q), dd = 3 * (ql - tl) ** 2 + ((q & 255) - ql - cr * 0.85) ** 2 + (((q >> 16) & 255) - ql - cb * 0.85) ** 2; if (dd < bd) { bd = dd; r = q; } }
-  NL.set(key, r); return r; }
-export function mk(Wd0, Hd0, fn, o = {}) { const T = new Cv(Wd0, Hd0); fn(T, Wd0, Hd0); if (o.grade !== false) for (let i = 0; i < T.d.length; i++) T.d[i] = grade(T.d[i], o.k ?? 0.5, o.knee ?? 48);
-  const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, OL);
-  let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
-  if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
-  return f.length ? { img: out, flames: f } : out; }
-
 // an ARCH OF BONE: long bones laid RADIALLY as voussoirs (shafts on the radius, knuckles out), over a plum bed, from springing to springing (ys) round cx;
 // an extrados ring of knuckle ends; a skull at the crown in the keystone's place (a building unit). r = the intrados radius, t = the ring's depth
 export function boneArch(T, cx, ys, r, t = 12, o = {}) { const v = o.v ?? 0, R0 = r, R1 = r + t;

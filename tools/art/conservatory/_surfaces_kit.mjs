@@ -49,29 +49,42 @@ export function stem(im, pts, w, R, b, o = {}) {
 }
 
 // ---------------------------------------------------------------- briar (the Thorn)
-// a briar cane: black-red (bark under, rot on the lit side), w 2..3, small hooked thorns (2 px: a rot base and a bone tip) every 5..8 px
-// on alternate sides, each hooked back toward the cane's root; o.leaves sets small dark leaves along it, o.hips a few dull hips
-export const BR = [BK[1], RT[0], RT[1], RT[2]];                                                // the cane's own ramp: black-red, never blood
-export function cane(im, pts, w = 2, o = {}) {
-  const S = stem(im, pts, w, BR, o.b ?? 1.4, { tone: (t, u, side, a) => t + (side > 0 && a > 0.4 ? 0.6 : 0) });
+// a briar cane: black-red (bark in the shadow, rot through the body, one lit stripe of rot up its lit side), w 2..4, a dark outline
+// (the wing's ink, leaf 0) under its shadow side; small hooked thorns (2 px: a lit base and a pale bone tip) every 4..7 px on
+// alternate sides, hooked back toward the cane's root; o.leaves sets rose leaves along it, o.hips a few dull hips
+export function cane(im, pts, w = 3, o = {}) {
+  const Wf = typeof w === 'function' ? w : () => w, mine = new Set(), S = spline(pts), lx = 0.7, ly = -0.7, zb = new Map();
+  S.forEach((p, k) => { const u = k / (S.length - 1), ww = Wf(u), hw = ww / 2, nx = -p.ty, ny = p.tx, lit = nx * lx + ny * ly >= 0 ? 1 : -1;
+    for (let s = -hw + 0.25; s <= hw - 0.25 + 1e-6; s += 0.5) { const X = Math.round(p.x + nx * s), Y = Math.round(p.y + ny * s), key = wrap(X, im.w) + ',' + wrap(Y, im.h), a = Math.abs(s) / Math.max(0.5, hw);
+      const prev = zb.get(key); if (prev !== undefined && prev <= a) continue; zb.set(key, a); mine.add(key);
+      const side = (s >= 0 ? 1 : -1) * lit; let c;
+      if (ww < 2.2) c = side > 0 ? idx(RT, 1.4) : idx(RT, 0.6);
+      else if (side > 0 && a > 0.3 && a <= 0.8) c = idx(RT, o.lit ?? 2);                                         // the lit stripe
+      else if (side < 0 && a > 0.55) c = idx(BK, 1); else c = idx(RT, 1);
+      P(im, X, Y, c); } });
+  if (o.ink !== false) S.forEach((p, k) => { const hw = Wf(k / (S.length - 1)) / 2, nx = -p.ty, ny = p.tx, lit = nx * lx + ny * ly >= 0 ? 1 : -1, s = -(hw + 0.5) * lit;
+    const X = Math.round(p.x + nx * s), Y = Math.round(p.y + ny * s), key = wrap(X, im.w) + ',' + wrap(Y, im.h); if (!mine.has(key)) P(im, X, Y, idx(LF, 0)); });
   let next = 3 + Math.floor(h3(pts.length, 1, o.seed ?? 3) * 4), side = 1, d = 0;
-  for (let k = 1; k < S.length; k++) { d += Math.hypot(S[k].x - S[k - 1].x, S[k].y - S[k - 1].y); if (d < next) continue; next = d + 5 + Math.floor(h3(k, 2, o.seed ?? 3) * 4); side = -side;
-    if (o.thorns === false) continue; const p = S[k], nx = -p.ty * side, ny = p.tx * side, hw = (typeof w === 'function' ? w(k / S.length) : w) / 2;
-    if (o.noThornDown && ny > 0.6) continue;
-    const bx = Math.round(p.x + nx * (hw + 0.6)), by = Math.round(p.y + ny * (hw + 0.6)), tx = Math.round(p.x + nx * (hw + 1.4) - p.tx * 1.1), ty = Math.round(p.y + ny * (hw + 1.4) - p.ty * 1.1);
-    P(im, bx, by, idx(RT, 1)); if (tx !== bx || ty !== by) P(im, tx, ty, idx(BN, ny < -0.2 || nx > 0.2 ? 1 : 0)); }
-  if (o.leaves) { const n = o.leaves; for (let i = 0; i < n; i++) { const k = Math.floor(((i + 0.5 + (h3(i, 4, o.seed ?? 3) - 0.5) * 0.6) / n) * (S.length - 1)), p = S[k], sd = i % 2 ? 1 : -1; briarLeaf(im, Math.round(p.x - p.ty * sd * 3), Math.round(p.y + p.tx * sd * 3), (i + (o.seed ?? 0)) % 4, o.leafB ?? 1); } }
-  if (o.hips) for (const u of o.hips) { const p = S[Math.floor(u * (S.length - 1))]; hip(im, Math.round(p.x - p.ty * 2), Math.round(p.y + p.tx * 2)); }
+  for (let k = 1; k < S.length; k++) { d += Math.hypot(S[k].x - S[k - 1].x, S[k].y - S[k - 1].y); if (d < next) continue; next = d + (o.thornGap ?? 4) + Math.floor(h3(k, 2, o.seed ?? 3) * 4); side = -side;
+    if (o.thorns === false) continue; const p = S[k], nx = -p.ty * side, ny = p.tx * side, hw = Wf(k / (S.length - 1)) / 2;
+    if (o.noThornDown && ny > 0.5) continue;
+    const bx = Math.round(p.x + nx * (hw + 0.5)), by = Math.round(p.y + ny * (hw + 0.5)), tx = Math.round(p.x + nx * (hw + 1.5) - p.tx * 1.2), ty = Math.round(p.y + ny * (hw + 1.5) - p.ty * 1.2);
+    P(im, bx, by, idx(RT, 2)); if (tx !== bx || ty !== by) P(im, tx, ty, idx(BN, ny < 0.3 || nx > 0.3 ? 1 : 0.4)); }
+  if (o.leaves) { const n = o.leaves; for (let i = 0; i < n; i++) { const k = Math.floor(((i + 0.5 + (h3(i, 4, o.seed ?? 3) - 0.5) * 0.6) / n) * (S.length - 1)), p = S[k], sd = i % 2 ? 1 : -1;
+    const ang = Math.atan2(p.tx * sd, -p.ty * sd) * 0 + Math.atan2(p.ty, p.tx) + sd * (0.9 + h3(i, 5, o.seed ?? 3) * 0.5) * -1; briarLeaf(im, p.x, p.y, ang, (o.leafB ?? 2) + (h3(i, 6, o.seed ?? 3) < 0.3 ? -0.6 : 0), o.leafL ?? 5.5); } }
+  if (o.hips) for (const u of o.hips) { const p = S[Math.floor(u * (S.length - 1))]; hip(im, Math.round(p.x - p.ty * 3) - 1, Math.round(p.y + p.tx * 3)); }
   return S;
 }
-// a briar leaf: three to five small serrated leaflets on a rachis, dark (leaf / grass), lit up-right; k picks the pose
-const LEAVES = [
-  '..aB.|.abBc|abbc.|.cc..',
-  '.Ba..|cBba.|.cbba|..cc.',
-  '..a..|.aBb.|.bBc.|..c..',
-  'aB.Bb|bba.c|.cc..',
-];
-export function briarLeaf(im, x, y, k = 0, b = 1) { glyph(im, x - 2, y - 2, LEAVES[k % LEAVES.length], { a: idx(GR, b + 1), B: idx(GR, b + 1.6), b: idx(GR, b), c: idx(LF, b + 0.4) }); }
+// a rose leaf on its stalk from (x, y) heading `ang` (radians, screen y down): a petiole, two or three pairs of small oval leaflets and a
+// terminal one, each lit on its up-right half, dark below; L its length (4..7)
+export function briarLeaf(im, x, y, ang, b = 2, L = 5.5) {
+  const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx, put = (cx, cy, ax, ay, rx, ry) => {
+    for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const X = Math.round(cx) + i, Y = Math.round(cy) + j, px = X + 0.5 - cx - 0.5, py = Y + 0.5 - cy - 0.5, s = px * ax + py * ay, t = -px * ay + py * ax;
+      if ((s * s) / (rx * rx) + (t * t) / (ry * ry) > 1) continue; const l = px * 0.7 - py * 0.7; T(im, X, Y, l > 0.3 ? GR : l < -0.5 ? LF : GR, l > 0.3 ? b + 1 : l < -0.5 ? b - 0.2 : b); } };
+  for (let s = 0; s < L; s += 0.7) T(im, Math.round(x + dx * s), Math.round(y + dy * s), RT, 0.6);
+  for (const [s, f] of [[1.6, 1], [3.2, 0.9], ...(L > 5 ? [[4.6, 0.75]] : [])]) for (const sd of [-1, 1]) { const a = ang + sd * 0.9, ax = Math.cos(a), ay = Math.sin(a); put(x + dx * s + ax * 1.7 * f, y + dy * s + ay * 1.7 * f, ax, ay, 1.6 * f, 1.05); }
+  put(x + dx * (L + 0.8), y + dy * (L + 0.8), dx, dy, 1.8, 1.1);
+}
 // a rose hip: small and dull (rot 2 with a blood shade), a dark calyx tuft; never on a walking row
 export function hip(im, x, y) { glyph(im, x, y, '.d.|abc|.e.', { a: idx(RT, 1), b: idx(RT, 2), c: idx(BL, 2), d: idx(LF, 2), e: idx(RT, 0) }); }
 
@@ -124,21 +137,23 @@ export function run(im, x, y, len, clear, o = {}) { for (let j = 0; j < len; j++
 
 // ---------------------------------------------------------------- iron and paint
 // white-painted cast iron (bone) that the damp has flaked back to iron and rust; flaky(i, j, seed) -> 0 painted, 1 bare iron, 2 rust
-export function flaky(x, y, seed, amt = 0.16) { const f = h3(Math.floor(x / 3), Math.floor(y / 4), seed), g = h3(Math.floor((x + 1) / 2), Math.floor(y / 3), seed + 9); return f < amt ? (g < 0.5 ? 2 : 1) : 0; }
+// flakes run along the member (vert: tall cells; else long ones), the bare iron dark, rust only round the flake's lower edge
+export function flaky(x, y, seed, amt = 0.16, vert = true) { const cx = vert ? Math.floor(x / 4) : Math.floor(x / 9), cy = vert ? Math.floor(y / 9) : Math.floor(y / 4), f = h3(cx, cy, seed);
+  if (f >= amt) return 0; const fy = vert ? y - cy * 9 : y - cy * 4, lim = vert ? 2 + Math.floor(h3(cx, cy, seed + 3) * 6) : 3; if (vert && fy > lim + 1) return 0; return (vert ? fy === lim + 1 : fy === 3) ? 2 : 1; }
 // the tone of a white-painted iron member at u across it (-1 west/shadow .. 1 east/lit) with its paint state: [R, t]
 export function ironPaint(u, state, lit = 1) {
-  if (state === 2) return [RU, u > 0.5 ? 1.6 : u < -0.5 ? 0.4 : 1];
-  if (state === 1) return [IR, u > 0.5 ? 2.6 : u < -0.5 ? 1.2 : 2];
-  return u > 0.5 ? [BN, lit ? 1 : 0.4] : u < -0.5 ? [FB, 0.6] : [BN, 0];
+  if (state === 2) return [RU, u > 0.5 ? 1 : 0.4];
+  if (state === 1) return [IR, u > 0.5 ? 2 : u < -0.5 ? 1 : 1.4];
+  return u > 0.5 ? [BN, lit ? 1 : 0.4] : u < -0.5 ? [FB, 0] : [BN, 0];
 }
 // a vertical glazing bar w wide (3..5) from y0 for h rows, putty beads (o.putty) either side
 export function barV(im, x, y0, h, w = 4, seed = 1, o = {}) {
-  for (let j = 0; j < h; j++) { for (let i = 0; i < w; i++) { const u = w === 1 ? 0 : (i / (w - 1)) * 2 - 1, st = o.bare ? 1 : flaky(x + i, y0 + j, seed, o.flake ?? 0.12), [R, t] = ironPaint(u, st, o.lit ?? 1); T(im, x + i, y0 + j, R, t); }
+  for (let j = 0; j < h; j++) { for (let i = 0; i < w; i++) { const u = w === 1 ? 0 : (i / (w - 1)) * 2 - 1, st = o.bare ? 1 : flaky(x + i, y0 + j, seed, o.flake ?? 0.12, true), [R, t] = ironPaint(u, st, o.lit ?? 1); T(im, x + i, y0 + j, R, t); }
     if (o.putty) { T(im, x - 1, y0 + j, RB, 1); T(im, x + w, y0 + j, RB, 1.6); } }
 }
 // a horizontal bar (transom, rail, sill), lit on its top row, dark on its foot
 export function barH(im, x0, y, w, h = 4, seed = 1, o = {}) {
-  for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const u = h === 1 ? 0 : 1 - (j / (h - 1)) * 2, st = o.bare ? 1 : flaky(x0 + i, y + j, seed, o.flake ?? 0.12), [R, t] = ironPaint(u, st, o.lit ?? 1); T(im, x0 + i, y + j, R, t); }
+  for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const u = h === 1 ? 0 : 1 - (j / (h - 1)) * 2, st = o.bare ? 1 : flaky(x0 + i, y + j, seed, o.flake ?? 0.12, false), [R, t] = ironPaint(u, st, o.lit ?? 1); T(im, x0 + i, y + j, R, t); }
 }
 // a 2 x 2 bolt head (iron, lit up-right), or a painted one (bone)
 export const bolt = (im, x, y, painted) => glyph(im, x, y, 'ab|cd', painted ? { a: idx(BN, 0), b: idx(BN, 1), c: idx(FB, 0), d: idx(BN, 0) } : { a: idx(IR, 2), b: idx(IR, 3), c: idx(IR, 1), d: idx(IR, 2) });
