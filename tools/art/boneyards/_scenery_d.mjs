@@ -3,13 +3,13 @@ import { mk, item, shape, bx, cy, cH, post, beam, boards, pole, cord, strap, nai
   H, idx, cl, DP, EA, GR, LF, BK, WD, I, LM, HL, BZ, VG, BN, DT, RU, RB, RG, ST, GB, CRM, CP } from './_scenery_kit.mjs';
 
 // a coffin lying, seen along its side: a deal box with a moulded lid lip, the side kerfed where it was bent at the shoulder, lid screws,
-// three iron drop grips on its side
+// iron drop grips at shoulder, waist and foot
 function coffinSide(img, x, y, w, h, R, b, o = {}) { const sh = Math.round(w * 0.27);
   boards(img, x, y + 2, w, h - 2, R, b, h - 2, { seed: o.seed ?? 3, vary: false });
-  for (let i = -1; i <= w; i++) { img.px(x + i, y, idx(R, b + (i > w * 0.6 ? 2 : 1) - (i > w * 0.85 ? 0 : 0))); img.px(x + i, y + 1, idx(R, b - 1)); }          // the lid's lip
+  for (let i = -1; i <= w; i++) { img.px(x + i, y, idx(R, b + 1)); img.px(x + i, y + 1, idx(R, b - 1)); }          // the lid's lip
   for (let k = 0; k < 3; k++) for (let j = 4; j < h - 2; j++) img.px(x + sh - 2 + k * 2, y + j, idx(R, b - 1));                       // the shoulder kerfs
   for (let i = 4; i < w - 3; i += 8) { img.px(x + i, y, I[3]); img.px(x + i + 1, y, I[2]); }                                        // lid screws
-  for (const t of [0.2, 0.5, 0.8]) { const gx = x + Math.round(w * t) - 2; for (let i = 0; i < 5; i++) img.px(gx + i, y + 4, I[i > 2 ? 3 : 2]); for (const [p, q] of [[0, 5], [0, 6], [1, 7], [2, 7], [3, 7], [4, 6], [4, 5]]) img.px(gx + p, y + q, I[p > 2 ? 3 : 1]); }
+  for (const t of [0.24, 0.56, 0.86]) { const gx = x + Math.round(w * t) - 2; for (let i = 0; i < 5; i++) img.px(gx + i, y + 4, I[i > 2 ? 3 : 2]); for (const [p, q] of [[0, 5], [0, 6], [1, 7], [2, 7], [3, 7], [4, 6], [4, 5]]) img.px(gx + p, y + q, I[p > 2 ? 3 : 1]); }
   return sh; }
 
 // 26 new coffins at the dead-house: a man's lying on two skids with a shorter one on it, raw deal gone grey-brown, kerfed at the shoulder,

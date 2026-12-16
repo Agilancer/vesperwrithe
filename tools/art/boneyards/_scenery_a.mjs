@@ -173,6 +173,12 @@ const ledgerLifted = () => mk(62, 31, (img) => {
   for (let i = x0 + 6; i < x0 + w - 6; i++) { img.px(i, y0 + 6, HL[2]); img.px(i, y0 + h - 8, HL[4]); } for (let j = y0 + 6; j < y0 + h - 7; j++) { img.px(x0 + 6, j, HL[2]); img.px(x0 + w - 8, j, HL[4]); }
   // the field inside: worn smooth by feet, a broad band of polish a step lighter through the middle
   for (let y = y0 + 9; y < y0 + h - 10; y++) for (let x = x0 + 12; x < x0 + 34; x++) if (H(x >> 2, y >> 1, 41) > 0.3) img.px(x, y, HL[4]);
+  // the ghost of a long-stemmed cross cut along the slab (as on the old cross-slabs, so it lies along the stone): a ringed head at the
+  //   head end, the stem worn through where the feet crossed, a stepped Calvary at the foot
+  { const cy0 = y0 + 11, hx = x0 + 11; for (let k = 0; k < 20; k++) { const t = (k / 20) * Math.PI * 2; img.px(Math.round(hx + Math.cos(t) * 3.2), Math.round(cy0 + Math.sin(t) * 3.2), HL[Math.sin(t) > 0.2 ? 4 : 1]); }
+    for (let j = -3; j <= 3; j++) img.px(hx, cy0 + j, HL[1]); for (let i = -3; i <= 3; i++) img.px(hx + i, cy0, HL[1]);
+    for (let x = hx + 4; x < x0 + 44; x++) if (x < x0 + 20 || x > x0 + 33) { img.px(x, cy0, HL[1]); img.px(x, cy0 + 1, HL[4]); }
+    for (const [dx, hh] of [[0, 2], [2, 3], [4, 4]]) for (let j = -hh; j <= hh; j++) img.px(x0 + 44 + dx, cy0 + j, HL[1]); }
   // the stone's own shells: little curled sections in twos and threes
   for (const [x, y] of [[9, 7], [14, 20], [47, 6], [52, 18], [22, 19], [33, 5]]) { img.px(x, y, HL[5]); img.px(x + 1, y, HL[4]); img.px(x + 1, y + 1, HL[2]); }
   const crack = [[40, y0], [39, y0 + 3], [41, y0 + 6], [40, y0 + 9], [42, y0 + 13], [41, y0 + 17], [43, y0 + 21], [43, y0 + h - 1]];
@@ -237,7 +243,7 @@ export const ITEMS = [
   item('sf_roofed_cross', 'A dark oak grave cross (50) with a little gabled pent of two boards over its arms and a ridge knop, a tin name plate nailed under the arms weeping rust, its foot in a clay heap packed with flints', roofedCross),
   item('sf_slate_lean', 'A tall narrow slate headstone (43) with a gabled, shouldered head and an incised cross, border and letters, leaning left out of earth heaved up on its right; rain streaks and a wet foot', slateLean),
   item('sf_slate_scroll', 'A wide Georgian slate (34) with scrolled shoulders and a raised tympanum cut with a winged hourglass, a ruled panel of five lines, a rain stain off the shoulder; its small lettered footstone before it', slateScroll),
-  item('sf_ledger_lifted', 'A dark Purbeck-stone ledger slab, flecked with its little shells, lifted off a family vault and propped on its long edge on two blocks: its inscription cut round the margin and its field worn smooth where feet crossed it, cracked through near one end; an iron crowbar leant on it', ledgerLifted),
+  item('sf_ledger_lifted', 'A dark Purbeck-stone ledger slab, flecked with its little shells, lifted off a family vault and propped on its long edge on two blocks: its inscription cut round the margin, the ghost of a long-stemmed cross with a ringed head and a stepped foot along its field, worn through where feet crossed it, cracked through near one end; an iron crowbar leant on it', ledgerLifted),
   item('sf_kerb_set', 'A kerbed grave: a freestone kerb with pyramid-capped corner posts round a bed of knapped-flint chippings, an open stone book with lettered pages on a pedestal at its head (top 28)', kerbSet),
   item('sf_iron_cross', 'A cast-iron grave cross (47): shaft and arms with budded ball ends, a ring about the crossing, an oval name plate with a raised rim, C-scrolls bracing its foot in a freestone socket; rust weeping from the joints onto the stone', ironCross),
   item('sf_grave_rail', 'A wrought-iron grave railing (34) on a freestone plinth: two rails, bars with bud finials (one bent), two square corner standards with cast urn finials, the turfed grave mound seen through the bars, rust bled onto the stone', graveRail),
