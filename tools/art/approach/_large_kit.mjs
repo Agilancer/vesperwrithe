@@ -130,8 +130,8 @@ export function hook(img, x, y, o = {}) { const R = o.R ?? I; for (let j = 0; j 
 // between them (the floor scenery's small `horns` grid drawn large). sz is the height (8..22); col(x, y, edge, isFlame) paints a pixel
 // (flat paint, incised stone, black on a banner). The device is about 1.2 sz wide.
 const HORN_O = [[1.2, -0.3], [3.8, 0.0], [6.2, 1.2], [7.9, 3.4], [8.7, 6.4], [8.4, 9.0], [7.5, 10.2], [8.0, 11.6], [7.3, 14.0]];
-const HORN_I = [[7.3, 14.0], [6.3, 11.4], [6.1, 8.4], [5.6, 5.8], [4.4, 3.8], [2.8, 2.9], [1.2, 2.8]];
-const FLAME = [[0.0, 1.6], [-1.7, 3.4], [-1.9, 5.6], [-1.2, 8.2], [-0.2, 10.4], [0.4, 12.6], [1.5, 10.0], [1.9, 7.4], [1.8, 4.8], [1.3, 2.9]];
+const HORN_I = [[7.3, 14.0], [6.0, 11.4], [5.4, 8.6], [4.6, 6.0], [3.2, 4.2], [1.2, 3.8]];
+const FLAME = [[0.0, 1.8], [-2.2, 3.4], [-2.5, 5.6], [-1.8, 7.8], [-0.7, 9.6], [-0.4, 12.6], [0.9, 10.6], [2.2, 8.6], [2.6, 6.0], [2.0, 3.4]];
 export function flameHorns(img, cx, yb, sz, col, xf) {
   const m = new Shape(img.w, img.h), s = sz / 14, T = xf || ((x, y) => [x, y]), Y = (v) => yb + 0.5 - v * s, bw = Math.round(2.6 * s), bh = Math.max(2, Math.round(1.8 * s));
   for (const side of [-1, 1]) m.poly([...HORN_O, ...HORN_I].map(([u, v]) => T(cx + side * u * s, Y(v))), 1);

@@ -91,16 +91,19 @@ const tanningPits = () => mk(230, 74, (img) => {
   rubble(img, 4, back + 3, 200, top - back - 3, { seed: 31, ch: 6, sw: 13, b: 1 });
   kerb(img, 3, back, 202, 3, { L: 30, seed: 7, b: 2 });
   const rings = [[BN, [F - 21, F - 26, F - 31]], [WD, [F - 22, F - 28]], [EA, [F - 20, F - 24, F - 29]]];
-  pits.forEach(([a, b], k) => { const [R, ys] = rings[k]; for (const y of ys) for (let x = a; x < b; x++) { if (H(x >> 2, y, k) < 0.12) continue; if (k === 0) img.px(x, y, BN[H(x >> 1, y, 3) > 0.6 ? 2 : 1]); else { tint(img, x, y, R, k === 1 ? 1 : 0); tint(img, x, y + 1, EA, 0); } } });
-  crust(img, 26, F - 26, 9, 5, 11, BN); crust(img, 52, F - 21, 7, 3, 12, BN);
+  pits.forEach(([a, b], k) => { const [R, ys] = rings[k]; ys.forEach((y, n) => { for (let x = a; x < b; x++) { if (H(x >> 2, y, k) < 0.16 + n * 0.12) continue; if (k === 0) { img.px(x, y, n === 0 && H(x >> 1, y, 3) > 0.7 ? BN[1] : LM[1]); } else { tint(img, x, y, R, 0, 3); } tint(img, x, y + 1, EA, -1); } }); });
+  crust(img, 30, F - 19, 10, 2, 11, LM, 1);
   // the piers between the pits: dressed blocks under a cap
   for (const px of piers) { for (const [y, h] of [[back - 3, 13], [back + 10, 13]]) box(img, px, y, 8, h, ST, 3, { hi: 1 }); box(img, px - 1, back - 5, 10, 3, ST, 4, { hi: 1 }); vl(img, px + 7, back - 2, top - back + 2, ST[4]); }
   // three wet hides hung over a pole laid on the two piers of the handler pit, going down into the liquor
   const fg = layer(img);
   pole(fg, 70, back - 6.5, 138, back - 6.5, 3, WD, 3, { grain: true, cap: true });
-  const hangHide = (x0, w, R, b, s, sh) => { const y0 = back - 7, pts = [[x0, y0 + 1], [x0 + 2, y0 - 1], [x0 + w - 2, y0 - 1], [x0 + w, y0 + 1], [x0 + w + 1, y0 + 9], [x0 + w + sh, y0 + 14], [x0 + w + sh, y0 + 17], [x0 + w, y0 + 17], [x0 + w + 1, top - 1], [x0 - 1, top - 1], [x0, y0 + 18], [x0 - sh, y0 + 16], [x0 - sh + 1, y0 + 12], [x0, y0 + 10]];
-    hide(fg, pts, R, b, { seed: s, tone: (x, y) => (y < y0 + 2 ? 1 : 0) + (y > top - 6 ? -1 : 0) + (Math.sin(x * 0.75 + s) > 0.6 ? 1 : Math.sin(x * 0.75 + s) < -0.65 ? -1 : 0) }); };
-  hangHide(81, 13, FC, 3, 1, 2); hangHide(99, 12, LE, 4, 2, 3); hangHide(117, 12, FC, 2, 3, 2);
+  // each hide hangs by its two foreshanks tied with cord to the pole, the neck sagging between them; heavy and wet, darker where it was dipped
+  const tied = (x0, w, R, b, s, drop) => { const y0 = back - 5, lx = x0 + 2, rx = x0 + w - 2, ty = y0 + 3, mid = x0 + w / 2;
+    rope(fg, lx, y0 - 2, lx, ty, WE, 3); rope(fg, rx, y0 - 2, rx, ty, WE, 2);
+    const pts = [[lx - 1, ty], [lx + 1, ty], [lx + 2, ty + 2], [mid - 2, ty + 4 + drop], [mid + 2, ty + 4 + drop], [rx - 2, ty + 2], [rx - 1, ty], [rx + 1, ty], [rx + 1, ty + 4], [x0 + w + 2, ty + 9], [x0 + w + 1, top - 1], [x0 - 1, top - 1], [x0 - 2, ty + 10], [lx - 2, ty + 4]];
+    hide(fg, pts, R, b, { seed: s, mottle: false, veins: 2, tone: (x, y) => { const f = Math.sin(x * 0.8 + s * 2); return (y > top - 7 ? -1 : 0) + (f > 0.55 ? 1 : f < -0.6 ? -1 : 0); } }); };
+  tied(80, 16, FC, 3, 1, 1); tied(99, 14, LE, 4, 2, 2); tied(116, 15, FC, 2, 3, 0);
   overlay(img, fg);
   // the liquors' level surfaces, the sliver seen over the front coping: milky lime with scum, tan liquor round the hides, strong liquor under bark
   const liq = [[BN, 1], [WD, 1], [EA, 1]];
@@ -111,8 +114,8 @@ const tanningPits = () => mk(230, 74, (img) => {
   // the front kerb: rubble under a dressed coping, liquor slopped over it and down the face, lime crust round the lime pit
   rubble(img, 4, top + 5, 200, 9, { seed: 21, ch: 5, sw: 12, b: 2 });
   kerb(img, 3, top, 202, 5, { L: 26, seed: 6, b: 3 });
-  for (const [x, len, R] of [[22, 8, BN], [47, 6, BN], [86, 9, WD], [103, 6, WD], [121, 9, WD], [156, 8, EA], [181, 9, EA]]) run(img, x, top + 1, len, R, { w: 3, d: R === BN ? 0 : 1, seed: x });
-  crust(img, 34, top + 8, 10, 3, 5, BN);
+  for (const [x, len, R] of [[22, 8, LM], [47, 6, LM], [86, 9, WD], [103, 6, WD], [121, 9, WD], [156, 8, EA], [181, 9, EA]]) run(img, x, top + 1, len, R, { w: 3, d: 0, seed: x });
+  crust(img, 34, top + 8, 10, 3, 5, LM, 1);
   const f2 = layer(img);
   // a cleated plank laid across the lime pit from the end pier to the next
   timber(f2, 7, top - 4, 66, 3, WD, 3, { seed: 4, end: true }); for (const x of [19, 37, 55]) box(f2, x, top - 6, 3, 2, WD, 3, { hi: 1 });
@@ -125,8 +128,7 @@ const tanningPits = () => mk(230, 74, (img) => {
   for (const y of [F - 50, F - 30, F - 8]) strap(f2, 209, y, 11, 2);
   pole(f2, 210, F - 22, 200, F - 22, 3, I, 2, { cap: true }); pole(f2, 200, F - 22, 200, back - 6, 3, I, 2, { cap: true }); pole(f2, 200, back - 6, 191, back - 6, 3, I, 2, { cap: true }); pole(f2, 191, back - 6, 191, top - 1, 3, I, 2);
   box(f2, 212, F - 63, 3, 5, I, 3, { hi: 1 }); pole(f2, 213, F - 62, 196, F - 71, 2, I, 3); pole(f2, 196, F - 71, 192, F - 71, 3, WD, 3, { cap: true }); vl(f2, 216, F - 64, 6, I[3]);
-  pole(f2, 219, F - 36, 226, F - 34, 4, WD, 3, { cap: true }); for (let j = 0; j < 2; j++) f2.px(226, F - 32 + j, WD[1]);
-  hook(f2, 223, F - 33); leatherBucket(f2, 222, F - 13, 13, [WD[1], WD[2]]);
+  pole(f2, 219, F - 26, 226, F - 24, 4, WD, 3, { cap: true }); rc(f2, 225, F - 23, 2, 2, WD[1]); leatherBucket(f2, 222, F, 12, [WD[1], WD[2]]);
   overlay(img, f2);
   return []; });
 

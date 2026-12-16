@@ -8,20 +8,29 @@ function ceilHook(img, x, R = I) { block(img, x - 3, 0, 7, 3, R, 2, { hi: 1 }); 
 // ------------------------------------------------------------ sc_hide_pole
 // a heavy oak pole slung level on two ropes from ceiling hooks, lashed at each end; three hides folded over it to dry, each showing its front
 // half and the longer back half hanging behind it: a bark-tanned hide, a brown hide with the hair on, a limed pelt still dripping
-const hidePole = () => { const W = 72, Hh = 66, py = 24;
+// the hanging half of a hide folded over a pole: sides narrowing a little under the fold, the cut edge ragged, a shank at each lower corner
+// (o.legs), the tail or the neck as a tab in the middle (o.tab)
+function halfHide(sh, x0, x1, top, len, seed, o = {}) { const pts = [], n = 10, foot = (u) => top + len + Math.round((H(Math.round(u * n), 7, seed) - 0.5) * 3) - Math.round(Math.sin(u * Math.PI) * 2);
+  pts.push([x0 + 0.5, top]); pts.push([x0 - 0.5, top + len * 0.45]); pts.push([x0 + 0.5, top + len * 0.7]);
+  if (o.legs) { pts.push([x0 - 2.5, top + len + 3]); pts.push([x0 - 0.5, top + len + 5]); pts.push([x0 + 2.5, top + len - 1]); }
+  for (let k = 1; k < n; k++) { const u = k / n, x = x0 + (x1 - x0) * u; if (o.tab && Math.abs(u - 0.5) < 0.08) { pts.push([x - 1, foot(u)]); pts.push([x - 1, foot(u) + o.tab]); pts.push([x + 1, foot(u) + o.tab]); pts.push([x + 1, foot(u)]); } else pts.push([x, foot(u)]); }
+  if (o.legs) { pts.push([x1 - 2.5, top + len - 1]); pts.push([x1 + 0.5, top + len + 5]); pts.push([x1 + 2.5, top + len + 2]); }
+  pts.push([x1 - 0.5, top + len * 0.7]); pts.push([x1 + 0.5, top + len * 0.45]); pts.push([x1 - 0.5, top]); sh.poly(pts, 1); }
+const hidePole = () => { const W = 72, Hh = 68, py = 24;
   return mk(W, Hh, (img) => {
     for (const hx of [8, 63]) { ceilHook(img, hx); rope(img, [[hx + 3, 8], [hx + 2, 14], [hx + 1, py - 2]], { w: 2, R: RG, b: 2 }); }
-    // the back halves first (darker, a step down), then the pole, then the front halves over it
-    const hides = [{ x0: 13, x1: 31, len: 26, back: 31, R: LS, b: 3, seed: 2, legs: true }, { x0: 31, x1: 49, len: 30, back: 34, R: WD, b: 3, seed: 5, hair: true, legs: true }, { x0: 49, x1: 64, len: 23, back: 27, R: BN, b: 1, seed: 8 }];
-    const edge = (h, x, L) => { const u = (x - h.x0) / (h.x1 - h.x0); let y = py + L + Math.round((H(x >> 1, 3, h.seed) - 0.5) * 3) - Math.round(Math.sin(u * Math.PI) * -1.5); if (h.legs && (u < 0.12 || u > 0.88)) y += 4; return y; };
-    for (const h of hides) hide(img, W, Hh, (sh) => { for (let x = h.x0 - 1; x <= h.x1 + 1; x++) for (let y = py; y < edge(h, x, h.back); y++) sh.set(x, y, 1); }, h.R, h.b - 1, { P: 6, ph: h.seed, seed: h.seed });
+    // three hides, gaps between: a bark-tanned hide, a brown hide with the hair on (white-patched), a limed pelt; the back halves (longer, a
+    // step darker, shifted west) first, then the pole, then the front halves over it
+    const hides = [{ x0: 13, x1: 29, len: 25, back: 31, R: LS, b: 4, seed: 2, legs: true, tab: 0 }, { x0: 34, x1: 51, len: 29, back: 33, R: WD, b: 3, seed: 5, hair: true, legs: true, tab: 6 }, { x0: 55, x1: 66, len: 21, back: 26, R: BN, b: 1, seed: 8, tab: 0 }];
+    for (const h of hides) hide(img, W, Hh, (sh) => halfHide(sh, h.x0 - 2, h.x1 - 1, py, h.back, h.seed + 1, { legs: h.legs }), h.R, h.b - 1, { P: 6, ph: h.seed, seed: h.seed });
     pole(img, 2, py + 1, 69, py + 1, 4, WD, 2, { grain: true, seed: 6 }); for (let j = 0; j < 4; j++) img.px(2, py - 1 + j, WD[j === 0 ? 3 : 1]);
-    for (const h of hides) { hide(img, W, Hh, (sh) => { for (let x = h.x0; x <= h.x1; x++) { const top = py - 2 + (x === h.x0 || x === h.x1 ? 1 : 0); for (let y = top; y < edge(h, x, h.len); y++) sh.set(x, y, 1); } }, h.R, h.b, { P: 7, ph: h.seed * 1.3, seed: h.seed, hair: h.hair });
-      for (let x = h.x0; x <= h.x1; x++) { over(img, x, py - 2 + (x === h.x0 || x === h.x1 ? 1 : 0), idx(h.R, h.b + 2)); over(img, x, py + 3, idx(h.R, h.b - 1)); } }
+    for (const h of hides) { hide(img, W, Hh, (sh) => { halfHide(sh, h.x0, h.x1, py - 1, h.len, h.seed, { legs: h.legs, tab: h.tab }); for (let x = h.x0 + 1; x < h.x1; x++) sh.set(x, py - 2, 1); }, h.R, h.b, { from: [(h.x0 + h.x1) / 2, py - 8], K: 7, ph: h.seed * 1.3, seed: h.seed, hair: h.hair });
+      for (let x = h.x0 + 1; x < h.x1; x++) over(img, x, py - 2, idx(h.R, h.b + 2)); }
+    redye(img, 33, py, 20, 40, (x, y) => blob(39, py + 12, 3.5, 5, 4)(x, y) || blob(47, py + 22, 3, 3, 9)(x, y), GB, 0);
     // the lashings round the pole's ends
     for (const lx of [7, 62]) for (let k = 0; k < 3; k++) { const X = lx + k * 2; for (let j = -1; j < 5; j++) img.px(X, py - 1 + j, RG[j === -1 ? 3 : j > 3 ? 1 : 2]); img.px(X + 1, py + 1, RG[3]); }
-    // the limed pelt dripping; the hair-on hide's dark spine line along its fold
-    drip(img, 54, edge(hides[2], 54, hides[2].back) , 2, BN, 1); drip(img, 60, edge(hides[2], 60, hides[2].len), 4, BN, 1);
+    // the limed pelt still dripping
+    drip(img, 58, py + 24, 2, BN, 1); drip(img, 63, py + 29, 3, BN, 1);
     return [];
   }); };
 
@@ -32,8 +41,8 @@ const skeinPoleC = () => mk(66, 54, (img) => {
   for (const x of [7, 58]) { ceilEye(img, x); chain(img, x, 9, 19, { s: 5, sp: 3 }); }
   pole(img, 2, 20, 63, 20, 3, EA, 3, { grain: true, seed: 3 }); img.px(2, 19, EA[3]); img.px(2, 20, EA[2]); img.px(2, 21, EA[1]);
   for (const x of [7, 58]) { for (let j = 18; j < 23; j++) { img.px(x - 1, j, I[2]); img.px(x + 1, j, I[3]); } img.px(x, 18, I[4]); img.px(x, 22, I[1]); }
-  [[13, 28, 1, 0.6, 2], [21, 31, 1, -0.4, 0], [29, 27, 2, 0.3, 3], [37, 30, 1, 0.7, 0], [45, 29, 0, -0.5, 2], [53, 26, 1, 0.2, 0]].forEach(([x, len, b, sw, dl], k) => {
-    skein(img, x, 22, len, 7, CP, b, { seed: k + 3, sway: sw, gap: 2, T: GB, tb: 2 });
+  [[12, 28, 1, 0.6, 2], [22, 31, 1, -0.4, 0], [32, 26, 0, 0.3, 3], [42, 30, 1, 0.7, 0], [52, 27, 0, -0.5, 2]].forEach(([x, len, b, sw, dl], k) => {
+    skein(img, x, 22, len, 6, CP, b, { seed: k + 3, sway: sw, gap: 2, T: GB, tb: 1 }); shade(img, x - 4, 22 + len - 5, 9, 6, 0);
     if (dl) { const X = x + Math.round(sw), Y = 22 + len; img.px(X, Y, CP[b + 1]); img.px(X - 1, Y, CP[b]); img.px(X, Y + 1, CP[b]); if (dl > 2) { img.px(X, Y + 3, CP[b + 1]); img.px(X, Y + 4, CP[b]); } } });
   return []; });
 
@@ -121,7 +130,7 @@ const ladleRack = () => mk(62, 66, (img) => {
   for (let x = 2; x < 60; x++) { img.px(x, 17, I[x > 55 ? 5 : 4]); img.px(x, 18, I[2]); } for (const x of [6, 55]) { img.px(x, 16, I[3]); }
   // the dye stick, hooked over the bar by its crook, hanging behind the others; stained dark where it goes into the vat
   rope(img, [[17, 22], [17.5, 17], [20, 14.5], [22.5, 16], [23, 19]], { w: 2, R: WD, b: 3, lay: 99 });
-  for (let y = 22; y < 62; y++) { img.px(16, y, WD[y > 46 ? 1 : 2]); img.px(17, y, WD[y > 46 ? 2 : 3]); } redye(img, 15, 47, 4, 16, () => true, GL, 0, 2);
+  for (let y = 22; y < 62; y++) { img.px(16, y, WD[y > 46 ? 1 : 2]); img.px(17, y, WD[y > 46 ? 2 : 3]); } redye(img, 15, 47, 4, 16, () => true, GL, -1, 1);
   // the copper dipper: handle down from an S-hook, the bowl face-on, its rim lit, the inside dark with the liquor's stain
   const lx = 28, ly = sHook(img, lx, 19); for (let y = ly; y < ly + 18; y++) { img.px(lx - 1, y, ZR[2]); img.px(lx, y, ZR[3]); } img.px(lx - 1, ly, ZR[1]); img.px(lx, ly, ZR[4]);
   for (let y = ly + 17; y < ly + 30; y++) for (let x = lx - 7; x <= lx + 6; x++) { const dx = x + 0.5 - lx, dy = y + 0.5 - (ly + 23.5), d = Math.hypot(dx / 6.5, dy / 6); if (d > 1) continue;
@@ -133,7 +142,7 @@ const ladleRack = () => mk(62, 66, (img) => {
   // the paddle: a hole in its handle over the hook, a broad blade stained madder
   const px = 51, py = sHook(img, px, 19); for (let y = py; y < py + 16; y++) { img.px(px - 1, y, WD[3]); img.px(px, y, WD[4]); } ring(img, px - 0.5, py + 1, 0.2, 1.5, WD, 3);
   for (let y = py + 16; y < py + 36; y++) { const hw = y < py + 19 ? 1 + (y - py - 16) : 3; for (let x = px - hw - 1; x <= px + hw - 1; x++) img.px(x, y, WD[x === px + hw - 1 ? 4 : x === px - hw - 1 ? 2 : 3]); }
-  redye(img, px - 5, py + 25, 9, 11, (x, y) => y > py + 25 + ((x * 3) % 3), CP, -1, 2); for (let x = px - 4; x <= px + 2; x++) img.px(x, py + 36, x === px + 2 ? CP[1] : CP[0]);
+  redye(img, px - 5, py + 25, 9, 11, (x, y) => y > py + 25 + ((x * 3) % 3), CP, -1, 1); for (let x = px - 4; x <= px + 2; x++) img.px(x, py + 36, x === px + 2 ? CP[1] : CP[0]);
   return []; });
 
 export const ITEMS = [

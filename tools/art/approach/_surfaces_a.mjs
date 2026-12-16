@@ -115,7 +115,7 @@ export const ITEMS = [
       const cuts = fit(S, (k, q) => 28 + Math.floor(q * 30), bi * 7 + 1, 14); let x = Math.floor(hash(bi, 2, 61) * 30);
       cuts.forEach((w, n) => { const b = [3.8, 4.3, 4.7][Math.floor(hash(n, bi, 62) * 3)], back = hash(n, bi, 63) < 0.3;
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const xx = x + i, yy = y0 + j, k = (((yy % S) + S) % S) * S + (((xx % S) + S) % S), pl = PV.id[k], pd = PV.d[k];
-          let t = b + [-0.35, 0, 0.4][pl % 3]; if (pd < 0.6) t -= 0.5; else if (pd < 1.6 && PV.nx[k] * L[0] + PV.ny[k] * L[1] > 0.3) t += 0.4;   // plane edges: a soft step, lit toward the moon
+          let t = b + [-0.35, 0, 0.4][pl % 3]; if (pd < 1.6 && PV.nx[k] * L[0] + PV.ny[k] * L[1] > 0.3) t += 0.4;   // plane edges: a soft step, lit toward the moon
           if (j > h - 7) { const r = hash(Math.floor((xx + 50) / 3), Math.floor(yy / 2), 71); t += r < 0.3 ? -0.9 : r > 0.75 ? 0.6 : 0; }               // the rough toe where the plate snapped
           if (back) { t -= 1.1; if (j < 3) t = b - 2.2; if (i >= w - 3) t -= 0.9; }
           if (j === 0) t = 0.8; else if (j === 1 && !back) t = b + 1.5; else if (j === h - 1) t -= 0.6;

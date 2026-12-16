@@ -2,22 +2,18 @@
 //  tn_loft_louvres | tn_pegged_hides | tn_skein_racks | tn_tanbark_stack | tn_watch_planking
 import { settle, P, G, idx, hash, lift, soak, mkI, rect, line, fit, field, paintCells, cellMap, cid, cset, pit, box, stud, pole, skein, oldStain, LS, ST, WD, EA, BK, IR, LM, BN, FC, GM, LT, DT, RB, CP, CPP, GL, PO, GD, HL, MADDER, WOAD, WELD, MADDER_O, WOAD_O, WELD_O, LIQUOR_O } from './_surfaces_kit.mjs';
 
-// a hide's outline: a stretched skin (body, four leg tabs, a neck tab) as a set of pegs around it; the edge between two pegs is
-// pulled in toward the middle (the scallop of a pegged skin). Returns { inside(x, y), pegs: [[x, y]] } in local coordinates.
+// a hide's outline as it is pegged out to dry: a body with the neck at the top, the four legs pulled out into points at the corners
+// and a tail stub at the foot; a peg at every point and at the middle of every long side; the edge between two pegs is pulled in
+// (the scallop of a pegged skin). Every hide gets its own proportions. Returns { inside(x, y), pegs: [[x, y]] } (local coordinates).
 function hideShape(w, h, seed) {
-  const q = (n) => hash(n, seed, 91), cx = w / 2, cy = h / 2, pts = [];
-  // pegs at angles round an ellipse, the four legs and the neck pulled further out
-  const legs = [0.62 + q(1) * 0.12, 2.36 + q(2) * 0.12, 3.82 + q(3) * 0.12, 5.6 + q(4) * 0.12], neck = 4.71 + (q(5) - 0.5) * 0.2, tail = 1.57 + (q(6) - 0.5) * 0.2;
-  const n = 14 + Math.floor(q(7) * 4);
-  for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832 + q(8) * 0.3; let r = 0.78 + (q(k + 20) - 0.5) * 0.12;
-    for (const L of legs) { const d = Math.abs(((a - L + 9.42) % 6.2832) - 3.14); if (d < 0.32) r += (0.32 - d) * 0.9; }
-    { const d = Math.abs(((a - neck + 9.42) % 6.2832) - 3.14); if (d < 0.3) r += (0.3 - d) * 0.7; }
-    { const d = Math.abs(((a - tail + 9.42) % 6.2832) - 3.14); if (d < 0.18) r += (0.18 - d) * 0.8; }
-    pts.push([cx + Math.cos(a) * r * cx, cy + Math.sin(a) * r * cy]); }
-  // inside: polygon with each edge bowed inward at its middle (a scallop of depth ~ 8% of its length)
-  const poly = []; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; poly.push(a); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]); const dx = cx - mx, dy = cy - my, dl = Math.hypot(dx, dy) || 1; poly.push([mx + (dx / dl) * len * 0.1, my + (dy / dl) * len * 0.1]); }
+  const q = (n) => hash(n, seed, 91) - 0.5, fl = hash(seed, 2, 93) < 0.5;
+  const leg = 0.08 + hash(seed, 1, 92) * 0.1, base = [[0.42, 0.02], [0.58, 0.02], [0.63, 0.15], [0.8, 0.2], [0.98 + leg * 0.2, 0.1 - leg * 0.3], [0.85, 0.33], [0.87, 0.5], [0.85, 0.66], [0.99, 0.92 + leg * 0.2], [0.72, 0.85], [0.56, 0.9], [0.5, 0.99], [0.44, 0.9], [0.28, 0.85], [0.01, 0.9 + leg * 0.1], [0.15, 0.66], [0.13, 0.5], [0.15, 0.33], [0.02 - leg * 0.2, 0.12 - leg * 0.2], [0.2, 0.2], [0.37, 0.15]];
+  const pts = base.map(([u, v], k) => [((fl ? 1 - u : u) + q(k) * 0.07) * w, (v + q(k + 40) * 0.05) * h]);
+  // pegs at the points that stick out (legs, neck, tail, flanks); the others are the hollows between them
+  const pegIdx = [0, 1, 4, 6, 8, 11, 14, 16, 18], pegs = pegIdx.map((k) => pts[k]);
+  const poly = []; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; poly.push(a); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]); const dx = w / 2 - mx, dy = h / 2 - my, dl = Math.hypot(dx, dy) || 1; poly.push([mx + (dx / dl) * len * 0.12, my + (dy / dl) * len * 0.12]); }
   const inside = (x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (((yi > y) !== (yj > y)) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
-  return { inside, pegs: pts };
+  return { inside, pegs };
 }
 
 export const ITEMS = [
@@ -33,11 +29,11 @@ export const ITEMS = [
     for (const [bx, bw] of bays) {
       for (let y = 0; y < S; y++) { const r = y % 64; const rail = r < 7, j = (r - 7) % 7, gap = !rail && j >= 4;
         for (let x = bx + PO_W; x < bx + bw; x++) { const xi = x - bx - PO_W, W = bw - PO_W;
-          if (rail) { P(im, x, y, idx(WD, [3.6, 3, 2.6, 2.4, 2.2, 1.8, 1].slice(r)[0] + (xi === W - 1 ? 0.5 : 0))); continue; }
+          if (rail) { P(im, x, y, idx(WD, [3.4, 2.8, 2.4, 2.2, 2, 1.6, 0.8].slice(r)[0] + (xi === W - 1 ? 0.5 : 0))); continue; }
           const board = Math.floor((r - 7) / 7), missing = (bx === 44 && board === 4 && Math.floor(y / 64) === 0), split = bx === 86 && board === 2 && Math.floor(y / 64) === 1 && xi > 14 && xi < 26;
           if (gap || missing) { const h = inside[y * S + x], deep = j === 4 || (missing && j === 0); if (h >= 0) { const [R, b] = HIDE[h >> 2]; P(im, x, y, idx(R, b + (h & 3) * 0.5 - (deep ? 0.8 : 0))); } else P(im, x, y, idx(EA, deep ? 0 : 0.6)); continue; }
           // the board's face: lit lip, the face, the shaded lower edge; a short grain cluster here and there along it
-          let t = [3.5, 2.9, 2.5, 2][j] + (xi === W - 1 ? 0.4 : xi === 0 ? -0.6 : 0); if (j > 0 && j < 3 && hash(Math.floor((xi + board * 5) / 6), board + y, 7) < 0.18) t -= 0.6;
+          let t = [3.2, 2.5, 2.1, 1.6][j] + (xi === W - 1 ? 0.4 : xi === 0 ? -0.6 : 0); if (j > 0 && j < 3 && hash(Math.floor((xi + board * 5) / 6), board + y, 7) < 0.18) t -= 0.6;
           if (split && j === 2) t = 0.6;
           P(im, x, y, idx(WD, t));
         }
@@ -57,13 +53,13 @@ export const ITEMS = [
     for (const w of ws) { const t = [1.4, 1.8, 2.1][Math.floor(hash(x, 1, 17) * 3)]; for (let y = 0; y < S; y++) for (let i = 0; i < w; i++) P(im, x + i, y, idx(WD, i === 0 ? 0.4 : t + (i === w - 1 ? 0.5 : 0) + (hash(x + i, y >> 3, 18) < 0.06 ? -0.6 : 0)));
       for (const y of [30, 94]) { P(im, x + 3, y, idx(IR, 2)); P(im, x + w - 4, y, idx(IR, 2)); } x += w; }
     // the hides: x, y (top left), w, h, colour [R, base], seed
-    const H = [[2, 4, 40, 52, [GM, 2], 1], [50, 10, 34, 44, [FC, 2.3], 2], [90, 2, 36, 56, [FC, 1.3], 3], [16, 66, 30, 40, [LT, 2.6], 4], [56, 62, 40, 58, [GM, 1.7], 5], [100, 70, 26, 38, [FC, 2.7], 6]];
+    const H = [[0, 2, 44, 56, [GM, 2], 1], [48, 12, 34, 42, [FC, 2.3], 2], [86, 0, 40, 58, [FC, 1.4], 3], [14, 64, 32, 42, [LT, 2.6], 4], [52, 60, 42, 62, [GM, 1.6], 5], [98, 66, 30, 44, [FC, 2.8], 6]];
     for (const [hx, hy, w, h, [R, b], sd] of H) { const { inside, pegs } = hideShape(w, h, sd), I = (i, j) => inside(i + 0.5, j + 0.5);
       for (let j = -2; j < h + 2; j++) for (let i = -2; i < w + 2; i++) { if (!I(i, j)) continue;
         const up = !I(i, j - 1), dn = !I(i, j + 1), rt = !I(i + 1, j), lf = !I(i - 1, j);
         let t = b + ((i - w / 2) - (j - h / 2)) / (w + h) * 1.2;                      // the skin is lit a touch toward its upper right
         if (up || rt) t += 0.9; else if (dn || lf) t -= 0.9;
-        if (hash(Math.floor((i + sd * 3) / 4), Math.floor((j + sd) / 3), 92) < 0.12 && !up && !dn) t -= 0.6;     // patches where the fat was thick
+        { const u = i / w - 0.5, v = j / h - 0.5, a = Math.atan2(v, u); if (Math.hypot(u * 1.6, v) * (1 + 0.25 * Math.sin(a * 4 + sd)) < 0.2 + 0.06 * Math.sin(sd)) t += R === LT ? 0.6 : -0.5; }   // the thick of the back, a step off the rest
         P(im, hx + i, hy + j, idx(R, t)); }
       // the shadow the skin's thickness throws on the boards (west and under)
       for (let j = -2; j < h + 3; j++) for (let i = -3; i < w + 2; i++) if (!I(i, j) && (I(i + 1, j) || I(i, j - 1) || I(i + 1, j - 1))) lift(im, hx + i, hy + j, -1);
@@ -80,7 +76,7 @@ export const ITEMS = [
     const S = 128, im = mkI(S, EA, 1);
     // a dark board wall behind (it is all but hidden)
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const b = Math.floor(x / 16); P(im, x, y, idx(EA, x % 16 === 0 ? 0.4 : 1.4 + (hash(b, 1, 3) < 0.4 ? 0.5 : 0) + ((x % 16) === 15 ? 0.4 : 0))); }
-    const BATCH = [[CP[0], CP[1], CP[2]], [HL[2], HL[3], HL[4]], [GL[0], GL[1], GL[2]], [PO[1], PO[2], PO[3]], [GD[0], RB[2], RB[3]], [GD[0], GD[1], RB[3]], [GM[1], GM[2], GM[3]], [BN[0], BN[1], BN[2]]];
+    const BATCH = [[CP[0], CP[1], HL[4]], [HL[2], HL[3], HL[4]], [GL[0], GL[1], PO[3]], [PO[1], PO[2], PO[3]], [GD[0], RB[2], RB[3]], [GD[0], GD[1], RB[2]], [GM[0], GM[1], GM[2]], [BN[0], BN[1], LM[2]]];
     for (const [py, sd] of [[4, 1], [68, 2]]) {
       // the pole: round, 4 rows, oak, carried on iron brackets every 64 (a strap down to a spike in the wall)
       for (let x2 = 0; x2 < S; x2++) for (let j = 0; j < 4; j++) P(im, x2, py + 1 + j, idx(WD, [3.6, 3, 2.4, 1.2][j]));

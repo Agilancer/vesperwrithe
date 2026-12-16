@@ -167,8 +167,8 @@ export function boiler(T, cx, yb, w = 56, h = 40, o = {}) { const x0 = Math.roun
 export function steam(T, x, y, h, o = {}) { const sd = o.seed ?? 1, drift = o.drift ?? 0.3, R = o.R ?? Cd, b = o.base ?? 3.3, step = o.step ?? 7, n = Math.max(2, Math.ceil(h / step)), L = [];
   for (let i = 0; i < n; i++) { const t = i / n; L.push([x + i * step * drift + (H0(i, 1, sd) - 0.5) * 6, y - i * step, (o.r0 ?? 4) + t * (o.r1 ?? 12) + H0(i, 2, sd) * 2.5, t]); }
   for (let i = n - 1; i >= 0; i--) { const [cx, cy, r, t] = L[i], fade = t > 0.7 ? (t - 0.7) / 0.3 : 0;
-    for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) { const u = (xx + 0.5 - cx) / r, v = (yy + 0.5 - cy) / r, d = u * u + v * v; if (d > 1) continue; if (fade && bayer(xx, yy) < fade * 0.9) continue;
-      const l = u * 0.7 - v * 0.7, inner = Math.hypot(u - 0.35, v + 0.35) < 0.55; T.px(xx, yy, at(R, b + (inner && l > 0.2 ? 1.2 : l > -0.35 ? 0.4 : -0.6) - t * 0.8)); } } }
+    for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r); xx <= cx + r; xx++) { const u = (xx + 0.5 - cx) / r, v = (yy + 0.5 - cy) / r, d = u * u + v * v; if (d > 1) continue;
+      const l = u * 0.7 - v * 0.7, inner = Math.hypot(u - 0.35, v + 0.35) < 0.55; if (fade && d > 0.55 && bayer(xx, yy) < fade) continue; T.px(xx, yy, at(R, b + (inner && l > 0.2 ? 1.2 : l > -0.35 ? 0.4 : -0.6) - t * 0.8)); } } }
 // one dyed skein: a twisted hank hung over a pole at (x, y): `w` wide (4..6), `len` long, diagonal twist bands in its three dye tones, a tie at the neck, a rounded loop foot
 export function skein(T, x, y, len, dye = DYE.madder, o = {}) { const w = o.w ?? 5, tw = o.tw ?? 3;
   for (let j = 0; j < len; j++) { const nar = j < 2 ? 1 : j > len - 3 ? (j === len - 1 ? 2 : 1) : 0; for (let i = nar; i < w - nar; i++) { const band = Math.floor((j + i * (o.dir ?? 1)) / tw) % 3; let c = dye[band === 0 ? 2 : band === 1 ? 1 : 0]; if (i === w - 1 - nar && band !== 2) c = dye[Math.min(2, (band === 0 ? 2 : 1) + 0)]; if (i === nar && band === 0) c = dye[1]; T.px(x + i, y + j, c); } }
@@ -226,13 +226,16 @@ const K_shade = (c) => lit(c, -1);
 // ---- bark, the mill and the yards -------------------------------------------------------------------------------------------------------------------------------
 // stacked tanbark: oak bark slabs laid convex side up in rows 5 tall, each slab 9..22 long: rough dark bark on its back, the pale tan inner face under its curl,
 // a shadow gap beneath, the ends rounded; rows offset, a slab here and there curled up proud
-export function barkStack(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1;
-  for (let y = y0; y < y1; y++) { const d = y1 - 1 - y, row = Math.floor(d / 5), ry = 4 - (d - row * 5); let s = (wrapS(T, x0) + Math.floor(H0(row, 1, sd) * 13)), k = 0;
-    for (let x = x0; x < x1; x++) { const sx = wrapS(T, x) + Math.floor(H0(row, 1, sd) * 13) + 4096, cell = Math.floor(sx / 16), j = Math.round((H0(cell, row, sd + 2) - 0.5) * 8), loc = sx - cell * 16;
-      let a = j, idx = cell; if (loc < a) { idx = cell - 1; a = Math.round((H0(cell - 1, row, sd + 2) - 0.5) * 8) - 16; } const nb = 16 + Math.round((H0(idx + 1, row, sd + 2) - 0.5) * 8), lx = (loc - a), sw = nb - a; const hv = H0(idx, row, sd + 3), curl = hv > 0.86;
-      let c; const end = lx <= 0 || lx >= sw - 1, corner = (lx === 1 || lx === sw - 2) && (ry === 0 || ry === 3);
-      if (end || ry === 4 || corner) c = Dp[0]; else if (ry === 0) c = at(Bk, 3 + (curl ? 0.6 : 0) + (lx > sw * 0.7 ? 0.5 : 0)); else if (ry === 1) c = at(Bk, 1.8 + (H0(Math.floor(x / 3), row, sd + 4) > 0.7 ? 0.8 : 0)); else c = at(o.inner ?? Wd, (ry === 2 ? 2.4 : 1.6) + (lx > sw * 0.6 ? 0.6 : 0) - (hv < 0.25 ? 0.6 : 0));
-      T.px(x, y, c); } } }
+export function barkStack(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, IN = o.inner ?? Fc; let yb = y1, row = 0;
+  while (yb > y0) { const th = 4 + Math.floor(H0(row, 9, sd) * 3); let x = x0 - Math.floor(H0(row, 1, sd) * 12), k = 0;
+    while (x < x1) { const sw = 9 + Math.floor(H0(k, row, sd + 2) * 15), lift = H0(k, row, sd + 4) > 0.7 ? 1 : 0, ty = yb - th - lift, flip = H0(k, row, sd + 5) > 0.82;
+      for (let i = 0; i < sw; i++) { const xx = x + i; if (xx < x0 || xx >= x1) continue; const curl = (i === 0 || i === sw - 1) ? 1 : 0, u = i / sw;
+        for (let j = 0; j < th; j++) { const yy = ty + j + curl; if (yy < y0 || yy >= yb) continue; let c;
+          if (i === sw - 1 && j > 0) c = Dp[0]; else if (j === th - 1) c = Dp[0];
+          else if (!flip ? j < 2 : j >= th - 3) c = at(Bk, (j === 0 && !flip ? 3.2 : 2) + (u > 0.75 ? 0.6 : 0) + (H0(Math.floor(xx / 3), row, sd + 6) > 0.72 ? -0.8 : 0));
+          else c = at(IN, 2.3 + (j === 2 && !flip ? 0.6 : 0) + (u > 0.7 ? 0.6 : u < 0.15 ? -0.6 : 0)); T.px(xx, yy, c); } }
+      x += sw; k++; }
+    yb -= th - 1; row++; } }
 // a runner stone seen face-on: a dressed gritstone disc of radius r (furrow rings, a lit upper-right edge), an iron hub plate and the axle's square end
 export function runner(T, cx, cy, r, o = {}) { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d > r) continue; const l = (dx - dy) / r, ring = Math.abs(d - r * 0.62) < 0.7 || Math.abs(d - r * 0.36) < 0.6;
     T.px(x, y, d > r - 1.2 ? at(St, l > 0.3 ? 5 : l < -0.5 ? 2 : 3) : ring ? at(St, 2.2) : at(St, 3 + (l > 0.5 ? 0.8 : l < -0.4 ? -0.7 : 0) + (H0(Math.floor(x / 3), Math.floor(y / 3), 6) > 0.82 ? -0.6 : 0))); }
@@ -283,10 +286,12 @@ export function house(T, o) { const { x0, w, yb } = o, x1 = x0 + w, g = o.g ?? 9
 const K_vn = (x, y, s) => vnoise(x, y, s);
 // lime render over rubble (x0..x1, y0..y1): a pale coat broken away in a few large patches to the stone beneath (the break's upper lip shadowed, lower lip lit),
 // streaked darker toward its foot; o.splash adds a dye splash band at vat height (clusters of 2..4 px, dull) with drips under it
-export function render(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, hole = (x, y) => vnoise(x / 16, y / 11, sd) + (y - y0) / (y1 - y0) * 0.12 < (o.loss ?? 0.34);
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (hole(x, y)) { if (!hole(x, y - 1)) T.px(x, y, Ls[1]); continue; } const q = (y - y0) / (y1 - y0); let t = (o.b ?? 1.3) + (x > x1 - 3 ? 0.5 : 0) - (q > 0.7 ? 0.5 : 0) - (vnoise(x / 3, y / 18, sd + 2) > 0.72 ? 0.6 : 0); if (hole(x, y + 1)) t += 0.9; T.px(x, y, at(Lm, t)); }
-  if (o.splash) { const [sy0, sy1] = o.splash, D = DYE[o.dye ?? 'madder']; for (let y = sy0; y < sy1; y++) for (let x = x0; x < x1; x++) { if (!T.a(x, y)) continue; const n = vnoise(x / 3, y / 2.5, sd + 5); if (n > 0.68) T.px(x, y, D[n > 0.8 ? 1 : 0]); }
-    for (let k = 0; k < (x1 - x0) / 9; k++) { const dx = x0 + 3 + Math.floor(H0(k, 1, sd) * (x1 - x0 - 6)), l = 6 + Math.floor(H0(k, 2, sd) * 14); for (let j = 0; j < l; j++) T.px(dx + (j > l * 0.6 && H0(k, 3, sd) > 0.5 ? 1 : 0), sy1 + j, D[j < l * 0.5 ? 1 : 0]); } } }
+export function render(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 1, foot = (x) => y1 - Math.round((o.footH ?? 10) * (0.4 + 0.6 * vnoise(x / 9, 1, sd))), sp = o.spalls ?? 2, SP = [];
+  for (let k = 0; k < sp; k++) SP.push([x0 + 8 + H0(k, 1, sd) * (x1 - x0 - 16), y0 + 8 + H0(k, 2, sd) * (y1 - y0 - 24), 6 + H0(k, 3, sd) * 8, 4 + H0(k, 4, sd) * 5]);
+  const hole = (x, y) => y >= foot(x) || SP.some(([cx, cy, rx, ry]) => { const u = (x - cx) / rx, v = (y - cy) / ry; return u * u + v * v + (vnoise(x / 3, y / 3, sd + 9) - 0.5) * 0.6 < 1; });
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (hole(x, y)) { if (!hole(x, y - 1) && y > y0) T.px(x, y, Ls[1]); continue; } const q = (y - y0) / (y1 - y0); let t = (o.b ?? 1.2) + (x > x1 - 3 ? 0.4 : 0) - (q > 0.75 ? 0.4 : 0) - (vnoise(x / 2.5, y / 16, sd + 2) > 0.74 ? 0.5 : 0); if (hole(x, y + 1)) t += 0.7; T.px(x, y, at(Lm, Math.min(2, t))); }
+  if (o.splash) { const [sy0, sy1] = o.splash, D = DYE[o.dye ?? 'madder']; for (let y = sy0; y < sy1; y++) for (let x = x0; x < x1; x++) { if (!T.a(x, y)) continue; const n = vnoise(x / 3, y / 2.5, sd + 5); if (n > 0.7) T.px(x, y, D[n > 0.82 ? 1 : 0]); }
+    for (let k = 0; k < (x1 - x0) / 10; k++) { const dx = x0 + 3 + Math.floor(H0(k, 1, sd) * (x1 - x0 - 6)), l = 5 + Math.floor(H0(k, 2, sd) * 12); for (let j = 0; j < l; j++) if (T.a(dx, sy1 + j)) T.px(dx + (j > l * 0.6 && H0(k, 3, sd) > 0.5 ? 1 : 0), sy1 + j, D[j < l * 0.5 ? 1 : 0]); } } }
 // a segmental brick arch opening (cx, yb, w wide, h to the crown): a ring of burnt headers (radial joints), the inside dark, returns the springing y
 export function brickArch(T, cx, yb, w, h, o = {}) { const hw = w / 2, rise = o.rise ?? Math.round(w * 0.22), R = (hw * hw + rise * rise) / (2 * rise), cy = yb - h + R, spring = yb - h + rise, ring = 6;
   for (let y = yb - h - ring - 1; y < yb; y++) for (let x = Math.floor(cx - hw - ring); x < cx + hw + ring; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), inArc = y < spring;

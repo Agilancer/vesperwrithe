@@ -75,7 +75,7 @@ export function cycloIds(x0, y0, x1, y1, o = {}) { const sz0 = o.sz ?? 30, szy =
   return { get: (x, y) => (x < x0 - 2 || y < y0 - 2 || x >= x1 + 2 || y >= y1 + 2 ? -1 : id[(y - y0 + 2) * w + (x - x0 + 2)]) }; }
 export function cyclo(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? CY, sd = o.seed ?? 1, base = o.base ?? 2.4, I = cycloIds(x0, y0, x1, y1, o), mask = o.mask;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (mask && !mask(x, y)) continue; const id = I.get(x, y); if (I.get(x + 1, y) !== id || I.get(x, y + 1) !== id) { T.px(x, y, o.joint ?? Dp[0]); continue; }
-    const bh = hash(id, 3, sd); let v = base + (bh < 0.22 ? -0.7 : bh > 0.8 ? 0.5 : 0);
+    const bh = hash(id, 3, sd); let v = base + (bh < 0.22 ? -0.7 : bh > 0.8 ? 0.5 : 0) + (o.vol ? o.vol(x, y) : 0);
     if (I.get(x, y - 1) !== id) v += 1.7; else if (I.get(x, y - 2) !== id) v += 0.9; else if (I.get(x + 2, y) !== id) v += 0.8; else if (I.get(x, y + 2) !== id || I.get(x - 1, y) !== id) v -= 0.8;
     if (vnoise(x / 7 + bh * 20, y / 5, sd + 3) > (o.patch ?? 0.7)) v -= 0.8;   // a weathered patch
     if (o.lichen && vnoise(x / 9, y / 2.5, sd + 9) > 0.8 && I.get(x, y - 3) === id) { T.px(x, y, at(o.lichen, 1 + (hash(x >> 2, y, 2) > 0.5 ? 1 : 0))); continue; }
@@ -185,6 +185,26 @@ export function corbelArch(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 
 export function scree(T, x0, x1, yb, prof, o = {}) { const sd = o.seed ?? 4; cyclo(T, x0, Math.min(...Array.from({ length: x1 - x0 }, (_, i) => prof(x0 + i))), x1, yb, { R: o.R ?? BS, sz: o.sz ?? 9, szy: o.szy ?? 6, seed: sd, base: o.t ?? 2.2, jit: 0.45, period: o.period, mask: (x, y) => y >= prof(x), patch: 0.85 }); }
 // the switchback road's edge seen side-on: a coping of big blocks on top of a wall (a parapet), lit along its top
 export function coping(T, x0, x1, y, h = 6, o = {}) { const R = o.R ?? CY, sd = o.seed ?? 2; let x = x0, k = 0; while (x < x1) { const bw = (o.bw ?? 22) + Math.floor(hash(k, 1, sd) * 14) - 6, xe = Math.min(x + bw, x1); for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < xe; xx++) T.px(xx, yy, xx === x ? Dp[0] : at(R, (yy === y ? 4 : yy === y + 1 ? 3.2 : yy === y + h - 1 ? 1.4 : 2.5) + (xx >= xe - 2 ? 0.5 : 0))); x = xe; k++; } }
+
+// ---- road furniture ---------------------------------------------------------------------------------------------------------------------------------------------------------
+// a parapet on a retaining wall: a low wall of small cyclopean blocks x0..x1 standing on y (its foot), h tall, with a coping of long stones on top
+export function parapet(T, x0, x1, y, h = 14, o = {}) { cyclo(T, x0, y - h + 5, x1, y, { sz: o.sz ?? 14, szy: 8, seed: o.seed ?? 5, base: (o.base ?? 2.2), period: o.period, ref: y }); coping(T, x0 - 1, x1 + 1, y - h, 5, { seed: (o.seed ?? 5) + 1, bw: 18 }); }
+// a blind RELIEVING ARCH set in cyclopean work: a ring of long wedge voussoirs (rw deep) over a span w springing at ys, its infill set back in small dark blocks
+export function reliefArch(T, cx, ys, w, o = {}) { const hw = w / 2, rw = o.rw ?? 10, R = o.R ?? CY, nv = o.nv ?? 7, pointed = o.pointed;
+  const inner = (x, y) => { const dx = x + 0.5 - cx, dy = ys - y; if (dy < 0) return Math.abs(dx) < hw; if (pointed) { const r = w * 0.8, ox = dx < 0 ? cx - hw + r : cx + hw - r; return Math.hypot(x + 0.5 - ox, dy) < r && Math.abs(dx) < hw; } return Math.hypot(dx, dy) < hw; };
+  cyclo(T, Math.round(cx - hw), Math.round(ys - hw - 2), Math.round(cx + hw), o.yb ?? ys + 40, { sz: 11, szy: 7, seed: (o.seed ?? 3) + 50, base: (o.base ?? 2.2) - 1.1, mask: (x, y) => inner(x, y), period: o.period });
+  for (let y = Math.round(ys - hw - rw - (pointed ? hw * 0.5 : 0)); y < ys; y++) for (let x = Math.round(cx - hw - rw); x < cx + hw + rw; x++) { if (inner(x, y)) continue; const dx = x + 0.5 - cx, dy = ys - y + 0.5;
+    let r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (pointed) { const rr = w * 0.8, ox = dx < 0 ? -hw + rr : hw - rr; r = Math.hypot(dx - ox, dy) - (rr - hw); a = Math.atan2(dy, dx); }
+    if (r > hw + rw) continue; const k = Math.floor(a / Math.PI * nv), ka = a / Math.PI * nv - k, key = k === (nv >> 1); if (ka < 0.08 || r < hw + 1) { T.px(x, y, Dp[0]); continue; }
+    let v = (o.base ?? 2.2) + 0.4 + (key ? 0.6 : 0) + (r > hw + rw - 2 ? 1.2 : 0) + (ka > 0.85 ? 0.6 : 0) - (ka < 0.2 ? 0.5 : 0); if (vnoise(x / 5, y / 4, 21) > 0.72) v -= 0.8; T.px(x, y, at(R, v)); } }
+// an iron fire basket on a tripod: the basket (ribs) with its foot at yb, coals only (the flame is the engine's / a far dim cluster after the fog)
+export function tripod(T, cx, yb, h = 40, o = {}) { for (const dx of [-8, 0, 8]) T.seg(cx + dx * 0.25, yb - h + 6, cx + dx, yb - 1, 2, dx > 0 ? Ir[3] : Ir[1]); for (let j = 0; j < 9; j++) { const hw = 6 - Math.floor(j / 3); for (let i = -hw; i <= hw; i++) T.px(cx + i, yb - h + j, (i + j) % 3 === 0 ? Dp[0] : at(Ir, 1.5 + (i > 0 ? 1 : 0))); } T.hline(cx - 7, cx + 7, yb - h, Ir[3]); }
+// an empty GIBBET: an upright post, an arm braced from it, a chain and a hooped cage (empty) whose foot is at cageY; the post's foot at yb
+export function gibbet(T, x, yb, h = 120, o = {}) { const dir = o.dir ?? 1, arm = o.arm ?? 34, cw = o.cw ?? 14, ch = o.ch ?? 26, ya = yb - h, R = o.R ?? Bk;
+  for (let y = ya; y < yb; y++) for (let i = 0; i < 5; i++) T.px(x + i, y, at(R, i === 0 ? 0.6 : i >= 3 ? 2.8 : 1.8)); for (let i = -2; i < arm; i++) for (let j = 0; j < 4; j++) T.px(x + 2 + dir * i, ya + 2 + j, at(R, j === 0 ? 3 : j === 3 ? 0.8 : 1.8));
+  T.seg(x + 2 + dir * 2, ya + 26, x + 2 + dir * 18, ya + 6, 2, R[1]); const hx = x + 2 + dir * (arm - 4); for (let y = ya + 6; y < ya + 6 + (o.chain ?? 14); y += 3) { T.rect(hx - 1, y, 2, 2, Ir[2]); T.px(hx, y + 2, Ir[1]); }
+  const cy0 = ya + 6 + (o.chain ?? 14), cx0 = hx - cw / 2; for (let y = cy0; y < cy0 + ch; y++) { const q = (y - cy0) / ch, dome = q < 0.2 ? Math.sqrt(1 - ((0.2 - q) / 0.2) ** 2) : 1, hw = cw / 2 * dome;
+    for (let x = Math.round(hx - hw); x < Math.round(hx + hw); x++) { const bar = Math.abs(x - hx) >= hw - 1 || (Math.round(x - cx0) % 4 === 0); const hoop = (y - cy0) % 9 === 0 || y === cy0 + ch - 1; if (bar || hoop) T.px(x, y, (x > hx) ? Ir[3] : Ir[2]); } } T.rect(hx - 1, cy0 - 2, 2, 2, Ir[3]); }
 
 // ---- an object: paint on a canvas, crop to its bounds, add the dark outline, pad to at least 100 x 100 (empty; the foot stays bottom centre) -------------------------------
 export function mk(W, H, fn, o = {}) { const T = new Cv(W, H); fn(T, W, H); const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, Dp[0]);

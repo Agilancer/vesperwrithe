@@ -144,8 +144,8 @@ export function hank(img, x, y, len, w, R, b, o = {}) { const per = o.per ?? 6, 
 export function skein(img, x, y, len, w, R, b, o = {}) { const seed = o.seed ?? 1, gap = o.gap ?? 2, sway = o.sway ?? 0;
   for (let j = 0; j < len; j++) { const v = j / len, X = x + Math.round(sway * v * v), hw = w / 2 + (v < 0.12 ? -0.5 : v > 0.82 ? -(v - 0.82) * w * 1.6 : Math.sin(v * Math.PI) * 0.6), sl = v < 0.5 ? gap * (1 - v * 2) : 0;
     for (let i = Math.round(-hw); i < Math.round(hw); i++) { const u = (i + hw + 0.5) / (2 * hw); if (Math.abs(i + 0.5) < sl / 2) { if (j < 3) continue; img.px(X + i, y + j, idx(R, b - 2)); continue; }
-      const strand = H(i + 7, Math.floor((j + H(i, 3, seed) * 6) / 5), seed), lane = Math.floor(u * 4); let t = b + (u > 0.72 ? 1 : u < 0.22 ? -1 : 0) + (strand > 0.82 ? -1 : strand < 0.12 ? 1 : 0) + (lane === 2 && u > 0.55 ? 0 : 0);
-      if (j === len - 1) t -= 1; img.px(X + i, y + j, idx(R, t)); } }
+      const strand = H(i + 7, Math.floor((j + H(i, 3, seed) * 6) / 5), seed); let t = b + (u > 0.72 ? 1 : u < 0.22 ? -1 : 0) + (strand > 0.82 ? -1 : strand < 0.12 ? 1 : 0);
+      if (j === len - 1) t -= 1; img.px(X + i, y + j, idx(R, cl(t, b - 1, o.max ?? b + 1))); } }
   // the lea tie: a figure-eight of undyed thread round the hank a third of the way down (where the dye could not take, it shows pale)
   if (o.tie !== false) { const ty = y + Math.round(len * 0.38), X = x + Math.round(sway * 0.14), hw = Math.round(w / 2); for (let i = -hw; i < hw; i++) img.px(X + i, ty, idx(o.T || GB, (o.tb ?? 2) + (i > 0 ? 1 : 0))); }
 }
