@@ -2,8 +2,8 @@
 //  sw_briar_fan     Briar fan on the wires     68x68 [0]  an old briar once fan-trained on three wall wires strung through vine-eyes: a black woody stool with
 //                                                         pruned stubs, thick canes tied to the wires with bast, new canes broken free arching over and down,
 //                                                         hooked thorns, dark leaves, a few dull hips high up; a zinc label still hung on the lowest wire
-//  sw_staghorn      Staghorn fern on a board   48x56 [50] a staghorn fern mounted on an oak slab hung by a wire from a nail: papery shield fronds clasping the
-//                                                         board (the old ones brown, a fresh one green), grey-green antler fronds forking and drooping, spores
+//  sw_cactus_pot    Christmas cactus on a bracket 44x48 [52] a terracotta pot held under its rim in the ring of a cast scroll bracket (painted, flaking);
+//                                                         an old Christmas cactus in it, jointed flat stems arching out and hanging over the rim, dull madder buds
 //  sw_glazier_shelf The glazier's shelf        52x38 [52] a deal shelf on two cast scroll brackets: spare panes leaning on the wall, a tin of putty with its lid
 //                                                         off and the putty humped out of it, a putty knife, a tin of sprigs, a diamond cutter hung on a nail
 //  sw_seed_rack     Seed-packet rack           44x40 [44] a deal rack of pigeon-holes under a little cornice: paper packets with dull pictures and worn print
@@ -49,37 +49,34 @@ const briarFan = () => mk(68, 68, (img) => { const bx = 34, by = 65;
   img.px(47, 51, ST[1]); scrawl(img, 49, 51, 5, 1, 3, ST[2], ST[3]); scrawl(img, 48, 52, 4, 1, 9, ST[2], ST[3]);
   return []; });
 
-// ------------------------------------------------------------ sw_staghorn
-// a staghorn fern grown on a slab of oak hung by a wire from a nail: round shield fronds clasp the board in layers (the old ones gone papery brown, a
-// fresh one green and veined), and from their crown the antler fronds spring up and droop, grey-green and felted, forking twice, the brown spore
-// patches under their tips; sphagnum packed at the board's foot
-const staghorn = () => mk(48, 56, (img) => { const cx = 23;
-  // the wire and the nail
-  cord(img, [[cx, 1.5], [16, 7]], { w: 1, R: I, b: 3 }); cord(img, [[cx, 1.5], [30, 7]], { w: 1, R: I, b: 3 }); img.px(cx - 1, 0, I[3]); img.px(cx, 0, I[4]); img.px(cx - 1, 1, I[2]); img.px(cx, 1, I[3]);
-  // the oak slab: grain along it, a waney edge
-  board(img, 15, 7, 16, 22, WD, 1, { vert: true, seed: 7 }); for (let y = 7; y <= 28; y++) { img.px(15, y, BK[2]); img.px(30, y, (y >> 2) % 2 ? BK[3] : WD[2]); }
-  // the shield fronds clasp the board: lobed tops, veins fanning from the base; an old papery one behind, a fresh one in front later
-  const shield = (sx, sy, rx, ry, R, b, seed, lobes = 0.16) => { for (let y = Math.floor(sy - ry - 3); y <= sy + ry; y++) for (let x = Math.floor(sx - rx - 1); x <= sx + rx + 1; x++) { const u = (x + 0.5 - sx) / rx, v = (y + 0.5 - sy) / ry, a = Math.atan2(v, u), lob = v < 0.1 ? lobes * Math.abs(Math.sin(a * 3.5 + seed)) : 0, d = Math.hypot(u, v); if (d > 1 + lob) continue;
-      const l = u * 0.6 - v * 0.8; let t = b + (l > 0.5 ? 1 : l < -0.45 ? -1 : 0); if (d > 0.9 + lob) t -= 1; const va = Math.atan2(y + 0.5 - (sy + ry), x + 0.5 - sx); if (Math.abs(Math.sin(va * 9 + seed)) < 0.14 && d > 0.3) t -= 1; img.px(x, y, idx(R, t)); } };
-  shield(23, 14, 10, 9, RB, 1, 1, 0.5);
-  // the antler fronds: broad felted wedges hanging down and out from under the shield, widening to shallow forks with rounded palms; a vein down
-  // each, lit along its up-right edge, the felted underside a step darker where a frond twists; brown spore patches under the forks
-  const wedge = (x0, y0, dx, dy, len, w0, w1, droop, lobes, twist) => { const pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push([x0 + dx * len * t, y0 + dy * len * t + droop * t * t]); } const P = path(pts, 0.3), L = P[P.length - 1][2];
-    for (const [x, y, s, tx, ty] of P) { let nx = -ty, ny = tx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; } const w = w0 + (w1 - w0) * Math.pow(s / L, 0.8), under = twist && s > L * 0.45;
-      for (let k = -w / 2; k <= w / 2; k += 0.5) { const f = k / (w / 2); let t = 2 + (f > 0.5 ? 1 : f < -0.6 ? -1 : 0); if (Math.abs(k) < 0.4 && s < L * 0.8) t = 1; if (under) t = f > 0.5 ? 2 : 1; img.px(Math.round(x + nx * k), Math.round(y + ny * k), NT[t]); } }
-    const [ex, ey, , tx, ty] = P[P.length - 1], a0 = Math.atan2(ty, tx);
-    lobes.forEach(([da, ll]) => { const a = a0 + da, lx = Math.cos(a), ly = Math.sin(a); for (let s = 0; s <= ll; s += 0.3) { const w = Math.max(1.5, (w1 * 0.55) * Math.cos((s / ll) * Math.PI * 0.45)), cxp = ex + lx * s, cyp = ey + ly * s + s * s * 0.05; let nx = -ly, ny = lx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; }
-      for (let k = -w / 2; k <= w / 2; k += 0.5) img.px(Math.round(cxp + nx * k), Math.round(cyp + ny * k), NT[(twist ? 1 : 2) + (k > w / 4 ? 1 : k < -w / 4 ? -1 : 0)]); } });
-    const sp = P[Math.floor(P.length * 0.86)]; let nx = -sp[4], ny = sp[3]; if (nx * LX + ny * LY > 0) { nx = -nx; ny = -ny; } for (const [a, b2] of [[1, 0], [1, 1], [2, 0], [2, 1], [1, 2]]) img.px(Math.round(sp[0] + nx * (w1 / 2 - a + 1)), Math.round(sp[1] + ny * (w1 / 2 - a + 1) + b2), a === 1 ? RG[2] : RG[1]); };
-  // each frond forks twice: a broad strap to the first fork, two narrower ones on to the second, rounded palms at the tips
-  const antler = (x0, y0, a, len, w, twist) => { wedge(x0, y0, Math.cos(a), Math.sin(a), len, 2.5, w, len * 0.2, [], twist);
-    const ex = x0 + Math.cos(a) * len, ey = y0 + Math.sin(a) * len + len * 0.2;
-    for (const da of [-0.38, 0.38]) { const b = a + da * (a > Math.PI * 0.5 ? -1 : 1) * 0 + da, l2 = len * 0.55; wedge(ex, ey, Math.cos(b), Math.sin(b), l2, w * 0.6, w * 0.75, l2 * 0.25, [[-0.32, 3], [0.32, 3]], twist); } };
-  antler(29, 18, 0.35, 9, 5, false); antler(16, 18, Math.PI - 0.3, 8, 5, true); antler(20, 23, Math.PI * 0.62, 11, 5, false); antler(26, 23, Math.PI * 0.4, 13, 6, false); antler(23, 25, Math.PI * 0.5, 7, 4, true);
-  // the fresh shield in front: a flat green fan clasping the board low down, its top edge lobed and a little curled, pleated from its base
-  for (let y = 12; y <= 27; y++) for (let x = 13; x <= 33; x++) { const u = (x + 0.5 - 23) / 10, v = (27.5 - y - 0.5) / 14, a = Math.atan2(v, u), top = 0.86 + 0.14 * Math.abs(Math.sin(a * 4.5 + 0.6)), d = Math.hypot(u, v); if (v < 0 || d > top) continue;
-    let t = 2 + (Math.sin(a * 9) > 0.2 ? 1 : 0) + (u < -0.5 ? -1 : 0); if (d > top - 0.1) t = u > -0.1 ? 4 : 3; img.px(x, y, GR[cl(t, 1, 4)]); }
-  for (let x = 15; x <= 31; x++) { const h = 1 + Math.round(H(x >> 1, 4, 3) * 1.6); for (let j = 0; j < h; j++) img.px(x, 28 - j, j === h - 1 ? NT[3] : NT[1]); }
+// ------------------------------------------------------------ sw_cactus_pot
+// a terracotta pot held under its rim in the ring of a cast scroll bracket screwed to the wall (painted, flaking); in it an old Christmas cactus, its
+// jointed flat stems arching up out of the pot and hanging over the rim in chains of notched segments, a few dull madder buds at the tips
+const cactusPot = () => mk(44, 48, (img) => { const px = 18;
+  // the plant's back stems (behind the pot)
+  // one flat stem joint: a narrow waist at its base, widening to a squared tip with a tooth at each corner; the lit edge light, the far edge dark
+  const pad = (x, y, tx, ty, len, b) => { const [nx, ny] = (-ty * LX + tx * LY) >= 0 ? [-ty, tx] : [ty, -tx], r = Math.ceil(len + 3);
+    for (let Y = Math.floor(y - r); Y <= Math.ceil(y + r); Y++) for (let X = Math.floor(x - r); X <= Math.ceil(x + r); X++) { const rx = X + 0.5 - x, ry = Y + 0.5 - y, v = rx * tx + ry * ty, u = rx * nx + ry * ny;
+      if (v < 0 || v > len) continue; const f = v / len; let hw = f < 0.22 ? 0.75 : 1.25 + f * 0.9; if (f > 0.78 && Math.abs(u) < hw - 0.9) hw = f > 0.9 ? 0 : hw; if (Math.abs(u) > hw) continue;
+      let t = b + (u > hw - 1.0 ? 1 : u < -hw + 0.9 ? -1 : 0); if (f < 0.22) t = b - 1; img.px(X, Y, GR[cl(t, 0, 4)]); } };
+  const chain = (pts, seed, bud) => { const P = path(pts, 0.3), L = P[P.length - 1][2]; let k = 0, last = null;
+    for (let s0 = 0; s0 < L - 1; s0 += 4.6, k++) { const p = P.find((q) => q[2] >= s0) || P[P.length - 1], [x, y, , tx, ty] = p; pad(x, y, tx, ty, 4.8, k % 3 === 2 ? 2 : 3); last = [x + tx * 4.8, y + ty * 4.8, tx, ty]; }
+    if (bud && last) { const [x, y, tx, ty] = last; for (let q = 0; q < 3; q++) { const X = Math.round(x + tx * q), Y = Math.round(y + ty * q); img.px(X, Y, q === 2 ? CQ[3] : CQ[2]); img.px(X + 1, Y, q === 2 ? CQ[2] : CQ[1]); } } };
+  chain([[px - 2, 12], [px - 6, 5], [px - 11, 3], [px - 15, 6]], 1, true); chain([[px + 2, 12], [px + 5, 4], [px + 10, 1.5]], 2, false);
+  // the pot: a rim band, a tapering body, the light on its east flank; old salts and a crack
+  for (let y = 9; y <= 26; y++) { const rim = y <= 11, hw = rim ? 7.5 : 6.5 - (y - 12) * 0.16, x0 = Math.round(px + 0.5 - hw), x1 = Math.round(px + 0.5 + hw) - 1;
+    for (let x = x0; x <= x1; x++) { const u = (x - x0 + 0.5) / (x1 - x0 + 1); let t = 2 + (u > 0.66 ? 1 : u < 0.2 ? -1 : 0); if (rim && y === 9) t = u > 0.5 ? 4 : 3; if (rim && y === 11) t -= 1; if (!rim && y > 24) t -= 1; img.px(x, y, TC[cl(t, 0, 5)]); } }
+  for (const [x, y] of [[px - 4, 15], [px - 3, 16], [px - 4, 17], [px - 5, 22], [px - 4, 23]]) img.px(x, y, LM[0]);
+  for (const [x, y] of [[px + 3, 13], [px + 3, 14], [px + 4, 15], [px + 4, 16]]) img.px(x, y, TC[0]);
+  // the cast bracket: a wall plate, an S-scroll arm, a brace, and the ring round the pot under its rim (seen side-on, a band)
+  block(img, 1, 6, 4, 14, PW, 2, { hi: 1 }); bolt(img, 2, 7, I, 3); bolt(img, 2, 17, I, 3);
+  cord(img, [[4.5, 10], [7, 10.5], [9.5, 12.5], [11, 13]], { w: 2, R: PW, b: 2 }); cord(img, [[4.5, 18], [6.5, 17], [7.5, 15], [9.5, 13.5]], { w: 2, R: PW, b: 2 }); ring(img, 7.5, 16.4, 0.5, 1.6, PW, 2);
+  for (let x = px - 7; x <= px + 8; x++) { const dy = Math.round(1.6 * (1 - Math.pow((x - px - 0.5) / 7.5, 2))); img.px(x, 12 + dy, x > px + 3 ? PW[4] : PW[3]); img.px(x, 13 + dy, PW[1]); }
+  flake(img, 1, 6, 26, 14, 8, 0.3);
+  // the front stems over the rim and down, the lit side's longest
+  chain([[px + 3, 10], [px + 9, 8], [px + 15, 11], [px + 19, 18], [px + 20, 26]], 3, true); chain([[px + 1, 10], [px + 7, 12], [px + 11, 19], [px + 12, 28], [px + 10, 35]], 4, false);
+  chain([[px - 2, 10], [px - 7, 9.5], [px - 12, 13], [px - 14, 21], [px - 13.5, 28]], 5, true); chain([[px + 5, 10], [px + 13, 5], [px + 19, 6], [px + 23, 11]], 6, true);
+  chain([[px, 10], [px - 3, 8], [px - 8, 7], [px - 12, 9]], 7, false);
   return []; });
 
 // ------------------------------------------------------------ sw_glazier_shelf
@@ -186,7 +183,7 @@ const shadeRoll = () => mk(72, 34, (img) => { const ry = 8;
 
 export const ITEMS = [
   lift(item('sw_briar_fan', 'An old briar once fan-trained on three wall wires through vine-eyes, gone wild: a black stool with pruned stubs, thick canes tied with bast, new canes arching free, hooked thorns, dark leaves, a few dull hips; a zinc label on the lowest wire', 'wall', briarFan), 0),
-  lift(item('sw_staghorn', 'A staghorn fern grown on an oak slab hung by a wire from a nail: papery shield fronds clasping the board, broad grey-green antler fronds hanging and forking, spores under the forks, sphagnum at the foot', 'wall', staghorn), 50),
+  lift(item('sw_cactus_pot', 'A terracotta pot held in the ring of a cast scroll bracket on the wall, an old Christmas cactus in it: jointed flat stems arching out and hanging over the rim in chains of notched segments, a few dull madder buds', 'wall', cactusPot), 52),
   lift(item('sw_glazier_shelf', 'The glazier\'s shelf: a deal shelf on cast scroll brackets, spare panes of old glass leaning on the wall, a tin of putty with its lid off, a tin of sprigs, a putty knife, a diamond cutter hung by its loop', 'wall', glazierShelf), 52),
   lift(item('sw_seed_rack', 'A deal seed-packet rack of pigeon-holes under a little cornice: paper packets with dull pictures and worn print, a seed tin, one hole empty and a packet fallen; a bundle of new wooden labels on a nail', 'wall', seedRack), 44),
   lift(item('sw_grafting_case', 'A leather knife roll hung open on a nail, grafting and budding knives in its pockets (one gone); a wooden twine reel on a forged spindle bracket with its end let down; a hank of raffia on a peg', 'wall', graftingCase), 44),

@@ -17,7 +17,7 @@
 //                                                         fogged and furred, briar pressing dark behind them and one pane smashed where a cane has come through
 //  sw_hose_coil     Hose on its saddle         36x56 [30] a brass bib tap with a crutch handle out of a wall flange, a canvas hose clipped to its nose and
 //                                                         coiled over a cast saddle bracket, the free end hanging with its brass branch pipe
-//  (_scenery_x) sw_briar_fan, sw_staghorn, sw_glazier_shelf, sw_seed_rack, sw_grafting_case, sw_shade_roll
+//  (_scenery_x) sw_briar_fan, sw_cactus_pot, sw_glazier_shelf, sw_seed_rack, sw_grafting_case, sw_shade_roll
 // ceiling (sc_, hung from the top row; the engine keeps 96 px clear under them) in _scenery_y:
 //  sc_fern_basket   Fern basket                a wire basket lined with sphagnum on three chains from a ceiling hook, a sword fern arching out of it
 //  sc_hung_pan      Hung pan of trailers       a terracotta pan in a cast-iron hanging ring with three scrolled arms on a chain, a striped trailing plant

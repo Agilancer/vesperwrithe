@@ -28,13 +28,13 @@
 //  FLOORS (the ground in section: row 0 is the lit walking crust; the game shows the top 32 rows; the last row continues the first)
 //   cv_quarry_basket   64  Basketweave quarry tiles: terracotta pairs in 16 px squares, varied firing, lime joints, salt bloom,
 //                          moss in a joint, a cracked tile; a lime bed and a hoggin fill under them
-//   cv_pipe_trench    128  Hot-pipe trench: a cast-iron grating flush with row 0 (unbroken), slotted, over a brick trench, two big
+//   cv_pipe_trench     64  Hot-pipe trench: a cast-iron grating flush with row 0 (unbroken), slotted, over a brick trench, two big
 //                          pipes on rollers, ferns growing up between the pipes in the warm damp
 //   cv_gravel_moss     64  Moss on pea gravel: a crust of small rounded pebbles with cushions of star moss, rammed hoggin, a cinder
 //                          drainage bed, dark loam
 //   cv_compost_shards  64  Potting compost: dark crumbly loam with curved crock shards lying at all angles, grit, a worm-cast,
 //                          a white thread of root
-//   cv_duckboards     128  Duckboards over the soak trough: long slats laid along the path on cross battens, the battens on brick
+//   cv_duckboards      64  Duckboards over the soak trough: long slats laid along the path on cross battens, the battens on brick
 //                          piers in a trough of level dark water, ferns in the damp
 //   cv_glass_tiles     64  Broken glass on quarry tiles: square tiles with lime joints, flat dull shards and putty crumbs on them
 //   cv_root_heave     128  Root-heaved tiles: quarry tiles split and canted by a black-red briar root below, the bed cracked open,

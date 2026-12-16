@@ -31,10 +31,10 @@ export function bevel(img, W, R, top = 5, lip = 1.6) { for (let x = 0; x < W; x+
 // other), grey ash lenses (o.grey), 2 px pores; o.dark(x, y) extra tone
 export function tufaFace(img, x0, x1, y0, y1, b = 3, seed = 1, o = {}) {
   const ph = hash(seed, 1, 7) * 6.28, ph2 = hash(seed, 2, 7) * 6.28;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = x & 15, f = 0.6 * Math.cos((6.2832 * i) / 16 + y * 0.55 + ph) + 0.4 * Math.cos((6.2832 * 2 * i) / 16 - y * 0.9 + ph2);
-    const t = b + (f > 0.55 ? 1 : f < -0.62 ? -1 : 0) + (o.f ? o.f(x, y) || 0 : 0), grey = o.grey && Math.cos((6.2832 * i) / 16 - y * 0.35 + ph2) > 1 - o.grey;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = x & 15, f = Math.cos((6.2832 * i) / 16 + y * 0.42 + ph) + 0.35 * Math.cos((6.2832 * i) / 16 - y * 0.8 + ph2);
+    const t = b + (f > 0.8 ? 1 : f < -0.95 ? -1 : 0) + (o.f ? o.f(x, y) || 0 : 0), grey = o.grey && Math.cos((6.2832 * i) / 16 - y * 0.3 + ph2) > 1 - o.grey;
     P(img, x, y, grey ? TG : TF, grey ? t - 1.3 : t); }
-  for (let y = y0; y < y1 - 1; y++) for (let x = x0; x < x1 - 1; x++) { const i = x & 15; if (hash(i, y, seed + 3) < (o.pores ?? 0.03) && i < 15) { lift(img, x, y, -2); lift(img, x + 1, y, -1); lift(img, x, y + 1, 1); } }
+  for (let y = y0; y < y1 - 1; y++) for (let x = x0; x < x1 - 1; x++) { const i = x & 15; if (hash(i, y, seed + 3) < (o.pores ?? 0.016) && i < 15) { lift(img, x, y, -2); lift(img, x + 1, y, -1); lift(img, x, y + 1, 1); } }
 }
 // pick marks down a face, rows y0..y0+len: short tapered grooves leaning one way, their lower lips lit, at fixed places in each tile
 export function picks(img, x0, x1, y0, len = 4, sgn = 1, seed = 1, every = [2, 7, 12]) {

@@ -112,7 +112,7 @@ export function brambleLeaf(T, x, y, a, s = 4, R = LF, o = {}) { const n = o.n ?
 // ---- BRIAR: black-red canes that root, arch over under their own weight and droop at the tip (where a bramble roots again), hooked thorns every few px
 // pointing back down the cane (pale tips only on the thick ones), small dark leaves in threes on short side shoots facing the light, now and then a dull hip
 export function cane(T, P0, o = {}) { const P = kink(P0, o.seed ?? 1, o.kink ?? 1.2), w0 = o.w0 ?? 4, w1 = o.w1 ?? 1.6, dim = o.dim ?? 0, sd = o.seed ?? 1, R = [BR[0], ...BR.slice(1).map((c) => lit(c, -dim))];
-  tube(T, P, (t) => w0 + (w1 - w0) * t, o.dead ? DW.map((c) => lit(c, -dim)) : R, { b: o.dead ? 1 : 2, hi: 1, edge: 0.55 });
+  tube(T, P, (t) => w0 + (w1 - w0) * t, o.dead ? DW.map((c) => lit(c, -dim)) : R, { b: 1, hi: o.dead ? 1 : 2, edge: 0.45 });
   const S = walk(P, 1), tot = S.length, sp = o.thorn ?? 6;
   for (let k = Math.floor(sp * 0.7), side = 1; k < tot - 3; k += sp + Math.floor(hash(k, 3, sd) * 3), side = -side) { const [x, y, tx, ty] = S[k], t = k / tot, r = (w0 + (w1 - w0) * t) / 2, nx = -ty * side, ny = tx * side;
     const bx = x + nx * (r + 0.3), by = y + ny * (r + 0.3); T.px(bx, by, at(R, 2)); if (r > 1.2) T.px(bx + nx * 1 - tx * 1, by + ny * 1 - ty * 1, dim ? at(R, 3) : (r > 1.7 && side * ny < 0 ? Z.bone[0] : BR[3])); }
@@ -230,17 +230,21 @@ export function finial(T, cx, y, h = 12, o = {}) { const b = o.b ?? 3; T.vline(M
 // most bricks a dark red-brown, a few mid, a few BLUE engineering brick; o.blue [[y0, y1]] bands laid all in blue brick (the Victorian polychrome band);
 // soot darkening above o.soot, green damp at the foot (o.damp rows)
 export const BB = [E.hall[0], E.hall[1], E.hall[2], E.hall[3]];
+// o.tile (strips): bricks laid in runs whose lengths sum to 32 (10, 11, 11 / headers 5, 5, 6, ...), measured round the 512 torus, so the bond meets itself
+const SQS = [10, 11, 11], SQH = [5, 5, 6, 5, 5, 6];
+export function seqAt(X, seq) { const P = seq.reduce((a, b) => a + b, 0), n = Math.floor(X / P); let u = X - n * P, k = 0; while (u >= seq[k]) { u -= seq[k]; k++; } return [u, n * seq.length + k, seq[k]]; }
 export function brick(T, x0, y0, x1, y1, o = {}) { const yb = o.yb ?? y1, sd = o.seed ?? 5, b = o.b ?? 0, R = o.R ?? FS, blue = o.blue ?? [];
   for (let y = y0; y < y1; y++) { const d = yb - 1 - y, row = Math.floor(d / 4), ry = d - row * 4, head = pmod(row, 4) === 3, L = head ? 5 : 10, off = head ? 2 : (row % 2) * 5, inBlue = blue.some(([a, c]) => y >= a && y < c);
-    for (let x = x0; x < x1; x++) { const u = pmod(x + off + (o.ox ?? 0), L), id = Math.floor((x + off + (o.ox ?? 0)) / L); let c;
-      if (ry === 3 || u === L - 1) c = E.bark[1]; else { const v = hash(id, row, sd), RR = inBlue || v > 0.93 ? BB : R; let k = (RR === BB ? 2 : v < 0.45 ? 1 : 2) + b + (v > 0.86 && v <= 0.93 ? 1 : 0) + (ry === 2 && u > L - 3 ? 1 : 0) - (ry === 0 && u < 2 ? 1 : 0);
+    for (let x = x0; x < x1; x++) { let u = pmod(x + off + (o.ox ?? 0), L), id = Math.floor((x + off + (o.ox ?? 0)) / L), LL = L; if (o.tile) [u, id, LL] = seqAt(pmod(x + off + (o.ox ?? 0), PW), head ? SQH : SQS); let c;
+      if (ry === 3 || u === LL - 1) c = E.bark[1]; else { const v = hash(id, row, sd), RR = inBlue || v > 0.93 ? BB : R; let k = (RR === BB ? 2 : v < 0.5 ? 1 : 2) + b + (v > 0.88 && v <= 0.93 ? 1 : 0) - (ry === 0 && u < 2 && v < 0.5 ? 1 : 0);
         if (o.soot != null && y < o.soot + hash(id, row, sd + 3) * 12) k -= 1; c = at(RR, k); }
-      if (o.damp && y > y1 - o.damp + hash(x >> 1, 0, sd) * 4) c = (ry === 3 || u === L - 1) ? AL[0] : (hash(id, row, sd + 9) > 0.5 ? AL[1] : lit(c, -1));
+      if (o.damp && y > y1 - o.damp + hash(x >> 1, 0, sd) * 4) c = (ry === 3 || u === LL - 1) ? AL[0] : (hash(id, row, sd + 9) > 0.5 ? AL[1] : lit(c, -1));
       T.px(x, y, c); } } }
 // the castle's own wall: hall stone in 8 px courses (he is eight courses tall), long blocks breaking joint, a lit top arris, green damp where the glass sweats
+const SQK = [[32, 40, 24, 32], [48, 32, 48], [40, 32, 56], [24, 40, 32, 32], [56, 40, 32]];   // o.tile: block runs summing to 128
 export function stone(T, x0, y0, x1, y1, o = {}) { const yb = o.yb ?? y1, sd = o.seed ?? 9, b = o.b ?? 3, R = o.R ?? HS;
   for (let y = y0; y < y1; y++) { const d = yb - 1 - y, row = Math.floor(d / 8), ry = 7 - (d - row * 8);
-    for (let x = x0; x < x1; x++) { const L0 = 24 + Math.floor(hash(row, 0, sd) * 4) * 8, off = Math.floor(hash(row, 1, sd) * L0), u = pmod(x + off, L0), id = Math.floor((x + off) / L0); let c;
+    for (let x = x0; x < x1; x++) { let L0 = 24 + Math.floor(hash(row, 0, sd) * 4) * 8, off = Math.floor(hash(row, 1, sd) * L0), u = pmod(x + off, L0), id = Math.floor((x + off) / L0); if (o.tile) [u, id, L0] = seqAt(pmod(x + Math.floor(hash(row, 1, sd) * 128), PW), SQK[Math.floor(hash(row, 0, sd) * SQK.length)]); let c;
       if (ry === 7 || u === 0) c = R[Math.max(0, b - 2)]; else { const v = hash(id, row, sd + 2); let k = b + (v < 0.25 ? -1 : 0) + (ry === 0 ? 1 : 0) + (u === L0 - 1 ? 0 : 0) - (u === 1 ? 1 : 0); if (hash(id * 3 + (u >> 2), row * 5 + (ry >> 1), sd + 4) > 0.94) k -= 1; c = at(R, k); }
       if (o.green && hash(x >> 2, 0, sd + 7) < o.green && y > y0 + (y1 - y0) * hash(x >> 2, 1, sd + 7)) c = ry === 7 || u === 0 ? AL[0] : (lit(c, 0) === R[b] || hash(x >> 1, y >> 1, sd) > 0.5 ? AL[1] : c);
       T.px(x, y, c); } } }
@@ -340,7 +344,7 @@ export function palmHouse(T, cx, yb, o = {}) { const aw = o.aw ?? 120, ah = o.ah
   const domeTop = yb - ch - R * 1.05;
   // everything behind the glass at once
   const BX0 = x0, BX1 = x1; night(T, BX0, Math.floor(domeTop), BX1, yb - dh, { top: 1.6, bot: 2.8, hard: true });
-  const tmp = new Cv(T.w, T.h); inner(tmp); darken(tmp, 1); for (let y = 0; y < T.h; y++) for (let x = BX0; x < BX1; x++) { const c = tmp.get(x, y); if ((c >>> 24) && (inAisle(x, y) || inCentre(x, y))) T.px(x, y, c); }
+  const tmp = new Cv(T.w, T.h, T.wrap); inner(tmp); darken(tmp, 1); for (let y = 0; y < T.h; y++) for (let x = BX0; x < BX1; x++) { const c = tmp.get(x, y); if ((c >>> 24) && (inAisle(x, y) || inCentre(x, y))) T.px(x, y, c); }
   for (let y = Math.floor(domeTop); y < yb; y++) for (let x = BX0; x < BX1; x++) if (!inAisle(x, y) && !inCentre(x, y)) T.px(x, y, 0);
   // tint + panes for the aisles (bars every 20 on the uprights, ribs up the roof; purlins crowding toward the crown)
   const holes = o.holes ?? [[x0 + 30, yb - 34, 9], [x1 - 40, yb - ah - 10, 7]];
@@ -445,7 +449,7 @@ export function louvre(T, x0, y0, x1, y1, o = {}) { const p = o.p ?? 4; for (let
 export function gableHouse(T, cx, yb, w, eave, rise, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, ey = yb - eave, ry = ey - rise, sd = o.seed ?? 21, dh = o.dwarf ?? 14;
   const inside = (x, y) => x >= x0 && x < x1 && y < yb - dh && (y >= ey || (y >= ry && Math.abs(x + 0.5 - cx) <= (y - ry) / rise * (w / 2)));
   night(T, x0, ry, x1, yb - dh, { top: 1.6, bot: 2.8, hard: true }); for (let y = ry; y < yb; y++) for (let x = x0; x < x1; x++) if (!inside(x, y) && y < yb - dh) T.px(x, y, 0);
-  if (o.inner) { const tmp = new Cv(T.w, T.h); o.inner(tmp); darken(tmp, 1); for (let y = ry; y < yb - dh; y++) for (let x = x0; x < x1; x++) { const c = tmp.get(x, y); if ((c >>> 24) && inside(x, y)) T.px(x, y, c); } }
+  if (o.inner) { const tmp = new Cv(T.w, T.h, T.wrap); o.inner(tmp); darken(tmp, 1); for (let y = ry; y < yb - dh; y++) for (let x = x0; x < x1; x++) { const c = tmp.get(x, y); if ((c >>> 24) && inside(x, y)) T.px(x, y, c); } }
   const xs = []; for (let x = x0; x < x1; x += o.p ?? 18) xs.push(x);
   const holes = glazing(T, x0, ry, x1, yb - dh, { xs, ys: [ey - 2], bw: 3, th: 4, lap: 14, seed: sd, inside, holes: o.holes, smash: o.smash ?? 0.06, crack: 0.15 });
   // barge ribs along the slopes, with a fret of small rings under them, the finial
@@ -493,7 +497,7 @@ export function bellHouse(T, cx, yb, o = {}) { const w = o.w ?? 96, x0 = Math.ro
   const xs = []; for (let x = x0; x < x1; x += 16) xs.push(x);
   glazing(T, x0, y1 + 4, x1, yb - 14, { xs, ys: [y1 + 34], bw: 3, th: 3, lap: 14, seed: sd, behind: behindNight({}), smash: 0.06 });
   { const ins = (x, y) => true; glazing(T, x0 + 4, y2 + 4, x1 - 4, y1 - 4, { xs: xs.map((x) => x + 4).filter((x) => x < x1 - 4), ys: [], bw: 3, lap: 14, seed: sd + 1, behind: behindNight({}), crack: 0.2, smash: 0.05 });
-    for (const s of [-1, 1]) { const ax = s < 0 ? x0 + 4 : x1 - 4; rib(T, [[ax, y1 - 4], [cx, y2 + 6]], 2); } }
+    }
   barV(T, x0 - 3, y2, x0 + 4, yb - 14, { hi: false, seed: sd + 3 }); barV(T, x1 - 4, y2, x1 + 3, yb - 14, { hi: true, seed: sd + 4 });
   barH(T, x0 - 5, y1 - 4, x1 + 5, y1 + 4, { hi: true, seed: sd + 5 }); cresting(T, x0 - 4, x1 + 4, y1 - 5, { h: 5 });
   barH(T, x0 - 5, y2 - 2, x1 + 5, y2 + 4, { hi: true, seed: sd + 6 });
@@ -520,7 +524,7 @@ export function coldFrames(T, x0, x1, yb, o = {}) { const lw = o.lw ?? 32, fh = 
     const gx0 = x + 3, gx1 = x + lw - 3, gTop = st === 'down' ? gy + 5 : gy + 1;
     for (let y = gy; y < ky; y++) for (let xx = x; xx < x + lw; xx++) T.px(xx, y, Dp[1]);
     if (st === 'gone') { nettles(T, x + 2, x + lw - 2, ky - 1, { h: fh + 8, seed: sd + i, dim: 0 }); }
-    else { night(T, gx0, gTop, gx1, ky - 1, { top: 2.4, bot: 3, hard: true }); const xs = [gx0 + Math.round((gx1 - gx0) / 3) - 1, gx0 + Math.round((gx1 - gx0) * 2 / 3) - 1];
+    else { for (let y = gTop; y < ky - 1; y++) for (let xx = gx0; xx < gx1; xx++) T.px(xx, y, y > ky - 5 ? E.earth[2] : hash(xx >> 1, y >> 1, sd + i) > 0.7 ? E.leaf[2] : E.earth[1]); const xs = [gx0 + Math.round((gx1 - gx0) / 3) - 1, gx0 + Math.round((gx1 - gx0) * 2 / 3) - 1];
       glazing(T, gx0, gTop, gx1, ky - 1, { xs, ys: [], bw: 2, lap: 6, seed: sd + i * 7, smash: st === 'smash' ? 1 : 0, runs: false, crack: 0.3, footRust: false, fog: () => 1.2 });
       for (let y = gTop - 2; y < ky; y++) for (const xx of [x, x + 1, x + 2, x + lw - 3, x + lw - 2, x + lw - 1]) T.px(xx, y, at(WD, 1 + (xx === x + lw - 1 ? 1 : 0)));
       for (let xx = x; xx < x + lw; xx++) { T.px(xx, gTop - 2, WD[2]); T.px(xx, gTop - 1, WD[1]); T.px(xx, ky - 1, WD[0]); }

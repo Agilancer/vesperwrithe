@@ -45,18 +45,18 @@ export const ITEMS = [
   // sweepings (grey bone dust, brown grit, a cream lens), splinters and knuckles of bone lying flat in them
   { k: 'os_floor_bonemeal', title: 'Bone-meal floor: a pale dust crust over sweepings with splinters', kind: 'floor', paint() {
     const S = 64, im = mkI(S), F = field(161, S, 4, 3, 5);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(FB, F(x, y) > 0.35 ? 2 : 1));
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(TG, F(x, y) > 0.35 ? 2 : 1));
     const r = rng(165);
     for (let k = 0; k < 22; k++) { const cx = Math.floor(r() * S), cy = 5 + Math.floor(r() * (S - 6)), rx = 5 + Math.floor(r() * 9), ry = 1 + Math.floor(r() * 2), q = r();     // lenses of what was swept in
-      const c = q < 0.4 ? idx(DT, 2) : q < 0.65 ? idx(CR, 0) : q < 0.85 ? idx(FB, 0) : idx(DT, 3); blot(im, cx, cy, rx, ry, k, (x, y) => P(im, x, y, c), 0.25); }
+      const c = q < 0.4 ? idx(DT, 2) : q < 0.65 ? idx(CR, 0) : q < 0.85 ? idx(TG, 0) : idx(DT, 3); blot(im, cx, cy, rx, ry, k, (x, y) => P(im, x, y, c), 0.25); }
     pores(im, 0, 4, S, S - 4, 163, 5);
     for (let k = 0; k < 24; k++) { const x = Math.floor(r() * S), y = 6 + Math.floor(r() * (S - 8)), q = r();
       if (q < 0.55) { const n = 3 + Math.floor(r() * 4); for (let i = 0; i < n; i++) P(im, x + i, y, idx(BW, i === n - 1 ? 4 : 3)); for (let i = 0; i < n; i++) lift(im, x + i, y + 1, -1); }
       else if (q < 0.8) glyph(im, x, y, ['ab', 'cb'], { a: idx(BW, 3), b: idx(BW, 4), c: idx(BW, 2) });
       else glyph(im, x, y, ['.ab.', 'abbc'], { a: idx(BC, 2), b: idx(BC, 3), c: idx(BC, 4) }); }
     const W = field(162, S, 3, 4, 1);
-    topRows(im, [() => idx(FB, 3), (x) => idx(W(x, 0) > 0.3 ? BN : FB, W(x, 0) > 0.3 ? 1 : 2), () => idx(FB, 2), (x) => idx(FB, W(x * 2, 0) > 0.1 ? 2 : 1)]);
-    for (let x = 0; x < S; x++) if (W(x, 3) < -0.3) P(im, x, 3, idx(FB, 1));
+    topRows(im, [() => idx(TG, 3), (x) => idx(W(x, 0) > 0.3 ? BN : TG, W(x, 0) > 0.3 ? 1 : 2), () => idx(TG, 2), (x) => idx(TG, W(x * 2, 0) > 0.1 ? 2 : 1)]);
+    for (let x = 0; x < S; x++) if (W(x, 3) < -0.3) P(im, x, 3, idx(TG, 1));
     return deepen(im, 28, 46);
   } },
 

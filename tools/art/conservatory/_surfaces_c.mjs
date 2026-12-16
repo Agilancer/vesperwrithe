@@ -38,15 +38,15 @@ function quarryBasket() {
 // it the trench in the dark, the flow and return pipes along it on cast chairs, socket joints, ferns grown up out of the warm damp between
 // them toward the slots; the trench's brick floor and walls under, 8 px courses
 function pipeTrench() {
-  const S = 128, im = mkI(S, EA, 0);
+  const S = 64, im = mkI(S, EA, 0);
   for (let x = 0; x < S; x++) { T(im, x, 0, IR, 4); T(im, x, 1, IR, 3); }
-  for (let y = 2; y < 7; y++) for (let x = 0; x < S; x++) { const k = wrap(x, 6), slot = k > 1 && y > 2 && y < 6 && wrap(x, 48) > 2; T(im, x, y, slot ? EA : IR, slot ? 0 : k === 1 ? 3 : k === 0 ? 1.6 : 2.4); }   // the slots
-  for (let x = 0; x < S; x++) { T(im, x, 7, IR, 2); T(im, x, 8, IR, 0.8); if (wrap(x, 48) < 2) for (let y = 2; y < 7; y++) T(im, x, y, IR, wrap(x, 48) ? 3 : 1.6); }  // the frame's foot, a cross-bar every 48
+  for (let y = 2; y < 7; y++) for (let x = 0; x < S; x++) { const k = wrap(x, 8), slot = k > 1 && k < 7 && y > 2 && y < 6 && wrap(x, 32) > 2; T(im, x, y, slot ? EA : IR, slot ? 0 : k === 1 ? 3 : k === 0 ? 1.6 : 2.4); }   // the slots
+  for (let x = 0; x < S; x++) { T(im, x, 7, IR, 2); T(im, x, 8, IR, 0.8); if (wrap(x, 32) < 2) for (let y = 2; y < 7; y++) T(im, x, y, IR, wrap(x, 32) ? 3 : 1.6); }  // the frame's foot, a cross-bar every 32
   for (let y = 9; y < 34; y++) for (let x = 0; x < S; x++) T(im, x, y, y < 12 ? LF : EA, y < 12 ? 0 : 0.4);                                       // the trench in the dark
   // ferns grown up out of the trench toward the light through the slots
-  for (const [x, a, len, b] of [[14, -1.9, 18, 2], [18, -1.2, 14, 2.4], [70, -2.2, 16, 1.8], [76, -1.5, 20, 2.4], [80, -0.8, 12, 2], [112, -1.7, 16, 2.2]]) { const pts = []; for (let s = 0; s <= len; s += 3) { const aa = a + (s / len) * (a < -1.6 ? -0.4 : 0.5); pts.push([x + Math.cos(aa) * s, 30 + Math.sin(aa) * s + (s * s) / 90]); } frond(im, pts, GR, b, { len: 3, pitch: 1.8 }); }
+  for (const [x, a, len, b] of [[12, -1.9, 18, 2], [16, -1.2, 14, 2.4], [44, -2.2, 16, 1.8], [48, -1.5, 20, 2.4], [52, -0.8, 12, 2]]) { const pts = []; for (let s = 0; s <= len; s += 3) { const aa = a + (s / len) * (a < -1.6 ? -0.4 : 0.5); pts.push([x + Math.cos(aa) * s, 30 + Math.sin(aa) * s + (s * s) / 90]); } frond(im, pts, GR, b, { len: 3, pitch: 1.8 }); }
   // the pipes on their chairs
-  for (const cx of [30, 94]) for (let j = 0; j < 6; j++) for (let i = -3; i < 4; i++) T(im, cx + i, 28 + j, IR, j === 0 ? 2.6 : i === 3 ? 2 : 1.2);
+  for (const cx of [30]) for (let j = 0; j < 6; j++) for (let i = -3; i < 4; i++) T(im, cx + i, 28 + j, IR, j === 0 ? 2.6 : i === 3 ? 2 : 1.2);
   pipeH(im, 0, 14, S, 6, { pitch: 64, off: 20, b: 2, rust: 1301 }); pipeH(im, 0, 22, S, 6, { pitch: 64, off: 52, b: 1.6, rust: 1302 });
   for (let x = 0; x < S; x++) { T(im, x, 13, LF, 0); }                                                                                              // the grating's shadow on the flow pipe's top
   // the trench floor and walls: brick, 8 px courses, dark
@@ -100,7 +100,7 @@ function compostShards() {
 // over each batten), the cross battens under them seen end-on, the battens on brick piers standing in a trough of dark water lying level
 // (one cool sheen row), ferns in the damp at the piers; the trough's brick under, 8 px courses
 function duckboards() {
-  const S = 128, im = mkI(S, LF, 0);
+  const S = 64, im = mkI(S, LF, 0);
   for (let x = 0; x < S; x++) { const jn = wrap(x - 10, 64) === 0 || wrap(x - 42, 64) === 0; for (let j = 0; j < 4; j++) T(im, x, j, WD, jn ? 1 : j === 0 ? 4 : j === 1 ? 3.4 : j === 3 ? 2 : 3); }
   for (let x = 4; x < S; x += 16) glyph(im, x + 6, 1, 'ab', { a: idx(IR, 2), b: idx(IR, 3) });
   for (let x = 0; x < S; x += 16) for (let j = 4; j < 9; j++) for (let i = 4; i < 12; i++) T(im, x + i, j, WD, j === 4 ? 2.4 : i === 11 ? 2.4 : i === 4 ? 1 : 1.6);                 // the battens, end-on
@@ -108,8 +108,8 @@ function duckboards() {
   for (let x = 0; x < S; x++) { T(im, x, 9, WD, 2.6); T(im, x, 10, WD, 2); T(im, x, 11, WD, 1.4); T(im, x, 12, LF, 0); }
   for (let y = 13; y < 40; y++) for (let x = 0; x < S; x++) T(im, x, y, y < 22 ? LF : WA, y < 22 ? 0 : y === 22 ? 3 : y === 23 ? 2 : y < 30 ? 1 : 0.4);
   for (let x = 0; x < S; x++) if (wrap(x, 7) < 4 && h3(Math.floor(x / 7), 1, 1602) < 0.6) T(im, x, 22, MI, 1);                                                       // the sheen on the water, broken
-  for (const px of [6, 70]) { brick(im, px, 13, 16, 28, { bond: 'sh', jt: [EA, 0.6], seed: px, pick: (n, r, v) => [FS, r > 1 ? 1.6 : 2.4] }); for (let y = 23; y < 41; y++) for (let i = 0; i < 16; i++) lift(im, px + i, y, -1); }   // piers, wet below the waterline
-  for (const [x, a, len] of [[22, -0.4, 14], [24, 0.3, 12], [86, -0.5, 12], [68, -2.6, 13], [5, -2.8, 11]]) { const pts = []; for (let s = 0; s <= len; s += 3) { const aa = a + (s / len) * (Math.abs(a) > 1.6 ? -0.5 : 0.6); pts.push([x + Math.cos(aa) * s, 18 + Math.sin(aa) * s + (s * s) / 40]); } frond(im, pts, GR, 2.2, { len: 3 }); }
+  for (const px of [6]) { brick(im, px, 13, 16, 28, { bond: 'sh', jt: [EA, 0.6], seed: px, pick: (n, r, v) => [FS, r > 1 ? 1.6 : 2.4] }); for (let y = 23; y < 41; y++) for (let i = 0; i < 16; i++) lift(im, px + i, y, -1); }   // piers, wet below the waterline
+  for (const [x, a, len] of [[22, -0.4, 14], [24, 0.3, 12], [5, -2.8, 11]]) { const pts = []; for (let s = 0; s <= len; s += 3) { const aa = a + (s / len) * (Math.abs(a) > 1.6 ? -0.5 : 0.6); pts.push([x + Math.cos(aa) * s, 18 + Math.sin(aa) * s + (s * s) / 40]); } frond(im, pts, GR, 2.2, { len: 3 }); }
   brick(im, 0, 41, S, S - 42, { bond: 'sssh', jt: [EA, 0.4], pick: (n, r, v) => [FS, 0.6 + (v > 0.7 ? 0.6 : 0)] });
   for (let x = 0; x < S; x++) { T(im, x, 41, FS, 1.6); T(im, x, S - 1, WD, 3.4); }
   return foot(im);
@@ -161,7 +161,7 @@ function rootHeave() {
   const fs = field(1802, S, 4, 5); for (let y = B1 + 2; y < S - 1; y++) for (let x = 0; x < S; x++) { if (G(tmp, x, y) >>> 24) continue; const v = fs(x, y); T(im, x, y, v > 0.45 ? EA : DT, v > 0.45 ? 1.6 : 1.1); }
   for (let k = 0; k < 18; k++) { const x = Math.floor(h3(k, 1, 1803) * S), y = B1 + 6 + Math.floor(h3(k, 2, 1803) * (S - B1 - 10)); if (G(tmp, x, y) >>> 24) continue; glyph(im, x, y, k % 2 ? 'ab|cd' : '.ab|cdd', { a: idx(GM, 1.4), b: idx(GM, 2), c: idx(EA, 1), d: idx(GM, 1) }); }
   for (let x = 0; x < S; x++) T(im, x, S - 1, FS, 4.4);
-  return foot(im);
+  return roll(foot(im), 8, 0);
 }
 
 // 19. rope-top edging path (64): along the path's edge a run of terracotta rope-top edging, its rounded top the lit walk, the twist of the
@@ -170,11 +170,11 @@ function rootHeave() {
 function brickEdging() {
   const S = 64, im = mkI(S, EA, 1);
   crust(im, FS, [5.4, 4.6]);
-  for (let y = 2; y < 8; y++) for (let x = 0; x < S; x++) { const k = wrap(x + (y - 2), 4), t = k === 0 ? 2.2 : k === 1 ? 3.4 : k === 2 ? 4.4 : 3.8; T(im, x, y, FS, t - (y === 7 ? 1 : 0) + (y === 2 ? 0.4 : 0)); }   // the rope's strands, each lit at its upper right
+  for (let y = 2; y < 8; y++) for (let x = 0; x < S; x++) { const k = wrap(x + (y - 2), 5), edge = y === 2 || y === 7, t = k === 0 ? 1.4 : k === 1 ? 3 : k === 2 ? 3.6 : k === 3 ? 4.4 : 3.6; T(im, x, y, FS, t - (edge ? (y === 7 ? 1.2 : 0.4) : 0)); }   // the rope's strands: rounded, each lit at its upper right, a dark groove between
   for (let y = 8; y < 21; y++) for (let x = 0; x < S; x++) { const k = wrap(x, 16); T(im, x, y, FS, k === 15 ? 1 : k === 14 ? 4 : y === 8 ? 2.4 : y === 20 ? 2 : 3.4 - (y > 16 ? 0.4 : 0)); }
   for (let y = 21; y < 23; y++) for (let x = 0; x < S; x++) T(im, x, y, y === 21 ? EA : GM, y === 21 ? 0 : 1.4);
   for (let y = 23; y < 39; y++) for (let x = 0; x < S; x++) { const k = wrap(x + 3, 8), v = h3(Math.floor((x + 3) / 8), 0, 1901), j = y - 23;
-    T(im, x, y, k === 7 || j === 15 ? GM : (v < 0.25 ? EA : FS), k === 7 || j === 15 ? 0.6 : v < 0.25 ? 2.4 : 2.2 + (j === 0 ? 0.8 : 0) + (k === 6 ? 0.5 : k === 0 ? -0.4 : 0)); }   // the soldier course
+    T(im, x, y, k === 7 || j === 15 ? EA : FS, k === 7 || j === 15 ? 1 : (v < 0.25 ? 1.6 : v > 0.75 ? 2.8 : 2.2) + (j === 0 ? 0.8 : 0) + (k === 6 ? 0.5 : k === 0 ? -0.4 : 0)); }   // the soldier course
   for (let y = 39; y < 44; y++) for (let x = 0; x < S; x++) T(im, x, y, RB, y === 39 ? 2.2 : 1.6 + (h3(Math.floor(x / 2), y, 1902) < 0.2 ? 0.6 : 0));
   for (let y = 44; y < S - 1; y++) for (let x = 0; x < S; x++) T(im, x, y, EA, 1.4 + (h3(Math.floor(x / 5), Math.floor(y / 4), 1903) < 0.3 ? -0.6 : 0));
   return foot(im);

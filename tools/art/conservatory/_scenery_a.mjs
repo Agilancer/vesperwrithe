@@ -52,7 +52,7 @@
 //  c  sf_standpipe       standpipe and pail              ~28 x 40  a slim iron standpipe with a brass bib tap (37) over a galvanised pail on a
 //                                                                  drain grating, a hook for the can
 //  d  sf_hose_reel       hose reel                       ~42 x 38  a two-wheeled iron reel, the black hose wound on its drum seen between the
-//                                                                  spokes, a U handle (36), the brass branch-pipe hanging off
+//                                                                  spokes, a U handle (36) and a leg, the hose run out along the floor to its brass branch-pipe
 //  d  sf_tip_barrow      two-wheeled tip barrow          ~66 x 34  a deal box body over an axle and two iron-tyred wheels, long handles and legs,
 //                                                                  loaded with loam (not the deco's one-wheeled barrow)
 //  d  sf_cold_frame      cold frame on brick             ~64 x 34  a brick base and deal frame, its glazed lights sloping back, one propped open on
@@ -63,8 +63,8 @@
 //                                                                  lying, paint flaking to rust, the fracture dark; dull glass by it
 //  d  sf_syringe_pail    syringe in a pail               ~26 x 30  a galvanised pail of water with a long brass garden syringe leant in it, its
 //                                                                  rose on the rim
-//  d  sf_carboy          carboy and fumigator            ~34 x 28  a glass carboy of dark wash in an iron-hooped wicker cradle, corked; a small
-//                                                                  brass fumigator on three legs beside it, cold
+//  d  sf_carboy          carboy and funnel               ~34 x 28  a glass carboy of dark wash (its level flat) in an iron-hooped wicker cradle,
+//                                                                  corked; a zinc funnel lying by it (no fumigator: a lit pot would read as a lamp)
 //  d  sf_lead_tank       lead dipping tank               ~60 x 30  a cast-lead cistern on a brick plinth, its front cast in panels with a bell in
 //                                                                  the middle one, dented, white oxide bloom; a zinc dipping can hooked on the rim
 import { E as EE, Z } from '../deco/_brush.mjs';
