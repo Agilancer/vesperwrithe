@@ -438,5 +438,38 @@ in the cloister, desktop and phone size.
 node tools/check_enemy_art.mjs efb4a68 hollowchamp executioner bannerknight
 ```
 
-The check covers 20 clips, 141 timeline entries and 507 unchanged frame keys. Next set: Bell Warden, Squire, Hammer
-Knight (painted in parallel, waiting in their worktrees).
+The check covers 20 clips, 141 timeline entries and 507 unchanged frame keys.
+
+## The garrison on the plate rig · set 4 · Bell Warden, Squire, Hammer Knight · 16 December 2026
+
+`_bellwarden.mjs`, `_squire.mjs`, `_hammerknight.mjs`. The old bell helm, nasal helm, horned helm, bell-maul, short
+sword, buckler and war hammer are gone from `knights.mjs`.
+
+- Bell Warden: armour cast in the castle's bronze, a helm that is a bell (the lip flared front and back, a loop on
+  the crown, the oath-light in a cut cross), a bell on a long haft. The toll puts the bell's lip on the floor on the
+  frame the ring goes out. To die he rocks like a struck bell and kneels in vigil over the maul; the helm rings down
+  on its lip.
+- Squire: a boy in harness, a nasal helm over a mail coif, a moss tabard, a short sword and a buckler (a rim, a dark
+  face, a boss). Quick: a trot, a stab, a hop back that leaves the floor. Knocked flat on his back to die, the
+  buckler rolling away on its rim.
+- Hammer Knight: the siege-breaker in black steel, a barrel helm with a bull horn rooted at its side and curled up
+  over the crown, a square-headed war hammer. He leans on the hammer to die; it slips and he falls across it.
+
+What the reviews taught, beyond sets 1 to 3:
+
+- The rig's pauldron lames and dome, turned with a raised or crossing arm, make the tick noise on a chest. A kind
+  that needs a plain chest turns them off (`pauldron: 0`) and paints its own pauldron in two planes.
+- A horn or a fin grows from the side of the helm and stays low; anything rising straight off the crown reads as
+  ears or a spike.
+- A floor impact's frame is the one the event fires on: the weapon meets the floor there, not a frame later.
+- A buckler is a rim, a face and a boss; a plain ellipse reads as bread.
+
+REVIEW_LINE
+
+```sh
+node tools/check_enemy_art.mjs 0a109acf bellwarden squire hammerknight
+```
+
+The check covers 16 clips, 106 timeline entries and 549 unchanged frame keys. Next set: the Javelineer (the last of
+the garrison), the Knight-Captain and the Black Knight (the first lords on the plate rig, through `PLATE` in
+`lords.mjs`).
