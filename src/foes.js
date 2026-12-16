@@ -177,7 +177,7 @@ export const F = {
   weave(e, lo = 30, hi = 70) {
     if (e.mv || !e.ground || e.boss || noPush(e) || (e.fam && fst(e).fly)) return false;
     const dx = F.dx(e), adx = Math.abs(dx), s = Math.sign(dx) || e.face, sty = F.style(e);
-    if (Math.abs(F.dy(e)) > 60 || adx > hi + 60) return false;
+    if (Math.abs(F.dy(e)) > 60 || adx > hi + 60 || (sty === 'ranged' && !(e.wvT > 0))) return false;   // a shooter keeps its own band (and its own escape)
     if (e.wvT > 0) {
       e.wvT--; F.face(e);
       if (e.wvD && (e.wvD < 0 || adx > lo)) { const rm = e.fam && rootMoves(e, 'walk'); if (!rm || e.wvD < 0) F.nudge(e, s * e.wvD * e.wvS); }

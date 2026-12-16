@@ -72,12 +72,15 @@ function drawAngled(ctx, s, sx, sy, F) { if (!s.stuck) s.ai = angIx(s.vx, s.vy, 
 const S = (n, k) => names('rg', n, k);
 const KNIFE = S('knife', 16), BOLT = S('bolt', 16);
 function aimAt(x, y, F, sp, dy = -30) { const p = F.p, a = Math.atan2(p.y + dy - y, p.x - x); return [Math.cos(a) * sp, Math.sin(a) * sp]; }
-// keep him in a band: too close, `away` (a hop, a walk off); too far, come on; in the band, shoot
+// keep him in a band: too close, `away` (a hop, a walk off); too far, come on; in the band, shoot, and between shots a
+// few steps to his own distance
 function band(e, F, near, far, away, o = {}) {
   if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
   if (adx < near && e.cd2 <= 0) { away(e, F); e.cd2 = o.awayCd ?? 120; return; }
-  if (adx > far) { close(e, F, far - 30); return; } if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
+  if (e.drT > 0) { if (--e.drT <= 0 || e.bump) { e.drT = 0; e.bump = 0; F.face(e); play(e, F, 'idle'); e.drCd = F.irnd(24, 48); } return; }
+  if (adx > far) { close(e, F, far - 30); return; } e.want = 0; if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
   if (e.cd <= 0 && level(e, F, o.up ?? 80, o.down ?? 50)) { play(e, F, 'attack'); e.cd = F.irnd(o.cd0 ?? 70, o.cd1 ?? 110); }
+  else if (e.cd > 30 && !(e.drCd-- > 0)) { const s = sgn(F.dx(e)), mid = (near + far) / 2; e.face = adx < mid - 20 ? -s : adx > mid + 30 ? s : Math.random() < 0.5 ? s : -s; play(e, F, 'walk'); e.drT = F.irnd(24, 40); }
 }
 // how much the cutpurse takes: a tenth of the purse, at least a little, at most a fair haul
 const haul = (gold) => Math.min(gold, Math.max(8, Math.min(120, Math.round(gold * 0.1))));
