@@ -3,6 +3,7 @@
 import { Pen, E, ENV, HERO, INK, WHITE, VOID, biped, quad, ikp, chain, wing, fr, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
   add, sub, vlerp, len, unit, perp, ray, loc, locS, bez, arcSmear, trail, down, bipedDeath, dir, mid, band, lerp, clamp, bayer, hash, S, Cc } from './_elements.mjs';
 import { ZOMBIE } from '../palette.mjs';
+import { bakePlatedAs, unplated } from './_plated.mjs';
 
 const HF = E.hellfire, HORN = E.horn, GOLD = E.gold, IRN = ENV.iron, LEATH = HERO.leather, GLASS = ENV.glass, STEEL = HERO.steel;
 
@@ -605,4 +606,6 @@ export const KINDS = {
   },
 };
 
-export function bake() { const { atlas, meta } = bakeFamily(KINDS); return { atlas, meta }; }
+// kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
+export const PLATE = {};
+export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('dm', PLATE, atlas, meta); return { atlas, meta }; }

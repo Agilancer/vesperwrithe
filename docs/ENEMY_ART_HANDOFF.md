@@ -572,3 +572,55 @@ node tools/check_enemy_art.mjs 465335c5 skullknight chainchampion standardbearer
 
 The check covers 17 clips, 100 timeline entries and 142 unchanged frame keys. Next set: the Duellist Duke and the Lich
 (the last lords) and the Charnel Knight (the first of the city's dead on the plate rig).
+
+## The last lords and the first of the city's dead · set 7 · Duellist Duke, Lich, Charnel Knight · 16 December 2026
+
+`_duellistduke.mjs` and `_lich.mjs` finish the lords: every lord is now on the plate rig and `lords.mjs` holds only the
+`PLATE` list and the lich's skull bolt. `_charnelknight.mjs` is the first of the city's dead on the rig (`PLATE` in
+`citydead.mjs`, through `_plated.mjs`); the city's dead pack 1536 wide like the lords and the knights. The elements'
+families (frost, deep, demons) take plate-rig kinds too: `bakePlatedAs` copies a clip's own `meta: { ... }` (their
+`hit` list, single `box`, `at` points) as it stands.
+
+- Duellist Duke: a lean, vain nobleman in a slashed violet-and-gold doublet, a coronet, a ruff, a short black cloak
+  lined violet, rapier and main-gauche. He keeps an en garde guard, lunges with the off arm flung back, catches a
+  blade on the main-gauche with a spark and ripostes three ticks later. To die he puts a hand to his breast, lets the
+  blades fall, sits and lies back; the coronet rolls off.
+- Lich: a crowned skull over a black fan of collar edged in gilt, a rotted green robe with a gold stole and a ragged
+  red hem, a bone staff with a talon-held orb, floating over a dithered pool of grave-light, the hem riding the bob a
+  beat late. He kindles a skull of light at his hip and throws it from his fingers; to summon he drives the staff into
+  the floor. To die the light fails, he drops out of the air, the robe empties and sinks, the skull falls out of the
+  collar and the crown flies.
+- Charnel Knight: a dead knight in rusted, earth-caked plate, a barbute whose T shows the skull's teeth and one green
+  light, ribs bare through a tear at the chest, grave-green rags, a notched sword carried low. He claws up out of the
+  earth (a gauntlet, a bone hand, the helm, the shoulders, levering up on the sword) and shambles with a dragged foot.
+  To die the harness drops, the helm falls off with the skull inside and the light goes out, and he sits in a heap.
+
+What the reviews taught, beyond set 6:
+
+- A walk whose swinging foot never leaves the floor row skates, however its planted foot holds. Lift the swing foot
+  clear (4–5 px) and land the heel only where that foot plants.
+- A float reads when the hem rides the bob; a pinned hem under a bobbing body is a cut-out sliding along.
+- A dome under a helm in the helm's own ramp reads as a second head; flatten shoulders into lames and open a gorget gap.
+- A dark figure's legs need a lit plane down the near leg and a lit lining edge on the cloak, or they sink into the
+  wainscot.
+- A point rising behind the skull (a collar, a fin) reads as an ear; keep it rounded and below the crown band.
+- Rust stays off the openings of a helm.
+- Give the blade its length rather than stretching the lunge past the body box.
+
+Reviews: two rounds. Round 1 the art critic asked for revisions on all three and the animation critic approved the
+Charnel Knight and asked for revisions on the Duke and the Lich; round 2 both approved all three. Changed after the
+last review and not re-reviewed: the rust patch under the Charnel Knight's eye slot is bare iron.
+
+Known open items: the Duke's knees-up legs make a tall dark tent on death f4–f5, and his dying rapier's tip hangs
+6–7 px off the floor on death f1 (the rig's angle steps); the Charnel Knight's f3 smear is a little boxy at the tip,
+two lone rust pixels and one lone earth pixel remain, and the polish pass warms his lightest rust; the Lich's collar
+reads partly as a cowl, and a lone green pixel sits on it on death f2. Live review was a short fight with the three
+(the Charnel Knight spawned out of the earth), desktop and phone size; the roster reports lords 7 and city's dead 8
+moved, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs d9a9f130 duellistduke charnelknight lich
+```
+
+The check covers 19 clips, 102 timeline entries and 398 unchanged frame keys. Next set: the Glacier Knight, the
+Barnacle Knight and the Hell Knight, through `bakePlatedAs` in their own families.

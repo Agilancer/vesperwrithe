@@ -7,11 +7,12 @@ import { dressMarket } from './_market.mjs';
 // shoulders, a knee), plague-dead in the Tanners' Row, hanged men cut down from the gibbets of the Barracks Ward, burnt
 // walkers still alight, the drowned of the Wharf and the sewers, charnel knights in their rusted harness, and the
 // grave-hounds that run the Bone Yards (a dog's body of its own, below).
-import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, sub, ball, glow, seg, band, metal, solid, R, D2R, VOID, bayer, hash } from './_phobos.mjs';
+import { PH, ENV, Z, BUILD, hipH, headPal, bakeFamily, add, sub, ball, glow, seg, band, metal, solid, R, D2R, VOID, bayer, hash } from './_phobos.mjs';
 import * as M from './_moves.mjs';
 import { Frame, ikp, ribbon } from '../rig.mjs';
 import { Img } from '../px.mjs';
 import { bakePlated, unplated } from './_plated.mjs';
+import { kind as charnelknight } from './_charnelknight.mjs';
 
 // plague bile: the sick olive of the plague-flesh into the grave-light green
 const BILE = [PH.plague[1], PH.plague[3], PH.necro[2], PH.necro[3], PH.necro[4]];
@@ -92,11 +93,6 @@ export const DEFS = (() => {
   // ---- the drowned of the Wharf and the sewers: blue-grey, waterlogged, weed in the hair
   { const L = dead({ head: 'drowned', skin: PH.drowned, shirt: PH.forest.slice(0, 4).concat([PH.drowned[3]]), legR: PH.drowned, hair: [PH.forest[0], PH.forest[1], PH.forest[2]] }), b = L.b, st = stand(b, { lean: 14 });
     D.drowned = { look: L, anims: { idle: M.idle(st), walk: lurch(b, st, { stride: 9, dur: 8 }), attack: claw(st, { hold: 13 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
-  // ---- the charnel knight: a rusted sallet over a skull, mail gone to rust, a notched sword and a rotten shield
-  { const L = dead({ build: 'knight', head: 'sallet', skin: PH.bone, metal: ENV.iron, eye: PH.necro[4], shirt: Z.gambeson, chest: { R: ENV.iron }, sleeve: ENV.iron, armMetal: true, legR: PH.black, boot: ENV.iron, bootKind: 'sabaton', pauldron: Z.rust,
-      tabard: { R: PH.grave, len: 16, trim: Z.rust[2] }, wpn: W.sword({ len: 26, steel: Z.rust.length > 4 ? Z.rust : HERO.steel, guard: Z.rust }), wpnF: W.shield({ kind: 'kite', R: PH.grave, rim: Z.rust, device: 'skull', devR: [PH.bone[1], PH.bone[3], PH.bone[4]] }) }), b = L.b;
-    const st = stand(b, { lean: 8, bend: 0.95, p: { hn: [8, 8], w: 30, hand: 'fist', hf: [14, 7], wf: 0, handF: 'fist', nod: 0 } });
-    D.charnelknight = { look: L, anims: { rise: rise(b, st), idle: M.idle(st), walk: M.walk(b, st, { stride: 11, dur: 6 }), attack: M.swing(st, { hold: 11 }), hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the grave-hound
   D.gravehound = hound();
   for (const id of ["ashrisen"]) dressMarket(D[id].look, id);
@@ -173,6 +169,7 @@ dress(DEFS.burnt, 'burnt');
 
 // the city's dead painted on the plate rig (see _plated.mjs): `PLATE.<id> = kind()`
 export const PLATE = {};
+PLATE.charnelknight = charnelknight();
 
 export function bake() {
   return bakeFamily('cd', unplated(DEFS, PLATE), (atlas, meta) => {
@@ -183,5 +180,5 @@ export function bake() {
     shots.splash = []; for (let i = 0; i < 4; i++) { const L = new Img(36, 14); for (let k = 0; k < 4; k++) glow(L, [6 + k * 8, 12 - ((k + i) % 3)], 3 + ((k * 7 + i) % 3) - i * 0.4, BILE, { sy: 0.8 }); L.rect(3, 12, 30, 2, BILE[0]); shots.splash.push('cd_splash_' + i); atlas.add('cd_splash_' + i, L, { ox: 18, oy: 13 }); }
     meta.shots = shots;
     meta.rope = [PH.rope[1], PH.rope[2], PH.rope[3]].map((c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join(''));
-  });
+  }, 1536);   // a fixed width: the sheet grows down as plate-rig kinds join it
 }

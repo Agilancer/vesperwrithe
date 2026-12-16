@@ -1,6 +1,7 @@
 // The Drowned (atlas foe_deep): what came up the aqueduct when the sluices failed. All of them walk dry stone.
 import { Pen, E, ENV, HERO, GORE, INK, WHITE, VOID, biped, solveBiped, solveQuad, chain, wing, fr, tween, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
   add, sub, vlerp, len, unit, perp, ray, loc, dir, mid, band, lerp, clamp } from './_elements.mjs';
+import { bakePlatedAs, unplated } from './_plated.mjs';
 
 const G = E.gill, B = E.belly, FN = E.fin, EYE = E.lure[3], PUP = VOID;
 
@@ -671,4 +672,6 @@ Object.assign(KINDS, {
   },
 });
 
-export function bake() { const { atlas, meta } = bakeFamily(KINDS); return { atlas, meta }; }
+// kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
+export const PLATE = {};
+export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('dp', PLATE, atlas, meta); return { atlas, meta }; }
