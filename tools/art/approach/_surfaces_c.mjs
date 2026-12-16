@@ -78,12 +78,13 @@ export const ITEMS = [
   { k: 'ap_burnt_turf', title: 'Wind-burnt turf mat over cracked rock', kind: 'floor', paint() {
     const S = 64, T = new Tx(S, BAS, 3), F = field(191, S, 4, 3), MAT = 11;
     rockBeds(T, S, 0, S, 192, [2.6, 3.0, 3.4]);
-    for (let x = 0; x < S; x++) { const f = MAT + Math.round((F(x, 5) + 1) * 1.6); for (let yy = 0; yy <= f; yy++) T.set(x, yy, EA, yy === f ? 0.4 : yy > MAT - 3 ? 1.0 + ((x * 3 + yy) % 7 === 0 ? 0.9 : 0) : 1.6); }   // soil and root mat
+    for (let x = 0; x < S; x++) { const f = MAT + Math.round((F(x, 5) + 1) * 1.6); for (let yy = 0; yy <= f; yy++) T.set(x, yy, EA, yy === f ? 0.4 : yy > MAT - 3 ? 1.0 + (yy === MAT - 2 && hash(x >> 2, 3, 196) < 0.4 ? 0.6 : 0) : 1.6); }   // soil and root mat
     // the turf: clumps of blades combed east; a lit crown on each blade; dead clumps ochre
-    for (let x = 0; x < S; x++) for (let yy = 0; yy < 8; yy++) T.set(x, yy, TURF, 2.0 + (yy < 2 ? 1 : 0));
+    const bare = (x) => { const u = ((x % S) + S) % S; return (u >= 22 && u < 31) || (u >= 50 && u < 55); };   // where the wind has stripped it to the soil
+    for (let x = 0; x < S; x++) for (let yy = 0; yy < 8; yy++) if (!bare(x) || yy < 2) T.set(x, yy, TURF, 2.0 + (yy < 2 ? 1 : 0));
     for (let c = 0; c < 30; c++) { const cx0 = Math.floor(hash(c, 1, 197) * S), dead = hash(c, 2, 197) < 0.6, base = dead ? 5.2 : 3.6, w = 4 + Math.floor(hash(c, 3, 197) * 5), y0 = 7 + Math.floor(hash(c, 4, 197) * 2);
-      for (let bl = 0; bl < w; bl++) { const len = 4 + ((bl * 3 + c) % 4); for (let k = 0; k < len; k++) { const yy = y0 - Math.floor(k * 0.75), xx = cx0 + bl + k; T.set(xx, yy, TURF, base + (k === len - 1 ? 1.5 : k > len / 2 ? 0.7 : -0.5) + (bl === w - 1 ? 0.4 : 0)); } } }
-    for (let x = 0; x < S; x++) T.set(x, 0, TURF, 3.2 + (hash(x >> 2, 0, 198) < 0.35 ? 2.4 : 0));
+      for (let bl = 0; bl < w; bl++) { const len = 4 + ((bl * 3 + c) % 4); for (let k = 0; k < len; k++) { const yy = y0 - Math.floor(k * 0.75), xx = cx0 + bl + k; if (bare(xx) && yy > 2) continue; T.set(xx, yy, TURF, base + (k === len - 1 ? (dead ? 0.8 : 1.5) : k > len / 2 ? 0.6 : -0.5) + (bl === w - 1 ? 0.4 : 0)); } } }
+    for (let x = 0; x < S; x++) T.set(x, 0, TURF, 3.2 + (hash(x >> 2, 0, 198) < 0.35 ? 1.8 : 0));
     for (let x = 0; x < S; x++) T.set(x, S - 1, BAS, 2.2);
     return T.img();
   } },

@@ -44,7 +44,7 @@ const urnNiche = () => mk(34, 58, (img) => { const L = FS, cx = 17;
 // pale child's urn; a little ash spilt on the slate
 const urnShelf = () => mk(64, 42, (img) => {
   // two freestone corbels under the shelf, rounded beneath, their joints with the wall shadowed
-  for (const bx of [8, 50]) for (let y = 31; y <= 36; y++) { const w = y < 34 ? 6 : y === 34 ? 5 : y === 35 ? 4 : 2, x0 = bx + Math.floor((6 - w) / 2); for (let i = 0; i < w; i++) img.px(x0 + i, y, y === 31 ? FS[1] : i === w - 1 ? FS[3] : i === 0 ? FS[1] : FS[2]); }
+  for (const bx of [8, 50]) for (let y = 31; y <= 35; y++) { const w = y < 35 ? 6 : 4, x0 = bx + (y < 35 ? 0 : 1); for (let i = 0; i < w; i++) img.px(x0 + i, y, y === 31 ? FS[1] : i === w - 1 ? FS[3] : i === 0 ? FS[1] : FS[2]); }
   // the shelf
   for (let x = 2; x <= 61; x++) { img.px(x, 27, x > 50 ? ST[5] : ST[4]); img.px(x, 28, ST[3]); img.px(x, 29, x === 61 ? ST[3] : ST[2]); img.px(x, 30, ST[1]); }
   for (const [x, y] of [[2, 27], [3, 27], [2, 28]]) img.px(x, y, 0);
@@ -99,7 +99,7 @@ const handBell = () => mk(24, 42, (img) => { const cx = 12;
 // short thorns on their backs), one tip-rooted back into the ground; three-leaflet leaves along them, the old ones turned purple for the winter,
 // a few clusters of withered berries; nothing at head height but the high arc against the wall
 const bramble = () => mk(66, 66, (img) => {
-  const cane = (pts, w = 2, b = 2) => { const P = rope(img, pts, { w, R: HL, b, lay: 99 }); P.forEach(([x, y, s, tx, ty], i) => { if (i % 22 !== 11) return; let nx = ty, ny = -tx; if (ny > 0) { nx = -nx; ny = -ny; } img.px(Math.round(x + nx * 1.6), Math.round(y + ny * 1.6), HL[1]); }); return P; };
+  const cane = (pts, w = 2, b = 3) => { const P = rope(img, pts, { w, R: HL, b, lay: 99 }); P.forEach(([x, y, s, tx, ty], i) => { if (i % 22 !== 11) return; let nx = ty, ny = -tx; if (ny > 0) { nx = -nx; ny = -ny; } img.px(Math.round(x + nx * 1.6), Math.round(y + ny * 1.6), HL[1]); }); return P; };
   // dead grey canes and stumps in the crown
   rope(img, [[15, 65], [13, 58], [9, 52], [6, 49]], { w: 2, R: RB, b: 1, lay: 99 }); rope(img, [[22, 65], [24, 59], [27, 57]], { w: 2, R: RB, b: 1, lay: 99 });
   for (const x of [17, 19, 25]) for (let y = 61; y <= 65; y++) { img.px(x, y, RB[1]); img.px(x + 1, y, RB[2]); }
@@ -107,8 +107,8 @@ const bramble = () => mk(66, 66, (img) => {
   const C = [cane([[18, 65], [17, 52], [19, 38], [25, 26], [34, 18], [44, 16], [52, 20], [57, 28], [59, 36]]),
     cane([[20, 65], [22, 55], [27, 46], [36, 40], [45, 41], [52, 47], [56, 55], [60, 64]]),
     cane([[16, 65], [12, 54], [8, 44], [6, 34], [8, 26], [13, 22], [18, 23]]),
-    cane([[21, 64], [27, 50], [33, 33], [39, 25], [46, 24]], 2, 1),
-    cane([[14, 65], [9, 59], [4, 56], [2, 59]], 2, 1)];
+    cane([[21, 64], [27, 50], [33, 33], [39, 25], [46, 24]], 2, 2),
+    cane([[14, 65], [9, 59], [4, 56], [2, 59]], 2, 2)];
   // its rooted tip at the right: a little tuft of new roots in the earth
   for (const [x, y] of [[59, 64], [61, 64], [60, 63]]) img.px(x, y, RB[1]);
   // leaves: three leaflets at a node, the end one largest, lit on the moon side; winter ones purple

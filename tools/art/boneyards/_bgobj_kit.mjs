@@ -97,15 +97,17 @@ export function brick(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 4, bw = o.
 
 // ---- ROOFS: stone slates in diminishing courses (a band seen square), crested ridge, eave shadow ------------------------------------------------------------------
 // band from yTop to yb between x0 and x1 (o.hip insets the top for a hipped end); o.R the slate ramp (stone), o.moss tufts on the lower courses
-export function slates(T, x0, x1, yTop, yb, o = {}) { const sd = o.seed ?? 6, R = o.R ?? St, b = o.b ?? 2, hipL = o.hipL ?? o.hip ?? 0, hipR = o.hipR ?? o.hip ?? 0, H = yb - yTop;
-  const rows = []; { let y = yb, ch = o.ch0 ?? 6; while (y > yTop) { const c = Math.max(3, Math.round(ch)); rows.push([Math.max(yTop, y - c), y]); y -= c; ch -= o.dim ?? 0.45; } }
-  rows.forEach(([ya, yz], r) => { const sw = Math.max(5, 11 - r), off = Math.floor(hash(r, 2, sd) * sw);
+export const SL = [Dp[0], Dp[2], Ea[3], Lm[0], Lm[1], Lm[2]]; // the stone-slate ramp: warm grey limestone slates with dark lips (all master colours)
+export function slates(T, x0, x1, yTop, yb, o = {}) { const sd = o.seed ?? 6, R = o.R ?? SL, b = o.b ?? 2.7, hipL = o.hipL ?? o.hip ?? 0, hipR = o.hipR ?? o.hip ?? 0, H = yb - yTop;
+  const rows = []; { let y = yb, ch = o.ch0 ?? 7; while (y > yTop) { const c = Math.max(3, Math.round(ch)); rows.push([Math.max(yTop, y - c), y]); y -= c; ch -= o.dim ?? 0.5; } }
+  rows.forEach(([ya, yz], r) => { const sw = Math.max(5, 12 - r), off = Math.floor(hash(r, 2, sd) * sw);
     for (let y = ya; y < yz; y++) { const q = (yb - y) / Math.max(1, H), xa = x0 + Math.round(hipL * q), xb = x1 - Math.round(hipR * q);
-      for (let x = xa; x < xb; x++) { if (o.mask && !o.mask(x, y)) continue; const s = x - x0 + off + 4096, k = Math.floor(s / sw), lx = s - k * sw, hv = hash(k, r, sd); let t = b + (hv < 0.25 ? -0.6 : hv > 0.82 ? 0.5 : 0) - r * 0.04;
-        if (y === yz - 1) t = b - 1.4; else if (lx === 0) t = b - 1; else if (y === ya) t += 0.6; if (x >= xb - 2) t += 0.6;
-        let c = at(R, t); if (o.moss && r < 3 && hash(x >> 2, r, sd + 4) > 0.84 && y >= yz - 3 && lx > 1) c = at(Gr, 1 + (y === yz - 3 ? 1 : 0)); T.px(x, y, c); } } });
-  if (o.ridge !== false) { const xa = x0 + hipL, xb = x1 - hipR; for (let x = xa - 1; x < xb + 1; x++) { const k = ((x - xa) % 7 + 7) % 7; T.px(x, yTop - 2, k < 5 ? at(Lm, 1.8 + (k === 4 ? 0.6 : 0)) : 0); T.px(x, yTop - 1, at(Lm, k === 6 ? 0 : 1.2)); } for (let x = xa - 1; x < xb + 1; x++) if (!T.a(x, yTop - 2)) T.px(x, yTop - 2, 0); }
-  if (o.eave !== false) for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, yb, Dp[0]); T.px(x, yb + 1, Dp[1]); } }
+      for (let x = xa; x < xb; x++) { if (o.mask && !o.mask(x, y)) continue; const s = x - x0 + off + 4096, k = Math.floor(s / sw), lx = s - k * sw, hv = hash(k, r, sd); let t = b + (hv < 0.25 ? -0.5 : hv > 0.85 ? 0.4 : 0);
+        if (y === yz - 1) t = 1.2; else if (lx === 0) t = b - 1.2; else if (y === ya && hv > 0.4) t += 0.6; if (x >= xb - 2) t += 0.6;
+        let c = at(R, t); if (o.moss && r < 4 && hash(x >> 2, r, sd + 4) > 0.86 && y >= yz - 3 && lx > 1) c = at(Gr, 1 + (y === yz - 3 ? 1 : 0)); T.px(x, y, c); } } });
+  if (o.ridge !== false) { const xa = x0 + hipL, xb = x1 - hipR; for (let x = xa - 1; x <= xb; x++) { const k = ((x - xa) % 8 + 8) % 8; if (k < 7) T.px(x, yTop - 3, at(R, k >= 4 ? 4.4 : 3.6)); T.px(x, yTop - 2, at(R, k === 7 ? 2 : 3.4 + (k >= 5 ? 0.6 : 0))); T.px(x, yTop - 1, at(R, k === 7 ? 1 : 2.6)); } }
+  if (o.eave !== false) for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, yb, Dp[0]); const c = T.get(x, yb + 1); if (c >>> 24) T.px(x, yb + 1, lit(c, -1)); } }
+
 // a flat gable end: a triangle from (x0, yb) to (x1, yb) with its apex `h` higher, filled by fill(xa, ya, xb, yb, mask), freestone coping on the rakes, kneelers, a finial
 export function gable(T, x0, x1, yb, h, o = {}) { const cx = (x0 + x1) / 2, hw = (x1 - x0) / 2, top = yb - h, inside = (x, y) => y < yb && y >= top + Math.abs(x + 0.5 - cx) / hw * h;
   (o.fill ?? ((a, b, c, d, m) => flint(T, a, b, c, d, { seed: o.seed ?? 5, mask: m })))(Math.floor(x0), top, Math.ceil(x1), yb, inside);
@@ -161,16 +163,18 @@ export function ember(T, x, y, w = 4, h = 6, o = {}) { const dim = o.dim ?? 0.5;
 
 // ---- MASSES -------------------------------------------------------------------------------------------------------------------------------------------------------
 // a buttress seen square (it projects toward us): flint face between freestone quoined edges, `stages` set-offs with sloped weatherings, a gableted cap
-export function buttress(T, cx, yTop, yb, o = {}) { const w = o.w ?? 12, x0 = Math.round(cx - w / 2), x1 = x0 + w, n = o.stages ?? 2, sd = o.seed ?? cx;
-  flint(T, x0, yTop, x1, yb, { seed: sd, ref: yb, ch: o.ch ?? 7, dk: o.dk }); quoins(T, x0, yTop, yb, 'l', { lw: 4, sw: 3, b: o.b ?? 1.4 }); quoins(T, x1, yTop, yb, 'r', { lw: 4, sw: 3, b: o.b ?? 1.6 });
-  for (let k = 1; k <= n; k++) { const y = Math.round(yb - (yb - yTop) * k / (n + 1)); for (let j = 0; j < 4; j++) for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, y + j, at(Lm, j === 0 ? 2.8 : j === 3 ? 0.3 : 1.8 + (x >= x1 - 1 ? 0.5 : 0) - j * 0.2)); }
-  T.poly([[x0 - 1, yTop + 1], [x1 + 1, yTop + 1], [x1 + 1, yTop - 2], [cx, yTop - 2 - w * 0.5], [x0 - 1, yTop - 2]], (x, y) => at(Lm, x > cx ? 2.2 : 1.6)); T.hline(x0 - 1, x1, yTop + 1, Lm[0]); }
+export function buttress(T, cx, yTop, yb, o = {}) { const w = o.w ?? 16, x0 = Math.round(cx - w / 2), x1 = x0 + w, n = o.stages ?? 2, sd = o.seed ?? cx;
+  for (let y = yTop + 3; y < yb; y++) for (let k = 1; k <= 3; k++) { const c = T.get(x0 - k, y); if (c >>> 24) T.px(x0 - k, y, lit(c, k === 3 ? -1 : -2)); } // its shadow on the wall to the left: it stands out toward us
+  flint(T, x0, yTop, x1, yb, { seed: sd, ref: yb, ch: o.ch ?? 7, dk: (o.dk ?? 0) + 0.3, mort: 1, damp: 8 }); quoins(T, x0, yTop, yb, 'l', { lw: 4, sw: 2, b: (o.b ?? 1.3) - 0.3 }); quoins(T, x1, yTop, yb, 'r', { lw: 4, sw: 2, b: (o.b ?? 1.3) + 0.4 });
+  for (let k = 1; k <= n; k++) { const y = Math.round(yb - (yb - yTop) * k / (n + 1)); for (let j = 0; j < 6; j++) for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, y + j, j === 5 ? Dp[1] : at(Lm, j === 0 ? 2.7 : 2.1 - j * 0.3 + (x >= x1 - 1 ? 0.6 : 0))); }
+  T.poly([[x0 - 1, yTop + 3], [x1 + 1, yTop + 3], [x1 + 1, yTop], [cx + 1, yTop - 3 - w * 0.6], [x0 - 1, yTop]], (x, y) => at(Lm, x > cx ? 2.2 : 1.5)); T.hline(x0 - 1, x1, yTop + 3, Dp[1]); }
 // a bell hung side-on: crown, shoulder, waist, flared sound-bow and lip, canons on top; bronze lit on the right, verdigris weeping from the shoulder
-export function bell(T, cx, y0, h = 12, o = {}) { const w = Math.round(h * (o.wr ?? 0.95)), R = o.R ?? Bz, b = o.b ?? 3;
+export function bell(T, cx, y0, h = 12, o = {}) { const w = Math.round(h * (o.wr ?? 0.95)), R = o.R ?? Bz, b = o.b ?? 2.2;
   const prof = (t) => t < 0.12 ? 0.42 : t < 0.55 ? 0.45 + (t - 0.12) * 0.12 : t < 0.8 ? 0.5 + (t - 0.55) * 0.75 : 0.69 + (t - 0.8) * 1.55;
-  for (let j = 0; j < h; j++) { const t = (j + 0.5) / h, hw = Math.max(1.5, prof(t) * w / 1); for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / hw; let tt = b + u * 1.3 - (j === h - 1 ? 1 : 0) + (t > 0.78 && t < 0.88 ? 0.6 : 0) + (u > 0.35 && u < 0.6 && t > 0.15 && t < 0.8 ? 0.8 : 0);
-    let c = at(R, tt); if (o.vg !== false && j > 2 && j < h - 3 && u < -0.1 && u > -0.6 && hash(x, j >> 1, 3) > 0.62) c = at(Vg, 1 + (u > -0.3 ? 1 : 0)); T.px(x, y0 + j, c); } }
+  for (let j = 0; j < h; j++) { const t = (j + 0.5) / h, hw = Math.max(1.5, prof(t) * w); for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) { const u = (x + 0.5 - cx) / hw; let tt = b + u * 1.1 - (j === h - 1 ? 1 : 0) + (t > 0.78 && t < 0.88 ? 0.6 : 0) + (u > 0.3 && u < 0.65 && t > 0.15 && t < 0.78 ? 0.9 : 0);
+    let c = at(R, tt); if (o.vg !== false && j > 1 && j < h - 3 && u < 0.2 && u > -0.75 && ((x * 3 + (j >> 1)) % 4 === 0 || hash(x >> 1, j >> 2, 3) > 0.7)) c = at(Vg, 1 + (u > -0.2 ? 1 : 0)); T.px(x, y0 + j, c); } }
   T.rect(Math.round(cx) - 2, y0 - 2, 4, 2, at(R, b - 0.5)); T.px(Math.round(cx) + 1, y0 - 2, at(R, b + 1)); }
+
 // a bell-cote: a small double-pitched freestone frame on a gable apex, an arched opening with the bell hung on its headstock; returns its top
 export function bellcote(T, cx, yb, o = {}) { const w = o.w ?? 22, h = o.h ?? 28, x0 = Math.round(cx - w / 2), x1 = x0 + w, ow = o.ow ?? 12, top = yb - h;
   ashlar(T, x0, top + 6, x1, yb, { ch: 6, bw: 9, b: 1.6, seed: 31 }); const ys = yb - 8 - (o.oh ?? 12), tf = archTop('round', cx, ow / 2, ys);
@@ -197,21 +201,27 @@ export function spray(T, cx, cy, rw, rh, o = {}) { const sd = o.seed ?? 1, b = o
     for (let y = Math.floor(top); y <= bot; y++) { const v = (y - top) / Math.max(1, bot - top); let t = b + (v < 0.22 ? 1.1 : v > 0.7 ? -0.9 : 0) + (u > 0.2 && v < 0.5 ? 0.7 : 0) + (u < -0.5 ? -0.5 : 0); if (v < 0.22 && hash(x >> 1, y >> 1, sd + 5) > 0.55) t += 0.6;
       T.px(x, y, tone(t)); } } }
 // an ancient yew side-on: a squat fluted red-brown trunk (o.hollow: a dark cleft), great limbs, a crown of sprays in layers (back sprays darker); crutches under propped limbs
-export function yew(T, cx, yb, o = {}) { const h = o.h ?? 180, w = o.w ?? 200, tw = o.tw ?? Math.round(w * 0.22), th = o.th ?? Math.round(h * 0.3), sd = o.seed ?? 7, cy0 = yb - th;
-  // limbs (drawn under the crown): thick, rising and spreading, the propped ones near level
-  const limbs = o.limbs ?? [[-0.48, 0.55, 7], [0.42, 0.62, 7], [-0.2, 0.95, 6], [0.15, 0.9, 6]];
-  for (const [ex, ey, lw] of limbs) { const x1 = cx + ex * w * 0.5, y1 = yb - ey * h * 0.75, x0 = cx + ex * tw * 0.4, y0 = cy0 + 6; const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
-    for (let i = 0; i <= n; i++) { const t = i / n, xx = x0 + (x1 - x0) * t, yy = y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 6, ww = lw * (1 - t * 0.55); for (let k = -ww / 2; k < ww / 2; k++) T.px(Math.round(xx), Math.round(yy + k), at(Ru, 1.2 + (k < -ww / 2 + 1.5 ? 1 : 0) - (k > ww / 2 - 1.5 ? 0.6 : 0))); } }
-  // crown: sprays in three layers inside a broad uneven dome
-  const env = (u) => Math.pow(Math.max(0, 1 - u * u), 0.55) * (0.82 + 0.18 * Math.sin(u * 5 + sd));
-  for (const [layer, n, b] of [[0, o.n0 ?? 34, 0.7], [1, o.n1 ?? 30, 1.3], [2, o.n2 ?? 22, 1.9]]) for (let i = 0; i < n; i++) { const u = (hash(i, layer, sd) * 2 - 1) * (layer === 2 ? 0.85 : 0.98), top = yb - h, ytop = top + (1 - env(u)) * h * 0.55, ybot = cy0 - 4 - (layer === 2 ? 10 : 0);
-    const sx = cx + u * w * 0.5, sy = ytop + 8 + hash(i, layer + 4, sd) * Math.max(4, ybot - ytop - 8), rw = 9 + hash(i, layer + 7, sd) * (layer === 0 ? 14 : 10), rh = 5 + hash(i, layer + 9, sd) * 5;
-    if (o.gap && Math.abs(sx - cx - o.gap[0]) < o.gap[1] && sy > yb - h * 0.6) continue; spray(T, sx, sy, rw, rh, { seed: sd + i * 7 + layer, b: b + (u > 0.25 ? 0.35 : u < -0.4 ? -0.3 : 0) }); }
-  // trunk: fused flutes, bark in long red-brown plates, a hollow cleft
-  const tx0 = Math.round(cx - tw / 2), tx1 = tx0 + tw; for (let y = cy0 - 6; y < yb; y++) { const q = (y - cy0 + 6) / (th + 6), sp = Math.round(Math.pow(q, 3) * tw * 0.22); for (let x = tx0 - sp; x < tx1 + sp; x++) { const u = (x - tx0 + sp) / (tw + 2 * sp), fl = Math.sin(u * Math.PI * (o.flutes ?? 5) + sd) ;
-      let t = 1.6 + fl * 0.9 + (u > 0.8 ? 0.7 : u < 0.15 ? -0.6 : 0); if (hash(x >> 1, y >> 3, sd + 3) > 0.82) t -= 0.8; let c = at(Ru, t); if (fl < -0.75) c = at(Wd, 1); if (hash(x >> 2, y >> 2, sd + 4) > 0.9 && fl > 0.3) c = at(Bn, 1); T.px(x, y, c); } }
-  if (o.hollow) { const hx = cx + (o.hollow.dx ?? -tw * 0.08), hw = o.hollow.w ?? tw * 0.32, hh = o.hollow.h ?? th * 0.8; for (let y = Math.round(yb - hh); y < yb; y++) { const q = (y - (yb - hh)) / hh, hwy = hw / 2 * Math.sqrt(Math.min(1, q * 1.6)) * (0.8 + 0.2 * Math.sin(y * 0.4)); for (let x = Math.round(hx - hwy); x < hx + hwy; x++) T.px(x, y, x > hx + hwy - 2 ? at(Ru, 0.4) : Dp[q > 0.85 ? 1 : 0]); } }
-  for (const c of o.crutches ?? []) crutch(T, c[0], yb, c[1], { seed: c[0] }); }
+export const YB = [Dp[0], Bk[2], Hl[2], Hl[3], Ru[1], Hl[4], Ru[2]]; // yew bark: purple-brown grooves to red-brown ridges (master colours)
+export function yew(T, cx, yb, o = {}) { const h = o.h ?? 180, w = o.w ?? 200, tw = o.tw ?? Math.round(w * 0.24), th = o.th ?? Math.round(h * 0.28), sd = o.seed ?? 7, cy0 = yb - th;
+  const limbs = o.limbs ?? [[-0.5, 0.5, 8], [0.46, 0.56, 8], [-0.22, 0.9, 7], [0.18, 0.86, 7], [0.02, 1.0, 6]];
+  const env = (u) => Math.pow(Math.max(0, 1 - u * u), 0.5) * (0.84 + 0.16 * Math.sin(u * 4.3 + sd));
+  const top = yb - h, crownBot = cy0 - 2;
+  // the dark heart of the crown (so the sprays read as one dense evergreen mass, not plates)
+  for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { const u = (x + 0.5 - cx) / (w / 2), yt = top + (1 - env(u)) * h * 0.62 + 6, yz = crownBot - 4 + Math.round(Math.sin(u * 9 + sd) * 3) - (Math.abs(u) > 0.8 ? (Math.abs(u) - 0.8) * 60 : 0);
+    for (let y = Math.round(yt); y < yz; y++) T.px(x, y, at(Lf, 0.4 + (hash(x >> 3, y >> 3, sd) > 0.6 ? 0.6 : 0))); }
+  // limbs reaching out of the heart (seen where the crown parts) and the propped low ones
+  for (const [ex, ey, lw] of limbs) { const x1 = cx + ex * w * 0.5, y1 = yb - ey * h * 0.72, x0 = cx + ex * tw * 0.35, y0 = cy0 + 8; const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
+    for (let i = 0; i <= n; i++) { const t = i / n, xx = x0 + (x1 - x0) * t, yy = y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 5, ww = lw * (1 - t * 0.5); for (let k = -ww / 2; k < ww / 2; k++) T.px(Math.round(xx), Math.round(yy + k), at(YB, 3 + (k < -ww / 2 + 1.5 ? 1.5 : 0) - (k > ww / 2 - 1.5 ? 1.5 : 0))); } }
+  // sprays in three layers, back to front; the front layer brightest on the moon side
+  for (const [layer, n, b] of [[0, o.n0 ?? 46, 0.8], [1, o.n1 ?? 40, 1.4], [2, o.n2 ?? 30, 2.0]]) for (let i = 0; i < n; i++) { const u = (hash(i, layer, sd) * 2 - 1) * (layer === 2 ? 0.82 : 0.97), ytop = top + (1 - env(u)) * h * 0.62, ybot = crownBot - (layer === 2 ? 14 : 4);
+    const sx = cx + u * w * 0.5, sy = ytop + 5 + hash(i, layer + 4, sd) * Math.max(4, ybot - ytop - 5), rw = 6 + hash(i, layer + 7, sd) * (layer === 0 ? 10 : 8), rh = 4 + hash(i, layer + 9, sd) * 4;
+    if (o.gap && Math.abs(sx - cx - o.gap[0]) < o.gap[1] && sy > o.gap[2]) continue; spray(T, sx, sy, rw, rh, { seed: sd + i * 7 + layer, b: b + (u > 0.3 ? 0.45 : u < -0.4 ? -0.35 : 0) - (sy > crownBot - 20 ? 0.3 : 0) }); }
+  // the bole: fused flutes flaring to the roots, knobbly burrs on its edge, bark in long plates
+  const tx0 = cx - tw / 2; for (let y = cy0 - 10; y < yb; y++) { const q = Math.max(0, (y - cy0) / th), fl0 = Math.pow(q, 2.5) * tw * 0.3, bur = (hash(y >> 2, 1, sd) > 0.75 ? 2 : 0); const xa = Math.round(tx0 - fl0 - bur), xb = Math.round(tx0 + tw + fl0 + (hash(y >> 2, 2, sd) > 0.75 ? 2 : 0));
+    for (let x = xa; x < xb; x++) { const u = (x - xa) / Math.max(1, xb - xa), fl = Math.sin(u * Math.PI * (o.flutes ?? 6) + sd + y * 0.02); let t = 3 + fl * 1.3 + (u > 0.78 ? 0.9 : u < 0.18 ? -0.9 : 0); if (hash(x >> 1, y >> 3, sd + 3) > 0.84) t -= 1; T.px(x, y, at(YB, t)); } }
+  if (o.hollow) { const hx = cx + (o.hollow.dx ?? -tw * 0.06), hw = o.hollow.w ?? tw * 0.4, hh = o.hollow.h ?? th * 1.05; for (let y = Math.round(yb - hh); y < yb; y++) { const q = (y - (yb - hh)) / hh, hwy = hw / 2 * Math.sqrt(Math.min(1, q * 1.4)) * (0.85 + 0.15 * Math.sin(y * 0.37)); for (let x = Math.round(hx - hwy); x < hx + hwy; x++) T.px(x, y, x >= Math.round(hx + hwy) - 2 ? at(YB, 1.4) : x < hx - hwy + 2 ? at(YB, 2.2) : Dp[q > 0.88 ? 1 : 0]); } }
+  for (const c of o.crutches ?? []) crutch(T, c[0], yb, c[1], { seed: c[0], w: c[2] ?? 5 }); }
+
 // an oak crutch under a limb: a squared post with a forked head cradling the limb, an iron strap, a stone pad at its foot
 export function crutch(T, x, yb, yTop, o = {}) { const w = o.w ?? 5; for (let y = yTop + 5; y < yb - 4; y++) for (let i = 0; i < w; i++) T.px(x + i, y, at(Gb, 1 + (i === w - 1 ? 1 : i === 0 ? -0.5 : 0.3) - (hash(x, y >> 4, 3) > 0.7 && i === 2 ? 1 : 0)));
   for (const s of [-1, 1]) for (let j = 0; j < 7; j++) { const xx = x + (s < 0 ? -Math.floor(j / 2) : w - 1 + Math.floor(j / 2)); T.px(xx, yTop + 5 - j, at(Gb, 1.5 + (s > 0 ? 0.6 : 0))); T.px(xx + (s < 0 ? 1 : -1), yTop + 5 - j, at(Gb, 1)); }

@@ -106,7 +106,7 @@ export const ITEMS = [
 
   // 4. the quarry face of the crag: benches cut flat and split into plates along drilled lines; every split edge keeps its row of half
   //    drill-holes; the faces broke in a few flat planes with rough hackle at their toes; one row was split only part way and the
-  //    plug-and-feather irons are still in it; chisel striations where a face was dressed
+  //    plug-and-feather irons are still in it
   { k: 'ap_quarry_face', title: 'Quarry face: split benches with half drill-holes and iron wedges', kind: 'wall', paint() {
     const S = 128, T = new Tx(S, BAS, 4.2), Y0 = 18;
     // the planes each plate broke in: a coarse power diagram over the whole face, read only as small tone steps
@@ -121,10 +121,8 @@ export const ITEMS = [
           if (j === 0) t = 0.8; else if (j === 1 && !back) t = b + 1.5; else if (j === h - 1) t -= 0.6;
           if (i === 0) t = 0.9; else if (i === 1) t += 0.8;
           T.set(xx, yy, BAS, t); }
-        for (let gx = 3 + (n % 2) * 2; gx < w - 4; gx += 5) { const gl = 9 + Math.floor(hash(gx, n, bi + 64) * 3);   // half drill-holes from the split edge down
+        for (let gx = 4 + (n % 2) * 3; gx < w - 5; gx += 9) { const gl = 8 + Math.floor(hash(gx, n, bi + 64) * 5);   // half drill-holes from the split edge down, a hand's breadth apart
           for (let j = 2; j < 2 + gl; j++) { const end = j === 1 + gl; T.set(x + gx, y0 + j, BAS, back ? 1.2 : 1.8); T.set(x + gx + 1, y0 + j, BAS, (back ? 2.2 : 3.0) + (end ? 0.6 : 0)); T.set(x + gx + 2, y0 + j, BAS, (back ? 3.4 : 5.4) - (end ? 1.2 : 0)); } }
-        if (!back && hash(n, bi, 65) < 0.65) { const px = x + 6 + Math.floor(hash(n, bi, 66) * (w - 20)), py = y0 + 16 + Math.floor(hash(n, bi, 67) * (h - 30));   // chisel striations
-          for (let s = 0; s < 4; s++) for (let k = 0; k < 5; k++) { T.add(px + s * 3 + k, py + k, -1.2); T.add(px + s * 3 + k + 1, py + k, 0.6); } }
         x += w; });
     });
     // the half-made split: a hairline crack, three holes with their plugs (wedges) between pairs of feathers still driven in, rust under them

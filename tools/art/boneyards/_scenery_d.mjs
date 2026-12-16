@@ -145,7 +145,7 @@ const wreathStake = () => mk(24, 44, (img) => {
   pole(img, cx - 1, 2, cx - 1, yb, WD, 2, 2); img.px(cx - 1, 1, WD[3]); img.px(cx, 1, WD[3]);
   // the wreath: a ring of leaf clusters, yew sprigs dark and bay leaves dull olive, lit on the upper right
   for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2, r = 6.2, x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy0 + Math.sin(a) * r), l = Math.cos(a) * 0.6 - Math.sin(a) * 0.8, bay = k % 3 === 0;
-    const R = bay ? RB : GR, b = bay ? 2 : 1, t = b + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0);
+    const R = bay ? RB : k % 2 ? RG : GR, b = bay ? 2 : k % 2 ? 2 : 1, t = b + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0);
     for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]]) { const X = x + p, Y = y + q, d = Math.hypot(X + 0.5 - cx, Y + 0.5 - cy0); if (d < 4.2 || d > 8.6) continue; img.px(X, Y, (p === 1 && q === 0) || (p === 0 && q === -1) ? idx(R, t + 1) : idx(R, t)); } }
   for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.4, x = Math.round(cx + Math.cos(a) * 7.6), y = Math.round(cy0 + Math.sin(a) * 7.6); img.px(x, y, RB[1]); img.px(x + 1, y, RB[1]); }
   // the ribbon: a bow at the wreath's foot, its single tail running down the stake, tapering
@@ -165,5 +165,5 @@ export const ITEMS = [
   item('sf_coffin_bell', 'A coffin bell (the safety bell): a little bronze bell (bottom 35) hung from an iron crook on a post at the head of a fresh clay grave, its cord run from the clapper down to an iron pipe let into the earth', coffinBell),
   item('sf_grave_lantern', 'A small cast-iron grave lantern (24) on a stone foot, unlit: two panes of dark glass with a cold glint, a base plate, a gabled cap with a ring on its ridge', graveLantern),
   item('sf_yew_stump', 'An ancient yew bole sawn off at 31: fluted red-brown bark with flaked purple-grey plates, a stepped saw cut, a low limb sawn short and resting in the fork of a crutch post, flat sprays of new needles sprouting, roots into the turf', yewStump),
-  item('sf_wreath_stake', 'A dried wreath of yew and bay wired to a stake (42): the leaves gone dark and olive, a faded oxblood ribbon bow with a single tapering tail, a little lettered tin card', wreathStake),
+  item('sf_wreath_stake', 'A dried wreath of yew and bay wired to a stake (42): gone brown, the yew dark and the bay olive, a faded oxblood ribbon bow with a single tapering tail, a little lettered tin card', wreathStake),
 ];
