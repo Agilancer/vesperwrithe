@@ -17,6 +17,9 @@ export const MODE = { town: false, cen: null, lime: null, glows: 0 };
 function cenOf(img) { if (!MODE.cen) return null; let c = MODE.cen.get(img); if (!c) { c = { x: new Float32Array(img.w * img.h).fill(NaN), y: new Float32Array(img.w * img.h), c: new Uint32Array(img.w * img.h), j: new Uint8Array(img.w * img.h) }; MODE.cen.set(img, c); } return c; }
 // (col: the colour to judge by, when the layer has already been lit: the colour as painted, from P.raw)
 const at = (img, x, y, col) => { const c = MODE.cen && MODE.cen.get(img); if (!c || x < 0 || y < 0 || x >= img.w || y >= img.h) return -1; const i = y * img.w + x; return Number.isNaN(c.x[i]) || c.c[i] !== (col ?? img.d[i]) >>> 0 ? -1 : i; };
+// a px a prop has just laid as a stone's face (or its joint): recorded like the walls' own, so lamps, damp and weather
+// treat it as stone (props that model their own stones: the well's drum, the monument's steps)
+export function markStone(img, x, y, mx, my, joint = false) { const c = cenOf(img); if (!c || x < 0 || y < 0 || x >= img.w || y >= img.h) return; const i = y * img.w + x; c.x[i] = mx; c.y[i] = my; c.c[i] = img.d[i] >>> 0; c.j[i] = joint ? 1 : 0; }
 export function stoneAt(img, x, y, col) { const i = at(img, x, y, col); if (i < 0) return null; const c = MODE.cen.get(img); return [c.x[i], c.y[i]]; }
 export function jointAt(img, x, y, col) { const i = at(img, x, y, col); return i >= 0 && MODE.cen.get(img).j[i] === 1; }
 const S = E.stone, W = E.wood, ER = E.earth, CL = F.apron;
@@ -29,7 +32,7 @@ const mod = (a, n) => ((a % n) + n) % n;
 // a few with a corner spalled away (the hollow in shade, the lip under it lit). A stone a step off its neighbours is
 // never more than one step off, and they come in clusters (a patch of the wall weathered darker, a patch re-pointed and
 // paler), never as lone white tiles: a pale stone takes no lit arris or edge on top of its step. o.vary: 0 none,
-// 1 coursed rubble, 2 dressed ashlar (about one block in seven a step off, and a newer block put in here and there:
+// 1 coursed rubble, 2 dressed ashlar (about one block in twenty a step off, in the same slow clusters, and a newer block put in here and there:
 // pale, crisp, its arris whole, no wear). The faces are clean: weathering is laid where the building makes it (weather(),
 // under sills and drips and along the foot). Mortar is one tone under the stone, as everywhere.
 // spalls: a corner broken off, drawn from the top-left corner of the stone inward (mirrored for the top-right)
@@ -49,7 +52,7 @@ export function stone(img, x0, y0, w, h, R, o = {}) {
         // the stone's own step: clustered by where it lies on the wall, never more than one off
         const hv = hash(cell, j, seed), f = vnoise(mx / 53, my / 37, seed + 5);
         let step = 0, fresh = false;
-        if (vary === 2) { if (hash(cell, j, seed + 13) < 0.03) fresh = true; else step = hv < (f > 0.6 ? 0.16 : 0.04) ? -1 : hv > (f < 0.4 ? 0.84 : 0.96) ? 1 : 0; }
+        if (vary === 2) { if (hash(cell, j, seed + 13) < 0.015) fresh = true; else step = hv < (f > 0.62 ? 0.08 : 0.02) ? -1 : hv > (f < 0.38 ? 0.92 : 0.985) ? 1 : 0; }
         else if (vary) step = hv < (f > 0.6 ? 0.3 : 0.06) ? -1 : hv > (f < 0.35 ? 0.78 : 0.95) ? 1 : 0;
         t = base + step + (fresh ? 1 : 0);
         const plain = step > 0 || fresh;
@@ -207,7 +210,8 @@ export function setts(P, x0 = 0, x1 = P.W, o = {}) {
   for (let yy = 0; yy < GH; yy++) for (let xx = 0; xx < GW; xx++) {
     if (occ[yy * GW + xx]) continue;
     const big = vnoise((x0 + xx) / 41, yy / 9, 51 + seed) > 0.52, deep = yy / GH;
-    let sw = big ? 9 + Math.floor(r() * 7) : 4 + Math.floor(r() * 5), shh = big ? 5 + Math.floor(r() * 3) : 3 + Math.floor(r() * 3);
+    // heights spread wide (and a stone's own, not its row's), so no bed line runs on: rubble, not courses
+    let sw = big ? 8 + Math.floor(r() * 9) : 3 + Math.floor(r() * 6), shh = big ? 4 + Math.floor(r() * 5) : 2 + Math.floor(r() * 4);
     let run = 0; while (run < sw && xx + run < GW && !occ[yy * GW + xx + run]) run++; sw = run;
     if (sw < 3) { occ[yy * GW + xx] = 1; continue; }
     for (let j = 1; j < shh; j++) { if (yy + j >= GH) { shh = j; break; } let ok = true; for (let i = 0; i < sw; i++) if (occ[(yy + j) * GW + xx + i]) { ok = false; break; } if (!ok) { shh = j; break; } }
@@ -228,13 +232,44 @@ export function setts(P, x0 = 0, x1 = P.W, o = {}) {
 // slates hang a px lower than their neighbours, so the course's edge is never ruled. The upper courses a step lighter.
 // Moss grows in cushions over the laps of the lowest courses; now and then a slate has slipped and shows the batten.
 // (x, y) is the left end of the eaves line; the field rises h; o.hip draws the ends in. Laid into img directly.
+// Clay is laid as pantiles (pantiles()), not as slates in a clay colour, which read as brick.
 const MOSS = [['...xxxx...', '.xxxxxxxx.', 'xxxxxxxxxxx', '.xxxxxxxxx.'], ['..xxx....', '.xxxxxx..', 'xxxxxxxxx', 'xxxxxxxx.', '..xxxx...'], ['.xxxxx.', 'xxxxxxx', '.xxxxx.'], ['....xx....', '..xxxxxx..', '.xxxxxxxxx', 'xxxxxxxxxxx', '.xxxxxxxxx.']].map((rows) => ({ rows, w: Math.max(...rows.map((r) => r.length)), h: rows.length }));
+// Clay pantiles: each tile an S in section, so they lie in columns up the roof (a tile laps the one beside it, not the
+// joint below, as slates and bricks do). Across a tile: the trough, the roll's west flank turned from the moon, its east
+// flank lit, the whole exposed height, so the rolls line up as ribs; no seam is drawn between tiles (a seam ruled up the
+// roof reads as brick). The course above casts its shadow across the rolls under it, so the courses read too, and the
+// troughs run on under it; each roll's lip is lit. A column's width (7..9) holds all the way up; a course now and then
+// slips a px sideways, about one tile in eight is a shade off, and the upper courses lighten tile by tile.
+function pantiles(img, x, y, w, h, R, o, seed) {
+  const ch = 5, top = R.length - 1, cols = [];
+  for (let a = -((seed * 3) % 8), n = 0; a < w + 10; n++) { const sw = 7 + Math.floor(hash(n, seed, 61) * 3); cols.push([a, sw, n]); a += sw; }
+  const at = (k, c) => { const sh = hash(c, seed, 62) > 0.78 ? 1 : 0; for (const [a, sw, n] of cols) if (k - sh < a + sw) return [n, k - sh - a, sw]; return [0, 0, 8]; };
+  // the upper courses lighter by the tile, not by a ruled line: across a band each tile is lighter the more likely
+  // the higher its course; about one tile in eight is a shade off, either way
+  const base = (n, c) => { const hv = hash(n, c, seed + 63), jc = (c * ch + ch / 2) / h, p = Math.max(0, Math.min(1, (0.46 - jc) / 0.24));
+    return 2 + (hash(n, c, seed + 64) < p ? 1 : 0) + (hv > 0.93 ? -1 : hv < 0.05 ? 1 : 0); };
+  for (let j = 0; j < h; j++) {
+    const yy = y - h + j, c = Math.floor(j / ch), lj = j % ch, inset = o.hip ? Math.round((1 - j / h) * o.hip) : 0;
+    for (let k = inset; k < w - inset; k++) {
+      // ribs: the west flank in shade and the east flank lit the whole exposed height, so they line up course on
+      // course; under the course above, its shadow lies across the rolls only (the troughs run on); the nose's lip lit
+      const [n, lk, sw] = at(k, c), u = lk / (sw - 1), roll = u > 0.2 && u < 0.92; let t = base(n, c);
+      if (lj === 0) t = roll ? t - 1 : t;
+      else if (u > 0.2 && u <= 0.42) t -= 1;
+      else if (u > 0.62 && u < 0.92) t += 1;
+      else if (lj === ch - 1 && u > 0.42) t += 1;
+      if (hash(n, c, seed + 53) > 0.996 && j > h * 0.2 && lj > 0 && lj < ch - 1) { img.px(x + k, yy, lj === 2 ? W[1] : idx(R, 0)); continue; }
+      img.px(x + k, yy, idx(R, Math.max(1, Math.min(t, top))));
+    }
+  }
+}
 export function slates(img, x, y, w, h, R, o = {}) {
   const ch = o.clay ? 5 : 6, seed = o.seed ?? x, top = R.length - 1, odd = o.clay ? [0.975, 0.025] : [0.94, 0.05];
   // each course's slates: widths 8..12 from a hash, so no two courses share a joint rhythm
   const at = (k, c) => { let a = -((c * 5 + seed) % 7), n = 0; for (;;) { const sw = 8 + Math.floor(hash(n, c, seed + 51) * 5); if (k < a + sw) return [n, k - a, sw]; a += sw; n++; } };
   const face = (n, c, j) => { const hv = hash(n, c, seed); let t = j < h * 0.34 ? 3 : 2; if (hv > odd[0]) t -= 1; else if (hv < odd[1]) t += 1; return t; };
-  for (let j = 0; j < h; j++) {
+  if (o.clay) pantiles(img, x, y, w, h, R, o, seed);
+  else for (let j = 0; j < h; j++) {
     const yy = y - h + j, c = Math.floor(j / ch), lj = j % ch, inset = o.hip ? Math.round((1 - j / h) * o.hip) : 0;
     for (let k = inset; k < w - inset; k++) {
       const [n, lk, sw] = at(k, c); let t = face(n, c, j);
