@@ -2292,6 +2292,284 @@
     ],
     "strakers": 0.86
    }
+  },
+  "extras": {
+   "ex_forge_scorch": {
+    "title": "Forge scorch on the ashlar where a crucible of slag burst: a burnt heart, tapering rays, beads of slag and pale spalls",
+    "w": 26,
+    "h": 31,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "ex_quench_stains": {
+    "title": "Quench splash behind a slack tub: a ragged tide of white scale, the wet wall under it, an oil film and flung spots",
+    "w": 42,
+    "h": 26,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     21,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "ex_spark_fan": {
+    "title": "Grinding sparks fanned over the floor from a grindstone: burnt streaks with rust pips and a heap of swarf",
+    "w": 44,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_rust_bloom": {
+    "title": "Rust bled down the stone under a hung blade: the wall nail, a crusted wedge of rust, runs breaking away down to dark beads",
+    "w": 13,
+    "h": 38,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "ex_soot_licks": {
+    "title": "Soot over a hearth mouth: a black band along the lintel, five tongues licking up the wall and leaning with the draught",
+    "w": 44,
+    "h": 40,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     22,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "ex_whetstone_grit": {
+    "title": "Half a broken slate hone worn hollow, its grey mud lying level and a heap of spilled grinding sand",
+    "w": 32,
+    "h": 5,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "ex_sledge_drag": {
+    "title": "Two polished runner scores of a stone-sledge hauled to the forge, boot-heel scuffs and two dents at the stop",
+    "w": 47,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_cracked_flag": {
+    "title": "A hearth flag cracked by heat, the right half sunk, its seam burnt black, a chip out of the arris",
+    "w": 44,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "ex_lamp_oil_stain": {
+    "title": "Spilled lamp oil: a dark pool lying level with a gloss streak, soaked into two floor joints",
+    "w": 36,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_chalk_pattern": {
+    "title": "Armourer's chalk on the wall: a breastplate pattern, a measuring rule, numerals, a tally and pauldron lames",
+    "w": 43,
+    "h": 31,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     21,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "ex_iron_door_frame": {
+    "title": "Riveted iron door frame: plate jambs with angle beads, butt-straps, bar keepers and kick shoes, a riveted lintel; opening 42 x 72, no leaf",
+    "w": 64,
+    "h": 85,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     32,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "ex_oak_lintel": {
+    "title": "Oak lintel with its grain along it, chamfered, two iron band-straps bolted through, wall dogs at the ends",
+    "w": 72,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     36,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_iron_skirting": {
+    "title": "Oak skirting with a beaded top shod with a riveted iron kick plate, dented and scraped bright, rust at the foot",
+    "w": 72,
+    "h": 14,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     36,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_plate_end_cap": {
+    "title": "Riveted iron shoe capping the end of an oak ledge beam: a rounded nose, a folded strap edge, a bolt through",
+    "w": 21,
+    "h": 15,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "ex_oak_corbel": {
+    "title": "Three-stepped oak corbel with ogee-cut ends and shadowed soffits, an iron strap and forelock bolt, a bearing plate on top",
+    "w": 28,
+    "h": 32,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "ex_boss_newel": {
+    "title": "Oak newel post, chamfered with stops and pegged for the rail, capped with a riveted plate and a domed steel shield boss",
+    "w": 20,
+    "h": 47,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "ex_spear_collar_post": {
+    "title": "Iron-banded oak post from a stone pad to an oak head-tree: a slotted iron collar and foot ring hold a halberd, a spear, a glaive and a partisan upright",
+    "w": 46,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "ex_bell_column": {
+    "title": "Built-up column of riveted iron plates with bolted flanges, a cast boss bearing the castle's bell in bronze, a cushion capital, on a stone plinth",
+    "w": 32,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_shield_pier": {
+    "title": "Ashlar pier in 8 px courses with a chamfered plinth and a carved frieze of three heater shields keeping traces of red and gold",
+    "w": 36,
+    "h": 127,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     127
+    ],
+    "strakers": 1.98
+   },
+   "ex_armour_peg_post": {
+    "title": "Adzed oak post in an iron shoe, crowned with an iron-banded peg block hung with a sallet, a pair of gauntlets and a mail coif",
+    "w": 46,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "ex_forge_torch": {
+    "title": "Forged torch bracket: a scrolled back strap, a twisted arm and brace, a ring and stirrup holding a wrapped pitch torch (flame 82 over the floor)",
+    "w": 22,
+    "h": 35,
+    "flames": [
+     [
+      17,
+      1
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "ex_crane_cresset": {
+    "title": "Wall crane of pintle, jib, brace and scroll with an iron cresset of pitch-rope fuel on a chain from its hook (flame 75 over the floor)",
+    "w": 46,
+    "h": 41,
+    "flames": [
+     [
+      38,
+      13
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     23,
+     41
+    ],
+    "strakers": 0.64
+   }
   }
  }
 }

@@ -252,3 +252,30 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `quiver_bar` | Quivers on a bar | 40 x 44 | 0.69 | ceil | back | - |
 | `bridle_rack` | Hung bridles | 33 x 46 | 0.72 | ceil | back | - |
 | `mace_hang` | Wall rack of maces | 40 x 42 | 0.66 | wall | back | - |
+
+## Extras: decals, trim, columns, light fixtures
+
+| key | what | size | strakers | at | layer | flames |
+|---|---|---|---|---|---|---|
+| `ex_forge_scorch` | Forge scorch on the ashlar where a crucible of slag burst: a burnt heart, tapering rays, beads of slag and pale spalls | 26 x 31 | 0.48 | wall | back | - |
+| `ex_quench_stains` | Quench splash behind a slack tub: a ragged tide of white scale, the wet wall under it, an oil film and flung spots | 42 x 26 | 0.41 | wall | back | - |
+| `ex_spark_fan` | Grinding sparks fanned over the floor from a grindstone: burnt streaks with rust pips and a heap of swarf | 44 x 6 | 0.09 | floor | back | - |
+| `ex_rust_bloom` | Rust bled down the stone under a hung blade: the wall nail, a crusted wedge of rust, runs breaking away down to dark beads | 13 x 38 | 0.59 | wall | back | - |
+| `ex_soot_licks` | Soot over a hearth mouth: a black band along the lintel, five tongues licking up the wall and leaning with the draught | 44 x 40 | 0.63 | wall | back | - |
+| `ex_whetstone_grit` | Half a broken slate hone worn hollow, its grey mud lying level and a heap of spilled grinding sand | 32 x 5 | 0.08 | floor | back | - |
+| `ex_sledge_drag` | Two polished runner scores of a stone-sledge hauled to the forge, boot-heel scuffs and two dents at the stop | 47 x 7 | 0.11 | floor | back | - |
+| `ex_cracked_flag` | A hearth flag cracked by heat, the right half sunk, its seam burnt black, a chip out of the arris | 44 x 8 | 0.13 | floor | back | - |
+| `ex_lamp_oil_stain` | Spilled lamp oil: a dark pool lying level with a gloss streak, soaked into two floor joints | 36 x 6 | 0.09 | floor | back | - |
+| `ex_chalk_pattern` | Armourer's chalk on the wall: a breastplate pattern, a measuring rule, numerals, a tally and pauldron lames | 43 x 31 | 0.48 | wall | back | - |
+| `ex_iron_door_frame` | Riveted iron door frame: plate jambs with angle beads, butt-straps, bar keepers and kick shoes, a riveted lintel; opening 42 x 72, no leaf | 64 x 85 | 1.33 | floor | back | - |
+| `ex_oak_lintel` | Oak lintel with its grain along it, chamfered, two iron band-straps bolted through, wall dogs at the ends | 72 x 16 | 0.25 | wall | back | - |
+| `ex_iron_skirting` | Oak skirting with a beaded top shod with a riveted iron kick plate, dented and scraped bright, rust at the foot | 72 x 14 | 0.22 | floor | back | - |
+| `ex_plate_end_cap` | Riveted iron shoe capping the end of an oak ledge beam: a rounded nose, a folded strap edge, a bolt through | 21 x 15 | 0.23 | wall | back | - |
+| `ex_oak_corbel` | Three-stepped oak corbel with ogee-cut ends and shadowed soffits, an iron strap and forelock bolt, a bearing plate on top | 28 x 32 | 0.5 | wall | back | - |
+| `ex_boss_newel` | Oak newel post, chamfered with stops and pegged for the rail, capped with a riveted plate and a domed steel shield boss | 20 x 47 | 0.73 | floor | back | - |
+| `ex_spear_collar_post` | Iron-banded oak post from a stone pad to an oak head-tree: a slotted iron collar and foot ring hold a halberd, a spear, a glaive and a partisan upright | 46 x 130 | 2.03 | floor | back | - |
+| `ex_bell_column` | Built-up column of riveted iron plates with bolted flanges, a cast boss bearing the castle's bell in bronze, a cushion capital, on a stone plinth | 32 x 128 | 2 | floor | back | - |
+| `ex_shield_pier` | Ashlar pier in 8 px courses with a chamfered plinth and a carved frieze of three heater shields keeping traces of red and gold | 36 x 127 | 1.98 | floor | back | - |
+| `ex_armour_peg_post` | Adzed oak post in an iron shoe, crowned with an iron-banded peg block hung with a sallet, a pair of gauntlets and a mail coif | 46 x 124 | 1.94 | floor | back | - |
+| `ex_forge_torch` | Forged torch bracket: a scrolled back strap, a twisted arm and brace, a ring and stirrup holding a wrapped pitch torch (flame 82 over the floor) | 22 x 35 | 0.55 | wall | back | 1 |
+| `ex_crane_cresset` | Wall crane of pintle, jib, brace and scroll with an iron cresset of pitch-rope fuel on a chain from its hook (flame 75 over the floor) | 46 x 41 | 0.64 | wall | back | 1 |
