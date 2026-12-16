@@ -2,7 +2,8 @@
 // the cathedral's bell. Hand-made rooms, painted by tools/art/bellmourn.mjs; nothing hostile lives here.
 //
 // West to east, on the map's row 1 (the cathedral's tower climbs into row 0):
-//   bellmourn_lodge      the room over the Tolling Bell's stable where Lord Straker wakes: a gallery with his bed, the stair
+//   bellmourn_lodge      the Tolling Bell's great chamber, where Lord Straker wakes: his bed on the gallery, the stair
+//                        down to his study (the hearth, his books, his desk) and the door to the street
 //   bellmourn_market     the market street: seven stalls (Garrick, Stevie, Lily, Wren, Zafir, Jamie, Fortunato)
 //   bellmourn_smithy     Homunculus's yard before his house: forge, anvil, trough, rack; Dusty sweeping
 //   bellmourn_cathedral  the cathedral's west front and its scaffolded tower, the bell up top; Silas Crane
@@ -34,13 +35,13 @@ export const SMITHY = {
 // ---------------------------------------------------------------- where he wakes
 {
   const r = town('bellmourn_lodge', 'The Tolling Bell', 40, 25, 0, 1, 1, 1, { start: [8 * TILE + 8, 12 * TILE], inside: true });
-  r.solid(0, 0, 39, 1);                         // the roof timbers
+  r.solid(0, 0, 39, 1);                         // the ceiling
   r.solid(0, 2, 0, F - 1);                      // the west wall
   r.solid(39, 2, 39, 17);                       // the east wall over the door
   r.plat(1, 16, 12);                            // the gallery's boards: his bed is up here
-  r.down(17, 12, 11);                           // the stair down to the stable floor
+  r.down(17, 12, 11);                           // the stair down to his study
   r.treads = 0;                                 // painted as 8 px treads (tools/art/bellmourn.mjs)
-  r.ent('candle', 2, 12); r.ent('candle', 11, 12); r.ent('candle', 8, F); r.ent('candle', 33, F);
+  r.ent('candle', 2, 12); r.ent('candle', 10, 12); r.ent('candle', 13, F); r.ent('candle', 34, F);   // by the bed's head and its foot, by the wing chair, by the desk
   r.ent('sign', 8, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
   r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2, frame: 'timber' } });
 }

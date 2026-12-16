@@ -53,6 +53,16 @@ order:
   half-discs at 1x, and the one on the pale gatehouse pier by the lamp (inC) as a hard-edged half-disc (light it stone
   by stone); `weather()` and the streaks judge bare stone when called, so a room that paints over a wall after them
   should move them into `finish()`.
+- **The Tolling Bell's great chamber** (`bellmourn_lodge`, 16 December; the owner: "I like the layout with the stairs,
+  but I don't like all the barn crap. This is a sophisticated man."). The grid is untouched (gallery, stair, hearth,
+  door); the stable is gone. `paintLodge` now sets out a gentleman's rooms from `tools/art/bm_chamber.mjs`: oak wainscot
+  under crimson damask and a dentil cornice, a chimneypiece of dressed stone with a fender and firedogs (on the tiles
+  layer, so `src/hearths.js` burns behind them; the kettle and its `pot` clip are gone), two bays of books, a wing
+  chair, a tester bed, a longcase clock, a globe, his trunks, the desk under a chart of the Long Road, Castle Velscour
+  in oils between two sconces (baked lamps: `P.lights`), the town's bell on a hanging, a red runner and brass rods on
+  the stair as in the Grand Entrance. `P.flat` (bm_kit.mjs `poolOn`) lets a room name its flat coats (the damask) so
+  a candle lifts them one step at its heart, like limewash. The four candles moved to suit (src/town.js). Not sent
+  to the critics (not asked for).
 
 ### The world directive pass · 15 December 2026 (branch `claude/friendly-einstein-ntzuos`)
 
