@@ -127,8 +127,8 @@ export function flake(img, x, y, w, h, seed = 1, dens = 0.25, o = {}) { const is
   for (let j = 0; j < h; j += 4) for (let i = 0; i < w; i += 5) { const r = H(x + i, y + j, seed); if (r > dens) continue; const cx = x + i + Math.floor(H(i, j, seed + 1) * 4), cy = y + j + Math.floor(H(i, j, seed + 2) * 3), sh = SHAPES[Math.floor(H(i, j, seed + 6) * SHAPES.length)], big = sh.length >= 5;
     for (const [a, bb] of sh) { const X = cx + a, Y = cy + bb, c = img.get(X, Y); if (!img.a(X, Y) || !isPW(c)) continue; const t = PW.indexOf(c);
       img.px(X, Y, big && bb === 1 && a >= 1 && o.rust !== false ? RU[t >= 3 ? 2 : 1] : idx(I, t >= 3 ? 3 : 2)); } } }
-// a rust run 1..2 wide from (x, y) down `len` px over painted pixels (it widens and dulls toward its foot)
-export function rustRun(img, x, y, len, w = 1) { for (let j = 0; j < len; j++) for (let i = 0; i < w + (j > len * 0.5 ? 1 : 0); i++) { const X = x + i - (j > len * 0.5 ? (i === w ? 0 : 0) : 0), Y = y + j; if (img.a(X, Y)) img.px(X, Y, j > len - 3 ? RU[1] : i === 0 ? RU[1] : RU[2]); } }
+// a rust run from (x, y) down `len` px over painted pixels: a px wider at its head, narrowing and dulling toward its foot (a drip, never an L)
+export function rustRun(img, x, y, len, w = 1) { for (let j = 0; j < len; j++) for (let i = 0; i < w + (j < len * 0.5 ? 1 : 0); i++) { const X = x + i, Y = y + j; if (img.a(X, Y)) img.px(X, Y, j > len - 3 ? RU[1] : i === 0 ? RU[1] : RU[2]); } }
 export function rustSpot(img, x, y, big = false) { over(img, x, y, RU[1]); over(img, x + 1, y, RU[2]); over(img, x, y + 1, RU[0]); over(img, x + 1, y + 1, RU[1]); if (big) { over(img, x + 2, y + 1, RU[1]); over(img, x + 1, y + 2, RU[0]); } }
 // limescale or a water stain down a face from a leak: a pale crust run (o.lime) or a dark wet run
 export function weep(img, x, y, len, lime = true) { for (let j = 0; j < len; j++) { const X = x + (j > len * 0.6 ? 1 : 0), Y = y + j; if (!img.a(X, Y)) continue; img.px(X, Y, lime ? (j < 2 ? LM[1] : j > len - 2 ? LM[0] : (j % 4 === 1 ? LM[1] : LM[0])) : step(img.get(X, Y), -1)); if (lime && j < len * 0.4) over(img, X + 1, Y, LM[0]); } }

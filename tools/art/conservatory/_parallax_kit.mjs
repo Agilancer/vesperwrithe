@@ -67,7 +67,7 @@ export function farView(T, y0, y1, o = {}) { const H = T.h; night(T, 0, y0, W, y
   if (o.chimney) S.rect(o.chimney - 4, g - 80, o.chimney + 4, g, 2);
   const pal = { 2: [SK[1], SK[2], SK[3], SK[2]], 3: [SK[2], SK[2], SK[3], SK[3]] }; for (let y = y0; y < y1; y++) for (let xx = 0; xx < W; xx++) { const v = S.get(xx, y); if (!v) continue; const P = pal[v]; let c = P[0]; if (!S.get(xx, y - 1)) c = P[2]; T.px(xx, y, c); }
   // their own glazing bars, faint: every 6 px a lighter stroke in the ranges
-  for (let y = y0; y < y1; y++) for (let xx = 0; xx < W; xx += 6) if (S.get(xx, y) === 2 && S.get(xx, y - 2) === 2) T.px(xx, y, SK[2]);
+  for (let y = y0; y < y1; y++) for (let xx = 0; xx < W; xx += 8) if (S.get(xx, y) === 2 && S.get(xx, y - 2) === 2) T.px(xx, y, SK[2]);
   if (o.lit) for (const [lx, ly] of o.lit) { T.rect(lx, ly, 3, 4, SK[4]); T.px(lx + 1, ly + 1, SK[5]); } }
 // a strip-wide BAY of glazing (the far wall of a house) between y0 and y1: mullions every p (cast-iron columns with leaf capitals when o.cols), sash bars
 // every sp, a transom at o.rail; what shows through is farView(o.far) plus o.inner(T) (plants pressing on the glass, painted dark); returns the holes
@@ -78,5 +78,30 @@ export function glassBay(T, y0, y1, o = {}) { const p = o.p ?? 128, sp = o.sp ??
   for (const x of ms) { if (o.cols) K.column(T, x + 2, y1, y1 - y0 + 2, { w: 7 }); else K.barV(T, x - 1, y0, x + 4, y1, { hi: true, seed: x }); K.footRust(T, x - 1, x + 5, y1, 6, x); }
   return holes; }
 // the hot-water pipes and dwarf wall at the foot of a house wall, across the strip
-export function footWall(T, yb, h = 16, o = {}) { K.brick(T, 0, yb - h + 3, W, yb, { yb, seed: o.seed ?? 4, damp: 5, blue: [[yb - h + 3, yb - h + 7]] }); for (let x = 0; x < W; x++) { T.px(x, yb - h, at(K.DR, 3)); T.px(x, yb - h + 1, at(K.DR, 2)); T.px(x, yb - h + 2, at(K.DR, 1)); }
+export function footWall(T, yb, h = 16, o = {}) { K.brick(T, 0, yb - h + 3, W, yb, { yb, tile: true, seed: o.seed ?? 4, damp: 5, blue: [[yb - h + 3, yb - h + 7]] }); for (let x = 0; x < W; x++) { T.px(x, yb - h, at(K.DR, 3)); T.px(x, yb - h + 1, at(K.DR, 2)); T.px(x, yb - h + 2, at(K.DR, 1)); }
   if (o.pipes !== false) K.pipes(T, 0, W, yb - h - 14, { n: o.n ?? 2, p: 64, cp: 128, coff: 40, chairH: 4 }); }
+// the ROOF seen from under it (a band across the top of an interior): rafters every p (T-bars, 4 px), purlins at o.purlins, lapped glass with the night
+// over it (no houses: we look up), smashed at o.holes; a stone wall plate under it (o.plate false: none) with an iron shoe at every rafter foot
+export function roofBand(T, y0, y1, o = {}) { const p = o.p ?? 32, xs = []; for (let x = 0; x < W; x += p) xs.push(pmod(x + (o.ox ?? 0), W)); xs.sort((a, b) => a - b);
+  const holes = K.glazing(T, 0, y0, W, y1, { xs, ys: o.purlins ?? [], bw: 4, th: 3, lap: o.lap ?? 12, seed: o.seed ?? 9, holes: o.holes, smash: o.smash ?? 0, crack: o.crack ?? 0.08, glint: 0.3, fog: o.fog, lift: o.lift, max: o.max,
+    behind: (T2) => { farView(T2, y0, y1, { top: o.top ?? 0.6, bot: o.bot ?? 1.8, stars: o.stars ?? 0, ground: y1 + 60, seed: o.seed ?? 9 }); if (o.inner) o.inner(T2); } });
+  if (o.plate !== false) { plate(T, y1, o.plateR); for (const x of xs) { T.rect(x - 1, y1 - 2, 6, 3, IR[1]); T.hline(x - 1, x + 4, y1 - 2, IR[3]); } }
+  return holes; }
+// a stone string course / wall plate, 6 px: a lit top arris, a face, a shadow line under
+export function plate(T, y, R = K.DR) { for (let x = 0; x < W; x++) { T.px(x, y, at(R, 3)); T.px(x, y + 1, at(R, 2)); T.px(x, y + 2, at(R, 2)); T.px(x, y + 3, at(R, 1)); T.px(x, y + 4, at(R, 1)); T.px(x, y + 5, E.bark[0]); }
+  for (let x = 0; x < W; x += 32) { const v = hash(x, y, 5); if (v < 0.5) T.px(x + 7 + Math.floor(v * 20), y + 2, at(R, 1)); T.vline(x, y + 1, y + 4, at(R, 0)); } }
+const IR = K.IR;
+// a briar cane HANGING from (x, y): it falls len px, swinging dx aside, its tip curling up (o.curl)
+export function hang(T, x, y, len, o = {}) { const sd = o.seed ?? 1, dx = o.dx ?? (hash(sd, 1, 7) - 0.5) * 24, P = K.bez([x, y], [x + dx * 0.4, y + len * 0.25], [x + dx, y + len * 0.65], [x + dx * 0.85 + (o.curl ?? 5), y + len], 26);
+  K.cane(T, P, { w0: o.w0 ?? 3.2, w1: 1.1, seed: sd, dim: o.dim ?? 0, leaves: o.leaves, hips: o.hips ?? 1, kink: 1 }); }
+// a BANANA (Musa) in a tub: a sheathed pseudostem, broad paddle leaves on stout midribs arching out, their blades torn into strips by age (gaps from the
+// rim to the rib), an old leaf hanging dead against the stem
+export function banana(T, x, yb, o = {}) { const h = o.h ?? 90, sd = o.seed ?? 4, dim = o.dim ?? 0, L = o.L ?? 52, Lf = K.LF.map((c) => lit(c, -dim)), Dw = K.DW.map((c) => lit(c, -dim)), top = [x + (o.lean ?? 2), yb - h];
+  K.tube(T, [[x, yb], [x + (o.lean ?? 2) * 0.5, yb - h * 0.5], top], (t) => 9 - t * 3, K.FN.map((c) => lit(c, -dim - 1)), { b: 1, hi: 1 });
+  for (let y = yb - h + 4; y < yb - 2; y += 7 + Math.floor(hash(y, 1, sd) * 4)) { const q = (yb - y) / h; T.hline(Math.round(x - 4 + q * 1.5), Math.round(x + 2 + q * 1.5), y, at(Lf, 0)); }
+  K.tube(T, K.bez([top[0] - 1, top[1] + 10], [top[0] - 8, top[1] + 18], [top[0] - 9, top[1] + 34], [top[0] - 6, top[1] + 46]), (t) => 5 - t * 2, Dw, { b: 1, hi: 1 });
+  const n = o.n ?? 6; for (let i = 0; i < n; i++) { const q = i / (n - 1), a = -Math.PI / 2 + (q - 0.5) * 2.7 + (hash(i, 2, sd) - 0.5) * 0.2, ln = L * (0.75 + 0.35 * hash(i, 3, sd)) * (Math.abs(q - 0.5) < 0.2 ? 0.8 : 1), ca = Math.cos(a), sa = Math.sin(a);
+    const P = K.qbez([top[0], top[1]], [top[0] + ca * ln * 0.55, top[1] + sa * ln * 0.55 - 6], [top[0] + ca * ln, top[1] + sa * ln * 0.4 + ln * 0.35 * Math.abs(ca)], 22), back = i % 2 === 1, R = back ? Lf.map((c) => lit(c, -1)) : Lf;
+    K.walk(P, 1).forEach(([px, py, tx, ty], k, S) => { const u = k / S.length; if (u < 0.12) return; const wd = 9 * Math.sin(Math.PI * Math.min(1, (u - 0.08) * 1.05)) + 1; let nx = -ty, ny = tx; if (ny > 0) { nx = -nx; ny = -ny; }
+      for (const side of [1, -1]) { if (hash(Math.floor(k / 3), side + 5, sd + i) < 0.3 && u > 0.3) continue; const ww = side > 0 ? wd * 0.8 : wd; for (let j = 1; j <= ww; j++) T.px(px + nx * side * j, py + ny * side * j + (side < 0 ? j * 0.25 : 0), at(R, side > 0 ? (j > ww - 1.5 && !back ? 3 : 2) : 1)); } });
+    K.tube(T, P, (t) => 2.2 - t, R, { b: 3, hi: 1 }); } }

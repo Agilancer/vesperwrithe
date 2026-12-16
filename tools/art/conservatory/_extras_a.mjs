@@ -97,15 +97,18 @@ const jointMoss = D('ex_joint_moss', 'Moss in the tile joints', 'floor', 62, 10,
 // ---- 8. a tide-marked water stain under a torn flashing: its rings drying back, the darker heart, dribbles under
 const waterStain = D('ex_water_stain', 'Water stain under a torn flashing', 'wall', 42, 50, (img) => {
   flashing(img, 4, 0, 32, 17);
-  for (let y = 3; y < 46; y++) for (let x = 0; x < 42; x++) { const v = (y - 3) / 40, hw = 3 + Math.sin(Math.min(1, v * 1.25) * Math.PI * 0.85) * 11, cx = 19 + v * 1.5, u = Math.abs(x + 0.5 - cx) / hw, e = 1 - u - Math.max(0, v - 0.82) * 4;
-    const n = H(x >> 1, y >> 1, 5) * 0.12; if (e < n) continue; img.px(x, y, e < 0.1 + n ? DT[1] : e < 0.17 + n ? DT[0] : e > 0.42 && e < 0.5 ? DT[0] : (v < 0.3 && e > 0.55) ? BK[1] : (H(x >> 1, y >> 1, 9) > 0.6 ? BK[0] : 0)); }
-  run(img, 18, 44, 4, [DT[0], BK[0]], 3, { head: 0.5 });
+  const foot = (x) => 38 + Math.round(H(x >> 2, 1, 5) * 5 + Math.sin(x * 0.45) * 1.5);
+  for (let y = 3; y < 46; y++) for (let x = 0; x < 42; x++) { const v = Math.min(1, (y - 3) / 30), hw = 2.5 + Math.sqrt(v) * 13, cx = 19, u = Math.abs(x + 0.5 - cx) / hw, fy = foot(x);
+    if (u > 1 || y > fy) continue; const e = Math.min(1 - u, (fy - y) / 6);
+    const fe = fy - y; img.px(x, y, fe < 1 ? DT[1] : fe === 4 && u < 0.8 ? DT[1] : u > 0.93 ? DT[1] : y < 13 && u < 0.45 ? BK[1] : DT[0]); }
+  run(img, 19, 44, 3, [DT[0], DT[0]], 3, { head: 0.5 });
 }, { ol: false });
 
 // ---- 9. scorch over a stove's soot door: the little iron door in the wall, the soot fanning up from its head, browned at its edges
 const scorch = D('ex_stove_scorch', 'Scorch over a stove door', 'wall', 30, 46, (img) => {
-  blob(img, 15, 17, 13, 18, 6, (x, y, d, u, v) => { if (y > 34) return; const near = (34 - y) / 34; const c = d > 0.86 ? DT[0] : d > 0.7 ? ST[1] : near < 0.35 ? DP[0] : d < 0.45 && near < 0.6 ? DP[0] : DP[1]; img.px(x, y, c); }, 0.28);
-  for (let y = 26; y < 35; y++) for (let x = 9; x < 21; x++) if (img.a(x, y)) img.px(x, y, DP[0]);
+  blob(img, 15, 18, 11, 17, 6, (x, y, d) => { if (y > 34) return; const near = (34 - y) / 34; img.px(x, y, d > 0.84 ? DT[0] : d > 0.66 ? ST[1] : near < 0.3 || (d < 0.35 && near < 0.55) ? DP[0] : DP[1]); }, 0.4);
+  for (let y = 27; y < 35; y++) { const hw = 4 + (34 - y) * 0.4; for (let x = Math.round(15 - hw); x < Math.round(15 + hw); x++) img.px(x, y, Math.abs(x + 0.5 - 15) > hw - 1 ? DP[1] : DP[0]); }
+  for (const [x, y] of [[9, 9], [19, 5], [13, 13], [20, 15]]) { if (img.a(x, y)) { img.px(x, y, ST[1]); img.px(x + 1, y, ST[1]); img.px(x, y + 1, DP[2]); } }
   // the soot door: a frame, its plate, a hinge west, a turn-button east
   box(img, 8, 34, 14, 11, IR, 1, { hi: 1 }); box(img, 10, 36, 10, 7, IR, 2, { hi: 2 }); hl(img, 10, 42, 10, IR[1]);
   rc(img, 9, 37, 2, 2, IR[3]); rc(img, 9, 40, 2, 2, IR[3]); img.px(18, 38, IR[4]); img.px(19, 38, IR[3]); img.px(18, 39, IR[3]); img.px(19, 39, IR[2]);
