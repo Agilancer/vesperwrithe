@@ -2,7 +2,7 @@
 //  held at the wall (13)
 //   a  byp_ledger_corbels    slate ledger, a marginal inscription on its chamfer, on stepped freestone corbels
 //   a  byp_memento_cornice   freestone cornice of a mausoleum: cyma, frieze with a winged soul effigy, scrolled consoles
-//   a  byp_lych_tiebeam      oak tie-beam of a lych-gate, raised lettering, arch braces down to wall posts on stone corbels
+//   a  byp_lych_tiebeam      oak tie-beam of a lych-gate, raised lettering, curved brackets on short wall posts and corbels
 //   a  byp_charnel_shelf     oak bone-house shelf, skulls and long-bone ends stacked in its open face, forged wall brackets
 //   a  byp_slate_pent        slate pent of the watch-house: lead roll, three courses, oak fascia, forged brackets
 //   a  byp_flushwork_offset  set-off: freestone weathering, a flint-and-freestone chequer, roll moulding, ballflower corbels
@@ -86,19 +86,19 @@ export const ITEMS = [
   }),
 
   // 3 -- the tie-beam of a lych-gate with its text cut in raised letters; arch braces drop to short wall posts on corbels
-  mk('byp_lych_tiebeam', 'oak lych-gate tie-beam, raised lettering, arch braces to posts on corbels', 30, OL, (img, n, W, T) => {
+  mk('byp_lych_tiebeam', 'oak lych-gate tie-beam, raised lettering, curved brackets on short wall posts and corbels', 26, OL, (img, n, W, T) => {
     const tone = [4, 3.2, 2.7, 2.6, 2.6, 2.5, 2.4, 2.3, 1.7, 1.2];
     for (let x = 0; x < W; x++) for (let y = 0; y < 10; y++) { const i = x & 15; let t = tone[y];
       if (y === 6 && (i < 12 || i > 13)) t -= 0.5; if (y === 2 && i > 3 && i < 9) t -= 0.4;
       if (y > 0 && x === 0) t -= 1; if (y > 0 && x === W - 1) t += 0.6; P(img, x, y, WD, t); }
+    // under each end a short wall post on a stone corbel, and a solid curved oak bracket filling the corner between post and beam
     const post = (px, dir) => {
-      for (let y = 10; y < 23; y++) for (let i = 0; i < 4; i++) P(img, px + i, y, WD, i === 0 ? 1.5 : i === 3 ? 3 : 2.3 + (y === 10 ? -0.7 : 0));
-      const cx = dir > 0 ? px + 12 : px - 9, cy = 22;
-      for (let y = 10; y < 22; y++) for (let x = Math.min(px, cx) - 2; x <= Math.max(px + 3, cx) + 2; x++) { const d = Math.hypot(x - cx, y - cy);
-        if ((dir > 0 ? x > px + 3 && x <= cx : x < px && x >= cx) && d >= 8.2 && d < 11.4) P(img, x, y, WD, d < 9.3 ? 1.6 : d > 10.4 ? 3 : 2.3); }
-      for (let y = 23; y < 26; y++) for (let i = -2; i < 6; i++) P(img, px + i, y, LM, y === 23 ? 0.9 : i === 5 ? 2.1 : i === -2 ? 1 : 1.5);
-      for (let y = 26; y < 29; y++) for (let i = -1; i < 5; i++) { if (y === 28 && (i === -1 || i === 4)) continue; P(img, px + i, y, LM, y === 26 ? 0.9 : i === 4 ? 1.9 : i === -1 ? 1 : 1.4); }
-      const pg = dir > 0 ? px + 9 : px - 6; P(img, pg, 7, WD, 4); P(img, pg + 1, 7, WD, 1.4);
+      for (let y = 10; y < 19; y++) for (let i = 0; i < 4; i++) P(img, px + i, y, WD, i === 0 ? 1.5 : i === 3 ? 3 : 2.3 + (y === 10 ? -0.7 : 0));
+      for (let j = 0; j < 8; j++) { const reach = Math.round(9 * (1 - Math.pow(j / 8, 0.8))); for (let k = 1; k <= reach; k++) { const x = dir > 0 ? px + 3 + k : px - k;
+        P(img, x, 10 + j, WD, j === 0 ? 1.4 : k === reach ? (dir > 0 ? 3.1 : 1.6) : k === reach - 1 ? 2.6 : 2.1); } }
+      for (let y = 19; y < 22; y++) for (let i = -2; i < 6; i++) P(img, px + i, y, LM, y === 19 ? 0.9 : i === 5 ? 2.1 : i === -2 ? 1 : 1.5);
+      for (let y = 22; y < 25; y++) for (let i = -1; i < 5; i++) { if (y === 24 && (i === -1 || i === 4)) continue; P(img, px + i, y, LM, y === 22 ? 0.9 : i === 4 ? 1.9 : i === -1 ? 1 : 1.4); }
+      const pg = dir > 0 ? px + 6 : px - 3; P(img, pg, 12, WD, 3.8); P(img, pg + 1, 12, WD, 1.4);
     };
     T((x0, r, t) => { const v = variant(t, n);
       if (r === 'm' || (r === 'e' && n > 2) || v === 1) {

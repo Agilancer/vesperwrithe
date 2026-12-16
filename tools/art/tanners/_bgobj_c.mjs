@@ -72,7 +72,7 @@ const culvertOutfall = () => mk(372, 230, (T, W, H) => { const yb = H - 1, wt = 
   for (let y = inv - ah - 12; y < inv; y++) for (let x = Math.round(cx - hw - 12); x < cx + hw + 12; x++) { const dx = x + 0.5 - cx, dy = sp - y, r = Math.hypot(dx, dy), inA = dy > 0 ? r <= hw : Math.abs(dx) <= hw, ringA = dy > 0 ? r <= hw + 11 : Math.abs(dx) <= hw + 7;
     if (inA) T.px(x, y, at(Dp, 0.1 + (y - (inv - ah)) / ah * 0.6)); else if (ringA) { const ang = Math.atan2(dx, dy), k = Math.round(ang * (hw + 5) / 7), seam = Math.abs(ang * (hw + 5) / 7 - k) < 0.11 || r > hw + 10; T.px(x, y, seam ? Ls[1] : at(Ls, 3.1 + (k & 1 ? 0.5 : -0.2) + (dx > hw * 0.4 ? 0.5 : 0) + (r < hw + 1.5 ? 0.6 : 0))); } }
   T.rect(Math.round(cx - hw - 6), inv, aw + 12, 4, (x, y) => (y === inv ? Ls[5] : y === inv + 1 ? Ls[4] : Ls[2]));
-  const MU = [K.CPo[1], K.CPo[2], K.CPo[3]]; for (let x = Math.round(cx - hw + 1); x < cx + hw - 1; x++) for (let y = inv - 5; y < inv; y++) T.px(x, y, y === inv - 5 ? MU[1] : MU[0]);
+  const MU = [K.CPo[0], K.CPo[1], K.CPo[2]]; for (let x = Math.round(cx - hw + 1); x < cx + hw - 1; x++) for (let y = inv - 5; y < inv; y++) T.px(x, y, y === inv - 5 ? MU[1] : MU[0]);
   fall(T, Math.round(cx - hw * 0.42), Math.round(cx + hw * 0.42), inv - 4, yb - 9, MU, { seed: 5, taper: 7 });
   // the channel kerb at the foot, liquor in it, a scum of 2..3 px clusters where the fall strikes
   for (let x = cx - 74; x < cx + 80; x++) for (let y = yb - 9; y < yb; y++) { const j = y - (yb - 9); T.px(x, y, j === 0 ? MU[1] : j === 1 ? MU[0] : j === 2 ? Ls[5] : j === 3 ? Ls[4] : (x - cx + 74) % 20 === 0 ? Ls[1] : at(Ls, 2.6 + (x > cx + 76 ? 0.6 : 0))); }

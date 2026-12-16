@@ -141,11 +141,11 @@ const hatchment = () => mk(44, 50, (img) => { const cx = 22, cy = 27, R = 20;
   // the cord and the nail
   line1(img, [[cx - 4, 9], [cx, 3], [cx + 4, 9]], (i) => (i % 2 ? RG[2] : RG[3])); bead(img, cx - 1, 1, true);
   // mantling: a grey leaf scrolling down each side from behind the coronet, lined gold, curling in at its foot
-  for (const d of [-1, 1]) { acanthusL(img, [[cx + d * 4, 17], [cx + d * 9, 18], [cx + d * 11.5, 22], [cx + d * 11, 28], [cx + d * 9, 31]], 2.2, { R: ST, b: 4, lobes: 3.2, curl: [1.5, -d] });
+  for (const d of [-1, 1]) { acanthusL(img, [[cx + d * 4, 17], [cx + d * 9, 18], [cx + d * 11.5, 22], [cx + d * 11, 28], [cx + d * 9, 31]], 2, { R: ST, b: 3, lobes: 3.2, curl: [1.5, -d] });
     line1(img, [[cx + d * 6, 18.5], [cx + d * 9.5, 20.5], [cx + d * 10, 26]], (i) => G[d > 0 ? 3 : 2]); }
   // the shield: grey, a gold chevron, a gold key upright in base
   const sx0 = cx - 6, sy0 = 19, sw = 13, sh = 15;
-  for (let j = 0; j < sh; j++) { const inset = j < 8 ? 0 : Math.round(Math.pow((j - 7) / (sh - 7), 1.5) * 6); for (let i = inset; i < sw - inset; i++) img.px(sx0 + i, sy0 + j, ST[i === sw - inset - 1 ? 5 : i === inset ? 3 : j === 0 ? 5 : 4]); }
+  for (let j = 0; j < sh; j++) { const inset = j < 8 ? 0 : Math.round(Math.pow((j - 7) / (sh - 7), 1.5) * 6); for (let i = inset; i < sw - inset; i++) img.px(sx0 + i, sy0 + j, ST[i === sw - inset - 1 ? 6 : i === inset ? 4 : j === 0 ? 6 : 5]); }
   for (let i = 0; i < sw; i++) { const x = sx0 + i, y = sy0 + 3 + Math.round(Math.abs(i - 6) * 0.95); for (const [dy, t] of [[0, i > 6 ? 3 : 2], [1, i > 6 ? 2 : 1]]) if (img.get(x, y + dy) && ST.includes(img.get(x, y + dy))) img.px(x, y + dy, G[t]); }
   { const kx = cx; ring(img, kx + 0.5, sy0 + 8.5, 0.6, 1.9, G, 2); for (let y = sy0 + 10; y < sy0 + 14; y++) { img.px(kx, y, G[2]); } img.px(kx + 1, sy0 + 12, G[3]); img.px(kx + 1, sy0 + 13, G[2]); }
   // the ducal coronet resting on the shield: a band with two jewels, three strawberry leaves standing on it
@@ -223,14 +223,16 @@ const bellBoard = () => mk(62, 32, (img) => {
   for (let y = 1; y < 7; y++) for (let x = 1; x < 61; x++) { let t = y === 1 ? 4 : y === 6 ? 2 : 3; if (y > 1 && y < 6 && H(Math.floor((x + y * 7) / 6), y, 3) > 0.72) t -= 1; if (x === 60) t += 1; if (x === 1) t -= 1; img.px(x, y, idx(WD, t)); }
   beadRow(img, 2, 59, 7, 3);
   const bells = [[8, 6, 0], [20, 7, 0], [31, 8, 2], [43, 7, 0], [54, 5, 0]];
-  bells.forEach(([x, w, sw], k) => { const by = 18 + (w > 6 ? 0 : 1), bx = x + sw;
+  // a bell of width w hanging from (bx, by) with its axis swung by ang (radians): crown, shoulder, waist, flared lip, the clapper under its mouth
+  const bell = (bx, by, w, ang) => { const ca = Math.cos(ang), sa = Math.sin(ang), h = w, prof = (v) => (v < 1 ? 1 : 1.5 + (v / (h - 1)) * (w / 2 - 1.5) + (v >= h - 1.2 ? 0.8 : 0));
+    for (let y = by - 2; y < by + h + 4; y++) for (let x = bx - w; x <= bx + w; x++) { const dx = x + 0.5 - bx, dy = y + 0.5 - by, u = dx * ca + dy * sa, v = -dx * sa + dy * ca; if (v < 0 || v > h) continue; const hw = prof(v); if (Math.abs(u) > hw) continue;
+      const t = u / hw; img.px(x, y, BZ[cl(4 + (t > 0.35 ? 1 : t < -0.45 ? -1 : 0) + (v < 1.5 ? 1 : 0) - (v > h - 1 ? 1 : 0), 1, 6)]); }
+    const kx = bx - Math.sin(ang) * (h + 0.6) - Math.sin(ang) * 1.5, ky = by + Math.cos(ang) * (h + 0.6); img.px(Math.round(kx), Math.round(ky), I[2]); img.px(Math.round(kx) + 1, Math.round(ky), I[3]); };
+  bells.forEach(([x, w, sw], k) => { const by = 17 + (w > 6 ? 0 : 1), ang = sw ? -0.38 : 0, bx = x + (sw ? 3 : 0) + 0.5;
     img.px(x, 9, BZ[4]); img.px(x + 1, 9, BZ[5]); img.px(x, 10, BZ[3]); img.px(x + 1, 10, BZ[4]);
     // the coiled spring: a C down from the mount to the bell's crown, its coils alternately lit and dark
-    line1(img, [[x, 10], [x - 3, 12.5], [x - 3, 15], [bx, by - 2]], (i) => (i % 2 ? I[2] : I[4]));
-    // the bell: crown, shoulder, waist, flared lip, the clapper under the mouth
-    const rows = w + 0; for (let j = 0; j < rows; j++) { const v = j / (rows - 1), hw = j === 0 ? 1 : 1.6 + v * (w / 2 - 1.6) + (j === rows - 1 ? 0.8 : 0);
-      for (let i = Math.round(bx - hw); i <= Math.round(bx + hw); i++) { const u = (i + 0.5 - (bx - hw)) / (2 * hw + 1); img.px(i + 1, by - 1 + j, BZ[cl(4 + (u > 0.66 ? 1 : u < 0.28 ? -1 : 0) + (j === 0 ? 1 : 0) - (j === rows - 1 ? 1 : 0), 1, 6)]); } }
-    img.px(bx + 1, by + rows - 1, BZ[1]); img.px(bx + 1 + (sw ? -1 : 0), by + rows, I[2]); img.px(bx + 2 + (sw ? -1 : 0), by + rows, I[3]); });
+    line1(img, [[x, 10], [x - 3, 12.5], [x - 3 + (sw ? 2 : 0), 15], [bx, by - 1]], (i) => (i % 2 ? I[2] : I[4]));
+    bell(bx, by, w, ang); });
   // the label strip and its labels, the names worn to marks
   for (let x = 2; x < 60; x++) { img.px(x, 27, CR[x > 50 ? 2 : 1]); img.px(x, 28, CR[1]); img.px(x, 29, CR[0]); }
   bells.forEach(([x], k) => { for (let i = -3; i <= 4; i++) { if (H(i, k, 9) > 0.35 && i % 2 === 0) { img.px(x + i, 28, HL[2]); img.px(x + i + 1, 28, HL[3]); } } });

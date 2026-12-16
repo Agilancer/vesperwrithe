@@ -26,7 +26,7 @@ export const ITEMS = [
   { k: 'ap_ceil_cut_tunnel', title: 'Cut tunnel roof: smooth-cut planes dressed in bands of diagonal pick strokes', kind: 'ceiling', paint() {
     const S = 128, T = new Tx(S, BAS, 3.0);
     const adv = fit(S, (k, q) => 28 + Math.floor(q * 18), 231, 20), ax = []; let u = 0; for (const w of adv) { ax.push(u); u += w; }
-    const plane = (x, y) => { const uu = wrap(x - Math.round(y * 0.25), S); let k = 0; while (k + 1 < ax.length && uu >= ax[k + 1]) k++; return [k, uu - ax[k]]; };
+    const plane = (x, y) => { const uu = wrap(x - Math.round(Math.sin((y * 6.2832) / S) * 4 + Math.sin((y * 12.566) / S + 1) * 2), S); let k = 0; while (k + 1 < ax.length && uu >= ax[k + 1]) k++; return [k, uu - ax[k]]; };
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const [k, p] = plane(x, y); let t = [2.7, 3.1, 2.9, 3.4][k % 4]; if (p === 0) t = 1.2; else if (p === 1) t += 1.0; T.set(x, y, BAS, t); }
     const bands = fit(S, [16, 6, 18, 7, 15, 6, 17, 7, 16, 6, 14], 232, 6); let y0 = 0;
     bands.forEach((h, bi) => { if (bi % 2 === 0) { const s = (bi / 2) % 2 ? 1 : -1, gs = fit(S, (k, q) => 4 + Math.floor(q * 4), 233 + bi, 4); let g = 0;
@@ -35,7 +35,6 @@ export const ITEMS = [
           g += w; } }
       else for (let x = 0; x < S; x++) { T.add(x, y0, 0.4); T.add(x, y0 + h - 1, -0.3); }   // a smooth strip
       y0 += h; });
-    for (let x = 0; x < S; x++) { T.set(x, S - 2, BAS, Math.min(T.t(x, S - 2), 2.4)); T.set(x, S - 1, BAS, 1.2); }   // the soffit's edge
     return T.img();
   } },
 
@@ -65,7 +64,7 @@ export const ITEMS = [
     const S = 128, T = new Tx(S, BAS, 2.4), F = field(241, S, 4, 2), G = field(242, S, 5, 3);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 2.2 + (y > 30 + F(x, 30) * 3 ? 0.3 : 0) + (y > 74 + F(x, 74) * 3 ? -0.2 : 0));
     for (const yp of [30, 74]) for (let x = 0; x < S; x++) { const y = yp + Math.round(F(x, yp) * 3); T.set(x, y, BAS, 0.8); T.set(x, y + 1, BAS, 3.0); }   // partings in the rock
-    for (let x = 0; x < S; x++) { T.set(x, S - 3, BAS, 2.6); T.set(x, S - 2, BAS, 1.6); T.set(x, S - 1, BAS, 1.0); }      // the soffit's edge, turned from the moon
+    for (let x = 0; x < S; x++) { T.set(x, S - 3, BAS, 2.8); T.set(x, S - 2, BAS, 1.2); T.set(x, S - 1, BAS, 2.0); }      // the soffit's edge, turned from the moon
     const cracks = [[8, 60, 30], [52, 84, 22], [88, 58, 34]];
     for (const [cx, cy, w] of cracks) for (let i = 0; i < w; i++) { const y = cy + Math.round(Math.sin(i * 0.4 + cx) * 1.2); T.set(cx + i, y, BAS, 0.5); T.add(cx + i, y + 1, 0.9); }
     const pts = [];   // [x, y, width] along every strand

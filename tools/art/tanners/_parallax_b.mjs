@@ -67,7 +67,7 @@ export const culvert = strip(192, { shift: 150, clouds: [[44, 9, 15, 1.1]], star
   ctx.layer(0.42, (B) => { terrace(B, 0, W, yT, H, { seed: 12, wstep: 36, wq: 0.32, dyes: ['murrey', 'madder', 'woad'] }); // the terrace rail, broken over the stair head between two stone newels with weathered caps (he steps up off the top tread through the gap)
     const g0 = 276, g1 = 298, inG = (x) => x > g0 && x < g1 + 4; for (let x = 0; x < W; x += 6) if (!inG(x) && !inG(x + 4)) B.vline(x, yT - 26, yT - 1, at(Ir, 2)); for (let x = 0; x < W; x++) if (!inG(x)) { B.px(x, yT - 27, at(Ir, 3)); B.px(x, yT - 26, at(Ir, 1.6)); }
     for (const nx of [g0 - 4, g1]) { for (let y = yT - 32; y < yT; y++) for (let i = 0; i < 6; i++) B.px(nx + i, y, y < yT - 29 ? (y === yT - 32 ? Ls[5] : at(Ls, i > 3 ? 4 : 3)) : i === 5 ? at(Ls, 3.6) : i === 0 ? Ls[1] : at(Ls, 2.6 + (((y - yT) >> 2) & 1 ? 0.4 : 0))); B.hline(nx - 1, nx + 6, yT - 29, at(Ls, 3.4)); }
-    outfall(B, 150, yb, 60, 52, [P.CPo[1], P.CPo[2], P.CPo[3]], { inv: 44 }); outfall(B, 360, yb, 40, 36, DYE.woad, { inv: 38 });
+    outfall(B, 150, yb, 60, 52, [P.CPo[0], P.CPo[1], P.CPo[2]], { inv: 44 }); outfall(B, 360, yb, 40, 36, DYE.woad, { inv: 38 });
     for (let x = 0; x < W; x++) for (let y = yb - 14; y < yb - 10; y++) B.px(x, y, y === yb - 14 ? at(P.Po, 2.6 + ((x >> 3) & 1) * 0.6) : at(P.Po, 1.6)); });
   ctx.layer(0.34, (B) => flight(B, 196, yb - 10, 292, yT, { rise: 14, seed: 5, rh: 32, foot: yb - 10 }));
   ctx.layer(0.26, (B) => { for (let x = 0; x < W; x++) for (let y = yb - 10; y < yb; y++) { const j = y - (yb - 10), blk = ((x + 3) % 16 === 0); B.px(x, y, j === 0 ? Ls[5] : j === 1 ? Ls[4] : blk || y === yb - 1 ? Ls[1] : at(Ls, 2.6 + (hash(x >> 4, 3, 2) > 0.7 ? 0.5 : 0))); } });

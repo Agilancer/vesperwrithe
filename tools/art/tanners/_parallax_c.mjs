@@ -166,7 +166,7 @@ const silSteam = silStrip(208, (S, T, H) => { S.st = []; S.vents = []; S.pl = []
   boilerShed(S, 92, 116, 124, 186, 1); S.pl.push([150, 104, 1]);
   boilerShed(S, 372, 62, 134, 186, 1); S.pl.push([403, 114, 0.8]);
   loft(S, 226, 34, 92, H, 1, { gable: true, lh: 40 });
-  for (const [x, w, top] of [[46, 20, 86], [204, 18, 76], [348, 18, 94], [468, 20, 100]]) { sstack(S, x, w, top, H, 1); S.st.push([x, w, top]); }
+  for (const [x, w, top] of [[40, 24, 106], [346, 22, 110], [466, 24, 112]]) { sstack(S, x, w, top, H, 1); S.st.push([x, w, top]); }
   roofs(S, 3, 186, 8, H, 77, { wmin: 18, wmax: 44, stacks: 0.2 });
   slit(S, 300, 160, 3, 4); slit(S, 20, 156, 3, 4);
   return (T) => { let q = 0; for (const z of S.louv) louv(T, z, 9 + q++);

@@ -54,9 +54,9 @@ export const ITEMS = [
       T.set(x, yy, BAS, t); }
     // the worn top: the walked line lit and polished, the crown under it; two ruts dip into it
     const ruts = [[18, 17, true], [82, 15, false]], dep = (x) => { for (const [r0, w] of ruts) { const u = wrap(x - r0, S); if (u < w) return Math.round(2.6 * Math.sin((Math.PI * (u + 0.5)) / w)); } return 0; };
-    for (let x = 0; x < S; x++) { const d = dep(x); for (let j = 0; j < 4 + d; j++) { let t; if (j < d) t = j === 0 ? 2.2 : 1.6; else { const jj = j - d; t = [4.6, 3.9, 3.4, 3.0][jj] ?? 3.0; } T.set(x, j, BAS, t); } }
+    for (let x = 0; x < S; x++) { const d = dep(x); for (let j = 0; j < 4 + d; j++) { let t; if (j < d) t = j === 0 ? 2.2 : 1.6; else { const jj = j - d; t = [3.6, 4.6, 3.6, 3.0][jj] ?? 3.0; } T.set(x, j, BAS, t); } }
     for (const [r0, w, wet] of ruts) if (wet) for (let i = 0; i < w; i++) if (dep(r0 + i) >= 2) { T.set(r0 + i, 1, WA, 3); T.set(r0 + i, 2, WA, 1.4); }   // rain lying level in the rut
-    for (let x = 0; x < S; x++) T.set(x, S - 1, BAS, 2.6);
+    for (let x = 0; x < S; x++) T.set(x, S - 1, BAS, 3.0);
     return T.img();
   } },
 
@@ -94,10 +94,10 @@ export const ITEMS = [
     const segs = prisms(T, { widths: ws, seed: 182, base: [3.0, 3.4, 3.8], drop: 0.04, segLen: [16, 40], x0: X0 });
     const colB = new Map(); for (const s of segs) if (!colB.has(s.x)) colB.set(s.x, s.b);
     let cx = X0; ws.forEach((w, c) => { const b = colB.get(cx) ?? 3.4, worn = hash(c, 1, 183) < 0.35;
-      for (let i = 0; i < w; i++) for (let j = 0; j < 4; j++) { let t = b + [2.4, 2.1, 2.0, 1.6][j] + (i === w - 1 ? 0.3 : i === 1 ? -0.4 : 0);
+      for (let i = 0; i < w; i++) for (let j = 0; j < 4; j++) { let t = b + [1.8, 2.3, 2.1, 1.6][j] + (i === w - 1 ? 0.3 : i === 1 ? -0.4 : 0);
         if (i === 0) t = 1.0; if (worn && j === 0 && (i === 1 || i === w - 1)) t = b + 1.2;   // the arrises worn round at a few heads
         T.set(cx + i, j, BAS, t); }
-      for (let i = 0; i < w; i++) { T.set(cx + i, 4, BAS, 0.8); T.set(cx + i, 5, BAS, Math.min(T.t(cx + i, 5), b - 0.6)); }
+      for (let i = 0; i < w; i++) { T.set(cx + i, 4, BAS, 0.8); T.set(cx + i, 5, BAS, Math.min(T.t(cx + i, 5), b - 0.6)); if (i) T.set(cx + i, S - 1, BAS, b + 1.0); }
       cx += w; });
     for (let x = 0; x < S; x++) T.set(x, S - 1, BAS, 2.2);
     return T.img();
@@ -136,12 +136,12 @@ export const ITEMS = [
     hs.forEach((h, c) => {
       const lens = fit(S, (k, q) => 60 + Math.floor(q * 30), 201 + c, 40); let x = Math.floor(hash(c, 1, 202) * S);
       lens.forEach((w, n) => { const b = [1.7, 2.1, 2.5][Math.floor(hash(n, c, 203) * 3)], chipL = hash(n, c, 204) < 0.22, crack = c === 1 && n === 0 ? 20 + Math.floor(hash(n, c, 205) * (w - 40)) : -1;
-        for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { let t = j === 0 ? b + (c === 0 ? 2.2 : 1.6) : j === 1 ? b + 0.6 : j === h - 1 ? b - 0.8 : b + (i === w - 1 ? 0.6 : 0) + (i === 1 ? -0.4 : 0);
+        for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { let t = j === 0 ? b + (c === 0 ? 1.4 : 1.6) : j === 1 ? b + (c === 0 ? 2.0 : 0.6) : j === h - 1 ? b - 0.8 : b + (i === w - 1 ? 0.6 : 0) + (i === 1 ? -0.4 : 0);
           if (i === 0) t = 0.6; if (chipL && i < 7 && j < 3 - Math.floor(i / 3)) t = j === 2 - Math.floor(i / 3) ? b + 1.0 : 1.0;   // a spalled corner
           T.set(x + i, y0 + j, BAS, t); }
         if (crack >= 0) { let cx = x + crack; for (let j = 0; j < h; j++) { if (j % 3 === 2) cx += hash(j, n, 206) < 0.5 ? -1 : 1; T.set(cx, y0 + j, BAS, 0.6); T.add(cx + 1, y0 + j, 0.7); } }
         x += w; });
-      for (let i = 0; i < S; i++) { T.set(i, y0 + h, CYC, 4.2 - (hash(i >> 3, c, 207) < 0.25 ? 0.8 : 0)); T.set(i, y0 + h + 1, CYC, 2.6); }   // the lime bed under it
+      for (let i = 0; i < S; i++) { T.set(i, y0 + h, CYC, 4.2 - (hash(i >> 3, c, 207) < 0.25 ? 0.8 : 0)); T.set(i, y0 + h + 1, c === hs.length - 1 ? BAS : CYC, c === hs.length - 1 ? 2.6 : 2.6); }   // the lime bed under it
       y0 += h + 2;
     });
     // the drain: a stone frame each side down through two courses, the grate's bars in section, the culvert under it with water lying level
