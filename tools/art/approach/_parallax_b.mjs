@@ -21,26 +21,24 @@ export function bracketLamp(B, x, yb, side = 1) { const ya = yb - 20; for (let i
 // coping, a tall cone of slab courses with the flame horns in iron on its finial, a lit window, two slits and a long banner down its face. sd 1 the left tower, 2 the right.
 export function drumTower(B, cx, yb, top, sd, o = {}) { const w = o.w ?? 76, x0 = cx - w / 2, yB = o.yB ?? yb - 54, side = sd === 1 ? 1 : -1;
   P.cyclo(B, x0 - 10, yB, x0 + w + 10, yb, { sz: 24, szy: 16, seed: 50 + sd, base: 2.2, mask: (x, y) => Math.abs(x + 0.5 - cx) < w / 2 + (y - yB) / (yb - yB) * 10, vol: (x) => { const u = (x - x0 + 10) / (w + 20); return u < 0.2 ? -1 : u > 0.78 ? 1.1 : u > 0.55 ? 0.4 : 0; } });
-  const cylV = (x) => { const u = (x - x0) / w; return u < 0.14 ? -1.3 : u < 0.34 ? -0.5 : u > 0.86 ? 1.3 : u > 0.64 ? 0.6 : 0; };
-  cyclo(B, x0, top, x0 + w, yB, { sz: 22, szy: 15, seed: 60 + sd, base: 2.1, vol: cylV, ref: yB });
-  for (const [ya, yb3] of [[top + 18, top + 30], [top + 74, top + 84], [yB - 46, yB - 36]]) P.rockface(B, x0, ya, x0 + w, yb3, { seed: 62 + sd + ya, ch: yb3 - ya, bw: 16, t: 1.8, m: 2, ref: yb3, mask: (x) => true }), B.map(x0, ya, x0 + w, yb3, (c, x) => lit(c, Math.round(cylV(x))));
-  for (let x = x0 - 2; x < x0 + w + 2; x++) for (let y = yB - 4; y < yB + 1; y++) B.px(x, y, y === yB - 4 ? St[4] : y === yB ? Dp[0] : at(CY, 3 - (y - yB + 4) * 0.3 + (x > cx + w * 0.3 ? 0.6 : 0)));
-  P.coping(B, x0 - 5, x0 + w + 5, top - 7, 7, { R: CY, seed: 70 + sd, bw: 16 }); P.spikes(B, x0 - 4, x0 + w + 4, top - 7, { pitch: 6, h: 8 });
-  B.poly([[x0 - 2, top - 15], [cx, top - 62], [x0 + w + 2, top - 15]], (x, y) => at(BS, (x > cx ? (x > cx + w * 0.22 ? 4.2 : 3.3) : 2) + (((top - 15 - y) % 7) === 0 ? -1 : 0)));
+  P.drumWall(B, cx, w, top, yB - 4, { seed: 60 + sd, t: 2.1 });   // black rock-faced gate-stone round the drum, its blocks narrowing to both edges
+  for (let x = x0 - 2; x < x0 + w + 2; x++) for (let y = yB - 4; y < yB + 1; y++) B.px(x, y, y === yB - 4 ? at(CY, 3.6) : y === yB ? Dp[0] : at(CY, 2.4 + P.drumBand((x + 0.5 - cx) / (w / 2 + 2)) * 0.8 - (y - yB + 4) * 0.2));
+  P.coping(B, x0 - 5, x0 + w + 5, top - 7, 7, { R: CY, seed: 70 + sd, bw: 16 }); P.spikes(B, x0 - 4, x0 + w + 4, top - 7, { pitch: 6, h: 8, dull: true });
+  P.cone(B, cx, top - 15, w / 2 + 3, 47, { t: 2.6 }); for (let x = x0 - 3; x < x0 + w + 3; x++) B.px(x, top - 15, Dp[0]);
   B.rect(cx - 1, top - 72, 2, 10, Ir[2]); P.horns(B, cx, top - 80, 0, Ir[2], Ir[4]);
   lwin(B, cx + side * 12, top + 46, 14, 22, sd === 2); for (const sy of [top + 22, yB - 50]) B.rect(cx - 2 - side * 18, sy, 4, 16, Dp[0]);
   const bx = sd === 1 ? x0 + w - 30 : x0 + 6; B.rect(bx - 3, top + 2, 3, 3, Ir[2]); B.rect(bx + 24, top + 2, 3, 3, Ir[3]); banner(B, bx, top + 6, 24, o.bl ?? 104, { tail: 'swallow', dull: 0.8, seed: sd + 4, folds: 3 }); }
 // the GATE BLOCK between the drums: black rock-faced gate-stone with a spiked coping, the trilithon gate (64 x 100) with its relieving triangle, two banners on rods
-export function gateBlock(B, gx, yb, top) { P.rockface(B, gx - 66, top, gx + 66, yb, { seed: 7, ch: 20, bw: 34, t: 2.2 }); P.coping(B, gx - 70, gx + 70, top - 6, 6, { R: CY, seed: 8, bw: 24 }); P.spikes(B, gx - 70, gx + 70, top - 6, { pitch: 6, h: 8 });
+export function gateBlock(B, gx, yb, top) { P.rockface(B, gx - 66, top, gx + 66, yb - 44, { seed: 7, bw: 46, t: 2.2, ref: yb - 44 }); cyclo(B, gx - 66, yb - 44, gx + 66, yb, { sz: 30, szy: 20, seed: 9, base: 2.1, ref: yb });
+  P.coping(B, gx - 70, gx + 70, top - 6, 6, { R: CY, seed: 8, bw: 24 }); P.spikes(B, gx - 70, gx + 70, top - 6, { pitch: 6, h: 8, dull: true });
   P.trilithon(B, gx, yb, { w: 64, h: 100, j: 14, lh: 18, th: 34, R: CY });
   for (const [bx, sd] of [[gx - 52, 1], [gx + 30, 2]]) { B.rect(bx - 3, top + 10, 3, 3, Ir[2]); B.rect(bx + 22, top + 10, 3, 3, Ir[3]); banner(B, bx, top + 14, 22, 62, { tail: 'swallow', dull: 0.7, seed: sd }); } }
 // the black-stone TOLL HOUSE: rock-faced walls hx0..hx1 from the eave down to the terrace (ter - 5), a flat stone gable of slab courses, a chimney, the trilithon door
 // (42 x 72) with steps outside its jambs, a lit window, a lantern on a bracket (bottom 90 over the floor), the notice board of the Gate
 export function tollHouse(B, hx0, hx1, ter, eave) { const mx = (hx0 + hx1) / 2, f = ter - 5;
-  P.rockface(B, hx0, eave, hx1, f, { seed: 83, ch: 16, bw: 28, t: 2.0, ref: f }); for (let y = eave; y < f; y++) { B.px(hx1 - 1, y, at(BS, 4.2)); B.px(hx0, y, Dp[0]); }
-  B.poly([[hx0 - 8, eave + 1], [mx, eave - 52], [hx1 + 8, eave + 1]], (x, y) => at(CY, ((eave - y) % 8 === 0 ? 1.4 : 2.5) + (x > mx ? 0.8 : -0.2) + (((x + ((eave - y) >> 3) * 9) % 22) === 0 ? -1.2 : 0)));
-  for (let k = 0; k < 54; k++) { const x0 = Math.round(hx0 - 8 + k * (mx - hx0 + 8) / 54), x1 = Math.round(hx1 + 8 - k * (hx1 + 8 - mx) / 54); B.px(x0, eave - k + 1, at(CY, 4)); B.px(x1, eave - k + 1, at(CY, 4.6)); }
-  const cx = hx0 + 124; P.rockface(B, cx, eave - 64, cx + 18, eave - 20, { seed: 84, ch: 10, bw: 18, t: 2.2 }); P.mono(B, cx - 3, eave - 68, cx + 21, eave - 64, { R: CY, t: 2.8 });
+  P.rockface(B, hx0, eave, hx1, f - 26, { seed: 83, bw: 30, t: 2.0, ref: f - 26 }); cyclo(B, hx0, f - 26, hx1, f, { sz: 24, szy: 15, seed: 85, base: 2.1, ref: f }); for (let y = eave; y < f; y++) { B.px(hx1 - 1, y, at(BS, 4.2)); B.px(hx0, y, Dp[0]); }
+  P.gable(B, hx0 - 8, hx1 + 8, eave + 1, 52, { t: 2.0 }); B.rect(Math.round(mx) - 4, eave - 30, 8, 10, Dp[0]); B.rect(Math.round(mx) - 3, eave - 28, 6, 8, Dp[1]);   // the gable end, a vent in it
+  const cx = hx0 + 124; P.rockface(B, cx, eave - 64, cx + 18, eave - 20, { seed: 84, bw: 18, t: 2.2 }); P.mono(B, cx - 3, eave - 68, cx + 21, eave - 64, { R: CY, t: 2.8 });
   const dx = hx0 + 44; P.trilithon(B, dx, f, { w: 42, h: 72, j: 9, lh: 12, th: 20, R: CY }); steps(B, dx - 30, dx + 30, f, 1, 7);
   lwin(B, hx0 + 122, f - 78, 24, 30, true); bracketLamp(B, hx1, f - 90, 1);
   const nb = hx0 + 84; B.rect(nb, ter - 60, 16, 20, at(Wd, 2)); B.hline(nb, nb + 15, ter - 60, Wd[4]); for (const [yy, ww] of [[ter - 56, 10], [ter - 52, 12], [ter - 48, 8]]) B.rect(nb + 3, yy, ww, 1, Wd[1]); B.rect(nb - 2, ter - 61, 2, 2, Ir[2]); B.rect(nb + 16, ter - 61, 2, 2, Ir[3]); }
@@ -54,10 +52,10 @@ export function tollBar(B, px, yb, len = 140) { P.mono(B, px - 6, yb - 50, px + 
 // embrasures under a slab roof bristling with spikes), long banners on rods down the curtain, a postern of black voussoirs with its steps, the castle's towers over all
 export const gateCurtain = strip(240, { top: 0.4, bot: 3.8, stars: 10, starsY: 20 }, (ctx, H, T) => {
   P.shelf(T, 60, 300, 26, 8, { seed: 3, base: 0.3 });   const walk = 118, gal = 34, yb = H - 6;
-  ctx.layer(0.36, (B) => { P.rockface(B, 0, gal, W, walk - 4, { seed: 9, ch: 16, bw: 30, t: 2.1 }); for (let x = 0; x < W; x++) B.px(x, gal, St[4]);
+  ctx.layer(0.36, (B) => { P.rockface(B, 0, gal, W, walk - 4, { seed: 9, bw: 34, t: 2.1, period: W }); for (let x = 0; x < W; x++) B.px(x, gal, St[4]);
     P.coping(B, -2, W + 2, gal - 6, 6, { R: CY, bw: 30, seed: 4 }); P.spikes(B, 0, W, gal - 6, { pitch: 7, h: 8 });
     for (let x = 18, i = 0; x < W - 20; x += 46 + (i % 3) * 9, i++) { B.rect(x, gal + 12, 16, 24, Dp[0]); B.rect(x + 1, gal + 14, 14, 22, Dp[1]); P.mono(B, x - 4, gal + 6, x + 20, gal + 12, { R: CY, t: 2.7, seed: x }); P.mono(B, x - 2, gal + 36, x + 18, gal + 39, { R: CY, t: 2.5, seed: x + 1 }); if (i % 4 === 1) B.L.push((T) => { T.rect(x + 2, gal + 18, 12, 14, Wd[1]); T.rect(x + 4, gal + 20, 3, 6, Wd[2]); }); } });
-  ctx.layer(0.26, (B) => { P.rockcut(B, walk, yb, { seed: 13, t: 2.2 });   // the curtain's foot is the crag itself, dressed by the pick P.coping(B, -2, W + 2, walk - 6, 7, { R: CY, bw: 36, seed: 6 });
+  ctx.layer(0.26, (B) => { P.rockcut(B, walk, yb, { seed: 13, t: 2.2, tool: false });   // the curtain's foot is the crag itself, dressed by the pick P.coping(B, -2, W + 2, walk - 6, 7, { R: CY, bw: 36, seed: 6 });
     [30, 62, 176, 208, 300, 400, 432, 464].forEach((cx, i) => pavise(B, cx, walk - 6, { h: 46, w: 26, dull: 0.8, worn: i % 3 === 2, seed: i, prop: true }));
     for (const [bx, w, h, sd] of [[60, 22, 70, 1], [244, 26, 86, 2], [418, 22, 64, 3]]) { B.rect(bx - 3, walk + 2, 3, 3, Ir[2]); B.rect(bx + w, walk + 2, 3, 3, Ir[3]); banner(B, bx, walk + 6, w, h, { tail: sd === 2 ? 'fringe' : 'swallow', dull: 0.8, seed: sd, devY: 0.16 }); }
     P.voussoir(B, 330, yb, { w: 40, h: 68, t: 2.3 }); steps(B, 330 - 20 - 9, 330 + 20 + 9, yb, 2, 7);
@@ -69,7 +67,7 @@ export const gateCurtain = strip(240, { top: 0.4, bot: 3.8, stars: 10, starsY: 2
 // faces; the spiked curtain running off both ways with braziers; the castle's spire and bell tower over it
 export const outerBarbican = strip(256, { top: 0.4, bot: 3.8, stars: 12, starsY: 30 }, (ctx, H, T) => {
   P.stormHead(T, 120, 110, 100, 90, { seed: 17, base: 0.3, shear: -30 });   const yb = H - 6, gx = 256;
-  ctx.layer(0.32, (B) => { P.coursed(B, 140, yb, { boss: true, R: BS, ch: 17, bw: 42, t: 2.0, seed: 41 });   // the curtain in black rock-faced gate-stone P.coping(B, -2, W + 2, 134, 6, { R: CY, seed: 42, bw: 26 }); P.spikes(B, 0, W, 134, { pitch: 7, h: 7 });
+  ctx.layer(0.32, (B) => { P.rockface(B, 0, 140, W, yb - 48, { seed: 41, bw: 52, t: 2.0, ref: yb - 48, period: W }); cyclo(B, 0, yb - 48, W, yb, { sz: 34, szy: 22, seed: 43, period: W, base: 2.0, ref: yb });   // the curtain in black rock-faced gate-stone P.coping(B, -2, W + 2, 134, 6, { R: CY, seed: 42, bw: 26 }); P.spikes(B, 0, W, 134, { pitch: 7, h: 7 });
     for (const bx of [40, 470]) { P.tripod(B, bx, 134, 26); B.L.push((T) => coals(T, bx, 105)); } });
   ctx.layer(0.22, (B) => {
     // the gate block and its gate
@@ -95,7 +93,7 @@ export const tollTerrace = strip(192, { top: 0.5, bot: 3.9, stars: 10, starsY: 2
 export const guardRoad = strip(184, { top: 0.5, bot: 3.9, stars: 10, starsY: 18 }, (ctx, H, T) => {
     const yb = H - 6; ctx.layer(0.5, (B) => { P.scree(B, 0, W, H, (x) => 74 + Math.round(16 * pn(x, 64, 91) + 6 * pn(x, 16, 92)), { seed: 91, sz: 8, szy: 5, t: 1.8, period: W }); });   // the battered talus of the crag });
   ctx.layer(0.24, (B) => {
-    const hut = (cx, w, h, sd, lamp) => { const x0 = cx - w / 2, top = yb - h; P.rockface(B, x0, top, x0 + w, yb, { seed: sd, ch: 18, bw: 26, t: 2.7, ref: yb }); for (let y = top; y < yb; y++) { B.px(x0, y, Dp[0]); B.px(x0 + w - 1, y, at(BS, 4.4)); }
+    const hut = (cx, w, h, sd, lamp) => { const x0 = cx - w / 2, top = yb - h; P.rockface(B, x0, top, x0 + w, yb, { seed: sd, bw: 24 + sd * 3, t: 2.5, ref: yb }); for (let y = top; y < yb; y++) { B.px(x0, y, Dp[0]); B.px(x0 + w - 1, y, at(BS, 4.4)); }
       P.mono(B, x0 - 5, top - 8, x0 + w + 5, top, { R: CY, t: 2.8, seed: sd }); P.spikes(B, x0 - 4, x0 + w + 4, top - 8, { pitch: 6, h: 7 }); P.voussoir(B, cx, yb, { w: 40, h: 64, j: 7, ring: 7, t: 2.4, nv: 7 }); if (lamp) bracketLamp(B, x0 + w, yb - 90, 1); };
     P.kerb(B, yb, 14, { seed: 93 });   // the retaining kerb along the road's back edge
     hut(70, 64, 100, 3, true); hut(300, 58, 96, 5, false);

@@ -179,7 +179,7 @@ export function rockcut(B, y0, y1, o = {}) { const sd = o.seed ?? 3, R = o.R ?? 
   for (const [ya, yb, kb] of beds) { const dir = kb & 1 ? 1 : -1, ph = Math.floor(hash(kb, 3, sd) * 8);
     for (let yy = ya; yy < yb; yy++) for (let x = 0; x < W; x++) { const pl = pn(x, 64, sd + kb, 0), u = pl > 0.62 ? 0.5 : pl < 0.34 ? -0.5 : 0; let v = t0 + u + (o.vol ? o.vol(x, yy) : 0);
         if (yy === ya) { B.px(x, yy, Dp[0]); continue; } if (yy === ya + 1) v += 1.4;
-        const cx = (((x + ph + dir * (yy - ya)) % 8) + 8) % 8, row = Math.floor((yy - ya - 2) / 5), cy = (yy - ya - 2) % 5; if (yy > ya + 2 && yy < yb - 1 && hash(Math.floor((((x + dir * (yy - ya) + ph) % W) + W) % W / 8), row, sd + kb) > 0.3 && cy < 4) { if (cx === 0) v -= 1.6; else if (cx === 1) v += 0.9; }
+        const cx = (((x + ph + dir * (yy - ya)) % 8) + 8) % 8, row = Math.floor((yy - ya - 2) / 5), cy = (yy - ya - 2) % 5; if (o.tool !== false && yy > ya + 2 && yy < yb - 1 && hash(Math.floor((((x + dir * (yy - ya) + ph) % W) + W) % W / 8), row, sd + kb) > 0.3 && cy < 4) { if (cx === 0) v -= 1.6; else if (cx === 1) v += 0.9; }
         B.px(x, yy, at(R, v)); } }
   // fissures: jagged (a random walk of short straight runs), each across one or two beds, ink with a lit right lip and a dark shadow left
   fis.forEach(([fx], i) => { const bi = Math.floor(hash(i, 9, sd) * Math.max(1, beds.length - 1)), ya = beds[bi][0] + 1, yz = beds[Math.min(beds.length - 1, bi + (hash(i, 10, sd) > 0.5 ? 1 : 0))][1] - 1; let x = fx;

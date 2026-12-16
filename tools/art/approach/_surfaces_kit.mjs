@@ -228,3 +228,39 @@ export function rockBeds(T, S, y0, y1, sd, base = [2.8, 3.2, 3.6], R = BAS) {
       x += 20 + Math.floor(hash(x, k, sd + 4) * 34); } });
 }
 
+
+// ---- joint nets: masonry and rock drawn from polylines (not cells). tnet measures, per pixel of the torus, the distance to the nearest
+// line and the way to it (the stone edge's outward normal); label() numbers the stones between the joints.
+export function tnet(S, lines, R = 4) {
+  const N = S * S, d = new Float32Array(N).fill(99), nx = new Float32Array(N), ny = new Float32Array(N);
+  for (const P of lines) for (let k = 0; k + 1 < P.length; k++) { const [ax, ay] = P[k], [bx, by] = P[k + 1], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9;
+    for (let y = Math.floor(Math.min(ay, by) - R); y <= Math.ceil(Math.max(ay, by) + R); y++) for (let x = Math.floor(Math.min(ax, bx) - R); x <= Math.ceil(Math.max(ax, bx) + R); x++) {
+      const px = x + 0.5, py = y + 0.5; let u = ((px - ax) * dx + (py - ay) * dy) / L2; u = u < 0 ? 0 : u > 1 ? 1 : u;
+      const qx = ax + u * dx - px, qy = ay + u * dy - py, dd = Math.hypot(qx, qy), k2 = wrap(y, S) * S + wrap(x, S);
+      if (dd < d[k2]) { d[k2] = dd; nx[k2] = dd ? qx / dd : 0; ny[k2] = dd ? qy / dd : 0; } } }
+  return { S, d, nx, ny };
+}
+export function label(N, jw = 0.7) { const S = N.S, id = new Int32Array(S * S).fill(-1); let n = 0;
+  for (let k0 = 0; k0 < S * S; k0++) { if (id[k0] >= 0 || N.d[k0] < jw) continue; const st = [k0]; id[k0] = n;
+    while (st.length) { const k = st.pop(), x = k % S, y = (k / S) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k2 = wrap(y + dy, S) * S + wrap(x + dx, S); if (id[k2] < 0 && N.d[k2] >= jw) { id[k2] = n; st.push(k2); } } }
+    n++; }
+  return id; }
+// coursed polygonal masonry on the torus: n wandering bed joints (kinked, never level for long) and slanting head joints that kink once,
+// so every stone is a many-sided polygon but the courses still read. Returns the polylines.
+export function polyNet(S, n, sd, o = {}) {
+  const ch = S / n, beds = [], lines = [], kk = o.kinks ?? 4, wan = o.wander ?? 0.55, m = o.heads ?? 3;
+  const bedY = (P, x) => { x = ((x % S) + S) % S; for (let k = 0; k + 1 < P.length; k++) if (x >= P[k][0] && x <= P[k + 1][0]) return P[k][1] + (P[k + 1][1] - P[k][1]) * (x - P[k][0]) / (P[k + 1][0] - P[k][0] || 1); return P[0][1]; };
+  for (let c = 0; c < n; c++) { const pts = []; for (let i = 0; i <= kk; i++) { const x = i * S / kk + (i && i < kk ? (hash(c, i, sd) - 0.5) * (S / kk) * 0.5 : 0); pts.push([x, i === kk ? pts[0][1] : c * ch + (hash(c, i + 20, sd) - 0.5) * ch * wan]); }
+    beds.push(pts); lines.push(pts); }
+  for (let c = 0; c < n; c++) { const up = beds[c], dn = beds[(c + 1) % n], off = c + 1 === n ? S : 0, mh = Array.isArray(m) ? m[c % m.length] : m;
+    for (let h = 0; h < mh; h++) { const x = (h + 0.15 + hash(c, h + 40, sd) * 0.7) * S / mh, lean = (hash(c, h + 60, sd) - 0.5) * ch * 0.8, y0 = bedY(up, x), y1 = bedY(dn, x + lean) + off;
+      lines.push([[x, y0], [x + lean * 0.5 + (hash(c, h + 80, sd) - 0.5) * 5, y0 + (y1 - y0) * (0.35 + hash(c, h + 90, sd) * 0.3)], [x + lean, y1]]); } }
+  return lines;
+}
+// paint the stones of a net: base(id) per stone, a lit bevel where its edge faces the moon, a dark one where it faces away, joints jt
+export function netPaint(T, N, id, R, base, o = {}) { const S = N.S, jw = o.jw ?? 0.7;
+  for (let k = 0; k < S * S; k++) { const x = k % S, y = (k / S) | 0; if (o.mask && !o.mask(x, y)) continue;
+    if (id[k] < 0) { T.set(x, y, o.JR || R, typeof o.jt === 'function' ? o.jt(x, y) : o.jt ?? 0.8); continue; }
+    const dl = N.nx[k] * L[0] + N.ny[k] * L[1]; let v = base(id[k], x, y);
+    if (N.d[k] < (o.bev ?? 1.8)) v += dl > 0.3 ? (o.lit ?? 1.1) : dl < -0.3 ? -(o.shade ?? 0.8) : 0;
+    if (o.f) v += o.f(x, y, id[k], N.d[k]); T.set(x, y, R, v); } }
