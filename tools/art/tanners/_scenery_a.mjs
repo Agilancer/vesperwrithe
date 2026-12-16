@@ -8,8 +8,8 @@
 //                                                               bail, one of brown bate with a paddle in it (no staves: these are sewn leather)
 //  a  sf_lime_barrow     a lime barrow                   70 x 31  a box barrow with a plank-built wheel, box top at 24, heaped slaked lime, the
 //                                                               box and wheel crusted white
-//  a  sf_stone_tub       a stone soak tub                60 x 25  a single hewn stone tub of tan liquor (22 high), a hide's wet corner over the
-//                                                               rim, wet band and tide line, an iron cramp over an old crack, a bung
+//  a  sf_stone_tub       a stone soak tub                60 x 27  a single hewn stone tub of tan liquor (22 high) lying level under the lip,
+//                                                               a cool sheen, a tide line, thin runs, an iron cramp, a bung, a pit hook across it
 //  a  sf_paddle_cistern  dye paddles by a stone cistern  58 x 57  a coursed stone cistern (22) of woad liquor lying level under its lip, two flat-
 //                                                               bladed paddles leant on its ends: one blade-down (woad), one blade-up (madder)
 //  a  sf_dye_kettle      a dye kettle on a trivet        44 x 46  a bellied copper kettle (verdigris only at the rim) of woad on an iron trivet
@@ -154,24 +154,24 @@ const limeBarrow = () => mk(70, 31, (img) => {
   return []; });
 
 // ---------------------------------------------------------------- sf_stone_tub
-const stoneTub = () => mk(60, 25, (img) => {
+const stoneTub = () => mk(60, 27, (img) => {
   // one hewn block of grey stone, pecked tooling; seen a little from above: the far lip, the liquor lying level a step under it with a
   // cool sheen row, the near lip
-  stone(img, 1, 4, 57, 21, ST, 3, { seed: 8, tool: false });
-  for (let j = 8; j < 23; j += 3) for (let i = 3 + (j % 2) * 3; i < 54; i += 6 + Math.floor(H(i, j, 3) * 3)) if (H(j, i, 4) > 0.35) { img.px(1 + i, j, ST[2]); img.px(2 + i, j, ST[2]); img.px(2 + i, j + 1, ST[4]); }
-  for (let x = 3; x < 56; x++) { img.px(x, 1, ST[x > 40 ? 5 : 4]); img.px(x, 2, x > 38 && x < 46 ? PO[3] : PO[2]); img.px(x, 3, EA[1]); }
-  for (let x = 1; x < 58; x++) { img.px(x, 4, ST[x > 44 ? 6 : 5]); img.px(x, 5, ST[4]); }
+  stone(img, 1, 6, 57, 21, ST, 3, { seed: 8, tool: false });
+  for (let j = 10; j < 25; j += 3) for (let i = 3 + (j % 2) * 3; i < 54; i += 6 + Math.floor(H(i, j, 3) * 3)) if (H(j, i, 4) > 0.35) { img.px(1 + i, j, ST[2]); img.px(2 + i, j, ST[2]); img.px(2 + i, j + 1, ST[4]); }
+  for (let x = 3; x < 56; x++) { img.px(x, 3, ST[x > 40 ? 5 : 4]); img.px(x, 4, x > 38 && x < 46 ? PO[3] : PO[2]); img.px(x, 5, EA[1]); }
+  for (let x = 1; x < 58; x++) { img.px(x, 6, ST[x > 44 ? 6 : 5]); img.px(x, 7, ST[4]); }
   // a straight wet band under the lip, a hard step darker, its tide line; thin liquor runs
-  shade(img, 1, 6, 57, 3, -1); tide(img, 2, 9, 55);
-  run(img, 9, 6, 6, EA, 2); run(img, 40, 6, 9, EA, 2); run(img, 52, 6, 5, EA, 2);
+  shade(img, 1, 8, 57, 3, -1); tide(img, 2, 11, 55);
+  run(img, 9, 8, 6, EA, 2); run(img, 40, 8, 9, EA, 2); run(img, 52, 8, 5, EA, 2);
   // an old crack with an iron cramp leaded over it
-  for (let j = 0; j < 12; j++) img.px(46 + (j > 5 ? 1 : 0) + (j > 9 ? 1 : 0), 12 + j, ST[1]); strap(img, 43, 15, 8, 2, 3); img.px(43, 17, I[1]); img.px(50, 17, I[1]);
-  // a tanner's pit hook laid across the tub: an ash pole on the two lips, its iron hook at the left end turned up
-  pole(img, 8, 0, 54, 0, WD, 3, 2); img.px(54, 0, WD[4]); img.px(54, 1, WD[2]);
-  for (let i = 0; i < 4; i++) { img.px(4 + i, 1, I[i > 2 ? 3 : 2]); img.px(4 + i, 0, I[3]); } img.px(3, 0, I[3]); img.px(2, -0, I[2]);
+  for (let j = 0; j < 12; j++) img.px(46 + (j > 5 ? 1 : 0) + (j > 9 ? 1 : 0), 14 + j, ST[1]); strap(img, 43, 17, 8, 2, 3); img.px(43, 19, I[1]); img.px(50, 19, I[1]);
+  // a tanner's pit hook laid across the tub on its lips: an ash pole, its iron hook past the left end, turned up
+  pole(img, 8, 3, 54, 3, WD, 3, 2); img.px(54, 3, WD[4]); img.px(54, 4, WD[2]);
+  for (let i = 0; i < 5; i++) { img.px(3 + i, 3, I[i > 3 ? 3 : 2]); img.px(3 + i, 4, I[1]); } img.px(2, 2, I[3]); img.px(2, 3, I[2]); img.px(2, 1, I[3]); img.px(3, 1, I[2]);
   // the bung at the low end and its run; lime bloom at the foot
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) img.px(54 + i, 18 + j, WD[j === 0 ? 3 : i === 2 ? 2 : 1]); run(img, 54, 21, 3, EA, 2);
-  crust(img, 2, 20, 18, 4, 5, 0.32, [LM[0], LM[1], LM[2]]);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) img.px(54 + i, 20 + j, WD[j === 0 ? 3 : i === 2 ? 2 : 1]); run(img, 54, 23, 3, EA, 2);
+  crust(img, 2, 22, 18, 4, 5, 0.32, [LM[0], LM[1], LM[2]]);
   return []; });
 
 // ---------------------------------------------------------------- sf_paddle_cistern
@@ -223,7 +223,7 @@ export const ITEMS = [
   item('sf_liquor_crock', 'A big two-lugged terracotta crock of tan liquor (24 tall on a slab), lead glaze poured down from its rim, brimming dark liquor, a long ash dipper hooked over the lip, liquor runs down the poured side', liquorCrock),
   item('sf_leather_buckets', 'Two sewn and tarred leather buckets (17 and 14): white lime under a rope bail with splashes down its side, brown bate with a paddle stood in it; a lime splash between them', leatherBuckets),
   item('sf_lime_barrow', 'A box barrow of slaked lime: plank box with its top at 24, raked over a plank-built iron-tyred wheel, two shafts and a leg, lime heaped in it and crusted white over the lip and the wheel', limeBarrow),
-  item('sf_stone_tub', 'A hewn stone soak tub (22 high) brimming with tan liquor: a wet band and tide line, liquor runs, an iron cramp over an old crack, a bung, lime bloom at the foot, a hide\'s wet corner hauled over the lip', stoneTub),
+  item('sf_stone_tub', 'A hewn stone soak tub (22 high) brimming tan liquor that lies level a step under the far lip with a cool sheen row, a straight wet band and tide line, thin runs, an iron cramp over an old crack, a bung, lime bloom at its foot; a pit hook laid across its lips', stoneTub),
   item('sf_paddle_cistern', 'A coursed stone dye cistern (22 high) under a coping slab, its woad liquor lying level under the far lip with a cool sheen, runs down the stone; two dye paddles with flat straight-cut blades: one leant blade-down on the floor stained woad, one leant the other way up with its madder-stained blade drying', paddleCistern),
   item('sf_dye_kettle', 'A bellied copper dye kettle of woad (verdigris only along the rim, sooted belly) on an iron trivet over a split-oak and bark fire in a ring of stones, a stained stirring stick leant in it', dyeKettle),
 ];
