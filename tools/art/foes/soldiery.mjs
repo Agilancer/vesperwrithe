@@ -9,6 +9,7 @@ import { dressMarket } from './_market.mjs';
 // Guard of the Wharf and the Steps. Royal blue and grey-with-gold are never in one district.
 import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, unit, ball, seg, band, metal, solid, glow } from './_phobos.mjs';
 import * as M from './_moves.mjs';
+import { bakePlated, unplated } from './_plated.mjs';
 
 const GOLD = ENV.gold;
 // the five liveries: tabard ramp, trim pair, the device and its colours
@@ -117,8 +118,11 @@ function alarm(st) {
 // the soldiers' missiles: the bolt, the arrow (frames at eight angles, never turned as a bitmap)
 dress(DEFS.redshield, 'redshield');
 
+// the soldiers painted on the plate rig (see _plated.mjs): `PLATE.<id> = kind()`
+export const PLATE = {};
+
 export function bake() {
-  return bakeFamily('so', DEFS, (atlas, meta) => { meta.shots = missiles(atlas); });
+  return bakeFamily('so', unplated(DEFS, PLATE), (atlas, meta) => { bakePlated('so', PLATE, atlas, meta); meta.shots = missiles(atlas); });
 }
 import { Img } from '../px.mjs';
 import { ribbon } from '../rig.mjs';
