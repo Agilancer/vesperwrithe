@@ -1,0 +1,777 @@
+{
+  "game": "Vesperwrithe",
+  "repo": "Agilancer/vesperwrithe",
+  "version": 45,
+  "audio_dir": "assets/audio/music",
+  "tracks": [
+    {
+      "id": "title",
+      "title": "Vesper for a Fallen King",
+      "files": {
+        "mp3": "assets/audio/music/vesper_for_a_fallen_king.mp3",
+        "ogg": "assets/audio/music/vesper_for_a_fallen_king.ogg"
+      },
+      "bpm": 80,
+      "duration_seconds": 178.7,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 1.0,
+      "assigned_areas": [
+        "Title screen (src/title.js)"
+      ],
+      "notes": "Haunting 80 BPM Castlevania-style gothic orchestral title theme with solemn tolling cathedral bells, dark pipe organ, weeping cello & solo violin duet, delicate harpsichord arpeggios, and sweeping orchestral crescendos."
+    },
+    {
+      "id": "town",
+      "title": "Midnight at the Stone Hearth",
+      "files": {
+        "mp3": "assets/audio/music/midnight_at_the_stone_hearth.mp3",
+        "ogg": "assets/audio/music/midnight_at_the_stone_hearth.ogg"
+      },
+      "bpm": 80,
+      "duration_seconds": 177.0,
+      "loop": true,
+      "gain": 0.6,
+      "fade_seconds": 1.0,
+      "assigned_areas": [
+        "Bellmourn (src/town.js)"
+      ],
+      "notes": "Gentle 80 BPM nocturnal dark fantasy town theme with soft evening town bell, fingerpicked acoustic classical guitar and medieval lute, tender wooden flute & solo violin duet, soft baroque harpsichord, and warm string pad."
+    },
+    {
+      "id": "shop",
+      "title": "Candlelight Curiosities",
+      "files": {
+        "mp3": "assets/audio/music/candlelight_curiosities.mp3",
+        "ogg": "assets/audio/music/candlelight_curiosities.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 179.8,
+      "loop": true,
+      "gain": 0.62,
+      "fade_seconds": 0.7,
+      "assigned_areas": [
+        "Merchant / Apothecary shops & trade screens (src/ui.js / src/town.js)"
+      ],
+      "notes": "Quirky 120 BPM dark-baroque gothic merchant & apothecary theme featuring playful intricate harpsichord melodies, warm plucked lute and acoustic guitar, whimsical pizzicato strings, and a cozy candlelit atmosphere."
+    },
+    {
+      "id": "save",
+      "title": "Haven of the Hallowed",
+      "files": {
+        "mp3": "assets/audio/music/haven_of_the_hallowed.mp3",
+        "ogg": "assets/audio/music/haven_of_the_hallowed.ogg"
+      },
+      "bpm": 80,
+      "duration_seconds": 177.5,
+      "loop": true,
+      "gain": 0.6,
+      "fade_seconds": 1.0,
+      "assigned_areas": [
+        "Save Rooms, Shrines & Rest Sanctuaries (src/castle.js / src/rooms.js)"
+      ],
+      "notes": "Serene 80 BPM meditative gothic save room and sanctuary shrine theme featuring shimmering celesta, delicate echoing cathedral harp arpeggios, soft warm pipe organ pad, and gentle distant chimes."
+    },
+    {
+      "id": "woods",
+      "title": "Beneath the Bramble",
+      "files": {
+        "mp3": "assets/audio/music/beneath_the_bramble.mp3",
+        "ogg": "assets/audio/music/beneath_the_bramble.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 179.7,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.9,
+      "assigned_areas": [
+        "woods (The Gallowswood in src/woods.js)"
+      ],
+      "notes": "Haunting 120 BPM dark fantasy gothic forest exploration theme for The Gallowswood featuring eerie melancholic wooden flute, moody fingerpicked acoustic guitar and medieval lute, stalking bassline, dark baroque harpsichord arpeggios, and brooding nocturnal strings."
+    },
+    {
+      "id": "road",
+      "title": "Before the Final Bell Tolls",
+      "files": {
+        "mp3": "assets/audio/music/before_the_final_bell_tolls.mp3",
+        "ogg": "assets/audio/music/before_the_final_bell_tolls.ogg"
+      },
+      "bpm": 100,
+      "duration_seconds": 152.4,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.9,
+      "assigned_areas": [
+        "road (The Vesper Road in src/rooms.js)"
+      ],
+      "notes": "Atmospheric 100 BPM moonlit road exploration theme with lonely distant church bells, windswept dark orchestral strings, brooding acoustic guitar, eerie harpsichord arpeggios, pulsing bassline, and melancholic overdriven electric guitar."
+    },
+    {
+      "id": "phobos",
+      "title": "Midnight at Phobos Gate",
+      "files": {
+        "mp3": "assets/audio/music/midnight_at_phobos_gate.mp3",
+        "ogg": "assets/audio/music/midnight_at_phobos_gate.ogg"
+      },
+      "bpm": 112,
+      "duration_seconds": 172.4,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "phobos_gate (The Gate of Phobos)",
+        "barbican (The Barbican in src/phobos.js)"
+      ],
+      "notes": "Moody 112 BPM nocturnal gothic baroque rock exploration theme with gritty overdriven guitar riffs, melancholic lead melodies, crisp harpsichord counter-melodies, pulsing bassline, eerie dark strings, and distant tolling bells."
+    },
+    {
+      "id": "chainmarket",
+      "title": "Toll of the Chainmarket",
+      "files": {
+        "mp3": "assets/audio/music/toll_of_the_chainmarket.mp3",
+        "ogg": "assets/audio/music/toll_of_the_chainmarket.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 177.6,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "chainmarket (The Chainmarket in src/phobos.js)"
+      ],
+      "notes": "Sinister 120 BPM nocturnal gothic baroque rock and dark street market exploration theme for The Chainmarket, featuring clinking iron chain percussion, sly lute and dark acoustic guitar riffs, tense harpsichord runs, prowling bass, and gritty overdriven guitar accents."
+    },
+    {
+      "id": "cinder",
+      "title": "Stained Glass Vigil",
+      "files": {
+        "mp3": "assets/audio/music/stained_glass_vigil.mp3",
+        "ogg": "assets/audio/music/stained_glass_vigil.ogg"
+      },
+      "bpm": 92,
+      "duration_seconds": 136.0,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.85,
+      "assigned_areas": [
+        "cinder (The Cinder Quarter in src/phobos.js)"
+      ],
+      "notes": "Smoldering 92 BPM dark gothic rock and baroque neo-classical exploration theme for The Cinder Quarter, featuring gritty brooding electric guitar, weeping solo cello and dark strings, sparse weathered harpsichord accents, deep pulsing bass, and heavy smoky mid-tempo drums."
+    },
+    {
+      "id": "rookeries",
+      "title": "Midnight Spires",
+      "files": {
+        "mp3": "assets/audio/music/midnight_spires.mp3",
+        "ogg": "assets/audio/music/midnight_spires.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 178.7,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "rookeries (The Rookeries in src/phobos.js)"
+      ],
+      "notes": "Agile 120 BPM nocturnal rooftop gothic rock and stealthy baroque exploration theme for The Rookeries, featuring darting staccato violin, nimble harpsichord arpeggios, sneaky prowling electric bass, crisp rhythmic electric guitar riffs, and tight snare-and-tom percussion."
+    },
+    {
+      "id": "barracks",
+      "title": "Vigil by the Iron Gate",
+      "files": {
+        "mp3": "assets/audio/music/vigil_by_the_iron_gate.mp3",
+        "ogg": "assets/audio/music/vigil_by_the_iron_gate.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 118.2,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "barracks (Barracks Ward in src/phobos.js)"
+      ],
+      "notes": "Stern 120 BPM martial gothic rock and dark orchestral march exploration theme for Barracks Ward, featuring crisp marching military snare cadences, bold dark brass horns, driving rhythmic electric guitar riffs, tense baroque harpsichord accents, heavy bass, and dramatic orchestral strings."
+    },
+    {
+      "id": "boneyards",
+      "title": "Waltz of the Pale Hallows",
+      "files": {
+        "mp3": "assets/audio/music/waltz_of_the_pale_hallows.mp3",
+        "ogg": "assets/audio/music/waltz_of_the_pale_hallows.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 180.9,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "boneyards (The Bone Yards in src/phobos.js)"
+      ],
+      "notes": "Macabre 120 BPM Danse Macabre-inspired gothic rock and dark baroque exploration theme for The Bone Yards, featuring rattling wooden xylophone and bone-like percussion, eerie virtuosic solo violin, ominous pipe organ chords, sinister baroque harpsichord, prowling bassline, and dark overdriven electric guitar riffs."
+    },
+    {
+      "id": "tanners",
+      "title": "Midnight at the Bastion",
+      "files": {
+        "mp3": "assets/audio/music/midnight_at_the_bastion.mp3",
+        "ogg": "assets/audio/music/midnight_at_the_bastion.ogg"
+      },
+      "bpm": 80,
+      "duration_seconds": 177.9,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.85,
+      "assigned_areas": [
+        "tanners (Tanners' Steps in src/phobos.js)"
+      ],
+      "notes": "Moody 80 BPM noir gothic rock and dark baroque exploration theme for Tanners' Steps, featuring melancholic dark accordion, baroque harpsichord, weeping solo violin, brooding melodic bassline, restrained gritty electric guitar riffs, and hypnotic mid-tempo snare percussion."
+    },
+    {
+      "id": "magesrise",
+      "title": "The Obsidian Spire",
+      "files": {
+        "mp3": "assets/audio/music/the_obsidian_spire.mp3",
+        "ogg": "assets/audio/music/the_obsidian_spire.ogg"
+      },
+      "bpm": 145,
+      "duration_seconds": 119.8,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "magesrise (Mages' Rise in src/phobos.js)"
+      ],
+      "notes": "Mystical 145 BPM arcane gothic progressive rock and dark baroque exploration theme for Mages' Rise, featuring swirling pipe organ, shimmering celesta, virtuosic harpsichord arpeggios, haunting ethereal choir pad, driving melodic bass, crisp progressive drums, and soaring neoclassical electric guitar leads."
+    },
+    {
+      "id": "phobos_upper",
+      "title": "Midnight In The Gilded Hall",
+      "files": {
+        "mp3": "assets/audio/music/midnight_in_the_gilded_hall.mp3",
+        "ogg": "assets/audio/music/midnight_in_the_gilded_hall.ogg"
+      },
+      "bpm": 80,
+      "duration_seconds": 178.9,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "dukesrow (Dukes' Row in src/phobos.js)"
+      ],
+      "notes": "Aristocratic 80 BPM decadent gothic baroque rock theme for Dukes' Row, featuring stately ornate harpsichord, dramatic baroque violins and brooding cello, crisp overdriven electric guitar counter-melodies, and a swaggering nocturnal rock groove."
+    },
+    {
+      "id": "approach",
+      "title": "Stones of the Cursed Gate",
+      "files": {
+        "mp3": "assets/audio/music/stones_of_the_cursed_gate.mp3",
+        "ogg": "assets/audio/music/stones_of_the_cursed_gate.ogg"
+      },
+      "bpm": 150,
+      "duration_seconds": 114.7,
+      "loop": true,
+      "gain": 0.66,
+      "fade_seconds": 0.75,
+      "assigned_areas": [
+        "approach (The Castle Approach in src/phobos.js)"
+      ],
+      "notes": "Heroic and ominous 150 BPM Castlevania-inspired symphonic gothic metal exploration theme for The Castle Approach, featuring soaring electric guitar lead melody, grand cathedral pipe organ, sweeping orchestral strings, crisp baroque harpsichord flourishes, rolling timpani, and driving rock drums."
+    },
+    {
+      "id": "hall",
+      "title": "Vesperwrithe Throne",
+      "files": {
+        "mp3": "assets/audio/music/vesperwrithe_throne.mp3",
+        "ogg": "assets/audio/music/vesperwrithe_throne.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 181.7,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "hall (The Grand Entrance)",
+        "Castle Velscour default (src/castle.js)"
+      ],
+      "notes": "Castlevania: Symphony of the Night-inspired neoclassical gothic metal exploration theme with baroque harpsichord, pipe organ, driving electric guitar lead, and strings."
+    },
+    {
+      "id": "library",
+      "title": "The Librarian's Lament",
+      "files": {
+        "mp3": "assets/audio/music/the_librarians_lament.mp3",
+        "ogg": "assets/audio/music/the_librarians_lament.ogg"
+      },
+      "bpm": 115,
+      "duration_seconds": 150.9,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "library (The Library in src/rooms.js)",
+        "stacks (The Long Library in src/castle.js)"
+      ],
+      "notes": "Refined 115 BPM baroque gothic chamber theme inspired by SotN's Wood Carving Partita, featuring crisp virtuosic harpsichord, expressive baroque violin & cello strings, and a warm walking pizzicato upright bass."
+    },
+    {
+      "id": "cloister",
+      "title": "Beneath the Weeping Statues",
+      "files": {
+        "mp3": "assets/audio/music/beneath_the_weeping_statues.mp3",
+        "ogg": "assets/audio/music/beneath_the_weeping_statues.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 129.6,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.85,
+      "assigned_areas": [
+        "cloister (Marble Cloister in src/castle.js)"
+      ],
+      "notes": "Graceful 120 BPM Castlevania-inspired baroque gothic rock exploration theme for Marble Cloister, featuring sparkling harpsichord and grand piano arpeggios, soaring melancholic violin and silver flute melody, nimble melodic bass, crisp upbeat rock drums, and tasteful melodic electric guitar leads."
+    },
+    {
+      "id": "chapel",
+      "title": "Beneath the Stained Glass",
+      "files": {
+        "mp3": "assets/audio/music/beneath_the_stained_glass.mp3",
+        "ogg": "assets/audio/music/beneath_the_stained_glass.ogg"
+      },
+      "bpm": 96,
+      "duration_seconds": 179.8,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.9,
+      "assigned_areas": [
+        "chapel (Royal Chapel in src/castle.js)"
+      ],
+      "notes": "Solemn 96 BPM cathedral gothic orchestral theme for the Royal Chapel, featuring resonant pipe organ, tolling cathedral bells, haunting choral pads, mournful cello and strings, and baroque harpsichord accents."
+    },
+    {
+      "id": "crypt",
+      "title": "Beneath the Stone Vaults",
+      "files": {
+        "mp3": "assets/audio/music/beneath_the_stone_vaults.mp3",
+        "ogg": "assets/audio/music/beneath_the_stone_vaults.ogg"
+      },
+      "bpm": 80,
+      "duration_seconds": 182.3,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.9,
+      "assigned_areas": [
+        "undercroft (The Undercroft in src/castle.js)"
+      ],
+      "notes": "Claustrophobic 80 BPM subterranean gothic dungeon theme with brooding low cellos, dissonant baroque harpsichord, echoing underground atmosphere, rattling bone-like percussion, and tense dark orchestral strings."
+    },
+    {
+      "id": "ossuary",
+      "title": "Beneath the Bone Arches",
+      "files": {
+        "mp3": "assets/audio/music/beneath_the_bone_arches.mp3",
+        "ogg": "assets/audio/music/beneath_the_bone_arches.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 180.0,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "ossuary (Ossuary Catacombs in src/castle.js)"
+      ],
+      "notes": "Driving 120 BPM Castlevania-inspired subterranean gothic rock and dark neoclassical metal exploration theme for Ossuary Catacombs, featuring haunting cathedral pipe organ lead melody, gritty chugging electric guitar riffs, rapid baroque harpsichord runs, pulsing bassline, eerie echoing strings, and urgent driving rock drums."
+    },
+    {
+      "id": "oubliette",
+      "title": "Beneath the Cathedral Floor",
+      "files": {
+        "mp3": "assets/audio/music/beneath_the_cathedral_floor.mp3",
+        "ogg": "assets/audio/music/beneath_the_cathedral_floor.ogg"
+      },
+      "bpm": 60,
+      "duration_seconds": 179.4,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 1.0,
+      "assigned_areas": [
+        "oubliette (The Oubliette in src/castle.js)"
+      ],
+      "notes": "Oppressive 60 BPM Castlevania-inspired dark gothic ambient and slow doom orchestral exploration theme for The Oubliette, featuring deep pipe organ bass drones, eerie bowed contrabass and dissonant weeping cello, clanking iron chains, echoing stone-pit percussion, sparse flickering celesta notes, and slow doom heartbeat drums."
+    },
+    {
+      "id": "lab",
+      "title": "The Alchemist's Glass Study",
+      "files": {
+        "mp3": "assets/audio/music/the_alchemists_glass_study.mp3",
+        "ogg": "assets/audio/music/the_alchemists_glass_study.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 177.4,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "lab (Alchemist's Laboratory in src/castle.js)"
+      ],
+      "notes": "Mysterious 120 BPM arcane gothic exploration theme with crystalline synthesizers, sparkling celesta and glass bells, quirky baroque harpsichord runs, and a hypnotic pulsing bassline."
+    },
+    {
+      "id": "mirrors",
+      "title": "Reflections in Cursed Silver",
+      "files": {
+        "mp3": "assets/audio/music/reflections_in_cursed_silver.mp3",
+        "ogg": "assets/audio/music/reflections_in_cursed_silver.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 181.0,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.85,
+      "assigned_areas": [
+        "mirrors (Gallery of Mirrors in src/castle.js)"
+      ],
+      "notes": "Hypnotic 120 BPM 3/4 Castlevania-inspired ghostly baroque waltz exploration theme for Gallery of Mirrors, featuring shimmering glass harmonica, delicate music-box celesta, mirrored harpsichord counterpoint, spectral grand piano, sweeping mournful strings, and echoing percussion."
+    },
+    {
+      "id": "wharf",
+      "title": "Beneath the Sunken Wharf",
+      "files": {
+        "mp3": "assets/audio/music/beneath_the_sunken_wharf.mp3",
+        "ogg": "assets/audio/music/beneath_the_sunken_wharf.ogg"
+      },
+      "bpm": 80,
+      "duration_seconds": 179.9,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.9,
+      "assigned_areas": [
+        "wharf (The Drowned Wharf in src/phobos.js)"
+      ],
+      "notes": "Melancholic 80 BPM subterranean water-cavern groove inspired by SotN's Crystal Teardrops, featuring shimmering electric piano and harp arpeggios, echoing melodic bassline, atmospheric reverb-drenched drums, and mournful strings and flute."
+    },
+    {
+      "id": "aqueduct",
+      "title": "Liturgy of the Flood",
+      "files": {
+        "mp3": "assets/audio/music/liturgy_of_the_flood.mp3",
+        "ogg": "assets/audio/music/liturgy_of_the_flood.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 178.4,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.85,
+      "assigned_areas": [
+        "aqueduct (Drowned Aqueduct in src/castle.js)"
+      ],
+      "notes": "Fluid 120 BPM Castlevania-inspired subterranean waterway gothic baroque fusion exploration theme for Drowned Aqueduct, featuring rippling cathedral harp and liquid vibraphone arpeggios, expressive fretless bassline, echoing silver flute and dark cello, crystalline harpsichord accents, and hypnotic reverb-drenched groove drums."
+    },
+    {
+      "id": "conservatory",
+      "title": "Lament of the Conservatory",
+      "files": {
+        "mp3": "assets/audio/music/lament_of_the_conservatory.mp3",
+        "ogg": "assets/audio/music/lament_of_the_conservatory.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 178.1,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "conservatory (Thorn Conservatory in src/castle.js)"
+      ],
+      "notes": "Lush 120 BPM 3/4 dark-baroque gothic garden exploration theme featuring dramatic Spanish classical guitar, soaring melancholic violin, crisp baroque harpsichord counter-lines, and a driving waltz-rock rhythm."
+    },
+    {
+      "id": "menagerie",
+      "title": "Gilded Claws",
+      "files": {
+        "mp3": "assets/audio/music/gilded_claws.mp3",
+        "ogg": "assets/audio/music/gilded_claws.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 174.9,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "menagerie (The Menagerie in src/castle.js)"
+      ],
+      "notes": "Feral and exotic 120 BPM Castlevania-inspired dark gothic rock and baroque exploration theme for The Menagerie, featuring primal driving tom-heavy tribal drums, wild minor-key solo violin, prowling syncopated bassline, snarling electric guitar riffs, sinister harpsichord accents, and ominous brass stabs."
+    },
+    {
+      "id": "foundry",
+      "title": "Beneath the Iron Arch",
+      "files": {
+        "mp3": "assets/audio/music/beneath_the_iron_arch.mp3",
+        "ogg": "assets/audio/music/beneath_the_iron_arch.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 179.4,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.7,
+      "assigned_areas": [
+        "foundry (The Foundry in src/castle.js)"
+      ],
+      "notes": "Heavy 120 BPM industrial gothic metal exploration theme featuring clanging iron anvil percussion, chugging distorted electric guitars, brassy cathedral pipe organ stabs, and a pounding dark driving bassline."
+    },
+    {
+      "id": "armoury",
+      "title": "Vigil of the Gilded Steel",
+      "files": {
+        "mp3": "assets/audio/music/vigil_of_the_gilded_steel.mp3",
+        "ogg": "assets/audio/music/vigil_of_the_gilded_steel.ogg"
+      },
+      "bpm": 150,
+      "duration_seconds": 127.9,
+      "loop": true,
+      "gain": 0.66,
+      "fade_seconds": 0.75,
+      "assigned_areas": [
+        "armoury (The Armoury in src/castle.js)"
+      ],
+      "notes": "Chivalric 150 BPM Castlevania-inspired gothic power metal and dark baroque exploration theme for The Armoury, featuring heroic dark French horns and brass fanfare, razor-sharp twin electric guitar harmonies, regal baroque harpsichord runs, galloping bassline, dramatic strings, and punchy driving rock drums."
+    },
+    {
+      "id": "clockwork",
+      "title": "The Iron Pendulum",
+      "files": {
+        "mp3": "assets/audio/music/the_iron_pendulum.mp3",
+        "ogg": "assets/audio/music/the_iron_pendulum.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 175.9,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 0.7,
+      "assigned_areas": [
+        "clock (Clockwork Tower in src/castle.js)"
+      ],
+      "notes": "Fast driving 120 BPM neoclassical gothic rock exploration theme featuring ticking clockwork gear percussion, fast driving neoclassical electric guitar leads, frantic baroque harpsichord runs, and dramatic dark orchestral strings."
+    },
+    {
+      "id": "ramparts",
+      "title": "Above the Storm-Lashed Stone",
+      "files": {
+        "mp3": "assets/audio/music/above_the_storm_lashed_stone.mp3",
+        "ogg": "assets/audio/music/above_the_storm_lashed_stone.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 179.5,
+      "loop": true,
+      "gain": 0.66,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "ramparts (Outer Ramparts in src/castle.js)"
+      ],
+      "notes": "Exhilarating 120 BPM windswept Castlevania-inspired symphonic gothic rock exploration theme for Outer Ramparts, featuring soaring melancholic electric guitar lead melody, sweeping dark orchestral strings, grand pipe organ swells, crisp baroque harpsichord flourishes, driving melodic bass, and energetic rock drums."
+    },
+    {
+      "id": "observatory",
+      "title": "Crown of Perpetual Winter",
+      "files": {
+        "mp3": "assets/audio/music/crown_of_perpetual_winter.mp3",
+        "ogg": "assets/audio/music/crown_of_perpetual_winter.ogg"
+      },
+      "bpm": 150,
+      "duration_seconds": 181.2,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "observatory (Frozen Observatory in src/castle.js)"
+      ],
+      "notes": "Climactic 150 BPM frozen-ascent symphonic gothic metal anthem featuring icy shimmering celesta, massive cathedral pipe organ, triumphant yet tragic sweeping orchestral strings, soaring melodic electric guitar leads, and driving epic drums."
+    },
+    {
+      "id": "keep",
+      "title": "Throne Room Threshold",
+      "files": {
+        "mp3": "assets/audio/music/throne_room_threshold.mp3",
+        "ogg": "assets/audio/music/throne_room_threshold.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 176.6,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "keep (The Castle Keep in src/castle.js)"
+      ],
+      "notes": "Soaring and noble 120 BPM Castlevania-inspired heroic neoclassical symphonic gothic rock theme for The Castle Keep, featuring triumphant cathedral pipe organ and baroque harpsichord, sweeping emotional orchestral strings, noble brass horns, soaring melodic electric guitar leads, driving bass, and heroic rock drums."
+    },
+    {
+      "id": "spire",
+      "title": "The Crimson Spire",
+      "files": {
+        "mp3": "assets/audio/music/the_crimson_spire.mp3",
+        "ogg": "assets/audio/music/the_crimson_spire.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 179.9,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.8,
+      "assigned_areas": [
+        "spire (The Throne Spire in src/castle.js)"
+      ],
+      "notes": "Awe-inspiring and foreboding 120 BPM Castlevania-inspired final-pinnacle gothic symphonic metal exploration theme for The Throne Spire, featuring massive tolling cathedral bells, thunderous pipe organ, haunting wordless gothic choir, sweeping tragic orchestral strings, rapid baroque harpsichord runs, searing neoclassical electric guitar melody, and driving dramatic rock drums."
+    },
+    {
+      "id": "miniboss",
+      "title": "Steel Behind the Altar",
+      "files": {
+        "mp3": "assets/audio/music/steel_behind_the_altar.mp3",
+        "ogg": "assets/audio/music/steel_behind_the_altar.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 121.4,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Mini-boss, locked-room ambush & elite guardian encounters (src/main.js)"
+      ],
+      "notes": "Urgent 120 BPM Castlevania-inspired gothic rock mini-boss and elite encounter theme featuring punchy driving electric guitar riffs, tense staccato baroque harpsichord, dramatic strings, and a pounding snare and bass groove."
+    },
+    {
+      "id": "boss",
+      "title": "Cathedral of Steel",
+      "files": {
+        "mp3": "assets/audio/music/cathedral_of_steel.mp3",
+        "ogg": "assets/audio/music/cathedral_of_steel.ogg"
+      },
+      "bpm": 150,
+      "duration_seconds": 178.9,
+      "loop": true,
+      "gain": 0.7,
+      "fade_seconds": 0.4,
+      "assigned_areas": [
+        "Heavy gothic boss encounters (e.g., Cloister, Chapel, Stacks, Lab)"
+      ],
+      "notes": "Heavy 150 BPM symphonic gothic metal boss theme with distorted guitar riffs, harpsichord arpeggios, double-kick drums, pipe organ, and urgent strings."
+    },
+    {
+      "id": "boss_mid",
+      "title": "Crowned in Iron",
+      "files": {
+        "mp3": "assets/audio/music/crowned_in_iron.mp3",
+        "ogg": "assets/audio/music/crowned_in_iron.ogg"
+      },
+      "bpm": 165,
+      "duration_seconds": 176.5,
+      "loop": true,
+      "gain": 0.7,
+      "fade_seconds": 0.4,
+      "assigned_areas": [
+        "Mid-to-late castle bosses & City State of Phobos district lords"
+      ],
+      "notes": "Driving 165 BPM neoclassical gothic rock/metal boss theme sitting between Cathedral of Steel and Requiem for the Stone King, with soaring melodic wailing guitars, sharp harpsichord runs, pipe organ, and sweeping strings."
+    },
+    {
+      "id": "boss_fast",
+      "title": "Requiem for the Stone King",
+      "files": {
+        "mp3": "assets/audio/music/requiem_for_the_stone_king.mp3",
+        "ogg": "assets/audio/music/requiem_for_the_stone_king.ogg"
+      },
+      "bpm": 180,
+      "duration_seconds": 121.0,
+      "loop": true,
+      "gain": 0.7,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "High-tempo duel / late-game bosses (e.g., Clockwork Tower, Observatory, Ramparts, Castle Keep)"
+      ],
+      "notes": "Blistering 180 BPM neoclassical speed metal boss theme featuring wailing twin-guitar leads dueling with rapid baroque harpsichord runs and pounding double-kick drums."
+    },
+    {
+      "id": "boss_deathcore",
+      "title": "Throne of the Cursed Spire",
+      "files": {
+        "mp3": "assets/audio/music/throne_of_the_cursed_spire.mp3",
+        "ogg": "assets/audio/music/throne_of_the_cursed_spire.ogg"
+      },
+      "bpm": 150,
+      "duration_seconds": 143.4,
+      "loop": true,
+      "gain": 0.7,
+      "fade_seconds": 0.25,
+      "assigned_areas": [
+        "Brutal / monstrous / abyssal bosses (e.g., Undercroft, Aqueduct, Ossuary, Foundry, Oubliette)"
+      ],
+      "notes": "Symphonic deathcore boss theme that opens immediately with a crushing discordant breakdown, low-tuned deathcore guitar chugs, blast beats, cathedral pipe organ, and dark baroque harpsichord accents."
+    },
+    {
+      "id": "boss_final",
+      "title": "Crown of Fallen Kings",
+      "files": {
+        "mp3": "assets/audio/music/crown_of_fallen_kings.mp3",
+        "ogg": "assets/audio/music/crown_of_fallen_kings.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 178.4,
+      "loop": true,
+      "gain": 0.72,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Throne Spire final boss / Phase 2 climax (spire in src/main.js)"
+      ],
+      "notes": "Apocalyptic 120 BPM symphonic gothic metal final boss climax theme featuring blistering neoclassical twin electric guitar leads, massive thunderous cathedral pipe organ, frantic baroque harpsichord duels, relentless double-kick drums, and sweeping tragic orchestral strings."
+    },
+    {
+      "id": "gameover",
+      "title": "Silence in the Nave",
+      "files": {
+        "mp3": "assets/audio/music/silence_in_the_nave.mp3",
+        "ogg": "assets/audio/music/silence_in_the_nave.ogg"
+      },
+      "bpm": 60,
+      "duration_seconds": 65.0,
+      "loop": false,
+      "gain": 0.65,
+      "fade_seconds": 0.3,
+      "assigned_areas": [
+        "Game Over / Fallen Hero death screen (src/main.js / src/ui.js)"
+      ],
+      "notes": "Solemn 60 BPM non-looping game over cue opening with a resonant cathedral bell, weeping solo cello and dark orchestral strings, descending baroque harpsichord notes, and a final dark pipe organ resolution."
+    },
+    {
+      "id": "victory",
+      "title": "Crown of Iron and Bone",
+      "files": {
+        "mp3": "assets/audio/music/crown_of_iron_and_bone.mp3",
+        "ogg": "assets/audio/music/crown_of_iron_and_bone.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 37.8,
+      "loop": false,
+      "gain": 0.7,
+      "fade_seconds": 0.25,
+      "assigned_areas": [
+        "Boss Defeated / Victory fanfare (src/main.js)"
+      ],
+      "notes": "Triumphant 120 BPM non-looping gothic orchestral boss victory fanfare featuring soaring brass horns, baroque harpsichord flourishes, resonant cathedral pipe organ, sweeping orchestral strings, and crisp timpani rolls resolving on a heroic chord."
+    },
+    {
+      "id": "credits",
+      "title": "The Weight of Gold and Bone",
+      "files": {
+        "mp3": "assets/audio/music/the_weight_of_gold_and_bone.mp3",
+        "ogg": "assets/audio/music/the_weight_of_gold_and_bone.ogg"
+      },
+      "bpm": 80,
+      "duration_seconds": 177.9,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 1.2,
+      "assigned_areas": [
+        "Ending / Epilogue & Credits roll (src/main.js / src/ui.js)"
+      ],
+      "notes": "Bittersweet 80 BPM sweeping gothic orchestral ending credits theme as dawn breaks after a long night, featuring tender grand piano, fingerpicked classical acoustic guitar, soaring emotional strings and solo violin, warm cathedral pipe organ swells, and a hopeful heroic resolution."
+    }
+  ],
+  "planned_slots": []
+}
