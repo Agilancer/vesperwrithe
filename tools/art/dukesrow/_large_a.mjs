@@ -1,22 +1,22 @@
 // DUKES' ROW, LARGE SHOWPIECES (9) and EXTRAS (23): roster. Sizes in px as baked (cropped); Straker is 64 tall, a tile 16, a doorway 72 x 42.
 // Large (scenery format, at floor; every mechanism works, gilt dull with one glint at most, every plant CLIPPED and in a plinth or a tub):
 //  _large_a lg_topiary_hound   ~56x90   a seated talbot hound clipped in yew (faceted shear planes, a crisp arris, cut stubs, one unclipped
-//                                       sprig of neglect) rising out of a honey-stone planting plinth: base, a die with a VERMICULATED panel,
+//                                       sprig of neglect; a long drop ear) on a honey-stone plinth: base, a die with a fielded panel and lichen,
 //                                       a cornice with a gilt fillet, moss in its joint
 //  _large_a lg_sedan_chair     ~126x64  the Duke's gilt sedan chair at rest: a livery-grey cabin on turned feet, gilt-framed panels, a glazed
 //                                       window with a plum velvet curtain, a bombe roof with a gilt crest, the near pole (120) carried in two
 //                                       iron staples bolted to the side, gilt ferrules; the Gilded Key painted on the door-side panel
-//  _large_a lg_garden_urn      ~50x76   a cast LEAD campana urn (gadrooned belly, egg rim, gilt ram-mask handles) on a honey pedestal with a
-//                                       vermiculated die; trailing periwinkle falls over the rim and down the cap
-//  _large_a lg_exedra_bench    ~170x70  a stone exedra seen square: a long seat (20) on scroll consoles, a back (44) framing a gilt wrought-iron
-//                                       panel of C-scrolls round a cartouche, end pedestals with dull gilt ball finials; moss, a worn arm
+//  _large_a lg_garden_urn      ~50x76   a cast LEAD campana urn (gadrooned belly, egg rim, gilt scroll handles) on a honey pedestal with a
+//                                       carved laurel festoon on its die; trailing periwinkle falls over the rim and down the cap
+//  _large_a lg_exedra_bench    ~170x66  a stone exedra seen square: a long seat (21) on scroll consoles, a back (47) framing a livery-grey
+//                                       panel with a gilt rinceau each way from a gilt medallion, bossage end pedestals with dull gilt balls
 //  _large_b lg_peacock_topiary ~60x108  a box peacock (body, curved neck, crest of three shoots, a long clipped train) on a clipped drum over a
 //                                       bare stem, in an oak-boarded Versailles caisse framed in iron with gilt acorn finials
 //  _large_b lg_sundial         ~44x68   a horizontal bronze dial on a turned honey baluster, two round steps; the gnomon's style rises to the
 //                                       north (left) so its sloped edge faces the moon (upper right); verdigris runs, lichen on the step
 //  _large_b lg_coach_lamps     ~52x100  a carriage-sweep lamp post: a honey stone pedestal, a cast-iron fluted standard with gilt collars, a
-//                                       scrolled cross-arm carrying a pair of coach lamps (one lit, flame at 86; one cold with a cracked pane)
-//  _large_b lg_bay_standard    ~40x84   a bay standard: a clipped glossy ball on a clean stem tied to a cane, in a livery-grey Versailles box
+//                                       scrolled cross-arm carrying a pair of coach lamps (one lit; one cold with a cracked pane), flame at 78
+//  _large_b lg_bay_standard    ~40x82   a bay standard: a clipped glossy ball on a clean stem tied to a cane, in a livery-grey Versailles box
 //                                       with fielded, gilt-beaded panels and dull gilt ball finials
 //  _large_c lg_gardener_barrow ~120x68  a gardener's barrow of yew clippings (oak tray, iron-tyred spoked wheel, legs, handles) with the Duke's
 //                                       great gilt topiary shears across the load, a stone garden roller in its iron yoke, a birch besom leant
