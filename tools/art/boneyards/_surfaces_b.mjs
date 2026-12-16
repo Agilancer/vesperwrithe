@@ -81,7 +81,7 @@ export const ITEMS = [
     return settle(im);
   } },
   // 9. memento mori frieze: the yards' coursed flint, crossed by one carved freestone band 26 px deep: a projecting cornice, an 18 px
-  // field with its emblems in relief (a winged hourglass, a spade crossed with a mattock, a bell, roses between), a bed mould; every
+  // field with its emblems in relief (a winged hourglass, a spade crossed with a mattock, a bell, bosses between), a bed mould; every
   // raised edge lit on top and east, undercut dark beneath and west, and the band throwing its shadow on the flint under it
   { k: 'by_memento_frieze', title: 'Memento mori frieze in relief across coursed flint', kind: 'wall', paint() {
     const S = 256, im = mkI(S, LM, 1);
@@ -95,7 +95,7 @@ export const ITEMS = [
     for (let x = 0; x < S; x++) {
       [3.2, 2.6, 2, 1.2].forEach((t, j) => P(im, x, fy + j, idx(LM, t)));
       P(im, x, fy + 4, idx(LM, 0.3));
-      for (let j = 5; j < 23; j++) P(im, x, fy + j, idx(LM, 1.6 + (Fs(x, j * 3) > 0.45 ? -0.4 : 0) - (j === 5 ? 0.6 : 0)));
+      for (let j = 5; j < 23; j++) P(im, x, fy + j, idx(LM, 1 + (Fs(x, j * 3) > 0.55 ? 0.4 : 0) - (j === 5 ? 0.6 : 0)));
       [2.4, 1.8, 1].forEach((t, j) => P(im, x, fy + 23 + j, idx(LM, t)));
       lift(im, x, fy + 26, -2); lift(im, x, fy + 27, -1); }
     // the joints of the frieze stones, between the emblems
@@ -104,8 +104,8 @@ export const ITEMS = [
     const hg = new Shape(32, 15);
     hg.rect(11, 0, 10, 2, 1); hg.rect(11, 13, 10, 2, 1); hg.poly([[12, 2], [20, 2], [16.6, 7.5], [15.4, 7.5]], 1); hg.poly([[15.4, 7], [16.6, 7], [20, 13], [12, 13]], 1);
     hg.poly([[13.5, 3], [18.5, 3], [16.4, 5.5], [15.6, 5.5]], 2);
-    hg.poly([[11, 5], [5, 2], [0, 3], [2, 6], [0, 8], [4, 10], [11, 9]], 1); hg.poly([[21, 5], [27, 2], [32, 3], [30, 6], [32, 8], [28, 10], [21, 9]], 1);
-    for (const [a, b, c, d] of [[3, 5, 10, 6], [3, 8, 10, 8], [29, 5, 22, 6], [29, 8, 22, 8]]) hg.line(a, b, c, d, 2, 1);
+    hg.poly([[11, 4], [8, 1], [2, 0], [0, 2], [4, 4], [0, 6], [5, 8], [2, 10], [7, 11], [11, 9]], 1); hg.poly([[21, 4], [24, 1], [30, 0], [32, 2], [28, 4], [32, 6], [27, 8], [30, 10], [25, 11], [21, 9]], 1);
+    for (const [a, b, c, d] of [[4, 4, 10, 5], [5, 7, 10, 7], [28, 4, 22, 5], [27, 7, 22, 7]]) hg.line(a, b, c, d, 2, 1);
     // 2. a spade crossed with a mattock, hafts 2 px
     const sp = new Shape(22, 15);
     sp.line(4, 13, 17, 1, 1, 2); sp.rect(15, 0, 5, 2, 1); sp.poly([[0, 11], [4, 8], [8, 12], [4, 15]], 1);
@@ -113,10 +113,10 @@ export const ITEMS = [
     // 3. a bell on its stock, the clapper showing under the lip
     const bl = new Shape(16, 15);
     bl.rect(3, 0, 10, 2, 1); bl.rect(7, 2, 2, 1, 1); bl.poly([[5, 3], [11, 3], [11.5, 8], [15, 11], [15, 12], [1, 12], [1, 11], [4.5, 8]], 1); bl.rect(1, 11, 14, 1, 2); bl.ell(8, 13.5, 1.6, 1.6, 1);
-    // 4. a rose: five lobes round a sunk eye
-    const ro = new Shape(9, 9); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566; ro.ell(4.5 + Math.cos(a) * 2.4, 4.5 + Math.sin(a) * 2.4, 2, 2, 1); } ro.ell(4.5, 4.5, 1.2, 1.2, 2);
-    for (const ox of [0, 128]) { relief(im, hg, ox + 3, fy + 7, LM, 2.4, { shadow: -2 }); relief(im, ro, ox + 43, fy + 10, LM, 2.4, { shadow: -2 }); relief(im, sp, ox + 54, fy + 7, LM, 2.4, { shadow: -2 });
-      relief(im, ro, ox + 82, fy + 10, LM, 2.4, { shadow: -2 }); relief(im, bl, ox + 94, fy + 7, LM, 2.4, { shadow: -2 }); relief(im, ro, ox + 117, fy + 10, LM, 2.4, { shadow: -2 }); }
+    // 4. a boss between the emblems, a sunk ring round its eye
+    const ro = new Shape(9, 9); ro.ell(4.5, 4.5, 4.5, 4.5, 1); ro.ring(4.5, 4.5, 1.4, 2.6, 2);
+    for (const ox of [0, 128]) { relief(im, hg, ox + 3, fy + 7, LM, 2.6, { shadow: -2 }); relief(im, ro, ox + 43, fy + 10, LM, 2.6, { shadow: -2 }); relief(im, sp, ox + 54, fy + 7, LM, 2.6, { shadow: -2 });
+      relief(im, ro, ox + 82, fy + 10, LM, 2.6, { shadow: -2 }); relief(im, bl, ox + 94, fy + 7, LM, 2.6, { shadow: -2 }); relief(im, ro, ox + 117, fy + 10, LM, 2.6, { shadow: -2 }); }
     return settle(shade(im, -1));
   } },
   // 10. the pyre-house wall: the yards' coursed flint, laced every 40 px or so with two courses of thin tile, the lacing breaking

@@ -15,6 +15,7 @@ export const OL = DP[0];
 // assembled ramps (every value a master-ramp colour)
 export const VB = [DP[0], HR[0], HR[1], HR[2], HS[2], HS[3]];                 // violet-black stone: the ablaq's dark course
 export const OC = [RB[0], AU[0], AU[1], RB[3], AU[2]];                         // the Duke's ochre: painted iron, dulled
+export const DOC = [RB[0], AU[0], RB[1], RB[2], RB[3]];                        // the same paint gone dull with dirt (ragB, gold 0)
 export const ROY = [DP[1], GL[0], GL[1], GL[2], GL[3], GL[4]];                 // royal blue cloth (top only on crests)
 export const CRV = [DP[1], GV[0], GV[1], GV[2], GV[3], GV[4], GV[5]];          // violet crystal
 export const CRB = [DP[1], IC[0], IC[1], IC[2], IC[3], IC[4], IC[5]];          // blue crystal
@@ -153,9 +154,9 @@ function linkAt(img, x, y, tx, ty, face, R, b, s = 7) { const nx = -ty, ny = tx;
 export function chain(img, pts, R = OC, b = 2, o = {}) { const sp = o.sp ?? 4.2, P = []; for (let i = 0; i + 1 < pts.length; i++) { const [a, c] = [pts[i], pts[i + 1]], n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) * 4); for (let s = 0; s < n; s++) { const t = s / n; P.push([lerp(a[0], c[0], t), lerp(a[1], c[1], t) + (o.sag ? Math.sin(((i + t) / (pts.length - 1)) * Math.PI) * o.sag : 0)]); } } P.push([pts[pts.length - 1][0], pts[pts.length - 1][1]]);
   let acc = 0, k = o.phase ?? 0; for (let i = 1; i < P.length; i++) { acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (acc < sp) continue; acc = 0; const j = Math.min(P.length - 1, i + 2), q = Math.max(0, i - 2); let tx = P[j][0] - P[q][0], ty = P[j][1] - P[q][1]; const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L; linkAt(img, P[i][0], P[i][1], tx, ty, k % 2 === 0, R, b); k++; } }
 // the Duke's padlock: a heavy case lock (w x h body), its shackle over the top, a keyhole and the two rivets; ochre-painted iron
-export function padlock(img, x, y, w = 7, h = 7) { const s = Math.max(2, (w >> 1) - 1);
+export function padlock(img, x, y, w = 7, h = 7, R = OC) { const s = Math.max(2, (w >> 1) - 1);
   for (let j = 0; j < s + 1; j++) for (let i = 0; i <= w - 3; i++) { const on = j === 0 ? i > 0 && i < w - 3 : (i === 0 || i === w - 3); if (on) img.px(x + 1 + i, y + j, IR[i === 0 ? 2 : j === 0 ? 4 : 3]); }
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 2; if (j === 0) t += 2; else if (i === w - 1) t += 1; else if (i === 0) t -= 1; if (j === h - 1) t -= 1; img.px(x + i, y + s + 1 + j, idx(OC, t)); }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 2; if (j === 0) t += 2; else if (i === w - 1) t += 1; else if (i === 0) t -= 1; if (j === h - 1) t -= 1; img.px(x + i, y + s + 1 + j, idx(R, t)); }
   const kx = x + (w >> 1), ky = y + s + 2 + (h >> 2); img.px(kx, ky, DP[0]); img.px(kx, ky + 1, DP[0]); img.px(kx, ky + 2, DP[1]); }
 // ---------------------------------------------------------------- cloth
 // royal-blue cloth hanging from a rod at y0 between x0 and x1, falling `len`: vertical folds in three hard tones, lit on the east of each

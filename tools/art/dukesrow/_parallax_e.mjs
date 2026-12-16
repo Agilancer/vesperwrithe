@@ -37,8 +37,8 @@ const dovecote = silTx(256, (S, T, H) => { const wt = H - 60;
 // 21 (silhouette): THE FOUNTAIN JETS of the long canal: jets on 64, tall and short in turn, each a column of water that opens at its top into a crown falling
 // back both ways in threads that break into drops; the canal's balustrade (dies 64, urns 128) at the foot; a far hedge with cones
 const jets = silTx(224, (S, T, H) => { const cb = H - 40;
-  S.rect(0, cb - 30, W, cb, 4); for (let i = 0; i < 8; i++) K.shapes.cone(S, 32 + i * 64, cb - 29, 22, 60 + (i % 3) * 12, 4);
-  for (let i = 0; i < 8; i++) { const cx = i * 64, hgt = i & 1 ? 84 : 128, top = cb - hgt; for (let y = top; y < cb; y++) { const w = y < top + 10 ? 1 : y < cb - 30 ? 2 : 3; S.rect(cx - Math.floor(w / 2), y, cx + Math.ceil(w / 2), y + 1, 8); }
+  S.rect(0, cb - 30, W, cb, 4); for (let i = 0; i < 8; i++) K.shapes.cone(S, i * 64, cb - 29, 22, 60 + (i % 3) * 12, 4);
+  for (let i = 0; i < 8; i++) { const cx = 32 + i * 64, hgt = i & 1 ? 84 : 128, top = cb - hgt; for (let y = top; y < cb; y++) { const w = y < top + 10 ? 1 : y < cb - 30 ? 2 : 3; S.rect(cx - Math.floor(w / 2), y, cx + Math.ceil(w / 2), y + 1, 8); }
     for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { const span = (i & 1 ? 14 : 22) + k * 8; for (let t = 0; t <= 1; t += 0.01) { const x = cx + s * span * t, y = top + 2 - Math.sin(t * Math.PI * 0.5) * (6 - k * 2) + t * t * (cb - top - 6); if (t > 0.55 && Math.floor(t * 60) % 3 === 0) continue; S.set(Math.round(x), Math.round(y), 8); } } }
   S.rect(0, cb, W, H, 2); S.rect(0, cb - 4, W, cb, 2); for (let x = 0; x < W; x += 8) { if (x % 64 === 0) { S.rect(x - 6, cb - 28, x + 7, cb, 2); continue; } S.rect(x - 1, cb - 22, x + 2, cb - 4, 2); S.ell(x + 0.5, cb - 13, 2.4, 4, 2); } S.rect(0, cb - 28, W, cb - 23, 2);
   for (let x = 64; x < W + 64; x += 128) { S.ell(x, cb - 38, 6, 8, 2); S.rect(x - 3, cb - 31, x + 3, cb - 28, 2); S.rect(x - 1, cb - 48, x + 2, cb - 45, 2); } });

@@ -44,7 +44,7 @@ ITEMS.push(mk('drp_chain_light_gantry', 'Iron lattice gantry with lampion cups',
     if (!legRole(role)) return;
     // a lampion cup: a bronze-gilt cup on the face, the round glass in it unlit and dim
     gl(img, x0 + 9, 7, '.ab.|abbc|abbc|.ab.', { a: idx(GG, 1), b: idx(GG, 0.6), c: idx(GG, 0.2) });
-    gl(img, x0 + 8, 11, 'abbbbc|.abbc.', { a: idx(AU, 1), b: idx(AU, 1.6), c: idx(AU, 2.2) });
+    gl(img, x0 + 8, 10, 'abbbbc|abbbbc|aaaaac', { a: idx(AU, 1), b: idx(AU, 1.6), c: idx(AU, 2.2) });
   });
   eyes(img, W, 3);
 }));

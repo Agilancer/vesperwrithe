@@ -5,7 +5,7 @@ import { mk, rc, gl, idx, P, h3, legRole, edge, band, corbel, console_, ironBrac
 
 export const ITEMS = [];
 function supports(img, x0, role, y0, h, R, b, o = {}) {
-  if (role === 's') { corbel(img, x0 + 8, y0, 14, Math.max(2, Math.floor(h / 4)), 4, 1, R, b); return; }
+  if (role === 's') { const k = Math.min(3, Math.max(2, Math.floor(h / 4))); corbel(img, x0 + 8, y0, 14, k, Math.floor(h / k), 1, R, b); return; }
   if (role === 'w') console_(img, x0 + 2, y0, h, 1, R, b, o); else if (role === 'e') console_(img, x0 + 13, y0, h, -1, R, b, o);
   else { const oc = { ...o, wt: Math.min(o.wt ?? 9, 7), wb: Math.min(o.wb ?? 4, 4) }; console_(img, x0 + 8, y0, h, 1, R, b, oc); console_(img, x0 + 7, y0, h, -1, R, b, oc); }
 }

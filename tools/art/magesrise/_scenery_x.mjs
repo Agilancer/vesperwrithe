@@ -15,8 +15,9 @@ const sigilShield = () => mk(28, 38, (img) => {
   for (let x = Math.round(cx - 11) + 1; x < Math.round(cx + 11) - 1; x++) img.px(x, top + 1, GL[2]);
   // the sigil: the Rise's arms, a pale ring and a capped tower within it, painted (it takes the shield's curve)
   const dc = (x, y, b) => { const u = (x + 0.5 - (cx - 11)) / 22; img.px(x, y, ST[cl(b + (u > 0.62 ? 1 : 0) - (u < 0.16 ? 1 : 0), 2, 6)]); };
-  const sy = top + 11; for (let y = sy - 8; y <= sy + 8; y++) for (let x = Math.round(cx - 8); x <= Math.round(cx + 8); x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - sy); if (d >= 5.6 && d <= 7.2) dc(x, y, 4); }
-  ['.4.5.', '34455', '.4.4.', '.444.', '.424.', '.424.', '34445'].forEach((r, j) => { for (let i = 0; i < 5; i++) { if (r[i] === '.') continue; dc(Math.round(cx) - 2 + i, sy - 3 + j, +r[i]); } });
+  const sy = top + 12; for (let y = sy - 9; y <= sy + 9; y++) for (let x = Math.round(cx - 9); x <= Math.round(cx + 9); x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - sy); if (d >= 7 && d <= 8.5) dc(x, y, 4); }
+  // the tower: a cone cap over a jutting eave, a slit window, the door dark at its foot
+  ['...45...', '..3455..', '.334556.', '33444556', '.344455.', '.34..55.', '.344455.', '.34..55.', '.34..55.', '.344455.'].forEach((r, j) => { for (let i = 0; i < 8; i++) { if (r[i] === '.') continue; dc(Math.round(cx) - 4 + i, sy - 5 + j, +r[i]); } });
   // the rivets of the rim; the sword-cut to the wood; the paint rubbed off along the foot
   for (const [x, y] of [[4, 12], [12, 11], [21, 12], [4, 21], [22, 21], [8, 30], [18, 30]]) { img.px(x, y, I[4]); }
   for (const [x, y, c] of [[5, 11, WD[4]], [6, 12, WD[3]], [6, 13, WD[4]], [7, 14, WD[3]], [7, 15, WD[2]], [5, 12, OL], [6, 11, WD[3]]]) img.px(x, y, c);
@@ -91,9 +92,9 @@ const mantlePeg = () => mk(30, 64, (img) => {
       const lining = y > yc + 5 && x >= x1 - (v > 0.5 ? 2 : 1), t = fanTone(u, v, 3, 0.35);
       let c = lining ? GL[cl(1 + (x === x1 ? 1 : 0) + Math.max(0, t), 0, 3)] : DP[cl(3 + t + (x === x0 ? -1 : 0) + (y >= hemY - 1 ? -1 : 0), 1, 5)];
       img.px(x, y, c); } }
-  // the embroidered band above the hem: a running ward-knot (a pale zigzag with a stitch in each bay), and a place rubbed thin on a crest
-  { const y0 = yb - 7, w0 = hw(yb - 6), xa = Math.round(cx - w0) + 2, xb = Math.round(cx + w0) - 4; for (let x = xa; x <= xb; x++) { const k = ((x - xa) % 4 + 4) % 4, dy = [0, 1, 2, 1][k], on = (X, Y) => img.a(X, Y) && img.get(X, Y) !== GL[1] && img.get(X, Y) !== GL[2] && img.get(X, Y) !== GL[3];
-    if (on(x, y0 + dy)) img.px(x, y0 + dy, ST[img.get(x, y0 + dy) === DP[4] || img.get(x, y0 + dy) === DP[5] ? 5 : 4]); if (k === 0 && on(x, y0 + 2)) img.px(x, y0 + 2, ST[3]); if (k === 2 && on(x, y0)) img.px(x, y0, ST[3]); } }
+  // the embroidered band above the hem: a row of pale ward-knots, each a 2 px cluster lit on its upper east, three apart
+  { const y0 = yb - 6, w0 = hw(yb - 6), xa = Math.round(cx - w0) + 2, xb = Math.round(cx + w0) - 5, on = (X, Y) => img.a(X, Y) && !GL.includes(img.get(X, Y));
+    for (let x = xa; x + 1 <= xb; x += 5) { if (![[0, 0], [1, 0], [0, 1], [1, 1]].every(([i, j]) => on(x + i, y0 + j))) continue; img.px(x, y0, ST[4]); img.px(x + 1, y0, ST[5]); img.px(x, y0 + 1, ST[2]); img.px(x + 1, y0 + 1, ST[3]); } }
   for (const [x, y] of [[9, 34], [9, 35], [9, 36], [10, 37]]) if (img.get(x, y) === DP[4]) img.px(x, y, DP[5]);
   // the clasp: two brass bosses and the bar between, at the gathered neck
   wardNail(img, 12, 10); wardNail(img, 16, 10); img.px(14, 11, BR[4]); img.px(15, 11, BR[2]);
@@ -124,12 +125,12 @@ const crystalBreach = () => mk(46, 42, (img) => {
 // ribbon through a slit at the foot; rust run from the nails
 const dukesWrit = () => mk(28, 44, (img) => {
   const x0 = 2, y0 = 2, w = 23, h = 30;
-  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { if (x > x0 + w - 6 + (y - (y0 + h - 6)) && y > y0 + h - 6) continue; let t = 2; if (y === y0 || x === x0 + w - 1) t = 3; if (x === x0 || y === y0 + h - 1) t = 1; if (H(x >> 2, y >> 2, 8) > 0.78) t = Math.min(t, 1); img.px(x, y, GB[t]); }
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { if (x > x0 + w - 6 + (y - (y0 + h - 6)) && y > y0 + h - 6) continue; let t = 1; if (y === y0 || x === x0 + w - 1) t = 2; if (x === x0 || y === y0 + h - 1) t = 0; if (H(x >> 2, y >> 2, 8) > 0.8 && t === 1 && (x + y) % 5 < 3) t = 1; img.px(x, y, GB[t]); }
   // the curl of the torn corner, its back a step darker
-  for (const [x, y, c] of [[x0 + w - 5, y0 + h - 2, GB[1]], [x0 + w - 4, y0 + h - 3, GB[1]], [x0 + w - 3, y0 + h - 4, GB[0]], [x0 + w - 4, y0 + h - 4, GB[2]], [x0 + w - 5, y0 + h - 3, GB[2]], [x0 + w - 5, y0 + h - 4, GB[1]], [x0 + w - 2, y0 + h - 5, GB[1]]]) img.px(x, y, c);
+  for (const [x, y, c] of [[x0 + w - 5, y0 + h - 2, GB[0]], [x0 + w - 4, y0 + h - 3, GB[0]], [x0 + w - 3, y0 + h - 4, GB[0]], [x0 + w - 4, y0 + h - 4, GB[1]], [x0 + w - 5, y0 + h - 3, GB[1]], [x0 + w - 5, y0 + h - 4, GB[0]], [x0 + w - 2, y0 + h - 5, GB[0]]]) img.px(x, y, c);
   // the chain-mark at the head: two linked rings in ochre; the great initial
   for (const [cx, cy] of [[11.5, 6.5], [15.5, 6.5]]) for (let y = 3; y < 11; y++) for (let x = 8; x < 20; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > 1.4 && d < 2.9) img.px(x, y, OC[d < 2.1 ? 3 : 2]); }
-  for (let y = 12; y < 17; y++) for (let x = 4; x < 8; x++) img.px(x, y, OC[(x + y) % 3 === 0 ? 2 : 3]); img.px(5, 13, GB[2]); img.px(6, 15, GB[2]);
+  for (let y = 12; y < 17; y++) for (let x = 4; x < 8; x++) img.px(x, y, OC[(x + y) % 3 === 0 ? 2 : 3]); img.px(5, 13, GB[1]); img.px(6, 15, GB[1]);
   // lines of black-letter: words of 2..5 strokes, ascenders here and there, ragged ends
   for (let r = 0; r < 6; r++) { const y = 13 + r * 3; let x = r < 2 ? 9 : 4; const end = x0 + w - 2 - (r === 5 ? 9 : H(r, 2, 3) * 3);
     while (x < end) { const wl = 2 + Math.floor(H(x, r, 5) * 4); for (let i = 0; i < wl && x + i < end; i++) { img.px(x + i, y, GB[0]); if (H(x + i, r, 9) > 0.78) img.px(x + i, y - 1, GB[0]); } x += wl + 1; } }

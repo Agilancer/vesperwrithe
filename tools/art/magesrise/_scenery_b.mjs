@@ -1,7 +1,7 @@
 // Mages' Rise floor scenery B: crystal of the Rise, and what the Chain Duke has sealed (roster in _scenery_a.mjs).
 //  sf_crystal_outcrop sf_crystal_sledge sf_geode_half sf_ward_cage sf_chained_coffer sf_orb_stand sf_lamp_pillar sf_cracked_bell
 import { mk, item, shifted, Shape, render, box, cyl, flat, block, stoneSh, streaks, footGrime, glyph, etch, nail, prism, rock, limb, strap, post, timber, turned,
-  chain, padlock, idx, cylTone, up, dn, H, cl, lerp, PL, ST, DP, IR, BZ, GV, GL, IC, WD, BK, EA, GR, LF, MS, VB, OC, ROY, CRV, CRB, OAK, SLT, RB, RG, RK, VG } from './_scenery_kit.mjs';
+  chain, padlock, DOC, idx, cylTone, up, dn, H, cl, lerp, PL, ST, DP, IR, BZ, GV, GL, IC, WD, BK, EA, GR, LF, MS, VB, OC, ROY, CRV, CRB, OAK, SLT, RB, RG, RK, VG } from './_scenery_kit.mjs';
 
 // ---------------------------------------------------------------- 9 crystal breaking out of rock
 const crystalOutcrop = () => mk(52, 42, (img) => {
@@ -90,25 +90,28 @@ const wardCage = () => mk(32, 46, (img) => {
 });
 
 // ---------------------------------------------------------------- 13 sealed ward-coffer
-const chainedCoffer = () => mk(38, 36, (img) => {
+const chainedCoffer = () => mk(38, 45, (img) => {
   const x0 = 4, w = 30, yb = 31, yt = 15;
-  // iron feet, a ward-stone footing rail, the slate-dark body seen end-on under a low slate gable: iron-bound, not a gilt box
-  for (const x of [x0 + 1, x0 + w - 4]) block(img, x, 33, 3, 3, IR, 2, { hi: 1, bevel: false });
-  block(img, x0 - 1, yb, w + 2, 2, PL, 3, { hi: 1, bevel: false });
+  // a stepped ward-stone plinth: the coffer is a reliquary set up on its stone, not a chest on the floor
+  stoneSh(img, new Shape(38, 45).rect(1, 40, 36, 5, 1), 1, PL, 2, { seed: 3 });
+  stoneSh(img, new Shape(38, 45).rect(3, 35, 32, 5, 1), 1, PL, 3, { seed: 4 });
+  for (let x = 4; x < 34; x++) img.px(x, 37, x % 8 === 3 ? PL[2] : PL[1]);                            // a cut fillet round the upper step
+  // iron feet, the slate-dark body seen end-on under a low slate gable: iron-bound
+  for (const x of [x0 + 1, x0 + w - 4]) block(img, x, 33, 3, 2, IR, 2, { hi: 1, bevel: false });
+  block(img, x0 - 1, yb, w + 2, 2, IR, 2, { hi: 1, bevel: false });
   timber(img, x0, yt, w, yb - yt, SLT, 2, { vert: true, seed: 5, run: 4 });
-  const gab = new Shape(38, 36); gab.poly([[x0 - 1.5, yt + 0.5], [x0 + w / 2, 5.5], [x0 + w + 1.5, yt + 0.5]], 1); gab.poly([[x0, yt], [x0 + w / 2, 7], [x0 + w, yt]], 2);
+  const gab = new Shape(38, 45); gab.poly([[x0 - 1.5, yt + 0.5], [x0 + w / 2, 5.5], [x0 + w + 1.5, yt + 0.5]], 1); gab.poly([[x0, yt], [x0 + w / 2, 7], [x0 + w, yt]], 2);
   render(img, gab, { 1: { R: IR, b: 3, mode: 'flat', tone: (x, y) => (x > x0 + w / 2 ? 1 : -1) }, 2: { R: SLT, b: 2, mode: 'flat', tone: (x, y) => (y === yt - 1 ? -1 : 0) } });
-  for (let k = 0; k < 7; k++) img.px(x0 + w / 2 + k * 2 + 1, 6 + k, IR[5]);
+  for (let k = 0; k < 7; k++) img.px(x0 + w / 2 + k * 2 + 1, 6 + k, IR[4]);
   block(img, x0 - 1, yt, w + 2, 2, IR, 3, { hi: 1, bevel: false });                                  // the lid's iron lip
-  // iron corner straps riveted, four small brass ward-nails, a ward-stone roundel in the gable with its glyph faintly lit
+  // iron corner straps riveted; a plain stone roundel in the gable with a rune cut in it, dead (the wards in it were sold)
   for (const x of [x0, x0 + w - 2]) for (let y = yt + 2; y < yb; y++) { img.px(x, y, IR[x === x0 ? 1 : 3]); img.px(x + 1, y, IR[x === x0 ? 2 : 4]); if ((y - yt) % 5 === 3) img.px(x + 1, y, IR[5]); }
-  for (const y of [yt + 3, yt + 13]) for (const x of [x0 + 4, x0 + w - 6]) nail(img, x, y, 2);
-  for (let y = 8; y < 15; y++) for (let x = x0 + 11; x < x0 + 19; x++) { const d = Math.hypot(x + 0.5 - (x0 + 15), y + 0.5 - 11.5); if (d < 3.4) img.px(x, y, d > 2.4 ? PL[(x >= x0 + 15) ? 4 : 2] : PL[3]); }
-  for (const [x, y] of [[14, 10], [16, 10], [15, 12], [15, 13]]) img.px(x0 + x, y, GV[2]); img.px(x0 + 15, 11, GV[3]);   // a forked rune cut in it, not a stone set in it
-  // the Duke's chain: twice round the body, padlocked where the turns meet on the east
-  chain(img, [[x0 - 1, yt + 5], [x0 + w + 1, yt + 5]], OC, 2);
-  chain(img, [[x0 - 1, yt + 11], [x0 + w + 1, yt + 11]], OC, 2, { phase: 1 });
-  padlock(img, x0 + w - 4, yt + 6, 6, 6);
+  for (let y = 8; y < 15; y++) for (let x = x0 + 11; x < x0 + 19; x++) { const d = Math.hypot(x + 0.5 - (x0 + 15), y + 0.5 - 11.5); if (d < 3.4) img.px(x, y, d > 2.4 ? PL[(x >= x0 + 15) ? 3 : 1] : PL[2]); }
+  for (const [x, y] of [[14, 9], [14, 10], [14, 11], [14, 12], [14, 13], [15, 10], [16, 9], [15, 12], [16, 11]]) img.px(x0 + x, y, DP[1]);
+  // the Duke's chain, its paint gone dull: twice round the body, padlocked where the turns meet on the east
+  chain(img, [[x0 - 1, yt + 5], [x0 + w + 1, yt + 5]], DOC, 3);
+  chain(img, [[x0 - 1, yt + 11], [x0 + w + 1, yt + 11]], DOC, 3, { phase: 1 });
+  padlock(img, x0 + w - 4, yt + 6, 6, 6, DOC);
 });
 
 // ---------------------------------------------------------------- 14 ward-orb on a stand
