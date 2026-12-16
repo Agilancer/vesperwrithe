@@ -15,6 +15,8 @@ import { kind as ironsword } from './_ironsword.mjs';
 import { kind as redspear } from './_redspear.mjs';
 import { kind as wallarcher } from './_wallarcher.mjs';
 import { redshield } from './_redshield.mjs';
+import { kind as redsword } from './_redsword.mjs';
+import { kind as redbow } from './_redbow.mjs';
 
 const GOLD = ENV.gold;
 // the five liveries: tabard ramp, trim pair, the device and its colours
@@ -130,6 +132,8 @@ PLATE.ironsword = ironsword();
 PLATE.redspear = redspear();
 PLATE.wallarcher = wallarcher();
 PLATE.redshield = redshield();
+PLATE.redsword = redsword();
+PLATE.redbow = redbow();
 
 export function bake() {
   return bakeFamily('so', unplated(DEFS, PLATE), (atlas, meta) => { bakePlated('so', PLATE, atlas, meta); meta.shots = missiles(atlas); }, 1536);
