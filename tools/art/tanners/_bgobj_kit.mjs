@@ -70,11 +70,10 @@ export function coping(T, x0, x1, y, h = 5, o = {}) { const R = o.R ?? Ls, b = o
   for (let x = x0 - 2; x < x1 + 2; x++) { const s = wrapS(T, x), j = (s + Math.floor(H0(Math.floor(s / 23), 0, sd) * 7)) % 23 === 0; for (let yy = y; yy < y + h; yy++) T.px(x, yy, j ? Ls[1] : yy === y ? at(R, b + 1.6) : yy === y + h - 1 ? at(R, b - 1.2) : at(R, b + (yy === y + 1 ? 0.6 : 0) + (H0(Math.floor(s / 23), yy, sd) > 0.85 ? -0.6 : 0))); T.px(x, y + h, Dp[0]); } }
 // weep-holes along a row with the dye run bleeding from each: dark 4 x 3 hole, a lit lip under it, a run 2..3 wide wandering down `len` (dull dye, wet stone beside)
 export function weep(T, x, y, len, dye = DYE.madder, o = {}) { const sd = o.seed ?? x; T.rect(x - 1, y, 6, 3, Dp[0]); T.hline(x - 1, x + 4, y - 1, Ls[1]); T.hline(x - 1, x + 4, y + 3, Ls[3]);
-  // the wash out of the slot: a band about as wide as the slot, widening a little as it falls, striated column by column (each stops at its own length),
-  // dye strong near the slot and thinning to wet-darkened stone; no separate threads, no fan under a "head"
-  for (let i = -1; i < 7; i++) { const cl = Math.round(len * (0.45 + 0.55 * H0(i + 9, 1, sd))) - (i < 0 || i > 5 ? Math.round(len * 0.35) : 0);
-    for (let j = 4; j < cl; j++) { const xx = x + i - (j > len * 0.5 && i < 2 ? 1 : 0), yy = y + j; if (!T.a(xx, yy)) continue; const q = j / Math.max(1, cl), n = H0(Math.floor((xx + sd) / 2), Math.floor(yy / 3), sd + 4);
-      T.px(xx, yy, q < 0.45 && n > 0.3 ? dye[q < 0.2 ? 1 : 0] : n > 0.62 && q < 0.8 ? dye[0] : lit(T.get(xx, yy), -1)); } } }
+  // the run out of the slot: a thin core (2 px, then 1) of dye wandering a little as it falls, wet-darkened stone a px either side, thinning out; long and
+  // narrow so it reads as a stain, never as a little figure under a head
+  let cx = x + 1; for (let j = 4; j < len; j++) { const yy = y + j, q = j / len; if (j % 7 === 6) cx += H0(j, 1, sd) > 0.6 ? 1 : H0(j, 1, sd) < 0.25 ? -1 : 0; const cw = q < 0.65 ? 2 : 1;
+    for (let i = -1; i <= cw; i++) { const xx = cx + i; if (!T.a(xx, yy)) continue; if (i >= 0 && i < cw) { if (H0(j >> 1, i, sd + 2) > 0.12 || q < 0.3) T.px(xx, yy, dye[q < 0.4 ? 1 : 0]); } else if (q < 0.8) T.px(xx, yy, lit(T.get(xx, yy), -1)); } } }
 // ---- BRICK (dye works and boiler settings): Flemish bond, courses 5 (4 brick + 1 joint), a stretcher 11 and a burnt header 5 a period of 16, headers centred over stretchers
 export function brick(T, x0, y0, x1, y1, o = {}) { const ref = o.ref ?? y1, sd = o.seed ?? 1, R = o.R ?? Fs, b = o.base ?? 2.2, mort = o.mort ?? Ls[2];
   for (let y = y0; y < y1; y++) { const d = ref - 1 - y, row = Math.floor(d / 5), ry = d - row * 5;

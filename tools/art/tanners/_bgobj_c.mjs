@@ -25,8 +25,10 @@ const cisternTower = () => mk(320, 350, (T, W, H) => { const yb = H - 1, t0 = 34
   // the lead pipe to the launder head; the launder sloping down on its trestles; the spout pouring into the vat
   const ly0 = cb - 20, lx0 = c1 + 4, lx1 = 272, ly1 = yb - 120; T.rect(c1, ly0 - 2, 8, 5, (x, y) => at(St, y === ly0 - 2 ? 4.6 : 3)); T.rect(lx0, ly0 - 8, 10, 14, (x, y) => at(Wd, y === ly0 - 8 ? 3 : x > lx0 + 7 ? 2.4 : 1.6));
   const ly = (x) => ly0 + (ly1 - ly0) * (x - lx0) / (lx1 - lx0);
-  for (let x = lx0 + 10; x <= lx1; x++) { const y = Math.round(ly(x)); for (let j = -6; j <= 0; j++) T.px(x, y + j, j === -6 ? Wd[3] : j === -5 ? Wt[2] : j === 0 ? Wd[0] : (x - lx0) % 26 < 2 ? Ir[2] : at(Wd, 1.4 + (j === -4 ? 0.5 : 0))); }
-  for (const tx of [176, 236]) { const y = Math.round(ly(tx)) + 1; T.seg(tx - 2, y, tx - 18, yb, (j) => at(Wd, j ? 1.4 : 2.2), 4); T.seg(tx + 2, y, tx + 16, yb, (j) => at(Wd, j ? 1.7 : 2.6), 4); beam(T, tx - 14, y + Math.round((yb - y) * 0.6), tx + 14, y + Math.round((yb - y) * 0.6) + 3, { b: 1.6 }); T.rect(tx - 4, y - 1, 9, 3, at(Wd, 2)); }
+  for (let x = lx0 + 10; x <= lx1; x++) { const y = Math.round(ly(x)); for (let j = -9; j <= 0; j++) T.px(x, y + j, j === -9 ? Wd[3] : j === -8 ? Wt[2] : j === 0 ? Wd[0] : (x - lx0) % 26 < 2 ? Ir[j === -7 ? 4 : 2] : at(Wd, 1.4 + (j === -7 ? 0.6 : 0) + (j === -3 ? -0.4 : 0))); }
+  for (const tx of [176, 236]) { const y = Math.round(ly(tx)) + 1, ty = y + Math.round((yb - y) * 0.55);
+    for (const [sg, b] of [[-1, 1.5], [1, 1.9]]) for (let yy = y; yy <= yb; yy++) { const xx = Math.round(tx + sg * (2 + 10 * (yy - y) / (yb - y))); for (let k = 0; k < 4; k++) T.px(sg < 0 ? xx - k : xx + k, yy, at(Wd, b + (k === (sg < 0 ? 0 : 3) ? 0.7 : k === (sg < 0 ? 3 : 0) ? -0.6 : 0))); }
+    beam(T, tx - 14, ty, tx + 14, ty + 4, { b: 1.7 }); T.seg(tx - 9, ty + 4, tx + 10, yb - 4, (j) => at(Wd, j ? 1.3 : 2), 2); T.seg(tx + 9, ty + 4, tx - 10, yb - 4, (j) => at(Wd, j ? 1.3 : 2), 2); T.rect(tx - 6, y - 1, 13, 3, at(Wd, 2)); }
   vat(T, 248, 314, yb, 40, DYE.woad, 7); vat(T, 184, 232, yb, 30, DYE.madder, 9);
   fall(T, lx1 - 2, lx1 + 3, Math.round(ly(lx1)) - 3, yb - 42, [Wt[1], Wt[2], Wt[3]], { seed: 3 }); for (let k = 0; k < 4; k++) T.rect(lx1 - 6 + k * 3, yb - 44 - (k & 1), 3, 2, at(Wt, 3));
   rim(T, 0, 0, W, H); });
@@ -59,19 +61,18 @@ const stepsGate = () => mk(390, 320, (T, W, H) => { const yb = H - 1, xa = 12, x
   rim(T, 0, 0, W, H);
   for (let x = pL1; x < pR0; x++) if (tread(x) - intra(x) < 86) throw new Error(`steps gate: only ${(tread(x) - intra(x)).toFixed(0)} clear at ${x}`); });
 
-// the culvert outfall: the terrace wall (weeping, a wet tide under the mouth) with the arched mouth at its foot pouring murrey liquor in strands onto the apron
+// the culvert outfall: the terrace wall (weeping, a wet tide under the mouth) with the arched mouth at its foot pouring madder liquor in strands onto the apron
 // and into the kerbed channel; the flight up beside it to the coping, an iron rail along the top; one design with the par_culvert strip
 const culvertOutfall = () => mk(372, 230, (T, W, H) => { const yb = H - 1, wt = yb - 112, cx = 116, aw = 58, ah = 52, inv = yb - 30;
   terrace(T, 0, 262, wt, yb, { seed: 61, wstep: 52, wo: 26, wq: 0.42, dyes: ['madder', 'woad', 'weld', 'murrey'] });
-  for (let x = cx - 50; x < cx + 50; x++) for (let y = inv - 4; y < yb; y++) if (T.a(x, y) && hash(x >> 1, y >> 2, 3) > 0.35 - (y - inv) / 80) T.px(x, y, K.lit(T.get(x, y), -1));
   const hw = aw / 2, sp = inv - ah + hw;
   for (let y = inv - ah - 12; y < inv; y++) for (let x = Math.round(cx - hw - 12); x < cx + hw + 12; x++) { const dx = x + 0.5 - cx, dy = sp - y, r = Math.hypot(dx, dy), inA = dy > 0 ? r <= hw : Math.abs(dx) <= hw, ringA = dy > 0 ? r <= hw + 11 : Math.abs(dx) <= hw + 7;
     if (inA) T.px(x, y, at(Dp, 0.1 + (y - (inv - ah)) / ah * 0.6)); else if (ringA) { const ang = Math.atan2(dx, dy), k = Math.round(ang * (hw + 5) / 7), seam = Math.abs(ang * (hw + 5) / 7 - k) < 0.11 || r > hw + 10; T.px(x, y, seam ? Ls[1] : at(Ls, 3.1 + (k & 1 ? 0.5 : -0.2) + (dx > hw * 0.4 ? 0.5 : 0) + (r < hw + 1.5 ? 0.6 : 0))); } }
   T.rect(Math.round(cx - hw - 6), inv, aw + 12, 4, (x, y) => (y === inv ? Ls[5] : y === inv + 1 ? Ls[4] : Ls[2]));
-  fall(T, Math.round(cx - hw * 0.62), Math.round(cx + hw * 0.62), inv - 3, yb - 9, DYE.murrey, { seed: 5 });
+  fall(T, Math.round(cx - hw * 0.62), Math.round(cx + hw * 0.62), inv - 3, yb - 9, DYE.madder, { seed: 5 });
   // the channel kerb at the foot, liquor in it, a scum of 2..3 px clusters where the fall strikes
-  for (let x = cx - 74; x < cx + 80; x++) for (let y = yb - 9; y < yb; y++) { const j = y - (yb - 9); T.px(x, y, j === 0 ? DYE.murrey[1] : j === 1 ? DYE.murrey[0] : j === 2 ? Ls[5] : j === 3 ? Ls[4] : (x - cx + 74) % 20 === 0 ? Ls[1] : at(Ls, 2.6 + (x > cx + 76 ? 0.6 : 0))); }
-  for (let k = 0; k < 9; k++) { const sx = cx - 22 + Math.floor(hash(k, 1, 7) * 44), sy = yb - 11 - Math.floor(hash(k, 2, 7) * 3); T.rect(sx, sy, 3, 2, DYE.murrey[2]); T.px(sx + 1, sy - 1, DYE.undyed[1]); }
+  for (let x = cx - 74; x < cx + 80; x++) for (let y = yb - 9; y < yb; y++) { const j = y - (yb - 9); T.px(x, y, j === 0 ? DYE.madder[1] : j === 1 ? DYE.madder[0] : j === 2 ? Ls[5] : j === 3 ? Ls[4] : (x - cx + 74) % 20 === 0 ? Ls[1] : at(Ls, 2.6 + (x > cx + 76 ? 0.6 : 0))); }
+  for (let k = 0; k < 9; k++) { const sx = cx - 22 + Math.floor(hash(k, 1, 7) * 44), sy = yb - 11 - Math.floor(hash(k, 2, 7) * 3); T.rect(sx, sy, 3, 2, DYE.madder[2]); T.px(sx + 1, sy - 1, DYE.undyed[1]); }
   // the flight up beside it to the coping, and the iron rail along the top of the wall
   flight(T, 366, yb, 262, wt, { rise: 16, rh: 36, every: 2, seed: 9 });
   for (let x = 2; x < 262; x += 12) { T.vline(x, wt - 34, wt - 1, Ir[2]); T.px(x + 1, wt - 34, Ir[4]); } T.hline(0, 262, wt - 35, Ir[3]); T.hline(0, 262, wt - 34, Ir[1]); T.hline(0, 262, wt - 18, Ir[2]);
@@ -80,5 +81,5 @@ const culvertOutfall = () => mk(372, 230, (T, W, H) => { const yb = H - 1, wt = 
 export const ITEMS = [
   { k: 'tnb_cistern_tower', title: 'The cistern tower: a rubble tower carrying a corbelled stone cistern, a lead pipe to a launder on trestles pouring into the vats', paint: cisternTower },
   { k: 'tnb_steps_gate', title: "The Steps' gate: a rampant arch over a flight of seven climbing through it, 88 clear over every tread, wing walls and a Watch lantern", paint: stepsGate },
-  { k: 'tnb_culvert_outfall', title: 'The dye-waste culvert outfall: an arched mouth in the weeping terrace wall pouring murrey liquor into its kerbed channel, a stair up beside it', paint: culvertOutfall },
+  { k: 'tnb_culvert_outfall', title: 'The dye-waste culvert outfall: an arched mouth in the weeping terrace wall pouring madder liquor into its kerbed channel, a stair up beside it', paint: culvertOutfall },
 ];
