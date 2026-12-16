@@ -9,7 +9,7 @@
 //                                                         sits on the flow; paint flaking, rust at the sockets
 //  sw_altitude_gauge The boiler's gauge        30x50 [42] a brass-bezelled altitude gauge (ticks, no numerals, a needle and a dull red set hand, a glint on its
 //                                                         glass) on a pigtail syphon, a plug cock with its lever, and a pipe out of a wall flange
-//  sw_six_thermo    Six's thermometer          18x52 [40] a maximum-and-minimum thermometer on an arched boxwood board hung on a ring: the U-tube, the spirit
+//  sw_six_thermo    Six's thermometer          18x52 [40] a maximum-and-minimum thermometer on a moulded boxwood board hung on a ring: the U-tube, the spirit
 //                                                         bulb and the expansion bulb, mercury at two levels and the two steel indices, tick scales (no numerals)
 //  sw_stoker_bell   The stoker's bell          28x68 [36] the bell-pull for the stoker: a bronze bell on a coiled flat spring off a painted wall plate, a bell
 //                                                         crank, the pull wire through a guide staple, an iron ring pull at hand height (the bell device)
@@ -18,22 +18,23 @@
 //  sw_hose_coil     Hose on its saddle         36x56 [30] a brass bib tap with a crutch handle out of a wall flange, a canvas hose clipped to its nose and
 //                                                         coiled over a cast saddle bracket, the free end hanging with its brass branch pipe
 //  (_scenery_x) sw_briar_fan, sw_cactus_pot, sw_glazier_shelf, sw_seed_rack, sw_grafting_case, sw_shade_roll
-// ceiling (sc_, hung from the top row; the engine keeps 96 px clear under them) in _scenery_y:
-//  sc_fern_basket   Fern basket                a wire basket lined with sphagnum on three chains from a ceiling hook, a sword fern arching out of it
-//  sc_hung_pan      Hung pan of trailers       a terracotta pan in a cast-iron hanging ring with three scrolled arms on a chain, a striped trailing plant
-//  sc_briar_bar     Briar from the roof bar    a broken length of glazing bar still bolted to its purlin cleat, briar canes looping down off it and curling back up
-//  sc_rise_lamp     Rise-and-fall lamp         a paraffin lamp with a green glass shade on chains over a ceiling pulley, a bell-shaped counterweight (flames)
-//  sc_pipe_loop     Expansion loop             the heating main dropped from the roof in an expansion loop on hanger rods, a leaking socket dripping
-//  sc_seedling_shelf Hanging seedling shelf    a plank slung on four iron rods near the glass, pans and thumb pots of seedlings on it
-//  sc_wasp_nest     Wasps' nest                a paper wasps' nest built round a roof purlin's tie-rod, banded grey and buff, its mouth below
-// front (sx_, at 'floor', layer 'front', drawn over him: at most 40 tall) in _scenery_z:
-//  sx_nettles       Nettles                    a clump of stinging nettles: square stems, opposite serrated leaves, hanging flower tassels
-//  sx_briar_low     Low briar                  briar canes arching low over the floor and rooting at their tips, hooked thorns, dark leaves
-//  sx_pot_shards    Broken long tom            a tall pot broken on the tiles, its curved shards and rim, the dead plant's root-ball still standing
-//  sx_glass_shards  Fallen glass               a pane come down and broken flat on the tiles, dull green shards, crumbs of putty, a sprig
+// ceiling (sc_, hung from the top row; the engine keeps 96 px clear under them) in _scenery_y (sizes and details there):
+//  sc_fern_basket   Fern basket                a wire basket lined with moss on three chains from a ceiling eye, a sword fern arching out of it
+//  sc_hung_pan      Hung pan of trailers       a terracotta pan in an iron hoop on three scrolled straps from a ring and chain, a striped tradescantia
+//  sc_briar_bar     Briar on a broken bar      a corner of the roof's frame still bolted to its purlin cleat, glass in its angle; briar looping down and curling back up
+//  sc_rise_lamp     Rise-and-fall lamp         a paraffin lamp with a dim green glass shade on a chain over two ceiling pulleys, a little bronze bell for its
+//                                              counterweight (the bell device's second showing) (flames)
+//  sc_pipe_loop     Expansion loop             the heating main out of the vault in an expansion loop on two roller hangers, a socket weeping lime and dripping
+//  sc_seedling_shelf Seedling shelf            a plank slung on four iron rods: seed pans, thumb pots of seedlings, a pane laid on a pan, a label stick
+//  sc_tie_boss      Tie-rod boss and old nest  the cast boss where the roof's tie-rods meet (pierced quatrefoil, acorn drop), an old nest in the crook above it
+// front (sx_, at 'floor', layer 'front', drawn over him: at most 40 tall, all but the nettles under 25) in _scenery_z (sizes and details there):
+//  sx_nettles       Nettles                    a clump of stinging nettles: square stems, opposite toothed heart-shaped leaves, flower tassels
+//  sx_briar_low     Low briar                  briar canes arching low and rooting at their tips; bark-dark near the floor (no red within 12 px of it)
+//  sx_pot_shards    Broken long tom            a tall pot broken, its root-ball still standing in the foot ring with a dead stem; curved shards, the rim on one
+//  sx_glass_shards  Glass shards               slivers of old glass lying flat, dull green, a glint on one edge, crumbs of putty
 //  sx_moss_lumps    Moss on fallen brick       cushions of moss over two fallen flue bricks and a quarry tile, fruiting stalks on the moss
-//  sx_fallen_bar    Fallen glazing bar         a length of white-painted cast-iron glazing bar fallen aslant, a pane still in its putty, flaking
-//  sx_croziers      Fern croziers              young fern fronds unrolling out of a crack between the tiles, scaly croziers and one opened frond
+//  sx_fallen_bar    Fallen glazing bar         a painted glazing bar fallen aslant onto a brick, the paint gone in patches, a strip of its glass in front of it
+//  sx_croziers      Fern croziers              young fern croziers coiled on scaly stems up through a cracked quarry tile, one half unrolled
 import { mk, item, lift, over, step, shade, stepAt, block, bar, bolt, nut, ring, disc, path, cord, rod, bend, links, hook, board, flake, rustRun, rustSpot,
   weep, pane, leaf, cane, briarLeaf, frond, scrawl, lathe, Img, H, idx, cl, LX, LY, OL, PW, GZ, TC, BRI, BRS, I, RU, BZ, GD, WD, BK, LF, GR, ST, DP, MO,
   VG, FS, EA, CR, LM, IC, WA, MS, NT, RB, RG, DT, BN, FB, RT, LE } from './_scenery_kit2.mjs';

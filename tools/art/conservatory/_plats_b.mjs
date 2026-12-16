@@ -90,9 +90,9 @@ ITEMS.push(mk('cvp_potting_bench', 'Potting bench: zinc-nosed top, a drawer in e
 ITEMS.push(mk('cvp_fernery_shelf', "Pulhamite rock shelf with hart's-tongue ferns, swelling to the wall", 30, OL, (img, n, W, T) => {
   walk(img, W, RB, 3, RB, 2);
   const deep = new Int16Array(W).fill(0);
-  T((x0, role) => { if (!legRole(role)) return; for (let i = 1; i <= 14; i++) { const v = Math.abs(i - 7.5) / 6.5; deep[x0 + i] = v < 0.62 ? 10 : v < 0.85 ? 8 : 4; } });
-  for (let x = 0; x < W; x++) { const k = per(x), yb = 15 + Math.round(2 * Math.sin((2 * Math.PI * k) / 16)) + deep[x];
-    for (let y = 3; y <= yb; y++) { const wv = y - 3 + Math.round(1.5 * Math.sin((2 * Math.PI * (k + 3)) / 16)), L = Math.floor(wv / 4), r = ((wv % 4) + 4) % 4;
+  T((x0, role) => { if (!legRole(role)) return; for (let i = 1; i <= 14; i++) { const v = Math.abs(i - 7.5) / 6.5; deep[x0 + i] = i >= 3 && i <= 12 ? 11 : i === 2 || i === 13 ? 8 : 4; } });
+  for (let x = 0; x < W; x++) { const k = per(x), yb = 14 + (k >= 5 && k <= 9 ? 1 : 0) + (k === 12 ? -1 : 0) + deep[x];
+    for (let y = 3; y <= yb; y++) { const wv = y - 3 + (k >= 4 && k <= 10 ? 1 : 0), L = Math.floor(wv / 4), r = ((wv % 4) + 4) % 4;
       let t = [1.2, 0.8, 1.4, 0.7][((L % 4) + 4) % 4] + (r === 0 ? 0.6 : r === 3 ? -0.6 : 0) + (h3(k >> 1, y >> 1, 121) < 0.12 ? -0.8 : 0);
       if (y === yb) t = 0.6; if (x === W - 1) t += 0.5; else if (x === 0) t -= 0.6;
       if (r === 0 && y > 4 && h3(k >> 1, L, 122) < 0.35) { P(img, x, y, GR, 1.6 + (h3(k, L, 123) < 0.5 ? 0.6 : 0)); continue; }
@@ -113,11 +113,12 @@ ITEMS.push(mk('cvp_briar_beam', 'Timber beam bound with briar, on iron knee brac
   for (let x = 0; x < W; x++) img.px(x, 12, OL);
   const foot = (x) => 9 + Math.round(Math.sin((2 * Math.PI * per(x)) / 16 + 1.2));
   for (let x = 0; x < W; x++) { const c = foot(x); P(img, x, c, RT, 1.4); P(img, x, c + 1, BK, 1); P(img, x, c - 1, RT, 2); }
-  for (let x = 0; x < W; x++) { const k = per(x); if (k >= 3 && k <= 12) { const c = 11 - Math.round((k - 3) * 0.9); P(img, x, c - 1, RT, 2); P(img, x, c, RT, 1); P(img, x, c + 1, BK, 1); } }
-  for (let x = 0; x < W; x++) { const k = per(x); if (k === 6 || k === 10) { const c = 11 - Math.round((k - 3) * 0.9); P(img, x, c - 2, RT, 2); P(img, x + 1, c - 3, BN, 1); }
-    if (k === 1 || k === 14) { const c = foot(x); P(img, x, c - 2, RT, 2); P(img, x + 1, c - 3, BN, 1); } }
-  for (let x = 0; x < W; x++) if (per(x) === 12) gl(img, x - 1, 2 + 1, '.ab|aab|.a.', { a: idx(LF, 3), b: idx(GR, 2) });
-  for (let x = 0; x < W; x++) if (per(x) === 4) gl(img, x - 2, 7, 'ba.|baa|.a.', { a: idx(LF, 3), b: idx(GR, 2) });
+  for (let x = 0; x < W; x++) { const k = per(x); if (k === 3 || k === 11) { const c = foot(x); P(img, x, c - 2, RT, 2); P(img, x + 1, c - 3, BN, 1); } }
+  for (let x = 0; x < W; x++) if (per(x) === 7) gl(img, x - 1, foot(x) - 4, '.ab|aab|.a.', { a: idx(LF, 3), b: idx(GR, 2) });
+  T((x0, role, t) => { if (!legRole(role)) return; const up = role === 'e' ? -1 : 1, xa = up > 0 ? x0 + 2 : x0 + 13;     // a wrap of cane across the face
+    for (let i = 0; i <= 10; i++) { const x = xa + up * i, c = 11 - Math.round(i * 0.75); P(img, x, c - 1, RT, 2); P(img, x, c, RT, 1); P(img, x, c + 1, BK, 1);
+      if (i === 3 || i === 8) { P(img, x, c - 2, RT, 2); P(img, x + up, c - 3, BN, 1); } }
+    gl(img, up > 0 ? x0 + 9 : x0 + 3, 3, up > 0 ? '.ab|aab|.a.' : 'ba.|baa|.a.', { a: idx(LF, 3), b: idx(GR, 2) }); });
   T((x0, role) => { if (role === 'c' || role === 's') gl(img, x0 + 8, 7, '.d.|abc|.e.', { a: idx(RT, 1), b: idx(RT, 2), c: idx(BL, 2), d: idx(LF, 2), e: idx(RT, 0) });
     if (legRole(role)) bracket(img, x0, 13, 13, role, painted(131, 0.14), 'brace'); });
 }));

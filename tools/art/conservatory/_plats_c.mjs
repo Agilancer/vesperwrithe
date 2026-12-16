@@ -13,11 +13,10 @@ ITEMS.push(mk('cvp_chain_planter_trough', 'Hung galvanised planter trough, rivet
     let R = IR, t = j === 0 ? 1.4 : j === 10 ? 1.2 : 2.6 - j * 0.07;
     if (k === 14) t += 0.8; else if (k === 15) { img.px(x, y, OL); continue; }
     if (h3(k >> 1, y >> 1, 141) < 0.16 && j > 0 && j < 7) { R = MI; t = 1; }
-    if (j >= 6 && j < 10 && h3(k >> 2, y >> 1, 142) < 0.3) { R = RU; t = j > 7 ? 0.6 : 1; }
+    if ((k === 12 && j >= 4) || (k === 11 && j >= 7)) { R = RU; t = j > 7 ? 0.4 : 1; }
     P(img, x, y, R, t); }
   for (let x = 0; x < W; x++) if (per(x) === 13) for (const y of [5, 10]) { P(img, x, y, IR, 4); P(img, x, y + 1, IR, 1.4); }
-  T((x0, role, t) => { const dx = x0 + 4 + (t * 3) % 6, dy = 6 + (t % 2); gl(img, dx, dy, 'aaab|cccc', { a: idx(IR, 1.4), b: idx(IR, 2), c: idx(IR, 3.2) });
-    const e = ends(role); for (let j = 0; j < 4; j++) for (let i = 0; i <= j; i++) { if (e.w) img.px(x0 + i, 10 + j, 0); if (e.e) img.px(x0 + 15 - i, 10 + j, 0); }
+  T((x0, role, t) => { const e = ends(role); for (let j = 0; j < 4; j++) for (let i = 0; i <= j; i++) { if (e.w) img.px(x0 + i, 10 + j, 0); if (e.e) img.px(x0 + 15 - i, 10 + j, 0); }
     for (let j = 0; j < 4; j++) { if (e.w) P(img, x0 + j + 1, 10 + j, IR, 1.2); if (e.e) P(img, x0 + 14 - j, 10 + j, IR, 3); } });
   eyes(img, W);
 }, { chain: true }));
