@@ -140,7 +140,7 @@ const plumbTripod = () => mk(40, 62, (img) => {
 // lying by them, and the sample panel of the tumbling-block floor stood on its edge against the stack (true rhombille: every block
 // a pale top, a violet east face, a black west face, nothing between them)
 const tumbling = (img, x0, y0, w, h, ox = 0, oy = 0) => {
-  const A = 4, S = 4, PW = 2 * A, PH = 2 * (2 + S);          // a block 8 wide; rows every 6, every other row stepped half a block
+  const A = 6, S = 6, PW = 2 * A, PH = 2 * (3 + S);          // a block 12 wide; rows every 9, every other row stepped half a block
   const inQ = (px, py, q) => { let s0 = 0; for (let i = 0; i < 4; i++) { const [ax, ay] = q[i], [bx, by] = q[(i + 1) % 4], c = (bx - ax) * (py - ay) - (by - ay) * (px - ax); if (c === 0) continue; if (s0 === 0) s0 = Math.sign(c); else if (Math.sign(c) !== s0) return false; } return true; };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const px = x + 0.5 + ox, py = y + 0.5 + oy; let face = -1;
     for (let r = Math.floor(py / (PH / 2)) - 2; r <= Math.floor(py / (PH / 2)) + 1 && face < 0; r++) for (let c = Math.floor(px / PW) - 1; c <= Math.floor(px / PW) + 1 && face < 0; c++) {
@@ -158,9 +158,9 @@ const tesseraTray = () => mk(48, 30, (img) => {
   // cut rhombs lying at the foot, flat: three, one of each stone
   for (const [x, R, b] of [[5, PL, 4], [11, VB, 3], [30, IR, 2]]) { for (let i = 0; i < 6; i++) img.px(x + i, 29, idx(R, b - (i === 0 ? 1 : 0))); for (let i = 1; i < 5; i++) img.px(x + i + 1, 28, idx(R, b + 1)); }
   // the sample panel, stood on its edge on the floor against the stack's east end, framed in oak
-  block(img, 24, 4, 21, 25, OAK, 3, { hi: 1, bevel: false });
-  tumbling(img, 26, 6, 17, 21, 3, 1);
-  for (let y = 6; y < 27; y++) img.px(43, y, OAK[4]);
+  block(img, 20, 1, 27, 28, OAK, 3, { hi: 1, bevel: false });
+  tumbling(img, 22, 3, 23, 24, 2, 1);
+  for (let y = 3; y < 27; y++) img.px(45, y, OAK[4]);
 });
 
 // ---------------------------------------------------------------- 32 slater's stack

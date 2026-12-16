@@ -50,27 +50,36 @@ export const ITEMS = [
     return roll(T, 0, 15).img();
   } },
 
-  // 8. thornbrake: black thorn rooted in the joints of the crag's prisms, every stem rising and then streaming east in the wind off the
-  //    gorge, side shoots bent the same way, thorns all along, a few withered leaves at the tips; each branch shadows the rock down-left
-  { k: 'ap_thornbrake', title: 'Wind-bent black thorn scrub rooted in the crag', kind: 'wall', paint() {
+  // 8. thornbrake: black thorn rooted in the joints of the crag's prisms, every stem rising and then streaming WEST, bent over by the
+  //    wind off the gorge from the right; stems two pixels and more, a dark core with its rim lit toward the moon, side shoots bent the
+  //    same way, thorns raked downwind, a few withered leaves at the tips; each branch shadows the rock down-left
+  { k: 'ap_thornbrake', title: 'Wind-bent black thorn scrub rooted in the crag, the wind from the right', kind: 'wall', paint() {
     const S = 128, T = new Tx(S, BAS, 2.4);
     prisms(T, { widths: fit(S, (k, q) => 11 + Math.floor(q * 8), 141), seed: 142, base: [1.9, 2.3, 2.7], drop: 0.05, segLen: [20, 50] });
-    const strokes = [];
+    const stems = [], bits = [];   // stems: centreline points [x, y, dx, dy, width]; bits: thorns and leaves [x, y, tone, ramp]
+    const M = (x) => S - 1 - x;    // grown as if the wind came from the left, then mirrored: the wind is from the right
     const grow = (x, y, a, len, w, depth, sd) => {
       let px = x, py = y;
       for (let s = 0; s < len; s++) {
         const k = s / len; a += (depth ? 0.05 : 0.04) + 0.015 * Math.sin(s * 0.4 + sd); if (a > -0.12) a = -0.12;
-        px += Math.cos(a); py += Math.sin(a); const ww = Math.max(1, Math.round(w * (1 - k * 0.75)));
-        for (let q = 0; q < ww; q++) strokes.push([px + q * 0.0, py + q, q === 0 ? 4.8 : 3.4]);     // thickness grows downward: the lit top, the body under
-        if (depth < 2 && s > 6 && s % (depth ? 9 : 10) === 0) { const side = (s / 10) % 2 < 1 ? -1 : 1; grow(px, py, a + side * 0.7 - 0.25, Math.round(len * (depth ? 0.45 : 0.45) * (0.6 + hash(s, sd, 115) * 0.5)), Math.max(1, w - 1), depth + 1, sd * 3 + s); }
-        if (s % 4 === 2 && s > 2) { const n = s % 8 < 4 ? 1 : -1, tx = -Math.sin(a) * n, ty = Math.cos(a) * n; strokes.push([px + tx * 1.6, py + ty * 1.6, 3.4]); strokes.push([px + tx * 2.6 + Math.cos(a), py + ty * 2.6 + Math.sin(a), 4.4]); }   // thorns, raked forward
+        px += Math.cos(a); py += Math.sin(a);
+        stems.push([M(px), py, -Math.cos(a), Math.sin(a), Math.max(1, Math.round(w * (1 - k * 0.7)))]);
+        if (depth < 2 && s > 6 && s % (depth ? 9 : 10) === 0) { const side = (s / 10) % 2 < 1 ? -1 : 1; grow(px, py, a + side * 0.7 - 0.25, Math.round(len * 0.45 * (0.6 + hash(s, sd, 115) * 0.5)), Math.max(1, w - 1), depth + 1, sd * 3 + s); }
+        if (s % 4 === 2 && s > 2) { const n = s % 8 < 4 ? 1 : -1, tx = -Math.sin(a) * n, ty = Math.cos(a) * n; bits.push([M(px + tx * 1.8), py + ty * 1.8, 3.0]); bits.push([M(px + tx * 2.8 + Math.cos(a)), py + ty * 2.8 + Math.sin(a), 4.2]); }   // thorns, raked downwind
       }
-      if (depth > 0 && hash(Math.round(px), Math.round(py), 116) < 0.45) { const lx = Math.round(px), ly = Math.round(py), dry = hash(lx, ly, 117) < 0.4;
-        for (const [dx, dy, t] of [[0, 0, 0], [1, 0, 1], [1, 1, 0], [0, 1, -1], [2, 1, 0]]) strokes.push([lx + dx, ly + dy, (dry ? 5.4 : 3.6) + t * 0.8, TURF]); }
+      if (depth > 0 && hash(Math.round(px), Math.round(py), 116) < 0.45) { const lx = Math.round(M(px)), ly = Math.round(py), dry = hash(lx, ly, 117) < 0.4;
+        for (const [dx, dy, t] of [[0, 0, 0], [-1, 0, 1], [-1, 1, 0], [0, 1, -1], [-2, 1, 0]]) bits.push([lx + dx, ly + dy, (dry ? 5.4 : 3.6) + t * 0.8, TURF]); }
     };
     for (let k = 0; k < 6; k++) grow(((k * 21.3 + hash(k, 1, 118) * 10) % S), ((k * 47 + hash(k, 2, 118) * 20) % S), -1.9 - hash(k, 3, 118) * 0.15, 62 + hash(k, 4, 118) * 30, 3, 0, k + 1);
-    const seen = new Set(); for (const [x, y] of strokes) { const kk = wrap(x, S) + ',' + wrap(y, S); if (!seen.has(kk)) { seen.add(kk); T.add(Math.round(x) - 2, Math.round(y) + 2, -0.7); } }
-    for (const [x, y, t, R] of strokes) T.set(x, y, R || THORN, t);
+    // the side of a stem that faces the moon: the perpendicular nearer the light, snapped to a pixel step
+    const litSide = (dx, dy) => { let nx = -dy, ny = dx; if (nx * L[0] + ny * L[1] < 0) { nx = -nx; ny = -ny; } return Math.abs(nx) > Math.abs(ny) ? [Math.sign(nx), 0] : [0, Math.sign(ny)]; };
+    const seen = new Set(), shade = (x, y) => { const kk = wrap(x, S) + ',' + wrap(y, S); if (!seen.has(kk)) { seen.add(kk); T.add(x - 2, y + 2, -0.7); } };
+    for (const [x, y, dx, dy, w] of stems) { const [lx, ly] = litSide(dx, dy); shade(Math.round(x), Math.round(y)); if (w >= 2) shade(Math.round(x) + lx, Math.round(y) + ly); }
+    for (const [x, y] of bits) shade(Math.round(x), Math.round(y));
+    for (const [x, y, dx, dy, w] of stems) { const [lx, ly] = litSide(dx, dy), X = Math.round(x), Y = Math.round(y);   // the rims first, then the cores over them
+      if (w >= 2) T.set(X + lx, Y + ly, THORN, 4.4); if (w >= 3) T.set(X - lx, Y - ly, THORN, 2.4); }
+    for (const [x, y, dx, dy, w] of stems) T.set(Math.round(x), Math.round(y), THORN, w >= 2 ? 1.4 : 2.8);
+    for (const [x, y, t, R] of bits) T.set(Math.round(x), Math.round(y), R || THORN, t);
     return T.img();
   } },
 

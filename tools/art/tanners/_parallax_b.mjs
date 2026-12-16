@@ -75,16 +75,30 @@ export const culvert = strip(192, { shift: 150, clouds: [[44, 9, 15, 1.1]], star
 
 // ---- interiors: no sky; the back is painted by so.interior and every layer is fogged toward the cellar's own dark --------------------------------------------------
 const DARK = mix(Dp[1], Dp[2], 0.5);
-// 11: the dye cellar: a brick arcade of segmental arches on square piers (bays of unequal width), coppers in their settings and stone dye vats in the bays, a lead
-// pipe run along the back wall, skeins drying on poles under the arches, the vault streaked pale where the steam rises
-export const dyeCellar = strip(192, { fogTo: DARK, foot: true, interior: (T, H) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Dp, 1 + (y > H * 0.6 ? 0.5 : 0))); } }, (ctx, H) => { const yb = H - 1;
-  ctx.layer(0.55, (B) => { rubble(B, 0, 0, W, yb, { ref: yb, seed: 21, base: 1.5, cool: 0.4 }); for (let x = 0; x < W; x++) for (let y = 56; y < 62; y++) B.px(x, y, y === 56 ? at(Ir, 3) : y === 61 ? Ir[0] : at(Ir, 1.8 + ((x % 40) < 3 ? 0.8 : 0))); for (const vx of [90, 330]) { B.rect(vx - 4, 52, 8, 14, Ir[2]); B.hline(vx - 6, vx + 5, 50, Ir[3]); } });
-  ctx.layer(0.32, (B) => { const piers = [0, 140, 270, 400]; for (let i = 0; i < piers.length; i++) { const a = piers[i], b = (piers[(i + 1) % piers.length] + (i === piers.length - 1 ? W : 0)), span = b - a - 18, cx = a + 18 + span / 2;
-      brick(B, a, 0, a + 18, yb, { ref: yb, seed: a }); for (let y = 0; y < yb; y++) { B.px(a, y, Dp[1]); B.px(a + 17, y, Ls[2]); } B.rect(a - 2, 40, 22, 4, at(Ls, 3.4)); B.hline(a - 2, a + 19, 40, Ls[5]);
-      for (let x = a + 18; x < b; x++) { const u = (x - (a + 18)) / span, top = 40 - Math.round(26 * Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2))); brick(B, x, 0, x + 1, top, { ref: yb, seed: a + 3 }); for (let y = top; y < top + 6; y++) B.px(x, y, y === top + 5 ? Ls[3] : at(Hl, 1.3 + ((x >> 2) & 1) * 0.6)); } } });
-  ctx.layer(0.24, (B) => { boiler(B, 79, yb, 70, 42, { fire: true, seed: 2 }); steam(B, 76, yb - 52, 30, { seed: 1, drift: 0.2, r0: 5, r1: 10, base: 2.8 });
+// 11: the dye cellar: a RUBBLE arcade of segmental arches on square rubble piers (bays of unequal width), each arch a ring of voussoirs 9 deep springing from
+// moulded imposts, rubble spandrels to the vault; the bay backs (the cellar's far wall, a lead pipe run along it) two steps darker; brick only in the coppers'
+// settings; stone dye vats; skeins on poles under the arches (88 clear); the steam over the fired copper a dithered haze lifting what it passes over
+const haze = (T, cx, y0, y1, w0, w1, d0, sd) => { for (let y = y0; y < y1; y++) { const q = (y1 - y) / (y1 - y0), hw = w0 + (w1 - w0) * q, ax = cx + Math.sin(y / 13 + sd) * 4 * q + q * q * 10;
+    for (let x = Math.floor(ax - hw); x <= ax + hw; x++) { const u = Math.abs(x + 0.5 - ax) / hw, d = (1 - u * u) * d0 * (q < 0.15 ? q / 0.15 : 1 - Math.max(0, q - 0.75) * 2.2) * (0.75 + 0.5 * P.pn(x + y * 3, 16, sd)); if (d > P.bayer(x, y)) T.px(x, y, K.lit(T.get(x, y), 1)); } } };
+export const dyeCellar = strip(192, { fogTo: DARK, foot: true, interior: (T, H) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Dp, 1 + (y > H * 0.6 ? 0.5 : 0))); } }, (ctx, H) => { const yb = H - 1, piers = [0, 140, 270, 400], pw = 20, imp = 52, rise = 30, ring = 9;
+  ctx.layer(0.55, (B) => { rubble(B, 0, 0, W, yb, { ref: yb, seed: 21, base: 0.9, cool: 0.4 }); for (let x = 0; x < W; x++) for (let y = 62; y < 68; y++) B.px(x, y, y === 62 ? at(Ir, 3) : y === 67 ? Ir[0] : at(Ir, 1.8 + ((x % 40) < 3 ? 0.8 : 0))); for (const vx of [90, 330]) { B.rect(vx - 4, 58, 8, 14, Ir[2]); B.hline(vx - 6, vx + 5, 56, Ir[3]); } });
+  ctx.layer(0.3, (B) => { const G = new K.Cv(W, H, true); rubble(G, 0, 0, W, yb + 1, { ref: yb, seed: 23, base: 2.2, cool: 0.3 });
+    for (let i = 0; i < piers.length; i++) { const a = piers[i], x0 = a + pw, x1 = i === piers.length - 1 ? W + piers[0] : piers[i + 1], hw = (x1 - x0) / 2, cx = x0 + hw, sy = imp - 5, Rr = (hw * hw + rise * rise) / (2 * rise), cy = sy - rise + Rr;
+      // the pier: rubble, its left arris in shadow and right lit, then the impost (lit top, face, drip shadow) standing out 3 each side
+      for (let y = 0; y < yb; y++) for (let x = a; x < a + pw; x++) B.px(x, y, x === a ? K.lit(G.get(x, y), -1) : x === a + pw - 1 ? K.lit(G.get(x, y), 1) : G.get(x, y));
+      for (let y = sy; y < imp; y++) for (let x = a - 3; x < a + pw + 3; x++) B.px(x, y, y === sy ? Ls[5] : y === imp - 1 ? Ls[1] : at(Ls, 3.1 + (x >= a + pw + 1 ? 0.6 : 0) + (y === sy + 1 ? 0.4 : 0)));
+      // the arch: the spandrel rubble outside the ring, the ring of voussoirs (radial joints every ~8 px of its mid-line, the key a step lighter, the intrados
+      // arris lit), and the opening under it left clear for the bay back
+      for (let x = x0; x < x1; x++) for (let y = 0; y < sy; y++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, r = Math.hypot(dx, dy);
+        if (r < Rr && dy < 0) continue; if (r >= Rr + ring || dy >= 0) { B.px(x, y, G.get(x, y)); continue; }
+        const s = Math.atan2(dx, -dy) * (Rr + ring / 2), k = s / 8, kk = Math.round(k), seam = Math.abs(k - kk) < 0.13 || r >= Rr + ring - 1, key = Math.abs(dx) < 4.5;
+        B.px(x, y, seam ? Ls[1] : at(Ls, 3 + ((Math.floor(k) & 1) ? 0.4 : -0.1) + (key ? 0.6 : 0) + (r < Rr + 1.3 ? 0.9 : 0) + (dx > hw * 0.35 ? 0.4 : 0))); }
+      // a shadow along the soffit inside the ring (the arch's depth)
+      for (let x = x0; x < x1; x++) { const dx = x + 0.5 - cx; if (Math.abs(dx) >= Rr) continue; const yi = Math.ceil(cy - Math.sqrt(Rr * Rr - dx * dx)); for (let y = Math.max(0, yi); y < Math.min(sy + 2, yi + 3); y++) B.px(x, y, Dp[0]); } } });
+  ctx.layer(0.22, (B) => { boiler(B, 79, yb, 70, 42, { fire: true, seed: 2 });
     for (const [cx, w] of [[205, 64], [462, 60]]) { rubble(B, cx - w / 2, yb - 36, cx + w / 2, yb, { ref: yb, seed: cx, base: 2.4 }); B.rect(cx - w / 2 - 2, yb - 40, w + 4, 4, (x, y) => (y === yb - 40 ? Ls[5] : Ls[3])); B.hline(cx - w / 2 + 2, cx + w / 2 - 3, yb - 41, at(Gl, 1)); beam(B, cx - w / 2, yb - 45, cx, yb - 41, { b: 1.8 }); }
-    boiler(B, 336, yb, 64, 40, { fire: false, seed: 3 }); skeinRun(B, 150, 262, yb - 112, { dyes: ['woad', 'undyed'], seed: 2, len: 22 }); skeinRun(B, 410, 506, yb - 108, { dyes: ['madder'], seed: 3, len: 24 }); });
+    boiler(B, 336, yb, 64, 40, { fire: false, seed: 3 }); skeinRun(B, 150, 262, yb - 112, { dyes: ['woad', 'undyed'], seed: 2, len: 22 }); skeinRun(B, 410, 506, yb - 108, { dyes: ['madder'], seed: 3, len: 24 });
+    B.L.push((T) => { haze(T, 84, 0, yb - 58, 7, 46, 0.62, 1); haze(T, 340, 10, yb - 56, 5, 30, 0.34, 4); }); });
   });
 
 // 12: the tannery shed: oak posts on stone pads with knee braces to the tie beams, a louvred clerestory letting the moon in through its slats, hides over poles
