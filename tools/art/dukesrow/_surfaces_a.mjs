@@ -7,7 +7,7 @@
 //                                                     storey, painted long-and-short quoins flaking, water streaks under the course, a crack
 //   dr_espalier         Espaliered pear on brick      a pear trained as a joined candelabrum on wires, pear leaves alternate on spurs, dull pears,
 //                                                     on a warm narrow-brick garden wall in English garden-wall bond; one unpruned water shoot
-//   dr_yew_niche        Clipped yew with a niche      256: a clipped yew face (shear passes of planes, a 2 px leaf, unclipped sprigs) with a niche,
+//   dr_yew_niche        Clipped yew with a niche      256: a clipped yew in two tiers (slanted planes, small leaf clusters, unclipped sprigs), a niche,
 //                                                     its lit west reveal, its dark soffit and an empty honey plinth
 //   dr_boiserie         Grey-and-gold boiserie        grey painted panelling: cornice, rococo-headed panels with gilt beads and cartouches,
 //                                                     narrow panels with gilt drops, dado and skirting; a shrinkage line, worn gilt
@@ -177,46 +177,53 @@ function espalier() {
   return im;
 }
 
-// 4. a clipped yew hedge (256): the face clipped in passes, each pass a band of planes (shear facets, each its own tone, the planes
-// turned toward the upper right a step lighter), a lit crest where the blade turned at the band's head and a shadowed foot where
-// the pass falls back; the leaf a tight 2 px texture (pairs, never a lone pixel); a few sprigs left unclipped; one round-headed
-// niche with a lit west reveal, a dark soffit and an empty honey plinth on its clipped sill
+// 4. a clipped yew hedge (256): two tiers to a tile (the hedge steps back at rows 60 and 188); each tier's face a tight field of small
+// rounded leaf clusters (2..3 px, lit at their upper right, a step darker under), its broad planes cut on the slant by the shears (each
+// plane its own tone), lighter under the step and falling darker to a shaded foot; the step's crest lit only in short broken lengths;
+// a few sprigs left unclipped; one round-headed niche with a lit west reveal, a dark soffit and an empty honey plinth on its sill
 function yewNiche() {
-  const S = 256, im = mkI(S, LF, 1), band = passes(S, 9), YW = [LF[0], LF[1], LF[2], LF[3], GR[3], GR[4]];
-  const nx = 113, nw = 30, ny = 170, nr = 15, sill = 214;           // niche: west edge, inner width, springing, radius, sill
+  const S = 256, im = mkI(S, LF, 1), YW = [LF[0], LF[1], LF[2], LF[3], GR[3], GR[4]], T0 = 60;
+  const tierOf = (y) => { const r = wrap(y - T0, S); return [Math.floor(r / 128), (r % 128) / 128]; };
+  const nx = 113, nw = 30, ny = 136, nr = 15, sill = 176;           // niche: west edge, inner width, springing, radius, sill
   const inN = (x, y) => { x = wrap(x, S); y = wrap(y, S); if (x < nx || x >= nx + nw || y >= sill) return false; if (y >= ny) return true; return Math.hypot(x + 0.5 - (nx + nw / 2), y + 0.5 - ny) <= nr; };
-  // the bands' starts, and each band's facets (widths 18..34, a tone each)
-  const starts = []; for (let y = 0; y < S; y++) if (band(y) === 0) starts.push(y);
-  const facetT = (x, y) => { const bi = starts.findIndex((s0, i) => y >= s0 && (i === starts.length - 1 || y < starts[i + 1])), b = bi < 0 ? starts.length - 1 : bi;
-    let fx = (b * 37) % S, k = 0; const xs = []; while (xs.length < 20) { xs.push(fx); fx += 18 + Math.floor(h3(b, k++, 91) * 17); if (fx - xs[0] >= S) break; }
-    const rx = wrap(x - xs[0] + Math.round((y - starts[b]) * (h3(b, 7, 94) < 0.5 ? 0.6 : -0.6)), S); let f = 0; for (let i = 0; i < xs.length; i++) if (rx >= xs[i] - xs[0]) f = i;
-    const o = h3(b, f, 92); return o < 0.3 ? 1 : o < 0.75 ? 0 : -1; };
-  const level = (x, y, deep) => { const v = band(y), crest = v < 0.06, foot = v > 0.86; let L = deep ? 1 : 3 + facetT(x, y) * 0.5;
-    if (!deep) { if (crest) L = 5 - (v < 0.03 ? 0 : 1); else if (foot) L = 1.5; else L -= v * 1.2; }
-    // the 2 px texture: dark pairs and, on the upper part of a band, lit pairs, offset row to row
-    const cx2 = (x + (y & 1)) >> 1, r = h3(cx2, y, 93); if (r < 0.26) L -= 1; else if (r > 0.86 && v < 0.5 && !deep) L += 1;
-    return Math.max(0, Math.min(5, Math.round(L))); };
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, YW[level(x, y, inN(x, y))]);
-  // the niche: hedge in deep shade at its back, the west reveal lit, the arch head casting a deeper shadow
-  for (let y = ny - nr; y < sill; y++) for (let x = nx; x < nx + nw; x++) { if (!inN(x, y)) continue;
-    if (!inN(x + 1, y) || !inN(x, y - 1) || !inN(x + 2, y) || !inN(x, y - 2)) T(im, x, y, LF, 0); else if (x - nx < 3 && y > ny - 4) P(im, x, y, YW[3 - ((x + y) & 1 && x - nx === 2 ? 1 : 0)]); }
+  // the planes: per tier, widths 24..48 across the tile, their edges on the slant the shears took
+  const planes = [0, 1].map((k) => { const ws = fit(S, (i, q) => 24 + Math.floor(q * 25), 300 + k), at = []; let x = 0; ws.forEach((w, i) => { const o = h3(k, i, 301); for (let j = 0; j < w; j++) at[x + j] = o < 0.3 ? 0.6 : o < 0.7 ? 0 : -0.6; x += w; }); return at; });
+  const level = (x, y) => { if (inN(x, y)) return x - nx < 3 && y > ny - 4 ? 2.4 : 1;
+    const [k, v] = tierOf(y), off = planes[k][wrap(x - Math.round(v * 128 * (k ? 0.5 : -0.5)), S)]; let L = 3.2 - v * 1.2 + off; if (v > 0.88) L -= 1.2; return L; };
+  // the ground between the clusters, a step and more under them
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, YW[Math.max(0, Math.min(5, Math.round(level(x, y) - 1.3)))]);
+  // the clusters: on a jittered grid of 3, each 2 x 2 or a rounded 3 (a plus), lit upper right, darker under
+  const put = (x, y, L) => P(im, x, y, YW[Math.max(0, Math.min(5, Math.round(L)))]);
+  for (let gy = 0; gy < S; gy += 3) for (let gx = 0; gx < S; gx += 3) { const cx = gx + ((gy / 3) & 1) + Math.floor(h3(gx, gy, 311) * 2), cy = gy + Math.floor(h3(gy, gx, 312) * 2), r = h3(cx, cy, 313);
+    const L = level(cx, cy) + (h3(cy, cx, 314) - 0.5) * 0.8;
+    if (r < 0.5) { put(cx, cy, L); put(cx + 1, cy, L + 0.8); put(cx, cy + 1, L - 0.8); put(cx + 1, cy + 1, L - 0.2); }
+    else { put(cx + 1, cy, L + 0.8); put(cx, cy + 1, L - 0.4); put(cx + 1, cy + 1, L); put(cx + 2, cy + 1, L + 0.4); put(cx + 1, cy + 2, L - 0.9); } }
+  // the step: the crest of the lower tier lit in short lengths (the clipped edge undulating), dipping between them, the upper tier's
+  // shaded foot over it
+  for (const y0 of [T0, T0 + 128]) { const ws = fit(S, (i, q) => 22 + Math.floor(q * 10), 320 + y0); let x = 0;
+    ws.forEach((w, i) => { const gap = 4 + Math.floor(h3(i, y0, 321) * 4), lit = Math.min(w - gap, 26);
+      for (let j = 0; j < w; j++) { const X = x + j; if (inN(X, y0)) continue; if (j < lit) { P(im, X, y0, j === 0 || j === lit - 1 ? YW[4] : YW[5]); P(im, X, y0 + 1, YW[4]); if (j % 7 === 3 && j < lit - 2) { P(im, X, y0 - 1, YW[4]); P(im, X + 1, y0 - 1, YW[4]); } }
+        else { P(im, X, y0, YW[2]); P(im, X, y0 + 1, YW[3]); } }
+      x += w; }); }
+  // the niche: its edges in deep shade under the head and along the east side
+  for (let y = ny - nr; y < sill; y++) for (let x = nx; x < nx + nw; x++) { if (!inN(x, y)) continue; if (!inN(x + 1, y) || !inN(x, y - 1) || !inN(x + 2, y) || !inN(x, y - 2)) P(im, x, y, YW[0]); }
   // the arris of the opening: the clipped edge west of the opening and over its head faces the light; the east edge is in shade
   for (let y = ny - nr - 1; y < sill; y++) for (let x = nx - 1; x <= nx + nw; x++) { if (inN(x, y)) continue; const e = inN(x - 1, y), h = inN(x, y + 1), w = inN(x + 1, y);
-    if (w || (h && x >= nx + nw / 2 - 6)) T(im, x, y, GR, 3); else if (e || h) T(im, x, y, LF, 2); }
-  // the clipped sill: a flat lit top, the hedge face falling under it
-  for (let x = nx - 2; x < nx + nw + 2; x++) { T(im, x, sill, GR, x > nx + nw - 10 ? 4 : 3); T(im, x, sill + 1, GR, 3); T(im, x, sill + 2, LF, 1); }
+    if (w || (h && x >= nx + nw / 2 - 6)) P(im, x, y, YW[4]); else if (e || h) P(im, x, y, YW[2]); }
+  // the clipped sill: its top lit over most of its length, the hedge face falling under it
+  for (let x = nx - 2; x < nx + nw + 2; x++) { P(im, x, sill, x > nx + 2 && x < nx + nw + 1 ? YW[4] : YW[3]); P(im, x, sill + 1, YW[3]); P(im, x, sill + 2, YW[1]); }
   // an empty pedestal on the sill (the statue sold): a square shaft with a moulded cap and base, honey stone in the niche's shade
   { const px = nx + 10, pw = 10; mould(im, px - 2, px + pw + 2, sill - 24, [[LS, 4], [LS, 3], [LS, 2]]);
     for (let j = 0; j < 16; j++) for (let i = 0; i < pw; i++) T(im, px + i, sill - 21 + j, LS, i === 0 ? 1 : i >= pw - 2 ? 3 : 2);
     mould(im, px - 1, px + pw + 1, sill - 5, [[LS, 3], [LS, 2]]); mould(im, px - 2, px + pw + 2, sill - 3, [[LS, 4], [LS, 3], [LS, 1]]);
     for (let i = 2; i < 6; i++) T(im, px + i, sill - 25, LF, 3); T(im, px + 3, sill - 26, GR, 2); T(im, px + 4, sill - 26, GR, 3); }   // moss where the statue's foot stood
   // sprigs the shears missed: little upward tufts standing proud of the face, on their own stems
-  for (const [x, y, h] of [[34, 22, 9], [190, 60, 8], [76, 104, 7], [226, 170, 9], [160, 18, 7]]) {
-    for (let j = 0; j < h; j++) { T(im, x + (j > h - 3 ? 1 : 0), y - j, WD, j < 2 ? 2 : 3); }
+  for (const [x, y, h] of [[34, 22, 9], [190, 84, 8], [76, 110, 7], [226, 230, 9], [160, 18, 7]]) {
+    for (let j = 0; j < h; j++) T(im, x + (j > h - 3 ? 1 : 0), y - j, WD, j < 2 ? 2 : 3);
     for (let j = 1; j < h; j += 2) { glyph(im, x - 3, y - j - 1, 'abb', { a: GR[2], b: GR[4] }); glyph(im, x + 1, y - j, 'bba', { a: GR[3], b: GR[4] }); } glyph(im, x, y - h - 1, 'ab|bc', { a: GR[4], b: GR[4], c: GR[3] }); }
-  // no lone pixel: one none of whose four neighbours matches it takes the colour of the one under it (twice, for any it leaves)
+  // no lone pixel: one none of whose four neighbours matches it takes the colour of the one under it
   for (let q = 0; q < 3; q++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = G(im, x, y); if (c !== G(im, x - 1, y) && c !== G(im, x + 1, y) && c !== G(im, x, y - 1) && c !== G(im, x, y + 1)) P(im, x, y, G(im, x, y + 1)); }
-  return roll(im, 0, 9);                                                  // the wrap falls mid-pass, not on a crest
+  return im;
 }
 
 // 5. grey-and-gold boiserie: painted panelling in the livery grey with gilt beads; rococo-headed panels with a cartouche each, narrow

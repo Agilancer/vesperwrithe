@@ -89,6 +89,10 @@ const grotto = strip(224, { nStars: 18, starY: 40, seed: 35 }, [
     K.band(B, -4, W + 4, top - 10, 'cornice', { ov: 3, seed: sd }); for (let x = 0; x < W; x++) { const n = pn(x, 8, sd + 3), l = n > 0.55 ? Math.round((n - 0.55) * 22) : 0; for (let j = 0; j < l; j++) B.px(x, top + 1 + j, at(DR, 2.4 + (j === l - 1 ? -0.8 : 0) + (x % 3 === 2 ? 0.6 : 0))); }
     const dies = K.balustrade(B, -3, 515, top - 10, { h: 30, dw: 14, n: 6, pitch: 8, seed: sd }); dies.forEach((dx, i) => { if (i % 2 === 0) K.urn(B, dx, top - 40, 16, {}); });
     K.moss(B, 0, top - 14, W, top + 4, 0.08, 8); K.moss(B, 0, g - tr - 30, W, g - tr - 2, 0.04, 9); } },
+  // after the rim and fog: the masks' gilt held dull (gold 1..2), one gold-3 glint each on the upper-right-most lit pixel
+  { post: (T, H) => { const nt = H - 132 + 22; for (let i = 0; i < 4; i++) { const cx = 64 + i * 128, x0 = cx - 14, x1 = cx + 14, y0 = nt + 6, y1 = nt + 46; let best = null, bs = -1e9;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = T.get(x, y), k = Gd.indexOf(c); if (k < 0) continue; const nc = k === 0 ? Gd[1] : k >= 3 ? Gd[2] : c; T.px(x, y, nc); if (nc === Gd[2] && x - y > bs) { bs = x - y; best = [x, y]; } }
+    if (best) T.px(best[0], best[1], Gd[3]); } } },
 ]);
 
 // 12: THE GAZEBO TERRACE: on a low terrace wall, two garden pavilions on 256, each a pair of grey columns with gilt capitals under a lead ogee dome and a gilt

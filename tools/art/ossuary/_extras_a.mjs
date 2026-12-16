@@ -1,0 +1,183 @@
+// The Ossuary Catacombs EXTRAS ROSTER (23; the LARGE builder's). Sizes are the canvas, w x h px. Everything here is underground: tufa, lime,
+// lamp soot and oil, fresco, bone. Decals carry no outline; trims, columns and lights carry the dirt-dark selective outline.
+// decals, 10 (_extras_a):
+//   ex_soot_licks     wall  36x46  two lamp-soot plumes licked up the tufa from a lamp ledge, blackest at the wick, breaking into wisps
+//   ex_pilgrim_marks  wall  46x26  pilgrims' scratches in the tufa: a ship, a palm, a fish, a tally and an unreadable scrawl (fresh cuts pale)
+//   ex_lime_seep      wall  28x50  flowstone: lime seeped from a crack and hung in lobes, rippled, each lobe drawn to a drip
+//   ex_fresco_flake   wall  40x34  a flake of fresco left on the tufa: a red and green panel corner, a flowering spray, losses to the rock
+//   ex_tufa_crumble   floor 44x8   tufa crumbs and grit fallen at a wall foot: angular lumps, a low fan of dust
+//   ex_oil_runs       wall  26x40  lamp oil soaked into the rock under a lamp shelf and run down in glossy dark streaks to drops
+//   ex_root_crack     wall  36x48  a crack down the tufa with hair roots from the garden above pushed through and hanging in a tuft
+//   ex_drag_marks     floor 46x8   two grooves dragged through the floor dust by a chest or a coffin, the dust ridged and heaped at the end
+//   ex_salt_bloom     wall  36x30  a damp patch with its tide line crusted in salt-petre, fuzzy white clusters along the drying edge
+//   ex_tabula_ghost   wall  46x26  a painted tabula ansata faded on its whitewash: the red frame with its ears, the ghosts of lines in it
+// trims, 6 (_extras_b): ex_bone_arch_door (tufa jambs with bone-end panels, an arch ring of bone ends and a band of skulls round a
+//   42 x 72 opening, frame only), ex_skull_cornice, ex_cable_course (a carved tufa rope moulding), ex_bench_end (a rock-cut banquet bench
+//   end with a scrolled arm), ex_bone_newel (a newel of femur-end courses on a tufa base), ex_relieving_lintel (a tufa lintel and a
+//   relieving triangle laid with long bones in herringbone)
+// columns, 5 (_extras_c, at floor, 110..128): ex_tufa_pillar (rock-cut, left standing), ex_bone_column (bone-end courses banded with
+//   skulls on a tufa base), ex_fresco_pier (a plastered pier painted as marble), ex_spolia_column (a reused column, drums set off true,
+//   a small Ionic capital packed with tile), ex_timber_shore (a single oak prop on wedges with its head-board)
+// lights, 2 (_extras_d, flames): ex_lamp_bracket (a clay lamp in an iron wall bracket, flame 82), ex_bone_lamp_holder (three clay lamps on a
+//   long-bone arm held in iron collars, flames 78)
+import { Img, ex, line, poly, blob, walkMask, hl, vl, rc, on, H, cl, idx, lump, TF, PL, DP, BK, WD, DT, FR, VG, OC, LF } from './_extras_kit.mjs';
+
+// ---- soot licks: two plumes rising from where lamps sat on a ledge (the bottom row): a black core low down, a dark band, a brown-black
+// rim; the top breaks into wisps 2 px wide, each giving out at its own height, the plumes leaning with the draught
+const sootLicks = (img) => {
+  const plume = (cx, yb, h, w, lean, seed) => {
+    for (let j = 0; j < h; j++) { const v = j / h, y = yb - j;
+      const hw = (1.2 + w * Math.sin(Math.min(1, v * 1.35 + 0.05) * Math.PI * 0.62)) * (v > 0.7 ? 1 - (v - 0.7) * 1.7 : 1), c = cx + lean * v * v + Math.sin(v * 5.5 + seed) * v * 1.6;
+      for (let x = Math.floor(c - hw - 1); x <= Math.ceil(c + hw + 1); x++) { const d = Math.abs(x + 0.5 - c) / Math.max(0.6, hw); if (d > 1) continue;
+        const g = Math.floor((x - Math.round(c) + 40) / 2), top = 0.55 + 0.45 * H(g, seed, 3); if (v > top) continue;
+        const f = v / top; img.px(x, y, d < 0.5 && f < 0.5 ? DP[0] : d < 0.82 && f < 0.82 ? DP[1] : BK[2]); } } };
+  plume(26, 45, 30, 4, 3, 5);
+  plume(11, 45, 43, 5.5, 5, 2);
+  // the smudge where the lamp flames lapped the ledge edge
+  for (const [x, w] of [[6, 11], [22, 9]]) { hl(img, x, 45, w, DP[0]); hl(img, x + 1, 44, w - 2, DP[1]); }
+};
+
+// ---- pilgrim marks: lines cut into the tufa with a knife point: the fresh cut pale (old ones weathered a step back), a shadow pixel on
+// its lower left where the lip overhangs. A ship, a palm, a fish, a tally, a scrawl that says nothing
+const pilgrimMarks = (img) => {
+  const cuts = new Img(img.w, img.h);
+  const cut = (pts, c) => poly(cuts, pts, c);
+  const old = TF[5], fresh = TF[6];
+  // a ship: hull, mast, sail, steering oar
+  cut([[2, 18], [4, 21], [14, 21], [17, 17]], old); cut([[2, 18], [16, 18]], old); cut([[9, 6], [9, 18]], old); cut([[9, 7], [15, 15], [9, 15]], old); cut([[4, 21], [2, 24]], old);
+  // a palm: a stem, the fronds slanting up from it in pairs
+  cut([[23, 25], [22, 14], [22, 4]], fresh);
+  for (const [y, L] of [[6, 3], [10, 4], [14, 4], [18, 3]]) { cut([[22, y], [22 - L, y - 2]], fresh); cut([[22, y], [22 + L, y - 2]], fresh); }
+  // a fish: two arcs crossing at the tail
+  cut([[29, 9], [32, 6], [36, 5], [40, 7], [43, 10]], fresh); cut([[29, 6], [32, 9], [36, 10], [40, 8], [43, 5]], fresh);
+  // a tally of five with its stroke through
+  for (let k = 0; k < 5; k++) cut([[31 + k * 2, 20], [31 + k * 2, 24]], old); cut([[29, 23], [41, 21]], old);
+  // a scrawl: loops and hooks that read as no letter
+  cut([[28, 15], [30, 13], [31, 16], [33, 14], [34, 16], [36, 15], [37, 13], [38, 16], [40, 14], [43, 15]], fresh);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!cuts.a(x, y)) continue; img.px(x, y, cuts.get(x, y)); if (!cuts.a(x - 1, y + 1)) img.px(x - 1, y + 1, TF[1]); }
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (cuts.a(x, y)) img.px(x, y, cuts.get(x, y));
+};
+
+// ---- lime seep: flowstone hung from a crack in lobes: each lobe a curtain fold with a dark left side, a body, a lit right edge, ripple bands
+// every few rows, drawn to a point that holds a drip; the back lobes a step darker
+const limeSeep = (img) => {
+  poly(img, [[2, 2], [7, 1], [12, 2], [17, 1], [22, 2], [26, 1]], DT[0]); poly(img, [[3, 3], [8, 2], [12, 3], [18, 2]], DT[1]);
+  const lobes = [[5, 5, 30, -1], [20, 5, 22, -1], [11, 7, 47, 0], [17, 5, 38, 0], [7, 4, 18, 0], [23, 4, 13, 0]];
+  for (const [cx, w, L, d] of lobes) { const seed = cx * 7 + L;
+    for (let j = 3; j <= L; j++) { const v = (j - 3) / (L - 3), hw = (w / 2) * (1 - Math.pow(v, 2.6)) + 0.4, c = cx + Math.sin(j * 0.25 + seed) * 0.8;
+      const x0 = Math.round(c - hw), x1 = Math.round(c + hw) - 1; if (x1 < x0) { img.px(x0, j, PL[1]); continue; }
+      const band = (Math.floor((j + seed) / 5) % 3 === 0) ? -1 : 0;
+      for (let x = x0; x <= x1; x++) { let t = 2 + d + band; if (x === x0) t = 1 + d; else if (x === x1 && v < 0.75) t = 4 + d; else if (x === x1 - 1 && v < 0.35 && w > 4) t = 3 + d;
+        if (j < 6) t = Math.max(t, 3 + d); img.px(x, j, idx(PL, cl(t, 1, 5))); } }
+    // the drip at the point
+    vl(img, Math.round(cx), L + 1, 2, PL[1]); if (d === 0) img.px(Math.round(cx), L + 2, PL[3]); }
+  // the wet sheen at the top of the two front lobes (2..3 px runs, never a dot)
+  for (const [x, y, n] of [[13, 5, 3], [19, 6, 3]]) vl(img, x, y, n, PL[5]);
+};
+
+// ---- fresco flake: what is left of a painted panel: plaster (a thickness, so its top and right edges catch the light and it throws a
+// shadow onto the rock at its lower left), a red border and a green fillet meeting at the panel's corner, a flowering spray inside, and
+// losses through to the tufa
+const frescoFlake = (img) => {
+  const m = new Img(img.w, img.h);
+  blob(m, 21, 17, 18, 15, 4, (x, y) => m.px(x, y, PL[2]), 0.32);
+  for (const [x, y, n, s] of [[30, 25, 14, 3], [7, 9, 9, 7], [24, 10, 5, 2]]) for (const k of walkMask(x, y, n, 2, s)) { const [X, Y] = k.split(',').map(Number); if (m.a(X, Y)) m.px(X, Y, 0); }
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!m.a(x, y)) continue;
+    let c = PL[2]; if (y >= 6 && y <= 8 && x >= 6) c = FR[4]; if (x >= 6 && x <= 8 && y >= 6) c = FR[4]; if (y === 8 && x >= 8) c = FR[3]; if (x === 8 && y >= 8) c = FR[3];
+    if ((y === 12 && x >= 12) || (x === 12 && y >= 12)) c = VG[1];
+    if (x < 6 || y < 6) c = H(x >> 2, y >> 2, 3) > 0.6 ? PL[1] : PL[2];
+    img.px(x, y, c); }
+  // a flowering spray: stems curving out of the lower right, leaves in pairs, blossoms in 2 x 2
+  const spray = new Img(img.w, img.h);
+  poly(spray, [[30, 31], [27, 24], [22, 19], [18, 17]], VG[1]); poly(spray, [[27, 24], [31, 18], [33, 15]], VG[1]); poly(spray, [[24, 21], [21, 25]], VG[1]);
+  for (const [x, y] of [[25, 21], [29, 21], [20, 18], [31, 17]]) { hl(spray, x, y, 2, VG[2]); }
+  for (const [x, y] of [[17, 16], [33, 14], [20, 25], [26, 17]]) { rc(spray, x, y, 2, 2, FR[5]); spray.px(x + 1, y, FR[6]); spray.px(x, y + 1, FR[4]); }
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (spray.a(x, y) && m.a(x, y)) img.px(x, y, spray.get(x, y));
+  // the losses show the rock: tufa in the hole, dark under its upper lip
+  for (let y = 1; y < img.h - 1; y++) for (let x = 1; x < img.w - 1; x++) { if (m.a(x, y)) continue; const inside = m.a(x - 3, y) && m.a(x + 3, y) && m.a(x, y - 3) && m.a(x, y + 3); if (!inside) continue;
+    img.px(x, y, m.a(x, y - 1) ? TF[1] : m.a(x + 1, y) ? TF[2] : TF[3]); }
+  // the plaster's edge: lit on its top and right, its shadow on the rock at the lower left
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!m.a(x, y)) continue;
+    if ((!m.a(x, y - 1) || !m.a(x + 1, y)) && !(img.get(x, y) === FR[4] || img.get(x, y) === FR[3])) img.px(x, y, (!m.a(x, y - 1) && !m.a(x + 1, y)) ? PL[4] : PL[3]);
+    if (!m.a(x - 1, y + 1) && x > 0 && y < img.h - 1 && !img.a(x - 1, y + 1)) img.px(x - 1, y + 1, DT[1]); }
+};
+
+// ---- tufa crumble: angular lumps with lit tops and dark feet, grit in pairs, a low fan of dust two rows deep
+const tufaCrumble = (img) => {
+  for (let x = 3; x < 41; x++) { const u = (x - 3) / 38, h = u < 0.15 || u > 0.85 ? 1 : 2; if (h === 2) img.px(x, 6, H(x >> 2, 1, 4) > 0.5 ? TF[3] : TF[2]); img.px(x, 7, TF[2]); }
+  for (const [cx, w, h, s] of [[9, 4, 3, 1], [15, 3, 2, 2], [22, 6, 4, 3], [28, 3, 2, 4], [33, 5, 3, 5], [38, 3, 2, 6]]) lump(img, cx, 8, w, h, { seed: s, b: 4 });
+  for (const [x, y] of [[5, 6], [18, 6], [25, 5], [41, 6]]) { hl(img, x, y, 2, TF[5]); hl(img, x, y + 1, 2, TF[2]); }
+};
+
+// ---- oil runs: lamp oil soaked into the rock under a shelf, a dark amber stain at the top running down in streaks, glossy on their right
+// side near the top, each ending in a swollen drop
+const oilRuns = (img) => {
+  blob(img, 13, 3, 12, 4, 6, (x, y, d) => img.px(x, y, d < 0.6 ? BK[1] : WD[1]), 0.25);
+  for (const [x, L, s] of [[3, 17, 1], [8, 33, 2], [12, 11, 3], [16, 25, 4], [21, 15, 5]]) { let ox = 0;
+    for (let j = 4; j < L; j++) { if (j > 8 && H(j >> 2, s, 4) > 0.8) ox += H(j, s, 5) > 0.5 ? 1 : -1; ox = cl(ox, -1, 1);
+      img.px(x + ox, j, BK[1]); img.px(x + ox + 1, j, j < 12 && j > 5 ? WD[2] : WD[1]); }
+    hl(img, x + ox - 1 + 1, L, 3, WD[1]); img.px(x + ox + 2, L, WD[2]); hl(img, x + ox, L + 1, 2, BK[1]); }
+};
+
+// ---- root crack: a crack zig-zagging down the tufa, its left lip catching the light and its right lip in shade where it opens; out of its
+// widest part a tuft of pale hair roots hangs, one woody root among them
+const rootCrack = (img) => {
+  const pts = [[24, 0], [22, 6], [25, 11], [21, 17], [20, 23], [23, 29], [18, 36], [19, 41], [16, 47]], cr = new Img(img.w, img.h);
+  for (let i = 0; i + 1 < pts.length; i++) line(cr, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], DT[0], 1);
+  for (let i = 2; i < 6; i++) line(cr, pts[i][0] + 1, pts[i][1], pts[i + 1][0] + 1, pts[i + 1][1], DT[0], 1);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!cr.a(x, y)) continue; img.px(x, y, cr.get(x, y));
+    if (cr.a(x + 1, y) && !cr.a(x - 1, y) && y > 8 && y < 34) img.px(x - 1, y, TF[6]); else if (!cr.a(x + 1, y) && cr.a(x - 1, y) && y > 8 && y < 34) img.px(x + 1, y, TF[2]); }
+  // the woody root: out of the crack at 17, down and round
+  const root = [[21, 18], [17, 22], [15, 28], [16, 35], [13, 42]];
+  for (let i = 0; i + 1 < root.length; i++) { line(img, root[i][0], root[i][1], root[i + 1][0], root[i + 1][1], WD[2]); line(img, root[i][0] + 1, root[i][1], root[i + 1][0] + 1, root[i + 1][1], WD[3]); }
+  // hair roots: fine strands hanging from the crack, each its own length and drift, lit on the right in runs
+  for (const [x0, y0, L, dx, s] of [[21, 20, 20, -3, 1], [22, 21, 26, 1, 2], [20, 22, 16, -5, 3], [23, 22, 14, 3, 4], [21, 24, 22, -1, 5], [24, 25, 11, 4, 6], [19, 24, 12, -7, 7]]) {
+    for (let j = 0; j < L; j++) { const v = j / L, x = Math.round(x0 + dx * Math.sin(v * 1.6) + Math.sin(j * 0.5 + s) * 0.6); img.px(x, y0 + j, (j >> 2) % 2 === 0 && v < 0.7 ? OC[3] : OC[2]); }
+    if (L > 15) line(img, Math.round(x0 + dx * Math.sin(0.9)), y0 + Math.round(L * 0.55), Math.round(x0 + dx * Math.sin(0.9)) + (dx < 0 ? -2 : 2), y0 + Math.round(L * 0.55) + 3, OC[2]); }
+};
+
+// ---- drag marks: two grooves ploughed through the floor dust (dark), the dust shouldered up along them in broken ridges (lit above, a dark
+// line below), fading out where the drag began and heaped where it stopped
+const dragMarks = (img) => {
+  for (const [y, x0, x1, s] of [[3, 4, 40, 1], [6, 1, 37, 2]]) {
+    for (let x = x0; x <= x1; x++) { const u = (x - x0) / (x1 - x0); if (u < 0.12 && H(x >> 1, s, 3) > 0.5) continue; img.px(x, y, DT[0]);
+      if (H(x >> 2, s, 4) > 0.3) img.px(x, y - 1, u > 0.4 ? TF[4] : TF[3]); if (y + 1 < 8 && H(x >> 2, s, 7) > 0.4) img.px(x, y + 1, TF[1]); }
+    // the heap at the stop
+    rc(img, x1 + 1, y - 2, 3, 2, TF[3]); hl(img, x1 + 1, y - 2, 3, TF[5]); hl(img, x1 + 1, y, 4, TF[2]); }
+};
+
+// ---- salt bloom: a damp stain spread from a joint (a darker wash, its tide line darker still) with salt-petre crusted along the drying
+// edge in fuzzy clusters, thickest along the top where the water breathes out
+const saltBloom = (img) => {
+  blob(img, 18, 17, 15, 11, 8, (x, y, d) => img.px(x, y, d > 0.84 ? TF[1] : TF[2]), 0.28);
+  const S = new Img(img.w, img.h);
+  blob(S, 18, 17, 17.5, 13.5, 8, (x, y, d) => { if (img.a(x, y) && d < 0.8) return; const g = H(x >> 1, y >> 1, 9), top = y < 19; if (g < (top ? 0.42 : 0.7)) return;
+    S.px(x, y, g > 0.88 && top ? PL[5] : g > 0.66 ? PL[4] : PL[3]); }, 0.28);
+  // drop lone pixels so every crust is a cluster
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!S.a(x, y)) continue; const n = S.a(x - 1, y) + S.a(x + 1, y) + S.a(x, y - 1) + S.a(x, y + 1); if (n) img.px(x, y, S.get(x, y)); }
+  // salt needles down the wet heart
+  for (const [x, y, L] of [[12, 13, 3], [21, 12, 4], [25, 18, 3]]) { vl(img, x, y, L, PL[3]); img.px(x + 1, y, PL[4]); }
+};
+
+// ---- tabula ghost: the whitewash ground of a painted epitaph, eaten at its edges; the red frame (a tabula with its dovetail ears) faded
+// unevenly; in it the ghosts of two lines, broken bars of no letter
+const tabulaGhost = (img) => {
+  blob(img, 23, 13, 21, 11.5, 12, (x, y, d) => img.px(x, y, d > 0.86 ? PL[0] : PL[1]), 0.18);
+  const red = (x, y) => { if (!img.a(x, y)) return; img.px(x, y, H(x >> 2, y >> 2, 5) > 0.35 ? FR[4] : FR[3]); };
+  for (let x = 10; x <= 36; x++) { red(x, 5); red(x, 19); } for (let y = 5; y <= 19; y++) { red(10, y); red(36, y); }
+  for (const s of [-1, 1]) { const bx0 = s < 0 ? 10 : 36; for (let k = 0; k <= 6; k++) { red(bx0 + s * k, 12 - Math.round(k * 0.9)); red(bx0 + s * k, 12 + Math.round(k * 0.9)); } for (let y = 6; y <= 18; y++) red(bx0 + s * 6, y); }
+  for (const [y, segs] of [[9, [[13, 3], [17, 4], [22, 2], [25, 5], [31, 3]]], [14, [[13, 5], [19, 3], [23, 4], [29, 4]]]]) for (const [x, w] of segs) for (let i = 0; i < w; i++) { if (H(x + i, y, 3) > 0.82) continue; on(img, x + i, y, FR[3]); on(img, x + i, y + 1, H(x + i, y, 4) > 0.5 ? FR[3] : FR[2]); }
+};
+
+export const ITEMS = [
+  ex('ex_soot_licks', 'Lamp soot licked up the tufa from a lamp ledge in two plumes, blackest at the wicks, breaking into wisps (the ledge edge smudged)', 'wall', 36, 46, sootLicks, { ol: false }),
+  ex('ex_pilgrim_marks', 'Pilgrims\u2019 marks cut into the tufa with a knife: a ship, a palm, a fish, a tally and a scrawl that reads as nothing; the fresh cuts pale', 'wall', 46, 26, pilgrimMarks, { ol: false }),
+  ex('ex_lime_seep', 'Flowstone: lime seeped from a crack and hung down the rock in rippled lobes, each drawn to a point with a drip', 'wall', 28, 50, limeSeep, { ol: false }),
+  ex('ex_fresco_flake', 'A flake of fresco left on the tufa: a red border and a green fillet at a panel corner, a flowering spray, losses to the rock', 'wall', 40, 34, frescoFlake, { ol: false }),
+  ex('ex_tufa_crumble', 'Tufa crumbs and grit fallen at the foot of a wall: angular lumps lit on top, a low fan of dust', 'floor', 44, 8, tufaCrumble, { ol: false }),
+  ex('ex_oil_runs', 'Lamp oil soaked into the rock under a lamp shelf, run down in glossy dark streaks ending in drops', 'wall', 26, 40, oilRuns, { ol: false }),
+  ex('ex_root_crack', 'A crack down the tufa with hair roots from the garden above pushed through and hanging in a tuft, one woody root among them', 'wall', 36, 48, rootCrack, { ol: false }),
+  ex('ex_drag_marks', 'Two grooves dragged through the floor dust by a chest, the dust ridged along them and heaped where it stopped', 'floor', 46, 8, dragMarks, { ol: false }),
+  ex('ex_salt_bloom', 'A damp patch spread from a joint, its tide line crusted with salt-petre in fuzzy clusters, thickest along the top', 'wall', 36, 30, saltBloom, { ol: false }),
+  ex('ex_tabula_ghost', 'A painted tabula ansata faded on its whitewash: the red frame and its dovetail ears, the ghosts of two lines (no letter)', 'wall', 46, 26, tabulaGhost, { ol: false }),
+];

@@ -35,7 +35,7 @@ export const LF = [E.leaf[0], E.leaf[1], E.leaf[2], E.leaf[3], E.grass[3]];     
 export const FN = [E.leaf[1], E.grass[1], E.grass[2], E.grass[3], E.grass[4]];                                      // fern green (fresh but dim)
 export const TC = [Z.rust[0], Z.rust[1], E.firestone[4], Z.rust[2], Z.rust[3]];                                     // terracotta
 export const RK = [E.earth[1], Z.ragB[0], Z.ragB[1], Z.ragB[2], Z.ragB[3]];                                          // pulhamite cement rock
-export const DW = [E.bark[1], Z.ragB[0], Z.dirt[2], Z.dirt[3], Z.dirt[4]];                                           // dead fronds, fibre, old timber
+export const DW = [E.bark[1], E.bark[2], Z.ragB[1], Z.ragB[2], Z.ragB[3]];                                           // dead fronds, fibre, straw
 export const WD = [E.wood[0], E.wood[1], E.wood[2], E.wood[3], E.wood[4]];                                           // stained deal (sheds, staging)
 export const NT = Z.flesh;                                                                                           // nettles
 const GLL = GL.map(lum);
@@ -140,7 +140,7 @@ export function briarMass(T, x0, x1, y, o = {}) { const n = o.n ?? Math.max(3, M
 // ---- glass -------------------------------------------------------------------------------------------------------------------------------------------------------
 // the night outside: the sky ramp low, banded (dithered only between bands), lighter toward the horizon y1
 export function night(T, x0, y0, x1, y1, o = {}) { const t0 = o.top ?? 1, t1 = o.bot ?? 3.2, yh = o.yh ?? y1;
-  for (let y = y0; y < y1; y++) { const q = cl((y - y0) / Math.max(1, yh - y0), 0, 1), v = t0 + (t1 - t0) * q, k = Math.floor(v), fr = v - k; for (let x = x0; x < x1; x++) T.px(x, y, at(SK, k + (fr > bayer(x, y) ? 1 : 0))); } }
+  for (let y = y0; y < y1; y++) { const q = cl((y - y0) / Math.max(1, yh - y0), 0, 1), v = t0 + (t1 - t0) * q, k = Math.floor(v), fr = v - k; for (let x = x0; x < x1; x++) T.px(x, y, at(SK, o.hard ? Math.round(v) : k + (fr > bayer(x, y) ? 1 : 0))); } }
 // tint what is painted in [x0, x1) x [y0, y1) where inside(x, y): its value on the green glass ramp, + fog(x, y) (float: condensation, dithered only at
 // a fractional edge), + a sheen on the upper right of the pane field. Raw pixels (holes) are left where hole(x, y).
 export function tint(T, x0, y0, x1, y1, o = {}) { const ins = o.inside ?? (() => true), fog = o.fog ?? (() => 0), hole = o.hole ?? (() => false), lift = o.lift ?? 0;
@@ -256,7 +256,7 @@ export function bell(T, cx, y, h = 9, R = E.bronze, b = 3) { const prof = (q) =>
 // a PALM. kind 'feather' (Phoenix/Howea: long arching pinnate fronds, the leaflets hanging in a comb under each rib, the old fronds pendant) or 'fan'
 // (Livistona: fans of pleated blades on long stalks), a grey ringed trunk leaning `lean` px over its height, a knob of old leaf bases under the crown and
 // (o.skirt) a skirt of dead fronds hanging against the trunk; the back fronds a step darker; dim steps the whole palm back
-export function palm(T, x, yb, o = {}) { const h = o.h ?? 160, lean = o.lean ?? 8, tw = o.tw ?? 9, sd = o.seed ?? 3, kind = o.kind ?? 'feather', dim = o.dim ?? 0, n = o.n ?? 12, L = o.L ?? 64;
+export function palm(T, x, yb, o = {}) { const h = o.h ?? 160, lean = o.lean ?? 8, tw = o.tw ?? 9, sd = o.seed ?? 3, kind = o.kind ?? 'feather', dim = o.dim ?? 0, n = o.n ?? 8, L = o.L ?? 64;
   const Lf = LF.map((c) => lit(c, -dim)), Lb = LF.map((c) => lit(c, -dim - 1)), Dw = DW.map((c) => lit(c, -dim)), Tk = [E.bark[0], E.bark[1], E.bark[2], E.bark[3], E.bark[4]].map((c) => lit(c, -dim)), top = [x + lean, yb - h];
   const tr = qbez([x, yb], [x + lean * 0.15, yb - h * 0.55], top, 30), rw = (t) => tw * (1.18 - t * 0.32);
   tube(T, tr, rw, Tk, { b: 2, hi: 1, edge: 0.45 });
@@ -267,11 +267,13 @@ export function palm(T, x, yb, o = {}) { const h = o.h ?? 160, lean = o.lean ?? 
   if (o.skirt) for (let i = 0; i < o.skirt; i++) { const s0 = (i / (o.skirt - 1) - 0.5), sx = top[0] + s0 * tw * 1.1, sy = top[1] + 6, ln = 20 + hash(i, 1, sd) * 18; tube(T, [[sx, sy], [sx + s0 * 8, sy + 4], [sx + s0 * 9 + (hash(i, 2, sd) - 0.5) * 3, sy + ln]], (t) => 3.2 - t * 1.4, Dw, { b: i % 2 ? 1 : 2 }); }
   const fronds = []; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n * 1.24 - 0.12, a = Math.PI + q * Math.PI + (hash(i, 3, sd) - 0.5) * 0.22, pend = q < 0 || q > 1, ln = L * (pend ? 0.6 : 0.82 + 0.3 * hash(i, 4, sd)); fronds.push({ i, a, ln, back: hash(i, 5, sd) < 0.4 || pend }); }
   for (const pass of [true, false]) for (const { i, a, ln, back } of fronds) { if (back !== pass) continue; const R = back ? Lb : Lf, ca = Math.cos(a), sa = Math.sin(a), up = Math.max(0, -sa);
-    const p0 = [top[0], top[1] + 2], p1 = [top[0] + ca * ln * 0.45, top[1] + sa * ln * 0.45 - ln * 0.12], p3 = [top[0] + ca * ln, top[1] + sa * ln * 0.55 + ln * (0.38 - up * 0.2)], P = qbez(p0, p1, p3, 28);
+    const p0 = [top[0], top[1] + 2], p1 = [top[0] + ca * ln * 0.5, top[1] + sa * ln * 0.6 - ln * 0.2], p3 = [top[0] + ca * ln, top[1] + sa * ln * 0.35 + ln * (0.42 - up * 0.1)], P = qbez(p0, p1, p3, 28);
     if (kind === 'fan') { const st = P.slice(0, 17); tube(T, st, 2, Dw, { b: 1 }); const [fx, fy] = st[st.length - 1], [gx, gy] = st[st.length - 3], dir = Math.atan2(fy - gy, fx - gx);
       for (let k = -6; k <= 6; k++) { const b2 = dir + k * 0.19, bl = 12 + hash(i * 13 + k, 5, sd) * 6, ex = fx + Math.cos(b2) * bl, ey = fy + Math.sin(b2) * bl + bl * 0.15; tube(T, [[fx, fy], [fx + Math.cos(b2) * bl * 0.55, fy + Math.sin(b2) * bl * 0.55], [ex, ey], [ex + Math.cos(b2) * 1.5, ey + 4]], (t) => 2.6 - t * 1.6, R, { b: 2 + (k > 2 && !back ? 1 : 0), edge: 0.5 }); } continue; }
-    const S = walk(P, 2); S.forEach(([px, py, tx, ty], k) => { const u = k / S.length; if (u < 0.12) return; const ll = (o.leaf ?? 13) * Math.pow(Math.sin(Math.PI * Math.min(1, (u - 0.1) * 1.15)), 0.6) + 2;
-      for (const [fx, fy, c] of [[tx * 0.55, 0.85, 1], [-tx * 0.3, 0.95, 2]]) { const m = Math.hypot(fx, fy), ex = px + fx / m * ll, ey = py + fy / m * ll; line(T, px, py + 1, ex, ey, (j, nn) => at(R, j === nn && !back && up > 0.3 ? 3 : c)); } });
+    // a feather: leaflets both sides of the rib swept toward the tip, the under side longer and hanging (they droop), lit on the upper side of front fronds
+    const S = walk(P, o.pitch ?? 3); S.forEach(([px, py, tx, ty], k) => { const u = k / S.length; if (u < 0.14) return; const ll = (o.leaf ?? 9) * Math.pow(Math.sin(Math.PI * Math.min(1, (u - 0.1) * 1.12)), 0.7) + 1.5;
+      let nx = -ty, ny = tx; if (ny > 0) { nx = -nx; ny = -ny; }
+      for (const [dx, dy, ln, c] of [[tx * 0.75 + nx * 0.6, ty * 0.75 + ny * 0.6 + 0.15, ll * 0.75, 2], [tx * 0.55 - nx * 0.7, ty * 0.55 - ny * 0.7 + 0.35, ll, 1]]) { const m = Math.hypot(dx, dy), ex = px + dx / m * ln, ey = py + dy / m * ln; line(T, px, py, ex, ey, (j, nn) => at(R, c === 2 && !back && j >= nn - 1 && up > 0.15 ? 3 : c)); } });
     tube(T, P, (t) => 2.4 - t * 1.4, R, { b: 2, hi: 1, edge: 0.5 }); } }
 // a TREE FERN (Dicksonia): a thick dark trunk of matted roots flaring at its foot, a ring of old stipe bases under the crown, a SHUTTLECOCK of fronds that
 // rise and then arch out and down (pinnae as short strokes both sides, longest mid-frond), a crozier or two unrolling at the centre (hairy brown coils)
@@ -288,24 +290,29 @@ export function treeFern(T, x, yb, o = {}) { const h = o.h ?? 110, tw = o.tw ?? 
     walk(P, 2).forEach(([px, py, tx, ty], k, S) => { const u = k / S.length; if (u < 0.15) return; const ll = (o.pin ?? 7) * Math.pow(Math.sin(Math.PI * Math.min(1, (u - 0.12) * 1.1)), 0.7) + 1; for (const side of [1, -1]) { const nx = -ty * side, ny = tx * side, ex = px + nx * ll + tx * ll * 0.35, ey = py + ny * ll + ty * ll * 0.35 + ll * 0.3; line(T, px, py, ex, ey, (j, nn) => at(R, j === nn && ny < 0 && !back ? 3 : ny < 0 ? 2 : 1)); } });
     tube(T, P, (t) => 2 - t, Dw, { b: 2 }); }
   for (const [dx, r] of o.croz ?? [[-3, 3], [4, 2]]) { const cx = top[0] + dx, cy = top[1] - 7 - r; tube(T, [[top[0] + dx * 0.3, top[1]], [cx + r * 0.6, cy + r + 2], [cx + r, cy]], 2, Dw, { b: 2 }); for (let k = 0; k < 18; k++) { const th = k / 18 * Math.PI * 3.2, rr = r * (1 - k / 22); T.px(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr, at(Dw, k < 8 ? 3 : 2)); } } }
-// a nettle clump: upright stems with opposite pairs of toothed heart-shaped leaves drooping in tiers (flesh ramp, larger low down), the seed tassels hanging
-// from the top leaf axils
+// a nettle clump: upright stems of uneven height, opposite pairs of toothed leaves hanging steeply in tiers (larger low down), every other pair turned to
+// face us (a leaf seen flat), a drooping tassel of seed at the top axils; dark grey-green (flesh ramp held low)
 export function nettles(T, x0, x1, yb, o = {}) { const sd = o.seed ?? 4, h = o.h ?? 26, dim = o.dim ?? 0, R = NT.map((c) => lit(c, -dim)), S = [];
-  for (let x = x0 + 2; x < x1 - 2; x += 4 + Math.floor(hash(x, 1, sd) * 4)) S.push([x, Math.round(h * (0.55 + 0.45 * hash(x, 2, sd))), (hash(x, 3, sd) - 0.5) * 0.25]);
-  for (const [x, hh, lean] of S) { const at2 = (j) => [x + Math.sin(lean) * j, yb - j]; for (let j = 0; j < hh; j++) { const [px, py] = at2(j); T.px(px, py, at(R, 1)); }
-    for (let j = 5, k = 0; j < hh - 2; j += 4 + (k & 1), k++) { const [px, py] = at2(j), sz = 2.5 + (1 - j / hh) * 2.2; for (const s of [-1, 1]) leaflet(T, px + s, py, s > 0 ? 0.55 : Math.PI - 0.55, sz, sz * 0.5, R, { b: 2 });
-      if (j > hh * 0.55 && k % 2 === 0) for (const s of [-1, 1]) for (let q = 1; q < 4; q++) T.px(px + s * (1 + (q >> 1)), py + q, at(R, q === 3 ? 1 : 2)); }
-    const [tx, ty] = at2(hh); leaflet(T, tx, ty + 1, -Math.PI / 2, 3, 1.3, R, { b: 3 }); } }
+  for (let x = x0 + 2; x < x1 - 2; x += 3 + Math.floor(hash(x, 1, sd) * 5)) S.push([x, Math.round(h * (0.45 + 0.55 * hash(x, 2, sd))), (hash(x, 3, sd) - 0.5) * 0.3]);
+  S.sort((a, b) => a[1] - b[1]);
+  for (const [x, hh, lean] of S) { const at2 = (j) => [x + Math.sin(lean) * j, yb - j]; for (let j = 0; j < hh; j++) { const [px, py] = at2(j); T.px(px, py, at(R, 0)); }
+    for (let j = 4 + (x % 3), k = 0; j < hh - 1; j += 4 + ((x + k) % 2), k++) { const [px, py] = at2(j), sz = 2.2 + (1 - j / hh) * 2.4;
+      if ((k + x) % 2) { for (const s of [-1, 1]) leaflet(T, px + s * 0.5, py, Math.PI / 2 - s * (0.75 + 0.2 * hash(j, s, sd)), sz, sz * 0.45, R, { b: 1 + (s > 0 ? 1 : 0) }); }
+      else leaflet(T, px, py, Math.PI / 2 + lean, sz * 0.8, sz * 0.5, R, { b: 1 }); }
+    const [tx, ty] = at2(hh); leaflet(T, tx, ty + 2, -Math.PI / 2 + lean, 3, 1.2, R, { b: 2 }); } }
 
 // ---- the glasshouse elevations (ONE design each, used by bgobj and strips) ------------------------------------------------------------------------------------
 // the behind of a glasshouse wall at night: the night, the dark shapes pressing on the glass from inside (palms), passed to glazing()
-export const behindNight = (o = {}) => (T, x0, y0, x1, y1) => { night(T, x0, y0, x1, y1, { top: o.top ?? 1.2, bot: o.bot ?? 3.4 }); if (o.inner) o.inner(T, x0, y0, x1, y1); };
+export const behindNight = (o = {}) => (T, x0, y0, x1, y1) => { night(T, x0, y0, x1, y1, { top: o.top ?? 2, bot: o.bot ?? 2.6, hard: true }); if (o.inner) o.inner(T, x0, y0, x1, y1); };
 // a DWARF WALL of flue brick under the glass with a stone sill (the glass stands on it), h tall
 export function dwarf(T, x0, x1, yb, h = 14, o = {}) { brick(T, x0, yb - h + 3, x1, yb, { yb, seed: o.seed ?? 2, damp: 5, b: o.b ?? 1.6 }); for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, yb - h, at(RK, 4)); T.px(x, yb - h + 1, at(RK, 3)); T.px(x, yb - h + 2, at(RK, 1)); } }
-// a glazed WALL bay (the upright side of a house): pane field between bars at pitch p on a dwarf wall, a transom rail at o.rail, an eaves gutter on top
-export function glassWall(T, x0, x1, yb, h, o = {}) { const dh = o.dwarf ?? 14, top = yb - h, p = o.p ?? 20, bw = o.bw ?? 4, xs = [];
-  for (let x = x0 + (o.ox ?? 0); x < x1; x += p) xs.push(x); if (o.endBar !== false) xs.push(x1 - bw);
-  const holes = glazing(T, x0, top + 4, x1, yb - dh, { xs, ys: o.rails ?? [], bw, lap: o.lap ?? 15, seed: o.seed ?? 3, smash: o.smash ?? 0.08, holes: o.holes, behind: o.behind ?? behindNight(o), crack: o.crack, algae: o.algae, lift: o.lift, fog: o.fog, max: o.max });
+// a glazed WALL (the upright side of a house): cast-iron MULLIONS every o.p (5 px), light sash bars every o.sp between (3 px), a transom rail at o.rail
+// (the top-lights over it), lapped panes on a dwarf wall, an eaves gutter on top
+export function glassWall(T, x0, x1, yb, h, o = {}) { const dh = o.dwarf ?? 14, top = yb - h, p = o.p ?? 64, sp = o.sp ?? 16, xs = [], ms = [];
+  for (let x = x0 + (o.ox ?? 0); x < x1; x += sp) (pmod(x - x0 - (o.ox ?? 0), p) === 0 ? ms : xs).push(x);
+  const rail = o.rail === false ? [] : [Math.round(top + 4 + (yb - dh - top - 4) * (o.rail ?? 0.3))];
+  const holes = glazing(T, x0, top + 4, x1, yb - dh, { xs, ys: rail, bw: 3, th: 4, lap: o.lap ?? 15, seed: o.seed ?? 3, smash: o.smash ?? 0.05, holes: o.holes, behind: o.behind ?? behindNight(o), crack: o.crack, algae: o.algae, lift: o.lift, fog: o.fog, max: o.max });
+  for (const x of ms) { barV(T, x - 1, top + 4, x + 4, yb - dh, { hi: true, seed: x }); footRust(T, x - 1, x + 4, yb - dh, 6, x); }
   barH(T, x0 - 1, top, x1 + 1, top + 4, { seed: top + x0, hi: true }); for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, top + 4, IR[1]);
   if (dh) dwarf(T, x0 - 1, x1 + 1, yb, dh, o);
   return holes; }
@@ -321,7 +328,7 @@ export function palmHouse(T, cx, yb, o = {}) { const aw = o.aw ?? 120, ah = o.ah
   const inCentre = (x, y) => { if (x < cx0 || x >= cx1 || y >= yb - dh) return false; if (y >= yb - ch) return true; const dy = (yb - ch) - y, r = R * Math.sqrt(Math.max(0, 1 - (dy / (R * 1.05)) ** 2)); return dy < R * 1.05 && Math.abs(x + 0.5 - cx) < Math.min(r, cw / 2); };
   const domeTop = yb - ch - R * 1.05;
   // everything behind the glass at once
-  const BX0 = x0, BX1 = x1; night(T, BX0, Math.floor(domeTop), BX1, yb - dh, { top: 1.0, bot: 3.3 });
+  const BX0 = x0, BX1 = x1; night(T, BX0, Math.floor(domeTop), BX1, yb - dh, { top: 1.6, bot: 2.8, hard: true });
   const tmp = new Cv(T.w, T.h); inner(tmp); darken(tmp, 1); for (let y = 0; y < T.h; y++) for (let x = BX0; x < BX1; x++) { const c = tmp.get(x, y); if ((c >>> 24) && (inAisle(x, y) || inCentre(x, y))) T.px(x, y, c); }
   for (let y = Math.floor(domeTop); y < yb; y++) for (let x = BX0; x < BX1; x++) if (!inAisle(x, y) && !inCentre(x, y)) T.px(x, y, 0);
   // tint + panes for the aisles (bars every 20 on the uprights, ribs up the roof; purlins crowding toward the crown)

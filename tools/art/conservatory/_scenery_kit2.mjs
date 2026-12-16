@@ -11,7 +11,7 @@ export const I = E.iron, RU = Z.rust, BZ = E.bronze, GD = E.gold, WD = E.wood, B
   MO = E.moon, MS = E.mist, VG = E.verdigris, FS = E.firestone, EA = E.earth, CR = E.creamH, LM = E.limeH, IC = E.ice, GL = E.glass, WA = E.water;
 export const NT = Z.flesh, RB = Z.ragB, RG = Z.rag, DT = Z.dirt, BN = Z.bone, FB = Z.fleshB, RT = Z.rot, SH = Z.shroud, HR = Z.hair, LE = HP.leather;
 // white-painted cast iron in the green dusk, ordered dark to light (master-ramp colours only); the top value only on lit arrises
-export const PW = [E.deep[2], Z.fleshB[0], Z.fleshB[1], Z.fleshB[2], Z.bone[1], Z.bone[2]];
+export const PW = [E.deep[2], E.marble[1], E.marble[2], E.marble[3], Z.bone[1], Z.bone[2]];
 // old horticultural glass: dim, green-tinged (dark to light); the moon only in thin edge lines
 export const GZ = [E.glass[0], E.leaf[2], E.verdigris[0], E.grass[2], E.verdigris[1], E.verdigris[2], E.moon[0]];
 // terracotta (dark to light): firestone into rust
@@ -123,12 +123,10 @@ export function board(img, x, y, w, h, R, b, o = {}) { const vert = !!o.vert, se
 // flake the paint off painted iron: clusters (2..5 px) where the paint has lifted show iron, the larger ones rust at their heart; only over PW
 // pixels inside the rect; dens 0..1; o.rust biases to rust
 export function flake(img, x, y, w, h, seed = 1, dens = 0.25, o = {}) { const isPW = (c) => PW.includes(c);
-  for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 3) { const r = H(x + i, y + j, seed); if (r > dens) continue; const cx = x + i + Math.floor(H(i, j, seed + 1) * 3), cy = y + j + Math.floor(H(i, j, seed + 2) * 2), big = r < dens * 0.35;
-    const cells = big ? [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1]] : [[0, 0], [1, 0], [1, 1]];
-    for (const [a, bb] of cells) { const X = cx + a, Y = cy + bb, c = img.get(X, Y); if (!img.a(X, Y) || !isPW(c)) continue; const t = PW.indexOf(c);
-      img.px(X, Y, big && a === 1 && bb === 0 ? (o.rust === false ? I[3] : RU[t >= 3 ? 2 : 1]) : idx(I, t >= 3 ? 3 : 2)); }
-    // the paint's lifted lip catches the light on the up-right edge of the flake
-    const lip = [cx + (big ? 3 : 2), cy - 1]; if (img.a(lip[0], lip[1]) && isPW(img.get(lip[0], lip[1])) && H(cx, cy, seed + 4) > 0.5) img.px(lip[0], lip[1], PW[Math.min(5, PW.indexOf(img.get(lip[0], lip[1])) + 1)]); } }
+  const SHAPES = [[[0, 0], [1, 0], [2, 0], [1, 1], [2, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1]], [[0, 0], [1, 0], [1, 1]]];
+  for (let j = 0; j < h; j += 4) for (let i = 0; i < w; i += 5) { const r = H(x + i, y + j, seed); if (r > dens) continue; const cx = x + i + Math.floor(H(i, j, seed + 1) * 4), cy = y + j + Math.floor(H(i, j, seed + 2) * 3), sh = SHAPES[Math.floor(H(i, j, seed + 6) * SHAPES.length)], big = sh.length >= 5;
+    for (const [a, bb] of sh) { const X = cx + a, Y = cy + bb, c = img.get(X, Y); if (!img.a(X, Y) || !isPW(c)) continue; const t = PW.indexOf(c);
+      img.px(X, Y, big && bb === 1 && a >= 1 && o.rust !== false ? RU[t >= 3 ? 2 : 1] : idx(I, t >= 3 ? 3 : 2)); } } }
 // a rust run 1..2 wide from (x, y) down `len` px over painted pixels (it widens and dulls toward its foot)
 export function rustRun(img, x, y, len, w = 1) { for (let j = 0; j < len; j++) for (let i = 0; i < w + (j > len * 0.5 ? 1 : 0); i++) { const X = x + i - (j > len * 0.5 ? (i === w ? 0 : 0) : 0), Y = y + j; if (img.a(X, Y)) img.px(X, Y, j > len - 3 ? RU[1] : i === 0 ? RU[1] : RU[2]); } }
 export function rustSpot(img, x, y, big = false) { over(img, x, y, RU[1]); over(img, x + 1, y, RU[2]); over(img, x, y + 1, RU[0]); over(img, x + 1, y + 1, RU[1]); if (big) { over(img, x + 2, y + 1, RU[1]); over(img, x + 1, y + 2, RU[0]); } }
@@ -172,7 +170,7 @@ export function leaf(img, x, y, dx, dy, len, w, R, b, o = {}) { const L = Math.h
 export function cane(img, pts, o = {}) { const w = o.w ?? 2, P = path(pts, 0.3), R = o.dead ? [BK[0], BK[1], BK[2], BK[3], RG[2]] : BRI, b = o.b ?? 2, seed = o.seed ?? 1;
   const L = P[P.length - 1][2], rootEnd = o.root === 'end';
   for (const [x, y, s, tx, ty] of P) { const [nx, ny] = litN(tx, ty), taper = (rootEnd ? s : L - s) < 6 && w > 1 ? w - 1 : w;
-    for (let k = 0; k < taper; k++) { const off = k - (taper - 1) / 2, side = taper === 1 ? 0 : k === taper - 1 ? 1 : k === 0 ? -1 : 0; img.px(Math.round(x + nx * off), Math.round(y + ny * off), idx(R, b + side + (side > 0 && H(Math.floor(s / 4), 1, seed) > 0.6 ? 1 : 0))); } }
+    for (let k = 0; k < taper; k++) { const off = k - (taper - 1) / 2, side = taper === 1 ? 0 : k === taper - 1 ? 1 : k === 0 ? -1 : 0; img.px(Math.round(x + nx * off), Math.round(y + ny * off), idx(R, b + side + (side > 0 && taper >= 2 && H(Math.floor(s / 3), 1, seed) > 0.82 ? 1 : 0))); } }
   if (o.thorns !== false) { const gap = o.gap ?? 6; let k = 0;
     for (let s0 = 3 + H(1, 2, seed) * 3; s0 < L - 3; s0 += gap - 1 + H(k, 3, seed) * 3, k++) { const p = P.find((q) => q[2] >= s0); if (!p) break; const [x, y, , tx, ty] = p, sgn = k % 2 ? 1 : -1, nx = -ty * sgn, ny = tx * sgn;
       const bx = tx * (rootEnd ? 1 : -1), by = ty * (rootEnd ? 1 : -1);                 // back toward the root

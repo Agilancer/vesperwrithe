@@ -20,7 +20,7 @@ export const OL = LF[0];
 
 // ---------------------------------------------------------------- the area's materials as ramps (every colour on a master ramp)
 export const TC = [FS[1], FS[2], FS[3], FS[4], FS[5], RU[3]];            // terracotta, fresh: body 3 (84), lit 4, rim crown 5
-export const TO = [RU[0], FS[2], RU[1], FS[3], RU[2], FS[4], RU[3]];     // terracotta, old and brown: body 3..4
+export const TO = [EA[1], RU[0], RU[1], RU[2], RU[3], RU[4]];             // terracotta, old and brown: body 2 (55), lit 3, crown 4
 export const WP = [DP[2], FB[0], FB[1], FB[2], BN[1], BN[2]];            // white paint on iron, in the green gloom: body 2..3, edges 4
 export const ZN = [I[0], I[1], I[2], MS[1], I[3], MS[2], I[4]];          // galvanised zinc: body 3..4
 export const LD = [DP[1], HM[0], HM[1], ST[3], HM[2], HM[3]];            // cast lead: body 2..3, a dull blue-grey
@@ -34,6 +34,8 @@ export const GS = [GL[0], GL[1], MS[1], GL[2], MS[2]];                   // hort
 export const RUB = [DP[0], DP[1], HR[0], HR[1], HR[2]];                  // black rubber hose
 export const BMB = [RB[0], RB[1], RB[2], RB[3], CRM[1]];                 // bamboo cane: body 2, lit 3
 export const SLV = [DP[2], FB[0], FB[1], ST[4], FB[2]];                  // silvered dead wood: body 2..3
+export const PALM = [LF[1], LF[2], VG[0], VG[1], VG[2], GR[4]];          // the palms' blue-green: body 3, lit 4
+export const CORK = [EA[1], DT[1], Z.fleshC[1], DT[3], Z.fleshC[2], Z.fleshC[3]]; // cork bark: body 2..3
 
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -108,17 +110,30 @@ export function blade(img, pts, w, R, b, o = {}) { const prof = typeof o.shape =
 }
 // a fan (palmate) leaf of a palm, seen face-on: the blade a pleated half-disc about (hx, hy) between the angles a0..a1 (screen radians,
 // -PI/2 is straight up), radius r; the outer part split into ribs whose tips droop with their weight. Pleats alternate lit and shade.
-export function fanLeaf(img, hx, hy, a0, a1, r, R, b, o = {}) { const n = o.n ?? Math.max(5, Math.round((a1 - a0) * r / 2.6)), solid = o.solid ?? 0.55, da = (a1 - a0) / n;
-  for (let y = Math.floor(hy - r); y <= Math.ceil(hy + r); y++) for (let x = Math.floor(hx - r); x <= Math.ceil(hx + r); x++) {
-    const dx = x + 0.5 - hx, dy = y + 0.5 - hy, d = Math.hypot(dx, dy); if (d > r * solid || d < 0.5) continue; let a = Math.atan2(dy, dx); if (a < a0 - 0.02 || a > a1 + 0.02) continue;
+export function fanLeaf(img, hx, hy, a0, a1, r, R, b, o = {}) { const n = o.n ?? Math.max(5, Math.round((a1 - a0) * r / 2.4)), solid = o.solid ?? 0.6, da = (a1 - a0) / n, sx = o.sx ?? 1, sy = o.sy ?? 1;
+  for (let y = Math.floor(hy - r * sy); y <= Math.ceil(hy + r * sy); y++) for (let x = Math.floor(hx - r * sx); x <= Math.ceil(hx + r * sx); x++) {
+    const dx = (x + 0.5 - hx) / sx, dy = (y + 0.5 - hy) / sy, d = Math.hypot(dx, dy); if (d > r * solid || d < 0.5) continue; let a = Math.atan2(dy, dx); if (a < a0 - 0.02 && a + 2 * Math.PI > a1 + 0.02) continue; if (a < a0 - 0.02) a += 2 * Math.PI; if (a > a1 + 0.02) continue;
     const k = Math.floor((a - a0) / da), f = ((a - a0) / da) - k, side = Math.cos(a0 + (k + 0.5) * da) * LX + Math.sin(a0 + (k + 0.5) * da) * LY;
-    let tn = b + (f < 0.5 ? (side > 0 ? 1 : 0) : (side > 0 ? 0 : -1)); if (d > r * solid - 1.2 && f > 0.65) tn -= 1; img.px(x, y, idx(R, tn)); }
-  for (let k = 0; k < n; k++) { const a = a0 + (k + 0.5) * da, ca = Math.cos(a), sa = Math.sin(a), r0 = r * solid - 1, droop = (o.droop ?? 0.35) * r * (0.6 + 0.4 * Math.abs(ca)), len = r * (0.92 + 0.08 * H(k, o.seed ?? 1, 3));
-    const pts = [[hx + ca * r0, hy + sa * r0], [hx + ca * (r0 + (len - r0) * 0.5), hy + sa * (r0 + (len - r0) * 0.5) + droop * 0.25], [hx + ca * len * 0.98, hy + sa * len * 0.98 + droop]];
-    const side = ca * LX + sa * LY; stroke(img, pts, (t) => idx(R, b + (k % 2 ? (side > 0 ? 1 : 0) : (side > 0 ? 0 : -1)) - (t > 0.8 ? 1 : 0))); }
-  // the hastula, the little crest where the stalk meets the fan
-  img.px(Math.floor(hx), Math.floor(hy), idx(R, b + 2)); img.px(Math.floor(hx) + 1, Math.floor(hy), idx(R, b + 1));
+    let tn = b + (f < 0.5 ? (side > -0.2 ? 1 : 0) : (side > 0.3 ? 0 : -1)); if (d > r * solid - 1.2 && f > 0.6) tn -= 1; if (d < 2.2) tn = b + 1; img.px(x, y, idx(R, tn)); }
+  for (let k = 0; k < n; k++) { const a = a0 + (k + 0.5) * da, ca = Math.cos(a), sa = Math.sin(a), r0 = r * solid - 1, droop = (o.droop ?? 0.35) * r * (0.6 + 0.4 * Math.abs(ca)) * (sa > 0.3 ? 0.4 : 1), len = r * (0.9 + 0.1 * H(k, o.seed ?? 1, 3));
+    const P = (rr, dd) => [hx + ca * rr * sx, hy + sa * rr * sy + dd];
+    const side = ca * LX + sa * LY; stroke(img, [P(r0, 0), P(r0 + (len - r0) * 0.5, droop * 0.25), P(len * 0.98, droop)], (t) => idx(R, b + (k % 2 ? (side > -0.2 ? 1 : 0) : (side > 0.3 ? 0 : -1)) - (t > 0.82 ? 1 : 0))); }
 }
+// cut tears into a leaf already drawn from samples S (as ribbon() returns): at arc positions `at` (px from the stalk) on side sd (-1 or 1),
+// from depth x the half-width out past the edge, along a line leaning `lean` rad toward the tip (the way a banana's veins run)
+export function tearCut(img, S, w, at, o = {}) { const prof = o.prof || LEAFW.paddle, lean = o.lean ?? 0.45;
+  for (const [s0, sd, depth] of at) { const s = S.find((q) => q.s >= s0); if (!s) continue; const hw = (w * prof(s.t)) / 2, nx = -s.ty * sd, ny = s.tx * sd, dx = nx * Math.cos(lean) + s.tx * Math.sin(lean), dy = ny * Math.cos(lean) + s.ty * Math.sin(lean);
+    for (let r = hw * depth; r <= hw / Math.cos(lean) + 1.5; r += 0.4) img.px(Math.floor(s.x + dx * r), Math.floor(s.y + dy * r), 0); } }
+// a broad leaf with a pale midrib and fine parallel veins running out to the edge (lit half only), torn: banana, canna
+export function broadLeaf(img, pts, w, R, b, o = {}) { const prof = o.prof || LEAFW.paddle, vg = o.vein ?? 3;
+  const S = ribbon(img, pts, (t) => w * prof(t), (t, u, lit, s) => { const hw = (w * prof(t)) / 2; let tn = b + (lit > 0.25 ? 1 : lit < -0.3 ? -1 : 0);
+    if (vg && lit > 0.25 && Math.abs(u) > 0.22 && ((s.s - Math.abs(u) * hw * 0.55) % vg + vg) % vg < 0.9) tn -= 1;
+    if (Math.abs(u) < 0.18 && t < 0.95) tn = b + (o.rib ?? 1);
+    if (o.tip && t > 1 - o.tip) return idx(o.tipR || R, (o.tipB ?? b) + (lit > 0.25 ? 1 : 0) - (t > 1 - o.tip * 0.4 ? 1 : 0));
+    if (o.brown && Math.abs(u) > 0.82 && o.brown(t, s)) return idx(o.tipR || R, (o.tipB ?? b));
+    return idx(R, tn); });
+  if (o.tears) tearCut(img, S, w, o.tears, { prof, lean: o.lean });
+  return S; }
 // a pinnate frond: a rachis along pts with pinnae paired down both sides, each a short stroke leaning toward the tip.
 // o.len(t) pinna length, o.gap spacing in px, o.ang angle off the rachis (rad), o.droop how far the pinna tips bend down
 export function frond(img, pts, R, b, o = {}) { const S = spline(pts, 0.25), gap = o.gap ?? 1.6, ang = o.ang ?? 0.9, lenf = o.len || ((t) => 5 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.95))), w = o.w ?? 1;
@@ -156,7 +171,7 @@ export function briarLeaf(img, x, y, ang, s = 1, o = {}) { const R = o.R || DK, 
 // a turned terracotta pot, side-on: a rim band (rh rows, 1 px proud each side), a body tapering to the foot; cx centre, yb foot row.
 // o.R ramp (TC fresh, TO old), o.b body tone; o.bloom salt bloom clusters by the rim and foot; o.algae green at the shaded foot;
 // o.chip [x offsets] rim chips; o.crack x offset of a crack down from the rim. Returns the shape (part 1 rim, 2 body)
-export function pot(img, cx, yb, w, h, o = {}) { const R = o.R || TC, b = o.b ?? 3, rh = o.rh ?? Math.max(2, Math.round(h * 0.18)), top = yb - h + 1, taper = o.taper ?? Math.max(1, w * 0.16);
+export function pot(img, cx, yb, w, h, o = {}) { const R = o.R || TC, b = o.b ?? 2, rh = o.rh ?? Math.max(2, Math.round(h * 0.18)), top = yb - h + 1, taper = o.taper ?? Math.max(1, w * 0.16);
   const sh = new Shape(img.w, img.h);
   sh.turn(cx, [[top + rh, w / 2 - 1], [yb, w / 2 - 1 - taper]], 2); sh.rect(Math.round(cx - w / 2), top, w, rh, 1);
   render(img, sh, { 1: { R, b: b, mode: 'box', hi: 1, lo: 0 }, 2: { R, b, mode: 'cyl', hi: 0, lo: 1 } });

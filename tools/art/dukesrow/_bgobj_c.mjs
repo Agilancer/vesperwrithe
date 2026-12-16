@@ -52,13 +52,13 @@ export const limeAllee = () => mk(420, 250, (T) => { const yb = 249, g = yb - 4,
   for (const bx of [110, 310]) { const sy = g - 18; for (let y = sy; y < sy + 4; y++) for (let x = bx - 22; x < bx + 22; x++) T.px(x, y, at(DR, 2.4 + (y === sy ? 1.1 : y === sy + 3 ? -1 : 0) + (x === bx + 21 ? 0.7 : 0)));
     for (const lx of [bx - 16, bx + 12]) for (let y = sy + 4; y < g; y++) for (let x = lx; x < lx + 5; x++) { const q = (y - sy - 4) / (g - sy - 4), inset = q < 0.3 ? 0 : q < 0.7 ? 1 : 0; if (x < lx + inset || x >= lx + 5 - inset) continue; T.px(x, y, at(DR, 2.2 + (x === lx + 4 - inset ? 0.8 : x === lx + inset ? -0.7 : 0) + (q > 0.85 ? -0.4 : 0))); }
     K.castShadow(T, bx - 22, bx + 22, sy + 4, 2); }
-  for (const cx of stems) { K.limeStem(T, cx, g, ytop + ch - 2, { w: 9, reach: 0 });
+  for (const cx of stems) { K.limeStem(T, cx, g, ytop + ch - 2, { w: 9, reach: 0, flare: 14, flareW: 6 });
     for (const [dy, s2] of [[-30, 1], [-58, -1], [-84, 1]]) { const by = g + dy; for (let j = 0; j < 3; j++) T.px(cx + s2 * 5, by + j - 1, at(Bk, 3 - j)); T.px(cx + s2 * 6, by, Bk[2]); }
-    for (let k = 0; k < 3; k++) { const ty = g - 5 - Math.floor(hash(cx, k, sd) * 10), sx = cx + (k === 1 ? 6 : -6) + (k === 2 ? -3 : 0); const M = new K.Mask(T.w, T.h); M.ell(sx, ty, 3.4, 2.8); K.clipped(T, M, sx - 5, ty - 4, sx + 5, ty + 4, { R: BOX, b: 1.5, seed: sd + k }); } }
+  }
   K.limeBox(T, x0, x1, ytop, ch, { seed: sd, b: 1.9, clusters: true, tiers: 15 });
   // the trained limbs, tied in from tree to tree just under the box, with the knuckles where they were headed back
   const ly = ytop + ch; for (let x = x0 + 4; x < x1 - 4; x++) { const near = Math.min(...stems.map((c) => Math.abs(x - c))); let y = ly - 1; while (y > ytop + ch - 6 && !(T.get(x, y - 1) >>> 24)) { T.px(x, y - 1, BOX[0]); y--; } T.px(x, ly, Bk[2]); T.px(x, ly + 1, Bk[1]); if (near > 5 && (x * 7) % 23 === 0) { T.px(x, ly + 1, Bk[3]); T.px(x, ly + 2, Bk[1]); } }
-  const E = new K.Mask(T.w, T.h); K.hedgeMask(E, 10, 410, g, 12); K.clipped(T, E, 10, g - 16, 410, g, { R: BOX, b: 1.6, seed: sd + 9, rough: 0.02, marks: 0.7 });
+  const E = new K.Mask(T.w, T.h); K.hedgeMask(E, 10, 410, g, 12); for (const cx of stems) E.rect(cx - 13, g - 12, cx + 13, g, 0); /* the edging stops short of each trunk, its flared foot on the gravel */ K.clipped(T, E, 10, g - 16, 410, g, { R: BOX, b: 1.6, seed: sd + 9, rough: 0.02, marks: 0.7 });
 });
 
 // 12: the DOVECOTE (one design with the far silhouette, see DOVE in the kit): a round drum of narrow garden brick banded across its width (the joints crowd to the

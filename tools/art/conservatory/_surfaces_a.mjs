@@ -144,7 +144,7 @@ function briarBurst() {
 function algaeGlass() {
   const S = 128, im = mkI(S, GR, 2), XS = [0, 26, 51, 77, 102, 128], RY = 60, f1 = field(301, S, 6, 9), f2 = field(302, S, 6, 18);
   const cx = 60, cy = 128, r0 = 40, r1 = 50;
-  for (let b = 0; b < 5; b++) for (const [y0, h] of [[RY + 6, S - 6], [0, RY]]) { const x0 = XS[b] + 6, w = XS[b + 1] - x0 - 1;
+  for (let b = 0; b < 5; b++) for (const [y0, h] of [[RY + 6, S - RY - 6], [0, RY]]) { const x0 = XS[b] + 6, w = XS[b + 1] - x0 - 1;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + i, y = wrap(y0 + j, S), foot = j / h, edge = Math.min(i, w - 1 - i);
       let th = Math.pow(foot, 1.1) * 2.1 - 0.55 + (edge < 2 ? 0.4 : 0) + f1(x, y) * 0.6 + f2(x, y) * 0.35 + (h3(x, Math.floor(y / 5), 304) - 0.5) * 0.25;
       const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), inWipe = y0 > 0 && d >= r0 && d <= r1 && y < 120;

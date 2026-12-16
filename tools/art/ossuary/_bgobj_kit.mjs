@@ -414,3 +414,22 @@ export function mk(Wd0, Hd0, fn, o = {}) { const T = new Cv(Wd0, Hd0); fn(T, Wd0
   let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
   if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
   return f.length ? { img: out, flames: f } : out; }
+
+// ---- FRESCO FIGURES at the painters' own size (drawn, never scaled): a kantharos (the cup of life) and doves facing it, vines on any path; only where has(x, y)
+export function bigKantharos(T, cx, yb, has = () => true, o = {}) { const R = o.R ?? Rb, put = (x, y, t) => { if (has(x, y)) T.px(x, y, at(R, t)); }, y0 = yb - 14;
+  for (let x = cx - 8; x <= cx + 8; x++) put(x, y0, x > cx + 3 ? 3.4 : 3);
+  for (let j = 1; j <= 6; j++) { const hw = 8 - Math.round(j * j / 9); for (let x = cx - hw; x <= cx + hw; x++) put(x, y0 + j, x < cx - hw + 2 ? 1.4 : x > cx + hw - 3 ? 3 : 2.2 + (j === 2 && x > cx - 4 && x < cx + 4 ? 0.8 : 0)); }
+  for (const s of [-1, 1]) { for (const [i, j] of [[9, 0], [10, 0], [11, 1], [11, 2], [11, 3], [10, 4], [9, 5]]) put(cx + s * i, y0 + j, s > 0 ? 2.6 : 1.6); }
+  for (let j = 7; j <= 10; j++) for (let x = cx - 1; x <= cx + 1; x++) put(x, y0 + j, x > cx ? 2.6 : 1.6);
+  for (let j = 11; j <= 13; j++) { const hw = j === 11 ? 3 : j === 12 ? 5 : 6; for (let x = cx - hw; x <= cx + hw; x++) put(x, y0 + j, j === 13 ? 1.2 : x > cx + 1 ? 2.8 : 2); } }
+const DOVE = ['..........33...', '.........3413..', '.........34442R', '..2222..344432.', '.24444334444...', '244444444444...', '.1123444443....', '....112221.....', '.....1..1......'];
+export function bigDove(T, x, y, dir = 1, has = () => true, o = {}) { const f = o.fade ?? 0;
+  for (let j = 0; j < DOVE.length; j++) for (let i = 0; i < 15; i++) { const ch = DOVE[j][i]; if (ch === '.') continue; const xx = dir > 0 ? x + i : x + 14 - i; if (!has(xx, y + j)) continue;
+    T.px(xx, y + j, ch === 'R' ? Rb[2] : ch === '1' ? Rb[1] : at(PL, +ch + 0.4 - f)); } }
+// a vine along a path f(t) -> [x, y] (t 0..1): a 2 px stem, leaves in 3 px clusters every ~7 px alternating sides, a small grape bunch now and then
+export function pathVine(T, f, has, o = {}) { const sd = o.seed ?? 2, n = o.n ?? 200, put = (x, y, c) => { if (has(x, y)) T.px(x, y, c); }; let acc = 0, side = 1, [px0, py0] = f(0);
+  for (let i = 1; i <= n; i++) { const [x, y] = f(i / n), dx = x - px0, dy = y - py0, d = Math.hypot(dx, dy) || 1, xr = Math.round(x), yr = Math.round(y); put(xr, yr, at(Rb, 2)); put(xr, yr + 1, at(Rb, 1)); acc += d;
+    if (acc > 7) { acc = 0; side = -side; const nx = -dy / d * side, ny = dx / d * side, lx = Math.round(x + nx * 3), ly = Math.round(y + ny * 3);
+      for (const [a, b, t] of [[0, 0, 3], [1, 0, 3], [0, 1, 2], [1, 1, 2], [-1, 0, 2], [0, -1, 3]]) put(lx + a, ly + b, at(Rb, t));
+      if (hash(i, 7, sd) > 0.72) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [-1, 1]]) put(Math.round(x - nx * 3) + a, Math.round(y - ny * 3) + 1 + b, at(Cp, (a + b) % 2 ? 1 : 2)); }
+    px0 = x; py0 = y; } }

@@ -47,7 +47,7 @@ function pipeHead(img, cx, cy, dir) { const P = dir === 'up' ? [[-1, 0, 4], [0, 
 // ------------------------------------------------------------ sw_riser_valve
 // two 4-inch cast-iron pipes (the flow and the return) rise out of the floor grating through iron sleeves, socketed every length, held to the wall by
 // strap clips; a gate valve on the flow, its bonnet toward us and its rust-red handwheel face-on, lime crust weeping from the gland; an air cock high
-// on the return and a drain cock low; both pipes turn back through the wall at the top over cast collars. A maidenhair fern grows in the grating.
+// on the return and a drain cock low; both pipes turn back through the wall at the top over cast collars. A hart's-tongue fern grows in the grating.
 const riserValve = () => mk(40, 72, (img) => { const A = 12, B = 27;
   // the wall collars at the top where the pipes pass back through the wall
   for (const cx of [A, B]) { disc(img, cx + 0.5, 7.5, 5.6, PW, 2, { rim: 1.3 }); bolt(img, cx - 4, 7, I, 3); bolt(img, cx + 3, 7, I, 3); }
@@ -72,10 +72,8 @@ const riserValve = () => mk(40, 72, (img) => { const A = 12, B = 27;
     for (const cx of [A, B]) { img.px(cx - 3, cy - 1, I[2]); img.px(cx + 3, cy - 1, I[3]); } rustRun(img, (A + B) >> 1, cy + 2, 3, 1); }
   // rust weeping from under the sockets
   rustRun(img, A - 1, 26, 5, 1); rustRun(img, B, 30, 6, 1); rustRun(img, B - 1, 52, 4, 1);
-  // a maidenhair fern in the grating at their foot
-  frond(img, [[19.5, 70], [19, 65], [17, 61], [15, 59]], { p: 3, seed: 3, R: GR, b: 3 });
-  frond(img, [[20.5, 70], [21.5, 64], [23, 60.5]], { p: 3, seed: 5, R: GR, b: 3 });
-  frond(img, [[19.5, 70], [17.5, 67], [16, 66]], { p: 2, seed: 7, R: GR, b: 2 });
+  // a hart's-tongue fern in the grating at their foot: strap fronds arching out of one crown, glossy, a midrib, the old ones browned
+  for (const [dx, dy, len, b, R] of [[-1.6, -1, 9, 2, LF], [-0.5, -1.8, 10, 3, GR], [0.9, -1.6, 9, 3, GR], [1.8, -0.6, 7, 2, GR], [-1.9, -0.2, 6, 2, RB]]) leaf(img, 19.5, 70.5, dx, dy, len, 1.6, R, b);
   return []; });
 
 // ------------------------------------------------------------ sw_pipe_run
@@ -110,8 +108,8 @@ const pipeRun = () => mk(72, 26, (img) => { const yF = 8, yR = 19, x0 = 10, x1 =
 // union, the pigtail syphon (a loop of pipe that keeps the steam off the works), a plug cock with its lever, and the pipe out of a wall flange.
 const altGauge = () => mk(30, 50, (img) => { const cx = 14, cy = 13, X = cx + 0.5, Y = cy + 0.5;
   // the wall flange and the pipe up out of it
-  disc(img, X, 45, 4.2, PW, 2); bolt(img, cx - 4, 44, I, 3); bolt(img, cx + 3, 44, I, 3);
-  rod(img, X, 37, X, 45, 3, I, 3); img.px(cx - 1, 45, I[2]); img.px(cx, 45, I[3]); img.px(cx + 1, 45, I[4]); img.px(cx, 46, I[2]); img.px(cx + 1, 46, I[3]);
+  disc(img, X, 45, 4.4, PW, 2); bolt(img, cx - 4, 44, I, 3); bolt(img, cx + 3, 44, I, 3); bolt(img, cx, 41, I, 3);
+  rod(img, X, 37, X, 44, 3, I, 3); for (const [dx, dy, t] of [[-1, 44, 2], [0, 44, 3], [1, 44, 4], [-1, 45, 1], [0, 45, 2], [1, 45, 3], [0, 46, 1]]) img.px(cx + dx, dy, I[t]);
   // the plug cock and its lever
   block(img, cx - 2, 34, 5, 4, BRS, 2); img.px(cx, 35, BRS[4]); img.px(cx + 1, 35, BRS[5]);
   bar(img, cx + 3, 35, 7, 2, 3, BRS); img.px(cx + 10, 35, BRS[4]); img.px(cx + 10, 36, BRS[2]);
@@ -120,9 +118,9 @@ const altGauge = () => mk(30, 50, (img) => { const cx = 14, cy = 13, X = cx + 0.
   // the hex union and the stem into the case
   block(img, cx - 2, 24, 5, 3, BRS, 2, { hi: 1 }); for (let y = 23; y <= 26; y++) { img.px(cx, y, BRS[2]); img.px(cx + 1, y, BRS[4]); }
   // the bezel and the dial
-  ring(img, X, Y, 8.6, 11, BRS, 2);
+  ring(img, X, Y, 8.6, 11, BRS, 1);
   for (let y = cy - 9; y <= cy + 9; y++) for (let x = cx - 9; x <= cx + 9; x++) { const dx = x + 0.5 - X, dy = y + 0.5 - Y, d = Math.hypot(dx, dy); if (d > 8.6) continue;
-    const f = (dx * LX + dy * LY) / Math.max(0.5, d); img.px(x, y, d > 6.4 && f > 0.25 ? CR[0] : f < -0.55 && d > 5 ? CR[2] : CR[1]); }
+    const f = (dx * LX + dy * LY) / Math.max(0.5, d); img.px(x, y, d > 6 && f > 0.1 ? CR[0] : f < -0.6 && d > 5.5 ? CR[2] : CR[1]); }
   // the scale: 270 degrees from lower left over the top to lower right, eleven ticks, three long
   for (let k = 0; k <= 10; k++) { const a = Math.PI * 0.75 + k * Math.PI * 1.5 / 10, long = k % 5 === 0; for (let r = long ? 5.2 : 6.4; r <= 7.6; r += 0.5) img.px(Math.round(X + Math.cos(a) * r - 0.5), Math.round(Y + Math.sin(a) * r - 0.5), long ? I[1] : RB[1]); }
   scrawl(img, cx - 2, cy + 4, 6, 2, 3, CR[0], RB[2]);
@@ -138,15 +136,14 @@ const altGauge = () => mk(30, 50, (img) => { const cx = 14, cy = 13, X = cx + 0.
   return []; });
 
 // ------------------------------------------------------------ sw_six_thermo
-// a Six's maximum-and-minimum thermometer: an arched boxwood board hung by a brass ring on a nail, a U-tube of glass with the spirit bulb on the left
+// a Six's maximum-and-minimum thermometer: a boxwood board with a moulded edge hung by a brass ring on a nail, a U-tube of glass with the spirit bulb on the left
 // limb and the small expansion bulb on the right, mercury standing at two levels in the bend, a steel index riding above each column, and a tick scale
 // beside each limb (long ticks every ten, no numerals); damp darkening the board's foot, a check in its arch
-const sixThermo = () => mk(18, 52, (img) => { const x0 = 2, x1 = 15, yT = 6, yB = 50, ac = 8.5, ar = 6.5;
-  const inB = (x, y) => { const X = x + 0.5, Y = y + 0.5; if (X < x0 || X > x1 + 1 || Y > yB + 1) return -1; if (Y < yT + ar) { const d = ar + 0.5 - Math.hypot(X - ac - 0.5, Y - yT - ar); return d < 0 ? -1 : Math.min(d, X - x0, x1 + 1 - X); } return Math.min(X - x0, x1 + 1 - X, yB + 1 - Y); };
-  for (let y = yT - 1; y <= yB; y++) for (let x = x0; x <= x1; x++) { const d = inB(x, y); if (d < 0) continue; const east = x > ac + 1, top = y < yT + ar && Math.abs(x + 0.5 - ac - 0.5) < 4;
-    let t = 2; if (d < 1) t = east || (top && x >= ac) ? 3 : 1; else if (d < 1.8 && !east) t = 1; else if (H(x >> 1, y >> 2, 4) > 0.86) t = 1; img.px(x, y, RB[t]); }
+const sixThermo = () => mk(18, 52, (img) => { const x0 = 2, x1 = 15, yT = 5, yB = 50;
+  for (let y = yT; y <= yB; y++) for (let x = x0; x <= x1; x++) { const cut = (x === x0 || x === x1) && (y === yT || y === yB); if (cut) continue; const ed = x === x0 || x === x1 || y === yT || y === yB, ed2 = x === x0 + 1 || x === x1 - 1 || y === yT + 1 || y === yB - 1;
+    let t = 2; if (ed) t = x === x1 || y === yT ? 3 : 1; else if (ed2) t = x === x1 - 1 || y === yT + 1 ? 1 : 3; else if (H(x >> 1, y >> 2, 4) > 0.86) t = 1; img.px(x, y, RB[t]); }
   // the ring on its nail
-  ring(img, ac + 1, 3.2, 1.2, 2.7, BRS, 2); img.px(8, 1, I[3]); img.px(9, 1, I[4]);
+  ring(img, 9, 2.6, 1.1, 2.5, BRS, 2); img.px(8, 1, I[3]); img.px(9, 1, I[4]); block(img, 7, 4, 4, 3, BRS, 2, { hi: 1 });
   // tick scales
   for (let y = 15; y <= 41; y += 2) { const long = (y - 15) % 10 === 0; img.px(5, y, RB[0]); if (long) { img.px(4, y, RB[0]); img.px(3, y, RB[0]); } img.px(12, y, RB[0]); if (long) { img.px(13, y, RB[0]); img.px(14, y, RB[0]); } }
   // the limbs: glass bores (west wall dark, east lit), spirit above the mercury, mercury below
@@ -156,7 +153,7 @@ const sixThermo = () => mk(18, 52, (img) => { const x0 = 2, x1 = 15, yT = 6, yB 
   // the bend at the foot (mercury)
   for (const [x, y, c] of [[6, 44, I[3]], [7, 44, I[4]], [6, 45, I[2]], [7, 45, I[3]], [8, 45, I[3]], [9, 45, I[3]], [10, 44, I[3]], [11, 44, I[4]], [10, 45, I[3]], [11, 45, I[3]], [7, 46, I[2]], [8, 46, I[2]], [9, 46, I[2]], [10, 46, I[2]]]) img.px(x, y, c);
   // the spirit bulb on the left limb, the expansion bulb on the right
-  img.ellipse(6.9, 10.5, 2.4, 3.6, (x, y, u, v) => (u > 0.25 && v < 0 ? GZ[5] : u < -0.4 ? GZ[1] : GZ[3])); img.px(8, 8, MO[0]);
+  for (let y = 4; y <= 13; y++) { const w = y === 4 || y === 13 ? [6, 7] : [5, 6, 7, 8]; for (const x of w) img.px(x, y, x === 5 ? GZ[1] : x === 8 ? GZ[5] : y < 6 ? GZ[4] : GZ[3]); } img.px(7, 6, MO[0]); img.px(7, 7, GZ[6]);
   img.ellipse(10.9, 11, 1.6, 2.2, (x, y, u, v) => (u > 0.2 ? GZ[4] : GZ[2])); img.px(11, 10, GZ[6]);
   // a brass clip over each limb near the top and the bend
   for (const [x, y] of [[5, 15], [9, 15], [5, 40], [9, 40]]) { img.px(x, y, BRS[2]); img.px(x + 3, y, BRS[3]); }
@@ -232,8 +229,10 @@ const wheelLight = () => mk(46, 46, (img) => { const cx = 23, cy = 23, R0 = 18.4
 // which the rest of it hangs in coils, the front turns lit, the back ones in their shadow; the free end hangs with its brass branch pipe and a drip
 const hoseCoil = () => mk(36, 56, (img) => { const tx = 7;
   // the coils hang over the saddle (back turns first, darker)
-  const loop = (k, b) => cord(img, [[16 + k * 0.6, 11.5], [14.5 + k, 20], [15.5 + k * 1.2, 31 + k * 2], [21 + k, 37 + k * 2.4], [27 + k * 0.4, 32 + k * 1.6], [29 - k * 0.3, 20], [27.5 - k * 0.4, 11.5]], { w: 3, R: RB, b });
-  loop(3, 1); loop(1.5, 1); loop(2.4, 2); loop(0.4, 2);
+  // concentric turns, the outer ones longest, each with a dark rim where it lies against its neighbour
+  const loop = (hw, yb, b, ph) => { const pts = [[21.5 - hw * 0.55, 11.5], [21.5 - hw, 19], [21.5 - hw * 0.92, yb - hw * 0.8], [21.5 - hw * 0.3 + ph, yb], [21.5 + hw * 0.5 + ph, yb - 0.5], [21.5 + hw * 0.95, yb - hw * 0.8], [21.5 + hw, 19], [21.5 + hw * 0.55, 11.5]];
+    cord(img, pts, { w: 5, R: RB, b: 0 }); cord(img, pts, { w: 3, R: RB, b }); };
+  loop(8, 37, 1, 0.5); loop(6.2, 35, 2, -0.6); loop(4.4, 31.5, 2, 0.4);
   // the cast saddle bracket over them: a plate on the wall and a half-round saddle
   block(img, 19, 5, 5, 9, PW, 2, { hi: 1 }); bolt(img, 20, 6, I, 3);
   for (let x = 14; x <= 29; x++) { const yb = 10 + Math.round(Math.pow(Math.abs(x - 21.5) / 7.5, 2) * 2); img.px(x, yb - 1, x > 23 ? PW[4] : PW[3]); img.px(x, yb, PW[2]); img.px(x, yb + 1, PW[1]); }
@@ -243,10 +242,10 @@ const hoseCoil = () => mk(36, 56, (img) => { const tx = 7;
   block(img, tx - 1, 6, 4, 6, BRS, 2); img.px(tx + 1, 7, BRS[5]);
   for (let y = 3; y <= 5; y++) { img.px(tx, y, BRS[2]); img.px(tx + 1, y, BRS[3]); } bar(img, tx - 3, 2, 8, 1, 3, BRS); img.px(tx - 3, 2, BRS[2]); img.px(tx + 4, 2, BRS[4]);
   for (let y = 12; y <= 14; y++) { img.px(tx, y, BRS[2]); img.px(tx + 1, y, BRS[4]); }
-  cord(img, [[tx + 0.5, 16], [tx + 1, 22], [11, 27], [15.5, 30]], { w: 3, R: RB, b: 2 });
+  cord(img, [[tx + 0.5, 16], [tx + 1, 21], [10, 25.5], [13.5, 26.5]], { w: 3, R: RB, b: 2 });
   bar(img, tx - 1, 15, 4, 2, 3, I);
   // the free end, out of the bottom of the coil, with its brass branch pipe and a drop at the rose
-  cord(img, [[25, 38], [26.5, 42], [27, 46]], { w: 3, R: RB, b: 2 });
+  cord(img, [[25, 36.5], [26.5, 41], [27, 46]], { w: 3, R: RB, b: 2 });
   bar(img, 25, 46, 4, 1, 3, I);
   for (let y = 47; y <= 54; y++) { const hw = y < 50 ? 1.5 : y < 53 ? 1 : 0.6; for (let x = Math.round(27 - hw); x <= Math.round(27 + hw - 0.01); x++) img.px(x, y, x > 26 ? BRS[4] : BRS[2]); }
   img.px(27, 54, GZ[4]);
