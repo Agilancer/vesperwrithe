@@ -9,7 +9,11 @@ function coffinSide(img, x, y, w, h, R, b, o = {}) { const sh = Math.round(w * 0
   for (let i = -1; i <= w; i++) { img.px(x + i, y, idx(R, b + 1)); img.px(x + i, y + 1, idx(R, b - 1)); }          // the lid's lip
   for (let k = 0; k < 3; k++) for (let j = 4; j < h - 2; j++) img.px(x + sh - 2 + k * 2, y + j, idx(R, b - 1));                       // the shoulder kerfs
   for (let i = 4; i < w - 3; i += 8) { img.px(x + i, y, I[3]); img.px(x + i + 1, y, I[2]); }                                        // lid screws
-  for (const t of [0.24, 0.56, 0.86]) { const gx = x + Math.round(w * t) - 2; for (let i = 0; i < 5; i++) img.px(gx + i, y + 4, I[i > 2 ? 3 : 2]); for (const [p, q] of [[0, 5], [0, 6], [1, 7], [2, 7], [3, 7], [4, 6], [4, 5]]) img.px(gx + p, y + q, I[p > 2 ? 3 : 1]); }
+  // swing-bar grips, three a side: two lug plates screwed under the lid, a long bar hanging from them, its shadow on the board
+  for (const t of (w < 45 ? [0.28, 0.72] : [0.2, 0.5, 0.8])) { const gx = x + Math.round(w * t) - 3;
+    for (const lx of [gx, gx + 5]) { img.px(lx, y + 4, I[2]); img.px(lx + 1, y + 4, I[3]); img.px(lx, y + 5, I[1]); img.px(lx + 1, y + 5, I[2]); }
+    img.px(gx, y + 6, I[1]); img.px(gx + 6, y + 6, I[2]);
+    for (let i = 0; i < 7; i++) { img.px(gx + i, y + 7, I[i > 3 ? 3 : 2]); img.px(gx + i, y + 8, idx(R, b - 1)); } }
   return sh; }
 
 // 26 new coffins at the dead-house: a man's lying on two skids with a shorter one on it, raw deal gone grey-brown, kerfed at the shoulder,

@@ -128,12 +128,18 @@ function musselBed() {
   // a mussel, hinge up: a closed teardrop 4 to 6 long and 2 to 3 wide, black-blue, a mist ridge down its lit side, the narrow hinge at the top
   const M = ['.a.|bdc|bdc|bdc|.e.', '.a.|bdc|bdc|bdc|bdc|.e.', 'a.|dc|dc|dc|e.', '.a|bc|dc|dc|dc|.e'];
   const pal = { a: WA[1], b: WA[0], d: WA[1], c: MI[1], e: DP[0] };
+  const edges = [];
   for (let c = 0; c < 16; c++) { const cx = Math.floor(h3(c, 1, 60) * S), cy = Math.floor(h3(c, 2, 60) * S), n = 14 + Math.floor(h3(c, 3, 60) * 14), rx = 6 + Math.floor(h3(c, 4, 60) * 6);
+    if (c % 4 !== 3) edges.push([cx, cy, rx, c]);
     const pts = []; for (let k = 0; k < n; k++) { const a = h3(c, k, 61) * 6.283, r = Math.sqrt(h3(c, k, 62)); pts.push([cx + Math.round(Math.cos(a) * r * rx), cy + Math.round(Math.sin(a) * r * rx * 0.7), Math.floor(h3(c, k, 63) * 4)]); }
     pts.sort((p, q) => p[1] - q[1]);
     for (const [x, y, v] of pts) { glyph(im, x - 1, y - 2, M[v].replace(/[a-e]/g, (ch) => ch), pal); if (h3(x, y, 64) < 0.3) { T(im, x, y + 3, BL, 1.6); } } }
-  // barnacles: white crusts 2 to 4 px, on the stone and on the shells
-  for (let k = 0; k < 36; k++) { const x = Math.floor(h3(k, 1, 70) * S), y = Math.floor(h3(k, 2, 70) * S), v = k % 3; glyph(im, x, y, ['ab|cd', 'abb|cdd', '.ab|cdd'][v], { a: BN[2], b: BN[3], c: BN[0], d: BN[1] }); }
+  // barnacles: white crusts 2 to 4 px, gathered where the water lingers: along the bed joints, down the head joints, round the clumps
+  const crustAt = (x, y, k) => glyph(im, x, y, ['ab|cd', 'abb|cdd', '.ab|cdd'][k % 3], { a: BN[2], b: BN[3], c: BN[0], d: BN[1] });
+  const cluster = (x, y, s, sx, sy) => { const n = 2 + Math.floor(h3(s, 1, 71) * 3); for (let i = 0; i < n; i++) crustAt(x + Math.round((h3(s, i, 72) - 0.5) * sx), y + Math.round((h3(s, i, 73) - 0.5) * sy), s + i); };
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) cluster(Math.floor(h3(r, k, 74) * S), r * 32 + (h3(r, k, 75) < 0.6 ? 2 : -3), r * 8 + k, 12, 2);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { const jx = ((43 * k - r * 23) % 43 + 43) % 43 + 43 * k; if (h3(r, k, 76) < 0.4) continue; cluster(jx - 1, r * 32 + 8 + Math.floor(h3(r, k, 77) * 16), 40 + r * 4 + k, 2, 10); }
+  for (const [cx, cy, rx, s] of edges) { const a = h3(s, 1, 78) * 6.283; cluster(cx + Math.round(Math.cos(a) * (rx + 2)), cy + Math.round(Math.sin(a) * (rx * 0.7 + 2)), 80 + s, 4, 3); }
   return roll(im, 0, -10);
 }
 

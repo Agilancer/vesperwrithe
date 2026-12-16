@@ -73,16 +73,25 @@ function blackSilt() {
   return im;
 }
 
-// 13. an oyster-shell midden: layer on layer of small whole shells, cupped up or down, between silt bands; crushed shell on top
+// 13. an oyster-shell midden: dump on dump of whole shells 3 to 6 long, lying every way (cupped up or down, tilted), packed in dark silt
+// with pockets of bare silt among them; silt bands between the dumps; crushed shell on top
 function oysterMidden() {
   const im = mkI(S, DT, 1);
   const bands = [[4, 22], [26, 46], [50, 64], [68, 92], [96, 112], [115, 126]];          // the dumps; between them, silt
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const inB = bands.some(([a, b]) => y >= a && y < b); T(im, x, y, inB ? DT : EA, inB ? 0.7 : 1.6 + (y % 3 === 0 ? 0.3 : 0)); }
-  // whole shells 4 to 6 long lying in layers, cupped up or down, a lit top edge and a dark underside, packed in dark silt
-  bands.forEach(([a, b], n) => { for (let r = a + 2; r < b - 1; r += 3) { let x = Math.floor(h3(r, n, 1) * 5);
-      while (x < S + 4) { const w = 4 + Math.floor(h3(x, r, 2) * 3), cup = h3(x, r, 3) < 0.5 ? 1 : -1, yy = r + Math.floor(h3(x, r, 4) * 2), bb = 0.3 + h3(x, r, 5) * 0.7;
-        for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1, dy = e ? (cup > 0 ? -1 : 0) : (cup > 0 ? 0 : -1); T(im, x + i, yy + dy, BN, bb + (i === w - 1 ? 0.5 : 0)); T(im, x + i, yy + dy + 1, BN, bb - 1.1); }
-        x += w + 1 + Math.floor(h3(x, r, 6) * 3); } } });
+  const TILT = [-0.5, -0.34, 0, 0, 0.34, 0.5];
+  bands.forEach(([a, b], n) => {
+    // pockets of bare silt the shells never filled
+    const pk = []; for (let k = 0; k < 3; k++) pk.push([Math.floor(h3(k, n, 7) * S), a + 2 + Math.floor(h3(k, n, 8) * Math.max(1, b - a - 4)), 4 + Math.floor(h3(k, n, 9) * 6), 2 + Math.floor(h3(k, n, 10) * 2)]);
+    const inPk = (x, y) => pk.some(([px, py, rx, ry]) => { let dx = Math.abs(x - px); dx = Math.min(dx, S - dx); return (dx / rx) ** 2 + ((y - py) / ry) ** 2 < 1; });
+    const sh = [], N = Math.floor(((b - a) * S) / 13);
+    for (let k = 0; k < N; k++) { const x = Math.floor(h3(k, n, 1) * S), y = a + 1 + Math.floor(h3(k, n, 2) * Math.max(1, b - a - 3)); if (inPk(x + 2, y)) continue;
+      sh.push([x, y, 3 + Math.floor(h3(k, n, 3) * 4), TILT[Math.floor(h3(k, n, 4) * 6)], h3(k, n, 5) < 0.5 ? 1 : -1, 0.3 + h3(k, n, 6) * 0.8]); }
+    sh.sort((p, q) => p[1] - q[1]);
+    // a shell: a lit top edge and a dark underside, its ends lifted if it lies cupped up, its middle if cupped down, the whole tilted
+    for (const [x, y, w, tl, cup, bb] of sh) for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1, dy = Math.round((i - (w - 1) / 2) * tl) + (e ? (cup > 0 ? -1 : 0) : (cup > 0 ? 0 : -1));
+      T(im, x + i, y + dy, BN, bb + (i === w - 1 ? 0.5 : 0)); T(im, x + i, y + dy + 1, BN, bb - 1.1); if (w > 4 && !e) T(im, x + i, y + dy + 2, DT, 0.3); }
+  });
   for (let x = 0; x < S; x++) { T(im, x, 0, BN, 1.6); T(im, x, 1, BN, 0.8); T(im, x, 2, DT, 1.2); T(im, x, 3, DT, 0.6); }
   crust(im, 0);
   return im;
@@ -149,17 +158,21 @@ function drownedBoards() {
   return im;
 }
 
-// 17. an eelgrass bank: flat ribbon blades lying combed one way along the top, a mat of pale rhizomes under them, wet silt below
+// 17. an eelgrass bank: flat ribbon blades lying combed one way along the top, long wandering rhizomes under them, wet silt below
 function eelgrass() {
   const im = mkI(S, DT, 0.8);
   // wet silt under it all, laminated
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const band = Math.floor((y + Math.round(Math.sin(x * 0.07) * 1.5)) / 5); T(im, x, y, band % 2 ? EA : DT, (band % 3 === 0 ? 1.2 : band % 3 === 1 ? 0.9 : 1.4) - (y > 60 ? 0.3 : 0)); }
   for (let c = 0; c < 8; c++) { const cx = Math.floor(h3(c, 1, 27) * S), cy = 30 + Math.floor(h3(c, 2, 27) * 90); for (let q = 0; q < 3; q++) glyph(im, cx + q * 3, cy + (q % 2), 'ab', { a: BN[1], b: BN[2] }); }
   for (let x = 0; x < S; x += 19) glint(im, x, 30 + (x % 3) * 23, 7, x, CL, 2);
-  // the rhizome mat (rows 7..15): pale runners lying along, overlapping, a node every 7 with its dark scar
-  for (let r = 0; r < 5; r++) { const y0 = 8 + r * 2, ph = h3(r, 1, 21) * 6.28;
-    for (let x = 0; x < S; x++) { const y = y0 + Math.round(1.4 * Math.sin((2 * Math.PI * x) / 64 + ph)), node = (x + r * 3) % 7 === 0; if (h3(x >> 4, r, 22) < 0.18) continue;
-      T(im, x, y, GM, node ? 0.6 : 2.2); T(im, x, y + 1, GM, node ? 0.4 : 1.1); } }
+  // the rhizome mat (rows 7..18): long runners wandering along it, a step darker than the blades, a node every 9 to 13 with a root
+  // going down from it into the silt
+  for (let r = 0; r < 10; r++) { const x0 = Math.floor(h3(r, 1, 21) * S), len = 48 + Math.floor(h3(r, 2, 21) * 64), y0 = 9 + Math.floor(h3(r, 3, 21) * 7), per = 26 + h3(r, 4, 21) * 22, amp = 1.2 + h3(r, 5, 21) * 1.4, ph = h3(r, 6, 21) * 6.28;
+    let nx = 4 + Math.floor(h3(r, 7, 21) * 6);
+    for (let i = 0; i < len; i++) { const x = x0 + i, y = y0 + Math.round(amp * Math.sin((2 * Math.PI * i) / per + ph)), node = i === nx, end = i < 3 || i > len - 4;
+      if (node) nx += 9 + Math.floor(h3(r, i, 22) * 5);
+      T(im, x, y, GM, node ? 0.4 : end ? 1.1 : 1.5); T(im, x, y + 1, GM, node ? 0.3 : 0.7);
+      if (node) for (let j = 2; j < 4 + (i % 2); j++) T(im, x + (j > 2 ? 1 : 0), y + j, GM, 0.6); } }
   // the blades: flat ribbons 1 to 2 px wide, 10 to 20 long, all combed one way along the top; back ones dark, front ones lit
   for (let l = 0; l < 3; l++) for (let k = 0; k < 22; k++) { const x0 = Math.floor(h3(k, l, 23) * S), y0 = 1 + Math.floor(h3(k, l, 24) * 4) + l, len = 10 + Math.floor(h3(k, l, 25) * 11), sl = 0.08 + h3(k, l, 26) * 0.15, wd = h3(k, l, 27) < 0.5 ? 2 : 1, b = [1.6, 2.2, 3][l];
     for (let i = 0; i < len; i++) { const y = y0 + Math.round(i * sl); for (let q = 0; q < wd; q++) T(im, x0 + i, y + q, GR, b - (q === 1 ? 0.8 : 0) + (i === len - 1 ? -0.6 : 0)); } }
