@@ -40,7 +40,9 @@ export function blob(img, cx, cy, rx, ry, seed, fn, rag = 0.3) {
 // is lighter), dark arrises between them, and rows of short diagonal pick strokes (2 to 3 px, down-left) in bands. `inside(x, y)`
 // limits the paint to a silhouette (default the rectangle). o: b base tone on ROCK, seed, cell size
 export function hewn(img, x, y, w, h, o = {}) { const seed = o.seed ?? 1, b = o.b ?? 3, cs = o.cs ?? 7, inside = o.inside || (() => true), R = o.R || ROCK;
-  const cell = (i, j) => { const gx = Math.floor((i + hash(Math.floor(j / cs), seed, 5) * cs) / cs), gy = Math.floor((j + hash(gx, seed, 6) * cs * 0.7) / cs); return [gx, gy]; };
+  const sx = o.sx ?? 0, sy = o.sy ?? 0;   // a skew turns the facet cells off the square (living rock rather than coursed blocks)
+  const cell0 = (i, j) => { const gx = Math.floor((i + hash(Math.floor(j / cs), seed, 5) * cs) / cs), gy = Math.floor((j + hash(gx, seed, 6) * cs * 0.7) / cs); return [gx, gy]; };
+  const cell = (i, j) => cell0(i + Math.round(j * sx), j + Math.round(i * sy));
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!inside(x + i, y + j)) continue; const [gx, gy] = cell(i, j), [ax] = cell(i - 1, j), [, by] = cell(i, j - 1), [cx2] = cell(i + 1, j), [, dy2] = cell(i, j + 1);
     const tilt = hash(gx, gy, seed + 11); let t = b + (tilt > 0.72 ? 1 : tilt < 0.28 ? -1 : 0);
     if (by !== gy) t += 1; else if (ax !== gx) t -= 1; if (dy2 !== gy) t -= 1; else if (cx2 !== gx) t += 0;

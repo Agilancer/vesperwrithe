@@ -30,10 +30,10 @@
 //  ex_shackle_pier       30x120 floor  a pier of 8 px courses with tether rings at ankle, belt and raised-hand height: a chain and an open
 //                                      leg-iron at the foot, a wrist cuff on the top ring; the stone polished round them, rust beneath
 //  ex_bone_band_pier     30x116 floor  a cell-brick pier on a stone base with a band of bone mortar at mid-height and a stone cap
-//  ex_gaol_torch         26x44  wall   a gaol torch: a spiked back strap, a twisted arm, a ring collar holding the haft at a lean, a drip
-//                                      pan; the pitch-wrapped head (flames flagged at 84 over the floor at the default mount)
-//  ex_guard_lantern      22x48  wall   the guard's pierced iron lantern on a wall hook with its soot plate: a conical roof and ring, a
-//                                      slotted body and a horn-paned door (flame flagged at 70 over the floor)
+//  ex_gaol_torch         26x44  wall   a gaol torch: a spiked back strap, a twisted arm, a drip pan with a stem and ring collar holding the
+//                                      haft at a lean; the pitch-wrapped head leans with it (flame flagged 88 over the floor at the default mount)
+//  ex_guard_lantern      22x48  wall   the guard's pierced iron lantern: a hanger bar spiked into the joints, a hook arm and bail ring, a
+//                                      conical pierced roof, a slotted body and a horn-paned door, a stay round its finial (flame at 70)
 import { D, Img, St, DP, I, Mo, MS, WA, Ru, Dt, Ea, Bn, E, Z, LIME, LEAD, hash, idx, hl, vl, rc, incise, inciseGlyph, blob, walk, layer, ringI, rv, block, over } from './_extras_kit.mjs';
 
 // ---- a prisoner's calendar: weeks of seven, a moon ring for the month; the oldest week worn faint, the last never finished
@@ -98,13 +98,15 @@ const torchSoot = (img) => {
 // ---- rising damp at a wall foot: the wet climbs in clusters (the wall shows between them where it thins), a crust of salts
 // along the crest with blooms, mould spots low down
 const dampBloom = (img) => {
-  const H = 22, top = (x) => Math.round(8 + 3.5 * Math.sin(x / 7) + 1.6 * Math.sin(x / 3.1 + 1) + (hash(x >> 2, 1, 7) - 0.5) * 2);
-  for (let x = 0; x < 48; x++) { const e = Math.min(x, 47 - x), t = top(x) + (e < 5 ? 5 - e : 0);
-    for (let y = t; y < H; y++) { const depth = (y - t) / (H - t), cell = hash(x >> 1, y >> 1, 5); if (depth < 0.45 && cell < 0.5 - depth) continue; if (e < 3 && cell < 0.5) continue;
-      img.px(x, y, y > H - 3 ? DP[0] : depth < 0.3 ? DP[2] : DP[1]); }
-    if (hash(x >> 1, 2, 9) > 0.32 && e > 3) { img.px(x, t - 1, LIME[(x >> 1) % 3 === 0 ? 2 : 1]); if (hash(x >> 1, 3, 9) > 0.55) img.px(x, t - 2, LIME[0]); } }
-  for (const [x, y] of [[6, 16], [19, 18], [31, 15], [40, 18], [25, 19]]) { rc(img, x, y, 2, 2, DP[0]); img.px(x + 2, y, DP[0]); }
-  for (const [x, w] of [[12, 3], [27, 4], [37, 3]]) { const t = top(x); hl(img, x, t - 3, w, LIME[2]); hl(img, x + 1, t - 4, w - 2, LIME[3]); }
+  // the tide: a scalloped crest across the whole width; below it the wet darkens the wall in broken bands along the courses (the
+  // wall shows between them), wettest and densest at the foot; salts crust the crest in short pale runs; a few mould spots
+  const H = 22, W = 48, crest = (x) => Math.round(7 + 2.6 * Math.sin(x / 6.3) + 1.3 * Math.sin(x / 2.9 + 1));
+  for (let x = 0; x < W; x++) { const c = crest(x), e = Math.min(x, W - 1 - x);
+    for (let y = c + 1; y < H; y++) { const depth = (y - c) / (H - c), run = hash(Math.floor((x + (y >> 1) * 5) / 4), y >> 1, 15), keep = depth > 0.72 ? run < 0.85 : y <= c + 2 ? run < 0.8 : run < 0.18 + depth * 0.55;
+      if (!keep || (e < 3 && run > 0.45)) continue; img.px(x, y, y > H - 3 ? DP[0] : y <= c + 2 ? DP[2] : depth > 0.6 ? DP[1] : DP[2]); }
+    if (e > 1 && hash(x >> 1, 2, 9) > 0.3) { img.px(x, c, LIME[(x >> 1) % 4 === 0 ? 2 : 1]); if (hash(x >> 2, 3, 9) > 0.6) img.px(x, c - 1, LIME[0]); } }
+  for (const [x, w] of [[11, 4], [26, 3], [36, 4]]) { const c = crest(x); hl(img, x, c - 1, w, LIME[2]); hl(img, x + 1, c - 2, w - 2, LIME[3]); }
+  for (const [x, y] of [[7, 15], [20, 17], [33, 14], [41, 17]]) { rc(img, x, y, 2, 2, DP[0]); img.px(x + 2, y + 1, Mo[1]); img.px(x, y - 1, Mo[1]); }
 };
 
 // ---- chain drag scores on the flags

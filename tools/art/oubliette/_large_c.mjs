@@ -232,7 +232,7 @@ function labourCrank() {
   for (let x = X1 + 19; x < X1 + 29; x += 3) over(img, x, DY + 15, Wd[5]);                                                                // polished by hands
   // -- the turn counter on the left standard: a cast box, a bone dial and its hand, worm-driven from the axle stub
   block(img, X0 - 26, DY - 15, 16, 16, I, 2, { hi: 2 }); rv(img, X0 - 25, DY - 14); rv(img, X0 - 13, DY - 14); rv(img, X0 - 25, DY - 2); rv(img, X0 - 13, DY - 2);
-  { const s = new Shape(w, h); s.ell(X0 - 18, DY - 7, 5.2, 5.2, 1); render(img, s, { 1: { R: Bn, b: 2, mode: 'ball' } }); }
+  { const s = new Shape(w, h); s.ell(X0 - 18, DY - 7, 5.2, 5.2, 1); render(img, s, { 1: { R: Bn, b: 1, mode: 'ball' } }); }
   for (const [x, y] of [[X0 - 18, DY - 12], [X0 - 13, DY - 7], [X0 - 18, DY - 3], [X0 - 23, DY - 7]]) img.px(x, y, DP[1]);
   line(img, X0 - 18, DY - 7, X0 - 16, DY - 10, DP[0]); block(img, X0 - 12, DY - 2, 4, 4, I, 3);
   // -- a pail of sand to fill the drum, a scoop in it

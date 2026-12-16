@@ -31,7 +31,7 @@ const cellDoorFrame = (img) => {
 // ---- a rough-hewn lintel: an irregular stone, flat on its bearing face, pick-dressed, with a hasp staple leaded into its face
 const hewnLintel = (img) => {
   const top = (x) => 1 + Math.round(1.2 * Math.sin(x / 9 + 1) + (hash(x >> 2, 1, 3) > 0.7 ? 1 : 0)), end = (y) => (y < 3 ? 2 : 0);
-  hewn(img, 0, 0, 60, 16, { seed: 13, b: 5, cs: 7, picks: 0.7, inside: (x, y) => y >= top(x) && x >= end(y) && x < 60 - end(y) - (y > 13 ? 1 : 0) });
+  hewn(img, 0, 0, 60, 16, { seed: 13, b: 5, cs: 7, sx: 0.6, sy: -0.25, picks: 0.7, inside: (x, y) => y >= top(x) && x >= end(y) && x < 60 - end(y) - (y > 13 ? 1 : 0) });
   for (let x = 1; x < 59; x++) { img.px(x, 15, ROCKdark); }
   // the staple: two lead plugs, the U of iron standing out between them; a rust tear below
   img.blit(layer(60, 18, (L) => { for (const x of [44, 51]) { rc(L, x, 6, 3, 3, LEAD[1]); hl(L, x, 6, 3, LEAD[3]); } { const s = new Shape(60, 18); s.ring(48, 7, 2, 4.2, 1, -Math.PI, 0); s.rect(44, 7, 2, 3, 1); s.rect(50.2, 7, 2, 3, 1); render(L, s, { 1: box(I, 3, { hi: 1 }) }); } }), 0, 0);
