@@ -27,8 +27,8 @@ const dyeBoiler = () => mk(118, 162, (img) => {
   for (let j = 0; j < 9; j++) { const hw = 26 - (8 - j) * 0.55, cx = 49; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); img.px(x, top - 9 + j, T(CU, 1 + (u > 0.84 ? 2 : u > 0.6 ? 1 : u < 0.14 ? -1 : 0) + (j < 2 ? 1 : 0) - (j > 6 ? 1 : 0))); } }
   for (let x = 26; x < 73; x++) { const u = (x - 26) / 46; img.px(x, top - 11, T(CU, 2 + (u > 0.7 ? 1 : 0))); img.px(x, top - 10, T(CU, 1 + (u > 0.75 ? 1 : 0))); img.px(x, top - 12, x > 30 && x < 70 ? T(DP, 1) : T(CU, 1)); }
   img.px(25, top - 11, CU[2]); img.px(73, top - 11, CU[3]); hl(img, 31, top - 12, 38, MP[1]); hl(img, 36, top - 12, 6, MP[2]);
-  for (const [x, w, d] of [[28, 3, 2], [35, 2, 1], [44, 4, 3], [58, 3, 2], [66, 2, 1]]) { hl(img, x, top - 9, w, VG[0]); for (let j = 0; j < d; j++) img.px(x + 1, top - 8 + j, j === d - 1 ? VE[1] : VG[0]); }
-  for (const x of [30, 48, 62]) { for (let j = 0; j < 4; j++) tint(img, x, top + 1 + j, MD, -1, 2); }
+  for (const [x, w] of [[28, 4], [43, 5], [58, 3], [65, 3]]) { hl(img, x, top - 10, w, VG[0]); hl(img, x + 1, top - 9, w - 2, VE[1]); img.px(x + w - 1, top - 10, VG[1]); }
+  for (const [x, w] of [[29, 4], [47, 6], [61, 3]]) for (let j = 0; j < 2; j++) for (let i = j; i < w - j; i++) tint(img, x + i, top + 1 + j, MD, -1, 2);
   // the firebox: an arched mouth in an iron frame, its door swung open flat against the brick, tan-cakes burning low inside; the ash pit under it
   const mx = 44, mw = 20, my = F - 25, mb = F - 7;
   for (let y = my - 3; y < mb; y++) for (let x = mx - 2; x < mx + mw + 2; x++) { const dx = (x + 0.5 - (mx + mw / 2)) / (mw / 2 + 2), ah = my + 3 - Math.round(4 * Math.sqrt(Math.max(0, 1 - dx * dx))); if (y < ah - 2) continue;

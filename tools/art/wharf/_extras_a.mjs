@@ -1,12 +1,12 @@
 // DROWNED WHARF EXTRAS (21): roster. Sizes in px (Straker 64 tall). Decals carry no outline: they are stains on the wall, not stickers.
 //  _extras_a decals (10): ex_tide_line_stain 48x14 wall | ex_weed_beard 32x24 wall | ex_barnacle_crust 28x16 wall | ex_salt_bloom 26x18 wall |
 //    ex_tar_drips 20x28 wall | ex_rust_ring_run 16x34 wall | ex_mud_splash 38x10 floor | ex_guano_streaks 20x28 wall | ex_seep_crack 18x34 wall |
-//    ex_wet_prints 44x6 floor
+//    ex_wet_glint 44x8 floor
 //  _extras_b trims (5): ex_knee_door_frame 92x84 floor (a doorway FRAME, opening 42 x 72 clear, the yard lintel carried on ship's knees outside the
 //    jambs) | ex_bull_rail 64x16 floor | ex_coping_end 34x18 floor | ex_taffrail_balustrade 96x26 floor | ex_wale_strake 96x18 wall
 //  _extras_c columns (4) and lights (2): ex_mast_column 22x128 | ex_pile_column 20x122 | ex_iron_quay_column 26x126 | ex_fendered_pier 38x126 (all
 //    floor) | ex_davit_lantern 30x48 wall (flame 74 over the floor at the default mount) | ex_tar_barrel_beacon 26x126 floor (flames)
-import { D, H, cl, BN, LF, GR, FS, WT, MS, MO, TAR, CL, IR, RU, EA, DT, DP, BK, RG, WD, E, hl, vl, rc, over, weed, barnacles } from './_extras_kit.mjs';
+import { D, H, cl, ST, BN, LF, GR, FS, WT, MS, MO, TAR, CL, IR, RU, EA, DT, DP, BK, RG, WD, E, hl, vl, rc, over, weed, barnacles } from './_extras_kit.mjs';
 const LM = E.limeH;
 
 // ---- the tide line: a level salt crust line, the wet stain under it in a ragged band with a slime lip, runs dripping lower
@@ -32,17 +32,30 @@ const barnacleCrust = (img) => { const W = 28, Hh = 16;
     const rag = H(x >> 1, y >> 1, 4) * 0.22; if (m > rag) img.px(x, y, m > 0.45 && H(x >> 2, y >> 1, 6) > 0.35 ? LF[1] : LF[2]); }
   barnacles(img, 1, 1, 26, 13, { seed: 7, n: 7, free: false });
   for (const [x, y] of [[0, 3], [25, 2], [26, 13]]) { rc(img, x, y, 2, 1, BN[1]); img.px(x + 1, y, BN[2]); img.px(x, y + 1, BN[0]); }
+  // a knot of blue-black mussels off to one side, lit on their upper edges
+  for (const [x, y, f] of [[17, 8, 0], [20, 9, 1], [18, 11, 0]]) { rc(img, x, y, 4, 2, WT[1]); hl(img, x + (f ? 0 : 1), y, 3, WT[3]); img.px(x + (f ? 3 : 0), y + 1, BK[0]); hl(img, x, y + 2, 4, BK[0]); } };
+
 // ---- salt bloom: a hairline crack, salt crust feathering out of it in clumps (2 and 3 px), the crust lit on its upper edges
-const saltBloom = (img) => { const pts = [[1, 11], [6, 10], [11, 12], [16, 11], [21, 9], [25, 10]], cy = (x) => { for (let i = 0; i + 1 < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; if (x >= x0 && x <= x1) return Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); } return 10; };
-  const blob = (bx, by, r) => { for (let y = Math.floor(by - r); y <= Math.ceil(by + r); y++) for (let x = Math.floor(bx - r); x <= Math.ceil(bx + r); x++) { const dx = x - bx, dy = y - by; if (dx * dx + dy * dy > r * r + 0.3) continue; const l = (dx - dy * 1.3) / r; img.px(x, y, l > 0.9 ? BN[2] : l > -0.5 ? BN[1] : BN[0]); } };
-  for (let x = 1; x <= 25; x++) img.px(x, cy(x), DP[0]);
-  for (const [bx, dy, r] of [[4, -1, 1.6], [7, -2, 2.2], [9.5, 0, 1.5], [14, -1, 1.6], [17, -3, 2.4], [20, -1, 1.8], [22.5, -2, 1.5], [12, 1, 1.2], [18.5, 1, 1.3]]) blob(bx, cy(Math.round(bx)) + dy, r);
-  for (let x = 1; x <= 25; x++) if (!img.a(x, cy(x)) || H(x, 4, 2) > 0.5) img.px(x, cy(x) + (img.a(x, cy(x) + 1) ? 2 : 1), DP[0]); };
+const saltBloom = (img) => { const W = 26, cy = (x) => 7 + Math.round(Math.sin(x * 0.31) * 1.2 + (x > 15 ? -1 : 0));
+  // a hairline crack, the crust grown along it: a ragged band 2..4 px thick, its upper edge broken into fine crystal fur (lit on top), a few
+  // pits of the wall showing through, and short white runs where the brine crept down before it dried
+  for (let x = 1; x < W - 1; x++) img.px(x, cy(x) + 1, DP[0]);
+  for (let x = 1; x < W - 1; x++) { const e = Math.min(x - 1, W - 2 - x), th = e < 2 ? 1 : 2 + Math.floor(H(x >> 1, 1, 3) * 2.6), c0 = cy(x);
+    for (let j = 0; j < th; j++) img.px(x, c0 - j, j === th - 1 ? BN[1] : BN[0]);
+    if (e > 1 && H(x, 2, 3) > 0.35) img.px(x, c0 - th, H(x, 3, 3) > 0.5 ? BN[2] : BN[1]);
+    if (e > 2 && (x % 3 === 0) && H(x, 4, 3) > 0.4) img.px(x, c0 - th - 1, BN[1]);
+    if (th > 2 && H(x, 5, 3) > 0.82) img.px(x, c0 - 1, DP[0]); }
+  for (const [x, l] of [[5, 4], [9, 2], [14, 5], [19, 3], [22, 2]]) for (let j = 0; j < l; j++) img.px(x, cy(x) + 2 + j, j < l - 1 ? BN[0] : DP[0]); };
 
 // ---- tar drips: a tarred seam weeping runs of tar down the face, each with a drop at its end and the moon on its wet east edge
-const tarDrips = (img) => { for (let x = 0; x < 20; x++) { const e = Math.min(x, 19 - x), th = e < 1 ? 1 : 2 + (H(x >> 2, 1, 3) > 0.55 ? 1 : 0); for (let j = 0; j < th; j++) img.px(x, j, j === 0 ? (e > 1 && H(x >> 2, 2, 3) > 0.45 ? TAR[5] : TAR[2]) : TAR[0]); }
-  for (const [x, l] of [[2, 12], [7, 23], [12, 8], [16, 18]]) { for (let j = 0; j < l; j++) { img.px(x, 3 + j, TAR[0]); img.px(x + 1, 3 + j, j < l * 0.45 ? TAR[5] : j < l * 0.7 ? TAR[2] : TAR[1]); }
-    rc(img, x - 1, 3 + l, 3, 3, TAR[0]); img.px(x + 1, 3 + l, TAR[6]); img.px(x, 3 + l, TAR[2]); hl(img, x, 6 + l, 2, TAR[0]); } };
+const tarDrips = (img) => { const W = 20;
+  // the seam the tar weeps out of: a dark hairline with tar squeezed out along it in places (no bar), the runs starting from it
+  for (let x = 0; x < W; x++) { if (H(x >> 2, 1, 3) < 0.25 && x % 7 > 4) continue; img.px(x, 1, TAR[0]); }
+  for (const [x0, x1] of [[1, 5], [9, 12], [15, 18]]) for (let x = x0; x < x1; x++) { img.px(x, 0, x === x1 - 1 ? TAR[5] : TAR[1]); img.px(x, 2, TAR[0]); }
+  // runs of 1..3 px, each with the moon down its right edge; a bulb at the foot of two of them
+  for (const [x, l, w, bulb] of [[2, 11, 2, false], [6, 22, 3, true], [10, 6, 1, false], [13, 17, 2, true], [17, 8, 1, false]]) { for (let j = 0; j < l; j++) { const ww = j > l - 4 && w > 1 ? w - 1 : w;
+      for (let i = 0; i < ww; i++) img.px(x + i, 2 + j, i === ww - 1 && ww > 1 ? (j < l * 0.6 ? TAR[5] : TAR[2]) : TAR[0]); if (ww === 1 && j < l * 0.5) img.px(x + 1, 2 + j, j % 4 === 1 ? TAR[2] : TAR[1]); }
+    if (bulb) { rc(img, x - 1 + (w > 2 ? 1 : 0), 2 + l, 3, 3, TAR[0]); img.px(x + 1 + (w > 2 ? 1 : 0), 2 + l, TAR[6]); img.px(x + (w > 2 ? 1 : 0), 5 + l, TAR[0]); } } };
 
 // ---- a rust run under a mooring ring: an eye-bolt, the ring hanging on it, the streak of rust fanning down the wall under it
 const rustRing = (img) => { for (const [x0, len, w, sk] of [[6, 17, 3, 1], [9, 13, 2, 2], [4, 9, 1, 3], [11, 6, 1, 4]]) { let ox = 0; for (let j = 0; j < len; j++) { if (j > 3 && H(j >> 2, sk, 5) > 0.7) ox = H(j >> 2, sk, 6) > 0.5 ? 1 : 0; const f = j / len, c = f < 0.25 ? RU[1] : f < 0.7 ? RU[0] : EA[1];
@@ -71,8 +84,11 @@ const seepCrack = (img) => { const pts = [[8, 0], [9, 5], [7, 9], [8, 14], [10, 
   vl(img, 9, 24, 6, WT[2]); rc(img, 8, 30, 3, 3, WT[2]); img.px(10, 30, MS[2]); img.px(10, 31, MO[0]); };
 
 // ---- wet prints: boot prints of a man come up out of the water, dark and wet on the deck, the toe of each catching the moon
-const wetPrints = (img) => { for (const [x, y] of [[1, 3], [12, 1], [23, 3], [34, 1]]) { rc(img, x, y, 3, 2, WT[1]); rc(img, x + 4, y - 1, 5, 2, WT[1]); hl(img, x + 4, y + 1, 5, WT[0]); hl(img, x + 7, y - 1, 2, MS[2]); img.px(x + 9, y, WT[1]); hl(img, x + 1, y + 2, 2, WT[0]); }
-  for (const x of [10, 31]) hl(img, x, 5, 2, WT[1]); };
+const wetGlint = (img) => { const W = 44;
+  // where the wash comes over the floor's edge: a broken dark wet line, the moon caught on it in short level strokes, a drop or two below
+  for (let x = 0; x < W; x++) { const r = H(x >> 2, 1, 3); if (r < 0.22) continue; img.px(x, 4, WT[1]); if (H(x >> 1, 2, 3) > 0.35) img.px(x, 5, WT[0]); }
+  for (const [x, l] of [[2, 3], [9, 5], [19, 2], [24, 4], [33, 3], [39, 2]]) for (let i = 0; i < l; i++) { if (!img.a(x + i, 4)) continue; img.px(x + i, 4, i === 1 || (l > 3 && i === 2) ? MO[0] : MS[2]); if (i > 0 && i < l - 1) img.px(x + i, 3, MS[1]); }
+  for (const x of [13, 29]) { img.px(x, 6, WT[1]); img.px(x, 7, WT[0]); } };
 
 export const ITEMS = [
   D('ex_tide_line_stain', 'The tide line: a level crust of salt with the wet stain of the flood under it, a slime lip and runs dripping lower', 'wall', 48, 14, tideLine, { ol: false }),
@@ -84,5 +100,5 @@ export const ITEMS = [
   D('ex_mud_splash', 'Black silt splashed up a wall foot: a low smear on the floor line, splatter climbing, shells in it', 'floor', 38, 10, mudSplash, { ol: false }),
   D('ex_guano_streaks', 'Gull droppings crusted off a ledge and streaking down, chalky grey-white', 'wall', 20, 28, guano, { ol: false }),
   D('ex_seep_crack', 'A seep crack: water oozing from a crack in a dark wet fan, slime and moss along it, a drip with a moon glint', 'wall', 18, 34, seepCrack, { ol: false }),
-  D('ex_wet_prints', 'Wet boot prints come up out of the water across the deck, the toes catching the moon', 'floor', 44, 6, wetPrints, { ol: false }),
+  D('ex_wet_glint', 'A wet glint along a floor\'s edge where the wash comes over: a broken dark wet line with the moon caught on it in short level strokes, a drop or two below', 'floor', 44, 8, wetGlint, { ol: false }),
 ];

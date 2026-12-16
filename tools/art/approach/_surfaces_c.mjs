@@ -115,21 +115,25 @@ export const ITEMS = [
   // 17. a timber trestle deck across a gully: the deck plank's edge, the stringer bolted under it, the trestle bents (posts and caps every
   //     32, X-braced between) standing out against the dark of the gully
   { k: 'ap_trestle_deck', title: 'Timber trestle deck over a dark gully', kind: 'floor', paint() {
+    // the deck seen from the side: the ends of the cross planks (no rings: sawn ends with a check), a double stringer, and under it the
+    // bents' posts standing down into the gully, the near row lit, a far row dim behind; no bracing in the picture plane
     const S = 64, T = new Tx(S, BAS, 0.8);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 1.0 + (hash(x >> 3, y >> 3, 211) < 0.3 ? 0.5 : 0) - (y > 40 ? 0.4 : 0));   // the gully, far and dark
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 1.2 - (y > 34 ? 0.3 : 0) - (y > 50 ? 0.3 : 0));
     const grain = (x, y, sd) => (hash(Math.floor(x / 9), y, sd) < 0.12 ? -0.6 : 0);
-    // the X braces, the posts and the cap of each bent (drawn first: the stringer and deck lie over them)
-    for (const px of [10, 42]) {
-      for (let k = 0; k < 40; k++) { const y = 15 + k; for (const [xa, sg] of [[px + 6, 1], [px + 37, -1]]) { const xx = xa + Math.round(k * 0.62) * sg; T.rect(xx, y, 3, 1, OAK, (i) => 2.4 + (i === 2 ? 0.9 : i === 0 ? -0.6 : 0)); } }
-      for (let y = 13; y < S; y++) T.rect(px, y, 6, 1, OAK, (i) => 2.8 + (i === 5 ? 1.0 : i === 0 ? -0.9 : 0) + ((y * 5 + i) % 23 === 0 ? -0.7 : 0));
-      T.rect(px - 3, 12, 12, 3, OAK, (i, j) => 3.2 + (j === 0 ? 1 : 0) + (i === 11 ? 0.6 : 0) - (j === 2 ? 1 : 0));
-      T.rect(px + 2, 18, 2, 2, IR, (i) => (i ? 4.4 : 2.6)); T.rect(px + 2, 30, 2, 2, IR, (i) => (i ? 4.4 : 2.6));
+    for (const px of [4, 36]) for (let y = 16; y < S; y++) T.rect(px, y, 4, 1, BAS, (i) => 2.0 + (i === 3 ? 0.6 : i === 0 ? -0.5 : 0) - (y > 44 ? 0.4 : 0));   // the far posts
+    for (const px of [4, 36]) T.rect(px - 2, 15, 8, 2, BAS, (i, j) => 2.4 + (j === 0 ? 0.5 : 0));
+    for (const px of [20, 52]) {   // the near posts: squared oak, a bolster under the stringer, two iron bands
+      for (let y = 15; y < S; y++) T.rect(px, y, 7, 1, OAK, (i) => 2.8 + (i >= 5 ? 0.9 : i === 0 ? -0.9 : 0) - (y > 46 ? 0.5 : 0) + ((y * 7 + i * 3) % 29 === 0 && i > 0 && i < 5 ? -0.7 : 0));
+      T.rect(px - 4, 13, 15, 3, OAK, (i, j) => 3.2 + (j === 0 ? 0.9 : 0) + (i === 14 ? 0.6 : i === 0 ? -0.8 : 0) - (j === 2 ? 1 : 0));
+      for (const by of [24, 40]) { T.rect(px, by, 7, 2, IR, (i, j) => 2.6 + (j === 0 ? 1.2 : 0) + (i >= 5 ? 0.8 : 0)); T.set(px + 3, by, IR, 4.8); }
     }
-    for (let x = 0; x < S; x++) { [2.0, 4.4, 4.0, 3.6, 3.4, 1.4].forEach((t, j) => T.set(x, j, OAK, t + (j > 1 && j < 5 ? grain(x, j, 212) : 0)));   // the deck plank edge
-      [3.6, 3.0, 3.0, 2.8, 2.8, 2.4, 1.4].forEach((t, j) => T.set(x, 6 + j, OAK, t + (j > 0 && j < 6 ? grain(x + 17, j, 213) : 0))); }   // the stringer
-    for (const bx of [8, 24, 40, 56]) { T.set(bx, 2, IR, 2.6); T.set(bx + 1, 2, IR, 4.4); }
-    for (const bx of [12, 44]) T.rect(bx, 8, 2, 2, IR, (i) => (i ? 4.6 : 2.6));
-    for (let x = 0; x < S; x++) if (x % 32 === 21) for (let j = 1; j < 5; j++) T.set(x, j, OAK, 0.8);   // the plank butts
+    const W = [6, 6, 5, 6, 6, 6, 5, 6, 6, 6, 6];   // the cross planks, 64 round
+    let x0 = 0; W.forEach((w, k) => { const q = hash(k, 1, 214), b = 2.8 + (q < 0.3 ? -0.4 : q > 0.7 ? 0.4 : 0);
+      for (let i = 0; i < w; i++) for (let j = 2; j < 5; j++) { let t = b + (i === w - 2 ? 0.7 : 0) + (j === 2 ? 0.4 : 0) - (j === 4 ? 0.5 : 0); if (i === w - 1) t = 0.7; if (k % 4 === 1 && i === 2 && (j === 2 || j === 3)) t -= 1.2; T.set(x0 + i, j, OAK, t); }
+      x0 += w; });
+    for (let x = 0; x < S; x++) { T.set(x, 0, OAK, 2.0); T.set(x, 1, OAK, 4.4); T.set(x, 5, OAK, 1.0);   // the tread edge, the walked top, the shadow under the plank ends
+      [3.6, 3.2, 3.0, 2.8, 1.4, 3.2, 2.8, 2.6, 1.2].forEach((t, j) => T.set(x, 6 + j, OAK, t + (j !== 4 && j !== 8 && j % 4 ? grain(x + (j > 4 ? 23 : 0), j, 213) : 0))); }   // two stringers, one on the other
+    for (const bx of [14, 46]) { T.set(bx, 7, IR, 2.6); T.set(bx + 1, 7, IR, 4.4); T.set(bx + 6, 12, IR, 2.6); T.set(bx + 7, 12, IR, 4.4); }
     for (let x = 0; x < S; x++) T.set(x, S - 1, BAS, 1.4);
     return T.img();
   } },

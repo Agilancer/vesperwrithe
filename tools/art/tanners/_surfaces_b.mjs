@@ -31,10 +31,12 @@ export const ITEMS = [
         for (let x = bx + PO_W; x < bx + bw; x++) { const xi = x - bx - PO_W, W = bw - PO_W;
           if (rail) { P(im, x, y, idx(WD, [3.4, 2.8, 2.4, 2.2, 2, 1.6, 0.8].slice(r)[0] + (xi === W - 1 ? 0.5 : 0))); continue; }
           const board = Math.floor((r - 7) / 7), missing = (bx === 44 && board === 4 && Math.floor(y / 64) === 0), split = bx === 86 && board === 2 && Math.floor(y / 64) === 1 && xi > 14 && xi < 26;
-          if (gap || missing) { const h = inside[y * S + x], deep = j === 4 || (missing && j === 0); if (h >= 0) { const [R, b] = HIDE[h >> 2]; P(im, x, y, idx(R, b + (h & 3) * 0.5 - (deep ? 0.8 : 0))); } else P(im, x, y, idx(EA, deep ? 0 : 0.6)); continue; }
+          if (gap || missing) { const h = inside[y * S + x], deep = j === 4 || (missing && j === 0); if (h >= 0) { const [R, b] = HIDE[h >> 2]; P(im, x, y, idx(R, b + 0.7 + (h & 3) * 0.5 - (deep ? 0.8 : 0))); } else P(im, x, y, idx(EA, deep ? 0 : 0.6)); continue; }
           // the board's face: lit lip, the face, the shaded lower edge; a short grain cluster here and there along it
           let t = [3.2, 2.5, 2.1, 1.6][j] + (xi === W - 1 ? 0.4 : xi === 0 ? -0.6 : 0); if (j > 0 && j < 3 && hash(Math.floor((xi + board * 5) / 6), board + y, 7) < 0.18) t -= 0.6;
           if (split && j === 2) t = 0.6;
+          // the blade is housed slanting in the posts: at each end its section shows, a lit sloping edge over a dark wedge
+          if (xi < 3 && j > xi) { P(im, x, y, idx(EA, j === xi + 1 ? 1.4 : 0.6)); continue; } if (xi < 3 && j === xi) t += 0.8;
           P(im, x, y, idx(WD, t));
         }
       }
@@ -116,22 +118,26 @@ export const ITEMS = [
       P(im, x2, y2, fis && !up ? idx(BK, 1.6) : idx(hash(id, 11, 5) < 0.5 ? LM : BK, (hash(id, 11, 5) < 0.5 ? 0.6 : 3.4) + s.t + (up ? 0.9 : 0) + (rt && !up ? 0.5 : 0) - (lf && !up ? 0.4 : 0))); }
     return settle(im);
   } },
-  // 10. the Lantern Watch's house: boards laid lapped and tarred black (a dull sheen where the tar ran thick), a frame of posts and a
-  //     rail painted oxblood and worn back to the wood at the arrises, iron studs at every crossing and down every post
-  { k: 'tn_watch_planking', title: 'Watch-house planking, tarred black, oxblood frame, iron studs', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, IR, 1);
-    for (let y = 0; y < S; y++) { const r = Math.floor(y / 8), j = y % 8, sh = (r * 37) % 64;
-      for (let x = 0; x < S; x++) { const q = hash(Math.floor((x + sh) / 48), r, 3); let t = 1.4 + (q < 0.3 ? -0.3 : q > 0.75 ? 0.3 : 0) + (j === 0 ? 1.1 : j === 1 ? 0.4 : j === 7 ? -1 : 0); if ((x + sh) % 48 === 0 && j > 0) t = 0.4; P(im, x, y, idx(IR, t)); } }
-    // the tar's sheen: short lit runs on a few boards where it ran thick, and drips of it under a lap
-    for (let n = 0; n < 14; n++) { const x = Math.floor(hash(n, 1, 4) * S), r = Math.floor(hash(n, 2, 4) * 16), w = 3 + Math.floor(hash(n, 3, 4) * 6); for (let i = 0; i < w; i++) P(im, x + i, r * 8 + 2, idx(IR, 2.8 + (i === 1 ? 0.6 : 0))); if (hash(n, 5, 4) < 0.5) { P(im, x + 1, r * 8 + 8, idx(IR, 0.6)); P(im, x + 1, r * 8 + 9, idx(IR, 0.6)); P(im, x + 2, r * 8 + 8, idx(IR, 1.6)); } }
-    // the frame: posts 8 wide every 64, a rail 7 high every 64 (between them), oxblood, worn to the wood on the edges in clusters
-    const paint = (x, y, edge, lit) => { const worn = edge && hash(x >> 1, y >> 1, 7) < 0.45; P(im, x, y, worn ? idx(WD, 1.6 + (lit ? 0.8 : 0)) : idx(CP, 1 + (lit ? 1 : 0) - (edge && !lit ? 0.6 : 0))); };
-    for (const px of [20, 84]) for (let y = 0; y < S; y++) { for (let i = 0; i < 8; i++) paint(px + i, y, i === 0 || i === 7, i >= 6); P(im, px - 1, y, idx(IR, 0.4)); P(im, px + 8, y, idx(IR, 0.6)); }
-    for (const [ry, x0, x1] of [[40, 28, 84], [104, 92, 148]]) for (let x = x0; x < x1; x++) { for (let j = 0; j < 7; j++) paint(x, ry + j, j === 0 || j === 6, j === 0); P(im, x, ry + 7, idx(IR, 0.2)); P(im, x, ry + 8, idx(IR, 0.6)); }
-    // iron studs: domed heads 3 x 3 at the crossings and every 16 down the posts
-    const dome = (x, y) => { P(im, x, y, idx(IR, 3)); P(im, x + 1, y, idx(IR, 4.4)); P(im, x + 2, y, idx(IR, 3)); P(im, x, y + 1, idx(IR, 2)); P(im, x + 1, y + 1, idx(IR, 3)); P(im, x + 2, y + 1, idx(IR, 3.6)); P(im, x, y + 2, idx(IR, 0.6)); P(im, x + 1, y + 2, idx(IR, 1.4)); P(im, x + 2, y + 2, idx(IR, 1.6)); };
-    for (const px of [20, 84]) for (let y = 6; y < S; y += 16) dome(px + 2, y);
-    for (const [ry, x0] of [[40, 28], [104, 92]]) for (let x = x0 + 6; x < x0 + 56; x += 16) dome(x, ry + 2);
+  // 10. the Lantern Watch's house: a frame of stiles and rails painted oxblood (worn back to the wood at the arrises), and in every
+  //     panel the boards laid DIAGONALLY and tarred black, the slant turned panel by panel so the wall reads in chevrons; a dull
+  //     sheen where the tar ran thick; iron studs at every crossing and down the rails
+  { k: 'tn_watch_planking', title: 'Watch-house panels of diagonal tarred boards in an oxblood frame', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, IR, 1), F = 64, SW = 7, RH = 6;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const pi = Math.floor(x / F), pj = Math.floor(y / F), dir = (pi + pj) % 2 ? 1 : -1;
+      const u = (((x + dir * y) % 8) + 8) % 8, bd = ((((x + dir * y) >> 3) % 16) + 16) % 16, q = hash(bd, pi * 2 + pj, 3);
+      let t = 1.4 + (q < 0.3 ? -0.3 : q > 0.75 ? 0.3 : 0) + (u === 0 ? -0.9 : u === 1 ? 0.7 : 0);
+      P(im, x, y, idx(IR, t)); }
+    // the tar's sheen: short lit runs along a few boards, in clusters
+    for (let n = 0; n < 12; n++) { const x = Math.floor(hash(n, 1, 4) * S), y = Math.floor(hash(n, 2, 4) * S), dir = (Math.floor(x / F) + Math.floor(y / F)) % 2 ? 1 : -1, w = 3 + Math.floor(hash(n, 3, 4) * 4);
+      for (let i = 0; i < w; i++) { P(im, x + i, y - dir * i, idx(IR, 2.6 + (i === 1 ? 0.6 : 0))); P(im, x + i + 1, y - dir * i, idx(IR, 2.2)); } }
+    // the frame: oxblood, the arrises worn to the wood in clusters, lit on the top and east edges
+    const paint = (x, y, edge, lit) => { const worn = edge && hash(x >> 1, y >> 1, 7) < 0.4; P(im, x, y, worn ? idx(WD, 1.4 + (lit ? 0.8 : 0)) : idx(CP, 0.8 + (lit ? 0.8 : 0) - (edge && !lit ? 0.5 : 0))); };
+    for (let k = 0; k < S / F; k++) { const px = k * F;
+      for (let y = 0; y < S; y++) { for (let i = 0; i < SW; i++) paint(px + i, y, i === 0 || i === SW - 1, i >= SW - 2); P(im, px - 1, y, idx(IR, 0.4)); P(im, px + SW, y, idx(IR, 0.2)); }
+      for (let x = 0; x < S; x++) { if ((x % F) < SW) continue; const ry = k * F; for (let j = 0; j < RH; j++) paint(x, ry + j, j === 0 || j === RH - 1, j === 0); P(im, x, ry + RH, idx(IR, 0.2)); P(im, x, ry - 1, idx(IR, 0.6)); } }
+    // iron studs: domed heads 3 x 3 at the crossings and along the rails
+    const dome = (x, y) => { P(im, x, y, idx(IR, 3)); P(im, x + 1, y, idx(IR, 4.2)); P(im, x + 2, y, idx(IR, 3)); P(im, x, y + 1, idx(IR, 2)); P(im, x + 1, y + 1, idx(IR, 3)); P(im, x + 2, y + 1, idx(IR, 3.6)); P(im, x, y + 2, idx(IR, 0.6)); P(im, x + 1, y + 2, idx(IR, 1.4)); P(im, x + 2, y + 2, idx(IR, 1.6)); };
+    for (let k = 0; k < S / F; k++) for (let k2 = 0; k2 < S / F; k2++) { dome(k * F + 2, k2 * F + 1); dome(k * F + 2, k2 * F + 32); for (let x = 20; x < F; x += 16) dome(k * F + x, k2 * F + 1); }
     return settle(im);
   } },
 ];

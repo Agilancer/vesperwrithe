@@ -85,7 +85,7 @@ const copingEnd = (img) => { const W = 34, HH = 18, Y = (h) => HH - 1 - h;
 // carved scallop shell in a panel at the middle, where the ship's name once was.
 function baluster(img, cx, y0, y1, o = {}) { const h = y1 - y0 + 1, top = o.snap ?? 1;
   const prof = (v) => v < 0.1 ? 2.6 : v < 0.16 ? 2.1 : v < 0.22 ? 1.6 : v < 0.52 ? 1.6 + Math.sin((v - 0.22) / 0.3 * Math.PI) * 1.1 : v < 0.66 ? 1.1 : v < 0.72 ? 2.1 : v < 0.88 ? 1.3 : 2.6;
-  for (let j = 0; j < h; j++) { const v = 1 - (j + 0.5) / h; if (v > top) continue; const hw = prof(v); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); let t = 3 + cylTone(u);
+  for (let j = 0; j < h; j++) { const v = 1 - (j + 0.5) / h; if (v > top) continue; const hw = prof(v); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); let t = 2 + cylTone(u);
     if (prof(v + 1 / h) < hw - 0.3) t += 1; if (prof(v - 1 / h) < hw - 0.3) t -= 1; img.px(x, y0 + j, idx(BLE, t)); } }
   if (top < 1) { const yj = y0 + Math.ceil((1 - top) * h); hl(img, cx - 1, yj, 2, BLE[1]); img.px(cx, yj, BLE[3]); img.px(cx - 1, yj - 1, BLE[2]); } }
 const taffrail = (img) => { const W = 96, HH = 26, Y = (h) => HH - 1 - h;
@@ -103,20 +103,19 @@ const taffrail = (img) => { const W = 96, HH = 26, Y = (h) => HH - 1 - h;
   spar(img, 0, Y(25), W, 4, TAR, 2, { seed: 5 }); for (let x = 0; x < W; x++) { const r = H(x >> 2, 3, 5); img.px(x, Y(25), r < 0.2 ? TAR[4] : r > 0.7 ? TAR[6] : TAR[5]); }
   for (const x of [0]) { vl(img, x, Y(25), 4, TAR[1]); } for (const bx of [27, 75]) { bolt(img, bx, Y(2)); } };
 
-// ---- a ship's wale spiked along a wall as a rubbing rail: a heavy tarred strake with a rounded top and a bead under it, square spike heads
-// weeping rust, an iron chafe plate where the carts rub, a horn cleat with a rope's turns on it, and a mooring ring on its staple.
+// ---- a ship's wale spiked along a wall as a rubbing rail: a heavy tarred strake with a rounded top and a bead under it, flush square spike heads, an iron chafe plate where the carts rub, a horn cleat with a rope's turns on it, and a mooring ring on its staple.
 const waleStrake = (img) => { const W = 96;
   for (let y = 0; y < 10; y++) for (let x = 0; x < W; x++) { let t = y === 0 ? 5 : y === 1 ? 4 : y < 8 ? 3 : y === 8 ? 0 : 2; if (y > 1 && y < 8 && H(Math.floor((x + H(y, 2, 4) * 9) / 6), y, 4) < 0.16) t -= 1; if (x === W - 1 && y > 0) t = Math.max(t, 4); if (x === 0) t = Math.min(t, 2);
     img.px(x, y, y === 0 ? (H(x >> 2, 1, 7) > 0.72 ? TAR[6] : H(x >> 2, 2, 7) < 0.18 ? TAR[4] : TAR[5]) : idx(TAR, t)); }
-  for (let x = 6; x < W; x += 12) { if (x > 30 && x < 48) continue; img.px(x, 4, IR[2]); img.px(x + 1, 4, IR[4]); img.px(x, 5, IR[1]); img.px(x + 1, 5, IR[2]); img.px(x, 6, RU[1]); img.px(x + 1, 6, RU[0]);
-    const l = 2 + Math.floor(H(x, 3, 3) * 4); for (let j = 0; j < l; j++) img.px(x + (j > 2 ? 1 : 0), 10 + j, j < 2 ? RU[1] : RU[0]); }
+  // flush spike heads, 2 x 2, lit on the upper right; a rust stain kept on the strake's own face (the lower edge stays a clean line)
+  for (let x = 6; x < W; x += 12) { if (x > 30 && x < 48) continue; img.px(x, 4, IR[3]); img.px(x + 1, 4, IR[5]); img.px(x, 5, IR[1]); img.px(x + 1, 5, IR[3]); if (H(x, 2, 3) > 0.5) { img.px(x + 1, 6, RU[0]); img.px(x + 1, 7, RU[0]); } }
   rc(img, 32, 1, 15, 7, IR[2]); hl(img, 32, 1, 15, IR[4]); vl(img, 46, 1, 7, IR[3]); hl(img, 32, 7, 15, IR[1]); for (const bx of [34, 43]) { img.px(bx, 3, IR[5]); img.px(bx, 4, IR[1]); img.px(bx, 6, IR[4]); }
   for (let x = 35; x < 42; x++) img.px(x, 5, x % 3 ? IR[3] : IR[1]); weep(img, 39, 8, 3);
   // horn cleat on the top: two horns on a waisted body, three turns of a rope and its tail hanging
   for (const [i, j, c] of [[0, 0, 3], [1, 0, 4], [2, 0, 5], [7, 0, 4], [8, 0, 5], [9, 0, 6], [10, 0, 5], [1, 1, 3], [2, 1, 4], [3, 1, 4], [4, 1, 4], [5, 1, 4], [6, 1, 4], [7, 1, 4], [8, 1, 5], [9, 1, 4],
     [3, 2, 2], [4, 2, 3], [5, 2, 3], [6, 2, 3], [7, 2, 3]]) img.px(12 + i, j, idx(TAR, c));
   for (const [x, c] of [[15, 3], [17, 4], [19, 3]]) { vl(img, x, 0, 3, RG[c]); img.px(x + 1, 0, RG[c + 1]); img.px(x + 1, 1, RG[c]); img.px(x + 1, 2, RG[c - 1]); }
-  for (let j = 3; j < 16; j++) { const x = 21 + (j > 9 ? 1 : 0); img.px(x, j, RG[j % 3 === 0 ? 2 : 3]); img.px(x + 1, j, RG[j % 3 === 0 ? 3 : 4]); } img.px(21 + 1, 16, RG[2]);
+  for (let j = 1; j < 4; j++) { img.px(22, j, RG[j % 2 ? 3 : 2]); img.px(23, j, RG[j % 2 ? 4 : 3]); }
   // the mooring ring on its staple
   rc(img, 70, 4, 4, 3, IR[2]); hl(img, 70, 4, 4, IR[4]); img.px(73, 5, IR[3]);
   for (let y = 7; y < 18; y++) for (let x = 66; x < 78; x++) { const dx = x + 0.5 - 72, dy = y + 0.5 - 12, r = Math.hypot(dx, dy); if (r >= 3.3 && r < 5.4) { const lit = dx - dy; img.px(x, y, r < 4.4 ? (lit > 2 ? IR[3] : lit > -2 ? IR[2] : IR[1]) : (lit > 3 ? IR[4] : lit > -1 ? IR[3] : IR[1])); } } };
@@ -126,5 +125,5 @@ export const ITEMS = [
   D('ex_bull_rail', 'A tarred bull rail on oak chocks along the quay lip, bolted down, its top chafed pale and grooved by warps, a woven fender over it', 'floor', 64, 16, bullRail),
   D('ex_coping_end', 'The bullnosed end of a granite quay coping over a stepped-back course of ashlar, warp grooves worn in its arris, a cramp over each joint, an oak fender block under the nose', 'floor', 34, 18, copingEnd),
   D('ex_taffrail_balustrade', 'A ship\'s stern taffrail set up as a balustrade: tarred cap and foot rails, bleached turned balusters (one gone, one snapped), a carved scallop in the name panel', 'floor', 96, 26, taffrail),
-  D('ex_wale_strake', 'A ship\'s wale spiked along a wall as a rubbing rail: rounded top, a bead under it, rusting spike heads, an iron chafe plate, a horn cleat with a rope\'s turns, a mooring ring', 'wall', 96, 18, waleStrake),
+  D('ex_wale_strake', 'A ship\'s wale spiked along a wall as a rubbing rail: rounded top, a bead under it, flush spike heads, an iron chafe plate, a horn cleat with a rope\'s turns, a mooring ring', 'wall', 96, 18, waleStrake),
 ];

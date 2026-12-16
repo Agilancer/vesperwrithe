@@ -2,7 +2,7 @@
 // as r.bands back walls; 6 alpha SILHOUETTES over open sky, each standing on an opaque foot of still water). Roster (key, title, size, what and why):
 //  A  par_drowned_row     512x256  warehouses leaning in black silt to their first-floor sills, loophole stacks, hoist ends, water mirroring them: THE wharf
 //  A  par_net_lofts       512x256  tall tarred net-lofts on a shingle hard, nets drying on net-horses between them, a pulled-up punt: the fishing quarter
-//  A  par_sluice_house    512x240  the sluice house: oak-framed wall with iron knees over culvert gates in a fendered stone base, the great wheel's housing
+//  A  par_sluice_house    512x240  the sluice house: THE GREAT WHEEL (the one design) over an oak-framed storey, a crib of tarred baulks on piles, three sluices
 //  A  par_water_gate      512x240  the water-gate in the city wall: oak gate-frame, portcullis raised, a boom chain on floats across still water, river towers
 //  B  par_boat_shed       512x224  inside a boat-shed: a hull in frame on the stocks (keel blocks, ribs, shores), trusses, a hull-plank back wall
 //  B  par_river_wall      512x192  the river wall: coping, bollards, iron rungs, fenders and cramps over a sunk barge awash at its moorings
@@ -88,26 +88,27 @@ export const netLofts = strip(256, { top: 0.8, bot: 4.2, moon: [92, 44, 9], clou
 ]);
 
 // a sluice in a stone face: a recess with iron guide channels, the oak leaf shut in them (planks, straps, a lifting eye on its top rail) down into the water
-export function sluiceLeaf(B, cx, w, top, yW, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, lt = top + (o.raise ?? 16);
-  for (let y = top; y < yW + 4; y++) for (let x = x0 - 6; x < x1 + 6; x++) B.px(x, y, at(Dp, y < lt ? 0.3 : 0.6));
-  for (const gx of [x0 - 6, x1 + 2]) { for (let y = top - 4; y < yW + 4; y++) { B.px(gx, y, Ir[1]); B.px(gx + 1, y, Ir[3]); B.px(gx + 2, y, Ir[2]); B.px(gx + 3, y, Ir[1]); } for (let y = top + 4; y < yW; y += 14) K.bolt(B, gx + 1, y); }
-  for (let y = lt; y < yW + 4; y++) for (let x = x0 - 2; x < x1 + 2; x++) { const d = (y - lt) % 8; B.px(x, y, at(Wd, 1.5 + (d === 0 ? 1 : d === 7 ? -0.9 : 0) + (x >= x1 ? 0.6 : 0) + (K.vnoise(x / 5, y / 3, 3) > 0.78 ? -0.6 : 0))); }
-  K.timber(B, x0 - 3, lt - 4, x1 + 3, lt + 1, { R: Wd, b: 2, end: true }); for (const sy of [lt + 12, yW - 10]) K.strap(B, x0 - 2, sy, x1 + 2, sy + 3, { step: 10 }); for (const sx of [x0 + 6, x1 - 10]) K.strap(B, sx, lt + 1, sx + 4, yW, { step: 12 });
-  for (const ex of o.eyes ?? [cx]) { B.rect(ex - 2, lt - 8, 5, 4, Ir[2]); B.rect(ex - 1, lt - 7, 3, 2, Dp[0]); B.hline(ex - 2, ex + 2, lt - 8, Ir[4]); }
-  K.tideLine(B, x0 - 2, x1 + 2, yW - 12, { band: 3 }); K.weed(B, x0 - 2, x1 + 2, yW - 11, 6, { seed: cx, dens: 0.5 }); return lt; }
-// a paddle-gear standard on the coping over a leaf: an oak post pair, a toothed rack rod rising out of the leaf's eye, a pinion box and a crank wheel
-export function paddleGear(B, cx, yC, lt, h = 34) { const top = yC - h; for (const px of [cx - 11, cx + 6]) K.timber(B, px, top, px + 5, yC, { R: Wd, b: 1.8 }); K.timber(B, cx - 14, top - 6, cx + 14, top, { R: Wd, b: 2, end: true }); K.brace(B, cx - 22, yC, cx - 10, yC - 14, 4, { R: Wd }); K.brace(B, cx + 22, yC, cx + 10, yC - 14, 4, { R: Wd });
-  for (let y = top - 18; y < lt - 6; y++) { B.px(cx - 1, y, Ir[2]); B.px(cx, y, Ir[3]); if ((y & 3) === 0) B.px(cx + 1, y, Ir[3]); }
-  B.rect(cx + 2, top - 16, 9, 10, Ir[1]); B.hline(cx + 2, cx + 10, top - 16, Ir[3]); B.vline(cx + 10, top - 15, top - 7, Ir[3]); for (let a = 0; a < 20; a++) { const an = a / 20 * Math.PI * 2; B.px(cx + 14 + Math.round(Math.cos(an) * 6), top - 11 + Math.round(Math.sin(an) * 6), Ir[a < 5 || a > 16 ? 4 : 2]); } B.hline(cx + 8, cx + 20, top - 11, Ir[2]); B.vline(cx + 14, top - 17, top - 5, Ir[2]); }
-// the sluice house: a fendered stone base with three sluices (the great one under the wheel, two with paddle gear), an oak-framed storey with iron knees and
-// braces, and the great wheel's housing: a planked half-drum like a paddle box, radial straps from the axle boss, fan slots, an iron rim band
+// the sluice house: a crib of tarred baulks on tarred piles (weed beards, barnacles in the joints) with three sluices, their iron-bound tarred leaves in oak
+// guides shod with iron, hung on chains; an oak-framed storey with iron knees and braces; and standing proud of it, THE GREAT WHEEL (K.gwWheel, the same
+// design as wb_sluice_wheel): grooved tyre with the hauling chain, twelve spokes, ratchet and pawl, the drum winding the main leaf's two chains
 export const sluiceHouse = strip(240, { top: 0.9, bot: 4.2, moon: [86, 36, 9], clouds: [[52, 5, 21, 0, 160]], stars: [100, 18, 6] }, [
   { t: 0.58, fn: (B, H) => { farRoofs(B, 200, { seed: 12, h0: 20, dh: 26 }); } },
   { mist: [200, 20, 9, 1] },
-  { t: 0.14, fn: (B, H) => { const yW = 226, base = 150, eaveY = 62;
-    K.quay(B, 0, base, W, H, { ref: H, tide: 214, fp: 48, f0: 30, seed: 6, fTop: base + 6, skip: [[84, 152], [206, 306], [360, 428]] });
-    for (let x = 0; x < W; x++) { B.px(x, base, St[4]); B.px(x, base + 1, St[3]); }
-    const lc = sluiceLeaf(B, 256, 76, base + 14, yW, { eyes: [238, 274], raise: 14 }), gears = []; for (const [cx, w] of [[118, 50], [394, 50]]) { const lt = sluiceLeaf(B, cx, w, base + 14, yW, { raise: 20 }); gears.push([cx, lt]); }
+  { t: 0.14, fn: (B, H) => { const yW = 226, base = 150, eaveY = 62, tide = 210, cx = 256, cy = 116, R = 104, lc = cx - K.gwR(R).drum + 3;
+    // the timber crib: tarred baulks laid level, butt joints staggered with iron dogs across them
+    for (let r = 0, y0 = base; y0 < H; r++, y0 += 10) { K.timber(B, 0, y0, W, y0 + 10, { R: Bk, b: 1.5 + (r & 1) * 0.25, seed: r + 20 }); const off = Math.floor(hash(r, 4, 7) * 90);
+      for (let x = off; x < W + off; x += 90 + Math.floor(hash(r, x, 3) * 40)) { const xx = x % W; for (let y = y0 + 1; y < y0 + 9; y++) { B.px(xx, y, Bk[0]); B.px(xx + 1, y, Bk[3]); } B.rect(xx - 3, y0 + 3, 8, 2, Ir[1]); B.px(xx - 3, y0 + 3, Ir[2]); } }
+    // three sluices: the culvert dark behind, oak guide posts shod with iron, the tarred leaf bound with iron bands, its eyes on chains from the storey above
+    const leaves = [[lc + 4, 64, true], [110, 46, false], [404, 46, false]];
+    for (const [sx, w, main] of leaves) { const x0 = Math.round(sx - w / 2), x1 = x0 + w, lt = base + (main ? 18 : 26);
+      for (let y = base + 1; y < H; y++) for (let x = x0; x < x1; x++) B.px(x, y, at(Dp, y < lt ? 0.3 : 0.6));
+      for (const [gx, ix] of [[x0 - 10, 9], [x1, 0]]) { K.timber(B, gx, base - 2, gx + 10, H, { R: Wd, b: 1.3, seed: gx }); for (let y = base; y < H; y++) { B.px(gx + ix, y, Ir[2]); B.px(gx + (ix ? ix - 1 : 1), y, Ir[1]); } for (let y = base + 8; y < H; y += 16) { B.px(gx + 4, y, Ir[2]); B.px(gx + 5, y, Ir[1]); } }
+      for (let y = lt; y < H; y++) for (let x = x0; x < x1; x++) { const d = (y - lt) % 8; B.px(x, y, at(Bk, 1.6 + (d === 0 ? 1 : d === 7 ? -1 : 0) + (x >= x1 - 2 ? 0.5 : 0))); }
+      for (const by of [lt + 1, lt + 21, lt + 41]) { for (let x = x0; x < x1; x++) { B.px(x, by, Ir[2]); B.px(x, by + 1, Ir[1]); } for (let x = x0 + 4; x < x1 - 2; x += 10) B.px(x, by, Ir[3]); }
+      for (const ex of main ? [lc, lc + 9] : [sx]) { B.rect(ex - 2, lt - 5, 5, 5, Ir[1]); B.rect(ex - 1, lt - 4, 3, 2, Dp[0]); K.chainV(B, ex, base, lt - 4, { s: 5, b: 1.3 }); } }
+    // tarred piles before the crib, the tide line, weed beards, barnacles in the joints
+    for (let x = 24; x < W; x += 46) { if (leaves.some(([sx, w]) => x + 8 > sx - w / 2 - 12 && x - 8 < sx + w / 2 + 12)) continue; K.pile(B, x, base - 10, H, { w: 10, tide, top: 'round', R: Bk, b: 1.7, weed: 14, seed: x }); }
+    K.tideLine(B, 0, W, tide, { band: 4 }); K.weed(B, 0, W, tide + 1, 13, { seed: 9, dens: 0.6 }); K.barnacles(B, 0, W, tide + 3, H, { seed: 4, dens: 0.45 });
     // the oak-framed storey
     for (let y = eaveY; y < base; y++) for (let x = 0; x < W; x++) B.px(x, y, at(Bk, 1.3 + (((x + 3) % 7) === 0 ? -1 : ((x + 3) % 7) === 6 ? 0.6 : 0) + (K.vnoise(x / 9, y / 13, 4) > 0.74 ? -0.4 : 0)));
     K.timber(B, 0, base - 6, W, base, { R: Wd, b: 1.6, seed: 4 }); K.timber(B, 0, eaveY, W, eaveY + 6, { R: Wd, b: 1.7, seed: 5 }); K.timber(B, 0, 104, W, 109, { R: Wd, b: 1.5, seed: 6 });
@@ -116,16 +117,10 @@ export const sluiceHouse = strip(240, { top: 0.9, bot: 4.2, moon: [86, 36, 9], c
     for (const [cx, lt] of [[108, true], [396, false], [470, false]]) pwin(B, cx, 72, 20, 26, { lit: lt });
     K.doorway(B, 36, base - 6, { w: 36, h: 62, j: 5, lh: 7 });
     K.eave(B, 0, W, eaveY - 6, 6);
-    // the housing
-    const cx = 256, cy = 140, R = 112; for (let y = cy - R; y < base - 6; y++) for (let x = cx - R; x < cx + R; x++) { const d = Math.hypot(x + 0.5 - cx, Math.min(0, y + 0.5 - cy)); if (d > R) continue; const s = x - (cx - R), k = s % 7, ang = Math.atan2(Math.min(-0.01, y + 0.5 - cy), x + 0.5 - cx);
-      const t = 1.4 + (k === 0 ? -1 : k === 6 ? 0.5 : 0) + (x > cx + R * 0.55 ? 0.5 : x < cx - R * 0.6 ? -0.3 : 0) + (d < R - 8 && d > R - 12 ? -0.6 : 0); B.px(x, y, at(Bk, t)); }
-    for (let y = cy - R - 4; y < base - 6; y++) for (let x = cx - R - 4; x < cx + R + 4; x++) { const d = Math.hypot(x + 0.5 - cx, Math.min(0, y + 0.5 - cy)); if (d >= R - 1 && d < R + 4 && (y < cy || x < cx - R + 3 || x >= cx + R - 3)) B.px(x, y, at(Ir, d > R + 2 ? 1 : d > R ? 2.6 : 1.8)); }
-    for (let i = 1; i < 24; i++) { const an = Math.PI + i * Math.PI / 24; K.bolt(B, Math.round(cx + Math.cos(an) * (R + 1)) - 1, Math.round(cy + Math.sin(an) * (R + 1)) - 1); }
-    for (let i = 0; i <= 6; i++) { const an = Math.PI + i * Math.PI / 6; for (let r = 18; r < R - 1; r++) { const x = cx + Math.cos(an) * r, y = cy + Math.sin(an) * r; if (y > base - 7) continue; B.px(Math.round(x), Math.round(y), Ir[2]); B.px(Math.round(x) + 1, Math.round(y), Ir[3]); if ((r % 18) === 9) K.bolt(B, Math.round(x), Math.round(y) - 1); } }
-    for (let y = -16; y <= 16; y++) for (let x = -16; x <= 16; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d > 16) continue; B.px(cx + x, cy + y, at(Ir, d > 13 ? 1.4 : d > 7 ? 2 + (x - y > 6 ? 1 : 0) : 3 + (x > 0 ? 1 : 0))); } for (let a = 0; a < 8; a++) K.bolt(B, cx + Math.round(Math.cos(a * Math.PI / 4) * 10) - 1, cy + Math.round(Math.sin(a * Math.PI / 4) * 10) - 1);
-    K.timber(B, cx - R - 10, base - 12, cx + R + 10, base - 4, { R: Wd, b: 1.9, seed: 8, end: true });
-    for (const chx of [238, 274]) { B.rect(chx - 4, base - 6, 9, 6, Ir[2]); B.hline(chx - 4, chx + 4, base - 6, Ir[4]); K.chainV(B, chx, base, lc - 8, { s: 6 }); }
-    for (const [cx, lt] of gears) paddleGear(B, cx, base, lt); } },
+    // the great wheel standing proud of the storey, its foot in the pit behind the floor beam: the gate chains off the drum, the drum, the wheel, the hauling chain
+    const pit = base - 12; for (const x of [lc, lc + 9]) K.chainV(B, x, cy, pit, { s: 5, b: 1.3 }); K.gwDrum(B, cx, cy, R, { clipY: pit }); K.gwWheel(B, cx, cy, R, { clipY: pit });
+    for (const x of [cx - R + 3, cx + R - 4]) K.chainV(B, x, cy + 1, pit, { s: 5, b: 1.3 });
+    K.timber(B, cx - R - 14, pit, cx + R + 14, base - 4, { R: Bk, b: 1.9, seed: 8, end: true }); for (const x of [cx - R + 3, cx + R - 4, lc, lc + 9]) { B.rect(x - 4, pit - 2, 9, 3, Ir[1]); B.hline(x - 4, x + 4, pit - 2, Ir[2]); } } },
   { water: { y: 226, depth: 14, seed: 4 } },
 ]);
 
@@ -169,6 +164,6 @@ export const waterGate = strip(240, { top: 0.8, bot: 4.2, moon: [470, 18, 9], cl
 export const ITEMS = [
   { k: 'par_drowned_row', title: 'Warehouses leaning in black silt to their first-floor sills: loophole stacks, a lucam, a broken roof, still water mirroring them', paint: drownedRow },
   { k: 'par_net_lofts', title: 'Tall tarred net-lofts on a shingle hard, loft doors and davits, nets drying on net-horses, a punt hauled up', paint: netLofts },
-  { k: 'par_sluice_house', title: "The sluice house: an oak-framed wall with iron knees over culvert gates in a fendered stone base, the great wheel's housing", paint: sluiceHouse },
+  { k: 'par_sluice_house', title: "The sluice house: the great wheel over an oak-framed storey and a crib of tarred baulks on piles, iron-bound sluice leaves in oak guides", paint: sluiceHouse },
   { k: 'par_water_gate', title: 'The water-gate in the city wall: oak gate-frame, portcullis raised, river towers, a boom chain on floats across still water', paint: waterGate },
 ];

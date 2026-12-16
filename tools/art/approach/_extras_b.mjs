@@ -3,13 +3,13 @@
 import { ex, cells, Img, idx, E, Z, ST, DP, I, WD, BK, CP, LF, FB, BAS, CYC, IC, H, cl, hl, vl, rc, over, flameHorns, incise, stone, prism, cyclo, rod, rivet, scree } from './_extras_kit.mjs';
 const LI = Z.flesh, RU = Z.rust;
 
-// ---------------------------------------------------------------- gate_passage_frame (66 x 86): the opening 42 x 72 after the outline, head at 83
+// ---------------------------------------------------------------- gate_passage_frame (66 x 86): the opening 42 x 72 after the outline, head at 84
 // A round arch of rock-faced basalt voussoirs, long and short so the extrados steps, a wide keystone with the horns cut in it, springing
 // from cyclopean imposts on two jambs that are single basalt prisms stood on end. Cart hubs have scored the inner arrises at axle height;
 // rime on the ring's back, lichen at the jamb feet. Raw opening: columns 11..54, crown row 13, springing row 35 (the outline takes one a side).
 const gateFrame = (img) => { const CX = 33, YS = 35, R0 = 22, KW = 0.2, N = 5, step = (Math.PI / 2 - KW) / N;
   const bnd = []; for (let k = 0; k <= 11; k++) bnd.push(k <= 5 ? k * step : Math.PI / 2 + KW + (k - 6) * step); bnd[5] = Math.PI / 2 - KW; bnd[11] = Math.PI;
-  const rOut = (k) => (k === 5 ? 33.4 : k % 2 ? 31.6 : 28.6);
+  const rOut = (k) => (k === 5 ? 32.6 : k % 2 ? 31.2 : 28.4);
   const vid = (x, y) => { const dx = x + 0.5 - CX, dy = y + 0.5 - YS; if (dy >= 0) return null; const r = Math.hypot(dx, dy); if (r < R0) return null; const th = Math.atan2(-dy, dx);
     let k = 0; while (k < 10 && th >= bnd[k + 1]) k++; if (r > rOut(k)) return null;
     for (const [b, nb] of [[bnd[k], k - 1], [bnd[k + 1], k + 1]]) if (nb >= 0 && nb <= 10 && Math.abs(th - b) * r < 0.62 && r <= Math.min(rOut(k), rOut(nb)) + 0.3) return -1;

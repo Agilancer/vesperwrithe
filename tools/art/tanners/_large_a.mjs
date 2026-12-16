@@ -98,14 +98,16 @@ const tanningPits = () => mk(230, 74, (img) => {
   // three wet hides hung over a pole laid on the two piers of the handler pit, going down into the liquor
   const fg = layer(img);
   pole(fg, 70, back - 6.5, 138, back - 6.5, 3, WD, 3, { grain: true, cap: true });
-  // two hides thrown over the pole lengthwise to drain, spine along the pole: the fold over it lit, the belly edge curving up between the
-  // fore and hind shanks that hang down into the liquor; tanned brown in front, a red-brown one behind it. Drips off the belly
-  const draped = (x0, x1, R, b, s, yb) => { const y0 = back - 8, yl = top - 1, xm = (x0 + x1) / 2;
-    const pts = [[x0 + 1, y0], [x1 - 1, y0], [x1 + 1, y0 + 3], [x1 + 2, yl - 4], [x1 + 1, yl], [x1 - 4, yl], [x1 - 6, yb + 3], [x1 - 9, yb + 1], [xm + 3, yb], [xm - 3, yb + 1],
-      [x0 + 9, yb + 1], [x0 + 6, yb + 3], [x0 + 5, yl], [x0, yl], [x0 - 2, yl - 3], [x0 - 1, y0 + 3]];
-    hide(fg, pts, R, b, { seed: s, mottle: true, veins: 2, tone: (x, y) => (y < y0 + 2 ? 1 : y === y0 + 2 ? -1 : 0) + (y > yb + 4 ? -1 : 0) + (x > x1 - 3 && y > y0 + 2 ? 1 : 0) });
-    for (const [dx, l] of [[xm - 1, 3], [xm + 6, 2]]) for (let j = 1; j <= l; j++) fg.px(Math.round(dx), yb + 1 + j + (dx > xm ? 0 : 1), j === l ? WD[2] : T(R, b - 1)); };
-  draped(101, 131, LE, 3, 2, back + 6); draped(76, 108, BT, 3, 1, back + 8);
+  // two hides thrown over the pole lengthwise to drain, the way a pelt is thrown over a rail: spine along the pole (the fold over it lit),
+  // the neck end and the tail hanging off the ends, a foreleg and a hindleg hanging down narrow, the belly edge curving up between them.
+  // Tanned brown in front, red-brown behind and turned the other way; drips off the shanks into the liquor
+  const draped = (x0, w, R, b, s, m) => { const y0 = back - 8, X = (u) => m ? x0 + w - u : x0 + u;
+    const rel = [[0, 0], [w, 0], [w + 1, 2], [w + 2, 8], [w + 4, 12], [w + 3, 14], [w + 1, 10], [w - 1, 12], [w - 2, 21], [w - 4, 21], [w - 6, 12], [w - 10, 11], [w / 2 + 2, 10],
+      [w / 2 - 3, 11], [10, 12], [7, 13], [6, 20], [4, 20], [3, 12], [0, 11], [-2, 8], [-1, 2]];
+    const pts = rel.map(([u, v]) => [X(u), y0 + v]);
+    hide(fg, pts, R, b, { seed: s, mottle: true, veins: 2, tone: (x, y) => { const v = y - y0, u = m ? x0 + w - x : x - x0; return (v < 2 ? 1 : v === 2 ? -1 : 0) + (v > 13 ? -1 : 0) + (v > 3 && Math.abs(u - (w / 2 + 4) + (v - 3) * 0.6) < 1 ? -1 : 0); } });
+    for (const u of [5, w - 3]) for (let j = 1; j <= 3; j++) fg.px(X(u), y0 + 20 + j, j === 3 ? WD[2] : T(R, b - 1)); };
+  draped(104, 24, LE, 3, 2, true); draped(80, 26, BT, 3, 1, false);
   overlay(img, fg);
   // the liquors' level surfaces, the sliver seen over the front coping: milky lime with scum, tan liquor round the hides, strong liquor under bark
   const liq = [[BN, 1], [WD, 1], [EA, 1]];
