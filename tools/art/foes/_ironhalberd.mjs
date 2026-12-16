@@ -12,26 +12,24 @@ import { plateRig, GD, f, add, sub, len, dir, perp, lerp, clamp, local, bar, ble
 import { grid } from '../px.mjs';
 import { PHOBOS as PH, ENV } from '../palette.mjs';
 
-// the Ward's grey, a cold glint at its top; leather, hose and the ash of the haft
-const S = [...PH.grey, PH.plate[6]], LT = PH.leather, HO = PH.hose, WD = ENV.wood;
+// the Ward's gunmetal grey, its one glint cold: the same plate as the Swordsman of his company (_ironsword.mjs); leather,
+// hose and the ash of the haft
+const GR = PH.grey, S = [GR[0], GR[2], GR[3], GR[4], GR[5], GR[5], PH.plate[5]], LT = PH.leather, HO = PH.hose, WD = ENV.wood;
 const col = (Rm, i, far) => Rm[clamp(i - (far ? 1 : 0), 0, Rm.length - 1)];
 
 // ---- the sallet: 0-6 grey, g G y the gilt (comb, brow band, rivets), k the dark of the sight
-const SALLET = { at: [9, 12], mt: [10, 0], shear: 0.16, pal: { g: GD[2], G: GD[4], y: GD[3], k: VOID }, g: [
-  '.........gGy.......',
-  '.......11gG344.....',
-  '.....1122gG34445...',
-  '....112233444455...',
-  '...11223334445556..',
-  '..112233344444566..',
-  '..1122ggyyyyGGGGGG.',
-  '.0112222333kkkkkkk.',
-  '0011122223344566k..',
-  '000.1112233344456..',
-  '.....11122334445...',
-  '......1122233445...',
-  '.......11222334....',
-  '.........1122......'] };
+const SALLET = { at: [8, 10], mt: [9, 0], shear: 0.16, pal: { g: GD[2], G: GD[4], y: GD[3], k: VOID }, g: [
+  '........gGy......',
+  '......11gG344....',
+  '....1122gG34445..',
+  '...11223334445...',
+  '..1122ggyyyyGGGG.',
+  '.0112222333kkkkk.',
+  '0011122223344566.',
+  '000.111223344456.',
+  '.....1122334445..',
+  '......11223344...',
+  '........1122.....'] };
 
 // ---- the halberd: an ash haft shod with a steel butt, langets down from the socket and a gilt ring at it; a broad
 // blade with a straight edge on the edge side, a back spike opposite and a four-sided spike on top. FORE px of haft lie
@@ -86,18 +84,27 @@ function leg(L, T, g, lg, far) {
   const hp = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), fr = frontOf(lg.root, lg.knee, lg.ankle, [1, 0]);
   // the hose
   R.piece(L, hp, kn, fr, (t) => [lerp(3.0, 2.3, t), -lerp(3.4, 2.4, t)], { far, ramp: HO, a0: -1.5, a1: 0.8, extra: (a, b, t, dl, dd) => (dl < 1 ? 4 : dd < 1 ? 1 : dl < 2 ? 3 : 2) });
-  // the boot's leg, its cuff turned down under the knee
+  // the hose on down past the knee to the boot's top
+  R.piece(L, kn, an, fr, (t) => [lerp(2.4, 2.0, t), -(lerp(2.3, 1.9, t) + Math.sin(clamp(t / 0.78) * Math.PI) * 1.0)], { far, ramp: HO, a0: -0.5, a1: -8, extra: (a, b, t, dl, dd) => (dl < 1 ? 4 : dd < 1 ? 1 : dl < 2 ? 3 : 2) });
+  // the boot's leg from a hand under the knee, its cuff turned down
   R.piece(L, kn, an, fr, (t) => [lerp(2.6, 2.0, t), -(lerp(2.5, 1.9, t) + Math.sin(clamp(t / 0.78) * Math.PI) * 1.1)], {
-    far, ramp: LT, a0: 0.6, a1: 1,
-    extra: (a, b, t, dl, dd) => (a < 3 ? (a < 1 ? 2 : dl < 1.2 ? 5 : 4) : dl < 1 ? 4 : dd < 1 ? 1 : 2),
+    far, ramp: LT, a0: 3.4, a1: 1,
+    extra: (a, b, t, dl, dd) => (a < 5.6 ? (a < 4.3 ? 2 : dl < 1.2 ? 5 : 4) : dl < 1 ? 4 : dd < 1 ? 1 : 2),
   });
+  // the knee cop: a small almond of plate over the knee, its glint up and forward
+  { const ut = unit(hp, kn), us = unit(kn, an), ax = unit([0, 0], add(ut, us)), n0 = perp(ax), n = dot2(n0, fr) >= 0 ? n0 : neg(n0);
+    local(L, add(kn, n, 0.9), ax, n, 5, (a, b) => {
+      const e = (a / 2.5) ** 2 + (b / 2.1) ** 2; if (e > 1) return 0;
+      const v = -a / 2.5 * 0.7 + (b / 2.1) * 0.7;
+      return col(S, far ? (v > -0.2 ? 3 : v > -0.7 ? 2 : 1) : v > 0.35 && e < 0.5 ? 5 : v > -0.2 ? 4 : v > -0.7 ? 3 : 1, 0);
+    }); }
   // the tasset: two lames of plate riding the thigh, wider than it, from under the faulds to above the knee; a gilt
   // rivet on each lame
   R.piece(L, hp, kn, fr, (t) => [lerp(3.9, 3.6, t), -lerp(3.9, 3.3, t)], {
     far, a0: -2.5, a1: 0,
     extra: (a, b, t, dl, dd, l) => {
-      if (t > 0.74) return 0;
-      const lame = a < l * 0.36 ? 0 : 1, a0 = lame ? l * 0.36 : -2.5, a1 = lame ? l * 0.74 : l * 0.36;
+      if (t > 0.56) return 0;
+      const lame = a < l * 0.27 ? 0 : 1, a0 = lame ? l * 0.27 : -2.5, a1 = lame ? l * 0.56 : l * 0.27;
       if (a > a1 - 0.9) return 1;                                                         // the lame's dark lower lip
       if (!far && Math.abs(a - (a0 + a1) / 2) < 0.6 && Math.abs(dl - 1.6) < 0.6) return GD[3];
       if (a < a0 + 1.1) return dl < 2.4 ? 5 : dd < 1 ? 2 : 4;                                   // the roll along its top
@@ -109,9 +116,9 @@ function leg(L, T, g, lg, far) {
 }
 
 const R = plateRig({
-  M: S, k: 1, wide: 1.06, chest: 1.04, armW: 0.94, rim: 4, helm: SALLET, neck: 0.4, mail: S, pauldron: 1.0, farPauldron: 0.9, pauldronTrim: GD,
+  M: S, k: 1, wide: 1.06, chest: 1.04, armW: 0.94, rim: 4, helm: SALLET, neck: 0.2, mail: S, pauldron: 1.0, farPauldron: 0.9, pauldronTrim: GD,
   trim: GD,
-  stand: { hip: [0, 32], lean: 3, curl: 1, anT: [10, 39], w: 150, both: -11, fn: [6, 0, 0], ff: [-6, 0, 0] },
+  stand: { hip: [0, 32], lean: 4, curl: 1, anT: [10, 39], w: 150, both: -15, fn: [6, 0, 0], ff: [-7, 0, 0] },
   wlen: WLEN, leg,
   weapon: halberd,
   // the breastplate struck with the Ward's chevron in gilt
@@ -133,24 +140,27 @@ function drawFan(L, fn, T, under) {
     const dx = x + 0.5 - c[0], dy = y + 0.5 - c[1], r = Math.hypot(dx, dy); if (r > R1 || r < 1) continue; let an = Math.atan2(dy, dx);
     if (ccw) { while (an > a0) an -= Math.PI * 2; while (an < a0 - Math.PI * 2) an += Math.PI * 2; } else { while (an < a0) an += Math.PI * 2; while (an > a0 + Math.PI * 2) an -= Math.PI * 2; }
     const t = (an - a0) / (a1 - a0); if (t < 0 || t > 1) continue;
-    const k = r / R1, rim = R1 - r < 1.6;
-    let d = k < 0.34 ? 0.2 * (k / 0.34) * t : (0.14 + 0.46 * k) * t ** 1.3;
+    const k = r / R1, rim = R1 - r < 1.6, ik = fn.inner || 0;
+    if (k < ik) continue;
+    const kk = ik ? (k - ik) / (1 - ik) : k;
+    let d = kk < 0.34 ? 0.2 * (kk / 0.34) * t : (0.14 + 0.46 * kk) * t ** 1.3;
+    if (ik) d *= 0.35 + 0.65 * kk;
     if (rim) d = Math.min(0.56, d + 0.2 * t);
     else if (t > 0.88 && k > 0.34) d = Math.min(0.6, d + 0.2);
     if (bayer(x, y) >= d) continue;
     L.px(x, y, rim ? S[t > 0.6 ? 6 : 5] : d > 0.38 ? S[5] : S[4]);
   }
 }
-const fanOf = (c, ta, tb, dirn = 1, sweep = 1.7) => {
+const fanOf = (c, ta, tb, dirn = 1, sweep = 1.7, inner = 0) => {
   const r1 = len(sub(tb, c)), s0 = Math.atan2(ta[1] - c[1], ta[0] - c[0]); let a1 = Math.atan2(tb[1] - c[1], tb[0] - c[0]);
   if (dirn > 0) while (a1 < s0) a1 += Math.PI * 2; else while (a1 > s0) a1 -= Math.PI * 2;
   const a0 = Math.abs(a1 - s0) > sweep ? a1 - Math.sign(a1 - s0) * sweep : s0;
-  return { c, a0, a1, r1 };
+  return { c, a0, a1, r1, inner };
 };
 
 const { P, solve, tipOf, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
-const fan = (a, b, d = 1, sweep = 1.7) => fanOf(solve(b).armN.hand, tipOf(a), tipOf(b), d, sweep);
+const fan = (a, b, d = 1, sweep = 1.7, inner = 0) => fanOf(solve(b).armN.hand, tipOf(a), tipOf(b), d, sweep, inner);
 // a planted foot stays on the same pixel of the floor, and the heel lifts about the toe on the last planted frame
 const planter = (W) => (i) => { const j = ((i % 8) + 8) % 8, q = stepFoot(j, W), x = W.x0 - Math.round(W.adv * j); return j < W.pl - 1 ? [x, q[1], q[2]] : j === W.pl - 1 ? [x + 2, q[1], q[2]] : q; };
 
@@ -170,7 +180,7 @@ function anims() {
   const RF = [-7, 0, 0], FN = GUARD.fn;
   const a0 = P({ hip: [-1, 32], lean: 0, anT: [8, 44], w: 172, both: -14, fn: FN, ff: RF, ht: -2 });
   const a1 = P({ hip: [-3, 31], lean: -10, curl: -6, tw: -0.8, anT: [-8, 52], w: 225, both: 8, wBack: 1, fn: [9, 2, -12], ff: RF, ht: -4 });
-  const a2 = P({ hip: [0, 31], lean: 6, curl: 2, tw: 0.4, anT: [10, 58], w: 140, both: -12, fn: [13, 2, -6], ff: [-7, 0.5, 8] });
+  const a2 = P({ hip: [0, 31], lean: 6, curl: 2, tw: 0.4, anT: [10, 58], w: 140, both: -12, fn: [13, 3.5, -4], ff: [-7, 0.5, 8] });
   const a3 = P({ hip: [4, 29], lean: 18, curl: 4, tw: 1.6, anT: [17, 40], w: 88, both: -12, fn: [17, 0, 0], ff: [-7, 1.5, 18], ht: 4 });
   const a4 = P({ hip: [5, 27], lean: 26, curl: 6, tw: 1.8, anT: [17, 39], w: 70, both: -12, fn: [17, 0, 0], ff: [-8, 2, 24], ht: 8 });
   const a5 = P({ hip: [5, 27], lean: 24, curl: 5, tw: 1.6, anT: [17, 39], w: 70, both: -12, fn: [17, 0, 0], ff: [-8, 2, 22], ht: 6 });
@@ -178,7 +188,7 @@ function anims() {
   const a7 = { ...mix(a6, GUARD, 0.65), w: 145, both: -14, fn: FN, ff: RF };
   const attack = { loop: false, frames: [
     f(5, a0), f(13, a1, { ev: { tell: 1 } }),
-    f(2, { ...a2, fan: fan(a1, a2, 1, 0.9) }),
+    f(2, { ...a2, fan: fan(a1, a2, 1, 0.7, 0.45) }),
     f(2, { ...a3, fan: fan(a2, a3, 1, 1.2) }, { hit: [34, -45, 34, 14] }),
     f(7, { ...a4, fan: fan(a3, a4, 1, 0.6) }, { ev: { shake: 1 }, hit: [34, -39, 32, 22] }),
     f(4, a5), f(7, a6), f(5, a7),
