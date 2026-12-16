@@ -75,3 +75,13 @@ export function seg(T, ax, ay, bx, by, w, f, clip) {
 }
 // a per-variant number: the same for a role and k in every run
 export const rh = (role, k, sd = 0) => hash(role.charCodeAt(0), k, 700 + sd);
+// polygonal stones in one tile from a net of joint polylines (tile-local [[x, y], ...]); the bed joints cross the tile lines level at
+// the same rows in every variant and the head joints stay 3 px or more inside the tile, so any two frames meet. f(x, y, d, nx, ny) -> [R, v]
+// with d the distance to the nearest joint and (nx, ny) the way to it (the stone edge's outward normal), as face() takes it
+export function jnet(T, x0, y0, y1, lines, f, clip) {
+  const S = []; for (const L of lines) for (let k = 0; k + 1 < L.length; k++) S.push([L[k], L[k + 1]]);
+  for (let i = 0; i < 16; i++) for (let y = y0; y < y1; y++) { if (clip && !clip(i, y)) continue; const px = i + 0.5, py = y + 0.5; let m = 1e9, nx = 0, ny = 0;
+    for (const [[ax, ay], [bx, by]] of S) { const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9; let u = ((px - ax) * dx + (py - ay) * dy) / L2; u = u < 0 ? 0 : u > 1 ? 1 : u;
+      const qx = ax + u * dx - px, qy = ay + u * dy - py, d = Math.hypot(qx, qy); if (d < m) { m = d; nx = d ? qx / d : 0; ny = d ? qy / d : 0; } }
+    const r = f(x0 + i, y, m, nx, ny); if (r) T.set(x0 + i, y, r[0], r[1]); }
+}

@@ -4,7 +4,7 @@
 //  part C (chains):  app_chain_bridge_leaf | app_chain_hoist_cage | app_chain_banner_gallery | app_chain_gibbet_floor
 // Every walking row is quiet stone or oak, lit (one step under the top of its ramp) with a darker lip under it; undersides end straight
 // and blunt; whatever holds a ledge up is drawn (corbels, a pier head, a truss on bearing stones, the rock itself, chains to eye plates).
-import { kind, oak, butt, vtile, face, seg, rh, bolt, BAS, CYC, OAK, IR } from './_plats_kit.mjs';
+import { kind, oak, butt, jnet, face, seg, rh, bolt, BAS, CYC, OAK, IR } from './_plats_kit.mjs';
 
 // stepped corbel courses: [[y0, h, inset], ...] measured from the run's ends; paint(x, y, j, hh, i, w) -> [R, v]
 function courses(T, W, list, paint) { for (const [y0, hh, ins] of list) for (let j = 0; j < hh; j++) for (let x = ins; x < W - ins; x++) { const r = paint(x, y0 + j, j, hh, x - ins, W - 2 * ins); if (r) T.set(x, y0 + j, r[0], r[1]); } }
@@ -14,11 +14,19 @@ export const ITEMS = [
   // shadow on the wall's head, and a levelling course of long flat stones under the polygons
   kind('app_switchback_coping', 'Switchback wall top: coping over polygonal masonry', 26, (T, n, W, each) => {
     const CJ = { m: 9, c: 6 }, LJ = { m: 4, a: 12, c: 9, w: 10, e: 6, s: 8 };
-    const SEEDS = { m: [{ x: 8, y: 5 }, { x: 10, y: 17 }], a: [{ x: 6, y: 15 }, { x: 11, y: 6 }], c: [{ x: 8, y: 11 }], w: [{ x: 7, y: 7 }, { x: 9, y: 18 }], e: [{ x: 8, y: 9 }, { x: 6, y: 19 }], s: [{ x: 8, y: 6 }, { x: 8, y: 17 }] };
+    // the joint net of each variant: a bed joint that wanders between the tile lines (crossing them level at row 13) and slanting head
+    // joints meeting it at its kinks: polygons, as the switchback walls are built
+    const NET = {
+      m: [[[-1, 13], [3, 13], [7, 10], [12, 15], [17, 13]], [[9, 4], [7, 10]], [[12, 15], [10, 22]]],
+      a: [[[-1, 13], [4, 13], [8, 16], [11, 11], [17, 13]], [[6, 4], [8, 9], [11, 11]], [[8, 16], [6, 22]]],
+      c: [[[-1, 13], [3, 13], [6, 9], [10, 9], [13, 13], [17, 13]], [[6, 9], [5, 4]], [[10, 9], [10, 13], [8, 22]]],
+      w: [[[-1, 13], [3, 13], [8, 15], [17, 13]], [[10, 4], [8, 9], [8, 15]], [[8, 15], [11, 22]]],
+      e: [[[-1, 13], [5, 11], [10, 14], [17, 13]], [[5, 11], [6, 4]], [[10, 14], [7, 22]]],
+      s: [[[-1, 13], [4, 11], [10, 15], [17, 13]], [[4, 11], [7, 4]], [[10, 15], [9, 22]]],
+    };
     each((x0, role) => {
       const ins = (i) => (role === 'w' || role === 's') && i < 2 || (role === 'e' || role === 's') && i > 13;
-      const seeds = [{ x: 1, y: 11, e: 1, v: 4.4 }, { x: -2, y: 23, e: 1, v: 4.0 }, ...SEEDS[role].map((s, k) => ({ ...s, v: 3.9 + rh(role, k, 1) * 0.9 }))];
-      vtile(T, x0, 5, 21, seeds, face(CYC, { jt: 1.5, lit: 1.0, sh: 0.9, f: (x, y, sd, d) => (y < 7 ? -1.3 : 0) + (d > 3.5 ? 0.3 : 0) }));
+      jnet(T, x0, 5, 21, NET[role], (x, y, d, nx, ny) => face(CYC, { jt: 1.5, lit: 1.1, sh: 0.9, base: 4.3, f: (xx, yy) => (yy < 7 ? -1.3 : 0) + (yy > 13 ? -0.3 : 0) })(x, y, {}, d, nx, ny, false));
       for (let i = 0; i < 16; i++) { const x = x0 + i;
         [7.0, 5.2, 5.4, 5.0, 3.4].forEach((v, y) => { let t = v; if (y > 0 && CJ[role] === i) t = 1.8; if (y > 0 && CJ[role] === i + 1) t += 0.7; T.set(x, y, CYC, t); });
         T.set(x, 21, CYC, 1.4); [4.8, 4.2, 4.0, 2.6].forEach((v, j) => T.set(x, 22 + j, CYC, LJ[role] === i ? 1.5 : v + (LJ[role] === i + 1 ? 0.6 : 0) + (j > 0 && j < 3 && Math.abs(i - LJ[role]) > 3 && i > 1 && i < 14 && rh(role, i >> 2, 2) < 0.25 ? -0.5 : 0)));
