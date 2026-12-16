@@ -4,7 +4,7 @@
 // near boles (darkest, rimmed by the moon). Every layer tiles across (512 wide) and is built of designed tree shapes:
 // field oaks and hedgerow, the old oakwood's wall of crowns, pollard willows and alders, wind-bent thorns and pines on
 // Gallows Hill, birches and yews among the barrows, the burnt pines before Phobos. No trunk is repeated as a strip.
-import { Img, hash, rng, clamp, lerp, bayer, mod, idx, E, LF, BK, CL, SKY, BIR, YEW, AUT, CHAR, MO, EMB, FLAME, LIGHT } from './woods_kit.mjs';
+import { Img, hash, rng, clamp, lerp, bayer, mod, idx, E, LF, BK, CL, SKY, BIR, YEW, AUT, CHAR, MO, EMB, FLAME, LIGHT, birchMark } from './woods_kit.mjs';
 import { sky as nightSky, moon } from './env.mjs';
 
 const MIST = E.mist, TAU = Math.PI * 2;
@@ -14,16 +14,22 @@ function layer(w, h, R, b) {
   const px = (x, y, t) => { y = Math.round(y); if (y >= 0 && y < h) img.px(mod(Math.round(x), w), y, idx(R, b + t)); };
   const pc = (x, y, c) => { y = Math.round(y); if (y >= 0 && y < h) img.px(mod(Math.round(x), w), y, c); };
   const ell = (cx, cy, rx, ry, fn) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry; if (u * u + v * v <= 1) { const t = fn ? fn(u, v, x, y) : 0; if (t !== null) px(x, y, t); } } };
-  // a lobe of crown: clumps, the lobe lit on its upper right, each clump with a lit crest; o.d: dithered (thin leaves)
+  // a lobe of crown: clumps, the lobe lit on its upper right, each clump with a lit crest; o.d: thin leaves, the sky
+  // through them in short hanging strands (a birch's sprays), never a checker
   const lobe = (cx, cy, rx, ry, sd, o = {}) => { const r = rng(sd), cs = Math.max(2.4, Math.min(rx, ry) * (o.cs ?? 0.42)), n = Math.max(3, Math.round((rx * ry) / (cs * cs * 0.9)));
     const cl = []; for (let i = 0; i < n; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 0.86; cl.push([cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, cs * (0.8 + r() * 0.5)]); } cl.sort((p, q) => p[1] - q[1]);
-    for (const [x, y, s] of cl) ell(x, y, s, s * 0.74, (u, v, X, Y) => { if (o.d && (X + Y) % 2) return null; const U = (X - cx) / rx, V = (Y - cy) / ry, Lm = U * LIGHT[0] + V * LIGHT[1], l = u * LIGHT[0] + v * LIGHT[1]; return (o.t ?? 0) + (Lm > 0.38 ? 1 : Lm < -0.42 ? -1 : 0) + (l > 0.62 && o.rim !== false ? 1 : 0) - (V > 0.55 && v > 0.2 ? 1 : 0); }); };
+    for (const [x, y, s] of cl) ell(x, y, s, s * 0.74, (u, v, X, Y) => { if (o.d && hash(X, (Y + Math.floor(hash(X, 3, sd) * 5)) >> 2, sd) < 0.5) return null; const U = (X - cx) / rx, V = (Y - cy) / ry, Lm = U * LIGHT[0] + V * LIGHT[1], l = u * LIGHT[0] + v * LIGHT[1]; return (o.t ?? 0) + (Lm > 0.38 ? 1 : Lm < -0.42 ? -1 : 0) + (l > 0.62 && o.rim !== false ? 1 : 0) - (V > 0.55 && v > 0.2 ? 1 : 0); }); };
   // a stem from (x0,y0) to (x1,y1), w0 to w1 wide, its east edge rimmed
   const stem = (x0, y0, x1, y1, w0, w1, t = -1, rim = true) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0))); for (let i = 0; i <= n; i++) { const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, ww = Math.max(1, Math.round(lerp(w0, w1, k)));
     for (let j = 0; j < ww; j++) px(x - ww / 2 + j, y, t + (rim && j === ww - 1 && ww > 1 ? 1 : 0) - (j === 0 && ww > 3 ? 1 : 0)); } };
   const ground = (yOf, t = -1, lip = null) => { for (let x = 0; x < w; x++) { const y0 = Math.round(yOf(x)); for (let y = y0; y < h; y++) px(x, y, y === y0 && lip !== null ? lip : t); } };
   // mist lying over the foot of the layer: dithered up from the bottom
-  const mist = (m, c0 = MIST[0], c1 = MIST[1]) => { for (let y = h - m; y < h; y++) for (let x = 0; x < w; x++) { const v = (y - (h - m)) / m + Math.sin((x / w) * TAU * 3 + y * 0.05) * 0.08; if (v > 0.62 || (v > 0.36 && (x + y) % 2 === 0) || (v > 0.16 && (x + 2 * y) % 4 === 0)) img.px(x, y, v > 0.8 ? c1 : c0); } };
+  // the mist lying in the low ground: a bank in two flat steps, each top wavering on its own, and over it wisps drawn
+  // out level, a row of one pixel each (no checker; it wraps with the plane)
+  const mist = (m, c0 = MIST[0], c1 = MIST[1]) => { const wave = (x, k) => Math.sin((x / w) * TAU * (3 + k) + k * 1.7) * 0.07 + Math.sin((x / w) * TAU * (7 + 2 * k) + k) * 0.035;
+    for (let y = h - m; y < h; y++) for (let x = 0; x < w; x++) { const v = (y - (h - m)) / m;
+      if (v > 0.8 + wave(x, 2)) img.px(x, y, c1); else if (v > 0.5 + wave(x, 1)) img.px(x, y, c0);
+      else if (v > 0.16 && y % 3 === 0 && hash(Math.floor((x + y * 13) / 12), y, 77) > 0.7 - v * 0.5) img.px(x, y, c0); } };
   return { img, px, pc, ell, lobe, stem, ground, mist, w, h };
 }
 // ---------------------------------------------------------------- tree shapes (silhouettes with one lit side)
@@ -47,7 +53,7 @@ const S = {
     L.lobe(x + lean, base - h * 0.9, h * 0.26, h * 0.07, sd, o); L.lobe(x + lean + h * 0.14, base - h * 0.76, h * 0.2, h * 0.055, sd + 1, o); L.lobe(x + lean - h * 0.16, base - h * 0.8, h * 0.15, h * 0.05, sd + 2, o); },
   // a birch: a white stem (its own ramp), a thin crown of sprays (dithered: the sky shows through)
   birch(L, x, base, h, sd, o = {}) { const lean = (hash(sd, 4) - 0.5) * h * 0.1, tw = Math.max(2, Math.round(h * 0.04)), W = o.W || [BIR[1], BIR[2], BIR[3]];
-    for (let i = 0; i < h * 0.9; i++) { const k = i / (h * 0.9), xx = x + lean * k, ww = Math.max(1, Math.round(tw * (1 - k * 0.6))); for (let j = 0; j < ww; j++) L.pc(xx - ww / 2 + j, base + 2 - i, (i % 9 === 4 && hash(sd, i) > 0.4 && j < ww - 1) ? W[0] : j === ww - 1 ? W[2] : W[1]); }
+    for (let i = 0; i < h * 0.9; i++) { const k = i / (h * 0.9), xx = x + lean * k, ww = Math.max(1, Math.round(tw * (1 - k * 0.6))); for (let j = 0; j < ww; j++) L.pc(xx - ww / 2 + j, base + 2 - i, (birchMark(i, sd) && j < ww - 1) ? W[0] : j === ww - 1 ? W[2] : W[1]); }
     for (let k = 0; k < 4; k++) { const v = 0.5 + k * 0.13; L.lobe(x + lean * v + (k % 2 ? -1 : 1) * h * 0.1, base - h * v, h * (0.16 - k * 0.02), h * 0.07, sd + k, { ...o, d: true, t: o.lt ?? 1, rim: false }); } },
   // a yew: a low broad dark dome on a short fluted bole
   yew(L, x, base, h, sd, o = {}) { L.stem(x, base + 3, x, base - h * 0.3, h * 0.2, h * 0.14, -1); for (let k = 0; k < 4; k++) L.lobe(x + (k - 1.5) * h * 0.28, base - h * (0.42 + (k % 2) * 0.14), h * 0.36, h * 0.2, sd + k, { ...o, cs: 0.3 }); L.lobe(x, base - h * 0.72, h * 0.4, h * 0.2, sd + 7, { ...o, cs: 0.3 }); },
@@ -111,7 +117,7 @@ function bole(img, cx, tw, y0, y1, seed, o = {}) {
   for (let y = y0; y < y1; y++) { const [x0, x1, v] = geo(y);
     for (let x = x0; x < x1; x++) { const u = (x - x0 + 0.5) / (x1 - x0); let t = u < 0.24 ? 0 : u < 0.7 ? 1 : 2;
       const col = Math.floor((x - x0) / 2), run = hash(col, Math.floor((y + hash(col, 1, seed) * 30) / 12), seed);
-      if (o.birch) { const band = Math.floor(y / 6), hh = hash(band, 1, seed), s0 = Math.floor(hash(band, 2, seed) * (x1 - x0 - 4)); t = u < 0.2 ? 1 : u < 0.72 ? 2 : 3; if (hh > 0.4 && y % 6 < 2 && x - x0 >= s0 && x - x0 < s0 + 4 + hh * 6) t = 0; }
+      if (o.birch) { const m = birchMark(y, seed), s0 = m ? Math.floor(m[0] * (x1 - x0 - 4)) : 0; t = u < 0.2 ? 1 : u < 0.72 ? 2 : 3; if (m && x - x0 >= s0 && x - x0 < s0 + Math.max(3, Math.round(m[1] * (x1 - x0)))) t = 0; }
       else if (u > 0.12 && u < 0.86 && run < 0.22) t -= 1; else if (u > 0.45 && u < 0.88 && run > 0.88) t += 1;
       let c = NT[clamp(t, 0, 3)]; if (x === x1 - 1 && v < 0.92) c = rim; else if (x === x1 - 2 && !o.birch) c = NT[2];
       img.px(mod(x, W), y, c); } }
@@ -185,8 +191,9 @@ function s5Near() { const R = [YEW[0], YEW[0], YEW[1], YEW[2], YEW[3], YEW[4]], 
 // ---------------------------------------------------------------- 6. the blighted wood before Phobos
 function s6Far() { const L = layer(512, 150, [SKY[1], SKY[2], SKY[3], E.hall[2], E.hall[3]], 2), hill = hillOf(512, 110, [[8, 1, 2], [3, 4, 0]]);
   stand(L, 61, ['dead', 'dead', 'snag'], hill, { gap: 13, hMin: 22, hVar: 30, opt: {} }); L.ground(hill, -1);
-  // smoke standing up from the charcoal burners' clamps, leaning east on the wind (dither)
-  for (const sx of [80, 300, 420]) for (let j = 0; j < 100; j++) { const y = hill(sx) - j, cx = sx + j * 0.35 + Math.sin(j / 13) * 4, hw = 3 + j * 0.09; for (let i = -hw; i <= hw; i++) if (bayer(Math.round(cx + i), Math.round(y)) < 0.5 - Math.abs(i / hw) * 0.3 - j / 260) L.pc(cx + i, y, j < 40 ? E.hall[2] : SKY[3]); }
+  // smoke standing up from the charcoal burners' clamps, leaning east on the wind: flat, narrowing as it thins, its head
+  // broken into level wisps (no dither)
+  for (const sx of [80, 300, 420]) for (let j = 0; j < 100; j++) { const y = hill(sx) - j, cx = sx + j * 0.35 + Math.sin(j / 13) * 4, hw = (3 + j * 0.09) * (1 - j / 130); for (let i = -Math.ceil(hw); i <= hw; i++) { if (j > 60 && hash(Math.floor((cx + i) / 5), Math.round(y), sx) < (j - 60) / 50) continue; L.pc(cx + i, y, j < 40 ? E.hall[2] : SKY[3]); } }
   L.mist(30, E.hall[1], E.hall[2]); return L.img; }
 function s6Mid() { const R = [CHAR[0], CHAR[0], CHAR[1], CHAR[2], E.hall[3], E.hall[4]], L = layer(512, 220, R, 2), hill = hillOf(512, 190, [[4, 2, 0]]);
   stand(L, 67, ['dead', 'dead', 'snag', 'dead'], hill, { gap: 40, hMin: 90, hVar: 90, opt: {} });
@@ -200,14 +207,15 @@ function s6Near() { const L = layer(512, 340, [CHAR[0], CHAR[0], CHAR[1], CHAR[2
   return L.img; }
 
 // ---------------------------------------------------------------- mist, fog, the glow of Phobos, the city, the moons
-function mistBand(w, h, o = {}) { const img = new Img(w, h), k = o.k ?? 0, ph = o.ph ?? 0, C = o.C || [MIST[1], MIST[2]]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = y / h, wave = Math.sin((x / w) * Math.PI * 4 + ph) * 0.12 + Math.sin((x / w) * Math.PI * 10 + 1 + ph) * 0.05, d = 1 - Math.abs(v - 0.5 - wave) * (2.4 - k); if (d > 0.7 || (d > 0.4 && (x + y) % 2 === 0) || (d > 0.15 && (x + y * 3) % 4 === 0 && y % 2 === 0)) img.px(x, y, d > 0.8 ? C[1] : C[0]); } return img; }
+function mistBand(w, h, o = {}) { const img = new Img(w, h), k = o.k ?? 0, ph = o.ph ?? 0, C = o.C || [MIST[1], MIST[2]]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = y / h, wave = Math.sin((x / w) * Math.PI * 4 + ph) * 0.12 + Math.sin((x / w) * Math.PI * 10 + 1 + ph) * 0.05, d = 1 - Math.abs(v - 0.5 - wave) * (2.4 - k); if (d > 0.8) img.px(x, y, C[1]); else if (d > 0.48) img.px(x, y, C[0]); else if (d > 0.12 && y % 3 === 0 && hash(Math.floor((x + y * 13) / 12), y, 78 + ph) > 0.8 - d * 0.7) img.px(x, y, C[0]); } return img; }   // (flat steps, wisps drawn out level above and below: no checker)
 function fogBank(w, h, seed, C = [SKY[3], MIST[0], MIST[1]]) { const img = new Img(w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const top = h * 0.35 + Math.sin((x / w) * Math.PI * 6 + seed) * h * 0.12 + Math.sin((x / w) * Math.PI * 14 + seed * 2) * h * 0.05, v = (y - top) / (h - top);
-    if (v < -0.25) continue; const L = bayer(x, y); if (v > 0.5 ? true : v > 0.15 ? L < 0.75 : v > 0 ? L < 0.5 : L < 0.25) img.px(x, y, v > 0.7 ? C[2] : v > 0.2 ? C[1] : C[0]); }
+    if (v < -0.25) continue; const wv = Math.sin((x / w) * Math.PI * 10 + seed * 3) * 0.08;   // the bank in flat steps, each top its own; wisps level over it
+    if (v > 0.7 + wv) img.px(x, y, C[2]); else if (v > 0.25 - wv) img.px(x, y, C[1]); else if (v > 0.02) img.px(x, y, C[0]); else if (y % 3 === 0 && hash(Math.floor((x + y * 11) / 14), y, seed + 79) > 0.62 - v) img.px(x, y, C[0]); }
   return img; }
 function cityGlow(w, h, lvl) {
   const img = new Img(w, h), GL = [E.hall[2], E.hall[3], E.hall[4], E.bronze[3], E.bronze[4]], top = [3, 4, 5][lvl - 1];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const hx = 1 - clamp(Math.abs(x - w * 0.74) / (w * 0.62)), I = Math.pow(y / h, 1.7) * (0.3 + 0.7 * hx) * (0.72 + lvl * 0.14) * top - 0.2 + (bayer(x, y) - 0.5) * 0.9;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const hx = 1 - clamp(Math.abs(x - w * 0.74) / (w * 0.62)), I = Math.pow(y / h, 1.7) * (0.3 + 0.7 * hx) * (0.72 + lvl * 0.14) * top - 0.2 + Math.sin((x / w) * Math.PI * 6 + lvl) * 0.12;   // flat bands, their edges wavering (no dither to shimmer as the view scrolls)
     if (I < 0.35) continue; img.px(x, y, GL[clamp(Math.floor(I), 0, top - 1)]); }
   return img;
 }
@@ -239,7 +247,7 @@ function endWood(w, h) { const R = [CHAR[0], CHAR[0], CHAR[1], CHAR[2], E.hall[3
 // the moon with its glare in flat bands; the river's moon is low and huge, the barrows' is veiled (a dithered ring), the
 // blighted wood's is small and stained by the smoke
 function moonPic(r, o = {}) { const G = o.G || [SKY[6], SKY[5], SKY[4]], R2 = r + 14, img = new Img(R2 * 2, R2 * 2);
-  img.ellipse(R2, R2, R2, R2, (x, y) => { const d = Math.hypot(x + 0.5 - R2, y + 0.5 - R2) - r; if (d <= 0) return 0; const g = G[d <= 4 ? 0 : d <= 8 ? 1 : 2]; return o.veil && d > 4 && (x + y) % 2 ? 0 : g; });
+  img.ellipse(R2, R2, R2, R2, (x, y) => { const d = Math.hypot(x + 0.5 - R2, y + 0.5 - R2) - r; if (d <= 0) return 0; const g = G[d <= 4 ? 0 : d <= 8 ? 1 : 2]; return o.veil && d > 4 && d <= 7 ? 0 : g; });   // (veiled: the glare broken by a ring of the night, flat, never a checker)
   const m = moon(r); if (o.map) m.recolor(o.map); img.blit(m, R2 - r, R2 - r); return img; }
 // the foreground, over everything: ferns along the foot of the view (the oakwood), reeds (the river). No bole stands in
 // it: a trunk near the eye is a thing of the room, set at its ends (src/woods.js `fbole`), never one that slides across

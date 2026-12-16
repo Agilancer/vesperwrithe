@@ -9,7 +9,7 @@ import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey start
 import { drawTownFront } from './folk.js';
 import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
 import { drawHearths, drawPendulum } from './hearths.js';
-import { enterRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
+import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools } from './enemies.js';
@@ -164,7 +164,7 @@ function updateWarp() {
   const w = G.warpSel, n = w.ids.length;
   if (pressed.left) { w.i = (w.i + n - 1) % n; sfx('tick'); } if (pressed.right) { w.i = (w.i + 1) % n; sfx('tick'); }
   if (pressed.dash || pressed.menu) { G.warpSel = null; return; }
-  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { const here = G.ents.find((e) => e.type === 'warp'); if (here) startWarp(here, id); else warpTo(id); } }   // the ring he stands on carries him (src/shrines.js)
+  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { const here = G.ents.find((e) => e.type === 'warp'); if (here) { prefetchRoom(id); startWarp(here, id); } else warpTo(id); } }   // the ring he stands on carries him (src/shrines.js)
 }
 // he is set down on the far ring
 function warpTo(id) { const t = ROOMS[id]; t.at(0, 0); const st = t.ents.find((e) => e.type === 'warp'); if (st) goRoom(id, st.x, st.y); else goRoom(id); const e = G.ents.find((q) => q.type === 'warp'); if (e) arriveWarp(e); }

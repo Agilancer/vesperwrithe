@@ -12,8 +12,10 @@ import { Img, Atlas, hash, rng, clamp, fbm, bayer } from './px.mjs';
 import { idx, cylTone, trunk, knot, branch, leaves, fringe, hang, boulder, drystone, logSide, logEnd, outline, veilImg,
   EA, GR, ST, WD, IR, BK, LF, RT, MO, CL, MN, FOL, OLV, BIR, YEW, CHAR, ASH, GRAVE, AUT, ROPE, GROT, BONE, RAG, FLAME, HEATH, OL, NW, E, Z } from './woods_kit.mjs';
 import * as T from './woods_trees.mjs';
-import { PROPS } from './woods_props.mjs';
-import { earth, lipTile, slopeTile, LIPN, boughSet, dimmed, burrowFloor } from './woods_ground.mjs';
+import { PROPS, fenceSet, woodpile } from './woods_props.mjs';
+import { earth, lipTile, slopeTile, LIPN, boughSet, grownSet, dimmed, burrowFloor } from './woods_ground.mjs';
+import { PACK } from './palette.mjs';
+const DUN = PACK.dun;
 export { bakeWoodsSky } from './woods_sky.mjs';
 
 // ================================================================ the ground
@@ -47,12 +49,13 @@ function edges(cave) {
 }
 // ================================================================ what the rooms stand, common to every stretch
 const F = {};
-// a shaft of moonlight down through a gap in the leaves: a dithered veil (transparency only)
-for (let v = 0; v < 2; v++) F['shaft' + v] = () => { const h = 230 + v * 50, sl = 0.3, img = new Img(Math.ceil(h * sl) + 34, h), A = E.sky[4], B = E.sky[5];
-  // narrow at the gap it comes through, a little wider below, thinning out to nothing before the ground: a core of one
-  // step and an edge of the step under it, each a plain half-tone (never far-apart values in a checker)
-  for (let y = 0; y < h; y++) { const q = y / h, x0 = Math.round((h - y) * sl), ww = Math.round(7 + v * 3 + q * 9), dens = q < 0.55 ? 1 : q < 0.8 ? 0.5 : 0.25;
-    for (let x = 0; x < ww; x++) { const X = x0 + x, edge = x < 2 || x >= ww - 2, on = dens === 1 ? (X + y) % 2 === 0 : dens === 0.5 ? (X + y) % 2 === 0 && y % 2 === 0 : (X + 2 * y) % 4 === 0 && y % 2 === 0; if (on) img.px(X, y, edge ? A : B); } }
+// a shaft of moonlight down through a gap in the leaves: one wedge in a flat step of the sky, a core a step up down its
+// middle, its edges stepped evenly on the moon's slant (one across for three down), widening as it falls; it ends in
+// two flat steps, narrower each. Laid behind the trunks and the props (src/woods.js z -0.5), so it is light in the air
+// beyond them, not a band across them
+for (let v = 0; v < 2; v++) F['shaft' + v] = () => { const h = 230 + v * 50, sl = 1 / 3, img = new Img(Math.ceil(h * sl) + 34, h), A = E.sky[4], B = E.sky[5], L = Math.round(h * 0.72);
+  for (let y = 0; y < h; y++) { const x0 = Math.floor((h - y) * sl), ww0 = 10 + v * 4 + Math.floor(y / 30), ww = y < L ? ww0 : y < L + (h - L) / 2 ? ww0 - 4 : ww0 - 8; if (ww < 2) continue;
+    for (let x = 0; x < ww; x++) { const core = y < L && Math.abs(x - ww / 2) < 1.6; img.px(x0 + x + (y < L ? 0 : y < L + (h - L) / 2 ? 2 : 4), y, core ? B : A); } }
   return [img, Math.round(h * sl) + 6, 0]; };
 // boulders: rk<w>x<h>, w columns by h rows, foot on its own bottom-left corner; sk: a stepping stone, capped with moss
 for (let w = 2; w <= 4; w++) for (let h = 1; h <= 6; h++) F[`rk${w}x${h}`] = () => { const img = new Img(w * 16 + 4, h * 16 + 2); boulder(img, 1, 0, w * 16 + 2, h * 16 + 2, w * 10 + h); outline(img, ST[0]); return [img, 2, h * 16 + 1]; };
@@ -91,9 +94,11 @@ for (let v = 0; v < 3; v++) F['lr' + v] = () => { const w = 12 + v * 5, h = 9 + 
   for (let x = 0; x < w + 4; x++) for (let y = Math.round(h * 0.62); y < h + 4; y++) if (img.a(x, y)) img.px(x, y, y < Math.round(h * 0.62) + 2 ? EA[0] : 0);
   outline(img, ST[0]); return [img, (w >> 1) + 2, Math.round(h * 0.62) + 1]; };
 // a root arching up out of the ground and back in
-for (let v = 0; v < 3; v++) F['lt' + v] = () => { const w = 22 + v * 9, a = 3 + v * 2, img = new Img(w + 4, a + 10);
-  for (let i = 0; i < w; i++) { const t = i / (w - 1), y = Math.round(a + 4 - Math.sin(t * Math.PI) * (a + 2) - (v === 2 ? Math.sin(t * Math.PI * 3) : 0)), th = 3 - (t > 0.8 ? 1 : 0);
-    for (let j = 0; j < th + 3; j++) { const yy = y + j; if (yy > a + 7) break; img.px(i + 2, yy, j === 0 ? RT[4] : j === 1 ? RT[3] : j < th ? RT[2] : RT[1]); } }
+// a root along the ground: up out of the soil quickly and down into it again slowly (no rocker), thick in its middle and
+// tapering into the soil at both ends, its bark notched, its back in the moon's dun and its flanks the root's own browns
+for (let v = 0; v < 3; v++) F['lt' + v] = () => { const w = 22 + v * 9, a = 3 + v * 2, img = new Img(w + 4, a + 10), pk = 0.22 + v * 0.05;
+  for (let i = 0; i < w; i++) { const t = i / (w - 1), p = t < pk ? Math.sin((t / pk) * Math.PI / 2) : Math.cos(((t - pk) / (1 - pk)) * Math.PI / 2), y = Math.round(a + 5 - p * (a + 1)), th = Math.max(1, Math.round(Math.sin(t * Math.PI) * 3.4)), notch = hash(i >> 1, v, 97) > 0.82;
+    for (let j = 0; j < th + 2; j++) { const yy = y + j; if (yy > a + 7) break; img.px(i + 2, yy, j === 0 ? (notch ? RT[1] : DUN[3]) : j === 1 ? RT[3] : j < th ? RT[2] : RT[1]); } }
   outline(img, RT[0]); return [img, (w >> 1) + 2, a + 6]; };
 // stones bedded in the earth below the lip, in clusters; small ones; a root running through
 // (each also in the blight's char, suffix k: cool near-black lumps lit in the ash's greys, no warm brown in that ground)
@@ -176,7 +181,7 @@ export const FACES = { tf: [[2, 3, 4, 5, 6], 3], t: [[2, 3, 4, 5, 6], 2], '': [[
 for (const kind of ['bank', 'cf']) for (const d of ['E', 'W']) for (const [tf, [rowsL, nv]] of Object.entries(FACES)) for (const rows of rowsL) for (let v = 0; v < nv; v++)
   F[`${kind}${d}${rows}${tf}_${v}`] = () => bankFace(kind, d === 'W', rows, v + 1, tf.includes('t'), tf.includes('f'));
 // mist lying on the ford (laid in FRONT of him, a dither a few rows deep: his boots are in it)
-F.mistf = () => { const W = 224, H = 36, img = new Img(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2), d = ((1 - u * u) * (0.95 - Math.abs(y - 20) / 20) + Math.sin(x / 17 + y / 9) * 0.1) * (y >= 24 ? 0.3 : 0.62); if (d > 0 && bayer(x, y) < d) img.px(x, y, y > 22 ? E.mist[0] : y > 10 ? E.mist[1] : E.mist[2]); } return [img, 0, H]; };   // (thin at the walking line, row 28, and a step down: the ford's edge and his boots must read through it)
+F.mistf = () => { const W = 224, H = 36, img = new Img(W, H); for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2), d = ((1 - u * u) * (0.95 - Math.abs(y - 20) / 20) + Math.sin(x / 17 + y / 9) * 0.1) * (y >= 24 ? 0.3 : 0.62); if (d > 0 && hash(Math.floor((x + y * 7) / 11), y, 83) < d * 1.25) img.px(x, y, y > 22 ? E.mist[0] : y > 10 ? E.mist[1] : E.mist[2]); } return [img, 0, H]; };   // (wisps drawn out level, every other row, each its own length: no checker)   // (thin at the walking line, row 28, and a step down: the ford's edge and his boots must read through it)
 // fallen trunks: lg (two rows, lying on the ground), lp (one row, a way across a gap), fg (the fallen giant: one row to
 // walk, 40 deep): pieces L / M0..2 / R
 const LOGP = (d, end, mid, o = {}) => { const img = new Img(18, d + 2); logSide(img, end === 'R' ? 0 : end === 'L' ? 2 : 1, end === 'L' ? 18 : end === 'R' ? 17 : 17, 1, d, { moss: true, seed: o.seed });
@@ -207,18 +212,26 @@ for (const e of ['L', 'M', 'R']) F['ld' + e] = () => { const img = new Img(16, 1
 // the dark behind a hole in the ground (the sett's crawl, the barrow's passage): packed earth, two steps under
 F.ub = () => { const img = new Img(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) img.px(x, y, fbm(x / 14, y / 14, 33, 3) > 0.56 ? EA[1] : EA[0]); return [img, 0, 0]; };   // (no roots drawn in it: it is laid in rows, and a root would come round every 64 px)
 // roots hanging from an earth roof (a crawl under a bank, the sett): a few to a picture, each its own length and
-// thickness, tapering, pulled straight by its own weight with a kink or a hooked end, a hair or two beside them; hung
-// from the picture's top middle. `long`: a curtain of them (the sett's), down to 60 px
-function rootHang(v, long) { const r = rng(300 + v * 17 + (long ? 99 : 0)), n = long ? 9 : 2 + (v % 3), W = long ? 56 : 26, img = new Img(W, long ? 66 : 26), xs = [];
-  for (let i = 0; i < n; i++) xs.push(3 + (i + 0.2 + r() * 0.6) * (W - 6) / n);
-  for (let i = 0; i < n; i++) { const x = xs[(i * 3) % n], thick = r() < (long ? 0.45 : 0.4), L = (long ? 18 + r() * 44 : 6 + r() * (thick ? 9 : 14)), k = (r() - 0.5) * 5, hook = r() < 0.3 ? (r() < 0.5 ? -3 : 3) : 0;
-    branch(img, [[x, -1], [x + k * 0.3, L * 0.35], [x + k, L * 0.7], [x + k + hook * 0.4, L - 2], [x + k + hook, L - (hook ? 3 : 0)]], thick ? (long ? 4.6 : 3.6) : 2, thick ? 1.4 : 0.9, { R: RT, b: thick ? 2 : 1 });
-    if (thick && L > 14) branch(img, [[x + k * 0.4, L * 0.45], [x + k * 0.4 + (k > 0 ? -3 : 3), L * 0.6], [x + k * 0.4 + (k > 0 ? -3.5 : 3.5), L * 0.6 + 4 + r() * 5]], 1.5, 0.9, { R: RT, b: 1 }); }
+// thickness, wandering as it goes down and tapering to a thread, round (its east side lit, its west in shade, nodes
+// where it thickens), root hairs off it, the end curled; earth still on it where it comes out of the roof. Hung from
+// the picture's top middle. `long`: a curtain of them (the sett's), down to 60 px
+function rootHang(v, long) { const r = rng(300 + v * 17 + (long ? 99 : 0)), n = long ? 7 : 2 + (v % 3), W = long ? 56 : 26, H = long ? 66 : 26, img = new Img(W, H), xs = [];
+  for (let i = 0; i < n; i++) xs.push(4 + (i + 0.2 + r() * 0.6) * (W - 8) / n);
+  const roots = []; for (let i = 0; i < n; i++) { const thick = r() < (long ? 0.45 : 0.4); roots.push({ x: xs[(i * 3) % n], thick, L: long ? 22 + r() * 40 : 7 + r() * (thick ? 10 : 15), w0: thick ? (long ? 4.4 : 3.4) : 2, a: 1 + r() * 2.2, f: 5 + r() * 5, ph: r() * 6.28, dr: (r() - 0.5) * 6, curl: r() < 0.5 ? (r() < 0.5 ? -1 : 1) : 0 }); }
+  roots.sort((p, q) => p.w0 - q.w0);   // the thin ones behind
+  for (const o of roots) { const at = (t) => o.x + o.a * Math.sin(t / o.f + o.ph) * Math.min(1, t / 6) + o.dr * t / o.L + (o.curl && t > o.L - 5 ? o.curl * Math.pow((t - (o.L - 5)) / 5, 2) * 3 : 0);
+    for (let t = 0; t < o.L; t += 0.5) { const q = t / o.L, w = 1 + (o.w0 - 1) * Math.pow(1 - q, 1.4) + (Math.abs(Math.sin(t / 4.3 + o.ph)) > 0.97 && q < 0.7 ? 0.8 : 0), cx = at(t), y = Math.round(t);
+      const x0 = Math.round(cx - w / 2), x1 = Math.round(cx + w / 2) - (w < 1.6 ? 1 : 0);
+      for (let x = x0; x <= x1; x++) { const u = x1 > x0 ? (x - x0) / (x1 - x0) : 0.5; img.px(x, y, w < 1.6 ? RT[q > 0.8 ? 1 : 2] : u > 0.7 ? RT[3 + (o.thick && u > 0.9 && q < 0.5 ? 1 : 0)] : u < 0.25 ? RT[1] : RT[2]); }
+      if (w >= 1.6) img.px(x0 - 1, y, EA[0]);
+      if (t > 3 && t < o.L - 4 && Number.isInteger(t) && hash(Math.round(o.x), t, 311) > (long ? 0.86 : 0.8)) { const s = hash(t, 1, 312) > 0.5 ? 1 : -1, len = 2 + Math.floor(hash(t, 2, 312) * 4);   // a root hair
+        for (let k = 1; k <= len; k++) img.px(Math.round(cx + s * (w / 2 + k * 0.8)), y + k, RT[1]); } }
+    if (o.thick) img.ellipse(o.x, 0.5, o.w0 / 2 + 2, 2.4, (x, y, u, v) => (v < -0.2 ? EA[3] : hash(x, y, 313) > 0.5 ? EA[2] : EA[1])); }   // earth still on it
   return [img, W >> 1, 0]; }
 
 // warm light on the ground by a fire: the lip and a little of the earth under it in the fire's colours, its ends
 // dithered out (laid over the tiles of whatever stretch; a patch, never a glow in the air)
-F.fglow = () => { const W = 120, img = new Img(W, 12); for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2); for (let d = 0; d < 10; d++) { const dens = 1.15 - u * 1.1 - d * 0.05; if (bayer(x, d) >= dens) continue; img.px(x, d + 1, d === 0 ? (u < 0.4 ? WD[5] : WD[4]) : d < 3 ? WD[u < 0.4 ? 4 : 3] : d < 6 ? WD[2] : WD[1]); } } return [img, W >> 1, 1]; };
+F.fglow = () => { const W = 120, img = new Img(W, 12); for (let x = 0; x < W; x++) { const u = Math.abs(x - W / 2) / (W / 2); for (let d = 0; d < 10; d++) { const dens = 1.15 - u * 1.1 - d * 0.05 - (hash(x >> 2, d, 23) - 0.5) * 0.25; if (dens < 0.5) continue;   /* flat, its ends stepped (no dither) */ img.px(x, d + 1, d === 0 ? (u < 0.4 ? WD[5] : WD[4]) : d < 3 ? WD[u < 0.4 ? 4 : 3] : d < 6 ? WD[2] : WD[1]); } } return [img, W >> 1, 1]; };
 
 // lamplight out of a window on the ground under it: the lip in the lamp's colours, two hard bands, its ends stepped
 F.fglowW = () => { const W = 56, img = new Img(W, 6); for (let x = 0; x < W; x++) { const u = Math.abs(((x >> 2) * 4 + 2) - W / 2), core = u < 14; if (u > 26) continue; for (let d = 0; d < (core ? 4 : 3); d++) img.px(x, d + 1, d === 0 ? WD[core ? 5 : 4] : d < 2 ? WD[core ? 4 : 3] : WD[core ? 3 : 2]); } return [img, W >> 1, 1]; };
@@ -230,7 +243,7 @@ const blank = () => new Img(1, 1);
 function baseSet(a, cave) {
   const fi = cave ? caveFill() : earth(0); put(a, 'fill', fi); put(a, 'back', cave ? caveBack() : new Img(16, 16));
   const e = edges(cave); for (const k of ['eN', 'eS', 'eW', 'eE', 'cNW', 'cNE', 'cSW', 'cSE']) put(a, k, e[k], 0, k === 'eN' && !cave ? 8 : 0);
-  const b = boughSet({ leafy: true }); for (const [k, im] of Object.entries(b)) put(a, k, im);   // the boughs (woods_ground.mjs): pm in three variants
+  const b = { ...boughSet({ leafy: true }), ...grownSet({ leafy: true }) }; for (const [k, im] of Object.entries(b)) put(a, k, im);   // the boughs (woods_ground.mjs): pm in three variants
   if (cave) { put(a, 'backS', chamberBack()); put(a, 'eNs', lipTile('g', 0), 0, 8);
     for (let k = 0; k < LIPN; k++) { put(a, 'eN' + k, burrowFloor(k)); put(a, 'eNs' + k, lipTile('g', k), 0, 8); }   // the floors in variants (world.js lays them in no order)
     const mk = (rise) => { const img = new Img(16, 16); for (let x = 0; x < 16; x++) { const top = rise ? 15 - x : x; for (let y = top; y < 16; y++) img.px(x, y, y - top < 2 ? ST[3] : fi.get(x, y)); } return img; }; put(a, 'up', mk(true)); put(a, 'dn', mk(false)); return; }
@@ -241,11 +254,11 @@ function baseSet(a, cave) {
   for (const s of STRETCHES) {
     for (let n = 0; n < LIPN; n++) put(a, 'eN' + s + n, lipTile(s, n), 0, 8); put(a, 'eN' + s, lipTile(s, 0), 0, 8);
     put(a, 'up' + s, slopeTile(s, true), 0, 8); put(a, 'dn' + s, slopeTile(s, false), 0, 8); put(a, 'cNW' + s, blank()); put(a, 'cNE' + s, blank()); }
-  for (const [s, R, leafy, LR] of [['d', BK, false], ['f', CHAR, false], ['e', BK, true, [AUT[0], AUT[1], AUT[2], AUT[3], AUT[4], AUT[5]]]]) { const bb = boughSet({ R, leafy, LR }); for (const k of ['pl', 'pr', 'p1']) put(a, k + s, bb[k]); for (const v of ['', 1, 2]) put(a, 'pm' + s + v, bb['pm' + v]); }
+  for (const [s, R, leafy, LR] of [['d', BK, false], ['f', CHAR, false], ['e', BK, true, [AUT[0], AUT[1], AUT[2], AUT[3], AUT[4], AUT[5]]]]) { const bb = boughSet({ R, leafy, LR }); for (const k of ['pl', 'pr', 'p1']) put(a, k + s, bb[k]); for (const v of ['', 1, 2]) put(a, 'pm' + s + v, bb['pm' + v]); for (const [k, im] of Object.entries(grownSet({ R, leafy, LR }))) put(a, k + s, im); }
 }
 const addAll = (a, pics) => { for (const [k, f] of Object.entries(pics)) { const r = typeof f === 'function' ? f() : f; a.add(k, r[0], { ox: r[1], oy: r[2] }); } };
 // the cave's own pictures: the sett's bones and root curtain, the barrow chamber's tomb
-const CF = {
+export const CF = {
   // the lintel over the chamber's grate: one great stone on two short jambs, the walling broken off either side of it
   lintel: () => { const img = new Img(64, 48); drystone(img, 0, 0, 64, 48, 9, { b: 2 });
     for (let y = 0; y < 48; y++) for (const [x0, s] of [[0, 1], [63, -1]]) { const n = 2 + Math.floor(hash(y >> 3, s, 12) * 5); for (let i = 0; i < n; i++) img.px(x0 + s * i, y, 0); }   // broken ends, toothed course by course
@@ -254,6 +267,38 @@ const CF = {
   beam: () => { const img = new Img(80, 12); for (let y = 0; y < 12; y++) for (let x = 0; x < 80; x++) img.px(x, y, idx(NW, 2 + (y < 3 ? 1 : y > 9 ? -1 : 0))); outline(img); return [img, 40, 0]; },
   bones: () => { const img = new Img(40, 14); for (const [x, y, n] of [[4, 10, 10], [16, 12, 12], [26, 9, 8]]) for (let i = 0; i < n; i++) { img.px(x + i, y, BONE[3]); img.px(x + i, y + 1, BONE[1]); }
     img.ellipse(12, 6, 5, 4, (x, y, u, v) => (u < -0.2 && v > -0.2 && v < 0.3 && Math.abs(u + 0.5) < 0.2 ? BONE[0] : idx(BONE, 2 + (u > 0.3 ? 1 : 0)))); outline(img); return [img, 20, 14]; },
+  // The sett's chamber, behind him (laid at its top-west corner, 5 x 10 in src/woods.js; under the masonry, so where
+  // it runs into the earth it is never seen): the walls and the roof of a hollow dug in the earth, rounding into one
+  // another (the earth nearer him one step down from the fill, in its own grain, its edge wandering, a line of the
+  // dark where it turns away), so the room's square cut is only where he stands and strikes; two runs going on into
+  // the dark from its back, flat-floored and arched as a badger digs them, the spoil trodden out before them; and the
+  // bedding the badgers dragged in, dead grass and bracken heaped against the back wall
+  settback: () => { const W = 448, H = 160, img = new Img(W, H), near = earth(1), ea = dimmed(near, -1), RX = 80, RY = 160;   // a step over the earth of the walls, or it reads as a hole
+    const wob = (a, sd, n = 6) => (Math.sin(a / 23 + sd) + 0.6 * Math.sin(a / 11.3 + sd * 2.1) + 0.3 * Math.sin(a / 5.1 + sd * 0.7) + 1.9) / 3.8 * n;   // smooth: a dug face, no drips
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dC = y - 14 - wob(x, 501, 14), dW = y < 96 ? x - 10 - wob(y, 502, 10) * (1 - Math.max(0, (y - 70) / 26)) + Math.max(0, (y - 70) / 26) * 10 : 99, dE = y < 64 ? W - 1 - x - 9 - wob(y, 503, 9) * (1 - Math.max(0, (y - 44) / 20)) + Math.max(0, (y - 44) / 20) * 9 : 99;
+      let d = Math.min(dC, dW, dE), dep = d;   // d < 0: on the nearer wall; -d how far in from its edge
+      for (const [cx, R] of [[0, 84], [W, 70]]) { const qx = Math.abs(x - cx); if (qx < R && y < R) d = Math.min(d, R - Math.hypot(R - qx, R - y) - wob(x + y, 504, 8)); }   // the corners rounded
+      if (d > 0) continue; const into = -d;
+      // the dug face: the earth's own grain, a step down where it turns away from him (in clumps, never a checker),
+      // its edge a line of the dark; scrapes of the claws across it, here and there a cut root's end
+      let c = near.get((RX + x) % ea.w, (RY + y) % ea.h); const base = ea.get((RX + x) % ea.w, (RY + y) % ea.h);
+      if (into > 7 || fbm(x, y, 5, 506) > 0.35 + into * 0.05) c = base;
+      if (into < 1.5) c = EA[0];
+      const sc = Math.sin((x * 0.9 + y * 0.5) / 7 + fbm(x, y, 18, 508) * 6); if (into > 3 && Math.abs(sc) < 0.08 && fbm(x, y, 9, 509) > 0.55) c = EA[2];
+      img.px(x, y, c); }
+    for (let i = 0, r0 = rng(510); i < 14; i++) { const x = r0() * W, y = r0() * 40; if (!img.a(Math.round(x), Math.round(y))) continue; img.ellipse(x, y, 1.6, 1.4, (px, py, u, v) => (u + v < -0.3 ? RT[3] : RT[2])); img.px(Math.round(x + 1), Math.round(y + 2), EA[0]); }
+    // the runs going on into the dark, and the spoil before them
+    for (const [cx, hw, hh] of [[136, 19, 22], [360, 16, 19]]) { const yb = H - 1;
+      for (let y = yb - hh - 3; y <= yb; y++) for (let x = cx - hw - 3; x <= cx + hw + 3; x++) { const u = (x - cx) / hw, v = (yb - y) / hh, r = Math.hypot(u, Math.max(0, v - 0.35) / 0.65);
+        if (r > 1.14) continue; const lit = u > 0.15 && v > 0.3;   // the chamber's light caught on the far wall of the hole
+        img.px(x, y, r > 1 ? (v > 0.5 ? EA[3] : EA[2]) : r > 0.86 ? (lit ? EA[4] : EA[0]) : r > 0.7 && lit ? EA[3] : OL); }
+      for (let x = cx - hw - 12; x <= cx + hw + 12; x++) { const u = (x - cx) / (hw + 12), h = Math.round((1 - u * u) * 7 + fbm(x, 0, 4, cx) * 2 - 1); for (let j = 0; j < h; j++) { const y = H - 1 - j;
+        img.px(x, y, j === h - 1 ? (hash(x, 1, cx) > 0.5 ? EA[3] : GROT[3]) : hash(x, j, cx + 1) > 0.8 ? GROT[2] : j > h - 3 ? EA[2] : EA[1]); } } }
+    // the bedding: dead grass and bracken drawn in in armfuls, heaped against the back wall
+    const r = rng(507); for (let i = 0; i < 150; i++) { const u = r() * 2 - 1, x = 288 + u * 30, top = H - 1 - (1 - u * u) * 12 * (0.6 + r() * 0.4), L = 4 + r() * 5, a = (r() - 0.5) * 1.6, fern = r() < 0.3;
+      for (let t = 0; t < L; t++) { const X = Math.round(x + Math.sin(a) * t), Y = Math.round(top + Math.cos(a) * t * 0.5 + t * 0.4); if (Y > H - 1) break; img.px(X, Y, fern ? idx(RT, 2 + (t === 0 ? 1 : 0)) : idx(DUN, 1 + (t < 2 ? 2 : 1) - (Y > H - 4 ? 1 : 0))); } }
+    return [img, 0, 1]; },   // (hung a pixel under its top: src/world.js lays no two furnishings on one line over one another, and the roots hang from the roof's)
   rootcurtain: () => rootHang(1, true), ...Object.fromEntries(Array.from({ length: 6 }, (_, v) => ['rooth' + v, () => rootHang(v)])),
   tomb: () => { const img = new Img(100, 40); for (let y = 8; y < 40; y++) for (let x = 2; x < 98; x++) img.px(x, y, y === 8 ? ST[6] : y < 11 ? ST[5] : y === 39 ? ST[1] : x > 94 ? ST[5] : (x % 24 === 1 ? ST[2] : ST[4 - (hash(x >> 3, y >> 3, 3) > 0.7 ? 1 : 0)]));
     for (let x = 0; x < 100; x++) for (let j = 0; j < 4; j++) img.px(x, 4 + j, j === 0 ? ST[6] : j === 3 ? ST[2] : ST[5]);   // the lid, overhanging
@@ -264,30 +309,43 @@ const crowns = (R) => many('crown', 6, (v) => T.crownPic(v % 3, v < 3 ? 0.82 : 1
 const YEWL = [YEW[0], YEW[1], YEW[2], YEW[3], YEW[4], YEW[5]], AUTL = [AUT[0], AUT[1], AUT[2], AUT[3], AUT[4], AUT[5]];
 // what the lookout sees under it (the crowns' tops, lit), and its seat
 const LOOK = {
-  ...many('cnb', 3, (v) => { const img = new Img(60, 40); leaves(img, 30, 26, 32, 18, 140 + v, { b: 2 }); return [img, 30, 40]; }),
+  // the tops of the crowns of the wood below: each a crown of four or five lobes of its own sizes, lit as one (its
+  // lobes to the moon a step up), the dark of the wood under them; cnd the crowns behind, a step down and smaller
+  ...many('cnc', 4, (v) => { const W = 150, H = 62, img = new Img(W, H), r = rng(170 + v * 13), n = 4 + (v % 2), lobes = [];
+    for (let x = 6; x < W - 6; x++) for (let y = 46 + Math.round(Math.sin(x / 9 + v) * 2); y < H; y++) img.px(x, y, FOL[0]);
+    for (let i = 0; i < n; i++) lobes.push([22 + (i + 0.2 + r() * 0.6) * (W - 44) / n, 24 + r() * 14, 15 + r() * 12, 9 + r() * 7]);
+    lobes.sort((p, q) => q[1] - p[1]);
+    for (const [cx, cy, rx, ry] of lobes) leaves(img, cx, cy, rx, ry, 180 + v * 31 + Math.round(cx), { b: cy < 30 || cx > W * 0.6 ? 3 : 2 });
+    return [img, W >> 1, H]; }),
+  ...many('cnd', 3, (v) => { const W = 120, H = 54, img = new Img(W, H), r = rng(190 + v * 7), n = 3 + (v % 2), lobes = [];
+    for (let x = 4; x < W - 4; x++) for (let y = 40; y < H; y++) img.px(x, y, FOL[0]);
+    for (let i = 0; i < n; i++) lobes.push([18 + (i + 0.2 + r() * 0.6) * (W - 36) / n, 22 + r() * 12, 13 + r() * 10, 8 + r() * 6]);
+    lobes.sort((p, q) => q[1] - p[1]);
+    for (const [cx, cy, rx, ry] of lobes) leaves(img, cx, cy, rx, ry, 200 + v * 29 + Math.round(cx), { b: 1 });
+    return [img, W >> 1, H]; }),
   lookout: () => { const img = new Img(96, 72); for (const x of [4, 90]) for (let y = 0; y < 72; y++) { img.px(x, y, NW[2]); img.px(x + 1, y, NW[3]); } for (let x = 2; x < 94; x++) { img.px(x, 46, NW[3]); img.px(x, 47, NW[1]); }
     for (let y = 0; y < 14; y++) for (let x = 2 + y; x < 94 - y; x++) img.px(x, y + 2, y === 0 ? BK[4] : idx(BK, 3 - (y > 8 ? 1 : 0))); for (let y = 54; y < 72; y++) for (let x = 60; x < 70; x++) img.px(x, y, idx(NW, 2 + (x > 66 ? 1 : 0))); outline(img); return [img, 48, 72]; },
   plamp: () => { const img = new Img(14, 34); for (let y = 8; y < 34; y++) { img.px(6, y, NW[2]); img.px(7, y, NW[3]); } for (let y = 0; y < 9; y++) for (let x = 3; x < 11; x++) img.px(x, y, x === 3 || x === 10 || y === 0 || y === 8 ? IR[3] : FLAME[y < 4 ? 4 : 3]); outline(img); return [img, 7, 34]; },
 };
 const STRETCH = {
-  1: () => ({ ...T.trunkSet('oak'), ...crowns(FOL), ...many('hazel', 3, (v) => T.hazel(11 + v * 7, [1, 0.74, 1.24][v])), ...many('hedge', 3, (v) => T.hedge(v)), oakA: () => T.oak(3), oakB: () => T.oak(8, { h: 300, bw: 46, ext: [78, 78] }), plamp: LOOK.plamp,
-    cross: PROPS[1].cross, gate5: PROPS[1].gate5, scarecrow: PROPS[1].scarecrow, stook: PROPS[1].stook, waystone: PROPS[1].waystone }),
-  2: () => ({ ...T.trunkSet('oak', { w: 40, wb: 58 }), ...crowns(FOL), ...many('cn', 6, (v) => T.canopyPic(v)), oakA: () => T.oak(3), oakH: () => T.oak(5, { hollow: true, fungus: true, bw: 66 }), rootplate: T.rootplate, fbole: () => T.foreBole([BK[0], BK[1]], CL[2]), stump0: () => T.stump(0), stump2: () => T.stump(2),
-    woodpile: () => { const img = new Img(82, 50); for (let row = 0; row < 4; row++) for (let i = 0; i < 6 - (row > 1 ? 1 : 0); i++) logEnd(img, 9 + i * 13 + (row & 1) * 6, 43 - row * 11, 6.5, { k: 1 }); for (let y = 6; y < 50; y++) { img.px(1, y, NW[2]); img.px(2, y, NW[3]); img.px(79, y, NW[3]); img.px(80, y, NW[4]); } outline(img); return [img, 1, 49]; },
+  1: () => ({ ...T.trunkSet('oak', { LR: FOL }), ...crowns(FOL), ...many('hazel', 3, (v) => T.hazel(11 + v * 7, [1, 0.74, 1.24][v])), ...many('hedge', 3, (v) => T.hedge(v)), oakA: () => T.oak(3), oakB: () => T.oak(8, { h: 300, bw: 46, ext: [78, 78] }), plamp: LOOK.plamp,
+    cross: PROPS[1].cross, gate5: PROPS[1].gate5, ...fenceSet(), scarecrow: PROPS[1].scarecrow, ...many('stook', 3, (v) => PROPS[1].stook(v)), waystone: PROPS[1].waystone }),
+  2: () => ({ ...T.trunkSet('oak', { w: 40, wb: 58, LR: FOL }), ...crowns(FOL), ...many('cn', 6, (v) => T.canopyPic(v)), oakA: () => T.oak(3), oakH: () => T.oak(5, { hollow: true, fungus: true, bw: 66 }), rootplate: T.rootplate, fbole: () => T.foreBole([BK[0], BK[1]], CL[2]), stump0: () => T.stump(0), stump2: () => T.stump(2),
+    woodpile,   // tools/art/woods_props.mjs
     leanto: PROPS[2].leanto, firering: PROPS[2].firering, gamepole: PROPS[2].gamepole, snare: PROPS[2].snare, hideframe: PROPS[2].hideframe, bender: PROPS[2].bender, chop: PROPS[2].chop, trap: PROPS[2].trap }),
   // (the hollow is all banks: its oak stands at the brow of the first slope and sends a root down it, alderF the same on
   // its ledge, alder1 keeps its west toes on its own ground)
-  3: () => ({ ...T.trunkSet('alder', { w: 30, wb: 44 }), ...crowns(FOL), ...many('rooth', 6, (v) => rootHang(v)), oakA: () => T.oak(3, { ext: [999, 44], fall: [{ s: 1, at: 44, run: 36 }], deep: 40 }), alder0: () => T.alder(4), alder1: () => T.alder(5, { ext: [22, 999] }), alderF: () => T.alder(4, { ext: [999, 16], fall: [{ s: 1, at: 16, run: 24 }], deep: 28 }), ...many('willow', 2, (v) => T.willow(2 + v * 5)), ...many('pollard', 2, (v) => T.pollard(3 + v * 4)),
+  3: () => ({ ...T.trunkSet('alder', { w: 30, wb: 44, LR: FOL }), ...crowns(FOL), ...many('rooth', 6, (v) => rootHang(v)), oakA: () => T.oak(3, { ext: [999, 44], fall: [{ s: 1, at: 44, run: 36 }], deep: 40 }), alder0: () => T.alder(4), alder1: () => T.alder(5, { ext: [22, 999] }), alderF: () => T.alder(4, { ext: [999, 16], fall: [{ s: 1, at: 16, run: 24 }], deep: 28 }), ...many('willow', 2, (v) => T.willow(2 + v * 5)), ...many('pollard', 2, (v) => T.pollard(3 + v * 4)),
     mill: PROPS[3].mill, millwheel: PROPS[3].millwheel, abut: PROPS[3].abut, abutE: () => { const [im, ox, oy] = PROPS[3].abut(); return [im.flipX(), im.w - ox, oy]; }, parapet: PROPS[3].parapet, parapetE: () => { const [im, ox, oy] = PROPS[3].parapet(); return [im.flipX(), im.w - ox, oy]; },
     pier: PROPS[3].pier, weir: PROPS[3].weir, punt: PROPS[3].punt, ...many('rush', 3, (v) => PROPS[3].rush(v)) }),
   4: () => ({ ...T.trunkSet('oak', { w: 36, wb: 52 }), tkT: T.trunkSet('oak', { w: 36, wb: 52 }).tkT, hangTree: T.hangTree, ...many('thorn', 2, (v) => T.thorn(2 + v * 3)), ...LOOK, ...crowns(FOL),
     barrels: () => { const img = new Img(34, 34); for (const [x, y] of [[1, 3], [17, 5]]) for (let j = 0; j < 31 - y + 2; j++) for (let i = 0; i < 15; i++) { const u = (i + 0.5) / 15; img.px(x + i, y + j, j === 4 || j === 22 ? IR[2 + (u > 0.6 ? 2 : 0)] : j === 0 ? NW[5] : idx(NW, 2 + cylTone(u) - (i % 4 === 0 ? 1 : 0))); } outline(img); return [img, 1, 33]; },
-    crook: PROPS[6].crook,
+    crook: PROPS[6].crook, crookW: () => PROPS[6].crook(-1),
     gibbet: PROPS[4].gibbet, gallows: PROPS[4].gallows, lodge: PROPS[4].lodge, porchpost: PROPS[4].porchpost, trophy: PROPS[4].trophy, shrine: PROPS[4].shrine, plinth: PROPS[4].plinth, cairn: PROPS[4].cairn, peltrack: PROPS[4].peltrack }),
-  5: () => ({ ...T.trunkSet('yew', { w: 40, wb: 58, R: RT, b: 1 }), ...crowns(YEWL), ...many('birch', 3, (v) => T.birch(3 + v * 4, [300, 250, 340][v])), yew0: () => T.yew(4),
+  5: () => ({ ...T.trunkSet('yew', { w: 40, wb: 58, R: RT, b: 1, LR: YEWL }), ...crowns(YEWL), ...many('birch', 3, (v) => T.birch(3 + v * 4, [300, 250, 340][v])), yew0: () => T.yew(4),
     ...many('men', 4, (v) => PROPS[5].men(v)), trili: PROPS[5].trili, recum: PROPS[5].recum, portal: PROPS[5].portal, ortho: PROPS[5].ortho, cap: PROPS[5].cap, mound: PROPS[5].mound, offer: PROPS[5].offer }),
   6: () => ({ ...T.trunkSet('char', { w: 26, wb: 36, R: CHAR, b: 1, ol: CHAR[0] }), ...many('burnt', 4, (v) => T.burntPine(5 + v * 3, [300, 240, 340, 190][v], { ember: v === 1 })), ...many('stump', 3, (v) => T.stump(v)), willowD: () => T.willow(9, { dead: true }), fbole: () => T.foreBole([CHAR[0], CHAR[1]], E.hall[3], 7),
-    clamp: PROPS[6].clamp, burnhut: PROPS[6].burnhut, cord: PROPS[6].cord, sacks: PROPS[6].sacks, ferrypost: PROPS[6].ferrypost, raft: PROPS[6].raft, crook: PROPS[6].crook, ...many('ringst', 3, (v) => PROPS[6].ringst(v)),
+    clamp: PROPS[6].clamp, burnhut: PROPS[6].burnhut, cord: PROPS[6].cord, sacks: PROPS[6].sacks, ferrypost: PROPS[6].ferrypost, raft: PROPS[6].raft, crook: PROPS[6].crook, crookW: () => PROPS[6].crook(-1), ...many('ringst', 3, (v) => PROPS[6].ringst(v)),
     pier6: PROPS[6].pier6, milestone: PROPS[6].milestone, cart: PROPS[6].cart, tollbar: PROPS[6].tollbar, ...many('men', 4, (v) => PROPS[5].men(v)), trili: PROPS[5].trili, recum: PROPS[5].recum }),
 };
 export function bakeWoods() {
