@@ -7,7 +7,7 @@ const VG = HP.verdigris;
 
 // 11. slate-hung tower skin (64): lozenge-cut slates hung on point in offset rows, each a diamond 16 x 16. The slate above laps over
 // the head of the one below, so each slate's upper edges lie in the shadow of its neighbours and its tail kicks out to catch the
-// moon on its lower-east edge. Copper tingles hold two slipped slates; one has slid to show the dark batten under it.
+// moon on its lower-east edge. One slate has slid to show the dark batten under it.
 function slateSkin() {
   const S = 64, im = mkI(S, DP, 0), slip = new Set(['2,5']);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
@@ -23,8 +23,6 @@ function slateSkin() {
     if (slip.has(key)) { if (dy < -3) { T(im, x, y, dy < -5 ? DP : WD, dy < -5 ? 0 : 1.4); continue; } t -= 0.3; }
     T(im, x, y, IR, t);
   }
-  // copper tingles: a strip turned up round a slipped slate's tail
-  for (const [x, y] of [[40, 48], [8, 15]]) glyph(im, x - 1, y - 1, 'ab|ac|.a', { a: idx(VG, 0), b: idx(VG, 1), c: idx(VG, 2) });
   // a broken corner or two, the fresh break paler
   for (const [x, y] of [[21, 33], [53, 9]]) glyph(im, x, y, 'ab|c.', { a: idx(IR, 3.4), b: idx(IR, 4), c: idx(IR, 1) });
   return im;
@@ -34,7 +32,7 @@ function slateSkin() {
 // violet east face, black west face), a second fillet, and a plinth of black stone in long slabs under it
 function tumbling() {
   const S = 64, im = mkI(S, DP, 1), B0 = 6, B1 = 30;
-  [[0, MB, 5], [1, MB, 4.2], [2, MB, 3.6], [3, MB, 3.6], [4, MB, 2.6], [5, BZ, 3]].forEach(([y, R, t]) => { for (let x = 0; x < S; x++) T(im, x, y, R, t + (y > 0 && y < 4 && x % 32 === 21 ? -1.6 : 0)); });
+  [[0, MB, 5], [1, MB, 4.2], [2, MB, 3.4], [3, MB, 3], [4, MB, 2], [5, BZ, 2.6]].forEach(([y, R, t]) => { for (let x = 0; x < S; x++) T(im, x, y, R, t + (y > 0 && y < 4 && x % 32 === 21 ? -1.6 : 0)); });
   for (let y = B0; y < B1; y++) for (let x = 0; x < S; x++) {
     const yy = y - B0 + 2, r = Math.floor(yy / 12), xo = wrap(x + (r % 2) * 8, 16), v = yy - r * 12;           // a cube 16 wide: a top diamond 8 high, two faces 8 high
     let face;                                                                                              // which face of which cube the pixel shows
@@ -43,9 +41,9 @@ function tumbling() {
     if (!inTop && v >= 4) { face = xo < 8 ? 'L' : 'R'; }
     if (!inTop && v < 4) face = xo < 8 ? 'R' : 'L';
     const edgeT = inTop && Math.abs(xo - 7.5) / 8 + Math.abs(v - 3.5) / 4 > 0.78;
-    if (face === 'T') T(im, x, y, MB, edgeT && v > 3.5 ? 3.6 : 4.6);
-    else if (face === 'R') T(im, x, y, PL, (xo === 15 || xo === 0) && v >= 4 ? 4 : 3);
-    else T(im, x, y, DP, xo === 8 && v >= 4 ? 0 : 1.4);
+    if (face === 'T') T(im, x, y, MB, edgeT && v > 3.5 ? 2.8 : 3.6);                                  // the top: a step under the coping
+    else if (face === 'R') T(im, x, y, PL, (xo === 15 || xo === 0) && v >= 4 ? 5 : 4);                // the east face takes the moon
+    else T(im, x, y, DP, xo === 8 && v >= 4 ? 0 : 1.2);                                                // the west face in shade
   }
   for (let x = 0; x < S; x++) { T(im, x, B1, BZ, 2.6); T(im, x, B1 + 1, DP, 0); }
   // the plinth under the band: black stone in long slabs, a lit arris on each, a rubbed joint now and then

@@ -27,9 +27,9 @@ function turfFront(im, seed, o = {}) {
     for (let i = 0; i < w; i++) { id[x + i] = k; pos[x + i] = i; wid[x + i] = w; } x += w + g; }
   for (let x = 0; x < S; x++) { const d = dip(x), t = id[x], i = pos[x], w = wid[x];
     let col;
-    if (t < 0) col = [2, 1.6, 2.2, 1];
+    if (t < 0) col = [3, 2, 2.2, 1];
     else { const east = i >= w - 2, lit = east || hash(t * 7 + i, 4, seed) < 0.3, low = (i === 0 || (i === w - 1 && w > 4)) && hash(t, 5, seed) < 0.6;
-      col = low ? [2, east ? 4 : 3, 2.4, 1.4] : [east ? 5 : 4, lit ? 4 : 3, lit ? 3 : 2, 1.4]; }
+      col = low ? [3, east ? 4.6 : 4, 3, 1.4] : [east ? 5 : 4.6, lit ? 4.6 : 4, lit ? 4 : 3, 1.4]; }
     col.forEach((v, j) => P(im, x, d + j, idx(GR, v)));
     P(im, x, d + 4, idx(DT, hash(x >> 1, 6, seed) < 0.45 ? 1.6 : 1));
     P(im, x, d + 5, idx(DT, 0.8));
@@ -174,7 +174,7 @@ export const ITEMS = [
     for (let k = 0; k < 12; k++) { const x = Math.floor(hash(k, 1, 63) * S), y = 24 + Math.floor(hash(k, 2, 63) * 96); nodule(im, x, y, 5 + Math.floor(hash(k, 3, 63) * 4), 4, { ...flintTone(hash(k, 4, 63)), seed: k + 70, cortex: 0.3, tag: false }); }
     // the slat ends, rows 0..3
     for (let x = 0, k = 0; x < S; x += 8, k++) { const q = hash(k, 1, 65), b = 3.4 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.4 : 0);
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) P(im, x + i, j, idx(WD, b + (j === 0 ? 1.2 : 0) - (j === 3 ? 1 : 0) + (i === 5 ? 0.6 : i === 0 ? -0.6 : 0) - (j === 2 && (i === 2 || i === 3) ? 0.8 : 0)));
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) P(im, x + i, j, idx(WD, b + (j === 0 ? 1.2 : j === 1 ? 0.7 : 0) - (j === 3 ? 1 : 0) + (i === 5 ? 0.6 : i === 0 ? -0.6 : 0) - (j === 2 && (i === 2 || i === 3) ? 0.8 : 0)));
       for (let j = 0; j < 4; j++) { P(im, x + 6, j, idx(BK, j === 0 ? 2 : 0)); P(im, x + 7, j, idx(BK, j === 0 ? 2 : 0)); } }
     // the runners, rows 4..9: long grain in streaks, two of them butted at x 63/64 with an iron fishplate across the joint
     const RT = [2.4, 2.8, 2.4, 2.2, 1.8, 0.8];

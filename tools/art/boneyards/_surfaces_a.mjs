@@ -1,32 +1,32 @@
 // The Bone Yards surfaces (25: walls 11, floors 8, ceilings 6, no stairs), SURF builder. Roster (key, size, what and why):
 // WALLS (back wall behind him; each set a ramp step down so its mean stays under the floors' lit tops; no two share a fill)
-//  by_flint_coursed      128  the signature: split flint nodules, glassy blue-black faces, white rind, in big and small pinning courses of lime
-//  by_flushwork_chequer  256  flushwork: one blind arcade of freestone lancets set flush in flint knapped square, lime washing down below it
+//  by_flint_coursed      128  the signature: split flint nodules knapped square enough to pack close, big and pinning courses, chips in the joints
+//  by_flushwork_panels   256  flushwork: one band of freestone panels (cusped blind lancets, hourglass roundels) set flush in knapped flint
 //  by_flint_galleted     128  whole field flints in their grey-white skins laid UNCOURSED, the lime joints pressed with flint chips (galleting)
-//  by_ledger_tablets     256  one row of mural tablets (slate and freestone; arched, gabled, eared, oval) on one string course, random small flint
+//  by_ledger_tablets     256  mural tablets (slate and freestone; arched, gabled, eared, oval) at staggered heights, each on a ledge, in small flint
 //  by_columbarium        128  the Ashwardens' urn wall: round-headed niches in freestone, each an urn, a lettered plate, a broken plate or dark
-//  by_grave_earth        128  the earth the dead claw through, cut away: humus, chalk rubble, clay, a grave cut with a rotted coffin, roots
-//  by_yew_mass           128  an old yew's crown: flat sprays of needles in two ranks, dark gaps, the fluted red-brown trunk between
-//  by_lychgate_frame     256  oak lych-gate framing: posts, cambered tie-beam, carved arch-braces, one shingled pent, a field-flint dwarf wall
-//  by_memento_frieze     256  one carved freestone frieze (winged hourglass, crossed spade and mattock, bell, crossed bones) in render over rubble
-//  by_pyre_wall          256  pyre-house flint laid HERRINGBONE between three uneven bands of tile lacing, smoke-blackened, rake-scored low
-//  by_kerb_terrace       128  a terrace wall rebuilt of old grave kerbs and broken headstones laid as walling (shoulders, lettering upside down)
+//  by_grave_earth        256  the earth the dead claw through, cut away: strata, one grave cut, ONE coffin whose lid has fallen in, yew roots
+//  by_yew_mass           128  an old yew's crown: flat sprays in drooping tiers, two fluted red-brown stems showing between
+//  by_lychgate_frame     128  oak lych-gate framing laid from the floor up: posts, tie-beam 94 over the floor, tenoned arch-braces, a shingled pent
+//  by_memento_frieze     256  one carved freestone frieze in relief (winged hourglass, spade and mattock, bell, bosses) across coursed flint
+//  by_pyre_wall          256  pyre-house coursed flint laced with two courses of tile every 40 px, soot in three hard bands from the foot, rake scores
+//  by_kerb_terrace       128  a battered terrace wall stepped back course by course, of old chamfered grave kerbs and broken headstones
 // FLOORS (the ground in section: row 0 is where he walks, about the top 32 rows show)
-//  by_turf_rows          128  grave rows: a trimmed turf skin laid in cut turves, raw clay under it with clean spade-cut faces
+//  by_turf_rows          128  grave rows: a turf mat of clustered tufts laid in cut turves, raw clay under it with clean spade-cut shafts
 //  by_fresh_clay         128  new-dug clay: a crown of lit clods, the spoil below in sticky lumps, spade blade marks
-//  by_pyre_bed           128  the pyre bed: bone-pale violet ash with charcoal over fired clay slabs, cracked and reddened
+//  by_pyre_bed           128  the pyre bed: bone-pale ash with charcoal over big irregular fired-clay slabs, scorched from above
 //  by_gravel_walk        128  a gravel walk: lit gravel crown over a squared-flint kerb course, hoggin under it
-//  by_ledger_floor       128  slate ledger slabs edge-on, worn hollow on top, bedded on lime over the clunch crown of a burial vault
-//  by_duckboards         128  duckboards (slat ends on a runner) laid over grave mud, standing water lying level in the ruts
-//  by_yew_litter         128  rust-red dead yew needles and fallen sprigs over dark humus threaded by yew roots
-//  by_sunken_graves      128  old graves in section: shaggy turf whose skin sags into settled grave shafts of mottled backfill
+//  by_ledger_floor       128  slate ledgers edge-on, 10..12 thick, worn and lettered on the edge, over a rammed chalk bed, all solid
+//  by_duckboards         128  duckboards (slat ends on two butted runners) on humps of mud, rain standing level at their foot
+//  by_yew_litter         128  rust-red dead yew needles and fallen sprigs over dark humus threaded by a wandering yew runner
+//  by_sunken_graves      128  old graves in section: shaggy turf sagging over each shaft, a shallow lens of darker fill under it
 // CEILINGS (soffits: the bottom rows meet the room's air, about the bottom 32 rows show)
-//  by_ceil_lych_slates    64  the lych-gate roof from below: stone slates in diminishing courses over rafter feet and a moulded wall-plate
-//  by_ceil_charnel_vault 128  the charnel vault: chamfered clunch ribs, flint rubble and lime between, smoke-stained in bands
-//  by_ceil_wagon_roof    128  the mortuary chapel's wagon roof: moulded ribs and purlins, boarded panels, carved bosses
+//  by_ceil_lych_slates    64  the lych-gate roof from below: dark stone slates in diminishing courses over rafter feet and a moulded plate
+//  by_ceil_charnel_vault 128  the charnel vault: chamfered clunch ribs, flint rubble and lime between, smoke-darkened
+//  by_ceil_wagon_roof    128  the mortuary chapel's wagon roof: boarded, ribs and one purlin with bosses, arch-braces over a carved cornice
 //  by_ceil_crypt_slabs   128  the crypt mouth: great slabs laid across on stepped corbels, lime run down the joints
-//  by_ceil_yew_canopy    128  a yew canopy seen from below: the paler undersides of the sprays, red-brown limbs crossing
-//  by_ceil_smoke_hood    128  the pyre-house hood: soot-glazed brick with ash crust over a heavy iron-strapped oak lip
+//  by_ceil_yew_canopy    128  a yew canopy seen from below: the paler undersides of the sprays (a dark midrib), red-brown limbs crossing
+//  by_ceil_smoke_hood    128  the pyre-house hood: soot-black brick, the mortar a step above it, over a heavy iron-strapped oak lip
 // Part A: the first six walls.
 import { shade, rubble, pinChips, settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, clay, pebble, root,
   tagSet, tagAt, ST, DP, LM, BN, EA, DT, RU, WD, AS, IR, BK, CR, E } from './_surfaces_kit.mjs';
