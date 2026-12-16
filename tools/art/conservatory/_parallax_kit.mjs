@@ -105,3 +105,19 @@ export function banana(T, x, yb, o = {}) { const h = o.h ?? 90, sd = o.seed ?? 4
     K.walk(P, 1).forEach(([px, py, tx, ty], k, S) => { const u = k / S.length; if (u < 0.12) return; const wd = 9 * Math.sin(Math.PI * Math.min(1, (u - 0.08) * 1.05)) + 1; let nx = -ty, ny = tx; if (ny > 0) { nx = -nx; ny = -ny; }
       for (const side of [1, -1]) { if (hash(Math.floor(k / 3), side + 5, sd + i) < 0.3 && u > 0.3) continue; const ww = side > 0 ? wd * 0.8 : wd; for (let j = 1; j <= ww; j++) T.px(px + nx * side * j, py + ny * side * j + (side < 0 ? j * 0.25 : 0), at(R, side > 0 ? (j > ww - 1.5 && !back ? 3 : 2) : 1)); } });
     K.tube(T, P, (t) => 2.2 - t, R, { b: 3, hi: 1 }); } }
+// ROCK STRATA (the fernery's Pulhamite, built to look like bedded sandstone): beds bed px deep with wandering tops, each a lit top arris, a face mottled in
+// broad patches, darker toward its foot where it is undercut, a black shadow line under the ledge above; vertical joints now and then (a dark crack with a lit
+// right lip); moss on the ledges in patches. inside(x, y) says where rock is. Wrap-safe.
+export function strata(T, inside, y0, y1, o = {}) { const bed = o.bed ?? 30, sd = o.seed ?? 3, R = o.R ?? K.RK, TW = 2 * Math.PI / W;
+  const top = (x, k) => y0 + k * bed + Math.round(5 * Math.sin(x * TW * 3 + k * 2.1) + 3 * Math.sin(x * TW * 11 + k * 1.3) + 2 * (fb(x, sd + k) - 0.5) * 3);
+  for (let x = 0; x < W; x++) { let k = -1; for (let y = y0; y < y1; y++) { while (y >= top(x, k + 1)) k++; if (!inside(x, y)) continue; const t0 = top(x, k), t1 = top(x, k + 1), j = y - t0, d = t1 - y;
+      let c; if (j === 0) c = at(R, 3); else if (j === 1) c = at(R, fb(x, sd + 30 + k, 0) > 0.45 ? 3 : 2); else if (d <= 1) c = at(R, 0); else { const m = fb(x, sd + 40 + k, (y - t0) >> 3) * 0.7 + fb(x, sd + 50, y >> 3) * 0.3; c = at(R, m > 0.58 ? 2 : m > 0.4 ? (d < 5 ? 1 : 2) : 1); if (d < 4 && d > 1) c = at(R, 1); }
+      T.px(x, y, c); } }
+  // joints: per bed a few cracks through it, jagged, lit on their right lip
+  for (let k = -1; k < Math.ceil((y1 - y0) / bed) + 1; k++) for (let i = 0; i < 8; i++) { if (hash(i, k, sd + 60) < 0.45) continue; const x0 = Math.floor((i + hash(i, k, sd + 61) * 0.8) * 64); let x = x0;
+    for (let y = top(x0, k) + 1; y < top(x0, k + 1) - 1; y++) { if (!inside(x, y)) continue; if (hash(y >> 2, i, sd + k) > 0.6) x += hash(y, i, sd) > 0.5 ? 1 : -1; T.px(x, y, at(R, 0)); T.px(x + 1, y, at(R, 3)); } }
+  // moss on the ledges: where a bed's top arris is, in runs
+  for (let x = 0; x < W; x += 2) for (let k = 0; k < Math.ceil((y1 - y0) / bed) + 1; k++) { const y = top(x, k); if (y < y0 || y >= y1 || !inside(x, y) || fb(x, sd + 70 + k) < 0.58) continue; const mh = 1 + (fb(x, sd + 80 + k) > 0.7 ? 1 : 0) + (hash(x >> 1, k, sd) > 0.7 ? 1 : 0);
+    for (let q = 0; q < 2; q++) for (let j = 0; j < mh; j++) if (inside(x + q, y + j)) T.px(x + q, y + j, AL[j === 0 ? (hash(x >> 2, k, sd + 90) > 0.6 ? 3 : 2) : 1]); }
+  return top; }
+const AL = K.AL;

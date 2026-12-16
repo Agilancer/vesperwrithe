@@ -15,6 +15,8 @@ export const BB = [HL[1], DT[1], DT[2], DT[3], DT[4], CR[2], BN[2]];          //
 // bone as the wall shows it: plum hollow, plum-grey shade, aged cream body, ivory crown (composite ramps, every step a master colour)
 export const BW = [HL[1], HL[2], CR[0], CR[1], CR[2], BN[2], BN[3]];        // warm aged bone (most of the walls)
 export const BC = [DP[1], FB[0], BN[0], FB[2], BN[1], BN[2], BN[3]];        // cool grey bone (older, damp)
+// bone as the critics want it read: plum hollows, a mauve half-shade (never olive), a tan body, cream light, ivory crowns only
+export const BI = [HL[1], HL[2], HL[4], CR[1], CR[2], BN[2], BN[3]];
 
 // ---- the torus
 export const wrap = (a, n) => ((Math.round(a) % n) + n) % n;
@@ -99,6 +101,47 @@ export function liftLine(im, y, seed, o = {}) {
 export function pickWall(im, b, seed, rows, o = {}) {
   const S = im.w; tufa(im, 0, 0, S, S, b, seed, { pores: 3, grey: 0.15, ...o });
   let y = o.y0 ?? 4; rows.forEach((h, k) => { pickBand(im, y, h, hash(k, 3, seed) < 0.62 ? 1 : -1, seed * 7 + k, o); liftLine(im, y, seed + k * 3); y += h; });
+}
+
+// ---- GOUGES. The pick bit in and scooped a shallow dish, w (4..8) wide: the dish's upper lip in shadow (two steps down), the dish a
+// step down and deepest in its middle (a crescent), its lower lip turned up to the light. Never a 1 px stroke.
+export function gouge(im, x, y, w, d = 1) {
+  for (let i = 0; i < w; i++) { const u = ((i + 0.5) / w) * 2 - 1, dep = 1 + Math.round((1 - u * u) * 2.2), edge = i === 0 || i === w - 1;
+    lift(im, x + i, y, edge ? -d : -2 * d); for (let j = 1; j < dep; j++) lift(im, x + i, y + j, -d); if (!edge) lift(im, x + i, y + dep, d); }
+}
+// a cluster of two or three gouges struck one after another, staggered down and along the way the digger worked (s = +-1)
+export function gougeCluster(im, x, y, s, seed, d = 1) {
+  const r = rng(seed * 53 + 11), n = 2 + (r() < 0.45 ? 1 : 0); let gx = x, gy = y;
+  for (let k = 0; k < n; k++) { const w = 4 + Math.floor(r() * 5); gouge(im, gx, gy, w, d); gx += s * (Math.round(w * 0.5) + Math.floor(r() * 2)) + (s < 0 ? -2 : 0); gy += 2 + Math.floor(r() * 2); }
+}
+// a lift of the dig worked over with gouge clusters, rows y0..y0+h: its top wavers, its upper part a step darker in organic patches
+// (unless o.dark false), the clusters staggered like courses of blows, all leaning one way (sgn)
+export function gougeBand(im, y0, h, sgn, seed, o = {}) {
+  const S = im.w, r = rng(seed * 131 + 7), Fw = field(seed + 3, S, 3, 3, 1), Fd = field(seed + 40, S, 4, 5, 3), top = (x) => y0 + Math.round(Fw(x, 0) * 1.6);
+  if (o.dark !== false) for (let x = 0; x < S; x++) { const t0 = top(x); for (let j = 1; j < h; j++) { const f = j / h; if (Fd(x, t0 + j) > 0.05 + f * 0.9) lift(im, x, t0 + j, -1); } }
+  const rows = Math.max(1, Math.floor((h - 2) / 7)), step = o.every ?? 12;
+  for (let k = 0; k < rows; k++) { let x = Math.floor(r() * step) + (k % 2) * Math.floor(step / 2);
+    while (x < S) { gougeCluster(im, x, top(x) + 1 + k * 7 + Math.floor(r() * 2), sgn, seed * 17 + x + k * 101, o.d ?? 1); x += step - 2 + Math.floor(r() * 5); } }
+}
+// pick-cut tufa, whole: the rock, then lifts of gouge work between soft ridges (rows: lift heights)
+export function gougeWall(im, b, seed, rows, o = {}) {
+  const S = im.w; tufa(im, 0, 0, S, S, b, seed, { pores: 3, grey: 0.15, ...o });
+  let y = o.y0 ?? 4; rows.forEach((h, k) => { gougeBand(im, y, h, hash(k, 3, seed) < 0.62 ? 1 : -1, seed * 7 + k, o); liftLine(im, y, seed + k * 3); y += h; });
+}
+// worn scratching (or smoke) with no letter in it: n clusters of two to four strokes 2..4 px long, each stroke a direction of its
+// own, in the box (x, y, w, h); d how deep (a lift), lip a lift for the lit lower edge of a cut (0: none)
+export function scrawl(im, x, y, w, h, n, d, seed, lip = 0) {
+  const r = rng(seed * 71 + 3), dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  for (let c = 0; c < n; c++) { const cx = x + Math.floor(r() * (w - 4)), cy = y + Math.floor(r() * (h - 4)), m = 2 + Math.floor(r() * 3);
+    for (let k = 0; k < m; k++) { const [dx, dy] = dirs[Math.floor(r() * 4)], len = 2 + Math.floor(r() * 3), sx = cx + Math.floor(r() * 4), sy = cy + Math.floor(r() * 4), dd = r() < 0.3 ? Math.sign(d) : d;
+      for (let i = 0; i < len; i++) { lift(im, sx + dx * i, sy + dy * i, dd); if (lip && dx && !dy) lift(im, sx + dx * i, sy + 1, lip); } } }
+}
+// a femur's knee end-on, the brick of a bone wall: two knuckles side by side under one rounded top, the notch between them at the
+// foot, lit at the upper right, ivory only on the crown (w 5 or 6; codes are steps of BI; o.dim a step back; o.flip mirrors it)
+const KNEE = { 6: ['.3344.', '233455', '223333', '22.233', '.1..2.'], 5: ['.334.', '23345', '22333', '22.33', '.1.2.'] };
+export function knee(im, x, y, w = 6, o = {}) {
+  const g = KNEE[w], R = o.R ?? BI, dd = o.dim ? -1 : 0;
+  g.forEach((row, j) => { for (let i = 0; i < w; i++) { const ch = row[o.flip ? w - 1 - i : i]; if (ch === '.') continue; P(im, x + i, y + j, idx(R, Math.max(0, +ch + dd))); tagSet(im, x + i, y + j, 1); } });
 }
 
 // ---- BONE. One end of a long bone seen end-on in a wall (w x h at x, y), R a bone ramp (BW / BC), b its body step:

@@ -28,8 +28,8 @@
 //  os_ceil_stars       64  a painted vault of faded stars on a dark ground, the plaster flaking to tufa, a red border at the springing
 //  os_ceil_bone_coffers 64 coffers framed in long bones, a rosette of finger bones round a vertebra in each, dark between
 // Part A: the first five walls.
-import { mkI, P, rect, idx, hash, lift, shade, blot, tufa, pores, pickBand, pickWall, boneEnd, skull, longBone, marks, crack, tagAt,
-  TF, LM, RU, FS, DP, OC, CP, CPP, HL, EA, BW, BC, BB, GF } from './_surfaces_kit.mjs';
+import { mkI, P, rect, idx, hash, lift, shade, blot, tufa, pores, pickBand, pickWall, boneEnd, skull, longBone, marks, crack, tagAt, gougeWall, knee,
+  BI, TF, LM, RU, FS, DP, OC, CP, CPP, HL, EA, BW, BC, BB, GF } from './_surfaces_kit.mjs';
 
 // a rectangular niche cut in the rock (x, y, w, h): the lip over it and its east jamb in shadow, the west jamb lit, the sill lit
 export function cutNiche(im, x, y, w, h, fill) {
@@ -43,8 +43,8 @@ export function gapShade(im) { const S = im.w, sh = []; for (let y = 0; y < S; y
 export const ITEMS = [
   // 1. the signature: golden tufa cut by pick. The diggers worked in lifts (soft ridges between), each lift dressed with short tapered
   // gouges all leaning one way, the dressed band a step darker; here and there a scallop where a lump came away whole
-  { k: 'os_tufa_pick', title: 'Pick-cut tufa: tapered gouges in darker bands between soft lift ridges', kind: 'wall', paint() {
-    const S = 64, im = mkI(S); pickWall(im, 3.2, 5, [10, 17, 12, 16, 9], { every: 5 });
+  { k: 'os_tufa_pick', title: 'Pick-cut tufa: staggered gouge scallops in darker lifts between soft ridges', kind: 'wall', paint() {
+    const S = 64, im = mkI(S); gougeWall(im, 2.4, 5, [10, 17, 12, 16, 9], { every: 13 });
     for (const [cx, cy, rx, ry, s] of [[14, 30, 6, 4, 1], [47, 6, 5, 3, 2], [40, 52, 7, 4, 3]]) {                     // scallops: the hollow a shade down, its upper rim in shadow, lower rim lit
       blot(im, cx, cy, rx, ry, s, (x, y, e) => lift(im, x, y, e > 0.72 ? 0 : -1), 0.2);
       for (let i = -rx + 1; i < rx; i++) { lift(im, cx + i, cy - ry + Math.round(Math.abs(i) * 0.25), -1); lift(im, cx + i, cy + ry - 1 - Math.round(Math.abs(i) * 0.3), 1); } }
@@ -123,16 +123,13 @@ export const ITEMS = [
   // 4. the monks' bone wall: the ENDS of long bones packed face-out in 8 px courses (each end 5..8 wide: a femur's head with its
   // trochanter, its condyles with the notch between, humeral balls, a broken shaft round its marrow), the gaps plum-dark, a few ends
   // pushed back into the dark or fallen out; ivory only on the lit crowns
-  { k: 'os_bone_ends', title: 'Bone-end coursing: femur heads, condyles and shafts packed in 8 px courses', kind: 'wall', paint() {
-    const S = 64, im = mkI(S, HL, 1.4);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (hash(x >> 2, y >> 1, 41) < 0.35) P(im, x, y, idx(EA, 2));
-    for (let c = 0; c < 8; c++) { const y = c * 8; for (let x = 0; x < S; x++) P(im, x, y + 7, idx(HL, 0));
-      let x = Math.floor(hash(c, 1, 42) * 5); const xe = x + S;
-      while (x < xe - 4) { const q = hash(x, c, 43), kind = q < 0.4 ? 'condyle' : q < 0.6 ? 'head' : q < 0.75 ? 'ball' : 'shaft', w = kind === 'condyle' ? 8 - (q < 0.12 ? 1 : 0) : kind === 'head' ? 7 : kind === 'ball' ? 5 + (q > 0.7 ? 1 : 0) : 5;
-        const ww = Math.min(w, xe - x - 1), h = kind === 'shaft' ? 5 : 6, R = [BW, BW, BW, BW, BW, BB, BB, BC][Math.floor(hash(x, c, 44) * 8)], back = hash(x, c, 45) < 0.12, gone = hash(x, c, 46) < 0.04;
-        if (gone) rect(im, x, y + 1, ww, 6, idx(HL, 0));
-        else if (ww >= 4) boneEnd(im, x, y + (h === 5 ? 1 : 0) + (hash(x, c, 47) < 0.3 ? 1 : 0), ww, h, kind, R, back ? 1.6 : 2.4, x + c, { crown: !back && hash(x, c, 48) < 0.6 });
-        x += ww + 1 + (hash(x, c, 49) < 0.2 ? 1 : 0); } }
+  { k: 'os_bone_ends', title: 'Bone-end coursing: femur knees packed in 8 px courses, plum beds, ivory crowns', kind: 'wall', paint() {
+    const S = 64, im = mkI(S, HL, 1);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (hash(x >> 3, y >> 2, 41) < 0.3) P(im, x, y, idx(HL, 2));
+    for (let c = 0; c < 8; c++) { const y = c * 8; for (let x = 0; x < S; x++) { P(im, x, y + 7, idx(HL, 0)); P(im, x, y + 6, idx(HL, 1)); }
+      for (let k = 0; k < 8; k++) { const x = k * 8 + (c % 2) * 4 + (hash(k, c, 42) < 0.3 ? 1 : 0), q = hash(k, c, 43), gone = q < 0.05;
+        if (gone) { for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) P(im, x + i, y + j, idx(HL, 0)); continue; }
+        knee(im, x, y + (hash(k, c, 44) < 0.25 ? 1 : 0), q < 0.3 ? 5 : 6, { R: hash(k, c, 45) < 0.22 ? BB : BI, dim: hash(k, c, 46) < 0.15 }); } }
     gapShade(im);
     return im;
   } },
@@ -143,15 +140,13 @@ export const ITEMS = [
   { k: 'os_skull_band', title: 'Skull band: a course of skulls between long-bone cordons in bone-end coursing', kind: 'wall', paint() {
     const S = 128, im = mkI(S, HL, 1.2), BAND = 76;
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (hash(x >> 2, y >> 1, 51) < 0.3) P(im, x, y, idx(EA, 2));
-    for (let c = 0; c < 14; c++) { const y = (BAND + 16 + c * 8) % S; for (let x = 0; x < S; x++) P(im, x, y + 7, idx(HL, 0));
-      let x = (c % 2) * 3; const xe = x + S;
-      while (x < xe - 4) { const q = hash(x, c, 53), kind = q < 0.45 ? 'condyle' : q < 0.7 ? 'shaft' : 'ball', w = kind === 'condyle' ? 6 : 5, ww = Math.min(w, xe - x - 1);
-        if (ww >= 4) boneEnd(im, x, y + 1, ww, kind === 'condyle' ? 6 : 5, kind, [BW, BW, BW, BB, BC][Math.floor(hash(x, c, 54) * 5)], hash(x, c, 55) < 0.15 ? 1.6 : 2.4, x + c, { crown: hash(x, c, 56) < 0.4 });
-        x += ww + 1; } }
+    for (let c = 0; c < 14; c++) { const y = (BAND + 16 + c * 8) % S; for (let x = 0; x < S; x++) { P(im, x, y + 7, idx(HL, 0)); P(im, x, y + 6, idx(HL, 1)); }
+      for (let k = 0; k < 16; k++) { const x = k * 8 + (c % 2) * 4, q = hash(k, c, 53); if (q < 0.04) continue;
+        knee(im, x, y + (hash(k, c, 54) < 0.25 ? 1 : 0), q < 0.35 ? 5 : 6, { R: hash(k, c, 55) < 0.22 ? BB : BI, dim: hash(k, c, 56) < 0.2 }); } }
     for (const cy of [BAND + 1, BAND + 14]) { for (let x = 0; x < S; x++) for (let j = -1; j < 3; j++) P(im, x, cy + j, idx(HL, 0)); let x = cy > BAND + 5 ? 7 : 0;
-      while (x < S + (cy > BAND + 5 ? 7 : 0) - 4) { const len = Math.min(14 + Math.floor(hash(x, cy, 57) * 5), S + (cy > BAND + 5 ? 7 : 0) - x - 1); longBone(im, x, cy, len, 2, hash(x, cy, 58) < 0.7 ? BW : BC, 2.4, { crown: hash(x, cy, 59) < 0.5 }); x += len + 1; } }
+      while (x < S + (cy > BAND + 5 ? 7 : 0) - 4) { const len = Math.min(14 + Math.floor(hash(x, cy, 57) * 5), S + (cy > BAND + 5 ? 7 : 0) - x - 1); longBone(im, x, cy, len, 2, hash(x, cy, 58) < 0.7 ? BI : BB, 2.8, { crown: hash(x, cy, 59) < 0.5 }); x += len + 1; } }
     let x = 1, k = 0; while (x < S - 8) { const w = [9, 10, 8, 9, 10, 9, 8, 9, 10, 9, 9, 8, 10, 9][k % 14], jaw = hash(k, 1, 60) < 0.45;
-      if (x + w > S) break; skull(im, x, BAND + 3 + (jaw ? 0 : 1) + (hash(k, 2, 60) < 0.2 ? 1 : 0), { w, jaw, R: hash(k, 3, 60) < 0.3 ? BC : BW, b: hash(k, 4, 60) < 0.2 ? 2 : 2.5, crack: hash(k, 5, 60) < 0.2 ? 1 : 0, chip: hash(k, 6, 60) < 0.15 });
+      if (x + w > S) break; skull(im, x, BAND + 3 + (jaw ? 0 : 1) + (hash(k, 2, 60) < 0.2 ? 1 : 0), { w, jaw, R: hash(k, 3, 60) < 0.3 ? BB : BI, b: hash(k, 4, 60) < 0.2 ? 2.4 : 2.9, crack: hash(k, 5, 60) < 0.2 ? 1 : 0, chip: hash(k, 6, 60) < 0.15 });
       x += w + (hash(k, 7, 60) < 0.5 ? 0 : 1); k++; }
     gapShade(im);
     return im;

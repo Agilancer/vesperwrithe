@@ -29,6 +29,7 @@ export const OL = Dt[0];
 export const TU = [Dt[0], Dt[1], Lp[2], Fc[1], Dt[3], Lp[4], Lp[5], Lp[6]];          // golden-brown TUFA      16 31 44 55 71 97 128 164
 export const BN = [Dp[0], Hl[1], Hl[2], Hl[3], Lm[0], Gb[1], Gb[2], Gb[3]];          // BONE held down          9 24 36 53 62 84 130 176 (plum hollows .. ivory edge)
 export const Ch = E.creamH;
+export const BW = [Dp[0], Hl[1], Hl[2], Hl[3], Ch[0], Ch[1], Gb[2], Gb[3]];               // BONE WALLING (the chapel's coursing) 10 24 37 54 69 109 130 176: plum hollows, warm shafts, ivory crowns
 export const PL = [Dt[1], Ea[3], Lm[0], Gb[1], Lm[1], Gb[2]];                        // lime PLASTER, aged      31 40 62 84 105 130
 export const TL = [Fs[1], Fs[2], Ru[1], Ru[2], Ru[3]];                               // loculus TILES          24 38 55 88 123
 export const OS = [Dp[1], Ea[2], Ea[3], Lm[0], Gb[1], Lm[1], Lm[2]];                 // grey LIMESTONE         16 27 40 62 84 105 152 (ossuaries, altar slabs)
@@ -129,17 +130,17 @@ export function skullBand(T, x0, x1, y, o = {}) { const s = o.s ?? 'm', sd = o.s
   T.rect(x0, y, x1 - x0, h + 1, (x, yy) => (yy === y + h ? BN[0] : BN[1]));
   const len = per ?? (x1 - x0), n = Math.max(1, Math.round(len / (w + 1))), p = len / n;
   for (let i = 0; i < n; i++) { const xx = Math.round(x0 + i * p), k = hash(i, 3, sd), turn = k > 0.72 && SK[s + 't'], jy = hash(i, 4, sd) > 0.7 ? 1 : 0, sv = v + (hash(i, 5, sd) > 0.85 ? -1 : hash(i, 5, sd) < 0.12 ? 0.6 : 0);
-    if (!per && xx + w > x1) break; skull(T, xx + (turn ? 1 : 0), y + jy, turn ? s + 't' : s, { v: sv }); } }
+    if (!per && xx + w > x1) break; skull(T, xx + (turn ? 1 : 0), y + jy, turn ? s + 't' : s, { v: sv, R: o.R }); } }
 // a long bone seen side-on at any angle: a 2 px shaft between knobbed ends (3..4 px), lit along its upper side; rasterised on its own line
 export function longBone(T, xa, ya, xb, yb, o = {}) { const v = o.v ?? 0, R = o.R ?? BN, len = Math.hypot(xb - xa, yb - ya), nx = -(yb - ya) / len, ny = (xb - xa) / len, up = ny > 0 ? -1 : 1, kn = o.knob ?? 2;
   const n = Math.ceil(len * 2) + 1; for (let i = 0; i <= n; i++) { const t = i / n, x = xa + (xb - xa) * t, y = ya + (yb - ya) * t, e = Math.min(t * len, (1 - t) * len), hw = e < kn ? 1.6 : e < kn + 1.2 ? 1.1 : 0.8;
     for (let s = -hw; s <= hw + 0.01; s += 0.5) { const px = Math.round(x + nx * s), py = Math.round(y + ny * s), side = s * up; T.px(px, py, at(R, 4 + v + (side > 0.4 ? 1 : side < -0.6 ? -1 : 0) + (e < 1 && side > 0 ? 0.6 : 0))); } } }
 // a stack of long bones laid side-on in rows (a plinth, a dado): each row th tall, bones of length bl with knobbed ends, joints staggered
-export function boneStack(T, x0, y0, x1, y1, o = {}) { const th = o.th ?? 4, bl = o.bl ?? 16, sd = o.seed ?? 11, v = o.v ?? 0;
-  T.clip((x, y) => x >= x0 && x < x1 && y >= y0 && y < y1, () => { T.rect(x0, y0, x1 - x0, y1 - y0, BN[1]);
+export function boneStack(T, x0, y0, x1, y1, o = {}) { const R = o.R ?? BN, th = o.th ?? 4, bl = o.bl ?? 16, sd = o.seed ?? 11, v = o.v ?? 0;
+  T.clip((x, y) => x >= x0 && x < x1 && y >= y0 && y < y1, () => { T.rect(x0, y0, x1 - x0, y1 - y0, R[1]);
     for (let y = y1 - th, r = 0; y > y0 - th; y -= th, r++) { let x = x0 - Math.floor(hash(r, 1, sd) * bl); while (x < x1) { const l = bl - 3 + Math.floor(hash(x, r, sd) * 6);
-      for (let i = 0; i < l; i++) { const e = Math.min(i, l - 1 - i), knob = e < 2; for (let j = 0; j < th - 1; j++) { if (!knob && (j === 0 || j === th - 2) && th > 3) { if (j === 0) T.px(x + i, y + j, BN[1]); continue; } if (knob && e === 0 && (j === 0 || j === th - 2)) continue;
-        T.px(x + i, y + j, at(BN, 4 + v + (j <= (knob ? 0 : 1) ? 1 : 0) - (j === th - 2 ? 1 : 0) + (knob && e === 0 && i > 0 ? 0.5 : 0))); } } x += l + 1; } } }); }
+      for (let i = 0; i < l; i++) { const e = Math.min(i, l - 1 - i), knob = e < 2; for (let j = 0; j < th - 1; j++) { if (!knob && (j === 0 || j === th - 2) && th > 3) { if (j === 0) T.px(x + i, y + j, R[1]); continue; } if (knob && e === 0 && (j === 0 || j === th - 2)) continue;
+        T.px(x + i, y + j, at(R, 4 + v + (j <= (knob ? 0 : 1) ? 1 : 0) - (j === th - 2 ? 1 : 0) + (knob && e === 0 && i > 0 ? 0.5 : 0))); } } x += l + 1; } } }); }
 // a vertebra garland: a swag of small bones from (xa, ya) to (xb, yb) sagging `sag`; each vertebra a 3 x 3 cluster with its spine, a 1 px gap; o.pend hangs a short bone
 // tail at the low point (tapered to one tail, never a figure)
 export function garland(T, xa, ya, xb, yb, sag, o = {}) { const v = (o.v ?? 0) + 0.6, len = Math.hypot(xb - xa, yb - ya), n = Math.max(2, Math.round(len / 4)); let low = null;
@@ -172,11 +173,11 @@ export function loculus(T, x, y, w, h, o = {}) { const kind = o.kind ?? 'tiles',
     if (kind === 'broken') tiles(T, x + 1, y + 1, Math.max(8, Math.round((w - 2) * 0.45)), h - 1, { seed: sd, v, tw: o.tw ?? 12, gone: [] }); } }
 // tiers of loculi along a wall (x0..x1, from yTop down to yBot): each tier cut a little out of true, an adult's niche 36..56 long, a child's short and low, a
 // double (bisomus) now and then, rock left uncut here and there; kinds by hash (fewer broken open up high, where the robbers' ladders did not reach)
-export function loculi(T, x0, x1, yTop, yBot, o = {}) { const lh = o.h ?? 16, gap = o.gap ?? 10, sd = o.seed ?? 3, rows = Math.max(1, Math.floor((yBot - yTop + gap) / (lh + gap)));
+export function loculi(T, x0, x1, yTop, yBot, o = {}) { const lh = o.h ?? 18, gap = o.gap ?? 5, sd = o.seed ?? 3, rows = Math.max(1, Math.floor((yBot - yTop + gap) / (lh + gap)));
   for (let r = 0; r < rows; r++) { const y = yTop + r * (lh + gap), op = (o.open ?? 0.22) * (0.5 + r / rows); let x = x0 + Math.floor(hash(r, 1, sd) * 10), i = 0;
-    while (x < x1 - 16) { const k0 = hash(i, r, sd + 6), child = k0 < 0.16 && !o.noChild, dbl = k0 > 0.92; let w = child ? 18 + Math.floor(hash(i, r, sd + 1) * 8) : (o.wmin ?? 36) + Math.floor(hash(i, r, sd + 1) * ((o.wmax ?? 56) - (o.wmin ?? 36))); if (dbl) w = Math.round(w * 1.5);
+    while (x < x1 - 16) { const k0 = hash(i, r, sd + 6), child = k0 < (o.child ?? 0.05) && !o.noChild, dbl = k0 > 0.94; let w = child ? 22 + Math.floor(hash(i, r, sd + 1) * 6) : (o.wmin ?? 40) + Math.floor(hash(i, r, sd + 1) * ((o.wmax ?? 60) - (o.wmin ?? 40))); if (dbl) w = Math.round(w * 1.4);
       if (x + w > x1) { if (x1 - x < 18) break; w = x1 - x; } const k = hash(i, r, sd + 2), kind = k < op ? 'open' : k < op + 0.12 ? 'broken' : k < 0.72 ? 'tiles' : 'slab', hh = child ? Math.max(9, lh - 6) : lh - (hash(i, r, sd + 4) > 0.75 ? 2 : 0);
-      if (hash(i, r, sd + 7) > 0.08) loculus(T, x, y + (child ? lh - hh : 0) + Math.round((hash(i, r, sd + 3) - 0.5) * 3), w, hh, { kind, seed: sd * 31 + r * 7 + i, b: o.b ?? 3, v: o.v ?? 0 });
+      if (hash(i, r, sd + 7) > 0.08) loculus(T, x, y + (child ? lh - hh : 0), w, hh, { kind, seed: sd * 31 + r * 7 + i, b: o.b ?? 3, v: o.v ?? 0 });
       x += w + (o.sep ?? 6) + Math.floor(hash(i, r, sd + 5) * 8); i++; } } }
 
 // ---- PLASTER and FRESCO --------------------------------------------------------------------------------------------------------------------------------------------
@@ -376,8 +377,9 @@ export function ossuary(T, x0, yb, w, h, o = {}) { const v = o.v ?? 0, sd = o.se
 export function lionSarc(T, cx, yb, w, h, o = {}) { const v = o.v ?? 0, x0 = Math.round(cx - w / 2), x1 = x0 + w, ph = Math.round(h * 0.2), lid = Math.round(h * 0.2), cy0 = yb - h + lid, cy1 = yb - ph;
   sarcFront(T, x0, cy0, w, cy1 - cy0, { v, seed: 7, R: Mb });
   for (let y = yb - h; y < cy0; y++) { const q = (y - (yb - h)) / lid; for (let x = x0 - 3; x < x1 + 3; x++) { const u = Math.abs(x + 0.5 - cx) / (w / 2 + 3); if (q < 0.5 && u > 0.12 + q * 1.8 && !(x < x0 + 6 || x >= x1 - 6)) continue; let t = 3.4 + v; if (y === yb - h || q < 0.15) t += 1; if (y === cy0 - 1) t -= 1.3; if (x === x0 - 3) t -= 0.8; if (x === x1 + 2) t += 0.5; T.px(x, y, at(Mb, t)); } }
-  for (const fx of [x0 + 2, x1 - 14]) { // a lion's paw: the leg's pad and three toes over the floor, claws tucked
-    for (let y = cy1; y < yb; y++) for (let x = fx; x < fx + 12; x++) { const q = (y - cy1) / ph, wv = q < 0.4 ? 8 : 12, ox = q < 0.4 ? 2 : 0; if (x < fx + ox || x >= fx + ox + wv) continue; let t = 3 + v + (x >= fx + ox + wv - 2 ? 0.8 : x < fx + ox + 1 ? -0.8 : 0) + (y === cy1 ? 0.8 : 0); if (q >= 0.5 && ((x - fx) % 4 === 3)) t -= 1.3; if (y === yb - 1) t -= 1; T.px(x, y, at(Mb, t)); } }
+  for (const fx of [x0 + 3, x1 - 11]) { // a lion's paw front-on: the leg, the pad's hump, three toes on the floor with dark clefts between, lit right
+    for (let y = cy1; y < yb; y++) { const d = yb - y; let a0, a1; if (d > 7) { a0 = fx + 1; a1 = fx + 7; } else if (d > 3) { a0 = fx - (d === 7 ? 0 : 1); a1 = fx + 8 + (d === 7 ? 0 : 1); } else { a0 = fx - 1; a1 = fx + 9; }
+      for (let x = a0; x < a1; x++) { let t = 3 + v + (x >= a1 - 2 ? 0.8 : x === a0 ? -0.8 : 0) + (d === 7 || (d > 7 && y === cy1) ? 0.6 : 0); if (d <= 3 && (x === fx + 2 || x === fx + 5)) t = 1 + v; if (d <= 3 && d >= 1 && (x === fx + 1 || x === fx + 4 || x === fx + 7) && d === 3) t += 0.6; if (d === 1) t -= 0.8; if (d === 0) t = 1; T.px(x, y, at(Mb, t)); } } }
   T.hline(x0 + 14, x1 - 15, cy1, at(Mb, 1 + v)); }
 
 // a rock-cut STAIR rising up a shaft wall in switchback flights, each cut into the wall (its headroom a darker recess) and ending on a landing slab carried by a
@@ -389,24 +391,41 @@ export function shaftStair(T, x0, x1, yb, yTop, o = {}) { const rise = 7, run = 
     y = ly; dir = -dir; k++; } }
 // an ARCH OF BONE: long bones laid RADIALLY as voussoirs (shafts on the radius, knuckles out), over a plum bed, from springing to springing (ys) round cx;
 // an extrados ring of knuckle ends; a skull at the crown in the keystone's place (a building unit). r = the intrados radius, t = the ring's depth
-export function boneArch(T, cx, ys, r, t = 12, o = {}) { const v = o.v ?? 0, R0 = r, R1 = r + t;
-  for (let y = Math.floor(ys - R1 - 4); y <= ys; y++) for (let x = Math.floor(cx - R1 - 4); x <= cx + R1 + 4; x++) { const d = Math.hypot(x + 0.5 - cx, ys - y - 0.5); if (d >= R0 && d <= R1 + 3 && y <= ys) T.px(x, y, BN[1]); }
+export function boneArch(T, cx, ys, r, t = 12, o = {}) { const v = o.v ?? 0, R0 = r, R1 = r + t, RR = o.R ?? BN;
+  for (let y = Math.floor(ys - R1 - 4); y <= ys; y++) for (let x = Math.floor(cx - R1 - 4); x <= cx + R1 + 4; x++) { const d = Math.hypot(x + 0.5 - cx, ys - y - 0.5); if (d >= R0 && d <= R1 + 3 && y <= ys) T.px(x, y, RR[1]); }
   const n = Math.max(6, Math.round(Math.PI * (R0 + t / 2) / 3.2)); for (let i = 0; i <= n; i++) { const a = Math.PI * i / n, ca = Math.cos(a), sa = Math.sin(a); if (o.key !== false && Math.abs(i - n / 2) < 1.6) continue;
-    longBone(T, cx + ca * (R0 + 1), ys - sa * (R0 + 1), cx + ca * (R1 - 1), ys - sa * (R1 - 1), { v: v + (ca > 0.3 ? 0.3 : ca < -0.5 ? -0.5 : 0) + (hash(i, 1, 7) > 0.8 ? -0.6 : 0), knob: 1.5 }); }
-  const m = Math.round(Math.PI * (R1 + 2) / 4.5); for (let i = 0; i <= m; i++) { const a = Math.PI * i / m, x = Math.round(cx + Math.cos(a) * (R1 + 1.5)) - 2, y = Math.round(ys - Math.sin(a) * (R1 + 1.5)) - 2; boneEnd(T, x, y, 4, 4, { kind: 'knob', v: v - 0.4, seed: i }); }
-  if (o.key !== false) skull(T, Math.round(cx) - 4, Math.round(ys - R1 + 1), 'm', { v }); }
+    longBone(T, cx + ca * (R0 + 1), ys - sa * (R0 + 1), cx + ca * (R1 - 1), ys - sa * (R1 - 1), { v: v + (ca > 0.3 ? 0.3 : ca < -0.5 ? -0.5 : 0) + (hash(i, 1, 7) > 0.8 ? -0.6 : 0), knob: 1.5, R: RR }); }
+  const m = Math.round(Math.PI * (R1 + 2) / 4.5); for (let i = 0; i <= m; i++) { const a = Math.PI * i / m, x = Math.round(cx + Math.cos(a) * (R1 + 1.5)) - 2, y = Math.round(ys - Math.sin(a) * (R1 + 1.5)) - 2; boneEnd(T, x, y, 4, 4, { kind: 'knob', v: v - 0.4, seed: i, R: RR }); }
+  if (o.key !== false) skull(T, Math.round(cx) - 4, Math.round(ys - R1 + 1), 'm', { v, R: RR }); }
 // a PIER clad in bone: knuckle-end courses, a capital of one skull band under a lit ledge of stacked bone, a base of long bones laid side-on; lit right edge
-export function bonePier(T, x0, x1, yTop, yb, o = {}) { const v = o.v ?? 0, cap = o.cap ?? yTop + 14, base = Math.min(yb - 4, yb - (o.base ?? 14));
-  boneWall(T, x0, cap + 10, x1, base, { ch: 6, v, seed: o.seed ?? x0, ref: base, soot: o.soot });
-  if (cap > yTop) boneWall(T, x0, yTop, x1, cap, { ch: 6, v: v - 0.3, seed: (o.seed ?? x0) + 1, ref: cap });
-  skullBand(T, x0 - 2, x1 + 2, cap, { s: 'm', v, seed: (o.seed ?? x0) + 3 }); boneStack(T, x0 - 3, cap - 4, x1 + 3, cap, { th: 4, bl: 14, v: v + 0.3 });
-  boneStack(T, x0 - 3, base, x1 + 3, yb, { th: 4, bl: 16, v: v - 0.4, seed: (o.seed ?? x0) + 5 });
+export function bonePier(T, x0, x1, yTop, yb, o = {}) { const v = o.v ?? 0, cap = o.cap ?? yTop + 14, base = Math.min(yb - 4, yb - (o.base ?? 14)), R = o.R ?? BN;
+  if (o.courses) boneCourses(T, x0, cap + 10, x1, base, { v, seed: o.seed ?? x0, ref: base, R, phase: 1 }); else boneWall(T, x0, cap + 10, x1, base, { ch: 6, v, seed: o.seed ?? x0, ref: base, soot: o.soot });
+  if (cap > yTop) { if (o.courses) boneCourses(T, x0, yTop, x1, cap, { v: v - 0.3, seed: (o.seed ?? x0) + 1, ref: cap, R }); else boneWall(T, x0, yTop, x1, cap, { ch: 6, v: v - 0.3, seed: (o.seed ?? x0) + 1, ref: cap }); }
+  skullBand(T, x0 - 2, x1 + 2, cap, { s: 'm', v, seed: (o.seed ?? x0) + 3, R }); boneStack(T, x0 - 3, cap - 4, x1 + 3, cap, { th: 4, bl: 14, v: v + 0.3, R });
+  boneStack(T, x0 - 3, base, x1 + 3, yb, { th: 4, bl: 16, v: v - 0.4, seed: (o.seed ?? x0) + 5, R });
   for (let y = cap + 10; y < base; y++) { const c = T.get(x1 - 1, y); if (c >>> 24) T.px(x1 - 1, y, lit(c, 1)); const c0 = T.get(x0, y); if (c0 >>> 24) T.px(x0, y, lit(c0, -1)); } }
+// THE CHAPEL'S BONE COURSING: 8 px courses counted up from ref, alternating a course of long-bone SHAFTS laid lengthwise (two rows, knuckled ends, lit along the top)
+// with a course of PAIRED ENDS (the two condyles of a long bone end-on: ivory crowns, a plum hollow between); o.bands = course numbers (from ref) that hold a skull
+// band instead (at most one in 96 px of height); o.phase swaps which kind comes first; o.period closes each course on the wrap
+function shaftBone(T, x, y, l, v, R) { for (let i = 0; i < l; i++) { const e = Math.min(i, l - 1 - i); if (e < 3) { for (let j = 0; j < 4; j++) { if (e === 0 && (j === 0 || j === 3)) continue; T.px(x + i, y + j, at(R, (j === 0 ? 5.6 : j === 1 ? 5 : j === 2 ? 4 : 3) + v + (i === l - 1 && j < 2 ? 0.5 : 0))); } }
+  else { T.px(x + i, y + 1, at(R, 5 + v)); T.px(x + i, y + 2, at(R, 4 + v)); T.px(x + i, y + 3, R[1]); } } }
+function pairEnd(T, x, y, w, v, R) { if (w >= 7) { for (const [a, lt] of [[0, 0], [4, 1]]) for (let j = 0; j < 7; j++) for (let i = 0; i < 3; i++) { if ((j === 0 || j === 6) && i !== 1) continue; T.px(x + a + i, y + 1 + j, at(R, (j === 0 ? 5.6 + lt : j === 1 ? 5 + lt * 0.6 : j === 6 ? 3 : 4 + (i === 2 && lt ? 0.8 : 0) - (i === 0 && !lt ? 0.6 : 0)) + v)); }
+    for (let j = 1; j < 7; j++) T.px(x + 3, y + 1 + j, at(R, j < 3 ? 3 : 2)); }
+  else { for (let j = 0; j < 6; j++) for (let i = 0; i < w; i++) { if ((j === 0 || j === 5) && (i === 0 || i === w - 1)) continue; T.px(x + i, y + 1 + j, at(R, (j === 0 ? 5.8 : j === 1 ? 5 : j === 5 ? 3 : 4) + (i === w - 1 && j > 0 && j < 5 ? 0.8 : 0) + v)); } } }
+export function boneCourses(T, x0, y0, x1, y1, o = {}) { const ch = 8, sd = o.seed ?? 3, ref = o.ref ?? y1, v = o.v ?? 0, per = o.period, R = o.R ?? BW, bands = o.bands ?? [];
+  T.clip((x, y) => x >= x0 && x < x1 && y >= y0 && y < y1 && (!o.mask || o.mask(x, y)), () => { T.rect(x0, y0, x1 - x0, y1 - y0, R[2]);
+    for (let r = 0; ; r++) { const cb = ref - r * ch, ct = cb - ch; if (cb <= y0) break; if (ct >= y1) continue;
+      if (bands.includes(r)) { T.rect(x0, ct - 2, x1 - x0, 10, R[1]); skullBand(T, x0, x1, ct - 2, { s: 'm', v: v - 0.4, seed: sd + r, period: per, R }); continue; }
+      const sv = (i, k) => v + (o.soot && pn(x0 + i * 9, ct, 32, 16, sd + 9) < o.soot ? -1 : 0) + (hash(i, r * 3 + k, sd + 8) > 0.9 ? -0.8 : 0);
+      if ((r + (o.phase ?? 0)) % 2 === 0) { for (const row of [0, 4]) { let x = x0 - Math.floor(hash(r, row, sd) * 24), i = 0; const end = per ? x + per : x1 + 30;
+          while (x < end - 6) { let l = 16 + Math.floor(hash(i, r * 2 + row, sd) * 14); if (per && end - (x + l + 1) < 10) l = end - x - 1; shaftBone(T, x, ct + row, l, sv(i, row), R); x += l + 1; i++; } } }
+      else { let x = x0 - Math.floor(hash(r, 9, sd) * 8), i = 0; const end = per ? x + per : x1 + 8;
+        while (x < end - 2) { let w = hash(i, r, sd + 2) < 0.72 ? 7 : 5; if (per && end - x - 1 < w) w = end - x - 1; if (w >= 3) pairEnd(T, x, ct, w, sv(i, 2), R); x += w + 1; i++; } } } }); }
 
 // ---- an object: paint on a canvas, crop to its bounds, add the tinted outline, pad to at least 100 x 100 (the foot stays bottom centre) ---------------------------
 // THE CRYPT GRADE of a background object: it stands behind the play, so its brightest tenth stays under Straker's lit parts (luma ~90). Each colour goes to the master
 // colour nearest a compressed value (darks kept, mids and lights pulled down) and nearest its own hue; flames keep their heat. One table, the same for every piece.
-const NSET = [...new Set([Dp, St, Lp, Lm, Hl, Mi, Wd, Ir, Bz, Fs, Mb, Wt, Po, Ea, Vg, Fc, Dt, Bn, Gb, Rb, Ru, Bt, Fb].flat())], NL = new Map();
+const NSET = [...new Set([Dp, St, Lp, Lm, Hl, Mi, Wd, Ir, Bz, Fs, Mb, Wt, Po, Ea, Vg, Fc, Dt, Bn, Gb, Rb, Ru, Bt, Fb, Ch.slice(0, 3)].flat())], NL = new Map();
 export function grade(c, k = 0.5, knee = 48) { if (!(c >>> 24)) return c; const w = WH.get(c); if (w && (w[0] === Fl || w[0] === Cp)) return c; const key = c + ':' + k + ':' + knee; let r = NL.get(key); if (r !== undefined) return r;
   const l = L(c), tl = l < knee ? l : knee + (l - knee) * k, cr = (c & 255) - l, cb = ((c >> 16) & 255) - l; let bd = 1e9; r = c;
   for (const q of NSET) { const ql = L(q), dd = 3 * (ql - tl) ** 2 + ((q & 255) - ql - cr * 0.85) ** 2 + (((q >> 16) & 255) - ql - cb * 0.85) ** 2; if (dd < bd) { bd = dd; r = q; } }
