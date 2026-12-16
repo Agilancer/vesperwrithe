@@ -150,3 +150,7 @@ export function lathe(img, cx, y0, prof, R, b, o = {}) { const spans = [];
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export const bay = (x, y) => BAY[((y & 3) << 2) | (x & 3)] / 16;
 export function haze(img, x0, y0, w, h, d, c, onlyEmpty = true) { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { if (onlyEmpty && img.a(x, y)) continue; const v = d(x, y); if (v > bay(x, y)) img.px(x, y, typeof c === 'function' ? c(x, y, v) : c); } }
+// a hanging cloth's depth at column x, v = 0 at its head .. 1 at its foot: folds pinned shallow at the head that deepen and drift as they fall.
+// seeds [[period, phase, amp, drift]]; drapeTone gives the band: +1 on east-facing slopes near a crest, -1 on west-facing ones, -1 more in a deep valley
+export function drapeZ(x, v, seeds) { let z = 0; for (const [per, ph, amp, drift = 0] of seeds) z += Math.sin(((x - drift * v) / per + ph) * Math.PI * 2) * amp * (0.3 + 0.7 * v); return z; }
+export function drapeTone(x, v, seeds, o = {}) { const d = drapeZ(x + 0.5, v, seeds) - drapeZ(x - 0.5, v, seeds), z = drapeZ(x, v, seeds); return (d < -(o.lit ?? 0.28) && z > -0.3 ? 1 : d > (o.dark ?? 0.42) ? -1 : 0) + (z < -(o.deep ?? 0.8) ? -1 : 0); }

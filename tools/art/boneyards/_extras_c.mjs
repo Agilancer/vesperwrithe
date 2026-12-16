@@ -58,11 +58,11 @@ const mausoleumColumn = (img) => {
 // padstone; the two curved arch braces spring from it into the beam, tenoned and pegged, the spandrels behind them open
 const lychPost = (img) => {
   const pad = 98, bY = 6, bH = 8, pL = 17, pR = 27;
-  // the braces: a curved oak timber each side, the soffit an ellipse about the middle of the opening
-  for (const side of [-1, 1]) { const ex0 = side < 0 ? 2 : 42; for (let y = bY; y < 54; y++) for (let x = 1; x < 43; x++) {
-    if (side < 0 ? x >= pL : x < pR) continue; const dx = x + 0.5 - ex0, dy = y + 0.5 - 50, e1 = (dx / 15) ** 2 + (dy / 36) ** 2, e2 = (dx / 20) ** 2 + (dy / 41) ** 2;
-    if (e1 < 1 || e2 > 1 || dy > 0) continue; const t = e1 < 1.1 ? 1 : e2 > 0.86 ? 3 : 2;
-    img.px(x, y, GB[t]); } }
+  // the braces: a curved oak timber 5 thick each side, its soffit an ellipse about the middle of the opening; the spandrel behind it left open
+  for (const side of [-1, 1]) { const ex0 = side < 0 ? 2 : 42, arc = []; for (let k = 0; k <= 90; k++) { const t = k / 90 * Math.PI / 2; arc.push([ex0 - side * 15 * Math.cos(t), 50 - 36 * Math.sin(t)]); }
+    for (let y = bY; y < 51; y++) for (let x = 1; x < 43; x++) { if (side < 0 ? x >= pL : x < pR) continue; const dx = x + 0.5 - ex0, dy = y + 0.5 - 50; if ((dx / 15) ** 2 + (dy / 36) ** 2 < 1 || dy > 0) continue;
+      let d = 99; for (const [ax, ay] of arc) d = Math.min(d, Math.hypot(x + 0.5 - ax, y + 0.5 - ay)); if (d > 5) continue;
+      img.px(x, y, GB[d < 1.4 ? 1 : d > 4 ? (side < 0 ? 3 : 2) : 2]); } }
   // the post, jowled under the beam, its arrises chamfered between stops
   post(img, pL, bY + bH, 10, pad - bY - bH, GB, 1, { seed: 7 });
   for (let j = 0; j < 6; j++) { const g = j < 4 ? 1 : 6 - j - 1; hl(img, pL - g, bY + bH + j, 10 + 2 * g, GB[1]); img.px(pL - g, bY + bH + j, GB[0]); img.px(pR - 1 + g, bY + bH + j, GB[2]); }

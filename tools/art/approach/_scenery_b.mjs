@@ -4,10 +4,11 @@ import { mk, item, pillow, spalls, rock, slab, post, beam, bar, rod, ringO, lash
 
 // a crossbow bolt (a quarrel): a 1 px shaft from its tail (x, y) along ang, a square quarrel head at the far end, two vanes at the
 // tail; d lifts or drops its tones (back of a heap -1, front +1); vane = the ramp of its fletching; cut: snapped short, no head
-function bolt(img, x, y, ang, len, d = 0, vane = CP, cut = false) { const dx = Math.cos(ang), dy = Math.sin(ang), steep = Math.abs(dy) > Math.abs(dx);
-  for (let s = 0; s < len; s++) img.px(Math.round(x + dx * s), Math.round(y + dy * s), idx(WD, 3 + d + (s > len - 3 && cut ? 1 : 0)));
-  if (!cut) for (let s = 0; s < 3; s++) { const X = Math.round(x + dx * (len + s)), Y = Math.round(y + dy * (len + s)); img.px(X, Y, idx(I, 4 + d - (s === 2 ? 1 : 0))); if (s < 2) img.px(X + (steep ? 1 : 0), Y + (steep ? 0 : 1), idx(I, 2 + d)); }
-  const nx = steep ? 1 : 0, ny = steep ? 0 : 1; for (let s = 0; s < 3; s++) { const X = Math.round(x + dx * s), Y = Math.round(y + dy * s); img.px(X - nx, Y - ny, idx(vane, 3 + d - (s === 0 ? 1 : 0))); img.px(X + nx, Y + ny, idx(vane, 2 + d)); } }
+function bolt(img, x, y, ang, len, d = 0, vane = CP, cut = false) { const dx = Math.cos(ang), dy = Math.sin(ang), steep = Math.abs(dy) > Math.abs(dx), dd = cl(d, -1, 1);
+  // shafts stay on wood 2..3, heads on dark iron 2..4, vanes on the two dull steps of their dye: nothing on the road reads as gold or a pickup
+  for (let s = 0; s < len; s++) img.px(Math.round(x + dx * s), Math.round(y + dy * s), WD[dd > 0 || (s > len - 3 && cut) ? 3 : 2]);
+  if (!cut) for (let s = 0; s < 3; s++) { const X = Math.round(x + dx * (len + s)), Y = Math.round(y + dy * (len + s)); img.px(X, Y, I[3 + (dd > 0 && s === 0 ? 1 : 0)]); if (s < 2) img.px(X + (steep ? 1 : 0), Y + (steep ? 0 : 1), I[2]); }
+  const nx = steep ? 1 : 0, ny = steep ? 0 : 1; for (let s = 0; s < 3; s++) { const X = Math.round(x + dx * s), Y = Math.round(y + dy * s); img.px(X - nx, Y - ny, vane[s === 0 || dd < 0 ? 1 : 2]); img.px(X + nx, Y + ny, vane[1]); } }
 const PARCH = GA;  // parchment vanes (the gambeson's buff)
 
 // ---------------------------------------------------------------- polearms in a socket block
@@ -38,7 +39,7 @@ const polearmBlock = () => mk(32, 86, (img) => {
 // ---------------------------------------------------------------- spent bolts in a heap
 const boltHeap = () => mk(38, 18, (img) => {
   // the heap is built from the back: dark bolts first, the lit ones on top; buff parchment vanes, a few dyed his red; four snapped
-  const R1 = [CP[0], CP[1], CP[1], CP[2], CP[2]];
+  const R1 = CP;
   const B = [[2, 17, -0.05, 13, -1, PARCH], [13, 17, 0.02, 13, -1, PARCH], [23, 16, -0.12, 11, -1, R1], [6, 15, 0.25, 12, -1, PARCH, true], [17, 14, -0.32, 13, -1, PARCH],
     [26, 15, 0.12, 8, -1, PARCH, true], [3, 13, 0.12, 13, 0, R1], [12, 12, -0.15, 13, 0, PARCH], [21, 12, 0.3, 11, 0, PARCH], [9, 16, -0.55, 9, 0, PARCH, true],
     [7, 10, 0.08, 13, 1, PARCH], [16, 9, -0.22, 12, 1, R1], [20, 14, -0.04, 12, 1, PARCH], [25, 9, 0.5, 8, 1, PARCH], [14, 15, 0.7, 6, 1, PARCH, true], [11, 7, 0.35, 9, 1, PARCH]];
@@ -46,38 +47,36 @@ const boltHeap = () => mk(38, 18, (img) => {
 });
 
 // ---------------------------------------------------------------- the bolt chest
-const boltChest = () => mk(44, 31, (img) => {
-  // the lid, thrown back and standing behind (its inner face, two battens, strap hinges at its foot)
-  beam(img, 4, 1, 36, 12, WD, 1, { hi: 1, seed: 4 }); for (const y of [4, 9]) for (let i = 4; i < 40; i++) img.px(i, y, WD[i > 36 ? 2 : 0]);
-  for (const x of [8, 34]) { bar(img, x, 1, 3, 12, 2); }
-  // bolts standing heads-down in racks, their vanes over the front rim (red and parchment in turn)
-  for (let k = 0; k < 11; k++) { const x = 6 + k * 3, h = 2 + (k % 3 === 1 ? 1 : 0); for (let j = 0; j < h + 2; j++) img.px(x + 1, 12 - j, WD[4]); const R = k % 2 ? CP : GA; for (let j = 0; j < h; j++) { img.px(x, 11 - j, idx(R, 2 + (j === h - 1 ? 1 : 0))); img.px(x + 2, 11 - j, idx(R, 3)); } }
-  // the box: two broad oak boards, iron-strapped corners and two bands, a rope handle at the east end
-  beam(img, 2, 13, 38, 7, WD, 3, { seed: 2 }); beam(img, 2, 20, 38, 7, WD, 2, { seed: 3, hi: 1 });
-  for (let i = 2; i < 40; i++) img.px(i, 13, WD[5]);
-  for (const x of [2, 13, 27, 37]) { bar(img, x, 13, 3, 14, 2); img.px(x + 1, 15, I[5]); img.px(x + 1, 24, I[4]); }
-  for (let j = 0; j < 4; j++) { img.px(41, 16 + j, RB[j === 0 || j === 3 ? 2 : 3]); img.px(42, 17 + (j > 1 ? 1 : 0), RB[2]); } img.px(40, 16, RB[1]); img.px(40, 19, RB[1]);
-  // his flame horns in red paint between the bands, flaking
-  { for (let y = 15; y < 26; y++) for (let x = 16; x < 27; x++) { if (y === 20) continue; if (H(x >> 1, y >> 1, 6) > 0.86 && (x < 18 || x > 24 || y > 23)) continue; img.px(x, y, CP[(y < 17 ? 3 : 2) + (x > 24 ? 1 : 0) - (x < 18 ? 1 : 0)]); }
-    horns(img, 16, 16, 1, DP[0], DP[2], DP[1], DP[3]); }
-  // skids
-  beam(img, 4, 27, 8, 3, WD, 2, { seed: 7 }); beam(img, 30, 27, 8, 3, WD, 2, { seed: 8 }); for (let i = 3; i < 39; i++) img.px(i, 30, i < 12 || i > 29 ? WD[1] : 0);
-  chips(img, 5, 21, 30, 5, 4, -1, 6);
+const boltChest = () => mk(52, 21, (img) => {
+  // bolts standing heads-down in it, a ragged row of dull vanes over the rim
+  for (let k = 0; k < 14; k++) { const x = 4 + k * 3 + (k > 6 ? 1 : 0), h = 1 + (k % 3 === 1 ? 1 : 0) + (k % 5 === 3 ? 1 : 0), R = k % 4 === 1 ? CP : GA; for (let j = 0; j < h + 2; j++) img.px(x + 1, 5 - j, WD[2]); for (let j = 0; j < h; j++) { img.px(x, 4 - j, R[1]); img.px(x + 2, 4 - j, R[2]); } }
+  // the crate: three long oak boards nailed to end battens, no lid; a rope handle through the west batten
+  for (const [y, b, sd] of [[5, 3, 2], [9, 2, 3], [13, 2, 4]]) beam(img, 2, y, 48, 4, WD, b, { seed: sd, hi: y === 5 ? 2 : 1 });
+  for (const x of [2, 47]) post(img, x, 5, 3, 12, WD, 2, { seed: x });
+  for (const x of [3, 48]) for (const y of [7, 11, 15]) img.px(x, y, I[3]);
+  for (let j = 0; j < 4; j++) img.px(1, 8 + j, RB[j === 0 || j === 3 ? 1 : 2]); img.px(0, 9, RB[2]); img.px(0, 10, RB[1]);
+  // his flame horns stencilled in red paint off-centre across the planks: the board joints left bare where the stencil's bridges were
+  { const x0 = 30, y0 = 7; horns({ px: (x, y, c) => { if (y === 8 || y === 12) return; if (img.a(x, y)) img.px(x, y, c); } }, x0, y0, 1, CP[2], CP[3], CP[2], CP[3]);
+    for (const [x, y] of [[x0 + 1, 9], [x0 + 9, 13], [x0 + 4, 10]]) img.px(x, y, WD[2]); }
+  // skids under its ends, scuffed; a dark seam between the crate and the road
+  beam(img, 4, 17, 10, 3, WD, 2, { seed: 7 }); beam(img, 38, 17, 10, 3, WD, 2, { seed: 8 }); for (let i = 3; i < 49; i++) if (i < 14 || i > 37) img.px(i, 20, WD[1]);
+  chips(img, 6, 10, 38, 6, 5, -1, 6);
 });
 
 // ---------------------------------------------------------------- two quivers
 const quivers = () => mk(34, 22, (img) => {
-  // hair-on piebald cowhide over a wooden former: dark brown hide, pale patches in clusters, the hair's lie lit on the east
-  const hide = (x, y, w, h, vert, seed) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = vert ? i : j, al = vert ? j : i, u = (a + 0.5) / (vert ? w : h),
-      pied = H(Math.floor((a + 1) / 4), Math.floor((al + 1) / 5), seed) > 0.62;
-      const t = 2 + (vert ? cylTone(u) : (u < 0.3 ? 1 : u > 0.78 ? -1 : 0)); img.px(x + i, y + j, pied ? idx(GA, t) : idx(RG, t - 1)); } };
-  // the standing quiver (15, about 40 cm): an iron mouth band, a strap ring; the bolts' shafts and vanes stand out of it
-  for (let k = 0; k < 3; k++) { const x = 4 + k * 2, top = 1 + (k % 2) * 2; for (let j = top; j < 6; j++) img.px(x + 1, j, WD[4]); const R = k === 1 ? CP : GA; for (let j = 0; j < 3; j++) { img.px(x, top + j, idx(R, 2 + (j === 0 ? 1 : 0))); img.px(x + 2, top + j, idx(R, 3)); } }
-  hide(3, 7, 8, 14, true, 3); bar(img, 2, 5, 10, 2, 3); for (let i = 3; i < 11; i++) img.px(i, 21, WD[1]); bar(img, 3, 19, 8, 2, 2);
-  for (let j = 0; j < 7; j++) img.px(1 + (j > 0 && j < 6 ? 0 : 1), 9 + j, LT[j === 0 || j === 6 ? 2 : 3]); img.px(11, 10, I[4]); img.px(11, 11, I[3]);
+  // brown hair-on hide over a wooden former, two or three dark patches, the hair's lie lit on the east; a 2 px rawhide binding at the mouth
+  const hide = (x, y, w, h, vert, patches) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = vert ? i : j, u = (a + 0.5) / (vert ? w : h);
+      const t = 2 + (vert ? cylTone(u) : (u < 0.3 ? 1 : u > 0.78 ? -1 : 0)), dark = patches.some(([px, py, pw, ph]) => i >= px && i < px + pw && j >= py && j < py + ph && !((i === px || i === px + pw - 1) && (j === py || j === py + ph - 1)));
+      img.px(x + i, y + j, idx(RG, dark ? Math.min(1, t - 1) : t)); } };
+  // the standing quiver (15, about 40 cm): the bolts' shafts and dull vanes stand out of it
+  for (let k = 0; k < 3; k++) { const x = 4 + k * 2, top = 1 + (k % 2) * 2; for (let j = top; j < 6; j++) img.px(x + 1, j, WD[2]); const R = k === 1 ? CP : GA; for (let j = 0; j < 3; j++) { img.px(x, top + j, R[1]); img.px(x + 2, top + j, R[j === 0 ? 2 : 1]); } }
+  hide(3, 7, 8, 13, true, [[1, 2, 3, 4], [4, 8, 3, 3]]); for (let i = 3; i < 11; i++) { img.px(i, 5, GA[i > 7 ? 3 : 2]); img.px(i, 6, GA[i > 7 ? 2 : 1]); }
+  beam(img, 3, 19, 8, 3, WD, 1, { hi: 1 });
+  for (let j = 0; j < 7; j++) img.px(1 + (j > 0 && j < 6 ? 0 : 1), 9 + j, LT[j === 0 || j === 6 ? 2 : 3]); img.px(11, 10, I[3]); img.px(11, 11, I[2]);
   // the second, fallen on its side, mouth east: its bolts spilled out in a fan on the road
-  hide(14, 16, 13, 6, false, 7); bar(img, 26, 16, 2, 6, 3); bar(img, 13, 16, 2, 6, 2);
-  bolt(img, 29, 18, -0.3, 3, 0, CP); bolt(img, 28, 20, 0.0, 3, 1, GA); bolt(img, 29, 21, 0.1, 2, 0, GA);
+  hide(14, 16, 12, 6, false, [[3, 1, 4, 3], [8, 3, 3, 3]]); for (let j = 16; j < 22; j++) { img.px(26, j, GA[j < 18 ? 2 : 1]); img.px(27, j, GA[j < 18 ? 1 : 1]); } beam(img, 12, 16, 2, 6, WD, 1, { hi: 1, ends: false });
+  bolt(img, 29, 18, -0.3, 3, 0, CP); bolt(img, 28, 20, 0.0, 3, 0, GA); bolt(img, 29, 21, 0.1, 2, -1, GA);
 });
 
 // ---------------------------------------------------------------- a shield of the Gate on a stake
@@ -158,8 +157,8 @@ const warningPost = () => mk(32, 56, (img) => {
 export const ITEMS = [
   item('sf_polearm_block', 'A squared cyclopean socket block holding three polearms upright with iron wedges: a bill, a glaive (84) and a voulge, blood-red tassels under the heads', polearmBlock),
   item('sf_bolt_heap', 'Spent and snapped crossbow bolts swept into a heap: quarrel heads, parchment and blood-red vanes (bolts 13 long)', boltHeap),
-  item('sf_bolt_chest', 'A long oak bolt chest on skids, iron-strapped, its lid thrown back, bolts standing heads-down in it, the flame horns in red paint on its face', boltChest),
-  item('sf_quivers', 'Two hair-on piebald hide bolt quivers (about 40 cm): one standing full, one fallen on its side spilling its bolts', quivers),
+  item('sf_bolt_chest', 'A long lidless oak bolt crate (48 x 18) on skids, three boards on end battens, bolts standing heads-down in it, the flame horns stencilled off-centre across its planks', boltChest),
+  item('sf_quivers', 'Two brown hair-on hide bolt quivers (about 40 cm) with rawhide mouth bindings: one standing full, one fallen on its side spilling its bolts', quivers),
   item('sf_shield_stake', 'A black heater shield of the Gate with the red flame horns hung by its strap on a pointed stake (66) in a collar of stones, a bolt in it', shieldStake),
   item('sf_broken_pavise', 'A split pavise (46 whole) fallen back against a basalt stone, its red paint flaking to gesso and grain, the bolt that broke it still in it', brokenPavise),
   item('sf_helm_tree', 'A peg post on a braced foot (53) hung with a kettle hat, a sallet and a great helm, blackened iron', helmTree),

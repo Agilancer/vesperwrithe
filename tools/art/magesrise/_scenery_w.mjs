@@ -33,7 +33,7 @@
 //  sx_slipped_slates  Slipped slates            lozenge-cut slates fallen from a tower skin, two broken, a bent slate nail
 //  sx_torn_colours    Torn colours              the guard's royal-blue colours torn down in a heap on their snapped staff
 import { mk, item, lift, over, step, shade, block, bar, bolt, wardNail, stone, pit, glyph, glyphPx, microRun, ring, chainPath, chainV, staple, path, cord,
-  crystal, cluster, folds, foldTone, lathe, haze, bay, H, idx, cl, lerp, OL, PL, ST, DP, I, GD, BZ, GV, GL, IC, WD, BK, MO, MS, CL, SK, MB, RB, GB, BN, SH, OC, BR } from './_scenery_kit2.mjs';
+  crystal, cluster, folds, foldTone, drapeZ, drapeTone, lathe, haze, bay, H, idx, cl, lerp, OL, PL, ST, DP, I, GD, BZ, GV, GL, IC, WD, BK, MO, MS, CL, SK, MB, RB, GB, BN, SH, OC, BR } from './_scenery_kit2.mjs';
 
 // ------------------------------------------------------------ sw_glyph_plaque
 // a dressed ward-stone tablet set in the wall under a projecting drip mould, a sill under it; a sunk panel holds one great glyph whose cut
