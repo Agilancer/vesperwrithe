@@ -27,14 +27,13 @@ import { Img, ex, line, poly, blob, walkMask, hl, vl, rc, on, H, cl, idx, lump, 
 const sootLicks = (img) => {
   const plume = (cx, yb, h, w, lean, seed) => {
     for (let j = 0; j < h; j++) { const v = j / h, y = yb - j;
-      const hw = (1.2 + w * Math.sin(Math.min(1, v * 1.35 + 0.05) * Math.PI * 0.62)) * (v > 0.7 ? 1 - (v - 0.7) * 1.7 : 1), c = cx + lean * v * v + Math.sin(v * 5.5 + seed) * v * 1.6;
+      const hw = 1.3 + w * Math.pow(v, 0.75) * (v > 0.8 ? 1 - (v - 0.8) * 2.2 : 1), c = cx + lean * v * v + Math.sin(v * 5 + seed) * v * 1.4;
       for (let x = Math.floor(c - hw - 1); x <= Math.ceil(c + hw + 1); x++) { const d = Math.abs(x + 0.5 - c) / Math.max(0.6, hw); if (d > 1) continue;
-        const g = Math.floor((x - Math.round(c) + 40) / 2), top = 0.55 + 0.45 * H(g, seed, 3); if (v > top) continue;
-        const f = v / top; img.px(x, y, d < 0.5 && f < 0.5 ? DP[0] : d < 0.82 && f < 0.82 ? DP[1] : BK[2]); } } };
-  plume(26, 45, 30, 4, 3, 5);
-  plume(11, 45, 43, 5.5, 5, 2);
-  // the smudge where the lamp flames lapped the ledge edge
-  for (const [x, w] of [[6, 11], [22, 9]]) { hl(img, x, 45, w, DP[0]); hl(img, x + 1, 44, w - 2, DP[1]); }
+        const g = Math.floor((x - Math.round(c) + 40) / 2), top = 0.62 + 0.38 * H(g, seed, 3); if (v > top) continue;
+        const s = v * 0.8 + d * 0.4 + (v / top > 0.85 ? 0.3 : 0);
+        img.px(x, y, s < 0.38 ? DP[0] : s < 0.62 ? DP[1] : s < 0.86 ? BK[2] : TF[2]); } } };
+  plume(26, 45, 31, 5, 3, 5);
+  plume(11, 45, 44, 7, 5, 2);
 };
 
 // ---- pilgrim marks: lines cut into the tufa with a knife point: the fresh cut pale (old ones weathered a step back), a shadow pixel on
@@ -83,40 +82,41 @@ const frescoFlake = (img) => {
   blob(m, 21, 17, 18, 15, 4, (x, y) => m.px(x, y, PL[2]), 0.32);
   for (const [x, y, n, s] of [[30, 25, 14, 3], [7, 9, 9, 7], [24, 10, 5, 2]]) for (const k of walkMask(x, y, n, 2, s)) { const [X, Y] = k.split(',').map(Number); if (m.a(X, Y)) m.px(X, Y, 0); }
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!m.a(x, y)) continue;
-    let c = PL[2]; if (y >= 6 && y <= 8 && x >= 6) c = FR[4]; if (x >= 6 && x <= 8 && y >= 6) c = FR[4]; if (y === 8 && x >= 8) c = FR[3]; if (x === 8 && y >= 8) c = FR[3];
+    let c = H(x >> 2, y >> 2, 3) > 0.78 ? PL[3] : PL[4]; if (y >= 6 && y <= 8 && x >= 6) c = FR[4]; if (x >= 6 && x <= 8 && y >= 6) c = FR[4]; if (y === 8 && x >= 8) c = FR[3]; if (x === 8 && y >= 8) c = FR[3];
     if ((y === 12 && x >= 12) || (x === 12 && y >= 12)) c = VG[1];
-    if (x < 6 || y < 6) c = H(x >> 2, y >> 2, 3) > 0.6 ? PL[1] : PL[2];
+    if (x < 6 || y < 6) c = H(x >> 2, y >> 2, 3) > 0.6 ? PL[2] : PL[3];
     img.px(x, y, c); }
-  // a flowering spray: stems curving out of the lower right, leaves in pairs, blossoms in 2 x 2
+  // a festoon of leaves swung across the panel from two red ribbon knots, a pomegranate at its low point
   const spray = new Img(img.w, img.h);
-  poly(spray, [[30, 31], [27, 24], [22, 19], [18, 17]], VG[1]); poly(spray, [[27, 24], [31, 18], [33, 15]], VG[1]); poly(spray, [[24, 21], [21, 25]], VG[1]);
-  for (const [x, y] of [[25, 21], [29, 21], [20, 18], [31, 17]]) { hl(spray, x, y, 2, VG[2]); }
-  for (const [x, y] of [[17, 16], [33, 14], [20, 25], [26, 17]]) { rc(spray, x, y, 2, 2, FR[5]); spray.px(x + 1, y, FR[6]); spray.px(x, y + 1, FR[4]); }
+  for (let x = 15; x <= 35; x++) { const yc = Math.round(15 + 7 * Math.sin(Math.PI * (x - 15) / 20));
+    spray.px(x, yc - 1, (x % 3 === 0) ? VG[2] : VG[1]); spray.px(x, yc, (x % 3 === 1) ? VG[2] : VG[1]); spray.px(x, yc + 1, VG[0]); if (x % 4 === 2) spray.px(x, yc - 2, VG[1]); }
+  for (const x of [15, 35]) { rc(spray, x - 1, 13, 2, 2, FR[5]); spray.px(x, 13, FR[6]); vl(spray, x - 1, 15, 5, FR[4]); vl(spray, x + 1, 15, 4, FR[5]); }
+  rc(spray, 24, 23, 3, 2, FR[5]); spray.px(26, 23, FR[6]); hl(spray, 25, 25, 2, FR[4]);
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (spray.a(x, y) && m.a(x, y)) img.px(x, y, spray.get(x, y));
   // the losses show the rock: tufa in the hole, dark under its upper lip
   for (let y = 1; y < img.h - 1; y++) for (let x = 1; x < img.w - 1; x++) { if (m.a(x, y)) continue; const inside = m.a(x - 3, y) && m.a(x + 3, y) && m.a(x, y - 3) && m.a(x, y + 3); if (!inside) continue;
     img.px(x, y, m.a(x, y - 1) ? TF[1] : m.a(x + 1, y) ? TF[2] : TF[3]); }
   // the plaster's edge: lit on its top and right, its shadow on the rock at the lower left
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!m.a(x, y)) continue;
-    if ((!m.a(x, y - 1) || !m.a(x + 1, y)) && !(img.get(x, y) === FR[4] || img.get(x, y) === FR[3])) img.px(x, y, (!m.a(x, y - 1) && !m.a(x + 1, y)) ? PL[4] : PL[3]);
+    if ((!m.a(x, y - 1) || !m.a(x + 1, y)) && !(img.get(x, y) === FR[4] || img.get(x, y) === FR[3])) img.px(x, y, (!m.a(x, y - 1) && !m.a(x + 1, y)) ? PL[5] : PL[4]);
     if (!m.a(x - 1, y + 1) && x > 0 && y < img.h - 1 && !img.a(x - 1, y + 1)) img.px(x - 1, y + 1, DT[1]); }
 };
 
 // ---- tufa crumble: angular lumps with lit tops and dark feet, grit in pairs, a low fan of dust two rows deep
 const tufaCrumble = (img) => {
   for (let x = 3; x < 41; x++) { const u = (x - 3) / 38, h = u < 0.15 || u > 0.85 ? 1 : 2; if (h === 2) img.px(x, 6, H(x >> 2, 1, 4) > 0.5 ? TF[3] : TF[2]); img.px(x, 7, TF[2]); }
-  for (const [cx, w, h, s] of [[9, 4, 3, 1], [15, 3, 2, 2], [22, 6, 4, 3], [28, 3, 2, 4], [33, 5, 3, 5], [38, 3, 2, 6]]) lump(img, cx, 8, w, h, { seed: s, b: 4 });
-  for (const [x, y] of [[5, 6], [18, 6], [25, 5], [41, 6]]) { hl(img, x, y, 2, TF[5]); hl(img, x, y + 1, 2, TF[2]); }
+  for (const [cx, w, h, s] of [[9, 5, 3, 1], [15, 3, 2, 2], [22, 7, 5, 3], [28, 4, 3, 4], [33, 6, 4, 5], [39, 3, 2, 6]]) lump(img, cx, 8, w, h, { seed: s, b: 5 });
+  for (const [x, y] of [[5, 6], [18, 6], [25, 5], [41, 6]]) { hl(img, x, y, 2, TF[6]); hl(img, x, y + 1, 2, TF[3]); }
 };
 
 // ---- oil runs: lamp oil soaked into the rock under a shelf, a dark amber stain at the top running down in streaks, glossy on their right
 // side near the top, each ending in a swollen drop
 const oilRuns = (img) => {
-  blob(img, 13, 3, 12, 4, 6, (x, y, d) => img.px(x, y, d < 0.6 ? BK[1] : WD[1]), 0.25);
+  blob(img, 13, 3, 12.5, 3.6, 6, (x, y, d) => img.px(x, y, d < 0.5 ? BK[1] : d < 0.8 ? WD[1] : TF[1]), 0.4);
   for (const [x, L, s] of [[3, 17, 1], [8, 33, 2], [12, 11, 3], [16, 25, 4], [21, 15, 5]]) { let ox = 0;
     for (let j = 4; j < L; j++) { if (j > 8 && H(j >> 2, s, 4) > 0.8) ox += H(j, s, 5) > 0.5 ? 1 : -1; ox = cl(ox, -1, 1);
       img.px(x + ox, j, BK[1]); img.px(x + ox + 1, j, j < 12 && j > 5 ? WD[2] : WD[1]); }
-    hl(img, x + ox - 1 + 1, L, 3, WD[1]); img.px(x + ox + 2, L, WD[2]); hl(img, x + ox, L + 1, 2, BK[1]); }
+    hl(img, x + ox, L, 2, BK[1]); img.px(x + ox + 1, L, WD[2]); hl(img, x + ox, L + 1, 2, WD[1]); }
 };
 
 // ---- root crack: a crack zig-zagging down the tufa, its left lip catching the light and its right lip in shade where it opens; out of its
@@ -141,22 +141,21 @@ const rootCrack = (img) => {
 const dragMarks = (img) => {
   for (const [y, x0, x1, s] of [[3, 4, 40, 1], [6, 1, 37, 2]]) {
     for (let x = x0; x <= x1; x++) { const u = (x - x0) / (x1 - x0); if (u < 0.12 && H(x >> 1, s, 3) > 0.5) continue; img.px(x, y, DT[0]);
-      if (H(x >> 2, s, 4) > 0.3) img.px(x, y - 1, u > 0.4 ? TF[4] : TF[3]); if (y + 1 < 8 && H(x >> 2, s, 7) > 0.4) img.px(x, y + 1, TF[1]); }
+      if (H(x >> 2, s, 4) > 0.3) img.px(x, y - 1, u > 0.4 ? TF[6] : TF[5]); if (y + 1 < 8 && H(x >> 2, s, 7) > 0.4) img.px(x, y + 1, TF[1]); }
     // the heap at the stop
-    rc(img, x1 + 1, y - 2, 3, 2, TF[3]); hl(img, x1 + 1, y - 2, 3, TF[5]); hl(img, x1 + 1, y, 4, TF[2]); }
+    rc(img, x1 + 1, y - 2, 4, 2, TF[4]); hl(img, x1 + 2, y - 2, 3, TF[6]); hl(img, x1 + 1, y, 5, TF[2]); }
 };
 
 // ---- salt bloom: a damp stain spread from a joint (a darker wash, its tide line darker still) with salt-petre crusted along the drying
 // edge in fuzzy clusters, thickest along the top where the water breathes out
 const saltBloom = (img) => {
-  blob(img, 18, 17, 15, 11, 8, (x, y, d) => img.px(x, y, d > 0.84 ? TF[1] : TF[2]), 0.28);
+  blob(img, 18, 14, 14, 9.5, 8, (x, y, d) => img.px(x, y, d > 0.8 ? TF[1] : TF[2]), 0.3);
+  for (const [x, L] of [[11, 7], [17, 11], [24, 6]]) for (let j = 0; j < L; j++) { img.px(x, 21 + j, TF[2]); img.px(x + 1, 21 + j, j > L - 3 ? TF[1] : TF[2]); }
   const S = new Img(img.w, img.h);
-  blob(S, 18, 17, 17.5, 13.5, 8, (x, y, d) => { if (img.a(x, y) && d < 0.8) return; const g = H(x >> 1, y >> 1, 9), top = y < 19; if (g < (top ? 0.42 : 0.7)) return;
-    S.px(x, y, g > 0.88 && top ? PL[5] : g > 0.66 ? PL[4] : PL[3]); }, 0.28);
-  // drop lone pixels so every crust is a cluster
+  blob(S, 18, 14, 16.5, 11.5, 8, (x, y, d) => { if (d < 0.7) return; const g = H(x >> 1, y >> 1, 9); if (g < (y < 15 ? 0.3 : 0.72)) return;
+    const lo = (y & 1) === 1; S.px(x, y, g > 0.86 && !lo ? PL[5] : g > 0.6 && !lo ? PL[4] : PL[3]); }, 0.3);
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!S.a(x, y)) continue; const n = S.a(x - 1, y) + S.a(x + 1, y) + S.a(x, y - 1) + S.a(x, y + 1); if (n) img.px(x, y, S.get(x, y)); }
-  // salt needles down the wet heart
-  for (const [x, y, L] of [[12, 13, 3], [21, 12, 4], [25, 18, 3]]) { vl(img, x, y, L, PL[3]); img.px(x + 1, y, PL[4]); }
+  for (const [x, y, L] of [[12, 10, 3], [21, 9, 3], [26, 14, 2], [15, 15, 2]]) { vl(img, x, y, L, PL[3]); vl(img, x + 1, y, L - 1, PL[4]); }
 };
 
 // ---- tabula ghost: the whitewash ground of a painted epitaph, eaten at its edges; the red frame (a tabula with its dovetail ears) faded
@@ -166,6 +165,8 @@ const tabulaGhost = (img) => {
   const red = (x, y) => { if (!img.a(x, y)) return; img.px(x, y, H(x >> 2, y >> 2, 5) > 0.35 ? FR[4] : FR[3]); };
   for (let x = 10; x <= 36; x++) { red(x, 5); red(x, 19); } for (let y = 5; y <= 19; y++) { red(10, y); red(36, y); }
   for (const s of [-1, 1]) { const bx0 = s < 0 ? 10 : 36; for (let k = 0; k <= 6; k++) { red(bx0 + s * k, 12 - Math.round(k * 0.9)); red(bx0 + s * k, 12 + Math.round(k * 0.9)); } for (let y = 6; y <= 18; y++) red(bx0 + s * 6, y); }
+  const g = new Img(img.w, img.h); for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (img.a(x, y)) g.px(x, y, 1);
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!g.a(x, y)) continue; if (!g.a(x, y - 1) || !g.a(x + 1, y)) img.px(x, y, PL[3]); if (!g.a(x - 1, y + 1) && x > 0) img.px(x - 1, y + 1, DT[1]); }
   for (const [y, segs] of [[9, [[13, 3], [17, 4], [22, 2], [25, 5], [31, 3]]], [14, [[13, 5], [19, 3], [23, 4], [29, 4]]]]) for (const [x, w] of segs) for (let i = 0; i < w; i++) { if (H(x + i, y, 3) > 0.82) continue; on(img, x + i, y, FR[3]); on(img, x + i, y + 1, H(x + i, y, 4) > 0.5 ? FR[3] : FR[2]); }
 };
 

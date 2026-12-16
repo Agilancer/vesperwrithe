@@ -24,7 +24,7 @@
 //  sc_spoil_bucket   Spoil bucket               22x63      a pulley block, two rope falls, an iron-hooped stave bucket heaped with tufa spoil
 //  sc_fossor_beam    The fossors' bearer        58x44      an oak beam on iron stirrups, hooks: a rope coil, a cold clay lamp, a withy basket
 // front (sx_, layer 'front', on the walking line, at most 40 tall; no skull, nothing red, nothing like a pickup)
-//  sx_tile_shards    Broken sealing tiles       44x14      flat tile shards lying and one leaning, mortar crust, grit
+//  sx_tile_shards    Broken sealing tiles       44x12      flat tile shards lying and one leaning, mortar crust, grit
 //  sx_lamp_sherds    Lamp sherds                31x7       half a clay lamp with its nozzle, a sherd, the handle, the oil spread level in a dark lens
 //  sx_tufa_fall      Tufa fall                  48x18      a pick-tooled tufa block fallen on its side, two smaller, crumbs and grit
 //  sx_bone_drift     Bone drift                 40x8       ribs, vertebrae, an arm bone and finger bones drifted from a burst niche

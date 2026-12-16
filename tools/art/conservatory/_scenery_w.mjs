@@ -209,7 +209,7 @@ const wheelLight = () => mk(46, 46, (img) => { const cx = 23, cy = 23, R0 = 18.4
   // a crack across one pane, its lower lip catching the light
   for (const [x, y] of [[9, 15], [10, 16], [11, 16], [12, 17], [13, 18], [14, 18]]) if (seg(x, y) === 5 && !bh.a(x, y)) { img.px(x, y, GZ[0]); over(img, x, y + 1, GZ[5]); }
   // the smashed panes: a dark hole with jagged edges, shards left in the putty catching the light
-  const hole = (x, y) => { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); return seg(x, y) === 0 && d > 8.4 + Math.abs(Math.sin(a * 13)) * 2.2 && d < 18 - Math.abs(Math.sin(a * 9 + 1)) * 2.6 && a > 0.08 + Math.abs(Math.sin(d * 1.5)) * 0.2 && a < 0.74 - Math.abs(Math.sin(d * 0.9 + 2)) * 0.16; };
+  const hole = (x, y) => { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); return seg(x, y) === 0 && d > 8.2 + Math.abs(Math.sin(a * 17)) * 1.6 && d < 18.4 - Math.abs(Math.sin(a * 11 + 1)) * 1.8 && a > 0.05 + Math.abs(Math.sin(d * 1.7)) * 0.1 && a < 0.76 - Math.abs(Math.sin(d * 1.1 + 2)) * 0.1; };
   for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) if (hole(x, y)) img.px(x, y, DP[0]);
   for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) if (!hole(x, y) && seg(x, y) === 0 && (hole(x - 1, y) || hole(x, y + 1) || hole(x - 1, y + 1) || hole(x + 1, y))) img.px(x, y, (x * 3 + y) % 4 ? GZ[5] : GZ[6]);
   // the glazing bars: eight radial bars and the ring bar, painted, the side toward the light a step up
@@ -224,9 +224,9 @@ const wheelLight = () => mk(46, 46, (img) => { const cx = 23, cy = 23, R0 = 18.4
   flake(img, 2, 2, 42, 42, 9, 0.12);
   for (const [x, y, n] of [[13, 42, 3], [30, 42, 3], [22, 44, 1]]) rustRun(img, x, y, n, 1);
   // the cane come through the smashed pane: out of the dark, over the frame, curling down, with a leaf and its thorns
-  const P = cane(img, [[32, 26], [35, 28.5], [38, 32], [40.5, 38], [42.5, 44.5]], { w: 2, seed: 5, gap: 5 });
-  cane(img, [[35, 28.5], [36, 34], [34, 39], [35, 43.5]], { w: 2, seed: 8, gap: 5 });
-  briarLeaf(img, 40, 35, 1.6, -1.2, { len: 2, sz: 3 }); briarLeaf(img, 34.5, 37, -1.6, -0.2, { len: 2, sz: 3 });
+  const P = cane(img, [[34, 30], [36.5, 32.5], [39, 35], [41, 39.5], [42.5, 44.5]], { w: 2, seed: 5, gap: 5 });
+  cane(img, [[36.5, 32.5], [36, 36], [34, 40], [35, 43.5]], { w: 2, seed: 8, gap: 5 });
+  briarLeaf(img, 40.5, 37.5, 1.6, -0.8, { len: 2, sz: 3 }); briarLeaf(img, 34.5, 39, -1.6, 0.2, { len: 2, sz: 3 });
   return []; });
 
 // ------------------------------------------------------------ sw_hose_coil

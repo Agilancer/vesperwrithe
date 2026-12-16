@@ -1,14 +1,5 @@
 // The Ossuary Catacombs scenery: WALL pieces, second part (roster in _scenery_w.mjs). Kit: _scenery_kit2.mjs.
-//  sw_bone_chalice  Chalice of bones          30x46 [42] a chalice the monks built of bones against the wall: a bowl of curved ribs under a rim of knuckle
-//                                                         ends, a stem of vertebrae round a kneecap knop, a foot of two thighbones splayed on a row of ends
-//  sw_fenestella    Martyr's grille window    34x44 [40] a little marble frame round a dark slot into a martyr's tomb, a bronze lattice in it; pilgrims'
-//                                                         cloths (brandea) tied on its bars to touch the relics, the sill worn hollow by hands
-//  sw_strigil_panel Strigillated fragment     58x30 [46] a broken length of a marble sarcophagus front reset in the gallery wall: two fields of S-flutes
-//                                                         round a laurel-wreathed roundel, a corner pilaster, the west end broken off ragged
-//  sw_linen_pegs    The sexton's linen        52x44 [40] an oak peg-rail on two iron holdfasts: a winding sheet folded over one peg in heavy folds, a
-//                                                         hank of linen bands looped over the next, a coil of cord; for the newly dead
-//  sw_aumbry        Oil aumbry                44x38 [42] a square cupboard cut in the tufa and framed in oak, its door swung open flat to the wall on two
-//                                                         strap hinges: inside, on two shelves, the holy-oil flasks, a lamp-filler, a jug and a bundle of wicks
+// The chalice of bones, the martyr's grille window, the strigillated fragment, the sexton's linen, the oil aumbry.
 import { path as kitPath, lerp, mk, item, lift, over, block, bar, bolt, nail, rustRun, ring, link, chain, chainS, hook, rope, twine, pole, board, solid, segD, circD, ellD, longBone, knob,
   vertebra, spine, phalanx, lucerna, flameStub, tufa, soot, shade, step, H, idx, cl, OL, TF, BO, CY, TC, FS, MB, PL, BZ, VG, I, WD, BK, DP, FL, MO, HL, LS, DT, FC, RB, RG, RU, BN, SR, CR,
   LM, ST, EA } from './_scenery_kit2.mjs';
