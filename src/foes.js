@@ -41,7 +41,7 @@
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { G, WEAPONS, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need } from './assets.js';
-import { TILE } from './rooms.js';
+import { TILE, T as TT } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, impact, debris, blood } from './fx.js';
@@ -85,12 +85,8 @@ export const F = {
   // one step along the ground by dx: 0 it moved, 1 a wall (or the room's end), 2 the ground ends. Footing for every
   // family: a kerb or a step of one tile is walked up, a bank of two rows is walked down, and a wide body is tested at
   // its middle, so nothing hangs on a root, a tread or the lip of a slope. Only a wall over 20 px or a real drop stops it.
-  step(e, dx, mayDrop = false) {
-    if (!dx) return 0; const st = fst(e), nx = e.x + dx, s = Math.sign(dx), hw = Math.min(st.w, 8);
-    if (nx < st.w + 2 || nx > G.rw - st.w - 2 || wallAt(nx, e.y, hw, Math.min(40, st.h), 20)) return 1;
-    if (!mayDrop && e.ground && floorAt(nx + s * hw, e.y - 20, e.y + 36) === null) return 2;
-    e.x = nx; if (e.ground) { const f = floorAt(e.x, e.y - 20, e.y + 12); if (f !== null) e.y = f; else e.ground = false; } return 0;
-  },
+  // A foe walking at him that meets a ledge it can climb, a gap it can clear or the drop down to him takes it (navStep)
+  step(e, dx, mayDrop = false) { const r = stepRaw(e, dx, mayDrop); return r && pursuing(e, dx) && nav(e, dx, r) === 0 ? 0 : r; },
   // a jump: up, and along by its own vx while airborne (fall() moves it)
   jump: (e, vy, vx = 0) => { e.vy = -vy; e.vx = vx; e.ground = false; },
   // the air: steer toward (tx, ty) at accel a, speed capped at m (ghosts pass walls; others slide along them)
@@ -101,7 +97,7 @@ export const F = {
     if (!solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - st.h / 2)) e.x += e.vx; else e.vx = -e.vx * 0.3;
     if (!solid(e.x, e.y + e.vy - (e.vy < 0 ? st.h : 0))) e.y += e.vy; else e.vy = -e.vy * 0.3; },
   // a blow: box [forward, up, w, h] from its feet, facing its way; hurts him if it touches. Returns true on a hit.
-  strike(e, b, dmg) { const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x); return true; } return false; },
+  strike(e, b, dmg) { const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
   hurt: (dmg, fromX) => hurtPlayer(dmg, fromX),
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
@@ -144,11 +140,11 @@ export const F = {
   separate(e, min = 22) {
     if (noPush(e)) return 0; let push = 0;
     for (const o of G.enemies) {
-      if (o === e || o.dead || o.dying || o.asleep || o.boss || (o.fam && (o.ground === false || fst(o).fly || o.mv))) continue;
+      if (o === e || o.dead || o.dying || o.asleep || o.boss || (o.fam && (o.ground === false || fst(o).fly))) continue;
       const ady = Math.abs(o.y - e.y); if (ady > 20) continue; const d = e.x - o.x, ad = Math.abs(d), mn = Math.max(min, halfW(e) + halfW(o) + 6); if (ad >= mn) continue;
       const s = d ? Math.sign(d) : (e.sid ?? (e.sid = Math.random() < 0.5 ? -1 : 1)); push += (s * (mn - ad)) / mn;
     }
-    if (!push) return 0; const k = e.fam && fst(e).armour ? 0.9 : 2.2, v = clamp(push * k, -2.6, 2.6); return F.nudge(e, v) ? v : 0;
+    if (!push) return 0; const k = e.fam && fst(e).armour ? 1.6 : 2.2, v = clamp(push * k, -2.6, 2.6); return F.nudge(e, v) ? v : 0;
   },
   // another body just ahead of it on its floor, between it and him: it waits its turn rather than walk into a back
   queued(e, gap = 26) {
@@ -164,20 +160,7 @@ export const F = {
   },
   // a step that finds a way: a low ledge is hopped, a short gap jumped, and off an edge it drops when he is below.
   // Returns as F.step (0 it moved, or a manoeuvre began; 1 a wall; 2 the ground ends)
-  navStep(e, dx, o = {}) {
-    const r = F.step(e, dx, o.mayDrop); if (r === 0) return 0;
-    const st = fst(e); if (e.mv || !e.ground || e.boss || st.fly || o.hop === false) return r;
-    const s = Math.sign(dx) || e.face, hw = Math.min(st.w, 8);
-    if (r === 1) { const h = ledgeUp(e, s, hw, st.h); return h > 0 && h <= (o.up ?? 34) && hop(e, s, Math.sqrt(0.5 * (h + 12)), s * 1.5, 'hop') ? 0 : r; }
-    for (let d = 18; d <= 64; d += 8) {   // a gap: floor again a short jump on, at about the same height
-      const x = e.x + s * (hw + d), f = floorAt(x, e.y - 30, e.y + 24);
-      if (f !== null && !wallAt(x, f, hw, Math.min(40, st.h), 4)) { const T = 30; return hop(e, s, Math.max(3.4, Math.sqrt(0.5 * Math.max(0, e.y - f + 14))), (s * (d + hw + 4)) / T, 'hop') ? 0 : r; }
-    }
-    if (o.drop !== false && F.dy(e) > 36 && Math.sign(F.dx(e)) === s && Math.abs(F.dx(e)) < 260 && floorAt(e.x + s * (hw + 10), e.y + 2, e.y + 240) !== null && !wallAt(e.x + s * (hw + 6), e.y, hw, 30, 2)) {
-      e.mv = mv(e, 'drop'); e.x += s * (hw + 4); e.ground = false; e.vx = s * 1.2; e.vy = 0.5; return 0;
-    }
-    return r;
-  },
+  navStep(e, dx, o = {}) { const r = stepRaw(e, dx, o.mayDrop); return r === 0 || o.hop === false ? r : nav(e, dx, r, o); },
   // footsies while it waits to strike again: between lo and hi px off it creeps, shield-marches or backsteps by its style.
   // True while it is doing something (the caller leaves it be)
   weave(e, lo = 30, hi = 70) {
@@ -197,7 +180,7 @@ export const F = {
     }
     if (adx > hi || sty === 'ranged') return false;
     const fwd = adx > lo + 6 && Math.random() < (sty === 'ranged' ? 0.3 : 0.75);
-    e.wvD = fwd ? 1 : sty === 'heavy' ? 0 : -1; e.wvS = sty === 'heavy' ? 0.35 : sty === 'agile' ? 0.7 : 0.5; e.wvT = e.wvD < 0 ? irnd(8, 14) : irnd(10, 22); e.wvCd = irnd(4, 14);
+    e.wvD = fwd ? 1 : -1; e.wvS = sty === 'heavy' ? 0.35 : sty === 'agile' ? 0.7 : 0.5; e.wvT = e.wvD < 0 ? irnd(8, 14) : irnd(10, 22); e.wvCd = irnd(4, 14);
     if (e.wvD > 0) setAnim(e, 'walk'); else if (e.wvD < 0 && animOf(e, 'crouch')) setAnim(e, 'crouch');
     return true;
   },
@@ -237,13 +220,18 @@ export const F = {
     const d = Math.hypot(tx - x, ty - y) || 1; return [((tx - x) / d) * sp, ((ty - y) / d) * sp];
   },
   afterimage(e, tint = 'ghost', life = 12) {
-    const fr = frameOf(e); if (!fr) return; const L = G.ghosts || (G.ghosts = []); L.push({ atlas: fr[0], frame: fr[1], x: e.x, y: e.y, flip: e.face < 0, tint, t: 0, life }); if (L.length > 48) L.shift();
+    const fr = frameOf(e); if (!fr) return; const L = G.ghosts || (G.ghosts = []);
+    if (e.gx !== undefined && Math.hypot(e.x - e.gx, e.y - e.gy) < 8) return;   // spaced: one ghost each 8 px of way
+    let n = 0; for (let i = L.length - 1; i >= 0; i--) if (L[i].e === e && ++n >= 2) { L.splice(i, 1); break; }   // two at most behind a body
+    e.gx = e.x; e.gy = e.y; L.push({ e, atlas: fr[0], frame: fr[1], x: e.x, y: e.y, flip: e.face < 0, tint, t: 0, life: Math.min(life, 10) }); if (L.length > 32) L.shift();
   },
   trail: (e, ticks = 12, tint = 'ghost') => { e.trail = Math.max(e.trail || 0, ticks); e.trailTint = tint; },
   drawAnim(ctx, e, sx, sy, name = e.anim, tint) { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; if (!an) return; const [i] = animAt(an, e.at); draw(ctx, e.atlas, an.frames[i], sx, sy, e.face < 0, tint === undefined ? flashOf(e) : tint); },
   drawFrame: (ctx, e, name, sx, sy, flip = e.face < 0, tint) => draw(ctx, e.atlas, name, sx, sy, flip, tint === undefined ? flashOf(e) : tint),
 };
-const flashOf = (e) => (e.flash > 3 ? 'hit1' : e.flash ? 'hit2' : e.tg && e.tg.k === 'heavy' && (e.tg.t >> 2) & 1 ? 'tell' : null);
+const flashOf = (e) => (e.outline || (e.flash > 3 ? 'hit1' : e.flash ? 'hit2' : null));
+// the heavy tell's pulse: on for 3 ticks of every 6 while it lasts
+export const tellOn = (e) => !!(e.tg && e.tg.k === 'heavy' && e.tg.t % 6 < 3);
 
 // ---------------------------------------------------------------- the choreography layer's own workings
 const AGILE = { rogues: 1, cutpurses: 1, lycans: 1, beasts: 1, ghouls: 1, heads: 1, gaol: 1, demons: 1, merfolk: 1, insects: 1 };
@@ -260,7 +248,8 @@ const TOK = { melee: new Map(), ranged: new Map() };
 const tokCap = () => 2 + (G.scen && G.scen.def && G.scen.def.type === 'ambush' && G.scen.phase !== 'done' ? 1 : 0);
 function prune(m) { for (const [e, v] of m) if (e.dead || e.dying || G.tick > v.until || !G.enemies.includes(e)) m.delete(e); }
 const kindAnims = (e) => { if (!e.fam) { const z = ART.atlases.zombie; return z && z.kinds[e.kind]; } const A = ART.atlases[e.atlas]; return A && A.kinds && A.kinds[e.kind]; };
-const animOf = (e, name) => { const k = kindAnims(e); return k && k[name]; };
+const ZSUB = { brace: 'attack', climb: 'attack', fall: 'hurt' };   // the dead's states that borrow a pose when their kind has none of its own
+const animOf = (e, name) => { const k = kindAnims(e); return k && (k[name] || (!e.fam && k[ZSUB[name]])); };
 const isRangedKind = (e) => { if (RANGEDK[e.kind] !== undefined) return RANGEDK[e.kind]; const k = kindAnims(e); if (!k) return false; let melee = 0, ranged = 0; for (const n in k) { if (k[n] && firstHit(k[n])) melee++; else if (RANGED_RE.test(n)) ranged++; } return (RANGEDK[e.kind] = ranged > 0 && melee === 0); };
 const rootMoves = (e, name) => { const an = animOf(e, name); return !!(an && an.adv); };
 // the first frame a blow is live on (by any of the bakes' ways of marking it) and its box: [i, box] or null
@@ -281,10 +270,63 @@ function frameOf(e) {
 }
 // the start time of frame i of an animation
 function startOf(an, i) { if (typeof an.dur === 'number') return an.dur * i; let t = 0; for (let k = 0; k < i; k++) t += an.dur[k] || 0; return t; }
+// one step along the ground by dx: 0 it moved, 1 a wall (or the room's end), 2 the ground ends (see F.step)
+function stepRaw(e, dx, mayDrop = false) {
+  if (!dx) return 0; const st = fst(e), nx = e.x + dx, s = Math.sign(dx), hw = Math.min(st.w, 8);
+  if (nx < st.w + 2 || nx > G.rw - st.w - 2 || wallAt(nx, e.y, hw, Math.min(40, st.h), 20)) return 1;
+  if (!mayDrop && e.ground && floorAt(nx + s * hw, e.y - 20, e.y + 36) === null) return 2;
+  e.x = nx; if (e.ground) { const f = floorAt(e.x, e.y - 20, e.y + 12); if (f !== null) e.y = f; else e.ground = false; } return 0;
+}
+// how high a body can climb in one hop: the nimble higher, plate lower (a kind may say: climb)
+const climbOf = (e, st) => st.climb ?? (F.agile(e) ? 56 : F.style(e) === 'heavy' ? 36 : 46);   // (a one-way floor, jumped up through, is reached 14 px higher)
+// walking at him (not away), near enough to be after him, a body that moves on its own feet
+function pursuing(e, dx) {
+  if (e.mv || !e.ground || e.boss || e.noNav || NOPUSH_F[e.fam] || (e.navT ?? 0) > G.tick) return false; const st = fst(e); if (st.fly) return false;
+  const pdx = G.player.x - e.x; return !G.player.dead && Math.sign(dx) === Math.sign(pdx) && Math.abs(pdx) < 320 && Math.abs(F.dy(e)) < 220;
+}
+// the way on from a failed step r (1 a wall, 2 an edge): a ledge climbed, a gap jumped, or the drop down to him
+function nav(e, dx, r, o = {}) {
+  const st = fst(e); if (e.mv || !e.ground || e.boss || st.fly) return r;
+  const s = Math.sign(dx) || e.face, hw = Math.min(st.w, 8), dy = F.dy(e), up = o.up ?? climbOf(e, st);
+  if (r === 1) { const h = ledgeUp(e, s, hw, st.h, up); if (h > 0 && h <= up && hop(e, s, Math.sqrt(0.5 * (h + 14)), s * 1.4, 'hop', 5)) { e.navT = G.tick + 20; return 0; } return r; }
+  for (let d = 18; d <= 64; d += 8) {   // a gap: floor again a short jump on, at about his height or above the drop
+    const x = e.x + s * (hw + d), f = floorAt(x, e.y - up, e.y + 24);
+    if (f !== null && !(dy > 40 && f > e.y - 8 && Math.abs(F.dx(e)) < d) && !wallAt(x, f, hw, Math.min(40, st.h), 4)) {
+      if (hop(e, s, Math.max(3.4, Math.sqrt(0.5 * Math.max(0, e.y - f + 14))), (s * (d + hw + 4)) / 30, 'hop', 4)) { e.navT = G.tick + 20; return 0; } return r;
+    }
+  }
+  if (o.drop !== false && dy > 10 && floorAt(e.x + s * (hw + 10), e.y + 2, e.y + 240) !== null && !wallAt(e.x + s * (hw + 6), e.y, hw, 30, 2)) { dropOff(e, s, hw); return 0; }
+  return r;
+}
+// off the edge toward him: a step out, and the fall (the jump's falling frame, the landing)
+function dropOff(e, s, hw) { e.mv = { ...mv(e, 'drop'), vx: s * 1.1 }; e.x += s * (hw + 4); e.ground = false; e.vx = s * 1.1; e.vy = 0.5; e.navT = G.tick + 30; }
+// A foe that stands while he is on another level finds the way to him: the edge to drop from, the ledge or the
+// one-way floor to hop up onto (walked to first), or a one-way floor under it dropped through
+function pathfind(e, st) {
+  if (!e.ground || e.boss || e.noNav || NOPUSH_F[e.fam] || !FREE_ST.test(e.state || '') || (e.navT ?? 0) > G.tick) return;
+  if (!animOf(e, 'walk') && !animOf(e, 'run') && !animOf(e, 'move')) return;   // a thing that does not walk (a turret, a pot)
+  const p = G.player, dx = p.x - e.x, dy = p.y - e.y, adx = Math.abs(dx), s = Math.sign(dx) || e.face, hw = Math.min(st.w, 8), up = climbOf(e, st);
+  if (p.dead || adx > 260 || Math.abs(dy) < 24 || Math.abs(dy) > 220 || (F.style(e) === 'ranged' && Math.abs(dy) < 90)) return;
+  e.navT = G.tick + 12;
+  if (dy > 0 && plat(e.x, e.y) && adx < 90) { e.mv = mv(e, 'drop'); e.dropT = G.tick + 14; e.ground = false; e.vy = 0.5; e.navT = G.tick + 40; return; }   // down through the one-way floor
+  for (let d = 6; d <= 200; d += 6) {
+    const x = e.x + s * d; if (x < st.w + 4 || x > G.rw - st.w - 4 || wallAt(x, e.y, hw, Math.min(40, st.h), 20)) {
+      if (dy < 0) { const h = ledgeUp({ x: x - s * (hw + 3), y: e.y }, s, hw, st.h, up); if (h > 0 && h <= up) return walkTo(e, x - s * (hw + 4), 'hop'); }
+      return;
+    }
+    if (dy < 0) {   // a one-way floor overhead, reachable: hop up through it
+      const f = floorAt(x, e.y - up - 14, e.y - 14); if (f !== null && plat(x, f) && !solid(x, f - st.h * 0.7)) return walkTo(e, x - s * 10, 'up', f);
+    }
+    if (floorAt(x + s * hw, e.y - 20, e.y + 36) === null) { if (dy > 0 && floorAt(x + s * (hw + 10), e.y + 2, e.y + 240) !== null) return walkTo(e, x - s * 2, 'drop'); return; }
+    if (d > adx + 20) return;
+  }
+}
+const plat = (x, y) => { const r = G.room; if (!r || !r.at) return false; const t = r.at(Math.floor(x / TILE), Math.floor((y + 1) / TILE)); return t === TT.PLAT; };
+function walkTo(e, tx, then, fy) { e.mv = { ...mv(e, 'path'), tx, then, fy }; }
 // a ledge's height ahead (0: none, or too tall to be one)
-function ledgeUp(e, s, hw, h) {
+function ledgeUp(e, s, hw, h, up = 48) {
   const x = e.x + s * (hw + 3); if (!solid(x, e.y - 3)) return 0;
-  for (let k = 4; k <= 48; k += 2) if (!solid(x, e.y - k)) { if (solid(x, e.y - k - Math.min(36, h * 0.7)) || solid(e.x, e.y - h - 10)) return 0; return k; }
+  for (let k = 4; k <= up + 2; k += 2) if (!solid(x, e.y - k)) { if (solid(x, e.y - k - Math.min(36, h * 0.7)) || solid(e.x, e.y - h - 10)) return 0; return k; }
   return 0;
 }
 const mv = (e, k) => ({ k, t: 0, s0: FREE_ST.test(e.state || '') ? e.state : 'idle', a0: e.anim });
@@ -293,7 +335,7 @@ function hop(e, s, vy, vx, k, prep = 0) {
   e.mv = { ...mv(e, k), vy, vx, prep }; if (!prep) F.jump(e, vy, vx); e.face = k === 'back' ? -s : e.face; if (k === 'back') F.face(e);
   if (F.seen(e, 20) && k !== 'back') sfx('jump'); return true;
 }
-const AIR = ['air', 'jump', 'hop', 'fall'];
+const AIR = ['air', 'hop', 'fall'];
 // a manoeuvre the core flies while the family waits: hops, a vault, a drop, a lunge, a ward, a sweep
 function manoeuvre(e, st) {
   const m = e.mv; m.t++;
@@ -314,12 +356,31 @@ function manoeuvre(e, st) {
     if (m.t >= (m.k === 'sweep' ? 48 : 34)) { endMove(e); e.cd = Math.max(e.cd || 0, 24); }   // the recovery is his to punish
     return;
   }
-  // in the air: a hop, a backstep, a vault, a drop
-  if (m.prep > 0) { m.prep--; if (animOf(e, 'crouch')) setAnim(e, 'crouch'); else e.at--; if (!m.prep) F.jump(e, m.vy, m.vx); return; }
-  const a = pickAnim(e, AIR); if (a) setAnim(e, a); else e.at--;
-  if (!e.ground) { e.vx = m.vx ?? e.vx; m.up = true; }
-  if ((e.ground && m.t > 3) || m.t > 120) { if (m.up && F.seen(e, 0)) spawnFx('dust', e.x, e.y); endMove(e); }
+  if (m.k === 'path') {   // walking to the place it climbs or drops from
+    const d = m.tx - e.x, s = Math.sign(d); e.face = s || e.face; const wa = pickAnim(e, ['walk', 'run', 'move']); if (wa) setAnim(e, wa);
+    const sp = Math.min(Math.abs(d), Math.max(0.6, (animOf(e, wa) || {}).speed || 0.9));
+    if (Math.abs(d) < 1.5 || stepRaw(e, s * sp, true) || m.t > 150) {
+      e.mv = null; const st2 = fst(e), hw = Math.min(st2.w, 8), face = Math.sign(G.player.x - e.x) || e.face;
+      if (m.then === 'drop') { e.mv = null; e.state = m.s0; dropOff(e, face, hw); e.mv.s0 = m.s0; e.mv.a0 = m.a0; return; }
+      if (m.then === 'up') { const h = e.y - m.fy; if (hop(e, face, Math.sqrt(0.5 * (h + 18)), face * 1.2, 'hop', 5)) { e.mv.s0 = m.s0; e.mv.a0 = m.a0; return; } }
+      if (m.then === 'hop') { e.mv = m; if (nav(e, face, 1) === 0) { e.mv.s0 = m.s0; e.mv.a0 = m.a0; return; } e.mv = null; }
+      e.mv = m; endMove(e); e.navT = G.tick + 60;
+    }
+    return;
+  }
+  // in the air: a hop, a backstep, a vault, a drop. A kind with a jump (crouch, rising, falling) and a land plays them
+  const J = animOf(e, 'jump'), L = animOf(e, 'land');
+  if (m.prep > 0) { m.prep--; if (J) showFrame(e, 'jump', 0); else if (animOf(e, 'crouch')) setAnim(e, 'crouch'); else e.at--; if (!m.prep) F.jump(e, m.vy, m.vx); return; }
+  if (m.landT > 0) { m.landT--; if (L) e.at++; else if (J) showFrame(e, 'jump', 0); if (!m.landT) endMove(e); return; }
+  if (!e.ground) { e.vx = m.vx ?? e.vx; m.up = true; if (J && J.frames.length >= 3) showFrame(e, 'jump', e.vy < 0 ? 1 : 2); else { const a = pickAnim(e, AIR); if (a) setAnim(e, a); else e.at--; } return; }
+  if ((e.ground && m.t > 3) || m.t > 120) {
+    if (m.up && F.seen(e, 0)) spawnFx('dust', e.x, e.y);
+    if (m.up && (L || J)) { m.landT = L ? animLen(L) : 5; if (L) { e.anim = 'land'; e.at = 0; e.fi = -1; } return; }
+    endMove(e);
+  }
 }
+// hold one frame of an animation
+function showFrame(e, name, i) { const an = animOf(e, name); if (!an) return; if (e.anim !== name) { e.anim = name; e.fi = -1; } e.at = startOf(an, Math.min(i, an.frames.length - 1)); }
 const SWEEP = ['sweep', 'cleave', 'attack', 'cut', 'bash', 'lash', 'chop', 'swing', 'slash', 'thrust', 'stab'];
 const pickAnim = (e, list) => { for (const a of list) if (animOf(e, a)) return a; return null; };
 function endMove(e) {
@@ -340,19 +401,27 @@ function streak(e, a, dmg) {
 }
 // the windup of every marked blow is held a moment, with its glint (heavy blows: the crimson tell)
 function autoTell(e, st) {
-  if (e.boss || e.mv || !F.seen(e, 0)) return; const an = F.an(e); if (!an) return;
+  if (e.boss || e.mv) return; const an = F.an(e); if (!an) return;
   if (e.anim !== e.tgA || e.at < (e.tgAt ?? 0)) { e.tgA = e.anim; e.tgDone = false; } e.tgAt = e.at;
   if (e.tgDone || e.tg) return; const f = firstHit(an); if (!f || f[0] < 1) return;
   if (animAt(an, e.at)[0] !== f[0] - 1) return; e.tgDone = true;
   const heavy = st.armour || (st.h >= 60 && !F.agile(e)) || HEAVYF[e.kind] || /cleave|chop|slam|smash|pound|lash|toll|bash|overhead|crush/.test(e.anim);
-  F.telegraph(e, heavy ? 'heavy' : 'glint', heavy ? 12 : 6, { tip: f[1] });
+  F.telegraph(e, heavy ? 'heavy' : 'glint', heavy ? 20 : 10, { tip: f[1] });
+}
+// fliers ease apart in the air (28 px), the higher one rising: so a moth never sits on a bat
+function airSpace(e, st) {
+  let px = 0, py = 0;
+  for (const o of G.enemies) { if (o === e || o.dead || o.dying || !o.fam || !fst(o).fly || o.hang) continue; const dx = e.x - o.x, dy = e.y - o.y, d = Math.hypot(dx, dy); if (d >= 28) continue; const k = (28 - d) / 28; px += (dx ? Math.sign(dx) : e.sid || 1) * k; py += (dy ? Math.sign(dy) : -(e.sid || 1)) * k; }
+  if (!px && !py) return; const nx = e.x + clamp(px, -1, 1), ny = e.y + clamp(py, -1, 1); if (st.ghost || !solid(nx, ny - st.h / 2)) { e.x = nx; e.y = ny; }
 }
 // every tick, for every foe of a family: spacing, a stuck walker set free, the pack's flanker sent over
 function choreo(e, st) {
-  if (e.trail > 0) { e.trail--; if (e.trail % 3 === 0) F.afterimage(e, e.trailTint || 'ghost', 12); }
+  if (e.trail > 0) { e.trail--; if (e.trail % 2 === 0) F.afterimage(e, e.trailTint || 'ghost', 10); } else e.gx = undefined;
   if (e.hyper > 0) e.hyper--;
+  if (st.fly && !e.boss && !e.hang) airSpace(e, st);
   if (e.mv || st.fly || e.boss) return;
   F.separate(e, 24);
+  if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0 && (Math.abs(e.x - (e.px0 ?? 1e9)) < 3 || (Math.abs(F.dy(e)) >= 40 && Math.abs(F.dx(e)) < 100))) pathfind(e, st);   // standing, or milling about under (or over) him if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0) e.px0 = e.x;
   // stuck: walking 18 ticks for under a pixel of way
   const h = e.sh || (e.sh = []);
   if (!e.ground || !(WALK_RE.test(e.state || '') || WALK_RE.test(e.anim || ''))) { h.length = 0; return; }
@@ -376,17 +445,19 @@ function flank() {
   }
 }
 // the layer's marks: afterimages behind the foes, tells in front
-function drawGhosts(ctx, cx, cy) {
+export function drawGhosts(ctx, cx, cy) {
   const L = G.ghosts; if (!L || !L.length) return;
-  for (const g of L) { if (g.t > g.life / 2 && (G.tick + g.t) & 1) continue; if (!ART.atlases[g.atlas]) continue; tints(g.atlas); draw(ctx, g.atlas, g.frame, g.x - cx, g.y - cy, g.flip, g.tint); }
+  const p = G.player;
+  for (const g of L) { if (g.t > g.life / 2 && (G.tick + g.t) & 1) continue; if (Math.abs(g.x - p.x) < 14 && Math.abs(g.y - p.y) < 40) continue; /* never over him */ if (!ART.atlases[g.atlas]) continue; tints(g.atlas); draw(ctx, g.atlas, g.frame, g.x - cx, g.y - cy, g.flip, g.tint); }
 }
-function tints(atlas) { twoTone(atlas, 'ghost', '#a894bc', '#4c3a6a', 60); twoTone(atlas, 'ghostR', '#d42a2a', '#5e0818', 60); twoTone(atlas, 'ghostG', '#f7d868', '#a8721c', 60); twoTone(atlas, 'tell', '#ffd84a', '#ff7a6a', 60); }
+function tints(atlas) { twoTone(atlas, 'ghost', '#4c3a6a', '#2c2142', 60); twoTone(atlas, 'ghostR', '#5e0818', '#2a0410', 60); twoTone(atlas, 'ghostG', '#6e4312', '#3b2010', 60); twoTone(atlas, 'tell', '#ffd84a', '#ff7a6a', 60); twoTone(atlas, 'tellO', '#ff7a6a', '#ff7a6a', 60); }
 const px = (ctx, x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
 function star(ctx, x, y, n, core = '#fff7d6', arm = '#ffd84a') { px(ctx, x - n, y, n * 2 + 1, 1, arm); px(ctx, x, y - n, 1, n * 2 + 1, arm); px(ctx, x, y, 1, 1, core); }
 export function drawTells(ctx, cx, cy) {
   for (const e of G.enemies) {
     const tg = e.tg; if (!tg || e.dead) continue; const st = e.fam ? fst(e) : { w: e.hw || 8, h: e.h || 40 }, b = tg.tip;
-    const tx = b ? e.x + e.face * (b[0] + b[2]) - cx : e.x + e.face * (st.w + 6) - cx, ty = b ? e.y + b[1] + b[3] / 2 - cy : e.y - st.h * 0.6 - cy;
+    const reachX = b ? Math.min(b[0] + b[2] * 0.5, st.w + 14) : st.w + 6, tx = e.x + e.face * Math.max(st.w - 2, reachX) - cx;   // on the steel, at the hand's end of the blow
+    const ty = (st.h < 34 ? e.y - st.h - 8 : clamp(b ? e.y + b[1] + b[3] / 2 : e.y - st.h * 0.6, e.y - st.h + 4, e.y - 10)) - cy;   // over a low body, where it is not lost on the floor
     const n = [1, 2, 3, 3, 2, 1][Math.min(5, Math.floor((tg.t / Math.max(1, tg.n)) * 6))];
     if (tg.k === 'glint') star(ctx, tx, ty, n);
     else {
@@ -499,7 +570,7 @@ export function updateFoes(onDown) {
     else if (fam.think) { fam.think(e, F); autoTell(e, st); }
     if (!e.dead && !e.dying) choreo(e, st);
     if (!st.fly && !e.hang) fall(e, st);
-    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && overlap(pb, box(e))) hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x);
+    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && overlap(pb, box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
     if (!e.boss && !e.placed && !e.slot && !e.scen && Math.abs(p.x - e.x) > 520) { e.dead = true; if (e.zone) e.zone.alive--; }
     if (e.slot && (e.x < -80 || e.x > G.rw + 80 || e.y < -240)) e.dead = true;   // flown out of the room
     if (e.y > G.rh + 80) { e.dead = true; if (e.zone) e.zone.alive--; }
@@ -511,7 +582,7 @@ export function updateFoes(onDown) {
 function fall(e, st) {
   e.vy = Math.min(6, e.vy + 0.25);
   if (e.vx && !e.ground) { const nx = e.x + e.vx; if (nx > st.w + 2 && nx < G.rw - st.w - 2 && !wallAt(nx, e.y, st.w, Math.min(30, st.h))) e.x = nx; else e.vx = 0; }   // walls and the room's ends
-  if (e.vy >= 0) { const f = floorAt(e.x, e.y - 2, e.y + e.vy + 1); if (f !== null) { if (!e.ground && e.vy > 2) e.landed = true; e.y = f; e.vy = 0; e.ground = true; if (!e.reel) e.vx = 0; return; } }
+  if (e.vy >= 0) { const f = floorAt(e.x, e.y - 2, e.y + e.vy + 1, !(e.dropT > G.tick)); if (f !== null) { if (!e.ground && e.vy > 2) e.landed = true; e.y = f; e.vy = 0; e.ground = true; if (!e.reel) e.vx = 0; return; } }
   else if (solid(e.x, e.y - st.h + e.vy)) e.vy = 0;
   e.y += e.vy; e.ground = false;
 }
@@ -526,7 +597,7 @@ function updateShots(p, ab, pb) {
       else if (s.stick) { s.stuck = s.stick; s.x -= s.vx; s.y -= s.vy; } else s.dead = true;
     }
     if (!s.dead && !s.stuck && !s.ghost && slabCatch(s.x, s.y, s.r)) { s.dead = true; impact(s.x, s.y, 'stab', -Math.sign(s.vx) || 1, false); }
-    if (!s.dead && !s.stuck && !p.dead && overlap(pb, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { hurtPlayer(s.dmg, s.x - s.vx * 4); if (!s.pierce) s.dead = true; }
+    if (!s.dead && !s.stuck && !p.dead && overlap(pb, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { hurtPlayer(s.dmg, s.x - s.vx * 4, { boss: s.from && s.from.boss }); if (!s.pierce) s.dead = true; }
     if (!s.dead && s.parry && ab && p.atk && overlap(ab, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.dead = true; impact(s.x, s.y, 'stab', p.face, false); sfx('hit'); }
     if (s.t > s.life || s.x < -60 || s.x > G.rw + 60 || s.y > G.rh + 60 || s.y < -200) s.dead = true;
     if (s.dead && s.onEnd) s.onEnd(s, F);
@@ -536,12 +607,13 @@ function updateShots(p, ab, pb) {
 
 // ---------------------------------------------------------------- drawing
 export function drawFoes(ctx, cx, cy) {
-  drawGhosts(ctx, cx, cy);
   for (const e of G.enemies) {
     if (!e.fam || e.dead || !ART.atlases[e.atlas]) continue;
     const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50); if (e.tg) tints(e.atlas);
     e.td = (e.td || 0) + ((e.ground && !e.boss && e.x === e.lx ? treadDy(e.x, e.y) : 0) - (e.td || 0)) * 0.25; e.lx = e.x; const ty = Math.round(e.td);   // as the hero: along the ramp while it moves, onto the tread when it stands   // on a stair, standing on the painted tread
-    if (fam.draw) fam.draw(ctx, e, e.x - cx, e.y + ty - cy, F); else F.drawAnim(ctx, e, e.x - cx, e.y + ty - cy);
+    const one = (ox, oy) => { if (fam.draw) fam.draw(ctx, e, e.x - cx + ox, e.y + ty - cy + oy, F); else F.drawAnim(ctx, e, e.x - cx + ox, e.y + ty - cy + oy); };
+    if (tellOn(e)) { e.outline = 'tellO'; one(-1, 0); one(1, 0); one(0, -1); one(0, 1); e.outline = null; }   // the heavy tell: a crimson rim, the body itself untouched
+    one(0, 0);
   }
   drawTells(ctx, cx, cy);
 }

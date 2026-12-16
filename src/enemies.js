@@ -10,7 +10,7 @@ import { held, pressed } from './input.js';
 import { sfx } from './audio.js';
 import { gift, stat, grant, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
-import { spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F } from './foes.js';
+import { spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
 import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 
@@ -179,6 +179,22 @@ function canStep(z, st, dx) {
   return nx > z.zone.x0 - 40 && nx < z.zone.x1 + 40;
 }
 const moveZ = (z, dx) => { z.x += z.face * dx; const f = floorAt(z.x, z.y - 20, z.y + 40, false); if (f !== null) z.y = f; };
+// The dead clamber up what a man would step or scramble up (up to two and a half tiles: hands on the lip, a knee over,
+// up) and let themselves fall from an edge when he is below. They do not leap: a gap or a high ledge stops them.
+const ZCLIMB = 40;
+function ledgeZ(z, st) {   // the height of a ledge just ahead (0: none, or too tall, or no room above it)
+  const hw = Math.min(8, st.hw), x = z.x + z.face * (hw + 3); if (!solid(x, z.y - 3)) return 0;
+  for (let k = 4; k <= ZCLIMB + 2; k += 2) if (!solid(x, z.y - k)) return solid(x, z.y - k - Math.min(36, st.h * 0.7)) || solid(z.x, z.y - st.h - 10) ? 0 : k;
+  return 0;
+}
+function zNav(z, st) {   // blocked while walking at him: a clamber, a fall, or nothing (0)
+  const p = G.player, dy = p.y - z.y, hw = Math.min(8, st.hw); if (p.dead || Math.sign(p.x - z.x) !== z.face || Math.abs(p.x - z.x) > 300) return 0;
+  if (dy < -6) { const h = ledgeZ(z, st); if (h > 0) { setState(z, 'climb'); z.cl = { t: 0, h, n: 22 + h, x0: z.x, y0: z.y, tx: z.x + z.face * (hw + 8) }; return 1; } }
+  if (dy > 10 && !wallAt(z.x + z.face * (hw + 6), z.y, hw, 30, 2) && floorAt(z.x + z.face * (hw + 10), z.y + 2, z.y + 200, true) !== null) { setState(z, 'fall'); z.x += z.face * (hw + 4); z.vy = 0.4; z.vx = z.face * 0.8; return 1; }
+  return 0;
+}
+const ZANIM = { brace: ['brace', 'attack'], climb: ['climb', 'attack'], fall: ['fall', 'hurt'] };
+export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.state === 'death' ? z.anim : z.state]; return A[c[0]] || A[c[1]]; };
 // ---- who lives in a room. Every foe has its own place (a slot): it stands there when he comes in, held still until it is
 // on screen. Killed, it comes back only when the room is entered again, or once its place has been out of the view for
 // SPAWN_WAIT ticks on end (thirty seconds), and then it waits there, held, until he comes back to it. The dead that claw
@@ -341,7 +357,7 @@ function updateZombies() {
       const an = A.attack, [i] = animAt(an, z.at), step = (an.adv ? an.adv[i] : 0) / an.dur[i];
       if (i === windOf(an) && !z.told) {   // the tell: the windup held, a glint (the slam: the crimson tell, longer)
         z.told = true; const heavy = z.kind === 'guard' && z.combo === 1;
-        F.telegraph(z, heavy ? 'heavy' : 'glint', heavy ? 14 : z.lunge ? 8 : 5, { tip: an.box });
+        F.telegraph(z, heavy ? 'heavy' : 'glint', heavy ? 20 : z.lunge ? 12 : 10, { tip: an.box });
       }
       if (step && Math.abs(dx) > st.hw + 10 && canStep(z, st, step)) moveZ(z, step);
       if (z.lunge && i >= an.active[0] && i <= an.active[1] && Math.abs(dx) > st.hw + 6) {   // the lunge: a burst along the floor, its afterimages behind it
@@ -353,8 +369,20 @@ function updateZombies() {
       if (z.combo === 2 && i > an.active[1]) { strikeZ(z, 'slam'); z.hd = false; continue; }   // the cleave turns straight into the overhead
       if (z.at >= animLen(an)) { setState(z, 'idle'); z.hd = false; F.releaseToken(z); z.cd = z.kind === 'guard' ? irnd(70, 100) : irnd(40, 90); z.recover = z.kind === 'guard' ? 40 : 18; z.lunge = false; z.combo = 0; z.lag = irnd(0, 26); }
     }
+    else if (z.state === 'climb') {   // hands on the lip and up: up first, then over
+      const c = z.cl, k = ++c.t / c.n, own = !!A.climb;
+      if (own) z.at = k * animLen(A.climb) * 0.999; else z.at = 10;
+      const up = Math.min(1, k / 0.7), over = Math.max(0, (k - 0.55) / 0.45); z.y = c.y0 - c.h * (1 - (1 - up) * (1 - up)); z.x = c.x0 + (c.tx - c.x0) * Math.min(1, over);
+      if (k >= 1) { const f = floorAt(z.x, z.y - 6, z.y + 20, false); if (f !== null) z.y = f; setState(z, 'walk'); z.cl = null; z.block = 0; }
+    }
+    else if (z.state === 'fall') {   // over the edge, down to him: it lands in a crouch and comes on
+      z.vy = Math.min(7, z.vy + 0.35); if (!wallAt(z.x + z.vx, z.y, Math.min(8, st.hw), 30, 4)) z.x += z.vx; z.at += 1; if (!A.fall) z.at = 6;
+      const f = floorAt(z.x, z.y - 2, z.y + z.vy + 1, true); if (f !== null && z.vy > 0) { z.y = f; setState(z, 'idle'); z.block = 12; z.recover = Math.max(z.recover || 0, 12); sfx('thud'); spawnFx('dust', z.x, z.y, { front: false }); }
+      else z.y += z.vy;
+      if (z.y > G.rh + 40) { z.dead = true; continue; }
+    }
     else if (z.state === 'brace') {   // the guard's raised guard: held on the windup pose until he comes in or it tires of it
-      z.at = 12; if (--z.brace <= 0 || (inReach && z.cd <= 0)) { if (inReach && F.claimToken(z, 1, 160)) strikeZ(z, 'combo'); else { setState(z, 'idle'); z.cd = Math.max(z.cd, 20); } }
+      if (A.brace) z.at++; else z.at = 12; if (--z.brace <= 0 || (inReach && z.cd <= 0)) { if (inReach && F.claimToken(z, 1, 160)) strikeZ(z, 'combo'); else { setState(z, 'idle'); z.cd = Math.max(z.cd, 20); } }
       if (away) { setState(z, 'turn'); z.brace = 0; }
     }
     else if (away) setState(z, 'turn');
@@ -362,22 +390,22 @@ function updateZombies() {
     else if (z.kind !== 'guard' && z.cd <= 0 && !(z.recover > 0) && Math.abs(dx) > 45 && Math.abs(dx) < 75 && Math.abs(p.y - z.y) < 34 && !p.dead && (z.lag = (z.lag ?? irnd(0, 26)) - 1) < 0) {
       if (F.claimToken(z, 1, 160)) strikeZ(z, 'lunge'); else z.cd = irnd(16, 30);   // the shamble bursts into a lunge
     }
-    else if (z.kind === 'guard' && z.cd <= 0 && !(z.recover > 0) && Math.abs(dx) > 50 && Math.abs(dx) < 110 && Math.abs(p.y - z.y) < 34 && !p.dead && !(z.braceT > G.tick)) { setState(z, 'brace'); z.at = 12; z.brace = irnd(24, 44); z.braceT = G.tick + 200; }
+    else if (z.kind === 'guard' && z.cd <= 0 && !(z.recover > 0) && Math.abs(dx) > 50 && Math.abs(dx) < 110 && Math.abs(p.y - z.y) < 34 && !p.dead && !(z.braceT > G.tick)) { setState(z, 'brace'); z.at = A.brace ? 0 : 12; z.brace = irnd(24, 44); z.braceT = G.tick + 200; }
     else if (z.state === 'idle') { // swaying on the spot: blocked by a wall, a ledge or the edge of its ground, or waiting to strike again
       z.at++; if (z.block > 0) z.block--;
       const close = Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12);
-      if (!close && z.block <= 0) { if (canStep(z, st, 3)) setState(z, 'walk'); else z.block = 24; }
+      if (!close && z.block <= 0) { if (canStep(z, st, 3)) setState(z, 'walk'); else if (!zNav(z, st)) z.block = 24; }
     } else { // walking: the cycle plays at the kind's own pace and each new pose brings its step with it
       const an = A.walk, rate = st.speed / an.speed, [i0] = animAt(an, z.at); z.at += rate; const [i1] = animAt(an, z.at);
-      if (i1 !== i0) { if (canStep(z, st, an.adv[i0])) moveZ(z, an.adv[i0]); else { setState(z, 'idle'); z.block = 30; } }
+      if (i1 !== i0) { if (canStep(z, st, an.adv[i0])) moveZ(z, an.adv[i0]); else if (!zNav(z, st)) { setState(z, 'idle'); z.block = 30; } }
       if (Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12)) setState(z, 'idle'); // never walks through its prey
       else if (F.queued(z)) { setState(z, 'idle'); z.block = irnd(14, 30); }   // another of the dead is in front: it waits its turn, a pace back
       if (Math.random() < 0.002) sfx('groan');
       if (Math.abs(dx) > 420 && !z.boss && !z.slot && !z.scen) { z.dead = true; z.zone.alive--; }
     }
-    if (z.state !== 'rise' && z.state !== 'attack') F.separate(z, 24);   // a horde fans out rather than stacking on one pixel
+    if (!/^(rise|attack|climb|fall)$/.test(z.state)) F.separate(z, 24);   // a horde fans out rather than stacking on one pixel
     // touching the dead hurts, but less than being struck
-    if (z.state !== 'rise' && z.state !== 'hurt' && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
+    if (!/^(rise|hurt|climb|fall)$/.test(z.state) && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
   }
   G.enemies = G.enemies.filter((z) => !z.dead);
 }
@@ -454,10 +482,11 @@ export function drawLiquids(ctx, cx, cy) {
   }
 }
 export function drawEnemies(ctx, cx, cy) {
-  const K = ART.atlases.zombie.kinds;
+  const K = ART.atlases.zombie.kinds; drawGhosts(ctx, cx, cy);   // afterimages behind every body
   for (const z of G.enemies) { if (z.fam) continue; const at = z.atlas || G.zatlas || 'zombie'; if (!ART.atlases[at]) z.atlas = null; const atl = ART.atlases[at] ? at : 'zombie'; twoTone(atl, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(atl, 'hit2', '#ff7a6a', '#981020', 50);
-    if (z.tg) twoTone(atl, 'tell', '#ffd84a', '#ff7a6a', 60);
-    const an = K[z.kind][z.state === 'death' ? z.anim : z.state === 'brace' ? 'attack' : z.state], [i] = animAt(an, z.asleep ? 0 : z.at); draw(ctx, atl, an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : z.flash ? 'hit2' : z.tg && z.tg.k === 'heavy' && (z.tg.t >> 2) & 1 ? 'tell' : null); }
+    const an = zAnim(K[z.kind], z), [i] = animAt(an, z.asleep ? 0 : z.at);
+    if (z.tg && z.tg.k === 'heavy' && z.tg.t % 6 < 3) { twoTone(atl, 'tellO', '#ff7a6a', '#ff7a6a', 60); for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) draw(ctx, atl, an.frames[i], z.x - cx + ox, z.y - cy + oy, z.face < 0, 'tellO'); }   // the heavy tell: a crimson rim
+    draw(ctx, atl, an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : z.flash ? 'hit2' : null); }
   drawFoes(ctx, cx, cy); drawFoeShots(ctx, cx, cy);
 }
 export function drawDrops(ctx, cx, cy) {
