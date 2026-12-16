@@ -45,9 +45,9 @@ function rakedGravel() {
   for (let k = 0; k < 14; k++) stone(im, Math.floor(h3(k, 1, 19) * S), 11 + Math.floor(h3(k, 2, 19) * 3), 3, 2, CR, 1.4, { y0: 10, y1: 16 });
   // the pea gravel: small rounded stones, buff, grey and honey, packed on a dusty bed
   rows(im, 2, 10, CR, 0.6);
-  pack(im, 2, 10, { ph: 3, pw: 4, w: [3, 4], h: [2, 3], seed: 23, pick: (k, x, y) => [[CR, 0.9], [LM, 0.9], [CR, 1.2], [LM, 1.1], [CR, 0.6], [LS, 3.4]][Math.floor(h3(x, y, 29) * 6)] });
+  pack(im, 2, 10, { ph: 3, pw: 4, w: [3, 4], h: [2, 3], seed: 23, pick: (k, x, y) => [[LS, 4], [LS, 4.4], [CR, 0.7], [LM, 0.6], [LS, 3.6], [CR, 0.4]][Math.floor(h3(x, y, 29) * 6)] });
   // the raked crust: ridges and furrows every 16 px across the walk, the ridge tops lit, the furrows a step down
-  for (let x = 0; x < S; x++) { const u = x % 16, ridge = u < 10; T(im, x, 0, CR, ridge ? (u > 6 ? 3 : 2.6) : 2); T(im, x, 1, CR, ridge ? 2 : 1.4); if (!ridge && u > 11) T(im, x, 2, CR, 0.6); }
+  for (let x = 0; x < S; x++) { const u = x % 16, ridge = u < 10; T(im, x, 0, CR, ridge ? (u > 6 ? 3 : 2.6) : 2); T(im, x, 1, ridge ? LS : CR, ridge ? 5 : 1); if (!ridge && u > 11) T(im, x, 2, CR, 0.6); }
   crust(im, 0);
   return im;
 }
