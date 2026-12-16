@@ -18,9 +18,9 @@ const NASAL = { at: [5, 12], shear: 0.2, pal: { m: S[3], n: S[2], o: S[1] }, g: 
   '.01122334556',
   '.34444555666',
   '.00111122235',
-  '.mmnnmmkkeE6',
-  '.nnmmnnkkkk5',
-  '.mmnnmmnkkk4',
+  '.mmnnmmeEk6k',
+  '.nnmmnnkkk4k',
+  '.mmnnmmnkkkk',
   '..nnmmnnmm..',
   '...ooooooo..'] };
 // small sabatons: a boy's feet, two pixels shorter than a knight's
@@ -49,20 +49,21 @@ function sword(L, h, u, p) {
 // unit), t how far it is turned to us (1 full face, 0 edge on): the disc is drawn as the ellipse it makes, the boss
 // standing off its face toward fd. Lit from the upper left
 export function buckler(L, c, fd, t, dm = 0) {
-  const ax = perp(fd), r = 5.2, rb = Math.max(1.35, r * t), off = Math.sqrt(Math.max(0, 1 - t * t)) * 1.7, bc = add(c, fd, off);
+  const ax = perp(fd), r = 5.2, rb = Math.max(1.35, r * t), off = Math.sqrt(Math.max(0, 1 - t * t)) * 1.7;
   const St = (i) => S[clamp(i - dm, 0, 6)], Hd = (i) => HD[clamp(i - dm, 0, 5)];
-  local(L, c, ax, fd, 8, (a, b, x, y) => {
-    const e = (a / r) ** 2 + (b / rb) ** 2; if (e > 1) return 0;
-    const d = [x + 0.5 - c[0], y + 0.5 - c[1]], dl = Math.hypot(d[0], d[1]) || 1, lt = (d[0] * L2[0] + d[1] * L2[1]) / dl;
-    if (e > 0.56) return St(lt > 0.25 ? 5 : lt > -0.35 ? 3 : 2);                        // the rim
-    return Hd(lt > 0.35 && e > 0.12 ? 4 : lt < -0.3 ? 2 : 3);                              // the face
-  });
-  // the boss: a dome, its glint to the upper left
-  local(L, bc, [1, 0], [0, 1], 3, (a, b) => {
-    const q = a * a + b * b; if (q > 2.1) return 0;
-    const lt = a * L2[0] + b * L2[1];
-    return St(lt > 0.5 ? 6 : lt > -0.4 ? 4 : 2);
-  });
+  // the disc as the ellipse it makes, pixel by pixel; its rim is every pixel of it with a side open to the outside
+  const x0 = Math.floor(c[0] - 7), y0 = Math.floor(c[1] - 7), inside = (x, y) => { const d = [x + 0.5 - c[0], y + 0.5 - c[1]], a = d[0] * ax[0] + d[1] * ax[1], b = d[0] * fd[0] + d[1] * fd[1]; return (a / r) ** 2 + (b / rb) ** 2 <= 1; };
+  for (let y = y0; y < y0 + 15; y++) for (let x = x0; x < x0 + 15; x++) {
+    if (!inside(x, y)) continue;
+    const d = [x + 0.5 - c[0], y + 0.5 - c[1]], dl = Math.hypot(d[0], d[1]) || 1, lt = (d[0] * L2[0] + d[1] * L2[1]) / dl, up = -d[1] / dl;
+    const rim = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+    if (rim) L.px(x, y, St(lt > 0.5 ? 6 : up > 0.2 ? 5 : up > -0.45 ? 3 : 2));        // steel, lit along its upper arc
+    else L.px(x, y, Hd(lt > 0.55 && dl > 2 ? 2 : 1));                                     // the dark face
+  }
+  // the boss: two by two, lit, in a ring of dark; turned edge on it stands off the face
+  const bc = add(c, fd, rb < 2.6 ? rb + 0.4 : off), bx = Math.round(bc[0] - 1), by = Math.round(bc[1] - 1);
+  if (rb >= 2.6) for (let y = by - 1; y <= by + 2; y++) for (let x = bx - 1; x <= bx + 2; x++) { const edge = x === bx - 1 || x === bx + 2 || y === by - 1 || y === by + 2; if (edge && !((x === bx - 1 || x === bx + 2) && (y === by - 1 || y === by + 2)) && inside(x, y)) L.px(x, y, St(0)); }
+  for (const [x, y, i] of [[bx, by, 6], [bx + 1, by, 5], [bx, by + 1, 5], [bx + 1, by + 1, 3]]) L.px(x, y, St(i));
 }
 
 const k = 0.82;
@@ -95,8 +96,9 @@ const R = plateRig({
   // the front of the tabard over the thighs, split up the middle, and under it the mail shirt's hem
   skirt: (L, { T, g, p }) => {
     const sw = clamp(p.tb || 0, -6, 9), a = g.at(1.6, 0.3), ln = 9.2, b = add(a, [0.8 - sw * 0.6, ln]), m = add(a, [0.5 - sw * 0.2, ln * 0.5]);
-    ribbon(L, [T(a), T(m), T(add(b, [0, 1.6]))], [8, 8.6, 9.2], (s, uu, x) => {
-      if (uu > ln - 0.4) return (x >> 1) % 2 ? S[2] : S[1];                                     // the mail hem
+    ribbon(L, [T(a), T(m), T(add(b, [0, 2.6]))], [8, 8.6, 9.4], (s, uu, x) => {
+      if (uu > ln + 1.6) return S[1];                                                          // the mail hem's edge
+      if (uu > ln - 0.4) return ((x >> 1) + (uu > ln + 0.6 ? 1 : 0)) % 2 ? S[4] : S[2];          // two rows of links
       if (uu > ln - 2.6 && Math.abs(s + 0.05) < (uu - (ln - 2.6)) * 0.12) return 0;              // the split
       if (s > 0.7) return MS[1];
       if (s < -0.72) return MS[3];
@@ -114,13 +116,21 @@ const R = plateRig({
     buckler(L, c, fd, p.bk[1]);
   },
   overSep: S[0],
-  // the thrust's lines: two hard lines laid back along the blade, above and below it, from the point to the cross
-  front: (L, { T, g, p }) => {
+  // the thrust's streak: one, laid along the top of the blade outside its ink and drawn after the outline so it reads
+  // as light, not as a second blade. Two rows at the point (a white rim where the point went, a pale band), one row
+  // back along the blade, and behind the cross only a broken tail
+  glow: (L, { F, T, g, p }) => {
     if (!p.lines) return;
-    const u = g.wu, n = perp(u), h = T(g.armN.hand);
-    // trailing back from near the point past the fist, solid where it is fresh and broken where it is old
-    for (const [off, a0, a1, c, c2] of [[-3.4, -4, SWL - 3.5, SM[2], SM[1]], [3.4, -3, SWL - 8, SM[1], SM[0]]])
-      for (let a = a0; a < a1; a += 0.5) { const q = add(add(h, u, a), n, off), t = (a - a0) / (a1 - a0); if (t < 0.5 && bayer(Math.floor(q[0]), Math.floor(q[1])) > t * 1.6) continue; px(L, q[0], q[1], t > 0.5 ? c : c2); }
+    const u = g.wu, n = perp(u), h = T(g.armN.hand), a0 = -7, a1 = SWL - 1, seen = new Set();
+    for (let a = a1; a > a0; a -= 0.5) {
+      const t = (a1 - a) / (a1 - a0);
+      for (const [o, c] of t < 0.4 ? [[2.6, SM[2]], [3.6, SM[3]]] : [[2.6, t < 0.7 ? SM[2] : SM[1]]]) {
+        const q = add(add(h, u, a), n, -o), x = Math.floor(q[0]), y = Math.floor(q[1]), id = x + ',' + y;
+        if (seen.has(id) || F.img.get(x, y) >>> 24) continue; seen.add(id);
+        if (t > 0.7 && bayer(x, y) > 0.5) continue;
+        L.px(x, y, c);
+      }
+    }
   },
 });
 const { P, solve, tipOf } = R;
@@ -151,11 +161,11 @@ function anims() {
   }), { adv: A })) };
   // the stab: drawn back behind the buckler; off the back foot with the point driven out level at the waist; held at
   // full stretch; the front foot back and the guard again. The back foot stays where it is until he draws it up
-  const s0 = P({ hip: [-2, 24], lean: 4, curl: -2, tw: -0.4, anT: [-1, 21], w: 92, afT: [12, 31], bk: [90, 0.7], fn: [5, 0, 0], ff: [-7, 0, 0], ht: 4, eye: 1 });
+  const s0 = P({ hip: [-3, 24], lean: 2, curl: -3, tw: -0.6, anT: [-4, 24], w: 92, afT: [13, 32], bk: [90, 0.7], fn: [6, 1.6, 16], ff: [-7, 0, 0], ht: 4, eye: 1 });
   const thrust = { hip: [5, 21], lean: 26, curl: 4, tw: 1, w: 90, afT: [13, 22], bk: [96, 0.72], ht: -4 };
   const s1 = P({ ...thrust, anT: [23.5, 30], fn: [16, 1, -8], ff: [-6, 1.4, 30] });
   const s2 = P({ ...thrust, hip: [3, 21], anT: [22, 31], fn: [8, 0, 0], ff: [-15, 0, 24] });
-  const s3 = P({ hip: [-2, 24], lean: 6, curl: 0, anT: [4, 19], w: 102, afT: [11, 32], bk: [90, 0.7], fn: [3, 0, 0], ff: [-8, 0, 0], ht: 2 });
+  const s3 = P({ hip: [-4, 23], lean: 6, curl: 0, anT: [3, 18], w: 102, afT: [10, 31], bk: [90, 0.7], fn: [3, 2, -6], ff: [-15, 0, 0], ht: 2 });
   const stab = { loop: false, frames: [
     f(6, s0),
     f(3, { ...s1, lines: 1 }, { adv: 8, hit: [20, -34, 19, 8] }),
@@ -164,9 +174,9 @@ function anims() {
   ] };
   // the hop: down on his knees, a spring back off both feet with the buckler up before him, and down again
   const hop = { loop: false, frames: [
-    f(4, P({ hip: [-1, 19], lean: 12, curl: 4, anT: [5, 15], w: 100, afT: [11, 27], bk: [92, 0.7], fn: [5, 0, 0], ff: [-6, 0, 0], ht: 4 })),
-    f(8, P({ hip: [-6, 31], lean: -2, curl: -2, anT: [-2, 23], w: 120, afT: [7, 40], bk: [100, 0.7], fn: [-2, 6, 20], ff: [-11, 4, 24], ht: -2, air: 1 }), { adv: -12 }),
-    f(8, P({ hip: [-2, 27], lean: 4, curl: 0, anT: [3, 21], w: 112, afT: [10, 35], bk: [94, 0.7], fn: [3, 2.5, 8], ff: [-8, 1, 16], air: 1 }), { adv: -8 }),
+    f(4, P({ hip: [-3, 18], lean: 12, curl: 4, anT: [3, 15], w: 100, afT: [10, 27], bk: [92, 0.7], fn: [5, 0, 0], ff: [-13, 0, 0], ht: 4 })),
+    f(8, P({ hip: [-6, 34], lean: -2, curl: -2, anT: [-2, 26], w: 120, afT: [7, 42], bk: [100, 0.7], fn: [0, 7.4, 6], ff: [-10, 8.6, 20], ht: -2, air: 1 }), { adv: -12 }),
+    f(8, P({ hip: [-2, 28], lean: 4, curl: 0, anT: [3, 22], w: 112, afT: [10, 36], bk: [94, 0.7], fn: [4, 2.6, 6], ff: [-8, 3, 12], air: 1 }), { adv: -8 }),
     f(6, P({ hip: [0, 21], lean: 12, curl: 3, anT: [5, 16], w: 102, afT: [11, 29], bk: [90, 0.7], fn: [5, 0, 0], ff: [-6, 0, 0], ht: 4 }), { ev: 'land', pt: [13, -25] }),
   ] };
   // hurt: knocked back on his heels, the sword arm flung up and the buckler out wide, the front foot off the floor; a
@@ -174,27 +184,27 @@ function anims() {
   const u0 = P({ hip: [-3, 26], lean: -14, curl: -10, tw: -0.6, an: [-50, 40], w: 200, af: [70, 30], bk: [120, 0.7], ht: -14, fn: [6, 2.4, -18], ff: [-6, 0, 0], eye: 1 });
   const u1 = P({ hip: [-3, 25], lean: -4, curl: -4, an: [-20, 60], w: 150, af: [40, 40], bk: [100, 0.6], ht: -6, fn: [3, 0, 0], ff: [-9, 2, 18] });
   const hurt = { loop: false, frames: [f(3, u0), f(6, u1), f(6, { ...mix(u1, GUARD, 0.6), fn: [4, 0, 0], ff: [-6, 0, 0], bk: [94, 0.6] })] };
-  // death: the blow takes him off his feet. His arms fly up, the sword goes out of his fist end over end, and he comes
-  // down flat on his back; the buckler slips its strap, lands on its rim, rolls ringing and falls flat; the sword
-  // skitters to a stop. One knee stays up a moment and falls; the light goes out behind the nasal and leaves through it
+  // death: the blow takes him off his feet. The helm snaps back, the sword arm is flung back and the blade slides out
+  // of the opening hand behind him, and he comes down flat on his back; the buckler slips its strap, lands on its rim,
+  // rolls ringing and falls flat; the sword skitters to a stop behind his head. One knee stays up a moment and falls; the light goes out behind the nasal and leaves through it
   const open = { wn: null, hn: 'open', hf: 'open', bk: null };
   const lie = { ...open, helm: 'side', hip: [-9, 4], lean: -76, curl: -10, ht: 0 };
   // the reel: the body knocked back and the arms left behind it, the fist opening and the sword sliding out of it
-  const r0 = { hip: [-3, 27], lean: -16, curl: -12, tw: -0.4, an: [124, 26], af: [96, 30], bk: [140, 0.7], ht: -18, fn: [7, 3, -20], ff: [-6, 0, 0], eye: 1 };
-  const rh = solve(P({ ...r0, w: 140 })).armN.hand, ru = dir(140), loose = [rh[0] + ru[0] * 3, -(rh[1] + ru[1] * 3), 140];
+  const r0 = { hip: [-3, 27], lean: -18, curl: -16, tw: -0.4, an: [-56, 14], af: [130, -10], bk: [150, 0.8], ht: -20, hx: -2, fn: [7, 3, -20], ff: [-6, 0, 0], eye: 1 };
+  const rh = solve(P({ ...r0, w: -70 })).armN.hand, ru = dir(-70), loose = [rh[0] + ru[0] * 2, -(rh[1] + ru[1] * 2), -70];
   const d0 = P({ ...r0, wn: null, hn: 'open', floorW: loose });
   const fists = { hn: 'fist', hf: 'fist' };
-  const d1 = P({ ...open, ...fists, hip: [-8, 19], lean: -44, curl: -12, an: [150, 24], af: [124, 30], floorW: [14, 34, 165], bkAt: [10, 27, 120, 0.6], ht: -10, fn: [5, 8, -30], ff: [-1, 5, -20], eye: 2, air: 1 });
-  const d2 = P({ ...lie, ...fists, an: [126, 40], af: [110, 30], floorW: [22, 14, 200], bkAt: [11, 14, 140, 0.45], fn: [0, 11, -50], ff: [-4, 8, -40], hx: -6, hy: -5, eye: 2 });
-  const arms = { an: [100, -14], af: [-96, 8] };   // the near arm down along his side, the far one flung back over his head
-  const d3 = P({ ...lie, ...arms, floorW: [22, 1.2, 90], bkAt: [8, 5.2, 90, 0.95], fn: [1, 0, -10], ff: [6, 0.3, -60], hx: -6, hy: -5, eye: 3 });
+  const d1 = P({ ...open, ...fists, hip: [-8, 19], lean: -44, curl: -12, an: [-150, 24], af: [124, 30], floorW: [-20, 16, -130], bkAt: [10, 27, 120, 0.6], ht: -10, fn: [5, 8, -30], ff: [-1, 5, -20], eye: 2, air: 1 });
+  const d2 = P({ ...lie, ...fists, an: [-125, 30], af: [110, 30], floorW: [-42, 3, -108], bkAt: [11, 14, 140, 0.45], fn: [0, 11, -50], ff: [-4, 8, -40], hx: -6, hy: -5, eye: 2 });
+  const arms = { an: [-98, 8], af: [96, -12] };   // the near arm down along his side, the far one flung back over his head
+  const d3 = P({ ...lie, ...arms, floorW: [-45, 1.2, -90], bkAt: [8, 5.2, 90, 0.95], fn: [1, 0, -10], ff: [6, 0.3, -60], hx: -6, hy: -5, eye: 3 });
   const lieN = (o) => P({ ...lie, ...arms, ff: [6, 0.3, -60], hx: -6, hy: -5, ...o });
   const ws = (t) => ({ wisp: { at: [-21 + Math.round(t * 3), -Math.round(6 + t * 26)], t } });
-  const flat = [15, 1.6, 180, 0.32], heapB = { floorW: [25, 1.2, 90], bkAt: flat, fn: [12, 0.3, -70], eye: 4 };
+  const flat = [15, 1.6, 180, 0.32], heapB = { floorW: [-48, 1.2, -90], bkAt: flat, fn: [12, 0.3, -70], eye: 4 };
   const death = { loop: false, frames: [
     f(4, d0), f(7, d1), f(5, d2), f(10, d3),
-    f(4, lieN({ floorW: [24, 1.2, 90], bkAt: [12, 5.2, 90, 0.95], fn: [4, 0, -24], eye: 3, ...ws(0) }), { ev: 'clang', pt: [12, -11] }),
-    f(4, lieN({ floorW: [25, 1.2, 90], bkAt: [14, 4.2, 150, 0.68], fn: [7, 0, -40], eye: 4, ...ws(0.18) })),
+    f(4, lieN({ floorW: [-47, 1.2, -90], bkAt: [12, 5.2, 90, 0.95], fn: [4, 0, -24], eye: 3, ...ws(0) }), { ev: 'clang', pt: [12, -11] }),
+    f(4, lieN({ floorW: [-48, 1.2, -90], bkAt: [14, 4.2, 150, 0.68], fn: [7, 0, -40], eye: 4, ...ws(0.18) })),
     f(4, lieN({ ...heapB, bkAt: [15, 2.6, 165, 0.45], fn: [10, 0.3, -56], ...ws(0.36) }), { ev: 'heap', pt: [25, -9] }),
     f(5, lieN({ ...heapB, bkAt: [15, 1.8, 195, 0.34], ...ws(0.55) })),
     f(6, lieN({ ...heapB, ...ws(0.74) })),
