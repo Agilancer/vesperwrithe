@@ -67,12 +67,12 @@ export const WOODS_SECRETS = { woods_1: 'high', woods_2: 'tide', woods_sett: 'sl
 // (frames of the tileset, src/woods.js dress); leafy: leaves along its boughs; fore: what passes nearest the eye
 // (src/world.js drawFore), or none where the country is open.
 const ST = {
-  1: { e: 'a', fill: 'fill', tufts: ['tf'], den: 0.3, roots: 1, leafy: true },
-  2: { e: 'b', fill: 'fill1', tufts: ['fn', 'fn', 'tf'], den: 0.6, roots: 2, leafy: true, fore: { s: 'woods_fore', p: 1.35 } },
-  3: { e: 'c', fill: 'fill2', tufts: ['tf', 'rd', 'tf'], den: 0.6, roots: 1, leafy: true, fore: { s: 'woods_fore3', p: 1.2 } },
-  4: { e: 'd', fill: 'fillrock', tufts: ['og', 'ht', 'ht'], den: 0.5, roots: 0, leafy: false },
-  5: { e: 'e', fill: 'fill', tufts: ['dg'], den: 0.6, roots: 1, leafy: true },
-  6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, leafy: false },
+  1: { e: 'a', fill: 'fill', tufts: ['tf'], den: 0.3, roots: 1, leafy: true, tw: 34 },
+  2: { e: 'b', fill: 'fill1', tufts: ['fn', 'fn', 'tf'], den: 0.6, roots: 2, leafy: true, fore: { s: 'woods_fore', p: 1.35 }, tw: 40 },
+  3: { e: 'c', fill: 'fill2', tufts: ['tf', 'rd', 'tf'], den: 0.6, roots: 1, leafy: true, fore: { s: 'woods_fore3', p: 1.2 }, tw: 30 },
+  4: { e: 'd', fill: 'fillrock', tufts: ['og', 'ht', 'ht'], den: 0.5, roots: 0, leafy: false, tw: 36 },
+  5: { e: 'e', fill: 'fill', tufts: ['dg'], den: 0.6, roots: 1, leafy: true, tw: 40 },
+  6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, leafy: false, tw: 26 },
 };
 // The night behind each stretch (src/world.js drawSky; pictures from tools/art/woods_sky.mjs), far to near. p: how fast a
 // layer slides, y: its top above the foot of the view. `moon` stands the moon: fx across the view, y down it. A room may
@@ -156,19 +156,31 @@ function kit(r) {
     },
     // a bough: a one-way ledge (the tileset paints it as a branch of this stretch's trees)
     bough(x0, x1, y) { for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); r.boughs.push([x0, x1, y]); },
+    // a post-and-rail fence along the road from column x0 to x1 (tools/art/woods_props.mjs fencePiece): a piece a column,
+    // level on the flat and raked over a bank, a post at its start, every second column after, and wherever the ground
+    // changes (at a bank's brow and foot), and a last post at its end. o.post0 false: its first post is another's (the
+    // gate's shutting post); o.end false: it runs into something that ends it (the gate's hanging post).
+    fence(x0, x1, o = {}) { let last = -9;
+      for (let x = x0; x <= x1; x++) { const s = r.slope[x], kind = s === 'u' ? 'u' : s === 'd' ? 'd' : 'f', chg = x > x0 && r.slope[x] !== r.slope[x - 1];
+        const post = x === x0 ? o.post0 !== false : x - last >= 2 || chg; if (post || x === x0) last = x;
+        feat('fc' + kind + (post ? 'P' : 'N') + ((x * 7 + x0) % 3), x * TILE, (r.surf[x] - (kind === 'd' ? 1 : 0)) * TILE, { z: o.z ?? -1 }); }
+      if (o.end !== false) { const s = r.slope[x1]; feat('fcE', (x1 + 1) * TILE, (r.surf[x1] - (s === 'u' ? 1 : 0)) * TILE, { z: o.z ?? -1 }); } },
     // a ledge of stone jutting from a rock face: one-way
     ledge(x0, x1, y) { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); feat(x === x0 ? 'ldL' : x === x1 ? 'ldR' : 'ldM', x * TILE, y * TILE, { z: 8 }); } },
     // planks (the lookout's deck, the lodge's porch roof): one-way, painted by their own pictures
     planks(x0, x1, y, pic = 'pk') { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); feat(pic + ((x * 5) % 3), x * TILE, (y + 1) * TILE, { z: 9 }); } },
     // a tree he can climb: its trunk from the ground at column x up out of the top of the room (or to o.top, where it
-    // is broken off), a crown over it unless o.crown is false. Every bough must spring from one (tools/check_woods.mjs).
+    // is broken off), a crown on it unless o.crown is false (o.crownY its row, o.crownK which of the six): a crown is only
+    // ever hung on a trunk, its limbs met on the bole. Every bough must spring from one (tools/check_woods.mjs).
     tree(x, o = {}) {
+      // (the bole goes on up through its crown, a tall tree's lower limbs: boughs are carried in the crowns, over its fork)
+      const crowned = o.top === undefined && o.crown !== false, hang = (o.crownY ?? (H <= CH ? 2 : 4)) * TILE;
       const g = o.foot ?? r.surf[x], cx = x * TILE + 8, v = o.v ?? (x % 3), top = o.top !== undefined ? o.top * TILE : -40;
-      r.trunks.push([x, o.top ?? 0, g]);
+      r.trunks.push([x, o.top ?? 0, g, true]);   // (true: a bole of the stretch's own trunk set, which has the joints and limbs for it)
       feat('tkB' + v, cx, g * TILE, { z: 2 });
       let y = g * TILE - 44, n = 0; for (; y - 32 > top; y -= 32, n++) feat('tkM' + ((n + x) % 3), cx, y, { z: 2 });
       if (o.top !== undefined) feat('tkT', cx, y, { z: 2 });
-      else if (o.crown !== false) feat('crown' + (hashStr(r.id + x) % 6), cx, (o.crownY ?? (H <= CH ? 2 : 4)) * TILE, { z: 3 });
+      else if (crowned) feat('crown' + (o.crownK ?? hashStr(r.id + x) % 6), cx, hang, { z: 3 });
     },
     // the canopy along the top of the room (the deep oakwood): leaf masses, light coming down between them. A mass's
     // belly stays six rows over anything he can stand on under it.
@@ -218,9 +230,12 @@ const BUILD = {
     k.ground([['f', 10], ['u', 2], ['f', 9], ['d', 1], ['f', 14], ['u', 1], ['f', 12], ['d', 2], ['f', 8], ['u', 1], ['f', 10], ['d', 1], ['f', 9], ['u', 1], ['f', 3], ['d', 1]], 20);
     // the fields behind the hedge
     k.stand('scarecrow', 31, { z: -3 }); for (const x of [26, 28, 34]) k.stand('stook', x, { z: -3 });
-    k.stand('hedge0', 1, { z: -2, dx: 0 }); k.stand('gate5', 12, { z: -1 }); k.stand('hedge2', 36, { z: -2 }); k.stand('hedge1', 42, { z: -2 });
+    k.stand('hedge0', 1, { z: -2, dx: 0 }); k.stand('hedge2', 36, { z: -2 }); k.stand('hedge1', 42, { z: -2 });
+    // the field's fence along the road, from the first hedge down to the foot of the bank and up it, the gate hung in it
+    // at the bank's brow (its posts on the level), and on past the cross to the next hedge
+    k.fence(4, 11, { end: false }); k.fence(17, 33, { post0: false }); k.feat('gate5', 12 * TILE, 18 * TILE, { z: -1 });
     k.stand('waystone', 6); k.sign(8, 'THE GALLOWS ROAD. BELLMOURN BEHIND, PHOBOS THROUGH THE WOOD TO THE EAST.');
-    k.stand('cross', 17);
+    k.stand('cross', 24);
     for (const [x, v] of [[23, 0], [50, 2], [70, 1], [78, 0]]) k.stand('hazel' + v, x, { z: 1 });
     k.stand('oakB', 65, { z: 0, dx: 0 }); k.stand('oakA', 97, { z: 0 }); k.stand('oakB', 116, { z: 0 });   // the first oak whole on its level (columns 60 to 69), the boulder before its west roots
     k.tree(88); k.tree(106);
@@ -337,13 +352,14 @@ const BUILD = {
   // the lookout, up in the crowns over the lodge: a hunter's platform, and a perch only the Raven Step reaches
   woods_lookout(k) {
     for (let x = 0; x < k.W; x++) k.feat('cnb' + (x % 3), x * TILE + 8, k.H * TILE + 8, { z: 7 });
-    for (const x of [11, 20, 28, 36, 52, 58, 66]) k.tree(x, { foot: 26, crown: false });
+    // every trunk's own crown over it, its limbs met on the bole (no crown hung in the sky with nothing under it): a
+    // small and a great one by turns, at heights that leave gaps between them for the moon
+    for (const [x, cy, ck] of [[11, 3, 1], [20, 1, 3], [28, 3, 2], [36, 1, 5], [52, 2, 0], [58, 1, 4], [66, 3, 2]]) k.tree(x, { foot: 26, crownY: cy, crownK: ck });
     k.bough(40, 55, 24); k.bough(32, 39, 21); k.bough(24, 31, 18); k.bough(15, 24, 15);
     k.planks(60, 72, 17, 'pk'); k.bough(56, 61, 21);
     k.stand('lookout', 66, { foot: 18, dx: 0, dy: 0 });
     k.ent('vessel', 69.5, 17, { what: 'mana', id: 'woods_vessel_lookout' });   // the hunter's own: what the climb is for
     k.bough(8, 14, 7); k.ent('chest', 11, 7, { item: 'arms', id: 'woods_lookout:arms' }); k.stand('plamp', 14, { foot: 7, dx: 4, dy: 0 });
-    for (const [x, y] of [[4, 2], [30, 1], [60, 2], [76, 3], [46, 3]]) k.feat('crown' + (x % 6), x * TILE, y * TILE, { z: 3 });
     k.air(10, 70, 21, ['willowisp'], { max: 2 });
   },
   // the crossroads on the hill's crown: the gibbet, its cages over the road, and the wayside shrine of the Four Watches,
@@ -519,6 +535,25 @@ function build(r) {
   // a bough that stands well clear of the ground shows the limb that carries it, from its trunk out to its underside
   if (S && r.st !== 4 && r.st !== 6) for (const [a, b, y] of r.boughs) { const t = r.trunks.find(([x, top, g]) => x >= a - 1 && x <= b + 1 && y < g - 6 && y >= top); if (!t) continue; const cx = t[0] * TILE + 8;
     if (b - t[0] >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9 }); if (t[0] - a >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9, flip: true }); }
+  // Every bough grows out of its bole: the bole is drawn again over the bough's root (src/world.js r.reback: the bole
+  // and whatever stands in front of it, the leaves along the bough hidden behind it), so the limb comes out of its
+  // side; the bough's end there is joined (its tile runs on full thick to the bark, where a free end would taper:
+  // src/world.js reads r.bj); and over that the joint (tools/art/woods_trees.mjs bjX, bjE, bjE1, bjW, bjW1): the node
+  // across the bole's face that shows the walk where the bole hides the limb, and the collar where it leaves the bole.
+  r.bj = {}; r.reback = [];
+  if (S) for (const [a, b, y] of r.boughs) for (const [x, top, g, own] of r.trunks) { if (!own || x < a - 1 || x > b + 1 || y >= g || y < top) continue;
+    const cx = x * TILE + 8, hw = Math.round(S.tw / 2), Y = y * TILE;
+    r.reback.push([cx - hw - 1, Y - 1, hw * 2 + 2, Math.min(25, g * TILE - 8 - Y)]);   // (never down over the ground's lip)
+    if (x <= a) r.bj[y * W + a] = 'l'; else if (x >= b) r.bj[y * W + b] = 'r';
+    k.feat(x === a ? 'bjE' : x < a ? 'bjE1' : x === b ? 'bjW' : x > b ? 'bjW1' : 'bjX', cx, Y, { layer: 'over' }); }
+  // and no bole stands a bare pole between its boughs: a length of it with none takes a limb, too steep and thin to stand
+  // on, rising from behind its edge (lb0, lb1), on the side away from the last; never at his head's height over the
+  // ground, nor up under its crown's fork (tools/art/woods.mjs crowns: 123 or 162 px)
+  if (S) for (const [x, top, g, own] of r.trunks) { if (!own) continue; const half = S.tw / 2, cr = r.feats.find((f) => /^crown\d$/.test(f.k) && f.x === x * TILE + 8);
+    const busy = r.boughs.filter(([a, b]) => x >= a - 1 && x <= b + 1).map(([, , y]) => y), hi = Math.max(top + 3, cr ? Math.ceil((cr.y + (+cr.k.slice(5) < 3 ? 123 : 162)) / TILE) + 4 : 3), lo = g > H ? H - 3 : g - 6;
+    let last = 1e9, side = x & 1 ? 1 : -1;
+    for (let y = lo; y >= hi; y--) { if (busy.some((by) => by >= y - 5 && by <= y + 3) || last - y < 8) continue;
+      k.feat('lb' + ((x + y) & 1), x * TILE + 8 + side * (half - 3), y * TILE, { z: 1.9, ...(side < 0 ? { flip: true } : {}) }); last = y; side = -side; } }
   for (const [y, gap, o] of r.canopies) k.canopyNow(y, gap, o);
   // the doorways: at the foot of each end of the room, four rows clear over the floor; in the open wood a way on has no frame
   for (const l of r.links) {

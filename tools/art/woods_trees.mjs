@@ -3,7 +3,7 @@
 // river, the wind-bent thorn and the hanging tree of Gallows Hill, birch and yew among the barrows, the burnt pines
 // before Phobos. Every picture is [img, ox, oy] with its foot on the ground line. They stand on a room's back layer
 // (behind him), so a crown may come down as low as it likes; the moon is upper right.
-import { Img, hash, rng, clamp, lerp, idx, cylTone, trunk, knot, branch, roots, mass, lobe, leaves, fringe, hang, withies, outline, noose, crow,
+import { Img, hash, rng, clamp, lerp, idx, cylTone, trunk, bark, knot, branch, roots, mass, lobe, leaves, fringe, hang, withies, outline, noose, crow,
   BK, LF, RT, MO, CL, FOL, OLV, BIR, YEW, CHAR, AUT, EA, GR, FUNG, CAP, EMB, ST, OL, LICH } from './woods_kit.mjs';
 
 const HAZ = [OLV[0], OLV[1], OLV[2], OLV[3], OLV[4], OLV[5]];
@@ -35,14 +35,61 @@ export function trunkSet(style, o = {}) {
   // the limb that carries a bough: out of the bole and up to the bough's underside, 50 px out (the room lays it under a
   // bough that stands well clear of the ground, mirrored for a bough to the west: src/woods.js)
   F.br = () => { const img = new Img(56, 36); branch(img, [[2, 30], [22, 22], [38, 9], [51, 5]], 9, 5, { R: o.R, b: o.b }); outline(img, o.ol ?? OL); return [img, 0, 0]; };
+  // Where a bough meets its bole. The room draws the bole again over the bough's root (src/woods.js r.reback), so a limb
+  // comes out of the bole's side as limbs do, and lays one of these over that, its origin the bole's middle on the
+  // walk's row: the node, a swelling of the bark across the bole's face at the walk (its top lit, mossed where the
+  // boughs are, the shadow it throws on the bark under it), so what he stands on is still seen where the bole hides the
+  // limb; and the collar where the limb leaves the bole's edge, its belly flaring down into the bark. bjX: a bough that
+  // crosses the bole (the node the whole face, a collar either side); bjE a bough going east whose walk starts on the
+  // bole's face west of its middle (a@ the bole's column), bjE1 one that starts east of it (the next column); bjW, bjW1
+  // the same going west. The moon upper right in all of them (the west ones painted, not mirrored).
+  const BARKED = { oak: 1, alder: 1, char: 1 }, TR = o.R || (style === 'yew' ? RT : style === 'char' ? CHAR : BK), tb = o.b ?? (style === 'alder' || style === 'char' ? 1 : 2), RB = style === 'char' ? CHAR : BK, OLc = o.ol ?? OL, hw = Math.round(w / 2);
+  const joint = (sides, from) => { const W = w + 40, H = 30, OX = W >> 1, OY = 6, img = new Img(W, H), P = (dx, dy, c) => img.px(OX + dx, OY + dy, c), x0 = -hw - 1, x1 = hw;
+    // the node: across the whole face, or from where the walk starts on it (`from`) to the edge the limb leaves by,
+    // thinning to nothing at that start; lit to the east as the bole is
+    const span = from === undefined ? [x0 - 1, x1 + 1] : sides[0] > 0 ? [from, x1 + 1] : [x0 - 1, from], top = (dx) => o.LR ? MO[hash(dx >> 1, 3, w) > 0.4 ? 5 : 4] : style === 'char' ? CHAR[3 + (hash(dx >> 1, 3, w) > 0.6 ? 1 : 0)] : idx(TR, tb + 3);
+    // (its depth swells and dips along it, and the bole's own fissures run on over it: bark() where pieces meet)
+    for (let dx = span[0]; dx <= span[1]; dx++) { const fe = from === undefined ? 99 : Math.abs(dx - from), u = clamp((dx - x0) / (x1 - x0), 0, 1), k = dx - x0 - 1;
+      const th = fe < 5 ? Math.round(1 + fe * 0.7) : 4 + (hash(dx >> 2, 7, w) > 0.55 ? 1 : 0) - (hash(dx >> 1, 8, w) > 0.85 ? 1 : 0), fis = BARKED[style] && k >= 0 && k < w && bark(style, k, 0, w, 20).t <= -2;
+      for (let j = 0; j <= th; j++) P(dx, j, j === 0 ? top(dx) : j === th ? idx(TR, tb - 2) : idx(TR, tb + (j === 1 ? 1 : j === 2 ? 0 : -1) + (u > 0.8 ? 1 : u < 0.2 ? -1 : 0) - (fis && j > 1 ? 2 : 0)));
+      if (th >= 3 && (dx & 1)) P(dx, th + 1, idx(TR, tb - 2)); }   // its shadow on the bark under it, dithered
+    // a collar where the limb leaves the bole's edge: its belly flares from the limb's own (row 7) down to row 13 at
+    // the bark, shaded round as the limb is, outlined under; its top is the node's
+    for (const s of sides) { const e = s > 0 ? x1 : x0; for (let d = 0; d < 11; d++) { const dx = e + s * d, dep = Math.round(6 * Math.pow(1 - d / 11, 1.8)), bot = 7 + dep;
+        for (let y = 3; y < bot; y++) { const q = y / (bot - 1); P(dx, y, idx(RB, 3 + (q < 0.5 ? 0 : q < 0.8 ? -1 : -2))); } P(dx, bot, OLc);
+        if (d >= 0 && d < 3) { P(dx, 0, top(dx)); P(dx, 1, idx(RB, 4)); P(dx, 2, idx(RB, 3)); } }
+      P(e, 0, top(e)); }
+    return [img, OX, OY]; };
+  F.bjX = () => joint([-1, 1]); F.bjE = () => joint([1], -8); F.bjE1 = () => joint([1], 8); F.bjW = () => joint([-1], 8); F.bjW1 = () => joint([-1], -8);
+  // a limb off a bare length of bole, rising from behind its edge (src/woods.js gives one to a trunk that would stand a
+  // bare pole between its boughs): no bough, it climbs too steep and thin to stand on, and ends in twigs (and in a leafy
+  // stretch, o.LR, a spray of leaves). Its origin is its root; the room mirrors it for the west side.
+  for (let v = 0; v < 2; v++) F['lb' + v] = () => { const img = new Img(66, 56), L = v ? 0.8 : 1, tip = [Math.round(58 * L), 8 + v * 8];
+    branch(img, [[3, 52], [Math.round(20 * L), 41], [Math.round(40 * L), 24], tip], 8, 1.5, { R: TR, b: tb });
+    branch(img, [[Math.round(24 * L), 38], [Math.round(30 * L), 27], [Math.round(31 * L), 17]], 3, 1, { R: TR, b: tb });   // a twig up off it
+    branch(img, [[Math.round(44 * L), 21], [Math.round(53 * L), 24]], 2, 1, { R: TR, b: tb });
+    if (o.LR) { lobe(img, tip[0] - 1, tip[1] + 1, 9, 6, 300 + v * 7 + w, { R: o.LR, b: 1, size: 4 }); lobe(img, Math.round(33 * L), 17, 6, 4, 320 + v * 7 + w, { R: o.LR, b: 1, size: 4 }); }
+    outline(img, OLc); return [img, 3, 52]; };
   return F;
 }
 // a bole close to the eye, in front of him (14 px: narrower than a man, it never hides one), black against the wood, the moon down its
 // east edge; its foot on the ground line, its head out of the top of the view. Only ever at the ends of a room.
-export function foreBole(NT, rim, seed = 3) { const W = 18, H = 344, img = new Img(W, H);
-  for (let y = 0; y < H; y++) { const fl = y > H - 14 ? Math.round(((y - (H - 14)) / 14) ** 2 * 2) : 0, x0 = 2 - fl, x1 = 16 + fl;
+// It keeps its limbs high, over the heads of everyone (two, one each way, climbing out of the view), so it is a tree
+// and not a pole; they are black as it is, the moon along their upper edges.
+export function foreBole(NT, rim, seed = 3) { const M = 52, W = 18 + M * 2, H = 344, img = new Img(W, H);
+  const limb = (pts, w0, w1) => { let tot = 0; for (let i = 1; i < pts.length; i++) tot += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); let acc = 0;
+    for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], L = Math.hypot(bx - ax, by - ay), n = Math.ceil(L * 2);
+      for (let k = 0; k <= n; k++) { const t = k / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, r = lerp(w0, w1, (acc + L * t) / tot) / 2;
+        for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) for (let dx = -Math.ceil(r); dx <= Math.ceil(r); dx++) { if (dx * dx + dy * dy > r * r + 0.3) continue; const X = Math.round(x) + dx, Y = Math.round(y) + dy;
+          img.px(X, Y, dy < -r + 1.2 ? NT[1] : NT[0]); } }
+      acc += L; }
+    // the moon on its upper edge: the topmost pixel of each column it covers, where that column has sky over it
+    for (let x = 0; x < W; x++) for (let y = 1; y < H; y++) if (img.a(x, y) && !img.a(x, y - 1) && (x < M || x >= M + 18)) { img.px(x, y, (x + y) % 5 ? rim : NT[1]); break; } };
+  limb([[M + 4, H - 252], [M - 14, H - 270], [M - 34, H - 300], [M - 48, H - 330]], 7, 1.5); limb([[M - 16, H - 272], [M - 26, H - 274], [M - 38, H - 272]], 2.5, 1);
+  limb([[M + 14, H - 214], [M + 30, H - 236], [M + 44, H - 262], [M + 50, H - 290]], 6, 1.5); limb([[M + 33, H - 240], [M + 44, H - 238]], 2, 1);
+  for (let y = 0; y < H; y++) { const fl = y > H - 14 ? Math.round(((y - (H - 14)) / 14) ** 2 * 2) : 0, x0 = M + 2 - fl, x1 = M + 16 + fl;
     for (let x = x0; x < x1; x++) { const k = x - x0, col = k >> 1, run = hash(col, Math.floor((y + hash(col, 1, seed) * 30) / 12), seed); img.px(x, y, x === x1 - 1 ? rim : x >= x1 - 3 ? NT[1] : run < 0.2 && k > 3 ? NT[1] : NT[0]); } }
-  return [img, 9, H - 1]; }
+  return [img, M + 9, H - 1]; }
 // a crown over a climbing trunk (hangs from y 0): three shapes
 export function crownPic(shape, s, seed, R = FOL) {
   const W = Math.round(260 * s), H = Math.round(150 * s), img = new Img(W, H), cx = W / 2;

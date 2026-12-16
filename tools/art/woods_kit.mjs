@@ -177,22 +177,58 @@ export function boulder(img, x0, y0, w, h, seed, o = {}) {
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!A(x, y)) continue;
     const u = (x - x0) / w, v = (y - y0) / h, face = Math.floor((u * 3 + hash(Math.floor(u * 3), 1, seed) * 0.6)); let t = b + (face >= 2 ? 1 : face === 0 ? -1 : 0) - (v > 0.7 ? 1 : 0);
     if (!A(x, y - 1)) t += 2; else if (!A(x + 1, y)) t += 1; else if (!A(x - 1, y)) t -= 1;
-    if (hash(Math.floor(x / 4), Math.floor(y / 3), seed + 5) > 0.9 && v > 0.2) t -= 1;   // a pitted cluster
+    const stn = fbm(x, y, 7, seed + 5); if (stn < 0.3 && v > 0.15) t -= 1; else if (stn > 0.72 && u > 0.4) t += 1;   // stains and paler beds in the stone
+    if (hash(x, y, seed + 6) > 0.95) t -= 1; else if (hash(x, y - 1, seed + 6) > 0.95 && v > 0.1) t += 1;   // pits, the lower lip of each lit
     let c = idx(R, t);
     if (o.moss !== false && (!A(x, y - 1) || !A(x, y - 2) || (!A(x, y - 3) && hash(x >> 1, 0, seed) > 0.4)) && u > 0.12) c = idx(MR, !A(x, y - 1) ? 5 : 3);
     img.px(x, y, c); }
 }
-// a standing stone: a tall slab with a slant top and a leaning line, faces in two planes, lichen, a worn mark
+// ---------------------------------------------------------------- surfaces (the set pieces' materials)
+// smooth value noise, 0..1, on cells of c px (patches with no grid in them), and three octaves of it
+export function vnoise(x, y, c, seed) { const fx = x / c, fy = y / c, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, s = (q) => q * q * (3 - 2 * q), h = (a, b) => hash(a, b, seed);
+  return (h(i, j) * (1 - s(u)) + h(i + 1, j) * s(u)) * (1 - s(v)) + (h(i, j + 1) * (1 - s(u)) + h(i + 1, j + 1) * s(u)) * s(v); }
+export const fbm = (x, y, c, seed) => vnoise(x, y, c, seed) * 0.55 + vnoise(x, y, c / 2, seed + 7) * 0.3 + vnoise(x, y, c / 4, seed + 13) * 0.15;
+// the moon on a rounded surface whose normal is (nx, ny, nz) (ny down): -1..1, lit from the upper right and toward the eye
+const LMx = 0.5, LMy = -0.62, LMz = 0.6, LMn = Math.hypot(LMx, LMy, LMz);
+export const moonOn = (nx, ny, nz) => (nx * LMx + ny * LMy + nz * LMz) / LMn;
+// the normal of a dome (an ellipse's upper half seen side on) at its normalised (u, v)
+export const domeN = (u, v) => { const z = Math.sqrt(Math.max(0, 1 - u * u - v * v)); return [u, v, z]; };
+// Weathered stone, a pixel of a slab whose face runs u 0..1 west to east (the moon on its east planes): planes that
+// meet at edges that wander, broad stains in the stone (no grid), pitting with the lip under each pit lit, and lichen
+// in rosettes, their rims paler. Returns a colour, or the step to add with o.step.
+export function stoneAt(x, y, u, seed, o = {}) {
+  const R = o.R || ST, b = o.b ?? 3, w = (fbm(0, y, 18, seed + 3) - 0.5) * 0.22, uu = u + w;
+  let t = b + (uu > 0.66 ? 1 : uu < 0.18 ? -1 : 0) + (uu > 0.9 ? 1 : 0);
+  const st = fbm(x, y, 11, seed); if (st < 0.32) t -= 1; else if (st > 0.7 && uu > 0.4) t += 1;   // stains, and the stone's paler beds
+  const pit = hash(x, y, seed + 17); if (pit > 0.955) t -= 2; else if (hash(x, y - 1, seed + 17) > 0.955) t += 1;   // a pit, its lower lip lit
+  if (o.lichen !== false) { const l = fbm(x, y, 6, seed + 29); if (l > 0.66 && uu > 0.22) return idx(o.LR || LICH, l > 0.71 ? 1 + (uu > 0.6 ? 1 : 0) : 2 + (uu > 0.6 ? 1 : 0)); }
+  return idx(R, t); }
+// a standing stone: a tall slab with a slant top and a leaning line, faces in planes, cracks down it, lichen, the
+// grass and earth darkening its foot, its top and its east edge taking the moon
 export function menhir(img, cx, yb, w, h, seed, o = {}) {
   const R = o.R || ST, b = o.b ?? 3, r = rng(seed), lean = o.lean ?? (r() - 0.5) * 0.16, slant = (r() - 0.5) * 0.5, sh = 4 + r() * 6;
-  for (let j = 0; j < h; j++) { const y = yb - 1 - j, v = j / h, ww = w * (0.78 + 0.22 * (1 - v) - (v > 0.9 ? (v - 0.9) * 2.4 : 0)) + (hash(j >> 3, 1, seed) - 0.5) * 2, c0 = cx + lean * j;
-    for (let k = Math.round(c0 - ww / 2); k < Math.round(c0 + ww / 2); k++) { const u = (k - (c0 - ww / 2)) / ww; if (j > h - sh - slant * (u - 0.5) * w) continue;
-      let t = b + (u > 0.62 ? 1 : u < 0.16 ? -1 : 0) - (v < 0.08 ? 1 : 0); if (hash(k >> 2, y >> 3, seed + 2) > 0.86) t -= 1; if (u > 0.62 && hash(k >> 1, y >> 4, seed + 4) > 0.8) t += 1;
-      let c = idx(R, t); if (o.lichen !== false && hash(k >> 2, y >> 2, seed + 9) > 0.86 && u > 0.3) c = idx(o.LR || LICH, 1 + (u > 0.6 ? 1 : 0));
-      img.px(k, y, c); } }
+  const m = new Img(img.w, img.h), U = new Float32Array(img.w * img.h);
+  for (let j = 0; j < h; j++) { const y = yb - 1 - j, v = j / h, ww = w * (0.78 + 0.22 * (1 - v) - (v > 0.9 ? (v - 0.9) * 2.4 : 0)) + (fbm(0, j, 9, seed) - 0.5) * 3, c0 = cx + lean * j;
+    for (let k = Math.round(c0 - ww / 2); k < Math.round(c0 + ww / 2); k++) { const u = (k - (c0 - ww / 2)) / ww; if (j > h - sh - slant * (u - 0.5) * w) continue; m.px(k, y, 0xff000000); if (m.in(k, y)) U[y * img.w + k] = u; } }
+  // two or three cracks, wandering down from the top or in from an edge
+  const crack = new Set(); for (let n = 0; n < 2 + (seed % 2); n++) { let x = cx + (r() - 0.5) * w * 0.6, y = yb - h + sh + r() * h * 0.3; const L = h * (0.25 + r() * 0.35);
+    for (let i = 0; i < L; i++) { crack.add(Math.round(x) + ',' + Math.round(y)); y += 1; x += (vnoise(i, n, 5, seed + 40) - 0.5) * 1.4; } }
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!m.a(x, y)) continue; const u = U[y * img.w + x], j = yb - 1 - y;
+    let c = stoneAt(x, y, u, seed, { R, b, LR: o.LR, lichen: o.lichen });
+    if (crack.has(x + ',' + y)) c = idx(R, b - 2); else if (crack.has(x - 1 + ',' + y) && u > 0.3) c = idx(R, b + 1);   // a crack, its east lip lit
+    if (j < 6 && hash(x, j, seed + 50) < 0.5 + (6 - j) * 0.08) c = j < 2 ? idx(EA, 1) : idx(R, b - 2);   // the foot, earth-stained
+    if (!m.a(x + 1, y) && u > 0.5) c = idx(R, b + 2);   // the east edge in the moon
+    img.px(x, y, c); }
   // the top edge takes the moon
-  for (let k = Math.round(cx - w); k < cx + w; k++) for (let y = yb - h - 4; y < yb; y++) if (img.a(k, y)) { img.px(k, y, idx(R, b + 2)); if (img.a(k, y + 1)) img.px(k, y + 1, idx(R, b + 1)); break; }
+  for (let k = Math.round(cx - w); k < cx + w; k++) for (let y = yb - h - 4; y < yb; y++) if (m.a(k, y)) { img.px(k, y, idx(R, b + 2 + (U[y * img.w + k] > 0.5 ? 1 : 0))); if (m.a(k, y + 1)) img.px(k, y + 1, idx(R, b + 1)); break; }
 }
+// a slab laid flat (a lintel, a capstone, a kerb): from (x0, top) w wide and h deep, its top edge wandering by `wob`;
+// its upper face takes the moon, its front face in the stone's planes, its underside dark, its broken ends rough
+export function slab(img, x0, top, w, h, seed, o = {}) { const R = o.R || ST, b = o.b ?? 3, wob = o.wob ?? 2;
+  for (let x = x0; x < x0 + w; x++) { const t0 = top + Math.round((fbm(x, 0, 24, seed) - 0.5) * 2 * wob), bot = top + h - Math.round(fbm(x, 9, 12, seed + 1) * (o.rag ?? 3)), u = (x - x0) / w;
+    for (let y = t0; y < bot; y++) { const j = y - t0; let c = j === 0 ? idx(R, b + 3) : j < (o.face ?? 3) ? idx(R, b + 2) : stoneAt(x, y, 0.45 + (u - 0.5) * 0.3, seed, { R, b, LR: o.LR, lichen: o.lichen });
+      if (y >= bot - 2) c = idx(R, b - 2 + (y === bot - 2 ? 1 : 0)); img.px(x, y, c); } } }
+
 // Dry-stone walling: courses of their own heights, stones of their own lengths, no two joints over each other. Each stone
 // is lit along its top and down its east end (the moon), sits a step down along its foot, has its corners worn off into
 // the joints, and its own tone a step either way; pitting in pairs, and lichen on a few. o.foot: the last rows go a
