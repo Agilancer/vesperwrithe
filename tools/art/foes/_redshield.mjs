@@ -133,7 +133,7 @@ function dust(L, T, at, n, w) {
 
 const R = plateRig({
   M, k: K, wide: 1.14, chest: 1.06, armW: 0.98, rim: 4, helm: SALLET, neck: 0.4, mail: MAIL, pauldron: 0.84, farPauldron: 0.8,
-  stand: { hip: [0, 36], lean: 2, curl: 0, anT: [10, 50], w: 98, afT: [10, 35], hf: 'fist', fn: [6, 0, 0], ff: [-7, 0, 0] },
+  stand: { hip: [0, 35], lean: 2, curl: 0, anT: [10, 49], w: 98, afT: [10, 34], hf: 'fist', fn: [6, 0, 0], ff: [-7, 0, 0] },
   wlen: WLEN, leg,
   springs: { sk: ['hip', 0.09, 0.22, 1.3, 0.5] },
   weapon: sword,
@@ -205,14 +205,14 @@ function anims() {
   // shield and the point settling a pixel and lifting
   const idle = { loop: true, frames: [
     f(12, P({})),
-    f(8, P({ hy: -1, afT: [10, 34], anT: [10, 49] })),
-    f(12, P({ hy: -1, afT: [10, 34], anT: [10, 49], w: 100 })),
+    f(8, P({ hy: -1, afT: [10, 33], anT: [10, 48] })),
+    f(12, P({ hy: -1, afT: [10, 33], anT: [10, 48], w: 100 })),
     f(8, P({ w: 100 })),
   ] };
   // walk: the line's march, each foot planted five frames of eight; the shield and the point ride the steps, the skirt
   // a beat behind
   const W = { adv: 3.25, x0: 6, n: 8, pl: 5, lift: [3, 4.8, 2.6] }, plant = planter(W);
-  const bob = [0, -1, 0, 1, 0, -1, 0, 1], roll = [0.3, 0.4, 0.2, -0.1, -0.3, -0.4, -0.2, 0.1];
+  const bob = [-1, 0, 0, 0, -1, 0, 0, 0], roll = [0.3, 0.4, 0.2, -0.1, -0.3, -0.4, -0.2, 0.1];
   const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(5, P({
     hip: [0, 35 + bob[i]], lean: 5 + roll[i] * 2, tw: roll[i], fn: plant(i), ff: plant(i + 4),
     anT: [10 + roll[i], 48 + bob[(i + 7) % 8]], afT: [10 - roll[i], 33 + bob[(i + 7) % 8]],
