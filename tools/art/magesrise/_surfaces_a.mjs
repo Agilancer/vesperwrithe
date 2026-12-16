@@ -7,34 +7,34 @@
 //                                                     joined by etched lines (some still glowing violet, some spent), tarnish under nails
 //   mr_interlace        Interlace ward-lattice        a pierced stone screen between mullions: diagonal straps weaving over and under,
 //                                                     a ring knotted round every other crossing, dark behind, a ward-glow far back
-//   mr_runic_drum       Runic drum masonry (256)      two stair turrets' round courses (blocks narrowing toward their sides, banded for
-//                                                     roundness, block by block) under one projecting string course with runes cut round it
-//   mr_scorched         Spell-scorched stone          upright orthostat slabs between thin bond courses, struck by spells: shallow fused
-//                                                     craters with a dull violet crescent, soot thrown upward in tongues, cracks
-//   mr_crystal_outcrop  Crystal outcrop               the Rise's bedrock in wavy beds with slanted joints, violet and blue crystal clusters
-//                                                     breaking out of it, broken rock collars round them
-//   mr_ward_plaster     Stencilled ward-plaster (256) blue-washed plaster: a sparse diaper of stencilled ward-knots, a glyph border,
-//                                                     a dado of ochre-framed panels, a skirting, damp rising, a settlement crack
-//   mr_chain_sealed     Chain-sealed wall (256)       stack-bonded ward-stone slabs with bronze cramps and ward roundels, the Duke's
+//   mr_runic_drum       Runic drum masonry (256)      one stair turret's round courses (blocks narrowing toward both sides, brightest
+//                                                     right of centre) under one projecting string course with runes cut round it
+//   mr_scorched         Spell-scorched stone (256)    upright orthostat slabs between thin bond courses, struck once: a fused crater
+//                                                     ringed by a glassy shock weal, soot thrown upward, cracks
+//   mr_crystal_outcrop  Crystal outcrop (256)         fractured crystalline bedrock: angular masses, joints at 30-60 degrees, violet and
+//                                                     blue prisms breaking out of the fractures, broken rock collars round them
+//   mr_ward_plaster     Stencilled ward-plaster (256) blue-washed plaster: a sparse diaper of stencilled ward-knots and one glyph
+//                                                     frieze, a settlement crack (no dado or skirting: the field only)
+//   mr_chain_sealed     Chain-sealed wall (256)       half-bonded ward-stone slabs with ward roundels, bronze cramps at the staples, the Duke's
 //                                                     heavy ochre chains swagged across from iron staples, padlocked, a loose end hanging
 //   mr_bell_wall        Ward-bell wall (256)          thin dry-laid slate-stone beds, two iron rails on knees hung with small bronze
 //                                                     ward-bells of several sizes, one hook empty, one bell cracked
 //   mr_voussoir         Glyph-key blind arcade (256)  random-range walling with a run of blind arches on imposts, radial voussoirs, the
 //                                                     keystone of each cut with its own glyph, infill of small courses, a cornice over
 //   mr_slate_skin       Slate-hung tower skin (64)    lozenge-cut slates hung on point in offset rows, each a diamond with its shadow
-//                                                     on the slate below, copper tingles, one slipped to the batten
+//                                                     on the slate below, one slipped to the batten
 //  floors (C, D)  (row 0 is the lit walking crust; the game shows the top 32 rows; the last row is a lit arris)
 //   mr_tumbling         Tumbling-block marquetry (64) a lit coping over a band of small three-stone rhombs (pale, violet, black)
 //                                                     between brass fillets, dark plinth slabs under
-//   mr_ward_circle      Ward-circle inlay (128)       a brass ring let flush into the walking crust, its dowels pinned down into the flags
-//                                                     in the floor's face every 128, plain flags between
+//   mr_ward_circle      Ward-circle inlay (128)       a brass ring let flush into the walking crust every 128, its dowel ends just
+//                                                     under it, plain flags between
 //   mr_glyph_threshold  Glyph-cut threshold slabs     long worn threshold slabs, one seal cut in each (a rune in a lozenge), courses under
 //   mr_plinth_flags     Stepped plinth flags (64)     the Rise's plinth: every course a step, its weathered set-off lit, shadow under
-//   mr_crystal_bedrock  Quarried bedrock              the rock hewn in lifts, each dressed with curved pick strokes, three geodes cut
-//                                                     through (banded rind, crystal teeth), a crystal vein crossing the lifts
+//   mr_crystal_bedrock  Quarried bedrock              the rock hewn in lifts, wedge cracks with short branches, two thin veins of dull
+//                                                     violet crystal beaded along the cracks they grew in
 //   mr_loggia_paving    Loggia pavement (64)          polished onyx-banded slabs (wavy laminae) on a lime bed over a dark course, rubble fill
-//   mr_ward_channel     Iron-grated ward culvert      a kerb course, and under it once a bay the culvert's arch, its mouth closed by an
-//                                                     iron grate, ward water lying level in it with one cool sheen row and a faint glow
+//   mr_ward_channel     Iron-grated ward channel      once a bay a channel cut into the walking surface, its grate flush in the crust,
+//                                                     a dim glow under the bars, ward water lying level below with one cool sheen row
 //   mr_crystal_gravel   Crystal-and-slate gravel (64) flat slate flakes lapping each other in dark grit, a few crystal shards lying flat
 //  ceilings (D, E)  (the soffit is the last rows; the game shows the bottom 32 rows)
 //   mr_ceil_coffers     Coffered ceiling (64)         dim beads on a beam grid, coffers sunk in two frames, a carved ward ring and rune each
