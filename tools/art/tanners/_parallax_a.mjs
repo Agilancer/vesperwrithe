@@ -44,7 +44,7 @@ export const terraces = strip(256, { moon: [446, 30, 9], clouds: [[58, 12, 4, 1.
   });
   ctx.layer(0.38, (B) => flight(B, 226, H - 1, 292, yM, { seed: 6, rise: 13, rh: 32, shadow: false }));
   ctx.layer(0.28, (B) => { tannery(B, { x0: 452, w: 112, yb, g: 92, lofts: [60], door: [36, 'lintel', 1], wins: [[90, 'dark', 1]], hatch: 86, hoist: 1, roof: 'eave', seed: 21 });
-    hideFrame(B, 300, 364, yb - 96, yb, { seed: 4 }); hideFrame(B, 150, 208, yb - 88, yb, { seed: 7 }); });
+    hideFrame(B, 330, 394, yb - 96, yb, { seed: 4 }); hideFrame(B, 140, 198, yb - 88, yb, { seed: 7 }); });
   lane(ctx.T, 5, { seed: 3 }); });
 
 export const ITEMS = [

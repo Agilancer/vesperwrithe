@@ -32,7 +32,7 @@ const NN = new Map(); export const nearest = (c) => { let r = NN.get(c); if (r) 
 export const HAZE = mix(Cd[2], Cd[3], 0.75);
 export function fog(B, t, H, so) { const cache = new Map(); for (let y = 0; y < H; y++) { const tone = so.fogTo ?? HAZE, key0 = y >> 3; for (let x = 0; x < W; x++) { const c = B.d[y * W + x]; if (!(c >>> 24)) continue; const key = c + ':' + key0; let r = cache.get(key); if (r === undefined) { r = nearest(mix(c, tone, t) | 0xff000000); cache.set(key, r); } B.d[y * W + x] = r; } } }
 export function rimL(B, t, H, so) { const src = new Uint32Array(B.d); const A = (x, y) => (y >= 0 && y < H ? src[y * W + (((x % W) + W) % W)] >>> 24 : 0);
-  for (let y = 0; y < H; y++) { const tn = so.fogTo ?? HAZE, rc = nearest(mix(St[5], tn, Math.min(0.8, t * 1.1)) | 0xff000000), rr = nearest(mix(St[4], tn, Math.min(0.8, t * 1.1)) | 0xff000000);
+  for (let y = 0; y < H; y++) { const tn = so.fogTo ?? HAZE, rc = nearest(mix(St[5], tn, Math.min(0.75, t * 0.75)) | 0xff000000), rr = nearest(mix(St[4], tn, Math.min(0.75, t * 0.85)) | 0xff000000);
     for (let x = 0; x < W; x++) { if (!A(x, y)) continue; if (!A(x, y - 1)) B.d[y * W + x] = rc; else if (!A(x + 1, y)) B.d[y * W + x] = rr; } } }
 export function comp(T, B) { for (let i = 0; i < B.d.length; i++) if (B.d[i] >>> 24) T.d[i] = B.d[i]; }
 // a strip: the sky (or an interior's back wall: so.interior = fn(T, H)), then layers: ctx.layer(t, fn) paints fn(B, H) on a clear layer, fogs it by t, rims it, lays it over
