@@ -220,6 +220,7 @@ export const F = {
   telegraph(e, kind = 'glint', ticks = 6, o = {}) {
     if (kind === 'rune') return F.rune(o.x ?? G.player.x, o.y ?? G.player.y, ticks, o);
     e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null };
+    e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true;   // a hand-made tell stands in for the automatic one on this play
     if (F.seen(e, 40)) sfx(kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
   },
   rune(x, y, ticks = 24, o = {}) { const r = { x, y, t: 0, n: ticks, w: o.w || 16, to: o.to || null }; (G.runes || (G.runes = [])).push(r); return r; },

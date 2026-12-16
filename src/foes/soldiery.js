@@ -193,10 +193,10 @@ B.redbow = { poise: 0.1, free: shooter(80, 230, [90, 130]), rel: loose(BOLT, 5.2
 B.redshield = { poise: 0.3,
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), r = reach(e, F, 'attack');
-    if (e.counter && e.cd <= 0 && adx < 60 && level(e, F, 40)) { bulwark(e, F); return; }
+    if (e.counter && e.cd <= 0 && adx < 48 && level(e, F, 40)) { bulwark(e, F); return; }
     const march = e.cd > 0 && adx > 28 && adx < 170 && level(e, F, 50);
     if (close(e, F, march ? 28 : r - 6)) { if (march) e.want = 0; return; } F.face(e);
-    if (e.cd <= 0 && level(e, F, 36) && adx < r + 4) { play(e, F, 'attack'); e.cd = F.irnd(60, 90); }
+    if (e.cd <= 0 && level(e, F, 36) && adx < r + 4) { play(e, F, 'attack'); e.cd = F.irnd(40, 65); }
   },
   guard(e, dmg, a, F) {
     const front = sgn(F.p.x - e.x) === e.face, up = IDLE[e.state] || e.state === 'block';
@@ -205,12 +205,14 @@ B.redshield = { poise: 0.3,
     if (!up) return true;
     play(e, F, 'block'); e.blocks = (e.blocks || 0) + 1; e.kb = -e.face * 1.2; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false;
   },
-  block(e, F) { if (e.at > 14) { if (e.counter) bulwark(e, F); else rest(e, F); } },
-  gbreak(e, F) { if (F.frame(e) === 1 && !e.tgk) { e.tgk = 1; tell(e, F, 'heavy', 22, [4, -46, 26, 44]); } if (F.done(e)) { force(e, 'attack', 'drive'); e.sp = 0; } },
-  drive(e, F) { const i = F.frame(e); if (i >= 2 && i <= 3) { if (!e.sp) { e.sp = 3; F.trail(e, 10); } stepBy(e, F, e.face * e.sp); e.sp *= 0.85; } if (F.done(e)) { force(e, 'idle', 'recover'); e.rt = 0; e.behind = 0; } },
+  block(e, F) { if (e.at > 14) { if (e.counter && Math.abs(F.dx(e)) < 48) bulwark(e, F); else rest(e, F); } },
+  gbreak(e, F) { if (F.frame(e) === 1 && !e.tgk) { e.tgk = 1; tell(e, F, 'heavy', 22, [4, -46, 26, 44]); } shove(e, F, 2.6); if (F.done(e)) { force(e, 'attack', 'drive'); e.sp = 0; } },
+  drive(e, F) { shove(e, F, 3); if (F.done(e)) { force(e, 'idle', 'recover'); e.rt = 0; e.behind = 0; } },
   recover(e, F) { if (sgn(F.dx(e)) !== e.face) { if (++e.behind >= 26) { e.face = -e.face; e.behind = 0; } } else e.behind = 0; if (++e.rt > 36) rest(e, F, Math.max(e.cd, 20)); },
 };
-function bulwark(e, F) { F.face(e); if (!play(e, F, 'attack', 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; e.tgk = 0; e.cd = F.irnd(70, 100); }
+// the shield driven in with his whole weight: a slide on the shove's live frames
+function shove(e, F, v) { const i = F.frame(e); if (i >= 2 && i <= 3) { if (!e.sp) { e.sp = v; F.trail(e, 10); } stepBy(e, F, e.face * e.sp); e.sp *= 0.85; } }
+function bulwark(e, F) { F.face(e); if (!play(e, F, 'attack', 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; e.tgk = 0; e.sp = 0; e.cd = F.irnd(70, 100); }
 B.redsword = { poise: 0.15, free: line([45, 75]) };
 // Sergeant: two fingers to his lips: the whistle brings two more of the line.
 B.sergeant = { poise: 0.25, heavy: true,

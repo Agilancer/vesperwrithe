@@ -105,7 +105,7 @@ AI.bonespear = (e, F) => {
   if (ad < 24 && e.t >= (e.brT || 0)) { e.brT = e.t + 70; if (F.hopBack(e, 0.85)) { e.mv.after = (q) => { q.cd = Math.min(q.cd, 4); }; return; } }
   if (e.cd <= 0 && ad < 46 && dy < -36 && dy > -110 && F.claimToken(e)) { e.state = 'thrustUp'; play(e, F, 'thrustUp'); return; }
   if (e.cd <= 0 && ad > 24 && ad < 76 && Math.abs(dy) < 30) { if (F.claimToken(e)) { e.state = 'thrust'; play(e, F, 'thrust'); e.at = 9; e.poke = true; } else e.cd = F.irnd(14, 26); return; }
-  keepAt(e, F, 40, 62);
+  if (!keepAt(e, F, 40, 62) && e.cd > 0) F.weave(e, 38, 66);   // at its pike's length: footsies until the next thrust
 };
 
 // keeps well off, pacing; draws to the cheek and holds, then looses flat when he is level, high over obstacles when
@@ -144,10 +144,11 @@ AI.boneshield = {
   think(e, F) {
     const ad = Math.abs(F.dx(e));
     if (e.state === 'bash' || e.state === 'chop' || e.state === 'gbreak') {
-      blow(e, F);
-      if (e.state === 'gbreak' && fr(e, F) === 1 && !e.dl) { e.dl = 1; F.telegraph(e, 'heavy', 28, { tip: [6, -46, 24, 46] }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
+      blow(e, F); const i = fr(e, F);
+      if ((e.state === 'gbreak' && i >= 2 && i <= 3) || (e.ctr && i >= 3 && i <= 4)) { if (!e.sp) e.sp = 3; F.walk(e, e.sp); e.sp *= 0.85; }   // the counter put in with its weight
+      if (e.state === 'gbreak' && i === 1 && !e.dl) { e.dl = 1; F.telegraph(e, 'heavy', 28, { tip: [6, -46, 24, 46] }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
       if (F.done(e)) {
-        if (e.state === 'gbreak') { e.state = 'chop'; e.ctr = true; play(e, F, 'chop', true); return; }
+        if (e.state === 'gbreak') { e.state = 'chop'; e.ctr = true; e.sp = 0; play(e, F, 'chop', true); return; }
         if (e.ctr) { e.ctr = false; e.state = 'recover'; play(e, F, 'idle'); e.rt = 0; e.behind = 0; return; }
         e.state = 'idle'; e.cd = F.irnd(40, 70); F.releaseToken(e);
       }
@@ -157,21 +158,23 @@ AI.boneshield = {
       if (Math.sign(F.dx(e)) !== e.face) { if (++e.behind >= 26) { e.face = -e.face; e.behind = 0; } } else e.behind = 0;
       if (++e.rt > 36) { e.state = 'idle'; e.cd = Math.max(e.cd, 20); F.releaseToken(e); } return;
     }
-    if (e.state === 'block') { if (F.done(e)) { e.state = 'idle'; if (!(e.counter && guardBreak(e, F))) e.cd = Math.min(e.cd, 12); } return; }
+    if (e.state === 'block') { if (F.done(e)) { e.state = 'idle'; if (!(e.counter && near(e, F, 48, 40) && guardBreak(e, F))) e.cd = Math.min(e.cd, 12); } return; }
     F.face(e); e.cd--;
-    if (e.counter && e.cd <= 0 && near(e, F, 60, 40) && guardBreak(e, F)) return;
+    if (e.counter && e.cd <= 0 && near(e, F, 48, 40) && guardBreak(e, F)) return;
     if (e.cd <= 0 && near(e, F, 30, 40)) { if (F.claimToken(e)) { e.state = 'bash'; play(e, F, 'bash'); } else e.cd = F.irnd(14, 26); return; }
     if (e.cd <= 0 && near(e, F, 46, 50)) { if (F.claimToken(e)) { e.state = 'chop'; play(e, F, 'chop'); } else e.cd = F.irnd(14, 26); return; }
-    if (ad > 26) { play(e, F, 'walk'); if (!stride(e, F)) play(e, F, 'idle'); } else play(e, F, 'idle');   // the march: shield up all the way in
+    if (e.cd > 24 && ad < 34) { e.state = keepAt(e, F, 46, 400) ? 'walk' : 'idle'; return; }   // between blows it gives ground behind the pavise, then marches in again
+    e.state = 'idle';   // the march: shield up all the way in (a kerb too tall for its feet is hopped)
+    if (ad > 26) { play(e, F, 'walk'); e.state = 'walk'; if (!stride(e, F) && F.navStep(e, e.face * 2) !== 0) { play(e, F, 'idle'); e.state = 'idle'; } } else play(e, F, 'idle');
   },
   hit(e, dmg, a, F) {
-    const front = Math.sign(F.p.x - e.x) === e.face, guarded = e.state === 'idle' || e.state === 'block' || (e.state === 'chop' && fr(e, F) > 4);
+    const front = Math.sign(F.p.x - e.x) === e.face, guarded = e.state === 'idle' || e.state === 'walk' || e.state === 'block' || (e.state === 'chop' && fr(e, F) > 4);
     const breaks = a.cls === 'heavy' || a.kind === 'crush' || a.id === 'mace' || a.el;   // a great blade, a mace, or power
     if (front && !breaks && e.state === 'gbreak' && fr(e, F) < 2) { F.sfx('thud'); return false; }   // the pavise is up in the counter's tell too
     if (front && guarded && !breaks) { play(e, F, 'block', true); e.state = 'block'; F.sfx('thud'); e.blocks = (e.blocks || 0) + 1; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false; }
   },
 };
-function guardBreak(e, F) { if (!F.claimToken(e)) return false; F.face(e); e.counter = false; e.state = 'gbreak'; play(e, F, 'bash', true); e.dl = 0; e.cd = F.irnd(70, 100); return true; }
+function guardBreak(e, F) { if (!F.claimToken(e)) return false; F.face(e); e.counter = false; e.state = 'gbreak'; play(e, F, 'bash', true); e.dl = 0; e.sp = 0; e.cd = F.irnd(70, 100); return true; }
 
 // lumbers in shaking the floor; smashes its thighbone down on him close, stamps a shock along the floor from further
 AI.bonegiant = (e, F) => {

@@ -163,7 +163,7 @@ B.shieldknight = {
   },
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
-    if (e.counter && e.cd <= 0 && adx < 60 && level(e, F, 50)) { counter(e, F, 'bash'); return; }
+    if (e.counter && e.cd <= 0 && adx < 48 && level(e, F, 50)) { counter(e, F, 'bash'); return; }
     // on his cooldown he does not stand: he marches in behind the shield, square to you, until he is on you
     const march = e.cd > 0 && adx > 30 && adx < 170 && level(e, F, 50);
     if (close(e, F, march ? 30 : reach(e, F, 'cut') - 4)) { if (march) { e.want = 0; if (e.t % 16 === 0 && F.seen(e, 0)) F.sfx('step'); } return; } F.face(e);
@@ -171,15 +171,15 @@ B.shieldknight = {
     if (e.bashNext || adx < 26) { e.bashNext = false; e.blocks = 0; play(e, F, 'bash'); e.cd = F.irnd(40, 70); }
     else { play(e, F, 'cut'); e.cd = F.irnd(50, 80); }
   },
-  block(e, F) { if (F.done(e)) { if (e.counter) counter(e, F, 'bash'); else rest(e, F, Math.min(e.cd, 20)); } },
+  block(e, F) { if (F.done(e)) { if (e.counter && Math.abs(F.dx(e)) < 48) counter(e, F, 'bash'); else rest(e, F, Math.min(e.cd, 20)); } },
   // the guard-break: the shield driven into him after a long crimson tell, then the blade over the rim, then he is slow
   // to come round (get behind him)
-  gbreak(e, F) { if (F.done(e)) force(e, 'cut', 'chop'); },
+  gbreak(e, F) { const i = F.frame(e); if (i >= 1 && i <= 2) { if (!e.sp) { e.sp = 3; F.trail(e, 10); } stepBy(e, F, e.face * e.sp); e.sp *= 0.85; } if (F.done(e)) force(e, 'cut', 'chop'); },
   chop(e, F) { if (F.done(e)) { force(e, 'idle', 'recover'); e.rt = 0; e.behind = 0; } },
   recover,
 };
 // the shield's answer after two blows rung off it: a guard-break bash with a long tell
-function counter(e, F, anim) { F.face(e); if (!play(e, F, anim, 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; tell(e, F, 'heavy', 28, [8, -46, 16, 36]); e.cd = F.irnd(70, 100); }
+function counter(e, F, anim) { F.face(e); if (!play(e, F, anim, 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; e.sp = 0; tell(e, F, 'heavy', 28, [8, -46, 16, 36]); e.cd = F.irnd(70, 100); }
 // after the counter: he stands open, and turns to a man behind him only slowly
 function recover(e, F) { slowTurn(e, F, 26); if (++e.rt > 36) rest(e, F, Math.max(e.cd, 20)); }
 // Halberdier: a long thrust at the man in front, a high sweep for the man in the air. He keeps his distance.
@@ -230,9 +230,10 @@ B.lancer = {
     if (adx > 300 || !level(e, F, 30, 20)) { close(e, F, 200); return; }
     if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
     if (e.cd <= 0 && adx > 50) { if (!F.claimToken(e, 1, 260)) { e.cd = F.irnd(14, 26); return; } play(e, F, 'ready'); F.sfx('step'); e.second = false; e.over = false; }
+    else if (e.cd <= 0 && e.t < (e.cornT || 0) && F.claimToken(e, 1, 260)) { play(e, F, 'ready'); e.second = false; e.over = false; }   // his back to a wall: he charges through
     else if (e.cd <= 0) { e.face = -sgn(F.dx(e)); play(e, F, 'walk', 'flee'); e.fleeT = 36; }
   },
-  flee: fleeing,
+  flee(e, F) { if (e.bump) e.cornT = e.t + 60; fleeing(e, F); },
   ready(e, F) { if (F.done(e)) { play(e, F, 'run'); e.sp = 1.2; e.runT = 0; F.sfx('dash'); } },
   run(e, F) {
     e.sp = Math.min(3.6, e.sp + 0.14); e.runT++;
