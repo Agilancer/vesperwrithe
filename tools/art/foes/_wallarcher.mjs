@@ -76,6 +76,7 @@ function hand(L, hd, uf, shape, far) { if (shape === 'none') return; const im = 
 // arm runs back into the picture and is seen shortened
 function arm(L, T, a, g, far, o) {
   const p = o.p || {}, sh = T(a.sh), hd = T(a.hand), el = !far && p.elN ? T([p.elN[0], -p.elN[1]]) : T(a.el), ua = unit(sh, el), uf = unit(el, hd);
+  if (!far && p.slim) { slimArm(L, sh, el, hd, ua, uf, o.hand); return; }
   R.piece(L, sh, el, lit(perp(ua)), (t) => { const w = 2.8 + Math.sin(Math.min(1, t * 1.3) * Math.PI) * 0.5 - t * 0.5; return [w, -w]; }, {
     far, ramp: GW, a0: -1.4, a1: 0.6,
     extra: (aa, b, t, dl, dd, l) => { if (dl < 1) return 5; if (dd < 1) return 2; if (Math.abs(aa - l * 0.5) < 0.5) return 2; return dl < 2.2 ? 4 : 3; },
@@ -89,6 +90,25 @@ function arm(L, T, a, g, far, o) {
     },
   });
   hand(L, hd, uf, o.hand, far);
+}
+
+// the string arm at full draw, seen end-on behind his head: a slim forearm, three pixels, from the glove back to a
+// pointed elbow, lit along its top; the upper arm angled down from the elbow to the shoulder, a dark crease inside the bend
+function slimArm(L, sh, el, hd, ua, uf, shape) {
+  const lu = len(sub(el, sh));
+  R.piece(L, sh, el, lit(perp(ua)), (t, aa) => { const w = aa > lu - 0.6 ? lerp(1.5, 0.3, clamp((aa - (lu - 0.6)) / 1.6)) : lerp(2.0, 1.5, t); return [w, -w]; }, {
+    ramp: GW, a0: -1.2, a1: 1.0,
+    extra: (aa, b, t, dl, dd, l) => (dd < 1.2 && aa > l - 2.8 ? 0 : dl < 1 ? 3 : dd < 1 ? 1 : 2),
+  });
+  const wr = add(hd, uf, -1.6);
+  R.piece(L, el, wr, lit(perp(uf)), (t, aa) => { const w = aa < 1.4 ? lerp(0.3, 1.5, clamp((aa + 1.2) / 2.6)) : 1.5; return [w, -w]; }, {
+    ramp: GW, a0: -1.2, a1: 0.4,
+    extra: (aa, b, t, dl, dd) => (dl < 1 ? 5 : dd < 1 ? 2 : 3),
+  });
+  // the crease: two dark pixels inside the bend, where the forearm folds against the upper arm
+  const bis = unit([0, 0], add(unit(el, sh), unit(el, hd)));
+  for (const r of [1.2, 2.2]) { const q = add(el, bis, r), x = Math.floor(q[0]), y = Math.floor(q[1]); if (L.a(x, y)) L.px(x, y, GW[1]); }
+  hand(L, hd, uf, shape, false);
 }
 
 // ---- the legs: hose of dark violet-grey, short boots of brown leather turned down at the ankle
@@ -166,7 +186,7 @@ function drawBow(L, B) {
 function quiver(L, T, g, p) {
   if (p.noQuiver) return;
   const b0 = T(g.at(-6.5, -4.6)), m0 = T(g.at(5.6, -7.6)), ax = unit(b0, m0), n = perp(ax), ls = litSide(n);
-  for (const [off, ln] of [[-1.1, 4.4], [0.9, 5.6]]) {
+  for (const [off, ln] of [[-1.1, 4.4], [0.9, 5.6]].slice(0, p.qn ?? 2)) {
     const s0 = add(m0, n, off), s1 = add(s0, ax, ln);
     ribbon(L, [s0, s1], [1, 1], () => WD[3], { flat: true });
     ribbon(L, [add(s1, ax, -2.2), add(s1, ax, 0.2)], [2, 2], (s) => RD[s * ls > 0 ? 4 : 2], { flat: true });
@@ -181,9 +201,26 @@ function arrow(L, nk, u, o = {}) {
   ribbon(L, [add(pt, u, -3), pt], [2.4, 0.6], (s) => (s > 0 ? HERO.steel[3] : HERO.steel[1]), { flat: true });
   ribbon(L, [add(nk, u, 0.6), add(nk, u, 3.4)], [2.6, 2.6], (s) => RD[s > 0 ? 4 : 3], { flat: true });
 }
+// the next arrow drawn up out of the quiver: its head still inside, the shaft from the quiver's mouth to his glove, the
+// red fletching above it; the glove stamped again over the shaft
+function drawOut(L, { T, g, p }) {
+  const m0 = T(g.at(5.6, -7.6)), hd = T(g.armN.hand), u = unit(m0, hd);
+  ribbon(L, [add(m0, u, -0.5), add(hd, u, 3.6)], [1.2, 1.2], () => WD[4], { flat: true });
+  ribbon(L, [add(hd, u, 0.8), add(hd, u, 3.6)], [2.6, 2.6], (s) => RD[s > 0 ? 4 : 3], { flat: true });
+  hand(L, hd, unit(g.armN.el, hd), p.hn, false);
+}
+// arrows slid half out of the quiver's mouth as he fell, fletching first (they ride in it point down): [angle, length out]
+function slidOut(L, { T, g, p }) {
+  const m0 = T(g.at(5.6, -7.6));
+  for (const [a, ln] of p.qOut) {
+    const r = (a * Math.PI) / 180, u = snapU([Math.sin(r), -Math.cos(r)]), e = add(m0, u, ln);
+    ribbon(L, [m0, add(e, u, -0.4)], [1.2, 1.2], () => WD[4], { flat: true });
+    ribbon(L, [add(e, u, -3.2), e], [2.6, 2.6], (s) => RD[s > 0 ? 4 : 3], { flat: true });
+  }
+}
 // a clean one-pixel line: one pixel to a step of its long axis, so it never doubles
 function line1(L, a, b, c, skip) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.max(Math.abs(dx), Math.abs(dy)) | 0;
+  const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
   for (let i = 0; i <= n; i++) { const x = Math.floor(a[0] + (dx * i) / Math.max(1, n)), y = Math.floor(a[1] + (dy * i) / Math.max(1, n)); if (!skip || !skip(x, y)) L.px(x, y, c); }
 }
 
@@ -209,13 +246,13 @@ const R = plateRig({
     }, { flat: true });
   },
   skirtSep: RD[0],
-  back: (L, ctx) => { quiver(L, ctx.T, ctx.g, ctx.p); if (ctx.p.bowBack) bowLoose(L, ctx); },
+  back: (L, ctx) => { quiver(L, ctx.T, ctx.g, ctx.p); if (ctx.p.qOut) slidOut(L, ctx); if (ctx.p.bowBack) bowLoose(L, ctx); },
   backSep: LT[0],
   over: (L, ctx) => { const { T, g, p } = ctx; if (p.bowAt) { if (!p.bowBack) bowLoose(L, ctx); return; } if (p.ba === undefined || p.noBow) return; const B = held(ctx); drawBow(L, B); if (B.nk && p.ar) arrow(L, B.nk, snapU(unit(B.nk, B.rest))); hand(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), 'fist', true); },
   overSep: WD[0],
-  front: (L, ctx) => { const { T, p } = ctx; if (p.hat) hatAt(L, T, p.hat); if (p.handArrow) arrow(L, T(ctx.g.armN.hand), unit([0, 0], [p.handArrow[0], -p.handArrow[1]]), { len: 14 }); },
+  front: (L, ctx) => { const { T, p } = ctx; if (p.hat) hatAt(L, T, p.hat); if (p.handArrow) drawOut(L, ctx); if (p.spill) for (const [x, h, a, ln] of p.spill) arrow(L, T([x, -h]), snapU([Math.sin((a * Math.PI) / 180), -Math.cos((a * Math.PI) / 180)]), { len: ln || 15 }); },
   // the string, after the ink: one pixel, never outlined; it passes behind his face
-  glow: (L, ctx) => { const { p, F } = ctx; if (p.ba === undefined || p.noBow || p.bowAt) return; const B = held(ctx); stringOf(L, B, ctx, F.img); },
+  glow: (L, ctx) => { const { p, F } = ctx; if (p.bowAt) { const B = looseGeo(ctx); line1(L, B.tt, B.bt, BN[2]); return; } if (p.ba === undefined || p.noBow) return; const B = held(ctx); stringOf(L, B, ctx, F.img); },
 });
 const { P, solve, stepFoot } = R;
 
@@ -235,12 +272,17 @@ function stringOf(L, B, ctx, under) {
   if (ctx.p.twang) { const o = [Math.round(B.bk[0] * 1.6), Math.round(B.bk[1] * 1.6)]; line1(L, add(B.tt, o, 0.6), add(B.bt, o, 0.6), BN[1], (x, y) => skip(x, y) || (x + y) % 2 === 0 || under.a(x, y)); }
 }
 // the bow let go of: in the air (spinning: a its axis) or lying on the floor
-function bowLoose(L, { T, p }) { const [x, h, a] = p.bowAt, B = bowGeo(T([x, -h]), a, 0); drawBow(L, B); line1(L, B.tt, B.bt, BN[2]); }
+const looseGeo = ({ T, p }) => { const [x, h, a, d = 0] = p.bowAt; return bowGeo(T([x, -h]), a, d); };
+function bowLoose(L, ctx) { drawBow(L, looseGeo(ctx)); }
 const HATI = Object.fromEntries(Object.entries(HATS).map(([k, v]) => [k, grid(v.g, { ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((i) => [String(i), ST[i]])), ...HEADPAL })]));
 function hatAt(L, T, [x, h, key]) { const S = HATS[key], q = T([x, -h]); L.blit(HATI[key], Math.round(q[0] - S.at[0]), Math.round(q[1] - S.at[1])); }
 
 R.HELMS.bare = BARE; R.HELMS.bareNod = shear(BARE, 0.2); R.HELMS.bareBack = shear(BARE, -0.3);
 { const q = quarter(BARE.g); R.HELMS.bareLie = { g: q, at: [BARE.g.length, 8] }; }
+// the back of the hood, his face turned from us (the hood's red where the face was), bowed, and laid face down
+const HOODB = { at: BARE.at, shear: BARE.shear, g: BARE.g.map((r) => r.replace(/[pqk]/g, 'a').replace(/[st]/g, 'r')) };
+R.HELMS.bareDrop = shear(BARE, 0.45);
+{ const q = quarter(quarter(quarter(HOODB.g))); R.HELMS.hoodDown = { g: q, at: [0, 8] }; }
 
 // a planted foot stays on its pixel of the floor; the heel lifts about the toe on the last planted frame
 const planter = (W) => (i) => { const j = ((i % 8) + 8) % 8, q = stepFoot(j, W), x = W.x0 - Math.round(W.adv * j); return j < W.pl - 1 ? [x, q[1], q[2]] : j === W.pl - 1 ? [x + 2, q[1], q[2]] : q; };
@@ -270,11 +312,11 @@ function anims() {
   // through, and lowers the bow, his hand going back to the quiver
   const set = { lean: 0, curl: 0, tw: -0.5, fn: [7, 0, 0], ff: [-7, 0, 0] };
   const a0 = P({ ...set, tw: -0.2, afT: [15, 42], ba: 5, bd: 0.12, anT: [7, 43.5], ht: 1 });
-  const a1 = P({ ...set, afT: [18, 47.5], ba: 1, bd: 0.5, anT: [10, 50], elN: [1.5, 49.5], ht: 2 });
-  const a2 = P({ ...set, tw: -0.7, afT: [18.5, 48.5], ba: 0, bd: 1, anT: [3.5, 51], elN: [-6, 52], ht: 3 });
+  const a1 = P({ ...set, afT: [17, 45.5], ba: 2, bd: 0.22, anT: [6.5, 44.5], elN: [-0.5, 39.5], ht: 1 });
+  const a2 = P({ ...set, tw: -0.7, afT: [18.5, 48.5], ba: 0, bd: 1, anT: [3.5, 51], elN: [-6.5, 52.5], slim: 1, ht: 3 });
   const a3 = P({ ...set, tw: -0.8, afT: [18.5, 48.5], ba: 5, bd: 0, nk: 0, ar: 0, twang: 1, anT: [-6, 52], hn: 'open', elN: [-11, 48.5], ht: 2 });
   const a4 = P({ ...set, tw: -0.5, afT: [18, 47.5], ba: 10, bd: 0, nk: 0, ar: 0, anT: [-4, 47], hn: 'open', elN: [-8, 43], ht: 1 });
-  const a5 = P({ ...set, tw: -0.2, lean: 2, afT: [14, 39], ba: 16, bd: 0, nk: 0, ar: 0, anT: [-8, 37], ht: 0 });
+  const a5 = P({ ...set, tw: -0.2, lean: 2, afT: [14, 39], ba: 16, bd: 0, nk: 0, ar: 0, anT: [-9, 44], handArrow: 1, ht: 0 });
   const attack = { loop: false, frames: [f(6, a0), f(6, a1), f(20, a2, { ev: { tell: 1 } }), f(3, a3, { rel: [15, -51] }), f(8, a4), f(6, a5)] };
 
   // hurt: struck, rocked back on his heels, the head snapped back, the bow and its arrow jolted up together; then he
@@ -284,19 +326,21 @@ function anims() {
     f(8, P({ hip: [-1, 32], lean: -2, curl: -1, ht: -3, afT: [12.5, 34], ba: 14, anT: [3.5, 39] })),
   ] };
 
-  // death: shot off his feet. Thrown back, the string hand flung up and the bow arm with it; reeling back on his heels
-  // the hat lifts off and the bow tips back out of his hand; he goes over backwards, his front foot kicked up, the bow
-  // turning over in the air before him and the hat behind; he lands flat on his back, the tabard across his thighs, the
-  // bow on the floor beyond his feet and the hat upturned beyond his head; one knee comes up, and he lies still
-  const free = { nk: 0, ar: 0, hn: 'open' }, fall = { ...free, noBow: 1, hf: 'open' };
-  const lie = { ...fall, helm: 'bareLie', noQuiver: 1, hip: [-26, 4], lean: -88, curl: 0, anT: [-22, 8], afT: [-30, 1], skDir: [1, 0.12], skl: 10, bowAt: [16, 1.5, 90], hat: [-66, 0, 'over'] };
-  const rest = P({ ...lie, hip: [-26, 3], fn: [-7, 2, -70], ff: [3, 1, -80] });
+  // death: shot through the chest. He clutches it, the string hand flat over the wound, and folds over it; the bow
+  // slips from his fingers and, its lower tip on the floor, topples away from him; he sags to his knees, the hat
+  // sliding off his bowed head; then he slumps over onto his side, face down and turned from us, the quiver on his back
+  // spilling its arrows onto the floor before him. The Spearman beside him goes over flat on his back; he crumples
+  const free = { nk: 0, ar: 0, hn: 'open', anT: [5.5, 43.5] };
+  const kneel = { fn: [-8, 6, -80], ff: [-11, 6, -80] };
+  const down = { ...free, noBow: 1, hf: 'open', helm: 'hoodDown', hip: [-3, 7], lean: 94, curl: 4, ht: 0, anT: [10, 2], afT: [16, 1], fn: [-24, 2, -80], ff: [-21, 4, -70], skDir: [-0.2, 1], skl: 9, bowAt: [62, 1.5, 90, 0.4], hat: [33, 0, 'up'], qn: 0, qOut: [[52, 11], [70, 13]] };
+  const spilt = [[31, 1, -88, 15]];
+  const rest = P({ ...down, spill: spilt });
   const death = { loop: false, frames: [
-    f(5, P({ ...free, hip: [-2, 32], lean: -12, curl: -8, ht: -14, afT: [16, 44], ba: -10, bd: 0, anT: [2, 52], fn: [7, 1, -10] })),
-    f(6, P({ ...free, helm: 'bare', hat: [-3, 66, 'tilt'], hip: [-5, 31], lean: -26, curl: -8, ht: -16, afT: [8, 56], ba: -40, bd: 0, anT: [-16, 58], fn: [8, 3, -30], ff: [-7, 0, 0] })),
-    f(7, P({ ...fall, helm: 'bareBack', hat: [-24, 62, 'tilt'], bowAt: [8, 56, -70], hip: [-12, 24], lean: -50, curl: -6, ht: -20, anT: [-24, 46], afT: [-14, 52], fn: [8, 8, -50], ff: [-6, 0, -20] })),
-    f(5, P({ ...fall, helm: 'bareBack', hat: [-42, 30, 'over'], bowAt: [12, 30, -120], hip: [-20, 12], lean: -74, curl: -2, ht: -10, an: [-120, 20], af: [-100, 30], fn: [6, 14, -80], ff: [-2, 6, -60] })),
-    f(3, P({ ...lie, fn: [2, 5, -80], ff: [-2, 4, -80] })),
+    f(5, P({ ...free, hip: [1, 31], lean: 9, curl: 9, ht: 12, afT: [13.5, 37], ba: 20, bd: 0, fn: [7, 0, 0], ff: [-7, 1, 12] })),
+    f(6, P({ ...free, hf: 'open', noBow: 1, bowAt: [30, 20, 25], hip: [2, 26], lean: 12, curl: 11, ht: 16, afT: [12, 30], fn: [7, 0, 0], ff: [-6, 0, 18] })),
+    f(7, P({ ...free, hf: 'open', noBow: 1, bowAt: [44, 12, 60, 0.05], helm: 'bareDrop', hat: [17, 22, 'tilt'], hip: [-1, 17], lean: 14, curl: 14, ht: 24, anT: [6, 29], afT: [10, 8], ...kneel })),
+    f(5, P({ ...free, hf: 'open', noBow: 1, bowAt: [62, 1.5, 90, 0.4], helm: 'bareDrop', hat: [31, 0, 'up'], qn: 1, hip: [-2, 12], lean: 58, curl: 10, ht: 20, anT: [10, 14], afT: [16, 6], ...kneel, qOut: [[30, 5]] })),
+    f(3, P({ ...down, hip: [-3, 8], lean: 90, qOut: [[56, 9], [74, 10]], spill: spilt })),
     f(18, rest),
     ...[0.3, 0.55, 0.8].map((d) => f(5, rest, { o: { dissolve: d } })),
   ] };
