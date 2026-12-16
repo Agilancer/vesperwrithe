@@ -30,7 +30,7 @@ const cylB = (i, w) => { const u = (i + 0.5) / w; return u < 0.22 ? -1 : u < 0.4
 ITEMS.push(mk('mrp_loggia_balcony', 'Loggia balustrade: coping on turned balusters, rail on corbels', 37, OL, (img, n, W, T) => {
   const y = top(img, W, MB, [3.8, 3.4, 3], { sheen: 6 });
   fillR(img, 0, W, y, [2.8, 1.6], MB);
-  const PROF = [6, 4, 2, 2, 3, 3, 4, 5, 6, 6, 5, 3, 4, 6, 6], RING = new Set([0, 1, 12, 13]);
+  const PROF = [6, 4, 2, 2, 2, 4, 4, 6, 6, 6, 4, 2, 4, 6, 6], RING = new Set([0, 1, 12, 13]);           // even widths: crisp both sides
   for (let x0 = 0; x0 < W; x0 += 16) for (const cx of [x0 + 4, x0 + 12]) PROF.forEach((w, j) => { const xs = cx - w / 2; for (let i = 0; i < w; i++) P(img, xs + i, y + 2 + j, MB, 2.8 + cylB(i, w) + (RING.has(j) ? 0.4 : 0) - (j === 14 || j === 1 ? 0.6 : 0)); });
   const ry = y + 2 + PROF.length; fillR(img, 0, W, ry, [3.8, 2.8, 2.6, 1.4], MB);
   T((x0, role) => { if (!legRole(role)) return; corbel(img, x0 + 8, ry + 4, role === 's' ? [14, 11, 8] : [12, 9, 6], 3, PL, 3); });
@@ -85,7 +85,7 @@ ITEMS.push(mk('mrp_crystal_ledge', 'Crystal ledge: flat-cut rock, prisms breakin
     // underside lumpy; under an end it swells down into the wall; a lone tile flat below
     const fx0 = x0 + 4 + ((t * 7) % 8), sl = t % 2 ? 0.45 : -0.35;
     for (let i = 0; i < 16; i++) { const x = x0 + i, v = (i + 0.5) / 16, se = (q) => Math.sqrt(Math.max(0, 1 - Math.min(1, Math.abs(q)) ** 2));
-      let bot = RT + ((i + t * 3) % 5 === 0 ? 1 : 0); if (role === 'w') bot = RT + Math.round(12 * se(v * 1.15)); else if (role === 'e') bot = RT + Math.round(12 * se((1 - v) * 1.15)); else if (role === 's') bot = RT + 4;
+      let bot = RT; if (role === 'w') bot = RT + Math.round(12 * se(v * 1.15)); else if (role === 'e') bot = RT + Math.round(12 * se((1 - v) * 1.15)); else if (role === 's') bot = RT + 4;
       for (let y = 3; y < bot; y++) { const fxy = fx0 + Math.round(sl * (y - 3)); let tt = x > fxy ? 2.6 : 1.9; if (x === fxy && y > 3) tt = 0.8; else if (x === fxy + 1 && y > 3) tt = 3.2;
         if (y === 3) tt += 0.6; if (y === bot - 1) tt = 0.9; else if (y === bot - 2) tt -= 0.5; P(img, x, y, PL, tt); } }
     // the prisms: rooted low in the rock, pointing up and out (west tiles lean west, east tiles east, the middle both ways)
