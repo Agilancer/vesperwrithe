@@ -104,17 +104,13 @@ export function rib(img, x0, y0, x1, y1, bow = 3, o = {}) { const R = o.R || OB,
   for (let i = 0; i <= n; i++) { const t = i / n, x = lerp(x0, x1, t), y = lerp(y0, y1, t) - Math.sin(t * Math.PI) * bow; img.px(Math.round(x), Math.round(y), idx(R, b + 1)); img.px(Math.round(x), Math.round(y) + 1, idx(R, b - (t > 0.5 ? 1 : 0))); } }
 
 // ---------------------------------------------------------------- clay and bronze
-// a terracotta oil lamp side-on, its nozzle to the right (dir 1) or left (-1): a lens body with a sunk discus and filling hole, a ring
-// handle at the back, a base ring, the nozzle with its wick hole black with soot. cx the body's middle, yb its foot. Returns the wick
-// point [x, y] (the flame stands on it). o.R / o.b the clay; o.lit false leaves the wick cold
-export function clayLamp(img, cx, yb, o = {}) { const R = o.R || CL, b = o.b ?? 3, d = o.dir ?? 1, X = (i) => cx + i * d, rows = o.big ? [[-2, 2], [-4, 4], [-4, 4], [-3, 3]] : [[-2, 1], [-3, 3], [-3, 3], [-2, 2]];
-  const top = yb - rows.length;
-  rows.forEach(([a, z], j) => { for (let i = a; i <= z; i++) { const u = (i - a) / Math.max(1, z - a), side = d > 0 ? u : 1 - u; let t = b + (side > 0.7 ? 1 : side < 0.25 ? -1 : 0); if (j === 0) t += 1; if (j === rows.length - 1) t -= 1; img.px(X(i), top + j, idx(R, t)); } });
-  img.px(X(0), top, R[0]); img.px(X(-1), top, idx(R, b - 1));                                                  // the filling hole in the discus
-  const n = rows[1][1] + 1; for (let i = n; i < n + 3; i++) { img.px(X(i), top + 1, idx(R, b + (i === n + 2 ? 0 : 1))); img.px(X(i), top + 2, idx(R, b - (i === n + 2 ? 1 : 0))); }   // the nozzle
-  const wx = X(n + 1); img.px(wx, top + 1, DP[0]); img.px(X(n + 2), top + 1, DT[1]);                        // the wick hole, its lip sooted
-  const hx = X(rows[1][0] - 1); img.px(hx, top, idx(R, b - 1)); img.px(X(rows[1][0] - 2), top + 1, idx(R, b - 1)); img.px(hx, top + 2, idx(R, b - 2)); img.px(X(rows[1][0] - 2), top, idx(R, b));   // the ring handle
-  return [wx, top]; }
+// a terracotta oil lamp side-on, 9 x 5, its nozzle to the right (dir 1) or left (-1): a 4 px lens body with the dark filling hole in its
+// discus, a ring handle at the back, a base ring, a pointed nozzle with the wick hole on top and its tip black with soot; lit from the upper
+// right whichever way it faces. cx the body's middle, yb its foot. Returns the wick point [x, y] (wick() stands the flame on it). o.R / o.b
+const LAMP = { 1: ['.Hh......', 'h.blolc..', 'hsbbbblw.', '.sbbbblbk', '..ssss...'], [-1]: ['......hl.', '..blolc.l', '.wsbbbblh', 'kbsbbbbl.', '...ssss..'] };
+export function clayLamp(img, cx, yb, o = {}) { const R = o.R || CL, b = o.b ?? 3, d = o.dir ?? 1, x0 = cx - (d > 0 ? 3 : 4), top = yb - 5;
+  grid(img, x0, top, LAMP[d > 0 ? 1 : -1], { h: idx(R, b), H: idx(R, b - 1), s: idx(R, b - 1), b: idx(R, b), l: idx(R, b + 1), c: idx(R, b + 2), o: R[0], w: DP[0], k: DT[1] });
+  return [x0 + (d > 0 ? 7 : 1), top + 2]; }
 // a wick flame: a small tongue of ENV.flame standing on (x, y), h tall (3..5), leaning off the light; nothing round it
 export function wick(img, x, y, h = 4) { const P = [[0, 0, 1], [0, -1, 3], [1, -1, 2], [0, -2, 4], [-1, -1, 2], [0, -3, 3], [0, -4, 2]]; for (const [i, j, c] of P) if (-j < h) img.px(x + i, y - 1 + j, FL[c]); return [x, y - 2]; }
 

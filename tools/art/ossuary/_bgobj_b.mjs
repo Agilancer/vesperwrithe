@@ -15,7 +15,8 @@ export const ITEMS = [
     for (let a = 10; a <= 170; a += 0.6) { const x = Math.round(cx + Math.cos(a * Math.PI / 180) * (r - 14)), y = Math.round(ys + 22 - Math.sin(a * Math.PI / 180) * (r - 14)); if (has(x, y)) T.px(x, y, Rb[1]); }
     K.bigKantharos(T, cx, ys - 6, has); K.bigDove(T, cx - 34, ys - 20, 1, has); K.bigDove(T, cx + 20, ys - 20, -1, has);
     for (const s2 of [-1, 1]) K.pathVine(T, (t) => [cx + s2 * (10 + t * 46), ys - 22 - Math.sin(t * Math.PI) * 30 + t * 6], has, { seed: 5 + s2 });
-    K.lionSarc(T, cx, yb - 4, 112, 50, { v: -0.3 }); for (let x = 6; x < W - 6; x++) for (let y = yb - 4; y < yb; y++) T.px(x, y, at(TU, y === yb - 4 ? 4 : 2)); }) },
+    K.lionSarc(T, cx, yb - 4, 112, 50, { v: -0.3 }); for (let x = 6; x < W - 6; x++) for (let y = yb - 4; y < yb; y++) T.px(x, y, at(TU, y === yb - 4 ? 4 : 2));
+    const hole = K.archHole(cx, ys, r + 7, yb); K.trim(T, (x, y) => hole(x, y) || (y >= yb - 4 && Math.abs(x + 0.5 - cx) < r + 7), { w: 8, seed: 61 }); }, { outline: false }) },
   { k: 'osb_bone_portal', title: 'A portal of bone and tufa (frame only)', paint: () => mk(184, 206, (T, W, H) => { const yb = H - 2, cx = W / 2, ow = 46, oh = 80, ox0 = cx - ow / 2, ys = yb - oh + ow / 2;
     K.tufa(T, 4, 10, W - 4, yb, { b: 3, seed: 71, ref: yb, damp: 12 }); for (let x = 4; x < W - 4; x++) T.px(x, 10, at(TU, 4));
     K.boneArch(T, cx, ys, ow / 2 + 14, 16, { key: true });
@@ -23,7 +24,7 @@ export const ITEMS = [
     for (let y = ys; y < yb - 8; y++) { T.px(ox0 + ow + 15, y, at(BN, 5)); T.px(ox0 - 16, y, at(BN, 2)); }
     K.cut(T, K.archHole(cx, ys, ow / 2, yb), ox0, ys - ow / 2 - 1, ox0 + ow, yb, { R: BN, b: 4, fill: (x, y, e) => e === 'soffit' ? Dp[0] : e === 'reveal' ? at(TU, 1) : y > yb - 4 ? at(TU, 2) : Dp[0] });
     K.skullBand(T, cx - 50, cx + 50, ys - ow / 2 - 46, { s: 'm', seed: 77 }); K.boneStack(T, cx - 54, ys - ow / 2 - 51, cx + 54, ys - ow / 2 - 46, { th: 5, bl: 14, v: 0.3 });
-    for (const x of [22, W - 22]) K.lampNiche(T, x, yb - 74, { w: 10, h: 13, lit: x > cx }); }) },
+    const ring = K.archHole(cx, ys, ow / 2 + 34, yb); K.trim(T, (x, y) => ring(x, y) || (x >= ox0 - 19 && x < ox0 + ow + 19 && y >= ys - 14) || (Math.abs(x + 0.5 - cx) < 55 && y >= ys - ow / 2 - 52 && y < ys - ow / 2 - 36), { w: 8, seed: 71 }); }, { outline: false }) },
   { k: 'osb_collapsed_crossing', title: 'A collapsed crossing with a fallen column', paint: () => mk(360, 250, (T, W, H) => { const yb = H - 2, imp = 100;
     // the standing pier and its impost; the arch springs from the impost and breaks off where the crossing fell (its voussoir joints radial, the broken end jagged)
     K.tufa(T, 10, imp + 10, 70, yb, { b: 3.2, seed: 81, ref: yb }); for (let y = imp + 10; y < yb; y++) { T.px(69, y, at(K.TU, 4.4)); T.px(10, y, at(K.TU, 2)); }
@@ -50,7 +51,11 @@ export const ITEMS = [
     for (let x = cx - r - 8; x < cx + r + 8; x++) { T.px(x, yb - 34, at(OS, 4.4)); for (let y = yb - 33; y < yb - 29; y++) T.px(x, y, at(OS, 3 - (y === yb - 30 ? 1.2 : 0))); }
     for (let y = yb - 29; y < yb; y++) for (let x = cx - 26; x < cx + 26; x++) T.px(x, y, at(TU, 3 + (x === cx + 25 ? 0.6 : 0) - (x === cx - 26 ? 1 : 0)));
     K.lamp(T, cx - 14, yb - 35, {}); K.lamp(T, cx + 16, yb - 35, { lit: false });
-    const ex = (x, y, k) => { T.px(x + 2, y - 2, Ir[2]); if (k < 0.4) { for (const [i, j] of [[0, 0], [1, 0], [3, 0], [4, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3]]) T.px(x + i, y + j, at(Ir, j === 0 || i === 4 ? 3 : 2)); } else if (k < 0.75) { T.rect(x, y, 7, 6, OS[3]); T.hline(x, x + 6, y, OS[4]); T.hline(x + 1, x + 5, y + 2, OS[2]); T.hline(x + 1, x + 4, y + 4, OS[2]); T.vline(x + 6, y + 1, y + 5, OS[4]); } else { T.rect(x, y, 4, 7, at(Bt, 2)); T.rect(x, y + 5, 7, 2, at(Bt, 2)); T.px(x + 3, y, Bt[3]); } };
-    for (let i = 0; i < 22; i++) { const x = 16 + Math.floor(hash(i, 1, 97) * (W - 40)), y = 26 + Math.floor(hash(i, 2, 97) * 120); if (Math.abs(x + 3 - cx) < r + 8 && y > ys - r - 10) continue; ex(x, y, hash(i, 3, 97)); }
-    for (const x of [24, W - 24]) K.lampNiche(T, x, yb - 76, { w: 10, h: 13, lit: x < cx }); }) },
+    // ex-voto PLAQUES, framed, 8..12 px, each on its nail: a tin heart, a clay eye or limb in relief, or a lettered tablet; dull metal and clay, never gold
+    const oval = (x, y) => ((x + 0.5 - cx) / 84) ** 2 + ((y + 0.5 - (ys + 14)) / 84) ** 2 < 1;
+    const plaque = (x, y, k) => { const w = 8 + Math.floor(k * 5), h = 7 + Math.floor(hash(x, y, 9) * 4), fr = k < 0.5 ? Wd : OS, pan = k < 0.3 ? Ir : k < 0.65 ? OS : Bt; T.px(x + (w >> 1), y - 2, Ir[2]); T.px(x + (w >> 1), y - 1, Ir[1]);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const edge = i === 0 || j === 0 || i === w - 1 || j === h - 1; T.px(x + i, y + j, edge ? at(fr, (fr === Wd ? 2 : 3) + (j === 0 || i === w - 1 ? 1 : -0.4)) : at(pan, 2 + (j === 1 ? 0.6 : 0))); }
+      const mx = x + (w >> 1) - 1, my = y + (h >> 1) - 1; if (k < 0.3) { for (const [i, j] of [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1], [1, 2]]) T.px(mx + i, my + j, at(pan, 3.4)); } else if (k < 0.65) { T.hline(mx - 1, mx + 3, my + 1, at(pan, 1)); T.px(mx + 1, my, at(pan, 1)); T.px(mx + 1, my + 2, at(pan, 1)); } else { T.vline(mx + 1, my - 1, my + 2, at(pan, 3.4)); T.hline(mx, mx + 2, my + 2, at(pan, 3.4)); } };
+    const placed = []; for (let i = 0; i < 40 && placed.length < 9; i++) { const x = 20 + Math.floor(hash(i, 1, 97) * (W - 52)), y = 30 + Math.floor(hash(i, 2, 97) * 110); if (Math.abs(x + 6 - cx) < r + 10 && y > ys - r - 14) continue; if (!oval(x, y) || !oval(x + 12, y + 10)) continue; if (placed.some(([px, py]) => Math.abs(px - x) < 16 && Math.abs(py - y) < 14)) continue; placed.push([x, y]); plaque(x, y, hash(i, 3, 97)); }
+    const hole = K.archHole(cx, ys, r + 2, yb); K.trim(T, (x, y) => (oval(x, y) && has(x, y)) || hole(x, y) || (y >= yb - 34 && Math.abs(x + 0.5 - cx) < r + 8), { w: 8, seed: 91 }); }, { outline: false }) },
 ];

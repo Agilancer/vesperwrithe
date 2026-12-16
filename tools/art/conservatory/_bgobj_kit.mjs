@@ -519,8 +519,8 @@ const ZOMBIE_ROPE = Z.ragB[2];
 // a row of COLD FRAMES seen from the front on a brick kerb: each light (o.lw px) a band of glass in a stained deal frame sloping back to the box's back wall,
 // its state: shut, slid down (a dark gap at its head), smashed, or gone (the plants inside showing); nettles and briar invading. Returns the lights.
 export function coldFrames(T, x0, x1, yb, o = {}) { const lw = o.lw ?? 32, fh = o.fh ?? 14, kh = o.kh ?? 10, sd = o.seed ?? 6, ky = yb - kh, gy = ky - fh, L = [];
-  brick(T, x0, ky + 2, x1, yb, { yb, seed: sd, damp: 3 }); for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, ky, at(RK, 3)); T.px(x, ky + 1, at(RK, 1)); }
-  brick(T, x0, gy - 5, x1, gy, { yb: gy, seed: sd + 1, b: 1 }); for (let x = x0; x < x1; x++) T.px(x, gy - 5, FS[3]);
+  brick(T, x0, ky + 2, x1, yb, { yb, seed: sd, damp: 3, tile: o.tile }); for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, ky, at(RK, 3)); T.px(x, ky + 1, at(RK, 1)); }
+  brick(T, x0, gy - 5, x1, gy, { yb: gy, seed: sd + 1, b: 1, tile: o.tile }); for (let x = x0; x < x1; x++) T.px(x, gy - 5, FS[3]);
   for (let x = x0, i = 0; x + lw <= x1; x += lw, i++) { const st = o.states ? o.states[i % o.states.length] : ['shut', 'down', 'shut', 'smash', 'gone', 'shut'][Math.floor(hash(i, 1, sd) * 6)]; L.push([x, st]);
     const gx0 = x + 3, gx1 = x + lw - 3, gTop = st === 'down' ? gy + 5 : gy + 1;
     for (let y = gy; y < ky; y++) for (let xx = x; xx < x + lw; xx++) T.px(xx, y, Dp[1]);

@@ -8,7 +8,7 @@ import { path as kitPath, lerp, mk, item, lift, over, block, bar, bolt, nail, ru
 // a chalice the monks built of bones against the wall, as they built them in the charnel chapels: the bowl a nest of curved ribs laid side by side,
 // a rim of knuckle ends along its lip, a stem of three vertebrae round a kneecap for the knop, a foot of two thighbones splayed out and down onto a
 // row of bone ends; dark mortar in every gap
-const boneChalice = () => mk(32, 48, (img) => { const cx = 16, rimY = 8, bowlH = 11, bw = 12.5;
+const boneChalice = () => mk(32, 54, (img) => { const cx = 16, rimY = 8, bowlH = 11, bw = 12.5;
   // the mortar bed the bones are pressed into (the chalice's outline), so it reads as one built thing
   const bowl = (X, Y) => Y >= rimY - 1 && Y <= rimY + bowlH && Math.abs(X - cx) <= bw * Math.sqrt(Math.max(0, 1 - Math.pow((Y - rimY + 1) / (bowlH + 1.5), 2.2)));
   for (let y = 0; y < 48; y++) for (let x = 0; x < 32; x++) { const X = x + 0.5, Y = y + 0.5; if (bowl(X, Y) || (Y > rimY + bowlH - 1 && Y < 37 && Math.abs(X - cx) < 3.5) || (Y >= 36 && Y <= 45 && Math.abs(X - cx) < 3 + (Y - 36) * 1.25)) img.px(x, y, DT[1]); }
@@ -22,6 +22,9 @@ const boneChalice = () => mk(32, 48, (img) => { const cx = 16, rimY = 8, bowlH =
   // the foot: two thighbones splayed out and down from under the stem, a row of bone ends at their feet
   longBone(img, cx - 1, 36, cx - 10, 44, { w: 2, b: 2, side: -1 }); longBone(img, cx + 1, 36, cx + 10, 44, { w: 2, b: 3 });
   for (let k = 0; k < 6; k++) knob(img, cx - 8.5 + k * 3.4, 45.4, 1.5, { b: k > 3 ? 3 : 2 });
+  // the console it stands on: a tufa shelf-stone (lit top, a hollow chamfer under it) on a short corbel, 5 px
+  for (let x = cx - 12; x < cx + 12; x++) { img.px(x, 47, x > cx + 3 ? TF[5] : TF[4]); img.px(x, 48, x === cx + 11 ? TF[4] : TF[3]); }
+  for (let y = 49; y <= 51; y++) { const hw = 10 - (y - 49) * 2.5; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) img.px(x, y, y === 51 ? TF[1] : x >= Math.round(cx + hw) - 1 ? TF[3] : TF[2]); }
   return []; });
 
 // ------------------------------------------------------------ sw_fenestella
@@ -88,10 +91,10 @@ const linenPegs = () => mk(56, 46, (img) => { const ry = 5, pegs = [16, 31, 44];
   const peg = (x) => solid(img, (X, Y) => circD(X, Y, x + 0.5, ry + 2.5, 1.7), WD, 3, { box: [x - 2, ry, x + 3, ry + 5], hw: 1.4, crown: 0.75 });
   // the winding sheet: folded double over the rail between the holdfast and the second peg, a flat top over the rail, straight hanging folds; the
   // near half shorter with a turned hem, the far half below it in its shadow
-  const sx0 = 9, sx1 = 25, hem = (x) => 23 + Math.round(Math.sin(x * 0.9) * 0.7), fo = (x, y) => Math.sin((x - sx0) * 1.3 + Math.sin(y * 0.18) * 0.8), foot = (x) => 39 + Math.round(fo(x, 39) * 0.9);
-  for (let y = ry - 1; y <= 41; y++) for (let x = sx0; x <= sx1; x++) { const sway = y > 26 ? Math.round((y - 26) * 0.06) : 0, X = x - sway; if (X < sx0 || X > sx1 || y > foot(X)) continue; const back = y > hem(X), sl = Math.cos((X - sx0) * 1.3 + Math.sin(y * 0.18) * 0.8);
-    let t = sl > 0.45 ? 3 : sl < -0.55 ? 1 : 2; if (X === sx1) t += 1; else if (X === sx0) t -= 1; if (y === ry - 1) t = 4; else if (y === ry) t = 3;
-    if (back) { t -= 1; if (y <= hem(X) + 2) t = 1; } else if (y === hem(X)) t = sl > -0.2 ? 3 : 2; else if (y === hem(X) - 1) t = Math.min(t, 2);
+  const sx0 = 9, sx1 = 25, hem = (x) => 23 + Math.round(Math.sin(x * 0.9) * 0.7), fo = (x, y) => Math.sin((x - sx0) * 1.05 + Math.sin(y * 0.18) * 0.8), foot = (x) => 39 + Math.round(fo(x, 39) * 0.9);
+  for (let y = ry - 1; y <= 41; y++) for (let x = sx0; x <= sx1; x++) { const sway = y > 26 ? Math.round((y - 26) * 0.06) : 0, X = x - sway; if (X < sx0 || X > sx1 || y > foot(X)) continue; const back = y > hem(X), sl = Math.cos((X - sx0) * 1.05 + Math.sin(y * 0.18) * 0.8);
+    let t = sl > 0.6 ? 4 : sl > -0.1 ? 3 : sl > -0.75 ? 2 : 1; if (X === sx1) t += 1; else if (X === sx0) t -= 1; if (y === ry - 1) t = 4; else if (y === ry) t = y < 24 && sl > 0 ? 4 : 3;
+    if (back) { t -= 1; if (y <= hem(X) + 2) t = 1; } else if (y === hem(X)) t = sl > -0.2 ? 4 : 3; else if (y === hem(X) - 1) t = Math.min(t, 2);
     if (y === foot(X)) t = Math.max(1, t - 1); img.px(x, y, idx(LN, cl(t, 0, 4))); }
   // the hank of bands: nested loops off the second peg, the near ones lighter, two loose ends hanging longer
   const bx = pegs[1] + 0.5; for (let k = 3; k >= 0; k--) { const d = 13 + k * 3, w = 2.4 + k * 0.5, s0 = k % 2 ? 0.6 : -0.6, y0 = ry + 2;
@@ -141,7 +144,7 @@ const aumbry = () => mk(46, 42, (img) => { const fx0 = 17, fx1 = 43, fy0 = 2, fy
   return []; });
 
 export const ITEMS = [
-  lift(item('sw_bone_chalice', 'A chalice built of bones against the wall: a bowl of curved ribs under a rim of knuckle ends, a stem of vertebrae round a kneecap knop, a foot of two thighbones splayed onto a row of bone ends, dark mortar in every gap', 'wall', boneChalice), 42),
+  lift(item('sw_bone_chalice', 'A chalice built of bones against the wall: a bowl of curved ribs under a rim of knuckle ends, a stem of vertebrae round a kneecap knop, a foot of two thighbones splayed onto a row of bone ends, dark mortar in every gap, standing on a little tufa console', 'wall', boneChalice), 42),
   lift(item('sw_fenestella', 'A martyr\'s grille window: a little moulded marble frame round a dark slot into the tomb, a cast bronze lattice in it, pilgrims\' cloth strips tied on its bars and a cord let down through it, the sill worn hollow by hands', 'wall', fenestella), 40),
   lift(item('sw_strigil_panel', 'A broken length of a strigillated marble sarcophagus front reused as walling: two fields of S-flutes running to a laurel-wreathed roundel, a corner pilaster, mouldings, the west end snapped off ragged, damp in the flutes', 'wall', strigilPanel), 46),
   lift(item('sw_linen_pegs', 'The sexton\'s peg-rail: an oak rail on two iron holdfasts, a winding sheet folded double over one peg, a hank of linen bands looped over the next, a coil of cord with its whipped tail on the third', 'wall', linenPegs), 40),

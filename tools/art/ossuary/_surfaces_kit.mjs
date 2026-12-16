@@ -129,12 +129,15 @@ export function gougeWall(im, b, seed, rows, o = {}) {
   let y = o.y0 ?? 4; rows.forEach((h, k) => { gougeBand(im, y, h, hash(k, 3, seed) < 0.62 ? 1 : -1, seed * 7 + k, o); liftLine(im, y, seed + k * 3); y += h; });
 }
 // worn scratching (or smoke) with no letter in it: n clusters of two to four strokes 2..4 px long, each stroke a direction of its
-// own, in the box (x, y, w, h); d how deep (a lift), lip a lift for the lit lower edge of a cut (0: none)
-export function scrawl(im, x, y, w, h, n, d, seed, lip = 0) {
-  const r = rng(seed * 71 + 3), dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
-  for (let c = 0; c < n; c++) { const cx = x + Math.floor(r() * (w - 4)), cy = y + Math.floor(r() * (h - 4)), m = 2 + Math.floor(r() * 3);
-    for (let k = 0; k < m; k++) { const [dx, dy] = dirs[Math.floor(r() * 4)], len = 2 + Math.floor(r() * 3), sx = cx + Math.floor(r() * 4), sy = cy + Math.floor(r() * 4), dd = r() < 0.3 ? Math.sign(d) : d;
-      for (let i = 0; i < len; i++) { lift(im, sx + dx * i, sy + dy * i, dd); if (lip && dx && !dy) lift(im, sx + dx * i, sy + 1, lip); } } }
+// own, in the box (x, y, w, h). o.c a colour for the strokes (else o.d, a lift), a third of them worn shallow (a lift of -1);
+// o.lip a colour for the lit lower edge of a level cut; o.mask(x, y) where the surface takes a scratch
+export function scrawl(im, x, y, w, h, n, seed, o = {}) {
+  const r = rng(seed * 71 + 3), dirs = [[1, 0], [0, 1], [1, 1], [1, -1], [1, 0]], ok = (px, py) => !o.mask || o.mask(px, py);
+  for (let c = 0; c < n; c++) { const cx = x + Math.floor(r() * Math.max(1, w - 4)), cy = y + Math.floor(r() * Math.max(1, h - 4)), m = 2 + Math.floor(r() * 3);
+    for (let k = 0; k < m; k++) { const [dx, dy] = dirs[Math.floor(r() * dirs.length)], len = 2 + Math.floor(r() * 3), sx = cx + Math.floor(r() * 5) - 1, sy = cy + Math.floor(r() * 4), worn = r() < 0.33;
+      for (let i = 0; i < len; i++) { const px = sx + dx * i, py = sy + dy * i; if (!ok(px, py)) continue;
+        if (worn || o.c === undefined) lift(im, px, py, worn ? -1 : o.d ?? -2); else P(im, px, py, o.c);
+        if (o.lip !== undefined && !worn && dx && !dy && ok(px, py + 1)) P(im, px, py + 1, o.lip); } } }
 }
 // a femur's knee end-on, the brick of a bone wall: two knuckles side by side under one rounded top, the notch between them at the
 // foot, lit at the upper right, ivory only on the crown (w 5 or 6; codes are steps of BI; o.dim a step back; o.flip mirrors it)

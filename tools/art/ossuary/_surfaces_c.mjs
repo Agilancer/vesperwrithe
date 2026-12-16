@@ -1,7 +1,7 @@
 // The Ossuary Catacombs' surfaces, part C: the eight floors (roster in _surfaces_a.mjs). Each is the ground in section: row 0 is the
 // walking line (lit, quiet, continuous), the game shows the top 32 rows, and the deeper rows sink a step so the top reads first.
 import { mkI, P, G, rect, line, idx, hash, rng, lift, shade, field, blot, tufa, pores, pickBand, liftLine, boneEnd, longBone, vertebra, poly, glyph,
-  tagSet, tagAt, TF, TG, DT, LM, CR, DP, OC, CP, HL, EA, FB, BN, RU, FS, PO, BW, BB, BC } from './_surfaces_kit.mjs';
+  tagSet, tagAt, gougeCluster, BI, TF, TG, DT, LM, CR, DP, OC, CP, HL, EA, FB, BN, RU, FS, PO, BW, BB, BC } from './_surfaces_kit.mjs';
 
 // the walking line: rows of tones laid across the top (fn(x) may vary a row), the top always opaque
 const topRows = (im, tones) => tones.forEach((f, y) => { for (let x = 0; x < im.w; x++) P(im, x, y, f(x)); });
@@ -13,14 +13,20 @@ const deepen = (im, y1 = 32, y2 = 48) => { shade(im, (x, y) => (y >= y2 ? -2 : y
 export const ITEMS = [
   // 12. worn tufa with a foot-channel: a lit lip, then the channel feet have worn smooth and dark along the gallery (long polished
   // streaks, no tool marks), a shadow at its foot, then the bedded rock with its laminae and the odd pick scar
-  { k: 'os_floor_channel', title: 'Worn tufa floor: a polished lip over a foot-worn channel, bedded rock below', kind: 'floor', paint() {
-    const S = 64, im = mkI(S); tufa(im, 0, 0, S, S, 3.2, 141, { pores: 4, grey: 0.18 });
+  { k: 'os_floor_channel', title: 'Worn tufa floor: a foot-worn channel dipping 3 px between polished lips, bedded rock below', kind: 'floor', paint() {
+    const S = 64, im = mkI(S); tufa(im, 0, 0, S, S, 2.9, 141, { pores: 4, grey: 0.18 });
     for (let k = 0; k < 6; k++) { const y0 = 12 + k * 9 + (k % 2); liftLine(im, y0, 142 + k, { hi: 0, lo: -1 }); }
-    for (let k = 0; k < 4; k++) pickBand(im, 14 + k * 12, 8, k % 2 ? 1 : -1, 143 + k, { dark: false, every: 9 });
+    const r = rng(143); for (let k = 0; k < 7; k++) gougeCluster(im, Math.floor(r() * S), 18 + Math.floor(r() * 40), r() < 0.5 ? 1 : -1, 143 + k);
     const F = field(144, S, 3, 4, 1);
-    topRows(im, [(x) => idx(TF, F(x, 0) > 0.5 ? 5 : 6), () => idx(TF, 5), (x) => idx(TF, 3.6), () => idx(TF, 3.4), (x) => idx(TF, 3.2), () => idx(TF, 3), () => idx(TF, 2.6), () => idx(TF, 1.6), () => idx(TF, 2.6)]);
-    for (const [x, y, n] of [[3, 3, 9], [21, 4, 6], [38, 3, 12], [55, 5, 5], [12, 5, 4]]) for (let i = 0; i < n; i++) P(im, x + i, y, idx(TF, 4.6));   // the polish feet left
-    for (const [x, n] of [[8, 3], [30, 2], [49, 4]]) for (let i = 0; i < n; i++) P(im, x + i, 1, idx(TF, 4));                                       // a chip off the lip
+    topRows(im, [(x) => idx(TF, F(x, 0) > 0.5 ? 5 : 5.6), () => idx(TF, 4.6), () => idx(TF, 3.6), () => idx(TF, 3.4), () => idx(TF, 3.2), () => idx(TF, 3), () => idx(TF, 2.6), () => idx(TF, 1.6), () => idx(TF, 2.6)]);
+    // the channel: 20 wide, its bed worn 3 px down; above the bed the far side of the hollow in shadow; the bed polished pale; the lips
+    // either side rubbed brightest; its foot a dark line, then the rock
+    const c0 = 22, cw = 20, dep = (i) => Math.min(3, Math.round(4 * Math.sin((Math.PI * (i + 0.5)) / cw)));
+    for (let i = 0; i < cw; i++) { const x = c0 + i, d = dep(i);
+      for (let y = 0; y < d; y++) P(im, x, y, idx(TF, y === d - 1 ? 1.6 : 2.2));
+      P(im, x, d, idx(TF, 5)); P(im, x, d + 1, idx(TF, 4.4)); P(im, x, d + 2, idx(TF, 3.6)); P(im, x, d + 3, idx(TF, 3.2)); }
+    for (const x of [c0 - 3, c0 - 2, c0 - 1, c0 + cw, c0 + cw + 1]) { P(im, x, 0, idx(TF, 6)); P(im, x, 1, idx(TF, 5)); }
+    for (const [x, y, n] of [[3, 3, 9], [47, 3, 12], [55, 5, 5], [12, 5, 4]]) for (let i = 0; i < n; i++) P(im, x + i, y, idx(TF, 4.6));   // the polish feet left on the tread
     return deepen(im, 24, 44);
   } },
 
@@ -63,36 +69,31 @@ export const ITEMS = [
   // 15. knucklebone paving: the short bones of sheep (metapodials, 6 tall) set on end in lime like setts, three tight courses; their
   // worn knuckles make the walking line (one lit row, no joints across it), each bone lit on its east side, its knuckle a step paler,
   // the courses breaking joint; the lime bedding, then the packed fill
-  { k: 'os_floor_knuckles', title: 'Knucklebone paving: short bones set on end in lime, worn ends the walk', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, DT, 1.6); tufa(im, 0, 24, S, S - 24, 2.6, 171, { pores: 6, grey: 0.4 });
-    const course = (y0, b, sd, off) => { const h = 6; for (let x = 0; x < S; x++) { for (let j = 0; j < h; j++) P(im, x, y0 + j, idx(HL, 1)); P(im, x, y0 + h, idx(LM, 0)); }
-      let x = off; while (x < S + off) { const w = 3 + (hash(x, sd, 172) < 0.25 ? 1 : 0), R = hash(x, sd, 173) < 0.25 ? BB : BW, bb = b - (hash(x, sd, 174) < 0.15 ? 0.7 : 0), hh = h - (hash(x, sd, 176) < 0.25 ? 1 : 0);
-        for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) { const neck = j === 2 && (i === 0 || i === w - 1) && w > 3; if (neck) continue; let t = bb + (i === w - 1 ? 1 : i === 0 ? -1 : 0) + (j < 2 && i > 0 ? 0.6 : 0) - (j === hh - 1 ? 1 : 0); P(im, x + i, y0 + (h - hh) + j, idx(R, t)); }
-        x += w + 1; } };
-    course(1, 2.8, 1, 0); course(8, 2.4, 2, 2); course(15, 2, 3, 1);
-    for (let x = 0; x < S; x++) { P(im, x, 22, idx(LM, 0)); P(im, x, 23, idx(DT, 0.6)); }
-    topRows(im, [(x) => idx(BW, hash(x >> 2, 0, 175) < 0.3 ? 4 : 5)]);
+  { k: 'os_floor_knuckles', title: 'Knucklebone paving: one course of knuckle caps under a worn lit tread, lime bedding', kind: 'floor', paint() {
+    const S = 64, im = mkI(S, DT, 1.6); tufa(im, 0, 16, S, S - 16, 2.6, 171, { pores: 6, grey: 0.4 });
+    const CAP = { 6: ['.3445.', '233445', '233344', '223334', '222333', '122223', '.1111.'], 5: ['.344.', '23345', '23344', '22334', '22233', '12223', '.111.'] };
+    for (let x = 0; x < S; x++) { for (let y = 1; y < 9; y++) P(im, x, y, idx(HL, 1)); for (let y = 9; y < 15; y++) P(im, x, y, idx(LM, hash(x >> 1, y, 172) < 0.25 ? 0 : 0.8)); P(im, x, 15, idx(DT, 0.6)); }
+    let x = 0; [6, 5, 5, 6, 5, 6, 5, 5, 6, 5].forEach((w, k) => { const R = hash(k, 1, 173) < 0.3 ? BB : BI;
+      CAP[w].forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] !== '.') P(im, x + i, 1 + j, idx(R, +row[i] - (hash(k, 2, 174) < 0.2 ? 0.6 : 0))); });
+      x += w + 1; });
+    topRows(im, [(x) => idx(BI, hash(x >> 2, 0, 175) < 0.3 ? 4 : 5)]);
     return deepen(im, 24, 42);
   } },
 
   // 16. opus signinum: a skim of lime pink with crushed tile, smooth along its lit top; lamp oil dripped and soaked down into it in dark
   // tongues; under the skim the bedding of broken roof tiles laid flat in courses, then rubble in mortar
-  { k: 'os_floor_signinum', title: 'Opus signinum: crushed tile in pink lime, lamp-oil soaked in, broken tiles under', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, LM, 1), r = rng(181);
-    const F = field(182, S, 4, 5, 2); for (let y = 0; y < 11; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LM, F(x, y) > 0.5 ? 2 : 1.6));
-    for (let k = 0; k < 60; k++) { const x = Math.floor(r() * S), y = 3 + Math.floor(r() * 7), w = 2 + Math.floor(r() * 2), R = r() < 0.5 ? RU : FS, b = R === RU ? 1.6 : 3.4;
-      for (let i = 0; i < w; i++) { P(im, x + i, y, idx(R, b + (i === w - 1 ? 1 : 0))); if (r() < 0.6) P(im, x + i, y + 1, idx(R, b - 1)); } }
-    for (let x = 0; x < S; x++) P(im, x, 11, idx(LM, 0));
-    for (let y = 12; y < 30; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LM, 0.6));
-    for (let y = 12; y < 30; y += 3) { let x = Math.floor(hash(y, 1, 183) * 10) - 10; while (x < S) { const w = 6 + Math.floor(hash(x, y, 184) * 9), R = hash(x, y, 185) < 0.6 ? FS : RU, b = R === RU ? 1.2 : 2.8, th = hash(x, y, 189) < 0.5 ? 2 : 1, dy = Math.floor(hash(x, y, 190) * 2);
-        for (let i = 0; i < w - 2; i++) for (let j = 0; j < th; j++) { const tip = (i === 0 || i === w - 3) && j === th - 1; if (tip) continue; P(im, x + i, y + dy + j, idx(R, b + (j === 0 ? 0.8 : -0.4) + (i === w - 3 ? 0.4 : 0))); }
-        x += w + 1 + Math.floor(hash(x, y, 186) * 4); } }
-    for (let y = 30; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LM, 0.4));
-    for (let k = 0; k < 30; k++) { const cx = Math.floor(r() * S), cy = 32 + Math.floor(r() * 30), rx = 2 + Math.floor(r() * 3), ry = 1 + Math.floor(r() * 2); blot(im, cx, cy, rx, ry, k, (x, y, e) => P(im, x, y, idx(TF, e > 0.6 ? 2.4 : 3)), 0.25); lift(im, cx, cy + ry + 1, -1); }
-    topRows(im, [(x) => idx(LM, 3), () => idx(LM, 2)]);
-    for (const [x, w, l] of [[10, 4, 7], [37, 5, 10], [55, 3, 5]]) { for (let i = 0; i < w; i++) { lift(im, x + i, 0, -1); lift(im, x + i, 1, -2); lift(im, x + i, 2, -1); }      // the oil a lamp dripped: a dark stain on the walk,
-      for (let j = 2; j < l; j++) { lift(im, x + 1 + (j % 3 === 0 ? 1 : 0), j, -2); } }                                                              // and a tongue soaked down into the skim
-    return deepen(im, 30, 46);
+  { k: 'os_floor_signinum', title: 'Opus signinum: grey lime matrix with angular tile chips, lamp oil soaked in', kind: 'floor', paint() {
+    const S = 64, im = mkI(S, LM, 1), r = rng(181), F = field(182, S, 4, 5, 2);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LM, F(x, y) < -0.4 ? 0.4 : 1));
+    pores(im, 0, 4, S, S - 4, 183, 10);
+    for (let k = 0; k < 26; k++) { const x = Math.floor(r() * S), y = 4 + Math.floor(r() * (S - 6)); P(im, x, y, idx(LM, 2)); P(im, x + 1, y, idx(LM, 2)); P(im, x, y + 1, idx(LM, 1)); }   // lumps of unslaked lime
+    const CH = [['ab', 'b.'], ['ab.', '.bb'], ['a.', 'bb'], ['aab'], ['ab', '.b'], ['.a', 'bb']];
+    for (let k = 0; k < 70; k++) { const x = Math.floor(r() * S), y = 5 + Math.floor(r() * (S - 7)), g = CH[Math.floor(r() * CH.length)], hi = r() < 0.5;
+      glyph(im, x, y, g, { a: idx(RU, hi ? 2 : 1.4), b: idx(RU, hi ? 1.4 : 1) }); }
+    topRows(im, [() => idx(LM, 2.6), () => idx(LM, 2), () => idx(LM, 1)]);
+    for (const [x, w, l] of [[10, 4, 7], [37, 5, 10], [55, 3, 5]]) { for (let i = 0; i < w; i++) { lift(im, x + i, 1, -1); lift(im, x + i, 2, -1); }      // the oil a lamp dripped: a stain on the walk,
+      for (let j = 3; j < l; j++) lift(im, x + 1 + (j % 3 === 0 ? 1 : 0), j, -1); }                                                               // and a tongue soaked down into the matrix
+    return deepen(im, 8, 26);
   } },
 
   // 17. a seep: water creeps out of the tufa and lies in a thin skin, level, one cool sheen row with broken reflections; under it the
@@ -118,7 +119,7 @@ export const ITEMS = [
     lifts.forEach((y0, k) => { const step = (k * 23 + 11) % S, rise = 2 + (k % 2);
       for (let x = 0; x < S; x++) { const y = y0 + (((x - step + S) % S) < 32 ? 0 : rise); lift(im, x, y, -2); lift(im, x, y + 1, 1); }
       for (const sx of [step, (step + 32) % S]) for (let j = 0; j <= rise; j++) { lift(im, sx, y0 + j, -1); lift(im, sx - 1, y0 + j, 1); }
-      pickBand(im, y0 + 2, 9, k % 2 ? 1 : -1, 202 + k, { dark: false, every: 7 }); });
+      for (let q = 0; q < 3; q++) gougeCluster(im, Math.floor(hash(q, k, 202) * S), y0 + 3, k % 2 ? 1 : -1, 202 + k * 5 + q); });
     const F = field(203, S, 4, 5, 4);
     for (let y = 0; y < 10; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(TG, (F(x, y) > 0.3 ? 3 : 2.4) - (y > 6 ? 0.6 : 0)));
     const r = rng(204); for (let k = 0; k < 30; k++) { const x = Math.floor(r() * S), y = 2 + Math.floor(r() * 7), q = r(); if (q < 0.5) { P(im, x, y, idx(TG, 1)); P(im, x + 1, y, idx(TG, 1)); P(im, x, y + 1, idx(TG, 3)); } else { P(im, x, y, idx(LM, 2)); P(im, x + 1, y, idx(LM, 1)); } }

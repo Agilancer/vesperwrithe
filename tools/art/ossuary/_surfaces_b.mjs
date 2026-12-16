@@ -1,6 +1,6 @@
 // The Ossuary Catacombs' surfaces, part B: the other six walls (roster in _surfaces_a.mjs).
 import { mkI, P, G, rect, line, idx, hash, rng, lift, shade, field, blot, tufa, pores, pickWall, boneEnd, longBone, vertebra, marks, crack, soot, poly, glyph,
-  clayLamp, tagSet, roll, TF, TG, DT, LM, CR, DP, OC, CP, CPP, HL, EA, GF, BT, BW, BB, BC, FB } from './_surfaces_kit.mjs';
+  clayLamp, tagSet, roll, scrawl, BI, RU, TF, TG, DT, LM, CR, DP, OC, CP, CPP, HL, EA, GF, BT, BW, BB, BC, FB } from './_surfaces_kit.mjs';
 import { cutNiche, gapShade } from './_surfaces_a.mjs';
 
 // a patch of old plaster laid on the tufa: mask(x, y) true where it holds; it stands proud, so its top edge is lit and it throws a
@@ -20,24 +20,28 @@ export const ITEMS = [
   // 6. vertebra garlands: a lime render on the tufa (grimed, fallen here and there), double swags of vertebrae threaded on wire and
   // slung between sacrum bosses 32 apart, two staggered rows in the tile; under each boss a short drop of vertebrae ending in a
   // finger bone. Each bead throws its shadow on the render.
-  { k: 'os_vertebra_garland', title: 'Vertebra garlands: double swags slung between sacrum bosses on lime render', kind: 'wall', paint() {
-    const S = 128, im = mkI(S); tufa(im, 0, 0, S, S, 2.8, 71, { pores: 4, grey: 0.2 });
-    const F = field(72, S, 5, 4, 3), Fg = field(73, S, 4, 6, 2), holes = new Set(), key = (x, y) => (((x % S) + S) % S) + ',' + (((y % S) + S) % S);
+  { k: 'os_vertebra_garland', title: 'Vertebra garlands: swags slung between sacrum bosses on lime render, a tapering tail at each', kind: 'wall', paint() {
+    const S = 128, im = mkI(S); tufa(im, 0, 0, S, S, 2.6, 71, { pores: 4, grey: 0.2 });
+    const holes = new Set(), key = (x, y) => (((x % S) + S) % S) + ',' + (((y % S) + S) % S), F = field(72, S, 4, 2, 3);
     for (const [hx, hy, rx, ry, sd] of [[22, 60, 9, 5, 1], [100, 122, 11, 6, 2], [80, 50, 4, 3, 3], [46, 110, 5, 3, 4]]) blot(im, hx, hy, rx, ry, sd, (x, y) => holes.add(key(x, y)), 0.12);
-    plasterOn(im, (x, y) => !holes.has(key(x, y)), (x, y) => (F(x, y) > 0.5 ? idx(CR, 0) : idx(TG, 1)));
+    const on = (x, y) => !holes.has(key(x, y));
+    plasterOn(im, on, () => idx(TG, 1));
     const rows = [[10, 0], [74, 16]];
-    for (const [by, ox] of rows) for (let q = 0; q < 4; q++) { const x = ox + q * 32; for (let j = 10; j < 40 + (q % 2) * 10; j++) if (!holes.has(key(x, by + j))) { lift(im, x, by + j, -1); if (j < 30) lift(im, x + 1, by + j, -1); } }   // grime run down from each boss
-    for (const [by, ox] of rows) for (let q = 0; q < 4; q++) for (const [sag, lift0] of [[15, 0], [7, 0]]) { const xa = ox + q * 32, xb = xa + 32;
-      const pt = (t) => [xa + 5 + t * (xb - xa - 10), by + 4 + Math.sin(t * Math.PI) * sag];
-      const beads = []; let acc = 6, last = pt(0); for (let k = 0; k <= 200; k++) { const p = pt(k / 200); acc += Math.hypot(p[0] - last[0], p[1] - last[1]); last = p; if (acc >= 5.5) { beads.push(p); acc = 0; } }
-      for (let k = 0; k <= 60; k++) { const [x, y] = pt(k / 60); P(im, x, y + 2, idx(HL, 1)); }
-      for (const [x, y] of beads) { for (let i = 1; i < 6; i++) lift(im, x + i - 1, y + 4, -1); lift(im, x + 4, y + 2, -1); lift(im, x + 4, y + 3, -1); }
-      beads.forEach(([x, y], k) => vertebra(im, Math.round(x - 3), Math.round(y), (k + q) % 5 === 2 ? BB : BW, sag > 10 ? 3 : 2.6)); }
+    // a damp line darkening the render over every fall of it
+    // a seep has stained the render in a broad tide under the upper swags (the damp comes through the rock above them)
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (on(x, y) && F(x, y * 0.5) > 0.35 && ((y + 128 - 30) % 64) < 22) lift(im, x, y, -1);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (on(x, y) && (!on(x, y + 2) || !on(x, y + 3))) lift(im, x, y, -1);
+    for (const [by, ox] of rows) for (let q = 0; q < 4; q++) { const xa = ox + q * 32 + 4, xb = xa + 24, sag = 9 + (q % 2) * 3;
+      const pt = (t) => [xa + t * (xb - xa), by + 3 + Math.sin(t * Math.PI) * sag];
+      for (let k = 0; k <= 6; k++) { const [x, y] = pt(k / 6); const X = Math.round(x - 3), Y = Math.round(y);
+        for (let i = 0; i < 6; i++) lift(im, X + i - 1, Y + 4, -1); lift(im, X - 1, Y + 2, -1);
+        vertebra(im, X, Y, (k + q) % 4 === 1 ? BB : BI, 3.2); } }
     for (const [by, ox] of rows) for (let q = 0; q < 4; q++) { const x = ox + q * 32 - 3;
-      for (let j = 0; j < 8; j++) lift(im, x + 7, by + j + 1, -1);
-      sacrum(im, x, by, BW, 3); P(im, x + 3, by - 2, idx(DT, 0)); P(im, x + 3, by - 1, idx(DT, 1));
-      const n = q % 2 ? 2 : 3; for (let k = 0; k < n; k++) { for (let i = 0; i < 5; i++) lift(im, x + 2 + i, by + 13 + k * 5, -1); vertebra(im, x, by + 9 + k * 5, k === 1 ? BB : BW, 2.8); }
-      glyph(im, x + 2, by + 9 + n * 5, ['ab', 'ab', 'ab', '.c'], { a: idx(BW, 2.2), b: idx(BW, 3.2), c: idx(BW, 2) }); }
+      sacrum(im, x, by - 1, BI, 3.2); P(im, x + 3, by - 3, idx(RU, 1)); P(im, x + 3, by - 2, idx(RU, 0));
+      // the tail: three beads, each smaller, then a finger bone, hanging from the boss
+      vertebra(im, x, by + 8, BI, 3); for (let i = 0; i < 5; i++) lift(im, x + 1 + i, by + 12, -1);
+      glyph(im, x + 1, by + 13, ['.ab.', 'cbbd', '.cd.'], { a: idx(BI, 3.6), b: idx(BI, 3.2), c: idx(BI, 2.2), d: idx(BI, 4) }); for (let i = 0; i < 4; i++) lift(im, x + 1 + i, by + 16, -1);
+      glyph(im, x + 2, by + 17, ['ab', 'cb', '.c'], { a: idx(BI, 3.4), b: idx(BI, 3.8), c: idx(BI, 2.4) }); }
     return im;
   } },
 
@@ -105,7 +109,7 @@ export const ITEMS = [
     s([[96, 64], [96, 74]]); for (let k = 0; k < 4; k++) { s([[96, 65 + k * 2], [93, 63 + k * 2]]); s([[96, 65 + k * 2], [99, 63 + k * 2]]); }                       // a palm branch
     s([[24, 102], [24, 110]]); s([[21, 104], [27, 104]]); s([[19, 108], [21, 111], [27, 111], [29, 108]]);                                                                // an anchor
     s([[100, 92], [100, 90], [102, 89], [104, 90], [104, 92], [105, 95], [99, 95], [100, 92]]); s([[102, 96], [102, 97]]);                                        // a little bell
-    for (const [x, y, w, n, sd] of [[12, 30, 30, 2, 1], [80, 26, 24, 2, 2], [84, 78, 30, 2, 3], [36, 88, 24, 1, 4], [36, 112, 30, 1, 5]]) marks(im, x, y, w, n, sc, lip, sd, { lh: 5, worn: 0.3 });
+    for (const [x, y, w, h, n, sd] of [[10, 28, 32, 10, 5, 1], [78, 24, 26, 10, 4, 2], [82, 76, 30, 10, 5, 3], [36, 86, 24, 6, 3, 4], [36, 110, 30, 6, 3, 5]]) scrawl(im, x, y, w, h, n, sd, { c: sc, lip, mask: m });
     for (const [x, y] of [[44, 34], [70, 58], [116, 102]]) { s([[x, y], [x + 3, y - 1]]); }                                                                       // stray scores
     return shade(im, (x, y) => (m(x, y) ? -1 : 0));
   } },

@@ -129,7 +129,7 @@ export const ITEMS = [
     for (let c = 0; c < 8; c++) { const y = c * 8; for (let x = 0; x < S; x++) { P(im, x, y + 7, idx(HL, 0)); P(im, x, y + 6, idx(HL, 1)); }
       for (let k = 0; k < 8; k++) { const x = k * 8 + (c % 2) * 4 + (hash(k, c, 42) < 0.3 ? 1 : 0), q = hash(k, c, 43), gone = q < 0.05;
         if (gone) { for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) P(im, x + i, y + j, idx(HL, 0)); continue; }
-        knee(im, x, y + (hash(k, c, 44) < 0.25 ? 1 : 0), q < 0.3 ? 5 : 6, { R: hash(k, c, 45) < 0.22 ? BB : BI, dim: hash(k, c, 46) < 0.15 }); } }
+        knee(im, x, y + (hash(k, c, 44) < 0.25 ? 1 : 0), q < 0.3 ? 5 : 6, { R: hash(k, c, 45) < 0.28 ? BB : BI }); } }
     gapShade(im);
     return im;
   } },
@@ -142,7 +142,7 @@ export const ITEMS = [
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (hash(x >> 2, y >> 1, 51) < 0.3) P(im, x, y, idx(EA, 2));
     for (let c = 0; c < 14; c++) { const y = (BAND + 16 + c * 8) % S; for (let x = 0; x < S; x++) { P(im, x, y + 7, idx(HL, 0)); P(im, x, y + 6, idx(HL, 1)); }
       for (let k = 0; k < 16; k++) { const x = k * 8 + (c % 2) * 4, q = hash(k, c, 53); if (q < 0.04) continue;
-        knee(im, x, y + (hash(k, c, 54) < 0.25 ? 1 : 0), q < 0.35 ? 5 : 6, { R: hash(k, c, 55) < 0.22 ? BB : BI, dim: hash(k, c, 56) < 0.2 }); } }
+        knee(im, x, y + (hash(k, c, 54) < 0.25 ? 1 : 0), q < 0.35 ? 5 : 6, { R: hash(k, c, 55) < 0.28 ? BB : BI }); } }
     for (const cy of [BAND + 1, BAND + 14]) { for (let x = 0; x < S; x++) for (let j = -1; j < 3; j++) P(im, x, cy + j, idx(HL, 0)); let x = cy > BAND + 5 ? 7 : 0;
       while (x < S + (cy > BAND + 5 ? 7 : 0) - 4) { const len = Math.min(14 + Math.floor(hash(x, cy, 57) * 5), S + (cy > BAND + 5 ? 7 : 0) - x - 1); longBone(im, x, cy, len, 2, hash(x, cy, 58) < 0.7 ? BI : BB, 2.8, { crown: hash(x, cy, 59) < 0.5 }); x += len + 1; } }
     let x = 1, k = 0; while (x < S - 8) { const w = [9, 10, 8, 9, 10, 9, 8, 9, 10, 9, 9, 8, 10, 9][k % 14], jaw = hash(k, 1, 60) < 0.45;

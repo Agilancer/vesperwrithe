@@ -10,27 +10,27 @@
 //  sw_closing_slab   Broken closing slab        54x26 [36] a marble loculus slab reset with iron cramps: an anchor and a fish cut in it, worn scratch letters
 //  sw_bone_dial      The bone dial              38x59 [38] the monks' memento-mori clock: knuckle-end hours on mortar, a long-bone hand, a vertebra pendulum
 //  sw_hand_rope      The hand-rope              68x23 [30] a rope handrail on lead rosettes and eye rings, sagging, worn dark where hands slid along it
-//  sw_bone_chalice   Chalice of bones           30x43 [42] a chalice built of bones: a bowl of curved ribs, a knuckle-end rim, a vertebra stem, a femur foot
+//  sw_bone_chalice   Chalice of bones           30x48 [42] a chalice built of bones (rib bowl, knuckle-end rim, vertebra stem, femur foot) on a tufa console
 //  sw_fenestella     Martyr's grille window     30x40 [40] a moulded marble frame round a dark slot into a tomb, a bronze grille, pilgrims' cloth strips
 //  sw_strigil_panel  Strigillated fragment      57x28 [46] a broken sarcophagus front reset as walling: S-flutes round a wreathed roundel, a pilaster
-//  sw_linen_pegs     The sexton's linen         54x41 [40] an oak peg-rail on holdfasts: a winding sheet folded over it, a hank of linen bands, a coil of cord
+//  sw_linen_pegs     The sexton's linen         54x41 [40] an oak peg-rail on holdfasts: a winding sheet in deep folds over it, a hank of bands, a cord coil
 //  sw_aumbry         Oil aumbry                 44x39 [42] an oak-framed cupboard in the tufa, its door open flat: oil flasks, a lamp-filler, wicks, a jug
 // ceil (sc_, hung from the top row by an eye, hook, pulley or strapped bearer)
 //  sc_smoke_bell     Lamp under a smoke bell    25x55      a bronze smoke bell on a chain (the bell device again), a two-nozzled lamp on three fine chains
 //  sc_bone_corona    Corona of bones            49x56      a small bone chandelier side-on: a band of knuckle ends, thighbones and vertebrae, four lamp cups
 //  sc_dove_lamp      Dove lamp                  27x48      a bronze lamp cast as a dove, hung level, the wick burning at its tail nozzle
-//  sc_root_crack     Roots through the vault    37x50      a clod of earth at a crack, roots tapering in slow bends to curled, forked tips
+//  sc_root_crack     Roots through the vault    41x44      a jagged soffit break, its lip lit, crumbs; three unequal roots to curled, forked tips
 //  sc_incense_burner Incense burner             24x48      a clay burner on three cords from a ring: a pierced domed lid, a stamped bowl, a thread of smoke
 //  sc_spoil_bucket   Spoil bucket               22x63      a pulley block, two rope falls, an iron-hooped stave bucket heaped with tufa spoil
 //  sc_fossor_beam    The fossors' bearer        58x44      an oak beam on iron stirrups, hooks: a rope coil, a cold clay lamp, a withy basket
 // front (sx_, layer 'front', on the walking line, at most 40 tall; no skull, nothing red, nothing like a pickup)
-//  sx_tile_shards    Broken sealing tiles       44x12      flat tile shards lying and one leaning, mortar crust, grit
+//  sx_tile_shards    Broken sealing tiles       46x11      angular tile shards on edge (dark fired core), one tipped up, mortar crust, grit
 //  sx_lamp_sherds    Lamp sherds                31x7       half a clay lamp with its nozzle, a sherd, the handle, the oil spread level in a dark lens
 //  sx_tufa_fall      Tufa fall                  48x18      a pick-tooled tufa block fallen on its side, two smaller, crumbs and grit
 //  sx_bone_drift     Bone drift                 40x8       ribs, vertebrae, an arm bone and finger bones drifted from a burst niche
-//  sx_slab_broken    Fallen slab                54x14      a closing slab broken in two, the short piece on its edge with scratch letters
-//  sx_plaster_flakes Fresco flakes              40x8       fallen plaster flakes painted face up in faded ochre and green, dust
-//  sx_shoring_offcuts Shorers' offcuts          45x13      sawn oak prop ends with year rings, a wedge, chips, a bent nail
+//  sx_slab_broken    Fallen slab                54x12      a closing slab broken in two, the short piece lying aslant (17 deg), worn strokes only
+//  sx_plaster_flakes Fresco flakes              40x8       thin flat angular plaster flakes, faded ochre and green faces, white broken edges
+//  sx_shoring_offcuts Shorers' offcuts          46x12      a squared oak prop length, a block on end (flat sawn end, two checks), a wedge, a nail
 import { path as kitPath, lerp, mk, item, lift, over, block, bar, bolt, nail, rustRun, ring, link, chain, chainS, hook, rope, twine, pole, board, solid, segD, circD, ellD, longBone, knob, vertebra, spine,
   phalanx, skull, lucerna, flameStub, tufa, soot, shade, step, H, idx, cl, OL, TF, BO, CY, TC, FS, MB, PL, BZ, VG, I, WD, BK, DP, FL, MO, HL, LS, DT, FC, RB, RG, RU, BN, SR, CR, LM, ST, EA } from './_scenery_kit2.mjs';
 import { ZOMBIE as ZZ, ENV as EE } from '../palette.mjs';

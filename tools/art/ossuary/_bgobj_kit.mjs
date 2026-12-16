@@ -220,13 +220,17 @@ export function lamp(T, x, yb, o = {}) { T.rect(x - 3, yb - 2, 6, 2, Bt[2]); T.r
   if (o.lit !== false) { const f = o.dim ? [Fl[0], Fl[1]] : [Fl[1], Fl[2]]; T.px(x + 4, yb - 3, f[1]); T.px(x + 4, yb - 4, f[0]); if (!o.dim) T.px(x + 4, yb - 5, Fl[0]); T.flames.push([x + 4, yb - 4]); } }
 // the moon's SHAFT from a lucernarium: from its mouth (xm, ym) a few THIN RAYS (1..2 px) and a sparse haze between them fall toward the lower left (the moon is upper
 // right), cold; each lifts what is there one step toward the cool greys (two at the core near the mouth), thinning as it falls (the dust takes it); 2 px dust motes
-export function shaft(T, xm, ym, yEnd, w, o = {}) { const sl = o.slant ?? 0.22, k0 = o.k ?? 1, cache = new Map(), sd = o.seed ?? 3, rays = o.rays ?? [[-0.55, 1], [-0.1, 2], [0.35, 1], [0.7, 1]];
+export function shaft(T, xm, ym, yEnd, w, o = {}) { const sl = o.slant ?? 0.22, k0 = o.k ?? 1, cache = new Map(), sd = o.seed ?? 3, len = Math.max(1, yEnd - ym);
   const lift = (c, n) => { const key = c * 4 + n; let r = cache.get(key); if (r !== undefined) return r; const l = L(c), tl = Math.min(110, l + 13 * n + 4); let best = 1e9; r = c; for (const q of COLD) { const d = Math.abs(L(q) - tl) * 3 + Math.abs(((q >> 16) & 255) - (q & 255) - 22) * 0.8; if (d < best) { best = d; r = q; } } cache.set(key, r); return r; };
-  for (let y = ym; y < yEnd; y++) { const q = (y - ym) / Math.max(1, yEnd - ym), cx = xm - (y - ym) * sl, hw = w / 2 * (1 + q * 0.4), str = k0 * (1 - q * 0.6);
-    for (let x = Math.floor(cx - hw - 1); x <= cx + hw + 1; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const u = (x + 0.5 - cx) / hw; let n = 0;
-      for (const [ro, rw] of rays) { const d = Math.abs(u - ro) * hw; if (d < rw * 0.5 + 0.01) { n = Math.max(n, (rw > 1 && q < 0.45 && k0 >= 0.8) ? 2 : 1); } }
-      if (!n && Math.abs(u) < 1 && bayer(x, y) < 0.28 * str) n = 1; if (n && bayer(x + 2, y + 1) > str * 1.25) n--; if (n > 0) T.px(x, y, lift(c, n)); } }
-  for (let i = 0; i < (o.motes ?? 5); i++) { const y = ym + 6 + Math.floor(hash(i, 1, sd) * (yEnd - ym - 12)), cx = xm - (y - ym) * sl + (hash(i, 2, sd) - 0.5) * w * 0.8; T.px(cx, y, Mi[1]); T.px(cx + 1, y, Mi[1]); } }
+  // TWO HARD BANDS: a narrow core (two steps up) inside the beam (one step up), both slanting down-left from the mouth; dither only along the bands' edges and where
+  // the core runs out (two thirds down) and the beam dies on the floor
+  for (let y = ym; y < yEnd; y++) { const q = (y - ym) / len, cx = xm - (y - ym) * sl, hw = w / 2 * (1 + q * 0.3), cw = hw * 0.42, coreEnd = 0.62, fade = q > 0.8 ? (q - 0.8) / 0.2 : 0;
+    for (let x = Math.floor(cx - hw - 1); x <= cx + hw + 1; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const dx = x + 0.5 - cx, d = Math.abs(dx - hw * 0.12); let n = d < cw && q < coreEnd && k0 >= 0.6 ? 2 : Math.abs(dx) < hw ? 1 : 0;
+      if (n === 2 && d > cw - 1 && bayer(x, y) > 0.5) n = 1; if (n === 2 && q > coreEnd - 0.12 && bayer(x, y) < (q - coreEnd + 0.12) / 0.12) n = 1;
+      if (n === 1 && Math.abs(dx) > hw - 1.5 && bayer(x, y) > 0.5) n = 0; if (n && fade && bayer(x + 1, y) < fade) n--; if (n > 0) T.px(x, y, lift(c, n)); } }
+  // dust in the beam: 2 px clusters, never single pixels
+  for (let i = 0; i < (o.motes ?? 7); i++) { const y = ym + 6 + Math.floor(hash(i, 1, sd) * len * 0.75), q = (y - ym) / len, xx = Math.round(xm - (y - ym) * sl + (hash(i, 2, sd) - 0.5) * w * (1 + q * 0.3) * 0.7), two = hash(i, 3, sd) > 0.5;
+    for (const [i2, j2] of two ? [[0, 0], [1, 0]] : [[0, 0], [0, 1]]) { const c = T.get(xx + i2, y + j2); if (c >>> 24) T.px(xx + i2, y + j2, lift(c, 2)); } } }
 const COLD = [Dp[1], Dp[2], Dp[3], Dp[4], Dp[5], St[2], St[3], St[4], Mi[0], Mi[1], Mb[1], Mb[2], Mb[3], Mb[4], Fb[0], Fb[1], Lm[0], Hl[3]];
 // the lucernarium's MOUTH in a vault (cx, y): a square shaft cut up through the rock, its far walls catching the moon, a grate of iron bars across it
 export function lucMouth(T, cx, yTop, yb, w, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w;
@@ -335,14 +339,14 @@ export function boneArms(T, cx, y0, w, o = {}) { const v = o.v ?? 0, h = Math.ro
   const half = (y) => { const q = (y - y0) / h; return q < 0.55 ? hw : hw * Math.sqrt(Math.max(0, 1 - ((q - 0.55) / 0.45) ** 2)) ** 0.9; };
   const inS = (x, y) => y >= y0 && y < y0 + h && Math.abs(x + 0.5 - cx) <= half(y);
   boneWall(T, Math.floor(cx - hw), y0, Math.ceil(cx + hw), y0 + h, { ch: 5, v: v - 0.8, seed: 41, mask: inS });
-  // the bell: rows of long bones across the bell's profile (each row a bone or two end to end), lit right; its lip a row of knuckles; the clapper under it
-  const bt = y0 + Math.round(h * 0.16), bh = Math.round(h * 0.5), bw = Math.round(w * 0.56);
-  const prof = (q) => (bw / 2) * (0.42 + 0.1 * Math.sin(q * Math.PI * 0.9) + (q > 0.6 ? Math.pow((q - 0.6) / 0.4, 2) * 0.5 : 0));
-  for (let y = bt - 1; y < bt + bh + 1; y++) { const q = cl((y - bt) / bh, 0, 1), hb = prof(q) + 1; for (let x = Math.round(cx - hb); x < cx + hb; x++) T.px(x, y, BN[0]); }
-  for (let y = bt; y < bt + bh - 3; y += 3) { const q = (y - bt) / bh, hb = Math.round(prof(q)); longBone(T, cx - hb + 1, y + 1, cx + hb - 1, y + 1, { v: v + 0.3, knob: 1.5 }); }
-  for (let x = Math.round(cx - prof(1)); x < cx + prof(1) - 3; x += 4) boneEnd(T, x, bt + bh - 3, 4, 3, { kind: 'knob', v: v + 0.4, seed: 3 });
-  T.rect(cx - 1, bt - 4, 3, 3, at(BN, 4 + v)); T.px(cx + 1, bt - 4, at(BN, 6 + v));
-  boneEnd(T, cx - 2, bt + bh + 1, 5, 4, { kind: 'knob', v: v + 0.2 });
+  // the bell: a WAISTED bell 20..24 tall in lighter bone, its crown loop, rounded shoulder, waist, flared sound-bow and lip, the clapper hanging under the mouth
+  const bh = Math.max(20, Math.min(24, Math.round(h * 0.32))), bt = y0 + Math.round(h * 0.22), bw = Math.round(bh * 0.95);
+  const prof = (q) => (bw / 2) * (q < 0.12 ? 0.42 + q * 2.4 : 0.66 - 0.08 * Math.sin((q - 0.12) / 0.5 * Math.PI) + (q > 0.6 ? Math.pow((q - 0.6) / 0.4, 1.6) * 0.36 : 0));
+  for (let y = bt - 5; y < bt + bh + 5; y++) for (let x = Math.round(cx - bw); x < cx + bw; x++) { const q = (y - bt) / bh, inB = q >= 0 && q <= 1 && Math.abs(x + 0.5 - cx) <= prof(q) + 1; if (inB) T.px(x, y, BN[0]); }
+  for (let y = bt; y < bt + bh; y++) { const q = (y - bt) / (bh - 1), hw = prof(q); for (let x = Math.round(cx - hw); x < cx + hw; x++) { const u = (x + 0.5 - cx) / hw; let t = 5.4 + v + (u > 0.45 ? 0.8 : u < -0.55 ? -1 : u < -0.1 ? -0.4 : 0);
+      if (y === bt) t += 0.6; if (q > 0.78 && q < 0.86) t += 0.6; if (q >= 0.86 && q < 0.93) t -= 0.8; if (y === bt + bh - 1) t = 4 + v + (u > 0.3 ? 0.8 : 0); T.px(x, y, at(BW, t)); } }
+  for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) { if ((j === 0 || j === 3) && Math.abs(i) === 2) continue; if (j > 0 && j < 3 && Math.abs(i) < 1) { T.px(cx + i, bt - 4 + j, BN[0]); continue; } T.px(cx + i, bt - 4 + j, at(BW, 5 + v + (i > 0 ? 0.8 : 0))); }
+  for (let j = 0; j < 4; j++) for (let i = -1; i <= 1; i++) T.px(cx + i, bt + bh + j, at(BW, 5 + v + (i > 0 ? 0.8 : i < 0 ? -1 : 0) - (j === 3 ? 0.6 : 0))); T.px(cx, bt + bh - 1, BN[0]);
   // the border: a chain of vertebrae following the shield's edge
   const edge = []; for (let y = y0; y < y0 + h; y += 3) edge.push([cx - half(y) - 1, y]); edge.push([cx, y0 + h + 1]); for (let y = y0 + h - 1; y >= y0; y -= 3) edge.push([cx + half(y) + 1, y]);
   for (const [x, y] of edge) { T.rect(Math.round(x) - 1, y - 1, 3, 3, at(BN, 4 + v)); T.px(Math.round(x) + 1, y - 1, at(BN, 5 + v)); T.px(Math.round(x) - 1, y + 1, at(BN, 2 + v)); }
@@ -354,12 +358,14 @@ export function boneArms(T, cx, y0, w, o = {}) { const v = o.v ?? 0, h = Math.ro
 // a BONE BELL-COTE: two piers of bone-end coursing on a plinth of stacked long bones, a lintel of skulls, a low gable of long bones laid radially, the bronze bell hung
 // on a timber headstock between the piers; w overall, h to the gable's apex
 export function bellcote(T, cx, yb, w, h, o = {}) { const v = o.v ?? 0, pw = Math.round(w * 0.24), x0 = Math.round(cx - w / 2), x1 = x0 + w, lint = yb - Math.round(h * 0.72), plinth = Math.round(h * 0.12);
-  boneStack(T, x0 - 2, yb - plinth, x1 + 2, yb, { th: 5, bl: 16, v: v - 0.4 });
-  for (const px of [x0, x1 - pw]) { boneWall(T, px, lint, px + pw, yb - plinth, { ch: 6, v: v - 0.2, seed: px, ref: yb - plinth }); T.vline(px + pw - 1, lint, yb - plinth - 1, at(BN, 5 + v)); T.vline(px, lint, yb - plinth - 1, at(BN, 2 + v)); }
-  skullBand(T, x0 - 2, x1 + 2, lint - 10, { s: 'm', v: v - 0.2, seed: 13 }); T.hline(x0 - 3, x1 + 2, lint - 11, at(BN, 5 + v));
+  boneStack(T, x0 - 2, yb - plinth, x1 + 2, yb, { th: 5, bl: 16, v: v - 0.6, R: BW });
+  for (const px of [x0, x1 - pw]) { boneCourses(T, px, lint, px + pw, yb - plinth, { v: v - 0.2, seed: px, ref: yb - plinth, phase: px & 1 }); T.vline(px + pw - 1, lint, yb - plinth - 1, at(BN, 5 + v)); T.vline(px, lint, yb - plinth - 1, at(BN, 2 + v)); }
+  skullBand(T, x0 - 2, x1 + 2, lint - 10, { s: 'm', v: v - 0.2, seed: 13, R: BW }); T.hline(x0 - 3, x1 + 2, lint - 11, at(BN, 5 + v));
   // the gable: long bones laid radially from the apex down to the lintel, a ridge of knuckles
-  const ay = yb - h, gl = lint - 11; for (let x = x0 - 2; x <= x1 + 2; x += 4) { const ex = x, ey = gl - 1; longBone(T, cx, ay + 4, ex, ey, { v: v - 0.5 - (Math.abs(ex - cx) < w * 0.2 ? 0 : 0.3), knob: 1.5 }); }
-  for (let x = x0 - 3; x <= x1 + 3; x++) { const yy = gl - Math.round((ay + 2 - gl) * -(1 - Math.abs(x + 0.5 - cx) / (w / 2 + 3))); T.px(x, yy - 1, at(BN, 5 + v)); }
+  // the gable: one flat plum field under two raking RAFTERS of long bone (each two bones end to end) meeting under a skull finial
+  const ay = yb - h + 10, gl = lint - 11, gw = w / 2 + 4; for (let y = ay; y < gl; y++) { const hw = gw * (y - ay) / (gl - ay); for (let x = Math.round(cx - hw); x < cx + hw; x++) T.px(x, y, at(BN, 2 + v)); }
+  for (const sg of [-1, 1]) { const mx = cx + sg * gw * 0.5, my = (ay + gl) / 2; longBone(T, cx + sg, ay + 1, mx, my, { v: v + (sg > 0 ? 0.6 : 0), knob: 2, R: BW }); longBone(T, mx + sg * 2, my + 1, cx + sg * (gw + 2), gl + 1, { v: v + (sg > 0 ? 0.6 : 0), knob: 2, R: BW }); }
+  skull(T, Math.round(cx) - 4, ay - 9, 'm', { v, R: BW });
   // the bell on its headstock in the opening
   const ow = w - 2 * pw, hy = lint + 4; T.rect(x0 + pw - 2, hy, ow + 4, 4, (x, y) => at(Wd, y === hy ? 3 : 1.6)); const bh = Math.min(Math.round(ow * 0.62), Math.round((yb - plinth - hy) * 0.55));
   bell(T, cx, hy + 4, bh, { b: 2.2 + v }); return { lint, hy }; }
@@ -431,7 +437,7 @@ export function grade(c, k = 0.5, knee = 48) { if (!(c >>> 24)) return c; const 
   for (const q of NSET) { const ql = L(q), dd = 3 * (ql - tl) ** 2 + ((q & 255) - ql - cr * 0.85) ** 2 + (((q >> 16) & 255) - ql - cb * 0.85) ** 2; if (dd < bd) { bd = dd; r = q; } }
   NL.set(key, r); return r; }
 export function mk(Wd0, Hd0, fn, o = {}) { const T = new Cv(Wd0, Hd0); fn(T, Wd0, Hd0); if (o.grade !== false) for (let i = 0; i < T.d.length; i++) T.d[i] = grade(T.d[i], o.k ?? 0.5, o.knee ?? 48);
-  const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); outline(c, OL);
+  const b = T.bounds(), c = T.crop(b.x - 1, b.y - 1, b.w + 2, b.h + 2); if (o.outline !== false) outline(c, OL);
   let f = T.flames.map(([x, y]) => [x - b.x + 1, y - b.y + 1]), out = c; const mw = Math.max(c.w, o.minW ?? 100), mh = Math.max(c.h, o.minH ?? 100);
   if (mw > c.w || mh > c.h) { out = new Img(mw, mh); const ox = (mw - c.w) >> 1, oy = mh - c.h; out.blit(c, ox, oy); f = f.map(([x, y]) => [x + ox, y + oy]); }
   return f.length ? { img: out, flames: f } : out; }
@@ -454,3 +460,19 @@ export function pathVine(T, f, has, o = {}) { const sd = o.seed ?? 2, n = o.n ??
       for (const [a, b, t] of [[0, 0, 3], [1, 0, 3], [0, 1, 2], [1, 1, 2], [-1, 0, 2], [0, -1, 3]]) put(lx + a, ly + b, at(Rb, t));
       if (hash(i, 7, sd) > 0.72) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [-1, 1]]) put(Math.round(x - nx * 3) + a, Math.round(y - ny * 3) + 1 + b, at(Cp, (a + b) % 2 ? 1 : 2)); }
     px0 = x; py0 = y; } }
+
+// ---- TRIM a wall-backed piece to its PICK-DRESSED REVEAL: keep what feat(x, y) marks, then a band of dressed tufa 6..10 px wide round it (lit right, dark left, a
+// mid top), its outer edge irregular and a step darker where it meets the rough rock; ALPHA beyond, so the room's own wall shows round it. o.floor keeps the foot row.
+export function trim(T, feat, o = {}) { const Wd0 = T.w, Hd0 = T.h, rw = o.w ?? 8, sd = o.seed ?? 1, b = o.b ?? 3, INF = 1e9, d = new Float32Array(Wd0 * Hd0).fill(INF);
+  for (let y = 0; y < Hd0; y++) for (let x = 0; x < Wd0; x++) if ((T.d[y * Wd0 + x] >>> 24) && feat(x, y)) d[y * Wd0 + x] = 0;
+  const I = (x, y) => y * Wd0 + x;
+  for (let y = 0; y < Hd0; y++) for (let x = 0; x < Wd0; x++) { let v = d[I(x, y)]; if (x > 0) v = Math.min(v, d[I(x - 1, y)] + 1); if (y > 0) { v = Math.min(v, d[I(x, y - 1)] + 1); if (x > 0) v = Math.min(v, d[I(x - 1, y - 1)] + 1.41); if (x < Wd0 - 1) v = Math.min(v, d[I(x + 1, y - 1)] + 1.41); } d[I(x, y)] = v; }
+  for (let y = Hd0 - 1; y >= 0; y--) for (let x = Wd0 - 1; x >= 0; x--) { let v = d[I(x, y)]; if (x < Wd0 - 1) v = Math.min(v, d[I(x + 1, y)] + 1); if (y < Hd0 - 1) { v = Math.min(v, d[I(x, y + 1)] + 1); if (x < Wd0 - 1) v = Math.min(v, d[I(x + 1, y + 1)] + 1.41); if (x > 0) v = Math.min(v, d[I(x - 1, y + 1)] + 1.41); } d[I(x, y)] = v; }
+  const D = (x, y) => (x < 0 || y < 0 || x >= Wd0 || y >= Hd0 ? INF : d[I(x, y)]), lim = (x, y) => rw + 3.2 * (pn(x, y, 16, 16, sd) - 0.5) * 2 + 1.2 * (pn(x, y, 4, 4, sd + 1) - 0.5);
+  for (let y = 0; y < Hd0; y++) for (let x = 0; x < Wd0; x++) { const dd = d[I(x, y)]; if (dd === 0) continue; if (!(T.d[I(x, y)] >>> 24)) continue; const lm = lim(x, y);
+    if (dd > lm && !(o.floor && y >= Hd0 - (o.floor))) { T.d[I(x, y)] = 0; continue; } if (dd > lm) continue;
+    const gx = D(x + 1, y) - D(x - 1, y), gy = D(x, y + 1) - D(x, y - 1); let t = b + (gx > 0.6 ? 0.9 : gx < -0.6 ? -0.9 : 0) + (gy < -0.6 && Math.abs(gx) < 0.6 ? 0.4 : 0);
+    // pick marks: short strokes down and to the right in staggered rows, a lit lip on each; sparse, never a hatch
+    const cy = Math.floor(y / 5), ox = (cy % 2) * 3, cx = Math.floor((x + ox) / 7), u = (x + ox) - cx * 7, v = y - cy * 5;
+    if (hash(cx, cy, sd + 3) > 0.42) { const k = Math.floor(hash(cx, cy, sd + 4) * 2); if (v >= 1 && v <= 3 && u === v + k) t -= 1; else if (v >= 1 && v <= 3 && u === v + k + 1) t += 0.6; }
+    if (dd > lm - 1.3) t = b - 1.4 - (gy > 0.6 ? 0.4 : 0); T.px(x, y, at(TU, t)); } }

@@ -8,12 +8,19 @@ import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, shade, step, tufa, lump
 // board over the top on two brackets; on each shelf a row of skulls, painted as the custom is (a wreath of green leaves round the crown,
 // red roses, a cross, a name across the brow in worn brown strokes no one can read now); in the foot long bones stacked crosswise, their
 // knuckle ends to the front in courses.
-function paintSkull(img, sx, sy, sw, kind, seed) {
-  if (kind === 'wreath' || kind === 'roses') { for (let i = 1; i < sw - 1; i++) { const y = sy + (i < 2 || i > sw - 3 ? 2 : 1); if (img.a(sx + i, y)) img.px(sx + i, y, (i + seed) % 3 === 0 ? VG[0] : VG[(i > sw / 2 ? 2 : 1)]); }
-    if (kind === 'roses') for (const i of [2, sw - 4]) { img.px(sx + i, sy + 1, FR[4]); img.px(sx + i + 1, sy + 1, FR[3]); img.px(sx + i, sy + 2, FR[3]); } }
-  if (kind === 'name' || kind === 'wreath') { const y = sy + 3; for (let i = 2; i < sw - 2; i++) if ((i + seed) % 4 !== 1 && img.a(sx + i, y)) img.px(sx + i, y, DT[1]); }
-  if (kind === 'cross') { const cx = sx + (sw >> 1); for (let j = 1; j < 4; j++) img.px(cx, sy + j, DT[1]); img.px(cx - 1, sy + 2, DT[1]); img.px(cx + 1, sy + 2, DT[1]); }
-  if (kind === 'date') { const y = sy + 3; for (const i of [2, 3, 5, 6]) if (img.a(sx + i, y)) img.px(sx + i, y, FR[2]); } }
+// The rack's skulls are larger than the kit's (12 x 11 and 11 x 10) so the paint has a crown to sit on: the sockets are on row 5 (row 4 in the
+// small one) and nothing is painted lower than three rows above them; the glint is a 2 px ivory pair high on the crown, never near a socket.
+const RACK_SK = [
+  { g: ['...soooxx...', '..soooox**x.', '.soooooooxxx', 'soooooooooxx', 'soxxxooxxxox', 'sokkkoxkkkox', 'sohkkoohkkox', '.sooshksoxx.', '..soohkooxx.', '...sxsxsxs..', '...h.h.h.h..'], sock: 5 },
+  { g: ['...sooxx...', '..sooox**x.', '.sooooooxxx', 'soxxxoxxxox', 'sokkkokkkox', 'sohkkohkkox', '.soshksoxx.', '..soohkoxx.', '...sxsxsx..', '...h.h.h...'], sock: 4 },
+];
+function paintSkull(img, sx, sy, sk, kind, seed) {
+  const w = sk.g[0].length, pr = sk.sock - 3, on2 = (x, y, c) => { if (img.a(sx + x, sy + y)) img.px(sx + x, sy + y, c); };
+  if (kind === 'wreath' || kind === 'roses') for (let i = 2; i < w - 2; i++) { const y = i < 3 || i > w - 4 ? pr : pr - 1; on2(i, y, (Math.floor((i + seed) / 2) % 3 === 0) ? VG[0] : VG[i > w / 2 ? 2 : 1]); }
+  if (kind === 'roses') for (const i of [3, w - 5]) { on2(i, pr - 1, FR[4]); on2(i + 1, pr - 1, FR[5]); on2(i, pr, FR[3]); on2(i + 1, pr, FR[4]); }
+  if (kind === 'name' || kind === 'wreath') for (let i = 2; i < w - 2; i++) if ((i + seed) % 4 !== 1) on2(i, pr, DT[1]);
+  if (kind === 'cross') { const cx = w >> 1; for (let j = 0; j <= pr; j++) on2(cx, j, DT[1]); on2(cx - 1, 1, DT[1]); on2(cx + 1, 1, DT[1]); }
+  if (kind === 'date') for (const i of [2, 3, 5, 6, 8]) on2(i, pr, CY[1]); }
 const skullRack = () => mk(100, 86, (img) => {
   const yb = 85, x0 = 4, x1 = 95;
   // the back: upright boards behind the shelves, dark in the rack's own shadow
@@ -26,8 +33,8 @@ const skullRack = () => mk(100, 86, (img) => {
   const kinds = ['wreath', 'name', 'plain', 'roses', 'name', 'cross', 'plain', 'wreath', 'date', 'name'];
   [[30, 21], [48, 22], [66, 23]].forEach(([sy, seed], r) => {
     let xx = x0 + 7 + (r % 2 ? 1 : 0), k = 0;
-    while (xx < x1 - 15) { const v = [0, 1, 0, 2, 4, 0, 3, 1][(k + r * 3) % 8], g = SKULLS[v], sw = g[0].length, sh = g.length;
-      skull(img, xx, sy - sh, { v, d: r === 0 ? 0 : 0, dim: H(k, r, 4) > 0.55 }); paintSkull(img, xx, sy - sh, sw, kinds[(k * 3 + r * 7) % kinds.length], k + r);
+    while (xx < x1 - 15) { const kind = kinds[(k * 3 + r * 7) % kinds.length], sk = RACK_SK[kind === 'plain' || kind === 'name' && k % 2 ? 1 : 0], g = sk.g, sw = g[0].length, sh = g.length;
+      boneGrid(img, g, xx, sy - sh, { dim: H(k, r, 4) > 0.55 }); paintSkull(img, xx, sy - sh, sk, kind, k + r);
       xx += sw + (H(k, r, 6) > 0.6 ? 1 : 0); k++; }
     beam(img, x0 + 5, sy, x1 - x0 - 10, 3, WD, 3, { seed: sy, hi: 2 }); hl(img, x0 + 5, sy + 3, x1 - x0 - 10, WD[0]); });
   // the foot: long bones stacked crosswise, knuckles out, in courses under the bottom shelf
@@ -97,7 +104,7 @@ function board(img, F, u0, u1, v0, v1, R, b, o = {}) { const P = [F.to(u0, v0), 
   for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.ceil(Math.max(...xs)); x++) { const [u, v] = F.back(x + 0.5, y + 0.5); if (u < u0 || u > u1 || v < v0 || v > v1) continue;
     let t = b; if (v > v1 - 1) t += o.hi ?? 2; else if (v < v0 + 1) t -= 1; if (o.grain !== false && v > v0 + 1 && v < v1 - 1 && H(Math.floor(u / 5), Math.floor(v), seed) > 0.68) t -= 1; if (o.fn) t += o.fn(u, v) || 0; img.px(x, y, idx(R, t)); } }
 const spoilCart = () => mk(124, 84, (img) => {
-  const yb = 83, ax = 78, ay = yb - 14, wr = 14;
+  const yb = 83, ax = 82, ay = yb - 14, wr = 14;
   // the cart's frame: the tail corner on the ground at (104, yb - 1), the box tipped back 38 degrees about the axle
   const th = 38 * Math.PI / 180, F = frame(104, yb - 1, th);
   // the far shaft (a step darker), drawn first
@@ -105,13 +112,21 @@ const spoilCart = () => mk(124, 84, (img) => {
   // the spoil heap at the tail, spilt out of the open end, and lumps tumbling out of the box
   spoil(img, 88, yb + 1, 36, 15, { seed: 3, b: 4, prof: (u) => Math.pow(Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.95), 0.8) });
   // the box: three side boards, its floor's edge, iron corner plates and a mid strap with rivets
-  for (let k = 0; k < 3; k++) board(img, F, 0, 50, k * 6, k * 6 + 6, WD, 3 - (k === 0 ? 1 : 0), { seed: 10 + k, hi: k === 2 ? 2 : 1 });
+  for (let k = 0; k < 3; k++) board(img, F, 0, 50, k * 6, k * 6 + 6, WD, 3 - (k === 0 ? 1 : 0), { seed: 10 + k, hi: k === 2 ? 0 : 1 });
   for (const [u0, u1] of [[0, 4], [46, 50], [24, 27]]) board(img, F, u0, u1, -0.5, 18, I, 2, { grain: false, hi: 1, fn: (u) => (u > u1 - 1 ? 1 : 0) });
   for (const [u, v] of [[2, 3], [2, 14], [48, 3], [48, 14], [25.5, 9]]) { const [x, y] = F.to(u, v); rivet(img, Math.round(x), Math.round(y)); }
-  // the spoil heaped in the box shows over its top edge
-  for (let u = 4; u < 44; u += 4) { const [x, y] = F.to(u + 2, 19.5); lump(img, Math.round(x), Math.round(y) + 2, 6, 4, { seed: u, b: 5 }); }
+  // the rim: the top edge of the near side board as one clean lit line (a pixel a column); nothing of the box left above it
+  const [rx0, ry0] = F.to(0, 18), [rx1, ry1] = F.to(50, 18), rim = new Map(), X0 = Math.round(rx0), X1 = Math.round(rx1), nr = X0 - X1;
+  for (let i = 0; i <= nr; i++) rim.set(X0 - i, Math.round(ry0 + (ry1 - ry0) * i / nr));
+  for (const [x, y] of rim) for (let yy = y - 4; yy < y; yy++) img.px(x, yy, 0);
+  // the spoil heaped in the box over the rim: lumps in cells, dark joints, lit crests, the heap highest over the middle of the box
+  const heap = (x, y) => { if (!rim.has(x) || y >= rim.get(x)) return false; const [u, v] = F.back(x + 0.5, y + 0.5); if (u < 0.5 || u > 49.5) return false;
+    const hh = 1.5 + 5 * Math.pow(Math.sin(Math.PI * (u - 0.5) / 49), 0.8) + (H(Math.floor(u / 5), 3, 7) - 0.5) * 2.2; return v < 18 + hh; };
+  for (let y = 20; y < yb; y++) for (let x = 60; x < 124; x++) { if (!heap(x, y)) continue; const cy0 = Math.floor(y / 3), cx0 = Math.floor((x + (cy0 % 2) * 2) / 4), h = H(cx0, cy0, 31);
+    let t = 4 + (h > 0.7 ? 1 : h < 0.25 ? -1 : 0); if ((x + (cy0 % 2) * 2) % 4 === 0) t -= 1; if (!heap(x, y - 1)) t = 6; else if (!heap(x + 1, y)) t += 1; img.px(x, y, idx(TF, t)); }
+  for (const [x, y] of rim) img.px(x, y, WD[5]);
   // the bearer under the box over the axle, the near shaft running on from the box to a turned grip
-  board(img, F, 26, 36, -4, 0, WD, 2, { seed: 4 });
+  board(img, F, 20, 30, -4, 0, WD, 2, { seed: 4 });
   board(img, F, 44, 112, 1, 4.5, WD, 3, { seed: 9 }); board(img, F, 106, 113, 1.5, 4, WD, 4, { grain: false });
   // the wheel: a solid wheel of three planks with two battens across, an iron tyre with its nails, a nave and its linchpin
   for (let y = ay - wr; y <= ay + wr; y++) for (let x = ax - wr; x <= ax + wr; x++) { const d = Math.hypot(x + 0.5 - ax, y + 0.5 - ay); if (d > wr) continue; const l = (x + 0.5 - ax) * 0.6 - (y + 0.5 - ay) * 0.8;
@@ -121,9 +136,9 @@ const spoilCart = () => mk(124, 84, (img) => {
   for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, X = Math.round(ax + Math.cos(a) * (wr - 1)), Y = Math.round(ay + Math.sin(a) * (wr - 1)); img.px(X, Y, I[4]); }
   for (let y = ay - 3; y <= ay + 3; y++) for (let x = ax - 3; x <= ax + 3; x++) { const d = Math.hypot(x + 0.5 - ax, y + 0.5 - ay); if (d > 3.3) continue; img.px(x, y, d < 1.4 ? I[x >= ax ? 4 : 2] : idx(WD, 2 + (x > ax ? 2 : 0))); }
   img.px(ax, ay - 4, I[3]); img.px(ax, ay - 5, I[4]);
-  // the fossor's pick leant against the wheel: an ash haft, an iron head (a point one way, a narrow blade the other)
-  strut(img, 52, yb, 61, yb - 34, 2, WD, 3, { seed: 3 });
-  shape(img, (s) => { s.poly([[52, yb - 36], [61, yb - 33], [67, yb - 34], [61, yb - 31], [54, yb - 34]], 1); s.rect(60, yb - 37, 3, 6, 2); }, { 1: bx(I, 2, { hi: 2 }), 2: bx(I, 3, { hi: 1 }) });
+  // the fossor's pick, its head on the ground (a point to the left, a narrow blade to the right) and its ash haft leant up against the tyre
+  shape(img, (sh) => { sh.poly([[40, yb - 1], [48, yb - 3], [53, yb - 3], [61, yb - 2], [62, yb + 1], [40, yb + 1]], 1); sh.rect(49, yb - 5, 4, 5, 2); }, { 1: bx(I, 2, { hi: 2 }), 2: bx(I, 3, { hi: 1 }) });
+  strut(img, 51, yb - 4, 69, yb - 24, 2, WD, 3, { seed: 3 });
   // a wicker basket of spoil on the ground at the left: withies over stakes, a rim, a rope handle, spoil heaped in it
   const bx0 = 10, bw = 24, bh = 14;
   for (let j = 0; j < 4; j++) lump(img, bx0 + 4 + j * 5, yb - bh + 2, 7, 4, { seed: 20 + j, b: 5 });
@@ -131,11 +146,11 @@ const spoilCart = () => mk(124, 84, (img) => {
   for (let i = 0; i < bw; i++) { img.px(bx0 + i, yb - bh, WD[4]); img.px(bx0 + i, yb - bh + 1, WD[2]); }
   for (let k = 0; k <= 10; k++) { const t = k / 10, x = Math.round(bx0 + 3 + t * (bw - 6)), y = Math.round(yb - bh - Math.sin(t * Math.PI) * 6); img.px(x, y, Z.ragB[2]); img.px(x, y + 1, Z.ragB[1]); }
   // crumbs of tufa under the box mouth and along the ground
-  for (const [x, w, h, s] of [[38, 5, 2, 1], [62, 4, 2, 2], [0, 6, 2, 3]]) lump(img, x + (w >> 1), yb + 1, w, h, { seed: s, b: 4 });
+  for (const [x, w, h, s] of [[34, 5, 2, 1], [62, 4, 2, 2], [0, 6, 2, 3]]) lump(img, x + (w >> 1), yb + 1, w, h, { seed: s, b: 4 });
 });
 
 export const ITEMS = [
   lg('lg_skull_rack', 'The charnel rack of named skulls: an oak frame of two posts with upright back boards, three lipped shelves of skulls painted as the custom is (a wreath of green earth round the crown, red roses, a cross, a name and a date across the brow in worn strokes no one can read), a pent board on brackets, long bones stacked crosswise in its foot with their knuckles out', 'floor', skullRack),
   lg('lg_shoring_frame', 'A cracked tufa reinforcing arch (voussoirs stepped at the extrados, impost blocks, a dropped key) on rock-cut piers, held up by an oak shoring frame: sole plate, two props, a head-tree packed with folding wedges to the soffit, raking struts into the haunches, a waling piece with iron dogs; a clay oil lamp hung on three chains from a spike in a prop (lowest edge 88, flames) under old soot; fallen tufa', 'floor', shoring),
-  lg('lg_spoil_cart', 'The diggers\' tipping hand-cart parked tipped back (shafts up to 76): a box of three side boards with iron corner plates and strap on a bearer over a solid wheel of three planks (two battens, an iron tyre, a nave and linchpin), the tufa spoil spilt from its open tail into a heap, a fossor\'s pick leant on the wheel, a wicker basket of spoil with a rope handle', 'floor', spoilCart),
+  lg('lg_spoil_cart', 'The diggers\' tipping hand-cart parked tipped back (shafts up to 76): a box of three side boards with iron corner plates and strap on a bearer over a solid wheel of three planks (two battens, an iron tyre, a nave and linchpin), the tufa spoil spilt from its open tail into a heap, a fossor\'s pick with its head on the ground and its haft leant on the wheel, a wicker basket of spoil with a rope handle', 'floor', spoilCart),
 ];

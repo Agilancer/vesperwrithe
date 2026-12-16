@@ -67,26 +67,26 @@ const doveLamp = () => mk(32, 52, (img) => { const cx = 16;
   return [[cx - 12, 39]]; });
 
 // ------------------------------------------------------------ sc_root_crack
-// roots let down through a crack in the vault from the graves over it: a clod of earth and tufa crumble at the crack, one main root and four lesser,
-// each tapering in a slow bend and ending in a curled, forked tip with its fine hair roots; lit on their east sides
+// roots let down through a crack in the vault from the graves over it: a jagged break in the soffit with its broken lip lit and crumbs off it; three
+// roots of unequal girth leaving from three points along it, each tapering in a slow bend to a curled, forked tip; lit on their east sides
 const rootCrack = () => mk(46, 58, (img) => {
-  // the clod at the crack
-  const cl0 = (x) => 1 + Math.round(Math.abs(x + 0.5 - 23) * 0.45 + (H(x >> 1, 0, 61) > 0.55 ? 1 : 0) + (x > 26 && x < 30 ? 2 : 0));
-  for (let x = 13; x < 34; x++) { const bot = 8 - cl0(x); for (let y = 0; y <= bot; y++) { let c = EA[2]; if (y === bot) c = EA[1]; else if (x === 13 || !(x - 1 >= 13 && y <= 8 - cl0(x - 1))) c = EA[1]; else if (!(y <= 8 - cl0(x + 1))) c = EA[3]; else if (H(x >> 1, y >> 1, 62) > 0.75) c = EA[3]; img.px(x, y, c); } }
-  for (const [x, y, w] of [[16, 2, 3], [26, 1, 2], [20, 4, 2]]) for (let i = 0; i < w; i++) { img.px(x + i, y, TF[3]); img.px(x + i, y + 1, TF[2]); }
-  // a root: a tapering line from w0 to 1 px along pts, the east side lit; returns nothing
-  const root = (pts, w0, b, tip) => { rope(img, pts, { w: 1, R: WD, b, lay: 99 }); const P = []; for (let i = 0; i + 1 < pts.length; i++) for (let k = 0; k < 8; k++) { const t = k / 8; P.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t, (i + t) / (pts.length - 1)]); }
+  // the break in the soffit: a jagged dark crack (a little earth showing in it), the broken tufa lip round it lit where it faces the light, its
+  // underside dark; crumbs hanging off the lip
+  const g = (x) => { const v = (x - 6) / 34; return v < 0 || v > 1 ? -1 : Math.round(Math.pow(Math.sin(Math.PI * v), 0.6) * 4.2 + (H(x >> 1, 0, 63) > 0.5 ? 1 : 0) - (H(x >> 2, 1, 65) > 0.6 ? 2 : 0)); };
+  for (let x = 4; x <= 42; x++) { const d = g(x); for (let y = 0; y <= d; y++) img.px(x, y, y < d - 1 && H(x >> 2, y, 64) > 0.55 ? EA[1] : DP[0]);
+    const l0 = Math.max(0, d + 1), lip = x > 8 && x < 38 ? 2 : 1; for (let k = 0; k < lip; k++) img.px(x, l0 + k, k === 0 ? (x > 22 ? TF[5] : TF[4]) : TF[2]); }
+  // a root: a tapering line from w0 to 1 px along pts, the east side lit; tip pixels after
+  const root = (pts, w0, b, tip) => { const P = []; for (let i = 0; i + 1 < pts.length; i++) for (let k = 0; k < 8; k++) { const t = k / 8; P.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t, (i + t) / (pts.length - 1)]); }
     for (const [x, y, v] of P) { const w = Math.max(1, Math.round(w0 * (1 - v * 0.85))); for (let k = 0; k < w; k++) img.px(Math.round(x) + k - (w >> 1), Math.round(y), idx(WD, b + (k === w - 1 && w > 1 ? 1 : k === 0 && w > 2 ? -1 : 0))); }
     if (tip) for (const [x, y] of tip) img.px(x, y, WD[b]); };
-  root([[22, 5], [21, 14], [23, 24], [22, 34], [19, 42], [17, 45]], 4, 2, [[16, 45], [15, 44], [15, 43], [18, 46], [19, 47], [19, 48]]);
-  root([[17, 5], [14, 12], [12, 20], [9, 26], [8, 30]], 3, 2, [[7, 30], [6, 29], [9, 31], [10, 32]]);
-  root([[28, 5], [31, 12], [32, 20], [35, 27], [38, 31]], 3, 3, [[39, 31], [40, 30], [37, 32], [37, 33]]);
-  root([[25, 5], [26, 13], [28, 19], [28, 24]], 2, 3, [[29, 24], [29, 25], [27, 25], [26, 26]]);
-  root([[21, 24], [18, 28], [16, 33], [16, 37]], 2, 2, [[15, 37], [17, 38], [17, 39]]);
-  root([[14, 12], [10, 14], [7, 17]], 2, 2, [[6, 17], [6, 18]]);
-  root([[32, 20], [35, 22], [37, 21]], 1, 3, [[38, 20]]);
-  // crumbs of tufa caught in the roots
-  for (const [x, y] of [[21, 18], [23, 30]]) { img.px(x, y, TF[3]); img.px(x + 1, y, TF[4]); img.px(x, y + 1, TF[2]); }
+  // three roots of unequal girth from three points along the crack: a thick one far down, a middling one, a thin one curling
+  root([[13, 4], [12, 12], [14, 20], [13, 28], [11, 34], [9, 39]], 4.5, 2, [[8, 39], [7, 38], [7, 37], [10, 40], [11, 41], [11, 42]]);
+  root([[12, 9], [9, 12], [6, 13]], 1.5, 2, [[5, 12], [5, 11]]);
+  root([[27, 5], [28, 12], [26, 19], [27, 24], [30, 28]], 3, 3, [[31, 28], [32, 27], [29, 29], [29, 30]]);
+  root([[28, 11], [31, 13], [33, 13]], 1.2, 3, [[34, 12]]);
+  root([[37, 4], [38, 9], [37, 13], [39, 16]], 2, 3, [[40, 16], [40, 15]]);
+  // crumbs of tufa off the lip and caught in the roots
+  for (const [x, y] of [[19, 6], [22, 9], [33, 7]]) { img.px(x, y, TF[3]); img.px(x + 1, y, TF[4]); img.px(x, y + 1, TF[2]); img.px(x + 1, y + 1, TF[3]); }
   return []; });
 
 // ------------------------------------------------------------ sc_incense_burner
@@ -150,7 +150,7 @@ export const ITEMS = [
   item('sc_smoke_bell', 'A bronze hanging lamp under its smoke bell: a chain from a ceiling eye to a little bronze bell that catches the soot, three fine chains under it to a boat-shaped lamp with two nozzles (flames)', 'ceil', smokeBell),
   item('sc_bone_corona', 'A small corona of bones seen side-on: a chain to a kneecap boss, four fine chains to the band (knuckle ends, thighbones laid end to end, vertebrae), four clay lamp cups set on it (flames), a short drop under it', 'ceil', boneCorona),
   item('sc_dove_lamp', 'A bronze lamp cast as a dove hung level on a chain by the ring on its back: round breast, small head, the wing and its feathers cut in, the tail spread into the nozzle where the wick burns (flames), verdigris in the hollows', 'ceil', doveLamp),
-  item('sc_root_crack', 'Roots let down through a crack in the vault from the graves above: a clod of earth and tufa crumble, one main root and lesser ones tapering in slow bends to curled, forked tips with fine hair roots', 'ceil', rootCrack),
+  item('sc_root_crack', 'Roots let down through a crack in the vault from the graves above: a jagged break in the soffit with its lit broken lip and crumbs, three roots of unequal girth from three points along it, tapering in slow bends to curled, forked tips', 'ceil', rootCrack),
   item('sc_incense_burner', 'A terracotta incense burner on three cords from a ring and a ceiling hook: a domed lid pierced with triangles, a round bowl with stamped rings and lugs, a thread of smoke curling up from it', 'ceil', incenseBurner),
   item('sc_spoil_bucket', 'The diggers\' spoil bucket at the foot of a shaft: a pulley block on an iron strap, two falls of rope, an oak stave bucket with two iron hoops on its bail heaped with tufa spoil, the free fall hanging to a whipped end', 'ceil', spoilBucket),
   item('sc_fossor_beam', 'The fossors\' bearer: an oak beam slung under the vault on two iron stirrups, three forged hooks under it holding a coil of rope, a cold clay lamp by its ring handle and a withy basket', 'ceil', fossorBeam),

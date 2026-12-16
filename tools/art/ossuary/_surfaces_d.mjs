@@ -2,7 +2,7 @@
 // the passage's air and about the bottom 32 rows show; the light is still the upper right, so the underside itself lies in shadow
 // and only an arris catches it. Moonlight only where a shaft lets it in, in thin bands; no warmth but soot from the lamps below.
 import { Img, mkI, P, G, idx, hash, rng, lift, field, blot, tufa, pores, pickMark, pickBand, pickWall, liftLine, boneEnd, longBone, vertebra, marks, crack,
-  tagSet, tagAt, rampOf, TF, TG, LM, CR, DP, OC, CP, RU, PO, ST, MO, BW, BB, BC } from './_surfaces_kit.mjs';
+  tagSet, tagAt, rampOf, gougeBand, gougeWall, scrawl, soot, skull, BI, TF, TG, LM, CR, DP, OC, CP, RU, PO, ST, MO, BW, BB, BC } from './_surfaces_kit.mjs';
 
 // a ceiling tiles upward too: its first row takes the soffit row's colours, so a deep run of it meets itself
 const rebaseUp = (im) => { for (let x = 0; x < im.w; x++) P(im, x, 0, G(im, x, im.h - 1)); return im; };
@@ -28,62 +28,51 @@ function phalanx(im, x, y, dx, dy, len, R, b) {
     P(im, px, py, idx(R, t)); P(im, px + (dy ? 1 : 0), py + (dy ? 0 : 1), idx(R, t - (dx && !dy ? 1 : 0.4))); tagSet(im, px, py, 3); }
 }
 
+// the knuckle at a rosette's heart (5 x 5): a round end lit upper right
+function glyph2(im, x, y) { ['.334.', '33455', '23344', '22333', '.222.'].forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] !== '.') P(im, x + i, y + j, idx(BI, +row[i])); }); }
+
 export const ITEMS = [
-  // 20. the plain barrel vault of a gallery, cut by pick from below: the marks fan upward from where each blow was struck, ridge by
-  // ridge as the diggers worked up; the lamps' soot gathered under the soffit in soft clouds; a lit arris, then the underside's shadow
-  { k: 'os_ceil_barrel', title: 'Barrel vault cut in tufa: pick marks fanning up, lamp soot gathered under the soffit', kind: 'ceiling', paint() {
-    const S = 64, im = mkI(S); tufa(im, 0, 0, S, S, 2.8, 301, { pores: 4, grey: 0.22 });
-    const r = rng(303);
-    for (let band = 0; band < 5; band++) { const y0 = 2 + band * 12; liftLine(im, y0, 302 + band, { hi: 1, lo: -1 });
-      for (let c = 0; c < 4; c++) { const cx = c * 16 + (band % 2) * 8 + Math.floor(r() * 3);
-        for (let k = -2; k <= 2; k++) { if (k && r() < 0.3) continue; pickMark(im, cx + k * 2, y0 + 10, 5 + Math.floor(r() * 3), k * 0.55, -1, -2, (r() - 0.5) * 0.8); } } }
+  // 20. the plain barrel vault of a gallery, cut by pick from below: lifts of staggered gouge scallops (each dish's upper lip in
+  // shadow, its lower lip lit) between soft ridges; the lamps' soot gathered under the soffit in soft clouds; a lit arris, then shadow
+  { k: 'os_ceil_barrel', title: 'Barrel vault cut in tufa: lifts of gouge scallops, lamp soot gathered under the soffit', kind: 'ceiling', paint() {
+    const S = 64, im = mkI(S); gougeWall(im, 2.6, 301, [12, 12, 12, 12, 12], { y0: 2, every: 13 });
     const F = field(304, S, 4, 3, 2);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = F(x, y) * 0.9 + (y - 34) / 40; if (f > 0.55) lift(im, x, y, -2); else if (f > 0.05) lift(im, x, y, -1); }
     lip(im, 305);
     return rebaseUp(im);
   } },
 
-  // 21. a built vault where the gallery widens: ribs of grey peperino every 32, each a roll moulding between two dark fillets with
-  // its voussoir joints every 8 (staggered from the web's), casting its shadow to the west; the web between them dressed golden tufa
-  // in 8 px courses of blocks 10..16 long; the ribs drop a few px below the web's soffit, its recess black between them
-  { k: 'os_ceil_ribbed', title: 'Ribbed vault: grey roll-moulded ribs every 32 on a web of coursed tufa blocks', kind: 'ceiling', paint() {
-    const S = 64, im = mkI(S, TF, 3);
-    for (let c = 0; c < 8; c++) { const y0 = c * 8, ws = fitRow(S, 311 + c * 13, 10, 16); let x0 = Math.floor(hash(c, 2, 311) * 16);
-      ws.forEach((w, k) => { const q = hash(k, c, 312), grey = q < 0.16, t0 = 2.6 + (q > 0.7 ? 0.5 : q < 0.38 ? -0.4 : 0);
-        for (let j = 0; j < 8; j++) for (let i = 0; i < w; i++) { if (j === 7 || i === 0) { P(im, x0 + i, y0 + j, idx(TF, 1.2)); continue; }
-          let t = t0; if (j === 0) t += 0.8; else if (j === 6) t -= 0.7; if (i === w - 1) t += 0.5; else if (i === 1) t -= 0.4;
-          P(im, x0 + i, y0 + j, grey ? idx(TG, t - 0.9) : idx(TF, t)); }
-        x0 += w; });
-      pores(im, 0, y0, S, 6, 313 + c, 4); }
+  // 21. a vault where the gallery widens: the web pick-cut in the tufa, its soffit scalloped in a shallow arc across each bay; across
+  // it, every 32, a transverse arch of grey peperino built in voussoirs (joints every 8), dropping 8 px below the web's springing,
+  // its east face moulded and lit, its west fillet dark, throwing its shadow on the web; the bays' hollows black
+  { k: 'os_ceil_ribbed', title: 'Ribbed vault: transverse peperino arches dropping below a pick-cut tufa web scalloped in arcs', kind: 'ceiling', paint() {
+    const S = 64, im = mkI(S); gougeWall(im, 2.6, 311, [11, 13, 12, 14], { y0: 3, every: 14 });
     const Fs = field(314, S, 4, 3, 2);
-    for (let y = 36; y < S; y++) for (let x = 0; x < S; x++) if (Fs(x, y) + (y - 36) / 30 > 0.45) lift(im, x, y, -1);   // the lamps' soot on the web
-    const prof = [0.4, 1.2, 1.7, 1, 1.9, 2.7, 2.1, 0.5, 1.7, 2.3];   // fillet, chamfer, roll (lit east), fillet, chamfer lit east
-    for (const rx of [10, 42]) {
-      for (let y = 0; y < S - 4; y++) { lift(im, rx - 1, y, -2); lift(im, rx - 2, y, -1); }   // its shadow cast west on the web
-      for (let y = 0; y < S; y++) { const v = Math.floor((y + 4 + rx) / 16), j = (y + 4 + rx) % 16, q = hash(v, rx, 315), d = q < 0.3 ? -0.3 : q > 0.7 ? 0.3 : 0;
-        prof.forEach((t, i) => { let tt = t + d; if (j === 15 && i > 0 && i < 9 && i !== 3 && i !== 7) tt -= 0.9; else if (j === 0 && (i === 5 || i === 9)) tt += 0.4; if (y >= S - 2) tt -= y === S - 1 ? 1.2 : 0.5;
+    for (let y = 30; y < S; y++) for (let x = 0; x < S; x++) if (Fs(x, y) + (y - 30) / 30 > 0.45) lift(im, x, y, -1);
+    const RX = [12, 44], RW = 8, bay = (x) => { const u = (((x - 20) % 32) + 32) % 32; return u < 24 ? u : -1; };   // position across a bay (24 wide), -1 on a rib
+    for (let x = 0; x < S; x++) { const u = bay(x); if (u < 0) continue; const yb = S - 9 - Math.round(5 * Math.sin((Math.PI * (u + 0.5)) / 24));
+      lift(im, x, yb - 1, -1); P(im, x, yb, idx(TF, 1.2)); for (let y = yb + 1; y < S; y++) P(im, x, y, idx(DP, y < yb + 3 ? 0.8 : 0.3)); }
+    const prof = [0.5, 1.6, 2, 1.4, 2.4, 3.2, 3.6, 2.6];
+    for (const rx of RX) {
+      for (let y = 0; y < S - 10; y++) { lift(im, rx - 1, y, -2); lift(im, rx - 2, y, -1); }
+      for (let y = 0; y < S; y++) { const j = (y + 3) % 8, q = hash(Math.floor((y + 3) / 8), rx, 315), d = q < 0.3 ? -0.3 : q > 0.7 ? 0.3 : 0;
+        prof.forEach((t, i) => { let tt = t + d; if (j === 7 && i > 0 && i < 7) tt = 0.6; else if (j === 0 && i > 3) tt += 0.4; if (y === S - 1) tt = i > 4 ? 1.4 : 0.6; else if (y === S - 2) tt -= 0.6;
           P(im, rx + i, y, idx(TG, tt)); tagSet(im, rx + i, y, 2); }); } }
-    for (let x = 0; x < S; x++) if (tagAt(im, x, S - 1) !== 2) { lift(im, x, S - 6, 1); [0.9, 0.6, 0.3, 0].forEach((t, j) => P(im, x, S - 4 + j, idx(DP, t))); }   // the web's soffit, its recess black
     return rebaseUp(im);
   } },
 
-  // 22. a ceiling blackened by centuries of lamps, where pilgrims reached up with candles and wrote in smoke: tall spindly lettering
-  // (never a word) and a cross, in the one band they could reach, a step clearer where their sleeves wiped it; iron lamp-hooks gone,
-  // their holes ringed with rust
-  { k: 'os_ceil_smoke', title: 'Smoke-black ceiling: pilgrims\' candle-smoke writing and a cross, rusted hook holes', kind: 'ceiling', paint() {
+  // 22. a ceiling blackened by centuries of lamps, where pilgrims reached up with candles and smoked their marks: worn clusters of
+  // short strokes (never a letter) and a cross, in the one band they could reach, a step clearer where sleeves wiped it; over where
+  // the lamps hung, soot licks rising from the soffit
+  { k: 'os_ceil_smoke', title: 'Smoke-black ceiling: pilgrims\' smoked marks and a cross, soot licks over the lamps', kind: 'ceiling', paint() {
     const S = 64, im = mkI(S); tufa(im, 0, 0, S, S, 3, 321, { pores: 4, grey: 0.25 });
-    pickBand(im, 6, 10, 1, 322, { dark: false, every: 7 }); pickBand(im, 20, 10, -1, 323, { dark: false, every: 8 });
+    gougeBand(im, 6, 10, 1, 322, { dark: false, every: 14 }); gougeBand(im, 20, 10, -1, 323, { dark: false, every: 15 });
     const F = field(324, S, 4, 3, 2);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const band = y >= 34 && y <= 57, f = F(x, y) * 0.8 + (band ? -0.55 : 0.5); lift(im, x, y, f > 0.2 ? -2 : -1); }
-    // the smoke writing: incised-mark glyphs drawn twice as tall, in soot
-    const M = new Img(S, S), smoke = (x, y0, w, n, seed, worn) => { M.d.fill(0); marks(M, x, 0, w, n, 1, undefined, seed, { lh: 4, worn });
-      for (let i = 0; i < S * S; i++) if (M.d[i] === 1) { const mx = i % S, my = Math.floor(i / S); lift(im, mx, y0 + my * 2, -2); lift(im, mx, y0 + my * 2 + 1, -2); } };
-    smoke(3, 36, 36, 2, 325, 0.1); smoke(26, 51, 28, 1, 326, 0.25);
-    for (let j = 0; j < 13; j++) { lift(im, 49, 37 + j, -2); if (j > 9) lift(im, 50, 37 + j, -1); }   // the cross, the candle dragged down its stem
-    for (let i = -4; i <= 4; i++) lift(im, 49 + i, 40 + (Math.abs(i) === 4 ? 1 : 0), -2);
-    for (const [hx, hy] of [[14, 54], [58, 42]]) {
-      blot(im, hx + 0.5, hy + 1, 2.6, 2.2, hx, (x, y, e) => { if (e > 0.45) P(im, x, y, idx(RU, e < 0.75 ? 1 : 0.6)); }, 0.1);
-      P(im, hx, hy, DP[0]); P(im, hx + 1, hy, DP[0]); P(im, hx, hy + 1, DP[0]); P(im, hx + 1, hy + 1, idx(RU, 2)); }
+    scrawl(im, 3, 37, 40, 18, 8, 325, { d: -2 });
+    for (let j = 0; j < 11; j++) lift(im, 50, 38 + j, -2);                                                         // the cross
+    for (let i = -3; i <= 3; i++) lift(im, 50 + i, 41, -2);
+    for (const [hx, sd] of [[14, 1], [41, 2]]) soot(im, hx, S - 4, 16, 9, sd, { k: 1 });
     lip(im, 327);
     return rebaseUp(im);
   } },
@@ -111,37 +100,44 @@ export const ITEMS = [
     return rebaseUp(im);
   } },
 
-  // 24. a painted vault of the old cubicula: night-blue plaster sown with ochre stars on a quincunx, faded and flaking back to the
-  // tufa in patches (the broken plaster's edge pale), a red border band with an ochre line where the vault springs
-  { k: 'os_ceil_stars', title: 'Painted starry vault: faded ochre stars on night-blue plaster, flaking to tufa, red border', kind: 'ceiling', paint() {
-    const S = 64, im = mkI(S), F = field(341, S, 4, 3, 3);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, F(x, y) > 0.35 ? idx(PO, 2) : F(x, y) < -0.4 ? idx(ST, 1) : idx(ST, 2));
-    const BIG = ['...a...', '.a.a.a.', '..aba..', 'aabcbaa', '..aba..', '.a.a.a.', '...a...'], SMALL = ['.a.', 'aca', '.a.'];
-    const star = (g, x, y, s) => g.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; if (ch === 'a' && hash(i + x, j + y, s) < 0.22) continue;
+  // 24. a painted vault of the old cubicula: the plaster faded from blue to grey and cracked into islands, many fallen to the tufa;
+  // ochre stars of three sizes scattered over what is left (some half gone), a band of ochre-brown with a paler line where it springs
+  { k: 'os_ceil_stars', title: 'Painted starry vault: faded grey-blue plaster in islands over tufa, scattered ochre stars, ragB band', kind: 'ceiling', paint() {
+    const S = 64, im = mkI(S); tufa(im, 0, 0, S, S, 2.4, 341, { pores: 6, grey: 0.2 });
+    const r = rng(342), seeds = []; for (let gy = 0; gy < 6; gy++) for (let gx = 0; gx < 6; gx++) seeds.push([gx * 10.67 + r() * 7, gy * 10.67 + r() * 7, r()]);
+    const cell = (x, y) => { let d1 = 1e9, d2 = 1e9, k1 = -1; seeds.forEach(([sx, sy], k) => { let dx = Math.abs(x - sx), dy = Math.abs(y - sy); dx = Math.min(dx, S - dx); dy = Math.min(dy, S - dy); const d = Math.hypot(dx, dy); if (d < d1) { d2 = d1; d1 = d; k1 = k; } else if (d < d2) d2 = d; }); return [k1, d2 - d1]; };
+    const on = new Uint8Array(S * S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const [k, e] = cell(x + 0.5, y + 0.5); on[y * S + x] = e > 1.4 && seeds[k][2] > 0.28 ? 1 : 0; }
+    const isOn = (x, y) => on[(((y % S) + S) % S) * S + (((x % S) + S) % S)] === 1, Fc = field(343, S, 4, 3, 3);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (!isOn(x, y)) { if (isOn(x, y - 1) || isOn(x + 1, y - 1)) lift(im, x, y, -1); continue; }
+      let c = Fc(x, y) > 0.25 ? idx(ST, 3) : idx(LM, 0); if (y >= 53 && y <= 59) c = y === 54 ? idx(OC, 3) : y >= 56 ? idx(OC, y === 56 ? 2 : 1) : c;
+      if (!isOn(x, y - 1) || !isOn(x + 1, y)) c = idx(LM, 1); else if (!isOn(x, y + 1) || !isOn(x - 1, y)) c = idx(DP, 1); P(im, x, y, c); }
+    const BIG = ['...a...', '.a.a.a.', '..aba..', 'aabcbaa', '..aba..', '.a.a.a.', '...a...'], MID = ['..a..', '..b..', 'abcba', '..b..', '..a..'], SMALL = ['.a.', 'aca', '.a.'];
+    const star = (g, x, y, s, gone) => g.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.' || !isOn(x + i, y + j)) continue; if (ch !== 'c' && hash(i + x, j + y, s) < gone) continue;
       P(im, x + i, y + j, ch === 'a' ? idx(OC, 2) : ch === 'b' ? idx(OC, 2.6) : idx(OC, 3)); } });
-    for (const [x, y] of [[5, 2], [37, 2], [21, 18], [53, 18], [5, 34], [37, 34]]) star(BIG, x, y, 342);
-    for (const [x, y] of [[23, 7], [55, 7], [7, 23], [39, 23], [23, 39], [55, 39], [7, 47], [39, 47]]) star(SMALL, x, y, 343);
-    for (let x = 0; x < S; x++) { P(im, x, 53, idx(OC, 1.6)); for (let j = 56; j < 60; j++) P(im, x, j, idx(CP, j === 56 ? 2 : F(x, j) > 0.2 ? 1.6 : 1.2)); P(im, x, 60, idx(ST, 1)); }
-    crack(im, 44, 4, 30, 344, { dy: 1, d: -1 }); crack(im, 12, 26, 20, 345, { dx: 1, dy: 0, d: -1 });   // the plaster's hairline cracks
+    for (let k = 0; k < 11; k++) { const g = k < 3 ? BIG : k < 7 ? MID : SMALL, x = Math.floor(r() * (S - 7)), y = Math.floor(r() * 44); star(g, x, y, 344 + k, r() * 0.4); }
     lip(im, 347);
     return rebaseUp(im);
   } },
 
-  // 25. a coffered ceiling built of bone over a chapel of the brethren: long bones laid end to end frame square coffers (32), a
-  // femur's head bossed where they cross, in each coffer a vertebra with eight finger bones round it as a rosette. All held down:
-  // a black ground, the bones aged cream, the ivory only on their lit edges; each bone shadows the ground below and west of it
-  { k: 'os_ceil_bone_coffers', title: 'Bone coffers: long-bone frames, femur-head bosses, vertebra-and-phalanx rosettes', kind: 'ceiling', paint() {
-    const S = 64, im = mkI(S, DP, 1), F = field(351, S, 3, 2, 2);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (F(x, y) > 0.3) P(im, x, y, idx(DP, 2));
-    // one femur to each side of a coffer, its knuckles stopping short of the crossing, where the head of another is set end-on
-    const b = 2.8, bt = (k) => b - (hash(k, 1, 352) < 0.35 ? 0.4 : 0);
-    for (const c of [15, 47]) for (const a of [19, 51]) { bone(im, a, c, 25, false, BW, bt(a + c * 5)); bone(im, a, c, 25, true, BW, bt(a + c * 7 + 1)); }
-    for (const cx of [12, 44]) for (const cy of [12, 44]) boneEnd(im, cx + 1, cy + 1, 6, 6, 'ball', BW, b, cx + cy);
-    for (const cx of [31, 63]) for (const cy of [31, 63]) { const R = (cx + cy) % 2 ? BB : BW;
-      for (const [dx, dy, ox, oy] of [[0, -1, 0, -3], [0, 1, 0, 3], [1, 0, 4, 0], [-1, 0, -4, 0]]) phalanx(im, cx + ox, cy + oy, dx, dy, 4, R, b);
-      for (const [dx, dy] of [[1, -1], [-1, -1], [1, 1], [-1, 1]]) phalanx(im, cx + dx * 3, cy + dy * 3, dx, dy, 3, R, b - 0.4);
-      vertebra(im, cx - 2, cy - 1, R, b); }
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if ((G(im, x, y) === DP[1] || G(im, x, y) === DP[2]) && (tagAt(im, x + 1, y - 1) || tagAt(im, x + 1, y) || tagAt(im, x, y - 1))) P(im, x, y, DP[0]);
+  // 25. a coffered ceiling built of bone over a chapel of the brethren: femurs 4 thick frame square coffers (32), meeting at skull
+  // bosses laid as the keys of the frame; each coffer sunk, its upper and east rims catching the light; in each a rosette of six
+  // long finger bones round a knuckle. Held down: a black ground, ivory only on crowns; each bone shadows the ground below-west of it
+  { k: 'os_ceil_bone_coffers', title: 'Bone coffers: femur ribs meeting at skull bosses, sunk coffers, rosettes of radiating bones', kind: 'ceiling', paint() {
+    const S = 64, im = mkI(S, DP, 1), b = 3.2;
+    for (const c0 of [20, 52]) for (const r0 of [20, 52]) for (let j = 0; j < 24; j++) for (let i = 0; i < 24; i++) {                      // the sunk coffers
+      const x = c0 + i, y = r0 + j; let t = 0.2; if (j < 2 || i > 21) t = j < 1 || i > 22 ? 3 : 2.2; else if (j > 21 || i < 2) t = 0; P(im, x, y, idx(DP, t)); }
+    const bone = (a, c, len, v) => { for (let i = 0; i < len; i++) { const knob = i < 3 || i >= len - 3, h0 = knob ? -1 : 0, h1 = knob ? 4 : 3;
+      for (let j = h0; j <= h1; j++) { let t = b + (j === h0 ? 1 : j === h0 + 1 ? 0.5 : j === h1 ? -1.2 : 0) + (i >= len - 3 && j <= h0 + 1 ? 0.6 : 0);
+        if ((i === 0 || i === len - 1) && j === 2) t = 0.6; const x = v ? c + 3 - j : a + i, y = v ? a + i : c + j; P(im, x, y, idx(BI, t)); tagSet(im, x, y, 3); } } };
+    for (const c of [14, 46]) for (const a of [20, 52]) { bone(a, c, 24, false); bone(a, c, 24, true); }
+    for (const cx of [12, 44]) for (const cy of [12, 44]) { skull(im, cx, cy, { w: 8, jaw: false, R: BI, b: 3 }); }
+    for (const cx of [31.5, 63.5]) for (const cy of [31.5, 63.5]) {
+      for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 3, dx = Math.cos(a), dy = Math.sin(a);
+        for (let q = 3; q <= 9; q++) { const x = Math.floor(cx + dx * q), y = Math.floor(cy + dy * q), tip = q >= 8, lit = dy < -0.1 || dx > 0.5;
+          P(im, x, y, idx(BI, 3 + (tip ? 0.8 : 0) + (lit ? 0.4 : -0.3))); P(im, x + (Math.abs(dy) > 0.6 ? 1 : 0), y + (Math.abs(dy) > 0.6 ? 0 : 1), idx(BI, 2.4 + (tip ? 0.6 : 0)));
+          tagSet(im, x, y, 3); } }
+      glyph2(im, Math.floor(cx) - 2, Math.floor(cy) - 2); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = G(im, x, y); if ((c === DP[0] || c === DP[1] || c === DP[2]) && (tagAt(im, x + 1, y - 1) === 3 || tagAt(im, x + 1, y - 1) === 2)) P(im, x, y, DP[0]); }
     lip(im, 354);
     return rebaseUp(im);
   } },
