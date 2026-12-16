@@ -13,7 +13,7 @@
 // trims (_extras_b, 6): ex_door_pediment | ex_gilt_string | ex_balustrade_end | ex_pineapple_cap | ex_boiserie_dado | ex_coach_keystone
 // columns (_extras_c, 5, at floor, 112..128): ex_vermic_pier | ex_corinth_pilaster | ex_treillage_column | ex_lamp_column (flames) | ex_banded_column
 // lights (_extras_c, 2, { img, flames }): ex_candle_sconce | ex_lantern_crook
-import { D, blob, streak, Img, H, idx, lerp, LS, CR, LM, GILT, BOLE, GD, FS, FC, GR, LF, HL, DP, BN, WD, RB, BK, ST, DT, YEW, BOX, EA, hl, vl, rc, over, line, mould, giltStroke, cscroll, shell, clippings } from './_extras_kit.mjs';
+import { D, STONE, GILT_TOP, SETTLE_PEEL, blob, streak, Img, H, idx, lerp, LS, CR, LM, GILT, BOLE, GD, FS, FC, GR, LF, HL, DP, BN, WD, RB, BK, ST, DT, YEW, BOX, EA, hl, vl, rc, over, line, mould, giltStroke, cscroll, shell, clippings } from './_extras_kit.mjs';
 
 // ---- moss in gilt: a bead-and-fillet length (gilt over the bole), flat moss cushions hugging it where water sits, worn to the bole under them
 const mossGilt = (img) => { mould(img, 1, 4, 36, 'GBg', LS, 4, { ph: 1 }); hl(img, 1, 7, 36, GILT[0]);
@@ -88,10 +88,10 @@ const scatter = (img) => { clippings(img, 0, 42, 6, 4, YEW, 23, 26); clippings(i
 
 export const ITEMS = [
   D('ex_moss_gilt', 'moss in a gilt bead moulding', 'wall', 38, 12, mossGilt),
-  D('ex_peel_stucco', 'peeling honey stucco over garden brick', 'wall', 40, 30, peel, { ol: false }),
+  D('ex_peel_stucco', 'peeling honey stucco over garden brick', 'wall', 40, 30, peel, { ol: false, settle: SETTLE_PEEL }),
   D('ex_balcony_stain', 'water stain under a balcony', 'wall', 48, 24, balcony, { ol: false }),
-  D('ex_faded_quoin', 'faded painted quoins on stucco', 'wall', 26, 84, quoin, { ol: false }),
-  D('ex_gilt_wear', 'gilt fillet worn to the bole', 'wall', 44, 3, giltWear, { ol: false }),
+  D('ex_faded_quoin', 'faded painted quoins on stucco', 'wall', 26, 84, quoin, { ol: false, settle: [[CR, LS, 2]] }),
+  D('ex_gilt_wear', 'gilt fillet worn to the bole', 'wall', 44, 3, giltWear, { ol: false, settle: [[GILT, GILT, 1]] }),
   D('ex_soot_lamp', 'soot plume over a coach lamp', 'wall', 22, 36, soot, { ol: false }),
   D('ex_crack_cartouche', 'cracked stucco cartouche', 'wall', 30, 36, cartouche),
   D('ex_damp_tide', 'rising damp tide on stucco', 'floor', 64, 20, damp, { ol: false }),

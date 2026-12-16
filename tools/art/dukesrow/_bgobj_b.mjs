@@ -7,8 +7,7 @@ function threads(T, xs, y0, y1, sd = 3) { for (const x of xs) { for (let y = y0;
 // green-black algae under a lip where the water runs: short hanging stains a step into the grass ramp
 function algae(T, x0, x1, y, len = 8, sd = 5) { for (let x = x0; x < x1; x += 2) { if (hash(x >> 1, 1, sd) > 0.55) continue; const l = 2 + Math.floor(hash(x, 2, sd) * len); for (let j = 0; j < l; j++) for (const i of [0, 1]) { const c = T.get(x + i, y + j); if (c >>> 24 && !(j > l * 0.6 && i)) T.px(x + i, y + j, j < 2 ? Gr[1] : K.Lf[2]); } } }
 // tufa: lumpy grotto rock in a box, set with a few dull shells (small fans of ribs); the lumps lit upper right
-function tufa(T, x0, y0, x1, y1, inside, sd = 6) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; const n = K.vnoise(x / 5, y / 4, sd), m = K.vnoise((x + 3) / 5, (y - 3) / 4, sd); T.px(x, y, at(Ls, 1.2 + (n > 0.62 ? 1 : n < 0.3 ? -0.6 : 0.3) + (m < n - 0.12 ? 0.6 : 0))); }
-  for (let i = 0; i < 14; i++) { const x = Math.floor(x0 + 4 + hash(i, 1, sd) * (x1 - x0 - 8)), y = Math.floor(y0 + 6 + hash(i, 2, sd) * (y1 - y0 - 10)); if (!inside(x, y) || !inside(x + 4, y + 3)) continue; for (let k = 0; k < 5; k++) T.px(x + k, y + 2 - (k === 2 ? 2 : k === 1 || k === 3 ? 1 : 0), Bn[k < 3 ? 1 : 2]); T.hline(x + 1, x + 3, y + 3, Bn[0]); T.px(x + 2, y + 1, Bn[0]); } }
+const tufa = K.tufa;
 
 // 5: the CASCADE FOUNTAIN: a rusticated grotto niche, a gilt lion mask, three scalloped basins stepping out, water falling lip to lip
 export const cascadeFountain = () => mk(290, 290, (T) => { const cx = 145, yb = 289, sd = 51, nw = 112, sp = yb - 118, nt = sp - nw / 2;

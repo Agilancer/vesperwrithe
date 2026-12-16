@@ -207,18 +207,27 @@ export function bellcote(T, cx, yb, o = {}) { const w = o.w ?? 22, h = o.h ?? 28
   T.rect(x0 - 1, yb - 6, w + 2, 2, Lm[2]); T.rect(Math.round(cx) - 1, top - 11, 2, 7, Ir[2]); T.rect(Math.round(cx) - 3, top - 9, 6, 2, Ir[2]); T.px(Math.round(cx), top - 11, Ir[3]); return top - 11; }
 // a tall square chimney (the Ashwardens' pyre stacks): flint shaft with brick quoins, freestone bands, a corbelled brick cap, soot darkening upward; returns its mouth y
 export function chimney(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h, sd = o.seed ?? cx;
-  flint(T, x0, top, x1, yb, { seed: sd, ref: yb, ch: 6, dk: o.dk ?? -0.3, wmax: 6 }); brick(T, x0, top, x0 + 4, yb, { ref: yb, bw: 5, b: 2 }); brick(T, x1 - 4, top, x1, yb, { ref: yb, bw: 5, b: 2.6 });
-  for (let y = yb - (o.band ?? 34); y > top + 12; y -= o.band ?? 34) band(T, x0 - 1, x1 + 1, y, 3, { b: 1.4 });
-  for (let k = 0; k < 3; k++) brick(T, x0 - 1 - k, top - 3 * (k + 1), x1 + 1 + k, top - 3 * k, { ref: top - 3 * k, bw: 6, ch: 3, b: 2.2 }); T.hline(x0 - 3, x1 + 2, top - 9, Hl[4]); T.hline(x0 - 3, x1 + 2, top - 10, Dp[1]);
-  shade(T, x0 - 3, top - 10, x1 + 3, top + Math.round(h * 0.35), -1); rim(T, x0 - 3, top - 11, x1 + 3, yb, { top: 1, rt: 1 }); return top - 10; }
-// a plume of pale pyre smoke (ash with a violet cast, NOT the Cinder's coal smoke): puffs that swell and lean with the wind, lit on their upper right, haze dither at the edge
-export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? 0.5, r0 = o.r0 ?? 3, r1 = o.r1 ?? 12, sd = o.seed ?? 1, R = o.R ?? As, b = o.b ?? 1.8, pts = [], M = new Map(), key = (a, c) => a * 4099 + c;
-  for (let d = 0; d < h;) { const t = d / h, r = (r0 + (r1 - r0) * Math.pow(t, 0.8)) * (0.75 + 0.5 * hash(pts.length, 1, sd)) * (t > 0.35 ? 1 - (t - 0.35) * 1.3 : 1); pts.push([x + d * dr * (0.3 + t * 1.4) + Math.sin(d * 0.07 + sd) * 2 * t, y - d * (1 - t * 0.35), r, t]); d += Math.max(0.5, r * 0.45 / Math.hypot(dr * (0.3 + t * 1.4), 1 - t * 0.35)); } // puffs spaced along the PATH, so a leaning plume stays one body
-  // the plume as ONE billowing body: the union of its puffs, each pixel keeping its youngest t; darker and torn as it ages
-  for (const [px, py, r, t] of pts) if (t <= 0.72 + hash(sd, 2, 7) * 0.1) for (let yy = Math.floor(py - r); yy <= py + r; yy++) for (let xx = Math.floor(px - r); xx <= px + r; xx++) { const u = (xx + 0.5 - px) / r, v = (yy + 0.5 - py) / r; if (u * u + v * v > 1) continue; const k = key(xx, yy), cur = M.get(k); if (cur === undefined || t < cur) M.set(k, t); }
-  const In = (a, c) => { const t = M.get(key(a, c)); return t !== undefined; }; // it thins out in a ragged edge, never a dither
-  for (const [k, t] of M) { const xx = Math.floor(k / 4099), yy = k - xx * 4099; if (!In(xx, yy)) continue; const crest = !In(xx + 1, yy - 2) || !In(xx + 2, yy - 1), under = !In(xx - 1, yy + 2);
-    T.px(xx, yy, at(R, b - t * 0.9 + (crest ? 1 : under ? -0.6 : 0))); } }
+  flint(T, x0, top, x1, yb, { seed: sd, ref: yb, ch: 6, dk: o.dk ?? -0.3, wmax: 6 }); quoins(T, x0, top, yb, 'l', { lw: 7, sw: 4, ch: 6, b: 1.0 }); quoins(T, x1, top, yb, 'r', { lw: 7, sw: 4, ch: 6, b: 1.4 });
+  band(T, x0 - 2, x1 + 2, top - 3, 3, { b: 1.5 }); // the cap course the lantern stands on
+  const lw = w + 4, lx0 = Math.round(cx - lw / 2), lh = o.lh ?? 14, ly0 = top - 3 - lh; // the lantern ventilator: oak corner posts, louvre boards over the dark, soot above them
+  for (let y = ly0; y < top - 3; y++) for (let x = lx0; x < lx0 + lw; x++) { const post = x < lx0 + 3 || x >= lx0 + lw - 3; T.px(x, y, post ? at(Wd, 1.5 + (x === lx0 + lw - 1 ? 1 : x === lx0 ? -0.6 : 0)) : (y - ly0) % 4 < 2 ? Dp[0] : at(Wd, (y - ly0) % 4 === 2 ? 1.6 : 0.9)); }
+  T.rect(lx0 - 2, ly0 - 2, lw + 4, 2, (x, y) => at(Wd, y === ly0 - 2 ? 2.4 : 1.2)); const rh = Math.round(lw * 0.42); flatTri(T, lx0 - 3, lx0 + lw + 3, ly0 - 2, rh, { R: SL, b: 2.4 }); // its slate gable, one value
+  T.rect(Math.round(cx) - 1, ly0 - 2 - rh - 5, 2, 5, Ir[2]); T.px(Math.round(cx), ly0 - 2 - rh - 6, Ir[3]);
+  shade(T, x0, top, x1, top + Math.round(h * 0.3), -1); rim(T, lx0 - 3, ly0 - rh - 8, lx0 + lw + 3, yb, { top: 1, rt: 1 }); return ly0 + 4; }
+// a plume of pale pyre smoke (ash with a violet cast, NOT the Cinder's coal smoke) on the district's ONE wind, from the RIGHT (drift < 0 carries it left): an unbroken
+// column that widens as it rises and bends downwind, then breaks into 3..4 separate puffs, each bigger and darker than the last; only the thin tail is dithered (haze)
+export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? -1, r0 = o.r0 ?? 3, r1 = o.r1 ?? 12, sd = o.seed ?? 1, R = o.R ?? As, b = o.b ?? 1.8, M = new Map(), key = (a, c) => (a + 4096) * 16384 + (c + 4096);
+  const path = (t) => [x + dr * h * (0.1 * t + 0.85 * t * t), y - h * (t - 0.3 * t * t)], rad = (t) => r0 + (r1 - r0) * Math.min(1, t);
+  const put = (px, py, r, age, tail) => { for (let yy = Math.floor(py - r); yy <= py + r; yy++) for (let xx = Math.floor(px - r); xx <= px + r; xx++) { const u = (xx + 0.5 - px) / r, v = (yy + 0.5 - py) / r; if (u * u + v * v > 1) continue; const k = key(xx, yy), cur = M.get(k); if (!cur || age < cur[0]) M.set(k, [age, tail]); } };
+  const step = (t, dist) => { let s2 = 0, [ax, ay] = path(t); while (s2 < dist && t < 2) { t += 0.002; const [bx, by] = path(t); s2 += Math.hypot(bx - ax, by - ay); ax = bx; ay = by; } return t; };
+  const tc = 0.3; for (let t = 0; t <= tc; t += 0.004) { const [px, py] = path(t); put(px, py, rad(t) * (0.9 + 0.2 * hash(Math.round(t * 200), 1, sd)), t * 0.6, false); } // the column
+  const n = o.puffs ?? (3 + (hash(sd, 3, 1) > 0.5 ? 1 : 0)); let t = tc, pr = rad(tc), sx = Math.sign(dr) || -1;
+  for (let i = 0; i < n; i++) { const r = rad(tc + 0.2 + i * 0.2) * (0.95 + 0.15 * hash(i, 4, sd)); t = step(t, pr * 0.75 + r * 0.95 + 2); const [px, py] = path(t), age = 0.35 + i * 0.22; // a puff: a crown lobe and two under-lobes
+    put(px, py, r * 0.8, age, false); put(px - sx * r * 0.45, py + r * 0.25, r * 0.6, age, false); put(px + sx * r * 0.4, py + r * 0.3, r * 0.55, age, false); put(px + sx * r * 0.1, py - r * 0.35, r * 0.55, age, false); pr = r * 0.85; }
+  for (let k = 0; k < 3; k++) { t = step(t, pr * (k === 0 ? 0.9 : 0.4) + 3); const [px, py] = path(t); put(px, py, pr * (0.5 - k * 0.1), 1.2, true); } // the thin tail, haze
+  const In = (a, c) => M.has(key(a, c));
+  for (const [k, [age, tail]] of M) { const xx = Math.floor(k / 16384) - 4096, yy = (k % 16384) - 4096; if (tail && bayer(xx, yy) > 0.45) continue; const crest = !In(xx + 1, yy - 2) || !In(xx + 2, yy - 1), under = !In(xx - 1, yy + 2);
+    T.px(xx, yy, at(R, b - age * 0.9 + (crest ? 1 : under ? -0.6 : 0))); } }
 
 // ---- YEW ----------------------------------------------------------------------------------------------------------------------------------------------------------
 // one needle spray: a flattened dome lit on its upper right, its lower edge broken into drooping needle tufts (2..4 px), dark between sprays
@@ -352,10 +361,9 @@ export function chapel(T, x0, yb, o = {}) { const n = o.n ?? 3, bw = o.bw ?? 46,
 // the Ashwardens' PYRE HOUSE: a long low hall of smoke-blackened flint with soot-dark brick dressings, stoking arches (dim embers on the grate: `flames`), a smoke louvre on
 // the ridge, a doorway 72 x 42 under a brick segmental head, and its tall square CHIMNEY at the `stack` end
 export function pyreHouse(T, x0, yb, o = {}) { const w = o.w ?? 230, h = o.h ?? 92, sd = o.seed ?? 41, x1 = x0 + w, yE = yb - h, rr = o.rr ?? 22, ch = o.ch ?? 170, cxs = o.stack === 'l' ? x0 + 22 : x1 - 22;
-  const cy = chimney(T, cxs, yE + 4, o.cw ?? 24, ch - h, { seed: sd + 9, band: 30 });
   flint(T, x0, yE, x1, yb, { seed: sd, ref: yb, dk: -0.5, mort: 0, damp: false }); brick(T, x0, yE, x0 + 6, yb, { ref: yb, b: 2.1 }); brick(T, x1 - 6, yE, x1, yb, { ref: yb, b: 2.7 });
   slates(T, x0 - 4, x1 + 4, yE - rr, yE, { seed: sd + 2, b: 2.2 });
-  const lx = (x0 + x1) / 2 + (o.stack === 'l' ? 26 : -26); ashlar(T, lx - 14, yE - rr - 12, lx + 14, yE - rr, { ch: 4, bw: 4, b: 0.8, seed: 3 }); for (let x = lx - 14; x < lx + 14; x += 4) T.rect(x, yE - rr - 10, 2, 8, Dp[0]); slates(T, lx - 18, lx + 18, yE - rr - 18, yE - rr - 12, { ridge: true, hip: 4, seed: 5, b: 2 });
+  const cy = chimney(T, cxs, yE - 2, o.cw ?? 22, o.sh ?? rr + 30, { seed: sd + 9 }); // a short square stack on the ridge carrying a lantern ventilator
   const arches = o.arches ?? [[x0 + 50, 34, 40, true], [x0 + 104, 34, 40, false]];
   for (const [ax, aw, ah, lt] of arches) { const hw = aw / 2, ys = yb - ah + hw * 0.55, tf = archTop('round', ax, hw, ys, { rise: Math.round(hw * 0.55) });
     soot(T, ax, tf(ax) - 4, aw * 1.15, 44, ax); // the soot lick over the mouth

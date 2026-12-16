@@ -9,8 +9,12 @@
 import { Img, Shape, render, outline, idx, hash, cylTone, E, Z, lerp } from '../deco/_brush.mjs';
 export { Img, Shape, render, outline, idx, hash, cylTone, E, Z, lerp };
 
-export const DP = E.deep, ST = E.stone, EA = E.earth, GR = E.grass, LF = E.leaf, BK = E.bark, WD = E.wood, I = E.iron, LM = E.limeH,
+// LM, the freestone: limeH set one step down (its top value only on lit arrises), so dressed stone stays under Straker's brightness
+export const LIME = E.limeH;
+export const DP = E.deep, ST = E.stone, EA = E.earth, GR = E.grass, LF = E.leaf, BK = E.bark, WD = E.wood, I = E.iron, LM = [E.bark[3], E.limeH[0], E.limeH[1], E.limeH[2], E.limeH[3]],
   CRM = E.creamH, HL = E.hall, LS = E.lampstone, FS = E.firestone, BZ = E.bronze, CP = E.carpetPool.slice(1), FL = E.flame, MS = E.mist, WT = E.water, GD = E.gold;
+// LD, freestone in the trims and dressings that face him at eye level: limeH two steps down, its top values on arrises only
+export const LD = [E.bark[2], E.bark[3], E.limeH[0], E.limeH[1], E.limeH[2]];
 export const BN = Z.bone, DT = Z.dirt, AS = Z.fleshB, RU = Z.rust, GB = Z.gambeson, RB = Z.ragB, SH = Z.shroud;
 export const OL = EA[0];
 export const H = (x, y, s = 0) => hash(x, y, s);
@@ -98,7 +102,7 @@ export function nodule(img, cx, cy, rx, ry, o = {}) { const seed = o.seed ?? 1, 
 // a shadow line under each nodule. o.gallet presses small flint chips into the wider joints; o.tone -1 for the black flint of flushwork;
 // o.whole how many nodules show their white cortex instead of a split face; o.mortar the joint tone (limeH 0..2)
 export function flintWall(img, x, y, w, h, o = {}) { const ch = o.ch ?? 7, seed = o.seed ?? 3, mb = o.mortar ?? 1, nw0 = o.nw ?? 5, nwr = o.nwr ?? 5;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, LM[mb]);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, LIME[mb]);
   const tmp = new Img(w + 20, h + 20);
   for (let r = 0, yy = 0; yy < h + ch; r++, yy += ch) { let xx = -Math.floor(H(r, seed, 2) * 7) - 2;
     while (xx < w + 6) { const nw = nw0 + Math.floor(H(xx + 40, r, seed) * nwr), nh = ch - (H(r, xx + 40, seed + 1) > 0.65 ? 1 : 0), gap = H(xx + 40, r, seed + 5) > 0.75 ? 2 : 1;
@@ -106,7 +110,7 @@ export function flintWall(img, x, y, w, h, o = {}) { const ch = o.ch ?? 7, seed 
       nodule(tmp, ccx + 10, ccy + 10, nw / 2 + 0.2, nh / 2 + 0.1, { seed: xx * 7 + r * 13 + seed, knap: k > (o.whole ?? 0.05), tone: (o.tone ?? 0) + (tn < 0.3 ? -1 : 0), rind: o.rind ?? 0.55 });
       if (o.gallet && gap === 2) { const gx = Math.round(ccx + nw / 2) + 11, gy = yy + 10 + 1 + Math.floor(H(xx, r, seed + 6) * (ch - 4)); tmp.px(gx, gy, ST[3]); tmp.px(gx, gy + 1, DP[2]); tmp.px(gx + 1, gy + 1, ST[2]); }
       xx += nw + gap; } }
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (tmp.a(i + 10, j + 10)) img.px(x + i, y + j, tmp.get(i + 10, j + 10)); else if (tmp.a(i + 10, j + 9) && !tmp.a(i + 9, j + 10)) img.px(x + i, y + j, LM[cl(mb - 1, 0, 4)]); else if (tmp.a(i + 10, j + 9)) img.px(x + i, y + j, LM[cl(mb - 1, 0, 4)]); }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (tmp.a(i + 10, j + 10)) img.px(x + i, y + j, tmp.get(i + 10, j + 10)); else if (tmp.a(i + 10, j + 9) && !tmp.a(i + 9, j + 10)) img.px(x + i, y + j, LIME[cl(mb - 1, 0, 4)]); else if (tmp.a(i + 10, j + 9)) img.px(x + i, y + j, LIME[cl(mb - 1, 0, 4)]); }
   return img; }
 // a dressed freestone block: box-lit, tooled in 2..3 px strokes, the arrises chipped
 export function ashlar(img, x, y, w, h, o = {}) { const R = o.R || LM, b = o.b ?? 2, seed = o.seed ?? 4;

@@ -2,7 +2,7 @@
 // gate pier with freestone quoins, an Egyptian-revival mausoleum column in freestone, a silvered-oak lych-gate post on its padstone, a forked oak
 // crutch under a yew limb, a polished granite obelisk on its steps. Each stands on its own kind of foot (never one base stamp).
 import { ex, hl, vl, rc, on, shape, bx, cy, post, beam, rivet, ring, rust, nodule, flintWall, ashlar, quoins, limeRun, letters, shade, step,
-  H, cl, lerp, DP, ST, GR, LF, BK, WD, I, LM, GB, RB , AS, FS } from './_extras_kit.mjs';
+  H, cl, lerp, DP, ST, GR, LF, BK, WD, I, LM, LD, GB, RB , AS, FS } from './_extras_kit.mjs';
 
 // a tuft of turf at a foot: 2..4 blades in a cluster, lit on the right
 const tuft = (img, x, yb, n = 3, seed = 1) => { for (let k = 0; k < n; k++) { const X = x + k, h = 2 + Math.floor(H(X, yb, seed) * 3); for (let j = 0; j < h; j++) img.px(X, yb - j, GR[cl(1 + (j > 0 ? 1 : 0) + (k === n - 1 ? 1 : 0), 1, 4)]); } };
@@ -12,24 +12,24 @@ const tuft = (img, x, yb, n = 3, seed = 1) => { for (let k = 0; k < n; k++) { co
 const flintPier = (img) => {
   const x0 = 4, w = 24, top = 23, foot = 104;
   flintWall(img, x0, top, w, foot - top, { ch: 7, seed: 21, nw: 4, nwr: 4 });
-  quoins(img, x0, top, foot - top, { side: 'l', lw: 7, sw: 4, ch: 9, seed: 3 });
-  quoins(img, x0 + w, top, foot - top, { side: 'r', lw: 4, sw: 7, ch: 9, seed: 11 });
-  ashlar(img, x0 - 1, 60, w + 2, 4, { b: 2, hi: 2, seed: 5, tool: false }); hl(img, x0 - 1, 64, w + 2, LM[0]);
+  quoins(img, x0, top, foot - top, { R: LD, side: 'l', lw: 7, sw: 4, ch: 9, seed: 3 });
+  quoins(img, x0 + w, top, foot - top, { R: LD, side: 'r', lw: 4, sw: 7, ch: 9, seed: 11 });
+  ashlar(img, x0 - 1, 60, w + 2, 4, { R: LD, b: 2, hi: 2, seed: 5, tool: false }); hl(img, x0 - 1, 64, w + 2, LD[0]);
   // the cornice block (top, face, hollow, face, drip) and the shadow it throws on the flint
-  ashlar(img, 1, 17, 30, 6, { b: 2, hi: 2, seed: 9 }); hl(img, 2, 20, 28, LM[1]); hl(img, 1, 22, 30, LM[0]); shade(img, x0, 23, w, 2, -1);
+  ashlar(img, 1, 17, 30, 6, { R: LD, b: 2, hi: 2, seed: 9 }); hl(img, 2, 20, 28, LD[1]); hl(img, 1, 22, 30, LD[0]); shade(img, x0, 23, w, 2, -1);
   // the weathered cap: a pyramid seen square-on, its right arris catching the moon; rain-worn runs down its face
   for (let y = 4; y < 17; y++) { const hw = lerp(1.5, 14, (y - 4) / 12), xa = Math.round(16 - hw), xb = Math.round(16 + hw);
-    for (let x = xa; x < xb; x++) { let t = 2; if (x === xa) t = 1; else if (x === xb - 1) t = 4; else if (x >= xb - 3) t = 3; if (y === 16) t = Math.min(t, 2); img.px(x, y, LM[t]); } }
-  for (const [x, y, l] of [[10, 12, 3], [19, 10, 4], [14, 13, 3]]) for (let j = 0; j < l; j++) on(img, x, y + j, LM[1]);
-  rc(img, 15, 2, 2, 2, LM[3]); img.px(15, 2, LM[2]);
+    for (let x = xa; x < xb; x++) { let t = 2; if (x === xa) t = 1; else if (x === xb - 1) t = 4; else if (x >= xb - 3) t = 3; if (y === 16) t = Math.min(t, 2); img.px(x, y, LD[t]); } }
+  for (const [x, y, l] of [[10, 12, 3], [19, 10, 4], [14, 13, 3]]) for (let j = 0; j < l; j++) on(img, x, y + j, LD[1]);
+  rc(img, 15, 2, 2, 2, LD[3]); img.px(15, 2, LD[2]);
   // the plinth: a chamfered offset (the weathering) over two big footing blocks, rain splash darkening their feet
-  for (let j = 0; j < 3; j++) { const xa = x0 - 1 - j, wa = w + 2 + 2 * j; hl(img, xa, foot + j, wa, LM[j === 0 ? 3 : 2]); img.px(xa, foot + j, LM[1]); img.px(xa + wa - 1, foot + j, LM[3]); }
-  ashlar(img, 1, foot + 3, 15, 13, { b: 1, seed: 12 }); ashlar(img, 16, foot + 3, 15, 13, { b: 1, seed: 13 }); vl(img, 16, foot + 4, 12, LM[0]);
+  for (let j = 0; j < 3; j++) { const xa = x0 - 1 - j, wa = w + 2 + 2 * j; hl(img, xa, foot + j, wa, LD[j === 0 ? 3 : 2]); img.px(xa, foot + j, LD[1]); img.px(xa + wa - 1, foot + j, LD[3]); }
+  ashlar(img, 1, foot + 3, 15, 13, { R: LD, b: 1, seed: 12 }); ashlar(img, 16, foot + 3, 15, 13, { R: LD, b: 1, seed: 13 }); vl(img, 16, foot + 4, 12, LD[0]);
   for (let x = 1; x < 31; x++) { const hh = 2 + Math.floor(H(x >> 1, 1, 7) * 4); shade(img, x, 120 - hh, 1, hh, -1); }
   tuft(img, 1, 119, 3, 2); tuft(img, 27, 119, 3, 5); tuft(img, 13, 119, 2, 8);
   // the gate's pintles: an iron arm leaded into the quoin, an upright pin on its end
   for (const y of [36, 88]) { hl(img, 28, y, 3, I[3]); hl(img, 28, y + 1, 3, I[1]); vl(img, 30, y - 3, 3, I[4]); img.px(27, y, I[2]); rust(img, 26, y + 2, 5, { drift: 0 }); }
-  for (const [x, y, l] of [[8, 65, 7], [22, 65, 10], [7, 24, 5], [19, 24, 4]]) limeRun(img, x, y, l, LM[2]); };
+  for (const [x, y, l] of [[8, 65, 7], [22, 65, 10], [7, 24, 5], [19, 24, 4]]) limeRun(img, x, y, l, LD[2]); };
 
 // ---- a mausoleum column, Egyptian revival in freestone: a square plinth, a round disc base, a shaft bound of papyrus stems (sheath leaves
 // carved round its foot), five bindings under an open papyrus bell capital (fanned stems, lotus petals at its root) and a square abacus

@@ -10,7 +10,8 @@ import { Img, Shape, render, outline, idx, hash, cylTone, E, Z, lerp } from '../
 export { Img, Shape, render, outline, idx, hash, cylTone, E, Z, lerp };
 
 export const DP = E.deep, ST = E.stone, EA = E.earth, GR = E.grass, LF = E.leaf, BK = E.bark, WD = E.wood, I = E.iron, LM = E.limeH,
-  CRM = E.creamH, HL = E.hall, LS = E.lampstone, BZ = E.bronze, VG = E.verdigris, CP = E.carpet, FL = E.flame, WT = E.water, MS = E.mist;
+  CRM = E.creamH, HL = E.hall, LS = E.lampstone, BZ = E.bronze, VG = E.verdigris, CP = E.carpet, FL = E.flame, WT = E.water, MS = E.mist,
+  CPP = E.carpetPool;
 export const BN = Z.bone, DT = Z.dirt, AS = Z.fleshB, RU = Z.rust, GB = Z.gambeson, RB = Z.ragB, RG = Z.rag;
 export const OL = EA[0];
 export const H = (x, y, s = 0) => hash(x, y, s);

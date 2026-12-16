@@ -33,6 +33,12 @@ export const H = (x, y, s = 0) => hash(x, y, s), cl = (v, a, b) => Math.max(a, M
 // a prop: fn(img) paints and may return a list of flame points; then the selective outline in the area's ink
 export function mk(w, h, fn, o) { const img = new Img(w, h); const r = fn(img); outline(img, OL, o); return Array.isArray(r) ? { img, flames: r } : img; }
 export const lg = (k, title, at, paint, extra = {}) => ({ k, title, at, ...extra, paint });
+// Settle a piece's pale materials under Straker's brightness (a body's mean at most 80, its p90 at most 130): every colour of a ramp moved
+// n steps down it (the shading kept, the whole a step deeper), or from one ramp onto another. maps: [[fromRamp, toRamp, n]] (n steps down;
+// with toRamp a different ramp, index k goes to toRamp[k + n] clamped). Run before the outline.
+export function settle(img, maps) { const m = new Map();
+  for (const [A, B, n] of maps) A.forEach((c, k) => { const t = B === A ? Math.max(0, k - n) : Math.max(0, Math.min(B.length - 1, k + n)); if (!m.has(c >>> 0)) m.set(c >>> 0, B[t]); });
+  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const c = img.get(x, y) >>> 0; if ((c >>> 24) && m.has(c)) img.px(x, y, m.get(c)); } return img; }
 
 // ---------------------------------------------------------------- strokes
 export const hl = (img, x, y, w, c) => { for (let i = 0; i < w; i++) img.px(x + i, y, c); };

@@ -70,3 +70,13 @@ export function corbel(img, cx, y, w, R, b, steps = 3, sh = 4, inset = 2) {
 export function eyes(img, W, y = 1) { for (const x of [2, W - 6]) { rc(img, x, y, 4, 4, (i, j) => IR[(i === 0 || j === 3) ? 1 : (i === 3 || j === 0) ? 4 : 3]); rc(img, x + 1, y + 1, 2, 2, IR[0]); img.px(x + 2, y + 2, IR[2]); } }
 // a joint mark for a slab's top rows every 16 (a faint dark line in rows 1..2)
 export const jt = (x, y) => (x % 16 === 15 && y > 0 && y < 3 ? -1.2 : 0);
+
+// a ramp-step shift (the surfaces' shade): every pixel moved d steps along its own master ramp, rows y0..y1 (d may be fn(x, y))
+export { shade } from './_surfaces_kit.mjs';
+// a square wall corbel centred on cx: its top row in the ledge's shadow, lit east, dark west, a LEVEL soffit 2 px deep (never a point)
+export function sqCorbel(img, cx, y, w, h, R, b) {
+  const x0 = cx - (w >> 1); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b; if (j === 0) t -= 0.8; else if (j >= h - 2) t -= j === h - 1 ? 1 : 0.5;
+    if (i === w - 1 && j > 0 && j < h - 2) t += 0.7; else if (i === 0 && j > 0) t -= 0.5; img.px(x0 + i, y + j, idx(R, t)); }
+}
+// the walking line as a 2 px lit bevel at tone `top` of its material, a 1 px dark lip under it (row 2)
+export function bevel(img, W, R, top = 5, lip = 1) { for (let x = 0; x < W; x++) { img.px(x, 0, idx(R, top)); img.px(x, 1, idx(R, x === 0 ? top - 1 : top)); img.px(x, 2, idx(R, lip)); } }

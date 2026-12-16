@@ -1,10 +1,12 @@
 // Dukes' Row extras kit: decals, trims, columns and light fixtures in the showpiece kit's materials (honey stucco and stone, vermiculation,
 // dull gilt on the livery grey, painted treillage green, wrought iron). Re-exports the showpiece kit; adds the item maker and weathering.
 export * from './_large_kit.mjs';
-import { Img, outline, OL, H, idx, lerp, hash, LS, HL, DP, GR, LF, BN, LM, CR } from './_large_kit.mjs';
+import { Img, outline, OL, H, idx, lerp, hash, settle, LS, HL, DP, GR, LF, BN, LM, CR, GD, FC } from './_large_kit.mjs';
+// the brightness settles (see settle): honey stone a step down; the lit gilt edge held at gold 2; the stucco and brick of a peel a step down
+export const STONE = [[LS, LS, 1]], GILT_TOP = [[[GD[3]], [GD[2]], 0]], SETTLE_PEEL = [[LS, LS, 1], [LM, LM, 1], [FC, FC, 1]];
 // an item w x h painted by fn(img) (which may return a list of flame points); outlined in the area's ink unless o.ol === false (stains and
 // damp are not objects: they take no outline); under 8 px tall it is set on the foot of an 8 px strip
-export const D = (k, title, at, w, h, fn, extra = {}) => { const { ol = true, ...rest } = extra; return { k, title, at, layer: 'back', ...rest, paint: () => { let img = new Img(w, h); const r = fn(img); if (ol) outline(img, OL, extra.olo || {});
+export const D = (k, title, at, w, h, fn, extra = {}) => { const { ol = true, settle: _s, ...rest } = extra; return { k, title, at, layer: 'back', ...rest, paint: () => { let img = new Img(w, h); const r = fn(img); if (extra.settle) settle(img, extra.settle); if (ol) outline(img, OL, extra.olo || {});
   if (h < 8) { const o = new Img(w, 8); o.blit(img, 0, 8 - h); img = o; } return Array.isArray(r) ? { img, flames: r } : img; } }; };
 // an irregular blob: fn(x, y, d, u, v), d 0 at the heart to 1 at the ragged edge (the rag in 2 px steps, so the edge never frays to single pixels)
 export function blob(img, cx, cy, rx, ry, seed, fn, rag = 0.3) {

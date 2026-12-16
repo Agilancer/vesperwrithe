@@ -90,32 +90,32 @@ const hearse = () => mk(176, 106, (img) => {
   return []; });
 
 // ---------------------------------------------------------------- the kirkyard watch-box
-const watchBox = () => mk(72, 96, (img) => {
-  const yb = 95, cx = 36, sp = 34;                      // the arch springs at y = sp
-  // the footing: a knapped-flint plinth with a freestone cap, raising the box off the wet ground
-  flintWall(img, 8, 87, 56, 8, { ch: 4, seed: 6, nw: 4, nwr: 3 }); ashlar(img, 6, 84, 60, 3, { b: 2, hi: 2, tool: false }); hl(img, 7, 86, 58, LM[0]);
+const watchBox = () => mk(72, 108, (img) => {
+  const yb = 107, cx = 36, sp = 38, sill = 100;            // the arch springs at y = sp; he stands on the sill board at y = sill
+  // the footing: a low knapped-flint plinth with a freestone cap (6 in all), keeping the box off the wet ground
+  flintWall(img, 8, 104, 56, 4, { ch: 4, seed: 6, nw: 4, nwr: 3 }); ashlar(img, 6, 102, 60, 2, { b: 1, hi: 2, tool: false });
   // the box: oak frame, stiles with fielded panels, an arched frieze; the hood over it in lead with standing seams
-  for (let y = 4; y < 84; y++) for (let x = 12; x < 60; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - sp, d = Math.hypot(dx, dy);
+  for (let y = 4; y < sill; y++) for (let x = 12; x < 60; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - sp, d = Math.hypot(dx, dy);
     if (y < sp && d > 24) continue; if (y < sp && d > 21) { const seam = Math.round(Math.atan2(dy, dx) * 9) % 2 === 0, l = dx * 0.6 - dy * 0.8; img.px(x, y, I[cl((d > 23 ? 3 : 2) + (l > 10 ? 1 : l < -6 ? -1 : 0) + (seam && d < 23.5 ? -1 : 0), 0, 5)]); continue; }
     if (y >= sp && (x < 14 || x > 57)) { img.px(x, y, I[x < 14 ? 2 : 4]); continue; }
     img.px(x, y, WD[2]); }
-  for (let y = sp; y < 84; y++) { img.px(12, y, I[1]); img.px(13, y, I[2]); img.px(58, y, I[3]); img.px(59, y, I[4]); }
+  for (let y = sp; y < sill; y++) { img.px(12, y, I[1]); img.px(13, y, I[2]); img.px(58, y, I[3]); img.px(59, y, I[4]); }
   // the stiles: framed, two fielded panels each side, lit on the right
-  for (const [x0, w] of [[14, 8], [50, 8]]) { rc(img, x0, sp, w, 50, WD[2]); vl(img, x0 + w - 1, sp, 50, WD[3]); vl(img, x0, sp, 50, WD[1]);
-    for (const [py, ph] of [[sp + 4, 20], [sp + 28, 18]]) { rc(img, x0 + 2, py, w - 4, ph, WD[3]); hl(img, x0 + 2, py, w - 4, WD[4]); vl(img, x0 + w - 3, py + 1, ph - 1, WD[4]); vl(img, x0 + 2, py + 1, ph - 1, WD[2]); hl(img, x0 + 2, py + ph - 1, w - 4, WD[1]); } }
+  for (const [x0, w] of [[14, 8], [50, 8]]) { rc(img, x0, sp, w, sill - sp, WD[2]); vl(img, x0 + w - 1, sp, sill - sp, WD[3]); vl(img, x0, sp, sill - sp, WD[1]);
+    for (const [py, ph] of [[sp + 4, 26], [sp + 34, 24]]) { rc(img, x0 + 2, py, w - 4, ph, WD[3]); hl(img, x0 + 2, py, w - 4, WD[4]); vl(img, x0 + w - 3, py + 1, ph - 1, WD[4]); vl(img, x0 + 2, py + 1, ph - 1, WD[2]); hl(img, x0 + 2, py + ph - 1, w - 4, WD[1]); } }
   // the arched frieze round the mouth (a moulded architrave), the keystone block, a lettered panel in the spandrel
-  for (let y = 10; y < sp + 1; y++) for (let x = 14; x < 58; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - sp); if (d > 21 || d < 14) continue; const ring = d > 19.5 ? 3 : d > 16 ? 2 : d > 15 ? 4 : 1, l = (x - cx) * 0.6 - (y - sp) * 0.8; img.px(x, y, WD[cl(ring + (l > 8 ? 1 : 0), 0, 5)]); }
-  box(img, cx - 3, 12, 7, 6, WD, 3, { hi: 2 }); letters(img, cx - 2, 14, 5, [4, 3], WD, 3, { lh: 2, seed: 4 });
-  // the mouth: round-headed, 28 wide, 66 high inside from its sill; dark within, a bench at the back, the Watch's oxblood cloak folded on it
-  for (let y = 18; y < 82; y++) for (let x = 22; x < 50; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - sp); if (y < sp && d > 14) continue; img.px(x, y, y < 24 || x < 24 ? DP[0] : DP[1]); }
-  for (let y = 24; y < 82; y += 9) hl(img, 26, y, 22, DP[0]);
-  rc(img, 22, 64, 28, 2, WD[2]); hl(img, 22, 64, 28, WD[3]); vl(img, 24, 66, 16, WD[1]); vl(img, 46, 66, 16, WD[1]);
-  for (let j = 0; j < 5; j++) for (let i = 0; i < 14; i++) { if (j === 0 && (i < 1 || i > 12)) continue; img.px(30 + i, 59 + j, CP[cl((j === 0 ? 2 : j === 4 ? 0 : 1) + (i > 10 && j < 3 ? 1 : 0) - (i % 5 === 0 && j > 0 ? 1 : 0), 0, 2)]); } hl(img, 31, 61, 12, CP[0]);
-  for (const y of [36, 44]) { rc(img, 40, y, 3, 2, I[3]); img.px(42, y, I[4]); }
-  // the sill board and a worn step-board; the ball finial on the hood's crown
-  rc(img, 20, 82, 32, 2, WD[3]); hl(img, 20, 82, 32, WD[4]); hl(img, 20, 83, 32, WD[1]);
-  shape(img, (s) => { s.rect(cx - 3, 8, 7, 2, 1); s.ell(cx + 0.5, 4.5, 3.5, 3.5, 2); }, { 1: bx(I, 3, { hi: 1 }), 2: { R: I, b: 3, mode: 'ball' } });
-  // weather: lime-white rain marks off the hood, a dark wet line along the plinth
+  for (let y = sp - 24; y < sp + 1; y++) for (let x = 14; x < 58; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - sp); if (d > 21 || d < 14) continue; const ring = d > 19.5 ? 3 : d > 16 ? 2 : d > 15 ? 4 : 1, l = (x - cx) * 0.6 - (y - sp) * 0.8; img.px(x, y, WD[cl(ring + (l > 8 ? 1 : 0), 0, 5)]); }
+  box(img, cx - 3, sp - 22, 7, 6, WD, 3, { hi: 2 }); letters(img, cx - 2, sp - 20, 5, [4, 3], WD, 3, { lh: 2, seed: 4 });
+  // the mouth: round-headed, 28 wide, 76 clear inside from the sill to its crown; dark within, a bench at the back, the Watch's cloak folded on it
+  for (let y = sp - 15; y < sill; y++) for (let x = 22; x < 50; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - sp); if (y < sp && d > 14) continue; img.px(x, y, y < sp - 10 || x < 24 ? DP[0] : DP[1]); }
+  for (let y = sp - 10; y < sill; y += 9) hl(img, 26, y, 22, DP[0]);
+  rc(img, 22, sill - 20, 28, 2, WD[2]); hl(img, 22, sill - 20, 28, WD[3]); vl(img, 24, sill - 18, 18, WD[1]); vl(img, 46, sill - 18, 18, WD[1]);
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 14; i++) { if (j === 0 && (i < 1 || i > 12)) continue; img.px(30 + i, sill - 25 + j, CP[cl((j === 0 ? 2 : j === 4 ? 0 : 1) + (i > 10 && j < 3 ? 1 : 0) - (i % 5 === 0 && j > 0 ? 1 : 0), 0, 2)]); } hl(img, 31, sill - 23, 12, CP[0]);
+  for (const y of [sp + 14, sp + 22]) { rc(img, 40, y, 3, 2, I[3]); img.px(42, y, I[4]); }
+  // the sill board; the ball finial on the hood's crown
+  rc(img, 20, sill, 32, 2, WD[3]); hl(img, 20, sill, 32, WD[4]); hl(img, 20, sill + 1, 32, WD[1]);
+  shape(img, (s) => { s.rect(cx - 3, sp - 26, 7, 2, 1); s.ell(cx + 0.5, sp - 29.5, 3.5, 3.5, 2); }, { 1: bx(I, 3, { hi: 1 }), 2: { R: I, b: 3, mode: 'ball' } });
+  // weather: rain marks off the hood
   for (const [x, l] of [[16, 6], [55, 9]]) for (let j = 0; j < l; j++) on(img, x, sp + 1 + j, WD[1]);
   turf(img, 0, yb, 72, { seed: 17 });
   return []; });
@@ -123,5 +123,5 @@ const watchBox = () => mk(72, 96, (img) => {
 export const ITEMS = [
   lg('lg_coffin_hoist', 'A coffin hoist over an open grave: sheerlegs of two silvered spars on iron shoes, crossed and lashed at the head (113), an iron-strapped block with its sheave and hook, the fall down to a spreader bar and two slings round an elm coffin (iron grips, lead name plate) hanging over two putlog boards; the running end down to a windlass on the left leg (ratchet wheel, pawl, crank); a guy to a stake; the spoil banked behind', 'floor', hoist),
   lg('lg_hearse_cart', 'A two-wheeled hand hearse: a wheel of 44 with fourteen spokes on leaf springs and shackles, a black-panelled bed (47) with silvered mouldings and coffin rollers, a canopy on three turned posts with a scalloped valance, black curtains tied back with oxblood cords, urn finials; its shafts propped on a stand, a rear step', 'floor', hearse),
-  lg('lg_watch_box', 'A kirkyard watch-box for guarding new graves: a panelled oak sentry box with a round-arched mouth (66 inside), its hood leaded with standing seams under a ball finial (91), an arched architrave with a lettered keystone, a bench inside with the Watch\'s oxblood cloak folded on it, on a knapped-flint footing', 'floor', watchBox),
+  lg('lg_watch_box', 'A kirkyard watch-box for guarding new graves: a panelled oak sentry box with a round-arched mouth (76 clear inside, on a 6 px plinth), its hood leaded with standing seams under a ball finial (91), an arched architrave with a lettered keystone, a bench inside with the Watch\'s oxblood cloak folded on it, on a knapped-flint footing', 'floor', watchBox),
 ];

@@ -11,7 +11,7 @@
 //                                 a wax candle in each socket (flames)
 //   ex_lantern_crook     ~34x52   a gilt iron crook: a wall plate, an arm that curls over like a shepherd's crook, a scrolled brace under it;
 //                                 a small glazed lantern hung on two links from the crook's end (flames)
-import { D, Img, Shape, render, H, idx, lerp, cylTone, LS, CR, GILT, GLINT, BOLE, LIV, IR, GR, LF, BK, WD, HL, DP, BN, WX, GG, MO, ST, TRG, VG,
+import { D, STONE, GILT_TOP, SETTLE_PEEL, Img, Shape, render, H, idx, lerp, cylTone, LS, CR, GILT, GLINT, BOLE, LIV, IR, GR, LF, BK, WD, HL, DP, BN, WX, GG, MO, ST, TRG, VG,
   hl, vl, rc, over, line, blk, lathe, mould, vermic, rustic, bossage, giltStroke, cscroll, curlEnd, spiral, shell, chips, mossAt, coachLamp, trail } from './_extras_kit.mjs';
 
 // ---- a vermiculated gate pier
@@ -116,11 +116,11 @@ const crook = (img) => { const fl = [];
   fl.push([lx, top + 11]); return fl; };
 
 export const ITEMS = [
-  D('ex_vermic_pier', 'vermiculated gate pier', 'floor', 32, 122, pier),
-  D('ex_corinth_pilaster', 'stucco Corinthian pilaster with a gilt capital', 'floor', 26, 126, pilaster),
+  D('ex_vermic_pier', 'vermiculated gate pier', 'floor', 32, 122, pier, { settle: STONE }),
+  D('ex_corinth_pilaster', 'stucco Corinthian pilaster with a gilt capital', 'floor', 26, 126, pilaster, { settle: STONE }),
   D('ex_treillage_column', 'treillage column with a jasmine', 'floor', 28, 118, treillage),
   D('ex_lamp_column', 'cast-iron lamp column with a lantern', 'floor', 26, 128, lampCol),
-  D('ex_banded_column', 'gilt-banded garden column with a pine finial', 'floor', 30, 128, banded),
-  D('ex_candle_sconce', 'gilt girandole sconce', 'wall', 34, 38, sconce),
+  D('ex_banded_column', 'gilt-banded garden column with a pine finial', 'floor', 30, 128, banded, { settle: STONE }),
+  D('ex_candle_sconce', 'gilt girandole sconce', 'wall', 34, 38, sconce, { settle: GILT_TOP }),
   D('ex_lantern_crook', 'lantern on a gilt crook bracket', 'wall', 36, 54, crook),
 ];

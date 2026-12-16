@@ -16,7 +16,7 @@
 //  lg_watch_box       (c)     a kirkyard watch-box: a panelled oak sentry box with a round-arched mouth and a leaded hood (88), a bench inside
 // EXTRAS (_extras_a..d): decals (9), trims (6), columns (5), lights (3); roster in _extras_a.mjs.
 import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, shade, post, beam, pole, cord, rope, bar, rivet, ring, padlock, rust, nodule, flintWall, ashlar, quoins, limeRun, letters, slate,
-  heap, earthHeap, sod, turf, H, cl, idx, DP, ST, EA, GR, LF, BK, WD, I, LM, BN, DT, RU, GB, RB, AS } from './_large_kit.mjs';
+  heap, earthHeap, sod, turf, H, cl, idx, DP, ST, EA, GR, LF, BK, WD, I, LM, LD, BN, DT, RU, GB, RB, AS } from './_large_kit.mjs';
 
 // a ball finial on a necked stem standing on (cx, yb)
 function ballFinial(img, cx, yb) { shape(img, (s) => { s.rect(cx - 5, yb - 3, 10, 3, 1); s.turn(cx, [[yb - 6, 2], [yb - 3, 3]], 2); s.ell(cx, yb - 10, 4.5, 4.5, 3); }, { 1: bx(LM, 2, { hi: 1 }), 2: cy(LM, 1), 3: { R: LM, b: 1, mode: 'ball' } }); }
@@ -74,45 +74,45 @@ const mortsafe = () => mk(160, 100, (img) => {
 // ---------------------------------------------------------------- the table tomb
 // a flushwork panel: a freestone frame round black knapped flint, and an emblem cut in freestone set flush in the flint
 function fwPanel(img, x, y, w, h, emblem, seed) { flintWall(img, x + 2, y + 2, w - 4, h - 4, { ch: 5, seed, mortar: 0, tone: -1, rind: 0.25, nw: 3, nwr: 3 });
-  rc(img, x, y, w, 2, LM[2]); hl(img, x, y, w, LM[3]); rc(img, x, y + h - 2, w, 2, LM[1]); rc(img, x, y, 2, h, LM[1]); rc(img, x + w - 2, y, 2, h, LM[2]); vl(img, x + w - 1, y + 1, h - 2, LM[3]);
-  const cx = x + Math.floor(w / 2), cY = y + Math.floor(h / 2), F = (px, py, t) => img.px(px, py, LM[t]);
+  rc(img, x, y, w, 2, LD[2]); hl(img, x, y, w, LD[3]); rc(img, x, y + h - 2, w, 2, LD[1]); rc(img, x, y, 2, h, LD[1]); rc(img, x + w - 2, y, 2, h, LD[2]); vl(img, x + w - 1, y + 1, h - 2, LD[3]);
+  const cx = x + Math.floor(w / 2), cY = y + Math.floor(h / 2), F = (px, py, t) => img.px(px, py, LD[t]);
   if (emblem === 'glass') { for (let j = -5; j <= 5; j++) { const hw = Math.abs(j) < 1 ? 0 : Math.round((Math.abs(j) - 0.5) * 0.75); for (let i = -hw; i <= hw; i++) F(cx + i, cY + j, i === hw ? 3 : i === -hw ? 1 : 2); }
     for (let j = 2; j < 5; j++) { const hw = Math.round((j - 2) * 0.75); for (let i = -hw; i <= hw; i++) img.px(cx + i, cY + j, DT[4]); } img.px(cx, cY - 1, DT[4]);
-    for (const yy of [cY - 6, cY + 6]) { hl(img, cx - 4, yy, 9, LM[yy < cY ? 3 : 2]); } vl(img, cx - 4, cY - 5, 11, LM[1]); vl(img, cx + 4, cY - 5, 11, LM[3]); }
-  if (emblem === 'bell') { F(cx, cY - 6, 2); F(cx + 1, cY - 6, 3); for (let j = 0; j < 11; j++) { const hw = j < 2 ? 2 : j < 7 ? 2 + Math.floor((j - 1) * 0.5) : 4 + (j - 7); for (let i = -hw; i <= hw; i++) F(cx + i, cY - 5 + j, j === 10 ? 1 : i >= hw - 1 ? 3 : i <= -hw + 1 ? 1 : 2); } rc(img, cx, cY + 6, 2, 1, LM[2]); }
+    for (const yy of [cY - 6, cY + 6]) { hl(img, cx - 4, yy, 9, LD[yy < cY ? 3 : 2]); } vl(img, cx - 4, cY - 5, 11, LD[1]); vl(img, cx + 4, cY - 5, 11, LD[3]); }
+  if (emblem === 'bell') { F(cx, cY - 6, 2); F(cx + 1, cY - 6, 3); for (let j = 0; j < 11; j++) { const hw = j < 2 ? 2 : j < 7 ? 2 + Math.floor((j - 1) * 0.5) : 4 + (j - 7); for (let i = -hw; i <= hw; i++) F(cx + i, cY - 5 + j, j === 10 ? 1 : i >= hw - 1 ? 3 : i <= -hw + 1 ? 1 : 2); } rc(img, cx, cY + 6, 2, 1, LD[2]); }
   if (emblem === 'tools') { for (let k = -5; k <= 5; k++) { F(cx + k, cY + k, 2); F(cx - k, cY + k, 1); } F(cx + 1, cY - 1, 3);
-    rc(img, cx + 4, cY + 4, 4, 4, LM[2]); hl(img, cx + 4, cY + 4, 4, LM[3]); vl(img, cx + 7, cY + 5, 3, LM[3]);                         // the spade's blade
-    rc(img, cx - 9, cY + 4, 6, 2, LM[1]); hl(img, cx - 9, cY + 4, 6, LM[2]); F(cx - 9, cY + 6, 1);                                       // the mattock's head
-    rc(img, cx - 7, cY - 7, 3, 2, LM[2]); rc(img, cx + 5, cY - 7, 3, 2, LM[3]); } }
+    rc(img, cx + 4, cY + 4, 4, 4, LD[2]); hl(img, cx + 4, cY + 4, 4, LD[3]); vl(img, cx + 7, cY + 5, 3, LD[3]);                         // the spade's blade
+    rc(img, cx - 9, cY + 4, 6, 2, LD[1]); hl(img, cx - 9, cY + 4, 6, LD[2]); F(cx - 9, cY + 6, 1);                                       // the mattock's head
+    rc(img, cx - 7, cY - 7, 3, 2, LD[2]); rc(img, cx + 5, cY - 7, 3, 2, LD[3]); } }
 const tableTomb = () => mk(124, 82, (img) => {
   const yb = 81;
   // the stepped plinth, settled at the left end
-  ashlar(img, 10, 74, 104, 7, { b: 1, seed: 2 }); for (const x of [38, 76]) vl(img, x, 75, 5, LM[0]);
-  ashlar(img, 15, 69, 94, 5, { b: 2, seed: 3 }); for (const x of [46, 84]) vl(img, x, 70, 3, LM[0]);
+  ashlar(img, 10, 74, 104, 7, { R: LD, b: 1, seed: 2 }); for (const x of [38, 76]) vl(img, x, 75, 5, LD[0]);
+  ashlar(img, 15, 69, 94, 5, { R: LD, b: 2, seed: 3 }); for (const x of [46, 84]) vl(img, x, 70, 3, LD[0]);
   // the chest: corner pilasters, two mullions and three flushwork panels
-  for (const x of [20, 98]) { ashlar(img, x, 50, 6, 19, { b: 2, seed: x, hi: 1 }); ashlar(img, x - 1, 65, 8, 4, { b: 2, seed: x + 1 }); }
-  ashlar(img, 48, 50, 3, 19, { b: 2, tool: false }); ashlar(img, 72, 50, 3, 19, { b: 2, tool: false });
+  for (const x of [20, 98]) { ashlar(img, x, 50, 6, 19, { R: LD, b: 2, seed: x, hi: 1 }); ashlar(img, x - 1, 65, 8, 4, { R: LD, b: 2, seed: x + 1 }); }
+  ashlar(img, 48, 50, 3, 19, { R: LD, b: 2, tool: false }); ashlar(img, 72, 50, 3, 19, { R: LD, b: 2, tool: false });
   fwPanel(img, 26, 50, 22, 19, 'glass', 4); fwPanel(img, 51, 50, 21, 19, 'bell', 9); fwPanel(img, 75, 50, 23, 19, 'tools', 14);
   // a moulded cornice and the slate ledger (its top 40 over the floor), slipped left where the end sank
-  ashlar(img, 17, 46, 90, 4, { b: 2, hi: 2, tool: false }); hl(img, 18, 49, 88, LM[0]);
+  ashlar(img, 17, 46, 90, 4, { R: LD, b: 2, hi: 2, tool: false }); hl(img, 18, 49, 88, LD[0]);
   slate(img, 13, 41, 96, 5, { b: 2 }); for (let i = 15; i < 107; i++) if (H(i >> 2, 3, 5) > 0.72) img.px(i, 43, I[1]); hl(img, 13, 45, 96, I[1]);
   for (let i = 18; i < 31; i++) img.px(i, 46, DP[0]);
   // the settlement crack: through the cornice, the left panel and out at the plinth
-  for (const [x, y, n] of [[27, 46, 3], [28, 49, 4], [30, 53, 4], [29, 57, 4], [32, 61, 5], [31, 66, 3], [34, 69, 6]]) for (let j = 0; j < n; j++) { img.px(x + (j > n / 2 ? 1 : 0), y + j, DP[0]); on(img, x + 1 + (j > n / 2 ? 1 : 0), y + j, LM[0]); }
+  for (const [x, y, n] of [[27, 46, 3], [28, 49, 4], [30, 53, 4], [29, 57, 4], [32, 61, 5], [31, 66, 3], [34, 69, 6]]) for (let j = 0; j < n; j++) { img.px(x + (j > n / 2 ? 1 : 0), y + j, DP[0]); on(img, x + 1 + (j > n / 2 ? 1 : 0), y + j, LD[0]); }
   // the dado on the ledger and a draped urn on it
-  ashlar(img, 52, 38, 20, 3, { b: 2, tool: false }); ashlar(img, 54, 28, 16, 10, { b: 2, seed: 7 }); rc(img, 57, 31, 10, 4, LM[1]); hl(img, 57, 31, 10, LM[0]); vl(img, 66, 31, 4, LM[2]);
-  ashlar(img, 52, 25, 20, 3, { b: 2, hi: 2, tool: false }); hl(img, 53, 27, 18, LM[0]);
+  ashlar(img, 52, 38, 20, 3, { R: LD, b: 2, tool: false }); ashlar(img, 54, 28, 16, 10, { R: LD, b: 2, seed: 7 }); rc(img, 57, 31, 10, 4, LD[1]); hl(img, 57, 31, 10, LD[0]); vl(img, 66, 31, 4, LD[2]);
+  ashlar(img, 52, 25, 20, 3, { R: LD, b: 2, hi: 2, tool: false }); hl(img, 53, 27, 18, LD[0]);
   const cx = 62;
-  shape(img, (s) => { s.turn(cx, [[6, 1], [8, 1], [8, 2], [9, 3], [10, 4], [11, 5], [11, 3.5], [12, 3.5], [12, 5.5], [13, 6.5], [15, 7.5], [18, 7], [19, 5.5], [20, 3.5], [21, 2], [22, 2], [22, 4], [24, 5]], 1); }, { 1: cy(LM, 1, { hi: 1 }) });
-  hl(img, cx - 5, 10, 10, LM[3]); hl(img, cx - 5, 11, 10, LM[1]);
+  shape(img, (s) => { s.turn(cx, [[6, 1], [8, 1], [8, 2], [9, 3], [10, 4], [11, 5], [11, 3.5], [12, 3.5], [12, 5.5], [13, 6.5], [15, 7.5], [18, 7], [19, 5.5], [20, 3.5], [21, 2], [22, 2], [22, 4], [24, 5]], 1); }, { 1: cy(LD, 1, { hi: 1 }) });
+  hl(img, cx - 5, 10, 10, LD[3]); hl(img, cx - 5, 11, 10, LD[1]);
   // the pall carved over it: from the knob over the left shoulder, a swag across the front, folds and a pointed hem at the left
   const drapeEdge = (y) => y < 12 ? cx - 1 + (y - 7) * 0.4 : y < 16 ? cx + 4 - (y - 12) * 0.2 : cx - 3 - (y - 16) * 1.3;
   for (let y = 7; y < 21; y++) for (let x = cx - 9; x < cx + 8; x++) { if (x >= drapeEdge(y)) continue; const inUrn = img.a(x, y) && x >= cx - 8, over = x === cx - 9 + Math.max(0, 15 - y) && y > 12; if (!inUrn && !(x >= cx - 9 && y > 12 && y < 20 && x < cx - 6)) continue;
-    const f = (x - cx + 20) % 3; img.px(x, y, LM[f === 0 ? 0 : f === 1 ? 1 : 2]); void over; }
-  for (let x = cx - 8; x < cx + 5; x++) { const yy = 13 + Math.round(1.8 * Math.cos((x - cx + 2) / 7 * Math.PI / 2)); img.px(x, yy, LM[0]); img.px(x, yy - 1, x > cx - 2 ? LM[3] : LM[2]); }
-  rc(img, cx - 9, 20, 2, 1, LM[1]); img.px(cx - 9, 21, LM[0]);
+    const f = (x - cx + 20) % 3; img.px(x, y, LD[f === 0 ? 0 : f === 1 ? 1 : 2]); void over; }
+  for (let x = cx - 8; x < cx + 5; x++) { const yy = 13 + Math.round(1.8 * Math.cos((x - cx + 2) / 7 * Math.PI / 2)); img.px(x, yy, LD[0]); img.px(x, yy - 1, x > cx - 2 ? LD[3] : LD[2]); }
+  rc(img, cx - 9, 20, 2, 1, LD[1]); img.px(cx - 9, 21, LD[0]);
   // weathering: rain off the ledger down the pilasters, green damp at the settled end, long grass grown against the plinth's ends
-  for (const [x, l] of [[24, 10], [103, 14], [62, 4]]) limeRun(img, x, 50, l, LM[1]);
+  for (const [x, l] of [[24, 10], [103, 14], [62, 4]]) limeRun(img, x, 50, l, LD[1]);
   for (let i = 10; i < 40; i++) for (let j = 72; j < 81; j++) if (img.a(i, j) && H(i >> 1, j >> 1, 9) > 0.6 + (i - 10) * 0.012) img.px(i, j, GR[1 + (H(i, j, 3) > 0.6 ? 1 : 0)]);
   for (const [x, hgt, s] of [[6, 8, 1], [9, 6, 2], [12, 9, 3], [111, 7, 4], [114, 10, 5], [117, 6, 6], [119, 8, 7]]) for (let j = 0; j < hgt; j++) { const lean = Math.round((j / hgt) ** 2 * (s % 2 ? 2 : -2)); img.px(x + lean, yb - 1 - j, GR[j > hgt - 3 ? 4 : j > hgt / 2 ? 3 : 2]); }
   turf(img, 0, yb, 124, { seed: 4 });

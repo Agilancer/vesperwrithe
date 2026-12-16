@@ -437,3 +437,7 @@ export function vaneDraw(set, cx, foot, s = 1) { const h = Math.round(DOVE.vane 
   for (let k = 0; k < Math.max(2, Math.round(4 * s)); k++) { set(cx - al + k, ty - 1 - (k & 1), 1); set(cx - al + k, ty + 1 + (k & 1), 0); }
   if (s >= 0.8) DOVE_BIRD.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') set(cx - 9 + i, ty - DOVE_BIRD.length + j, j < 5 && i > 9 ? 3 : j < 5 ? 2 : j > 6 ? 0 : 1); });
   else for (let i = -3; i <= 3; i++) { set(cx + i, ty - 2, i > 0 ? 2 : 1); if (Math.abs(i) < 2) set(cx + i, ty - 3, 2); } }
+
+// TUFA: the grotto's rough lining (vermiculate lumps lit upper right, a few shells set in it); o.b darkens it where it lies deep in shade
+export function tufa(T, x0, y0, x1, y1, inside, sd = 6, o = {}) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; const n = vnoise(x / 5, y / 4, sd), m = vnoise((x + 3) / 5, (y - 3) / 4, sd); T.px(x, y, at(Ls, (o.b ?? 1.2) + (n > 0.62 ? 1 : n < 0.3 ? -0.6 : 0.3) + (m < n - 0.12 ? 0.6 : 0))); }
+  for (let i = 0; i < 14; i++) { const x = Math.floor(x0 + 4 + hash(i, 1, sd) * (x1 - x0 - 8)), y = Math.floor(y0 + 6 + hash(i, 2, sd) * (y1 - y0 - 10)); if (!inside(x, y) || !inside(x + 4, y + 3)) continue; for (let k = 0; k < 5; k++) T.px(x + k, y + 2 - (k === 2 ? 2 : k === 1 || k === 3 ? 1 : 0), Bn[k < 3 ? 1 : 2]); T.hline(x + 1, x + 3, y + 3, Bn[0]); T.px(x + 2, y + 1, Bn[0]); } }

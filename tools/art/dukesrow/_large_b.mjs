@@ -1,5 +1,5 @@
 // Dukes' Row large B: the peacock topiary, the sundial, the coach lamps on their post, the bay standard (roster in _large_a.mjs).
-import { mk, lg, Img, Shape, render, H, cl, idx, lerp, cylTone, LS, CR, GD, GILT, GLINT, BOLE, IR, ST, LIV, PL, LF, GR, BK, WD, FS, HL, DP, BZ, VG, GG, MO, DT, BN, SH, RU,
+import { mk, lg, settle, Img, Shape, render, H, cl, idx, lerp, cylTone, LS, CR, GD, GILT, GLINT, BOLE, IR, ST, LIV, PL, LF, GR, BK, WD, FS, HL, DP, BZ, VG, GG, MO, DT, BN, SH, RU,
   YEW, BOX, BAY, LEAD, hl, vl, rc, over, line, blk, lathe, mould, vermic, bossage, chips, mossAt, giltStroke, curlEnd, cscroll, spiral, topiary, cuts, caisse, coachLamp, timber, rod, trail } from './_large_kit.mjs';
 
 // ---------------------------------------------------------------- the peacock topiary in a Versailles caisse
@@ -51,6 +51,7 @@ const sundial = () => mk(64, 76, (img) => { const F = 75, cx = 32;
   for (let j = 1; j <= gh; j++) img.px(gx0 - 1, D - j, BZ[2]);
   for (const [x, y] of [[cx - 4, D - 4], [cx - 3, D - 4], [cx - 4, D - 5], [cx - 2, D - 3], [cx - 1, D - 3]]) img.px(x, y, 0);   // the pierced scroll
   img.px(cx - 3, D - 5, BZ[4]); img.px(cx - 5, D - 3, BZ[4]);
+  settle(img, [[LS, LS, 1]]);                                  // the honey stone a step under Straker (a body's mean at most 80)
 });
 
 // ---------------------------------------------------------------- the coach lamps on their post

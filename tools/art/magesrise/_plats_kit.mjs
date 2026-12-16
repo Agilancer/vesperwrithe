@@ -29,7 +29,8 @@ export const nail = (img, x, y) => gl(img, x, y, '.ab.|cdea|.ff.', { a: idx(AU, 
 // the eye plates a chain is made fast in: a plate 4 x 4 with a dark eye, at x 2 and W - 6, just under the walking row
 export function eyes(img, W, y = 1, R = IR) { for (const x of [2, W - 6]) { rc(img, x, y, 4, 4, (i, j) => idx(R, (i === 0 || j === 3) ? 1.4 : (i === 3 || j === 0) ? 4 : 3)); rc(img, x + 1, y + 1, 2, 2, idx(R, 0)); } }
 // the small ward runes (3 x 5), cut: the groove lifted violet, the lower lip lit
-export const RUNES = ['.#.|###|.#.|#.#|.#.', '#.#|.#.|###|.#.|.#.', '##.|#.#|##.|#..|#..', '.#.|#.#|.#.|.#.|###', '#.#|###|.#.|.#.|#.#', '.#.|.##|.#.|##.|.#.', '###|.#.|#.#|.#.|.#.', '#..|##.|#.#|##.|#..'];
+// staves with hooks and branches, chosen so that none reads as a Latin letter or a figure
+export const RUNES = ['..#|.#.|##.|.#.|.##', '#.#|.#.|.#.|##.|..#', '.##|.#.|##.|.#.|.#.', '.#.|##.|.##|##.|.#.', '#.#|.#.|#.#|.#.|.#.', '.#.|#.#|.#.|#.#|.#.', '#..|.#.|.##|.#.|#..', '..#|.#.|#.#|.#.|..#'];
 export function rune(img, x, y, k, R, b, o = {}) {
   const rows = RUNES[((k % RUNES.length) + RUNES.length) % RUNES.length].split('|'), g = o.dead ? idx(DP, 1) : idx(GV, o.glow ?? 2.2);
   rows.forEach((r, j) => { for (let i = 0; i < 3; i++) if (r[i] === '#') { img.px(x + i, y + j, g); if (!(rows[j + 1] && rows[j + 1][i] === '#')) img.px(x + i, y + j + 1, idx(R, b + 1)); } });

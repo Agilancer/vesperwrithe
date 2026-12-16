@@ -75,8 +75,8 @@ const herbBunches = () => mk(64, 50, (img) => {
   for (let x = 3; x <= 61; x++) { img.px(x, 12, x > 50 ? RB[3] : RB[2]); img.px(x, 13, RB[1]); }
   // one sprig hanging from the tie: a stem with leaves on both sides, the moon side lit; rosemary: needles in short slanting pairs; rue: small rounded lobes
   const sprig = (pts, kind, seed) => { const P = path(pts, 0.5); P.forEach(([x, y, s, tx, ty], i) => { const X = Math.round(x), Y = Math.round(y);
-      if (kind === 'rosemary') { img.px(X, Y, GR[1]); const k = Math.floor(s) % 3; if (k === 0) { img.px(X - 1, Y + 1, GR[2]); img.px(X + 1, Y, GR[3]); } else if (k === 1 && s > 3) img.px(X - 1, Y, LF[3]); }
-      else { img.px(X, Y, VG[0]); const k = Math.floor(s) % 4; if (k === 0) { img.px(X - 1, Y, VG[1]); img.px(X - 2, Y, VG[1]); img.px(X - 1, Y + 1, VG[0]); } else if (k === 2) { img.px(X + 1, Y, VG[2]); img.px(X + 2, Y, CL[3]); img.px(X + 1, Y + 1, VG[1]); } } }); return P; };
+      if (kind === 'rosemary') { img.px(X, Y, VG[0]); const k = Math.floor(s) % 3; if (k === 0) { img.px(X - 1, Y + 1, VG[1]); img.px(X + 1, Y, VG[2]); } else if (k === 1 && s > 3) { img.px(X - 1, Y, VG[2]); img.px(X + 1, Y + 1, CL[4]); } }
+      else { img.px(X, Y, GR[1]); const k = Math.floor(s) % 4; if (k === 0) { img.px(X - 1, Y, GR[2]); img.px(X - 2, Y, GR[2]); img.px(X - 1, Y + 1, GR[1]); } else if (k === 2) { img.px(X + 1, Y, GR[3]); img.px(X + 2, Y, GR[3]); img.px(X + 1, Y + 1, GR[2]); } } }); return P; };
   const bunch = (cx, len, kind, seed) => { const y0 = 16;
     twine(img, [[cx - 1, 15], [cx - 1, 12.5], [cx + 1, 11], [cx + 1, 15]], CR, 0);
     // the cut stalk ends above the tie
@@ -157,7 +157,7 @@ export const ITEMS = [
   item('sc_watch_lantern', 'The Lantern Watch\'s hung lantern: its tall horn-paned iron lantern with a pierced cone cap on a chain from a ceiling eye, the horn glowing round the flame, the Watch\'s madder rag on its ring (flames)', 'ceil', watchLanternHung),
   item('sc_bell_beam', 'A lych bell on its beam: an oak bell-beam strapped to the vault, hangers and bearings, an oak headstock, a cast bronze bell with an inscription band and verdigris, the clapper, a lever and the bell rope to a whipped tail', 'ceil', bellBeam),
   item('sc_lowering_webs', 'The sexton\'s lowering webs on an S-hook from a ceiling eye: canvas webs folded in a hank of long loops with their oak toggles, a coil of lowering rope in front, clay dried on the bights', 'ceil', loweringWebs),
-  item('sc_herb_bunches', 'Rue and rosemary drying: a lath slung on two cords from ceiling hooks, four bunches hung head down by twine, each tapering to one tail: silver-green rosemary, blue-green rue with dry yellow heads', 'ceil', herbBunches),
+  item('sc_herb_bunches', 'Rue and rosemary drying: a lath slung on two cords from ceiling hooks, four bunches hung head down by twine, each tapering to one tail: silver-green rosemary (grey-green needles, silver beneath), deep green rue with dry yellow heads', 'ceil', herbBunches),
   item('sc_pall_pole', 'A funeral pall on a pole: black velvet thrown over a turned oak pole slung on cords from two hooks, a great bone-white cross, a bone border at the hem, a dull bullion fringe, folds in three tones', 'ceil', pallPole),
   item('sc_yew_bough', 'A yew bough coming down out of the canopy: a red-brown flaking limb, drooping branchlets with flat two-ranked needle sprays in two layers, a few dull red arils', 'ceil', yewBough),
   item('sc_ember_pot', 'The Ashwardens\' fire-pot: a cauldron-bellied iron pot on its bail from an S-hook and chain, embers for the pyres glowing through its pierced domed lid (flames), soot on its shoulder, a thread of smoke', 'ceil', emberPot),

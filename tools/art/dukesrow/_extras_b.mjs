@@ -8,7 +8,7 @@
 //                                       a dado rail with a gilt fillet; a scuff along the skirting
 //   ex_coach_keystone  wall   ~84x34   the crown of a coach-house arch: radial voussoirs cut in steps at the extrados, the great scrolled
 //                                       keystone with the duke's gilt key, the soffit's shadow
-import { D, Img, Shape, render, H, idx, lerp, cylTone, LS, CR, LM, GILT, GLINT, BOLE, LIV, IR, GR, LF, HL, DP, EA, FC, hl, vl, rc, over, line, blk, lathe, mould, vermic, bossage, giltStroke, cscroll, curlEnd, shell, chips, mossAt } from './_extras_kit.mjs';
+import { D, STONE, GILT_TOP, SETTLE_PEEL, Img, Shape, render, H, idx, lerp, cylTone, LS, CR, LM, GILT, GLINT, BOLE, LIV, IR, GR, LF, HL, DP, EA, FC, hl, vl, rc, over, line, blk, lathe, mould, vermic, bossage, giltStroke, cscroll, curlEnd, shell, chips, mossAt } from './_extras_kit.mjs';
 
 // ---- the doorway with a broken pediment
 const door = (img) => { const F = 121, ox = 13, ow = 42, oh = 72, jw = 8, oy = F - oh, R = LS, b = 4;
@@ -89,10 +89,10 @@ const keystone = (img) => { const W = 84, cx = 42, R = LS, b = 4, rad = 64, soff
   chips(img, [[cx - 22, 20], [cx + 25, 14, 3]], R, b); };
 
 export const ITEMS = [
-  D('ex_door_pediment', 'stucco doorway with a broken pediment (frame only)', 'floor', 70, 122, door),
-  D('ex_gilt_string', 'stucco string course with a gilt bead', 'wall', 96, 11, string),
-  D('ex_balustrade_end', 'balustrade end with a covered vase', 'floor', 48, 60, balEnd),
-  D('ex_pineapple_cap', 'pier cap with a carved pineapple', 'wall', 28, 40, pine),
+  D('ex_door_pediment', 'stucco doorway with a broken pediment (frame only)', 'floor', 70, 122, door, { settle: STONE }),
+  D('ex_gilt_string', 'stucco string course with a gilt bead', 'wall', 96, 11, string, { settle: [...STONE, ...GILT_TOP] }),
+  D('ex_balustrade_end', 'balustrade end with a covered vase', 'floor', 48, 60, balEnd, { settle: STONE }),
+  D('ex_pineapple_cap', 'pier cap with a carved pineapple', 'wall', 28, 40, pine, { settle: STONE }),
   D('ex_boiserie_dado', 'grey-and-gold boiserie dado', 'floor', 96, 34, dado),
-  D('ex_coach_keystone', 'coach-house arch keystone with the gilt key', 'wall', 84, 34, keystone),
+  D('ex_coach_keystone', 'coach-house arch keystone with the gilt key', 'wall', 84, 34, keystone, { settle: STONE }),
 ];

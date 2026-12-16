@@ -99,7 +99,7 @@ const headboard = () => mk(34, 41, (img) => {
   // the white paint, whole up top, flaking off in the splash zone at the foot and along the joint where the rain runs
   for (let y = top + 1; y < top + 38; y++) for (let x = x0 + 1; x < x0 + w - 1; x++) { const foot = (y - top - 26) / 12, nearJoint = Math.abs(x - (x0 + 10.5)) < 2.5;
     const peeled = (foot > 0 && H(x >> 1, y >> 1, 31) < 0.25 + foot * 0.6) || (nearJoint && H(x, y >> 2, 33) < 0.55) || (x === x0 + 1 || x === x0 + w - 2);
-    if (!peeled && img.a(x, y)) img.px(x, y, LM[x > x0 + 15 ? 3 : 2]); }
+    if (!peeled && img.a(x, y)) img.px(x, y, LM[!img.a(x, y - 2) || (x > x0 + 16 && !img.a(x + 2, y)) ? 2 : 1]); }
   for (let j = top + 1; j < top + 40; j++) on(img, x0 + 10, j, GB[0]);
   // a black-painted cross in the head and black letters
   for (let j = 0; j < 7; j++) { img.px(x0 + 10, top + 3 + j, BK[1]); img.px(x0 + 11, top + 3 + j, BK[2]); } for (let i = -2; i <= 3; i++) img.px(x0 + 10 + i, top + 5, BK[i > 0 ? 2 : 1]);
@@ -161,30 +161,32 @@ const slateScroll = () => mk(46, 38, (img) => {
   mound(img, 32, yb + 1, 13, 3, { seed: 3, prof: () => 1, tufts: false });
   return []; });
 
-// 6 a lifted ledger slab of dark Purbeck stone (its shell-flecked grain), propped on its long edge on two blocks, cracked across, the letters
-//   worn away in the middle where feet crossed it, an iron crowbar leant on it
+// 6 a lifted ledger of dark Welsh slate, stood on its long edge on two freestone blocks while the grave under it is opened: the fine
+//   copperplate inscription running round its margin, a long-stemmed cross cut along it worn away where feet crossed, cracked across, a
+//   crowbar leant on it. Slate is smooth: no tooling, no grain, only the cleavage showing as a lighter lamina at the broken corner
 const ledgerLifted = () => mk(62, 31, (img) => {
   const x0 = 3, y0 = 3, w = 56, h = 23;
-  stone(img, x0, y0, w, h, HL, 3, { seed: 9, hi: 2, chips: [[0, 0], [w - 2, h - 2], [w - 2, 0]] });
-  for (let i = x0 + 2; i < x0 + w - 2; i++) { img.px(i, y0 + 2, HL[1]); img.px(i, y0 + h - 3, HL[4]); } for (let j = y0 + 2; j < y0 + h - 2; j++) { img.px(x0 + 2, j, HL[1]); img.px(x0 + w - 3, j, HL[4]); }
-  // the inscription runs round the margin, as on the old slabs: a band of letters inside the border line on all four sides
-  for (let i = x0 + 5; i < x0 + w - 5; i++) { if (H(i, 1, 19) > 0.24 && (i - x0) % 7 !== 0) img.px(i, y0 + 4, HL[1]); if (H(i, 2, 19) > 0.24 && (i - x0) % 9 !== 4) img.px(i, y0 + h - 6, HL[1]); }
-  for (let j = y0 + 6; j < y0 + h - 7; j++) { if (H(1, j, 19) > 0.24 && j % 6 !== 0) img.px(x0 + 4, j, HL[1]); if (H(2, j, 19) > 0.24 && j % 5 !== 2) img.px(x0 + w - 6, j, HL[1]); }
-  for (let i = x0 + 6; i < x0 + w - 6; i++) { img.px(i, y0 + 6, HL[2]); img.px(i, y0 + h - 8, HL[4]); } for (let j = y0 + 6; j < y0 + h - 7; j++) { img.px(x0 + 6, j, HL[2]); img.px(x0 + w - 8, j, HL[4]); }
-  // the field inside: worn smooth by feet, a broad band of polish a step lighter through the middle
-  for (let y = y0 + 9; y < y0 + h - 10; y++) for (let x = x0 + 12; x < x0 + 34; x++) if (H(x >> 2, y >> 1, 41) > 0.3) img.px(x, y, HL[4]);
-  // the ghost of a long-stemmed cross cut along the slab (as on the old cross-slabs, so it lies along the stone): a ringed head at the
-  //   head end, the stem worn through where the feet crossed, a stepped Calvary at the foot
-  { const cy0 = y0 + 11, hx = x0 + 11; for (let k = 0; k < 20; k++) { const t = (k / 20) * Math.PI * 2; img.px(Math.round(hx + Math.cos(t) * 3.2), Math.round(cy0 + Math.sin(t) * 3.2), HL[Math.sin(t) > 0.2 ? 4 : 1]); }
-    for (let j = -3; j <= 3; j++) img.px(hx, cy0 + j, HL[1]); for (let i = -3; i <= 3; i++) img.px(hx + i, cy0, HL[1]);
-    for (let x = hx + 4; x < x0 + 44; x++) if (x < x0 + 20 || x > x0 + 33) { img.px(x, cy0, HL[1]); img.px(x, cy0 + 1, HL[4]); }
-    for (const [dx, hh] of [[0, 2], [2, 3], [4, 4]]) for (let j = -hh; j <= hh; j++) img.px(x0 + 44 + dx, cy0 + j, HL[1]); }
-  // the stone's own shells: little curled sections in twos and threes
-  for (const [x, y] of [[9, 7], [14, 20], [47, 6], [52, 18], [22, 19], [33, 5]]) { img.px(x, y, HL[5]); img.px(x + 1, y, HL[4]); img.px(x + 1, y + 1, HL[2]); }
+  stone(img, x0, y0, w, h, I, 2, { seed: 9, hi: 2, tool: false, chips: [[0, 0], [w - 2, h - 2], [w - 2, 0]] });
+  // the moulded margin: a cut line inside the edge (its upper and left walls dark, its lower lip lit)
+  for (let i = x0 + 2; i < x0 + w - 2; i++) { img.px(i, y0 + 2, I[1]); img.px(i, y0 + h - 3, I[3]); } for (let j = y0 + 2; j < y0 + h - 2; j++) { img.px(x0 + 2, j, I[1]); img.px(x0 + w - 3, j, I[3]); }
+  // the inscription round the margin: fine cut letters, each a dark stroke over a lit lip, word gaps
+  for (let i = x0 + 5; i < x0 + w - 5; i++) { if (H(i, 1, 19) > 0.24 && (i - x0) % 7 !== 0) { img.px(i, y0 + 4, I[0]); if (H(i, 3, 19) > 0.5) img.px(i, y0 + 5, I[3]); }
+    if (H(i, 2, 19) > 0.24 && (i - x0) % 9 !== 4) { img.px(i, y0 + h - 6, I[0]); if (H(i, 4, 19) > 0.5) img.px(i, y0 + h - 5, I[3]); } }
+  for (let j = y0 + 7; j < y0 + h - 7; j++) { if (H(1, j, 19) > 0.3 && j % 4 !== 0) img.px(x0 + 4, j, I[0]); if (H(2, j, 19) > 0.3 && j % 4 !== 2) img.px(x0 + w - 6, j, I[0]); }
+  // the field inside: the slate gone a dull step lighter where feet polished it, in one broad soft-edged patch (no flecks)
+  for (let y = y0 + 7; y < y0 + h - 7; y++) for (let x = x0 + 15; x < x0 + 38; x++) { const u = (x - x0 - 26) / 10, v = (y - y0 - 11.5 - (x - x0 - 26) * 0.08) / 3.4; if (u * u + v * v < 1 && img.get(x, y) === I[2]) img.px(x, y, I[3]); }
+  // the long-stemmed cross cut along the slab: a ringed head, the stem worn through where the feet crossed, a stepped Calvary at the foot
+  { const cy0 = y0 + 11, hx = x0 + 9; for (let k = 0; k < 22; k++) { const t = (k / 22) * Math.PI * 2; img.px(Math.round(hx + Math.cos(t) * 3.4), Math.round(cy0 + Math.sin(t) * 3.4), Math.sin(t) > 0.3 ? I[3] : I[0]); }
+    for (let j = -3; j <= 3; j++) img.px(hx, cy0 + j, I[0]); for (let i = -3; i <= 3; i++) img.px(hx + i, cy0, I[0]);
+    for (let x = hx + 4; x < x0 + 44; x++) if (x < x0 + 15 || x > x0 + 37) { img.px(x, cy0, I[0]); img.px(x, cy0 + 1, I[3]); }
+    for (const [dx, hh] of [[0, 2], [2, 3], [4, 4]]) for (let j = -hh; j <= hh; j++) img.px(x0 + 44 + dx, cy0 + j, j === hh ? I[3] : I[0]); }
+  // the crack across it, a hair of dark with the far lip lit
   const crack = [[40, y0], [39, y0 + 3], [41, y0 + 6], [40, y0 + 9], [42, y0 + 13], [41, y0 + 17], [43, y0 + 21], [43, y0 + h - 1]];
-  for (let k = 0; k + 1 < crack.length; k++) { const [ax, ay] = crack[k], [bx2, by2] = crack[k + 1]; for (let y = ay; y <= by2; y++) { const x = Math.round(ax + (bx2 - ax) * (y - ay) / Math.max(1, by2 - ay)); img.px(x, y, EA[0]); img.px(x + 1, y, HL[4]); } }
+  for (let k = 0; k + 1 < crack.length; k++) { const [ax, ay] = crack[k], [bx2, by2] = crack[k + 1]; for (let y = ay; y <= by2; y++) { const x = Math.round(ax + (bx2 - ax) * (y - ay) / Math.max(1, by2 - ay)); img.px(x, y, EA[0]); img.px(x + 1, y, I[3]); } }
   for (let x = 41; x < x0 + w; x++) img.px(x, y0, 0);
-  stone(img, x0 + 6, y0 + h, 9, 5, BN, 1, { tool: false, hi: 1 }); stone(img, x0 + w - 15, y0 + h, 9, 5, BN, 1, { tool: false, hi: 1 });
+  // the broken top corner shows the slate's laminae: two lit layers stepped back
+  for (let i = 0; i < 4; i++) { img.px(x0 + w - 7 + i, y0 + 1, I[i > 1 ? 4 : 3]); if (i > 0) img.px(x0 + w - 7 + i, y0 + 3, I[3]); }
+  stone(img, x0 + 6, y0 + h, 9, 5, LM, 0, { tool: false, hi: 1 }); stone(img, x0 + w - 15, y0 + h, 9, 5, LM, 0, { tool: false, hi: 1 });
   pole(img, 57, 1, 49, 30, I, 3, 2); img.px(47, 30, I[3]); img.px(48, 29, I[4]); img.px(58, 0, I[4]); img.px(59, 1, I[3]);
   return []; });
 
@@ -193,17 +195,17 @@ const ledgerLifted = () => mk(62, 31, (img) => {
 const kerbSet = () => mk(64, 30, (img) => {
   const yb = 29;
   // the pedestal and the open book (behind): two lettered pages and a spine, the book tipped toward us on its block
-  stone(img, 26, 12, 12, 12, LM, 1, { seed: 3, tool: false }); for (let i = 25; i < 39; i++) { img.px(i, 11, LM[i > 33 ? 3 : 2]); img.px(i, 12, LM[0]); }
-  shape(img, (s) => { s.poly([[23, 4], [31, 2], [31, 10], [23, 11]], 1); s.poly([[33, 2], [41, 4], [41, 11], [33, 10]], 2); s.rect(31, 1, 2, 10, 3); }, { 1: bx(LM, 2, { hi: 1 }), 2: bx(LM, 2, { hi: 1, rt: 1 }), 3: bx(LM, 1, { hi: 1 }) });
-  for (let l = 0; l < 3; l++) { for (let i = 0; i < 6; i++) if (H(i, l, 2) > 0.25) img.px(24 + i, 5 + l * 2 - (i > 3 ? 1 : 0), LM[1]); for (let i = 0; i < 6; i++) if (H(i, l, 7) > 0.25) img.px(34 + i, 4 + l * 2 + (i > 2 ? 1 : 0), LM[1]); }
+  stone(img, 26, 12, 12, 12, LM, 0, { seed: 3, tool: false, hi: 1 }); for (let i = 25; i < 39; i++) { img.px(i, 11, LM[i > 33 ? 2 : 1]); img.px(i, 12, EA[2]); }
+  shape(img, (s) => { s.poly([[23, 4], [31, 2], [31, 10], [23, 11]], 1); s.poly([[33, 2], [41, 4], [41, 11], [33, 10]], 2); s.rect(31, 1, 2, 10, 3); }, { 1: bx(LM, 1, { hi: 1, lo: 1 }), 2: bx(LM, 1, { hi: 1, lo: 1 }), 3: bx(LM, 0, { hi: 1 }) });
+  for (let l = 0; l < 3; l++) { for (let i = 0; i < 6; i++) if (H(i, l, 2) > 0.25) img.px(24 + i, 5 + l * 2 - (i > 3 ? 1 : 0), LM[0]); for (let i = 0; i < 6; i++) if (H(i, l, 7) > 0.25) img.px(34 + i, 4 + l * 2 + (i > 2 ? 1 : 0), LM[0]); }
   // the chippings: a heaped bed of small split flints, grey-blue with white rind, over the kerb
   heap(img, 6, yb - 4, 52, 8, ST, 3, { cs: 3, seed: 14, prof: (u) => 0.5 + 0.5 * Math.pow(Math.sin(u * Math.PI), 0.7) });
-  for (let k = 0; k < 13; k++) { const x = 9 + k * 3.6 + H(k, 1, 3) * 2, y = yb - 9 + H(k, 2, 3) * 3 + Math.abs(k - 6) * 0.35; flint(img, x, y, 1.6, 1.3, { seed: k + 3, rind: [0, 1, 2] }); }
-  // the kerb (6 high) and its squared corner posts with weathered, chamfered tops
-  stone(img, 4, yb - 6, 56, 6, LM, 1, { seed: 7, chips: [[20, 0, 1], [41, 4]] });
-  for (const x of [1, 56]) { stone(img, x, yb - 9, 7, 9, LM, 1, { tool: false }); for (let i = 1; i < 6; i++) img.px(x + i, yb - 10, LM[i > 3 ? 3 : 2]); }
+  for (let k = 0; k < 13; k++) { const x = 9 + k * 3.6 + H(k, 1, 3) * 2, y = yb - 9 + H(k, 2, 3) * 3 + Math.abs(k - 6) * 0.35; flint(img, x, y, 1.6, 1.3, { seed: k + 3, rind: [0, 1, 1] }); }
+  // the kerb (6 high) and its squared corner posts with weathered, chamfered tops; the kerb's face lichened and damp at the foot
+  stone(img, 4, yb - 6, 56, 6, LM, 0, { seed: 7, hi: 1, chips: [[20, 0, 1], [41, 4]] });
+  for (const x of [1, 56]) { stone(img, x, yb - 9, 7, 9, LM, 0, { tool: false, hi: 1 }); for (let i = 1; i < 6; i++) img.px(x + i, yb - 10, LM[i > 3 ? 2 : 1]); }
+  for (const [x, y] of [[9, yb - 4], [27, yb - 3], [44, yb - 4]]) { for (const [p, q] of [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1]]) img.px(x + p, y + q, q ? LM[0] : LM[1]); img.px(x + 1, y + 1, EA[3]); }
   for (const [x, y] of [[12, yb - 1], [33, yb - 1], [48, yb - 1]]) { img.px(x, y, GR[2]); img.px(x + 1, y, GR[3]); img.px(x + 2, y, GR[1]); }
-  for (let x = 4; x < 60; x++) if (H(x >> 1, 4, 5) > 0.55) img.px(x, yb - 2, LM[0]);
   return []; });
 
 // 8 a cast-iron grave cross: shaft and arms with budded ends, a ring, an oval plate, C-scrolls bracing it in a stone socket, rust
@@ -243,7 +245,7 @@ export const ITEMS = [
   item('sf_roofed_cross', 'A dark oak grave cross (50) with a little gabled pent of two boards over its arms and a ridge knop, a tin name plate nailed under the arms weeping rust, its foot in a clay heap packed with flints', roofedCross),
   item('sf_slate_lean', 'A tall narrow slate headstone (43) with a gabled, shouldered head and an incised cross, border and letters, leaning left out of earth heaved up on its right; rain streaks and a wet foot', slateLean),
   item('sf_slate_scroll', 'A wide Georgian slate (34) with scrolled shoulders and a raised tympanum cut with a winged hourglass, a ruled panel of five lines, a rain stain off the shoulder; its small lettered footstone before it', slateScroll),
-  item('sf_ledger_lifted', 'A dark Purbeck-stone ledger slab, flecked with its little shells, lifted off a family vault and propped on its long edge on two blocks: its inscription cut round the margin, the ghost of a long-stemmed cross with a ringed head and a stepped foot along its field, worn through where feet crossed it, cracked through near one end; an iron crowbar leant on it', ledgerLifted),
+  item('sf_ledger_lifted', 'A ledger of dark Welsh slate lifted off a family vault and stood on its long edge on two freestone blocks while the grave is opened: a fine inscription cut round its margin, a long-stemmed cross with a ringed head and a stepped foot along its field, worn through where feet crossed it, a crack near one end, the laminae showing at a broken corner; an iron crowbar leant on it', ledgerLifted),
   item('sf_kerb_set', 'A kerbed grave: a freestone kerb with pyramid-capped corner posts round a bed of knapped-flint chippings, an open stone book with lettered pages on a pedestal at its head (top 28)', kerbSet),
   item('sf_iron_cross', 'A cast-iron grave cross (47): shaft and arms with budded ball ends, a ring about the crossing, an oval name plate with a raised rim, C-scrolls bracing its foot in a freestone socket; rust weeping from the joints onto the stone', ironCross),
   item('sf_grave_rail', 'A wrought-iron grave railing (34) on a freestone plinth: two rails, bars with bud finials (one bent), two square corner standards with cast urn finials, the turfed grave mound seen through the bars, rust bled onto the stone', graveRail),

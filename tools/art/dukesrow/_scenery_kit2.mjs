@@ -59,24 +59,26 @@ export function line1(img, pts, col) { const P = path(pts, 0.2), px = []; for (c
   const keep = []; for (let i = 0; i < px.length; i++) { const a = keep[keep.length - 1], b = px[i], c = px[i + 1]; if (a && c && Math.abs(a[0] - c[0]) === 1 && Math.abs(a[1] - c[1]) === 1 && (a[0] === b[0] || a[1] === b[1])) continue; keep.push(b); }
   keep.forEach((q, i) => { const c = col(i, q[0], q[1], q[2], q[3], q[4]); if (c) img.px(q[0], q[1], c); }); return keep; }
 // a round rod or bar along pts, w px thick (or tapering w0 -> w1), banded across with its lit side to the upper right. R/b its ramp and base.
-// o.glint: every pixel of the crest gets +1 more where (s / o.glint) is even (a broken gleam); o.from/o.to clip the arc length
-export function tube(img, pts, o = {}) { const R = o.R || I, b = o.b ?? 2, P = path(pts), L = P.length ? P[P.length - 1][2] : 1;
+// o.glint: the crest pixel gets +1 more on one stretch in three of o.glint px (a broken gleam); o.from/o.to clip the arc length. Gilt (or o.dull) is
+// DULL: its lit side keeps the base tone and only the broken gleam goes up a step (the brightness yardstick: p90 <= 130)
+export function tube(img, pts, o = {}) { const R = o.R || I, b = o.b ?? 2, P = path(pts), L = P.length ? P[P.length - 1][2] : 1, D = o.dull ?? R === G, gl = o.glint ?? (D ? 2 : 0);
   for (const [x, y, s, tx, ty] of P) { if (o.from !== undefined && s < o.from) continue; if (o.to !== undefined && s > o.to) continue;
     const t = s / (L || 1), w = o.w0 !== undefined ? lerp(o.w0, o.w1 ?? o.w0, t) : (o.w ?? 2), n = Math.max(1, Math.round(w));
     let nx = -ty, ny = tx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; }
     for (let k = 0; k < n; k++) { const off = k - (n - 1) / 2 + (o.off ?? 0), u = (k + 0.5) / n;
       let tt = b + (n === 1 ? 0 : n === 2 ? (k === 1 ? 1 : -1) : u < 0.34 ? -1 : u > 0.67 ? 1 : 0);
-      if (o.glint && n >= 2 && k === n - 1 && Math.floor(s / o.glint) % 3 === 0) tt += 1;
+      if (D && tt > b) tt = b;                   // dull gilt: the lit side keeps its base, the gleam only where the glint falls
+      if (gl && n >= 2 && k === n - 1 && Math.floor(s / gl) % 3 === 0) tt += 1;
       img.px(Math.round(x + nx * off), Math.round(y + ny * off), idx(R, tt)); } }
   return P; }
 // a leaf blade along pts: width wmax at the middle tapering to both ends (or o.base: wide at the start), lit on its upper-right edge,
 // a darker midrib, o.lobes: scalloped edge (acanthus) with that many px per lobe
-export function blade(img, pts, wmax, R, b, o = {}) { const P = path(pts, 0.3), L = P.length ? P[P.length - 1][2] : 1;
+export function blade(img, pts, wmax, R, b, o = {}) { const P = path(pts, 0.3), L = P.length ? P[P.length - 1][2] : 1, D = o.dull ?? R === G;
   for (const [x, y, s, tx, ty] of P) { const t = s / L; let w = o.base ? wmax * Math.pow(1 - t, 0.8) : wmax * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.05)), 0.7);
     let notch = false; if (o.lobes) { const f = (s / o.lobes) % 1; w *= o.sharp ? 0.5 + 0.5 * Math.sqrt(f) : 0.7 + 0.3 * Math.abs(Math.sin(s * Math.PI / o.lobes)); notch = o.sharp && f < 0.18 && t > 0.15 && t < 0.9; }
     let nx = -ty, ny = tx; if (nx * LX + ny * LY < 0) { nx = -nx; ny = -ny; }
     for (let k = -Math.ceil(w); k <= Math.ceil(w); k++) { if (Math.abs(k) > w) continue; const lit = k > 0, edge = Math.abs(k) >= w - 0.8;
-      let tt = b + (lit ? 1 : edge ? -1 : 0); if (Math.abs(k) < 0.6 && o.rib !== false && w > 1.2) tt = b - 1 + (o.ribLit ? 2 : 0); if (notch && Math.abs(k) > w * 0.45) tt = b - 1;
+      let tt = b + (lit ? (D && !edge ? 0 : 1) : edge ? -1 : 0); if (Math.abs(k) < 0.6 && o.rib !== false && w > 1.2) tt = b - 1 + (o.ribLit ? 2 : 0); if (notch && Math.abs(k) > w * 0.45) tt = b - 1;
       img.px(Math.round(x + nx * k), Math.round(y + ny * k), idx(R, tt)); } }
   return P; }
 

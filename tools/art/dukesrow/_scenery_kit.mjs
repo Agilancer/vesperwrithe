@@ -31,7 +31,11 @@ export const cylH = (R, b, o = {}) => ({ R, b, mode: 'cylH', ...o });
 export const ball = (R, b, o = {}) => ({ R, b, mode: 'ball', ...o });
 export const flat = (R, b, o = {}) => ({ R, b, mode: 'flat', ...o });
 // a floor prop: fn(img) paints it (leave 1 px free at the left, right and top for the outline) and may return flame points; then the outline
-export function mk(w, h, fn, o = {}) { const img = new Img(w, h); const r = fn(img); outline(img, OL, o); if (o.after) o.after(img); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
+// the brightness yardstick (run brief): a body keeps a luma mean <= 80 and p90 <= 130, the top tones only on lit top edges.
+// tame() steps down one tone every pixel over 130 luma that has paint above it (so only the top edges keep the brightest tones)
+export const luma = (c) => 0.299 * (c & 255) + 0.587 * ((c >>> 8) & 255) + 0.114 * ((c >>> 16) & 255);
+export function tame(img, lim = 130) { const src = new Uint32Array(img.d); for (let y = 1; y < img.h; y++) for (let x = 0; x < img.w; x++) { const c = src[y * img.w + x]; if ((c >>> 24) < 128 || luma(c) <= lim) continue; if ((src[(y - 1) * img.w + x] >>> 24) < 128) continue; img.px(x, y, dn(c, 1)); } return img; }
+export function mk(w, h, fn, o = {}) { const img = new Img(w, h); const r = fn(img); if (o.tame !== false) tame(img); outline(img, OL, o); if (o.after) o.after(img); return Array.isArray(r) && r.length ? { img, flames: r } : img; }
 export const item = (k, title, paint) => ({ k, title, at: 'floor', paint });
 
 // ---------------------------------------------------------------- light

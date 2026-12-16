@@ -3,7 +3,7 @@
 // wall (sw_, mounted on the back wall; no side over 72)
 //  sw_mural_tablet  Mural monument            40x62 [36] a freestone wall monument: broken pediment and urn finial, a slate tablet of worn lettering between
 //                                                         fluted pilasters, an apron carved with a winged hourglass; damp streaks, an iron cramp rusting
-//  sw_wreath_nail   Dried wreath on a nail    30x46 [46] a mourning wreath of yew and bay gone dry, hung from a nail by a black crape ribbon, a bow and tails
+//  sw_wreath_nail   Dried wreath on a nail    30x36 [56] a mourning wreath of yew and bay gone dry, hung from a nail by two narrow crape ribbons in a V
 //  sw_watch_lantern The Watch's crook lantern 50x42 [74] the Watch's horn-paned lantern hung from a wall arm that rises into the Watch's crook, its madder
 //                                                         rag tied on the arm; flame at ~82 (flames)
 //  sw_hatchment     Funeral hatchment         56x64 [52] a lozenge board in a black frame on a ring and nail: per pale sable and argent, a gold shield with a
@@ -12,8 +12,8 @@
 //                                                         a half-moon turf iron and a long iron grave probe
 //  sw_fee_board     Table of burial fees      40x58 [38] a square black board in a moulded frame under a cornice: crossed spade and mattock, a heading
 //                                                         and ruled rows of items and sums in cream paint; flaking, damp at the foot
-//  sw_hearse_ring   Hearse-horse ring         32x48 [34] a dressed freestone pad leaded with an iron staple, a heavy tethering ring rubbed bright, a canvas
-//                                                         nosebag hung on it by its leather strap
+//  sw_hearse_ring   Hearse-horse ring         32x56 [27] a dressed freestone pad leaded with an iron staple, a heavy tethering ring rubbed bright, a canvas
+//                                                         nosebag hung off to one side by one long strap, tipped, its wide mouth sagging open
 //  sw_urn_niche     Urn niche (aedicule)      34x58 [40] a little freestone aedicule (gable, pilasters, sill), an ash urn standing in its dark arched niche,
 //                                                         a lettered slate plate under the sill
 //  sw_urn_shelf     Shelf of ash urns         64x40 [48] a slate shelf on two freestone corbels: a salt-glazed jar, a lead canister, a clay pot with a
@@ -98,11 +98,9 @@ const muralTablet = () => mk(40, 62, (img) => { const L = FS;
   return []; });
 
 // ------------------------------------------------------------ sw_wreath_nail
-// a mourning wreath of yew sprigs and bay leaves gone dry, wired on a ring; a black crape ribbon wrapped at its crown runs up to a nail, a bow and two
-// short notched tails at its foot; a few bay leaves browned, three clusters of dull berries
+// a mourning wreath of yew sprigs and bay leaves gone dry, wired on a ring, hung from a nail by two narrow black crape ribbons in a wide V (no bow, no
+// tails, no wrap: a cone over a ring over tails reads as a hooded figure); a few bay leaves browned, three clusters of dull berries
 const wreathNail = () => mk(30, 44, (img) => { const cx = 15, cy = 23, r0 = 5, r1 = 10.6;
-  // the crape ribbon from the nail to the crown
-  rope(img, [[14.5, 3], [13.2, 8], [12.4, 12.5]], { w: 2, R: HR, b: 1, lay: 99 }); rope(img, [[15.5, 3], [16.8, 8], [17.6, 12.5]], { w: 2, R: HR, b: 1, lay: 99 });
   // the dark body of the ring (back layers of needles), its rim lumpy where the sprigs were wired on
   const rim = (a) => r1 - 0.8 + Math.sin(a * 7 + 1) * 0.5 + Math.sin(a * 3) * 0.4;
   for (let y = 10; y < 36; y++) for (let x = 2; x < 28; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (d >= r0 && d <= rim(a)) img.px(x, y, d > rim(a) - 1.3 || d < r0 + 1 ? LF[1] : LF[2]); }
@@ -116,13 +114,9 @@ const wreathNail = () => mk(30, 44, (img) => { const cx = 15, cy = 23, r0 = 5, r
       else c = k === 0 ? (lit > 0.2 ? GR[2] : GR[1]) : (lit > 0.3 ? GR[2] : lit < -0.4 ? LF[1] : LF[3]); img.px(X, Y, c); } }
   // everlasting flowers gone dull, four clusters with dark eyes
   for (const [x, y] of [[7, 19], [21, 15], [22, 27], [9, 29]]) { img.px(x, y, CR[1]); img.px(x + 1, y, CR[2]); img.px(x, y + 1, CR[0]); img.px(x + 1, y + 1, CR[1]); img.px(x + 1, y - 1, CR[1]); img.px(x - 1, y + 1, CR[0]); }
-  // the crape wrap over the crown
-  for (let x = 12; x <= 18; x++) { img.px(x, 12, x > 15 ? FB[1] : HR[2]); img.px(x, 13, HR[1]); img.px(x, 14, HR[0]); }
-  // the crape bow at the foot: a knot, two loops, two short swallow-tailed ends
-  for (const [lx, d] of [[11, -1], [19, 1]]) for (let y = 31; y <= 36; y++) for (let x = lx - 3; x <= lx + 3; x++) { const u = (x + 0.5 - lx) / 3.4, v = (y + 0.5 - 33.6) / 2.5, e = u * u + v * v; if (e > 1 || e < 0.28) continue; img.px(x, y, v < -0.25 ? (d > 0 ? FB[1] : HR[2]) : v > 0.35 ? HR[0] : HR[1]); }
-  rope(img, [[14, 35.5], [13, 38.5], [11.5, 41.5]], { w: 2, R: HR, b: 1, lay: 99 }); rope(img, [[16, 35.5], [17.5, 38], [19.5, 40.5]], { w: 2, R: HR, b: 1, lay: 99 });
-  img.px(11, 41, 0); img.px(20, 40, 0);
-  block(img, 14, 32, 3, 3, HR, 1, { hi: 1 }); img.px(16, 32, FB[1]);
+  // two narrow crape ribbons in a wide V from the nail down to the ring's shoulders, each knotted round the ring there
+  for (const [x1, y1, c] of [[8.5, 15.5, HR[1]], [21.5, 15.5, HR[2]]]) { for (let t = 0; t <= 1; t += 0.03) img.px(Math.round(15 + (x1 - 15) * t), Math.round(3 + (y1 - 3) * t), c);
+    img.px(Math.round(x1), Math.round(y1) + 1, HR[0]); img.px(Math.round(x1) + (x1 > 15 ? -1 : 1), Math.round(y1) + 1, x1 > 15 ? FB[1] : HR[1]); }
   nail(img, 14, 1);
   return []; });
 
@@ -203,6 +197,14 @@ const toolRack = () => mk(70, 64, (img) => {
   for (const hx of [5, 57]) { bar(img, hx, 1, 3, 11, 3); bolt(img, hx, 1, I, 3); bolt(img, hx, 10, I, 3); rustRun(img, hx, 12, 3, 1); }
   return []; });
 
+// worn sign-writing: runs of narrow strokes (full height, upper, lower or a dot-free gap) in words of uneven length, some strokes faded, some flaked
+// away; it reads as lettering gone past reading, never as glyphs, an eye chart or a row of even dashes
+const scrawl = (img, x, y, w, h, seed, ink, dim) => { let cx = x, wl = 3 + Math.floor(H(x, y, seed) * 5), last = '';
+  while (cx < x + w) { if (wl <= 0) { cx += 2; wl = 3 + Math.floor(H(cx, y, seed + 1) * 6); last = ''; continue; }
+    const r = H(cx, y, seed + 2); let k = r < 0.5 ? 'f' : r < 0.75 ? 'u' : 'l'; if (k === last && k !== 'f') k = 'f';
+    const y0 = k === 'l' ? (h > 2 ? 1 : h - 1) : 0, y1 = k === 'u' ? (h > 2 ? h - 2 : 0) : h - 1;
+    if (H(cx, y >> 1, seed + 3) < 0.93) for (let j = y0; j <= y1; j++) img.px(cx, y + j, H(cx >> 1, y + j, seed + 4) > 0.75 ? dim : ink);
+    last = k; cx++; wl--; } };
 // ------------------------------------------------------------ sw_fee_board
 // a square board in a black moulded frame under a moulded cornice (never arch-headed: with writing that is a headstone), nailed at its foot corners:
 // crossed spade and mattock painted at its head, a heading,
@@ -221,9 +223,9 @@ const feeBoard = () => mk(40, 58, (img) => { const x0 = 3, x1 = 36, yA = -99, y1
   img.poly([[13.5, 8.5], [16.5, 6], [19.5, 9.5], [16.5, 12]], CR[2]); for (const [x, y] of [[16, 6], [17, 7], [18, 8], [19, 9]]) img.px(x, y, CR[3]);
   for (let s = -4; s <= 4; s++) { const X = Math.round(24 + s * 0.6), Y = Math.round(10 + s * 0.8); img.px(X, Y, s > 0 ? CR[1] : CR[3]); img.px(X + 1, Y, CR[2]); }
   // the heading, a rule, the rows of items and sums, a closing rule
-  letters(img, 8, 23, 24, 1, { ink: CR[3], seed: 11, gh: 4, head: true, centre: true });
+  scrawl(img, 11, 24, 18, 3, 11, CR[3], CR[1]);
   for (let x = 7; x <= 32; x++) img.px(x, 29, CR[1]);
-  for (let r = 0; r < 5; r++) { letters(img, 7, 32 + r * 4, 17, 1, { ink: CR[2], seed: 20 + r, gh: 2 }); letters(img, 27, 32 + r * 4, 6, 1, { ink: CR[2], seed: 40 + r, gh: 2 }); }
+  for (let r = 0; r < 5; r++) { const L = 11 + Math.floor(H(r, 1, 23) * 8), S = 3 + Math.floor(H(r, 2, 23) * 3); scrawl(img, 7, 32 + r * 4, L, 2, 20 + r, CR[2], CR[0]); scrawl(img, 33 - S, 32 + r * 4, S, 2, 40 + r, CR[2], CR[0]); }
   for (let x = 7; x <= 32; x++) img.px(x, 52, CR[1]);
   // flaking: patches of bare grey wood; damp darkening the foot
   for (const [x, y, w, h] of [[29, 36, 3, 2], [10, 48, 4, 2], [31, 14, 2, 3], [6, 26, 2, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) < w + h - 2) img.px(x + i, y + j, j === 0 ? RB[2] : RB[1]);
@@ -235,28 +237,33 @@ const feeBoard = () => mk(40, 58, (img) => { const x0 = 3, x1 = 36, yA = -99, y1
 
 // ------------------------------------------------------------ sw_hearse_ring
 // a dressed freestone pad set in the wall, an iron staple run in with lead, a heavy tethering ring rubbed bright inside its foot; the hearse horse's
-// canvas nosebag hung on it by its leather strap (bound rim, folds, a leather bottom, a patch)
-const hearseRing = () => mk(32, 48, (img) => {
-  freestone(img, 7, 2, 18, 12, { R: FS, b: 2, seed: 3 }); for (let x = 8; x < 24; x++) { img.px(x, 3, FS[3]); img.px(x, 12, FS[1]); } for (let y = 3; y < 13; y++) { img.px(8, y, FS[1]); img.px(23, y, FS[3]); }
-  for (let y = 5; y <= 9; y++) for (let x = 13; x <= 18; x++) img.px(x, y, (x - 13) + (y - 5) < 2 || (18 - x) + (9 - y) < 2 ? FS[2] : y === 5 ? ST[4] : x === 18 ? ST[4] : ST[3]);
-  ring(img, 15.5, 9.5, 0.6, 2, I, 3);
-  ring(img, 15.5, 19.5, 4.6, 7.6, I, 2); for (const [x, y] of [[14, 25], [15, 25], [16, 25]]) img.px(x, y, I[5]);
-  // the head-strap over the ring's foot to the bag's two ears, a buckle on the east side
-  rope(img, [[9.5, 32], [10.5, 28.5], [13, 26], [15.5, 25.6]], { w: 2, R: LE, b: 2, lay: 99 }); rope(img, [[15.5, 25.6], [18, 26], [20.5, 28.5], [21.5, 32]], { w: 2, R: LE, b: 3, lay: 99 });
-  for (const [x, y, c] of [[20, 28, BZ[3]], [21, 28, BZ[4]], [20, 30, BZ[2]], [21, 30, BZ[3]], [22, 29, BZ[4]], [19, 29, BZ[2]]]) img.px(x, y, c);
-  // the sack: a rolled hem, a soft belly bulging to a round foot, a leather bottom; creases slanting from the ears
-  for (let y = 32; y <= 46; y++) { const t = (y - 32) / 14, hw = 6.4 + 2.6 * Math.sin(Math.PI * Math.min(1, t * 1.25)) - (y > 44 ? (y - 44) * 1.6 : 0); for (let x = Math.round(15.5 - hw); x < Math.round(15.5 + hw); x++) { const u = (x + 0.5 - (15.5 - hw)) / (2 * hw);
-      let c; if (y === 32) c = u > 0.6 ? RB[3] : RB[2]; else if (y === 33) c = RB[1]; else if (y >= 42) c = y === 42 ? LE[2] : u > 0.7 ? LE[2] : LE[1]; else c = idx(RB, 2 + (u > 0.72 ? 1 : u < 0.2 ? -1 : 0)); img.px(x, y, c); } }
-  for (const [x0, y0, dx] of [[11, 35, 1], [12, 38, 1], [20, 35, -1], [17, 37, -1]]) for (let k = 0; k < 4; k++) over(img, x0 + k * dx, y0 + (k >> 1), RB[1]);
-  for (const [x, y] of [[19, 34], [20, 34], [21, 35]]) over(img, x, y, RB[3]);
+// canvas nosebag hung off to one side by ONE long leather strap knotted round the ring's flank (a buckle on it), so the bag hangs by one ear, tipped,
+// its wide mouth sagging open on the dark inside; the strap's other end lies loose across the canvas; a leather bottom. Nothing symmetric, no lock-shape
+const hearseRing = () => mk(32, 56, (img) => {
+  freestone(img, 2, 2, 18, 12, { R: FS, b: 2, seed: 3 }); for (let x = 3; x < 19; x++) { img.px(x, 3, FS[3]); img.px(x, 12, FS[1]); } for (let y = 3; y < 13; y++) { img.px(3, y, FS[1]); img.px(18, y, FS[3]); }
+  for (let y = 5; y <= 9; y++) for (let x = 8; x <= 13; x++) img.px(x, y, (x - 8) + (y - 5) < 2 || (13 - x) + (9 - y) < 2 ? FS[2] : y === 5 ? ST[4] : x === 13 ? ST[4] : ST[3]);
+  ring(img, 10.5, 9.5, 0.6, 2, I, 3);
+  ring(img, 10.5, 19.5, 4.6, 7.6, I, 2); for (const [x, y] of [[8, 25], [9, 26], [10, 26]]) img.px(x, y, I[5]);
+  // the strap: knotted round the ring's lower-east flank, then one long run down and out to the bag's ear, a buckle half way
+  for (const [x, y, c] of [[14, 22, LE[2]], [15, 22, LE[3]], [15, 23, LE[3]], [16, 23, LE[3]], [14, 23, LE[1]], [15, 24, LE[2]], [16, 24, LE[2]], [16, 25, LE[1]], [17, 24, LE[3]]]) img.px(x, y, c);
+  rope(img, [[16, 25.5], [17.4, 29], [18.6, 33], [20.2, 37.5]], { w: 2, R: LE, b: 2, lay: 99 });
+  for (const [x, y, c] of [[16, 30, BZ[2]], [17, 29, BZ[3]], [18, 29, BZ[4]], [19, 30, BZ[3]], [19, 31, BZ[2]], [16, 31, BZ[1]]]) img.px(x, y, c);
+  // the bag: its back wall up to the high (east) ear, the front lip sagging low across a wide dark mouth, the canvas belly bulging west, a leather bottom
+  const back = (x) => 37.5 + (20 - x) * 0.26, front = (x) => back(x) + 4.6 * Math.sin(Math.PI * Math.max(0, Math.min(1, (20 - x) / 14)));
+  img.poly([[20.5, 37], [22, 42], [21.5, 48], [18.5, 52.5], [13, 54], [8, 52.5], [5, 48], [5.2, 41.5], [6, 41]], (x, y) => { const u = (x + 0.5 - 5) / 17; return y >= 50 ? (u > 0.7 ? LE[2] : u < 0.25 ? LE[0] : LE[1]) : idx(RB, 2 + (u > 0.75 ? 1 : u < 0.22 ? -1 : 0)); });
+  for (let x = 6; x <= 20; x++) { const b = Math.round(back(x)), f = Math.round(front(x)); img.px(x, b, RB[2]); for (let y = b + 1; y < f; y++) img.px(x, y, y === b + 1 ? EA[1] : RB[0]); if (f > b) { img.px(x, f, x > 13 ? RB[3] : RB[2]); img.px(x, f + 1, RB[1]); } }
+  for (let x = 6; x <= 21; x++) img.px(x, Math.round(50 + Math.max(0, 13 - x) * 0.05), LE[2]);
+  // folds pulling from the ear down the belly, the loose strap end lying across the canvas
+  for (const [x0, y0] of [[19, 45], [17, 47]]) for (let k = 0; k < 4; k++) over(img, x0 - k, y0 + (k >> 1), RB[1]);
+  rope(img, [[6.5, 42], [8, 45.5], [10.5, 47], [12.5, 46.6]], { w: 1, R: LE, b: 2, lay: 99 }); img.px(12, 46, BZ[2]); img.px(13, 46, BZ[3]);
   return []; });
 
 export const ITEMS = [
   lift(item('sw_mural_tablet', 'A freestone mural monument: broken pediment with an urn finial, dentilled cornice, a slate tablet of worn lettering between fluted pilasters, an apron carved with a winged hourglass; damp runs and a rusting cramp', 'wall', muralTablet), 36),
-  lift(item('sw_wreath_nail', 'A mourning wreath of yew sprigs and bay gone dry, hung from a nail by a black crape ribbon wrapped at its crown, a bow and short notched tails at its foot, dull berries', 'wall', wreathNail), 46),
+  lift(item('sw_wreath_nail', 'A mourning wreath of yew sprigs and bay gone dry, hung from a nail by two narrow black crape ribbons in a wide V knotted to its shoulders, dull everlastings', 'wall', wreathNail), 56),
   lift(item('sw_watch_lantern', 'The Lantern Watch\'s lantern: its tall horn-paned iron lantern with a pierced cone cap hung from a wall arm that rises into the Watch\'s crook, the Watch\'s madder rag knotted on the arm; flame at ~82 (flames)', 'wall', watchLantern), 74),
   lift(item('sw_hatchment', 'A funeral hatchment: a lozenge board in a black moulded frame on a ring and nail, per pale sable and argent, a gold shield with a black chevron and roundels, helm, torse, mantling and motto scroll; crazed and damp at its point', 'wall', hatchment), 52),
   lift(item('sw_tool_rack', 'The sexton\'s tool rack: a weathered oak rail in two iron holdfasts, a clay-crusted grave spade hung by its T-grip, a pick-mattock resting on two pegs, a half-moon turf iron and a long iron grave probe', 'wall', toolRack), 10),
   lift(item('sw_fee_board', 'A table of burial fees: a square black board in a moulded frame under a moulded cornice, crossed spade and mattock at its head, a heading and ruled rows of items and sums in cream paint, flaking, damp at the foot', 'wall', feeBoard), 38),
-  lift(item('sw_hearse_ring', 'A hearse-horse tethering ring: a dressed freestone pad with an iron staple leaded in, a heavy ring rubbed bright, a canvas nosebag hung on it by its leather strap', 'wall', hearseRing), 34),
+  lift(item('sw_hearse_ring', 'A hearse-horse tethering ring: a dressed freestone pad with an iron staple leaded in, a heavy ring rubbed bright, a canvas nosebag hung off to one side by one long leather strap, tipped by one ear, its wide mouth sagging open', 'wall', hearseRing), 27),
 ];

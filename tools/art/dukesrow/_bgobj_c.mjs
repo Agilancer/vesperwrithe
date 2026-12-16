@@ -1,6 +1,8 @@
 // Dukes' Row background objects, part C: the horseshoe stair, the pleached-lime allée, the dovecote, the sundial obelisk. See _bgobj_a.mjs for the roster.
 import * as K from './_bgobj_kit.mjs';
 const { mk, at, hash, pn, cl, Ls, DR, St, Gd, Ir, Dp, Bk, Gr, Fs, Wd, Wt, Bn, YEW, BOX } = K;
+// the dovecote's brick: a dull red body, the moonlit band dulled toward fleshC (cold light takes the colour out), lime joints a step dark
+const BRK = [K.Fs[1], K.Fs[2], K.Fc[1], K.Fs[3], K.Fc[2], K.Fc[3]];
 
 // a raking stone balustrade over a flight whose nosings are given (x of each step's mid, its tread y): vase balusters standing on the treads, a handrail that
 // follows the nosings (so a curving flight shows its curve in the rail), a die at the foot carrying an urn
@@ -17,7 +19,8 @@ export const horseshoeStair = () => mk(420, 190, (T) => { const cx = 210, yb = 1
   K.balustrade(T, 10, 410, yT, { h: 34, b: 2.2, n: 5, urns: 'urn', uh: 18, seed: sd });
   // the landing's front, a step nearer: vermiculated, quoined; the grotto arch with radial voussoirs and the mask keystone
   const lw = 46; K.vermic(T, cx - lw, yT + 6, cx + lw, yb, { ch: 12, bl: 23, seed: sd + 2, b: 2.4, k: 2.6 }); for (let y = yT + 6; y < yb; y++) { T.px(cx + lw - 1, y, at(DR, 3)); T.px(cx - lw, y, at(DR, 1.4)); }
-  const aw = 21, ah = 64, at0 = yb - ah, ar = aw, acy = at0 + ar; for (let y = at0; y < yb; y++) for (let x = cx - aw; x < cx + aw; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - acy; if (y < acy && dx * dx + dy * dy > ar * ar) continue; const deep = y < acy ? 1 - Math.hypot(dx, dy) / ar : 1 - Math.abs(dx) / aw; T.px(x, y, deep > 0.3 ? Dp[0] : y < at0 + 10 ? Dp[0] : at(Dp, 1 + (dx > 0 ? 0.4 : 0))); }
+  const aw = 21, ah = 64, at0 = yb - ah, ar = aw, acy = at0 + ar, inA = (x, y) => y >= at0 && y < yb && x >= cx - aw && x < cx + aw && (y >= acy || (x + 0.5 - cx) ** 2 + (y + 0.5 - acy) ** 2 <= ar * ar);
+  K.tufa(T, cx - aw, at0, cx + aw, yb, inA, sd, { b: 0.7 }); for (let y = at0; y < yb; y++) for (let x = cx - aw; x < cx + aw; x++) { if (!inA(x, y)) continue; const dx = x + 0.5 - cx, dy = y + 0.5 - acy; if ((y < acy && Math.hypot(dx, dy) > ar - 3) || x < cx - aw + 3) T.px(x, y, K.lit(T.get(x, y), -1)); }
   for (let x = cx - aw + 3; x < cx + aw - 3; x++) { T.px(x, yb - 4, x % 7 === 0 ? Wt[3] : Wt[2]); T.px(x, yb - 3, Wt[1]); T.px(x, yb - 2, Wt[0]); } for (let y = acy - 4; y < yb - 4; y += 7) T.px(cx + 3, y, Wt[2]);
   for (let a = Math.PI; a <= 2 * Math.PI + 1e-6; a += Math.PI / 11) { for (let rr = ar; rr < ar + 9; rr++) { const x = Math.round(cx + Math.cos(a) * rr), y = Math.round(acy + Math.sin(a) * rr); T.px(x, y, at(DR, 2.2 + (rr === ar + 8 ? 0.8 : 0))); } }
   for (let a = Math.PI; a < 2 * Math.PI; a += 0.004) for (let rr = ar; rr < ar + 9; rr++) { const k = Math.floor((a - Math.PI) / (Math.PI / 11)), x = Math.round(cx + Math.cos(a) * rr), y = Math.round(acy + Math.sin(a) * rr), f = (a - Math.PI) / (Math.PI / 11) - k; T.px(x, y, f < 0.08 ? at(DR, 1) : at(DR, 2.6 + (Math.cos(a) > 0.3 ? 0.6 : Math.cos(a) < -0.4 ? -0.5 : 0) + (rr === ar ? -0.8 : rr === ar + 8 ? 0.8 : 0))); }
@@ -36,15 +39,19 @@ export const horseshoeStair = () => mk(420, 190, (T) => { const cx = 210, yb = 1
 
 // 11: the PLEACHED-LIME ALLEE: four clear stems on a strict pitch carry a boxed hedge on stilts (flat underside, flat top, square-cut ends), their trained limbs
 // showing at the underside; clipped suckers at the feet, low box edging along the walk, a dark yew hedge behind, and down the vista between, a far urn
-export const limeAllee = () => mk(420, 260, (T) => { const yb = 259, g = yb - 4, sd = 111, stilt = 118, ch = 72, ytop = g - stilt - ch, x0 = 16, x1 = 404;
+export const limeAllee = () => mk(420, 250, (T) => { const yb = 249, g = yb - 4, sd = 111, stilt = 112, ch = 60, ytop = g - stilt - ch, x0 = 14, x1 = 406, pitch = 100, stems = [60, 160, 260, 360];
   for (let x = 6; x < 414; x++) for (let y = g; y < yb; y++) T.px(x, y, y === g ? St[3] : ((x * 5 + y * 3) % 9) < 3 ? St[2] : St[1]);
-  const H = new K.Mask(T.w, T.h); K.hedgeMask(H, 8, 412, g, 34); K.clipped(T, H, 8, g - 40, 412, g, { R: YEW, b: 1.1, seed: sd, rough: 0.03 });
-  { const cx = 210, pt = g - 30; for (let y = pt; y < g; y++) for (let x = cx - 7; x < cx + 7; x++) T.px(x, y, at(DR, 1.8 + (x === cx + 6 ? 0.8 : x === cx - 7 ? -0.6 : 0) + (y === pt ? 1 : y === pt + 2 ? -0.8 : 0))); K.urn(T, cx, pt, 15, { b: 1.8 }); }
-  for (const cx of [60, 160, 260, 360]) { K.limeStem(T, cx, g, ytop + ch - 2, { w: 7, reach: 46 });
-    for (let k = 0; k < 3; k++) { const ty = g - 6 - Math.floor(hash(cx, k, sd) * 16), sx = cx + (k === 1 ? 5 : -5); const M = new K.Mask(T.w, T.h); M.ell(sx, ty, 3.2, 2.6); K.clipped(T, M, sx - 5, ty - 4, sx + 5, ty + 4, { R: BOX, b: 1.6, seed: sd + k }); } }
-  K.limeBox(T, x0, x1, ytop, ch, { seed: sd, b: 1.7, rough: 0.05 });
-  for (let x = x0; x < x1; x++) { if (hash(x >> 2, 3, sd) > 0.3) continue; const l = 1 + Math.floor(hash(x, 4, sd) * 3); for (let j = 0; j < l; j++) T.px(x, ytop + ch + j - 1, j === l - 1 ? BOX[1] : BOX[2]); }
-  const E = new K.Mask(T.w, T.h); K.hedgeMask(E, 10, 410, g, 12); K.clipped(T, E, 10, g - 16, 410, g, { R: BOX, b: 1.9, seed: sd + 9, rough: 0.02 });
+  // down the vista, far off and dim: two clipped cones and the urn on its pedestal at the walk's end
+  { const M = new K.Mask(T.w, T.h); for (const cx of [110, 310]) K.shapes.cone(M, cx, g - 10, 16, 40); K.clipped(T, M, 90, g - 54, 330, g, { R: YEW, b: 0.9, seed: sd + 4 }); }
+  { const cx = 210, pt = g - 30; for (let y = pt; y < g - 10; y++) for (let x = cx - 6; x < cx + 6; x++) T.px(x, y, at(DR, 1.6 + (x === cx + 5 ? 0.8 : x === cx - 6 ? -0.6 : 0) + (y === pt ? 1 : y === pt + 2 ? -0.8 : 0))); K.urn(T, cx, pt, 14, { b: 1.6 }); }
+  for (const cx of stems) { K.limeStem(T, cx, g, ytop + ch - 2, { w: 9, reach: 0 });
+    for (const [dy, s2] of [[-30, 1], [-58, -1], [-84, 1]]) { const by = g + dy; for (let j = 0; j < 3; j++) T.px(cx + s2 * 5, by + j - 1, at(Bk, 3 - j)); T.px(cx + s2 * 6, by, Bk[2]); }
+    for (let k = 0; k < 3; k++) { const ty = g - 5 - Math.floor(hash(cx, k, sd) * 10), sx = cx + (k === 1 ? 6 : -6) + (k === 2 ? -3 : 0); const M = new K.Mask(T.w, T.h); M.ell(sx, ty, 3.4, 2.8); K.clipped(T, M, sx - 5, ty - 4, sx + 5, ty + 4, { R: BOX, b: 1.5, seed: sd + k }); } }
+  K.limeBox(T, x0, x1, ytop, ch, { seed: sd, b: 1.7, rough: 0.05, mass: 32, marks: 0.8 });
+  // the trained limbs, tied in from tree to tree just under the box, with the knuckles where they were headed back; a few long shoots hang from the underside
+  const ly = ytop + ch; for (let x = x0 + 4; x < x1 - 4; x++) { const near = Math.min(...stems.map((c) => Math.abs(x - c))), sag = Math.round(Math.sin(((x - 10) % pitch) / pitch * Math.PI) * 2); T.px(x, ly + sag, Bk[2]); T.px(x, ly + sag + 1, Bk[1]); if (near > 5 && (x * 7) % 23 === 0) { T.px(x, ly + sag - 1, Bk[3]); T.px(x + 1, ly + sag - 1, Bk[2]); } }
+  for (let x = x0; x < x1; x++) { if (hash(x >> 2, 3, sd) > 0.22) continue; const l = 2 + Math.floor(hash(x, 4, sd) * 4); for (let j = 0; j < l; j++) T.px(x + (j > 2 ? 1 : 0), ly + 2 + j, j === l - 1 ? BOX[2] : BOX[1]); }
+  const E = new K.Mask(T.w, T.h); K.hedgeMask(E, 10, 410, g, 12); K.clipped(T, E, 10, g - 16, 410, g, { R: BOX, b: 1.6, seed: sd + 9, rough: 0.02, marks: 0.7 });
 });
 
 // 12: the DOVECOTE (one design with the far silhouette, see DOVE in the kit): a round drum of narrow garden brick banded across its width (the joints crowd to the
@@ -53,23 +60,23 @@ export const limeAllee = () => mk(420, 260, (T) => { const yb = 259, g = yb - 4,
 export const dovecote = () => mk(200, 340, (T) => { const cx = 100, yb = 339, D = K.DOVE, S = K.doveStages(yb), r = D.r, sd = 121;
   const tone = (x, rr) => { const u = (x + 0.5 - cx) / rr; return u > 0.86 ? 0 : u > 0.2 ? 1 : u > -0.3 ? 0 : u > -0.74 ? -1 : -1.6; };
   const arc = (x, rr = r) => Math.asin(cl((x + 0.5 - cx) / rr, -1, 1)) * rr;
-  for (let y = S.p; y < yb; y++) for (let x = cx - r - 3; x < cx + r + 3; x++) T.px(x, y, at(DR, 2.2 + tone(x, r + 3) + (y === S.p ? 1 : y === S.p + 1 ? 0.4 : 0)));
+  for (let y = S.p; y < yb; y++) for (let x = cx - r - 3; x < cx + r + 3; x++) T.px(x, y, at(Ls, 2.8 + tone(x, r + 3) + (y === S.p ? 1 : y === S.p + 1 ? 0.4 : 0)));
   // the brick drum: rows of 4, a header every fourth; joints placed along the curve so they crowd to the edges
   for (let y = S.d; y < S.p; y++) { const dd = S.p - 1 - y, row = Math.floor(dd / 4), ry = dd - row * 4, hdr = row % 4 === 3, len = hdr ? 6 : 11, off = hdr ? 2 : (row & 1) * 5;
     for (let x = cx - r; x < cx + r; x++) { const s0 = arc(x) + 200 + off, s1 = arc(x - 1) + 200 + off, k = Math.floor(s0 / len), joint = x > cx - r && Math.floor(s1 / len) !== k, hv = hash(k, row, sd), tn = tone(x, r);
-      let t = 3 + tn * 0.9 + (hv < 0.18 ? -0.6 : hv > 0.86 ? 0.5 : 0); if (ry === 0 || joint) t = 2.1 + tn * 0.9; T.px(x, y, at(Fs, t)); } }
+      let t = 3 + tn * 0.9 + (hv < 0.18 ? -0.6 : hv > 0.86 ? 0.5 : 0); if (ry === 0 || joint) t = 2.1 + tn * 0.9; T.px(x, y, at(BRK, t)); } }
   // the rat courses
-  for (const h of D.rats) { const y0 = S.p - h; for (let j = 0; j < 4; j++) for (let x = cx - r - 2; x < cx + r + 2; x++) T.px(x, y0 + j, at(DR, 2.4 + tone(x, r + 2) + (j === 0 ? 1.1 : j === 3 ? -1.2 : 0))); K.castShadow(T, cx - r - 2, cx + r + 2, y0 + 4, 2); }
+  for (const h of D.rats) { const y0 = S.p - h; for (let j = 0; j < 4; j++) for (let x = cx - r - 2; x < cx + r + 2; x++) T.px(x, y0 + j, at(Ls, 3 + tone(x, r + 2) + (j === 0 ? 1.1 : j === 3 ? -1.2 : 0))); K.castShadow(T, cx - r - 2, cx + r + 2, y0 + 4, 2); }
   // three tiers of holes on ledges, under the eave; droppings below a few
-  for (let tier = 0; tier < 3; tier++) { const ly = S.d + 16 + tier * 13; for (let x = cx - r; x < cx + r; x++) { T.px(x, ly, at(DR, 3 + tone(x, r) + 0.6)); T.px(x, ly + 1, at(DR, 1.6 + tone(x, r))); }
+  for (let tier = 0; tier < 3; tier++) { const ly = S.d + 16 + tier * 13; for (let x = cx - r; x < cx + r; x++) { T.px(x, ly, at(Ls, 3.6 + tone(x, r))); T.px(x, ly + 1, at(Ls, 2.2 + tone(x, r))); }
     for (let a = -1.2 + (tier & 1) * 0.11; a < 1.25; a += 0.22) { const hx = Math.round(cx + Math.sin(a) * r), hw = Math.cos(a) > 0.55 ? 3 : Math.cos(a) > 0.3 ? 2 : 1; if (Math.abs(Math.sin(a)) > 0.93) continue;
       for (let y = ly - 6; y < ly; y++) for (let x = hx - 1; x < hx - 1 + hw; x++) { if (y === ly - 6 && hw === 3 && x !== hx) continue; T.px(x, y, Dp[0]); }
       if (hash(hx, tier, sd) > 0.62) { const l = 3 + Math.floor(hash(hx, tier + 5, sd) * 6); for (let j = 0; j < l; j++) { T.px(hx, ly + 2 + j, j < l / 2 ? Bn[0] : K.lit(T.get(hx, ly + 2 + j), 1)); } } } }
   // the door: a stone surround, a plank door shut, strap hinges, a step
-  { const dw = 24, dh = 46, dx0 = cx - 16 - dw / 2; for (let y = S.p - dh - 6; y < S.p; y++) for (let x = dx0 - 4; x < dx0 + dw + 4; x++) { const inD = x >= dx0 && x < dx0 + dw && y >= S.p - dh; T.px(x, y, inD ? at(Wd, 1 + (((x - dx0) % 6) === 0 ? -1 : 0) + (x === dx0 + dw - 1 ? 0.6 : 0)) : at(DR, 2.4 + tone(x, r) + (y === S.p - dh - 6 ? 1 : 0) + (x === dx0 + dw + 3 ? 0.6 : 0))); }
+  { const dw = 24, dh = 46, dx0 = cx - 16 - dw / 2; for (let y = S.p - dh - 6; y < S.p; y++) for (let x = dx0 - 4; x < dx0 + dw + 4; x++) { const inD = x >= dx0 && x < dx0 + dw && y >= S.p - dh; T.px(x, y, inD ? at(Wd, 1 + (((x - dx0) % 6) === 0 ? -1 : 0) + (x === dx0 + dw - 1 ? 0.6 : 0)) : at(Ls, 3 + tone(x, r) + (y === S.p - dh - 6 ? 1 : 0) + (x === dx0 + dw + 3 ? 0.6 : 0))); }
     for (const hy of [S.p - dh + 8, S.p - 12]) { T.hline(dx0 + 1, dx0 + 15, hy, Ir[1]); T.px(dx0 + 15, hy, Ir[2]); } T.px(dx0 + dw - 5, S.p - 22, Ir[3]); T.px(dx0 + dw - 5, S.p - 21, Ir[1]); }
   // the eave: dentils along the curve, a lit lip, cast shadow
-  for (let j = 0; j < D.eave; j++) { const y = S.e + j; for (let x = cx - r - 4; x < cx + r + 4; x++) { const tn = tone(x, r + 4); let t = 2.6 + tn + (j === 0 ? 1.1 : j === 1 ? 0.4 : j === 3 ? -1 : 0); if (j >= 4 && j < 7 && Math.floor(arc(x, r + 4) + 300) % 4 === 0) t = 1 + tn; if (j === 7) t = 1.4 + tn; T.px(x, y, at(DR, t)); } }
+  for (let j = 0; j < D.eave; j++) { const y = S.e + j; for (let x = cx - r - 4; x < cx + r + 4; x++) { const tn = tone(x, r + 4); let t = 3.2 + tn + (j === 0 ? 1.1 : j === 1 ? 0.4 : j === 3 ? -1 : 0); if (j >= 4 && j < 7 && Math.floor(arc(x, r + 4) + 300) % 4 === 0) t = 1.6 + tn; if (j === 7) t = 2 + tn; T.px(x, y, at(Ls, t)); } }
   K.castShadow(T, cx - r - 4, cx + r + 4, S.d, 3);
   // the lead ogee cap with rolls crowding to its edges
   const capH = S.e - S.c; for (let j = 0; j < capH; j++) { const y = S.e - 1 - j, q = j / capH, w = Math.max((r + 2) * K.ogeeW(q), S.glR * 0.8); for (let x = Math.floor(cx - w); x < Math.ceil(cx + w); x++) { const u = (x + 0.5 - cx) / w; let t = 2 + (u > 0.84 ? 0 : u > 0.2 ? 1 : u > -0.3 ? 0 : u > -0.74 ? -0.8 : -1.4); for (let k = 1; k < 8; k++) { const rx = Math.round(cx + w * Math.sin(-Math.PI / 2 + k * Math.PI / 8)); if (x === rx) t += 1; else if (x === rx - 1) t -= 0.6; } if (j === 0) t -= 1; T.px(x, y, at(Ir, t)); } }
