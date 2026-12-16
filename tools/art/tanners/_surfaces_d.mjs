@@ -28,7 +28,7 @@ export const ITEMS = [
         // folded double over the pole, its hem is the skin's own outline: the legs hang lower as rounded lobes at the corners, the
         // belly between them rides up in a curve; the sides flare a little as they fall; hair lies in short downward strokes
         for (let i = -2; i < w + 2; i++) { const u = (i + 0.5) / w, lobe = Math.floor(hash(Math.floor((i + x0) / 3), 3, x0) * 2.4), belly = 0;
-          const L = Math.round(len - 4 + lobe - belly + (hash(x0, 7, 5) < 0.5 && Math.abs(u - 0.5) < 0.08 ? 2 : 0));
+          const L = Math.round(len - 3 + lobe - belly);
           for (let j = 0; j < L; j++) { const flare = Math.floor(j / 7); if (i < -flare || i >= w + flare) continue; const y = 7 + j; let tt = t;
             if (j === 0) tt += 1; else if (j === 1) tt += 0.5; if (i >= w - 1 + flare - 0 && j > 1) tt += 0.6; else if (i <= -flare && j > 1) tt -= 0.6; if (j === L - 1) tt -= 0.8;
             if (j > 3 && j < L - 2 && hash(Math.floor((i + 40) / 2), Math.floor(j / 3), x0) < 0.12) tt -= 0.6;

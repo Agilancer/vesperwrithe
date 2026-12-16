@@ -22,9 +22,9 @@ export const crossbowTower = obj(230, 352, (T, W, H) => { const yb = H - 2, cx =
   [g0 + 20, g0 + 44, g1 - 46, g1 - 22].forEach((pcx, i) => pavise(T, pcx, fl, { h: 40, w: 22, dull: 0.6, prop: false, worn: i === 2, seed: i }));
   for (let x = g0; x < g1; x++) { T.px(x, fl - 44, at(Wd, 3.2)); T.px(x, fl - 43, at(Wd, 1.6)); }
   // the windlass crossbow laid over the rail, its stock reaching out to the right: a long stock, the bow (a curved bar seen edge-on) at its head, the string back to the nut
-  const sy = fl - 50, sx0 = cx - 18, sx1 = g1 + 30; for (let x = sx0; x < sx1; x++) for (let j = 0; j < 4; j++) T.px(x, sy + j + Math.round((x - sx0) * -0.06), at(Wd, j === 0 ? 3.2 : j === 3 ? 1.2 : 2.2));
-  const by = sy + Math.round((sx1 - 6 - sx0) * -0.06); for (let j = -22; j <= 22; j++) { const bx2 = sx1 - 6 - Math.round((j * j) / 60); T.rect(bx2, by + j, 3, 1, j < 0 ? Ir[3] : Ir[2]); }
-  T.seg(sx1 - 6 - 8, by - 22, sx0 + 30, sy + 1, 1, Bk[3]); T.seg(sx1 - 6 - 8, by + 22, sx0 + 30, sy + 3, 1, Bk[2]); T.rect(sx0 - 4, sy - 2, 8, 8, Ir[1]); T.rect(sx0 - 3, sy - 1, 6, 6, Ir[2]); for (let k = 0; k < 4; k++) T.seg(sx0, sy + 2, sx0 + Math.round(6 * Math.cos(k * 1.6)), sy + 2 + Math.round(6 * Math.sin(k * 1.6)), 1, Ir[3]);
+  const sy = fl - 49, sx0 = cx - 18, sx1 = g1 + 34; for (let x = sx0; x < sx1; x++) for (let j = 0; j < 4; j++) T.px(x, sy + j, at(Wd, j === 0 ? 3.2 : j === 3 ? 1.2 : 2.2));
+  const by = sy + 1; for (let j = -17; j <= 17; j++) { const bx2 = sx1 - 6 - Math.round((j * j) / 40); T.rect(bx2, by + j, 3, 1, j < 0 ? Ir[3] : Ir[2]); }
+  T.seg(sx1 - 6 - 7, by - 17, sx0 + 40, sy + 1, 1, Bk[3]); T.seg(sx1 - 6 - 7, by + 17, sx0 + 40, sy + 3, 1, Bk[2]); T.rect(sx0 - 4, sy - 2, 8, 8, Ir[1]); T.rect(sx0 - 3, sy - 1, 6, 6, Ir[2]); for (let k = 0; k < 4; k++) T.seg(sx0, sy + 2, sx0 + Math.round(6 * Math.cos(k * 1.6)), sy + 2 + Math.round(6 * Math.sin(k * 1.6)), 1, Ir[3]);
   // the roof: a low gable of slabs on the gallery posts, a pole with the iron horns
   const rt = fl - 62; T.poly([[g0 - 6, rt + 12], [cx, rt - 14], [g1 + 6, rt + 12]], (x, y) => at(CY, ((rt + 12 - y) % 6 === 0 ? 1.4 : 2.4) + (x > cx ? 0.9 : -0.2))); for (let x = g0 - 6; x < g1 + 6; x++) T.px(x, rt + 12, Dp[0]);
   pole(T, cx - 1, rt - 46, rt - 12, { w: 3, band: 12, finial: 'horns' }); banner(T, cx + 3, rt - 40, 12, 24, { tail: 'swallow', dull: 0.5, seed: 3, sway: -3, rod: false });
