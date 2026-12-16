@@ -2,7 +2,8 @@
 // the cathedral's bell. Hand-made rooms, painted by tools/art/bellmourn.mjs; nothing hostile lives here.
 //
 // West to east, on the map's row 1 (the cathedral's tower climbs into row 0):
-//   bellmourn_lodge      the room over the Tolling Bell's stable where Lord Straker wakes: a gallery with his bed, the stair
+//   bellmourn_lodge      the Tolling Bell's great chamber, where Lord Straker wakes: his bed on the gallery, the stair
+//                        down to his study (the hearth, his books, his desk) and the door to the street
 //   bellmourn_market     the market street: seven stalls (Garrick, Stevie, Lily, Wren, Zafir, Jamie, Fortunato)
 //   bellmourn_smithy     Homunculus's yard before his house: forge, anvil, trough, rack; Dusty sweeping
 //   bellmourn_cathedral  the cathedral's west front and its scaffolded tower, the bell up top; Silas Crane
@@ -31,16 +32,22 @@ export const SMITHY = {
   anvilTop: [26 * TILE + 58, -28], water: [26 * TILE + 110, -14], hooks: [26 * TILE + 158, -40],
 };
 
+// The longcase clock in the room where he wakes, in px from the room's corner: its pendulum's pivot (x, y, just under
+// the head of the glazed door), the rod's length to the middle of the bob, the bob's throw either side, and the beat
+// (ticks for one swing there and back: a seconds pendulum). Shared by the painter, which leaves the glass clear
+// (tools/art/bm_chamber.mjs longcase), and by the game, which swings it (src/hearths.js).
+export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
+
 // ---------------------------------------------------------------- where he wakes
 {
   const r = town('bellmourn_lodge', 'The Tolling Bell', 40, 25, 0, 1, 1, 1, { start: [8 * TILE + 8, 12 * TILE], inside: true });
-  r.solid(0, 0, 39, 1);                         // the roof timbers
+  r.solid(0, 0, 39, 1);                         // the ceiling
   r.solid(0, 2, 0, F - 1);                      // the west wall
   r.solid(39, 2, 39, 17);                       // the east wall over the door
   r.plat(1, 16, 12);                            // the gallery's boards: his bed is up here
-  r.down(17, 12, 11);                           // the stair down to the stable floor
+  r.down(17, 12, 11);                           // the stair down to his study
   r.treads = 0;                                 // painted as 8 px treads (tools/art/bellmourn.mjs)
-  r.ent('candle', 2, 12); r.ent('candle', 11, 12); r.ent('candle', 8, F); r.ent('candle', 33, F);
+  r.ent('candle', 2, 12); r.ent('candle', 13.5, F); r.ent('candle', 19.5, F); r.ent('candle', 29, F);   // by the bed's head, by the wing chair, by the clock, by the desk
   r.ent('sign', 8, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
   r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2, frame: 'timber' } });
 }

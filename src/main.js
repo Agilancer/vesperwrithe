@@ -5,10 +5,10 @@ import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRu
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
-import './town.js';   // Bellmourn, where the journey starts
+import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
 import { drawTownFront } from './folk.js';
 import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
-import { drawHearths } from './hearths.js';
+import { drawHearths, drawPendulum } from './hearths.js';
 import { enterRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
@@ -230,6 +230,7 @@ function render() {
   drawLayer(w, 'back', cx, cy);
   drawHearths(w, cx, cy);
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
+  drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
   drawDecals(w, G.wallDecals, cx, cy);
   drawLayer(w, 'tiles', cx, cy);
   drawPools(w, 'tiles', cx, cy);

@@ -6,7 +6,7 @@ export const T = { AIR: 0, SOLID: 1, PLAT: 2, UP: 3, DOWN: 4 }; // UP rises to t
 export class Room {
   constructor(id, name, w, h, o = {}) { Object.assign(this, { id, name, w, h, ...o }); this.g = o.lazy ? null : new Uint8Array(w * h); this.ents = []; this.doors = []; this.zones = []; }
   at(x, y) { return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
-  set(x, y, t) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.g[y * this.w + x] = t; return this; }
+  set(x, y, t) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) { this.g[y * this.w + x] = t; this.fl = null; } return this; }
   solid(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.SOLID); return this; }
   air(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.AIR); return this; }
   plat(x0, x1, y) { for (let x = x0; x <= x1; x++) this.set(x, y, T.PLAT); return this; }
@@ -108,6 +108,59 @@ function library() {
   r.door(0, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 30, top: 11 * TILE + 2 } });
   r.door(63, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 64 * TILE - 30, top: 11 * TILE + 2 } });   // on into the stacks (src/castle.js leads it on)
   return r;
+}
+
+// ---- Stairs. A flight is an unbroken diagonal run of slope tiles of one kind; its foot is its lowest step. What it is
+// depends on the floor its foot stands on, followed in the way the flight climbs, under it:
+//  - a LEDGE when that floor is a way of its own: it reaches a doorway or a chest (or a relic, vessel, font or wayring),
+//    runs on for STAND_UNDER tiles past the flight's head, or drops away once it is a stand's width under the steps
+//    (STAND_UNDER tiles in, where they are four rows over it). He walks on past its foot and under it; he gets onto it
+//    only by jumping onto it (or stepping off the landing at its head onto it), and drops through it with down and jump.
+//  - a LANDING when that floor only runs on, under the flight, to the head of the next flight down (a switchback), and
+//    no doorway or other flight opens onto the floor on the near side of its foot (nobody comes in there wanting the
+//    way down). The flight is the way up and he walks onto it by himself; but when he has just come down it, he walks
+//    back under it. With a way onto the near side instead, it is a ledge.
+//  - otherwise a BRIDGE: built solid under its steps (a ramp), or that floor ends in a drop at its foot or in a bare nook
+//    under it. It is the way between two floors and he simply walks it.
+// flightAt(r, x, y): 'ledge', 'landing', 'bridge', or null when (x, y) is no slope; cached on the room until its grid changes.
+export const STAND_UNDER = 5;
+const KINDS = [null, 'bridge', 'landing', 'ledge'], THINGS = ['chest', 'relic', 'vessel', 'save', 'warp'];
+export function flightAt(r, x, y) {
+  const t = r.at(x, y); if (t !== T.UP && t !== T.DOWN) return null;
+  if (!r.fl || r.flG !== r.g) { r.fl = new Uint8Array(r.w * r.h); r.flG = r.g; }   // 0 not yet known, else an index into KINDS
+  const i = y * r.w + x; if (!r.fl[i]) {
+    const d = t === T.UP ? 1 : -1; let fx = x, fy = y, n = 0; while (r.at(fx - d, fy + 1) === t) { fx -= d; fy++; }   // down to its foot
+    for (let cx = fx, cy = fy; r.at(cx, cy) === t; cx += d, cy--) n++;
+    const v = flightKind(r, fx, fy, d, n); for (let k = 0; k < n; k++) r.fl[(fy - k) * r.w + fx + d * k] = v;
+  }
+  return KINDS[r.fl[i]];
+}
+function flightKind(r, fx, fy, d, n) {
+  const u = alongFloor(r, fx, fy, d, n, d);
+  if (u.end === 'door' || u.end === 'thing') return 3;
+  if (u.end === 'wall') return u.k >= n + STAND_UNDER ? 3 : 1;    // a floor of its own past the head, or a bare nook (or a ramp, built solid)
+  if (u.end === 'drop') return u.k >= STAND_UNDER ? 3 : 1;        // a way down from under the flight, or its foot at a landing's end
+  if (u.k >= n + STAND_UNDER) return 3;                           // on to another flight, past a floor of its own
+  const near = alongFloor(r, fx, fy, d, n, -d, 1).end;            // across a landing to the next flight down: can he come onto it from the near side?
+  return near === 'door' || near === 'slope' ? 3 : 2;
+}
+// the floor under the foot of a flight (foot fx, fy; it climbs toward d; n steps), followed toward dir from k0 tiles
+// out: what ends it ('wall', 'drop', 'slope': another flight, 'door', 'thing') and how many tiles on. It steps up or down a row or three
+// (a block he hops), stays under the flight's head, and what is built right under a step above the foot is the
+// flight's own body, not a floor.
+function alongFloor(r, fx, fy, d, n, dir, k0 = 0) {
+  const own = (cx, y) => (cx - fx) * d === fy - y && fy - y >= 0 && fy - y < n;
+  const stand = (cx, y) => !own(cx, y) && !(cx !== fx && own(cx, y - 1)) && r.at(cx, y) !== T.AIR && [1, 2, 3, 4].every((h) => r.at(cx, y - h) !== T.SOLID);
+  const door = (cx, Y) => r.doors.some((o) => o.y + o.h === Y && cx * TILE >= o.x - TILE && cx * TILE < o.x + o.w + TILE);
+  const thing = (cx, y) => r.ents.some((e) => THINGS.includes(e.type) && Math.floor(e.x / TILE) === cx && Math.round(e.y / TILE) === y);
+  for (let k = k0, f = fy + 1; ; k++) {
+    const cx = fx + dir * k; let nf = null;
+    for (const h of [0, -1, 1, -2, 2, -3, 3]) if (f + h > fy - n + 1 && stand(cx, f + h)) { nf = f + h; break; }
+    if (nf === null) return { end: [1, 2, 3, 4].some((h) => r.at(cx, f - h) === T.SOLID) ? 'wall' : 'drop', k };
+    f = nf; const g = r.at(cx, f);
+    if (door(cx, f * TILE)) return { end: 'door', k }; if (thing(cx, f)) return { end: 'thing', k };
+    if (g === T.UP || g === T.DOWN) return { end: 'slope', k };
+  }
 }
 
 export const ROOMS = { road: road(), hall: hall(), library: library() };

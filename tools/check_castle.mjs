@@ -2,7 +2,7 @@
 // the others:  node tools/check_castle.mjs
 // A stand is a tile column with floor under it and four tiles of headroom (he is 54 px tall). From a stand he can walk,
 // step onto a slope, drop off an edge, and jump up to 4 tiles (8 with the Raven Step) and some 6 tiles across.
-import { ROOMS, T } from '../src/rooms.js';
+import { ROOMS, T, flightAt } from '../src/rooms.js';
 import { AREAS, NEEDS, SPHERES, CW, CH } from '../src/castle.js';
 
 const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
@@ -10,6 +10,7 @@ const passT = (t) => t !== T.SOLID;
 function check(r, raven) {
   const W = r.w, H = r.h, at = (x, y) => (y >= H ? T.AIR : r.at(x, y));
   const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
+  const climbs = (x, y, d) => { const t = at(x, y); return (t === T.UP ? 1 : t === T.DOWN ? -1 : 0) === d && flightAt(r, x, y) === 'bridge'; };   // a bridge flight that climbs the way he walks (src/rooms.js)
   const free = (x0, x1, y0, y1) => { for (let y = Math.max(0, y0); y <= y1; y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!passT(at(x, y))) return false; return true; };
   const drop = (x, y) => { for (let yy = y; yy < H; yy++) if (stand(x, yy)) return yy; return -1; };
   const up = raven ? 8 : 4;
@@ -19,6 +20,7 @@ function check(r, raven) {
       const [x, y] = q.pop(), push = (a, b) => { const k = a + ',' + b; if (b >= 0 && !seen.has(k)) { seen.add(k); q.push([a, b]); } };
       for (const d of [-1, 1]) {
         const nx = x + d; if (nx < 0 || nx >= W) continue;
+        if (climbs(nx, y - 1, d)) { if (stand(nx, y - 1)) push(nx, y - 1); continue; }   // walked into the foot of a bridge flight: up it, never past it
         if (stand(nx, y)) push(nx, y);
         else if (stand(nx, y - 1) && (at(nx, y - 1) === T.UP || at(nx, y - 1) === T.DOWN || at(x, y) === T.UP || at(x, y) === T.DOWN)) push(nx, y - 1);
         else if (passT(at(nx, y - 1)) && passT(at(nx, y - 2)) && passT(at(nx, y - 3))) { const f = drop(nx, y + (at(nx, y) === T.PLAT ? 1 : 0)); if (f >= 0) push(nx, f); }

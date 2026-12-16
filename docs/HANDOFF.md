@@ -53,6 +53,29 @@ order:
   half-discs at 1x, and the one on the pale gatehouse pier by the lamp (inC) as a hard-edged half-disc (light it stone
   by stone); `weather()` and the streaks judge bare stone when called, so a room that paints over a wall after them
   should move them into `finish()`.
+- **The Tolling Bell's great chamber** (`bellmourn_lodge`, 16 December; the owner: "I like the layout with the stairs,
+  but I don't like all the barn crap. This is a sophisticated man.", then "re-do the entire room" to the environmental
+  art directive). The grid is untouched (gallery, stair, hearth, door). `paintLodge` sets out a gothic gentleman's
+  chamber from `tools/art/bm_chamber.mjs`: wall posts and arch braces (pierced spandrels) divide the wall into bays;
+  crimson damask (a lozenge medallion cut to each bay, a braid at head and foot) over a carved lozenge band, fielded
+  panels and a linenfold dado in bog oak (the bark ramp, so warm-oak furniture stands off it); two windows in dressed
+  stone with intersecting tracery, both masks over one town picture (`townView`: the moon, the cathedral's scaffolded
+  tower, the houses across the street); a warm stone chimney breast to the ceiling and a chimneypiece at his scale
+  (`HEARTH`: 54 x 40 under a depressed arch, the bell on its keystone; `src/hearths.js` lodge fire lowered to match;
+  the fender and firedogs are on the tiles layer so the fire burns behind them); a tester bed; arched bookcases with a
+  reading man's things; a brass corona, sconces and mantel candlesticks (baked flames: `P.lights`); a writing table,
+  a longcase clock, a globe, his trunks, his hat and sword by the door;
+  Castle Velscour in oils, his forebear over the mantel, the chart of the Long Road. Light: `lampPool` is the one
+  rule for every candle (a cut octagon and a small heart; on the damask judged by the quarter lozenge of the weave);
+  cold moon bars fall from each window light; shade is laid in hard bands and follows the braces under the cornice.
+  The map on the stair wall is a chart of the Long Road on vellum between two rollers (`roadMap`: Bellmourn, the
+  Gallowswood, Phobos, Castle Velscour ringed in red). The longcase clock has a glazed door; its pendulum is the
+  game's (`drawPendulum` in src/hearths.js, called from src/main.js after the candle pools; geometry in
+  `LODGE_CLOCK`, src/town.js, which src/hearths.js must not import: the town's import graph is circular with it).
+  Three breakable candles on the ground floor and one by the bed (src/town.js). **Both critics (art director,
+  environmental technical artist) APPROVED in round 2 of 3**; their optional notes were applied unreviewed. Left: on a
+  phone the D-pad covers the hearth's west jamb (a HUD matter); the damask's light still shows a 6 px tooth along
+  the weave; the room's title is still "The Tolling Bell" (it reads as the inn's best chamber).
 
 ### The world directive pass · 15 December 2026 (branch `claude/friendly-einstein-ntzuos`)
 
@@ -217,10 +240,13 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
   is a bare brick wedge; the Coal Hole and the gaol passage are plain; the Long Cellar's floor is flat for 60 tiles;
   switchback flights are nearly the area's only way up; the relic wants a plinth; back walls share the masonry's
   herringbone. Rat, mold, dusk bat and slime were redrawn (the slime's last two fade frames have no highlight).
-* **Open stairs (all areas).** An open flight is climbed by holding UP at its foot (a prompt shows); otherwise he walks
-  on under it; stepping off a landing onto its head takes it down (`openStair`, `floorAt(.., noOpen)` in `src/world.js`,
-  the grounded branch of `src/player.js`). Stairs built solid underneath are walked as before. On a stair he and the
-  foes glide along the ramp and settle onto the tread when they stop.
+* **Open stairs (all areas).** No button climbs a flight any more. `flightAt` (`src/rooms.js`) reads every open flight
+  as a *bridge* (the only way between two places: walked onto by itself), a *ledge* (a way runs on under it, or its
+  foot is by a door or a thing: walked under, jumped onto like a one-way platform, DOWN + jump drops through) or a
+  *landing* (switchbacks: climbed from the foot; the flight he just came down, `p.cameDown`, is walked under to the
+  next). `floorAt(.., noOver, skip, land)` in `src/world.js` and the grounded branch of `src/player.js` carry it out;
+  the reach checkers walk a bridge the same way. Stairs built solid underneath are walked as before. On a stair he and
+  the foes glide along the ramp and settle onto the tread when they stop.
 * **The plan is now the same on every engine.** `castle.js` shuffled its font, wayring and secret rooms with a
   random-comparator sort, which node and each browser order differently: the checker had been walking a castle nobody
   played. It is a seeded shuffle now, so **those small rooms moved** (old saves standing in one fall back to the room's

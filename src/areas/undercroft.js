@@ -48,7 +48,7 @@ const ROOM = {
   undercroft_l(r, K) {
     U(K); K.air(1, 2, 38, 47);
     K.plat(19, 22, 6, TREAD).plat(17, 18, 2, LIP).solid(16, 10, 38, 11);
-    upS(K, 4, 21, 12); K.solid(1, 22, 14, 23); dnS(K, 15, 22, 12); K.solid(22, 34, 38, 35); upS(K, 10, 45, 12); trap(r, 17);
+    upS(K, 4, 21, 12); K.solid(1, 22, 14, 23); dnS(K, 15, 22, 12); K.solid(22, 34, 38, 35); upS(K, 8, 47, 14); trap(r, 17);   // the last flight runs down to the floor
     K.wall('vault_herring', 0, 0, 39, 49).band('bottle_bins', 16, 38, 10, { dim: 0.45 }).band('cask_cradles', 1, 38, 48).band('brick_arcade', 22, 38, 34, { dim: 0.45 });
     K.prop('stave_barrel', 34, 10).prop('hogshead_ash', 30, 10).prop('cask_chocks', 5, 22).prop('bottle_crate', 34, 34).prop('salt_barrel', 30, 34).prop('cask_stillage', 28, 48).prop('sack_tall', 34, 48)
       .prop('cellar_torch', 3, 17).prop('cellar_torch', 36, 29).prop('cellar_torch', 4, 43).prop('extras/web_ul', 2, 4);
@@ -59,7 +59,7 @@ const ROOM = {
   // flight back. The east floors are reached by the drop from the landing above, or the leap across the well.
   undercroft_m(r, K) {
     U(K, 'end_grain'); K.air(1, 2, 38, 97);
-    for (const f of [23, 48]) { K.solid(1, f, 17, f + 1); dnS(K, 18, f, 13); K.solid(26, f + 13, 38, f + 14); upS(K, 14, f + 24, 12); K.solid(23, f, 38, f); }
+    for (const f of [23, 48]) { const o = f === 48 ? 1 : 0; K.solid(1, f, 17, f + 1); dnS(K, 18, f, 13); K.solid(26 - o, f + 13, 38, f + 14); upS(K, 14 - o, f + 24, 12); K.solid(23, f, 38, f); }   // o: over the cask ramp the flight up starts where the ramp does (a fork: up, or on down)
     K.solid(1, 73, 12, 97).down(13, 73, 25, 97).solid(23, 73, 38, 73);   // the lowest storey: one long cask ramp, built solid, down to the font's door
     K.wall('vault_herring', 0, 0, 39, 99).band('pier_hall', 1, 38, 23, { dim: 0.5 }).band('cask_cradles', 1, 38, 48).band('vat_row', 1, 38, 73, { dim: 0.45 }).band('carved_tuns', 13, 38, 98, { dim: 0.45 });
     K.prop('bgobj/jib_hoist', 28, 73, { dim: 0.3 }).prop('stave_barrel', 4, 23).prop('hogshead_ash', 8, 48).prop('grain_sacks', 34, 48).prop('bottle_bin', 5, 73).prop('sack_truck', 33, 73).prop('demijohn', 31, 36)
@@ -172,8 +172,8 @@ const ROOM = {
   },
   // The Dumbwaiter: the through way runs along its floor; a flight and a half climb past the hoist to the west door.
   undercroft_w(r, K) {
-    U(K, 'end_grain', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 12, 49);
-    upS(K, 15, 72, 12); K.solid(27, 61, 38, 62); dnS(K, 13, 48, 13);
+    U(K, 'end_grain', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 13, 49);
+    upS(K, 15, 72, 12); K.solid(27, 61, 38, 62); dnS(K, 14, 48, 13);   // its foot on the head of the flight below, where the landing starts
     K.wall('vault_herring', 0, 0, 39, 74).band('pipework_wall', 1, 38, 73, { dim: 0.45 }).band('bin_doors', 1, 12, 48, { dim: 0.5 }).band('lantern_ribs', 13, 38, 34, { dim: 0.25 }).band('cobweb_beams', 1, 38, 33, { dim: 0.25 });
     K.prop('bgobj/dumbwaiter_shaft', 33, 61, { dim: 0.12 }).prop('sack_truck', 30, 73).prop('grain_sacks', 34, 73).prop('call_bell', 24, 68).prop('stave_barrel', 4, 48).prop('cellar_torch', 4, 68).prop('cellar_torch', 6, 43).prop('rope_coil', 29, 61);
     K.hang('tackle_block', 20, 21);

@@ -15,9 +15,14 @@ and three DS games) and of the platformer-design literature (sources at the foot
   under them: walked under, jumped through), galleries, terraces, a mason's scaffold, bell frames, and under every vault
   hatch a *vice* (the spiral stair of a turret in section: `vice()` in the cloister file). A climb of bare ledges is
   allowed once an area, as that room's whole idea (the Mason's Tower).
-* **An open flight is climbed by holding UP at its foot** (a prompt shows there); otherwise he walks on under it, so a
-  way may run past a stair's foot. Stepping off a landing onto the head of a flight takes it down by itself. A stair
-  built solid underneath (a ramp, a mound) is simply walked. Flights always run all the way to the floor they stand on.
+* **An open flight needs no button; the room says how it is walked** (`flightAt` in `src/rooms.js`). A flight that is
+  the only way between two places (its floor ends at a wall or a drop a few tiles past its foot) is a *bridge*: he
+  walks onto it by himself. A flight with a way running on under it (five tiles or more past the reach of its body), or
+  whose foot stands by a door, a chest or a font, is a *ledge*: he walks under it and jumps onto it like a one-way
+  platform (DOWN + jump drops through). Switchback flights are *landings*: walked up from the foot, and the one he has
+  just come down is walked under to the next flight down. Stepping off a landing onto the head of a flight takes it
+  down by itself. A stair built solid underneath (a ramp, a mound) is simply walked. Flights always run all the way to
+  the floor they stand on.
 * **Safe pocket at every door**: nothing stands within 150 px of a doorway, and the first thing in a room can be read
   before it can hurt. Jumps are 3 to 4 tiles up, 6 across at most (the checker walks every room with a 4-tile jump);
   what is hard is what overlaps the jump, never the distance.
