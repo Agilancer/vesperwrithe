@@ -133,7 +133,7 @@ const R = plateRig({
   skirt: (L, { T, g, p }) => { if (!p.noSkirt) tabardSkirt(L, T, g, p); },
   skirtSep: BL[0],
   front: (L, ctx) => loose(L, ctx.T, ctx.p),
-  glow: (L, { T, g, p }) => { if (p.jab) streak(L, { len: p.jab.len, h: g.armN.hand, u: g.wu }, T); },
+  glow: (L, { T, g, p }) => { if (p.jab) streak(L, { len: p.jab.len, h: g.armN.hand, u: g.wu, slide: p.slide }, T); },
 });
 const { P, solve, tipOf, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
@@ -152,11 +152,12 @@ function tabardSkirt(L, T, g, p) {
 }
 
 // ---- the spear: an ash shaft, lit along its upper side; an iron socket and a leaf-shaped head of steel, its edges and
-// ridge catching the light; an iron shoe at the butt. FORE px of shaft ahead of the near fist to the socket, BUTT behind
+// ridge catching the light; an iron shoe at the butt. FORE px of shaft ahead of the near fist to the socket, BUTT behind;
+// p.slide runs the whole shaft that far forward through the fists (the thrust: the rear hand drives it through the lead)
 const FORE = 26, SOCK = 3, HEADL = 8, BUTT = 18, WLEN = FORE + SOCK + HEADL;
 R.cfg.wlen = WLEN;
-function spear(L, h, u, p) {
-  const n = p.lying ? [u[1], -u[0]] : perp(u), lt = litSide(n), dm = p.far ? 1 : 0;
+function spear(L, h0, u, p) {
+  const h = add(h0, u, p.slide || 0), n = p.lying ? [u[1], -u[0]] : perp(u), lt = litSide(n), dm = p.far ? 1 : 0;
   bar(L, h, u, -BUTT, FORE, 0.5, (t, s) => (t < -BUTT + 2 ? IR[s > 0 ? 4 : 2] : s > 0 ? WD[4 - dm] : WD[2 - dm]));
   bar(L, add(h, u, FORE), u, 0, SOCK, 0.7, (t, s) => IR[s > 0.3 ? 4 : s > -0.3 ? 3 : 1]);
   local(L, add(h, u, FORE + SOCK), u, n, HEADL + 2, (a, b) => {
@@ -173,7 +174,7 @@ function spear(L, h, u, p) {
 // the thrust's streak: one tapered line off the shaft on its lit side, clear of its outline, from behind the head back toward the
 // fists, in the steel's own ramp, solid near the head and breaking into dither behind
 function streak(L, st, T) {
-  const h = T(st.h), u = st.u, n = lit(perp(u)), l = st.len;
+  const u = st.u, h = add(T(st.h), u, st.slide || 0), n = lit(perp(u)), l = st.len;
   for (let t = 0; t < l; t += 0.5) {
     const q = add(add(h, u, FORE + SOCK + 1 - t), n, 2.6), x = Math.floor(q[0]), y = Math.floor(q[1]), k = t / l;
     if (k > 0.6 && bayer(x, y) < (k - 0.6) * 2.2) continue;
@@ -206,13 +207,14 @@ function anims() {
   }), { adv: 3.25 })) };
 
   // the jab: he draws the spear back along his hip, the point coming down level with your breast and the weight on the
-  // back foot (held: the tell); he steps in and drives it straight out, the arms locked, the point at your breast, held;
+  // back foot (held: the tell); he steps in and drives it straight out, the arms locked and the shaft run on through the
+  // lead fist (his hips stay over his feet), the point at your breast, held;
   // he draws it back, the front foot lifting as he comes back onto the guard
   const RF = [-6, 0, 0], FN = GUARD.fn;
   const a0 = P({ hip: [-1, 31], lean: 1, anT: [7, 36.5], w: 94, both: -13, fn: FN, ff: RF });
   const a1 = P({ hip: [-4, 28], lean: -4, curl: -2, tw: -0.7, anT: [-6, 37], w: 90, both: -11, fn: FN, ff: RF, ht: -1 });
   const a2 = P({ hip: [3, 29], lean: 8, curl: 2, tw: 0.4, anT: [17, 39], w: 90, both: -12, fn: [14, 3.5, -8], ff: RF, ht: 1, jab: { len: 18 } });
-  const LUNGE = { hip: [10, 27], lean: 16, curl: 3, tw: 1.5, anT: [32, 40], w: 90, both: -11, fn: [21, 0, 0], ff: [-6, 0.5, 6], ht: 2 };
+  const LUNGE = { hip: [7, 27], lean: 16, curl: 3, tw: 1.5, anT: [29, 40], w: 90, both: -11, slide: 3, fn: [19, 0, 0], ff: [-6, 0.5, 6], ht: 2 };
   const a3 = P({ ...LUNGE, jab: { len: 26 } });
   const a4 = P(LUNGE);
   const a5 = P({ hip: [3, 29], lean: 7, curl: 2, tw: 0.4, anT: [17, 37], w: 94, both: -12, fn: [12, 4, -10], ff: RF, ht: 1 });
