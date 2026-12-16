@@ -242,6 +242,7 @@ const flashOf = (e) => (e.flash > 3 ? 'hit1' : e.flash ? 'hit2' : e.tg && e.tg.k
 const AGILE = { rogues: 1, cutpurses: 1, lycans: 1, beasts: 1, ghouls: 1, heads: 1, gaol: 1, demons: 1, merfolk: 1, insects: 1 };
 const HEAVYF = { greatknight: 1, executioner: 1, hammerknight: 1, bellwarden: 1, boneshield: 1, redshield: 1, shieldknight: 1, hollowplate: 1 };
 const RANGEDK = {};
+const DRILL = { knights: 1, servants: 1, constructs: 1, casters: 1, rogues: 1, cutpurses: 1, magi: 1, citydead: 1, lords: 1, soldiery: 1 };
 const ATK_RE = /^(attack|cut|cleave|chop|slash|stab|thrust|thrustUp|sweep|bash|lash|lunge|jab|poke|pound|toll|bite|claw|rake|smash|slam|swipe|strike|leap|pounce|swing|hack|gore|maul)/;
 const RANGED_RE = /^(cast|throw|shoot|aim|lob|fire|volley|spit|hurl|loose|toss)/;
 const FREE_ST = /^(idle|walk|wait|hover|move|run|stalk|pace|perch|circle|flee|back|block)$/;
@@ -350,8 +351,8 @@ function choreo(e, st) {
   h.push(e.x); if (h.length < 19) return; h.shift(); if (Math.abs(h[17] - h[0]) >= 1) return; h.length = 0;
   if (F.navStep(e, e.face * 2) === 0 && e.mv) return;
   const s = Math.sign(F.dx(e)) || e.face; if (s !== e.face && !F.step(e, s * 2)) { e.face = s; return; }
-  if (FREE_ST.test(e.state || '') && e.state !== 'walk' && !F.hopBack(e)) e.face = -e.face;
-  else if (e.state === 'walk') { e.state = 'idle'; setAnim(e, 'idle'); e.wait = 12; }
+  if (DRILL[e.fam] && e.state === 'walk') { e.state = 'idle'; setAnim(e, 'idle'); e.wait = 12; }   // a drill decides again from idle
+  else if (!F.hopBack(e)) e.face = -e.face;   // any other family keeps its own state: a hop back, or it turns about
 }
 function flank() {
   if (G.tick % 20) return; const p = G.player; if (p.dead) return;
