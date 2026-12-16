@@ -27,7 +27,7 @@ const { W, strip, clouds, mist, castle, castleLights, basalt, cyclo, coping, pol
 
 // a far road traversing a crag face: a run of parapet (lit top) with the cut's shadow under it, tiny banner poles at intervals; brazier coals at the turns go in lights
 export function farRoad(B, pts, o = {}) { for (let i = 0; i + 1 < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.ceil(Math.abs(x1 - x0)); for (let k = 0; k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n);
-      B.px(x, y - 1, St[4]); B.px(x, y, at(CY, 2.6)); B.px(x, y + 1, Dp[0]); B.px(x, y + 2, Dp[0]); B.px(x, y + 3, Dp[1]); if (o.poles && k % (o.poles) === 12) { B.vline(x, y - 8, y - 2, Bk[1]); B.rect(x - 3, y - 8, 3, 3, Cp[1]); } } } }
+      B.px(x, y - 2, St[4]); B.px(x, y - 1, at(CY, 3)); B.px(x, y, at(CY, 2.2)); B.px(x, y + 1, Dp[0]); B.px(x, y + 2, Dp[0]); B.px(x, y + 3, Dp[1]); if (o.poles && k % (o.poles) === 12) { B.vline(x, y - 8, y - 2, Bk[1]); B.rect(x - 3, y - 8, 3, 3, Cp[1]); } } } }
 
 // 1: CASTLE VELSCOUR on its crag against the storm
 export const velscourStorm = strip(256, { top: 0.3, bot: 3.6, moon: [456, 36, 11], stars: 18, starsY: 40 }, (ctx, H, T) => { const cx = 256, yb = 164;
@@ -36,11 +36,11 @@ export const velscourStorm = strip(256, { top: 0.3, bot: 3.6, moon: [456, 36, 11
   clouds(T, { y: 58, h: 12, seed: 9, base: 0.4, step: 8, x0: 380, x1: 530, lit: 0.7 });
   const J = (x, a, sd) => Math.round(a * (pn(x, 16, sd) - 0.5) + (a * 0.6) * (pn(x, 8, sd + 1) - 0.5));
   ctx.layer(0.5, (B) => { P.cragMasses(B, [
-      { x0: 60, x1: 460, top: (x) => yb - 2 + J(x, 6, 1), t: -0.4, step: 6, cleft: false },
-      { x0: 440, x1: 650, top: (x) => 196 + Math.round(Math.abs(wrapd(x, 30)) * 0.12) + J(x, 10, 2), step: 10 },
-      { x0: 330, x1: 470, top: (x) => yb + 10 + Math.round(Math.max(0, x - 400) * 0.5) + J(x, 8, 3), step: 8 },
-      { x0: 30, x1: 190, top: (x) => yb + 14 + Math.round(Math.max(0, 110 - x) * 0.45) + J(x, 8, 4), step: 9 },
-      { x0: 170, x1: 350, top: (x) => yb + 30 + J(x, 10, 5), step: 10, t: 0.2 }], H, { seed: 3, w: [4, 7] });
+      { x0: 60, x1: 460, top: (x) => yb - 2 + J(x, 6, 1), t: -0.4, step: 6, cleft: false, tiers: [196, 226] },
+      { x0: 440, x1: 650, top: (x) => 196 + Math.round(Math.abs(wrapd(x, 30)) * 0.12) + J(x, 10, 2), step: 10, tiers: [232] },
+      { x0: 330, x1: 470, top: (x) => yb + 10 + Math.round(Math.max(0, x - 400) * 0.5) + J(x, 8, 3), step: 8, tiers: [204, 236] },
+      { x0: 30, x1: 190, top: (x) => yb + 14 + Math.round(Math.max(0, 110 - x) * 0.45) + J(x, 8, 4), step: 9, tiers: [210, 238] },
+      { x0: 170, x1: 350, top: (x) => yb + 30 + J(x, 10, 5), step: 10, t: 0.2, tiers: [222] }], H, { seed: 3, w: [4, 7] });
     farRoad(B, [[2, 250], [148, 236], [70, 220], [210, 206], [166, 194], [236, 184]], { poles: 26 }); farRoad(B, [[508, 248], [388, 238], [446, 222], [336, 210], [300, 196]], { poles: 30 }); });
   const lights = []; ctx.layer(0.3, (B) => lights.push(...castle(B, cx, yb, 0.76, { seed: 4, litP: 0.8 })));
   castleLights(T, lights); for (const [x, y] of [[148, 235], [70, 219], [210, 205], [166, 193], [388, 237], [446, 221], [336, 209]]) coals(T, x, y - 2);

@@ -60,6 +60,7 @@ export const sluiceWheel = () => mk(420, 358, (T) => { const cx = 214, cy = 146,
   // tide and weed on everything standing in the river
   for (const [x0, x1] of [[L0, L0 + pw], [L1 - pw, L1], [g0 - 16, g1 + 16]]) { K.tideLine(T, x0, x1, tide, { band: 4 }); K.weed(T, x0, x1, tide + 1, 9, { seed: x0, dens: 0.7 }); K.barnacles(T, x0, x1, tide + 3, yW, { seed: x0, dens: 0.5 }); }
   for (const [xa, xb] of [[L0 + pw, cx - 78], [cx + 80, L1 - pw - 18]]) { for (let x = xa + 6; x < xb; x += 30) K.timber(T, x, dk - 26, x + 4, dk, { R: Bk, b: 2.2 }); K.timber(T, xa, dk - 28, xb, dk - 24, { R: Bk, b: 2.4, end: true }); K.timber(T, xa, dk - 14, xb, dk - 12, { R: Bk, b: 1.8 }); }
+  K.lantern(T, L0 + pw + 22, 60); K.lantern(T, L1 - pw - 22, 60, { lit: false });
   // the wheel, standing proud of all of it, then the ladder up the right post, then the river
   greatWheel(T, cx, cy, R, { spokes: 12, pegs: 20, hub: 18, pegL: 10, b: 1.5 });
   { const lx = L1 - pw - 16; for (let y = dk - 2; y < yW; y++) { T.px(lx, y, Wd[1]); T.px(lx + 1, y, Wd[2]); T.px(lx + 10, y, Wd[2]); T.px(lx + 11, y, Wd[3]); if ((y - dk) % 9 === 4) T.hline(lx + 2, lx + 9, y, Wd[3]); } }
@@ -100,15 +101,15 @@ export const drownedHouse = () => mk(240, 340, (T) => { const S = new Cv(240, 34
   for (const fy of [176, 262]) { K.timber(S, x0 - 4, fy, x0 + w + 4, fy + 7, { R: Bk, b: 2.4, end: true }); for (let x = x0 + 8; x < x0 + w - 6; x += 15) { S.rect(x, fy + 1, 4, 4, Bk[3]); S.px(x + 3, fy + 1, Bk[4]); } }
   K.timber(S, x0, top, x0 + 9, 340, { R: Bk, b: 2 }); K.timber(S, x0 + w - 9, top, x0 + w, 340, { R: Bk, b: 2.3 });
   for (const f of F) K.loophole(S, cx, f.y1, { w: 40, h: 62, sill: 8 });
-  for (const [dx, i, lt, sh] of [[36, 1, false, -1], [132, 1, true, 0], [36, 2, false, 0], [132, 2, false, 1]]) K.window(S, x0 + dx, F[i].y1 - 76, 24, 32, { lit: lt, dim: 0.6, shutter: sh, fR: Bk });
+  for (const [dx, i, lt, sh] of [[36, 1, false, -1], [132, 1, true, 0], [36, 2, false, 0], [132, 2, false, 1]]) K.window(S, x0 + dx, F[i].y1 - 76, 24, 32, { lit: lt, dim: -0.8, shutter: sh, fR: Bk, sR: Wd, sb: 1.2 });
   K.gable(S, x0 - 6, x0 + w + 6, top, 64, { fill: 'boards', bw: 6, seed: 7 }); K.eave(S, x0 - 8, x0 + w + 8, top - 2, 4);
   { const ey = top - 26; S.rect(cx - 6, ey, 12, 11, Bk[2]); S.hline(cx - 6, cx + 5, ey, Bk[4]); S.vline(cx + 5, ey + 1, ey + 10, Bk[3]); S.rect(cx - 3, ey + 3, 5, 5, Bk[0]); S.rect(cx - 2, ey + 4, 3, 3, Wd[2]); K.block(S, cx, ey + 11, 8); K.rope(S, cx - 1, ey + 22, cx - 1, top + 50, 0); K.rope(S, cx + 2, ey + 22, cx + 2, top + 36, 0); K.hook(S, cx - 1, top + 50); }
   K.tideLine(S, x0, x0 + w, 236, { band: 4 }); K.weed(S, x0, x0 + w, 237, 8, { seed: 3, dens: 0.55 }); K.barnacles(S, x0, x0 + w, 238, 250, { seed: 4, dens: 0.22 });
   for (let y = 0; y < 340; y++) { const sh = Math.round((310 - y) / 15); for (let x = 0; x < 240; x++) { const c = S.get(x, y); if (c >>> 24) T.px(x + sh, y, c); } }
   // things half sunk, then the silt heaped to the first-floor sills, smooth and wet, and a skin of water in front
-  K.barrel(T, 62, 304, 30, 22, { b: 1.2 }); K.spar(T, 176, 312, 222, 252, 6, 4, { R: Bk, b: 2.2 }); for (let i = 0; i < 4; i++) T.px(220 - i, 254 + i, Bn[1]);
-  for (let x = 2; x < 236; x++) { const q = (x - 2) / 234, t2 = 298 - Math.round(15 * Math.sin(q * Math.PI) * (0.82 + 0.18 * pn(x, 32, 2))); for (let y = t2; y < 328; y++) { const d = y - t2; T.px(x, y, d === 0 ? Cd[2] : d === 1 ? Dt[2] : d < 6 ? Dt[1] : K.vnoise(x / 14, y / 5, 3) > 0.64 ? Ea[2] : Dt[0]); } }
-  for (const [bx, by] of [[40, 300], [150, 291], [196, 296]]) { T.hline(bx, bx + 3, by, Bn[1]); T.px(bx + 1, by - 1, Bn[2]); }
+  K.barrel(T, 62, 286, 30, 22, { b: 1.2 }); K.spar(T, 176, 300, 222, 236, 6, 4, { R: Bk, b: 2.2 }); for (let i = 0; i < 4; i++) T.px(220 - i, 238 + i, Bn[1]);
+  for (let x = 2; x < 236; x++) { const q = (x - 2) / 234, t2 = 278 - Math.round(8 * Math.sin(q * Math.PI) * (0.8 + 0.2 * pn(x, 32, 2))); for (let y = t2; y < 328; y++) { const d = y - t2; T.px(x, y, d === 0 ? Cd[2] : d === 1 ? Dt[2] : d < 5 ? Dt[1] : K.vnoise(x / 34, y / 9, 3) > 0.74 ? Ea[1] : Dt[0]); } }
+  for (const [bx, by] of [[40, 284], [150, 272], [196, 278]]) { T.hline(bx, bx + 3, by, Bn[1]); T.px(bx + 1, by - 1, Bn[2]); }
   K.water(T, 0, 240, 328, 340, { seed: 5 }); for (const [px, h] of [[10, 74], [230, 50]]) K.pile(T, px, 328 - h, 340, { w: 9, tide: 318, top: px > 100 ? 'broken' : 'round', seed: px, b: 1.3 }); });
 
 export const ITEMS = [

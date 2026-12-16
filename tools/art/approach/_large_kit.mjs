@@ -132,11 +132,11 @@ export function hook(img, x, y, o = {}) { const R = o.R ?? I; for (let j = 0; j 
 const HORN_O = [[1.2, -0.3], [3.8, 0.0], [6.2, 1.2], [7.9, 3.4], [8.7, 6.4], [8.4, 9.0], [7.5, 10.2], [8.0, 11.6], [7.3, 14.0]];
 const HORN_I = [[7.3, 14.0], [6.3, 11.4], [6.1, 8.4], [5.6, 5.8], [4.4, 3.8], [2.8, 2.9], [1.2, 2.8]];
 const FLAME = [[0.0, 1.6], [-1.7, 3.4], [-1.9, 5.6], [-1.2, 8.2], [-0.2, 10.4], [0.4, 12.6], [1.5, 10.0], [1.9, 7.4], [1.8, 4.8], [1.3, 2.9]];
-export function flameHorns(img, cx, yb, sz, col) {
-  const m = new Shape(img.w, img.h), s = sz / 14, X = (v) => cx + v * s, Y = (v) => yb + 0.5 - v * s;
-  for (const side of [-1, 1]) m.poly([...HORN_O, ...HORN_I].map(([u, v]) => [cx + side * u * s + (side < 0 ? 0 : 0), Y(v)]), 1);
-  m.poly(FLAME.map(([u, v]) => [X(u) + 0.5, Y(v)]), 2);
-  for (let i = -Math.round(2.6 * s); i < Math.round(2.6 * s); i++) for (let j = 0; j < Math.max(2, Math.round(1.8 * s)); j++) m.set(cx + i, yb - j, 1);
+export function flameHorns(img, cx, yb, sz, col, xf) {
+  const m = new Shape(img.w, img.h), s = sz / 14, T = xf || ((x, y) => [x, y]), Y = (v) => yb + 0.5 - v * s, bw = Math.round(2.6 * s), bh = Math.max(2, Math.round(1.8 * s));
+  for (const side of [-1, 1]) m.poly([...HORN_O, ...HORN_I].map(([u, v]) => T(cx + side * u * s, Y(v))), 1);
+  m.poly(FLAME.map(([u, v]) => T(cx + u * s + 0.5, Y(v))), 2);
+  m.poly([[cx - bw, yb + 1], [cx + bw, yb + 1], [cx + bw, yb + 1 - bh], [cx - bw, yb + 1 - bh]].map(([x, y]) => T(x, y)), 1);
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const p = m.get(x, y); if (!p) continue; const e = m.get(x + 1, y) !== p ? 'r' : m.get(x, y - 1) !== p ? 't' : m.get(x - 1, y) !== p ? 'l' : m.get(x, y + 1) !== p ? 'b' : ''; col(x, y, e, p === 2); }
   return m; }
 
@@ -179,24 +179,38 @@ export function halberd(img, x, yb, h, o = {}) { const top = yb - h, f = !!o.fli
   for (let j = top + 20; j < top + 30; j++) { img.px(f ? x + 2 : x - 1, j, I[2]); } img.px(f ? x + 2 : x - 1, top + 24, I[4]);
   for (let j = yb - 4; j < yb; j++) { img.px(x, j, I[2]); img.px(x + 1, j, I[3]); }
   HALB.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue; const X = f ? x + 1 - (i - 5) : x + (i - 5); img.px(X, top + j, C[ch]); } }); }
-// a pavise: a tall standing shield of boards under hide, gesso and paint, gently convex across (banded), a raised spine down its middle, its
-// head a shallow arch, two iron foot-spikes to plant it, a black border and the flame horns on blood red. (x, y) top left, h to the foot of the
-// board (the spikes go 3 below); o.wear chips to pale gesso; o.bolt [x, y] a crossbow bolt stuck in it; o.feet false for a racked one.
-export function pavise(img, x, y, w, h, o = {}) { const seed = o.seed ?? 1, sp = Math.max(4, Math.round(w * 0.2)), s0 = Math.round((w - sp) / 2), F = o.R ?? CP, fb = o.b ?? 2, arch = o.arch ?? 3;
-  const topAt = (i) => Math.round(arch * (1 - Math.pow(((i + 0.5) / w - 0.5) * 2, 2)));
-  for (let i = 0; i < w; i++) { const t0 = arch - topAt(i); for (let j = t0; j < h; j++) { let t = fb;
-    const border = i < 2 || i >= w - 2 || j < t0 + 2 || j >= h - 2, spine = i >= s0 && i < s0 + sp, u = (i + 0.5) / w;
-    if (border) { img.px(x + i, y + j, (i === w - 1 || j === t0) ? DP[3] : i === w - 2 || j === t0 + 1 ? DP[2] : DP[1]); continue; }
-    if (spine) { const v = (i - s0 + 0.5) / sp; t = fb + (v < 0.25 ? -1 : v > 0.6 ? 1 : 0); }
-    else { t = fb + (u < 0.16 ? -1 : u > 0.72 && u < 0.92 ? 1 : 0); if (i === s0 - 1) t -= 1; }
-    if (j === t0 + 2) t += 1;
-    img.px(x + i, y + j, idx(F, cl(t, 0, 4))); } }
-  if (o.device !== false) flameHorns(img, x + Math.round(w / 2), y + Math.round(h * 0.5), o.dsz ?? Math.max(9, Math.round(Math.min((w - 6) / 1.25, h * 0.34))), (X, Y, e, fl) => { const D = o.dev; if (D) img.px(X, Y, idx(D, (fl ? 3 : 2) + (e === 'r' || e === 't' ? 1 : 0))); else img.px(X, Y, fl ? (e === 'r' ? DP[2] : DP[1]) : e === 'r' || e === 't' ? DP[2] : DP[0]); });
-  if (o.band !== false) for (let i = 2; i < w - 2; i++) { img.px(x + i, y + Math.round(h * 0.7), DP[1]); img.px(x + i, y + Math.round(h * 0.7) + 1, DP[0]); img.px(x + i, y + Math.round(h * 0.7) + 3, DP[1]); }
-  for (let k = 0; k < (o.wear ?? 3); k++) { const ex = x + 2 + Math.floor(H(k, seed, 3) * (w - 6)), ey = y + 4 + Math.floor(H(k, seed, 5) * (h - 9)), ww = 2 + Math.floor(H(k, seed, 7) * 2);
-    for (let i = 0; i < ww; i++) { over(img, ex + i, ey, HM[2]); if (i < ww - 1) over(img, ex + i, ey + 1, HM[1]); } }
-  if (o.feet !== false) for (const fx of [x + 3, x + w - 5]) for (let j = 0; j < 3; j++) { img.px(fx, y + h + j, I[2]); if (j < 2) img.px(fx + 1, y + h + j, I[3]); }
-  if (o.bolt) { const [bx, by] = o.bolt; for (let i = 0; i < 10; i++) img.px(bx - i, by + (i > 6 ? 1 : 0), i < 7 ? WD[i & 1 ? 3 : 4] : HM[i & 1 ? 2 : 3]); img.px(bx - 8, by, HM[4]); img.px(bx, by + 1, DP[0]); img.px(bx + 1, by, DP[0]); } }
+// a pavise: a tall standing shield of boards under hide, gesso and paint: a flat face with a raised keel down its middle, its head a shallow
+// arch, a dark bordure, the field blood red over a black base parted by three flame tongues, the flame horns on the red; two iron foot-spikes
+// to plant it. pavCol(u, v) gives the face's colour at a pixel of it, so it can be laid straight (pavise) or leaning (paviseLean), rasterised
+// at its angle. (x, y) top left, h to the foot of the board (the spikes go 3 below); o.wear chips to pale gesso; o.bolt [u, v] a bolt in it.
+function pavCol(w, h, o) { const sp = Math.max(4, Math.round(w * 0.2)), s0 = Math.round((w - sp) / 2), F = o.R ?? CP, fb = o.b ?? 2, arch = o.arch ?? 3, base = o.base ?? 0.68, seed = o.seed ?? 1;
+  const topAt = (u) => arch - Math.round(arch * (1 - Math.pow(((u + 0.5) / w - 0.5) * 2, 2)));
+  const wear = new Set(); for (let k = 0; k < (o.wear ?? 3); k++) { const ex = 3 + Math.floor(H(k, seed, 3) * (w - 7)), ey = 5 + Math.floor(H(k, seed, 5) * (h - 10)), ww = 2 + Math.floor(H(k, seed, 7) * 2); for (let i = 0; i < ww; i++) { wear.add(ex + i + ',' + ey); if (i < ww - 1) wear.add(ex + i + ',' + (ey + 1) + 'd'); } }
+  return (u, v) => { if (u < 0 || u >= w || v < topAt(u) || v >= h + 3) return 0;
+    if (v >= h) return (u === 3 || u === w - 5) ? I[2] : (u === 4 || u === w - 4) && v < h + 2 ? I[3] : 0;
+    const t0 = topAt(u); if (u < 2 || u >= w - 2 || v < t0 + 2 || v >= h - 2) return (u === w - 1 || v === t0) ? DP[3] : (u === w - 2 || v === t0 + 1) ? DP[2] : DP[1];
+    const keel = u >= s0 && u < s0 + sp, kv = (u - s0 + 0.5) / sp, tongue = Math.round(Math.abs(Math.sin(((u - 2) / (w - 4)) * Math.PI * 3)) * 4), black = v >= Math.round(h * base) - tongue;
+    if (o.broken && u > w - 10 && v < t0 + 12 - Math.round((w - 1 - u) * 1.1) + ((u * 7) % 3)) return 0;
+    if (o.broken && u > w - 11 && v < t0 + 14 - Math.round((w - 1 - u) * 1.1) + ((u * 7) % 3)) return WD[3 + (u & 1)];
+    if (wear.has(u + ',' + v)) return HM[2]; if (wear.has(u + ',' + v + 'd')) return HM[1];
+    if (black) { const t = 1 + (keel ? (kv < 0.3 ? 0 : kv > 0.6 ? 2 : 1) : u > w - 5 ? 1 : 0) + (v === Math.round(h * base) - tongue ? 1 : 0); return DP[cl(t, 0, 4)]; }
+    let t = fb; if (keel) t = fb + (kv < 0.3 ? -1 : kv > 0.65 ? 1 : 0) + (kv > 0.85 && v < h * 0.3 ? 1 : 0); else { if (u === s0 - 1) t -= 1; if (u >= w - 4) t += 1; if (u < 4) t -= 1; }
+    if (v === t0 + 2) t += 1; return idx(F, cl(t, 0, 4)); }; }
+const pavDev = (o) => (img, X, Y, e, fl) => { const D = o.dev; if (D) img.px(X, Y, idx(D, (fl ? 3 : 2) + (e === 'r' || e === 't' ? 1 : 0))); else img.px(X, Y, fl ? (e === 'r' ? DP[2] : DP[1]) : e === 'r' || e === 't' ? DP[2] : DP[0]); };
+export function pavise(img, x, y, w, h, o = {}) { const f = pavCol(w, h, o); for (let v = 0; v < h + 3; v++) for (let u = 0; u < w; u++) { const c = f(u, v); if (c && (o.feet !== false || v < h)) img.px(x + u, y + v, c); }
+  const dsz = o.dsz ?? Math.max(9, Math.round(Math.min((w - 6) / 1.3, h * 0.3))), dcx = x + Math.round(w / 2), dyb = y + Math.round(h * 0.56), D = pavDev(o);
+  if (o.device !== false) flameHorns(img, dcx, dyb, dsz, (X, Y, e, fl) => D(img, X, Y, e, fl));
+  if (o.bolt) boltIn(img, x + o.bolt[0], y + o.bolt[1]); }
+// a pavise leaning at ang (radians, + leans its head to the right) with its foot corner at (fx, fy): rasterised at the angle, device and all
+export function paviseLean(img, fx, fy, ang, w, h, o = {}) { const f = pavCol(w, h, o), c = Math.cos(ang), s = Math.sin(ang), ox = fx, oy = fy - (h + 3) * c, X0 = ox + (h + 3) * s;
+  // local (u, v) -> image: p = O + u * (c, s) + v * (-s, c) with O the top-left corner
+  const Ox = fx + (h + 3) * s, Oy = fy - (h + 3) * c, xf = (lx, ly) => [Ox + lx * c - ly * s, Oy + lx * s + ly * c];
+  tilted(img, Ox, Oy, ang, w, h + 3, (u, v) => (o.feet === false && v >= h ? 0 : f(u, v)));
+  const dsz = o.dsz ?? Math.max(9, Math.round(Math.min((w - 6) / 1.3, h * 0.3))), D = pavDev(o);
+  if (o.device !== false) flameHorns(img, Math.round(w / 2), Math.round(h * 0.56), dsz, (X, Y, e, fl) => D(img, X, Y, e, fl), (lx, ly) => xf(lx, ly));
+  void X0; void ox; void oy; }
+// a crossbow bolt shot into a board: the shaft standing out to the left and a little down, red vanes, a dark split at the entry
+export function boltIn(img, bx, by) { for (let i = 0; i < 10; i++) img.px(bx - i, by + (i > 6 ? 1 : 0), i < 7 ? WD[i & 1 ? 3 : 4] : CP[i & 1 ? 2 : 3]); img.px(bx - 8, by - 1, CP[3]); img.px(bx - 9, by + 2, CP[1]); img.px(bx, by + 1, DP[0]); img.px(bx + 1, by, DP[0]); }
 // a spoked cart wheel side-on: an iron tyre, felloe segments, n spokes (o.broken: indexes of snapped spokes), a nave with an iron band
 export function wheel(img, cx, cy, r, o = {}) { const n = o.n ?? 10, broke = new Set(o.broken ?? []), lit = (x, y) => (x + 0.5 - cx) * 0.6 - (y + 0.5 - cy) * 0.8, hub = o.hub ?? Math.max(3, Math.round(r * 0.26));
   for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + (o.rot ?? 0.15), L = broke.has(k) ? 0.45 : 1; for (let s = hub; s <= (r - 4) * L + (L < 1 ? 0 : 1); s += 0.5) { const X = Math.round(cx + Math.cos(a) * s), Y = Math.round(cy + Math.sin(a) * s); img.px(X, Y, WD[2]); img.px(X + (Math.abs(Math.sin(a)) > 0.5 ? 1 : 0), Y + (Math.abs(Math.sin(a)) > 0.5 ? 0 : 1), WD[3]); }
@@ -259,3 +273,7 @@ export function kettleHat(img, cx, y, w = 12) { const hw = w / 2;
   for (let i = Math.round(-hw); i < Math.round(hw); i++) { img.px(cx + i, y, I[i > 0 ? 4 : 3]); img.px(cx + i, y + 1, I[1]); } img.px(cx - 1, y - 7, I[4]); }
 // a crossbow bolt (quarrel) lying from (x, y) pointing in direction d (+1 right, -1 left), len long: a square iron head, an ash shaft, two vanes
 export function bolt(img, x, y, d = 1, len = 16, o = {}) { const V = o.vane ?? CP; for (let i = 0; i < len; i++) { const X = x + d * i; if (i < 3) { img.px(X, y, I[i === 0 ? 3 : 4]); if (i === 1) { img.px(X, y - 1, I[3]); img.px(X, y + 1, I[1]); } } else if (i > len - 5) { img.px(X, y, WD[3]); img.px(X, y - 1, idx(V, 3 - (i > len - 3 ? 1 : 0))); img.px(X, y + 1, idx(V, 1)); } else img.px(X, y, WD[(i & 3) === 1 ? 3 : 4]); } }
+// a coil of rope hung on a hook: loops hanging in the plane of the wall (seen face-on), lit on the right; the hook through the top
+export function coil(img, cx, y, w = 10, h = 14) { for (let k = 0; k < 3; k++) { const rx = w / 2 - k * 1.2, ry = h / 2 - k * 0.6, cy = y + h / 2 + k * 0.4;
+    for (let a = 0; a < 90; a++) { const t = a / 90 * Math.PI * 2, X = Math.round(cx + Math.cos(t) * rx - 0.5), Y = Math.round(cy + Math.sin(t) * ry - 0.5); img.px(X, Y, Math.cos(t) > 0.35 ? RB[3 - (k > 1 ? 1 : 0)] : Math.cos(t) < -0.4 ? RB[1] : RB[2]); } }
+  for (let j = 0; j < 3; j++) img.px(cx - 1 + (j & 1), y + h - 1 + j, RB[2]); }

@@ -13,7 +13,7 @@ export const boatShed = () => mk(404, 236, (T) => { const yb = 235, fl = 216, kl
   for (let fx = xs + 10; fx < open; fx += 12) for (let y = Math.ceil(sheer(fx)); y < bot(fx + 3); y++) { const t = (y - sheer(fx)) / (bot(fx) - sheer(fx)), off = Math.round(3 * Math.sin(t * Math.PI)) + 3; for (let i = 0; i < 4; i++) T.px(fx + off + i, y, at(Wd, 0.8 + (i === 3 ? 0.6 : 0))); }
   for (let x = xs; x <= xe; x++) { const s0 = sheer(x), b0 = bot(x); if (b0 <= s0) continue; for (let y = Math.ceil(s0); y < b0; y++) { const t = (y - s0) / (b0 - s0), k = Math.floor(t * N), f = t * N - k;
       if (x < open && k < N - 3 - Math.floor((open - x) / 60)) continue; let tn = 2 + (t > 0.7 ? -0.5 : t < 0.15 ? 0.3 : 0) + (hash(Math.floor((x + k * 37) / 90), k, 3) > 0.7 ? 0.3 : 0);
-      if (f > 0.86) tn += 1.3; else if (f < 0.14) tn = 0.5; let c = at(Bk, tn); if (f > 0.4 && f < 0.6 && ((x + k * 5) % 15) === 0) c = Ir[3]; if (x < open + 3 && x >= open - 60 && k >= N - 3 && ((x - k * 9) & 15) === 0) c = Bk[0]; T.px(x, y, c); } }
+      if (f > 0.86) tn += 1.3; else if (f < 0.14) tn = 0.5; let c = at(Bk, tn); if (f > 0.4 && f < 0.6 && ((x + k * 5) % 15) === 0) c = Ir[3]; T.px(x, y, c); } }
   for (let fx = xs + 8; fx < open; fx += 12) for (let y = Math.ceil(sheer(fx)); y < bot(fx); y++) { const t = (y - sheer(fx)) / (bot(fx) - sheer(fx)), off = Math.round(3 * Math.sin(t * Math.PI)); if (t * N > N - 3 - Math.floor((open - fx) / 60)) continue; for (let i = 0; i < 5; i++) T.px(fx + off + i, y, at(Wd, 1.8 + (i === 4 ? 1 : i === 0 ? -0.9 : i === 3 ? 0.4 : 0))); }
   for (let x = xs; x <= xe; x++) { const s0 = Math.round(sheer(x)); if (bot(x) <= s0) continue; for (let j = 0; j < 4; j++) T.px(x, s0 - 1 + j, at(Wd, j === 0 ? 3 : j === 3 ? 0.9 : 1.9)); }
   // stem and sternpost, the keel, the keel blocks and wedges
@@ -89,7 +89,8 @@ export const cogBow = () => mk(300, 300, (T) => { const yb = 299, yW = 278, tide
   // the level tide band: barnacles and weed across the tilted planking
   K.barnacles(T, 0, 300, tide + 1, tide + 22, { seed: 5, dens: 0.55 }); K.weed(T, 0, 300, tide + 1, 9, { seed: 3, dens: 0.6 });
   // silt heaped round her and the water in front
-  for (let x = 0; x < 300; x++) { const q = x / 299, top = 254 - Math.round(10 * Math.sin(q * Math.PI * 0.8 + 0.3) * (0.8 + 0.2 * pn(x, 32, 7)) + 80 * Math.max(0, 1 - x / 124) ** 1.3); for (let y = top; y < yW; y++) { const d = y - top; T.px(x, y, d === 0 ? Cd[2] : d === 1 ? Dt[2] : d < 5 ? Dt[1] : K.vnoise(x / 14, y / 5, 9) > 0.64 ? Ea[2] : Dt[0]); } }
+  for (let x = 0; x < 300; x++) { const q = x / 299, top = 254 - Math.round(10 * Math.sin(q * Math.PI * 0.8 + 0.3) * (0.8 + 0.2 * pn(x, 32, 7)) + 82 * Math.max(0, 1 - x / 128) ** 0.75); for (let y = top; y < yW; y++) { const d = y - top; T.px(x, y, d === 0 ? Cd[2] : d === 1 ? Dt[2] : d < 5 ? Dt[1] : K.vnoise(x / 34, y / 9, 9) > 0.74 ? Ea[1] : Dt[0]); } }
+  for (const [rx, h, sd] of [[16, 30, 1], [38, 24, 2], [60, 18, 3]]) { const st = 254 - Math.round(82 * Math.max(0, 1 - rx / 128) ** 0.75) + 4; K.spar(T, rx, st, rx - 6, st - h, 6, 4, { R: Bk, b: 2, seed: sd }); K.spar(T, rx - 6, st - h, rx - 4 + sd, st - h - 8, 4, 3, { R: Bk, b: 2.2 }); }
   for (const [bx, by] of [[34, 252], [210, 247], [262, 252]]) { T.hline(bx, bx + 3, by, Bn[1]); T.px(bx + 1, by - 1, Bn[2]); }
   K.water(T, 0, 300, yW, yb + 1, { seed: 8, moonX: 240 }); K.reflect(T, 0, 300, yW, yb + 1 - yW, { seed: 6 }); });
 

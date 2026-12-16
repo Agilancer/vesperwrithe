@@ -22,7 +22,7 @@ import { mk, lg, layer, overlay, rubble, kerb, timber, pole, rope, hide, run, bl
   hl, vl, rc, over, H, cl, T, Shape, ST, LS, LM, BN, WD, BK, EA, I, DP, FC, GB, LE, BT, MD, MP, WO, PO, WE, GD, WT, MS, DT, RG, HR, CU, OL } from './_large_kit.mjs';
 
 // a weep-hole in a terrace wall: a dark square throat under a lintel slab, a lip stone under it
-export function weep(img, x, y) { rc(img, x, y, 5, 4, DP[0]); hl(img, x, y, 5, OL); box(img, x - 1, y - 2, 7, 2, ST, 2, { hi: 1 }); box(img, x - 2, y + 4, 9, 2, ST, 3, { hi: 2 }); }
+export function weep(img, x, y) { rc(img, x, y, 5, 4, DP[0]); hl(img, x, y, 5, OL); vl(img, x + 4, y + 1, 3, DP[1]); box(img, x - 1, y - 2, 7, 2, ST, 2, { hi: 1 }); hl(img, x, y + 4, 5, ST[1]); }
 // a leather bucket: stitched side seam, rolled rim, rope bail; its foot on yb, centre cx; `top` the liquid's colour pair
 export function leatherBucket(img, cx, yb, h = 15, top = [BN[2], BN[3]]) { for (let j = 0; j < h; j++) { const hw = 6.5 - j * 0.08; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); img.px(x, yb - h + 1 + j, T(LE, 3 + (u > 0.72 ? 1 : u < 0.2 ? -1 : 0) + (j < 2 ? 1 : 0) - (j > h - 3 ? 1 : 0))); } }
   hl(img, cx - 7, yb - h, 14, LE[4]); hl(img, cx - 6, yb - h - 1, 12, top[0]); hl(img, cx - 4, yb - h - 1, 4, top[1]); for (let j = yb - h + 3; j < yb; j += 2) img.px(cx + 2, j, GB[1]); vl(img, cx + 1, yb - h + 2, h - 2, LE[1]);
@@ -35,9 +35,9 @@ const fleshingBeam = () => mk(156, 80, (img) => {
   rubble(img, 2, 10, 96, F - 9, { seed: 11 }); rubble(img, 96, 26, 34, F - 25, { seed: 12 });
   kerb(img, 1, 5, 98, 5, { L: 25, seed: 3, b: 3 }); kerb(img, 95, 21, 36, 5, { L: 18, seed: 4, off: 6, b: 3 });
   for (let j = 10; j < 26; j++) img.px(97, j, ST[3]);
-  weep(img, 36, 34); bleed(img, 38, 40, F - 41, MD, { seed: 4 });
-  weep(img, 110, 42); bleed(img, 112, 48, F - 50, WO, { seed: 6, fan: 3, strands: [[0, 1, 2], [2, 0.6, 1]] });
-  crust(img, 16, F - 3, 11, 4, 3, LM); crust(img, 124, F - 2, 6, 3, 8, LM);
+  weep(img, 36, 34); bleed(img, 38, 38, F - 39, MP, { seed: 4, fan: 3.5, max: 3, strands: [[0, 1, 2], [-3, 0.45, 1], [2, 0.7, 1], [4, 0.3, 1]] }); bleed(img, 38, 38, 9, MD, { seed: 5, fan: 2, d: -1, strands: [[0, 1, 1]] });
+  weep(img, 110, 42); bleed(img, 112, 46, F - 48, PO, { seed: 6, fan: 2.5, max: 3, strands: [[0, 1, 2], [2, 0.6, 1], [-2, 0.35, 1]] });
+  crust(img, 16, F - 2, 13, 3, 3); crust(img, 124, F - 1, 6, 2, 8);
   // a leather apron hung on a nail by its neck strap: bib, waist ties, a pocket; wet dark at the hem, splashed with lime
   nail(img, 17, 17); rope(img, 12, 26, 17, 18, LE, 2); rope(img, 22, 26, 18, 18, LE, 3);
   const ap = layer(img);
@@ -60,25 +60,26 @@ const fleshingBeam = () => mk(156, 80, (img) => {
   pole(fg, 34, F - 6, 84, F - 34, 10, WD, 2, { grain: true, seed: 7 });                    // the beam: an oak half-log, its head 38 over the floor
   // the limed hide thrown over the beam's upper half, falling over its head: scraped pale above, still fleshy (pinker, darker) below
   const cy = (x) => F - 6 - (x - 34) * 0.56;
-  const pts = []; for (let x = 50; x <= 84; x += 4) pts.push([x, cy(x) - 6.5]);
-  pts.push([87, F - 41], [90, F - 38], [92, F - 33], [93, F - 26], [94, F - 18], [96, F - 12], [95, F - 6], [92, F - 7], [91, F - 13], [88, F - 15], [84, F - 13], [81, F - 16],
-    [79, F - 11], [77, F - 5], [74, F - 6], [73, F - 13], [69, F - 15], [64, F - 13], [59, F - 14], [55, F - 12], [51, F - 14], [48, F - 17], [47, F - 20]);
+  const pts = [[48, cy(48) - 6]]; for (let x = 52; x <= 84; x += 4) pts.push([x, cy(x) - 6.5]);
+  pts.push([87, F - 41], [90, F - 38.5], [92, F - 34], [93, F - 27], [95, F - 20], [94, F - 14], [91, F - 12], [89, F - 14], [88, F - 8], [86, F - 4], [84, F - 5], [85, F - 11], [83, F - 16],
+    [79, F - 15], [75, F - 13], [71, F - 15], [68, F - 12], [67, F - 6], [65, F - 5], [64, F - 10], [62, F - 14], [57, F - 13], [53, F - 12], [50, F - 15], [47, F - 17]);
   const fold = (x) => Math.sin(x * 0.62 + 0.8);
-  const msk = hide(fg, pts, GB, 2, { seed: 2, tone: (x, y) => { const top = cy(x) - 6.5; if (x < 87 && y < top + 2) return 1; if (x < 87 && y < cy(x) + 4) return 0; return fold(x) > 0.45 ? 1 : fold(x) < -0.5 ? -1 : 0; } });
-  for (let y = 0; y < fg.h; y++) for (let x = 0; x < 70; x++) if (msk.get(x, y) && x < 64 + Math.round(3 * Math.sin(y * 0.5))) tint(fg, x, y, FC, 0);   // unscraped flesh side
-  for (const [x0, len] of [[66, 8], [75, 7]]) for (let s = 0; s < len; s++) { const x = x0 + s; fg.px(x, Math.round(cy(x) - 5), GB[3]); }                // knife strokes down the beam
-  for (const [x, y] of [[52, F - 19], [53, F - 19], [57, F - 23], [58, F - 23], [60, F - 16], [61, F - 16], [61, F - 15]]) fg.px(x, y, MP[1]);       // flesh left on
-  for (let x = 47; x < 96; x++) for (let y = F - 30; y < F; y++) if (msk.get(x, y) && !msk.get(x, y + 1)) { fg.px(x, y, GB[0]); }                    // the hide's thick edge
+  const msk = hide(fg, pts, FC, 3, { seed: 2, veins: 5, mottle: false, tone: (x, y) => { const top = cy(x) - 6.5, f = fold(x); if (x < 88 && y < top + 2) return 1; if (x < 88 && y < cy(x) + 4) return 0; if (x < 88 && y < cy(x) + 6) return -1;
+    if (x >= 88 && y < F - 36) return 1; return (f > 0.5 ? 0 : f < -0.45 ? -2 : -1) + (x >= 88 && x > 91 ? 1 : 0); } });
+  for (let y = 0; y < fg.h; y++) for (let x = 0; x < 70; x++) if (msk.get(x, y) && x < 63 + Math.round(3 * Math.sin(y * 0.5))) shift(fg, x, y, -1);   // unscraped: darker, still fleshy
+  for (const [x0, len] of [[66, 8], [75, 7]]) for (let s = 0; s < len; s++) { const x = x0 + s; fg.px(x, Math.round(cy(x) - 5), FC[4]); }                // knife strokes down the beam
+  for (const [x, y] of [[52, F - 19], [53, F - 19], [57, F - 23], [58, F - 23], [55, F - 16], [56, F - 16], [56, F - 15]]) fg.px(x, y, MP[1]);       // flesh left on
+  for (let x = 47; x < 96; x++) for (let y = F - 30; y < F; y++) if (msk.get(x, y) && !msk.get(x, y + 1)) { fg.px(x, y, FC[1]); }                    // the hide's thick edge
   // fleshings and hair under the beam (glue-stock): dull pink-brown lumps and dark hanks
   for (const [x, y, w, h, R, b] of [[41, F - 3, 5, 3, FC, 1], [46, F - 2, 4, 2, MP, 0], [50, F - 3, 4, 3, FC, 1], [54, F - 2, 3, 2, MP, 1], [44, F - 1, 3, 1, FC, 0]]) box(fg, x, y, w, h, R, b, { hi: 1 });
   for (const [x, w] of [[37, 4], [57, 5], [62, 3]]) { hl(fg, x, F, w, HR[1]); hl(fg, x + 1, F - 1, w - 2, HR[2]); }
   leatherBucket(fg, 104, F);
-  // a stack of folded limed pelts on two battens, the folds toward the light, a shank hanging off the top one
+  // a heap of limed pelts waiting for the beam, folded over one another on two battens: the folded edges as dark creases, a shank hanging
   for (const x of [121, 143]) box(fg, x, F - 2, 5, 3, WD, 1, { hi: 1 });
-  const pelt = (pts, b, s) => { const m = hide(fg, pts, GB, b, { seed: s, tone: (x, y) => (x > 144 ? 1 : 0) }); for (let y = 0; y < fg.h; y++) for (let x = 110; x < 156; x++) if (m.get(x, y) && !m.get(x, y + 1)) fg.px(x, y, GB[0]); };
-  pelt([[118, F - 7], [146, F - 7], [149, F - 6], [150, F - 4], [148, F - 2], [119, F - 2], [117, F - 4]], 1, 3);
-  pelt([[120, F - 12], [145, F - 12], [148, F - 11], [149, F - 9], [147, F - 7], [122, F - 7], [119, F - 9]], 2, 4);
-  pelt([[117, F - 17], [144, F - 18], [148, F - 16], [148, F - 13], [146, F - 12], [118, F - 12], [116, F - 13], [114, F - 9], [112, F - 9], [114, F - 14]], 2, 5);
+  const heap = [[116, F - 2], [117, F - 7], [119, F - 11], [124, F - 14], [131, F - 15], [138, F - 14], [144, F - 12], [149, F - 9], [151, F - 5], [150, F - 2]];
+  const hm = hide(fg, heap, GB, 2, { seed: 7, mottle: false, tone: (x, y) => (y < F - 12 ? 1 : 0) + (x > 145 ? 1 : 0) + (y > F - 4 ? -1 : 0) });
+  for (const [x0, y0, x1, y1, sag] of [[118, F - 6, 150, F - 6, 1], [121, F - 10, 147, F - 10, -1], [127, F - 13, 142, F - 13, 0]]) for (let x = x0; x <= x1; x++) { const t = (x - x0) / (x1 - x0), y = Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag); if (hm.get(x, y)) { fg.px(x, y, GB[0]); if (hm.get(x, y - 1)) fg.px(x, y - 1, GB[1]); if (hm.get(x, y + 1)) fg.px(x, y + 1, GB[3]); } }
+  hide(fg, [[117, F - 8], [120, F - 8], [119, F - 3], [117, F - 1], [115, F - 3]], GB, 1, { mottle: false });
   overlay(img, fg);
   return []; });
 

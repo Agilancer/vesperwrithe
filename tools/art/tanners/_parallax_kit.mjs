@@ -42,7 +42,7 @@ export const strip = (H, so, fn) => () => { const T = new Cv(W, H, true); if (so
 // darken the last rows a step: the strip's foot sits on the floor line
 export function foot(T, n = 5) { for (let y = T.h - n; y < T.h; y++) for (let x = 0; x < W; x++) { const c = T.get(x, y); if (c >>> 24 && (y - (T.h - n)) / n > 0.4) T.px(x, y, K.lit(c, -1)); } }
 // the lane at the foot of a strip: worn setts in rows 5 tall (lit tops), a dye stain in the joints where the gutter runs, h tall
-export function lane(T, h = 6, o = {}) { const sd = o.seed ?? 5, H = T.h; for (let x = 0; x < W; x++) { for (let y = H - h; y < H; y++) { const ry = (y - (H - h)) % 4, s = Math.floor((x + ((y - (H - h)) >> 2) * 5) / 9), lx = (x + ((y - (H - h)) >> 2) * 5) % 9;
+export function lane(T, h = 6, o = {}) { const sd = o.seed ?? 5, H = T.h; for (let x = 0; x < W; x++) { for (let y = H - h; y < H; y++) { const r = (y - (H - h)) >> 2, ry = (y - (H - h)) % 4, xs = (x + r * 4) & 511, s = xs >> 3, lx = xs & 7;
       let c = y === H - h ? Ls[4] : ry === 0 || lx === 0 ? Ls[1] : at(Ls, 2.6 + (hash(s, y >> 2, sd) > 0.7 ? 0.6 : 0) - (y > H - 3 ? 0.8 : 0)); if ((ry === 0 || lx === 0) && y > H - h && pn(x, 32, sd + 2) > 0.62) c = o.dye ?? Cp[0]; T.px(x, y, c); } } }
 // a dim warm pane painted after the fog (far light): two values and a glazing cross when big enough
 export function ember(T, x, y, w = 6, h = 9, o = {}) { const d = o.dim ?? 0.6; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.px(x + i, y + j, at(Wd, (j > h * 0.55 ? 3 : 2.2) - d)); if (w >= 8) { for (let j = 0; j < h; j++) T.px(x + (w >> 1), y + j, Dp[1]); T.hline(x, x + w - 1, y + (h >> 1), Dp[1]); } else if (w >= 5) for (let j = 0; j < h; j++) T.px(x + (w >> 1), y + j, Dp[1]); }

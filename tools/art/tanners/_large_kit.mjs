@@ -124,7 +124,7 @@ export function soak(img, cx, cy, rx, ry, R, d = 0, seed = 1, rag = 0.35) {
 // lime crust (efflorescence): pale crystal groups of 2..3 px, densest at the heart of the patch and thinning out, laid over the face
 export function crust(img, cx, cy, rx, ry, seed = 1, R = LM, b = 1) {
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x += 1) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, r = Math.hypot(u, v); if (r > 1 || !img.a(x, y)) continue;
-    const g = H(x >> 1, y, seed); if (g > 0.78 - r * 0.55) continue; img.px(x, y, idx(R, b + (g < 0.12 && r < 0.6 ? 1 : 0))); } }
+    const g = H(x >> 1, y >> 1, seed), g2 = H((x + 1) >> 1, y, seed + 3); if (g > 0.62 - r * 0.5 || (r > 0.5 && g2 > 0.7)) continue; img.px(x, y, idx(R, b + (g < 0.1 && r < 0.5 ? 1 : 0))); } }
 // a level tide line across a face (liquor dried at that height): a pale crust line over a dark line, broken where H says
 export function tide(img, x, y, w, R = BN, seed = 1) { for (let i = 0; i < w; i++) { if (H(i >> 2, y, seed) < 0.14) continue; if (img.a(x + i, y)) img.px(x + i, y, R[H(i >> 1, y, seed + 1) > 0.5 ? 1 : 0]); tint(img, x + i, y + 1, EA, -1); } }
 

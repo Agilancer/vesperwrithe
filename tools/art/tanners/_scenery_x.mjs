@@ -85,7 +85,7 @@ const greenBanner = () => mk(46, 58, (img) => {
 // a salt-glazed stoneware waste pipe: out of a lime-pointed hole in the wall, down in two socketed lengths held by iron holdfasts, into a shoe
 // that kicks the dye-waste clear of the wall; leaks at the sockets stain the glaze, lime has bearded the lip, a bead of madder hangs there,
 // and below it the wall is stained where it splashes back
-const wasteSpout = () => mk(26, 64, (img) => {
+const wasteSpout = () => mk(26, 70, (img) => {
   const cx = 9, wd = 7;
   // the wall hole: a dressed stone surround pointed with lime, the dark of the hole showing round the pipe
   for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) { if (Math.abs(i) + Math.abs(j - 3) * 1.3 > 8) continue; const edge = Math.abs(i) + Math.abs(j - 3) * 1.3 > 6.4; img.px(cx + i, j, edge ? LM[j < 3 || i > 3 ? 2 : 1] : DP[0]); }
@@ -102,9 +102,9 @@ const wasteSpout = () => mk(26, 64, (img) => {
   pole(img, cx + 0.5, 45, cx + 7.5, 51, wd, LS, 3);
   for (let k = 0; k < 6; k++) { const X = cx + 9 + Math.round(k * 0.55) - 2, Y = 49 + k - 3; img.px(X, Y, LS[1]); img.px(X + 1, Y, LS[0]); }
   crust(img, cx + 3, 50, 9, 4, 7, 0.55, LM); crust(img, cx + 9, 48, 4, 4, 3, 0.6, LM);
-  // a bead of madder at the lip; the wall stained below it where the waste splashes back: a dark fan in clusters, deepest at the top
-  img.px(cx + 9, 55, CP[1]); img.px(cx + 10, 55, CP[2]); img.px(cx + 9, 56, CP[0]); img.px(cx + 10, 56, CP[1]);
-  for (let j = 0; j < 7; j++) { const w = 2 + (j >> 1); for (let i = 0; i < w; i++) { const X = cx + 9 - (j >> 2) + i - (j >> 1) + (j >> 2), Y = 58 + j; if (H(X >> 1, Y >> 1, 4) > 0.3) img.px(X, Y, j < 3 ? CP[0] : CPP[0]); } }
+  // the waste still running: a thin trickle of madder off the lip, breaking into drops
+  for (let j = 0; j < 7; j++) { img.px(cx + 10, 54 + j, CP[j % 3 === 1 ? 2 : 1]); if (j < 3) img.px(cx + 11, 54 + j, CP[0]); }
+  for (const y of [63, 66]) { img.px(cx + 10, y, CP[2]); img.px(cx + 10, y + 1, CP[0]); }
   return []; });
 
 // ------------------------------------------------------------ sw_pit_tools
@@ -136,6 +136,6 @@ export const ITEMS = [
   lift(item('sw_watch_board', 'The Lantern Watch\'s call-board: a round-headed oxblood board in a tarred black frame, the Watch\'s great-lantern device painted on it in flaking lime white; the watchman\'s rattle (slats, clapper, cog, handle) hung by its thong from a nail beside its foot', 'wall', watchBoard), 44),
   lift(item('sw_tally_slate', 'A cracked roof slate reused as the pit-tally, hung on a nail through its peg hole, head chipped round, a corner broken off: three pit marks and five-bar tallies of hides in chalk, a row rubbed out, a stub of chalk on a string', 'wall', tallySlate), 50),
   lift(item('sw_green_banner', 'The Steps\' guard banner: forest-green wool sleeved over a turned crossbar, hung on two cords from a forged arm with a scrolled brace, its foot in three tongues; the tanner\'s two-handled fleshing knife over a pegged-out hide in undyed wool', 'wall', greenBanner), 72),
-  lift(item('sw_waste_spout', 'A salt-glazed stoneware waste pipe out of a lime-pointed wall hole, two socketed lengths in iron holdfasts, a shoe kicking the waste clear; leak stains at the socket, lime bearding the lip, a bead of madder, the wall stained below', 'wall', wasteSpout), 8),
+  lift(item('sw_waste_spout', 'A salt-glazed stoneware waste pipe out of a lime-pointed wall hole, two socketed lengths in iron holdfasts, a shoe kicking the waste clear; leak stains at the socket, lime bearding the lip, a thin trickle of madder off the lip breaking into drops', 'wall', wasteSpout), 6),
   lift(item('sw_pit_tools', 'The handlers\' tools racked on two forked wall hooks: the pit-hook (an ash pole with a forged spike and back-hook) and the plunger (a pierced oak head on a pole, limed), with the wooden hide tongs hung jaws-down from a nail between', 'wall', pitTools), 50),
 ];

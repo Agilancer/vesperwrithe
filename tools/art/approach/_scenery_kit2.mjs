@@ -105,15 +105,14 @@ export function shade(img, x, y, w, h, d = 1, test) { for (let j = 0; j < h; j++
 export function lichen(img, x, y, len, seed = 1) { for (let j = 0; j < len; j++) { if (H(j >> 1, seed, 3) > 0.78) continue; const X = x + (j > len * 0.55 ? 1 : 0); over(img, X, y + j, j < 2 ? RB[3] : RB[2]); } }
 
 // ---------------------------------------------------------------- Velscour's mark: two FLAME HORNS
-// the horns rise apart from a boss and flick outward at the tips; a tongue of flame licks up inside each. Pixelled by hand at four sizes.
+// two horns stand on their roots and curve in toward each other, tongues of flame licking up off their outer edges. Pixelled by hand at four sizes.
+const sym = (L) => L.map((r) => r + '.' + [...r].reverse().join(''));
 export const HORNS = {
-  s: ['X.........X', 'X..X...X..X', 'XX.X...X.XX', '.XXX...XXX.', '.XX.....XX.', '.XX.....XX.', '..XX...XX..', '..XXX.XXX..', '...XXXXX...', '....XXX....'],
-  m: ['X.............X', 'XX...........XX', '.X..X.....X..X.', '.XX.X.....X.XX.', '.XX.XX...XX.XX.', '..XXXX...XXXX..', '..XXX.....XXX..', '..XXX.....XXX..', '..XXXX...XXXX..', '...XXXX.XXXX...', '....XXXXXXX....', '.....XXXXX.....', '......XXX......'],
-  l: ['X.................X', 'XX...............XX', '.XX..X.......X..XX.', '.XX..X.......X..XX.', '..XX.XX.....XX.XX..', '..XXXXX.....XXXXX..', '..XXXX.......XXXX..', '..XXXX.......XXXX..', '..XXXX.......XXXX..', '..XXXX.......XXXX..',
-    '...XXXX.....XXXX...', '...XXXXX...XXXXX...', '....XXXXXXXXXXX....', '.....XXXXXXXXX.....', '......XXXXXXX......', '........XXX........', '.........X.........'],
-  xl: ['X.......................X', 'XX.....................XX', '.XX...................XX.', '..XX.................XX..', '..XXX...X.......X...XXX..', '...XX..XX.......XX..XX...', '...XX..X.........X..XX...', '...XXX.XX.......XX.XXX...', '...XXX.XX.......XX.XXX...',
-    '...XXXXXX.......XXXXXX...', '...XXXXX.........XXXXX...', '...XXXXX.........XXXXX...', '...XXXXX.........XXXXX...', '...XXXXX.........XXXXX...', '....XXXXX.......XXXXX....', '....XXXXXX.....XXXXXX....', '.....XXXXXXXXXXXXXXX.....',
-    '.....XXXXXXXXXXXXXXX.....', '......XXXXXXXXXXXXX......', '........XXXXXXXXX........', '..........XXXXX..........'],
+  s: sym(['....X', '...XX', 'X.XX.', 'XXX..', 'XXX..', '.XX..', '.XXX.', '..XXX', '..XXX', '..XXX']),
+  m: sym(['.....X.', '....XX.', '...XX..', 'X..XX..', 'XXXXX..', '.XXX...', 'XXXX...', 'XXXX...', '.XXXX..', '.XXXXX.', '..XXXX.', '..XXXX.', '..XXXX.']),
+  l: sym(['.......X.', '......XX.', '.....XX..', '....XXX..', 'X...XXX..', 'XX.XXX...', '.XXXXX...', '.XXXX....', 'XXXXX....', 'XXXXX....', '.XXXX....', '.XXXXX...', '.XXXXXX..', '..XXXXXX.', '...XXXXX.', '...XXXXX.', '...XXXXX.']),
+  xl: sym(['..........X.', '.........XX.', '........XX..', '.......XXX..', '......XXX...', 'X.....XXX...', 'XX...XXX....', '.XX.XXXX....', '.XXXXXX.....', '..XXXXX.....', 'X.XXXX......', 'XXXXXX......', 'XXXXXX......', '.XXXXX......', '.XXXXXX.....',
+    '..XXXXXX....', '..XXXXXXX...', '...XXXXXXX..', '....XXXXXX..', '....XXXXXX..', '....XXXXXX..']),
 };
 // put(x, y) for every cell of the mark at size sz, centred on cx with its top at y
 export function horns(cx, y, sz, put) { const g = HORNS[sz], w = g[0].length, x0 = cx - (w >> 1); g.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] === 'X') put(x0 + i, y + j, i, j); }); return { w, h: g.length }; }

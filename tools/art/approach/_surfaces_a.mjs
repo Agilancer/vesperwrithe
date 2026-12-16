@@ -37,7 +37,7 @@ export const ITEMS = [
       const b = [3.0, 3.5, 4.0][Math.floor(hash(c, 1, sd) * 3)], corner = hash(c, 5, sd) < 0.45;
       const faceT = (i) => { if (corner) { const m = Math.round(w * (0.4 + hash(c, 6, sd) * 0.2)); return i < m ? [b - 0.7, false] : i === m ? [b + 2.0, true] : [b + 0.9, true]; }
         const fl = Math.max(2, Math.round(w * 0.18)), fr = Math.max(2, Math.round(w * 0.22)); return i <= fl ? [b - 1.3, false] : i >= w - fr ? [b + (i === w - fr ? 1.9 : 1.1), true] : [b, false]; };
-      const lens = fit(S, (k, q) => 12 + Math.floor(q * 34), sd * 31 + c * 7, 9), tilt = hash(c, 7, sd) < 0.5 ? 0 : hash(c, 8, sd) < 0.5 ? 1 : -1;
+      const lens = fit(S, (k, q) => 18 + Math.floor(q * 40), sd * 31 + c * 7, 12), tilt = hash(c, 7, sd) < 0.5 ? 0 : hash(c, 8, sd) < 0.5 ? 1 : -1;
       let y = Math.floor(hash(c, 2, sd) * S);
       lens.forEach((h, s) => {
         const off = (hash(c, s, sd + 3) - 0.5) * 0.7, gone = hash(c, s, sd + 4) < 0.08 && h > 15, ty = (i) => (tilt ? Math.round(((i - w / 2) / w) * tilt * 2) : 0);
@@ -78,29 +78,29 @@ export const ITEMS = [
   // 3. the switchback's retaining wall: random rubble of basalt in rough lifts, a blind arcade of two bays (each recessed under a ring of
   //    warm grey voussoirs with a keystone), a footing course of long blocks under it with a weep hole draining each bay
   { k: 'ap_revetment_arches', title: 'Rubble revetment with a blind arcade of relieving arches and weep holes', kind: 'wall', paint() {
-    const S = 128, T = new Tx(S, BAS, 3.4), SP = 62, FOOT = 116;
+    const S = 128, T = new Tx(S, BAS, 3.4), SP = 64, FOOT = 116;
     // random rubble in rough lifts: seeds on rows 12 apart, cells squat (a stretched metric), each stone hewn in facets
     const seeds = []; for (let r = 0; r < S / 12.8; r++) { let x = hash(r, 1, 31) * 12; while (x < S - 4) { seeds.push({ x, y: r * 12.8 + 6 + (hash(x, r, 32) - 0.5) * 5, w: (hash(x, r, 33) - 0.5) * 30 }); x += 10 + hash(x, r, 34) * 12; } }
     const V = pvor(S, seeds, (dx, dy) => [dx * 0.75, dy * 1.35]), FC = facets(V, 2, 0.5, 35, 0.8);
     blocks(T, V, BAS, (i) => [3.0, 3.5, 4.0][Math.floor(hash(i, 1, 36) * 3)], { jw: 0.7, jt: 1.3, lit: 1.3, shade: 0.9, bev: 1.6, f: (x, y, i) => FC(x, y, i) });
-    for (const [cx, bw] of [[32, 44], [96, 44]]) {
-      const r0 = bw / 2, r1 = r0 + 9, x0 = cx - r0;
+    for (const [cx, bw] of [[64, 76]]) {
+      const r0 = bw / 2, r1 = r0 + 11, x0 = cx - r0;
       // the bay, set back: its rubble in shadow, darker still under the ring and down its right side (the pier there stands in the light)
       for (let y = SP - r0; y < FOOT; y++) for (let x = x0; x < x0 + bw; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - SP); if (y < SP && d >= r0) continue;
         T.add(x, y, -1.1); if ((y < SP && d > r0 - 3.5) || (y >= SP && y < SP + 3)) T.add(x, y, -1.1); if (x >= x0 + bw - 3) T.add(x, y, -0.9); if (x === x0) T.add(x, y, 0.8); }
       // the ring: voussoirs on radial joints, a keystone a hair proud, the extrados lit where it faces the moon
-      const n = 11;
+      const n = 17;
       for (let y = SP - r1 - 1; y < SP; y++) for (let x = cx - r1 - 1; x <= cx + r1 + 1; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - SP, d = Math.hypot(dx, dy); if (d < r0 || d >= r1) continue;
         const a = Math.atan2(-dy, dx), u = (a / Math.PI) * n, vi = Math.min(n - 1, Math.floor(u)), fr = u - vi, key = vi === (n >> 1), na = (vi + 0.5) * Math.PI / n, lit = Math.cos(na) * L[0] - Math.sin(na) * L[1];
         let t = 4.5 + (hash(vi, cx, 55) - 0.5) * 0.9 + (key ? 0.6 : 0);
         if (fr < 0.07 || fr > 0.95) t = 0.6; else { if (d > r1 - 1.4) t += lit > 0.1 ? 1.4 : -0.5; else if (d < r0 + 1.3) t -= 1.1; if (fr > 0.82) t += 0.6; }
         T.set(x, y, CYC, t); }
-      for (const sx of [x0 - 9, x0 + bw]) T.rect(sx, SP, 9, 4, CYC, (i, j) => 4.3 + (j === 0 ? 1.4 : 0) + (i === 8 ? 0.6 : 0) - (j === 3 ? 1.2 : 0) - (i === 0 ? 0.5 : 0));   // impost blocks
+      for (const sx of [x0 - 11, x0 + bw]) T.rect(sx, SP, 11, 5, CYC, (i, j) => 4.3 + (j === 0 ? 1.4 : 0) + (i === 10 ? 0.6 : 0) - (j === 4 ? 1.2 : 0) - (i === 0 ? 0.5 : 0));   // impost blocks
     }
     // the footing course: long warm blocks with a lit top, a weep hole at the foot of each bay, its wet stain running on down
     const fl = fit(S, [30, 22, 36, 18, 22], 37, 10); let x = 3;
     fl.forEach((w, n) => { for (let j = 0; j < S - FOOT; j++) for (let i = 0; i < w; i++) T.set(x + i, FOOT + j, CYC, i === 0 ? 0.7 : 4.2 + (j === 0 ? 1.6 : j === 1 ? 0.6 : 0) + (i === w - 1 ? 0.6 : 0) - (j === S - FOOT - 1 ? 1.4 : 0) + (hash(n, 2, 38) - 0.5) * 0.8); x += w; });
-    for (const cx of [32, 96]) { T.rect(cx - 2, FOOT + 4, 4, 4, BAS, (i, j) => (j === 0 ? 1.4 : 0.2)); stain(T, cx, FOOT + 8, 26, 4, -1.1, cx); }
+    for (const cx of [64, 20]) { T.rect(cx - 2, FOOT + 4, 4, 4, BAS, (i, j) => (j === 0 ? 1.4 : 0.2)); stain(T, cx, FOOT + 8, 26, 4, -1.1, cx); }
     return T.img();
   } },
 

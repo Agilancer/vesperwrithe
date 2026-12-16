@@ -20,7 +20,7 @@
 //   brazier cradle) | lights (2) wall_brazier (a cresset on a forged bracket), storm_lantern_crook (a horn lantern on a timber crook in a cairn)
 import { mk, lg, Img, Shape, idx, hash, E, ST, DP, LS, I, WD, BK, CP, BL, LF, GR, FL, BZ, HM, RB, BAS, CYC, H, cl, P, hl, vl, rc, over, shift, shade,
   prism, prismRun, cyclo, rockFace, timber, strap, rivet, rod, chain, chainLine, rope, pulley, hook, flameHorns, banner, thorn, scree, halberd, pavise, wheel,
-  sack, spill, coals, stone, incise, tilted, billets, kettleHat, bolt } from './_large_kit.mjs';
+  sack, spill, coals, stone, incise, tilted, billets, kettleHat, bolt, paviseLean, boltIn, coil } from './_large_kit.mjs';
 
 // iron finial in the shape of the mark, forged from flat bar (dark iron, the moon on its right edges)
 const finial = (img, cx, yb, sz = 8) => flameHorns(img, cx, yb, sz, (x, y, e, f) => img.px(x, y, e === 'r' || e === 't' ? I[4] : f ? I[2] : I[3]));
@@ -39,17 +39,14 @@ const pavRack = () => mk(178, 82, (img) => {
   finial(img, 8, FY - 72, 9); finial(img, 140, FY - 72, 9);
   // two spent bolts shot into the cap beam, a hook with a coil of rope
   for (const [x, y] of [[40, FY - 66], [101, FY - 65]]) { for (let i = 0; i < 8; i++) img.px(x - i, y - (i >> 2), i < 5 ? WD[3 + (i & 1)] : CP[2 - (i & 1)]); img.px(x + 1, y, DP[0]); }
-  hook(img, 120, FY - 63); for (let j = 0; j < 9; j++) { const hw = j < 4 ? 2 + j : 5 - (j - 5) * 0.5; for (let i = Math.round(-hw); i < Math.round(hw); i++) img.px(122 + i, FY - 57 + j, Math.abs(i) > hw - 1.2 ? RB[1] : (i + j) % 3 === 0 ? RB[1] : RB[2 + (i > 0 ? 1 : 0)]); }
+  hook(img, 120, FY - 63); coil(img, 122, FY - 57, 9, 12);
   // the pavises: on the ground in front of the rack, leaning on the rail; one black with red horns, one shot through, the newest unworn
   pavise(img, 9, FY - 49, 26, 46, { seed: 2, wear: 4 });
-  pavise(img, 35, FY - 48, 25, 45, { seed: 5, wear: 2, bolt: [52, FY - 34] });
+  pavise(img, 35, FY - 48, 25, 45, { seed: 5, wear: 2, bolt: [18, 12] });
   pavise(img, 78, FY - 49, 26, 46, { seed: 8, wear: 3, R: E.iron, b: 2, dev: CP });
   pavise(img, 104, FY - 49, 26, 46, { seed: 11, wear: 1 });
-  // the fifth stands edge-on, facing up the road, on its own prop leg: back boards, the hide, the painted face, the spine's bulge
-  rod(img, 156, FY - 37, 145, FY, WD, 2, 2); img.px(156, FY - 38, I[4]); img.px(157, FY - 38, I[3]);
-  for (let j = FY - 49; j < FY - 2; j++) { const t0 = j === FY - 49; img.px(157, j, WD[t0 ? 3 : 1]); img.px(158, j, WD[t0 ? 4 : 2]); img.px(159, j, HM[t0 ? 2 : 1]); img.px(160, j, CP[t0 ? 3 : 2]); if (j > FY - 46 && j < FY - 5) { img.px(161, j, CP[3]); img.px(162, j, CP[j < FY - 40 ? 4 : 3]); } }
-  for (let j = FY - 2; j <= FY; j++) img.px(158, j, I[2]);
-  for (let j = FY - 31; j < FY - 24; j++) { img.px(155, j, E.earth[2]); img.px(156, j, E.earth[3]); } img.px(155, FY - 31, E.earth[4]);
+  // the fifth, its head split off, leans on the end post
+  paviseLean(img, 150, FY + 1, -0.17, 26, 46, { seed: 14, wear: 5, broken: true });
   // grit at the feet, a thorn tuft, a bolt fallen on the road
   scree(img, 0, FY + 1, 12, 3, { seed: 4 }); scree(img, 128, FY + 1, 20, 2, { seed: 6 }); thorn(img, 170, FY, 15, { seed: 3, stems: 3 });
   bolt(img, 63, FY - 1, -1, 15);
