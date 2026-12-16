@@ -6,8 +6,9 @@
 //   node tools/art/foes/spectres.mjs [outDir] [kind] [scale]
 import os from 'node:os';
 import { Pack, Frame, ribbon, dir, add, clamp, lerp, hash, bayer, INK, ENV, ZOMBIE, HERO, GORE, FD, WHITE,
-  tone, lit, seg, bar, ball, dot, sweep, clipFloor, dissolve, body, gait, kf, unit, perp, rot, headings, puff, flame, LIGHT } from './_dead.mjs';
-import { man } from './gaol.mjs';
+  tone, lit, seg, bar, ball, dot, sweep, clipFloor, dissolve, body, kf, unit, perp, rot, headings, puff, flame, LIGHT } from './_dead.mjs';
+import { bakePlatedAs } from './_plated.mjs';
+import { kind as hollowplate, swordFx } from './_hollowplate.mjs';
 
 const GH = FD.ghost, GV = FD.ghostV, EC = FD.ecto, SO = FD.soul, EB = FD.ebony, PA = FD.parch, IR = ENV.iron, WD = ENV.wood, FL = ENV.flame, ST = HERO.steel, GD = ENV.gold;
 const dark = (R, k = 1) => R.map((_, i) => R[Math.max(0, i - k)]);
@@ -87,7 +88,6 @@ function scythe(L, h, u, R = ST) { // the snath along u, the blade at its top en
   ribbon(L, pts, ws, (s) => (s * side > 0.2 ? R[4] : s * side < -0.5 ? R[1] : R[3]), { flat: true });
 }
 const mulv = (v, k) => [v[0] * k, v[1] * k];
-function sword(L, h, u, n = 22, R = ST) { const nn = perp(u), ls = LS(nn); ribbon(L, [add(h, u, 2), add(h, u, n - 3), add(h, u, n)], [3, 2.6, 0.8], (s) => (s * ls > 0.2 ? R[4] : s * ls < -0.4 ? R[1] : R[3]), { flat: true }); bar(L, add(add(h, u, 1.6), nn, -3.6), add(add(h, u, 1.6), nn, 3.6), 1.6, GD, 3); bar(L, add(h, u, -3.4), add(h, u, 1), 1.8, HERO.leather, 3); ball(L, ...add(h, u, -4), 1.3, 1.3, GD); }
 function lamp(L, c, lit0 = 1) { L.rect(Math.round(c[0]) - 2, Math.round(c[1]) - 3, 5, 7, IR[2]); L.rect(Math.round(c[0]) - 1, Math.round(c[1]) - 2, 3, 5, lit0 ? SO[3] : SO[1]); if (lit0) { dot(L, [c[0], c[1] - 1], SO[5]); dot(L, c, SO[4]); } L.rect(Math.round(c[0]) - 2, Math.round(c[1]) - 4, 5, 1, IR[4]); L.rect(Math.round(c[0]) - 1, Math.round(c[1]) - 5, 3, 1, IR[3]); L.rect(Math.round(c[0]) - 2, Math.round(c[1]) + 4, 5, 1, IR[3]); }
 function links(L, a, b, sag = 4, R = IR) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag], n = Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)); for (let i = 0; i <= n; i++) { const t = i / n, q = [(1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * m[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * m[1] + t * t * b[1]]; dot(L, [q[0] - 0.5, q[1] - 0.5], R[i & 1 ? 2 : 4], i & 1 ? 1 : 2, i & 1 ? 2 : 1); } }
 // a severed head held or rolling: a pale face with a powdered wig, eyes open; a = how far it has turned (0..7)
@@ -162,34 +162,10 @@ KINDS.wraith = {
   },
 };
 
-// ---- Hollow Harness: a suit of plate walking with nothing in it but a cold light behind the visor. It throws its
-// sword end over end, and the sword comes back to its hand
-const HARN = { T: 17, UA: 10, FA: 9.5, TH: 12.5, SH: 12.5, ANK: 2.5, shD: 2.6, shN: 1.6, shF: -2, hipN: 1, hipF: -1.2, neck: 2.4 };
-KINDS.hollowplate = {
-  name: 'Hollow Harness',
-  kit: { d: { ...HARN }, skin: IR, sleeve: IR, leg: IR, boot: IR, tw: [10, 9, 12, 11], fw: 130, fh: 110, fox: 58, foy: 96,
-    torsoFn: (s, u, x, y, nx, ny) => { const v = lit(s, nx, ny); if (u < 3) return IR[(u | 0) % 2 ? 2 : 3]; if (Math.abs(s - 0.35) < 0.12 && u > 6) return IR[5]; return tone(IR, v * 0.95 + 0.04, (u > 5.6 && u < 6.4) ? -1 : 0); },
-    base: { hip: [0, 26.5], lean: 4, curl: 2, an: [60, 50], af: [10, 20], noHead: 1, sw: 100, fn: [5, 0, 0], ff: [-5, 0, 0] },
-    // the helm: a close helm with a slot, and the light inside it
-    front: (F, g, p, T) => F.part((L) => { const c = add(T(g.head), [0.6, -3.6]); ball(L, c[0], c[1], 4.2, 4.6, IR, { lo: 1 }); L.rect(Math.round(c[0] + 1), Math.round(c[1] - 0.6), 4, 1, INK); dot(L, [c[0] + 2, c[1] - 0.6], SO[p.dim ? 2 : 4]); dot(L, [c[0] + 3, c[1] - 0.6], SO[p.dim ? 1 : 3]); L.line(Math.round(c[0] - 1), Math.round(c[1] - 4.6), Math.round(c[0] + 3), Math.round(c[1] - 3), IR[5]); ribbon(L, [[c[0] - 3, c[1] - 5], [c[0] - 6 - (p.sway || 0), c[1] - 4], [c[0] - 8 - (p.sway || 0) * 2, c[1] - 1]], [2, 2, 1], () => ENV.carpet[3]); for (const s of [-1, 1]) { const q = T(add(add(g.neck, g.u2, -2.4), g.f2, s * 2.4)); ball(L, q[0], q[1], 3.2, 2.4, IR); } }, { sep: INK }),
-    held: (L, g, p, T, near) => { if (!near || p.sw === null) return; sword(L, T(g.armN.hand), dir(p.sw), 22); } },
-  draw: (k, p) => man(k, p),
-  anims(k) {
-    const H = 26.5, A = {};
-    A.idle = { loop: true, frames: [kf(14, {}), kf(12, { hip: [0, H - 0.5], dim: 1 }), kf(14, { sw: 104 }), kf(12, { dim: 1 })] };
-    A.walk = { loop: true, frames: gait({ n: 8, D: 24, dur: 7, H, bob: 1, lift: 3, duty: 0.62, base: k.base, pose: (ph) => { const s = Math.sin(ph * Math.PI * 2); return { af: [10 - s * 14, 20], sw: 100 + s * 4, sway: s * 1.5 }; } }) };
-    // the sword drawn back over the shoulder (the tell), and thrown
-    A.throw = { fire: 3, at: [12, -50], frames: [kf(6, { an: [140, 40], sw: 200 }), kf(12, { an: [170, 50], sw: 230, lean: -6, curl: -6, hip: [-1, H], fn: [6, 0, 0], ff: [-7, 0, 0] }), kf(3, { an: [174, 52], sw: 234, lean: -7, hip: [-1.4, H], fn: [6, 0, 0], ff: [-7, 0, 0] }),
-      kf(3, { an: [90, 0], sw: null, lean: 16, curl: 8, fn: [10, 1, -10], ff: [-6, 0, 0], smear: [{ h0: [-2, 56], a0: 230, h1: [14, 44], a1: 90, r: 14, w: 4 }] }), kf(8, { an: [80, 10], sw: null, lean: 14, fn: [10, 0, 0], ff: [-6, 0, 0] })] };
-    A.wait = { loop: true, frames: [kf(10, { an: [70, 40], sw: null, dim: 1 }), kf(10, { an: [74, 40], sw: null })] };
-    A.catch = { frames: [kf(3, { an: [100, 20], sw: 130, lean: -4 }), kf(8, { an: [70, 40], sw: 110 }), kf(4, {})] };
-    A.hurt = { frames: [kf(3, { hip: [-2, H + 0.4], lean: -8, curl: -8, dim: 1 }), kf(6, { hip: [-3, H], lean: -2 }), kf(5, {})] };
-    // it falls apart: the plates drop, empty
-    const lie = { hip: [6, 3.5], lean: 86, curl: 4, an: [110, 10], af: [60, 20], fn: [-16, 0.5, 0], ff: [-19, 1.5, 0], dim: 1, sw: null };
-    A.death = { blink: 30, frames: [kf(4, { hip: [-2, H + 0.5], lean: -10, curl: -10, dim: 1 }), kf(5, { hip: [-1, H * 0.66], lean: 18, curl: 14, fn: [6, 0, 0], ff: [-5, 0, 0], dim: 1 }), kf(4, { hip: [2, H * 0.42], lean: 46, curl: 14, an: [60, 20], af: [70, 20], fn: [4, 0, -10], ff: [-9, 0, 20], dim: 1 }), kf(4, { ...lie, hip: [6, 2.6] }), kf(52, lie)] };
-    return A;
-  },
-};
+// ---- Hollow Harness: painted on the plate rig (tools/art/foes/_hollowplate.mjs; see PLATE below). Its place in the
+// order is kept, and `plated` is how many frame names its old painter took from the pack's count, so every frame after
+// it keeps its name
+KINDS.hollowplate = { name: 'Hollow Harness', plated: 28 };
 
 // ---- Lamplighter: a stooped old ghost in a pale grey-green coat with a long pole and a brass lantern of cold light at
 // its end: the lantern is the only thing about it that glows. It swings the lantern and corpse-lights spill out and
@@ -420,11 +396,17 @@ KINDS.corpsecandle = {
 };
 
 // ------------------------------------------------------------------------------------------------ bake
+// the spectres painted on the plate rig (see _plated.mjs): `PLATE.<id> = kind()`, each with its clips in this family's
+// own form (fire, at, blink, adv beside the frames)
+export const PLATE = {};
+PLATE.hollowplate = hollowplate();
+
 export function bake(only = null) {
   const pack = new Pack('foe_spectres');
   for (const [id, K] of Object.entries(KINDS)) {
     if (only && id !== only) continue;
     pack.name(id, K.name);
+    if (PLATE[id]) { bakePlatedAs('sp', { [id]: PLATE[id] }, pack.atlas, pack.meta); pack.n += K.plated; continue; }
     const k = K.kit, A = K.anims(k), cache = new Map();
     const render = (fr) => { if (fr.F) return fr.F; const key = JSON.stringify(fr.p); let F = cache.get(key); if (!F) { F = (K.draw || ghost)(k, fr.p); cache.set(key, F); } return F; };
     for (const [name, an] of Object.entries(A)) { const { frames, ...extra } = an; pack.anim(id, name, frames.map((fr) => ({ dur: fr.dur, F: render(fr), adv: fr.adv })), extra); }
@@ -432,7 +414,7 @@ export function bake(only = null) {
   // missiles: the widow's keen (a ring of sound at sixteen headings), the harness's sword turning over, the corpse
   // lights, the courtier's rolling head, the chorister's notes, ink blots and their spatter
   pack.fx('wail', headings(16, 24, (L, u, n, c) => { for (let r = 0; r < 2; r++) { const pts = [], R0 = 7 - r * 3.5; for (let i = 0; i <= 6; i++) { const a = -0.9 + (i / 6) * 1.8, q = add(add(c, u, Math.cos(a) * R0 - 2), n, Math.sin(a) * R0 * 1.3); pts.push(q); } ribbon(L, pts, [1, 2, 2.4, 2.6, 2.4, 2, 1], () => GV[r ? 3 : 5]); } }), { angles: 16 });
-  pack.fx('sword', headings(8, 32, (L, u, n, c) => sword(L, add(c, u, -10), u, 22)), { dur: 2 });
+  pack.fx('sword', swordFx(), { dur: 2 });
   pack.fx('wisp', [0, 1, 2, 3].map((i) => puff(16, (L, c) => { flame(L, [c[0], c[1] + 4], 10, 6, i / 4, SO, 0); ball(L, c[0], c[1] + 1, 2.6, 2.6, [SO[3], SO[4], SO[5]]); }, { outline: 1 })), { dur: 4 });
   pack.fx('head', [0, 1, 2, 3, 4, 5, 6, 7].map((i) => puff(14, (L, c) => courtHead(L, c, i), { outline: 1 })), { dur: 3 });
   pack.fx('note', [0, 1, 2, 3].map((i) => puff(14, (L, c) => { const y = c[1] + (i === 1 ? -1 : i === 3 ? 1 : 0); L.ellipse(c[0] - 1, y + 3, 2.2, 1.6, (x, yy, u, v) => (u > 0.2 && v < 0 ? SO[5] : SO[3])); L.rect(Math.round(c[0]) + 1, Math.round(y) - 4, 1, 7, SO[4]); L.rect(Math.round(c[0]) + 2, Math.round(y) - 4, 2 + (i & 1), 1, SO[4]); L.rect(Math.round(c[0]) + 3, Math.round(y) - 3, 1, 2, SO[3]); }, { outline: 1 })), { dur: 6 });
