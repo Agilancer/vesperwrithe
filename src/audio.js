@@ -1,5 +1,5 @@
-// Sound, all of it synthesised: sword air, wet hits, candle glass, coins, and two original pieces of music
-// played by a small sequencer (plucked "harpsichord", a soft organ pad, a bass, a bell).
+// Sound: synthesised effects (sword air, wet hits, candle glass, coins), the recorded score (assets/music/, below), and
+// three small synthesised pieces kept as a fallback, played by a sequencer (plucked "harpsichord", organ pad, bass, bell).
 let ac = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, timer = null, song = null, step = 0, nextT = 0;
 export const opts = { music: 0.5, sfx: 0.8 };
 export function unlock() {
@@ -8,6 +8,7 @@ export function unlock() {
   master = ac.createGain(); master.gain.value = 0.9; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
   musicGain = ac.createGain(); musicGain.gain.value = opts.music * 0.5; musicGain.connect(master); sfxGain = ac.createGain(); sfxGain.gain.value = opts.sfx; sfxGain.connect(master);
   noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  if (song) start(song);   // a track asked for before the first touch (the title's) starts with it
 }
 const env = (g, t, a, d, peak) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
 function tone(type, f0, f1, dur, vol, o = {}) { if (!ac) return; const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), g = ac.createGain(); osc.type = type; osc.frequency.setValueAtTime(f0, t); if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, o.a || 0.005, dur, vol); osc.connect(g); g.connect(o.out || sfxGain); osc.start(t); osc.stop(t + dur + 0.05); }
@@ -69,6 +70,85 @@ function schedule() {
     nextT += spb; step++;
   }
 }
-export function music(name) { if (song === name) return; song = name; step = 0; if (!ac) return; nextT = ac.currentTime + 0.3; if (!timer) timer = setInterval(schedule, 60); }
-export const musicResume = () => { if (ac && song && !timer) { nextT = ac.currentTime + 0.1; timer = setInterval(schedule, 60); } else if (ac && song) nextT = Math.max(nextT, ac.currentTime + 0.1); };
+// ---- the score: recorded tracks (assets/music/), one for every area and every kind of fight. Each is fetched when it is
+// first wanted, decoded into a buffer and looped through musicGain (not an <audio> element: iPhone Safari will not let a
+// script set one's volume, so it could not fade). Ogg Vorbis where the browser takes it (smaller, loops without a gap),
+// MP3 otherwise or if the Ogg will not decode. A track that cannot be had at all falls back to the synthesised piece of
+// the same name, if there is one. Leaving an area the old track fades out; the next comes up as he steps into the new one.
+const DIR = 'assets/music/assets/audio/music/';
+const TRACKS = {
+  title: ['vesper_for_a_fallen_king', 0.65, 1.0], town: ['midnight_at_the_stone_hearth', 0.60, 1.0], shop: ['candlelight_curiosities', 0.62, 0.7],
+  save: ['haven_of_the_hallowed', 0.60, 1.0], woods: ['beneath_the_bramble', 0.65, 0.9], road: ['before_the_final_bell_tolls', 0.65, 0.9],
+  phobos: ['midnight_at_phobos_gate', 0.65, 0.8], chainmarket: ['toll_of_the_chainmarket', 0.65, 0.8], cinder: ['stained_glass_vigil', 0.65, 0.85],
+  rookeries: ['midnight_spires', 0.65, 0.8], barracks: ['vigil_by_the_iron_gate', 0.65, 0.8], boneyards: ['waltz_of_the_pale_hallows', 0.65, 0.8],
+  tanners: ['midnight_at_the_bastion', 0.65, 0.85], magesrise: ['the_obsidian_spire', 0.65, 0.8], phobos_upper: ['midnight_in_the_gilded_hall', 0.65, 0.8],
+  approach: ['stones_of_the_cursed_gate', 0.66, 0.75], hall: ['vesperwrithe_throne', 0.65, 0.8], library: ['the_librarians_lament', 0.65, 0.8],
+  cloister: ['beneath_the_weeping_statues', 0.65, 0.85], chapel: ['beneath_the_stained_glass', 0.65, 0.9], crypt: ['beneath_the_stone_vaults', 0.65, 0.9],
+  ossuary: ['beneath_the_bone_arches', 0.65, 0.8], oubliette: ['beneath_the_cathedral_floor', 0.65, 1.0], lab: ['the_alchemists_glass_study', 0.65, 0.8],
+  mirrors: ['reflections_in_cursed_silver', 0.65, 0.85], wharf: ['beneath_the_sunken_wharf', 0.65, 0.9], aqueduct: ['liturgy_of_the_flood', 0.65, 0.85],
+  conservatory: ['lament_of_the_conservatory', 0.65, 0.8], menagerie: ['gilded_claws', 0.65, 0.8], foundry: ['beneath_the_iron_arch', 0.65, 0.7],
+  armoury: ['vigil_of_the_gilded_steel', 0.66, 0.75], clockwork: ['the_iron_pendulum', 0.65, 0.7], ramparts: ['above_the_storm_lashed_stone', 0.66, 0.8],
+  observatory: ['crown_of_perpetual_winter', 0.68, 0.8], keep: ['throne_room_threshold', 0.68, 0.8], spire: ['the_crimson_spire', 0.68, 0.8],
+  miniboss: ['steel_behind_the_altar', 0.68, 0.35], boss: ['cathedral_of_steel', 0.70, 0.4], boss_mid: ['crowned_in_iron', 0.70, 0.4],
+  boss_fast: ['requiem_for_the_stone_king', 0.70, 0.35], boss_deathcore: ['throne_of_the_cursed_spire', 0.70, 0.25], boss_final: ['crown_of_fallen_kings', 0.72, 0.35],
+  gameover: ['silence_in_the_nave', 0.65, 0.3, false], victory: ['crown_of_iron_and_bone', 0.70, 0.25, false], credits: ['the_weight_of_gold_and_bone', 0.65, 1.2],
+};
+// an area's own theme (rooms carry r.area; a few hand-made rooms are named by id)
+const AREA_TRACK = {
+  bellmourn: 'town', woods: 'woods', road: 'road', phobos_gate: 'phobos', barbican: 'phobos', chainmarket: 'chainmarket', cinder: 'cinder',
+  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper',
+  approach: 'approach', wharf: 'wharf', hall: 'hall', library: 'library', stacks: 'library', cloister: 'cloister', chapel: 'chapel', undercroft: 'crypt',
+  ossuary: 'ossuary', oubliette: 'oubliette', lab: 'lab', mirrors: 'mirrors', aqueduct: 'aqueduct', conservatory: 'conservatory', menagerie: 'menagerie',
+  foundry: 'foundry', armoury: 'armoury', clock: 'clockwork', ramparts: 'ramparts', observatory: 'observatory', keep: 'keep', spire: 'spire',
+};
+export const roomTrack = (r) => !r ? null : r.kind === 'save' ? 'save' : AREA_TRACK[r.id] || AREA_TRACK[r.area] || r.music;
+// which of the five boss themes a lord of this area fights to
+const BOSS_SETS = [
+  ['boss_deathcore', ['undercroft', 'aqueduct', 'ossuary', 'foundry', 'oubliette']], ['boss_fast', ['clock', 'observatory', 'ramparts', 'keep']],
+  ['boss_mid', ['armoury', 'conservatory', 'menagerie', 'mirrors', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach']],
+];
+export const bossTrack = (r) => { const a = r && r.area; if (a === 'spire') return 'boss_final'; for (const [t, as] of BOSS_SETS) if (as.includes(a)) return t; return 'boss'; };
+
+const CAN_OGG = (() => { try { const a = document.createElement('audio'); return !!a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') !== ''; } catch { return false; } })();
+const bytes = new Map(), decoded = new Map();   // the files as fetched (small) and decoded (large: only the last two are kept)
+let cur = null, req = 0, ended = false;          // cur: { name, src, g } playing now
+function fetchBytes(name) {
+  if (bytes.has(name)) return bytes.get(name);
+  const stem = DIR + TRACKS[name][0], get = (ext) => fetch(stem + ext).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
+  const p = (CAN_OGG ? get('.ogg').then((b) => ['.ogg', b], () => get('.mp3').then((b) => ['.mp3', b])) : get('.mp3').then((b) => ['.mp3', b]));
+  p.catch(() => bytes.delete(name)); bytes.set(name, p); return p;
+}
+const decode = (buf) => new Promise((ok, no) => { try { const q = ac.decodeAudioData(buf.slice(0), ok, no); if (q && q.then) q.then(ok, no); } catch (e) { no(e); } });
+async function load(name) {
+  if (decoded.has(name)) { const b = decoded.get(name); decoded.delete(name); decoded.set(name, b); return b; }
+  const [ext, buf] = await fetchBytes(name); let ab;
+  try { ab = await decode(buf); } catch (e) { if (ext !== '.ogg') throw e; ab = await decode(await fetch(DIR + TRACKS[name][0] + '.mp3').then((r) => r.arrayBuffer())); }
+  decoded.set(name, ab); while (decoded.size > 2) decoded.delete(decoded.keys().next().value);
+  return ab;
+}
+function fadeOut(c, t) { if (!c) return; const now = ac.currentTime; c.g.gain.cancelScheduledValues(now); c.g.gain.setValueAtTime(Math.max(0.0001, c.g.gain.value), now); c.g.gain.exponentialRampToValueAtTime(0.0001, now + t); try { c.src.stop(now + t + 0.05); } catch { } }
+function stopSynth() { if (timer) { clearInterval(timer); timer = null; } }
+function start(name) {
+  const id = ++req, T = TRACKS[name];
+  // the old track goes: slowly between areas, quickly when a fight or a death cuts in
+  fadeOut(cur, T && T[2] < 0.5 ? T[2] : 1.6); cur = null; ended = false;
+  if (!T) { stopSynth(); if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } return; }
+  stopSynth();
+  load(name).then((buf) => {
+    if (id !== req || !ac) return;
+    const src = ac.createBufferSource(), g = ac.createGain(), now = ac.currentTime; src.buffer = buf; src.loop = T[3] !== false;
+    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(T[1] * 2, now + T[2]); src.connect(g); g.connect(musicGain);
+    const c = { name, src, g }; src.onended = () => { if (cur === c) { cur = null; ended = true; } };
+    src.start(now); cur = c;
+  }, () => { if (id !== req || !ac) return; if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } });   // offline: the synth, or quiet
+}
+export function music(name) { if (!name || song === name) return; song = name; step = 0; if (ac) start(name); }
+export const musicPrefetch = (name) => { if (TRACKS[name]) fetchBytes(name); };
+export const musicDone = () => ended;   // a cue that does not loop (the fanfare, the death) has played out
+export const musicNow = () => (cur ? cur.name : null);   // the recorded track sounding now (for the tests)
+export const musicResume = () => {
+  if (!ac || !song) return;
+  if (TRACKS[song]) { if (!cur && !ended) { const s = song; song = null; music(s); } return; }
+  if (!timer) { nextT = ac.currentTime + 0.1; timer = setInterval(schedule, 60); } else nextT = Math.max(nextT, ac.currentTime + 0.1);
+};
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });

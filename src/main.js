@@ -19,7 +19,7 @@ import { AREA } from './castle.js';
 import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, markSeen, openShop, updateShop, drawShop } from './ui.js';
-import { unlock, sfx, music } from './audio.js';
+import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch } from './audio.js';
 import { makeTitle } from './title.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
@@ -91,7 +91,17 @@ function zoomCheck() {
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 // the area's name goes up as he comes into it, not at every door inside it
-function arriveArea() { const r = G.room, a = r.area || r.id; if (a !== G.areaShown) { G.areaShown = a; G.banner = { text: r.name, t: 0 }; } music(r.music); }
+function arriveArea() { const r = G.room, a = r.area || r.id; if (a !== G.areaShown) { G.areaShown = a; G.banner = { text: r.name, t: 0 }; } if (r.kind === 'boss') musicPrefetch(bossTrack(r)); }
+// What plays, chosen every tick: the death cue while he lies dead, a boss's theme while one is awake, the fanfare once
+// one falls (then the area's own again), the ambush theme while a scenario holds the doors, the shop's at a counter,
+// and otherwise the area's. A change of area fades the old track out and brings the new one up (src/audio.js).
+let wasFighting = false, victory = false;
+function score() {
+  const r = G.room, p = G.player; if (!r) return;
+  const f = fighting(); if (wasFighting && !f && G.boss && (G.boss.dead || G.boss.state === 'death')) victory = true; wasFighting = f;
+  if (f || (p && p.dead)) victory = false; else if (victory && musicDone()) victory = false;
+  music(p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? 'miniboss' : G.shop ? 'shop' : roomTrack(r));
+}
 function goRoom(id, x, y, face) {
   enterRoom(id); const p = G.player;
   if (x === undefined) [x, y] = G.room.start;
@@ -132,7 +142,7 @@ function walkThrough() {
   if (c.t >= WALK_IN) { G.cut = null; force(null); p.safe = [p.x, p.y]; storeSave(); }
 }
 function update() {
-  poll(); G.tick++;
+  poll(); G.tick++; score();
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
   if (G.menu) { updateMenu(); return; }
   if (G.warpSel) { updateWarp(); return; }
@@ -304,6 +314,7 @@ async function boot() {
   resize(); initTouch(); document.body.classList.add('title'); loadDoors();
   // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
+  music('title');   // waits for the first touch or key (unlock) and starts with it
   titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name)); last = performance.now(); requestAnimationFrame(titleLoop);
   window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
   try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
