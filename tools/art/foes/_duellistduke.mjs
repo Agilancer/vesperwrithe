@@ -8,38 +8,40 @@
 // catches a blow on the main-gauche and answers it at once. He dies of a touch: a hand to his breast, a step back, the
 // sword let fall, and he sinks down and curls on his side. Timing, boxes and events are the old clips' to the tick
 // (src/foes/lords.js reads them; lords.mjs puts them in the family's form).
-import { plateRig, HERO, SM, GD, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, px, blend, unit, bayer, dot2, neg, L2, VOID, bar, litSide, shear, quarter, snapU } from './_plate.mjs';
+import { plateRig, HERO, SM, GD, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, px, blend, unit, bayer, dot2, neg, L2, bar, litSide, shear, quarter, snapU } from './_plate.mjs';
 import { grid } from '../px.mjs';
-import { PHOBOS as PH } from '../palette.mjs';
+import { PHOBOS as PH, INK } from '../palette.mjs';
 
 const VI = PH.violet, BK = PH.black, BN = PH.bone, LT = PH.leather, ST = PH.plate, SK = HERO.skin;
 const K = 1.0, WIDE = 0.86;
 const col = (Rm, i, far) => Rm[clamp(i - (far ? 1 : 0), 0, Rm.length - 1)];
 
-// ---- the head, facing forward (right): black hair swept back to the nape, the gilt coronet on the brow with three
-// fleurons, the face lit from above and before: brow, a dark eye, a long nose, the waxed moustache turned up and a
-// pointed beard. h H j the hair (dark to lit); g G y o the gilt (body, lit, glint, shadow); a s S T the skin (shadow to
-// lit); k the eye; b B the beard
+// The Duke's profile uses Straker's light ear, dark brow and two-pixel gaze. Keep the gold band
+// and the last three rows (the ruff) registered to the same neck pivot in every tilt.
 const HEAD = { at: [7, 13], mt: [6, 0], shear: 0.2, g: [
   '.....y...y..y.',
-  '...jjgGgggGgG.',
-  '..jjooggggggG.',
-  '.jHHjjjjjSTTs.',
-  'jHHjjjjjSsTTT.',
-  'jHjjjjjsSSSkT.',
-  'jjjjjasSsSSSTT',
-  'hjjjjassSSSSTT',
-  'hjjjjhasSSbbBB',
-  '.hjjjhaasSsSs.',
-  '.hhjjh.asSbB..',
-  '..hhh..aasbB..',
+  '...HHgGgggGgG.',
+  '..HjooggggggG.',
+  '.HjJJjjhhSTTL.',
+  'JjHHjhhsSsSTL.',
+  'jJjjhhjjsbbbb.',
+  'jjjhhTLjsWkTLT',
+  'hjJhhsTjsSTTTs',
+  'hjjjhasjSmBBbb',
+  '.hjJjhamsbTTs.',
+  '.hhjjh.aumbB..',
+  '..hhh..aaubB..',
   '.......aasbb..',
   '.cCCwwCCwwwwC.',
   'ccCCCCwCCwwwwc',
   '.ccccCCCCCCcc.'] };
 // his head bare, the coronet gone
-const BARE = { ...HEAD, g: HEAD.g.map((r, i) => (i === 0 ? '.'.repeat(r.length) : i === 1 ? '....jjjHHjj...' : i === 2 ? '..jjjHHHjjjj..' : r)) };
-const HEADPAL = { h: BK[1], j: BK[2], H: BK[4], g: GD[3], G: GD[4], y: GD[5], o: GD[1], a: SK[0], s: SK[1], S: SK[2], T: SK[3], k: VOID, b: BK[1], B: BK[3], c: BN[2], C: BN[3], w: BN[4] };
+const BARE = { ...HEAD, g: HEAD.g.map((r, i) => (i === 0 ? '.'.repeat(r.length) : i === 1 ? '....JHHHHjj...' : i === 2 ? '..HHJjjjjJjh..' : r.replace('Wk', 'aa'))) };
+const HEADPAL = {
+  h: BK[1], j: BK[2], J: BK[3], H: BK[4], g: GD[3], G: GD[4], y: GD[5], o: GD[1],
+  a: SK[0], s: SK[1], S: SK[2], T: SK[3], L: SK[4], W: HERO.shirt[3], k: INK,
+  m: HERO.stubble[0], u: HERO.stubble[1], b: BK[1], B: BK[3], c: BN[2], C: BN[3], w: BN[4],
+};
 
 // ---- hands: fine kid gloves pixelled as grids at eight angles (as the rig's gauntlets are), the knuckles catching the
 // light; the lace cuff is the arm's
