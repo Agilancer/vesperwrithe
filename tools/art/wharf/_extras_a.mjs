@@ -29,11 +29,11 @@ const barnacleCrust = (img) => { const W = 28, Hh = 16;
   for (const [x, y, f] of [[15, 7, 0], [18, 8, 1], [16, 10, 0], [20, 6, 1]]) { rc(img, x, y, 4, 2, WT[1]); hl(img, x + (f ? 0 : 1), y, 3, WT[3]); img.px(x + (f ? 3 : 0), y + 1, BK[0]); hl(img, x, y + 2, 4, BK[0]); } };
 
 // ---- salt bloom: a hairline crack, salt crust feathering out of it in clumps (2 and 3 px), the crust lit on its upper edges
-const saltBloom = (img) => { const pts = [[3, 9], [8, 8], [12, 10], [16, 9], [21, 8], [24, 9]];
-  for (let i = 0; i + 1 < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; for (let x = x0; x <= x1; x++) { const y = Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); img.px(x, y, DP[0]); } }
-  for (let k = 0; k < 34; k++) { const t = H(k, 1, 3), x = Math.round(2 + t * 22), dy = (H(k, 2, 3) - 0.5) * 14 * (1 - Math.abs(t - 0.5)), y = Math.round(9 + dy), w = H(k, 3, 3) > 0.5 ? 3 : 2, h = H(k, 4, 3) > 0.6 ? 2 : 1;
-    if (y < 0 || y + h > 18) continue; rc(img, x, y, w, h, BN[1]); hl(img, x + (w > 2 ? 1 : 0), y, w > 2 ? 2 : 1, BN[2]); }
-  for (const [x, y] of [[9, 6], [17, 12], [13, 4]]) { rc(img, x, y, 2, 2, BN[2]); img.px(x + 1, y, BN[3]); } };
+const saltBloom = (img) => { const pts = [[1, 11], [6, 10], [11, 12], [16, 11], [21, 9], [25, 10]], cy = (x) => { for (let i = 0; i + 1 < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; if (x >= x0 && x <= x1) return Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); } return 10; };
+  const blob = (bx, by, r) => { for (let y = Math.floor(by - r); y <= Math.ceil(by + r); y++) for (let x = Math.floor(bx - r); x <= Math.ceil(bx + r); x++) { const dx = x - bx, dy = y - by; if (dx * dx + dy * dy > r * r + 0.3) continue; const l = (dx - dy * 1.3) / r; img.px(x, y, l > 0.9 ? BN[2] : l > -0.5 ? BN[1] : BN[0]); } };
+  for (let x = 1; x <= 25; x++) img.px(x, cy(x), DP[0]);
+  for (const [bx, dy, r] of [[4, -1, 1.6], [7, -2, 2.2], [9.5, 0, 1.5], [14, -1, 1.6], [17, -3, 2.4], [20, -1, 1.8], [22.5, -2, 1.5], [12, 1, 1.2], [18.5, 1, 1.3]]) blob(bx, cy(Math.round(bx)) + dy, r);
+  for (let x = 1; x <= 25; x++) if (!img.a(x, cy(x)) || H(x, 4, 2) > 0.5) img.px(x, cy(x) + (img.a(x, cy(x) + 1) ? 2 : 1), DP[0]); };
 
 // ---- tar drips: a tarred seam weeping runs of tar down the face, each with a drop at its end and the moon on its wet east edge
 const tarDrips = (img) => { for (let x = 0; x < 20; x++) { img.px(x, 0, CL[3]); img.px(x, 1, TAR[1]); img.px(x, 2, TAR[0]); }
@@ -41,11 +41,11 @@ const tarDrips = (img) => { for (let x = 0; x < 20; x++) { img.px(x, 0, CL[3]); 
     rc(img, x - 1, 3 + l, 3, 3, TAR[0]); img.px(x + 1, 3 + l, CL[4]); img.px(x, 3 + l, TAR[2]); hl(img, x, 6 + l, 2, TAR[0]); } };
 
 // ---- a rust run under a mooring ring: an eye-bolt, the ring hanging on it, the streak of rust fanning down the wall under it
-const rustRing = (img) => { for (const [x0, len, w, sk] of [[6, 21, 2, 1], [8, 17, 2, 2], [5, 12, 1, 3], [9, 9, 1, 4]]) { let ox = 0; for (let j = 0; j < len; j++) { if (j > 3 && H(j >> 2, sk, 5) > 0.7) ox = H(j >> 2, sk, 6) > 0.5 ? 1 : 0; const f = j / len, c = f < 0.2 ? RU[2] : f < 0.5 ? RU[1] : f < 0.8 ? RU[0] : EA[1];
-    for (let i = 0; i < w; i++) img.px(x0 + ox + i - (f > 0.5 && sk === 1 ? 1 : 0), 13 + j, i === w - 1 && f < 0.5 ? RU[cl(f < 0.2 ? 2 : 1, 0, 4)] : c); } }
-  rc(img, 6, 0, 4, 3, IR[1]); hl(img, 6, 0, 4, IR[3]); img.px(9, 0, IR[4]); vl(img, 7, 3, 2, IR[3]); vl(img, 8, 3, 2, IR[4]);
-  for (let a = 0; a < 40; a++) { const t = (a / 40) * Math.PI * 2, x = Math.round(7.5 + Math.cos(t) * 5), y = Math.round(10 + Math.sin(t) * 5); img.px(x, y, Math.cos(t) > 0.3 && Math.sin(t) < 0.3 ? IR[4] : Math.sin(t) > 0.5 ? RU[1] : IR[2]); }
-  for (let a = 0; a < 40; a++) { const t = (a / 40) * Math.PI * 2, x = Math.round(7.5 + Math.cos(t) * 6), y = Math.round(10 + Math.sin(t) * 6); if (!img.a(x, y)) img.px(x, y, WT[0]); } };
+const rustRing = (img) => { for (const [x0, len, w, sk] of [[6, 17, 3, 1], [9, 13, 2, 2], [4, 9, 1, 3], [11, 6, 1, 4]]) { let ox = 0; for (let j = 0; j < len; j++) { if (j > 3 && H(j >> 2, sk, 5) > 0.7) ox = H(j >> 2, sk, 6) > 0.5 ? 1 : 0; const f = j / len, c = f < 0.25 ? RU[1] : f < 0.7 ? RU[0] : EA[1];
+    for (let i = 0; i < w; i++) img.px(x0 + ox + i, 17 + j, i === w - 1 && f < 0.4 && w > 1 ? RU[2] : c); } }
+  rc(img, 5, 0, 6, 3, IR[1]); hl(img, 5, 0, 6, IR[2]); img.px(10, 0, IR[3]); img.px(10, 1, IR[2]); rc(img, 7, 3, 2, 2, IR[2]); img.px(8, 3, IR[3]);
+  for (let y = 4; y < 18; y++) for (let x = 0; x < 16; x++) { const dx = x - 7.5, dy = y - 10.5, r = Math.sqrt(dx * dx + dy * dy); if (r >= 4.2 && r < 6.4) { const lit = dx - dy; img.px(x, y, r < 5.3 ? (lit > 3 ? IR[3] : lit > -2 ? IR[2] : IR[1]) : (lit > 4 ? IR[4] : lit > 0 ? IR[3] : lit > -4 ? IR[1] : WT[0])); } }
+  for (const [x, y] of [[5, 16], [10, 16]]) img.px(x, y, RU[0]); };
 // ---- mud splash: black silt thrown up at a wall foot: a low smear on the floor line, splatter clusters climbing, a shell or two
 const mudSplash = (img) => { const W = 38, Hh = 10;
   for (let x = 0; x < W; x++) { const e = Math.min(x, W - 1 - x), th = Math.max(1, Math.min(3, Math.round(e / 4)) + (H(x >> 2, 1, 6) > 0.6 ? 1 : 0)); for (let j = 0; j < th; j++) img.px(x, Hh - 1 - j, j === th - 1 ? DT[2] : j === 0 ? EA[1] : DT[1]); }

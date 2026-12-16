@@ -1,148 +1,186 @@
 // Drowned Wharf surfaces, part D: the five ceilings (soffits). Roster in _surfaces_a.mjs.
 //  wh_ceil_underdeck | wh_ceil_hull | wh_ceil_netloft | wh_ceil_truss | wh_ceil_sailcloth
-// The engine lays a ceiling's LAST row on the underside of what hangs overhead and shows its bottom two tiles, so the soffit's story
-// is told in the bottom rows; above it the same construction carries on into the mass.
-import { roll, P, T, G, glyph, h3, mkI, grainH, grainV, trenail, washer, barnacle, strand, glint, ropeH, lashing, cyl, cylH, lift, field, idx, TAR, WD, BL, RG, LF, GR, SL, BN, EA, DT, WA, MI, MO, CL, IR, RU, ST, DP, GM, LM, HL } from './_surfaces_kit.mjs';
+// The room painter lays a ceiling's LAST row on the underside of what hangs overhead and shows its bottom two tiles (32 rows), so
+// every soffit tells its story in the bottom 32 rows; above that the same construction carries on into the mass and wraps both ways.
+import { P, T, G, glyph, h3, mkI, grainH, grainV, washer, barnacle, strand, glint, ropeH, cyl, cylH, lift, field, idx, TAR, WD, BL, RG, LF, GR, SL, BN, WA, MI, CL, IR, RU, DP, GM } from './_surfaces_kit.mjs';
 
 const S = 128;
 
-// an end-on timber w x h: rings about an off-centre heart, a check, lit top and east, dark foot and west
+// an end-on squared timber w x h: growth rings about an off-centre heart, a radial check, lit top and east, dark foot and west
 function endGrain(im, x, y, w, h, R, b, sd) {
-  const hx = w * (0.4 + 0.2 * h3(sd, 1, 1)), hy = h * (0.4 + 0.2 * h3(sd, 2, 1)), sp = 1.7 + h3(sd, 3, 1) * 0.5;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const r = Math.hypot(i - hx, j - hy), ring = Math.floor(r / sp) % 2; let t = b + (ring ? -0.6 : 0.1);
-    if (r < 1.2) t = b - 1.2; if (j === 0) t += 0.8; if (i === w - 1) t += 0.6; if (i === 0) t -= 0.9; if (j === h - 1) t = b - 1.8; T(im, x + i, y + j, R, t); }
-  for (let j = Math.round(hy) - 5; j < Math.round(hy); j++) T(im, x + Math.round(hx) + 1 + (j < hy - 3 ? 1 : 0), y + j, R, b - 1.6);
+  const hx = w * (0.35 + 0.3 * h3(sd, 1, 1)), hy = h * (0.35 + 0.3 * h3(sd, 2, 1)), sp = 1.9 + h3(sd, 3, 1) * 0.5;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const r = Math.hypot(i + 0.5 - hx, (j + 0.5 - hy) * 1.1), ring = Math.floor(r / sp) % 2; let t = b + (ring ? -0.4 : 0.1);
+    if (j === 0) t = b + 1; else if (i === w - 1) t = b + 0.6; else if (i === 0) t = b - 0.8; if (j === h - 1) t = b - 1.6; else if (j === h - 2 && i > 0) t -= 0.4; T(im, x + i, y + j, R, t); }
+  const cx = Math.round(hx), cy = Math.round(hy), d = h3(sd, 4, 1) < 0.5 ? -1 : 1;
+  for (let k = 0; k < Math.min(5, h - cy - 2); k++) T(im, x + cx + (k > 2 ? d : 0), y + cy + k, R, b - 1.4);
 }
 
-// 18. under the wharf: a grillage of stringers and beam ends carrying the deck; the deck's planks over the last row of joists, and
-// in the bays between the joists weed beards and drips hang from the deck's underside
+// 18. under the wharf: tier on tier of the pier's timber. In each 32-row tier: the deck planks end-on (a row of butts with tarred seams),
+// the stringer they lie on side-on, and below it the cap-beam ends with the black wet bays between them, weed bearding the stringer's
+// underside, barnacles crusting the beams' feet, drips gathering at the seams
 function underDeck() {
-  const im = mkI(S, WA, 0);
-  // the grillage above (rows 0..95): three courses, each a run of beam ends with dark between, then a stringer side-on
-  for (let c = 0; c < 3; c++) { const y0 = c * 32, off = (c * 21) % 32;
-    for (let x = 0; x < S; x++) for (let j = 0; j < 16; j++) T(im, x, y0 + j, WA, j < 2 ? 0 : 0.4);
-    for (let bx = off; bx < S + off; bx += 32) endGrain(im, bx, y0, 14, 16, WD, 1.9, c * 5 + bx);
-    for (let x = 0; x < S; x++) for (let j = 16; j < 32; j++) T(im, x, y0 + j, WD, j === 16 ? 2.4 : j === 31 ? 0.3 : j === 30 ? 0.9 : j === 23 ? 0.6 : j === 24 ? 2 : 1.5 + (Math.floor((x + c * 40) / 64) % 2 ? 0.3 : 0));
-    grainH(im, 0, y0 + 17, S, 13, WD, 1.5, 70 + c, { n: 8 });
-    for (let x = (c * 11) % 24 + 4; x < S; x += 24) glyph(im, x, y0 + 26, 'ab|cd', { a: IR[1], b: IR[3], c: IR[0], d: IR[1] });
+  const im = mkI(S, WA, 0.5), PW = [16, 15, 17, 14, 18, 16, 17, 15];
+  for (let b = 0; b < 4; b++) {
+    const y0 = b * 32, sx = [0, 19, 7, 26][b], wet = field(40 + b, S, 4, 2);
+    // the planks' butts (rows 0..6): a dark gap over them, each butt lit on top and on its east edge, tar squeezed out of the seams
+    let x = sx + b * 5; PW.forEach((w, k) => { const drop = h3(k, b, 11) < 0.3 ? 1 : 0, bt = 1.5 + h3(k, b, 12) * 0.6;
+      for (let i = 0; i < w; i++) for (let j = 0; j < 7; j++) { let t = bt; if (j === 0) t = -9; else if (j === 1 + drop) t = bt + 0.9; else if (j < 1 + drop) t = -9; if (i < 2) t = j === 6 ? 0 : 0.6; else if (i === 2 && t > -9) t -= 0.7; else if (i === w - 1 && t > -9) t += 0.5; if (j === 6 && i >= 2) t = bt - 1.1;
+        if (t === -9) T(im, x + i, y0 + j, TAR, 0); else if (i < 2) T(im, x + i, y0 + j, TAR, t); else T(im, x + i, y0 + j, WD, t); }
+      if (h3(k, b, 13) < 0.5) for (let j = 2; j < 6; j++) T(im, x + 4 + Math.floor(h3(k, b, 14) * (w - 8)), y0 + j, WD, bt - 0.9);
+      if (h3(k, b, 15) < 0.35) { T(im, x, y0 + 7, TAR, 0); T(im, x + 1, y0 + 7, TAR, 1); T(im, x + 1, y0 + 8, TAR, 0); }
+      x += w; });
+    // the stringer (rows 7..16): side-on, its face lit a shade, a scarf, spikes up into the planks, slime coming on toward its foot
+    for (let xx = 0; xx < S; xx++) for (let j = 7; j < 17; j++) { const g = wet(xx, y0 + j); let t = j === 7 ? 0.5 : j === 8 ? 2.3 : j === 16 ? 0.4 : j === 15 ? 0.9 : 1.7 + (Math.floor((xx + b * 37) / 43) % 3 === 1 ? 0.3 : 0);
+      if (j >= 14 && j < 16 && g > 0.1) T(im, xx, y0 + j, SL, j === 14 ? 0.8 : 0.4); else T(im, xx, y0 + j, WD, t); }
+    grainH(im, 0, y0 + 9, S, 4, WD, 1.7, 60 + b, { n: 6 });
+    const sc = (sx + 50 + b * 23) % S; for (let j = 8; j < 16; j++) { T(im, sc + (j - 8), y0 + j, WD, 0.4); T(im, sc + (j - 8) + 1, y0 + j, WD, 2.6); }
+    for (let k = 0; k < 4; k++) { const bx = (sx + 9 + k * 32 + 4) % S; washer(im, bx + 3, y0 + 10); }
+    // the bays (rows 17..31): black and wet, a further stringer dim in the dark behind; the cap-beam ends every 32
+    for (let xx = 0; xx < S; xx++) for (let j = 17; j < 32; j++) T(im, xx, y0 + j, j < 19 ? DP : WA, j < 19 ? 0 : j > 21 && j < 26 ? 1 : 0.4);
+    for (let k = 0; k < 4; k++) { const bx = sx + 9 + k * 32, sd = b * 4 + k; endGrain(im, bx, y0 + 17, 14, 15, WD, 1.8, sd);
+      for (let j = 17; j < 32; j++) lift(im, bx - 1, y0 + j, -1);
+      // slime and barnacles on the lower half of the end
+      for (let i = 1; i < 13; i++) if (h3(i >> 1, sd, 16) < 0.6) for (let j = 27 + (h3(i >> 2, sd, 17) < 0.5 ? 0 : 1); j < 31; j++) T(im, bx + i, y0 + j, SL, j === 30 ? 0.4 : 1);
+      for (let n = 0; n < 2; n++) barnacle(im, bx + 1 + Math.floor(h3(n, sd, 18) * 9), y0 + 27 + n, h3(n, sd, 19) < 0.5 ? 3 : 4, 0.7); }
+    // weed hanging from the stringer into the bays; beads of water at the plank seams and the stringer's lip
+    for (let k = 0; k < 9; k++) { const bay = Math.floor(h3(k, b, 20) * 4), wx = sx + 9 + bay * 32 + 15 + Math.floor(h3(k, b, 21) * 14); if (h3(bay, b, 22) < 0.3) continue;
+      const len = 5 + Math.floor(h3(k, b, 23) * 9), R = h3(k, b, 24) < 0.3 ? SL : h3(k, b, 24) < 0.7 ? GR : LF; strand(im, wx, y0 + 17, len, R, R === LF ? 1.6 : 1.8, k + b * 9, { sway: 0.6 }); }
+    for (let k = 0; k < 3; k++) { const dx = sx + 9 + Math.floor(h3(k, b, 25) * 4) * 32 + 16 + Math.floor(h3(k, b, 26) * 12); T(im, dx, y0 + 17, CL, 3); T(im, dx, y0 + 18, CL, 2); const dy = 21 + Math.floor(h3(k, b, 27) * 7); T(im, dx, y0 + dy, CL, 3); T(im, dx, y0 + dy + 1, MI, 1); }
   }
-  // the deck planks (rows 96..105) side-on, seen from under: butt joints, tar squeezed through the seams
-  for (let x = 0; x < S; x++) for (let j = 96; j < 106; j++) T(im, x, j, WD, j === 96 ? 0.4 : j === 105 ? 0.4 : j === 104 ? 1 : 1.7 + (Math.floor((x + 12) / 50) % 2 ? 0.3 : 0));
-  grainH(im, 0, 97, S, 7, WD, 1.7, 77, { n: 5 });
-  for (const bx of [12, 62, 112]) for (let j = 97; j < 105; j++) { T(im, bx, j, WD, 0.3); T(im, bx + 1, j, WD, 2.6); }
-  // the joists (rows 106..127) end-on every 32, the bays between them black, wet, bearded
-  for (let x = 0; x < S; x++) for (let j = 106; j < S; j++) T(im, x, j, WA, j < 109 ? 0 : 0.6 + (j > 120 ? 0.2 : 0));
-  for (let jx = 9; jx < S; jx += 32) { endGrain(im, jx, 106, 13, 22, WD, 2.2, jx); for (let j = 106; j < S; j++) { lift(im, jx - 1, j, -1); } }
-  for (let k = 0; k < 16; k++) { const bay = Math.floor(h3(k, 1, 4) * 4), x = bay * 32 + 24 + Math.floor(h3(k, 2, 4) * 15), len = 5 + Math.floor(h3(k, 3, 4) * 14); strand(im, x, 106, len, k % 3 === 0 ? SL : GR, k % 3 === 0 ? 1.8 : 2, k, { sway: 0.7 }); }
-  // drips gathering at the seams and falling as beads
-  for (let k = 0; k < 6; k++) { const x = (k * 21 + 30) % S; if ((x - 9 + S) % 32 < 14) continue; T(im, x, 106, CL, 3); T(im, x, 107, CL, 2); T(im, x, 112 + (k % 3) * 4, CL, 3); }
   return im;
 }
 
-// 19. an upturned boat used as a roof, from inside: the keelson along the top, steam-bent ribs every 16 crossing the clinker lands
-// (a rove on every rib at every land), the inwale and gunwale with its rowlock chocks along the bottom
+// 19. an upturned boat roofing a shed, seen from inside: the keelson along the top, the tarred clinker strakes stepping down, bleached
+// steam-bent ribs every 16 crossing them with a rove at every land, the inwale on the ribs' feet and the gunwale with its rowlock chocks
 function hullCeil() {
-  const im = mkI(S, GM, 0.8), hs = [12, 11, 12, 12, 11, 12, 12, 11, 12];      // 105 rows of strakes under the keelson (rows 0..10)
-  // strakes seen from inside: each land a stepped line (the edge of the next strake, dark under, lit on it)
-  let y = 11; hs.forEach((h, k) => { for (let x = 0; x < S; x++) for (let j = 0; j < h; j++) { const b = [0.9, 1.2, 0.7][(k + Math.floor((x + k * 30) / 70)) % 3]; T(im, x, y + j, GM, j === 0 ? 1.8 : j === 1 ? 1.4 : j === h - 1 ? 0.1 : j === h - 2 ? 0.4 : b); }
-    grainH(im, 0, y + 2, S, h - 4, GM, 0.9, 30 + k, { n: 4 }); y += h; });
-  // the keelson: a heavy timber along the top, bolted down through the ribs
-  for (let x = 0; x < S; x++) for (let j = 0; j < 11; j++) T(im, x, j, WD, j === 0 ? 2.8 : j === 10 ? 0.3 : j === 9 ? 1 : 1.9);
-  grainH(im, 0, 1, S, 8, WD, 1.9, 9, { n: 6 });
-  // ribs: thin, steam-bent (a slight lean as they curve away up into the dark), shadow to the west, a rove at every land
-  for (let r = 0; r < 8; r++) { const rx = r * 16 + 5, lean = r % 2 ? 1 : -1;
-    for (let yy = 11; yy < 116; yy++) { const ox = rx + Math.round(lean * (yy - 11) * 0.02); lift(im, ox - 1, yy, -1); for (let i = 0; i < 5; i++) T(im, ox + i, yy, WD, i === 0 ? 1.2 : i === 4 ? 3 : 2.1 + (i === 3 ? 0.4 : 0)); }
-    let ly = 11; hs.forEach((h) => { ly += h; const ox = rx + Math.round(lean * (ly - 11) * 0.02); glyph(im, ox + 1, ly - 3, 'abc|dee', { a: RU[1], b: RU[2], c: RU[3], d: RU[0], e: RU[1] }); });
-    glyph(im, rx + 1, 3, 'ab|cd', { a: IR[2], b: IR[4], c: IR[1], d: IR[2] }); }
-  // the inwale and gunwale (rows 116..127): a rail inside the ribs' feet, the sheer strake, rowlock chocks, the gunwale's worn edge
-  for (let x = 0; x < S; x++) for (let j = 116; j < S; j++) T(im, x, j, WD, j === 116 ? 3.2 : j === 117 ? 2.6 : j === 122 ? 0.6 : j === 123 ? 2.8 : j === S - 1 ? 0.8 : j > 123 ? 2 : 2.1);
-  grainH(im, 0, 118, S, 4, WD, 2.1, 51, { n: 4 }); grainH(im, 0, 124, S, 3, WD, 2, 52, { n: 3 });
-  for (const cx of [28, 92]) { for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) T(im, cx + i, 110 + j, WD, j === 0 ? 3.4 : i === 11 ? 3 : i === 0 ? 1.4 : 2.4); glyph(im, cx + 4, 112, 'aaaa|bbbb', { a: WD[0], b: WD[1] }); }
-  for (let x = 6; x < S; x += 16) glyph(im, x, 119, 'ab|cd', { a: IR[1], b: IR[3], c: IR[0], d: IR[1] });
+  const im = mkI(S, TAR, 1.4), hs = [11, 12, 11, 12, 12, 11, 12, 12, 11];
+  // keelson (rows 0..12): a heavy pale timber, a shadow line above it, bolts down through it
+  for (let x = 0; x < S; x++) for (let j = 0; j < 13; j++) T(im, x, j, WD, j === 0 ? 0 : j === 1 ? 2.6 : j === 12 ? 0.3 : j === 11 ? 0.9 : 1.8 + (Math.floor((x + 20) / 56) % 2 ? 0.2 : 0));
+  grainH(im, 0, 2, S, 8, WD, 1.8, 9, { n: 6 });
+  // the strakes (rows 13..115): each land a dark lap line, the lower strake's edge lit and worn pale
+  let y = 13; hs.forEach((h, k) => { for (let x = 0; x < S; x++) for (let j = 0; j < h; j++) { const b = 1.4 + ((k + Math.floor((x + k * 37) / 61)) % 3 === 0 ? 0.4 : 0);
+      if (j === 1) T(im, x, y + j, GM, 1.3); else T(im, x, y + j, TAR, j === 0 ? 0 : j === 2 ? 2.6 : j === h - 1 ? 0.8 : b); }
+    grainH(im, 0, y + 3, S, h - 5, TAR, 1.4, 30 + k, { n: 5 });
+    for (let x = (k * 29) % 64 + 6; x < S; x += 64) { for (let j = 2; j < h - 1; j++) { T(im, x, y + j, TAR, 0.4); T(im, x + 1, y + j, TAR, 2.6); } }   // butt joints
+    y += h; });
+  // ribs: 6 wide, pale, shadowed to the west; a copper-dark rove where each crosses a land
+  for (let r = 0; r < 8; r++) { const rx = r * 16 + 5;
+    for (let yy = 13; yy < 116; yy++) { lift(im, rx - 1, yy, -1); lift(im, rx - 2, yy, -0.5); for (let i = 0; i < 6; i++) T(im, rx + i, yy, WD, [0.9, 1.5, 1.9, 2.1, 2.5, 1.6][i]); }
+    grainV(im, rx + 1, 13, 4, 103, WD, 1.9, 70 + r, { n: 4, clip: true });
+    let ly = 13; hs.forEach((h) => { glyph(im, rx + 2, ly + 1, 'ab|cd', { a: RU[1], b: RU[2], c: RU[0], d: RU[1] }); ly += h; });
+    glyph(im, rx + 2, 5, 'ab|cd', { a: IR[2], b: IR[3], c: IR[1], d: IR[2] }); }
+  // inwale and gunwale (rows 112..127): the inwale laid on the ribs' feet, the sheer strake, chocks for the rowlocks, the worn gunwale
+  for (let x = 0; x < S; x++) for (let j = 112; j < S; j++) T(im, x, j, j < 117 ? WD : GM, j === 112 ? 2.8 : j === 113 ? 2.2 : j === 117 ? 0.5 : j === 118 ? 0.9 : j === 119 ? 2 : j === S - 2 ? 0.7 : j === S - 1 ? 0.2 : j < 117 ? 1.7 : 1.3);
+  for (let x = 0; x < S; x++) T(im, x, 118, TAR, 0.6);
+  grainH(im, 0, 113, S, 3, WD, 1.7, 51, { n: 4 }); grainH(im, 0, 120, S, 5, GM, 1.3, 52, { n: 5 });
+  for (const cx of [26, 90]) { for (let i = 0; i < 14; i++) for (let j = 0; j < 5; j++) T(im, cx + i, 107 + j, WD, j === 0 ? 2.8 : j === 4 ? 0.6 : i === 13 ? 2.4 : i === 0 ? 1 : 1.9);
+    for (let i = 4; i < 10; i++) { T(im, cx + i, 108, WD, 0.3); T(im, cx + i, 109, WD, 0.3); } lift(im, cx + 14, 108, -1); lift(im, cx + 14, 109, -1); }
+  for (let x = 11; x < S; x += 16) glyph(im, x, 121, 'ab|cd', { a: IR[2], b: IR[3], c: IR[1], d: IR[2] });
   return im;
 }
 
-// 20. a net-loft ceiling: sarking boards, a row of rafter ends, and nets thrown over the rafters to dry, hanging in swags between them
-// with cork floats along the low edge; a second, darker net further back
+// 20. a net-loft ceiling: dark sarking with purlins, oars and a sweep laid up on them, a coil hung from a peg; along the bottom the
+// rafter ends, and nets thrown over the rafters to dry, hanging in swags between them with the cork floats on their head-rope
 function netLoft() {
   const im = mkI(S, TAR, 1);
-  // sarking and purlins above (rows 0..79): dark boards, a purlin side-on every 40 rows
-  for (let y = 0; y < 80; y++) for (let x = 0; x < S; x++) { const by = y % 40; T(im, x, y, by < 9 ? WD : TAR, by === 0 ? 2.4 : by < 8 ? 1.6 : by === 8 ? 0.2 : (x % 12 === 0 ? 0.3 : 1.2)); }
-  grainH(im, 0, 1, S, 6, WD, 1.6, 3, { n: 5 }); grainH(im, 0, 41, S, 6, WD, 1.6, 4, { n: 5 });
-  for (let y = 80; y < S; y++) for (let x = 0; x < S; x++) T(im, x, y, TAR, y < 82 ? 0.4 : 0.8);
-  // rafter ends, end-on, every 32 (rows 80..93)
+  // sarking boards: long boards in courses of 8, butts staggered, a hair of light on each board's top edge
+  for (let y = 0; y < 96; y++) for (let x = 0; x < S; x++) { const c = y >> 3, by = y & 7, bx = (x + c * 29) % 48; let t = 1.1 + (h3(c, Math.floor((x + c * 29) / 48), 3) < 0.4 ? 0.3 : 0);
+    if (by === 0) t = 0.2; else if (by === 1) t += 0.6; if (bx === 0) t = 0.3; T(im, x, y, TAR, t); }
+  // purlins side-on (rows 22..31 and 60..69), an oar and a sweep laid up along them, a rope coil on a peg
+  for (const py of [22, 60]) { for (let x = 0; x < S; x++) for (let j = 0; j < 10; j++) T(im, x, py + j, WD, j === 0 ? 2.4 : j === 9 ? 0.3 : j === 8 ? 0.9 : 1.6); grainH(im, 0, py + 1, S, 7, WD, 1.6, py, { n: 6 });
+    for (let x = 0; x < S; x++) lift(im, x, py + 10, -0.7); }
+  const oar = (x0, y, len, blade) => { for (let i = 0; i < len; i++) for (let j = 0; j < 3; j++) T(im, x0 + i, y + j, GM, j === 0 ? 2.6 : j === 1 ? 1.8 : 0.9);
+    for (let i = 0; i < 18; i++) { const hh = i < 4 ? 3 + i : 6; for (let j = 0; j < hh; j++) T(im, x0 + len + i, y - hh + 3 + j, GM, j === 0 ? 2.8 : j === hh - 1 ? 0.8 : 2 - (i > 14 ? 0.3 : 0)); }
+    for (let j = 0; j < 3; j++) { T(im, x0 - 1, y + j, GM, 0.6); T(im, x0 - 2, y + j, GM, 1.4); } if (blade) for (let i = 4; i < 17; i += 3) T(im, x0 + len + i, y - 1, GM, 1.2); };
+  oar(4, 19, 70, true); oar(70, 57, 34, false);
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 48; i++) T(im, 52 + i, 19 + j, WD, j === 0 ? 2.8 : j === 1 ? 2 : 1);
+  // the coil: a peg in the lower purlin, the coil hanging under it in turns
+  const kx = 18; glyph(im, kx + 4, 66, 'ab|cd', { a: WD[3], b: WD[4], c: WD[1], d: WD[2] });
+  for (let t = 0; t < 4; t++) { const rx = 7 - t, ry = 9 - t; for (let a = 0; a < 64; a++) { const th = (a / 64) * Math.PI * 2, x = Math.round(kx + 5 + Math.cos(th) * rx), yy = Math.round(78 + Math.sin(th) * ry); if (yy < 70) continue;
+      T(im, x, yy, RG, Math.sin(th) < -0.2 ? 2.8 : Math.cos(th) > 0.4 ? 2.4 : 1.4); } }
+  for (let j = 68; j < 72; j++) { T(im, kx + 5, j, RG, 2.2); T(im, kx + 6, j, RG, 1.2); }
+  for (let j = 88; j < 92; j++) { T(im, kx + 6, j, RG, 1.8); T(im, kx + 7, j + 2, RG, 1.2); }
+  // the rafter ends (rows 96..108), end-on, every 32
+  for (let x = 0; x < S; x++) for (let y = 96; y < S; y++) T(im, x, y, TAR, y === 96 ? 0.2 : 0.7);
   const RX = [10, 42, 74, 106];
-  for (const rx of RX) endGrain(im, rx, 80, 11, 14, WD, 2.4, rx);
-  // a net: from each rafter end it falls in a swag to the next, the mesh hung between, gathered in folds; floats on the low edge
+  RX.forEach((rx, k) => endGrain(im, rx, 96, 12, 13, WD, 2, 50 + k));
+  // a net: from each rafter end a swag to the next, the mesh hung in it, folds gathered; floats on the low edge
   const net = (y0, sag, R, b, mesh, ph, floats) => {
-    const low = (x) => { const u = (((x - 15) % 32) + 32) % 32 / 32; return y0 + Math.round(sag * Math.sin(Math.PI * u)); };
-    for (let x = 0; x < S; x++) { const lo = low(x);
-      for (let y = y0 - 2; y < lo; y++) { const v = y - (y0 - 2), sh = Math.cos((2 * Math.PI * x) / 16 + ph), u = x + 1.6 * Math.sin((2 * Math.PI * x) / 16 + ph);
-        const a = ((u + v * 0.8) % mesh + mesh) % mesh, c = ((u - v * 0.8) % mesh + mesh) % mesh;
-        if (a < 1 && c < 1) T(im, x, y, R, b + 1.2); else if (a < 1 || c < 1) T(im, x, y, R, b + (sh > 0.3 ? 0.8 : sh < -0.3 ? -0.8 : 0)); }
-      T(im, x, lo, R, b + 1); T(im, x, lo + 1, R, b - 0.6); }
-    if (floats) for (let x = 3; x < S; x += 7) { const lo = low(x + 2); if (lo - y0 < 3) continue; glyph(im, x, lo - 1, '.ab.|cdde|.ff.', { a: WD[3], b: WD[4], c: WD[1], d: WD[3], e: WD[4], f: WD[1] }); }
+    const low = (x) => { const u = (((x - 16) % 32) + 32) % 32 / 32; return y0 + Math.round(sag * Math.sin(Math.PI * u)); };
+    for (let x = 0; x < S; x++) { const lo = low(x), fold = Math.cos((2 * Math.PI * x) / 16 + ph);
+      for (let yy = y0 - 2; yy < lo; yy++) { const v = yy - (y0 - 2), u = x + 1.5 * Math.sin((2 * Math.PI * x) / 16 + ph);
+        const a = ((u + v * 0.85) % mesh + mesh) % mesh, c = ((u - v * 0.85) % mesh + mesh) % mesh;
+        if (a < 1 && c < 1) T(im, x, yy, R, b + 0.7); else if (a < 1 || c < 1) T(im, x, yy, R, b + (fold > 0.4 ? 0.4 : fold < -0.4 ? -0.6 : 0)); }
+      T(im, x, lo, R, b + 0.9); T(im, x, lo + 1, R, b - 0.5); }
+    if (floats) for (let x = 2; x < S; x += 7) { const lo = low(x + 2); if (lo - y0 < 4) continue; glyph(im, x, lo - 1, '.ab.|cddb|.ee.', { a: WD[3], b: WD[4], c: WD[1], d: WD[3], e: WD[1] }); }
   };
-  net(90, 22, BL, 1, 6, 1.1, false);
-  net(92, 33, RG, 2.1, 7, 0.2, true);
-  for (const rx of RX) for (let j = 80; j < 94; j++) if (G(im, rx + 5, j) === TAR[1]) lift(im, rx + 5, j, 0);
+  net(104, 14, BL, 1.2, 6, 1.1, false);
+  net(105, 20, RG, 1.6, 7, 0.2, true);
+  RX.forEach((rx, k) => endGrain(im, rx, 96, 12, 9, WD, 2, 50 + k));      // the net goes over the rafters' ends, its top hidden by them
+  for (let x = 0; x < S; x++) T(im, x, S - 1, TAR, 0.2);
   return im;
 }
 
-// 21. sluice-house trusses: a king-post truss face-on every 128 (principal rafters, struts, an iron king rod and two queen rods with
-// nuts and plates), heavy oak tie-beam along the bottom on iron stirrups, sarking and purlin ends dark behind
+// 21. sluice-house trusses: a king-post truss face-on (principal rafters with purlins end-on along their backs, two struts, an iron king
+// rod and two queen rods with nuts and plates), the heavy oak tie-beam along the bottom, iron stirrups round it where the rods come down
 function truss() {
   const im = mkI(S, TAR, 0.8);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T(im, x, y, TAR, (y % 18 === 0 ? 0.2 : 1) + ((x + y) % 64 === 0 ? 0 : 0));
-  for (let k = 0; k < 6; k++) endGrain(im, k * 23 + 4, (k * 37) % 90 + 4, 8, 8, WD, 1.2, k);                         // purlin ends, far back
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const by = y % 16, bx = (x + (y >> 4) * 37) % 64; T(im, x, y, TAR, by === 0 ? 0.2 : by === 1 ? 1.4 : bx === 0 ? 0.3 : 1 + (h3(y >> 4, Math.floor((x + (y >> 4) * 37) / 64), 5) < 0.3 ? 0.2 : 0)); }
   const beam = (x0, y0, x1, y1, th, b) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let s = 0; s <= n; s++) { const x = Math.round(x0 + ((x1 - x0) * s) / n), y = Math.round(y0 + ((y1 - y0) * s) / n);
-      for (let i = 0; i < th; i++) T(im, x + i, y, WD, b + (i === 0 ? -0.8 : i === th - 1 ? 1 : i === 1 ? -0.3 : 0)); lift(im, x - 1, y + 1, -1); } };
-  // principal rafters from the heels to the apex; struts from the king rod's foot to the rafters' middles
-  beam(-2, 112, 58, 0, 10, 2.2); beam(60, 0, 120, 112, 10, 2.2); beam(124, 112, 184, 0, 10, 2.2);
-  beam(60, 108, 30, 54, 8, 2); beam(62, 108, 92, 54, 8, 2);
-  // the iron rods: king rod at the middle, queen rods under the strut heads; a nut and plate where each meets timber
-  const rod = (x, y0, y1) => { for (let y = y0; y < y1; y++) { T(im, x, y, IR, 2); T(im, x + 1, y, IR, 3.6); T(im, x + 2, y, IR, 1.2); }
-    for (let i = -2; i < 5; i++) { T(im, x + i, y1 - 2, IR, 3.2); T(im, x + i, y1 - 1, IR, 1.6); } glyph(im, x - 1, y1 - 5, 'abbc|deef', { a: IR[2], b: IR[3], c: IR[4], d: IR[1], e: IR[2], f: IR[3] }); };
-  rod(63, 6, 114); rod(35, 60, 114); rod(91, 60, 114);
-  // the tie-beam (rows 114..127): heavy oak side-on, the shadow of the truss on its top, iron stirrups round it at the rods
-  for (let x = 0; x < S; x++) for (let j = 114; j < S; j++) T(im, x, j, WD, j === 114 ? 3.2 : j === 115 ? 2.6 : j === S - 1 ? 0.4 : j === S - 2 ? 1.2 : 2.1 + (Math.floor((x + 40) / 64) % 2 ? 0.3 : 0));
-  grainH(im, 0, 116, S, 9, WD, 2.1, 12, { n: 8 });
-  for (const sx of [32, 60, 88]) { for (let j = 114; j < S; j++) { T(im, sx, j, IR, 2.2); T(im, sx + 1, j, IR, 3.4); T(im, sx + 7, j, IR, 2.2); T(im, sx + 8, j, IR, 3); }
-    for (let i = 0; i < 9; i++) { T(im, sx + i, S - 2, IR, 3); T(im, sx + i, S - 1, IR, 1.6); } glyph(im, sx + 3, 119, 'ab|cd', { a: IR[3], b: IR[5], c: IR[1], d: IR[2] }); }
-  // iron straps at the heels, bolted through rafter and beam
-  for (const hx of [2, 118]) { for (let i = 0; i < 10; i++) { T(im, hx + i - 2, 110 - Math.round(i * 0.6), IR, 3.2); T(im, hx + i - 2, 111 - Math.round(i * 0.6), IR, 1.6); } }
+      for (let i = 0; i < th; i++) T(im, x + i, y, WD, b + (i === 0 ? -0.9 : i === th - 1 ? 0.9 : i === 1 ? -0.3 : 0)); lift(im, x - 1, y, -0.8); } };
+  // principal rafters from the heels (rows 114) to the apex (row 2); struts from the king rod's foot to the rafters' middles
+  beam(-1, 114, 57, 2, 10, 2.1); beam(62, 2, 120, 114, 10, 2.1);
+  beam(57, 110, 31, 58, 8, 1.8); beam(63, 110, 89, 58, 8, 1.8);
+  // purlins end-on along the rafters' backs
+  for (let k = 0; k < 4; k++) { const v = 0.15 + k * 0.22, yl = Math.round(114 - v * 112), xl = Math.round(-1 + v * 58) - 10, xr = Math.round(120 - v * 58) + 10;
+    endGrain(im, xl, yl - 10, 10, 10, WD, 1.5, k); endGrain(im, xr, yl - 10, 10, 10, WD, 1.5, k + 9); }
+  // the apex: a joggled head where the rafters meet the king rod
+  for (let j = 0; j < 9; j++) for (let i = 0; i < 12; i++) T(im, 58 + i, 1 + j, WD, j === 0 ? 2.8 : i === 11 ? 2.6 : i === 0 ? 1.2 : j === 8 ? 0.6 : 2);
+  // iron: king rod and queen rods, darkened, a nut and a plate where each meets timber, rust weeping from the nuts
+  const rod = (x, y0, y1) => { for (let y = y0; y < y1; y++) { T(im, x, y, IR, 1.2); T(im, x + 1, y, IR, 2.6); T(im, x + 2, y, IR, 0.4); }
+    glyph(im, x - 2, y1 - 4, 'abbbbbc|deeeeef', { a: IR[2], b: IR[3], c: IR[4], d: IR[0], e: IR[1], f: IR[2] }); glyph(im, x - 1, y1 - 6, 'abbc|deef', { a: IR[1], b: IR[2], c: IR[3], d: IR[0], e: IR[1], f: IR[2] });
+    for (let j = 0; j < 5; j++) T(im, x + 3, y1 + 2 + j, RU, j < 3 ? 1.6 : 0.8); };
+  rod(62, 10, 114); rod(35, 64, 114); rod(89, 64, 114);
+  // the tie-beam (rows 114..127): oak side-on, the iron stirrups round it at the rods, straps at the heels
+  for (let x = 0; x < S; x++) for (let j = 114; j < S; j++) T(im, x, j, WD, j === 114 ? 3 : j === 115 ? 2.5 : j === S - 1 ? 0.3 : j === S - 2 ? 1 : 2 + (Math.floor((x + 40) / 64) % 2 ? 0.25 : 0));
+  grainH(im, 0, 116, S, 9, WD, 2, 12, { n: 8, knot: true });
+  for (const sx of [32, 59, 86]) { for (let j = 114; j < S; j++) { T(im, sx, j, IR, 1); T(im, sx + 1, j, IR, 2.4); T(im, sx + 7, j, IR, 1.4); T(im, sx + 8, j, IR, 2.6); }
+    for (let i = 0; i < 9; i++) { T(im, sx + i, S - 3, IR, 2.6); T(im, sx + i, S - 2, IR, 1.2); } }
+  for (const [hx, dir] of [[2, -1], [124, 1]]) for (let i = 0; i < 7; i++) { const yy = 113 - Math.round(i * 1.9); for (let w = 0; w < 3; w++) T(im, hx + dir * i + w, yy, IR, w === 1 ? 2.4 : 1); }
   return im;
 }
 
-// 22. old sailcloth roofing on spars: cloths seamed side by side, sagging in a belly between lashed spars, creased from the lashings,
-// tarred where it leaked, patched with tanned cloth
+// 22. old sailcloth roofing on spars: cloths seamed side by side, sagging in a belly between spars, puckered from the lashings,
+// tarred over where it leaked, patched with tanned cloth; the spar along the bottom carries it
 function sailcloth() {
-  const im = mkI(S, GM, 1);
-  const SP = [[52, 8], [116, 8]];
+  const im = mkI(S, GM, 1), SP = [56, 120];
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    let v = ((y - 60 + S) % S) / 64; if (v > 1) v -= 1;                                                        // 0 under the upper spar, 1 at the lower one
-    const belly = v < 0.18 ? 1.6 : v < 0.45 ? 1.2 : v < 0.8 ? 0.8 : 0.5, seam = (x + 6) % 22;
-    T(im, x, y, GM, belly + (seam === 0 ? -0.6 : seam === 1 ? 0.4 : 0));
-    if (seam === 3 && y % 4 < 2) T(im, x, y, GM, belly - 0.6); if (seam === 20 && (y + 2) % 4 < 2) T(im, x, y, GM, belly - 0.6);       // the stitches of the seam
+    const v = (((y - 64) % 64) + 64) % 64 / 64, seam = (x + 6) % 22;                                 // v: 0 just under a spar, 1 at the next one
+    const belly = v < 0.06 ? 0.4 : v < 0.22 ? 1.8 : v < 0.5 ? 1.4 : v < 0.78 ? 1.05 : 0.7;
+    T(im, x, y, GM, belly + (seam === 0 ? -0.6 : seam === 1 ? 0.45 : 0));
+    if ((seam === 3 && y % 4 < 2) || (seam === 20 && (y + 2) % 4 < 2)) T(im, x, y, GM, belly - 0.6);           // the seams' stitching
   }
-  // creases from the lashing points: a lit ridge and a dark valley running up and out
-  for (const [sy] of SP) for (const lx of [10, 58, 100]) for (const dir of [-1, 1]) for (let k = 0; k < 26; k++) { const x = lx + 4 + dir * Math.round(k * 0.9), y = sy - 2 - k + 64 * 0; if (k > 22) break; T(im, x, y - 8 + 64 * 0 - 0, GM, 2); T(im, x + dir, y - 8, GM, 0.3); }
-  // patches of tanned cloth sewn on, their stitching round them; tar where the cloth leaked
-  for (const [px, py, pw, ph] of [[30, 20, 18, 14], [80, 74, 22, 16], [8, 90, 12, 10]]) {
-    for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) T(im, px + i, py + j, RG, (j === 0 ? 2.6 : j === ph - 1 ? 1 : i === pw - 1 ? 2.4 : 1.8) + ((i + j) % 7 === 0 ? -0.4 : 0));
-    for (let i = 1; i < pw - 1; i += 2) { T(im, px + i, py + 1, RG, 0.6); T(im, px + i, py + ph - 2, RG, 0.6); } for (let j = 2; j < ph - 2; j += 2) { T(im, px + 1, py + j, RG, 0.6); T(im, px + pw - 2, py + j, RG, 0.6); } }
-  for (const [tx, ty, tw] of [[60, 30, 9], [110, 84, 7], [20, 64, 6]]) for (let j = 0; j < 12; j++) { const w = Math.max(2, tw - Math.floor(j / 2)); for (let i = 0; i < w; i++) T(im, tx + i - (w >> 1), ty + j, TAR, j < 3 ? 1.6 : 1); }
-  // the spars: round poles side-on, the canvas lapped over them, rope lashings every 48
-  for (const [sy, sh] of SP) { for (let x = 0; x < S; x++) for (let j = 0; j < sh; j++) T(im, x, sy + j, WD, 2 + cylH(j, sh)); grainH(im, 0, sy + 2, S, sh - 4, WD, 2.2, sy, { n: 4 });
-    for (let x = 0; x < S; x++) { T(im, x, sy - 1, GM, 2.2); T(im, x, sy + sh, GM, 0.4); T(im, x, sy + sh + 1, GM, 0.8); }
-    for (const lx of [10, 58, 100]) { for (let t = 0; t < 3; t++) for (let j = -1; j <= sh; j++) { const x = lx + t * 3 + Math.round(j * 0.35); T(im, x, sy + j, RG, 2.8); T(im, x + 1, sy + j, RG, 1.8); } } }
+  // puckers fanning up from each lashing: a lit ridge with its valley under it, short and soft
+  for (const sy of SP) for (const lx of [10, 58, 100]) for (const dir of [-1, 1]) for (let k = 0; k < 12; k++) { const x = lx + 4 + dir * (3 + Math.round(k * 1.2)), y = sy - 2 - k;
+    T(im, x, y, GM, 2); T(im, x, y + 1, GM, 0.5); }
+  // tanned patches stitched on; tar daubs where it leaked
+  for (const [px, py, pw, ph] of [[28, 16, 18, 13], [80, 76, 22, 15], [6, 92, 13, 10]]) {
+    for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) T(im, px + i, py + j, RG, j === 0 ? 2.8 : j === ph - 1 ? 1 : i === pw - 1 ? 2.5 : i === 0 ? 1.4 : 2 - (j > ph * 0.6 ? 0.3 : 0));
+    for (let i = 2; i < pw - 2; i += 3) { T(im, px + i, py + 1, RG, 1); T(im, px + i + 1, py + 1, RG, 1); T(im, px + i, py + ph - 2, RG, 1); T(im, px + i + 1, py + ph - 2, RG, 1); }
+    for (let j = 3; j < ph - 2; j += 3) { T(im, px + 1, py + j, RG, 1); T(im, px + 1, py + j + 1, RG, 1); T(im, px + pw - 2, py + j, RG, 1.4); T(im, px + pw - 2, py + j + 1, RG, 1.4); } }
+  for (const [tx, ty, tw, th] of [[56, 28, 14, 7], [108, 86, 10, 6], [14, 66, 11, 5]]) for (let j = 0; j < th; j++) { const w = Math.round(tw * Math.sin(Math.PI * (j + 0.5) / th)); for (let i = -(w >> 1); i < w >> 1; i++) T(im, tx + i, ty + j, TAR, j === 1 && i > 0 ? 3.2 : j === th - 1 ? 0.4 : 1.2); }
+  // the spars: round poles side-on, the cloth lapped round them, rope lashings every 48 at the puckers
+  for (const sy of SP) { for (let x = 0; x < S; x++) for (let j = 0; j < 8; j++) T(im, x, sy + j, WD, 1.9 + cylH(j, 8)); grainH(im, 0, sy + 2, S, 3, WD, 2.1, sy, { n: 4 });
+    for (let x = 0; x < S; x++) { T(im, x, sy - 1, GM, 2.4); T(im, x, sy - 2, GM, 1.8); }
+    for (const lx of [10, 58, 100]) for (let t = 0; t < 3; t++) for (let j = -2; j < 8; j++) { const x = lx + t * 3 + Math.round((j + 2) * 0.3); T(im, x, sy + j, RG, j < 2 ? 3 : 2.2); T(im, x + 1, sy + j, RG, 1.2); } }
+  for (let x = 0; x < S; x++) T(im, x, S - 1, WD, 0.3);
   return im;
 }
 
 export const ITEMS = [
-  { k: 'wh_ceil_underdeck', title: 'Under the wharf: deck, joists and weed beards', kind: 'ceiling', paint: underDeck },
-  { k: 'wh_ceil_hull', title: 'Upturned hull: keelson, bent ribs, clinker lands, gunwale', kind: 'ceiling', paint: hullCeil },
-  { k: 'wh_ceil_netloft', title: 'Net-loft rafters with nets swagged over them', kind: 'ceiling', paint: netLoft },
-  { k: 'wh_ceil_truss', title: 'Sluice-house king-post truss with iron rods', kind: 'ceiling', paint: truss },
+  { k: 'wh_ceil_underdeck', title: 'Under the wharf: plank butts, stringers, cap-beams, weed beards', kind: 'ceiling', paint: underDeck },
+  { k: 'wh_ceil_hull', title: 'Upturned hull from inside: keelson, pale ribs, tarred lands, gunwale', kind: 'ceiling', paint: hullCeil },
+  { k: 'wh_ceil_netloft', title: 'Net-loft: oars laid up, rafter ends with nets swagged over them', kind: 'ceiling', paint: netLoft },
+  { k: 'wh_ceil_truss', title: 'Sluice-house king-post truss with iron rods and stirrups', kind: 'ceiling', paint: truss },
   { k: 'wh_ceil_sailcloth', title: 'Patched sailcloth roofing on lashed spars', kind: 'ceiling', paint: sailcloth },
 ];

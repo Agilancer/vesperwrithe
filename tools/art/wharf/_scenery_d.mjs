@@ -1,6 +1,6 @@
 // The Drowned Wharf, floor scenery part D (roster in _scenery_a.mjs): salvage, floats, nets and the guard's light.
 //  sf_rudder  sf_cork_floats  sf_guard_lantern  sf_cask_buoy  sf_net_horse  sf_knee_stack
-import { mk, item, Shape, render, box, cyl, cylH, flat, beam, post, sheen, rope, stroke, whip, limb, arcBar, strap, bolt, rustRun, rustBloom, barnacle, barnacles, tide,
+import { Img, mk, item, Shape, render, box, cyl, cylH, flat, beam, post, sheen, rope, stroke, whip, limb, arcBar, strap, bolt, rustRun, rustBloom, barnacle, barnacles, tide,
   weed, salt, tarDrip, silt, siltBed, mesh, cask, ROPE, TARL, BLE, lay, up, dn, idx, cylTone, H, cl, lerp, tp, BK, WD, IR, EA, LF, GR, WT, MS, MN, CD, ST, DP, HL, CP, FL, RU, RG, RB, BN, FS, DT, GB, VG, E } from './_scenery_kit.mjs';
 const GG = E.glassG;
 
@@ -11,7 +11,7 @@ const rudder = () => mk(64, 75, (img) => {
   for (let y = 18; y <= 73; y++) { const w = Math.round(lerp(7, 23, (y - 18) / 55)), heel = y > 70 ? (y - 70) * 2 : 0, x0 = Math.round(10 + sk(y));
     for (let i = 0; i < w - heel; i++) { const pl = Math.floor(i / 6), p = i % 6; let t = 2 + (p === 5 ? -1 : p === 0 ? 1 : 0) + (i === w - heel - 1 ? 1 : 0) + (y === 18 ? 2 : 0); if (H(pl, (y + pl * 7) >> 2, 3) > 0.88) t -= 1; img.px(x0 + i, y, idx(y < 46 ? WD : BK, t - (y < 46 ? 0 : 0))); } }
   for (let y = 17; y < 74; y++) { const x0 = Math.round(10 + sk(y)), w = Math.round(lerp(7, 23, (y - 18) / 55)); if (y >= 18 && y === Math.round(lerp(18, 73, 0))) continue; img.px(x0 + w - 1 - (y > 70 ? (y - 70) * 2 : 0), y, y < 46 ? WD[4] : BK[4]); }   // the lit trailing edge
-  for (let y = 67; y <= 73; y++) { const x0 = Math.round(10 + sk(y)), w = Math.round(lerp(7, 23, (y - 18) / 55)) - (y > 70 ? (y - 70) * 2 : 0); for (let i = 0; i < w; i++) img.px(x0 + i, y, y === 67 ? VG[1] : (i % 8 === 4 && y % 4 === 2) ? VG[1] : i % 8 === 7 || y === 69 ? FS[0] : VG[0]); }
+  for (let y = 69; y <= 73; y++) { const x0 = Math.round(10 + sk(y)), w = Math.round(lerp(7, 23, (y - 18) / 55)) - (y > 70 ? (y - 70) * 2 : 0); for (let i = 0; i < w; i++) img.px(x0 + i, y, y === 69 ? VG[1] : (i % 8 === 4 && y === 71) ? VG[1] : i % 8 === 7 ? FS[0] : (Math.floor(i / 8) + (y > 71 ? 1 : 0)) % 2 ? FS[1] : VG[0]); }
   // the stock: a squared oak post down its fore edge, the head with the tiller's mortise and an iron band
   for (let y = 2; y <= 73; y++) { const x0 = Math.round(5 + sk(y)), w = y < 12 ? 6 : 5; for (let i = 0; i < w; i++) img.px(x0 + i, y, idx(WD, 2 + (i === w - 1 ? 1 : i === 0 ? -1 : 0) + (y === 2 ? 2 : 0) + (H(i, y >> 2, 5) > 0.9 ? -1 : 0))); }
   for (let j = 4; j < 8; j++) for (let i = 1; i < 4; i++) img.px(Math.round(5 + sk(j)) + i, j, DP[0]);
@@ -28,21 +28,37 @@ const rudder = () => mk(64, 75, (img) => {
 });
 
 // ---------------------------------------------------------------- 22 heaped net floats
-// a cork float threaded on its rope: a fat barrel of dull cork round the line, lit to the upper right, a darker pore band
-function cork(img, cx, cy, w = 5, h = 4) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue; const v = j / (h - 1), u = i / (w - 1);
-  let t = 3 + (v < 0.3 ? 1 : v > 0.75 ? -1 : 0) + (u > 0.7 && v < 0.5 ? 1 : 0) + (u < 0.15 ? -1 : 0); if ((i + j * 2) % 5 === 2 && j > 0 && j < h - 1) t -= 1; img.px(Math.round(cx - w / 2) + i, Math.round(cy - h / 2) + j, idx(DT, t)); } }
-const corkFloats = () => mk(46, 16, (img) => {
-  // the head-rope flaked down in three long bights, a cork threaded on it every hand-span; the end runs out along the floor
-  const flakes = [[[2, 13.5], [12, 14], [24, 13.5], [33, 14], [44, 14]], [[4, 10], [12, 9.5], [20, 10.5], [28, 10]], [[7, 6], [14, 5], [22, 6]]];
-  const beads = [[6, 13.5], [15, 14], [24, 13.6], [33, 14], [41, 14], [8, 9.8], [17, 9.8], [26, 10.2], [11, 5.6], [20, 5.6]];
-  for (const f of flakes) rope(img, f, ROPE, 3, 2, { curve: true });
-  for (const [x, y] of [[29, 10], [31, 12], [32, 13.5]]) img.px(Math.round(x), Math.round(y), ROPE[2]);
-  for (const [x, y] of [[23, 6.5], [26, 8], [28, 9.5]]) { img.px(Math.round(x), Math.round(y), ROPE[3]); img.px(Math.round(x) + 1, Math.round(y), ROPE[2]); }
-  for (const [x, y] of beads) cork(img, x, y - 0.5);
-  // a tarred keg float lying on the heap, its rope eye
-  for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { if ((i === 0 || i === 7) && (j === 0 || j === 5)) continue; img.px(26 + i, 1 + j, idx(BK, 2 + (j === 0 ? 2 : j === 1 ? 1 : j === 5 ? -1 : 0) + (i === 7 ? 1 : i === 0 ? -1 : 0) + (i === 2 || i === 5 ? -1 : 0))); }
-  img.px(27, 1, CD[3]); img.px(28, 1, CD[4]); img.px(29, 1, CD[3]); rope(img, [[34, 4], [36, 3], [36, 6], [34.5, 6]], ROPE, 2, 1, { curve: true });
-  whip(img, 44, 13, 2, false, 1);
+// cork floats off a seine's head-rope, heaped where the net was stripped: turned spindles with the line out of both points, and
+// end-on rings with the line through the bore; dull cork (dirt 1..4) lit to the upper right, the owner's notch burned into some
+// paint one float on its own, then rim it: a dark line where it turns away from the moon, a lit one where it faces it
+const CK = [DT[1], DT[2], DT[3], RB[3], GB[2]];                                                     // dry cork: dull tan-grey on top
+function rimmed(img, fn) { const t = new Img(img.w, img.h); fn(t); for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) { if (!t.a(x, y)) continue; let nx = 0, ny = 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!t.a(x + dx, y + dy)) { nx += dx; ny += dy; }
+    let c = t.get(x, y); if (nx || ny) c = nx * 0.7 - ny * 0.7 > 0.3 ? CK[4] : CK[0]; img.px(x, y, c); } }
+function spindle(img0, x0, y0, x1, y1, w = 5.4, notch = false) { rimmed(img0, (img) => { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L;
+  const tone = (x, y, t, u) => (H((x + y * 3) >> 1, y, 51) > 0.88 && u > 0.2 && u < 0.8 ? -1 : 0) + (u > 0.85 ? 1 : 0);
+  limb(img, x0, y0, mx, my, 1.4, w, CK, 2.6, { tone }); limb(img, mx, my, x1, y1, w, 1.4, CK, 2.6, { tone });
+  img.px(Math.round(x0 - ux * 1.5), Math.round(y0 - uy * 1.5), ROPE[2]); img.px(Math.round(x1 + ux * 1.5), Math.round(y1 + uy * 1.5), ROPE[3]);
+  if (notch) for (let k = -1; k <= 1; k++) img.px(Math.round(mx - ux * 2 - uy * k), Math.round(my - uy * 2 + ux * k), BK[1]); }); }
+function ringFloat(img0, x0, y0, d = 7) { rimmed(img0, (img) => { const c = d / 2;
+  for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) { const nx = (i + 0.5 - c) / c, ny = (j + 0.5 - c) / c, r2 = nx * nx + ny * ny; if (r2 > 1.1) continue;
+    const l = nx * 0.6 - ny * 0.8; let t = 3 + (l > 0.45 ? 1 : l < -0.55 ? -1 : 0) - (r2 > 0.75 && l < 0 ? 1 : 0); img.px(x0 + i, y0 + j, idx(DT, t)); }
+  const h = Math.floor(c); img.px(x0 + h, y0 + h, DT[0]); img.px(x0 + h - 1, y0 + h, DT[1]); img.px(x0 + h, y0 + h + 1, ROPE[3]); img.px(x0 + h + 1, y0 + h - 1, DT[4]); }); }
+const corkFloats = () => mk(48, 18, (img) => {
+  // a seine stripped off its boat and heaped in two lumps: cutch-tanned netting (rag), dark in the holes, the twine lit on each fold's crest
+  const top = (x) => { const u = (x - 1) / 38; return u <= 0 || u >= 1 ? 99 : 16.5 - 10.5 * Math.pow(Math.sin(u * Math.PI), 0.5) - 2.2 * Math.max(0, Math.sin(u * 7.5 - 0.6)) * Math.sin(u * Math.PI); };
+  const ok = (x, y) => y >= top(x) && y <= 16, fold = (x, y) => Math.sin((y + 2.4 * Math.sin(x * 0.29 + 1)) * 0.8);
+  mesh(img, ok, 1, 0, 40, 16, RG, 1, { p: 3, lit: 30, fill: (x, y) => fold(x, y) > 0.6 ? RG[1] : y > 14 ? BK[1] : RG[0] });
+  for (let x = 1; x <= 40; x++) { const y = Math.ceil(top(x)); if (y <= 16) { img.px(x, y, RG[x > 22 ? 3 : 2]); if (x > 20 && y + 1 <= 16) img.px(x, y + 1, RG[2]); } }
+  // the foot-rope along the floor, its lead sinkers every hand-span
+  for (let x = 2; x <= 40; x++) img.px(x, 16, x % 7 === 3 || x % 7 === 4 ? IR[2] : RG[1]); for (let x = 2; x <= 39; x++) if (x % 7 === 3 || x % 7 === 4) img.px(x, 15, IR[x % 7 === 4 ? 3 : 2]);
+  // the head-rope across the heap's face in a long bight, a cork every hand-span along it, running off to the keg that marked the net's end
+  const P = [[2, 15], [7, 12], [13, 10], [21, 9.5], [28, 11], [34, 13], [39, 14.5], [41, 15]]; rope(img, P, ROPE, 3, 2, { curve: true });
+  for (const [x0, y0, x1, y1] of [[4, 13.8, 8, 11.6], [11, 10.6, 15, 9.6], [18.5, 9.4, 22.5, 9.6], [26, 10.4, 30, 11.8], [32.5, 12.6, 36, 14]]) spindle(img, x0, y0, x1, y1, 4.6);
+  // the keg float: wet tarred staves, two iron hoops, the moon along it, a rope eye with the head-rope made fast
+  for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) { if ((i === 0 || i === 7) && (j === 0 || j === 5)) continue; img.px(39 + i, 11 + j, idx(BK, 2 + (j === 0 ? 2 : j === 1 ? 1 : j === 5 ? -1 : 0) + (i === 7 ? 1 : i === 0 ? -1 : 0))); }
+  for (const i of [2, 5]) for (let j = 1; j < 5; j++) img.px(39 + i, 11 + j, IR[j === 1 ? 3 : 1]); for (const i of [3, 4]) img.px(39 + i, 11, CD[i === 4 ? 4 : 3]);
+  salt(img, 4, 3, 34, 5, 0.12, 7);
 });
 
 // ---------------------------------------------------------------- 23 the Wharf guard's lantern post
