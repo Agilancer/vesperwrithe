@@ -1,4 +1,3 @@
-import {dressCourt} from './_court.mjs';
 import {ward} from './_ward.mjs';
 // The great of Phobos (atlas foe_lords; behaviour src/foes/lords.js): knight-captains of Velscour's blood-red host in
 // full plate with the two-handed sword, the duellist duke of the Duke's Row with rapier and dagger, the standard-bearer
@@ -15,23 +14,13 @@ import { kind as blackknight } from './_blackknight.mjs';
 import { kind as skullknight } from './_skullknight.mjs';
 import { kind as chainchampion } from './_chainchampion.mjs';
 import { kind as standardbearer } from './_standardbearer.mjs';
+import { kind as duellistduke } from './_duellistduke.mjs';
 
 const P = (st, d) => ({ ...st, ...d }), GOLD = ENV.gold;
 const h0 = (b, k = 0.96) => -hipH(b, k);
 
 export const DEFS = (() => {
   const D = {};
-  // ---- the duellist duke: a slashed doublet in violet and gold, a coronet, rapier and main-gauche, a short black cloak
-  { const L = soldier({ head: 'duke', build: 'man', wpn: W.rapier({ len: 40, guard: GOLD }), wpnF: W.dagger({ len: 13, guard: GOLD }), pauldron: false, mailArms: false, glove: PH.leather,
-      more: { tabard: null, torso: { R: PH.violet, i: 2 }, arm: PH.violet, armI: 2, collar: PH.bone, sash: GOLD, cuff: PH.bone, leg: PH.black, boot: PH.black, bootKind: 'boot', bootTop: 0.7,
-        headPal: headPal({ hair: [PH.black[1], PH.black[2], PH.black[3]], trim: GOLD }), cloak: { R: PH.black, len: 22, flare: 4, inner: PH.violet[2] } } });
-    const b = L.b, st = { hip: [0, h0(b, 0.92)], lean: 4, fn: [8, 0], ff: [-7, 0], hn: [10, 5], w: 8, hf: [6, 1], wf: 62, handF: 'fist', cape: 8 };
-    const lunge = M.thrust(st, { hold: 7, reach: 1.6, wHit: 0 });
-    D.duellistduke = { look: L, anims: { idle: M.idle(st, { d: 10, d2: 8 }), walk: M.walk(b, st, { stride: 14, dur: 4 }), attack: lunge,
-      parry: { frames: [[2, P(st, { hf: [13, -4], wf: 82, hn: [4, 7], w: 30 })], [10, P(st, { hf: [14, -6], wf: 86, hn: [3, 7], w: 34, lean: 0 }), { parry: 1 }], [3, st]] },
-      riposte: { frames: [[3, P(st, { hip: [st.hip[0] + 2, st.hip[1]], hn: [4, 6], w: 4 })], [2, P(st, { hip: [st.hip[0] + 8, st.hip[1] + 2.5], lean: 16, fn: [18, 0], ff: [-6, 0, 'tip'], hn: [16, -2], w: 0, streak: 1 }), { hit: true }],
-        [7, P(st, { hip: [st.hip[0] + 8, st.hip[1] + 2.5], lean: 16, fn: [18, 0], ff: [-6, 0, 'tip'], hn: [16.5, -1.5], w: 0 }), { hit: true }], [6, P(st, { hip: [st.hip[0] + 2, st.hip[1] + 1] })]] },
-      hurt: M.hurt(st), death: M.death(b, st) } }; }
   // ---- the lich: a crowned skull, robes gone to rot, floating a hand's breadth off the ground; a staff of bone
   { const L = soldier({ head: 'skull', build: 'lean', wpn: W.staff({ len: 30, back: 20, wood: PH.bone, top: (L0, t, u) => { const c = add(t, u, 2); glow(L0, c, 4, PH.necro, { min: 1 }); ball(L0, c, 2.2, PH.necro.slice(2), {}); } }), pauldron: false, mailArms: false,
       more: { tabard: null, torso: { R: PH.grave, i: 2 }, arm: PH.grave, robe: { R: PH.grave, trim: Z.rot[1], trim2: Z.rot[2], front: PH.necro[1], noFeet: true, lift: 0 }, skin: PH.bone, glove: null, sleeve: undefined,
@@ -46,7 +35,6 @@ export const DEFS = (() => {
         [10, P(st, { hip: [0, h0(b) + 18], lean: 8, fn: [5, 0, 'tip'], ff: [-5, 0, 'tip'], hn: [9, 6], hf: [7, 8], gone: true, nod: 3, cape: -4 })], [16, P(st, { hip: [0, h0(b) + 24], lean: 30, fn: [5, 0, 'tip'], ff: [-6, 0, 'tip'], hn: [10, 3], hf: [8, 4], gone: true, nod: 4, cape: -20 })],
         [5, P(st, { hip: [0, h0(b) + 24], lean: 30, fn: [5, 0, 'tip'], ff: [-6, 0, 'tip'], hn: [10, 3], hf: [8, 4], gone: true, nod: 4, cape: -20, dissolve: 0.35 })], [5, P(st, { hip: [0, h0(b) + 24], lean: 30, fn: [5, 0, 'tip'], ff: [-6, 0, 'tip'], hn: [10, 3], hf: [8, 4], gone: true, nod: 4, cape: -20, dissolve: 0.7 })]] } } }; }
   for (const id of ["lich"]) ward(D[id].look,id);
-  for(const id of ['duellistduke']) dressCourt(D[id].look,id);
   return D;
 })();
 
@@ -57,6 +45,7 @@ PLATE.blackknight = blackknight();
 PLATE.skullknight = skullknight();
 PLATE.chainchampion = chainchampion();
 PLATE.standardbearer = standardbearer();
+PLATE.duellistduke = duellistduke();
 export function bake() {
   return bakeFamily('lo', unplated(DEFS, PLATE), (atlas, meta) => {
     bakePlated('lo', PLATE, atlas, meta);
