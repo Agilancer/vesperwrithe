@@ -5,7 +5,7 @@
 //   ex_splash_band      64x18 wall   splashes of madder, woad and weld flung at vat height, each a blot with a short run (foot 24 over the floor)
 //   ex_lime_bloom       30x26 wall   efflorescence: lime crystals in 2..3 px groups, densest at the heart, washed down in two streaks
 //   ex_liquor_tide      40x22 floor  where a tub of tan liquor stood against a wall: a dark stain rising from the floor with three level tide lines
-//   ex_scrape_marks     44x6  floor  a greasy smear on a flag with pale knife scrapes across it and two scraps of flesh
+//   ex_scrape_marks     44x6  floor  a greasy smear on a flag, three long knife strokes curving across it, two scraps of flesh
 //   ex_salt_patch       38x6  floor  a wet patch where salted hides lay, crusted with salt in clusters
 //   ex_hair_gutter      46x8  floor  the lip of a stone gutter with clumps of scraped hair caught in it and a thread of water
 //   ex_boiler_soot      44x34 wall   soot fanned up a wall from a boiler door's head, the steam's condensation running pale through it
@@ -76,7 +76,7 @@ const bloom = (img) => {
     for (let y = top; y <= bot; y++) { const n = H(x >> 1, y >> 1, 9), r = (y - top) / Math.max(1, bot - top); if (n < 0.2 + r * 0.3 + (1 - edge) * 0.3) continue;
       img.px(x, y, y <= top + 1 && n > 0.6 && edge > 0.5 ? LM[3] : r > 0.65 ? LM[1] : LM[2]); }
     for (let y = top - 2; y < top; y++) if (H(x >> 1, y >> 1, 11) > 0.7 && edge > 0.5) img.px(x, y, LM[1]);
-    if (H(x >> 1, 4, 12) > 0.68 && edge > 0.35 && x % 2 === 0) { const L = 3 + Math.floor(H(x >> 1, 5, 13) * 9 * edge); for (let j = 1; j <= L; j++) img.px(x, bot + j, j > L - 3 ? LM[0] : j > 2 ? LM[0] : LM[1]); } } };
+    if (H(x >> 1, 4, 12) > 0.78 && edge > 0.35 && x % 2 === 0) { const L = 3 + Math.floor(H(x >> 1, 5, 13) * 9 * edge); for (let j = 1; j <= L; j++) img.px(x, bot + j, j > L - 3 ? LM[0] : j > 2 ? LM[0] : LM[1]); } } };
 
 // ---- 5. a tan-liquor stain on a wall foot where a tub stood: wicked up the stone in uneven humps, darkest low down, its old levels
 // dried as pale broken tide marks above the dark
@@ -85,17 +85,18 @@ const tideStain = (img) => {
   for (let x = 0; x < 42; x++) { const t1 = lvl(x, 1), t2 = lvl(x, 2); for (let y = Math.min(t1, 22); y < 24; y++) img.px(x, y, y >= t2 || y > 20 ? EA[1] : EA[2]); }
   for (let x = 0; x < 42; x++) { const y = lvl(x, 0); if (y > 20 || H(x >> 1, 9, 7) < 0.2) continue; img.px(x, y, LM[0]); if (H(x, 4, 2) > 0.7) img.px(x, y + 1, EA[2]); } };
 
-// ---- 6. scrape marks on a flag: a greasy smear, pale fleshing-knife scrapes across it, two scraps of flesh
+// ---- 6. scrape marks on a flag: a greasy smear, three long fleshing-knife strokes curving across it (a pale lip over a dark groove), two
+// scraps of flesh pushed off the end of a stroke
 const scrapes = (img) => {
   for (let x = 0; x < 44; x++) { const u = (x + 0.5 - 22) / 22, h = Math.round(Math.sqrt(Math.max(0, 1 - u * u)) * 6 + (H(x >> 2, 2, 5) - 0.5) * 2); for (let j = 0; j < h; j++) img.px(x, 7 - j, j === h - 1 ? BT[1] : j === 0 ? EA[1] : EA[2]); }
-  for (const [x, y, l] of [[5, 4, 6], [10, 5, 7], [16, 2, 5], [21, 4, 8], [30, 3, 6], [35, 5, 4]]) for (let i = 0; i < l; i++) { img.px(x + i, y + (i >> 2), i === 0 ? LM[1] : LM[2]); if (i > 0 && i < l - 1) img.px(x + i, y + (i >> 2) + 1, EA[1]); }
-  for (const [x, y] of [[13, 5], [27, 4]]) { rc(img, x, y, 3, 2, FC[1]); img.px(x + 1, y, FC[3]); img.px(x + 2, y, FC[2]); } };
+  for (const [x0, y0, l, bow] of [[5, 4, 15, 1.5], [14, 6, 16, 1], [23, 3, 13, 1.2]]) for (let i = 0; i < l; i++) { const y = y0 + Math.round(Math.sin(Math.PI * i / l) * -bow); img.px(x0 + i, y, i === 0 || i === l - 1 ? LM[0] : LM[1]); img.px(x0 + i, y + 1, EA[1]); }
+  for (const [x, y] of [[20, 2], [37, 3]]) { rc(img, x, y, 3, 2, FC[1]); img.px(x + 1, y, FC[3]); img.px(x + 2, y, FC[2]); } };
 
-// ---- 7. a wet patch where salted hides lay, the salt left in crusts and a heap at one end
+// ---- 7. a wet patch where salted hides lay, the salt left in lumps and a heap at one end
 const salt = (img) => {
   for (let x = 0; x < 38; x++) { const u = (x + 0.5 - 19) / 19, h = Math.round(Math.sqrt(Math.max(0, 1 - u * u)) * 4 + (H(x >> 2, 3, 2) - 0.5)); for (let j = 0; j < h; j++) img.px(x, 7 - j, j === h - 1 ? WT[2] : WT[1]); }
-  for (const [x, y, w] of [[4, 6, 3], [9, 5, 2], [14, 6, 4], [21, 5, 3], [26, 6, 3], [33, 6, 2]]) { hl(img, x, y, w, LM[3]); hl(img, x + 1, y + 1, w - 1, LM[2]); }
-  for (let i = 0; i < 8; i++) { const h = Math.round(4 * Math.sin(Math.PI * (i + 0.5) / 8)); for (let j = 0; j < h; j++) img.px(27 + i, 6 - j, j === h - 1 ? LM[4] : i > 4 ? LM[3] : LM[2]); } };
+  for (const [x, y, w] of [[4, 6, 3], [9, 5, 2], [13, 6, 4], [19, 5, 3], [23, 6, 2], [34, 6, 2]]) { hl(img, x, y + 1, w, LM[1]); hl(img, x + (w > 2 ? 1 : 0), y, w - (w > 2 ? 1 : 0), LM[2]); }
+  for (let i = 0; i < 8; i++) { const h = Math.round(4 * Math.sin(Math.PI * (i + 0.5) / 8)); for (let j = 0; j < h; j++) img.px(26 + i, 6 - j, j === h - 1 ? (i > 3 ? LM[3] : LM[2]) : i > 4 ? LM[2] : LM[1]); } };
 
 // ---- 8. hair caught in a gutter lip: matted clumps trailing strands downstream, a thread of water
 const hairGutter = (img) => {

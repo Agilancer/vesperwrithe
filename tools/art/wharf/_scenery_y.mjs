@@ -54,10 +54,10 @@ const shellsStones = () => mk(40, 11, (img) => {
   // an oyster, flat and rough, its layered edge in bands
   for (let i = 0; i < 7; i++) { const h = i === 0 || i === 6 ? 1 : 2 + (i > 2 && i < 5 ? 1 : 0); for (let j = 0; j < h; j++) img.px(19 + i, 9 - j, j === h - 1 ? (i > 3 ? BN[2] : BN[1]) : j === 0 ? RB[1] : BN[0]); } img.px(21, 8, RB[2]); img.px(23, 7, RB[2]);
   // a whelk lying on its side, the spire to the left, the round body whorl and its dark aperture to the right, a spiral seam
-  const WH = ['.......aa..', '...aabbbcc.', '.abbbcccdco', 'aabbccddcoo', '..aabbccoo.']; WH.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const c = row[i]; if (c === '.') continue; img.px(28 + i - 6, 5 + j, c === 'o' ? BK[0] : c === 'a' ? RB[1] : c === 'b' ? RB[2] : c === 'c' ? BN[1] : BN[2]); } });
+  const WH = ['.......aa..', '...aabbbcc.', '.abbbcccdco', 'aabbccddcoo', '..aabbccoo.']; WH.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const c = row[i]; if (c === '.') continue; img.px(28 + i - 6, 5 + j, c === 'o' ? BK[0] : c === 'a' ? RB[1] : c === 'b' ? RB[2] : c === 'c' ? RB[3] : BN[1]); } });
   img.px(26, 6, RB[1]); img.px(29, 7, RB[1]); img.px(31, 6, RB[1]);
   // a cockle, ribbed
-  for (let i = 0; i < 5; i++) { const h = i === 0 || i === 4 ? 2 : 3; for (let j = 0; j < h; j++) img.px(16 + i, 10 - j, i % 2 ? BN[2] : BN[1]); }
+  for (let i = 0; i < 5; i++) { const h = i === 0 || i === 4 ? 2 : 3; for (let j = 0; j < h; j++) img.px(16 + i, 10 - j, i % 2 ? RB[2] : j === h - 1 && i > 1 ? BN[1] : BN[0]); }
   return []; });
 
 // ------------------------------------------------------------ sx_crate_corner
@@ -92,7 +92,7 @@ const chainLoop = () => mk(52, 18, (img) => {
   // the bow shackle at the end, its pin through the last link
   ring(img, 45, 12, 2.2, 4.2, I, 3, { skip: (x, y) => x < 44 }); for (let y = 7; y < 18; y++) { img.px(43, y, I[2]); img.px(44, y, I[4]); } img.px(42, 7, I[3]); img.px(45, 7, I[3]); img.px(42, 17, I[3]); img.px(45, 17, I[3]);
   // rust bloom and the tide's wear
-  for (const [x, y] of [[8, 13], [20, 6], [29, 6], [37, 14], [46, 10]]) { over(img, x, y, RU[1]); over(img, x + 1, y, RU[2]); over(img, x, y + 1, RU[2]); }
+  for (const [x, y] of [[8, 13], [20, 6], [29, 6], [37, 14], [46, 10]]) { over(img, x, y, RU[1]); over(img, x + 1, y, RU[1]); over(img, x, y + 1, RU[0]); }
   barnacles(img, 46, 14, 2, 3, { spread: 3, vspread: 1 }); wrack(img, 25, 8, 6, 2, { amp: 0.5 });
   return []; });
 

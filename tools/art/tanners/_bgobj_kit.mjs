@@ -195,7 +195,7 @@ export function hideFrame(T, x0, x1, y0, yb, o = {}) { const sd = o.seed ?? 1, p
 export function hideHung(T, x, y, w, h, o = {}) { const sd = o.seed ?? 1, R = o.R ?? Fc, b = o.b ?? 2, ut = 0.3 + H0(1, 2, sd) * 0.4, tl = 6 + Math.floor(H0(1, 3, sd) * 6);
   // a hide folded over a pole: its lower edge ragged and falling to ONE tail (the tail of the beast), never two weighted corners
   for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, dt = Math.abs(u - ut) * w, hh = Math.round(h * 0.84 + h * 0.12 * Math.sin(u * Math.PI) + (dt < 3 ? tl * (1 - dt / 3) : 0) + (H0(Math.floor((i + sd) / 3), 2, sd) - 0.5) * 4) - (i === 0 || i === w - 1 ? 3 : i === 1 || i === w - 2 ? 1 : 0);
-    for (let j = 0; j < hh; j++) { const edge = j === hh - 1 || i === 0 || i === w - 1; T.px(x + i, y + j, edge ? at(R, b - 1) : at(R, b + (u > 0.72 ? 0.7 : u < 0.18 ? -0.6 : 0) + (j < 3 ? 0.6 : 0) + (H0(Math.floor((x + i) / 2), Math.floor(j / 7), sd + 3) > 0.74 ? 0.6 : 0) + (Math.abs(u - 0.5) < 0.04 && j > 3 && j < h * 0.7 ? -0.6 : 0))); } }
+    for (let j = 0; j < hh; j++) { const edge = j === hh - 1 || i === 0 || i === w - 1; T.px(x + i, y + j, edge ? at(R, b - 1) : at(R, b + (u > 0.72 ? 0.7 : u < 0.18 ? -0.6 : 0) + (j < 3 ? 0.6 : 0) + (H0(Math.floor((x + i) / 4), Math.floor(j / 6), sd + 3) > 0.7 ? 0.45 : 0))); } }
   T.hline(x - 1, x + w, y, at(R, b + 1.3)); }
 // ---- the Lantern Watch ------------------------------------------------------------------------------------------------------------------------------------------
 // tarred black upright planking (iron darks), boards 6 wide, oxblood-painted frames are painted by the caller; iron studs in pairs along the rails

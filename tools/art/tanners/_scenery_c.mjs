@@ -78,15 +78,15 @@ const skeinHorse = () => mk(64, 62, (img) => {
 // ---------------------------------------------------------------- sf_wringing_post
 const wringingPost = () => mk(36, 60, (img) => {
   // a stone gully at the foot, the post's stone socket block
-  stone(img, 19, 55, 16, 5, ST, 2, { seed: 4, tool: false }); for (let x = 21; x < 33; x++) { img.px(x, 55, ST[4]); img.px(x, 56, CP[0]); }
+  stone(img, 19, 55, 16, 5, ST, 2, { seed: 4, tool: false }); for (let x = 21; x < 33; x++) { img.px(x, 55, ST[4]); img.px(x, 56, x % 5 < 3 ? GL[0] : GL[1]); }
   stone(img, 3, 50, 16, 10, ST, 3, { seed: 7 });
   // the oak post, chamfered head, dark where wet hands and dye run down it
   post(img, 8, 4, 7, 47, WD, 2, { seed: 9 }); for (let i = 1; i < 6; i++) img.px(8 + i, 3, WD[i > 3 ? 4 : 3]); for (let i = 2; i < 5; i++) img.px(8 + i, 2, WD[4]);
-  run(img, 13, 20, 14, CP, 0); run(img, 11, 24, 9, CP, 0); shade(img, 8, 26, 7, 6, -1);
+  run(img, 13, 20, 14, GL, 0); run(img, 11, 24, 9, GL, 1); shade(img, 8, 26, 7, 6, -1);
   // the iron hook driven in at 44 over the floor, turned up at its end
   strap(img, 15, 15, 9, 2, 3); for (let y = 11; y < 16; y++) { img.px(23, y, I[4]); img.px(22, y, I[2]); } img.px(14, 15, I[1]); img.px(14, 16, I[1]);
-  // a madder skein looped over the hook and wrung hard by a stick through its foot loop: tight twist, the stick in tension
-  skein(img, 18, 17, 6, 19, MAD, 1, { loose: 1, dir: 1 }); for (let x = 18; x < 24; x++) img.px(x, 15, x > 21 ? MAD[2] : MAD[1]);
+  // a woad skein looped over the hook and wrung hard by a stick through its foot loop: tight twist, the stick in tension
+  skein(img, 18, 17, 6, 19, WOAD, 1, { loose: 1, dir: 1 }); for (let x = 18; x < 24; x++) img.px(x, 15, x > 21 ? WOAD[2] : WOAD[1]);
   pole(img, 12, 38, 33, 35, WD, 3, 2); img.px(33, 35, WD[5]); img.px(12, 38, WD[2]);
   shade(img, 18, 31, 7, 5, -1);
   return []; });
@@ -131,7 +131,7 @@ export const ITEMS = [
   item('sf_indigo_board', 'Woad drying: a slatted board (top 28) on two trestles seen end-on, dark green woad balls and rows of pressed woad cakes on it, a cake mould at the end, blue runs down its edge', indigoBoard),
   item('sf_madder_rack', 'A madder rack: three slatted shelves between two posts (48), bunches of long red-brown madder root drying on each, heaped and tied round the middle, nothing hanging over the edges', madderRack),
   item('sf_skein_horse', 'A skein drying horse: two posts on T feet and a pole through their heads at 58, eight twisted hanks of madder, woad, weld and undyed wool hung over it, dripping into a lead trough between the feet', skeinHorse),
-  item('sf_wringing_post', "A dyer's wringing post: an oak post (58) in a stone socket, an iron hook at 44 with a madder skein looped over it and wrung tight by a stick through its foot loop, dye run down the post, drips into a stone gully", wringingPost),
+  item('sf_wringing_post', "A dyer's wringing post: an oak post (58) in a stone socket, an iron hook at 44 with a woad skein looped over it and wrung tight by a stick through its foot loop, dye run down the post, drips into a stone gully", wringingPost),
   item('sf_fleece_hurdle', 'Washed fleeces drying on a hurdle: a sawn hurdle (stiles on cross feet, three rails, a brace; 31 high) stood like a fence panel, two fleeces thrown over the top rail and a third over the middle, lumpy staples, ragged hems', fleeceHurdle),
   item('sf_cloth_press', "A dyer's cloth press: an oak frame (sill, two posts, head beam; 66) with an iron screw through the head, an iron-bound capstan head with its bar, and a platen pressing folded madder, woad, weld and undyed lengths between press boards", clothPress),
 ];

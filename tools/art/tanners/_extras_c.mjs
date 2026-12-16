@@ -9,19 +9,19 @@ const pier = (img) => {
   rubble(img, 3, 8, 24, F - 8 - 9, { seed: 11, b: 2, ch: 7, sw: 10 });
   kerb(img, 1, 2, 28, 7, { b: 3, L: 28, seed: 3 }); kerb(img, 2, F - 9, 26, 10, { b: 2, L: 13, seed: 4 });
   weep(img, 9, 34); weep(img, 17, 70);
-  bleed(img, 11, 38, 30, MP, { seed: 2, d: 0, max: 2, fan: 2, strands: [[0, 1, 2], [-2, 0.55, 1], [2, 0.8, 1]] });
-  bleed(img, 19, 74, 24, PO, { seed: 5, d: 0, max: 3, fan: 2, strands: [[0, 1, 2], [2, 0.6, 1]] });
+  bleed(img, 11, 38, 30, MD, { seed: 2, d: 1, max: 2, fan: 2, strands: [[0, 1, 2], [-2, 0.55, 1], [2, 0.8, 1]] });
+  bleed(img, 19, 74, 24, PO, { seed: 5, d: 1, max: 3, fan: 2, strands: [[0, 1, 2], [2, 0.6, 1]] });
   tide(img, 3, F - 18, 24, BN, 2); crust(img, 15, F - 11, 9, 2, 4);
 };
 
-// ---- 2. a drying-loft post: squared black oak on a stone pad, a jowled head carrying the cut end of the loft plate, empty brace mortises
+// ---- 2. a drying-loft post: squared black oak on a stone pad, a jowled head carrying the end of the loft plate, an iron dog across the joint, empty brace mortises
 // with their peg holes, a row of peg holes up its face for the hide poles, two pegs still in, a thong coil hung on one
 const loftPost = (img) => {
   const F = 125, x = 5, w = 12;
-  box(img, 2, F - 4, 18, 5, ST, 3, { hi: 2 }); hl(img, 2, F, 18, ST[1]);
+  rubble(img, 1, F - 5, 20, 6, { seed: 21, ch: 6, sw: 10, b: 3, warm: 0.6 }); for (const [px, py] of [[1, F - 5], [2, F - 5], [1, F - 4], [20, F - 5], [19, F - 5]]) img.px(px, py, 0);
   timber(img, x, 18, w, F - 4 - 18, WD, 1, { vert: true, seed: 6, checks: 3, wet: 8 });
   for (let j = 0; j < 8; j++) { const ww = w + Math.round((8 - j) * 0.5); for (let i = 0; i < ww; i++) img.px(x - Math.round((8 - j) * 0.25) + i, 10 + j, WD[i === ww - 1 ? 2 : i === 0 ? 0 : 1]); }
-  box(img, 2, 2, 18, 9, WD, 1, { hi: 1 }); for (let r = 1; r < 4; r++) for (let a = 0; a < 20; a++) { const t = a / 20 * Math.PI * 2, X = Math.round(11 + Math.cos(t) * r * 2), Y = Math.round(6 + Math.sin(t) * r * 1.1); img.px(X, Y, WD[r % 2 ? 0 : 2]); }
+  box(img, 2, 2, 18, 9, WD, 1, { hi: 1 }); hl(img, 4, 6, 10, WD[0]); hl(img, 5, 7, 8, WD[2]); vl(img, 16, 6, 9, I[2]); vl(img, 17, 6, 9, I[3]); img.px(16, 7, I[4]); img.px(16, 13, I[4]);
   for (const y of [26, 34]) { peg(img, x + 2, y, WD, 0); }
   rc(img, x + 4, 22, 3, 12, OL); vl(img, x + 6, 22, 12, WD[0]); hl(img, x + 4, 34, 3, WD[3]);
   for (let k = 0; k < 6; k++) { const y = 46 + k * 11; rc(img, x + 5, y, 2, 2, OL); img.px(x + 5, y + 2, WD[3]); }
@@ -45,7 +45,7 @@ const buttress = (img) => {
 // both ways, a ball, then a small Watch lamp on top (horn panes, a hood with a ring); its flame is about 94 over the floor
 const railStandard = (img) => {
   const F = 103, cx = 11;
-  box(img, 2, F - 4, 18, 5, ST, 3, { hi: 2 }); hl(img, 2, F, 18, ST[1]);
+  kerb(img, 3, F - 5, 16, 6, { b: 3, L: 16, seed: 9 });
   for (let j = 0; j < 4; j++) { const w = 10 - j * 2; for (let i = 0; i < w; i++) img.px(cx - (w >> 1) + i, F - 5 - j, I[i === w - 1 ? 3 : i === 0 ? 1 : j === 3 ? 4 : 2]); } bolt(img, cx - 5, F - 6); bolt(img, cx + 3, F - 6);
   for (let y = 20; y < F - 8; y++) { img.px(cx - 2, y, I[1]); img.px(cx - 1, y, I[2]); img.px(cx, y, I[4]); img.px(cx + 1, y, I[2]); img.px(cx + 2, y, I[3]); }
   for (const y of [F - 36, F - 60]) { rc(img, cx - 3, y - 2, 7, 4, I[2]); hl(img, cx - 3, y - 2, 7, I[4]); vl(img, cx + 3, y - 1, 3, I[3]); }
@@ -60,7 +60,7 @@ const railStandard = (img) => {
 
 export const ITEMS = [
   D('ex_terrace_pier', 'A terrace pier of mixed rubble under a dressed cap, big blocks for its plinth, two weep-holes bleeding madder and woad, a tide line and lime at its foot', 'floor', 30, 120, pier, { ol: true }),
-  D('ex_loft_post', 'A drying-loft post: black oak on a stone pad, a jowled head under the cut end of the loft plate, empty brace mortises, peg holes for the hide poles (two pegs in, a thong coil on one)', 'floor', 22, 126, loftPost, { ol: true }),
+  D('ex_loft_post', 'A drying-loft post: black oak on a stone pad, a jowled head under the end of the loft plate (an iron dog across the joint), empty brace mortises, peg holes for the hide poles (two pegs in, a thong coil on one)', 'floor', 22, 126, loftPost, { ol: true }),
   D('ex_buttress_col', 'A stepped buttress: three stages set back at sloped weathering stones, long-and-short dressed quoins, mixed rubble, a tide line and lime at its foot', 'floor', 36, 120, buttress, { ol: true }),
   D('ex_rail_standard', 'A cast-iron handrail standard bolted to a stone, its collar at 36 holding the rail stub both ways, a small Watch lamp on top (flame about 94 over the floor)', 'floor', 22, 104, railStandard, { ol: true }),
 ];

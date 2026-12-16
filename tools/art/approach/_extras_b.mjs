@@ -9,21 +9,21 @@ const LI = Z.flesh, RU = Z.rust;
 // rime on the ring's back, lichen at the jamb feet. Raw opening: columns 10..55, crown row 13, springing row 36 (the outline takes one a side).
 const gateFrame = (img) => { const CX = 33, YS = 36, R0 = 23, KW = 0.2, N = 5, step = (Math.PI / 2 - KW) / N;
   const bnd = []; for (let k = 0; k <= 11; k++) bnd.push(k <= 5 ? k * step : Math.PI / 2 + KW + (k - 6) * step); bnd[5] = Math.PI / 2 - KW; bnd[11] = Math.PI;
-  const rOut = (k) => (k === 5 ? 33.4 : k % 2 ? 31 : 28.4);
+  const rOut = (k) => (k === 5 ? 33.4 : k % 2 ? 31.6 : 28.6);
   const vid = (x, y) => { const dx = x + 0.5 - CX, dy = y + 0.5 - YS; if (dy >= 0) return null; const r = Math.hypot(dx, dy); if (r < R0) return null; const th = Math.atan2(-dy, dx);
     let k = 0; while (k < 10 && th >= bnd[k + 1]) k++; if (r > rOut(k)) return null;
     for (const [b, nb] of [[bnd[k], k - 1], [bnd[k + 1], k + 1]]) if (nb >= 0 && nb <= 10 && Math.abs(th - b) * r < 0.62 && r <= Math.min(rOut(k), rOut(nb)) + 0.3) return -1;
     return k; };
-  cells(img, 0, 0, 66, 37, vid, BAS, 3, { seed: 4, tone: (k) => (k === 5 ? 1 : H(k, 2, 9) < 0.3 ? -1 : 0) });
+  cells(img, 0, 0, 66, 37, vid, BAS, 4, { seed: 4, tone: (k) => (k === 5 ? 0 : H(k, 2, 9) < 0.3 ? -1 : 0) });
   // the wide keystone: the horns cut into its face
-  const dev = flameHorns(new Img(66, 40), CX, 10, 7, () => {}); incise(img, (x, y) => !!dev.get(x, y) && vid(x, y) === 5, BAS, 3);
+  const dev = flameHorns(new Img(66, 40), CX, 10, 7, () => {}); incise(img, (x, y) => !!dev.get(x, y) && vid(x, y) === 5, BAS, 4);
   // imposts (cyclopean, lit on top) and the monolith jambs (basalt prisms on end)
-  for (const x of [1, 56]) { cells(img, x, 36, 9, 4, () => 0, CYC, 3, { seed: x }); hl(img, x, 39, 9, CYC[1]); }
+  for (const x of [1, 56]) { cells(img, x, 36, 9, 4, () => 0, BAS, 4, { seed: x }); hl(img, x, 39, 9, DP[1]); }
   prism(img, 2, 40, 8, 46, { seed: 3, b: 3, joints: [14, 31], chips: 1 }); prism(img, 56, 40, 8, 46, { seed: 8, b: 3, joints: [21, 36], chips: 1 });
   // hub scores on the inner arrises at axle height (the left jamb's lit reveal, the right's shaded one)
-  for (const [y, w] of [[64, 4], [67, 3], [70, 4]]) { hl(img, 9 - w + 1, y, w, BAS[6]); hl(img, 9 - w + 1, y + 1, w - 1, DP[1]); hl(img, 56, y, w - 1, BAS[4]); hl(img, 56, y + 1, w - 1, DP[0]); }
+  for (const [x, y, c] of [[5, 65, 6], [6, 65, 6], [7, 66, 6], [8, 66, 6], [9, 66, 7], [5, 66, 1], [6, 66, 1], [7, 67, 1], [8, 67, 1], [56, 67, 4], [57, 67, 4], [58, 68, 4], [56, 68, 0], [57, 68, 0], [58, 69, 0]]) img.px(x, y, BAS[c]);
   // rime caught on the ring's back (on the windward right more), lichen in the jamb feet
-  for (const [x, w] of [[50, 3], [56, 2], [44, 2], [14, 2]]) for (let i = 0; i < w; i++) { let y = 0; while (y < 37 && !img.a(x + i, y)) y++; if (y < 37) { img.px(x + i, y, IC[6]); img.px(x + i, y + 1, IC[5]); } }
+  for (const [x, w] of [[50, 3], [45, 2]]) for (let i = 0; i < w; i++) { let y = 0; while (y < 37 && !img.a(x + i, y)) y++; if (y < 37) img.px(x + i, y, i === 1 ? IC[6] : IC[5]); }
   for (const [x, y] of [[3, 82], [6, 84], [58, 83]]) { img.px(x, y, LI[2]); img.px(x + 1, y, LI[3]); img.px(x, y + 1, LI[1]); } };
 
 // ---------------------------------------------------------------- cyclopean_coping_end (46 x 32)

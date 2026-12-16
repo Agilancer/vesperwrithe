@@ -10,40 +10,40 @@
 //                                                               box and wheel crusted white
 //  a  sf_stone_tub       a stone soak tub                60 x 25  a single hewn stone tub of tan liquor (22 high), a hide's wet corner over the
 //                                                               rim, wet band and tide line, an iron cramp over an old crack, a bung
-//  a  sf_paddle_cistern  dye paddles in a lead cistern   56 x 72  a cast lead cistern (20) of woad rinse, two dye paddles leaning out of it
-//                                                               stained to the dip line, a third laid across its rim
+//  a  sf_paddle_cistern  dye paddles in a lead cistern   56 x 72  a cast lead cistern (20) of woad rinse: one paddle standing in it stained woad,
+//                                                               one laid across its rim (madder blade), one leant on its end blade-down (weld)
 //  a  sf_dye_kettle      a dye kettle on a trivet        44 x 46  a bellied copper kettle (verdigris only at the rim) of woad on an iron trivet
 //                                                               over a bark fire in a ring of stones (flames), a stained stirring stick
 //  b  sf_hide_bundles    salted hide bundles             58 x 26  three folded hides, hair out, roped crosswise, leg flaps showing, wet salt,
 //                                                               on two skids
-//  b  sf_leather_rolls   rolls of curried leather        46 x 33  three rolls ends-on in a pyramid on a chock (spiral ends, grain dark, flesh
-//                                                               buff) and one stood on end, tied with thongs
-//  b  sf_hide_horse      a hide horse                    46 x 32  a saddle-topped wooden horse (top 30) on splayed legs with a tanned hide over it,
-//                                                               leg flaps and tail hanging
+//  b  sf_leather_rolls   rolls of curried leather        40 x 32  four rolls stood on end (black, russet, tan, buff), ragged lapped tops, tied
+//                                                               with thongs
+//  b  sf_hide_horse      a hide horse                    50 x 33  a saddle-backed horse (top 31) on splayed legs, a hair-on cow hide thrown over
+//                                                               it to drain, the hind end slumped to the floor, tail and switch
 //  b  sf_knife_rack      the beamsman's knife rack       40 x 46  a standing rack with pegs holding two-handled fleshing, unhairing and
 //                                                               scudding knives level, a whetstone in an oil trough on its foot shelf
-//  b  sf_last_stand      a cordwainer's last stand       42 x 38  an iron three-footed hobbing last on an oak post in a squared block on legs,
-//                                                               a box of wooden lasts and an offcut beside it
+//  b  sf_last_stand      a cordwainer's last stand       54 x 38  an iron stem in an iron-bound block on legs holding a boot being lasted (tacks,
+//                                                               a pale sole), hammer and awl on the block, a stood boot and a tipped one beside
 //  b  sf_peg_bin         a stretcher-peg bin             38 x 32  a plank bin of split ash stretching pegs, heads up, a beetle (mallet) leant on
 //                                                               it, a coil of cord on a corner post
 //  c  sf_skein_baskets   skein baskets                   48 x 27  a tall randed withy basket of madder and woad skeins (twisted ends over the
 //                                                               rim) and a low maund of undyed skeins
 //  c  sf_indigo_board    woad cakes drying               64 x 31  a slatted board on two trestles (top 28) with rows of square woad cakes and
 //                                                               balls drying, a cake mould, blue-stained edge
-//  c  sf_madder_rack     madder roots on a rack          38 x 48  a three-shelf slatted drying rack of madder roots, the tangled red-brown
-//                                                               roots in tied bunches hanging over the slats
+//  c  sf_madder_rack     madder roots on a rack          38 x 48  a three-shelf slatted rack, bunches of long red-brown madder root lying on each
+//                                                               shelf, tied round the middle (nothing hangs under a shelf)
 //  c  sf_skein_horse     a skein drying horse            64 x 62  two footed posts and a rail at 58: twisted hanks of madder, woad, weld and
 //                                                               undyed wool drying, drips under them
-//  c  sf_wringing_post   a dyer's wringing post          32 x 60  an oak post in a stone socket, an iron hook at 44, a skein looped over it and
-//                                                               wrung tight by a stick, the post stained below, a stone gully at its foot
+//  c  sf_wringing_post   a dyer's wringing post          36 x 60  an oak post in a stone socket, an iron hook at 44, a woad skein looped over it
+//                                                               and wrung tight by a stick, blue runs down the post into a stone gully
 //  c  sf_fleece_hurdle   washed fleeces on a hurdle      62 x 32  a slatted hurdle on four legs (top 22) with lumpy washed fleeces drying, locks
 //                                                               hanging over the edge
 //  c  sf_cloth_press     a dyer's cloth press            42 x 66  an oak frame (sill, two posts, head beam at 58) with an iron screw and a capstan
 //                                                               bar pressing a platen on folded dyed cloth between press boards
 //  d  sf_bark_cart       a handcart of bark              72 x 48  a two-wheeled handcart (wheel 28 across), stake-rack sides, heaped curled oak
 //                                                               bark slabs (grey outer, tan inner), shafts and a prop leg
-//  d  sf_bark_quern      a bark quern                    40 x 36  a pair of granite quernstones on a squared oak stand (top 30), a handle peg,
-//                                                               bark in the eye, ground bark in a tray under the spout
+//  d  sf_bark_quern      a bark quern                    42 x 38  two granite quernstones (drums seen from a little above: the eye, a handle peg)
+//                                                               on a squared oak stand, bark meal squeezed from the seam, a spout to a tray
 //  d  sf_sumac_sack      a sack of sumac                 42 x 36  an open hessian sack of crushed sumac leaf, the mouth rolled into a collar,
 //                                                               a scoop stuck in, a merchant's mark, a drift spilled at its foot
 //  d  sf_watch_lantern   a Lantern Watch post lamp       32 x 110 a tarred black post with oxblood bands on a stone foot, a gallows arm and brace,
@@ -181,11 +181,11 @@ const paddleCistern = () => mk(56, 72, (img) => {
   // a dye paddle standing in the bath, leant left: a plain oak pole with a rounded end, stained woad up to the dip line
   pole(img, 21, 58, 9, 6, WD, 3, 3); for (let i = 0; i < 3; i++) img.px(9 + i, 5, WD[i === 2 ? 4 : 3]); shade(img, 9, 12, 6, 9, -1);
   dip(img, WD, GL, -3, (x, y) => x < 26 && y > 37 + ((x * 5) % 3) && y < 60);
-  // the lead cistern: cast in one, a raised border, two sunk panels each with a cast lozenge, white oxide where it weeps
+  // the lead cistern: cast in one, a raised border, two sunk panels each crossed by a cast rib (no lozenge: nothing like a lock), white oxide where it weeps
   shape(img, (s) => s.rect(9, 52, 36, 20, 1), { 1: bx(I, 2, { hi: 1 }) });
   for (let x = 9; x < 45; x++) { img.px(x, 52, I[4]); img.px(x, 53, I[3]); img.px(x, 70, I[1]); }
   for (const px of [12, 28]) { for (let y = 56; y < 68; y++) for (let x = px; x < px + 14; x++) img.px(x, y, (y === 56 || x === px) ? I[1] : (y === 67 || x === px + 13) ? I[3] : I[2]);
-    for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (Math.abs(i) + Math.abs(j) <= 3) img.px(px + 7 + i, 61 + j, Math.abs(i) + Math.abs(j) === 3 ? (i - j > 0 ? I[4] : I[1]) : I[3]); }
+    for (let x = px + 3; x < px + 11; x++) { img.px(x, 61, I[1]); img.px(x, 62, I[3]); } }
   crust(img, 11, 66, 12, 4, 9, 0.45, [BN[0], BN[1], BN[1]]); crust(img, 38, 62, 4, 6, 3, 0.5, [BN[0], BN[1], BN[1]]);
   // the woad rinse brimming, seen a little from above, and the standing paddle where it goes into it
   for (let x = 10; x < 44; x++) { img.px(x, 50, I[3]); img.px(x, 51, x > 32 && x < 38 ? GL[1] : GL[0]); }

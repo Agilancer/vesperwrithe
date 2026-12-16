@@ -95,7 +95,7 @@ const capstan = () => mk(216, 90, (img) => { const F = 89, cx = 112;
 const sluiceGear = () => mk(112, 172, (img) => { const F = 171, y = (h) => F - h;
   // ---- the housing: three courses of quay stone tied with iron dog-bone cramps across their joints, an oak fender at each corner where
   // the lighters come alongside to the sluice
-  const hj = quay(img, 16, y(35), 80, 36, { ch: 12, bw: 26, seed: 5, b: 3 }); crampJoints(img, hj, (j, k) => k % 2 === 1 || j[3] === 0);
+  const hj = quay(img, 16, y(35), 80, 36, { ch: 12, bw: 26, seed: 5, b: 3 }); crampJoints(img, hj, (j, k) => (j[3] === 0 && k % 2 === 0) || (j[3] === 2 && k % 2 === 1));
   fender(img, 16, y(33), 6, 34, { seed: 4, straps: [y(31), y(9)] }); fender(img, 89, y(33), 7, 34, { seed: 9, straps: [y(30), y(10)], chafe: [y(26), y(12)] });
   // ---- the bed plate, bolted to the stone; the gland box the rack rises through
   rc(img, 13, y(39), 86, 4, IR[2]); hl(img, 13, y(39), 86, IR[4]); hl(img, 13, y(36), 86, IR[1]); vl(img, 98, y(39), 4, IR[3]);

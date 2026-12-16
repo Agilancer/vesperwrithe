@@ -1,6 +1,6 @@
 // Drowned Wharf extras, part b: trims (roster in _extras_a.mjs). Built of what a wharf has to hand: a doorway framed with ship's knees under a
 // salvaged yard, a bull rail on chocks, the bullnosed end of a quay coping, a stern taffrail set up as a balustrade, a ship's wale spiked to a wall.
-import { D, H, cl, idx, cylTone, BN, LF, FS, WT, TAR, BLE, CL, IR, RU, RB, RG, ST, BZ, E, hl, vl, rc, over, timber, spar, strap, bolt, weep, quay, cramp,
+import { D, H, cl, idx, cylTone, fender, crampJoints, BN, LF, FS, WT, TAR, BLE, CL, IR, RU, RB, RG, ST, BZ, E, hl, vl, rc, over, timber, spar, strap, bolt, weep, quay, cramp,
   weed, barnacles, tideGreen } from './_extras_kit.mjs';
 const LM = E.limeH;
 
@@ -72,13 +72,14 @@ const bullRail = (img) => { const W = 64, HH = 16, Y = (h) => HH - 1 - h;
 // ---- the bullnosed end of a quay coping: a long granite coping stone over a course of ashlar stepped back under it; the nose rounded in plan,
 // so its last span turns to the moon; two grooves worn into the arris by warps; tide-green low down, a cramp over the coping joint.
 const copingEnd = (img) => { const W = 34, HH = 18, Y = (h) => HH - 1 - h;
-  quay(img, 0, Y(9), 31, 10, { ch: 10, bw: 17, seed: 7 });
+  const cj = quay(img, 0, Y(9), 31, 10, { ch: 10, bw: 17, seed: 7 });
   for (let h = 10; h <= 17; h++) for (let x = 0; x < W; x++) { const u = x - (W - 9); let t = 3; if (u > 0) t += u > 6 ? 2 : u > 3 ? 1 : 0; if (x === W - 1) t = 2;
     if (h === 17) t += 2; else if (h === 16) t += 1; else if (h === 10) t -= 1; if (x === 14 && h < 17) t = 1; if (H(x >> 2, h >> 1, 3) > 0.88 && h < 16 && u < 1) t -= 1; img.px(x, Y(h), idx(ST, t)); }
   hl(img, 0, Y(9), 31, ST[0]); img.px(W - 1, Y(17), ST[3]);
   for (const gx of [23, 28]) { img.px(gx, Y(17), ST[0]); img.px(gx + 1, Y(17), ST[0]); img.px(gx, Y(16), ST[1]); img.px(gx + 1, Y(16), ST[3]); }
   cramp(img, 11, Y(17), 7);
-  tideGreen(img, 0, Y(5), W, 6); barnacles(img, 2, Y(5), 26, 5, { seed: 9, n: 2, dim: true }); weed(img, 1, 29, Y(9) + 1, 4, { seed: 5, gap: 0.55 }); };
+  // an oak fender block bolted to the course under the nose, a cramp across the course's joint
+  fender(img, 22, Y(8), 5, 8, { seed: 3, straps: [Y(7)], chafe: [Y(6), Y(1)] }); for (const j of cj) if (j[0] < 20) cramp(img, j[0] - 3, j[1] + 3, 6); };
 
 // ---- a stern taffrail set up as a balustrade: a tarred moulded cap and foot rail, bleached turned balusters (one gone, one snapped off), a
 // carved scallop shell in a panel at the middle, where the ship's name once was.
@@ -123,7 +124,7 @@ const waleStrake = (img) => { const W = 96;
 export const ITEMS = [
   D('ex_knee_door_frame', 'A doorway framed with ship\'s knees: tarred jambs on padstones, a salvaged yard for the lintel with its dead sheave still in its slot, a grown knee under each end of it outside the jambs; 42 x 72 clear, tide-green at the foot', 'floor', 92, 84, kneeFrame),
   D('ex_bull_rail', 'A tarred bull rail on oak chocks along the quay lip, bolted down, its top chafed pale and grooved by warps, a woven fender over it', 'floor', 64, 16, bullRail),
-  D('ex_coping_end', 'The bullnosed end of a granite quay coping over a stepped-back course of ashlar, warp grooves worn in its arris, tide-green low down', 'floor', 34, 18, copingEnd),
+  D('ex_coping_end', 'The bullnosed end of a granite quay coping over a stepped-back course of ashlar, warp grooves worn in its arris, a cramp over each joint, an oak fender block under the nose', 'floor', 34, 18, copingEnd),
   D('ex_taffrail_balustrade', 'A ship\'s stern taffrail set up as a balustrade: tarred cap and foot rails, bleached turned balusters (one gone, one snapped), a carved scallop in the name panel', 'floor', 96, 26, taffrail),
   D('ex_wale_strake', 'A ship\'s wale spiked along a wall as a rubbing rail: rounded top, a bead under it, rusting spike heads, an iron chafe plate, a horn cleat with a rope\'s turns, a mooring ring', 'wall', 96, 18, waleStrake),
 ];

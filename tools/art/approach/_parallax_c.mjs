@@ -7,6 +7,15 @@ import { milestone, steps, lwin } from './_parallax_b.mjs';
 // votive rags tied on a thorn bush: small blood-red tatters (2 x 3 clusters) hung on its branches
 const rags = (B, pts) => { for (const [x, y, k] of pts) { B.rect(x, y, 2, 3 + (k & 1), at(Cp, 2 - (k % 3) * 0.5)); B.px(x + 2, y + 1, at(Cp, 1)); B.px(x, y - 1, Bk[1]); } };
 
+// the gabled NICHE SHRINE (54 x 80 on its foot f): rock-faced body, a flat gable of slab courses, the round-headed niche with a horn lantern in it, the bell cote on the
+// gable with its bell (the castle's device). Shared with the bgobj (one landmark, one design).
+export function nicheShrine(B, ax, f) { const aw = 54, at0 = f - 78, ter = f + 5; P.rockface(B, ax - aw / 2, at0, ax + aw / 2, ter - 5, { seed: 61, ch: 14, bw: 20, t: 2.4, ref: ter - 5 });
+    B.poly([[ax - aw / 2 - 5, at0 + 1], [ax, at0 - 22], [ax + aw / 2 + 5, at0 + 1]], (x, y) => at(CY, (x > ax ? 3.2 : 2.1) + (((at0 - y) % 6) === 0 ? -0.8 : 0))); for (let k = 0; k < 23; k++) { B.px(Math.round(ax - aw / 2 - 5 + k * (aw / 2 + 5) / 23), at0 - k + 1, at(CY, 4)); B.px(Math.round(ax + aw / 2 + 5 - k * (aw / 2 + 5) / 23), at0 - k + 1, at(CY, 4.6)); }
+    const nx = ax, ny = ter - 5 - 16; for (let y = ny - 40; y < ny; y++) for (let x = nx - 11; x < nx + 11; x++) { const dy = ny - 30 - y; if (dy > 0 && Math.hypot(x + 0.5 - nx, dy) > 11) continue; B.px(x, y, at(Dp, 0.6 + (y - ny + 40) / 40 * 0.8)); }
+    P.mono(B, nx - 14, ny, nx + 14, ny + 4, { R: CY, t: 2.8, seed: 62 }); P.lantern(B, nx, ny - 24, { w: 9, h: 12, lit: 2.6 }); B.L.push((T) => { T.rect(nx - 3, ny - 19, 2, 5, Wd[3]); T.rect(nx + 1, ny - 19, 2, 5, Wd[2]); });
+    P.mono(B, ax - 9, at0 - 50, ax - 5, at0 - 16, { R: CY, t: 2.3, seed: 63 }); P.mono(B, ax + 5, at0 - 50, ax + 9, at0 - 18, { R: CY, t: 2.9, seed: 64 }); P.mono(B, ax - 12, at0 - 56, ax + 12, at0 - 50, { R: CY, t: 2.8, seed: 65 }); B.poly([[ax - 12, at0 - 56], [ax, at0 - 64], [ax + 12, at0 - 56]], (x) => at(CY, x > ax ? 3.4 : 2.2));
+    B.hline(ax - 5, ax + 4, at0 - 49, Bk[2]); P.bell(B, ax, at0 - 48, 14, { dull: 0.6 }); B.vline(ax, at0 - 34, at0 - 30, Ir[2]); }
+
 // 9: wayside bell-shrines on a terrace above the road: a gabled niche with a horn lantern in it and a BELL in the cote on its gable; a pillar shrine with a bell under its
 // little roof; a cairn with a bell on a crook; thorn hung with votive rags; steps up to the terrace; the castle far over the crag
 export const shrineTerrace = strip(200, { top: 0.5, bot: 3.9, moon: [440, 26, 9], stars: 12, starsY: 22 }, (ctx, H, T) => {
@@ -17,12 +26,7 @@ export const shrineTerrace = strip(200, { top: 0.5, bot: 3.9, moon: [440, 26, 9]
     // stair up to the terrace: blocks stepping, each a tread of 8 over a rise of 8
     for (let i = 0; i < 5; i++) P.mono(B, 132 + i * 9, yb - 8 * (i + 1), 190, yb - 8 * i, { R: CY, t: 2.4 + i * 0.15, seed: 60 + i });
     // A: the gabled niche shrine (54 x 80), its bell cote on the gable
-    const ax = 76, aw = 54, at0 = ter - 5 - 78; P.rockface(B, ax - aw / 2, at0, ax + aw / 2, ter - 5, { seed: 61, ch: 14, bw: 20, t: 2.4, ref: ter - 5 });
-    B.poly([[ax - aw / 2 - 5, at0 + 1], [ax, at0 - 22], [ax + aw / 2 + 5, at0 + 1]], (x, y) => at(CY, (x > ax ? 3.2 : 2.1) + (((at0 - y) % 6) === 0 ? -0.8 : 0))); for (let k = 0; k < 23; k++) { B.px(Math.round(ax - aw / 2 - 5 + k * (aw / 2 + 5) / 23), at0 - k + 1, at(CY, 4)); B.px(Math.round(ax + aw / 2 + 5 - k * (aw / 2 + 5) / 23), at0 - k + 1, at(CY, 4.6)); }
-    const nx = ax, ny = ter - 5 - 16; for (let y = ny - 40; y < ny; y++) for (let x = nx - 11; x < nx + 11; x++) { const dy = ny - 30 - y; if (dy > 0 && Math.hypot(x + 0.5 - nx, dy) > 11) continue; B.px(x, y, at(Dp, 0.6 + (y - ny + 40) / 40 * 0.8)); }
-    P.mono(B, nx - 14, ny, nx + 14, ny + 4, { R: CY, t: 2.8, seed: 62 }); P.lantern(B, nx, ny - 24, { w: 9, h: 12, lit: 2.6 }); B.L.push((T) => { T.rect(nx - 3, ny - 19, 2, 5, Wd[3]); T.rect(nx + 1, ny - 19, 2, 5, Wd[2]); });
-    P.mono(B, ax - 9, at0 - 50, ax - 5, at0 - 16, { R: CY, t: 2.3, seed: 63 }); P.mono(B, ax + 5, at0 - 50, ax + 9, at0 - 18, { R: CY, t: 2.9, seed: 64 }); P.mono(B, ax - 12, at0 - 56, ax + 12, at0 - 50, { R: CY, t: 2.8, seed: 65 }); B.poly([[ax - 12, at0 - 56], [ax, at0 - 64], [ax + 12, at0 - 56]], (x) => at(CY, x > ax ? 3.4 : 2.2));
-    B.hline(ax - 5, ax + 4, at0 - 49, Bk[2]); P.bell(B, ax, at0 - 48, 14, { dull: 0.6 }); B.vline(ax, at0 - 34, at0 - 30, Ir[2]);
+    nicheShrine(B, 76, ter - 5);
     // B: the pillar shrine: a square pillar 16 wide, a little gabled roof over a bell on a bracket
     const bx = 268; P.rockface(B, bx - 8, ter - 5 - 96, bx + 8, ter - 5, { seed: 66, ch: 12, bw: 16, t: 2.5, ref: ter - 5 }); P.mono(B, bx - 12, ter - 9, bx + 12, ter - 5, { R: CY, t: 2.6 });
     P.mono(B, bx - 13, ter - 5 - 100, bx + 13, ter - 5 - 96, { R: CY, t: 2.9, seed: 67 }); B.poly([[bx - 15, ter - 105], [bx, ter - 120], [bx + 15, ter - 105]], (x) => at(CY, x > bx ? 3.4 : 2.2));
