@@ -1,0 +1,1821 @@
+{
+ "note": "The dukesrow art library; see docs/DUKESROW_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_roofline_moon": {
+    "title": "The moon over the near roof: a balustraded parapet with urns, chimney stacks smoking left, a lead-capped lantern, far roofs",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_mansion_row": {
+    "title": "The street front of two great houses: vermiculated ground storeys, a piano nobile with dim lit panes, a lamp on the party wall",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_garden_wall": {
+    "title": "A garden wall of warm narrow brick with espaliered pears, capped piers, a clairvoyée onto the pleached limes beyond",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_parterre_terrace": {
+    "title": "Over the terrace balustrade and its planted urns: the box parterre and the long garden front of the house",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_topiary_walk": {
+    "title": "A topiary walk: a yew hedge with arches cut through it, hounds and peacocks clipped on its top, cones in Versailles boxes",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_lime_allee": {
+    "title": "The lime allée: two ranks of pleached limes on their stilts, the far one finer, box edging and stone benches along the walk",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_boiserie_salon": {
+    "title": "A salon at night: grey-and-gold boiserie and plum damask, tall French windows onto the roofs, pier glasses over gilt consoles",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_coach_yard": {
+    "title": "The coach yard: bossaged coach houses, the Duke's coach dim in one arch and the harness hung in the empty other, stable doors, the clock turret",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_orangery": {
+    "title": "The orangery front: tall round-headed sashes with trees behind the glass, arched doors under pediments, orange trees set out in boxes",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_stair_hall": {
+    "title": "A stair hall inside: an imperial stair in grey stone with a plum runner and gilt rails, the gallery and its doorcases, a lantern in the cove",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_grotto": {
+    "title": "A grotto wall under a terrace: vermiculated rustication, tufa niches with gilt masks spouting into one long trough, frost-work icicles",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_gazebo_terrace": {
+    "title": "A terrace of garden pavilions: grey columns under lead ogee domes, trellised backs, a balustrade between, pleached limes behind",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_duke_garden": {
+    "title": "The Duke's hunt in yew: a clipped stag leaping along a hedge top with three hounds at full stretch behind it, box balls on the walk",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_terraces": {
+    "title": "The hanging terraces: three rusticated retaining walls stepping up and away, a flight climbing each, urns, cones and railings, a house on top",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_topiary_skyline": {
+    "title": "Silhouette: a topiary skyline of cones, pineapple piers, clipped hounds on plinths, a cake stand and an obelisk with the gilt vane along two hedge lines",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_sil_yews": {
+    "title": "Silhouette: tall clipped yews, a far rank of Irish columns and a near rank of great columns, cones and drums",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_belvedere": {
+    "title": "Silhouette: the domed belvedere on its mound, sky between its columns, among clipped cones",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_velscour": {
+    "title": "Silhouette: Castle Velscour far and pale over two ranks of the Row's roofs",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_lime_rows": {
+    "title": "Silhouette: three ranks of pleached limes on their stilts going away",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_dovecote_vane": {
+    "title": "Silhouette: the dovecote and its gilt dove vane over a garden wall with capped piers",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_fountain_jets": {
+    "title": "Silhouette: the canal fountain jets rising and falling back in broken threads, a balustrade with urns at the foot",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_chimneys": {
+    "title": "Silhouette: the Row's roof line, parapets and chimney stacks with smoke leaning left, a lit attic pane or two",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   }
+  },
+  "surfaces": {
+   "dr_vermiculated": {
+    "title": "Vermiculated rustication: worm-tracked honey blocks",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "dr_stucco_quoins": {
+    "title": "Honey stucco with painted quoins and a gilt string course",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "dr_espalier": {
+    "title": "Pear espaliered as a candelabrum on a narrow-brick garden wall",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "dr_yew_niche": {
+    "title": "Clipped yew hedge with a round-headed niche",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "dr_boiserie": {
+    "title": "Grey-and-gold boiserie with rococo panels",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "dr_damask": {
+    "title": "Plum silk damask with a gilt fillet",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "dr_treillage": {
+    "title": "Treillage arcade with climbing jasmine",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "dr_railing_screen": {
+    "title": "Gilded wrought-iron railing screen before the dark garden",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "dr_bossage": {
+    "title": "Bossaged basement: smooth grey-buff courses, deep V-joints",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "dr_trompe_arcade": {
+    "title": "Trompe-l'oeil arcade painted on a garden wall, peeling",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "dr_grotto": {
+    "title": "Shell-and-tufa grotto rockwork",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "dr_raked_gravel": {
+    "title": "Raked gravel by a clipped box edging",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "dr_pebble_mosaic": {
+    "title": "Pebble mosaic set on edge in a lime bed",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "dr_carriage_kerb": {
+    "title": "Carriage-sweep kerb: honey lampstone bullnose behind rolled gravel",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "dr_terrace_flags": {
+    "title": "Honey terrace flags, a gilt-bronze grate over a channel",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "dr_marquetry": {
+    "title": "Marquetry floor in section: strapwork border, joists, the gilt-beaded ceiling below",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "dr_mown_turf": {
+    "title": "Striped mown turf over rolled layers",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "dr_orangery_tiles": {
+    "title": "Orangery tiles over a cold hypocaust",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "dr_crushed_brick": {
+    "title": "Lead-edged compartments of crushed brick and coal",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "dr_ceil_coffers": {
+    "title": "Coffered stucco in section, gilt rosettes",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "dr_ceil_pleached": {
+    "title": "Pleached limes overhead on an iron frame",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "dr_ceil_painted_sky": {
+    "title": "Painted day sky gone dim, cracked, a gilt cove rim",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "dr_ceil_trellis": {
+    "title": "Treillage tunnel with jasmine, from the side",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "dr_ceil_porch": {
+    "title": "Porch soffit: segmental arch heads, gilt-ribbed",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "dr_ceil_canopy": {
+    "title": "Plum velvet canopy, gilt valance, swags and tassels",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "drp_balustrade": {
+    "title": "Grey stone terrace balustrade: rail, vase balusters, dies, plinth on consoles",
+    "h": 46,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_wall_coping": {
+    "title": "Garden-wall coping, tile creasing, narrow brick, a stone plinth course on corbels",
+    "h": 44,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_hedge_planter": {
+    "title": "Clipped yew in a stone planter on consoles",
+    "h": 42,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_balcony": {
+    "title": "Balcony slab on acanthus consoles, gilded iron apron",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_pergola_beam": {
+    "title": "Oak pergola beam with jasmine on oak knee braces",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_gazebo_cornice": {
+    "title": "Treillage-green gazebo cornice, key-fret frieze, small brackets",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_stair_landing": {
+    "title": "Cantilevered landing: moulded nosing, panelled fascia, coved soffit, corbels",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_coach_eave": {
+    "title": "Coach-house eave: slates, grey fascia, iron gutter, oak brackets",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_string_course": {
+    "title": "Honey stucco string course, gilt fillet, console blocks",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_orangery_cornice": {
+    "title": "Orangery cornice: corona, bed mould, triglyph frieze, architrave on corbels",
+    "h": 44,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_fountain_basin": {
+    "title": "Grey stone wall-fountain basin, gadrooned, a lead mask, scroll consoles",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_pleached_box": {
+    "title": "Clipped lime box on stilts, its iron rail on wall brackets",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_sundial_terrace": {
+    "title": "Terrace coping with a vertical sundial, corbelled",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "drp_chain_swing": {
+    "title": "Garden swing seat: oak, iron straps, a shaped apron",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "drp_chain_gallery": {
+    "title": "Hung oak gallery with unlit lanterns under it",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "drp_chain_light_gantry": {
+    "title": "Iron lattice gantry with lampions in shallow dishes",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "drp_chain_sedan": {
+    "title": "Sedan chair's base: a plum fascia, gilt fillets, the pole in staples",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "drp_chain_gate_bar": {
+    "title": "Iron-bound oak gate bar",
+    "h": 12,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "drb_ormolu_mansion": {
+    "title": "Duke Ormolu's house: vermiculated podium, double perron, piano nobile, giant gilt order, pediment with his arms",
+    "w": 352,
+    "h": 321,
+    "anchor": [
+     176,
+     321
+    ],
+    "strakers": 5.02
+   },
+   "drb_bay_window": {
+    "title": "A mansion's canted bay on its own plinth, the cornice breaking round it, windows lit behind plum curtains",
+    "w": 242,
+    "h": 272,
+    "anchor": [
+     121,
+     272
+    ],
+    "strakers": 4.25
+   },
+   "drb_garden_gate": {
+    "title": "The gilded garden gate: vermiculated piers with pineapple finials, the overthrow, leaves folded back",
+    "w": 302,
+    "h": 182,
+    "anchor": [
+     151,
+     182
+    ],
+    "strakers": 2.84
+   },
+   "drb_coach_house": {
+    "title": "A coach house: the Duke's coach in its wide arch, the hay loft and hoist beam, a clock turret with a gilt horse vane",
+    "w": 354,
+    "h": 294,
+    "anchor": [
+     177,
+     294
+    ],
+    "strakers": 4.59
+   },
+   "drb_cascade_fountain": {
+    "title": "A cascade fountain: a rusticated grotto niche, a gilt lion mask, three scalloped basins, water falling lip to lip",
+    "w": 198,
+    "h": 225,
+    "anchor": [
+     99,
+     225
+    ],
+    "strakers": 3.52
+   },
+   "drb_belvedere": {
+    "title": "A belvedere: a domed rotunda of columns on a turfed mound, a flight cut into it, a gilt urn within",
+    "w": 282,
+    "h": 228,
+    "anchor": [
+     141,
+     228
+    ],
+    "strakers": 3.56
+   },
+   "drb_topiary_walk": {
+    "title": "A topiary walk: a clipped yew hedge, sitting hounds on plinths, cones and a spiral in Versailles boxes",
+    "w": 414,
+    "h": 121,
+    "anchor": [
+     207,
+     121
+    ],
+    "strakers": 1.89
+   },
+   "drb_orangery": {
+    "title": "An orangery: tall round-headed sashes between rusticated piers, orange trees behind the glass, a parapet of urns",
+    "w": 400,
+    "h": 211,
+    "anchor": [
+     200,
+     211
+    ],
+    "strakers": 3.3
+   },
+   "drb_duke_statue": {
+    "title": "The Duke's own statue, vain and larger than life, in dull grey stone on a tall pedestal: periwig, gilt half-mask, the great shears",
+    "w": 122,
+    "h": 200,
+    "anchor": [
+     61,
+     200
+    ],
+    "strakers": 3.13
+   },
+   "drb_horseshoe_stair": {
+    "title": "A horseshoe stair: two flights curving down from a central landing, a vermiculated terrace wall and balustrade, a grotto arch under the landing",
+    "w": 406,
+    "h": 161,
+    "anchor": [
+     203,
+     161
+    ],
+    "strakers": 2.52
+   },
+   "drb_lime_allee": {
+    "title": "A pleached-lime allée: clear stems carrying a boxed hedge on stilts, box edging, a far urn down the vista",
+    "w": 410,
+    "h": 180,
+    "anchor": [
+     205,
+     180
+    ],
+    "strakers": 2.81
+   },
+   "drb_dovecote": {
+    "title": "The dovecote: a round brick drum with rat courses and ledged holes, a lead ogee cap, an open glover, the gilt dove vane",
+    "w": 118,
+    "h": 310,
+    "anchor": [
+     59,
+     310
+    ],
+    "strakers": 4.84
+   },
+   "drb_sundial_obelisk": {
+    "title": "A sundial obelisk: the needle on gilt balls over a pedestal whose die is a vertical dial with a bronze gnomon",
+    "w": 114,
+    "h": 264,
+    "anchor": [
+     57,
+     264
+    ],
+    "strakers": 4.13
+   }
+  },
+  "scenery": {
+   "sf_spiral_caisse": {
+    "title": "Spiral yew in a Versailles caisse",
+    "w": 30,
+    "h": 93,
+    "at": "floor",
+    "anchor": [
+     15,
+     93
+    ],
+    "strakers": 1.45
+   },
+   "sf_tier_lead": {
+    "title": "Three-tier box in a lead tub",
+    "w": 34,
+    "h": 69,
+    "at": "floor",
+    "anchor": [
+     17,
+     69
+    ],
+    "strakers": 1.08
+   },
+   "sf_pompom_pot": {
+    "title": "Pompom box in a garland pot",
+    "w": 26,
+    "h": 61,
+    "at": "floor",
+    "anchor": [
+     13,
+     61
+    ],
+    "strakers": 0.95
+   },
+   "sf_cone_vase": {
+    "title": "Box cone in a stone vase",
+    "w": 24,
+    "h": 58,
+    "at": "floor",
+    "anchor": [
+     12,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sf_ball_shaggy": {
+    "title": "Box ball gone shaggy",
+    "w": 39,
+    "h": 51,
+    "at": "floor",
+    "anchor": [
+     19,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sf_yew_finial": {
+    "title": "Yew clipped as a finial",
+    "w": 34,
+    "h": 107,
+    "at": "floor",
+    "anchor": [
+     17,
+     107
+    ],
+    "strakers": 1.67
+   },
+   "sf_parterre_edge": {
+    "title": "Parterre box edging",
+    "w": 70,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     35,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_trellis_obelisk": {
+    "title": "Treillage obelisk with jasmine",
+    "w": 28,
+    "h": 78,
+    "at": "floor",
+    "anchor": [
+     14,
+     78
+    ],
+    "strakers": 1.22
+   },
+   "sf_plant_theatre": {
+    "title": "Auricula theatre",
+    "w": 52,
+    "h": 67,
+    "at": "floor",
+    "anchor": [
+     26,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "sf_toppled_urn": {
+    "title": "Toppled garden urn",
+    "w": 57,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     28,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sf_tufa_fountain": {
+    "title": "Grotto fountain of tufa and shells",
+    "w": 41,
+    "h": 53,
+    "at": "floor",
+    "anchor": [
+     20,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sf_stone_pineapple": {
+    "title": "Stone pineapple on a pedestal",
+    "w": 25,
+    "h": 53,
+    "at": "floor",
+    "anchor": [
+     12,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sf_mounting_block": {
+    "title": "Carriage mounting block",
+    "w": 36,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     18,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_boot_scraper": {
+    "title": "Boot scraper",
+    "w": 20,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     10,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "sf_wheel_guard": {
+    "title": "Carriage guard stone",
+    "w": 16,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     8,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_rail_lamp": {
+    "title": "Area railing with a lamp standard",
+    "w": 66,
+    "h": 96,
+    "at": "floor",
+    "anchor": [
+     33,
+     96
+    ],
+    "strakers": 1.5
+   },
+   "sf_iron_settee": {
+    "title": "Wrought-iron garden settee",
+    "w": 55,
+    "h": 43,
+    "at": "floor",
+    "anchor": [
+     27,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sf_garden_engine": {
+    "title": "Garden engine",
+    "w": 49,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     24,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_tripod_ladder": {
+    "title": "Gardener's tripod ladder",
+    "w": 35,
+    "h": 98,
+    "at": "floor",
+    "anchor": [
+     17,
+     98
+    ],
+    "strakers": 1.53
+   },
+   "sf_coach_wheel": {
+    "title": "Spare coach wheel",
+    "w": 51,
+    "h": 54,
+    "at": "floor",
+    "anchor": [
+     25,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "sf_sedan_poles": {
+    "title": "Sedan chair poles in a rack",
+    "w": 24,
+    "h": 107,
+    "at": "floor",
+    "anchor": [
+     12,
+     107
+    ],
+    "strakers": 1.67
+   },
+   "sf_cut_frame": {
+    "title": "Empty gilt frame",
+    "w": 36,
+    "h": 54,
+    "at": "floor",
+    "anchor": [
+     18,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "sf_ormolu_jar": {
+    "title": "Lidded jar with ormolu mounts",
+    "w": 27,
+    "h": 50,
+    "at": "floor",
+    "anchor": [
+     13,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "sf_fauteuil": {
+    "title": "Gilt armchair",
+    "w": 30,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     15,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sf_tabouret": {
+    "title": "Velvet footstool",
+    "w": 26,
+    "h": 20,
+    "at": "floor",
+    "anchor": [
+     13,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "sf_porter_chair": {
+    "title": "Porter's hooded chair",
+    "w": 34,
+    "h": 67,
+    "at": "floor",
+    "anchor": [
+     17,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "sf_longcase": {
+    "title": "Longcase clock",
+    "w": 24,
+    "h": 84,
+    "at": "floor",
+    "anchor": [
+     12,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "sf_commode": {
+    "title": "Ormolu commode",
+    "w": 48,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     24,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_console_oranges": {
+    "title": "Gilt console with oranges",
+    "w": 42,
+    "h": 49,
+    "at": "floor",
+    "anchor": [
+     21,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "sf_pole_screen": {
+    "title": "Pole screen",
+    "w": 23,
+    "h": 62,
+    "at": "floor",
+    "anchor": [
+     11,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "sf_daybed": {
+    "title": "Velvet daybed",
+    "w": 69,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     34,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_bird_cage": {
+    "title": "Bird cage on a stand",
+    "w": 22,
+    "h": 76,
+    "at": "floor",
+    "anchor": [
+     11,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "sf_folding_screen": {
+    "title": "Painted folding screen",
+    "w": 57,
+    "h": 58,
+    "at": "floor",
+    "anchor": [
+     28,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sw_coach_lamp": {
+    "title": "A coach lamp off a carriage socketed on a wall arm: black japanned box body beaded in gilt, bevelled front glass with a cold glint, silvered reflector round the candle, domed vented cap and chimney, candle tube to an acorn; an iron arm and scroll brace on a gilt-edged plate (flames)",
+    "w": 29,
+    "h": 42,
+    "flames": [
+     [
+      20,
+      20
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     14,
+     82
+    ],
+    "strakers": 0.66
+   },
+   "sw_lantern_arm": {
+    "title": "A tapered square lantern with a crown of gilt C-scrolls hung by its bail from a swan-neck wrought-iron arm with gilt collars, a gilt leaf and a scrolled brace (flames)",
+    "w": 35,
+    "h": 40,
+    "flames": [
+     [
+      26,
+      23
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     17,
+     80
+    ],
+    "strakers": 0.63
+   },
+   "sw_girandole": {
+    "title": "A rococo girandole: an oval looking-glass, foxed at its rim, giving back the moon and the candles, in a carved gilt frame with C-scrolls, a rocaille shell crest and an acanthus apron; two scrolled arms with candles in cups (flames)",
+    "w": 48,
+    "h": 49,
+    "flames": [
+     [
+      4,
+      29
+     ],
+     [
+      42,
+      29
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     24,
+     89
+    ],
+    "strakers": 0.77
+   },
+   "sw_hatchment": {
+    "title": "A hatchment hung by a cord over the door: a black lozenge frame with a gilt bead, the field black and slate, the duke's arms (grey, a gold chevron and key) under a ducal coronet with grey-and-gold mantling and a worn motto ribbon",
+    "w": 41,
+    "h": 48,
+    "at": "wall",
+    "anchor": [
+     20,
+     90
+    ],
+    "strakers": 0.75
+   },
+   "sw_livery_banner": {
+    "title": "The duke's grey-and-gold livery banner: grey silk in soft folds on a gilt rod with pineapple finials hung by a cord, a gold border, the Gilded Key under a coronet, a scalloped foot with bullion fringe and corner tassels",
+    "w": 32,
+    "h": 70,
+    "at": "wall",
+    "anchor": [
+     16,
+     70
+    ],
+    "strakers": 1.09
+   },
+   "sw_cartouche": {
+    "title": "An asymmetric rococo cartouche in gilt stucco: C- and S-scrolls, a rocaille shell, acanthus sprays and dripping rocaille round a grey field with the duke's crowned cipher; moss in the crevices, gilt rubbed to the bole",
+    "w": 49,
+    "h": 40,
+    "at": "wall",
+    "anchor": [
+     24,
+     52
+    ],
+    "strakers": 0.63
+   },
+   "sw_bell_board": {
+    "title": "A servants' bell board: five brass bells of different sizes on coiled steel springs under a mahogany board with a gilt bead, a painted label strip; the middle bell still swinging",
+    "w": 62,
+    "h": 31,
+    "at": "wall",
+    "anchor": [
+     31,
+     67
+    ],
+    "strakers": 0.48
+   },
+   "sw_cartel_clock": {
+    "title": "A cartel clock in a gilt-bronze rococo case: a big C-scroll on one side and a small one with a leaf on the other, a rocaille crest and acorn finial, an enamel dial with its hands stopped at ten past ten, a pendulum glass, an acanthus drop",
+    "w": 29,
+    "h": 50,
+    "at": "wall",
+    "anchor": [
+     14,
+     66
+    ],
+    "strakers": 0.78
+   },
+   "sw_bust_console": {
+    "title": "An ancestor's bust in grey stone on a gilt console bracket: a full-bottomed periwig in tight curls, a heavy face with blank eyes and a chipped nose, a lace jabot, a cloak knotted on one shoulder; moss on a shoulder",
+    "w": 25,
+    "h": 49,
+    "at": "wall",
+    "anchor": [
+     12,
+     51
+    ],
+    "strakers": 0.77
+   },
+   "sw_dolphin_spout": {
+    "title": "A garden wall fountain: a lead dolphin head down, its scaled body arching into a curled tail, gilt left on its fins, a thin thread of water falling from its mouth into a stone scallop basin on a corbel; weed where it overflows",
+    "w": 29,
+    "h": 51,
+    "at": "wall",
+    "anchor": [
+     14,
+     19
+    ],
+    "strakers": 0.8
+   },
+   "sw_fire_mark": {
+    "title": "A fire-insurance mark nailed high on a house: a cast-lead oval, its rim gilt and worn to the lead, a raised gilt sun in splendour on black, the policy figures below worn past reading, rust weeping from a nail",
+    "w": 18,
+    "h": 25,
+    "at": "wall",
+    "anchor": [
+     9,
+     61
+    ],
+    "strakers": 0.39
+   },
+   "sw_link_snuffer": {
+    "title": "A link extinguisher by a mansion door: a squat straight wrought-iron cone, mouth up, on a scrolled bracket with a gilt collar and band, where link-boys snuffed their torches; sooted at the mouth, pitch run down its throat",
+    "w": 20,
+    "h": 22,
+    "at": "wall",
+    "anchor": [
+     10,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sw_lit_window": {
+    "title": "A mansion sash window with lamplight behind it: an eared stucco architrave with a gilt fillet, keystone and cornice; six-over-six sashes, dim warm panes, a plum curtain half drawn, a gilt-collared iron guard; sill and apron",
+    "w": 38,
+    "h": 53,
+    "at": "wall",
+    "anchor": [
+     19,
+     39
+    ],
+    "strakers": 0.83
+   },
+   "sc_hall_lantern": {
+    "title": "A hexagonal gilt hall lantern on a ceiling pulley: its plum silk line runs over a brass sheave to a gilt acorn counterweight; a crown of C-scrolls, three glazed faces, a smoked glass smoke-bell over the burner, a pineapple pendant (flames)",
+    "w": 27,
+    "h": 88,
+    "flames": [
+     [
+      10,
+      66
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     13,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "sc_chandelier": {
+    "title": "A gilt chandelier on a chain from a ceiling rose: a turned baluster stem with an urn and acorn drop, four scrolled arms below and two above, a candle in a drip-pan on each, acorn drops under the arms (flames)",
+    "w": 64,
+    "h": 63,
+    "flames": [
+     [
+      4,
+      34
+     ],
+     [
+      58,
+      34
+     ],
+     [
+      18,
+      34
+     ],
+     [
+      44,
+      34
+     ],
+     [
+      12,
+      18
+     ],
+     [
+      50,
+      18
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     32,
+     63
+    ],
+    "strakers": 0.98
+   },
+   "sc_pagoda_cage": {
+    "title": "An empty chinoiserie bird cage on a ceiling hook: a two-tier pagoda roof in plum lacquer edged with gilt, bells at the upturned eaves, gilt wires, its door hanging open, a perch, a seed cup, one feather on the tray",
+    "w": 34,
+    "h": 68,
+    "at": "ceil",
+    "anchor": [
+     17,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "sc_velvet_swag": {
+    "title": "A plum velvet swag between two gilt rosettes: folds in three tones sagging deeper to the middle, a gold bullion fringe, a pleated lined tail at each end with a gilt tassel; faded along the top, moth-eaten in one place",
+    "w": 72,
+    "h": 38,
+    "at": "ceil",
+    "anchor": [
+     36,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sc_hang_basket": {
+    "title": "A hanging basket on three gilt chains: a bowl of gilt wirework over a moss lining, ivy-leaf pelargoniums mounded over the rim and trailing in tresses with plum-pink flower heads, one tress dead",
+    "w": 38,
+    "h": 63,
+    "at": "ceil",
+    "anchor": [
+     19,
+     63
+    ],
+    "strakers": 0.98
+   },
+   "sc_crystal_lustre": {
+    "title": "A lustre of cut glass with no candle in it on a chain from a ceiling rose: a gilt canopy and hoop, festoons of glass beads in two tiers, prism drops and a long faceted pear drop, the moon cold in the glass and one warm glint",
+    "w": 33,
+    "h": 61,
+    "at": "ceil",
+    "anchor": [
+     16,
+     61
+    ],
+    "strakers": 0.95
+   },
+   "sc_corona": {
+    "title": "A corona of estate on a chain from a ceiling rose: a gilt ducal coronet with jewels, strawberry leaves and pearls, plum velvet curtains falling straight and closed from it, fringed in gold, by gold cords and falling to tasselled points",
+    "w": 34,
+    "h": 86,
+    "at": "ceil",
+    "anchor": [
+     17,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "sx_camellia_fall": {
+    "title": "Fallen camellias: three heads dropped whole and lying face up on the gravel, petal rosettes round cream bosses, rose, plum and one browned at its edges, loose petals, and a snapped sprig of glossy dark leaves with the moon on them",
+    "w": 46,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "sx_gravel_kerb": {
+    "title": "A length of the walk's kerb: two honey-stone kerbs with rounded noses, the west one broken short, a fresh chip at the joint, tyre scores, lichen and moss, the gravel spilled over their foot",
+    "w": 62,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     31,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_pineapple_down": {
+    "title": "A carved pineapple fallen off a gate pier: honey stone cut in diamond scales, its crown of stiff leaves tipped with worn gilt (one snapped), the stub of its socle and a rusted iron dowel, moss under it",
+    "w": 37,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_smashed_lamp": {
+    "title": "A coach lamp torn off its bracket and smashed on its side, cold: black japanned box with gilt beading, its glass broken in, the cap stove in and its iron finial rolled clear, glass shards round it",
+    "w": 38,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sx_pot_stack": {
+    "title": "The gardener's terracotta pots nested in a leaning stack, rims stepping up, lime bloom and moss on the lower ones; one pot rolled off on its side and a shard of another",
+    "w": 33,
+    "h": 24,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     16,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sx_spent_link": {
+    "title": "A link-boy's torch dropped burnt out: twisted tow bound with cord, soaked black with pitch toward its charred head, cold ash on the head and its pitch run out into a small level pool",
+    "w": 42,
+    "h": 9,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "sx_gate_crest": {
+    "title": "The gilt crest of a garden gate snapped off and fallen aslant on a broken coping stone: black iron C-scrolls back to back with gilt tips, an acanthus at the join and a strawberry-leaf coronet, one scroll snapped",
+    "w": 42,
+    "h": 23,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     23
+    ],
+    "strakers": 0.36
+   }
+  },
+  "large": {
+   "lg_topiary_hound": {
+    "title": "topiary hound on a vermiculated plinth",
+    "w": 50,
+    "h": 86,
+    "at": "floor",
+    "anchor": [
+     25,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "lg_sedan_chair": {
+    "title": "the Duke's gilt sedan chair with its poles",
+    "w": 126,
+    "h": 64,
+    "at": "floor",
+    "anchor": [
+     63,
+     64
+    ],
+    "strakers": 1
+   },
+   "lg_garden_urn": {
+    "title": "lead garden urn on a pedestal, trailing periwinkle",
+    "w": 41,
+    "h": 74,
+    "at": "floor",
+    "anchor": [
+     20,
+     74
+    ],
+    "strakers": 1.16
+   },
+   "lg_exedra_bench": {
+    "title": "exedra bench with a gilt wrought-iron back",
+    "w": 172,
+    "h": 64,
+    "at": "floor",
+    "anchor": [
+     86,
+     64
+    ],
+    "strakers": 1
+   },
+   "lg_peacock_topiary": {
+    "title": "box peacock topiary in a Versailles caisse",
+    "w": 40,
+    "h": 87,
+    "at": "floor",
+    "anchor": [
+     20,
+     87
+    ],
+    "strakers": 1.36
+   },
+   "lg_sundial": {
+    "title": "bronze sundial on a honey baluster and steps",
+    "w": 46,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     23,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "lg_coach_lamps": {
+    "title": "a pair of coach lamps on a cast-iron post",
+    "w": 47,
+    "h": 100,
+    "flames": [
+     [
+      38,
+      21
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     23,
+     100
+    ],
+    "strakers": 1.56
+   },
+   "lg_bay_standard": {
+    "title": "bay standard in a Versailles box",
+    "w": 34,
+    "h": 82,
+    "at": "floor",
+    "anchor": [
+     17,
+     82
+    ],
+    "strakers": 1.28
+   },
+   "lg_gardener_barrow": {
+    "title": "gardener's barrow, the duke's gilt shears, roller and besom",
+    "w": 124,
+    "h": 67,
+    "at": "floor",
+    "anchor": [
+     62,
+     67
+    ],
+    "strakers": 1.05
+   }
+  },
+  "extras": {
+   "ex_moss_gilt": {
+    "title": "moss in a gilt bead moulding",
+    "w": 38,
+    "h": 9,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     19,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "ex_peel_stucco": {
+    "title": "peeling honey stucco over garden brick",
+    "w": 40,
+    "h": 30,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "ex_balcony_stain": {
+    "title": "water stain under a balcony",
+    "w": 48,
+    "h": 21,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     24,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "ex_faded_quoin": {
+    "title": "faded painted quoins on stucco",
+    "w": 25,
+    "h": 84,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "ex_gilt_wear": {
+    "title": "gilt fillet worn to the bole",
+    "w": 44,
+    "h": 3,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     22,
+     3
+    ],
+    "strakers": 0.05
+   },
+   "ex_soot_lamp": {
+    "title": "soot plume over a coach lamp",
+    "w": 19,
+    "h": 36,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "ex_crack_cartouche": {
+    "title": "cracked stucco cartouche",
+    "w": 28,
+    "h": 34,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_damp_tide": {
+    "title": "rising damp tide on stucco",
+    "w": 64,
+    "h": 15,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     32,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "ex_leaf_litter": {
+    "title": "lime and pear leaf litter drift",
+    "w": 45,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_clipping_scatter": {
+    "title": "yew and box clippings on gravel",
+    "w": 42,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     21,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_door_pediment": {
+    "title": "stucco doorway with a broken pediment (frame only)",
+    "w": 69,
+    "h": 115,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     34,
+     115
+    ],
+    "strakers": 1.8
+   },
+   "ex_gilt_string": {
+    "title": "stucco string course with a gilt bead",
+    "w": 96,
+    "h": 11,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     48,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "ex_balustrade_end": {
+    "title": "balustrade end with a covered vase",
+    "w": 48,
+    "h": 60,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     24,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "ex_pineapple_cap": {
+    "title": "pier cap with a carved pineapple",
+    "w": 28,
+    "h": 38,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "ex_boiserie_dado": {
+    "title": "grey-and-gold boiserie dado",
+    "w": 96,
+    "h": 34,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     48,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_coach_keystone": {
+    "title": "coach-house arch keystone with the gilt key",
+    "w": 84,
+    "h": 34,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     42,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_vermic_pier": {
+    "title": "vermiculated gate pier",
+    "w": 32,
+    "h": 122,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "ex_corinth_pilaster": {
+    "title": "stucco Corinthian pilaster with a gilt capital",
+    "w": 26,
+    "h": 126,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_treillage_column": {
+    "title": "treillage column with a jasmine",
+    "w": 26,
+    "h": 108,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "ex_lamp_column": {
+    "title": "cast-iron lamp column with a lantern",
+    "w": 20,
+    "h": 128,
+    "flames": [
+     [
+      9,
+      20
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_banded_column": {
+    "title": "gilt-banded garden column with a pine finial",
+    "w": 26,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_candle_sconce": {
+    "title": "gilt bras de lumiere with a hurricane glass",
+    "w": 28,
+    "h": 36,
+    "flames": [
+     [
+      21,
+      10
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "ex_lantern_crook": {
+    "title": "lantern on a gilt crook bracket",
+    "w": 36,
+    "h": 36,
+    "flames": [
+     [
+      29,
+      27
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     18,
+     76
+    ],
+    "strakers": 0.56
+   }
+  }
+ }
+}

@@ -37,7 +37,7 @@ export const ITEMS = [
     for (let y = yb - 70; y < yb; y++) for (let x = 300; x < 326; x++) { const u = (x - 300) / 25; T.px(x, y, at(Mb, 2.6 + (u > 0.7 ? 1 : u > 0.45 ? 0.4 : u < 0.18 ? -1 : 0) + ((x - 300) % 5 === 2 && u > 0.15 && u < 0.85 ? -0.5 : 0))); }
     for (let x = 296; x < 330; x++) for (let y = yb - 8; y < yb; y++) T.px(x, y, at(Mb, 3 + (y === yb - 8 ? 1 : 0) - (x === 296 ? 1 : 0))); for (let x = 300; x < 326; x++) { const t = yb - 70 - Math.round(4 * hash(x >> 2, 1, 9)); for (let y = t; y < yb - 70; y++) T.px(x, y, at(Mb, 2)); T.px(x, t, at(Mb, 4)); }
     // one raking shore under what is left of the arch: a sole plate and wedges at its foot, a head block under the soffit
-    const sx = acx + Math.round(Math.cos(128 * Math.PI / 180) * r0), sy = imp - Math.round(Math.sin(128 * Math.PI / 180) * r0); K.brace(T, 118, yb - 4, sx + 2, sy + 6, 5);
+    const sx = acx + Math.round(Math.cos(128 * Math.PI / 180) * r0), sy = imp - Math.round(Math.sin(128 * Math.PI / 180) * r0); K.brace(T, 118, yb - 4, sx + 2, sy + 6, 7); K.rubble(T, 156, yb, 46, 12, { seed: 87, cs: 6, b: 2.4 }); K.rubble(T, 252, yb, 40, 16, { seed: 89, cs: 6, b: 2.4 });
     for (let y = sy; y < sy + 6; y++) for (let x = sx - 4; x < sx + 8; x++) T.px(x, y, at(K.Wd, 2 + (y === sy ? 1 : 0)));
     for (let x = 108; x < 134; x++) for (let y = yb - 4; y < yb; y++) T.px(x, y, at(K.Wd, 2 + (y === yb - 4 ? 1 : 0) - (x === 108 ? 1 : 0))); for (const wx of [104, 134]) for (let j = 0; j < 4; j++) for (let i = 0; i <= j; i++) T.px(wx + (wx > 120 ? i : -i), yb - 4 + j, at(K.Wd, 2.6)); }) },
   { k: 'osb_pilgrim_shrine', title: "The pilgrims' shrine", paint: () => mk(224, 214, (T, W, H) => { const yb = H - 2, cx = W / 2, ys = 96, r = 46;

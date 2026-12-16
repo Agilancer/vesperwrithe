@@ -149,8 +149,8 @@ function marquetry() {
   for (let x = 0; x < S; x++) { T(im, x, 25, x % 4 === 3 ? LM : WD, x % 4 === 3 ? 1 : 2); T(im, x, 26, x % 4 === 3 ? LM : WD, 1.4); }
   rows(im, 27, 30, LM, (x, y) => [1.4, 1.2, 0.8][y - 27]);
   beadRow(im, 0, S, 30, { pitch: 4, b: 1.6 }); rows(im, 32, 34, HL, (x, y) => (y === 32 ? 2 : 1));
-  // the void between the joists, the pugging laid on boards in it
-  rows(im, 12, 25, DP, 1);
+  // between the joists: a dark board closing the gap under the floor boards, the pugging laid on boards under it
+  rows(im, 12, 25, DP, 1); rows(im, 12, 17, WD, (x, y) => (y === 12 ? 2 : y === 16 ? 0.6 : 1)); for (let x = 5; x < S; x += 32) for (let y = 13; y < 16; y++) T(im, x, y, WD, 0);
   for (let x = 0; x < S; x++) for (let y = 17; y < 22; y++) T(im, x, y, LM, y === 17 ? 0.6 : 0.2);
   for (let k = 0; k < 12; k++) glyph(im, Math.floor(h3(k, 1, 91) * S), 18 + Math.floor(h3(k, 2, 91) * 2), 'ab', { a: LM[1], b: LM[0] });
   for (let x = 0; x < S; x++) { T(im, x, 22, WD, 2.4); T(im, x, 23, WD, 1.4); }
@@ -214,7 +214,7 @@ function orangeryTiles() {
   rows(im, 4, 6, LM, (x, y) => (y === 4 ? 1 : 0.6));
   // the tiles: 16 square, 4 thick, a lime joint; the walked faces lit
   for (let tx = 0; tx < S; tx += 16) { const tint = [0, 0.3, -0.25, 0, 0.2, -0.3, 0.1, 0][tx >> 4];
-    for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) T(im, tx + i, j, FS, i === 15 ? (j ? 0.6 : 1.6) : j === 0 ? 4.2 : j === 3 ? 2.4 : 3 + tint + (i === 14 ? 0.4 : 0)); }
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) T(im, tx + i, j, FS, i === 15 ? (j ? 0.6 : 1.6) : j === 0 ? 5 : j === 3 ? 3 : 4 + tint + (i === 14 ? 0.4 : 0)); }
   crust(im, 0);
   return im;
 }
@@ -229,10 +229,10 @@ function crushedBrick() {
   rows(im, 12, 18, LS, (x, y) => (y === 12 ? 2.4 : y & 1 ? 3 : 3.3));
   const cells = [[0, 46, 0], [46, 38, 1], [84, 44, 0]];
   for (const [x0, w, coal] of cells) {
-    for (let y = 0; y < 12; y++) for (let i = 0; i < w; i++) T(im, x0 + i, y, coal ? DP : FS, coal ? 0 : 1.6);
+    for (let y = 0; y < 12; y++) for (let i = 0; i < w; i++) T(im, x0 + i, y, coal ? DP : FS, coal ? 0 : 2.6);
     pack(im, 1, 12, { ph: 4, pw: 6, w: [4, 6], h: [3, 4], seed: 87 + x0, shape: 'angular', gap: 1, clip: [x0 + 3, x0 + w],
-      pick: (k, x, y) => coal ? [DP, 2 + (h3(x, y, 88) < 0.4 ? 0.6 : 0)] : h3(x, y, 83) < 0.3 ? [FC, 1.6] : [FS, 2.6 + (h3(x, y, 84) < 0.4 ? 0.5 : 0)] });
-    for (let i = 0; i < w; i++) { T(im, x0 + i, 0, coal ? ST : FS, coal ? 4 : 4); T(im, x0 + i, 1, coal ? DP : FS, coal ? 3 : 3); }
+      pick: (k, x, y) => coal ? [DP, 2 + (h3(x, y, 88) < 0.4 ? 0.6 : 0)] : h3(x, y, 83) < 0.3 ? [FC, 2] : [FS, 3.4 + (h3(x, y, 84) < 0.4 ? 0.5 : 0)] });
+    for (let i = 0; i < w; i++) { T(im, x0 + i, 0, coal ? ST : FS, coal ? 4 : 5); T(im, x0 + i, 1, coal ? DP : FS, coal ? 3 : 4); }
     // the lead edging: rolled at the top, a dull grey strip down the compartment's side
     for (let j = 0; j < 13; j++) { T(im, x0, j, ST, j === 0 ? 5 : j < 2 ? 4.4 : 3.4); T(im, x0 + 1, j, ST, j === 0 ? 5.4 : j < 2 ? 4.6 : 4); T(im, x0 + 2, j, ST, j === 0 ? 4.6 : j === 1 ? 3.6 : 2.4); }
   }

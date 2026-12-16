@@ -279,7 +279,9 @@ function grotto() {
   // the rosette: a hollow of mortar, five scallops opening outward round a knot of spar
   { const cx = 42, cy = 44; for (let y = -16; y <= 16; y++) for (let x = -16; x <= 16; x++) { const d = Math.hypot(x, y); if (d > 15.5) continue; T(im, cx + x, cy + y, d > 14.5 ? (x - y > 0 ? FC : DP) : DP, d > 14.5 ? (x - y > 0 ? 2 : 0) : 1); }
     for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + (k / 5) * Math.PI * 2; scallop(Math.round(cx + Math.cos(a) * 6), Math.round(cy - Math.sin(a) * 6), 7, a, 6); }
-    glyph(im, cx - 1, cy - 1, '.a.|abc|.c.', { a: SP[3], b: SP[2], c: SP[1] }); }
+    // the hub filled with shell: a round boss ribbed from its centre, lit at its upper right
+    for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d > 5.2) continue; const a = Math.atan2(-y, x), rib = Math.floor(((a + Math.PI) / (2 * Math.PI)) * 10) % 2, lit = d ? (x * 0.6 - y * 0.8) / d : 0;
+      P(im, cx + x, cy + y, SH[d < 1.5 ? 3 : d > 4.4 ? (lit > 0.3 ? 3 : 2) : lit > 0.3 ? (rib ? 4 : 3) : rib ? 3 : 2]); } }
   return im;
 }
 

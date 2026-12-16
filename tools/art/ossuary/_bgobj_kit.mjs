@@ -269,13 +269,15 @@ export function arcosolium(T, cx, yb, w, h, o = {}) { const hw = w / 2, chH = o.
   // the incised archivolt: a 2 px groove 3 px outside the arch
   for (let a = 0; a <= 180; a += 0.7) { const r = hw + 3, x = Math.round(cx + Math.cos(a * Math.PI / 180) * r), y = Math.round(ys - Math.sin(a * Math.PI / 180) * r); const c = T.get(x, y); if (c >>> 24) { T.px(x, y, lit(c, -1)); const c2 = T.get(x + 1, y - 1); if (a < 90 && c2 >>> 24) T.px(x + 1, y - 1, lit(c2, 1)); } }
   const hole = (x, y) => { const dx = Math.abs(x + 0.5 - cx); if (dx > hw || y >= yc) return false; if (y >= ys) return true; const dy = ys - (y + 0.5); return dx * dx + dy * dy <= hw * hw; };
-  const has = (x, y) => hole(x, y) && (pn(x, y, 16, 12, sd + 2) * 0.75 + pn(x, y, 4, 4, sd + 3) * 0.25) > (o.flake ?? 0.22) + Math.max(0, (y - (yc - 10)) / 20);
+  const has = (x, y) => hole(x, y) && (pn(x, y, 32, 20, sd + 2) * 0.82 + pn(x, y, 4, 3, sd + 3) * 0.18) > (o.flake ?? 0.22) + Math.max(0, (y - (yc - 12)) / 16);
   cut(T, hole, Math.floor(cx - hw), yTop - 1, Math.ceil(cx + hw), yc, { b, fill: (x, y, e) => e === 'soffit' ? at(TU, b - 2) : e === 'reveal' ? at(TU, b - 1) : e === 'sill' ? at(TU, b + 1) : at(TU, b - 2 + (pn(x, y, 8, 8, sd) > 0.6 ? 1 : 0)) });
   // the lunette's fresco: a faded field, a garland or a dove pair, flaking to the tufa
   if (o.fresco !== false) { const fy0 = yTop + 3, fy1 = yc - 2, inL = (x, y) => hole(x, y) && hole(x - 2, y) && hole(x + 2, y) && hole(x, y - 2) && y < fy1; const hasF = (x, y) => inL(x, y) && has(x, y);
-    for (let y = fy0; y < fy1; y++) for (let x = Math.floor(cx - hw); x < cx + hw; x++) if (hasF(x, y)) T.px(x, y, at(PL, 2 + v + (y === fy0 || !hasF(x, y - 1) ? 1 : 0) + (pn(x, y, 8, 4, sd + 4) > 0.72 ? -0.7 : 0)));
-    if (o.motif === 'doves') { kantharos(T, Math.round(cx), fy1 - 2, hasF); dove(T, Math.round(cx - 15), fy1 - 9, 1, hasF, { fade: 0 }); dove(T, Math.round(cx + 7), fy1 - 9, -1, hasF, { fade: 0 }); vine(T, Math.round(cx - hw + 5), Math.round(cx + hw - 5), Math.round(ys - 4), 2, hasF, { seed: sd, fade: 1, per: 10 }); }
-    else vine(T, Math.round(cx - hw + 4), Math.round(cx + hw - 4), Math.round(ys - 2), 3, hasF, { seed: sd, fade: 1 }); }
+    for (let y = fy0; y < fy1; y++) for (let x = Math.floor(cx - hw); x < cx + hw; x++) if (hasF(x, y)) T.px(x, y, at(PL, 1.7 + v + (y === fy0 || !hasF(x, y - 1) || !hasF(x + 1, y) ? 1 : 0) - (!hasF(x, y + 1) || !hasF(x - 1, y) ? 0.8 : 0)));
+    const rv = hw - 7, arc = (t) => { const a = (165 - t * 150) * Math.PI / 180; return [cx + Math.cos(a) * rv, ys + 2 - Math.sin(a) * rv]; };
+    if (o.motif === 'doves' && hw >= 26) { bigKantharos(T, Math.round(cx), fy1 - 3, hasF); bigDove(T, Math.round(cx - 27), fy1 - 13, 1, hasF); bigDove(T, Math.round(cx + 13), fy1 - 13, -1, hasF); pathVine(T, arc, hasF, { seed: sd, n: 220 }); }
+    else if (o.motif === 'doves') { kantharos(T, Math.round(cx), fy1 - 2, hasF); dove(T, Math.round(cx - 15), fy1 - 9, 1, hasF, { fade: 0 }); dove(T, Math.round(cx + 7), fy1 - 9, -1, hasF, { fade: 0 }); pathVine(T, arc, hasF, { seed: sd, n: 160 }); }
+    else pathVine(T, arc, hasF, { seed: sd, n: 200 }); }
   // the chest front: a marble panel set in the rock, strigil flutes either side of a tabula
   const px0 = Math.round(cx - hw + 3), px1 = Math.round(cx + hw - 3), py0 = yc + 3, py1 = yb - 3; sarcFront(T, px0, py0, px1 - px0, py1 - py0, { seed: sd, v: v - 0.4 });
   return { yTop, ys, yc }; }
@@ -425,7 +427,7 @@ export function bigKantharos(T, cx, yb, has = () => true, o = {}) { const R = o.
 const DOVE = ['..........33...', '.........3413..', '.........34442R', '..2222..344432.', '.24444334444...', '244444444444...', '.1123444443....', '....112221.....', '.....1..1......'];
 export function bigDove(T, x, y, dir = 1, has = () => true, o = {}) { const f = o.fade ?? 0;
   for (let j = 0; j < DOVE.length; j++) for (let i = 0; i < 15; i++) { const ch = DOVE[j][i]; if (ch === '.') continue; const xx = dir > 0 ? x + i : x + 14 - i; if (!has(xx, y + j)) continue;
-    T.px(xx, y + j, ch === 'R' ? Rb[2] : ch === '1' ? Rb[1] : at(PL, +ch + 0.4 - f)); } }
+    T.px(xx, y + j, ch === 'R' ? Rb[2] : ch === '1' ? Rb[1] : at(PL, +ch + 0.7 - f)); } }
 // a vine along a path f(t) -> [x, y] (t 0..1): a 2 px stem, leaves in 3 px clusters every ~7 px alternating sides, a small grape bunch now and then
 export function pathVine(T, f, has, o = {}) { const sd = o.seed ?? 2, n = o.n ?? 200, put = (x, y, c) => { if (has(x, y)) T.px(x, y, c); }; let acc = 0, side = 1, [px0, py0] = f(0);
   for (let i = 1; i <= n; i++) { const [x, y] = f(i / n), dx = x - px0, dy = y - py0, d = Math.hypot(dx, dy) || 1, xr = Math.round(x), yr = Math.round(y); put(xr, yr, at(Rb, 2)); put(xr, yr + 1, at(Rb, 1)); acc += d;

@@ -36,7 +36,7 @@
 //  sx_croziers      Fern croziers              young fern fronds unrolling out of a crack between the tiles, scaly croziers and one opened frond
 import { mk, item, lift, over, step, shade, stepAt, block, bar, bolt, nut, ring, disc, path, cord, rod, bend, links, hook, board, flake, rustRun, rustSpot,
   weep, pane, leaf, cane, briarLeaf, frond, scrawl, lathe, Img, H, idx, cl, LX, LY, OL, PW, GZ, TC, BRI, BRS, I, RU, BZ, GD, WD, BK, LF, GR, ST, DP, MO,
-  VG, FS, EA, CR, LM, IC, WA, NT, RB, RG, DT, BN, FB, RT, LE } from './_scenery_kit2.mjs';
+  VG, FS, EA, CR, LM, IC, WA, MS, NT, RB, RG, DT, BN, FB, RT, LE } from './_scenery_kit2.mjs';
 
 // a socketed cast-iron pipe, painted and flaking: d across, from (x0, y0) to (x1, y1), collars at the given arc positions
 const ironPipe = (img, x0, y0, x1, y1, d, collars, seed) => { rod(img, x0, y0, x1, y1, d, PW, 2, { collars }); };
@@ -197,16 +197,21 @@ const stokerBell = () => mk(28, 68, (img) => {
 // leaves pressing dark against the glass; one pane at the lower right is smashed where a cane has come through toward us, shards still in its putty
 const wheelLight = () => mk(46, 46, (img) => { const cx = 23, cy = 23, R0 = 18.4, R1 = 21.6, Ri = 6, Rb = 7.6;
   // the briar behind the glass, as a mask
-  const bh = new Img(46, 46), put = (X, Y) => bh.px(X, Y, 0xff000001);
-  for (const pts of [[[2, 30], [12, 22], [22, 18], [34, 10], [44, 6]], [[6, 8], [14, 16], [18, 28], [16, 42]], [[44, 30], [34, 26], [28, 32], [30, 44]], [[20, 2], [26, 12], [38, 20]]]) cane(bh, pts, { w: 2, thorns: false });
+  const bh = new Img(46, 46), put = (X, Y) => bh.px(X, Y, 0xff000002);
+  for (const pts of [[[2, 30], [12, 22], [22, 18], [34, 10], [44, 6]], [[6, 8], [14, 16], [18, 28], [16, 42]], [[44, 30], [34, 26], [28, 32], [30, 44]], [[20, 2], [26, 12], [38, 20]]]) for (const [x, y] of path(pts, 0.3)) for (const [a, b] of [[0, 0], [1, 0]]) bh.px(Math.round(x) + a, Math.round(y) + b, 0xff000001);
   for (const [x, y, dx, dy] of [[14, 20, -1, -1.4], [24, 17, 1, -1.6], [32, 12, -0.6, 1], [17, 33, 1.5, 0.4], [35, 27, 0.4, -1.5], [10, 12, -1.2, 1], [29, 36, -1.4, 0.6], [26, 9, 1.6, 0.8], [39, 18, 0.8, 1.2]]) leaf(bh, x, y, dx, dy, 5, 2, LF, 2, { put });
   const seg = (x, y) => { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d > R0) return -1; if (d < Ri) return 8; return Math.floor((((Math.atan2(dy, dx) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4))); };
-  // the panes
-  for (let s = 0; s <= 8; s++) pane(img, 1, 1, 44, 44, { seed: 3 + s * 7, test: (x, y) => seg(x, y) === s, behind: (x, y) => (bh.a(x, y) ? 0 : null), runs: s === 8 ? 1 : 2, edge: false });
-  // the smashed pane: a dark hole with jagged edges, shards left in the putty catching the light
-  const hole = (x, y) => { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); return seg(x, y) === 0 && d > 9 + Math.abs(Math.sin(a * 9)) * 2.5 && d < 16.5 - Math.abs(Math.sin(a * 7 + 1)) * 2 && a > 0.12 + Math.abs(Math.sin(d * 1.3)) * 0.15 && a < 0.7; };
-  for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) if (hole(x, y)) img.px(x, y, bh.a(x, y) ? BRI[1] : DP[1]);
-  for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) if (!hole(x, y) && seg(x, y) === 0 && (hole(x - 1, y) || hole(x, y + 1) || hole(x - 1, y + 1))) img.px(x, y, (x + y) % 3 ? GZ[5] : GZ[6]);
+  // the panes, each its own glass: one replaced pane clearer, the rest furred and fogged
+  for (let s = 0; s <= 8; s++) pane(img, 1, 1, 44, 44, { seed: 3 + s * 7, test: (x, y) => seg(x, y) === s, behind: (x, y) => (bh.a(x, y) ? ((bh.get(x, y) & 255) === 1 ? 0 : 1) : (s === 3 ? 3 : null)), runs: s === 8 ? 1 : 2, edge: false, noAlgae: s === 3 });
+  // a sheen on the upper right of the panes that face the light: a short diagonal streak where the moon comes through
+  for (let s = 0; s < 8; s++) { const a = (s + 0.5) * Math.PI / 4, ux = Math.cos(a), uy = Math.sin(a), lit = ux * LX + uy * LY; if (lit < 0.1 || s === 0) continue;
+    const X0 = Math.round(cx + ux * 13 - 1.5), Y0 = Math.round(cy + uy * 13 + 0.5); for (let k = 0; k < 3; k++) if (seg(X0 + k, Y0 - k) === s && !bh.a(X0 + k, Y0 - k)) img.px(X0 + k, Y0 - k, k === 1 && lit > 0.5 ? GZ[6] : GZ[5]); }
+  // a crack across one pane, its lower lip catching the light
+  for (const [x, y] of [[9, 15], [10, 16], [11, 16], [12, 17], [13, 18], [14, 18]]) if (seg(x, y) === 5 && !bh.a(x, y)) { img.px(x, y, GZ[0]); over(img, x, y + 1, GZ[5]); }
+  // the smashed panes: a dark hole with jagged edges, shards left in the putty catching the light
+  const hole = (x, y) => { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); return seg(x, y) === 0 && d > 8.4 + Math.abs(Math.sin(a * 13)) * 2.2 && d < 18 - Math.abs(Math.sin(a * 9 + 1)) * 2.6 && a > 0.08 + Math.abs(Math.sin(d * 1.5)) * 0.2 && a < 0.74 - Math.abs(Math.sin(d * 0.9 + 2)) * 0.16; };
+  for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) if (hole(x, y)) img.px(x, y, DP[0]);
+  for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) if (!hole(x, y) && seg(x, y) === 0 && (hole(x - 1, y) || hole(x, y + 1) || hole(x - 1, y + 1) || hole(x + 1, y))) img.px(x, y, (x * 3 + y) % 4 ? GZ[5] : GZ[6]);
   // the glazing bars: eight radial bars and the ring bar, painted, the side toward the light a step up
   for (let y = 0; y < 46; y++) for (let x = 0; x < 46; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d > R0 + 0.3 || d < 2.5) continue; let on = false, lit = false;
     if (d >= Ri && d <= Rb) { on = true; lit = (dx * LX + dy * LY) / d < 0; }
@@ -219,9 +224,9 @@ const wheelLight = () => mk(46, 46, (img) => { const cx = 23, cy = 23, R0 = 18.4
   flake(img, 2, 2, 42, 42, 9, 0.12);
   for (const [x, y, n] of [[13, 42, 3], [30, 42, 3], [22, 44, 1]]) rustRun(img, x, y, n, 1);
   // the cane come through the smashed pane: out of the dark, over the frame, curling down, with a leaf and its thorns
-  const P = cane(img, [[32, 29], [36, 33], [39, 38], [41, 42], [43, 44.5]], { w: 2, seed: 5, gap: 5 });
-  cane(img, [[36, 33], [33, 37], [31.5, 41], [33, 43.5]], { w: 2, seed: 8, gap: 5 });
-  briarLeaf(img, 38.5, 36.5, 1.6, -1.2, { len: 2, sz: 3 }); briarLeaf(img, 32.6, 39, -1.6, -0.4, { len: 2, sz: 3 });
+  const P = cane(img, [[32, 26], [35, 28.5], [38, 32], [40.5, 38], [42.5, 44.5]], { w: 2, seed: 5, gap: 5 });
+  cane(img, [[35, 28.5], [36, 34], [34, 39], [35, 43.5]], { w: 2, seed: 8, gap: 5 });
+  briarLeaf(img, 40, 35, 1.6, -1.2, { len: 2, sz: 3 }); briarLeaf(img, 34.5, 37, -1.6, -0.2, { len: 2, sz: 3 });
   return []; });
 
 // ------------------------------------------------------------ sw_hose_coil

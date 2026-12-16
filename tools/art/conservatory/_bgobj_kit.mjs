@@ -365,3 +365,65 @@ export function ironDoor(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72
   for (let k = 1; k < 6; k++) { const a = Math.PI + (k / 6) * Math.PI; line(T, cx + Math.cos(a) * 4, yb - h + Math.sin(a) * 4, cx + Math.cos(a) * (fr - 2), yb - h + Math.sin(a) * (fr - 2), at(PI, 3)); }
   const P = []; for (let k = 0; k <= 24; k++) { const a = Math.PI + (k / 24) * Math.PI; P.push([cx + Math.cos(a) * (fr + 1), yb - h + Math.sin(a) * (fr + 1)]); } rib(T, P, 4);
   barH(T, x0 - 2, yb - h - 1, x0 + w + 2, yb - h + 2, { flake: false }); barV(T, x0 - 4, yb - h, x0, yb, { hi: true }); barV(T, x0 + w, yb - h, x0 + w + 4, yb, { hi: true }); }
+
+// ---- more constructions -------------------------------------------------------------------------------------------------------------------------------------------
+// a small FERN clump (hart's-tongue and shield ferns of a fernery pocket): arching fronds from one crown, pinnae as short strokes, the far ones darker
+export function fern(T, x, yb, o = {}) { const n = o.n ?? 6, L = o.L ?? 16, sd = o.seed ?? 3, dim = o.dim ?? 0, R = FN.map((c) => lit(c, -dim)), Rb = FN.map((c) => lit(c, -dim - 1)), dir = o.dir ?? 0;
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { if (i % 2 !== pass) continue; const q = (i + 0.5) / n, a = Math.PI * (1.12 + q * 0.76) + dir + (hash(i, 1, sd) - 0.5) * 0.2, ln = L * (0.7 + 0.4 * hash(i, 2, sd)), ca = Math.cos(a), sa = Math.sin(a), RR = pass ? R : Rb;
+    const P = qbez([x, yb], [x + ca * ln * 0.45, yb + sa * ln * 0.8], [x + ca * ln, yb + sa * ln * 0.3 + ln * 0.35 * Math.abs(ca)], 14);
+    if (o.tongue) { tube(T, P, (t) => 3.2 * Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.1)) + 0.6, RR, { b: 2, edge: 0.4 }); continue; }
+    walk(P, 2).forEach(([px, py, tx, ty], k, S) => { if (k < 1) return; const u = k / S.length, ll = 3.2 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.1)) + 0.5; for (const s of [1, -1]) { const nx = -ty * s, ny = tx * s; line(T, px, py, px + nx * ll + tx * ll * 0.4, py + ny * ll + ty * ll * 0.4 + ll * 0.25, at(RR, ny < 0 ? 3 : 2)); } });
+    tube(T, P, 1, RR, { b: 1 }); } }
+// SMOKE from a flue: one wind for the wing (from the right: every plume drifts LEFT), widening and breaking into puffs, cool grey (cloud ramp), dithered
+// only in its thin tail; o.b the value of its body
+export function smoke(T, x, y, len, o = {}) { const sd = o.seed ?? 2, b = o.b ?? 1.5, R = E.cloud, n = Math.max(4, Math.round(len / 12));
+  for (let i = 0; i < n; i++) { const q = i / (n - 1), cx = x - q * len - (hash(i, 1, sd) - 0.5) * 4, cy = y - q * len * 0.55 - Math.sin(q * 3) * 6, r = (o.r0 ?? 4) + q * ((o.r1 ?? 14) - (o.r0 ?? 4)), tail = q > 0.72;
+    for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r * 1.2); xx <= cx + r * 1.2; xx++) { const d = Math.hypot((xx + 0.5 - cx) / 1.2, yy + 0.5 - cy); if (d > r) continue; if (tail && bayer(xx, yy) > 1.15 - q) continue;
+      const up = (cy - yy) / r + (xx - cx) / r * 0.4; T.px(xx, yy, at(R, b + (up > 0.45 ? 1 : 0) - (up < -0.55 ? 1 : 0))); } } }
+// the STOVE-HOUSE CHIMNEY: a square stack of flue brick (garden-wall bond), a plinth of three oversailing courses at its foot, an iron band every ~48 px,
+// a corbelled cap of oversailing courses, a cast-iron cowl on top, soot blackening its upper third; returns the cowl's mouth
+export function chimney(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2), top = yb - h, sd = o.seed ?? 5;
+  brick(T, x0, top + 10, x0 + w, yb, { yb, seed: sd, soot: top + h * 0.3, damp: 6 }); shade(T, x0, top + 10, x0 + 2, yb, 1); T.map(x0 + w - 2, top + 10, x0 + w, yb, (c) => lit(c, 1));
+  for (let k = 0; k < 3; k++) brick(T, x0 - 3 + k, yb - 16 + k * 4, x0 + w + 3 - k, yb - 12 + k * 4, { yb, seed: sd + 7 });
+  for (let y = yb - 60; y > top + 30; y -= 48) { for (let x = x0 - 1; x < x0 + w + 1; x++) { T.px(x, y, IR[2]); T.px(x, y + 1, IR[1]); } T.px(x0 + w, y, RU[1]); T.px(x0 + w - 3, y + 2, RU[0]); }
+  for (let k = 0; k < 3; k++) { const ov = 1 + k; brick(T, x0 - ov, top + 10 - (k + 1) * 4, x0 + w + ov, top + 10 - k * 4, { yb, seed: sd + 3, b: 1 }); T.hline(x0 - ov, x0 + w + ov - 1, top + 10 - (k + 1) * 4, FS[2]); }
+  const cw = Math.max(6, Math.round(w * 0.45)), cy = top - 2; for (let j = 0; j < 10; j++) { const hw = cw / 2 + (j < 2 ? 1 : 0) - (j > 6 ? 1 : 0); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) T.px(x, cy - j, at(IR, 2 + (x > cx + hw * 0.3 ? 1 : 0) - (x < cx - hw * 0.5 ? 1 : 0))); }
+  T.rect(Math.round(cx - cw / 2) - 2, cy - 12, cw + 4, 3, IR[2]); T.hline(Math.round(cx - cw / 2) - 2, Math.round(cx + cw / 2) + 1, cy - 12, IR[3]);
+  return [cx, cy - 13]; }
+// PULHAMITE: artificial rock of cement over rubble, laid in false STRATA: rounded beds (each a run of pillowy blocks with a lit top, a shadowed underside,
+// vertical joints few and wandering), inside a mask; pockets of fern and moss on the ledges; o.seed
+export function rockwork(T, inside, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 6, beds = []; let y = y1;
+  while (y > y0) { const bh = 9 + Math.floor(hash(y, 1, sd) * 8); beds.push([y - bh, y]); y -= bh; }
+  for (const [ba, bb] of beds) { const off = hash(ba, 2, sd) * 40; let xa = x0 - 20; const joints = []; while (xa < x1) { joints.push(xa); xa += 18 + Math.floor(hash(xa + off, ba, sd) * 30); }
+    for (let yy = ba; yy < bb; yy++) for (let x = x0; x < x1; x++) { if (!inside(x, yy)) continue; const j = joints.findLastIndex((v) => v <= x), jx0 = joints[j], jx1 = joints[j + 1] ?? x1 + 20, u = (x - jx0) / (jx1 - jx0), v = (yy - ba) / (bb - ba);
+      // each block a pillow: lit along its top and right, dark under and at its left
+      const edgeT = v < 0.16 + 0.12 * Math.sin(u * Math.PI * 2 + ba), dz = Math.min(u, 1 - u) * (jx1 - jx0), rimL = u < 0.5 && dz < 1.5, rimR = u >= 0.5 && dz < 1.5;
+      let k = 2 + (edgeT ? 1 : 0) + (v > 0.78 ? -1 : 0) + (rimR ? 1 : 0) + (rimL ? -1 : 0); if (v > 0.92 || (dz < 0.6 && u < 0.5)) k = 0; if (!inside(x, yy - 1) && inside(x, yy + 1)) k = 4;
+      if (hash(x >> 2, yy >> 2, sd + 4) > 0.93) k -= 1; T.px(x, yy, at(RK, k)); }
+    // moss on the ledge tops (the damp, shaded ones)
+    for (let x = x0; x < x1; x += 2) if (hash(x >> 2, ba, sd + 9) > 0.6 && inside(x, ba) && inside(x, ba + 2)) { const mh = 1 + Math.floor(hash(x, ba, sd + 10) * 2); for (let q = 0; q < 2; q++) for (let m = 0; m < mh; m++) T.px(x + q, ba + m, AL[m === 0 ? 2 : 1]); } }
+  return beds; }
+// level water in a basin: a sheen row under the rim, dark below, a broken reflection of a lit edge
+export function pool(T, x0, x1, y, h = 4, o = {}) { for (let x = x0; x < x1; x++) { T.px(x, y, hash(x >> 2, 1, o.seed ?? 1) > 0.5 ? E.water[3] : E.water[2]); for (let j = 1; j < h; j++) T.px(x, y + j, E.water[j < 2 ? 1 : 0]); } }
+// a falling thread of water: a 1 px line in the water ramp, a pale head at its foot (a drip)
+export function drip(T, x, y0, y1) { for (let y = y0; y < y1; y++) T.px(x, y, ((y - y0) >> 1) % 3 === 0 ? E.water[2] : E.water[3]); T.px(x, y1, E.ice[2]); }
+// louvres: angled iron slats between two stiles (a ventilator), each slat a lit top edge over a dark gap
+export function louvre(T, x0, y0, x1, y1, o = {}) { const p = o.p ?? 4; for (let y = y0; y < y1; y++) { const j = pmod(y - y0, p); for (let x = x0; x < x1; x++) T.px(x, y, j === 0 ? at(PI, 4) : j === 1 ? at(PI, 3) : j === p - 1 ? Dp[0] : Dp[1]); } barV(T, x0 - 2, y0, x0, y1, { flake: false }); barV(T, x1, y0, x1 + 2, y1, { flake: false, hi: true }); }
+// the SPAN HOUSE END-ON (a gable of glass): a dwarf wall, upright glass to the eaves, the triangular gable glazed with the bars running up into it, a cast-iron
+// barge rib with a fretted edge along each slope, a ridge finial; the door frame central; o.inner(T) paints what presses on the glass inside
+export function gableHouse(T, cx, yb, w, eave, rise, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, ey = yb - eave, ry = ey - rise, sd = o.seed ?? 21, dh = o.dwarf ?? 14;
+  const inside = (x, y) => x >= x0 && x < x1 && y < yb - dh && (y >= ey || (y >= ry && Math.abs(x + 0.5 - cx) <= (y - ry) / rise * (w / 2)));
+  night(T, x0, ry, x1, yb - dh, { top: 1.6, bot: 2.8, hard: true }); for (let y = ry; y < yb; y++) for (let x = x0; x < x1; x++) if (!inside(x, y) && y < yb - dh) T.px(x, y, 0);
+  if (o.inner) { const tmp = new Cv(T.w, T.h); o.inner(tmp); darken(tmp, 1); for (let y = ry; y < yb - dh; y++) for (let x = x0; x < x1; x++) { const c = tmp.get(x, y); if ((c >>> 24) && inside(x, y)) T.px(x, y, c); } }
+  const xs = []; for (let x = x0; x < x1; x += o.p ?? 18) xs.push(x);
+  const holes = glazing(T, x0, ry, x1, yb - dh, { xs, ys: [ey - 2], bw: 3, th: 4, lap: 14, seed: sd, inside, holes: o.holes, smash: o.smash ?? 0.06, crack: 0.15 });
+  // barge ribs along the slopes, with a fret of small rings under them, the finial
+  for (const s of [-1, 1]) { const P = [[cx, ry - 1], [cx + s * (w / 2 + 2), ey + 1]]; rib(T, P, 4); for (let k = 1; k < 10; k++) { const q = k / 10, fx = cx + s * (w / 2) * q, fy = ry + rise * q + 4; T.px(fx, fy, PI[2]); T.px(fx + 1, fy, PI[3]); T.px(fx, fy + 1, PI[3]); } }
+  finial(T, cx, ry - 2, 14, { bell: o.bell }); barV(T, x0 - 2, ey, x0 + 2, yb - dh, {}); barV(T, x1 - 2, ey, x1 + 2, yb - dh, { hi: true });
+  if (o.door !== false) ironDoor(T, cx, yb, {});
+  dwarf(T, x0 - 2, x1 + 2, yb, dh, { seed: sd }); if (o.door !== false) T.rect(Math.round(cx) - 21, yb - dh, 42, dh, Dp[1]);
+  return { holes, ry, ey, x0, x1, inside }; }
+// a slatted ROLLER BLIND of laths (shading on a roof): horizontal laths of grey deal pulled down over glass from y0 to y1, its roller at the foot
+export function blind(T, x0, x1, y0, y1, o = {}) { for (let y = y0; y < y1; y++) { const j = pmod(y - y0, 3); for (let x = x0; x < x1; x++) T.px(x, y, j === 2 ? E.bark[1] : at(DW, j === 0 ? 3 : 2) ); }
+  for (let x = x0; x < x1; x += 2) if (hash(x >> 1, y0, o.seed ?? 1) > 0.8) for (let y = y0 + 3 * Math.floor(hash(x, 2, o.seed ?? 1) * ((y1 - y0) / 3)); y < Math.min(y1, y0 + 3 * Math.floor(hash(x, 2, o.seed ?? 1) * ((y1 - y0) / 3)) + 4); y++) T.px(x, y, E.bark[0]);
+  T.rect(x0 - 1, y1, x1 - x0 + 2, 4, DW[1]); T.hline(x0 - 1, x1, y1, DW[3]); T.hline(x0 - 1, x1, y1 + 3, E.bark[0]); }

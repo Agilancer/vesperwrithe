@@ -1,22 +1,36 @@
 // The Ossuary Catacombs scenery: WALL pieces (this part and _scenery_x), CEILING pieces (_scenery_y) and FRONT-layer pieces (_scenery_z). Kit: _scenery_kit2.mjs.
-// ROSTER (key, title, size w x h px, [foot = lowest edge over the floor, as anchored], what and why)
+// ROSTER (key, title, size w x h px as baked, [foot = lowest edge over the floor, as anchored], what)
 // wall (sw_, mounted on the back wall; no side over 72)
-//  sw_bone_niche    Bone-framed lamp niche    26x38 [66] a lamp niche cut in the tufa that the monks framed in bone: an arch of knuckle ends round a
-//                                                         vertebra keystone, jambs of stacked bone ends, a tufa sill; a clay lamp burns in it (flames ~76),
-//                                                         soot licked up over the crown
-//  sw_lamp_arm      Bronze lamp on a wall arm 36x46 [62] a wrought arm leaded into a tufa block, a bronze lamp hung from its tip on three chains to a
-//                                                         ring, two nozzles burning (flames ~80), a drip pan under it
-//  sw_ex_votos      Pilgrims' ex-votos        46x50 [44] thank-offerings on nails in the tufa: a healed man's crutch, a beaten tin heart, a pair of lead
-//                                                         eyes on a card, a small painted tablet, a little bronze bell (the bell device), a knotted cord
-//  sw_votive_cross  Pilgrims' cross           32x60 [30] a rough oak cross pegged into a crack in the tufa, hung with what pilgrims leave: cord rosaries,
-//                                                         a lead ampulla on a thong, a rag tied round the arm, a scallop on a string
-//  sw_fresco_vine   Fresco fragment           60x44 [44] a patch of flaking plaster on the tufa with a vine scroll and a dove pecking at the grapes in
-//                                                         faded ochre, green earth and dusty red, its border bands, flakes gone to the tufa
-//  sw_closing_slab  Broken closing slab       52x24 [34] the marble slab that sealed a loculus, broken and set back with iron cramps: an anchor and a fish
-//                                                         cut in it, worn lettering rubbed with faded red, the mortar round it
-//  sw_bone_dial     The bone dial             44x44 [50] the monks' memento-mori clock: a dial ring of vertebrae on a mortar ground, its hours marked with
-//                                                         finger bones, one hand of a long bone on a sacrum boss, a pendant of vertebrae
-// (the rest of the roster: _scenery_x for the other wall pieces, _scenery_y ceiling, _scenery_z front)
+//  sw_bone_niche     Bone-framed lamp niche     29x32 [66] a niche framed by the monks in bone (knuckle-end arch, vertebra keystone, bone-end jambs),
+//                                                          a tufa sill, a clay lamp burning (flame ~75), soot over the crown
+//  sw_lamp_arm       Bronze lamp on a wall arm  37x35 [70] a wrought arm on a bolted plate, a scroll brace, a two-nozzled bronze lamp on chains (flames ~78)
+//  sw_ex_votos       Pilgrims' ex-votos         46x55 [34] a crutch, a tin heart, a painted tablet, a tin leg, a small bronze bell (the bell device), beads
+//  sw_votive_cross   Pilgrims' cross            28x56 [26] a rough oak cross spiked to the tufa: a rag, a lead ampulla, a scallop, knife-cut crosses
+//  sw_fresco_vine    Fresco fragment            55x41 [44] flaking plaster: border bands, a vine scroll, grapes and a dove in faded ochre and green earth
+//  sw_closing_slab   Broken closing slab        54x26 [36] a marble loculus slab reset with iron cramps: an anchor and a fish cut in it, worn scratch letters
+//  sw_bone_dial      The bone dial              38x59 [38] the monks' memento-mori clock: knuckle-end hours on mortar, a long-bone hand, a vertebra pendulum
+//  sw_hand_rope      The hand-rope              68x23 [30] a rope handrail on lead rosettes and eye rings, sagging, worn dark where hands slid along it
+//  sw_bone_chalice   Chalice of bones           30x43 [42] a chalice built of bones: a bowl of curved ribs, a knuckle-end rim, a vertebra stem, a femur foot
+//  sw_fenestella     Martyr's grille window     30x40 [40] a moulded marble frame round a dark slot into a tomb, a bronze grille, pilgrims' cloth strips
+//  sw_strigil_panel  Strigillated fragment      57x28 [46] a broken sarcophagus front reset as walling: S-flutes round a wreathed roundel, a pilaster
+//  sw_linen_pegs     The sexton's linen         54x41 [40] an oak peg-rail on holdfasts: a winding sheet folded over it, a hank of linen bands, a coil of cord
+//  sw_aumbry         Oil aumbry                 44x39 [42] an oak-framed cupboard in the tufa, its door open flat: oil flasks, a lamp-filler, wicks, a jug
+// ceil (sc_, hung from the top row by an eye, hook, pulley or strapped bearer)
+//  sc_smoke_bell     Lamp under a smoke bell    25x55      a bronze smoke bell on a chain (the bell device again), a two-nozzled lamp on three fine chains
+//  sc_bone_corona    Corona of bones            49x56      a small bone chandelier side-on: a band of knuckle ends, thighbones and vertebrae, four lamp cups
+//  sc_dove_lamp      Dove lamp                  27x48      a bronze lamp cast as a dove, hung level, the wick burning at its tail nozzle
+//  sc_root_crack     Roots through the vault    37x50      a clod of earth at a crack, roots tapering in slow bends to curled, forked tips
+//  sc_incense_burner Incense burner             24x48      a clay burner on three cords from a ring: a pierced domed lid, a stamped bowl, a thread of smoke
+//  sc_spoil_bucket   Spoil bucket               22x63      a pulley block, two rope falls, an iron-hooped stave bucket heaped with tufa spoil
+//  sc_fossor_beam    The fossors' bearer        58x44      an oak beam on iron stirrups, hooks: a rope coil, a cold clay lamp, a withy basket
+// front (sx_, layer 'front', on the walking line, at most 40 tall; no skull, nothing red, nothing like a pickup)
+//  sx_tile_shards    Broken sealing tiles       44x14      flat tile shards lying and one leaning, mortar crust, grit
+//  sx_lamp_sherds    Lamp sherds                31x7       half a clay lamp with its nozzle, a sherd, the handle, the oil spread level in a dark lens
+//  sx_tufa_fall      Tufa fall                  48x18      a pick-tooled tufa block fallen on its side, two smaller, crumbs and grit
+//  sx_bone_drift     Bone drift                 40x8       ribs, vertebrae, an arm bone and finger bones drifted from a burst niche
+//  sx_slab_broken    Fallen slab                54x14      a closing slab broken in two, the short piece on its edge with scratch letters
+//  sx_plaster_flakes Fresco flakes              40x8       fallen plaster flakes painted face up in faded ochre and green, dust
+//  sx_shoring_offcuts Shorers' offcuts          45x13      sawn oak prop ends with year rings, a wedge, chips, a bent nail
 import { path as kitPath, lerp, mk, item, lift, over, block, bar, bolt, nail, rustRun, ring, link, chain, chainS, hook, rope, twine, pole, board, solid, segD, circD, ellD, longBone, knob, vertebra, spine,
   phalanx, skull, lucerna, flameStub, tufa, soot, shade, step, H, idx, cl, OL, TF, BO, CY, TC, FS, MB, PL, BZ, VG, I, WD, BK, DP, FL, MO, HL, LS, DT, FC, RB, RG, RU, BN, SR, CR, LM, ST, EA } from './_scenery_kit2.mjs';
 import { ZOMBIE as ZZ, ENV as EE } from '../palette.mjs';

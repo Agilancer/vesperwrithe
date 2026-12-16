@@ -29,7 +29,7 @@ export const ITEMS = [
     for (let y = yb - 52; y < yb - 16; y++) for (let x = cx - 34; x < cx + 34; x++) T.px(x, y, at(OS, 3 + (y === yb - 52 ? 1 : 0) + (x === cx + 33 ? 0.6 : 0) - (x === cx - 34 ? 1 : 0) - (y > yb - 20 ? 0.8 : 0)));
     K.boneStack(T, cx - 30, yb - 46, cx + 30, yb - 20, { th: 5, bl: 12, v: -0.3 }); for (let x = cx - 38; x < cx + 38; x++) { T.px(x, yb - 56, at(OS, 4.4)); for (let y = yb - 55; y < yb - 52; y++) T.px(x, y, at(OS, 3 - (y === yb - 53 ? 1 : 0))); }
     K.lamp(T, cx - 22, yb - 57, {}); K.lamp(T, cx + 22, yb - 57, {});
-    K.boneArch(T, cx, ys, r, 13, { v: 0.2 }); K.chandelier(T, cx, ys - r - 12, ys + 40, 1.35, { lit: true }); }) },
+    K.boneArch(T, cx, ys, r, 13, { v: 0.2 }); K.chandelier(T, cx, ys - r - 12, ys + 52, 1.75, { lit: true }); }) },
   { k: 'osb_bone_arms', title: "The castle's arms laid in bone, the bell at its heart", paint: () => mk(210, 280, (T, W, H) => { const yb = H - 2, x0 = 14, x1 = W - 14, cx = W / 2, top = 40;
     K.boneWall(T, x0, top, x1, yb - 14, { ch: 5, skulls: 9, seed: 21, ref: yb - 14, v: -0.4 }); K.boneStack(T, x0 - 4, yb - 14, x1 + 4, yb, { th: 5, bl: 16, v: -0.3 });
     K.cut(T, K.archHole(cx, 92, 54, 196), cx - 55, 37, cx + 55, 196, { R: BN, b: 4, fill: (x, y, e) => e === 'soffit' ? BN[0] : at(BN, e === 'reveal' ? 2 : e === 'sill' ? 4 : 1) });
@@ -47,7 +47,7 @@ export const ITEMS = [
     const tiers = [[yb, 3, 78, 104], [yb - 112, 3, 66, 92], [yb - 214, 2, 64, 82]];
     for (const [ty, n, w, h] of tiers) { for (let i = 0; i < n; i++) { const cx = Math.round(x0 + (x1 - x0) * (i + 0.5) / n); K.arcosolium(T, cx, ty - 2, w, h, { seed: ty + i, motif: (i + ty) % 2 ? 'doves' : 'vine' }); }
       if (ty < yb) { for (let x = x0; x < x1; x++) { T.px(x, ty, at(TU, 5)); T.px(x, ty + 1, at(TU, 4)); T.px(x, ty + 2, at(TU, 2)); T.px(x, ty + 3, at(TU, 1)); } } }
-    for (const [lx, ly] of [[x0 + 4, yb - 210], [x1 - 50, yb - 210], [x0 + 92, yb - 300 + 96], [x1 - 140, yb - 300 + 96]]) K.loculi(T, lx, lx + 46, ly, ly + 15, { h: 14, gap: 8, seed: lx + ly, noChild: true }); }) },
+  }) },
   { k: 'osb_lucernarium', title: 'A lucernarium shaft with its stair', paint: () => mk(196, 360, (T, W, H) => { const yb = H - 2, x0 = 4, x1 = W - 4;
     K.tufa(T, x0, 0, x1, yb, { b: 2.4, seed: 51, ref: yb, damp: 10 });
     for (const [a, b] of [[x0, x0 + 18], [x1 - 18, x1]]) { K.tufa(T, a, 0, b, yb, { b: 3.4, seed: 52 + a, ref: yb }); for (let y = 0; y < yb; y++) { T.px(b - 1, y, at(TU, a < W / 2 ? 4.4 : 2)); T.px(a, y, at(TU, a < W / 2 ? 2 : 4)); } }
