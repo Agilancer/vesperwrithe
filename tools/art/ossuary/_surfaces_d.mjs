@@ -13,14 +13,14 @@ function lip(im, seed, o = {}) {
 }
 // widths w in mn..mx summing to S exactly (a course of blocks round the torus)
 const fitRow = (S, seed, mn, mx) => { const w = []; let s = 0, k = 0; while (s < S) { let v = mn + Math.floor(hash(k++, 7, seed) * (mx - mn + 1)); const rest = S - s - v; if (rest < mn) v = S - s; w.push(v); s += v; } return w; };
-// a long bone of the coffers, laid across (v false) or standing (v true): a shaft 3 px thick swelling to knobbed ends 5 px thick, the
-// far end split into two lobes by a dark notch; lit along its top (laid) or east side (standing), its underside / west side a step
-// down; centred on the line c, from a to a + len
+// a long bone of the coffers, laid across (v false) or standing (v true): a 2 px shaft (its top / east side lit) between ends that
+// swell into two round knuckles each (the classic bone), from a to a + len, its shaft on the line c (and c + 1)
+const BEND = ['.23.', '2343', '.233', '.122', '1221', '.11.'];   // the left end, rows c-2..c+3 (digits: b-2+d)
 function bone(im, a, c, len, v, R, b) {
-  for (let i = 0; i < len; i++) { const knob = i < 2 || i >= len - 2, h = knob ? 2 : 1;
-    for (let j = -h; j <= h; j++) { let t = b + (j === (v ? h : -h) ? 1 : j === (v ? -h : h) ? -1 : 0); if (i === len - 1 || i === 0) t -= 0.6; if (knob && j === (v ? h : -h)) t += 0.4;
-      if ((i === 0 || i === len - 1) && j === 0) t = 0.2;   // the notch between the lobes
-      const x = v ? c + j : a + i, y = v ? a + i : c + j; P(im, x, y, idx(R, t)); tagSet(im, x, y, 3); } }
+  const put = (i, j, t) => { const x = v ? c + 1 - j : a + i, y = v ? a + i : c + j; P(im, x, y, idx(R, t)); tagSet(im, x, y, 3); };
+  for (let i = 0; i < len; i++) { const e = i < 4 ? i : i >= len - 4 ? len - 1 - i : -1;
+    if (e < 0) { put(i, 0, b + 0.6); put(i, 1, b - 1); continue; }
+    BEND.forEach((row, r) => { const ch = row[e]; if (ch !== '.') put(i, r - 2, b - 2 + +ch + (i >= len - 4 && r < 2 ? 0.4 : 0)); }); }
 }
 // a finger bone 2 px thick from (x, y) along (dx, dy), its far knuckle lit (a rosette's petal)
 function phalanx(im, x, y, dx, dy, len, R, b) {
@@ -133,11 +133,10 @@ export const ITEMS = [
   { k: 'os_ceil_bone_coffers', title: 'Bone coffers: long-bone frames, femur-head bosses, vertebra-and-phalanx rosettes', kind: 'ceiling', paint() {
     const S = 64, im = mkI(S, DP, 1), F = field(351, S, 3, 2, 2);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (F(x, y) > 0.3) P(im, x, y, idx(DP, 2));
-    // each span two bones laid end to end, their knuckles meeting mid-span; the standing bones run through, the laid ones stop
-    // short of them, knobs touching (as the brethren wired them)
+    // one femur to each side of a coffer, its knuckles stopping short of the crossing, where the head of another is set end-on
     const b = 2.8, bt = (k) => b - (hash(k, 1, 352) < 0.35 ? 0.4 : 0);
-    for (const c of [15, 47]) for (const a of [18, 50]) for (const h of [0, 14]) bone(im, a + h, c, 13, false, BW, bt(a + h + c * 5));
-    for (const c of [15, 47]) for (const a of [0, 32]) for (const h of [0, 16]) bone(im, a + h, c, 16, true, BW, bt(a + h + c * 7 + 1));
+    for (const c of [15, 47]) for (const a of [19, 51]) { bone(im, a, c, 25, false, BW, bt(a + c * 5)); bone(im, a, c, 25, true, BW, bt(a + c * 7 + 1)); }
+    for (const cx of [12, 44]) for (const cy of [12, 44]) boneEnd(im, cx + 1, cy + 1, 6, 6, 'ball', BW, b, cx + cy);
     for (const cx of [31, 63]) for (const cy of [31, 63]) { const R = (cx + cy) % 2 ? BB : BW;
       for (const [dx, dy, ox, oy] of [[0, -1, 0, -3], [0, 1, 0, 3], [1, 0, 4, 0], [-1, 0, -4, 0]]) phalanx(im, cx + ox, cy + oy, dx, dy, 4, R, b);
       for (const [dx, dy] of [[1, -1], [-1, -1], [1, 1], [-1, 1]]) phalanx(im, cx + dx * 3, cy + dy * 3, dx, dy, 3, R, b - 0.4);

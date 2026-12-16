@@ -27,7 +27,7 @@ export const LD = [DP[1], HM[0], HM[1], ST[3], HM[2], HM[3]];            // cast
 export const DL = [BK[1], BK[2], BK[3], BK[4], GB[1], GB[2]];            // weathered deal (staging, frames), silvered: body 2..3
 export const BC = [BK[0], BK[1], RT[0], RT[1], RT[2]];                    // briar cane, black-red: body 2..3, lit 4
 export const GN = [LF[1], LF[2], GR[2], GR[3], GR[4], GR[5]];            // leaf green: body 2..3, lit 4, a crest 5
-export const DK = [LF[0], LF[1], LF[2], LF[3], GR[2], GR[3]];            // briar's dark leaves: body 2..3
+export const DK = [LF[0], LF[1], LF[2], GR[2], GR[3], GR[4]];            // briar's dark leaves: body 2, lit 3
 export const NT = [LF[1], NT0[0], NT0[1], NT0[2], NT0[3]];               // nettle grey-green: body 2, lit 3
 export const SO = [EA[1], EA[2], DT[1], DT[2], DT[3], DT[4]];            // loam and compost: body 2..3
 export const GS = [GL[0], GL[1], MS[1], GL[2], MS[2]];                   // horticultural glass, dim: body 1..2
@@ -149,24 +149,24 @@ export function frond(img, pts, R, b, o = {}) { const S = spline(pts, 0.25), gap
 }
 // a briar cane: a tapering stroke w0 -> w1 wide, black-red, lit on its upper right, with small thorns every `gap` px that hook BACK
 // toward the root (rose thorns hook down the cane); returns the samples
-export function cane(img, pts, w0 = 2, w1 = 1, o = {}) { const R = o.R || BC, b = o.b ?? 2, gap = o.gap ?? 5, TH = o.TH || [BN[0], BN[1]];
+export function cane(img, pts, w0 = 2, w1 = 1, o = {}) { const R = o.R || BC, b = o.b ?? 2, gap = o.gap ?? 6, TH = o.TH || [BN[0], BN[1]];
   const S = w0 <= 1.2 && w1 <= 1.2 ? null : ribbon(img, pts, (t) => lerp(w0, w1, t), (t, u, lit) => idx(R, b + (lit > 0.2 ? 1 : lit < -0.4 ? -1 : 0)));
   const SS = S || spline(pts, 0.25); if (!S) stroke(img, pts, (t, k, s) => idx(R, b + ((-s.ty) * LX + (s.tx) * LY > 0 ? 1 : 0)));
   if (o.thorns === false) return SS;
   let next = o.first ?? 3, side = o.side ?? 1, k = 0;
   for (const s of SS) { if (s.s < next) continue; next = s.s + gap + (H(k, o.seed ?? 1, 2) > 0.6 ? 1 : 0); k++;
-    if (s.t > (o.thornTo ?? 0.95)) break; const w = lerp(w0, w1, s.t), nx = -s.ty * side, ny = s.tx * side, r = w / 2 + 0.6;
+    if (s.t > (o.thornTo ?? 0.95)) break; const w = lerp(w0, w1, s.t), nx = -s.ty * side, ny = s.tx * side, r = w / 2 + 0.6, litSide = nx * LX + ny * LY > 0.1;
     const bx = Math.floor(s.x + nx * r), by = Math.floor(s.y + ny * r), tx = Math.floor(s.x + nx * (r + 1.1) - s.tx * 1.0), ty = Math.floor(s.y + ny * (r + 1.1) - s.ty * 1.0);
-    if (!(o.noUp && ny < -0.7)) { img.px(bx, by, TH[0]); if (tx !== bx || ty !== by) img.px(tx, ty, TH[1]); }
+    if (!(o.noUp && ny < -0.7)) { img.px(bx, by, litSide ? TH[0] : RT[2]); if (tx !== bx || ty !== by) img.px(tx, ty, litSide ? TH[1] : TH[0]); }
     side = -side; }
   return SS; }
-// a briar or bramble leaf: three or five dark ovate leaflets from a short stalk at (x, y) pointing along ang (rad)
-export function briarLeaf(img, x, y, ang, s = 1, o = {}) { const R = o.R || DK, b = o.b ?? 3, n = o.n ?? 3, L = 4.2 * s, W = 2.6 * s;
-  const ca = Math.cos(ang), sa = Math.sin(ang); const pts = [[0, 0, 0]]; if (n >= 3) pts.push([-0.95, 0.2, -1], [0.95, 0.2, -1]); if (n >= 5) pts.push([-1.6, -0.6, -2], [1.6, -0.6, -2]);
-  stroke(img, [[x, y], [x + ca * 2.4 * s, y + sa * 2.4 * s]], () => idx(R, b - 1));
-  for (const [a, back] of [...pts].reverse().map((p) => [p[0], p[1]])) { const la = ang + a, bx = x + ca * (2.4 * s - back * 1.6), by = y + sa * (2.4 * s - back * 1.6);
-    blade(img, [[bx, by], [bx + Math.cos(la) * L * 0.5, by + Math.sin(la) * L * 0.5 + 0.3], [bx + Math.cos(la) * L, by + Math.sin(la) * L + 0.8]], W, R, b, { shape: 'ovate', rib: false, edge: 0 }); } }
-
+// a briar or bramble leaf: a short stalk from (x, y) along ang (rad), leaflets in pairs along it and one at the tip, each a small separate
+// lens (a dark gap between them), lit on its upper right. n 3 or 5 (bramble: five held like a hand, o.palm)
+export function briarLeaf(img, x, y, ang, s = 1, o = {}) { const R = o.R || DK, b = o.b ?? 2, n = o.n ?? 5, ca = Math.cos(ang), sa = Math.sin(ang), L = (n >= 5 ? 4.2 : 2.6) * s;
+  stroke(img, [[x, y], [x + ca * L, y + sa * L]], () => idx(R, b - 1));
+  const lf = (px, py, a, l, w) => blade(img, [[px, py], [px + Math.cos(a) * l * 0.55, py + Math.sin(a) * l * 0.55 + 0.2], [px + Math.cos(a) * l, py + Math.sin(a) * l + 0.4]], w, R, b, { shape: 'ovate', rib: false });
+  const pairs = n >= 5 ? [1.4, 3.0] : [1.6]; for (const d of pairs) for (const sd of [-1, 1]) { const a = ang + sd * (o.palm ? 1.25 : 1.0); lf(x + ca * d, y + sa * d, a, 2.8 * s, 1.9 * s); }
+  lf(x + ca * L, y + sa * L, ang, 3.2 * s, 2.1 * s); }
 // ---------------------------------------------------------------- terracotta
 // a turned terracotta pot, side-on: a rim band (rh rows, 1 px proud each side), a body tapering to the foot; cx centre, yb foot row.
 // o.R ramp (TC fresh, TO old), o.b body tone; o.bloom salt bloom clusters by the rim and foot; o.algae green at the shaded foot;

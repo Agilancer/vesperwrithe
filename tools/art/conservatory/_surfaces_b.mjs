@@ -125,9 +125,6 @@ function stagingWall() {
     tray(wrap(4 + o, S), sy, 26); tpot(wrap(38 + o, S), sy, 0.2); tpot(wrap(48 + o, S), sy, 0.8); label(wrap(43 + o, S), sy - 9);
     tray(wrap(58 + o, S), sy, 20); label(wrap(60 + o, S), sy - 7); tpot(wrap(86 + o, S), sy, 0.5); tray(wrap(96 + o, S), sy, 28); label(wrap(120 + o, S), sy - 7);
   }
-  // a bundle of split canes leaned on the boards from the bearer below, tied with twine in two places
-  for (let k = 0; k < 6; k++) { const x0 = 104 + k, y0 = 115, x1 = 112 + k * 1.4, y1 = 66 - (k % 3) * 2; line(im, x0, y0, x1, y1, idx(k % 2 ? GM : RB, k % 2 ? 2 : 2.6)); }
-  for (const t of [0.3, 0.7]) for (let i = -1; i < 8; i++) { const y = Math.round(115 - 49 * t), x = Math.round(104 + 10 * t) + i; T(im, x, y, DT, 1); T(im, x, y + 1, DT, 2); }
   return im;
 }
 

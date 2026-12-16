@@ -167,15 +167,15 @@ export function leaf(img, x, y, dx, dy, len, w, R, b, o = {}) { const L = Math.h
 // a briar cane along pts, w px thick (2 or 3): black-red, its lit ridge the only red; small hooked thorns every ~5..8 px on alternate sides, each
 // a broad dark base on the cane and a pale tip hooked BACK toward the root (o.root: 'start' (default) or 'end' says which end of pts is the root);
 // returns the path. o.thorns: false to skip them; o.dead: a dead cane (grey-brown bark, no red)
-export function cane(img, pts, o = {}) { const w = o.w ?? 2, P = path(pts, 0.3), R = o.dead ? [BK[0], BK[1], BK[2], BK[3], RG[2]] : BRI, b = o.b ?? 2, seed = o.seed ?? 1;
+export function cane(img, pts, o = {}) { const w = o.w ?? 2, P = path(pts, 0.3), R = o.dead ? [BK[0], BK[1], BK[2], BK[3], RG[2]] : BRI, b = o.b ?? (o.dead ? 2 : 1), seed = o.seed ?? 1;
   const L = P[P.length - 1][2], rootEnd = o.root === 'end';
   for (const [x, y, s, tx, ty] of P) { const [nx, ny] = litN(tx, ty), taper = (rootEnd ? s : L - s) < 6 && w > 1 ? w - 1 : w;
-    for (let k = 0; k < taper; k++) { const off = k - (taper - 1) / 2, side = taper === 1 ? 0 : k === taper - 1 ? 1 : k === 0 ? -1 : 0; img.px(Math.round(x + nx * off), Math.round(y + ny * off), idx(R, b + side + (side > 0 && taper >= 2 && H(Math.floor(s / 3), 1, seed) > 0.82 ? 1 : 0))); } }
+    for (let k = 0; k < taper; k++) { const off = k - (taper - 1) / 2, side = taper === 1 ? 0 : k === taper - 1 ? 1 : k === 0 ? -1 : 0; img.px(Math.round(x + nx * off), Math.round(y + ny * off), idx(R, b + side + (side > 0 && taper >= 2 && H(Math.floor(s / 3), 1, seed) > (o.dead ? 0.82 : 0.45) ? 1 : 0))); } }
   if (o.thorns !== false) { const gap = o.gap ?? 6; let k = 0;
     for (let s0 = 3 + H(1, 2, seed) * 3; s0 < L - 3; s0 += gap - 1 + H(k, 3, seed) * 3, k++) { const p = P.find((q) => q[2] >= s0); if (!p) break; const [x, y, , tx, ty] = p, sgn = k % 2 ? 1 : -1, nx = -ty * sgn, ny = tx * sgn;
       const bx = tx * (rootEnd ? 1 : -1), by = ty * (rootEnd ? 1 : -1);                 // back toward the root
       const ho = w / 2 + 0.6, X0 = x + nx * ho, Y0 = y + ny * ho; img.px(Math.round(X0), Math.round(Y0), idx(R, b)); img.px(Math.round(X0 + bx), Math.round(Y0 + by), idx(R, b));
-      const X1 = X0 + nx * 1.1 + bx * 1.2, Y1 = Y0 + ny * 1.1 + by * 1.2, lit = nx * LX + ny * LY > 0; img.px(Math.round(X1), Math.round(Y1), lit ? BN[1] : BN[0]);
+      const X1 = X0 + nx * 1.1 + bx * 1.2, Y1 = Y0 + ny * 1.1 + by * 1.2, lit = nx * LX + ny * LY > 0.2 && k % 3 === 0; img.px(Math.round(X1), Math.round(Y1), lit ? BN[1] : BN[0]);
       if (o.long) img.px(Math.round(X1 + bx), Math.round(Y1 + by), BN[0]); } }
   return P; }
 // a briar leaf: a stalk off the cane and three (or five) small serrated leaflets, dark and glossy (leaf / grass), the lit one a step up;

@@ -34,7 +34,7 @@ export const BR = [E.bark[0], E.bark[1], Z.rot[0], Z.rot[1], E.bark[4]];        
 export const LF = [E.leaf[0], E.leaf[1], E.leaf[2], E.leaf[3], E.grass[3]];                                         // dark leaves
 export const FN = [E.leaf[1], E.grass[1], E.grass[2], E.grass[3], E.grass[4]];                                      // fern green (fresh but dim)
 export const TC = [Z.rust[0], Z.rust[1], E.firestone[4], Z.rust[2], Z.rust[3]];                                     // terracotta
-export const RK = [E.earth[1], Z.ragB[0], Z.ragB[1], Z.ragB[2], Z.ragB[3]];                                          // pulhamite cement rock
+export const RK = [E.bark[1], Z.ragB[0], Z.ragB[1], Z.gambeson[1], Z.ragB[2]];                                         // pulhamite cement rock
 export const DW = [E.bark[1], E.bark[2], Z.ragB[1], Z.ragB[2], Z.ragB[3]];                                           // dead fronds, fibre, straw
 export const WD = [E.wood[0], E.wood[1], E.wood[2], E.wood[3], E.wood[4]];                                           // stained deal (sheds, staging)
 export const NT = Z.flesh;                                                                                           // nettles
@@ -111,7 +111,7 @@ export function brambleLeaf(T, x, y, a, s = 4, R = LF, o = {}) { const n = o.n ?
 
 // ---- BRIAR: black-red canes that root, arch over under their own weight and droop at the tip (where a bramble roots again), hooked thorns every few px
 // pointing back down the cane (pale tips only on the thick ones), small dark leaves in threes on short side shoots facing the light, now and then a dull hip
-export function cane(T, P, o = {}) { const w0 = o.w0 ?? 4, w1 = o.w1 ?? 1.6, dim = o.dim ?? 0, sd = o.seed ?? 1, R = [BR[0], ...BR.slice(1).map((c) => lit(c, -dim))];
+export function cane(T, P0, o = {}) { const P = kink(P0, o.seed ?? 1, o.kink ?? 1.2), w0 = o.w0 ?? 4, w1 = o.w1 ?? 1.6, dim = o.dim ?? 0, sd = o.seed ?? 1, R = [BR[0], ...BR.slice(1).map((c) => lit(c, -dim))];
   tube(T, P, (t) => w0 + (w1 - w0) * t, o.dead ? DW.map((c) => lit(c, -dim)) : R, { b: o.dead ? 1 : 2, hi: 1, edge: 0.55 });
   const S = walk(P, 1), tot = S.length, sp = o.thorn ?? 6;
   for (let k = Math.floor(sp * 0.7), side = 1; k < tot - 3; k += sp + Math.floor(hash(k, 3, sd) * 3), side = -side) { const [x, y, tx, ty] = S[k], t = k / tot, r = (w0 + (w1 - w0) * t) / 2, nx = -ty * side, ny = tx * side;
@@ -120,6 +120,10 @@ export function cane(T, P, o = {}) { const w0 = o.w0 ?? 4, w1 = o.w1 ?? 1.6, dim
   for (let i = 0; i < nl; i++) { const k = Math.floor(tot * (0.3 + 0.65 * hash(i, 5, sd))), [x, y, tx, ty] = S[Math.min(tot - 1, k)], up = (-ty * 1 > 0 ? 1 : -1), side = hash(i, 6, sd) > 0.3 ? (tx >= 0 ? -1 : 1) : (tx >= 0 ? 1 : -1), a = Math.atan2(ty, tx) + side * (0.9 + 0.5 * hash(i, 7, sd));
     const sx = x + Math.cos(a) * 2.5, sy = y + Math.sin(a) * 2.5; line(T, x, y, sx, sy, at(R, 2)); brambleLeaf(T, sx, sy, a + (hash(i, 8, sd) - 0.5) * 0.5 - 0.3, o.leaf ?? (4 + Math.round(hash(i, 9, sd) * 1.5)), LR, { b: 2, n: hash(i, 10, sd) > 0.75 ? 5 : 3, ink: dim ? null : OL }); }
   if (o.hips) for (let i = 0; i < o.hips; i++) { const k = Math.floor(tot * (0.6 + 0.35 * hash(i, 11, sd))), [x, y] = S[Math.min(tot - 1, k)]; hip(T, x + 1, y + 2, dim); } }
+// a cane's NODES: every 9..14 px the line turns a little (briar grows in a slight zigzag), the turn alternating
+export function kink(P, sd = 1, amp = 1.2) { const S = walk(P, 1); if (S.length < 6 || !amp) return P; const out = []; let side = 1, next = 6; let off = 0, tgt = 0, last = 0;
+  for (let i = 0; i < S.length; i++) { const [x, y, tx, ty] = S[i]; if (i >= next) { side = -side; tgt = side * amp * (0.5 + hash(i, 1, sd)); last = i; next = i + 9 + Math.floor(hash(i, 2, sd) * 6); } off += (tgt - off) * 0.35; if (i % 2 === 0 || i === S.length - 1) out.push([x - ty * off, y + tx * off]); }
+  return out; }
 export function hip(T, x, y, dim = 0) { T.px(x, y - 1, BR[1]); T.rect(x - 1, y, 2, 3, Z.rot[1]); if (!dim) T.px(x, y, Z.rot[2]); T.px(x - 1, y + 2, Z.rot[0]); }
 // a cane GROWN from a root (x, y): it rises at `lean` (radians off the vertical, + right), bends over under its weight as it lengthens (more for an old
 // cane), with a little wander, `len` px long; returns the polyline
@@ -223,12 +227,15 @@ export function finial(T, cx, y, h = 12, o = {}) { const b = o.b ?? 3; T.vline(M
 
 // ---- masonry, brick and pipes -----------------------------------------------------------------------------------------------------------------------------------
 // English garden-wall bond in small dark flue brick: courses of 4 px (3 + a joint), three stretcher courses (10 px) to one header course (5 px), counted from yb;
-// soot darkening toward o.soot (a y above which it blackens), green damp at the foot
-export function brick(T, x0, y0, x1, y1, o = {}) { const yb = o.yb ?? y1, sd = o.seed ?? 5, b = o.b ?? 1.6, R = o.R ?? FS;
-  for (let y = y0; y < y1; y++) { const d = yb - 1 - y, row = Math.floor(d / 4), ry = d - row * 4, head = pmod(row, 4) === 3, L = head ? 5 : 10, off = head ? 2 : (row % 2) * 5;
+// most bricks a dark red-brown, a few mid, a few BLUE engineering brick; o.blue [[y0, y1]] bands laid all in blue brick (the Victorian polychrome band);
+// soot darkening above o.soot, green damp at the foot (o.damp rows)
+export const BB = [E.hall[0], E.hall[1], E.hall[2], E.hall[3]];
+export function brick(T, x0, y0, x1, y1, o = {}) { const yb = o.yb ?? y1, sd = o.seed ?? 5, b = o.b ?? 0, R = o.R ?? FS, blue = o.blue ?? [];
+  for (let y = y0; y < y1; y++) { const d = yb - 1 - y, row = Math.floor(d / 4), ry = d - row * 4, head = pmod(row, 4) === 3, L = head ? 5 : 10, off = head ? 2 : (row % 2) * 5, inBlue = blue.some(([a, c]) => y >= a && y < c);
     for (let x = x0; x < x1; x++) { const u = pmod(x + off + (o.ox ?? 0), L), id = Math.floor((x + off + (o.ox ?? 0)) / L); let c;
-      if (ry === 3 || u === L - 1) c = E.bark[1]; else { const v = hash(id, row, sd); let k = b + (v < 0.18 ? -1 : v > 0.86 ? 1 : 0) + (ry === 2 && u > L - 4 ? 1 : 0) - (ry === 0 && u < 2 ? 1 : 0); if (o.soot != null && y < o.soot + hash(id, row, sd + 3) * 12) k -= 1; c = at(R, k); }
-      if (o.damp && y > y1 - o.damp + hash(x >> 1, 0, sd) * 4) c = (ry === 3 || u === L - 1) ? AL[0] : lit(c, -1) === c ? AL[1] : (hash(id, row, sd + 9) > 0.5 ? AL[1] : lit(c, -1));
+      if (ry === 3 || u === L - 1) c = E.bark[1]; else { const v = hash(id, row, sd), RR = inBlue || v > 0.93 ? BB : R; let k = (RR === BB ? 2 : v < 0.45 ? 1 : 2) + b + (v > 0.86 && v <= 0.93 ? 1 : 0) + (ry === 2 && u > L - 3 ? 1 : 0) - (ry === 0 && u < 2 ? 1 : 0);
+        if (o.soot != null && y < o.soot + hash(id, row, sd + 3) * 12) k -= 1; c = at(RR, k); }
+      if (o.damp && y > y1 - o.damp + hash(x >> 1, 0, sd) * 4) c = (ry === 3 || u === L - 1) ? AL[0] : (hash(id, row, sd + 9) > 0.5 ? AL[1] : lit(c, -1));
       T.px(x, y, c); } } }
 // the castle's own wall: hall stone in 8 px courses (he is eight courses tall), long blocks breaking joint, a lit top arris, green damp where the glass sweats
 export function stone(T, x0, y0, x1, y1, o = {}) { const yb = o.yb ?? y1, sd = o.seed ?? 9, b = o.b ?? 3, R = o.R ?? HS;
@@ -268,8 +275,12 @@ export function palm(T, x, yb, o = {}) { const h = o.h ?? 160, lean = o.lean ?? 
   const fronds = []; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n * 1.24 - 0.12, a = Math.PI + q * Math.PI + (hash(i, 3, sd) - 0.5) * 0.22, pend = q < 0 || q > 1, ln = L * (pend ? 0.6 : 0.82 + 0.3 * hash(i, 4, sd)); fronds.push({ i, a, ln, back: hash(i, 5, sd) < 0.4 || pend }); }
   for (const pass of [true, false]) for (const { i, a, ln, back } of fronds) { if (back !== pass) continue; const R = back ? Lb : Lf, ca = Math.cos(a), sa = Math.sin(a), up = Math.max(0, -sa);
     const p0 = [top[0], top[1] + 2], p1 = [top[0] + ca * ln * 0.5, top[1] + sa * ln * 0.6 - ln * 0.2], p3 = [top[0] + ca * ln, top[1] + sa * ln * 0.35 + ln * (0.42 - up * 0.1)], P = qbez(p0, p1, p3, 28);
-    if (kind === 'fan') { const st = P.slice(0, 17); tube(T, st, 2, Dw, { b: 1 }); const [fx, fy] = st[st.length - 1], [gx, gy] = st[st.length - 3], dir = Math.atan2(fy - gy, fx - gx);
-      for (let k = -6; k <= 6; k++) { const b2 = dir + k * 0.19, bl = 12 + hash(i * 13 + k, 5, sd) * 6, ex = fx + Math.cos(b2) * bl, ey = fy + Math.sin(b2) * bl + bl * 0.15; tube(T, [[fx, fy], [fx + Math.cos(b2) * bl * 0.55, fy + Math.sin(b2) * bl * 0.55], [ex, ey], [ex + Math.cos(b2) * 1.5, ey + 4]], (t) => 2.6 - t * 1.6, R, { b: 2 + (k > 2 && !back ? 1 : 0), edge: 0.5 }); } continue; }
+    if (kind === 'fan') { const st = P.slice(0, 15); tube(T, st, 2, back ? Dw.map((c) => lit(c, -1)) : Dw, { b: 1 }); const [fx, fy] = st[st.length - 1], [gx, gy] = st[st.length - 3], dir = Math.atan2(fy - gy, fx - gx), rf = o.fan ?? 15;
+      // the fan: pleated segments radiating from the end of the stalk, alternately lit and dark, split into drooping tips at its rim
+      for (let yy = Math.floor(fy - rf - 4); yy <= fy + rf + 6; yy++) for (let xx = Math.floor(fx - rf - 4); xx <= fx + rf + 4; xx++) { const dx = xx + 0.5 - fx, dy = yy + 0.5 - fy, r = Math.hypot(dx, dy); if (r < 1.5) continue; let th = Math.atan2(dy, dx) - dir; th = Math.atan2(Math.sin(th), Math.cos(th));
+        if (Math.abs(th) > 1.35) continue; const lim = rf * (1 - 0.18 * Math.abs(th)), pl = th / 0.15, pi = Math.floor(pl), fr = pl - pi; if (r > lim + 3) continue;
+        const droop = r > lim * 0.7 ? (r - lim * 0.7) : 0; if (droop > 0 && (fr < 0.3 || fr > 0.75)) continue; if (r > lim && fr < 0.42) continue;
+        const k = 2 + (pi % 2 === 0 ? 1 : 0) - (r > lim * 0.85 ? 1 : 0) + (!back && pi % 2 === 0 && Math.sin(th + dir) < -0.2 && r < lim * 0.8 ? 1 : 0); T.px(xx, yy + Math.round(droop * 0.5), at(R, k)); } continue; }
     // a feather: leaflets both sides of the rib swept toward the tip, the under side longer and hanging (they droop), lit on the upper side of front fronds
     const S = walk(P, o.pitch ?? 3); S.forEach(([px, py, tx, ty], k) => { const u = k / S.length; if (u < 0.14) return; const ll = (o.leaf ?? 9) * Math.pow(Math.sin(Math.PI * Math.min(1, (u - 0.1) * 1.12)), 0.7) + 1.5;
       let nx = -ty, ny = tx; if (ny > 0) { nx = -nx; ny = -ny; }
@@ -277,7 +288,7 @@ export function palm(T, x, yb, o = {}) { const h = o.h ?? 160, lean = o.lean ?? 
     tube(T, P, (t) => 2.4 - t * 1.4, R, { b: 2, hi: 1, edge: 0.5 }); } }
 // a TREE FERN (Dicksonia): a thick dark trunk of matted roots flaring at its foot, a ring of old stipe bases under the crown, a SHUTTLECOCK of fronds that
 // rise and then arch out and down (pinnae as short strokes both sides, longest mid-frond), a crozier or two unrolling at the centre (hairy brown coils)
-export function treeFern(T, x, yb, o = {}) { const h = o.h ?? 110, tw = o.tw ?? 14, sd = o.seed ?? 5, n = o.n ?? 11, L = o.L ?? 56, dim = o.dim ?? 0, Fr = FN.map((c) => lit(c, -dim)), Fb = FN.map((c) => lit(c, -dim - 1)), Dw = DW.map((c) => lit(c, -dim)), Tk = [E.bark[0], E.bark[1], E.bark[2], Z.ragB[1], Z.ragB[2]].map((c) => lit(c, -dim)), lean = o.lean ?? 3;
+export function treeFern(T, x, yb, o = {}) { const h = o.h ?? 110, tw = o.tw ?? 14, sd = o.seed ?? 5, n = o.n ?? 11, L = o.L ?? 56, dim = o.dim ?? 0, Fr = FN.map((c) => lit(c, -dim)), Fb = FN.map((c) => lit(c, -dim - 1)), Dw = DW.map((c) => lit(c, -dim)), Tk = [E.bark[1], E.bark[2], Z.dirt[1], Z.dirt[2], Z.ragB[2]].map((c) => lit(c, -dim)), lean = o.lean ?? 3;
   const top = [x + lean, yb - h], tr = qbez([x, yb], [x + lean * 0.2, yb - h * 0.5], top, 24), rw = (t) => tw * (1 + Math.max(0, 0.12 - t) * 4 - t * 0.15);
   tube(T, tr, rw, Tk, { b: 2, hi: 1, edge: 0.5 });
   // matted fibre: vertical strands in 2 px clusters, darker gaps
@@ -286,8 +297,8 @@ export function treeFern(T, x, yb, o = {}) { const h = o.h ?? 110, tw = o.tw ?? 
   for (let i = 0; i < 8; i++) { const s0 = (i / 7 - 0.5), bx = top[0] + s0 * tw, by = top[1] + 4 + Math.abs(s0) * 6; tube(T, [[bx, by + 3], [bx + s0 * 4, by - 1], [bx + s0 * 6, by - 3]], 2.4, Dw, { b: 1 + (s0 > 0 ? 1 : 0) }); }
   const fr = []; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, a = Math.PI * 1.06 + q * Math.PI * 0.88 + (hash(i, 1, sd) - 0.5) * 0.15; fr.push({ a, ln: L * (0.8 + 0.3 * hash(i, 2, sd)), back: i % 2 === 0 }); }
   for (const pass of [true, false]) for (const { a, ln, back } of fr) { if (back !== pass) continue; const R = back ? Fb : Fr, ca = Math.cos(a);
-    const p0 = [top[0], top[1] + 1], p1 = [top[0] + ca * ln * 0.3, top[1] - ln * 0.55], p2 = [top[0] + ca * ln * 0.85, top[1] - ln * 0.45], p3 = [top[0] + ca * ln * 1.05, top[1] - ln * 0.05 + Math.abs(ca) * ln * 0.2], P = bez(p0, p1, p2, p3, 30);
-    walk(P, 2).forEach(([px, py, tx, ty], k, S) => { const u = k / S.length; if (u < 0.15) return; const ll = (o.pin ?? 7) * Math.pow(Math.sin(Math.PI * Math.min(1, (u - 0.12) * 1.1)), 0.7) + 1; for (const side of [1, -1]) { const nx = -ty * side, ny = tx * side, ex = px + nx * ll + tx * ll * 0.35, ey = py + ny * ll + ty * ll * 0.35 + ll * 0.3; line(T, px, py, ex, ey, (j, nn) => at(R, j === nn && ny < 0 && !back ? 3 : ny < 0 ? 2 : 1)); } });
+    const up = 1 - Math.abs(ca), p0 = [top[0], top[1] + 1], p1 = [top[0] + ca * ln * 0.2, top[1] - ln * (0.6 + up * 0.2)], p2 = [top[0] + ca * ln * 0.7, top[1] - ln * (0.62 + up * 0.25)], p3 = [top[0] + ca * ln * 0.95, top[1] - ln * (0.15 + up * 0.35) + Math.abs(ca) * ln * 0.15], P = bez(p0, p1, p2, p3, 30);
+    walk(P, 2).forEach(([px, py, tx, ty], k, S) => { const u = k / S.length; if (u < 0.12) return; const ll = (o.pin ?? 7) * (u < 0.3 ? (u - 0.1) / 0.2 : 1 - (u - 0.3) / 0.75) + 1; for (const side of [1, -1]) { const nx = -ty * side, ny = tx * side, ex = px + nx * ll + tx * ll * 0.3, ey = py + ny * ll + ty * ll * 0.3 + ll * 0.25; line(T, px, py, ex, ey, (j, nn) => at(R, (j === nn || j === nn - 1) && ny < 0 && !back ? 3 : ny < 0 ? 2 : 1)); if (ll > 4) { const mx = (px + ex) / 2, my = (py + ey) / 2; T.px(mx + tx, my + ty, at(R, ny < 0 ? 2 : 1)); } } });
     tube(T, P, (t) => 2 - t, Dw, { b: 2 }); }
   for (const [dx, r] of o.croz ?? [[-3, 3], [4, 2]]) { const cx = top[0] + dx, cy = top[1] - 7 - r; tube(T, [[top[0] + dx * 0.3, top[1]], [cx + r * 0.6, cy + r + 2], [cx + r, cy]], 2, Dw, { b: 2 }); for (let k = 0; k < 18; k++) { const th = k / 18 * Math.PI * 3.2, rr = r * (1 - k / 22); T.px(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr, at(Dw, k < 8 ? 3 : 2)); } } }
 // a nettle clump: upright stems of uneven height, opposite pairs of toothed leaves hanging steeply in tiers (larger low down), every other pair turned to
@@ -305,7 +316,7 @@ export function nettles(T, x0, x1, yb, o = {}) { const sd = o.seed ?? 4, h = o.h
 // the behind of a glasshouse wall at night: the night, the dark shapes pressing on the glass from inside (palms), passed to glazing()
 export const behindNight = (o = {}) => (T, x0, y0, x1, y1) => { night(T, x0, y0, x1, y1, { top: o.top ?? 2, bot: o.bot ?? 2.6, hard: true }); if (o.inner) o.inner(T, x0, y0, x1, y1); };
 // a DWARF WALL of flue brick under the glass with a stone sill (the glass stands on it), h tall
-export function dwarf(T, x0, x1, yb, h = 14, o = {}) { brick(T, x0, yb - h + 3, x1, yb, { yb, seed: o.seed ?? 2, damp: 5, b: o.b ?? 1.6 }); for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, yb - h, at(RK, 4)); T.px(x, yb - h + 1, at(RK, 3)); T.px(x, yb - h + 2, at(RK, 1)); } }
+export function dwarf(T, x0, x1, yb, h = 14, o = {}) { brick(T, x0, yb - h + 3, x1, yb, { yb, seed: o.seed ?? 2, damp: 5, b: o.b ?? 0, blue: [[yb - h + 3, yb - h + 7]] }); for (let x = x0 - 1; x < x1 + 1; x++) { T.px(x, yb - h, at(RK, 4)); T.px(x, yb - h + 1, at(RK, 3)); T.px(x, yb - h + 2, at(RK, 1)); } }
 // a glazed WALL (the upright side of a house): cast-iron MULLIONS every o.p (5 px), light sash bars every o.sp between (3 px), a transom rail at o.rail
 // (the top-lights over it), lapped panes on a dwarf wall, an eaves gutter on top
 export function glassWall(T, x0, x1, yb, h, o = {}) { const dh = o.dwarf ?? 14, top = yb - h, p = o.p ?? 64, sp = o.sp ?? 16, xs = [], ms = [];
@@ -374,35 +385,55 @@ export function fern(T, x, yb, o = {}) { const n = o.n ?? 6, L = o.L ?? 16, sd =
     if (o.tongue) { tube(T, P, (t) => 3.2 * Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.1)) + 0.6, RR, { b: 2, edge: 0.4 }); continue; }
     walk(P, 2).forEach(([px, py, tx, ty], k, S) => { if (k < 1) return; const u = k / S.length, ll = 3.2 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.1)) + 0.5; for (const s of [1, -1]) { const nx = -ty * s, ny = tx * s; line(T, px, py, px + nx * ll + tx * ll * 0.4, py + ny * ll + ty * ll * 0.4 + ll * 0.25, at(RR, ny < 0 ? 3 : 2)); } });
     tube(T, P, 1, RR, { b: 1 }); } }
-// SMOKE from a flue: one wind for the wing (from the right: every plume drifts LEFT), widening and breaking into puffs, cool grey (cloud ramp), dithered
-// only in its thin tail; o.b the value of its body
-export function smoke(T, x, y, len, o = {}) { const sd = o.seed ?? 2, b = o.b ?? 1.5, R = E.cloud, n = Math.max(4, Math.round(len / 12));
-  for (let i = 0; i < n; i++) { const q = i / (n - 1), cx = x - q * len - (hash(i, 1, sd) - 0.5) * 4, cy = y - q * len * 0.55 - Math.sin(q * 3) * 6, r = (o.r0 ?? 4) + q * ((o.r1 ?? 14) - (o.r0 ?? 4)), tail = q > 0.72;
-    for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r * 1.2); xx <= cx + r * 1.2; xx++) { const d = Math.hypot((xx + 0.5 - cx) / 1.2, yy + 0.5 - cy); if (d > r) continue; if (tail && bayer(xx, yy) > 1.15 - q) continue;
-      const up = (cy - yy) / r + (xx - cx) / r * 0.4; T.px(xx, yy, at(R, b + (up > 0.45 ? 1 : 0) - (up < -0.55 ? 1 : 0))); } } }
-// the STOVE-HOUSE CHIMNEY: a square stack of flue brick (garden-wall bond), a plinth of three oversailing courses at its foot, an iron band every ~48 px,
-// a corbelled cap of oversailing courses, a cast-iron cowl on top, soot blackening its upper third; returns the cowl's mouth
-export function chimney(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2), top = yb - h, sd = o.seed ?? 5;
-  brick(T, x0, top + 10, x0 + w, yb, { yb, seed: sd, soot: top + h * 0.3, damp: 6 }); shade(T, x0, top + 10, x0 + 2, yb, 1); T.map(x0 + w - 2, top + 10, x0 + w, yb, (c) => lit(c, 1));
-  for (let k = 0; k < 3; k++) brick(T, x0 - 3 + k, yb - 16 + k * 4, x0 + w + 3 - k, yb - 12 + k * 4, { yb, seed: sd + 7 });
-  for (let y = yb - 60; y > top + 30; y -= 48) { for (let x = x0 - 1; x < x0 + w + 1; x++) { T.px(x, y, IR[2]); T.px(x, y + 1, IR[1]); } T.px(x0 + w, y, RU[1]); T.px(x0 + w - 3, y + 2, RU[0]); }
-  for (let k = 0; k < 3; k++) { const ov = 1 + k; brick(T, x0 - ov, top + 10 - (k + 1) * 4, x0 + w + ov, top + 10 - k * 4, { yb, seed: sd + 3, b: 1 }); T.hline(x0 - ov, x0 + w + ov - 1, top + 10 - (k + 1) * 4, FS[2]); }
-  const cw = Math.max(6, Math.round(w * 0.45)), cy = top - 2; for (let j = 0; j < 10; j++) { const hw = cw / 2 + (j < 2 ? 1 : 0) - (j > 6 ? 1 : 0); for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) T.px(x, cy - j, at(IR, 2 + (x > cx + hw * 0.3 ? 1 : 0) - (x < cx - hw * 0.5 ? 1 : 0))); }
-  T.rect(Math.round(cx - cw / 2) - 2, cy - 12, cw + 4, 3, IR[2]); T.hline(Math.round(cx - cw / 2) - 2, Math.round(cx + cw / 2) + 1, cy - 12, IR[3]);
-  return [cx, cy - 13]; }
-// PULHAMITE: artificial rock of cement over rubble, laid in false STRATA: rounded beds (each a run of pillowy blocks with a lit top, a shadowed underside,
-// vertical joints few and wandering), inside a mask; pockets of fern and moss on the ledges; o.seed
-export function rockwork(T, inside, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 6, beds = []; let y = y1;
-  while (y > y0) { const bh = 9 + Math.floor(hash(y, 1, sd) * 8); beds.push([y - bh, y]); y -= bh; }
-  for (const [ba, bb] of beds) { const off = hash(ba, 2, sd) * 40; let xa = x0 - 20; const joints = []; while (xa < x1) { joints.push(xa); xa += 18 + Math.floor(hash(xa + off, ba, sd) * 30); }
-    for (let yy = ba; yy < bb; yy++) for (let x = x0; x < x1; x++) { if (!inside(x, yy)) continue; const j = joints.findLastIndex((v) => v <= x), jx0 = joints[j], jx1 = joints[j + 1] ?? x1 + 20, u = (x - jx0) / (jx1 - jx0), v = (yy - ba) / (bb - ba);
-      // each block a pillow: lit along its top and right, dark under and at its left
-      const edgeT = v < 0.16 + 0.12 * Math.sin(u * Math.PI * 2 + ba), dz = Math.min(u, 1 - u) * (jx1 - jx0), rimL = u < 0.5 && dz < 1.5, rimR = u >= 0.5 && dz < 1.5;
-      let k = 2 + (edgeT ? 1 : 0) + (v > 0.78 ? -1 : 0) + (rimR ? 1 : 0) + (rimL ? -1 : 0); if (v > 0.92 || (dz < 0.6 && u < 0.5)) k = 0; if (!inside(x, yy - 1) && inside(x, yy + 1)) k = 4;
-      if (hash(x >> 2, yy >> 2, sd + 4) > 0.93) k -= 1; T.px(x, yy, at(RK, k)); }
-    // moss on the ledge tops (the damp, shaded ones)
-    for (let x = x0; x < x1; x += 2) if (hash(x >> 2, ba, sd + 9) > 0.6 && inside(x, ba) && inside(x, ba + 2)) { const mh = 1 + Math.floor(hash(x, ba, sd + 10) * 2); for (let q = 0; q < 2; q++) for (let m = 0; m < mh; m++) T.px(x + q, ba + m, AL[m === 0 ? 2 : 1]); } }
-  return beds; }
+// SMOKE from a flue: one wind for the wing (from the right: every plume drifts LEFT), rising, widening and breaking into overlapping puffs, a cool
+// grey (lit on the upper right of each puff, dark under it), dithered only in its thin far tail
+export const SM = [E.deep[1], E.deep[3], E.stone[3], Z.fleshB[1], Z.fleshB[2]];
+export function smoke(T, x, y, len, o = {}) { const sd = o.seed ?? 2, b = o.b ?? 1.5, n = Math.max(5, Math.round(len / 7)), out = new Map();
+  for (let i = 0; i < n; i++) { const q = i / (n - 1), cx = x - q * len + (hash(i, 1, sd) - 0.5) * 5 * q, cy = y - 6 - Math.sqrt(q) * len * 0.45 + (hash(i, 3, sd) - 0.5) * 6 * q, r = (o.r0 ?? 4) + Math.sqrt(q) * ((o.r1 ?? 14) - (o.r0 ?? 4)) * (0.8 + 0.4 * hash(i, 2, sd)), tail = q > 0.7;
+    for (let yy = Math.floor(cy - r); yy <= cy + r; yy++) for (let xx = Math.floor(cx - r * 1.25); xx <= cx + r * 1.25; xx++) { const d = Math.hypot((xx + 0.5 - cx) / 1.25, yy + 0.5 - cy); if (d > r) continue; if (tail && bayer(xx, yy) > 1.25 - q) continue;
+      const up = ((cy - yy) * 0.8 + (xx - cx) * 0.5) / r, k = b + (up > 0.45 && d > r * 0.45 ? 1 : 0) - (up < -0.5 ? 1 : 0) - (q > 0.85 ? 1 : 0); out.set(yy * 4096 + xx + 2048, at(SM, k)); } }
+  for (const [key, c] of out) T.px((key % 4096) - 2048, Math.floor(key / 4096), c); }
+// the STOVE-HOUSE CHIMNEY dressed as a CAMPANILE (the Victorian way to hide a boiler stack beside a palm house): a blue-brick plinth with a stone weathering,
+// a shaft of dark flue brick banded in blue brick every 36 px between lit corner pilasters, a long sunk panel up each face under a blind round head, a stone
+// string course, the BELVEDERE stage with two round-arched openings (louvred, dark), a corbelled stone cornice, a shallow pyramid cap of iron, the flue's
+// cast-iron cowl rising from its apex; returns the cowl's mouth
+export const DR = [E.bark[1], Z.gambeson[0], Z.gambeson[1], Z.gambeson[2]];
+export function chimney(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h, sd = o.seed ?? 5, bel = 34, sh0 = yb - 18, sh1 = top + bel + 16;
+  // plinth and weathering
+  brick(T, x0 - 4, yb - 18, x1 + 4, yb, { yb, seed: sd + 1, blue: [[yb - 18, yb]], damp: 6 }); for (let x = x0 - 5; x < x1 + 5; x++) { T.px(x, yb - 19, DR[3]); T.px(x, yb - 18, DR[2]); T.px(x, yb - 17, DR[1]); }
+  // the shaft: banded brick, pilasters, a sunk panel with a blind round head
+  const blue = []; for (let y = sh0 - 30; y > sh1 + 8; y -= 36) blue.push([y - 4, y]);
+  brick(T, x0, sh1, x1, sh0 - 1, { yb, seed: sd, soot: sh1 + 40, blue });
+  const pw = 4, px0 = x0 + pw, px1 = x1 - pw, ph = sh1 + 14; shade(T, px0, ph, px1, sh0 - 4, 1);
+  for (let y = ph - 6; y < ph; y++) for (let x = px0; x < px1; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - ph); if (d < (px1 - px0) / 2) T.px(x, y, lit(T.get(x, y), -1)); }
+  for (let y = ph - 6; y < sh0 - 4; y++) { T.px(px0, y, E.bark[0]); } for (let x = px0; x < px1; x++) T.px(x, sh0 - 4, DR[2]);
+  T.map(x1 - 2, sh1, x1, sh0 - 1, (c) => lit(c, 1)); T.map(x0, sh1, x0 + 1, sh0 - 1, (c) => lit(c, -1));
+  // the string course, the belvedere with its two arched openings, the cornice
+  const sy = sh1; for (let x = x0 - 2; x < x1 + 2; x++) { T.px(x, sy - 3, DR[3]); T.px(x, sy - 2, DR[2]); T.px(x, sy - 1, DR[1]); }
+  brick(T, x0, sy - 3 - bel, x1, sy - 3, { yb, seed: sd + 2, soot: sy, blue: [[sy - 3 - bel, sy - bel + 1]] });
+  const ow = Math.round((w - 12) / 2), oh = bel - 10; for (const ox of [x0 + 4, x1 - 4 - ow]) { const oc = ox + ow / 2, oy = sy - 6; for (let y = oy - oh; y < oy; y++) for (let x = ox; x < ox + ow; x++) { const d = Math.hypot(x + 0.5 - oc, Math.max(0, oy - oh + ow / 2 - y)); if (d < ow / 2) T.px(x, y, pmod(y - oy, 4) === 0 ? IR[2] : Dp[0]); }
+    for (let k = 0; k <= 8; k++) { const a = Math.PI + (k / 8) * Math.PI; T.px(oc + Math.cos(a) * (ow / 2 + 1), oy - oh + ow / 2 + Math.sin(a) * (ow / 2 + 1), DR[k > 4 ? 3 : 2]); } for (let x = ox - 1; x <= ox + ow; x++) T.px(x, oy, DR[3]); }
+  const cy = sy - 3 - bel; for (let x = x0 - 4; x < x1 + 4; x++) { T.px(x, cy - 4, DR[3]); T.px(x, cy - 3, DR[2]); T.px(x, cy - 2, DR[2]); T.px(x, cy - 1, DR[1]); }
+  for (let x = x0 - 1; x < x1 + 1; x += 4) { T.rect(x, cy, 2, 3, DR[2]); T.px(x + 1, cy, DR[3]); }
+  // the pyramid cap and the flue
+  T.poly([[x0 - 3, cy - 4], [cx, cy - 4 - w * 0.42], [x1 + 3, cy - 4]], (x, y) => at(IR, 2 + (x > cx ? 1 : 0) - (y > cy - 7 ? 1 : 0)));
+  const fx = Math.round(cx) - 3, fy = Math.round(cy - 4 - w * 0.42) + 2; for (let y = fy - 14; y < fy; y++) for (let x = fx; x < fx + 7; x++) T.px(x, y, at(IR, 2 + (x === fx + 6 ? 1 : x === fx ? -1 : 0)));
+  T.rect(fx - 2, fy - 17, 11, 3, IR[2]); T.hline(fx - 2, fx + 8, fy - 17, IR[3]); T.rect(fx - 1, fy - 22, 9, 5, IR[1]); T.hline(fx - 1, fx + 7, fy - 22, IR[3]);
+  return [cx - 1, fy - 22]; }
+// PULHAMITE: artificial rock of cement over rubble, modelled as FALSE STRATA: pillowy boulders stretched along their beds (a jittered cell field, each cell
+// lit on its upper-right rim and dark under its lower-left, dark crevices between), long wavy bedding fissures, moss on the ledges; inside a mask
+export function rockwork(T, inside, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 6, cw = o.cw ?? 26, ch = o.ch ?? 11, P = [], sy = o.sy ?? 2.3, L = [0.6, -0.8];
+  for (let r = Math.floor(y0 / ch) - 1; r <= Math.ceil(y1 / ch) + 1; r++) for (let c = Math.floor(x0 / cw) - 1; c <= Math.ceil(x1 / cw) + 1; c++) P.push([(c + 0.5 + (r % 2) * 0.5 + (hash(c, r, sd) - 0.5) * 0.7) * cw, (r + 0.5 + (hash(c, r, sd + 1) - 0.5) * 0.5) * ch, hash(c, r, sd + 2)]);
+  const bedY = (x, k) => k * (o.bed ?? 34) + 6 * Math.sin(x / 23 + k * 1.7) + 3 * Math.sin(x / 7.3 + k);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; let d1 = 1e9, d2 = 1e9, s1 = null;
+    for (const p of P) { if (Math.abs(p[0] - x) > cw * 1.6 || Math.abs(p[1] - y) > ch * 1.8) continue; const d = Math.hypot(x + 0.5 - p[0], (y + 0.5 - p[1]) * sy); if (d < d1) { d2 = d1; d1 = d; s1 = p; } else if (d < d2) d2 = d; }
+    const e = d2 - d1, dx = x + 0.5 - s1[0], dy = (y + 0.5 - s1[1]) * sy, m = Math.hypot(dx, dy) || 1, sh = (dx * L[0] + dy * L[1]) / m;
+    let k = 2 + (s1[2] > 0.75 ? -1 : 0); if (e < 6) k += sh > 0.35 ? 1 : sh < -0.3 ? -1 : 0; if (e < 3 && sh > 0.65) k += 1; if (e < 1.6) k = sh > 0.2 ? 1 : 0;
+    const bk = Math.floor((y + 3 * Math.sin(x / 11)) / (o.bed ?? 34)), bd = y - bedY(x, bk + 1); if (bd > -1.2 && bd <= 0) k = 0; else if (bd > -2.4 && bd <= -1.2) k = Math.min(k, 1);
+    if (!inside(x, y - 1) && inside(x, y + 1)) k = 3;
+    T.px(x, y, at(RK, k)); }
+  // moss on the ledges: where rock lies under a crevice or the air, on the lit tops
+  for (let y = y0 + 1; y < y1; y++) for (let x = x0; x < x1; x += 2) { const c = T.get(x, y), up = T.get(x, y - 1); if (!inside(x, y) || c !== RK[3] && c !== RK[2]) continue; if ((up === RK[0] || !inside(x, y - 1)) && hash(x >> 2, y >> 1, sd + 9) > 0.55) { const mh = 1 + Math.floor(hash(x, y, sd + 10) * 2); for (let q = 0; q < 2; q++) for (let j = 0; j < mh; j++) if (inside(x + q, y + j)) T.px(x + q, y + j, AL[j === 0 ? 2 : 1]); } } }
 // level water in a basin: a sheen row under the rim, dark below, a broken reflection of a lit edge
 export function pool(T, x0, x1, y, h = 4, o = {}) { for (let x = x0; x < x1; x++) { T.px(x, y, hash(x >> 2, 1, o.seed ?? 1) > 0.5 ? E.water[3] : E.water[2]); for (let j = 1; j < h; j++) T.px(x, y + j, E.water[j < 2 ? 1 : 0]); } }
 // a falling thread of water: a 1 px line in the water ramp, a pale head at its foot (a drip)
@@ -446,7 +477,7 @@ export function waterTower(T, cx, yb, o = {}) { const tw = o.tw ?? 112, th = o.t
   for (let y = ty; y < ty + th; y++) for (let x = tx0; x < tx0 + tw; x++) { const u = pmod(x - tx0, 16), v = pmod(y - ty, 14); let c = at(IR, 2 + (u > 12 ? 0 : 0) - (v > 11 ? 1 : 0));
     if (u === 0) c = IR[1]; else if (u === 1) c = IR[3]; if (v === 0) c = IR[3 + (x > cx ? 0 : 0)]; else if (v === 1) c = IR[1]; if ((u === 1 || v === 0) && hash(x >> 2, y >> 2, sd) > 0.7) c = RU[1]; T.px(x, y, c); }
   for (let y = ty + 4; y < ty + th; y += 7) for (let x = tx0; x <= tx0 + tw; x += 16) { T.px(x + 1, y, IR[4]); T.px(x - 1, y, IR[0]); }
-  for (let x = tx0 + 2; x < tx0 + tw - 2; x += 16) for (let k = 0; k < 2; k++) { const rx = x + 2 + Math.floor(hash(x, k, sd) * 10), L = 6 + Math.floor(hash(x, k + 3, sd) * 18); if (hash(x, k + 5, sd) < 0.45) continue; for (let j = 0; j < L; j++) T.px(rx, ty + 2 + (k * 14) + j, j < 3 ? RU[2] : RU[1]); }
+  for (let x = tx0 + 2; x < tx0 + tw - 2; x += 16) for (let k = 0; k < 2; k++) { const rx = x + 2 + Math.floor(hash(x, k, sd) * 10), L = 6 + Math.floor(hash(x, k + 3, sd) * 18); if (hash(x, k + 5, sd) < 0.45) continue; for (let j = 0; j < L; j++) T.px(rx, ty + 2 + (k * 14) + j, j < 2 ? RU[1] : RU[0]); }
   T.map(tx0 + tw - 3, ty, tx0 + tw, ty + th, (c) => lit(c, 1)); T.map(tx0, ty, tx0 + 2, ty + th, (c) => lit(c, -1));
   // the cover: a low pitched lid with a moulded rim, a cresting and a vent
   barH(T, tx0 - 3, ty - 4, tx0 + tw + 3, ty, { hi: true, seed: sd + 2 }); T.poly([[tx0 - 1, ty - 4], [cx, ty - 18], [tx0 + tw + 1, ty - 4]], (x, y) => at(IR, 2 + (x > cx ? 1 : 0) - (y > ty - 6 ? 1 : 0) + (pmod(x - tx0, 12) === 0 ? -1 : 0)));

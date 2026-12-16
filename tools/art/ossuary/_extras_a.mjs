@@ -82,7 +82,7 @@ const frescoFlake = (img) => {
   blob(m, 21, 17, 18, 15, 4, (x, y) => m.px(x, y, PL[2]), 0.32);
   for (const [x, y, n, s] of [[30, 25, 14, 3], [7, 9, 9, 7], [24, 10, 5, 2]]) for (const k of walkMask(x, y, n, 2, s)) { const [X, Y] = k.split(',').map(Number); if (m.a(X, Y)) m.px(X, Y, 0); }
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!m.a(x, y)) continue;
-    let c = H(x >> 2, y >> 2, 3) > 0.78 ? PL[3] : PL[4]; if (y >= 6 && y <= 8 && x >= 6) c = FR[4]; if (x >= 6 && x <= 8 && y >= 6) c = FR[4]; if (y === 8 && x >= 8) c = FR[3]; if (x === 8 && y >= 8) c = FR[3];
+    let c = y > 15 + Math.floor(H(x >> 1, 2, 3) * 4) ? PL[2] : PL[3]; if (y >= 6 && y <= 8 && x >= 6) c = FR[4]; if (x >= 6 && x <= 8 && y >= 6) c = FR[4]; if (y === 8 && x >= 8) c = FR[3]; if (x === 8 && y >= 8) c = FR[3];
     if ((y === 12 && x >= 12) || (x === 12 && y >= 12)) c = VG[1];
     if (x < 6 || y < 6) c = H(x >> 2, y >> 2, 3) > 0.6 ? PL[2] : PL[3];
     img.px(x, y, c); }
@@ -105,7 +105,7 @@ const frescoFlake = (img) => {
 // ---- tufa crumble: angular lumps with lit tops and dark feet, grit in pairs, a low fan of dust two rows deep
 const tufaCrumble = (img) => {
   for (let x = 3; x < 41; x++) { const u = (x - 3) / 38, h = u < 0.15 || u > 0.85 ? 1 : 2; if (h === 2) img.px(x, 6, H(x >> 2, 1, 4) > 0.5 ? TF[3] : TF[2]); img.px(x, 7, TF[2]); }
-  for (const [cx, w, h, s] of [[9, 5, 3, 1], [15, 3, 2, 2], [22, 7, 5, 3], [28, 4, 3, 4], [33, 6, 4, 5], [39, 3, 2, 6]]) lump(img, cx, 8, w, h, { seed: s, b: 5 });
+  for (const [cx, w, h, s] of [[9, 5, 3, 1], [15, 3, 2, 2], [22, 7, 5, 3], [28, 4, 3, 4], [33, 6, 4, 5], [39, 3, 2, 6]]) lump(img, cx, 8, w, h, { seed: s, b: 4 });
   for (const [x, y] of [[5, 6], [18, 6], [25, 5], [41, 6]]) { hl(img, x, y, 2, TF[6]); hl(img, x, y + 1, 2, TF[3]); }
 };
 
@@ -166,11 +166,12 @@ const saltBloom = (img) => {
   blob(D, 16, 19, 8, 9, 3, (x, y) => D.px(x, y, 0xffffffff), 0.35);
   blob(D, 24, 17, 5, 8, 5, (x, y) => D.px(x, y, 0xffffffff), 0.35);
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!D.a(x, y)) continue; const rim = !D.a(x - 1, y) || !D.a(x + 1, y) || !D.a(x, y + 1) || !D.a(x - 2, y) || !D.a(x + 2, y) || !D.a(x, y + 2); img.px(x, y, rim ? TF[2] : TF[3]); }
-  // the salt: a crust along the upper tide line where the water breathes out, in 2 x 2 tufts, three tones, and a few tufts lower down
-  for (let y = 0; y < img.h; y += 2) for (let x = 0; x < img.w; x += 2) { let edge = 0;
+  // the salt: a fuzzy crust over the upper part of the stain where the water breathes out, in 2 x 2 tufts of three tones, thinning
+  // downward to a few tufts along the tide line; the wet foot of the stain left bare
+  for (let y = 0; y < img.h; y += 2) for (let x = 0; x < img.w; x += 2) { let edge = 0, inD = D.a(x, y) || D.a(x + 1, y + 1);
     for (let j = -2; j <= 3; j++) for (let i = -2; i <= 3; i++) if (D.a(x + i, y + j) !== D.a(x, y)) edge = 1;
-    if (!edge) continue; const g = H(x >> 1, y >> 1, 9), top = y < 14; if (g < (top ? 0.22 : 0.9)) continue;
-    const a = g > 0.8 && top ? PL[5] : PL[4], b = PL[3]; img.px(x, y, a); img.px(x + 1, y, g > 0.5 ? a : b); img.px(x, y + 1, b); if (g > 0.45) img.px(x + 1, y + 1, b); }
+    if (!inD && !edge) continue; const g = H(x >> 1, y >> 1, 9), p = y < 9 ? 0.8 : y < 14 ? 0.55 : y < 18 ? (edge ? 0.4 : 0.15) : (edge ? 0.12 : 0); if (g > p) continue;
+    const q = H(x >> 1, y >> 1, 10), a = q > 0.85 && y < 10 ? PL[5] : PL[4], b = PL[3]; img.px(x, y, a); img.px(x + 1, y, q > 0.4 ? a : b); img.px(x, y + 1, b); if (q > 0.3) img.px(x + 1, y + 1, b); }
 };
 
 // ---- tabula ghost: the whitewash ground of a painted epitaph, eaten at its edges; the red frame (a tabula with its dovetail ears) faded

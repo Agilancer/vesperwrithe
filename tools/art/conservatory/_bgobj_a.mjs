@@ -21,34 +21,34 @@ const { mk, palmHouse, chimney, smoke, brick, ironDoor, fireDoor, rockwork, fern
 
 // the stoke-hole shed: a lean-to of flue brick sunk to its sill, a slate eave band, the stokers' door frame (72 x 42, a flight down inside it), a low arch
 // where the boiler's fire door shows its dim ember, a coke heap by the steps
-function stokeShed(T, x0, x1, yb, h) { const top = yb - h; brick(T, x0, top + 6, x1, yb, { yb, seed: 31, soot: top + 20, damp: 6 });
+function stokeShed(T, x0, x1, yb, h) { const top = yb - h; brick(T, x0, top + 6, x1, yb, { yb, seed: 31, soot: top + 20, damp: 6, blue: [[top + 6, top + 10], [yb - 8, yb]] });
   for (let x = x0 - 3; x < x1 + 3; x++) { T.px(x, top + 1, E.stone[3]); for (let j = 2; j < 6; j++) T.px(x, top + j, at(E.stone, j === 2 ? 2 : 1)); T.px(x, top + 6, Dp[0]); }
-  const dx = x0 + 34; ironDoor(T, dx, yb, {}); for (let k = 0; k < 4; k++) T.rect(dx - 19 + k * 2, yb - 12 + k * 3, 38 - k * 4, 1, at(E.stone, 2 - (k > 1 ? 1 : 0)));
+  const dx = x0 + 30; ironDoor(T, dx, yb, {}); for (let k = 0; k < 4; k++) T.rect(dx - 19 + k * 2, yb - 12 + k * 3, 38 - k * 4, 1, at(E.stone, 2 - (k > 1 ? 1 : 0)));
   // the low arch over the boiler front, its fire door
-  const ax = x1 - 34, ay = yb - 24; for (let y = ay - 16; y < yb; y++) for (let x = ax - 16; x < ax + 16; x++) { const d = Math.hypot(x + 0.5 - ax, Math.max(0, ay - y)); if (d < 16) T.px(x, y, d > 14 ? FS[3] : Dp[0]); }
+  const ax = x1 - 26, ay = yb - 24; for (let y = ay - 16; y < yb; y++) for (let x = ax - 16; x < ax + 16; x++) { const d = Math.hypot(x + 0.5 - ax, Math.max(0, ay - y)); if (d < 16) T.px(x, y, d > 14 ? FS[3] : Dp[0]); }
   for (let k = 0; k <= 12; k++) { const a = Math.PI + (k / 12) * Math.PI, rx = ax + Math.cos(a) * 15, ry = ay + Math.sin(a) * 15; T.px(rx, ry, FS[k % 2 ? 2 : 3]); T.px(rx + Math.cos(a), ry + Math.sin(a), FS[1]); }
   T.rect(ax - 12, yb - 22, 24, 22, IR[1]); T.hline(ax - 12, ax + 11, yb - 22, IR[3]); fireDoor(T, ax - 7, yb - 18, 14, 12, {}); for (let x = ax - 12; x < ax + 12; x += 4) T.px(x, yb - 3, IR[3]);
   // the coke heap: lumps in 2 px clusters, a lit crest
-  for (let x = x0 + 58; x < x0 + 84; x++) { const q = (x - x0 - 58) / 26, hh = Math.round(Math.sin(q * Math.PI) * 9 + hash(x >> 1, 1, 3) * 2); for (let j = 0; j < hh; j++) T.px(x, yb - 1 - j, j === hh - 1 ? E.stone[2] : hash(x >> 1, (yb - j) >> 1, 7) > 0.6 ? E.stone[1] : Dp[0]); } }
+  for (let x = x1 + 4; x < x1 + 30; x++) { const q = (x - x1 - 4) / 26, hh = Math.round(Math.sin(q * Math.PI) * 9 + hash(x >> 1, 1, 3) * 2); for (let j = 0; j < hh; j++) T.px(x, yb - 1 - j, j === hh - 1 ? E.stone[2] : hash(x >> 1, (yb - j) >> 1, 7) > 0.6 ? E.stone[1] : Dp[0]); } }
 
 export const ITEMS = [
   { k: 'cvb_palm_dome', title: 'The great palm house: curvilinear aisles, the ribbed glass dome and its lantern, palms pressing on the glass, briar bursting out', paint: () => mk(404, 334, (T, W, H) => { palmHouse(T, W / 2, H - 1, { aw: 118, ah: 66, cw: 124, ch: 152, R: 70, rr: 36, bell: true, seed: 11 }); }) },
   { k: 'cvb_stove_chimney', title: "The stove-house chimney in flue brick, smoking to the left, the stoke-hole shed at its foot with the boiler's fire door", paint: () => mk(232, 334, (T, W, H) => { const yb = H - 1;
-    const [mx, my] = chimney(T, 150, yb - 60, 26, 250, { seed: 5 }); smoke(T, mx, my - 2, 120, { seed: 4, r0: 4, r1: 13, b: 1 });
-    stokeShed(T, 20, 212, yb, 84); } ) },
+    const [mx, my] = chimney(T, 158, yb - 40, 34, 224, { seed: 5 }); smoke(T, mx, my - 1, 110, { seed: 4, r0: 3, r1: 12, b: 1 });
+    stokeShed(T, 16, 128, yb, 84); brick(T, 128, yb - 40, 196, yb, { yb, seed: 41, blue: [[yb - 40, yb - 36]] }); for (let x = 127; x < 197; x++) { T.px(x, yb - 41, K.DR[3]); T.px(x, yb - 40, K.DR[1]); } } ) },
   { k: 'cvb_fernery_arch', title: 'The fernery grotto: a pulhamite arch of false strata, ferns in its pockets, water falling from its lip into a level pool', paint: () => mk(262, 204, (T, W, H) => { const yb = H - 1, cx = 124, ow = 50, oh = 92;
     // the rock mass: a ragged outcrop, higher on the left, a shoulder on the right; the grotto mouth cut through it (an irregular round arch)
     const top = (x) => yb - 150 - 40 * Math.sin((x / W) * Math.PI) + 34 * (x / W) - 14 * Math.sin(x / 19) - 8 * hash(x >> 3, 1, 4), edge = (x) => Math.min(1, x / 18, (W - x) / 14);
-    const mouth = (x, y) => { const dx = Math.abs(x + 0.5 - cx), sy = yb - oh + ow / 2; if (dx > ow / 2 + 2 * Math.sin(y / 7)) return false; return y >= sy || Math.hypot(dx, y - sy) < ow / 2 + 1.5 * Math.sin(x / 5); };
+    const mouth = (x, y) => { const q = (y - (yb - oh)) / oh; if (q < 0) return false; const hw = ow / 2 * (0.62 + 0.38 * Math.min(1, q * 1.6)) * Math.sqrt(Math.min(1, q * 5)) + 1.5 * Math.sin(y / 6 + x / 9); return Math.abs(x + 0.5 - cx - 3 * (1 - q)) < hw; };
     const inside = (x, y) => x >= 0 && x < W && y < yb - 6 && y >= top(x) + (1 - edge(x)) * 60 && !mouth(x, y);
-    rockwork(T, inside, 0, 0, W, yb - 6, { seed: 6 });
+    rockwork(T, inside, 0, 0, W, yb - 6, { seed: 6, cw: 44, ch: 15, sy: 2.8, bed: 26 });
     // the dark of the grotto (deeper further in), a back wall of rock dimly seen
     for (let y = 0; y < yb - 6; y++) for (let x = cx - ow / 2 - 4; x < cx + ow / 2 + 4; x++) if (mouth(x, y)) T.px(x, y, y > yb - 24 ? Dp[1] : Dp[0]);
     for (let x = cx - 14; x < cx + 10; x++) for (let y = yb - 40 + Math.round(4 * Math.sin(x / 4)); y < yb - 14; y++) if (mouth(x, y)) T.px(x, y, hash(x >> 2, y >> 2, 3) > 0.5 ? RK[0] : Dp[1]);
     // the kerb and the level pool before the mouth, the falling thread from the lip
     for (let x = cx - 60; x < cx + 60; x++) { const k = Math.abs(x - cx) > 54 ? 1 : 0; for (let y = yb - 9; y < yb; y++) T.px(x, y, at(RK, y === yb - 9 ? 4 : y === yb - 1 ? 1 : 2 + k)); }
     pool(T, cx - 54, cx + 54, yb - 9, 5, { seed: 2 }); for (let x = cx - 54; x < cx + 54; x++) T.px(x, yb - 9, hash(x >> 2, 3, 2) > 0.6 ? E.water[3] : E.water[2]);
-    const lipY = yb - oh + 2; drip(T, cx + 6, lipY, yb - 10); drip(T, cx - 9, lipY + 3, yb - 10); for (const dx of [5, 7, -10, -8]) T.px(cx + dx, yb - 10, E.ice[1]);
+    const lipY = yb - oh + 8; drip(T, cx + 7, lipY, yb - 10); for (const dx of [5, 6, 8, 9]) T.px(cx + dx, yb - 10, E.ice[1]);
     // ferns in the pockets, moss on the lip, a hart's-tongue by the water
     for (const [x, y, L, s] of [[22, 0, 18, 1], [64, 0, 15, 2], [196, 0, 17, 3], [232, 0, 13, 4], [cx - 36, 0, 12, 5], [cx + 40, 0, 14, 6]]) { const yy = Math.round(top(x) + (1 - edge(x)) * 60) + 18 + (s * 13) % 40; fern(T, x, yy, { L, seed: s, n: 7 }); }
     fern(T, cx - 50, yb - 9, { L: 12, seed: 9, tongue: true, n: 6 }); fern(T, cx + 52, yb - 9, { L: 14, seed: 12, n: 6 });
@@ -60,6 +60,8 @@ export const ITEMS = [
     briarMass(T, 0, 70, yb, { h: 100, seed: 3, w: 4.5 }); briarMass(T, 196, W, yb, { h: 86, seed: 8, w: 4 });
     for (const [hx, hy] of [[cx - 52, yb - 70], [cx + 30, yb - 128], [cx + 62, yb - 40], [cx - 16, yb - 150]]) { const d = hx < cx ? -1 : 1;
       cane(T, bez([hx, hy], [hx + d * 12, hy - 26], [hx + d * 34, hy - 30], [hx + d * 48, hy - 6]), { w0: 4.5, w1: 1.3, seed: hx * 3, leaves: 4, hips: 1 }); cane(T, bez([hx, hy + 2], [hx - d * 8, hy - 14], [hx - d * 20, hy - 18], [hx - d * 30, hy - 4]), { w0: 3, w1: 1.1, seed: hx * 5, leaves: 2 }); }
-    cane(T, bez([8, yb - 60], [40, yb - 170], [100, yb - 200], [cx + 4, g.ry - 4]), { w0: 5, w1: 1.4, seed: 77, leaves: 6, hips: 2 }); cane(T, bez([W - 6, yb - 50], [W - 30, yb - 150], [cx + 70, yb - 160], [cx + 20, g.ry + 6]), { w0: 4.5, w1: 1.3, seed: 79, leaves: 5 });
+    // canes that have climbed the barge ribs and lie along the slopes, draping over the ridge
+    cane(T, bez([g.x0 - 6, g.ey + 30], [g.x0 + 4, g.ey - 6], [cx - 40, g.ry + 22], [cx + 14, g.ry - 6]), { w0: 5, w1: 1.4, seed: 77, leaves: 9, hips: 2 }); cane(T, bez([g.x1 + 8, g.ey + 40], [g.x1 - 4, g.ey - 2], [cx + 46, g.ry + 26], [cx - 10, g.ry + 4]), { w0: 4.5, w1: 1.3, seed: 79, leaves: 8, hips: 1 });
+    cane(T, bez([cx + 12, g.ry - 5], [cx + 24, g.ry - 12], [cx + 40, g.ry - 4], [cx + 46, g.ry + 16]), { w0: 2.4, w1: 1.1, seed: 83, leaves: 3 }); cane(T, bez([cx - 8, g.ry + 4], [cx - 22, g.ry - 8], [cx - 36, g.ry - 2], [cx - 40, g.ry + 18]), { w0: 2.4, w1: 1.1, seed: 85, leaves: 3, hips: 1 });
     cane(T, bez([cx - 30, yb - 2], [cx - 26, yb - 60], [cx - 6, yb - 90], [cx + 14, yb - 76]), { w0: 3.5, w1: 1.2, seed: 81, leaves: 3, hips: 1 }); }) },
 ];

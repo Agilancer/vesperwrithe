@@ -153,12 +153,14 @@ export function sashH(img, x, y, w, h = 3, o = {}) { for (let j = 0; j < h; j++)
 // a compound leaf on a 1..2 px stalk; o.hips a few dull hips at the tips of side shoots. Returns the dense point list.
 export function cane(img, pts0, w = 2, o = {}) { const pts = o.raw ? pts0 : spline(pts0, o.n ?? 10), seed = o.seed ?? 1, tp = o.tp ?? 8, R = o.R || CANE, b = o.b ?? 2, taper = o.taper ?? 0.35;
   let tot = 0; for (let i = 0; i + 1 < pts.length; i++) tot += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
-  along(pts, (x, y, t, s, nx, ny) => { const ww = Math.max(1, w * (1 - taper * t)); for (let q = -(ww - 1) / 2; q <= (ww - 1) / 2 + 0.01; q += 0.5) { const X = Math.round(x + nx * q), Y = Math.round(y + ny * q), v = ww < 1.5 ? 0.6 : (q + (ww - 1) / 2) / Math.max(1, ww - 1);
-    let tt = b + (v > 0.72 ? 1 : v < 0.28 ? -1 : 0); if (ww >= 2.8 && v > 0.86 && H(Math.floor(s / 4), 3, seed) > 0.3) tt = b + 2; img.px(X, Y, idx(R, tt)); } }, 0.3);
-  if (o.thorns !== false) { let k = 0; along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s < (k + 0.5) * tp + H(k, seed, 7) * 2 || s > tot - 2) return; k++; const sd = k % 2 ? 1 : -1, ww = Math.max(1, w * (1 - taper * t)), r = ww / 2 + 0.5, lit = sd > 0;
+  along(pts, (x, y, t, s, nx, ny) => { const ww = Math.max(1, w * (1 - taper * t)), node = ww >= 2.5 && (s % 13) < 0.6; for (let q = -(ww - 1) / 2; q <= (ww - 1) / 2 + 0.01; q += 0.5) { const X = Math.round(x + nx * q), Y = Math.round(y + ny * q), v = ww < 1.5 ? 0.6 : (q + (ww - 1) / 2) / Math.max(1, ww - 1);
+    let tt = b + (v > 0.72 ? 1 : v < 0.28 ? -1 : 0); if (ww >= 2.8 && v > 0.86 && H(Math.floor(s / 5), 3, seed) > 0.72) tt = b + 2; if (node && v < 0.8) tt = b - 1;
+    let c = idx(R, tt); if (o.bloom && ww >= 2.5 && v > 0.45 && v < 0.85 && H(Math.floor(s / 6), 5, seed) > 0.78) c = ST[2]; img.px(X, Y, c); } }, 0.3);
+  if (o.thorns !== false) { let k = 0; along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s < (k + 0.5) * tp + H(k, seed, 7) * 2 || s > tot - 2) return; k++; const sd = k % 2 ? 1 : -1, ww = Math.max(1, w * (1 - taper * t)), r = ww / 2 + 0.5, lit = sd > 0, big = ww >= 2.8;
     const bx = Math.round(x + nx * sd * r), by = Math.round(y + ny * sd * r), tx = Math.round(x + nx * sd * (r + 1) - dx * 1.4), ty = Math.round(y + ny * sd * (r + 1) - dy * 1.4);
-    if (!img.a(bx, by)) img.px(bx, by, lit ? R[3] : R[2]); if (!img.a(tx, ty)) img.px(tx, ty, lit ? BN[0] : R[3]); }, 0.3); }
-  if (o.leaves) { let k = 0; along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s < (k + 0.6) * o.leaves || s > tot - 1) return; k++; if (H(k, seed, 21) < (o.leafSkip ?? 0.15)) return; const sd = H(k, seed, 22) > 0.5 ? 1 : -1, d = (w / 2) + 2;
+    if (!img.a(bx, by)) img.px(bx, by, lit ? R[3] : R[2]); if (big) { const cx2 = Math.round(x + nx * sd * r - dx * 1), cy2 = Math.round(y + ny * sd * r - dy * 1); if (!img.a(cx2, cy2)) img.px(cx2, cy2, lit ? R[3] : R[2]); const ux = Math.round(x + nx * sd * (r + 2) - dx * 2.6), uy = Math.round(y + ny * sd * (r + 2) - dy * 2.6); if (!img.a(tx, ty)) img.px(tx, ty, lit ? R[3] : R[2]); if (!img.a(ux, uy)) img.px(ux, uy, lit ? BN[0] : R[3]); }
+    else if (!img.a(tx, ty)) img.px(tx, ty, lit ? BN[0] : R[3]); }, 0.3); }
+  if (o.leaves) { let k = 0; along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s < (k + 0.6) * o.leaves || s > tot - 1) return; k++; if (t < (o.leafFrom ?? 0)) return; if (H(k, seed, 21) < (o.leafSkip ?? 0.15)) return; const sd = H(k, seed, 22) > 0.5 ? 1 : -1, d = (w / 2) + 2;
     leaf(img, Math.round(x + nx * sd * d + dx * 1.5), Math.round(y + ny * sd * d + dy * 1.5), { seed: seed * 13 + k, size: o.leafSize ?? (H(k, seed, 23) > 0.6 ? 2 : 1), dir: [nx * sd + dx * 0.6, ny * sd + dy * 0.6], b: o.leafB }); }, 0.3); }
   return pts; }
 // a compound briar leaf: a terminal leaflet and one or two pairs, each a pointed oval rasterised along its own axis (never a stamp), dark

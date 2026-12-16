@@ -122,73 +122,84 @@ const seedCabinet = () => mk(80, 104, (img) => { const F = 103, X0 = 10, W = 58,
   return []; });
 
 // ================================================================ 8 the propagating case on its hot-bed
-const propagator = () => mk(152, 84, (img) => { const F = 83, X0 = 6, X1 = 146, bedTop = F - 28;
-  // ---- the hot-bed: brick walls in 4 px courses, a slate coping, an iron grating over the pipe chamber (the two hot pipes behind it)
-  for (let j = 0; j < 28; j++) for (let i = 0; i < X1 - X0; i++) { const X = X0 + i, Y = bedTop + j, course = Math.floor(j / 4), bx = (i + (course % 2) * 5) % 10, jt = j % 4 === 3 || bx === 0; let t = jt ? 0 : 2; if (!jt && j % 4 === 0) t = 3; if (!jt && bx === 9) t += 1; if (!jt && H((i + (course % 2) * 5) / 10 | 0, course, 6) > 0.8) t -= 1; img.px(X, Y, jt ? FS[1] : idx(FS, t)); }
-  const gx0 = 54, gx1 = 100, gy0 = F - 22, gy1 = F - 5; for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) img.px(x, y, DP[0]);
-  for (const [py, d] of [[gy0 + 3, 5], [gy0 + 10, 5]]) pipeH(img, gx0, py, gx1 - gx0, d, IR, 2);
-  for (let x = gx0 + 1; x < gx1; x += 3) for (let y = gy0; y < gy1; y++) { img.px(x, y, IR[2]); img.px(x + 1, y, x % 2 ? IR[1] : IR[1]); }
+// the hot-bed's brick: a header bond (every brick shows its 5 px end), soft red with a few flared dark headers from the kiln's hot face
+function headers(img, x, y, w, h, seed = 3) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const course = Math.floor(j / 4), bx = (i + (course % 2) * 3) % 5, brick = Math.floor((i + (course % 2) * 3) / 5), jt = j % 4 === 3 || bx === 0, hv = H(brick, course, seed);
+  if (jt) { img.px(x + i, y + j, FS[1]); continue; } let R = FS, t = 1; if (hv > 0.7) { R = SL; t = 2; } else if (hv < 0.3) t = 0; if (j % 4 === 0) t += 1; if (bx === 4 && hv > 0.5) t += 1; img.px(x + i, y + j, idx(R, t)); } }
+const propagator = () => mk(152, 72, (img) => { const F = 71, X0 = 6, X1 = 146, bedTop = F - 30;
+  // ---- the hot-bed: brick walls, a slate coping, an iron grating over the pipe chamber (the two hot pipes behind it), soot over the grating
+  headers(img, X0, bedTop, X1 - X0, 30, 5);
+  const gx0 = 56, gx1 = 98, gy0 = F - 23, gy1 = F - 5; for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) img.px(x, y, DP[0]);
+  for (const py of [gy0 + 3, gy0 + 11]) pipeH(img, gx0, py, gx1 - gx0, 5, IR, 2);
+  for (let x = gx0 + 1; x < gx1; x += 3) for (let y = gy0; y < gy1; y++) { img.px(x, y, IR[2]); img.px(x + 1, y, IR[1]); }
   box(img, gx0 - 2, gy0 - 2, gx1 - gx0 + 4, 2, IR, 2, { hi: 2 }); box(img, gx0 - 2, gy1, gx1 - gx0 + 4, 2, IR, 1, { hi: 1 }); vl(img, gx0 - 2, gy0, gy1 - gy0, IR[1]); vl(img, gx1 + 1, gy0, gy1 - gy0, IR[3]);
-  for (let y = gy0 - 8; y < gy0 - 2; y++) for (let x = gx0 + 2; x < gx1 - 2; x++) if (H(x >> 1, y >> 1, 3) > 0.55 - (y - gy0 + 8) * 0.06) on(img, x, y, step(img.get(x, y), -1));
-  // the flow and return pipes come in through the bed's west end from the boiler
-  for (const py of [gy0 + 3, gy0 + 10]) { pipeH(img, 0, py, X0 + 2, 5, IR, 2); rc(img, X0 - 1, py - 1, 2, 7, IR[3]); img.px(X0, py - 1, IR[4]); }
+  for (const x of [gx0 - 1, gx1]) for (const y of [gy0 - 1, gy1]) img.px(x, y, IR[4]);
+  for (let y = bedTop + 1; y < gy0 - 2; y++) for (let x = gx0 + 2; x < gx1 - 2; x++) if (H(x >> 1, y >> 1, 3) > 0.35 + (gy0 - y) * 0.05) on(img, x, y, step(img.get(x, y), -1));
+  // white salts crept out of the joints low down, algae on the foot course
+  for (const [x, y] of [[14, F - 9], [30, F - 13], [118, F - 6], [132, F - 14], [108, F - 18]]) { on(img, x, y, BN[0]); on(img, x + 1, y, BN[0]); on(img, x + 1, y + 1, FB[1]); }
+  for (let x = X0; x < X1; x++) if (H(x >> 1, 7, 4) > 0.45) { on(img, x, F - 1, GR[1]); if (H(x, 8, 4) > 0.6) on(img, x, F - 2, GR[2]); }
+  // the flow and return come in through the bed's west end from the boiler
+  for (const py of [gy0 + 3, gy0 + 11]) { pipeH(img, 0, py, X0 + 2, 5, IR, 2); rc(img, X0 - 1, py - 1, 2, 7, IR[3]); img.px(X0, py - 1, IR[4]); }
   slate(img, X0 - 1, bedTop - 3, X1 - X0 + 2, 4, { seed: 3, b: 2 });
-  // ---- the case: a deal front board, end boards, a back board; four sloping lights seen square (one propped open on its stay)
-  const fb = bedTop - 3; plank(img, X0 + 1, fb - 8, X1 - X0 - 2, 8, { seed: 4, b: 2 }); for (const x of [X0 + 1, X1 - 5]) plank(img, x, fb - 24, 4, 16, { vert: true, b: 2, seed: x });
-  plank(img, X0 + 5, fb - 26, X1 - X0 - 10, 3, { seed: 8, b: 1 });
-  const LW = Math.floor((X1 - X0 - 10) / 4); for (let k = 0; k < 4; k++) { const lx = X0 + 5 + k * LW, open = k === 2, yb = open ? fb - 15 : fb - 8, yt = open ? fb - 29 : fb - 23;
-    if (open) { // the dark of the case under the propped light: seed pans with seedlings up in rows
-      for (let y = fb - 15; y < fb - 8; y++) for (let x = lx; x < lx + LW; x++) img.px(x, y, y > fb - 11 ? LF[1] : LF[0]);
-      for (const [x, w] of [[lx + 3, 12], [lx + 17, 12]]) { pot(img, x + w / 2, fb - 8, w, 3, { kind: 'pan', algae: false, soil: true, seed: x }); for (let i = 1; i < w - 1; i += 2) { img.px(x + i, fb - 12, GR[3]); img.px(x + i, fb - 13, H(i, x, 2) > 0.5 ? GR[4] : GR[2]); } } }
-    const behind = (x, y) => (H(x >> 2, 1, 5) > 0.6 && y > yb - 5 && (x % 4 === 1) ? GR[2] : 0);
-    for (let p = 0; p < 3; p++) { const px0 = lx + 2 + p * Math.floor((LW - 4) / 3), pw = Math.floor((LW - 4) / 3) - (p < 2 ? 1 : 0); pane(img, px0, yt + 2, pw, yb - yt - 3, { algae: 0.25, fog: open ? 0.4 : 0.75, seed: k * 13 + p * 5, behind: open ? null : behind, glint: p === 2 }); for (let y = yt + 6; y < yb - 2; y += 5) for (let x = px0; x < px0 + pw; x++) on(img, x, y, GZ[4]); }
-    for (let p = 1; p < 3; p++) vl(img, lx + 1 + p * Math.floor((LW - 4) / 3), yt + 2, yb - yt - 3, DL[2]);
+  // ---- the case: deal end boards and front board, a back board; four sloping lights seen square, their glass lapped and fogged with the
+  // heat; the third propped open on its notched stay over pans of seedlings, a plunge thermometer in the bed
+  const fb = bedTop - 3; plank(img, X0 + 1, fb - 7, X1 - X0 - 2, 7, { seed: 4, b: 2 }); for (const x of [X0 + 1, X1 - 5]) plank(img, x, fb - 28, 4, 21, { vert: true, b: 2, seed: x });
+  plank(img, X0 + 5, fb - 29, X1 - X0 - 10, 3, { seed: 8, b: 1 });
+  const LW = Math.floor((X1 - X0 - 10) / 4); for (let k = 0; k < 4; k++) { const lx = X0 + 5 + k * LW, open = k === 2, yb = open ? fb - 16 : fb - 7, yt = open ? fb - 36 : fb - 26;
+    if (open) { for (let y = fb - 16; y < fb - 7; y++) for (let x = lx; x < lx + LW; x++) img.px(x, y, y > fb - 12 ? LF[1] : LF[0]);
+      for (const [x, w] of [[lx + 3, 12], [lx + 18, 12]]) { pot(img, x + w / 2, fb - 7, w, 3, { kind: 'pan', algae: false, soil: true, seed: x }); for (let i = 1; i < w - 1; i += 2) { img.px(x + i, fb - 11, GR[3]); img.px(x + i, fb - 12, H(i, x, 2) > 0.5 ? GR[4] : GR[2]); } }
+      vl(img, lx + 16, fb - 20, 10, BR[2]); vl(img, lx + 17, fb - 20, 10, BR[1]); img.px(lx + 16, fb - 21, BR[3]); img.px(lx + 17, fb - 21, BR[3]); }
+    const behind = (x, y) => (y > yb - 6 && x % 4 === 1 && H(x >> 2, 1, 5) > 0.5 ? GR[2] : 0);
+    const np = 3, pw0 = Math.floor((LW - 4) / np); for (let p = 0; p < np; p++) { const px0 = lx + 2 + p * pw0, pw = pw0 - (p < np - 1 ? 1 : 0); pane(img, px0, yt + 2, pw, yb - yt - 3, { algae: 0.22, fog: open ? 0.45 : 0.9, seed: k * 13 + p * 5, behind: open ? null : behind, glint: p === np - 1 }); for (let y = yt + 7; y < yb - 2; y += 6) for (let x = px0; x < px0 + pw; x++) { on(img, x, y, GZ[4]); on(img, x, y - 1, GZ[0]); } }
+    for (let p = 1; p < np; p++) vl(img, lx + 1 + p * pw0, yt + 2, yb - yt - 3, DL[2]);
     plank(img, lx, yt, LW, 2, { b: 3, seed: lx, end: false }); plank(img, lx, yb - 1, LW, 3, { b: 2, seed: lx + 1, end: false }); plank(img, lx, yt, 2, yb - yt + 2, { vert: true, b: 2, seed: lx + 2 }); plank(img, lx + LW - 2, yt, 2, yb - yt + 2, { vert: true, b: 3, seed: lx + 3 });
-    if (open) { // the notched stay: an iron bar from the front board up to the raised light's bottom rail
-      const sx = lx + LW - 6; for (let y = fb - 13; y < fb - 8; y++) { img.px(sx, y, IR[3]); img.px(sx + 1, y, (y % 2) ? IR[1] : IR[4]); } img.px(sx, fb - 9, IR[4]); }
-    for (const x of [lx + 4, lx + LW - 6]) { img.px(x, yb + 1, IR[4]); img.px(x + 1, yb + 1, IR[2]); } }
+    rc(img, lx + LW / 2 - 2, yb - 1, 4, 2, IR[3]); img.px(lx + LW / 2 + 1, yb - 1, IR[4]);
+    if (open) { const sx = lx + LW - 7; for (let y = fb - 14; y < fb - 7; y++) { img.px(sx, y, IR[3]); img.px(sx + 1, y, (y % 2) ? IR[1] : IR[4]); } rc(img, sx - 1, fb - 15, 3, 1, IR[4]); } }
   return []; });
-function slate2(img, x, y, w, h, o) { return slate(img, x, y, w, h, o); }
 
 // ================================================================ 9 the Mother-of-thorns: a briar mass grown round a fallen glazing frame
-const motherThorns = () => mk(220, 146, (img) => { const F = 145;
-  // the frame: a roof light 190 x 40, its long foot on the floor at the west, lifted to 92 over the floor at the east by the canes,
+const motherThorns = () => mk(222, 148, (img) => { const F = 147;
+  // the frame: a roof light 186 x 40, its foot buried in the thicket at the west, lifted to 92 over the floor at the east by the canes,
   // bowed up in the middle; (u along it, v across it, v = 0 its lower edge)
-  const A = [30, F - 5], th = 0.46, dx = Math.cos(th), dy = -Math.sin(th), nx = -Math.sin(th), ny = -Math.cos(th), Lf = 186, Wf = 40, bow = (u) => 5 * Math.sin(Math.PI * u / Lf);
+  const A = [30, F - 8], th = 0.46, dx = Math.cos(th), dy = -Math.sin(th), nx = -Math.sin(th), ny = -Math.cos(th), Lf = 186, Wf = 40, bow = (u) => 5 * Math.sin(Math.PI * u / Lf);
   const toUV = (x, y) => { const px = x + 0.5 - A[0], py = y + 0.5 - A[1], u = px * dx + py * dy, v = px * nx + py * ny - bow(u); return [u, v]; };
-  // ---- canes BEHIND the frame (dark, b 1), with the root crowns
-  const BACK = [[[118, F - 2], [102, F - 38], [76, F - 74], [46, F - 92], [20, F - 84], [10, F - 70]], [[122, F - 2], [142, F - 46], [162, F - 98], [186, F - 126], [206, F - 120], [214, F - 104]],
-    [[54, F - 1], [44, F - 30], [30, F - 58], [18, F - 66]], [[178, F - 1], [196, F - 38], [208, F - 76]], [[80, F - 72], [96, F - 108], [124, F - 128], [150, F - 124], [164, F - 112]]];
-  BACK.forEach((p, k) => cane(img, p, k < 2 ? 4 : 3, { seed: 50 + k, b: 1, tp: 9, leaves: k === 4 ? 9 : 0, leafB: 1 }));
+  const atUV = (u, v) => [A[0] + u * dx + (v + bow(u)) * nx, A[1] + u * dy + (v + bow(u)) * ny];
+  // ---- the far body of the thicket: dozens of arching canes laid over each other, the farthest darkest
+  for (let k = 0; k < 46; k++) { const x0 = 26 + H(k, 1, 5) * 178, w = 18 + H(k, 2, 5) * 44, sd = H(k, 3, 5) > 0.5 ? 1 : -1, mid = 1 - Math.min(1, Math.abs(x0 - 118) / 110), hgt = 14 + H(k, 4, 5) * (26 + 50 * mid);
+    const pts = [[x0, F - H(k, 5, 5) * 3], [x0 + sd * w * 0.3, F - hgt], [x0 + sd * w * 0.72, F - hgt * 0.86], [x0 + sd * w, F - hgt * 0.4 - H(k, 6, 5) * 8]];
+    cane(img, pts, k % 5 === 0 ? 3 : 2, { seed: 100 + k, b: k < 24 ? 0 : 1, thorns: k >= 18, tp: 7, leaves: k >= 30 ? 7 : 0, leafB: 1, taper: 0.3 }); }
+  const BACK = [[[118, F - 2], [104, F - 40], [80, F - 76], [52, F - 96], [26, F - 92], [12, F - 76], [10, F - 64]], [[124, F - 2], [140, F - 50], [158, F - 98], [184, F - 128], [206, F - 124], [216, F - 108], [218, F - 96]],
+    [[82, F - 74], [94, F - 110], [120, F - 132], [148, F - 128], [162, F - 114]]];
+  BACK.forEach((p, k) => cane(img, p, k < 2 ? 4 : 3, { seed: 50 + k, b: 1, tp: 9, leaves: k === 2 ? 8 : 10, leafB: 1, bloom: true }));
   // ---- the frame: painted rails flaked to the iron, sash bars every 19 px (two bent, one snapped), panes mostly smashed
   const cells = new Map(); const cellOf = (u, v) => [Math.floor((u - 4) / 19), v < Wf / 2 ? 0 : 1];
-  const state = (i, j) => { const k = i * 2 + j; if (!cells.has(k)) cells.set(k, H(i, j, 77) < 0.36 ? 'glass' : H(i, j, 78) < 0.45 ? 'shard' : 'hole'); return cells.get(k); };
+  const state = (i, j) => { const k = i * 2 + j; if (!cells.has(k)) cells.set(k, H(i, j, 77) < 0.42 ? 'glass' : H(i, j, 78) < 0.5 ? 'shard' : 'hole'); return cells.get(k); };
   const barOff = (i, v) => (i === 6 ? Math.sin(v / Wf * Math.PI) * 4 : i === 7 ? Math.sin(v / Wf * Math.PI) * 3 : 0);
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const [u, v] = toUV(x, y); if (u < 0 || u > Lf || v < 0 || v > Wf) continue;
-    const rail = u < 4 || u > Lf - 4 || v < 4 || v > Wf - 4, mid = Math.abs(v - Wf / 2) < 1.2; let bar = false, bi = -1; for (let i = 1; i < 10; i++) { const bu = 4 + i * 19 + barOff(i, v); if (Math.abs(u - bu) < 1.5) { bar = true; bi = i; } }
-    if (bi === 8 && v > Wf * 0.55 && v < Wf - 4) bar = false;                                                     // the snapped bar
-    if (rail || bar || mid) { const lit = rail ? (v > Wf - 4 ? 2 : u > Lf - 4 ? 1 : v < 4 ? -1 : 0) : bar ? (u % 19 > 9.5 ? 0 : 1) : 0, edge = rail && (v > Wf - 1.2 || u > Lf - 1.2 || u < 1 || v < 1); img.px(x, y, idx(PW, 2 + lit - (edge && lit < 1 ? 1 : 0))); continue; }
+    const rail = u < 3.5 || u > Lf - 3.5 || v < 3.5 || v > Wf - 3.5, mid = Math.abs(v - Wf / 2) < 1; let bar = false, bi = -1; for (let i = 1; i < 10; i++) { const bu = 4 + i * 19 + barOff(i, v); if (Math.abs(u - bu) < 1.1) { bar = true; bi = i; } }
+    if (bi === 8 && v > Wf * 0.55 && v < Wf - 4) bar = false;
+    if (rail || bar || mid) { let t = 2; if (rail) t = v > Wf - 1.3 ? 3 : u > Lf - 1.3 ? 3 : v < 1.3 || u < 1.3 ? 1 : 2; else if (bar) t = (u - 4) % 19 > 9.5 ? 1 : 2; img.px(x, y, PW[t]); continue; }
     const [ci, cj] = cellOf(u, v), st = state(ci, cj), lu = (u - 4) - ci * 19, lv = cj ? v - Wf / 2 : v;
     if (st === 'hole') continue;
-    if (st === 'shard') { const jag = 4 + 6 * H(Math.floor(lu / 2), ci * 3 + cj, 81) + (lv < 6 ? 6 : 0); if (lv > jag && lu > 2 && lu < 17) continue; }
-    let c = lv < 4 + H(Math.floor(lu / 2), ci, 83) * 3 ? (H(x >> 1, y >> 1, 84) > 0.5 ? GR[2] : GR[1]) : H(x >> 1, y >> 1, 85) > 0.78 ? MS[0] : lv > 14 ? GZ[1] : GZ[2];
-    img.px(x, y, c); }
-  // the broken glass edges catch the moon; a glint on each whole pane
-  for (let y = 1; y < img.h - 1; y++) for (let x = 1; x < img.w - 1; x++) { const c = img.get(x, y); if (!GZ.includes(c) && !GR.includes(c) && c !== MS[0]) continue; const [u, v] = toUV(x, y); if (u < 0 || u > Lf || v < 0 || v > Wf) continue; if (!img.a(x, y - 1) || !img.a(x + 1, y)) img.px(x, y, H(x, y, 86) > 0.5 ? MO[0] : GZ[5]); else if (!img.a(x, y + 1)) img.px(x, y, GZ[0]); }
-  flake(img, 0, 0, img.w, img.h, { seed: 7, dens: 0.22, cw: 3, ch: 3 });
-  for (let i = 0; i < 9; i++) { const u = 4 + i * 19 + 3, v = Wf / 2 + 4; if (state(i, 1) !== 'glass') continue; for (let s = 0; s < 5; s++) { const X = Math.round(A[0] + (u + 12 - s * 0.6) * dx + (v + 10 - s) * nx), Y = Math.round(A[1] + (u + 12 - s * 0.6) * dy + (v + 10 - s) * ny - bow(u)); on(img, X, Y, s < 2 ? MO[0] : GZ[5]); } }
+    if (st === 'shard') { const jag = 3 + 7 * H(Math.floor(lu / 2), ci * 3 + cj, 81) + (lu < 5 || lu > 14 ? 5 : 0); if (lv > jag) continue; }
+    const c = lv < 3 + H(Math.floor(lu / 2), ci, 83) * 3 ? (H(x >> 1, y >> 1, 84) > 0.5 ? GR[2] : GR[1]) : H(x >> 1, y >> 1, 85) > 0.8 ? MS[0] : lv > 13 ? GZ[1] : GZ[2]; img.px(x, y, c); }
+  // the broken glass edges catch the moon; a glint on each whole pane; the paint flaked off the rails in clusters
+  for (let y = 1; y < img.h - 1; y++) for (let x = 1; x < img.w - 1; x++) { const c = img.get(x, y); if (!GZ.includes(c) && c !== GR[1] && c !== GR[2] && c !== MS[0]) continue; const [u, v] = toUV(x, y); if (u < 0 || u > Lf || v < 0 || v > Wf) continue; if (!img.a(x, y - 1) || !img.a(x + 1, y)) img.px(x, y, H(x, y, 86) > 0.55 ? MO[0] : GZ[5]); else if (!img.a(x, y + 1)) img.px(x, y, GZ[0]); }
+  flake(img, 0, 0, img.w, img.h, { seed: 7, dens: 0.24, cw: 3, ch: 3 });
+  for (let i = 0; i < 9; i++) { if (state(i, 1) !== 'glass') continue; for (let s = 0; s < 5; s++) { const [X, Y] = atUV(4 + i * 19 + 14 - s * 0.5, Wf - 6 - s * 1.2); on(img, Math.round(X), Math.round(Y), s < 2 ? MO[0] : GZ[5]); } }
   // ---- the root crowns: gnarled dark knots where the canes come out of the ground
-  for (const [rx, rw] of [[118, 16], [54, 10], [178, 12]]) for (let i = 0; i < rw; i++) { const u = (i + 0.5) / rw, hh = Math.round(5 * Math.sin(u * Math.PI) + H(i, rx, 3) * 2); for (let j = 0; j < hh; j++) img.px(rx - rw / 2 + i, F - j, j === hh - 1 ? (u > 0.5 ? CANE[3] : CANE[2]) : H(i >> 1, j, rx) > 0.6 ? BK[2] : CANE[1]); }
-  // ---- canes IN FRONT of the frame: the thick ones over it, the thinner sprays out of the top, sprawlers on the floor, hangers
-  const FRONT = [[4, [[116, F - 2], [96, F - 24], [90, F - 58], [110, F - 86], [140, F - 98], [168, F - 90], [178, F - 76]]], [3, [[122, F - 2], [134, F - 22], [128, F - 62], [104, F - 108], [76, F - 122], [54, F - 116], [44, F - 104]]],
-    [3, [[52, F - 1], [64, F - 22], [60, F - 46], [40, F - 60], [24, F - 54]]], [3, [[178, F - 1], [170, F - 30], [186, F - 66], [202, F - 98], [198, F - 126], [182, F - 136]]],
-    [3, [[148, F - 60], [168, F - 48], [186, F - 58], [182, F - 80], [162, F - 82], [150, F - 70]]], [2, [[118, F - 1], [150, F - 6], [172, F - 14], [204, F - 8], [216, F - 14]]], [2, [[50, F - 1], [26, F - 6], [10, F - 22], [6, F - 40]]],
-    [2, [[104, F - 108], [96, F - 126], [108, F - 140], [124, F - 138]]], [2, [[140, F - 98], [150, F - 118], [140, F - 132]]], [1, [[198, F - 98], [208, F - 84], [212, F - 68]]], [1, [[60, F - 116], [44, F - 126], [32, F - 118]]], [2, [[90, F - 58], [70, F - 62], [56, F - 76], [52, F - 92]]]];
-  FRONT.forEach(([w, p], k) => cane(img, p, w, { seed: 70 + k, tp: w >= 3 ? 7 : 6, leaves: w >= 4 ? 0 : k > 6 ? 5 : 8, taper: w >= 3 ? 0.4 : 0.3 }));
-  for (const [x, y] of [[124, F - 140], [140, F - 135], [32, F - 121], [212, F - 70], [6, F - 43], [216, F - 17], [182, F - 139], [178, F - 139], [44, F - 107], [128, F - 142]]) hip(img, x, y);
-  // ---- the litter at its foot: shards of the fallen glass (green, a moon edge on their upper side), a curl of putty, dead leaves
-  for (const [x, w, h] of [[8, 7, 3], [20, 5, 2], [70, 8, 3], [86, 5, 2], [148, 6, 3], [196, 9, 3], [160, 4, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w - j * 2; i++) { const X = x + i + j, Y = F - j; if (img.a(X, Y)) continue; img.px(X, Y, j === h - 1 ? (i > (w - j * 2) / 2 ? MO[0] : GZ[5]) : i === 0 ? GZ[1] : GZ[2]); }
-  for (const [x, c] of [[30, RB[1]], [34, RB[2]], [100, BK[3]], [104, RB[1]], [136, RB[2]]]) { if (!img.a(x, F)) { img.px(x, F, c); img.px(x + 1, F, step(c, -1)); img.px(x + 1, F - 1, c); } }
+  for (const [rx, rw] of [[118, 18], [54, 12], [178, 14]]) for (let i = 0; i < rw; i++) { const u = (i + 0.5) / rw, hh = Math.round(6 * Math.sin(u * Math.PI) + H(i >> 1, rx, 3) * 2); for (let j = 0; j < hh; j++) img.px(Math.round(rx - rw / 2) + i, F - j, j === hh - 1 ? (u > 0.5 ? CANE[3] : CANE[2]) : H(i >> 1, j >> 1, rx) > 0.6 ? BK[2] : CANE[1]); }
+  // ---- canes IN FRONT of the frame: thick ones over it (nodes, bloom, big hooks), thinner sprays arching out of the top and down at the tips,
+  // sprawlers on the floor; the west foot of the frame buried in the near canes
+  const FRONT = [[4, [[116, F - 2], [104, F - 30], [100, F - 62], [112, F - 92], [136, F - 108], [160, F - 104], [174, F - 88], [180, F - 70]]], [4, [[124, F - 2], [132, F - 30], [124, F - 70], [104, F - 104], [78, F - 122], [56, F - 120], [42, F - 104], [38, F - 88]]],
+    [3, [[54, F - 1], [60, F - 24], [52, F - 50], [34, F - 64], [20, F - 58], [14, F - 44]]], [3, [[178, F - 1], [174, F - 34], [190, F - 70], [204, F - 98], [214, F - 112], [218, F - 98]]],
+    [2, [[118, F - 1], [146, F - 5], [170, F - 14], [198, F - 9], [216, F - 16], [220, F - 26]]], [2, [[50, F - 1], [28, F - 4], [12, F - 18], [6, F - 36]]],
+    [2, [[110, F - 98], [104, F - 124], [114, F - 140], [130, F - 142], [140, F - 134]]], [2, [[150, F - 106], [162, F - 124], [158, F - 136], [148, F - 140]]], [1, [[198, F - 90], [208, F - 80], [212, F - 66]]], [1, [[62, F - 120], [44, F - 130], [32, F - 124], [28, F - 112]]],
+    [2, [[100, F - 60], [80, F - 68], [64, F - 84], [62, F - 98]]], [3, [[36, F - 1], [32, F - 16], [44, F - 30], [62, F - 30], [72, F - 18], [76, F - 6]]], [2, [[20, F - 1], [26, F - 18], [40, F - 30], [46, F - 40]]], [2, [[160, F - 104], [178, F - 118], [188, F - 136], [180, F - 144]]]];
+  FRONT.forEach(([w, p], k) => cane(img, p, w, { seed: 70 + k, tp: w >= 3 ? 8 : 6, leaves: w >= 4 ? 7 : k > 5 ? 5 : 7, leafFrom: w >= 3 ? 0.5 : 0.2, taper: w >= 3 ? 0.45 : 0.3, bloom: w >= 3 }));
+  for (const [x, y] of [[140, F - 135], [136, F - 138], [28, F - 115], [212, F - 68], [6, F - 39], [220, F - 29], [180, F - 71], [176, F - 74], [38, F - 91], [218, F - 101], [14, F - 47], [148, F - 141]]) hip(img, x, y);
+  // ---- the litter at its foot: shards of the fallen glass (green, a moon edge on their upper side), dead leaves
+  for (const [x, w, h] of [[6, 7, 3], [86, 8, 3], [100, 5, 2], [150, 6, 3], [196, 9, 3], [162, 4, 2], [206, 5, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w - j * 2; i++) { const X = x + i + j, Y = F - j; if (img.a(X, Y)) continue; img.px(X, Y, j === h - 1 ? (i > (w - j * 2) / 2 ? MO[0] : GZ[5]) : i === 0 ? GZ[1] : GZ[2]); }
+  for (const [x, c] of [[94, RB[1]], [140, RB[2]], [190, BK[3]], [212, RB[1]]]) { if (!img.a(x, F)) { img.px(x, F, c); img.px(x + 1, F, step(c, -1)); img.px(x + 1, F - 1, c); } }
   return []; });
 
 export const ITEMS = [
