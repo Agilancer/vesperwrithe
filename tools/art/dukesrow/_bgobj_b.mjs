@@ -2,11 +2,11 @@
 import * as K from './_bgobj_kit.mjs';
 const { mk, at, hash, pn, Ls, Cr, DR, STU, St, Gd, Ir, Dp, Sk, Cd, Hl, Bk, Wd, Gr, Ea, Pl, Mi, Wt, Bn, YEW, BOX, Lf } = K;
 
-// water threads falling from a lip (y0) to a water line (y1) at the given xs: 1 px strands in two cool tones, broken, a small splash where each lands
-function threads(T, xs, y0, y1, sd = 3) { for (const x of xs) { for (let y = y0; y < y1; y++) { if (hash(x, (y + x * 5) >> 2, sd) > 0.84) continue; T.px(x, y, ((y + x) >> 2) % 3 === 0 ? Mi[2] : Mi[1]); } T.px(x - 1, y1 - 1, Mi[1]); T.px(x + 1, y1 - 1, Mi[2]); } }
+// water threads off a lip (y0) into the basin below (y1): a few uneven tapered streams, [x, width] each
+function threads(T, xs, y0, y1, sd = 3, cx = 145) { for (const [x, w] of xs) K.stream(T, x, y0, y1, w, { seed: sd + x, spread: Math.round((x - cx) / 6) }); }
 // green-black algae under a lip where the water runs: short hanging stains a step into the grass ramp
 function algae(T, x0, x1, y, len = 8, sd = 5) { for (let x = x0; x < x1; x += 2) { if (hash(x >> 1, 1, sd) > 0.55) continue; const l = 2 + Math.floor(hash(x, 2, sd) * len); for (let j = 0; j < l; j++) for (const i of [0, 1]) { const c = T.get(x + i, y + j); if (c >>> 24 && !(j > l * 0.6 && i)) T.px(x + i, y + j, j < 2 ? Gr[1] : K.Lf[2]); } } }
-// tufa: lumpy grotto rock in a box, set with a few dull shells (small fans of ribs); the lumps lit upper right
+// tufa: lumpy grotto rock in a box, the lumps lit upper right
 const tufa = K.tufa;
 
 // 5: the CASCADE FOUNTAIN: a rusticated grotto niche, a gilt lion mask, three scalloped basins stepping out, water falling lip to lip
@@ -31,7 +31,7 @@ export const cascadeFountain = () => mk(290, 290, (T) => { const cx = 145, yb = 
   K.basin(T, cx, b2, 82, 16, {}); K.basin(T, cx, b1, 48, 12, {});
   // the water: the jet from the mouth, threads off the scallops of each lip into the basin below, algae under the lips
   for (let y = my; y < b1 + 1; y++) { T.px(cx - 1, y, Mi[1]); T.px(cx, y, Mi[2]); if (y > my + 3 && (y & 3) === 0) T.px(cx + 1, y, Mi[1]); }
-  threads(T, [cx - 22, cx - 16, cx - 9, cx + 8, cx + 15, cx + 21], b1 + 4, b2 + 1, sd); threads(T, [cx - 39, cx - 31, cx - 24, cx - 13, cx + 12, cx + 23, cx + 30, cx + 38], b2 + 4, b3 + 1, sd + 1);
+  threads(T, [[cx - 19, 3], [cx - 5, 2], [cx + 15, 3]], b1 + 4, b2 + 1, sd); threads(T, [[cx - 36, 3], [cx - 15, 2], [cx + 11, 2], [cx + 33, 4]], b2 + 4, b3 + 1, sd + 1);
   algae(T, cx - 22, cx + 22, b1 + 12, 6, sd); algae(T, cx - 38, cx + 38, b2 + 16, 9, sd + 1); algae(T, cx - 88, cx + 88, b3 + 4, 6, sd + 2);
   K.moss(T, cx - nw / 2 - 40, yC - 32, cx + nw / 2 + 40, yC + 12, 0.12, 8);
 });

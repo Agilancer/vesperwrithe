@@ -14,9 +14,9 @@
 //             mrp_hover_stone_a     a thick dressed ward-stone on one continuous violet ward-ring seen edge-on, touching its underside
 //             mrp_hover_stone_b     a thin slab over a deep square keel, girt by a violet ring that passes round the keel, a rune alight
 //  C (chains) mrp_chain_bell_gallery an oak walk on an iron frame, small ward-bells hung along its bar
-//             mrp_chain_orb_gantry  an iron lattice gantry, a ward-orb lamp hung at its middle
+//             mrp_chain_orb_gantry  an iron-decked oak beam strapped with iron, a caged frosted orb lamp hung at its middle
 //             mrp_chain_gate_bar    a great iron-banded oak drop-bar, the Duke's ochre chain wound round it, his padlock at the middle
-//             mrp_chain_lectern     a hung reading platform: a round oak floor on a shallow turned bowl, a flattened boss under it
+//             mrp_chain_lectern     a hung reading platform: a flat oak deck, a slanted book-rest box hung on two straps under it
 //             mrp_chain_cradle      a glyph-cutter's cradle: planks on a long bearer, iron stirrups, a chisel bucket on a hook
 import { mk, fillR, rc, gl, idx, P, h3, legRole, top, bevel, bolt, nail, eyes, rune, spell, brace, block, corbel, console_,
   PL, ST, DP, IR, AU, BZ, GV, GB, IC, OC, MB, WD, BK, MO, OL } from './_plats_kit.mjs';

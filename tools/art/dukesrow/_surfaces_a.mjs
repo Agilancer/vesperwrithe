@@ -125,8 +125,11 @@ function stuccoQuoins() {
   // a settlement crack from the course down to the west
   crack(im, 96, sc + 14, 72, 12, LS, 5, { dir: 0.32, fork: true });
   // taken down to the night's value (the back wall keeps under the hero): honey render to a dusk honey, the stains a step under it
-  return recolour(im, [[[LS, 7], [LS, 5]], [[LS, 6], [LS, 4]], [[LS, 5], [LS, 3]], [[LS, 4], [EA, 4]], [[LS, 3], [LS, 2]], [[LS, 2], [LS, 1]], [[CR, 2], [CR, 0]], [[CR, 1], [LS, 2]],
-    [[LM, 3], [ST, 4]], [[LM, 2], [ST, 3]], [[LM, 1], [ST, 2]], [[LM, 0], [ST, 1]], [[AU, 3], [AU, 2]], [[AU, 2], [AU, 1]]]);
+  recolour(im, [[[LS, 7], [LS, 5]], [[LS, 6], [LS, 4]], [[LS, 5], [LS, 3]], [[LS, 4], [EA, 4]], [[LS, 3], [LS, 2]], [[LS, 2], [LS, 1]], [[CR, 2], [CR, 0]], [[CR, 1], [LS, 2]],
+    [[LM, 3], [GM, 1]], [[LM, 2], [LM, 0]], [[LM, 1], [GM, 0]], [[LM, 0], [BK, 2]], [[AU, 3], [AU, 2]], [[AU, 2], [AU, 1]]]);
+  // the colourwash is patchy: where it has worn, the render under it reads a step duller in broad soft clouds
+  for (let yy = 0; yy < S; yy++) for (let x = 0; x < S; x++) if (G(im, x, yy) === LS[3] && wash(x, yy) < -0.12) T(im, x, yy, FC, 1);
+  return im;
 }
 
 // 3. an espaliered pear trained as a five-armed candelabrum on wires, on a warm narrow-brick garden wall (English garden-wall bond:

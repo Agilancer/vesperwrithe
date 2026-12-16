@@ -16,7 +16,12 @@ function rakeBalustrade(T, steps, o = {}) { const h = o.h ?? 24, b = o.b ?? 2.6,
 export const horseshoeStair = () => mk(420, 190, (T) => { const cx = 210, yb = 189, rise = 8, n = 12, yT = yb - n * rise, sd = 101;
   K.vermic(T, 8, yT + 6, 412, yb, { ch: 12, bl: 30, seed: sd, b: 1.9, plain: true });
   K.coping(T, 10, 410, yT, { b: 2.4 });
-  K.balustrade(T, 10, 410, yT, { h: 34, b: 2.2, n: 5, urns: 'urn', uh: 18, seed: sd });
+  // the terrace balustrade, OPEN at each flight head between two piers (58 px clear), a pedestal between the two openings carries the great urn
+  const pier = (x0, w, h, uh) => { for (let y = yT - h; y < yT; y++) for (let x = x0; x < x0 + w; x++) { const j = y - (yT - h); T.px(x, y, at(DR, 2.3 + (x === x0 + w - 1 ? 0.9 : x === x0 ? -0.8 : 0) + (j < 2 ? 1.2 - j * 0.4 : j === 2 ? -1.2 : j === 6 ? -0.6 : 0) + (y >= yT - 5 ? (y === yT - 5 ? 0.8 : 0) : 0))); }
+    for (let y = yT - h - 3; y < yT - h; y++) for (let x = x0 - 2; x < x0 + w + 2; x++) T.px(x, y, at(DR, 2.3 + (y === yT - h - 3 ? 1.3 : y === yT - h - 1 ? -1.1 : 0.3) + (x >= x0 + w + 1 ? 0.5 : 0)));
+    K.castShadow(T, x0 - 2, x0 + w + 2, yT - h, 2); K.urn(T, x0 + w / 2, yT - h - 3, uh, { b: 2.4 }); };
+  K.balustrade(T, 10, cx - 88, yT, { h: 34, b: 2.2, n: 5, urns: 'urn', uh: 18, seed: sd }); K.balustrade(T, cx + 73, 410, yT, { h: 34, b: 2.2, n: 5, urns: 'urn', uh: 18, seed: sd + 1 });
+  pier(cx - 88, 12, 38, 18); pier(cx + 76, 12, 38, 18); pier(cx - 18, 36, 34, 26);
   // the landing's front, a step nearer: vermiculated, quoined; the grotto arch with radial voussoirs and the mask keystone
   const lw = 46; K.vermic(T, cx - lw, yT + 6, cx + lw, yb, { ch: 12, bl: 23, seed: sd + 2, b: 2.4, k: 2.6 }); for (let y = yT + 6; y < yb; y++) { T.px(cx + lw - 1, y, at(DR, 3)); T.px(cx - lw, y, at(DR, 1.4)); }
   const aw = 21, ah = 64, at0 = yb - ah, ar = aw, acy = at0 + ar, inA = (x, y) => y >= at0 && y < yb && x >= cx - aw && x < cx + aw && (y >= acy || (x + 0.5 - cx) ** 2 + (y + 0.5 - acy) ** 2 <= ar * ar);
@@ -75,9 +80,12 @@ export const dovecote = () => mk(200, 340, (T) => { const cx = 100, yb = 339, D 
     for (let a = -1.2 + (tier & 1) * 0.11; a < 1.25; a += 0.22) { const hx = Math.round(cx + Math.sin(a) * r), hw = Math.cos(a) > 0.55 ? 3 : Math.cos(a) > 0.3 ? 2 : 1; if (Math.abs(Math.sin(a)) > 0.93) continue;
       for (let y = ly - 6; y < ly; y++) for (let x = hx - 1; x < hx - 1 + hw; x++) { if (y === ly - 6 && hw === 3 && x !== hx) continue; T.px(x, y, Dp[0]); }
       if (hash(hx, tier, sd) > 0.62) { const l = 3 + Math.floor(hash(hx, tier + 5, sd) * 6); for (let j = 0; j < l; j++) { T.px(hx, ly + 2 + j, j < l / 2 ? Bn[0] : K.lit(T.get(hx, ly + 2 + j), 1)); } } } }
-  // the door: a stone surround, a plank door shut, strap hinges, a step
-  { const dw = 24, dh = 46, dx0 = cx - 16 - dw / 2; for (let y = S.p - dh - 6; y < S.p; y++) for (let x = dx0 - 4; x < dx0 + dw + 4; x++) { const inD = x >= dx0 && x < dx0 + dw && y >= S.p - dh; T.px(x, y, inD ? at(Wd, 1 + (((x - dx0) % 6) === 0 ? -1 : 0) + (x === dx0 + dw - 1 ? 0.6 : 0)) : at(Ls, 3 + tone(x, r) + (y === S.p - dh - 6 ? 1 : 0) + (x === dx0 + dw + 3 ? 0.6 : 0))); }
-    for (const hy of [S.p - dh + 8, S.p - 12]) { T.hline(dx0 + 1, dx0 + 15, hy, Ir[1]); T.px(dx0 + 15, hy, Ir[2]); } T.px(dx0 + dw - 5, S.p - 22, Ir[3]); T.px(dx0 + dw - 5, S.p - 21, Ir[1]); }
+  // the doorway: a stone frame (jambs, a flat lintel, a keystone) round a dark opening 42 x 72 that he can walk through, cut down through the plinth to a worn sill
+  { const dw = 42, dh = 72, x0 = cx - dw / 2, x1 = x0 + dw, top = yb - dh; K.doorway(T, cx, yb, { w: dw, h: dh, kind: 'arch', fan: 0, R: Ls, b: 2.7, j: 5 });
+    for (let y = top - 8; y < top; y++) for (let x = x0 - 6; x < x1 + 6; x++) { const j = y - (top - 8); T.px(x, y, at(Ls, 2.7 + tone(x, r) * 0.6 + (j < 2 ? 1.1 - j * 0.4 : j === 7 ? -1.3 : 0) + (x >= x1 + 5 ? 0.5 : x === x0 - 6 ? -0.6 : 0))); }
+    T.poly([[cx - 5, top - 10], [cx + 5, top - 10], [cx + 4, top + 1], [cx - 4, top + 1]], (x, y) => at(Ls, 2.7 + (x >= cx + 1 ? 1 : 0.2) + (y === top - 10 ? 0.7 : 0)));
+    K.castShadow(T, x0 - 6, x1 + 6, top, 3);
+    for (let y = yb - 3; y < yb; y++) for (let x = x0 - 9; x < x1 + 9; x++) T.px(x, y, at(Ls, 2.6 + (y === yb - 3 ? 1.1 : y === yb - 1 ? -1.1 : 0) + (x >= x1 + 8 ? 0.5 : 0))); }
   // the eave: dentils along the curve, a lit lip, cast shadow
   for (let j = 0; j < D.eave; j++) { const y = S.e + j; for (let x = cx - r - 4; x < cx + r + 4; x++) { const tn = tone(x, r + 4); let t = 3.2 + tn + (j === 0 ? 1.1 : j === 1 ? 0.4 : j === 3 ? -1 : 0); if (j >= 4 && j < 7 && Math.floor(arc(x, r + 4) + 300) % 4 === 0) t = 1.6 + tn; if (j === 7) t = 2 + tn; T.px(x, y, at(Ls, t)); } }
   K.castShadow(T, cx - r - 4, cx + r + 4, S.d, 3);

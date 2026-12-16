@@ -403,7 +403,7 @@ export function cantedBay(T, o) { const { cx, yb } = o, fw = o.fw ?? 76, sw = o.
   castShadow(T, xL - 3, xR + 3, yG, 2); castShadow(T, xL - 4, xR + 4, yC + PROFILES.cornice.length, 5);
   // the windows: the front a full sash on each storey, the side faces a narrow light each, foreshortened (two panes across)
   const lt = o.lit ?? {}, ww = o.ww ?? 24, sww = Math.max(8, sw - 10);
-  for (const [x0, x1, d] of F) { const wx = (x0 + x1) / 2, w = d ? sww : ww, A = d ? 2 : 3, k = d ? 'L' : 'F', bb = b + d * 0.7;
+  for (const [x0, x1, d] of F) { const wx = (x0 + x1) / 2, w = d ? sww : ww, A = d ? 2 : 3, k = d < 0 ? 'L' : d > 0 ? 'R' : 'F', bb = b + d * 0.7;
     sash(T, wx, yG - 5 - 40 - 40, w, 40, { head: d ? 'hood' : 'tri', lit: lt[k + 'n'], nx: d ? 2 : 3, arch: A, b: bb, balc: !d && o.balc, seed: sd + 7 + d });
     sash(T, wx, yb - plH - 34 - 8, w, 34, { head: d ? 'hood' : 'key', lit: lt[k + 'g'], nx: d ? 2 : 3, arch: A, b: bb, seed: sd + 9 + d }); }
   // the arrises: the shaded face's last column a step darker, the lit face's first a step lighter (glass and gilt kept)
@@ -472,7 +472,7 @@ export function carve(T, M, x0, y0, x1, y1, parts) { for (let y = y0; y < y1; y+
 // ---- the DOVECOTE, one design for the bgobj (drb_dovecote) and the far silhouette (par_sil_dovecote_vane) -------------------------------------------------------------
 // a round drum of garden brick r 54 x 150 on a stone plinth, two stone rat courses, three tiers of ledged holes under a dentil eave, a lead OGEE cap 56 high with
 // rolls, an open glover (the pigeons' lantern) 22 high, its own little ogee, a gilt ball and the gilt DOVE VANE (a dove flying over an arrow, compass arms)
-export const DOVE = { r: 54, plinth: 10, drum: 150, rats: [40, 96], eave: 8, cap: 56, glR: 12, glover: 22, cap2: 14, ball: 5, vane: 34 };
+export const DOVE = { r: 54, plinth: 10, drum: 150, rats: [82, 100], eave: 8, cap: 56, glR: 12, glover: 22, cap2: 14, ball: 5, vane: 34 };
 export const ogeeW = (q) => 1 - q * q * (3 - 2 * q);
 // the heights of each stage over yb (scaled), shared by both painters
 export function doveStages(yb, s = 1) { const D = DOVE, Rd = (v) => Math.round(v * s); const p = yb - Rd(D.plinth), d = p - Rd(D.drum), e = d - Rd(D.eave), c = e - Rd(D.cap), g = c - Rd(D.glover), c2 = g - Rd(D.cap2), b = c2 - Rd(D.ball), v = b - Rd(D.vane);
@@ -488,7 +488,16 @@ export function vaneDraw(set, cx, foot, s = 1) { const h = Math.round(DOVE.vane 
 
 // TUFA: the grotto's rough lining (vermiculate lumps lit upper right, a few shells set in it); o.b darkens it where it lies deep in shade
 export function tufa(T, x0, y0, x1, y1, inside, sd = 6, o = {}) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; const n = vnoise(x / 5, y / 4, sd), m = vnoise((x + 3) / 5, (y - 3) / 4, sd); T.px(x, y, at(Ls, (o.b ?? 1.2) + (n > 0.62 ? 1 : n < 0.3 ? -0.6 : 0.3) + (m < n - 0.12 ? 0.6 : 0))); }
-  for (let i = 0; i < 14; i++) { const x = Math.floor(x0 + 4 + hash(i, 1, sd) * (x1 - x0 - 8)), y = Math.floor(y0 + 6 + hash(i, 2, sd) * (y1 - y0 - 10)); if (!inside(x, y) || !inside(x + 4, y + 3)) continue; for (let k = 0; k < 5; k++) T.px(x + k, y + 2 - (k === 2 ? 2 : k === 1 || k === 3 ? 1 : 0), (o.b ?? 1.2) < 1 ? (k < 3 ? Ls[3] : Bn[0]) : Bn[k < 3 ? 1 : 2]); T.hline(x + 1, x + 3, y + 3, (o.b ?? 1.2) < 1 ? Ls[1] : Bn[0]); T.px(x + 2, y + 1, Bn[0]); } }
+  if (o.shells) for (let i = 0; i < 14; i++) { const x = Math.floor(x0 + 4 + hash(i, 1, sd) * (x1 - x0 - 8)), y = Math.floor(y0 + 6 + hash(i, 2, sd) * (y1 - y0 - 10)); if (!inside(x, y) || !inside(x + 4, y + 3)) continue; for (let k = 0; k < 5; k++) T.px(x + k, y + 2 - (k === 2 ? 2 : k === 1 || k === 3 ? 1 : 0), (o.b ?? 1.2) < 1 ? (k < 3 ? Ls[3] : Bn[0]) : Bn[k < 3 ? 1 : 2]); T.hline(x + 1, x + 3, y + 3, (o.b ?? 1.2) < 1 ? Ls[1] : Bn[0]); T.px(x + 2, y + 1, Bn[0]); } }
+
+// a falling THREAD of water from a lip (y0) to the water below (y1): w0 px wide at the lip, tapering as it falls, the moon down its right edge (a brighter
+// glint in short runs, never dots), the left edge a step darker, breaking into short runs only in its last fifth; a low splash where it lands
+export function stream(T, x, y0, y1, w0 = 3, o = {}) { const sd = o.seed ?? 3, L = Math.max(1, y1 - y0);
+  const sp = o.spread ?? 0; T.hline(x - Math.floor(w0 / 2) - 1, x + Math.ceil(w0 / 2), y0 - 1, Mi[2]);
+  for (let y = y0; y < y1; y++) { const t = (y - y0) / L, w = Math.max(1, Math.round(w0 * (1 - 0.6 * t))), xc = x + Math.round(sp * Math.sqrt(Math.min(1, t * 2.2))), xl = xc - Math.floor((w - 1) / 2);
+    if (t > 0.8 && hash(x, y >> 1, sd) > 0.55) continue;
+    for (let i = 0; i < w; i++) { let c = w > 1 && i === 0 ? Mi[1] : Mi[2]; if (i === w - 1 && w > 1 && hash(x, (y + x) >> 2, sd + 1) > 0.62) c = Cd[4]; T.px(xl + i, y, c); } }
+  x += sp; if (o.splash !== false) { T.hline(x - 2, x + 2, y1 - 1, Mi[1]); T.hline(x - 1, x + 1, y1 - 2, Mi[2]); T.px(x + 2, y1 - 2, Mi[1]); for (const s of [-1, 1]) { const dx = x + s * 4; T.px(dx, y1 - 4, Mi[2]); T.px(dx + s, y1 - 4, Mi[1]); } } }
 
 // the CLOCK TURRET of the coach house (one design for drb_coach_house and par_coach_yard): a stucco base with a plum dial and gilt ticks, an open lantern,
 // a little lead dome and the gilt vane, a running horse over the arrow (pointing into the wind, from the right); tb = the ridge it stands on
