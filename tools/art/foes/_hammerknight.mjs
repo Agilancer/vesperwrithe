@@ -9,20 +9,20 @@ import { plateRig, collapse, FG, LE, WD, SM, f, add, sub, len, lerp, unit, neg, 
 
 const BK = FG.black, MS = FG.moss, HN = FG.porcelain, K = 1.1;
 // ---- the great helm: 0-6 black steel, k the slit and the breaths, e E c the oath-light, u p q r s t the horns (bone, dark
-// to light). The near horn is set in a socket on the side of the helm at the brow, three above the slit: thick at the
-// root, it runs back past the nape, turns up behind the crown and curls forward to a point four over it, lit along its
-// top and front, dark beneath and behind. The far horn is the same curve a step darker: only its tip shows, rising from
+// to light). The near horn is set in a socket on the side of the helm at the brow, three above the slit: three thick at
+// the root, it runs back past the nape thinning to two, turns up behind the crown and curls forward to a one-pixel point
+// four over it, lit along its top and front, dark beneath and behind (open in front, never a ring). The far horn is the same curve a step darker: only its tip shows, rising from
 // behind the crown
 const HELM = { at: [9, 18], mt: [9, 5], shear: 0.16, pal: { u: HN[0], p: HN[1], q: HN[2], r: HN[3], s: HN[4], t: HN[5] }, g: [
   '..................',
-  '...srq............',
-  '..qsp.............',
-  '..qr..rqp.........',
-  '..qr.pru..........',
-  '..qrs1223344455...',
-  '...qsssss2445556..',
-  '...1qrrrr2445556..',
-  '...11pppp2445556..',
+  '....rq............',
+  '...s..............',
+  '..ps....qp........',
+  '..pr...uq.........',
+  '..prs1223344455...',
+  '...psssss2445556..',
+  '...11pprr2445556..',
+  '...1122pp2445556..',
   '...1122334444556..',
   '...11223kkkkeEek..',
   '...1122334444c56..',
@@ -135,11 +135,11 @@ const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
 // radius to the other. Mostly dither, thickening toward the head; solid only as a rim a pixel or two wide along the
 // head's outer path, the rim broken where the sweep began
 const HE = 5.5;
-function pathOf(pa, pb) {
+function pathOf(pa, pb, tail = 0.3) {
   const c = solve(pb).shN, ta = tipOf(pa, HL + HE), tb = tipOf(pb, HL + HE);
   const a0 = Math.atan2(ta[1] - c[1], ta[0] - c[0]); let a1 = Math.atan2(tb[1] - c[1], tb[0] - c[0]);
   while (a1 < a0) a1 += Math.PI * 2;                                   // clockwise on screen: back, over the top, forward, down
-  return { c, a0, a1, ra: len(sub(ta, c)), rb: len(sub(tb, c)), w: 2 * HE };
+  return { c, a0, a1, ra: len(sub(ta, c)), rb: len(sub(tb, c)), w: 2 * HE, tail };
 }
 function drawPath(L, T, fp) {
   const c = T(fp.c), R1 = Math.max(fp.ra, fp.rb) + 1;
@@ -149,7 +149,7 @@ function drawPath(L, T, fp) {
     const t = (an - fp.a0) / (fp.a1 - fp.a0); if (t > 1) continue;
     const d = lerp(fp.ra, fp.rb, t) - r; if (d < 0 || d > fp.w) continue;
     const bz = bayer(x, y); let col = 0;
-    if (d < (t > 0.6 ? 2 : 1)) col = t > 0.3 ? SM[t > 0.7 ? 3 : 2] : bz < t * 2.4 ? SM[2] : 0;   // the rim, broken at the tail
+    if (d < (t > 0.6 ? 2 : 1)) col = t > fp.tail ? SM[t > 0.7 ? 3 : 2] : bz < (t / fp.tail) ** 1.6 * 0.72 ? SM[2] : 0;   // the rim, broken at the tail
     else { const v = t ** 1.3 * (1 - (d - 1) / fp.w) * 0.62; if (bz < v) col = SM[d < 4 && t > 0.5 ? 1 : 0]; }
     if (col) L.px(x, y, col);
   }
@@ -176,10 +176,11 @@ function anims() {
   const p3 = P({ hip: [4, 26], lean: 30, curl: 10, tw: 0.9, anT: [30, 22], w: 63, both: -6, fn: [12, 0, 0], ff: [-10, 1.5, 22], ht: 6, rev: 0 });
   const p4 = P({ hip: [4, 25.5], lean: 31, curl: 11, tw: 0.9, anT: [30, 21], w: 63, both: -6, fn: [12, 0, 0], ff: [-10, 1.5, 22], ht: 10, rev: 0 });
   const p5 = P({ hip: [2, 30], lean: 14, curl: 4, tw: 0.4, anT: [22, 30], w: 45, both: -6, fn: [9.5, 2, -6], ff: [-8, 0.5, 8], ht: 4 });
-  const p6 = { ...mix(p5, GUARD, 0.6), fn: [7, 0, 0], ff: [-7, 0, 0], w: 26, both: -6, rev: 1 };
+  const rest = solve(P({})).armN.hand;           // where the fists come to at rest (the arm at its stretch), so f6 sets the head down where idle has it
+  const p6 = { ...mix(p5, GUARD, 0.6), anT: [rest[0], -rest[1]], fn: [7, 0, 0], ff: [-7, 0, 0], w: 26, both: -6, rev: 1 };
   const pound = { loop: false, frames: [
     f(8, p0), f(20, p1),
-    f(3, { ...p2, path: pathOf(p1, p2) }, { hit: [-23, -105, 64, 56] }),
+    f(3, { ...p2, path: pathOf(p1, p2, 0.5) }, { hit: [-23, -105, 64, 56] }),
     f(4, { ...p3, path: pathOf(p2, p3) }, { hit: [19, -81, 50, 69], ev: 'quake', pt: [63, -18] }),
     f(18, p4), f(12, p5), f(8, p6),
   ] };
