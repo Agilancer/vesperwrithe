@@ -135,13 +135,16 @@ export function bell(img, cx, y, h, o = {}) { const R = o.R || BZ, b = o.b ?? 3,
   if (o.clapper) { rc(img, cx - 1, y + h, 3, 2, IR[2]); img.px(cx + 1, y + h, IR[4]); } }
 
 // ---------------------------------------------------------------- chain: flat links and edge links alternate along a polyline
-export function chain(img, pts, o = {}) { const p = o.p ?? 3, R = o.R || IR, b = o.b ?? 3, hole = o.hole === undefined ? DP[0] : o.hole; let last = -99, k = 0;
+// A flat link is a 5 x 3 ring (its eye shows what is behind it unless o.hole is a colour), an edge link a 3 px bar; a dark separation
+// pixel under each link on its shadow side. o.clip(x, y) keeps the chain to where it is in sight (a chain wrapping round a stone).
+export function chain(img, pts, o = {}) { const p = o.p ?? 3, R = o.R || IR, b = o.b ?? 3, hole = o.hole ?? null, clip = o.clip || (() => true); let last = -99, k = 0;
+  const put = (x, y, c) => { if (clip(x, y)) img.px(x, y, c); };
   along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s - last < p) return; last = s; const flat = k++ % 2 === 0, horiz = Math.abs(dx) >= Math.abs(dy), X = Math.round(x), Y = Math.round(y);
-    if (flat) { const pix = horiz ? [[-2, 0, 0], [-1, -1, 1], [0, -1, 2], [1, -1, 1], [2, 0, 0], [-1, 1, -1], [0, 1, -1], [1, 1, -1]] : [[0, -2, 1], [-1, -1, -1], [1, -1, 1], [-1, 0, -1], [1, 0, 2], [-1, 1, -1], [1, 1, 0], [0, 2, -1]];
-      for (const [i, j, d] of pix) img.px(X + i, Y + j, idx(R, b + d)); if (hole) for (let q = -1; q <= 1; q++) img.px(X + (horiz ? q : 0), Y + (horiz ? 0 : q), hole); }
-    else { const pix = horiz ? [[-1, 0, 1], [0, 0, 2], [1, 0, 0]] : [[0, -1, 1], [0, 0, 2], [0, 1, 0]]; for (const [i, j, d] of pix) img.px(X + i, Y + j, idx(R, b + d)); } }, 0.25); }
-// the Duke's ochre chain (heavier links, p 4)
-export const dukeChain = (img, pts, o = {}) => chain(img, pts, { R: OC, b: 2, p: 4, ...o });
+    if (flat) { const pix = horiz ? [[-2, 0, 0], [-1, -1, 1], [0, -1, 2], [1, -1, 2], [2, 0, 1], [-1, 1, -1], [0, 1, -1], [1, 1, 0]] : [[0, -2, 1], [-1, -1, -1], [1, -1, 1], [-1, 0, -1], [1, 0, 2], [-1, 1, -1], [1, 1, 0], [0, 2, -1]];
+      for (const [i, j, d] of pix) put(X + i, Y + j, idx(R, b + d)); if (hole) put(X, Y, hole); if (o.sep !== false) { if (horiz) { put(X - 1, Y + 2, R[0]); put(X, Y + 2, R[0]); } else put(X - 2, Y, R[0]); } }
+    else { const pix = horiz ? [[-1, 0, 1], [0, 0, 2], [1, 0, 0]] : [[0, -1, 1], [0, 0, 2], [0, 1, 0]]; for (const [i, j, d] of pix) put(X + i, Y + j, idx(R, b + d)); if (o.sep !== false) { if (horiz) put(X, Y + 1, R[0]); else put(X - 1, Y, R[0]); } } }, 0.25); }
+// the Duke's ochre chain (heavier links)
+export const dukeChain = (img, pts, o = {}) => chain(img, pts, { R: OC, b: 2, p: 3.5, ...o });
 // a padlock: a shackle loop over a body with a keyhole; s = 1 (7 x 9) or 2 (10 x 13); ochre-brass, dulled
 export function padlock(img, x, y, s = 1) { const w = s > 1 ? 10 : 7, bh = s > 1 ? 8 : 5, sh = s > 1 ? 5 : 4;
   for (let j = 0; j < sh; j++) { const r = j === 0; for (const i of [1, w - 2]) img.px(x + i, y + j, IR[i > 2 ? 4 : 2]); if (r) for (let i = 2; i < w - 2; i++) img.px(x + i, y, IR[i > w / 2 ? 4 : 3]); }

@@ -10,7 +10,7 @@
 //                                                         chevron and three roundels, a helm and torse, a motto scroll; the paint crazed and damp at its point
 //  sw_tool_rack     Sexton's tool rack        70x64 [10] a weathered oak rail in iron holdfasts: a clay-crusted grave spade, a mattock resting on two pegs,
 //                                                         a half-moon turf iron and a long iron grave probe
-//  sw_fee_board     Table of burial fees      40x58 [38] an arch-headed black board in a moulded frame: crossed spade and mattock in the lunette, a heading
+//  sw_fee_board     Table of burial fees      40x58 [38] a square black board in a moulded frame under a cornice: crossed spade and mattock, a heading
 //                                                         and ruled rows of items and sums in cream paint; flaking, damp at the foot
 //  sw_hearse_ring   Hearse-horse ring         32x48 [34] a dressed freestone pad leaded with an iron staple, a heavy tethering ring rubbed bright, a canvas
 //                                                         nosebag hung on it by its leather strap
@@ -33,7 +33,7 @@
 //                                                         band and verdigris, the clapper, a lever and the bell rope falling to a whipped tail (bell device)
 //  sc_lowering_webs Lowering webs on a hook   34x86     an S-hook from a ceiling eye holding canvas lowering webs folded in a hank with their oak toggles and
 //                                                         a coiled lowering rope; clay on the bights
-//  sc_herb_bunches  Rue and rosemary drying   64x50     a lath slung on two cords from ceiling hooks, five bunches hung head down and tied with twine, each
+//  sc_herb_bunches  Rue and rosemary drying   64x50     a lath slung on two cords from ceiling hooks, four bunches hung head down and tied with twine, each
 //                                                         tapering to one tail: silver-green rosemary, blue-green rue with its dry yellow heads
 //  sc_pall_pole     Funeral pall on a pole    70x62     a black velvet pall hung over a turned pole slung on cords: a great bone-white cross, a bone border at
 //                                                         the hem, a dull fringe, folds in three tones
@@ -212,30 +212,33 @@ const toolRack = () => mk(70, 64, (img) => {
   return []; });
 
 // ------------------------------------------------------------ sw_fee_board
-// an arch-headed board in a black moulded frame, nailed at the crown and the foot corners: crossed spade and mattock painted in the lunette, a heading,
+// a square board in a black moulded frame under a moulded cornice (never arch-headed: with writing that is a headstone), nailed at its foot corners:
+// crossed spade and mattock painted at its head, a heading,
 // a rule, rows of items and their sums in cream; the paint flaking to grey wood, damp at the foot
-const feeBoard = () => mk(40, 58, (img) => { const x0 = 3, x1 = 36, yA = 19, y1 = 54, cxA = 20, rA = 17;
+const feeBoard = () => mk(40, 58, (img) => { const x0 = 3, x1 = 36, yA = -99, y1 = 56, cxA = 20, rA = 17;
   const inw = (x, y) => { const X = x + 0.5, Y = y + 0.5; if (Y > y1 + 1 || X < x0 || X > x1 + 1) return -1; const side = Math.min(X - x0, x1 + 1 - X, y1 + 1 - Y); return Y < yA ? Math.min(side, rA - Math.hypot(X - cxA, Y - yA)) : side; };
-  for (let y = 1; y <= y1; y++) for (let x = x0; x <= x1; x++) { const d = inw(x, y); if (d < 0) continue;
+  for (let y = 5; y <= y1; y++) for (let x = x0; x <= x1; x++) { const d = Math.min(inw(x, y), y - 4.5); if (d < 0) continue;
     // the outward facing at this point of the frame
     const X = x + 0.5, Y = y + 0.5; let nx = 0, ny = 0; if (Y < yA && rA - Math.hypot(X - cxA, Y - yA) <= Math.min(X - x0, x1 + 1 - X)) { const L = Math.hypot(X - cxA, Y - yA) || 1; nx = (X - cxA) / L; ny = (Y - yA) / L; } else { const m = Math.min(X - x0, x1 + 1 - X, y1 + 1 - Y); if (m === X - x0) nx = -1; else if (m === x1 + 1 - X) nx = 1; else ny = 1; }
     const f = nx * 0.6 - ny * 0.8; let c;
     if (d < 1) c = f > 0.3 ? BK[4] : f < -0.3 ? BK[1] : BK[2]; else if (d < 2) c = BK[3]; else if (d < 3) c = f > 0.3 ? BK[1] : BK[3];
     else c = H(x >> 2, y >> 1, 6) > 0.9 ? HR[1] : BK[1];
     img.px(x, y, c); }
-  // crossed spade and mattock in the lunette
-  pole(img, 13, 17, 24, 8, 2, CR, 2); pole(img, 27, 17, 16, 8, 2, CR, 2);
-  img.poly([[13.5, 6.5], [16.5, 4], [19.5, 7.5], [16.5, 10]], CR[2]); for (const [x, y] of [[16, 4], [17, 5], [18, 6], [19, 7]]) img.px(x, y, CR[3]);
-  for (let s = -4; s <= 4; s++) { const X = Math.round(24 + s * 0.6), Y = Math.round(8 + s * 0.8); img.px(X, Y, s > 0 ? CR[1] : CR[3]); img.px(X + 1, Y, CR[2]); }
+  // crossed spade and mattock at its head
+  pole(img, 13, 19, 24, 10, 2, CR, 2); pole(img, 27, 19, 16, 10, 2, CR, 2);
+  img.poly([[13.5, 8.5], [16.5, 6], [19.5, 9.5], [16.5, 12]], CR[2]); for (const [x, y] of [[16, 6], [17, 7], [18, 8], [19, 9]]) img.px(x, y, CR[3]);
+  for (let s = -4; s <= 4; s++) { const X = Math.round(24 + s * 0.6), Y = Math.round(10 + s * 0.8); img.px(X, Y, s > 0 ? CR[1] : CR[3]); img.px(X + 1, Y, CR[2]); }
   // the heading, a rule, the rows of items and sums, a closing rule
-  letters(img, 8, 21, 24, 1, { ink: CR[3], seed: 11, gh: 4, head: true, centre: true });
-  for (let x = 7; x <= 32; x++) img.px(x, 27, CR[1]);
-  for (let r = 0; r < 5; r++) { letters(img, 7, 30 + r * 4, 17, 1, { ink: CR[2], seed: 20 + r, gh: 2 }); letters(img, 27, 30 + r * 4, 6, 1, { ink: CR[2], seed: 40 + r, gh: 2 }); }
-  for (let x = 7; x <= 32; x++) img.px(x, 50, CR[1]);
+  letters(img, 8, 23, 24, 1, { ink: CR[3], seed: 11, gh: 4, head: true, centre: true });
+  for (let x = 7; x <= 32; x++) img.px(x, 29, CR[1]);
+  for (let r = 0; r < 5; r++) { letters(img, 7, 32 + r * 4, 17, 1, { ink: CR[2], seed: 20 + r, gh: 2 }); letters(img, 27, 32 + r * 4, 6, 1, { ink: CR[2], seed: 40 + r, gh: 2 }); }
+  for (let x = 7; x <= 32; x++) img.px(x, 52, CR[1]);
   // flaking: patches of bare grey wood; damp darkening the foot
-  for (const [x, y, w, h] of [[29, 34, 3, 2], [10, 46, 4, 2], [31, 12, 2, 3], [6, 24, 2, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) < w + h - 2) img.px(x + i, y + j, j === 0 ? RB[2] : RB[1]);
-  shade(img, x0, 48, 34, 7, 1, (x, y) => y > 51 || H(x >> 1, 3, 8) > 0.55);
-  nail(img, 19, 3, I); nail(img, 5, 51, I); nail(img, 33, 51, I); rustRun(img, 33, 53, 2, 1);
+  for (const [x, y, w, h] of [[29, 36, 3, 2], [10, 48, 4, 2], [31, 14, 2, 3], [6, 26, 2, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) < w + h - 2) img.px(x + i, y + j, j === 0 ? RB[2] : RB[1]);
+  shade(img, x0, 50, 34, 7, 1, (x, y) => y > 53 || H(x >> 1, 3, 8) > 0.55);
+  nail(img, 5, 53, I); nail(img, 33, 53, I); rustRun(img, 33, 55, 2, 1);
+  // the cornice over it, a moulded cap that sheds the rain: lit top, its drip, the cove in shadow
+  for (let x = 1; x <= 38; x++) { img.px(x, 1, x > 30 ? BK[4] : BK[3]); img.px(x, 2, x === 38 ? BK[4] : BK[3]); img.px(x, 3, BK[1]); if (x > 1 && x < 38) img.px(x, 4, x === 37 ? BK[3] : BK[2]); }
   return []; });
 
 // ------------------------------------------------------------ sw_hearse_ring
@@ -262,6 +265,6 @@ export const ITEMS = [
   lift(item('sw_watch_lantern', 'The Lantern Watch\'s lantern: a square horn-paned iron lantern hung from a wall arm that rises into the Watch\'s crook, the Watch\'s madder rag knotted on the arm; flame at ~82 (flames)', 'wall', watchLantern), 72),
   lift(item('sw_hatchment', 'A funeral hatchment: a lozenge board in a black moulded frame on a ring and nail, per pale sable and argent, a gold shield with a black chevron and roundels, helm, torse, mantling and motto scroll; crazed and damp at its point', 'wall', hatchment), 52),
   lift(item('sw_tool_rack', 'The sexton\'s tool rack: a weathered oak rail in two iron holdfasts, a clay-crusted grave spade hung by its T-grip, a pick-mattock resting on two pegs, a half-moon turf iron and a long iron grave probe', 'wall', toolRack), 10),
-  lift(item('sw_fee_board', 'A table of burial fees: an arch-headed black board in a moulded frame, crossed spade and mattock in the lunette, a heading and ruled rows of items and sums in cream paint, flaking, damp at the foot', 'wall', feeBoard), 38),
+  lift(item('sw_fee_board', 'A table of burial fees: a square black board in a moulded frame under a moulded cornice, crossed spade and mattock at its head, a heading and ruled rows of items and sums in cream paint, flaking, damp at the foot', 'wall', feeBoard), 38),
   lift(item('sw_hearse_ring', 'A hearse-horse tethering ring: a dressed freestone pad with an iron staple leaded in, a heavy ring rubbed bright, a canvas nosebag hung on it by its leather strap', 'wall', hearseRing), 34),
 ];

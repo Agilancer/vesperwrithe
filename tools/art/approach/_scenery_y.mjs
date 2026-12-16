@@ -70,7 +70,7 @@ const gateStandard = () => mk(58, 86, (img) => {
 
 // ------------------------------------------------------------ sc_thorn_roots
 // dead thorn roots come through a crack in the overhang, crumbs of earth at its mouth; they hang in forks and loops, a basalt chip wedged in one
-// loop, and a scrap of red cloth the wind tore off a banner snagged on a root
+// loop, and a strip the wind tore off a banner hanging flat from a fork
 const thornRoots = () => mk(58, 66, (img) => {
   for (let x = 12; x <= 46; x++) { img.px(x, 0, DP[0]); if (x > 18 && x < 40) img.px(x, 1, DP[0]); }
   for (const [x, y, w] of [[15, 1, 4], [22, 2, 3], [33, 2, 5], [41, 1, 3]]) for (let j = 0; j < 2; j++) for (let i = 0; i < w - j; i++) img.px(x + i + j, y + j, EA[cl(3 + (i === w - j - 1 ? 1 : 0) - j, 0, 5)]);
@@ -82,9 +82,11 @@ const thornRoots = () => mk(58, 66, (img) => {
   // a loop where two roots twist, a basalt chip caught in it
   rope(img, [[29, 30], [26, 33], [27, 37], [31, 37], [32, 33], [30, 30]], { w: 2, R: DT, b: 2, lay: 99 });
   basalt(img, 27, 32, 5, 5, { dome: 1 });
-  // the snagged red rag: a torn scrap hanging over a root, folded twice, ragged at the foot
-  const rx = 37, ry = 40; for (let j = 0; j < 12; j++) { const hw = 3 + (j > 3 ? 1 : 0) - (j > 9 ? 1 : 0); for (let i = -hw; i <= hw; i++) { if (j > 8 && (i + j) % 3 === 0) continue; const f = Math.sin((i + 0.5) * 1.3 - j * 0.15); img.px(rx + i + (j > 6 ? -1 : 0), ry + j, CP[cl(2 + (f > 0.5 ? 1 : f < -0.5 ? -1 : 0) - (j > 8 ? 1 : 0), 0, 3)]); } }
-  for (let i = -3; i <= 3; i++) img.px(rx + i, ry, CP[i > 0 ? 3 : 2]);
+  // a strip torn off a banner, snagged over a fork and hanging flat: 3 px wide, dark with damp, its foot ragged and notched
+  { const f = P[5][Math.floor(P[5].length * 0.5)], rx = Math.round(f[0]) - 1, ry = Math.round(f[1]);
+    for (let i = -1; i <= 3; i++) img.px(rx + i, ry - 1, CP[i === 3 ? 2 : i < 1 ? 0 : 1]);                                         // the lap over the root
+    for (let j = 0; j < 13; j++) { const sx = rx + (j > 7 ? 1 : 0); for (let i = 0; i < 3; i++) { if (j === 12 && i === 1) continue; if (j === 11 && i === 2) continue;
+      img.px(sx + i, ry + j, CP[cl((i === 2 ? 1 : i === 0 ? 0 : 1) - (j > 9 || j === 7 ? 1 : 0) + (j < 2 && i === 2 ? 1 : 0), 0, 2)]); } } }
   return []; });
 
 // ------------------------------------------------------------ sc_hoist_weight
@@ -141,7 +143,7 @@ export const ITEMS = [
   item('sc_storm_lantern', 'A guard\'s storm lantern on a chain from a leaded rock eye: a rain hood cast like a bell, horn panes in a round body caged in wires, a fount and a ring under it (flames)', 'ceil', stormLantern),
   item('sc_ramhorn_hook', 'A heavy chain from a leaded rock eye to a barrel swivel and a forged ram\'s-horn hook, two curved horns off one shank', 'ceil', ramhornHook),
   item('sc_gate_standard', 'The Gate\'s standard: black, bordered blood red, the horns large and red on it, hung by tabs on an iron-ferruled ash pole slung on a bridle of two chains from one rock eye; its swallowtail ragged, two bolt holes', 'ceil', gateStandard),
-  item('sc_thorn_roots', 'Dead thorn roots through a crack in the overhang, crumbs of earth at its mouth; forks and a twisted loop with a basalt chip wedged in it, a scrap of red banner cloth snagged by the wind', 'ceil', thornRoots),
+  item('sc_thorn_roots', 'Dead thorn roots through a crack in the overhang, crumbs of earth at its mouth; forks and a twisted loop with a basalt chip wedged in it, a dark strip torn from a banner hanging flat from a fork', 'ceil', thornRoots),
   item('sc_hoist_weight', 'The cliff hoist\'s block on a rock eye: iron cheeks round the sheave, the hook drawn up close under it on one fall and on the other a counterweight drum of basalt banded in iron', 'ceil', hoistWeight),
   item('sc_fire_cresset', 'A cresset: an iron fire basket of bent straps with a rim hoop and a pointed foot, hung by three chains from a ring; split pine and coals burning in it (flames)', 'ceil', fireCresset),
 ];

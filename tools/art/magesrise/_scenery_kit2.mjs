@@ -87,9 +87,9 @@ export function ring(img, cx, cy, r0, r1, R = I, b = 3, o = {}) { const rm = (r0
 export function chainPath(img, pts, o = {}) { const s = o.s ?? 6, sp = o.sp ?? s - 1, R = o.R || I, b = o.b ?? 3, P = path(pts, 0.25); let next = s / 2, k = o.ph ?? 0;
   const col = (X, Y, t) => img.px(X, Y, o.worn && o.worn(X, Y) ? idx(I, t - (R === I ? 0 : 0)) : idx(R, t));
   for (const [x, y, d, tx, ty] of P) { if (d < next) continue; next += sp; const face = k++ % 2 === 0, nx = -ty, ny = tx;
-    if (face) { const a = s / 2, c = Math.max(1.6, s * 0.34);
-      for (let j = -Math.ceil(a) - 1; j <= Math.ceil(a) + 1; j++) for (let i = -Math.ceil(a) - 1; i <= Math.ceil(a) + 1; i++) { const X = Math.round(x) + i, Y = Math.round(y) + j, rx = X + 0.5 - x, ry = Y + 0.5 - y, u = rx * tx + ry * ty, v = rx * nx + ry * ny, e = (u / a) ** 2 + (v / c) ** 2, e0 = (u / (a - 1.25)) ** 2 + (v / Math.max(0.5, c - 1.25)) ** 2;
-        if (e > 1 || e0 < 1) continue; const l = (rx * LX + ry * LY) / Math.max(0.5, Math.hypot(rx, ry)); col(X, Y, b + (l > 0.45 ? 1 : l < -0.45 ? -1 : 0)); } }
+    if (face) { const a = s / 2 + 0.3, c = o.c ?? Math.max(2.2, s * 0.4), th = o.th ?? 1.25;
+      for (let j = -Math.ceil(a) - 1; j <= Math.ceil(a) + 1; j++) for (let i = -Math.ceil(a) - 1; i <= Math.ceil(a) + 1; i++) { const X = Math.round(x) + i, Y = Math.round(y) + j, rx = X + 0.5 - x, ry = Y + 0.5 - y, u = rx * tx + ry * ty, v = rx * nx + ry * ny, e = (u / a) ** 2 + (v / c) ** 2, e0 = (u / (a - th)) ** 2 + (v / Math.max(0.6, c - th)) ** 2;
+        if (e > 1) continue; if (e0 < 1) { if (o.hole) img.px(X, Y, o.hole); continue; } const l = (rx * LX + ry * LY) / Math.max(0.5, Math.hypot(rx, ry)); col(X, Y, b + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0)); } }
     else { for (let q = -Math.floor((s - 1) / 2); q <= Math.floor((s - 1) / 2); q++) { const X = Math.round(x + tx * q), Y = Math.round(y + ty * q); let lx = nx, ly = ny; if (lx * LX + ly * LY < 0) { lx = -lx; ly = -ly; } col(X, Y, b - 1); col(Math.round(x + tx * q + lx * 0.9), Math.round(y + ty * q + ly * 0.9), b + 1); } } }
   return P; }
 // a straight hanging chain from (x, y0) to y1 (links face and edge in turn), returns the y under the last link

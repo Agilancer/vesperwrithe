@@ -26,7 +26,7 @@ export const lit = (c, d) => { const w = WH.get(c); return w ? at(w[0], w[1] + d
 // ---- canvas: writes may wrap left-right (parallax strips); `flames` collects ember points, `doors` the openings painted (for measuring); `mask` clips every write ------
 export class Cv extends Img {
   constructor(w, h, wrap = false) { super(w, h); this.wrap = wrap; this.flames = []; this.doors = []; this.L = []; this.mask = null; }
-  px(x, y, c) { x = Math.floor(x); y = Math.floor(y); if (this.wrap) x = ((x % this.w) + this.w) % this.w; if (this.mask && !this.mask(x, y)) return this; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = c; return this; }
+  px(x, y, c) { x = Math.floor(x); y = Math.floor(y); if (this.mask && !this.mask(x, y)) return this; if (this.wrap) x = ((x % this.w) + this.w) % this.w; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = c; return this; }
   get(x, y) { x = Math.floor(x); y = Math.floor(y); if (this.wrap) x = ((x % this.w) + this.w) % this.w; return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.d[y * this.w + x] : 0; }
   a(x, y) { return this.get(x, y) >>> 24; }
   rect(x, y, w, h, c) { const f = typeof c === 'function'; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, f ? c(x + i, y + j) : c); return this; }
@@ -63,7 +63,7 @@ function runs(x0, len, sd, wmin, wmax, gap, per) { const out = []; let x = x0, g
 // coursed knapped flint over a box: courses `ch` tall counted up from `ref`, nodules 4..8 wide in lime mortar. o.gal: galleted (wide joints pressed full of 2 px chips);
 // o.dk shifts the flint darker (smoke, distance); o.mort the mortar tone on limeH; o.period: close every course exactly on that width (a wall round the whole wrap)
 export function flint(T, x0, y0, x1, y1, o = {}) { const ch = o.ch ?? 7, sd = o.seed ?? 1, ref = o.ref ?? y1, gal = !!o.gal, mt = o.mort ?? 1, gap = gal ? 2 : 1;
-  T.clip((x, y) => x >= (T.wrap ? -1e9 : x0) && y >= y0 && y < y1 && (T.wrap || x < x1) && (!o.mask || o.mask(x, y)), () => {
+  T.clip((x, y) => x >= x0 && y >= y0 && y < y1 && x < x1 && (!o.mask || o.mask(x, y)), () => {
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(Lm, mt - (vnoise(x / 5, y / 3, sd + 3) < 0.42 || (o.damp !== false && y > ref - (o.damp ?? 14) + (hash(x >> 2, 5, sd) * 4 | 0)) ? 1 : 0)));
     for (let r = 0; ; r++) { const cb = ref - r * ch, ct = cb - ch; if (cb <= y0) break; if (ct >= y1) continue; const sx = x0 - Math.floor(hash(r, 1, sd) * 6);
       for (const [x, w] of runs(sx, (x1 - x0) + 8, sd * 131 + r, o.wmin ?? 3, o.wmax ?? 9, gap, o.period)) { const big = hash(x, r, sd + 2), jy = big > 0.6 ? 0 : 1, h = ch - 1 - jy - (gal ? 1 : 0) - (w <= 4 && big < 0.4 ? 1 : 0);
@@ -188,10 +188,13 @@ export function chimney(T, cx, yb, w, h, o = {}) { const x0 = Math.round(cx - w 
   for (let k = 0; k < 3; k++) brick(T, x0 - 1 - k, top - 3 * (k + 1), x1 + 1 + k, top - 3 * k, { ref: top - 3 * k, bw: 6, ch: 3, b: 2.2 }); T.hline(x0 - 3, x1 + 2, top - 9, Hl[4]); T.hline(x0 - 3, x1 + 2, top - 10, Dp[1]);
   shade(T, x0 - 3, top - 10, x1 + 3, top + Math.round(h * 0.35), -1); rim(T, x0 - 3, top - 11, x1 + 3, yb, { top: 1, rt: 1 }); return top - 10; }
 // a plume of pale pyre smoke (ash with a violet cast, NOT the Cinder's coal smoke): puffs that swell and lean with the wind, lit on their upper right, haze dither at the edge
-export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? 0.5, r0 = o.r0 ?? 3, r1 = o.r1 ?? 12, sd = o.seed ?? 1, R = o.R ?? As, b = o.b ?? 1.8, pts = [];
-  for (let d = 0; d < h;) { const t = d / h, r = r0 + (r1 - r0) * Math.pow(t, 0.8); pts.push([x + d * dr * (0.4 + t) + Math.sin(d * 0.09 + sd) * 3 * t, y - d, r * (0.8 + 0.35 * hash(pts.length, 1, sd)), t]); d += Math.max(2, r * 0.7); }
-  for (let i = pts.length - 1; i >= 0; i--) { const [px, py, r, t] = pts[i]; for (let yy = Math.floor(py - r); yy <= py + r; yy++) for (let xx = Math.floor(px - r); xx <= px + r; xx++) { const u = (xx + 0.5 - px) / r, v = (yy + 0.5 - py) / r, q = u * u + v * v; if (q > 1) continue;
-    const fade = t * 0.8 + (q > 0.6 ? 0.25 : 0); if (fade > 0.62 + (bayer(xx, yy) - 0.5) * 0.5) continue; const l = u * 0.7 - v * 0.7; T.px(xx, yy, at(R, b - t * 0.9 + (l > 0.35 ? 1 : l < -0.4 ? -0.8 : 0))); } } }
+export function smoke(T, x, y, h, o = {}) { const dr = o.drift ?? 0.5, r0 = o.r0 ?? 3, r1 = o.r1 ?? 12, sd = o.seed ?? 1, R = o.R ?? As, b = o.b ?? 1.8, pts = [], M = new Map(), key = (a, c) => a * 4099 + c;
+  for (let d = 0; d < h;) { const t = d / h, r = r0 + (r1 - r0) * Math.pow(t, 0.8); pts.push([x + d * dr * (0.3 + t * 1.4) + Math.sin(d * 0.07 + sd) * 2 * t, y - d * (1 - t * 0.35), r * (0.65 + 0.7 * hash(pts.length, 1, sd)), t]); d += Math.max(2, r * 0.7); }
+  // the plume as ONE billowing body: the union of its puffs, each pixel keeping its youngest t; thinned to haze dither as it ages
+  for (const [px, py, r, t] of pts) for (let yy = Math.floor(py - r); yy <= py + r; yy++) for (let xx = Math.floor(px - r); xx <= px + r; xx++) { const u = (xx + 0.5 - px) / r, v = (yy + 0.5 - py) / r; if (u * u + v * v > 1) continue; const k = key(xx, yy), cur = M.get(k); if (cur === undefined || t < cur) M.set(k, t); }
+  const In = (a, c) => { const t = M.get(key(a, c)); return t !== undefined && t * 0.9 <= 0.62 + (bayer(a, c) - 0.5) * 0.55; };
+  for (const [k, t] of M) { const xx = Math.floor(k / 4099), yy = k - xx * 4099; if (!In(xx, yy)) continue; const crest = !In(xx + 1, yy - 2) || !In(xx + 2, yy - 1), under = !In(xx - 1, yy + 2);
+    T.px(xx, yy, at(R, b - t * 0.9 + (crest ? 1 : under ? -0.6 : 0))); } }
 
 // ---- YEW ----------------------------------------------------------------------------------------------------------------------------------------------------------
 // one needle spray: a flattened dome lit on its upper right, its lower edge broken into drooping needle tufts (2..4 px), dark between sprays

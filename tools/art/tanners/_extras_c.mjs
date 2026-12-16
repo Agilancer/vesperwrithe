@@ -9,8 +9,9 @@ const pier = (img) => {
   rubble(img, 3, 8, 24, F - 8 - 9, { seed: 11, b: 2, ch: 7, sw: 10 });
   kerb(img, 1, 2, 28, 7, { b: 3, L: 28, seed: 3 }); kerb(img, 2, F - 9, 26, 10, { b: 2, L: 13, seed: 4 });
   weep(img, 9, 34); weep(img, 17, 70);
-  bleed(img, 11, 38, 30, MD, { seed: 2, d: 1, max: 2, fan: 2, strands: [[0, 1, 2], [-2, 0.55, 1], [2, 0.8, 1]] });
-  bleed(img, 19, 74, 24, PO, { seed: 5, d: 1, max: 3, fan: 2, strands: [[0, 1, 2], [2, 0.6, 1]] });
+  bleed(img, 11, 38, 30, MP, { seed: 2, d: 0, max: 3, fan: 3, strands: [[0, 1, 2], [-2, 0.6, 1], [2, 0.8, 1]] });
+  bleed(img, 19, 74, 24, PO, { seed: 5, d: 1, max: 3, fan: 2.5, strands: [[0, 1, 2], [2, 0.6, 1]] });
+  for (let y = 36; y < 80; y++) for (let x = 3; x < 27; x++) if (img.get(x, y) === MP[0]) img.px(x, y, MP[1]);
   tide(img, 3, F - 18, 24, BN, 2); crust(img, 15, F - 11, 9, 2, 4);
 };
 
@@ -59,7 +60,7 @@ const railStandard = (img) => {
 };
 
 export const ITEMS = [
-  D('ex_terrace_pier', 'A terrace pier of mixed rubble under a dressed cap, big blocks for its plinth, two weep-holes bleeding madder and woad, a tide line and lime at its foot', 'floor', 30, 120, pier, { ol: true }),
+  D('ex_terrace_pier', 'A terrace pier of mixed rubble under a dressed cap, big blocks for its plinth, two lime-lipped weep-holes bleeding madder and woad, a tide line and lime at its foot', 'floor', 30, 120, pier, { ol: true }),
   D('ex_loft_post', 'A drying-loft post: black oak on a stone pad, a jowled head under the end of the loft plate (an iron dog across the joint), empty brace mortises, peg holes for the hide poles (two pegs in, a thong coil on one)', 'floor', 22, 126, loftPost, { ol: true }),
   D('ex_buttress_col', 'A stepped buttress: three stages set back at sloped weathering stones, long-and-short dressed quoins, mixed rubble, a tide line and lime at its foot', 'floor', 36, 120, buttress, { ol: true }),
   D('ex_rail_standard', 'A cast-iron handrail standard bolted to a stone, its collar at 36 holding the rail stub both ways, a small Watch lamp on top (flame about 94 over the floor)', 'floor', 22, 104, railStandard, { ol: true }),

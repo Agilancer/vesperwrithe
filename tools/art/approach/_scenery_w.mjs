@@ -207,8 +207,8 @@ const gateNotice = () => mk(48, 58, (img) => {
 
 // ------------------------------------------------------------ sw_signal_horn
 // a great ox horn (34 px along its curve: 90 cm) slung by a leather baldric from a forged wall hook: dark at the mouthpiece, creamy at the bell,
-// growth rings across it; bronze mounts at mouthpiece, waist and rim, each with a loop for the strap; a red cord tassel at the bell
-const HORN = [BK[1], BK[3], RG[2], RG[3], CR[1], CR[2], CR[3], CR[4]];
+// growth rings across it; bronze mounts at mouthpiece, waist and rim, each with a loop for the strap; a leather cord tassel at the bell
+const HORN = [BK[1], BK[3], RG[2], RG[3], RG[4], CR[1], CR[2], CR[3]];
 const signalHorn = () => mk(46, 36, (img) => {
   // the hook: a plate with two nails, the shank turned up into a J
   block(img, 20, 1, 5, 8, I, 2, { hi: 1 }); bolt(img, 21, 2, I, 3); img.px(22, 6, I[1]); img.px(23, 6, I[2]);
@@ -226,8 +226,10 @@ const signalHorn = () => mk(46, 36, (img) => {
       for (let k = 0; k < n; k++) { const off = k - (n - 1) / 2, u = n === 1 ? 0.5 : k / (n - 1); img.px(Math.round(q[0] + nx * off), Math.round(q[1] + ny * off), BZ[u > 0.65 ? 5 : u < 0.3 ? 2 : 4]); } }
     if (lp) { const q = P.find((p) => p[2] >= sa + 1); img.px(Math.round(q[0]), Math.round(q[1]) - Math.round(lerp(2.2, 9.5, Math.pow(q[2] / P[P.length - 1][2], 1.25)) / 2) - 1, BZ[5]); } }
   img.px(3, 18, BZ[5]); img.px(3, 19, BZ[3]);
-  // the tassel: a red cord from the bell mount, knotted, its tuft
-  twine(img, [[34, 23], [34.5, 27], [34, 29]], CP, 2); for (let j = 0; j < 5; j++) { img.px(33, 30 + j, CP[j > 2 ? 1 : 2]); img.px(34, 30 + j, CP[3]); img.px(35, 30 + j, CP[j === 4 ? 1 : 2]); } img.px(34, 29, CP[4]);
+  // the tassel: a loop of leather cord through the bell mount, drawn together in a knot, a short tuft of thongs under it
+  for (let j = 24; j <= 26; j++) { img.px(33, j, WD[2]); img.px(35, j, WD[3]); } img.px(34, 24, BK[0]); img.px(34, 25, BK[0]);
+  img.px(33, 27, WD[2]); img.px(34, 27, WD[4]); img.px(35, 27, WD[3]); img.px(34, 28, WD[2]);
+  for (let j = 0; j < 4; j++) { img.px(33, 29 + j, WD[j === 3 ? 1 : 2]); img.px(34, 29 + j, WD[j === 0 ? 4 : 3]); img.px(35, 29 + j, WD[j === 3 ? 2 : 3]); }
   rime(img, 20, 26, { seed: 3, dens: 0.8, only: (x, y) => y < 3 });
   return []; });
 
@@ -237,5 +239,5 @@ export const ITEMS = [
   lift(item('sw_guard_lantern', 'A hexagonal guard lantern of iron and horn panes hung from a twisted-iron arm with a scrolled brace, its wall plate forged up into two horns; flame at ~80 (flames)', 'wall', guardLantern), 70),
   lift(item('sw_hoist_ring', 'A polygonal ring-stone leaded into the rock low by the road, a heavy iron ring, the hoist guy eye-spliced round a thimble on it, cast off and flaked down on the road beneath', 'wall', hoistRing), 0),
   lift(item('sw_gate_notice', 'The Gate\'s notice board: black planks in iron straps under a frosted pent hood, the red horns, a nailed edict sealed in red wax with the castle\'s bell, a bill torn by the wind, the toll tariff in pale painted signs', 'wall', gateNotice), 40),
-  lift(item('sw_signal_horn', 'A great banded ox horn with bronze mounts and a red cord tassel, slung by its leather baldric from a forged wall hook: the guard post\'s alarm', 'wall', signalHorn), 54),
+  lift(item('sw_signal_horn', 'A great banded ox horn with bronze mounts and a leather cord tassel, slung by its leather baldric from a forged wall hook: the guard post\'s alarm', 'wall', signalHorn), 54),
 ];

@@ -3,7 +3,7 @@
 //  _large_a  lg_fleshing_beam   ~154x76   a 30-degree oak beam on a splayed trestle (head 38) with a big limed hide thrown over it, half scraped;
 //                                         the two-handled knife on pegs and a leather apron on the terrace wall behind (rubble, coping, a weep-hole
 //                                         bleeding madder), fleshings and hair under the beam, a leather bucket of lime-water, a stack of folded pelts
-//  _large_a  lg_tanning_pits    ~220x98   three pits in one dressed kerb (coping 14 over the floor): milky lime, a handler pit with two wet hides over a pole
+//  _large_a  lg_tanning_pits    ~220x98   three pits in one dressed kerb (coping 14 over the floor): milky lime, a handler pit of soaking hides (sunk: kerb 12..16)
 //                                         on a pole lifted on forked props, a strong-liquor pit under a bark crust; a cleated plank across, a hook
 //                                         post with the pole-hook standing in its staples, liquor slopped down the kerb face, spent bark at its foot
 //  _large_b  lg_dye_boiler      ~116x160  a copper set in a Flemish-bond brick setting (top 42): rolled copper rim crusted with verdigris, firebox
@@ -21,8 +21,9 @@
 import { mk, lg, layer, overlay, rubble, kerb, timber, pole, rope, hide, run, bleed, soak, crust, tide, tint, shift, box, peg, nail, bolt, strap, hook, ring, roll,
   hl, vl, rc, over, H, cl, T, Shape, ST, LS, LM, BN, WD, BK, EA, I, DP, FC, GB, LE, BT, MD, MP, WO, PO, WE, GD, WT, MS, DT, RG, HR, CU, OL } from './_large_kit.mjs';
 
-// a weep-hole in a terrace wall: a dark square throat under a lintel slab, a lip stone under it
-export function weep(img, x, y) { rc(img, x, y, 5, 4, DP[0]); hl(img, x, y, 5, OL); vl(img, x + 4, y + 1, 3, DP[1]); box(img, x - 1, y - 2, 7, 2, ST, 2, { hi: 1 }); hl(img, x, y + 4, 5, ST[1]); }
+// a weep-hole in a terrace wall: a dark throat under a lintel slab, its lip furred with lime (pale crust along the sill and up the sides)
+export function weep(img, x, y) { rc(img, x, y, 5, 3, DP[0]); vl(img, x + 4, y, 3, DP[1]); hl(img, x, y, 4, DP[0]); box(img, x - 1, y - 2, 7, 2, ST, 2, { hi: 1 });
+  hl(img, x - 1, y + 3, 7, LM[1]); hl(img, x, y + 3, 4, LM[2]); img.px(x + 1, y + 3, LM[3]); img.px(x - 1, y + 2, LM[1]); img.px(x + 5, y + 2, LM[2]); img.px(x + 5, y + 1, LM[1]); }
 // a leather bucket: stitched side seam, rolled rim, rope bail; its foot on yb, centre cx; `top` the liquid's colour pair
 export function leatherBucket(img, cx, yb, h = 15, top = [BN[2], BN[3]]) { for (let j = 0; j < h; j++) { const hw = 6.5 - j * 0.08; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); img.px(x, yb - h + 1 + j, T(LE, 3 + (u > 0.72 ? 1 : u < 0.2 ? -1 : 0) + (j < 2 ? 1 : 0) - (j > h - 3 ? 1 : 0))); } }
   hl(img, cx - 7, yb - h, 14, LE[4]); hl(img, cx - 6, yb - h - 1, 12, top[0]); hl(img, cx - 4, yb - h - 1, 4, top[1]); for (let j = yb - h + 3; j < yb; j += 2) img.px(cx + 2, j, GB[1]); vl(img, cx + 1, yb - h + 2, h - 2, LE[1]);
@@ -86,59 +87,48 @@ const fleshingBeam = () => mk(156, 84, (img) => {
   return []; });
 
 // ---------------------------------------------------------------- 2. the tanning pits
+// three pits sunk in the yard, one dressed kerb round them: the near coping 12 over the floor, the far rim 16, the liquors lying level 2 px
+// under the far rim with a cool sheen on them; stone partitions between the pits. A cleated plank across the lime pit at kerb height with a
+// limed pelt folded on it, hides soaking in the handler pit (their folds breaking the surface), spent bark crusting the strong pit; the
+// liquor pump at the end draws through a lead pipe, the pole-hook leant on it
 const tanningPits = () => mk(230, 74, (img) => {
-  const F = 73, top = F - 14, back = F - 37;
+  const F = 73, rim = F - 16, liq = F - 15, near = F - 12;
   const pits = [[12, 68], [76, 132], [140, 196]], piers = [4, 68, 132, 196];
-  // the stone-lined back of the pits (wet, dark) with its coping, and the level tide rings the liquors left on it
-  rubble(img, 4, back + 3, 200, top - back - 3, { seed: 31, ch: 6, sw: 13, b: 1 });
-  kerb(img, 3, back, 202, 3, { L: 30, seed: 7, b: 2 });
-  const rings = [[BN, [F - 21, F - 26, F - 31]], [WD, [F - 22, F - 28]], [EA, [F - 20, F - 24, F - 29]]];
-  pits.forEach(([a, b], k) => { const [R, ys] = rings[k]; ys.forEach((y, n) => { for (let x = a; x < b; x++) { if (H(x >> 2, y, k) < 0.16 + n * 0.12) continue; if (k === 0) { img.px(x, y, n === 0 && H(x >> 1, y, 3) > 0.7 ? BN[1] : LM[1]); } else { tint(img, x, y, R, 0, 3); } tint(img, x, y + 1, EA, -1); } }); });
-  crust(img, 30, F - 19, 10, 2, 11, LM, 1);
-  // the piers between the pits: dressed blocks under a cap
-  for (const px of piers) { for (const [y, h] of [[back - 3, 13], [back + 10, 13]]) box(img, px, y, 8, h, ST, 3, { hi: 1 }); box(img, px - 1, back - 5, 10, 3, ST, 4, { hi: 1 }); vl(img, px + 7, back - 2, top - back + 2, ST[4]); }
-  // a pole laid on the two piers of the handler pit
-  const fg = layer(img);
-  pole(fg, 70, back - 6.5, 138, back - 6.5, 3, WD, 3, { grain: true, cap: true });
-  // two hides thrown over the pole lengthwise to drain, the way a pelt is thrown over a rail: spine along the pole (the fold over it lit),
-  // the neck end and the tail hanging off the ends, a foreleg and a hindleg hanging down narrow, the belly edge curving up between them.
-  // Tanned brown in front, red-brown behind and turned the other way; drips off the shanks into the liquor
-  const draped = (x0, w, R, b, s, m) => { const y0 = back - 8, X = (u) => m ? x0 + w - u : x0 + u;
-    const rel = [[0, 0], [w, 0], [w + 1, 2], [w + 2, 8], [w + 4, 12], [w + 3, 14], [w + 1, 10], [w - 1, 12], [w - 2, 21], [w - 4, 21], [w - 6, 12], [w - 10, 11], [w / 2 + 2, 10],
-      [w / 2 - 3, 11], [10, 12], [7, 13], [6, 20], [4, 20], [3, 12], [0, 11], [-2, 8], [-1, 2]];
-    const pts = rel.map(([u, v]) => [X(u), y0 + v]);
-    hide(fg, pts, R, b, { seed: s, mottle: true, veins: 2, tone: (x, y) => { const v = y - y0, u = m ? x0 + w - x : x - x0; return (v < 2 ? 1 : v === 2 ? -1 : 0) + (v > 13 ? -1 : 0) + (v > 3 && Math.abs(u - (w / 2 + 4) + (v - 3) * 0.6) < 1 ? -1 : 0); } });
-    for (const u of [5, w - 3]) for (let j = 1; j <= 3; j++) fg.px(X(u), y0 + 20 + j, j === 3 ? WD[2] : T(R, b - 1)); };
-  draped(104, 24, LE, 3, 2, true); draped(80, 26, BT, 3, 1, false);
-  overlay(img, fg);
-  // the liquors' level surfaces, the sliver seen over the front coping: milky lime with scum, tan liquor round the hides, strong liquor under bark
-  const liq = [[BN, 1], [WD, 1], [EA, 1]];
-  pits.forEach(([a, b], k) => { const [R, t] = liq[k]; for (let x = a; x < b; x++) { img.px(x, top - 2, T(R, t + 1)); img.px(x, top - 1, T(R, t)); } });
-  for (const x of [16, 29, 41, 55]) hl(img, x, top - 2, 3 + (x % 2), BN[3]);
-  for (const [x, w] of [[79, 3], [94, 4], [113, 3], [130, 2]]) hl(img, x, top - 2, w, WD[3]);
-  for (let x = 141; x < 195; x += 4) { const w = 2 + (x % 3 === 0 ? 1 : 0); hl(img, x, top - 2, w, WD[2 + (x % 2)]); if (x % 3 === 1) img.px(x + 1, top - 3, WD[2]); }
-  // the front kerb: rubble under a dressed coping, liquor slopped over it and down the face, lime crust round the lime pit
-  rubble(img, 4, top + 5, 200, 9, { seed: 21, ch: 5, sw: 12, b: 2 });
-  kerb(img, 3, top, 202, 5, { L: 26, seed: 6, b: 3 });
-  for (const [x, R] of [[24, LM], [92, WD], [118, WD], [164, EA]]) soak(img, x, top + 7, 7, 2.5, R, 0, x, 0.45);
-  crust(img, 34, top + 8, 10, 3, 5, LM, 1);
+  // the far rim (the far kerb's coping seen over the liquor) and the liquors, level
+  for (let x = 4; x < 204; x++) img.px(x, rim, H(x >> 3, 1, 7) > 0.3 ? ST[4] : ST[3]);
+  const liqs = [[BN, 1, BN[2]], [WD, 1, ST[4]], [EA, 1, ST[3]]];
+  pits.forEach(([x0, x1], k) => { const [R, t, sh] = liqs[k]; for (let x = x0; x < x1; x++) { img.px(x, liq, H(x >> 2, k, 5) > 0.22 ? sh : T(R, t + 1)); img.px(x, liq + 1, T(R, t + (H(x >> 3, k, 2) > 0.7 ? 1 : 0))); img.px(x, liq + 2, T(R, t - 1)); } });
+  for (const [x, w] of [[18, 3], [33, 4], [52, 3]]) hl(img, x, liq, w, BN[3]);
+  // spent bark crusting the strong pit: flat chunks floating level, a few riding up on one another
+  for (let x = 141; x < 195; x++) { const c = H(x >> 2, 3, 9); if (c > 0.3) img.px(x, liq, c > 0.75 ? WD[3] : WD[2]); if (c > 0.82 && x % 4 === 1) { img.px(x, liq - 1, WD[3]); img.px(x + 1, liq - 1, WD[2]); } }
+  // the near kerb: a dressed coping over mixed rubble, the partitions' stones rising through the liquor to the far rim
+  kerb(img, 3, near, 202, 4, { L: 26, seed: 6, b: 3 });
+  rubble(img, 4, near + 4, 200, F - near - 3, { seed: 21, ch: 5, sw: 12, b: 2 });
+  for (const px of piers) { box(img, px, rim, 8, near - rim, ST, 3, { hi: 2 }); vl(img, px + 7, rim + 1, near - rim - 1, ST[4]); vl(img, px, near, 4, ST[1]); }
+  for (const [x, R] of [[24, LM], [92, WD], [118, WD], [164, EA]]) soak(img, x, near + 7, 7, 2.5, R, 0, x, 0.45);
+  crust(img, 34, F - 2, 11, 2, 5, LM, 1);
+  // hides soaking in the handler pit: their folds break the surface, wet and dark, lit along the top
+  for (const [x, w, R, b] of [[80, 9, BT, 2], [91, 12, LE, 3], [106, 8, BT, 3], [117, 10, LE, 2]]) for (let i = 0; i < w; i++) { const h = Math.round(1 + 2 * Math.sin(Math.PI * (i + 0.5) / w)); for (let j = 0; j < h; j++) img.px(x + i, liq - j, T(R, b + (j === h - 1 ? 1 : 0) + (i === w - 1 ? 1 : 0))); img.px(x + i, liq + 1, T(R, b - 1)); img.px(x + i, liq + 2, WD[0]); }
   const f2 = layer(img);
-  // a cleated plank laid across the lime pit from the end pier to the next
-  timber(f2, 7, top - 4, 66, 3, WD, 3, { seed: 4, end: true }); for (const x of [19, 37, 55]) box(f2, x, top - 6, 3, 2, WD, 3, { hi: 1 });
-  // the pole-hook leant in the strong pit, its foot on the pit floor, resting on the back coping: an iron hook and spike at its head
-  pole(f2, 150, top, 170, F - 70, 3, WD, 3, { grain: true, seed: 5 });
-  const hx = 170, hy = F - 70; for (const [x, y, c] of [[hx - 1, hy - 1, I[3]], [hx, hy - 2, I[4]], [hx, hy - 3, I[4]], [hx + 1, hy - 4, I[5]], [hx + 1, hy - 5, I[4]], [hx + 2, hy - 2, I[3]], [hx + 3, hy - 1, I[3]], [hx + 4, hy - 1, I[3]], [hx + 5, hy - 2, I[3]], [hx + 5, hy - 3, I[4]], [hx + 4, hy - 4, I[2]]]) f2.px(x, y, c);
-  // the liquor pump at the end: an oak trunk banded with iron, a lead suction pipe over the end pier into the strong pit, an iron lever on its
-  // fork, a spout with a leather bucket hung under it
+  // the cleated plank across the lime pit, from the end partition to the next, with a limed pelt folded on it
+  timber(f2, 5, rim - 3, 70, 3, WD, 3, { seed: 4, end: true }); for (const x of [10, 64]) box(f2, x, rim, 3, 2, WD, 2, { hi: 1 });
+  const pelt = [[26, rim - 3], [27, rim - 6], [31, rim - 8], [38, rim - 9], [44, rim - 8], [48, rim - 6], [49, rim - 3], [47, rim + 1], [45, rim + 3], [43, rim + 1], [43, rim - 3]];
+  const pm = hide(f2, pelt, GB, 1, { seed: 3, mottle: false, tone: (x, y) => (y < rim - 7 ? 1 : 0) + (x > 44 ? 1 : 0) });
+  for (let i = 0; i < 14; i++) { const x = 30 + i, y = rim - 5 + Math.round(Math.sin(i / 14 * Math.PI) * -1); if (pm.get(x, y)) { f2.px(x, y, GB[0]); f2.px(x, y - 1, GB[2]); } }
+  // the liquor pump: an oak trunk banded with iron, a lead suction pipe out and down over the end partition into the strong pit, an iron
+  // lever on its fork, a spout with a leather bucket stood under it
   timber(f2, 210, F - 56, 9, 57, WD, 2, { seed: 12, checks: 2, vert: true }); box(f2, 208, F - 59, 13, 4, WD, 3, { hi: 2 }); box(f2, 209, F, 11, 1, ST, 3);
   for (const y of [F - 50, F - 30, F - 8]) strap(f2, 209, y, 11, 2);
-  pole(f2, 210, F - 22, 200, F - 22, 3, I, 2, { cap: true }); pole(f2, 200, F - 22, 200, back - 6, 3, I, 2, { cap: true }); pole(f2, 200, back - 6, 191, back - 6, 3, I, 2, { cap: true }); pole(f2, 191, back - 6, 191, top - 1, 3, I, 2);
+  pole(f2, 210, F - 22, 191, F - 22, 3, I, 2, { cap: true }); pole(f2, 191, F - 22, 191, liq + 1, 3, I, 2, { cap: true }); strap(f2, 189, rim - 2, 5, 2, { nails: false });
   box(f2, 212, F - 63, 3, 5, I, 3, { hi: 1 }); pole(f2, 213, F - 62, 196, F - 71, 2, I, 3); pole(f2, 196, F - 71, 192, F - 71, 3, WD, 3, { cap: true }); vl(f2, 216, F - 64, 6, I[3]);
   pole(f2, 219, F - 26, 226, F - 24, 4, WD, 3, { cap: true }); rc(f2, 225, F - 23, 2, 2, WD[1]); leatherBucket(f2, 222, F, 12, [WD[1], WD[2]]);
+  // the pole-hook leant on the pump, its foot down in the strong pit: an iron hook and spike at its head
+  pole(f2, 178, liq + 1, 207, F - 54, 3, WD, 3, { grain: true, seed: 5 });
+  const hx = 207, hy = F - 54; for (const [x, y, c] of [[hx, hy - 1, I[3]], [hx, hy - 2, I[4]], [hx + 1, hy - 3, I[4]], [hx + 1, hy - 4, I[5]], [hx, hy - 5, I[4]], [hx - 1, hy - 5, I[3]], [hx - 2, hy - 4, I[3]], [hx - 2, hy - 3, I[2]]]) f2.px(x, y, c);
   overlay(img, f2);
   return []; });
 
 export const ITEMS = [
   lg('lg_fleshing_beam', 'The fleshing beam: an oak half-log at 30 degrees on a splayed trestle (head 38 over the floor) with a big limed hide thrown over it, scraped pale at the top and still fleshy below; the two-handled knife on two pins and a leather apron on the terrace wall behind (mixed rubble, dressed coping, weep-holes bleeding madder and woad), fleshings and hair under the beam, a leather bucket of lime-water, a stack of folded pelts', 'floor', fleshingBeam),
-  lg('lg_tanning_pits', 'Three stone-lined tanning pits in one dressed kerb (coping 14 over the floor), their wet back lining ringed with the level tide marks of each liquor: milky lime under a cleated plank, a handler pit with two wet hides thrown lengthwise over a pole on its piers to drain, strong liquor under a crust of spent bark with the pole-hook leant in it; an iron-banded oak liquor pump at the end draws through a lead pipe, a bucket hung under its spout', 'floor', tanningPits),
+  lg('lg_tanning_pits', 'Three tanning pits sunk in the yard in one dressed kerb (near coping 12, far rim 16 over the floor), the liquors level just under the rim with a cool sheen: milky lime under a cleated plank with a limed pelt folded on it, hides soaking in the handler pit with their folds breaking the surface, spent bark crusting the strong pit; an iron-banded oak liquor pump at the end draws through a lead pipe, the pole-hook leant on it, a bucket under its spout', 'floor', tanningPits),
 ];

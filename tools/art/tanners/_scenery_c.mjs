@@ -6,7 +6,8 @@ import { mk, item, shape, bx, cy, cH, ba, fl, post, beam, boards, pole, cord, st
 import { E } from './_scenery_kit.mjs';
 const LV = E.leaf;
 // the four dull dye ramps used on wool and cloth, each a list of master-ramp colours dark to light
-const MAD = [CP[0], CP[1], LT[3], LT[4]], WOAD = [GL[0], GL[1], PO[3], PO[4]], WELD = [RB[1], RB[2], RB[3], GD[2]], RAW = [GB[0], GB[1], GB[2], GB[3]];
+// madder: the skein horse and the cloth press keep their first ramp (passed by the critics); everything new uses carpetPool 1..3
+const MAD = [CP[0], CP[1], LT[3], LT[4]], MADP = [EA[1], CPP[1], CPP[2], CPP[3]], WOAD = [GL[0], GL[1], PO[3], PO[4]], WELD = [RB[1], RB[2], RB[3], GD[2]], RAW = [GB[0], GB[1], GB[2], GB[3]];
 
 // withy basketwork: upright stakes every 4 px, weavers in 2 px rows passing in front of and behind them (a hard 4 x 2 check), a
 // twisted border on top; x0(y) / x1(y) give the sides row by row
@@ -20,10 +21,10 @@ function loops(img, x, yb, w, R, seed) { for (let i = 0; i < w; i++) { const hh 
 // ---------------------------------------------------------------- sf_skein_baskets
 const skeinBaskets = () => mk(48, 28, (img) => {
   // the tall randed basket: madder and woad skeins in it, two twisted ends hung over the rim, two loop handles
-  loops(img, 5, 9, 17, MAD, 1); loops(img, 11, 9, 9, WOAD, 3);
+  loops(img, 5, 9, 17, MADP, 1); loops(img, 11, 9, 9, WOAD, 3);
   basket(img, 10, 27, (y) => [3 + Math.round((y - 10) * 0.12), 23 - Math.round((y - 10) * 0.12)], RB, 2);
   for (const [x, d] of [[1, -1], [24, 1]]) { img.px(x, 12, RB[2 + d]); img.px(x, 13, RB[2 + d]); img.px(x + (d < 0 ? 1 : -1), 11, RB[3]); img.px(x + (d < 0 ? 1 : -1), 14, RB[1]); }
-  skein(img, 6, 11, 4, 9, MAD, 1, { loose: 2 }); skein(img, 16, 11, 4, 7, WOAD, 1, { loose: 2, dir: -1 });
+  skein(img, 6, 11, 4, 9, MADP, 1, { loose: 2 }); skein(img, 16, 11, 4, 7, WOAD, 1, { loose: 2, dir: -1 });
   // the low maund: undyed skeins coiled in it
   loops(img, 28, 19, 17, RAW, 5);
   basket(img, 20, 27, (y) => [27 + (y > 25 ? 1 : 0), 45 - (y > 25 ? 1 : 0)], RB, 1);

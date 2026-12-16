@@ -24,17 +24,20 @@ const skeinGantry = () => mk(184, 128, (img) => {
   for (const x of [106, 142]) { vl(img, x, beamY + 6, 8, I[3]); img.px(x + 1, beamY + 6, I[4]); }
   pole(img, 102, beamY + 15, 146, beamY + 15, 3, WD, 3, { cap: true });
   [[108, MD, 1], [115, WE, 2], [122, GB, 2], [129, MD, 1], [136, WE, 3], [142, GB, 3]].forEach(([x, R, b], i) => skein(img, x, beamY + 15, 20 + (i % 3) * 2, 5, R, b, { twist: 4, dir: i % 2 ? 1 : -1, tie: [GB[1], GB[2]] }));
-  // the reel on the near A at 60: a drum between two flanges on an axle through the legs; the near flange spoked and toothed for the pawl;
-  // an iron crank with its handle; the pawl hung on the leg, its tip in the teeth
+  // the reel on the near A at 60: a spoked wheel (an iron-tyred oak rim, six spokes, an iron-bound hub) on an axle through the legs, the rope
+  // drum behind it showing between the spokes with the rope wound on it; an iron crank off the hub with a turned oak grip
   const rx = 30, ry = F - 60, R0 = 11;
-  for (let y = ry - R0 - 2; y <= ry + R0 + 2; y++) for (let x = rx - R0 - 2; x <= rx + R0 + 2; x++) { const dx = x + 0.5 - rx, dy = y + 0.5 - ry, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), l = (dx * 0.6 - dy * 0.8) / (d + 0.01);
-    const tooth = d > R0 && d <= R0 + 1.6 && ((a + Math.PI) * 16 / Math.PI) % 2 < 1; if (d > R0 && !tooth) continue;
-    let c; if (tooth) c = I[l > 0 ? 4 : 2]; else if (d > R0 - 2) c = T(WD, 3 + (l > 0.35 ? 1 : l < -0.4 ? -1 : 0)); else if (d < 2.2) c = I[d < 1.2 ? 1 : 3];
-    else { const sp = ((a + Math.PI) * 3 / Math.PI + 0.25) % 1; c = sp < 0.22 ? T(WD, 3 + (l > 0.2 ? 1 : 0)) : d < 7.5 ? T(WE, 2 + ((Math.floor(d * 1.3) + Math.floor(a * 3)) % 2)) : DP[1]; }
+  for (let y = ry - R0 - 1; y <= ry + R0 + 1; y++) for (let x = rx - R0 - 1; x <= rx + R0 + 1; x++) { const dx = x + 0.5 - rx, dy = y + 0.5 - ry, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), l = (dx * 0.6 - dy * 0.8) / (d + 0.01);
+    if (d > R0) continue; let c;
+    const sa = ((a + Math.PI / 12) % (Math.PI / 3) + Math.PI / 3) % (Math.PI / 3), sd = Math.min(sa, Math.PI / 3 - sa) * d;
+    if (d > R0 - 1) c = I[l > 0.3 ? 4 : l < -0.4 ? 1 : 2];
+    else if (d > R0 - 3) c = T(WD, 2 + (l > 0.35 ? 1 : l < -0.4 ? -1 : 0) + (d > R0 - 2 ? 0 : -1));
+    else if (d < 2.6) c = d < 1.3 ? I[1] : I[l > 0 ? 4 : 2];
+    else if (sd < 1.1) c = T(WD, 4 + (l > 0.2 ? 1 : l < -0.5 ? -1 : 0));
+    else if (d < 6.5) c = T(WE, 2 + ((Math.floor(d * 1.5 + a * 0.6) % 2) ? 1 : 0) - (l < -0.3 ? 1 : 0));
+    else c = d < 7.5 ? WE[0] : DP[0];
     img.px(x, y, c); }
-  ring(img, rx, ry, R0 - 2, WD, 2);
-  pole(img, rx, ry, rx + 9, ry + 8, 2, I, 3); box(img, rx + 8, ry + 7, 4, 4, WD, 3, { hi: 1 });                   // the crank and its grip
-  pole(img, rx - 13, ry - 15, rx - 7, ry - 10, 2, I, 3); bolt(img, rx - 14, ry - 16); img.px(rx - 7, ry - 10, I[5]);  // the pawl on the leg
+  pole(img, rx + 1, ry + 1, rx + 13, ry + 12, 2, I, 3); pole(img, rx + 14, ry + 9, rx + 14, ry + 17, 3, WD, 3, { cap: true }); img.px(rx + 13, ry + 12, I[5]);   // the crank and its grip
   // the rope: off the top of the drum, up to a sheave under the beam, along to a second over the vat, down to a ring and a bridle to the lift bar
   sheave(img, 42, beamY + 12, 4); sheave(img, 92, beamY + 12, 4);
   rope(img, 37, ry - 7, 38, beamY + 12, WE, 3); rope(img, 42, beamY + 8, 92, beamY + 8, WE, 3); rope(img, 96, beamY + 12, 96, F - 80, WE, 2);
@@ -127,7 +130,7 @@ const currierBench = () => mk(200, 76, (img) => {
   return []; });
 
 export const ITEMS = [
-  lg('lg_skein_gantry', 'A skein-dipping gantry: oak sheerlegs at each end carrying a top beam over a stone vat of woad (coping 22); on the near legs a reel at 60 (a drum of rope between flanges, the near flange spoked and toothed, an iron crank with its grip, a pawl in the teeth); the rope runs over two sheaves to a ring and bridle that lift a bar of six wet skeins dipped in the woad, dripping; dry madder, weld and undyed skeins on a pole hung under the beam', 'floor', skeinGantry),
+  lg('lg_skein_gantry', 'A skein-dipping gantry: oak sheerlegs at each end carrying a top beam over a stone vat of woad (coping 22); on the near legs a reel at 60 (a spoked wheel with an iron-bound hub and the rope drum behind it, an iron crank with its grip); the rope runs over two sheaves to a ring and bridle that lift a bar of six wet skeins dipped in the woad, dripping; dry madder, weld and undyed skeins on a pole hung under the beam', 'floor', skeinGantry),
   lg('lg_watch_post', 'The Lantern Watch post: a sentry box (gable 100 over the floor) of tarred black boards with oxblood corner posts, bargeboards and door frame studded with iron, a 26 x 74 opening onto a dark bench; the alarm bell in a little cote on the gable, its rope down to a cleat; beside it an iron crook in a stone socket, strapped to the box, with the Watch\'s great lantern (horn panes lit dull amber) hung from its tip, its lowest edge 92 over the floor (flames)', 'floor', watchPost),
   lg('lg_currier_bench', 'A currier\'s shop: a perch (oak posts, the pole at 64) with a hide hung over it for shaving, clamped at the foot by a weighted bar, and the moon knife on its post; a slate-topped currying table (top 36) with a hide set out on it, the slicker and a dubbin pot with its brush, rolled leather on the shelf below; a staking post with a blunt half-moon iron and a piece of leather drawn over it; finished rolls stood on end', 'floor', currierBench),
 ];

@@ -29,39 +29,39 @@ import { mk, item, lift, over, redye, blob, Shape, board, pole, bar, block, bolt
   H, idx, cl, OL, WD, EA, BK, I, CP, CPP, GL, PL, GD, ST, LS, LM, FL, GR, LF, HL, DP, FC, GB, RB, RG, BN, DT, ZR, LE, CU, MO, CL } from './_scenery_kit2.mjs';
 
 // ------------------------------------------------------------ sw_hides_pegs
-// an oak peg rail with three turned pegs; on each a hide hangs by a hole cut in its neck: a calf hide with the hair on (brown, a darker line
-// down the spine, four shanks and a tail), a limed goat pelt (swollen, hairless and pale, scraped across, lime still crusting it), a tanned
-// side (a half hide split down the backbone: one straight edge, shanks on the belly edge only), each draped in its own folds
-const hidesPegs = () => { const W = 70, Hh = 60;
+// an oak rail with six turned pegs; three hides hang on it each by an EDGE across two pegs (the pegs through holes at the shank roots, the edge
+// sagging between them), so they read as hides hung to dry, never as a beast hung by the neck: a calf hide with the hair on hung by its belly
+// edge (the neck end broad and round at the west, the tail at the east where the dark spine line runs across), a limed goat pelt behind it
+// (pale, but a step under the top of its ramp, a lime tide on it), and a bark-tanned side hung by its straight backbone edge, its belly edge
+// below with two stubby shanks and the flank hollow between
+const edgeHide = (xa, xb, t, L, el, er, seed) => { const j = (k) => (H(k, 3, seed) - 0.5) * 1.2, m = (xa + xb) / 2;
+  return [[xa - 1, t - 1], [xa + 2, t], [xa + 4, t + 2], [m, t + 3], [xb - 4, t + 2], [xb - 2, t], [xb + 1, t - 1], [xb + 2, t + 3], [xb + 1, t + 6],
+    [xb + er + j(1), t + 0.3 * L], [xb + er + 1 + j(2), t + 0.5 * L], [xb + er + j(3), t + 0.7 * L], [xb + 1, t + L - 5],
+    [xb + 3, t + L - 1], [xb + 4, t + L + 3], [xb + 1, t + L + 2.5], [xb - 2, t + L - 2], [m + j(4), t + L - 4], [xa + 2, t + L - 2],
+    [xa - 1, t + L + 2.5], [xa - 4, t + L + 3], [xa - 3, t + L - 1], [xa - 1, t + L - 5],
+    [xa - el + j(6), t + 0.7 * L], [xa - el - 1 + j(7), t + 0.5 * L], [xa - el + j(8), t + 0.3 * L], [xa - 1, t + 6], [xa - 2, t + 3]]; };
+const hidesPegs = () => { const W = 70, Hh = 52, PEGS = [5, 24, 32, 45, 51, 66];
   return mk(W, Hh, (img) => {
-    board(img, 1, 2, 68, 5, WD, 2, { seed: 5 }); for (const x of [3, 66]) { img.px(x, 3, I[4]); img.px(x + 1, 3, I[3]); img.px(x, 4, I[1]); }
-    // the goat pelt first (behind its neighbours): short, round, its shanks splayed; limed, so hairless, swollen and a cold grey-white
-    hide(img, W, Hh, (sh) => { const cx = 36, top = 4, len = 33; sh.poly(hidePoly(cx, top, len, [[0, 2.5], [0.08, 5.5], [0.2, 8], [0.5, 9], [0.78, 8.5], [0.93, 5.5], [1, 2]], { seed: 7 }), 1);
-      sh.line(cx - 7, top + 8, cx - 12, top + 15, 1, 2); sh.line(cx + 7, top + 8, cx + 12, top + 14, 1, 2); sh.line(cx - 7, top + 27, cx - 11, top + 36, 1, 2); sh.line(cx + 7, top + 27, cx + 11, top + 35, 1, 2); },
-      BN, 1, { from: [36, 4], K: 7, ph: 0.6, seed: 3 });
-    shade(img, 24, 32, 26, 8, 1, (x, y) => y > 34 + ((x * 7) % 3));
-    crust(img, 28, 33, 16, 5, 5, 0.45, LM); crust(img, 25, 37, 4, 3, 2, 0.6, LM);
-    // the calf hide: long, broad shoulders, four shanks, a tail with its switch; brown with white patches, the hair lying down the back
-    hide(img, W, Hh, (sh) => { const cx = 15, top = 3, len = 50; sh.poly(hidePoly(cx, top, len, [[0, 2.5], [0.05, 6], [0.15, 9.5], [0.3, 9.5], [0.5, 8.5], [0.72, 10], [0.86, 9.5], [0.96, 5], [1, 2.5]], { seed: 11 }), 1);
-      sh.line(cx - 9, top + 9, cx - 14, top + 18, 1, 3); sh.line(cx - 14, top + 18, cx - 14, top + 23, 1, 2); sh.line(cx + 9, top + 9, cx + 13, top + 18, 1, 3); sh.line(cx + 13, top + 18, cx + 14, top + 23, 1, 2);
-      sh.line(cx - 9, top + 40, cx - 13, top + 49, 1, 3); sh.line(cx - 13, top + 49, cx - 13, top + 54, 1, 2); sh.line(cx + 10, top + 40, cx + 14, top + 48, 1, 3); sh.line(cx + 14, top + 48, cx + 14, top + 53, 1, 2);
-      sh.line(cx, top + 49, cx + 1, top + 54, 1, 2); },
-      WD, 3, { from: [15, 4], K: 8, ph: 0.4, hair: true, seed: 6 });
-    redye(img, 0, 0, 34, 60, (x, y) => blob(9, 30, 5, 8, 4)(x, y) || blob(21, 15, 4, 5, 9)(x, y) || blob(19, 44, 3.5, 4, 2)(x, y), GB, 0);
-    // the dark line down the calf's back, and the switch of its tail
-    for (let y = 8; y < 52; y++) { const x = 15 + Math.round(Math.sin(y / 9) * 0.6); if (img.get(x, y) !== 0) over(img, x, y, step(img.get(x, y), -1)); }
-    for (let j = 0; j < 4; j++) { img.px(15 + (j > 1 ? 1 : 0), 55 + j, BK[2]); img.px(16 + (j > 1 ? 1 : 0), 55 + j, BK[3]); }
-    // the tanned side: a straight backbone edge on the west, the belly edge on the east with two shanks and a flank hollow; russet bark tannage
-    hide(img, W, Hh, (sh) => { const x0 = 53, top = 4, len = 48, pts = [[x0, top]];
-      for (let k = 0; k <= 24; k++) { const v = k / 24, w = 4 + 10 * Math.min(1, v * 4) - (v > 0.45 && v < 0.72 ? 2.5 * Math.sin((v - 0.45) / 0.27 * Math.PI) : 0) - (v > 0.92 ? (v - 0.92) * 60 : 0); pts.push([x0 + w + (H(k, 4, 5) - 0.5) * 1.6, top + v * len]); }
-      pts.push([x0 + 1, top + len + 1]); sh.poly(pts, 1); sh.line(x0 + 13, top + 10, x0 + 16, top + 19, 1, 3); sh.line(x0 + 16, top + 19, x0 + 16, top + 23, 1, 2); sh.line(x0 + 11, top + 41, x0 + 15, top + 50, 1, 3); },
-      LS, 4, { from: [56, 4], K: 10, ph: 2.2, seed: 8 });
-    // the backbone cut: a firm dark edge down the side's straight west edge; the tannery's brand burnt in at the shoulder
-    for (let y = 6; y < 51; y++) over(img, 53, y, LS[2]);
-    for (const [x, y] of [[58, 13], [59, 13], [60, 13], [59, 14], [58, 15], [60, 15], [59, 16]]) over(img, x, y, LS[2]);
-    // the pegs through the neck holes: turned oak ends standing proud of the rail, each with its dark hole round it
-    for (const px of [15, 36, 56]) { for (let i = -3; i <= 3; i++) for (let j = 0; j < 5; j++) if (Math.abs(i) + Math.abs(j - 2) < 4) img.px(px + i, 4 + j, EA[0]);
-      block(img, px - 2, 4, 4, 4, WD, 3, { hi: 1 }); img.px(px + 1, 4, WD[5]); img.px(px, 4, WD[4]); img.px(px - 2, 7, WD[1]); }
+    board(img, 1, 2, 68, 5, WD, 2, { seed: 5 }); for (const x of [2, 67]) { img.px(x, 3, I[4]); img.px(x + 1, 3, I[3]); img.px(x, 4, I[1]); }
+    // the goat pelt first (behind both neighbours): small and rounded, hairless and swollen from the lime, a cold grey-white kept a step under
+    // the top of the bone ramp, scraped across; a crust of lime drying along its foot
+    hide(img, W, Hh, (sh) => sh.poly(edgeHide(33, 44, 6, 22, 2, 2, 7), 1), BN, 1, { from: [38.5, -24], K: 12, ph: 0.6, scrape: true, seed: 3 });
+    for (let y = 0; y < Hh; y++) for (let x = 26; x < 50; x++) if (img.get(x, y) === BN[3]) img.px(x, y, BN[2]);
+    crust(img, 33, 24, 10, 3, 5, 0.4, LM.slice(0, 4));
+    // the calf hide: hair on, brown with pale patches; folds fall from the two pegs; its tail hangs at the butt end, on the spine line
+    hide(img, W, Hh, (sh) => { sh.poly(edgeHide(6, 23, 6, 30, 4, 4, 11), 1); sh.line(28, 21, 29, 30, 1, 2); },
+      WD, 3, { from: [14.5, -22], K: 12, ph: 1.1, hair: true, seed: 6 });
+    redye(img, 0, 0, 30, 52, (x, y) => blob(8, 28, 4.5, 5, 4)(x, y) || blob(20, 12, 3.5, 3, 9)(x, y) || blob(17, 31, 3, 3, 2)(x, y), GB, 0);
+    for (let x = 2; x < 29; x++) { const y = 21 + Math.round(Math.sin(x / 5) * 0.6); if (img.get(x, y) !== 0) over(img, x, y, step(img.get(x, y), -1)); }
+    for (let j = 0; j < 4; j++) { img.px(28 + (j > 1 ? 1 : 0), 30 + j, BK[2]); img.px(29 + (j > 1 ? 1 : 0), 30 + j, BK[3]); }       // the tail's switch
+    // the tanned side: hung by its straight backbone edge; the belly edge below, a fore shank and a hind shank and the flank hollow between
+    hide(img, W, Hh, (sh) => sh.poly([[49, 6], [68, 6], [69, 12], [69.5, 22], [68.5, 32], [69, 37], [69.8, 43], [67, 44], [65, 39], [61.5, 35.5], [58, 33.5], [55.5, 33], [54, 36], [53, 40], [50.5, 39.5],
+      [50, 33], [48.5, 26], [48, 18], [48.5, 11]], 1), LS, 4, { from: [58.5, -24], K: 12, ph: 2.2, seed: 8 });
+    for (let x = 50; x < 68; x++) over(img, x, 7, LS[2]);                                                                // the backbone cut, firm and straight
+    for (const [x, y] of [[57, 13], [58, 13], [59, 13], [58, 14], [57, 15], [59, 15], [58, 16]]) over(img, x, y, LS[2]);   // the tannery's brand
+    // the pegs through the holes: turned oak ends standing proud of the rail, each with its dark hole round it
+    for (const px of PEGS) { for (let i = -2; i <= 2; i++) for (let j = 0; j < 5; j++) if (Math.abs(i) + Math.abs(j - 2) < 3) over(img, px + i, 4 + j, EA[0]);
+      block(img, px - 1, 4, 3, 4, WD, 3, { hi: 1 }); img.px(px + 1, 4, WD[5]); img.px(px, 4, WD[4]); img.px(px - 1, 7, WD[1]); }
     return [];
   }); };
 
@@ -166,7 +166,8 @@ const stropHook = () => mk(22, 50, (img) => {
 
 // ------------------------------------------------------------ sw_apron_gloves
 // a short oak peg rail; on one peg a heavy buff-leather apron by its neck thong (a bib, the waist ties hanging, the skirt in two broad folds),
-// splashed with madder and woad at vat height, crusted with lime at the hem and dark with wet below the knee; on the other a pair of buff
+// with a broad dull madder blotch at the lap and a woad splash at vat height, crusted with lime at the hem and dark with wet below the knee;
+// on the other a pair of buff
 // gauntlets on one thong, their fingers dyed blue-black from working in the vats
 const apronGloves = () => mk(44, 52, (img) => {
   board(img, 1, 2, 42, 4, WD, 2, { seed: 7 }); for (const x of [3, 40]) { img.px(x, 3, I[4]); img.px(x + 1, 3, I[3]); img.px(x, 4, I[1]); }
@@ -177,10 +178,15 @@ const apronGloves = () => mk(44, 52, (img) => {
   // the neck thong over the peg, the waist ties hanging from the bib's corners
   twine(img, [[ax - 5, 13], [ax - 3, 8], [ax, 5]], LE, 2); twine(img, [[ax, 5], [ax + 3, 8], [ax + 5, 13]], LE, 2);
   twine(img, [[ax - 10, 23], [ax - 12, 29], [ax - 12, 36]], LE, 2); twine(img, [[ax + 11, 23], [ax + 12, 28], [ax + 13, 34]], LE, 2);
-  // stains: a madder splash and a woad splash at the vat's rim height, a wet foot, lime crusting the hem
+  // stains: a woad splash at the vat's rim height, a wet foot, lime crusting the hem
   const splash = (x0, y0, w, R, seed) => { for (let i = 0; i < w; i++) { const top = y0 + Math.round(H(i >> 1, 1, seed) * 2), len = 2 + Math.round(H(i >> 1, 2, seed) * 2) + (H(i, 5, seed) > 0.8 ? 5 : 0);
       for (let j = 0; j < len; j++) { const X = x0 + i, Y = top + j; if (j > 2 && (i % 2 || H(i, 5, seed) <= 0.8)) continue; if (img.a(X, Y)) { const e = img.get(X, Y), lit = e === FC[3] || e === FC[4]; img.px(X, Y, R[lit ? 2 : j > 2 ? 0 : 1]); } } } };
-  splash(ax - 9, 25, 9, HL.slice(2), 3); splash(ax + 3, 28, 7, GL, 8);
+  // the madder: one broad dull blotch across the lap where the apron leant on the vat's rim, soaked in and taking the folds: a plum heart
+  // (carpetPool) fading out through dusty madder into the buff; nothing running from it. The woad splash goes over it
+  { const D = [FC[0], FC[1], FC[2], FC[3], FC[4]], core = blob(ax - 1, 31, 4.5, 3, 6, 0.35), halo = blob(ax - 1, 31.5, 7.5, 4.8, 11, 0.3);
+    for (let y = 24; y < 40; y++) for (let x = ax - 11; x < ax + 9; x++) { const t = D.indexOf(img.get(x, y)); if (t < 0 || !halo(x, y)) continue;
+      img.px(x, y, core(x, y) ? CPP[cl(t, 2, 3)] : HL[t >= 3 ? 5 : 4]); } }
+  splash(ax + 3, 28, 7, GL, 8);
   shade(img, 0, 40, 44, 12, 1, (x, y) => y > 41 + ((x * 5) % 3)); for (const [x, w] of [[ax - 9, 4], [ax - 2, 3], [ax + 5, 4]]) for (let i = 0; i < w; i++) { over(img, x + i, 48, LM[i === w - 1 ? 2 : 1]); if (i > 0 && i < w - 1) over(img, x + i, 47, LM[1]); }
   // the gauntlets: cuffs flared, a thumb out to the side, three fingers split and rounded at the tips, hands and fingers dyed blue-black
   const glove = (gx, gy, flip, seed) => { const f = flip ? -1 : 1; hide(img, 44, 52, (sh) => { sh.poly([[gx - 4, gy], [gx + 4, gy], [gx + 3, gy + 7], [gx + 3, gy + 14], [gx - 3, gy + 14], [gx - 3, gy + 7]], 1);
@@ -195,10 +201,10 @@ const apronGloves = () => mk(44, 52, (img) => {
   return []; });
 
 export const ITEMS = [
-  lift(item('sw_hides_pegs', 'Hides on an oak peg rail, hung by holes cut in their necks: a calf hide with the hair on (a dark spine line, four shanks, a tail), a limed goat pelt scraped pale and crusted, a bark-tanned side split down the backbone', 'wall', hidesPegs), 34),
+  lift(item('sw_hides_pegs', 'Hides on an oak peg rail, each hung by an edge across two pegs: a calf hide with the hair on (brown and pale-patched, a dark spine line, its tail at the butt end), a limed goat pelt behind it, pale and crusted, and a bark-tanned side hung by its straight backbone edge', 'wall', hidesPegs), 38),
   lift(item('sw_dye_swatches', 'A dyer\'s pattern board of wet oak hung on a nail by a thong: cloth swatches pinned in four columns (madder, woad, weld, and green from woad over weld) at one, two and three dips, chalked I, II, III; the deepest still bleeding down the board', 'wall', dyeSwatches), 50),
   lift(item('sw_watch_lantern', 'The Lantern Watch\'s wall lantern: a gallows arm with a twisted section, swinging on a pintle rod off an iron wall plate, a scrolled brace; a box lantern with an oxblood pyramid hood, black posts, a horn pane and an oil font burning inside (flames, ~80 over the floor)', 'wall', watchLantern), 69),
   lift(item('sw_skein_pole', 'Twisted hanks of fresh-dyed wool over an ash drying pole in two forged wall cradles: a lot of deep woad, two hanks of a paler second dip, two of weld; still dripping', 'wall', skeinPole), 54),
   lift(item('sw_strop_hook', 'A two-ply hanging strop (bridle leather burnished pale where the blades run, linen behind) on its swivel from a spiked wall hook, a turned oak handle at its foot; a slate hone in a leather sleeve on its own thong beside it', 'wall', stropHook), 36),
-  lift(item('sw_apron_gloves', 'A heavy buff-leather apron by its neck thong on an oak peg, splashed madder and woad at vat height, wet below the knee and crusted with lime at the hem; a pair of buff gauntlets on the next peg, the fingers dyed blue-black', 'wall', apronGloves), 36),
+  lift(item('sw_apron_gloves', 'A heavy buff-leather apron by its neck thong on an oak peg, a broad dull madder blotch at the lap and a woad splash at vat height, wet below the knee and crusted with lime at the hem; a pair of buff gauntlets on the next peg, the fingers dyed blue-black', 'wall', apronGloves), 36),
 ];

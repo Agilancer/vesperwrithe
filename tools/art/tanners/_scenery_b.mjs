@@ -5,35 +5,32 @@ import { mk, item, shape, bx, cy, cH, ba, fl, post, beam, boards, pole, cord, st
 import { HP } from './_scenery_kit.mjs';
 const SL = HP.steel;
 
-// one folded hide in a pack, side-on: a slab whose left end is the rounded fold and whose right end is the hide's own ragged edge,
-// hair out (short strokes along the lie), lit along its top; flaps (shanks) hang where the edge runs out
-function layer(img, x0, x1, y, h, R, b, seed, flaps = []) {
-  for (let x = x0; x <= x1; x++) { const u = (x - x0) / (x1 - x0), rag = x > x1 - 5 ? Math.round(H(x, seed, 2) * 2) : 0, t0 = x - x0 < 2 ? 1 : 0, b0 = x - x0 < 2 ? 1 : 0;
-    for (let j = t0 + rag; j < h - b0; j++) { let t = b; if (j === t0 + rag) t += 2; else if (j === t0 + rag + 1 && h > 4) t += 1; if (j === h - 1 - b0) t -= 1; if (x - x0 < 1) t -= 1; img.px(x, y + j, idx(R, t)); } }
-  for (let x = x0 + 3; x < x1 - 2; x += 3 + Math.floor(H(x, seed, 4) * 3)) { const j = 2 + Math.floor(H(seed, x, 5) * Math.max(1, h - 3)); if (j < h - 1 && img.a(x, y + j)) { img.px(x, y + j, idx(R, b - 1)); if (img.a(x + 1, y + j)) img.px(x + 1, y + j, idx(R, b - 1)); } }
-  for (const [fx, len] of flaps) for (let j = 0; j < len; j++) { const w = j < len - 2 ? 3 : 2; for (let i = 0; i < w; i++) img.px(fx + i + (j > len / 2 ? 1 : 0), y + h - 1 + j, idx(R, b + (i === w - 1 ? 1 : i === 0 ? -1 : 0) - (j === len - 1 ? 1 : 0))); } }
-// a cord tied round the pack: down the front, a knot with two short tails
-function tie(img, x, y0, y1) { for (let y = y0; y <= y1; y++) img.px(x, y, RB[(y >> 1) % 2 ? 3 : 2]); img.px(x + 1, y0, RB[3]); img.px(x - 1, y0, RB[2]);
-  const ky = Math.round((y0 + y1) / 2); img.px(x - 1, ky, RB[2]); img.px(x + 1, ky, RB[3]); img.px(x + 1, ky + 1, RB[2]); img.px(x + 2, ky + 2, RB[2]); }
+// a bundle of salted hides, side-on: the hides folded into a soft packet, so both ends are rounded folds (an inner fold line
+// following each end), hair side out with its patches, the packet bulging between the cords that pinch it
+function pack(img, x0, x1, top, bot, R, b, cords, patches, seed) { const r = (bot - top) / 2, ys = [];
+  for (let x = x0; x <= x1; x++) { const dl = x - x0 + 0.5, dr = x1 - x + 0.5, e = Math.min(dl, dr), ins = e < r ? r - Math.sqrt(Math.max(0, r * r - (r - e) * (r - e))) : 0;
+    let pin = 0; for (const c of cords) { const d = Math.abs(x - c); pin = Math.max(pin, d === 0 ? 2 : d === 1 ? 1 : 0); }
+    const yt = Math.round(top + ins) + pin, yb = Math.round(bot - ins * 0.8) - (pin > 1 ? 1 : 0); ys.push([x, yt, yb]);
+    for (let y = yt; y <= yb; y++) { const v = (y - yt) / Math.max(1, yb - yt); let t = b + (v < 0.18 ? 2 : v < 0.4 ? 1 : v > 0.8 ? -1 : 0); if (dl < r) t -= 1; else if (dr < r && v < 0.6) t += 1; img.px(x, y, idx(R, t)); } }
+  // the patches: big, hard-edged blobs in the paler coat, keeping each pixel's step
+  for (const [cx, cy, rx, ry, P] of patches) for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+    const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry; if (u * u + v * v + 0.22 * Math.sin(x * 1.3 + y * 2.1 + seed) > 1 || !img.a(x, y)) continue; const k = R.indexOf(img.get(x, y)); if (k >= 0) img.px(x, y, idx(P, k)); }
+  // the fold lines just inside each rounded end
+  for (const [x, yt, yb] of ys) { const dl = x - x0, dr = x1 - x; if (dl === 2 || dr === 2) for (let y = yt + 2; y <= yb - 2; y++) if (img.a(x, y)) img.px(x, y, dn(img.get(x, y), 1)); if (dr === 3) for (let y = yt + 2; y <= yb - 3; y++) if (img.a(x, y)) img.px(x, y, up(img.get(x, y), 1)); }
+  // the cords round it, knotted on the top front
+  for (const c of cords) { const [, yt, yb] = ys[c - x0]; for (let y = yt - 1; y <= yb + 1; y++) img.px(c, y, RB[(y >> 1) % 2 ? 3 : 2]); img.px(c - 1, yt - 1, RB[2]); img.px(c + 1, yt - 1, RB[3]); img.px(c + 1, yt, RB[2]); img.px(c + 2, yt + 1, RB[2]); }
+  return ys; }
 
 // ---------------------------------------------------------------- sf_hide_bundles
 const hideBundles = () => mk(60, 27, (img) => {
   // two skids seen end-on
   for (const x of [8, 42]) { for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) img.px(x + i, 24 + j, WD[j === 0 ? 3 : i === 6 ? 2 : 1]); }
-  // a pack of five salted hides, each folded once and laid with its fold to the left, hair out; their ragged ends and shanks to the right
-  layer(img, 3, 52, 19, 5, DT, 2, 1, [[50, 4]]);
-  layer(img, 5, 56, 15, 5, RG, 2, 2, [[54, 6]]);
-  layer(img, 2, 49, 11, 5, EA, 3, 3, [[2, 7]]);
-  layer(img, 6, 54, 7, 5, GB, 1, 4, [[52, 5]]);
-  layer(img, 4, 47, 3, 5, DT, 3, 5, []);
-  // the black hide's white patch, the dun hide's dark one
-  for (let j = 1; j < 4; j++) for (let i = 0; i < 8 - j; i++) img.px(22 + i + j, 11 + j, GB[j === 1 ? 2 : 1]);
-  for (let j = 1; j < 4; j++) for (let i = 0; i < 6; i++) if (img.a(34 + i, 7 + j)) img.px(34 + i, 7 + j, GB[0]);
-  // a tail switch hanging from the top hide
-  for (let y = 7; y < 16; y++) img.px(48 + (y > 12 ? 1 : 0), y, y > 13 ? EA[2] : DT[3]); img.px(49, 16, EA[1]); img.px(50, 16, EA[2]);
-  // two cords crosswise, knotted on the front; wet salt crusted on the top and caught along the folds
-  tie(img, 15, 2, 23); tie(img, 38, 2, 23);
-  crust(img, 6, 2, 40, 2, 5, 0.55, [LM[1], LM[2], LM[3]]); for (const y of [7, 11, 15, 19]) crust(img, 3, y, 10, 2, y, 0.5, [LM[0], LM[1], LM[2]]);
+  // a long bundle of brown hides with cream patches below, a shorter one of black hides with white patches laid on it
+  const CRm = [FC[1], FC[2], FC[3], FC[3], FC[3]], WH = [GB[1], GB[2], GB[2], GB[3], GB[3]];
+  pack(img, 2, 57, 11, 24, RG, 2, [18, 41], [[10, 18, 4, 3.5, CRm], [30, 15, 5, 3, CRm], [51, 20, 3.5, 3, CRm]], 1);
+  pack(img, 10, 47, 2, 13, EA, 2, [22, 36], [[15, 6, 3, 3, WH], [30, 9, 4.5, 3, WH], [43, 5, 2.5, 2.5, WH]], 2);
+  // wet salt caught on the tops between the cords
+  for (const [x, y, w] of [[26, 3, 4], [40, 4, 3], [12, 5, 2], [8, 13, 4], [47, 12, 5], [26, 14, 3]]) for (let i = 0; i < w; i++) if (img.a(x + i, y)) { img.px(x + i, y, LM[i === w - 1 ? 3 : 2]); if (i > 0 && i < w - 1 && img.a(x + i, y + 1)) img.px(x + i, y + 1, LM[1]); }
   return []; });
 
 // ---------------------------------------------------------------- sf_leather_rolls
@@ -136,7 +133,7 @@ const pegBin = () => mk(40, 32, (img) => {
   return []; });
 
 export const ITEMS = [
-  item('sf_hide_bundles', 'A pack of five salted hides (24 high on two skids), each folded once with its fold to the left, hair out: brown, red-brown, black with a white patch, dun, brown; their ragged ends, shanks and a tail switch to the right; roped crosswise, wet salt along the folds', hideBundles),
+  item('sf_hide_bundles', 'Two bundles of salted hides on skids (24 high): each a soft folded packet with rounded fold ends, hair side out, bulging between the two cords that pinch it; a long brown one with cream patches, a shorter black one with white patches on it; wet salt on the tops', hideBundles),
   item('sf_leather_rolls', 'Four rolls of curried leather stood on end together (21 to 30 tall): brown, black, oxblood and natural buff, the outer lap\'s edge wandering down each, the hide\'s ragged edge curling buff at the top, thongs tied round them', leatherRolls),
   item('sf_hide_horse', 'A hide horse: a long straight beam (top 31) on an A-pair of splayed legs at each end, braced, with a stretcher; a tanned russet hide thrown over its middle, the beam bare past it at both ends, its sides falling straight, an uneven hem with two short shank ends and the pale flesh side curling along it', hideHorse),
   item('sf_knife_rack', "The beamsman's knife rack: a boarded stand on T feet (46) with a keen bowed fleshing knife, a blunt unhairing knife and a straight scudding knife hung level on pegs, a whetstone in an oil trough on the shelf", knifeRack),

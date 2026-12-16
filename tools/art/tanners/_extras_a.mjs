@@ -1,10 +1,10 @@
 // TANNERS' STEPS EXTRAS (21): the LARGE builder's roster. Sizes in px. Everything SOAKED, SCRAPED, STRETCHED, DYED or STAINED.
 // decals (_extras_a, flat stains, no outline; dyes dull, never on a walking row):
-//   ex_dye_run_madder   18x46 wall   a weep-hole under its lintel slab bleeding madder: a streaked wedge breaking into runs, an alum edge
-//   ex_dye_run_woad     24x56 wall   a stoneware pipe mouth in the wall weeping woad: a sheet that spreads and splits into runs
-//   ex_splash_band      64x18 wall   madder, woad and weld flung up off a paddle at vat height: head, tail, droplets, two runs (foot 24)
+//   ex_dye_run_madder   18x46 wall   a lime-lipped weep-hole bleeding madder (carpetPool 1..3): a fan 5..7 wide splitting into three paler runs
+//   ex_dye_run_woad     24x56 wall   a drain-pipe mouth in grey lime pointing weeping woad: a sheet that spreads and splits into runs
+//   ex_splash_band      64x18 wall   madder, woad and weld blots 3..5 px at vat height, each with a short run straight down (foot 24)
 //   ex_lime_bloom       40x24 wall   efflorescence along a damp mortar line: crystal groups, brightest at the top, faint streaks below
-//   ex_liquor_tide      42x24 floor  where a tub of tan liquor stood against a wall: dark humps wicked up the stone, a pale tide mark
+//   ex_liquor_tide      42x24 floor  where a tub of tan liquor stood against a wall: three level bands, each topped by a pale tide line
 //   ex_scrape_marks     44x8  floor  a greasy smear on a flag, three long knife strokes curving across it, two scraps of flesh
 //   ex_salt_patch       38x8  floor  a wet patch where salted hides lay, salt left in lumps and a heap at one end
 //   ex_hair_gutter      46x8  floor  the lip of a stone gutter with matted clumps of scraped hair trailing strands, a thread of water
@@ -38,30 +38,32 @@ function wedge(img, cx, y0, len, w0, w1, [e, b, c], seed) {
       img.px(x, y0 + j, j >= L - 2 ? e : u > 0.78 ? e : (u < 0.34 || dark) && j < L * 0.62 ? c : b); }
     if (top.includes(x)) { img.px(x, y0 + L, b); img.px(x + 1, y0 + L, e); img.px(x, y0 + L + 1, e); } } }
 
-// ---- 1. madder from a weep-hole
+// ---- 1. madder from a weep-hole: the throat under its lintel slab, its lip furred with lime; the dye fans out of it 5 to 7 wide, soaked
+// darkest at the lip, then splits into three paler runs that wander down and end in beads (carpetPool 1..3: a dull dye, not blood)
 const madder = (img) => {
-  box(img, 3, 0, 11, 2, ST, 2, { hi: 1 }); rc(img, 5, 2, 7, 3, OL); rc(img, 6, 3, 5, 2, DP[0]); vl(img, 11, 2, 3, ST[1]); hl(img, 4, 5, 9, ST[1]); hl(img, 5, 5, 7, ST[2]);
-  wedge(img, 8.5, 6, 38, 5, 12, [MP[1], MD[1], MD[2]], 3);
-  img.px(6, 5, MD[1]); img.px(7, 5, MD[2]); img.px(8, 5, MD[1]);
-  for (const [x, y] of [[2, 7], [3, 7], [3, 8], [14, 8], [14, 9], [13, 9]]) img.px(x, y, LM[1]); };
+  box(img, 4, 0, 11, 2, ST, 2, { hi: 1 }); rc(img, 6, 2, 7, 3, DP[0]); vl(img, 12, 2, 3, DP[1]);
+  hl(img, 5, 5, 9, LM[1]); hl(img, 6, 5, 6, LM[2]); img.px(7, 5, LM[3]); img.px(5, 4, LM[1]); img.px(13, 4, LM[2]); img.px(13, 3, LM[1]);
+  for (let j = 0; j < 8; j++) { const w = 5 + Math.round(j * 0.3), x0 = 9.5 - w / 2; for (let i = 0; i < w; i++) { const x = Math.round(x0) + i; img.px(x, 6 + j, i === w - 1 ? MP[3] : i === 0 ? MP[1] : j < 3 || i === 2 ? MP[1] : MP[2]); } }
+  const runs = [[7, 14, 18, 3], [10, 14, 30, 5], [13, 14, 12, 7]];
+  for (const [x0, y0, L, sd] of runs) { let ox = 0; for (let j = 0; j < L; j++) { if (j > 3 && H(j >> 2, sd, 7) > 0.8) ox += H(j, sd, 2) > 0.45 ? 1 : -1; const w = j < L * 0.55 ? 2 : 1, x = x0 + ox;
+      if (w === 2) { img.px(x, y0 + j, MP[2]); img.px(x + 1, y0 + j, MP[3]); } else img.px(x, y0 + j, j > L - 4 ? MP[3] : MP[2]); }
+    img.px(x0 + ox, y0 + L, MP[2]); img.px(x0 + ox + 1, y0 + L, MP[3]); img.px(x0 + ox, y0 + L + 1, MP[2]); } };
 
 // ---- 2. woad from a stoneware pipe mouth
 const woad = (img) => {
   for (let y = 0; y < 9; y++) for (let x = 6; x < 16; x++) { const d = Math.hypot((x + 0.5 - 11) / 4.6, (y + 0.5 - 4.5) / 4.2); if (d > 1) continue; const l = (x - 11) * 0.6 - (y - 4.5) * 0.8;
-    img.px(x, y, d < 0.5 ? (d < 0.3 ? OL : DP[0]) : T(CR, l > 2 ? 1 : l > -1.5 ? 0 : -1)); }
+    img.px(x, y, d < 0.5 ? (d < 0.3 ? DP[0] : DP[1]) : d < 0.72 ? (l > 1.5 ? ST[4] : ST[3]) : T(LM, l > 2 ? 2 : l > -1.5 ? 1 : 0)); }
   wedge(img, 11, 8, 46, 4, 15, [PO[2], PO[3], WO[1]], 5);
   hl(img, 10, 7, 3, WO[1]); img.px(11, 6, WO[1]); };
 
-// ---- 3. a band of dye splashes at vat height: smears flung up and to the right off a paddle, each a head with its tail behind it
-// and droplets strung out ahead; two have run. tones dull: madder, woad, weld
+// ---- 3. a band of dye splashes at vat height: blots 3 to 5 px (madder, woad, weld), each with a short run straight down, a few specks by them
 const splash = (img) => {
-  const fling = (x, y, R, b, r, s, run) => { const ux = 0.9, uy = -0.44;
-    for (let j = -5; j <= 5; j++) for (let i = -8; i <= 8; i++) { const al = i * ux + j * uy, ac = -i * uy + j * ux, w = al > 0 ? r : r * Math.max(0, 1 + al / (r * 3.2));
-      if (al > r * 1.2 || al < -r * 3.2 || Math.abs(ac) > w * (0.85 + H(i + 20, j + s, 4) * 0.3)) continue; img.px(x + i, y + j, T(R, b + (Math.abs(ac) > w * 0.6 || al < -r * 1.6 ? -1 : 0))); }
-    for (let k = 1; k <= 3; k++) { if (H(s, k, 8) < 0.25) continue; const X = x + Math.round(ux * (r + 2 + k * 3)), Y = y + Math.round(uy * (r + 2 + k * 3)); img.px(X, Y, T(R, b - 1)); img.px(X + 1, Y, T(R, b - 1)); }
-    if (run) for (let j = 1; j <= run; j++) img.px(x + (j > run / 2 ? 1 : 0), y + Math.floor(r) + j, T(R, b - 1)); };
-  fling(6, 10, MD, 1, 2.2, 1, 6); fling(17, 12, PO, 2, 1.5, 2, 0); fling(25, 8, WE, 2, 1.8, 3, 0); fling(34, 12, MD, 1, 1.4, 4, 0);
-  fling(42, 9, WO, 1, 2, 5, 5); fling(51, 12, WE, 1, 1.4, 6, 0); fling(56, 7, MD, 1, 1.6, 7, 0); };
+  const blot = (x, y, R, b, w, h, run, s) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const corner = (i === 0 || i === w - 1) && (j === 0 || j === h - 1); if (corner && H(i, j, s) > 0.35) continue;
+      img.px(x + i, y + j, T(R, b + (i === w - 1 && j < h - 1 ? 1 : j === h - 1 ? -1 : 0))); }
+    const rx = x + 1 + Math.floor(H(s, 2, 3) * (w - 2)); for (let j = 0; j < run; j++) img.px(rx, y + h + j, T(R, j === run - 1 ? b : b - 1)); img.px(rx + 1, y + h + run - 1, T(R, b - 1));
+    if (H(s, 5, 4) > 0.4) { const sx = x + w + 1 + Math.floor(H(s, 6, 4) * 2), sy = y - 1 - Math.floor(H(s, 7, 4) * 2); img.px(sx, sy, T(R, b)); img.px(sx + 1, sy, T(R, b - 1)); } };
+  blot(2, 6, MP, 2, 5, 4, 5, 1); blot(12, 9, PO, 3, 3, 3, 3, 2); blot(19, 4, WE, 2, 4, 4, 4, 3); blot(28, 8, MP, 2, 4, 3, 3, 4);
+  blot(36, 5, WO, 1, 5, 4, 5, 5); blot(45, 9, WE, 2, 3, 3, 2, 6); blot(52, 6, MP, 2, 4, 4, 4, 7); blot(59, 9, PO, 3, 3, 3, 3, 8); };
 
 // ---- 4. lime bloom: a thin crust along a damp mortar line, crystals grouped on it (brightest where it dried first, at the top),
 // the wet below it washed down in a few faint streaks
@@ -73,12 +75,12 @@ const bloom = (img) => {
     for (let y = top - 2; y < top; y++) if (H(x >> 1, y >> 1, 11) > 0.7 && edge > 0.5) img.px(x, y, LM[1]);
     if (H(x >> 1, 4, 12) > 0.78 && edge > 0.35 && x % 2 === 0) { const L = 3 + Math.floor(H(x >> 1, 5, 13) * 9 * edge); for (let j = 1; j <= L; j++) img.px(x, bot + j, j > L - 3 ? LM[0] : j > 2 ? LM[0] : LM[1]); } } };
 
-// ---- 5. a tan-liquor stain on a wall foot where a tub stood: wicked up the stone in uneven humps, darkest low down, its old levels
-// dried as pale broken tide marks above the dark
+// ---- 5. a tan-liquor stain on a wall foot where a tub stood: three level bands, darkest at the floor, each older level fainter and a little
+// narrower, every band topped by a pale broken tide line with a dark line under it; the band ends ragged where the stone wicked it
 const tideStain = (img) => {
-  const lvl = (x, k) => { const a = Math.max(0, 1 - ((x + 0.5 - 15) / 15) ** 2), c = Math.max(0, 1 - ((x + 0.5 - 30) / 11) ** 2); return 24 - Math.round(Math.max(a * (16 - k * 5), c * (12 - k * 4)) + Math.sin(x * 0.7 + k) * 0.8 + (H(x >> 1, k, 3) - 0.5) * 2.2); };
-  for (let x = 0; x < 42; x++) { const t1 = lvl(x, 1), t2 = lvl(x, 2); for (let y = Math.min(t1, 22); y < 24; y++) img.px(x, y, y >= t2 || y > 20 ? EA[1] : EA[2]); }
-  for (let x = 0; x < 42; x++) { const y = lvl(x, 0); if (y > 20 || H(x >> 1, 9, 7) < 0.2) continue; img.px(x, y, LM[0]); if (H(x, 4, 2) > 0.7) img.px(x, y + 1, EA[2]); } };
+  const bands = [[16, 24, 0, EA[1]], [10, 16, 3, EA[2]], [5, 10, 6, WD[1]]];
+  bands.forEach(([y0, y1, ins, c], k) => { for (let y = y0; y < y1; y++) { const l = ins + Math.round(H(k, y >> 1, 3) * 2), r = 42 - ins - Math.round(H(k + 5, y >> 1, 3) * 2); for (let x = l; x < r; x++) img.px(x, y, c); }
+    const l = ins + 1, r = 41 - ins; for (let x = l; x < r; x++) { if (H(x >> 2, k, 7) < 0.18) continue; img.px(x, y0, k === 2 ? LM[0] : LM[1]); img.px(x, y0 + 1, EA[1]); } }); };
 
 // ---- 6. scrape marks on a flag: a greasy smear, three long fleshing-knife strokes curving across it (a pale lip over a dark groove), two
 // scraps of flesh pushed off the end of a stroke
@@ -119,11 +121,11 @@ const chalk = (img) => {
   for (let i = 0; i < 6; i++) { P(13 + i, 14 + i); P(18 - i, 14 + i, i % 2 ? f : c); } };
 
 export const ITEMS = [
-  D('ex_dye_run_madder', 'Madder bleeding from a weep-hole under its lintel slab: a soaked tongue, three trails ending in beads, a pale alum edge', 'wall', 18, 46, madder),
-  D('ex_dye_run_woad', 'Woad weeping from a stoneware pipe mouth in the wall: a dark sheet that splits into a curtain of drips', 'wall', 24, 56, woad),
-  lift(D('ex_splash_band', 'A band of madder, woad and weld splashes flung at vat height, each a blot with a short run (its foot 24 over the floor)', 'wall', 64, 18, splash), 24),
+  D('ex_dye_run_madder', 'Madder bleeding from a lime-lipped weep-hole under its lintel slab: a dull purple-red fan 5 to 7 wide splitting into three paler runs that end in beads', 'wall', 18, 46, madder),
+  D('ex_dye_run_woad', 'Woad weeping from a drain-pipe mouth set in grey lime pointing: a dull blue sheet that spreads and splits into runs', 'wall', 24, 56, woad),
+  lift(D('ex_splash_band', 'A band of dye splashes at vat height: madder, woad and weld blots 3 to 5 px, each with a short run straight down (its foot 24 over the floor)', 'wall', 64, 18, splash), 24),
   D('ex_lime_bloom', 'Lime bloom on a wet wall: crystals in small groups, densest at the heart, washed down in two streaks', 'wall', 40, 24, bloom),
-  D('ex_liquor_tide', 'A tan-liquor stain on a wall foot where a tub stood: dark, ragged at the top, three level tide lines dried pale', 'floor', 42, 24, tideStain),
+  D('ex_liquor_tide', 'A tan-liquor stain on a wall foot where a tub stood: three level bands, darkest at the floor, each topped by a pale broken tide line', 'floor', 42, 24, tideStain),
   D('ex_scrape_marks', 'A greasy smear on a flag with pale fleshing-knife scrapes across it and two scraps of flesh', 'floor', 44, 8, scrapes),
   D('ex_salt_patch', 'A wet patch where salted hides lay, crusted with salt in clusters', 'floor', 38, 8, salt),
   D('ex_hair_gutter', 'The lip of a stone gutter with clumps of scraped hair (black, brown, grey) caught in it and a thread of water', 'floor', 46, 8, hairGutter),
