@@ -21,7 +21,7 @@ export const cityWall = strip(256, { top: 0.6, bot: 4.0, moon: [150, 36, 9], sta
     const gx = 296; ashlar(B, gx - 26, yb - 92, gx + 26, yb, { ch: 8, bw: 18, b: 1.3, seed: 3 }); const gtf = K.voussoirs(B, gx, yb - 44, 18, { kind: 'pointed', k: 0.7, vw: 6, b: 1.4 }); darkIn(B, gx - 18, yb - 70, gx + 18, yb, gtf); // the gate between its towers
     drum(B, 452, yb, 50, 150, { cap: true, slits: [[0, 80], [6, 124]], lit: true }); }, { night: true });
   c.mist(H - 30, 22, { k: 0.55, seed: 4 });
-  c.layer(0.12, (B) => { const yb = H - 4; graveRow(B, 0, W, yb - 30, { seed: 23, s: 0.85, mounds: false }); kerbWall(B, yb - 30, H, 31); for (const px of [96, 224, 352, 480]) { B.rect(px - 7, yb - 40, 14, 10, (x, y) => at(Lm, y === yb - 40 ? 2.3 : 1.3 + (x > px + 4 ? 0.6 : 0))); B.rect(px - 4, yb - 46, 8, 6, (x, y) => at(Lm, 1.5 + (x > px + 1 ? 0.7 : 0))); } }, { night: true }); });
+  c.layer(0.12, (B) => { const yb = H - 4; graveRow(B, 0, W, yb - 30, { seed: 23, s: 0.85, mounds: false }); kerbWall(B, yb - 30, H, 31, { dk: -0.6, mort: 0 }); for (const px of [96, 224, 352, 480]) { B.rect(px - 7, yb - 40, 14, 10, (x, y) => at(Lm, y === yb - 40 ? 2.3 : 1.3 + (x > px + 4 ? 0.6 : 0))); B.rect(px - 4, yb - 46, 8, 6, (x, y) => at(Lm, 1.5 + (x > px + 1 ? 0.7 : 0))); } }, { night: true }); });
 
 // 7: the mortuary chapel among table tombs and graves, a yew behind its chancel
 export const mortuaryChapel = strip(256, { top: 0.6, bot: 4.1, stars: 40, wisps: [[44, 140, 20, 8]] }, (c, H) => { const yb = H - 8;
