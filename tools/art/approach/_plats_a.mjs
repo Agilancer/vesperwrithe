@@ -111,7 +111,7 @@ export const ITEMS = [
     courses(T, W, [[13, 5, ins[0]]], (x, y, j, hh, i, w) => [BAS, [6.0, 5.0, 4.8, 4.6, 2.6][j] + (i === w - 1 ? 0.8 : i === 0 ? -0.8 : 0)]);
     [[18, 7, ins[1], 8], [25, 7, ins[2], 0], [32, 8, ins[3], 8]].forEach(([y0, hh, s, jx], c) => courses(T, W, [[y0, hh, s]], (x, y, j, hh2, i, w) => {
       const jx2 = (x - jx + 32) % 16, q = [0.3, 0.7, 0.45][c];
-      if (jx2 === 0 && i > 0) return [BAS, 1.2];
+      if (jx2 === 0 && i > 0 && w > 10) return [BAS, 1.2];
       const edge = j === 0 || j === hh2 - 1 || jx2 === 1 || jx2 === 15 || i === 0 || i === w - 1, boss = !edge && j > 1 && j < hh2 - 2 && jx2 > 2 && jx2 < 14;
       let v = 3.4 + (q - 0.5) * 0.6; if (j === 0) v += 1.4; if (j === hh2 - 1) v -= 1.3; if (jx2 === 15 || i === w - 1) v += 0.7; if (jx2 === 1 || i === 0) v -= 0.7;
       if (boss) { const bx = jx2 - 3, by = j - 2, bw = 11, bh = hh2 - 4, ch = (((x & 15) >> 2) * 5 + (y >> 1) * 3 + c * 2) % 7;

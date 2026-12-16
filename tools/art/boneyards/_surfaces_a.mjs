@@ -58,7 +58,7 @@ export const ITEMS = [
     for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) {
       const x = c * 32 + (r % 2 ? 0 : 0), y = r * 16;
       if ((r + c) % 2 === 0) {
-        const q = hash(c, r, 3), b = 2.1 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.3 : 0);
+        const q = hash(c, r, 3), b = 1.9 + (q < 0.3 ? -0.4 : q > 0.75 ? 0.3 : 0);
         ashlarBlock(im, x + 1, y, 31, 15, LM, b, { f: (i, j) => (W(x + i, y + j) < -0.45 ? -0.8 : 0) + (j > 10 && i < 6 ? -0.4 : 0), chip: q > 0.6 ? 'ne' : q < 0.2 ? 'sw' : null });
         if (q > 0.82) for (let j = 3; j < 12; j++) P(im, x + 14 + (j > 7 ? 1 : 0), y + j, idx(LM, 0.6));          // a hairline crack
       } else {
@@ -117,11 +117,11 @@ export const ITEMS = [
         else P(im, X, Y, idx(FR, fb + (up || rt ? 1 : 0) - (dn || lf ? 1 : 0)));
         tagSet(im, X, Y, 2); }
       // the inscription, illegible, in the field; on slate the cut shows pale, on freestone dark
-      const lc = mat === 'slate' ? idx(ST, 4.6) : idx(LM, 0.4), top = kind === 'arch' ? Math.ceil(w / 2) - 1 : kind === 'gable' ? 9 : kind === 'oval' ? Math.round(h * 0.28) : 5;
+      const lc = mat === 'slate' ? idx(ST, 3.6) : idx(LM, 0.9), top = kind === 'arch' ? Math.ceil(w / 2) - 1 : kind === 'gable' ? 9 : kind === 'oval' ? Math.round(h * 0.28) : 5;
       const lw = kind === 'oval' ? w - 12 : w - 2 * fr - 6, lx = x + Math.round((w - lw) / 2), nl = Math.max(2, Math.floor((h - top - (kind === 'oval' ? Math.round(h * 0.3) : 6)) / 5));
       letters(im, lx, y + top + 1, lw, nl, lc, undefined, sd, { centre: true });
       // a device cut at the head: an urn (free) or a winged hourglass (slate)
-      if (kind === 'arch' || kind === 'gable') { const cx = x + Math.floor(w / 2), cy = y + (kind === 'arch' ? 4 : 3), dc = mat === 'slate' ? idx(ST, 4.6) : idx(LM, 0.4);
+      if (kind === 'arch' || kind === 'gable') { const cx = x + Math.floor(w / 2), cy = y + (kind === 'arch' ? 4 : 3), dc = mat === 'slate' ? idx(ST, 3.6) : idx(LM, 0.9);
         const G1 = mat === 'slate' ? ['x...x', 'xxxxx', '.x.x.', '..x..', '.x.x.', 'xxxxx'] : ['.x.', 'xxx', '.x.', 'xxx', 'xxx', '.x.'];
         G1.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === 'x') P(im, cx - (row.length >> 1) + i, cy + j, dc); }); }
       for (let j = 1; j <= h; j++) for (let k = 1; k <= 2; k++) if (!tagAt(im, x - k, y + j) || tagAt(im, x - k, y + j) === 1) lift(im, x - k, y + j, k === 1 ? -1 : 0);   // the tablet's shadow on the wall, west
@@ -145,56 +145,75 @@ export const ITEMS = [
         P(im, x0 + i, y0 + j, j >= h - 3 ? idx(LM, j === h - 3 ? 1.4 : 1) : lf ? idx(LM, 1) : top || rt ? idx(DP, 0) : idx(DP, 1)); }
       // the sill: a projecting slab under every niche, lit top, its shadow on the stone below
       for (let i = -3; i < w + 3; i++) { P(im, x0 + i, y0 + h, idx(LM, 3)); P(im, x0 + i, y0 + h + 1, idx(LM, 2)); P(im, x0 + i, y0 + h + 2, idx(LM, 1)); lift(im, x0 + i - 1, y0 + h + 3, -1); lift(im, x0 + i - 1, y0 + h + 4, -1); }
+      for (const [ex, n] of [[x0 - 3, 4 + Math.floor(hash(c, r, 68) * 5)], [x0 + w + 1, 3 + Math.floor(hash(c, r, 69) * 4)]]) for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) lift(im, ex + i, y0 + h + 3 + j, j < n - 1 ? -1 : 0);   // weathering run off the sill ends
       const cx = x0 + w / 2, yb = y0 + h - 2, q = hash(c, r, 67);
-      if (kind === 'urnB' || kind === 'urnB2') { vessel(im, cx, yb, kind === 'urnB' ? [1, 2, 1, 3, 4, 5, 5, 5, 4, 3, 2, 2, 3] : [1, 3, 2, 4, 5, 5, 4, 4, 3, 2, 3], E.bronze, 2.6, { band: [3] });
+      if (kind === 'urnB' || kind === 'urnB2') { vessel(im, cx, yb, kind === 'urnB' ? [1, 2, 1, 3, 4, 5, 5, 5, 4, 3, 2, 2, 3] : [1, 3, 2, 4, 5, 5, 4, 4, 3, 2, 3], E.bronze, 1.5, { band: [3] });
         for (let j = 0; j < 4; j++) P(im, Math.round(cx) - 2, yb - 7 + j, idx(E.verdigris, j < 2 ? 1.6 : 1)); }
       else if (kind === 'urnK' || kind === 'urnK2') { vessel(im, cx, yb, kind === 'urnK' ? [2, 3, 2, 3, 4, 5, 5, 4, 4, 3, 2] : [3, 2, 2, 4, 5, 5, 5, 4, 3], DP, 2.2); P(im, Math.round(cx) + 2, yb - 7, idx(ST, 5)); P(im, Math.round(cx) + 2, yb - 6, idx(ST, 4)); }
-      else if (kind === 'urnS' || kind === 'urnS2') { vessel(im, cx, yb, kind === 'urnS' ? [1, 1, 3, 2, 4, 5, 6, 6, 5, 4, 2, 2, 4] : [2, 4, 3, 5, 5, 6, 5, 4, 2, 4], LM, 2.2, { band: [2] }); }
+      else if (kind === 'urnS' || kind === 'urnS2') { vessel(im, cx, yb, kind === 'urnS' ? [1, 1, 3, 2, 4, 5, 6, 6, 5, 4, 2, 2, 4] : [2, 4, 3, 5, 5, 6, 5, 4, 2, 4], LM, 1.1, { band: [2] }); }
       else if (kind === 'urnA' || kind === 'urnA2') { vessel(im, cx, yb, kind === 'urnA' ? [3, 3, 4, 5, 5, 5, 5, 4, 4, 3] : [2, 2, 3, 4, 5, 6, 6, 5, 4, 3], AS, 1.8, { band: [3, 6] }); }
-      if (kind === 'plateS' || kind === 'plateF' || kind === 'broken') { const sl = kind !== 'plateF', R = sl ? IR : LM, b = sl ? 2.2 : 2.4;
+      if (kind === 'plateS' || kind === 'plateF' || kind === 'broken') { const sl = kind === 'plateS', R = sl ? IR : LM, b = sl ? 2.2 : 2.4;
         for (let j = 0; j < h - 2; j++) for (let i = 1; i < w - 1; i++) { if (!inN(i, j) || !inN(i - 1, j) || !inN(i + 1, j)) continue; if (kind === 'broken' && j < h - 8 - Math.round(Math.abs(i - 9) * 0.6) + (i > 12 ? 3 : 0)) continue;
           P(im, x0 + i, y0 + j, idx(R, b + (j === 0 || !inN(i, j - 1) ? 1 : 0) + (i === w - 2 ? 0.6 : 0) - (i === 1 ? 0.6 : 0))); }
-        if (kind !== 'broken') letters(im, x0 + 4, y0 + 7, w - 8, 3, sl ? idx(ST, 4.6) : idx(LM, 0.4), undefined, r * 4 + c, { centre: true });
-        else { vessel(im, cx + 1, y0 + h - 9, [2, 3, 3, 4, 4], E.bronze, 2.4); for (let i = 1; i < w - 1; i++) if (inN(i, h - 9)) lift(im, x0 + i, y0 + h - 8 - Math.round(Math.abs(i - 9) * 0.6) + (i > 12 ? 3 : 0), 1); } }
+        if (kind !== 'broken') letters(im, x0 + 4, y0 + 7, w - 8, 3, sl ? idx(ST, 3.6) : idx(LM, 0.9), undefined, r * 4 + c, { centre: true });
+        else { vessel(im, cx + 1, y0 + h - 9, [2, 3, 3, 4, 4], E.bronze, 1.9); for (let i = 1; i < w - 1; i++) if (inN(i, h - 9)) lift(im, x0 + i, y0 + h - 8 - Math.round(Math.abs(i - 9) * 0.6) + (i > 12 ? 3 : 0), 1); } }
       if (kind === 'empty') for (let i = 3; i < 9; i++) P(im, x0 + i, yb + 1 - (i > 6 ? 1 : 0), idx(AS, 1.6));   // a little spilled ash on the niche floor
       void q;
     }
     return settle(im);
   } },
-  // 6. the grave earth cut away: humus, chalk rubble, clay; a grave cut through them with a rotted coffin; roots and flints
-  { k: 'by_grave_earth', title: 'Grave earth in section: strata, a rotted coffin, roots', kind: 'wall', paint() {
+  // 6. the grave earth cut away: crisp strata (dark humus, packed chalk rubble, laminated brown clay, a flint gravel seam, dark
+  // clay), a grave cut through them backfilled in mixed lumps, the old coffin at its foot seen from the side, yew roots
+  { k: 'by_grave_earth', title: 'Grave earth cut away: strata, a rotted coffin, yew roots', kind: 'wall', paint() {
     const S = 128, im = mkI(S, DT, 1), Wv = field(5, S, 4, 3), Wv2 = field(8, S, 4, 4);
-    const bands = [[0, DT, 1.4], [16, LM, 0.9], [30, EA, 2.6], [56, DT, 2.2], [78, EA, 1.8], [100, DP, 2], [114, DT, 1.4]];
-    const bandAt = (x, y) => { let k = 0; for (let n = 0; n < bands.length; n++) if (y >= bands[n][0] + Math.round(Wv(x, n * 9) * 4 + Wv2(x * 2, n) * 2)) k = n; return k; };
-    const F = field(14, S, 6, 6);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = bandAt(x, y), [, R, b] = bands[k], f = F(x, y * 1.7); let t = b + (f > 0.35 ? 0.8 : f < -0.35 ? -0.8 : 0);
-      if (k === 1) { const ch = hash(x >> 1, y >> 1, 3); P(im, x, y, ch < 0.45 ? idx(BN, 1 + (f > 0.2 ? 0.6 : 0)) : idx(DT, 2 + (f > 0 ? 0.6 : 0))); continue; }   // chalk rubble in a dark matrix
-      P(im, x, y, idx(R, t)); }
-    // the grave cut: its fill is a mixed backfill of every band in lumps; the sides of the cut a fine dark line
-    const cutL = (y) => 66 + Math.round(y * 0.08), cutR = (y) => 122 - Math.round(y * 0.06), cy0 = 8, cy1 = 100;
-    const G2 = field(22, S, 6, 7);
-    for (let y = cy0; y < cy1; y++) for (let x = cutL(y); x < cutR(y); x++) { const g = G2(x, y * 1.3), q = hash(x >> 2, y >> 1, 23);
-      P(im, x, y, g > 0.4 ? idx(EA, 3.2) : g < -0.4 ? idx(DT, 0.8) : q < 0.08 ? idx(BN, 1.6) : idx(DT, 2 + (g > 0 ? 0.6 : 0))); }
-    for (let y = cy0; y < cy1; y++) { P(im, cutL(y) - 1, y, idx(DT, 0.4)); P(im, cutR(y), y, idx(DT, 3.2)); }
-    for (let x = cutL(cy1); x < cutR(cy1); x++) P(im, x, cy1, idx(DT, 0.4));
-    // the coffin, side-on: a sagging lid broken in two, the side board with a rusted grip, the base; dark void and slumped earth inside
-    const x0 = cutL(80) + 4, x1 = cutR(80) - 4, cw = x1 - x0;
-    for (let x = x0; x < x1; x++) { const sag = Math.round(Math.sin(((x - x0) / cw) * Math.PI) * 4), brk = Math.abs(x - (x0 + cw * 0.55)) < 1;
-      for (let j = 0; j < 3; j++) if (!brk) P(im, x, 78 + sag + j, idx(WD, j === 0 ? 2.4 : j === 1 ? 1.6 : 0.8));
-      for (let y = 81 + sag; y < 92; y++) P(im, x, y, y < 84 + sag ? idx(BK, 0) : idx(DT, 1.2 + (hash(x >> 2, y >> 1, 9) < 0.3 ? 1 : 0)));
-      for (let j = 0; j < 3; j++) P(im, x, 92 + j, idx(WD, j === 0 ? 1.8 : 1)); }
-    for (let y = 80; y < 95; y++) { P(im, x0, y, idx(WD, 1.6)); P(im, x0 + 1, y, idx(WD, 1)); P(im, x1 - 1, y, idx(WD, 2.2)); P(im, x1 - 2, y, idx(WD, 1.4)); }
-    for (const nx of [x0 + 6, x0 + 20, x1 - 8]) { P(im, nx, 79 + Math.round(Math.sin(((nx - x0) / cw) * Math.PI) * 4), idx(RU, 2)); }
-    for (let i = 0; i < 5; i++) { P(im, x1 + i - 12, 86, idx(RU, 2.4)); P(im, x1 + i - 12, 88, idx(RU, 1.4)); } P(im, x1 - 12, 87, idx(RU, 1.6)); P(im, x1 - 8, 87, idx(RU, 2.2));
-    // flints and chalk lumps lodged in the strata; their faces are split where the spade went through
-    for (let n = 0; n < 16; n++) { const x = Math.floor(hash(n, 1, 71) * S), y = Math.floor(hash(n, 2, 71) * S); if (x > 60 && x < 126 && y > 6 && y < 102) continue;
-      if (hash(n, 3, 71) < 0.6) nodule(im, x, y, 5 + Math.floor(hash(n, 4, 71) * 4), 4 + Math.floor(hash(n, 5, 71) * 2), { ...flintTone(hash(n, 6, 71)), seed: n + 40, cortex: 0.5, gleam: false, tag: 0 });
-      else pebble(im, x, y, 4 + Math.floor(hash(n, 4, 71) * 3), 3, BN, 1.6); }
-    // roots: a yew's, thick and red-brown, wandering down through the strata and across the grave fill
-    root(im, [[8, -4], [14, 14], [10, 30], [24, 48], [30, 70], [26, 96], [34, 124]], (t) => (t < 0.4 ? 3 : 2), RU, 1.6);
-    root(im, [[20, 40], [36, 46], [52, 44], [70, 52], [88, 50], [104, 60]], (t) => (t < 0.5 ? 2 : 1), RU, 1.4);
-    root(im, [[96, 2], [92, 16], [100, 30], [96, 44]], 1, BK, 2.4);
-    root(im, [[44, 90], [52, 104], [48, 118], [58, 132]], 2, RU, 1.2);
+    const tops = [0, 13, 30, 60, 76, 96], edge = (n, x) => tops[n] + Math.round(Wv(x, n * 9) * 2.6 + Wv2(x * 2, n) * 1.6);
+    const bandAt = (x, y) => { let k = 0; for (let n = 0; n < tops.length; n++) if (y >= edge(n, x)) k = n; return k; };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const k = bandAt(x, y), d = y - edge(k, x), lam = hash(Math.floor((x + y * 5) / 7), y, 31);
+      let c;
+      if (k === 0) c = idx(DT, 1 + (lam < 0.2 ? -0.6 : lam > 0.85 ? 0.6 : 0));                                            // humus
+      else if (k === 1) c = idx(DT, 2.2);                                                                                 // rubble matrix (chalk laid next)
+      else if (k === 2) c = idx(EA, 3.2 + (lam < 0.22 ? -0.8 : lam > 0.86 ? 0.8 : 0));                                     // brown clay, laminated
+      else if (k === 3) c = idx(DT, 1.4);                                                                                 // gravel matrix
+      else if (k === 4) c = idx(EA, 2.2 + (lam < 0.2 ? -0.8 : lam > 0.88 ? 0.8 : 0));                                     // grey-brown clay
+      else c = idx(DT, 1 + (lam < 0.18 ? 0.7 : 0));                                                                       // dark clay
+      if (d === 0 && k > 0) c = idx(k === 2 || k === 4 ? EA : DT, k === 2 ? 4 : k === 4 ? 3 : 2.6);                       // a lit lip where each bed starts
+      P(im, x, y, c);
+    }
+    for (let x = 0; x < S; x++) { const y = edge(3, x) - 1; P(im, x, y, idx(RU, 1)); }                                     // iron pan at the clay's foot
+    // packed chalk lumps in the rubble bed, flint pebbles in the gravel seam (each a whole stone, lit, seated)
+    for (const [k, R] of [[1, BN], [3, ST]]) for (let x = 0; x < S;) { const q = hash(x, k, 51), w = (k === 1 ? 4 : 5) + Math.floor(q * 4), y0 = edge(k, x + (w >> 1)) + 1 + Math.floor(hash(x, k, 52) * 2), h = Math.max(3, Math.min(edge(k + 1, x + (w >> 1)) - y0 - 1, 3 + Math.floor(q * 4)));
+      for (let rr = 0; y0 + rr * (h + 1) + h < edge(k + 1, x + (w >> 1)); rr++) { const yy = y0 + rr * (h + 1) + (rr % 2), ww = rr % 2 ? w - 1 : w;
+        if (k === 1) pebble(im, x + (rr % 2 ? 2 : 0), yy, ww, h, BN, 1.3 + (hash(x, rr, 53) > 0.6 ? 0.6 : 0), { seat: false });
+        else nodule(im, x + (rr % 2 ? 2 : 0), yy, ww, h, { ...flintTone(hash(x, rr, 54)), seed: x * 7 + rr, cortex: 0.6, gleam: ww > 6, tag: 0 }); }
+      x += w + 1 + (hash(x, k, 55) < 0.3 ? 1 : 0); void R; }
+    // the grave cut and its backfill: lumps of every bed mixed, a few chalk lumps in it
+    const cutL = (y) => 30 + Math.round(y * 0.06), cutR = (y) => 124 - Math.round(y * 0.05), cy0 = 3, cy1 = 99;
+    const BF = field(22, S, 7, 9);
+    for (let y = cy0; y < cy1; y++) for (let x = cutL(y); x < cutR(y); x++) { const g = BF(x, y * 1.5); P(im, x, y, g > 0.3 ? idx(EA, 2.6) : g < -0.3 ? idx(DT, 1.1) : idx(DT, 1.8)); }
+    for (let k = 0; k < 34; k++) { const y = cy0 + 3 + Math.floor(hash(k, 2, 26) * (cy1 - cy0 - 24)), x = cutL(y) + 3 + Math.floor(hash(k, 1, 26) * (cutR(y) - cutL(y) - 10)), q = hash(k, 3, 26);
+      if (q < 0.4) pebble(im, x, y, 3 + Math.floor(q * 6), 2 + Math.floor(q * 3), BN, 1.2); else if (q < 0.75) pebble(im, x, y, 4 + Math.floor(q * 3), 3, EA, 3.4); else pebble(im, x, y, 5, 3, DT, 0.6, { seat: false }); }
+    for (let y = cy0; y < cy1; y++) { P(im, cutL(y) - 1, y, idx(DT, 0.4)); P(im, cutL(y) - 2, y, idx(DT, 0.8)); P(im, cutR(y), y, idx(EA, 4)); P(im, cutR(y) + 1, y, idx(EA, 3)); }
+    // the coffin at the foot of the cut, a 2 m box seen from its side: moulded lid, side board in two planks, grips, nail heads; the
+    // board rotted through near the foot end shows the dark inside and the far board; the lid sags over it
+    const x0 = 42, x1 = 118, yl = 80, yb = 98, hole = (x, y) => { const u = (x - 82) / 14, v = (y - 90) / 5.6; return u * u + v * v + 0.22 * Math.sin(x * 0.8) + 0.15 * Math.sin(y * 1.3) < 1; };
+    for (let x = x0 - 1; x <= x1; x++) for (let y = yl - 1; y <= yb; y++) P(im, x, y, idx(DT, 0.5));
+    for (let x = x0; x < x1; x++) { const sag = x > 68 && x < 98 ? Math.round(Math.sin(((x - 68) / 30) * Math.PI) * 2) : 0;
+      for (let y = yl; y < yb; y++) { const j = y - yl; let c;
+        if (j < sag) c = idx(DT, 0.5);
+        else if (j - sag < 3) c = idx(WD, [2.7, 2, 1.2][j - sag]);                                       // the lid board and its lit arris
+        else if (j === 3 + sag) c = idx(WD, 0.6);
+        else if (hole(x, y)) c = y > 94 ? idx(DT, 1.2 + (hash(x >> 1, 3, 5) < 0.4 ? 0.7 : 0)) : x > 90 ? idx(WD, 0.6) : idx(BK, 0);
+        else { let t = 1.8; if (j === 10) t = 0.8; else if (j === 11) t = 2.2; if (y === yb - 1) t = 0.8; const g = hash(Math.floor((x + j * 7) / 6), j, 17); if (g < 0.16 && j !== 11) t -= 0.8; c = idx(WD, t); }
+        P(im, x, y, c); } }
+    for (let y = yl; y < yb; y++) { P(im, x0, y, idx(WD, 0.9)); P(im, x1 - 1, y, idx(WD, 2.4)); }
+    for (let x = x0 + 4; x < x1 - 3; x += 7) if (!hole(x, yl + 5) && !hole(x + 1, yl + 5)) { P(im, x, yl + 5, idx(IR, 1)); P(im, x + 1, yl + 5, idx(IR, 2.6)); }   // nail heads along the lid
+    for (const gx of [x0 + 7, x0 + 40]) { for (let i = 0; i < 10; i++) { P(im, gx + i, yl + 13, idx(IR, i === 0 || i === 9 ? 1.4 : 2.6)); P(im, gx + i, yl + 14, idx(IR, 0.8)); }   // the iron grips, a bar on two plates
+      for (const px of [gx, gx + 8]) for (let j = 0; j < 4; j++) { P(im, px, yl + 10 + j, idx(IR, 1.2)); P(im, px + 1, yl + 10 + j, idx(IR, 2.4 + (j === 0 ? 0.6 : 0))); } }
+    // yew roots: thick red-brown runners lit along their tops, tapering; one feeds in through the rotted board
+    root(im, [[-8, 18], [8, 22], [22, 30], [38, 34], [54, 46], [66, 60], [76, 76], [80, 88]], (t) => (t < 0.3 ? 4 : t < 0.65 ? 3 : 2), RU, [1.6, 0.8, 0]);
+    root(im, [[22, 31], [16, 44], [20, 58], [10, 72], [14, 88], [6, 104], [10, 120]], (t) => (t < 0.5 ? 2 : 1), RU, [1.4, 0.7, 0]);
+    root(im, [[54, 47], [70, 43], [88, 49], [104, 45], [122, 53], [136, 51]], (t) => (t < 0.4 ? 2 : 1), RU, [1.4, 0.7, 0]);
     return im;
   } },
 ];

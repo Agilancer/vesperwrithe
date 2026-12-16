@@ -2,11 +2,15 @@
 import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, ba, shade, post, beam, pole, cord, rope, bar, rivet, ring, padlock, rust, nodule, flintWall, ashlar, quoins, limeRun, letters, slate,
   earthHeap, sod, turf, watchLantern, handBell, wheel, drape, H, cl, idx, DP, ST, EA, GR, LF, BK, WD, I, LM, BN, DT, RU, GB, RB, AS, HL, FS, LS, CRM, BZ, CP, FL } from './_large_kit.mjs';
 
-// a coffin lying side-on: elm boards, a moulded lid edge, three iron grips, a lead name plate; (x, y) top left, w x h
-function coffin(img, x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = 2; if (j < 3) t = j === 0 ? 4 : j === 1 ? 3 : 1; else if (j === h - 1) t = 1; else if (i === w - 1) t = 3; else if (i === 0) t = 1; else if ((j - 3) % 6 === 5) t = 1; if (j > 3 && j < h - 1 && H((x + i) >> 3, j, 4) > 0.86) t -= 1; img.px(x + i, y + j, WD[t]); }
-  hl(img, x - 1, y + 2, w + 2, WD[1]); hl(img, x - 1, y, 1, WD[3]); img.px(x + w, y + 1, WD[3]);
-  for (const gx of [x + 9, x + Math.floor(w / 2) - 3, x + w - 15]) { rc(img, gx, y + 9, 7, 2, I[3]); hl(img, gx, y + 9, 7, I[4]); rc(img, gx, y + 11, 1, 3, I[2]); rc(img, gx + 6, y + 11, 1, 3, I[3]); hl(img, gx, y + 14, 7, I[2]); }
-  rc(img, x + Math.floor(w / 2) - 6, y + 4, 12, 4, ST[3]); hl(img, x + Math.floor(w / 2) - 6, y + 4, 12, ST[4]); letters(img, x + Math.floor(w / 2) - 5, y + 5, 10, [8, 6], ST, 3, { lh: 2, seed: 3 }); }
+// a coffin lying side-on: elm sides with a raised lid moulding over them (the lid narrower than the sides, stepped back), a border of
+// close-set upholstery studs, three iron grips on drop hinges, a lead plate; (x, y) top left of the lid, w x h
+function coffin(img, x, y, w, h) { const lid = 5;
+  for (let j = 0; j < lid; j++) { const ins = j < 2 ? 3 : j < 4 ? 1 : 0; for (let i = ins; i < w - ins; i++) img.px(x + i, y + j, WD[j === 0 ? 4 : j === 1 ? 3 : j === 2 ? 3 : j === 3 ? 2 : 1]); img.px(x + w - ins - 1, y + j, WD[j < 2 ? 4 : 3]); }
+  for (let j = lid; j < h; j++) for (let i = 0; i < w; i++) { let t = 2; if (j === h - 1) t = 1; else if (i === w - 1) t = 3; else if (i === 0) t = 1; if (j > lid && j < h - 1 && H((x + i) >> 3, j >> 1, 4) > 0.84) t -= 1; img.px(x + i, y + j, WD[t]); }
+  hl(img, x, h + y - 2, w, WD[1]);
+  for (let i = 3; i < w - 2; i += 3) { img.px(x + i, y + lid + 1, I[4]); img.px(x + i, y + h - 3, I[3]); } for (let j = lid + 4; j < h - 4; j += 3) { img.px(x + 2, y + j, I[3]); img.px(x + w - 3, y + j, I[4]); }
+  for (const gx of [x + 9, x + Math.floor(w / 2) - 3, x + w - 16]) { rc(img, gx + 1, y + lid + 4, 2, 2, I[2]); rc(img, gx + 5, y + lid + 4, 2, 2, I[3]); hl(img, gx, y + lid + 7, 8, I[3]); hl(img, gx, y + lid + 8, 8, I[1]); img.px(gx, y + lid + 6, I[3]); img.px(gx + 7, y + lid + 6, I[4]); }
+  const px0 = x + Math.floor(w / 2) - 7; rc(img, px0, y + lid + 3, 14, 7, ST[3]); hl(img, px0, y + lid + 3, 14, ST[4]); vl(img, px0 + 13, y + lid + 4, 6, ST[4]); hl(img, px0, y + lid + 9, 14, ST[2]); letters(img, px0 + 2, y + lid + 5, 10, [9, 6], ST, 3, { lh: 2, seed: 3 }); }
 
 // ---------------------------------------------------------------- the coffin hoist
 const hoist = () => mk(172, 136, (img) => {
@@ -30,7 +34,7 @@ const hoist = () => mk(172, 136, (img) => {
   // the spreader bar with iron eyes, two slings down round the coffin
   beam(img, 52, 80, 74, 4, WD, 2, { seed: 9 }); for (const x of [54, 122]) { ring(img, x, 85, 2, I, 3); } ring(img, ax - 1, 79, 2, I, 3);
   for (const [x0, x1] of [[54, 60], [122, 116]]) for (let s = 0; s <= 20; s++) { const t = s / 20; img.px(Math.round(x0 + (x1 - x0) * t), Math.round(87 + 14 * t), RB[s % 3 ? 2 : 3]); }
-  coffin(img, 53, 101, 72, 22);
+  coffin(img, 52, 102, 74, 20);
   for (const x of [60, 116]) { for (let j = 101; j < 124; j++) img.px(x, j, RB[j % 3 ? 2 : 1]); hl(img, x - 1, 123, 3, RB[1]); }
   // the windlass lashed to the left leg: a ratchet wheel on the drum's end, a pawl dropped in its teeth, a crank with a turned handle
   const wx = 50, wy = 100;
@@ -57,7 +61,7 @@ const hearse = () => mk(176, 106, (img) => {
   // the shafts out to the left, propped on a stand; a rear step
   for (let x = 2; x < 34; x++) { const y = 74 - Math.round((34 - x) * 0.12); img.px(x, y, WD[4]); img.px(x, y + 1, WD[3]); img.px(x, y + 2, WD[2]); } rc(img, 1, 70, 3, 3, I[3]);
   post(img, 8, 74, 3, 31, WD, 2, { seed: 2 }); rc(img, 6, 103, 7, 2, WD[1]);
-  rc(img, 150, 82, 12, 2, I[3]); hl(img, 150, 82, 12, I[4]); vl(img, 151, 72, 10, I[2]); vl(img, 160, 76, 6, I[3]);
+  for (let j = 0; j < 12; j++) { img.px(152 + Math.round(j * 0.3), 74 + j, I[2]); img.px(153 + Math.round(j * 0.3), 74 + j, I[3]); } rc(img, 152, 86, 12, 2, I[3]); hl(img, 152, 86, 12, I[4]); vl(img, 163, 80, 6, I[3]); for (let i = 154; i < 163; i += 3) img.px(i, 87, I[1]);
   // the leaf springs over the axle with their shackles, the bed's sill beam
   for (let k = 0; k < 3; k++) for (let i = 0; i < 34 - k * 8; i++) { const x = 79 + k * 4 + i, t = (i + 0.5) / (34 - k * 8), y = 80 - Math.round(4 * Math.sin(t * Math.PI)) + k; img.px(x, y, I[k === 0 ? 4 : 3 - k]); }
   for (const x of [79, 112]) { rc(img, x, 74, 2, 6, I[3]); } rc(img, 94, 78, 4, 4, I[3]);
@@ -67,7 +71,7 @@ const hearse = () => mk(176, 106, (img) => {
   hl(img, 28, 55, 124, GB[2]); hl(img, 28, 56, 124, BK[1]);
   // the canopy: three turned posts, a cornice with a scalloped valance, a flat leaded roof edge, turned urn finials
   const posts = [33, 90, 147];
-  rc(img, 34, 18, 112, 38, DP[1]); for (let y = 18; y < 56; y++) for (let x = 34; x < 146; x++) if (H(x >> 3, y >> 3, 3) > 0.8) img.px(x, y, DP[0]); hl(img, 34, 53, 112, BK[1]);
+  for (let y = 18; y < 56; y++) for (let x = 34; x < 146; x++) { const k = Math.floor((x - 34) / 11), f = (x - 34) % 11, crest = 4 + Math.floor(H(k, 1, 4) * 3); img.px(x, y, y < 22 ? DP[0] : f === crest ? DP[2] : f === 0 ? DP[0] : DP[1]); } hl(img, 34, 53, 112, BK[0]);
   for (const x of [40, 52, 64, 76, 104, 116, 128, 140]) rc(img, x, 52, 4, 2, I[2]);                       // the coffin rollers on the bed floor
   for (const x of posts) turnedPost(img, x, 18, 56, 6, BK, 3);
   box(img, 28, 9, 124, 9, BK, 2, { hi: 2 }); hl(img, 28, 12, 124, GB[1]); hl(img, 28, 15, 124, GB[0]); for (let x = 32; x < 150; x += 12) rc(img, x, 13, 2, 2, GB[2]);

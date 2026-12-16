@@ -121,12 +121,17 @@ export function pebble(im, x, y, w, h, R, b, o = {}) {
   }
   if (o.seat !== false) for (let i = 1; i < w - 1; i++) lift(im, x + i - 1, y + h, -1);
 }
-// a root threading through earth: a wandering 1..2 px line through pts (Catmull-Rom), bark / rust, lit on its upper edge
-export function root(im, pts, wd, R = RU, b = 1.4) {
+// a root threading through earth: a wandering line through pts (Catmull-Rom), wd px thick (number or fn(t)), tones [top, body, foot]
+// of R: lit along its upper edge, its own shade underneath
+export function root(im, pts, wd, R = RU, tn = [1.6, 0.8, 0]) {
+  const done = new Set();
   for (let s = 0; s + 1 < pts.length; s++) { const p0 = pts[Math.max(0, s - 1)], p1 = pts[s], p2 = pts[s + 1], p3 = pts[Math.min(pts.length - 1, s + 2)], n = Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 2);
     for (let k = 0; k <= n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t, f = (a, b2, c, d) => 0.5 * (2 * b2 + (-a + c) * t + (2 * a - 5 * b2 + 4 * c - d) * t2 + (-a + 3 * b2 - 3 * c + d) * t3);
       const x = Math.round(f(p0[0], p1[0], p2[0], p3[0])), y = Math.round(f(p0[1], p1[1], p2[1], p3[1])), ww = typeof wd === 'function' ? wd((s + t) / (pts.length - 1)) : wd;
-      for (let j = 0; j < ww; j++) P(im, x, y + j, idx(R, b + (j === 0 ? 0.8 : j === ww - 1 && ww > 1 ? -0.8 : 0))); } }
+      for (let i = 0; i < ww; i++) for (let j = 0; j < ww; j++) { const key = (x + i) + ',' + (y + j); if (done.has(key)) continue; done.add(key); P(im, x + i, y + j, idx(R, j === 0 && ww > 1 ? tn[0] : j === ww - 1 && ww > 1 ? tn[2] : tn[1])); } } }
+  // a second pass relights the top pixel of every column the root covers, so steep runs keep their lit edge
+  const cols = new Map(); for (const key of done) { const [x, y] = key.split(',').map(Number); if (!cols.has(x) || cols.get(x) > y) cols.set(x, y); }
+  for (const [x, y] of cols) if (!done.has(x + ',' + (y - 1))) P(im, x, y, idx(R, tn[0]));
 }
 // a turf skin along the top: blades in 2..3 px tufts, three greens lit upper right, a root mat under it
 export function turf(im, y0, depth, seed = 1, o = {}) {
