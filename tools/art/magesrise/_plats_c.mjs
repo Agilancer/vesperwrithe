@@ -61,9 +61,9 @@ ITEMS.push(mk('mrp_chain_lectern', 'Hung reading platform: turned oak floor on a
   for (let x = 2; x < W - 2; x++) { P(img, x, 8, WD, 2); P(img, x, 9, WD, 1); }
   for (const [x, y] of [[0, 4], [0, 5], [1, 5], [W - 1, 4], [W - 1, 5], [W - 2, 5]]) img.px(x, y, 0);
   T((x0, role) => { if (role !== 'c' && role !== 's') return; const cx = x0 + 8;
-    // the bowl: a shallow half-ellipse, turned (a groove round it), rounded under; then a flattened knob, the boss
-    for (let j = 0; j < 8; j++) { const half = 7 * Math.sqrt(1 - ((j + 0.5) / 8.2) ** 2); for (let i = Math.round(cx - half); i < Math.round(cx + half); i++) { const u = (i + 0.5 - cx) / half; P(img, i, 10 + j, WD, (j === 7 ? 1.2 : 2.2) + (u > 0.45 ? 1.1 : u > 0 ? 0.3 : u < -0.55 ? -1 : -0.3) + (j === 3 ? -0.6 : 0)); } }
-    for (let j = 0; j < 3; j++) { const half = [2.5, 3.5, 2.5][j]; for (let i = Math.round(cx - half); i < Math.round(cx + half); i++) { const u = (i + 0.5 - cx) / half; P(img, i, 18 + j, WD, (j === 0 ? 2.6 : j === 2 ? 1.2 : 2.2) + (u > 0.3 ? 1 : u < -0.4 ? -0.8 : 0)); } } });
+    // the bowl: shallow, turned (a groove round it), broad and flat under; then a flattened knob, the boss
+    for (let j = 0; j < 8; j++) { const half = [7, 7, 6.8, 6.5, 6.1, 5.6, 5, 4.4][j]; for (let i = Math.round(cx - half); i < Math.round(cx + half); i++) { const u = (i + 0.5 - cx) / half; P(img, i, 10 + j, WD, (j === 7 ? 1.2 : 2.2) + (u > 0.45 ? 1.1 : u > 0 ? 0.3 : u < -0.55 ? -1 : -0.3) + (j === 3 ? -0.6 : 0)); } }
+    for (let j = 0; j < 3; j++) { const half = [3, 3.5, 3][j]; for (let i = Math.round(cx - half); i < Math.round(cx + half); i++) { const u = (i + 0.5 - cx) / half; P(img, i, 18 + j, WD, (j === 0 ? 2.6 : j === 2 ? 1.2 : 2.2) + (u > 0.3 ? 1 : u < -0.4 ? -0.8 : 0)); } } });
   eyes(img, W, 1);
 }, { chain: true }));
 
