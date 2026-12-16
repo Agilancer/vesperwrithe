@@ -786,3 +786,53 @@ node tools/check_enemy_art.mjs de2d9f7b redspear wallarcher redshield
 
 The check covers 16 clips, 89 timeline entries and 332 unchanged frame keys. Next set: the Blood-red Halberdier, the
 Blood-red Swordsman and the Blood-red Crossbowman, the rest of the Barbican's line.
+
+## The Barbican's blood-red line, the rest · set 11 · Blood-red Halberdier, Blood-red Swordsman, Blood-red Crossbowman · 16 December 2026
+
+`_redhalberd.mjs`, `_redsword.mjs` and `_redbow.mjs` finish the Barbican's blood-red line on the plate rig. They wear
+the company's tabard with the gilt V, mail and brown boots, and like the first three are told apart by their heads and
+their arms. The bolt is untouched.
+
+- Blood-red Halberdier: a comb morion over a dark mail coif, a young face with a dark moustache, a glaive with a back
+  hook on a haft taller than he is, its butt grounded at rest. A tail-guard tell with the blade low behind him, the
+  wheel over the top, and a chop from level through the chest to the knee; the haft slides through his fists for the
+  reach (`p.slide`). To die he clings to the grounded pole and slides down it, it tips away, and he folds face-down
+  over his knees.
+- Blood-red Swordsman: a broad-brimmed kettle hat over a mail aventail, a brown beard, a broad clipped falchion. He
+  rests the blade on his shoulder, lays it back at arm's length with the free hand thrust out, wheels it over the top
+  and cuts down across the chest; a band swept by the whole blade (`drawSweep`) carries the back half of the cut. To
+  die he loses the sword, dives after it, falls a hand short, and the hat rolls on ahead.
+- Blood-red Crossbowman: a tall cabasset over an old grey-bearded face. He kneels to aim with the stock at his cheek,
+  the loose turns the spanned prod to a straight bar, and he spans again on his knee, the bow nose-down with his toe in
+  the stirrup and the claw on the string. To die he looses at the sky, drops to his knees and falls back over his
+  heels; the bow lies on its butt and a prod tip, the cabasset upturned behind him.
+
+What the reviews taught, beyond set 10:
+
+- Six men of one company need six heads: two grey beards under two tall pointed hats read as one man twice.
+- Reach comes from the grip, not the pelvis: slide the haft through the fists and keep its length.
+- A grounded pole stays put while the hands slide down it.
+- A face-down heap reads as a man by its boots, a knee, the brim on the floor; a hump with a crest and a snout of
+  gloves is an animal.
+- A dropped crossbow needs its prod and string to read as a cross; a fallen hat needs its own height above the floor.
+- A cut carried straight down needs a band swept by the whole blade; a fan from the point alone barely shows.
+
+Reviews: two rounds. Round 1 the art critic asked for a revision of the Halberdier (his head matched the
+Crossbowman's, his heap read as an animal) and approved the Swordsman and the Crossbowman with should-fixes (the gilt V
+hidden at rest on all three, a peaked-cap hat, the reload and the fallen bow); the animation critic asked for
+revisions of all three (the glaive and the falchion short of their boxes, the pole sinking, the falchion buried, the
+cabasset clipped under the floor). Round 2 both approved all three.
+
+Known open items: the morion's comb rises about 1 px off the crown, so at 1x it reads partly as a kettle hat; the
+Halberdier's face-down cheek is a dull oval and his soles read as wedges at 1x, and his haft dips 1.5 px into the
+floor on hurt f1; the Swordsman's push-off foot jumps 21 px back from the dive to the lie; the Crossbowman's upturned
+cabasset reads as a funnel, his dead head is lost under his arms, and his front foot slides 2 px into the stirrup.
+Live review was each spawned next to the hero in the Barbican on desktop and phone size, and all six of the line
+together; the roster reports soldiery 13 moved, 3 shoot, 0 bad.
+
+```sh
+node tools/check_enemy_art.mjs 9d0a7386 redhalberd redsword redbow
+```
+
+The check covers 15 clips, 93 timeline entries and 335 unchanged frame keys. Next set: the Drowned Bosun, the Tide
+Priest and the Mad Astronomer.
