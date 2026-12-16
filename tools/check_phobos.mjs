@@ -5,7 +5,7 @@
 //    falls, and what the lord kept (a key, a seal, a lever) is his; go again. Every room but the secrets must fall in
 //    the end, the Castle Gate must open, and the road beyond it must be reached.
 // 3. With every relic of the castle his as well (coming back), every vessel and every secret of the city is reached.
-import { ROOMS, T, TILE } from '../src/rooms.js';
+import { ROOMS, T, TILE, flightAt } from '../src/rooms.js';
 import { AREA, NEEDS, ABILITIES, CW, CH } from '../src/castle.js';
 import { DISTRICTS, LORDS_NEEDED } from '../src/phobos.js';
 
@@ -14,6 +14,7 @@ const passT = (t) => t !== T.SOLID;
 function check(r) {
   const W = r.w, H = r.h, at = (x, y) => (y >= H ? T.AIR : y < 0 ? T.AIR : r.at(x, y));
   const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
+  const climbs = (x, y, d) => { const t = at(x, y); return (t === T.UP ? 1 : t === T.DOWN ? -1 : 0) === d && flightAt(r, x, y) === 'bridge'; };   // a bridge flight that climbs the way he walks (src/rooms.js)
   const free = (x0, x1, y0, y1) => { for (let y = Math.max(0, y0); y <= y1; y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!passT(at(x, y))) return false; return true; };
   const drop = (x, y) => { for (let yy = Math.max(1, y); yy < H; yy++) if (stand(x, yy)) return yy; return -1; };
   const wet = new Set(); for (const q of r.liquids || []) for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) wet.add(x + ',' + y);
@@ -24,6 +25,7 @@ function check(r) {
       const [x, y] = q.pop(), push = (a, b) => { const k = a + ',' + b; if (b >= 0 && !seen.has(k) && !wet.has(a + ',' + (b - 1))) { seen.add(k); q.push([a, b]); } };
       for (const d of [-1, 1]) {
         const nx = x + d; if (nx < 0 || nx >= W) continue;
+        if (climbs(nx, y - 1, d)) { if (stand(nx, y - 1)) push(nx, y - 1); continue; }   // walked into the foot of a bridge flight: up it, never past it
         if (stand(nx, y)) push(nx, y);
         else if (stand(nx, y - 1) && (at(nx, y - 1) === T.UP || at(nx, y - 1) === T.DOWN || at(x, y) === T.UP || at(x, y) === T.DOWN)) push(nx, y - 1);
         else if (passT(at(nx, y - 1)) && passT(at(nx, y - 2)) && passT(at(nx, y - 3))) { const f = drop(nx, y + (at(nx, y) === T.PLAT ? 1 : 0)); if (f >= 0) push(nx, f); }
