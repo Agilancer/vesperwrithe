@@ -10,7 +10,7 @@ export const ITEMS = [
     const S = 64, T = new Tx(S, BAS, 2.0), F = field(221, S, 4, 2), G = field(222, S, 5, 4);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 1.9 + (y > 18 + F(x, 3) * 2 ? 0.3 : 0) + (G(x, y) > 0.5 ? 0.3 : 0));
     for (let x = 0; x < S; x++) { const y = 18 + Math.round(F(x, 3) * 2); T.set(x, y, BAS, 0.8); T.set(x, y + 1, BAS, 2.8); }   // a parting in the rock above
-    const top = (x) => 37 + Math.round(F(x + 20, 9) * 1.6), bot = (x) => { const u = wrap(x, S); let b = 53 + Math.round(G(x, 40) * 2.2); if ((u >= 12 && u < 19) || (u >= 41 && u < 45)) b -= 3 + (u % 3 === 0 ? 1 : 0); return b; };
+    const top = (x) => 37 + Math.round(F(x + 20, 9) * 1.6), bot = (x) => { const u = wrap(x, S); let b = 54; if (u >= 12 && u < 19) b -= u < 14 || u > 16 ? 2 : 4; if (u >= 41 && u < 45) b -= 2; if (u >= 30 && u < 33) b -= 1; return b; };   // broken back in notches, never hanging
     for (let x = 0; x < S; x++) { const t0 = top(x), b0 = bot(x);
       T.set(x, t0 - 1, BAS, 0.7);                                                                    // the parting over the lip's stratum
       for (let y = t0; y < b0; y++) { const j = y - t0; T.set(x, y, BAS, j === 0 ? 4.8 : j === 1 ? 4.0 : 3.3 - (j > (b0 - t0) * 0.6 ? 0.3 : 0) + (x % 11 === 4 && j > 2 ? 0.3 : 0)); }
@@ -63,7 +63,7 @@ export const ITEMS = [
   //     clump tapering to a single blunt tail; each strand 2 px, a dark core with its rim lit toward the moon, shadow down-left
   { k: 'ap_ceil_thorn_roots', title: 'Rock arch soffit: three clumps of black thorn roots, each tapering to one tail', kind: 'ceiling', paint() {
     const S = 128, T = new Tx(S, BAS, 2.4), F = field(241, S, 4, 2), G = field(242, S, 5, 3);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 2.2 + (G(x, y) > 0.35 ? 0.4 : G(x, y) < -0.45 ? -0.3 : 0));
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) T.set(x, y, BAS, 2.2 + (y > 30 + F(x, 30) * 3 ? 0.3 : 0) + (y > 74 + F(x, 74) * 3 ? -0.2 : 0));
     for (const yp of [30, 74]) for (let x = 0; x < S; x++) { const y = yp + Math.round(F(x, yp) * 3); T.set(x, y, BAS, 0.8); T.set(x, y + 1, BAS, 3.0); }   // partings in the rock
     for (let x = 0; x < S; x++) { T.set(x, S - 3, BAS, 2.6); T.set(x, S - 2, BAS, 1.6); T.set(x, S - 1, BAS, 1.0); }      // the soffit's edge, turned from the moon
     const cracks = [[8, 60, 30], [52, 84, 22], [88, 58, 34]];
@@ -72,13 +72,13 @@ export const ITEMS = [
     const path = (P, w0, w1) => { for (let k = 0; k + 1 < P.length; k++) { const [ax, ay] = P[k], [bx, by] = P[k + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay) * 1.5);
       for (let s = 0; s < n; s++) { const u = (k + s / n) / (P.length - 1); pts.push([ax + ((bx - ax) * s) / n, ay + ((by - ay) * s) / n, w0 + (w1 - w0) * u]); } } };
     // A: four strands off the left crack braid into one cord, the tail hanging nearly straight
-    for (const [sx, bend] of [[10, 3], [17, 1], [25, -1], [33, -3]]) path([[sx, 61], [sx + bend * 2, 72], [20 + bend * 0.5, 84], [21, 92]], 2.4, 2);
+    for (const [sx, bend] of [[8, 3], [15, 1], [27, -1], [36, -3]]) path([[sx, 61], [sx + (21 - sx) * 0.45, 62], [21 + bend, 74], [20 + bend * 0.5, 84], [21, 92]], 2.4, 2);
     path([[21, 92], [22, 102], [20, 112], [21, 120]], 2.6, 1);
     // B: three short strands twist together and the cord is blown west
-    for (const [sx, bend] of [[56, 2], [63, 0], [70, -2]]) path([[sx, 85], [sx + bend, 92], [63, 99]], 2.2, 2);
+    for (const [sx, bend] of [[52, 2], [60, 0], [72, -2]]) path([[sx, 85], [sx + (63 - sx) * 0.5, 86], [63 + bend, 93], [63, 99]], 2.2, 2);
     path([[63, 99], [61, 106], [56, 112], [51, 115]], 2.4, 1);
     // C: five strands off the long crack, two meet early; the cord loops once before its tail
-    for (const [sx, mx] of [[90, 98], [96, 98], [104, 104], [112, 108], [119, 110]]) path([[sx, 60], [mx, 72], [104, 82]], 2.2, 2);
+    for (const [sx, mx] of [[88, 98], [95, 98], [104, 104], [113, 108], [121, 110]]) path([[sx, 59], [sx + (mx - sx) * 0.6, 61], [mx, 72], [104, 82]], 2.2, 2);
     path([[104, 82], [106, 92], [112, 98], [114, 104], [109, 108], [104, 104], [104, 112], [102, 121]], 2.6, 1);
     const seen = new Set(); for (const [x, y, w] of pts) { const X = Math.round(x), Y = Math.round(y); for (let q = 0; q < Math.round(w); q++) { const kk = (X + q) + ',' + Y; if (!seen.has(kk)) { seen.add(kk); T.add(X + q - 2, Y + 2, -0.6); } } }
     for (const [x, y, w] of pts) { const X = Math.round(x), Y = Math.round(y); if (Math.round(w) >= 2) T.set(X + 1, Y, THORN, 4.6); }   // the rims, then the cores
@@ -94,7 +94,7 @@ export const ITEMS = [
     hs.forEach((h, c) => { const band = [2.6, 3.4, 2.9, 3.6][c % 4], lens = fit(S, (k, q) => 40 + Math.floor(q * 21), 250 + c, 40); let x = Math.floor(hash(c, 1, 251) * S);
       lens.forEach((w, n) => { const b = band + (hash(n, c, 252) - 0.5) * 0.3, notch = hash(n, c, 253) < 0.3 ? 6 + Math.floor(hash(n, c, 254) * (w - 16)) : -1;
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = j === 0 ? 0.8 : j === 1 ? b + 1.2 : j === 2 ? b + 0.5 : j === h - 1 ? b - 1.2 : b + (i === w - 1 ? 0.5 : 0) + (i === 1 ? -0.4 : 0);
-          if (i === 0 && j > 0) t = 0.7; if (notch >= 0 && j === h - 1 && i >= notch && i < notch + 5) t = 0.9;   // a spall off the slab's foot
+          if (i === (j > 2 && j < h - 3 ? (hash(n, c + (j >> 2), 255) < 0.5 ? 0 : 1) : 0) && j > 0) t = 0.7; if (i === 1 && t === 0.7 && j > 0) T.set(x, y0 + j, CYC, b - 0.6); if (notch >= 0 && j === h - 1 && i >= notch && i < notch + 5) t = 0.9;   // a spall off the slab's foot
           T.set(x + i, y0 + j, CYC, t); }
         x += w; });
       y0 += h; });

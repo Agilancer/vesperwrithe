@@ -97,65 +97,65 @@ const lanternArm = () => mk(36, 42, (img) => { const cx = 26;
   return [f]; });
 
 // ------------------------------------------------------------ sw_girandole
-// a girandole: an oval looking-glass in a carved gilt frame (a bead moulding round the glass, C-scrolls breaking out of the oval, a rocaille shell crest
-// with acanthus, a scrolled apron) and two scrolled candle arms out of the apron, a candle in a cup on each; the glass is foxed at its edges and
-// gives back the cold moon on its upper right and the two candles low down
-const girandole = () => mk(48, 58, (img) => { const cx = 24, cy = 25, rx = 9, ry = 12;
+// a girandole: an oval looking-glass in a carved gilt frame (a moulded oval with beads in its hollow, scroll ears at the sides, a rocaille shell crest
+// between two curling S-scrolls, a scrolled apron with an acanthus drop) and two scrolled candle arms out of the apron, a candle in a cup on each;
+// the glass is foxed round its rim and gives back the cold moon on its upper right and the two candles low down
+const girandole = () => mk(48, 58, (img) => { const cx = 24, cy = 25, rx = 8, ry = 11;
   // the glass
   for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = u * u + v * v; if (d > 1) continue;
-    const band = (x - cx) - (y - cy) * 0.8; let c = PL[1]; if (band > 2 && band < 5) c = PL[3]; else if (band > 6 && band < 7.5) c = PL[2]; else if (band < -9) c = PL[0];
-    if (d > 0.72 && H(x >> 1, y >> 1, 5) > 0.55) c = RB[1]; img.px(x, y, c); }
+    const band = (x - cx) - (y - cy) * 0.8; let c = PL[1]; if (band > 2 && band < 5) c = PL[3]; else if (band > 6 && band < 7.5) c = PL[2]; else if (band < -8) c = PL[0]; img.px(x, y, c); }
+  for (const [x, y] of [[cx - 7, cy - 3], [cx - 6, cy + 6], [cx + 5, cy + 8], [cx - 3, cy - 10]]) { over(img, x, y, RB[1]); over(img, x + 1, y, RB[2]); over(img, x, y + 1, RB[0]); }
   for (const [x, y] of [[cx - 5, cy + 8], [cx + 3, cy + 8]]) { img.px(x, y, GG[1]); img.px(x + 1, y, GG[2]); img.px(x, y - 1, GG[0]); }
-  // the frame: a gilt oval band, beaded on its inner edge
-  for (let y = cy - ry - 3; y <= cy + ry + 3; y++) for (let x = cx - rx - 3; x <= cx + rx + 3; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = Math.sqrt(u * u + v * v), U = (x + 0.5 - cx) / (rx + 3), V = (y + 0.5 - cy) / (ry + 3), D = Math.sqrt(U * U + V * V);
-    if (d <= 1 || D > 1) continue; const lit = U * 0.6 - V * 0.8, k = (d - 1) / ((rx + 3) / rx - 1); let t = 2 + (lit > 0.35 ? 1 : lit < -0.4 ? -1 : 0); if (k < 0.34) t = (Math.round(Math.atan2(V, U) * 9) % 2) ? t : t - 1; if (D > 0.93) t -= 1; img.px(x, y, G[cl(t, 0, 4)]); }
-  // the C-scrolls breaking out of the oval at the sides, and acanthus where they meet it
-  gScroll(img, [[cx - 11, cy - 9], [cx - 14, cy - 4], [cx - 14, cy + 3], [cx - 11, cy + 8]], { b: 2, w: 2, v0: [2, 1], v1: [2.2, -1] });
-  gScroll(img, [[cx + 11, cy - 7], [cx + 14, cy - 2], [cx + 13, cy + 5], [cx + 10, cy + 10]], { b: 2, w: 2, v0: [2, -1], v1: [1.8, 1] });
-  acanthus(img, [[cx - 12, cy - 11], [cx - 16, cy - 15], [cx - 19, cy - 14]]); acanthus(img, [[cx + 12, cy - 10], [cx + 17, cy - 12], [cx + 19, cy - 9]]);
-  // the crest: a rocaille shell, its ribs fanning up from the frame's top, a curled lip, an acanthus spray behind it
-  for (let k = -4; k <= 4; k++) { const a = -Math.PI / 2 + k * 0.28, len = 9 - Math.abs(k) * 0.6; tube(img, [[cx + Math.cos(a) * 2, cy - ry - 2 + Math.sin(a) * 2], [cx + Math.cos(a) * len, cy - ry - 2 + Math.sin(a) * len]], { R: G, b: k > 0 ? 2 : 1, w: 1 }); }
-  for (let k = -4; k <= 4; k++) { const a = -Math.PI / 2 + k * 0.28, len = 9 - Math.abs(k) * 0.6, x = Math.round(cx + Math.cos(a) * len), y = Math.round(cy - ry - 2 + Math.sin(a) * len); img.px(x, y, G[k > 0 ? 4 : 3]); img.px(x, y + 1, G[2]); }
+  // the frame: a moulded gilt oval, lit on its upper right, with beads in its hollow
+  for (let y = cy - ry - 4; y <= cy + ry + 4; y++) for (let x = cx - rx - 4; x <= cx + rx + 4; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, U = (x + 0.5 - cx) / (rx + 3.5), V = (y + 0.5 - cy) / (ry + 3.5), D = Math.sqrt(U * U + V * V);
+    if (u * u + v * v <= 1 || D > 1) continue; const k = (D - Math.sqrt(1 / (1 + 3.5 / rx) ** 2)) , lit = U * 0.6 - V * 0.8; let t = 2 + (lit > 0.3 ? 1 : lit < -0.35 ? -1 : 0);
+    const r = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * rx / ry) - rx; if (r < 1.2) t = 1; else if (r > 2.4 && r < 3.3) t -= 1; else if (r >= 3.3) t = t - 1 + (lit > 0.3 ? 1 : 0); img.px(x, y, G[cl(t, 0, 4)]); }
+  for (let k = 0; k < 14; k++) { const a = k / 14 * 2 * Math.PI, x = Math.round(cx + Math.cos(a) * (rx + 2.3) - 0.5), y = Math.round(cy + Math.sin(a) * (ry + 2.3) - 0.5); const lit = Math.cos(a) * 0.6 - Math.sin(a) * 0.8; img.px(x, y, G[lit > 0 ? 4 : 3]); }
+  // scroll ears at the sides
+  tube(img, spiral(cx - rx - 6.2, cy - 1, 2.6, 0, 0.9, -1, 0.35), { R: G, b: 2, w0: 2, w1: 1 }); tube(img, spiral(cx + rx + 6.2, cy - 1, 2.6, Math.PI, 0.9, 1, 0.35), { R: G, b: 2, w0: 2, w1: 1 });
+  // the crest: two S-scrolls curling out off the frame's shoulders, a rocaille shell between them, its ribs fanning up to a scalloped lip
+  gScroll(img, [[cx - 4, cy - ry - 3], [cx - 7, cy - ry - 6], [cx - 11, cy - ry - 6]], { b: 2, w: 2, v1: [2.2, -1] });
+  gScroll(img, [[cx + 4, cy - ry - 3], [cx + 7, cy - ry - 6], [cx + 11, cy - ry - 6]], { b: 2, w: 2, v1: [2.2, 1] });
+  for (let k = -3; k <= 3; k++) { const a = -Math.PI / 2 + k * 0.3, len = 8 - Math.abs(k) * 0.7; tube(img, [[cx + Math.cos(a) * 1.5, cy - ry - 3 + Math.sin(a) * 1.5], [cx + Math.cos(a) * len, cy - ry - 3 + Math.sin(a) * len]], { R: G, b: k > 0 ? 2 : k < 0 ? 1 : 2, w: 1 }); }
+  for (let k = -3; k <= 3; k++) { const a = -Math.PI / 2 + k * 0.3, len = 8.4 - Math.abs(k) * 0.7, x = Math.round(cx + Math.cos(a) * len), y = Math.round(cy - ry - 3 + Math.sin(a) * len); img.px(x, y, G[k > 0 ? 4 : 3]); img.px(x - 1, y, G[2]); }
   // the apron: a scrolled cartouche under the frame, ending in an acanthus drop
-  gScroll(img, [[cx - 7, cy + ry + 1], [cx - 4, cy + ry + 4], [cx, cy + ry + 5], [cx + 4, cy + ry + 4], [cx + 7, cy + ry + 1]], { b: 2, w: 2, v0: [1.6, -1], v1: [1.6, 1] });
-  acanthus(img, [[cx, cy + ry + 5], [cx + 1, cy + ry + 9], [cx - 1, cy + ry + 13]], 2.2);
+  gScroll(img, [[cx - 7, cy + ry + 2], [cx - 4, cy + ry + 4.5], [cx, cy + ry + 5], [cx + 4, cy + ry + 4.5], [cx + 7, cy + ry + 2]], { b: 2, w: 2, v0: [1.7, -1], v1: [1.7, 1] });
+  acanthusL(img, [[cx, cy + ry + 5], [cx + 1, cy + ry + 9], [cx, cy + ry + 13]], 2.4, { lobes: 2.2 });
   // the candle arms: out of the apron, down and out in an S, up to the cups
   const yc = cy + ry + 9; gScroll(img, [[cx - 3, cy + ry + 5], [cx - 9, cy + ry + 9], [cx - 14, yc + 2], [cx - 18, yc], [cx - 19, yc - 3]], { b: 2, w: 2, v0: [1.4, 1] });
   gScroll(img, [[cx + 3, cy + ry + 5], [cx + 9, cy + ry + 9], [cx + 14, yc + 2], [cx + 18, yc], [cx + 19, yc - 3]], { b: 2, w: 2, v0: [1.4, -1] });
   const f1 = candleCup(img, cx - 19, yc - 4, 5), f2 = candleCup(img, cx + 19, yc - 4, 5);
-  rubbed(img, cx - 12, cy - 8, 24, 16, 7, 3); mossy(img, cx + 9, cy + ry + 2, 3, 2);
+  rubbed(img, cx - 12, cy - 8, 24, 16, 7, 3); mossy(img, cx + 8, cy + ry + 2, 3, 2);
   return [f1, f2]; });
 
 // ------------------------------------------------------------ sw_hatchment
 // a hatchment: the lozenge board hung over a mansion door when its lord dies. A black moulded frame with a gilt bead; the field black on the dexter
-// half (his) and slate on the sinister (the duchess lives); the arms: grey, a chevron and a key in gold, under a ducal coronet of strawberry leaves,
-// grey-and-gold mantling scrolling to the sides, the motto ribbon below. It hangs from a cord over a gilt nail.
+// half (his) and slate on the sinister (the duchess lives); the arms: grey, a chevron between a key in gold, under a ducal coronet of strawberry
+// leaves, grey mantling lined gold scrolling down both sides, the motto ribbon below. It hangs from a cord over a gilt nail.
 const hatchment = () => mk(44, 50, (img) => { const cx = 22, cy = 27, R = 20;
-  const D = (x, y) => Math.abs(x + 0.5 - cx - 0.5) + Math.abs(y + 0.5 - cy);
+  const D = (x, y) => Math.abs(x - cx) + Math.abs(y + 0.5 - cy);
   for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { const d = D(x, y); if (d > R) continue; let c;
-    if (d > R - 3) { const lit = (x > cx && y < cy) ? 2 : (x <= cx && y >= cy) ? 0 : 1; c = d > R - 1 ? BK[lit + (y < cy ? 1 : 0)] : BK[lit]; if (d > R - 1 && x > cx && y < cy) c = BK[3]; }
-    else if (d > R - 4) c = G[x > cx && y < cy ? 3 : x <= cx && y >= cy ? 1 : 2];
-    else c = x <= cx ? (H(x >> 1, y >> 1, 3) > 0.9 ? BK[2] : BK[1]) : ST[2]; img.px(x, y, c); }
+    if (d > R - 3) { const ne = x >= cx && y < cy, sw = x < cx && y >= cy; c = d > R - 1 ? (ne ? BK[4] : sw ? BK[1] : BK[2]) : d > R - 2 ? (ne ? BK[3] : BK[2]) : BK[1]; }
+    else if (d > R - 4) c = G[x >= cx && y < cy ? 3 : x < cx && y >= cy ? 1 : 2];
+    else c = x < cx ? BK[1] : ST[2]; img.px(x, y, c); }
   // the cord and the nail
-  line1(img, [[cx - 4, 9], [cx, 3], [cx + 5, 9]], (i) => (i % 2 ? RG[2] : RG[3])); bead(img, cx, 1, true);
-  // mantling: grey scrolling leaves lined with gold, out from the helm to both sides
-  const mant = (d) => { blade(img, [[cx, 14], [cx + d * 6, 14], [cx + d * 10, 18], [cx + d * 10, 24], [cx + d * 8, 28]], 2.2, ST, 4, { lobes: 3 });
-    blade(img, [[cx + d * 8, 22], [cx + d * 12, 26], [cx + d * 11, 32], [cx + d * 8, 34]], 1.8, ST, 3, { lobes: 2.5 });
-    line1(img, [[cx + d * 3, 15], [cx + d * 8, 16], [cx + d * 10, 21], [cx + d * 9, 26]], () => G[d > 0 ? 3 : 2]); };
-  mant(-1); mant(1);
+  line1(img, [[cx - 4, 9], [cx, 3], [cx + 4, 9]], (i) => (i % 2 ? RG[2] : RG[3])); bead(img, cx - 1, 1, true);
+  // mantling: a grey leaf scrolling down each side from behind the coronet, lined gold, curling in at its foot
+  for (const d of [-1, 1]) { acanthusL(img, [[cx + d * 4, 17], [cx + d * 9, 18], [cx + d * 11.5, 22], [cx + d * 11, 28], [cx + d * 9, 31]], 2.2, { R: ST, b: 4, lobes: 3.2, curl: [1.5, -d] });
+    line1(img, [[cx + d * 6, 18.5], [cx + d * 9.5, 20.5], [cx + d * 10, 26]], (i) => G[d > 0 ? 3 : 2]); }
   // the shield: grey, a gold chevron, a gold key upright in base
-  const sx0 = cx - 6, sy0 = 18, sw = 13, sh = 15;
-  for (let j = 0; j < sh; j++) { const inset = j < 8 ? 0 : Math.round(Math.pow((j - 7) / (sh - 7), 1.6) * 6); for (let i = inset; i < sw - inset; i++) { const x = sx0 + i, y = sy0 + j; img.px(x, y, ST[i === sw - inset - 1 ? 5 : i === inset ? 3 : j === 0 ? 5 : 4]); } }
-  for (let i = 0; i < sw; i++) { const x = sx0 + i, yy = sy0 + 9 - Math.round(Math.abs(i - 6) * -0.9) - 5; const y = sy0 + 4 + Math.round(Math.abs(i - 6) * 0.95); if (img.get(x, y) && img.get(x, y + 1)) { img.px(x, y, G[i > 6 ? 3 : 2]); img.px(x, y + 1, G[i > 6 ? 2 : 1]); } }
-  { const kx = cx; img.px(kx - 1, sy0 + 9, G[2]); img.px(kx + 1, sy0 + 9, G[3]); img.px(kx, sy0 + 8, G[3]); img.px(kx, sy0 + 10, G[1]); for (let y = sy0 + 10; y < sy0 + 14; y++) img.px(kx, y, G[2]); img.px(kx + 1, sy0 + 12, G[2]); img.px(kx + 1, sy0 + 13, G[3]); }
-  // the ducal coronet: a jewelled band, three strawberry leaves, the band's lit top
-  for (let x = cx - 5; x <= cx + 5; x++) { img.px(x, 15, G[x > cx + 1 ? 3 : 2]); img.px(x, 16, G[x > cx + 2 ? 2 : 1]); }
-  for (const x of [cx - 4, cx, cx + 4]) { img.px(x, 14, G[x > cx ? 3 : 2]); img.px(x - 1, 14, G[1]); img.px(x, 13, G[x >= cx ? 4 : 3]); }
-  img.px(cx - 2, 15, ST[5]); img.px(cx + 2, 15, ST[5]);
-  // the motto ribbon under the shield: a gilt scroll with worn letters
-  tube(img, [[cx - 10, 37], [cx - 6, 36], [cx, 36.5], [cx + 6, 36], [cx + 10, 37]], { R: G, b: 2, w: 3 });
-  for (let x = cx - 7; x <= cx + 7; x += 2) if (H(x, 4) > 0.25) img.px(x, 36, BK[1]);
-  img.px(cx - 11, 38, G[1]); img.px(cx + 11, 38, G[2]);
+  const sx0 = cx - 6, sy0 = 19, sw = 13, sh = 15;
+  for (let j = 0; j < sh; j++) { const inset = j < 8 ? 0 : Math.round(Math.pow((j - 7) / (sh - 7), 1.5) * 6); for (let i = inset; i < sw - inset; i++) img.px(sx0 + i, sy0 + j, ST[i === sw - inset - 1 ? 5 : i === inset ? 3 : j === 0 ? 5 : 4]); }
+  for (let i = 0; i < sw; i++) { const x = sx0 + i, y = sy0 + 3 + Math.round(Math.abs(i - 6) * 0.95); for (const [dy, t] of [[0, i > 6 ? 3 : 2], [1, i > 6 ? 2 : 1]]) if (img.get(x, y + dy) && ST.includes(img.get(x, y + dy))) img.px(x, y + dy, G[t]); }
+  { const kx = cx; ring(img, kx + 0.5, sy0 + 8.5, 0.6, 1.9, G, 2); for (let y = sy0 + 10; y < sy0 + 14; y++) { img.px(kx, y, G[2]); } img.px(kx + 1, sy0 + 12, G[3]); img.px(kx + 1, sy0 + 13, G[2]); }
+  // the ducal coronet resting on the shield: a band with two jewels, three strawberry leaves standing on it
+  for (let x = cx - 5; x <= cx + 5; x++) { img.px(x, 17, G[x > cx + 1 ? 3 : 2]); img.px(x, 18, G[x > cx + 2 ? 2 : 1]); }
+  for (const x of [cx - 4, cx, cx + 4]) { img.px(x, 16, G[x > cx ? 3 : 2]); img.px(x - 1, 16, G[1]); img.px(x + 1, 16, G[x >= cx ? 3 : 2]); img.px(x, 15, G[x >= cx ? 4 : 3]); }
+  img.px(cx - 2, 17, ST[5]); img.px(cx + 2, 17, ST[5]);
+  // the motto ribbon under the shield: a gilt scroll with worn letters, its tails folded back
+  tube(img, [[cx - 9, 37], [cx - 5, 36], [cx, 36.5], [cx + 5, 36], [cx + 9, 37]], { R: G, b: 2, w: 3 });
+  for (let x = cx - 6; x <= cx + 6; x += 2) if (H(x, 4) > 0.25) img.px(x, 36, BK[1]);
+  for (const d of [-1, 1]) { img.px(cx + d * 10, 38, G[1]); img.px(cx + d * 11, 37, G[d > 0 ? 2 : 1]); img.px(cx + d * 11, 38, G[0]); }
   // weather: the black flaking at the foot corner to grey wood
   for (const [x, y] of [[cx - 1, cy + R - 2], [cx, cy + R - 2], [cx + 1, cy + R - 3], [cx - 2, cy + R - 3]]) img.px(x, y, RB[1]);
   return []; });
@@ -190,29 +190,30 @@ const liveryBanner = () => mk(32, 70, (img) => { const x0 = 4, x1 = 27, y0 = 10,
   return []; });
 
 // ------------------------------------------------------------ sw_cartouche
-// an asymmetric rococo cartouche in gilt stucco, the kind framed over a mansion door: a grey-painted field with the duke's cipher (a crowned O),
-// a big C-scroll down its west side, an S-scroll down its east, a rocaille shell at the top, acanthus spraying out to both sides (longer to the
-// west), dripping rocaille at its foot; moss has got into the crevices and the gilt is rubbed to the bole on the high points
-const cartouche = () => mk(52, 44, (img) => { const cx = 26, cy = 22;
-  // the field: an irregular cartouche shape, grey, darker to the west
-  for (let y = cy - 11; y <= cy + 11; y++) for (let x = cx - 10; x <= cx + 10; x++) { const u = (x + 0.5 - cx) / (9 + (y < cy ? 1 : 0)), v = (y + 0.5 - cy) / 11, d = u * u + v * v + 0.18 * Math.sin(Math.atan2(v, u) * 3);
-    if (d > 0.9) continue; img.px(x, y, ST[u > 0.45 && v < 0.2 ? 5 : u < -0.5 ? 3 : 4]); }
+// an asymmetric rococo cartouche in gilt stucco, the kind framed over a mansion door: a grey-painted field with the duke's cipher (a crowned O)
+// in a rolled frame: one big C-scroll down its west side, two smaller ones down its east, every end rolled into a volute; a rocaille shell on top,
+// acanthus fronds out to both sides (longer to the west), a small shell pendant at its foot; moss in the crevices, the gilt rubbed to the bole
+const cartouche = () => mk(52, 46, (img) => { const cx = 26, cy = 22;
+  // the field: an irregular cartouche shape, grey, lit on its upper right
+  for (let y = cy - 11; y <= cy + 11; y++) for (let x = cx - 10; x <= cx + 10; x++) { const u = (x + 0.5 - cx) / (8.5 + (y < cy ? 1 : 0)), v = (y + 0.5 - cy) / 11, d = u * u + v * v + 0.12 * Math.sin(Math.atan2(v, u) * 3);
+    if (d > 0.92) continue; img.px(x, y, ST[u > 0.4 && v < 0.1 ? 5 : u < -0.55 ? 3 : 4]); }
   // the cipher: a crowned O in gold
-  ring(img, cx, cy + 1.5, 2.2, 4.4, G, 2); for (const x of [cx - 2, cx, cx + 2]) { img.px(x, cy - 5, G[x > cx ? 3 : 2]); } for (let x = cx - 3; x <= cx + 3; x++) img.px(x, cy - 4, G[x > cx ? 2 : 1]);
-  // the frame scrolls
-  gScroll(img, [[cx - 7, cy - 11], [cx - 11, cy - 7], [cx - 12, cy], [cx - 11, cy + 7], [cx - 7, cy + 11]], { b: 2, w: 3, v0: [2.6, 1], v1: [2.4, -1] });
-  gScroll(img, [[cx + 6, cy - 12], [cx + 10, cy - 8], [cx + 9, cy - 2], [cx + 12, cy + 4], [cx + 9, cy + 10]], { b: 2, w: 2, v0: [2, -1], v1: [2.2, 1] });
+  ring(img, cx, cy + 1.5, 2.2, 4.3, G, 2); for (const x of [cx - 2, cx, cx + 2]) img.px(x, cy - 5, G[x > cx ? 3 : 2]); for (let x = cx - 3; x <= cx + 3; x++) img.px(x, cy - 4, G[x > cx ? 2 : 1]);
+  // the acanthus fronds behind the frame
+  acanthusL(img, [[cx - 11, cy - 3], [cx - 16, cy - 7], [cx - 21, cy - 7], [cx - 23, cy - 4]], 3, { lobes: 3, curl: [1.8, -1] });
+  acanthusL(img, [[cx - 11, cy + 7], [cx - 16, cy + 10], [cx - 19, cy + 13]], 2.4, { lobes: 2.6, curl: [1.4, 1] });
+  acanthusL(img, [[cx + 11, cy + 2], [cx + 16, cy], [cx + 20, cy + 1], [cx + 21, cy + 4]], 2.6, { lobes: 2.8, curl: [1.5, 1] });
+  // the rolled frame
+  gScroll(img, [[cx - 6, cy - 12], [cx - 10, cy - 9], [cx - 12, cy - 2], [cx - 11, cy + 6], [cx - 6, cy + 12]], { b: 2, w: 3, v0: [2.4, 1], v1: [2.4, -1] });
+  gScroll(img, [[cx + 5, cy - 12], [cx + 9, cy - 9], [cx + 10, cy - 4], [cx + 8, cy]], { b: 2, w: 3, v0: [2, -1], v1: [2, -1] });
+  gScroll(img, [[cx + 8, cy + 2], [cx + 11, cy + 5], [cx + 10, cy + 9], [cx + 5, cy + 12]], { b: 2, w: 3, v0: [2, 1], v1: [2, 1] });
   // the rocaille shell on the crown: ribs fanning up, a scalloped lip
-  for (let k = -5; k <= 5; k++) { const a = -Math.PI / 2 + k * 0.24 + 0.15, len = 8 - Math.abs(k) * 0.45; tube(img, [[cx + 1 + Math.cos(a), cy - 11 + Math.sin(a)], [cx + 1 + Math.cos(a) * len, cy - 11 + Math.sin(a) * len]], { R: G, b: k > 1 ? 2 : 1, w: 1 }); }
-  for (let k = -5; k <= 5; k++) { const a = -Math.PI / 2 + k * 0.24 + 0.15, len = 8 - Math.abs(k) * 0.45; const x = Math.round(cx + 1 + Math.cos(a) * len), y = Math.round(cy - 11 + Math.sin(a) * len); img.px(x, y, G[k > 0 ? 4 : 3]); }
-  // acanthus sprays: two leaves out to the west, one to the east, curling over at their tips
-  acanthus(img, [[cx - 12, cy - 2], [cx - 17, cy - 5], [cx - 21, cy - 4], [cx - 23, cy - 1]], 2.6);
-  acanthus(img, [[cx - 11, cy + 6], [cx - 16, cy + 9], [cx - 20, cy + 9]], 2.2);
-  acanthus(img, [[cx + 11, cy + 1], [cx + 16, cy - 2], [cx + 20, cy - 1], [cx + 21, cy + 2]], 2.4);
-  tube(img, spiral(cx - 23.5, cy + 1.2, 1.6, -Math.PI / 2, 0.75, -1, 0.4), { R: G, b: 2, w: 1 }); tube(img, spiral(cx + 21, cy + 3.4, 1.5, -Math.PI / 2, 0.75, 1, 0.4), { R: G, b: 2, w: 1 });
-  // the foot: dripping rocaille, three tongues of different lengths
-  for (const [dx, len] of [[-3, 5], [0, 8], [3, 4]]) tube(img, [[cx + dx, cy + 10], [cx + dx + (dx > 0 ? 1 : 0), cy + 10 + len]], { R: G, b: 2, w0: 3, w1: 1 });
-  rubbed(img, cx - 13, cy - 8, 26, 18, 11, 4); mossy(img, cx - 11, cy + 8, 4, 3); mossy(img, cx + 9, cy - 9, 2, 4); mossy(img, cx - 2, cy + 13, 3, 5);
+  for (let k = -4; k <= 4; k++) { const a = -Math.PI / 2 + k * 0.27, len = 8 - Math.abs(k) * 0.5; tube(img, [[cx + Math.cos(a) * 1.5, cy - 12 + Math.sin(a) * 1.5], [cx + Math.cos(a) * len, cy - 12 + Math.sin(a) * len]], { R: G, b: k > 0 ? 2 : 1, w: 1 }); }
+  for (let k = -4; k <= 4; k++) { const a = -Math.PI / 2 + k * 0.27, len = 8.3 - Math.abs(k) * 0.5, x = Math.round(cx + Math.cos(a) * len), y = Math.round(cy - 12 + Math.sin(a) * len); img.px(x, y, G[k > 0 ? 4 : 3]); img.px(x - 1, y, G[2]); }
+  // the pendant shell at the foot, ribs fanning down
+  for (let k = -2; k <= 2; k++) { const a = Math.PI / 2 + k * 0.38, len = 5 - Math.abs(k) * 0.5; tube(img, [[cx - 0.5, cy + 12], [cx - 0.5 + Math.cos(a) * len, cy + 12 + Math.sin(a) * len]], { R: G, b: k < 0 ? 2 : 1, w: 1 }); }
+  for (let x = cx - 3; x <= cx + 2; x++) img.px(x, cy + 12, G[x > cx ? 3 : 2]);
+  rubbed(img, cx - 13, cy - 8, 26, 18, 11, 4); mossy(img, cx - 11, cy + 8, 4, 3); mossy(img, cx + 8, cy - 10, 2, 4); mossy(img, cx - 3, cy + 15, 3, 5);
   return []; });
 
 // ------------------------------------------------------------ sw_bell_board
