@@ -40,20 +40,27 @@ const barkQuern = () => mk(42, 38, (img) => {
   // the runner's rim and its top face; rims rounded across their width (they are drums), lit at the right, every arris rounded
   shape(img, (sh) => sh.rect(9, 11, 28, 6, 1), { 1: cy(ST, 2) });
   shape(img, (sh) => sh.ell(22.8, 10.5, 14.2, 1.8, 1), { 1: fl(ST, 4) }); for (let x = 31; x < 37; x++) if (img.get(x, 10) === ST[4]) img.px(x, 10, ST[5]);
-  for (const [x, y] of [[9, 16], [36, 16], [9, 15], [36, 15], [10, 16], [35, 16]]) img.px(x, y, 0);
+  // round the bedstone's lower arrises: a three-step curve each side, the new edge dark at the left, lit at the right
+  for (const [x, y] of [[9, 16], [10, 16], [11, 16], [9, 15], [9, 14], [10, 15], [36, 16], [35, 16], [34, 16], [36, 15], [36, 14], [35, 15]]) img.px(x, y, 0);
+  for (const [x, y] of [[10, 14], [11, 15], [12, 16]]) img.px(x, y, ST[0]); for (const [x, y] of [[35, 14], [34, 15], [33, 16]]) img.px(x, y, ST[4]);
   shape(img, (sh) => sh.rect(11, 6, 24, 5, 1), { 1: cy(ST, 3) });
   shape(img, (sh) => sh.ell(22.8, 5.2, 12.2, 2.2, 1), { 1: fl(ST, 5) }); for (let x = 27; x < 35; x++) for (let y = 3; y < 8; y++) if (img.get(x, y) === ST[5]) img.px(x, y, ST[6]);
-  for (const [x, y] of [[11, 10], [34, 10], [11, 9]]) img.px(x, y, 0); img.px(12, 10, ST[1]); img.px(33, 10, ST[3]);
+  // round the runner's arrises the same way, top and bottom (its top face already curves round)
+  for (const [x, y] of [[11, 10], [12, 10], [11, 9], [34, 10], [33, 10], [34, 9], [11, 6], [34, 6]]) img.px(x, y, 0);
+  for (const [x, y] of [[12, 9], [13, 10], [12, 6]]) img.px(x, y, ST[1]); for (const [x, y] of [[33, 9], [32, 10], [33, 6]]) img.px(x, y, ST[5]);
   for (let x = 12; x < 34; x++) img.px(x, 11, x > 31 ? ST[2] : ST[0]);
   // pecked dressing on the rims, in short strokes
   for (const [x, y] of [[14, 8], [26, 8], [14, 14], [22, 15], [29, 13]]) { img.px(x, y, dn(img.get(x, y), 1)); img.px(x + 1, y, dn(img.get(x + 1, y), 1)); img.px(x + 1, y - 1, up(img.get(x + 1, y - 1), 1)); }
   // the handle peg standing near the runner's rim
   post(img, 30, 1, 2, 5, WD, 3, { seed: 1 }); img.px(30, 1, WD[4]); img.px(31, 1, WD[5]);
-  // bark meal squeezed out of the gap between the stones: a drift along the seam, a spill fanning down the bedstone's rim to a
-  // heap on the stand at the left
-  for (let x = 12; x < 34; x++) if (x < 21 || x > 29) img.px(x, 11, BZ[x === 20 || x === 33 ? 4 : 3]);
-  for (let j = 0; j < 5; j++) for (let i = 0; i < 2 + j; i++) { const X = 14 + i - (j >> 1); if (img.a(X, 12 + j)) img.px(X, 12 + j, BZ[i === 1 + j ? 4 : j > 2 ? 2 : 3]); }
-  for (let i = 0; i < 11; i++) { const hh = Math.round(2.2 * Math.sin((i + 0.5) / 11 * Math.PI)); for (let j = 0; j < hh; j++) img.px(9 + i, 16 - j, BZ[j === hh - 1 ? (i > 6 ? 4 : 3) : 2]); }
+  // bark meal squeezed out of the gap between the stones: a pale drift all along the seam, a broad spill fanning down the
+  // bedstone's rim at the left to a heap on the stand that runs over its edge, a smaller one at the right
+  for (let x = 12; x < 34; x++) { img.px(x, 11, BZ[x > 28 ? 5 : 4]); if (x < 20 || x > 29) img.px(x, 12, BZ[3]); }
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 3 + j; i++) { const X = 13 + i - (j >> 1); if (img.a(X, 12 + j)) img.px(X, 12 + j, BZ[i >= 1 + j ? 5 : j > 2 ? 3 : 4]); }
+  for (let i = 0; i < 14; i++) { const hh = Math.round(3 * Math.sin((i + 0.5) / 14 * Math.PI)); for (let j = 0; j < hh; j++) img.px(7 + i, 16 - j, BZ[j === hh - 1 ? (i > 8 ? 5 : 4) : 3]); }
+  for (let j = 0; j < 3; j++) { img.px(7, 17 + j, BZ[3]); img.px(8, 17 + j, BZ[j === 2 ? 3 : 4]); }
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 2 + j; i++) { const X = 30 + i; if (img.a(X, 13 + j)) img.px(X, 13 + j, BZ[i === 1 + j ? 5 : 4]); }
+  for (let i = 0; i < 6; i++) { const hh = i === 0 || i === 5 ? 1 : 2; for (let j = 0; j < hh; j++) img.px(29 + i, 16 - j, BZ[j === hh - 1 ? 5 : 3]); }
   // the spout down the left to the tray
   pole(img, 9, 14, 4, 24, WD, 2, 3); for (let y = 25; y < 31; y += 2) img.px(5, y, BZ[3]);
   return []; });

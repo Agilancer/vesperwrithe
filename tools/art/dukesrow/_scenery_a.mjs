@@ -11,7 +11,7 @@
 //  a  sf_plant_theatre   auricula theatre                  52 x 68  a painted stage of three stepped shelves under a scalloped pelmet, pots of plum auriculas
 //  b  sf_toppled_urn     toppled garden urn                56 x 30  a fluted honey-stone urn fallen off its socle and cracked, its earth and dead box spilled
 //  b  sf_tufa_fountain   grotto fountain                   42 x 54  tufa rockwork set with shells, a gilt mask spout, a thread of water into a level scallop basin
-//  b  sf_lead_cistern    lead rain cistern                 48 x 38  a cast-lead cistern with a swag and roundels in relief, oxide runs, on two stone blocks
+//  b  sf_stone_pineapple stone pineapple on a pedestal      28 x 54  a carved honey-stone pineapple, its crown tipped with worn gilt, on a moulded square pedestal
 //  b  sf_mounting_block  carriage mounting block           36 x 28  three honey-stone steps, their treads dished by boots, an iron hand-rail post
 //  b  sf_boot_scraper    boot scraper                      18 x 18  a wrought lyre scraper with gilt knobs leaded into a stone block, mud on its blade
 //  b  sf_wheel_guard     carriage guard stone              20 x 30  a curved stone chasse-roue at a gate's foot, an iron band, scored by hubs
@@ -264,11 +264,11 @@ const plantTheatre = () => mk(52, 68, (img) => {
   for (let i = 0; i < 4; i++) img.px(43 - 0 + i - 1, top + 19, i === 0 || i === 3 ? DP[2] : ST[3]);
   // the two cheeks with shaped heads, grey with a gilt line, standing on the floor
   for (const [cx, e] of [[x0, -1], [x1 - 3, 1]]) { for (let y = top + 2; y <= yb; y++) for (let i = 0; i < 4; i++) img.px(cx + i, y, idx(ST, 4 + (i === 3 ? 1 : i === 0 ? -1 : 0) + (y === yb ? -1 : 0)));
-    for (let y = top + 8; y < yb - 4; y++) img.px(cx + (e < 0 ? 2 : 1), y, GILT[e < 0 ? 1 : 2]); }
+    for (let y = top + 8; y < yb - 4; y++) img.px(cx + (e < 0 ? 2 : 1), y, GILT[1]); }
   // the pelmet: a board with a scalloped hem, a gilt fillet, and a little cornice over it; a ball on each end
   for (let y = top; y < top + 6; y++) for (let x = x0 - 1; x <= x1 + 1; x++) img.px(x, y, idx(ST, 4 + (y === top ? 2 : y === top + 1 ? 1 : 0) + (x === x1 + 1 ? 1 : 0)));
   for (let x = x0 - 1; x <= x1 + 1; x++) { const k = ((x - x0 + 1) % 7), d = k < 1 || k > 5 ? 0 : k === 3 ? 3 : k === 2 || k === 4 ? 2 : 1; for (let j = 0; j < d; j++) img.px(x, top + 6 + j, idx(ST, 3 - (j === d - 1 ? 1 : 0))); }
-  giltLine(img, x0, top + 3, x1 - x0 + 1, 1, { wear: 0.18, seed: 5 });
+  giltLine(img, x0, top + 3, x1 - x0 + 1, 1, { wear: 0.22, seed: 5, b: 2 });
   moulding(img, x0 - 2, top - 3, x1 - x0 + 5, [2, 1, -1], ST, 4);
   for (const bx of [x0 - 0.5, x1 + 1.5]) giltBall(img, bx, top - 6, 2.2);
   // weather: the paint washed to the grey wood down the cheeks' feet, moss on the cornice

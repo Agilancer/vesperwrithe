@@ -127,47 +127,48 @@ function stuccoQuoins() {
 }
 
 // 3. an espaliered pear trained as a five-armed candelabrum on wires, on a warm narrow-brick garden wall (English garden-wall bond:
-// three stretcher courses to one of headers); spurs, leaves and a few pears; one water shoot nobody has pruned
+// three stretcher courses to one of headers); spurs in leaf, a few pears; one water shoot nobody has pruned
 function espalier() {
-  const S = 128, im = mkI(S, LM, 1);
-  // the wall: courses of 4 (brick 3 + joint 1); every fourth course is headers
-  const BRK = [[FS, 3], [FS, 4], [FS, 3], [FC, 2], [FS, 3], [FS, 2], [FS, 4], [FC, 2], [FS, 3], [FC, 3]];
+  const S = 128, im = mkI(S, LM, 0);
+  // the wall: courses of 4 (brick 3 + joint 1); every fourth course is headers; mellow, a narrow family of warm browns
+  const BRK = [[FS, 3], [FS, 3], [FS, 2.6], [FC, 1.6], [FS, 3], [FC, 2], [FS, 3.4], [FS, 2.6]];
   for (let c = 0; c < S / 4; c++) { const hdr = c % 4 === 3, ws = fit(S, hdr ? [5] : [10, 9, 10, 11, 10], c + 3), off = hdr ? (c % 8 === 3 ? 0 : 2) : (c % 2) * 5 + 1; let x = off;
-    ws.forEach((w, k) => { const [R, t0] = BRK[Math.floor(h3(c, k, 5) * BRK.length)], burnt = h3(c, k, 6) < 0.12;
-      for (let i = 0; i < w - 1; i++) for (let j = 0; j < 3; j++) { let t = t0; if (j === 0 && h3(c, k, 7) < 0.5) t += 0.6; if (j === 2 && burnt) t -= 1; if (i === w - 2 && j < 2) t += 0.4; T(im, x + i, c * 4 + j, R, t); }
-      T(im, x + w - 1, c * 4, LM, 0); T(im, x + w - 1, c * 4 + 1, LM, 0); T(im, x + w - 1, c * 4 + 2, LM, 1);
+    ws.forEach((w, k) => { const [R, t0] = BRK[Math.floor(h3(c, k, 5) * BRK.length)], burnt = h3(c, k, 6) < 0.15, lit = h3(c, k, 7) < 0.3;
+      for (let i = 0; i < w - 1; i++) for (let j = 0; j < 3; j++) { let t = t0; if (j === 0 && lit && i > 0) t += 0.7; if (burnt && j > 0 && i < w - 3) t -= 0.8; T(im, x + i, c * 4 + j, R, t); }
+      T(im, x + w - 1, c * 4, LM, 0); T(im, x + w - 1, c * 4 + 1, LM, 0); T(im, x + w - 1, c * 4 + 2, LM, 0);
       x += w; });
-    for (let x2 = 0; x2 < S; x2++) T(im, x2, c * 4 + 3, LM, h3(x2 >> 2, c, 8) < 0.15 ? 0 : 1); }
+    for (let x2 = 0; x2 < S; x2++) T(im, x2, c * 4 + 3, LM, h3(x2 >> 2, c, 8) < 0.7 ? 1 : 0); }
   // the training wires, every 24, on vine-eyes driven into the joints
   const WIRES = [6, 30, 54, 78, 102, 126];
   for (const wy of WIRES) { for (let x = 0; x < S; x++) T(im, x, wy, IR, 2); for (let x = 9; x < S; x += 40) glyph(im, x, wy - 1, 'ab|cd', { a: IR[3], b: IR[4], c: IR[1], d: IR[2] }); }
-  // the tree: a leader up the middle; two tiers of arms that leave it, run out level and turn up into uprights 16 apart
-  const cx = 64, bark = (x, y, w, i, horiz, j) => T(im, x, y, BK, horiz ? (j === 0 ? 4 : j === w - 1 ? 1.4 : 3) : (i === 0 ? 1.6 : i === w - 1 ? 4 : 3));
-  const up = (x, y0, y1, w) => { for (let y = y0; y < y1; y++) for (let i = 0; i < w; i++) bark(x + i, y, w, i, false); };
-  const arm = (x0, x1, y, w) => { for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let j = 0; j < w; j++) bark(x, y + j, w, 0, true, j); };
-  const elbow = (x, y, dir, w, r) => { for (let a = 0; a <= 16; a++) { const th = (a / 16) * Math.PI / 2, ex = x + dir * Math.round(Math.sin(th) * r), ey = y - Math.round((1 - Math.cos(th)) * r);
-      for (let k = 0; k < w; k++) T(im, ex + (dir > 0 ? -k : k) * 0 + (dir > 0 ? 0 : 0), ey + k, BK, k === 0 ? 4 : k === w - 1 ? 1.4 : 3); } };
-  up(cx - 2, 0, S, 4);
-  for (let y = 0; y < S; y += 5) T(im, cx - 1 + (y % 2), y + 2, BK, 1); for (let y = 3; y < S; y += 7) T(im, cx, y, BK, 1);   // fissures in the old leader
+  // the tree: an old gnarled leader up the middle; two tiers of arms that leave it, run out level and turn up into uprights 16 apart
+  const cx = 64, gn = bandNoise(S, 121, 5, 9, 8);
+  const up = (x, y0, y1, w, old) => { for (let y = y0; y < y1; y++) { const bul = old ? (gn(x, y) > 0.45 ? 1 : 0) : (y % 6 === 2 ? 1 : 0); for (let i = -bul; i < w; i++) T(im, x + i, y, BK, i <= 0 ? 1.6 : i === w - 1 ? 4 : i === w - 2 ? 3.4 : 2.6); } };
+  const arm = (x0, x1, y, w) => { for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let j = 0; j < w; j++) T(im, x, y + j, BK, j === 0 ? 4 : j === w - 1 ? 1.4 : 2.8); };
+  const elbow = (x, y, dir, r) => { for (let a = 0; a <= 20; a++) { const th = (a / 20) * Math.PI / 2, ex = x + dir * Math.round(Math.sin(th) * r), ey = y + r - Math.round(Math.cos(th) * r) - r;
+      for (let k = 0; k < 3; k++) T(im, ex + (dir < 0 ? 0 : 0), ey + k, BK, k === 0 ? 4 : k === 2 ? 1.4 : 2.8); } };
+  up(cx - 2, 0, S, 5, true);
+  for (let y = 1; y < S; y += 6) { T(im, cx, y, BK, 1); T(im, cx, y + 1, BK, 1); T(im, cx + 1, y + 3, BK, 1.6); }        // fissures in the old leader
   const tiers = [[114, 32, 8], [98, 16, 14]];
   for (const [ay, dx, top] of tiers) for (const dir of [-1, 1]) {
-    const ux = cx + dir * dx; arm(cx + dir * 2, ux - dir * 4, ay, 3);
-    elbow(ux - dir * 4, ay, dir, 3, 4); up(ux - 1, top, ay - 3, 3);
-    for (let i = 0; i < 3; i++) T(im, ux - 1 + i, top - 1, BK, i === 2 ? 3 : 2);                           // the cut back leader of each upright
+    const ux = cx + dir * dx; arm(cx + dir * 3, ux - dir * 4, ay, 3); elbow(ux - dir * 4, ay, dir, 4); up(ux - 1, top, ay - 2, 3, false);
+    for (let i = 0; i < 3; i++) T(im, ux - 1 + i, top - 1, BK, i === 2 ? 3.4 : 2);                       // each upright's leader, cut back
   }
   // ties of bast where an upright crosses a wire
-  for (const wy of WIRES) for (const x of [32, 48, 80, 96, 64]) { if (x !== 64 && (wy < 10 || wy > 100)) continue; glyph(im, x - 2 + (x === 64 ? -1 : 0), wy, x === 64 ? 'abbbba' : 'abbba', { a: GM[1], b: GM[3] }); }
-  // spurs, leaves and pears along every upright: knobbly fruiting spurs, alternate leaves, a few hanging fruit
-  const UPR = [[32, 8, 111], [48, 14, 95], [80, 14, 95], [96, 8, 111], [64, 0, 128]];
-  UPR.forEach(([ux, y0, y1], u) => { for (let y = y0 + 3, k = 0; y < y1 - 2; y += 6 + (k % 2), k++) { const side = k % 2 ? 1 : -1, sx = ux + (side > 0 ? 2 : -3) + (ux === 64 ? side : 0);
-      glyph(im, sx, y, side > 0 ? 'ab|.c' : 'ba|c.', { a: BK[2], b: BK[3], c: BK[1] });
-      if (h3(u, k, 31) < 0.8) leaf3(im, sx + side * 2 - (side < 0 ? 1 : 0), y - 2, LF, GR, 3, side < 0);
-      if (h3(u, k, 32) < 0.45) leaf3(im, sx + side * 3 - (side < 0 ? 2 : 0), y + 2, LF, GR, 2.6, side > 0);
-      if (h3(u, k, 33) < 0.16 && y < y1 - 12) glyph(im, sx + side * 2 - 1, y + 2, '.a..|.bb.|bccd|bccd|.dd.', { a: BK[1], b: CR[1], c: CR[2], d: FC[1] }); } });
-  // the arms carry spurs too, leaves above them
-  for (const [ay, dx] of tiers) for (const dir of [-1, 1]) for (let x = cx + dir * 6; dir > 0 ? x < cx + dx - 5 : x > cx - dx + 5; x += dir * 6) { glyph(im, x, ay - 2, 'ab', { a: BK[2], b: BK[3] }); leaf3(im, x - 1, ay - 4, LF, GR, 3, dir < 0); }
-  // the water shoot: a whippy unpruned shoot off the west outer arm, leafy, leaning out
-  for (let j = 0; j < 30; j++) { const x = 40 - Math.round(j * 0.45), y = 111 - j; T(im, x, y, WD, j < 6 ? 2 : 3); if (j < 18) T(im, x + 1, y, WD, 1); if (j % 5 === 2) leaf3(im, x + (j % 10 === 2 ? 1 : -3), y - 1, LF, GR, 3.4, j % 10 !== 2); }
+  for (const wy of WIRES) for (const x of [32, 48, 80, 96, 64]) { if (x !== 64 && (wy < 10 || wy > 100)) continue; glyph(im, x - 2 + (x === 64 ? -1 : 0), wy, x === 64 ? 'abbbbba' : 'abbba', { a: GM[1], b: GM[3] }); }
+  // spurs in leaf along every upright and arm: a knobbly spur, a rosette of three to five leaves on it, now and then a pear
+  const UPR = [[32, 10, 109], [48, 16, 94], [80, 16, 94], [96, 10, 109], [64, 0, 128]], spur = (sx, y, side, u, k) => {
+    glyph(im, sx, y, side > 0 ? 'ab|.c' : 'ba|c.', { a: BK[2], b: BK[3], c: BK[1] });
+    const lx = sx + (side > 0 ? 2 : -3);
+    leaf3(im, lx, y - 3, LF, GR, 3, side < 0); leaf3(im, lx + side * 2, y - 1, LF, GR, 3.4, side < 0);
+    if (h3(u, k, 31) < 0.7) leaf3(im, lx + side, y + 2, LF, GR, 2.4, side > 0);
+    if (h3(u, k, 34) < 0.5) leaf3(im, lx - side * 2, y - 5, LF, GR, 2.8, side < 0);
+    if (h3(u, k, 33) < 0.2) glyph(im, lx + (side > 0 ? 0 : -1), y + 2, '.a..|.bb.|bccd|bccd|.dd.', { a: BK[1], b: CR[1], c: CR[2], d: FC[1] }); };
+  UPR.forEach(([ux, y0, y1], u) => { for (let y = y0 + 2, k = 0; y < y1 - 2; y += 5, k++) { const side = k % 2 ? 1 : -1; spur(ux + (side > 0 ? 2 : -3) + (ux === 64 ? side * 2 : 0), y, side, u, k); } });
+  for (const [ay, dx] of tiers) for (const dir of [-1, 1]) for (let x = cx + dir * 7, k = 0; dir > 0 ? x < cx + dx - 6 : x > cx - dx + 6; x += dir * 5, k++) {
+    glyph(im, x, ay - 2, 'ab', { a: BK[2], b: BK[3] }); leaf3(im, x - 1, ay - 5, LF, GR, 3.2, dir < 0); leaf3(im, x + 1, ay - 3, LF, GR, 2.6, dir > 0); if (k % 2) leaf3(im, x, ay + 3, LF, GR, 2.2, dir > 0); }
+  // the water shoot: a whippy unpruned shoot off the west outer arm, leaning out, leafy to its tip
+  for (let j = 0; j < 32; j++) { const x = 38 - Math.round(j * 0.5 + (j / 32) ** 2 * 4), y = 112 - j; T(im, x, y, WD, j < 6 ? 2 : 3); if (j < 16) T(im, x + 1, y, WD, 1); if (j % 4 === 1) leaf3(im, x + (j % 8 === 1 ? 1 : -3), y - 1, LF, GR, 3.6, j % 8 !== 1); }
   return im;
 }
 
