@@ -91,7 +91,7 @@ const yewCrutch = (img) => {
   const cx = 26;
   const yc = (x) => x < 26 ? lerp(12, 19, x / 26) : lerp(19, 27, (x - 26) / 22), hw = (x) => x < 26 ? lerp(5.5, 4.2, x / 26) : lerp(4.2, 1.6, (x - 26) / 22);
   // the prop with its fork
-  shape(img, (s) => { s.turn(cx, [[42, 2.6], [99, 3.2]], 1); s.curve([[24.5, 45], [22, 36], [19, 27]], 2, 4); s.curve([[27.5, 45], [30, 36], [33, 27]], 3, 4); },
+  shape(img, (s) => { s.turn(cx, [[42, 2.6], [99, 3.2]], 1); s.curve([[24.5, 45], [21, 37], [17, 28]], 2, 3); s.curve([[27.5, 45], [31, 37], [35, 28]], 3, 3); },
     { 1: cy(GB, 1), 2: cy(GB, 1), 3: cy(GB, 1) });
   for (let j = 0; j < 9; j++) if (H(j, 1, 5) > 0.3) img.px(cx - 1, 58 + j * 4, GB[0]);
   hl(img, cx - 3, 46, 7, I[3]); hl(img, cx - 3, 47, 7, I[1]); img.px(cx + 2, 46, I[4]); rust(img, cx - 1, 48, 4, { drift: 0 });
@@ -101,17 +101,17 @@ const yewCrutch = (img) => {
   for (const [x0, y0, x1, y1] of [[19, 29, 27, 33], [33, 29, 26, 33], [20, 26, 20, 31], [32, 26, 32, 31]]) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) img.px(Math.round(lerp(x0, x1, k / n)), Math.round(lerp(y0, y1, k / n)), GB[(k >> 1) % 2 ? 3 : 2]); }
   // the limb
   shape(img, (s) => { const top = [], bot = []; for (let x = 3; x <= 48; x++) { top.push([x, yc(x) - hw(x)]); bot.unshift([x, yc(x) + hw(x)]); } s.poly([...top, ...bot], 1); },
-    { 1: { R: WD, b: 2, mode: 'cylH' } });
+    { 1: { R: WD, b: 1, mode: 'cylH' } });
   for (let x = 4; x < 46; x++) { const h = hw(x), y = yc(x);
     for (const [k, off] of [[0, -0.15], [1, 0.45]]) if (H(x >> 2, k, 3) > 0.35) on(img, x, Math.round(y + off * h), WD[1]);
-    if (x % 6 === 1 && H(x, 4, 7) > 0.25) { const py = Math.round(y - h * 0.55); on(img, x, py, AS[2]); on(img, x + 1, py, AS[1]); on(img, x, py + 1, AS[1]); on(img, x + 2, py + 1, FS[4]); on(img, x + 3, py + 1, FS[3]); } }
+    if (x % 4 === 1 && H(x, 4, 7) > 0.2) { const py = Math.round(y - h * (H(x, 5, 7) > 0.5 ? 0.55 : 0.1)); on(img, x, py, AS[2]); on(img, x + 1, py, AS[1]); on(img, x, py + 1, AS[1]); on(img, x + 1, py + 1, AS[1]); if (H(x, 6, 7) > 0.5) { on(img, x + 2, py + 1, FS[3]); on(img, x + 2, py, FS[3]); } } }
   // yew fronds: flat, two-ranked (serrated both edges), dark, the moon on their upper needles
   const frond = (x0, y0, len, dir, droop) => { for (let k = 0; k < len; k++) { const x = x0 + dir * k, y = Math.round(y0 + droop * (k / len) ** 2), tip = k >= len - 2;
     const nu = tip ? 1 : k % 2 ? 1 : 2, nd = tip ? 0 : k % 2 ? 2 : 1;
     for (let j = -nu; j <= nd; j++) img.px(x, y + j, j === -nu ? (j < -1 ? GR[3] : LF[3]) : j === 0 ? LF[1] : j === nd ? LF[1] : LF[2]); } };
   shape(img, (s) => s.ell(8, 11, 7, 6, 1), { 1: { R: LF, b: 1, mode: 'box', hi: 1, rt: 1, lo: 1, lf: 0 } });
   for (const [x, y, l, d, dr] of [[8, 4, 8, -1, 2], [11, 7, 11, -1, 5], [8, 15, 8, -1, 4], [5, 9, 5, -1, 1], [7, 3, 9, 1, 2], [12, 9, 8, 1, 4], [10, 16, 6, 1, 3]]) frond(x, y, l, d, dr);
-  for (const [x, y, l, dr] of [[46, 26, 7, 5], [44, 24, 9, 2], [45, 28, 6, 7]]) frond(x, y, l, 1, dr);
+  for (const [x, y, l, dr] of [[30, 24, 8, 6], [37, 26, 8, 7], [43, 27, 8, 6], [46, 25, 7, 2], [22, 22, 6, 5]]) frond(x, y, l, 1, dr);
   // the foot: flints packed round it, a tuft each side
   for (const [x, y, rx, ry, s] of [[20.5, 97, 3, 2.4, 3], [32, 97.5, 3.2, 2, 5], [27, 98, 2.4, 1.6, 8]]) nodule(img, x, y, rx, ry, { seed: s });
   tuft(img, 16, 99, 3, 3); tuft(img, 35, 99, 4, 7); };

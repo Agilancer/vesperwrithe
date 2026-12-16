@@ -1,22 +1,22 @@
 // TANNERS' STEPS: LARGE SHOWPIECES (7) and EXTRAS (21), the LARGE builder's roster. Sizes in px (W x H); scale to Straker (64 tall).
 // large (`lg_`, at floor, back layer; each a working thing in its yard, built the way the real one is built):
-//  _large_a  lg_fleshing_beam   ~154x76   a 30-degree oak beam on a splayed trestle (head 38) with a big limed hide thrown over it, half scraped;
-//                                         the two-handled knife on pegs and a leather apron on the terrace wall behind (rubble, coping, a weep-hole
-//                                         bleeding madder), fleshings and hair under the beam, a leather bucket of lime-water, a stack of folded pelts
-//  _large_a  lg_tanning_pits    ~220x98   three pits in one dressed kerb (coping 14 over the floor): milky lime, a handler pit of soaking hides (sunk: kerb 12..16)
-//                                         on a pole lifted on forked props, a strong-liquor pit under a bark crust; a cleated plank across, a hook
-//                                         post with the pole-hook standing in its staples, liquor slopped down the kerb face, spent bark at its foot
+//  _large_a  lg_fleshing_beam   ~154x84   a 30-degree oak beam on a splayed trestle (head 38) with a big limed hide thrown over it, half scraped;
+//                                         the stand's tool post (sill, brace, shoe) with the two-handled knife on two pins and the leather apron on a
+//                                         peg, fleshings and hair under the beam, a leather bucket of lime-water, a heap of folded pelts
+//  _large_a  lg_tanning_pits    ~226x74   three pits sunk in the yard in one dressed kerb (near coping 12, far rim 16), liquors level 2 under the
+//                                         rim with a cool sheen: milky lime under a cleated plank with a pelt on it, a handler pit of soaking hides,
+//                                         a strong pit crusted with spent bark; the liquor pump with its lead pipe, the pole-hook leant on it
 //  _large_b  lg_dye_boiler      ~116x160  a copper set in a Flemish-bond brick setting (top 42): rolled copper rim crusted with verdigris, firebox
 //                                         (mouth 18, door swung open, tan-cake fuel, ash pit, flames), a brick flue stack with a damper and bands,
 //                                         a stirring paddle and a dye stick with a skein over the rim, steam, a stack of tan-cakes, a stone step
 //  _large_b  lg_hide_frame      ~120x110  a tall oak stretching frame (posts in stone footings, pegged rails, knee braces) with a cow hide laced
 //                                         into it on thongs, four corner windlass toggles, a slicker leant on a post
-//  _large_c  lg_skein_gantry    ~180x124  sheerlegs gantry over a stone dye vat: a reel (drum, flanges, spokes, axle, crank, ratchet and pawl) at
+//  _large_c  lg_skein_gantry    ~180x124  sheerlegs gantry over a stone dye vat: a reel (tyred rim, six spokes, hub, rope drum, crank) at
 //                                         60, a rope over two sheaves to a lift bar of skeins dipping into woad; dry madder and weld skeins above
 //  _large_c  lg_watch_post      ~104x166  the Lantern Watch sentry box (96, tarred black boards, oxblood frames, iron studs, a bench inside) with
 //                                         the alarm bell in a cote on its gable and the great lantern hung from an iron crook (lowest edge 96, flames)
 //  _large_c  lg_currier_bench   ~196x76   a currier's shop: a slate-topped oak table (top 36) with a hide set out, slicker and dubbin pot; a perch
-//                                         (pole at 64) with a hide hung for shaving and the moon knife on its post; a staking post; rolled leather
+//                                         (pole at 64) with a hide hung for shaving and the moon knife on its post; a staking post; folded sides on a pallet
 // extras (`ex_`), roster in _extras_a.mjs.
 import { mk, lg, layer, overlay, rubble, kerb, timber, pole, rope, hide, run, bleed, soak, crust, tide, tint, shift, box, peg, nail, bolt, strap, hook, ring, roll,
   hl, vl, rc, over, H, cl, T, Shape, ST, LS, LM, BN, WD, BK, EA, I, DP, FC, GB, LE, BT, MD, MP, WO, PO, WE, GD, WT, MS, DT, RG, HR, CU, OL } from './_large_kit.mjs';

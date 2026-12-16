@@ -4,6 +4,7 @@
 import { mk, lg, Img, Shape, idx, E, Z, FB, ST, DP, I, WD, BK, CP, HM, RB, BAS, CYC, H, cl, hl, vl, rc, over, shift, shade,
   prism, cyclo, rockFace, timber, strap, rivet, rod, chain, chainLine, rope, pulley, hook, flameHorns, thorn, scree, wheel, sack, spill, stone, incise, tilted,
   bolt, coil } from './_large_kit.mjs';
+import { VANES } from './_large_a.mjs';
 
 // ---------------------------------------------------------------- 5 the toll bar (raised: the toll stands open)
 // A bascule toll bar standing OPEN: a tarred square beam bound with iron bands, pinned in an iron fork on a cyclopean pier and thrown up at
@@ -31,7 +32,7 @@ const tollBar = () => mk(198, 150, (img) => {
   // the counterweight: an iron basket of basalt stones on two straps from the short arm, come down to rest on the lower stage
   scree(img, 7, FY - 33, 18, 11, { seed: 9, cs: 4, prof: () => 1 });
   for (const y of [FY - 44, FY - 34]) for (let x = 6; x <= 25; x++) img.px(x, y, I[y === FY - 44 ? 4 : 2]); for (const x of [6, 15, 25]) for (let y = FY - 44; y <= FY - 34; y++) img.px(x, y, I[x === 25 ? 4 : 2]);
-  for (const x of [9, 22]) { const yb = Math.round(PY + (x + 0.5 - PX) * (dy / dx) + 4.6); for (let y = yb; y < FY - 44; y++) { img.px(x, y, I[2]); img.px(x + 1, y, I[3]); } }
+  for (const x of [13, 22]) { const yb = Math.round(PY + (x + 0.5 - PX) * (dy / dx) + 4.6); for (let y = yb; y < FY - 44; y++) { img.px(x, y, I[2]); img.px(x + 1, y, I[3]); } }
   // the pull chain from the long arm, made fast on an iron cleat in the pier's face, a hand ring at its end
   { const cx = 54, y0 = Math.round(PY + (cx - PX) * (dy / dx) + 4); chain(img, cx, y0, FY - 41, { s: 5 }); rc(img, 51, FY - 41, 5, 2, I[3]); hl(img, 51, FY - 41, 5, I[4]); img.px(55, FY - 42, I[4]);
     for (const [ex, ey] of [[-1, 0], [-1, 1], [0, 2], [1, 2], [2, 1], [2, 0], [1, -1], [0, -1]]) img.px(cx + ex, FY - 36 + ey, I[ex > 0 ? 4 : 2]); chain(img, cx, FY - 39, FY - 37, { s: 3 }); }
@@ -45,13 +46,13 @@ const tollBar = () => mk(198, 150, (img) => {
   flameHorns(img, 177, FY - 22, 7, (x, y) => img.px(x, y, DP[0])); for (const x of [170, 183]) img.px(x, FY - 28, I[4]);
   // the keeper's toll box on a basalt stub by the pier, standing open (its lid thrown back on its hinges, the box empty) and chained to the
   // stub by a staple, so it reads as an iron-bound box left open and never as a chest to be opened
-  const bx = 9; prism(img, 50 + bx, FY - 17, 15, 18, { seed: 17, joints: [], top: 'flat', foot: false });
+  const bx = 20; prism(img, 50 + bx, FY - 17, 15, 18, { seed: 17, joints: [], top: 'flat', foot: false });
   rc(img, 51 + bx, FY - 24, 13, 7, I[2]); hl(img, 51 + bx, FY - 24, 13, DP[0]); hl(img, 52 + bx, FY - 23, 11, I[1]); vl(img, 63 + bx, FY - 23, 6, I[3]); vl(img, 51 + bx, FY - 23, 6, I[1]);
   for (const x of [54, 60]) vl(img, x + bx, FY - 23, 6, I[3]); hl(img, 51 + bx, FY - 18, 13, I[1]);
   for (let j = 0; j < 9; j++) { const x = 51 + bx - Math.round(j * 0.45), y = FY - 25 - j; img.px(x, y, I[2]); img.px(x + 1, y, I[3]); img.px(x + 2, y, j > 6 ? I[4] : I[3]); if (j % 4 === 1) img.px(x + 1, y, I[4]); }
   img.px(51 + bx, FY - 24, I[4]); img.px(52 + bx, FY - 24, I[3]);
   for (let j = 0; j < 3; j++) { img.px(64 + bx + (j & 1), FY - 20 + j * 2, I[3]); img.px(64 + bx + (j & 1), FY - 19 + j * 2, I[2]); } img.px(64 + bx, FY - 14, I[4]); img.px(65 + bx, FY - 14, I[3]);
-  scree(img, 4, FY + 1, 70, 3, { seed: 12, cs: 4 }); scree(img, 150, FY + 1, 30, 2, { seed: 13, cs: 3 });
+  scree(img, 4, FY + 1, 84, 3, { seed: 12, cs: 4 }); scree(img, 150, FY + 1, 30, 2, { seed: 13, cs: 3 });
 });
 
 // ---------------------------------------------------------------- 6 the gibbet
@@ -101,9 +102,9 @@ const cart = () => mk(200, 74, (img) => {
   // the load: a lashed cask stands at the high end, sacks have slid down to the low end and out over the front board
   { const cx = 34, base = Math.round(at(22, 13)[1]); for (let j = 0; j < 34; j++) { const v = j / 33, hw = 9 + Math.sin(v * Math.PI) * 1.6; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); let t = 2 + (u > 0.6 ? 1 : 0) + (u > 0.82 ? 1 : 0) - (u < 0.2 ? 1 : 0); if ((x - Math.round(cx - hw)) % 4 === 0) t -= 1; if (j < 2) t += 1; img.px(x, base - 34 + j, idx(WD, t)); } }
     for (const hy of [2, 8, 25, 31]) for (let x = cx - 10; x < cx + 10; x++) img.px(x, base - 34 + hy, I[x > cx + 3 ? 4 : 2]); for (let x = cx - 7; x < cx + 7; x++) img.px(x, base - 35, WD[x > cx ? 5 : 4]); }
-  sack(img, 24, Math.round(at(14, 0)[1]) - 31, 16, 12, { seed: 3 });
-  sack(img, 88, Math.round(at(76, 2)[1]), 18, 15, { seed: 5 }); sack(img, 106, Math.round(at(94, 2)[1]), 17, 13, { seed: 7 }); sack(img, 123, Math.round(at(111, 2)[1]), 24, 9, { lie: true, seed: 9 });
-  for (let k = 0; k < 7; k++) { const u = 52 + k * 2; const [x, y] = at(u, 0); for (let j = 0; j < 9; j++) img.px(Math.round(x) + (j > 6 ? 1 : 0), Math.round(y) - 9 + j, j < 3 ? CP[j === 0 ? 3 : 2] : WD[4]); } { const [x, y] = at(51, -4); hl(img, Math.round(x), Math.round(y), 15, RB[2]); }
+  sack(img, 24, Math.round(at(14, 0)[1]) - 31, 16, 12, { seed: 3, b: 0 });
+  sack(img, 88, Math.round(at(76, 2)[1]), 18, 15, { seed: 5, b: 0 }); sack(img, 106, Math.round(at(94, 2)[1]), 17, 13, { seed: 7, b: 0 }); sack(img, 123, Math.round(at(111, 2)[1]), 24, 9, { lie: true, seed: 9, b: 0 });
+  for (let k = 0; k < 7; k++) { const u = 52 + k * 2, V = VANES[[1, 0, 2, 3, 1, 2, 0][k]]; const [x, y] = at(u, 0); for (let j = 0; j < 9; j++) img.px(Math.round(x) + (j > 6 ? 1 : 0), Math.round(y) - 9 + j, j < 3 ? V[j === 0 ? 2 : (k & 1) ? 1 : 0] : (j & 1 ? WD[3] : WD[2])); } { const [x, y] = at(51, -4); hl(img, Math.round(x), Math.round(y), 15, RB[2]); }
   // the bed's near side: three boards, stakes with iron straps, a heavy bottom rail; rasterised at its slope
   tilted(img, ox, oy - 7 * c, ang, BW, BH + 7, (u, v) => { const vv = v - 7, stake = u % 30 < 4 && u < BW - 2; if (vv < 0) return stake && u > 0 ? (u % 30 === 3 ? WD[3] : WD[2]) : 0;
     if (stake) return vv === 4 || vv === 11 ? (u % 30 === 3 ? I[4] : I[2]) : (u % 30 === 3 ? WD[3] : u % 30 === 0 ? WD[1] : WD[2]);
@@ -118,13 +119,13 @@ const cart = () => mk(200, 74, (img) => {
   // the shed wheel stood against a boulder, two spokes snapped; the sacks out on the road, one split and spilling meal toward the bed
   stone(img, 178, FY - 18, 19, 18, { seed: 9 });
   wheel(img, 174, FY - 20, 20, { n: 12, rot: 0.3, broken: [2, 7] });
-  sack(img, 152, FY, 16, 17, { seed: 11 }); sack(img, 160, FY, 22, 9, { lie: true, seed: 13 });
-  spill(img, 126, FY + 1, 16, 4, { seed: 3 });
+  sack(img, 152, FY, 16, 17, { seed: 11, b: 0 }); sack(img, 160, FY, 22, 9, { lie: true, seed: 13, b: 0 });
+  spill(img, 126, FY + 1, 16, 4, { seed: 3, b: 1 });
   scree(img, 60, FY + 1, 30, 2, { seed: 2, cs: 4 });
 });
 
 export const ITEMS = [
   lg('lg_toll_bar', 'A bascule toll bar standing open: a tarred square beam bound in iron, pinned in an iron fork on a cyclopean pier and thrown up at 35 degrees, its iron basket of basalt stones come to rest on the pier\'s lower stage, the pull chain made fast on a cleat; across the road the rest post stands empty with its crutch open, the padlock hanging unlocked and the red toll board nailed on; the keeper\'s toll box open and chained on a basalt stub', 'floor', tollBar),
   lg('lg_gibbet_cage', 'An empty gibbet: a banded post in a cairn with a braced arm, a sheave at the arm\'s end and one by the post, the chain run down to a winch drum with its crank and pawl, Velscour\'s red notice nailed up, a strap cage hung with its foot 90 over the road', 'floor', gibbet),
-  lg('lg_broken_cart', 'A broken supply cart on the switchback: the front wheel shed and stood against a boulder (two spokes snapped), the bed nosed down onto the axle stump, sacks slid out (one split and spilling), a lashed cask, a bundle of red-fletched bolts, the shaft on the road, the rear wheel chocked', 'floor', cart),
+  lg('lg_broken_cart', 'A broken supply cart on the switchback: the front wheel shed and stood against a boulder (two spokes snapped), the bed nosed down onto the axle stump, sacks slid out (one split and spilling), a lashed cask, a bundle of mixed-fletched bolts, the shaft on the road, the rear wheel chocked', 'floor', cart),
 ];

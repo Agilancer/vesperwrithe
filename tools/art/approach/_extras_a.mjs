@@ -10,11 +10,11 @@ const lichen = (img) => { const S = [[22, 3, 16], [30, 6, 12], [14, 7, 13], [25,
   for (const [x0, y0, len] of S) for (let i = 0; i < len; i++) { const x = x0 + len - 1 - i, y = y0 + Math.round(i * 0.12), mid = i > len * 0.2 && i < len * 0.75;
     img.px(x, y, i < 2 ? LI[2] : mid ? LI[3] : LI[2]); if (mid || (i > 1 && i < len - 2 && H(x, y0, 3) > 0.5)) img.px(x, y + 1, mid && H(x >> 2, y0, 5) > 0.6 ? LI[2] : LI[1]); } };
 
-// frost rime in a crack: the split dark with its lower lip lit; white rime grown out of the windward (right) lip in feathers pointing into
-// the wind, a few crusts caught on the lee lip
+// frost rime in a crack: the split dark with its lower lip lit; rime grown out of the windward (right) lip in feathers pointing into the
+// wind (blue-grey, pale only at the feather tips, the top value on a few crests), a few crusts caught on the lee lip
 const rime = (img) => { const pts = crack(img, 24, 1, 2.05, 34, 4, { wob: 0.6 }); const on = new Set(pts.map(([x, y]) => x + ',' + y));
-  pts.forEach(([x, y], k) => { if (k % 3 !== 2 && !on.has(x + 1 + ',' + y)) img.px(x + 1, y, IC[k % 2 ? 4 : 5]); if (k % 3 === 1) { const L = 2 + Math.floor(H(k, 3, 5) * 3); for (let i = 1; i <= L; i++) img.px(x + 1 + i, y - (i >> 1), IC[i === L ? 6 : 5]); }
-    if (k % 7 === 4) { img.px(x - 1, y + 1, IC[6]); img.px(x - 2, y + 1, IC[5]); } }); };
+  pts.forEach(([x, y], k) => { if (k % 3 !== 2 && !on.has(x + 1 + ',' + y)) img.px(x + 1, y, IC[k % 2 ? 3 : 4]); if (k % 3 === 1) { const L = 2 + Math.floor(H(k, 3, 5) * 3); for (let i = 1; i <= L; i++) img.px(x + 1 + i, y - (i >> 1), IC[i === L ? (k % 6 === 1 && L > 2 ? 6 : 5) : 4]); }
+    if (k % 7 === 4) { img.px(x - 1, y + 1, IC[4]); img.px(x - 2, y + 1, IC[3]); } }); };
 
 // scorch under a standing brazier: blackened setts in a ragged oval, a rim of pale ash, dead embers and a charred stick end
 const scorch = (img) => { blob(img, 20, 4.5, 19, 3.6, 3, (x, y, d, u, v) => img.px(x, y, d > 0.82 ? FB[1] : d > 0.62 ? BK[1] : v < -0.3 ? BK[2] : DP[0]), 0.28);

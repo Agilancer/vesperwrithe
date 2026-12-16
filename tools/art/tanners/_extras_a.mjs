@@ -56,14 +56,15 @@ const woad = (img) => {
   wedge(img, 11, 8, 46, 4, 15, [PO[2], PO[3], WO[1]], 5);
   hl(img, 10, 7, 3, WO[1]); img.px(11, 6, WO[1]); };
 
-// ---- 3. a band of dye splashes at vat height: blots 3 to 5 px (madder, woad, weld), each with a short run straight down, a few specks by them
+// ---- 3. a band of dye splashes at vat height: rounded blots 3 to 5 px (madder, woad, weld), each with a short run straight down off one
+// side of its foot, thinning out; a speck or two beside some
 const splash = (img) => {
-  const blot = (x, y, R, b, w, h, run, s) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const corner = (i === 0 || i === w - 1) && (j === 0 || j === h - 1); if (corner && H(i, j, s) > 0.35) continue;
-      img.px(x + i, y + j, T(R, b + (i === w - 1 && j < h - 1 ? 1 : j === h - 1 ? -1 : 0))); }
-    const rx = x + 1 + Math.floor(H(s, 2, 3) * (w - 2)); for (let j = 0; j < run; j++) img.px(rx, y + h + j, T(R, j === run - 1 ? b : b - 1)); img.px(rx + 1, y + h + run - 1, T(R, b - 1));
-    if (H(s, 5, 4) > 0.4) { const sx = x + w + 1 + Math.floor(H(s, 6, 4) * 2), sy = y - 1 - Math.floor(H(s, 7, 4) * 2); img.px(sx, sy, T(R, b)); img.px(sx + 1, sy, T(R, b - 1)); } };
-  blot(2, 6, MP, 2, 5, 4, 5, 1); blot(12, 9, PO, 3, 3, 3, 3, 2); blot(19, 4, WE, 2, 4, 4, 4, 3); blot(28, 8, MP, 2, 4, 3, 3, 4);
-  blot(36, 5, WO, 1, 5, 4, 5, 5); blot(45, 9, WE, 2, 3, 3, 2, 6); blot(52, 6, MP, 2, 4, 4, 4, 7); blot(59, 9, PO, 3, 3, 3, 3, 8); };
+  const blot = (x, y, R, b, w, h, run, s) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w - 0.5, v = (j + 0.5) / h - 0.5; if (u * u + v * v > 0.27 + (H(i, j, s) - 0.5) * 0.12) continue;
+      img.px(x + i, y + j, T(R, b + (u > 0.15 && v < 0.15 ? 1 : v > 0.25 ? -1 : 0))); }
+    const rx = x + (H(s, 2, 3) > 0.5 ? 1 : w - 2); for (let j = 0; j < run; j++) img.px(rx, y + h - 1 + j, T(R, j === run - 1 ? b - 1 : b));
+    if (H(s, 5, 4) > 0.45) { const sx = x + w + 1, sy = y - 1 - Math.floor(H(s, 7, 4) * 2); img.px(sx, sy, T(R, b - 1)); img.px(sx + 1, sy, T(R, b - 1)); } };
+  blot(2, 6, MP, 2, 5, 5, 4, 1); blot(12, 9, PO, 3, 4, 3, 3, 2); blot(19, 4, WE, 2, 4, 4, 2, 3); blot(28, 8, MP, 1, 4, 4, 3, 4);
+  blot(36, 5, WO, 1, 5, 4, 4, 5); blot(45, 9, WE, 1, 3, 3, 2, 6); blot(51, 6, MP, 2, 4, 4, 3, 7); blot(58, 9, PO, 2, 4, 3, 2, 8); };
 
 // ---- 4. lime bloom: a thin crust along a damp mortar line, crystals grouped on it (brightest where it dried first, at the top),
 // the wet below it washed down in a few faint streaks
@@ -75,12 +76,13 @@ const bloom = (img) => {
     for (let y = top - 2; y < top; y++) if (H(x >> 1, y >> 1, 11) > 0.7 && edge > 0.5) img.px(x, y, LM[1]);
     if (H(x >> 1, 4, 12) > 0.78 && edge > 0.35 && x % 2 === 0) { const L = 3 + Math.floor(H(x >> 1, 5, 13) * 9 * edge); for (let j = 1; j <= L; j++) img.px(x, bot + j, j > L - 3 ? LM[0] : j > 2 ? LM[0] : LM[1]); } } };
 
-// ---- 5. a tan-liquor stain on a wall foot where a tub stood: three level bands, darkest at the floor, each older level fainter and a little
-// narrower, every band topped by a pale broken tide line with a dark line under it; the band ends ragged where the stone wicked it
+// ---- 5. a tan-liquor stain on a wall foot where a tub stood: level bands of old liquor levels across the same width, darkest at the floor,
+// the ends wicked ragged up and down the joints; each level marked by a faint broken tide line
 const tideStain = (img) => {
-  const bands = [[16, 24, 0, EA[1]], [10, 16, 3, EA[2]], [5, 10, 6, WD[1]]];
-  bands.forEach(([y0, y1, ins, c], k) => { for (let y = y0; y < y1; y++) { const l = ins + Math.round(H(k, y >> 1, 3) * 2), r = 42 - ins - Math.round(H(k + 5, y >> 1, 3) * 2); for (let x = l; x < r; x++) img.px(x, y, c); }
-    const l = ins + 1, r = 41 - ins; for (let x = l; x < r; x++) { if (H(x >> 2, k, 7) < 0.18) continue; img.px(x, y0, k === 2 ? LM[0] : LM[1]); img.px(x, y0 + 1, EA[1]); } }); };
+  const bands = [[15, 24, EA[1]], [9, 15, EA[2]], [5, 9, WD[1]]];
+  bands.forEach(([y0, y1, c], k) => { for (let y = y0; y < y1; y++) { const l = Math.round(H(k, y, 3) * 4) + (k === 2 ? 2 : 0), r = 42 - Math.round(H(k + 5, y, 3) * 4) - (k === 2 ? 3 : 0); for (let x = l; x < r; x++) img.px(x, y, c); }
+    for (let x = 2; x < 39; x++) { if (H(x >> 2, k, 7) < 0.3 || !img.a(x, y0)) continue; img.px(x, y0, k === 0 ? EA[2] : LM[0]); } });
+  };
 
 // ---- 6. scrape marks on a flag: a greasy smear, three long fleshing-knife strokes curving across it (a pale lip over a dark groove), two
 // scraps of flesh pushed off the end of a stroke

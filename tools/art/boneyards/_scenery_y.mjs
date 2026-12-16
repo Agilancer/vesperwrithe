@@ -116,12 +116,12 @@ const pallPole = () => mk(70, 62, (img) => {
     for (let y = 9; y <= yb; y++) { if (y < 11 && (x < 9 || x > 60)) continue; const f = fold(x, y), top = y < 12;
       let c = top ? (y === 9 ? FB[1] : HR[2]) : idx(HR, 1 + f); if (edgeL) c = HR[0]; if (edgeR) c = HR[2];
       // the cross: an upright and a crossbar, folded with the cloth
-      const inCross = (x >= 32 && x <= 36 && y >= 17 && y <= 46) || (y >= 24 && y <= 27 && x >= 21 && x <= 47); if (inCross && !top) c = idx(BN, 1 + f);
+      const inCross = (x >= 32 && x <= 36 && y >= 17 && y <= 46) || (y >= 24 && y <= 27 && x >= 21 && x <= 47); if (inCross && !top) c = idx(BN, f > 0 ? 1 : 0);
       // the border at the hem
-      if (y > yb - 5 && y <= yb - 1) c = idx(BN, (y === yb - 4 ? 1 : 0) + f); if (y === yb) c = HR[0];
+      if (y > yb - 5 && y <= yb - 1) c = idx(BN, y === yb - 4 && f >= 0 ? 1 : 0); if (y === yb) c = HR[0];
       img.px(x, y, c); }
-    // the fringe: bullion threads in pairs
-    for (let k = 1; k <= 3; k++) img.px(x, yb + k, x % 3 === 2 ? (k === 1 ? BZ[1] : 0) : k === 3 ? BZ[1] : x % 3 === 1 ? BZ[3] : BZ[2]); }
+    // the fringe: a close bullion fringe cut straight, its threads only a texture in the band (no teeth under the hem)
+    for (let k = 1; k <= 3; k++) img.px(x, yb + k, k === 1 ? BZ[1] : k === 3 ? BZ[1] : x % 3 === 1 ? BZ[3] : BZ[2]); }
   return []; });
 
 // ------------------------------------------------------------ sc_yew_bough

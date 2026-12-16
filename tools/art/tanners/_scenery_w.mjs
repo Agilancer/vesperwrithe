@@ -147,21 +147,20 @@ const skeinPole = () => mk(72, 42, (img) => {
 // a wall hook (a spiked plate, the hook turned up); on it, by its swivel, a hanging strop of two plies (bridle leather in front, burnished pale
 // down the middle where the blades run; linen behind) clamped in an iron cap at the top and a turned handle at the foot; beside it, on its own
 // thong, a slate hone in a leather sleeve
-const stropHook = () => mk(22, 50, (img) => {
+const stropHook = () => mk(22, 38, (img) => {
   block(img, 9, 1, 5, 5, I, 2, { hi: 1 }); bolt(img, 10, 2, I, 3); hook(img, 11, 6, 2, { b: 3 });                       // spiked plate, the hook turned up east
   rope(img, [[12.5, 16], [12.5, 12], [14, 9.5], [16, 10], [16.5, 13], [16.5, 16]], { w: 2, R: WD, b: 3, lay: 99 });   // the strop's leather loop over the hook
-  block(img, 11, 15, 8, 3, I, 2, { hi: 1 }); img.px(12, 16, I[4]); img.px(17, 16, I[4]);                             // the clamp cap with its rivets
-  // the linen ply behind, peeping a pixel east; the bridle leather ply over it: flat, a stitched edge, burnished a step paler where blades run
-  const sx = () => 0;
-  for (let j = 18; j < 44; j++) for (let i = 0; i < 2; i++) img.px(17 + i + sx(j), j, GB[i === 1 ? 3 : 2]);
-  for (let j = 18; j < 45; j++) for (let i = 0; i < 5; i++) { let t = 3 + (i === 4 ? 1 : i === 0 ? -1 : 0); if (j > 22 && j < 38 && i > 0 && i < 4) t += 1; img.px(12 + i + sx(j), j, WD[cl(t, 0, 5)]); }
-  shade(img, 12, 42, 8, 3, 1);
-  // the handle: a turned piece of oak across both plies, knobbed each end
-  block(img, 10, 45, 10, 3, WD, 3, { hi: 1 }); img.px(10, 46, WD[2]); img.px(19, 46, WD[4]); img.px(14, 48, WD[1]); img.px(15, 48, WD[2]);
-  // the hone in its sleeve, hung by a thong over the same hook: the grey slate end standing out of a tapered leather sleeve
-  twine(img, [[11, 8], [8, 11], [5, 14]], EA, 3); for (let j = 13; j < 17; j++) for (let i = 0; i < 3; i++) img.px(4 + i, j, ST[i === 2 ? 5 : 4 - (j === 16 ? 1 : 0)]);
-  for (let j = 17; j < 31; j++) { const hw = j > 26 ? 1 : 2; for (let i = -hw; i <= hw; i++) img.px(5 + i, j, EA[cl(4 + (i === hw ? 1 : i === -hw ? -1 : 0) - (j > 29 ? 1 : 0), 0, 5)]); }
-  for (let i = -2; i <= 2; i++) img.px(5 + i, 17, EA[5]);
+  block(img, 11, 15, 6, 3, I, 2, { hi: 1 }); img.px(12, 16, I[4]); img.px(15, 16, I[4]);                             // the clamp cap with its rivets
+  // a strop about two feet long (26 px hook to handle): the linen ply behind, peeping a pixel east and hanging a touch apart at the foot; the
+  // bridle leather ply over it, narrow, burnished a step paler down the middle where the blades run, darkening to the foot
+  for (let j = 18; j < 32; j++) img.px(15 + (j > 27 ? 1 : 0), j, GB[j > 29 ? 2 : 3]);
+  for (let j = 18; j < 33; j++) for (let i = 0; i < 3; i++) { let t = 3 + (i === 2 ? 1 : i === 0 ? -1 : 0); if (j > 20 && j < 29 && i === 1) t += 1; if (j > 30) t -= 1; img.px(12 + i, j, WD[cl(t, 0, 5)]); }
+  // the handle: a short turned piece of oak through the strop's foot, a knob each end
+  for (let i = 0; i < 6; i++) { img.px(10 + i, 33, WD[i === 0 ? 2 : i > 3 ? 5 : 4]); img.px(10 + i, 34, WD[i === 0 ? 1 : i > 3 ? 3 : 2]); }
+  // the hone in its sleeve, hung by a thong over the same hook: the grey slate end standing out of a tapered leather sleeve (a hand long)
+  twine(img, [[11, 8], [8, 11], [5, 14]], EA, 3); for (let j = 13; j < 16; j++) for (let i = 0; i < 3; i++) img.px(4 + i, j, ST[i === 2 ? 5 : 4 - (j === 15 ? 1 : 0)]);
+  for (let j = 16; j < 26; j++) { const hw = j > 22 ? 1 : 2; for (let i = -hw; i <= hw; i++) img.px(5 + i, j, EA[cl(4 + (i === hw ? 1 : i === -hw ? -1 : 0) - (j > 24 ? 1 : 0), 0, 5)]); }
+  for (let i = -2; i <= 2; i++) img.px(5 + i, 16, EA[5]);
   return []; });
 
 // ------------------------------------------------------------ sw_apron_gloves
@@ -205,6 +204,6 @@ export const ITEMS = [
   lift(item('sw_dye_swatches', 'A dyer\'s pattern board of wet oak hung on a nail by a thong: cloth swatches pinned in four columns (madder, woad, weld, and green from woad over weld) at one, two and three dips, chalked I, II, III; the deepest still bleeding down the board', 'wall', dyeSwatches), 50),
   lift(item('sw_watch_lantern', 'The Lantern Watch\'s wall lantern: a gallows arm with a twisted section, swinging on a pintle rod off an iron wall plate, a scrolled brace; a box lantern with an oxblood pyramid hood, black posts, a horn pane and an oil font burning inside (flames, ~80 over the floor)', 'wall', watchLantern), 69),
   lift(item('sw_skein_pole', 'Twisted hanks of fresh-dyed wool over an ash drying pole in two forged wall cradles: a lot of deep woad, two hanks of a paler second dip, two of weld; still dripping', 'wall', skeinPole), 54),
-  lift(item('sw_strop_hook', 'A two-ply hanging strop (bridle leather burnished pale where the blades run, linen behind) on its swivel from a spiked wall hook, a turned oak handle at its foot; a slate hone in a leather sleeve on its own thong beside it', 'wall', stropHook), 36),
+  lift(item('sw_strop_hook', 'A two-ply hanging strop (bridle leather burnished pale where the blades run, linen behind) on its swivel from a spiked wall hook, a turned oak handle at its foot; a slate hone in a leather sleeve on its own thong beside it', 'wall', stropHook), 50),
   lift(item('sw_apron_gloves', 'A heavy buff-leather apron by its neck thong on an oak peg, a broad dull madder blotch at the lap and a woad splash at vat height, wet below the knee and crusted with lime at the hem; a pair of buff gauntlets on the next peg, the fingers dyed blue-black', 'wall', apronGloves), 36),
 ];

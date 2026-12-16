@@ -115,6 +115,24 @@ Cinder Quarter's or the Cloister's must not look lesser: if it does, redo it bef
 * **A piece never carries its own patch of wall** behind it: it is pasted onto whatever wall the room has.
 * **A ledge is held at the wall or on chains**: posts that stop in the air, louvres with no brackets and joist ends drawn as legs fail.
 
+## And on the third (Tanners' and the Approach, round 1, the environment critic)
+* **One moon, one castle.** A 512 px strip repeats, and layers stack: a moon in every strip shows two moons on screen. Paint the moon
+  in the farthest sky strip only (two strips at most) and Velscour's silhouette in far layers only, one design; near strips have neither.
+* **Taken stonework**: slate-blue coursed or drafted ashlar is the Barbican's; red stretcher-bond brick vaults the Undercroft's; pale
+  lime-wash chipped at the plinth with peeling holes the Barracks' and Bellmourn's. Build each district's own masonry.
+* **One drawing, one surface.** One fill (a Voronoi at another cell size, the same course over the same rubble, a recolour) under
+  three keys fails all three; give each its own construction (what it is made of, how it is laid).
+* **Read what the game shows**: a floor shows its top 32 px, a ceiling its bottom 32 rows; design that band first. A back wall's mean
+  stays under the floors' lit tops. One motif per 256 px of wall height (no ladder of copings, no grid of banners or shields).
+* **No 3/4 views in the city**: roofs are a flat gable end in one value with a verge, or an eave band; never a pyramid split light
+  and dark. A drum tower bands its value across the width and narrows its blocks toward both edges.
+* **Arches**: opaque voussoirs with radial joints, an impost at the springing, cells cut at the extrados (never a ring painted over
+  the walling, never a 1 px line).
+* **Stains have causes**: rust under iron, streaks under copings, damp at the foot; never an even speckle on every block, never a
+  uniform 1 px hatch (it reads as a filter, wicker or rain).
+* **Stairs and doors make sense**: a flight never runs into a pier or ends at an unbroken rail; a hut sits on its plinth, not 2 px
+  over it. A bgobj's brightest tenth stays under Straker's lit parts (about 90).
+
 ## Final report (under 350 words)
 Files you wrote; key list per group; weakest keys, honestly; deliberate scale exceptions; the last `check.mjs` line per group.
 

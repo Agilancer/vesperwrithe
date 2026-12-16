@@ -3,7 +3,7 @@
 //  lg_pavise_rack       ~176x80  a timber rack on cyclopean footing stones: four blood-red pavises leaning on its rail (one black with red horns, one
 //                                 shot through), a fifth stood edge-on on its own prop leg so the prop is seen; iron flame-horn finials, spent bolts
 //  lg_windlass_crossbow ~124x80  a heavy crossbow (stock at 44) in an iron yoke on a braced trestle, just spanned: the English windlass on the butt, its
-//                                 cords to the claw on the string, the trigger lever, a bolt in the groove; a box of red-fletched bolts on the ground
+//                                 cords to the claw on the string, the trigger lever, a bolt in the groove; a box of bolts in mixed fletching on the ground
 //  lg_milestone_shrine  ~68x104  one dressed basalt prism on two cyclopean steps: a round-headed niche with a bronze bell on a staple and its pull cord,
 //                                 the mile cut in a tablet (III), the flame horns cut above, a gabled cap; travellers' pebbles and a thorn sprig
 //  lg_brazier_halberds  ~120x84  a guard fire: an iron fire bowl with vents and ring handles on a basalt stub (rim 34, coals, flames), a stand of three
@@ -22,7 +22,9 @@ import { mk, lg, Img, Shape, idx, hash, E, Z, FB, ST, DP, LS, I, WD, BK, CP, BL,
   prism, prismRun, cyclo, rockFace, timber, strap, rivet, rod, chain, chainLine, rope, pulley, hook, flameHorns, banner, thorn, scree, halberd, pavise, wheel,
   sack, spill, coals, stone, incise, tilted, billets, kettleHat, bolt, paviseLean, boltIn, coil, cordwood } from './_large_kit.mjs';
 
-const Z_LICH = [Z.flesh[1], Z.flesh[2]];    // wind-combed lichen: thin grey-green streaks
+const Z_LICH = [Z.flesh[1], Z.flesh[2]];
+// crossbow-bolt fletching: dull red, goose grey, brown, black (each [dark, mid, lit])
+export const VANES = [[CP[1], CP[2], CP[2]], [FB[1], FB[2], FB[2]], [RB[1], RB[2], RB[3]], [DP[1], DP[3], DP[3]]];    // wind-combed lichen: thin grey-green streaks
 // iron finial in the shape of the mark, forged from flat bar (dark iron, the moon on its right edges)
 const finial = (img, cx, yb, sz = 8) => flameHorns(img, cx, yb, sz, (x, y, e, f) => img.px(x, y, e === 'r' || e === 't' ? I[4] : f ? I[2] : I[3]));
 
@@ -82,12 +84,13 @@ const crossbow = () => mk(124, 80, (img) => {
   rod(img, 20, SY - 10, 11, SY - 17, I, 3, 2); for (let j = 0; j < 6; j++) { img.px(10, SY - 21 + j, WD[2]); img.px(11, SY - 21 + j, WD[4]); }
   for (const dy of [-12, -10, -8]) rope(img, 23, SY + dy, 46, SY - 6 + (dy + 10) / 2, { R: HM, b: 2 });
   for (let y = SY - 8; y <= SY - 4; y++) for (let x = 46; x <= 50; x++) img.px(x, y, y === SY - 8 ? I[4] : x === 50 ? I[3] : I[2]); img.px(51, SY - 5, I[3]); img.px(52, SY - 5, I[4]); img.px(52, SY - 4, I[3]);
-  // the bolt box: an oak box with iron corners and Velscour's brand, red-fletched bolts standing in it, two more spilled
-  for (let k = 0; k < 8; k++) { const x = 91 + k * 3, top = FY - 20 - (k % 3 === 1 ? 2 : k % 3 === 2 ? 1 : 0); for (let y = top + 3; y < FY - 12; y++) img.px(x, y, WD[4]); for (let j = 0; j < 3; j++) { img.px(x - 1, top + j, CP[j === 0 ? 3 : 2]); img.px(x, top + j, WD[4]); img.px(x + 1, top + j, CP[j === 0 ? 4 : 3]); } }
+  // the bolt box: an oak box with iron corners and Velscour's brand, bolts standing in it fletched with dull red, goose-grey, brown and black
+  // vanes (never a row of red match-heads), two more spilled
+  for (let k = 0; k < 8; k++) { const x = 91 + k * 3, top = FY - 20 - (k % 3 === 1 ? 2 : k % 3 === 2 ? 1 : 0), V = VANES[[0, 1, 2, 0, 3, 1, 2, 3][k]]; for (let y = top + 3; y < FY - 12; y++) img.px(x, y, (y + k) % 4 ? WD[3] : WD[2]); for (let j = 0; j < 3; j++) { img.px(x - 1, top + j, V[j === 0 ? 1 : 0]); img.px(x, top + j, WD[3]); img.px(x + 1, top + j, V[j === 0 ? 2 : 1]); } }
   timber(img, 88, FY - 13, 26, 14, { seed: 7, b: 2 }); for (let i = 88; i < 114; i++) img.px(i, FY - 9, WD[1]);
   for (const x of [88, 111]) for (let y = FY - 13; y <= FY; y++) { img.px(x, y, I[x > 100 ? 3 : 2]); img.px(x + 2, y, I[x > 100 ? 4 : 1]); if (x < 100) img.px(x + 1, y, I[2]); else img.px(x + 1, y, I[3]); }
   flameHorns(img, 101, FY - 2, 8, (x, y) => img.px(x, y, WD[0]));
-  bolt(img, 84, FY - 1, 1, 15); bolt(img, 120, FY - 1, -1, 14);
+  bolt(img, 84, FY - 1, 1, 15, { vane: FB }); bolt(img, 120, FY - 1, -1, 14);
 });
 
 // ---------------------------------------------------------------- 3 the milestone shrine

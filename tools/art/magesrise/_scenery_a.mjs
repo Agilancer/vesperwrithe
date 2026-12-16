@@ -83,12 +83,14 @@ const wardMenhir = () => mk(28, 70, (img) => {
 
 // ---------------------------------------------------------------- 2 sighting stone (a holed ring-stone stood in a slotted socket)
 const holedStone = () => mk(36, 40, (img) => {
+  const groove = (d) => d >= 11.2 && d < 12.2;
   const cx = 17.5, cy = 17, R0 = 15, R1 = 5.2;
   block(img, 3, 33, 30, 7, VB, 3, { seed: 2 });                                                       // the slotted socket block
   // the ring-stone: a thick disc of ward-stone, its bore through the middle, dressed and lit as a disc face-on (the moon on its upper-right rim)
   for (let y = 0; y < 40; y++) for (let x = 0; x < 36; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d >= R0 || d < R1 || y > 34) continue;
     const l = (dx * 0.6 - dy * 0.8) / d; let t = 3; if (d > R0 - 1.6) t += l > 0.35 ? 2 : l < -0.4 ? -1 : 0; else if (d > R0 - 3.2) t += l > 0.2 ? 1 : 0;
     if (d < R1 + 1.4) t += l < -0.3 ? 1 : l > 0.4 ? -1 : 0;                                         // the bore's chamfer: lit on its lower-left, shaded on its upper-right
+    if (groove(d)) t += l > 0 ? -1 : -2;                                                           // a carved border ring
     img.px(x, y, idx(ST, t)); }
   // the brass sight-ring set in the bore's chamfer
   for (let y = 0; y < 40; y++) for (let x = 0; x < 36; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d < R1 || d >= R1 + 1) continue; const l = (dx * 0.6 - dy * 0.8) / d; img.px(x, y, BZ[l > 0.5 ? 4 : l > -0.3 ? 3 : 2]); }
@@ -107,10 +109,9 @@ const wardBroken = () => mk(60, 36, (img) => {
   // the stump: the foot of a tall stone, snapped on a slant, the break raw
   const sh = new Shape(60, 36), brk = [[5, 13], [7, 11], [9, 12], [11, 9], [13, 10], [15, 7], [17, 8], [19, 11], [21, 12]];
   sh.poly([[5, 32], [21, 32], ...brk.slice().reverse().map(([x, y]) => [x + 0.5, y])], 1);
-  // the fallen head lies on its back along the ground: its snapped end to the west, its point to the east, squared arrises
-  sh.poly([[27, 35], [26, 32], [28, 30], [26.5, 27.5], [28, 25.5], [46, 25.5], [52, 27], [57, 30.5], [57, 31.5], [52, 35]], 2);
-  // a second fragment between them
-  sh.poly([[22, 35], [22.5, 32], [25, 31], [26, 35]], 3);
+  // the fallen head lies on its side, its snapped end to the west resting on a fragment, its rounded peak to the east
+  sh.poly([[27, 35], [26, 31.5], [28, 29.5], [26.5, 27], [29, 25], [44, 24], [50, 24.5], [54.5, 26.5], [57, 29.5], [56, 33], [51, 35]], 2);
+  sh.poly([[21.5, 35], [22, 32], [24.5, 31], [26, 32], [26, 35]], 3);
   stoneSh(img, sh, 1, PL, 3); stoneSh(img, sh, 2, PL, 2, { tone: (x, y) => (y >= 33 ? -1 : 0) }); stoneSh(img, sh, 3, PL, 2);
   // the break: fresh stone a step pale on its sunward lumps; the ward's violet guttering in the broken cut
   for (const [x, y] of brk) for (let i = 0; i < 2; i++) if (img.a(x + i, y + 1)) img.px(x + i, y + 1, x > 12 ? PL[5] : PL[4]);
@@ -118,9 +119,10 @@ const wardBroken = () => mk(60, 36, (img) => {
   // ice-blue crystal pushing out of the break: two squat faceted teeth
   prism(img, 11.5, 11, -Math.PI / 2 - 0.3, 7, 4, CRB, 3, { free: true, tip: 3 }); prism(img, 16.5, 9, -Math.PI / 2 + 0.25, 5, 4, CRB, 2, { free: true, tip: 3 });
   glyph(img, 10, 18, 1, 2); nail(img, 7, 27); nail(img, 18, 26);
-  // the fallen head: a cut column of its glyph-band, dead and grey, and two nails
-  for (const gx of [32, 39]) { for (let y = 27; y < 33; y++) img.px(gx, y, dn(img.get(gx, y), 2)); for (let y = 27; y < 33; y++) img.px(gx + 5, y, dn(img.get(gx + 5, y), 2)); }
-  glyph(img, 33, 27, 3, 0, { rows: [0, 1, 2, 3, 4, 6], cols: [0, 1, 2, 3] }); glyph(img, 40, 27, 6, 0, { rows: [0, 1, 2, 3, 4, 6], cols: [0, 1, 2, 3] }); nail(img, 48, 28);
+  // the fallen head: rain-dark where it lay, a crack across it, one nail; its cuts are under it, face down
+  for (const [x, y] of [[33, 25], [34, 26], [34, 27], [35, 28], [35, 29], [36, 30], [36, 31]]) { img.px(x, y, PL[1]); if (img.a(x + 1, y)) img.px(x + 1, y, PL[4]); }
+  for (const [x, y] of [[44, 29], [45, 29], [44, 30], [47, 31], [48, 31], [48, 32]]) img.px(x, y, PL[1]);
+  nail(img, 50, 27, 2); nail(img, 41, 26, 2);
   streaks(img, 30, 52, 26, 4, 0.4, 3, PL);
   for (let x = 4; x < 22; x++) img.px(x, 31, x > 5 && x < 21 ? DP[1] : VB[4]);
   footGrime(img, 27, 55, 34, 2, 8, 0.4);
@@ -138,7 +140,7 @@ const brassMarker = () => mk(18, 32, (img) => {
   for (let j = 0; j < 3; j++) for (let x = 4; x < 14; x++) img.px(x, 10 + j, idx(BZ, 2 + (j === 0 ? 1 : j === 2 ? -1 : 0) + cylTone((x - 4 + 0.5) / 10)));
   for (const x of [5, 8, 11]) img.px(x, 11, BZ[5]);
   for (let y = 15; y < 24; y++) for (let x = 6; x < 12; x++) img.px(x, y, idx(BZ, 2 + (y === 15 ? 1 : 0) + (x === 11 ? 1 : 0) - (y === 23 ? 1 : 0)));
-  glyph(img, 6, 16, 7, 1, { cols: [0, 1, 2, 3, 4, 4], rows: [0, 1, 2, 3, 4, 5, 6] });
+  glyph(img, 6, 16, 0, 1, { cols: [0, 1, 2, 2, 3, 4], rows: [0, 1, 2, 3, 4, 5, 6] });
   for (let x = 4; x < 14; x++) img.px(x, 27, DP[1]);
   streaks(img, 4, 13, 13, 8, 0.5, 2, ST);
 });
@@ -147,8 +149,9 @@ const brassMarker = () => mk(18, 32, (img) => {
 const nailBlock = () => mk(46, 30, (img) => {
   // two oak bearers end-on, then the blank
   for (const x of [7, 27]) timber(img, x, 25, 7, 5, OAK, 3, { vert: false, seed: x });
-  block(img, 5, 8, 28, 17, PL, 4, { seed: 9, rain: 0.15 });
-  chips(img, 5, 8, 28, 17, PL, 4, 1, 4);
+  block(img, 5, 8, 28, 17, PL, 3, { seed: 9 });
+  for (let y = 10; y < 24; y++) for (let x = 6; x < 32; x++) if (((x + y * 2) % 7 === 0) && H(x >> 2, y >> 2, 5) > 0.55) img.px(x, y, PL[2]);   // the claw-tool's tooling, in patches
+  for (const [x, y] of [[5, 8], [6, 8], [5, 9]]) img.px(x, y, 0); img.px(6, 9, PL[4]);
   // the constellation, finished on the west (lines cut and holding the violet), only scored on the east
   const N = [[8, 11], [13, 14], [11, 18], [17, 11], [21, 16], [26, 12], [29, 17]];
   etch(img, 9, 12, 13, 15, GV[2]); etch(img, 14, 15, 17, 12, GV[2]); etch(img, 12, 19, 14, 15, GV[3]); etch(img, 18, 12, 21, 17, GV[2]);
@@ -164,24 +167,27 @@ const nailBlock = () => mk(46, 30, (img) => {
 });
 
 // ---------------------------------------------------------------- 6 interlace screen panel
+// interlocking rings, over and under in turn round every ring (the eight crossings of a ring alternate), pierced between
 const interlacePanel = () => mk(42, 47, (img) => {
-  const x0 = 6, y0 = 6, w = 30, h = 34, P = 10, bw = 3;
+  const x0 = 6, y0 = 4, w = 30, h = 36, fr = 3, sp = 12, ro = 7.4, ri = 4.8, th = Math.acos(sp / (2 * (ro + ri) / 2)), L = [0.6, -0.8];
+  const cross = [-th, th, Math.PI / 2 - th, Math.PI / 2 + th, Math.PI - th, Math.PI + th, 1.5 * Math.PI - th, 1.5 * Math.PI + th];
+  const overFor = (dx, dy) => { let a = Math.atan2(dy, dx); let best = 0, bd = 9; cross.forEach((c, k) => { let d = Math.abs(((a - c) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI); if (d < bd) { bd = d; best = k; } }); return best % 2 === 0; };
   timber(img, 2, 41, 38, 5, OAK, 3, { seed: 3 });                                                     // the skid
   for (const [x, s] of [[4, 1], [36, -1]]) for (let j = 0; j < 3; j++) for (let i = 0; i <= j; i++) img.px(x + s * (2 - i), 38 + j, idx(OAK, 3 + (j === 0 ? 1 : 0)));   // wedges
-  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const i = x - x0, j = y - y0, edge = i < 3 || j < 3 || i >= w - 3 || j >= h - 3;
-    if (edge) { let t = 4; if (j === 0) t += 2; else if (j === 1) t += 1; else if (i === w - 1) t += 1; else if (i === 0) t -= 1; if (j === h - 1) t -= 1; if (!(i < 3 || i >= w - 3) && j === h - 3) t -= 1; if (!(j < 3 || j >= h - 3) && i === 2) t -= 1; if (!(j < 3 || j >= h - 3) && i === w - 3) t += 0; img.px(x, y, idx(ST, t)); continue; }
-    const a = (((i + j) % P) + P) % P, b = (((i - j) % P) + P) % P, inA = a < bw, inB = b < bw, ca = Math.floor((i + j) / P), cb = Math.floor((i - j + 100) / P), aOver = (ca + cb) % 2 === 0;
-    if (!inA && !inB) continue;                                                                       // the piercing: the room shows through
-    let t = 4; if (inA && (!inB || aOver)) { t += a === 0 ? 1 : a === 2 ? -1 : 0; if (inB) { t += 0; } } else { t += b === 2 ? 1 : b === 0 ? -1 : 0; if (inA) t -= 0; }
-    const under = inA && inB ? (aOver ? 'b' : 'a') : null; void under;
-    if (inA && inB) { const nb = aOver ? b : a; if (nb === 0 || nb === 2) t -= 0; }
-    if (!inA && inB) { const na = a; if (na === bw || na === P - 1) t -= 1; }                         // where B dives under A it darkens
-    if (inA && !inB) { const nb2 = b; if (nb2 === bw || nb2 === P - 1) t -= 1; }
-    img.px(x, y, idx(ST, t)); }
-  // the lewis ring in its top, a chip, and a little weathering
-  for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [-1, 1], [3, 1], [-1, 2], [3, 2], [0, 3], [2, 3]]) img.px(20 + dx, 1 + dy, IR[dx >= 2 ? 4 : dy === 0 ? 4 : 2]);
-  img.px(21, 4, IR[3]); img.px(21, 5, IR[2]);
-  for (const [x, y] of [[33, 6], [34, 6], [34, 7]]) img.px(x, y, 0); img.px(33, 7, ST[3]);
+  const ix0 = x0 + fr, iy0 = y0 + fr, iw = w - 2 * fr, ih = h - 2 * fr, ox = ix0 + (iw - sp) / 2 - sp, oy = iy0 + (ih - 2 * sp) / 2 - sp * 0.5;
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const i = x - x0, j = y - y0;
+    if (i < fr || j < fr || i >= w - fr || j >= h - fr) { let t = 4; if (j === 0) t += 2; else if (j === 1) t += 1; else if (i === w - 1) t += 1; else if (i === 0) t -= 1; if (j === h - 1) t -= 1;
+      if (j === h - fr && i >= fr && i < w - fr) t += 1; if (j === fr - 1 && i >= fr - 1 && i < w - fr + 1) t -= 1; if (i === w - fr && j >= fr && j < h - fr) t += 1; if (i === fr - 1 && j >= fr && j < h - fr) t -= 2;
+      img.px(x, y, idx(PL, t - 1)); continue; }
+    const on = []; for (let gy = 0; gy < 4; gy++) for (let gx = 0; gx < 3; gx++) { const cx = ox + gx * sp, cy = oy + gy * sp, dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy); if (d >= ri && d < ro) on.push({ dx, dy, d }); else if (d >= ri - 1 && d < ro + 1) on.push({ dx, dy, d, near: true }); }
+    const bands = on.filter((r) => !r.near); if (!bands.length) continue;                            // the piercing: the room shows through
+    let r = bands[0]; if (bands.length > 1) r = overFor(bands[0].dx, bands[0].dy) ? bands[0] : bands[1];
+    const s = (r.d - ri) / (ro - ri), n = s > 0.5 ? 1 : -1, l = n * (r.dx * L[0] + r.dy * L[1]) / r.d; let t = 4 + (l > 0.35 ? 1 : l < -0.35 ? -1 : 0);
+    if (bands.length === 1) { const other = on.find((q) => q.near); if (other && !overFor(r.dx, r.dy)) t -= 2; }   // where a ring dives under another it falls into shadow
+    img.px(x, y, idx(PL, t - 1)); }
+  // a chip off the top corner, weather down the frame
+  for (const [x, y] of [[33, 4], [34, 4], [34, 5]]) img.px(x, y, 0); img.px(33, 5, PL[3]);
+  streaks(img, 7, 34, 5, 6, 0.3, 8, PL);
 });
 
 // ---------------------------------------------------------------- 7 gate-pier with the Duke's chain
@@ -210,21 +216,23 @@ const chainPier = () => mk(46, 44, (img) => {
 });
 
 // ---------------------------------------------------------------- 8 ward-bell tuning forks
-const tuningForks = () => mk(38, 46, (img) => {
-  // the oak sounding box on four short feet, two sound slots, a brass note-plate
-  for (const x of [5, 29]) timber(img, x, 42, 4, 4, OAK, 2, { vert: true });
-  timber(img, 3, 32, 32, 10, OAK, 3, { seed: 4 });
-  for (const x of [8, 25]) for (let j = 35; j < 40; j++) { img.px(x, j, BK[0]); img.px(x + 1, j, BK[0]); img.px(x + 2, j, j === 35 ? BK[0] : BK[1]); }
-  strap(img, 14, 35, 9, 5, BZ, 3); glyph(img, 16, 34, 5, 0, { rows: [1, 2, 3, 4, 5], cols: [0, 1, 2, 3, 4] });
-  // three forks: stem, a rounded yoke, two prongs; tall, middle, small
-  const fork = (cx, ph) => { const y0 = 32 - ph - 6; strap(img, cx - 1, 28, 2, 4, IR, 2);                 // the stem into its socket
-    for (let x = cx - 2; x <= cx + 1; x++) img.px(x, 27, IR[x > cx - 1 ? 3 : 2]); for (let x = cx - 3; x <= cx + 2; x++) img.px(x, 26, IR[x >= cx ? 3 : 2]);
-    for (let y = y0; y < 26; y++) { img.px(cx - 3, y, IR[2]); img.px(cx - 2, y, IR[3]); img.px(cx + 1, y, IR[3]); img.px(cx + 2, y, IR[4]); }
-    for (const x of [cx - 3, cx + 1]) { img.px(x, y0, IR[4]); img.px(x + 1, y0, IR[5]); } };
-  fork(9, 20); fork(19, 14); fork(28, 8);
-  for (const x of [9, 19, 28]) for (let i = -2; i <= 1; i++) img.px(x + i, 31, BK[1]);                // the sockets' shadow
-  // the felt striker lying on the lid: a turned handle, a round felt head
-  limb(img, 22, 31, 34, 30, 2, 2, OAK, 4); for (const [x, y, c] of [[20, 29, RG[3]], [21, 29, RG[4]], [19, 30, RG[2]], [20, 30, RG[3]], [21, 30, RG[3]], [22, 30, RG[2]], [19, 31, RG[1]], [20, 31, RG[2]], [21, 31, RG[2]]]) img.px(x, y, c);
+const tuningForks = () => mk(40, 48, (img) => {
+  // the oak sounding box: a hollow case on a plinth rail, an open sound-hole in its front
+  timber(img, 2, 44, 34, 4, OAK, 2, { seed: 7 });
+  timber(img, 4, 32, 30, 12, OAK, 3, { seed: 4 });
+  for (let x = 4; x < 34; x++) img.px(x, 33, OAK[4]);
+  for (let j = 36; j < 41; j++) for (let x = 12; x < 26; x++) { const e = j === 36 || j === 40 || x === 12 || x === 25; img.px(x, j, e ? (j === 40 || x === 25 ? OAK[4] : OAK[1]) : BK[0]); }   // the sound-hole
+  // three forks of graded pitch: stem in a brass socket, a round yoke, two prongs with rounded tips
+  const fork = (cx, ph) => { const y0 = 26 - ph;
+    for (let x = cx - 2; x <= cx + 2; x++) { img.px(x, 31, BZ[x > cx ? 4 : 3]); img.px(x, 30, BZ[x > cx ? 5 : 3]); }   // the brass socket
+    for (let y = 27; y < 30; y++) { img.px(cx - 1, y, IR[2]); img.px(cx, y, IR[4]); }                  // the stem
+    for (let x = cx - 3; x <= cx + 2; x++) img.px(x, 26, IR[x === cx - 3 ? 2 : x >= cx ? 4 : 3]); for (let x = cx - 2; x <= cx + 1; x++) img.px(x, 27, IR[x >= cx ? 3 : 2]);
+    for (let y = y0; y < 26; y++) { img.px(cx - 4, y, IR[2]); img.px(cx - 3, y, IR[3]); img.px(cx + 2, y, IR[3]); img.px(cx + 3, y, IR[5]); }
+    for (const x of [cx - 4, cx + 2]) { img.px(x, y0, 0); img.px(x + 1, y0, IR[5]); } };
+  fork(10, 22); fork(20, 16); fork(29, 10);
+  // the felt striker on the lid: a turned handle, a round felt head
+  limb(img, 23, 31, 35, 30.4, 2, 2, OAK, 4);
+  const hd = new Shape(40, 48); hd.ell(21.5, 29.5, 2.6, 2.4, 1); render(img, hd, { 1: { R: RG, b: 3, mode: 'ball' } });
 });
 
 export const ITEMS = [

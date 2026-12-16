@@ -58,26 +58,30 @@ const roadMarker = () => mk(32, 42, (img) => {
 
 // ------------------------------------------------------------ sw_thorn_curtain
 // a black thorn rooted in a crack of the rock: its stems thrown out and bent flat to the left by the wind, a few dark leaves clinging; under the
-// crack its roots have pushed out and hang down the face in a wiry brown curtain, forking, and breaking into hair roots at their ends
+// crack its roots have found the cracks in the face and cling along them, forking and tapering, breaking into hair roots where the cracks run on
+const CURTAIN_ROOTS = [   // [points, w0]: main roots follow the cracks down the face; side roots branch off sideways and hug the rock
+  [[[31, 19], [27, 21], [21, 23], [16, 27], [13, 33], [12, 40], [9, 46], [8, 52]], 2.8], [[[37, 20], [36, 26], [38, 31], [37, 37], [34, 43], [35, 49], [33, 55]], 2.6],
+  [[[44, 20], [48, 22], [51, 27], [50, 33], [53, 38], [56, 44]], 2.2], [[[46, 19], [52, 19.5], [57, 21], [61, 20.5]], 1.5],
+  [[[16, 27], [20, 30], [21, 35], [24, 38]], 1.5], [[[12, 40], [16, 43], [17, 48]], 1.2], [[[21, 23], [17, 22], [13, 23], [9, 26]], 1.3],
+  [[[38, 31], [42, 34], [44, 39], [43, 45]], 1.5], [[[34, 43], [29, 47], [27, 52], [24, 55]], 1.5], [[[50, 33], [46, 37], [45, 42]], 1.2]];
+const CURTAIN_CRACKS = [[[8, 52], [7, 57], [8, 61], [7, 65]], [[33, 55], [32, 60], [33, 66]], [[56, 44], [58, 50], [57, 55]], [[61, 20.5], [64, 21]], [[24, 38], [26, 42]],
+  [[43, 45], [44, 50]], [[24, 55], [21, 58]], [[9, 26], [5, 28]]];
 const thornCurtain = () => mk(66, 68, (img) => {
   // the crack the thorn grows in: a dark ragged split, wider where the stems come out
   for (let x = 24; x <= 50; x++) { const y = 18 + Math.round(Math.sin(x / 4.2) * 1.1 + (x > 38 ? 1 : 0)), wide = x > 31 && x < 45; img.px(x, y, DP[0]); if (wide) img.px(x, y - 1, DP[0]); if (H(x >> 1, 2, 5) > 0.4) img.px(x, y + 1, DP[1]); }
-  // the roots: many, wiry, hanging down the face in a loose curtain, some crossing, forking once; thin brown-black, lit on the east
-  const roots = [[26, 19, -4.6, 24, 2], [30, 20, -2.4, 40, 2.6], [35, 20, -0.2, 30, 1.6], [39, 21, 1.6, 45, 2.6], [44, 21, 3.6, 33, 2.2], [48, 20, 5.4, 22, 1.6]];
-  roots.forEach(([x, y, lean, len, w], i) => { const pts = []; for (let k = 0; k <= 8; k++) { const v = k / 8; pts.push([x + lean * v * 3 + Math.sin(v * 5.2 + i * 2.3) * 1.8 * v, y + len * v]); }
-    const P = strand(img, pts, w, 1, DT, w > 2.2 ? 2 : 1, { lit: 1, tone: (s, L) => (s > L * 0.75 ? -1 : 0) });
-    // each root forks once or twice, the forks splaying away from the root and thinning to hair
-    for (const [fr, dir] of [[0.38 + (i % 2) * 0.12, i % 2 ? 1 : -1], [0.7, i % 2 ? -1 : 1]]) { if (w < 2 && fr > 0.6) continue; const f = P[Math.floor(P.length * fr)], fl = 6 + ((i * 5 + Math.round(fr * 10)) % 4) * 2.5;
-      strand(img, [[f[0], f[1]], [f[0] + dir * 2.5, f[1] + fl * 0.5], [f[0] + dir * 3.5, f[1] + fl]], 1, 1, DT, 1); } });
-  // a lip of the rock under the crack, broken out by the roots: a few chips of basalt caught in them
-  basalt(img, 31, 20, 5, 3); basalt(img, 41, 21, 4, 3);
+  // the roots, flat to the rock: brown-black, lit on the east, tapering to a hair root that bends off at each tip
+  CURTAIN_ROOTS.forEach(([pts, w0], i) => { const P = strand(img, pts, w0, 1, DT, w0 > 2.2 ? 2 : 1, { lit: 1, pw: 0.8, tone: (s, L) => (s > L * 0.72 ? -1 : 0) }), e = P[P.length - 1];
+    { const d = i % 2 ? 1 : -1, dx = e[3] - d * e[4] * 0.45, dy = e[4] + d * e[3] * 0.45, n = Math.hypot(dx, dy) || 1; for (let k = 1; k <= 2 + (i % 3 === 0 ? 1 : 0); k++) img.px(Math.round(e[0] + (dx / n) * k), Math.round(e[1] + (dy / n) * k), DT[1]); } });
+  // a chip of basalt broken out of the crack's lip, caught in the roots
+  basalt(img, 33, 20, 4, 3);
   // the stems: thrown out of the crack and combed to the left by the wind, black, thorned
   const stems = [[[40, 18], [32, 13], [21, 9], [10, 7], [3, 8]], [[36, 18], [30, 15], [22, 14.5], [14, 16], [7, 18.5]], [[42, 17], [38, 10], [30, 5], [20, 2.5], [12, 2.5]], [[45, 18], [44, 12], [40, 7], [33, 4]], [[38, 18], [33, 17], [27, 19.5], [21, 23]]];
   stems.forEach((pts, i) => { const P = thorn(img, pts, i < 3 ? 3 : 2.2, { seed: i + 3, every: 5 }); const m = P[Math.floor(P.length * 0.5)];
     thorn(img, [[m[0], m[1]], [m[0] - 4, m[1] - 3 + (i % 2) * 4], [m[0] - 9, m[1] - 4 + (i % 2) * 6]], 1.6, { seed: i + 9, every: 4 }); });
   for (const [x, y, d, b] of [[18, 5, -1, 1], [26, 9, -1, 0], [12, 14, -1, 1], [31, 3, 1, 0], [24, 13, -1, 0], [8, 6, -1, 0], [36, 9, 1, 1], [16, 19, -1, 0]]) leaf(img, x, y, d, !!b);
-  
-  return []; });
+  return []; }, (img) => {
+  // the cracks the roots follow, running on past their tips: 1 px, broken, narrowing out
+  CURTAIN_CRACKS.forEach((pts, i) => { const P = path(pts, 0.3), L = P[P.length - 1][2]; for (const [x, y, s] of P) { const X = Math.round(x), Y = Math.round(y); if (img.a(X, Y) || (s > L * 0.6 && H(X, Y, i) > 0.6)) continue; img.px(X, Y, s > L * 0.7 ? DP[1] : DP[0]); } }); });
 
 // ------------------------------------------------------------ sw_crossbow_pegs
 // a crossbow laid flat against the rock on two oak pegs, so it is seen from above as it hangs: the tiller with its bolt groove and bone nut, the
@@ -142,7 +146,7 @@ const tollBox = () => mk(34, 46, (img) => {
 export const ITEMS = [
   lift(item('sw_drag_shoe', 'A carter\'s iron drag shoe laid on two pins in the rock, riveted cheeks, a heel stop, its toe turned up into an eye; the heavy chain hangs in a loop under it to a staple where its hook is hung: chained under a wheel for the descent', 'wall', dragShoe), 34),
   lift(item('sw_road_marker', 'An arch-headed grey stone tablet set in the rock by the road: Velscour\'s horns, VII and an upward chevron cut deep, the red paint in them flaking; a crack across its foot with lichen, frost on the arch', 'wall', roadMarker), 30),
-  lift(item('sw_thorn_curtain', 'A black thorn rooted in a crack of the rock, its stems thrown out and bent flat to the left by the wind, a few leaves clinging; its roots hang down the face below in a forking brown curtain ending in hair roots', 'wall', thornCurtain), 22),
+  lift(item('sw_thorn_curtain', 'A black thorn rooted in a crack of the rock, its stems thrown out and bent flat to the left by the wind, a few leaves clinging; its roots cling to the face below along its cracks, forking and tapering to hair roots', 'wall', thornCurtain), 22),
   lift(item('sw_crossbow_pegs', 'A crossbow laid flat on two oak pegs, seen from above as it hangs: tiller with groove and bone nut, the strung steel prod in its cord bridle, the stirrup; the goat\'s-foot spanning lever on a third peg and a leather bag of bolts on its strap', 'wall', crossbowPegs), 44),
   lift(item('sw_toll_box', 'The switchback\'s toll box: an iron-bound oak box let into a dressed recess under a lintel carved with the horns, a slot in a plate rubbed bright, a hasp and a heavy padlock, an iron rain-drip', 'wall', tollBox), 30),
 ];

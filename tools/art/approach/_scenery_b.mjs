@@ -38,7 +38,7 @@ const polearmBlock = () => mk(32, 86, (img) => {
 
 // ---------------------------------------------------------------- spent bolts in a heap
 const boltHeap = () => mk(38, 18, (img) => {
-  // the heap is built from the back: dark bolts first, the lit ones on top; buff parchment vanes, a few dyed his red; four snapped
+  // the heap is built from the back: dark bolts first, the lit ones on top; dull parchment vanes, a few dyed his red; five snapped; nothing above luma 140
   const R1 = CP;
   const B = [[2, 17, -0.05, 13, -1, PARCH], [13, 17, 0.02, 13, -1, PARCH], [23, 16, -0.12, 11, -1, R1], [6, 15, 0.25, 12, -1, PARCH, true], [17, 14, -0.32, 13, -1, PARCH],
     [26, 15, 0.12, 8, -1, PARCH, true], [3, 13, 0.12, 13, 0, R1], [12, 12, -0.15, 13, 0, PARCH], [21, 12, 0.3, 11, 0, PARCH], [9, 16, -0.55, 9, 0, PARCH, true],
@@ -71,11 +71,11 @@ const quivers = () => mk(34, 22, (img) => {
       img.px(x + i, y + j, idx(RG, dark ? Math.min(1, t - 1) : t)); } };
   // the standing quiver (15, about 40 cm): the bolts' shafts and dull vanes stand out of it
   for (let k = 0; k < 3; k++) { const x = 4 + k * 2, top = 1 + (k % 2) * 2; for (let j = top; j < 6; j++) img.px(x + 1, j, WD[2]); const R = k === 1 ? CP : GA; for (let j = 0; j < 3; j++) { img.px(x, top + j, R[1]); img.px(x + 2, top + j, R[j === 0 ? 2 : 1]); } }
-  hide(3, 7, 8, 13, true, [[1, 2, 3, 4], [4, 8, 3, 3]]); for (let i = 3; i < 11; i++) { img.px(i, 5, GA[i > 7 ? 3 : 2]); img.px(i, 6, GA[i > 7 ? 2 : 1]); }
+  hide(3, 7, 8, 13, true, [[1, 2, 3, 4], [4, 8, 3, 3]]); for (let i = 3; i < 11; i++) { img.px(i, 5, GA[i > 7 ? 2 : 1]); img.px(i, 6, GA[i > 8 ? 1 : 0]); }
   beam(img, 3, 19, 8, 3, WD, 1, { hi: 1 });
   for (let j = 0; j < 7; j++) img.px(1 + (j > 0 && j < 6 ? 0 : 1), 9 + j, LT[j === 0 || j === 6 ? 2 : 3]); img.px(11, 10, I[3]); img.px(11, 11, I[2]);
   // the second, fallen on its side, mouth east: its bolts spilled out in a fan on the road
-  hide(14, 16, 12, 6, false, [[3, 1, 4, 3], [8, 3, 3, 3]]); for (let j = 16; j < 22; j++) { img.px(26, j, GA[j < 18 ? 2 : 1]); img.px(27, j, GA[j < 18 ? 1 : 1]); } beam(img, 12, 16, 2, 6, WD, 1, { hi: 1, ends: false });
+  hide(14, 16, 12, 6, false, [[3, 1, 4, 3], [8, 3, 3, 3]]); for (let j = 16; j < 22; j++) { img.px(26, j, GA[j < 18 ? 2 : 1]); img.px(27, j, GA[j < 18 ? 1 : 0]); } beam(img, 12, 16, 2, 6, WD, 1, { hi: 1, ends: false });
   bolt(img, 29, 18, -0.3, 3, 0, CP); bolt(img, 28, 20, 0.0, 3, 0, GA); bolt(img, 29, 21, 0.1, 2, -1, GA);
 });
 
@@ -137,21 +137,19 @@ const helmTree = () => mk(36, 58, (img) => {
 });
 
 // ---------------------------------------------------------------- a warning post
-const warningPost = () => mk(32, 56, (img) => {
-  // a stake driven into a heaped mound of earth, a crossbar lashed across it
-  post(img, 14, 8, 4, 45, WD, 1, { seed: 3, cap: false }); for (let i = 0; i < 2; i++) img.px(15 + i, 7, WD[2]); img.px(16, 6, WD[3]);
-  beam(img, 4, 15, 24, 3, WD, 2, { seed: 5 }); lash(img, 14, 14, 4, 2, RB, 2);
-  for (let i = 0; i < 20; i++) { const h = Math.round(4 * Math.sin((i + 0.5) / 20 * Math.PI)); for (let j = 0; j < h; j++) img.px(6 + i, 55 - j, idx(DI, 2 + (j === h - 1 ? 1 : 0) - (i < 4 ? 1 : 0))); }
-  // the skull spiked on its point: dulled bone, dark sockets
-  skull(img, 12, 0, BN, 1, 0); img.px(18, 2, BN[2]);
-  // a board on two cords under the crossbar, painted blood red with the black flame horns, chipped to the grain
-  for (const x of [8, 23]) { img.px(x, 18, RB[2]); img.px(x, 19, RB[3]); img.px(x, 20, RB[2]); }
-  beam(img, 6, 21, 20, 6, WD, 2, { seed: 7, hi: 1 }); beam(img, 6, 27, 20, 5, WD, 2, { seed: 8, hi: 1 });
-  for (let j = 21; j < 32; j++) for (let i = 7; i < 25; i++) { if (j === 27 || j === 31) continue; if (H(i >> 1, j >> 1, 4) > 0.82) continue; img.px(i, j, CP[(j < 23 ? 3 : 2) + (i > 21 ? 1 : 0) - (i < 9 ? 1 : 0)]); }
-  horns(img, 10, 23, 1, DP[0], DP[2], DP[1], DP[3]);
-  for (const [x, y] of [[8, 21], [23, 21]]) img.px(x, y, I[4]);
-  // a strip of black rag knotted on the crossbar's west end, streaming west
-  cloth(img, 1, 17, 4, 7, DP, 2, { fw: 2, foot: (i) => 7 - i }); img.px(4, 16, DP[3]);
+const warningPost = () => mk(32, 52, (img) => {
+  // a pointed stake driven into a heaped mound of earth, packed with two stones
+  post(img, 14, 3, 4, 47, WD, 1, { seed: 3, cap: false }); for (let i = 0; i < 4; i++) img.px(14 + i, 2, WD[i === 3 ? 3 : 2]); img.px(15, 1, WD[2]); img.px(16, 1, WD[3]); img.px(16, 0, WD[3]);
+  for (let i = 0; i < 20; i++) { const h = Math.round(4 * Math.sin((i + 0.5) / 20 * Math.PI)); for (let j = 0; j < h; j++) img.px(6 + i, 51 - j, idx(DI, 2 + (j === h - 1 ? 1 : 0) - (i < 4 ? 1 : 0))); }
+  for (const [x, w] of [[11, 3], [18, 4]]) for (let i = 0; i < w; i++) { img.px(x + i, 48, idx(BAS, 3 + (i === w - 1 ? 1 : 0))); img.px(x + i, 49, idx(BAS, 2)); }
+  // a board of two planks nailed straight onto the post, 30 to 44 px up: painted blood red with the black flame horns, chipped to the grain
+  beam(img, 6, 7, 20, 7, WD, 2, { seed: 7, hi: 1 }); beam(img, 7, 14, 20, 8, WD, 2, { seed: 8, hi: 1 });
+  for (let j = 7; j < 22; j++) for (let i = 7; i < 26; i++) { if (j === 13 || j === 21 || (j > 13 && i < 8)) continue; if (H(i >> 1, j >> 1, 4) > 0.82) continue; img.px(i, j, CP[(j < 9 || j === 14 ? 3 : 2) + (i > 23 ? 1 : 0) - (i < 9 ? 1 : 0)]); }
+  horns(img, 11, 10, 1, DP[0], DP[2], DP[1], DP[3]);
+  for (const [x, y] of [[15, 8], [16, 19]]) { img.px(x, y, I[3]); img.px(x + 1, y, I[2]); }
+  // the skull set low on a stub of iron in the mound, dulled bone, dark sockets
+  for (let j = 45; j < 49; j++) img.px(22, j, I[j === 45 ? 3 : 2]);
+  skull(img, 19, 39, BN, 0, 0);
 });
 
 export const ITEMS = [
@@ -162,5 +160,5 @@ export const ITEMS = [
   item('sf_shield_stake', 'A black heater shield of the Gate with the red flame horns hung by its strap on a pointed stake (66) in a collar of stones, a bolt in it', shieldStake),
   item('sf_broken_pavise', 'A split pavise (46 whole) fallen back against a basalt stone, its red paint flaking to gesso and grain, the bolt that broke it still in it', brokenPavise),
   item('sf_helm_tree', 'A peg post on a braced foot (53) hung with a kettle hat, a sallet and a great helm, blackened iron', helmTree),
-  item('sf_warning_post', 'A stake in a mound with a skull spiked on its point and a red board of the black flame horns hung on cords from its crossbar, a black rag streaming', warningPost),
+  item('sf_warning_post', 'A pointed stake in a mound with a red board of the black flame horns nailed to it (30 to 44 px up), a dulled skull set low on an iron stub in the mound', warningPost),
 ];

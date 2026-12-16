@@ -85,3 +85,6 @@ export function jnet(T, x0, y0, y1, lines, f, clip) {
       const qx = ax + u * dx - px, qy = ay + u * dy - py, d = Math.hypot(qx, qy); if (d < m) { m = d; nx = d ? qx / d : 0; ny = d ? qy / d : 0; } }
     const r = f(x0 + i, y, m, nx, ny); if (r) T.set(x0 + i, y, r[0], r[1]); }
 }
+// the walking line of a timber ledge (the Wharf's approved treatment): a cool sheen of moonlight on row 0, brighter toward each tile's lit
+// east side, the worn top of the wood under it, a dark lip under that, so the line reads against any dimmed wall behind
+export function wetTop(T, W, lip = true) { for (let x = 0; x < W; x++) { const u = x & 15; T.set(x, 0, E.cloud, (u >= 9 && u <= 13) || x === W - 1 ? 4 : 3); T.set(x, 1, OAK, 5); if (lip) T.set(x, 2, E.bark, 1); } }

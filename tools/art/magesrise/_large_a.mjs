@@ -26,7 +26,7 @@
 //                                       different heads (crystal, brass rings, a fork, a ward-bell, a knotted root), and a yoke stand with a
 //                                       royal-blue robe hung by its shoulders, hood down its back (no figure)
 // Extras: rosters in _extras_a.mjs.
-import { mk, lg, Img, Shape, H, cl, idx, lerp, cylTone, PL, ST, DP, IR, GD, BZ, GV, GL, IC, WD, BK, MS, MO, WT, RB, OC, OK, OL,
+import { mk, lg, Img, Shape, H, cl, idx, lerp, cylTone, PL, ST, DP, IR, GD, BZ, GV, GL, IC, WD, BK, MS, MO, WT, RB, RG, BN, OC, OK, OL,
   hl, vl, rc, over, line, lineO, along, sag, courses, PALE, DARK, ABLAQ, up1, dn1, drum, block, lathe, GLYPHS, RUNES, cutGlyph, glyphColumn, glyphRow,
   nail, constellation, crystal, cluster, rock, bell, chain, dukeChain, padlock, blueFire, embers, oak, beam, rod, strap, cloth, wardLamp, steps } from './_large_kit.mjs';
 
@@ -98,6 +98,137 @@ const glyphCircle = () => mk(218, 104, (img) => { const F = 102, cx = 109;
   rock(img, cx + 92, F, 16, 6, { seed: 3, b: 2 }); cluster(img, cx + 100, F - 3, [[-3, 12, 5, -0.35], [1, 17, 6, 0.08], [5, 9, 4, 0.5]], { R: GV, seed: 2 });
   return []; });
 
+// ================================================================ 2 the ward-bell frame
+// Each bell is hung dead from the head beam by an iron crown staple; it is struck by a bell-crank hammer pivoted on a hanger beside it:
+// pulling the rope down tips the crank's level arm down and swings its hanging arm (and the hammer head) west into the bell's sound-bow.
+const wardBellFrame = () => mk(154, 110, (img) => { const F = 108;
+  // ablaq footings under the posts, then the oak posts
+  for (const x of [5, 133]) { courses(img, x, F - 19, 16, 20, [PALE(6, 4, 16), DARK(4, 2, 16)], { seed: x, joints: true }); hl(img, x - 1, F - 20, 18, PL[6]); hl(img, x - 1, F - 21, 18, PL[4]); }
+  for (const x of [9, 137]) oak(img, x, 22, 8, F - 43, 3, { vert: true, seed: x, checks: 3 });
+  // the head beam, iron straps where it bears on the posts, ward-nails along its face
+  oak(img, 2, 15, 150, 8, 3, { seed: 7, checks: 6 });
+  for (const x of [8, 136]) { strap(img, x, 14, 10, 12, { b: 2 }); for (const y of [17, 22]) { img.px(x + 2, y, IR[5]); img.px(x + 7, y, IR[5]); img.px(x + 2, y + 1, IR[1]); img.px(x + 7, y + 1, IR[1]); } }
+  for (const x of [26, 62, 98, 122]) nail(img, x, 18);
+  // a shallow flat gable of lozenge slates over the beam (an eave band, no roof plane), a lead roll on the ridge, a brass ball finial
+  const gy = 14, gh = 13; for (let y = gy - gh; y < gy; y++) { const t = (gy - y) / gh, hw = 76 * (1 - t) + 4; for (let x = Math.round(77 - hw); x < Math.round(77 + hw); x++) { const ry = gy - 1 - y, row = Math.floor(ry / 4), lx = (x + (row % 2) * 3) % 6, ly = ry % 4;
+    let c = IR[2]; if (lx === 0 || ly === 3) c = IR[1]; else if (lx >= 4 && ly < 2) c = IR[3]; if (y === gy - 1) c = IR[1]; if (x >= Math.round(77 + hw) - 1) c = IR[4]; else if (x <= Math.round(77 - hw)) c = IR[1]; img.px(x, y, c); } }
+  for (let x = 0; x < 154; x++) { const t = Math.abs(x + 0.5 - 77) / 80; if (t > 1) continue; const y = Math.round(gy - gh + t * gh) - 1; img.px(x, y, x > 77 ? IR[4] : IR[3]); }
+  for (let j = 0; j < 3; j++) for (let i = -1; i < 2; i++) img.px(77 + i, gy - gh - 2 - j, GD[i > 0 ? 3 : i < 0 ? 1 : 2]); img.px(77, gy - gh - 5, GD[4]);
+  // iron knee braces: a bent strap from each post up into the beam
+  along([[17, 46], [20, 34], [27, 26], [34, 24]], (x, y) => { img.px(Math.round(x), Math.round(y), IR[3]); img.px(Math.round(x), Math.round(y) + 1, IR[1]); }, 0.4);
+  along([[137, 46], [134, 34], [127, 26], [120, 24]], (x, y) => { img.px(Math.round(x), Math.round(y), IR[4]); img.px(Math.round(x), Math.round(y) + 1, IR[2]); }, 0.4);
+  // the chiming rail at the chest, between the posts
+  oak(img, 17, F - 62, 120, 4, 3, { seed: 9, checks: 3 });
+  // three tuned bells, each with its staple, its crank and its pull
+  for (const [bx, h, seed] of [[38, 26, 1], [74, 20, 2], [105, 15, 3]]) { const w = Math.round(h * 0.98), top = 29;
+    // crown staple: two iron straps from the beam's underside to the canons, nuts on the beam
+    for (const dx of [-3, 2]) { vl(img, bx + dx, 23, top - 24, IR[dx > 0 ? 4 : 2]); vl(img, bx + dx + 1, 23, top - 24, IR[1]); img.px(bx + dx, 20, IR[5]); img.px(bx + dx, 21, IR[2]); }
+    bell(img, bx, top, h, { b: 3 });
+    // the crank: a hanger from the beam, a pivot boss, the hanging arm to a hammer head at the sound-bow, the level arm east
+    const hx = bx + (w >> 1) + 3, py = 31, hy = top + h - 6; vl(img, hx, 23, py - 23, IR[3]); vl(img, hx - 1, 23, py - 23, IR[1]);
+    rc(img, hx - 1, py - 1, 3, 3, IR[3]); img.px(hx + 1, py - 1, IR[5]); img.px(hx - 1, py + 1, IR[1]);
+    vl(img, hx, py + 2, hy - py - 2, IR[3]); vl(img, hx + 1, py + 2, hy - py - 2, IR[1]);
+    rc(img, hx - 2, hy, 4, 4, IR[2]); hl(img, hx - 2, hy, 4, IR[4]); img.px(hx + 1, hy, IR[5]); vl(img, hx + 1, hy + 1, 3, IR[3]); hl(img, hx - 2, hy + 3, 4, IR[1]);
+    const ax = hx + 8; hl(img, hx + 2, py, ax - hx - 1, IR[4]); hl(img, hx + 2, py + 1, ax - hx - 1, IR[1]); img.px(ax, py, IR[3]); img.px(ax, py + 1, IR[2]);
+    // the pull: hemp down through the rail to a royal-blue sally (wool in a spiral), then the tail with a whipped end
+    const rT = py + 2, rail = F - 62, sTop = rail + 7, sBot = sTop + 11, tail = F - 22 - seed * 3;
+    for (let y = rT; y < tail; y++) { if (y >= rail && y < rail + 4) continue; if (y >= sTop && y < sBot) continue; img.px(ax, y, (y >> 1) % 2 ? RG[3] : RG[2]); img.px(ax + 1, y, RG[1]); }
+    img.px(ax - 1, rail - 1, OK[1]); img.px(ax + 2, rail - 1, OK[1]);
+    for (let y = sTop; y < sBot; y++) for (let i = -1; i <= 2; i++) { const k = (y + i) % 4; img.px(ax + i, y, i === 2 ? GL[1] : i === -1 ? GL[1] : k < 2 ? GL[3] : GL[2]); }
+    hl(img, ax - 1, sTop, 4, GL[2]); hl(img, ax - 1, sBot - 1, 4, GL[1]);
+    rc(img, ax, tail, 2, 2, RG[1]); img.px(ax + 1, tail, RG[3]); }
+  return []; });
+
+// ================================================================ 3 the scrying basin
+const scryingBasin = () => mk(90, 108, (img) => { const F = 106, cx = 44;
+  // the plinth: two round steps; crystal breaking out of the foot at the west
+  const yP = steps(img, cx, F, [[64, 6], [48, 6]], { R: PL, b: 3 });
+  for (let k = 0; k < 9; k++) { const X = Math.round(cx + Math.sin((k - 4) / 4.6 * Math.PI / 2) * 30); vl(img, X, F - 4, 3, PL[1]); }
+  rock(img, 3, F, 14, 5, { seed: 5 }); cluster(img, 10, F - 2, [[-4, 9, 4, -0.5], [0, 14, 5, -0.12], [4, 8, 4, 0.3]], { R: GV, seed: 6 });
+  // the baluster: a turned foot, a banded ablaq drum shaft (pale and dark), a collar under the bowl
+  const prof = (y) => { const v = (y - (F - 36)) / 24; if (v < 0 || v > 1) return 0; return v < 0.1 ? 7 : v < 0.18 ? 6 : v < 0.82 ? 5 - Math.sin(v * Math.PI) * 1.2 : v < 0.9 ? 7 : 9; };
+  for (let y = F - 36; y < F - 12; y++) { const hw = prof(y); const band = Math.floor((y - (F - 36)) / 4) % 2 === 1; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - Math.round(cx - hw) + 0.5) / (2 * hw); img.px(x, y, band ? idx(DP, 2 + cylTone(u)) : idx(PL, 4 + cylTone(u))); } }
+  drum(img, cx - 10, F - 14, 20, 3, PL, 3, { hi: 2 });
+  // the bowl: broad and shallow, a glyph frieze round its belly, a brass lip with nails; the water lies 1 px under the lip
+  const yR = F - 36; for (let y = yR; y < yR + 11; y++) { const v = (y - yR) / 10, hw = 23 - Math.pow(v, 1.8) * 15; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - Math.round(cx - hw) + 0.5) / (2 * hw); let t = 4 + cylTone(u); if (y === yR + 10) t -= 1; img.px(x, y, idx(PL, t)); } }
+  for (let x = cx - 23; x < cx + 23; x++) { const u = (x - cx + 23 + 0.5) / 46; img.px(x, yR - 2, GD[u > 0.6 ? 4 : u < 0.15 ? 2 : 3]); img.px(x, yR - 1, GD[u > 0.6 ? 2 : 1]); }
+  for (let k = 0; k < 7; k++) cutGlyph(img, cx - 19 + k * 6, yR + 2, RUNES[(k * 3 + 1) % RUNES.length], { glow: 2, R: PL, seed: k + 3 });
+  hl(img, cx - 20, yR + 1, 40, PL[2]);
+  for (const x of [cx - 21, cx - 8, cx + 6, cx + 19]) nail(img, x, yR - 2);
+  // the water's skin just under the brass lip, seen across: a level sheen row
+  for (let x = cx - 21; x < cx + 22; x++) img.px(x, yR - 3, x % 7 < 3 && x > cx - 10 ? MS[2] : WT[3]);
+  img.px(cx - 22, yR - 3, GD[3]); img.px(cx + 22, yR - 3, GD[4]);
+  // the iron crook: rising behind the bowl from the plinth, curling over it; a fine chain lets a crystal plumb down to a finger over the water
+  const crook = [[cx + 30, yP], [cx + 30, F - 72], [cx + 28, F - 82], [cx + 22, F - 88], [cx + 12, F - 90], [cx + 4, F - 87], [cx + 1, F - 82]];
+  along(crook, (x, y, t, s2, nx, ny) => { img.px(Math.round(x), Math.round(y), IR[3]); img.px(Math.round(x + nx), Math.round(y + ny), IR[4]); img.px(Math.round(x - nx), Math.round(y - ny), IR[1]); }, 0.3);
+  for (const y of [F - 30, F - 50]) { rc(img, cx + 28, y, 5, 2, IR[2]); hl(img, cx + 28, y, 5, IR[4]); }
+  rc(img, cx + 27, yP - 3, 7, 3, IR[2]); hl(img, cx + 27, yP - 3, 7, IR[4]); vl(img, cx + 33, yP - 3, 3, IR[3]);
+  for (let y = F - 81; y < F - 54; y++) img.px(cx + 1, y, y % 2 ? IR[4] : IR[2]);
+  for (let i = -1; i <= 2; i++) img.px(cx + i, F - 55, GD[i > 0 ? 3 : 2]);
+  crystal(img, cx + 1, F - 42, Math.PI, 12, 5, { R: GV, b: 2, tl: 5, seed: 3, phantom: false });
+  // a brass ewer on the lower step, east
+  { const ex = cx + 22, eb = F - 6; lathe(img, ex, eb - 12, eb, (y) => { const v = (y - (eb - 12)) / 12; return v < 0.15 ? 1.6 : v < 0.3 ? 2 : 3.2 + Math.sin(v * Math.PI) * 0.9; }, BZ, 3);
+    img.px(ex + 4, eb - 9, BZ[4]); img.px(ex + 5, eb - 8, BZ[3]); img.px(ex + 5, eb - 6, BZ[3]); img.px(ex + 4, eb - 5, BZ[2]); hl(img, ex - 3, eb - 13, 3, BZ[4]); img.px(ex - 4, eb - 14, BZ[5]); }
+  return []; });
+
+// ================================================================ 4 the chained grimoire
+const chainedGrimoire = () => mk(80, 104, (img) => { const F = 102, cx = 34;
+  // the lectern: a stepped foot, a square ablaq stem, a moulded head carrying the sloped desk (35 at its low west edge, 41 at the east)
+  block(img, cx - 13, F - 5, 26, 6, PL, 3); block(img, cx - 10, F - 9, 20, 4, PL, 3);
+  courses(img, cx - 6, F - 31, 12, 22, [DARK(4, 2, 12), PALE(5, 4, 12)], { seed: 5 });
+  for (let y = F - 30; y < F - 10; y += 9) { img.px(cx - 6, y, DP[1]); }
+  block(img, cx - 9, F - 34, 18, 3, PL, 4);
+  // the desk: a slab sloping up to the east (a lip at its low edge holds the book)
+  for (let i = 0; i < 34; i++) { const x = cx - 17 + i, y = Math.round(F - 36 - i * 6 / 33); for (let j = 0; j < 4; j++) img.px(x, y + j, idx(PL, j === 0 ? 6 : j === 3 ? 2 : 4)); }
+  for (let j = 0; j < 4; j++) { img.px(cx - 18, F - 40 + j, PL[5]); img.px(cx - 17, F - 40 + j, PL[4]); } img.px(cx - 18, F - 41, PL[6]);
+  // under the desk, a corbel between the desk and the stem
+  for (let j = 0; j < 4; j++) for (let i = -8 + j * 2; i < 8 - j; i++) img.px(cx + i, F - 34 - 0 + j - 4 + (i > 0 ? -Math.round(i / 5) : 0), PL[i > 3 ? 4 : 3]);
+  // the grimoire: a thick closed book lying on the slope, boards of dark leather, a pale page block, brass corner bosses
+  const bk = (i) => [cx - 15 + i, Math.round(F - 37 - i * 6 / 33)];
+  for (let i = 0; i < 28; i++) { const [x, y] = bk(i); for (let j = 1; j <= 8; j++) { let c; if (j <= 2) c = j === 1 ? Z_LE[3] : Z_LE[2]; else if (j >= 7) c = Z_LE[j === 8 ? 1 : 2]; else c = i < 2 || i > 25 ? Z_LE[2] : (j === 3 ? BN[3] : j === 6 ? BN[1] : BN[2]); img.px(x, y - j, c); } }
+  for (const i of [0, 25]) { const [x, y] = bk(i); rc(img, x, y - 8, 3, 2, GD[2]); img.px(x + 2, y - 8, GD[3]); rc(img, x, y - 2, 3, 2, GD[1]); }
+  // the book's own iron chain: a clasp on the lower board to a ring on the stem
+  chain(img, [[cx - 12, F - 40], [cx - 13, F - 30], [cx - 9, F - 24], [cx - 6, F - 22]], { p: 2.6 }); rc(img, cx - 7, F - 23, 2, 3, IR[4]);
+  // sealed: the Duke's ochre chain round the book twice, a padlock hanging from the desk's edge
+  for (const i of [8, 18]) { const [x, y] = bk(i); for (let j = 0; j <= 9; j++) { img.px(x, y - j, j % 3 === 0 ? OC[4] : OC[2]); img.px(x + 1, y - j, j % 3 === 1 ? OC[3] : OC[1]); } }
+  dukeChain(img, [[cx - 3, F - 37], [cx - 2, F - 32], [cx - 1, F - 28]]); padlock(img, cx - 4, F - 29, 1);
+  // the lamp standard: a brass rod in a collar on the stem, rising east of the desk to a swan neck and a hung ward-lamp
+  const lx = cx + 20; rc(img, cx + 6, F - 26, 3, 3, BZ[3]); hl(img, cx + 6, F - 26, 3, BZ[5]); hl(img, cx + 9, F - 25, lx - cx - 9, BZ[3]); hl(img, cx + 9, F - 24, lx - cx - 9, BZ[1]);
+  for (let y = F - 88; y < F - 1; y++) { if (y > F - 26 && y < F - 22) continue; img.px(lx, y, BZ[4]); img.px(lx + 1, y, BZ[2]); }
+  drum(img, lx - 5, F - 3, 12, 3, BZ, 3, { hi: 2 }); drum(img, lx - 2, F - 5, 6, 2, BZ, 3);
+  along([[lx, F - 88], [lx - 2, F - 92], [lx - 7, F - 94], [lx - 12, F - 92], [lx - 14, F - 89]], (x, y) => { img.px(Math.round(x), Math.round(y), BZ[4]); img.px(Math.round(x), Math.round(y) + 1, BZ[2]); }, 0.3);
+  const fl = wardLamp(img, lx - 14, F - 88, { w: 9, gh: 8 });
+  return [fl]; });
+const Z_LE = [BK[0], BK[1], RG[1], RG[2], RG[3]];          // a dark, worn leather binding
+
+// ================================================================ 5 the crystal pylon
+const crystalPylon = () => mk(70, 164, (img) => { const F = 162, cx = 34;
+  // the plinth: a moulded foot, an ablaq die with a glyph panel and four nails, a cornice
+  block(img, cx - 22, F - 7, 44, 8, PL, 3); hl(img, cx - 21, F - 8, 42, PL[5]);
+  block(img, cx - 20, F - 10, 40, 3, PL, 3);
+  courses(img, cx - 17, F - 40, 34, 30, [PALE(7, 4, 34), DARK(5, 2, 34)], { seed: 8, joints: true });
+  // the glyph panel: a sunk field with a fillet, three glyphs glowing faint
+  rc(img, cx - 11, F - 36, 22, 22, DP[2]); hl(img, cx - 11, F - 36, 22, DP[1]); vl(img, cx - 11, F - 36, 22, DP[1]); hl(img, cx - 11, F - 15, 22, PL[5]); vl(img, cx + 10, F - 36, 22, PL[5]);
+  glyphRow(img, cx - 9, F - 31, 3, { glow: 3, start: 6, gap: 1, seed: 7, R: DP, hotP: 0.2 });
+  for (const [x, y] of [[cx - 15, F - 38], [cx + 13, F - 38], [cx - 15, F - 14], [cx + 13, F - 14]]) nail(img, x, y, { big: true });
+  block(img, cx - 20, F - 44, 40, 4, PL, 4); block(img, cx - 18, F - 47, 36, 3, PL, 4); hl(img, cx - 19, F - 41, 38, PL[1]);
+  // the pylon: one long violet prism with a pointed termination
+  const base = F - 47, L = 108; crystal(img, cx, base, 0, L, 16, { R: GV, b: 2, tl: 16, seed: 2, ph: 30 });
+  // veils inside it: short level planes a step lighter on the front face
+  for (const [y, x0, n] of [[base - 30, cx - 3, 5], [base - 52, cx - 2, 4], [base - 66, cx - 4, 6]]) hl(img, x0, y, n, GV[3]);
+  // three brass ward-collars, nailed
+  for (const y of [base - 14, base - 46, base - 78]) { for (let j = 0; j < 4; j++) for (let x = cx - 9; x < cx + 9; x++) { const u = (x - cx + 9 + 0.5) / 18; img.px(x, y + j, GD[cl((j === 0 ? 3 : j === 3 ? 1 : 2) + (u > 0.72 ? 1 : u < 0.2 ? -1 : 0), 0, 4)]); } nail(img, cx - 1, y + 1); }
+  // four brass claws gripping its foot from the cornice
+  for (const [x, d] of [[cx - 11, 1], [cx - 4, 0], [cx + 3, 0], [cx + 10, -1]]) { for (let j = 0; j < 8; j++) { const X = x + (j > 4 ? d : 0); img.px(X, base - j, GD[d > 0 ? 2 : 3]); img.px(X + 1, base - j, GD[1]); } img.px(x + d, base - 8, GD[4]); }
+  // younger crystals breaking from its foot over the cornice
+  cluster(img, cx, base, [[-13, 12, 5, -0.55], [-9, 8, 4, -0.25], [11, 13, 5, 0.5], [14, 7, 4, 0.85]], { R: GV, seed: 9 });
+  cluster(img, cx - 20, F - 8, [[0, 8, 4, -0.4], [3, 5, 3, 0.2]], { R: GL, seed: 4 });
+  return []; });
+
 export const ITEMS = [
   lg('lg_glyph_circle', 'The glyph circle: a round two-step dais of ward-stone with brass rings let into both nosings and a faint violet glyph band on its riser; four ward-stones round it seen side-on (a slant-topped menhir, a squat stone with a crystal in a brass socket bound by the Duke\'s padlocked chain, a needle with a brass pyramidion set back a step darker, a holed stone); nail constellations; crystal at its foot', 'floor', glyphCircle),
+  lg('lg_ward_bell_frame', 'A ward-bell frame: oak posts on ablaq footings, an iron-strapped head beam under a flat gable of lozenge slates, three tuned bronze bells (26, 20, 15) dead-hung by crown staples, each struck by a bell-crank hammer pivoted on a hanger; the ropes run down through a chiming rail to royal-blue sallies', 'floor', wardBellFrame),
+  lg('lg_scrying_basin', 'A scrying basin: a broad shallow ward-stone bowl (rim 36) with a glowing glyph frieze and a brass lip, its water level 1 px under the lip, on a banded baluster over a two-step round plinth; a wrought-iron crook lets a crystal plumb down on a fine chain over the water; a brass ewer on the step; crystal at the foot', 'floor', scryingBasin),
+  lg('lg_chained_grimoire', 'A chained grimoire: a stone lectern (desk sloping 35 to 41) with a thick closed grimoire, chained to the lectern by its own iron chain and sealed by the Duke\'s ochre chain and padlock; a brass lamp standard beside it with a hung ward-lamp (cold flame at 78)', 'floor', chainedGrimoire),
+  lg('lg_crystal_pylon', 'A crystal pylon: one long violet hexagonal prism with a pointed termination, bound by three nailed brass ward-collars and gripped at its foot by four brass claws, on a carved ablaq plinth with a sunk glyph panel; younger crystals breaking from its foot', 'floor', crystalPylon),
 ];

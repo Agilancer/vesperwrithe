@@ -78,11 +78,13 @@ export const GLYPHS = [
 ];
 // cut a glyph at (x, y): glow 0 a dead cut (two steps dark), 1 faint (glassV 2), 2 live (glassV 2 with a 3 core). The pixel above a cut
 // stroke is its shadowed upper lip (a step dark); w / h fit a narrower glyph (columns and rows are sampled, never scaled as a bitmap)
+// o.rot: the stone lies on its side, its head to the east (the glyph re-pixelled turned a quarter, its lip shadow worked out afresh)
 export function glyph(img, x, y, g, glow = 1, o = {}) { const G = GLYPHS[g % GLYPHS.length], cols = o.cols ?? [0, 1, 2, 3, 4], rows = o.rows ?? [0, 1, 2, 3, 4, 5, 6];
-  const cut = (i, j) => { const r = G[rows[j]]; return r && r[cols[i]] !== '.' ? r[cols[i]] : null; };
-  for (let j = 0; j < rows.length; j++) for (let i = 0; i < cols.length; i++) { const ch = cut(i, j), X = x + i, Y = y + j; if (!img.a(X, Y)) continue;
+  const cut = o.rot ? (i, j) => { const r = G[rows[rows.length - 1 - i]]; return r && r[cols[j]] && r[cols[j]] !== '.' ? r[cols[j]] : null; } : (i, j) => { const r = G[rows[j]]; return r && r[cols[i]] !== '.' ? r[cols[i]] : null; };
+  const nw = o.rot ? rows.length : cols.length, nh = o.rot ? cols.length : rows.length;
+  for (let j = 0; j < nh; j++) for (let i = 0; i < nw; i++) { const ch = cut(i, j), X = x + i, Y = y + j; if (!img.a(X, Y)) continue;
     if (ch) { const base = img.get(X, Y); img.px(X, Y, glow === 0 ? dn(base, 2) : ch === '@' && glow >= 2 ? GV[3] : GV[2]); }
-    else if (j + 1 < rows.length && cut(i, j + 1) && !(o.lip === false)) img.px(X, Y, dn(img.get(X, Y), 1)); }
+    else if (j + 1 < nh && cut(i, j + 1) && !(o.lip === false)) img.px(X, Y, dn(img.get(X, Y), 1)); }
   return img; }
 // an incised straight line (a sight-line, a constellation line, a rune twig), rasterised at its angle; c the cut colour
 export function etch(img, x0, y0, x1, y1, c) { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let s = 0; s <= n; s++) { const X = Math.round(lerp(x0, x1, s / n)), Y = Math.round(lerp(y0, y1, s / n)); if (img.a(X, Y)) img.px(X, Y, typeof c === 'function' ? c(img.get(X, Y)) : c); } }

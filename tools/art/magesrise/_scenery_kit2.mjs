@@ -85,7 +85,7 @@ export function ring(img, cx, cy, r0, r1, R = I, b = 3, o = {}) { const rm = (r0
 // a chain along a path: links every `sp` px, alternately face-on (an oval ring along the tangent) and edge-on (a 2 px bar), lit up-right.
 // R/b ramp and base (the Duke's chains: OC), o.worn(x, y) -> true where the paint is off (iron shows), o.s link length
 export function chainPath(img, pts, o = {}) { const s = o.s ?? 6, sp = o.sp ?? s - 1, R = o.R || I, b = o.b ?? 3, P = path(pts, 0.25); let next = s / 2, k = o.ph ?? 0;
-  const col = (X, Y, t) => img.px(X, Y, o.worn && o.worn(X, Y) ? idx(I, t - (R === I ? 0 : 0)) : idx(R, t));
+  const col = (X, Y, t) => img.px(X, Y, o.worn && o.worn(X, Y) ? idx(I, t + 1) : idx(R, t));
   for (const [x, y, d, tx, ty] of P) { if (d < next) continue; next += sp; const face = k++ % 2 === 0, nx = -ty, ny = tx;
     if (face) { const a = s / 2 + 0.3, c = o.c ?? Math.max(2.2, s * 0.4), th = o.th ?? 1.25;
       for (let j = -Math.ceil(a) - 1; j <= Math.ceil(a) + 1; j++) for (let i = -Math.ceil(a) - 1; i <= Math.ceil(a) + 1; i++) { const X = Math.round(x) + i, Y = Math.round(y) + j, rx = X + 0.5 - x, ry = Y + 0.5 - y, u = rx * tx + ry * ty, v = rx * nx + ry * ny, e = (u / a) ** 2 + (v / c) ** 2, e0 = (u / (a - th)) ** 2 + (v / Math.max(0.6, c - th)) ** 2;
@@ -154,3 +154,12 @@ export function haze(img, x0, y0, w, h, d, c, onlyEmpty = true) { for (let y = y
 // seeds [[period, phase, amp, drift]]; drapeTone gives the band: +1 on east-facing slopes near a crest, -1 on west-facing ones, -1 more in a deep valley
 export function drapeZ(x, v, seeds) { let z = 0; for (const [per, ph, amp, drift = 0] of seeds) z += Math.sin(((x - drift * v) / per + ph) * Math.PI * 2) * amp * (0.3 + 0.7 * v); return z; }
 export function drapeTone(x, v, seeds, o = {}) { const d = drapeZ(x + 0.5, v, seeds) - drapeZ(x - 0.5, v, seeds), z = drapeZ(x, v, seeds); return (d < -(o.lit ?? 0.28) && z > -0.3 ? 1 : d > (o.dark ?? 0.42) ? -1 : 0) + (z < -(o.deep ?? 0.8) ? -1 : 0); }
+// a ribbon or sash end along pts, w px wide, that twists as it falls: its width breathes with the twist and the back of the cloth (a step
+// darker) shows between the turns; the east edge lit. R ramp, b the front's tone; o.len stops it; o.fray adds a 2 px fringe at the end
+export function ribbon(img, pts, w, R, b, o = {}) { const P = path(pts, 0.3), len = o.len ?? Infinity, tw = o.twist ?? 0.16, ph = o.ph ?? 0;
+  for (const [x, y, s, tx, ty] of P) { if (s > len) break; let nx = -ty, ny = tx; if (nx < 0) { nx = -nx; ny = -ny; } const c = Math.cos(s * tw + ph), ww = Math.max(1, Math.round(w * (0.35 + 0.65 * Math.abs(c)))), back = c < 0;
+    for (let k = 0; k < ww; k++) { const off = k - (ww - 1) / 2; let t = b + (back ? -1 : 0) + (k === ww - 1 && ww > 1 ? 1 : k === 0 && ww > 2 ? -1 : 0); img.px(Math.round(x + nx * off), Math.round(y + ny * off), idx(R, t)); } }
+  if (o.fray) { const e = P.filter((p) => p[2] <= len).pop(); if (e) { const [x, y] = e; for (const dx of [-1, 1]) { img.px(Math.round(x + dx), Math.round(y) + 1, idx(R, b - 1)); img.px(Math.round(x + dx), Math.round(y) + 2, idx(R, b - (dx > 0 ? 0 : 1))); } } }
+  return P; }
+// a stamp of rows: '.' empty, digits are tone offsets from b on ramp R (0..9 -> b-4..b+5)
+export function stampT(img, rows, x, y, R, b, put) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch === '.' || ch === ' ') continue; const c = idx(R, b + (+ch) - 4); if (put) put(x + i, y + j, c, +ch - 4); else img.px(x + i, y + j, c); } }); }
