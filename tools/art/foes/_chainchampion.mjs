@@ -3,8 +3,9 @@
 // over a gut; a sleeveless mail shirt to the thigh, the Duke's ochre sash knotted at his hip, his arms bare and
 // sun-browned, leather breeches and heavy boots. A plain iron kettle helm, its brim shading the eyes, a black beard
 // under it. His weapon is an iron ball on a chain, the chain's end wound round his forearm and run through his fist:
-// it rests on the flags by his boot, swings off his fist as he walks, is whirled over his head and brought down over
-// the top onto whatever is in front of him. He dies a man: falls on his face. Timing, boxes and events are the old
+// it hangs off his fist clear of the flags on the whole of its chain (the same length in every frame: the rest stays
+// wound round his forearm), swings as he walks, is whirled over his head and brought down over the top onto whatever is
+// in front of him, and lands on the flags in a burst of grit. He dies a man: falls on his face, his head on his arm. Timing, boxes and events are the old
 // clips' to the tick (src/foes/lords.js reads them; lords.mjs puts them in the family's form).
 import { plateRig, ENV, HERO, SM, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, px, blend, unit, bayer, dot2, neg, L2, VOID } from './_plate.mjs';
 import { grid } from '../px.mjs';
@@ -84,6 +85,7 @@ function frontOf(a, m, b, fb) { const d = unit(a, b), off = sub(m, add(a, d, dot
 // ---- the arms: bare, the deltoid and the biceps swelling, a forearm as thick; a cap of the mail shirt over the
 // shoulder; on the chain arm a leather bracer with two turns of the chain round it
 function arm(L, T, a, g, far, o) {
+  if (!far && o.p && o.p.armUnder && !o.under) return;                                  // drawn under his head instead (over)
   const sh = T(a.sh), el = T(a.el), hd = T(a.hand), ua = unit(sh, el), uf = unit(el, hd), p = o.p || {};
   const lit = (n) => (dot2(n, L2) >= 0 ? n : neg(n));
   const tone = (dl, dd, glint) => (dl < 1 ? (glint ? 4 : 3) : dd < 1 ? 0 : dd < 2.2 ? 1 : 2);
@@ -129,7 +131,13 @@ const BOOT = {
   heel: { at: [3, 1], g: ['.343....45', '.2444..455', '.234445553', '.12334441.', '.1222211..'] },
   down: { at: [2, 2], g: ['.4442', '34443', '23443', '23342', '22332', '12331', '.122.', '..11.'] },
 };
-const BOOTI = {}; const bootImg = (key, far) => BOOTI[key + far] || (BOOTI[key + far] = grid(BOOT[key].g, Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [String(i), BT[clamp(i - (far ? 1 : 0), 0, 5)]]))));
+// the far boot a step darker, with a one-pixel lit rim along its top and toe so it holds against a dark wall
+const BOOTI = {}; const bootImg = (key, far) => BOOTI[key + far] || (BOOTI[key + far] = (() => {
+  const im = grid(BOOT[key].g, Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [String(i), BT[clamp(i - (far ? 1 : 0), 0, 5)]]))); if (!far) return im;
+  const a = (x, y) => x >= 0 && y >= 0 && x < im.w && y < im.h && im.d[y * im.w + x] >>> 24, rim = [];
+  for (let y = 0; y < im.h - 1; y++) for (let x = 0; x < im.w; x++) if (a(x, y) && (!a(x, y - 1) || (!a(x + 1, y) && y < im.h - 2))) rim.push(y * im.w + x);
+  for (const i of rim) im.d[i] = BT[4]; return im;
+})());
 function leg(L, T, g, lg, far) {
   const hp = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), fr = frontOf(lg.root, lg.knee, lg.ankle, [1, 0]);
   // thigh: the breeches, a seam down the front, a fold behind the knee
@@ -141,34 +149,37 @@ function leg(L, T, g, lg, far) {
   R.piece(L, kn, an, fr, (t) => [lerp(3.5, 2.6, t), -(lerp(3.3, 2.4, t) + Math.sin(clamp(t / 0.75) * Math.PI) * 1.7)], {
     far, ramp: BT, a0: -0.4, a1: 1,
     extra: (aa, b, t, dl, dd, l) => {
-      if (aa < 3.2) return aa < 0.9 ? (dl < 1 ? 5 : 3) : aa > 2.3 ? 1 : dl < 1 ? 5 : dd < 1 ? 2 : 4;   // the cuff
-      return dl < 1 ? 4 : dd < 1 ? 1 : dd < 2.2 ? 2 : 3;
+      if (aa < 3.2) return aa < 0.9 ? (dl < 1 ? 5 : 3) : aa > 2.3 ? 1 : dl < 1 ? (far ? BT[4] : 5) : dd < 1 ? 2 : 4;   // the cuff
+      return dl < 1 ? (far ? BT[4] : 4) : dd < 1 ? 1 : dd < 2.2 ? 2 : 3;          // the far boot keeps its lit edge
     },
   });
   const key = lg.pitch < -60 ? 'down' : lg.pitch > 14 ? 'tip' : lg.pitch < -10 ? 'heel' : 'flat', ft = BOOT[key];
   L.blit(bootImg(key, far ? 1 : 0), Math.round(an[0] - ft.at[0]), Math.round(an[1] - ft.at[1]));
 }
 
-// ---- the torso's outline (in the rig's units: up the spine 0-18, forward / back): a gut slung low, a deep chest,
-// the back bowed over, the shoulders sloping up into a bull neck
+// ---- the torso's outline (in the rig's units: up the spine 0-18, forward / back): a gut slung low and standing out
+// over the sash, a deep chest, the back bowed over, the shoulders sloping up into a bull neck
+const gut = (u) => (u > 4.4 && u < 11.4 ? Math.sin(((u - 4.4) / 7) * Math.PI) ** 1.4 * 1.45 : 0);   // two pixels at its fullest
 const prof = {
-  front: (u) => (u < 2 ? 4.7 : u < 7 ? lerp(4.7, 6.1, Math.sin(((u - 2) / 5) * Math.PI / 2)) : u < 10 ? lerp(6.1, 5.6, (u - 7) / 3) : u < 13.5 ? lerp(5.6, 5.9, (u - 10) / 3.5) : u < 16 ? lerp(5.9, 4.6, (u - 13.5) / 2.5) : lerp(4.6, 3.4, (u - 16) / 2.4)),
+  front: (u) => gut(u) + (u < 2 ? 4.7 : u < 7 ? lerp(4.7, 6.1, Math.sin(((u - 2) / 5) * Math.PI / 2)) : u < 10 ? lerp(6.1, 5.6, (u - 7) / 3) : u < 13.5 ? lerp(5.6, 5.9, (u - 10) / 3.5) : u < 16 ? lerp(5.9, 4.6, (u - 13.5) / 2.5) : lerp(4.6, 3.4, (u - 16) / 2.4)),
   back: (u) => (u < 3 ? -4.9 : u < 7 ? lerp(-4.9, -4.5, (u - 3) / 4) : u < 14.5 ? lerp(-4.5, -6.3, (u - 7) / 7.5) : lerp(-6.3, -4.2, (u - 14.5) / 3.9)),
 };
-// mail: rows of links two pixels deep, staggered by a third, each link lit along its top and down one side
-const mail = (t, row, col, top) => { const m = ((col + row * 2) % 3 + 3) % 3; return top ? (m === 0 ? t - 1 : t) : m === 1 ? t : t - 1; };
+// mail: rows of rings three pixels deep, each ring's lower edge a dark arc two pixels deep and four across under a
+// lit row, every row set half a ring over from the one above; the arcs only one step darker than the ring, so the
+// plane they lie on still reads (cx across, cy down)
+const mail = (t, cx, cy) => { const band = Math.floor(cy / 3), r = ((cy % 3) + 3) % 3, x = (((cx + (band & 1) * 2) % 4) + 4) % 4; return r === 0 ? t : (r === 1 ? x === 0 || x === 3 : x === 1 || x === 2) ? t - 1 : t; };
 
 const R = plateRig({
   M, k: K, wide: WIDE, chest: 1, pauldron: 0, neck: 0.2, shN: -1.2, shF: 1.6,
   B: { T: 20, UA: 10.6, FA: 10, TH: 16.4, SH: 15.8 },
-  helm: { ...KETTLE, pal: { k: VOID, s: SK[1], S: SK[2], T: SK[3], b: HR[0], B: HR[1], h: HR[2] } },
+  helm: { ...KETTLE, pal: { k: VOID, s: SK[1], S: SK[2], T: SK[3], b: HR[0], B: HR[1], h: HR[2], H: HR[3] } },
   prof, arm, leg, hand,
-  stand: { hip: [0, 33], lean: 5, curl: 5, anT: [10, 26], afT: [-9, 25], hn: 'fist', hf: 'fist', fn: [7, 0, 0], ff: [-8, 0, 0], ball: [19, BR], cl: 18 },
+  stand: { hip: [0, 33], lean: 5, curl: 5, anT: [15, 38], afT: [-9, 25], hn: 'fist', hf: 'fist', fn: [7, 0, 0], ff: [-8, 0, 0], ball: [15, 14], taut: 1 },
   wlen: 10,
   springs: { sk: ['hip', 0.1, 0.26, 0.9, 0.5], sa: ['hip', 0.08, 0.24, 1.1, 0.5] },
   weapon: (L, h, u, p, Rg, ctx) => chain(L, h, p, ctx),
   torso: ({ u, v, df, db, s }) => {
-    const py = u * (R.B.T / 18), row = Math.floor(py / 2), top = py / 2 - row < 0.5, col = Math.floor(v * WIDE);
+    const cy = Math.floor((18.4 - u) * (R.B.T / 18)), cx = Math.floor(v * WIDE + 40);
     // the bull neck above the shirt's neckline
     const nk = 16.2 + Math.max(0, -s) * 1.8;
     if (u > nk + 0.7) return SK[df < 1.2 ? 3 : db < 1 ? 0 : s > -0.2 ? 2 : 1];
@@ -180,24 +191,27 @@ const R = plateRig({
       if (d > 1.3) return OC[df < 3 ? 5 : 4];
       return OC[db < 1 ? 1 : df < 1 ? 4 : s > -0.1 ? 3 : 2];
     }
-    // the mail shirt
-    const t = db < 1 ? 2 : df < 1 ? 5 : df < 3 && u > 8 && u < 15 ? 4 : s < -0.35 ? 3 : 3;
-    return IR[clamp(mail(t, row, col, top), 1, 5)];
+    // the mail shirt: its lit front plane (the gut and the chest), the side, the back in shadow, each with its rings
+    if (db < 1) return IR[1];
+    if (df < 1) return IR[u > 6 && u < 15.5 ? 5 : 4];
+    const t = df < 4.2 && u > 5 && u < 15.5 ? 4 : db < 3.2 ? 2 : 3;
+    return IR[clamp(mail(t, cx, cy), 1, 5)];
   },
   // the mail shirt's skirt over the thighs, a beat behind the hips, its hem a dark line
   skirt: (L, { T, g, p }) => {
     const sw = clamp(p.sk || 0, -5, 7), a = g.at(1.2, -0.2 * WIDE), ln = 9.5, b = add(a, [-0.4 - sw * 0.35, ln]);
     const a2 = add(a, [0, 0]), w0 = 13.6, w1 = 15.4;
     ribbon(L, [T(a2), T(b)], [w0, w1], (s, uu, x, y, nx) => {
-      const fwd = s * Math.sign(nx || 1), row = Math.floor(uu / 2), top = uu / 2 - row < 0.5;
+      const fwd = s * Math.sign(nx || 1);
       if (uu > ln - 1.1) return IR[1];
       const t = fwd > 0.75 ? 4 : fwd < -0.6 ? 2 : 3;
-      return IR[clamp(mail(t, row, Math.floor((fwd + 1) * 7), top), 1, 5)];
+      return IR[clamp(mail(t, Math.floor((fwd + 1) * 7.4), Math.floor(uu)), 1, 5)];
     }, { flat: true });
   },
   skirtSep: IR[0],
   // over the shirt: the sash's knot at his hip and its two tails, swinging a beat behind
-  over: (L, { T, g, p }) => {
+  over: (L, { F, T, g, p }) => {
+    if (p.armUnder) F.part((L2) => arm(L2, T, g.armN, g, false, { hand: p.hn, p, under: 1 }), { sep: IR[1] });   // the arm his head lies on
     const sw = clamp(p.sa || 0, -6, 8), k0 = g.at(4.0, -4.4 * WIDE);
     for (const [dx, ln, w] of [[-1.2, 6, 2], [0.6, 4, 1.8]]) {
       const a = add(k0, [dx * 0.4, 0]), m = add(a, [dx * 0.3 - sw * 0.4, ln * 0.5]), b = add(a, [dx * 0.6 - 1 - sw * 0.9, ln]);
@@ -211,15 +225,20 @@ const R = plateRig({
 const { P, solve, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
 
-// ---- the chain and the ball. p.ball [x, h]: the ball's middle (feet space); p.cl: how much chain is let out between
-// the fist and the ball (the rest is round his forearm): slack, it sags, never under the flags; p.taut: drawn
-// straight (flying); p.lag [x, h]: its middle pulled that way; p.spin: the ball's turn; p.trail: its smear
+// ---- the chain and the ball. p.ball [x, h]: the ball's middle (feet space). The chain let out is CL, fist to the
+// ball's middle, in every frame (the rest is wound round his forearm): the ball is never drawn further off than that,
+// and nearer, the chain sags by what is over (never under the flags). p.taut: drawn straight (flying, or hanging);
+// p.lag [x, h]: its middle pulled that way; p.spin: the ball's turn; p.trail: its smear; p.dust: grit thrown up
+// where it lands (1 the blow, 2 settling)
+const CL = 24;
 const BI = {}, ballImg = (t) => BI[t] || (BI[t] = grid(ballRows(t), Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [String(i), IR[i]]))));
 function chain(L, h, p, ctx) {
-  const T = ctx.T, bq = T([p.ball[0], -p.ball[1]]), cl = p.cl ?? 18;
+  const T = ctx.T; let bq = T([p.ball[0], -p.ball[1]]);
+  if (len(sub(bq, h)) > CL) bq = add(h, unit(h, bq), CL);
   if (p.trail) bsmear(L, T, p.trail.path, p.trail.piv, p.trail.R);
-  const du = unit(h, bq), start = add(h, du, 1.4), end = add(bq, du, -BR + 0.6), d = len(sub(end, start));
-  const sag = p.taut ? 0 : Math.sqrt(Math.max(0, cl * cl - d * d)) * 0.5, fy = T([0, -1])[1];
+  const du = unit(h, bq), start = add(h, du, 1.4), end = add(bq, du, -BR + 0.6), c = len(sub(end, start)), ln = CL - 1.4 - (BR - 0.6);
+  // a parabola as long as the links: its depth from the chord and what is left over
+  const sag = p.taut || c > ln - 0.4 ? 0 : 2 * Math.sqrt((3 * c * (ln - c)) / 8), fy = T([0, -1])[1];
   let m = add(add(mid(start, end), [0, sag]), p.lag ? [p.lag[0], -p.lag[1]] : [0, 0]); m = [m[0], Math.min(m[1], fy)];
   const bz = (t) => [(1 - t) ** 2 * start[0] + 2 * t * (1 - t) * m[0] + t * t * end[0], Math.min(fy, (1 - t) ** 2 * start[1] + 2 * t * (1 - t) * m[1] + t * t * end[1])];
   let lc = 0, prev = start; for (let i = 1; i <= 30; i++) { const q = bz(i / 30); lc += len(sub(q, prev)); prev = q; }
@@ -233,8 +252,21 @@ function chain(L, h, p, ctx) {
       px(L, q[0] - cd[0] * 0.6, q[1] - cd[1] * 0.6, IR[3]); px(L, q[0] + cd[0] * 0.6, q[1] + cd[1] * 0.6, IR[3]);
     }
   }
+  if (p.dust) grit(L, T([p.ball[0], 0]), p.dust);
   const im = ballImg(p.spin ? 1 : 0);
   L.blit(im, Math.floor(bq[0]) - BR, Math.floor(bq[1]) - BR);
+}
+// grit off the flags where the ball comes down: a low burst either side of it and two chips of stone thrown up
+// (1), then the burst risen, opened and thinning, the chips falling (2). Lit on top; a, b, c the stone ramp light to dark
+const GRIT = {
+  1: { r: ['..ab.....', '.abba.a..', 'abbbcbba.', 'bbccccbbc'], l: ['....ba..', '.a.abba.', '.abbcbba', 'cbbccccb'], chips: [[9, -10], [-10, -7], [13, -4]] },
+  2: { r: ['...ab......', '..abbaa....', '.abb.bba.a.', 'abbc..cbbab', '.bc....cbc.'], l: ['......ba...', '..a.aabba..', '.ab.abb.ba.', 'babc..cbba.', '.cbc...cb..'], chips: [[12, -6], [-13, -3], [17, -1]] },
+};
+const GI = {}, gritImg = (k, side) => GI[k + side] || (GI[k + side] = grid(GRIT[k][side], { a: ENV.stone[6], b: ENV.stone[5], c: ENV.stone[4] }));
+function grit(L, at, k) {
+  const r = gritImg(k, 'r'), l = gritImg(k, 'l'), x = Math.floor(at[0]), y = Math.floor(at[1]);
+  L.blit(r, x + 3, y - r.h); L.blit(l, x - 3 - l.w, y - l.h);
+  for (const [dx, dy] of GRIT[k].chips) { L.px(x + dx, y + dy, ENV.stone[6]); L.px(x + dx + 1, y + dy, ENV.stone[5]); L.px(x + dx, y + dy + 1, ENV.stone[4]); L.px(x + dx + 1, y + dy + 1, ENV.stone[4]); }
 }
 const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
@@ -287,16 +319,21 @@ const BARE = { at: [5, 12], g: [
   '...bbbbbBh.',
   '....bbbBb..',
   '.....bb....'] };
-const DOWN = { at: [1, 6], g: [
-  '....bbbb...',
-  '..bbBBBBb..',
-  '.sbBBBhhBb.',
-  'ssbBBhhhBb.',
-  'sbbBBBhBBbb',
-  'sbbbBBBBbbb',
-  '.bbbbbbbbb.',
-  '..bbbbbbb..',
-  '....bbb....'] };
+// face down, seen side-on: the crown to the front, the cropped hair over the back of the skull catching the light,
+// the ear, the cheek and the shut eye under the brow, the nose to the floor, the beard spread back under the jaw
+// face down, seen side-on: the crown to the front, the cropped hair over the back of the skull catching the light,
+// the ear, the side of the face with the shut eye, the nose to the flags, the beard spread back under the jaw
+const DOWN = { at: [1, 4], g: [
+  '.....bbBBhh..',
+  '...bbbBBBBhhH',
+  '..bbbbBBBBBhh',
+  '.bbbsSbBBBBBh',
+  'bbbbsSSsbBBBb',
+  'bbbbbSSSSsBBb',
+  'BbbbbSSSSSsBb',
+  '.BbbbSSkSSs..',
+  '..BBBsSSSs...',
+  '...hhh..T....'] };
 R.HELMS.bare = BARE; R.HELMS.down = DOWN;
 // the kettle helm knocked loose: only the helm, flying (tipped up at the front) or come to rest on its brim
 const HAT = KETTLE.g.slice(0, 8);
@@ -304,70 +341,81 @@ const HATI = {}; const hatImg = (k) => HATI[k] || (HATI[k] = grid(k === 'air' ? 
 function hat(L, T, h) { if (!h) return; const im = hatImg(h.k), q = T([h.x, -h.h]); L.blit(im, Math.round(q[0] - im.w / 2), Math.round(q[1] - im.h + 1)); }
 
 function anims() {
-  // idle: the ball at rest on the flags by his boot, the chain slack to his fist; he breathes, and the fist rising
-  // with his shoulders draws a little of the slack up
+  const rad = (d) => (d * Math.PI) / 180, fist = (p) => { const q = solve(p).armN.hand; return [q[0], -q[1]]; };
+  // a pose whose ball hangs off the fist on the whole chain, a degrees forward of plumb
+  const hung = (o, a = 0) => { const p = P(o), h = fist(p); return { ...p, ball: [h[0] + Math.sin(rad(a)) * CL, h[1] - Math.cos(rad(a)) * CL], taut: 1 }; };
+  // a pose whose fist is set d along the chain from where the ball is, on the line to his shoulder: arm and chain one line
+  const aim = (o, ball, d = CL) => { const q = solve(P({ ...o, anT: [0, 0] })).shN, u = unit(ball, [q[0], -q[1]]); return P({ ...o, anT: add(ball, u, d), ball }); };
+  // idle: the ball hangs clear of the flags off his fist, held out at the belt on the bent arm; he breathes, and it
+  // sways a pixel as his shoulders rise
   const idle = { loop: true, frames: [
-    f(14, P({})), f(8, P({ hip: [0, 34], hy: 0, anT: [10, 27] })), f(14, P({ hip: [0, 34], ht: 3, anT: [10, 27] })), f(8, P({ ht: 3 })),
+    f(14, hung({ anT: [15, 38] }, 1)), f(8, hung({ hip: [0, 34], anT: [15, 39] }, 0)), f(14, hung({ hip: [0, 34], ht: 3, anT: [15, 39] }, -1)), f(8, hung({ ht: 3, anT: [15, 38] }, 0)),
   ] };
-  // walk: heavy, five frames of eight on each planted boot; the ball taken up short on the chain and carried, swinging
-  // off his fist against the stride a beat late
+  // walk: heavy, five frames of eight on each planted boot; the ball carried on the bent arm, swinging off his fist
+  // against the stride a beat late
   const bob = [0, -1, 0, 1, 0, -1, 0, 1], sw = [2, 3, 2, 0, -2, -3, -2, 0], W = { adv: 3, x0: 7, lift: [3, 5, 2.6] };
-  const hang = (fx, fh, a, l = 17) => [fx + Math.sin((a * Math.PI) / 180) * l, fh - Math.cos((a * Math.PI) / 180) * l];
   const walk = { loop: true, frames: Array.from({ length: 8 }, (_, i) => {
-    const fx = 13 + sw[i] * 0.8, fh = 29 + bob[(i + 7) % 8];
-    return f(6, P({ hip: [0, 33 + bob[i]], lean: 7, curl: 5, tw: -sw[i] * 0.08, fn: stepFoot(i, W), ff: stepFoot(i + 4, W),
-      anT: [fx, fh], afT: [-8 - sw[i] * 1.2, 26 + bob[i]], ball: hang(fx, fh, 8 - sw[(i + 6) % 8] * 5), cl: 11, spin: i >> 2 & 1, ht: 2 }), { adv: 3 });
+    const fx = 14 + sw[i] * 0.8, fh = 37 + bob[(i + 7) % 8];
+    return f(6, hung({ hip: [0, 33 + bob[i]], lean: 7, curl: 5, tw: -sw[i] * 0.08, fn: stepFoot(i, W), ff: stepFoot(i + 4, W),
+      anT: [fx, fh], afT: [-8 - sw[i] * 1.2, 26 + bob[i]], spin: i >> 2 & 1, ht: 2 }, 5 - sw[(i + 6) % 8] * 4.5), { adv: 3 });
   }) };
-  // ---- the blow. He hauls the ball up off the flags; whirls it round over his head on the full chain, the fist up
-  // over his helm (four frames, the tell); swings it back behind him and brings it over the top and down onto you, a
-  // long step in; it carries on down to the flags in front of him, and he drags it back to his boot
-  const OC0 = [4, 75], ORX = 21, ORH = 4.5, ang = (d) => (d * Math.PI) / 180;
-  const orb = (d) => [OC0[0] + ORX * Math.cos(ang(d)), OC0[1] + ORH * Math.sin(ang(d))];
+  // ---- the blow. He hauls the ball up; whirls it round over his head on the full chain, the fist up over his helm
+  // (four frames, the tell); swings it back behind him and brings it over the top and down onto you, a long step in; it
+  // lands on the flags in front of him in a burst of grit and lies there while he is down over it, and he hauls it back
+  // the orbit over his head, its far half tipped up (BL) so the ball passes clear over the crown of his helm
+  const OC0 = [4, 79], ORX = 20, ORH = 4.5, BL = 3.5;
+  const orb = (d) => [OC0[0] + ORX * Math.cos(rad(d)), OC0[1] + ORH * Math.sin(rad(d)) + BL * Math.max(0, -Math.sin(rad(d)))];
   const arc = (d0, d1, n = 10) => Array.from({ length: n + 1 }, (_, i) => orb(lerp(d0, d1, i / n)));
-  const WH = { hip: [0, 31], lean: -2, curl: 0, fn: [9, 0, 0], ff: [-9, 0, 0], ht: -5, cl: 30, taut: 1, afT: [4, 33], hf: 'fist' };
-  const whirl = (d, from) => { const q = orb(d), fq = [7 + Math.cos(ang(d)) * 2.5, 67 + Math.sin(ang(d)) * 0.8];
-    return P({ ...WH, tw: -0.4 + 0.3 * Math.cos(ang(d)), anT: fq, ball: q, wBack: Math.sin(ang(d)) < -0.1 ? 1 : 0, spin: Math.round(d / 90) & 1, lag: [-Math.sin(ang(d)) * 2, Math.cos(ang(d)) * 1.2],
+  const WH = { hip: [0, 31], lean: -2, curl: 0, fn: [9, 0, 0], ff: [-9, 0, 0], ht: -5, taut: 1, afT: [4, 33], hf: 'fist' };
+  const whirl = (d, from) => { const q = orb(d), fq = [7 + Math.cos(rad(d)) * 2.5, 66.2 + Math.sin(rad(d)) * 0.8];
+    return P({ ...WH, tw: -0.4 + 0.3 * Math.cos(rad(d)), anT: fq, ball: q, wBack: Math.sin(rad(d)) < -0.1 ? 1 : 0, spin: Math.round(d / 90) & 1, lag: [-Math.sin(rad(d)) * 2, Math.cos(rad(d)) * 1.2],
       trail: from === undefined ? undefined : { path: arc(from, d), piv: OC0, R: 5 } }); };
-  const a0 = P({ hip: [-1, 32], lean: -4, curl: 2, anT: [9, 47], ball: [17, 24], cl: 18, taut: 1, af: [20, 30], fn: [8, 0, 0], ff: [-8, 0, 0], ht: -3,
-    trail: { path: [[19, 6], [19, 12], [18, 18], [17, 24]], piv: [60, 20], R: 4 } });
-  const a5 = P({ hip: [-2, 31], lean: -8, curl: -3, tw: -0.8, anT: [-1, 66], ball: [-20, 80], cl: 22, taut: 1, afT: [4, 33], fn: [11, 2.5, -8], ff: [-9, 0, 0], ht: -6, wBack: 1,
-    trail: { path: arc(-140, -195, 8).map((q) => [q[0], q[1] + 2]), piv: OC0, R: 5 } });
-  const a6b = [47, 31], a7b = [44, 16];
-  const a6 = P({ hip: [3, 29], lean: 20, curl: 6, tw: 0.8, anT: [26, 39], ball: a6b, cl: 22, taut: 1, af: [-30, 30], fn: [14, 0, 0], ff: [-10, 1.5, 18], ht: 6, spin: 1 });
-  const a7 = P({ hip: [3, 27], lean: 26, curl: 8, tw: 0.9, anT: [24, 30], ball: a7b, cl: 22, taut: 1, af: [-36, 30], fn: [14, 0, 0], ff: [-11, 2, 24], ht: 9 });
-  const a8 = P({ hip: [2, 29], lean: 18, curl: 7, tw: 0.6, anT: [22, 28], ball: [47, BR], cl: 26, af: [-24, 30], fn: [14, 0, 0], ff: [-10, 1.5, 18], ht: 7 });
-  const a9 = P({ hip: [1, 32], lean: 9, curl: 5, tw: 0.2, anT: [14, 28], ball: [31, BR], cl: 18, taut: 1, spin: 1, af: [-10, 25], fn: [10, 1.5, -6], ff: [-8, 0, 0], ht: 3 });
+  const a0b = [16, 24.3], a0 = P({ hip: [-1, 32], lean: -4, curl: 2, anT: [9, 47], ball: a0b, taut: 1, af: [20, 30], fn: [8, 0, 0], ff: [-8, 0, 0], ht: -3,
+    trail: { path: [[15, 14], [16, 17], [16, 20], a0b], piv: [60, 20], R: 4 } });
+  const a5 = P({ hip: [-2, 31], lean: -8, curl: -3, tw: -0.8, anT: [-1, 66], ball: [-20, 80], taut: 1, afT: [4, 33], fn: [11, 2.5, -8], ff: [-9, 0, 0], ht: -6, wBack: 1,
+    trail: { path: arc(-120, -195, 8), piv: OC0, R: 5 } });
+  const a6b = [47, 31], a7b = [42, BR];
+  const a6 = P({ hip: [3, 29], lean: 20, curl: 6, tw: 0.8, anT: [26, 39], ball: a6b, taut: 1, af: [-30, 30], fn: [14, 0, 0], ff: [-10, 1.5, 18], ht: 6, spin: 1 });
+  // down on the flags: the arm and the chain one line from his shoulder to the ball, the grit thrown up round it
+  const a7 = aim({ hip: [4, 25], lean: 34, curl: 10, tw: 0.9, af: [-36, 30], fn: [15, 0, 0], ff: [-12, 2, 24], ht: 10, taut: 1, dust: 1 }, a7b, CL - 0.5);
+  // the same ball, the same pixels: he is still down over it, his head come up, the arm let down so the chain goes a
+  // little slack; the grit risen and thinning
+  const a8 = aim({ hip: [4, 25], lean: 33, curl: 10, tw: 0.8, af: [-30, 30], fn: [15, 0, 0], ff: [-12, 2, 24], ht: 3, taut: 0, dust: 2 }, a7b, CL - 2);
+  // the haul: up off the flags and swinging back toward him on the taut chain, to hang off his fist again
+  const a9 = hung({ hip: [1, 31], lean: 8, curl: 4, tw: 0.2, anT: [11, 32], af: [-10, 25], fn: [10, 1.5, -6], ff: [-8, 0, 0], ht: 2, spin: 1 }, 36);
   const sh = (p) => { const q = solve(p).shN; return [q[0], -q[1]]; };
   const attack = { loop: false, frames: [
     f(5, a0),
     f(5, whirl(160, 215), { ev: { tell: 1 } }),
     f(5, whirl(70, 125), { ev: { tell: 1 } }),
     f(5, whirl(-20, 35), { ev: { tell: 1 } }),
-    f(5, whirl(-145, -80), { ev: { tell: 1 } }),
+    f(5, whirl(-110, -55), { ev: { tell: 1 } }),
     f(2, a5),
     f(3, { ...a6, trail: { path: swing(sh(a6), [-20, 80], a6b, 1, 0.25), piv: sh(a6), R: 6 } }, { ev: { shake: 1 }, hit: [32, -41, 27, 20] }),
     f(10, { ...a7, trail: { path: swing(sh(a7), a6b, a7b, 1, 0), piv: sh(a7), R: 5 } }, { hit: [30, -34, 23, 25] }),
-    f(10, a8), f(6, a9),
+    f(10, a8),
+    f(6, { ...a9, trail: { path: swing(fist(a9), a7b, a9.ball, 1, 0.45, 10), piv: fist(a9), R: 4 } }),
   ] };
-  // hurt: rocked back on his heels, his head snapped back, the chain jerked taut off the ball where it lies
+  // hurt: rocked back on his heels, his head snapped back, the fist jerked back and the ball swinging on out in front
   const hurt = { loop: false, frames: [
-    f(4, P({ hip: [-3, 33], lean: -10, curl: -4, anT: [5, 34], taut: 1, af: [-40, 30], fn: [6, 2, -14], ht: -12 })),
-    f(8, P({ hip: [-2, 33], lean: -3, curl: 2, anT: [8, 28], af: [-20, 25], ht: -4 })),
+    f(4, hung({ hip: [-3, 33], lean: -10, curl: -4, anT: [5, 36], af: [-40, 30], fn: [6, 2, -14], ht: -12 }, 25)),
+    f(8, hung({ hip: [-2, 33], lean: -3, curl: 2, anT: [10, 37], af: [-20, 25], ht: -4 }, 8)),
   ] };
-  // death: the blow rocks him back; he lurches forward a step, the fist opening; down on one knee, then both, the
-  // chain slipping off his arm; he pitches forward, the helm flying off his head, and lies on his face on the flags
+  // death: the blow rocks him back, the ball swinging out; he lurches forward a step, the fist opening and the ball
+  // dropping; down on one knee, then both, the chain run out along the flags; he pitches forward, the helm flying off,
+  // the chain jerked out ahead of him, and lies on his face with his head on his arm
   const kneel = { fn: [-10, 0, -80], ff: [-13, 0, -80] };
   const death = { loop: false, frames: [
-    f(5, P({ hip: [-4, 33], lean: -14, curl: -6, anT: [3, 40], taut: 1, af: [-40, 40], fn: [6, 2.5, -16], ht: -14 })),
-    f(6, P({ hip: [1, 31], lean: 14, curl: 8, anT: [11, 23], af: [-10, 20], fn: [8, 0, 0], ff: [-6, 1.5, 18], ht: 6, hn: 'open', ball: [24, BR], cl: 20, spin: 1 })),
-    f(7, P({ hip: [-3, 19], lean: 8, curl: 8, an: [12, 8], af: [-4, 8], hn: 'open', fn: [7, 0, 0], ff: [-14, 0.2, 70], ht: 8, ball: [29, BR], cl: 26 })),
-    f(5, P({ hip: [-3, 15], lean: 5, curl: 10, an: [6, 4], af: [-6, 4], hn: 'open', ...kneel, ht: 14, ball: [29, BR], cl: 28 })),
-    f(3, P({ hip: [-3, 13], lean: 52, curl: 12, an: [70, 20], af: [60, 20], hn: 'open', ...kneel, helm: 'bare', ht: 10, ball: [29, BR], cl: 30, hat: { x: 30, h: 30, k: 'air' } })),
+    f(5, hung({ hip: [-4, 33], lean: -14, curl: -6, anT: [4, 40], af: [-40, 40], fn: [6, 2.5, -16], ht: -14 }, 35)),
+    f(6, hung({ hip: [1, 31], lean: 14, curl: 8, anT: [12, 31], af: [-10, 20], fn: [8, 0, 0], ff: [-6, 1.5, 18], ht: 6, hn: 'open', spin: 1 }, 30)),
+    f(7, P({ hip: [-3, 19], lean: 8, curl: 8, anT: [8, 18], af: [-4, 8], hn: 'open', fn: [7, 0, 0], ff: [-14, 0.2, 70], ht: 8, ball: [28, BR], taut: 0 })),
+    f(5, P({ hip: [-3, 15], lean: 5, curl: 10, anT: [6, 14], af: [-6, 4], hn: 'open', ...kneel, ht: 14, ball: [28, BR], taut: 0 })),
+    f(3, P({ hip: [-3, 13], lean: 52, curl: 12, an: [70, 20], af: [60, 20], hn: 'open', ...kneel, helm: 'bare', ht: 10, ball: [32, 8], taut: 0, spin: 1, hat: { x: 30, h: 30, k: 'air' } })),
     f(18, P({ ...prone })),
     ...[0.3, 0.55, 0.8].map((d) => f(5, P({ ...prone }), { o: { dissolve: d } })),
   ] };
   return { idle, walk, attack, hurt, death };
 }
-const prone = { hip: [-10, 5.5], lean: 86, curl: 2, an: [-84, 4], af: [96, 4], hn: 'open', hf: 'open', fn: [-39, 2, -90], ff: [-37, 1, -90], helm: 'down', ball: [29, BR], cl: 30, hat: { x: 46, h: 0, k: 'rest' } };
+const prone = { hip: [-11, 5.5], lean: 86, curl: 2, an: [62, 30], af: [-84, 4], hn: 'open', hf: 'open', fn: [-40, 2, -90], ff: [-38, 1, -90], helm: 'down', hy: 4, armUnder: 1, ball: [38, BR], taut: 0, hat: { x: 54, h: 0, k: 'rest' } };
 export const kind = () => R.kindOf(anims);
 export const rig = R;
