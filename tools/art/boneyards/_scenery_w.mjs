@@ -16,12 +16,12 @@
 //                                                         nosebag hung on it by its leather strap
 //  sw_urn_niche     Urn niche (aedicule)      34x58 [40] a little freestone aedicule (gable, pilasters, sill), an ash urn standing in its dark arched niche,
 //                                                         a lettered slate plate under the sill
-//  sw_urn_shelf     Shelf of ash urns         64x42 [46] a slate shelf on two scrolled iron brackets: a salt-glazed jar, a lead canister, a clay pot with a
+//  sw_urn_shelf     Shelf of ash urns         64x40 [48] a slate shelf on two freestone corbels: a salt-glazed jar, a lead canister, a clay pot with a
 //                                                         tied cloth cover and a paper tag, a black urn on a foot, a small pale one; ash spilt
 //  sw_hand_bell     The sexton's dead-bell    24x42 [52] a bronze hand-bell with a turned oak handle, hung by a leather loop from a wall hook, a black crape
 //                                                         bow on its collar, the clapper resting at the lip (the bell device)
-//  sw_creeper       Old man's beard           64x72 [0]  traveller's joy in winter: a twisted woody stem rising from the foot of the wall into looping bines,
-//                                                         grey silky seed heads in puffs, a few dead leaves, two old training nails
+//  sw_bramble       Bramble at the wall foot  66x66 [0]  dead canes and stumps in its crown, wine-red canes arching up and over with thorns on their backs,
+//                                                         one tip-rooted, three-leaflet leaves (the old ones purple for winter), withered berries
 //  sw_register_box  Grave-register desk       40x54 [14] an oak wall desk on two brackets: the slope at belt height with the register open on it, the lid
 //                                                         swung up against the wall (battens, iron straps, a pasted rule-paper), an inkhorn and quill
 //  sw_lancet        Mortuary chapel lancet    30x66 [40] a freestone lancet with a hood mould and label stops, chamfered jambs, diamond quarries of dark

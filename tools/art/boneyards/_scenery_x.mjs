@@ -43,8 +43,8 @@ const urnNiche = () => mk(34, 58, (img) => { const L = FS, cx = 17;
 // scratched band, a red clay pot with a cloth tied over its mouth and a paper tag on the string, a dark bronze urn on a foot with verdigris, a small
 // pale child's urn; a little ash spilt on the slate
 const urnShelf = () => mk(64, 42, (img) => {
-  // the brackets, seen square: a forged strap down the wall from under the shelf, tapering to a leaf foot, two bolts
-  for (const bx of [9, 52]) { for (let y = 31; y <= 39; y++) { const w = y < 35 ? 3 : y < 38 ? 2 : 1; for (let i = 0; i < w; i++) img.px(bx + i, y, i === w - 1 ? I[4] : i === 0 ? I[2] : I[3]); } bolt(img, bx, 32, I, 2); }
+  // two freestone corbels under the shelf, rounded beneath, their joints with the wall shadowed
+  for (const bx of [8, 50]) for (let y = 31; y <= 36; y++) { const w = y < 34 ? 6 : y === 34 ? 5 : y === 35 ? 4 : 2, x0 = bx + Math.floor((6 - w) / 2); for (let i = 0; i < w; i++) img.px(x0 + i, y, y === 31 ? FS[1] : i === w - 1 ? FS[3] : i === 0 ? FS[1] : FS[2]); }
   // the shelf
   for (let x = 2; x <= 61; x++) { img.px(x, 27, x > 50 ? ST[5] : ST[4]); img.px(x, 28, ST[3]); img.px(x, 29, x === 61 ? ST[3] : ST[2]); img.px(x, 30, ST[1]); }
   for (const [x, y] of [[2, 27], [3, 27], [2, 28]]) img.px(x, y, 0);
@@ -94,34 +94,33 @@ const handBell = () => mk(24, 42, (img) => { const cx = 12;
   for (const [x, y, c] of [[cx - 1, 39, I[2]], [cx, 39, I[3]], [cx - 1, 40, I[1]], [cx, 40, I[2]]]) img.px(x, y, c);
   return []; });
 
-// ------------------------------------------------------------ sw_creeper
-// traveller's joy (old man's beard) in winter, no leaves to speak of: a twisted woody stem out of the foot of the wall, held by two old training nails
-// with lead tabs, climbing into rope-like bines that loop and cross; grey silky seed heads in puffs at the tips and along the bines; a few dead leaves
-const creeper = () => mk(64, 72, (img) => {
-  // the old stem: a twisted rope of bark rising from the foot of the wall, held by two lead-tabbed nails
-  rope(img, [[14, 71], [15, 64], [13.5, 57], [15, 50], [17, 45]], { w: 3, R: RB, b: 1, lay: 4 });
-  // the bines: a tangle fanning up and out of the stem, crossing and looping; the thicker ones laid first
-  const bine = (pts, w) => (w > 1 ? rope(img, pts, { w, R: RB, b: 1, lay: 5 }) : twine(img, pts, RB, 1));
-  bine([[17, 45], [12, 40], [8, 33], [7, 25], [9, 17], [8, 10]], 2); bine([[17, 45], [23, 41], [30, 39], [37, 34], [44, 33], [52, 28], [58, 22]], 2);
-  bine([[16, 46], [20, 37], [24, 29], [26, 20], [31, 13], [35, 6]], 2); bine([[18, 44], [28, 45], [38, 43], [46, 39], [55, 37], [60, 31]], 2);
-  bine([[24, 30], [32, 27], [40, 22], [45, 15], [50, 10], [54, 5]], 1); bine([[9, 25], [15, 22], [19, 16], [20, 9], [23, 4]], 1);
-  bine([[30, 39], [33, 32], [38, 28], [43, 27], [47, 22]], 1); bine([[8, 33], [3, 30], [2, 24]], 1); bine([[44, 33], [48, 30], [54, 31], [57, 35]], 1);
-  bine([[12, 40], [6, 44], [4, 50]], 1); bine([[46, 39], [49, 45], [47, 50]], 1);
-  // tendril curls where the leaf-stalks clasped
-  for (const [cx, cy] of [[21, 33], [41, 25], [11, 20], [52, 34], [29, 16]]) for (let k = 0; k < 7; k++) { const a = k * 0.9, r = 1.8 - k * 0.15; img.px(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), RB[2]); }
-  // the beard: masses of grey seed-silk caught along the upper bines, streaked along their curl, lit on the moon side, dark seed knots in them
-  const mass = (cx, cy, rx, ry, s) => { for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
-      const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy) / (0.82 + 0.22 * Math.sin(a * 4 + s) + 0.1 * Math.sin(a * 9 + s * 2)); if (d > 1) continue;
-      const lit = dx * 0.6 - dy * 0.8, streak = Math.floor((x * 0.7 + y * 1.3 + s * 3) / 2.5) % 3 === 0;
-      let c = lit > 0.45 ? (d > 0.72 ? BN[2] : BN[1]) : lit < -0.35 ? FB[1] : BN[1]; if (streak && c === BN[1]) c = FB[2]; if (streak && c === BN[2]) c = BN[1]; img.px(x, y, c); }
-    // silk wisps out of its rim, two or three, and the seed knots
-    for (let k = 0; k < 3; k++) { const a = -2.4 + k * 1.6 + H(k, s, 5) * 0.6; for (let t = 0; t < 2.6; t += 0.7) img.px(Math.round(cx + Math.cos(a) * (rx + t)), Math.round(cy + Math.sin(a) * (ry + t * 0.7)), t > 1.5 ? FB[2] : BN[1]); }
-    for (let k = 0; k < Math.max(1, Math.round(rx / 3)); k++) { const X = Math.round(cx + (H(k, 1, s) - 0.5) * rx), Y = Math.round(cy + (H(k, 2, s) - 0.3) * ry * 0.8); img.px(X, Y, RB[1]); img.px(X + 1, Y, FB[0]); } };
-  for (const [x, y, rx, ry, s] of [[9, 12, 5, 4, 1], [34, 8, 6, 4, 2], [53, 8, 5, 4, 3], [57, 24, 5, 4, 4], [22, 6, 4, 3, 5], [45, 18, 4, 3, 6], [5, 26, 3, 3, 7], [26, 22, 4, 3, 8], [41, 33, 4, 3, 9], [59, 33, 3, 3, 10], [14, 23, 3, 2.5, 11], [49, 44, 3, 2.5, 12]]) mass(x, y, rx, ry, s);
-  // a few dead leaves still hanging, curled and brown
-  for (const [x, y] of [[31, 40], [19, 41], [6, 45], [36, 27]]) { img.px(x, y, RG[2]); img.px(x + 1, y, RG[3]); img.px(x, y + 1, RG[1]); img.px(x + 1, y + 1, RG[2]); img.px(x + 1, y + 2, RG[1]); }
-  // the training nails with lead tabs over the stem
-  for (const [x, y] of [[12, 60], [13, 51]]) { for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) img.px(x + i, y + j, j === 0 ? ST[4] : ST[3]); img.px(x + 1, y, I[1]); }
+// ------------------------------------------------------------ sw_bramble
+// a bramble at the foot of the wall: a crown of old stumps and dead canes, five canes arching up and over (dark wine-red bark, lit on the moon side,
+// short thorns on their backs), one tip-rooted back into the ground; three-leaflet leaves along them, the old ones turned purple for the winter,
+// a few clusters of withered berries; nothing at head height but the high arc against the wall
+const bramble = () => mk(66, 66, (img) => {
+  const cane = (pts, w = 2, b = 2) => { const P = rope(img, pts, { w, R: HL, b, lay: 99 }); P.forEach(([x, y, s, tx, ty], i) => { if (i % 22 !== 11) return; let nx = ty, ny = -tx; if (ny > 0) { nx = -nx; ny = -ny; } img.px(Math.round(x + nx * 1.6), Math.round(y + ny * 1.6), HL[1]); }); return P; };
+  // dead grey canes and stumps in the crown
+  rope(img, [[15, 65], [13, 58], [9, 52], [6, 49]], { w: 2, R: RB, b: 1, lay: 99 }); rope(img, [[22, 65], [24, 59], [27, 57]], { w: 2, R: RB, b: 1, lay: 99 });
+  for (const x of [17, 19, 25]) for (let y = 61; y <= 65; y++) { img.px(x, y, RB[1]); img.px(x + 1, y, RB[2]); }
+  // the live canes: up, over, and down
+  const C = [cane([[18, 65], [17, 52], [19, 38], [25, 26], [34, 18], [44, 16], [52, 20], [57, 28], [59, 36]]),
+    cane([[20, 65], [22, 55], [27, 46], [36, 40], [45, 41], [52, 47], [56, 55], [60, 64]]),
+    cane([[16, 65], [12, 54], [8, 44], [6, 34], [8, 26], [13, 22], [18, 23]]),
+    cane([[21, 64], [27, 50], [33, 33], [39, 25], [46, 24]], 2, 1),
+    cane([[14, 65], [9, 59], [4, 56], [2, 59]], 2, 1)];
+  // its rooted tip at the right: a little tuft of new roots in the earth
+  for (const [x, y] of [[59, 64], [61, 64], [60, 63]]) img.px(x, y, RB[1]);
+  // leaves: three leaflets at a node, the end one largest, lit on the moon side; winter ones purple
+  const leaf = (x, y, dx, dy, purple, big) => { const R0 = purple ? HL : GR, b = purple ? 2 : 1, L = big ? 4 : 3, n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n;
+    for (let s = 0; s < L; s++) for (let k = -1; k <= 1; k++) { if (Math.abs(k) === 1 && (s === 0 || s === L - 1)) continue; const X = Math.round(x + ux * s - uy * k), Y = Math.round(y + uy * s + ux * k), lit = (-uy * k) * 0.6 - (ux * k) * 0.8;
+      img.px(X, Y, k === 0 && s > 0 ? idx(R0, b - (purple ? 1 : 0)) : idx(R0, b + (lit > 0.2 ? (purple ? 1 : 2) : lit < -0.2 ? -1 : 0))); } };
+  C.forEach((P, ci) => { P.forEach(([x, y, s, tx, ty], i) => { if (i % 26 !== 13 || s < 6) return; const side = (i / 26 | 0) % 2 ? 1 : -1, nx = -ty * side, ny = tx * side, purple = H(ci, i, 3) > 0.62;
+    leaf(x + nx * 1.5, y + ny * 1.5, nx + tx * 0.4, ny + ty * 0.4 + 0.3, purple, true); leaf(x + nx * 1.5, y + ny * 1.5, tx + nx * 0.2, ty + ny * 0.2 + 0.4, purple, false); leaf(x + nx * 1.5, y + ny * 1.5, nx * 0.3 - tx, ny * 0.3 - ty + 0.4, purple, false); }); });
+  // withered berries in small clusters, dull
+  for (const [x, y] of [[44, 18], [27, 28], [52, 49], [9, 30]]) { img.px(x, y, DP[2]); img.px(x + 1, y, HL[2]); img.px(x, y + 1, DP[1]); img.px(x + 1, y + 1, DP[2]); img.px(x + 1, y - 1, HL[1]); }
+  // a skirt of dead leaves and grass at the crown
+  for (const [x, y] of [[11, 64], [24, 64], [28, 65], [8, 65]]) { img.px(x, y, RG[2]); img.px(x + 1, y, RG[3]); img.px(x + 2, y, RG[1]); }
   return []; });
 
 // ------------------------------------------------------------ sw_register_box
@@ -146,8 +145,8 @@ const registerBox = () => mk(44, 54, (img) => {
   for (let y = 31; y <= 38; y++) for (let x = 7; x <= 32; x++) img.px(x, y, y === 31 ? WD[0] : y === 38 ? WD[3] : x === 7 ? WD[0] : x === 32 ? WD[3] : (y > 32 && y < 37 && x > 9 && x < 30) ? WD[2] : WD[1]);
   block(img, 18, 30, 4, 5, I, 2, { hi: 1 }); img.px(19, 32, DP[0]); img.px(20, 32, DP[0]); img.px(19, 33, DP[0]);
   // the brackets
-  for (const bx of [6, 30]) { for (let y = 41; y <= 49; y++) { const t = (y - 41) / 8, w = Math.max(1, Math.round(5 - t * t * 4)); for (let i = 0; i < w; i++) img.px(bx + i, y, y === 41 ? WD[3] : i === w - 1 ? WD[3] : i === 0 ? WD[1] : WD[2]); }
-    for (const [x, y, c] of [[bx, 50, WD[2]], [bx + 1, 50, WD[3]], [bx + 1, 51, WD[2]], [bx, 51, WD[1]], [bx + 2, 49, WD[3]], [bx + 1, 46, WD[0]], [bx + 2, 45, WD[0]]]) img.px(x, y, c); }
+  for (const bx of [6, 30]) { for (let y = 41; y <= 46; y++) { const t = (y - 41) / 5, w = Math.max(2, Math.round(5 - t * t * 3)); for (let i = 0; i < w; i++) img.px(bx + i, y, y === 41 ? WD[3] : i === w - 1 ? WD[3] : i === 0 ? WD[1] : WD[2]); }
+    for (const [x, y, c] of [[bx + 1, 44, WD[0]], [bx + 2, 43, WD[0]], [bx, 47, WD[1]], [bx + 1, 47, WD[2]]]) img.px(x, y, c); }
   // the inkhorn on its cord, the quill standing in it
   nail(img, 38, 27); twine(img, [[38.5, 29], [39, 31.5]], LE, 2);
   for (let y = 32; y <= 38; y++) { const hw = y < 34 ? 1.6 : 1.6 - (y - 34) * 0.3; for (let x = Math.round(39.5 - hw); x < Math.round(39.5 + hw); x++) img.px(x, y, x >= 39 ? LS[3] : LS[2]); }
@@ -184,9 +183,9 @@ const lancet = () => mk(30, 66, (img) => { const L = FS, ys = 25, cL = 26, cR = 
 
 export const ITEMS = [
   lift(item('sw_urn_niche', 'An urn niche: a little freestone aedicule (gable with a roundel, cornice, pilasters, sill), one of the Ashwardens\' urns standing in its dark arched niche, a lettered slate plate under the sill on rosette nails', 'wall', urnNiche), 40),
-  lift(item('sw_urn_shelf', 'A shelf of ash urns: a slate shelf on two forged knee brackets, a salt-glazed jar, a lead canister with a scratched band, a clay pot with a cloth tied over it and a paper tag, a bronze urn on a foot, a small pale urn; ash spilt', 'wall', urnShelf), 46),
+  lift(item('sw_urn_shelf', 'A shelf of ash urns: a slate shelf on two freestone corbels, a squat salt-glazed jar, a lead canister with a scratched band, a clay pot with a cloth tied over it and a paper tag, a bronze urn on a foot, a small pale urn; ash spilt', 'wall', urnShelf), 48),
   lift(item('sw_hand_bell', 'The sexton\'s dead-bell: a bronze hand-bell with an inscription band and a turned oak handle, hung by a leather loop from a forged wall hook, a black crape bow on its collar, the clapper at the lip', 'wall', handBell), 52),
-  lift(item('sw_creeper', 'Old man\'s beard in winter: a twisted woody stem out of the foot of the wall on two lead-tabbed training nails, a tangle of bines, grey seed-silk caught in masses along them, tendril curls, a few dead leaves', 'wall', creeper), 0),
+  lift(item('sw_bramble', 'A bramble at the foot of the wall: dead canes and stumps in its crown, five wine-red canes arching up and over with thorns on their backs, one tip-rooted in the earth, three-leaflet leaves (the old ones purple for winter), withered berries', 'wall', bramble), 0),
   lift(item('sw_register_box', 'The grave-register desk: an oak wall desk on two brackets, the register open on its slope at belt height with a ribbon marker, the lid swung up against the wall with strap hinges and a pasted rule-paper, an inkhorn and quill on a nail', 'wall', registerBox), 14),
   lift(item('sw_lancet', 'A mortuary chapel lancet in freestone: hood mould on label stops, chamfered ring and jambs, diamond quarries of night glass in lead with the moon on the upper panes, two saddle bars, a broken quarry; sill at 44', 'wall', lancet), 40),
 ];
