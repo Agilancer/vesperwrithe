@@ -4,6 +4,7 @@
 import { Img, clamp, hash, vnoise, grid } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
 import { idx, cylTone } from './env.mjs';
+import { MODE, markStone } from './bm_mat.mjs';
 import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, h2, coursed, rect, box, line, planks, beam, post, brace, sag, ICON, glow } from './bm_kit.mjs';
 
 // ---------------------------------------------------------------- light
@@ -53,9 +54,11 @@ export function wheel(img, cx, cy, r = 16, o = {}) {
 export function cart(img, x, y0, o = {}) {
   const w = o.w ?? 64, r = o.r ?? 16, bed = o.bed ?? y0 - 32, dir = o.dir ?? 1;
   const sx = dir > 0 ? x + w : x; line(img, sx, bed + 5, sx + dir * 34, y0 - 3, W[2], 3); line(img, sx, bed + 5, sx + dir * 34, y0 - 3, W[4], 1); rect(img, sx + dir * 30 - 1, y0 - 12, 3, 12, W[1]);
-  for (let k = 6; k < w - 4; k += 14) { post(img, x + k, bed - 14, 3, 14, 2); } beam(img, x + 2, bed - 15, w - 4, 3, 2); beam(img, x + 2, bed - 8, w - 4, 2, 2);
+  // o.flat: no stakes over the bed (a bed he stands on carries nothing above its walking line)
+  if (!o.flat) { for (let k = 6; k < w - 4; k += 14) { post(img, x + k, bed - 14, 3, 14, 2); } beam(img, x + 2, bed - 15, w - 4, 3, 2); beam(img, x + 2, bed - 8, w - 4, 2, 2); }
   if (o.load) o.load(img, x, bed, w);
   planks(img, x, bed, w, 9, W, 3, 9, true, x); rect(img, x, bed, w, 1, W[5]); rect(img, x, bed + 8, w, 1, W[1]); rect(img, x + (w >> 1) - 5, bed + 9, 10, 3, W[1]);
+  if (o.drape) o.drape(img, x, bed, w);   // over the side board, after it: cloth hung down from the bed's edge
   wheel(img, x + (w >> 1), y0 - r, r);
   rect(img, x + (dir > 0 ? 3 : w - 6), bed + 9, 3, y0 - bed - 9, W[1]);   // the prop leg under the tail
 }
@@ -97,8 +100,15 @@ export function well(P, x, o = {}) {
   for (const px of [x + 6, x + w - 11]) { post(img, px, y0 - 100, 5, 72, 2); }
   brace(img, x + 11, y0 - 78, x + 24, y0 - 96, 3, 2); brace(img, x + w - 12, y0 - 78, x + w - 25, y0 - 96, 3, 2);
   // the drum: coursed, turning away to both sides
-  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w, c = Math.floor(j / 8), a = Math.asin(u * 2 - 1) / Math.PI + 0.5, st = Math.floor(a * 9 + (c & 1) * 0.5), joint = Math.floor((Math.asin(Math.min(1, (k + 1.5) / w * 2 - 1)) / Math.PI + 0.5) * 9 + (c & 1) * 0.5) !== st || j % 8 === 7;
-    img.px(x + k, y0 - h + j, idx(S, joint ? 2 + cylTone(u) * 0.5 : 4 + cylTone(u) + (h2(st, c, 5) > 0.75 ? -1 : 0))); }
+  // In town each stone is modelled as the walls' are: its top arris lit on the lit side, the row over its bed in shade
+  // on the dark side, one corner worn to the joint, one in five a step off; and each px is recorded as stone (lamps,
+  // damp and weather take it).
+  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const u = (k + 0.5) / w, c = Math.floor(j / 8), a = Math.asin(u * 2 - 1) / Math.PI + 0.5, st = Math.floor(a * 9 + (c & 1) * 0.5), joint = Math.floor((Math.asin(Math.min(1, (k + 1.5) / w * 2 - 1)) / Math.PI + 0.5) * 9 + (c & 1) * 0.5) !== st, bed = j % 8 === 7;
+    if (!MODE.town) { img.px(x + k, y0 - h + j, idx(S, joint || bed ? 2 + cylTone(u) * 0.5 : 4 + cylTone(u) + (h2(st, c, 5) > 0.75 ? -1 : 0))); continue; }
+    const ly = j % 8, ct = cylTone(u), first = k === 0 || Math.floor((Math.asin(Math.max(-1, (k - 0.5) / w * 2 - 1)) / Math.PI + 0.5) * 9 + (c & 1) * 0.5) !== st, base = 4 + ct + (h2(st, c, 5) > 0.8 ? -1 : 0);
+    const worn = h2(st, c, 6) > 0.5 ? first && ly === 0 : joint && ly === 6, t = joint || bed || worn ? 2 + ct * 0.5 : ly === 0 && ct >= 0 ? base + 1 : ly === 6 && ct < 0 ? base - 1 : base;
+    img.px(x + k, y0 - h + j, idx(S, t));
+    const am = ((st + 0.5 - (c & 1) * 0.5) / 9 - 0.5) * Math.PI; markStone(img, x + k, y0 - h + j, x + (Math.sin(am) + 1) / 2 * w, y0 - h + c * 8 + 3.5, joint || bed); }
   for (let k = -3; k < w + 3; k++) { const u = (k + 3.5) / (w + 6); img.px(x + k, y0 - h - 4, idx(S, 6 + (u < 0.15 ? -2 : 0))); img.px(x + k, y0 - h - 3, idx(S, 5 + cylTone(u) * 0.5)); img.px(x + k, y0 - h - 2, idx(S, 4 + cylTone(u) * 0.5)); img.px(x + k, y0 - h - 1, S[2]); }
   rect(img, x + 4, y0 - h - 5, w - 8, 1, S[1]);
   // the windlass and its crank, the rope, the bucket on the rim
@@ -138,7 +148,8 @@ export function notice(img, x, y0) {
   for (let j = 0; j < 8; j++) { const hw = 6 + j * 3.4; for (let k = -Math.round(hw); k < hw; k++) img.px(x + 27 + k, y0 - 92 + j, idx(SL, j === 7 ? 1 : k > 0 ? 3 : 2)); }
   for (const [px, py, w, h, c, s] of [[4, 4, 13, 18, F.cream[3], 1], [19, 3, 15, 11, F.cream[4], 0], [20, 17, 10, 14, A.linen[3], 1], [33, 16, 10, 16, F.cream[3], 0], [36, 4, 8, 9, A.linen[4], 1]]) { rect(img, x + 4 + px, y0 - 76 + py, w, h, c); rect(img, x + 4 + px, y0 - 76 + py + h - 1, w, 1, F.cream[1]); for (let l = 3; l < h - 3; l += 3) rect(img, x + 6 + px, y0 - 76 + py + l, w - 4 - (l % 2 ? 3 : 0), 1, F.cream[1]); rect(img, x + 4 + px + (w >> 1), y0 - 76 + py, 2, 2, s ? A.crimson[3] : IR[4]); }
 }
-export function woodpile(img, x, y0, w = 60, rows = 4) { for (let r = 0; r < rows; r++) for (let i = 0; i < Math.floor((w - r * 5) / 9); i++) { const cx = x + 5 + r * 4 + i * 9 + (r & 1), cy = y0 - 5 - r * 8; img.ellipse(cx, cy, 4.6, 4.6, (xx, yy, u, v) => { const d = Math.hypot(u, v); return d > 0.78 ? BK[u - v > 0.3 ? 3 : 1] : d < 0.25 ? W[2] : (i + r) % 3 === 0 && Math.abs(u) < 0.14 && v < 0 ? W[1] : W[d > 0.5 ? 3 : 4]; }); } }
+// step: the rise from one row of logs to the next (8); a pile he stands on is packed so its top is its collision line
+export function woodpile(img, x, y0, w = 60, rows = 4, step = 8) { for (let r = 0; r < rows; r++) for (let i = 0; i < Math.floor((w - r * 5) / 9); i++) { const cx = x + 5 + r * 4 + i * 9 + (r & 1), cy = y0 - 5 - r * step; img.ellipse(cx, cy, 4.6, 4.6, (xx, yy, u, v) => { const d = Math.hypot(u, v); return d > 0.78 ? BK[u - v > 0.3 ? 3 : 1] : d < 0.25 ? W[2] : (i + r) % 3 === 0 && Math.abs(u) < 0.14 && v < 0 ? W[1] : W[d > 0.5 ? 3 : 4]; }); } }
 // the town pump: an iron body on a stone foot, a long handle, a spout over a stone trough
 export function pump(img, x, y0) {
   box(img, x - 4, y0 - 8, 18, 8, S, 4); for (let j = 0; j < 44; j++) for (let k = 0; k < 9; k++) img.px(x + k, y0 - 52 + j, IR[k < 2 ? 1 : k > 5 ? 3 : 2]); rect(img, x - 1, y0 - 54, 11, 3, IR[3]); rect(img, x - 1, y0 - 54, 11, 1, IR[5]); rect(img, x + 2, y0 - 60, 5, 6, IR[2]); rect(img, x - 1, y0 - 30, 11, 2, IR[3]);

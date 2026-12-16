@@ -7,7 +7,7 @@
 //   warp_0..3      the dais, its runes waking (origin: middle of its foot)   warp_town   Bellmourn's: kerbed, two way-stones
 //   warp_room      the rune halo hung over a way room's dais
 // Preview: node tools/art/shrines.mjs out.png
-import { Img, C, clamp, lerp } from './px.mjs';
+import { Img, C, clamp, lerp, hash } from './px.mjs';
 import { ENV as E, INK } from './palette.mjs';
 
 const S = E.stone, I = E.iron, B = E.blood, GR = E.glassR, ICE = E.ice, G = E.gold, CP = E.carpet;
@@ -15,6 +15,18 @@ const ix = (R, i) => R[clamp(i, 0, R.length - 1)];
 // a block of dressed stone: lit top edge, lit east face, shadowed west and foot (the castle's light: upper right)
 function block(img, x, y, w, h, R, b) {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, ix(R, j === 0 ? b + 2 : i === w - 1 ? b + 1 : i === 0 || j === h - 1 ? b - 1 : b));
+}
+// Bellmourn's own frames lay their stone as the town's walls are (tools/art/bm_mat.mjs): a course of stones 9 to 16 wide
+// with joints a step under, each with its top arris lit and one corner of it worn away, its east edge lit on about half,
+// the foot in shade, and here and there a pair of pits low on the face (never a lone px).
+function blockT(img, x, y, w, h, R, b, seed = 0) {
+  for (let a = 0, n = 0; a < w; n++) { const sw = Math.min(w - a, 9 + Math.floor(hash(n, seed, 31) * 8)), worn = hash(n, seed, 32) > 0.5, east = hash(n, seed, 33) > 0.45, end = a + sw >= w;
+    for (let j = 0; j < h; j++) for (let i = 0; i < sw; i++) {
+      let t = (i === sw - 1 && !end) || j === h - 1 || (i === 0 && a === 0) ? b - 1 : j === 0 ? b + 1 : (end && i === sw - 1) || (east && i === sw - 2 && h > 3) ? b + 1 : b;
+      if (j === 0 && (worn ? i === 0 && a > 0 : i === sw - 2 && !end)) t = b - 1;
+      img.px(x + a + i, y + j, ix(R, t)); }
+    if (h >= 4 && hash(n, seed, 34) < 0.5) { const px = x + a + 2 + Math.floor(hash(n, seed, 35) * Math.max(1, sw - 5)); img.px(px, y + h - 2, ix(R, b - 1)); img.px(px + 1, y + h - 2, ix(R, b - 1)); }
+    a += sw; }
 }
 const RUNES = [['x.x', '.x.', 'x.x', '.x.'], ['xxx', '..x', '.x.', 'x..'], ['.x.', 'xxx', '.x.', '.x.'], ['x.x', 'xxx', 'x.x', 'x.x'], ['xx.', '.xx', 'xx.', '.xx'], ['x..', 'xxx', '..x', 'xxx']];
 const rune = (img, k, x, y, c0, c1) => RUNES[k % RUNES.length].forEach((r, j) => { for (let i = 0; i < 3; i++) if (r[i] === 'x') img.px(x + i, y + j, i === 2 || j === 0 ? c1 : c0); });
@@ -40,9 +52,10 @@ function heart(f) {
 // a stepped foot, an eight-sided stem with a collar, a wide bowl with blood standing in it, and two iron thorns that
 // rise from the rim and bend in towards the shard that hangs between their points
 function font(img, cx, y0, o = {}) {
-  block(img, cx - 22, y0 - 4, 44, 4, S, 3); block(img, cx - 17, y0 - 8, 34, 4, S, 4);
+  const bk = o.town ? blockT : block;
+  bk(img, cx - 22, y0 - 4, 44, 4, S, 3, 1); bk(img, cx - 17, y0 - 8, 34, 4, S, 4, 2);
   for (let y = y0 - 24; y < y0 - 8; y++) for (let x = cx - 6; x < cx + 6; x++) { const i = x - (cx - 6); img.px(x, y, ix(S, i < 2 ? 2 : i < 5 ? 3 : i < 9 ? 4 : i < 11 ? 5 : 3)); }   // the stem's facets
-  block(img, cx - 9, y0 - 14, 18, 3, S, 4); rune(img, 0, cx - 1, y0 - 22, B[2], B[3]);
+  bk(img, cx - 9, y0 - 14, 18, 3, S, 4, 3); rune(img, 0, cx - 1, y0 - 22, B[2], B[3]);
   // the bowl: a deep dish, darker under its lip
   for (let j = 0; j < 9; j++) { const hw = Math.round(lerp(9, 19, Math.sqrt(1 - (j / 9)))) ; for (let x = cx - hw; x < cx + hw; x++) { const t = (x - (cx - hw)) / (2 * hw - 1); img.px(x, y0 - 25 - (8 - j) + 0, ix(S, j === 0 ? 6 : t > 0.82 ? 5 : t < 0.16 ? 2 : j > 5 ? 3 : 4)); } }
   for (let x = cx - 16; x < cx + 16; x++) { img.px(x, y0 - 33, ix(B, x > cx + 6 ? 3 : x < cx - 9 ? 1 : 2)); } for (let x = cx - 3; x < cx + 9; x++) img.px(x, y0 - 33, B[4]);   // the blood in it, the light along it
@@ -54,16 +67,20 @@ function saveCastle() { const img = new Img(64, 72); font(img, 32, 72); img.outl
 // Bellmourn's: the font stands before a stele of the town's grey stone, gabled, with a hollow cut for the shard
 function saveTown() {
   const img = new Img(72, 104), cx = 36, y0 = 104;
-  block(img, cx - 30, y0 - 4, 60, 4, S, 3); block(img, cx - 26, y0 - 8, 52, 4, S, 4);
+  blockT(img, cx - 30, y0 - 4, 60, 4, S, 3, 4); blockT(img, cx - 26, y0 - 8, 52, 4, S, 4, 5);
+  // the stele in courses of 12, two stones to a course or three, alternately: each stone's top arris lit (the west half
+  // only where the moon is behind it), a worn corner, and pairs of pits on the lowest courses
   for (let y = 8; y < y0 - 8; y++) for (let x = cx - 16; x < cx + 16; x++) {
     if (y < 24 && Math.abs(x + 0.5 - cx) > (y - 6) * 0.9) continue;                          // the gable
     const hollow = Math.abs(x + 0.5 - cx) < 9 && y > 30 && y < 66 && (y > 39 || Math.hypot(x + 0.5 - cx, y - 39) < 9), i = x - (cx - 16);
-    img.px(x, y, hollow ? ix(S, Math.abs(x + 0.5 - cx) > 7 || y < 33 ? 0 : 1) : ix(S, i > 29 ? 6 : i < 2 ? 2 : (y % 12 === 0 ? 3 : (y + (i >> 3)) % 24 === 5 && i % 8 < 5 ? 5 : 4)));
+    const course = Math.floor(y / 12), ly = y % 12, J = course & 1 ? [10, 21] : [16], n = J.filter((q) => q <= i).length, s0 = n ? J[n - 1] + 1 : 0;
+    const joint = ly === 0 || J.includes(i), worn = ly === 1 && i === s0 && hash(n, course, 41) > 0.5, pit = course >= 6 && ly > 2 && ly < 10 && hash(x >> 1, y, 42) < 0.05;
+    img.px(x, y, hollow ? ix(S, Math.abs(x + 0.5 - cx) > 7 || y < 33 ? 0 : 1) : ix(S, i > 29 ? 6 : i < 2 ? 2 : joint || worn || pit ? 3 : ly === 1 && (i > 12 || hash(n, course, 43) > 0.5) ? 5 : 4));
   }
   for (let x = cx - 18; x < cx + 18; x++) { img.px(x, 68, S[6]); img.px(x, 69, S[3]); }                       // the sill under the hollow
   for (let k = 0; k < 16; k++) { img.px(cx - 1 - k, 8 + Math.round(k / 0.9), S[6]); img.px(cx + k, 8 + Math.round(k / 0.9), S[7]); }   // the gable's lit rake
   rune(img, 2, cx - 1, 17, B[2], B[3]); rune(img, 4, cx - 11, 74, S[2], S[3]); rune(img, 5, cx + 8, 74, S[2], S[3]);
-  font(img, cx, y0 - 8);
+  font(img, cx, y0 - 8, { town: 1 });
   img.outline(INK); return img;
 }
 // the apse behind a rest room's font: a pointed recess with a moulded frame, oxblood hangings looped back either side
@@ -89,7 +106,7 @@ function saveRoom() {
 // either end to mark where to stand. lit 0..3: how awake the runes are.
 function dais(img, cx, y0, lit, o = {}) {
   const c0 = ix(ICE, 1 + lit), c1 = ix(ICE, 3 + lit);
-  block(img, cx - 36, y0 - 3, 72, 3, S, 3); block(img, cx - 30, y0 - 7, 60, 4, S, 4);
+  const bk = o.town ? blockT : block; bk(img, cx - 36, y0 - 3, 72, 3, S, 3, 6); bk(img, cx - 30, y0 - 7, 60, 4, S, 4, 7);
   for (let x = cx - 22; x < cx + 22; x++) img.px(x, y0 - 7, lit ? c1 : ICE[2]);                    // the band of light in the tread
   for (let k = 0; k < 7; k++) rune(img, k, cx - 26 + k * 8, y0 - 5, c0, c0);                       // three rows of the riser hold the runes
   for (const s of [-1, 1]) for (let k = 0; k < 20; k++) {                                         // the horns: thick at the root, curling out and back in
@@ -97,16 +114,16 @@ function dais(img, cx, y0, lit, o = {}) {
     for (let i = 0; i < w; i++) { const x = Math.round(xc - w / 2 + i); img.px(x, y, ix(S, i === w - 1 ? 6 : i === 0 ? 2 : 4)); }
     if (k === 6 || k === 12) rune(img, k, Math.round(xc) - 1, y - 2, c0, c1);
   }
-  if (o.kerb) for (const s of [-1, 1]) { block(img, cx + s * 44 - 4, y0 - 12, 8, 12, S, 3); block(img, cx + s * 44 - 5, y0 - 14, 10, 2, S, 4); }
+  if (o.kerb) for (const s of [-1, 1]) { bk(img, cx + s * 44 - 4, y0 - 12, 8, 12, S, 3, 8 + s); bk(img, cx + s * 44 - 5, y0 - 14, 10, 2, S, 4, 10 + s); }
 }
 function warp(lit) { const img = new Img(88, 36); dais(img, 44, 36, lit); img.outline(INK); return img; }
 // Bellmourn's: kerb stones at the ends and two tall way-stones behind, a lantern of cold light on each
 function warpTown(lit) {
   const img = new Img(120, 100), cx = 60, y0 = 100;
-  for (const s of [-1, 1]) { const x0 = cx + s * 50 - 5; for (let y = 18; y < y0; y++) { const w = y < 26 ? 4 + ((y - 18) >> 1) : 9; for (let i = 0; i < w; i++) { const x = x0 + ((9 - w) >> 1) + i; img.px(x, y, ix(S, i === w - 1 ? 5 : i === 0 ? 1 : (y % 14 === 3 ? 2 : 3))); } }
+  for (const s of [-1, 1]) { const x0 = cx + s * 50 - 5; for (let y = 18; y < y0; y++) { const w = y < 26 ? 4 + ((y - 18) >> 1) : 9; for (let i = 0; i < w; i++) { const x = x0 + ((9 - w) >> 1) + i; img.px(x, y, ix(S, i === w - 1 ? (y > 30 && hash(y >> 2, s, 44) > 0.8 ? 4 : 5) : i === 0 ? 1 : (y % 14 === 3 ? 2 : y > 66 && i < w - 2 && hash((x - i + (i >> 1)) >> 0, y, 45 + s) < 0.06 ? 2 : 3))); } }
     rune(img, s > 0 ? 1 : 3, x0 + 3, 40, ICE[2 + lit], ICE[3 + lit]); rune(img, s > 0 ? 5 : 0, x0 + 3, 56, ICE[1 + lit], ICE[2 + lit]);
     for (let j = 0; j < 7; j++) for (let i = 0; i < 5; i++) img.px(x0 + 2 + i, 8 + j, j === 0 || j === 6 ? I[3] : i === 0 || i === 4 ? I[2] : ix(ICE, 4 + (lit > 1 ? 1 : 0) + (i === 2 && j === 3 ? 1 : 0))); img.px(x0 + 4, 6, I[4]); img.px(x0 + 4, 7, I[3]); for (let y = 15; y < 18; y++) img.px(x0 + 4, y, I[3]); }
-  dais(img, cx, y0, lit, { kerb: true });
+  dais(img, cx, y0, lit, { kerb: true, town: 1 });
   img.outline(INK); return img;
 }
 // over a way room's dais: an iron hoop hung flat on four chains, seen from below its rim, set with shards of ice
