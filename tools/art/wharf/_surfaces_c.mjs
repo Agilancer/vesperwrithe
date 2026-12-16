@@ -63,9 +63,9 @@ function blackSilt() {
   glyph(im, 70, 60, '..a..|.abc.|abbbc|.dbc.|..d..', { a: BN[2], b: BN[1], c: BN[3], d: BN[0] });
   // eel burrows: a U in section, two shafts down from just under the crust joined by a curve, dark, lit on the lower inside wall;
   // and burrows cut across lower down, round dark mouths with a lit lower lip
-  for (const [hx, w, d] of [[14, 11, 16], [62, 9, 22], [100, 13, 13]]) {
-    for (let j = 3; j < 3 + d; j++) for (const sx of [hx, hx + w]) { T(im, sx, j, EA, 0); T(im, sx + 1, j, EA, 0); T(im, sx + 2, j, EA, 2.6); }
-    for (let i = 0; i <= w; i++) { const yy = 3 + d + Math.round(3 * Math.sin((Math.PI * i) / w)); T(im, hx + i, yy, EA, 0); T(im, hx + i + 1, yy, EA, 0); T(im, hx + i, yy + 1, EA, 0); T(im, hx + i, yy + 2, EA, 2.6); } }
+  for (const [hx, w, d] of [[14, 15, 8], [62, 13, 11], [100, 16, 7]]) {
+    for (const sx of [hx, hx + w]) { glyph(im, sx - 1, 3, 'abba|.bb.', { a: EA[1], b: EA[0] }); for (let j = 5; j < 3 + d; j++) T(im, sx, j, EA, 0.2); }
+    for (let i = 0; i <= w; i++) { const yy = 3 + d + Math.round(2 * Math.sin((Math.PI * i) / w)); T(im, hx + i, yy, EA, 0.2); } }
   for (const [mx, my] of [[36, 52], [88, 78], [20, 96], [110, 110], [50, 118]]) glyph(im, mx, my, '.aa.|abba|abba|.cc.', { a: EA[0], b: EA[0], c: EA[3] });
   // the surface: a wet crust with one unbroken sheen of moon on it
   for (let x = 0; x < S; x++) { T(im, x, 0, CL, 3); T(im, x, 1, EA, 2.4); T(im, x, 2, EA, 1.4); }
@@ -80,7 +80,7 @@ function oysterMidden() {
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const inB = bands.some(([a, b]) => y >= a && y < b); T(im, x, y, inB ? DT : EA, inB ? 0.7 : 1.6 + (y % 3 === 0 ? 0.3 : 0)); }
   // whole shells 4 to 6 long lying in layers, cupped up or down, a lit top edge and a dark underside, packed in dark silt
   bands.forEach(([a, b], n) => { for (let r = a + 2; r < b - 1; r += 3) { let x = Math.floor(h3(r, n, 1) * 5);
-      while (x < S + 4) { const w = 4 + Math.floor(h3(x, r, 2) * 3), cup = h3(x, r, 3) < 0.5 ? 1 : -1, yy = r + Math.floor(h3(x, r, 4) * 2), bb = 1 + h3(x, r, 5) * 0.8;
+      while (x < S + 4) { const w = 4 + Math.floor(h3(x, r, 2) * 3), cup = h3(x, r, 3) < 0.5 ? 1 : -1, yy = r + Math.floor(h3(x, r, 4) * 2), bb = 0.3 + h3(x, r, 5) * 0.7;
         for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1, dy = e ? (cup > 0 ? -1 : 0) : (cup > 0 ? 0 : -1); T(im, x + i, yy + dy, BN, bb + (i === w - 1 ? 0.5 : 0)); T(im, x + i, yy + dy + 1, BN, bb - 1.1); }
         x += w + 1 + Math.floor(h3(x, r, 6) * 3); } } });
   for (let x = 0; x < S; x++) { T(im, x, 0, BN, 1.6); T(im, x, 1, BN, 0.8); T(im, x, 2, DT, 1.2); T(im, x, 3, DT, 0.6); }

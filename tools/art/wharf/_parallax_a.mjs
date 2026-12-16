@@ -44,22 +44,25 @@ export function farRoofs(B, yb, o = {}) { const sd = o.seed ?? 3; let x = o.x0 ?
   while (x < end) { const w = 26 + Math.floor(hash(x, 1, sd) * 46), h = (o.h0 ?? 26) + Math.floor(hash(x, 2, sd) * (o.dh ?? 34)), k = hash(x, 3, sd); K.boards(B, x, yb - h, x + w, yb, { seed: x, bw: 6, b: 1.2 });
     if (k < 0.5) K.gable(B, x - 1, x + w + 1, yb - h, 10 + Math.floor(hash(x, 4, sd) * 12), { seed: x, bw: 6, finial: false, bb: 2 }); else K.eave(B, x - 2, x + w + 2, yb - h - 3, 3);
     if (hash(x, 5, sd) > 0.6) { const px = x + 6 + Math.floor(hash(x, 6, sd) * (w - 14)), py = yb - h + 8 + Math.floor(hash(x, 7, sd) * Math.max(1, h - 20)); B.L.push((T) => ember(T, px, py, 4, 6, { dim: 1 })); }
-    x += w + 2 + Math.floor(hash(x, 8, sd) * 10); } }
-// a silt mound heaped against a wall's foot: rising from the water line at its ends to `h` over it, level strata, a wet sheen on top
-export function mound(B, xa, xb, yW, h, sd = 1) { for (let x = xa; x < xb; x++) { const q = (x - xa) / (xb - xa), p = Math.min(1, Math.min(q, 1 - q) * 5), top = yW - Math.round(h * p * (0.75 + 0.25 * pn(x, 16, sd))); for (let y = top; y < yW + 3; y++) { const d = y - top; B.px(x, y, d === 0 ? Cd[2] : d === 1 ? Dt[2] : at(((y >> 2) & 1) ? Dt : Ea, 1.3)); } if (hash(x >> 1, 2, sd) > 0.9 && top < yW - 3) { B.px(x, top + 2, Bn[1]); B.px(x + 1, top + 2, Bn[0]); } } }
+    x += w; } }
+// a silt mound slumped against a wall's foot: falling to the water line at both ends from `h` over it, black-brown under a wet crest that takes the moon
+// in long glints, shell clusters near the crest; no strata
+export function mound(B, xa, xb, yW, h, sd = 1) { for (let x = xa; x < xb; x++) { const q = (x - xa) / (xb - xa), p = Math.pow(Math.max(0, Math.sin(q * Math.PI)), 0.55), top = yW - Math.round(h * p * (0.85 + 0.15 * pn(x, 32, sd)));
+    for (let y = top; y < yW + 3; y++) { const d = y - top; B.px(x, y, d === 0 ? (pn(x, 16, sd + 2) > 0.55 ? Cd[3] : Cd[2]) : d === 1 ? Dt[1] : d < 4 ? Ea[1] : K.vnoise(x / 30, y / 9, sd) > 0.72 ? Ea[1] : Dt[0]); }
+    if (hash(x >> 2, 2, sd) > 0.8 && (x & 3) === 0 && top < yW - 6) { const y = top + 3 + Math.floor(hash(x, 3, sd) * 4); B.px(x, y, Bn[1]); B.px(x + 1, y, Bn[0]); B.px(x, y + 1, Bn[0]); if (hash(x, 4, sd) > 0.5) B.px(x + 2, y + 1, Bn[1]); } } }
 
 // 1: the drowned row: the river backed up and the silt came with it: ground storeys gone, black silt heaped to the first-floor sills, the lower loopholes half choked
 export const drownedRow = strip(256, { top: 0.8, bot: 4.3, moon: [436, 36, 10], clouds: [[70, 7, 3, 300, 190], [28, 4, 8, 40, 120]], stars: [120, 26] }, [
-  { t: 0.58, fn: (B, H) => farRoofs(B, 226, { seed: 4, h0: 22, dh: 30 }) },
-  { mist: [226, 22, 5, 1] },
-  { t: 0.16, fn: (B, H) => { const yS = 262;
+  { t: 0.58, fn: (B, H) => farRoofs(B, 212, { seed: 4, h0: 22, dh: 30 }) },
+  { mist: [212, 22, 5, 1] },
+  { t: 0.16, fn: (B, H) => { const yS = 274;
     shearInto(B, warehouse({ H, x0: 6, w: 120, yS, seed: 1, lh: 64, roof: 'gable', rise: 46, wins: [[24, 0, false, -1], [104, 0, true], [24, 1, false], [104, 1, false, 1]] }), yS, 1 / 40);
     shearInto(B, warehouse({ H, x0: 142, w: 88, yS, seed: 2, lh: 44, roof: 'lucam', b: 1.5, wins: [[16, 0, false], [72, 0, false], [72, 1, false]] }), yS, -1 / 30);
     shearInto(B, warehouse({ H, x0: 246, w: 148, yS, seed: 3, st: [86, 82], clad: 'boards', lh: 100, roof: 'gable', rise: 54, gfill: 'strakes', wins: [[22, 0, false, 1], [52, 0, false], [22, 1, true], [52, 1, false], [134, 0, false], [134, 1, false]] }), yS, 1 / 64);
     shearInto(B, warehouse({ H, x0: 410, w: 94, yS, seed: 4, st: [84, 78], lh: 30, roof: 'broken', wins: [[72, 0, false, -1], [72, 1, false]] }), yS, -1 / 22); } },
-  { water: { y: 230, depth: 26, seed: 3 } },
-  { t: 0.1, rim: false, fn: (B, H) => { mound(B, -6, 136, 230, 10, 1); mound(B, 136, 238, 230, 8, 2); mound(B, 240, 402, 230, 11, 3); mound(B, 404, 508, 230, 9, 4);
-    for (const [cx, h, s] of [[134, 42, 1], [239, 28, 2], [402, 50, 3]]) K.pile(B, cx, 230 - h, 256, { w: 8, tide: 226, top: s === 2 ? 'broken' : 'round', seed: s, b: 1.2 }); } },
+  { water: { y: 214, depth: 42, seed: 3 } },
+  { t: 0.1, rim: false, fn: (B, H) => { mound(B, -14, 140, 214, 24, 1); mound(B, 130, 246, 214, 20, 2); mound(B, 234, 412, 214, 24, 3); mound(B, 398, 520, 214, 21, 4);
+    for (const [cx, h, s] of [[134, 46, 1], [240, 34, 2], [404, 52, 3]]) K.pile(B, cx, 214 - h, 236, { w: 8, tide: 206, top: s === 2 ? 'broken' : 'round', seed: s, b: 1.2 }); } },
 ]);
 
 // net-lofts: tall narrow tarred towers on the shingle, a door 64 tall at the foot, a loft door with a davit arm, flat steep gables

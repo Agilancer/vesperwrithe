@@ -74,33 +74,39 @@ export function padlock(img, cx, y, R = I) { for (const [i, j, t] of [[-2, 1, 3]
 export function rust(img, x, y, len, o = {}) { for (let j = 0; j < len; j++) { const X = x + (j > len * 0.6 ? (o.drift ?? 1) : 0), c = j < 2 ? RU[2] : j < len * 0.6 ? RU[1] : RU[0]; on(img, X, y + j, c); if (o.w2 && j < len - 2) on(img, X + 1, y + j, j < 3 ? RU[1] : RU[0]); } }
 
 // ---------------------------------------------------------------- flint and freestone
-// one flint nodule in a cell. knap: the split face (dark glassy, rippled round a bulb at the lower left, a 2..3 px gleam up right, a broken
-// cortex rind where the edge curls toward the light); whole: a knobbly white cortex with a chipped glassy bite. tone shifts the face +-1.
-export function nodule(img, cx, cy, rx, ry, o = {}) { const seed = o.seed ?? 1, knap = o.knap !== false, s1 = H(seed, 1, 9) * 6.28, s2 = H(seed, 2, 9) * 6.28, tone = o.tone ?? 0, F = o.F || ST;
-  const r = (a) => 1 + 0.14 * Math.sin(2 * a + s1) + 0.09 * Math.sin(3 * a + s2);
-  const bxp = cx - rx * 0.5, byp = cy + ry * 0.45, rind = Math.max(0.14, 1.15 / Math.min(rx, ry));
-  for (let y = Math.floor(cy - ry * 1.3); y <= Math.ceil(cy + ry * 1.3); y++) for (let x = Math.floor(cx - rx * 1.3); x <= Math.ceil(cx + rx * 1.3); x++) {
+// one flint nodule. knap: the split face, a dark glassy plane (deep / stone) with its upper right facet a step lighter, one or two ripple
+// arcs round the bulb of percussion at the lower left, a 2..3 px conchoidal gleam up right, a broken white cortex rind only along the lit
+// upper right edge (bone 1, its brightest point bone 2) and a shadowed lower left edge; whole: a knobbly grey-white cortex with a glassy bite.
+// o.tone shifts the face (-1 blacker for flushwork), o.rind 0..1 how much of the lit edge keeps its rind
+export function nodule(img, cx, cy, rx, ry, o = {}) { const seed = o.seed ?? 1, knap = o.knap !== false, s1 = H(seed, 1, 9) * 6.28, s2 = H(seed, 2, 9) * 6.28, tone = o.tone ?? 0, rindAmt = o.rind ?? 0.6;
+  const NV = 5 + Math.floor(H(seed, 7, 2) * 3), RV = Array.from({ length: NV }, (_, k) => 0.82 + H(seed, k, 11) * 0.3), a0 = H(seed, 8, 3) * 6.28;
+  const r = (a) => { const f = (((a - a0) / (Math.PI * 2)) % 1 + 1) % 1 * NV, k = Math.floor(f), t = f - k; return RV[k % NV] * (1 - t) + RV[(k + 1) % NV] * t + 0.02 * Math.sin(3 * a + s1 + s2); }, edgeW = 1.05 / Math.min(rx, ry);
+  const bxp = cx - rx * 0.55, byp = cy + ry * 0.5, ripW = 2.2 + H(seed, 5, 1) * 1.2;
+  for (let y = Math.floor(cy - ry * 1.25); y <= Math.ceil(cy + ry * 1.25); y++) for (let x = Math.floor(cx - rx * 1.25); x <= Math.ceil(cx + rx * 1.25); x++) {
     const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = Math.hypot(u, v), a = Math.atan2(v, u), R0 = r(a); if (d > R0) continue;
-    const e = d / R0, lit = (u * 0.6 - v * 0.8) / Math.max(0.3, d); let c;
-    if (knap) { const rindHere = e > 1 - rind && H(Math.floor((a + 3.2) * 1.6), seed, 4) > (o.rindLess ?? 0.35);
-      if (rindHere) c = BN[lit > 0.35 ? 2 : lit > -0.3 ? 1 : 0];
-      else if (e > 1 - rind * 0.9 && lit < -0.3) c = DP[1];
-      else { const rip = Math.floor(Math.hypot(x + 0.5 - bxp, (y + 0.5 - byp) * 1.25) / 2.4) % 3; let t = 2 + tone + (lit * d > 0.4 ? 1 : 0) - (rip === 0 && e < 0.85 ? 1 : 0); c = t <= 1 ? DP[cl(t + 1, 1, 3)] : F[cl(t, 1, 4)]; } }
-    else { const kn = H(Math.floor(x / 2), Math.floor(y / 2), seed + 3); let t = 1 + (lit * d > 0.45 ? 1 : lit * d < -0.35 ? -1 : 0) - (kn > 0.84 ? 1 : 0); c = BN[cl(t, 0, 2)]; }
+    const e = d / R0, lit = u * 0.6 - v * 0.8; let c;
+    if (knap) { const edge = e > 1 - edgeW;
+      if (edge && lit > 0.2 && H(Math.floor((a + 3.2) * 1.3), seed, 4) < rindAmt) c = BN[lit > 0.75 && rx > 3 ? 2 : 1];
+      else if (edge && lit < -0.25) c = DP[1];
+      else { const rd = Math.hypot(x + 0.5 - bxp, (y + 0.5 - byp) * 1.3), rip = (rd / ripW) % 1, ring = Math.floor(rd / ripW); let t = 2 + tone + (lit > 0.3 ? 1 : 0);
+        if (rip < 0.38 && ring >= 1 && ring <= 2 && e < 0.86) t -= 1; c = t <= 1 ? DP[cl(t + 1, 1, 3)] : ST[cl(t, 2, 4)]; } }
+    else { const kn = H(Math.floor(x / 2), Math.floor(y / 2), seed + 3); let t = 1 + (lit > 0.35 ? 1 : lit < -0.35 ? -1 : 0) - (kn > 0.86 && e < 0.8 ? 1 : 0); c = BN[cl(t, 0, 2)]; }
     img.px(x, y, c); }
-  if (knap && rx >= 2.6 && ry >= 2.2) { const gx = Math.round(cx + rx * 0.2), gy = Math.round(cy - ry * 0.3); img.px(gx, gy, ST[5]); img.px(gx + 1, gy, ST[6]); if (rx >= 3.5) img.px(gx + 1, gy + 1, ST[5]); }
+  if (knap && rx >= 2.6 && ry >= 2.2) { const gx = Math.round(cx + rx * 0.15), gy = Math.round(cy - ry * 0.25); img.px(gx, gy, ST[5]); img.px(gx + 1, gy, ST[6]); if (rx >= 3.6) img.px(gx + 1, gy + 1, ST[5]); }
   if (!knap && rx >= 3) { const bx0 = Math.round(cx - rx * 0.1), by0 = Math.round(cy); for (const [p, q, c] of [[0, 0, ST[2]], [1, 0, ST[3]], [0, 1, DP[2]], [1, 1, ST[2]]]) img.px(bx0 + p, by0 + q, c); } }
-// coursed knapped flint in lime mortar over a rect (o.ch course height 6..8, o.gallet: small flint chips pressed into the joints, o.mortar base)
-export function flintWall(img, x, y, w, h, o = {}) { const ch = o.ch ?? 7, seed = o.seed ?? 3, mb = o.mortar ?? 1;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = H((x + i) >> 2, (y + j) >> 1, seed + 50); img.px(x + i, y + j, LM[cl(mb + (q > 0.86 ? 1 : 0) - (q < 0.08 ? 1 : 0), 0, 4)]); }
-  for (let r = 0, yy = y; yy < y + h; r++, yy += ch) { let xx = x - Math.floor(H(r, seed, 2) * 6);
-    while (xx < x + w + 4) { const nw = 4 + Math.floor(H(xx, r, seed) * 5), nh = ch - 1 - (H(r, xx, seed + 1) > 0.6 ? 1 : 0), ccx = xx + nw / 2, ccy = yy + (ch - 1) / 2 + (H(xx, r, seed + 2) > 0.7 ? 0.5 : 0);
-      const sub = new Img(nw + 6, nh + 6); nodule(sub, (nw + 6) / 2, (nh + 6) / 2, nw / 2, nh / 2, { seed: xx * 7 + r * 13 + seed, knap: H(xx, r, seed + 3) > 0.1, tone: H(r, xx, seed + 4) < 0.3 ? -1 : H(r, xx, seed + 4) > 0.85 ? 1 : 0 });
-      for (let j = 0; j < sub.h; j++) for (let i = 0; i < sub.w; i++) { if (!sub.a(i, j)) continue; const X = Math.round(ccx - sub.w / 2) + i, Y = Math.round(ccy - sub.h / 2) + j; if (X >= x && X < x + w && Y >= y && Y < y + h) img.px(X, Y, sub.get(i, j)); }
-      // a shadow under the nodule's lower left edge in the mortar
-      for (let i = 0; i < nw - 1; i++) { const X = Math.round(ccx - nw / 2) + i, Y = Math.round(ccy + nh / 2) + 1; if (X >= x && X < x + w && Y < y + h && img.get(X, Y) === LM[mb]) img.px(X, Y, LM[cl(mb - 1, 0, 4)]); }
-      if (o.gallet) { const gx = Math.round(ccx + nw / 2) + 1, gy = yy + 2 + Math.floor(H(xx, r, seed + 6) * (ch - 4)); if (gx < x + w - 1 && gy < y + h - 1) { img.px(gx, gy, DP[2]); img.px(gx, gy + 1, ST[2]); } }
-      xx += nw + 1 + (H(xx, r, seed + 5) > 0.7 ? 1 : 0); } }
+// coursed knapped flint in lime mortar over a rect: nodules 5..9 wide nearly touching in rough courses (o.ch 6..8), a 1 px pale joint web,
+// a shadow line under each nodule. o.gallet presses small flint chips into the wider joints; o.tone -1 for the black flint of flushwork;
+// o.whole how many nodules show their white cortex instead of a split face; o.mortar the joint tone (limeH 0..2)
+export function flintWall(img, x, y, w, h, o = {}) { const ch = o.ch ?? 7, seed = o.seed ?? 3, mb = o.mortar ?? 1, nw0 = o.nw ?? 5, nwr = o.nwr ?? 5;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, LM[mb]);
+  const tmp = new Img(w + 20, h + 20);
+  for (let r = 0, yy = 0; yy < h + ch; r++, yy += ch) { let xx = -Math.floor(H(r, seed, 2) * 7) - 2;
+    while (xx < w + 6) { const nw = nw0 + Math.floor(H(xx + 40, r, seed) * nwr), nh = ch - (H(r, xx + 40, seed + 1) > 0.65 ? 1 : 0), gap = H(xx + 40, r, seed + 5) > 0.75 ? 2 : 1;
+      const ccx = xx + nw / 2, ccy = yy + (ch - 1) / 2 + (H(xx + 40, r, seed + 2) > 0.6 ? 0.5 : 0) - (H(xx + 41, r, seed + 2) > 0.8 ? 0.5 : 0), k = H(xx + 40, r, seed + 3), tn = H(r, xx + 40, seed + 4);
+      nodule(tmp, ccx + 10, ccy + 10, nw / 2 + 0.2, nh / 2 + 0.1, { seed: xx * 7 + r * 13 + seed, knap: k > (o.whole ?? 0.08), tone: (o.tone ?? 0) + (tn < 0.3 ? -1 : 0), rind: o.rind ?? 0.55 });
+      if (o.gallet && gap === 2) { const gx = Math.round(ccx + nw / 2) + 11, gy = yy + 10 + 1 + Math.floor(H(xx, r, seed + 6) * (ch - 4)); tmp.px(gx, gy, ST[3]); tmp.px(gx, gy + 1, DP[2]); tmp.px(gx + 1, gy + 1, ST[2]); }
+      xx += nw + gap; } }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (tmp.a(i + 10, j + 10)) img.px(x + i, y + j, tmp.get(i + 10, j + 10)); else if (tmp.a(i + 10, j + 9) && !tmp.a(i + 9, j + 10)) img.px(x + i, y + j, LM[cl(mb - 1, 0, 4)]); else if (tmp.a(i + 10, j + 9)) img.px(x + i, y + j, LM[cl(mb - 1, 0, 4)]); }
   return img; }
 // a dressed freestone block: box-lit, tooled in 2..3 px strokes, the arrises chipped
 export function ashlar(img, x, y, w, h, o = {}) { const R = o.R || LM, b = o.b ?? 2, seed = o.seed ?? 4;
@@ -131,6 +137,21 @@ export function heap(img, x, yb, w, h, R, b, o = {}) { const cs = o.cs ?? 5, see
   for (let i = 0; i < w; i++) { const t = Math.round(h * prof((i + 0.5) / w)); tops.push(t); for (let j = 0; j < t; j++) { const X = x + i, Y = yb - t + j, c = cell(i + 100, Y + 100), lx = (i + 100 - c.bxx) / cs, ly = (Y + 100 - c.byy) / cs; let tn = b + (c.bh < 0.28 ? -1 : c.bh > 0.74 ? 1 : 0);
       const lit = lx * 0.6 - ly * 0.8; if (lit > 0.4) tn += 1; else if (lit < -0.45) tn -= 1; if (c.d2 - c.d1 < 0.2) tn -= 1; if (j === 0 && !o.softTop) tn += 1; if (o.face && o.face(i, j, t)) tn += o.faceT ?? 0;
       img.px(X, Y, idx(R, tn)); } }
+  return tops; }
+// a heap of thrown earth on the foot line yb, profile prof(u) -> 0..1: bands by depth (o.layers: [[depth px, R, b], ...] from the crest down,
+// the last one to the foot), lit by the slope (the flank facing the moon a step up, the other a step down), clods with lit tops and shadowed feet
+// scattered over it (o.clods per 100 px), no cell edges (it is cohesive clay, not rubble). Returns the crest height per column.
+export function earthHeap(img, x, yb, w, h, prof, o = {}) { const seed = o.seed ?? 5, layers = o.layers || [[99, DT, 3]], tops = [];
+  for (let i = 0; i < w; i++) tops.push(Math.max(1, Math.round(h * prof((i + 0.5) / w))));
+  const layerAt = (i, depth) => { let acc = 0; for (const L of layers) { acc += L[0] + Math.round((H(i >> 3, acc, seed) - 0.5) * 3); if (depth < acc) return L; } return layers[layers.length - 1]; };
+  const foot = o.foot, footH = (i) => foot ? foot[0] + Math.round((H(i >> 2, 9, seed) - 0.5) * 3 + Math.sin((i + seed) * 0.21) * 1.5) : -1;
+  for (let i = 0; i < w; i++) { const t = tops[i], sl = (tops[Math.min(w - 1, i + 2)] - tops[Math.max(0, i - 2)]) / 4, lit = sl < -0.25 ? 1 : sl > 0.45 ? -1 : 0;
+    for (let j = 0; j < t; j++) { const depth = j, L = (t - j) <= footH(i) ? foot : layerAt(i, depth), q = H((x + i) >> 2, (yb - t + j) >> 1, seed + 7); let tn = L[2] + (j < 3 ? lit : (lit > 0 && j < 9 ? 1 : 0)) + (j === 0 ? 1 : 0) - (j > t - 3 ? 1 : 0) + (q > 0.9 ? -1 : 0);
+      img.px(x + i, yb - t + j, idx(L[1], tn)); } }
+  const n = Math.round(w / 100 * (o.clods ?? 14));
+  for (let k = 0; k < n; k++) { const i = 3 + Math.floor(H(k, 1, seed) * (w - 8)), t = tops[i]; if (t < 6) continue; const cw = 3 + Math.floor(H(k, 2, seed) * 3), chh = 2 + (cw > 4 ? 1 : 0), j = 1 + Math.floor(Math.pow(H(k, 3, seed), 1.6) * (t - chh - 2)), L = (t - j) <= footH(i) ? foot : layerAt(i, j), X = x + i, Y = yb - t + j;
+    for (let q = 0; q < chh; q++) for (let p = 0; p < cw; p++) { if ((p === 0 || p === cw - 1) && (q === 0 || q === chh - 1) && cw > 3) continue; img.px(X + p, Y + q, idx(L[1], L[2] + (q === 0 ? 1 : 0) + (p === cw - 1 ? 1 : 0) - (q === chh - 1 && q > 0 ? 0 : 0))); }
+    for (let p = 0; p < cw; p++) if (Y + chh < yb && img.a(X + p, Y + chh)) img.px(X + p, Y + chh, idx(L[1], L[2] - 1)); }
   return tops; }
 // a cut turf sod seen side-on: grass blade crust on top, a root mat, clay under; w x h at (x, y)
 export function sod(img, x, y, w, h, o = {}) { const seed = o.seed ?? 2;

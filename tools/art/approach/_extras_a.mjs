@@ -39,16 +39,14 @@ const ruts = (img) => { for (const [y0, sd, a, b] of [[0, 1, 1, 46], [4, 2, 3, 4
     if (e < 2) { img.px(x, y + 1, DP[1]); continue; } img.px(x, y, e < 5 ? DP[3] : BAS[4]); img.px(x, y + 1, DP[0]); img.px(x, y + 2, grit ? BAS[3] : DP[1]); }
   for (let x = 28; x < 36; x++) { img.px(x, 6, x === 28 || x === 35 ? DP[0] : DP[2]); } hl(img, 31, 6, 2, ST[4]); };
 
-// a quarryman's drill-hole row on a split face: under the block's lit top arris, half-round channels left by plug-and-feather (the inner wall
-// facing the moon lit, the far one dark, the round of the drill tip at each foot), one iron plug still driven between its feathers, its head
-// mushroomed by the hammer, rust run down under it
-const drill = (img) => { for (let x = 1; x < 41; x++) { const e = x < 3 || x > 38; img.px(x, 0, DP[0]); img.px(x, 1, e ? BAS[5] : BAS[6]); if (!e) img.px(x, 2, BAS[4]); }
-  const xs = [3, 11, 19, 28, 35], lens = [11, 11, 12, 10, 11];
-  xs.forEach((x, k) => { const L = lens[k], y0 = 2; for (let j = 0; j < L; j++) { const end = j === L - 1; img.px(x, y0 + j, end ? DP[0] : j === 0 ? BAS[6] : BAS[5]); img.px(x + 1, y0 + j, end ? DP[1] : BAS[4]); img.px(x + 2, y0 + j, end ? DP[0] : BAS[2]); if (!end) img.px(x + 3, y0 + j, DP[0]); }
-    img.px(x + 1, y0 + L, BAS[5]); img.px(x + 2, y0 + L, BAS[5]); });
-  const wx = 28; rc(img, wx - 1, 0, 6, 2, I[2]); hl(img, wx - 1, 0, 6, I[4]); img.px(wx + 4, 1, I[3]); hl(img, wx - 1, 2, 6, DP[0]);
-  vl(img, wx, 3, 4, I[1]); vl(img, wx + 3, 3, 4, I[3]); rc(img, wx + 1, 3, 2, 3, I[2]); vl(img, wx + 2, 3, 3, I[3]); img.px(wx + 1, 6, I[1]);
-  for (let j = 0; j < 9; j++) { img.px(wx + 1, 7 + j, j < 4 ? RU[1] : RU[0]); if (j < 3) img.px(wx + 2, 7 + j, RU[0]); } };
+// a quarryman's drill-hole row on a split face: half-round channels left by plug-and-feather, each rounded at both ends (the inner wall facing
+// the moon lit, the far one dark), set at a slight stagger as they were drilled; one iron plug still between its feathers, sunk flush in its
+// hole, rust run from it. No ledge over them, so nothing reads as teeth under a rail.
+const drill = (img) => { const xs = [2, 10, 19, 27, 36], tops = [2, 1, 3, 1, 2], lens = [11, 12, 10, 13, 11];
+  xs.forEach((x, k) => { const y0 = tops[k], L = lens[k]; for (let j = 0; j < L; j++) { const end = j === 0 || j === L - 1; img.px(x, y0 + j, end ? DP[1] : BAS[5]); img.px(x + 1, y0 + j, end ? DP[0] : BAS[3]); img.px(x + 2, y0 + j, end ? DP[1] : DP[0]); if (!end) img.px(x + 3, y0 + j, DP[1]); }
+    hl(img, x, y0 + L, 3, BAS[5]); });
+  const wx = 27, wy = 3; rc(img, wx, wy, 3, 5, I[2]); hl(img, wx, wy, 3, I[4]); vl(img, wx + 2, wy + 1, 4, I[3]); vl(img, wx - 1, wy + 1, 4, I[1]); vl(img, wx + 3, wy + 1, 4, I[3]); img.px(wx + 1, wy + 2, I[1]);
+  for (let j = 0; j < 7; j++) { img.px(wx + 1, wy + 5 + j, j < 3 ? RU[1] : RU[0]); if (j < 2) img.px(wx + 2, wy + 5 + j, RU[0]); } };
 
 // rust bled from an iron spike: a square head driven in, fresh rust round it, the stain run down the stone in a broad fan that thins and breaks
 // as it goes, darker streaks where the water ran most
@@ -61,13 +59,15 @@ const spikeRust = (img) => { const prof = [4, 5, 5, 6, 6, 6, 5, 6, 5, 5, 4, 5, 4
 const mark = (img) => { const dev = flameHorns(new Img(24, 24), 12, 17, 12, () => {}), m = (x, y) => { const d = Math.hypot(x + 0.5 - 12, y + 0.5 - 12); return (d > 9.6 && d < 11.4) || !!dev.get(x, y); };
   for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (m(x, y)) { const top = !m(x, y - 1), rt = !m(x + 1, y), bot = !m(x, y + 1), lf = !m(x - 1, y); img.px(x, y, top || rt ? DP[0] : bot || lf ? BAS[5] : DP[2]); } };
 
-// crows' lime under a roost crevice: the crevice dark over a lit lip crusted white, the splash broad under it and running down in uneven
-// streaks that end in drops, a black feather caught in the crevice
-const lime = (img) => { hl(img, 3, 2, 10, DP[0]); hl(img, 4, 1, 8, DP[1]); hl(img, 3, 3, 10, BAS[5]);
-  blob(img, 7.5, 6, 4.5, 2.4, 6, (x, y, d, u, v) => img.px(x, y, d > 0.75 ? (u > 0.2 ? BN[2] : FB[2]) : u + -v > 0.3 ? BN[2] : BN[1]), 0.3);
-  for (const [x, y0, len, w] of [[6, 8, 12, 2], [10, 8, 7, 1], [4, 8, 4, 1]]) for (let j = 0; j < len; j++) { const ww = j > len * 0.6 ? 1 : w; for (let i = 0; i < ww; i++) img.px(x + i, y0 + j, i === ww - 1 && ww > 1 ? BN[2] : BN[1]); if (j === len - 1) { img.px(x, y0 + j + 1, BN[1]); img.px(x, y0 + j + 2, FB[2]); } }
-  for (const [x, y] of [[12, 13], [3, 15]]) { img.px(x, y, BN[1]); img.px(x + 1, y, BN[2]); img.px(x, y + 1, FB[2]); }
-  for (let i = 0; i < 5; i++) { img.px(12 + i, 1 + (i >> 1), i === 0 ? DP[3] : DP[1]); if (i > 0 && i < 4) img.px(12 + i, (i >> 1), DP[3]); } };
+// crows' lime under a roost crevice: the crevice a dark slot with a lit lower lip, the lime caked thick along the lip and smeared down the
+// face below it in one uneven run with splashes thrown wide of it (never two legs under a head), chalk-white only where it is thickest,
+// a black feather caught at the lip
+const lime = (img) => { for (let x = 1; x < 14; x++) { const e = x < 3 || x > 11; img.px(x, 2, e ? DP[1] : DP[0]); if (!e) img.px(x, 1, DP[1]); }
+  for (let x = 2; x < 13; x++) { img.px(x, 3, x > 9 ? BN[2] : x > 4 ? BN[1] : BAS[5]); if (x > 4 && x < 12) img.px(x, 4, x > 8 ? BN[1] : FB[2]); if (x > 6 && x < 11) img.px(x, 5, x > 8 ? BN[2] : BN[1]); }
+  for (let j = 0; j < 14; j++) { const x = 8 + (j > 4 ? 1 : 0) - (j > 10 ? 1 : 0), w = j < 6 ? 2 : 1; for (let i = 0; i < w; i++) img.px(x + i, 6 + j, i === w - 1 && w > 1 ? BN[2] : BN[1]); }
+  img.px(8, 20, FB[2]); img.px(9, 20, FB[2]);
+  for (const [x, y] of [[3, 7], [12, 9], [5, 13], [13, 15]]) { img.px(x, y, BN[1]); img.px(x + 1, y, FB[2]); }
+  for (let i = 0; i < 5; i++) img.px(1 + i, 1 - (i >> 2) + (i === 0 ? 1 : 0), i === 4 ? DP[3] : DP[2]); };
 
 // a water stain down the basalt, frozen as it runs: the seep out of a short joint glazed to a sheet of dark ice under it, parting into three runs
 // that meander down and stop at different heights, each with a frozen bead at its end; the moon in small sheens along their right edges
@@ -87,6 +87,6 @@ export const ITEMS = [
   ex('ex_drill_holes', 'A quarryman\'s drill-hole row on a split face: half-round plug-and-feather channels over the split line, one iron wedge still in its hole', 'wall', 42, 18, drill, { ol: false }),
   ex('ex_spike_rust', 'Rust bled from an iron spike driven into the stone: a square head and a stain running down, pooled on a ledge', 'wall', 12, 34, spikeRust, { ol: false }),
   ex('ex_flamehorn_mark', 'Velscour\'s mark cut in stone: the two flame horns incised in a ring', 'wall', 24, 24, mark, { ol: false }),
-  ex('ex_bird_lime', 'Crows\' lime under a roost crevice: chalky splashes and runs, a black feather caught at the lip', 'wall', 16, 28, lime, { ol: false }),
+  ex('ex_bird_lime', 'Crows\' lime under a roost crevice: caked thick along the lip, smeared down in one uneven run with splashes thrown wide, a black feather caught at the lip', 'wall', 16, 22, lime, { ol: false }),
   ex('ex_water_stain', 'A water stain down the basalt, frozen: the seep out of a joint glazed to dark ice, parting into three runs that stop in frozen beads, the moon in small sheens', 'wall', 18, 46, seep, { ol: false }),
 ];

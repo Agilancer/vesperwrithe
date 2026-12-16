@@ -73,7 +73,7 @@ export const treadCrane = () => mk(320, 340, (T) => { const yb = 339, yW = 320, 
 // 3: a drowned warehouse leaning in the silt: three storeys of tarred clinker on an oak frame (corner posts, floor beams with joist ends), the ground storey sunk
 // in black silt to the first-floor sills (its loophole choked to the lintel), the loophole stack under the hoist beam's end at the gable, the block, the rope and
 // hook, shuttered windows (one dim pane), a tide line where the flood stood; the whole frame racked over to the right
-export const drownedHouse = () => mk(240, 340, (T) => { const S = new Cv(240, 340), x0 = 26, w = 168, top = 96, cx = x0 + 84, F = [{ y1: 352 }, { y1: 262 }, { y1: 176 }];
+export const drownedHouse = () => mk(300, 340, (T) => { const S = new Cv(300, 340), x0 = 56, w = 168, top = 96, cx = x0 + 84, F = [{ y1: 352 }, { y1: 262 }, { y1: 176 }];
   K.strakes(S, x0, top, x0 + w, 340, { seed: 5, ref: 340, b: 1.5 });
   for (const fy of [176, 262]) { K.timber(S, x0 - 4, fy, x0 + w + 4, fy + 7, { R: Bk, b: 2.4, end: true }); for (let x = x0 + 8; x < x0 + w - 6; x += 15) { S.rect(x, fy + 1, 4, 4, Bk[3]); S.px(x + 3, fy + 1, Bk[4]); } }
   K.timber(S, x0, top, x0 + 9, 340, { R: Bk, b: 2 }); K.timber(S, x0 + w - 9, top, x0 + w, 340, { R: Bk, b: 2.3 });
@@ -82,12 +82,11 @@ export const drownedHouse = () => mk(240, 340, (T) => { const S = new Cv(240, 34
   K.gable(S, x0 - 6, x0 + w + 6, top, 64, { fill: 'boards', bw: 6, seed: 7 }); K.eave(S, x0 - 8, x0 + w + 8, top - 2, 4);
   { const ey = top - 26; S.rect(cx - 6, ey, 12, 11, Bk[2]); S.hline(cx - 6, cx + 5, ey, Bk[4]); S.vline(cx + 5, ey + 1, ey + 10, Bk[3]); S.rect(cx - 3, ey + 3, 5, 5, Bk[0]); S.rect(cx - 2, ey + 4, 3, 3, Wd[2]); K.block(S, cx, ey + 11, 8); K.rope(S, cx - 1, ey + 22, cx - 1, top + 50, 0); K.rope(S, cx + 2, ey + 22, cx + 2, top + 36, 0); K.hook(S, cx - 1, top + 50); }
   K.tideLine(S, x0, x0 + w, 236, { band: 4 }); K.weed(S, x0, x0 + w, 237, 8, { seed: 3, dens: 0.55 }); K.barnacles(S, x0, x0 + w, 238, 250, { seed: 4, dens: 0.22 });
-  for (let y = 0; y < 340; y++) { const sh = Math.round((310 - y) / 15); for (let x = 0; x < 240; x++) { const c = S.get(x, y); if (c >>> 24) T.px(x + sh, y, c); } }
-  // things half sunk, then the silt heaped to the first-floor sills, smooth and wet, and a skin of water in front
-  K.barrel(T, 62, 286, 30, 22, { b: 1.2 }); K.spar(T, 176, 300, 222, 236, 6, 4, { R: Bk, b: 2.2 }); for (let i = 0; i < 4; i++) T.px(220 - i, 238 + i, Bn[1]);
-  for (let x = 2; x < 236; x++) { const q = (x - 2) / 234, t2 = 278 - Math.round(8 * Math.sin(q * Math.PI) * (0.8 + 0.2 * pn(x, 32, 2))); for (let y = t2; y < 328; y++) { const d = y - t2; T.px(x, y, d === 0 ? Cd[2] : d === 1 ? Dt[2] : d < 5 ? Dt[1] : K.vnoise(x / 34, y / 9, 3) > 0.74 ? Ea[1] : Dt[0]); } }
-  for (const [bx, by] of [[40, 284], [150, 272], [196, 278]]) { T.hline(bx, bx + 3, by, Bn[1]); T.px(bx + 1, by - 1, Bn[2]); }
-  K.water(T, 0, 240, 328, 340, { seed: 5 }); for (const [px, h] of [[10, 74], [230, 50]]) K.pile(T, px, 328 - h, 340, { w: 9, tide: 318, top: px > 100 ? 'broken' : 'round', seed: px, b: 1.3 }); });
+  for (let y = 0; y < 340; y++) { const sh = Math.round((310 - y) / 15); for (let x = 0; x < 300; x++) { const c = S.get(x, y); if (c >>> 24) T.px(x + sh, y, c); } }
+  // things half sunk, then the silt slumped round her, falling to the water at both ends and burying the ground storey, and the water in front
+  K.barrel(T, 92, 290, 30, 22, { b: 1.2 }); K.spar(T, 214, 300, 262, 232, 6, 4, { R: Bk, b: 2.2 }); for (let i = 0; i < 4; i++) T.px(260 - i, 234 + i, Bn[1]);
+  K.siltMound(T, 0, 300, 328, 58, { seed: 2, peak: 0.5 });
+  K.water(T, 0, 300, 328, 340, { seed: 5 }); for (const [px, h] of [[12, 40], [290, 34]]) K.pile(T, px, 328 - h, 340, { w: 9, tide: 318, top: px > 100 ? 'broken' : 'round', seed: px, b: 1.3 }); });
 
 export const ITEMS = [
   { k: 'wb_sluice_wheel', title: 'THE GREAT SLUICE WHEEL on its tarred gantry: a lifting wheel hauled by an endless chain from its grooved tyre, its drum winding the gate chains, ratchet and pawl', paint: sluiceWheel },

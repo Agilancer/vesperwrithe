@@ -9,6 +9,8 @@ export const OL = E.earth[0];
 export const ST = E.stone, DP = E.deep, LM = E.limeH, CR = E.creamH, EA = E.earth, GR = E.grass, LF = E.leaf, WD = E.wood, BK = E.bark, I = E.iron,
   CP = E.carpet, BZ = E.bronze, FL = E.flame, LS = E.lampstone, CL = E.cloud, MO = E.moon, VG = E.verdigris, HL = E.hall;
 export const BN = Z.bone, DT = Z.dirt, RU = Z.rust, FB = Z.fleshB, RG = Z.rag, RB = Z.ragB, HR = Z.hair, SR = Z.shroud, RT = Z.rot, TB = Z.tabard;
+// freestone in moonlight: one step under the limeH ramp so a pale monument never outshines Straker (the top value only on arrises)
+export const FS = [E.bark[2], E.limeH[0], E.limeH[1], E.limeH[2], E.limeH[3]];
 export const H = (x, y, s = 0) => hash(x, y, s);
 export const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const LX = 0.6, LY = -0.8;                       // the light, upper right (screen y down)
@@ -20,7 +22,7 @@ export const item = (k, title, at, paint, extra = {}) => ({ k, title, at, paint,
 export function lift(it, foot) { const r = it.paint(), im = r.img || r, b = im.bounds(); return { ...it, anchor: [Math.floor(b.w / 2), b.h + (foot - 48)], foot }; }
 export const front = (k, title, paint) => item(k, title, 'floor', paint, { layer: 'front' });
 export const over = (img, x, y, c) => { if (img.a(x, y)) img.px(x, y, c); };
-const RAMPS = [LM, BN, ST, DP, I, WD, RB, RG, BK, GR, LF, DT, EA, RU, BZ, FB, CP, CR, HR, LS, CL, SR, VG, HL, TB, RT], LOOK = new Map();
+const RAMPS = [FS, LM, BN, ST, DP, I, WD, RB, RG, BK, GR, LF, DT, EA, RU, BZ, FB, CP, CR, HR, LS, CL, SR, VG, HL, TB, RT], LOOK = new Map();
 for (const R of RAMPS) R.forEach((c, i) => { if (!LOOK.has(c)) LOOK.set(c, [R, i]); });
 // step one colour d tones along its own ramp
 export const step = (c, d) => { const e = LOOK.get(c); return e ? idx(e[0], e[1] + d) : c; };

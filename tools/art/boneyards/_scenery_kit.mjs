@@ -81,7 +81,7 @@ export function letters(img, x, y, w, lines, R, b, o = {}) { const seed = o.seed
 // one flint nodule cx, cy (rx, ry). knap: the split face is shown (dark glassy, conchoidal ripples round a bulb at the lower left, a
 // small gleam to the upper right, a thin white cortex rind round the edge); else a whole nodule: knobbly cortex, a chipped glassy bite
 export function flint(img, cx, cy, rx, ry, o = {}) { const seed = o.seed ?? 1, knap = o.knap !== false, s1 = H(seed, 1, 9) * 6.28, s2 = H(seed, 2, 9) * 6.28;
-  const r = (a) => 1 + 0.15 * Math.sin(2 * a + s1) + 0.08 * Math.sin(3 * a + s2);
+  const ir = o.irr ?? 1, s3 = H(seed, 3, 9) * 6.28, r = (a) => 1 + ir * (0.15 * Math.sin(2 * a + s1) + 0.08 * Math.sin(3 * a + s2) + 0.06 * Math.sin(5 * a + s3));
   const bxp = cx - rx * 0.45, byp = cy + ry * 0.4, rind = Math.max(0.12, 1.1 / Math.min(rx, ry));
   for (let y = Math.floor(cy - ry * 1.3); y <= Math.ceil(cy + ry * 1.3); y++) for (let x = Math.floor(cx - rx * 1.3); x <= Math.ceil(cx + rx * 1.3); x++) {
     const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, d = Math.hypot(u, v), a = Math.atan2(v, u), R0 = r(a); if (d > R0) continue;
@@ -91,9 +91,9 @@ export function flint(img, cx, cy, rx, ry, o = {}) { const seed = o.seed ?? 1, k
       const rindHere = e > 1 - rind && H(Math.floor((a + 3.2) * 2.2), seed, 4) > (o.rindLess ?? 0.28);
       const RT = o.rind || [1, 2, 3]; if (rindHere) c = BN[lit > 0.2 ? RT[2] : lit > -0.4 ? RT[1] : RT[0]];
       else { const rip = Math.floor(Math.hypot(x + 0.5 - bxp, (y + 0.5 - byp) * 1.2) / 2.2) % 3; let t = 1 + (lit * d > 0.35 ? 2 : lit * d > 0 ? 1 : 0) - (rip === 0 && e < 0.9 ? 1 : 0); c = t <= 0 ? DP[2] : ST[cl(t, 1, 4)]; }
-    } else { const kn = H(Math.floor(x / 2), Math.floor(y / 2), seed + 3); let t = 2 + (lit * d > 0.4 ? 1 : lit * d < -0.35 ? -1 : 0) - (kn > 0.82 ? 1 : 0); c = BN[cl(t, 0, 3)]; if (e > 0.92 && lit < 0) c = BN[0]; }
+    } else { const kn = H(Math.floor(x / 2), Math.floor(y / 2), seed + 3); let t = (o.cb ?? 2) + (lit * d > 0.4 ? 1 : lit * d < -0.35 ? -1 : 0) - (kn > 0.82 ? 1 : 0); c = BN[cl(t, 0, o.ctop ?? 3)]; if (e > 0.92 && lit < 0) c = BN[0]; }
     img.px(x, y, c); }
-  if (knap && rx >= 3 && ry >= 3) { const gx = Math.round(cx + rx * 0.25), gy = Math.round(cy - ry * 0.35); img.px(gx, gy, ST[6]); img.px(gx + 1, gy, ST[5]); if (rx >= 4) img.px(gx, gy + 1, ST[5]); }
+  if (knap && o.gleam !== false && rx >= 3 && ry >= 3) { const gx = Math.round(cx + rx * 0.25), gy = Math.round(cy - ry * 0.35); img.px(gx, gy, ST[6]); img.px(gx + 1, gy, ST[5]); if (rx >= 4) img.px(gx, gy + 1, ST[5]); }
   if (!knap && o.bite !== false && rx >= 3) { const bx0 = Math.round(cx - rx * 0.2), by0 = Math.round(cy - ry * 0.1); for (const [p, q, c] of [[0, 0, ST[2]], [1, 0, ST[3]], [0, 1, DP[2]], [1, 1, ST[2]], [2, 0, ST[5]]]) img.px(bx0 + p, by0 + q, c); }
   return img; }
 

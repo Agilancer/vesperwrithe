@@ -284,3 +284,12 @@ export function gwWheel(T, cx, cy, R, o = {}) { const { ty, fe, rIn, hub, rat } 
     for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) P(px + x, py + y, Math.abs(x) + Math.abs(y) < 2 ? Ir[2] : Ir[1]); P(px, py, Ir[0]); } }
 const K_vn = (x, y) => vnoise(x, y, 3);
 
+// a slumped silt mound: rising from the water line at both ends to `h` at o.peak (a fraction across), black-brown under a wet crest that takes the moon in long
+// glints, shell clusters strewn near the crest; returns the crest line (top y per x from x0)
+export function siltMound(T, x0, x1, yW, h, o = {}) { const sd = o.seed ?? 5, pk = o.peak ?? 0.5, tops = [];
+  for (let x = x0; x < x1; x++) { const q = (x - x0) / (x1 - x0), p = Math.pow(Math.sin((q < pk ? q / pk : (1 - q) / (1 - pk)) * Math.PI / 2), 0.8), top = yW - Math.round(h * p * (0.9 + 0.1 * pn(x, 32, sd))); tops.push(top);
+    for (let y = top; y < yW + 2; y++) { const d = y - top; T.px(x, y, d === 0 ? (p > 0.6 && pn(x, 16, sd + 2) > 0.5 ? Cd[3] : Cd[2]) : d === 1 ? Dt[2] : d < 5 ? Dt[1] : y > yW - 3 ? Ea[0] : vnoise(x / 30, y / 10, sd) > 0.7 ? Ea[1] : Dt[0]); } }
+  for (let x = x0 + 4; x < x1 - 6; x += 7) { if (hash(x, 1, sd) > 0.45) continue; const top = tops[x - x0], y = top + 2 + Math.floor(hash(x, 2, sd) * 6); if (y > yW - 4) continue; const k = hash(x, 3, sd);
+    T.px(x, y, Bn[1]); T.px(x + 1, y, Bn[0]); T.px(x, y + 1, Bn[0]); if (k > 0.4) { T.px(x + 2, y + 1, Bn[1]); T.px(x + 1, y - 1, Bn[2]); } if (k > 0.75) { T.px(x - 1, y + 1, Bn[0]); T.px(x + 3, y + 1, Sl[0]); } }
+  return tops; }
+

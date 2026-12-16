@@ -71,11 +71,11 @@ function hullCeil() {
     for (let yy = 20 + (r * 13) % 40; yy < 110; yy += 47) for (let j = 0; j < 9; j++) T(im, rx + bow(yy + j) + 2, yy + j, WD, 1.5);
     glyph(im, rx + 1, 5, 'ab|cd', { a: IR[2], b: IR[3], c: IR[1], d: IR[2] }); }
   // inwale and gunwale (rows 112..127): the inwale laid on the ribs' feet, chocks for the rowlocks, the bleached gunwale
-  for (let x = 0; x < S; x++) for (let j = 112; j < S; j++) T(im, x, j, j > 118 && j < S - 1 ? GM : WD, j === 112 ? 2.8 : j === 113 ? 2.2 : j === 117 ? 0.5 : j === 118 ? 0.2 : j === 119 ? 2 : j === S - 2 ? 0.7 : j === S - 1 ? 0.2 : j < 117 ? 1.7 : 1.4);
-  grainH(im, 0, 113, S, 3, WD, 1.7, 51, { n: 4 }); grainH(im, 0, 120, S, 5, GM, 1.4, 52, { n: 5 });
+  for (let x = 0; x < S; x++) for (let j = 112; j < S; j++) T(im, x, j, j > 118 && j < S - 1 ? GM : WD, j === 112 ? 2.6 : j === 113 ? 2 : j === 117 ? 0.5 : j === 118 ? 0.2 : j === 119 ? 1.3 : j === S - 2 ? 0.4 : j === S - 1 ? 0.2 : j < 117 ? 1.6 : 0.9);
+  grainH(im, 0, 113, S, 3, WD, 1.7, 51, { n: 4 }); grainH(im, 0, 120, S, 5, GM, 0.9, 52, { n: 5 });
   for (const cx of [26, 90]) { for (let i = 0; i < 14; i++) for (let j = 0; j < 5; j++) T(im, cx + i, 107 + j, WD, j === 0 ? 2.8 : j === 4 ? 0.6 : i === 13 ? 2.4 : i === 0 ? 1 : 1.9);
     for (let i = 4; i < 10; i++) { T(im, cx + i, 108, WD, 0.3); T(im, cx + i, 109, WD, 0.3); } lift(im, cx + 14, 108, -1); lift(im, cx + 14, 109, -1); }
-  for (let x = 11; x < S; x += 16) glyph(im, x, 121, 'ab|cd', { a: IR[2], b: IR[3], c: IR[1], d: IR[2] });
+  for (let x = 11; x < S; x += 16) glyph(im, x, 121, 'ab|cd', { a: IR[1], b: IR[2], c: IR[0], d: IR[1] });
   return im;
 }
 
@@ -154,30 +154,25 @@ function truss() {
   return im;
 }
 
-// 22. old sailcloth roofing on spars: cloths seamed side by side, sagging in a belly between spars, puckered from the lashings,
-// tarred over where it leaked, patched with tanned cloth; the spar along the bottom carries it
+// 22. old sailcloth roofing on spars: dark weathered cloths seamed side by side, sagging between the spars in shallow folds from lashing
+// to lashing, patched (one patch tarred); a spar along the bottom of every 32 rows carries it
 function sailcloth() {
-  const im = mkI(S, GM, 1), SP = [56, 120], CW = [22, 20, 23, 21, 22, 20], SX = []; let sx0 = 4; CW.forEach((w) => { SX.push(sx0); sx0 += w; });
-  const seamAt = (x) => { for (const q of SX) { const d = (((x - q) % S) + S) % S; if (d < 22) { if (d === 0 || d === 1 || d === 3) return d; } } return -1; };
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const v = (((y - 64) % 64) + 64) % 64 / 64, sm = seamAt(x);                                                 // v: 0 just under a spar, 1 at the next one
-    const belly = v < 0.05 ? 0.3 : v < 0.2 ? 1.6 : v < 0.48 ? 1.25 : v < 0.78 ? 0.95 : 0.65;
-    T(im, x, y, GM, belly + (sm === 0 ? -0.6 : sm === 1 ? 0.4 : 0));
-    if (sm === 3 && y % 4 < 2) T(im, x, y, GM, belly - 0.55);                                                   // the seam's stitching
-  }
-  // patches: tanned cloth and a tarred one, stitched round
-  const patch = (px, py, pw, ph, R, b) => { for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) T(im, px + i, py + j, R, j === 0 ? b + 0.8 : j === ph - 1 ? b - 1 : i === pw - 1 ? b + 0.5 : i === 0 ? b - 0.6 : b - (j > ph * 0.6 ? 0.3 : 0));
-    for (let i = 2; i < pw - 2; i += 3) { T(im, px + i, py + 1, R, b - 1); T(im, px + i + 1, py + 1, R, b - 1); T(im, px + i, py + ph - 2, R, b - 1); T(im, px + i + 1, py + ph - 2, R, b - 1); }
-    for (let j = 3; j < ph - 2; j += 3) { T(im, px + 1, py + j, R, b - 1); T(im, px + 1, py + j + 1, R, b - 1); T(im, px + pw - 2, py + j, R, b - 0.6); T(im, px + pw - 2, py + j + 1, R, b - 0.6); } };
-  patch(28, 14, 18, 13, RG, 2); patch(82, 74, 21, 15, RG, 1.9); patch(8, 86, 13, 11, TAR, 1.6);
-  // a seam tarred over where it leaked: a dark run down the seam, a moon sheen on it, a drip at its foot
-  for (let y = 66; y < 112; y++) { const q = SX[3] - 1, w = y < 70 || y > 106 ? 2 : 3; for (let i = 0; i < w; i++) T(im, q + i, y, TAR, i === w - 1 ? 1.8 : 0.8); if (y > 74 && y < 96 && y % 7 < 4) T(im, q + 1, y, TAR, 3.2); }
-  for (let j = 112; j < 116; j++) T(im, SX[3], j, TAR, 1);
-  // the spars: round poles side-on, the cloth lapped round them, rope lashings every 48
-  for (const sy of SP) { for (let x = 0; x < S; x++) for (let j = 0; j < 8; j++) T(im, x, sy + j, WD, 1.9 + cylH(j, 8)); grainH(im, 0, sy + 2, S, 3, WD, 2.1, sy, { n: 4 });
-    for (let x = 0; x < S; x++) { T(im, x, sy - 1, GM, 2.2); T(im, x, sy - 2, GM, 1.7); }
-    for (const lx of [10, 58, 100]) for (let t = 0; t < 3; t++) for (let j = -2; j < 8; j++) { const x = lx + t * 3 + Math.round((j + 2) * 0.3); T(im, x, sy + j, RG, j < 2 ? 3 : 2.2); T(im, x + 1, sy + j, RG, 1.2); } }
-  for (let x = 0; x < S; x++) { T(im, x, S - 1, WD, 0.3); T(im, x, 0, WD, 0.3); T(im, x, 63, WD, 0.3); T(im, x, 64, WD, 0.3); }
+  const im = mkI(S, GM, 0.8), CW = [22, 20, 23, 21, 22, 20], SX = []; let sx0 = 4; CW.forEach((w) => { SX.push(sx0); sx0 += w; });
+  const LX = [8, 40, 72, 104];
+  // tiers of 32: the cloth (rows 0..25 of a tier) sags from spar to spar; under each spar a shadow, then the belly lit, darkening toward
+  // the next spar down; folds hang in shallow curves between the lashings
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = y % 32; if (v < 2) T(im, x, y, TAR, 0.6); else if (v < 8) T(im, x, y, GM, 1); else if (v < 16) T(im, x, y, GM, 0); else T(im, x, y, TAR, v < 22 ? 3 : 2.2); }
+  for (let tr = 0; tr < 4; tr++) for (let c = 0; c < 4; c++) { const x0 = LX[c], dip = 7 + Math.floor(h3(c, tr, 3) * 5), y0 = tr * 32 + 8;
+    for (let i = 3; i <= 29; i++) { const yy = y0 + Math.round(dip * Math.sin((Math.PI * i) / 32)); T(im, x0 + i, yy, GM, 1); T(im, x0 + i, yy + 1, TAR, 1); } }
+  // the seams, solid: a dark line and the lit fold of the overlap beside it
+  for (const q of SX) for (let y = 0; y < S; y++) { if (y % 32 > 25) continue; T(im, q, y, TAR, 0.6); T(im, q + 1, y, GM, y % 32 < 8 ? 1.4 : 1); }
+  // patches sewn on with a stitch line just inside their edge; one tarred
+  const patch = (px, py, pw, ph, R, b) => { for (let j = 0; j < ph; j++) for (let i = 0; i < pw; i++) T(im, px + i, py + j, R, j === 0 ? b + 0.7 : j === ph - 1 ? b - 0.9 : i === pw - 1 ? b + 0.4 : i === 0 ? b - 0.6 : b);
+    for (let i = 2; i < pw - 2; i++) { T(im, px + i, py + 2, R, b - 0.7); T(im, px + i, py + ph - 3, R, b - 0.7); } for (let j = 2; j < ph - 2; j++) { T(im, px + 2, py + j, R, b - 0.7); T(im, px + pw - 3, py + j, R, b - 0.7); } };
+  patch(28, 8, 16, 12, RG, 1.3); patch(84, 70, 18, 13, RG, 1.2); patch(12, 100, 13, 11, TAR, 1.6);
+  // the spars, side-on along the bottom of each tier (rows 26..31), rope lashings at the fold points
+  for (let tr = 0; tr < 4; tr++) { const sy = tr * 32 + 26; for (let x = 0; x < S; x++) for (let j = 0; j < 6; j++) T(im, x, sy + j, WD, 1.5 + cylH(j, 6)); grainH(im, 0, sy + 1, S, 3, WD, 1.6, sy, { n: 3 });
+    for (const lx of LX) for (let t = 0; t < 3; t++) for (let j = -1; j < 6; j++) { const x = lx - 3 + t * 2 + Math.round((j + 1) * 0.3); T(im, x, sy + j, RG, j < 1 ? 2.4 : 1.8); T(im, x + 1, sy + j, RG, 0.9); } }
   return im;
 }
 

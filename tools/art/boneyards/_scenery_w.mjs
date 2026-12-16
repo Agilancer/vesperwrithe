@@ -50,47 +50,48 @@
 //  sx_flint_rubble  Fallen flint and lime     46x14     knapped flints with black glassy faces, a white-rinded nodule, lumps of lime mortar, a broken quoin
 //  sx_rail_fallen   Fallen grave rail         58x16     a run of cast-iron grave rail snapped from its kerb stone and fallen aslant into the grass, ball finials
 import { mk, item, lift, over, Shape, render, block, bar, bolt, rustRun, rustSpot, ring, hook, nail, path, rope, twine, pole, board, freestone, flint, letters,
-  yew, shade, step, folds, H, idx, cl, OL, ST, DP, LM, CR, EA, GR, LF, WD, BK, I, CP, BZ, FL, LS, CL, MO, VG, HL, BN, DT, RU, FB, RG, RB, HR, SR, RT, HP } from './_scenery_kit2.mjs';
+  yew, shade, step, folds, H, idx, cl, OL, FS, ST, DP, LM, CR, EA, GR, LF, WD, BK, I, CP, BZ, FL, LS, CL, MO, VG, HL, BN, DT, RU, FB, RG, RB, HR, SR, RT, HP } from './_scenery_kit2.mjs';
 const LE = HP.leather;
 
 // ------------------------------------------------------------ sw_mural_tablet
 // a mural monument in freestone: broken pediment with an urn finial on a plinth, a dentilled cornice, a frieze with two rosettes, a slate tablet in a
 // bolection frame between fluted pilasters, a base moulding and an apron carved with a winged hourglass. Damp streaks under the cornice, a cramp rusting.
-const muralTablet = () => mk(40, 62, (img) => { const L = LM;
+const muralTablet = () => mk(40, 62, (img) => { const L = FS;
   // the apron, its slanting sides lit on the east
   const ap = new Shape(40, 62); ap.poly([[7, 46], [33, 46], [31, 51], [25, 56], [20, 60], [15, 56], [9, 51]], 1); render(img, ap, { 1: { R: L, b: 1, mode: 'box', hi: 1 } });
-  // the winged hourglass in relief: plates, the two glasses, the sand run down; wings of three feathers each, tips swept up
-  const HG = ['HHHHHHH', '.hHHHd.', '..hHd..', '...h...', '..hhd..', '.hhhhd.', 'mmmmmmm'], tone = { H: L[3], h: L[2], d: L[0], m: L[1] };
-  HG.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] !== '.') img.px(17 + i, 47 + j, r[i] === 'm' ? L[0] : tone[r[i]]); });
-  for (const [dir, x0] of [[1, 24], [-1, 16]]) for (let f = 0; f < 3; f++) { const len = 7 - f, y0 = 50 + f; for (let s = 0; s < len; s++) { const X = x0 + dir * s, Y = Math.round(y0 - s * (0.55 - f * 0.08)); img.px(X, Y, dir > 0 ? L[3] : L[2]); img.px(X, Y + 1, dir > 0 ? L[2] : L[1]); img.px(X, Y + 2, L[0]); } }
+  // the winged hourglass in relief: two plates, the glasses (lit east, shadowed west), the neck; three feathers a wing, tips swept up
+  const HG = ['TTTTTTT', 'dGGGGh.', '.dGGh..', '..dh...', '.dGGh..', 'dGGGGh.', 'ppppppp'], tone = { T: L[3], G: L[2], h: L[3], d: L[0], p: L[0] };
+  HG.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] !== '.') img.px(17 + i, 47 + j, tone[r[i]]); });
+  for (const [dir, x0] of [[1, 24], [-1, 16]]) [[48, 7], [50, 6], [52, 4]].forEach(([y0, len], f) => { for (let s = 0; s < len; s++) { const X = x0 + dir * s, Y = y0 - (s >= len - 2 ? 1 : 0) - (f === 0 && s >= len - 1 ? 1 : 0);
+    img.px(X, Y, dir > 0 ? L[3] : L[2]); img.px(X, Y + 1, L[0]); } });
   // the base moulding
-  for (let x = 4; x <= 35; x++) { img.px(x, 43, L[3]); img.px(x, 44, x > 33 ? L[3] : L[2]); img.px(x, 45, L[0]); }
+  for (let x = 4; x <= 35; x++) { img.px(x, 43, x > 30 ? L[4] : L[3]); img.px(x, 44, L[2]); img.px(x, 45, L[0]); }
   // the pilasters: a shaded west arris, a face, a flute in shadow, a lit east arris; capital and base blocks
-  for (const px of [5, 31]) { for (let y = 22; y <= 42; y++) { img.px(px, y, L[0]); img.px(px + 1, y, L[2]); img.px(px + 2, y, y % 6 === 0 ? L[1] : L[0]); img.px(px + 3, y, L[3]); }
+  for (const px of [5, 31]) { for (let y = 22; y <= 42; y++) { img.px(px, y, L[1]); img.px(px + 1, y, L[2]); img.px(px + 2, y, L[0]); img.px(px + 3, y, L[3]); }
     for (let i = 0; i < 4; i++) { img.px(px + i, 22, L[3]); img.px(px + i, 41, L[3]); img.px(px + i, 42, L[1]); } }
   // the bolection frame round the tablet (a raised roll: outer face toward its own side, inner face back)
-  for (let x = 9; x <= 30; x++) { img.px(x, 22, L[3]); img.px(x, 23, L[0]); img.px(x, 41, L[3]); img.px(x, 42, L[0]); }
-  for (let y = 23; y <= 41; y++) { img.px(9, y, L[0]); img.px(10, y, L[2]); img.px(29, y, L[1]); img.px(30, y, L[2]); }
-  // the slate tablet, its worn lettering cut pale, a crack and a sheen toward the light
+  for (let x = 9; x <= 30; x++) { img.px(x, 22, L[3]); img.px(x, 23, L[1]); img.px(x, 41, L[3]); img.px(x, 42, L[0]); }
+  for (let y = 23; y <= 41; y++) { img.px(9, y, L[1]); img.px(10, y, L[3]); img.px(29, y, L[1]); img.px(30, y, L[3]); }
+  // the slate tablet: a sheen toward the light, an epitaph cut pale in centred lines (a heading, then smaller lines), a crack
   for (let y = 24; y <= 40; y++) for (let x = 11; x <= 28; x++) img.px(x, y, (x > 23 && y < 29) || (x + y * 0.5 > 40 && y < 27) ? ST[2] : ST[1]);
-  letters(img, 13, 25, 15, 1, { ink: ST[4], seed: 3, gh: 4, head: true });
-  letters(img, 12, 31, 16, 3, { ink: ST[3], seed: 8, gh: 3, lead: 3.5, worn: 0.18 });
-  for (const [x, y] of [[21, 36], [22, 37], [22, 38], [23, 39], [23, 40]]) img.px(x, y, ST[0]);
+  letters(img, 13, 25, 15, 1, { ink: ST[4], seed: 3, gh: 3 });
+  [[12, 30, 16, 5], [14, 33, 12, 6], [13, 36, 14, 9], [16, 39, 8, 2]].forEach(([x, y, w, sd]) => letters(img, x, y, w, 1, { ink: ST[3], seed: sd, gh: 2, worn: 0.12 }));
+  for (const [x, y] of [[24, 34], [25, 35], [25, 36], [26, 37], [26, 38]]) img.px(x, y, ST[0]);
   // the frieze with two rosettes over the pilasters, a fillet of shadow under the cornice
   for (let x = 4; x <= 35; x++) { img.px(x, 19, L[1]); img.px(x, 20, L[1]); img.px(x, 21, L[0]); }
-  for (const rx of [6, 32]) { img.px(rx, 19, L[2]); img.px(rx + 1, 19, L[3]); img.px(rx, 20, L[0]); img.px(rx + 1, 20, L[2]); img.px(rx - 1, 20, L[0]); img.px(rx + 2, 19, L[2]); }
+  for (const rx of [6, 32]) { img.px(rx, 19, L[2]); img.px(rx + 1, 19, L[3]); img.px(rx, 20, L[0]); img.px(rx + 1, 20, L[2]); }
   // the cornice: lit top, face, dentils in its shadow
-  for (let x = 2; x <= 37; x++) { img.px(x, 15, L[3]); img.px(x, 16, x > 34 ? L[3] : L[2]); img.px(x, 17, L[1]); img.px(x, 18, (x >> 1) % 2 ? L[0] : L[1]); }
+  for (let x = 2; x <= 37; x++) { img.px(x, 15, x > 28 ? L[4] : L[3]); img.px(x, 16, L[2]); img.px(x, 17, L[1]); img.px(x, 18, (x >> 1) % 2 ? L[0] : L[1]); }
   // the broken pediment: two raking cornices rising toward the gap, each with its lit top, face and dark soffit; tympana under them
-  for (let x = 2; x <= 15; x++) { const yt = Math.round(14 - (x - 2) * 0.46); for (let y = yt; y <= 14; y++) img.px(x, y, y === yt ? L[2] : y === yt + 1 ? L[1] : y === yt + 2 ? L[0] : L[1]); }
-  for (let x = 24; x <= 37; x++) { const yt = Math.round(14 - (37 - x) * 0.46); for (let y = yt; y <= 14; y++) img.px(x, y, y === yt ? L[3] : y === yt + 1 ? L[2] : y === yt + 2 ? L[0] : L[1]); }
-  for (let y = 8; y <= 14; y++) { if (img.a(15, y)) img.px(15, y, L[2]); if (img.a(24, y)) img.px(24, y, L[0]); }
+  for (let x = 2; x <= 15; x++) { const yt = Math.round(14 - (x - 2) * 0.46); for (let y = yt; y <= 14; y++) img.px(x, y, y === yt ? L[2] : y === yt + 1 ? L[2] : y === yt + 2 ? L[0] : L[1]); }
+  for (let x = 24; x <= 37; x++) { const yt = Math.round(14 - (37 - x) * 0.46); for (let y = yt; y <= 14; y++) img.px(x, y, y === yt ? L[4] : y === yt + 1 ? L[3] : y === yt + 2 ? L[0] : L[1]); }
+  for (let y = 8; y <= 14; y++) { if (img.a(15, y)) img.px(15, y, L[3]); if (img.a(24, y)) img.px(24, y, L[0]); }
   // the plinth in the gap and the urn finial on it (turned: knob, lid, bellied body, stem, foot)
   block(img, 16, 10, 8, 5, L, 1, { hi: 2 });
   const u = new Shape(40, 62); u.turn(20, [[1, 0.8], [2, 1.2], [3, 2.2], [4, 3.4], [6, 3.6], [7, 2.8], [8, 1.4], [9, 2.4]], 1); render(img, u, { 1: { R: L, b: 2, mode: 'cyl' } });
-  // weathering: damp runs from the cornice ends and the pediment, an iron cramp in the east rake with its rust run
-  for (const [x, y, n] of [[3, 19, 9], [36, 19, 7]]) for (let j = 0; j < n; j++) { over(img, x, y + j, j > n - 3 ? L[1] : GR[1]); if (j < n - 4) over(img, x + 1, y + j, LF[2]); }
-  bar(img, 30, 8, 4, 2, 2, I); rustRun(img, 31, 10, 4, 1);
+  // weathering: damp runs from the cornice ends, a lime-white run from the cramp, an iron cramp flush across the east rake's joint, rusting
+  for (const [x, y, n] of [[3, 19, 10], [36, 19, 8], [33, 23, 6]]) for (let j = 0; j < n; j++) { over(img, x, y + j, j > n - 3 ? L[1] : GR[1]); if (j < n - 4) over(img, x + 1, y + j, LF[2]); }
+  for (let i = 0; i < 4; i++) { img.px(28 + i, 12, I[i === 3 ? 3 : 2]); } img.px(28, 13, I[1]); img.px(31, 13, I[1]); rustRun(img, 30, 14, 3, 1);
   // a lost corner off the east end of the cornice
   for (const [x, y] of [[37, 15], [37, 16], [36, 15]]) img.px(x, y, 0);
   return []; });

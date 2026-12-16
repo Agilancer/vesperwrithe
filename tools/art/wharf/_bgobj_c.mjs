@@ -88,10 +88,9 @@ export const cogBow = () => mk(300, 300, (T) => { const yb = 299, yW = 278, tide
     for (const u of [178, 214, 250]) { const [x, y] = S(u, vb(u) - 3); for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) T.px(Math.round(x) + i, Math.round(y) + j, at(Wd, 1.4 + (i === 3 || j === -3 ? 1 : 0))); } }
   // the level tide band: barnacles and weed across the tilted planking
   K.barnacles(T, 0, 300, tide + 1, tide + 22, { seed: 5, dens: 0.55 }); K.weed(T, 0, 300, tide + 1, 9, { seed: 3, dens: 0.6 });
-  // silt heaped round her and the water in front
-  for (let x = 0; x < 300; x++) { const q = x / 299, top = 254 - Math.round(10 * Math.sin(q * Math.PI * 0.8 + 0.3) * (0.8 + 0.2 * pn(x, 32, 7)) + 82 * Math.max(0, 1 - x / 128) ** 0.75); for (let y = top; y < yW; y++) { const d = y - top; T.px(x, y, d === 0 ? Cd[2] : d === 1 ? Dt[2] : d < 5 ? Dt[1] : K.vnoise(x / 34, y / 9, 9) > 0.74 ? Ea[1] : Dt[0]); } }
-  for (const [rx, h, sd] of [[16, 30, 1], [38, 24, 2], [60, 18, 3]]) { const st = 254 - Math.round(82 * Math.max(0, 1 - rx / 128) ** 0.75) + 4; K.spar(T, rx, st, rx - 6, st - h, 6, 4, { R: Bk, b: 2, seed: sd }); K.spar(T, rx - 6, st - h, rx - 4 + sd, st - h - 8, 4, 3, { R: Bk, b: 2.2 }); }
-  for (const [bx, by] of [[34, 252], [210, 247], [262, 252]]) { T.hline(bx, bx + 3, by, Bn[1]); T.px(bx + 1, by - 1, Bn[2]); }
+  // the silt slumped round her, falling to the water at both ends, a few ribs of her buried stern breaking it, and the water in front
+  const tops = K.siltMound(T, 0, 300, yW, 62, { seed: 7, peak: 0.3 });
+  for (const [rx, h, sd] of [[22, 18, 1], [42, 22, 2], [62, 16, 3]]) { const st = tops[rx] + 4; K.spar(T, rx, st, rx - 5, st - h, 6, 4, { R: Bk, b: 2, seed: sd }); K.spar(T, rx - 5, st - h, rx - 4 + sd, st - h - 7, 4, 3, { R: Bk, b: 2.2 }); }
   K.water(T, 0, 300, yW, yb + 1, { seed: 8, moonX: 240 }); K.reflect(T, 0, 300, yW, yb + 1 - yW, { seed: 6 }); });
 
 export const ITEMS = [

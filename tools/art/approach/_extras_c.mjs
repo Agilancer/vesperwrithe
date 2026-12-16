@@ -6,6 +6,12 @@ const LI = Z.flesh, RU = Z.rust;
 // iron flame horns as a finial (lit on the right and top edges)
 const hornsIron = (img, cx, yb, sz) => flameHorns(img, cx, yb, sz, (x, y, e, f) => img.px(x, y, f ? (e === 'r' || e === 't' ? I[4] : I[3]) : e === 'r' || e === 't' ? I[4] : e === 'l' || e === 'b' ? I[1] : I[2]));
 
+// a heap of dull coals mounded over a rim at row y (w wide): dark lumps lit on their tops, ember glints in pairs; returns flame points
+function heap(img, cx, y, w) { const hw = w / 2;
+  for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - cx) / hw, h = Math.max(1, Math.round(3.6 * (1 - u * u))); for (let j = 0; j < h; j++) img.px(x, y - j, j === h - 1 ? (H(x >> 1, y, 3) > 0.5 ? BK[3] : BK[2]) : BK[1]); }
+  for (const dx of [-Math.round(hw * 0.5), 1, Math.round(hw * 0.55)]) { img.px(cx + dx, y - 1, CP[1]); img.px(cx + dx + 1, y - 1, EA[2]); }
+  return [[Math.round(cx - hw * 0.35), y - 3], [Math.round(cx + 0.5), y - 4], [Math.round(cx + hw * 0.4), y - 3]]; }
+
 // ---------------------------------------------------------------- basalt_prism (30 x 124)
 // One prism of the crag's columnar basalt left standing free when the road was cut past it: six-sided, cross-jointed, its head broken
 // off in a step (rime in the break), a drum of it fallen at its foot among the scree, a streak of lichen up its windward face.
@@ -58,48 +64,48 @@ const galleryPost = (img) => { const foot = 121, px = 16;
   // knee braces from the post up to the bolster
   for (let i = 0; i < 9; i++) { const y = 24 - i * 1.6; img.px(px - 1 - i, Math.round(y), WD[2]); img.px(px - 1 - i, Math.round(y) - 1, WD[3]); img.px(px - 2 - i, Math.round(y), WD[1]);
     img.px(px + 8 + i, Math.round(y), WD[2]); img.px(px + 8 + i, Math.round(y) - 1, WD[3]); img.px(px + 9 + i, Math.round(y), WD[2]); }
-  // the cradle on its arm (coals at 37 = 84 over the floor)
-  rod(img, px + 8, 48, 33, 48, I, 3, 2); rod(img, px + 8, 56, 27, 48, I, 2, 1);
-  const cy = 37; for (let y = cy; y < 47; y++) { const t = (y - cy) / 10, hw = Math.round(7 - t * 3); for (const x of [30 - hw, 30 + hw - 1]) img.px(x, y, x > 30 ? I[4] : I[2]); if ((y - cy) % 4 === 1) for (let x = 30 - hw; x < 30 + hw; x++) img.px(x, y, x > 30 ? I[3] : I[2]); }
-  for (const x of [26, 30, 34]) for (let y = cy; y < 46; y++) if (img.a(x, y)) img.px(x, y, x > 30 ? I[3] : I[2]);
-  hl(img, 26, 47, 8, I[1]); const f = coals(img, 30, cy, 12);
+  // the cradle on its arm: a bowl of iron straps under a lit rim, dull coals heaped over it (the flames at 84 over the floor)
+  const cx = 32, cy = 38; rod(img, px + 8, cy + 14, cx, cy + 8, I, 3, 2); rod(img, px + 8, cy + 22, cx - 3, cy + 8, I, 2, 1);
+  for (let x = cx - 7; x <= cx + 7; x++) { const u = (x + 0.5 - cx) / 7.6, yb = cy + Math.round(7 * Math.sqrt(Math.max(0, 1 - u * u))); img.px(x, yb, u > 0.2 ? I[3] : I[2]); if (Math.abs(u) > 0.8) for (let y = cy; y < yb; y++) img.px(x, y, u > 0 ? I[4] : I[2]); }
+  for (const sx of [cx - 3, cx + 2]) for (let y = cy + 1; y < cy + 7; y++) img.px(sx, y, sx > cx ? I[3] : I[2]);
+  hl(img, cx - 8, cy, 17, I[3]); img.px(cx + 8, cy, I[4]); img.px(cx + 7, cy, I[4]); img.px(cx - 8, cy - 1, I[2]); img.px(cx + 8, cy - 1, I[4]);
+  const fl = heap(img, cx, cy - 1, 14);
   for (const [x, y] of [[23, 30], [22, 60]]) rivet(img, x, y);
-  return [[f[0] - 2, f[1]], [f[0] + 2, f[1] - 1]]; };
+  return fl.slice(0, 2); };
 
 // ---------------------------------------------------------------- wall_brazier (34 x 42)
 // A guard brazier on a wall bracket: a round-bellied cresset of iron bars whose tips curl out like the horns, banded at its waist, on an
 // angled arm with a strut from a wall plate; dull coals heaped in it, a drip pan under to catch the ash. Flames ~82 over the floor.
 const wallBrazier = (img) => { rc(img, 1, 12, 4, 28, I[2]); vl(img, 4, 12, 28, I[3]); hl(img, 1, 12, 4, I[4]); hl(img, 1, 39, 4, I[1]); rivet(img, 1, 15); rivet(img, 1, 34);
-  rod(img, 5, 30, 18, 26, I, 3, 2); rod(img, 5, 38, 17, 28, I, 2, 2);
-  const cx = 20, top = 8; for (let k = 0; k < 6; k++) { const u = (k + 0.5) / 6 - 0.5; for (let y = top; y < 25; y++) { const t = (y - top) / 17, bow = Math.sin(t * Math.PI * 0.9 + 0.3) * 4 * Math.sign(u) * Math.min(1, Math.abs(u) * 3), x = Math.round(cx + u * 13 * (1 - t * 0.55) + bow * 0.5);
-      img.px(x, y, u > 0.1 ? I[4] : u < -0.1 ? I[2] : I[3]); }
-    if (Math.abs(u) > 0.2) { const s = Math.sign(u), x0 = Math.round(cx + u * 13 + s); img.px(x0, top - 1, I[3]); img.px(x0 + s, top - 2, s > 0 ? I[4] : I[2]); img.px(x0 + s, top - 3, I[3]); } }
-  for (let x = 12; x < 29; x++) if (img.a(x, 15) || (x > 13 && x < 27)) { img.px(x, 15, x > cx ? I[4] : I[2]); img.px(x, 16, I[1]); }
-  rc(img, 16, 25, 9, 2, I[2]); hl(img, 16, 25, 9, I[3]); img.px(24, 25, I[4]);
-  hl(img, 14, 28, 13, I[2]); hl(img, 14, 29, 13, I[1]); img.px(14, 27, I[3]); img.px(26, 27, I[4]); hl(img, 16, 28, 9, EA[2]);
-  const f = coals(img, cx, top + 1, 14); return [[f[0] - 3, f[1]], [f[0] + 1, f[1] - 1], [f[0] + 4, f[1]]]; };
+  rod(img, 5, 31, 19, 27, I, 3, 2); rod(img, 5, 38, 17, 28, I, 2, 2);
+  const cx = 20, rim = 12, base = 26;
+  for (const u of [-1, -0.5, 0, 0.5, 1]) { for (let y = rim; y <= base; y++) { const t = (base - y) / (base - rim), x = Math.round(cx + u * (2.5 + 5.5 * Math.pow(t, 1.4))); img.px(x, y, u > 0 ? I[4] : u < 0 ? I[2] : I[3]); if (Math.abs(u) === 1 && y > rim + 3) img.px(x - Math.sign(u), y, u > 0 ? I[3] : I[2]); }
+    if (Math.abs(u) > 0.6) { const sg = Math.sign(u), x0 = Math.round(cx + u * 8); img.px(x0 + sg, rim - 1, sg > 0 ? I[4] : I[2]); img.px(x0 + 2 * sg, rim - 2, sg > 0 ? I[4] : I[3]); img.px(x0 + 2 * sg, rim - 3, I[3]); img.px(x0 + sg, rim - 3, sg > 0 ? I[5] : I[3]); } }
+  hl(img, cx - 8, rim, 17, I[3]); img.px(cx + 8, rim, I[4]); hl(img, cx - 5, rim + 7, 11, I[2]); img.px(cx + 5, rim + 7, I[4]);
+  rc(img, cx - 3, base, 7, 2, I[2]); hl(img, cx - 3, base, 7, I[3]); img.px(cx + 3, base, I[4]);
+  hl(img, 13, 30, 14, I[2]); hl(img, 13, 31, 14, I[1]); img.px(13, 29, I[3]); img.px(26, 29, I[4]); hl(img, 15, 30, 10, EA[2]);
+  return heap(img, cx, rim - 1, 16); };
 
 // ---------------------------------------------------------------- storm_lantern_crook (40 x 104)
-// A guard's storm lantern on a crook: a tarred timber pole bent over at the head (a natural crook, lashed and spiked), stepped in a cairn
-// of basalt; from an iron hook on its crook the lantern hangs on a short chain: a vented conical hood, horn panes glowing a dull amber
-// between iron frames, a drip cup under. Flame ~78 over the floor; the Barbican's iron crook-post this is not.
-const lanternCrook = (img) => { const foot = 103, px = 8;
-  timber(img, px, 18, 5, foot - 24, { vert: true, seed: 21, b: 2 });
-  // the crook: the pole bending over to the right at its head, drawn as stacked laid segments
-  const arc = [[8, 18], [9, 14], [11, 11], [14, 9], [18, 8], [22, 8], [25, 9], [27, 11], [28, 13]];
-  for (let k = 0; k < arc.length - 1; k++) { const [x0, y0] = arc[k], [x1, y1] = arc[k + 1]; for (let s = 0; s <= 6; s++) { const x = Math.round(x0 + (x1 - x0) * s / 6), y = Math.round(y0 + (y1 - y0) * s / 6);
-      for (let j = 0; j < 4; j++) img.px(x + (k < 3 ? j : 0), y + (k < 3 ? 0 : j), WD[j === 0 ? 3 : j === 3 ? 1 : 2]); } }
-  img.px(28, 16, WD[1]); img.px(29, 15, WD[2]); img.px(29, 14, WD[3]);
-  for (const y of [22, 40]) { hl(img, px - 1, y, 7, RB_(2)); hl(img, px - 1, y + 1, 7, RB_(1)); }
-  // the hook and chain
-  img.px(26, 15, I[3]); img.px(26, 16, I[2]); chain(img, 26, 17, 24, { s: 4 });
-  // the lantern: hood, frame, horn panes, cup
-  const lx = 26, ly = 25; for (let j = 0; j < 5; j++) { const w = 2 + j * 2; for (let i = 0; i < w; i++) img.px(lx - (w >> 1) + i + 1, ly + j, j === 4 ? I[1] : i >= w - 2 ? I[4] : i < 1 ? I[2] : I[3]); }
+// A guard's storm lantern on a crook: a tarred pole planted leaning in a cairn of basalt and propped by a lashed stake, its head bent over
+// in a tight shepherd's hook; from the hook's end the lantern hangs on two links: a vented conical hood, horn panes a dull amber between
+// iron frames, a drip cup under. Flame ~80 over the floor. (Not the Barbican's upright iron crook-post: timber, leaning, a tight hook.)
+const lanternCrook = (img) => { const foot = 103, X0 = 9, X1 = 17, Y1 = 9;
+  for (let y = Y1; y <= foot - 6; y++) { const xc = X0 + (X1 - X0) * (foot - y) / (foot - Y1); for (let i = 0; i < 4; i++) img.px(Math.round(xc - 1.5 + i), y, WD[i === 3 ? 3 : i === 0 ? 1 : (H(i, y >> 3, 21) > 0.85 ? 1 : 2)]); }
+  // the hook: a thick arc over the top and down the right, its end turned back in
+  const hx = 22.5, hy = 8.5; for (let a = 0; a <= 300; a++) { const t = Math.PI - (a / 300) * Math.PI * 1.35, rr = a > 240 ? 5.2 - (a - 240) / 60 * 1.2 : 5.2; for (let k = 0; k < 3; k++) { const r = rr - 1 + k, x = Math.round(hx + Math.cos(t) * r), y = Math.round(hy - Math.sin(t) * r); img.px(x, y, k === 2 ? (Math.sin(t) > -0.2 ? WD[3] : WD[2]) : k === 0 ? WD[1] : WD[2]); } }
+  // the prop stake and its lashings
+  for (let j = 0; j < 30; j++) { const x = Math.round(2 + j * 0.3), y = foot - 6 - j; img.px(x, y, WD[1]); img.px(x + 1, y, WD[2]); }
+  for (const y of [70, 76]) { const xc = Math.round(X0 + (X1 - X0) * (foot - y) / (foot - Y1)); for (let i = -2; i < 3; i++) img.px(xc + i, y, RB_(i > 0 ? 3 : 2)); }
+  for (const y of [24, 46]) { const xc = Math.round(X0 + (X1 - X0) * (foot - y) / (foot - Y1)); for (let i = -2; i < 3; i++) { img.px(xc + i, y, I[i > 0 ? 4 : 2]); img.px(xc + i, y + 1, I[1]); } }
+  // two links from the hook's end, then the lantern
+  const lx = 26, ly = 17; img.px(lx, 13, I[3]); img.px(lx + 1, 13, I[4]); img.px(lx, 14, I[2]); img.px(lx, 15, I[3]); img.px(lx + 1, 16, I[4]); img.px(lx, 16, I[2]);
+  for (let j = 0; j < 5; j++) { const w = 2 + j * 2; for (let i = 0; i < w; i++) img.px(lx - (w >> 1) + i + 1, ly + j, j === 4 ? I[1] : i >= w - 2 ? I[4] : i < 1 ? I[2] : I[3]); }
   img.px(lx - 1, ly + 2, DP[0]); img.px(lx + 2, ly + 2, DP[0]);
   for (let j = 0; j < 12; j++) for (let i = 0; i < 10; i++) { const x = lx - 4 + i, y = ly + 5 + j, frame = i === 0 || i === 9 || i === 4 || i === 5 || j === 0 || j === 11; img.px(x, y, frame ? (i >= 8 ? I[3] : i === 5 ? I[3] : I[2]) : j < 3 ? LS_[4] : j > 8 ? LS_[3] : (i === 2 || i === 7) && j > 3 && j < 8 ? LS_[6] : LS_[5]); }
   rc(img, lx - 2, ly + 17, 6, 2, I[2]); hl(img, lx - 2, ly + 17, 6, I[3]); img.px(lx + 3, ly + 17, I[4]); hl(img, lx - 1, ly + 19, 4, I[1]);
   // the cairn
-  stone(img, 1, foot - 9, 12, 9, { R: BAS, b: 3, seed: 41 }); stone(img, 13, foot - 7, 9, 7, { R: CYC, b: 3, seed: 42 }); stone(img, 4, foot - 15, 8, 7, { R: CYC, b: 2, seed: 43 }); stone(img, 11, foot - 13, 6, 6, { R: BAS, b: 4, seed: 44 });
+  stone(img, 3, foot - 9, 13, 9, { R: BAS, b: 3, seed: 41 }); stone(img, 15, foot - 7, 10, 7, { R: CYC, b: 3, seed: 42 }); stone(img, 1, foot - 5, 6, 5, { R: CYC, b: 2, seed: 43 }); stone(img, 10, foot - 14, 8, 6, { R: BAS, b: 4, seed: 44 });
   return [[lx, ly + 10]]; };
 const RB_ = (t) => Z.ragB[t], LS_ = E.lampstone;
 

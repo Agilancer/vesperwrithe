@@ -13,13 +13,13 @@ const urnPedestal = () => mk(26, 59, (img) => {
   letters(img, 9, 36, 8, [7, 5, 8, 4], LM, 2, { lh: 2, seed: 3, lip: false });
   // the cornice: a lit top, a hollow under it, a dark drip line
   for (let x = 3; x < 23; x++) { img.px(x, 26, LM[x > 15 ? 3 : 2]); img.px(x, 27, LM[2]); img.px(x, 28, LM[1]); } for (let x = 4; x < 22; x++) img.px(x, 29, LM[0]);
-  // the urn on its socle: a turned body, a neck, a lid and its knob
-  shape(img, (s) => { s.turn(cx, [[22, 2], [24, 2], [25, 4]], 1); s.turn(cx, [[8, 3], [9, 5], [11, 6.5], [14, 7], [17, 6.5], [19, 5], [21, 3], [22, 2]], 2); s.turn(cx, [[5, 3], [7, 3.5], [8, 3]], 3); s.ell(cx, 3.5, 1.8, 1.8, 3); },
+  // the urn on its socle: a turned body, a neck, a lid and its knob; two loop handles; a carved festoon swagged across its belly
+  shape(img, (s) => { s.turn(cx, [[22, 2], [24, 2], [25, 4]], 1); s.turn(cx, [[9, 3], [10, 5], [12, 6.5], [15, 7], [18, 6.5], [20, 5], [21, 3], [22, 2]], 2); s.turn(cx, [[6, 3], [8, 3.5], [9, 3]], 3); s.ell(cx, 4.5, 1.6, 1.6, 3); },
     { 1: cy(LM, 1), 2: cy(LM, 1), 3: cy(LM, 2) });
-  for (let x = cx - 6; x < cx + 7; x++) on(img, x, 14, LM[0]);                                                   // a fillet round the belly
-  // the pall carved over the lid and falling down the left of the urn in three folds, its hem scalloped
-  shape(img, (s) => s.poly([[cx + 3, 6], [cx + 5, 9], [cx + 1, 11], [cx - 3, 13], [cx - 5, 17], [cx - 5, 22], [cx - 7, 24], [cx - 9, 21], [cx - 8, 14], [cx - 6, 10], [cx - 2, 7]], 1),
-    { 1: { R: LM, b: 2, mode: 'box', hi: 1, tone: (x, y) => ((x - cx + 20) % 4 === 0 && y > 10 ? -1 : (x - cx + 20) % 4 === 2 && y > 10 ? 1 : 0) } });
+  for (const [hx, sg] of [[cx - 7, -1], [cx + 6, 1]]) { for (const [p, q] of [[0, 0], [sg, 1], [sg, 2], [sg, 3], [0, 4]]) img.px(hx + p, 10 + q, LM[sg > 0 ? 2 : 1]); }
+  for (let i = -5; i <= 5; i++) { const y = 13 + Math.round(Math.cos((i / 5) * Math.PI / 2) * 3); img.px(cx + i, y, LM[i > 0 ? 3 : 2]); img.px(cx + i, y + 1, LM[0]); }
+  for (const x of [cx - 6, cx + 5]) { img.px(x, 12, LM[2]); img.px(x + 1, 12, LM[2]); img.px(x, 13, LM[0]); }
+  for (let x = cx - 6; x < cx + 7; x++) on(img, x, 9, LM[0]);
   // weather: dirt run down off the cornice and the dado's left, a lime bloom low on the right, damp at the foot
   for (const [x, n] of [[8, 9], [14, 6], [19, 12]]) for (let j = 0; j < n; j++) on(img, x + (j > n * 0.6 ? 1 : 0), 30 + j, j % 4 === 3 ? LM[1] : LM[0]);
   for (let x = 1; x < 25; x++) for (let y = yb - 3; y <= yb; y++) if (H(x >> 1, y, 4) > 0.5) on(img, x, y, LM[0]);
@@ -31,21 +31,20 @@ const angelWing = () => mk(44, 25, (img) => {
   // the toppled plinth block, tilted onto its corner
   shape(img, (s) => s.poly([[2, 13], [13, 11], [15, 24], [4, 24]], 1), { 1: bx(LM, 1, { hi: 2 }) });
   for (const [x, y] of [[6, 18], [7, 18], [11, 21], [12, 21]]) img.px(x, y, LM[0]);
-  // the wing: thick at the broken root on the block, sweeping down to its tip on the ground; feathers by rank along it
-  const top = (x) => (x < 22 ? 8 - Math.sin(((x - 10) / 12) * Math.PI / 2) * 3 : 5 + ((x - 22) / 19) * 15), bot = (x) => 19 + ((x - 10) / 31) * 3.5;
-  for (let x = 10; x <= 41; x++) { const t0 = Math.round(top(x)), b0 = Math.round(Math.max(top(x) + 2, bot(x))), u = (x - 10) / 31;
-    for (let y = t0; y <= b0; y++) { const v = (y - top(x)) / Math.max(1, bot(x) - top(x)), rank = v < 0.3 ? 0 : v < 0.62 ? 1 : 2;
-      const fw = [3, 4, 5][rank], ph = (x + rank * 2 + Math.floor(v * 3)) % fw, feather = Math.floor((x + rank * 2) / fw);
-      let t = 2 + (rank === 0 ? 0 : rank === 1 ? 0 : -1) + (y === t0 ? 1 : 0) - (ph === 0 ? 1 : 0) + (H(feather, rank, 7) > 0.7 ? 0 : 0) - (u > 0.8 ? 0 : 0);
-      if (rank === 2 && y === b0 && ph < fw - 2) continue;                                                       // scalloped primaries
-      img.px(x, y, LM[cl(t, 0, 3)]); }
-    for (const v of [0.3, 0.62]) { const y = Math.round(top(x) + v * (bot(x) - top(x))); if (y > t0 && y < b0) img.px(x, y, LM[0]); } }
-  // the leading edge catches the moon in a run, the break at the root is rough and fresh, the dowel sticks out of it
-  for (let x = 12; x < 30; x++) img.px(x, Math.round(top(x)), LM[3]);
-  for (let y = 8; y <= 19; y++) { img.px(10, y, LM[(y >> 1) % 2 ? 2 : 3]); if (y % 3 === 0) img.px(11, y, LM[1]); } img.px(9, 11, LM[2]); img.px(9, 12, LM[3]); img.px(9, 15, LM[2]);
-  for (let i = 0; i < 4; i++) { img.px(6 + i, 13, RU[i === 0 ? 2 : 1]); img.px(6 + i, 14, RU[0]); }
+  // the wing: root on the block, the leading edge rising to the wrist and sweeping down to the tip on the ground
+  shape(img, (s) => s.poly([[11, 9], [14, 5], [19, 3], [24, 5], [43, 22], [12, 21]], 1), { 1: bx(LM, 1, { hi: 1 }) });
+  const lead = (x) => (x < 19 ? 3 + (19 - x) * 0.75 : 3 + (x - 19) * 0.8);
+  // coverts: two rows of small rounded feathers along the leading edge (each a lit cap over a dark hem)
+  for (let r = 0; r < 2; r++) for (let x = 13 + r * 2; x < 31 - r * 3; x += 3) { const y = Math.round(lead(x + 1) + 2 + r * 3); img.px(x, y + 1, LM[0]); img.px(x + 1, y + 2, LM[0]); img.px(x + 2, y + 1, LM[0]); img.px(x + 1, y, LM[2]); img.px(x + 2, y, LM[2]); }
+  // primaries and secondaries: long blades fanning down to the right, a dark split under each and a lit edge over it, tips notched apart
+  for (let k = 0; k < 7; k++) { const x0 = 13 + k * 3.4, y0 = 12 + k * 0.6, x1 = 17 + k * 4.2, y1 = 21; const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
+    for (let i = 0; i <= n; i++) { const t = i / n, x = Math.round(x0 + (x1 - x0) * t), y = Math.round(y0 + (y1 - y0) * t); if (img.a(x, y)) img.px(x, y, LM[0]); if (img.a(x + 1, y)) img.px(x + 1, y, LM[2]); }
+    img.px(Math.round(x1), 21, 0); img.px(Math.round(x1) + 1, 21, 0); img.px(Math.round(x1), 20, LM[0]); }
+  for (let x = 13; x < 40; x++) { const y = Math.round(lead(x)); if (img.a(x, y)) img.px(x, y, LM[x > 17 && x < 30 ? 3 : 2]); }
+  // the break at the root: rough, fresh stone, and the rusted iron dowel that held it to the figure
+  for (let y = 9; y <= 20; y++) { img.px(11, y, LM[(y >> 1) % 2 ? 2 : 3]); if (y % 3 === 0) img.px(12, y, LM[1]); } img.px(10, 12, LM[2]); img.px(10, 13, LM[3]); img.px(10, 16, LM[2]);
+  for (let i = 0; i < 4; i++) { img.px(7 + i, 13, RU[i === 0 ? 2 : 1]); img.px(7 + i, 14, RU[0]); }
   // dirt in the feather grooves on the shadow side, turf at its foot
-  for (const [x, y] of [[26, 17], [27, 17], [33, 19], [34, 19], [18, 16]]) on(img, x, y, LM[0]);
   mound(img, 0, yb + 1, 44, 2, { seed: 5, prof: () => 1 });
   return []; });
 
@@ -58,7 +57,7 @@ const flintCairn = () => mk(34, 33, (img) => {
     [[7, 19.5, 4.2, 3.6, 5, false], [16.5, 19, 4.8, 3.8, 6, true], [26, 19.5, 4.4, 3.6, 7, true]],
     [[4.5, 27, 4.2, 4, 8, true], [13, 27, 4.6, 4.2, 9, false], [21.5, 27, 4.5, 4.2, 10, true], [29.5, 27.5, 3.8, 3.8, 11, false]],
   ];
-  for (const row of rows) for (const [x, y, rx, ry, sd, kn] of row) flint(img, x, y, rx, ry, { seed: sd, knap: kn });
+  for (const row of rows) for (const [x, y, rx, ry, sd, kn] of row) flint(img, x, y, rx, ry, { seed: sd, knap: kn, irr: 1.6, rind: [0, 1, 1], rindLess: 0.5, cb: 1, ctop: 2, gleam: sd % 3 === 0 });
   // the hag-stone's hole, a dark eye with a lit lower lip
   for (const [p, q, c] of [[16, 5, DP[0]], [17, 5, DP[0]], [16, 6, DP[0]], [17, 6, DP[1]], [16, 7, ST[3]], [17, 7, ST[4]], [15, 6, DP[1]]]) img.px(p, q, c);
   // earth packed into the foot, a tuft of grass in a gap
@@ -72,18 +71,19 @@ const stoneCoffin = () => mk(68, 25, (img) => {
   const yb = 24, x0 = 2, x1 = 50;
   // the trough: taller at the head (left), tooled in diagonal strokes, a crack with an iron cramp
   shape(img, (s) => s.poly([[x0, yb - 15], [x1, yb - 13], [x1, yb + 1], [x0, yb + 1]], 1), { 1: bx(BN, 1, { hi: 1 }) });
-  for (let y = yb - 12; y < yb; y += 3) for (let x = x0 + 2; x < x1 - 2; x += 5) if (H(x, y, 3) > 0.45) { on(img, x, y, BN[0]); on(img, x + 1, y + 1, BN[0]); }
+  for (let y = yb - 11; y < yb - 1; y += 3) for (let x = x0 + 3 + (y % 2) * 3; x < x1 - 4; x += 7) if (H(x, y, 3) > 0.4) { on(img, x, y, BN[0]); on(img, x + 1, y, BN[0]); on(img, x + 2, y + 1, BN[0]); }
+  for (let x = x0 + 1; x < x1; x++) for (let y = yb - 3; y < yb; y++) if (H(x >> 1, y, 8) > 0.55) on(img, x, y, BN[0]);
   for (let j = 0; j < 9; j++) on(img, 31 + (j % 3 === 2 ? 1 : 0), yb - 12 + j, EA[0]); strap(img, 29, yb - 9, 6, 2, 2); nail(img, 29, yb - 9, I, 2); nail(img, 33, yb - 9, I, 2); rust(img, 30, yb - 7, 4);
   // the foot half of the lid lying along the top, its broken end ragged
-  shape(img, (s) => s.poly([[x0 - 1, yb - 20], [31, yb - 19], [33, yb - 17], [30, yb - 15], [x0 - 1, yb - 15]], 1), { 1: bx(BN, 1, { hi: 2 }) });
+  shape(img, (s) => s.poly([[x0 - 1, yb - 20], [31, yb - 19], [33, yb - 17], [30, yb - 15], [x0 - 1, yb - 15]], 1), { 1: bx(BN, 1, { hi: 1 }) });
   for (let x = x0; x < 30; x++) img.px(x, yb - 15, BN[0]);
   // the head half leant on the foot end: a slab, a cross carved in relief on it (a ring head on a stem), seen face-on and tipped back
   const a = 0.38, ox = 58, oy = yb, ca = Math.cos(a), sa = Math.sin(a), T = (x, y) => [ox + x * ca - y * sa, oy + x * sa + y * ca];
   shape(img, (s) => s.poly([[-6, 0], [-5, -22], [5, -23], [6, 0]].map(([x, y]) => T(x, y)), 1), { 1: bx(BN, 1, { hi: 2, rt: 1 }) });
   const P = (x, y, c) => { const [X, Y] = T(x, y); img.px(Math.round(X), Math.round(Y), c); };
-  for (let y = -16; y <= -2; y++) { P(0, y, BN[2]); P(1, y, BN[0]); }
-  for (let k = 0; k < 24; k++) { const t = (k / 24) * Math.PI * 2; P(Math.round(Math.cos(t) * 3.2), Math.round(-18 + Math.sin(t) * 3.2), Math.sin(t) > 0.3 || Math.cos(t) < -0.3 ? BN[0] : BN[2]); }
-  for (let x = -3; x <= 3; x++) P(x, -18, BN[2]); for (let y = -21; y <= -15; y++) P(0, y, BN[2]);
+  for (let y = -15; y <= -2; y++) { P(-1, y, BN[0]); P(0, y, BN[2]); P(1, y, BN[2]); P(2, y, BN[0]); }
+  for (let k = 0; k < 32; k++) { const t = (k / 32) * Math.PI * 2; P(Math.round(Math.cos(t) * 3.6), Math.round(-18 + Math.sin(t) * 3.6), Math.sin(t) > 0.3 || Math.cos(t) < -0.3 ? BN[0] : BN[2]); }
+  for (let x = -3; x <= 3; x++) { P(x, -18, BN[2]); P(x, -17, BN[0]); } for (let y = -21; y <= -15; y++) { P(0, y, BN[2]); P(1, y, BN[0]); }
   // turf about its foot
   mound(img, 0, yb + 1, 68, 2, { seed: 8, prof: (u) => 0.6 + 0.4 * Math.sin(u * 9) });
   return []; });
@@ -119,9 +119,9 @@ const ashUrns = () => mk(46, 24, (img) => {
   shape(img, (s) => { s.turn(8, [[py - 13, 3], [py - 11, 5], [py - 7, 5.5], [py - 3, 4.5], [py, 3]], 1); s.turn(8, [[py - 15, 3.5], [py - 13, 4]], 2); s.rect(7, py - 17, 2, 2, 2); }, { 1: cy(HL, 2), 2: cy(HL, 3) });
   for (let x = 4; x < 13; x++) on(img, x, py - 8, HL[1]);
   // a squat bronze urn with two ring handles, its belly gone green at the foot
-  shape(img, (s) => { s.turn(19, [[py - 9, 3], [py - 8, 5], [py - 5, 5.5], [py - 2, 4.5], [py, 3]], 1); s.rect(17, py - 10, 4, 1, 1); }, { 1: cy(BZ, 3) });
-  for (const hx of [13, 24]) { img.px(hx, py - 7, BZ[4]); img.px(hx + 1, py - 8, BZ[3]); img.px(hx, py - 6, BZ[2]); img.px(hx + 1, py - 5, BZ[2]); }
-  for (let x = 15; x < 24; x++) if (H(x >> 1, 3, 2) > 0.4) on(img, x, py - 2, VG[1]); on(img, 20, py - 3, VG[2]); on(img, 21, py - 3, VG[1]);
+  shape(img, (s) => { s.turn(19, [[py - 9, 3], [py - 8, 5], [py - 5, 5.5], [py - 2, 4.5], [py, 3]], 1); s.rect(17, py - 10, 4, 1, 1); }, { 1: cy(BZ, 1) });
+  for (const hx of [13, 24]) { img.px(hx, py - 7, BZ[3]); img.px(hx + 1, py - 8, BZ[2]); img.px(hx, py - 6, BZ[1]); img.px(hx + 1, py - 5, BZ[1]); }
+  for (let x = 15; x < 24; x++) for (let y = py - 4; y < py; y++) if (H(x >> 1, y >> 1, 2) > 0.35) on(img, x, y, VG[y === py - 4 ? 2 : 1]); for (const x of [17, 18, 21]) { on(img, x, py - 6, VG[1]); on(img, x, py - 5, VG[0]); }
   // a lead hut-urn: a little house of lead with a gable lid, a hasp; the lead dull blue-grey
   shape(img, (s) => { s.rect(26, py - 8, 9, 8, 1); s.poly([[25, py - 8], [30.5, py - 13], [36, py - 8]], 2); }, { 1: bx(I, 2, { hi: 1 }), 2: bx(ST, 3, { hi: 2 }) });
   for (let y = py - 7; y < py; y++) img.px(30, y, I[1]); img.px(30, py - 5, I[4]); img.px(31, py - 5, I[3]);
@@ -147,35 +147,36 @@ const burialJar = () => mk(34, 25, (img) => {
   for (let j = 0; j < 9; j++) on(img, cx + 4 + (j > 3 ? 1 : 0) + (j > 6 ? 1 : 0), 10 + j, EA[0]);
   strap(img, cx + 2, 13, 7, 2, 2); img.px(cx + 2, 15, I[1]); img.px(cx + 8, 15, I[1]); rust(img, cx + 4, 15, 4);
   // the clay it is set in, mounded round it and pressed up its belly
-  mound(img, 0, yb + 1, 34, 9, { seed: 21, turf: false, R: DT, b: 2, prof: (u) => 0.55 + 0.45 * Math.pow(Math.abs(u - 0.5) * 2, 0.8) });
-  for (const [x, y] of [[3, 15], [28, 16]]) clod(img, x, y, 3, 2, DT, 3);
-  for (const [x, w] of [[5, 3], [24, 4]]) for (let i = 0; i < w; i++) img.px(x + i, yb - 8, GR[2]);
+  heap(img, 0, yb + 1, 34, 12, DT, 2, { cs: 4, seed: 21, prof: (u) => Math.pow(Math.sin(u * Math.PI), 0.45) });
+  for (const [x, y] of [[2, 19], [29, 20]]) clod(img, x, y, 3, 2, DT, 3);
+  for (const [x, y] of [[7, 16], [25, 15]]) { img.px(x, y, GR[2]); img.px(x + 1, y, GR[3]); img.px(x + 1, y - 1, GR[2]); }
   return []; });
 
-// 17 a bone-pale ash heap: raked pyre ash with a violet cast, charcoal ends in it, an ash rake left standing in it
-const ashHeap = () => mk(62, 26, (img) => {
-  const yb = 25, x0 = 2, w = 58, h = 17, prof = (u) => Math.pow(Math.sin(Math.min(1, u * 1.08) * Math.PI), 0.7) * (u > 0.92 ? 0.8 : 1);
-  // the heap: banded by slope, the lit right flank a step up, rake furrows down the left flank, fine and soft (no lumps)
-  for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, t = Math.max(1, Math.round(h * prof(u))), slope = h * (prof(Math.min(1, u + 0.02)) - prof(Math.max(0, u - 0.02)));
-    for (let j = 0; j < t; j++) { let tn = 2 + (slope < -0.25 ? 1 : slope > 0.4 ? -1 : 0) + (j === 0 ? 1 : 0) - (j > t - 3 ? 1 : 0);
-      if (u < 0.45 && j > 1 && ((i + j * 2) % 7 === 0)) tn -= 1;                                                 // the rake's furrows
-      img.px(x0 + i, yb - t + j, AS[cl(tn, 0, 3)]); } }
-  // charcoal ends and half-burnt sticks poking out of the ash
-  for (const [x, y, wd] of [[14, yb - 6, 4], [33, yb - 12, 3], [44, yb - 7, 5], [24, yb - 3, 3], [51, yb - 3, 3]]) { for (let i = 0; i < wd; i++) { img.px(x + i, y, BK[i === wd - 1 ? 3 : 1]); img.px(x + i, y + 1, BK[0]); } }
-  pole(img, 6, yb - 2, 12, yb - 4, BK, 1, 2);
-  // the ash rake: an ash-wood handle leant across the heap, its iron head and tines bedded in the ash
-  pole(img, 58, 1, 38, yb - 12, WD, 3, 2);
-  for (let i = 0; i < 9; i++) { img.px(33 + i, yb - 13 + (i > 5 ? 0 : 0), I[3]); img.px(33 + i, yb - 12, I[1]); }
-  for (let i = 0; i < 9; i += 2) { img.px(33 + i, yb - 11, I[2]); }
+// 17 a bone-pale ash heap: raked pyre ash with a violet cast, raked out into a long tail on the left, charcoal ends and clinkered clumps in
+//   it, an ash rake stood in it with its tines bedded in the ash
+const ashHeap = () => mk(64, 30, (img) => {
+  const yb = 29, x0 = 1, w = 60, h = 16, prof = (u) => (u < 0.45 ? 0.18 + 0.5 * Math.pow(u / 0.45, 1.6) : 0.68 + 0.32 * Math.sin(((u - 0.45) / 0.55) * Math.PI) - (u > 0.85 ? (u - 0.85) * 3.2 : 0));
+  const T = []; for (let i = 0; i < w; i++) T.push(Math.max(1, Math.round(h * prof((i + 0.5) / w))));
+  for (let i = 0; i < w; i++) { const t = T[i], sl = (T[Math.min(w - 1, i + 2)] - T[Math.max(0, i - 2)]) / 4;
+    for (let j = 0; j < t; j++) { let tn = 2 + (sl < -0.3 ? 1 : sl > 0.5 ? -1 : 0) + (j === 0 ? 1 : 0) - (j > t - 3 ? 1 : 0); img.px(x0 + i, yb - t + j, AS[cl(tn, 0, 3)]); } }
+  // rake furrows: long shallow lines combed down the raked tail, each a dark groove with a lit ridge above it
+  for (const [ya, xa, xb] of [[3, 2, 24], [5, 6, 28], [7, 12, 26]]) for (let x = xa; x < xb; x++) { const y = yb - Math.round(T[x] * (ya / 9)) - 1; if (img.a(x0 + x, y - 1)) { img.px(x0 + x, y, AS[1]); img.px(x0 + x, y - 1, AS[3]); } }
+  // clinkered clumps of ash (fused, a step darker) and charcoal ends, never burning
+  for (const [x, y, wd] of [[34, yb - 13, 3], [46, yb - 8, 4], [40, yb - 3, 3], [20, yb - 4, 3]]) { for (let i = 0; i < wd; i++) { img.px(x + i, y, AS[i === wd - 1 ? 2 : 1]); img.px(x + i, y + 1, AS[0]); } }
+  for (const [x, y, wd] of [[28, yb - 7, 5], [50, yb - 4, 4], [11, yb - 3, 4]]) { for (let i = 0; i < wd; i++) { img.px(x + i, y, BK[i === wd - 1 ? 3 : 2]); img.px(x + i, y + 1, BK[0]); } }
+  // the rake: an ash-wood handle stood up out of the heap, its head across and five short tines bedded in
+  const hx = 42, hy = yb - T[41] - 1; pole(img, hx + 1, hy - 2, 61, 1, WD, 3, 2);
+  for (let i = -5; i <= 5; i++) { img.px(hx + i, hy - 2, I[i > 0 ? 4 : 3]); img.px(hx + i, hy - 1, I[1]); }
+  for (let i = -4; i <= 4; i += 2) img.px(hx + i, hy, I[2]);
   return []; });
 
 export const ITEMS = [
-  item('sf_urn_pedestal', 'A freestone memorial (57): a stepped base, a dado with a sunk lettered panel, a moulded cornice, and on it a lidded urn on a socle, half under a carved pall falling in folds down its left; dirt run down from the cornice', urnPedestal),
+  item('sf_urn_pedestal', 'A freestone memorial (57): a stepped base, a dado with a sunk lettered panel, a moulded cornice, and on it a lidded urn on a socle, two loop handles and a carved festoon swagged across its belly; dirt run down from the cornice', urnPedestal),
   item('sf_angel_wing', "A broken angel's wing of dull freestone, three ranks of feathers to scalloped primaries, its rough break and a rusted iron dowel at the root, propped on a toppled plinth block in the grass", angelWing),
   item('sf_flint_cairn', 'A marker cairn (31) of flint nodules in four courses, split faces glassy blue-black inside a white rind and whole knobbly ones among them, a holed hag-stone flint on top, earth packed at its foot', flintCairn),
   item('sf_stone_coffin', 'A medieval stone coffin dug up and left in the grass: a hewn trough tapering to its foot, tooled, cracked and stapled with an iron cramp, the foot half of its lid along the top and the head half, carved with a ringed cross, leant against its end', stoneCoffin),
   item('sf_lamp_niche', 'A lantern of the dead (45): a slim chamfered freestone shaft on two steps, a lamp head with a pointed niche, a gabled cap and a ball finial; a cold clay oil lamp in the niche, soot licked up over the arch', lampNiche),
   item('sf_ash_urns', "The Ashwardens' cinerary urns waiting on a plank on two bricks: a lidded ovoid crock of red ware, a squat bronze urn with ring handles gone green at the foot, a lead hut-urn with a gable lid, a strapped salt-glazed jar with a tin tag; chalk tallies on the plank", ashUrns),
   item('sf_burial_jar', 'A big coarse earthenware burial jar set to its shoulder in grave clay, cord-marked round the shoulder, cracked and stapled with a leaded iron cramp, a slate laid over its mouth', burialJar),
-  item('sf_ash_heap', 'A heap of raked pyre ash, bone-pale with a violet cast and soft (no lumps), rake furrows down its shaded flank, charcoal ends in it, an ash rake leant across it with its tines bedded in the ash', ashHeap),
+  item('sf_ash_heap', 'A heap of pyre ash, bone-pale with a violet cast and soft, raked out into a long tail on the left with the furrows combed down it, fused clumps and charcoal ends in it (never burning), an ash rake stood in it with its tines bedded in', ashHeap),
 ];

@@ -28,14 +28,17 @@ export const kind = (k, title, h, fn, o = {}) => ({ k, title, h, ...o, run(n) { 
 
 // the walking slab: `rows` tones from the top on ramp R, the west end a step darker and the east end a step lighter below the top row
 export function slab(T, W, rows, R, mark) { rows.forEach((t, y) => { for (let x = 0; x < W; x++) { let v = t; if (y > 0 && x === 0) v -= 1; if (y > 0 && x === W - 1) v += 0.8; if (mark) v += mark(x, y) || 0; T.set(x, y, R, v); } }); }
-// oak seen along its length: lit top row, grain dashes in the body (never across the plank), a dark foot; butt joints where `butt(x)`
-export function oak(T, x0, x1, y0, rows, sd = 1, butt) { for (let x = x0; x < x1; x++) rows.forEach((t, j) => { let v = t; if (j > 0 && j < rows.length - 1 && hash(Math.floor((x + j * 5) / 7), j, sd) < 0.16) v -= 0.6; if (butt && butt(x) && j > 0) v = 0.9; T.set(x, y0 + j, OAK, v); }); }
+// oak seen along its length: lit top row, grain dashes in the body (never across the plank; cut at the tile lines so the frames lay
+// in any order), a dark foot
+export function oak(T, x0, x1, y0, rows, sd = 1) { for (let x = x0; x < x1; x++) rows.forEach((t, j) => { let v = t; if (j > 0 && j < rows.length - 1 && hash(Math.floor(((x & 15) + j * 5) / 7), j * 31 + (x >> 4), sd) < 0.18) v -= 0.6; T.set(x, y0 + j, OAK, v); }); }
+// a butt joint in a plank at x, rows y0..y1 (the plank end to its left catches the light)
+export function butt(T, x, y0, y1) { for (let y = y0; y <= y1; y++) { T.set(x, y, OAK, 0.9); T.add(x - 1, y, 0.6); } }
 // a stone corbel of `steps` courses stepping in to a blunt foot, centred on cx from y0; R ramp, b base tone
 export function corbel(T, cx, y0, w, steps, R, b, sh = 3) { let y = y0; for (let s = 0; s < steps; s++) { const ww = w - s * 2 * (s ? 1 : 0) - (s === steps - 1 ? 0 : 0), hh = sh + (s === 0 ? 1 : 0), x = Math.round(cx - ww / 2);
     for (let j = 0; j < hh; j++) for (let i = 0; i < ww; i++) T.set(x + i, y + j, R, b + (j === 0 ? 1.4 : 0) + (i === ww - 1 ? 0.9 : i === 0 ? -0.8 : 0) - (j === hh - 1 && s === steps - 1 ? 1.0 : 0)); y += hh; } return y; }
 // iron: a flat bar w x h lit on top and east; a bolt head 2 x 1
 export const bar = (T, x, y, w, h, b = 3) => T.rect(x, y, w, h, IR, (i, j) => b + (j === 0 ? 1.1 : 0) + (i === w - 1 ? 0.7 : 0) - (i === 0 ? 0.7 : 0) - (j === h - 1 && h > 2 ? 1 : 0));
-export const bolt = (T, x, y) => { T.set(x, y, IR, 2.4); T.set(x + 1, y, IR, 4.6); };
+export const bolt = (T, x, y) => { T.set(x, y, IR, 1.4); T.set(x + 1, y, IR, 3.8); };
 // the eye plates a hung run's chains are made fast in: at x 2..5 and W-6..W-3 (the engine draws the chains up from x+2 and x+W-6)
 export function eyes(T, W, y = 1) { for (const x of [2, W - 6]) { T.rect(x, y, 4, 4, IR, (i, j) => (i === 0 || j === 3 ? 1.6 : i === 3 || j === 0 ? 4.4 : 3)); T.set(x + 1, y + 1, IR, 0.4); T.set(x + 2, y + 1, IR, 0.6); T.set(x + 1, y + 2, IR, 0.6); T.set(x + 2, y + 2, IR, 2); } }
 // stamp the flame horns (HORNS size) centred on cx at y with f(x, y, lit) -> [R, v]
