@@ -19,8 +19,8 @@ const K = 1.0;
 // ---- the barbute: 0-5 iron, r s rust on it (dark, mid), k the dark inside the T of its face, B b the skull behind it
 // (lit, shadow), X x the grave-light in the near socket (its core, its glow), y the far socket's ember. Round over the
 // crown, a dent above the brow, the face one plate with a ridge down its side where it turns from the light; the T cut
-// in it, the eye-slot across and the mouth-slot down, the skull's teeth in that; rust run down from the eye like tears,
-// down the nape, and in the dent, each a patch of two by two at the least
+// in it, the eye-slot across and the mouth-slot down, the skull's teeth in that; rust down the nape, in the dent and on
+// the plate below the slot (kept off the cut itself, where it would read as a cheek), each a patch of two by two at least
 const BARBUTE = { at: [6, 14], shear: 0.2, g: [
   '....123344....',
   '..1233445555..',
@@ -29,8 +29,8 @@ const BARBUTE = { at: [6, 14], shear: 0.2, g: [
   '01223344455544',
   '0122335kkkkkk4',
   '0122335kXxkyk4',
-  '0122334sskk443',
-  '0122334sskb443',
+  '012233444kk443',
+  '012233444kb443',
   '0rr2334rrBB443',
   '0rr2334rrkk433',
   '0rr2334rrbB432',
