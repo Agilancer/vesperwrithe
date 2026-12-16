@@ -45,6 +45,12 @@ function kindOf(atlases, kind, old) {
   for (const [an, m] of Object.entries(at.kinds[kind])) {
     if (!Array.isArray(m.frames)) continue;
     clips[an] = { ...m, fr: m.frames.map((k) => { const f = at.frames[k]; return { img: sh.crop(f.x, f.y, f.w, f.h), ox: f.ox, oy: f.oy, key: k }; }), dur: Array.isArray(m.dur) ? m.dur : m.frames.map(() => m.dur) };
+    // the elements' form (frost, deep, demons): `hit` a frame or a list of them with one `box`, `at` their points
+    if (typeof m.hit === 'number' || Array.isArray(m.hit)) {
+      const hs = [].concat(m.hit), ats = m.at && (Array.isArray(m.at[0]) ? m.at : [m.at]);
+      clips[an].hit = Object.fromEntries(hs.map((i) => [i, m.box])); delete clips[an].at;
+      if (ats) clips[an].pt = Object.fromEntries(hs.map((i, j) => [i, ats[Math.min(j, ats.length - 1)]]));
+    }
   }
   return { atlas: name, clips };
 }
@@ -89,8 +95,8 @@ for (const kind of kinds) {
   }
   // ---- 2. over the rooms
   {
-    const C2 = now.clips, list = [['IDLE', C2.idle.fr[0]], ...(C2.walk ? [['WALK', C2.walk.fr[Math.min(2, C2.walk.fr.length - 1)]]] : [])];
-    for (const [an, c] of Object.entries(C2)) { if (/^(idle|walk|hurt|death)$/.test(an)) continue; for (const i of keysOf(c)) list.push([`${an} ${i}`, c.fr[i]]); }
+    const C2 = now.clips, WK = C2.walk || C2.move, list = [['IDLE', C2.idle.fr[0]], ...(WK ? [['WALK', WK.fr[Math.min(2, WK.fr.length - 1)]]] : [])];
+    for (const [an, c] of Object.entries(C2)) { if (/^(idle|walk|move|hurt|death)$/.test(an)) continue; for (const i of keysOf(c)) list.push([`${an} ${i}`, c.fr[i]]); }
     if (C2.hurt) list.push(['HURT', C2.hurt.fr[0]]);
     const step = Math.max(...list.map(([, s]) => s.img.w)) + 6, W = 60 + list.length * step + 10, up = Math.max(110, ...list.map(([, s]) => s.oy)) + 8, Hh = up + 20;
     const img = new Img(W, Hh * 2);

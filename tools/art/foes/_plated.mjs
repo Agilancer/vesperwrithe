@@ -5,8 +5,9 @@
 // walk's pace is `speed` (root motion `adv` may be used to plant the feet, but is not kept), and there is no `pt`.
 import { bakeFamily } from './_garrison.mjs';
 
-// the family's own defs, without the kinds now painted on the plate rig
-export const unplated = (DEFS, PLATE) => Object.fromEntries(Object.entries(DEFS).filter(([id]) => !PLATE[id]));
+// the family's own defs, without the kinds now painted on the plate rig; one that still throws the family's own missile
+// (`shots`) keeps only that, in its place, so the missile bakes as it always has and the kinds keep their order
+export const unplated = (DEFS, PLATE) => Object.fromEntries(Object.entries(DEFS).flatMap(([id, K]) => (!PLATE[id] ? [[id, K]] : K.shots ? [[id, { ...K, anims: () => ({}) }]] : [])));
 
 export function bakePlated(prefix, PLATE, atlas, meta) {
   if (!Object.keys(PLATE).length) return;
