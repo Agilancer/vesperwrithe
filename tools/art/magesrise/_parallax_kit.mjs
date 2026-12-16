@@ -6,6 +6,7 @@
 // Silhouettes are masks coloured in depth values (violet-black near, the sky's own blues far) with a cold rim on tops and right faces, over alpha sky, standing
 // on an opaque foot of the Rise's rock.
 import * as K from './_bgobj_kit.mjs';
+import { ENV } from '../palette.mjs';
 export * from './_bgobj_kit.mjs';
 export { K };
 const { Cv, at, hash, lit, pn, Dp, St, Cd, Sk, Mi, Mo, Ir, Pl, Mb, Gv, Gl, Ic, Bk, Bz, Go, Wd, bayer, mix } = K;
@@ -36,8 +37,9 @@ const SET = []; for (const R of [Dp, St, Cd, Sk, Mi, Ir, Pl, Mb, Bk]) for (const
 const NN = new Map(); const nearest = (c) => { let r = NN.get(c); if (r) return r; const R = c & 255, G = (c >> 8) & 255, B = (c >> 16) & 255; let best = 1e9; r = c; for (const [cc, a, b, d] of SET) { const e = (a - R) ** 2 * 0.8 + (b - G) ** 2 + (d - B) ** 2 * 0.9; if (e < best) { best = e; r = cc; } } NN.set(c, r); return r; };
 const KEEP = new Map(); for (const R of [Gv, Gl, Ic]) R.forEach((c, i) => KEEP.set(c, [R, i]));
 export const FOG = Cd[1];
-export function fog(T, t, target = FOG) { const cache = new Map(), st = Math.round(t * 3); for (let y = 0; y < T.h; y++) for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; let r = cache.get(c);
-    if (r === undefined) { const kp = KEEP.get(c); r = kp ? kp[0][Math.max(0, kp[1] - st)] : nearest(mix(c, target, t) | 0xff000000); cache.set(c, r); } T.px(x, y, r); } }
+const RAMPS = new Map(); for (const R of Object.values(ENV)) if (Array.isArray(R)) R.forEach((c, i) => { if (!RAMPS.has(c)) RAMPS.set(c, [R, i]); });
+export function fog(T, t, target = FOG, keep = false) { const cache = new Map(), st = Math.round(t * 3); for (let y = 0; y < T.h; y++) for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; let r = cache.get(c);
+    if (r === undefined) { const kp = KEEP.get(c) ?? (keep ? RAMPS.get(c) : null); r = kp ? kp[0][Math.max(0, kp[1] - (keep ? Math.round(t * 5) : st))] : nearest(mix(c, target, t) | 0xff000000); cache.set(c, r); } T.px(x, y, r); } }
 export function comp(T, B) { for (let i = 0; i < B.d.length; i++) if (B.d[i] >>> 24) T.d[i] = B.d[i]; }
 // the moon rim on what meets the sky in a layer: a cold line on tops, a dimmer one on right faces
 export function rimSky(B, top = Cd[3], right = Cd[2]) { const out = []; for (let y = 0; y < B.h; y++) for (let x = 0; x < W; x++) { if (!B.a(x, y)) continue; if (!B.a(x, y - 1) && B.a(x, y + 1)) out.push([x, y, top]); else if (!B.a(x + 1, y) && B.a(x - 1, y) && B.a(x, y - 1)) out.push([x, y, right]); } for (const [x, y, c] of out) B.px(x, y, c); }
@@ -48,7 +50,7 @@ export const strip = (H, so, layers) => () => { const T = Tx(H); if (so.interior
   for (const Lr of layers) {
     if (Lr.haze) { haze(T, ...Lr.haze); continue; }
     if (Lr.post) { Lr.post(T, H); continue; }
-    const B = Tx(H); B.L = []; B.dim = Lr.dim ?? Math.round((Lr.t ?? 0) * 2.4); Lr.fn(B, H, T); if (Lr.t) fog(B, Lr.t, Lr.target ?? FOG); if (Lr.rim !== false && !so.interior) rimSky(B, Lr.t > 0.4 ? Cd[2] : Cd[3], Lr.t > 0.4 ? Cd[1] : Cd[2]); comp(T, B); for (const f of B.L) f(T); }
+    const B = Tx(H); B.L = []; B.dim = Lr.dim ?? Math.round((Lr.t ?? 0) * 2.4); Lr.fn(B, H, T); if (Lr.t) fog(B, Lr.t, Lr.target ?? FOG, Lr.keep); if (Lr.rim !== false && !so.interior) rimSky(B, Lr.t > 0.4 ? Cd[2] : Cd[3], Lr.t > 0.4 ? Cd[1] : Cd[2]); comp(T, B); for (const f of B.L) f(T); }
   return T; };
 
 // ---- silhouettes: wrapping masks in depth values with a cold rim on top and right edges (value 9 = a thin line: no rim) ----------------------------------------------
@@ -64,22 +66,32 @@ export class Sil {
   clear(x0, y0, x1, y1) { this.rect(x0, y0, x1, y1, 0); }
   ell(cx, cy, rx, ry, v = 1) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const u = (x + 0.5 - cx) / rx, w = (y + 0.5 - cy) / ry; if (u * u + w * w <= 1) this.set(x, y, v); } }
   paint(T, pal = SILPAL) { for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const v = this.m[y * W + x]; if (!v) continue; const P = pal[v] ?? pal[1]; let c = P[0];
-      if (P[1] && !this.get(x, y - 1) && this.get(x, y + 1)) c = P[1]; else if (P[2] && !this.get(x + 1, y) && this.get(x - 1, y) && this.get(x, y - 1)) c = P[2]; T.px(x, y, c); } }
+      if (P[1] && !this.get(x, y - 1) && this.get(x, y + 1) && this.get(x - 1, y)) c = P[1]; else if (P[2] && !this.get(x + 1, y) && this.get(x - 1, y) && this.get(x, y - 1)) c = P[2]; T.px(x, y, c); } }
 }
 // a silhouette strip: alpha above; fn(S, T, H) draws the masks and may return a late pass (dim panes, glints) run after the masks are painted
 export const silTx = (H, fn, o = {}) => () => { const T = Tx(H), S = new Sil(H), post = fn(S, T, H); S.paint(T, o.pal ?? SILPAL); if (typeof post === 'function') post(T, H, S); return T; };
 // a dim blue pane in a silhouette or a far layer (glass ramp, two values, a glazing bar), d = how dim (0 near .. 2 far)
 export function pane(T, x, y, w = 3, h = 5, d = 1) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.px(x + i, y + j, at(Gl, (j < h * 0.4 ? 2.6 : 2) - d)); if (w >= 4 && h >= 7) for (let j = 0; j < h; j++) T.px(x + (w >> 1), y + j, Dp[1]); }
 
-// THE WARD-TOWER as a mask, the same design as K.wardTower at any scale k (1 = life size): drum, battered plinth, corbelled gallery, the ward-ring's stones as
-// nubs on the parapet, the lozenge-slated cone (its flare), the finial rod and crystal point; o.cut cuts the lancets out as holes (a late pass may light them)
-export function towerSil(S, cx, yb, o = {}) { const k = o.k ?? 1, w = (o.w ?? 56) * k, h = (o.h ?? 240) * k, gy = yb - h, gw = w + 10 * k, cap = (o.cap ?? 70) * k, v = o.v ?? 1, capW = w - 4 * k, ph = 14 * k;
-  S.rect(cx - w / 2 - 3 * k, yb - ph, cx + w / 2 + 3 * k, yb + 2, v); S.rect(cx - w / 2, gy, cx + w / 2, yb, v);
-  S.poly([[cx - w / 2, gy + 1], [cx - gw / 2, gy - 6 * k], [cx + gw / 2, gy - 6 * k], [cx + w / 2, gy + 1]], v); S.rect(cx - gw / 2, gy - 10 * k - 1, cx + gw / 2, gy - 5 * k, v);
-  const pt = gy - 10 * k, n = o.ring ?? 9; for (let i = 0; i < n; i++) { const phi = (i + 0.5) / n * Math.PI * 2 - Math.PI + 0.25, c = Math.cos(phi); if (c < 0.15) continue; const x = cx + Math.sin(phi) * (gw / 2 - 3 * k), sw = Math.max(1.5, 5 * k * c), sh = 13 * k; S.poly([[x - sw, pt], [x - sw, pt - sh * 0.8], [x, pt - sh], [x + sw, pt - sh * 0.8], [x + sw, pt]], v); }
-  const fl = Math.max(1, 2 * k); for (let y = pt - cap; y < pt; y++) { const q = (pt - y) / cap, hw = (capW / 2) * (1 - q) + fl * Math.max(0, 1 - q / 0.16) ** 2; S.rect(cx - hw, y, cx + hw, y + 1, v); }
-  const fin = (o.fin ?? 14) * k; S.rect(cx - 0.5, pt - cap - fin, cx + 1, pt - cap, v); S.rect(cx - 1.5, pt - cap - fin * 0.5 - 1, cx + 2, pt - cap - fin * 0.5 + 1, v); S.poly([[cx - 1.5, pt - cap - fin], [cx + 0.5, pt - cap - fin - 5 * k], [cx + 2.5, pt - cap - fin]], v);
-  return { gy, pt, apex: pt - cap }; }
+// THE WARD-TOWER as a mask, the same design as K.wardTower: a drum (o.w px wide, 14..40 far off), its battered plinth, a corbelled gallery whose WARD-RING band is
+// notched (the stones standing in it), the lozenge-slated cone with its flare, the finial rod and crystal point; k scales the details (not the width)
+export function towerSil(S, cx, yb, o = {}) { const k = o.k ?? 1, w = o.w ?? 56 * k, h = (o.h ?? 240) * k, gy = yb - h, gw = w + Math.max(4, 8 * k), cap = (o.cap ?? 70) * k, v = o.v ?? 1, capW = w - 2, bh = Math.max(5, Math.round(w * 0.22));
+  S.rect(cx - w / 2 - 2, yb - 12 * k, cx + w / 2 + 2, yb + 2, v); S.rect(cx - w / 2, gy, cx + w / 2, yb, v);
+  S.poly([[cx - w / 2, gy + 1], [cx - gw / 2, gy - 4], [cx + gw / 2, gy - 4], [cx + w / 2, gy + 1]], v); const pt = gy - 4 - bh; S.rect(cx - gw / 2, pt, cx + gw / 2, gy - 3, v);
+  const nw = gw >= 20 ? 2 : 1, np = Math.max(4, Math.round(gw / 6)); for (let x = Math.round(cx - gw / 2) + 2; x + nw < cx + gw / 2 - 1; x += np) S.clear(x, pt, x + nw, pt + 2);
+  const fl = Math.max(1, Math.round(w * 0.05)); for (let y = pt - cap; y < pt + 2; y++) { const q = Math.max(0, (pt + 2 - y) / (cap + 2)), hw = (capW / 2) * (1 - q) + fl * Math.max(0, 1 - q / 0.16) ** 2; if (y >= pt) { if (hw > gw / 2) S.rect(cx - hw, y, cx + hw, y + 1, v); continue; } S.rect(cx - hw, y, cx + hw, y + 1, v); }
+  const fin = (o.fin ?? 12) * k; S.rect(cx - 0.5, pt - cap - fin, cx + 1, pt - cap, v); S.rect(cx - 1.5, pt - cap - fin * 0.5 - 1, cx + 2, pt - cap - fin * 0.5 + 1, v); S.poly([[cx - 1.5, pt - cap - fin], [cx + 0.5, pt - cap - fin - 4 * k - 1], [cx + 2.5, pt - cap - fin]], v);
+  return { gy, pt, apex: pt - cap, tip: pt - cap - fin - 4 * k - 1 }; }
+// a mass of roofs as a mask foot (at least 48 px tall where towers stand in it): ranges of different heights under eave bands, flat gable ends, a chimney-stack
+// or a turret now and then; ranges [[x0, x1, height, kind]] kind 0 eave, 1 gable, 2 turret
+export function roofMass(S, H, ranges, v = 1) { for (const [x0, x1, h, kind] of ranges) { const top = H - h; S.rect(x0, top, x1, H, v); S.rect(x0 - 2, top - 3, x1 + 2, top, v);
+    if (kind === 1) { const cx = (x0 + x1) / 2, hw = (x1 - x0) / 2 + 2; S.poly([[cx - hw, top - 3], [cx, top - 3 - hw * 0.55], [cx + hw, top - 3]], v); }
+    if (kind === 2) turretSil(S, x1 - 8, top - 2, 9, 10, 12, v); } }
+// the ward-veil: curtains of dim violet light hanging in the sky: rays 3..6 px wide in glassV 1..2, each from a sinuous top edge down a length of its own,
+// dithered thinner as it falls (no line anywhere); painted only on empty sky. folds [[y, amp, len, seed]]
+export function veil(T, folds, H) { for (const [y0, amp, len, sd] of folds) for (let x = 0; x < W; x++) { const ray = pn(x, 8, sd) * 0.6 + pn(x, 32, sd + 1) * 0.4; if (ray < 0.46) continue;
+    const top = Math.round(y0 + amp * (pn(x, 128, sd + 2) - 0.5) * 2 + Math.sin(x / W * Math.PI * 4 + sd) * amp * 0.5), L = Math.round(len * (0.45 + 0.55 * pn(x, 16, sd + 3))), str = (ray - 0.46) / 0.54;
+    for (let j = 0; j < L; j++) { const y = top + j; if (y < 0 || y >= H || (T.get(x, y) >>> 24)) continue; const f = (1 - j / L) * (0.45 + 0.55 * str); if (bayer(x, y) >= f) continue; T.px(x, y, j < 4 && str > 0.4 ? Gv[2] : Gv[1]); } } }
 // THE POINTED DOME as a mask, the same design as K.dome: two arcs struck from either side of the axis, on a drum, an open lantern and a small cone on its point
 export function domeSil(S, cx, yb, R0, o = {}) { const k0 = o.kk ?? 1.3, rho = k0 * R0, off = rho - R0, H = Math.sqrt(rho * rho - off * off), v = o.v ?? 1, dh = o.drum ?? R0 * 0.55;
   S.rect(cx - R0 - 1, yb - dh, cx + R0 + 1, yb, v); S.rect(cx - R0 - 3, yb - dh - 3, cx + R0 + 3, yb - dh + 1, v);

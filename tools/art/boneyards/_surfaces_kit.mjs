@@ -230,3 +230,16 @@ export function pinChips(im, seed = 1, o = {}) {
     for (let j = 0; j < 2; j++) for (let i = 0; i < w; i++) { P(im, x + i, y + j, idx(R, b + (j === 0 && i === w - 1 ? 1.6 : j === 0 ? 0.6 : 0))); tagSet(im, x + i, y + j, 3); }
   }
 }
+// a yew spray as a flat tier, w x h around (cx, cy): seen side-on its top edge is broken into 2 px tufts and lit (east end most), the
+// body a step down, the underside in its own shade with the tips hanging in 2 px clusters. o.under: the spray seen from BELOW, its paler
+// underside, a darker midrib along its length and its rim a step down. No twig is drawn (no orange rim on every spray).
+export function yewTier(im, cx, cy, w, h, R, b, seed, o = {}) {
+  const hw = w / 2, mid = Math.round(cy);
+  for (let i = -Math.floor(hw); i < Math.ceil(hw); i++) { const u = (i + 0.5) / hw, e = Math.sqrt(Math.max(0, 1 - u * u)); if (e < 0.2) continue;
+    const g = (i + 256) >> 1, tj = hash(g, 1, seed) < 0.35 ? 1 : 0, bj = hash(g, 2, seed) < 0.4 ? 1 : 0;
+    const top = Math.round(cy - h * 0.45 * e) + tj, bot = Math.max(top + 1, Math.round(cy + h * 0.55 * e) + bj);
+    for (let y = top; y <= bot; y++) { const d = y - top; let t;
+      if (o.under) t = y === mid && Math.abs(u) < 0.8 ? b - 1.2 : d === 0 || y === bot ? b - 0.6 : b + (u > 0.25 ? 0.5 : 0);
+      else t = d === 0 ? b + 1 + (u > 0.3 ? 0.6 : 0) : d === 1 ? b + 0.4 : y >= bot - 1 ? b - 1 : b;
+      P(im, cx + i, y, idx(R, t)); } }
+}

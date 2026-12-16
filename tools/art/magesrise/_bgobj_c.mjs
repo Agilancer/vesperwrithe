@@ -42,8 +42,13 @@ export const wardWell = () => mk(170, 250, (T) => { const cx = 85, yb = 249, cw 
   const cy = yb - 12, top = cy - ch, post = (dx, far) => K.colonnette(T, cx + dx, top - 96, top + 2, { sw: 5, b: far ? 1.6 : 2.6 });
   post(-30, true); post(30, true);
   // the windlass: an oak drum on an iron axle between the far posts, a crank, the chain down, the bucket
-  K.timber(T, cx - 30, top - 66, cx + 30, top - 58, { R: K.Bk, b: 2.6 }); for (let y = top - 66; y < top - 58; y += 2) T.px(cx + 30, y, Ir[2]);
-  K.chainV(T, cx - 2, top - 58, top - 22, { s: 4 }); const bw = 16; for (let y = top - 22; y < top - 6; y++) { const q = (y - top + 22) / 16, hw = bw / 2 - q * 2; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) T.px(x, y, at(K.Wd, 2 + ((y - top + 22) % 6 === 0 ? -1 : 0) + (x > cx + hw - 3 ? 0.8 : x < cx - hw + 2 ? -0.8 : 0))); }
+  // the windlass: an iron axle through the far posts, an oak drum on it (a cylinder, lit along its top), iron hoops at its ends, the chain wound round it in
+  // slanting turns and paying off its front; outside the right post the crank: an iron arm down from the axle and a wooden grip
+  const ay = top - 62; for (let x = cx - 35; x < cx + 37; x++) { T.px(x, ay - 1, Ir[3]); T.px(x, ay, Ir[1]); }
+  for (let y = ay - 7; y < ay + 6; y++) { const v = (y - ay + 0.5) / 6.5; for (let x = cx - 22; x < cx + 22; x++) { const hoop = x < cx - 19 || x >= cx + 19; T.px(x, y, hoop ? at(Ir, 2.4 + (v < -0.4 ? 1.2 : v > 0.5 ? -1.2 : 0)) : at(K.Bk, 2.4 + (v < -0.6 ? 1.1 : v < -0.1 ? 0.4 : v < 0.5 ? -0.3 : -1))); } }
+  for (let x = cx - 15; x < cx + 12; x += 3) for (let j = 0; j < 9; j++) { const y = ay - 5 + j, xx = x + Math.floor(j / 3); T.px(xx, y, j % 3 === 0 ? Ir[3] : Ir[1]); }
+  for (let y = ay; y < ay + 12; y++) { T.px(cx + 37, y, Ir[2]); T.px(cx + 38, y, Ir[4]); } for (let x = cx + 37; x < cx + 45; x++) { T.px(x, ay + 12, at(K.Bk, 2.8)); T.px(x, ay + 13, at(K.Bk, 1.6)); }
+  K.chainV(T, cx - 2, top - 56, top - 22, { s: 4 }); const bw = 16; for (let y = top - 22; y < top - 6; y++) { const q = (y - top + 22) / 16, hw = bw / 2 - q * 2; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) T.px(x, y, at(K.Wd, 2 + ((y - top + 22) % 6 === 0 ? -1 : 0) + (x > cx + hw - 3 ? 0.8 : x < cx - hw + 2 ? -0.8 : 0))); }
   for (let x = cx - 9; x < cx + 9; x++) { T.px(x, top - 22, Ir[3]); T.px(x, top - 14, Ir[1]); }
   K.drum(T, cx, cw, top, cy, { chs: K.ABLAQ.chs, band: K.ablaqBand([1, 0]), seed: 81, ref: cy });
   for (let x = Math.round(cx - cw / 2 - 2); x < cx + cw / 2 + 2; x++) { const sh = K.drumShade((x + 0.5 - cx) / (cw / 2 + 2)); for (let j = 0; j < 5; j++) T.px(x, top - 5 + j, at(Mb, 2.7 + sh + (j === 0 ? 1.2 : j === 4 ? -1.2 : 0))); }

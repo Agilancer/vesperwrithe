@@ -1,6 +1,6 @@
 // The Bone Yards surfaces, part B: five more walls (roster in _surfaces_a.mjs).
 //  by_yew_mass | by_lychgate_frame | by_memento_frieze | by_pyre_wall | by_kerb_terrace
-import { shade, rubble, pinChips, herring, settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, pebble, spray, mass, board, post,
+import { yewTier, shade, rubble, pinChips, herring, settle, P, G, idx, hash, lift, field, mkI, fit, nodule, flintTone, jointShade, flintCourses, limeGround, ashlarBlock, letters, pebble, spray, mass, board, post,
   tagSet, tagAt, blot, ST, DP, LM, BN, EA, DT, GR, LF, RU, WD, AS, IR, BK, HL, E } from './_surfaces_kit.mjs';
 import { Shape } from '../deco/_brush.mjs';
 
@@ -16,30 +16,29 @@ function relief(im, sh, x, y, R, b, o = {}) {
 }
 
 export const ITEMS = [
-  // 7. an old yew's crown: flat sprays in tiers, dark gaps of shade, the fluted, flaking red-brown trunk showing between
-  { k: 'by_yew_mass', title: 'Old yew: flat needle sprays and the fluted red trunk', kind: 'wall', paint() {
+  // 7. an old yew's crown: flat sprays in drooping tiers (three depths, the nearest lit on their upper edges), the shade between, and two
+  // stems showing through in 128: the great fluted, flaking bole and a slimmer second stem, a limb leaving the bole
+  { k: 'by_yew_mass', title: 'Old yew: flat needle sprays in tiers, the fluted red stems between', kind: 'wall', paint() {
     const S = 128, im = mkI(S, LF, 1), F = field(3, S, 5, 4);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LF, F(x, y) > 0.2 ? 2 : F(x, y) < -0.3 ? 0 : 1));
-    // the trunk: a twisting fluted bole, flutes in four tones, bark flaking off in plates
-    const tw = (y) => Math.round(Math.sin((y / S) * 6.2832) * 3 + Math.sin((y / S) * 12.566 + 1) * 1.5);
-    for (let y = 0; y < S; y++) { const x0 = 18 + tw(y), w = 26;
-      for (let i = 0; i < w; i++) { const u = i / w, fl = Math.sin(u * Math.PI * 5 + y * 0.04) ; const t = (fl > 0.5 ? 1 : fl < -0.5 ? -1 : 0) + (u > 0.7 ? 1 : u < 0.16 ? -1 : 0);
-        P(im, x0 + i, y, t >= 2 ? idx(RU, 2) : t === 1 ? idx(RU, 1) : t === 0 ? idx(WD, 1.6) : idx(WD, 0.8)); }
-      P(im, x0 - 1, y, idx(LF, 0)); P(im, x0 + w, y, idx(LF, 0)); }
-    for (let k = 0; k < 16; k++) { const y = Math.floor(hash(k, 1, 9) * S), x = 18 + tw(y) + 3 + Math.floor(hash(k, 2, 9) * 19), w = 3 + Math.floor(hash(k, 3, 9) * 3), h = 4 + Math.floor(hash(k, 4, 9) * 5);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w - (j > h - 2 ? 1 : 0); i++) P(im, x + i, y + j, idx(WD, j === 0 ? 2.8 : i === w - 1 ? 2.4 : 2)); lift(im, x - 1, y + h, -1); }   // a flake of paler fresh bark
-    // a limb leaving the bole up to the right
-    for (let k = 0; k < 60; k++) { const x = 42 + k, y = 70 - Math.round(k * 0.55 + Math.sin(k * 0.12) * 2), w = Math.max(2, 7 - Math.floor(k / 11));
-      for (let j = 0; j < w; j++) P(im, x, y + j, idx(RU, j === 0 ? 1.8 : j === w - 1 ? 0.2 : 1)); }
-    // the needle sprays, in three layers from the shade outward, clumped in tiers that droop from their branchlets
-    const clumps = [];
-    for (let r = 0; r < 7; r++) for (let c = 0; c < 6; c++) clumps.push([c * 22 + Math.floor(hash(c, r, 21) * 14) + (r % 2) * 11, r * 19 + Math.floor(hash(c, r, 22) * 9), hash(c, r, 23)]);
-    for (const layer of [0, 1, 2]) for (const [cx, cy, q] of clumps) {
-      if (hash(cx, cy, 30 + layer) > [0.9, 0.62, 0.42][layer]) continue;
-      const ox = cx + (layer - 1) * 5, oy = cy + layer * 3, n = 4 + Math.floor(q * 3), b = [0.4, 1.1, 1.8][layer];
-      if (layer === 2 && ox % S > 14 && ox % S < 46 && hash(cx, cy, 40) < 0.5) continue;           // leave the trunk showing
-      for (let s = 0; s < n; s++) { const dir = s % 2 ? 1 : -1, len = 6 + Math.floor(hash(s, cx + cy, 25) * 8), dy = -2 + s * 2 + Math.floor(hash(s, cx, 26) * 2);
-        spray(im, ox, oy + dy, len, dir, b + (dir > 0 ? 0.3 : 0), s + cx, { arch: 2.2, nl: 2 + (layer === 2 ? 0.4 : 0), tw: layer ? RU : LF }); }
+    const stem = (x0f, w, sd) => { for (let y = 0; y < S; y++) { const x0 = x0f(y);
+        for (let i = 0; i < w; i++) { const u = i / w, fl = Math.sin(u * Math.PI * (w > 14 ? 5 : 3) + y * 0.04), t = (fl > 0.5 ? 1 : fl < -0.5 ? -1 : 0) + (u > 0.7 ? 1 : u < 0.16 ? -1 : 0);
+          P(im, x0 + i, y, t >= 2 ? idx(RU, 1.6) : t === 1 ? idx(RU, 1) : t === 0 ? idx(WD, 1.6) : idx(WD, 0.8)); }
+        P(im, x0 - 1, y, idx(LF, 0)); P(im, x0 + w, y, idx(LF, 0)); }
+      for (let k = 0; k < (w > 14 ? 12 : 5); k++) { const y = Math.floor(hash(k, 1, sd) * S), x = x0f(y) + 3 + Math.floor(hash(k, 2, sd) * (w - 8)), fw = 3 + Math.floor(hash(k, 3, sd) * 3), fh = 4 + Math.floor(hash(k, 4, sd) * 5);
+        for (let j = 0; j < fh; j++) for (let i = 0; i < fw - (j > fh - 2 ? 1 : 0); i++) P(im, x + i, y + j, idx(WD, j === 0 ? 2.8 : i === fw - 1 ? 2.4 : 2)); lift(im, x - 1, y + fh, -1); } };
+    stem((y) => 12 + Math.round(Math.sin((y / S) * 6.2832) * 3 + Math.sin((y / S) * 12.566 + 1) * 1.5), 22, 9);
+    stem((y) => 84 + Math.round(Math.sin((y / S) * 6.2832 + 2) * 4), 11, 19);
+    for (let k = 0; k < 44; k++) { const x = 34 + k, y = 70 - Math.round(k * 0.55 + Math.sin(k * 0.12) * 2), w = Math.max(2, 6 - Math.floor(k / 9));
+      for (let j = 0; j < w; j++) P(im, x, y + j, idx(WD, j === 0 ? 2.4 : j === w - 1 ? 0.6 : 1.4)); }
+    // the tiers of sprays: back (in the shade), middle, front (lit); the front leaves the stems showing
+    for (const layer of [0, 1, 2]) for (let r = 0; r < 8; r++) for (let c = 0; c < 6; c++) {
+      if (hash(c, r, 30 + layer) > [0.85, 0.6, 0.45][layer]) continue;
+      const cx = c * 22 + Math.floor(hash(c, r, 21 + layer) * 14) + (r % 2) * 11 + layer * 5, cy = r * 16 + Math.floor(hash(c, r, 24 + layer) * 8) + layer * 3, xs = ((cx % S) + S) % S;
+      if (layer === 2 && ((xs > 8 && xs < 38) || (xs > 80 && xs < 98)) && hash(c, r, 40) < 0.7) continue;
+      const w = 12 + Math.floor(hash(c, r, 27 + layer) * 11), h = 4 + Math.floor(hash(c, r, 33 + layer) * 3);
+      yewTier(im, cx, cy, w, h, GR, [1.3, 2, 2.6][layer], c * 13 + r * 7 + layer);
+      if (hash(c, r, 36 + layer) < 0.55) yewTier(im, cx + (hash(c, r, 37) < 0.5 ? -1 : 1) * Math.floor(w * 0.45), cy + 4, Math.floor(w * 0.7), h - 1, GR, [1.3, 2, 2.6][layer] - 0.3, c * 17 + r * 3 + layer);
     }
     return settle(im);
   } },
@@ -171,16 +170,17 @@ export const ITEMS = [
         for (let j = 0; j < hh; j++) for (let i = 0; i < w - 1; i++) {
           if (round) { const ci = dirL ? i : w - 2 - i; if (ci < rad) { const dx = rad - ci - 0.5, dy = Math.max(0, Math.abs(j + 0.5 - hh / 2) - (hh / 2 - rad)); if (dx * dx + dy * dy > rad * rad) continue; } }
           if (broken) { const bi = dirL ? w - 2 - i : i; if (bi < 3 && hash(j, x0, 76) * 3 > bi + 0.5) continue; }
+          if (kerb && (i + j < 2 || (w - 2 - i) + j < 2)) continue;                                           // the kerb's chamfered ends
           let t = b; if (j === 0) t += 1.2; else if (j === hh - 1) t -= 1; if (i === w - 2) t += 0.5; else if (i === 0) t -= 0.6;
-          if (kerb && j === 2) t -= 1.2; if (kerb && j === 1) t += 0.5;                                  // the kerb's moulded roll and its groove
+          if (kerb && (j === 2 || j === 3)) t += 0.6; if (kerb && j === 4) t -= 0.9;                       // the chamfer along its top, lit, its lower arris dark
           if (j >= hh - 3 && j < hh - 1 && hash((x0 + i) >> 2, j, 81) < 0.5) t -= 0.7;                       // the damp foot of each stone
           P(im, x0 + i, y0 + j, idx(R, t)); tagSet(im, x0 + i, y0 + j, 2);
         }
         if (!kerb && hh >= 9 && hash(x + 44, r, 77) < 0.36) letters(im, x0 + 4 + (dirL ? rad : 0), y0 + 3, w - 14 - rad, Math.min(2, Math.floor((hh - 3) / 4)), R === IR ? idx(ST, 2.8) : idx(LM, 1), undefined, x0 + r * 7, { lh: 4 });
         x += w;
       }
-      // the step: each course set back a little, so the top of the course below shows as a lit tread
-      for (let xx = 0; xx < S; xx++) if (tagAt(im, xx, y) && hash(xx >> 3, r, 78) < 0.9) P(im, xx, y, idx(LM, 2.6));
+      // the stepped batter: each course set back from the one below, so every course's top shows as a lit tread 2 px deep
+      for (let xx = 0; xx < S; xx++) if (tagAt(im, xx, y) && hash(xx >> 3, r, 78) < 0.9) { P(im, xx, y, idx(LM, 2.6)); if (tagAt(im, xx, y + 1)) P(im, xx, y + 1, idx(LM, 1.8)); }
       y += h;
     });
     jointShade(im, -1);

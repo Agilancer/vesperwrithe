@@ -1,7 +1,7 @@
 // The Bone Yards surfaces, part D: the six ceilings (roster in _surfaces_a.mjs). A ceiling is a soffit: its LAST row meets the
 // room's air and about the bottom 32 rows show; the light is still the upper right, so a timber's top edge takes the light.
 //  by_ceil_lych_slates | by_ceil_charnel_vault | by_ceil_wagon_roof | by_ceil_crypt_slabs | by_ceil_yew_canopy | by_ceil_smoke_hood
-import { shade, rubble, nodule, flintTone, P, G, idx, hash, lift, field, mkI, fit, flintCourses, jointShade, limeGround, spray, tagSet, tagAt, ST, DP, LM, BN, DT, LF, RU, WD, AS, IR, BK, EA } from './_surfaces_kit.mjs';
+import { yewTier, shade, rubble, nodule, flintTone, P, G, idx, hash, lift, field, mkI, fit, flintCourses, jointShade, limeGround, spray, tagSet, tagAt, ST, DP, LM, BN, DT, LF, RU, WD, AS, IR, BK, EA, GR } from './_surfaces_kit.mjs';
 import { Shape } from '../deco/_brush.mjs';
 
 // settle only sideways: a soffit's last row must stay the last row
@@ -31,28 +31,37 @@ export const ITEMS = [
   // stained by lamp smoke in hard bands that thicken upward
   { k: 'by_ceil_charnel_vault', title: 'Charnel vault: clunch ribs, flint web, smoke-stained', kind: 'ceiling', paint() {
     const S = 128, im = mkI(S, LM, 1);
-    limeGround(im, 1, 91); rubble(im, { seed: 47, tries: 260, w: (f, q) => (f < 0.5 ? 6 : 4) + Math.floor(q * 5), h: (f, q) => (f < 0.5 ? 5 : 3) + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 47)), seed: 4700 + k, cortex: 0.2, gl: 0.5 }) }); jointShade(im, -1);
+    limeGround(im, 0.6, 91); rubble(im, { seed: 47, tries: 260, w: (f, q) => (f < 0.5 ? 6 : 4) + Math.floor(q * 5), h: (f, q) => (f < 0.5 ? 5 : 3) + Math.floor(q * 3), draw: (x, y, w, h, k) => nodule(im, x, y, w, h, { ...flintTone(hash(k, 5, 47)), seed: 4700 + k, cortex: 0.2, gl: 0.5 }) }); jointShade(im, -1);
     const Pf = field(93, S, 7, 7), pl = (x, y) => Pf(x, y) > 0.38;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (pl(x, y)) { let t = 1.5 + (Pf(x, y) > 0.5 ? 0.3 : 0); if (!pl(x, y + 1) || !pl(x, y + 2)) t = 2.4; else if (!pl(x, y - 1)) t = 0.6; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (pl(x, y)) { let t = 0.4 + (Pf(x, y) > 0.5 ? -0.4 : 0); if (!pl(x, y + 1) || !pl(x, y + 2)) t = 1.2; else if (!pl(x, y - 1)) t = 0; P(im, x, y, idx(LM, t)); tagSet(im, x, y, 0); }
     for (const rx of [10, 74]) for (let y = 0; y < S; y++) for (let i = 0; i < 12; i++) { const j = y % 16; let t = 2.2 + (hash(Math.floor(y / 16), rx, 95) < 0.4 ? -0.3 : 0.2);
       if (i < 2) t = i === 0 ? 0.6 : 1.4; else if (i > 9) t = i === 11 ? 2.4 : 3; if (j === 15) t = 1; P(im, rx + i, y, idx(BN, t * 0.62 + 0.4)); tagSet(im, rx + i, y, 2); }
     const T = field(96, S, 5, 3);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = (1 - y / S) * 1.2 + T(x, y * 0.5) * 0.5 + 0.3; lift(im, x, y, f > 1.15 ? -2 : -1); }
     return rebaseUp(settleX(im));
   } },
-  // 22. the mortuary chapel's wagon roof: moulded ribs and purlins in a grid of square panels, each boarded, a carved boss at every
-  // crossing (a four-leaved rose or a little bell)
-  { k: 'by_ceil_wagon_roof', title: 'Boarded wagon roof: moulded ribs, panels, carved bosses', kind: 'ceiling', paint() {
+  { k: 'by_ceil_wagon_roof', title: 'Boarded wagon roof: moulded ribs, arch-braced cornice, carved bosses', kind: 'ceiling', paint() {
     const S = 128, im = mkI(S, WD, 1);
     const bw = fit(S, (k, q) => 7 + Math.floor(q * 5), 103), bx = []; bw.forEach((w, k) => { for (let i = 0; i < w; i++) bx.push([k, i, w]); });
-    for (let x = 0; x < S; x++) for (let y = 0; y < S; y++) { const [b, xi, w] = bx[x], q = hash(b, Math.floor(y / 32), 101); let t = 1.4 + (q < 0.3 ? -0.3 : q > 0.75 ? 0.3 : 0);
+    for (let x = 0; x < S; x++) for (let y = 0; y < S; y++) { const [b, xi, w] = bx[x], q = hash(b, Math.floor(y / 44), 101); let t = 1.3 + (q < 0.3 ? -0.3 : q > 0.75 ? 0.3 : 0);
       if (xi === 0) t = 0.6; else if (xi === w - 1) t += 0.5; else if (xi === 1) t -= 0.2;
       if (xi > 1 && xi < w - 2 && Math.abs(((y + b * 11) % 23) - 11) < 1 && hash(b, y >> 4, 102) < 0.5) t -= 0.5;   // a long grain line, not on every board
       P(im, x, y, idx(WD, t)); }
+    // the ribs (every 32) and ONE purlin, with a boss where they cross; no grid of squares
     const prof = [0.6, 2.6, 2, 1.2, 2.2, 0.8];
-    for (let y = 0; y < S; y++) for (const rx of [0, 32, 64, 96]) prof.forEach((t, i) => P(im, rx + i - 3, y, idx(WD, t + 0.4)));
-    for (const py of [10, 42, 74, 106]) for (let x = 0; x < S; x++) prof.forEach((t, j) => P(im, x, py + j - 3, idx(WD, [2.8, 2.2, 1.6, 1, 1.8, 0.6][j])));
-    for (const py of [10, 42, 74, 106]) for (const rx of [0, 32, 64, 96]) { const bell = ((rx + py) / 32) % 2 === 1, sh = new Shape(11, 11);
+    for (let y = 0; y < 112; y++) for (const rx of [0, 32, 64, 96]) prof.forEach((t, i) => P(im, rx + i - 3, y, idx(WD, t + 0.4)));
+    const py = 40; for (let x = 0; x < S; x++) prof.forEach((t, j) => P(im, x, py + j - 3, idx(WD, [2.8, 2.2, 1.6, 1, 1.8, 0.6][j])));
+    // between the ribs' feet, arch-braces: a shallow four-centred arch in each bay, 4 thick, the spandrels boarded behind
+    for (const rx of [0, 32, 64, 96]) { const sh = new Shape(32, 20);
+      for (let t = 0; t <= 40; t++) { const a = (t / 40) * (Math.PI / 2), u = (1 - Math.cos(a)) * 12, ly = Math.round(16 - Math.sin(a) * 12); sh.rect(Math.round(3 + u), ly, 4, 4, 1); sh.rect(Math.round(25 - u), ly, 4, 4, 1); }
+      sh.rect(14, 4, 4, 4, 1);
+      for (let j = 0; j < 20; j++) for (let i = 0; i < 32; i++) if (sh.get(i, j)) { const up = !sh.get(i, j - 1), dn = !sh.get(i, j + 1), rt = !sh.get(i + 1, j), lf = !sh.get(i - 1, j);
+        P(im, rx + i, 92 + j, idx(WD, 2 + (up || rt ? 0.8 : 0) - (dn || lf ? 1 : 0))); } }
+    // the cornice the ribs stand on: a moulded wall-plate, its top lit, a carved hollow with a flower every 16, the soffit edge below
+    [2.8, 2.2, 1.6, 0.8, 1.6, 1.6, 1.6, 1.6, 1.2, 2.4, 1.8, 1.2, 0.8, 1.4, 1, 0.6].forEach((t, j) => { for (let x = 0; x < S; x++) P(im, x, 112 + j, idx(WD, t)); });
+    for (let fx = 8; fx < S; fx += 16) for (const [i, j, t] of [[0, 0, 2.6], [1, 0, 3], [-1, 1, 2.2], [0, 1, 1.4], [1, 1, 2.2], [2, 1, 2.6], [0, 2, 2], [1, 2, 2.4], [0, 3, 1.4]]) P(im, fx + i, 116 + j, idx(WD, t));
+    // the bosses at the purlin
+    for (const rx of [0, 32, 64, 96]) { const bell = rx % 64 === 32, sh = new Shape(11, 11);
       if (bell) { sh.rect(4, 0, 3, 2, 1); sh.poly([[3, 2], [8, 2], [8, 6], [10, 9], [1, 9], [3, 6]], 1); sh.rect(5, 9, 2, 2, 1); } else { sh.ell(5.5, 3, 2.6, 2.4, 1); sh.ell(5.5, 8, 2.6, 2.4, 1); sh.ell(3, 5.5, 2.4, 2.6, 1); sh.ell(8, 5.5, 2.4, 2.6, 1); sh.rect(4, 4, 3, 3, 2); }
       for (let j = 0; j < 11; j++) for (let i = 0; i < 11; i++) { const v = sh.get(i, j); if (!v) continue; const up = !sh.get(i, j - 1), rt = !sh.get(i + 1, j), dn = !sh.get(i, j + 1), lf = !sh.get(i - 1, j);
         P(im, rx - 5 + i, py - 5 + j, idx(WD, (v === 2 ? 1.2 : 2.4) + (up || rt ? 1 : 0) - (dn || lf ? 1 : 0))); }
@@ -88,7 +97,8 @@ export const ITEMS = [
     limb([[-4, 96], [30, 86], [60, 90], [96, 74], [132, 70]], 6); limb([[30, 86], [44, 60], [40, 36], [52, 10], [50, -4]], 4); limb([[96, 74], [104, 50], [118, 34], [126, 12]], 3); limb([[60, 90], [74, 110], [70, 132]], 3);
     for (let r = 0; r < 9; r++) for (let c = 0; c < 7; c++) { const cx = c * 19 + Math.floor(hash(c, r, 113) * 12) + (r % 2) * 9, cy = r * 15 + Math.floor(hash(c, r, 114) * 8);
       if (hash(c, r, 115) < 0.22) continue;
-      for (let s = 0; s < 4; s++) { const dir = s % 2 ? 1 : -1, len = 5 + Math.floor(hash(s, cx + cy, 116) * 7); spray(im, cx, cy - 2 + s * 2, len, dir, 2 + (hash(c, r, 117) < 0.4 ? -0.6 : 0.2), s + cx, { arch: -1.6, nl: 2, tw: WD }); } }
+      const w = 10 + Math.floor(hash(c, r, 116) * 9), h = 5 + Math.floor(hash(c, r, 118) * 3), b = hash(c, r, 117) < 0.35 ? 2.8 : 3.6;
+      yewTier(im, cx, cy, w, h, GR, b, c * 11 + r, { under: true }); if (hash(c, r, 119) < 0.5) yewTier(im, cx + 6, cy + 4, w - 4, h - 1, GR, b - 0.4, c * 5 + r * 9, { under: true }); }
     return rebaseUp(settleX(im));
   } },
   // 25. the pyre-house smoke hood: soot-glazed brick (tarry black, a violet-grey sheen where the glaze ran) crusted with pale ash along

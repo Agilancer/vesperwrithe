@@ -153,8 +153,14 @@ export const ITEMS = [
       for (let j = 1; j <= h; j++) for (let k = 1; k <= 2; k++) if (!tagAt(im, x - k, y + j) || tagAt(im, x - k, y + j) === 1) lift(im, x - k, y + j, k === 1 ? -1 : 0);   // the tablet's shadow on the wall, west
     };
     // one row of them on the one string course (one motif in the tile's 256 px of height)
-    tablet(6, 196, 24, 36, 'gable', 'slate', 3); tablet(38, 196, 22, 46, 'arch', 'free', 5); tablet(68, 196, 30, 30, 'oval', 'slate', 7); tablet(106, 196, 20, 40, 'eared', 'free', 9);
-    tablet(134, 196, 22, 30, 'arch', 'slate', 11); tablet(164, 196, 30, 26, 'rect', 'free', 13); tablet(202, 196, 22, 42, 'gable', 'free', 15); tablet(230, 196, 24, 34, 'eared', 'slate', 17);
+    // set at staggered heights as they were put up over the years: those standing above the string course each sit on a small
+    // freestone ledge carried by a corbel, so none is left hanging
+    const ledge = (x, yb, w) => { for (let i = -1; i <= w; i++) [2.8, 2, 1].forEach((t, j) => { P(im, x + i, yb + j, idx(LM, t + (i === w ? 0.4 : i === -1 ? -0.6 : 0))); tagSet(im, x + i, yb + j, 2); });
+      const cx = x + (w >> 1); for (let j = 0; j < 5; j++) for (let i = -3 + (j >> 1); i < 3 - (j >> 1); i++) { P(im, cx + i, yb + 3 + j, idx(LM, 1.8 + (i === 2 - (j >> 1) ? 0.6 : 0) - (j === 4 ? 0.8 : 0))); tagSet(im, cx + i, yb + 3 + j, 2); }
+      for (let i = -1; i <= w; i++) lift(im, x + i - 1, yb + 3, -1); };
+    const T = [[6, 196, 24, 36, 'gable', 'slate', 3], [38, 174, 22, 46, 'arch', 'free', 5], [68, 188, 30, 30, 'oval', 'slate', 7], [106, 168, 20, 40, 'eared', 'free', 9],
+      [134, 196, 22, 30, 'arch', 'slate', 11], [164, 180, 30, 26, 'rect', 'free', 13], [202, 172, 22, 42, 'gable', 'free', 15], [230, 192, 24, 34, 'eared', 'slate', 17]];
+    for (const [x, yb, w, h, kind, mat, sd] of T) { if (yb < 196) ledge(x, yb, w); tablet(x, yb, w, h, kind, mat, sd); }
     return shade(im, -1);
   } },
   // 5. the Ashwardens' columbarium: round-headed niches in a freestone wall, each with an urn or closed by a lettered plate

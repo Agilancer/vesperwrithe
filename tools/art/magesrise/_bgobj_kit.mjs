@@ -238,7 +238,7 @@ export function wardStone(T, cx, yb, h, w, o = {}) { const kind = o.kind ?? 'bla
     const xa = Math.round(pcx - hh), xb = Math.round(pcx + hh) + (kind === 'rough' ? Math.round((vnoise(y / 7, 3, sd) - 0.5) * 2) : 0), headZ = (kind === 'needle' ? 0.14 : kind === 'blade' ? 0.22 : kind === 'holed' ? 0.1 : kind === 'rough' ? 0.16 : 0.12) * h;
     for (let x = xa; x < xb; x++) { const u = (x + 0.5 - xa) / Math.max(1, xb - xa); let t = b + (u > 0.62 ? 1 : u < 0.34 ? -1 : 0) + (u > 0.88 ? 0.3 : 0);
       if (y < top + headZ && kind !== 'capped') t += u > 0.5 ? 0.9 : -0.7;
-      if (kind === 'rough' && vnoise(x / 4, y / 5, sd + 2) > 0.72) t -= 0.6; else if (vnoise(x / 6, y / 5, sd + 3) > 0.82) t -= 0.5; T.px(x, y, at(R, t)); } }
+      if (kind === 'rough' && vnoise(x / 4, y / 5, sd + 2) > 0.72) t -= 0.6; T.px(x, y, at(R, t)); } }
   if (kind === 'holed') { const hy = top + Math.round(h * 0.22), hr = Math.max(2, Math.round(w * 0.17)); for (let y = hy - hr - 1; y <= hy + hr + 1; y++) for (let x = Math.round(cx - hr - 1); x <= cx + hr + 1; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - hy); if (d < hr) T.px(x, y, 0); else if (d < hr + 1.2) T.px(x, y, at(R, b + ((x + 0.5 < cx && y + 0.5 > hy) ? 1.2 : -1.2))); } }
   if (kind === 'capped' || kind === 'twin') { const by = kind === 'twin' ? top + Math.round(h * 0.4) : top, bw = kind === 'twin' ? w + 2 : w + 4, bh = kind === 'twin' ? 4 : 5;
     for (let y = by; y < by + bh; y++) for (let x = Math.round(cx - bw / 2); x < cx + bw / 2; x++) T.px(x, y, at(Bz, 3.2 + (y === by ? 1.6 : y === by + bh - 1 ? -1.4 : 0) + (x > cx + bw / 2 - 3 ? 0.8 : x < cx - bw / 2 + 2 ? -1 : 0)));

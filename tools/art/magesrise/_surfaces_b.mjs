@@ -3,32 +3,43 @@
 import { roll, P, G, T, h3, glyph, rect, lift, mkI, idx, wrap, blot, ring, field, RUNES, RUNES_S, cut, wardCut, deadCut, etch, stud, eyePlate,
   swag, chainDown, padlock, prism, cluster, bell, courses, block, chip, settle, PL, ST, DP, IR, AU, BZ, GV, GB, IC, OC, MB, WD } from './_surfaces_kit.mjs';
 
-// 6. crystal outcrop: the Rise's own bedrock, not masonry: beds that swell and pinch along wavy bedding planes, cut by slanting joints
-// that stop where they please; each bed a ledge (its top lit, its foot undercut in shade), cleavage steps along its face; crystal
-// clusters of violet and blue break out of the joints and planes, the rock crazed and broken round their roots
+// 6. crystal outcrop (256): the Rise's own bedrock, fractured crystalline rock, not masonry: angular masses 16-40 px across, split
+// by joints that run at 30 to 60 degrees; each mass a flat facet or two lit by its own tilt to the moon (upper right), its upper-east
+// arris lit, its lower-west one in shade, the joints black. Prisms of violet, blue and ice break out of the fractures at irregular
+// offsets, the rock crazed and broken round their roots.
 function crystalOutcrop() {
-  const S = 128, im = mkI(S, DP, 0), base = [0, 12, 27, 35, 49, 64, 72, 85, 99, 107, 118];
-  const bnd = base.map((b0, k) => { const f1 = 1 + (k % 3), f2 = 2 + ((k * 2) % 3), a1 = 1 + (k % 2) * 1.5, p1 = h3(k, 1, 71) * 6.28, p2 = h3(k, 2, 71) * 6.28;
-    return (x) => b0 + Math.round(a1 * Math.sin((6.2832 * f1 * x) / S + p1) + 1.2 * Math.sin((6.2832 * f2 * x) / S + p2)); });
-  const joints = base.map((_, k) => { const J = [], n = 2 + Math.floor(h3(k, 3, 72) * 3); for (let i = 0; i < n; i++) J.push([Math.floor(h3(k, i + 5, 72) * S), (h3(k, i + 9, 72) - 0.5) * 0.7]); return J; });
-  for (let x = 0; x < S; x++) { const B = bnd.map((f) => f(x));
-    for (let k = 0; k < B.length; k++) { const top = B[k], bot = k + 1 < B.length ? B[k + 1] : S + B[0], h = bot - top, proud = k % 3 !== 1;
-      for (let y = top; y < bot; y++) { const jy = y - top, mid = (top + bot) / 2; let id = 0, onJ = false;
-        for (const [jx, sl] of joints[k]) { const xx = wrap(jx + Math.round(sl * (y - mid)), S); const d = wrap(x - xx, S); if (d === 0) onJ = true; if (wrap(x - xx + S / 2, S) >= S / 2) id++; }
-        const v = h3(id, k, 73), b = (proud ? 2.8 : 2) + (v < 0.3 ? -0.4 : v > 0.75 ? 0.4 : 0); let t = b;
-        if (jy === 0) t = proud ? b + 1.8 : b + 0.8; else if (jy === 1) t = proud ? b + 1 : b + 0.3; else if (jy === h - 1) t = 0.4; else if (jy === h - 2) t = b - 1;
-        if (onJ && jy > 0) t = 0.4; else if (onJ === false && jy > 1 && jy < h - 2) { const xx = joints[k].some(([jx, sl]) => wrap(x - 1 - (jx + Math.round(sl * (y - mid))), S) === 0); if (xx) t += 0.8; }
-        T(im, x, y, DP, t); } } }
-  // cleavage steps along a few beds' faces
-  for (const [x0, y0, l] of [[10, 18, 14], [70, 54, 10], [96, 90, 16], [30, 77, 9], [52, 112, 12]]) for (let i = 0; i < l; i++) { const y = y0 + Math.round(Math.sin(i * 0.3)); lift(im, x0 + i, y, 1); lift(im, x0 + i, y + 1, -1); }
-  // the crystal: three great clusters and three small, violet, blue and ice-pale, the rock broken round each root
-  const CL3 = [[28, 46, 7, 32, 6, -0.95, 0.75, 1], [92, 104, 5, 26, 5, -0.6, 0.95, 2], [104, 30, 4, 18, 5, -0.3, 0.8, 3], [60, 84, 3, 12, 4, -0.7, 0.3, 4], [10, 102, 3, 11, 3, -0.2, 0.7, 5], [70, 14, 2, 9, 3, 0.1, 0.6, 6]];
-  for (const [x, y, n, L, w, a0, a1, sd] of CL3) {
-    blot(im, x, y + 1, Math.round(L * 0.42 + 2), Math.round(L * 0.2 + 2), sd, (px, py, e, dx, dy) => { if (e > 0.72) lift(im, px, py, dy < 0 ? 1 : -1); else T(im, px, py, DP, e < 0.4 ? 0 : 1); }, 0.35);
-    cluster(im, x, y + 2, n, L, w, a0, a1, GV, 2.2, sd, { ramps: [GV, GB, GV, IC, GB, GV, GB], bs: [2.2, 2, 2.2, 3, 2.4, 2.6, 2] });
-    for (let k = 0; k < 4; k++) { const fx = x + Math.round((h3(k, sd, 78) - 0.5) * L * 0.9), fy = y + 2 + Math.floor(h3(k, sd, 79) * 2); glyph(im, fx, fy, 'ab|cc', { a: idx(DP, 3), b: idx(DP, 4), c: idx(DP, 1) }); }
+  const N = 256, im = mkI(N, DP, 0), pts = [];
+  // seeds on a diamond lattice (32 across, 16 down, every other row half a step on), jittered: the cells' sides fall on the
+  // diagonals, straight, at 30 to 60 degrees; a few cells merged with a neighbour, so the masses run 16 to 40 and more
+  for (let gy = 0; gy < 16; gy++) for (let gx = 0; gx < 8; gx++) pts.push([(gx * 32 + (gy % 2) * 16 + (h3(gx, gy, 71) - 0.5) * 14 + N) % N, (gy * 16 + (h3(gx, gy, 72) - 0.5) * 8 + N) % N]);
+  const alias = pts.map((_, k) => k), taken = new Set(); pts.forEach((_, k) => { if (h3(k, 1, 74) < 0.3 && !taken.has(k)) { const gy = Math.floor(k / 8), gx = k % 8, sw = h3(k, 2, 74) < 0.5 ? -1 : 0, t = ((gy + 1) % 16) * 8 + ((gx + (gy % 2) + sw + 8) % 8);
+    if (!taken.has(t)) { alias[t] = k; taken.add(t); taken.add(k); } } });
+  const root = (k) => alias[k];
+  const dd = (x, y, p) => { let dx = Math.abs(x - p[0]), dy = Math.abs(y - p[1]); dx = Math.min(dx, N - dx); dy = Math.min(dy, N - dy); return Math.hypot(dx, dy); };
+  const id = new Int16Array(N * N), gap = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const ds = pts.map((p, k) => [dd(x + 0.5, y + 0.5, p), root(k)]).sort((p, q) => p[0] - q[0]);
+    const r = ds[0][1], o = ds.find((e) => e[1] !== r); id[y * N + x] = r; gap[y * N + x] = (o[0] - ds[0][0]); }
+  const at = (x, y) => id[wrap(y, N) * N + wrap(x, N)];
+  // each mass: a facet tilt (two facets, split along a line through its seed), lit by how far it turns to the upper east
+  const tilt = pts.map((_, k) => h3(k, 3, 73) * 6.283), split = pts.map((_, k) => 0.5 + h3(k, 4, 73) * 2.1);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = id[y * N + x], g = gap[y * N + x];
+    if (g < 0.9) { T(im, x, y, DP, 0); continue; }                                                     // the joint
+    const p = pts[k], sx = (x + 0.5 - p[0] + N * 1.5) % N - N / 2, sy = (y + 0.5 - p[1] + N * 1.5) % N - N / 2, side = sx * Math.cos(split[k]) + sy * Math.sin(split[k]) > 0;
+    const lit = Math.cos(tilt[k] + (side ? 1.1 : 0) - 5.5);                                           // 5.5 rad: the moon, high in the east
+    let t = 2.5 + lit * 1.2;
+    if (at(x + 1, y - 1) !== k || at(x + 2, y - 2) !== k) t = Math.max(t + 1.2, 3.2);                 // the upper-east arris, 2 px
+    else if (at(x - 1, y + 1) !== k || at(x - 2, y + 2) !== k) t = Math.min(t - 0.9, 1.2);             // the lower-west one
+    T(im, x, y, DP, t); }
+  // prisms breaking out of the fractures: walk along a joint from a start and let a cluster out where it is wide enough
+  const CL = [[38, 60, 6, 30, 6, -0.9, 0.55, 1], [176, 40, 4, 22, 5, -0.4, 0.85, 2], [214, 150, 5, 26, 5, -0.7, 0.7, 3], [96, 172, 3, 14, 4, -0.5, 0.4, 4],
+    [130, 96, 2, 10, 3, 0.1, 0.7, 5], [20, 214, 4, 18, 4, -0.6, 0.6, 6], [150, 232, 2, 9, 3, -0.3, 0.3, 7]];
+  for (const [x0, y0, n, L, w, a0, a1, sd] of CL) { let x = x0, y = y0, best = 9;                       // snap the root onto the nearest joint
+    for (let j = -10; j <= 10; j++) for (let i = -10; i <= 10; i++) { const g = gap[wrap(y0 + j, N) * N + wrap(x0 + i, N)]; if (g < best) { best = g; x = x0 + i; y = y0 + j; } }
+    blot(im, x, y + 1, Math.round(L * 0.36 + 2), Math.round(L * 0.18 + 2), sd, (px, py, e, dx, dy) => { if (e > 0.72) lift(im, px, py, dy < 0 ? 1 : -1); else T(im, px, py, DP, e < 0.4 ? 0 : 1); }, 0.35);
+    cluster(im, x, y + 2, n, L, w, a0, a1, GV, 2, sd, { ramps: [GV, GB, GV, IC, GB, GV, GB], bs: [2, 1.8, 2, 2.6, 2.2, 2.2, 1.8] });
+    for (let k = 0; k < 3; k++) { const fx = x + Math.round((h3(k, sd, 78) - 0.5) * L * 0.9), fy = y + 2 + Math.floor(h3(k, sd, 79) * 2); glyph(im, fx, fy, 'abb|.cc', { a: idx(DP, 3), b: idx(DP, 4), c: idx(DP, 1) }); }
   }
-  return roll(im, 0, 5);
+  return im;
 }
 
 // 7. stencilled ward-plaster (256): a blue lime-wash, uneven as a wash is, stencilled with a diaper of ward-knots; once a storey a

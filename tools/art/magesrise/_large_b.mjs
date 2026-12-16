@@ -45,7 +45,7 @@ const wardGate = () => mk(132, 150, (img) => { const F = 148, cx = 66, ow = 56, 
 
 // ================================================================ 7 the ward-cutter's bench
 // An oak bench seen from the front (top at 36): a leg vice at the west end (the chop, its screw and tommy bar, the parallel guide and pin)
-// gripping a raw crystal; a stamp rack on the back board, a mallet, wands in a holed block, dividers on a peg, a brass ward-rule; under it,
+// gripping a raw crystal; a tray of glyph stamps standing face down, a mallet, wands in a holed block, dividers on a peg, a brass ward-rule; under it,
 // a shelf with an uncut ward-stone blank and an open crate of crystal offcuts.
 const mageBench = () => mk(160, 96, (img) => { const F = 94, T = F - 36, x0 = 18, x1 = 146;
   // legs, the low shelf and its stretcher
@@ -54,13 +54,18 @@ const mageBench = () => mk(160, 96, (img) => { const F = 94, T = F - 36, x0 = 18
   // the back board standing up behind the top: a stamp rack, a peg with dividers, a brass rule hung on two pins
   oak(img, x0 + 2, T - 14, x1 - x0 - 4, 14, 2, { seed: 6, checks: 5, top: true });
   hl(img, x0 + 2, T - 14, x1 - x0 - 4, OK[4]);
-  // the stamp rack: a ledge with eight brass-faced punches standing in it, faces up, each a different glyph
-  oak(img, x0 + 52, T - 8, 40, 3, 3, { seed: 8 }); for (let k = 0; k < 8; k++) { const sx = x0 + 54 + k * 5; vl(img, sx, T - 13, 5, IR[3]); vl(img, sx + 1, T - 13, 5, IR[1]); rc(img, sx - 1, T - 16, 4, 3, GD[2]); hl(img, sx - 1, T - 16, 4, GD[3]); img.px(sx + 2, T - 16, GD[4]); img.px(sx + (k % 3) - 1 + 1, T - 15, GD[0]); if (k % 2) img.px(sx, T - 14, GD[1]); }
   // dividers on a peg and a ward-rule on two pins
   rc(img, x0 + 104, T - 12, 2, 2, OK[4]); line(img, x0 + 105, T - 11, x0 + 101, T - 2, IR[4]); line(img, x0 + 105, T - 11, x0 + 109, T - 2, IR[3]); img.px(x0 + 105, T - 12, IR[5]);
   for (let i = 0; i < 22; i++) { img.px(x0 + 114 + i, T - 10, GD[i % 6 === 0 ? 1 : 3]); img.px(x0 + 114 + i, T - 9, GD[i % 3 === 0 ? 1 : 2]); } img.px(x0 + 116, T - 11, IR[4]); img.px(x0 + 132, T - 11, IR[4]);
   // the top: a thick oak slab, its front edge lit
   oak(img, x0, T, x1 - x0, 5, 3, { seed: 2, checks: 6 });
+  // a shallow tray of glyph stamps on the top: seven turned oak stamps standing in it glyph-face DOWN (only their knobbed handles show over its
+  // rim, no two neighbours alike in height), and one laid on its side in front of the tray showing its brass face
+  { const tx = x0 + 53, tw = 33; for (let k = 0; k < 7; k++) { const sx = tx + 3 + k * 4, h = 3 + ((k * 5 + 2) % 3);
+      for (let j = 0; j < h; j++) { img.px(sx, T - 4 - j, OK[2]); img.px(sx + 1, T - 4 - j, OK[3]); }
+      const ky = T - 4 - h; hl(img, sx - 1, ky, 4, OK[3]); img.px(sx + 2, ky, OK[4]); hl(img, sx, ky - 1, 2, OK[4]); img.px(sx + 1, ky - 1, OK[5]); }
+    oak(img, tx, T - 5, tw, 5, 3, { seed: 13 }); hl(img, tx, T - 5, tw, OK[4]); vl(img, tx, T - 5, 5, OK[2]); vl(img, tx + tw - 1, T - 5, 5, OK[4]);
+    const lx = x0 + 88; hl(img, lx, T - 2, 6, OK[3]); hl(img, lx, T - 1, 6, OK[1]); rc(img, lx + 6, T - 3, 2, 3, GD[1]); img.px(lx + 7, T - 3, GD[2]); img.px(lx + 6, T - 1, GD[0]); rc(img, lx - 2, T - 3, 2, 3, OK[3]); img.px(lx - 2, T - 3, OK[4]); }
   // the leg vice at the west end: chop, screw, tommy bar, parallel guide with its pin; the crystal gripped between chop and bench
   oak(img, x0 - 6, T - 6, 7, F - T + 2, 3, { vert: true, seed: 11, checks: 3 }); hl(img, x0 - 6, T - 6, 7, OK[5]);
     // the screw's round hub on the chop face (a dark ring round it), and the tommy bar dropped through it, hanging straight at rest
@@ -109,7 +114,7 @@ const summoningBrazier = () => mk(76, 106, (img) => { const F = 104, cx = 37;
 // ================================================================ 9 the staff rack and robe stand
 // An oak rack low at the hip: a holed foot trough and a top rail (at 40) on two posts, the staves standing in it and leaning a little in
 // their notches, heads well over the rail, each different. Beside it a turned stand on a cross-foot with a shoulder yoke: a royal-blue
-// robe hung by its shoulders (a cowl round the neck, the front seam and three brass clasps, wide sleeves, a brass-thread hem).
+// robe hung with its back to us (a hood lying down the back, bell sleeves, a plain hem; no clasps and no gold, so it is no coat of his).
 const staffRack = () => mk(132, 98, (img) => { const F = 96, RL = F - 40;
   // the staves first (the rail and trough are in front of them): foot in the trough, leaning to the notch
   const staves = [[14, 16, 70], [25, 24, 64], [36, 33, 74], [47, 45, 67], [57, 55, 62]];
@@ -129,21 +134,26 @@ const staffRack = () => mk(132, 98, (img) => { const F = 96, RL = F - 40;
   // the robe stand: a cross-foot, a turned post, a shoulder yoke with knobbed ends, a brass ball over the neck
   const sx = 103; oak(img, sx - 14, F - 3, 30, 3, 3, { seed: 3 }); for (let y = F - 74; y < F - 3; y++) { img.px(sx, y, OK[3]); img.px(sx + 1, y, OK[4]); }
   oak(img, sx - 12, F - 72, 26, 3, 3, { seed: 9 }); rc(img, sx - 14, F - 73, 3, 4, OK[3]); img.px(sx - 12, F - 73, OK[5]); rc(img, sx + 14, F - 73, 3, 4, OK[4]); img.px(sx + 16, F - 73, OK[5]);
-  for (let j = 0; j < 3; j++) for (let i = -1; i < 3; i++) img.px(sx + i, F - 77 + j, GD[i > 0 ? 3 : i < 0 ? 1 : 2]); img.px(sx + 1, F - 78, GD[4]);
-  // the robe: shoulders off the yoke, an A-line body to the hem (above the foot), a cowl in folds round the neck, the front seam and clasps
+  for (let j = 0; j < 3; j++) for (let i = -1; i < 3; i++) img.px(sx + i, F - 77 + j, OK[i > 0 ? 4 : i < 0 ? 2 : 3]); img.px(sx + 1, F - 78, OK[5]);   // an oak knob
+  // the robe, hung with its BACK to us: shoulders off the yoke, an A-line body falling in folds to a plain hem (above the foot); the hood
+  // lies down the back from the neck to a point between the shoulder blades, its mouth a dark crescent at the neck
   const cxr = sx + 1, yT = (x) => F - 70 + Math.abs(x + 0.5 - cxr) * 0.22, hwAt = (y) => 12 + (y - (F - 70)) * 0.1;
-  for (let y = F - 70; y <= F - 16; y++) { const hw = hwAt(y); for (let x = Math.round(cxr - hw); x < Math.round(cxr + hw); x++) { if (y < yT(x)) continue; const k = ((x - Math.round(cxr - hw)) % 6 + 6) % 6; let t = k === 4 ? 3 : k === 0 ? 1 : 2; if (x === Math.round(cxr + hw) - 1) t = 3; if (y > F - 18) t -= 1; if (Math.abs(x + 0.5 - cxr) < 1 && y > F - 60) t = 0; img.px(x, y + (y > F - 18 && x % 5 === 2 ? 1 : 0), GL[cl(t, 0, 3)]); } }
-  for (let x = cxr - 14; x < cxr + 15; x++) { const y = F - 19; if (img.a(x, y)) { img.px(x, y, (x % 4) === 1 ? GD[3] : GD[1]); img.px(x, y + 1, GD[1]); } }
-  for (const y of [F - 58, F - 48, F - 38]) { img.px(cxr - 1, y, GD[2]); img.px(cxr, y, GD[3]); }
-  for (let j = 0; j < 7; j++) for (let x = cxr - 6 + Math.floor(j / 3); x < cxr + 6 - Math.floor(j / 3); x++) { const k = (x + j) % 4; img.px(x, F - 70 + j, j === 0 ? GL[3] : k === 0 ? GL[1] : k === 2 ? GL[3] : GL[2]); }
+  for (let y = F - 70; y <= F - 16; y++) { const hw = hwAt(y); for (let x = Math.round(cxr - hw); x < Math.round(cxr + hw); x++) { if (y < yT(x)) continue; const k = ((x - Math.round(cxr - hw)) % 6 + 6) % 6; let t = k === 4 ? 3 : k === 0 ? 1 : 2; if (x === Math.round(cxr + hw) - 1) t = 3; if (y > F - 18) t -= 1; img.px(x, y + (y > F - 18 && x % 5 === 2 ? 1 : 0), GL[cl(t, 0, 3)]); } }
+  { const hy0 = F - 70, hl0 = 24, hwH = (j) => { const v = j / hl0; return 7.5 * (v < 0.2 ? 0.85 + v * 0.75 : Math.pow(Math.max(0, (1 - v) / 0.8), 0.8)); };
+    // its shadow on the robe first (a dark rim round its west side and under its point), then the hood itself, lighter than the robe
+    for (let j = 2; j <= hl0; j++) { const hw = hwH(j); const xl = Math.round(cxr - hw) - 1, xr = Math.round(cxr + hw); img.px(xl, hy0 + j, GL[0]); if (j > hl0 * 0.5) img.px(xr, hy0 + j, GL[1]); } img.px(cxr, hy0 + hl0, GL[0]); img.px(cxr - 1, hy0 + hl0, GL[0]);
+    for (let j = 0; j < hl0; j++) { const hw = hwH(j); for (let x = Math.round(cxr - hw); x < Math.round(cxr + hw); x++) { const u = (x + 0.5 - (cxr - hw)) / (2 * hw);
+      img.px(x, hy0 + j, u > 0.78 ? GL[3] : u < 0.2 ? GL[1] : (x - j) % 4 === 0 ? GL[3] : GL[2]); } }
+    for (let x = cxr - 5; x <= cxr + 5; x++) { img.px(x, hy0, GL[0]); if (Math.abs(x - cxr) < 4) img.px(x, hy0 + 1, GL[0]); } hl(img, cxr - 6, hy0 - 1, 13, GL[2]); img.px(cxr + 6, hy0 - 1, GL[3]); }
   for (let j = 0; j < 3; j++) { img.px(cxr - 1, F - 72 + j, OK[3]); img.px(cxr, F - 72 + j, OK[4]); }
-  // the sleeves: wide, hanging from the shoulders at each side, their mouths dark at the bottom
-  for (const [x0, s] of [[cxr - 19, -1], [cxr + 13, 1]]) { for (let y = F - 68; y < F - 36; y++) { const grow = (y - (F - 68)) / 32, w = Math.round(4 + grow * 3); const xa = s < 0 ? x0 + 6 - w : x0; for (let x = xa; x < xa + w; x++) { const k = (x - xa) % 3; let t = k === 1 ? (s > 0 ? 3 : 2) : k === 0 ? 1 : 2; if (y >= F - 38) t = 0; img.px(x, y, GL[t]); } } }
+  // bell sleeves: narrow at the shoulder, flaring wide to the mouth, the mouth's inside dark
+  for (const s of [-1, 1]) { const xs = s < 0 ? cxr - 13 : cxr + 12; for (let y = F - 68; y < F - 34; y++) { const g = (y - (F - 68)) / 34, w = Math.round(4 + Math.pow(g, 1.6) * 8); const xa = s < 0 ? xs - w + 2 : xs - 1;
+      for (let x = xa; x < xa + w; x++) { const k = (x - xa) % 3; let t = k === 1 ? (s > 0 ? 3 : 2) : k === 0 ? 1 : 2; if (y >= F - 36) t = (s > 0 ? x > xa + 1 : x < xa + w - 2) ? 1 : 0; if (y === F - 37 && (s > 0 ? x === xa + w - 1 : x === xa)) t = 3; img.px(x, y, GL[t]); } } }
   return []; });
 
 export const ITEMS = [
   lg('lg_ward_gate', 'The sealed ward-gate: ablaq piers to imposts at 72, a round arch of alternating pale and violet-black voussoirs with a proud glyph keystone and nails, a hood mould, coursed spandrels to a glyph-cut cornice, slate-capped pinnacles; guard-stones at its feet; the dark 56 x 100 opening crossed by the Duke\'s ochre chains from staples in the jambs to one great padlock (frame and chain, no leaf)', 'floor', wardGate),
-  lg('lg_mage_bench', 'A ward-cutter\'s bench (top 36): a leg vice (chop, screw, tommy bar, parallel guide and pin) gripping a raw crystal, a rack of brass-faced glyph punches on the back board, dividers on a peg and a brass ward-rule, a mallet, wands with crystal and brass heads in a holed block, a half-cut ward-stone on a leather pad; under it an uncut blank and an open crate of crystal offcuts', 'floor', mageBench),
+  lg('lg_mage_bench', 'A ward-cutter\'s bench (top 36): a leg vice (chop, screw, tommy bar, parallel guide and pin) gripping a raw crystal, a shallow tray of turned glyph stamps standing glyph-face down (one laid on its side shows its brass face), dividers on a peg and a brass ward-rule, a mallet, wands with crystal and brass heads in a holed block, a half-cut ward-stone on a leather pad; under it an uncut blank and an open crate of crystal offcuts', 'floor', mageBench),
   lg('lg_summoning_brazier', 'A summoning brazier: a broad bronze fire-bowl (rim 52) with four horns and ring handles on lugs, on a ward-stone pedestal with a brass glyph band, a turned bronze foot on claws and a round step; coal and spent crystal heaped in it under dim cold-blue tongues (flames)', 'floor', summoningBrazier),
-  lg('lg_staff_rack', 'A staff rack and robe stand: a low oak rack (holed foot trough, top rail at 40) with five staves 62..74 leaning in their notches, each headed differently (a crystal in brass claws, two loose brass rings, a fork, a small ward-bell on a crook, a knotted root); a turned stand with a shoulder yoke and a royal-blue robe hung by its shoulders: a cowl, the front seam with three brass clasps, wide sleeves, a brass-thread hem (no figure)', 'floor', staffRack),
+  lg('lg_staff_rack', 'A staff rack and robe stand: a low oak rack (holed foot trough, top rail at 40) with five staves 62..74 leaning in their notches, each headed differently (a crystal in brass claws, two loose brass rings, a fork, a small ward-bell on a crook, a knotted root); a turned stand with a shoulder yoke and a royal-blue robe hung with its back to us: a hood lying down the back from the neck, bell sleeves, a plain hem; no clasps, no gold (no figure)', 'floor', staffRack),
 ];

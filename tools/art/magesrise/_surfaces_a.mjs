@@ -166,13 +166,12 @@ function runicDrum() {
   return im;
 }
 
-// 5. spell-scorched stone: upright orthostat slabs set on end between thin bond courses (tiers 42, 36, 32 high), struck by spells.
-// A scar: soot thrown upward from the strike, a fused core of violet-black glass with one flow ridge and a moon glint on its
+// 5. spell-scorched stone (256): upright orthostat slabs set on end between thin bond courses, struck once by a spell. The scar: soot thrown upward from the strike, a fused core of violet-black glass with one flow ridge and a moon glint on its
 // shoulder, a few cracks running off into the slabs, beads of fused stone spattered round
 function scorched() {
-  const im = mkI(S, DP, 0), tiers = [[42, 0], [6, 1], [36, 0], [6, 1], [32, 0], [6, 1]];
-  let y = 0; tiers.forEach(([h, bond], j) => { let x = Math.floor(h3(j, 1, 61) * S), done = 0, n = 0;
-    while (done < S) { let w = bond ? 38 + Math.floor(h3(n, j, 62) * 30) : 18 + Math.floor(h3(n, j, 62) * 12); if (done + w > S - 10) w = S - done; const v = h3(n, j, 63);
+  const N = 256, im = mkI(N, DP, 0), tiers = [[42, 0], [6, 1], [36, 0], [6, 1], [32, 0], [6, 1], [40, 0], [6, 1], [38, 0], [6, 1], [32, 0], [6, 1]];
+  let y = 0; tiers.forEach(([h, bond], j) => { let x = Math.floor(h3(j, 1, 61) * N), done = 0, n = 0;
+    while (done < N) { let w = bond ? 38 + Math.floor(h3(n, j, 62) * 30) : 18 + Math.floor(h3(n, j, 62) * 12); if (done + w > N - 10) w = N - done; const v = h3(n, j, 63);
       if (bond) block(im, x, y, w, h, PL, v < 0.5 ? 1.4 : 1.8, { jt: idx(DP, 0), hi: 1.4, e: 0.6 });
       else { const b = v < 0.25 ? 2.2 : v > 0.8 ? 3 : 2.6; block(im, x, y, w, h, PL, b, { jt: idx(DP, 0), hi: 1, e: 0.8 });
         for (let jj = 3; jj < h - 2; jj++) if (jj % 9 === 4) { T(im, x + 2, y + jj, PL, b - 0.6); T(im, x + 2, y + jj + 1, PL, b - 0.6); } }   // the slab's bed line, a tool step down its west margin
@@ -192,11 +191,17 @@ function scorched() {
       P(im, cx + x, cy + y, c); }
     glyph(im, cx - Math.round(rc * 0.55), cy + Math.round(rc * 0.45), 'ab|.c', { a: idx(IC, 3), b: idx(IC, 5), c: idx(IC, 4) });   // the moon in the glass
     if (rc > 8) glyph(im, cx - Math.round(rc * 0.2), cy + Math.round(rc * 0.72), 'ab', { a: idx(IC, 4), b: idx(IC, 3) });
+    if (o.ring) for (let y = -o.ring - 4; y <= o.ring + 4; y++) for (let x = -o.ring - 4; x <= o.ring + 4; x++) {   // the shock ring: a fused glassy weal
+      const d = Math.hypot(x + 0.5, (y + 0.5) * 1.15) - o.ring, an = Math.atan2(y + 0.5, x + 0.5); if (d < -2 || d >= 2) continue;
+      if (Math.sin(an * 2 + seed) > 0.88) continue;                                                // broken in two places
+      const face = Math.cos(an + 0.93), X = cx + x, Y = cy + y;                                    // face: +1 on its upper-east arc
+      if (Math.abs(d) < 0.75) P(im, X, Y, face > 0.55 && Math.sin(an * 7 + seed) > 0.2 ? idx(GV, 1) : idx(DP, face > 0 ? 1 : 0));
+      else if (d < 0) lift(im, X, Y, face > 0 ? 1 : -1); else lift(im, X, Y, -1); }
     for (let k = 0; k < (o.cracks || 0); k++) { let a = [5.6, 0.3, 3.3][k] + h3(k, seed, 63) * 0.3, x = cx + Math.cos(a) * rc * 1.1, y = cy + Math.sin(a) * rc; const len = rc * (1.4 + 1.2 * h3(k, seed, 64));
       for (let s = 0; s < len; s++) { a += (h3(k, s, seed) - 0.5) * 0.3; x += Math.cos(a); y += Math.sin(a); P(im, Math.round(x), Math.round(y), idx(DP, 0)); lift(im, Math.round(x), Math.round(y) + 1, 1); } }
   };
-  blast(40, 82, 11, 7, { cracks: 2 }); blast(102, 30, 6, 19, { cracks: 1, plume: 4.5 });
-  return roll(im, 0, 20);
+  blast(150, 150, 15, 7, { cracks: 3, ring: 27, plume: 3 });
+  return im;
 }
 
 export const ITEMS = [

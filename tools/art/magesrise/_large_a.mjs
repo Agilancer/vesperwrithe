@@ -10,8 +10,8 @@
 //  _large_a lg_scrying_basin   86x98   a scrying basin: a broad stone bowl (rim 37) with a glyph frieze and a brass lip, water level 1 px under
 //                                       it, on a banded baluster and a two-step round plinth; a wrought-iron crook over it lets a crystal
 //                                       plumb down on a fine chain; a brass ewer on the step
-//  _large_a lg_chained_grimoire 76x100 a stone lectern seen from the front with a closed grimoire on its slope, chained to the stem by its own
-//                                       iron chain and sealed by the Duke's ochre chain and padlock; a brass lamp standard with a ward-lamp (flame 78)
+//  _large_a lg_chained_grimoire 76x86  a stone lectern seen from the front (slope 36..40) with a grimoire lying open on it, chained to the stem by
+//                                       its own iron chain, the Duke's ochre chain padlocked across its pages; a brass lamp standard with a ward-lamp
 //  _large_a lg_crystal_pylon   64x160  a crystal pylon: one violet hexagonal prism, bound by two brass ward-collars, gripped at its foot by
 //                                       four brass claws in a carved ablaq plinth with a glyph panel; younger crystals breaking from its foot
 //  _large_b lg_ward_gate       124x136 the sealed ward-gate: ablaq piers and an ablaq arch of alternating voussoirs round a dark 56 x 100
@@ -174,32 +174,35 @@ const scryingBasin = () => mk(90, 108, (img) => { const F = 106, cx = 44;
 const LE = [BK[0], BK[1], RG[1], RG[2], RG[3]];
 const chainedGrimoire = () => mk(80, 104, (img) => { const F = 102, cx = 30;
   block(img, cx - 13, F - 5, 26, 6, PL, 3); block(img, cx - 10, F - 9, 20, 4, PL, 4);
-  courses(img, cx - 6, F - 30, 12, 21, [DARK(4, 2, 12), PALE(5, 4, 12)], { seed: 5 });
-  block(img, cx - 9, F - 33, 18, 3, PL, 4); hl(img, cx - 8, F - 30, 16, PL[1]);
-  // the desk, seen from the front: a stone box flaring up from the cap (its face carved with a rune band), a lip along its top that the
-  // book rests on, and the slope above it, tilted toward us
-  for (let y = F - 44; y < F - 33; y++) { const v = (y - (F - 44)) / 11, hw = 16 - v * 6; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - Math.round(cx - hw) + 0.5) / (2 * hw); img.px(x, y, PL[y === F - 34 ? 2 : u > 0.82 ? 5 : u < 0.1 ? 3 : 4]); } }
-  glyphRow(img, cx - 9, F - 42, 4, { small: true, glow: 2, gap: 2, seed: 11, R: PL, hotP: 0 });
-  for (let x = cx - 17; x < cx + 17; x++) { img.px(x, F - 46, PL[x > cx + 12 ? 6 : 5]); img.px(x, F - 45, PL[2]); }
-  for (let y = F - 50; y < F - 46; y++) for (let x = cx - 16; x < cx + 16; x++) img.px(x, y, PL[y === F - 50 ? 5 : 3]);
-  // the grimoire, closed, lying on the slope: its spine to the west (raised bands), the fore-edge of its pages to the east, the board's
-  // face toward us in violet-black leather with brass corners and a brass boss bearing a glyph
-  const bx0 = cx - 14, bx1 = cx + 13, by0 = F - 61, by1 = F - 47;
-  for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { let c = DP[2]; if (y === by0) c = DP[4]; else if (x >= bx1 - 2) c = y === by0 + 1 ? BN[3] : (y & 1 ? BN[1] : BN[2]); else if (x <= bx0 + 2) c = x === bx0 ? DP[1] : DP[3]; else if (y >= by1) c = BN[1]; else if (x === bx1 - 3) c = DP[3]; else if (y === by1 - 1) c = DP[1]; img.px(x, y, c); }
-  for (const y of [by0 + 3, by0 + 7, by0 + 11]) { img.px(bx0, y, DP[3]); img.px(bx0 + 1, y, DP[4]); img.px(bx0 + 2, y, DP[2]); }
-  for (const [x, y, sx, sy] of [[bx0 + 3, by0 + 1, 1, 1], [bx1 - 4, by0 + 1, -1, 1], [bx0 + 3, by1 - 1, 1, -1], [bx1 - 4, by1 - 1, -1, -1]]) { img.px(x, y, GD[2]); img.px(x + sx, y, GD[sx < 0 ? 3 : 2]); img.px(x, y + sy, GD[1]); img.px(x + sx * 2, y, GD[1]); img.px(x, y + sy * 2, GD[1]); }
-  { const mx = cx - 1, my = by0 + 7; for (let j = -4; j <= 4; j++) { const hw = 4 - Math.abs(j); for (let i = -hw; i <= hw; i++) img.px(mx + i, my + j, GD[Math.abs(i) === hw || Math.abs(j) === 4 ? (i > 0 || j < 0 ? 3 : 1) : 1]); }
-    img.px(mx, my - 2, GV[3]); img.px(mx, my - 1, GV[4]); img.px(mx, my, GV[3]); img.px(mx - 1, my + 1, GV[2]); img.px(mx + 1, my + 1, GV[2]); img.px(mx, my + 2, GV[2]); }
-  // the Duke's chain: two turns down over the boards, drawn together under the lip to his padlock hanging on the desk's face
-  dukeChain(img, [[cx - 9, by0 - 1], [cx - 9, by1 + 2], [cx - 3, F - 41]]); dukeChain(img, [[cx + 7, by0 - 1], [cx + 7, by1 + 2], [cx + 1, F - 41]]); padlock(img, cx - 4, F - 42, 1);
-  // its own iron library chain: from a hasp on the spine, looping down to a ring on the stem
-  { const hx = bx0 - 1, hy = by0 + 9; img.px(hx, hy, IR[4]); img.px(hx, hy + 1, IR[2]); chain(img, [[hx - 1, hy + 2], [hx - 3, F - 40], [cx - 10, F - 28], [cx - 7, F - 22]], { p: 2.5 }); rc(img, cx - 8, F - 23, 2, 3, IR[4]); img.px(cx - 8, F - 21, IR[2]); }
-  // the lamp standard: a brass rod on its own turned foot, a stay to the stem, a swan neck and a hung ward-lamp (the flame at 78)
-  const lx = cx + 26; rc(img, cx + 6, F - 24, 2, 3, BZ[3]); img.px(cx + 7, F - 24, BZ[5]); hl(img, cx + 8, F - 23, lx - cx - 8, BZ[3]); hl(img, cx + 8, F - 22, lx - cx - 8, BZ[1]);
-  for (let y = F - 88; y < F - 3; y++) { img.px(lx, y, BZ[4]); img.px(lx + 1, y, BZ[2]); } for (const y of [F - 60, F - 30]) { hl(img, lx - 1, y, 4, BZ[5]); hl(img, lx - 1, y + 1, 4, BZ[2]); }
+  courses(img, cx - 6, F - 23, 12, 14, [DARK(4, 2, 12), PALE(5, 4, 12)], { seed: 5 });
+  block(img, cx - 9, F - 26, 18, 3, PL, 4); hl(img, cx - 8, F - 23, 16, PL[1]);
+  // the desk, seen from the front: a stone box flaring up from the cap (a rune band on its face), a lip at 36, and the slope above it (36..40)
+  // tilted toward us
+  for (let y = F - 33; y < F - 26; y++) { const v = (y - (F - 33)) / 7, hw = 16 - v * 6; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x - Math.round(cx - hw) + 0.5) / (2 * hw); img.px(x, y, PL[y === F - 27 ? 2 : u > 0.82 ? 5 : u < 0.1 ? 3 : 4]); } }
+  for (let x = cx - 9; x < cx + 9; x++) { img.px(x, F - 32, PL[2]); img.px(x, F - 29, PL[5]); } for (let y = F - 32; y < F - 29; y++) { img.px(cx - 10, y, PL[2]); img.px(cx + 9, y, PL[5]); }   // a sunk fillet panel
+  for (let x = cx - 17; x < cx + 17; x++) { img.px(x, F - 34, PL[x > cx + 12 ? 5 : 4]); img.px(x, F - 33, PL[2]); }
+  for (let y = F - 38; y < F - 34; y++) for (let x = cx - 16; x < cx + 16; x++) img.px(x, y, PL[y === F - 38 ? 4 : 3]);
+  // the grimoire lying OPEN on the slope: its violet-black boards showing a pixel past the pages, the page block's edge, two pages swelling up
+  // from the gutter (the east page in the light), lines of the ward script on them and a small violet ward figure; a ribbon down the lip
+  for (let x = cx - 15; x <= cx + 15; x++) { img.px(x, F - 35, x === cx ? DP[1] : DP[x > cx + 10 ? 3 : 2]); img.px(x, F - 36, x === cx ? DP[1] : (x & 1 ? BN[0] : BN[1])); }
+  const top = (x) => { const u = Math.abs(x - cx) / 14; return F - 39 - (u < 0.1 ? 0 : u < 0.22 ? 1 : u > 0.95 ? 2 : 3); };   // a dip at the gutter, then flat
+  for (let x = cx - 14; x <= cx + 14; x++) { const east = x > cx, t0 = top(x); if (x === cx) { for (let y = F - 39; y < F - 36; y++) img.px(x, y, DP[1]); continue; }
+    img.px(x - (east ? 0 : 0), t0 - 1, DP[east ? 3 : 2]);                                                // the board's edge behind the page
+    for (let y = t0; y < F - 36; y++) img.px(x, y, y === t0 ? (east ? BN[2] : BN[1]) : east ? BN[1] : BN[0]); }
+  for (const [x0, x1, y] of [[cx - 12, cx - 2, F - 40], [cx - 12, cx - 2, F - 38], [cx + 2, cx + 7, F - 40], [cx + 2, cx + 12, F - 38]]) for (let x = x0; x <= x1; x++) if ((x - x0) % 4 < 2 + ((x0 + y) & 1)) img.px(x, y, east(x) ? BN[0] : DP[2]);
+  function east(x) { return x > cx; }
+  { const gx = cx + 10, gy = F - 41; img.px(gx, gy, GV[2]); img.px(gx + 1, gy, GV[3]); img.px(gx, gy + 1, GV[3]); img.px(gx + 1, gy + 1, GV[2]); }
+  for (let y = F - 35; y < F - 29; y++) { img.px(cx + 4, y, y < F - 30 ? GL[2] : GL[1]); } img.px(cx + 3, F - 30, GL[1]);   // a royal-blue ribbon
+  // the Duke's chain laid across the open pages low down, its ends round the desk's corners, locked on the east to a staple in its face
+  dukeChain(img, [[cx - 17, F - 34], [cx - 8, F - 37], [cx + 8, F - 37], [cx + 16, F - 35], [cx + 15, F - 31]]); rc(img, cx + 12, F - 31, 2, 2, IR[4]); padlock(img, cx + 12, F - 31, 1);
+  // its own iron library chain: from a hasp on the west board, looping down to a ring on the stem
+  { const hx = cx - 15, hy = F - 35; img.px(hx, hy, IR[4]); chain(img, [[hx - 1, hy + 1], [hx - 3, F - 28], [cx - 10, F - 20], [cx - 7, F - 17]], { p: 2.5 }); rc(img, cx - 8, F - 18, 2, 3, IR[4]); img.px(cx - 8, F - 16, IR[2]); }
+  // the lamp standard: a brass rod on its own turned foot, a stay to the stem, a swan neck and a hung ward-lamp over the book (cold light)
+  const lx = cx + 26; rc(img, cx + 6, F - 22, 2, 3, BZ[3]); img.px(cx + 7, F - 22, BZ[5]); hl(img, cx + 8, F - 21, lx - cx - 8, BZ[3]); hl(img, cx + 8, F - 20, lx - cx - 8, BZ[1]);
+  for (let y = F - 74; y < F - 3; y++) { img.px(lx, y, BZ[4]); img.px(lx + 1, y, BZ[2]); } for (const y of [F - 50, F - 26]) { hl(img, lx - 1, y, 4, BZ[5]); hl(img, lx - 1, y + 1, 4, BZ[2]); }
   drum(img, lx - 5, F - 3, 12, 3, BZ, 3, { hi: 2 }); drum(img, lx - 2, F - 5, 6, 2, BZ, 3);
-  along([[lx, F - 88], [lx - 2, F - 92], [lx - 7, F - 94], [lx - 12, F - 92], [lx - 14, F - 89]], (x, y) => { img.px(Math.round(x), Math.round(y), BZ[4]); img.px(Math.round(x), Math.round(y) + 1, BZ[2]); }, 0.3);
-  wardLamp(img, lx - 14, F - 88, { w: 9, gh: 8 });                               // cold light: no flame point (the engine's points are warm)
+  along([[lx, F - 74], [lx - 2, F - 78], [lx - 7, F - 80], [lx - 12, F - 78], [lx - 14, F - 75]], (x, y) => { img.px(Math.round(x), Math.round(y), BZ[4]); img.px(Math.round(x), Math.round(y) + 1, BZ[2]); }, 0.3);
+  wardLamp(img, lx - 14, F - 74, { w: 9, gh: 8 });                               // cold light: no flame point (the engine's points are warm)
   });
 
 // ================================================================ 5 the crystal pylon
@@ -228,6 +231,6 @@ export const ITEMS = [
   lg('lg_glyph_circle', 'The glyph circle: a round two-step dais of ward-stone with brass rings let into both nosings and a faint violet glyph band on its riser; four ward-stones round it seen side-on (a slant-topped menhir, a squat stone with a crystal in a brass socket bound by the Duke\'s padlocked chain, a needle with a brass pyramidion set back a step darker, a holed stone); one iron hoop; nail constellations', 'floor', glyphCircle),
   lg('lg_ward_bell_frame', 'A ward-bell frame: oak posts on ablaq footings, an iron-strapped head beam under a flat gable of lozenge slates, three tuned bronze bells (26, 20, 15) dead-hung by crown staples, each struck by a bell-crank hammer pivoted on a hanger; the ropes run down through a chiming rail to royal-blue sallies', 'floor', wardBellFrame),
   lg('lg_scrying_basin', 'A scrying basin: a broad shallow ward-stone bowl (rim at 37) with a glowing glyph frieze and a brass lip, its water level 1 px under the lip, on a banded baluster over a two-step round plinth; a wrought-iron crook lets a crystal plumb down on a fine chain over the water; a brass ewer on the step', 'floor', scryingBasin),
-  lg('lg_chained_grimoire', 'A chained grimoire: a stone lectern seen from the front (a flared desk with a rune band, a lip, the slope tilted toward us), a closed grimoire on it in violet-black leather with brass corners and a glyph boss, chained to the stem by its own iron chain and bound shut by two turns of the Duke\'s ochre chain locked under the lip; a brass lamp standard beside it with a hung ward-lamp (cold flame at 78)', 'floor', chainedGrimoire),
+  lg('lg_chained_grimoire', 'A chained grimoire: a stone lectern seen from the front (a flared desk with a sunk panel, its slope at 36..40 tilted toward us), a grimoire lying open on it (violet-black boards, pages swelling from the gutter with lines of ward script and a small violet figure, a royal-blue ribbon), chained to the stem by its own iron chain, the Duke\'s ochre chain laid across its pages and padlocked to the desk; a brass lamp standard with a hung ward-lamp over it (cold light)', 'floor', chainedGrimoire),
   lg('lg_crystal_pylon', 'A crystal pylon: one long violet hexagonal prism with a pointed termination, bound by two nailed brass ward-collars and gripped at its foot by four brass claws, on a carved ablaq plinth with a sunk glyph panel; younger crystals breaking from its foot over the cornice', 'floor', crystalPylon),
 ];
