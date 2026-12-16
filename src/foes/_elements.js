@@ -70,7 +70,20 @@ export function show(e, F, name, x, y, o = {}) {
 
 // ---------------------------------------------------------------- moving
 export function toward(e, F, sp, stop = 0) { F.face(e); if (Math.abs(F.dx(e)) <= stop) return false; return F.walk(e, sp ?? speedOf(e, F)); }
-export function away(e, F, sp) { const f = e.face; e.face = -Math.sign(F.dx(e) || 1); const m = F.walk(e, sp ?? speedOf(e, F)); e.face = f; return m; }
+// backs off from him: still facing him if it was, so its walk plays backward; either way at the pace it really moves
+// (the feet keep their place on the floor instead of skating under a clip walked at another speed)
+export function away(e, F, sp) {
+  const f = e.face, dir = -Math.sign(F.dx(e) || 1), s = sp ?? speedOf(e, F); e.face = dir; const m = F.walk(e, s); e.face = f;
+  paced(e, F, m ? (f === dir ? s : -s) : 0);
+  return m;
+}
+// run a looping walk by `sp` px of ground a tick, backward when negative (the runtime has already stepped its clock one
+// tick forward)
+function paced(e, F, sp) {
+  const an = F.an(e); if (!an || !an.loop || !an.speed) return;
+  const len = typeof an.dur === 'number' ? an.dur * an.frames.length : an.dur.reduce((a, b) => a + b, 0);
+  e.at = (((e.at - 1 + sp / an.speed) % len) + len) % len;
+}
 // pace back and forth, turning at walls and edges
 export function pace(e, F, sp) { if (!F.walk(e, sp ?? speedOf(e, F))) e.face = -e.face; }
 export const near = (e, F, dx, dy = 40) => Math.abs(F.dx(e)) < dx && Math.abs(F.dy(e)) < dy;

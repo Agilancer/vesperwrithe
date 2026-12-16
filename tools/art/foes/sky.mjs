@@ -6,6 +6,7 @@ import { Pen, E, ENV, HERO, INK, WHITE, biped, wing, fr, cycle, walkBiped, fade,
 import { bakePlatedAs, unplated } from './_plated.mjs';
 import { kind as kiterider } from './_kiterider.mjs';
 import { kind as skylancer } from './_skylancer.mjs';
+import { kind as stormherald } from './_stormherald.mjs';
 
 const RV = E.raven, CW = E.crow, FA = E.falcon, CRM = E.cream, SM = E.storm, BO = E.bolt, GA = E.gale, KI = E.kite, OW = E.owl, HA = E.harpy, JE = E.jelly;
 const GOLD = E.gold, STEEL = HERO.steel, IRN = ENV.iron, WOOD = ENV.wood, SKIN = HERO.skin, GR = E.grem, HF = E.hellfire;
@@ -144,23 +145,6 @@ function jellyDraw(k, p) {
 
 // ------------------------------------------------------------------------------------------------ Sky Lancer
 // painted on the plate rig (tools/art/foes/_skylancer.mjs, PLATE.skylancer)
-
-// ------------------------------------------------------------------------------------------------ Storm Herald
-// A priest of the storm in a grey cowl, an iron rod in his hand forked at the top. He lifts it, and the lightning
-// walks along the floor toward him, one bolt after another.
-const HER = {
-  d: { T: 15, UA: 8, FA: 8, TH: 11, SH: 11, ANK: 2, NK: 2.5, shD: 2.5, shN: -0.5, shF: 1.6 },
-  tw: [8, 7.5, 9.5], aw: [3.2, 2.8, 2.2], lw: [3.6, 3, 2.4], R: { body: SM, arm: SM, leg: SM, skin: SKIN }, sep: SM[0], legs: false,
-  lower: (k, g, p) => { const w = g.at(2, 0), sw = p.sw || 0; k.poly([add(w, [-5, -2]), add(w, [5, -2]), [9 + sw, -0.5], [-9 + sw, -0.5]], SM, { i: 3 });
-    for (const x of [-6, 6]) k.line([x + sw, -1], add(w, [x * 0.5, 0]), SM[2]); k.tube([[-9 + sw, -1], [9 + sw, -1]], [2, 2], BO, { i: 1 }); },
-  mid: (k, g) => { k.tube([g.at(4, -4.4), g.at(4, 4.6)], [2, 2], IRN, { i: 3 }); k.dot(g.at(4, 3), BO[2], 2, 2); },
-  head: (k, g, p) => { const L = loc(g.head, (p.ha || 0) + (p.lean || 0) * 0.3); k.ball(L(0.5, -1), 4.8, 5.2, SM, { i: 3, hi: true }); k.poly([L(1.6, -2), L(5, -1.4), L(4.8, 2.8), L(1.5, 3.2)], SM, { i: 0, rim: false });
-    k.dot(L(3.4, -0.4), BO[3], 2, 1); k.ball(L(-3, 3), 2.6, 3.4, SM, { i: 2 }); },
-  hand: (k, el, h, far) => k.ball(h, 1.5, 1.4, SKIN, { i: far ? 1 : 2 }),
-  near: (k, g, p) => { const h = g.armN.hand, top = add(h, [0, -18]); k.shaft(add(h, [1, p.st ?? 20]), top, IRN, { w: 2, i: 3 }); for (const d of [-1, 1]) k.tube([top, add(top, [d * 3, -3]), add(top, [d * 3.5, -7])], [1.6, 1.4, 1], IRN, { i: 3 });
-    if (p.gl) bolt(k, add(top, [-3.5, -7]), add(top, [3.5, -7]), 3, 1.4, 1.5); if (p.gl > 0.5) k.glow(add(top, [0, -6]), 6, BO[2], 0.4); k.mark('fire', add(top, [0, -6])); },
-};
-const hrBase = { hip: [0, 22], lean: 4, curl: 4, an: [20, 60], af: [-10, 20] };
 
 // ------------------------------------------------------------------------------------------------ missiles
 const boltShot = (k, a, f) => { const u = ray(a); bolt(k, add([0, 0], u, -10), add([0, 0], u, 10), f, 2.2, 2.6); };
@@ -303,19 +287,9 @@ export const KINDS = {
     },
     shots: { zap: { n: 3, dur: 2, cell: [24, 34, 12, 1], draw: zapShot } },
   },
+  // painted on the plate rig (PLATE.stormherald); his strike is the family's own and bakes here as it always has
   stormherald: {
-    name: 'Storm Herald', cell: [96, 112, 48, 104], base: hrBase, draw: (k, p) => biped(k, HER, p),
-    anims() {
-      const b = hrBase, H = b.hip[1];
-      return {
-        idle: { loop: true, frames: [fr(18, {}), fr(14, { hip: [0, H - 0.4], gl: 0.3 }), fr(18, { hip: [0, H - 0.5], sw: 0.5 }), fr(14, {})] },
-        move: walkBiped(b, { stride: 6, lift: 0, bob: 0.6, swing: 0, n: 8, dur: 8, extra: (t) => ({ sw: S(t) * 1.6, st: 20 + S(t) * 2 }) }),
-        attack: { hit: [3, 5, 7], frames: [fr(10, { an: [90, 40], st: 16 }), fr(12, { an: [150, 10], gl: 0.6, ha: -10, st: 12 }), fr(10, { an: [172, 0], gl: 1, ha: -14, st: 10 }),
-          fr(8, { an: [172, 0], gl: 1, ha: -14, st: 10, lean: -6 }), fr(4, { an: [170, 0], gl: 0.6, st: 10 }), fr(8, { an: [172, 0], gl: 1, ha: -12, st: 10 }), fr(4, { an: [170, 0], gl: 0.6, st: 10 }), fr(10, { an: [172, 0], gl: 1, st: 10 }), fr(10, { an: [80, 40], st: 18 }), fr(6, {})] },
-        hurt: { frames: [fr(3, { lean: -10, ha: -12, an: [60, 30] }), fr(8, { lean: -2 })] },
-        death: { frames: bipedDeath(H, down({ hip: [2, 4.5], st: 6 }), { a: { gl: 1 } }) },
-      };
-    },
+    name: 'Storm Herald', anims: () => ({}),
     shots: { strike: { n: 6, dur: 5, cell: [32, 160, 16, 156], draw: strikeShot } },
   },
 };
@@ -324,4 +298,5 @@ export const KINDS = {
 export const PLATE = {};
 PLATE.kiterider = kiterider();
 PLATE.skylancer = skylancer();
+PLATE.stormherald = stormherald();
 export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('sk', PLATE, atlas, meta); return { atlas, meta }; }

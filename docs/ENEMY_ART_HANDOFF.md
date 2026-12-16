@@ -938,3 +938,50 @@ node tools/check_enemy_art.mjs dd72e5a7 frostarcher kiterider skylancer
 
 The check covers 16 clips, 68 timeline entries and 586 unchanged frame keys. Next set: the Storm Herald, the last of
 the seven scattered people.
+
+## The scattered people, the last · set 14 · Storm Herald · 16 December 2026
+
+`_stormherald.mjs` (sky) repaints the last of the seven scattered people, on the plate rig through
+`bakePlatedAs('sk', ...)` like the Kite Rider and the Sky Lancer. His strike (the bolts along the floor) still bakes
+from the old def, which is cut to a shots-only stub, and is untouched.
+
+- Storm Herald: the storm's crier, a lean, hard-faced man in a slate-grey cowl and cloak. The mantle lies over his
+  shoulders with the pale bolt for a clasp, over an indigo tabard, a black belt and soft boots. He carries a tall iron rod,
+  taller than he is, with a tuning fork's two tines at its head, and plants its foot as he walks. To call the storm he swings
+  it up over his head (the arm goes up behind the cowl, so his face stays clear) and throws his free hand out at the
+  place he means. The fork crackles at each bolt, and the charged air lifts his hem, his cloak and the hair at the
+  cowl's edge. He dies by his own rod: the last bolt comes down into the fork, he goes rigid and smoking, the rod gets away from
+  him, and he topples forward like a felled post, face down with his hand out ahead of him and smoke going up off his
+  back.
+
+The runtime fix (`src/foes/_elements.js`): `away()`, the elements families' backing-off, now paces the walk clip to
+the ground the foe really covers, and plays it backward when the foe keeps facing him as it backs off. Before this,
+every foe of deep, demons, drakes, frost and sky that kept his eyes on Straker while retreating moonwalked: it slid
+back under a walk played forward at another speed. The Storm Herald, who keeps his distance behind his rod, showed it
+worst. Checked tick by tick: the Herald backs off at 0.7 px a tick with his clip running backward at the same pace,
+and the Rime Archer at 1.1. A foe that turns its back to retreat walks forward as before.
+
+What the reviews taught, beyond set 13:
+
+- A foe that keeps its distance will be seen walking backward more than forward: pace the clip to the ground and run
+  it in reverse, or the feet skate.
+- A crackle at 1x is a few pixels: draw it as zig-zags joined end to end, never as loose dots, or it reads as noise.
+- A pole taller than the figure needs its foot planted on every walk contact, or the whole figure seems to float.
+
+Reviews: two rounds. In round 1 the art critic approved, with should-fixes (loose crackle pixels, a square hem in the
+second death frame). The animation critic asked for a revision: the Herald moonwalked while backing away, which was
+fixed in the runtime as above, not in his art. In round 2 both approved. The polish that followed joined the crackle
+into zig-zags with no loose pixels and tapered the hem in the second death frame.
+
+Known open items: the crackle is small at 1x; only about 8 px of the rod shows past his body where it lies after his
+death; the rod leans out to 160 px wide in the swing. Live review spawned him next to the hero in the Barbican on
+desktop and phone size. The roster reports sky, frost, drakes and demons 0 bad, and deep 1 (`bellhermit:alive`, the
+Bell Hermit flake noted in set 12, which also happens on main).
+
+```sh
+node tools/check_enemy_art.mjs 124edccb stormherald
+```
+
+The check covers 5 clips, 31 timeline entries and 260 unchanged frame keys. That finishes the seven scattered people
+(sets 12–14). Next: the remaining core humans of the city's families (cutpurses, magi, the rest of the soldiery and
+lords, and the like), still three at a time.
