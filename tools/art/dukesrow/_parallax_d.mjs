@@ -10,7 +10,9 @@ function farHouse(B, H, x0, w, top, sd) { K.stucco(B, x0, top + 6, x0 + w, H, { 
 const dukeGarden = strip(224, { nStars: 22, starY: 60, seed: 41, clouds: [[40, 5, 17, 200, 260]] }, [
   { t: 0.66, fn: (B, H) => { farHouse(B, H, 0, 192, 60, 131); const M = wm(H); K.hedgeMask(M, -2, 514, H - 66, 22); for (let i = 0; i < 8; i++) K.shapes.cone(M, 224 + i * 40, H - 70, 22, 70 - (i & 1) * 16); K.clipped(B, M, 0, 0, W, H - 66, { b: 1.8, seed: 132, marks: 0.6 }); } },
   { t: 0.18, fn: (B, H) => { const g = H - 6, yh = g - 64, M = wm(H); gravel(B, g, H); K.hedgeMask(M, -2, 514, g, 64);
-    K.shapes.stag(M, 56, yh + 1, 68, 1, -1); for (const [cx, s] of [[182, 40], [280, 38], [378, 41], [470, 38]]) K.shapes.houndRun(M, cx, yh + 1, s, 1, -1);
+    // the stag leaping, the hounds after it in three poses (running, standing to bay, sitting) on clipped plinths, at an uneven pitch
+    K.shapes.stag(M, 56, yh + 1, 68, 1, -1);
+    for (const [cx, pw, kind, s] of [[174, 34, 'houndRun', 36], [296, 32, 'houndStand', 42], [440, 26, 'hound', 46]]) { const py = yh + 1 - 8; M.rect(cx - pw / 2, py, cx + pw / 2, yh + 1); M.rect(cx - pw / 2 - 2, py - 2, cx + pw / 2 + 2, py + 1); K.shapes[kind](M, cx + (kind === 'hound' ? 4 : 0), py - 2, s, 1, -1); }
     K.clipped(B, M, 0, 0, W, g, { b: 2, seed: 133, rough: 0.03, marks: 0.45 }); } },
   { t: 0, fn: (B, H) => { const g = H - 3, M = wm(H); gravel(B, g, H); for (let i = 0; i < 8; i++) { const cx = 32 + i * 64; K.shapes.ball(M, cx, g - 9, 10); } K.clipped(B, M, 0, g - 24, W, g, { R: BOX, b: 2, seed: 134 }); } },
 ]);
@@ -30,15 +32,20 @@ const terraces = strip(256, { nStars: 20, starY: 50, seed: 43 }, [
     K.flight(B, 64, H, 5, 8, 16, 1, { R: DR, b: 2.7, rail: 26 }); K.moss(B, 0, y2 - 8, W, y2 + 2, 0.06, 4); } },
 ]);
 
-// 15 (silhouette): THE TOPIARY SKYLINE: a far hedge line with tall cones on 64, and before it a near hedge with the set pieces on 128 (a peacock on its ball, a
-// three-tier cake stand, a spiral, a ball on a clear stem), all clipped, in two greens near-black, the moon's rim on their tops
+// 15 (silhouette): THE TOPIARY SKYLINE: a far hedge line with tall cones on 64, and before it a near hedge with the Duke's own pieces at an uneven pitch:
+// pineapple piers, his hounds clipped on plinths (one sitting, one standing to bay), the three-tier cake stand, a clipped obelisk carrying his gilt vane; in two
+// greens near-black and the stone of the piers, the moon's rim on their tops
 const topiarySky = silTx(192, (S, T, H) => { const gf = H - 48, gn = H - 30;
   S.rect(0, gf, W, H, 4); for (let i = 0; i < 8; i++) { const cx = i * 64; K.shapes.cone(S, cx, gf + 1, 26, 96 - (i % 3) * 14, 4); }
   S.rect(0, gn, W, H, 5);
-  K.shapes.peacock(S, 64, gn + 1, 64, 5, 1);
-  { const cx = 192; S.rect(cx - 2, gn - 70, cx + 2, gn, 5); for (const [y, r] of [[gn - 14, 22], [gn - 40, 16], [gn - 62, 10]]) S.ell(cx, y, r, r * 0.42, 5); S.ell(cx, gn - 74, 5, 5, 5); }
-  K.shapes.spiral(S, 320, gn + 1, 34, 104, 4.5, 5);
-  { const cx = 448; S.rect(cx - 2, gn - 50, cx + 2, gn, 5); S.ell(cx, gn - 62, 17, 16, 5); S.ell(cx, gn - 6, 12, 6, 5); }
+  const pier = (cx, h) => { S.rect(cx - 8, gn - h, cx + 8, gn, 2); S.rect(cx - 10, gn - h - 3, cx + 10, gn - h, 2); S.rect(cx - 9, gn - 6, cx + 9, gn, 2); S.rect(cx - 3, gn - h - 6, cx + 3, gn - h - 3, 2);
+    S.ell(cx, gn - h - 15, 6, 9, 2); for (const [dx, l] of [[-4, 7], [0, 10], [4, 7]]) S.poly([[cx + dx - 1.5, gn - h - 22], [cx + dx * 1.6, gn - h - 22 - l], [cx + dx + 1.5, gn - h - 22]], 2); };
+  const plinth = (cx, w) => { S.rect(cx - w / 2, gn - 12, cx + w / 2, gn, 5); S.rect(cx - w / 2 - 2, gn - 15, cx + w / 2 + 2, gn - 11, 5); return gn - 14; };
+  pier(40, 52); pier(372, 46);
+  K.shapes.hound(S, 116, plinth(112, 26), 58, 5, -1);
+  { const cx = 196; S.rect(cx - 2, gn - 70, cx + 2, gn, 5); for (const [y, r] of [[gn - 14, 22], [gn - 40, 16], [gn - 62, 10]]) S.ell(cx, y, r, r * 0.42, 5); S.ell(cx, gn - 74, 5, 5, 5); }
+  { const cx = 290, h = 92; S.poly([[cx - 15, gn], [cx - 6, gn - h], [cx + 6, gn - h], [cx + 15, gn]], 5); S.poly([[cx - 6, gn - h], [cx, gn - h - 10], [cx + 6, gn - h]], 5); S.ell(cx, gn - h - 13, 4, 4, 2); K.vaneDraw((x, y) => S.set(x, y, 6), cx, gn - h - 16, 0.8); }
+  K.shapes.houndStand(S, 446, plinth(446, 34), 44, 5, 1);
 });
 
 // 16 (silhouette): THE TALL YEWS: a far rank of Irish yews on 32 (clipped columns, round-topped, tapering a little), and before it a near rank on 128 of great
@@ -52,8 +59,8 @@ const yews = silTx(224, (S, T, H) => { const g = H - 20;
 });
 
 export const ITEMS = [
-  { k: 'par_duke_garden', title: "The Duke's hunt in yew: a clipped stag leaping along a hedge top with four hounds at full stretch behind it, box balls on the walk", paint: dukeGarden },
+  { k: 'par_duke_garden', title: "The Duke's hunt in yew: a clipped stag leaping along a hedge top with three hounds at full stretch behind it, box balls on the walk", paint: dukeGarden },
   { k: 'par_terraces', title: 'The hanging terraces: three rusticated retaining walls stepping up and away, a flight climbing each, urns, cones and railings, a house on top', paint: terraces },
-  { k: 'par_sil_topiary_skyline', title: 'Silhouette: a topiary skyline of cones, a peacock, a cake stand, a spiral and a ball on a stem along two hedge lines', paint: topiarySky },
+  { k: 'par_sil_topiary_skyline', title: 'Silhouette: a topiary skyline of cones, pineapple piers, clipped hounds on plinths, a cake stand and an obelisk with the gilt vane along two hedge lines', paint: topiarySky },
   { k: 'par_sil_yews', title: 'Silhouette: tall clipped yews, a far rank of Irish columns and a near rank of great columns, cones and drums', paint: yews },
 ];

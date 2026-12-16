@@ -32,7 +32,8 @@ ITEMS.push(mk('whp_pier_head', 'Pier head: deck on a pile stub, knee braces, sto
     const cx = x0 + 8;
     // the bolster on the pile's head, its two knees curving down into the pile, the pile stub, the stone corbel it stands on
     for (let j = 0; j < 5; j++) for (let i = 0; i < 14; i++) P(img, cx - 7 + i, 16 + j, WD, j === 0 ? 3 : j === 4 ? 1.2 : i === 13 ? 2.8 : i === 0 ? 1.4 : 2.2);
-    for (let j = 0; j < 7; j++) { const w = Math.round(3 * Math.sqrt(1 - ((j + 0.5) / 7) ** 2) * 1.2); for (let i = 0; i < w; i++) { P(img, cx - 4 - 1 - i, 21 + j, WD, i === w - 1 ? 1.2 : 1.8); P(img, cx + 4 + i, 21 + j, WD, i === w - 1 ? 2.6 : 2.2); } }
+    // the knees stay 3 wide so they and their outline keep inside the pile's own frame (a 4th column leaks into the repeating one)
+    for (let j = 0; j < 7; j++) { const w = Math.min(3, Math.round(3 * Math.sqrt(1 - ((j + 0.5) / 7) ** 2) * 1.2)); for (let i = 0; i < w; i++) { P(img, cx - 4 - 1 - i, 21 + j, WD, i === w - 1 ? 1.2 : 1.8); P(img, cx + 4 + i, 21 + j, WD, i === w - 1 ? 2.6 : 2.2); } }
     post(img, cx - 4, 21, 37, 8, WD, 1.9, (i, y) => (y > 33 ? -0.5 : 0));
     for (let y = 24; y < 34; y++) if (y % 4 !== 3) P(img, cx - 1, y, WD, 1);                            // a check down the pile's face
     bolt(img, cx - 1, 18, IR, 2.6); barn(img, cx - 3, 34, 0.6);

@@ -30,10 +30,10 @@ ITEMS.push(mk('mrp_interlace_cap', 'Interlace screen capping: pierced straps, si
 
 // 8. a stair-tower landing: a thick slab and its deep string under it; under each end a quadrant arch sprung from a stepped corbel
 // built out of the wall and rising to meet the string (opaque voussoirs, radial joints, the spandrel above it built solid); a lone one on a corbel
-ITEMS.push(mk('mrp_stair_landing', 'Stair-tower landing on quadrant arches sprung from stepped corbels', 44, OL, (img, n, W, T) => {
+ITEMS.push(mk('mrp_stair_landing', 'Stair-tower landing on quadrant arches sprung from stepped corbels', 38, OL, (img, n, W, T) => {
   const y = top(img, W, PL, [4.4, 3.8, 3.4, 3.2, 3, 2.6]);
   fillR(img, 0, W, y, [3.6, 3, 2.9, 2.8, 2.7, 2.6, 2.2, 1.4], PL);
-  const SB = y + 8, SPR = SB + 16, RE = 16, RI = 11;
+  const SB = y + 8, RE = 16, RI = 11, SPR = SB + RI - 2;                                             // the intrados meets the string at the tile's inner edge
   T((x0, role, t) => {
     if (role === 'w' || role === 'e') { const wallX = role === 'w' ? x0 : x0 + 15, cx = role === 'w' ? x0 + 16 : x0 - 1, dir = role === 'w' ? 1 : -1;
       for (let yy = SB; yy <= SPR + 2; yy++) for (let i = 0; i < 16; i++) { const x = x0 + i, dx = x + 0.5 - (cx + 0.5 * (role === 'w' ? 0 : 1)), dy = yy + 0.5 - SPR, r = Math.hypot(dx, dy);
@@ -119,9 +119,9 @@ ITEMS.push(mk('mrp_hover_stone_a', 'Hovering ward-stone on a violet ward-ring', 
 ITEMS.push(mk('mrp_hover_stone_b', 'Hovering keeled ward-slab girt by a violet ring', 27, OL, (img, n, W, T) => {
   const y = top(img, W, PL, [4, 3.4], { lip: 1.2, lipR: PL });
   T((x0, role, t) => { if (!legRole(role)) return; const cx = x0 + 8;
-    [[14, 3], [12, 4], [12, 4]].reduce((yy, [w, h], k) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let tt = 2.4 - k * 0.3 + (j === 0 ? 0.8 : 0); if (i === w - 1) tt += 0.7; else if (i === 0) tt -= 0.9; if (j === h - 1) tt -= 0.8; P(img, cx - w / 2 + i, yy + j, DP, tt + 1); } return yy + h; }, y);
+    [[10, 3], [8, 4], [8, 4]].reduce((yy, [w, h], k) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let tt = 2.4 - k * 0.3 + (j === 0 ? 0.8 : 0); if (i === w - 1) tt += 0.7; else if (i === 0) tt -= 0.9; if (j === h - 1) tt -= 0.8; P(img, cx - w / 2 + i, yy + j, DP, tt + 1); } return yy + h; }, y);
     rune(img, cx - 2, y + 3, t * 2 + 1, DP, 3.2, { glow: 3 });
-    const cy = y + 6, rx = 9.5, ry = 3;
+    const cy = y + 6, rx = 6.4, ry = 2.6;                                                             // within its own 16: the outline too
     for (let s = 0; s < 72; s++) { const a = (s / 72) * Math.PI * 2, px = Math.round(cx - 0.5 + Math.cos(a) * rx), py = Math.round(cy + Math.sin(a) * ry), near = Math.sin(a) > 0;
-      if (!near && Math.abs(px + 0.5 - cx) < 7) continue; P(img, px, py, GV, near ? 3.2 : 1.6); if (near) P(img, px, py + 1, GV, 2); } });
+      if (!near && Math.abs(px + 0.5 - cx) < 5) continue; P(img, px, py, GV, near ? 3.2 : 1.6); if (near) P(img, px, py + 1, GV, 2); } });
 }));

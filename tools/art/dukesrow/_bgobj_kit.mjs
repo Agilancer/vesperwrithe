@@ -104,6 +104,12 @@ export const shapes = {
   houndRun(M, cx, yb, s, v = 1, dir = 1) { const k = s / 30, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v), S = (a, b, c, d, w) => M.seg(X(a), Y(b), X(c), Y(d), Math.max(2, w * k), v);
     M.ell(X(-2), Y(15), 15 * k, 6 * k, v); M.ell(X(9), Y(15), 8 * k, 7.5 * k, v); P([[12, 18], [20, 23], [27, 23], [31, 20], [29, 18], [23, 18], [16, 12]]); P([[20, 23], [18, 27], [23, 24]]);
     S(11, 10, 22, 4, 3.2); S(9, 9, 18, 1, 3); S(-12, 12, -22, 3, 3.4); S(-9, 11, -16, 0, 3); S(-15, 17, -23, 25, 2.6); },
+  // a hound standing and baying (head and muzzle thrown up, tail up), four square legs; s = its height over yb
+  houndStand(M, cx, yb, s, v = 1, dir = 1) { const k = s / 40, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v), S = (a, b, c, d, w) => M.seg(X(a), Y(b), X(c), Y(d), Math.max(2, w * k), v);
+    M.ell(X(0), Y(19), 12 * k, 5.5 * k, v); M.ell(X(9), Y(19), 6.5 * k, 7 * k, v); M.ell(X(-9), Y(19), 6 * k, 6.5 * k, v);
+    S(10, 14, 11, 1, 3.8); S(5, 14, 6, 1, 3.4); S(-10, 14, -12, 1, 4); S(-5, 14, -5, 1, 3.4); M.rect(X(-14), Y(2), X(14) + dir, Y(0), v);
+    P([[8, 23], [14, 33], [20, 32], [16, 19]]); M.ell(X(17), Y(33), 5 * k, 4 * k, v); P([[19, 35], [27, 36], [27, 32], [20, 30]]); M.ell(X(14), Y(31), 2.4 * k, 3.4 * k, v);
+    S(-14, 22, -20, 30, 2.4); S(-20, 30, -18, 36, 2); },
   // a stag leaping (the quarry): the body arched, neck and head up, stubby clipped tines (yew will not hold thin antlers), the fore legs tucked, one hind leg
   // still on the hedge it springs from
   stag(M, cx, yb, s, v = 1, dir = 1) { const k = s / 50, X = (dx) => cx + dir * dx * k, Y = (dy) => yb - dy * k, P = (pts) => M.poly(pts.map(([a, b]) => [X(a), Y(b)]), v), S = (a, b, c, d, w) => M.seg(X(a), Y(b), X(c), Y(d), Math.max(2, w * k), v);
@@ -307,14 +313,14 @@ export function limeBox(T, x0, x1, ytop, ch, o = {}) { const M = new Mask(T.w, T
 // below; the top row lifts a step (the moon on the crown), the bottom row sinks one; clumps on the edge break the outline by a pixel or two
 export function leafClusters(T, M, x0, y0, x1, y1, o = {}) { const R = o.R ?? BOX, b = o.b ?? 1.8, sd = o.seed ?? 9, cw = o.cell?.[0] ?? 5, chh = o.cell?.[1] ?? 4, tiers = o.tiers ?? 14;
   let mt = 1e9, mb = -1; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (M.get(x, y)) { mt = Math.min(mt, y); mb = Math.max(mb, y); }
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!M.get(x, y)) continue; const fromB = mb - y; T.px(x, y, fromB > 2 && fromB % tiers === 0 ? Bk[2] : fromB > 2 && fromB % tiers === tiers - 1 ? Bk[1] : at(R, b - 1.2)); }
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!M.get(x, y)) continue; const fromB = mb - y; const tr = fromB > 2 && y - mt > 4; T.px(x, y, tr && fromB % tiers === 0 ? Bk[2] : tr && fromB % tiers === tiers - 1 ? Bk[1] : at(R, b - 1.2)); }
   const C = []; for (let gy = Math.floor(y0 / chh) - 1; gy <= Math.ceil(y1 / chh); gy++) for (let gx = Math.floor(x0 / cw) - 1; gx <= Math.ceil(x1 / cw); gx++) { const off = (gy & 1) * Math.floor(cw / 2), x = gx * cw + off + Math.floor(hash(gx, gy, sd) * (cw - 1)), y = gy * chh + Math.floor(hash(gx, gy, sd + 1) * (chh - 1));
-    if (!M.get(x, y) || hash(gx, gy, sd + 2) < 0.08) continue; C.push([x, y, 2 + (hash(gx, gy, sd + 3) > 0.5 ? 0.5 : 0), 1.5 + (hash(gx, gy, sd + 4) > 0.6 ? 0.5 : 0)]); }
+    if (!M.get(x, y) || hash(gx, gy, sd + 2) < 0.08) continue; C.push([x, M.get(x, y - chh) ? y : y - 1, 2 + (hash(gx, gy, sd + 3) > 0.5 ? 0.5 : 0), 1.5 + (hash(gx, gy, sd + 4) > 0.6 ? 0.5 : 0)]); }
   C.sort((p, q) => q[1] - p[1]);
   const inE = (x, y, c, dx = 0, dy = 0) => { const u = (x + 0.5 - c[0] - 0.5 - dx) / c[2], v = (y + 0.5 - c[1] - 0.5 - dy) / c[3]; return u * u + v * v <= 1; };
-  const near = (x, y) => M.get(x, y) || M.get(x - 1, y) || M.get(x + 1, y) || M.get(x, y + 1) || (M.get(x, y + 2) && y >= mt - 1);
+  const near = (x, y) => M.get(x, y) || M.get(x - 1, y) || M.get(x + 1, y) || M.get(x, y + 1) || M.get(x, y + 2);
   for (const c of C) { const X0 = Math.floor(c[0] - c[2] - 2), X1 = Math.ceil(c[0] + c[2] + 2), Y0 = Math.floor(c[1] - c[3] - 2), Y1 = Math.ceil(c[1] + c[3] + 2), row = (c[1] - mt) / Math.max(1, mb - mt);
-    const base = b + (c[1] - mt < chh ? 0.9 : row > 0.82 ? -0.7 : 0) + (pn2(c[0], c[1], 32, 16, sd + 7) > 0.62 ? 0.4 : 0);
+    const lobe = pn2(c[0], c[1], 32, 16, sd + 7), base = b + (c[1] - mt < chh ? 0.9 : row > 0.82 ? -0.7 : 0) + (lobe > 0.6 ? 0.6 : lobe < 0.32 ? -0.6 : 0);
     for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { if (!near(x, y)) continue; if (!inE(x, y, c) && inE(x, y, c, -1, 1) && M.get(x, y)) T.px(x, y, at(R, b - 1.4)); }
     for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { if (!near(x, y) || !inE(x, y, c)) continue; const u = (x + 0.5 - c[0] - 0.5) / c[2], v = (y + 0.5 - c[1] - 0.5) / c[3]; T.px(x, y, at(R, base + (u - v > 0.7 ? 1 : u - v < -0.6 ? -0.7 : 0.1))); } } }
 // a free lime or chestnut crown (unclipped, for far rows): a cloud of rounded lobes over a short trunk, lit upper right; returns the mask

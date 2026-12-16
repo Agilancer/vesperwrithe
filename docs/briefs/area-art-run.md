@@ -148,6 +148,16 @@ Cinder Quarter's or the Cloister's must not look lesser: if it does, redo it bef
 * **More taken looks**: chequer flint (Bellmourn), herringbone (Armoury, Bellmourn nogging, Cloister), red-brick ovens (Cinder,
   Undercroft), voussoir rings with black voids (Aqueduct).
 
+## And on the fifth (Mages' Rise and Dukes' Row)
+* **Ledges are laid from their frames, not from `run(n)`**: the game cuts `run(5)` into l, m, c, a, r (16 px each) and lays runs
+  from them, so anything of a leg, knee, arch tail, glow or outline that reaches into m (x 16..31) or a (x 48..63) floats under
+  the ledge in some run. Keep everything special in x < 16, 32..47 and ≥ 64 (outlines too). Run `node tools/art/arealib/islands.mjs
+  <area>` (it must report 0) and look at `layPlat(cutPlat(kd), n)` for n = 1..7: nothing may float or stop half-drawn.
+* **A hanging ledge says so**: pass `{ chain: true }`, or it is laid as a held ledge and floats.
+* **Back walls stay under the floors**: every wall's mean at 65 or under and its p90 at 110 or under; a painted sky or trompe view
+  is dimmed like a wall (and never puts a moon on it).
+* **Nothing coin-like under his feet**: gilt dots, discs or masks in a floor's top rows or a ledge's top rows read as pickups.
+
 ## Final report (under 350 words)
 Files you wrote; key list per group; weakest keys, honestly; deliberate scale exceptions; the last `check.mjs` line per group.
 

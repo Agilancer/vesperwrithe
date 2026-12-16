@@ -92,14 +92,15 @@ export function board(img, x, y, w, h, R, b, o = {}) { const vert = !!o.vert, se
   return img; }
 
 // ---------------------------------------------------------------- the solid-shape shader
-// Paint every pixel where sdf(x, y) <= 0 (x, y at pixel centres) as a rounded solid: its 3D normal from the field's gradient and depth (`hw`
-// the half thickness at which it is flat on top), lit by the one light, in hard bands: +2 only on a strongly lit rim (o.crown), +1 lit, 0, -1 shade.
-// o.tone(x, y, t) may adjust the band; o.only(x, y) may veto a pixel. Returns the count painted.
-export function solid(img, sdf, R, b, o = {}) { const [x0, y0, x1, y1] = o.box || [0, 0, img.w - 1, img.h - 1], hw = o.hw ?? 2, crown = o.crown ?? 0.86; let n = 0;
+// Paint every pixel where sdf(x, y) <= 0 (x, y at pixel centres) as a rounded solid lit by the one light: its outward normal from the field's
+// gradient, its rim-ness e from its depth (0 deep inside, 1 on the edge; `hw` the depth at which it is flat). Hard bands: the rim facing the light
+// +1 (+2, the crown, only where the rim faces it squarely: o.crown the threshold), the rim facing away -1 (when o.low and the form is thick), the
+// rest the body. o.tone(x, y, t, l, e) may adjust the band; o.only(x, y) may veto a pixel. Returns the count painted.
+export function solid(img, sdf, R, b, o = {}) { const [x0, y0, x1, y1] = o.box || [0, 0, img.w - 1, img.h - 1], hw = o.hw ?? 2, crown = o.crown ?? 0.9, low = o.low ?? hw >= 1.5; let n = 0;
   for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(img.h - 1, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x <= Math.min(img.w - 1, Math.ceil(x1)); x++) { const X = x + 0.5, Y = y + 0.5, d = sdf(X, Y); if (d > 0) continue; if (o.only && !o.only(x, y)) continue;
-    const gx = sdf(X + 0.5, Y) - sdf(X - 0.5, Y), gy = sdf(X, Y + 0.5) - sdf(X, Y - 0.5), gl = Math.hypot(gx, gy) || 1, dep = clamp(-d / hw, 0, 1), s = Math.sqrt(1 - (1 - dep) * (1 - dep));
-    const nx = (gx / gl) * (1 - s), ny = (gy / gl) * (1 - s), nz = s, l = nx * L3[0] + ny * L3[1] + nz * L3[2] * (o.flat ?? 0.55);
-    let t = b + (l > crown && dep < 0.6 ? 2 : l > 0.42 ? 1 : l > -0.05 ? 0 : -1); if (o.tone) t = o.tone(x, y, t, l, dep) ?? t; img.px(x, y, idx(R, t)); n++; }
+    const gx = sdf(X + 0.5, Y) - sdf(X - 0.5, Y), gy = sdf(X, Y + 0.5) - sdf(X, Y - 0.5), gl = Math.hypot(gx, gy) || 1, e = 1 - clamp(-d / hw, 0, 1), l = (gx / gl) * LX + (gy / gl) * LY;
+    let t = b; if (e > 0.34 && l > 0.42) t += 1; if (e > 0.55 && l > crown) t += 1; if (low && e > 0.5 && l < -0.45) t -= 1; if (o.plateau && e <= 0.34) t += o.plateau;
+    if (o.tone) t = o.tone(x, y, t, l, e) ?? t; img.px(x, y, idx(R, t)); n++; }
   return n; }
 // distance helpers for sdf shapes
 export const segD = (px, py, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, t = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(px - ax - vx * t, py - ay - vy * t); };
@@ -108,22 +109,31 @@ export const ellD = (px, py, cx, cy, rx, ry) => { const u = (px - cx) / rx, v = 
 export const smin = (a, b, k = 1) => { const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1); return lerp(b, a, h) - k * h * (1 - h); };
 
 // ---------------------------------------------------------------- bone (held down: body BO[3], lit BO[4], ivory BO[5] on lit rims only)
-// a long bone between (x0, y0) and (x1, y1): a waisted shaft (w px, thinner in the middle) and knuckled ends: the head end (a ball on a neck)
-// at (x0, y0) unless o.twin, the far end two condyles side by side; o.b the body tone
-export function longBone(img, x0, y0, x1, y1, o = {}) { const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux, w = o.w ?? 2, r = o.r ?? w * 0.95 + 0.35;
-  const head = o.twin ? null : [x0 + ux * 0.6, y0 + uy * 0.6], ca = [x1 - ux * 0.6 + nx * r * 0.62, y1 - uy * 0.6 + ny * r * 0.62], cb = [x1 - ux * 0.6 - nx * r * 0.62, y1 - uy * 0.6 - ny * r * 0.62];
-  const sdf = (X, Y) => { const t = clamp(((X - x0) * ux + (Y - y0) * uy) / L, 0, 1), waist = (w / 2) * (1 - 0.18 * Math.sin(Math.PI * t)) ; let d = segD(X, Y, x0, y0, x1, y1) - waist;
-    d = Math.min(d, circD(X, Y, ca[0], ca[1], r * 0.72), circD(X, Y, cb[0], cb[1], r * 0.72));
-    if (head) d = Math.min(d, circD(X, Y, head[0], head[1], r * 0.85)); else { d = Math.min(d, circD(X, Y, x0 + ux * 0.6 + nx * r * 0.62, y0 + uy * 0.6 + ny * r * 0.62, r * 0.72), circD(X, Y, x0 + ux * 0.6 - nx * r * 0.62, y0 + uy * 0.6 - ny * r * 0.62, r * 0.72)); }
-    return d; };
-  const pad = r + 2; solid(img, sdf, o.R || BO, o.b ?? 3, { box: [Math.min(x0, x1) - pad, Math.min(y0, y1) - pad, Math.max(x0, x1) + pad, Math.max(y0, y1) + pad], hw: o.hw ?? 1.3, crown: o.crown ?? 0.8, only: o.only, tone: o.tone }); }
+// a long bone between (x0, y0) and (x1, y1), drawn as the real one: a waisted shaft w px thick; kind 'femur' (default): at (x0, y0) the round head
+// on its neck set off to one side (o.side +1 / -1) with the trochanter's knuckle on the other, at (x1, y1) the two condyles; 'tibia': a broad flat
+// plateau at the near end, a small knob and the ankle spur at the far; 'arm': a smaller head and a narrower pulley end. o.b the body tone.
+export function longBone(img, x0, y0, x1, y1, o = {}) { const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux, w = o.w ?? 2, r = o.r ?? w * 0.9 + 0.5, sd = o.side ?? 1, kind = o.kind || 'femur';
+  const P = (a, c) => [x0 + ux * a + nx * c, y0 + uy * a + ny * c], Q = (a, c) => [x1 - ux * a + nx * c, y1 - uy * a + ny * c], lobes = [];
+  if (kind === 'femur') { lobes.push([...P(0.9, sd * r * 0.55), r * 0.82], [...P(1.4, -sd * r * 0.5), r * 0.55], [...Q(0.7, r * 0.55), r * 0.66], [...Q(0.7, -r * 0.55), r * 0.66]); }
+  else if (kind === 'tibia') { lobes.push([...P(0.7, r * 0.62), r * 0.7], [...P(0.7, -r * 0.62), r * 0.7], [...Q(0.5, 0), r * 0.55], [...Q(0.3, -sd * r * 0.55), r * 0.4]); }
+  else { lobes.push([...P(0.7, sd * r * 0.35), r * 0.72], [...Q(0.6, r * 0.45), r * 0.5], [...Q(0.6, -r * 0.45), r * 0.5]); }
+  const sdf = (X, Y) => { const t = clamp(((X - x0) * ux + (Y - y0) * uy) / L, 0, 1), waist = (w / 2) * (1 - 0.16 * Math.sin(Math.PI * t)); let d = segD(X, Y, x0 + ux, y0 + uy, x1 - ux, y1 - uy) - waist;
+    for (const [cx, cy, rr] of lobes) d = Math.min(d, circD(X, Y, cx, cy, rr)); return d; };
+  const pad = r + 2; solid(img, sdf, o.R || BO, o.b ?? 3, { box: [Math.min(x0, x1) - pad, Math.min(y0, y1) - pad, Math.max(x0, x1) + pad, Math.max(y0, y1) + pad], hw: o.hw ?? w / 2 + 0.45, crown: o.crown ?? 0.92, only: o.only, tone: o.tone, low: o.low }); }
 // the knuckle end of a long bone seen end-on (as the monks stacked them): a round head r px with a dark ring where it meets its neighbours
 export function knob(img, cx, cy, r, o = {}) { solid(img, (X, Y) => circD(X, Y, cx, cy, r), o.R || BO, o.b ?? 3, { box: [cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1], hw: r * 0.9, crown: o.crown ?? 0.78, only: o.only });
   if (o.pit !== false && r >= 2.2) { const X = Math.round(cx - 0.2), Y = Math.round(cy + 0.3); over(img, X, Y, idx(o.R || BO, (o.b ?? 3) - 1)); } }
-// a vertebra seen from the front: its round body, the transverse processes as two short wings, the arch with the spine up behind; s 0 small (5 wide), 1 large (7)
-const VERT = [['..s..', 'wbbbw', '.bBb.', '.bbb.'], ['...s...', '..bsb..', 'wwbbBww', '.wbbbB.', '..bbb..']];
+// a vertebra seen from the front: the round body, the arch over the dark canal, the transverse processes as wings, the spine on top; s 0 small
+// (5 x 4), 1 large (7 x 6)
+const VERT = [['..s..', 'wbkbw', '.bbB.', '.bbb.'], ['...s...', '..asa..', 'wwakaww', '.w.bBw.', '..bbB..', '..bbb..']];
 export function vertebra(img, x, y, s = 0, o = {}) { const R = o.R || BO, b = o.b ?? 3; VERT[s].forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.') continue;
-  const t = ch === 's' ? b + (j === 0 ? 1 : 0) : ch === 'w' ? b - (i < row.length / 2 ? 1 : 0) : ch === 'B' ? b + 1 : b + (j === 1 && s === 0 ? 1 : 0) - (j === row.length - 1 ? 1 : 0); img.px(x + i, y + j, idx(R, t)); } }); }
+  const east = i >= row.length / 2, t = ch === 'k' ? 0 : ch === 's' ? b + 1 : ch === 'a' ? b + (east ? 1 : 0) : ch === 'w' ? b + (east ? 0 : -1) : ch === 'B' ? b + 1 : b - (j === row.length - 1 ? 1 : 0); img.px(x + i, y + j, idx(R, t)); } }); }
+// a string of vertebrae seen from the side along pts (threaded on a wire as the monks hung them): each a short body 3 px across the line and 2 along,
+// a dark joint between, its spine a 2 px spur out to the side o.side (+1 the line's left, -1 its right), raking back. o.b the body tone.
+export function spine(img, pts, o = {}) { const P = path(pts, 0.3), R = o.R || BO, b = o.b ?? 3, per = o.per ?? 3, sd = o.side ?? 1;
+  for (const [x, y, s, tx, ty] of P) { let nx = -ty * sd, ny = tx * sd; const k = ((s % per) + per) % per, joint = k > per - 1;
+    for (let j = -1; j <= 1; j++) { const X = Math.round(x + nx * j), Y = Math.round(y + ny * j), lit = nx * j * LX + ny * j * LY; img.px(X, Y, idx(R, joint ? 1 : b + (lit > 0.4 ? 1 : lit < -0.4 ? -1 : 0))); }
+    if (k >= 0.9 && k < 1.2) { for (let q = 2; q <= 3; q++) { const X = Math.round(x + nx * q - tx * (q - 1)), Y = Math.round(y + ny * q - ty * (q - 1)); img.px(X, Y, idx(R, b + (q === 2 ? 0 : -1))); } } } }
 // a finger or toe bone, 1 x 3 or 2 x 3 (standing) / 3 x 1 (lying)
 export function phalanx(img, x, y, lie = false, o = {}) { const R = o.R || BO, b = o.b ?? 3; if (lie) { img.px(x, y, idx(R, b)); img.px(x + 1, y, idx(R, b - 1)); img.px(x + 2, y, idx(R, b + 1)); } else { img.px(x, y, idx(R, b + 1)); img.px(x, y + 1, idx(R, b - 1)); img.px(x, y + 2, idx(R, b)); } }
 // a skull from the front, as a BUILDING UNIT in bone-work only (never loose, never lit eyes): 9 x 10, the sockets and nose the darkest step
@@ -132,20 +142,15 @@ export function skull(img, x, y, o = {}) { const R = o.R || BO, b = o.b ?? 3; SK
   let t = ch === 'k' ? 0 : ch === 'L' ? b + 1 : ch === 't' ? b - 1 : b; if (ch === 'x' && i === 0) t = b - 1; if (ch === 'x' && j >= 8) t = b - 1; if (ch === 'x' && j === 0 && i > 4) t = b + 1; if (ch === 'L' && j === 1 && o.crown !== false) t = b + 2; img.px(x + i, y + j, idx(R, t)); } }); }
 
 // ---------------------------------------------------------------- lamps and flame
-// a clay oil lamp (lucerna) side-on: a low bellied body, the discus top dished to a filling hole, a nozzle to the east (o.west: to the west), a ring
-// handle behind; (x, y) its foot's west end. Returns the flame point (the wick at the nozzle's tip). o.R its clay, o.b its body tone; o.cold: no flame.
-export function lucerna(img, x, y, o = {}) { const R = o.R || CY, b = o.b ?? 3, f = o.west ? -1 : 1, W = o.w ?? 9, at = (i) => (f > 0 ? x + i : x + W - 1 - i);
-  // the body: a low lentil, 4 rows, banded (lit top-east), a dark foot ring
-  for (let i = 0; i < W; i++) { const u = (i + 0.5) / W, e = f > 0 ? u : 1 - u, top = i === 0 || i === W - 1 ? 1 : 0;
-    for (let j = top; j < 4; j++) { let t = b + (j === top ? 1 : 0) + (e > 0.62 ? 1 : e < 0.2 ? -1 : 0) - (j === 3 ? 1 : 0); img.px(at(i), y - 4 + j, idx(R, t)); } }
-  for (let i = 2; i < W - 2; i++) img.px(at(i), y, idx(R, b - 2));                              // the foot ring
-  img.px(at(4), y - 4, idx(R, b - 2)); img.px(at(5), y - 4, idx(R, b - 1));                       // the filling hole in the discus
-  // the nozzle: two rows out past the body, its tip turned up a little, the wick hole on top
-  const nx = at(W - 1) + f, ny = y - 3; for (let k = 0; k < 3; k++) { img.px(nx + f * k, ny, idx(R, b + 1 + (k === 2 ? 0 : 0))); img.px(nx + f * k, ny + 1, idx(R, b - (k === 2 ? 0 : 1))); }
-  img.px(nx + f * 2, ny - 1, idx(R, b + 1)); img.px(nx + f, ny, idx(R, b - 2));
-  // the ring handle behind
-  const hx = at(0) - f; img.px(hx, y - 4, idx(R, b)); img.px(hx - f, y - 4, idx(R, b - 1)); img.px(hx - f, y - 3, idx(R, b - 1)); img.px(hx - f, y - 2, idx(R, b - 2)); img.px(hx, y - 2, idx(R, b - 1));
-  const wick = [nx + f * 2, ny - 2]; if (!o.cold) flameStub(img, wick[0], wick[1]); else { img.px(wick[0], wick[1], DP[1]); }
+// a clay oil lamp (lucerna) side-on, about 10 x 4: a low round body with its discus dished to a filling hole, a nozzle out to the east (o.west: to
+// the west) whose tip carries the wick, a knob handle at the back; (x, y) the west end of its foot row. Returns the flame point (the wick).
+// o.R its clay, o.b its body tone, o.cold: a dead wick, no flame
+export function lucerna(img, x, y, o = {}) { const R = o.R || CY, b = o.b ?? 3, f = o.west ? -1 : 1, bw = o.bw ?? 5, W = bw + 5, X = (i) => (f > 0 ? x + i : x + W - 1 - i), put = (i, j, t) => img.px(X(i), y + j, idx(R, t));
+  for (let i = 2; i < 2 + bw; i++) { const u = (i - 2 + 0.5) / bw; put(i, -2, b + (u > 0.6 ? 1 : u < 0.25 ? -1 : 0)); put(i, -1, b - (u < 0.3 ? 1 : 0) - (i === 2 || i === bw + 1 ? 1 : 0)); if (i > 2 && i < bw + 1) put(i, -3, u > 0.55 ? b + 2 : b + 1); if (i > 2 && i < bw + 1) put(i, 0, b - 2); }
+  put(3 + (bw >> 1) - 1, -3, b - 2);                                                     // the filling hole
+  put(bw + 2, -2, b + 1); put(bw + 3, -2, b + 1); put(bw + 4, -2, b + 1); put(bw + 2, -1, b - 1); put(bw + 3, -1, b - 1); put(bw + 4, -3, b);   // the nozzle, its tip up
+  put(1, -3, b - 1); put(1, -2, b - 1); put(0, -3, b - 2);                                // the handle knob
+  const wick = [X(bw + 4), y - 4]; if (!o.cold) flameStub(img, wick[0], wick[1]); else img.px(wick[0], wick[1], DP[1]);
   return wick; }
 // the little flame painted on its wick (the game lays its own live flame over the point): 3 rows, hard bands
 export function flameStub(img, x, y) { img.px(x, y, FL[3]); img.px(x, y - 1, FL[4]); img.px(x - 1, y, FL[2]); img.px(x, y + 1, FL[2]); img.px(x, y - 2, FL[3]); }

@@ -31,7 +31,7 @@ ITEMS.push(mk('mrp_chain_orb_gantry', 'Iron-decked oak gantry beam, a caged fros
   T((x0, role, t) => { for (let i = 0; i < 5; i++) P(img, x0 + 1 + ((t * 5) % 4) + i, 7 + (t % 3), WD, 1.4);                                   // a check in the oak
     for (let j = 4; j < 13; j++) { P(img, x0 + 10, j, IR, 1.4); P(img, x0 + 11, j, IR, j === 4 ? 3.6 : j === 12 ? 1.6 : 2.6); P(img, x0 + 12, j, IR, j === 4 ? 4 : j === 12 ? 2 : 3.2); }   // the strap, round the beam
     bolt(img, x0 + 11, 6, IR, 2.8); bolt(img, x0 + 11, 10, IR, 2.8); });
-  T((x0, role) => { if (role !== 'c') return; const cx = x0 + 6;
+  T((x0, role) => { if (role !== 'c') return; const cx = x0 + 8;                                       // centred: the orb and its outline stay in its own frame
     gl(img, cx - 1, 13, 'ab|c.|.a', { a: idx(IR, 2.4), b: idx(IR, 3.4), c: idx(IR, 1.2) });                                                         // the link
     gl(img, cx - 3, 16, '.abbc.|dbbbbe', { a: idx(IR, 2.4), b: idx(IR, 3), c: idx(IR, 3.8), d: idx(IR, 1.4), e: idx(IR, 2.6) });                  // the cap
     const oy = 23.5, R = 5.6;

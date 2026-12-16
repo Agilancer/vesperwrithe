@@ -56,9 +56,8 @@ export const limeAllee = () => mk(420, 250, (T) => { const yb = 249, g = yb - 4,
     for (const [dy, s2] of [[-30, 1], [-58, -1], [-84, 1]]) { const by = g + dy; for (let j = 0; j < 3; j++) T.px(cx + s2 * 5, by + j - 1, at(Bk, 3 - j)); T.px(cx + s2 * 6, by, Bk[2]); }
     for (let k = 0; k < 3; k++) { const ty = g - 5 - Math.floor(hash(cx, k, sd) * 10), sx = cx + (k === 1 ? 6 : -6) + (k === 2 ? -3 : 0); const M = new K.Mask(T.w, T.h); M.ell(sx, ty, 3.4, 2.8); K.clipped(T, M, sx - 5, ty - 4, sx + 5, ty + 4, { R: BOX, b: 1.5, seed: sd + k }); } }
   K.limeBox(T, x0, x1, ytop, ch, { seed: sd, b: 1.9, clusters: true, tiers: 15 });
-  // the trained limbs, tied in from tree to tree just under the box, with the knuckles where they were headed back; a few long shoots hang from the underside
+  // the trained limbs, tied in from tree to tree just under the box, with the knuckles where they were headed back
   const ly = ytop + ch; for (let x = x0 + 4; x < x1 - 4; x++) { const near = Math.min(...stems.map((c) => Math.abs(x - c))); let y = ly - 1; while (y > ytop + ch - 6 && !(T.get(x, y - 1) >>> 24)) { T.px(x, y - 1, BOX[0]); y--; } T.px(x, ly, Bk[2]); T.px(x, ly + 1, Bk[1]); if (near > 5 && (x * 7) % 23 === 0) { T.px(x, ly + 1, Bk[3]); T.px(x, ly + 2, Bk[1]); } }
-  for (let x = x0 + 6; x < x1 - 6; x += 7) { if (hash(x >> 3, 3, sd) > 0.4) continue; const l = 2 + Math.floor(hash(x, 4, sd) * 3), hx = x + Math.floor(hash(x, 5, sd) * 4); T.px(hx, ly + 2, Bk[2]); T.px(hx, ly + 3, Bk[1]); for (let j = 0; j < 3; j++) for (let i = -1; i < 2; i++) if (!(j === 2 && i !== 0)) T.px(hx + i, ly + 2 + l + j, at(BOX, 1.4 + (i === 1 || j === 0 ? 0.8 : -0.4))); for (let j = 2; j < l + 2; j++) T.px(hx, ly + 2 + j, Bk[1]); }
   const E = new K.Mask(T.w, T.h); K.hedgeMask(E, 10, 410, g, 12); K.clipped(T, E, 10, g - 16, 410, g, { R: BOX, b: 1.6, seed: sd + 9, rough: 0.02, marks: 0.7 });
 });
 
