@@ -121,6 +121,18 @@ function tollRing(s, F) {
 
 // ------------------------------------------------------------------------------------------ the kinds' own drill
 const B = {};
+// Both swings commit to the facing chosen on the first wind-up frame.
+B.knellwarden = {
+  ev(e, F, n, x, y) { if (n === 'thud') slam(F, x, y, 4); },
+  poise: 0.31, heavy: true,
+  free(e, F) {
+    if (!aware(e, F) || close(e, F, 66)) return;
+    F.face(e);
+    if (e.cd > 0 || !level(e, F, 36)) return;
+    const hook = Math.abs(F.dx(e)) < 44;
+    if (play(e, F, hook ? 'sweep' : 'chop')) e.cd = hook ? 93 : 126;
+  },
+};
 // He can turn a light cut on the march, but committing to either blow opens his guard.
 B.vesperguard = {
   poise: 0.33, heavy: true,
@@ -468,6 +480,7 @@ B.javelineer = {
 // (poise: a share of his life taken in a short while), not every blow.
 const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas, hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.25, bloodless: true, ...o });
 const kinds = {
+  knellwarden: K('Knellwarden', ['barracks'], 68, 15, 3, 42, [9, 16], 17, 85, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#8094b2', '#c4783c', '#745a90'] }),
   vesperguard: K('Vesperguard', ['barracks'], 62, 13, 4, 38, [8, 15], 16, 83, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#30334c', '#727ea0', '#e4bc5e', '#3c8676'] }),
   vowblade: K('Vowblade Knight', ['barracks'], 54, 12, 3, 32, [7, 13], 15, 81, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#56668a', '#b6c8dc', '#d2b88c'] }),
   axeknight: K('Axe Knight', ['armoury', 'ramparts', 'keep', 'foundry'], 24, 8, 1, 12, [2, 6], 9, 54, { weak: ['crush'] }),

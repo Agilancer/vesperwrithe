@@ -1,3 +1,4 @@
+import { knellwarden } from './_knellwarden.mjs';
 import { vesperguard } from './_vesperguard.mjs';
 import { vowblade, spinning } from './_vowblade.mjs';
 // The Iron Garrison (atlas foe_knights): the castle's sworn armours, walking on the oath that bound them. No one is
@@ -27,7 +28,7 @@ import { kind as javelineer, rig as javelineerR } from './_javelineer.mjs';
 const WD = ENV.wood, S = FG.steel;
 
 // ------------------------------------------------------------------------------------------------ the kinds
-const KINDS = { vowblade, vesperguard };
+const KINDS = { vowblade, vesperguard, knellwarden };
 
 // ---- Axe Knight: sallet and wine tabard, a brace of throwing axes at the belt; lobs one high or skims one low; painted
 // on the plate rig (tools/art/foes/_axeknight.mjs)

@@ -163,6 +163,7 @@ const ROOM = {
     back(K, 'bk_guard_planks', 'par_store_hatch', undefined, 80);
     K.prop('sc_f_sack_stack', 26, 14).prop('sc_f_ration_crate', 16, 14).prop('sc_f_barrel_pair', 6, 23).prop('sc_f_boot_rack', 56, 23).prop('sc_w_qm_sign', 60, 15).prop('sc_f_map_table', 66, 23).prop('sc_f_flag_chest', 74, 23).prop('sc_f_crate_stack', 28, 23).prop('extras/ex_timber_post', 12.5, 23).prop('extras/ex_timber_post', 33.5, 23).hang('sc_c_tin_lantern', 54, 10);
     K.candles(23, 3, 24, 52, 70, 77); K.candles(14, 14, 32);
+    K.foe('knellwarden', 27, 14);
     K.foe('knightcaptain', 62, 23);
     r.scen = { type: 'snuff', title: 'THE TALLY LIGHTS', text: 'A WARD BURNS ON THE QUARTERMASTER\'S TALLY LIGHTS. PUT OUT EVERY ONE.', pool: ['redspear', 'redsword'], points: [P(8, 23), P(58, 23), P(74, 23)], max: 3, every: 110 };
   },
