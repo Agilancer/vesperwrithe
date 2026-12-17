@@ -1,3 +1,4 @@
+import { vesperguard } from './_vesperguard.mjs';
 import { vowblade, spinning } from './_vowblade.mjs';
 // The Iron Garrison (atlas foe_knights): the castle's sworn armours, walking on the oath that bound them. No one is
 // inside; an oath-light burns in the visor slits and, when the plates fall in, it gets out and climbs away.
@@ -26,7 +27,7 @@ import { kind as javelineer, rig as javelineerR } from './_javelineer.mjs';
 const WD = ENV.wood, S = FG.steel;
 
 // ------------------------------------------------------------------------------------------------ the kinds
-const KINDS = { vowblade };
+const KINDS = { vowblade, vesperguard };
 
 // ---- Axe Knight: sallet and wine tabard, a brace of throwing axes at the belt; lobs one high or skims one low; painted
 // on the plate rig (tools/art/foes/_axeknight.mjs)
@@ -108,7 +109,7 @@ const quake = frames(6, (L, c, i) => { const h = [3, 7, 10, 8, 5, 2][i]; for (le
 const toll = frames(5, (L, c, i) => { const r = 6 + i * 7; for (let a = 0; a < 360; a += 2) { const rr = (a * Math.PI) / 180, x = c[0] + Math.cos(rr) * r, y = c[1] + Math.sin(rr) * r * 0.62; if (y > c[1] + 2) continue; if (i > 2 && hash(a >> 3, i) < (i - 2) * 0.3) continue; L.rect(R(x), R(y), 2, 1, i < 2 ? ENV.bronze[6] : ENV.bronze[5]); } }, 80, { oy: 60, outline: true });
 
 export function bake() {
-  const r = bakeFamily('kn', KINDS, new Atlas(1536), { shots: { axe: axeSpin, bolt, jav, quake, toll, vow: spinning } });
+  const r = bakeFamily('kn', KINDS, new Atlas(1920), { shots: { axe: axeSpin, bolt, jav, quake, toll, vow: spinning } });
   r.meta.kinds.shieldknight._polish = { lift: 0, glint: false, spread: false };   // his clusters are placed by hand: only the speck clean-up
   return keepTones(r);
 }
