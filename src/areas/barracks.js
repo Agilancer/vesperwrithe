@@ -64,6 +64,7 @@ const ROOM = {
       .prop('sc_f_target_butt', 90, 21).prop('sc_f_target_butt', 112, 21).prop('sc_f_quintain', 101, 23).prop('sc_f_drill_post', 96, 23).prop('sc_f_drill_post', 106, 23).prop('sc_f_chalk_bucket', 82, 23).prop('sc_f_stone_trough', 118, 23).prop('sc_f_lantern_post', 40, 23).prop('sc_f_lantern_post', 150, 23).prop('sc_f_boot_bench', 14, 23)
       .prop('extras/ex_chalk_drill_line', 98, 23).prop('extras/ex_chalk_circle_cross', 104, 23).prop('extras/ex_boot_scuff_arcs', 116, 23).prop('extras/ex_gravel_drag', 36, 23);
     K.ent('sign', 80, 23, { text: 'THE DRILL YARD' }).ent('brazier', 42, 23).ent('brazier', 120, 23);
+    K.foe('vowblade', 62, 14);
     K.foe('ironsword', 86, 23).foe('redbow', 107, 23);
     r.scen = { type: 'ambush', title: 'CURFEW', text: 'THE CURFEW IS CALLED AND THE GATES ARE SHUT. CUT DOWN THE WARD.', waves: [[at('redspear', 40, 23), at('redspear', 118, 23)], [at('redshield', 84, 23), at('redbow', 75, 14), at('redsword', 116, 23)], [at('sergeant', 100, 23, { elite: true }), at('redspear', 36, 23), at('redspear', 120, 23)]] };
   },
