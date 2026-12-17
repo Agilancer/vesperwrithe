@@ -1,15 +1,15 @@
-import { forest } from './_woodland.mjs';
-import {raven,cloud,siren,shriek} from './_nightwings.mjs';
-// The Wing: everything that flies or perches on the castle's heights. Bats in four bodies (the dusk bat that roosts in
+import { duskbat, broodmother, vampbat, screecher, swarm } from './_gallowsbats.mjs';
+import { raven, siren } from './_nightwings.mjs';
+// The Wing: everything that flies or perches on the castle’s heights. Bats (the dusk bat that roosts in
 // the vault, the belfry flitter, the brood mother, the vampire bat, the screech bat, the ember bat and the bat cloud),
 // the stone things (gargoyle, rainspout grotesque, chapel cherub), the harpy and the carrion crow.
 // Atlas foe_bats; behaviour in src/foes/bats.js.
 import { C, clamp, lerp, Atlas, hash, bayer, Frame, ribbon, INK, add, sub, mid, unit, perp, dv, along, vlen, lum, tone, ball, tube, seg, plate, sheetShade, stamp, dot, line, erase, smear, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom, leg2, blend } from './_wild.mjs';
-import { FOES_BEASTS as P, ENV, GORE } from '../palette.mjs';
+import { FOES_BEASTS as P, ENV } from '../palette.mjs';
 
 const W = C('#ffffff'), VOID = C('#0e0814'), FANG = P.tusk[3];
 
-// ------------------------------------------------------------------------------------------------ the bat body
+// ------------------------------------------------------------------------------------------------ Belfry Flitter and Ember Bat
 // Seen from the front, head turned toward where it flies (x+). Both wings spread from the shoulders; the right one
 // (toward the light) a step lighter. Pose: wing (humerus angle from straight down, 90 = level out), elb (forearm bend),
 // fold (0 spread .. 1 folded), tilt (lean of the body toward x+), y (bob), mouth (0 shut .. 1 wide), legs (0 dangle,
@@ -86,32 +86,6 @@ function drawBat(F, p, k) {
   F.part((L, T) => { const cc = T(c), h = [cc[0] + 1.5 + (p.tilt || 0) * 0.08, cc[1] - k.ry - k.head * 0.35]; (k.face ? k.face(L,h,p) : batHead(L,k,h,p,R)); if (k.mane) { for (let i = -3; i <= 3; i++) { const b = [cc[0] + i * 1.6, cc[1] - k.ry * 0.7]; seg(L, b, add(b, dv(i * 14), 3 + (i & 1)), 2.2, 1, R, { bias: 0.1 }); } } }, { sep: R[0], sepAll: true });
 }
 
-// hanging from the vault: feet up at y = -h, wrapped in its wings, head at the bottom upside down
-function drawHang(F, p, k) {
-  const top = -k.hh, R = k.fur, M = k.mem, cx = 0, cy = top + 3 + k.ry * 1.2 + (p.y || 0), open = p.open || 0;
-  F.part((L, T) => { for (const s of [-1, 1]) { const f = T([cx + s * 1.5, top]), kn = T([cx + s * 2, top + 3]); line(L, f, kn, P.claw[2]); L.px(f[0] - s, f[1], P.claw[3]); } });
-  F.part((L, T) => {
-    const c = T([cx, cy]);
-    ball(L, c, k.rx * 1.05, k.ry * 1.25, R, { rim: 0.1 });
-    // the wings wrapped round: two leathery folds over the front, the finger ridges running down them
-    for (const s of [-1, 1]) {
-      const sh = [c[0] + s * k.rx * 0.9, c[1] - k.ry * 1.0], low = [c[0] + s * (k.rx * 0.5 + open * k.fore * 0.9), c[1] + k.ry * 1.25 + open * 2], out = [c[0] + s * (k.rx * 1.35 + open * k.fore * 1.2), c[1] - open * k.fore * 0.3];
-      const pts = [sh, out, low, [c[0] + s * (0.5 - open * 0.5), c[1] + k.ry * 0.5]];
-      sheetShade(L, s > 0 ? pts : pts, sh, low, M, { w: k.rx, bias: s > 0 ? 0.04 : -0.12 });
-      line(L, sh, out, tone(k.bone || P.batFur, 0.6 + (s > 0 ? 0.05 : -0.1)));
-      for (let i = 1; i <= 2; i++) line(L, out, mid(low, [c[0], c[1] + k.ry * 0.5], i * 0.3), tone(M, 0.62 + (s > 0 ? 0 : -0.15)));
-    }
-  }, { sep: R[0] });
-  // the head hangs below, ears down, eyes shut or lit
-  F.part((L, T) => {
-    const h = T([cx + 0.5, cy + k.ry * 1.25 + k.head * 0.6]), r = k.head, ea = k.ear;
-    for (const s of [-1, 1]) { const base = [h[0] + s * r * 0.55, h[1] + r * 0.4], tip = add(base, dv(s * (ea[2] + 6)), ea[0] * 0.9), wv = perp(unit(base, tip)); plate(L, [add(base, wv, ea[1]), tip, add(base, wv, -ea[1])], R, { bias: s > 0 ? 0.04 : -0.14 }); }
-    ball(L, h, r, r * 0.92, R, { bias: -0.04 });
-    const ey = h[1] + r * 0.1; for (const x of [h[0] - r * 0.4, h[0] + r * 0.4]) { if ((p.eye ?? 0) > 0.5) { L.px(Math.round(x), Math.round(ey), k.eye[2]); L.px(Math.round(x), Math.round(ey) - 1, k.eye[1]); } else L.rect(Math.round(x) - 1, Math.round(ey), 2, 1, R[0]); }
-    const mz = [h[0], h[1] - r * 0.45]; ball(L, mz, r * 0.45, r * 0.34, P.batSkin, { bias: 0.04 });
-  }, { sep: R[0], sepAll: true });
-}
-// on the floor, dead: wings flung out flat, the body on its back
 function drawSplat(F, p, k) {
   const R = k.fur, M = k.mem, c = [0, -k.ry * 0.7];
   F.part((L, T) => {
@@ -124,32 +98,9 @@ function drawSplat(F, p, k) {
 }
 
 // ------------------------------------------------------------------------------------------------ bat kinds
-const EYE_EMBER = [P.ember[2], P.ember[3], P.ember[5]], EYE_RED = [P.vamp[3], GORE.blood[3], GORE.blood[4]], EYE_PALE = [P.bubble[2], P.bubble[3], P.bubble[5]];
+const EYE_EMBER = [P.ember[2], P.ember[3], P.ember[5]], EYE_PALE = [P.bubble[2], P.bubble[3], P.bubble[5]];
 const batKind = (o) => ({ fur: P.batFur, mem: P.batSkin, skin: P.batSkin, inner: P.pink, eye: EYE_EMBER, armW: 2.2, leg: 4, scallop: 2, fan: 30, ...o });
 const flap = (k, n = 6, dur = 4, o = {}) => cycle(n, dur, (t) => { const a = Math.sin(t * Math.PI * 2 + 0.6); return { wing: 98 + a * (o.amp || 52), elb: 24 - a * 22 + (o.elb || 0), fold: clamp(0.1 + a * 0.24, 0, 0.5), cup: clamp(-a, 0, 1) * 3, y: -a * (o.bob ?? 2), legs: o.legs ?? 0.3, ...(o.p || {}) }; });
-
-const duskbat = batKind({
-  size: [80, 64, 40, 44], cy: 12, hh: 22, rx: 4.6, ry: 5.4, head: 4, ear: [6, 2.2, 16], hum: 7, fore: 10, fing: [13, 15, 11], gape: 2,
-  base: { wing: 90, elb: 20, fold: 0.2, cup: 0, y: 0, mouth: 0, legs: 0.3, eye: 1, ears: 0, tilt: 0 },
-  mem: P.batSkin.slice(1),                                   // the membrane a ramp step up, so it parts from the purple brick
-  eyeW: 2, eye: [P.ember[3], P.ember[4], P.ember[5]],        // eye points: two pixels each, the hot one to the front
-});
-duskbat.draw = (F, p, k) => (p.hang ? drawHang(F, p, k) : p.splat ? drawSplat(F, p, k) : drawBat(F, p, k));
-duskbat.anims = {
-  // roosting: wrapped tight, a slow breath, one ear flick
-  hang: { loop: true, frames: [[30, { hang: 1, eye: 0 }], [14, { hang: 1, eye: 0, y: 0.6 }], [30, { hang: 1, eye: 0 }], [10, { hang: 1, eye: 1, y: 0.4 }]] },
-  // he passes under: the eyes snap open, the wings unwrap, it lets go
-  wake: { loop: false, frames: [[6, { hang: 1, eye: 1 }], [4, { hang: 1, eye: 1, open: 0.4 }], [4, { hang: 1, eye: 1, open: 0.9, y: 1 }], [5, { wing: 168, elb: 6, fold: 0.6, mouth: 0.8, legs: 1, y: -2 }], [4, { wing: 140, elb: 18, fold: 0.3, mouth: 0.6, legs: 0.6 }]] },
-  idle: { loop: true, frames: flap(null, 6, 5) },
-  fly: { loop: true, frames: flap(null, 6, 3, { amp: 66 }) },
-  // the swoop: wings swept back and tucked, mouth open, a streak
-  swoop: { loop: true, frames: [[4, { wing: 150, elb: 34, fold: 0.75, legs: 1, mouth: 1, ears: -8 }], [4, { wing: 156, elb: 30, fold: 0.8, legs: 1, mouth: 1, ears: -10, y: 1 }]] },
-  // the wind-up: it pulls up, wings flared high and wide, and shrieks before it drops
-  attack: { loop: false, hit: 4, frames: [[5, { wing: 120, elb: 10, fold: 0.1, mouth: 0.5, legs: 0.2, y: -1 }], [5, { wing: 150, elb: 8, fold: 0, mouth: 1, ears: 10, y: -3 }], [4, { wing: 160, elb: 6, fold: 0, mouth: 1, ears: 14, y: -4 }], [4, { wing: 156, elb: 8, fold: 0.05, mouth: 1, ears: 12, y: -3 }], [6, { wing: 150, elb: 34, fold: 0.75, legs: 1, mouth: 1, ears: -8 }]] },
-  hurt: { loop: false, frames: [[3, { wing: 30, elb: 50, fold: 0.6, mouth: 1, eye: 0, y: 2, legs: 0 }], [5, { wing: 60, elb: 40, fold: 0.5, mouth: 0.6, eye: 0, y: 1 }], [4, { wing: 100, elb: 20, fold: 0.2 }]] },
-  fall: { loop: true, frames: [[4, { wing: 20, elb: 70, fold: 0.8, mouth: 1, eye: 0, legs: 0, y: 0 }], [4, { wing: 170, elb: -10, fold: 0.7, mouth: 1, eye: 0, legs: 0.5, y: -1 }]] },
-  death: { loop: false, frames: [[3, { splat: 1, lift: 3 }], [4, { splat: 1, lift: 1 }], [30, { splat: 1 }], [5, { splat: 1, fade: 0.3 }], [5, { splat: 1, fade: 0.55 }], [5, { splat: 1, fade: 0.8 }]] },
-};
 
 // the Belfry Flitter: small, grey as the bell rope, its wings worn into holes
 // Pale, long-eared belfry bats fold their ears on the dart.
@@ -183,84 +134,6 @@ flitter.anims = {
   death: { loop: false, frames: [[3, { splat: 1, lift: 2 }], [22, { splat: 1 }], [5, { splat: 1, fade: 0.4 }], [5, { splat: 1, fade: 0.75 }]] },
 };
 
-// the Brood Mother: wide as a door, a shaggy ruff, her young clinging to the belly fur
-// Brood Mother. Fold the ear tips on the downstroke and expose the fangs on release.
-function matron(L,h,p){
- const R=P.batFur, M=P.vamp, w=p.wing>110?3:0;
- for(const s of [-1,1]){
-  const a=add(h,[5*s,-3]),b=add(h,[(11+w)*s,-16+w]);
-  tube(L,[a,add(h,[9*s,-8]),b],[8,6,1],R);
-  line(L,a,add(b,[-s,3]),P.pink[3]);
-  for(let i=0;i<3;i++)seg(L,add(h,[s*4,i*3]),add(h,[s*(13-i),i*4+4]),5,1,R,{bias:.18-i*.1});
- }
- const face=[
- '.....3444555443.....','...23455544444432...',
- '..1234433233323443..','.123322111011122334.',
- '.122234443134443222.','..1120eeg000gee0211.',
- '...112000343000211..','...12223pprpp32221..',
- '....1234r000r4321...','.....12w00000w21....',
- '......1w0rrr0w1.....',...(p.mouth?['......1w0ppp0w1.....','......110000011.....']:[]),
- '.......1233321......'];
- const pal={...R,e:P.ember[3],g:P.ember[5],p:P.pink[3],r:M[2],w:P.claw[3]};
- face.forEach((row,y)=>[...row].forEach((v,x)=>{if(v!=='.')L.px(Math.round(h[0])+x-10,Math.round(h[1])+y-7,pal[v]);}));
-}
-const broodmother = batKind({
-  face:matron,
-  size: [210, 150, 105, 108], cy: 30, rx: 11, ry: 13, head: 7.5, ear: [11, 4, 14], hum: 15, fore: 22, fing: [27, 31, 24], gape: 3.4, armW: 4.4, leg: 6, scallop: 4.2, fan: 28,
-  fur: P.batFur, mem: P.vamp, mane: false, fangs: true, pups: [[-6, 7], [5, 9], [0, 12]], memBias: -0.04,
-  base: { wing: 90, elb: 20, fold: 0.2, cup: 0, y: 0, mouth: 0, legs: 0.2, eye: 1, ears: 0, tilt: 0 },
-});
-broodmother.draw = (F, p, k) => (p.splat ? drawSplat(F, p, k) : drawBat(F, p, p.nopups ? { ...k, pups: null } : k));
-broodmother.anims = {
-  idle: { loop: true, frames: flap(null, 8, 6, { amp: 44, bob: 4, legs: 0.2 }) },
-  fly: { loop: true, frames: flap(null, 8, 5, { amp: 50, bob: 3, legs: 0.3 }) },
-  // the buffet: both wings hauled up overhead and held, then one great down-beat that throws the air at him
-  attack: { loop: false, hit: 4, frames: [[8, { wing: 140, elb: 12, fold: 0.1, y: -3, mouth: 0.4 }], [10, { wing: 164, elb: 4, fold: 0, y: -6, mouth: 0.8, ears: 8 }], [6, { wing: 168, elb: 2, fold: 0, y: -7, mouth: 1, ears: 12 }], [3, { wing: 100, elb: 26, fold: 0.05, y: -3, mouth: 1 }], [4, { wing: 36, elb: 40, fold: 0.1, cup: 5, y: 3, mouth: 1 }], [12, { wing: 30, elb: 44, fold: 0.2, cup: 4, y: 4, mouth: 0.6 }], [8, { wing: 70, elb: 30, fold: 0.2, y: 1 }]] },
-  // she shakes her young loose: a shudder, then they let go
-  shed: { loop: false, hit: 4, frames: [[4, { wing: 120, elb: 10, y: -1, mouth: 0.5 }], [3, { wing: 112, elb: 14, y: 1, x: 1, mouth: 0.7 }], [3, { wing: 120, elb: 10, y: -1, x: -1, mouth: 0.7 }], [3, { wing: 112, elb: 14, y: 1, x: 1, mouth: 1 }], [10, { wing: 128, elb: 8, y: -2, nopups: 1, mouth: 1 }], [10, { wing: 100, elb: 20, nopups: 1 }]] },
-  hurt: { loop: false, frames: [[3, { wing: 40, elb: 50, fold: 0.5, mouth: 1, eye: 0, y: 3 }], [6, { wing: 70, elb: 40, fold: 0.4, mouth: 0.6, eye: 0, y: 1 }], [5, { wing: 110, elb: 16, fold: 0.2 }]] },
-  fall: { loop: true, frames: [[5, { wing: 20, elb: 70, fold: 0.8, mouth: 1, eye: 0, legs: 0 }], [5, { wing: 170, elb: -10, fold: 0.7, mouth: 1, eye: 0, legs: 0.5 }]] },
-  death: { loop: false, frames: [[4, { splat: 1, lift: 4 }], [5, { splat: 1, lift: 1 }], [50, { splat: 1 }], [6, { splat: 1, fade: 0.3 }], [6, { splat: 1, fade: 0.55 }], [6, { splat: 1, fade: 0.8 }]] },
-};
-
-// the Vampire Bat: wine-red wings with deep gothic scallops, upright ears, long fangs; it drinks what it bites
-const vampbat = batKind({
-  size: [100, 80, 50, 54], cy: 15, rx: 5.4, ry: 6.8, head: 4.6, ear: [8, 2.4, 6], hum: 8, fore: 12, fing: [15, 17, 13], gape: 2.4, armW: 2.4, leg: 4, scallop: 3.8, fan: 26,
-  fur: P.batFur, mem: P.vamp, inner: P.vamp, eye: EYE_RED, fangs: true, eyeTall: 1, memBias: -0.04,
-  base: { wing: 90, elb: 20, fold: 0.2, cup: 0, y: 0, mouth: 0, legs: 0.4, eye: 1, ears: 0, tilt: 0 },
-});
-vampbat.draw = (F, p, k) => (p.splat ? drawSplat(F, p, k) : drawBat(F, p, k));
-const cloak = { wing: 18, elb: 70, fold: 0.35, cup: 0, legs: 1, mouth: 0 };
-vampbat.anims = {
-  idle: { loop: true, frames: flap(null, 6, 5, { amp: 50 }) },
-  fly: { loop: true, frames: flap(null, 6, 3, { amp: 60 }) },
-  // it wraps itself in its wings like a cloak, eyes burning, then throws them wide and lunges fangs first
-  attack: { loop: false, hit: 4, frames: [[6, { ...cloak }], [6, { ...cloak, y: 1 }], [4, { ...cloak, y: -1, eye: 1, mouth: 0.4 }], [4, { wing: 160, elb: 0, fold: 0, mouth: 1, ears: 12, y: -3 }], [10, { wing: 150, elb: 34, fold: 0.8, legs: 1, mouth: 1, ears: -8 }], [6, { wing: 110, elb: 20, fold: 0.3, mouth: 0.6 }]] },
-  // drinking: wings wrapped round its prize, mouth red
-  drink: { loop: true, frames: [[5, { ...cloak, mouth: 1, y: 1 }], [5, { ...cloak, wing: 24, mouth: 0.7 }]] },
-  hurt: { loop: false, frames: [[3, { wing: 30, elb: 50, fold: 0.6, mouth: 1, eye: 0, y: 2 }], [5, { wing: 120, elb: 10, fold: 0.2, mouth: 1 }]] },
-  fall: { loop: true, frames: [[4, { wing: 20, elb: 70, fold: 0.8, mouth: 1, eye: 0, legs: 0 }], [4, { wing: 170, elb: -10, fold: 0.7, mouth: 1, eye: 0, legs: 0.5 }]] },
-  // it does not fall: it comes apart into a red haze where it hung
-  death: { loop: false, frames: [[4, { wing: 160, elb: 0, fold: 0, mouth: 1, eye: 1 }], [4, { wing: 168, elb: -6, fold: 0, mouth: 1, fade: 0.25 }], [5, { wing: 170, elb: -8, fold: 0, mouth: 1, fade: 0.5 }], [5, { wing: 172, elb: -10, fold: 0, mouth: 1, fade: 0.72 }], [5, { wing: 174, elb: -10, fold: 0, mouth: 1, fade: 0.88 }]] },
-};
-
-// the Screech Bat: brown, ears taller than its body, a leaf of a nose; it shouts rings of sound down the hall
-const screecher = batKind({ face: shriek, clip: false,
-  size: [100, 84, 50, 58], cy: 15, rx: 5.2, ry: 6, head: 4.8, ear: [12, 3.4, 5], hum: 8, fore: 11, fing: [13, 15, 11], gape: 3.2, armW: 2.4, leg: 4, scallop: 2.2, fan: 30,
-  fur: P.batFur, mem: P.violet, skin: P.batSkin, inner: P.pink, eye: EYE_PALE, leafNose: true, tail: 6,
-  base: { wing: 90, elb: 20, fold: 0.2, cup: 0, y: 0, mouth: 0, legs: 0.3, eye: 1, ears: 0, tilt: 0 },
-});
-screecher.draw = (F, p, k) => (p.splat ? drawSplat(F, p, k) : drawBat(F, p, k));
-screecher.anims = {
-  idle: { loop: true, frames: flap(null, 6, 5, { amp: 48 }) },
-  fly: { loop: true, frames: flap(null, 6, 3, { amp: 58 }) },
-  // the ears swing forward and flare, the jaw drops wider and wider, it holds, and the shout goes
-  attack: { loop: false, hit: 4, frames: [[6, { wing: 110, elb: 14, ears: -6, mouth: 0.3 }], [6, { wing: 132, elb: 10, ears: 8, mouth: 0.6, y: -1 }], [6, { wing: 148, elb: 6, fold: 0, ears: 16, mouth: 0.9, y: -2 }], [4, { wing: 150, elb: 6, fold: 0, ears: 18, mouth: 1, y: -2, x: -1 }], [5, { wing: 120, elb: 18, fold: 0, ears: 22, mouth: 1, y: 0, x: 1 }], [5, { wing: 116, elb: 20, ears: 20, mouth: 1 }], [5, { wing: 122, elb: 18, ears: 22, mouth: 1 }], [8, { wing: 100, elb: 22, ears: 6, mouth: 0.4 }]] },
-  hurt: { loop: false, frames: [[3, { wing: 30, elb: 50, fold: 0.6, mouth: 1, eye: 0, y: 2, ears: -14 }], [5, { wing: 110, elb: 16, fold: 0.2, mouth: 0.5, ears: -6 }]] },
-  fall: { loop: true, frames: [[4, { wing: 20, elb: 70, fold: 0.8, mouth: 1, eye: 0, legs: 0, ears: -16 }], [4, { wing: 170, elb: -10, fold: 0.7, mouth: 1, eye: 0, legs: 0.5, ears: 10 }]] },
-  death: { loop: false, frames: [[3, { splat: 1, lift: 3 }], [30, { splat: 1 }], [5, { splat: 1, fade: 0.3 }], [5, { splat: 1, fade: 0.6 }], [5, { splat: 1, fade: 0.85 }]] },
-};
-
 // the Ember Bat: soot-black, wings veined with fire, a burning gland swinging under it like a lantern
 const lanternbat = batKind({
   size: [100, 88, 50, 62], cy: 18, rx: 5, ry: 5.8, head: 4.2, ear: [6.4, 2.2, 18], hum: 8, fore: 11, fing: [13, 15, 11], gape: 2, armW: 2.2, leg: 3, scallop: 2.6, fan: 30,
@@ -276,23 +149,6 @@ lanternbat.anims = {
   hurt: { loop: false, frames: [[3, { wing: 30, elb: 50, fold: 0.6, mouth: 1, eye: 0, y: 2, glow: 1.2 }], [5, { wing: 110, elb: 16, fold: 0.2, mouth: 0.5, glow: 0.6 }]] },
   fall: { loop: true, frames: [[4, { wing: 20, elb: 70, fold: 0.8, mouth: 1, eye: 0, legs: 0, glow: 1 }], [4, { wing: 170, elb: -10, fold: 0.7, mouth: 1, eye: 0, legs: 0.5, glow: 0.6 }]] },
   death: { loop: false, frames: [[3, { splat: 1, lift: 3 }], [30, { splat: 1 }], [5, { splat: 1, fade: 0.3 }], [5, { splat: 1, fade: 0.6 }], [5, { splat: 1, fade: 0.85 }]] },
-};
-
-// ------------------------------------------------------------------------------------------------ the bat cloud
-// a dozen bats no bigger than a hand, pixelled by hand in three wing positions; the cloud is drawn member by member
-
-const swarm = {
-  size: [24, 20, 12, 12], clip: false,
-  base: { g: 'mid', eyeHot: 0 },
-  draw: cloud,
-};
-swarm.anims = {
-  idle: { loop: true, frames: [[4, { g: 'up' }], [3, { g: 'mid' }], [4, { g: 'down' }], [3, { g: 'mid' }]] },
-  fly: { loop: true, frames: [[3, { g: 'up' }], [2, { g: 'mid' }], [3, { g: 'down' }], [2, { g: 'mid' }]] },
-  // gathering before the rush: the eyes go white-hot
-  attack: { loop: true, frames: [[3, { g: 'up', eyeHot: 1 }], [2, { g: 'mid', eyeHot: 1 }], [3, { g: 'down', eyeHot: 1 }], [2, { g: 'mid', eyeHot: 1 }]] },
-  hurt: { loop: false, frames: [[4, { g: 'tumble' }], [4, { g: 'down' }]] },
-  death: { loop: true, frames: [[4, { g: 'tumble' }]] },
 };
 
 // ------------------------------------------------------------------------------------------------ stone: the gargoyle
@@ -658,7 +514,6 @@ function bakeShots(atlas, meta, preview) {
 }
 
 // ------------------------------------------------------------------------------------------------ bake
-forest(KINDS.vampbat, 'vampbat');
 
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'b_');
