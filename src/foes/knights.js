@@ -121,6 +121,28 @@ function tollRing(s, F) {
 
 // ------------------------------------------------------------------------------------------ the kinds' own drill
 const B = {};
+// The Vowblade commits to his facing on the wind-up. A thrown sword flies
+// straight after release and can be knocked away by a timed countercut.
+const VOW = names('kn', 'vow', 12);
+B.vowblade = {
+  poise: 0.32, heavy: true,
+  free(e, F) {
+    if (!aware(e, F)) return;
+    const dx = Math.abs(F.dx(e));
+    if (dx > 265 || e.cd > 0) { close(e, F, 48); return; }
+    F.face(e);
+    const melee = dx < 58 && level(e, F, 35);
+    if (play(e, F, melee ? 'poke' : 'throw')) e.cd = melee ? 78 : 132;
+  },
+  ev(e, F, n, x, y) {
+    if (n !== 'cast') return;
+    const vx = e.face * 4, time = Math.max(12, Math.abs(F.p.x - x) / 4);
+    const vy = F.clamp((F.p.y - 30 - y) / time, -3, 3);
+    F.shoot(e, { x: x + e.face * 9, y, vx, vy, r: 12, parry: true, life: 116,
+      frames: e.face > 0 ? VOW : VOW.map((_, i) => VOW[(18 - i) % 12]), dur: 2 });
+    F.sfx('swingHeavy');
+  },
+};
 // Axe Knight: two axes on the belt and one in the hand. High throws come down end over end and bite the floor; low
 // ones skim at the shins, check, and come home to be caught. He will not throw low again until it is back.
 B.axeknight = {
@@ -427,6 +449,7 @@ B.javelineer = {
 // (poise: a share of his life taken in a short while), not every blow.
 const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas, hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.25, bloodless: true, ...o });
 const kinds = {
+  vowblade: K('Vowblade Knight', ['barracks'], 54, 12, 3, 32, [7, 13], 15, 81, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#56668a', '#b6c8dc', '#d2b88c'] }),
   axeknight: K('Axe Knight', ['armoury', 'ramparts', 'keep', 'foundry'], 24, 8, 1, 12, [2, 6], 9, 54, { weak: ['crush'] }),
   shieldknight: K('Bulwark Knight', ['cloister', 'armoury', 'keep', 'spire'], 24, 8, 2, 13, [2, 6], 10, 54, { weak: ['crush', 'storm'], resist: ['thrust'] }),
   halberdier: K('Halberdier', ['armoury', 'ramparts', 'keep'], 28, 10, 1, 14, [2, 7], 9, 56, { weak: ['crush'] }),
