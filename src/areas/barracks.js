@@ -113,6 +113,7 @@ const ROOM = {
     K.prop('sc_f_mess_bench', 12, 23, { dim: 0.2 }).prop('sc_f_mess_bench', 22, 23, { dim: 0.2 }).prop('sc_w_timetable', 6, 17).prop('sc_f_barrel_pair', 72, 23).prop('sc_f_sack_stack', 66, 23).prop('sc_f_ration_crate', 46, 20).hang('sc_c_loaf_net', 50, 2).hang('sc_c_tin_lantern', 14, 2).hang('sc_c_tin_lantern', 66, 2).prop('sc_x_mug_dice', 13, 21).prop('sc_f_stool', 62, 23);
     K.candles(23, 3, 76); K.candles(21, 12, 22);
     K.foe('standardbearer', 17, 21);
+    K.foe('twinregent', 63, 23);
   },
   // The Curtain Walk: the top of the curfew wall over the barrack roofs. The bastion in the middle of it, walked over,
   // the bell tower's door and ladder on its crown; a masons' scaffold and a crossbow on it; the east turret and what

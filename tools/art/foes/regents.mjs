@@ -1,0 +1,274 @@
+// Twin Regent. Both hands are solved separately. The sun sword is nearest
+// the camera, the moon sword thrusts over the far shoulder.
+import { Atlas } from '../px.mjs';
+import { INK } from '../palette.mjs';
+import { bakeFamily, keepTones } from './_garrison.mjs';
+import { plateRig, collapse, FG, HERO, f, add, perp, dir, snapU, clamp, fanOf, drawFan } from './_plate.mjs';
+
+const M = FG.black, S = FG.steel, G = FG.brass, W = FG.wine, I = FG.linen;
+const F = FG.frost, E = FG.ember, O = FG.oath;
+const helm = { at:[14,27], shear:.15, pal:{ k:INK, b:G[2], g:G[4], G:G[5], A:G[6], w:W[3] }, g:[
+  '.............A...............',
+  '...G.........AG.........G....',
+  '...AG.......GAg........GA....',
+  '...GAg......GAg.......GAg....',
+  '....GAg....gGAg......GAg.....',
+  '....gGAgg45GGAgg44..gAG......',
+  '.....gGAG56GgGg5433gAGg......',
+  '....345gGAGGwwGgggGAGg32.....',
+  '...34543gGGgwwgGAGGgg4332....',
+  '...354333bgGGGggg345655432...',
+  '..24543332bGAgb233454333321..',
+  '..2345gGAGAGAGAGAGAGGGGGGGgg.',
+  '..134gGgggbGAgbbbbbbbbbbbbbb.',
+  '...22g32kkbGAgkkkkkkkkkkkkk..',
+  '...12g32kkbGGgkceeeeEEEeek...',
+  '...12G43bbgGggbkkkccceekk....',
+  '....1G5443gGgg34556655432....',
+  '....12G443gGgb3434543432.....',
+  '.....1gG43gGgb2323432321.....',
+  '......1gG3gGgb232343232......',
+  '.......1gGgGgb23234323.......',
+  '........12GGgb3434543........',
+  '.........12Ggg334543.........',
+  '..........1gGgg3343..........',
+  '...........1gGgg33...........',
+  '............12gg3............',
+  '.............122.............',
+] };
+const sab = {
+  flat:{ at:[5,3], g:['..23455432.......','..234455543......','.12233455443.....','.1233234556542...','12333223445655543','01111122233344432'] },
+  tip:{ at:[5,3], g:['..245543........','..2345543.......','..12345554......','...123345564....','....123344565...','......123344555.','........12333443','..........112222'] },
+  heel:{ at:[5,3], g:['..2345543...4556','..2345543456543.','.12344555443....','.123344433......','12333321........','011111..........'] },
+};
+function pen(layer,q,u=[1,0],v=[0,1]) {
+  const at = (x,y) => add(add(q,u,x),v,y);
+  const fill = (color,...points) => layer.poly(points.map(a => at(...a)),color);
+  const line = (color,x,y,a,b) => layer.line(...at(x,y),...at(a,b),color);
+  return { at,fill,line };
+}
+
+const reach = 68;
+function sword(layer,hand,u,p) {
+  const moon = p.far, edge = moon ? F : S, trim = moon ? S : G;
+  const gem = moon ? O : E, v = perp(u);
+  const { fill,line,at } = pen(layer,hand,u,v);
+  fill(M[1],[-15,0],[-10,-3],[9,-2],[9,2],[-10,3]);
+  line(trim[4],-11,-1,8,-1);
+  for (let i=-8;i<6;i+=4) line(trim[3],i,-2,i+2,1);
+  fill(trim[5],[-15,0],[-11,-4],[-7,0],[-11,4]);
+  line(gem[3],-12,0,-10,0);
+  // Split quillons curl away from the blade. The facets trade light when
+  // the rear blade turns through the vertical.
+  for (const d of [-1,1]) {
+    const lit = (v[1]+v[0]*.55)*d < 0;
+    const face = (color,...pts) => fill(color,...pts.map(([x,y])=>[x,d*y]));
+    face(edge[lit ? edge.length-2 : 2],[6,0],[11,5],[20,4],[51,3],[reach,0]);
+    line(edge[lit ? edge.length-1 : edge.length-2],12,5*d,50,3*d);
+    line(edge[lit ? edge.length-1 : 3],50,3*d,reach,0);
+    face(trim[lit?5:3],[4,0],[7,8],[3,14],[10,11],[13,7],[11,4],[17,0]);
+    face(trim[lit?6:4],[5,13],[10,6],[14,4],[10,10]);
+    face(trim[lit?4:2],[10,0],[14,4],[25,0]);
+  }
+  line(M[2],15,0,57,0);
+  line(moon ? O[3] : G[5],16,0,36,0);
+  fill(trim[6],[3,0],[9,-5],[15,0],[9,5]);
+  fill(gem[3],[5,0],[9,-4],[13,0],[9,4]);
+  line(moon ? O[4] : G[6],8,-2,10,0);
+  if (!p.lying && (moon ? p.cold : p.hot)) {
+    const [x,y] = at(62,0);
+    layer.line(x-7,y,x+7,y,moon ? O[3] : G[5]);
+    layer.line(x,y-8,x,y+8,I[4]);
+    layer.line(x-1,y-1,x+1,y+1,I[4]);
+  }
+}
+
+// Curved vane edges are hand-stepped in local space. The tips trail the
+// neck and fan out as the torso accelerates into a strike.
+function plume(layer,root,lag,lift,depth=1) {
+  const { fill,line }=pen(layer,root,[1,0],[0,depth]);
+  for (let i=2;i>=0;i--) {
+    const x=-46+i*6-Math.round(lift*.5);
+    const y=5+i*6+Math.round(lag*(.6+.3*i)-lift*(1-i*.28));
+    const h=-11+i*5;
+    fill(W[0],[3,2],[-9,h+2],[-18,h],[-28,h+3],[x,y+5],[x+12,y+1],[x+6,y+7],[-14,h+11]);
+    fill(W[2],[2,2],[-9,h+3],[-19,h+1],[-27,h+4],[x+2,y+3],[x+15,y-2],[-16,h+8]);
+    fill(W[3],[-3,0],[-11,h+2],[-19,h+1],[-26,h+3],[x+6,y],[-22,h+5],[-14,h+4]);
+    line(W[4],-24,h+3,-16,h+1);
+    line(W[4],-16,h+1,-10,h+2);
+    line(W[1],x+8,y+1,x+16,y-4);
+  }
+}
+
+const rig = plateRig({
+  frame:[360,275,165,222], k:2, wide:2.28, armW:1.28, chest:1.2, pauldron:1.27,
+  shN:-4, shF:4, neck:2, helm, sab, M, mail:S, trim:G, pauldronTrim:G,
+  weapon:sword, wlen:reach,
+  stand:{ hip:[0,58], lean:5, fn:[16,0,0], ff:[-16,0,0],
+    anT:[-12,59], afT:[31,68], w:-61, wf:128 },
+  springs:{ tail:['neck',.06,.23,.37,.29] },
+  torso({u,v,df}) {
+    const seam = u+Math.abs(v)*.65;
+    if (u>7 && (Math.abs(seam-18)<.95 || Math.abs(seam-24)<.7)) return G[df<4?5:3];
+  },
+  back(layer,{T,g,p}) {
+    if (p.heap) return;
+    const { fill,line } = pen(layer,T(g.neck));
+    const x = -47 + clamp(p.tail || 0,-7,7) - (p.bill || 0), y = -g.neck[1]-6;
+    fill(W[0],[-6,-3],[-18,6],[x,y-11],[x+20,y],[-2,y-10],[6,9]);
+    // Three separately folded panels with a scalloped, gilt hem.
+    for(let i=0;i<3;i++) {
+      const a=x+12*i, b=y-[9,2,5][i], root=-11+i*6;
+      fill(W[1],[root-6,4],[a-5,b-7],[a+4,b],[a+14,b-12],[root+7,9]);
+      fill(W[2],[root-4,9],[a-4,b-9],[a+4,b-3],[root+1,24]);
+      fill(W[3],[root-4,8],[a-3,b-11],[a+1,b-15],[root-2,25]);
+      line(G[4],a-4,b-9,a+4,b-2);
+      line(G[3],a+4,b-2,a+10,b-9);
+    }
+  },
+  skirt(layer,{T,g,p}) {
+    if (p.heap) return;
+    const { fill,line } = pen(layer,T(g.hip));
+    const t = -9 + Math.round(p.tail || 0);
+    fill(W[1],[-14,-4],[11,0],[t+11,32],[t,43],[t-10,34]);
+    fill(W[3],[-9,0],[5,0],[t,40],[t-7,31]);
+    fill(W[2],[-5,1],[1,3],[t,37]);
+    line(G[5],-10,3,t-8,32);
+    line(G[5],t-8,32,t,40);
+    line(G[4],t,40,t+9,31);
+    fill(G[5],[t+4,9],[t+8,19],[t+3,30],[t-1,19]);
+    line(W[2],t+4,14,t+3,25);
+    line(G[5],t-3,18,t+10,18);
+  },
+  crest(layer,{head,p}) {
+    const lag=clamp(p.tail||0,-5,5);
+    plume(layer,[head.x+5,head.y+9],lag,(p.bill||0)/2);
+  },
+  looseCrest(layer,{at,hh,key}) {
+    const x=at[0]+hh.at[0], y=at[1]+hh.at[1];
+    if (key==='side') plume(layer,[x-6,y-19],-4,3,.62);
+    else plume(layer,[x-6,y-18],key==='rest' ? 1 : -5,1,key==='rest' ? .68 : 1);
+  },
+  over(layer,{T,g,p}) {
+    if (p.heap) return;
+    const { fill,line }=pen(layer,T(g.neck));
+    // Chain of office with alternating links.
+    for(let i=-3;i<=4;i++) {
+      const x=3+i*3, y=18-Math.round(i*i*.45);
+      line(G[i%2 ? 5 : 4],x,y,x+2,y-Math.sign(i));
+    }
+    fill(G[5],[0,21],[5,15],[10,21],[5,28]);
+    fill(W[3],[2,21],[5,17],[8,21],[5,25]);
+    line(G[6],4,19,5,18);
+  },
+  front(layer,{T,g,p}) {
+    if (p.second) drawFan(layer,p.second,T);
+    if (p.heap) {
+      sword(layer,T([p.slide ?? 35,-8]),[1,0],{far:1,lying:1});
+      return;
+    }
+    // Ivory wing of the near pauldron and a sunburst boss.
+    const { fill,line }=pen(layer,T(g.shN));
+    for(let i=0;i<4;i++) {
+      const x=-24+i*2,y=-18+i*7;
+      fill(M[1],[x,y],[x+12,y+5],[2,i*3],[-5,i*3+5],[x+4,y+9]);
+      fill(I[2],[x,y],[x+13,y+6],[-4,i*3+2],[x+5,y+7]);
+      line(I[4],x,y,x+7,y+5);
+      line(G[4],x+5,y+8,-6,i*3+4);
+    }
+    fill(G[3],[-11,1],[-2,-12],[7,1],[-2,15]);
+    fill(G[5],[-10,1],[-2,-10],[3,1],[-2,10]);
+    fill(M[2],[-7,1],[-2,-7],[4,1],[-2,9]);
+    fill(W[3],[-6,1],[-2,-5],[2,1],[-2,7]);
+    line(I[4],-4,0,-2,-4);
+    for(const arm of [g.armF,g.armN]) {
+      const hand=pen(layer,T(arm.hand));
+      hand.fill(M[3],[-5,-3],[2,-4],[4,0],[2,4],[-4,3]);
+      hand.line(S[5],-4,-3,1,-4);
+      hand.line(G[5],-4,-2,-3,2);
+      hand.line(S[4],0,-2,1,1);
+      hand.line(S[4],2,-2,3,0);
+    }
+  }
+});
+
+const {P,solve,stepFoot} = rig;
+const clip = (...frames) => ({loop:false,frames});
+const key = (d,p={}) => f(d,P(p));
+const moonTip = p => add(solve(p).armF.hand,snapU(dir(p.wf)),reach);
+function thrust(d,p) {
+  const pose=P(p), [x,y]=moonTip(pose);
+  pose.streak={ at:[x-4,y-6],u:[1,0],len:49 };
+  return f(d,pose,{ hit:[19,Math.round(y)-6,Math.round(x)-19,13] });
+}
+function crossing(d,a,b,hit) {
+  const g=solve(b);
+  return f(d,{ ...b,
+    smear:fanOf(g.armN.hand,rig.tipOf(a),rig.tipOf(b),-1,1.1,.8),
+    second:fanOf(g.armF.hand,moonTip(a),moonTip(b),1,1.1,.8),
+  },{hit});
+}
+function clips() {
+  const idle={ loop:true, frames:[
+    key(14),key(11,{ hy:1,anT:[-12,60],afT:[31,69] }),
+    key(13,{ hy:1,anT:[-11,60],afT:[32,70],w:-59,eye:1 }),
+    key(11,{ anT:[-11,59],afT:[32,69] })
+  ] };
+  const foot=i=>stepFoot(i,{adv:6,x0:12,lift:[4,8,4]});
+  const walk={loop:true,frames:Array.from({length:8},(_,i)=>{
+    const bob=[-2,0,1,0][i%4], roll=[4,3,0,-3,-4,-3,0,3][i];
+    return f(8,P({ hip:[0,57+bob], lean:8, fn:foot(i),ff:foot(i+4),
+      anT:[-9+roll,60+bob],afT:[32-roll,67+bob],w:-62+roll,wf:122-roll,tw:roll/5
+    }),{adv:6});
+  })};
+  const point=clip(
+    key(8,{ hip:[-2,56],lean:1,anT:[-15,60],afT:[26,62],wf:110 }),
+    key(8,{ hip:[-5,52],lean:-4,anT:[-21,65],afT:[17,59],wf:93,w:-80 }),
+    key(16,{ hip:[-6,51],lean:-6,anT:[-25,65],afT:[12,56],wf:90,w:-86,cold:1,eye:1 }),
+    key(3,{ lean:14,hip:[2,51],afT:[34,55],wf:90,anT:[-12,59],w:-75,bill:9 }),
+    thrust(5,{ hip:[8,47],lean:33,curl:5,tw:-1,afT:[54,52],wf:90,anT:[2,55],w:-65,bill:21 }),
+    thrust(5,{ hip:[7,48],lean:31,tw:-1,afT:[50,52],wf:90,anT:[1,54],w:-58,bill:16 }),
+    key(12,{ hip:[4,51],lean:23,afT:[39,54],wf:92,anT:[-6,55],w:-52,bill:8 }),
+    key(10,{ lean:12,afT:[34,60],wf:108,anT:[-9,57] }),key(7)
+  );
+  const guard=P({ hip:[-4,53],lean:0,anT:[-16,58],afT:[29,84],w:-40,wf:149 });
+  const wide=P({ hip:[-5,51],lean:-3,anT:[-13,71],afT:[29,85],w:-21,wf:156,hot:1,cold:1,eye:1 });
+  const start=P({ hip:[1,50],lean:12,anT:[9,52],afT:[36,82],w:48,wf:126,bill:7 });
+  const meet=P({ hip:[5,48],lean:24,tw:1,anT:[29,46],afT:[42,77],w:115,wf:65,bill:16 });
+  const end=P({ hip:[5,50],lean:22,tw:1,anT:[30,53],afT:[37,76],w:131,wf:50,bill:11 });
+  const cleave=clip(
+    f(10,guard),f(18,wide),f(3,start),
+    crossing(5,start,meet,[22,-88,82,70]),
+    crossing(4,meet,end,[26,-96,67,66]),f(10,end),
+    key(8,{ lean:15,anT:[18,55],afT:[37,70],w:78,wf:95 }),
+    key(7,{ lean:9,anT:[5,61],afT:[34,67],w:42,wf:118 }),
+    key(7,{ anT:[-8,64],w:-31 })
+  );
+  const reel=P({ hip:[-7,54],lean:-20,ht:-23,anT:[-24,65],afT:[8,79],w:-85,wf:113,eye:2 });
+  const hurt=clip(f(5,reel),key(7,{ hip:[-5,51],lean:-12,anT:[-20,60],afT:[16,57],w:-58,wf:76 }),key(6,{ lean:0,w:-48,wf:101 }));
+  const heap=P({ heap:1, wn:null,wf:undefined,hip:[0,10],lean:84,an:[-63,17],af:[70,11],
+    fn:[-22,4,-72],ff:[-32,3,-70],floorW:[-5,8,-90] });
+  const death=collapse({
+    reel,stagger:P({ hip:[0,47],lean:11,anT:[-6,54],afT:[31,54],w:-51,wf:70 }),
+    buckle:P({ hip:[0,30],lean:22,anT:[-3,36],afT:[34,38],w:-65,wf:67 }),
+    kneel:P({ ...heap,hip:[0,22],lean:36,slide:29,floorW:[1,15,-83],helmOff:{x:12,h:73,k:'air'} }),
+    sink:[{ ...heap,hip:[0,17],lean:55,slide:32 },{ ...heap,lean:70,slide:34 }],heap,
+    helm:[[-16,44,'air'],[-31,15,'side'],[-49,0,'side'],[-54,6,'rest'],[-57,0,'rest']],
+    wisp:[14,20],pts:[[1,-17],[41,-10]]
+  });
+  return {idle,walk,thrust:point,cleave,hurt,death};
+}
+
+const knight=rig.air(rig.kindOf(clips),{ tuck:.53,sq:.65 });
+const tones=new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat()]);
+export const twinregent={
+  ...knight,
+  draw(p,o) {
+    const frame=knight.draw(p,o), pixels=frame.img.d;
+    for(let i=0;i<pixels.length;i++) if(!tones.has(pixels[i])) pixels[i]=INK;
+    return frame;
+  },
+};
+export function bake() {
+  return keepTones(bakeFamily('rg',{twinregent},new Atlas(1024)));
+}

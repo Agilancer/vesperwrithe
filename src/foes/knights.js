@@ -121,6 +121,18 @@ function tollRing(s, F) {
 
 // ------------------------------------------------------------------------------------------ the kinds' own drill
 const B = {};
+// The Twin Regent commits to a high and low crossing cut up close. At
+// distance he leads with the sword in the far hand and leaves the other back.
+B.twinregent = {
+  poise: 0.28, heavy: true,
+  free(e, F) {
+    if (!aware(e, F) || close(e, F, 84)) return;
+    F.face(e);
+    if (e.cd > 0 || !level(e, F, 42)) return;
+    const cross = Math.abs(F.dx(e)) < 64;
+    if (play(e, F, cross ? 'cleave' : 'thrust')) e.cd = cross ? 121 : 108;
+  },
+};
 // Both swings commit to the facing chosen on the first wind-up frame.
 B.knellwarden = {
   ev(e, F, n, x, y) { if (n === 'thud') slam(F, x, y, 4); },
@@ -501,7 +513,7 @@ const kinds = {
 
 // ------------------------------------------------------------------------------------------ the family
 const IDLE = { idle: 1, walk: 1 };
-export default {
+const knights = {
   id: 'knights', name: 'The Iron Garrison', kinds,
   init(e, F) { play(e, F, 'idle'); e.cd = F.irnd(30, 70); e.cd2 = 0; e.kb = 0; e.pz = 0; e.wait = 0; },
   think(e, F) {
@@ -540,5 +552,16 @@ export default {
     run(e, F, B.hollowchamp);   // a helm that rings as it drops, a heap of plate
     if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + e.vy + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
     if (F.done(e)) F.gone(e);
+  },
+};
+
+export default knights;
+// Keep the same drill on a separate lazy atlas. The original garrison pack is full.
+export const regents = {
+  ...knights, id: 'regents', name: 'The Crown Guard',
+  kinds: {
+    twinregent: K('Twin Regent', ['barracks'], 88, 16, 4, 55, [12, 20], 23, 115, {
+      spawn: 'place', armour: true, weak: ['crush', 'storm'], bits: ['#333967', '#b2cadf', '#e4bb68', '#ac3b55'],
+    }),
   },
 };
