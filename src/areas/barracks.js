@@ -152,6 +152,7 @@ const ROOM = {
     K.prop('large/lg_stable_bays', 32, 23, { dim: 0.3 }).prop('large/lg_stable_bays', 50, 23, { dim: 0.3 }).prop('sc_f_fork_bale', 66, 23).prop('sc_f_log_trough', 6, 23).prop('sc_f_feed_bin', 63, 23).prop('sc_f_bale_stack', 36, 14).prop('sc_f_bale_stack', 40, 14).prop('sc_f_straw_heap', 48, 14).prop('sc_w_hay_hatch', 52, 8).hang('sc_c_bridle_beam', 68, 2).prop('extras/ex_stable_straw', 40, 23).prop('extras/ex_hoof_prints', 26, 23).prop('extras/ex_timber_post', 20.5, 23).prop('extras/ex_timber_post', 40, 23).prop('extras/ex_timber_post', 59.5, 23);
     K.candles(23, 4, 76);
     K.ent('chest', 57, 14, { item: 'gold', id: r.id });
+    K.foe('vesperguard', 42, 14);
     K.foe('ironhalberd', 46, 23);
   },
   // The Quartermaster's Stores: under the yard's flap. A stores loft on its posts and the ladder off it, a loading ramp

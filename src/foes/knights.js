@@ -121,6 +121,25 @@ function tollRing(s, F) {
 
 // ------------------------------------------------------------------------------------------ the kinds' own drill
 const B = {};
+// He can turn a light cut on the march, but committing to either blow opens his guard.
+B.vesperguard = {
+  poise: 0.33, heavy: true,
+  guard(e, dmg, a, F) {
+    if (e.state !== 'idle' && e.state !== 'walk' && e.state !== 'block') return true;
+    if (F.dx(e) * e.face <= 0 || a.cls === 'heavy' || a.kind === 'crush' || a.el) return true;
+    if (e.state !== 'block') play(e, F, 'block');
+    e.kb = -e.face * 0.8;
+    return false;
+  },
+  free(e, F) {
+    if (!aware(e, F)) return;
+    if (close(e, F, 101)) return;
+    F.face(e);
+    if (e.cd > 0 || !level(e, F, 32)) return;
+    const bash = Math.abs(F.dx(e)) < 48;
+    if (play(e, F, bash ? 'bash' : 'thrust')) e.cd = bash ? 86 : 114;
+  },
+};
 // The Vowblade commits to his facing on the wind-up. A thrown sword flies
 // straight after release and can be knocked away by a timed countercut.
 const VOW = names('kn', 'vow', 12);
@@ -449,6 +468,7 @@ B.javelineer = {
 // (poise: a share of his life taken in a short while), not every blow.
 const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas, hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.25, bloodless: true, ...o });
 const kinds = {
+  vesperguard: K('Vesperguard', ['barracks'], 62, 13, 4, 38, [8, 15], 16, 83, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#30334c', '#727ea0', '#e4bc5e', '#3c8676'] }),
   vowblade: K('Vowblade Knight', ['barracks'], 54, 12, 3, 32, [7, 13], 15, 81, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#56668a', '#b6c8dc', '#d2b88c'] }),
   axeknight: K('Axe Knight', ['armoury', 'ramparts', 'keep', 'foundry'], 24, 8, 1, 12, [2, 6], 9, 54, { weak: ['crush'] }),
   shieldknight: K('Bulwark Knight', ['cloister', 'armoury', 'keep', 'spire'], 24, 8, 2, 13, [2, 6], 10, 54, { weak: ['crush', 'storm'], resist: ['thrust'] }),
