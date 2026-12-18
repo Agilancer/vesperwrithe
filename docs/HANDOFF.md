@@ -67,7 +67,29 @@ north-east sky has no high destination; after the first trip there is no lasting
 necromancer and skullknight debut in rooms shared with boneguards; the Sunken Way is the plainest room; the lord's yard
 (f) wears a heavy flint back wall over his module's own art; hub name on the map is now "Lych Row".
 
-**Areas to build next, in play order, libraries finished:** Drowned Wharf, Tanners' Steps, Mages' Rise,
+**The Drowned Wharf (done, `src/areas/wharf.js`, plan `layWharf`).** Laid out whole by hand (21 rooms). In by the low
+road to the Fish Quay (hub, 2), the crane loft (5) over it to the Chainmarket's low gate and the quay's wayring. The road
+to the lord: east over the Barge Basin (6: deep water crossed on moored barges and two dolphins), the Water-Gate Tower
+(8) at its middle floor, down its stair to the Drowned Row (9, a vigil on its deck), the well at the Row's west end down
+to the Sluice Stair (3, font i beside it), east to the lord's silt (d). Optional: the Net Lofts (7, snuff) over the
+basin; under the quay its piles (a, font g) and the Silt Sump (b); the Row's sunk west end and the font's shelf in the
+sump are only ever dropped to (signed), so the under-route returns to the hub and never reaches the lord. Short way
+back: the lord's strongroom opens on the far wayring (h), whose ladder climbs to the sluice culvert (c) and the tower's
+foot; a leaf of the sluice bars the culvert until `ph_sluice`. The two critics: REVISE, REVISE, both APPROVE in round 3.
+`check_phobos` 0, `check_castle` 0; every room shot desktop, two on a phone, `no console errors`. New: a scenario may
+carry `zone: [x0, y0, x1, y1]` (tiles) and is then sprung only inside it (`src/scenario.js`).
+*Left, honestly:* nobody played it through with the pad (shots, checkers, telemetry only; the last small fixes after
+round 3 were checked by the checkers and shots, not by the critics). The Row's scenario is a vigil, not the ambush first
+built, because a foe knocked into a reach could have held an ambush's doors shut; a fall to the sunk end mid-vigil waits
+out the bell behind a locked door. One thread only leads to the lord (6, 8, 9, 3). No font east of the basin before the
+vigil: dying in the Row is about a minute's walk back from font g. The tower's climb (rows 45 to 27) is still a ladder
+of chained shelves, and its stair passes close under the row-48 catwalk (his head crosses the grating). The piles'
+fendered piers read as walls at the play camera though he walks past them. The Net Lofts' west half is flat; the Silt
+Sump is three cells of flat silt with no waded pool (the checker cannot model wading). The tower-foot guard defends
+only the barred culvert. The frost-mage on the tower gallery idled 52% in telemetry. The lord's stagings stood 6 and 9
+rows up, out of a 4-row jump: crate steps were added in the arena's dressing, his module was not touched.
+
+**Areas to build next, in play order, libraries finished:** Tanners' Steps, Mages' Rise,
 Dukes' Row, Castle Approach; then the castle's aqueduct, ossuary, armoury, conservatory, menagerie, mirrors, foundry,
 oubliette, keep. NOT observatory, ramparts, clock, spire (libraries unfinished).
 
