@@ -22,6 +22,7 @@ import { TOWN_ROOMS } from '../src/town.js';
 import '../src/phobos.js';   // the City State of Phobos: its hand-made gate room joins ROOMS
 import { paintGate } from './art/phobos/gate.mjs';
 import { phobosSkies } from './art/phobos/sky.mjs';
+import { bakeTitle } from './art/title.mjs';
 
 const out = 'assets';
 fs.mkdirSync(`${out}/sprites`, { recursive: true }); fs.mkdirSync(`${out}/rooms`, { recursive: true }); fs.mkdirSync(`${out}/sky`, { recursive: true });
@@ -72,6 +73,9 @@ if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
 const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) layers(id, town.paintTown(ROOMS[id]));
 
 saveAtlas('pools', pools);
+
+// the title screen's own pictures: the logo, its light and its fog (src/title.js loads them by name, before art.json)
+for (const [k, im] of Object.entries(bakeTitle())) { im.save(`${out}/title/${k}.png`); console.log('title', k, im.w, 'x', im.h); }
 
 const sky = (name, img, o) => { img.save(`${out}/sky/${name}.png`); data.sky[name] = { src: `sky/${name}.png`, w: img.w, h: img.h, ...o }; };
 sky('night', V.sky(512, 288), {}); // flat bands, the moon and the one cloud that crosses it

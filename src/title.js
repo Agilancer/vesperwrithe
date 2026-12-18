@@ -1,44 +1,43 @@
-// The title screen, drawn on the game's own canvas in the game's own pixels: the night sky, the moon and Castle
-// Velscour exactly as the Vesper Road first shows them, the name in the display face, and a menu that answers the
-// keyboard, a controller or a finger. Nothing here is an image file of its own and nothing is blended.
-import { ART, canvasOf, veil } from './assets.js';
+// The title screen, drawn on the game's own canvas in the game's own pixels: the name (the owner's logo: gold
+// blackletter under a cracked bell in black ironwork) standing alone in the night, a cold light behind it and fog
+// drifting round it. It waits for any button, and only then shows the journeys: a menu that answers the keyboard, a
+// controller or a finger. Its pictures are its own (assets/title/, painted by tools/art/title.mjs) and are loaded
+// here, ahead of everything else, so the name is up while the castle is still being fetched. Nothing is blended.
+import { veil, screen, canvasOf } from './assets.js';
 import { G, wipeSave } from './state.js';
-import { text, textW, title, titleW, raster, hasGlyph } from './font.js';
+import { text, textW, title, titleW, hasGlyph } from './font.js';
 import { pressed, taps, lastDevice, label } from './input.js';
 import { ROOMS } from './rooms.js';
 import { sfx } from './audio.js';
 
 const INK = '#140d1f', NIGHT = '#04030c', MOON = '#fffbe6', DIM = '#8f98b5', FAINT = '#6a7095', RED = '#d2433a', PURPLE = '#9a57d8';
 const GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868', '#fff6c4'];
-const NAME = 'Vesperwrithe', DOT = hasGlyph('·') ? ' · ' : '  -  ';
+const DOT = hasGlyph('·') ? ' · ' : '  -  ', SKY1 = '#080818';
 const clock = (t) => { const m = Math.floor(t / 3600); return m >= 60 ? Math.floor(m / 60) + 'H ' + String(m % 60).padStart(2, '0') + 'M' : m + 'M'; };
 
-// The name: the display face set large (every one of its pixels a block of sc x sc), then finished at full resolution:
-// a gold ramp that darkens down the letters, a lit top edge and a shaded foot on every stroke, an ink outline, a cast shadow.
-const logos = new Map();
-function logo(sc) {
-  if (logos.has(sc)) return logos.get(sc);
-  const rows = raster(NAME, 'display'), h = rows.length, w = rows[0].length, on = (i, j) => j >= 0 && j < h && i >= 0 && i < w && rows[j][i];
-  const c = canvasOf(w * sc + 6, h * sc + 8), x = c.getContext('2d'), R = (col, px, py, pw = 1, ph = 1) => { x.fillStyle = col; x.fillRect(px, py, pw, ph); };
-  for (const [ox, oy, col] of [[3, 5, NIGHT], [2, 4, NIGHT], [1, 2, INK], [3, 2, INK], [2, 1, INK], [2, 3, INK], [1, 1, INK], [3, 1, INK], [1, 3, INK], [3, 3, INK]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (rows[j][i]) R(col, ox + i * sc, oy + j * sc, sc, sc);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if (!rows[j][i]) continue;
-    for (let k = 0; k < sc; k++) { const yy = j * sc + k, band = yy / (h * sc), base = band < 0.24 ? 5 : band < 0.5 ? 4 : band < 0.78 ? 3 : 2;
-      R(GOLD[Math.max(1, Math.min(5, base + (k === 0 && !on(i, j - 1) ? 1 : 0) - (k === sc - 1 && !on(i, j + 1) ? 2 : 0)))], 2 + i * sc, 2 + yy, sc, 1); }
-    if (!on(i + 1, j)) R(GOLD[1], 2 + i * sc + sc - 1, 2 + j * sc, 1, sc); if (!on(i - 1, j)) R(GOLD[5], 2 + i * sc, 2 + j * sc, 1, sc - 1); }
-  logos.set(sc, c); return c;
-}
+// The pictures: drawn once each has come (the first frames may be bare night).
+const PIC = {};
+for (const n of ['logo', 'logo_lit', 'logo_s', 'logo_s_lit', 'glow', 'fog_far', 'fog_mid', 'fog_near', 'fog_wisp', 'bank_l', 'bank_r', 'bank_low', 'glint0', 'glint1', 'glint2']) { const im = new Image(); im.onload = () => { PIC[n] = im; }; im.src = 'assets/title/' + n + '.png'; }
+// where the gold catches the light (fractions of the logo's box): the bell's shoulder, letter heads, the middle stone
+const GLINTS = [[0.497, 0.2], [0.075, 0.42], [0.335, 0.5], [0.655, 0.47], [0.93, 0.36], [0.5, 0.905], [0.2, 0.62], [0.8, 0.6]];
 const DIAMOND = ['..5..', '.545.', '54p45', '.424.', '..2..'], DP = { 5: GOLD[5], 4: GOLD[4], 2: GOLD[2], p: PURPLE };
 const gem = (ctx, x, y) => DIAMOND.forEach((r, j) => { for (let i = 0; i < 5; i++) if (DP[r[i]]) { ctx.fillStyle = DP[r[i]]; ctx.fillRect(x + i, y + j, 1, 1); } });
-const tileX = (ctx, s, x, y) => { if (!s || !s.img) return; const w = s.w; let sx = ((Math.round(x) % w) + w) % w - w; for (; sx < G.vw; sx += w) ctx.drawImage(s.img, sx, Math.round(y)); };
+const tileX = (ctx, im, x, y) => { if (!im) return; const w = im.width; let sx = ((Math.round(x) % w) + w) % w - w; for (; sx < G.vw; sx += w) ctx.drawImage(im, sx, Math.round(y)); };
 
 // Three journeys, each in its own slot. An empty slot asks for a name: typed on a keyboard, or picked letter by letter
 // from a grid with a controller or a finger. A kept slot can be taken up again, or erased (it asks once).
-const NAMEMAX = 10;
+const NAMEMAX = 10, TURN = 30, HALF = 12;   // the turn from the name to the journeys: the bell tolls, the name goes, the smaller one comes
+const HOT = [224, 78];   // the hot core of the glow picture (tools/art/title.mjs): it sits behind the bell
+const PLATE = '#3a2c55';
+// a picture with only `level` of every 16 of its pixels left (an ordered screen, never a blend): how the name comes and goes
+let scratch = null;
+function dissolved(im, level) { if (level >= 16) return im; scratch = scratch || canvasOf(1, 1); if (scratch.width !== im.width || scratch.height !== im.height) { scratch.width = im.width; scratch.height = im.height; }
+  const x = scratch.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, im.width, im.height); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'destination-out'; x.fillStyle = screen('#000', 16 - level); x.fillRect(0, 0, im.width, im.height); return scratch; }
 const KEYROWS = ['ABCDEFGHIJ', 'KLMNOPQRST', 'UVWXYZ0123', "456789 -'."].map((r) => [...r].filter((c) => c === ' ' || hasGlyph(c))).concat([['DEL', 'DONE']]);
 const TYPED = new Set(KEYROWS.slice(0, -1).flat());
 const where = (sv) => (ROOMS[sv.room] ? ROOMS[sv.room].name : '').toUpperCase();
 export function makeTitle(onStart) {
-  const T = { t: 0, load: 0, ready: false, saves: [null, null, null], mode: 'slots', sel: 0, slot: 0, leave: 0, go: null, hot: [], error: '', name: '', kx: 0, ky: 0, gone: false };
+  const T = { t: 0, load: 0, ready: false, saves: [null, null, null], mode: 'press', turn: 0, at: 0, any: false, padWas: true, sel: 0, slot: 0, leave: 0, go: null, hot: [], error: '', name: '', kx: 0, ky: 0, gone: false };
   const menu = () => (T.mode === 'slot' ? ['Return to the Castle', 'Erase this Journey', 'Back'] : T.mode === 'erase' ? ['Erase it', 'Keep it'] : null);
   const leave = (fresh) => { T.go = [T.slot, fresh, T.name.trim() || 'STRAKER']; T.leave = 1; sfx('ok'); };
   const back = () => { if (T.mode === 'erase') { T.mode = 'slot'; T.sel = 1; } else { T.mode = 'slots'; T.sel = T.slot; } sfx('tick'); };
@@ -55,6 +54,9 @@ export function makeTitle(onStart) {
     if (c === 'DONE') { T.name = T.name.trim() || 'STRAKER'; leave(true); return; }
     if (T.name.length < NAMEMAX && !(c === ' ' && (!T.name || T.name.endsWith(' ')))) { T.name += c; sfx('tick'); } else sfx('deny');
   };
+  // any key at all answers "press any button" (the game's own keys, a pad and a finger are read in update)
+  addEventListener('keydown', (e) => { if (!T.gone && T.mode === 'press' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) T.any = true; });
+  const padDown = () => { try { for (const p of navigator.getGamepads ? navigator.getGamepads() : []) if (p && p.buttons.some((b) => b.pressed || b.value > 0.5)) return true; } catch (e) { /* blocked */ } return false; };
   // a keyboard types the name straight in (and its letters then do not also jump or strike)
   addEventListener('keydown', (e) => {
     if (T.gone || T.mode !== 'name' || T.leave || !T.ready) return;
@@ -63,11 +65,18 @@ export function makeTitle(onStart) {
     e.preventDefault(); e.stopImmediatePropagation(); if (c) key(c); else back();
   }, true);
   T.setLoad = (k) => { T.load = k; }; T.fail = (m) => { T.error = m; };
-  T.setReady = (saves) => { T.ready = true; T.saves = saves; T.t = 0; let best = -1; saves.forEach((sv, i) => { if (sv && (best < 0 || (sv.saved || 0) > (saves[best].saved || 0))) best = i; }); T.sel = T.slot = Math.max(0, best); };
+  T.setReady = (saves) => { T.ready = true; T.saves = saves; T.at = T.t; let best = -1; saves.forEach((sv, i) => { if (sv && (best < 0 || (sv.saved || 0) > (saves[best].saved || 0))) best = i; }); T.sel = T.slot = Math.max(0, best); };
   T.update = () => {
     T.t++;
     if (T.leave) { if (++T.leave > 22) { T.gone = true; T.leave = 0; onStart(...T.go); } return; }
-    if (!T.ready) return;
+    if (T.turn) T.turn--;
+    if (!T.ready) { T.any = false; return; }
+    if (T.mode === 'press') {   // the name alone, until any button, key or finger
+      const pad = padDown(), go = T.any || taps.length || Object.values(pressed).some(Boolean) || (pad && !T.padWas); T.any = false; T.padWas = pad;
+      if (go && T.t - T.at > 12) { T.mode = 'slots'; T.turn = TURN; sfx('toll'); }
+      return;
+    }
+    if (T.turn > HALF) return;   // the page is still turning
     for (const tp of taps) for (const h of T.hot) if (tp.x >= h.x && tp.x < h.x + h.w && tp.y >= h.y && tp.y < h.y + h.h) return h.fn();
     if (T.mode === 'name') {
       const R = KEYROWS, ny = R.length;
@@ -83,63 +92,98 @@ export function makeTitle(onStart) {
     else if (pressed.jump || pressed.attack || pressed.menu) choose(T.sel);
   };
   T.draw = (ctx) => {
-    const vw = G.vw, vh = G.vh, S = ART.sky, safe = G.safe || { l: 0, r: 0, t: 0, b: 0 }, cx = vw >> 1, t = T.t;
-    ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, vw, vh);
-    if (S.night && S.night.img) {
-      ctx.drawImage(S.night.img, 0, 0); if (vw > 512) ctx.drawImage(S.night.img, 512, 0);
-      tileX(ctx, S.clouds2, -t * 0.02, 4); tileX(ctx, S.clouds, -t * 0.045, 118);
-      tileX(ctx, S.mountains, 0, vh - 150); if (S.castle && S.castle.img) ctx.drawImage(S.castle.img, 200, vh - 262 + Math.round(Math.max(0, 270 - vh) * 0.6));
-      tileX(ctx, S.firs_far, -t * 0.006, vh - 132); tileX(ctx, S.firs_near, -t * 0.012, vh - 118);
-      ctx.fillStyle = NIGHT; ctx.fillRect(0, vh - 22 - safe.b, vw, 22 + safe.b); ctx.fillStyle = INK; ctx.fillRect(0, vh - 23 - safe.b, vw, 1);   // a plain foot for the hint line
+    const vw = G.vw, vh = G.vh, safe = G.safe || { l: 0, r: 0, t: 0, b: 0 }, cx = vw >> 1, t = T.t, touchy = lastDevice === 'touch';
+    // Two pages: the name alone, and the journeys under a smaller name (under a finger, the page that asks for a name
+    // has no logo at all: the letters to tap need the room). Each says where its logo stands; the light and the fog
+    // follow the bell, and slide from one page's place to the other's while the page turns.
+    const room = vw - 12 - safe.l - safe.r;
+    const page = (press) => { const bare = !press && T.mode === 'name' && touchy, big = press && PIC.logo && PIC.logo.width <= room && PIC.logo.height + 46 <= vh - safe.t - safe.b, lg = bare ? null : big ? PIC.logo : PIC.logo_s;
+      const lw = lg ? lg.width : 233, lh = bare ? 0 : lg ? lg.height : 96, ly = press ? Math.max(safe.t + 4, Math.round((vh - safe.b + safe.t) * 0.44) - (lh >> 1) - 6) : safe.t + (vh >= 250 ? 8 : 3);
+      return { bare, big, lg, lit: big ? PIC.logo_lit : PIC.logo_s_lit, lw, lh, lx: cx - (lw >> 1), ly, by: bare ? safe.t + 30 : ly + Math.round(lh * 0.17), fy: press ? Math.max(ly + lh + 4, vh - 56) : vh - 36 - safe.b }; };
+    const press = T.mode === 'press' || T.turn > HALF, A = page(true), B = page(false), P = press ? A : B;
+    const f0 = T.mode === 'press' ? 0 : 1 - Math.min(1, T.turn / (TURN - 6)), f = f0 * f0 * (3 - 2 * f0), mixy = (k) => Math.round(A[k] + (B[k] - A[k]) * f);
+    const by = mixy('by'), dy = by - P.by, { lg, lit, lw, lh, lx } = P, ly = P.ly + dy, my = by + 48;
+    const level = press ? (T.mode === 'press' ? 16 : Math.min(16, Math.round(((T.turn - HALF) / 12) * 16))) : Math.round((1 - T.turn / HALF) * 16);
+    // the night, the far fog, the cold light behind the bell, the fog the name stands in
+    ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, vw, vh); veil(ctx, 0, my - 70, vw, 150, SKY1, 8); veil(ctx, 0, my - 36, vw, 84, SKY1, 16);
+    const bob = (k, ph) => Math.round(Math.sin(t / k + ph) * 3), sway = (k, ph, a = 12) => Math.round(Math.sin(t / k + ph) * a);
+    tileX(ctx, PIC.fog_far, -t * 0.03, my - 100 + bob(260, 0)); tileX(ctx, PIC.fog_far, 190 + t * 0.022, my + 2 + bob(310, 2));
+    if (PIC.glow) ctx.drawImage(PIC.glow, cx - HOT[0], by - HOT[1]);
+    tileX(ctx, PIC.fog_mid, t * 0.06, my - 62 + bob(200, 1)); tileX(ctx, PIC.fog_wisp, 300 - t * 0.09, by - 30 + bob(170, 5)); tileX(ctx, PIC.fog_mid, 260 - t * 0.045, my + 30 + bob(240, 4));
+    if (lg && level > 0) {
+      ctx.drawImage(dissolved(lg, level), lx, ly);
+      if (level >= 16 && lit) {
+        // the bell struck: it flashes as it tolls
+        if (T.turn > TURN - 7) { const bw = Math.round(lw * 0.14), bx = (lw - bw) >> 1, bh = Math.round(lh * 0.37); ctx.drawImage(lit, bx, 0, bw, bh, lx + bx, ly, bw, bh); }
+        // a sheen crosses the gold now and then: a slanted band cut from the lit logo, two rows at a time
+        const st = t % 330 - 40, bx = Math.round(-30 + (st / 70) * (lw + 60));
+        if (st >= 0 && st < 70) for (let y = 0; y < lh; y += 2) { const sx = bx - (y >> 1), w0 = Math.max(0, sx), w1 = Math.min(lw, sx + 16); if (w1 > w0) ctx.drawImage(lit, w0, y, w1 - w0, 2, lx + w0, ly + y, w1 - w0, 2); const e0 = Math.max(0, sx - 9), e1 = Math.min(lw, sx - 5); if (e1 > e0) ctx.drawImage(lit, e0, y, e1 - e0, 2, lx + e0, ly + y, e1 - e0, 2); }
+        // and glints, one at a time, where it is brightest
+        const gt = t % 64, gi = Math.floor(t / 64) % GLINTS.length, gs = gt < 4 ? 0 : gt < 8 ? 1 : gt < 14 ? 2 : gt < 18 ? 1 : gt < 22 ? 0 : -1, gp = gs >= 0 && PIC['glint' + gs];
+        if (gp) ctx.drawImage(gp, lx + Math.round(GLINTS[gi][0] * lw) - (gp.width >> 1), ly + Math.round(GLINTS[gi][1] * lh) - (gp.height >> 1));
+      }
     }
-    const sc = titleW(NAME) * 3 + 6 <= vw - 24 - safe.l - safe.r && vh >= 230 ? 3 : 2, lg = logo(sc), ly = Math.max(safe.t + 10, Math.round(vh * 0.2) - (lg.height >> 1));
-    ctx.drawImage(lg, cx - (lg.width >> 1), ly);
-    const ry = ly + lg.height + 3, rw = Math.min(lg.width - 30, 220); ctx.fillStyle = GOLD[2]; ctx.fillRect(cx - (rw >> 1), ry + 2, rw, 1); ctx.fillStyle = GOLD[4]; ctx.fillRect(cx - (rw >> 1), ry + 2, rw >> 1, 1); gem(ctx, cx - 2, ry);
-    // the menu's top: under the tagline when there is room (a phone held sideways is only about 195 px high)
-    const need = !T.ready || T.error ? 30 : T.mode === 'slots' ? 92 : T.mode === 'name' ? 101 : 98, y0 = Math.max(ry + 6, Math.min(ry + 22, vh - 25 - safe.b - need));
-    if (y0 >= ry + 20) text(ctx, 'THE ROAD TO CASTLE VELSCOUR', cx, ry + 10, DIM, { align: 0.5 });
-    const my = Math.round(vh * 0.62); T.hot = [];
-    if (T.error) { text(ctx, 'THE CASTLE WOULD NOT COME', cx, my, RED, { align: 0.5 }); text(ctx, T.error.toUpperCase().slice(0, 60), cx, my + 12, DIM, { align: 0.5 }); }
-    else if (!T.ready) { const bw = 120, f = Math.round(bw * T.load); text(ctx, 'SUMMONING THE CASTLE', cx, my, DIM, { align: 0.5 }); ctx.fillStyle = INK; ctx.fillRect(cx - 61, my + 13, bw + 2, 5); ctx.fillStyle = GOLD[0]; ctx.fillRect(cx - 60, my + 14, bw, 3); ctx.fillStyle = GOLD[4]; ctx.fillRect(cx - 60, my + 14, f, 1); ctx.fillStyle = GOLD[2]; ctx.fillRect(cx - 60, my + 15, f, 2); }
-    else {
+    // the fog in front: banks that lap the name's two flanks and the ends of its rule (its middle stays clear), and
+    // the bank that lies along the foot of the page
+    if (lg) { const put = (im, x, y) => { if (im) ctx.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2)); }, off = P.big ? 58 : 76;
+      put(PIC.bank_l, lx - off - 26 + sway(410, 0, 8), ly + lh * 0.74 + bob(230, 1));   // never across the V: its tongue stops at the letter's outline put(PIC.bank_r, lx + lw + off - 8 + sway(370, 2), ly + lh * 0.44 + bob(190, 3));
+      if (press) { put(PIC.bank_low, lx + lw * 0.1 - 84 + sway(330, 4), ly + lh * 0.93 + bob(260, 2)); put(PIC.bank_low, lx + lw * 0.9 + 88 + sway(390, 1), ly + lh * 0.9 + bob(210, 5)); } }
+    if (PIC.fog_near) { const fy = mixy('fy') + bob(220, 2); tileX(ctx, PIC.fog_near, -t * 0.1, fy); ctx.fillStyle = '#14173a'; ctx.fillRect(0, fy + PIC.fog_near.height, vw, vh); }
+    T.hot = [];
+    if (press) {
+      const py = Math.min(vh - safe.b - 22, P.ly + lh + 12);
+      if (T.error) { text(ctx, 'THE CASTLE WOULD NOT COME', cx, py, RED, { align: 0.5 }); text(ctx, T.error.toUpperCase().slice(0, 60), cx, py + 11, DIM, { align: 0.5 }); }
+      else if (!T.ready) { const bw = 120, f = Math.round(bw * T.load); text(ctx, 'SUMMONING THE CASTLE', cx, py - 2, MOON, { align: 0.5 }); ctx.fillStyle = INK; ctx.fillRect(cx - 61, py + 9, bw + 2, 5); ctx.fillStyle = GOLD[0]; ctx.fillRect(cx - 60, py + 10, bw, 3); ctx.fillStyle = GOLD[4]; ctx.fillRect(cx - 60, py + 10, f, 1); ctx.fillStyle = GOLD[2]; ctx.fillRect(cx - 60, py + 11, f, 2); }
+      else if (T.mode === 'press') { const ph = t % 72, s = 'Press any button to start', w = titleW(s);   // it breathes: bright, dimmer, a beat away
+        if (ph < 58) { title(ctx, s, cx, py, ph < 44 ? GOLD[5] : GOLD[3], { align: 0.5 }); gem(ctx, cx - (w >> 1) - 12, py + 4); gem(ctx, cx + (w >> 1) + 7, py + 4); } }
+      if (T.leave) veil(ctx, 0, 0, vw, vh, NIGHT, Math.min(16, T.leave));
+      return;
+    }
+    const ry = P.bare ? safe.t + 4 : P.ly + lh - 2, plate = (x, y, w, h, on) => { ctx.fillStyle = INK; ctx.fillRect(x, y, w, h); ctx.fillStyle = on ? GOLD[3] : PLATE; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h); };
+    // the menu's top: under the tagline when there is room (a phone held sideways is only about 230 px high)
+    const need = T.mode === 'slots' ? 92 : T.mode === 'name' ? (P.bare ? 150 : 104) : 98, y0 = P.bare ? Math.max(ry + 6, ((vh - 20 - safe.b + safe.t - 154) >> 1) + 6) : Math.max(ry + 4, Math.min(ry + 22, vh - 25 - safe.b - need));
+    if (!P.bare && y0 >= ry + 21) text(ctx, 'THE ROAD TO CASTLE VELSCOUR', cx, ry + 6, DIM, { align: 0.5 });
+    {
       const pw = Math.min(330, vw - 30 - safe.l - safe.r), px = cx - (pw >> 1), bob = (t >> 4) & 1;
       // one journey's page: its name, level, where he stands and how long he has walked, or an empty page
       const slotRow = (i, y, on, hot) => {
-        const sv = T.saves[i]; veil(ctx, px, y, pw, 28, INK, on ? 15 : 11);
-        ctx.fillStyle = on ? GOLD[3] : '#2c2142'; ctx.fillRect(px, y, pw, 1); ctx.fillRect(px, y + 27, pw, 1); ctx.fillRect(px, y, 1, 28); ctx.fillRect(px + pw - 1, y, 1, 28);
-        title(ctx, String(i + 1), px + 9, y + 9, on ? GOLD[4] : FAINT);
+        const sv = T.saves[i]; plate(px, y, pw, 28, on);
+        title(ctx, String(i + 1), px + 9, y + 9, on ? GOLD[4] : DIM);
         if (sv) { title(ctx, sv.name || 'STRAKER', px + 24, y + 3, on ? GOLD[4] : DIM); const info = 'LEVEL ' + sv.lvl + DOT + where(sv) + DOT + clock(sv.time); text(ctx, textW(info) < pw - 32 ? info : 'LEVEL ' + sv.lvl + DOT + clock(sv.time), px + 24, y + 18, on ? DIM : FAINT); }
-        else { title(ctx, 'New Journey', px + 24, y + 3, on ? GOLD[4] : FAINT); text(ctx, 'AN EMPTY PAGE', px + 24, y + 18, FAINT); }
+        else { title(ctx, 'New Journey', px + 24, y + 3, on ? GOLD[4] : DIM); text(ctx, 'AN EMPTY PAGE', px + 24, y + 18, on ? DIM : FAINT); }
         if (on) { gem(ctx, px - 10 - bob, y + 11); gem(ctx, px + pw + 5 + bob, y + 11); }
         if (hot) T.hot.push({ x: px, y, w: pw, h: 28, fn: () => { T.sel = i; choose(i); } });
       };
       if (T.mode === 'slots') for (let i = 0; i < 3; i++) slotRow(i, y0 + i * 32, i === T.sel, true);
       else if (T.mode === 'name') {
-        text(ctx, 'JOURNEY ' + (T.slot + 1) + DOT + 'WHAT IS THIS JOURNEY CALLED?', cx, y0, DIM, { align: 0.5 });
+        const cw = P.bare ? 26 : 16, ch = P.bare ? 21 : 13, gw = KEYROWS[0].length * cw;   // under a finger every letter is a key a thumb can hit
+        const ask = 'JOURNEY ' + (T.slot + 1) + DOT + 'WHAT IS THIS JOURNEY CALLED?', pw2 = Math.max(gw + 24, textW(ask) + 20);
+        plate(cx - (pw2 >> 1), y0 - 6, pw2, 34 + KEYROWS.length * ch + 15, false);
+        text(ctx, ask, cx, y0, DIM, { align: 0.5 });
         const nm = T.name + (T.name.length < NAMEMAX && (t >> 4) & 1 ? '_' : ''), fw = 120; title(ctx, nm || ' ', cx, y0 + 12, GOLD[4], { align: 0.5 });
         ctx.fillStyle = GOLD[2]; ctx.fillRect(cx - (fw >> 1), y0 + 27, fw, 1);
-        const cw = 16, ch = 13, gx = cx - ((KEYROWS[0].length * cw) >> 1), gy = y0 + 34;
+        const gx = cx - (gw >> 1), gy = y0 + 34;
         KEYROWS.forEach((row, r) => row.forEach((c, k) => {
-          const last = r === KEYROWS.length - 1, w = last ? (KEYROWS[0].length * cw) / 2 - 4 : cw, x = last ? gx + k * (w + 8) : gx + k * cw, y = gy + r * ch + (last ? 3 : 0), on = r === T.ky && k === T.kx;
-          if (on) { veil(ctx, x, y - 1, w - 1, ch - 1, GOLD[1], 16); ctx.fillStyle = GOLD[4]; ctx.fillRect(x, y + ch - 3, w - 1, 1); }
-          text(ctx, c === ' ' ? 'SP' : c, x + (w >> 1), y + 2, on ? GOLD[5] : last ? DIM : FAINT, { align: 0.5 });
+          const last = r === KEYROWS.length - 1, w = last ? gw / 2 - 4 : cw, x = last ? gx + k * (w + 8) : gx + k * cw, y = gy + r * ch + (last ? 4 : 0), on = r === T.ky && k === T.kx, ty = y + ((ch - 9) >> 1);
+          if (last) plate(x, y - 1, w, ch, on);   // DEL and DONE are keys with an edge
+          if (on) { veil(ctx, x + (last ? 1 : 0), y - 1 + (last ? 1 : 0), w - 1 - (last ? 1 : 0), ch - 1 - (last ? 1 : 0), GOLD[1], 16); ctx.fillStyle = GOLD[4]; ctx.fillRect(x + (last ? 1 : 0), y + ch - 3, w - 1 - (last ? 1 : 0), 1); }
+          text(ctx, c === ' ' ? 'SP' : c, x + (w >> 1), ty, on ? GOLD[5] : last ? MOON : DIM, { align: 0.5 });
           T.hot.push({ x, y: y - 1, w, h: ch, fn: () => { T.ky = r; T.kx = k; key(c); } });
         }));
       } else {
-        slotRow(T.slot, y0, false, false);
-        if (T.mode === 'erase') text(ctx, 'THIS CANNOT BE UNDONE', cx, y0 + 34, RED, { align: 0.5 });
-        menu().forEach((s, i) => { const y = y0 + 46 + i * 19, w = titleW(s), on = i === T.sel, warn = T.mode === 'erase' && i === 0;
-          title(ctx, s, cx, y, warn ? (on ? '#ee7a55' : RED) : on ? GOLD[4] : FAINT, { align: 0.5 });
+        slotRow(T.slot, y0, false, false); plate(cx - 112, y0 + 31, 224, 70, false);
+        if (T.mode === 'erase') text(ctx, 'THIS CANNOT BE UNDONE', cx, y0 + 36, RED, { align: 0.5 });
+        menu().forEach((s, i) => { const y = y0 + 47 + i * 17, w = titleW(s), on = i === T.sel, warn = T.mode === 'erase' && i === 0;
+          title(ctx, s, cx, y, warn ? (on ? '#ee7a55' : RED) : on ? GOLD[4] : DIM, { align: 0.5 });
           if (on) { gem(ctx, cx - (w >> 1) - 13 - bob, y + 4); gem(ctx, cx + (w >> 1) + 8 + bob, y + 4); }
-          T.hot.push({ x: cx - 110, y: y - 4, w: 220, h: 19, fn: () => { T.sel = i; choose(i); } }); });
+          T.hot.push({ x: cx - 110, y: y - 3, w: 220, h: 17, fn: () => { T.sel = i; choose(i); } }); });
       }
       const name = T.mode === 'name', sub = T.mode !== 'slots';
-      const hint = lastDevice === 'touch' ? (name ? 'TAP THE LETTERS' + DOT + 'DONE WHEN IT IS RIGHT' : 'TAP TO CHOOSE' + DOT + 'PLAY SIDEWAYS' + DOT + 'CONTROLLERS WELCOME')
+      const hint = lastDevice === 'touch' ? (name ? 'TAP THE LETTERS' + DOT + 'DONE WHEN IT IS RIGHT' : 'TAP TO CHOOSE' + DOT + (innerHeight > innerWidth ? 'PLAY SIDEWAYS' + DOT : '') + 'CONTROLLERS WELCOME')
         : lastDevice === 'pad' ? (name ? label('jump') + ' WRITE' + DOT + label('dash') + ' DELETE' + DOT + label('menu') + ' DONE' : label('jump') + ' CHOOSE' + DOT + (sub ? label('dash') + ' BACK' : 'D-PAD MOVE'))
-        : name ? 'TYPE A NAME' + DOT + 'ENTER DONE' + DOT + 'BACKSPACE DELETE' : 'ARROWS MOVE' + DOT + 'SPACE CHOOSE' + DOT + (sub ? 'SHIFT BACK' : 'J STRIKE' + DOT + 'SHIFT DODGE');
-      text(ctx, textW(hint) < vw - 12 ? hint : hint.split(DOT).slice(0, 2).join(DOT), cx, vh - 13 - safe.b, FAINT, { align: 0.5 });
+        : name ? 'TYPE A NAME' + DOT + 'ENTER DONE' + DOT + 'BACKSPACE DELETE' : 'ARROWS MOVE' + DOT + 'SPACE CHOOSE' + (sub ? DOT + 'SHIFT BACK' : '');
+      text(ctx, textW(hint) < vw - 12 ? hint : hint.split(DOT).slice(0, 2).join(DOT), cx, vh - 13 - safe.b, DIM, { align: 0.5 });
     }
-    if (T.t < 16 && T.ready) veil(ctx, 0, 0, vw, vh, NIGHT, 16 - T.t);
     if (T.leave) veil(ctx, 0, 0, vw, vh, NIGHT, Math.min(16, T.leave));
   };
   return T;
