@@ -11,6 +11,7 @@ import mimics from './mimics.js';
 import casters from './casters.js';
 import bats from './bats.js';
 import beasts from './beasts.js';
+import razorbacks from './razorbacks.js';
 import insects from './insects.js';
 import plants from './plants.js';
 import slimes from './slimes.js';
@@ -31,7 +32,7 @@ import soldiery from './soldiery.js';
 import lords from './lords.js';
 
 export const FAMILIES = {}, KINDS = {};
-for (const f of [bones, spectres, heads, gaol, knights, regents, pestilence, servants, constructs, mimics, casters, bats, beasts, insects, plants, slimes, deep, drakes, demons, frost, sky,
+for (const f of [bones, spectres, heads, gaol, knights, regents, pestilence, servants, constructs, mimics, casters, bats, beasts, razorbacks, insects, plants, slimes, deep, drakes, demons, frost, sky,
   lycans, ghouls, rogues, merfolk, wisps, cutpurses, magi, citydead, soldiery, lords]) {
   FAMILIES[f.id] = f;
   for (const [k, v] of Object.entries(f.kinds || {})) { if (KINDS[k]) throw new Error('foe kind ' + k + ' is in two families'); KINDS[k] = { ...v, family: f.id }; }

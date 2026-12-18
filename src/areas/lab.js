@@ -110,6 +110,7 @@ const ROOM = {
     K.wall('lead_wiped_seams', 0, 0, 119, 24, 0.78).band('pipe_forest', 1, 118, 23, { dim: 0.48 });
     K.prop('pipe_riser', 30, 23).prop('pipe_riser', 90, 23).prop('lead_pigs', 48, 23).prop('slag_bucket', 70, 23).prop('green_puddle', 68, 23).prop('extras/green_seep', 46, 20).prop('extras/verdigris_drip', 72, 19).prop('extras/rust_bloom', 59, 16).prop('valve_wheel', 59, 19);
     K.candles(23, 28, 92);
+    K.foe('ironmaw', 26, 23);
     K.foe('quicksilver', 48, 23).foe('quicksilver', 70, 23);
   },
   // The Pulley Shaft: three platforms hung on their chains between the vat hall and the flue's foot. An imp, and a drop.
