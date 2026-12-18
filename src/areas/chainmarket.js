@@ -77,6 +77,7 @@ const ROOM = {
     back(K, 'cm_standard_rule_wall', 'par_s_scales');
     K.prop('sc_cloth_bale', 8, 20).prop('sc_weights_stand', 3, 23).prop('sc_sack_heap', 26, 23).prop('sc_f_weights_pair', 13.5, 17).prop('sc_f_weights_pair', 36, 11).prop('sc_barrel', 37, 23).prop('sc_counting_table', 33, 11).prop('extras/chain_post', 25.5, 23).prop('sc_w_scales_sign', 34, 8).prop('sc_w_weights_rack', 4, 16);
     K.candles(23, 2, 22); K.candles(11, 37);
+    K.foe('chainback', 31, 11);
     K.foe('blinker', 20, 23);
   },
   // The Duke's Gate: quiet. His colours on the wall, his gate at the west end, the grate down to the wharf. Over the

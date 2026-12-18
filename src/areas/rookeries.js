@@ -153,6 +153,7 @@ const ROOM = {
     K.prop('sc_f_pigeon_crate', 20, 73).prop('sc_x_straw_heap', 34, 73).prop('sc_f_ladder_lean', 4, 73, { dim: 0.3 }).prop('sc_f_straw_pallet', 12, 61).prop('sc_f_pigeon_crate', 34, 45).prop('sc_x_straw_heap', 12, 53).prop('sc_x_straw_heap', 16, 37).prop('sc_f_sack_bundle', 30, 28).prop('sc_f_crate_stack', 20, 28).prop('sc_f_pigeon_crate', 14, 22).prop('extras/ex_feather_scatter', 22, 73).prop('extras/ex_feather_scatter', 20, 37).prop('extras/ex_bird_lime', 30, 22);
     K.candles(73, 6, 34); K.candles(37, 5, 34); K.candles(22, 5, 34);
     K.ent('chest', 20, 9, { item: 'arms', id: r.id, far: true });
+    K.foe('rimeback', 14, 73);
     K.foe('snatcher', 5, 61).foe('knifeman', 20, 37);
   },
   // The Pigeon Lofts: the roofs stepping down east from the tower's door to the Low Road Gate. Two yards between them,

@@ -168,6 +168,7 @@ const ROOM = {
     K.prop('sc_w_iron_patch', 20, 15).prop('sc_f_tar_barrel', 36, 23).prop('sc_x_slag_blocks', 31, 20).prop('sc_w_louvre_vent', 30, 8).hang('sc_c_chain_hook', 20, 2).hang('sc_c_smoke_baffle', 30, 2).prop('extras/ex_rust_run_hasp', 26.5, 21).prop('extras/ex_soot_streak_flue', 14, 16);
     K.candles(23, 4, 12); K.candles(11, 36);
     K.ent('chest', 36, 11, { item: 'gold', id: r.id });
+    K.foe('slagmane', 17, 11);
     K.foe('burnt', 28, 11);
   },
   // The Gutted Floors: a tenement the stack was built through, two burnt floors with holes in them and the rubble under

@@ -104,6 +104,7 @@ const ROOM = {
     for (const y of [41, 53]) K.band('tomb_recesses', 1, 16, y, { dim: 0.5, dx: y * 5 });
     K.prop('chest_tomb', 30, 73).prop('grave_cross', 34, 73).prop('mourner_statue', 32, 35).prop('broken_saint', 6, 41).prop('veiled_cross', 34, 18).prop('hand_bier', 30, 47).prop('pitch_torch', 36, 68).prop('pitch_torch', 3, 36).prop('pitch_torch', 36, 30).prop('extras/web_b', 36, 5).prop('extras/salt_bloom', 10, 50);
     K.candles(73, 32); K.candles(41, 3); K.candles(23, 24); K.candles(47, 36); K.candles(59, 34);
+    K.foe('ossuarch', 29, 47);
     K.foe('shade', 9, 38).foe('shade', 30, 56).foe('chatterskull', 12, 53);
   },
   // The Ossuary Chantry: a dead end under the aisle with a chantry altar and something worth taking from it. It is kept.
