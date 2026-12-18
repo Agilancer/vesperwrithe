@@ -4,7 +4,7 @@
 //   node tools/art/title.mjs <out dir>   writes them alone, for a look
 import fs from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { Img, clamp, smooth, hash, fbm, bayer, rgb } from './px.mjs';
+import { Img, C, clamp, smooth, hash, fbm, bayer, rgb } from './px.mjs';
 import { ENV as E, HERO as H, INK } from './palette.mjs';
 
 // ---- a plain PNG reader (8-bit RGB or RGBA, not interlaced): enough for the source picture
@@ -107,23 +107,46 @@ export function glow(w, h) { const img = new Img(w, h), [cx, cy] = HOT;
     img.px(x, y, c); }
   return img; }
 
-// ---- fog: long level banks. Each has a flat top lip the light catches and a ragged underside that trails away in
-// steps; three tones, no islands and no holes. `bank` paints one on its own (the banks that lap the name's flanks);
-// `banks` strews several along a strip that wraps (the drifting layers); `ground` is the one that lies along the foot.
-function paintBank(img, cx, cy, L, T, seed, R, wrap) {
-  for (let x = -L; x <= L; x++) { const u = x / L, e = (1 - u * u) ** 0.55, run = Math.floor((x + L) / 9);
-    const top = Math.round(cy - T * 0.4 * e * (0.82 + 0.18 * Math.sin(x / 31 + seed))), bot = Math.round(cy + T * 0.6 * e * (0.6 + 0.4 * hash(run, seed, 5)) * (0.72 + 0.28 * hash(Math.floor((x + L) / 31), seed, 9)));
-    if (bot - top < 1) continue; const xx = wrap ? ((Math.round(cx + x) % img.w) + img.w) % img.w : Math.round(cx + x);
-    for (let y = top; y <= bot; y++) { const d = (y - top) / Math.max(1, bot - top); img.px(xx, y, y - top < (e > 0.5 ? 2 : 1) ? R[2] : d < 0.58 ? R[1] : R[0]); } }
-}
-export function bank(L, T, seed, R) { const img = new Img(L * 2 + 2, T + 2); paintBank(img, L + 1, Math.round(T * 0.42) + 1, L, T, seed, R, false); return img; }
-export function banks(w, h, seed, R, o = {}) { const img = new Img(w, h), n = o.n ?? 5;
-  for (let q = 0; q < n; q++) { const L = Math.round((o.len ?? 90) * (0.6 + 0.8 * hash(q, seed, 1))), T = Math.round((o.thick ?? 22) * (0.6 + 0.6 * hash(q, seed, 2)));
-    paintBank(img, ((q + 0.3 + 0.5 * hash(q, seed, 3)) / n) * w, T * 0.5 + 2 + hash(q, seed, 4) * (h - T - 6), L, T, seed + q * 7, R, true); }
+// ---- fog. Real fog has no outline: it is a thickness of air, thin at its edges and deeper inside, drawn out level
+// by the wind into long skeins that curl where they tear. Each layer here is a density field (lattice noise that
+// wraps across, stretched level, bent by a slower field so its skeins curl), and the density is shown the only way
+// the game shows a thing half there: an ordered screen. Thin fog is a few pixels in sixteen, deep fog is whole, and
+// its tones step up through the same screen, so two layers drifting at different speeds show through one another
+// and churn. Every layer is painted twice from one field: in the night's tones, and `_lit` in moon teal; the game
+// lays the lit one over the dark one only where the light behind the bell reaches (`fog_mask`), so the fog brightens
+// as it drifts through the light and its beams.
+const lat = (x, y, s, px) => { const xi = Math.floor(x), yi = Math.floor(y), fx = smooth(x - xi), fy = smooth(y - yi), hv = (a, b) => hash(((a % px) + px) % px, b, s); return (hv(xi, yi) * (1 - fx) + hv(xi + 1, yi) * fx) * (1 - fy) + (hv(xi, yi + 1) * (1 - fx) + hv(xi + 1, yi + 1) * fx) * fy; };
+function field(w, h, seed, o) { const sx = o.sx, sy = o.sy, P = Math.max(1, Math.round(w / sx)), d = new Float32Array(w * h), warp = o.warp ?? 0.9;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = (x / w) * P, v = y / sy;
+    const bx = (lat(u * 0.5, v * 0.6, seed + 50, Math.max(1, P >> 1) || 1) - 0.5) * warp, bv = (lat(u, v * 0.8, seed + 60, P) - 0.5) * warp * 1.3;   // the bend: slow, and stronger up and down
+    const n = lat(u + bx, v + bv, seed, P) * 0.5 + lat((u + bx) * 2, (v + bv) * 2.2, seed + 9, P * 2) * 0.27 + lat((u + bx * 1.5) * 4, (v + bv) * 4.6, seed + 21, P * 4) * 0.15 + lat(u * 8, v * 9, seed + 33, P * 8) * 0.08;
+    const t = (y + 0.5) / h, env = o.env === 'floor' ? clamp(t * 1.25) ** 1.5 * 1.25 : o.env === 'puff' ? Math.sin(t * Math.PI) ** 0.7 * (1 - Math.abs((x + 0.5) / w * 2 - 1) ** 2.2) : Math.sin(t * Math.PI) ** 0.75;
+    d[y * w + x] = o.env === 'floor' ? n * 0.55 + env - (1 - o.dens) : (n - (1 - o.dens)) * 3.4 * env + (env - 1) * 0.25; }
+  return d; }
+// one field, any number of ramps: thin fog screens in (R[0] alone), then the tones step up through the screen
+function mist(w, h, d, R, thin = 0) { const img = new Img(w, h), n = R.length;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = d[y * w + x]; if (v <= 0) continue; const b = bayer(x, y);
+    if (v < 0.3 && v / 0.3 < b) continue;                                   // the edge: fewer and fewer pixels, never a line
+    if (thin && b > thin + clamp(v - 0.7) * 0.25) continue;                 // fog in front of the name never closes: it is seen through
+    const f = clamp((v - 0.2) / 0.8) * (n - 1), i = Math.floor(f); img.px(x, y, R[Math.min(n - 1, f - i > 0.25 + b * 0.5 ? i + 1 : i)]); }
   return img; }
-export function ground(w, h, seed, R) { const img = new Img(w, h), top = (x) => { const a = (x / w) * Math.PI * 2; return Math.round(h * 0.3 + Math.sin(a * 2 + seed) * h * 0.1 + Math.sin(a * 5 + seed * 2) * h * 0.06 + (hash(Math.floor(x / 7), seed, 3) > 0.6 ? 1 : 0)); };
-  for (let x = 0; x < w; x++) { const t = top(x), t2 = top((x + 150) % w) + Math.round(h * 0.26); for (let y = t; y < h; y++) img.px(x, y, y - t < 2 ? R[2] : y < t2 ? R[1] : y - t2 < 1 ? R[2] : R[0]); }
+// where the light reaches: whole behind the bell, screened out with distance, further along the beams
+export function fogMask(w, h) { const img = new Img(w, h), [cx, cy] = HOT, ON = C('#ffffff');
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, r = Math.hypot(dx / (w * 0.47), dy / (dy < 0 ? cy * 1.0 : (h - cy) * 0.98));
+    let ray = 0; if (dy > 4) { const a = Math.atan2(dx, dy); for (const [b, hw, st] of BEAMS) if (Math.abs(a - b) < hw) ray = Math.max(ray, st); }
+    const t = (1 - r) * 1.9 + ray * 0.35 * clamp(1.2 - r) + (fbm(x / 50, y / 26, 13, 3) - 0.5) * 0.35; if (t > bayer(x, y) * 1.02 + 0.02) img.px(x, y, ON); }
   return img; }
+const NIGHTFOG = { far: [E.sky[1], E.sky[2], E.sky[3]], mid: [E.sky[2], E.sky[3], E.sky[4], E.mist[1]], near: [E.sky[3], E.sky[4], E.sky[5], E.mist[1]], front: [E.sky[4], E.mist[1], E.sky[6], E.mist[2]] };
+const LITFOG = { far: [E.sky[3], E.ice[1], E.ice[2]], mid: [E.ice[1], E.ice[2], E.ice[3], E.ice[4]], near: [E.ice[1], E.ice[2], E.ice[3], E.ice[4]], front: [E.ice[2], E.ice[3], E.ice[4], E.ice[5]] };
+function fogs() { const out = {}, add = (name, w, h, seed, tone, o) => { const d = field(w, h, seed, o); out[name] = mist(w, h, d, NIGHTFOG[tone], o.thin); out[name + '_lit'] = mist(w, h, d, LITFOG[tone], o.thin); };
+  add('fog_far', 512, 150, 3, 'far', { sx: 170, sy: 30, dens: 0.6, env: 'band' });
+  add('fog_mid', 512, 120, 11, 'mid', { sx: 128, sy: 20, dens: 0.58, env: 'band', warp: 1.1 });
+  add('fog_wisp', 512, 56, 41, 'front', { sx: 102, sy: 9, dens: 0.56, env: 'band', warp: 1.3, thin: 0.5 });
+  add('fog_near', 512, 96, 23, 'near', { sx: 128, sy: 22, dens: 0.5, env: 'floor' });
+  add('bank_l', 200, 44, 5, 'front', { sx: 66, sy: 10, dens: 0.72, env: 'puff', warp: 1.2, thin: 0.56 });
+  add('bank_r', 176, 40, 17, 'front', { sx: 58, sy: 9, dens: 0.72, env: 'puff', warp: 1.2, thin: 0.56 });
+  add('bank_low', 240, 36, 29, 'front', { sx: 80, sy: 8, dens: 0.7, env: 'puff', warp: 1.2, thin: 0.56 });
+  return out; }
 
 // a four-point glint in three sizes, for the gold
 export function glints() { const G = [E.ice[6], E.gold[5]], out = [];
@@ -136,11 +159,7 @@ export function bakeTitle() {
   return {
     logo: big, logo_lit: lit(big), logo_s: small, logo_s_lit: lit(small),
     glow: glow(448, 250),
-    fog_far: banks(512, 150, 3, [E.sky[1], E.sky[2], E.sky[3]], { n: 6, len: 120, thick: 34 }),
-    fog_mid: banks(512, 110, 11, [E.sky[3], E.sky[4], E.mist[1]], { n: 5, len: 96, thick: 24 }),
-    fog_wisp: banks(512, 44, 41, [E.sky[4], E.mist[1], E.mist[2]], { n: 4, len: 58, thick: 9 }),
-    fog_near: ground(512, 90, 23, [E.sky[3], E.sky[4], E.mist[1]]),
-    bank_l: bank(92, 26, 5, [E.sky[4], E.mist[1], E.mist[2]]), bank_r: bank(80, 22, 17, [E.sky[4], E.mist[1], E.mist[2]]), bank_low: bank(120, 20, 29, [E.sky[4], E.mist[1], E.mist[2]]),
+    fog_mask: fogMask(448, 250), ...fogs(),
     glint0: g[0], glint1: g[1], glint2: g[2],
   };
 }
