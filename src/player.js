@@ -56,8 +56,9 @@ export const hbox = (p) => {
 export const atkPower = () => WEAPONS[G.save.equip].atk + gift('atk') + Math.floor(stat('str') * 0.6);
 const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; } };
 // the animation as drawn: the casting pose is laid over whatever his legs are doing (p.over), everything else is p.anim
-const shownName = (p) => p.over || p.anim;
-const shownT = (p) => (p.atk ? p.atk.t : p.over && p.over !== 'castRun' ? p.castAt : p.at);
+// p.pose: a frame held from outside, while he works one of the city's machines (enemies.js updateMech)
+const shownName = (p) => (p.pose ? p.pose.anim : p.over || p.anim);
+const shownT = (p) => (p.pose ? p.pose.t : p.atk ? p.atk.t : p.over && p.over !== 'castRun' ? p.castAt : p.at);
 // push the scarf tails: an impulse that grows towards the tips
 const kick = (p, vx, vy) => { for (const tail of [p.scarf, p.scarf2]) for (let i = 1; i < tail.length; i++) { const k = i / tail.length; tail[i].px -= vx * k; tail[i].py -= vy * k; } };
 // he has turned round: the tails are not put behind him, they are thrown there. For a few ticks they may cross his

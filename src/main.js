@@ -18,13 +18,14 @@ import { text } from './font.js';
 import { AREA } from './castle.js';
 import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
-import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop } from './ui.js';
-import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch } from './audio.js';
+import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
+import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft } from './audio.js';
 import { makeTitle } from './title.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
 import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 import { makePostFx } from './postfx.js';
+import { updateOrb, drawOrb, drawOrbUnder, spawnOrb } from './soulorb.js';
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
@@ -91,16 +92,25 @@ function zoomCheck() {
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 // the area's name goes up as he comes into it, not at every door inside it
-function arriveArea() { const r = G.room, a = r.area || r.id; if (a !== G.areaShown) { G.areaShown = a; G.banner = { text: r.name, t: 0 }; } if (r.kind === 'boss') musicPrefetch(bossTrack(r)); }
-// What plays, chosen every tick: the death cue while he lies dead, a boss's theme while one is awake, the fanfare once
-// one falls (then the area's own again), the ambush theme while a scenario holds the doors, the shop's at a counter,
-// and otherwise the area's. A change of area fades the old track out and brings the new one up (src/audio.js).
-let wasFighting = false, victory = false;
+// In a room where a lord waits (an arena, or the road's and the hall's open ground) its theme is fetched and the victory
+// cue is fetched and decoded, so the cue can cut in the instant the lord falls.
+function arriveArea() {
+  const r = G.room, a = r.area || r.id; if (a !== G.areaShown) { G.areaShown = a; G.banner = { text: r.name, t: 0 }; }
+  if (r.kind === 'boss' || (G.boss && !G.boss.dead)) { musicPrefetch(bossTrack(r)); musicPreload('victory'); }
+}
+// What plays, chosen every tick: the death cue while he lies dead, a boss's theme while one is awake, the victory cue the
+// moment one falls (the fight's music is cut, not faded), the ambush theme while a scenario holds the doors, the shop's
+// at a counter, and otherwise the area's. A change of area fades the old track out and brings the new one up; the
+// victory cue hands back to the area's theme by a crossfade begun under its last chord (src/audio.js).
+const XF_AT = 1.6, XF = 3.6;   // the crossfade starts this many seconds before the cue ends, and takes this long
+let wasFighting = false, victory = 0, pick = null;
 function score() {
   const r = G.room, p = G.player; if (!r) return;
-  const f = fighting(); if (wasFighting && !f && G.boss && (G.boss.dead || G.boss.state === 'death')) victory = true; wasFighting = f;
-  if (f || (p && p.dead)) victory = false; else if (victory && musicDone()) victory = false;
-  music(p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? 'miniboss' : G.shop ? 'shop' : roomTrack(r));
+  const f = fighting(); if (wasFighting && !f && G.boss && (G.boss.dead || G.boss.state === 'death')) victory = G.tick || 1; wasFighting = f;
+  if (f || (p && p.dead)) victory = 0;
+  else if (victory) { const left = musicLeft('victory'); if ((left !== null && left < XF_AT) || musicDone() || G.tick - victory > 60 * 22) { victory = 0; musicRelease('victory'); } }   // (22 s: it never came)
+  const next = p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? 'miniboss' : G.shop ? 'shop' : roomTrack(r);
+  music(next, pick === 'victory' && next !== 'gameover' ? { xfade: XF } : undefined); pick = next;
 }
 function goRoom(id, x, y, face) {
   enterRoom(id); const p = G.player;
@@ -147,6 +157,7 @@ function update() {
   if (G.menu) { updateMenu(); return; }
   if (G.warpSel) { updateWarp(); return; }
   if (G.shop) { updateShop(); return; }
+  if (G.got) { updateGot(); return; }   // the notice of a relic found, or of a machine worked: the world waits while he reads it
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
   if (G.cut) { walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead && !G.rite) { openMenu(); return; }
@@ -155,7 +166,7 @@ function update() {
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
   { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
   { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
-  updatePlayer(); crossHatch(); updateDoors(); updateEnemies(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  updatePlayer(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
@@ -247,6 +258,7 @@ function render() {
   drawPools(w, 'tiles', cx, cy);
   drawLiquidsBack(w, cx, cy);      // the body of a river in the wood, behind everyone in it (src/enemies.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
+  drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawProps(w, cx, cy);
   drawFx(w, cx, cy, false);
@@ -257,6 +269,7 @@ function render() {
   drawEnemies(w, cx, cy);
   drawPlayer(w, cx, cy);
   drawMagic(w, cx, cy);
+  drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
   drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
@@ -267,14 +280,14 @@ function render() {
   if (G.room.dark) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
   post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
-  if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); drawTouch(ctx); }
+  if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
 
 let last = 0, acc = 0, running = false, started = false;
 // Leaving the page (another tab, the home screen, a call, the lock button): write the save at once, let go of every
 // held input and open the book, so nothing is lost and he is not standing among the dead when the player comes back.
-function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && !G.shop && !G.cut && G.player && !G.player.dead && running) openMenu(); storeSave(); }
+function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && !G.shop && !G.got && !G.cut && G.player && !G.player.dead && running) openMenu(); storeSave(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else { last = performance.now(); acc = 0; } });
 addEventListener('pagehide', away);
 // on a phone nothing but the game should answer a finger: no page scroll or pull-to-refresh, no pinch, no long-press menu

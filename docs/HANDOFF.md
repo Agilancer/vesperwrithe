@@ -17,6 +17,37 @@ picking the project up, human or Claude.
   owed-life segment; the touch stick still covers Straker at a room's left edge (older than this pass); relic text does
   not name the device's button; the warp chooser and the boss's life bar in `src/main.js` are still plain veils.
 
+### Boss victory, the soul orb, relics and the city's machines · 18 December 2026
+
+* *Victory cue.* Every boss room preloads `crowned_in_stone` (the `victory` track; `musicPreload`/`musicRelease` in
+  `src/audio.js` keep it out of the cache eviction). At the kill the area music cuts and the cue starts at once; the
+  area theme crossfades back in over its last seconds (`score()` in `src/main.js`).
+* *The soul orb* (`src/soulorb.js`). It rises out of the dead boss, bursts (two rings, stars, sparks), then sinks to hover
+  on the floor clear of the corpse. When he touches it the motes burst out, spiral and come back into him, and he gains
+  one to three levels' worth of XP. The portcullis holds until then (`orbHolds()`, `updateBar` in `src/enemies.js`).
+* *Relics he picks up* open a notice plate (`openGot`/`drawGot` in `src/ui.js`) that says what it is and does. ENTER,
+  START or the touch button opens the book's new **Relics** page on it. The page is a grid of all 24 slots: city keys
+  first, then the castle's relics; unfound ones are "?" sockets. It shows the description (`LOOK`), what the relic does,
+  HOW (with the device's own keys) and where it was found (`src/relics.js`).
+* *The winch and the sluice are machines now, not items* (`MECH` in `src/relics.js`, `updateMech`/`drawMech` in
+  `src/enemies.js`, art `tools/art/packs/relics.mjs`, atlas `relics`).
+  * He presses UP by the machine and hauls it two-handed (heavy_stand f2 to f3).
+  * The winch takes three pumps of its lever, then its catch slams and the chain into the ceiling runs. It is drawn
+    in layers (trestle, ratchet wheel, lever, pawl). Each pump turns the wheel and the pawl clicks over a tooth. When the
+    catch trips, the pawl is thrown off and the wheel spins back as the chain runs out (`e.rot` in `src/enemies.js`).
+  * The headstock takes three pulls of a sixth of a turn. A red spoke shows how far it has gone, and the threaded stem
+    and its red collar climb out of the gearbox.
+  * Then a plate says what it opened. UP by a done machine repeats that.
+* *Critics, round 1 (the one round asked for):* both said REVISE. Their notes were applied without a second round, among
+  them:
+  * the order of the messages;
+  * a local touch flash in place of the full-screen white;
+  * rings and 2 px motes;
+  * the machines redrawn (it was a ship's helm before) and given two hands;
+  * the Relics grid;
+  * 44 pt plate buttons on phones, with the touch pad and the area banner hidden under the plate;
+  * the icons that failed at size.
+
 ### Castle wing art libraries · 18 December 2026
 
 The Thorn Conservatory's library is done: 174 pieces, both critics approved in round 3 (`docs/CONSERVATORY_ART.md`).
@@ -938,6 +969,15 @@ Lessons for the next person running this loop:
 * Give each stream exact file ownership and forbid commits; one integrator bakes, tests and commits.
 
 ## 7. Known issues and open critic items
+
+**Boss victory, relics and machines (18 December 2026), left open:**
+
+* No camera pan to the gates a machine opens.
+* A city key's "WILL OPEN" text does not change once the gate is open.
+* The music is not ducked under the plate.
+* The corpse's runes do not dim when the soul leaves.
+* The gold +N on the orb's XP is unlabelled.
+* The machines' round-1 fixes were never shown to the critics again.
 
 **The third fix pass (after critic round 2) was cut short at the owner's instruction to merge.** What it did:
 

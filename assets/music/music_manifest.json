@@ -740,20 +740,19 @@
     },
     {
       "id": "victory",
-      "title": "Crown of Iron and Bone",
+      "title": "Crowned in Stone",
       "files": {
-        "mp3": "assets/audio/music/crown_of_iron_and_bone.mp3",
-        "ogg": "assets/audio/music/crown_of_iron_and_bone.ogg"
+        "mp3": "assets/audio/music/crowned_in_stone.mp3",
+        "ogg": "assets/audio/music/crowned_in_stone.ogg"
       },
-      "bpm": 120,
-      "duration_seconds": 37.8,
+      "duration_seconds": 18.0,
       "loop": false,
-      "gain": 0.7,
-      "fade_seconds": 0.25,
+      "gain": 0.72,
+      "fade_seconds": 0.02,
       "assigned_areas": [
-        "Boss Defeated / Victory fanfare (src/main.js)"
+        "Boss Defeated / Victory fanfare (src/main.js): cuts the fight's music the moment the boss falls, then the area's music crossfades back in over its last seconds"
       ],
-      "notes": "Triumphant 120 BPM non-looping gothic orchestral boss victory fanfare featuring soaring brass horns, baroque harpsichord flourishes, resonant cathedral pipe organ, sweeping orchestral strings, and crisp timpani rolls resolving on a heroic chord."
+      "notes": "18-second boss victory cue. Pinned in memory (musicPreload) from the moment he enters a boss area, so it starts on the frame the boss dies."
     },
     {
       "id": "credits",
