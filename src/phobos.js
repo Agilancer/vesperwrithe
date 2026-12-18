@@ -415,7 +415,7 @@ function buildStreet(r) {
   if (hub) r.ent('sign', W / 2 - MARK_W / 2 - 2, FL, { text: (HUBS[A.id] || A.name).toUpperCase() });
 }
 // the places that matter, named where he stands in them
-const HUBS = { barbican: 'Barbican Yard', chainmarket: 'The Chainmarket Square', cinder: 'The Burnt Chandlery', rookeries: 'Washing Galleries', barracks: 'The Parade Ground', boneyards: 'The Charnel House', wharf: 'The Great Sluice', tanners: 'The Dye Works', magesrise: 'The Warded Tower', dukesrow: 'The Ducal Gardens', approach: 'The Switchbacks' };
+const HUBS = { barbican: 'Barbican Yard', chainmarket: 'The Chainmarket Square', cinder: 'The Burnt Chandlery', rookeries: 'Washing Galleries', barracks: 'The Parade Ground', boneyards: 'Lych Row', wharf: 'The Great Sluice', tanners: 'The Dye Works', magesrise: 'The Warded Tower', dukesrow: 'The Ducal Gardens', approach: 'The Switchbacks' };
 // The Castle Gate: the last of the city. The arena's door at its west, the gate across the middle (it opens when
 // seven of the city's lords are dead), and the road beyond at its east end.
 function buildCastleGate(r) {

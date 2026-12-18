@@ -50,7 +50,24 @@ the castle's `layout()`). `tools/check_castle.mjs` knows a drop-only hatch (`dro
 - Changed rooms were looked at in overview and three in the play camera (one on a phone), all `no console errors`;
   nobody PLAYED them through with the pad.
 
-**Areas to build next, in play order, libraries finished:** Bone Yards, Drowned Wharf, Tanners' Steps, Mages' Rise,
+**The Bone Yards (done, `src/areas/boneyards.js`, plan `layBoneyards`).** Laid out whole by hand: 12 designed rooms and
+the lord's side rooms (23 rooms in all). Lych Row (hub, 2) under the charnel house; the Yew Walk (6) to the Charnel Gate's
+lodge (3); under them the Bone-Hole (7, font i), the Old Crypt (8, snuff) and the two-level Charnel Range (9, ambush);
+the Sunken Way (a) down the east wall to the postern yard (5); over them the Terrace of Mausolea (b, vigil), the Pyre House
+(c), the Bell Tower (d), the Warden's lodge (e, font k) and his yard (f). The Yew Walk's tiers are sheer on the west, so
+the road to the lord is hub, down to the Range, the Sunken Way up to the gate's lodge, back west onto the tiers, the
+Terrace, the tower. Short ways back: the tiers' face and the tower's foot drop into Lych Row; the Warden's strongroom
+drops to the wayring h over the gatehouse. The Charnel Gate (to the Mages' Rise) and the postern (to the Barracks) are
+seen long before the key. The directive's two critics: REVISE, REVISE, then both APPROVE in round 3. `check_phobos` 0;
+every room shot desktop, three on a phone, `no console errors`.
+*Left, honestly:* nobody played it through with the pad (shots, the checkers and one telemetry run only); the Range's
+north-east sky has no high destination; after the first trip there is no lasting way UP from Lych Row to the Terrace
+(wayring j and the Sunken Way are the way back); stepping west off the Sunken Way's top tier onto the flight's foot at
+(33,60) may drop him a tier at a run (a jump recovers; a critic read it from the code, it was not played); the
+necromancer and skullknight debut in rooms shared with boneguards; the Sunken Way is the plainest room; the lord's yard
+(f) wears a heavy flint back wall over his module's own art; hub name on the map is now "Lych Row".
+
+**Areas to build next, in play order, libraries finished:** Drowned Wharf, Tanners' Steps, Mages' Rise,
 Dukes' Row, Castle Approach; then the castle's aqueduct, ossuary, armoury, conservatory, menagerie, mirrors, foundry,
 oubliette, keep. NOT observatory, ramparts, clock, spire (libraries unfinished).
 
