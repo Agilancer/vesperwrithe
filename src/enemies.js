@@ -144,7 +144,7 @@ let mechHeld = false;
 const placeName = () => { const r = G.room; return (r.area && AREA[r.area] && AREA[r.area].name) || r.name || ''; };
 const poseT = (anim, k) => { const d = ART.atlases.hero.anims[anim].dur; let t = 0; for (let i = 0; i < k; i++) t += Array.isArray(d) ? d[i] : d; return t; };
 const hold = (p, k) => { p.pose = { anim: 'heavy_stand', t: poseT('heavy_stand', k) }; };
-export const MECH_TOP = { winch: 68, sluice: 83 };   // how high the chain leaves the drum, the stem the gearbox
+export const MECH_TOP = { winch: 76, sluice: 83 };   // how high the winch's pawl post and the sluice's gearbox stand
 function mechDone(e, p) {
   e.work = null; e.done = true; mechHeld = false; force(null); p.pose = null;
   G.save.abil[e.abil] = true; (G.save.mflip = G.save.mflip || {})[e.abil] = e.flip; (G.save.where = G.save.where || {})[e.abil] = placeName(); storeSave();
@@ -165,29 +165,31 @@ function updateMech(e, p) {
     }
     return;
   }
-  if (p.dead || p.state === 'hurt') { e.work = null; mechHeld = false; force(null); p.pose = null; e.f = M.look === 'winch' ? 0 : e.f - (e.f % 4); return; }   // knocked off it: he can try again
+  if (p.dead || p.state === 'hurt') { e.work = null; mechHeld = false; force(null); p.pose = null; e.f = M.look === 'winch' ? 0 : e.f - (e.f % 4); e.pawl = 0; e.trip = false; return; }   // knocked off it: he can try again
   // first he steps to its side and faces it
   if (!w.set) { const gap = e.x + w.side * M.off - p.x; if (Math.abs(gap) > 3 && w.walk++ < 120) { force({ [gap > 0 ? 'right' : 'left']: true }); return; } w.set = true; p.x = e.x + w.side * M.off; }
   force({}); p.vx = 0; p.face = -w.side; const t = ++w.t;
   if (M.look === 'winch') {
-    // three pumps: his hands close on the grip, he hauls it down, the pawl clacks over a tooth and the lever rises again;
-    // the third trips the catch: a slam, dust, and the chain runs
+    // three pumps: his hands close on the grip, he hauls it down and the ratchet wheel turns with it (rot, degrees), the
+    // pawl rides up a tooth and drops behind it, and the lever rises again while the pawl holds the wheel; the third trips
+    // the catch: a slam, dust, the pawl is thrown off, and the wheel spins back as the chain runs out
     const P = 26, n = Math.floor(t / P), c = t % P;
     if (n < 3) {
       const last = n === 2;
       if (c < 10) { hold(p, 2); e.f = 0; }
-      else if (c < 18 || last) { hold(p, 3); e.f = c === 10 ? 2 : 3; if (c < 14) e.cs = (e.cs || 0) + 1.5; }
+      else if (c < 18 || last) { hold(p, 3); e.f = c === 10 ? 2 : 3; }
       else if (c < 22) { hold(p, 5); e.f = 2; }
       else { hold(p, 2); e.f = c < 24 ? 1 : 0; }
+      e.rot = n * 28 + (c < 10 ? 0 : c === 10 ? 18 : 28); e.pawl = c === 10 || e.trip ? 1 : 0;
       if (c === 4) sfx('clank');
       if (c === 10) { sfx('lever'); G.shake = Math.max(G.shake, 1.5); }
-      if (last && c === 12) { sfx('leverHome'); G.shake = Math.max(G.shake, 5); dust(e.x, e.y, 8); for (let i = 0; i < 6; i++) spawnFx('spark', e.x + rnd(-8, 8), e.y - rnd(54, 66)); }
+      if (last && c === 12) { e.trip = true; sfx('leverHome'); G.shake = Math.max(G.shake, 5); dust(e.x, e.y, 8); for (let i = 0; i < 6; i++) spawnFx('spark', e.x + rnd(-8, 8), e.y - rnd(54, 66)); }
       return;
     }
-    const u = t - 3 * P; e.f = 3;
+    const u = t - 3 * P; e.f = 3; e.pawl = 1;
     if (u > 6) p.pose = null;
     if (u === 0) sfx('chainrun');
-    if (u < 60) { e.cs = (e.cs || 0) + Math.max(0.5, 5 - u / 14); G.shake = Math.max(G.shake, 1.2); }
+    if (u < 60) { e.rot -= u < 14 ? 4 + u * 2.1 : Math.max(2, 33 - (u - 14) * 0.7); G.shake = Math.max(G.shake, 1.2); }
     if (u >= 56) mechDone(e, p);
     return;
   }
@@ -208,14 +210,23 @@ function updateMech(e, p) {
 }
 // the chain from the winch's drum, and the sluice's threaded stem, run up into the ceiling
 function mechCeil(e, top) { if (e.ceil == null) { let y = e.y - top; while (y > 0 && !solid(e.x, y - 1)) y -= 4; e.ceil = Math.max(0, y); } return e.ceil; }
+// the winch in layers (tools/art/packs/relics.mjs): its chain comes off the drum behind the wheel, on the side the lever is,
+// and moves with the wheel (the drum is 7.5 px round); then the trestle, the wheel turned to the nearest of its steps, the
+// lever, the pawl. The sluice's stem climbs out of its gearbox as the wheel turns, its red collar with it.
+const W_STEP = 9, W_N = 10, DRUM = 7.5, AXLE = 60;
 function drawMech(ctx, e, x, y, cy) {
-  const M = MECH[e.abil], top = MECH_TOP[M.look], yc = mechCeil(e, top) - cy, yb = y - top;
-  ctx.save(); ctx.beginPath(); ctx.rect(x - 8, yc, 16, yb - yc); ctx.clip();
-  if (M.look === 'winch') { if (ART.atlases.gates) { const o = Math.floor(e.cs || 0) % 16; for (let yy = yb - 16 + o; yy > yc - 16; yy -= 16) draw(ctx, 'gates', 'chain', x - 2, yy); } }
+  const M = MECH[e.abil], top = M.look === 'winch' ? AXLE : MECH_TOP.sluice, yc = mechCeil(e, top) - cy, yb = y - top, rot = e.rot || 0;
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 14, yc, 28, yb - yc); ctx.clip();
+  if (M.look === 'winch') { if (ART.atlases.gates) { const cx = x - DRUM * (e.flip ? -1 : 1), o = ((Math.floor((rot * Math.PI * DRUM) / 180) % 16) + 16) % 16; for (let yy = yb - 16 + o; yy > yc - 16; yy -= 16) draw(ctx, 'gates', 'chain', Math.round(cx) - 2, yy); } }
   else { const rise = (e.f || 0) * 2; for (let yy = yb + 8 - (rise % 8); yy > yc; yy -= 8) draw(ctx, 'relics', 'mech_stem', x, yy); }
   ctx.restore();
-  draw(ctx, 'relics', 'mech_' + M.look + '_' + e.f, x, y, e.flip);
-  if (M.look === 'sluice') draw(ctx, 'relics', 'mech_collar', x, yb - 2 - (e.f || 0) * 2);   // its stop collar climbs with the stem
+  if (M.look === 'winch') {
+    const k = ((Math.round(rot / W_STEP) % W_N) + W_N) % W_N;
+    for (const f of ['frame', 'wheel_' + k, String(e.f), 'pawl_' + (e.done ? 1 : e.pawl || 0)]) draw(ctx, 'relics', 'mech_winch_' + f, x, y, e.flip);
+    return;
+  }
+  draw(ctx, 'relics', 'mech_sluice_' + e.f, x, y, e.flip);
+  draw(ctx, 'relics', 'mech_collar', x, yb - 2 - (e.f || 0) * 2);   // its stop collar climbs with the stem
 }
 function updateProps() {
   const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = null;
