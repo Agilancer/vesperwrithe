@@ -801,10 +801,12 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   under the smaller logo; under a finger the name-entry page drops the logo for keys a thumb can hit. Two critic
   rounds, both approved in the second; their last notes (the left bank off the V, the crack as one forked line, the
   name plate widened, the tagline a step brighter) were applied unreviewed. Not judged from stills: the toll's sound
-  and the turn's timing. The fog was then repainted (owner: "cooler and more realistic"): each layer is a density field
-  shown as an ordered screen (soft skeins, no outlines), baked twice (night tones and a `_lit` moon-teal twin); the
-  title lays the lit twin over the dark one through `fog_mask`, so fog brightens as it drifts through the light. Fog in
-  front of the name is capped at about half cover so the letters always show. Not put to the critics. A title shot needs its own script (`tools/shot.mjs` skips the title with `play=new`).
+  and the turn's timing. The fog was then repainted twice. The first repaint (owner: "cooler and more realistic") showed each density field
+  as an ordered screen, and the owner threw it out: screened fog over a dithered glow is static. It is now the same
+  density fields painted as hard-edged bands of tone (scraps under a cluster dropped, no dither), still baked twice
+  (night tones and a `_lit` moon-teal twin laid through `fog_mask`, so fog brightens as it drifts through the light).
+  The fog is solid, so the flank banks stand clear of the letters. On a screen too short for three journeys and the
+  hint, the journeys close up and the hint gives way. Not put to the critics. A title shot needs its own script (`tools/shot.mjs` skips the title with `play=new`).
 * The title screen is no longer the 3D game's. `src/title.js` draws it on the game canvas in the game's pixels;
   `src/title.css` and `assets/ui/logo.webp` are gone. Nothing of the 3D game remains.
 * The castle entrance is a side-on cut through the gatehouse: drawbridge, gate tower, the gateway's throat with
