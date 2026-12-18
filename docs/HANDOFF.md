@@ -89,7 +89,28 @@ Sump is three cells of flat silt with no waded pool (the checker cannot model wa
 only the barred culvert. The frost-mage on the tower gallery idled 52% in telemetry. The lord's stagings stood 6 and 9
 rows up, out of a 4-row jump: crate steps were added in the arena's dressing, his module was not touched.
 
-**Areas to build next, in play order, libraries finished:** Tanners' Steps, Mages' Rise,
+**The Tanners' Steps (done, `src/areas/tanners.js`, plan `layTanners`).** Laid out whole by hand (22 rooms). In from
+the Wharf's lock (its wayring west of the gatehouse) to Skein Lane (hub, 2), the head of the hill. Under its west hatch
+the Great Steps (4, 2x2: two flights down the hillside, the tanners' store under the middle terrace); under its east
+hatch the drying lofts (5, snuff), which open on the Steps' head and, by a flap, on the room before the Dukes' gate
+(3, wayring h). The road to the lord: down the Steps, west along the Dye Culvert (6: waded channels, the outfall
+housing, font g at its end), then either the middle flap onto the dyers' cellar's skein rack or the far flap into the
+Woad Pits (9: deep liquor crossed on chained lids) and in by the cellar's door; the cellar (a, ambush), the Watch's
+guard room (b, quiet, font i), the Dye Works yard (d). Optional: the bark mill (7) and lime yard (8) over the culvert,
+a loop by two ladders; the pits' long west pit. Way on: the strongroom opens on the Watch's back stair (c), up behind
+a grille (`ph_quiet`) to the flap by the Dukes' gate. The two critics: REVISE, REVISE, both APPROVE in round 3.
+`check_phobos` 0, `check_castle` 0; every room shot desktop, three on a phone, `no console errors`. The hub names on
+the map are now "Skein Lane" and (Wharf) "The Fish Quay".
+*Left, honestly:* nobody played it through with the pad (shots, checkers, one telemetry run; the small fixes after
+round 3 were not seen by the critics). The pits' liquor is drawn as water (the only liquid there is), so they are woad
+pits; their long west pit asks 5-tile leaps with a 2-row rise, tight and unplayed. The lime yard is flat and its kiln
+is only a backdrop (a painted stair and stage with no collision, dimmed); the culvert's kiln and mill backdrops also
+paint stairs beside real ladders. The back stair (c) is one long flight in a 1x2 shaft. The mill has no window on the
+Steps. On the short road no font lies between the Wharf and font i (font g is at the culvert's far end); both
+wayrings are at the head of the hill. The cellar's resident witch stands 6 tiles from secret k's door. On a phone the
+flask and cast keys cover him as he comes in by an east door (system-wide). A watchman's cry can call a redspear in.
+
+**Areas to build next, in play order, libraries finished:** Mages' Rise,
 Dukes' Row, Castle Approach; then the castle's aqueduct, ossuary, armoury, conservatory, menagerie, mirrors, foundry,
 oubliette, keep. NOT observatory, ramparts, clock, spire (libraries unfinished).
 
