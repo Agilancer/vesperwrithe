@@ -1,0 +1,1834 @@
+{
+ "note": "The foundry art library; see docs/FOUNDRY_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_casting_floor": {
+    "title": "The casting hall: three firebrick relieving arches of unequal span over loam-rendered panels, high louvred vents, the travelling crane lifting a cope off its core at the pit kerb, a strickle sweeping a second core, a doorway on",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_furnace_bank": {
+    "title": "The furnace bank: a sooted, glaze-run back wall under the smoke hood, one furnace at work (a door cracked on a dull bath), one cold and being relined with scaffold and new brick, the stack foot",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_test_frame": {
+    "title": "The test hall: tall dark lancets in long toasted firebrick, a great bell dead-hung in an oak frame, a lesser frame with two small bells (one old), the stair to the striking gallery",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sil_stack": {
+    "title": "Silhouette (mid): the great stack and a furnace stack over the furnace-house roofs and ridge vents, smoke drifting left",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_gantry": {
+    "title": "Silhouette (near): the yard's oak gantry on A-trestles with its crab and a slung bell, moulding boxes stacked, a sheerlegs",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_pattern_shop": {
+    "title": "The pattern shop: upright oak boarding on battens, a high propped shutter, the rack of small patterns, a great wooden bell pattern on its stool, two strickle boards on pegs, the bench and shavings",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_tuning_shed": {
+    "title": "The tuning shed: oak framing in unequal bays with wattle panels and patches of daub, the line shaft, the tuning lathe with a bell clamped mouth up, a furred bell waiting on sand, the jib crane that lifts bells onto it",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_scrap_yard": {
+    "title": "The scrap yard: a rubble yard wall stepping down under the night, two unlike buttresses, the bell breaker over a condemned bell, the heap of broken bells, cribs of bronze pigs",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_bell_gallows": {
+    "title": "Silhouette (near): bells of four sizes hung at their own drops from a long gallows beam on three braced posts, one in a rope sling, a ladder, a barrow",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_sil_castle": {
+    "title": "Silhouette (far): Castle Velscour on its crag with its bell tower open, over the foundry's back roofs (the Approach's castle)",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_sand_store": {
+    "title": "The sand store: sand-lime render flaking off old brick, the loft on its beam and corbels, three bins of new sand, loam and burnt sand behind plank walls, a shovel, the riddle, the arch out",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_core_ovens": {
+    "title": "The core-drying ovens: a back wall of cast-iron stanchions at unequal bays, girts, riveted plates, wind bracing and a louvred vent under the roof purlins, a firebrick dado, a long oven with a door rolled aside and a bogie of cores run half in, a short oven shut, flues, the floor rails",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_charging_stage": {
+    "title": "The charging stage: smoke-greyed firebrick in buckstays and ties, two counterweighted charging doors, the timber stage on trestles with pigs and a barrow of scrap, the stair, a cold ladle on its stand",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_smoke": {
+    "title": "Silhouette (mid): three smoke columns of unlike weight leaning left on the wind from far stacks, a smoke bank over the roofs",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_kiln": {
+    "title": "Silhouette (mid): two bell-shaped firebrick kilns unlike in size, one smoking, the open drying shed between, a stack of faggots",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_belfry_works": {
+    "title": "The belfry works in one: the bell tower going up fills the strip, its stone stage and oak frame, the gin pole hoisting a bell, the scaffold carried on across the yard in lifts (boarded, braced, laddered), the next stones and the banker; the night only between",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_inscription_shop": {
+    "title": "The inscription shop: worn lime plaster between oak studs, a narrow window, carved vine friezes, the bench with a wax pot on a banked brazier and ornament moulds, the false bell taking its band of wax ornament, the drawing board with the bell set out full size in chalk, a high shelf of stamp boxes",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_loam_mill": {
+    "title": "The loam mill: rammed earth in lifts with the shuttering holes, the pan mill driven off the line shaft, loam heaped, a hair bale and a water tub for the mix, a barrow, the doorway",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_trusses": {
+    "title": "Silhouette (near): a new casting shed going up, its first truss raised on posts, the second being hauled up on its foot by a gin pole, timbers on trestles",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_far_hall": {
+    "title": "The far hall: the great casting hall seen deep across in its dark, three pointed stone diaphragm arches of unequal span on ashlar piers, a far crane bridge, a dull furnace mouth, bells on the floor",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_far_roofs": {
+    "title": "The night over the works: hard bands, two cloud banks drifting left with cold edges, the works' roofs far and low with a lantern, a stack and the yard gantry",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_sil_vent_roofs": {
+    "title": "Silhouette (mid): the roofs and their vents, a long louvred ridge lantern, a gabled lantern on a higher roof, a round cupola vent, a loft hoist with its pulley, a cistern on legs",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   }
+  },
+  "surfaces": {
+   "fo_firebrick_glaze": {
+    "title": "Buff firebrick in running bond with thin fireclay joints and heat-glaze runs at their own places (256 x 128)",
+    "w": 256,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fo_firebrick_vault": {
+    "title": "Sooted firebrick vault in English bond, hairline joints, soot-glazed rowlock ring courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fo_furnace_bank": {
+    "title": "Furnace bank (256 x 128): Flemish bond with vitrified headers, two buckstays and tie-rods at uneven places",
+    "w": 256,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fo_bronze_panels": {
+    "title": "Cast bronze plates of four widths, each with its own mouldings, verdigris streaked down from the bolts",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fo_loam_pit": {
+    "title": "Loam render over brick (256 x 128): trowel arcs, crazing, one small fall showing the brick",
+    "w": 256,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fo_scrap_bronze": {
+    "title": "Scrap-bronze heap (256 x 128): pigs side-on, end-on and tilted at their own places, two bell-lip sherds and a crown with canons. LAY only in stretches at most 256 x 128 (one crown on screen); larger runs alternate with fo_bronze_panels or fo_firebrick_glaze, or a large/bgobj covers every second copy; never a full-room fill",
+    "w": 256,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fo_rammed_sand": {
+    "title": "Rammed moulding sand (256 x 256): 12..16 px lifts under straight shuttering lines stepped at the board butts, seams, overlapping rammer dents",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "fo_pattern_racks": {
+    "title": "Pattern racks: wooden bell patterns stood mouth-down and strickle boards cut to a bell half-profile",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fo_crane_timber": {
+    "title": "Crane bent (256 x 256): an oak post, the runway beam, mirrored knee braces, on tarred weatherboarding",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "fo_bellframe_oak": {
+    "title": "Bell-frame oak (256 x 128): two different bays, braces housed into sill, head and posts, the far frame behind",
+    "w": 256,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fo_vent_louvres": {
+    "title": "Vent louvres (256 x 128): limewashed header-bond brick, three iron louvre frames and a bricked-up vent",
+    "w": 256,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fo_floor_pit_sand": {
+    "title": "Casting-pit sand (128): trodden crust, filled runner channels in section, rammed backing sand",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "fo_floor_glazed_brick": {
+    "title": "Heat-glazed firebrick floor: three floors laid one over another, glazed patches, bat hardcore",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "fo_floor_loam_earth": {
+    "title": "Loam-trodden earth: a foot-polished crust, trodden laminations, straw and grit, clods below",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "fo_floor_ingot_bed": {
+    "title": "Pig bed (128): pigs lying in their sand beds in section, each its own length, raked sand below",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "fo_floor_spatter": {
+    "title": "Gritstone flags of their own widths, solidified bronze spatter in blobs, on sand over clay (128)",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "fo_floor_crane_rail": {
+    "title": "Crane-rail floor (128): an iron rail on a longitudinal oak timber, chippings ballast below",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "fo_floor_charcoal": {
+    "title": "Charcoal and sand: a trodden crust over blocky charcoal lumps packed in sand",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "fo_floor_pit_cover": {
+    "title": "Pit cover (128): oak planks strapped with iron on end-on joists at their own places, the shored pit under",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "fo_ceil_crane_beams": {
+    "title": "Crane runway (128): a built-up oak girder, flitch plates, the crane rail on clips, sooted brick over",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "fo_ceil_smoke_hood": {
+    "title": "Smoke hood (128): corbelled soot-brown courses between two ribs of their own widths, a bullnosed lip bound in iron",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "fo_ceil_trusses": {
+    "title": "Roof trusses (128): king post and braces on a tie beam, an iron stirrup, a hoist chain looped up",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "fo_ceil_vent_lantern": {
+    "title": "Vent lantern (128): dirty panes in iron frames on an oak curb, broken and boarded panes",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "fo_ceil_pattern_loft": {
+    "title": "Pattern loft (128): joists at their own pitch, the boards, strickles and bell patterns stored on battens, a binder under",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "fo_ceil_bellframe": {
+    "title": "Bell frame (256 x 128): three ropes of their own lengths through iron bushes, sallies, a tail looped up, braced beams",
+    "w": 256,
+    "h": 128,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "fop_furnace_bank_top": {
+    "title": "Furnace-bank top: firebrick coping in two courses, a pier corbelled out under each end",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_crane_runway": {
+    "title": "Crane runway: the iron rail on an oak beam, on riveted iron knee brackets bolted to wall plates",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_loft_gallery": {
+    "title": "Pattern-loft gallery: deal boards and a moulded fascia on iron shelf brackets at its ends",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_pit_kerb": {
+    "title": "Pit kerb: an iron-nosed course of firebrick soldiers on a gritstone footing, flat-bottomed",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_ladle_stand": {
+    "title": "Ladle stand: a cast-iron box girder with trunnion seats on coved cast consoles bolted to wall plates at its ends",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_bellframe_beam": {
+    "title": "Bell-frame sill: heavy oak, washered bolts, a gudgeon strap, on padstones and gritstone corbels at its ends",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_sand_bin": {
+    "title": "Sand bin: moulding sand struck level, the boarded front down to its foot, corner posts with nailed iron bands, a draw hatch",
+    "h": 29,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_charging_platform": {
+    "title": "Charging platform: iron plates on firebrick, corbelled out in two long courses",
+    "h": 31,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_cooling_bench": {
+    "title": "Cooling bench: a bullnosed gritstone slab with a drip groove on two coursed gritstone piers at its ends",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_vent_ledge": {
+    "title": "Vent sill: a limewashed stone sill with a drip groove and lead flashing, on two iron bearers let into the wall",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_drying_stage": {
+    "title": "Mould-drying stage: a board deck on end-on joists and a bearer, on timber knees (wall post and raking brace)",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_lathe_gantry": {
+    "title": "Lathe gantry: a riveted I-girder with a flat flange on wall plates with riveted knee plates",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_scrap_crown": {
+    "title": "Scrap heap: a plank across its crown, broken bell pieces and pigs piled under it, its flanks sloped",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fop_ladle_bail": {
+    "title": "Ladle-bail platform: iron deck plates on a riveted channel, the bail's bosses under the eyes",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "fop_pattern_board": {
+    "title": "Hung pattern board: thick deal edge-joined, chamfered, a strickle profile cut on its east end",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "fop_charging_bucket": {
+    "title": "Charging bucket: a riveted iron bucket tapering to its foot, trunnion bosses, a drop-bottom latch",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "fop_bell_yoke": {
+    "title": "Bell's headstock: shaped oak, gudgeons at its ends, canon straps bolted down its middle",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "fop_slung_plank": {
+    "title": "Chain-slung plank: one oak plank in an iron stirrup at each end",
+    "h": 10,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "fob_reverb_furnace": {
+    "title": "The reverberatory furnace: firebox and fire door, a roof falling to the flue, buckstays and tie-rods, working doors on chains and counterweights, the tap hole, the flue into its banded stack (one door lifted on the bath: flames)",
+    "w": 354,
+    "h": 344,
+    "flames": [
+     [
+      58,
+      260
+     ],
+     [
+      135,
+      314
+     ]
+    ],
+    "anchor": [
+     177,
+     344
+    ],
+    "strakers": 5.38
+   },
+   "fob_travelling_crane": {
+    "title": "The travelling crane on its runway: firebrick piers and corbels, the trussed oak bridge on end carriages, the crab with drum, spur wheel and pinion, a new bell coming up in a chain sling",
+    "w": 400,
+    "h": 300,
+    "anchor": [
+     200,
+     300
+    ],
+    "strakers": 4.69
+   },
+   "fob_casting_pit": {
+    "title": "A bell in its casting pit, in section: the brick-lined pit, the core on its hearth, the cope lifted off on an oak gantry, the far side half dug, the strickle board stood by",
+    "w": 390,
+    "h": 335,
+    "anchor": [
+     195,
+     335
+    ],
+    "strakers": 5.23
+   },
+   "fob_test_frame": {
+    "title": "A great bell hung dead in an oak test frame: sills, posts, raking braces, the headstock strapped up under the cap, a sprung test hammer, a profile gauge",
+    "w": 296,
+    "h": 223,
+    "anchor": [
+     148,
+     223
+    ],
+    "strakers": 3.48
+   },
+   "fob_great_stack": {
+    "title": "The foundry's great stack: a panelled pedestal with its flue arch and cleaning door, the round tapering shaft of buff firebrick in irregular iron hoops, step irons, the corbelled crown and cap, smoke drifting left and tearing",
+    "w": 209,
+    "h": 340,
+    "anchor": [
+     104,
+     340
+    ],
+    "strakers": 5.31
+   },
+   "fob_lathe_house": {
+    "title": "The lathe house: a lean-to of oak framing and loam panels, the tuning lathe turned by a great hand wheel through bevel gears, an old bell clamped mouth up on it (verdigris run in streaks), the jib and its crab, a board of tuning forks",
+    "w": 320,
+    "h": 237,
+    "anchor": [
+     160,
+     237
+    ],
+    "strakers": 3.7
+   },
+   "fob_core_oven": {
+    "title": "The core-drying oven: a long firebrick oven under an iron-plate roof, its doors hung on a rail (one rolled aside), a bogie of loam cores run half in, the flue, a basket of coke at the firing hole",
+    "w": 354,
+    "h": 144,
+    "anchor": [
+     177,
+     144
+    ],
+    "strakers": 2.25
+   },
+   "fob_tower_frame": {
+    "title": "The bell tower going up: the rubble stage with long-and-short quoins, the oak frame on it, scaffold lashed at its face, the gin pole hoisting a bell",
+    "w": 290,
+    "h": 305,
+    "anchor": [
+     145,
+     305
+    ],
+    "strakers": 4.77
+   },
+   "fob_scrap_heap": {
+    "title": "The scrap heap of broken bells, built of its pieces: sherds of bell wall, broken-off crowns, dull pigs and clappers; the bell breaker tripod with its drop weight hoisted over a condemned bell",
+    "w": 374,
+    "h": 235,
+    "anchor": [
+     187,
+     235
+    ],
+    "strakers": 3.67
+   },
+   "fob_loam_mill": {
+    "title": "The loam mill: an iron pan on its brick plinth with two edge runners, the king shaft, crown wheel and pinion off the line shaft, a barrow tipping loam into the pan from its staging, the water tub, a hair bale",
+    "w": 294,
+    "h": 153,
+    "anchor": [
+     147,
+     153
+    ],
+    "strakers": 2.39
+   },
+   "fob_pattern_shop": {
+    "title": "The pattern shop front: an oak-boarded gable on a firebrick sill, the great doors stood open on a wooden bell pattern, the loft door and its hoist, a shuttered window, strickle boards leaned on the front",
+    "w": 296,
+    "h": 291,
+    "anchor": [
+     148,
+     291
+    ],
+    "strakers": 4.55
+   },
+   "fob_cooling_pit": {
+    "title": "The cooling pit: a new bell buried to its shoulder in sand inside the pit's brick kerb, the sheerlegs over it with the chain hooked into its canons, shovels stood in the sand, a riddle",
+    "w": 326,
+    "h": 225,
+    "anchor": [
+     163,
+     225
+    ],
+    "strakers": 3.52
+   },
+   "fob_founders_arch": {
+    "title": "The bell-founder's arch: a bell gable of toasted firebrick on a stone plinth, a bell hung in its round arch, stepped shoulders and a bell finial, the device (a bell between two strickle boards) in relief on its base",
+    "w": 194,
+    "h": 337,
+    "anchor": [
+     97,
+     337
+    ],
+    "strakers": 5.27
+   }
+  },
+  "scenery": {
+   "sf_alloy_scale": {
+    "title": "the alloy scale: copper weighed against bell weights",
+    "w": 50,
+    "h": 69,
+    "at": "floor",
+    "anchor": [
+     25,
+     69
+    ],
+    "strakers": 1.08
+   },
+   "sf_handbell_bench": {
+    "title": "a ring of handbells on a bench",
+    "w": 60,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     30,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_pig_crib": {
+    "title": "bronze pigs stacked in a crib",
+    "w": 45,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     22,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sf_broken_bell": {
+    "title": "an old bell broken open for the melt",
+    "w": 49,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     24,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sf_lantern_post": {
+    "title": "the founder's lantern on its post",
+    "w": 29,
+    "h": 97,
+    "flames": [
+     [
+      24,
+      20
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     14,
+     97
+    ],
+    "strakers": 1.52
+   },
+   "sf_drying_devil": {
+    "title": "a fire devil drying a loam cope",
+    "w": 52,
+    "h": 60,
+    "flames": [
+     [
+      15,
+      6
+     ],
+     [
+      10,
+      8
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     26,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sf_tongs_tree": {
+    "title": "crucible tongs and the pouring shank on an iron tree",
+    "w": 46,
+    "h": 68,
+    "at": "floor",
+    "anchor": [
+     23,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "sf_core_begun": {
+    "title": "a bell core begun in firebrick",
+    "w": 51,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     25,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_bell_sledge": {
+    "title": "a new bell roped on a sledge for the road",
+    "w": 54,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     27,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sf_bell_wheel": {
+    "title": "a bell wheel stood against a block",
+    "w": 60,
+    "h": 59,
+    "at": "floor",
+    "anchor": [
+     30,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sf_straw_spindle": {
+    "title": "a core begun in hay rope on its spindle",
+    "w": 65,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     32,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_pug_mill": {
+    "title": "the fireclay pug mill",
+    "w": 44,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     22,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sf_crucible_rack": {
+    "title": "new crucibles drying on a rack",
+    "w": 46,
+    "h": 43,
+    "at": "floor",
+    "anchor": [
+     23,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sf_loam_trough": {
+    "title": "the loam trough, a hoe in it",
+    "w": 58,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     29,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_rammer_rack": {
+    "title": "rammers stood in a sand box",
+    "w": 33,
+    "h": 56,
+    "at": "floor",
+    "anchor": [
+     16,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "sf_skimmer_tub": {
+    "title": "skimmers and a stirring pole in a tub",
+    "w": 33,
+    "h": 80,
+    "at": "floor",
+    "anchor": [
+     16,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "sf_beer_cask": {
+    "title": "small beer on its stillage",
+    "w": 43,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     21,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_clapper_chocks": {
+    "title": "a great clapper laid on chocks",
+    "w": 66,
+    "h": 15,
+    "at": "floor",
+    "anchor": [
+     33,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sf_firebrick_crib": {
+    "title": "new firebricks stacked in a crib",
+    "w": 47,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     23,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_sand_heap": {
+    "title": "a heap of riddled moulding sand, a shovel in it",
+    "w": 54,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     27,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_rope_reel": {
+    "title": "hemp for the cope lifts on its reel",
+    "w": 47,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     23,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_mortars": {
+    "title": "bronze mortars cast between bells",
+    "w": 48,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     24,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_cope_sherds": {
+    "title": "broken pieces of a loam cope",
+    "w": 47,
+    "h": 14,
+    "at": "floor",
+    "anchor": [
+     23,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "sf_wax_bench": {
+    "title": "the inscription bench: wax letters",
+    "w": 58,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     29,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_tin_barrow": {
+    "title": "tin bars on a hand-barrow",
+    "w": 62,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     31,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "sf_dung_bin": {
+    "title": "the straw-and-dung bin for the loam",
+    "w": 37,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     18,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_bait_bench": {
+    "title": "the founders' bench at bait time",
+    "w": 56,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     28,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_billets": {
+    "title": "oak billets for the bell furnace",
+    "w": 58,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     29,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_hair_truck": {
+    "title": "bales of cow hair on a sack truck",
+    "w": 44,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     22,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_pump": {
+    "title": "the yard pump, a pail under it",
+    "w": 33,
+    "h": 54,
+    "at": "floor",
+    "anchor": [
+     16,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "sf_bell_pattern": {
+    "title": "a coopered pattern of a bell's outside",
+    "w": 46,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     23,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sf_bell_scrap": {
+    "title": "an old bell broken up for the melt",
+    "w": 49,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     24,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_drafting_desk": {
+    "title": "the founder's profile board",
+    "w": 42,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     21,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sw_strickle": {
+    "title": "Strickle boards",
+    "w": 55,
+    "h": 61,
+    "at": "wall",
+    "anchor": [
+     27,
+     61
+    ],
+    "strakers": 0.95
+   },
+   "sw_crusie": {
+    "title": "Crusie on a wall crane",
+    "w": 36,
+    "h": 47,
+    "flames": [
+     [
+      13,
+      11
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     18,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "sw_signal_bell": {
+    "title": "Crane signal bell",
+    "w": 33,
+    "h": 51,
+    "at": "wall",
+    "anchor": [
+     16,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sw_call_rope": {
+    "title": "The call-bell rope",
+    "w": 28,
+    "h": 71,
+    "at": "wall",
+    "anchor": [
+     14,
+     71
+    ],
+    "strakers": 1.11
+   },
+   "sw_riddles": {
+    "title": "Riddles on the wall",
+    "w": 45,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     22,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sw_sling_hook": {
+    "title": "Chain sling on a ram's horn",
+    "w": 29,
+    "h": 67,
+    "at": "wall",
+    "anchor": [
+     14,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "sw_hand_ladles": {
+    "title": "Hand ladles on a rail",
+    "w": 51,
+    "h": 57,
+    "at": "wall",
+    "anchor": [
+     25,
+     57
+    ],
+    "strakers": 0.89
+   },
+   "sw_calipers": {
+    "title": "Calipers and gauges",
+    "w": 58,
+    "h": 49,
+    "at": "wall",
+    "anchor": [
+     29,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "sw_fire_buckets": {
+    "title": "Leather fire buckets",
+    "w": 46,
+    "h": 28,
+    "at": "wall",
+    "anchor": [
+     23,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sw_wall_jib": {
+    "title": "Wall jib",
+    "w": 63,
+    "h": 65,
+    "at": "wall",
+    "anchor": [
+     31,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "sw_moulder_tools": {
+    "title": "The moulder's tools",
+    "w": 40,
+    "h": 23,
+    "at": "wall",
+    "anchor": [
+     20,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sw_vent_grate": {
+    "title": "Louvred cast-iron vent",
+    "w": 34,
+    "h": 30,
+    "at": "wall",
+    "anchor": [
+     17,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sw_bellows": {
+    "title": "Hand bellows",
+    "w": 27,
+    "h": 45,
+    "at": "wall",
+    "anchor": [
+     13,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sc_crane_ball": {
+    "title": "Crane hook and ball",
+    "w": 19,
+    "h": 92,
+    "at": "ceil",
+    "anchor": [
+     9,
+     92
+    ],
+    "strakers": 1.44
+   },
+   "sc_spreader": {
+    "title": "Lifting beam",
+    "w": 62,
+    "h": 62,
+    "at": "ceil",
+    "anchor": [
+     31,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "sc_tackle": {
+    "title": "Tackle of oak blocks",
+    "w": 17,
+    "h": 84,
+    "at": "ceil",
+    "anchor": [
+     8,
+     84
+    ],
+    "strakers": 1.31
+   },
+   "sc_smoke_hood": {
+    "title": "Smoke hood over a hearth",
+    "w": 58,
+    "h": 56,
+    "at": "ceil",
+    "anchor": [
+     29,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "sc_test_bell": {
+    "title": "Test bell on its headstock",
+    "w": 45,
+    "h": 52,
+    "at": "ceil",
+    "anchor": [
+     22,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sc_core_shelf": {
+    "title": "Drying shelf on ropes",
+    "w": 56,
+    "h": 40,
+    "at": "ceil",
+    "anchor": [
+     28,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sc_crane_ladle": {
+    "title": "Crane ladle on its bail",
+    "w": 50,
+    "h": 78,
+    "at": "ceil",
+    "anchor": [
+     25,
+     78
+    ],
+    "strakers": 1.22
+   },
+   "sx_runners": {
+    "title": "A sprue cone and its runner arms",
+    "w": 45,
+    "h": 17,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "sx_straw_truss": {
+    "title": "A coil of twisted straw rope",
+    "w": 54,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     27,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sx_charcoal": {
+    "title": "Charcoal sweepings and a rabble",
+    "w": 50,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     25,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_firebrick": {
+    "title": "Firebrick rubble",
+    "w": 47,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_sand_spill": {
+    "title": "Knock-out sand",
+    "w": 49,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     24,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_crucible_broken": {
+    "title": "A spent crucible, broken",
+    "w": 43,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sx_wedges": {
+    "title": "Mould wedges and a maul",
+    "w": 42,
+    "h": 12,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     12
+    ],
+    "strakers": 0.19
+   }
+  },
+  "large": {
+   "lg_cracked_bell": {
+    "title": "A cracked old great bell set down on two oak cribs of crossed baulks with wedges under the lip: canons (one broken off), inscription band, waist and sound bow in bronze, verdigris run in streaks from the shoulder and pooled under each pair of wires and in the crack, bronze between; the crack climbs from a chipped lip through the sound bow; a sledge leant on it and a chisel on the crib (it goes to be broken up and recast)",
+    "w": 122,
+    "h": 110,
+    "at": "floor",
+    "anchor": [
+     61,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "lg_tuning_lathe": {
+    "title": "A new bell mouth up on a treadle tuning lathe: a cast-iron box bed with cored windows (a wedge under one end), the turntable and the belt drum under it, a leather belt up to an iron flywheel on an A-standard turned by crank, pitman and a treadle worn bright; a cast gooseneck over the mouth, its saddle letting the tool bar down inside to cut the sound bow (feed screw and handwheel), swarf, an oil can",
+    "w": 172,
+    "h": 112,
+    "at": "floor",
+    "anchor": [
+     86,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "lg_crucible_furnace": {
+    "title": "A firebrick crucible furnace bound by iron buckstays and tie-rods, its stack behind; the cover slid aside on the coping and the melt glowing in the crucible (flames); glaze runs and soot; a spill of bronze frozen down the face; the great bellows on an oak trestle with a stone on its top board, worked by a rocking lever on a post",
+    "w": 138,
+    "h": 145,
+    "flames": [
+     [
+      89,
+      92
+     ],
+     [
+      86,
+      92
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     69,
+     145
+    ],
+    "strakers": 2.27
+   },
+   "lg_test_bell_frame": {
+    "title": "A new bell hung for its ringing trial in a low A-trestle: the headstock end-on with the canons strapped up to it, gudgeons in iron bearings on the apex of raking oak legs on a floor sill; the bell wheel behind it with the rope in its groove, off to a ground pulley and along the floor to its coil; one spoke of the wheel new and pale",
+    "w": 139,
+    "h": 128,
+    "at": "floor",
+    "anchor": [
+     69,
+     128
+    ],
+    "strakers": 2
+   },
+   "lg_crucible_ladle": {
+    "title": "A crane ladle hung from a two-fall chain tackle: the vault ring and the upper block over its sheave, two falls of chain, the lower block and the hook; the bail's near arm forged down to the trunnion where the worm wheel turns the bowl, the worm on its crown and the geared shank out through two lugs to a crank; a riveted iron bowl with its lap seams, firebrick lining and beak lip, slag-rusted, the melt glowing under the rim (flames)",
+    "w": 87,
+    "h": 122,
+    "flames": [
+     [
+      25,
+      77
+     ],
+     [
+      42,
+      77
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     43,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "lg_strickle_core": {
+    "title": "A bell's core half swept in loam: an iron spindle stepped in the floor and held at its head under a crossbar pinned across two oak posts in iron shoes, the strickle board cut to this bell's own inside (a broad, low ring bell) clamped to it, the core smooth and wet above and still daubed below, on its iron plate and firebrick; the drying fire on a 14 px ember grate in a low arch in its foot (three flames, nothing baked); a loam tub with straw and a trowel",
+    "w": 122,
+    "h": 76,
+    "flames": [
+     [
+      59,
+      64
+     ],
+     [
+      64,
+      64
+     ],
+     [
+      69,
+      64
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     61,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "lg_clapper_rack": {
+    "title": "An oak rack of bell clappers on iron pins, four sizes (crown staple, shank, ball with its flats worn bright where it struck, flight and knob); one pin holds only the hemp lashing that slung its clapper, coiled and hung there: its clapper has gone to the new bell",
+    "w": 127,
+    "h": 94,
+    "at": "floor",
+    "anchor": [
+     63,
+     94
+    ],
+    "strakers": 1.47
+   },
+   "lg_moulding_bench": {
+    "title": "A moulder's oak bench at belt height: the drag rammed round a handbell's pattern standing mouth down, its upper half proud of the dusted sand, a sprue pin stood beside it; riddled sand heaped for the cope with a hand shovel in it; a trowel, a parting-dust bag; a sand bin on the shelf under it; a pegging rammer and a flat rammer leant at the end",
+    "w": 117,
+    "h": 68,
+    "at": "floor",
+    "anchor": [
+     58,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "lg_pouring_basin": {
+    "title": "The top of a bell mould in its casting pit between firebrick kerbs: the pit sand rammed round it, the cope's loam crown bound with iron straps, two cast-iron weights laid on to hold it down, the pouring basin full of bronze (flames), one riser up full and glowing and one still dark, the stopper rod seated in the basin's throat and hung from a weighted lever on a post, a skimmer laid across",
+    "w": 175,
+    "h": 92,
+    "flames": [
+     [
+      84,
+      35
+     ],
+     [
+      110,
+      40
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     87,
+     92
+    ],
+    "strakers": 1.44
+   }
+  },
+  "extras": {
+   "ex_glaze_runs": {
+    "title": "Big glaze runs on a furnace face: glass sweated out of six bed joints at their own heights, each a short smear along its joint and a run thinning from 4..5 px to a drop, dark west edge, blue-black body, cold sheen east; two meet and run on as one",
+    "w": 57,
+    "h": 86,
+    "at": "wall",
+    "anchor": [
+     28,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "ex_soot_fan": {
+    "title": "Soot fanned up from a furnace door's head: darkest along the head, widening as it climbs, soft-edged in broad bands, thinning to nothing; no tongues",
+    "w": 52,
+    "h": 38,
+    "at": "wall",
+    "anchor": [
+     26,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "ex_loam_splash": {
+    "title": "Loam flung off a trowel against the wall: four splats lit on their upper right, spatter thrown to the right, drips under the wettest, a trowel's swipe",
+    "w": 41,
+    "h": 27,
+    "at": "wall",
+    "anchor": [
+     20,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "ex_sand_spill": {
+    "title": "Moulding sand spilt from a barrow on the floor: a low drift with a shovel's flat scrape in its flank and clots trailing off to the left",
+    "w": 56,
+    "h": 7,
+    "at": "floor",
+    "anchor": [
+     28,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_bronze_spatter": {
+    "title": "Bronze spat from a pour and frozen on the floor: dull beads and flattened splashes fanned to the left, the biggest with its lifted rim",
+    "w": 47,
+    "h": 4,
+    "at": "floor",
+    "anchor": [
+     23,
+     4
+    ],
+    "strakers": 0.06
+   },
+   "ex_bar_scorch": {
+    "title": "Scorches at a wall foot where hot bars and tongs were leant to cool: four diagonal burns up from the floor, each a dark core in a brown halo, the newest blackest, crossing",
+    "w": 30,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     15,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "ex_brick_crack": {
+    "title": "A stepped crack down the joints of firebrick from the heat's working, widest at its middle, with two faces spalled off beside it and a flake lodged in it",
+    "w": 25,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     12,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "ex_verdigris_bolt": {
+    "title": "A cast-bronze fixing plate in the wall (a bracket's seat), two bolt heads, and the verdigris the rain has carried down the wall under it in a widening streaked stain, darkest under the bolts, breaking up at its foot",
+    "w": 22,
+    "h": 51,
+    "at": "wall",
+    "anchor": [
+     11,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "ex_chalk_drawing": {
+    "title": "The founder's chalk on the wall in cream 2 px strokes: a bell's outline on its centre line over a scale in spans, a tally of four pours struck through, a sleeve's smudge",
+    "w": 61,
+    "h": 40,
+    "at": "wall",
+    "anchor": [
+     30,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "ex_trough_damp": {
+    "title": "Damp risen at a wall foot where the trough flooded: dark wet in a low scalloped front crusted with salt where it dries, an older tide line above it in places",
+    "w": 56,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     28,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_furnace_doorway": {
+    "title": "A furnace-room doorway: firebrick jambs on on-edge plinth courses, a segmental arch of headers springing at 72 over an opening 42 wide (frame only), spandrels coursed level under a coping, an iron tie-rod over the crown with round pattress plates; glaze run down the soffit, soot over the crown",
+    "w": 70,
+    "h": 104,
+    "at": "floor",
+    "anchor": [
+     35,
+     104
+    ],
+    "strakers": 1.63
+   },
+   "ex_tie_rod": {
+    "title": "A furnace tie-rod length: a round iron rod with its forged turnbuckle, a forelock at the far end, and the cast pattress plate with the castle's bell in relief and its nut; rust run from the plate",
+    "w": 92,
+    "h": 14,
+    "at": "wall",
+    "anchor": [
+     46,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_kerb_end": {
+    "title": "The end of a casting pit's kerb: three courses of firebrick with an iron nosing over the top arris and down the end, its top worn bright where feet step over",
+    "w": 30,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     15,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_rail_stop": {
+    "title": "A crane rail's end stop on its runway: the rail's last length on an oak sleeper, a forged bracket bolted through it holding an oak buffer faced with a bruised iron plate",
+    "w": 26,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     13,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_frame_plate": {
+    "title": "A bell-frame fish plate: a wrought plate across a joint in the oak with four bolts, square nuts on washers at different turns, rust run from the lower nuts",
+    "w": 32,
+    "h": 12,
+    "at": "wall",
+    "anchor": [
+     16,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "ex_fire_doors": {
+    "title": "The fire doors of the furnace bank, laid once at its foot: the bank's Flemish bond stepped off brick by brick at its ends and top, a cast fire door under an arch of glazed headers (strap hinges, drop latch, spy-hole cover shut) over its ash-pit door, and a pair of warped leaves under a cast bearer with a bar dropped across them and a firebrick stood against the gap; soot up from both heads, nothing lit",
+    "w": 96,
+    "h": 80,
+    "at": "floor",
+    "anchor": [
+     48,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "ex_hood_edge": {
+    "title": "The lip of a firebrick smoke hood hung from the vault: three courses on a riveted iron angle, sooted black up from the lip and glazed in runs where the gas licked out",
+    "w": 96,
+    "h": 24,
+    "at": "ceil",
+    "anchor": [
+     48,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_firebrick_pier": {
+    "title": "A firebrick pier: two plinth courses stepping out, a banded shaft (each band closed by a bolted lug), a corbel course and coping at its head, heat glaze under the corbel, its left arris knocked away at barrow height",
+    "w": 32,
+    "h": 126,
+    "at": "floor",
+    "anchor": [
+     16,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_crane_post": {
+    "title": "A crane post: a squared oak post in a bolted iron shoe on a firebrick pad, two bands, a bolster on iron knee braces carrying the runway beam's end and rail; a hand-line ring stapled at hip height, the oak rubbed pale round it",
+    "w": 30,
+    "h": 130,
+    "at": "floor",
+    "anchor": [
+     15,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "ex_bronze_column": {
+    "title": "A bronze column the founders cast for their hall: stone plinth, torus base, swelling shaft, a capital cast as a bell turned mouth up under the abacus; verdigris crusted on its upward faces and run down from them, a patch at hip height rubbed bright by hands touched to it for luck",
+    "w": 30,
+    "h": 128,
+    "at": "floor",
+    "anchor": [
+     15,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_iron_column": {
+    "title": "A cast-iron column: bolted base plate, flared foot, round shaft with its casting seam, a collar with empty bolt holes where a gallery beam was, flared cap and top plate; scraped bright low down by barrows, rust at the plate",
+    "w": 26,
+    "h": 130,
+    "at": "floor",
+    "anchor": [
+     13,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "ex_furnace_buttress": {
+    "title": "A firebrick buttress against the furnace wall, face-on: three stages stepping in on weathered offsets, a round pattress plate holding the furnace tie, a heat crack in the lowest stage packed with loam along its joints",
+    "w": 40,
+    "h": 124,
+    "at": "floor",
+    "anchor": [
+     20,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "ex_pitch_torch": {
+    "title": "A pitch torch in a forged wall sconce: a spiked back plate, an arm to a cup and an arm to a ring, an oak stave leant through them, its head of tow bound in iron and black with pitch; pitch run down the stave, over the cup and down the plate",
+    "w": 24,
+    "h": 34,
+    "flames": [
+     [
+      19,
+      1
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     12,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_drying_brazier": {
+    "title": "A drying brazier hung on the wall: a stemless half-round basket of iron bars slung between two flat straps spiked into the brick, hooks on them taking its rim ring; heaped with dark charcoal for drying moulds, one bar burnt through and sprung",
+    "w": 36,
+    "h": 38,
+    "flames": [
+     [
+      12,
+      11
+     ],
+     [
+      23,
+      10
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     18,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "ex_render_fall": {
+    "title": "Loam render fallen from the pit wall: a ragged hole to the common brick under it, the render's broken edge proud round it (shadow under its top and right, its foot lit), straw ends in the break; transparent round its ragged rim",
+    "w": 56,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     28,
+     34
+    ],
+    "strakers": 0.53
+   }
+  }
+ }
+}
