@@ -33,7 +33,7 @@ const ROOM = {
     K.prop('bgobj/lead_cistern', 30, 23, { dim: 0.12 }).prop('pail_dipper', 12, 23).prop('extras/drip_pool', 26, 23).prop('extras/moss_base', 6, 23).prop('extras/drip_streak', 10, 14).prop('spout_basin', 34, 19)
       .prop('stave_barrel', 48, 23).prop('hogshead_ash', 51, 23).prop('vintner_sign', 60, 17).prop('cask_skids', 68, 23).prop('cellar_torch', 46, 19).prop('cellar_torch', 74, 19).prop('rope_coil', 56, 23);
     K.candles(23, 10, 44, 64);
-    K.foe('rat', 62, 23);
+    K.foe('vaultweaver', 46.5, 14); K.foe('rat', 62, 23);
   },
   // The Cellar Head: where the cellars part, under a barrel vault with the first great tun. One slime, slow, on flat ground.
   undercroft_k(r, K) {
