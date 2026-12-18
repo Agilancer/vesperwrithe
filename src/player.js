@@ -132,6 +132,18 @@ function settleScarf(p, ax, ay, sx) {
   for (let k = 0; k < 70; k++) { chain(p.scarf, p, ax, ay, sx, [-p.face * 0.9, 0], k, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sx - 1, [-p.face * 0.9, 0], k, 2.1); }
 }
 
+// One-way living platforms belong only to the player. Leave tile floorHit
+// untouched for stairs, navigation, safe respawns and other creatures.
+function backAt(p, bottom = p.y) {
+  if (p.dropT > 0) return null;
+  let y = null;
+  for (const e of G.enemies) {
+    if (!e.deck || e.dead || e.deck.right <= e.deck.left || p.x < e.x + e.deck.left || p.x > e.x + e.deck.right) continue;
+    const top = e.y - e.deck.height;
+    if (p.y <= top && top <= bottom && (y === null || top < y)) y = top;
+  }
+  return y;
+}
 export function updatePlayer() {
   const p = G.player, s = G.save, H = ART.atlases.hero, A = H.anims;
   p.at++; if (p.inv > 0) p.inv--; if (p.flash > 0) p.flash--; if (p.dashCd > 0) p.dashCd--; if (p.dropT > 0) p.dropT--; if (p.swingT > 0) p.swingT--;
@@ -210,7 +222,7 @@ export function updatePlayer() {
     // ---- jumping (a little grace after leaving a ledge, a little memory of an early press)
     if (p.onGround) { p.coyote = 6; p.airJumps = 0; } else if (p.coyote > 0) p.coyote--;
     if (p.jumpBuf > 0 && p.coyote > 0 && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && p.state !== 'slide' && !(p.atk && p.atk.stance !== 'air')) {
-      if (held.down && (tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge'))) { p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
+      if (held.down && (backAt(p) !== null || tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge'))) { p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
       else { const leap = held.up && !held.down && p.leapT > 0 && s.abil.leap; p.leapT = 0; p.vy = -JUMP * (leap ? 2 : 1); if (leap) { spawnFx('plumes', p.x, p.y, { front: false }); G.shake = Math.max(G.shake, 2); } p.onGround = false; p.coyote = 0; sfx('jump'); p.state = 'jump'; p.skidT = 0; p.turnT = 0; setAnim(p, 'jump'); p.at = 0; kick(p, 0, 1.6); }
       p.jumpBuf = 0;
     }
@@ -254,6 +266,7 @@ export function updatePlayer() {
       const climb = on.k === 'landing' && Math.sign(p.vx) === d && all >= p.y - Math.abs(p.vx) - 2;   // walking into its foot
       if (!climb && flat !== null) { f = flat; onIt = false; } else if (!climb && all < p.y - 1.5) f = null;   // on past its foot, under it; or off an edge
     }
+    if (f === null) f = backAt(p);
     const was = p.flight; p.flight = f !== null && onIt ? on : null;
     if (p.flight) p.cameDown = null;
     else if (was && was.k === 'landing' && f !== null && G.room.at(was.tx - (was.t === T.UP ? 1 : -1), was.ty + 1) !== was.t) { p.cameDown = flightFoot(was.tx, was.ty, was.t); p.footX = was.tx * TILE + 8; p.footD = was.t === T.UP ? 1 : -1; }   // off its foot
@@ -263,9 +276,11 @@ export function updatePlayer() {
     p.flight = null; p.cameDown = null;   // off his feet: whatever flight he was on, he is on it again only by landing on it
     const ny = p.y + p.vy;
     if (p.vy >= 0) {
-      const f = floorAt(p.x, p.y - 1, ny + 0.5, p.dropT <= 0, false, null, true);
+      const tileY = floorAt(p.x, p.y - 1, ny + 0.5, p.dropT <= 0, false, null, true);
+      const back = backAt(p, ny + 0.5);
+      const f = back !== null && (tileY === null || back < tileY) ? back : tileY;
       if (f !== null) {
-        p.y = f; const hard = p.vy > 3.2; if (floorHit.k === 'ledge' || floorHit.k === 'landing') p.flight = { ...floorHit };   // landed on a flight: on it
+        p.y = f; const hard = p.vy > 3.2; if (f === tileY && (floorHit.k === 'ledge' || floorHit.k === 'landing')) p.flight = { ...floorHit };   // landed on a flight: on it
         if (hard) { sfx('land'); spawnFx('dust', p.x, p.y, { front: false }); } else sfx('step');
         if (!p.dead && p.state !== 'hurt') { p.landKind = hard ? 'land' : 'landSoft'; p.landT = hard ? 12 : 6; }
         kick(p, 0, hard ? 2.6 : 1.2); p.vy = 0; p.onGround = true; if (p.state === 'jump' || p.state === 'fall' || p.state === 'grapple') p.state = 'idle';

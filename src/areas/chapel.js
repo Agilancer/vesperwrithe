@@ -30,7 +30,7 @@ const ROOM = {
       .prop('lily_urn', 36, 23).prop('lily_urn', 43.5, 23).prop('nave_pew', 52, 23).prop('nave_pew', 58, 23).prop('monk_saint', 70, 23).prop('extras/candelabrum', 47, 23).prop('extras/glass_blue', 24, 23).prop('extras/glass_red', 16, 23)
       .hang('sanctuary_lamp', 20, 2).hang('oil_cup_chain', 60, 2);
     K.candles(23, 6, 30, 50, 74); K.candles(17, 39.5);
-    K.foe('flagellant', 62, 23);
+    K.foe('hellcoil', 19, 23); K.foe('flagellant', 62, 23);
   },
   // The Font: the baptistery, the font under its crane, the vice up to the ringers' stair. A walking candelabrum, alone.
   chapel_16(r, K) {
