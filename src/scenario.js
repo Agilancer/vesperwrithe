@@ -65,7 +65,8 @@ export function updateScenario() {
   const S = G.scen; if (!S) return; const p = G.player, d = S.def, lv = roomLv(G.room); S.t++;
   if (S.phase === 'wait') {   // he is let a few steps into the room first
     if (S.x0 === undefined) { S.x0 = p.x; S.y0 = p.y; }
-    if (G.cut || p.dead || S.t < 34 || !p.onGround || (Math.abs(p.x - S.x0) < 176 && Math.abs(p.y - S.y0) < 150)) return;   // ten tiles into the room, never with his back on the door
+    if (G.cut || p.dead || S.t < 34 || !p.onGround || (Math.abs(p.x - S.x0) < 176 && Math.abs(p.y - S.y0) < 150)) return;
+    if (d.zone && (p.x < d.zone[0] * 16 || p.x > (d.zone[2] + 1) * 16 || p.y < d.zone[1] * 16 || p.y > (d.zone[3] + 1) * 16)) return;   // sprung only inside its zone (tiles x0, y0, x1, y1): a room with a part he cannot fight from   // ten tiles into the room, never with his back on the door
     S.phase = 'run'; S.t = 0; setLock(true); sfx('door'); G.shake = Math.max(G.shake, 5);
     G.banner = { text: d.title || TITLES[d.type], sub: d.text || TEXTS[d.type], t: 0 };
     if (d.type === 'snuff') S.n = candles().filter((c) => !c.broken).length;

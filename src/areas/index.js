@@ -10,15 +10,16 @@ import { buildCinder, planCinder } from './cinder.js';
 import { buildRookeries, layRookeries } from './rookeries.js';
 import { buildBarracks, layBarracks } from './barracks.js';
 import { buildBoneyards, layBoneyards } from './boneyards.js';
-export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel, stacks: buildStacks, lab: buildLab, barbican: buildBarbican, chainmarket: buildChainmarket, cinder: buildCinder, rookeries: buildRookeries, barracks: buildBarracks, boneyards: buildBoneyards };
+import { buildWharf, layWharf } from './wharf.js';
+export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel, stacks: buildStacks, lab: buildLab, barbican: buildBarbican, chainmarket: buildChainmarket, cinder: buildCinder, rookeries: buildRookeries, barracks: buildBarracks, boneyards: buildBoneyards, wharf: buildWharf };
 // an area's own changes to the plan the generator grew (door heights, hatch columns, extra ways): called once, after it
 export const PLANS = { cloister: planCloister, undercroft: planUndercroft, chapel: planChapel, stacks: planStacks, lab: planLab, barbican: planBarbican, chainmarket: planChainmarket, cinder: planCinder };
 // The side rooms of a district laid out by hand, set down where its design wants them (src/phobos.js makes them in this
 // order, so their names do not move): [kind, map x, map y, the room it opens off, gate, prize].
 // a district whose whole plan is laid by hand: its rooms, its lord's arena, its side rooms (it then has no SIDES of its own)
-export const HANDS = { rookeries: layRookeries, barracks: layBarracks, boneyards: layBoneyards };
+export const HANDS = { rookeries: layRookeries, barracks: layBarracks, boneyards: layBoneyards, wharf: layWharf };
 export const SIDES = {
-  rookeries: [], barracks: [], boneyards: [],
+  rookeries: [], barracks: [], boneyards: [], wharf: [],
   barbican: [['warp', -30, 0, 'barbican_8'], ['save', -28, 0, 'barbican_8'], ['warp', -29, 4, 'barbican_4'], ['secret', -32, 2, 'barbican_b', 'grate', 'life'], ['secret', -32, 3, 'barbican_a', 'gaol', 'mana'], ['secret', -30, -1, 'barbican_7', 'slide', 'arms']],
   chainmarket: [['warp', -26, 0, 'chainmarket_d'], ['save', -24, 0, 'chainmarket_d'], ['warp', -27, -3, 'chainmarket_5'], ['save', -19, 4, 'chainmarket_7'], ['secret', -21, 3, 'chainmarket_8', 'slide', 'life'], ['secret', -21, 2, 'chainmarket_9', 'grate', 'mana'], ['secret', -24, -3, 'chainmarket_a', 'gaol', 'arms']],
   cinder: [['warp', -33, -4, 'cinder_a'], ['warp', -29, -8, 'cinder_d'], ['save', -29, -9, 'cinder_c'], ['secret', -29, -10, 'cinder_b', 'spirit', 'life'], ['secret', -27, -8, 'cinder_d', 'high', 'mana'], ['secret', -29, -5, 'cinder_g', 'slide', 'arms']],
