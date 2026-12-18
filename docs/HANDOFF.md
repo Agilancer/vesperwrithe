@@ -5,6 +5,55 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### World building, in play order · 18 December 2026 (branch `claude/awesome-hawking-r1erm8`)
+
+The owner's order: a once over on every area after the woods, then build the undone areas by hand in the order he meets
+them, only where the art library is finished, to `docs/WORLD_DIRECTIVE.md`; push and merge after each area.
+
+**The once over (done).** The five hand-built castle wings had never been before the directive's own two critics
+(world designer, composition specialist). Each got ONE round (ten reviews, all REVISE) and the fixes below; this was a
+once over, not the three-round loop, so no second round was run. The five city districts built to the directive
+(Barbican, Chainmarket, Cinder, Rookeries, Barracks) were approved in their own rounds and were not reviewed again;
+their leftovers further down still stand.
+
+*Engine:* a castle wing may now change the plan like a district (`PLANS[area]({ relink, join })`, called at the end of
+the castle's `layout()`). `tools/check_castle.mjs` knows a drop-only hatch (`drop`) and a `far` thing, as the city's does.
+
+- **Cloister**: drop from the Processional's fallen bays into the Lower Ambulatory; the tower's foot drops to the Great
+  Cloister (short way back); a cornice walk with a second chest over the Great Cloister; a slide under a screen to the
+  chest by the buried head; the east stair's top flight is bell frames now; the slide's relic cell has its own dressing;
+  foes out of five arrival pockets; floating pieces stood on poles.
+- **Undercroft**: four new doors close its loops (x↔ar, s↔l, m↔t, r↔v); a bin-top gallery with a chest in q; foes out of
+  three arrival pockets.
+- **Chapel**: three new doors (1n↔1l, 19↔1c, 1d↔1b); the chorister out of the ambush's second wave.
+- **Long Library**: three new ways (23↔26, a hatch 22↑21, 1x↔23); 26's climbs brought within a jump and given supports
+  and two chests; 1x's empty east half is a balcony with a chest; the trunk that looked like a chest IS a chest.
+- **Laboratory**: the Herb Loft's lower floor opens on a balcony over the Great Work, reached along three hung gantries;
+  the Pulley Shaft is six pans a single jump apart (it was three, six and seven rows apart); chests in 2i, 2q, 2s;
+  foes out of two arrival pockets.
+
+**Left undone from that round, honestly:**
+- every wing: the vice is still the same stamp at the same column in most rooms; several pairs of rooms are near twins
+  (cloister_e/6 in part, undercroft w/y, chapel 1m/18 and 17/1o, stacks 23/21, lab 2m's mirrored halves).
+- Cloister: no slide crawl in cloister_2's west passage (it is a through way); the Warden's arena (cloister_h) still
+  has mirrored floating shelves (the boss module owns it); turrets c9 and cc stand free in the garden.
+- Undercroft: m's lowest storey is a solid wedge; s is flat for ninety tiles (no tun-top gangway); w's top cell is
+  solid; 11's two ledges float; ab is a flat 120 tiles.
+- Chapel: the hellcoil still stands in chapel_15's vestibule (the owner placed it; a critic wants it down the nave);
+  1e's glass bands read as balconies; 1k's top cell is solid; 1c is eight six-row hops; 1p's boss room is bare; no roof
+  hatch from 1i.
+- Long Library: 1z (the globe room) is flat; 21 and 23's beams were not re-hung; 28's shelves have no chains;
+  portrait_row repeats in 20, 25, 27.
+- Laboratory: the Drains (2i) do NOT open into the Flue (2f): the furnace's ovens stand on both sides of that wall at
+  different heights, so the loop the critic asked for needs the furnace rebuilt; no hatch 2m→2k; the stepped plinth
+  still repeats (2n, 2o, 2h); 2h has no upper gangway; 2d has one foe; the chest asked for in 2r was not placed.
+- Changed rooms were looked at in overview and three in the play camera (one on a phone), all `no console errors`;
+  nobody PLAYED them through with the pad.
+
+**Areas to build next, in play order, libraries finished:** Bone Yards, Drowned Wharf, Tanners' Steps, Mages' Rise,
+Dukes' Row, Castle Approach; then the castle's aqueduct, ossuary, armoury, conservatory, menagerie, mirrors, foundry,
+oubliette, keep. NOT observatory, ramparts, clock, spire (libraries unfinished).
+
 ### Words on the screen, pickup cards, the draught in play · 18 December 2026
 - A reading face (`read` in `src/font.js`: mixed case, with `sentence()` / `titled()` to set the game's capital strings);
   signs and warnings are slips hung in the world over the thing read; pickups go through `found()` onto a card (kind,

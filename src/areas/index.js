@@ -1,9 +1,9 @@
 // Areas whose rooms are laid out by hand from their own art library, instead of grown by src/castle.js buildRoom.
-import { buildCloister } from './cloister.js';
-import { buildUndercroft } from './undercroft.js';
-import { buildChapel } from './chapel.js';
-import { buildStacks } from './stacks.js';
-import { buildLab } from './lab.js';
+import { buildCloister, planCloister } from './cloister.js';
+import { buildUndercroft, planUndercroft } from './undercroft.js';
+import { buildChapel, planChapel } from './chapel.js';
+import { buildStacks, planStacks } from './stacks.js';
+import { buildLab, planLab } from './lab.js';
 import { buildBarbican, planBarbican } from './barbican.js';
 import { buildChainmarket, planChainmarket } from './chainmarket.js';
 import { buildCinder, planCinder } from './cinder.js';
@@ -11,7 +11,7 @@ import { buildRookeries, layRookeries } from './rookeries.js';
 import { buildBarracks, layBarracks } from './barracks.js';
 export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel, stacks: buildStacks, lab: buildLab, barbican: buildBarbican, chainmarket: buildChainmarket, cinder: buildCinder, rookeries: buildRookeries, barracks: buildBarracks };
 // an area's own changes to the plan the generator grew (door heights, hatch columns, extra ways): called once, after it
-export const PLANS = { barbican: planBarbican, chainmarket: planChainmarket, cinder: planCinder };
+export const PLANS = { cloister: planCloister, undercroft: planUndercroft, chapel: planChapel, stacks: planStacks, lab: planLab, barbican: planBarbican, chainmarket: planChainmarket, cinder: planCinder };
 // The side rooms of a district laid out by hand, set down where its design wants them (src/phobos.js makes them in this
 // order, so their names do not move): [kind, map x, map y, the room it opens off, gate, prize].
 // a district whose whole plan is laid by hand: its rooms, its lord's arena, its side rooms (it then has no SIDES of its own)

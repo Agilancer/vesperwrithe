@@ -89,7 +89,7 @@ const ROOM = {
     K.wall('tooled_ashlar', 0, 0, 39, 49).band('organ_loft', 1, 38, 48, { dim: 0.45 }).band('lily_diaper', 20, 38, 23, { dim: 0.5 });
     K.prop('bgobj/organ_case', 28, 48, { dim: 0.14 }).prop('organ_bellows', 6, 48).prop('pipe_rack', 34, 23).prop('music_stand', 28, 23).prop('pitch_torch', 3, 30).prop('pitch_torch', 36, 18).prop('oak_steps', 4, 35);
     K.candles(48, 10); K.candles(23, 24);
-    K.foe('lectern', 9, 48);
+    K.foe('lectern', 18, 48);
   },
   // The Charnel Shaft: the crypt's own well, and no stair in it: ossuary shelves standing out of either wall, each a
   // drop below the last, and one flight at the bottom to the abbess's door. Shades drift in the well of it.
@@ -115,8 +115,8 @@ const ROOM = {
     K.prop('large/chantry_altar', 10, 48).prop('kneeling_angel', 18, 48).prop('relic_cabinet', 30, 43).prop('extras/votive_stand', 24, 48).prop('lily_urn', 4, 23).prop('pitch_torch', 36, 30);
     K.candles(48, 4, 30); K.candles(23, 10);
     K.ent('chest', 34, 48, { item: 'arms', id: r.id });
-    K.foe('flagellant', 31, 48);
-    r.scen = { type: 'ambush', title: 'THE CHANTRY IS KEPT', text: 'THE WAY UP IS SHUT. SLAY ITS KEEPERS.', waves: [[at('flagellant', 8, 48), at('flagellant', 30, 48)], [at('cultist', 6, 48), at('chorister', 20, 40), at('flagellant', 32, 48)]] };
+    K.foe('flagellant', 12, 48);
+    r.scen = { type: 'ambush', title: 'THE CHANTRY IS KEPT', text: 'THE WAY UP IS SHUT. SLAY ITS KEEPERS.', waves: [[at('flagellant', 8, 48), at('flagellant', 30, 48)], [at('cultist', 6, 48), at('flagellant', 20, 48), at('flagellant', 32, 48)]] };
   },
   // The Nave: the great hall of the chapel, two storeys and three screens long. A gallery over each aisle door, flights
   // down from both to the rood loft across the middle, and from its ends to the floor before the high altar. The first
@@ -254,4 +254,12 @@ export function buildChapel(r) {
   if (r.kind === 'boss') { clear(1, r.w - 2); r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }   // and no candle left standing on a shelf that is gone
   const K = kit(r); if (r.id === 'chapel_ac') { clear(10, 30); vice(K, 17, 23); }   // the gaol passage's hatch gets the chapel's newel stair, not a ladder of planks
   if (DRESS[r.kind]) DRESS[r.kind](K);
+}
+// The chapel's own changes to the castle's plan: three doors between rooms that stand wall to wall. The clerestory
+// turret opens onto the bell tower's middle landing (the triforium is a second road to the Abbess); the crypt stair and
+// the charnel shaft meet at their feet (down the stair, up the shelves); the kept chantry lets out onto the organ floor.
+export function planChapel({ join }) {
+  join('chapel_1n', 30, 0, 'chapel_1l', 31, 0);
+  join('chapel_19', 25, 3, 'chapel_1c', 24, 3);
+  join('chapel_1d', 26, 2, 'chapel_1b', 27, 2);
 }
