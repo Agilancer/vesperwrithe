@@ -53,7 +53,7 @@ picking the project up, human or Claude.
 The Thorn Conservatory's library is done: 174 pieces, both critics approved in round 3 (`docs/CONSERVATORY_ART.md`).
 The quality directive the wings are built to is `docs/briefs/env-art-directive.md`; `node tools/art/arealib/review.mjs`
 renders a review pack (`pack <area> <dir>`: sheets, 5x5 tiling at 1x with greyscale, parallax pans, mocks, value checks).
-The Ossuary (175 pieces, `docs/OSSUARY_ART.md`) and the Menagerie (170, `docs/MENAGERIE_ART.md`) are done too. Still to finish, in this order: mirrors, foundry (part-built, unbaked), then
+The Ossuary (175 pieces, `docs/OSSUARY_ART.md`), the Menagerie (170, `docs/MENAGERIE_ART.md`) and the Gallery of Mirrors (170, `docs/MIRRORS_ART.md`) are done too. Still to finish, in this order: foundry (part-built, unbaked), then
 observatory, ramparts, clock, spire. Live state: `docs/briefs/area-art-status.md`.
 
 ### Foes that move and fight with real rigs · 16 December 2026
