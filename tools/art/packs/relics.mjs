@@ -1,7 +1,7 @@
 // The castle's relics as he finds them (relic_<flag>: on the plinth of a relic room, in the notice that says what he has
 // found, and on the Relics page of the book), and the two machines of the City State of Phobos that were never things to
-// carry: the Barbican's winch (mech_winch_0..3: its lever from up to hauled down; a ratchet drum, a chain from it up
-// into the dark) and the Drowned Wharf's sluice headstock (mech_sluice_0..12: an iron handwheel on a gearbox, a red
+// carry: the Barbican's winch (in layers: its trestle, its ratchet wheel turning, its lever from up to hauled down and
+// its pawl; a chain from the drum behind the wheel runs up into the dark) and the Drowned Wharf's sluice headstock (mech_sluice_0..12: an iron handwheel on a gearbox, a red
 // spoke to show how far it has turned, in steps of 15 degrees through half a turn; mech_stem, the threaded stem that
 // rises out of it to the gate, and mech_collar, its red stop collar). One atlas, `relics`, loaded with the game. Lit from
 // the upper front, master ramps only, a plum line outside.
@@ -135,27 +135,48 @@ const ICONS = {
   },
 };
 
-// ---------------------------------------------------------------- the winch: an oak trestle with a ratchet drum at its
-// head and a long lever off the drum toward him. He takes the grip in both hands (his heavy swing held at its gather:
-// hands 14 px ahead and 48 px up) and hauls it down to his lunge (25 px ahead, 28 px up); a pump at a time the drum
-// takes in the chain. The frame's origin is the drum's axle across, the floor down; the axle stands 60 px up and
-// 59.5 px past him, so the grip, 47 px out, is in his hands at both ends of its throw.
-const WINCH_A = [15, 24, 33, 43], WW = 88, WH = 76, WPX = 62, WPY = WH - 60, WR = 47;
-function winch(deg) {
-  const img = new Img(WW, WH), px = WPX, py = WPY, a = (deg * Math.PI) / 180, F = WH - 1;
-  // the sill and the trestle's two legs, a brace across them
+// ---------------------------------------------------------------- the winch: an oak trestle with a ratchet wheel at its
+// head and a long lever off the axle toward him. He takes the grip in both hands (his heavy swing held at its gather:
+// hands 14 px ahead and 48 px up) and hauls it down to his lunge (25 px ahead, 28 px up); each pump turns the wheel with
+// it and the pawl drops over a tooth, and when the catch is tripped the wheel spins back as the chain runs out. The chain
+// comes off the drum behind the wheel (enemies.js drawMech). Drawn in layers on one frame, so they line up: the trestle
+// (mech_winch_frame), the wheel (mech_winch_wheel_0..9: a quarter turn in steps of 9 degrees, the way it turns when the
+// lever goes down), the lever (mech_winch_0..3, from up to hauled down) and the pawl (mech_winch_pawl_0 down on a tooth,
+// _1 riding up one or thrown off). The origin is the axle across, the floor down; the axle stands 60 px up and 59.5 px past
+// him, so the grip, 47 px out, is in his hands at both ends of its throw.
+const WINCH_A = [15, 24, 33, 43], WW = 88, WH = 76, WPX = 62, WPY = WH - 60, WR = 47, WHEEL_N = 10, WHEEL_STEP = 9;
+function winchFrame() {
+  const img = new Img(WW, WH), px = WPX, py = WPY, F = WH - 1;
+  // the sill and the trestle's two legs, a brace across them, the bearing block the axle turns in
   slab(img, [[px - 22, F - 6], [px + 22, F - 6], [px + 23, F], [px - 23, F]], E.wood, 3); beam(img, px - 21, F - 5, px + 21, F - 5, 1, E.wood, 5);
   beam(img, px - 18, F - 6, px - 4, py + 6, 5, E.wood, 3); beam(img, px + 18, F - 6, px + 4, py + 6, 5, E.wood, 3);
   beam(img, px - 12, F - 24, px + 12, F - 24, 3.4, E.wood, 3); for (const x of [px - 11, px + 11]) dot(img, x, F - 24, E.iron[5]);
-  // the drum and its ratchet: an iron wheel of teeth, the chain wound round the drum inside it, a pawl dropped on the teeth
-  for (let k = 0; k < 16; k++) { const t = (k / 16) * Math.PI * 2; beam(img, px + Math.cos(t) * 10, py + Math.sin(t) * 10, px + Math.cos(t) * 13, py + Math.sin(t) * 13, 2.4, E.iron, 3); }
-  ball(img, px, py, 11, 11, E.iron, 2, { glint: false }); hoop(img, px, py, 9, 11, E.iron, 3);
-  ball(img, px, py, 7.5, 7.5, E.iron, 1, { glint: false }); for (let y = py - 6; y <= py + 6; y += 3) beam(img, px - 6.5, y, px + 6.5, y, 1.2, E.iron, 4);   // the wraps of chain
-  beam(img, px + 14, py - 13, px + 9, py - 9, 2.6, E.iron, 4); ball(img, px + 14, py - 13, 1.6, 1.6, E.iron, 4);
-  // the lever: iron from the axle, the grip oak with an iron ferrule, a knob at its end
+  slab(img, [[px - 6, py + 3], [px + 6, py + 3], [px + 7, py + 11], [px - 7, py + 11]], E.iron, 2);
+  // the pawl's post: an oak upright off the sill, braced to the leg, its iron-capped head beside the wheel
+  beam(img, px + 21, F - 6, px + 19, py - 12, 3.4, E.wood, 3); beam(img, px + 12, F - 24, px + 20, F - 24, 3, E.wood, 2);
+  beam(img, px + 18.6, py - 12, px + 20.2, py - 6, 4, E.iron, 3); dot(img, px + 20, F - 24, E.iron[5]);
+  img.outline(INK); return img;
+}
+function winchWheel(k) {
+  const img = new Img(WW, WH), px = WPX, py = WPY, a0 = (-k * WHEEL_STEP * Math.PI) / 180, TP = (Math.PI * 2) / 16;
+  // sixteen ratchet teeth: each rises slowly to its point and drops sheer, so the pawl rides up one and falls behind it
+  for (let j = 0; j < 16; j++) { const t = a0 - j * TP, P = (r, u) => [px + Math.cos(u) * r, py + Math.sin(u) * r]; slab(img, [P(10, t), P(10, t - TP * 0.98), P(13.9, t - TP * 0.98), P(12.4, t - TP * 0.45)], E.iron, 3); }
+  ball(img, px, py, 11, 11, E.iron, 2, { glint: false }); hoop(img, px, py, 9.4, 11, E.iron, 3);
+  // four holes through the plate, and a bolt between each pair: they show it turning
+  for (let j = 0; j < 4; j++) { const t = a0 + (j * Math.PI) / 2, hx = px + Math.cos(t) * 6.6, hy = py + Math.sin(t) * 6.6; ball(img, hx, hy, 1.7, 1.7, E.iron, 0, { glint: false }); const u = t + Math.PI / 4; dot(img, Math.round(px + Math.cos(u) * 7.2), Math.round(py + Math.sin(u) * 7.2), E.iron[5]); }
+  img.outline(INK); return img;
+}
+function winchLever(deg) {
+  const img = new Img(WW, WH), px = WPX, py = WPY, a = (deg * Math.PI) / 180;
+  // iron from the axle, the grip oak with an iron ferrule, a knob at its end; the axle's cap over it all
   const at = (r) => [px - Math.cos(a) * r, py + Math.sin(a) * r], [gx, gy] = at(31), [fx, fy] = at(33), [ex, ey] = at(WR + 2);
   beam(img, px, py, gx, gy, 5.4, E.iron, 3); beam(img, fx, fy, ex, ey, 5, E.wood, 4); beam(img, gx, gy, fx, fy, 6.4, E.iron, 4); ball(img, ex, ey, 3, 3, E.wood, 4);
   ball(img, px, py, 4.4, 4.4, E.iron, 3); hoop(img, px, py, 2.6, 4.4, E.iron, 4); dot(img, px - 1, py - 1, E.iron[5]);
+  img.outline(INK); return img;
+}
+function winchPawl(up) {
+  const img = new Img(WW, WH), px = WPX, py = WPY, tx = px + 9.8 + up * 1.4, ty = py - 9.6 - up * 2.2;   // pivoted on its post's head, its tip on the teeth
+  beam(img, px + 19, py - 10, tx, ty, 2.6, E.iron, 4); ball(img, px + 19, py - 10, 1.8, 1.8, E.iron, 5);
   img.outline(INK); return img;
 }
 // ---------------------------------------------------------------- the sluice headstock: an iron pillar (the gearbox) on a
@@ -185,10 +206,13 @@ export function bakeRelics() {
   const a = new Atlas(1024), frames = [];
   const add = (n, img, ox, oy) => { a.add(n, img, { ox: ox ?? img.w >> 1, oy: oy ?? img.h }); frames.push({ img, ox: ox ?? img.w >> 1, oy: oy ?? img.h }); };
   for (const [k, paint] of Object.entries(ICONS)) add('relic_' + k, icon(paint));
-  WINCH_A.forEach((d, i) => add('mech_winch_' + i, winch(d), WPX, WH));
+  add('mech_winch_frame', winchFrame(), WPX, WH);
+  for (let k = 0; k < WHEEL_N; k++) add('mech_winch_wheel_' + k, winchWheel(k), WPX, WH);
+  WINCH_A.forEach((d, i) => add('mech_winch_' + i, winchLever(d), WPX, WH));
+  for (const u of [0, 1]) add('mech_winch_pawl_' + u, winchPawl(u), WPX, WH);
   for (let k = 0; k < SL_N; k++) add('mech_sluice_' + k, sluice(k), SCX, SH);
   add('mech_stem', stem(), 3, 8); add('mech_collar', collar(), 6, 6);
-  return { atlas: a, frames, meta: { winch: WINCH_A.length, sluice: SL_N } };
+  return { atlas: a, frames, meta: { winch: WINCH_A.length, wheel: WHEEL_N, wheelStep: WHEEL_STEP, sluice: SL_N } };
 }
 export function bakePack() { const r = bakeRelics(); return [{ name: 'relics', atlas: r.atlas, meta: r.meta, lazy: false }]; }
 

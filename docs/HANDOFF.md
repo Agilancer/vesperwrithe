@@ -20,7 +20,9 @@ picking the project up, human or Claude.
 * *The winch and the sluice are machines now, not items* (`MECH` in `src/relics.js`, `updateMech`/`drawMech` in
   `src/enemies.js`, art `tools/art/packs/relics.mjs`, atlas `relics`).
   * He presses UP by the machine and hauls it two-handed (heavy_stand f2 to f3).
-  * The winch takes three pumps of its lever, then its catch slams and the chain into the ceiling runs.
+  * The winch takes three pumps of its lever, then its catch slams and the chain into the ceiling runs. It is drawn
+    in layers (trestle, ratchet wheel, lever, pawl). Each pump turns the wheel and the pawl clicks over a tooth. When the
+    catch trips, the pawl is thrown off and the wheel spins back as the chain runs out (`e.rot` in `src/enemies.js`).
   * The headstock takes three pulls of a sixth of a turn. A red spoke shows how far it has gone, and the threaded stem
     and its red collar climb out of the gearbox.
   * Then a plate says what it opened. UP by a done machine repeats that.
@@ -963,7 +965,6 @@ Lessons for the next person running this loop:
 * The music is not ducked under the plate.
 * The corpse's runes do not dim when the soul leaves.
 * The gold +N on the orb's XP is unlabelled.
-* The winch's ratchet wheel does not turn.
 * The machines' round-1 fixes were never shown to the critics again.
 
 **The third fix pass (after critic round 2) was cut short at the owner's instruction to merge.** What it did:
