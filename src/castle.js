@@ -14,7 +14,7 @@ import { Room, ROOMS, TILE, T } from './rooms.js';
 import { RELICS } from './state.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
-import { DESIGNED } from './areas/index.js';   // areas whose rooms are laid out by hand (src/areas/<area>.js)
+import { DESIGNED, PLANS } from './areas/index.js';   // areas whose rooms are laid out by hand (src/areas/<area>.js)
 
 export const CW = 40, CH = 25, FL = CH - 2;   // tiles in one map cell; the row a storey's floor is on
 const MID = CW / 2, HX = MID - 3;           // the middle column of a cell; where a hatch is cut by default (six wide)
@@ -357,6 +357,7 @@ function layout() {
     // chests: one in about every fifth room, some with arms, most with gold
     for (const r of A.rooms) if (r.kind === 'room' && R() < 0.2) r.chest = R() < 0.3 ? 'arms' : 'gold';
   }
+  for (const A of AREAS) if (PLANS[A.id]) PLANS[A.id]({ relink, join });   // a designed wing's own changes to the plan: doors at height, loops, ways only fallen through
 }
 // The Library, placed as soon as the stacks have grown (before their neighbours crowd round them)
 function placeLibrary() {

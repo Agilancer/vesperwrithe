@@ -77,6 +77,7 @@ const ROOM = {
   lab_2g(r, K) {
     A(K, 'chalk_circle_slate', 'star_chart_vault'); K.air(1, 2, 78, 47).solid(1, 23, 30, 23);
     K.down(31, 23, 13).solid(44, 36, 54, 37).down(55, 36, 12); trap(r, 57);
+    hung(K, 36, 42, 21, 'apparatus_gantry'); hung(K, 48, 54, 19, 'apparatus_gantry'); hung(K, 60, 66, 21, 'apparatus_gantry'); K.solid(72, 23, 78, 23);   // the high road over the work: three gantries on their chains from the gallery to the herb loft's balcony
     K.wall('soot_brick_chalk', 0, 0, 79, 49).band('furnace_row', 1, 78, 48, { dim: 0.45 }).band('diagram_wall', 1, 30, 23, { dim: 0.5 });
     K.prop('large/athanor_tower', 20, 48).prop('bgobj/great_scale', 49, 36, { dim: 0.25 }).prop('large/crystal_plinth', 8, 48).prop('bgobj/sigil_brazier', 72, 48, { dim: 0.15 }).prop('hourglass_stand', 6, 23).prop('diagram_drum', 12, 23).prop('work_chair', 24, 23)
       .prop('crucible_trio', 34, 48).prop('bone_mortar', 40, 48).prop('extras/chalk_arc', 30, 48).prop('extras/rune_arc', 60, 40);
@@ -110,17 +111,18 @@ const ROOM = {
     K.wall('lead_wiped_seams', 0, 0, 119, 24, 0.78).band('pipe_forest', 1, 118, 23, { dim: 0.48 });
     K.prop('pipe_riser', 30, 23).prop('pipe_riser', 90, 23).prop('lead_pigs', 48, 23).prop('slag_bucket', 70, 23).prop('green_puddle', 68, 23).prop('extras/green_seep', 46, 20).prop('extras/verdigris_drip', 72, 19).prop('extras/rust_bloom', 59, 16).prop('valve_wheel', 59, 19);
     K.candles(23, 28, 92);
-    K.foe('ironmaw', 26, 23);
-    K.foe('quicksilver', 48, 23).foe('quicksilver', 70, 23);
+    K.ent('chest', 6, 23, { item: 'gold', id: r.id });
+    K.foe('ironmaw', 47, 23);
+    K.foe('quicksilver', 70, 23).foe('quicksilver', 88, 23);
   },
   // The Pulley Shaft: three platforms hung on their chains between the vat hall and the flue's foot. An imp, and a drop.
   lab_2j(r, K) {
     A(K, 'copper_grating_drain', 'flue_beam_lattice'); K.air(1, 2, 38, 47).solid(1, 23, 16, 23);
-    K.plat(18, 35, 6, 'apparatus_gantry'); hung(K, 20, 25, 41, 'pulley_platform', 7); hung(K, 28, 33, 35, 'scale_pan', 7); hung(K, 20, 25, 29, 'chain_tray', 7); trap(r, 17);
+    K.plat(18, 35, 6, 'apparatus_gantry'); hung(K, 28, 33, 45, 'pulley_platform', 7); hung(K, 20, 25, 41, 'scale_pan', 7); hung(K, 28, 33, 38, 'chain_tray', 7); hung(K, 20, 25, 34, 'pulley_platform', 7); hung(K, 28, 33, 30, 'scale_pan', 7); hung(K, 20, 25, 27, 'chain_tray', 7); trap(r, 17);   // six pans, three and four rows apart: a single jump each
     K.wall('soot_brick_chalk', 0, 0, 39, 49).band('sil_cranes', 1, 38, 48, { dim: 0.3 }).band('bellows_gallery', 1, 38, 48, { dim: 0.5 });
     K.prop('bottle_crate', 6, 48).prop('salt_sack', 10, 48).prop('firebrick_pile', 34, 48).prop('apron_post', 8, 23).prop('valve_wheel', 34, 42);
     K.candles(48, 30); K.candles(23, 6);
-    K.foe('imp', 12, 34);
+    K.foe('imp', 30, 16);
   },
   // The Crystal Closet: a dead end over the drains where the geodes are kept. Something bright is kept with them.
   lab_2k(r, K) {
@@ -183,7 +185,8 @@ const ROOM = {
     K.wall('copper_plate_patina', 0, 0, 39, 74, 0.8).band('sil_worm_coils', 1, 38, 73, { dim: 0.3 }).band('retort_racks', 1, 38, 73, { dim: 0.5 }).band('copper_wall', 1, 15, 48, { dim: 0.5 }).band('alembic_wall', 28, 38, 36, { dim: 0.5 });
     K.prop('bgobj/coil_jar', 8, 73, { dim: 0.15 }).prop('still_small', 6, 48).prop('demijohn', 34, 36).prop('water_butt', 34, 61).prop('pipe_elbow', 30, 28).prop('pipe_elbow', 8, 42);
     K.candles(73, 32); K.candles(48, 4); K.candles(23, 6);
-    K.foe('acidjelly', 24, 30).foe('bubbler', 25, 73);
+    K.ent('chest', 34, 36, { item: 'gold', id: r.id });
+    K.foe('acidjelly', 10, 40).foe('bubbler', 25, 73);
   },
   // The Boiler Stair: brick ovens stepped up to the homunculi's door. A clay golem stands at the top of them.
   lab_2r(r, K) {
@@ -206,7 +209,7 @@ const ROOM = {
     K.prop('large/homunculus_tank', 70, 48).prop('bgobj/specimen_tank', 14, 48, { dim: 0.15 }).prop('bgobj/specimen_tank', 26, 48, { dim: 0.15 }).prop('bgobj/dissecting_table', 16, 23, { dim: 0.25 }).prop('specimen_case', 52, 23).prop('extras/violet_stain', 32, 48);
     for (const x of [16, 62]) K.hang('extras/chandelier_flasks', x, 2);
     K.candles(48, 8, 74); K.candles(23, 8, 50, 74);
-    K.ent('save', 66, 23, { id: r.id });
+    K.ent('save', 66, 23, { id: r.id }).ent('chest', 6, 48, { item: 'gold', id: r.id });
   },
   // The Observatory Stair: a short gallery under the roof glass, the far wayring west, a ladder to the spirit gate.
   lab_2t(r, K) {
@@ -234,4 +237,9 @@ export function buildLab(r) {
   // the Choir's own ground: three scale pans hung on their chains, the middle one high
   if (r.kind === 'boss') { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(20, 28, r.h - 6); r.plat(r.w - 29, r.w - 21, r.h - 6); r.plat(33, r.w - 34, r.h - 10); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
   if (DRESS[r.kind]) { const K = kit(r); DRESS[r.kind](K, r); if (r.kind === 'boss') for (const [x, y] of [[20, 6], [28.3, 6], [r.w - 29, 6], [r.w - 20.7, 6], [33, 10], [r.w - 33.7, 10]]) K.pole(x, 2, r.h - y, CHAIN); }
+}
+// The Laboratory's own change to the castle's plan: the Herb Loft's lower floor opens on a balcony high over the Great Work.
+// (The Drains stay shut at their east end: the furnace's ovens stand on both sides of that wall.)
+export function planLab({ join }) {
+  join('lab_2p', 48, -2, 'lab_2g', 47, -2);
 }

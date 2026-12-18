@@ -115,8 +115,9 @@ const ROOM = {
     K.prop('bottle_bin', 24, 23).prop('bottle_crate', 30, 23).prop('demijohn', 56, 23).prop('bottle_shelf', 62, 18).prop('tally_slate', 34, 18).prop('extras/web_sheet', 46, 14).prop('extras/web_ur', 76, 6).prop('extras/glass_glints', 44, 23)
       .prop('bottles_lying', 66, 23).prop('lantern_crate', 70, 23).prop('extras/web_floor', 12, 23).hang('hung_lantern', 28, 2);
     K.candles(23, 36, 60); K.candles(19, 3);
-    K.ent('chest', 7, 19, { item: 'arms', id: r.id });
-    K.foe('spider', 30, 2).foe('spider', 46, 10).foe('rat', 35, 23);
+    K.ent('chest', 7, 19, { item: 'arms', id: r.id }).ent('chest', 36, 15, { item: 'gold', id: r.id + ':bins' });
+    K.plat(13, 38, 15, 'prop_shelf');   // the bin-top gallery: off the west bank, across the racks under the spiders' vault
+    K.foe('spider', 24, 2).foe('spider', 46, 10).foe('rat', 35, 23);
   },
   // The Sump: the lowest drain, entered by one stair-well and left by the other. Rot carpets on the wet floor between.
   undercroft_r(r, K) {
@@ -125,7 +126,7 @@ const ROOM = {
     K.prop('extras/drain_outlet', 39, 23).prop('extras/drip_pool', 33, 23).prop('extras/drip_pool', 45, 23).prop('extras/moss_base', 52, 23).prop('pail_dipper', 70, 23).prop('extras/drip_streak', 36, 20).prop('extras/drip_streak', 42, 21)
       .prop('extras/nitre_bloom', 8, 16).prop('extras/moss_tuft', 72, 15).prop('tin_lantern', 28, 23).prop('extras/damp_patch', 66, 18);
     K.candles(23, 10, 74);
-    K.sentry('mold', 34, 23).sentry('mold', 44, 23); K.foe('grub', 72, 23).foe('slime', 8, 23);
+    K.sentry('mold', 34, 23).sentry('mold', 44, 23); K.foe('grub', 67, 23).foe('slime', 8, 23);
   },
   // The Long Cellar: four bays of vats and tuns with the cooper's loft over the third. It is reached only from below and
   // left only by the vice at its west end; black tapers burn in it the first time.
@@ -138,8 +139,8 @@ const ROOM = {
       .prop('cask_stillage', 30, 23).prop('stave_barrel', 34, 23).prop('step_ladder', 70, 23).prop('tasting_table', 76, 23).prop('grain_sacks', 146, 23).prop('sack_tall', 150, 23).prop('cellar_torch', 10, 19).prop('cellar_torch', 66, 19).prop('cellar_torch', 142, 19);
     K.hang('hung_lantern', 30, 2).hang('hung_lantern', 70, 2).hang('hung_lantern', 150, 2);
     K.candles(23, 8, 38, 50, 74, 96, 140); K.candles(14, 106, 122);
-    K.ent('chest', 118, 14, { item: 'arms', id: r.id }).ent('chest', 154, 23, { item: 'gold', id: r.id });
-    K.foe('rat', 36, 23).foe('rat', 72, 23).foe('rat', 80, 23).foe('duskbat', 94, 2).foe('duskbat', 114, 16).foe('shroom', 146, 23);
+    K.ent('chest', 118, 14, { item: 'arms', id: r.id }).ent('chest', 150, 23, { item: 'gold', id: r.id });
+    K.foe('rat', 36, 23).foe('rat', 72, 23).foe('rat', 80, 23).foe('duskbat', 94, 2).foe('duskbat', 114, 16).foe('shroom', 142, 23);
     r.scen = { type: 'snuff', title: 'THE BLACK TAPERS', text: 'A WARD BURNS ON THE CELLAR CANDLES. PUT OUT EVERY ONE.', pool: ['rat', 'duskbat', 'rat'], points: [P(30, 23), P(70, 23), P(110, 23), P(146, 23)], max: 4, every: 100 };
   },
   // The Buttery: the larder over the press room, a dead end worth the climb. Something keeps watch over its shelves.
@@ -158,9 +159,9 @@ const ROOM = {
   undercroft_u(r, K) {
     U(K); K.air(1, 2, 38, 22).solid(28, 2, 38, 12); trap(r, 17);
     K.wall('vault_herring').band('bin_doors', 1, 38, 23, { dim: 0.45 }).band('cobweb_beams', 1, 27, 14, { dim: 0.2 });
-    K.prop('wall_ring', 12, 18).prop('straw_bale', 6, 23).prop('extras/straw_wisp', 12, 23).prop('pail_dipper', 32, 23).prop('key_board', 30, 18).prop('salt_barrel', 35, 23).prop('extras/gnaw_corner', 4, 23);
+    K.prop('wall_ring', 33, 18).prop('straw_bale', 36, 23).prop('extras/straw_wisp', 31, 23).prop('pail_dipper', 10, 23).prop('key_board', 8, 18).prop('salt_barrel', 5, 23).prop('extras/gnaw_corner', 4, 23);
     K.candles(23, 26, 34);
-    K.sentry('mastiff', 12, 23);
+    K.sentry('mastiff', 33, 23);
   },
   // The Coal Hole: a small store off the great cellar, grubs in the coal, the grate down to the ice well.
   undercroft_v(r, K) {
@@ -168,7 +169,7 @@ const ROOM = {
     K.wall('vault_herring', 0, 0, 39, 24, 0.8);
     K.prop('coal_brazier', 30, 23).prop('firing_basket', 8, 23).prop('barrow', 26, 23).prop('extras/soot_smear', 10, 16).prop('extras/soot_smear', 32, 16).prop('extras/scorch_floor', 30, 23).prop('bucket_mop', 4, 20).prop('air_grille', 24, 17);
     K.candles(23, 34);
-    K.foe('grub', 26, 23).foe('grub', 31, 23);
+    K.foe('grub', 14, 23).foe('grub', 25, 23);
   },
   // The Dumbwaiter: the through way runs along its floor; a flight and a half climb past the hoist to the west door.
   undercroft_w(r, K) {
@@ -215,7 +216,7 @@ const ROOM = {
     K.plat(24, 29, 19, 'butcher_block'); K.wall('vault_herring').band('chain_hooks', 1, 38, 15, { dim: 0.3 }).band('brick_arcade', 1, 38, 23, { dim: 0.5 });
     K.prop('straw_bale', 8, 23).prop('extras/straw_scatter', 13, 23).prop('wall_ring', 12, 18).prop('wall_ring', 28, 18).prop('butcher_stump', 4, 20).prop('salting_trough', 30, 23).prop('extras/gnaw_corner', 26, 23);
     K.candles(23, 34);
-    K.foe('hound', 9, 23).foe('hound', 23, 23);
+    K.foe('hound', 9, 23).foe('hound', 30, 23);
   },
   // The Ice Well: the font to the west, the gaol's barred door to the east, a trap of planks between them over the ice
   // store. What is kept cold down there is worth the climb back.
@@ -255,4 +256,13 @@ export function buildUndercroft(r) {
   // the Butcher's own ground: one long meat-rail gallery a side, hung on chains, the middle of the larder left open
   if (r.kind === 'boss') { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
   if (DRESS[r.kind]) DRESS[r.kind](kit(r));
+}
+// The Undercroft's own changes to the castle's plan: four doors between cellars that stand wall to wall, so its branches
+// close into loops (the dry store to the upper wayring; the Long Cellar onto the cask landing; the tun shaft's high ledge
+// into the buttery; the sump up onto the coal bank).
+export function planUndercroft({ join }) {
+  join('undercroft_x', 15, 4, 'undercroft_ar', 14, 4);
+  join('undercroft_s', 18, 5, 'undercroft_l', 19, 5, { fb: 22 });
+  join('undercroft_m', 20, 4, 'undercroft_t', 21, 4);
+  join('undercroft_r', 16, 8, 'undercroft_v', 17, 8, { fb: 20 });
 }
