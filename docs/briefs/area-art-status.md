@@ -16,7 +16,8 @@ This is the run described in `docs/briefs/area-art-run.md`. For each library:
 Briefs and skeletons are in place for every wing (`docs/briefs/art-<area>.md`, `tools/art/<area>/`).
 - **Done:** `conservatory` (code `cv`, 174 pieces): both critics approved in round 3 (18 December 2026); see `docs/CONSERVATORY_ART.md`.
 - **Done:** `ossuary` (code `os`, 175 pieces): three critic rounds, the last round's five faults fixed after it; see `docs/OSSUARY_ART.md`.
-- **In progress (part files, unbaked):** `menagerie`, `mirrors`, `foundry`.
+- **Done:** `menagerie` (code `mn`, 170 pieces): both critics approved in round 3 (18 December 2026); see `docs/MENAGERIE_ART.md`.
+- **In progress (part files, unbaked):** `mirrors`, `foundry`.
 - **Not started (or barely):**
   - Tier M: `observatory`, `ramparts`.
   - Tier L (190 pieces): `clock`, `spire`.

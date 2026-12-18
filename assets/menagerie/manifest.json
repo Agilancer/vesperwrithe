@@ -1,0 +1,1760 @@
+{
+ "note": "The menagerie art library; see docs/MENAGERIE_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_far_beasthall": {
+    "title": "the far beast hall: three great arches of different spans, the clerestory and cages beyond",
+    "w": 512,
+    "h": 256
+   },
+   "par_ring_tiers": {
+    "title": "inside the big-top: canvas overhead, the tiers of benches, the ring kerb, the king pole",
+    "w": 512,
+    "h": 256
+   },
+   "par_band_gallery": {
+    "title": "the artistes' entrance under the band gallery, a box, the props",
+    "w": 512,
+    "h": 240
+   },
+   "par_cage_row": {
+    "title": "the cage row: five beast cages along the beast-house wall",
+    "w": 512,
+    "h": 240
+   },
+   "par_bear_pits": {
+    "title": "across a bear pit: the clawed boulder wall, two dens, the bear pole",
+    "w": 512,
+    "h": 240
+   },
+   "par_aviary_hall": {
+    "title": "the aviary hall: iron and glass, mesh flights, perch trees, a basin",
+    "w": 512,
+    "h": 256
+   },
+   "par_fresco_hall": {
+    "title": "the fresco hall: the painted beast procession, pilasters, a doorway, the restorers' trestle",
+    "w": 512,
+    "h": 224
+   },
+   "par_kennel_runs": {
+    "title": "the kennel runs: rubble wall, two kennel bays and a timber kennel, the palings and gate, a trough",
+    "w": 512,
+    "h": 192
+   },
+   "par_wagon_shed": {
+    "title": "the wagon shed inside: trusses, weatherboards, a beast wagon, a fore-carriage, a spare wheel",
+    "w": 512,
+    "h": 224
+   },
+   "par_hayloft": {
+    "title": "the hayloft over the feed store: wattle-and-daub frame, the loft floor in section, hay and sacks",
+    "w": 512,
+    "h": 240
+   },
+   "par_tack_room": {
+    "title": "the tack room: saddles on racks, bridles, a collar, whips, the bench, the stove",
+    "w": 512,
+    "h": 208
+   },
+   "par_keepers_gallery": {
+    "title": "the keepers' gallery over the lion pits, the feeding bell on its bracket",
+    "w": 512,
+    "h": 256
+   },
+   "par_elephant_house": {
+    "title": "the elephant house: the great inner arch, two lancets, the stall barrier, a trough, the tether",
+    "w": 512,
+    "h": 256
+   },
+   "par_serpent_house": {
+    "title": "the serpent house inside: tanks in arched surrounds, pipes, the stove, the glazed lantern",
+    "w": 512,
+    "h": 224
+   },
+   "par_sil_castle": {
+    "title": "Castle Velscour far off on its crag, over the Menagerie's outer wall",
+    "w": 512,
+    "h": 224
+   },
+   "par_sil_aviary_domes": {
+    "title": "the aviary domes against the night: two cages of revolution, dead trees, railings",
+    "w": 512,
+    "h": 224
+   },
+   "par_sil_giraffe_house": {
+    "title": "the giraffe house: its tall lantern and giraffe vane, the paddock fence, a hay rack on a pole",
+    "w": 512,
+    "h": 240
+   },
+   "par_sil_bigtop": {
+    "title": "the big-top's peak and king pole against the night, a ridge tent, living wagons",
+    "w": 512,
+    "h": 256
+   },
+   "par_sil_cage_towers": {
+    "title": "the bird-cage towers and the keepers' bell tower over the stable roofs",
+    "w": 512,
+    "h": 240
+   },
+   "par_sil_emblem_banner": {
+    "title": "the Chimera banner on its mast over the gate and its iron overthrow",
+    "w": 512,
+    "h": 240
+   },
+   "par_sil_trapeze": {
+    "title": "the trapeze rig of the open practice ring: masts, crane bar, trapezes, the net",
+    "w": 512,
+    "h": 256
+   },
+   "par_sil_gantry_cranes": {
+    "title": "the gantry cranes over the pits, the parapet and its rail",
+    "w": 512,
+    "h": 208
+   }
+  },
+  "surfaces": {
+   "mn_wall_bearpit": {
+    "title": "bear-pit revetment: rounded boulders of three makes set in clay, pinnings, claw scores",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mn_wall_bigtop": {
+    "title": "big-top canvas: dull red and ochre widths in folds, laced with rope that sags between ties",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mn_floor_ring_sand": {
+    "title": "ring sand in section: raked crest, hoof and paw prints pressed in, tan bark, clay bed, hardcore",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mn_floor_straw_flags": {
+    "title": "straw over drained flags: trodden straw mat, gritstone flags on sleepers over a drain",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mn_ceil_bigtop": {
+    "title": "big-top from below: striped canvas sagging between roof ropes, laced, a scalloped valance",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "mn_wall_aviary_net": {
+    "title": "aviary netting: knotted cord net sagging between iron stanchions, torn open, a lashed ash perch",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mn_wall_stockade": {
+    "title": "strapped stockade: squared baulks set tight, adze dishes, flat iron straps bolted through, gnawing low",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mn_wall_ring_tiers": {
+    "title": "ring tiers: 16 px benches, lit seat, dark under it with the legs, painted riser, damage",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mn_floor_midden": {
+    "title": "dung-and-straw midden in section: trodden crust, dung lumps and forked straw, packed muck, cobbles",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mn_floor_sawdust": {
+    "title": "sawdust over boards in section: dust and shavings, boards with butt joints, joists end-on, a void",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mn_floor_pit_gravel": {
+    "title": "pit-bottom gravel in section: rounded stones in a gritty bed, gnawed bones half sunk, clay, bedrock",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mn_floor_slurry_gutter": {
+    "title": "wet flags with a slurry gutter: a channel cut into the flags, slurry lying level under a cool highlight",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mn_floor_ring_kerb": {
+    "title": "ring kerb in section: oak capping rail over kerb boards painted in ochre and dull blue stripes, sand",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mn_floor_pit_grate": {
+    "title": "grated pit cover in section: cross rod over bearing bars end-on, the pit dark through the slots, piers",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "mn_ceil_aviary_dome": {
+    "title": "aviary dome from inside: riveted ring beam, ribs on gussets, knotted net sagging between them, torn",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "mn_ceil_hoist_beams": {
+    "title": "cage-hoist beams: strapped oak main beam, cross joists end-on, pulley blocks and chains, roof dark",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "mn_ceil_kennel_vault": {
+    "title": "low gritstone barrel vault: rough courses darkening to the crown, two chamfered ribs, springing course",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "mn_ceil_trapeze_rig": {
+    "title": "trapeze rigging: a timber truss with iron fish plates, rope falls up through blocks into the canvas",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "mn_ceil_hayloft": {
+    "title": "a hayloft floor from below: a joist in shade, board ends with straw hanging through, hay heaped above",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "mn_wall_claw_grit": {
+    "title": "gritstone: pecked faces on 8 px courses, grease and grime, a few faint claw scratches",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mn_wall_cage_row": {
+    "title": "cage row: three barred cages between ashlar piers under a dressed lintel, straw in the dark",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mn_wall_kennel_bays": {
+    "title": "kennel bays: limewashed rubble under a string course, three low bays of their own make",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mn_wall_trophy_studs": {
+    "title": "trophy boards: oak boarding under a cap rail, horns, a hoof and a tusk on plaques at their own places",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mn_wall_tack": {
+    "title": "tack wall: plaster with three oak peg rails at their own heights, the keepers' tack on them, empty pegs",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mn_wall_fresco": {
+    "title": "beast fresco: eight beasts walking west on a dull ochre band over a painted dado, two lost to flaking",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   }
+  },
+  "plats": {
+   "mnp_cage_roof": {
+    "title": "cage row roof: iron-capped deck over a moulded iron cornice, corner posts on bolted sole plates",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_tier_bench": {
+    "title": "ring tier bench: seat board, ochre and dull blue apron, the bench ends boarded down to a kick board",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_wagon_roof": {
+    "title": "beast wagon eave: tarred boards, a red fascia with a gilt scroll, rafter feet, the wagon's top rail, corner posts",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_keeper_gallery": {
+    "title": "keeper's gallery: oak deck and edge beam on oak brackets bolted to iron wall plates",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_pit_coping": {
+    "title": "bear-pit coping: bullnose gritstone, claw scores, boulder piers in clay on a levelling stone",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_perch_beam": {
+    "title": "aviary perch: an ash pole on lashed timber saddles, their stems in iron sockets on bolted plates",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_stockade_walk": {
+    "title": "stockade walk: muck-caked plank deck on a stringer, squared posts with knee braces on a sill",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_feed_platform": {
+    "title": "feeding platform: iron-shod plank deck on stacked baulks at its ends",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_kennel_roof": {
+    "title": "kennel-run roof: a gritstone flag with a lit bevel on dressed ashlar piers",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_hayloft_edge": {
+    "title": "hayloft edge: loft boards, straw in the nosing, the bressummer on girder ends in dark wall mortises",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_pedestal_top": {
+    "title": "tamer's pedestal: moulded cap, gilt rolls, a painted drum band, the drum carried down to a gilt base",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_trapeze_stand": {
+    "title": "trapeze platform: a padded board on ash, ash poles with one iron brace each, floor flanges",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_bale_stack": {
+    "title": "bale stack: straw bales end-on on a plank, the plank on bales stacked at its ends",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mnp_chain_cage_floor": {
+    "title": "hoisted cage floor: plank floor framed in riveted iron flats, corner irons, flat bearers",
+    "h": 12,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mnp_chain_trapeze_board": {
+    "title": "trapeze board: an ash board bound in leather, iron end caps",
+    "h": 9,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mnp_chain_feed_cradle": {
+    "title": "feeding cradle: a slatted hay rack, rails top and bottom, hay between the slats",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mnp_chain_lift": {
+    "title": "chained lift platform: thick plank deck on a riveted iron frame, braces to a flat sole",
+    "h": 15,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mnp_chain_birdcage_gallery": {
+    "title": "bird-cage gallery: a bronze walking ring over a frieze pierced with running scrolls, a bronze rim",
+    "h": 15,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "mnb_big_top": {
+    "title": "The big-top over the ring: king pole, striped canvas, guys",
+    "w": 394,
+    "h": 282,
+    "anchor": [
+     197,
+     282
+    ],
+    "strakers": 4.41
+   },
+   "mnb_cage_block": {
+    "title": "A two-tier cage block with its gallery and stair",
+    "w": 355,
+    "h": 257,
+    "anchor": [
+     177,
+     257
+    ],
+    "strakers": 4.02
+   },
+   "mnb_bear_pit": {
+    "title": "A bear pit: boulder parapet, bear pole, keeper's gallery, den",
+    "w": 380,
+    "h": 242,
+    "anchor": [
+     190,
+     242
+    ],
+    "strakers": 3.78
+   },
+   "mnb_aviary_dome": {
+    "title": "The aviary dome and its two mesh wings",
+    "w": 332,
+    "h": 241,
+    "anchor": [
+     166,
+     241
+    ],
+    "strakers": 3.77
+   },
+   "mnb_elephant_arch": {
+    "title": "The elephant house's great door, empty",
+    "w": 250,
+    "h": 270,
+    "anchor": [
+     125,
+     270
+    ],
+    "strakers": 4.22
+   },
+   "mnb_wagon_shed": {
+    "title": "the wagon shed: a beast wagon under a slate roof, a second behind, tack on the back wall",
+    "w": 340,
+    "h": 197,
+    "anchor": [
+     170,
+     197
+    ],
+    "strakers": 3.08
+   },
+   "mnb_feeding_crane": {
+    "title": "the feeding crane on the pit coping, its meat basket out over the pit",
+    "w": 298,
+    "h": 245,
+    "anchor": [
+     149,
+     245
+    ],
+    "strakers": 3.83
+   },
+   "mnb_fresco_front": {
+    "title": "the fresco hall front: a loggia of three arches, the painted beast frieze inside",
+    "w": 330,
+    "h": 231,
+    "anchor": [
+     165,
+     231
+    ],
+    "strakers": 3.61
+   },
+   "mnb_serpent_house": {
+    "title": "the serpent house: tank windows, a glazed lantern roof, the stove flue",
+    "w": 291,
+    "h": 195,
+    "anchor": [
+     145,
+     195
+    ],
+    "strakers": 3.05
+   },
+   "mnb_kennel_range": {
+    "title": "the kennel range: five kennel bays, a gabled middle with its hay door, a pump and trough",
+    "w": 380,
+    "h": 150,
+    "anchor": [
+     190,
+     150
+    ],
+    "strakers": 2.34
+   },
+   "mnb_birdcage_tower": {
+    "title": "the bird-cage tower: a cylinder of round bars on a gritstone base, an ogee cap",
+    "w": 106,
+    "h": 334,
+    "anchor": [
+     53,
+     334
+    ],
+    "strakers": 5.22
+   },
+   "mnb_chimera_gate": {
+    "title": "the Chimera gate of the beast-house: rusticated piers, the beast carved over the arch",
+    "w": 298,
+    "h": 279,
+    "anchor": [
+     149,
+     279
+    ],
+    "strakers": 4.36
+   },
+   "mnb_bell_tower": {
+    "title": "the keepers' bell tower with the feeding bell, its lean-to lodge",
+    "w": 176,
+    "h": 322,
+    "anchor": [
+     88,
+     322
+    ],
+    "strakers": 5.03
+   }
+  },
+  "scenery": {
+   "sf_feed_tubs": {
+    "title": "feed tubs: a gnawed half-tub of roots, a tub of oats",
+    "w": 42,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     21,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sf_bran_barrow": {
+    "title": "the bran barrow",
+    "w": 51,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     25,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_hay_trusses": {
+    "title": "hay trusses bound with hay bands",
+    "w": 49,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     24,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_tine_rack": {
+    "title": "the fork stand: rake, pitchfork, dung fork",
+    "w": 31,
+    "h": 82,
+    "at": "floor",
+    "anchor": [
+     15,
+     82
+    ],
+    "strakers": 1.28
+   },
+   "sf_water_yoke": {
+    "title": "a keeper's water yoke on two pails",
+    "w": 53,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     26,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_tamer_chair": {
+    "title": "the tamer's chair, clawed",
+    "w": 25,
+    "h": 41,
+    "at": "floor",
+    "anchor": [
+     12,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "sf_hutch_cage": {
+    "title": "a cage for small beasts on its stand, empty",
+    "w": 43,
+    "h": 39,
+    "at": "floor",
+    "anchor": [
+     21,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sf_dung_cart": {
+    "title": "the muck cart",
+    "w": 67,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     33,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_ring_drum": {
+    "title": "the ring's bass drum on its stand",
+    "w": 30,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     15,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_kerb_post": {
+    "title": "a padded kerb post of the ring",
+    "w": 17,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     8,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_show_ball": {
+    "title": "a performing ball, clawed and sewn",
+    "w": 33,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     16,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_tent_stakes": {
+    "title": "the big-top's stakes and sledge",
+    "w": 50,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     25,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_loft_ladder": {
+    "title": "the hayloft ladder",
+    "w": 19,
+    "h": 100,
+    "at": "floor",
+    "anchor": [
+     9,
+     100
+    ],
+    "strakers": 1.56
+   },
+   "sf_gnawed_beam": {
+    "title": "a gnawed beam end",
+    "w": 60,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     30,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "sf_salt_lick": {
+    "title": "a salt lick on its post",
+    "w": 24,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     12,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_seed_sack": {
+    "title": "a sack of seed with a scoop",
+    "w": 27,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     13,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sf_fish_pail": {
+    "title": "a fish pail",
+    "w": 23,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     11,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sf_horn_stand": {
+    "title": "the ring horn on its stand",
+    "w": 46,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     23,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sf_beast_crate": {
+    "title": "a beast crate, torn open",
+    "w": 40,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     20,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sf_lamp_post": {
+    "title": "the keeper's lamp post",
+    "w": 15,
+    "h": 94,
+    "flames": [
+     [
+      7,
+      13
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     7,
+     94
+    ],
+    "strakers": 1.47
+   },
+   "sf_bird_bath": {
+    "title": "a bird bath",
+    "w": 29,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     14,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_nest_boxes": {
+    "title": "the dove post",
+    "w": 28,
+    "h": 74,
+    "at": "floor",
+    "anchor": [
+     14,
+     74
+    ],
+    "strakers": 1.16
+   },
+   "sf_sawdust_bin": {
+    "title": "a sawdust bin",
+    "w": 31,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     15,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_tether_post": {
+    "title": "the bear's tether post",
+    "w": 24,
+    "h": 54,
+    "at": "floor",
+    "anchor": [
+     12,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "sf_chain_stake": {
+    "title": "a stake and chain",
+    "w": 46,
+    "h": 15,
+    "at": "floor",
+    "anchor": [
+     23,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sf_hoof_box": {
+    "title": "the farrier's tote box",
+    "w": 32,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     16,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sf_groom_bench": {
+    "title": "the grooming bench",
+    "w": 58,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     29,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_ring_roller": {
+    "title": "the ring roller",
+    "w": 58,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     29,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_snake_basket": {
+    "title": "the charmer's basket and a shed skin",
+    "w": 33,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     16,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_chaff_cutter": {
+    "title": "the chaff cutter",
+    "w": 56,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     28,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sf_caparison": {
+    "title": "the elephant's caparison airing on its horse",
+    "w": 52,
+    "h": 62,
+    "at": "floor",
+    "anchor": [
+     26,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "sf_see_saw": {
+    "title": "the performing see-saw",
+    "w": 64,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     32,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sf_scratch_post": {
+    "title": "the cats' scratching post",
+    "w": 26,
+    "h": 68,
+    "at": "floor",
+    "anchor": [
+     13,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "sw_name_board": {
+    "title": "Keepers' board of names",
+    "w": 56,
+    "h": 57,
+    "at": "wall",
+    "anchor": [
+     28,
+     57
+    ],
+    "strakers": 0.89
+   },
+   "sw_fresco_beast": {
+    "title": "Fresco: the elephant",
+    "w": 65,
+    "h": 45,
+    "at": "wall",
+    "anchor": [
+     32,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sw_feed_slate": {
+    "title": "Feeding slate",
+    "w": 30,
+    "h": 53,
+    "at": "wall",
+    "anchor": [
+     15,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sw_lead_board": {
+    "title": "Rail of leads",
+    "w": 56,
+    "h": 52,
+    "at": "wall",
+    "anchor": [
+     28,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sw_swing_lamp": {
+    "title": "Lamp on a swing arm",
+    "w": 39,
+    "h": 54,
+    "flames": [
+     [
+      29,
+      23
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     19,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "sw_chimera_shield": {
+    "title": "Shield of the Chimera",
+    "w": 44,
+    "h": 54,
+    "at": "wall",
+    "anchor": [
+     22,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "sw_hoop_pegs": {
+    "title": "The tamer's hoops",
+    "w": 65,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     32,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sw_ibex_horns": {
+    "title": "Ibex horns on a plaque",
+    "w": 34,
+    "h": 48,
+    "at": "wall",
+    "anchor": [
+     17,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sw_hay_hatch": {
+    "title": "Hay hatch from the loft",
+    "w": 42,
+    "h": 41,
+    "at": "wall",
+    "anchor": [
+     21,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "sw_bell_pull": {
+    "title": "The feeding bell",
+    "w": 35,
+    "h": 59,
+    "at": "wall",
+    "anchor": [
+     17,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sw_tamer_bill": {
+    "title": "The tamer's bill",
+    "w": 24,
+    "h": 23,
+    "at": "wall",
+    "anchor": [
+     12,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sw_perch_bracket": {
+    "title": "Hawk's perch bracket",
+    "w": 45,
+    "h": 32,
+    "at": "wall",
+    "anchor": [
+     22,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sw_boarded_breach": {
+    "title": "Boarded breach",
+    "w": 57,
+    "h": 50,
+    "at": "wall",
+    "anchor": [
+     28,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "sc_bird_cage": {
+    "title": "Bell-shaped bird cage",
+    "w": 31,
+    "h": 67,
+    "at": "ceil",
+    "anchor": [
+     15,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "sc_trapeze": {
+    "title": "The trapeze",
+    "w": 44,
+    "h": 80,
+    "at": "ceil",
+    "anchor": [
+     22,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "sc_cage_tackle": {
+    "title": "Cage-hoist tackle",
+    "w": 21,
+    "h": 89,
+    "at": "ceil",
+    "anchor": [
+     10,
+     89
+    ],
+    "strakers": 1.39
+   },
+   "sc_ring_lantern": {
+    "title": "The ring lantern",
+    "w": 19,
+    "h": 58,
+    "flames": [
+     [
+      10,
+      47
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     9,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sc_hay_net": {
+    "title": "Hay net",
+    "w": 29,
+    "h": 60,
+    "at": "ceil",
+    "anchor": [
+     14,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sc_fire_hoop": {
+    "title": "The fire hoop",
+    "w": 39,
+    "h": 62,
+    "at": "ceil",
+    "anchor": [
+     19,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "sc_canvas_swag": {
+    "title": "Torn big-top canvas",
+    "w": 62,
+    "h": 48,
+    "at": "ceil",
+    "anchor": [
+     31,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sx_straw_tufts": {
+    "title": "Kicked straw: straw kicked up off the bedding into three heaps, loose straws across them and stalks standing out of the crests",
+    "w": 54,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     27,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_sawdust": {
+    "title": "Swept sawdust: a windrow of sawdust, steep where the broom stopped, curled shavings on it, a long shaving and an oak chip in front",
+    "w": 44,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_gnawed_bone": {
+    "title": "A gnawed ox bone: one old stained thigh bone, its far end chewed off to the marrow, tooth scores across it, a splinter by it",
+    "w": 34,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_feathers": {
+    "title": "Moulted feathers: a barred brown flight feather, a grey dove's feather over it, a small covert and tufts of down",
+    "w": 46,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_feed_scoop": {
+    "title": "A dropped feed scoop: a keeper's tin scoop on its side, its slant mouth to the west, the oats run out of it in a low fan",
+    "w": 38,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_bent_bars": {
+    "title": "Wrenched cage bars: a bar torn out with its leaded socket stone on its foot, bent at the knee, a snapped bar across it",
+    "w": 49,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     24,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_chewed_tether": {
+    "title": "A chewed-through tether: a rope spliced round an iron ring, run out over itself, its far end bitten through to a fray",
+    "w": 48,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     24,
+     11
+    ],
+    "strakers": 0.17
+   }
+  },
+  "large": {
+   "lg_beast_wagon": {
+    "title": "A circus beast wagon: a framed body in faded show red with ochre carving, the Chimera on a painted panel, a barred side over a strawed cage, a moulded cornice and a crest with a bell finial, on spoked wheels; the pole lowered, the cover rolled under the eave, the sill clawed from inside the bars",
+    "w": 174,
+    "h": 112,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     87,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "lg_feeding_crane": {
+    "title": "A feeding crane over a pit: an oak mast in a gritstone socket with raking spurs, a jib on a brace stayed from the mast head, sheaves, a winch with its rope-wound drum, ratchet, pawl and crank, the hook and a lidded meat basket of strapped wicker (90 over the floor); claws scored up the mast",
+    "w": 157,
+    "h": 172,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     78,
+     172
+    ],
+    "strakers": 2.69
+   },
+   "lg_weighing_frame": {
+    "title": "A beast weighing frame: two oak posts and a braced cross-beam, a forged steelyard hung at its fulcrum with a notched long arm and its poise, chains to a spreader and a railed oak cradle resting on stop blocks; a slate of chalked tallies on the post",
+    "w": 163,
+    "h": 111,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     81,
+     111
+    ],
+    "strakers": 1.73
+   },
+   "lg_bell_post": {
+    "title": "The keepers' feeding bell: an oak post with stopped chamfers on a stepped gritstone base, a swan-neck iron bracket under a pent hood, the bronze bell in its yoke with a lever, the rope belayed high on a cleat, its tail chewed ragged; claws scored up the foot",
+    "w": 63,
+    "h": 145,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     31,
+     145
+    ],
+    "strakers": 2.27
+   },
+   "lg_trapeze_rig": {
+    "title": "The flyers' trapeze rig: two guyed masts and a spreader beam, a board platform at 136 with a rope ladder, two trapezes with leather-bound bars, and the safety net slung at 30 with a torn hole in its belly",
+    "w": 212,
+    "h": 224,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     106,
+     224
+    ],
+    "strakers": 3.5
+   },
+   "lg_tamer_pedestal": {
+    "title": "The tamer's furniture: a big cat's tub pedestal striped red and ochre under a dull gilt rim, a lesser tub with a gilt lozenge, and the fire hoop on its iron tripod stand, its rag charred black over the crown; claw scratches across the big tub",
+    "w": 119,
+    "h": 73,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     59,
+     73
+    ],
+    "strakers": 1.14
+   },
+   "lg_hay_rack": {
+    "title": "A hay rack and water trough for the big beasts: oak posts and a head beam, a rack of staves stuffed with hay, a hewn gritstone trough with level water; one stave snapped and the hay spilling through the break, a chip bitten from the rim",
+    "w": 146,
+    "h": 117,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     73,
+     117
+    ],
+    "strakers": 1.83
+   },
+   "lg_muzzle_rack": {
+    "title": "The keepers' muzzle-and-chain rack: an oak post with a turned knob in a gritstone socket, a braced arm with stop pegs, a heavy chain in a loop, a leather basket muzzle and an iron bear muzzle, a lead chain with its snap hook, a coiled lunge line; a bitten-through muzzle thrown at the foot",
+    "w": 79,
+    "h": 115,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     39,
+     115
+    ],
+    "strakers": 1.8
+   },
+   "lg_broken_door": {
+    "title": "A cage door torn from its hinges: the gritstone jamb pier with its upper pintle ripped out and bleeding rust, the barred door fallen against it, two bars bowed apart by claws, the hinge straps snapped, the padlock on its hasp still locked",
+    "w": 104,
+    "h": 87,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     52,
+     87
+    ],
+    "strakers": 1.36
+   }
+  },
+  "extras": {
+   "ex_claw_rake": {
+    "title": "A big cat reared at the wall: four long claw furrows raked down the gritstone, pale in their lit walls, chips spalled at their heads, grit at their tails",
+    "w": 23,
+    "h": 42,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "ex_claw_gouge": {
+    "title": "A bear's swipe: three short deep gouges slanting down the stone, burst out in craters at their heads",
+    "w": 21,
+    "h": 23,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "ex_scratch_old": {
+    "title": "A dog's old scratching at the wall beside a kennel door: sets of shallow strokes, each its own slant, crossing, grimed dark, their lips worn dull",
+    "w": 37,
+    "h": 17,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     18,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "ex_gnaw_marks": {
+    "title": "Gnawing at a post's arris: four crescent bites down the edge, each with a pair of incisor grooves along its curve in the raw pale wood",
+    "w": 10,
+    "h": 19,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     5,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_dung_heap": {
+    "title": "A dropped heap of dung boluses with straw pressed into them, the wet stain spreading under them",
+    "w": 34,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "ex_straw_drift": {
+    "title": "Straw blown into a wedge against a wall foot, deepest at its east end",
+    "w": 58,
+    "h": 11,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     29,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "ex_paw_prints": {
+    "title": "Mud from a lion's forepaws where it reared at the wall: one print whole, toes over the lobed pad, the other slid down the stone in tails",
+    "w": 27,
+    "h": 26,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "ex_feathers": {
+    "title": "Feathers and down caught on the rough stone under an aviary perch: three feathers of different birds (a hen's curled, a hawk's barred, a pigeon's), tufts of down",
+    "w": 26,
+    "h": 25,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "ex_tether_ring": {
+    "title": "An iron tether ring hung through an eye in a joint, a bitten hank of rope still knotted on it, the stone rubbed pale below where it knocks, rust bled down",
+    "w": 15,
+    "h": 26,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     7,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "ex_limewash_peel": {
+    "title": "A kennel's limewash peeling off the gritstone in a ragged sheet, flakes lifting, holes to the stone, a damp tide line along its foot",
+    "w": 41,
+    "h": 34,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "ex_cage_house_door": {
+    "title": "The cage-house doorway, frame only (42 clear, springing at 72): gritstone Gibbs jambs and voussoirs long and short, moulded imposts, a plain dressed keystone dropped below the arch, the cage door's pintles left in the jamb, claws down the other",
+    "w": 78,
+    "h": 111,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     39,
+     111
+    ],
+    "strakers": 1.73
+   },
+   "ex_kerb_end": {
+    "title": "The ring kerb's end stone: the kerb in the floor's own course (oak capping rail, olive and dull blue boards, ring sand at its foot) stopped against a dressed gritstone end block",
+    "w": 54,
+    "h": 24,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     27,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_wagon_border": {
+    "title": "A show wagon's carved border: a laurel garland in dull gilt relief on faded red, bound at the middle with a ribbon, between gilt beads ended in paterae, the gilt rubbed off by hands, a split flaked to the wood",
+    "w": 96,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     48,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_stockade_cap": {
+    "title": "A stockade log's top: sharpened and sheathed in a riveted iron cap, an iron band below with rust bled down, a bite gnawed from its side",
+    "w": 18,
+    "h": 30,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "ex_pit_coping_end": {
+    "title": "The bear pit coping's end: a bullnosed stone stopped round on its set-back bed course, an iron cramp leaded across the joint, the face clawed from below",
+    "w": 43,
+    "h": 19,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     21,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_fresco_border": {
+    "title": "The beast fresco's border: a red and verdigris guilloche plaited over and under between dark red rules, painted on lime plaster flaked to the stone, run with damp",
+    "w": 96,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     48,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_king_pole": {
+    "title": "A big-top pole in an iron shoe on a socket block, a bale ring and shackles near its top, the fall made fast on a cleat and its slack coiled, whipping where a yard was lashed, a ring of iron spikes against the apes",
+    "w": 31,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "ex_grit_pier": {
+    "title": "A gritstone pier in 8 px courses on a chamfered plinth, an impost chamfered out under the springing, a lion's claws raked down it at its reach and an older set gone dull, the east arris rubbed greasy",
+    "w": 32,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     128
+    ],
+    "strakers": 2
+   },
+   "ex_cage_post": {
+    "title": "A cast-iron cage post on a bolted flange and a stone: collars every 32 px with sockets where the rails ran, one rail's stub bent down where a beast forced it, an acorn finial, rust bled from each collar",
+    "w": 22,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "ex_shed_post": {
+    "title": "A wagon-shed post of plain weathered oak on a gritstone padstone, a square-cut head plate carried on two straight pegged braces, scraped pale at a wagon hub's height",
+    "w": 48,
+    "h": 125,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     24,
+     125
+    ],
+    "strakers": 1.95
+   },
+   "ex_stockade_post": {
+    "title": "A stockade post squared with the adze, bark in the wane, its head cut to a weathering slope, two iron straps and a tether ring, a bite gnawed from its side, packed in at the foot with stones and earth",
+    "w": 24,
+    "h": 119,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     12,
+     119
+    ],
+    "strakers": 1.86
+   },
+   "ex_keeper_lantern": {
+    "title": "The keeper's lantern: a horn lantern hung from a forged arm on a nailed back plate, a C-scroll brace under it, the keeper's cage key on a nail under it (flame 80)",
+    "w": 29,
+    "h": 34,
+    "flames": [
+     [
+      24,
+      22
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     55
+    ],
+    "strakers": 0.53
+   },
+   "ex_ring_cresset": {
+    "title": "A ring cresset: a forged basket of pitch-soaked rag on a pole's bracket, the pole in an iron collar on a gritstone base, pitch dripped down the stay, a pitch pot and its ladle hung at hand height (flame 112)",
+    "w": 32,
+    "h": 114,
+    "flames": [
+     [
+      24,
+      1
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     114
+    ],
+    "strakers": 1.78
+   }
+  }
+ }
+}

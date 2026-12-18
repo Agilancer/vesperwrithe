@@ -33,7 +33,7 @@ for (let p = 0; p * n < items.length; p++) { if (p * n < a) continue; const set 
       else for (let x = 0; x < 256; x += im.w) for (let y = 0; y < 192; y += im.h) t.blit(im, x, y);
       sheet.blit(t.scale(S), ox, oy + 10); text(sheet, `${base + i} ${it.k} ${it.kind}`, ox, oy, LAB);
       const hs = new Img(256, 192); stand(hs, H, 128, 190); sheet.blit(hs.scale(S), ox, oy + 10); }); }
-  else if (group === 'plats') { const ch = chainTile(), runs = [1, 2, 3, 5], S = 2; const rows = set.map((kd) => ({ kd, h: kd.h + (kd.chain ? 40 : 0) + HERO_H + 22 })); sheet = new Img(560, rows.reduce((s, r) => s + r.h * S, 6)); sheet.rect(0, 0, sheet.w, sheet.h, BG); let y = 4;
+  else if (group === 'plats') { const ch = chainTile((await import(`../${area}/plats.mjs`).catch(() => ({}))).chain), runs = [1, 2, 3, 5], S = 2; const rows = set.map((kd) => ({ kd, h: kd.h + (kd.chain ? 40 : 0) + HERO_H + 22 })); sheet = new Img(560, rows.reduce((s, r) => s + r.h * S, 6)); sheet.rect(0, 0, sheet.w, sheet.h, BG); let y = 4;
     rows.forEach(({ kd, h }, i) => { const row = new Img(280, h), top = HERO_H + 12 + (kd.chain ? 40 : 0), fr = cutPlat(kd); let x = 6; row.rect(0, 0, 280, h, BG);
       for (const r of runs) { row.blit(layPlat(fr, r), x, top); if (kd.chain) for (const cx of r === 1 ? [x + 2, x + 10] : [x + 2, x + r * 16 - 6]) for (let k = 1; k <= 3; k++) row.blit(ch, cx, top - 16 * k);
         if (r >= 3) stand(row, H, x + (r === 3 ? 24 : 56), top); x += r * 16 + 8; }

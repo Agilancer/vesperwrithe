@@ -11,6 +11,7 @@ import { cutPlat, layPlat, chainTile } from '../plats.mjs';
 import { ENV } from '../palette.mjs';
 
 const [area, outDir = '/tmp/arealib', arg3 = '1,2,3', arg4 = '2'] = process.argv.slice(2);
+const CHAIN = (await import(`../${area}/plats.mjs`).catch(() => ({}))).chain;
 const { load } = await import(`../${area}/index.mjs`);
 const lib = {}; for (const g of ['parallax', 'surfaces', 'plats', 'bgobj', 'scenery', 'large']) { try { lib[g] = Object.fromEntries((await load(g)).map((it) => [it.k, it])); } catch (e) { lib[g] = {}; } }
 const H = await hero(), INK = 0xff140d1f;
@@ -30,7 +31,7 @@ function render(s) {
   for (const b of s.bg || []) { const im = cropOf(paint('bgobj', b.k).img); v.blit(dimBy(im, b.dim ?? 0.12), Math.round(b.x - im.w / 2), (b.y ?? floorY) - im.h); }
   if (s.floor) { tile(paint('surfaces', s.floor).img, 0, floorY, W, Ht, 0); }
   else v.rect(0, floorY, W, Ht - floorY, ENV.stone[2]);
-  const ch = chainTile();
+  const ch = chainTile(CHAIN);
   for (const p of s.plats || []) { const kd = lib.plats[p.k], im = layPlat(cutPlat(kd), p.run); if (kd.chain) for (const cx of [p.x + 2, p.x + p.run * 16 - 6]) for (let y = p.y - 16; y > -16; y -= 16) v.blit(ch, cx, y); v.blit(im, p.x, p.y); }
   for (const q of s.props || []) { const g = q.group || (lib.large[q.k] ? 'large' : 'scenery'), { it, img, flames } = paint(g, q.k), c = cropOf(img), at = it.at || 'floor', b = img.bounds() || { x: 0, y: 0 }, fy = q.y ?? floorY;
     const y0 = at === 'ceil' ? (q.y ?? 0) : at === 'wall' ? fy - (q.lift ?? 48) - c.h : fy - c.h, x0 = Math.round(q.x - c.w / 2);
