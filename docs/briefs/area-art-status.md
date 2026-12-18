@@ -17,7 +17,8 @@ Briefs and skeletons are in place for every wing (`docs/briefs/art-<area>.md`, `
 - **Done:** `conservatory` (code `cv`, 174 pieces): both critics approved in round 3 (18 December 2026); see `docs/CONSERVATORY_ART.md`.
 - **Done:** `ossuary` (code `os`, 175 pieces): three critic rounds, the last round's five faults fixed after it; see `docs/OSSUARY_ART.md`.
 - **Done:** `menagerie` (code `mn`, 170 pieces): both critics approved in round 3 (18 December 2026); see `docs/MENAGERIE_ART.md`.
-- **In progress (part files, unbaked):** `mirrors`, `foundry`.
+- **Done:** `mirrors` (code `mi`, 170 pieces): three critic rounds, approved with one layout rule; see `docs/MIRRORS_ART.md`.
+- **In progress (part files, unbaked):** `foundry`.
 - **Not started (or barely):**
   - Tier M: `observatory`, `ramparts`.
   - Tier L (190 pieces): `clock`, `spire`.

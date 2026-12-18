@@ -1,0 +1,1821 @@
+{
+ "note": "The mirrors art library; see docs/MIRRORS_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_gallery_bays": {
+    "title": "The long gallery: arched plate mirrors between silver pilasters",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_mirror_maze": {
+    "title": "The mirror maze: glass partitions at three depths, frames inside frames",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_veiled_chamber": {
+    "title": "The veiled chamber: great mirrors hung with black crape",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_pool_hall": {
+    "title": "The reflecting pool hall: an arcade over still dark water",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_empty_frame_room": {
+    "title": "The Reflection's room: its great frame empty and cracked",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_bridge_void": {
+    "title": "The chasm under the bridge: the foundations, the broken lower span, the void",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_silvering_shop": {
+    "title": "The silvering workshop: the stone, the foil, the plates on edge",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_portrait_backs": {
+    "title": "The portraits turned to the wall (backs only)",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_crystal_room": {
+    "title": "The crystal room: cut-glass facets, vitrines, a girandole",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_smoked_corridor": {
+    "title": "The smoked-glass corridor: an iron grid of smoked panes",
+    "w": 512,
+    "h": 192,
+    "flames": []
+   },
+   "par_pier_glasses": {
+    "title": "An antechamber of pier glasses between tall night windows",
+    "w": 512,
+    "h": 256,
+    "flames": []
+   },
+   "par_lacquer_hall": {
+    "title": "The lacquer cabinet hall, one cabinet standing open",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_far_gallery": {
+    "title": "The gallery's far end: two tiers of mirror bays, the upper walk",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_broken_gallery": {
+    "title": "The broken gallery: plaster fallen to lath, frames without glass",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_castle": {
+    "title": "Silhouette: Velscour's towers beyond the void",
+    "w": 512,
+    "h": 176,
+    "flames": []
+   },
+   "par_sil_gallery_front": {
+    "title": "Silhouette: the gallery front, the moon caught in its old panes",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_broken_span": {
+    "title": "Silhouette: the crumbling bridge, one span fallen",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_sil_chandeliers": {
+    "title": "Silhouette: crystal chandeliers hung in a far vault",
+    "w": 512,
+    "h": 224,
+    "flames": []
+   },
+   "par_sil_mirror_dome": {
+    "title": "Silhouette: a dome of mirror glass on its drum over the roofs",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_shard_window": {
+    "title": "Silhouette: a ruined clerestory, its glass hanging in shards",
+    "w": 512,
+    "h": 240,
+    "flames": []
+   },
+   "par_sil_colonnade": {
+    "title": "Silhouette: the gallery's colonnade, one column shored",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   },
+   "par_sil_hung_frames": {
+    "title": "Silhouette: empty and mirror frames hung in the dark",
+    "w": 512,
+    "h": 208,
+    "flames": []
+   }
+  },
+  "surfaces": {
+   "mi_bay_wall": {
+    "title": "Silvered bays: large bevelled mirror plates on silver fillets between fluted silver-leaf pilasters",
+    "w": 128,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mi_bay_broken": {
+    "title": "Broken bays: a plate gone to dark backing boards, lath and the coursed stone behind",
+    "w": 128,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mi_star_cracked": {
+    "title": "Star-cracked plate mirrors: bevelled plates on clip rosettes, struck and splintered",
+    "w": 256,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mi_maze_partitions": {
+    "title": "Mirror-maze partitions: framed panels on a floor rail, each reflecting the gap between the partitions opposite",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mi_foxed_antique": {
+    "title": "Foxed antique mercury glass: blooms, edge wisps and silver lost to the backing boards",
+    "w": 256,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mi_smoked_mosaic": {
+    "title": "Smoked-glass mirror-work: flat square pieces in black mastic, smoked in irregular drifts",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mi_lacquer_panels": {
+    "title": "Black lacquer panelling with silver beads: gloss bands, crazing, rubbed arrises",
+    "w": 128,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mi_etched_venetian": {
+    "title": "Etched Venetian glass: frosted scroll borders round dark plates, glass ropes and rosettes",
+    "w": 128,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mi_veiled_crape": {
+    "title": "Veiled mirrors: black crape in broad folds, parted once on a slit of the glass",
+    "w": 128,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mi_velvet_capitonne": {
+    "title": "Deep-buttoned black velvet: diamond cushions, black pleats and silver-capped buttons",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "mi_boiserie_tarnish": {
+    "title": "Tarnished silver boiserie: tall narrow silver-framed panels on black lacquer",
+    "w": 128,
+    "h": 256,
+    "kind": "wall"
+   },
+   "mi_floor_mirror_tiles": {
+    "title": "Mirror-glass floor slabs in section: a lit row, the dark inverted line, silvering, pitch and screed",
+    "w": 128,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mi_floor_wire_inlay": {
+    "title": "Black stone floor in section: silver-wire key inlaid in the slabs' nosing, mortar bed, rubble core",
+    "w": 128,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mi_floor_bridge_joists": {
+    "title": "The broken bridge in section: deck boards end-on on the great joist, braces in the dark under it",
+    "w": 128,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mi_floor_glass_boards": {
+    "title": "Dark oak floorboards strewn with broken glass: planks in section, shards in the joints, joists and pugging",
+    "w": 128,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mi_floor_polished_jet": {
+    "title": "Polished jet floor in section: two moon streaks on the slabs, lead and mortar beds, rubble fill",
+    "w": 256,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mi_floor_glass_block": {
+    "title": "Glass-block floor in section: an iron grid, glass blocks and their prisms, a girder, the cellar dark",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mi_floor_strapwork": {
+    "title": "Black-and-pewter strapwork in section: interlaced straps with rivets, a mortar bed, a rubble fill",
+    "w": 128,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mi_floor_bridge_masonry": {
+    "title": "The bridge's crumbling masonry in section: paving, then courses with blocks fallen to the core",
+    "w": 128,
+    "h": 64,
+    "kind": "floor"
+   },
+   "mi_ceil_mirror_coffers": {
+    "title": "Mirrored coffers: lacquer ribs with silver beads, mirror-backed coffers, one cracked, one gone",
+    "w": 128,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "mi_ceil_crystal_festoons": {
+    "title": "Crystal-drop festoons swagged along a dark frieze, spans unequal, one broken and hanging",
+    "w": 128,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "mi_ceil_smoked_lantern": {
+    "title": "The lantern's smoked glazing: iron bars, lapped panes darkening with soot toward the kerb",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "mi_ceil_painted_cracked": {
+    "title": "The painted ceiling, cracked: a faded sky and cloud banks over a painted frieze, plaster fallen",
+    "w": 256,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "mi_ceil_lacquer_beams": {
+    "title": "Black lacquer beams: the main beam with silver bosses at their own places, cross beams end-on",
+    "w": 128,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "mi_ceil_collapsed_laths": {
+    "title": "A collapsed lath-and-plaster ceiling: plaster in rafts, laths end-on, the joist and the boards above",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "mip_mirror_cornice": {
+    "title": "Silver cornice over a mirror frieze on tapered consoles",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_lacquer_shelf": {
+    "title": "Black lacquer shelf on open braced brackets",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_bridge_deck": {
+    "title": "The bridge's surviving paved deck on stepped stone corbels",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_balustrade": {
+    "title": "Silvered stone balustrade on vase balusters between panelled pedestals",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_frame_top": {
+    "title": "The top of a great mirror frame: the rail, the stiles and crest glass, the bell on it",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_window_seat": {
+    "title": "A window seat: velvet cushion on a panelled lacquer box with end boards",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_console_table": {
+    "title": "A pier-glass console table top on carved brackets tapering to wall plates",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_glass_block_balcony": {
+    "title": "An iron-framed slab of glass blocks with a moulded underside on strap brackets",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_maze_capping": {
+    "title": "A mirror-maze partition's lacquer capping, mirror panes between stiles under it",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_niche_ledge": {
+    "title": "A niche's stone sill with a cyma, over a corbel table",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_fallen_frame": {
+    "title": "A fallen mirror frame, its glass shattered, resting on heaps of plaster, lath and glass",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_bridge_stub": {
+    "title": "A timber bridge stub on a braced post sunk in a stone corbel, its east end broken off",
+    "h": 31,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_crape_cornice": {
+    "title": "A lacquer cornice hung with crape swags, the tails draped over its consoles",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mip_chain_chandelier_ring": {
+    "title": "A chandelier's corona: two silver bands with swags of crystal drops between",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mip_chain_hung_frame": {
+    "title": "A small hung mirror: silver frame, dark glass with a dim inverted ghost of the floor",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mip_chain_glass_shelf": {
+    "title": "A thick glass shelf held in silver clamp shoes",
+    "h": 10,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mip_chain_lantern_gallery": {
+    "title": "An iron grating gallery with cold smoked-glass lanterns on its bottom rail",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "mip_chain_bridge_segment": {
+    "title": "A slung bridge segment: planks on a stringer over a timber truss, iron-strapped",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "mib_great_mirror": {
+    "title": "The great plate mirror in its silver frame, star-cracked, crested with the bell",
+    "w": 168,
+    "h": 332,
+    "flames": [],
+    "anchor": [
+     84,
+     332
+    ],
+    "strakers": 5.19
+   },
+   "mib_bridge_arch": {
+    "title": "An arch of the crumbling bridge, the next span snapped at its springing",
+    "w": 254,
+    "h": 259,
+    "flames": [],
+    "anchor": [
+     127,
+     259
+    ],
+    "strakers": 4.05
+   },
+   "mib_maze_corner": {
+    "title": "A corner of the mirror maze: framed glass partitions, frames in frames",
+    "w": 250,
+    "h": 191,
+    "flames": [],
+    "anchor": [
+     125,
+     191
+    ],
+    "strakers": 2.98
+   },
+   "mib_pier_glasses": {
+    "title": "A pair of pier glasses on their consoles between two window reveals",
+    "w": 206,
+    "h": 257,
+    "flames": [],
+    "anchor": [
+     103,
+     257
+    ],
+    "strakers": 4.02
+   },
+   "mib_veiled_mirror": {
+    "title": "A tall mirror hung with black crape, one corner slipped",
+    "w": 132,
+    "h": 269,
+    "flames": [],
+    "anchor": [
+     66,
+     269
+    ],
+    "strakers": 4.2
+   },
+   "mib_lowered_chandelier": {
+    "title": "The crystal chandelier let down on its rope, the slack coiled beside it",
+    "w": 208,
+    "h": 320,
+    "flames": [],
+    "anchor": [
+     104,
+     320
+    ],
+    "strakers": 5
+   },
+   "mib_infinity_alcove": {
+    "title": "An alcove lined with glass, its arches repeating into the dark",
+    "w": 210,
+    "h": 296,
+    "flames": [],
+    "anchor": [
+     105,
+     296
+    ],
+    "strakers": 4.63
+   },
+   "mib_silvering_front": {
+    "title": "The silvering workshop's front, its sign a plate of glass",
+    "w": 300,
+    "h": 252,
+    "flames": [],
+    "anchor": [
+     150,
+     252
+    ],
+    "strakers": 3.94
+   },
+   "mib_curio_cabinet": {
+    "title": "The lacquer cabinet of curiosities, standing open",
+    "w": 98,
+    "h": 212,
+    "flames": [],
+    "anchor": [
+     49,
+     212
+    ],
+    "strakers": 3.31
+   },
+   "mib_mirror_shutters": {
+    "title": "A tall night window, its shutters faced with glass, folded open",
+    "w": 192,
+    "h": 317,
+    "flames": [],
+    "anchor": [
+     96,
+     317
+    ],
+    "strakers": 4.95
+   },
+   "mib_mirror_dome": {
+    "title": "The dome of mirror glass on its drum of columns",
+    "w": 254,
+    "h": 286,
+    "flames": [],
+    "anchor": [
+     127,
+     286
+    ],
+    "strakers": 4.47
+   },
+   "mib_glass_bell": {
+    "title": "The device: a bell of glass hung in a silver frame",
+    "w": 152,
+    "h": 287,
+    "flames": [],
+    "anchor": [
+     76,
+     287
+    ],
+    "strakers": 4.48
+   },
+   "mib_empty_frame": {
+    "title": "The Reflection's great empty frame, cracked",
+    "w": 156,
+    "h": 248,
+    "flames": [],
+    "anchor": [
+     78,
+     248
+    ],
+    "strakers": 3.88
+   }
+  },
+  "scenery": {
+   "sf_glass_frame": {
+    "title": "plates on a glazier's A-frame",
+    "w": 46,
+    "h": 71,
+    "at": "floor",
+    "anchor": [
+     23,
+     71
+    ],
+    "strakers": 1.11
+   },
+   "sf_glass_rollers": {
+    "title": "an overmantel glass moved on rollers",
+    "w": 62,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     31,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sf_crape_chair": {
+    "title": "the dead man's chair under crape",
+    "w": 30,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     15,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sf_frame_stack": {
+    "title": "empty frames leant together",
+    "w": 56,
+    "h": 59,
+    "at": "floor",
+    "anchor": [
+     28,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sf_plate_crate": {
+    "title": "a crate of mirror plates in straw",
+    "w": 48,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     24,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_muffled_bell": {
+    "title": "the gallery bell, muffled",
+    "w": 38,
+    "h": 59,
+    "at": "floor",
+    "anchor": [
+     19,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sf_glass_dome": {
+    "title": "silver flowers under a glass dome",
+    "w": 20,
+    "h": 51,
+    "at": "floor",
+    "anchor": [
+     10,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sf_glazier_bench": {
+    "title": "the glazier's cutting bench",
+    "w": 61,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     30,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_shard_sweep": {
+    "title": "swept mirror shards and a broom",
+    "w": 40,
+    "h": 56,
+    "at": "floor",
+    "anchor": [
+     20,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "sf_mirror_stove": {
+    "title": "a stove with a mirror crown",
+    "w": 32,
+    "h": 88,
+    "at": "floor",
+    "anchor": [
+     16,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "sf_hand_mirrors": {
+    "title": "hand mirrors on a side table",
+    "w": 38,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     19,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_silverer_stand": {
+    "title": "the silverer's leaf cushion",
+    "w": 34,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     17,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sf_silver_urn": {
+    "title": "a silver urn in mourning",
+    "w": 25,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     12,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sf_footstool": {
+    "title": "a velvet footstool",
+    "w": 29,
+    "h": 15,
+    "at": "floor",
+    "anchor": [
+     14,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sf_crystal_ball": {
+    "title": "a dull crystal ball on a claw stand",
+    "w": 22,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     11,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sf_cold_brazier": {
+    "title": "a cold silver brazier",
+    "w": 32,
+    "h": 50,
+    "at": "floor",
+    "anchor": [
+     16,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "sf_broken_baluster": {
+    "title": "a broken baluster",
+    "w": 46,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     23,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sf_chandelier_arm": {
+    "title": "a fallen chandelier arm",
+    "w": 52,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     26,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_rolled_carpet": {
+    "title": "a rolled carpet",
+    "w": 62,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     31,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sf_mirror_screen": {
+    "title": "a four-leaf mirror screen",
+    "w": 50,
+    "h": 72,
+    "at": "floor",
+    "anchor": [
+     25,
+     72
+    ],
+    "strakers": 1.13
+   },
+   "sf_lacquer_commode": {
+    "title": "a black lacquer commode",
+    "w": 47,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     23,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_drop_tray": {
+    "title": "a butler's tray of crystal drops",
+    "w": 39,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     19,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sf_fallen_sconce": {
+    "title": "a fallen sconce",
+    "w": 42,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     21,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sf_velvet_bench": {
+    "title": "a velvet window bench",
+    "w": 58,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     29,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sf_bare_torchere": {
+    "title": "a candle-less torchère",
+    "w": 22,
+    "h": 66,
+    "at": "floor",
+    "anchor": [
+     11,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "sf_stepladder": {
+    "title": "the polishers' stepladder",
+    "w": 31,
+    "h": 80,
+    "at": "floor",
+    "anchor": [
+     15,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "sf_sheeted_frames": {
+    "title": "frames under a dust sheet",
+    "w": 49,
+    "h": 49,
+    "at": "floor",
+    "anchor": [
+     24,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "sf_ewer_basin": {
+    "title": "a silver ewer in its basin",
+    "w": 33,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     16,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_scrying_bowl": {
+    "title": "a dark reflecting bowl",
+    "w": 44,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     22,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_wreath_easel": {
+    "title": "a mourning wreath on an easel",
+    "w": 29,
+    "h": 62,
+    "at": "floor",
+    "anchor": [
+     14,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "sf_crape_bolts": {
+    "title": "bolts of crape on a cutting trestle",
+    "w": 52,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     26,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sf_mercury_flasks": {
+    "title": "the silverers' quicksilver",
+    "w": 40,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     20,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_lantern_down": {
+    "title": "a gallery lantern let down",
+    "w": 35,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     17,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sw_witch_ball": {
+    "title": "Convex mirror",
+    "w": 32,
+    "h": 52,
+    "at": "wall",
+    "anchor": [
+     16,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sw_bras": {
+    "title": "Two-light wall bracket",
+    "w": 43,
+    "h": 43,
+    "flames": [
+     [
+      6,
+      6
+     ],
+     [
+      38,
+      6
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     21,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sw_star_crack": {
+    "title": "Star-cracked glass",
+    "w": 32,
+    "h": 45,
+    "at": "wall",
+    "anchor": [
+     16,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sw_bell_plaque": {
+    "title": "The bell tablet",
+    "w": 32,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     16,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sw_etched_glass": {
+    "title": "Venetian glass",
+    "w": 30,
+    "h": 63,
+    "at": "wall",
+    "anchor": [
+     15,
+     63
+    ],
+    "strakers": 0.98
+   },
+   "sw_veiled_glass": {
+    "title": "Mirror veiled in crape",
+    "w": 35,
+    "h": 59,
+    "at": "wall",
+    "anchor": [
+     17,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sw_crooked_frame": {
+    "title": "Empty silver frame, askew",
+    "w": 42,
+    "h": 61,
+    "at": "wall",
+    "anchor": [
+     21,
+     61
+    ],
+    "strakers": 0.95
+   },
+   "sw_bell_pull": {
+    "title": "Velvet bell pull",
+    "w": 17,
+    "h": 72,
+    "at": "wall",
+    "anchor": [
+     8,
+     64
+    ],
+    "strakers": 1.13
+   },
+   "sw_snuffer_pole": {
+    "title": "Lamplighter's pole",
+    "w": 72,
+    "h": 15,
+    "at": "wall",
+    "anchor": [
+     36,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sw_turned_portrait": {
+    "title": "Portrait turned to the wall",
+    "w": 44,
+    "h": 56,
+    "at": "wall",
+    "anchor": [
+     22,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "sw_medallion": {
+    "title": "Mourning medallion",
+    "w": 28,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     14,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sw_bracket_shelf": {
+    "title": "Mirror-backed wall shelf",
+    "w": 37,
+    "h": 48,
+    "at": "wall",
+    "anchor": [
+     18,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sw_crape_rosette": {
+    "title": "Crape rosette",
+    "w": 20,
+    "h": 52,
+    "at": "wall",
+    "anchor": [
+     10,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sc_bowl_lamp": {
+    "title": "Cut-glass bowl lamp",
+    "w": 27,
+    "h": 72,
+    "flames": [
+     [
+      13,
+      47
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     13,
+     72
+    ],
+    "strakers": 1.13
+   },
+   "sc_mirror_ball": {
+    "title": "Mirror ball",
+    "w": 23,
+    "h": 60,
+    "at": "ceil",
+    "anchor": [
+     11,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sc_drop_festoon": {
+    "title": "Festoon of drops",
+    "w": 62,
+    "h": 34,
+    "at": "ceil",
+    "anchor": [
+     31,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sc_crape_tail": {
+    "title": "Crape cascade",
+    "w": 30,
+    "h": 64,
+    "at": "ceil",
+    "anchor": [
+     15,
+     64
+    ],
+    "strakers": 1
+   },
+   "sc_gas_pendant": {
+    "title": "Gas pendant",
+    "w": 20,
+    "h": 71,
+    "flames": [
+     [
+      9,
+      57
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     10,
+     71
+    ],
+    "strakers": 1.11
+   },
+   "sc_glass_hoist": {
+    "title": "Plate on the hoist",
+    "w": 37,
+    "h": 85,
+    "at": "ceil",
+    "anchor": [
+     18,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "sc_empty_rose": {
+    "title": "The empty chandelier hook",
+    "w": 30,
+    "h": 39,
+    "at": "ceil",
+    "anchor": [
+     15,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sx_tassel": {
+    "title": "Fallen curtain tassel",
+    "w": 46,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_drop_tangle": {
+    "title": "Fallen drops",
+    "w": 39,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     19,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_crape_fold": {
+    "title": "Fallen crape",
+    "w": 42,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "sx_salver": {
+    "title": "Dropped salver and goblet",
+    "w": 45,
+    "h": 13,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "sx_frame_corner": {
+    "title": "Frame corner",
+    "w": 31,
+    "h": 17,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     15,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "sx_lath_fall": {
+    "title": "Fallen ceiling",
+    "w": 47,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_fallen_crest": {
+    "title": "Fallen crest of a pier glass",
+    "w": 31,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     15,
+     16
+    ],
+    "strakers": 0.25
+   }
+  },
+  "large": {
+   "lg_cheval_glass": {
+    "title": "A cheval glass: an arched glass in a mitred silver-leaf frame with a shell cresting, swung on pivot screws between black-lacquer uprights with urn finials, on trestle toes and castors; rubbed to the bole where hands tilt it, a crape mourning bow knotted on one upright",
+    "w": 57,
+    "h": 72,
+    "at": "floor",
+    "anchor": [
+     28,
+     72
+    ],
+    "strakers": 1.13
+   },
+   "lg_catoptric_cabinet": {
+    "title": "A catoptric cabinet on a turned stand: a black-lacquer box with its mirror-lined doors folded open flat, the opening a tunnel of silver frames with a little column repeated smaller and flipped at each depth; the back glass cracked so the tunnel breaks; the castle’s bell in the pediment",
+    "w": 98,
+    "h": 100,
+    "at": "floor",
+    "anchor": [
+     49,
+     100
+    ],
+    "strakers": 1.56
+   },
+   "lg_silvering_table": {
+    "title": "The silverers’ bench: a slate bed in an oak frame tilted by a screw jack to its lead spout, tin foil and mercury on it under a sheet of glass pressed down by iron weights (one gone), a rake, the mercury pot under the spout; a rack of finished plates draining behind, the last one slipped and cracked",
+    "w": 161,
+    "h": 65,
+    "at": "floor",
+    "anchor": [
+     80,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "lg_pier_glass": {
+    "title": "A pier glass over its pier table: a tall silver-leaf frame of two plates (the joint under a silver bead), a pierced cresting with the castle’s bell and a crape swag across it; the lower plate star-cracked with a shard gone to the backing boards; the table’s black stone top split across",
+    "w": 72,
+    "h": 202,
+    "at": "floor",
+    "anchor": [
+     36,
+     202
+    ],
+    "strakers": 3.16
+   },
+   "lg_candle_stand": {
+    "title": "A silver candle stand before a Venetian mirror: a gueridon on three scrolled feet with a three-light candlestick (candles in cups, flames 74..78 over the floor), set before a mirror bordered in etched glass strips with silver rosettes, its glass holding the stand’s dim flipped ghost and three pale spots for flames; wax run down the shaft, a snuffer on its hook",
+    "w": 60,
+    "h": 128,
+    "flames": [
+     [
+      32,
+      51
+     ],
+     [
+      50,
+      51
+     ],
+     [
+      41,
+      47
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     30,
+     128
+    ],
+    "strakers": 2
+   },
+   "lg_veiled_easel": {
+    "title": "A great mirror stood on a tall easel and veiled in black crape: the cloth thrown over the frame and falling in folds, caught up on a silver tie at the right to show a corner of the glass, trailing to the floor on the left; a blank black-edged mourning card tucked in the frame",
+    "w": 60,
+    "h": 114,
+    "at": "floor",
+    "anchor": [
+     30,
+     114
+    ],
+    "strakers": 1.78
+   },
+   "lg_restorer_easel": {
+    "title": "A mirror turned on a restorer’s easel with its backing boards off: the frame’s raw back and mitres, the grey crystalline amalgam with its losses gone dark, turn-buttons and an old blank label, a folded letter found in the rebate; the boards leant on the upright, a putty knife and a pot of whiting on the tray",
+    "w": 106,
+    "h": 107,
+    "at": "floor",
+    "anchor": [
+     53,
+     107
+    ],
+    "strakers": 1.67
+   },
+   "lg_bridge_balustrade": {
+    "title": "A length of the crumbling bridge’s balustrade: an end pier (sunk panel, moulded cap) crowned with the castle’s bell turned in stone, vase balusters each their own (chipped, cracked, one leaning, one snapped, one gone to its stump and lying broken in two on the floor), the coping cracked over the gap and broken off at its far end, the plinth crumbling away in steps; lichen, drip streaks",
+    "w": 202,
+    "h": 78,
+    "at": "floor",
+    "anchor": [
+     101,
+     78
+    ],
+    "strakers": 1.22
+   },
+   "lg_girandole_console": {
+    "title": "A crystal girandole on a console table: the console of black lacquer on two S-scroll legs and a serpentine stretcher, its apron with silver scrolls and a bell boss; the girandole in silver with a drip ring of drops, two tiers of arms hung with drops and festooned beads, candles in cups (flames 68..82 over the floor), one arm snuffed; a fallen drop on the top",
+    "w": 68,
+    "h": 87,
+    "flames": [
+     [
+      19,
+      11
+     ],
+     [
+      49,
+      11
+     ],
+     [
+      26,
+      3
+     ],
+     [
+      34,
+      3
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     34,
+     87
+    ],
+    "strakers": 1.36
+   }
+  },
+  "extras": {
+   "ex_crack_run": {
+    "title": "A stress crack run down a glass from its upper corner where the frame bound it: jagged, lit on its broken lip, two branches, and lower down the glass beside it dropped a pixel",
+    "w": 31,
+    "h": 58,
+    "at": "wall",
+    "anchor": [
+     15,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "ex_clamp_crack": {
+    "title": "A crack running into the glass from a notch chipped out of its edge where a frame clip was screwed down too hard, sagging as it runs, branching and dying out",
+    "w": 33,
+    "h": 23,
+    "at": "wall",
+    "anchor": [
+     16,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "ex_crack_hole": {
+    "title": "A blow on the glass: an irregular pale patch where the silver was shaken off the back, a ring crack round it broken where the glass held, radial cracks of uneven lengths running out from it",
+    "w": 35,
+    "h": 31,
+    "at": "wall",
+    "anchor": [
+     17,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "ex_foxing_bloom": {
+    "title": "Mercury foxing creeping in from a glass’s corner: grey-brown blooms with dark hearts, larger and thicker toward the corner, thinning out across the glass",
+    "w": 29,
+    "h": 24,
+    "at": "wall",
+    "anchor": [
+     14,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_silver_loss": {
+    "title": "A patch where the silver has lifted off the back of the glass: the dark backing boards seen through, the silver’s curled rim lit along its lower edge, loose flakes",
+    "w": 34,
+    "h": 25,
+    "at": "wall",
+    "anchor": [
+     17,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "ex_dust_bloom": {
+    "title": "Dust settled on the lower glass in a soft grey drift with a ragged top, a finger drawn through it in an arc leaving clean glass and a ridge of dust",
+    "w": 42,
+    "h": 15,
+    "at": "wall",
+    "anchor": [
+     21,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "ex_hand_smear": {
+    "title": "A hand pressed flat to the glass and dragged down: a palm print with its creases, four finger trails thinning out, a thumb mark, in a greasy grey film",
+    "w": 20,
+    "h": 32,
+    "at": "wall",
+    "anchor": [
+     10,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "ex_sconce_soot": {
+    "title": "Soot from a two-light sconce: two narrow plumes rising from the candle places and widening into one cloud, a cleaner gap between them",
+    "w": 26,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     13,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "ex_water_stain": {
+    "title": "A leak that sat on the wall: a grey-brown blotch of old wet, paler where it dried last, a dark tide rim round it and an older rim inside on one side, three straight runs down from its foot",
+    "w": 27,
+    "h": 45,
+    "at": "wall",
+    "anchor": [
+     13,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "ex_door_frame": {
+    "title": "A silver-leaf doorway frame round a 42 x 72 opening (frame only): a lugged architrave of mitred mouldings dying onto lacquer plinth blocks, rubbed to the bole where hands go, a lacquer frieze with a scroll keystone, a cornice, and over it an arched mirror in a silver frame between scrolls with the castle’s bell in its cresting",
+    "w": 72,
+    "h": 122,
+    "at": "floor",
+    "anchor": [
+     36,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "ex_mirror_cornice": {
+    "title": "A cornice length with a frieze of small mirror panels set between silver modillions at the joiner’s uneven spacing: one panel cracked, one lost to its dark backing",
+    "w": 96,
+    "h": 16,
+    "at": "wall",
+    "anchor": [
+     48,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_bead_moulding": {
+    "title": "A silver bead-and-reel moulding: oval beads lit on their upper right, reels between, tarnished in patches, a length rubbed to its bole, the end broken off to its core",
+    "w": 91,
+    "h": 8,
+    "at": "wall",
+    "anchor": [
+     45,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "ex_bevel_dado": {
+    "title": "A dado of bevelled mirror plates, each cut to its own length and held at the joints by small silver clips: one plate cracked across, one gone, leaving the dabs of mastic it was set on and a clip hanging by one screw",
+    "w": 94,
+    "h": 12,
+    "at": "wall",
+    "anchor": [
+     47,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "ex_coping_end": {
+    "title": "The bridge coping’s last length, broken off: a lit weathering slope, a flat face, a throated drip, the jagged break with its rubble core, the iron cramp sticking out bent, a rust run, lichen",
+    "w": 45,
+    "h": 14,
+    "at": "wall",
+    "anchor": [
+     22,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_lacquer_skirting": {
+    "title": "A black lacquer skirting with a silver bead and moulded top on a plinth block at its end: boot scuffs low on it, a chip off the top edge, a split along the grain",
+    "w": 96,
+    "h": 16,
+    "at": "floor",
+    "anchor": [
+     48,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "ex_mirror_pilaster": {
+    "title": "A pilaster faced with mirror: a black lacquer shaft holding an arched glass with the room’s window in it and, under a silver patera, a square glass gone dim and foxed up from its foot, a silver patera in the frieze, boot scuffs on the plinth",
+    "w": 30,
+    "h": 122,
+    "at": "floor",
+    "anchor": [
+     15,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "ex_lacquer_column": {
+    "title": "A column of black lacquer: a silver echinus and astragal, a lacquer shaft with its sheen broken down its curve, silver rings at the turner’s heights (the middle one lost to its bole but for a scrap of leaf), a split on the grain, a silver torus, the plinth’s corner chipped",
+    "w": 24,
+    "h": 117,
+    "at": "floor",
+    "anchor": [
+     12,
+     117
+    ],
+    "strakers": 1.83
+   },
+   "ex_facet_column": {
+    "title": "An octagonal column cased in mirror facets between silver arrises, each face glazed in plates of its own lengths and each plate showing a different scrap of the room; one plate gone to its lacquer core and mastic but for a shard, the shaded face foxed at its foot",
+    "w": 24,
+    "h": 124,
+    "at": "floor",
+    "anchor": [
+     12,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "ex_bridge_pier": {
+    "title": "A pier of the broken bridge: ashlar courses of their own heights on a battered foot dark with damp, a moulded impost, and the arch springing from it voussoir by voussoir, curving up and out over the void until it breaks off ragged; a rubble spandrel with a ragged top, lichen where the rain sits, a fallen voussoir at its foot",
+    "w": 64,
+    "h": 109,
+    "at": "floor",
+    "anchor": [
+     32,
+     109
+    ],
+    "strakers": 1.7
+   },
+   "ex_empty_pedestal": {
+    "title": "A black lacquer pedestal whose bust was broken off it: the marble socle’s jagged stump and the bent iron dowel that held the bust, a silver ovolo, a mirror in the die, a silver torus, the plinth",
+    "w": 30,
+    "h": 78,
+    "at": "floor",
+    "anchor": [
+     15,
+     78
+    ],
+    "strakers": 1.22
+   },
+   "ex_mirror_sconce": {
+    "title": "A mirror sconce: an arched glass in a silver bead frame under a shell, and from a boss beneath it two silver arms curling out and up to their pans, both candles lit, one burnt shorter than the other",
+    "w": 27,
+    "h": 38,
+    "flames": [
+     [
+      4,
+      20
+     ],
+     [
+      23,
+      19
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     13,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "ex_crystal_lantern": {
+    "title": "A glazed hall lantern hung on a lacquer rod under a smoke bell: a hexagon seen on its corner, silver bars, a candle lit inside on its socket, a crack across one pane, a long drop under its finial and a short strand off each corner",
+    "w": 24,
+    "h": 74,
+    "flames": [
+     [
+      12,
+      42
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     12,
+     74
+    ],
+    "strakers": 1.16
+   },
+   "ex_floor_candelabrum": {
+    "title": "A floor candelabrum of five lights in silver: three scrolled feet on balls, a baluster stem with knops of their own sizes, a lower pair of arms swept wide and an upper pair close in, the candles burnt to their own lengths and one of them out",
+    "w": 36,
+    "h": 97,
+    "flames": [
+     [
+      4,
+      15
+     ],
+     [
+      11,
+      7
+     ],
+     [
+      25,
+      10
+     ],
+     [
+      18,
+      3
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     18,
+     97
+    ],
+    "strakers": 1.52
+   }
+  }
+ }
+}
