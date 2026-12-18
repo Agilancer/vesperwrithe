@@ -2,7 +2,7 @@
 // potting shed's terracotta (long toms, the rhubarb forcer, crocks, canes in a drainpipe). Roster in _scenery_a.mjs.
 import { E as EE, Z as ZZ } from '../deco/_brush.mjs';
 import { CRM } from './_scenery_kit.mjs';
-import { mk, item, Shape, render, idx, H, lerp, on, spline, stroke, ribbon, blade, pot, shard, tiles, beam, post, rod, cane, briarLeaf, loam,
+import { mk, item, nettle, Shape, render, idx, H, lerp, on, spline, stroke, ribbon, blade, pot, shard, tiles, beam, post, rod, cane, briarLeaf, loam,
   GN, DK, NT, BC, TC, TO, RU, RB, RG, FB, BN, DT, EA, BK, WD, I, SO, DL, BMB, BZ, GR, LF, RT, LEAFW } from './_scenery_kit.mjs';
 
 // nettle leaf: ovate with a pointed tip, its edge cut into teeth
@@ -13,19 +13,9 @@ function hip(img, x, y) { const R = [RT[0], RT[1], RT[2], ZZ.tabard[2]]; for (co
 // ---------------------------------------------------------------- nettles up through the tiles
 const nettleClump = () => mk(36, 40, (img) => {
   const yb = 39;
-  // the stems: square-sided, upright; leaves in opposite pairs at each node hanging out and down (big below, small above), each next pair
-  // turned a quarter (one leaf of it hangs down in front of the stem); green catkins hanging from the upper axils; a tuft at the tip
-  const stems = [[17, 37, 1], [22, 32, 4], [12, 29, -4], [27, 22, 5], [7, 18, -5]];
-  stems.forEach(([x0, h, lean], k) => { const top = [x0 + lean, yb - h], pts = [[x0, yb], [x0 + lean * 0.35, yb - h * 0.5], top];
-    stroke(img, pts, (t) => idx(NT, 2 - (t < 0.12 ? 1 : 0)));
-    const S = spline(pts, 0.25); let node = 0; void k;
-    for (let d = 5 + (k % 2) * 2; d < h - 3; d += 6, node++) { const s = S.find((q) => q.s >= d); if (!s) break; const big = Math.max(0, 1 - d / h), L = 3 + big * 3.4, W = 2 + big * 1.4, drop = 0.4 + big * 0.4;
-      if (node % 2 === 0) for (const sd of [-1, 1]) blade(img, [[s.x + sd * 0.6, s.y], [s.x + sd * L * 0.55, s.y + L * drop * 0.3], [s.x + sd * L, s.y + L * drop]], W, NT, 1, { shape: toothed, rib: false, edge: 1 });
-      else { const sd = (k + node) % 2 ? 1 : -1; blade(img, [[s.x + sd * 0.6, s.y], [s.x + sd * L * 0.5, s.y + L * 0.35], [s.x + sd * L * 0.75, s.y + L * 0.9]], W, NT, 1, { shape: toothed, rib: false, edge: 1 });
-        blade(img, [[s.x, s.y + 0.5], [s.x - sd * 0.8, s.y + L * 0.45], [s.x - sd * 0.6, s.y + L * 0.85]], W * 0.9, NT, 1, { shape: toothed, rib: false }); }
-      if (node >= 1 && d > h * 0.45) for (const sd of [-1, 1]) { if ((k + node + (sd > 0 ? 1 : 0)) % 2) continue; const cx2 = Math.floor(s.x + sd * 1.5); for (let j = 1; j < 6; j++) img.px(cx2 + (j > 3 ? sd : 0), Math.floor(s.y) + j, NT[j % 2 ? 2 : 3]); } }
-    for (const sd of [-1, 1]) blade(img, [[top[0], top[1] + 1.5], [top[0] + sd * 1.5, top[1] - 0.5], [top[0] + sd * 2.5, top[1] - 1.5]], 1.8, NT, 3, { shape: 'ovate', rib: false });
-    img.px(Math.floor(top[0]), Math.floor(top[1]) - 1, NT[3]); });
+  // four square stems up through the tiles, spaced so each pair of leaves reads; the tops drooping over; catkins from the upper axils
+  nettle(img, 6, yb, 20, -3, NT, 2, { seed: 3 }); nettle(img, 29, yb, 18, 3, NT, 2, { seed: 4 });
+  nettle(img, 13, yb, 34, -1, NT, 2, { seed: 1, catkins: true }); nettle(img, 22, yb, 28, 2, NT, 2, { seed: 2, catkins: true });
   // the quarry tiles heaved up round the root
   tiles(img, yb + 1, [[1, 6, 0, 0], [7, 6, 1, -0.25], [23, 6, 1, 0.3], [29, 6, 0, 0]], { R: TO, b: 2 });
   for (let x = 13; x < 23; x++) img.px(x, yb, SO[x % 3 === 0 ? 1 : 2]);
@@ -138,27 +128,27 @@ const longToms = () => mk(48, 26, (img) => {
 });
 
 // ---------------------------------------------------------------- a rhubarb forcer (the castle's bell, gently)
-const rhubarbForcer = () => mk(34, 34, (img) => {
-  const cx = 14, yb = 33;
+const rhubarbForcer = () => mk(32, 34, (img) => {
+  const cx = 13, yb = 33, m = 15;
   // forced leaves crumpled up out of its mouth, pale yellow for want of light, on pink stalks
   const PY = [RB[1], RB[2], RB[3], CRM[1], CRM[2]];
-  for (const [x0, x1, y] of [[cx - 1, cx - 4, 4], [cx + 1, cx + 4, 3], [cx, cx, 2]]) stroke(img, [[x0, 9], [x1, y + 2]], ZZ.tabard[x0 === cx ? 3 : 2]);
-  const lf = new Shape(34, 34); lf.ell(cx - 4, 4.5, 3, 2.2, 1); lf.ell(cx + 4, 3.5, 3.2, 2.2, 2); lf.ell(cx, 2.5, 2.2, 1.8, 2);
+  for (const [x0, x1, y] of [[cx - 1, cx - 4, m - 5], [cx + 1, cx + 3, m - 6], [cx, cx, m - 7]]) stroke(img, [[x0, m + 1], [x1, y + 2]], ZZ.tabard[x0 === cx ? 3 : 2]);
+  const lf = new Shape(32, 34); lf.ell(cx - 4, m - 4.5, 2.6, 2, 1); lf.ell(cx + 3.5, m - 5.5, 2.8, 2, 2); lf.ell(cx, m - 6.5, 2, 1.6, 2);
   render(img, lf, { 1: { R: PY, b: 2, mode: 'ball' }, 2: { R: PY, b: 2, mode: 'ball' } });
-  for (const [x, y] of [[cx - 5, 4], [cx - 4, 5], [cx + 3, 3], [cx + 4, 4], [cx - 1, 2]]) img.px(x, y, RB[1]);
-  // the forcer: a tall clay bell, the mouth at its crown open (its lid is off), a flared lip at its foot
-  const sh = new Shape(34, 34); sh.turn(cx, [[8, 4], [9, 5], [11, 6.5], [13, 7.6], [16, 8.2], [22, 8.6], [27, 9.4], [30, 10.6], [31, 11.4], [yb, 11.6]], 1);
+  for (const [x, y] of [[cx - 5, m - 4], [cx - 4, m - 3], [cx + 3, m - 5], [cx + 4, m - 4]]) img.px(x, y, RB[1]);
+  // the forcer: a clay bell 20 high (knee-high on him), the mouth at its crown open (its lid is off), a flared lip at its foot
+  const sh = new Shape(32, 34); sh.turn(cx, [[m, 3.4], [m + 1, 4.3], [m + 2, 5.5], [m + 4, 6.5], [m + 6, 7], [m + 10, 7.3], [m + 14, 8], [m + 16, 9], [m + 17, 9.7], [yb, 9.9]], 1);
   render(img, sh, { 1: { R: TO, b: 2, mode: 'cyl', hi: 1, lo: 1 } });
-  for (let x = cx - 4; x < cx + 4; x++) { img.px(x, 8, idx(TO, x > cx ? 4 : 3)); }
-  for (const [y, d] of [[13, 1], [27, 1], [30, 0]]) for (let x = 0; x < 34; x++) if (sh.get(x, y)) img.px(x, y, idx(TO, 2 + (x > cx + 3 ? 1 : 0) + d));
-  for (let x = 0; x < 34; x++) if (sh.get(x, 14)) img.px(x, 14, idx(TO, 1));
-  for (const [x, y, n] of [[cx - 7, 18, 3], [cx + 2, 23, 2], [cx - 5, 29, 3]]) for (let i = 0; i < n; i++) on(img, x + i, y, FB[1]);
-  for (let x = cx - 11; x < cx - 4; x++) for (let j = 0; j < 1 + ((x * 5) % 3); j++) on(img, x, yb - j, GR[1 + (j ? 1 : 0)]);
+  for (let x = cx - 3; x < cx + 3; x++) { img.px(x, m, idx(TO, x > cx ? 4 : 3)); }
+  for (const [y, d] of [[m + 4, 1], [m + 14, 1], [m + 16, 0]]) for (let x = 0; x < 32; x++) if (sh.get(x, y)) img.px(x, y, idx(TO, 2 + (x > cx + 3 ? 1 : 0) + d));
+  for (let x = 0; x < 32; x++) if (sh.get(x, m + 5)) img.px(x, m + 5, idx(TO, 1));
+  for (const [x, y, n] of [[cx - 6, m + 8, 3], [cx + 2, m + 11, 2], [cx - 5, m + 15, 3]]) for (let i = 0; i < n; i++) on(img, x + i, y, FB[1]);
+  for (let x = cx - 9; x < cx - 3; x++) for (let j = 0; j < 1 + ((x * 5) % 3); j++) on(img, x, yb - j, GR[1 + (j ? 1 : 0)]);
   // its lid on the floor beside it: a flat clay disc with a knob in the middle, side-on
-  for (let x = 23; x <= 33; x++) for (let j = 0; j < 2; j++) img.px(x, yb - j, idx(TO, 2 + (j === 1 ? 1 : -1) + (x > 30 ? 1 : 0) - (x === 23 ? 1 : 0)));
-  for (const [x, y, t] of [[27, yb - 2, 2], [28, yb - 2, 3], [29, yb - 2, 3], [27, yb - 3, 3], [28, yb - 3, 4], [29, yb - 3, 4]]) img.px(x, y, TO[t]);
+  for (let x = 23; x <= 31; x++) for (let j = 0; j < 2; j++) img.px(x, yb - j, idx(TO, 2 + (j === 1 ? 1 : -1) + (x > 28 ? 1 : 0) - (x === 23 ? 1 : 0)));
+  for (const [x, y, t] of [[26, yb - 2, 2], [27, yb - 2, 3], [28, yb - 2, 3], [26, yb - 3, 3], [27, yb - 3, 4], [28, yb - 3, 4]]) img.px(x, y, TO[t]);
   // straw tucked round its foot
-  for (const [x, y, d] of [[cx - 13, yb, 1], [cx - 12, yb - 1, 1], [cx + 11, yb, -1], [cx + 9, yb - 1, 1]]) { img.px(x, y, RB[3]); img.px(x + d, y, RB[2]); img.px(x + 2 * d, y - (d > 0 ? 0 : 1), RB[3]); }
+  for (const [x, y, d] of [[cx - 11, yb, 1], [cx - 10, yb - 1, 1], [cx + 9, yb, -1]]) { img.px(x, y, RB[3]); img.px(x + d, y, RB[2]); img.px(x + 2 * d, y - (d > 0 ? 0 : 1), RB[3]); }
 });
 
 // ---------------------------------------------------------------- a heap of crocks
@@ -204,7 +194,7 @@ export const ITEMS = [
   item('sf_briar_jar', 'A big rope-banded terracotta oil jar burst by briar: canes out of its mouth arching over and down its sides to the floor, a crack from the lip, a shard fallen out of the belly showing the root mass and lying at its foot', briarJar),
   item('sf_briar_staging', 'A run of slatted deal staging fallen to the briar: the right trestle still stands with its top at 34, the left legs gave way so the top slopes to the floor, the broken leg under it; pots standing, slid and smashed with their soil spilt; briar canes up through the slats and round the leg', briarStaging),
   item('sf_long_toms', 'Long toms: three tall narrow pots of graded size (23, 19, 15), one cracked and bound with wire, one chipped, salt-bloomed and green at the foot; a fourth lying on its side with its rim to the right', longToms),
-  item('sf_rhubarb_forcer', 'A rhubarb forcer, the castle bell gently: a tall clay forcing bell (26) with a flared foot and its lid off, lying beside it; pale forced leaves crumpled up out of its mouth on pink stalks, straw at its foot', rhubarbForcer),
+  item('sf_rhubarb_forcer', 'A rhubarb forcer, the castle bell gently: a knee-high clay forcing bell (20) with a flared foot and its lid off, lying beside it; pale forced leaves crumpled up out of its mouth on pink stalks, straw at its foot', rhubarbForcer),
   item('sf_crock_heap', 'A heap of crocks kept for drainage: curved shards of broken pots and rims piled against the bottom half of a pot, a rim piece standing out of the heap and a whole saucer on top', crockHeap),
   item('sf_cane_pipe', 'Bamboo canes in a stood drainpipe: a salt-glazed socket pipe on end holding a bundle of canes (to 2.2 m) with their nodes, a ball of tarred twine pushed on one, two more canes leant against the pipe', canePipe),
 ];

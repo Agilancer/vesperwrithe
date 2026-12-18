@@ -39,17 +39,26 @@ const loamSack = () => mk(32, 30, (img) => {
 });
 
 // ---------------------------------------------------------------- a riddle against a heap of sifted loam
-const RCX = 13, RCY = 13, RR = 9.5;
-const inRiddle = (x, y) => Math.hypot(x + 0.5 - RCX, y + 0.5 - RCY) < RR - 2;
+// the riddle stands on its edge leant back onto the heap, turned away from us: a tilted ellipse of mesh in a bent beech rim, the rim's depth showing
+// as a band of wood down its lit side and round its foot (grain along it, the lapped joint with two copper tacks), sifted loam heaped under it
+const RC = [12.5, 11.5], RU_ = [0.34, -0.94], RV = [0.94, 0.34], RA = 10.4, RB_ = 4.2, RDEP = 3;
+const inEll = (x, y, ox = 0, oy = 0, sh = 0) => { const px = x + 0.5 - RC[0] - ox, py = y + 0.5 - RC[1] - oy, u = px * RU_[0] + py * RU_[1], v = px * RV[0] + py * RV[1]; return (u / (RA - sh)) ** 2 + (v / (RB_ - sh)) ** 2 <= 1; };
+const inRiddle = (x, y) => inEll(x, y, 0, 0, 1.6);
 const riddleHeap = () => mk(40, 24, (img) => {
   const yb = 23;
-  loam(img, 2, yb + 1, 30, 14, { seed: 8, prof: (u) => Math.pow(Math.sin(Math.min(1, u * 1.1) * Math.PI), 0.6) });
-  // the riddle on its edge, leant on the heap: a bent beech rim (its lapped joint and two copper tacks), wire mesh at 3 px with the loam
-  // (or the wall) seen through it
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 28; x++) { const d = Math.hypot(x + 0.5 - RCX, y + 0.5 - RCY); if (d > RR) continue; const l = ((x + 0.5 - RCX) * 0.6 - (y + 0.5 - RCY) * 0.8) / RR;
-    if (d > RR - 2) img.px(x, y, idx(WD, 3 + (l > 0.35 ? 1 : l < -0.4 ? -1 : 0) + (d > RR - 1 ? 0 : -1)));
-    else { const gx = (x - 4) % 3 === 0, gy = (y - 4) % 3 === 0; if (gx || gy) img.px(x, y, gx && gy ? I[3] : I[2]); } }
-  for (const [x, y] of [[20, 7], [21, 8]]) img.px(x, y, WD[2]); img.px(19, 6, BZ[4]); img.px(21, 9, BZ[4]);
+  loam(img, 10, yb + 1, 24, 9, { seed: 8, prof: (u) => Math.pow(Math.sin(Math.min(1, u * 1.1) * Math.PI), 0.6) });
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 30; x++) {
+    const front = inEll(x, y), band = !front && [1, 2, 3].some((d) => inEll(x, y, RV[0] * d * 0.9, RV[1] * d * 0.9 + d * 0.35));
+    if (band) { const g = (x + y * 2) % 7 === 0; img.px(x, y, idx(WD, 3 + (x > RC[0] + 2 ? 1 : 0) - (g ? 1 : 0))); continue; }
+    if (!front) continue;
+    if (!inEll(x, y, 0, 0, 1.6)) { const px = x + 0.5 - RC[0], py = y + 0.5 - RC[1], l = (px * 0.6 - py * 0.8) / RA; img.px(x, y, idx(WD, 4 + (l > 0.25 ? 1 : l < -0.3 ? -1 : 0))); continue; }
+    // the mesh across the hoop (3 px squares along its own axes), the loam behind it
+    const px = x + 0.5 - RC[0], py = y + 0.5 - RC[1], u = px * RU_[0] + py * RU_[1], v = (px * RV[0] + py * RV[1]) * (RA / RB_), gu = Math.abs(((u % 3) + 3) % 3 - 1.5) > 1.05, gv = Math.abs(((v % 3) + 3) % 3 - 1.5) > 1.05;
+    img.px(x, y, gu && gv ? I[4] : gu || gv ? I[3] : SO[0]); }
+  // the lapped joint in the band and its two copper tacks
+  for (const [x, y] of [[18, 14], [18, 15]]) img.px(x, y, WD[2]); img.px(19, 13, BZ[4]); img.px(19, 16, BZ[4]);
+  // sifted loam heaped against the riddle's foot, fine and lighter
+  for (const [x, w, h] of [[3, 12, 2], [5, 7, 3]]) for (let i = 0; i < w; i++) for (let j = 0; j < h - (i === 0 || i === w - 1 ? 1 : 0); j++) img.px(x + i, yb - j, SO[j === h - 1 ? 3 : 2]);
   // stones riddled out, in a little pile on the right
   for (const [x, y, w, h, b] of [[31, 20, 3, 3, 3], [34, 21, 3, 2, 2], [33, 18, 2, 2, 4], [36, 21, 2, 2, 3], [29, 22, 2, 1, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, idx(ST, b + (j === 0 ? 1 : 0) - (i === 0 ? 1 : 0)));
 }, { only: (x, y) => !inRiddle(x, y) });
@@ -75,19 +84,27 @@ const besomTrug = () => mk(44, 56, (img) => {
 const RT0 = ZZ.rot[0], CRMW = [RB[1], RB[2], CRM[0], RB[3], CRM[1]];
 
 // ---------------------------------------------------------------- rolls of shading hessian
+// the hessian's coarse weave: 2 px bands, every other 4 px column a band out of step (a tone down where the threads dip)
+const weave = (x, y) => (((y >> 1) + ((x >> 2) & 1)) & 1 ? -1 : 0);
 const hessianRolls = () => mk(48, 40, (img) => {
   const yb = 39;
-  // two rolls stood on end: banded round, tied with tarred twine, the loose outer end lifting off one; a glimpse of the dark core at the top
-  const roll = (x, w, top, seed) => { for (let y = top; y <= yb; y++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; let t = 2 + (u < 0.15 ? -2 : u < 0.32 ? -1 : u < 0.62 ? 0 : 1); if (y === top) t += 1; if (y === yb) t -= 1; if ((y + seed) % 5 === 0 && u > 0.2 && u < 0.9) t -= 1; img.px(x + i, y, idx(RB, t)); }
+  // two rolls stood on end: round (dark west, lit east), the weave on them in 2 px bands, tied with tarred twine; the dark core at the top
+  const roll = (x, w, top) => { for (let y = top; y <= yb; y++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w; let t = 2 + (u < 0.15 ? -2 : u < 0.35 ? -1 : u < 0.65 ? 0 : 1); if (y === top) t += 1; else t += weave(x + i, y); if (y === yb) t -= 1; img.px(x + i, y, idx(RB, t)); }
     for (let i = 2; i < w - 2; i++) img.px(x + i, top, i === Math.floor(w / 2) || i === Math.floor(w / 2) - 1 ? DT[0] : RB[3]);
     for (const ty of [top + 6, yb - 7]) for (let i = 0; i < w; i++) img.px(x + i, ty, DT[i > w * 0.6 ? 2 : 1]); };
-  roll(3, 10, 3, 1); roll(13, 9, 9, 3);
-  // one lying, its end to us: the spiral of the rolled cloth, a loose length slumped off it
-  for (let x = 22; x <= 46; x++) { for (let y = yb - 10; y <= yb; y++) { const v = (y - (yb - 10)) / 10; let t = 2 + (v < 0.18 ? 1 : v < 0.45 ? 0 : v < 0.8 ? -1 : -2); if ((x + 2) % 5 === 0 && v > 0.1) t -= 1; img.px(x, y, idx(RB, t)); } }
+  roll(3, 10, 3); roll(13, 9, 9);
+  // the loose outer end of the short roll lifting off its lit side: a flap of cloth curling out, its cut edge frayed into hanging threads
+  for (let j = 0; j < 13; j++) { const x0 = 22 + Math.round(Math.sin(j / 12 * 1.6) * 3), w = j < 2 ? 1 : 2; for (let i = 0; i < w; i++) img.px(x0 + i, 11 + j, idx(RB, (i === w - 1 ? 3 : 2) + weave(x0 + i, 11 + j))); }
+  for (const [x, y, l] of [[25, 24, 3], [24, 24, 2], [26, 23, 2]]) for (let j = 0; j < l; j++) img.px(x, y + j, j === l - 1 ? RB[1] : RB[2]);
+  // one lying, its end to us: the spiral of the rolled cloth, the weave along it, a loose length slumped off it to a frayed end on the floor
+  for (let x = 22; x <= 46; x++) { for (let y = yb - 10; y <= yb; y++) { const v = (y - (yb - 10)) / 10; let t = 2 + (v < 0.18 ? 1 : v < 0.45 ? 0 : v < 0.8 ? -1 : -2); t += weave(y, x); img.px(x, y, idx(RB, t)); } }
   for (let y = yb - 10; y <= yb; y++) for (let x = 40; x <= 47; x++) { const dx = x + 0.5 - 43.2, dy = y + 0.5 - (yb - 4.6), d = Math.hypot(dx, dy * 1.05); if (d > 5.6) continue; const a = Math.atan2(dy, dx), ring = Math.floor((d + (a + Math.PI) / (2 * Math.PI) * 1.6) / 1.6);
     img.px(x, y, d < 1.2 ? DT[0] : idx(RB, (ring % 2 ? 1 : 3) + (dx > 1 && dy < 0 ? 1 : 0) - (dx < -2 ? 1 : 0))); }
-  for (let x = 24; x < 39; x++) { const sag = Math.round(Math.sin(((x - 24) / 15) * Math.PI) * 1.4); img.px(x, yb - 11 + sag, RB[3]); img.px(x, yb - 12 + sag, x % 4 === 1 ? RB[2] : RB[3]); }
   for (const x of [27, 35]) for (let y = yb - 10; y <= yb; y++) img.px(x, y, DT[y < yb - 7 ? 2 : 1]);
+  // the slumped loose length: over the lying roll's top and down its front to the floor, its cut end fringed with loose threads
+  for (let x = 28; x <= 37; x++) { const sag = x > 34 ? 0 : Math.round(Math.sin(((x - 28) / 7) * Math.PI) * 0.8); img.px(x, yb - 11 + sag, RB[3]); img.px(x, yb - 10 + sag, idx(RB, 2 + weave(x, yb - 10))); }
+  for (let y = yb - 10; y <= yb - 2; y++) for (let i = 0; i < 3; i++) img.px(35 + i, y, idx(RB, (i === 2 ? 3 : i === 0 ? 1 : 2) + weave(35 + i, y)));
+  for (const [x, l] of [[35, 2], [36, 1], [37, 2], [38, 1]]) for (let j = 0; j < l; j++) img.px(x + (j && x > 36 ? 1 : 0), yb - 1 + j, j ? RB[1] : RB[2]);
   // a hank of tarred twine at the foot of the standing rolls
   for (let x = 1; x < 9; x++) { const h = x < 2 || x > 7 ? 1 : 2; for (let j = 0; j < h; j++) img.px(x, yb - j, DT[j === h - 1 ? 2 : 1]); } for (const x of [3, 6]) img.px(x, yb - 2, DT[3]);
 });
@@ -160,9 +177,9 @@ const standpipe = () => mk(30, 42, (img) => {
 export const ITEMS = [
   item('sf_seed_trays', 'Seed trays: shallow deal flats stacked a little askew on two bricks, their end cleats standing proud, seedlings of uneven heights up in the top one, a dibber laid across it and a blank zinc label stuck in', seedTrays),
   item('sf_loam_sack', 'A sack of loam: hessian slumped wide at its foot, the collar rolled down in a thick band, loam heaped over it with a trowel stuck in, a spill of loam at its foot (70 cm)', loamSack),
-  item('sf_riddle_heap', 'A riddle on its edge leant on a heap of sifted loam: a bent beech rim with a lapped joint and copper tacks, wire mesh at 3 px with the loam seen through it, stones riddled out in a little pile', riddleHeap),
+  item('sf_riddle_heap', 'A riddle stood on its edge and leant back on a heap of sifted loam, turned away so its bent beech rim shows as a band (a lapped joint, copper tacks), wire mesh across the hoop with the loam seen through it, stones riddled out in a little pile', riddleHeap),
   item('sf_besom_trug', 'A birch besom leant to the wall (1.4 m), its head bound with three withy bands, and a Sussex trug of willow boards in a cleft-chestnut rim with a hoop handle, holding briar prunings and a pruning knife', besomTrug),
-  item('sf_hessian_rolls', 'Rolls of shading hessian: two stood on end tied with tarred twine, the loose outer end lifting off one, one lying with the spiral of its rolled cloth to us and a loose length slumped over it; a hank of twine', hessianRolls),
+  item('sf_hessian_rolls', 'Rolls of coarse shading hessian (the weave in 2 px bands): two stood on end tied with tarred twine, the loose outer end lifting off one and fraying, one lying with the spiral of its rolled cloth to us and a loose length slumped over it to a fringed end; a hank of twine', hessianRolls),
   item('sf_pipe_stack', 'Spare hot-water pipes: a pyramid of cast-iron pipes on bearers with their sockets to us, a long one lying along the floor, a bend and a tee lying on it; black paint gone to rust', pipeStack),
   item('sf_coke_heap', 'The stove\'s coke heap: grey porous coke in lumps heaped in a bunker behind two old boards between short posts, spilling over its low end onto the floor, a D-handled stoker\'s shovel stuck in it with its blade half buried', cokeHeap),
   item('sf_standpipe', 'A standpipe and pail: a slim iron pipe on a cast foot over a drain grating, a can hook, a brass bib tap at 37 with its crutch handle up and spout down, a drip falling; a galvanised pail with ribs and its bail raised under it', standpipe),

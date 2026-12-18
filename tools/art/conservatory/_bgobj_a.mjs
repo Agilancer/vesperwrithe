@@ -4,7 +4,7 @@
 //                                  (a little bell finial), palms pressing dark on the glass, briar bursting from two smashed aisle panes
 //   cvb_stove_chimney  ~230 x 330  the stove-house CHIMNEY in small flue brick (garden-wall bond, iron bands, corbelled cap, cast cowl) smoking to the left,
 //                                  its sunk stoke-hole shed at the foot: the boiler's fire door the only warmth, coke heaped by the steps
-//   cvb_fernery_arch   ~260 x 200  the FERNERY GROTTO: a pulhamite arch of false strata over a dark grotto mouth (he could walk in), ferns in its pockets,
+//   cvb_fernery_arch   ~260 x 200  the FERNERY GROTTO: pulhamite boulders (planes in four values) and a rough-block arch over a dark grotto mouth, ferns in its pockets,
 //                                  a thread of water falling from the lip into a level pool in a rock kerb
 //   cvb_water_tower    ~170 x 300  the WATER TOWER: a sectional tank of flanged iron plates on four battered cast-iron legs, crossed tie-rods, a caged ladder
 //   cvb_briar_gable    ~260 x 230  a span house END-ON, its glass gable swallowed by briar: canes through the smashed panes, over the barge ribs, round the door
@@ -18,7 +18,7 @@
 //   cvb_cold_frames    ~320 x 150  (part C) the COLD-FRAME TERRACE: three tiers of frames on brick kerbs, a flight up the middle, lights shut, slid, smashed
 import { strata } from './_parallax_kit.mjs';
 import * as K from './_bgobj_kit.mjs';
-const { mk, palmHouse, chimney, smoke, brick, ironDoor, fireDoor, rockwork, fern, pool, drip, waterTower, gableHouse, briarMass, cane, bez, palm, treeFern, nettles, at, hash, IR, RK, FS, Dp, PI, AL, E, Z, lit, barH, barV, shade, sheen } = K;
+const { mk, boulders, blockArch, BK, palmHouse, chimney, smoke, brick, ironDoor, fireDoor, rockwork, fern, pool, drip, waterTower, gableHouse, briarMass, cane, bez, palm, treeFern, nettles, at, hash, IR, RK, FS, Dp, PI, AL, E, Z, lit, barH, barV, shade, sheen } = K;
 
 // the stoke-hole shed: a lean-to of flue brick sunk to its sill, a slate eave band, the stokers' door frame (72 x 42, a flight down inside it), a low arch
 // where the boiler's fire door shows its dim ember, a coke heap by the steps
@@ -37,15 +37,21 @@ export const ITEMS = [
   { k: 'cvb_stove_chimney', title: "The stove-house chimney in flue brick, smoking to the left, the stoke-hole shed at its foot with the boiler's fire door", paint: () => mk(232, 352, (T, W, H) => { const yb = H - 1;
     const [mx, my] = chimney(T, 158, yb - 40, 34, 224, { seed: 5 }); smoke(T, mx, my - 1, 84, { seed: 4, r0: 3, r1: 12, b: 1 });
     stokeShed(T, 16, 128, yb, 84); brick(T, 128, yb - 40, 196, yb, { yb, seed: 41, blue: [[yb - 40, yb - 36]] }); for (let x = 127; x < 197; x++) { T.px(x, yb - 41, K.DR[3]); T.px(x, yb - 40, K.DR[1]); } } ) },
-  { k: 'cvb_fernery_arch', title: 'The fernery grotto: a pulhamite arch of false strata, ferns in its pockets, water falling from its lip into a level pool', paint: () => mk(262, 204, (T, W, H) => { const yb = H - 1, cx = 124, ow = 50, oh = 92;
+  { k: 'cvb_fernery_arch', title: 'The fernery grotto: pulhamite boulders and a rough-block arch over a dark mouth, ferns in its pockets, water falling from its lip into a level pool', paint: () => mk(262, 204, (T, W, H) => { const yb = H - 1, cx = 124, ow = 50, oh = 92;
     // the rock mass: a ragged outcrop, higher on the left, a shoulder on the right; the grotto mouth cut through it (an irregular round arch)
     const top = (x) => yb - 150 - 40 * Math.sin((x / W) * Math.PI) + 34 * (x / W) - 14 * Math.sin(x / 19) - 8 * hash(x >> 3, 1, 4), edge = (x) => Math.min(1, x / 18, (W - x) / 14);
     const mouth = (x, y) => { const q = (y - (yb - oh)) / oh; if (q < 0) return false; const hw = ow / 2 * (0.62 + 0.38 * Math.min(1, q * 1.6)) * Math.sqrt(Math.min(1, q * 5)) + 1.5 * Math.sin(y / 6 + x / 9); return Math.abs(x + 0.5 - cx - 3 * (1 - q)) < hw; };
     const inside = (x, y) => x >= 0 && x < W && y < yb - 6 && y >= top(x) + (1 - edge(x)) * 60 && !mouth(x, y);
-    const rock = (x, y) => x >= 0 && x < W && y < yb - 6 && y >= top(x) + (1 - edge(x)) * 60; strata(T, rock, 4, yb - 6, { bed: 24, seed: 6 });
-    // the grotto: the same rock set back in shadow, black under the lip, its lip lit where the rock turns in
-    for (let y = 0; y < yb - 6; y++) for (let x = cx - ow / 2 - 6; x < cx + ow / 2 + 6; x++) { if (!mouth(x, y) || !rock(x, y)) continue; let up = 0; while (up < 14 && mouth(x, y - up - 1)) up++; let sd2 = 0; while (sd2 < 6 && mouth(x - sd2 - 1, y) && mouth(x + sd2 + 1, y)) sd2++; const c = T.get(x, y); T.px(x, y, up < 4 ? E.bark[0] : up < 12 || sd2 < 3 ? lit(c, -3) : lit(c, -2)); }
-    for (let y = 1; y < yb - 6; y++) for (let x = cx - ow / 2 - 6; x < cx + ow / 2 + 6; x++) if (!mouth(x, y) && mouth(x, y + 1) && rock(x, y)) { T.px(x, y, at(RK, 3)); T.px(x, y - 1, at(RK, 2)); }
+    const rock = (x, y) => x >= 0 && x < W && y < yb - 6 && y >= top(x) + (1 - edge(x)) * 60;
+    // the ARCH: rough blocks set round the mouth like voussoirs (seeded on a ring over it), the rest of the outcrop in big boulders
+    const ay = yb - oh + ow * 0.42, seeds = []; for (let i = 0; i < 7; i++) { const a = Math.PI * (1.02 + 0.96 * i / 6) + (hash(i, 1, 9) - 0.5) * 0.12, r = ow * 0.5 + 11; seeds.push([cx + 3 + Math.cos(a) * r * 1.05, ay + Math.sin(a) * r * 1.15, hash(i, 2, 9), hash(i, 3, 9)]); }
+    for (const s of [-1, 1]) for (let k = 0; k < 2; k++) seeds.push([cx + s * (ow / 2 + 12) + (s > 0 ? 2 : 0), ay + 22 + k * 26, hash(s, k, 10), hash(k, s, 11)]);
+    boulders(T, rock, 0, 4, W, yb - 6, { seed: 6, cw: 36, ch: 26, seeds, skip: (px, py) => Math.hypot((px - cx) / (ow / 2 + 22), (py - ay) / (ow / 2 + 26)) < 1 && py < yb });
+    blockArch(T, mouth, rock, cx + 1, yb - oh + 24, cx - ow / 2 - 22, yb - oh - 22, cx + ow / 2 + 22, yb - 6, { seed: 9, wb: 12, n: 7, ch: 16 });
+    // the GROTTO: dark inside the arch, black under the soffit, the rock of its far wall dim in the dark; the left jamb's inner face takes the light, the right is in shade
+    for (let y = 0; y < yb - 6; y++) for (let x = cx - ow / 2 - 6; x < cx + ow / 2 + 6; x++) { if (!mouth(x, y) || !rock(x, y)) continue; let up = 0; while (up < 16 && mouth(x, y - up - 1)) up++; let l = 0; while (l < 4 && mouth(x - l - 1, y)) l++; let r = 0; while (r < 4 && mouth(x + r + 1, y)) r++;
+      const far = up > 12 && hash((x + (y >> 4) * 3) >> 3, y >> 4, 13) > 0.5; T.px(x, y, up < 5 ? E.bark[0] : l < 2 && up > 6 ? BK[3] : l < 4 && up > 6 ? BK[2] : r < 2 ? E.bark[0] : far ? BK[1] : Dp[0]); }
+    for (let y = 1; y < yb - 6; y++) for (let x = cx - ow / 2 - 6; x < cx + ow / 2 + 6; x++) if (!mouth(x, y) && mouth(x, y + 1) && rock(x, y)) T.px(x, y, BK[1]);
     // the kerb and the level pool before the mouth, the falling thread from the lip
     for (let x = cx - 60; x < cx + 60; x++) { const k = Math.abs(x - cx) > 54 ? 1 : 0; for (let y = yb - 9; y < yb; y++) T.px(x, y, at(RK, y === yb - 9 ? 4 : y === yb - 1 ? 1 : 2 + k)); }
     pool(T, cx - 54, cx + 54, yb - 9, 5, { seed: 2 }); for (let x = cx - 54; x < cx + 54; x++) T.px(x, yb - 9, hash(x >> 2, 3, 2) > 0.6 ? E.water[3] : E.water[2]);
@@ -53,7 +59,7 @@ export const ITEMS = [
     // ferns in the pockets, moss on the lip, a hart's-tongue by the water
     for (const [x, y, L, s] of [[22, 0, 18, 1], [64, 0, 15, 2], [196, 0, 17, 3], [232, 0, 13, 4], [cx - 36, 0, 12, 5], [cx + 40, 0, 14, 6]]) { const yy = Math.round(top(x) + (1 - edge(x)) * 60) + 18 + (s * 13) % 40; fern(T, x, yy, { L, seed: s, n: 7 }); }
     fern(T, cx - 50, yb - 9, { L: 12, seed: 9, tongue: true, n: 6 }); fern(T, cx + 52, yb - 9, { L: 14, seed: 12, n: 6 });
-    sheen(T, 0, 0, W, yb - 9, { up: 1, rt: 0 }); }) },
+    }) },
   { k: 'cvb_water_tower', title: 'The water tower: a sectional tank of flanged iron plates on four battered cast-iron legs, tie-rods, a caged ladder', paint: () => mk(172, 300, (T, W, H) => { waterTower(T, W / 2 - 2, H - 1, { tw: 112, th: 56, lh: 196, seed: 4 }); }) },
   { k: 'cvb_briar_gable', title: 'A span house end-on, its glass gable swallowed by briar: canes through the smashed panes, over the barge ribs, round the door', paint: () => mk(264, 232, (T, W, H) => { const yb = H - 1, cx = 130;
     const g = gableHouse(T, cx, yb, 170, 104, 84, { seed: 21, holes: [[cx - 52, yb - 70, 10], [cx + 30, yb - 128, 9], [cx + 62, yb - 40, 8], [cx - 16, yb - 150, 6]], inner: (T2) => { palm(T2, cx + 40, yb - 14, { h: 130, n: 7, L: 44, seed: 4 }); treeFern(T2, cx - 50, yb - 14, { h: 70, L: 36, seed: 2 }); } });

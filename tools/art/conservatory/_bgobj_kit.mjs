@@ -470,6 +470,12 @@ export function waterTower(T, cx, yb, o = {}) { const tw = o.tw ?? 112, th = o.t
   const legX = (s, y) => cx + s * (tw / 2 - 8 + ((bw - tw) / 2 + 8) * ((y - (yb - lh)) / lh)), bands = []; for (let k = 1; k < n + 1; k++) bands.push(Math.round(yb - lh + (lh * k) / (n + 1)));
   // the struts and tie-rods (behind the legs)
   const ys = [yb - lh + 2, ...bands]; for (let k = 0; k + 1 < ys.length + 1; k++) { const ya = ys[k], yb2 = ys[k + 1] ?? yb - 8; if (yb2 === undefined) break; line(T, legX(-1, ya), ya, legX(1, yb2), yb2, IR[2]); line(T, legX(1, ya), ya, legX(-1, yb2), yb2, IR[1]); const mx = cx, my = (ya + yb2) / 2; T.rect(mx - 1, my - 2, 3, 4, IR[3]); T.px(mx + 1, my - 2, IR[4]); }
+  // the RISING MAIN: a flanged cast-iron pipe from the valve pit at the foot straight up inside the frame into the tank's floor (behind the front bands)
+  { const rx = Math.round(cx + tw * 0.2), y0 = ty + th, y1 = yb - 6; for (let y = y0; y < y1; y++) for (let i = 0; i < 5; i++) T.px(rx + i, y, at(IR, i === 0 ? 1 : i === 4 ? 4 : i === 3 ? 3 : 2));
+    for (let y = y0 + 1; y < y1 - 8; y += 30) { T.rect(rx - 2, y, 9, 2, IR[2]); T.hline(rx - 2, rx + 6, y, IR[4]); T.px(rx - 1, y + 1, IR[0]); T.px(rx + 5, y + 1, IR[0]); }
+    T.rect(rx - 3, y0, 11, 2, IR[3]); T.hline(rx - 3, rx + 7, y0 + 2, IR[1]);
+    const vy = yb - 26; T.rect(rx - 2, vy, 9, 7, IR[2]); T.hline(rx - 2, rx + 6, vy, IR[3]); T.vline(rx + 6, vy, vy + 6, IR[3]); T.vline(rx + 2, vy - 5, vy - 1, IR[3]); T.hline(rx - 1, rx + 5, vy - 6, IR[4]);
+    T.rect(rx - 6, yb - 6, 17, 6, at(RK, 2)); T.hline(rx - 6, rx + 10, yb - 6, at(RK, 4)); T.vline(rx + 10, yb - 5, yb - 1, at(RK, 3)); T.rect(rx - 4, yb - 5, 13, 2, IR[1]); T.hline(rx - 4, rx + 8, yb - 5, IR[3]); }
   for (const y of bands) barH(T, Math.round(legX(-1, y)), y, Math.round(legX(1, y)), y + 4, { dens: 0.04, seed: y });
   // the legs: cast-iron columns battered out, each on a stone pad
   for (const s of [-1, 1]) { const P = [[legX(s, yb - lh), yb - lh], [legX(s, yb - 4), yb - 4]]; tube(T, P, 7, PI, { b: 3, hi: 1 }); flake(T, Math.round(Math.min(legX(s, yb - lh), legX(s, yb))) - 3, yb - lh, Math.round(Math.max(legX(s, yb - lh), legX(s, yb))) + 4, yb - 6, { seed: sd + s, dens: 0.02, mask: (x, y) => Math.abs(x + 0.5 - legX(s, y)) < 3 });
@@ -531,3 +537,159 @@ export function coldFrames(T, x0, x1, yb, o = {}) { const lw = o.lw ?? 32, fh = 
       for (let xx = x; xx < x + lw; xx++) { T.px(xx, gTop - 2, WD[2]); T.px(xx, gTop - 1, WD[1]); T.px(xx, ky - 1, WD[0]); }
       if (st === 'down') { for (let xx = x + 3; xx < x + lw - 3; xx++) for (let y = gy; y < gTop - 2; y++) T.px(xx, y, Dp[0]); nettles(T, x + 6, x + lw - 6, gTop - 3, { h: 9, seed: sd + i * 3, dim: 1 }); } } }
   return L; }
+
+// ==== round 1 fixes: GROWN briar, SOLID foliage =============================================================================================================
+// A cane GROWN from a crown or a break point (x, y): it springs out at a0 (radians, -PI/2 straight up; 0 right), nearly straight while young and springy,
+// then bends harder as it tires so its tip arches over and droops (curvature rising along its length, never a constant radius), with a wander at every
+// node (7 px); `len` px long; o.bend the late curvature, o.k0 an early counter-bend (an S at the foot), o.dir which way it falls (default: the way it leans)
+export function canePath(x, y, len, a0, o = {}) { const sd = o.seed ?? 1, dir = o.dir ?? (Math.cos(a0) >= 0 ? 1 : -1), kb = o.turn != null ? o.turn / (Math.max(8, len) * 0.667) : o.bend ?? 0.045, k0 = o.k0 ?? 0, st = 1.5, P = [[x, y]]; let a = a0, px = x, py = y;
+  for (let s = 0; s < len; s += st) { const u = s / len, node = Math.floor((s + hash(sd, 9, 3) * 7) / 7), k = dir * (kb * (0.1 + 1.7 * u * u) - k0 * Math.max(0, 1 - u * 4)) + (hash(node, 1, sd) - 0.5) * (o.wander ?? 0.1);
+    a += k * st; if (dir > 0) a = Math.min(a, Math.PI / 2 + 0.3); else a = Math.max(a, -Math.PI * 1.5 - 0.3);
+    px += Math.cos(a) * st; py += Math.sin(a) * st; P.push([px, py]); }
+  return P; }
+// the cane's body: black-red, BARK 1..2 and ROT 0..1 (lit side), tapering w0 -> w1 (3 -> 1 px), ROT 2 only as broken 2..3 px crests on its upper-right
+// edge where it is thick, HOOKED thorns of 2 px (a base on the edge, a tip turned back toward the crown) at irregular spacing on alternate-ish sides,
+// LATERALS from break points (o.laterals: how many; each its own grown path), small dark leaves in threes on short side shoots (o.leaves), a dull hip now and
+// then (o.hips); o.dim steps it back. Returns the path's samples.
+export const CB = [E.bark[0], E.bark[1], E.bark[2], Z.rot[1], E.bark[3]];
+export function briar(T, P, o = {}) { const sd = o.seed ?? 1, w0 = o.w0 ?? 3, w1 = o.w1 ?? 1, dim = o.dim ?? 0, R = CB.map((c) => lit(c, -dim)), wt = (t) => w0 + (w1 - w0) * Math.pow(t, 0.75);
+  tube(T, P, wt, R, { b: 2, hi: 1, edge: 0.4 });
+  const S = walk(P, 1), n = S.length; if (n < 4) return S;
+  // crests: broken runs of rot 2 along the upper-right edge of the thick part
+  if (!dim) for (let k = 2; k < n - 2; k++) { const [x, y, tx, ty] = S[k], r = wt(k / n) / 2; if (r < 1.2 || hash(Math.floor(k / 3), 2, sd) < 0.55) continue; let nx = -ty, ny = tx; if (nx * 0.6 - ny * 0.8 < 0) { nx = -nx; ny = -ny; } if (nx * 0.6 - ny * 0.8 < 0.25) continue;
+    T.px(x + nx * (r - 0.4), y + ny * (r - 0.4), Z.rot[2]); }
+  // thorns: hooked back toward the crown
+  for (let k = 3 + Math.floor(hash(1, 3, sd) * 4), i = 0; k < n - 2; k += 4 + Math.floor(hash(k, 4, sd) * 7), i++) { const [x, y, tx, ty] = S[k], r = wt(k / n) / 2, side = hash(k, 5, sd) < 0.6 ? (i % 2 ? 1 : -1) : (i % 2 ? -1 : 1), nx = -ty * side, ny = tx * side;
+    const bx = x + nx * (r + 0.6), by = y + ny * (r + 0.6); T.px(bx, by, at(R, 2)); if (r > 0.7) T.px(bx + nx * 1.1 - tx * 1.2, by + ny * 1.1 - ty * 1.2, dim ? at(R, 2) : r > 1.2 && ny < 0 ? Z.bone[0] : at(R, 3)); }
+  // laterals from break points
+  for (let i = 0; i < (o.laterals ?? 0); i++) { const u = 0.3 + 0.5 * hash(i, 6, sd), k = Math.floor(n * u), [x, y, tx, ty] = S[k], side = hash(i, 7, sd) > 0.5 ? 1 : -1, a = Math.atan2(ty, tx) + side * (0.55 + 0.5 * hash(i, 8, sd));
+    const L = (n - k) * (0.35 + 0.4 * hash(i, 9, sd)); if (L < 10) continue; briar(T, (o.keep ?? ((Q) => Q))(canePath(x, y, L, a, { seed: sd * 7 + i, turn: 0.9 + 0.9 * hash(i, 14, sd) })), { w0: Math.max(1.2, wt(u) * 0.75), w1: 1, seed: sd * 11 + i, dim, leaves: Math.round((o.leaves ?? 0) / 2), hips: 0, keep: o.keep }); }
+  // leaves in threes on short side shoots, facing the light; hips
+  const LR = LF.map((c) => lit(c, -dim)); for (let i = 0; i < (o.leaves ?? 0); i++) { const k = Math.floor(n * (0.25 + 0.7 * hash(i, 10, sd))), [x, y, tx, ty] = S[Math.min(n - 1, k)], side = hash(i, 11, sd) > 0.35 ? (tx >= 0 ? -1 : 1) : (tx >= 0 ? 1 : -1), a = Math.atan2(ty, tx) + side * (0.8 + 0.5 * hash(i, 12, sd));
+    const sx = x + Math.cos(a) * 2.5, sy = y + Math.sin(a) * 2.5; line(T, x, y, sx, sy, at(R, 2)); brambleLeaf(T, sx, sy, a - 0.25, o.leaf ?? 4, LR, { b: 2, n: 3, ink: dim ? null : OL }); }
+  for (let i = 0; i < (o.hips ?? 0); i++) { const [x, y] = S[Math.floor(n * (0.55 + 0.4 * hash(i, 13, sd)))]; hip(T, x + 1, y + 2, 1); }
+  return S; }
+// a CROWN of briar at (x, y): n canes of mixed age springing from one stool, old ones long and arching (they cross), young ones straighter, a dead grey one
+export function briarCrown(T, x, y, o = {}) { const n = o.n ?? 5, sd = o.seed ?? 3, h = o.h ?? 80, lean = o.lean ?? 0, out = [];
+  for (let i = 0; i < n; i++) { const q = n > 1 ? i / (n - 1) - 0.5 : 0, old = hash(i, 1, sd) < 0.55, a0 = -Math.PI / 2 + lean + q * (o.spread ?? 1.6) + (hash(i, 2, sd) - 0.5) * 0.35, L = h * (old ? 1.2 + hash(i, 3, sd) * 0.9 : 0.6 + hash(i, 3, sd) * 0.5);
+    out.push({ P: canePath(x + (hash(i, 4, sd) - 0.5) * 6, y, L, a0, { seed: sd * 13 + i, turn: old ? 1.6 + hash(i, 5, sd) * 1.0 : 0.4 + hash(i, 5, sd) * 0.5, k0: old && hash(i, 6, sd) > 0.6 ? 0.02 : 0 }), w0: (o.w ?? 3) * (old ? 1 : 0.75), old, dead: hash(i, 7, sd) > 0.9, i }); }
+  for (const c of out) briar(T, (o.keep ?? ((P) => P))(c.P.filter(([, py]) => py <= y + 1)), { w0: c.w0, w1: 1, seed: sd * 17 + c.i, dim: o.dim ?? 0, leaves: c.dead ? 0 : (o.leaves ?? 2), hips: !c.dead && c.old && hash(c.i, 8, sd) > 0.6 ? 1 : 0, laterals: c.old ? (o.laterals ?? 1) : 0, keep: o.keep });
+  return out; }
+
+// a BLADE of leaflets along a rachis P, rasterised once per pixel (no strokes over strokes): each side casts its leaflets from every half-pixel of the
+// rachis (sides[i].at(tx, ty, nx, ny, u) -> [dx, dy, len], n the upward normal); every pixel keeps the nearest cast (its fraction f out along the leaflet
+// and its side), then NOTCHES are cut every `pitch` px of rachis from f = o.notch outward (1 px gaps between 2 px teeth), then each pixel is coloured by
+// band(side, f): clean value bands, no dither
+export function blade(T, P, sides, R, band, o = {}) { const S = walk(P, 0.5), n = S.length, M = new Map(), pitch = o.pitch ?? 3, nf = o.notch ?? 0.5;
+  const cast = (k, si, fn) => { const [px, py, tx, ty] = S[k]; let nx = -ty, ny = tx; if (ny > 0) { nx = -nx; ny = -ny; } const [dx, dy, L] = sides[si].at(tx, ty, nx, ny, k / n); if (!(L > 0.4)) return; const m = Math.hypot(dx, dy) || 1, st = Math.ceil(L * 2) + 1;
+    for (let j = 0; j <= st; j++) { const f = j / st; fn(Math.floor(px + dx / m * f * L), Math.floor(py + dy / m * f * L), f); } };
+  for (let k = 0; k < n; k++) for (let si = 0; si < sides.length; si++) cast(k, si, (x, y, f) => { const key = y * 8192 + x + 4096, c = M.get(key); if (!c || f < c[0]) M.set(key, [f, si]); });
+  for (let k = 1; k < n; k++) if (Math.floor(S[k][4] / pitch) !== Math.floor(S[k - 1][4] / pitch) && k / n > 0.12) for (let si = 0; si < sides.length; si++) cast(k, si, (x, y, f) => { if (f >= nf) { const key = y * 8192 + x + 4096, c = M.get(key); if (c && c[1] === si && c[0] >= nf * 0.8) M.delete(key); } });
+  for (const [key, [f, si]] of M) T.px((key % 8192) - 4096, Math.floor(key / 8192), at(R, band(si, f))); }
+// a FEATHER frond as a SOLID shape along its rachis P: leaflets swept toward the tip on both sides, the lower ones longer and hanging; notched every 3 px;
+// banded values (a lit upper band, the body, a dark hanging band)
+export function featherFrond(T, P, R, o = {}) { const L = o.leaf ?? 9, ll = (u) => (u < 0.1 ? 0 : L * Math.pow(Math.sin(Math.PI * Math.min(1, (u - 0.08) * 1.1)), 0.7) + 1.5);
+  blade(T, P, [{ at: (tx, ty, nx, ny, u) => [tx * 0.8 + nx * 0.6, ty * 0.8 + ny * 0.6, ll(u) * 0.65] }, { at: (tx, ty, nx, ny, u) => [tx * 0.5 - nx * 0.75, ty * 0.5 - ny * 0.75 + 0.35, ll(u)] }], R,
+    (si, f) => (si === 0 ? (f > 0.45 && o.lit !== false ? 3 : 2) : f < 0.3 ? 2 : 1), { pitch: o.pitch ?? 3, notch: 0.45 });
+  tube(T, P, (t) => 2 - t, R, { b: 1, hi: 1, edge: 0.5 }); }
+// a FAN leaf (Livistona) as a SOLID shape from the end of its stalk (fx, fy) facing dir: pleats radiating (each ~0.17 rad), in BANDED values (alternate
+// pleats lit and shaded), the rim split into pointed tips with V notches between, the outer third drooping
+export function fanLeaf(T, fx, fy, dir, rf, R, o = {}) { const spread = o.spread ?? 1.25, pw = o.pw ?? 0.17, b = o.b ?? 2, out = new Map();
+  for (let yy = Math.floor(fy - rf - 2); yy <= fy + rf + 2; yy++) for (let xx = Math.floor(fx - rf - 2); xx <= fx + rf + 2; xx++) { const dx = xx + 0.5 - fx, dy = yy + 0.5 - fy, r = Math.hypot(dx, dy); if (r < 1) continue;
+    let th = Math.atan2(dy, dx) - dir; th = Math.atan2(Math.sin(th), Math.cos(th)); if (Math.abs(th) > spread) continue; const lim = rf * (1 - 0.15 * (th / spread) ** 2), pl = (th + spread) / pw, pi = Math.floor(pl), fr = pl - pi;
+    if (r > lim + 1.5) continue; const tip = r > lim * 0.72 ? (r - lim * 0.72) / (lim * 0.28 + 1.5) : 0; if (Math.abs(fr - 0.5) > 0.5 * (1 - tip)) continue;
+    const dd = r > lim * 0.6 ? (r - lim * 0.6) * 0.45 * Math.abs(Math.cos(th + dir)) : 0, up = Math.sin(th + dir) < -0.15;
+    const k = b + (pi % 2 === 0 ? 1 : 0) - (r > lim * 0.86 ? 1 : 0) + (up && pi % 2 === 0 && r < lim * 0.8 && o.lit !== false ? 1 : 0) - (!up && pi % 2 ? 1 : 0);
+    const y0 = Math.round(yy + dd); out.set(y0 * 4096 + xx + 2048, at(R, k)); if (dd > 0.5) out.set((y0 - 1) * 4096 + xx + 2048, out.get((y0 - 1) * 4096 + xx + 2048) ?? at(R, k)); }
+  for (const [key, c] of out) T.px((key % 4096) - 2048, Math.floor(key / 4096), c); }
+// a PALM with SOLID foliage (o as palm()): feather fronds as notched solid blades, fans as solid pleated fans; the same trunk and crown as palm()
+export function palmSolid(T, x, yb, o = {}) { const h = o.h ?? 160, lean = o.lean ?? 8, tw = o.tw ?? 9, sd = o.seed ?? 3, kind = o.kind ?? 'feather', dim = o.dim ?? 0, n = o.n ?? 8, L = o.L ?? 64;
+  const Lf = LF.map((c) => lit(c, -dim)), Lb = LF.map((c) => lit(c, -dim - 1)), Dw = DW.map((c) => lit(c, -dim)), Tk = [E.bark[0], E.bark[1], E.bark[2], E.bark[3], E.bark[4]].map((c) => lit(c, -dim)), top = [x + lean, yb - h];
+  const tr = qbez([x, yb], [x + lean * 0.15, yb - h * 0.55], top, 30), rw = (t) => tw * (1.18 - t * 0.32);
+  tube(T, tr, rw, Tk, { b: 2, hi: 1, edge: 0.45 });
+  let next = 3; for (const [px, py, , , s2] of walk(tr, 1)) { if (s2 < next) continue; next = s2 + 3 + Math.floor(hash(Math.round(s2), 1, sd) * 3); const r = rw(s2 / h) / 2, y = Math.round(py); for (let k = -Math.floor(r) + 1; k < r - 1; k++) T.px(Math.round(px + k), y, at(Tk, 1)); T.px(Math.round(px + r - 1), y - 1, at(Tk, 4)); }
+  if (o.skirt) { const Ds = Dw.map((c) => lit(c, -(o.skirtDim ?? 0))); for (let i = 0; i < o.skirt; i++) { const s0 = (i / Math.max(1, o.skirt - 1) - 0.5), sx = top[0] + s0 * tw * 1.1, sy = top[1] + 6, ln = 20 + hash(i, 1, sd) * 18; tube(T, [[sx, sy], [sx + s0 * 8, sy + 4], [sx + s0 * 9 + (hash(i, 2, sd) - 0.5) * 3, sy + ln]], (t) => 3.4 - t * 1.6, Ds, { b: i % 2 ? 1 : 2 }); } }
+  const fronds = []; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n * 1.24 - 0.12, a = Math.PI + q * Math.PI + (hash(i, 3, sd) - 0.5) * 0.22, pend = q < 0 || q > 1, ln = L * (pend ? 0.6 : 0.82 + 0.3 * hash(i, 4, sd)); fronds.push({ i, a, ln, back: hash(i, 5, sd) < 0.4 || pend, dead: o.dead && hash(i, 6, sd) < o.dead }); }
+  for (const pass of [true, false]) for (const { a, ln, back, dead } of fronds) { if (back !== pass) continue; const R = dead ? Dw.map((c) => lit(c, -1)) : back ? Lb : Lf, ca = Math.cos(a), sa = Math.sin(a), up = Math.max(0, -sa);
+    const p0 = [top[0], top[1] + 2], p1 = [top[0] + ca * ln * 0.5, top[1] + sa * ln * 0.6 - ln * 0.2], p3 = [top[0] + ca * ln, top[1] + sa * ln * 0.35 + ln * (0.42 - up * 0.1) + (dead ? ln * 0.5 : 0)], P = qbez(p0, p1, p3, 28);
+    if (kind === 'fan') { const st = P.slice(0, 15); tube(T, st, 2, back ? Dw.map((c) => lit(c, -1)) : Dw, { b: 1 }); const [fx, fy] = st[st.length - 1], [gx, gy] = st[st.length - 3]; fanLeaf(T, fx, fy, Math.atan2(fy - gy, fx - gx), (o.fan ?? 15) * (0.85 + 0.3 * hash(Math.round(a * 10), 7, sd)), R, { b: 2, lit: !back }); continue; }
+    featherFrond(T, P, R, { leaf: o.leaf ?? 9, pitch: 3, lit: !back }); } }
+// the TREE FERN's trunk SHAGGY (o.shaggy in treeFern2): old frond bases (stipes) packed down the upper trunk as scales pointing down and out, in bark tones,
+// each a lit upper-right edge and a dark pocket under it, ragged past the trunk's edge; matted fibre and aerial roots lower down, flaring at the foot
+export function fernTrunk(T, tr, rw, h, sd, dim = 0) { const Tk = [E.bark[0], E.bark[1], E.bark[2], E.bark[3], Z.ragB[1]].map((c) => lit(c, -dim));
+  tube(T, tr, rw, Tk, { b: 1, hi: 1, edge: 0.45 });
+  const S = walk(tr, 1), n = S.length;
+  // fibre and roots below: vertical strands in 2 px clusters, dark gaps, a few root strands proud of the edge near the foot
+  for (const [px, py, , , s2] of S) { const u = s2 / h, r = rw(u) / 2; if (u > 0.55) continue; for (let k = -Math.floor(r) + 1; k < r - 1; k += 2) { const v = hash(Math.round(px + k) >> 1, Math.round(py) >> 3, sd); if (v < 0.3) { T.px(px + k, py, at(Tk, 0)); } else if (v > 0.8) T.px(px + k, py, at(Tk, k > 0 ? 3 : 2)); }
+    if (u < 0.18) for (const s of [-1, 1]) if (hash(Math.round(py) >> 2, s, sd) > 0.55) T.px(px + s * (r + 0.5), py, at(Tk, s > 0 ? 2 : 0)); }
+  // the stipe scales: old frond bases at jittered places over the upper trunk, each pointing down and out (more out toward the edges, so the outline goes
+  // ragged), lower ones first so each upper base laps the one under it; a lit right edge, a dark pocket at its tip
+  const sc = []; for (let k = Math.floor(n * 0.42); k < n - 1; k += 2) { const [cx, cy] = S[k], u = k / n, r = rw(u) / 2, cnt = Math.max(1, Math.round(r / 2.2));
+    for (let i = 0; i < cnt; i++) { if (hash(k, i, sd + 31) < 0.45) continue; const q = (hash(k, i + 20, sd) - 0.5) * 2.2; sc.push({ x: cx + q * r, y: cy + (hash(k, i + 40, sd) - 0.5) * 2, q, len: 4 + Math.round(hash(k, i + 60, sd) * 3 + u * 2), w: 3 + (hash(k, i + 80, sd) > 0.55 ? 1 : 0) }); } }
+  sc.sort((p, q) => q.y - p.y);
+  for (const { x, y, q, len, w } of sc) { const dx = Math.max(-0.8, Math.min(0.8, q * 0.6));
+    for (let j = 0; j < len; j++) { const ww = Math.max(1, Math.round(w * (1 - (j / len) * 0.75))), xc = x + dx * j, x0 = Math.round(xc - ww / 2);
+      for (let c = 0; c < ww; c++) T.px(x0 + c, y + j, at(Tk, j === 0 ? 3 : c === ww - 1 && ww > 1 ? (q > -0.3 ? 3 : 2) : c === 0 && ww > 2 ? 1 : 2)); }
+    T.px(Math.round(x + dx * len), y + len, at(Tk, 0)); } }
+// a tree-fern FROND as a SOLID blade along its rachis P: its width rising then tapering to the tip, both edges NOTCHED every 3 px (the pinnae), the rachis a
+// darker line, a lit band on its upper edge, the under side a step darker; no dither
+export function fernFrond(T, P, R, o = {}) { const pin = o.pin ?? 7, ll = (u) => (u < 0.1 ? 0 : pin * (u < 0.3 ? (u - 0.08) / 0.22 : 1 - (u - 0.3) / 0.78) + 0.8);
+  blade(T, P, [{ at: (tx, ty, nx, ny, u) => [nx + tx * 0.35, ny + ty * 0.35, ll(u)] }, { at: (tx, ty, nx, ny, u) => [-nx + tx * 0.35, -ny + ty * 0.35 + 0.2, ll(u)] }], R,
+    (si, f) => (si === 0 ? (f > 0.5 && o.lit !== false ? 3 : 2) : f > 0.55 ? 1 : 2), { pitch: 3, notch: 0.45 });
+  tube(T, P, (t) => 1.6 - t * 0.6, DW.map((c) => lit(c, -(o.dim ?? 0))), { b: 1 }); }
+// the TREE FERN with solid fronds and a shaggy trunk (o as treeFern)
+export function treeFern2(T, x, yb, o = {}) { const h = o.h ?? 110, tw = o.tw ?? 14, sd = o.seed ?? 5, n = o.n ?? 11, L = o.L ?? 56, dim = o.dim ?? 0, Fr = FN.map((c) => lit(c, -dim)), Fb = FN.map((c) => lit(c, -dim - 1)), Dw = DW.map((c) => lit(c, -dim)), lean = o.lean ?? 3;
+  const top = [x + lean, yb - h], tr = qbez([x, yb], [x + lean * 0.2, yb - h * 0.5], top, 24), rw = (t) => tw * (1 + Math.max(0, 0.12 - t) * 4 - t * 0.12);
+  fernTrunk(T, tr, rw, h, sd, dim);
+  const fr = []; for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, a = Math.PI * 1.06 + q * Math.PI * 0.88 + (hash(i, 1, sd) - 0.5) * 0.15; fr.push({ a, ln: L * (0.8 + 0.3 * hash(i, 2, sd)), back: i % 2 === 0, old: hash(i, 3, sd) < (o.old ?? 0.15) }); }
+  for (const pass of [2, true, false]) for (const { a, ln, back, old } of fr) { if ((old ? 2 : back) !== pass) continue; const R = old ? Dw : back ? Fb : Fr, ca = Math.cos(a), up = 1 - Math.abs(ca);
+    if (old) { const l2 = ln * (0.45 + 0.2 * hash(Math.round(a * 50), 4, sd)), s = ca < 0 ? -1 : 1, w2 = tw * 0.4; fernFrond(T, bez([top[0] + s * w2 * 0.5, top[1] + 3], [top[0] + s * (w2 + l2 * 0.12), top[1] + l2 * 0.15], [top[0] + s * (w2 + l2 * 0.14), top[1] + l2 * 0.6], [top[0] + s * (w2 + 1), top[1] + l2], 24), Dw.map((c) => lit(c, -1)), { pin: (o.pin ?? 7) * 0.36, lit: false, dim }); continue; }
+    const p0 = [top[0], top[1] + 1], p1 = [top[0] + ca * ln * 0.2, top[1] - ln * (0.6 + up * 0.2)], p2 = [top[0] + ca * ln * 0.7, top[1] - ln * (0.62 + up * 0.25)], p3 = [top[0] + ca * ln * 0.95, top[1] - ln * (0.15 + up * 0.35) + Math.abs(ca) * ln * 0.15];
+    fernFrond(T, bez(p0, p1, p2, p3, 30), R, { pin: o.pin ?? 7, lit: !back, dim }); }
+  for (const [dx, r] of o.croz ?? [[-3, 3], [4, 2]]) { const cx = top[0] + dx, cy = top[1] - 7 - r; tube(T, [[top[0] + dx * 0.3, top[1]], [cx + r * 0.6, cy + r + 2], [cx + r, cy]], 2, Dw, { b: 1 }); for (let k = 0; k < 18; k++) { const th = k / 18 * Math.PI * 3.2, rr = r * (1 - k / 22); T.px(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr, at(Dw, k < 6 ? 2 : 1)); } }
+  return top; }
+// PULHAMITE as BOULDER PLANES: the mass built of big rough blocks (a jittered cell field of cw x ch cells, plus o.seeds placed by hand, such as the blocks of
+// an arch), each block cut into PLANES about an apex set up and right of its middle: the TOP plane lit, the RIGHT plane a step under it, the FRONT plane, the
+// UNDER-CUT plane at its lower left in shadow; dark crevices between the blocks, a lit arris where a top plane meets the air; moss on some top planes.
+// Four values and a crevice, no strata, no dither. inside(x, y) is the mass.
+export const BK = [E.bark[1], E.stone[1], E.stone[2], Z.gambeson[0], E.stone[3], Z.gambeson[1]];
+export function boulders(T, inside, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 6, cw = o.cw ?? 34, ch = o.ch ?? 24, P = [...(o.seeds ?? [])];
+  for (let r = Math.floor(y0 / ch) - 1; r <= Math.ceil(y1 / ch) + 1; r++) for (let c = Math.floor(x0 / cw) - 1; c <= Math.ceil(x1 / cw) + 1; c++) { const px = (c + 0.5 + pmod(r, 2) * 0.5 + (hash(c, r, sd) - 0.5) * 0.6) * cw, py = (r + 0.5 + (hash(c, r, sd + 1) - 0.5) * 0.5) * ch;
+    if (o.skip && o.skip(px, py)) continue; P.push([px, py, hash(c, r, sd + 2), hash(c, r, sd + 3)]); }
+  const own = new Int32Array(T.w * T.h).fill(-1);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inside(x, y)) continue; let d1 = 1e9, d2 = 1e9, i1 = -1, i2 = -1;
+    for (let i = 0; i < P.length; i++) { const p = P[i]; if (Math.abs(p[0] - x) > cw * 2 || Math.abs(p[1] - y) > ch * 2.2) continue; const d = Math.hypot((x + 0.5 - p[0]) / cw, (y + 0.5 - p[1]) / ch) * (1 + (p[2] - 0.5) * 0.5); if (d < d1) { d2 = d1; i2 = i1; d1 = d; i1 = i; } else if (d < d2) { d2 = d; i2 = i; } }
+    if (i1 < 0) continue; own[y * T.w + x] = i1; const p = P[i1], e = (d2 - d1) * Math.min(cw, ch), ax = p[0] + cw * 0.14, ay = p[1] - ch * 0.2, j = (p[3] - 0.5) * 0.5;
+    // the joint: some pairs of blocks are one boulder (a fold, no crevice), the rest open in a crevice of their own width
+    const jw = (i2 < 0 ? 1.3 : hash(Math.min(i1, i2), Math.max(i1, i2), sd + 7) < 0.4 ? -1 : 0.9 + 1.4 * hash(Math.max(i1, i2), Math.min(i1, i2), sd + 8));
+    const th = Math.atan2((y + 0.5 - ay) / ch, (x + 0.5 - ax) / cw); let k;
+    if (th < -0.3 + j && th > -Math.PI + 0.55 + j) k = 4; else if (th >= -0.3 + j && th < 1.0 + j) k = 3; else if (th >= 1.0 + j && th < 2.4 + j) k = 1; else k = 2;
+    if (e < jw) k = 0; else if (jw > 0 && e < jw + 1.1 && k > 1 && y + 0.5 > p[1]) k = 1;
+    T.px(x, y, BK[k]); }
+  // the arris: a top plane against the air (or against a crevice above it) catches the light; moss on some top planes
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = T.get(x, y); if (c !== BK[4] || own[y * T.w + x] < 0) continue; const up = T.get(x, y - 1);
+    if (!inside(x, y - 1) || up === BK[0]) { T.px(x, y, BK[5]); const p = P[own[y * T.w + x]]; if (p[2] > 0.55 && hash(x >> 1, y >> 2, sd + 5) > 0.35) { T.px(x, y, AL[2]); if (inside(x, y + 1)) T.px(x, y + 1, AL[1]); } } }
+  return { P, own }; }
+// a ROUGH-BLOCK ARCH round a mouth: a band of hewn blocks wb..wb+5 px deep outside mouth(x, y); over the springing (y < sy) voussoirs cut by joints
+// that run to the centre (cx, sy), below it jamb blocks in courses with bed joints; each block rock-faced in planes about its own middle (top-right lit),
+// a dark joint round every block, rough outer ends. Paints over what is there; rock(x, y) bounds it.
+export function blockArch(T, mouth, rock, cx, sy, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 9, wb = o.wb ?? 10, n = o.n ?? 7, ch = o.ch ?? 15;
+  const W = T.w, dist = new Float32Array(W * T.h).fill(1e9), R = wb + 6;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (mouth(x, y) || !rock(x, y)) continue; let b = 1e9; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const d = Math.hypot(dx, dy); if (d < b && mouth(x + dx, y + dy)) b = d; } dist[y * W + x] = b; }
+  // which block: voussoirs by angle over the springing, jamb courses under it
+  const id = new Int32Array(W * T.h).fill(-1), edges = []; for (let i = 0; i <= n; i++) edges.push(Math.PI * (1 + i / n) + (i > 0 && i < n ? (hash(i, 1, sd) - 0.5) * 0.16 : 0));
+  const depth = (k) => wb + Math.round(hash(k, 2, sd) * 5);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const d = dist[y * W + x]; if (d > wb + 6) continue; let k;
+    if (y < sy) { const a = Math.atan2(y + 0.5 - sy, x + 0.5 - cx) + (a0 => a0 < 0 ? 2 * Math.PI : 0)(Math.atan2(y + 0.5 - sy, x + 0.5 - cx)); k = 0; while (k < n - 1 && a > edges[k + 1]) k++; }
+    else { const s = x < cx ? 0 : 1, row = Math.floor((y - sy + (s ? 7 : 0)) / ch); k = 100 + s * 50 + row; }
+    if (d <= depth(k) + (k >= 100 ? (pmod(k, 2) ? 4 : -2) : 0)) id[y * W + x] = k; }
+  // rock-face each block in planes about its middle
+  const acc = new Map(); for (let i = 0; i < id.length; i++) { const k = id[i]; if (k < 0) continue; const a = acc.get(k) || [0, 0, 0]; a[0] += i % W; a[1] += (i / W) | 0; a[2]++; acc.set(k, a); }
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = id[y * W + x]; if (k < 0) continue; const a = acc.get(k), mx = a[0] / a[2] + 2, my = a[1] / a[2] - 2;
+    const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const q = id[(y + dy) * W + x + dx]; return q !== k && !(q === -1 && mouth(x + dx, y + dy)); });
+    const th = Math.atan2(y + 0.5 - my, x + 0.5 - mx), j = (hash(k, 4, sd) - 0.5) * 0.6; let c;
+    if (edge) c = BK[0]; else if (th < -0.2 + j && th > -2.6 + j) c = BK[4]; else if (th >= -0.2 + j && th < 1.1 + j) c = BK[3]; else if (th >= 1.1 + j && th < 2.5 + j) c = BK[1]; else c = BK[2];
+    T.px(x, y, c); }
+  // the arris on each block's top edge against its joint
+  for (let y = y0 + 1; y < y1; y++) for (let x = x0; x < x1; x++) { const k = id[y * W + x]; if (k < 0 || T.get(x, y) !== BK[4]) continue; if (T.get(x, y - 1) === BK[0]) T.px(x, y, BK[5]); }
+  return id; }

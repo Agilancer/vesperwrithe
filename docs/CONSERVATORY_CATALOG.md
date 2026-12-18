@@ -8,19 +8,19 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | key | what | size | kind |
 |---|---|---|---|
 | `par_palm_nave` | Palm house nave: the far side in bays, gallery, palms | 512 x 256 | opaque back wall (rests on the floor line) |
-| `par_far_glass` | Far glass: the end wall, the moon and Velscour through it | 512 x 256 | opaque back wall (rests on the floor line) |
-| `par_lean_to_wall` | Lean-to on the curtain wall: weeping, blocked lancet, dead peach | 512 x 256 | opaque back wall (rests on the floor line) |
-| `par_stove_house` | Stove house: flue wall, stoves, hot pipes, banana | 512 x 224 | opaque back wall (rests on the floor line) |
+| `par_far_glass` | Far glass: the end wall, the night and the other glasshouses through it | 512 x 256 | opaque back wall (rests on the floor line) |
+| `par_lean_to_wall` | Lean-to on the whitewashed curtain wall: vine wires, weeping, blocked lancet, open doorway, dead peach | 512 x 256 | opaque back wall (rests on the floor line) |
+| `par_stove_house` | Stove house: flue wall, a stove at work and a cold capped one, hot pipes, banana | 512 x 224 | opaque back wall (rests on the floor line) |
 | `par_glass_range` | The range from the court: ridge-and-furrow, briar | 512 x 224 | opaque back wall (rests on the floor line) |
-| `par_potting_range` | Potting range: bench, stacked pots, riddles, window into the glass | 512 x 208 | opaque back wall (rests on the floor line) |
+| `par_potting_range` | Potting range: tarred upright boarding, bench, stacked pots, riddles, window into the glass | 512 x 208 | opaque back wall (rests on the floor line) |
 | `par_fernery` | Fernery: Pulhamite rock, grottoes, cascade, ferns | 512 x 224 | opaque back wall (rests on the floor line) |
-| `par_vinery` | Vinery: limewashed wall, old rods, shrivelled bunches | 512 x 224 | opaque back wall (rests on the floor line) |
+| `par_vinery` | Vinery: limewashed wall, four old rods (one cut back, one torn down), shrivelled bunches | 512 x 224 | opaque back wall (rests on the floor line) |
 | `par_orchid_house` | Orchid house: staging, Wardian cases, baskets, blinds | 512 x 208 | opaque back wall (rests on the floor line) |
-| `par_seed_store` | Seed store: drawers, jars, sacks, heads hung to dry | 512 x 192 | opaque back wall (rests on the floor line) |
-| `par_boiler_room` | Boiler room under the glass: girders, grating, saddle boilers | 512 x 240 | opaque back wall (rests on the floor line) |
+| `par_seed_store` | Seed store: limewashed rubble wall, drawers, jars, sacks, heads hung to dry | 512 x 192 | opaque back wall (rests on the floor line) |
+| `par_boiler_room` | Boiler room under the glass: sooted blue brick, girders, grating, a fired boiler and a cold one | 512 x 240 | opaque back wall (rests on the floor line) |
 | `par_briar_corridor` | Briar-choked corridor: glass pressed solid, canes in through the holes | 512 x 224 | opaque back wall (rests on the floor line) |
 | `par_nettle_bed` | Nettle bed: garden wall with piers, cold frames, nettles | 512 x 192 | opaque back wall (rests on the floor line) |
-| `par_gardener_office` | Head gardener's office: plan of the palm house, house bells, stove | 512 x 192 | opaque back wall (rests on the floor line) |
+| `par_gardener_office` | Head gardener's office: distempered plaster over a deal dado, plan of the palm house, house bells, stove | 512 x 192 | opaque back wall (rests on the floor line) |
 | `par_sil_roofs` | Silhouette: glass roofs and iron ribs of the ranges | 512 x 224 | opaque back wall (rests on the floor line) |
 | `par_sil_briar_roof` | Silhouette: a broken roof, briar arching up through it | 512 x 208 | opaque back wall (rests on the floor line) |
 | `par_sil_dome` | Silhouette: the palm house dome and the campanile chimney | 512 x 240 | opaque back wall (rests on the floor line) |
@@ -35,53 +35,53 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | key | what | kind |
 |---|---|---|
 | `cv_glazing` | Horticultural glazing: lapped panes in white cast-iron bars, palms pressed dark outside | wall |
-| `cv_briar_burst` | Briar-burst sash: smashed panes, briar thrust through the holes | wall |
-| `cv_algae_glass` | Algae-furred lights in timber sash bars, one arc wiped clean | wall |
-| `cv_torn_trellis` | Torn trellis on a brick back wall, dragged out of true by briar | wall |
-| `cv_pot_bank` | Pot-bank: terracotta pots on their sides and nested stacks on plank shelves | wall |
-| `cv_flue_wall` | Flue wall: brick flue in 8 px courses, flow and return pipes on saddle brackets, a soot door | wall |
-| `cv_pulhamite` | Pulhamite fernery: cast-cement rockwork strata with fern pockets | wall |
+| `cv_briar_burst` | Briar-burst glazing: a lapped pane smashed in the putty, the thicket beyond, a young cane in through it | wall |
+| `cv_algae_glass` | Algae-furred glazing: lapped panes furred green in colonies, drops wiped down some | wall |
+| `cv_torn_trellis` | Torn diamond lath trellis panels on dark limewash, one gone, one hanging askew, the laths bowed | wall |
+| `cv_pot_bank` | Pot-bank: terracotta pots on their sides, nested stacks, long toms and pans in groups on staggered plank shelves | wall |
+| `cv_flue_wall` | Flue wall: sooted brick in English garden-wall bond, a soot door with soot fanned up over it, lime-bloom tide-lines, spalled courses | wall |
+| `cv_pulhamite` | Pulhamite fernery: cool cast-cement rockwork in beds that thicken, pinch out and fault, tooled | wall |
 | `cv_fret_spandrel` | Cast-iron fret spandrels between fluted columns, a bell at one crown | wall |
-| `cv_staging_wall` | Slatted staging with seed trays and pots against the potting shed boards | wall |
+| `cv_staging_wall` | Slatted staging in staggered tiers, seed trays, thumb pots and pans in groups against the potting shed boards | wall |
 | `cv_nettle_bramble` | Nettle and bramble mass | wall |
-| `cv_wardian_shelves` | Wardian cases of ferns on angle-iron shelves | wall |
-| `cv_quarry_basket` | Basketweave terracotta quarry tiles in lime joints, salt bloom and moss | floor |
-| `cv_pipe_trench` | Hot-pipe trench: a cast grating flush with the walk over the pipes and ferns | floor |
+| `cv_wardian_shelves` | Wardian cases, bell glasses and potted ferns in groups on staggered angle-iron shelves | wall |
+| `cv_quarry_basket` | Basketweave quarry tiles in section: long and short tiles, lime joints, mortar bed, hardcore and loam | floor |
+| `cv_pipe_trench` | Hot-pipe trench: a cast grating flush with the walk over slate-lined pipes and ferns | floor |
 | `cv_gravel_moss` | Pea gravel with star-moss cushions over hoggin and a cinder bed | floor |
-| `cv_compost_shards` | Potting compost with crock shards and a root thread | floor |
-| `cv_duckboards` | Duckboards on battens and brick piers over the soak trough | floor |
-| `cv_glass_tiles` | Broken glass lying on square quarry tiles | floor |
-| `cv_root_heave` | Quarry tiles heaved and split by a briar root | floor |
+| `cv_compost_shards` | Potting compost under a steady lit crust, small crocks and grit | floor |
+| `cv_duckboards` | Duckboards on battens and rendered piers over the cement-rendered soak trough | floor |
+| `cv_glass_tiles` | Quarry tiles in section, slivers of pale green glass lodged in the joints | floor |
+| `cv_root_heave` | Quarry tiles in section lifted and cracked over a bark-dark root | floor |
 | `cv_brick_edging` | Terracotta rope-top edging over a soldier course of bricks | floor |
 | `cv_ceil_glass_roof` | The curved glass roof from below: bars, pierced ribs, purlins and the eaves plate | ceiling |
-| `cv_ceil_briar_rafters` | Vinery rafters strangled by an old vine and briar | ceiling |
+| `cv_ceil_briar_rafters` | Vinery rafters over their wall plate, an old vine rod trained under them | ceiling |
 | `cv_ceil_purlins` | Rusted iron purlins with crossed tie-rods and turnbuckles | ceiling |
-| `cv_ceil_broken_sky` | Broken glass roof open to the night, briar let down through it | ceiling |
-| `cv_ceil_shade_blinds` | Lath shade blinds let down under the glass, one askew | ceiling |
+| `cv_ceil_broken_sky` | Broken glass roof open to the night, shards left in the putty | ceiling |
+| `cv_ceil_shade_blinds` | Lath roller blinds hanging plumb under the glass, let down, half rolled and torn | ceiling |
 | `cv_ceil_lantern_ridge` | Ventilating lantern ridge: hinged lights on quadrant arms | ceiling |
 
 ## Ledges (platforms; frames l m a c r s l2 r2, each 16 px wide)
 
 | key | what | h (px) | hangs on chains |
 |---|---|---|---|
-| `cvp_gallery_scroll` | Cast-iron gallery: pierced fascia on S-scroll brackets | 30 | no |
-| `cvp_pipe_catwalk` | Iron grating over the hot-water mains, on saddle chairs | 27 | no |
+| `cvp_gallery_scroll` | Cast-iron gallery: pierced fascia on cast consoles, a C-scroll in each angle, bolted to wall plates | 30 | no |
+| `cvp_pipe_catwalk` | Iron grating over the hot-water mains, on saddle chairs and cast quadrants | 37 | no |
 | `cvp_wardian_top` | Wardian case top: fogged panes with ferns, on angle brackets | 34 | no |
 | `cvp_gutter_walk` | Ogee box gutter on its fascia, cast quadrants under | 25 | no |
 | `cvp_cistern_rim` | Panelled cast-iron cistern on pierced cantilevers | 36 | no |
 | `cvp_lattice_girder` | Riveted lattice girder, open between its diagonals | 26 | no |
-| `cvp_flue_top` | Brick flue top: terracotta coping, sooty courses, brick corbels | 40 | no |
-| `cvp_kerb_coping` | Terracotta rope-top kerb over a lozenge frieze, on brick corbels | 33 | no |
+| `cvp_flue_top` | Brick flue top: terracotta coping, a sooty course, the brick corbelled back into the wall | 27 | no |
+| `cvp_kerb_coping` | Terracotta rope-top kerb over a lozenge frieze, on terracotta consoles | 29 | no |
 | `cvp_slate_shelf` | Slate propagating shelf on an iron bearer and cast quadrants | 22 | no |
-| `cvp_staging_top` | Slatted timber staging on white-painted knee braces | 28 | no |
-| `cvp_potting_bench` | Potting bench: zinc-nosed top, a drawer in every bay, knee braces | 30 | no |
-| `cvp_fernery_shelf` | Pulhamite rock shelf with hart's-tongue ferns, swelling to the wall | 30 | no |
-| `cvp_briar_beam` | Timber beam bound with briar, on iron knee braces | 26 | no |
+| `cvp_staging_top` | Slatted timber staging on timber knee braces and wall posts | 28 | no |
+| `cvp_potting_bench` | Potting bench: zinc-nosed top, a drawer in every bay, on black iron gallows brackets | 35 | no |
+| `cvp_fernery_shelf` | Pulhamite rock slab with hart's-tongue ferns, thinning into the wall at its ends | 30 | no |
+| `cvp_briar_beam` | Timber beam on oak posts and knee braces over padstones, a briar cane wound through | 26 | no |
 | `cvp_chain_planter_trough` | Hung galvanised planter trough, riveted and raked | 16 | yes |
 | `cvp_chain_slatted_cradle` | Hung slatted pot shelf in iron straps | 17 | yes |
 | `cvp_chain_blind_roller` | Hung shade-blind box, the canvas rolled under it | 20 | yes |
 | `cvp_chain_glazier_plank` | Hung glazier's scaffold board, hoop-iron bound | 14 | yes |
-| `cvp_chain_glass_crate` | Hung crate of new panes, straw and green glass edges between its slats | 28 | yes |
+| `cvp_chain_glass_crate` | Hung crate of new panes, the green glass and straw packing seen between its slats | 28 | yes |
 
 ## Large background objects (foot at bottom centre)
 
@@ -89,17 +89,17 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 |---|---|---|---|---|---|---|
 | `cvb_palm_dome` | The great palm house: curvilinear aisles, the ribbed glass dome and its lantern, palms pressing on the glass, briar bursting out | 382 x 265 | 4.14 | - | back | - |
 | `cvb_stove_chimney` | The stove-house chimney in flue brick, smoking to the left, the stoke-hole shed at its foot with the boiler's fire door | 186 x 349 | 5.45 | - | back | - |
-| `cvb_fernery_arch` | The fernery grotto: a pulhamite arch of false strata, ferns in its pockets, water falling from its lip into a level pool | 262 x 193 | 3.02 | - | back | - |
+| `cvb_fernery_arch` | The fernery grotto: pulhamite boulders and a rough-block arch over a dark mouth, ferns in its pockets, water falling from its lip into a level pool | 262 x 193 | 3.02 | - | back | - |
 | `cvb_water_tower` | The water tower: a sectional tank of flanged iron plates on four battered cast-iron legs, tie-rods, a caged ladder | 152 x 282 | 4.41 | - | back | - |
 | `cvb_briar_gable` | A span house end-on, its glass gable swallowed by briar: canes through the smashed panes, over the barge ribs, round the door | 264 x 206 | 3.22 | - | back | - |
 | `cvb_fountain` | The dry cast-iron fountain of the glass court: a moulded stone basin, two gadrooned tazzas, a bell-flower finial, briar up its stem | 187 x 192 | 3 | - | back | - |
 | `cvb_vinery` | A lean-to vinery end-on against its high back wall: the old rods led in through the front wall, up and along under the sloping glass | 242 x 202 | 3.16 | - | back | - |
-| `cvb_tree_fern` | A giant tree fern on its rock-edged bed, a younger one behind, croziers unrolling at the crown, ferns at its foot | 197 x 224 | 3.5 | - | back | - |
-| `cvb_broken_palm` | A fan palm grown through the glass roof: the ribs bent up round its trunk, panes shattered, its crown in the night above | 238 x 252 | 3.94 | - | back | - |
+| `cvb_tree_fern` | A giant tree fern on its rock-edged bed, a younger one behind, croziers unrolling at the crown, ferns at its foot | 197 x 226 | 3.53 | - | back | - |
+| `cvb_broken_palm` | A fan palm burst up through a glasshouse roof: glazing bars snapped with jagged ends, the frame sagging into the hole, the ridge running on past it | 236 x 263 | 4.11 | - | back | - |
 | `cvb_orchid_house` | The orchid house: a long low span house, its roof under slatted lath blinds rolled to different depths, Wardian cases inside, a glazed porch | 378 x 152 | 2.38 | - | back | - |
-| `cvb_thorn_arch` | The thorn arch: an iron hoop pergola end-on, choked in briar, the tunnel dark through it | 204 x 164 | 2.56 | - | back | - |
+| `cvb_thorn_arch` | The thorn arch: an iron hoop pergola end-on, choked in briar, the tunnel dark through it | 204 x 190 | 2.97 | - | back | - |
 | `cvb_bell_house` | The bell-house: a glazed ventilating tower, its louvres, the frost bell in the open cote under an ogee cap, a vane into the wind | 108 x 293 | 4.58 | - | back | - |
-| `cvb_cold_frames` | The cold-frame terrace: three tiers of frames on brick kerbs, a flight up the middle, lights shut, slid down, smashed and gone to nettles | 322 x 152 | 2.38 | - | back | - |
+| `cvb_cold_frames` | The cold-frame terrace: three tiers of frames on brick kerbs, a switchback stair up the side, lights shut, slid down, smashed and gone to nettles | 322 x 156 | 2.44 | - | back | - |
 
 ## Large scenery (set pieces)
 
@@ -109,17 +109,17 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `lg_wardian_case` | A Wardian case on its cast-iron stand (top rail 34): a mahogany tray, glazed sides of three fogged panes (algae at their feet, one cracked) under a hipped glass roof with ridge cresting and two finials; filmy ferns inside seen through the glass; a briar cane up the near leg | 73 x 97 | 1.52 | floor | back | - |
 | `lg_briar_arch_gate` | A briar-wrapped iron arch-trellis round a 46 x 78 gate frame: lattice piers on brick footings, a lattice arch with a ball finial, gate pintles and a latch keeper (no leaf), the gardener's bronze gate bell hung under the crown (lowest edge 89) with its cord looped up to the pier; briar spirals up both piers and smothers the arch | 118 x 129 | 2.02 | floor | back | - |
 | `lg_potting_bench` | A deal potting bench (top 36) with a splashboard and a high shelf on shaped brackets: a riddle leant upright on the board, seed trays (one sown), dibbers in a holed block, compost and a tin scoop, nested pots; pots and a jar of blank labels on the shelf; pans on the slatted low shelf and a sloped compost bin with its lid propped; a briar cane over the board | 145 x 85 | 1.33 | floor | back | - |
-| `lg_cistern_pump` | A slate cistern (rim 40) bolted with iron tie rods, a deal lid over half of it, fed by a hollow cast-iron column that is also the downpipe (a lead hopper head with a cast fern at its top, a branch into the cistern at its foot) and drawn by a fluted cast-iron hand pump on a slate block: a long lever on a link, a spout over a zinc pail, a lead suction pipe over the rim into the water; a briar cane along its foot | 130 x 122 | 1.91 | floor | back | - |
+| `lg_cistern_pump` | A slate cistern (rim 37) bolted with iron tie rods, a deal lid over half of it, fed by a hollow cast-iron column that is also the downpipe (a lead hopper head with a cast fern at its top, a branch into the cistern at its foot) and drawn by a fluted cast-iron hand pump on a slate block: a long lever on a link, a spout over a zinc pail, a lead suction pipe over the rim into the water; a briar cane along its foot | 130 x 122 | 1.91 | floor | back | - |
 | `lg_fern_stand` | A tiered cast-iron fern stand: a stem on a tripod of scroll legs, three round trays with pierced galleries on scroll brackets, an acorn finial; maidenhair, hart's-tongue, bird's-nest and sword ferns in pots and pans, a dead frond dropped, a briar cane up the stem | 86 x 108 | 1.69 | floor | back | - |
 | `lg_seed_cabinet` | A mahogany seed cabinet: thirty small drawers with blank cards in brass frames and brass cup pulls (one drawer out: its slot dark, the drawer on the cornice with seed packets standing in it), a cupboard of two fielded doors, a moulded cornice; a brass seed balance and a stoppered jar of seed on top | 64 x 102 | 1.59 | floor | back | - |
 | `lg_propagation_case` | A propagating case on a hot-bed: brick walls with a slate coping and an iron grating over the pipe chamber (the flow and return pipes run through it from the boiler); a deal case of four sloping glass lights fogged with the heat, one propped on its notched stay over pans of seedlings | 148 x 71 | 1.11 | floor | back | - |
-| `lg_thorn_mother` | The Mother-of-thorns: a briar mass grown round a fallen roof light (190 x 40, its painted bars flaked, two bent and one snapped, most panes smashed), lifted at one end by canes thick as a wrist in coils and arches from three root crowns, dark leaves and dull hips at their tips; shards of the glass, putty and dead leaves in the litter at its foot | 220 x 148 | 2.31 | floor | back | - |
+| `lg_thorn_mother` | The Mother-of-thorns: a briar mass grown round a fallen roof light (190 x 40, its painted bars flaked, two bent and one snapped, most panes smashed), lifted at one end by canes thick as a wrist in coils and arches from three root crowns, dark leaves and dull hips at their tips; shards of the glass, putty and dead leaves in the litter at its foot | 222 x 143 | 2.23 | floor | back | - |
 
 ## Scenery
 
 | key | what | size | strakers | at | layer | flames |
 |---|---|---|---|---|---|---|
-| `sf_fan_palm` | A fountain palm (Livistona) in a coopered teak tub: pleated fans on long slender stalks, their split ribs drooping at the tips, the oldest fan hanging brown; two iron hoops and a drop ring on the tub (2.3 m) | 66 x 86 | 1.34 | floor | back | - |
+| `sf_fan_palm` | A fountain palm (Livistona) in a coopered teak tub: one ringed trunk, a crown of long stalks each ending in a pleated fan of six to nine rays drooping at their tips, the oldest fan hanging brown; two iron hoops and a drop ring on the tub (2.3 m) | 66 x 89 | 1.39 | floor | back | - |
 | `sf_cycad` | A sago cycad in a wide low pan: a short fat trunk shingled with old leaf-bases in diamond rows, a crown of stiff dark comb fronds and a paler new flush upright, salt bloom and green on the pan | 58 x 46 | 0.72 | floor | back | - |
 | `sf_banana` | A banana in a great rolled-rim pot: a pseudostem of wrapped sheaths, paddle leaves torn into strips along their veins, a furled new leaf upright, a brown leaf hung down the stem, the pot cracked from the rim (2.8 m) | 69 x 104 | 1.63 | floor | back | - |
 | `sf_aspidistra` | An aspidistra in an indigo-glazed jardiniere with a raised band of leaves: broad dark lance leaves each on its own stalk from the soil, one split, one browning at the tip | 42 x 50 | 0.78 | floor | back | - |
@@ -127,42 +127,42 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `sf_bromeliad_log` | Bromeliads on a cork-bark log: a length of thick corky bark lying on the floor with a hollow end, moss in its splits; a Vriesea with a flat sword of dull pink bracts (its top at 38), a silver-banded urn plant and a curling grey air-plant rooted along its top | 53 x 39 | 0.61 | floor | back | - |
 | `sf_papyrus_tub` | Papyrus in a galvanised zinc tub: slender stems topped with mop-head umbels of rays, one umbel gone brown, brown sheaths at the foot; the tub with a rolled rim, a riveted seam, drop handles and a dent | 50 x 79 | 1.23 | floor | back | - |
 | `sf_spider_stand` | A spider plant on a white cast-iron plant stand (flaking to rust): a column on scroll legs with a stretcher and a pot ring at 33; arching strap leaves, pale runners with plantlets dangling | 46 x 53 | 0.83 | floor | back | - |
-| `sf_nettle_clump` | A clump of stinging nettles up through the quarry tiles (90 cm): square stems, opposite pairs of toothed leaves large below and small above, green catkins hanging from the upper axils, the tiles heaved round the root | 36 x 40 | 0.63 | floor | back | - |
+| `sf_nettle_clump` | A clump of stinging nettles up through the quarry tiles (90 cm): square stems, opposite pairs of toothed leaves large below and small above, green catkins hanging from the upper axils, the tiles heaved round the root | 36 x 36 | 0.56 | floor | back | - |
 | `sf_bramble_clump` | Bramble loops: black-red canes arching up and over to root again at their tips, small hooked thorns along them, five-leaflet dark leaves (a few turned wine-dark), a few dull black berries and one hard red one high on the canes | 62 x 38 | 0.59 | floor | back | - |
 | `sf_briar_stump` | An old briar crown heaving the quarry tiles: a gnarled knot of black-red wood gripping between the tiles, whips rising to 1.7 m and nodding over with hooked thorns and dark leaves, a cluster of dull hips at the top, two pruned stubs and a cut cane lying on the tiles | 48 x 66 | 1.03 | floor | back | - |
 | `sf_briar_jar` | A big rope-banded terracotta oil jar burst by briar: canes out of its mouth arching over and down its sides to the floor, a crack from the lip, a shard fallen out of the belly showing the root mass and lying at its foot | 48 x 52 | 0.81 | floor | back | - |
 | `sf_briar_staging` | A run of slatted deal staging fallen to the briar: the right trestle still stands with its top at 34, the left legs gave way so the top slopes to the floor, the broken leg under it; pots standing, slid and smashed with their soil spilt; briar canes up through the slats and round the leg | 67 x 42 | 0.66 | floor | back | - |
 | `sf_long_toms` | Long toms: three tall narrow pots of graded size (23, 19, 15), one cracked and bound with wire, one chipped, salt-bloomed and green at the foot; a fourth lying on its side with its rim to the right | 47 x 24 | 0.38 | floor | back | - |
-| `sf_rhubarb_forcer` | A rhubarb forcer, the castle bell gently: a tall clay forcing bell (26) with a flared foot and its lid off, lying beside it; pale forced leaves crumpled up out of its mouth on pink stalks, straw at its foot | 34 x 34 | 0.53 | floor | back | - |
+| `sf_rhubarb_forcer` | A rhubarb forcer, the castle bell gently: a knee-high clay forcing bell (20) with a flared foot and its lid off, lying beside it; pale forced leaves crumpled up out of its mouth on pink stalks, straw at its foot | 31 x 28 | 0.44 | floor | back | - |
 | `sf_crock_heap` | A heap of crocks kept for drainage: curved shards of broken pots and rims piled against the bottom half of a pot, a rim piece standing out of the heap and a whole saucer on top | 41 x 15 | 0.23 | floor | back | - |
 | `sf_cane_pipe` | Bamboo canes in a stood drainpipe: a salt-glazed socket pipe on end holding a bundle of canes (to 2.2 m) with their nodes, a ball of tarred twine pushed on one, two more canes leant against the pipe | 22 x 84 | 1.31 | floor | back | - |
 | `sf_seed_trays` | Seed trays: shallow deal flats stacked a little askew on two bricks, their end cleats standing proud, seedlings of uneven heights up in the top one, a dibber laid across it and a blank zinc label stuck in | 40 x 24 | 0.38 | floor | back | - |
 | `sf_loam_sack` | A sack of loam: hessian slumped wide at its foot, the collar rolled down in a thick band, loam heaped over it with a trowel stuck in, a spill of loam at its foot (70 cm) | 31 x 30 | 0.47 | floor | back | - |
-| `sf_riddle_heap` | A riddle on its edge leant on a heap of sifted loam: a bent beech rim with a lapped joint and copper tacks, wire mesh at 3 px with the loam seen through it, stones riddled out in a little pile | 38 x 21 | 0.33 | floor | back | - |
+| `sf_riddle_heap` | A riddle stood on its edge and leant back on a heap of sifted loam, turned away so its bent beech rim shows as a band (a lapped joint, copper tacks), wire mesh across the hoop with the loam seen through it, stones riddled out in a little pile | 37 x 23 | 0.36 | floor | back | - |
 | `sf_besom_trug` | A birch besom leant to the wall (1.4 m), its head bound with three withy bands, and a Sussex trug of willow boards in a cleft-chestnut rim with a hoop handle, holding briar prunings and a pruning knife | 40 x 56 | 0.88 | floor | back | - |
-| `sf_hessian_rolls` | Rolls of shading hessian: two stood on end tied with tarred twine, the loose outer end lifting off one, one lying with the spiral of its rolled cloth to us and a loose length slumped over it; a hank of twine | 48 x 38 | 0.59 | floor | back | - |
+| `sf_hessian_rolls` | Rolls of coarse shading hessian (the weave in 2 px bands): two stood on end tied with tarred twine, the loose outer end lifting off one and fraying, one lying with the spiral of its rolled cloth to us and a loose length slumped over it to a fringed end; a hank of twine | 48 x 38 | 0.59 | floor | back | - |
 | `sf_pipe_stack` | Spare hot-water pipes: a pyramid of cast-iron pipes on bearers with their sockets to us, a long one lying along the floor, a bend and a tee lying on it; black paint gone to rust | 68 x 23 | 0.36 | floor | back | - |
 | `sf_coke_heap` | The stove's coke heap: grey porous coke in lumps heaped in a bunker behind two old boards between short posts, spilling over its low end onto the floor, a D-handled stoker's shovel stuck in it with its blade half buried | 45 x 34 | 0.53 | floor | back | - |
 | `sf_standpipe` | A standpipe and pail: a slim iron pipe on a cast foot over a drain grating, a can hook, a brass bib tap at 37 with its crutch handle up and spout down, a drip falling; a galvanised pail with ribs and its bail raised under it | 28 x 40 | 0.63 | floor | back | - |
 | `sf_hose_reel` | A hose reel: a two-wheeled iron reel with the black rubber hose wound on its drum, its coils seen as rings between the spokes, a U handle with a wooden grip (36) and an iron leg, the hose run out along the floor to its brass branch-pipe | 42 x 39 | 0.61 | floor | back | - |
 | `sf_tip_barrow` | A two-wheeled tip barrow: a flared deal box body with iron corner straps over an axle and an iron-tyred wheel (66 cm), long handles out to the left on a shod leg, loaded with loam and briar prunings, loam spilled under its tail | 66 x 36 | 0.56 | floor | back | - |
-| `sf_cold_frame` | A cold frame on brick: two courses of dark brick, a deal frame and front board, three glazed lights sloping back (glass held dim, algae at the foot of each pane), the middle light propped open on a notched stick over seedlings | 62 x 33 | 0.52 | floor | back | - |
+| `sf_cold_frame` | A cold frame seen side-on: a low deal box on two courses of dark brick, higher at the back than the front, its glazed light hinged at the back and propped open at the front on a notched stick, seedlings in the gap under it | 57 x 35 | 0.55 | floor | back | - |
 | `sf_glazing_lights` | Spare glazed lights: a white-painted sash of three panes stood upright (the top pane cracked, the middle one gone but for teeth of glass in the putty, the bottom one green) and a deal sash leant on it, grimy; a putty tin with its lid off and a putty knife | 46 x 48 | 0.75 | floor | back | - |
-| `sf_fallen_column` | A fallen glasshouse column: a length of hollow cast iron once painted white, flaking to rust, its water-leaf capital and square abacus holding up one end, broken off ragged at the other with the dark bore showing; dull glass and a glazing bar on the floor by it | 63 x 15 | 0.23 | floor | back | - |
+| `sf_fallen_column` | A fallen glasshouse column, whole: hollow cast iron once painted white, flaking to rust, lying held off the floor by its square plinth and torus at one end and its water-leaf capital and abacus at the other, a cast join ring in its shaft; dull glass broken under it | 68 x 16 | 0.25 | floor | back | - |
 | `sf_syringe_pail` | A garden syringe in a pail: a long brass syringe with its plunger drawn and a wooden T handle, leant in a galvanised pail with its bail dropped; the rose taken off on the rim, water slopped on the floor | 26 x 32 | 0.5 | floor | back | - |
 | `sf_carboy` | A carboy of wash: a great round glass bottle of dark liquid (its level flat), corked, in a woven willow cradle with two iron hoops and rope handles, a moon line on its shoulder; a zinc funnel lying by it | 36 x 30 | 0.47 | floor | back | - |
-| `sf_lead_tank` | A lead dipping tank: an open cast-lead cistern on a brick plinth with a thin rolled lip, its front cast in three beaded panels, the castle's bell in relief in the middle one and a lozenge in each side one, a dent, white oxide bloom and a wet run; brim-full, duckweed on the still water, a long-handled dipper standing in it | 56 x 36 | 0.56 | floor | back | - |
+| `sf_lead_tank` | A lead dipping tank: an open cast-lead cistern on a brick plinth, seen a little from above, the water standing level inside (one sheen row, duckweed); a thin rolled lip, its front cast in three plain beaded panels, a dent, white oxide bloom and a wet run; a long-handled dipper standing in the water | 56 x 36 | 0.56 | floor | back | - |
 | `sw_riser_valve` | Flow-and-return risers: two socketed cast-iron hot-water pipes up out of the floor grating and back through the wall through a cast plate, strap clips, a gate valve with a rust-red handwheel weeping lime, an air cock and a drain cock, a fern at their foot | 32 x 71 | 1.11 | wall | back | - |
 | `sw_pipe_run` | A pipe run low on the wall: the flow over the return on cast pipe-stands with rollers, a cast return bend with its air cock, an evaporating trough of still water on the flow; flaking paint, rust at the sockets | 70 x 26 | 0.41 | wall | back | - |
-| `sw_altitude_gauge` | The boiler's altitude gauge: a brass bezel round a yellowed dial of ticks (no numerals), needle and dull red set hand, on a pigtail syphon with a plug cock and lever, out of a wall flange | 25 x 49 | 0.77 | wall | back | - |
-| `sw_six_thermo` | A Six's maximum-and-minimum thermometer on an arched boxwood board hung on a ring: the U-tube, spirit and expansion bulbs, mercury at two levels, the steel indices, tick scales | 16 x 52 | 0.81 | wall | back | - |
+| `sw_altitude_gauge` | The boiler's altitude gauge: a saucer-sized brass bezel round a yellowed dial of ticks (no numerals), needle and dull red set hand, on a pigtail syphon with a plug cock and lever, out of a wall flange | 17 x 31 | 0.48 | wall | back | - |
+| `sw_six_thermo` | A Six's maximum-and-minimum thermometer on an arched boxwood board hung on a ring: the U-tube, spirit and expansion bulbs, mercury at two levels, the steel indices, tick scales | 12 x 24 | 0.38 | wall | back | - |
 | `sw_stoker_bell` | The stoker's bell: a bronze bell on a coiled flat spring off a painted wall plate, a bell crank, the pull wire through a guide staple to an iron ring pull at hand height (the castle's bell) | 27 x 66 | 1.03 | wall | back | - |
 | `sw_wheel_light` | A round cast-iron light: moulded frame, radial and ring glazing bars about a cast boss, old green panes fogged and furred, briar pressing dark behind and one pane smashed where a cane has come through | 46 x 46 | 0.72 | wall | back | - |
 | `sw_hose_coil` | A brass bib tap with a crutch handle out of a wall flange, a canvas hose clipped to its nose and coiled over a cast saddle bracket, the free end hanging with its brass branch pipe | 32 x 55 | 0.86 | wall | back | - |
 | `sw_briar_fan` | An old briar once fan-trained on three wall wires through vine-eyes, gone wild: a black stool with pruned stubs, thick canes tied with bast, new canes arching free, hooked thorns, dark leaves, a few dull hips; a zinc label on the lowest wire | 68 x 68 | 1.06 | wall | back | - |
 | `sw_cactus_pot` | A terracotta pot held in the ring of a cast scroll bracket on the wall, an old Christmas cactus in it: jointed flat stems arching out and hanging over the rim in chains of notched segments, a few dull madder buds | 44 x 38 | 0.59 | wall | back | - |
 | `sw_glazier_shelf` | The glazier's shelf: a deal shelf on cast scroll brackets, spare panes of old glass leaning on the wall, a tin of putty with its lid off, a tin of sprigs, a putty knife, a diamond cutter hung by its loop | 52 x 35 | 0.55 | wall | back | - |
-| `sw_seed_rack` | A deal seed-packet rack of pigeon-holes under a little cornice: paper packets with dull pictures and worn print, a seed tin, one hole empty and a packet fallen; a bundle of new wooden labels on a nail | 44 x 36 | 0.56 | wall | back | - |
+| `sw_seed_rack` | A deal seed rack on the wall: two sloping trays of paper packets leaning every way and overlapping, their flaps up, dull pictures and worn print (no letters); two round seed tins on its top, one lid off | 41 x 38 | 0.59 | wall | back | - |
 | `sw_grafting_case` | A leather knife roll hung open on a nail, grafting and budding knives in its pockets (one gone); a ball of tarred twine in a cast holder, its end out through an eye; a hank of raffia on a peg | 39 x 42 | 0.66 | wall | back | - |
 | `sw_shade_roll` | A canvas shading blind rolled on a wooden roller in two cast bearings high on the wall, tied with cords; one tie gone and the cloth slipped into a sagging fold, its cord hanging with a toggle | 72 x 32 | 0.5 | wall | back | - |
 | `sc_fern_basket` | A sword fern in a hemispherical wire basket lined with moss, on three chains from a ceiling eye, its long fronds arching up and over and hanging past the basket | 46 x 81 | 1.27 | ceil | back | - |
@@ -171,8 +171,8 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `sc_rise_lamp` | A rise-and-fall paraffin lamp on a chain over two ceiling pulleys: a dim green glass shade, a brass font, the flame low in its chimney; its counterweight a little bronze bell (flames) | 44 x 82 | 1.28 | ceil | back | 1 |
 | `sc_pipe_loop` | The heating main dropping out of the vault in an expansion loop on two roller hangers, painted marker rings on its legs, a socket on its foot weeping lime and dripping | 58 x 65 | 1.02 | ceil | back | - |
 | `sc_seedling_shelf` | A plank slung on four iron rods from the roof: a seed pan of pricked-out seedlings with a label stick, three thumb pots (one seedling leggy and flopped), a pan with a pane laid on it | 62 x 52 | 0.81 | ceil | back | - |
-| `sc_tie_boss` | The cast boss where the roof's tie-rods meet, a pierced quatrefoil with an acorn drop, painted and flaking; an old nest of twigs and moss in the crook above it, a dead briar cane caught on a rod | 60 x 45 | 0.7 | ceil | back | - |
-| `sx_nettles` | A clump of stinging nettles: square stems, opposite heart-shaped toothed leaves drooping off them, thin flower tassels hanging from the upper axils | 40 x 30 | 0.47 | floor | front | - |
+| `sc_tie_boss` | The cast ring boss where the roof's tie-rods meet: a moulded ring, ribs and a hex bolt head, four eyes on its edge, a hex nut on each rod end, an acorn drop, painted and flaking; an old nest of twigs and moss beside it in the crook of a rod, a dead briar cane caught on another | 60 x 44 | 0.69 | ceil | back | - |
+| `sx_nettles` | A clump of stinging nettles: square stems, opposite pairs of toothed leaves hanging out and down (each pair turned a quarter), the tops drooping over, thin catkins from the upper axils | 40 x 27 | 0.42 | floor | front | - |
 | `sx_briar_low` | Briar canes arching low out of an old black stool and rooting at their tips, a new cane rising off a rooted tip; bark-dark near the floor | 58 x 24 | 0.38 | floor | front | - |
 | `sx_pot_shards` | A long tom fallen and broken: the root-ball still standing in its foot ring with pot-bound roots round it and a cut stem; curved shards, the rim on one, and crocks | 41 x 22 | 0.34 | floor | front | - |
 | `sx_glass_shards` | Slivers of old glass lying flat on the floor, dull green with a glint on one edge, crumbs of putty among them | 39 x 4 | 0.06 | floor | front | - |
@@ -184,26 +184,30 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 
 | key | what | size | strakers | at | layer | flames |
 |---|---|---|---|---|---|---|
-| `ex_algae_streaks` | Algae streaks under a split flashing | 40 x 52 | 0.81 | wall | back | - |
-| `ex_rust_weep_bolt` | Rust weeping from a bolt | 13 x 39 | 0.61 | wall | back | - |
-| `ex_condensation_runs` | Condensation runs off a glazing rail | 38 x 46 | 0.72 | wall | back | - |
-| `ex_flaking_paint` | Flaking white paint on iron | 42 x 33 | 0.52 | wall | back | - |
+| `ex_algae_streaks` | Algae streaks down from a leaking sill | 34 x 50 | 0.78 | wall | back | - |
+| `ex_rust_weep_bolt` | Rust weeping from a bolt | 8 x 39 | 0.61 | wall | back | - |
+| `ex_condensation_runs` | Condensation runs from under a rail | 34 x 40 | 0.63 | wall | back | - |
+| `ex_flaking_paint` | White paint flaking to rust on iron | 42 x 31 | 0.48 | wall | back | - |
 | `ex_soil_spill` | Soil spilled from a broken pot | 43 x 12 | 0.19 | floor | back | - |
 | `ex_pane_crack` | A crack across a pane | 30 x 39 | 0.61 | wall | back | - |
 | `ex_joint_moss` | Moss in the tile joints | 60 x 9 | 0.14 | floor | back | - |
-| `ex_water_stain` | Water stain under a torn flashing | 33 x 47 | 0.73 | wall | back | - |
-| `ex_stove_scorch` | Scorch over a stove door | 25 x 46 | 0.72 | wall | back | - |
+| `ex_water_stain` | Damp tongues and salt tide-lines on the flue brick | 31 x 45 | 0.7 | wall | back | - |
+| `ex_stove_scorch` | Soot fanned up the brick from a soot door | 30 x 40 | 0.63 | wall | back | - |
 | `ex_frond_drift` | Drift of shed fronds and glass grit | 63 x 10 | 0.16 | floor | back | - |
-| `ex_iron_door_frame` | Cast-iron door frame with fanlight | 58 x 106 | 1.66 | floor | back | - |
-| `ex_ridge_cresting` | Glazing ridge cresting | 92 x 24 | 0.38 | wall | back | - |
-| `ex_gutter_downpipe` | Gutter length with downpipe | 51 x 96 | 1.5 | wall | back | - |
+| `ex_iron_door_frame` | Cast-iron door frame with fanlight | 64 x 111 | 1.73 | floor | back | - |
+| `ex_ridge_cresting` | Glazing ridge cresting of fleurs and scrolls | 92 x 25 | 0.39 | wall | back | - |
+| `ex_gutter_downpipe` | Gutter and downpipe into a floor gully | 56 x 122 | 1.91 | floor | back | - |
 | `ex_edging_end` | Terracotta edging with end post | 46 x 18 | 0.28 | floor | back | - |
 | `ex_pipe_flange_run` | Hot-water pipe on its chairs | 96 x 16 | 0.25 | floor | back | - |
 | `ex_bracket_cap` | A column's bracket cap | 62 x 26 | 0.41 | wall | back | - |
-| `ex_leaf_column` | Slim iron column with a leaf capital | 20 x 128 | 2 | floor | back | - |
+| `ex_leaf_column` | Slim iron column with an acanthus capital | 27 x 128 | 2 | floor | back | - |
 | `ex_briar_column` | Briar-wrapped iron column | 34 x 124 | 1.94 | floor | back | - |
-| `ex_flue_pier` | Brick flue pier | 28 x 128 | 2 | floor | back | - |
+| `ex_flue_pier` | Brick flue pier, its brick burnt blue by the heat | 28 x 128 | 2 | floor | back | - |
 | `ex_lattice_pier` | Iron lattice pier | 22 x 130 | 2.03 | floor | back | - |
 | `ex_standpipe_column` | Water standpipe with tap and hose | 38 x 130 | 2.03 | floor | back | - |
 | `ex_glasshouse_lamp` | Glasshouse oil lamp on a bracket | 25 x 46 | 0.72 | wall | back | 1 |
 | `ex_stoker_lantern` | Stoker's lantern on a purlin hook | 26 x 44 | 0.69 | ceil | back | 1 |
+| `ex_cane_rising` | Briar cane rising from a crack and bowing over | 46 x 72 | 1.13 | wall | back | - |
+| `ex_cane_branch` | Briar cane branching up the wall | 91 x 50 | 0.78 | wall | back | - |
+| `ex_cane_snapped` | Briar cane snapped and hanging | 34 x 78 | 1.22 | wall | back | - |
+| `ex_wiped_glass` | Algae wiped clean in a fan on a pane | 14 x 14 | 0.22 | wall | back | - |

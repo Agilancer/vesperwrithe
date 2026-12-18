@@ -10,7 +10,7 @@ function corridor(T, H) { const yb = H, eave = 96, gl = yb - 14;
   // them), smashed panes where it broke in
   const holes = [[70, 150, 10], [196, 124, 9], [226, 176, 8], [330, 140, 11], [452, 112, 8], [480, 168, 9], [120, 40, 8], [400, 52, 9]];
   glassBay(T, 0, gl, { p: 64, sp: 16, ox: 8, rails: [eave, eave - 24, eave - 46, eave - 64], seed: 281, holes, fog: (x, y) => (y < eave ? 0.4 : 0.8 + (y - eave) / (gl - eave)),
-    far: { top: 2.6, bot: 5.4, seed: 283, ground: gl - 4 }, innerDim: 2,
+    far: { top: 1.9, bot: 5.0, seed: 283, ground: gl - 4 }, innerDim: 2,
     inner: (C) => { for (const [x0, x1, h, sd] of [[-30, 120, 200, 285], [100, 230, 170, 286], [210, 360, 210, 287], [330, 470, 190, 288], [440, 560, 170, 289]]) K.briarMass(C, x0, x1, gl + 6, { seed: sd, h, n: 16, w: 5, leaves: 4, backDim: 0 }); for (let i = 0; i < 10; i++) { const x = hash(i, 1, 290) * W; K.cane(C, K.arch(x, gl + 6, 120 + hash(i, 2, 290) * 80, (hash(i, 3, 290) - 0.5) * 160, 0.5), { w0: 5, seed: 290 + i, leaves: 4 }); } } });
   for (let x = 8; x < W; x += 64) { K.barV(T, x - 2, 0, x + 4, gl, { hi: true, seed: x }); K.footRust(T, x - 2, x + 4, gl, 7, x); for (const s of [-1, 1]) K.rib(T, K.qbez([x + 1 + s * 4, eave + 22], [x + 1 + s * 5, eave + 4], [x + 1 + s * 22, eave + 2], 12), 3); }
   K.barH(T, 0, eave, W, eave + 5, { hi: true, seed: 291 }); for (let x = 0; x < W; x++) T.px(x, eave + 5, IR[1]);
@@ -26,7 +26,7 @@ function corridor(T, H) { const yb = H, eave = 96, gl = yb - 14;
 
 // ---- the nettle bed by the garden wall ----------------------------------------------------------------------------------------------------------------------------------
 function nettleBed(T, H) { const yb = H, wt = 70, wb = yb - 34;
-  K.night(T, 0, 0, W, wt + 10, { top: 0.8, bot: 3.2, band: 0.3 }); P.stars(T, 2, 40, 18, 311);
+  K.night(T, 0, 0, W, wt + 10, { top: 0.4, bot: 2.2, band: 0.3 }); P.stars(T, 2, 40, 18, 311);
   // over the wall, dark: the ridges of the ranges on its far side and the palm house dome
   { const S = new P.Sil(H), cx = 384, base = wt + 2; S.glass((x, y) => { const u = pmod(x, 24), d = Math.abs(u - 12); return x < 300 && y >= wt - 12 + d && y < base; }, 0, wt - 14, 300, base, 3, { p: 6 });
     S.glass((x, y) => { const dx = Math.abs(x + 0.5 - cx); if (y >= base) return false; if (dx < 70 && y >= base - 16) return true; if (dx < 26 && y >= base - 30) return true; const dy = base - 30 - y; return dy >= 0 && dx < 26 * Math.sqrt(Math.max(0, 1 - (dy / 24) ** 2)); }, cx - 72, base - 60, cx + 72, base, 3, { p: 6, ox: cx, ys: [base - 30, base - 16] });
@@ -52,8 +52,11 @@ function tortoise(T, cx, yb) { const r = 13, cy = yb - 20; for (let y = 0; y < c
   K.fireDoor(T, cx - 6, cy + 2, 12, 7); for (const lx of [cx - 9, cx + 7]) { T.vline(lx, cy + 11, yb - 1, IR[1]); T.vline(lx + 1, cy + 11, yb - 1, IR[2]); }
   for (let x = cx - 18; x < cx + 18; x++) for (let y = yb - 3; y < yb; y++) if (K.bayer(x, y) < 0.3 - Math.abs(x - cx) / 70) T.px(x, y, E.firestone[1]); }
 function office(T, H) { const yb = H, cb = 16, dado = yb - 52;
-  K.stone(T, 0, cb, W, dado, { yb, seed: 341, b: 2, tile: true });
-  for (let y = 0; y < cb; y++) for (let x = 0; x < W; x++) T.px(x, y, pmod(y, 5) === 4 ? E.wood[0] : WD[0]); for (let x = 0; x < W; x += 128) for (let y = 0; y < cb + 6; y++) for (let i = 0; i < 12; i++) T.px(x + i, y, at(WD, i === 0 ? 0 : i === 11 ? 3 : y === cb + 5 ? 0 : 2));
+  // the walls plastered and distempered (buff gone dingy), cracked in places, fallen in one to the coursed stone, the damp risen over the dado
+  P.plaster(T, 0, cb, W, dado, { seed: 341, tide: 18, holes: [[322, 112, 18, 12], [500, 46, 9, 6]], cracks: [[104, 30, 3, 11], [36, 96, 2, 12], [300, 110, 3, 13], [412, 38, 2, 14]] });
+  // the ceiling plastered too, in its shadow; a moulded cornice where it meets the wall (a fillet, a cove, a bead), a crack along the cove
+  for (let y = 0; y < cb; y++) for (let x = 0; x < W; x++) T.px(x, y, y < cb - 6 ? E.bark[1] : y === cb - 6 ? P.PL[0] : y < cb - 3 ? P.PL[1] : y === cb - 3 ? P.PL[2] : y === cb - 2 ? P.PL[0] : y === cb - 1 ? P.PL[2] : P.PL[1]);
+  for (let x = 0; x < W; x++) { T.px(x, cb, P.PL[0]); if (x > 140 && x < 230) T.px(x, cb - 4 + Math.round(Math.sin(x / 9)), E.bark[1]); }
   // the dado of deal boards (beaded, varnish gone dark), its rail, the skirting
   for (let y = dado; y < yb; y++) for (let x = 0; x < W; x++) { const u = pmod(x, 8); T.px(x, y, u === 7 ? E.wood[0] : at(WD, (u === 0 ? 2 : 1) - (P.fb(x, 343, y >> 4) > 0.7 ? 1 : 0))); }
   for (let x = 0; x < W; x++) { T.px(x, dado - 3, at(WD, 3)); T.px(x, dado - 2, at(WD, 2)); T.px(x, dado - 1, at(WD, 1)); T.px(x, dado, E.wood[0]); for (let y = yb - 6; y < yb; y++) T.px(x, y, at(WD, y === yb - 6 ? 3 : y === yb - 1 ? 0 : 1)); }
@@ -61,7 +64,7 @@ function office(T, H) { const yb = H, cb = 16, dado = yb - 52;
   const wx = 40, wy = 34, ww = 60, wh = 58;
   { const B = new P.Cv(W, T.h, true); farView(B, wy, wy + wh, { top: 2.2, bot: 3.4, seed: 345, ground: wy + wh + 30 }); K.palm(B, wx + 70, wy + wh + 80, { h: 120, lean: -10, n: 10, L: 52, seed: 347 }); darken(B, 1); for (let y = wy; y < wy + wh; y++) for (let x = wx; x < wx + ww; x++) T.px(x, y, B.get(x, y)); }
   K.glazing(T, wx, wy, wx + ww, wy + wh, { xs: [wx + 18, wx + 38], ys: [wy + 28], bw: 3, th: 3, lap: 10, seed: 349, footRust: false, fog: () => 1, glint: 0.4 });
-  for (let y = wy - 5; y < wy + wh + 3; y++) for (let x = wx - 5; x < wx + ww + 5; x++) if (x < wx || x >= wx + ww || y < wy || y >= wy + wh) T.px(x, y, at(HS, x < wx ? 1 : x >= wx + ww ? 4 : y < wy ? 1 : 3));
+  for (let y = wy - 5; y < wy + wh + 3; y++) for (let x = wx - 5; x < wx + ww + 5; x++) if (x < wx || x >= wx + ww || y < wy || y >= wy + wh) T.px(x, y, P.PL[x < wx ? 0 : x >= wx + ww ? 3 : y < wy ? 0 : 2]);
   for (let x = wx - 7; x < wx + ww + 7; x++) { T.px(x, wy + wh + 3, at(WD, 3)); T.px(x, wy + wh + 4, at(WD, 2)); T.px(x, wy + wh + 5, E.wood[0]); } pot(T, wx + 14, wy + wh + 3, 10, 8); K.fern(T, wx + 14, wy + wh - 6, { n: 6, L: 10, seed: 351 });
   for (const sy of [62, 96]) { for (let x = 150; x < 300; x++) { T.px(x, sy, at(WD, 3)); T.px(x, sy + 1, at(WD, 2)); T.px(x, sy + 2, E.wood[0]); }
     for (let x = 154; x < 296; x += 16 + Math.floor(hash(x, sy, 353) * 4)) { const bw = 12 + Math.floor(hash(x, 1, 353) * 3), bh = 8 + Math.floor(hash(x, 2, 353) * 6); for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) T.px(x + i, sy - bh + j, at(WD, (j === 0 ? 3 : i === bw - 1 ? 3 : 2) - (j === 3 ? 1 : 0))); T.rect(x + 3, sy - bh + 4, bw - 6, 2, Z.bone[0]); } }
@@ -82,5 +85,5 @@ function office(T, H) { const yb = H, cb = 16, dado = yb - 52;
 export const ITEMS = [
   { k: 'par_briar_corridor', title: 'Briar-choked corridor: glass pressed solid, canes in through the holes', paint: strip(224, corridor) },
   { k: 'par_nettle_bed', title: 'Nettle bed: garden wall with piers, cold frames, nettles', paint: strip(192, nettleBed) },
-  { k: 'par_gardener_office', title: "Head gardener's office: plan of the palm house, house bells, stove", paint: strip(192, office) },
+  { k: 'par_gardener_office', title: "Head gardener's office: distempered plaster over a deal dado, plan of the palm house, house bells, stove", paint: strip(192, office) },
 ];
