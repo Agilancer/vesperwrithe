@@ -2,7 +2,7 @@
 // No flame on any floor piece (the only warm lights are the large builder's boiler and the wall lamps; a small flame low over the floor is
 // the game's candle). Glass is held dim. No lettering on any label. Briar thorns hook back down their canes, never up on a walking line.
 // ROSTER (key, title, bounds w x h, what and why). Heights against Straker (64; 1 m is about 37 px; belt 34..40, seat 22..28).
-//  a  sf_fan_palm        fountain palm in a teak tub     ~62 x 86  a Livistona: pleated fans on long stalks, their split ribs drooping, one
+//  a  sf_fan_palm        fountain palm in a teak tub     ~62 x 86  a Livistona: one ringed trunk, pleated fans of 6-9 rays on long stalks, one
 //                                                                  dead fan gone brown; a coopered teak tub with two iron hoops and a drop ring
 //  a  sf_cycad           sago cycad in a pan             ~58 x 44  a short shaggy trunk of diamond leaf-scars, a crown of stiff comb fronds and a
 //                                                                  pale new flush, in a wide low salt-bloomed pan
@@ -17,7 +17,7 @@
 //                                                                  with a rolled rim, a riveted seam and drop handles
 //  a  sf_spider_stand    spider plant on an iron stand   ~48 x 62  a white-painted (flaking) cast-iron pedestal on three scroll legs holding a
 //                                                                  pot; arching strap leaves and runners with plantlets dangling (stand top 33)
-//  b  sf_nettle_clump    nettles through the tiles       ~32 x 36  square stems with opposite toothed leaves and hanging catkins (Z.flesh), out of
+//  b  sf_nettle_clump    nettles through the tiles       ~32 x 36  square stems, opposite pairs of serrated leaves, drooping tops, catkins, out of
 //                                                                  heaved quarry tiles (90 cm)
 //  b  sf_bramble_clump   bramble loops                   ~60 x 36  black-red canes arching over and rooting at their tips, hooked thorns, five-
 //                                                                  leaflet leaves, a few dull black fruit high on the canes
@@ -29,7 +29,7 @@
 //                                                                  slopes to the floor, pots slid and broke, briar up through the slats
 //  b  sf_long_toms       long toms                       ~44 x 24  three tall narrow pots of graded size (one wired where it cracked) and one
 //                                                                  lying on its side, salt-bloomed
-//  b  sf_rhubarb_forcer  rhubarb forcer                  ~30 x 32  the castle's bell, gently: a tall clay forcing bell with its lid off and leant
+//  b  sf_rhubarb_forcer  rhubarb forcer                  ~30 x 27  the castle's bell, gently: a knee-high clay forcing bell with its lid off and leant
 //                                                                  on it, pale forced leaves crumpled in its mouth (forcer 26)
 //  b  sf_crock_heap      heap of crocks                  ~40 x 16  broken pots kept for drainage: curved shards and rims heaped against a pot
 //                                                                  bottom, a whole saucer on top
@@ -39,12 +39,12 @@
 //                                                                  one, a dibber across it, a blank zinc label
 //  c  sf_loam_sack       sack of loam                    ~28 x 28  a hessian sack, its collar rolled down, full of loam with a trowel stuck in;
 //                                                                  a spill at its foot
-//  c  sf_riddle_heap     riddle against a loam heap      ~38 x 22  a round beech-rimmed riddle on its edge, its wire mesh showing the heap
-//                                                                  through it; stones riddled out in a little pile
+//  c  sf_riddle_heap     riddle against a loam heap      ~38 x 22  a beech-rimmed riddle on its edge leant back on the heap, turned away so its
+//                                                                  rim shows as a band, sifted loam under it; stones riddled out in a little pile
 //  c  sf_besom_trug      besom and trug                  ~40 x 54  a birch besom bound with withies, leant, and a Sussex trug of willow boards
 //                                                                  with a chestnut rim and handle holding prunings
-//  c  sf_hessian_rolls   rolls of shading hessian        ~46 x 38  two rolls stood on end, one lying with its spiral end to us, a loose length
-//                                                                  slumped, a hank of tarred twine
+//  c  sf_hessian_rolls   rolls of shading hessian        ~46 x 38  coarse weave in 2 px bands; two rolls stood on end (one's loose end lifting and
+//                                                                  fraying), one lying with its spiral end to us, a loose length slumped to a fringe
 //  c  sf_pipe_stack      stacked hot-water pipes         ~66 x 22  spigot-and-socket cast-iron pipes stacked on bearers, black paint gone to
 //                                                                  rust, a spare bend and a tee lying by them
 //  c  sf_coke_heap       the stove's coke heap           ~44 x 32  grey porous coke in lumps heaped in a bunker behind two old boards, spilling
@@ -55,18 +55,18 @@
 //                                                                  spokes, a U handle (36) and a leg, the hose run out along the floor to its brass branch-pipe
 //  d  sf_tip_barrow      two-wheeled tip barrow          ~66 x 34  a deal box body over an axle and two iron-tyred wheels, long handles and legs,
 //                                                                  loaded with loam (not the deco's one-wheeled barrow)
-//  d  sf_cold_frame      cold frame on brick             ~64 x 34  a brick base and deal frame, its glazed lights sloping back, one propped open on
-//                                                                  a notched stick over seedlings
+//  d  sf_cold_frame      cold frame on brick             ~54 x 34  side-on: a low deal box on brick, higher at the back, its glazed light hinged
+//                                                                  at the back and propped open at the front on a notched stick over seedlings
 //  d  sf_glazing_lights  spare glazed lights             ~44 x 48  two timber sashes of three panes, one upright, one leant on it, a pane cracked
 //                                                                  and one gone; a putty tin
-//  d  sf_fallen_column   fallen glasshouse column        ~70 x 18  a length of the white cast-iron column with its leaf capital, broken off and
-//                                                                  lying, paint flaking to rust, the fracture dark; dull glass by it
+//  d  sf_fallen_column   fallen glasshouse column        ~70 x 18  the white cast-iron column fallen whole, held off the floor by its plinth and
+//                                                                  its leaf capital and abacus, paint flaking to rust; dull glass under it
 //  d  sf_syringe_pail    syringe in a pail               ~26 x 30  a galvanised pail of water with a long brass garden syringe leant in it, its
 //                                                                  rose on the rim
 //  d  sf_carboy          carboy and funnel               ~34 x 28  a glass carboy of dark wash (its level flat) in an iron-hooped wicker cradle,
 //                                                                  corked; a zinc funnel lying by it (no fumigator: a lit pot would read as a lamp)
-//  d  sf_lead_tank       lead dipping tank               ~60 x 30  a cast-lead cistern on a brick plinth, its front cast in panels with a bell in
-//                                                                  the middle one, dented, white oxide bloom; brim-full, duckweed, a dipper standing in it
+//  d  sf_lead_tank       lead dipping tank               ~60 x 34  an open cast-lead cistern on a brick plinth seen a little from above, the water
+//                                                                  level inside (one sheen row, duckweed), plain beaded panels, dented, a dipper in it
 import { E as EE, Z } from '../deco/_brush.mjs';
 import { mk, item, Img, Shape, render, idx, H, cl, lerp, tp, on, spline, stroke, ribbon, blade, broadLeaf, fanLeaf, frond, pot, rod, strap, rivet, flake,
   PALM, CORK, CRM, GN, GR, LF, TC, TO, WD, I, RU, RB, RG, FB, BN, NT, PL, ZN, SLV, CPP, WP, SO, DT, EA, BK, FS, MO, LEAFW } from './_scenery_kit.mjs';
@@ -82,18 +82,31 @@ function teakTub(img, cx, yb, wTop, wBot, h, o = {}) { const ty = yb - h + 1, n 
   // the feet: two cleats under the tub
   for (const fx of [cx - wBot / 2 + 2, cx + wBot / 2 - 5]) for (let i = 0; i < 3; i++) img.px(Math.round(fx) + i, yb, idx(WD, 1 + (i === 2 ? 1 : 0)));
   return ty; }
+// a palm's fan: n rays from the hastula at (hx, hy) spread about dir, len long: fused into a pleated wedge near the hub (each ray a band, lit and
+// shaded fold by fold), free past 40% of the way out, tapering 2.6 -> 1 px, their tips drooping under their weight
+function palmFan(img, hx, hy, dir, spread, n, len, R, b, droop = 0.35) {
+  for (let k = 0; k < n; k++) { const a = dir - spread / 2 + spread * (k + 0.5) / n, ca = Math.cos(a), sa = Math.sin(a), up = ca * 0.6 - sa * 0.8 > -0.2;
+    for (let t = 0; t <= 1; t += 0.03) { const s = t * len, dp = droop * len * Math.max(0, t - 0.35) ** 2 * (0.5 + 0.5 * Math.abs(ca)) * 3, x = hx + ca * s, y = hy + sa * s + dp, w = t < 0.3 ? 2.2 : t < 0.5 ? 1.6 : 1.05;
+      for (let q = -w / 2; q <= w / 2 + 0.01; q += 0.4) { const X = Math.floor(x - sa * q), Y = Math.floor(y + ca * q); let tn = k % 2 === 0 ? (up ? b + 1 : b) : (up ? b : b - 1); if (t > 0.86) tn -= 1; img.px(X, Y, idx(R, tn)); } } }
+  img.px(Math.floor(hx), Math.floor(hy), idx(R, b + 1)); }
 const fanPalm = () => mk(66, 92, (img) => {
-  const cx = 33, yb = 90, ty = yb - 19;
-  // the stalks first (behind the fans): slender, from the soil in the tub out to each fan
-  const fans = [ // hub x, hub y, a0, a1, r, b, options
-    [22, 60, Math.PI * 0.22, Math.PI * 0.86, 10, 2, { R: RG, droop: 0.15, n: 7 }],                 // the dead fan, hung head-down off a broken stalk
-    [41, 42, -Math.PI * 0.85, -Math.PI * 0.2, 10, 2, {}],
-    [11, 55, -Math.PI * 1.2, -Math.PI * 0.55, 11, 3, { sy: 0.62 }], [55, 53, -Math.PI * 0.45, Math.PI * 0.2, 11, 3, { sy: 0.62 }],
-    [14, 34, -Math.PI * 1.12, -Math.PI * 0.42, 15, 3, { sx: 0.85 }], [51, 31, -Math.PI * 0.62, Math.PI * 0.1, 15, 3, {}],
-    [32, 20, -Math.PI * 0.97, -Math.PI * 0.03, 17, 3, { sy: 0.95, droop: 0.3 }], [27, 47, -Math.PI * 0.95, -Math.PI * 0.15, 12, 3, { sy: 0.7, droop: 0.4 }]];
-  fans.forEach(([hx, hy], k) => { const x0 = cx - 2 + (k % 5), bend = k === 0 ? [[x0, ty], [24, 64], [hx, hy]] : [[x0, ty], [lerp(x0, hx, 0.4), lerp(ty, hy, 0.62)], [hx, hy + 1]];
-    stroke(img, bend, (t, i, q) => idx(k === 0 ? RG : PALM, 2 + ((-q.ty) * 0.6 + q.tx * -0.8 > 0.1 ? 1 : 0))); });
-  for (const [hx, hy, a0, a1, r, b, o] of fans) fanLeaf(img, hx, hy, a0, a1, r, o.R || PALM, b, { seed: hx, ...o });
+  const cx = 33, yb = 90, ty = yb - 19, crown = 46;
+  // the single trunk: ringed with the bases of old leaves, each ring a lit ledge over a fibrous shadow
+  const TK = [EE.bark[0], BK[1], BK[2], DT[2], BK[4], DT[3]];
+  for (let y = crown; y <= ty + 1; y++) { const hw = 3 + (y > ty - 6 ? 0.5 : 0), r = (y - crown) % 4;
+    for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) { const u = (x + 0.5 - (cx - hw)) / (2 * hw); let t = 2 + (u < 0.3 ? -1 : u > 0.7 ? 1 : 0); if (r === 0) t += 1; else if (r === 3) t -= 1; img.px(x, y, idx(TK, cl(t, 0, 5))); } }
+  // the crown: petioles out of it, each ending in a fan (the oldest low and drooping; one dead, brown, hung head-down)
+  const FANS = [ // hub x, hub y, dir, spread, rays, length, ramp, tone, droop, petiole bow
+    [16, 60, 1.75, 2.0, 6, 10, RG, 2, 0.15, 3],
+    [8, 40, -2.75, 2.3, 7, 11, PALM, 3, 0.45, -4], [58, 38, -0.35, 2.3, 7, 11, PALM, 3, 0.45, -4],
+    [50, 54, 0.3, 2.1, 7, 10, PALM, 2, 0.5, -2],
+    [17, 24, -2.25, 2.4, 8, 15, PALM, 3, 0.35, -3], [50, 22, -0.85, 2.4, 8, 15, PALM, 3, 0.35, -3],
+    [33, 17, -Math.PI / 2, 2.5, 9, 15, PALM, 3, 0.3, 0]];
+  for (const [hx, hy, , , , , R, , , bow] of FANS) { const x0 = cx + (hx < cx ? -1 : hx > cx ? 1 : 0), mx = (x0 + hx) / 2, my = Math.min(crown, hy) + (crown - hy) * 0.35 + bow;
+    stroke(img, [[x0, crown + 1], [mx, my], [hx, hy]], (t, i, q) => idx(R === RG ? RG : PALM, 2 + ((-q.ty) * 0.6 + q.tx * -0.8 > 0.1 ? 1 : 0) - (R === RG ? 0 : 0))); }
+  for (const [hx, hy, dir, sp, n, len, R, b, dr] of FANS) palmFan(img, hx, hy, dir, sp, n, len, R, b, dr);
+  // the boot of the crown: the newest leaf bases clasping the top of the trunk
+  for (let y = crown - 2; y <= crown + 1; y++) for (let x = cx - 3; x <= cx + 2; x++) img.px(x, y, idx(TK, y === crown - 2 ? 4 : x > cx ? 3 : 2));
   teakTub(img, cx, yb, 28, 23, 20);
   // a drop ring handle on the lit side, hung from a staple on the upper hoop
   for (const [x, y] of [[47, ty + 4], [48, ty + 5], [48, ty + 6], [47, ty + 7], [46, ty + 7]]) img.px(x, y, I[3]); img.px(46, ty + 3, I[4]); img.px(49, ty + 5, I[4]);
@@ -262,7 +275,7 @@ const spiderStand = () => mk(54, 66, (img) => {
 });
 
 export const ITEMS = [
-  item('sf_fan_palm', 'A fountain palm (Livistona) in a coopered teak tub: pleated fans on long slender stalks, their split ribs drooping at the tips, the oldest fan hanging brown; two iron hoops and a drop ring on the tub (2.3 m)', fanPalm),
+  item('sf_fan_palm', 'A fountain palm (Livistona) in a coopered teak tub: one ringed trunk, a crown of long stalks each ending in a pleated fan of six to nine rays drooping at their tips, the oldest fan hanging brown; two iron hoops and a drop ring on the tub (2.3 m)', fanPalm),
   item('sf_cycad', 'A sago cycad in a wide low pan: a short fat trunk shingled with old leaf-bases in diamond rows, a crown of stiff dark comb fronds and a paler new flush upright, salt bloom and green on the pan', cycad),
   item('sf_banana', 'A banana in a great rolled-rim pot: a pseudostem of wrapped sheaths, paddle leaves torn into strips along their veins, a furled new leaf upright, a brown leaf hung down the stem, the pot cracked from the rim (2.8 m)', banana),
   item('sf_aspidistra', 'An aspidistra in an indigo-glazed jardiniere with a raised band of leaves: broad dark lance leaves each on its own stalk from the soil, one split, one browning at the tip', aspidistra),

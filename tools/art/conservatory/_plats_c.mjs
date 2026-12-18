@@ -1,6 +1,6 @@
 // Thorn Conservatory ledges, part C: five slung on two iron chains (eye plates at x 2 and W - 6; roster in _plats_a.mjs).
 import { mk, rc, gl, idx, P, h3, per, band, walk, rivet, eyes,
-  LF, GR, VG, BN, FB, IR, RU, WD, GM, DT, MI, OL, flaky } from './_plats_kit.mjs';
+  LF, GR, VG, BN, FB, IR, RU, WD, GM, DT, MI, RB, OL, flaky } from './_plats_kit.mjs';
 
 export const ITEMS = [];
 const ends = (role) => ({ w: role === 'w' || role === 's', e: role === 'e' || role === 's' });
@@ -66,15 +66,15 @@ ITEMS.push(mk('cvp_chain_glazier_plank', "Hung glazier's scaffold board, hoop-ir
 
 // 18. a crate of new panes: a top board (the walking line), three slats with gaps between them where the panes' green edges stand
 // (lit, one broken short) packed in straw, corner posts at the ends, nail heads
-ITEMS.push(mk('cvp_chain_glass_crate', 'Hung crate of new panes, straw and green glass edges between its slats', 28, OL, (img, n, W, T) => {
+ITEMS.push(mk('cvp_chain_glass_crate', 'Hung crate of new panes, the green glass and straw packing seen between its slats', 28, OL, (img, n, W, T) => {
   walk(img, W, WD, 4, WD, 3);
   for (const sy of [3, 12, 21]) band(img, W, sy, [[WD, 2.6], [WD, 2.2], [WD, 2], [WD, 1.8], [WD, 1]], { fn: (x, j) => (j === 2 && h3(per(x) >> 2, sy, 181) < 0.4 ? -0.6 : 0) });
-  for (const gy of [8, 17]) for (let x = 0; x < W; x++) for (let j = 0; j < 4; j++) { const k = per(x), y = gy + j;
-    const edge = [1, 4, 6, 9, 12, 14].indexOf(k), broken = k === 9 && gy === 8 && j < 2;
-    if (edge >= 0 && !broken) { P(img, x, y, GR, j === 0 ? 4 : 3); continue; }
-    if (k === 2 || k === 7 || k === 13) { P(img, x, y, VG, 0.6); continue; }
-    if (h3(k >> 1, j, gy) < 0.3) { P(img, x, y, GM, j === 0 ? 1 : 0.4); continue; }
-    img.px(x, y, OL); }
+  // between the slats: the face of the front pane (green glass, darker at the top under the slat's shadow, a sheen up-right across it)
+  // and straw packing pushed up in tufts along its foot, here and there
+  for (const gy of [8, 17]) for (let x = 0; x < W; x++) { const k = per(x), sheen = ((k + (gy === 8 ? 0 : 6)) % 16), tuft = h3(Math.floor((k + gy) / 3), gy, 182) < 0.4, th = 1 + Math.floor(h3(k, gy, 183) * 2.2);
+    for (let j = 0; j < 4; j++) { const y = gy + j; if (j === 0) { img.px(x, y, OL); continue; }
+      if (tuft && j > 3 - th) { P(img, x, y, RB, j === 4 - th ? 2 : 1); continue; }
+      P(img, x, y, (sheen === 9 - j || sheen === 10 - j) ? GR : LF, (sheen === 9 - j || sheen === 10 - j) ? 2.4 : j === 1 ? 1.4 : 2); } }
   for (let x = 0; x < W; x++) img.px(x, 26, OL);
   T((x0, role) => { const post = (px) => { for (let y = 3; y < 26; y++) { P(img, px, y, WD, 1.4); P(img, px + 1, y, WD, 2.2); P(img, px + 2, y, WD, 2.8); } for (const y of [5, 14, 23]) P(img, px + 1, y, IR, 3); };
     if (role === 'w' || role === 's') post(x0 + 1); if (role === 'e' || role === 's') post(x0 + 12);

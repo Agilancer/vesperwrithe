@@ -5,6 +5,14 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Castle wing art libraries · 18 December 2026
+
+The Thorn Conservatory's library is done: 174 pieces, both critics approved in round 3 (`docs/CONSERVATORY_ART.md`).
+The quality directive the wings are built to is `docs/briefs/env-art-directive.md`; `node tools/art/arealib/review.mjs`
+renders a review pack (`pack <area> <dir>`: sheets, 5x5 tiling at 1x with greyscale, parallax pans, mocks, value checks).
+Still to finish, in this order: the ossuary (review round 3), then menagerie, mirrors, foundry (part-built, unbaked), then
+observatory, ramparts, clock, spire. Live state: `docs/briefs/area-art-status.md`.
+
 ### Foes that move and fight with real rigs · 16 December 2026
 
 After the AI overhaul (PR #272): every walking kind (~200) got baked `jump` and `land`, the dead `climb` / `fall` / `brace`,

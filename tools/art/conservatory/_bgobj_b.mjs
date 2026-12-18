@@ -61,25 +61,48 @@ export const ITEMS = [
     for (const [dx, sd] of [[10, 3], [4, 5]]) tube(T, [[fx - 18 + dx, yb], [fx - 8 + dx, yb - 6], [fx + 2 + dx, yb - 10]], 5.5, DW, { b: 1, hi: 1, edge: 0.5 });
     nettles(T, 0, fx - 4, yb, { h: 20, seed: 56 }); briarMass(T, bx - 40, bx + 4, yb, { h: 46, seed: 55, n: 3 }); }) },
   { k: 'cvb_tree_fern', title: 'A giant tree fern on its rock-edged bed, a younger one behind, croziers unrolling at the crown, ferns at its foot', paint: () => mk(208, 236, (T, W, H) => { const yb = H - 1;
-    treeFern(T, 150, yb - 12, { h: 110, tw: 12, L: 56, n: 10, seed: 9, dim: 1, lean: -4 });
-    treeFern(T, 92, yb - 12, { h: 150, tw: 17, L: 82, n: 13, seed: 4, lean: 5, pin: 9, croz: [[-4, 4], [5, 3], [1, 2]] });
+    K.treeFern2(T, 150, yb - 12, { h: 110, tw: 12, L: 56, n: 10, seed: 9, dim: 1, lean: -4, old: 0.2 });
+    K.treeFern2(T, 92, yb - 12, { h: 150, tw: 17, L: 82, n: 13, seed: 4, lean: 5, pin: 9, croz: [[-4, 4], [5, 3], [1, 2]], old: 0.12 });
     const bed = (x, y) => y >= yb - 16 + Math.round(3 * Math.sin(x / 13)) && x > 6 && x < W - 6; rockwork(T, bed, 0, yb - 22, W, yb + 1, { seed: 14, cw: 30, ch: 9, sy: 2.4, bed: 40 });
     fern(T, 30, yb - 15, { L: 18, seed: 3, n: 7 }); fern(T, 176, yb - 14, { L: 15, seed: 5, n: 6 }); fern(T, 128, yb - 15, { L: 11, seed: 7, n: 5, tongue: true }); }) },
-  { k: 'cvb_broken_palm', title: 'A fan palm grown through the glass roof: the ribs bent up round its trunk, panes shattered, its crown in the night above', paint: () => mk(240, 252, (T, W, H) => { const yb = H - 1, ry = yb - 150, rh = 22, cx = 118;
-    // the roof: a ridge-and-furrow band of glass between eaves beams, on a cast-iron column at each end with a spandrel bracket
-    const hole = (x, y) => Math.hypot((x + 0.5 - cx) / 1.4, y + 0.5 - (ry + rh / 2)) < 17 + 4 * Math.sin(x * 0.9) + 3 * Math.sin(y * 1.3);
-    const inRoof = (x, y) => x >= 6 && x < W - 6 && y >= ry && y < ry + rh;
-    night(T, 6, ry, W - 6, ry + rh, { top: 2, bot: 2.4, hard: true }); const xs = []; for (let x = 6; x < W - 6; x += 16) xs.push(x);
-    glazing(T, 6, ry, W - 6, ry + rh, { xs, ys: [], bw: 3, lap: 8, seed: 61, inside: (x, y) => inRoof(x, y) && !hole(x, y), fog: () => 0.8, runs: false, crack: 0.4, footRust: false });
-    for (let y = ry; y < ry + rh; y++) for (let x = 6; x < W - 6; x++) if (hole(x, y)) T.px(x, y, 0);
-    barH(T, 2, ry - 4, W - 2, ry, { hi: true, seed: 62 }); barH(T, 2, ry + rh, W - 2, ry + rh + 5, { seed: 63 }); for (const x of [6, W - 12]) { K.column(T, x + 3, yb, yb - ry - rh - 5, { w: 6 }); }
-    for (const [x, s] of [[12, 1], [W - 12, -1]]) rib(T, qbez([x, ry + rh + 26], [x, ry + rh + 6], [x + s * 22, ry + rh + 5], 10), 3);
-    // the bent ribs: torn up out of the roof round the hole, curling out, shards still in them
-    for (const [x0, s, L] of [[cx - 22, -1, 26], [cx - 10, -1, 20], [cx + 12, 1, 24], [cx + 24, 1, 18]]) { const P = qbez([x0, ry + rh], [x0 + s * 2, ry - L * 0.6], [x0 + s * L * 0.7, ry - L * 0.8], 12); rib(T, P, 3); const [ex, ey] = P[P.length - 1]; T.poly([[ex - 2, ey], [ex + s * 5, ey - 3], [ex + s * 3, ey + 6]], GL[5]); T.px(ex + s * 4, ey - 2, GL[7]); }
-    // the palm: from its brick bed, up through the hole
-    palm(T, cx - 6, yb - 16, { h: 206, lean: 12, kind: 'fan', n: 11, L: 66, fan: 17, seed: 8, tw: 11 });
-    brick(T, cx - 40, yb - 16, cx + 34, yb, { yb, seed: 64, blue: [[yb - 16, yb - 12]] }); for (let x = cx - 41; x < cx + 35; x++) { T.px(x, yb - 17, at(K.TC, 3)); T.px(x, yb - 16, at(K.TC, 1)); }
-    // the shattered panes lying on the bed, a cane rooted in it
-    for (const [x, w] of [[cx - 30, 6], [cx + 16, 8], [cx - 12, 4]]) { T.rect(x, yb - 19, w, 2, GL[5]); T.px(x + w - 1, yb - 19, GL[7]); }
-    cane(T, bez([cx + 28, yb - 17], [cx + 50, yb - 60], [cx + 70, yb - 70], [cx + 90, yb - 50]), { w0: 3.5, w1: 1.2, seed: 66, leaves: 4, hips: 1 }); }) },
+  { k: 'cvb_broken_palm', title: 'A fan palm burst up through a glasshouse roof: glazing bars snapped with jagged ends, the frame sagging into the hole, the ridge running on past it', paint: () => mk(240, 268, (T, W, H) => {
+    const yb = H - 1, x0 = 10, x1 = W - 10, dh = 14, ey = yb - 84, ry = ey - 46, pb = 112, ph = 206, lean = 14;
+    // the palm's trunk (one path for the inside, the break and the open air); where it crosses the roof slope, the hole it tore
+    const tr = qbez([pb, yb - dh], [pb + lean * 0.15, yb - dh - ph * 0.55], [pb + lean, yb - dh - ph], 40), txAt = (y) => { let best = tr[0]; for (const p of tr) if (Math.abs(p[1] - y) < Math.abs(best[1] - y)) best = p; return best[0]; };
+    const hy = Math.round((ey + ry) / 2) + 2, hx = txAt(hy), HP = []; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + (hash(i, 1, 66) - 0.5) * 0.3, k = i % 2 ? 0.62 + 0.25 * hash(i, 2, 66) : 0.95 + 0.25 * hash(i, 3, 66); HP.push([hx + Math.cos(a) * 26 * k, hy + Math.sin(a) * 16 * k]); }
+    const hole = (x, y) => K.pip(HP, x + 0.5, y + 0.5), inRoof = (x, y) => x >= x0 && x < x1 && y >= ry + 2 && y < ey - 2;
+    // what is inside, dark behind the glass: the trunk, a smaller palm and a fern; the night over it
+    night(T, x0, ry, x1, yb - dh, { top: 1.6, bot: 2.6, hard: true });
+    { const tmp = new Cv(W, H); K.palmSolid(tmp, 196, yb - dh, { h: 60, lean: -4, n: 8, L: 28, seed: 31, leaf: 6 }); K.treeFern2(tmp, 40, yb - dh, { h: 40, L: 26, n: 9, seed: 33, tw: 9 }); darken(tmp, 1); tube(tmp, tr, (t) => 11 * (1.18 - t * 0.32), [E.bark[1], E.bark[2], E.bark[3], E.bark[4], E.bark[4]], { b: 2, hi: 1 });
+      for (let y = ry; y < yb - dh; y++) for (let x = x0; x < x1; x++) { const c = tmp.get(x, y); if ((c >>> 24) && !hole(x, y)) T.px(x, y, c); } }
+    // the upright glass (mullions every 54, a transom), the roof slope's glass (its laps close: the slope runs away from us), the hole torn in it
+    const xu = []; for (let x = x0; x < x1; x += 18) xu.push(x); glazing(T, x0, ey + 3, x1, yb - dh, { xs: xu, ys: [ey + 24], bw: 3, th: 3, lap: 14, seed: 61, smash: 0.03, crack: 0.15 });
+    const xr = []; for (let x = x0 + 6; x < x1; x += 12) xr.push(x); glazing(T, x0, ry + 2, x1, ey - 3, { xs: [], ys: [], lap: 5, seed: 62, inside: (x, y) => !hole(x, y), fog: (x, y) => 1.3 - (y - ry) / (ey - ry) * 0.6, runs: false, crack: 0.2, footRust: false, glint: 0.5, algae: 2 });
+    for (let y = ry; y < ey; y++) for (let x = x0; x < x1; x++) if (hole(x, y)) T.px(x, y, y > hy + 6 ? Dp[1] : Dp[0]);
+    // the glass broken off round it: its edge catches the light on the sides that face up and right, a dark lip on the others
+    for (let y = ry + 2; y < ey - 3; y++) for (let x = x0; x < x1; x++) { if (hole(x, y) || !GL.includes(T.get(x, y))) continue; if (hole(x - 1, y) || hole(x, y + 1)) T.px(x, y, GL[7]); else if (hole(x + 1, y) || hole(x, y - 1)) T.px(x, y, GL[1]); }
+    // the frame round the hole SAGS: two purlins dip toward it and are snapped at its edge, their ends hanging into it; the rafters run up the slope, snapped
+    // where the hole is, the lower stubs forced up and apart by the trunk, the upper ones hanging down into the hole, every end jagged
+    const sag = (x, y0) => y0 + Math.round(6 * Math.max(0, 1 - Math.abs(x - hx) / 56) ** 1.6);
+    for (const yp of [ry + 23]) { let prev = null; for (let x = x0; x < x1; x++) { const y = sag(x, yp); if (hole(x, y) || hole(x, y + 1)) { if (prev !== null && prev.x === x - 1) { const s = 1; for (let j = 1; j < 6; j++) { T.px(x - 1 + Math.round(j * 0.5), y + j, at(PI, 2)); T.px(x - 1 + Math.round(j * 0.5), y + j + 1, at(PI, 1)); } } prev = null; continue; }
+      if (prev === null && x > x0 && hole(x - 1, sag(x - 1, yp))) for (let j = 1; j < 6; j++) { T.px(x - Math.round(j * 0.5), y + j, at(PI, 3)); T.px(x - Math.round(j * 0.5), y + j + 1, at(PI, 1)); }
+      T.px(x, y, at(PI, 4)); T.px(x, y + 1, at(PI, 3)); T.px(x, y + 2, at(PI, 1)); prev = { x }; } }
+    for (const x of xr) { let y0 = null; for (let y = ry; y <= ey; y++) { const inH = hole(x, y) || hole(x + 2, y); if (!inH && y < ey && y0 === null) y0 = y; if ((inH || y === ey) && y0 !== null) { barV(T, x, y0, x + 3, y, { seed: x + y0, dens: 0.03 }); y0 = null; } } }
+    for (const x of xr) { if (x < hx - 26 || x > hx + 26) continue; const d = x + 1 < hx ? -1 : 1; let top = null, bot = null; for (let y = ry; y < ey; y++) if (hole(x + 1, y)) { if (top === null) top = y; bot = y; } if (top === null) continue;
+      const Lb = 5 + Math.round(hash(x, 1, 67) * 6), Lt = 4 + Math.round(hash(x, 2, 67) * 6);
+      for (let j = 0; j < Lb; j++) { const xx = x + Math.round(d * j * j * 0.08), yy = bot - j; T.px(xx, yy, at(PI, 2)); T.px(xx + 1, yy, at(PI, 3)); T.px(xx + 2, yy, at(PI, j < Lb - 1 ? 4 : 2)); } T.px(x + Math.round(d * Lb * Lb * 0.08) + (d > 0 ? 3 : -1), bot - Lb + 1, at(PI, 3));
+      for (let j = 0; j < Lt; j++) { const xx = x + Math.round(d * j * 0.35), yy = top + j; T.px(xx, yy, at(PI, 2)); T.px(xx + 1, yy, at(PI, 3)); T.px(xx + 2, yy, at(PI, 2)); } T.px(x + Math.round(d * Lt * 0.35) + 1, top + Lt, at(PI, 1));
+      // a shard still in the putty of the hanging bar, catching the light
+      if (hash(x, 3, 67) > 0.45) { const sx = x + Math.round(d * Lt * 0.35) + (d > 0 ? 3 : -3), sy = top + Math.round(Lt * 0.5); T.poly([[sx, sy - 2], [sx + d * 4, sy], [sx, sy + 4]], GL[4]); T.px(sx + d, sy - 1, GL[7]); } }
+    // eaves gutter, the ridge with its cresting running the whole length (the hole is well under it), finials, the corner posts, the dwarf wall
+    barH(T, x0 - 4, ey - 3, x1 + 4, ey + 3, { hi: true, seed: 63 }); for (let x = x0 - 4; x < x1 + 4; x++) T.px(x, ey + 3, IR[1]);
+    barH(T, x0 - 2, ry - 2, x1 + 2, ry + 2, { hi: true, seed: 64 }); K.cresting(T, x0, x1, ry - 3, { h: 6 });
+    // the ridge vents: hinged top lights along the ridge, two propped open on their stays (dark under them), one shut
+    for (const [vx, open] of [[x0 + 22, true], [x1 - 58, false], [x1 - 34, true]]) { if (Math.abs(vx + 10 - hx) < 30) continue; const vy = ry + 2, lift = open ? 5 : 0; T.poly([[vx, vy + 9], [vx + 22, vy + 9], [vx + 22, vy - lift], [vx, vy]], Dp[0]); for (let x = vx; x < vx + 22; x++) { const y = Math.round(vy - lift * (x - vx) / 22); T.px(x, y, at(PI, 4)); T.px(x, y + 1, at(GL, 3)); T.px(x, y + 2, at(GL, 2)); T.px(x, y + 3, at(PI, 2)); } T.vline(vx + 22, vy - lift, vy + 3, at(PI, 3)); if (open) K.line(T, vx + 18, vy + 8, vx + 20, vy - lift + 4, IR[3]); } for (const x of [x0 - 1, x1]) K.finial(T, x, ry - 3, 12, { bell: x > hx });
+    barV(T, x0 - 3, ry, x0 + 2, yb - dh, { seed: 65 }); barV(T, x1 - 2, ry, x1 + 3, yb - dh, { hi: true, seed: 66 }); dwarf(T, x0 - 4, x1 + 4, yb, dh, { seed: 64 });
+    // the palm out in the air: its trunk from the hole up, the crown of solid fans, the dead fronds hanging over the slope above the break
+    { const tmp = new Cv(W, H); K.palmSolid(tmp, pb, yb - dh, { h: ph, lean, kind: 'fan', n: 12, L: 60, fan: 17, seed: 8, tw: 11, skirt: 6, dead: 0.18, skirtDim: 1 }); 
+      for (let y = 0; y < ey; y++) for (let x = 0; x < W; x++) { const c = tmp.get(x, y); if (!(c >>> 24)) continue; if (y >= ry - 2 && !hole(x, y) && (y > hy || Math.abs(x - txAt(y)) > 8)) continue; T.px(x, y, c); } }
+    // a briar stool at the right foot, its canes up the glass
+    K.briarCrown(T, 206, yb, { n: 4, h: 44, seed: 68, lean: -0.3, w: 2.6, leaves: 2 }); }) },
 ];

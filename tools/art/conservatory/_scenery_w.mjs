@@ -7,9 +7,9 @@
 //  sw_pipe_run      Pipe run and return bend   72x26 [12] the flow over the return on two cast pipe-stands with rollers, joined at the west end by a cast return
 //                                                         bend with its air cock, passing back into the wall at the east; an evaporating trough of still water
 //                                                         sits on the flow; paint flaking, rust at the sockets
-//  sw_altitude_gauge The boiler's gauge        30x50 [42] a brass-bezelled altitude gauge (ticks, no numerals, a needle and a dull red set hand, a glint on its
+//  sw_altitude_gauge The boiler's gauge        22x31 [40] a brass-bezelled altitude gauge (ticks, no numerals, a needle and a dull red set hand, a glint on its
 //                                                         glass) on a pigtail syphon, a plug cock with its lever, and a pipe out of a wall flange
-//  sw_six_thermo    Six's thermometer          18x52 [40] a maximum-and-minimum thermometer on a moulded boxwood board hung on a ring: the U-tube, the spirit
+//  sw_six_thermo    Six's thermometer          12x24 [40] a maximum-and-minimum thermometer on a moulded boxwood board hung on a ring: the U-tube, the spirit
 //                                                         bulb and the expansion bulb, mercury at two levels and the two steel indices, tick scales (no numerals)
 //  sw_stoker_bell   The stoker's bell          28x68 [36] the bell-pull for the stoker: a bronze bell on a coiled flat spring off a painted wall plate, a bell
 //                                                         crank, the pull wire through a guide staple, an iron ring pull at hand height (the bell device)
@@ -104,63 +104,57 @@ const pipeRun = () => mk(72, 26, (img) => { const yF = 8, yR = 19, x0 = 10, x1 =
   return []; });
 
 // ------------------------------------------------------------ sw_altitude_gauge
-// the boiler's altitude gauge: a brass bezel round an ivory dial gone yellow, sunk so the bezel shades its upper right; a 270-degree scale of ticks with
-// three long ones (no numerals), a worn maker's line, the black needle and a dull red set hand on a brass hub, a glint on the glass. Under it a hex
-// union, the pigtail syphon (a loop of pipe that keeps the steam off the works), a plug cock with its lever, and the pipe out of a wall flange.
-const altGauge = () => mk(30, 50, (img) => { const cx = 14, cy = 13, X = cx + 0.5, Y = cy + 0.5;
+// the boiler's altitude gauge, the size of a saucer (a dial 12 across in its bezel): a brass bezel round an ivory dial gone yellow, sunk so the bezel shades
+// its upper right; a scale of five ticks, the ends and middle long (no numerals), the black needle and a dull red set hand on a brass hub, a glint on the
+// glass. Under it a hex union, the pigtail syphon (a loop of pipe that keeps the steam off the works), a plug cock with its lever, the pipe out of a wall flange.
+const altGauge = () => mk(22, 31, (img) => { const cx = 10, cy = 6, X = cx + 0.5, Y = cy + 0.5;
   // the wall flange and the pipe up out of it
-  disc(img, X, 45, 4.4, PW, 2); bolt(img, cx - 4, 44, I, 3); bolt(img, cx + 3, 44, I, 3); bolt(img, cx, 41, I, 3);
-  rod(img, X, 37, X, 44, 3, I, 3); for (const [dx, dy, t] of [[-1, 44, 2], [0, 44, 3], [1, 44, 4], [-1, 45, 1], [0, 45, 2], [1, 45, 3], [0, 46, 1]]) img.px(cx + dx, dy, I[t]);
+  disc(img, X, 27, 3.2, PW, 2); bolt(img, cx - 3, 26, I, 3); bolt(img, cx + 2, 26, I, 3);
+  rod(img, X, 21, X, 26, 2, I, 3);
   // the plug cock and its lever
-  block(img, cx - 2, 34, 5, 4, BRS, 2); img.px(cx, 35, BRS[4]); img.px(cx + 1, 35, BRS[5]);
-  bar(img, cx + 3, 35, 7, 2, 3, BRS); img.px(cx + 10, 35, BRS[4]); img.px(cx + 10, 36, BRS[2]);
+  block(img, cx - 1, 19, 4, 3, BRS, 2); img.px(cx + 1, 20, BRS[4]); bar(img, cx + 3, 20, 5, 1, 3, BRS); img.px(cx + 8, 20, BRS[2]);
   // the pigtail syphon
-  ring(img, X, 30, 1.7, 3.5, I, 3);
+  ring(img, X, 16, 1, 2.4, I, 3);
   // the hex union and the stem into the case
-  block(img, cx - 2, 24, 5, 3, BRS, 2, { hi: 1 }); for (let y = 23; y <= 26; y++) { img.px(cx, y, BRS[2]); img.px(cx + 1, y, BRS[4]); }
+  block(img, cx - 1, 12, 4, 2, BRS, 2, { hi: 1 });
   // the bezel and the dial
-  ring(img, X, Y, 8.6, 11, BRS, 1);
-  for (let y = cy - 9; y <= cy + 9; y++) for (let x = cx - 9; x <= cx + 9; x++) { const dx = x + 0.5 - X, dy = y + 0.5 - Y, d = Math.hypot(dx, dy); if (d > 8.6) continue;
-    const f = (dx * LX + dy * LY) / Math.max(0.5, d); img.px(x, y, d > 6 && f > 0.1 ? CR[0] : f < -0.6 && d > 5.5 ? CR[2] : CR[1]); }
-  // the scale: 270 degrees from lower left over the top to lower right, eleven ticks, three long
-  for (let k = 0; k <= 10; k++) { const a = Math.PI * 0.75 + k * Math.PI * 1.5 / 10, long = k % 5 === 0; for (let r = long ? 5.2 : 6.4; r <= 7.6; r += 0.5) img.px(Math.round(X + Math.cos(a) * r - 0.5), Math.round(Y + Math.sin(a) * r - 0.5), long ? I[1] : RB[1]); }
-  scrawl(img, cx - 2, cy + 4, 6, 2, 3, CR[0], RB[2]);
+  ring(img, X, Y, 4.6, 6, BRS, 1);
+  for (let y = cy - 5; y <= cy + 5; y++) for (let x = cx - 5; x <= cx + 5; x++) { const dx = x + 0.5 - X, dy = y + 0.5 - Y, d = Math.hypot(dx, dy); if (d > 4.6) continue;
+    const f = (dx * LX + dy * LY) / Math.max(0.5, d); img.px(x, y, d > 3 && f > 0.2 ? CR[0] : CR[1]); }
+  // the scale: 270 degrees from lower left over the top to lower right, five ticks, the ends and the middle long
+  for (let k = 0; k <= 4; k++) { const a = Math.PI * 0.75 + k * Math.PI * 1.5 / 4, long = k % 2 === 0; for (let r = long ? 2.8 : 3.4; r <= 4.2; r += 0.5) img.px(Math.round(X + Math.cos(a) * r - 0.5), Math.round(Y + Math.sin(a) * r - 0.5), long ? I[1] : RB[1]); }
   // the set hand (dull red) and the needle, the hub
-  for (const [a, len, c, tail] of [[Math.PI * 1.32, 6, RT[2], 0], [Math.PI * 1.78, 7.2, I[0], 2]]) for (let r = -tail; r <= len; r += 0.35) img.px(Math.round(X + Math.cos(a) * r - 0.5), Math.round(Y + Math.sin(a) * r - 0.5), c);
-  img.px(cx, cy, BRS[2]); img.px(cx + 1, cy, BRS[4]); img.px(cx, cy + 1, BRS[1]); img.px(cx + 1, cy + 1, BRS[3]);
+  for (const [a, len, c] of [[Math.PI * 1.3, 3, RT[2]], [Math.PI * 1.8, 3.6, I[0]]]) for (let r = 0.6; r <= len; r += 0.35) img.px(Math.round(X + Math.cos(a) * r - 0.5), Math.round(Y + Math.sin(a) * r - 0.5), c);
+  img.px(cx, cy, BRS[3]);
   // the glint on the glass, up right
-  for (const a of [-0.95, -0.75, -0.55]) img.px(Math.round(X + Math.cos(a) * 7.6 - 0.5), Math.round(Y + Math.sin(a) * 7.6 - 0.5), MO[0]);
-  img.px(Math.round(X + Math.cos(-0.75) * 6.6 - 0.5), Math.round(Y + Math.sin(-0.75) * 6.6 - 0.5), CR[2]);
-  // tarnish: verdigris in the bezel's lower left, rust at the flange
-  for (const a of [2.3, 2.5, 2.7]) over(img, Math.round(X + Math.cos(a) * 10 - 0.5), Math.round(Y + Math.sin(a) * 10 - 0.5), VG[1]);
-  rustSpot(img, cx - 2, 47);
+  img.px(cx + 2, cy - 3, MO[0]); img.px(cx + 3, cy - 2, MO[0]);
+  // tarnish: verdigris in the bezel's lower left
+  for (const a of [2.3, 2.6]) over(img, Math.round(X + Math.cos(a) * 5.4 - 0.5), Math.round(Y + Math.sin(a) * 5.4 - 0.5), VG[1]);
   return []; });
 
 // ------------------------------------------------------------ sw_six_thermo
-// a Six's maximum-and-minimum thermometer: a boxwood board with a moulded edge hung by a brass ring on a nail, a U-tube of glass with the spirit bulb on the left
-// limb and the small expansion bulb on the right, mercury standing at two levels in the bend, a steel index riding above each column, and a tick scale
-// beside each limb (long ticks every ten, no numerals); damp darkening the board's foot, a check in its arch
-const sixThermo = () => mk(18, 52, (img) => { const x0 = 2, x1 = 15, yT = 5, yB = 50;
-  for (let y = yT; y <= yB; y++) for (let x = x0; x <= x1; x++) { const cut = (x === x0 || x === x1) && (y === yT || y === yB); if (cut) continue; const ed = x === x0 || x === x1 || y === yT || y === yB, ed2 = x === x0 + 1 || x === x1 - 1 || y === yT + 1 || y === yB - 1;
-    let t = 2; if (ed) t = x === x1 || y === yT ? 3 : 1; else if (ed2) t = x === x1 - 1 || y === yT + 1 ? 1 : 3; else if (H(x >> 1, y >> 2, 4) > 0.86) t = 1; img.px(x, y, RB[t]); }
+// a Six's maximum-and-minimum thermometer, 22 tall with its ring: a boxwood board with a moulded edge and an arched head hung by a brass ring on a nail, a
+// U-tube of glass with the spirit bulb on the left limb and the small expansion bulb on the right, mercury standing at two levels in the bend, a steel
+// index riding above each column, and a tick scale beside each limb (2 px ticks, no numerals); damp darkening the board's foot
+const sixThermo = () => mk(12, 24, (img) => { const x0 = 1, x1 = 10, yT = 3, yB = 23;
+  for (let y = yT; y <= yB; y++) for (let x = x0; x <= x1; x++) { const arch = y === yT && (x < x0 + 2 || x > x1 - 2); if (arch || ((x === x0 || x === x1) && y === yB)) continue;
+    const top = y === yT || (y === yT + 1 && (x < x0 + 2 || x > x1 - 2)), ed = x === x0 || x === x1 || top || y === yB;
+    let t = 2; if (ed) t = x === x1 || top ? 3 : 1; else if (x === x0 + 1) t = 1; img.px(x, y, RB[t]); }
   // the ring on its nail
-  ring(img, 9, 2.6, 1.1, 2.5, BRS, 2); img.px(8, 1, I[3]); img.px(9, 1, I[4]); block(img, 7, 4, 4, 3, BRS, 2, { hi: 1 });
-  // tick scales
-  for (let y = 15; y <= 41; y += 2) { const long = (y - 15) % 10 === 0; img.px(5, y, RB[0]); if (long) { img.px(4, y, RB[0]); img.px(3, y, RB[0]); } img.px(12, y, RB[0]); if (long) { img.px(13, y, RB[0]); img.px(14, y, RB[0]); } }
-  // the limbs: glass bores (west wall dark, east lit), spirit above the mercury, mercury below
-  const merc = { 6: 30, 10: 23 }, idxY = { 6: 26, 10: 19 };
-  for (const lx of [6, 10]) for (let y = 13; y <= 43; y++) { const m = y >= merc[lx]; img.px(lx, y, m ? I[3] : GZ[2]); img.px(lx + 1, y, m ? (y === merc[lx] ? I[5] : I[4]) : GZ[4]); }
-  for (const lx of [6, 10]) { img.px(lx, idxY[lx], I[1]); img.px(lx + 1, idxY[lx], I[2]); img.px(lx, idxY[lx] + 1, I[1]); img.px(lx + 1, idxY[lx] + 1, I[1]); }
+  ring(img, 5.5, 1.6, 0.6, 1.8, BRS, 2); img.px(5, 0, I[4]);
+  // tick scales, 2 px, beside each limb
+  for (let y = 9; y <= 18; y += 3) { img.px(2, y, RB[0]); img.px(3, y, RB[0]); img.px(8, y, RB[0]); img.px(9, y, RB[0]); }
+  // the limbs: glass bores, spirit above the mercury, mercury below; the steel indices
+  const merc = { 4: 16, 7: 12 }, ix = { 4: 13, 7: 9 };
+  for (const lx of [4, 7]) for (let y = 8; y <= 19; y++) { const m = y >= merc[lx]; img.px(lx, y, m ? (y === merc[lx] ? I[5] : I[4]) : lx === 7 ? GZ[4] : GZ[3]); }
+  for (const lx of [4, 7]) img.px(lx, ix[lx], I[1]);
   // the bend at the foot (mercury)
-  for (const [x, y, c] of [[6, 44, I[3]], [7, 44, I[4]], [6, 45, I[2]], [7, 45, I[3]], [8, 45, I[3]], [9, 45, I[3]], [10, 44, I[3]], [11, 44, I[4]], [10, 45, I[3]], [11, 45, I[3]], [7, 46, I[2]], [8, 46, I[2]], [9, 46, I[2]], [10, 46, I[2]]]) img.px(x, y, c);
+  for (const [x, y, c] of [[4, 20, I[3]], [5, 20, I[3]], [6, 20, I[3]], [7, 20, I[4]]]) img.px(x, y, c);
   // the spirit bulb on the left limb, the expansion bulb on the right
-  for (let y = 4; y <= 13; y++) { const w = y === 4 || y === 13 ? [6, 7] : [5, 6, 7, 8]; for (const x of w) img.px(x, y, x === 5 ? GZ[1] : x === 8 ? GZ[5] : y < 6 ? GZ[4] : GZ[3]); } img.px(7, 6, MO[0]); img.px(7, 7, GZ[6]);
-  img.ellipse(10.9, 11, 1.6, 2.2, (x, y, u, v) => (u > 0.2 ? GZ[4] : GZ[2])); img.px(11, 10, GZ[6]);
-  // a brass clip over each limb near the top and the bend
-  for (const [x, y] of [[5, 15], [9, 15], [5, 40], [9, 40]]) { img.px(x, y, BRS[2]); img.px(x + 3, y, BRS[3]); }
-  // the board's age: damp at the foot, a check in the arch
-  shade(img, x0, 45, 14, 6, -1, (x, y) => y > 47 || H(x, 5, 2) > 0.5);
-  for (const [x, y] of [[13, 9], [13, 10], [12, 11]]) img.px(x, y, RB[0]);
+  for (let y = 4; y <= 7; y++) for (const x of [3, 4, 5]) img.px(x, y, x === 3 ? GZ[2] : x === 5 ? GZ[5] : GZ[4]); img.px(5, 4, MO[0]);
+  img.px(7, 6, GZ[4]); img.px(8, 6, GZ[5]); img.px(7, 7, GZ[3]); img.px(8, 7, GZ[4]);
+  // the board's age: damp at the foot
+  shade(img, x0, 21, 10, 3, -1, (x, y) => y > 21 || H(x >> 1, 5, 2) > 0.5);
   return []; });
 
 // ------------------------------------------------------------ sw_stoker_bell
@@ -266,7 +260,7 @@ const hoseCoil = () => mk(36, 56, (img) => { const tx = 7;
 export const ITEMS = [
   lift(item('sw_riser_valve', 'Flow-and-return risers: two socketed cast-iron hot-water pipes up out of the floor grating and back through the wall through a cast plate, strap clips, a gate valve with a rust-red handwheel weeping lime, an air cock and a drain cock, a fern at their foot', 'wall', riserValve), 0),
   lift(item('sw_pipe_run', 'A pipe run low on the wall: the flow over the return on cast pipe-stands with rollers, a cast return bend with its air cock, an evaporating trough of still water on the flow; flaking paint, rust at the sockets', 'wall', pipeRun), 12),
-  lift(item('sw_altitude_gauge', 'The boiler\'s altitude gauge: a brass bezel round a yellowed dial of ticks (no numerals), needle and dull red set hand, on a pigtail syphon with a plug cock and lever, out of a wall flange', 'wall', altGauge), 42),
+  lift(item('sw_altitude_gauge', 'The boiler\'s altitude gauge: a saucer-sized brass bezel round a yellowed dial of ticks (no numerals), needle and dull red set hand, on a pigtail syphon with a plug cock and lever, out of a wall flange', 'wall', altGauge), 40),
   lift(item('sw_six_thermo', 'A Six\'s maximum-and-minimum thermometer on an arched boxwood board hung on a ring: the U-tube, spirit and expansion bulbs, mercury at two levels, the steel indices, tick scales', 'wall', sixThermo), 40),
   lift(item('sw_stoker_bell', 'The stoker\'s bell: a bronze bell on a coiled flat spring off a painted wall plate, a bell crank, the pull wire through a guide staple to an iron ring pull at hand height (the castle\'s bell)', 'wall', stokerBell), 36),
   lift(item('sw_wheel_light', 'A round cast-iron light: moulded frame, radial and ring glazing bars about a cast boss, old green panes fogged and furred, briar pressing dark behind and one pane smashed where a cane has come through', 'wall', wheelLight), 44),

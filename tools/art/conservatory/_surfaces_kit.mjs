@@ -145,11 +145,15 @@ export function run(im, x, y, len, clear, o = {}) { for (let j = 0; j < len; j++
 // flakes run along the member (vert: tall cells; else long ones), the bare iron dark, rust only round the flake's lower edge
 export function flaky(x, y, seed, amt = 0.16, vert = true) { const cx = vert ? Math.floor(x / 4) : Math.floor(x / 9), cy = vert ? Math.floor(y / 9) : Math.floor(y / 4), f = h3(cx, cy, seed);
   if (f >= amt) return 0; const fy = vert ? y - cy * 9 : y - cy * 4, lim = vert ? 2 + Math.floor(h3(cx, cy, seed + 3) * 6) : 3; if (vert && fy > lim + 1) return 0; return (vert ? fy === lim + 1 : fy === 3) ? 2 : 1; }
-// the tone of a white-painted iron member at u across it (-1 west/shadow .. 1 east/lit) with its paint state: [R, t]
+// the tone of a white-painted iron member at u across it (-1 west/shadow .. 1 east/lit) with its paint state: [R, t]. The white lead paint
+// has gone to a warm lime grey (E.limeH) in the green dark, its shadow face plum (Z.gambeson 0); where it has flaked the iron shows
+// black-blue (E.iron) and the flake's rim and weep are rust (Z.rust). lit 0 for members recessed behind others (one step down)
+export const WP = E.limeH;
 export function ironPaint(u, state, lit = 1) {
-  if (state === 2) return [RU, u > 0.5 ? 1 : 0.4];
-  if (state === 1) return [IR, u > 0.5 ? 2 : u < -0.5 ? 1 : 1.4];
-  return u > 0.5 ? [BN, lit ? 1 : 0.4] : u < -0.5 ? [FB, 0] : [BN, 0];
+  if (state === 2) return [RU, u > 0.5 ? 2 : 1];
+  if (state === 1) return [IR, u > 0.5 ? 2 : 1];
+  if (lit) return u > 0.5 ? [WP, 2] : u < -0.5 ? [GM, 0] : u < -0.1 ? [WP, 0] : [WP, 1];
+  return u > 0.5 ? [WP, 1] : u < -0.5 ? [EA, 2] : [WP, 0];
 }
 // a vertical glazing bar w wide (3..5) from y0 for h rows, putty beads (o.putty) either side
 export function barV(im, x, y0, h, w = 4, seed = 1, o = {}) {
@@ -188,3 +192,126 @@ export function pipeH(im, x0, y, w, d = 5, o = {}) {
       if (o.rust && h3(Math.floor(x / 3), j, o.rust) < 0.18 && j > d / 2) { T(im, x, y + j, RU, u > 0.8 ? 0.4 : 1); continue; }
       T(im, x, y + j, R, t); } }
 }
+
+// ---------------------------------------------------------------- grown briar (critics' round 1)
+// A briar cane GROWN from its base (a crown, a break in the glass, the tile's edge) to its tip: pts run base -> tip and change
+// curvature along the way (a springy rise, then a droop: never one radius); it tapers w0 (3) -> 1 px, the last few px a single row.
+// Its body is bark and rot in the shade (bark 1 on the shadow side, bark 2 / rot 0 through it, rot 1 on the lit side); rot 2 shows
+// only as broken 2..3 px crests on the upper-right side where the cane faces the light. Hooked thorns, 2 px (a base on the cane and a
+// tip one out and one back toward the base), at irregular gaps of 5..11 px, mostly alternating sides. o.noThornDown keeps thorns off
+// the underside (hung canes); o.leaves: [u, ...] places a small dark rose leaf at those fractions; o.ink: a dark line on the shadow side.
+export function grow(im, pts, o = {}) {
+  const S = spline(pts, 0.3), n = S.length, w0 = o.w0 ?? 3, seed = o.seed ?? 1, lx = 0.7071, ly = -0.7071, zb = new Map(), mine = new Set();
+  const D = [0]; for (let k = 1; k < n; k++) D.push(D[k - 1] + Math.hypot(S[k].x - S[k - 1].x, S[k].y - S[k - 1].y)); const L = D[n - 1] || 1;
+  const tipL = o.tip ?? Math.min(6, L * 0.18), W = (k) => { const d = D[k]; if (d > L - tipL) return 1; const u = d / (L - tipL); return 1 + (w0 - 1) * Math.pow(1 - u, o.pow ?? 0.85); };
+  // crests: broken runs of rot 2 on the lit rim where it faces up-right
+  let crestOn = false, crestNext = 2 + h3(seed, 9, 41) * 5;
+  const crest = new Array(n).fill(false);
+  for (let k = 0; k < n; k++) { if (D[k] >= crestNext) { crestOn = !crestOn; crestNext = D[k] + (crestOn ? 2 + Math.floor(h3(k, seed, 42) * 2) : 3 + Math.floor(h3(seed, k, 43) * 6)); } crest[k] = crestOn; }
+  S.forEach((p, k) => { const ww = W(k), hw = ww / 2, nx = -p.ty, ny = p.tx, lit = nx * lx + ny * ly >= 0 ? 1 : -1, face = Math.abs(nx * lx + ny * ly);
+    for (let s = -hw + 0.25; s <= hw - 0.25 + 1e-6; s += 0.5) { const X = Math.round(p.x + nx * s), Y = Math.round(p.y + ny * s), key = wrap(X, im.w) + ',' + wrap(Y, im.h), a = Math.abs(s) / Math.max(0.5, hw);
+      const prev = zb.get(key); if (prev !== undefined && prev <= a) continue; zb.set(key, a); mine.add(key);
+      const side = (s >= 0 ? 1 : -1) * lit; let c;
+      if (ww < 1.6) c = idx(RT, side > 0 || D[k] > L - 2 ? 1 : 0);
+      else if (side > 0 && a > 0.45) c = crest[k] && face > 0.55 && ww >= 2.2 ? idx(RT, 2) : idx(RT, 1);
+      else if (side < 0 && a > 0.45) c = idx(BK, 1);
+      else c = ww >= 2.4 ? idx(RT, 0) : idx(BK, 2);
+      P(im, X, Y, c); } });
+  if (o.ink !== false) S.forEach((p, k) => { const ww = W(k); if (ww < 1.9) return; const hw = ww / 2, nx = -p.ty, ny = p.tx, lit = nx * lx + ny * ly >= 0 ? 1 : -1, s = -(hw + 0.5) * lit;
+    const X = Math.round(p.x + nx * s), Y = Math.round(p.y + ny * s), key = wrap(X, im.w) + ',' + wrap(Y, im.h); if (!mine.has(key)) P(im, X, Y, idx(LF, 0)); });
+  // thorns
+  let next = 4 + h3(seed, 1, 44) * 4, side = h3(seed, 2, 44) < 0.5 ? 1 : -1;
+  for (let k = 1; k < n; k++) { if (D[k] < next) continue; next = D[k] + 5 + Math.floor(h3(k, seed, 45) * 7); if (h3(seed, k, 46) < 0.78) side = -side;
+    if (o.thorns === false || D[k] > L - tipL - 1) continue; const p = S[k], nx = -p.ty * side, ny = p.tx * side, hw = W(k) / 2;
+    if (o.noThornDown && ny > 0.45) continue;
+    const bx = Math.round(p.x + nx * (hw + 0.5)), by = Math.round(p.y + ny * (hw + 0.5)), tx = Math.round(p.x + nx * (hw + 1.5) - p.tx * 1.3), ty = Math.round(p.y + ny * (hw + 1.5) - p.ty * 1.3);
+    if (mine.has(wrap(bx, im.w) + ',' + wrap(by, im.h))) continue; const litSide = nx * lx + ny * ly > 0;
+    P(im, bx, by, idx(litSide ? RT : BK, litSide ? 1 : 2)); if (tx !== bx || ty !== by) P(im, tx, ty, idx(BK, litSide ? 4 : 3)); }
+  if (o.leaves) o.leaves.forEach((u, i) => { const k = Math.min(n - 1, Math.floor(u * (n - 1))), p = S[k], sd = (i + seed) % 2 ? 1 : -1, ang = Math.atan2(p.ty, p.tx) - sd * (0.8 + h3(i, seed, 47) * 0.6);
+    roseLeaf(im, p.x - p.ty * sd * (W(k) / 2 + 0.5), p.y + p.tx * sd * (W(k) / 2 + 0.5), ang, o.leafB ?? 1.6, 4 + Math.floor(h3(seed, i, 48) * 2)); });
+  return { S, D, L, W };
+}
+// a small dark rose leaf on a short stalk: three leaflets (two at the sides, one at the end), solid, notched at the tips, lit up-right
+export function roseLeaf(im, x, y, ang, b = 1.6, L = 4) {
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  for (let s = 0; s < 2; s++) T(im, Math.round(x + dx * s), Math.round(y + dy * s), BK, 2);
+  const lobe = (cx, cy, ax, ay, rx, ry) => { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const X = Math.round(cx) + i, Y = Math.round(cy) + j, px = X - cx, py = Y - cy, s = px * ax + py * ay, t = -px * ay + py * ax;
+    if ((s * s) / (rx * rx) + (t * t) / (ry * ry) > 1) continue; const l = px * 0.7 - py * 0.7; T(im, X, Y, l > 0.4 ? GR : LF, l > 0.4 ? b + 0.4 : l < -0.4 ? b + 0.6 : b + 1.2); } };
+  for (const sd of [-1, 1]) { const a = ang + sd * 0.75, ax = Math.cos(a), ay = Math.sin(a); lobe(x + dx * 2 + ax * 1.8, y + dy * 2 + ay * 1.8, ax, ay, 1.7, 1.0); }
+  lobe(x + dx * (L + 0.4), y + dy * (L + 0.4), dx, dy, 2.0, 1.15);
+}
+
+// ---------------------------------------------------------------- the glazing family's one grid (cv_glazing, cv_briar_burst, cv_algae_glass)
+// bars 4 px at GXS (cv_glazing's ~21 px pitch), putty a pixel either side, the panes lapped (no transoms) at the same rows in every bay
+export const GXS = [0, 21, 42, 64, 85, 106, 128], GJIT = [0, 2, 0, -2, 1, 0];
+export const glazeLaps = (b) => [0, 26, 51, 77, 102].map((y) => y + GJIT[b]);
+// the panes of the grid: [{ b, q, x, y, w, h }] (x, y the pane's top-left inside the putty; h to the next lap, wrapping)
+export function glazePanes(S = 128) { const out = []; for (let b = 0; b < 6; b++) { const x0 = GXS[b] + 5, w = GXS[b + 1] - GXS[b] - 6, laps = glazeLaps(b);
+  laps.forEach((ly, q) => out.push({ b, q, x: x0, y: ly, w, h: (q < 4 ? laps[q + 1] : laps[0] + S) - ly })); } return out; }
+
+// ---------------------------------------------------------------- glass that carries light (the flat-pane fills)
+// a pane seen from inside at night: the moonlight it lets through is a soft value from the top (o.from: 'top') or the upper right, in
+// two or three hard bands; one or two hard reflection streaks run up-right across some panes; o.dim steps it all down
+export function paneT(im, x, y, w, h, seed, o = {}) {
+  const v = h3(x, y, seed), R = o.R || (v < 0.5 ? LF : GR), b = (o.b ?? (R === LF ? 1.6 : 1)) - (o.dim ?? 0);
+  const k = v < 0.33 ? 0.9 : v < 0.7 ? 0.6 : 0.3;                                             // how much moon this pane lets through
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const f = (j / h) * 0.8 + (1 - i / Math.max(1, w - 1)) * 0.35;  // 0 at the upper right
+    let t = b + (f < 0.22 ? k : f < 0.5 ? k * 0.45 : f > 0.92 ? -0.5 : 0); if (i === w - 1) t += 0.4; T(im, x + i, y + j, R, t); }
+  const ns = o.streaks ?? (h3(y, x, seed + 1) < 0.45 ? 1 + (h3(x, seed, 5) < 0.3 ? 1 : 0) : 0);
+  for (let s = 0; s < ns; s++) { const c0 = Math.floor(h3(s, x + y, seed + 2) * (w + h * 0.6)), sw = 1 + (h3(s, seed, 3) < 0.4 ? 1 : 0);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const d = i + j * 0.6 - c0; if (d >= 0 && d < sw) lift(im, x + i, y + j, 1); } }
+}
+// what a stone leaves of a pane: a few jagged triangles of glass still held in the putty round the hole (bigger at the corners), their
+// broken edges lit where they face up-right (a moon glint at one apex), dark where they face down-left; R/b the glass's ramp and tone
+export function teeth(im, x, y, w, h, seed, o = {}) {
+  const S = im.w, M = new Set(), R = o.R || FL, b = o.b ?? 0.9, key = (X, Y) => wrap(X, S) + ',' + wrap(Y, S), apexes = [];
+  const shard = (edge, pos, base, depth, skew) => { for (let d = 0; d < depth; d++) { const f = 1 - d / depth, c = pos + base / 2 + skew * d, hw = (base / 2) * f;
+      for (let u = Math.floor(c - hw); u <= Math.ceil(c + hw - 1); u++) { if (u < 0 || u >= (edge % 2 ? h : w)) continue; const [X, Y] = edge === 0 ? [x + u, y + d] : edge === 1 ? [x + w - 1 - d, y + u] : edge === 2 ? [x + u, y + h - 1 - d] : [x + d, y + u]; M.add(key(X, Y)); } }
+    const ad = depth - 1, ac = Math.round(pos + base / 2 + skew * ad); apexes.push(edge === 0 ? [x + ac, y + ad] : edge === 1 ? [x + w - 1 - ad, y + ac] : edge === 2 ? [x + ac, y + h - 1 - ad] : [x + ad, y + ac]); };
+  for (let e = 0; e < 4; e++) { const len = e % 2 ? h : w, n = 1 + Math.floor(h3(e, seed, 601) * (e === 2 ? 3 : 2.4)); let pos = Math.floor(h3(seed, e, 602) * 3);
+    for (let k = 0; k < n && pos < len - 2; k++) { const corner = pos < 2 || k === n - 1, base = 3 + Math.floor(h3(k, e + seed, 603) * (corner ? 7 : 5)), depth = 2 + Math.floor(h3(e, k + seed, 604) * (corner ? 6 : 4)), skew = (h3(k, seed, 605 + e) - 0.5) * 1.1;
+      shard(e, Math.min(pos, len - base), base, depth, skew); pos += base + 1 + Math.floor(h3(seed, k + e, 606) * Math.max(2, len / n - base)); } }
+  for (const k of M) { const [X, Y] = k.split(',').map(Number), up = !M.has(key(X, Y - 1)), rt = !M.has(key(X + 1, Y)), dn = !M.has(key(X, Y + 1)), lt = !M.has(key(X - 1, Y));
+    const inner = (up && Y > y) || (rt && X < x + w - 1), shade = (dn && Y < y + h - 1) || (lt && X > x);
+    T(im, X, Y, R, inner && !shade ? b + 1.2 : shade && !inner ? b - 0.6 : b); }
+  apexes.forEach(([X, Y], i) => { if (i % 2 === 0 && M.has(key(X, Y))) T(im, X, Y, MO, 0); });
+  return M;
+}
+
+// ---------------------------------------------------------------- floors in section (critics' round 1)
+// a course of tiles seen in section along the torus: widths (summing to S) from x0, each tile d rows deep: row 0 its worn top (the
+// top value, FS 5, a step less on dark-fired tiles), the body FS 3 (the firing shifts it half a step), its east arris lit, its west dark;
+// 1 px lime joints; the dark line of the bed joint under the course (row d). o.skip(i) leaves tile i for the caller. Returns the tiles
+export function tileCourse(im, x0, widths, d, seed, o = {}) {
+  const S = im.w, tiles = []; let x = x0;
+  widths.forEach((w, i) => { const v = h3(i, seed, 701), R = v < 0.1 ? RU : FS, b = R === RU ? 2 : 3 + (v < 0.3 ? -0.4 : v > 0.82 ? 0.4 : 0), t0 = { i, x, w, v, R, b };
+    tiles.push(t0); if (!(o.skip && o.skip(i))) for (let j = 0; j < d; j++) for (let k = 0; k < w; k++) { const X = x + k;
+      if (k === w - 1) { T(im, X, j, GM, j === 0 ? 1 : 0); continue; }                                                     // the joint
+      let t = b; if (j === 0) { T(im, X, j, R === RU ? RU : FS, R === RU ? 3 : v < 0.3 ? 4 : 5); continue; }
+      if (k === w - 2) t += 0.6; else if (k === 0) t -= 0.6; if (j === d - 1) t -= 0.5; if (o.t) t += o.t(i, k, j) || 0; T(im, X, j, R, t); }
+    x += w; });
+  for (let X = 0; X < S; X++) T(im, X, d, EA, 0);
+  return tiles;
+}
+// clean single pixels out of rows y0..y1: a pixel unlike all eight neighbours takes the commonest of them
+export function despeckle(im, y0 = 0, y1 = im.h) { const S = im.w, src = Uint32Array.from(im.d);
+  for (let y = y0; y < y1; y++) for (let x = 0; x < S; x++) { const c = src[wrap(y, S) * S + wrap(x, S)], cnt = new Map(); let same = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (!i && !j) continue; const n = src[wrap(y + j, S) * S + wrap(x + i, S)]; if (n === c) same++; cnt.set(n, (cnt.get(n) || 0) + 1); }
+    if (!same) { let best = c, bn = 0; for (const [k, v] of cnt) if (v > bn) { bn = v; best = k; } im.d[wrap(y, S) * S + wrap(x, S)] = best; } }
+  return im; }
+
+// ---------------------------------------------------------------- shelving fills (critics' round 1)
+// a shelving fill is 256 square in bays of different shelf heights (the bays' shelves staggered), each shelf laid with groups and gaps
+// lay(x0, x1, seed, pick): walk a shelf run from x0 to x1; pick(k, v, room) -> { w, draw(x) } (or null to leave the rest bare) for the
+// k-th group with room px left; 2..6 px between groups, now and then a bare stretch of shelf
+export function lay(x0, x1, seed, pick) {
+  let x = x0 + 1 + Math.floor(h3(x0, seed, 11) * 7);
+  for (let k = 0; k < 40 && x < x1 - 5; k++) {
+    if (k > 0 && h3(k, seed, 14) < 0.18) { x += 9 + Math.floor(h3(k, seed, 15) * 20); continue; }
+    const g = pick(k, h3(k, seed, 12), x1 - x - 1); if (!g) break; if (g.w > x1 - x - 1) continue;
+    g.draw(x); x += g.w + 2 + Math.floor(h3(k, seed, 13) * 5); }
+}
+// the shelves of a bay with the clear height over each: [{ y, clear }] (the bay's shelves wrap: the first one's clear runs up to the last)
+export const shelvesOf = (ys, S, th = 4) => ys.map((y, i) => ({ y, clear: y - (i ? ys[i - 1] : ys[ys.length - 1] - S) - th }));
+// board edges for a boarded back of about pitch p that wraps on S (the boards differ by a pixel, so none falls at the seam)
+export const boards = (S, p) => { const n = Math.round(S / p), xs = []; for (let i = 0; i <= n; i++) xs.push(Math.round((i * S) / n)); return xs; };

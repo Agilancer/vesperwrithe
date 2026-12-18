@@ -251,3 +251,22 @@ export function wheel(img, cx, cy, r, o = {}) { const n = o.n ?? 10, R = o.R || 
     else if (d > r - rt - rf) img.px(x, y, idx(R, b + (d > r - rt - 1 ? 0 : -1) + (l > 0.4 ? 1 : l < -0.4 ? -1 : 0)));
     else if (d <= hub) img.px(x, y, d < hub * 0.45 ? idx(TR, 1) : idx(o.HR || R, b + (l > 0.1 ? 1 : -1) + 1)); }
   return img; }
+
+// a stinging nettle (critics' round 1): a square stem 2 px (its west face a step darker) rising with a lean, its top drooping over; at every node an
+// opposite pair of serrated leaves hanging out and down (drawn leaves, 5, 4 and 3 px, smaller up the stem: the upper edge cut in 2 px steps lit a
+// tone up, the under edge a tone down, a pointed tip); a small pair at the drooping tip; o.catkins hang strands from the upper axils.
+// R a ramp whose b is the body (NT here with b 2; Z.flesh with b 1). Returns nothing.
+const FRONT = [['ab', 'bb', 'ba', 'cb', '.c'], ['ab', 'ba', 'cb', '.c']], NETTLE_LEAF = [['aa...', 'bbaa.', '.bbba', '..bc.', '...c.'], ['aa..', 'bba.', '.bba', '..c.'], ['aa.', 'bba', '.c.']];
+export function nettle(img, x0, fy, h, lean, R, b, o = {}) { const seed = o.seed ?? 1, sd = lean >= 0 ? 1 : -1, pts = []; let x = x0 + 0.5, y = fy + 0.5;
+  for (let s = 0; s <= h * 1.12; s += 0.5) { const u = s / h, bend = Math.max(0, (u - 0.84) / 0.24), th = -Math.PI / 2 + lean * 0.08 + sd * Math.PI * 0.5 * Math.pow(bend, 1.3); pts.push([x, y, u]); x += Math.cos(th) * 0.5; y += Math.sin(th) * 0.5; }
+  const T = { a: b + 1, b, c: b - 1 }, lf = (X, Y, d, n) => NETTLE_LEAF[n].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') img.px(X + d * i, Y + j, idx(R, T[ch])); }));
+  // the stem
+  for (const [px, py, u] of pts) { const X = Math.round(px - 0.5), Y = Math.round(py - 0.5); if (u < 0.8) { img.px(X, Y, idx(R, b - 1)); img.px(X + 1, Y, idx(R, b)); } else img.px(X, Y, idx(R, b)); }
+  // the nodes: opposite pairs, big below, small above; strands from the upper axils
+  let k = 0; for (let s = 4 + (seed % 2); s < h * 0.86; s += 6 + ((k + seed) % 2), k++) { const p = pts[Math.min(pts.length - 1, Math.round(s / 0.5))], u = p[2], n = u < 0.4 ? 0 : u < 0.68 ? 1 : 2, X = Math.round(p[0] - 0.5), Y = Math.round(p[1] - 0.5);
+    // each next pair turned a quarter: one leaf of it out to the side, the other hanging down in front of the stem
+    if (k % 2 === 0) { lf(X + 2, Y, 1, n); lf(X - 1, Y, -1, n); } else { const d = (k + seed) % 4 < 2 ? 1 : -1; lf(d > 0 ? X + 2 : X - 1, Y, d, n); FRONT[Math.min(n, 1)].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') img.px(X + i, Y + 1 + j, idx(R, T[ch])); })); }
+    if (o.catkins && u > 0.4 && (k + seed) % 2 === 0) { const cxs = X + (k % 2 ? 2 : -1), cy = Y + 2; for (let j = 0; j < 4; j++) img.px(cxs + (j > 1 ? (k % 2 ? 1 : -1) : 0), cy + j, idx(R, j < 2 ? b + 1 : b)); } }
+  // the drooping tip: a small pair under the bend
+  const t = pts[pts.length - 1]; lf(Math.round(t[0] - 0.5) + (sd > 0 ? 0 : 0), Math.round(t[1] - 0.5), sd, 2);
+}

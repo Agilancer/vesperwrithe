@@ -1,7 +1,7 @@
 // Thorn Conservatory extras, part c: the columns (white cast iron, a briar-throttled one, the flue's brick pier, a lattice pier, the water
 // standpipe) and the two lights (a glasshouse paraffin lamp on its wall bracket; the stoker's hurricane lantern hung from a purlin clamp).
-import { D, H, hl, vl, rc, on, box, drum, bolt, flake, rustRun, pipeH, pipeV, lathe, strut, cane, leaf, hip, headerBond, idx, step, cylTone,
-  painted, paintedCol, wickFlame, DP, ST, IR, BK, GR, LF, MS, MO, FL, FS, DT, RU, BN, PW, GZ, SL, LD, BR, CANE } from './_extras_kit.mjs';
+import { D, H, hl, vl, rc, on, box, drum, bolt, flake, rustRun, pipeH, pipeV, lathe, strut, cane, leaf, hip, idx, step, cylTone,
+  painted, paintedCol, wickFlame, spline, DP, ST, IR, BK, GR, LF, MS, MO, FL, FS, EA, DT, RU, BN, PW, GZ, SL, LD, BR, CANE } from './_extras_kit.mjs';
 
 const litOf = (x, y, cx, cy) => (x + 0.5 - cx) * 0.6 - (y + 0.5 - cy) * 0.8;
 // the column's common parts: a plinth, a torus, the shaft, a collar; returns nothing
@@ -12,17 +12,28 @@ function colBase(img, cx, F, sh) { box(img, cx - 7, F - 5, 14, 6, PW, 1, { hi: 2
 // a cast leaf blade (painted iron): a tapering stroke lit on its upper side
 const blade = (img, pts, w = 2.4, b = 2) => cane(img, pts, w, { R: PW, b, thorns: false, taper: 0.75, n: 8 });
 
-// ---- 1. a slim cast-iron column with a palm-leaf capital: plinth, torus, a plain shaft with a collar, the necking, a bell clad in cast
-// fronds that curl out and droop, the abacus that takes the roof's purlin
-const leafColumn = D('ex_leaf_column', 'Slim iron column with a leaf capital', 'floor', 28, 128, (img) => { const F = 127, cx = 14;
+// ---- 1. a slim cast-iron column with an acanthus capital: plinth, torus, a plain shaft with a collar, the necking, a dark bell clad in
+// cast acanthus (a front leaf whose tip rolls forward over a shadow, two side leaves, and the corner leaves curling out into hooks under
+// the abacus's corners), each leaf's edge cut into three or four lobes, the abacus that takes the roof's purlin
+// a cast acanthus leaf along its midrib (base -> tip): half-width hw0 tapering, its edge cut into `lobes` lobes (each widening toward
+// the tip, then a notch back: 2..3 px steps), the midrib a shade line, the half toward the light lit, the lit rim a tone up
+function acanthus(img, pts, hw0, lobes, o = {}) { const S = spline(pts, 16), n = S.length, D = [0];
+  for (let k = 1; k < n; k++) D.push(D[k - 1] + Math.hypot(S[k][0] - S[k - 1][0], S[k][1] - S[k - 1][1])); const L = D[n - 1] || 1, ext = o.lobeTo ?? 0.8;
+  for (let k = 0; k < n; k++) { const u = D[k] / L, a = S[Math.max(0, k - 1)], c = S[Math.min(n - 1, k + 1)], tl = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, tx = (c[0] - a[0]) / tl, ty = (c[1] - a[1]) / tl, nx = -ty, ny = tx;
+    const f = u < ext ? (u / ext * lobes) % 1 : 1, hw = Math.max(0.6, hw0 * (1 - u * 0.8) * (u < ext ? 0.62 + 0.5 * f : 0.7));
+    for (let sv = -hw; sv <= hw + 1e-6; sv += 0.5) { const X = Math.round(S[k][0] + nx * sv), Y = Math.round(S[k][1] + ny * sv), lit = (nx * sv) * 0.7 - (ny * sv) * 0.7 > 0, edge = Math.abs(sv) > hw - 0.8;
+      let t = lit ? 3 : 2; if (Math.abs(sv) < 0.5 && hw > 1.4) t = 1; else if (edge) t = lit ? 4 : 1; if (edge && f < 0.2) t -= 1; if (hw < 1.2) t = lit ? 4 : 3; img.px(X, Y, idx(PW, t + (o.dim ?? 0))); } } }
+const leafColumn = D('ex_leaf_column', 'Slim iron column with an acanthus capital', 'floor', 28, 128, (img) => { const F = 127, cx = 14;
   colBase(img, cx, F, 106); drum(img, cx - 4, F - 46, 8, 3, PW, 2); rustRun(img, cx + 2, F - 43, 7, { w2: false });
-  drum(img, cx - 4, F - 108, 8, 2, PW, 2); lathe(img, cx, [[F - 121, 7], [F - 117, 6], [F - 113, 4.5], [F - 109, 3.5]], PW, 2, { smooth: true });
-  // the bell's cast palm leaves: ribs up it, a darker cleft between, their tips curled out over the abacus's lip
-  for (let y = F - 120; y < F - 109; y++) for (let x = cx - 7; x < cx + 7; x++) { if (!img.a(x, y)) continue; const k = ((x - cx + 9) % 3 + 3) % 3; if (k === 0) img.px(x, y, idx(PW, x < cx ? 0 : 1)); else if (k === 2 && x >= cx) img.px(x, y, idx(PW, 4)); }
-  for (const sd of [-1, 1]) { const x0 = sd < 0 ? cx - 9 : cx + 7; rc(img, x0, F - 122, 2, 2, idx(PW, sd > 0 ? 4 : 2)); img.px(sd < 0 ? x0 : x0 + 1, F - 120, idx(PW, sd > 0 ? 3 : 1)); img.px(sd < 0 ? x0 : x0 + 1, F - 119, idx(PW, sd > 0 ? 2 : 0)); }
-  for (const x of [cx - 4, cx - 1, cx + 2]) { rc(img, x, F - 123, 2, 1, idx(PW, 3)); }
-  box(img, cx - 8, F - 124, 16, 3, PW, 2, { hi: 2 }); box(img, cx - 6, F - 127, 12, 3, PW, 1, { hi: 1 });
-  flake(img, cx - 12, F - 124, 24, 16, { seed: 17, dens: 0.16, cw: 3, ch: 2 });
+  drum(img, cx - 4, F - 108, 8, 2, PW, 2); lathe(img, cx, [[F - 121, 6.5], [F - 115, 5], [F - 109, 3.5]], PW, 0, { smooth: true, topHi: 0 });
+  // the corner leaves, up and out to the abacus's corners, curling over into hooks
+  for (const sd of [-1, 1]) acanthus(img, [[cx + sd * 3, F - 110], [cx + sd * 6, F - 115], [cx + sd * 8.5, F - 119.5], [cx + sd * 10.5, F - 120.5], [cx + sd * 11, F - 118.5], [cx + sd * 10, F - 117.5]], 3.4, 3, { lobeTo: 0.62, dim: -1 });
+  // the side leaves and the front leaf, whose tip rolls forward: a lit roll, the shadow under it
+  for (const sd of [-1, 1]) acanthus(img, [[cx + sd * 1.5, F - 109], [cx + sd * 4.5, F - 113], [cx + sd * 6.5, F - 116], [cx + sd * 7.5, F - 115]], 2.8, 3, { lobeTo: 0.75 });
+  acanthus(img, [[cx, F - 108], [cx, F - 113], [cx, F - 118]], 4.2, 4, { lobeTo: 0.95 });
+  hl(img, cx - 2, F - 121, 4, idx(PW, 3)); img.px(cx + 1, F - 121, idx(PW, 4)); hl(img, cx - 3, F - 120, 6, idx(PW, 3)); img.px(cx - 3, F - 120, idx(PW, 2)); rc(img, cx + 1, F - 120, 2, 1, idx(PW, 4)); hl(img, cx - 3, F - 119, 6, idx(PW, 2)); img.px(cx + 2, F - 119, idx(PW, 3)); hl(img, cx - 2, F - 118, 4, idx(PW, 0));
+  box(img, cx - 11, F - 124, 22, 3, PW, 2, { hi: 2 }); box(img, cx - 7, F - 127, 14, 3, PW, 1, { hi: 1 });
+  flake(img, cx - 11, F - 124, 22, 3, { seed: 17, dens: 0.16, cw: 3, ch: 2 });
 });
 
 // ---- 2. a column the briar has climbed: the plain shaft, a cane spiralling up it (round the back darker, across the front with its
@@ -42,14 +53,26 @@ const briarColumn = D('ex_briar_column', 'Briar-wrapped iron column', 'floor', 3
   for (const [x, y] of [[cx - 3, F - 2], [cx + 5, F - 1]]) { rc(img, x, y, 3, 2, BK[1]); img.px(x + 2, y, CANE[2]); }
 });
 
-// ---- 3. the flue's brick pier: header bond on a slate plinth, a soot door to sweep it, two iron bands with their cotters, a slate cap and
-// the iron flue pipe going on up through the roof
-const fluePier = D('ex_flue_pier', 'Brick flue pier', 'floor', 30, 128, (img) => { const F = 127, X0 = 4, W = 22, cx = X0 + W / 2, top = F - 108;
-  headerBond(img, X0, top, W, 104, 7); for (let y = top; y < F - 3; y++) { img.px(X0, y, step(img.get(X0, y), -1)); img.px(X0 + W - 1, y, step(img.get(X0 + W - 1, y), 1)); }
+// ---- 3. the flue's brick pier: the flue wall's brick (8 px courses, garden-wall bond: three stretcher courses to a header course,
+// stretchers 16 and headers 8, a dark one in six) on a slate plinth; where the fire's heat came through, the brick has burnt blue: a
+// patch over the soot door and the header course under the cap, each burnt brick whole (a glaze lit on its top). A soot door to sweep it,
+// two iron bands with their cotters, a slate cap and the iron flue pipe going on up through the roof
+const BLUE = [DP[1], IR[1], IR[2], ST[3]];
+const fluePier = D('ex_flue_pier', 'Brick flue pier, its brick burnt blue by the heat', 'floor', 30, 128, (img) => { const F = 127, X0 = 4, W = 22, cx = X0 + W / 2, top = F - 108, doorY = F - 30;
+  for (let y = top; y < F - 3; y++) { const r = Math.floor((y - top) / 8), j = (y - top) % 8, kind = r % 4 === 1 ? 'h' : 's', Lb = kind === 'h' ? 8 : 16, off = kind === 'h' ? 4 : (r % 2) * 8 + 3;
+    for (let i = 0; i < W; i++) { const x = X0 + i, xx = i + off, nb = Math.floor(xx / Lb), kx = xx % Lb;
+      if (j === 7 || kx === Lb - 1) { img.px(x, y, FS[0]); continue; }
+      const v = H(nb, r, 41), bcx = X0 + nb * Lb - off + Lb / 2, bcy = top + r * 8 + 4, near = Math.hypot((bcx - cx) / 1.4, bcy - (doorY - 10));
+      const burnt = (r === 1) || (near < 15 && H(nb, r, 43) < 0.75) || (near < 24 && H(nb, r, 47) < 0.3);
+      let R = FS, t = v < 0.17 ? 1 : v > 0.84 ? 3 : 2; if (burnt) { R = BLUE; t = v < 0.3 ? 1 : 2; } else if (v < 0.17) { R = EA; t = 2; }
+      if (j === 0) t += 1; else if (j === 6) t -= 1; if (kx === Lb - 2 && j < 6) t += burnt ? 0 : 1; else if (kx === 0) t -= 1;
+      if (burnt && j === 0 && kx >= Lb - 5 && kx < Lb - 2) t = 3;
+      img.px(x, y, idx(R, Math.max(0, t))); } }
+  for (let y = top; y < F - 3; y++) { img.px(X0, y, step(img.get(X0, y), -1)); img.px(X0 + W - 1, y, step(img.get(X0 + W - 1, y), 1)); }
   box(img, X0 - 1, F - 3, W + 2, 4, SL, 2, { hi: 2 }); for (let x = X0 - 1; x < X0 + W + 1; x++) if (H(x >> 1, 3, 2) > 0.5) img.px(x, F, GR[1]);
-  // soot door: frame, plate, hinge, turn-button; soot licked up the brick over it
-  for (let y = F - 40; y < F - 30; y++) for (let x = cx - 6; x < cx + 6; x++) if (H(x >> 1, y >> 1, 4) > 0.3 + (F - 30 - y) * 0.06) img.px(x, y, step(img.get(x, y), -1));
-  box(img, cx - 6, F - 30, 12, 11, IR, 1, { hi: 1 }); box(img, cx - 4, F - 28, 8, 7, IR, 2, { hi: 2 }); rc(img, cx - 5, F - 27, 2, 2, IR[3]); rc(img, cx - 5, F - 24, 2, 2, IR[3]); img.px(cx + 2, F - 25, IR[4]); img.px(cx + 3, F - 25, IR[3]);
+  // soot door: frame, plate, hinge, turn-button; soot licked up the brick over it in a band two courses high
+  for (let y = doorY - 12; y < doorY; y++) for (let x = cx - 7; x < cx + 7; x++) if (H(x >> 1, y >> 1, 4) > 0.25 + (doorY - y) * 0.06 - (Math.abs(x + 0.5 - cx) < 4 ? 0.2 : 0)) img.px(x, y, step(img.get(x, y), -1));
+  box(img, cx - 6, doorY, 12, 11, IR, 1, { hi: 1 }); box(img, cx - 4, doorY + 2, 8, 7, IR, 2, { hi: 2 }); rc(img, cx - 5, doorY + 3, 2, 2, IR[3]); rc(img, cx - 5, doorY + 6, 2, 2, IR[3]); img.px(cx + 2, doorY + 5, IR[4]); img.px(cx + 3, doorY + 5, IR[3]);
   for (const [x, y] of [[X0 + 3, F - 10], [X0 + 15, F - 8], [X0 + 9, F - 13]]) { img.px(x, y, BN[0]); img.px(x + 1, y, BN[0]); img.px(x + 1, y + 1, DT[2]); }
   // the iron bands: proud of the brick, a cotter at the east
   for (const by of [F - 56, F - 90]) { for (let x = X0 - 1; x < X0 + W + 1; x++) { img.px(x, by, IR[3]); img.px(x, by + 1, IR[1]); } rc(img, X0 + W, by - 1, 2, 4, IR[2]); img.px(X0 + W + 1, by - 1, IR[4]); rustRun(img, X0 + W - 3, by + 2, 6, { w2: false }); }

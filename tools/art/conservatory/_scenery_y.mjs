@@ -12,7 +12,7 @@
 //                                                    marker rings; a socket on the loop's foot weeping lime and dripping
 //  sc_seedling_shelf Seedling shelf on rods    64x54  a plank slung on four iron rods from the roof: seed pans of pricked-out seedlings, thumb pots,
 //                                                    one leggy seedling flopped over, a pane laid on a pan to keep the damp in, a label stick
-//  sc_tie_boss      Tie-rod boss and old nest  60x50  the cast boss where the roof's tie-rods meet (a pierced quatrefoil, an acorn drop), painted and
+//  sc_tie_boss      Tie-rod boss and old nest  60x50  the cast ring boss where the roof's tie-rods meet (four eyes, hex nuts, an acorn drop), painted and
 //                                                    flaking; an old nest of twigs and moss stuffed in the crook above it, a dead cane caught on a rod
 import { mk, item, over, step, shade, stepAt, block, bar, bolt, nut, ring, disc, path, cord, rod, bend, links, ceilEye, hook, board, flake, rustRun, rustSpot,
   weep, pane, leaf, cane, briarLeaf, frond, scrawl, lathe, Img, H, idx, cl, LX, LY, OL, PW, GZ, TC, BRI, BRS, I, RU, BZ, GD, WD, BK, LF, GR, ST, DP, MO,
@@ -185,27 +185,36 @@ const seedlingShelf = () => mk(64, 54, (img) => { const sy = 44;
   return []; });
 
 // ------------------------------------------------------------ sc_tie_boss
-// two tie-rods down out of the vault's corners and a king rod meeting at a cast boss: a pierced quatrefoil with a knop in the middle and an acorn
-// drop under it (rounded, it points at nothing); painted, flaking, a rust run; an old nest of twigs, straw and moss in the crook above the boss,
-// a dead briar cane caught round the west rod
-const tieBoss = () => mk(60, 50, (img) => { const cx = 30, cy = 28;
-  rod(img, 1, 0, cx - 5, cy - 4, 3, PW, 2); rod(img, 59, 0, cx + 5, cy - 4, 3, PW, 2); rod(img, cx, 0, cx, cy - 6, 3, PW, 2);
-  // the boss
-  disc(img, cx, cy, 7.2, PW, 2, { rim: 1.5 }); ring(img, cx, cy, 4.6, 5.8, PW, 2);
-  for (const [dx, dy] of [[0, -3.5], [3.5, 0], [0, 3.5], [-3.5, 0]]) { const X = Math.round(cx + dx - 1), Y = Math.round(cy + dy - 1); for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) img.px(X + i, Y + j, DP[0]); img.px(X + 1, Y - 1, PW[4]); }
-  disc(img, cx, cy, 2.1, PW, 3); img.px(cx, cy - 1, PW[5]);
-  lathe(img, cx, cy + 7, [[0, 1.8], [1, 2.6], [2, 2], [3, 3], [5, 3.3], [7, 2.6], [8, 1.4]], PW, 2);
-  flake(img, cx - 8, cy - 8, 17, 18, 6, 0.4); flake(img, 0, 0, 60, 24, 9, 0.18); rustRun(img, cx - 2, cy + 6, 5);
-  // the nest in the crook: a dark mass, twigs laid round it, straw ends, moss
-  const nx = cx, ny = cy - 12;
-  for (let y = ny - 5; y <= ny + 5; y++) for (let x = nx - 10; x <= nx + 10; x++) { const e = ((x + 0.5 - nx) / 10) ** 2 + ((y + 0.5 - ny) / 5.5) ** 2; if (e > 1) continue; img.px(x, y, H(x >> 1, y, 7) > 0.5 ? BK[0] : RG[1]); }
-  for (let k = 0; k < 34; k++) { const a = (H(k, 1, 3) - 0.5) * 1.1 + (k % 5 === 0 ? 0.5 : 0), L = 4 + Math.floor(H(k, 2, 3) * 6), x0 = nx - 10 + H(k, 3, 3) * 18 - L / 2 * Math.cos(a) + 2, y0 = ny - 5 + H(k, 4, 3) * 10;
+// two tie-rods down out of the vault's corners and a king rod meeting at a cast ring boss: a solid round boss with a raised moulded ring on its face,
+// four cast ribs and a hex bolt head through the middle (no piercing), four eyes cast on its edge (the three rods' and one under it for the acorn drop), each rod's end through its
+// eye under a hex nut; painted, flaking, a rust run. An old nest of twigs, straw and moss sits BESIDE it, in the crook of the east rod; a dead briar
+// cane caught round the west rod
+const tieBoss = () => mk(60, 50, (img) => { const cx = 26, cy = 24, EYE = 8.4;
+  const eye = (a) => [cx + Math.cos(a) * EYE, cy + Math.sin(a) * EYE], aNW = -Math.PI * 0.75, aNE = -Math.PI * 0.27, aN = -Math.PI / 2, aS = Math.PI / 2;
+  const [wx, wy] = eye(aNW), [ex, ey] = eye(aNE), [nx0, ny0] = eye(aN);
+  rod(img, 1, 0, wx, wy, 3, PW, 2); rod(img, 59, 0, ex, ey, 3, PW, 2); rod(img, nx0, 0, nx0, ny0, 3, PW, 2);
+  // the four eyes on the boss's edge, then the boss over their roots
+  for (const a of [aNW, aNE, aN, aS]) { const [x, y] = eye(a); disc(img, x, y, 2.8, PW, 1); }
+  disc(img, cx, cy, 7, PW, 2, { rim: 1.5 }); ring(img, cx, cy, 4.2, 5.4, PW, 3);
+  // its face: four cast ribs from the middle out toward the eyes, a hex bolt head through the middle
+  for (const a of [-Math.PI * 0.75, -Math.PI * 0.27, -Math.PI / 2, Math.PI / 2]) for (let r = 1.5; r < 4.2; r += 0.5) { const X = Math.round(cx + Math.cos(a) * r - 0.5), Y = Math.round(cy + Math.sin(a) * r - 0.5); img.px(X, Y, PW[3]); }
+  nut(img, cx - 2, cy - 2, PW, 3); img.px(cx - 1, cy + 1, PW[1]);
+  // each rod's nut on its eye
+  for (const a of [aNW, aNE, aN]) { const [x, y] = eye(a); nut(img, Math.round(x - 1.5), Math.round(y - 1.5), PW, 3); }
+  // the acorn drop from the south eye: its cup and the nut
+  const [sx, sy] = eye(aS); lathe(img, sx, sy + 2, [[0, 1.4], [1, 2.6], [2, 2.2], [3, 3], [5, 3.2], [7, 2.4], [8, 1.2]], PW, 2);
+  for (let x = Math.round(sx) - 3; x <= Math.round(sx) + 2; x++) img.px(x, Math.round(sy) + 4, PW[x > sx ? 3 : 1]);
+  flake(img, cx - 9, cy - 9, 19, 20, 6, 0.32); flake(img, 0, 0, 60, 18, 9, 0.18); rustRun(img, cx + 3, cy + 5, 6);
+  // the nest beside it, in the crook of the east rod: a dark mass, twigs laid round it, straw ends, moss
+  const nx = 46, ny = 10;
+  for (let y = ny - 4; y <= ny + 4; y++) for (let x = nx - 8; x <= nx + 8; x++) { const e = ((x + 0.5 - nx) / 8) ** 2 + ((y + 0.5 - ny) / 4.5) ** 2; if (e > 1) continue; img.px(x, y, H(x >> 1, y, 7) > 0.5 ? BK[0] : RG[1]); }
+  for (let k = 0; k < 26; k++) { const a = (H(k, 1, 3) - 0.5) * 1.1 + (k % 5 === 0 ? 0.5 : 0), L = 4 + Math.floor(H(k, 2, 3) * 5), x0 = nx - 8 + H(k, 3, 3) * 14 - L / 2 * Math.cos(a) + 2, y0 = ny - 4 + H(k, 4, 3) * 8;
     const c = [BK[2], BK[3], RG[2], RG[3], RB[2], BK[1]][Math.floor(H(k, 5, 3) * 6)];
-    for (let s = 0; s < L; s++) { const X = Math.round(x0 + Math.cos(a) * s), Y = Math.round(y0 + Math.sin(a) * s); if (((X + 0.5 - nx) / 11.5) ** 2 + ((Y + 0.5 - ny) / 6.5) ** 2 < 1) img.px(X, Y, c); } }
-  for (const [x, y, l] of [[nx - 6, ny + 5, 3], [nx + 2, ny + 6, 2], [nx + 7, ny + 4, 4]]) for (let j = 0; j < l; j++) img.px(x + (j > 1 ? 1 : 0), y + j, RB[3]);
-  for (const [x, y] of [[nx - 9, ny + 1], [nx - 8, ny + 2], [nx + 8, ny + 2], [nx + 9, ny + 1], [nx + 9, ny + 2]]) img.px(x, y, GR[2]);
+    for (let q = 0; q < L; q++) { const X = Math.round(x0 + Math.cos(a) * q), Y = Math.round(y0 + Math.sin(a) * q); if (((X + 0.5 - nx) / 9.5) ** 2 + ((Y + 0.5 - ny) / 5.5) ** 2 < 1) img.px(X, Y, c); } }
+  for (const [x, y, l] of [[nx - 5, ny + 4, 3], [nx + 1, ny + 5, 2], [nx + 6, ny + 3, 4]]) for (let j = 0; j < l; j++) img.px(x + (j > 1 ? 1 : 0), y + j, RB[3]);
+  for (const [x, y] of [[nx - 7, ny + 1], [nx - 6, ny + 2], [nx + 7, ny + 1], [nx + 8, ny + 1]]) img.px(x, y, GR[2]);
   // the dead cane on the west rod
-  cane(img, [[3, 0], [6, 5], [10, 7], [13, 11], [16, 12], [18, 16], [16, 19], [14, 17]], { w: 2, seed: 5, dead: true });
+  cane(img, [[3, 0], [6, 5], [10, 7], [12, 11], [13, 15], [11, 19], [9, 17]], { w: 2, seed: 5, dead: true });
   return []; });
 
 export const ITEMS = [
@@ -215,5 +224,5 @@ export const ITEMS = [
   item('sc_rise_lamp', 'A rise-and-fall paraffin lamp on a chain over two ceiling pulleys: a dim green glass shade, a brass font, the flame low in its chimney; its counterweight a little bronze bell (flames)', 'ceil', riseLamp),
   item('sc_pipe_loop', 'The heating main dropping out of the vault in an expansion loop on two roller hangers, painted marker rings on its legs, a socket on its foot weeping lime and dripping', 'ceil', pipeLoop),
   item('sc_seedling_shelf', 'A plank slung on four iron rods from the roof: a seed pan of pricked-out seedlings with a label stick, three thumb pots (one seedling leggy and flopped), a pan with a pane laid on it', 'ceil', seedlingShelf),
-  item('sc_tie_boss', 'The cast boss where the roof\'s tie-rods meet, a pierced quatrefoil with an acorn drop, painted and flaking; an old nest of twigs and moss in the crook above it, a dead briar cane caught on a rod', 'ceil', tieBoss),
+  item('sc_tie_boss', 'The cast ring boss where the roof\'s tie-rods meet: a moulded ring, ribs and a hex bolt head, four eyes on its edge, a hex nut on each rod end, an acorn drop, painted and flaking; an old nest of twigs and moss beside it in the crook of a rod, a dead briar cane caught on another', 'ceil', tieBoss),
 ];

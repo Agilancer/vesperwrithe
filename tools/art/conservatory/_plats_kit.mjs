@@ -12,7 +12,7 @@ export { mk, fillR, vfill, rc, gl, idx, hash, E, Z, HP, roleOf, flaky, ironPaint
 
 export const LF = E.leaf, GR = E.grass, VG = E.verdigris, BN = Z.bone, FB = Z.fleshB, IR = E.iron, RU = Z.rust, FS = E.firestone,
   BK = E.bark, RT = Z.rot, WD = E.wood, EA = E.earth, ST = E.stone, DP = E.deep, RB = Z.ragB, GM = Z.gambeson, MI = E.mist, FL = Z.flesh,
-  BL = E.blood, DT = Z.dirt;
+  BL = E.blood, DT = Z.dirt, WP = E.limeH;
 export const OL = E.leaf[0];                                        // the wing's outline ink
 export const P = (img, x, y, R, t) => img.px(x, y, idx(R, t));
 export const h3 = (a, b, s) => hash(a, b, s);
@@ -29,7 +29,9 @@ export function band(img, W, y, rows, o = {}) {
 // the walking line: row 0 (R, a), the bevel row 1 (R2, b), the dark lip row 2
 export function walk(img, W, R, a, R2 = R, b = a - 1) { for (let x = 0; x < W; x++) { P(img, x, 0, R, a); P(img, x, 1, R2, b); img.px(x, 2, OL); } return 3; }
 // members: (u, x, y) -> [R, t], u from -1 (shadow: west face, foot) to 1 (lit: east face, top)
-export const painted = (seed, amt = 0.12) => (u, x, y) => ironPaint(u, flaky(per(x), y, seed, amt, true));
+// white-painted iron on a ledge: the paint's lime grey a step down from the walls' bars (its lit face WP 1, body WP 0), so the walking
+// line (WP 2) stays the brightest thing on it
+export const painted = (seed, amt = 0.12) => (u, x, y) => ironPaint(u, flaky(per(x), y, seed, amt, true), 0);
 export const bare = (b = 2) => (u) => [IR, b + u * 0.9];
 export const timber = (b = 2) => (u) => [WD, b + u * 0.9];
 // a 2 x 2 rivet or bolt head, lit upper right
@@ -44,40 +46,53 @@ export function strut(img, xa, ya, xb, yb, pt, o = {}) {
 }
 // a curl of flat iron (3 x 3, open), turned by dir
 const CURL = ['.ab|c.d|.e.', 'ba.|d.c|.e.'];
-// a wall bracket under a tile (x0) from row y, h rows tall, by role: a bar under the ledge, an upright against the wall at the outer
-// end (the middle one central, a lone tile's two uprights and a foot bar, flat below), and between them a brace (style 'brace'),
-// an S of flat iron with curled ends ('scroll'), or a cast quadrant plate pierced with a roundel ('quad'); all inside x0+1..x0+14
+// a wall bracket under a tile (x0) from row y, h rows tall, by role, all inside x0+1..x0+14 and flat below (nothing points down):
+//  'brace'  a bar under the ledge, a bolted wall plate at the outer end (the middle one central) and a straight brace between them;
+//           a lone tile has its plate in the middle, a brace out to each end and a flat foot
+//  'scroll' a cast console: the top arm under the ledge, a vertical leg on its wall plate (the plate's bolted ears wider than the leg),
+//           and a C-scroll in the angle, its back bowed toward the corner, a volute curled in at each end (one on the leg, one under the
+//           arm), open below and beyond it (a lone tile and the middle: the leg central, a scroll each way, no bar between them)
+//  'quad'   a cast quadrant plate (a cavetto, broad at its head) pierced with a roundel; a lone tile's is a solid console narrowing to
+//           a flat foot, no hole
 export function bracket(img, x0, y, h, role, pt, style = 'brace') {
   const px = (x, yy, u) => { const [R, t] = pt(u, x, yy); P(img, x, yy, R, t); }, B = y + h - 1;
   if (style === 'quad') {
     for (let j = 0; j < h; j++) { const v = (j + 0.5) / h, k = 1 - Math.sqrt(1 - (1 - v) ** 2);           // a cavetto: broad at its head
       let xa, xb; if (role === 'w') { xa = x0 + 2; xb = x0 + 2 + Math.round(3 + 9 * k); } else if (role === 'e') { xb = x0 + 13; xa = x0 + 13 - Math.round(3 + 9 * k); }
-      else if (role === 'c') { const hw = Math.round(2 + 4.5 * k); xa = x0 + 7 - hw; xb = x0 + 8 + hw; } else { xa = x0 + 2 + (j === h - 1 ? 1 : 0); xb = x0 + 13 - (j === h - 1 ? 1 : 0); }
+      else if (role === 'c') { const hw = Math.round(2 + 4.5 * k); xa = x0 + 7 - hw; xb = x0 + 8 + hw; }
+      else { const hw = j === h - 1 ? 4 : Math.round(3 + 4 * k); xa = x0 + 7 - hw; xb = x0 + 8 + hw; }                     // the lone console, a flat foot
       for (let x = xa; x <= xb; x++) px(x, y + j, j === 0 ? 1 : j === h - 1 ? -1 : x === xb ? 0.9 : x === xa ? -0.9 : 0); }
-    const hx = role === 'w' ? x0 + 6 : role === 'e' ? x0 + 9 : x0 + 7.5, hy = y + Math.round(h * (role === 's' ? 0.5 : 0.36)), r = role === 's' ? 2.6 : 2.1;
+    if (role === 's') { for (let j = 2; j < h - 2; j++) { px(x0 + 8, y + j, 0.8); px(x0 + 7, y + j, -0.5); } return; }        // its rib, lit east
+    const hx = role === 'w' ? x0 + 6 : role === 'e' ? x0 + 9 : x0 + 7.5, hy = y + Math.round(h * 0.36), r = 2.1;
     for (let yy = hy - 3; yy <= hy + 3; yy++) for (let x = Math.floor(hx - 3); x <= hx + 3; x++) { const d = Math.hypot(x + 0.5 - hx - 0.5, yy + 0.5 - hy - 0.5);
       if (d < r - 0.6) img.px(x, yy, OL); else if (d < r + 0.5 && img.a(x, yy) >>> 0) { const lit = (x - hx) - (yy - hy) < 0; px(x, yy, lit ? 1 : -1); } }
     return;
   }
   for (let x = x0 + 1; x <= x0 + 14; x++) { px(x, y, 1); px(x, y + 1, -0.6); }
-  const ups = role === 'w' ? [x0 + 2] : role === 'e' ? [x0 + 11] : role === 'c' ? [x0 + 6] : [x0 + 2, x0 + 11];
-  for (const ux of ups) { for (let yy = y + 2; yy <= B; yy++) for (let i = 0; i < 3; i++) px(ux + i, yy, yy === B ? -1 : i === 0 ? -1 : i === 2 ? 1 : 0);
-    if (h >= 9) { rivet(img, ux + 1, y + 3, IR, 1.6); rivet(img, ux + 1, B - 3, IR, 1.6); } }
-  if (role === 's') for (let x = x0 + 2; x <= x0 + 13; x++) { px(x, B - 1, 0.4); px(x, B, -1); }
+  if (style === 'scroll') {
+    const mid = role !== 'w' && role !== 'e', lw = mid ? 4 : 3, lx = role === 'w' ? x0 + 2 : role === 'e' ? x0 + 11 : x0 + 6;
+    for (const [ya, yb] of [[y + 2, y + 5], [B - 3, B]]) for (let yy = ya; yy <= yb; yy++) for (let x = lx - 1; x <= lx + lw; x++) px(x, yy, yy === ya ? 0.6 : yy === yb ? -1 : x === lx + lw ? 0.8 : x === lx - 1 ? -1 : 0);   // the plate's ears
+    for (let yy = y + 2; yy <= B; yy++) for (let i = 0; i < lw; i++) px(lx + i, yy, i === 0 ? -1 : i === lw - 1 ? 1 : 0.2);           // the leg
+    rivet(img, lx + 1, y + 3, IR, 1.6); rivet(img, lx + 1, B - 2, IR, 1.6);
+    const ring = (x, yy) => gl(img, x, yy, '.ab|c.d|.ef', { a: idx(...pt(0.7, x, yy)), b: idx(...pt(1, x, yy)), c: idx(...pt(-0.4, x, yy)), d: idx(...pt(0.8, x, yy)), e: idx(...pt(-0.9, x, yy)), f: idx(...pt(-0.5, x, yy)) });
+    // the C-scroll: a quarter ellipse from the leg (ax, ay) up to under the arm (ex, y + 2), its centre out at (ex, ay), 2 px of flat iron
+    const scroll = (ax, ay, ex, d) => { const ry = ay - (y + 2), rx = Math.abs(ex - ax), n = Math.ceil((rx + ry) * 2);
+      for (let s2 = 0; s2 <= n; s2++) { const a = (s2 / n) * Math.PI / 2, x = Math.round(ex - d * rx * Math.cos(a)), yy = Math.round(ay - ry * Math.sin(a)); px(x, yy, 0.7); px(x + d, yy + 1, -0.7); }
+      ring(d > 0 ? ax : ax - 2, ay); ring(ex - 1, y + 2); };
+    if (role === 'w') scroll(lx + lw, B - 5, x0 + 12, 1); else if (role === 'e') scroll(lx - 1, B - 5, x0 + 3, -1);
+    else { scroll(lx + lw, B - 7, x0 + 13, 1); scroll(lx - 1, B - 7, x0 + 2, -1); }
+    return;
+  }
+  const pw = 3, plates = role === 'w' ? [x0 + 2] : role === 'e' ? [x0 + 14 - pw] : [x0 + 8 - pw / 2 - (pw === 3 ? 0.5 : 0)];
+  for (const ux0 of plates) { const ux = Math.round(ux0); for (let yy = y + 2; yy <= B; yy++) for (let i = 0; i < pw; i++) px(ux + i, yy, yy === B ? -1 : i === 0 ? -1 : i === pw - 1 ? 1 : 0);
+    if (h >= 9) { rivet(img, ux + (pw > 3 ? 1 : 1), y + 3, IR, 1.6); rivet(img, ux + (pw > 3 ? 1 : 1), B - 3, IR, 1.6); } }
   if (style === 'brace') {
     if (role === 'w') strut(img, x0 + 5, B - 2, x0 + 13, y + 2, pt);
     else if (role === 'e') strut(img, x0 + 10, B - 2, x0 + 2, y + 2, pt);
-    else if (role === 'c') { const m = y + Math.round(h * 0.62); strut(img, x0 + 5, m, x0 + 1, y + 2, pt); strut(img, x0 + 9, m, x0 + 13, y + 2, pt); }
-    else strut(img, x0 + 5, B - 2, x0 + 10, y + 2, pt);
+    else { const m = role === 's' ? B - 3 : y + Math.round(h * 0.62); strut(img, x0 + 5, m, x0 + 1, y + 2, pt); strut(img, x0 + 10, m, x0 + 14, y + 2, pt); }
+    if (role === 's') for (let x = x0 + 4; x <= x0 + 11; x++) { px(x, B - 1, 0.6); px(x, B, -1); }                               // a flat foot
     return;
   }
-  // scroll: one S of flat iron from the upright's foot to under the far end of the bar, a curl at each end
-  const S = (xa, ya, xb, yb, amp) => { for (let s = 0; s <= 40; s++) { const v = s / 40, x = Math.round(xa + (xb - xa) * v), yy = Math.round(ya + (yb - ya) * v + Math.sin(v * Math.PI * 2) * amp); px(x, yy, 0.7); px(x, yy + 1, -0.8); } };
-  const curl = (x, yy, d) => gl(img, x, yy, CURL[d], { a: idx(...pt(0.8, x, yy)), b: idx(...pt(1, x, yy)), c: idx(...pt(-0.6, x, yy)), d: idx(...pt(0.6, x, yy)), e: idx(...pt(-1, x, yy)) });
-  if (role === 'w') { S(x0 + 5, B - 2, x0 + 12, y + 3, 1.6); curl(x0 + 5, B - 3, 0); curl(x0 + 11, y + 2, 1); }
-  else if (role === 'e') { S(x0 + 10, B - 2, x0 + 3, y + 3, -1.6); curl(x0 + 8, B - 3, 1); curl(x0 + 2, y + 2, 0); }
-  else if (role === 'c') { const m = y + Math.round(h * 0.6); S(x0 + 5, m, x0 + 2, y + 3, 0.8); S(x0 + 9, m, x0 + 13, y + 3, -0.8); curl(x0 + 1, y + 2, 0); curl(x0 + 12, y + 2, 1); }
-  else { const cy = y + Math.round(h / 2); for (let a = 0; a < 40; a++) { const t = (a / 40) * Math.PI * 2, x = Math.round(x0 + 7.5 + Math.cos(t) * 3), yy = Math.round(cy + Math.sin(t) * 2.6); px(x, yy, Math.sin(t) < 0 || Math.cos(t) > 0.5 ? 0.8 : -0.8); } }
 }
 // a stepped corbel under a point: courses of widths ws (top first), each h rows, centred on cx, flat below, the lowest corners taken off
 export function corbel(img, cx, y, ws, h, R, b, o = {}) {

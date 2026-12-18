@@ -2,8 +2,8 @@
 // (ONE design for the palm house, a glazed wall, the water tower, the campanile chimney, the bell-house, a palm, a tree fern, the briar) so a landmark that shows
 // in a strip and as a bgobj is the same thing. Indoors the strips are the far side of a glasshouse: white-painted iron bays of lapped green glass, and THROUGH
 // that glass the castle's night with other glasshouses in it (`farView`, tinted by the panes, held dim, never a bright sky). Depth is VALUE: a far layer is
-// painted, then stepped down its own ramps (`layer(T, fn, dim)`), so far = darker and lower in contrast. The MOON shows in the farthest strip only
-// (par_far_glass), through the panes; Velscour's towers (`towersSil`, one design) only in the far layers (par_far_glass, par_sil_castle).
+// painted, then stepped down its own ramps (`layer(T, fn, dim)`), so far = darker and lower in contrast. No strip paints a MOON (the engine draws
+// its own); Velscour's towers (`towersSil`, one design) show in one strip only (par_sil_castle).
 // Silhouettes are masks: what a colour painter draws becomes a shape in depth values (`fromPaint`: its glass a dim pane tone, its iron the frame tone), with a
 // cold green rim on top and right edges, over alpha sky, on an opaque foot. One wind (from the right: smoke drifts left).
 import * as K from './_bgobj_kit.mjs';
@@ -128,3 +128,112 @@ export function strata(T, inside, y0, y1, o = {}) { const bed = o.bed ?? 30, sd 
     for (let q = 0; q < 2; q++) for (let j = 0; j < mh; j++) if (inside(x + q, y + j)) T.px(x + q, y + j, AL[j === 0 ? (hash(x >> 2, k, sd + 90) > 0.6 ? 3 : 2) : 1]); }
   return top; }
 const AL = K.AL;
+
+// ==== round 1: every strip its OWN wall (no plum brick shared by five) =============================================================================================
+// WHITEWASH on the curtain wall (the lean-to): the castle's 8 px courses under coats of lime wash gone grey in the dark. Flat cool faces, lighter under the
+// roof's light and falling off down the wall in two broad bands (no dither); the joints filled flush but showing as a broken line where the wash shrank into
+// them; the coat scaling off in sheets to the plum stone, worst under the tide line the damp has drawn along the foot; a scale's edge lit where it faces the
+// light (up, right), the bare stone shadowed under it.
+export const WW = [E.marble[0], E.marble[1], E.marble[2], E.marble[3]];
+export function whitewash(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 33, yb = o.yb ?? y1, tide = o.tide ?? 26, H = y1 - y0;
+  K.stone(T, x0, y0, x1, y1, { yb, seed: sd, b: 2, tile: true });
+  const tl = (x) => y1 - tide + Math.round(3 * Math.sin(x * 2 * Math.PI / W * 5 + sd) + (fb(x, sd + 9) - 0.5) * 8);
+  const bare = (x, y) => { const q = (y - y0) / H, v = fb2(x, y, sd + 5, 12) * 0.65 + fb2(x, y, sd + 6, 5) * 0.35; return v < 0.26 + q ** 3 * 0.12 + (y > tl(x) ? 0.1 : 0); };
+  const band = (x, y) => (y - y0) / H + (fb2(x, y, sd + 7, 20) - 0.5) * 0.25;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (bare(x, y)) { if (!bare(x, y - 1) || !bare(x + 1, y)) T.px(x, y, at(K.HS, 0)); continue; }
+    const c = T.get(x, y), joint = c === K.HS[0], b = band(x, y), wet = y > tl(x);
+    let k = b < 0.42 ? 2 : b < 0.78 ? 2 : 1; if (b < 0.42 && y < y0 + 5) k = 1; 
+    if (joint && hash(x >> 2, y, sd + 2) > 0.4) k = Math.max(0, k - 1);
+    if (wet) k = Math.max(0, k - 1);
+    if (bare(x, y + 1) || bare(x - 1, y)) k = 3; if (bare(x, y - 1) || bare(x + 1, y)) k = Math.min(k, 1);
+    T.px(x, y, WW[k]); }
+  // the tide line itself: a ragged brown-grey edge of salts and stain, in short runs
+  for (let x = x0; x < x1; x++) { const y = tl(x); if (y < y0 || y >= y1 || bare(x, y)) continue; T.px(x, y, hash(x >> 1, 3, sd) > 0.35 ? Z.ragB[1] : WW[1]); if (hash(x >> 2, 4, sd) > 0.7 && !bare(x, y + 1)) T.px(x, y + 1, Z.ragB[0]); }
+  return { bare, tl }; }
+
+// VINE WIRES across a wall: galvanised wires at rows ys, held off the wall on vine eyes (hold-fasts) at irregular spacing, each span sagging a little, a rust
+// stain run down from a few eyes, one span broken with its two ends hanging
+export function vineWires(T, ys, o = {}) { const sd = o.seed ?? 7, gaps = o.gaps ?? [34, 72];
+  for (const [r, y] of ys.entries()) { const eyes = []; let x = Math.floor(hash(r, 1, sd) * 30); while (x < W) { eyes.push(x); x += gaps[0] + Math.floor(hash(r, eyes.length, sd + 1) * (gaps[1] - gaps[0])); }
+    const brk = o.broken && o.broken[0] === r ? o.broken[1] : -1;
+    for (let i = 0; i < eyes.length; i++) { const a = eyes[i], b = i + 1 < eyes.length ? eyes[i + 1] : eyes[0] + W, L = b - a, sag = Math.min(2, L / 40);
+      for (let u = 0; u < L; u++) { const xx = a + u, yy = y + Math.round(sag * Math.sin(Math.PI * u / L)); if (i === brk && u > L * 0.4 && u < L * 0.62) continue; if (o.skip && o.skip(xx, yy)) continue; T.px(xx, yy, hash(xx >> 2, r, sd + 3) > 0.88 ? RU[1] : IR[1]); }
+      if (i === brk) { for (const [ex, dir] of [[a + Math.floor(L * 0.4), -1], [a + Math.ceil(L * 0.62), 1]]) { const ey = y + Math.round(sag * Math.sin(Math.PI * (ex - a) / L)); for (let j = 1; j < 9 + (dir > 0 ? 5 : 0); j++) T.px(ex + dir * Math.round(Math.sin(j / 3) * 1.5), ey + j, j > 7 ? IR[1] : IR[2]); } }
+      if (o.skip && o.skip(a, y)) continue; T.px(a, y - 1, IR[4]); T.px(a + 1, y - 1, IR[3]); T.px(a, y, IR[3]); T.px(a + 1, y, IR[1]); T.px(a - 1, y + 1, o.shade ?? WW[0]);
+      if (hash(a, r, sd + 4) > 0.6) { const L2 = 3 + Math.floor(hash(a, r, sd + 5) * 6); for (let j = 1; j <= L2; j++) T.px(a + (j > 3 ? 1 : 0), y + j, j < L2 ? RU[1] : RU[0]); } } } }
+
+// TARRED MATCH-BOARDING (the potting range): upright boards of uneven width tongued and grooved, the whole black with tar; each board's V-groove a dark line
+// with the lit chamfer to its right (the light is up and right), the tar's sheen in long vertical runs on the faces, runs and drips; the boards nailed to
+// rails behind (the nail heads in rows at the rail heights, rusting); a few boards replaced and never tarred; shrinkage gaps showing a slit of the green
+// light of the glass next door; splashed earth at the foot.
+export const TB = [E.bark[0], E.bark[1], E.bark[2], E.bark[3], E.bark[4]];
+export function tarBoards(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 111, rails = o.rails ?? [], ws = [];
+  let x = 0; while (x < W) { const w = 8 + Math.floor(hash(ws.length, 1, sd) * 4); ws.push([x, Math.min(w, W - x < 14 ? W - x : w)]); x += ws[ws.length - 1][1]; }
+  for (const [bx, bw] of ws) { const id = bx, fresh = hash(id, 2, sd) > 0.93, gap = !fresh && hash(id, 3, sd) > 0.8, R = fresh ? [E.wood[0], E.wood[1], E.wood[2], E.wood[3], E.wood[3]] : TB;
+    const sheen = Math.floor(hash(id, 4, sd) * (bw - 4)) + 2, sh0 = y0 + Math.floor(hash(id, 5, sd) * 40), sh1 = y1 - Math.floor(hash(id, 6, sd) * 60);
+    for (let y = y0; y < y1; y++) for (let u = 0; u < bw; u++) { const xx = bx + u; if (xx < x0 || xx >= x1) continue; let c;
+      if (u === 0) c = gap && y > y0 + 20 && y < y1 - 30 && hash(id, y >> 3, sd + 7) > 0.3 ? GL[3] : R[0];
+      else if (u === 1) c = R[3];
+      else if (u === bw - 1) c = R[1];
+      else { c = R[2]; if (u === sheen && y > sh0 && y < sh1) c = R[3]; if (P_fbs(xx, y, sd) > 0.7) c = R[1]; }
+      T.px(xx, y, c); }
+    // a knot, now and then; a drip of tar run down from a nail
+    if (hash(id, 8, sd) > 0.7) { const ky = y0 + 20 + Math.floor(hash(id, 9, sd) * (y1 - y0 - 60)), kx = bx + 3 + Math.floor(hash(id, 10, sd) * (bw - 6)); T.px(kx, ky, R[0]); T.px(kx + 1, ky, R[1]); T.px(kx, ky + 1, R[1]); T.px(kx + 1, ky - 1, R[3]); } }
+  for (const ry of rails) for (const [bx, bw] of ws) { if (bx < x0 || bx >= x1) continue; for (const nx of [bx + 2, bx + bw - 3]) { if (hash(nx, ry, sd + 11) < 0.12) continue; T.px(nx, ry, IR[3]); T.px(nx, ry + 1, RU[0]); if (hash(nx, ry, sd + 12) > 0.75) { const L = 3 + Math.floor(hash(nx, ry, sd + 13) * 5); for (let j = 2; j < L; j++) T.px(nx, ry + j, RU[0]); } } }
+  // earth splashed up the foot
+  for (let x2 = x0; x2 < x1; x2++) { const h = 3 + Math.floor(fb(x2, sd + 20) * 9); for (let j = 0; j < h; j++) { const y = y1 - 1 - j; if (j > h - 3 && hash(x2 >> 1, j, sd + 21) > 0.5) continue; T.px(x2, y, at(E.earth, j < 2 ? 1 : 2)); } }
+  return ws; }
+const P_fbs = (x, y, sd) => fb2(x, y, sd + 30, 24);
+const RU = K.RU;
+
+// LIMEWASH over RANDOM RUBBLE (the seed store): rough field stones of every size in no courses, set in lime, the whole washed with a yellow-ochre limewash;
+// under the wash each stone still bulges: lit on its upper right, its foot and left in shade, the hollows of the joints dark with the wash pooled in them;
+// where the wash has come away the grey stone shows. Stones are cells of a jittered field, flattened, sizes mixed.
+export const YW = [Z.ragB[0], Z.ragB[1], Z.ragB[2], Z.ragB[3]];
+export function rubbleWash(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 241, cw = o.cw ?? 15, ch = o.ch ?? 10, Pt = [];
+  const nc = Math.round(W / cw); for (let r = Math.floor(y0 / ch) - 1; r <= Math.ceil(y1 / ch) + 1; r++) for (let c = 0; c < nc; c++) { const big = hash(c, r, sd + 9) > 0.82;
+    if (big && pmod(c + r, 2)) continue; Pt.push([(c + 0.5 + (hash(c, r, sd) - 0.5) * 0.8) * (W / nc), (r + 0.5 + (hash(c, r, sd + 1) - 0.5) * 0.6) * ch, big ? 1.5 : 0.75 + hash(c, r, sd + 2) * 0.5, hash(c, r, sd + 3)]); }
+  const off = (x, y) => fb2(x, y, sd + 5, 10) < 0.2 + ((y - y0) / (y1 - y0)) ** 4 * 0.1, shade = o.shade ?? 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let d1 = 1e9, d2 = 1e9, i1 = -1;
+    for (let i = 0; i < Pt.length; i++) { const p = Pt[i]; if (Math.abs(p[1] - y) > ch * 2.5) continue; const dx = pmod(x + 0.5 - p[0] + W / 2, W) - W / 2; if (Math.abs(dx) > cw * 3) continue; const d = Math.hypot(dx / cw, (y + 0.5 - p[1]) / ch) / p[2]; if (d < d1) { d2 = d1; d1 = d; i1 = i; } else if (d < d2) d2 = d; }
+    const p = Pt[i1], e = (d2 - d1) * ch * p[2], dx = pmod(x + 0.5 - p[0] + W / 2, W) - W / 2, dy = y + 0.5 - p[1], s = (dx / cw) * 0.7 - (dy / ch) * 0.8, bareH = off(x, y);
+    // under the wash the joints are filled: only their shaded side (below and left of a stone) shows dark; a stone's crown up and right takes the light
+    let k; if (e < 1.1) k = dy > 0 || dx < 0 ? 0 : 1; else if (s > 0.35 + (p[3] - 0.5) * 0.2) k = 2; else if (e < 2.1 && dy > ch * 0.25 && dx < cw * 0.3) k = 0; else k = 1;
+    if (k === 2 && e < 2.2 && dy < 0) k = 3; if (y < y0 + shade) k = Math.max(0, Math.min(k, 2) - 1);
+    T.px(x, y, bareH ? at(E.bark, k + 1) : YW[k]); }
+  // the edge of the wash where it holds: a lit lip on the bare side's upper right
+  for (let y = y0 + 1; y < y1 - 1; y++) for (let x = x0; x < x1; x++) if (!off(x, y) && (off(x - 1, y) || off(x, y + 1))) T.px(x, y, YW[3]); }
+
+// BLUE ENGINEERING BRICK in ENGLISH BOND (the boiler room): courses of 4 px, stretchers (10-11 px) and headers (5-6 px) in alternate courses, hard blue-black
+// bricks with a salt-glaze: a glint on the upper right corner of a glazed brick, thin dark joints; soot fanning up the wall over each fire (o.soot [[cx,
+// ysource, ytop, half-width]]): bricks a step darker in the fan, two at its heart, the joints in it black.
+export const EB = [E.stone[0], E.pool[1], E.pool[2], E.pool[3], E.pool[4]];
+export function engBrick(T, x0, y0, x1, y1, o = {}) { const yb = o.yb ?? y1, sd = o.seed ?? 261, soot = o.soot ?? [];
+  const SQS = [10, 11, 11], SQH = [5, 6, 5, 5, 6, 5];
+  for (let y = y0; y < y1; y++) { const d = yb - 1 - y, row = Math.floor(d / 4), ry = d - row * 4, head = pmod(row, 2) === 1, off = head ? 3 : 0;
+    for (let x = x0; x < x1; x++) { const [u, id, LL] = K.seqAt(pmod(x + off, K.PW), head ? SQH : SQS), v = hash(id, row, sd); let c, k;
+      // soot: from its source (a boiler's crown) up the wall, widening as it rises, thinning to nothing at its ragged top
+      let f = 0; for (const [cx, ys, yt, hw] of soot) { const dxx = Math.abs(pmod(x - cx + W / 2, W) - W / 2), q = (ys - y) / (ys - yt) + (fb(x, sd + 40, y >> 2) - 0.5) * 0.3; if (y > ys || q > 1) continue; const hwq = hw * (0.45 + Math.max(0, q) * 0.55); if (dxx < hwq) f = Math.max(f, dxx < hwq * 0.5 && q < 0.6 ? 2 : 1); }
+      if (ry === 3 || u === LL - 1) c = f ? EB[0] : EB[1];
+      else { k = (v < 0.3 ? 1 : v > 0.9 ? 3 : 2) - f; if (ry === 0 && u >= LL - 3 && v > 0.78 && !f) k = Math.min(4, k + 1); if (ry === 0 && u === LL - 2 && v > 0.93 && !f) k = 4; c = EB[Math.max(0, k)]; }
+      T.px(x, y, c); } } }
+
+// DISTEMPER PLASTER (the head gardener's office): a smooth skim on the castle stone, buff distemper gone dingy; one flat face, a few broad cloud-stains, cracks
+// in clusters (from a window corner, over a lintel), a hole where the plaster has fallen to show the coursed stone behind (its lower lip lit, its upper lip
+// casting a shadow in); and over the dado a damp tide: the plaster darker under a ragged line, salts blooming white along it.
+export const PL = [E.lampstone[1], E.lampstone[2], E.lampstone[3], E.lampstone[4]];
+export function plaster(T, x0, y0, x1, y1, o = {}) { const sd = o.seed ?? 341, tide = o.tide ?? 22, holes = o.holes ?? [], cracks = o.cracks ?? [];
+  const tl = (x) => y1 - tide + Math.round(4 * Math.sin(x * 2 * Math.PI / W * 3 + sd) + (fb(x, sd + 1) - 0.5) * 10);
+  const inHole = (x, y) => holes.some(([hx, hy, rw, rh], i) => { const dx = (pmod(x - hx + W / 2, W) - W / 2 + 0.5) / rw, dy = (y - hy + 0.5) / rh, a = Math.atan2(dy, dx);
+    return Math.hypot(dx, dy) < 1 + 0.22 * Math.sin(3 * a + i * 2 + sd) + 0.12 * Math.sin(7 * a + i) - (dy < 0 ? 0.1 : 0); });
+  if (holes.length) K.stone(T, x0, y0, x1, y1, { seed: sd + 7, b: 3, tile: true });
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (inHole(x, y)) { if (!inHole(x, y - 1) || !inHole(x, y - 2)) T.px(x, y, K.HS[0]); continue; }
+    let k = 1 + (fb2(x, y, sd + 4, 16) > 0.72 ? -1 : 0); if (y > tl(x)) k = 0; if (y >= y0 && y < y0 + 3) k = 0;
+    // the broken edge of the coat round a fall: its lower lip faces up into the light, its left lip faces right (lit); the other two in shade
+    if (inHole(x + 1, y)) k = 2; if (inHole(x - 1, y) || inHole(x, y + 1)) k = 0; if (inHole(x, y - 1)) k = 3;
+    T.px(x, y, PL[k]); }
+  for (let x = x0; x < x1; x++) { const y = tl(x); if (y <= y0 || y >= y1 || inHole(x, y)) continue; if (hash(x >> 1, 1, sd) > 0.3) T.px(x, y, PL[2]); if (hash(x >> 2, 2, sd) > 0.6) T.px(x, y - 1, PL[3]); }
+  // cracks: from each origin a few jagged runs, branching once, each a dark line with a lit pixel on its upper right now and then
+  for (const [cx, cy, n, s0] of cracks) for (let i = 0; i < n; i++) { let x = cx, y = cy, a = (hash(i, 1, s0) - 0.5) * 2.6 + (hash(i, 5, s0) > 0.5 ? 0 : Math.PI) - Math.PI / 2 * 0; const L = 10 + Math.floor(hash(i, 2, s0) * 22);
+    for (let j = 0; j < L; j++) { a += (hash(i, j, s0 + 3) - 0.5) * 0.9; x += Math.cos(a); y += Math.sin(a) * 0.8 + 0.25; const xx = Math.round(x), yy = Math.round(y); if (yy < y0 || yy >= y1) break; if (inHole(xx, yy)) break; T.px(xx, yy, PL[0] === T.get(xx, yy) ? E.bark[1] : PL[0]); if (hash(i, j, s0 + 4) > 0.82) T.px(xx + 1, yy - 1, PL[2]);
+      if (j === 6 && hash(i, 6, s0) > 0.4) { let bx = x, by = y, ba = a + 0.9; for (let m = 0; m < 8; m++) { ba += (hash(i, m, s0 + 6) - 0.5) * 0.8; bx += Math.cos(ba); by += Math.sin(ba) * 0.8; T.px(Math.round(bx), Math.round(by), PL[0]); } } } } }

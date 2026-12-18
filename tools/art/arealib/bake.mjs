@@ -13,7 +13,7 @@ for (const g of Object.keys(GROUPS)) { const items = await load(g); manifest.gro
   for (const it of items) { let img, meta = { title: it.title };
     if (g === 'plats') { const fr = cutPlat(it), names = ['l', 'm', 'a', 'c', 'r', 's', 'l2', 'r2']; img = new Img(16 * names.length, it.h); names.forEach((n, i) => img.blit(fr[n], i * 16, 0)); meta = { ...meta, h: it.h, frames: names, chain: !!it.chain }; }
     else { const r = it.paint(); img = r.img || r; meta = { ...meta, w: img.w, h: img.h };
-      if (r.flames) meta.flames = r.flames; if (it.at) meta.at = it.at; if (it.layer) meta.layer = it.layer; if (it.kind) meta.kind = it.kind;
+      if (r.flames) meta.flames = r.flames; if (it.at) meta.at = it.at; if (it.layer) meta.layer = it.layer; if (it.kind) meta.kind = it.kind; if (it.cut) meta.cut = it.cut;
       if (g === 'bgobj' || g === 'scenery' || g === 'large' || g === 'extras') { const b = img.bounds(); if (b) { img = img.crop(b.x, b.y, b.w, b.h); meta.w = img.w; meta.h = img.h; meta.anchor = it.anchor || [r.img ? (it.ox ?? Math.floor(img.w / 2)) : Math.floor(img.w / 2), img.h]; if (meta.flames) meta.flames = meta.flames.map(([x, y]) => [x - b.x, y - b.y]); meta.strakers = +(img.h / HERO_H).toFixed(2); } } }
     img.save(`${out}/${g}/${it.k}.png`); manifest.groups[g][it.k] = meta; }
   console.log(g, items.length); }
