@@ -1,0 +1,144 @@
+// Eleven interlocking plates. The feet reverse their wave when the animal backs
+// up, keeping the skull at the same end and the saddle level under the rider.
+const deck={left:-132,right:132,height:44};
+const plates=[3,0,0,2,1,0,2,1,0,0,3];
+const venom=Array.from({length:8},(_,i)=>'hb_s_venom_'+i);
+function play(e,F,name){
+  F.anim(e,name,true);
+  e.state=name;
+  e.fired=false;
+}
+function crawl(e,F){
+  const p=F.p;
+  if(e.state==='bite'||e.state==='hurt'){
+    const b=F.an(e).hit?.[F.frame(e)];
+    if(b&&!e.fired)e.fired=F.strike(e,b);
+    if(!F.done(e))return;
+    F.releaseToken(e);
+    play(e,F,'idle');
+    e.cd=60;
+  }
+  if(p.dead||Math.abs(p.x-e.x)>380)return;
+  if(e.hatch){
+    if(--e.hatch===16){
+      for(const side of [-1,1]){
+        const x=e.x+72*side;
+        F.spawn('gallwing',x,e.y-26,{side,lv:e.lv,home:e.home});
+        F.debris(x,e.y-30,5,F.st(e).bits);
+      }
+      F.sfx('squelch');
+      e.broods++;
+      e.incubate=390;
+    }
+  }else if(e.broods<2&&--e.incubate<=0&&!F.G.enemies.some(o=>o.kind==='gallwing'&&!o.dead&&!o.dying)){
+    e.hatch=48;
+  }
+  if(e.cd>0)e.cd--;
+  const dx=p.x-e.x;
+  if(!e.cd&&!e.hatch&&dx>121&&dx<206&&p.y>e.y-36&&F.engage(e,'bite')){
+    play(e,F,'bite');
+    return;
+  }
+  if(e.t%2)return;
+  if(Math.abs(e.x-e.home)>=66)e.dir=Math.sign(e.home-e.x);
+  if(p.onGround&&p.y===e.y-deck.height&&dx>=deck.left&&dx<=deck.right&&!F.wallAt(p.x+e.dir,p.y,9,64))p.x+=e.dir;
+  e.x+=e.dir;
+  e.phase=(e.phase+e.dir+16)%16;
+}
+function wing(e,F){
+  const p=F.p,an=F.an(e);
+  if(e.state!=='idle'){
+    const i=F.frame(e);
+    if(an.ev?.[i]==='sting'&&!e.fired){
+      const [u,v]=an.pt[i],x=e.x+e.face*u,y=e.y+v;
+      const dx=p.x-x,dy=p.y-28-y,k=3.3/(Math.hypot(dx,dy)||1);
+      const angle=(Math.round(Math.atan2(dy,dx)*4/Math.PI)+8)%8;
+      F.shoot(e,{x,y,vx:dx*k,vy:dy*k,r:4,frames:[venom[angle]],parry:true,life:150});
+      e.fired=true;
+      F.sfx('swing');
+    }
+    if(!F.done(e))return;
+    F.releaseToken(e);
+    play(e,F,'idle');
+    e.cd=110;
+  }
+  F.face(e);
+  const x=F.clamp(p.x+e.side*116,e.home-234,e.home+234);
+  e.vx*=.91;
+  e.vy*=.91;
+  F.fly(e,x,p.y-90+e.side*24+12*Math.sin(e.t*.06),.18,1.9);
+  if(e.cd>0)e.cd--;
+  if(!e.cd&&!p.dead&&Math.abs(p.x-e.x)<265&&F.engage(e,'shoot')){
+    play(e,F,'shoot');
+    e.vx=e.vy=0;
+  }
+}
+export default {
+  id:'hellbrood',name:'The Hellbrood',
+  kinds:{
+    hellcoil:{name:'Hellcoil',areas:['chapel'],spawn:'place',w:151,h:44,hp:108,atk:16,def:3,xp:68,gold:[14,24],
+      armour:true,touch:0,weak:['crush','ice'],bits:['#333967','#7282a8','#e4bc5e','#86202e']},
+    gallwing:{name:'Gallwing',areas:['chapel'],spawn:'place',w:13,h:20,fly:true,hp:10,atk:9,def:0,xp:3,gold:[1,2],
+      touch:0,weak:['fire'],bits:['#333967','#94d65a','#576f49']},
+  },
+  init(e){
+    if(e.kind==='hellcoil')Object.assign(e,{deck,home:e.x,dir:1,phase:0,face:1,hang:true,broods:0,incubate:65,cd:24});
+    else{
+      e.side??=1;
+      e.home??=e.x;
+      e.vy=-2;
+      e.cd=e.side<0?64:110;
+    }
+  },
+  think(e,F){
+    if(!F.an(e))return;
+    if(e.deck)crawl(e,F);
+    else wing(e,F);
+  },
+  hit(e,dmg,a,F){
+    if(e.deck&&e.state==='bite')return;
+    F.releaseToken(e);
+    e.tg=null;
+    play(e,F,'hurt');
+  },
+  die(e,F){
+    F.releaseToken(e);
+    e.tg=null;
+    // Retire the head plate immediately, then each surviving foothold
+    // on the same tick that its armour breaks. Never mutate the shared deck.
+    if(e.deck){
+      e.deck={...deck,right:deck.right-24};
+      F.debris(e.x+120,e.y-22,6,F.st(e).bits);
+    }
+    F.anim(e,'death',true);
+    F.sfx('squelch');
+    return true;
+  },
+  dieThink(e,F){
+    if(e.deck&&e.at%4===0&&e.at<=40){
+      e.deck.right-=24;
+      F.debris(e.x+120-e.at*6,e.y-22,6,F.st(e).bits);
+    }
+    if(F.done(e)){
+      F.debris(e.x,e.y-12,8,F.st(e).bits);
+      F.gone(e);
+    }
+  },
+  draw(ctx,e,x,y,F){
+    if(!e.deck)return F.drawAnim(ctx,e,x,y);
+    const piece=(key,dx,dy=0)=>F.drawFrame(ctx,e,key,x+dx*e.face,y+dy);
+    const age=i=>e.dying?e.at-4*(5-i):-1;
+    if(age(-5)<15)piece('hook'+(e.phase>>2),-130,age(-5)>0?8:0);
+    for(let i=-5;i<=5;i++){
+      const a=age(i),dx=24*i;
+      if(a>=15)continue;
+      if(a>=0){piece('ruin'+Math.floor(a/5),dx);continue;}
+      const phase=(e.phase+3*i+16)%16;
+      piece('legs'+phase,dx);
+      const hatch=Math.abs(i)===3;
+      const open=hatch&&e.hatch?Math.min(3,Math.floor(Math.min(48-e.hatch,e.hatch)/5)):0;
+      piece(hatch?'sac'+open:'plate'+plates[i+5],dx);
+    }
+    if(age(5)<15)F.drawAnim(ctx,e,x+130*e.face,y);
+  },
+};
