@@ -8,7 +8,7 @@ import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
 import { held, pressed } from './input.js';
 import { sfx } from './audio.js';
-import { gift, stat, grant, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
+import { gift, stat, grant, found, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
 import { spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
 import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
@@ -146,13 +146,13 @@ function updateProps() {
     if (e.type === 'npc' && Math.abs(p.x - e.x) < 30 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.dead && !p.atk) {   // the librarian: walk up to his desk and press up
       G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who;
     }
-    if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0 }; else G.msg.t = Math.min(G.msg.t, 40); }
+    if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true }; else G.msg.t = Math.min(G.msg.t, 40); G.msg.near = G.tick; }
     if (e.type === 'seal' && e.needs && flag(e.needs)) continue;
     if (e.type === 'bar') { updateBar(e, p); continue; }
     if (e.type === 'vessel' && !e.taken) { if (e.t % 30 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 10)); if (overlap(pb, [e.x - 8, e.y - 20, 16, 20])) { e.taken = true; G.save.opened.push(e.id); const s = G.save, life = e.what === 'life'; if (life) { s.hpMax += 10; s.hp = s.hpMax; } else { s.mpMax += 5; s.mp = s.mpMax; } const r = RELICS[e.what]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); storeSave(); } continue; }
     if (e.type === 'save' || e.type === 'warp') { updateShrine(e, p); continue; }   // the Heartfont and the Wayring (src/shrines.js)
     if (e.type === 'bridge') { updateBridge(e, p); continue; }
-    if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && p.y > e.y - 96 && p.y < e.y + 30) { const side = p.x < e.x ? -1 : 1; if (Math.abs(p.x - e.x) < 16) { p.x = e.x + side * 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
+    if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && p.y > e.y - 96 && p.y < e.y + 30) { const side = p.x < e.x ? -1 : 1; if (Math.abs(p.x - e.x) < 16) { p.x = e.x + side * 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0, x: e.x, y: p.y }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
   }
   for (const d of G.drops) {
     d.t++;
@@ -160,7 +160,7 @@ function updateProps() {
     if (d.t > 14 && overlap(pb, [d.x - 7, d.y - 14, 14, 14])) {
       d.dead = true; const s = G.save;
       if (d.type === 'coin') { s.gold += d.v; sfx('coin'); number(d.x, d.y - 12, '+' + d.v, '#f7d564'); }
-      else if (d.type === 'vial') { s.vials++; sfx('vial'); number(d.x, d.y - 12, DRAUGHT.name, '#ff7a6a'); }
+      else if (d.type === 'vial') { s.vials++; sfx('vial'); found({ vial: true }); }
       else if (d.type === 'weapon') grant(d.item);                                  // any thing that can be owned: a weapon, a ring, a spell, a familiar
     }
     if (d.type !== 'weapon' && d.t > 600) d.dead = true;

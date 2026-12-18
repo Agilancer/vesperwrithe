@@ -33,7 +33,14 @@ export const spellPower = (sp) => Math.round(sp.pow * (1 + 0.06 * ((G.save.lvl |
 // icons: the arms and the harness have their own (lazy) icon atlases; the rest are in the old ones
 export const iconOf = (id) => (SPELLS[id] ? ['spellbook', 'icon_' + id] : WEAPONS[id] ? (need('arms_icons'), ['arms_icons', 'i_' + id]) : ITEM(id) && (ITEM(id).slot || ITEM(id).look) ? (need('kit_icons'), ['kit_icons', 'k_' + id]) : FAMILIARS[id] ? ['fam', 'icon_' + id] : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
 export const owns = (id) => G.save[ownList(id)].includes(id);
-const SUB = { weapon: 'A WEAPON', helm: 'A HELM', armour: 'ARMOUR', scarf: 'A SCARF', boots: 'BOOTS', ring: 'A RING', amulet: 'AN AMULET', spell: 'A SPELL', fam: 'A FAMILIAR' };
+// Something found goes up on a card (src/ui.js) in the order it was found: { item: id } or { vial: true }. A second
+// draught while the first card still stands only moves its tally on.
+export function found(b) {
+  const q = G.gets || (G.gets = []), cur = G.banner;
+  if (b.vial && cur && cur.vial && !q.length) { G.banner = { vial: true, t: Math.min(cur.t, 12) }; return; }
+  if (b.vial && q.length && q[q.length - 1].vial) return;
+  q.push({ ...b, t: 0 });
+}
 // take something into his keeping. It goes on only if its place on him is empty (a second ring on the free hand); the
 // weapon in his hand is never swapped, and a familiar is never called up by picking it up: everything else goes in the pack.
 export function grant(id, quiet = false) {
@@ -41,7 +48,7 @@ export function grant(id, quiet = false) {
   s[ownList(id)].push(id);
   if (k === 'ring') { if (!s.eq.ring1) s.eq.ring1 = id; else if (!s.eq.ring2) s.eq.ring2 = id; }
   else if (k !== 'weapon' && k !== 'fam' && k in s.eq && !s.eq[k]) s.eq[k] = id;
-  if (!quiet) { sfx('get'); G.banner = { text: ITEM(id).name, sub: SUB[k], t: 0, gold: k === 'spell' || k === 'fam' || !!ITEM(id).rare }; storeSave(); }
+  if (!quiet) { sfx('get'); found({ item: id }); storeSave(); }
   return true;
 }
 // put something on (or, with null, take it off); a ring cannot sit on both hands

@@ -47,6 +47,8 @@ export function blood(x, y, n, dir = 0, force = 1) {
 }
 // an arterial jet: a pulsing stream of heavy drops along one line, so it reads as a long streak hanging in the air
 export function jet(x, y, ax, ay, pow = 3, life = 16, o = {}) { (G.jets || (G.jets = [])).push({ x, y, ax, ay, pow, life, t: 0, ...o }); }
+// 2 px motes that drift up and thin out (a draught going down)
+export const motes = (x, y, n, colors) => { for (let i = 0; i < n; i++) G.parts.push({ x: x + rnd(-9, 9), y: y - rnd(0, 34), vx: rnd(-0.12, 0.12), vy: rnd(-0.55, -0.2), c: pickOf(colors), s: 2, life: irnd(22, 40), rise: true }); };
 export const debris = (x, y, n, colors) => { for (let i = 0; i < n; i++) G.parts.push({ x, y, vx: rnd(-1.8, 1.8), vy: rnd(-3, -0.5), c: pickOf(colors), s: Math.random() < 0.4 ? 2 : 1, life: irnd(24, 50) }); };
 // the impact: a white cut across the body along the blade's path and a short red burst off the far side
 export function impact(x, y, cls, dir, big = false) {
@@ -125,7 +127,7 @@ export function updateFx() {
   G.fx = G.fx.filter((f) => !f.dead);
   if (G.jets) { for (const j of G.jets) { j.t++; const k = 1 - (j.t / j.life) * 0.55, beat = (j.t % 8) < 5 ? 1 : 0.6, sp = j.pow * k * beat; drop(j.x, j.y, j.ax * sp + rnd(-0.12, 0.12), j.ay * sp + rnd(-0.12, 0.12), j.t < j.life * 0.6 ? 5 : 4); } G.jets = G.jets.filter((j) => j.t < j.life); }
   for (const p of G.parts) {
-    p.vy += p.blood ? 0.17 : 0.2; p.x += p.vx; p.y += p.vy; p.life--;
+    p.vy += p.rise ? -0.012 : p.blood ? 0.17 : 0.2; p.x += p.vx; p.y += p.vy; p.life--;
     if (p.blood) { if (solid(p.x, p.y)) { if (p.vy > 0) { const f = floorAt(p.x, p.y - 10, p.y + 4, true); if (f !== null && Math.random() < (p.s > 4 ? 0.6 : p.s > 3 ? 0.3 : 0.12)) stain(p.x, f, p.s > 4 ? 1 : 0.5); } p.life = 0; }
       else if (p.vy > 1 && tile(p.x, p.y) === T.PLAT && (p.y % 16) < p.vy + 1) { stain(p.x, Math.floor(p.y / 16) * 16, 0.5); p.life = 0; } }
     else if (p.vy > 0 && solid(p.x, p.y)) { p.vy *= -0.4; p.vx *= 0.6; p.y -= 2; }

@@ -3,7 +3,8 @@
 // no alpha blends (things appear and leave as ordered-dither wipes), nothing scaled.
 import { ART, draw, canvasOf, screen, veil, need } from './assets.js';
 import { G, WEAPONS, DRAUGHT, RELICS, xpFor, storeSave, clamp } from './state.js';
-import { text, textW, title, titleW, wrap } from './font.js';
+import { text, textW, title, titleW, wrap, read, readW, sentence, titled } from './font.js';
+import { number, motes } from './fx.js';
 import { pressed, held, label, lastDevice, touchUI, touchActive, taps } from './input.js';
 import { atkPower } from './player.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, kindOf, ALL_IDS } from './gear.js';
@@ -119,10 +120,31 @@ let hpLag = 0;
 // game-tick side of the HUD: called from update(), so nothing here depends on the frame rate
 export function tickHud() {
   const s = G.save; hpLag = hpLag < s.hp ? s.hp : Math.max(s.hp, hpLag - 0.35);
-  if (G.banner && ++G.banner.t > BANNER_LIFE) G.banner = null;
-  if (G.msg && ++G.msg.t > MSG_LIFE) G.msg = null;
+  tickSip();
+  if (G.banner && ++G.banner.t > lifeOf(G.banner)) G.banner = null;
+  // what he finds goes up one card at a time; a card that has been read makes way for the next
+  const q = G.gets; if (q && q.length) { const b = G.banner; if (!b) G.banner = q.shift(); else if (isCard(b) && b.t > 70 && b.t < lifeOf(b) - 14) b.t = lifeOf(b) - 14; }
+  if (G.msg) { const m = G.msg; if (m.sign && G.tick - m.near > 3 && m.t < MSG_LIFE - 50) m.t = MSG_LIFE - 50; if (++m.t > MSG_LIFE) G.msg = null; }   // a sign he has walked away from is gone within a second
 }
-const BANNER_LIFE = 112, MSG_LIFE = 150;
+const BANNER_LIFE = 112, CARD_LIFE = 180, MSG_LIFE = 190;
+const isCard = (b) => !!(b.item || b.vial), lifeOf = (b) => b.life || (isCard(b) ? (b.item && ITEM(b.item) && ITEM(b.item).rare ? 270 : CARD_LIFE) : b.gold && b.sub ? 200 : BANNER_LIFE);   // a relic is given its time
+// A draught is drunk in play, on its own key (Q; the left bumper; the flask on a touch screen), never from the book.
+// It is a swallow, not a switch: the life comes back over half a second, he walks slower while he drinks (src/player.js
+// reads G.sip), a blow knocks the rest out of his hand, and the flask will not come up again for a breath after.
+const SIP = 30, SIP_LOCK = 72, GREEN = '#7fe08a', GREEN_D = '#2f8a4a';
+const sipWait = () => clamp(1 - (G.tick - (G.quaffAt ?? -999)) / SIP_LOCK, 0, 1);
+export function quaff() {
+  const s = G.save, p = G.player; if (sipWait() > 0) return;
+  if (s.vials < 1 || s.hp >= s.hpMax) { sfx('deny'); G.quaffNo = G.tick; return; }
+  const v = Math.min(DRAUGHT.heal, s.hpMax - s.hp); s.vials--; G.quaffAt = G.tick; G.sip = { left: v, per: v / SIP, acc: 0, hp: s.hp }; hpLag = s.hp; sfx('vial');
+  number(p.x, p.y - 70, '+' + v, GREEN, true); motes(p.x, p.y - 20, 16, [RED[4], RED[5], GOLD[5]]);
+}
+function tickSip() {
+  const q = G.sip, s = G.save; if (!q) return;
+  if (s.hp < q.hp || G.player.dead) { G.sip = null; return; }                      // struck as he drinks: the rest is spilt
+  q.acc += q.per; const n = Math.min(q.left, Math.floor(q.acc + 1e-6)); q.acc -= n; q.left -= n; s.hp = Math.min(s.hpMax, s.hp + n); q.hp = s.hp;
+  if (q.left <= 0 || s.hp >= s.hpMax) G.sip = null;
+}
 export function drawHud(ctx) {
   const s = G.save, safe = G.safe || NOSAFE, x = 4 + safe.l, y = 3 + safe.t;
   ctx.drawImage(hudArt(), x, y);
@@ -130,29 +152,108 @@ export function drawHud(ctx) {
   const low = s.hp < s.hpMax * 0.3 && (G.tick >> 3) & 1;
   bar(ctx, x + BAR_X, y + 8, HP_W, 6, s.hp, s.hpMax, low ? [RED[2], RED[3], RED[4], RED[5]] : [RED[1], RED[3], RED[4], RED[5]], 10, hpLag);
   text(ctx, s.hp, x + 157, y + 7, low ? RED[5] : MOON, { align: 1, shadow: null });
+  if (G.sip) { const a = Math.round((HP_W * s.hp) / s.hpMax), b = Math.round((HP_W * Math.min(s.hpMax, s.hp + G.sip.left)) / s.hpMax); if (b > a) { R(ctx, GREEN_D, x + BAR_X + a, y + 8, b - a, 6); R(ctx, GREEN, x + BAR_X + a, y + 8, b - a, 2); } }   // the life a swallow still owes him, in green: damage leaves a pale ghost, healing never does
   bar(ctx, x + BAR_X, y + 17, MP_W, 4, s.mp, s.mpMax, [BLUE[1], BLUE[2], BLUE[3], BLUE[4]], 5);
   bar(ctx, x + BAR_X, y + 24, HP_W, 3, s.xp, xpFor(s.lvl), [GOLD[1], GOLD[2], GOLD[4], GOLD[5]], xpFor(s.lvl) / 4);
   iconIn(ctx, 'props', 'coin_0', x + 95, y + 15, 8, 8); text(ctx, s.gold, x + 104, y + 15, GOLD[4], { shadow: null });
-  iconIn(ctx, 'props', 'vial', x + 136, y + 14, 8, 9); text(ctx, s.vials, x + 157, y + 15, RED[5], { align: 1, shadow: null });
+  { const no = G.tick - (G.quaffNo ?? -99) < 12, jog = no && (G.tick >> 1) & 1 ? 1 : 0;   // the flask: it shakes when it cannot help; its tally is dim only when there is none
+    iconIn(ctx, 'props', 'vial', x + 136 + jog, y + 14, 8, 9); text(ctx, s.vials, x + 157, y + 15, s.vials ? MOON : FAINT, { align: 1, shadow: null }); }
   { const [at, fr] = iconOf(s.equip); iconIn(ctx, at, fr, x + 163, y + 6, 24, 24); }
   if (s.eq.spell) { const sp = SPELLS[s.eq.spell], ok = s.mp >= sp.mp, bx = x + HUD_W + 2; ctx.drawImage(tinySlot(ok ? 1 : 0), bx, y + 8); const [at, fr] = iconOf(s.eq.spell); iconIn(ctx, at, fr, bx + 1, y + 9, 16, 16); if (!ok) veil(ctx, bx + 1, y + 9, 16, 16, NIGHT, 8); text(ctx, sp.mp, bx + 9, y + 27, ok ? BLUE[4] : FAINT, { align: 0.5 }); }
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
   if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); const v = G.view; /* the world is drawn at its own scale under the HUD */ ctx.drawImage(p, Math.round(v.wx + (G.prompt.x - Math.round(G.cam.x)) * v.k - p.width / 2), Math.round(v.wy + (G.prompt.y - Math.round(G.cam.y) - 41) * v.k) - p.height + ((G.tick >> 4) & 1)); }   // its foot stays 71 world px above the thing, clear of his head
-  if (G.banner) { const b = G.banner, a = bannerArt(b); wipeDraw(ctx, a, Math.round(G.vw / 2 - a.width / 2), 42 + safe.t, inOut(b.t, 12, BANNER_LIFE, 14)); }
-  if (G.note && !G.banner) { const a = msgArt(G.note.text, 300); ctx.drawImage(a, Math.round(G.vw / 2 - a.width / 2), 40 + safe.t); }   // what a scenario asks of him (src/scenario.js)
-  if (G.msg) { const m = G.msg, t = touchActive(), a = msgArt(m.text, t ? 220 : 300); wipeDraw(ctx, a, Math.round(G.vw / 2 - (t ? 8 : 0) - a.width / 2), G.vh - 34 - safe.b - (t ? 14 : 0) - (a.height - 21), inOut(m.t, 8, MSG_LIFE, 10)); }
+  if (G.banner) { const b = G.banner, a = bannerArt(b), bx = Math.round(G.vw / 2 - a.width / 2), by = (isCard(b) ? 47 : 42) + safe.t, k = inOut(b.t, 12, lifeOf(b), 14); wipeDraw(ctx, a, bx, by, k); if (isCard(b) && k >= 1) cardShine(ctx, b, bx, by, a.width); }
+  if (G.note && !G.banner) { const a = noteArt(G.note.text); ctx.drawImage(a, Math.round(G.vw / 2 - a.width / 2), 40 + safe.t); }   // what a scenario asks of him (src/scenario.js)
+  if (G.msg) drawCaption(ctx, G.msg, safe);
 }
 const promptArt = (s) => cached('prompt|' + s, textW(s) + 12, 15, (c, w, h) => { plate(c, 0, 0, w, h, DEEP[1]); text(c, s, 6, 4, GOLD[4], { shadow: null }); });
-// on a phone it wraps narrower, to sit between the stick and the buttons
-const msgArt = (s, ww = 300) => cached('msg|' + ww + '|' + s, Math.min(textW(s), ww) + 28, 21 + (wrap(s, ww).length - 1) * 10, (c, w, h) => {
-  plate(c, 4, 0, w - 8, h, DEEP[0]); for (const fx of [0, 1]) grid(c, fx ? w - 9 : 0, (h >> 1) - 4, ['....o', '...o4', '..o42', '.o422', 'o4221', '.o211', '..o11', '...o1', '....o'], GP, !!fx);
-  wrap(s, ww).forEach((l, i) => text(c, l, w / 2, 7 + i * 10, PALE, { align: 0.5 }));
-});
+// ---- what is READ. A sign, a seal, a word of warning: a slip of night hung in the air over the thing itself, with a
+// tail that points at it, never a box across the foot of the screen (where his feet, the floor and a phone's thumbs
+// are). Its ends dissolve into the room through the same ordered screens as every wipe; a hairline of gold above and
+// below, a lozenge at its head. Sentences are set in the reading face; a sign that is only a name is a name-plate.
+const LOZ = ['..o..', '.o4o.', 'o454o', '.o2o.', '..o..'], DOT = ['.4.', '4p4', '.2.'], TAIL = ['o3nnnnnnn2o', '.o3nnnnn2o.', '..o3nnn2o..', '...o3n2o...', '....o4o....', '.....o.....'];
+function slip(c, w, h) {
+  for (let j = 0; j < h; j++) { const ins = Math.round((Math.abs(j + 0.5 - h / 2) / (h / 2)) * 7); R(c, INK, ins, j, w - ins * 2, 1); if (j > 0 && j < h - 1) R(c, DEEP[0], ins + 2, j, w - ins * 2 - 4, 1); }
+  rules(c, 11, w - 22, 1, h - 2);
+}
+// a pair of gold hairlines, the same at rest from either end: bright over the middle third, a step down toward the points
+function rules(c, x, w, y0, y1) { const t = Math.round(w / 3); R(c, GOLD[1], x, y0, w, 1); R(c, GOLD[3], x + t, y0, w - 2 * t, 1); R(c, GOLD[0], x, y1, w, 1); R(c, GOLD[1], x + t, y1, w - 2 * t, 1); }
+const isName = (m) => !!m.sign && !/[.!?:,]/.test(m.text);
+function capArt(m, ww) {
+  const plate = isName(m), body = plate ? titled(m.text) : sentence(m.text), lines = plate ? [body] : wrap(body, ww, readW);
+  const tw = Math.max(...lines.map(plate ? titleW : readW)), w = (tw + (plate ? 60 : 40)) & ~1, h = plate ? 22 : lines.length * 11 + 7;
+  return cached('cap|' + ww + '|' + plate + '|' + m.text, w, h + 2, (c) => {
+    c.translate(0, 2); slip(c, w, h); grid(c, (w >> 1) - 2, -2, LOZ, GP);
+    if (plate) { title(c, body, w / 2, 5, GOLD[4], { align: 0.5 }); for (const fx of [0, 1]) grid(c, fx ? (w >> 1) + Math.ceil(tw / 2) + 7 : (w >> 1) - Math.ceil(tw / 2) - 10, 8, DOT, GP); }
+    else lines.forEach((l, i) => read(c, l, w / 2, 5 + i * 11, PALE, { align: 0.5 }));
+  });
+}
+function drawCaption(ctx, m, safe) {
+  const p = G.player, v = G.view; if (m.x === undefined) { m.x = p.x; m.y = p.y; }   // a word about where he stands is hung there
+  const a = capArt(m, Math.min(232, G.vw - 64 - safe.l - safe.r)), w = a.width, h = a.height;
+  const sx = Math.round(v.wx + (m.x - Math.round(G.cam.x)) * v.k), over = Math.round(v.wy + (m.y - Math.round(G.cam.y) - 64) * v.k), under = Math.round(v.wy + (m.y - Math.round(G.cam.y) + 7) * v.k);
+  const x = clamp(sx - (w >> 1), 6 + safe.l, Math.max(6 + safe.l, G.vw - 6 - safe.r - w)), top = 46 + safe.t + (G.banner || G.note ? 50 : 0);
+  // over his head; where the head of the screen leaves no room for that, under his feet
+  const fray = G.lock || G.enemies.some((e) => !e.dead && !e.asleep && Math.abs(e.x - m.x) < 170 && Math.abs(e.y - m.y) < 90);   // never hung across a foe's wind-up
+  let y = over - 4 - h, tail = true; if (y < top || fray) { tail = false; y = !touchActive() && under + h <= G.vh - 4 - safe.b ? under : top; }   // on a phone the foot of the screen is the stick's and the keys'
+  const k = inOut(m.t, 8, MSG_LIFE, 10); wipeDraw(ctx, a, x, y, k);
+  if (tail && k >= 1) grid(ctx, clamp(sx - 5, x + 16, x + w - 27), y + h - 2, TAIL, { ...GP, n: DEEP[0] });
+}
+// what a scenario asks of him, and how far along he is: the same slip, at the head of the screen
+function noteArt(s) {
+  const [goal, tally] = s.split(/\s{3,}/), g = sentence(goal), gw = readW(g), tl = tally ? sentence(tally) : '', tw = tally ? readW(tl) + 13 : 0, w = (gw + tw + 44) & ~1, h = 18;
+  return cached('note|' + s, w, h + 2, (c) => {
+    c.translate(0, 2); slip(c, w, h); grid(c, (w >> 1) - 2, -2, LOZ, GP); read(c, g, 22, 5, PALE);
+    if (tally) { grid(c, 22 + gw + 5, 7, DOT, GP); read(c, tl, w - 22, 5, GOLD[4], { align: 1 }); }
+  });
+}
+// ---- something FOUND: a card with the thing itself on it. Its kind in small capitals over a rule, its name in the
+// display face, and what it does in a line of the reading face, weighed against what he has in his hand.
+const KICK = { helm: 'HELM', armour: 'ARMOUR', scarf: 'SCARF', boots: 'BOOTS', ring: 'RING', amulet: 'AMULET', spell: 'SPELL', fam: 'FAMILIAR' };
+const low = (t) => { t = String(t).toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+function cardFacts(id) {   // [words, colour, set close to the one before]
+  const s = G.save; if (!id) return [['Restores ' + DRAUGHT.heal + ' life', PALE], [s.vials + ' carried', MOON]];
+  const it = ITEM(id), k = kindOf(id);
+  if (k === 'weapon') { const d = it.atk - WEAPONS[s.equip].atk, o = [['Attack ' + it.atk, PALE]]; if (id !== s.equip && d) o.push([(d > 0 ? '▲' : '▼') + Math.abs(d), d > 0 ? GREEN : RED[5], true]); const sp = specials(it); o.push(['Reach ' + reachWord(it).toLowerCase(), DIM], sp.length ? [low(sp[0]), GOLD[3]] : [low(speedWord(it)), DIM]); return o; }   // three facts at most: the card must not outgrow a phone
+  if (k === 'spell') return [[low(it.el + ' ' + it.kind), PURPLE[4]], ['Mana ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['Power ' + spellPower(it), PALE]])];
+  if (k === 'fam') return [[low(FAM_NOTE[it.kind]), PALE], ...(it.pow ? [['Power ' + it.pow, DIM]] : [])];
+  const g = giftWords(it).slice(0, 3).map((w) => [low(w), PALE]); return g.length ? g : [[String(it.text || '').split('. ')[0].replace(/\.$/, ''), DIM]];
+}
+// small capitals let out by a pixel, for the kicker
+const trackW = (t) => textW(t) + Math.max(0, t.length - 1);
+function tracked(c, t, x, y, col) { for (const ch of t) { text(c, ch, x, y, col); x += textW(ch) + 2; } }
+function cardArt(b) {
+  const id = b.item || null, it = id ? ITEM(id) : null, k = id ? kindOf(id) : 'draught', rare = !!(it && it.rare), grand = rare || k === 'spell' || k === 'fam';
+  const kick = id ? (rare ? 'RELIC ' : 'NEW ') + (k === 'weapon' ? (TYPES[it.type] ? TYPES[it.type].label : 'WEAPON') : KICK[k] || 'THING') : 'DRAUGHT', name = id ? it.name : DRAUGHT.name;
+  const hint = k === 'weapon' && id !== G.save.equip ? label('menu') + ': EQUIPMENT' : '', kw = trackW(kick), hw = hint ? textW(hint) + 6 : 0;   // it is never put in his hand for him: the card says where to do it
+  const facts = cardFacts(id), gap = (f, i) => (i ? (f[2] ? 4 : 13) : 0), fw = () => facts.reduce((n, f, i) => n + readW(f[0]) + gap(f, i), 0);
+  while (facts.length > 1 && fw() > 228) facts.pop();
+  const tw = Math.max(titleW(name), kw + 54 + hw, fw()), bh = 48, x0 = 52, w = (x0 + tw + 22) & ~1, a = canvasOf(w, bh), c = a.getContext('2d');
+  for (let j = 0; j < bh; j++) { const ins = Math.round((Math.abs(j + 0.5 - bh / 2) / (bh / 2)) * 9); R(c, INK, ins, j, w - ins * 2, 1); if (j > 0 && j < bh - 1) R(c, DEEP[1], ins + 2, j, w - ins * 2 - 4, 1); }
+  rules(c, 12, w - 24, 2, bh - 3); R(c, DEEP[2], 12, 3, w - 24, 1);
+  for (const fx of [0, 1]) grid(c, fx ? w - 10 : 3, (bh >> 1) - 3, ['...o...', '..o4o..', '.o452o.', 'o45p21o', '.o221o.', '..o1o..', '...o...'], GP, !!fx);
+  c.drawImage(slotArt(0), 16, 10); R(c, DEEP[3], 18, 12, 24, 24); R(c, DEEP[2], 18, 12, 24, 1); R(c, DEEP[2], 18, 12, 1, 24);   // one plain socket, its plate a step lighter so a dark thing still shows
+  if (id) { const [at, fr] = iconOf(id); iconIn(c, at, fr, 18, 12, 24, 24); } else iconIn(c, 'props', 'vial', 18, 12, 24, 24);
+  tracked(c, kick, x0, 6, rare ? GOLD[3] : PURPLE[3]); R(c, rare ? GOLD[1] : PURPLE[1], x0 + kw + 5, 9, tw - kw - 5 - hw - (hint ? 4 : 0), 1);
+  if (hint) text(c, hint, x0 + tw, 6, FAINT, { align: 1 }); grid(c, x0 + tw - hw - (hint ? 5 : 2), 8, DOT, GP);
+  title(c, name, x0, 17, grand ? GOLD[4] : MOON);
+  let fx = x0; facts.forEach((f, i) => { if (i && !f[2]) grid(c, fx + 6, 36, ['4', '2'], GP); fx += gap(f, i); read(c, f[0], fx, 33, f[1]); fx += readW(f[0]); });
+  return a;
+}
+// the card catches the light as it comes up: a glint runs its upper rule, the socket flares, and a relic keeps twinkling
+function cardShine(ctx, b, x, y, w) {
+  const t = b.t - 12; if (t < 0) return;
+  if (t < 28) { const gx = x + 12 + Math.round(((w - 32) * t) / 28); R(ctx, GOLD[5], gx, y + 2, 8, 1); R(ctx, MOON, gx + 3, y + 2, 3, 1); }
+  if (t < 7) { R(ctx, MOON, x + 17, y + 10, 26, 1); R(ctx, MOON, x + 17, y + 37, 26, 1); R(ctx, MOON, x + 16, y + 11, 1, 26); R(ctx, MOON, x + 43, y + 11, 1, 26); }
+  const it = b.item && ITEM(b.item); if (!it || !it.rare) return;
+  [[13, 7], [46, 15], [22, 41], [w - 20, 7]].forEach(([dx, dy], i) => { const ph = ((G.tick >> 2) + i * 4) % 14; if (ph === 1) grid(ctx, x + dx - 2, y + dy - 2, ['..5..', '..5..', '55m55', '..5..', '..5..'], { 5: GOLD[5], m: MOON }); else if (ph === 0 || ph === 2) grid(ctx, x + dx - 1, y + dy - 1, ['.5.', '5m5', '.5.'], { 5: GOLD[4], m: GOLD[5] }); });
+}
 // the title plate: a dark bar with spear-point ends and gold rules; room names wear the bell above the name
 const bannerCache = new WeakMap();
 function bannerArt(b) {
   let a = bannerCache.get(b); if (a) return a;
-  const ic = b.icon ? 32 : 0, tw = Math.max(titleW(b.text), b.sub ? textW(b.sub) : 0), w = (tw + ic + 56) & ~1, bh = b.sub ? 34 : 22, crown = !b.sub && !b.icon ? 7 : 0, h = bh + crown;
+  if (isCard(b)) { a = cardArt(b); bannerCache.set(b, a); return a; }
+  const sub2 = b.sub ? sentence(b.sub) : '', head = titled(b.text), ic = b.icon ? 32 : 0, tw = Math.max(titleW(head), b.sub ? readW(sub2) : 0), w = (tw + ic + 56) & ~1, bh = b.sub ? 36 : 22, crown = !b.sub && !b.icon ? 7 : 0, h = bh + crown;
   a = canvasOf(w, h); const c = a.getContext('2d'), y0 = crown, mid = y0 + (bh >> 1);
   for (let j = 0; j < bh; j++) { const d = Math.abs(j + 0.5 - bh / 2), ins = Math.round((d / (bh / 2)) * 9); R(c, INK, ins, y0 + j, w - ins * 2, 1); if (j > 0 && j < bh - 1) R(c, DEEP[1], ins + 2, y0 + j, w - ins * 2 - 4, 1); }
   R(c, GOLD[2], 12, y0 + 2, w - 24, 1); R(c, GOLD[4], 12, y0 + 2, (w - 24) >> 1, 1); R(c, GOLD[1], 12, y0 + bh - 3, w - 24, 1); R(c, DEEP[2], 12, y0 + 3, w - 24, 1);
@@ -160,8 +261,8 @@ function bannerArt(b) {
   if (crown) { R(c, INK, w / 2 - 7, 0, 14, 12); R(c, DEEP[1], w / 2 - 6, 1, 12, 10); R(c, GOLD[2], w / 2 - 6, y0 + 2, 1, 1); R(c, GOLD[2], w / 2 + 5, y0 + 2, 1, 1); grid(c, w / 2 - 5, 0, BELL_S, GP); }
   const tx = w / 2 + ic / 2, ty = y0 + (b.sub ? 4 : 5) + (crown ? 1 : 0);
   if (ic) { c.drawImage(slotArt(1), tx - tw / 2 - 34, y0 + 3); iconIn(c, 'props', b.icon, tx - tw / 2 - 32, y0 + 5, 24, 24); }
-  title(c, b.text, tx, ty, b.gold ? GOLD[4] : MOON, { align: 0.5 });
-  if (b.sub) text(c, b.sub, tx, y0 + 21, b.gold ? PALE : DIM, { align: 0.5 });
+  title(c, head, tx, ty, b.gold ? GOLD[4] : MOON, { align: 0.5 });
+  if (b.sub) read(c, sub2, tx, y0 + 22, b.gold ? PALE : DIM, { align: 0.5 });
   bannerCache.set(b, a); return a;
 }
 
@@ -222,7 +323,6 @@ function miniMap(ctx, right, top) {
 const PAGES = ['Status', 'Equipment', 'Map'];
 const setMenu = (m) => { G.menu = m; document.body.classList.toggle('menu', !!m); };
 export function openMenu() { setMenu({ page: 0, slot: 0, focus: 'slots', sel: 0, cols: 8, hot: [] }); taps.length = 0; sfx('ok'); }
-function drink() { const s = G.save; if (s.vials > 0 && s.hp < s.hpMax) { s.vials--; s.hp = Math.min(s.hpMax, s.hp + DRAUGHT.heal); sfx('vial'); } else sfx('deny'); }
 // what he has that fits a place on him, in the order the list is sorted; every place but the weapon hand may also be
 // left empty (null, always first). The sorted list is kept until what he owns or the order changes.
 const SORTS = { weapon: ['BY TYPE', 'BY ATTACK', 'NEWEST'], other: ['BY KIND', 'BEST FIRST', 'NEWEST'] };
@@ -283,7 +383,6 @@ export function updateMenu() {
     }
     m.sel = clamp(m.sel, 0, Math.max(0, n - 1));
   }
-  if (m.page === 0 && (pressed.jump || pressed.attack || (act && act.drink))) drink();
 }
 
 // The book's cover: gold moulding, a band of riveted iron, a hairline, and a cast corner guard at each corner
@@ -398,9 +497,9 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
     if (set) { const n = setCount(it.set); words([set.name + ' ' + n + '/4'], PURPLE[4]); words(['2: ' + giftWords(set.two).join(' '), '4: ' + giftWords(set.four).join(' ')], n >= 2 ? BLUE[4] : FAINT); }
   }
   ly += 2;
-  for (const l of wrap(it.text, pw)) { if (ly + 8 > yMax) return; text(ctx, l, px, ly, PALE); ly += 9; }
+  for (const l of wrap(sentence(it.text), pw, readW)) { if (ly + 9 > yMax) return; read(ctx, l, px, ly, PALE); ly += 10; }   // its story is read, so it is set in the reading face
   const note = kind === 'weapon' && (TYPE_NOTE[it.type] || TYPE_NOTE[it.cls]);
-  const nl = note ? wrap(note, pw) : null; if (nl && ly + nl.length * 9 - 1 <= yMax) for (const l of nl) { text(ctx, l, px, ly, DIM); ly += 9; }   // the note whole, or not at all
+  const nl = note ? wrap(sentence(note), pw, readW) : null; if (nl && ly + 1 + nl.length * 10 <= yMax) { ly += 1; for (const l of nl) { read(ctx, l, px, ly, DIM); ly += 10; } }   // the note whole, or not at all
 }
 
 const TYPE_NOTE = { sword: 'ONE HAND. FROM OVER THE SHOULDER, OUT AT FULL STRETCH.', sabre: 'ONE HAND. A CURVED CUT FROM THE SHOULDER.', katana: 'ONE HAND. A LONG, CLEAN DRAWING CUT.', rapier: 'LONG AND LEVEL. IT KEEPS THEM OFF YOU.', estoc: 'A STIFF POINT, DRIVEN STRAIGHT IN.',
@@ -460,8 +559,7 @@ export function drawMenu(ctx) {
     { const nm = wrap(wpn.name, bw - 46); if (nm.length > 1) { text(ctx, nm[0], bx + 40, by + 1, GOLD[4]); text(ctx, nm[1], bx + 40, by + 11, GOLD[4]); } else { text(ctx, 'IN HAND', bx + 40, by + 1, DIM); text(ctx, nm[0], bx + 40, by + 11, GOLD[4]); } text(ctx, 'ATTACK +' + wpn.atk, bx + 40, by + 21, PALE); }
     by += 34; ctx.drawImage(slotArt(0), bx + 6, by); iconIn(ctx, 'props', 'vial', bx + 8, by + 2, 24, 24);
     text(ctx, DRAUGHT.name, bx + 40, by + 1, DIM); text(ctx, '× ' + s.vials, bx + 40, by + 11, s.vials ? RED[5] : FAINT); text(ctx, '+' + DRAUGHT.heal + ' LIFE', bx + 40 + textW('× ' + s.vials) + 10, by + 11, PALE);
-    const can = s.vials > 0 && s.hp < s.hpMax;
-    if (touch) action(ctx, m, 'DRINK', bx + 40, by + 21, { drink: true }, can); else text(ctx, label('jump') + ': DRINK', bx + 40, by + 21, can ? GOLD[4] : FAINT);
+    text(ctx, touch ? 'THE FLASK KEY DRINKS' : label('potion') + ': DRINK AS YOU FIGHT', bx + 40, by + 21, s.vials ? GOLD[3] : FAINT);   // a draught is drunk in play, never from the book
     by = Y + 86 + (touch ? 6 : 0); const t = Math.floor(s.time / 60);
     for (const r of [['GOLD', s.gold, GOLD[4]], ['THINGS FOUND', (s.weapons.length + s.items.length + s.spells.length + s.fams.length) + ' / ' + (Object.keys(WEAPONS).length + ALL_IDS.length - Object.keys(WEAPONS).length)], ['RELICS', Object.keys(RELICS).filter((k) => s.abil[k]).length + ' / ' + Object.keys(RELICS).length, PURPLE[4]], ['SLAIN', s.kills], ['TIME', String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')]]) { if (by + 9 > Y + Hc) break; row(ctx, r[0], r[1], bx + 7, by, bw - 14, r[2]); by += pitch; }
   } else if (m.page === 1) {
@@ -556,12 +654,12 @@ export function drawDeath(ctx) {
 }
 
 // ---- touch controls, drawn in the HUD's iron and gold wherever input.js has put their hit areas
-const ACCENT = { jump: BLUE, attack: RED, dash: PURPLE, menu: GOLD, spell: BLUE };
+const ACCENT = { jump: BLUE, attack: RED, dash: PURPLE, menu: GOLD, spell: BLUE, potion: RED };
 const keyArt = (a, w, h, on) => cached('key' + a + w + 'x' + h + on, w, h, (c) => {
-  const cut = h > 20 ? 5 : 3, A = ACCENT[a], s = label(a) || a.toUpperCase();
+  const cut = h > 20 ? 5 : 3, A = ACCENT[a], s = label(a) || a.toUpperCase(), flask = a === 'potion';
   oct(c, INK, 0, 0, w, h, cut); oct(c, on ? GOLD[5] : GOLD[2], 0, 0, w, h, cut, 1); oct(c, INK, 0, 0, w, h, cut, 2); oct(c, on ? A[1] : IRON[1], 0, 0, w, h, cut, 3);
   if (!on) { R(c, GOLD[4], cut + 1, 1, w - cut * 2 - 2, 1); R(c, GOLD[1], cut + 1, h - 2, w - cut * 2 - 2, 1); R(c, IRON[2], cut + 2, 3, w - cut * 2 - 4, 1); }
-  const ty = ((h - 7) >> 1) + (on ? 1 : 0) - (h > 20 ? 2 : 0); text(c, s, w / 2, ty, on ? MOON : PALE, { align: 0.5 });
+  const ty = ((h - 7) >> 1) + (on ? 1 : 0) - (h > 20 ? 2 : 0); if (!flask) text(c, s, w / 2, ty, on ? MOON : PALE, { align: 0.5 });   // the flask and its tally are drawn over its key (drawTouch)
   if (h > 20) { const bw = Math.min(w - 16, 18); R(c, INK, (w - bw) / 2 - 1, ty + 10, bw + 2, 4); R(c, A[on ? 4 : 2], (w - bw) / 2, ty + 11, bw, 2); R(c, A[on ? 5 : 3], (w - bw) / 2, ty + 11, bw - 4, 1); }
 });
 const stickArt = (r) => cached('stick' + r, r * 2 + 3, r * 2 + 3, (c) => {
@@ -582,6 +680,12 @@ export function drawTouch(ctx) {
   const bx = Math.round(st.on ? st.x : st.restX), by = Math.round(st.on ? st.y : st.restY), nr = Math.round(st.r * 0.42);
   ctx.drawImage(stickArt(st.r), bx - st.r - 1, by - st.r - 1); ctx.drawImage(nubArt(nr, st.on ? 1 : 0), bx + Math.round(st.on ? st.nx : 0) - nr - 1, by + Math.round(st.on ? st.ny : 0) - nr - 1);
   for (const a of Object.keys(T.btn)) { const b = T.btn[a]; ctx.drawImage(keyArt(a, b.w, b.h, T.down(a) ? 1 : 0), b.x, b.y); }
+  // the flask key: the draught itself and how many are left. Empty, the flask is put out and the key goes dark; while
+  // the last swallow goes down its red bar is put out and fills again
+  { const b = T.btn.potion, s = G.save, on = T.down('potion') ? 1 : 0, n = String(s.vials), cw = 9 + 4 + textW(n), ix = b.x + ((b.w - cw) >> 1), iy = b.y + ((b.h - 7) >> 1) + on - (b.h > 20 ? 3 : 1), wait = sipWait();
+    iconIn(ctx, 'props', 'vial', ix, iy, 9, 9); text(ctx, n, ix + 13, iy + 1, s.vials ? MOON : FAINT);
+    if (!s.vials) veil(ctx, ix, iy, 9, 9, IRON[1], 8);
+    if ((wait > 0 || !s.vials) && b.h > 20) { const bw = Math.min(b.w - 16, 18), n2 = s.vials ? Math.round(bw * wait) : bw; R(ctx, IRON[0], b.x + ((b.w - bw) >> 1) + bw - n2, iy + 14, n2, 2); } }
 }
 
 // ---- the librarian's desk: a second book, with BUY and SELL for its pages
@@ -657,11 +761,11 @@ export function drawShop(ctx) {
   { ctx.save(); ctx.beginPath(); ctx.rect(dx + 2, Y + Hc - dh + 2, 34, dh - 4); ctx.clip(); bust(ctx, m.who, dx + 3, Y + Hc - dh + 3, dh - 6); ctx.restore(); }
   const nmx = x + W / 2 + 10; text(ctx, fit(kp.name.toUpperCase(), 150), nmx, y + 11, GOLD[4], { align: 0.5 }); text(ctx, fit(kp.title.toUpperCase(), 150), nmx, y + 21, DIM, { align: 0.5 });
   const px = dx + 7, pw = dw - 14;
-  if (id === 'draught') { text(ctx, DRAUGHT.name, px, Y + 6, GOLD[4]); R(ctx, GOLD[1], px, Y + 15, pw, 1); text(ctx, '+' + DRAUGHT.heal + ' LIFE', px, Y + 18, BLUE[4]); text(ctx, 'YOU CARRY ' + s.vials + ' OF ' + MAX_DRAUGHTS, px + textW('+' + DRAUGHT.heal + ' LIFE') + 8, Y + 18, MOON); let ly = Y + 30; for (const l of wrap('DISTILLED UNDER THE CHAPEL. ONE SWALLOW CLOSES A WOUND.', pw)) { text(ctx, l, px, ly, PALE); ly += 9; } }
+  if (id === 'draught') { text(ctx, DRAUGHT.name, px, Y + 6, GOLD[4]); R(ctx, GOLD[1], px, Y + 15, pw, 1); text(ctx, '+' + DRAUGHT.heal + ' LIFE', px, Y + 18, BLUE[4]); text(ctx, 'YOU CARRY ' + s.vials + ' OF ' + MAX_DRAUGHTS, px + textW('+' + DRAUGHT.heal + ' LIFE') + 8, Y + 18, MOON); let ly = Y + 30; for (const l of wrap('Distilled under the chapel. One swallow closes a wound.', pw, readW)) { read(ctx, l, px, ly, PALE); ly += 10; } }
   else if (id) describe(ctx, id, px, Y + 6, pw, Y + Hc - dh - 8, s.equip);
   const by = Y + Hc - dh + 5;
   if (id) { const price = m.tab ? sellPrice(id) : buyPrice(id), can = m.tab || s.gold >= price, verb = m.tab ? (m.sure === id ? 'YES, SELL' : 'SELL') : 'BUY';
     text(ctx, (m.tab ? kp.he + ' OFFERS ' : 'PRICE ') + price, px + 32, by + 4, can ? GOLD[4] : RED[4]);
     if (touch) action(ctx, m, verb, px + pw - textW(verb) - 14, by, { deal: true }, can); else text(ctx, label('jump') + ': ' + verb, px + pw, by + 4, can ? GOLD[4] : FAINT, { align: 1 }); }
-  wrap('"' + m.say + '"', pw - 32).slice(0, 2).forEach((l, i) => text(ctx, l, px + 32, by + 18 + i * 9, DIM));
+  wrap('"' + sentence(m.say) + '"', pw - 32, readW).slice(0, 2).forEach((l, i) => read(ctx, l, px + 32, by + 17 + i * 10, PALE));
 }
