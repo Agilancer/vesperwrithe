@@ -46,7 +46,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `node tools/areamap.mjs <area> <out dir>`. A designed district may change the plan (`PLANS`, `SIDES`, `HANDS` in
   `src/areas/index.js`).
 - **Areas are being rebuilt by hand, in the order he meets them** (`docs/LEVEL_DESIGN.md` has the rules; the Marble
-  Cloister, `src/areas/cloister.js`, is the worked example). The city's districts are rebuilt the same way (the Barbican, `src/areas/barbican.js`; `node tools/check_phobos.mjs` must report 0 too). "The critics" means the two review-only reviewers in `docs/CRITICS.md`
+  Cloister, `src/areas/cloister.js`, is the worked example). The city's districts are rebuilt the same way (the Barbican, `src/areas/barbican.js`; a district laid out whole by hand, plan and all, is the Barracks or the Bone Yards, `src/areas/boneyards.js`; `node tools/check_phobos.mjs` must report 0 too). "The critics" means the two review-only reviewers in `docs/CRITICS.md`
   (a 30-year pixel-art veteran and a young hit-making designer): two rounds at most, then PR and merge the area. A designed area registers in `src/areas/index.js`; its rooms
   are laid out with `kit(r)` and painted from the area's own library (`assets/<area>/`, `src/areakit.js`), parallax
   behind. Look at a whole room with `node tools/overview.mjs <room id> <out.png>`; `node tools/check_castle.mjs` must
