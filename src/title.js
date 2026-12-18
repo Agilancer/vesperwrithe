@@ -17,12 +17,12 @@ const clock = (t) => { const m = Math.floor(t / 3600); return m >= 60 ? Math.flo
 
 // The pictures: drawn once each has come (the first frames may be bare night).
 const PIC = {};
-for (const n of ['logo', 'logo_lit', 'logo_s', 'logo_s_lit', 'glow', 'fog_far', 'fog_mid', 'fog_near', 'fog_wisp', 'bank_l', 'bank_r', 'bank_low', 'glint0', 'glint1', 'glint2']) { const im = new Image(); im.onload = () => { PIC[n] = im; }; im.src = 'assets/title/' + n + '.png'; }
+const FOGS = ['fog_far', 'fog_mid', 'fog_near', 'fog_wisp', 'bank_l', 'bank_r', 'bank_low'];   // each has a `_lit` twin: the same fog in moon teal
+for (const n of ['logo', 'logo_lit', 'logo_s', 'logo_s_lit', 'glow', 'fog_mask', ...FOGS, ...FOGS.map((f) => f + '_lit'), 'glint0', 'glint1', 'glint2']) { const im = new Image(); im.onload = () => { PIC[n] = im; }; im.src = 'assets/title/' + n + '.png'; }
 // where the gold catches the light (fractions of the logo's box): the bell's shoulder, letter heads, the middle stone
 const GLINTS = [[0.497, 0.2], [0.075, 0.42], [0.335, 0.5], [0.655, 0.47], [0.93, 0.36], [0.5, 0.905], [0.2, 0.62], [0.8, 0.6]];
 const DIAMOND = ['..5..', '.545.', '54p45', '.424.', '..2..'], DP = { 5: GOLD[5], 4: GOLD[4], 2: GOLD[2], p: PURPLE };
 const gem = (ctx, x, y) => DIAMOND.forEach((r, j) => { for (let i = 0; i < 5; i++) if (DP[r[i]]) { ctx.fillStyle = DP[r[i]]; ctx.fillRect(x + i, y + j, 1, 1); } });
-const tileX = (ctx, im, x, y) => { if (!im) return; const w = im.width; let sx = ((Math.round(x) % w) + w) % w - w; for (; sx < G.vw; sx += w) ctx.drawImage(im, sx, Math.round(y)); };
 
 // Three journeys, each in its own slot. An empty slot asks for a name: typed on a keyboard, or picked letter by letter
 // from a grid with a controller or a finger. A kept slot can be taken up again, or erased (it asks once).
@@ -30,7 +30,7 @@ const NAMEMAX = 10, TURN = 30, HALF = 12;   // the turn from the name to the jou
 const HOT = [224, 78];   // the hot core of the glow picture (tools/art/title.mjs): it sits behind the bell
 const PLATE = '#3a2c55';
 // a picture with only `level` of every 16 of its pixels left (an ordered screen, never a blend): how the name comes and goes
-let scratch = null;
+let scratch = null, lightC = null;
 function dissolved(im, level) { if (level >= 16) return im; scratch = scratch || canvasOf(1, 1); if (scratch.width !== im.width || scratch.height !== im.height) { scratch.width = im.width; scratch.height = im.height; }
   const x = scratch.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, im.width, im.height); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'destination-out'; x.fillStyle = screen('#000', 16 - level); x.fillRect(0, 0, im.width, im.height); return scratch; }
 const KEYROWS = ['ABCDEFGHIJ', 'KLMNOPQRST', 'UVWXYZ0123', "456789 -'."].map((r) => [...r].filter((c) => c === ' ' || hasGlyph(c))).concat([['DEL', 'DONE']]);
@@ -107,9 +107,18 @@ export function makeTitle(onStart) {
     // the night, the far fog, the cold light behind the bell, the fog the name stands in
     ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, vw, vh); veil(ctx, 0, my - 70, vw, 150, SKY1, 8); veil(ctx, 0, my - 36, vw, 84, SKY1, 16);
     const bob = (k, ph) => Math.round(Math.sin(t / k + ph) * 3), sway = (k, ph, a = 12) => Math.round(Math.sin(t / k + ph) * a);
-    tileX(ctx, PIC.fog_far, -t * 0.03, my - 100 + bob(260, 0)); tileX(ctx, PIC.fog_far, 190 + t * 0.022, my + 2 + bob(310, 2));
-    if (PIC.glow) ctx.drawImage(PIC.glow, cx - HOT[0], by - HOT[1]);
-    tileX(ctx, PIC.fog_mid, t * 0.06, my - 62 + bob(200, 1)); tileX(ctx, PIC.fog_wisp, 300 - t * 0.09, by - 30 + bob(170, 5)); tileX(ctx, PIC.fog_mid, 260 - t * 0.045, my + 30 + bob(240, 4));
+    // Fog is laid twice: in the night's tones everywhere, and in moon teal where the light behind the bell reaches (the
+    // lit twin cut by `fog_mask`, a screen that is whole at the bell and thins with distance), so a skein brightens as
+    // it drifts through the light. Layers are ordered screens too: they show through one another and churn.
+    const mx = cx - HOT[0], mk = by - HOT[1], M = PIC.fog_mask;
+    const fog = (name, x, y, tiled) => { const im = PIC[name], li = PIC[name + '_lit']; if (!im) return; x = Math.round(x); y = Math.round(y);
+      const lay = (c, ox, oy, w) => (im2) => { if (!tiled) { c.drawImage(im2, x - ox, y - oy); return; } const iw = im2.width; let sx = ((x % iw) + iw) % iw - iw - ox; while (sx + iw <= 0) sx += iw; for (; sx < w; sx += iw) c.drawImage(im2, sx, y - oy); };
+      lay(ctx, 0, 0, vw)(im); if (!li || !M || y > mk + M.height || y + im.height < mk) return;
+      lightC = lightC || canvasOf(M.width, M.height); const lc = lightC.getContext('2d'); lc.globalCompositeOperation = 'source-over'; lc.clearRect(0, 0, M.width, M.height); lay(lc, mx, mk, M.width)(li);
+      lc.globalCompositeOperation = 'destination-in'; lc.drawImage(M, 0, 0); ctx.drawImage(lightC, mx, mk); };
+    fog('fog_far', -t * 0.03, my - 104 + bob(260, 0), true); fog('fog_far', 190 + t * 0.022, my - 4 + bob(310, 2), true);
+    if (PIC.glow) ctx.drawImage(PIC.glow, mx, mk);
+    fog('fog_mid', t * 0.06, my - 70 + bob(200, 1), true); fog('fog_wisp', 300 - t * 0.09, by - 36 + bob(170, 5), true); fog('fog_mid', 260 - t * 0.045, my + 18 + bob(240, 4), true);
     if (lg && level > 0) {
       ctx.drawImage(dissolved(lg, level), lx, ly);
       if (level >= 16 && lit) {
@@ -125,10 +134,11 @@ export function makeTitle(onStart) {
     }
     // the fog in front: banks that lap the name's two flanks and the ends of its rule (its middle stays clear), and
     // the bank that lies along the foot of the page
-    if (lg) { const put = (im, x, y) => { if (im) ctx.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2)); }, off = P.big ? 58 : 76;
-      put(PIC.bank_l, lx - off - 26 + sway(410, 0, 8), ly + lh * 0.74 + bob(230, 1));   // never across the V: its tongue stops at the letter's outline put(PIC.bank_r, lx + lw + off - 8 + sway(370, 2), ly + lh * 0.44 + bob(190, 3));
-      if (press) { put(PIC.bank_low, lx + lw * 0.1 - 84 + sway(330, 4), ly + lh * 0.93 + bob(260, 2)); put(PIC.bank_low, lx + lw * 0.9 + 88 + sway(390, 1), ly + lh * 0.9 + bob(210, 5)); } }
-    if (PIC.fog_near) { const fy = mixy('fy') + bob(220, 2); tileX(ctx, PIC.fog_near, -t * 0.1, fy); ctx.fillStyle = '#14173a'; ctx.fillRect(0, fy + PIC.fog_near.height, vw, vh); }
+    fog('fog_wisp', t * 0.13, ly + lh - 22 + bob(150, 3), true);
+    if (lg) { const put = (n, x, y) => { const im = PIC[n]; if (im) fog(n, x - im.width / 2, y - im.height / 2, false); }, off = P.big ? 58 : 76;
+      put('bank_l', lx - off - 14 + sway(410, 0, 8), ly + lh * 0.76 + bob(230, 1)); put('bank_r', lx + lw + off - 20 + sway(370, 2), ly + lh * 0.46 + bob(190, 3));
+      if (press) { put('bank_low', lx + lw * 0.1 - 70 + sway(330, 4), ly + lh * 0.93 + bob(260, 2)); put('bank_low', lx + lw * 0.9 + 76 + sway(390, 1), ly + lh * 0.9 + bob(210, 5)); } }
+    if (PIC.fog_near) { const fy = mixy('fy') - 14 + bob(220, 2); fog('fog_near', -t * 0.1, fy, true); fog('fog_wisp', 140 + t * 0.2, fy - 6 + bob(130, 4), true); ctx.fillStyle = '#2a3560'; ctx.fillRect(0, fy + PIC.fog_near.height, vw, vh); }
     T.hot = [];
     if (press) {
       const py = Math.min(vh - safe.b - 22, P.ly + lh + 12);
