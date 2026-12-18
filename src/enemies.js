@@ -3,10 +3,13 @@ import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil } from '.
 import { TILE, T } from './rooms.js';
 import { AREA, roomLv, rng, hashStr } from './castle.js';
 import { G, ZOMBIES, WEAPONS, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
+import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
 import { floorAt, wallAt, solid, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
-import { held, pressed } from './input.js';
+import { held, pressed, force } from './input.js';
+import { MECH } from './relics.js';
+import { openGot } from './ui.js';
 import { sfx } from './audio.js';
 import { gift, stat, grant, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
@@ -45,6 +48,7 @@ const flag = (f) => (typeof f === 'function' ? f(G.save) : !!(G.save.abil[f])); 
 // ---- room furniture
 export function spawnRoom() {
   G.ents = []; G.enemies = []; G.drops = []; G.gibs = []; G.parts = []; G.fx = []; G.decals = []; G.wallDecals = []; G.nums = []; G.jets = [];
+  resetOrb(); if (mechHeld) { mechHeld = false; force(null); if (G.player) G.player.pose = null; }   // a machine he was working when the room changed
   // every glow is centred on its flame: cy is the row of the middle of the flame's hot core (a chandelier's flame is
   // drawn 8 px under its light's y, a standing candle's 29 px over its foot; both sprites are 9 px tall)
   G.lights = (G.art.lights || []).map((l) => ({ ...l, flame: true, cy: l.y + 4 }));
@@ -54,6 +58,7 @@ export function spawnRoom() {
     if (e.type === 'foe') { placeFoe(e, e.lv ?? roomLv(G.room)); continue; }   // a set piece may stand above the room's level (src/woods.js)   // set in the room: sentries, things that wait
     const o = { ...e, t: irnd(0, 60) };
     if (e.type === 'relic') o.taken = !!G.save.abil[e.abil];
+    if (e.type === 'relic' && MECH[e.abil]) { const done = !!G.save.abil[e.abil]; Object.assign(o, { type: 'mech', done, f: done ? MECH[e.abil].frames - 1 : 0, flip: !!(G.save.mflip && G.save.mflip[e.abil]), work: null }); }   // the winch and the sluice wheel are built where they stand
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
     if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); reserve(e.item); }
     if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - 33, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || null; }   // its light on the wall goes out with it
@@ -65,6 +70,7 @@ export function spawnRoom() {
   const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
   // the road's and the hall's bosses wait out in the open (src/bosses/road.js, hall.js: field)
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); if (b) G.boss = b; }
+  for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && G.save.bosses[B.area]) restoreOrb(B.area, B.field.x * TILE, B.field.y * TILE);   // a soul he left on the open ground
   if (r.ents.some((e) => e.type === 'warp')) (G.save.warps = G.save.warps || {})[G.roomId] = 1;   // every stone he has stood by
   if (!r.gen) return;
   G.save.broken = G.save.broken || {}; G.save.warps = G.save.warps || {};
@@ -75,6 +81,7 @@ export function spawnRoom() {
   if (r.kind === 'warp') G.save.warps[r.id] = 1;
   for (const e of G.ents) {
     if (e.type === 'vessel') e.taken = G.save.opened.includes(e.id);
+    if (e.type === 'boss' && G.save.bosses[r.area]) restoreOrb(r.area, e.x, e.y);   // a lord's soul he has not yet taken (src/soulorb.js)
     if (e.type === 'boss' && G.save.bosses[r.area] && BOSSES[r.area] && BOSSES[r.area].remains) { spawnBoss(r.area, e.x, e.y, roomLv(r)); continue; }   // a beaten boss that leaves something behind (its body, its arena's fittings): asleep for good, never G.boss
     if (e.type === 'boss' && !G.save.bosses[r.area]) {
       const mb = spawnBoss(r.area, e.x, e.y, roomLv(r)); if (mb) { G.boss = mb; continue; }   // its own boss, once it is built
@@ -90,7 +97,8 @@ function updateBar(e, p) {
   if (k === 'portc') {
     const B = G.boss, fight = B && !B.dead && B.state !== 'death', inside = p.x > 3 * TILE && p.x < G.rw - 3 * TILE;
     if (fight && inside && e.open) { setBar(e, false); if (B.asleep) { B.asleep = false; G.banner = { text: B.name.toUpperCase(), t: 0 }; sfx('door'); G.shake = 4; if (G.bossZone) G.bossZone.off = false; } }
-    if (!fight && !e.open) setBar(e, true);
+    if (!fight && !e.open && !orbHolds()) setBar(e, true);   // the lord's soul keeps it down till he takes it
+    if (!fight && !e.open && Math.abs(p.x - e.x) < 40 && Math.abs(p.y - e.y) < 60 && G.orb && G.orb.st === 'hover') { const B = AREA[G.room.area], t = 'THE PORTCULLIS HOLDS. TAKE UP THE SOUL OF ' + ((B && B.boss) || 'THE FALLEN').toUpperCase() + '.'; if (!G.msg || G.msg.text !== t) G.msg = { text: t, t: 0 }; else G.msg.t = Math.min(G.msg.t, 40); }
     return;
   }
   if (!e.open && e.needs && flag(e.needs)) setBar(e, true);   // opened by what he has just found
@@ -126,6 +134,89 @@ function chestDrop(e) {
   if (item === 'gold') { for (let i = 0; i < 6 + Math.min(14, lv); i++) drop('coin', e.x, e.y - 16, { v: irnd(3, 8) + lv * 2 }); return; }
   drop('weapon', e.x, e.y - 16, { item, vx: 0, vy: -3.4 });
 }
+// ---- the machines of the City State of Phobos (src/relics.js MECH): the Barbican's winch and the Drowned Wharf's sluice
+// headstock. He walks up and presses up; he steps to its side and takes it in both hands at the gather of his heavy swing
+// (heavy_stand frame 2: hands 14 px ahead of him and 48 up, on the lever's grip or the wheel's rim) and hauls it down to
+// the lunge (frame 3: 25 ahead, 28 up). The winch takes three pumps of its lever, the last trips its catch and the chain
+// runs; the wheel takes three pulls of a sixth of a turn, the stem climbing out of the gearbox. Then the game says what it
+// did, and its flag is set as the relic's was.
+let mechHeld = false;
+const placeName = () => { const r = G.room; return (r.area && AREA[r.area] && AREA[r.area].name) || r.name || ''; };
+const poseT = (anim, k) => { const d = ART.atlases.hero.anims[anim].dur; let t = 0; for (let i = 0; i < k; i++) t += Array.isArray(d) ? d[i] : d; return t; };
+const hold = (p, k) => { p.pose = { anim: 'heavy_stand', t: poseT('heavy_stand', k) }; };
+export const MECH_TOP = { winch: 68, sluice: 83 };   // how high the chain leaves the drum, the stem the gearbox
+function mechDone(e, p) {
+  e.work = null; e.done = true; mechHeld = false; force(null); p.pose = null;
+  G.save.abil[e.abil] = true; (G.save.mflip = G.save.mflip || {})[e.abil] = e.flip; (G.save.where = G.save.where || {})[e.abil] = placeName(); storeSave();
+  sfx('relic'); openGot(e.abil, 'deed');
+}
+const dust = (x, y, n) => { for (let i = 0; i < n; i++) spawnFx('spark', x + rnd(-14, 14), y - rnd(0, 4)); debris(x, y - 2, n, ['#6b5a48', '#3d3226', '#8a7a66']); };
+function updateMech(e, p) {
+  const M = MECH[e.abil], near = Math.abs(p.y - e.y) < 10 && p.onGround && !p.dead, by = Math.abs(p.x - e.x) < M.off + 22;
+  if (e.done) {   // what it did is said once he asks (up), not on every pass
+    if (near && by && !p.atk && !G.rite) { G.prompt = { x: e.x, y: e.y - MECH_TOP[M.look] - 6, text: '↑ LOOK' }; if (pressed.up) G.msg = { text: M.still, t: 0 }; }
+    return;
+  }
+  const w = e.work;
+  if (!w) {
+    if (near && by && !p.atk && !G.rite) {
+      G.prompt = { x: e.x, y: e.y - MECH_TOP[M.look] - 6, text: '↑ ' + M.verb };
+      if (pressed.up) { e.work = { t: 0, side: p.x < e.x ? -1 : 1, set: false, walk: 0 }; e.flip = e.work.side > 0; mechHeld = true; }
+    }
+    return;
+  }
+  if (p.dead || p.state === 'hurt') { e.work = null; mechHeld = false; force(null); p.pose = null; e.f = M.look === 'winch' ? 0 : e.f - (e.f % 4); return; }   // knocked off it: he can try again
+  // first he steps to its side and faces it
+  if (!w.set) { const gap = e.x + w.side * M.off - p.x; if (Math.abs(gap) > 3 && w.walk++ < 120) { force({ [gap > 0 ? 'right' : 'left']: true }); return; } w.set = true; p.x = e.x + w.side * M.off; }
+  force({}); p.vx = 0; p.face = -w.side; const t = ++w.t;
+  if (M.look === 'winch') {
+    // three pumps: his hands close on the grip, he hauls it down, the pawl clacks over a tooth and the lever rises again;
+    // the third trips the catch: a slam, dust, and the chain runs
+    const P = 26, n = Math.floor(t / P), c = t % P;
+    if (n < 3) {
+      const last = n === 2;
+      if (c < 10) { hold(p, 2); e.f = 0; }
+      else if (c < 18 || last) { hold(p, 3); e.f = c === 10 ? 2 : 3; if (c < 14) e.cs = (e.cs || 0) + 1.5; }
+      else if (c < 22) { hold(p, 5); e.f = 2; }
+      else { hold(p, 2); e.f = c < 24 ? 1 : 0; }
+      if (c === 4) sfx('clank');
+      if (c === 10) { sfx('lever'); G.shake = Math.max(G.shake, 1.5); }
+      if (last && c === 12) { sfx('leverHome'); G.shake = Math.max(G.shake, 5); dust(e.x, e.y, 8); for (let i = 0; i < 6; i++) spawnFx('spark', e.x + rnd(-8, 8), e.y - rnd(54, 66)); }
+      return;
+    }
+    const u = t - 3 * P; e.f = 3;
+    if (u > 6) p.pose = null;
+    if (u === 0) sfx('chainrun');
+    if (u < 60) { e.cs = (e.cs || 0) + Math.max(0.5, 5 - u / 14); G.shake = Math.max(G.shake, 1.2); }
+    if (u >= 56) mechDone(e, p);
+    return;
+  }
+  // the wheel: three pulls of a sixth of a turn; between them his hands slide back up the rim
+  const C = 30, n = Math.floor(t / C), c = t % C;
+  if (n < 3) {
+    if (c < 8) hold(p, 2);
+    else if (c < 16) { hold(p, 3); e.f = n * 4 + Math.min(4, c - 7); }
+    else if (c < 22) hold(p, 5);
+    else hold(p, 2);
+    if (c === 8) { sfx('wheel'); G.shake = Math.max(G.shake, 1); }
+    return;
+  }
+  const u = t - 3 * C; e.f = 12; if (u > 4) p.pose = null;
+  if (u === 2) { sfx('drain'); G.shake = Math.max(G.shake, 3); }
+  if (u < 70) G.shake = Math.max(G.shake, 1);
+  if (u >= 60) mechDone(e, p);
+}
+// the chain from the winch's drum, and the sluice's threaded stem, run up into the ceiling
+function mechCeil(e, top) { if (e.ceil == null) { let y = e.y - top; while (y > 0 && !solid(e.x, y - 1)) y -= 4; e.ceil = Math.max(0, y); } return e.ceil; }
+function drawMech(ctx, e, x, y, cy) {
+  const M = MECH[e.abil], top = MECH_TOP[M.look], yc = mechCeil(e, top) - cy, yb = y - top;
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 8, yc, 16, yb - yc); ctx.clip();
+  if (M.look === 'winch') { if (ART.atlases.gates) { const o = Math.floor(e.cs || 0) % 16; for (let yy = yb - 16 + o; yy > yc - 16; yy -= 16) draw(ctx, 'gates', 'chain', x - 2, yy); } }
+  else { const rise = (e.f || 0) * 2; for (let yy = yb + 8 - (rise % 8); yy > yc; yy -= 8) draw(ctx, 'relics', 'mech_stem', x, yy); }
+  ctx.restore();
+  draw(ctx, 'relics', 'mech_' + M.look + '_' + e.f, x, y, e.flip);
+  if (M.look === 'sluice') draw(ctx, 'relics', 'mech_collar', x, yb - 2 - (e.f || 0) * 2);   // its stop collar climbs with the stem
+}
 function updateProps() {
   const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = null;
   for (const e of G.ents) {
@@ -140,8 +231,9 @@ function updateProps() {
     }
     if (e.type === 'relic' && !e.taken) {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
-      if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; const r = RELICS[e.abil]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); G.freeze = Math.max(G.freeze, 10); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); }
+      if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; (G.save.where = G.save.where || {})[e.abil] = placeName(); sfx('relic'); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); openGot(e.abil); }   // the notice says what it is and where the book keeps it (ui.js)
     }
+    if (e.type === 'mech') { updateMech(e, p); continue; }
     if (e.type === 'folk') { updateFolk(e); continue; }   // the folk of Bellmourn (src/folk.js)
     if (e.type === 'npc' && Math.abs(p.x - e.x) < 30 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.dead && !p.atk) {   // the librarian: walk up to his desk and press up
       G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who;
@@ -318,8 +410,9 @@ function strikeZ(z, kind) { setState(z, 'attack'); z.lunge = kind === 'lunge'; z
 const windOf = (an) => an.active[0] - 1;
 function bossDown(z) {
   const r = G.room, area = z.area || r.area, A = AREA[area]; G.save.bosses[area] = 1; if (A && A.gives === 'keepboss') G.save.abil.keepboss = true;
-  G.banner = { text: z.name.toUpperCase() + ' FALLS', t: 0, gold: true }; G.shake = 10; G.freeze = 30; sfx('level'); G.bossZone = null;
+  G.banner = { text: z.name.toUpperCase() + ' FALLS', t: 0, gold: true }; G.shake = 10; G.freeze = 30; G.bossZone = null;   // the victory cue cuts in (src/main.js score)
   for (const e of G.enemies) if (e !== z && !e.dead) { e.dead = true; }
+  { const b = foeBox(z), side = G.player.x < z.x ? -1 : 1, clear = side < 0 ? b[0] - 34 : b[0] + b[2] + 34; spawnOrb(clamp(z.x, 40, G.rw - 40), b[1] + b[3] / 2, z.lv ?? roomLv(r), area, clamp(clear, 40, G.rw - 40)); }   // its soul leaves it and comes to rest in the open on his side (src/soulorb.js)
   storeSave();
 }
 function updateZombies() {
@@ -420,7 +513,8 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
     else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
-    else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) { const rf = 'relic_' + e.abil; draw(ctx, ART.atlases.props.frames[rf] ? 'props' : 'phobos', rf, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); } }   // a land's keys and levers: atlas phobos
+    else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) { const rf = 'relic_' + e.abil, at = ['relics', 'props', 'phobos'].find((a) => ART.atlases[a] && ART.atlases[a].frames[rf]); if (at) draw(ctx, at, rf, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); } }   // the castle's relics: atlas relics; the city's keys: atlas phobos
+    else if (e.type === 'mech') drawMech(ctx, e, x, y, cy);
     else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }
     else if (e.type === 'bar') drawBar(ctx, e, cx, cy);
     else if (e.type === 'ring') { const g = ART.atlases.gates; if (g) { for (let yy = 2 * TILE; yy < e.y; yy += 16) draw(ctx, 'gates', 'chain', x - 2, yy - cy); draw(ctx, 'gates', 'ring', x, y); } else { ctx.fillStyle = '#93a3b8'; ctx.fillRect(x - 6, y, 12, 2); ctx.fillRect(x - 6, y + 10, 12, 2); ctx.fillRect(x - 6, y, 2, 12); ctx.fillRect(x + 4, y, 2, 12); } }
