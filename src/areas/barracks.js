@@ -79,12 +79,13 @@ const ROOM = {
     K.foe('redshield', 27, 23).foe('redbow', 20, 14);
   },
   // The Charnel Postern: the top of the bell tower, the ward's back way through the curfew wall to the Bone Yards. A
-  // stepped guard platform under the postern's hatch. Quiet.
+  // stepped guard platform under the postern's hatch, watched by the Pestwarden.
   barracks_4(r, K) {
     B(K, 'bk_wallwalk_flags', 'bk_ceil_vault', 'bk_rubble_through'); K.air(1, 2, 38, 22).solid(9, 20, 11, 22).solid(12, 17, 14, 22).solid(15, 14, 38, 22); ladder(K, 17, 14); trap(r, 2, 'bkp_loft_trap_ladder_step');
     back(K, 'bk_rubble_through', 'par_wall_walk', undefined, 40, 25, 14);
     K.prop('sc_f_cresset', 30, 14).prop('sc_w_barred_slit', 26, 9).prop('sc_w_barred_slit', 34, 9).prop('sc_w_rush_bracket', 6, 17);
     K.ent('vessel', 35.5, 14, { what: 'mana', id: r.id });   // what the Ashwardens left on the sill: the tower pays for the climb
+    K.foe('pestwarden', 29, 14);
     K.ent('sign', 24, 14, { text: 'THE CHARNEL POSTERN. THE ASHWARDENS\' GATE: SHUT SINCE THEIR KEY WAS TAKEN.' });
   },
   // The General's Door: quiet. The gallery under the stair's trap and one flight down from it, his colours, the font
