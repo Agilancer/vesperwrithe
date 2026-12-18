@@ -121,6 +121,19 @@ function tollRing(s, F) {
 
 // ------------------------------------------------------------------------------------------ the kinds' own drill
 const B = {};
+// Step into hooking distance. Once the haft lifts, slipping inside the
+// long blade is safe. At close range the knight draws the hook back instead.
+B.pestwarden = {
+  poise: 0.26, heavy: true,
+  ev(e, F, n, x, y) { if (n === 'thud') slam(F, x, y, 4); },
+  free(e, F) {
+    if (!aware(e, F) || close(e, F, 99)) return;
+    F.face(e);
+    if (e.cd > 0 || !level(e, F, 36)) return;
+    const inside = Math.abs(F.dx(e)) < 78;
+    if (play(e, F, inside ? 'sickle' : 'harvest')) e.cd = inside ? 114 : 146;
+  },
+};
 // The Twin Regent commits to a high and low crossing cut up close. At
 // distance he leads with the sword in the far hand and leaves the other back.
 B.twinregent = {
@@ -562,6 +575,15 @@ export const regents = {
   kinds: {
     twinregent: K('Twin Regent', ['barracks'], 88, 16, 4, 55, [12, 20], 23, 115, {
       spawn: 'place', armour: true, weak: ['crush', 'storm'], bits: ['#333967', '#b2cadf', '#e4bb68', '#ac3b55'],
+    }),
+  },
+};
+
+export const pestilence = {
+  ...knights, id: 'pestilence', name: 'The Charnel Watch',
+  kinds: {
+    pestwarden: K('Pestwarden', ['barracks'], 105, 17, 4, 65, [16, 24], 28, 123, {
+      spawn: 'place', armour: true, weak: ['crush', 'fire'], bits: ['#2a4240', '#6c8a68', '#a68a66', '#c2cc3a'],
     }),
   },
 };
