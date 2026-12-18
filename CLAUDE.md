@@ -59,6 +59,15 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   and vaults; the risen dead have `climb` and `fall`. `node tools/check_foe_nav.mjs [kinds|all]` sets each kind before a
   kerb, a step, a drop, a gap and a one-way floor and says which it cannot get past (FILM=<prefix> TRACE=<course> films it). Measure a fight with `node tools/combat_telemetry.mjs "<room>@<kind>,<kind>;<room>..." [ticks]` (idle,
   stuck and clump shares), and set foes beside him in a shot with `spawn:<kind>@<dx>,...`.
+- **Words on the screen** (`src/font.js`, `src/ui.js`): three faces. `text` (plain capitals) is for figures, labels and
+  the book's tables; `title` (the blackletter) for names; `read` (mixed case, 11 px pitch) for anything that is READ: a
+  sign, a notice, what someone says, an item's story. Game strings stay in capitals; `sentence()` sets them as prose
+  (add a new proper name to `NAMES` / `PHRASES`), `titled()` as a name. A sign or warning (`G.msg = { text, t: 0, x, y }`)
+  is a slip hung in the world over the thing read, never a box across the foot of the screen (his feet and a phone's
+  thumbs are there); with a foe near it goes under his feet or to the head of the screen. Things found go through
+  `found()` (`src/magic.js`) onto a card, one at a time; never set a pickup straight into `G.banner`.
+- **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
+  the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what
   to do. `ambush`, `vigil`, `snuff`.
 - **Open stairs** (slope tiles with nothing built under them) need no button. `flightAt` in `src/rooms.js` reads each

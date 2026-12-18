@@ -5,6 +5,18 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Words on the screen, pickup cards, the draught in play · 18 December 2026
+- A reading face (`read` in `src/font.js`: mixed case, with `sentence()` / `titled()` to set the game's capital strings);
+  signs and warnings are slips hung in the world over the thing read; pickups go through `found()` onto a card (kind,
+  name, three facts weighed against the weapon in hand, where to equip it); item stories, shop talk, balloons, relic
+  sub lines and scenario objectives are in the reading face.
+- A draught is drunk in play (`quaff()`: Q / R / H, the left bumper, the flask key over CAST), no longer from the book.
+  The left bumper used to be a second dodge: dodge is now B / Circle and the left trigger only.
+- Two critic rounds, both approved. Left over for a later pass: the townsfolk balloon and the `↑ TRADE` / `↑ OPEN`
+  prompt are still square boxes (make them the slip's family, with a speaker's name); segment ticks through the green
+  owed-life segment; the touch stick still covers Straker at a room's left edge (older than this pass); relic text does
+  not name the device's button; the warp chooser and the boss's life bar in `src/main.js` are still plain veils.
+
 ### Boss victory, the soul orb, relics and the city's machines · 18 December 2026
 
 * *Victory cue.* Every boss room preloads `crowned_in_stone` (the `victory` track; `musicPreload`/`musicRelease` in

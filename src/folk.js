@@ -7,7 +7,7 @@ import { drawFire, smith } from './hearths.js';
 import { G } from './state.js';
 import { ART, draw, need, atlasMeta } from './assets.js';
 import { pressed } from './input.js';
-import { text, textW } from './font.js';
+import { read, readW, sentence, wrap } from './font.js';
 import { sfx } from './audio.js';
 import { VENDORS, LINES } from './vendors.js';
 import { SMITHY } from './town.js';
@@ -197,16 +197,16 @@ export function drawTownFront(ctx, cx, cy) {
   for (const s of fx.sparks) { const k = s.t / s.life; ctx.fillStyle = k < 0.3 ? '#fff4c0' : k < 0.6 ? '#ffd850' : '#ff9a28'; ctx.fillRect(Math.round(s.x - cx), Math.round(s.y - cy), Math.abs(s.vx) > Math.abs(s.vy) ? 2 : 1, Math.abs(s.vx) > Math.abs(s.vy) ? 1 : 2); }
   for (const e of G.ents) if (e.type === 'folk' && e.say) balloon(ctx, e, cx, cy);
 }
-// what they say: a dark slip over the head, gold-edged, the words in the plain face; it fades after a while
+// what they say: a dark slip over the head, a gold hairline along its top, the words in the reading face; it leaves after a while
 function balloon(ctx, e, cx, cy) {
   const s = e.say; s.t++; if (s.t > s.life) { e.say = null; return; }
-  const lines = wrap(s.text, 150), w = Math.max(...lines.map(textW)) + 10, h = lines.length * 9 + 6, x = Math.round(e.x - cx - w / 2), y = Math.round(e.y - cy - 74 - h - (e.smith ? 4 : 0) - (G.prompt && G.prompt.text === 'TRADE' && Math.abs(G.prompt.x - e.x) < 2 ? 16 : 0));   // clear of the TRADE prompt
-  const X = Math.max(4, Math.min(G.ww - w - 4, x));
-  ctx.fillStyle = '#140d1f'; ctx.fillRect(X - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#231a33'; ctx.fillRect(X, y, w, h); ctx.fillStyle = '#7a5a2a'; ctx.fillRect(X, y, w, 1);
-  const tx = Math.max(X + 3, Math.min(X + w - 5, Math.round(e.x - cx))); ctx.fillStyle = '#231a33'; ctx.fillRect(tx - 1, y + h, 3, 1); ctx.fillRect(tx, y + h + 1, 1, 1);
-  lines.forEach((l, i) => text(ctx, l, X + 5, y + 4 + i * 9, '#f2e6c8'));
+  const lines = wrap(sentence(s.text), 156, readW), w = Math.max(...lines.map(readW)) + 14, h = lines.length * 11 + 5, x = Math.round(e.x - cx - w / 2), y = Math.round(e.y - cy - 74 - h - (e.smith ? 4 : 0) - (G.prompt && G.prompt.text === 'TRADE' && Math.abs(G.prompt.x - e.x) < 2 ? 16 : 0) - (G.msg && Math.abs((G.msg.x ?? e.x) - e.x) < 170 ? 40 : 0));   // clear of the TRADE prompt, and of a sign being read beside them
+  const X = Math.max(4, Math.min(G.ww - w - 4, x)), R = (col, rx, ry, rw, rh) => { ctx.fillStyle = col; ctx.fillRect(rx, ry, rw, rh); };
+  R('#140d1f', X + 1, y - 1, w - 2, h + 2); R('#140d1f', X, y, w, h); R('#0a0814', X + 1, y, w - 2, h); R('#110e20', X + 1, y + 1, w - 2, 1);
+  R('#6e4312', X + 3, y, w - 6, 1); R('#d9a633', X + 3, y, (w - 6) >> 1, 1); R('#3b2010', X + 3, y + h - 1, w - 6, 1);
+  const tx = Math.max(X + 5, Math.min(X + w - 7, Math.round(e.x - cx))); R('#140d1f', tx - 3, y + h, 7, 1); R('#0a0814', tx - 2, y + h - 1, 5, 2); R('#140d1f', tx - 2, y + h + 1, 5, 1); R('#0a0814', tx - 1, y + h + 1, 3, 1); R('#140d1f', tx - 1, y + h + 2, 3, 1); R('#0a0814', tx, y + h + 2, 1, 1); R('#140d1f', tx, y + h + 3, 1, 1);
+  lines.forEach((l, i) => read(ctx, l, X + 7, y + 4 + i * 11, '#ecebd2'));
 }
-function wrap(s, w) { const out = []; let cur = ''; for (const word of s.split(' ')) { const t = cur ? cur + ' ' + word : word; if (textW(t) > w && cur) { out.push(cur); cur = word; } else cur = t; } if (cur) out.push(cur); return out; }
 
 export function updateFolk(e) { if (e.smith) updateSmith(e); else updatePerson(e); }
 export function drawFolk(ctx, e, cx, cy) {

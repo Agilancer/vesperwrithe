@@ -18,7 +18,7 @@ import { text } from './font.js';
 import { AREA } from './castle.js';
 import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
-import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
+import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
 import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft } from './audio.js';
 import { makeTitle } from './title.js';
 import { ALL_IDS } from './gear.js';
@@ -161,6 +161,7 @@ function update() {
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
   if (G.cut) { walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead && !G.rite) { openMenu(); return; }
+  if (pressed.potion && !G.player.dead && !G.rite) quaff();   // a draught is drunk on his feet, in the thick of it: never from the book
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
   { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted

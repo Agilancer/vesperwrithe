@@ -138,7 +138,7 @@ export function updatePlayer() {
   if (p.dead) { p.dead++; p.vx *= p.onGround ? 0.8 : 0.985; }
   const crouching = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch');
   if ((G.tick & 15) === 0) { need(packOf(G.save.equip)); const lv = roomLv(G.room); if (lv > (G.save.deep || 0)) G.save.deep = lv; }   // the deepest he has been, for the librarian's stock                    // the pack of the weapon in his hand is kept loaded
-  RUN = RUN0 + gift('speed') + (G.buffs.haste ? G.buffs.haste.pow : 0); JUMP = JUMP0 + gift('jump');   // boots, cloaks and a following wind
+  RUN = RUN0 + gift('speed') + (G.buffs.haste ? G.buffs.haste.pow : 0); JUMP = JUMP0 + gift('jump'); if (G.sip) RUN *= 0.6;   // boots, cloaks and a following wind
   if (s.abil.wolf) RUN *= 1 + clamp((p.runT - 30) / 20, 0, 1);              // Wolf's Stride: run on and the pace doubles
   if (p.kickT > 0) p.kickT--; if (p.flingT > 0) p.flingT--;
   // water and molten metal: what is under the surface at his feet

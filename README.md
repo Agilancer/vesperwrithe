@@ -19,8 +19,9 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 | Move, crouch | Arrows / WASD | D-pad or left stick | Left thumb stick |
 | Jump (hold for height; down + jump drops through ledges; again in the air with the Raven Step) | Space / K / Z | A / Cross | JUMP |
 | Attack (standing, crouching, in the air) | J / X | X / Square | STRIKE |
-| Dodge (a long hop back) | Shift / L / C | B / Circle, left bumper or trigger | DODGE |
+| Dodge (a long hop back) | Shift / L / C | B / Circle, or the left trigger | DODGE |
 | Cast the readied spell | I / V / F | right bumper or trigger | CAST |
+| Drink a Vesper Draught (as you fight: never from the book) | Q / R / H | left bumper (L1 / LB / L) | the flask key |
 | Open a chest, trade with the librarian, use a warp stone | Up / E | D-pad up, Y / Triangle | Stick up |
 | Slide (Slide relic) | Down + dodge | Down + B / Circle | Stick down + DODGE |
 | Grave Dive (in the air: plunge, breaks cracked floors) | Down + attack | Down + X / Square | Stick down + STRIKE |
