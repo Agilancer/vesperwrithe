@@ -175,6 +175,43 @@ export function leaf(img, x, y, o = {}) { const seed = o.seed ?? 1, [ddx, ddy] =
   const len = big ? 5 : 4, wid = big ? 3 : 2.4; leaflet(img, x + ux * (len / 2 + 0.5), y + uy * (len / 2 + 0.5), ux, uy, len, wid, b);
   const ang = 0.95 + H(seed, 3, 5) * 0.3; for (const sd of [-1, 1]) { if (!big && H(seed, sd + 5, 4) < 0.3) continue; const ca = Math.cos(ang * sd), sa = Math.sin(ang * sd), vx = ux * ca - uy * sa, vy = ux * sa + uy * ca;
     leaflet(img, x - ux * 0.5 + vx * (len / 2 - 0.5), y - uy * 0.5 + vy * (len / 2 - 0.5), vx, vy, len - 1, wid - 0.4, b - (sd < 0 ? 1 : 0)); } }
+// ---- a cane GROWN, not drawn with a compass (the critics' rule: from a crown or a break, taper 3 -> 1, curvature changing along it,
+// crossing, ending in a tip; body bark 1-2 and rot 0-1, rot 2 only as broken 2-3 px crests on the upper-right side; 2 px hooked thorns
+// at irregular spacing hooking back toward the root).
+// growPath: from (x0, y0) heading a0 (screen radians, -PI/2 straight up), L long. It starts nearly straight (a springy rise) and bends
+// ever more toward `side` (+1 east, -1 west) as its weight tells (c1 the early bend, c2 the late droop, both in half-turns, p how late
+// the droop comes), with a small wander; o.kink [[s, rad]] a sudden turn at s (a break, a snag). Never more than about a half-turn and a
+// bit, so it never closes on itself. Returns dense points (every 1.5 px).
+export function growPath(x0, y0, a0, L, side, o = {}) { const c1 = o.c1 ?? 0.12, c2 = o.c2 ?? 0.7, p = o.p ?? 2.2, seed = o.seed ?? 1, wd = o.wander ?? 0.12, st = 1.5, pts = [[x0, y0]]; let x = x0, y = y0, kick = 0;
+  for (let s = st; s <= L + 0.01; s += st) { const u = s / L; for (const [ks, ka] of o.kink || []) if (s >= ks && s - st < ks) kick += ka;
+    const th = a0 + kick + side * Math.PI * (c1 * u + c2 * Math.pow(u, p)) + wd * Math.sin(s * 0.17 + seed * 2.3) * Math.min(1, s / 10) + wd * 0.6 * Math.sin(s * 0.41 + seed);
+    x += Math.cos(th) * st; y += Math.sin(th) * st; pts.push([x, y]); }
+  return pts; }
+// grow: paint a cane along dense points pts (root first), w0 -> w1 wide. o.far: a cane deep in the mass (a step darker, no crests);
+// o.thorns false to skip them; o.gap the mean thorn spacing; o.leaves the mean leaf spacing (from o.leafFrom of the way out); o.tip false
+// for a cut or snapped end (no fresh tip). Returns samples [{ x, y, s, t, w, dx, dy }] every px (for branching from it).
+export function grow(img, pts, o = {}) { const w0 = o.w0 ?? 3, w1 = o.w1 ?? 1, seed = o.seed ?? 1, far = !!o.far, out = [];
+  let tot = 0; for (let i = 0; i + 1 < pts.length; i++) tot += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+  const W = (t) => w1 + (w0 - w1) * Math.pow(1 - t, o.tp ?? 0.85), lastS = { v: -1 };
+  along(pts, (x, y, t, s, nx, ny, dx, dy) => { const ww = W(t); if (s - lastS.v >= 1) { out.push({ x, y, s, t, w: ww, dx, dy }); lastS.v = s; }
+    const faceUR = nx * 0.6 - ny * 0.8, cl3 = H(Math.floor(s / 3), seed, 31), cl4 = H(Math.floor((s + 1) / 4), seed, 33);
+    if (ww < 1.6) { let c = far ? (cl4 > 0.5 ? BK[1] : RT[0]) : faceUR > 0.25 && cl3 > 0.35 ? RT[1] : RT[0]; if (!far && o.tip !== false && s > tot - 2.2) c = RT[1]; img.px(Math.round(x), Math.round(y), c); return; }
+    for (let q = -(ww - 1) / 2; q <= (ww - 1) / 2 + 0.01; q += 0.5) { const X = Math.round(x + nx * q), Y = Math.round(y + ny * q), v = (q + (ww - 1) / 2) / Math.max(1, ww - 1);
+      let c; if (v < 0.3) c = far ? BK[0] : BK[1]; else if (v > 0.7) c = far ? (cl4 > 0.6 ? BK[2] : RT[0]) : cl4 > 0.78 ? BK[3] : RT[1]; else c = far ? BK[1] : cl4 > 0.5 ? BK[2] : RT[0];
+      if (!far && ww >= 2.4 && v > 0.84 && faceUR > 0.35 && cl3 > 0.62) c = RT[2];
+      img.px(X, Y, c); } }, 0.3);
+  if (o.thorns !== false) { let next = 2 + H(1, seed, 41) * 4, k = 0, side = H(2, seed, 41) > 0.5 ? 1 : -1;
+    along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s < next || s > tot - 3) return; const ww = W(t); k++; next = s + (o.gap ?? 6) * (0.55 + 0.9 * H(k, seed, 43)); if (ww < 1.3 || t > 0.93) return;
+      side = H(k, seed, 45) > 0.25 ? -side : side; const r = ww / 2 + 0.5, bx = x + nx * side * r, by = y + ny * side * r, lit = nx * side * 0.6 - ny * side * 0.8 > 0;
+      const X0 = Math.round(bx), Y0 = Math.round(by), X1 = Math.round(bx + nx * side * 1.0 - dx * 1.2), Y1 = Math.round(by + ny * side * 1.0 - dy * 1.2);
+      img.px(X0, Y0, far ? BK[1] : lit ? RT[1] : RT[0]); if (X1 !== X0 || Y1 !== Y0) img.px(X1, Y1, far ? BK[2] : lit ? BN[0] : BK[3]); }, 0.3); }
+  if (o.leaves) { let next = tot * (o.leafFrom ?? 0.35) + H(3, seed, 51) * o.leaves, k = 0;
+    along(pts, (x, y, t, s, nx, ny, dx, dy) => { if (s < next || s > tot - 1) return; k++; next = s + o.leaves * (0.6 + 0.8 * H(k, seed, 53)); const sd = H(k, seed, 55) > 0.5 ? 1 : -1, d = W(t) / 2 + 2;
+      leaf(img, Math.round(x + nx * sd * d + dx * 1.5), Math.round(y + ny * sd * d + dy * 1.5), { seed: seed * 13 + k, size: o.leafSize ?? (H(k, seed, 57) > 0.55 ? 2 : 1), dir: [nx * sd + dx * 0.7, ny * sd + dy * 0.7 + 0.25], b: o.leafB ?? (far ? 1 : 2) }); }, 0.3); }
+  return out; }
+// a lateral off a grown cane: from the parent's sample nearest s along it, turned `turn` rad off its heading (toward side), L long
+export function branchOf(par, s, turn, L, side, o = {}) { const q = par.reduce((a, b) => (Math.abs(b.s - s) < Math.abs(a.s - s) ? b : a), par[0]); const a0 = Math.atan2(q.dy, q.dx) + turn;
+  return growPath(q.x, q.y, a0, L, side, o); }
 // a dull hip (orange-red, never blood): 2 x 3, a dark calyx tip
 export function hip(img, x, y) { img.px(x, y, RT[1]); img.px(x + 1, y, FS[4]); img.px(x, y + 1, FS[3]); img.px(x + 1, y + 1, FS[5]); img.px(x, y + 2, RT[1]); img.px(x + 1, y + 2, FS[3]); img.px(x + 1, y + 3, BK[1]); }
 // a briar mass: n canes rising and arching from a root at (cx, yb), within a box rx x ry; o.hips how many hips

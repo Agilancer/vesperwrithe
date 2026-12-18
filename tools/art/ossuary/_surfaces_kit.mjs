@@ -244,3 +244,131 @@ export function clayLamp(im, x, y, b = 2.2, o = {}) {
 }
 // the picture rolled on its torus by (dx, dy): a texture's cut falls where it is quietest
 export function roll(im, dx, dy = 0) { const S = im.w, out = new Img(S, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < S; x++) out.d[y * S + x] = im.d[wrap(y - dy, im.h) * S + wrap(x - dx, S)]; return out; }
+
+// ==== round 3 (critics' round 2): the tufa worked in BENCHES, bone walling of SHAFTS and ENDS, families of alternates ==========
+export const GB = Z.gambeson;                                                  // warm grey peperino (never the Barbican's slate)
+export const BG = [HL[1], HL[2], GB[0], GB[1], GB[2], CR[2], BN[2]];                // bone grey with age (a later relaying), warm
+// points at least r apart in a box on the torus (dart throwing on a grid): [[x, y], ...]
+export function darts(S, x0, y0, w, h, r, seed, tries = 24, Sy = S) {
+  const R = rng(seed * 7919 + 17), pts = [], cell = Math.max(1, Math.floor(r / 1.42)), gw = Math.ceil(S / cell), gh = Math.ceil(Sy / cell), grid = new Map();
+  const near = (x, y) => { const gx = Math.floor(x / cell), gy = Math.floor(y / cell); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const q = grid.get(((gx + i + gw) % gw) + ',' + ((gy + j + gh) % gh)); if (!q) continue;
+      for (const [px, py] of q) { let dx = Math.abs(px - x), dy = Math.abs(py - y); dx = Math.min(dx, S - dx); dy = Math.min(dy, Sy - dy); if (dx * dx + dy * dy < r * r) return true; } } return false; };
+  const n = Math.round((w * h) / (r * r) * 1.3) * tries;
+  for (let k = 0; k < n; k++) { const x = (x0 + R() * w) % S, y = (y0 + R() * h) % Sy, X = (x + S) % S, Y = (y + Sy) % Sy; if (near(X, Y)) continue;
+    pts.push([X, Y]); const key = Math.floor(X / cell) + ',' + Math.floor(Y / cell); if (!grid.has(key)) grid.set(key, []); grid.get(key).push([X, Y]); }
+  return pts;
+}
+// the side of a stroke running along (dx, dy) that the light falls on (+1) and the side in shadow: unit normals
+const sides = (dx, dy) => { const n1 = [dy, -dx]; return n1[0] - n1[1] > 0 ? { dark: n1, lit: [-dy, dx] } : { dark: [-dy, dx], lit: n1 }; };
+// one pick STROKE: the point struck in at (x, y) and dragged len px along angle a (radians, 0 = east, down positive): a groove 2 px
+// wide at its head, 1 px in its tail, sunk d steps (shallower toward the tail); its wall turned from the light a step darker, the
+// lip turned to the light a step lit. ok(x, y) may refuse a pixel (a lip it must not cross).
+export function stroke(im, x, y, len, a, o = {}) {
+  const dx = Math.cos(a), dy = Math.sin(a), { dark, lit } = sides(dx, dy), d = o.d ?? -2, seen = new Set(), ok = o.ok || (() => true);
+  const go = (px, py, v) => { px = Math.round(px); py = Math.round(py); const k = wrap(px, im.w) + ',' + wrap(py, im.h); if (seen.has(k) || !ok(px, py)) return; seen.add(k); lift(im, px, py, v); };
+  for (let k = 0; k <= len; k++) { const t = k / len, px = x + dx * k, py = y + dy * k; go(px, py, t < 0.3 ? d : t < 0.75 ? Math.min(-1, d + 1) : -1); }
+  for (let k = 0; k <= len * (o.wide ?? 0.45); k++) go(x + dx * k + dark[0], y + dy * k + dark[1], -1);
+  for (let k = 1; k <= len * 0.8; k++) go(x + dx * k + lit[0], y + dy * k + lit[1], o.hi ?? 1);
+}
+// the lips between BENCHES (the lifts the diggers cut the face down in): for each bench boundary k a list of segments round the
+// torus { x0, len, dy } (each a run of the lip at its own height), with gaps where the lip dies out; lipAt(k, x) -> y or null
+export function benchLips(S, ys, seed, o = {}) {
+  return ys.map((y, k) => { const segs = []; let x = Math.floor(hash(k, 1, seed) * S), used = 0;
+    while (used < S - 8) { const len = Math.min(S - used, (o.min ?? 22) + Math.floor(hash(k, segs.length * 3 + 2, seed) * ((o.max ?? 56) - (o.min ?? 22))));
+      const gap = hash(k, segs.length * 3 + 3, seed) < (o.gaps ?? 0.45) ? 5 + Math.floor(hash(k, segs.length * 3 + 4, seed) * 10) : 0;
+      const dy = segs.length === 0 ? 0 : Math.round((hash(k, segs.length * 3 + 5, seed) - 0.5) * 2 * (o.step ?? 4));
+      segs.push({ x0: x, len: Math.max(6, len - gap), dy, gap }); x += len; used += len; }
+    return { y, segs }; });
+}
+export function lipAt(lips, k, x, S) { const L = lips[k]; for (const s of L.segs) { const u = wrap(x - s.x0, S); if (u < s.len) return { y: L.y + s.dy, u, len: s.len }; } return null; }
+// the bench's ceiling at column x (its lip, or where it dies out, the nearest segment's height): for clipping strokes
+export function lipY(lips, k, x, S) { const L = lips[k]; let best = null, bd = 1e9; for (const s of L.segs) { const u = wrap(x - s.x0, S); if (u < s.len) return L.y + s.dy; const d = Math.min(Math.abs(u - s.len), S - u); if (d < bd) { bd = d; best = L.y + s.dy; } } return best; }
+// draw one bench lip: the arris lit in its middle stretch, under it the overhang's shadow 2..3 rows, tapering at the segment's ends,
+// a short dark return where one run steps to the next
+export function drawLips(im, lips, seed, o = {}) {
+  const S = im.w;
+  lips.forEach((L, k) => L.segs.forEach((s, q) => { const F = field(seed + k * 13 + q, S, 3, 5, 1);
+    for (let u = 0; u < s.len; u++) { const x = s.x0 + u, y = L.y + s.dy + Math.round(F(x, 0) * 0.9), end = Math.min(u, s.len - 1 - u), deep = end < 3 ? 1 : end < 8 ? 2 : 3;
+      if (end > 1 && F(x, 3) > -0.5) { lift(im, x, y - 1, (o.hi ?? 1) + (end > 4 && F(x, 6) > 0 ? 1 : 0)); if (end > 5 && F(x, 9) > 0.35) lift(im, x, y - 2, 1); }
+      lift(im, x, y, -2); if (deep > 1) lift(im, x, y + 1, deep > 2 ? -2 : -1); if (deep > 2) lift(im, x, y + 2, -1); }
+    const next = L.segs[(q + 1) % L.segs.length];
+    if (!s.gap && next && next.dy !== s.dy) { const x = s.x0 + s.len, a = L.y + Math.min(s.dy, next.dy), b = L.y + Math.max(s.dy, next.dy); for (let y = a; y <= b + 1; y++) { lift(im, x, y, -1); lift(im, x - 1, y, 1); } } }));
+}
+// the ROCK of a bench face: tufa in flat bedding lenses (hard edges, long and thin, a step up or down), grey ash beds in fleshC, soft
+// macro zones of value a step apart (o.f(x, y) adds tone), pores and lapilli; b the base step of TF
+// STRATA (o.strata, in place of the macro zones): beds of the rock laid horizontally, each [y, x0, len, h, v, seed], long and of
+// uneven length, run through the tile edges (x0 + len may pass S: it wraps), a band h thick wavering a px or two and thinning to
+// nothing over its last 14 px. v +1 a warmer bed (dirt, +4 luma on the fill), -1 a duller one (earth, -4): close values, never ovals.
+export function strataMap(S, H, list) {
+  const m = new Int8Array(S * H);
+  list.forEach(([cy, x0, len, h, v, sd = 0], q) => { const Fy = field(900 + q * 7 + sd, S, 3, 3, 1);
+    for (let u = 0; u < len; u++) { const x = wrap(x0 + u, S), end = Math.min(u, len - 1 - u), ht = (h / 2) * Math.min(1, (end + 1) / 14) ** 0.7;
+      if (ht < 0.5) continue; const c = cy + Fy(x, 0) * 1.6, top = Math.round(c - ht + (hash(x >> 2, q, 907 + sd) < 0.3 ? 1 : 0)), bot = Math.round(c + ht - (hash(x >> 2, q, 908 + sd) < 0.3 ? 1 : 0));
+      for (let y = top; y < bot; y++) m[wrap(y, H) * S + x] = v; } });
+  return m;
+}
+export function bedTufa(im, b, seed, o = {}) {
+  const S = im.w, H = im.h, Fm = field(seed + 1, S, 4, 2, 2), Fw = field(seed + 2, S, 3, 3, 2), lens = new Float32Array(S * H), grey = new Uint8Array(S * H);
+  const R = rng(seed * 37 + 5);
+  for (const [cx, cy] of darts(S, 0, 0, S, H, o.lensGap ?? 26, seed + 3, 24, H)) { const w = 16 + R() * 34, h = 1.5 + R() * 2.5, q = R(), v = q < (o.up ?? 0.15) ? 1 : q < (o.down ?? 0.4) ? -1 : 0, g = q >= (o.down ?? 0.4) ? (q < 0.72 ? 1 : 2) : 0;
+    for (let j = -Math.ceil(h); j <= Math.ceil(h); j++) for (let i = -Math.ceil(w); i <= Math.ceil(w); i++) { const u = i / w, e = Math.abs(j) / (h * (1 - u * u) + 0.01); if (Math.abs(u) >= 1 || e >= 1) continue;
+      const k = wrap(cy + j + Math.round(Fw(cx + i, 0) * 2), H) * S + wrap(cx + i, S); if (g) grey[k] = g; else if (!lens[k]) lens[k] = v; } }
+  const st = o.strata ? strataMap(S, H, o.strata) : null;
+  for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) { const k = y * S + x, m = Fm(x, y), t = b + lens[k] + (o.macro === false || st ? 0 : m > 0.42 ? 1 : m < -0.45 ? -1 : 0) + (o.f ? o.f(x, y) || 0 : 0);
+    im.d[k] = grey[k] === 1 ? idx(TG, t - 1.2) : grey[k] === 2 ? idx(DT, t - 0.3) : st && st[k] > 0 ? idx(DT, t) : st && st[k] < 0 ? idx(EA, t + 1) : idx(TF, t); }
+  pores(im, 0, 0, S, H, seed + 4, o.pores ?? 5);
+}
+// a BITE of the coarse first cut: a scallop w x h the point tore out, tilted with the stroke (sg): its upper rim a dark crescent
+// under the overhang, the hollow a step down fading toward its foot, its lower rim caught by the light
+export function bite(im, x, y, w, h, sg, ok = () => true) {
+  const sl = sg * 0.35;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h, top = Math.abs(u) ** 2 * 0.9; if (v < top * 0.6) continue;
+    const px = x + i, py = y + j + Math.round(u * sl * h); if (!ok(px, py)) continue; const rim = v < top * 0.6 + 0.3;
+    lift(im, px, py, rim ? -2 : v < 0.7 ? -1 : 0);
+    if (j === h - 1 || v > 0.9 - top * 0.3) { if (Math.abs(u) < 0.75) lift(im, px, py + 1, 1); } }
+}
+// a whole face of pick-cut tufa worked in benches: o = { b, seed (the rock), sseed (the strokes), ys (bench tops), coarse (a bench
+// index dressed in big bites), dir0 (the first bench's lean), gap (stroke spacing), mask(x, y) (no strokes where false) }. Each bench
+// is a VOLUME: under the lip over it the face lies back in shadow, its body is dented in soft hollows, and its foot swells out to a
+// rounded arris that catches the light over the next bench's shadow. Returns { lips, bench(x, y) -> [k, j, h] }.
+export function benchFace(im, o) {
+  const S = im.w, H = im.h, seed = o.seed, ys = o.ys, n = ys.length, lips = o.lips || benchLips(S, ys, seed + 5, o.lipo);
+  bedTufa(im, o.b ?? 2.4, seed, o);
+  const Fj = field(seed + 31, S, 4, 4, 1), Fd = field(seed + 40, S, 5, 4, 3), Fh = field(seed + 41, S, 5, 3, 3);
+  const top = (k, x) => lipY(lips, ((k % n) + n) % n, x, S) + Math.floor(k / n) * H + Math.round(Fj(x, (((k % n) + n) % n) * 7) * (o.jit ?? 0.6));
+  const bench = (x, y) => { for (let k = -1; k <= n; k++) { const t0 = top(k, x), t1 = top(k + 1, x); if (y >= t0 && y < t1) return [((k % n) + n) % n, y - t0, t1 - t0, k]; } return [0, 0, 1, 0]; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) { const [k, j, h, kk] = bench(x, y), on = lipAt(lips, k, x, S), next = lipAt(lips, (k + 1) % n, x, S), f = Fd(x, y);
+    const endOn = on ? Math.min(on.u, on.len - 1 - on.u) : 0, endNx = next ? Math.min(next.u, next.len - 1 - next.u) : 0, up = h - j;
+    let d = 0;
+    if (on) { if (j < 2) d = endOn < 2 ? -1 : -2; else if (j < 4 + (f > 0 ? 2 : 0)) d = -1; } else if (j < 2) d = -1;
+    if (next && up <= 3 && endNx > 1) d = up === 1 ? (Fh(x, 0) > -0.4 ? 2 : 1) : up === 2 ? 1 : (f > -0.2 ? 1 : 0);
+    if (d) lift(im, x, y, d); }
+  ys.forEach((y0, k) => { const sg = ((k + (o.dir0 ?? 0)) % 2 ? -1 : 1), sd = (o.sseed ?? seed) * 31 + k * 7, y1 = ys[(k + 1) % n] + (k + 1 === n ? H : 0);
+    const ok = (px, py) => { const [kb, j, h] = bench(wrap(px, S), wrap(py, H)); return kb === k && j > 2 && h - j > 3 && (!o.mask || o.mask(px, py)); };
+    const r = rng(sd), coarse = k === o.coarse, base = (sg > 0 ? 1.05 : Math.PI - 1.05) * (o.upward ? -1 : 1);
+    // single strokes, all leaning the bench's way, of every length, overlapping where the digger went over the same place (never a
+    // row of equal ticks: that reads as a tally); the coarse first cut is fewer, longer, wider strokes (bites)
+    const pts = darts(S, 0, y0 + 1, S, y1 - y0 - 3, coarse ? 10 : o.gap ?? 5, sd, 24, H);
+    for (const [x, y] of pts) { const a = base + (r() - 0.5) * (coarse ? 0.5 : 0.3), len = coarse ? 9 + Math.floor(r() * 8) : 5 + Math.floor(r() * 9);
+      if (!ok(Math.round(x), Math.round(y))) continue; stroke(im, x, y, len, a, { ok, d: coarse || r() < 0.7 ? -2 : -1, wide: coarse ? 0.9 : 0.5 + r() * 0.3 });
+      if (coarse) stroke(im, x + sg, y + 1, len - 2, a, { ok, d: -1, wide: 0, hi: 0 }); }
+  });
+  // a short dark return where one run of a lip steps to the next
+  lips.forEach((L) => L.segs.forEach((s, q) => { const nx = L.segs[(q + 1) % L.segs.length]; if (s.gap || !nx || nx.dy === s.dy) return;
+    const x = s.x0 + s.len, a = L.y + Math.min(s.dy, nx.dy), b = L.y + Math.max(s.dy, nx.dy); for (let y = a; y <= b + 1; y++) { lift(im, x, y, -1); lift(im, x - 1, y, 1); } }));
+  return { lips, bench };
+}
+// a patch of lime plaster laid on: mask(x, y) where it holds. It has THICKNESS: the edges turned to the light lit, the others a step
+// down, a shadow cast on the rock below and west of it, and where the fine skin has broken back a rim of the coarse coat shows
+export function plasterPatch(im, mask, f, o = {}) {
+  const S = im.w, H = im.h, coarse = o.coarse ?? (() => idx(DT, 3)), m = new Uint8Array(S * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) m[y * S + x] = mask(x, y) ? 1 : 0;
+  const M = (x, y) => m[wrap(y, H) * S + wrap(x, S)] === 1;
+  // the coarse coat shows in a 1..2 px rim along the lower and west edges, where the fine skin broke back, in broken lengths
+  const rim = (x, y) => M(x, y) && (!M(x, y + 1) || !M(x - 1, y) || (!M(x, y + 2) && hash(x >> 2, y, 78) < 0.5)) && hash(x >> 1, y >> 1, 77) < (o.rimP ?? 0.7);
+  for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) if (!M(x, y) && (M(x + 1, y - 1) || M(x, y - 1) || M(x + 1, y))) { lift(im, x, y, -1); if (M(x + 1, y - 2) && M(x, y - 2) && M(x, y - 1)) lift(im, x, y, -1); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) { if (!M(x, y)) continue;
+    if (rim(x, y)) { P(im, x, y, coarse(x, y)); continue; }
+    P(im, x, y, f(x, y));
+    if (!M(x, y - 1) || !M(x + 1, y)) lift(im, x, y, 1); else if (rim(x, y + 1) || rim(x - 1, y)) lift(im, x, y, -1); }
+}

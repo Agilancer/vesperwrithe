@@ -23,10 +23,10 @@ function can(T, x, yb) { for (let y = yb - 14; y < yb; y++) for (let i = 0; i < 
 
 // ---- the potting range ---------------------------------------------------------------------------------------------------------------------------------------------
 function potting(T, H) { const yb = H, cb = 22, by = yb - 30;
-  // the shed's boarded ceiling on joists (dark), the stone back wall of the castle
+  // the shed's boarded ceiling on joists (dark); its back wall upright match-boarding, tarred black, nailed to rails behind
   for (let y = 0; y < cb; y++) for (let x = 0; x < W; x++) { const j = pmod(y, 6); T.px(x, y, j === 5 ? E.wood[0] : at(WD, j === 0 ? 1 : 0)); }
   for (let x = 0; x < W; x += 64) for (let y = 0; y < cb + 4; y++) for (let i = 0; i < 8; i++) T.px(x + i, y, at(WD, i === 0 ? 0 : i === 7 ? 3 : y === cb + 3 ? 0 : 2));
-  K.stone(T, 0, cb, W, yb, { yb, seed: 111, b: 2, tile: true }); for (let x = 0; x < W; x++) T.px(x, cb, E.bark[0]);
+  P.tarBoards(T, 0, cb, W, yb, { seed: 111, rails: [cb + 12, 112, yb - 16] }); for (let x = 0; x < W; x++) T.px(x, cb, E.bark[0]);
   // a window into the glass next door: a deal frame, four lights, and through them the house's green with a palm crown pressing on it
   const wx = 384, wy = 52, ww = 56, wh = 44;
   { const B = new P.Cv(W, T.h, true); K.night(B, wx, wy, wx + ww, wy + wh, { top: 2.4, bot: 3.2, hard: true }); K.palm(B, wx + 36, wy + wh + 60, { h: 84, lean: -6, n: 9, L: 40, seed: 113 }); darken(B, 1);
@@ -34,7 +34,7 @@ function potting(T, H) { const yb = H, cb = 22, by = yb - 30;
   K.glazing(T, wx, wy, wx + ww, wy + wh, { xs: [wx + 26], ys: [wy + 20], bw: 4, th: 4, lap: 10, seed: 115, footRust: false, fog: () => 1.2, runs: true, glint: 0.4 });
   for (let y = wy - 4; y < wy + wh + 4; y++) for (let x = wx - 4; x < wx + ww + 4; x++) if (x < wx || x >= wx + ww || y < wy || y >= wy + wh) T.px(x, y, at(WD, (y < wy ? 3 : 2) + (x >= wx + ww ? 1 : 0) - (y >= wy + wh ? 1 : 0)));
   for (let y = wy; y < wy + wh; y++) for (let x = wx + 26; x < wx + 30; x++) T.px(x, y, at(WD, x === wx + 29 ? 3 : 2)); for (let x = wx; x < wx + ww; x++) for (let y = wy + 20; y < wy + 24; y++) T.px(x, y, at(WD, y === wy + 20 ? 3 : 1));
-  for (let x = wx - 6; x < wx + ww + 6; x++) { T.px(x, wy + wh + 4, at(HS, 5)); T.px(x, wy + wh + 5, at(HS, 3)); T.px(x, wy + wh + 6, at(HS, 0)); }
+  for (let x = wx - 6; x < wx + ww + 6; x++) { T.px(x, wy + wh + 4, at(WD, 3)); T.px(x, wy + wh + 5, at(WD, 2)); T.px(x, wy + wh + 6, E.bark[0]); }
   // pegs with riddles, a coil of bast on a nail, the gardeners' little hand bell on a bracket (the castle's device, used)
   for (const [x, r] of [[60, 11], [92, 9], [236, 12]]) riddle(T, x, 62, r);
   { const bx = 470; T.hline(bx - 2, bx + 8, 58, IR[2]); T.vline(bx - 2, 58, 66, IR[1]); K.line(T, bx - 2, 66, bx + 6, 58, IR[1]); T.vline(bx + 6, 59, 61, IR[1]); K.bell(T, bx + 6, 62, 8); }
@@ -92,28 +92,31 @@ function vineLeaf(T, x, y, s, sd) { const R = [E.bark[1], E.bark[2], Z.ragB[1], 
 // a shrivelled bunch: a hanging cone of dried berries (dark, a pale bloom on a few), its stalk
 function bunch(T, x, y, L, sd) { T.vline(x, y, y + 3, E.bark[2]); for (let j = 0; j < L; j++) { const hw = Math.max(0.6, (1 - j / L) * L * 0.32); for (let i = Math.round(-hw); i <= Math.round(hw); i += 2) { const bx = x + i + (j % 2), by = y + 3 + j; if (hash(bx, by, sd) < 0.2) continue; T.px(bx, by, hash(bx, by, sd + 1) > 0.8 ? Z.rot[1] : Z.rot[0]); if (hash(bx, by, sd + 2) > 0.85) T.px(bx, by, E.sky[3]); } } }
 function vinery(T, H) { const yb = H, rb = 46, wy = rb + 6;
-  roofBand(T, 0, rb, { p: 64, purlins: [15, 30], seed: 181, fog: (x, y) => 1 + y / rb, holes: [[300, 22, 8]] });
-  // the back wall: garden brick, limewashed long ago, the wash flaking off in sheets (lighter where it holds), green at the foot
+  roofBand(T, 0, rb, { p: 64, purlins: [15, 30], seed: 181, fog: (x, y) => 1 + y / rb, holes: [[300, 22, 8]], top: 0.9, bot: 2.3 });
+  // the back wall: garden brick, limewashed long ago (a cold grey wash), the wash flaking off in sheets (lighter where it holds), green at the foot
   K.brick(T, 0, wy, W, yb, { yb, seed: 183, tile: true, damp: 8 });
-  for (let y = wy; y < yb - 8; y++) for (let x = 0; x < W; x++) { const v = P.fb2(x, y, 185, 10) * 0.55 + P.fb2(x, y, 186, 5) * 0.45, th = 0.3 + ((y - wy) / (yb - wy)) ** 3 * 0.08; if (v < th) { if (v > th - 0.03) T.px(x, y, E.stone[1]); continue; } const c = T.get(x, y), joint = c === E.bark[1];
-    T.px(x, y, joint ? E.stone[2] : v > th + 0.03 ? (hash(x >> 2, y >> 1, 187) > 0.9 ? E.stone[2] : E.stone[3]) : E.stone[4]); }
+  for (let y = wy; y < yb - 8; y++) for (let x = 0; x < W; x++) { const v = P.fb2(x, y, 185, 10) * 0.55 + P.fb2(x, y, 186, 5) * 0.45, th = 0.3 + ((y - wy) / (yb - wy)) ** 3 * 0.08; if (v < th) { if (v > th - 0.03) T.px(x, y, E.bark[1]); continue; } const c = T.get(x, y), joint = c === E.bark[1];
+    T.px(x, y, joint ? Z.helm[0] : v > th + 0.03 ? (hash(x >> 2, y >> 1, 187) > 0.9 ? Z.helm[0] : Z.helm[1]) : Z.helm[2]); }
   plate(T, rb);
-  // the wires on the wall (vine eyes every 64), the pipes at the foot
-  for (let y = 84; y < yb - 30; y += 24) for (let x = 0; x < W; x++) { if (pmod(x - 16, 64) === 0) { T.px(x, y - 1, IR[3]); T.px(x, y, IR[2]); } else T.px(x, y, IR[1]); }
+  // the wires on the wall (on vine eyes at no fixed pitch, one span snapped where a rod tore away), the pipes at the foot
+  P.vineWires(T, [84, 108, 132, 156, 180], { seed: 188, gaps: [38, 86], broken: [0, 6], shade: E.stone[1] });
   K.pipes(T, 0, W, yb - 22, { n: 2, p: 64, cp: 128, coff: 50, chairH: 6, seed: 189 });
-  // the rods: an old vine every 128, its stem gnarled out of the border, taken up the wall and along under the rafters, spurs knuckled every 14 px with
-  // the dead canes of the last year left on them, the shrivelled bunches still hanging, a few dead leaves
-  for (const rx of [48, 176, 304, 432]) { const sd = rx, Pt = [[rx, yb], [rx + 2, yb - 40], [rx - 2, yb - 80], [rx + 1, yb - 120], [rx, rb + 10], [rx + 2, rb + 2]];
-    const S0 = K.walk(K.kink(Pt, sd, 1.6), 1); K.tube(T, K.kink(Pt, sd, 1.6), (t) => 7 - t * 2.5, K.DW, { b: 1, hi: 1, edge: 0.4 });
-    for (let k = 14; k < S0.length - 8; k += 12 + Math.floor(hash(k, 1, sd) * 5)) { const [x, y] = S0[k], s = (k / 13 | 0) % 2 ? 1 : -1; T.rect(x + s * 3 - 1, y - 1, 3, 3, DW[1]); T.px(x + s * 3, y - 1, DW[3]);
-      if (hash(k, 2, sd) < 0.7) { const L = 14 + hash(k, 3, sd) * 22, P1 = K.qbez([x + s * 3, y], [x + s * L * 0.6, y - 6], [x + s * L, y + 4 + hash(k, 4, sd) * 6], 10); K.tube(T, P1, 1.6, K.DW, { b: 1, hi: 1 });
+  // the rods: four old vines, none alike: each stem gnarled out of the border, taken up the wall and along under the rafters, spurs knuckled on it with
+  // the dead canes of the last year left on them, the shrivelled bunches still hanging, a few dead leaves; one cut back to a sawn stump with a thin new
+  // shoot, one torn off its wires and hanging in a loop to the ground
+  for (const [rx, kind, g] of [[40, 'full', 7], [158, 'cut', 6], [262, 'full', 8.5], [396, 'down', 6.5]]) { const sd = rx;
+    const Pt = kind === 'cut' ? [[rx, yb], [rx + 2, yb - 30], [rx - 1, yb - 64]] : kind === 'down' ? [[rx, yb], [rx + 2, yb - 40], [rx - 1, yb - 96], [rx + 10, yb - 128], [rx + 34, yb - 130], [rx + 52, yb - 100], [rx + 60, yb - 56], [rx + 70, yb - 12]] : [[rx, yb], [rx + 2, yb - 40], [rx - 2, yb - 80], [rx + 1, yb - 120], [rx, rb + 10], [rx + 2, rb + 2]];
+    const KP = K.kink(Pt, sd, 1.6), S0 = K.walk(KP, 1); K.tube(T, KP, (t) => kind === 'cut' ? g - t * 1.2 : kind === 'down' ? Math.max(1.4, g - t * 4.6) : g - t * 2.5, K.DW, { b: 1, hi: 1, edge: 0.4 });
+    if (kind === 'cut') { const [tx, ty] = S0[S0.length - 1]; for (let i = -2; i <= 2; i++) { T.px(tx + i, ty - 1, DW[i > 0 ? 4 : 3]); T.px(tx + i, ty, DW[2]); } K.tube(T, K.qbez([tx - 2, ty + 6], [tx - 12, ty - 6], [tx - 8, ty - 26], 12), (t) => 1.6 - t * 0.6, K.DW, { b: 1, hi: 1 }); vineLeaf(T, tx - 8, ty - 24, 3, sd + 7); }
+    const step = kind === 'down' ? 10 : 12; for (let k = 14; k < S0.length - (kind === 'cut' ? 4 : 8); k += step + Math.floor(hash(k, 1, sd) * 5)) { const [x, y] = S0[k], s2 = (k / 13 | 0) % 2 ? 1 : -1; T.rect(x + s2 * 3 - 1, y - 1, 3, 3, DW[1]); T.px(x + s2 * 3, y - 1, DW[3]);
+      if (hash(k, 2, sd) < (kind === 'down' ? 0.5 : 0.7)) { const L = 14 + hash(k, 3, sd) * 22, droop = kind === 'down' && y > yb - 120 ? 14 : 0, P1 = K.qbez([x + s2 * 3, y], [x + s2 * L * 0.6, y - 6 + droop], [x + s2 * L, y + 4 + hash(k, 4, sd) * 6 + droop * 1.5], 10); K.tube(T, P1, 1.6, K.DW, { b: 1, hi: 1 });
         const [ex, ey] = P1[6]; if (hash(k, 5, sd) < 0.45) bunch(T, Math.round(ex), Math.round(ey) + 1, 9 + Math.floor(hash(k, 6, sd) * 6), sd + k); else if (hash(k, 7, sd) < 0.6) vineLeaf(T, Math.round(P1[10][0]), Math.round(P1[10][1]) + 4, 4, k + sd); } } }
   // a briar cane come in at the broken pane over it all, and the border at the foot
   hang(T, 300, 26, 100, { seed: 191, dx: -16, leaves: 5 }); hang(T, 304, 28, 64, { seed: 192, dx: 12, leaves: 3 });
   for (let x = 0; x < W; x++) for (let y = yb - 4; y < yb; y++) T.px(x, y, y === yb - 4 ? at(E.earth, 3) : at(E.earth, hash(x >> 1, y, 193) > 0.75 ? 2 : 1)); }
 
 export const ITEMS = [
-  { k: 'par_potting_range', title: 'Potting range: bench, stacked pots, riddles, window into the glass', paint: strip(208, potting) },
+  { k: 'par_potting_range', title: 'Potting range: tarred upright boarding, bench, stacked pots, riddles, window into the glass', paint: strip(208, potting) },
   { k: 'par_fernery', title: 'Fernery: Pulhamite rock, grottoes, cascade, ferns', paint: strip(224, fernery) },
-  { k: 'par_vinery', title: 'Vinery: limewashed wall, old rods, shrivelled bunches', paint: strip(224, vinery) },
+  { k: 'par_vinery', title: 'Vinery: limewashed wall, four old rods (one cut back, one torn down), shrivelled bunches', paint: strip(224, vinery) },
 ];

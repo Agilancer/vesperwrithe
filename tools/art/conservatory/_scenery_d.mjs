@@ -48,34 +48,32 @@ const tipBarrow = () => mk(68, 36, (img) => {
 });
 
 // ---------------------------------------------------------------- cold frame on brick
-const coldFrame = () => mk(66, 36, (img) => {
-  const yb = 35, X0 = 2, X1 = 59, LW = 19;
-  bricks(img, X0, yb - 7, X1 - X0 + 1, 8, { ch: 4, bw: 9, R: FS, b: 1, seed: 21 });
-  // the front board on the brick, lit along its top edge; the back board's top over the lights
-  beam(img, X0, 22, X1 - X0 + 1, 6, DL, 2, { seed: 9, hi: 1 });
-  beam(img, X0, 4, X1 - X0 + 1, 2, DL, 3, { seed: 4 });
-  // what is growing on in the frame: small dark plants, each a few stalked leaves fanning from the soil
-  const plants = (x0, x1, base, seed, R = DK, b = 2) => { for (let x = x0 + 1 + Math.floor(H(seed, 1, 5) * 3), k = 0; x < x1 - 1; k++, x += 4 + Math.floor(H(k, seed, 6) * 3)) { const h = 3 + Math.floor(H(k, seed, 7) * 3);
-      for (const [dx, hh] of [[-1.6, h * 0.7], [0.3, h], [1.8, h * 0.75]]) blade(img, [[x, base], [x + dx * 0.4, base - hh * 0.5], [x + dx, base - hh]], 2.1, R, b, { shape: 'ovate', rib: false }); } };
-  // a light: a deal frame (stiles 2 px, a thin top rail, a deep bottom rail), two glazing bars standing upright; the glass held dim, a
-  // little brighter up the slope where it takes the sky, the plants dim through it, one sheen
-  const light = (x0, top, bot, seed) => { const iy0 = top + 1, iy1 = bot - 2;
-    plants(x0 + 2, x0 + LW - 2, iy1, seed, [LF[0], LF[1], LF[2], GR[1], GR[2]], 1);
-    for (let y = iy0; y <= iy1; y++) for (let x = x0 + 2; x < x0 + LW - 2; x++) { if (img.a(x, y)) continue; const v = (y - iy0) / Math.max(1, iy1 - iy0); img.px(x, y, idx(GS, v < 0.35 ? 2 : 1)); }
-    for (let k = 0; k < 5; k++) on(img, x0 + 9 + Math.floor(k * 0.6), iy0 + 1 + k, GS[k < 2 ? 4 : 3]);
-    for (let y = top; y <= bot; y++) for (let i = 0; i < LW; i++) { const bar = i === 7 || i === 12, fr = i < 2 || i >= LW - 2 || y === top || y >= bot - 1 || bar; if (!fr) continue;
-      img.px(x0 + i, y, idx(DL, 2 + (y === top ? 1 : 0) + (i >= LW - 2 && y > top ? 1 : 0) - (y === bot ? 1 : 0) - (i === 0 ? 1 : 0) - (bar && y > top && y < bot - 1 ? 1 : 0))); } };
-  light(X0, 6, 21, 1);
-  // the middle light propped open on a notched stick, its front edge lifted: under it the open frame, the plants seen plain
-  const mx = X0 + LW; for (let y = 14; y < 22; y++) for (let x = mx; x < mx + LW; x++) img.px(x, y, y < 17 ? EA[0] : EA[1]);
-  plants(mx, mx + LW, 21, 4, GN, 2);
-  light(mx, 6, 13, 4);
-  post(img, mx + 9, 14, 2, 8, WD, 2, { grain: false }); img.px(mx + 10, 16, WD[1]);
-  // the right-hand light slid along past the frame's end, a dark slot of the open frame left beside the middle one
-  const rx = X0 + 2 * LW + 3; for (let y = 6; y < 22; y++) for (let x = X0 + 2 * LW; x < rx; x++) img.px(x, y, y < 9 ? EA[0] : EA[1]);
-  plants(X0 + 2 * LW - 1, rx + 1, 21, 9, GN, 2);
-  light(rx, 6, 21, 7);
+const coldFrame = () => mk(66, 40, (img) => {
+  // side-on: a low box on two courses of brick, higher at the back (west, against the wall) than the front, its end board planked; the light (a
+  // glazed sash) hinged at the back and propped open at the front on a notched stick, the seedlings seen in the gap under it
+  const yb = 39, X0 = 4, X1 = 54, bt = yb - 7, hB = 24, hF = 9, top = (x) => Math.round(bt - lerp(hB, hF, (x - X0) / (X1 - X0)));
+  bricks(img, X0 - 1, bt, X1 - X0 + 3, 8, { ch: 4, bw: 9, R: FS, b: 0, seed: 21 });
+  // the seedlings and the dark inside, seen in the wedge under the raised light
+  const sash = (x) => Math.round(lerp(bt - hB - 1, bt - hF - 9, (x - X0) / (X1 - X0)));
+  for (let x = X0 + 2; x < X1; x++) for (let y = sash(x) + 2; y < top(x); y++) img.px(x, y, y < sash(x) + 4 ? EA[0] : EA[1]);
+  for (let x = X0 + 14, k = 0; x < X1 - 2; k++, x += 5 + Math.floor(H(k, 3, 6) * 3)) { const base = top(x), h = 3 + Math.floor(H(k, 3, 7) * 3);
+    for (const [dx, hh] of [[-1.6, h * 0.7], [0.3, h], [1.8, h * 0.75]]) blade(img, [[x, base], [x + dx * 0.4, base - hh * 0.5], [x + dx, base - hh]], 2.1, GN, 2, { shape: 'ovate', rib: false }); }
+  // the end board: deal planks laid flat, the top edge cut on the slope and lit, the corner posts, a nail in each plank
+  for (let x = X0; x <= X1; x++) for (let y = top(x); y < bt; y++) { const pl = Math.floor((bt - 1 - y) / 5), edge = y === top(x), seam = (bt - 1 - y) % 5 === 4;
+    let t = 2 + (edge ? 2 : 0) - (seam ? 2 : 0) + (H(pl, x >> 3, 5) > 0.75 ? -1 : 0) + ((bt - 1 - y) % 5 === 3 ? 1 : 0); img.px(x, y, idx(DL, t)); }
+  for (const px of [X0, X1 - 1]) for (let y = top(px); y < bt; y++) { img.px(px, y, idx(DL, px === X0 ? 1 : 3)); img.px(px + 1, y, idx(DL, 2)); }
+  for (let pl = 0; pl < 4; pl++) for (const px of [X0 + 3, X1 - 4]) { const y = bt - 3 - pl * 5; if (y > top(px)) img.px(px, y, I[3]); }
+  // green at the foot of the boards where the damp sits
+  for (let x = X0 + 2; x < X1; x += 1) if (H(x >> 1, 2, 9) > 0.45) img.px(x, bt - 1, GR[1]);
+  // the light: a deal frame 3 px deep, the glass along its top edge (a sheen up the slope), hinged at the back post
+  for (let x = X0 - 1; x <= X1 + 3; x++) { const y = sash(Math.min(x, X1 + 3)); img.px(x, y, idx(GS, x > X1 - 12 ? 3 : 2)); img.px(x, y + 1, idx(DL, 3)); img.px(x, y + 2, idx(DL, 1)); }
+  for (let k = 0; k < 4; k++) img.px(X0 + 30 + k, sash(X0 + 30 + k), GS[4]);
+  for (const x of [X0 + 17, X0 + 35]) { img.px(x, sash(x) + 1, DL[2]); }
+  rc2(img, X0 - 1, sash(X0) - 1, 3, 4, I, 2);
+  // the notched stick propping its front: stood on the front board, notches cut in its lit side, the light's rail sat in the top notch
+  const sx = X1 - 4; for (let y = sash(sx) + 3; y < top(sx) + 1; y++) { img.px(sx, y, WD[2]); img.px(sx + 1, y, (y - sash(sx)) % 3 === 0 ? WD[1] : WD[3]); }
 });
+function rc2(img, x, y, w, h, R, b) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, idx(R, b + (j === 0 ? 1 : 0) - (i === 0 ? 1 : 0))); }
 
 // ---------------------------------------------------------------- spare glazed lights
 const glazingLights = () => mk(48, 50, (img) => {
@@ -105,29 +103,29 @@ const glazingLights = () => mk(48, 50, (img) => {
 
 // ---------------------------------------------------------------- fallen glasshouse column
 const fallenColumn = () => mk(72, 20, (img) => {
-  const yb = 19, CY = 12.5;
-  // the shaft, lying: hollow cast iron once painted white, its capital end held up by the capital, the broken end down on the floor
-  const axis = (x) => lerp(yb - 3, CY, Math.max(0, Math.min(1, (x - 6) / 42))), hh = 3.5;
-  const left = (y) => 6 + Math.floor(H(y, 7, 1) * 3) - (y % 3 === 0 ? 1 : 0);
-  for (let x = 4; x <= 48; x++) { const ay = axis(x), top = Math.round(ay - hh); for (let y = top; y < top + 7; y++) { if (x < left(y)) continue; const r = y - top;
-      img.px(x, y, idx(WP, [4, 3, 3, 2, 2, 1, 0][r])); } }
-  // the fracture: a ragged rim of bare iron round the dark bore
-  for (let y = Math.round(axis(6) - hh); y < Math.round(axis(6) - hh) + 7; y++) { const x = left(y), r = y - Math.round(axis(6) - hh); img.px(x, y, r > 1 && r < 5 ? DP[0] : I[r === 0 ? 3 : 2]); if (r > 1 && r < 5) img.px(x + 1, y, I[1]); else img.px(x + 1, y, RU[1]); }
-  // the necking: two astragal rings standing proud, then the capital's bell with three cast water-leaves curling out at their tips,
-  // and the square abacus at the end (it rests on the floor)
-  for (const x of [45, 48]) for (let y = Math.round(CY - hh) - 1; y <= Math.round(CY + hh); y++) img.px(x, y, idx(WP, y === Math.round(CY - hh) - 1 ? 4 : y > CY + 2 ? 1 : 3));
-  for (let x = 49; x <= 60; x++) { const u = (x - 49) / 11, h2 = 3.5 + Math.pow(u, 1.6) * 3.2; for (let y = Math.round(CY - h2); y <= Math.round(CY + h2); y++) { const v = (y + 0.5 - (CY - h2)) / (2 * h2);
-      img.px(x, y, idx(WP, (v < 0.2 ? 3 : v < 0.5 ? 2 : v < 0.8 ? 1 : 0) + (x > 58 ? 1 : 0))); } }
-  for (const [a, b2] of [[-1, 3], [0, 2], [1, 1]]) { const y0 = CY + a * 2.2, y1 = CY + a * 5.6;
-    blade(img, [[50, y0], [55, y0 + a * 1.2], [59, y1], [61, y1 - (a < 0 ? -0.5 : 0.5)]], 3.4, WP, b2 + 1, { shape: 'lance', rib: -1 }); }
-  for (let y = 6; y <= yb; y++) for (let x = 62; x <= 66; x++) img.px(x, y, idx(WP, 2 + (y === 6 ? 2 : y === yb ? -1 : 0) + (x === 66 ? 1 : x === 62 ? -1 : 0)));
+  const yb = 19, CY = 12.5, hh = 3.5, X0 = 13, X1 = 50;
+  // a whole glasshouse column fallen flat, held off the floor by its square plinth at one end and its abacus at the other: hollow cast iron
+  // once painted white, flaking to rust. The shaft: a straight cylinder lying (lit rows over shaded rows), a cast join ring at its middle
+  const row = (y) => { const r = y - Math.round(CY - hh); return [4, 3, 3, 2, 2, 1, 0][r]; };
+  for (let x = X0; x <= X1; x++) for (let y = Math.round(CY - hh); y < Math.round(CY - hh) + 7; y++) img.px(x, y, idx(WP, row(y)));
+  for (const x of [31, 32]) for (let y = Math.round(CY - hh) - 1; y <= Math.round(CY + hh); y++) img.px(x, y, idx(WP, (y < CY - hh ? 4 : y > CY + 1.5 ? 1 : 3) - (x === 31 ? 1 : 0)));
+  // the base: a square plinth block (its end face to us), a torus and a fillet stepping in to the shaft
+  for (let y = 6; y <= yb; y++) for (let x = 2; x <= 8; x++) img.px(x, y, idx(WP, 2 + (y === 6 ? 2 : y === yb ? -1 : 0) + (x === 8 ? 1 : x === 2 ? -1 : 0)));
+  for (let x = 9; x <= 12; x++) { const h2 = x < 11 ? 5.5 : 4.4; for (let y = Math.round(CY - h2); y <= Math.round(CY + h2); y++) { const v = (y + 0.5 - (CY - h2)) / (2 * h2); img.px(x, y, idx(WP, (v < 0.22 ? 3 : v < 0.55 ? 2 : v < 0.8 ? 1 : 0) + (x === 10 ? 1 : 0))); } }
+  // the capital: the necking ring, the bell flaring with three cast water-leaves curling out at their tips, and the square abacus
+  for (const x of [X1, X1 + 1]) for (let y = Math.round(CY - hh) - 1; y <= Math.round(CY + hh); y++) img.px(x, y, idx(WP, y === Math.round(CY - hh) - 1 ? 4 : y > CY + 2 ? 1 : 3));
+  for (let x = 52; x <= 61; x++) { const u = (x - 52) / 9, h2 = 3.5 + Math.pow(u, 1.6) * 3; for (let y = Math.round(CY - h2); y <= Math.round(CY + h2); y++) { const v = (y + 0.5 - (CY - h2)) / (2 * h2);
+      img.px(x, y, idx(WP, (v < 0.2 ? 3 : v < 0.5 ? 2 : v < 0.8 ? 1 : 0))); } }
+  for (const [a, b2] of [[-1, 3], [0, 2], [1, 1]]) { const y0 = CY + a * 2.2, y1 = CY + a * 5.2;
+    blade(img, [[53, y0], [57, y0 + a * 1.1], [60, y1], [62, y1 - (a < 0 ? -0.5 : 0.5)]], 3.2, WP, b2 + 1, { shape: 'lance', rib: -1 }); }
+  for (let y = 5; y <= yb; y++) for (let x = 62; x <= 67; x++) img.px(x, y, idx(WP, 2 + (y === 5 ? 2 : y === yb ? -1 : 0) + (x === 67 ? 1 : x === 62 ? -1 : 0)));
   flake(img, 0, 0, 72, 20, 0.1, 41);
-  // rust where it has lain in the wet: a tide line along its underside toward the broken end
-  for (let x = 8; x < 34; x++) { const top = Math.round(axis(x) - hh); if (H(x >> 1, 3, 9) > 0.7) continue; img.px(x, top + 6, RU[1]); if (H(x >> 1, 4, 9) > 0.5) img.px(x, top + 5, RU[2]); }
-  // dull glass broken by it on the floor, and a length of glazing bar
-  for (const [x, w, y] of [[14, 5, yb], [22, 3, yb], [33, 6, yb], [41, 3, yb - 1]]) for (let i = 0; i < w; i++) img.px(x + i, y, i === w - 1 ? GS[3] : GS[1 + (i % 2)]);
-  for (const [x, y] of [[27, yb - 1], [28, yb - 2], [29, yb - 2]]) img.px(x, y, GS[2]); img.px(28, yb - 1, GS[1]); img.px(29, yb - 1, GS[1]); img.px(30, yb - 1, GS[3]);
-  for (let x = 52; x < 60; x++) { img.px(x, yb, I[x > 57 ? 3 : 2]); } img.px(60, yb, I[4]);
+  // rust where it has lain in the wet: a tide line along the shaft's underside, rust weeping off the plinth's foot
+  for (let x = X0 + 2; x < X1 - 2; x++) { if (H(x >> 1, 3, 9) > 0.7) continue; img.px(x, Math.round(CY + hh), RU[1]); if (H(x >> 1, 4, 9) > 0.5) img.px(x, Math.round(CY + hh) - 1, RU[2]); }
+  for (const x of [4, 5, 7]) img.px(x, yb - 1, RU[1]);
+  // dull glass broken by it on the floor under the shaft, and a length of glazing bar
+  for (const [x, w, y] of [[16, 5, yb], [24, 3, yb], [36, 6, yb], [44, 3, yb]]) for (let i = 0; i < w; i++) img.px(x + i, y, i === w - 1 ? GS[3] : GS[1 + (i % 2)]);
+  for (const [x, y] of [[29, yb - 1], [30, yb - 2], [31, yb - 2]]) img.px(x, y, GS[2]); img.px(30, yb - 1, GS[1]); img.px(31, yb - 1, GS[1]); img.px(32, yb - 1, GS[3]);
 });
 
 // ---------------------------------------------------------------- syringe in a pail
@@ -179,35 +177,35 @@ function relief(img, x0, y0, x1, y1, inside, b = 3) {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (!inside(x, y)) continue; let t = b + 1;
     if (!inside(x, y - 1) || !inside(x + 1, y)) t = b + 2; else if (!inside(x, y + 1) || !inside(x - 1, y)) t = b - 1; img.px(x, y, idx(LD, t)); } }
 const leadTank = () => mk(58, 36, (img) => {
-  const yb = 35, X0 = 3, X1 = 54, T = 13, B = yb - 4;
+  const yb = 35, X0 = 3, X1 = 54, T = 15, B = yb - 4, BK_ = T - 5;
   bricks(img, X0 - 1, yb - 3, X1 - X0 + 3, 4, { ch: 4, bw: 10, R: FS, b: 1, seed: 51 });
-  // the dipper, standing in the water: its long ash handle up out of the open top, leant on the lip
-  ribbon(img, [[40, T + 4], [44, T - 3], [50, 1.5]], 2, (t, u, lit) => idx(WD, (t > 0.8 ? 4 : 3) + (lit > 0.2 ? 0 : -1)));
-  // the cistern: a thin rolled lip, the body, its ends; three cast panels in beaded borders
-  for (let y = T - 1; y <= B; y++) for (let x = X0; x <= X1; x++) { let t = 3; if (y === T - 1) t = 5; else if (y === T) t = 4; else if (y === B) t = 2; if (x === X1) t += 1; else if (x === X0) t -= 1; img.px(x, y, idx(LD, t)); }
-  // the water brim-full inside the lip (its still surface one row, a glint on the right), duckweed lying on it
-  for (let x = X0 + 2; x <= X1 - 2; x++) img.px(x, T - 1, x > X1 - 13 && x < X1 - 4 ? GS[3] : WT[2]);
-  for (const [x, w] of [[X0 + 6, 4], [X0 + 13, 2], [X0 + 31, 3]]) for (let i = 0; i < w; i++) img.px(x + i, T - 1, GR[i === w - 1 ? 4 : 3]);
+  // the open top, seen a little from above: the back lip, the inside of the back wall in shadow, the water standing level in it (one sheen row,
+  // the rest dark and still), duckweed lying on it; the ends' lips running back to the back lip
+  for (let x = X0 + 1; x <= X1 - 1; x++) { img.px(x, BK_, idx(LD, 4)); for (let y = BK_ + 1; y <= T - 3; y++) img.px(x, y, idx(LD, y === BK_ + 1 ? 1 : 2)); }
+  for (let x = X0 + 2; x <= X1 - 2; x++) { img.px(x, T - 2, x > X0 + 8 && x < X1 - 6 ? WT[3] : WT[2]); img.px(x, T - 1, WT[1]); }
+  for (const [x, w] of [[X0 + 6, 4], [X0 + 13, 2], [X0 + 31, 3]]) for (let i = 0; i < w; i++) img.px(x + i, T - 1, GR[i === w - 1 ? 3 : 2]);
+  for (let y = BK_; y <= T; y++) { const k = (y - BK_) / (T - BK_); img.px(X0 + Math.round(k), y, idx(LD, 3)); img.px(X1 - Math.round(k), y, idx(LD, 5)); }
+  // the dipper, standing in the water: its long ash handle up out of the open top, leant on the back lip
+  ribbon(img, [[40, T - 1], [44, BK_ - 3], [50, 1.5]], 2, (t, u, lit) => idx(WD, (t > 0.8 ? 4 : 3) + (lit > 0.2 ? 0 : -1)));
+  for (let x = 38; x <= 41; x++) img.px(x, T - 2, WT[3]);
+  // the front: a thin rolled lip, the body, three plain cast panels in beaded borders (no emblem)
+  for (let y = T; y <= B; y++) for (let x = X0; x <= X1; x++) { let t = 3; if (y === T) t = 5; else if (y === T + 1) t = 4; else if (y === B) t = 2; if (x === X1) t += 1; else if (x === X0) t -= 1; img.px(x, y, idx(LD, t)); }
   const panels = [[X0 + 3, 16], [X0 + 3 + 17, 14], [X0 + 3 + 33, 13]];
   for (const [px, pw] of panels) { const py = T + 3, pb = B - 3;
     for (let x = px; x < px + pw; x++) { img.px(x, py, LD[4]); img.px(x, pb, LD[1]); } for (let y = py; y <= pb; y++) { img.px(px, y, LD[1]); img.px(px + pw - 1, y, LD[4]); } img.px(px, py, LD[3]); img.px(px + pw - 1, pb, LD[3]); }
-  // the middle panel bears the castle's bell, cast in relief: crown loop, shoulder, waist, flared lip; the side panels a raised lozenge each
-  const [bxp, bw] = panels[1], bcx = bxp + bw / 2, by0 = T + 5, by1 = B - 5;
-  relief(img, bxp + 1, by0, bxp + bw - 2, by1, (x, y) => { const v = (y - by0) / (by1 - by0); if (v < 0 || v > 1) return false; const hw = v < 0.12 ? 1.2 : v < 0.25 ? 2.6 : v < 0.7 ? 2.8 + (v - 0.25) * 1.5 : 3.5 + (v - 0.7) * 7; return Math.abs(x + 0.5 - bcx) < hw; });
-  for (const i of [0, 2]) { const [px, pw] = panels[i], lcx = px + pw / 2, lcy = (T + 3 + B - 3) / 2; relief(img, px + 2, T + 4, px + pw - 3, B - 4, (x, y) => Math.abs(x + 0.5 - lcx) / (pw / 2 - 3) + Math.abs(y + 0.5 - lcy) / 4.2 < 1); }
   // a dent in the left panel, white oxide bloom where water stood (the lip, the foot, the panel sills), a wet run down from the lip
   for (const [x, y] of [[X0 + 5, B - 6], [X0 + 6, B - 6], [X0 + 5, B - 5]]) img.px(x, y, LD[2]); img.px(X0 + 7, B - 5, LD[4]); img.px(X0 + 6, B - 4, LD[4]);
-  for (const [x, y, n] of [[X0 + 9, T, 3], [X0 + 2, B, 3], [X0 + 23, B - 3, 2], [X0 + 41, B, 3], [X0 + 39, B - 3, 2]]) for (let i = 0; i < n; i++) img.px(x + i, y, FB[i === n - 1 ? 2 : 1]);
-  for (let y = T + 1; y < T + 8; y++) img.px(X0 + 46, y, LD[y < T + 4 ? 2 : 1]);
+  for (const [x, y, n] of [[X0 + 9, T + 1, 3], [X0 + 2, B, 3], [X0 + 23, B - 3, 2], [X0 + 41, B, 3], [X0 + 39, B - 3, 2]]) for (let i = 0; i < n; i++) img.px(x + i, y, FB[i === n - 1 ? 2 : 1]);
+  for (let y = T + 2; y < T + 8; y++) img.px(X0 + 46, y, LD[y < T + 4 ? 2 : 1]);
 });
 
 export const ITEMS = [
   item('sf_hose_reel', 'A hose reel: a two-wheeled iron reel with the black rubber hose wound on its drum, its coils seen as rings between the spokes, a U handle with a wooden grip (36) and an iron leg, the hose run out along the floor to its brass branch-pipe', hoseReel),
   item('sf_tip_barrow', 'A two-wheeled tip barrow: a flared deal box body with iron corner straps over an axle and an iron-tyred wheel (66 cm), long handles out to the left on a shod leg, loaded with loam and briar prunings, loam spilled under its tail', tipBarrow),
-  item('sf_cold_frame', 'A cold frame on brick: two courses of dark brick, a deal frame and front board, three glazed lights sloping back (glass held dim, algae at the foot of each pane), the middle light propped open on a notched stick over seedlings', coldFrame),
+  item('sf_cold_frame', 'A cold frame seen side-on: a low deal box on two courses of dark brick, higher at the back than the front, its glazed light hinged at the back and propped open at the front on a notched stick, seedlings in the gap under it', coldFrame),
   item('sf_glazing_lights', 'Spare glazed lights: a white-painted sash of three panes stood upright (the top pane cracked, the middle one gone but for teeth of glass in the putty, the bottom one green) and a deal sash leant on it, grimy; a putty tin with its lid off and a putty knife', glazingLights),
-  item('sf_fallen_column', 'A fallen glasshouse column: a length of hollow cast iron once painted white, flaking to rust, its water-leaf capital and square abacus holding up one end, broken off ragged at the other with the dark bore showing; dull glass and a glazing bar on the floor by it', fallenColumn),
+  item('sf_fallen_column', 'A fallen glasshouse column, whole: hollow cast iron once painted white, flaking to rust, lying held off the floor by its square plinth and torus at one end and its water-leaf capital and abacus at the other, a cast join ring in its shaft; dull glass broken under it', fallenColumn),
   item('sf_syringe_pail', 'A garden syringe in a pail: a long brass syringe with its plunger drawn and a wooden T handle, leant in a galvanised pail with its bail dropped; the rose taken off on the rim, water slopped on the floor', syringePail),
   item('sf_carboy', 'A carboy of wash: a great round glass bottle of dark liquid (its level flat), corked, in a woven willow cradle with two iron hoops and rope handles, a moon line on its shoulder; a zinc funnel lying by it', carboy),
-  item('sf_lead_tank', 'A lead dipping tank: an open cast-lead cistern on a brick plinth with a thin rolled lip, its front cast in three beaded panels, the castle\'s bell in relief in the middle one and a lozenge in each side one, a dent, white oxide bloom and a wet run; brim-full, duckweed on the still water, a long-handled dipper standing in it', leadTank),
+  item('sf_lead_tank', 'A lead dipping tank: an open cast-lead cistern on a brick plinth, seen a little from above, the water standing level inside (one sheen row, duckweed); a thin rolled lip, its front cast in three plain beaded panels, a dent, white oxide bloom and a wet run; a long-handled dipper standing in the water', leadTank),
 ];

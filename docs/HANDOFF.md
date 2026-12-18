@@ -34,6 +34,14 @@ picking the project up, human or Claude.
   * 44 pt plate buttons on phones, with the touch pad and the area banner hidden under the plate;
   * the icons that failed at size.
 
+### Castle wing art libraries · 18 December 2026
+
+The Thorn Conservatory's library is done: 174 pieces, both critics approved in round 3 (`docs/CONSERVATORY_ART.md`).
+The quality directive the wings are built to is `docs/briefs/env-art-directive.md`; `node tools/art/arealib/review.mjs`
+renders a review pack (`pack <area> <dir>`: sheets, 5x5 tiling at 1x with greyscale, parallax pans, mocks, value checks).
+The Ossuary is done too (175 pieces, three rounds, `docs/OSSUARY_ART.md`). Still to finish, in this order: menagerie, mirrors, foundry (part-built, unbaked), then
+observatory, ramparts, clock, spire. Live state: `docs/briefs/area-art-status.md`.
+
 ### Foes that move and fight with real rigs · 16 December 2026
 
 After the AI overhaul (PR #272): every walking kind (~200) got baked `jump` and `land`, the dead `climb` / `fall` / `brace`,

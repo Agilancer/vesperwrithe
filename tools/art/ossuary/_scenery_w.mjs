@@ -4,11 +4,11 @@
 //  sw_bone_niche     Bone-framed lamp niche     29x32 [66] a niche framed by the monks in bone (knuckle-end arch, vertebra keystone, bone-end jambs),
 //                                                          a tufa sill, a clay lamp burning (flame ~75), soot over the crown
 //  sw_lamp_arm       Bronze lamp on a wall arm  37x35 [70] a wrought arm on a bolted plate, a scroll brace, a two-nozzled bronze lamp on chains (flames ~78)
-//  sw_ex_votos       Pilgrims' ex-votos         46x55 [34] a crutch, a tin heart, a painted tablet, a tin leg, a small bronze bell (the bell device), beads
+//  sw_ex_votos       Pilgrims' ex-votos         48x59 [34] a crutch, a tin heart, a painted tablet, a tin leg, a small bronze bell (the bell device), beads
 //  sw_votive_cross   Pilgrims' cross            28x56 [26] a rough oak cross spiked to the tufa: a rag, a lead ampulla, a scallop, knife-cut crosses
 //  sw_fresco_vine    Fresco fragment            55x41 [44] flaking plaster: border bands, a vine scroll, grapes and a dove in faded ochre and green earth
 //  sw_closing_slab   Broken closing slab        54x26 [36] a marble loculus slab reset with iron cramps: an anchor and a fish cut in it, worn scratch letters
-//  sw_bone_dial      The bone dial              38x59 [38] the monks' memento-mori clock: knuckle-end hours on mortar, a long-bone hand, a vertebra pendulum
+//  sw_bone_dial      The bone wheel             44x44 [38] a cartwheel of bone: a skull hub in a nave of vertebrae, eight long-bone spokes, a felloe of ribs
 //  sw_hand_rope      The hand-rope              68x23 [30] a rope handrail on lead rosettes and eye rings, sagging, worn dark where hands slid along it
 //  sw_bone_chalice   Chalice of bones           30x48 [42] a chalice built of bones (rib bowl, knuckle-end rim, vertebra stem, femur foot) on a tufa console
 //  sw_fenestella     Martyr's grille window     30x40 [40] a moulded marble frame round a dark slot into a tomb, a bronze grille, pilgrims' cloth strips
@@ -101,39 +101,46 @@ const lampArm = () => mk(38, 40, (img) => { const tx = 27;
 // thank-offerings hung on nails driven into the tufa by pilgrims who were answered: a healed man's crutch (two rails from a padded crutch-head
 // down to one shaft and an iron ferrule, a hand-grip between them), a beaten tin heart on a ribbon, a little painted tablet of the miracle (a sick
 // man abed, the saint's halo over him, faded), a tin leg, a small bronze bell on a cord (the castle's device), a knotted prayer cord
-const exVotos = () => mk(48, 56, (img) => {
-  // the crutch: the head pad wrapped in old leather, two rails converging to the shaft, the hand-grip, the ferrule; a thong over a nail
-  const cx = 8; for (let x = cx - 5; x <= cx + 5; x++) { img.px(x, 5, x > cx + 2 ? RG[4] : RG[3]); img.px(x, 6, RG[2]); img.px(x, 7, x === cx - 5 ? RG[0] : RG[1]); }
-  for (const x of [cx - 3, cx, cx + 3]) img.px(x, 6, RG[1]);
-  for (let y = 8; y <= 34; y++) { const t = (y - 8) / 26, dx = Math.round(4 * (1 - t)); if (dx >= 1) { img.px(cx - dx, y, WD[2]); img.px(cx - dx + 1, y, WD[3]); img.px(cx + dx, y, WD[3]); img.px(cx + dx + 1, y, WD[4]); } else { img.px(cx, y, WD[3]); img.px(cx + 1, y, WD[4]); } }
-  for (let y = 35; y <= 45; y++) { img.px(cx, y, WD[3]); img.px(cx + 1, y, y % 6 === 2 ? WD[3] : WD[4]); }
-  for (let x = cx - 3; x <= cx + 4; x++) { img.px(x, 20, x > cx + 1 ? WD[4] : WD[3]); img.px(x, 21, WD[2]); }
-  for (let y = 46; y <= 48; y++) { img.px(cx, y, I[2]); img.px(cx + 1, y, I[y === 46 ? 4 : 3]); }
-  rope(img, [[cx - 4, 5], [cx - 2, 2.4], [cx, 1.6], [cx + 2, 2.4], [cx + 4, 5]], { w: 1, R: RG, b: 2, lay: 99 }); nail(img, cx, 1);
-  // the tin heart on a ribbon from a nail: a raised rim, its belly beaten in a soft swell, a pricked cross on it, lit to the upper right
-  const hx = 22, hy = 12, heart = (X, Y) => Math.min(circD(X, Y, hx - 2.2, hy - 1.2, 2.9), circD(X, Y, hx + 2.6, hy - 1.2, 2.9), Math.max(Y - hy - 5.2, Math.abs(X - hx - 0.2) - (hy + 5.4 - Y) * 0.82, hy - 1.4 - Y));
+// Each hangs from its own forged nail (a 2 px head standing proud, ringed dark) by a pale cord, thong or ribbon pulled taut by its weight in a V
+// or a single drop, so every one is visibly held: nothing sits on the bare rock.
+const pin = (img, x, y) => { nail(img, x, y); img.px(x + 1, y + 2, I[1]); };
+const hang = (img, pts, R = RG, b = 3) => twine(img, pts, R, b);
+const exVotos = () => mk(50, 60, (img) => {
+  // the crutch: the head pad wrapped in old leather, two rails converging to the shaft, the hand-grip, the ferrule; a thong from the pad's ends
+  // up over its nail
+  const cx = 8, py = 8; for (let x = cx - 5; x <= cx + 5; x++) { img.px(x, py, x > cx + 2 ? RG[4] : RG[3]); img.px(x, py + 1, RG[2]); img.px(x, py + 2, x === cx - 5 ? RG[0] : RG[1]); }
+  for (const x of [cx - 3, cx, cx + 3]) img.px(x, py + 1, RG[1]);
+  for (let y = py + 3; y <= py + 29; y++) { const t = (y - py - 3) / 26, dx = Math.round(4 * (1 - t)); if (dx >= 1) { img.px(cx - dx, y, WD[2]); img.px(cx - dx + 1, y, WD[3]); img.px(cx + dx, y, WD[3]); img.px(cx + dx + 1, y, WD[4]); } else { img.px(cx, y, WD[3]); img.px(cx + 1, y, WD[4]); } }
+  for (let y = py + 30; y <= py + 40; y++) { img.px(cx, y, WD[3]); img.px(cx + 1, y, y % 6 === 2 ? WD[3] : WD[4]); }
+  for (let x = cx - 3; x <= cx + 4; x++) { img.px(x, py + 15, x > cx + 1 ? WD[4] : WD[3]); img.px(x, py + 16, WD[2]); }
+  for (let y = py + 41; y <= py + 43; y++) { img.px(cx, y, I[2]); img.px(cx + 1, y, I[y === py + 41 ? 4 : 3]); }
+  hang(img, [[cx - 5, py], [cx - 0.5, 3]]); hang(img, [[cx + 5, py], [cx + 0.5, 3]]); pin(img, cx - 1, 1);
+  // the tin heart on a ribbon hung from its nail: a raised rim, its belly beaten in a soft swell, a pricked cross on it, lit to the upper right
+  const hx = 22, hy = 14, heart = (X, Y) => Math.min(circD(X, Y, hx - 2.2, hy - 1.2, 2.9), circD(X, Y, hx + 2.6, hy - 1.2, 2.9), Math.max(Y - hy - 5.2, Math.abs(X - hx - 0.2) - (hy + 5.4 - Y) * 0.82, hy - 1.4 - Y));
   solid(img, heart, I, 3, { box: [hx - 6, hy - 5, hx + 7, hy + 7], hw: 1.8, crown: 0.75 });
   for (const [x, y] of [[hx, hy - 1], [hx, hy], [hx, hy + 1], [hx, hy + 2], [hx - 1, hy], [hx + 1, hy]]) over(img, x, y, I[2]);
-  rope(img, [[hx - 0.5, hy - 3], [hx - 1.5, hy - 7], [hx, hy - 9.2], [hx + 1.5, hy - 7], [hx + 0.5, hy - 3]], { w: 1, R: HL, b: 4, lay: 99 }); nail(img, hx, hy - 10);
-  // the painted tablet: a dark frame, the miracle on it in faded colour (the bed and its red cover, a pale head on the pillow, an ochre halo above)
-  const px = 30, py = 20; for (let y = py; y < py + 12; y++) for (let x = px; x < px + 14; x++) { const fr = y === py || x === px || y === py + 11 || x === px + 13; img.px(x, y, fr ? (y === py || x === px + 13 ? BK[4] : BK[2]) : y < py + 6 ? ST[1] : ST[2]); }
-  for (let x = px + 2; x <= px + 11; x++) { img.px(x, py + 7, HL[5]); img.px(x, py + 8, HL[4]); img.px(x, py + 9, BK[3]); }
-  for (const [x, y] of [[px + 2, py + 6], [px + 3, py + 6], [px + 2, py + 5]]) img.px(x, y, CR[2]);
-  for (const [x, y] of [[px + 9, py + 2], [px + 10, py + 2], [px + 8, py + 3], [px + 11, py + 3], [px + 9, py + 4], [px + 10, py + 4]]) img.px(x, y, RB[3]);
-  img.px(px + 9, py + 3, CR[1]); img.px(px + 10, py + 3, CR[2]); for (let y = py + 5; y <= py + 6; y++) { img.px(px + 9, y, PL[3]); img.px(px + 10, y, PL[4]); }
-  for (const [x, y] of [[px + 4, py + 3], [px + 5, py + 3], [px + 12, py + 9]]) img.px(x, y, ST[2]);
-  nail(img, px + 6, py - 2); twine(img, [[px + 1, py], [px + 7, py - 1.6], [px + 12, py]], RG, 2);
-  // the tin leg on a nail: thigh to foot, the knee and the heel shaped, lit east
-  const lx = 43; for (let y = 4; y <= 16; y++) { const hw = y < 9 ? 1.6 : y < 11 ? 1.2 : 1.0, x0 = Math.round(lx - hw), x1 = Math.round(lx + hw - 0.01); for (let x = x0; x <= x1; x++) img.px(x, y, I[x === x1 ? 4 : x === x0 ? 2 : 3]); }
-  for (let x = lx - 1; x <= lx + 3; x++) { img.px(x, 17, I[x > lx + 1 ? 4 : 3]); img.px(x, 18, I[2]); } img.px(lx - 1, 9, I[2]); nail(img, lx - 1, 2);
+  hang(img, [[hx - 1.5, hy - 3], [hx, 3]], HL, 4); hang(img, [[hx + 1.5, hy - 3], [hx + 0.5, 3]], HL, 4); pin(img, hx - 1, 1);
+  // the tin leg on a cord from its nail: thigh to foot, the knee and the heel shaped, lit east
+  const lx = 43, ly = 9; for (let y = ly; y <= ly + 12; y++) { const hw = y < ly + 5 ? 1.6 : y < ly + 7 ? 1.2 : 1.0, x0 = Math.round(lx - hw), x1 = Math.round(lx + hw - 0.01); for (let x = x0; x <= x1; x++) img.px(x, y, I[x === x1 ? 4 : x === x0 ? 2 : 3]); }
+  for (let x = lx - 1; x <= lx + 3; x++) { img.px(x, ly + 13, I[x > lx + 1 ? 4 : 3]); img.px(x, ly + 14, I[2]); } img.px(lx - 1, ly + 5, I[2]);
+  hang(img, [[lx, ly - 1], [lx, 3]]); pin(img, lx - 1, 1);
+  // the painted tablet on a cord in a V to its nail: a dark frame, the miracle on it in faded colour (the bed and its red cover, a pale head on
+  // the pillow, an ochre halo above)
+  const px = 29, pY = 28; for (let y = pY; y < pY + 12; y++) for (let x = px; x < px + 14; x++) { const fr = y === pY || x === px || y === pY + 11 || x === px + 13; img.px(x, y, fr ? (y === pY || x === px + 13 ? BK[4] : BK[2]) : y < pY + 6 ? ST[1] : ST[2]); }
+  for (let x = px + 2; x <= px + 11; x++) { img.px(x, pY + 7, HL[5]); img.px(x, pY + 8, HL[4]); img.px(x, pY + 9, BK[3]); }
+  for (const [x, y] of [[px + 2, pY + 6], [px + 3, pY + 6], [px + 2, pY + 5]]) img.px(x, y, CR[2]);
+  for (const [x, y] of [[px + 9, pY + 2], [px + 10, pY + 2], [px + 8, pY + 3], [px + 11, pY + 3], [px + 9, pY + 4], [px + 10, pY + 4]]) img.px(x, y, RB[3]);
+  img.px(px + 9, pY + 3, CR[1]); img.px(px + 10, pY + 3, CR[2]); for (let y = pY + 5; y <= pY + 6; y++) { img.px(px + 9, y, PL[3]); img.px(px + 10, y, PL[4]); }
+  for (const [x, y] of [[px + 4, pY + 3], [px + 5, pY + 3], [px + 12, pY + 9]]) img.px(x, y, ST[2]);
+  hang(img, [[px + 1, pY], [px + 6.5, pY - 6]]); hang(img, [[px + 12, pY], [px + 7.5, pY - 6]]); pin(img, px + 6, pY - 8);
   // the little bronze bell on a cord from its nail: crown loop, waist, flared lip, the clapper's tip under it
-  const bx = 22, by = 33; twine(img, [[bx, by - 9], [bx, by - 2]], RG, 2); nail(img, bx - 1, by - 11);
+  const bx = 21, by = 34; hang(img, [[bx, by - 9], [bx, by - 2]]); pin(img, bx - 1, by - 11);
   for (let j = 0; j < 7; j++) { const hw = j < 1 ? 1 : j < 3 ? 2 : j < 5 ? 2.5 : 3.5; for (let x = Math.round(bx - hw); x <= Math.round(bx + hw - 0.01); x++) { const u = (x + 0.5 - (bx - hw)) / (2 * hw); img.px(x, by - 1 + j, BZ[j === 6 ? (u > 0.6 ? 5 : 4) : u > 0.72 ? 5 : u > 0.45 ? 4 : u < 0.2 ? 2 : 3]); } }
   img.px(bx, by + 6, BZ[1]); img.px(bx, by + 7, BZ[3]); for (const [x, y] of [[bx - 2, by + 3], [bx - 1, by + 4]]) img.px(x, y, VG[1]);
   // a pilgrim's string of wooden beads hung in a loop from its nail, a little bone cross on its tail
-  const kx = 37; nail(img, kx - 1, 34); twine(img, [[kx - 0.5, 36], [kx - 2.5, 40], [kx - 2, 44], [kx, 46], [kx + 2, 44], [kx + 2.5, 40], [kx + 0.5, 36]], RB, 1);
-  for (const [x, y] of [[kx - 3, 39], [kx - 3, 42], [kx - 1, 45], [kx + 2, 43], [kx + 2, 40]]) { img.px(x, y, WD[3]); img.px(x + 1, y, WD[4]); img.px(x, y + 1, WD[2]); img.px(x + 1, y + 1, WD[3]); }
-  twine(img, [[kx, 47], [kx, 49]], RB, 1); for (let y = 49; y <= 53; y++) img.px(kx, y, BO[y === 50 ? 4 : 3]); img.px(kx - 1, 50, BO[3]); img.px(kx + 1, 50, BO[4]);
+  const kx = 37, ky = 44; pin(img, kx - 1, ky); hang(img, [[kx - 0.5, ky + 2], [kx - 2.5, ky + 6], [kx - 2, ky + 10], [kx, ky + 12], [kx + 2, ky + 10], [kx + 2.5, ky + 6], [kx + 0.5, ky + 2]], RB, 2);
+  for (const [x, y] of [[kx - 3, ky + 5], [kx - 3, ky + 8], [kx - 1, ky + 11], [kx + 2, ky + 9], [kx + 2, ky + 6]]) { img.px(x, y, WD[3]); img.px(x + 1, y, WD[4]); img.px(x, y + 1, WD[2]); img.px(x + 1, y + 1, WD[3]); }
+  twine(img, [[kx, ky + 13], [kx, ky + 14]], RB, 2); for (let y = ky + 14; y <= ky + 18; y++) img.px(kx, y, BO[y === ky + 15 ? 4 : 3]); img.px(kx - 1, ky + 15, BO[3]); img.px(kx + 1, ky + 15, BO[4]);
   return []; });
 
 // ------------------------------------------------------------ sw_votive_cross
@@ -252,27 +259,22 @@ const closingSlab = () => mk(54, 26, (img) => { const x0 = 3, x1 = 50, y0 = 3, y
   return []; });
 
 // ------------------------------------------------------------ sw_bone_dial
-// the monks' memento mori, a clock laid in bone on the wall: a round mortar face ringed with knuckle ends, its hours marked by finger bones set
-// radially (the quarters doubled), one hand of a forearm bone turning on a kneecap boss; a pendulum of vertebrae threaded on a wire hangs under it
-// with a heel bone for its bob; a little cross of finger bones stands on top
-const boneDial = () => mk(44, 60, (img) => { const cx = 22, cy = 22, R0 = 17.6, rk = 15.6;
-  // the face: dark mortar, a lighter ring of mortar round the bone ring, grime low
-  for (let y = 0; y < 44; y++) for (let x = 0; x < 44; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > R0) continue; img.px(x, y, d > 13.2 ? DT[2] : y > cy + 7 ? DT[0] : DT[1]); }
-  // the ring of knuckle ends, even round the face
-  const N = 20; for (let k = 0; k < N; k++) { const a = (k / N) * Math.PI * 2 + 0.08, x = cx + Math.cos(a) * rk, y = cy + Math.sin(a) * rk; knob(img, x, y, 1.95, { b: Math.sin(a) > 0.55 ? 2 : 3 }); }
-  // the hour marks: finger bones set radially, doubled at the quarters
-  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2 - Math.PI / 2, q = k % 3 === 0, offs = q ? [-0.11, 0.11] : [0];
-    for (const o of offs) { const ux = Math.cos(a + o), uy = Math.sin(a + o); for (let r = 9.6; r <= 12.2; r += 0.5) { const X = Math.round(cx - 0.5 + ux * r), Y = Math.round(cy - 0.5 + uy * r); img.px(X, Y, BO[r > 11.6 ? 4 : r < 10 ? 2 : 3]); } } }
-  // the hand: a forearm bone from the boss out toward the tenth hour
-  const ha = -Math.PI / 2 - (2 / 12) * Math.PI * 2; longBone(img, cx + Math.cos(ha) * 1.5, cy + Math.sin(ha) * 1.5, cx + Math.cos(ha) * 10.5, cy + Math.sin(ha) * 10.5, { w: 1.6, kind: 'arm', b: 3 });
-  // the boss: a kneecap
-  solid(img, (X, Y) => ellD(X, Y, cx, cy + 0.2, 2.6, 2.3), BO, 3, { box: [cx - 4, cy - 4, cx + 4, cy + 4], hw: 1.8, crown: 0.8 });
-  // the little cross of finger bones on top
-  for (let y = 1; y <= 4; y++) img.px(cx - 1, y, BO[y === 1 ? 4 : 3]); for (let y = 1; y <= 4; y++) img.px(cx, y, BO[y === 1 ? 5 : 4]); img.px(cx - 2, 2, BO[3]); img.px(cx + 1, 2, BO[4]); img.px(cx - 3, 2, BO[2]); img.px(cx + 2, 2, BO[4]);
-  // the pendulum: a wire from the foot of the face, vertebrae threaded on it, a heel bone for the bob
-  for (let y = cy + R0; y <= cy + R0 + 2; y++) img.px(cx, Math.round(y), I[3]);
-  for (let k = 0; k < 4; k++) vertebra(img, cx - 2, Math.round(cy + R0 + 2 + k * 4), 0, { b: 3 - (k === 3 ? 1 : 0) });
-  solid(img, (X, Y) => Math.min(ellD(X, Y, cx + 0.5, 58 - 3.2, 3.2, 2.2), ellD(X, Y, cx - 1.6, 58 - 2.2, 1.6, 1.4)), BO, 3, { box: [cx - 5, 50, cx + 5, 59], hw: 1.6, crown: 0.8 });
+// the bone wheel (the key kept from the dial it replaced): the monks' wheel of the dead laid on the wall, as a cartwheel is built: a skull for
+// its hub, a ring of vertebrae round the skull for the nave, eight spokes of long bones (thighbones and arm bones by turns, their knuckle ends
+// out), and a felloe of curved ribs laid end to end round them, each spoke's knuckle bedded on it. No hand, no pendulum, no hours: a wheel.
+const boneDial = () => mk(46, 46, (img) => { const cx = 22.5, cy = 22.5, RR = 19.5;
+  // the felloe: eight ribs, each an arc between two spokes, bowed a little proud of the circle, lit on their upper-right run
+  for (let k = 0; k < 8; k++) { const a0 = (k / 8) * Math.PI * 2 + 0.12, a1 = ((k + 1) / 8) * Math.PI * 2 - 0.12, pts = [];
+    for (let t = 0; t <= 6; t++) { const a = a0 + (a1 - a0) * t / 6, r = RR + Math.sin(Math.PI * t / 6) * 0.9; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+    const am = (a0 + a1) / 2, lit = Math.cos(am) * 0.6 - Math.sin(am) * 0.8; rope(img, pts, { w: 2, R: BO, b: lit > 0.3 ? 3 : lit < -0.4 ? 2 : 3, lay: 99 }); }
+  // the spokes: thighbones and arm bones by turns from the nave out to the felloe, the big knuckle out on the rim
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 - Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a), femur = k % 2 === 0, r1 = femur ? RR + 0.5 : RR - 0.5;
+    longBone(img, cx + ux * 8.2, cy + uy * 8.2, cx + ux * r1, cy + uy * r1, { w: femur ? 2.2 : 1.7, kind: femur ? 'femur' : 'arm', b: uy < 0.2 || ux > 0.3 ? 3 : 2, side: k % 4 < 2 ? 1 : -1 }); }
+  // the nave: small vertebrae round the skull, set radially
+  for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + 0.3, x = cx + Math.cos(a) * 7.4, y = cy + Math.sin(a) * 7.4; solid(img, (X, Y) => circD(X, Y, x, y, 1.7), BO, Math.sin(a) > 0.4 ? 2 : 3, { box: [x - 3, y - 3, x + 3, y + 3], hw: 1.3, crown: 0.8 }); }
+  for (let k = 0; k < 10; k++) { const a = ((k + 0.5) / 10) * Math.PI * 2 + 0.3; over(img, Math.round(cx + Math.cos(a) * 7.4 - 0.5), Math.round(cy + Math.sin(a) * 7.4 - 0.5), BO[1]); }
+  // the hub: a skull set facing out of the wheel
+  skull(img, Math.round(cx - 4.5), Math.round(cy - 5), { b: 3 });
   return []; });
 
 // ------------------------------------------------------------ sw_hand_rope
@@ -299,10 +301,10 @@ const handRope = () => mk(72, 26, (img) => { const e0 = 6, e1 = 62, ey = 5;
 export const ITEMS = [
   lift(item('sw_bone_niche', 'A lamp niche cut in the tufa and framed by the monks in bone: an arch of long-bone knuckle ends in dark mortar round a vertebra keystone, jambs of bone ends in staggered courses, a tufa sill on a corbel; a clay lamp burns on the sill (flames), soot licked up over the crown', 'wall', boneNiche), 66),
   lift(item('sw_lamp_arm', 'A bronze lamp on a wall arm: a wrought arm on a bolted plate with a scroll brace and a knobbed tip, a ring on its hook, three chains to a cast bronze lamp of two nozzles with a leaf handle, both burning (flames); verdigris, old oil', 'wall', lampArm), 70),
-  lift(item('sw_ex_votos', 'Pilgrims\' ex-votos on nails in the tufa: a healed man\'s crutch with a padded head, two rails to one shaft and an iron ferrule, a beaten tin heart on a ribbon, a little painted tablet of the miracle, a tin leg, a small bronze bell on a cord (the bell device), a knotted prayer cord', 'wall', exVotos), 34),
+  lift(item('sw_ex_votos', 'Pilgrims\' ex-votos, each hung from its own forged nail by a pale cord, thong or ribbon: a healed man\'s crutch with a padded head, two rails to one shaft and an iron ferrule, a beaten tin heart on a ribbon, a little painted tablet of the miracle, a tin leg, a small bronze bell on a cord (the bell device), a knotted prayer cord', 'wall', exVotos), 34),
   lift(item('sw_votive_cross', 'A pilgrims\' cross: a rough oak cross pegged to the tufa with two iron spikes, grey and split with age, knife-cut crosses on its upright, a rag knotted round one arm, a lead ampulla of lamp-oil on a thong from the other, a scallop shell on a cord at the crossing', 'wall', votiveCross), 26),
   lift(item('sw_fresco_vine', 'A fresco fragment on flaking plaster: a dusty-red border band with a green inner line, a vine scroll with green-earth leaves and purple grapes, a dove perched on the stem pecking at a bunch; faded, rubbed, the plaster fallen away in islands, grimed at the foot', 'wall', frescoVine), 44),
   lift(item('sw_closing_slab', 'A broken closing slab of a loculus set back with two iron cramps over the break: an anchor and a fish cut at its ends, two lines of worn lettering with the old red rubbed into some strokes, a corner lost and stopped with mortar, its mortar bed round it', 'wall', closingSlab), 36),
-  lift(item('sw_bone_dial', 'The bone dial: a memento-mori clock laid in bone on a round mortar face ringed with knuckle ends, hours of finger bones set radially, one hand of a forearm bone on a kneecap boss, a pendulum of vertebrae with a heel-bone bob, a little cross of finger bones on top', 'wall', boneDial), 38),
+  lift(item('sw_bone_dial', 'The bone wheel: the monks\' wheel of the dead laid on the wall as a cartwheel is built: a skull for its hub, a ring of vertebrae round it for the nave, eight spokes of thighbones and arm bones by turns with their knuckles out, a felloe of curved ribs laid end to end round them', 'wall', boneDial), 38),
   lift(item('sw_hand_rope', 'A stair hand-line: a thick hemp rope through two forged eye-staples leaded into the tufa, sagging between them, worn smooth and dark where hands slide, hitched round the west eye with a whipped tail, hanging in a bight past the east one', 'wall', handRope), 30),
 ];

@@ -2,7 +2,7 @@
 // A floor is the ground in section: row 0 is the lit walking crust (quiet: no glints, no coin-like dots), the game shows the top 32 rows,
 // so the design lives there; the last row repeats a lit crust so the vertical wrap falls inside a lit line.
 import { P, G, T, h3, glyph, rect, line, lift, mkI, wrap, idx, roll, field, stem, cane, frond, pane, crack, pipeH, brick, blot, shade,
-  LF, GR, VG, FL, BN, FB, IR, RU, FS, BK, RT, WD, EA, MO, IC, SK, DP, RB, GM, ST, DT, MI } from './_surfaces_kit.mjs';
+  LF, GR, VG, FL, BN, FB, IR, RU, FS, BK, RT, WD, EA, MO, IC, SK, DP, RB, GM, ST, DT, MI, grow, tileCourse, despeckle, WP } from './_surfaces_kit.mjs';
 const WA = (await import('./_surfaces_kit.mjs')).E.water;
 
 // the lit crust: n rows from the top in (R, tones), then a dark nosing row; and the same rows again at the foot (the wrap)
@@ -13,25 +13,35 @@ const foot = (im) => { const S = im.w; for (let x = 0; x < S; x++) im.d[(S - 1) 
 function quarry(im, x, y, w, h, v, o = {}) { const b = 3.3 + (v < 0.25 ? -0.5 : v > 0.8 ? 0.6 : v > 0.55 ? 0.3 : 0), R = v < 0.12 ? RU : FS, bb = R === RU ? 1.6 : b;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = bb; if (j === 0) t += 0.9; else if (j === h - 1) t -= 0.9; if (i === w - 1) t += 0.6; else if (i === 0) t -= 0.5; if (o.t) t += o.t(i, j) || 0; T(im, x + i, y + j, R, t); } }
 
-// 12. basketweave quarry tiles (64): under the lit worn arris, a band of 16 px squares, each a pair of terracotta quarries (two 16 x 8 laid
-// across, then two 8 x 16 stood up, alternating), set in grey lime joints; firing varies tile to tile; salt bloom has crept up two of them,
-// moss has taken one joint, one tile is cracked across; a lime bed under them and a hoggin fill with stones
+// under a tiled floor: the bed (rows y0..y0+2, lit along its top), then hard-core of broken brick and stone (2..6 px clasts, each lit on
+// its upper-right edges, dark under) packed in clay down to y1
+function bedAndCore(im, y0, y1, seed, o = {}) { const S = im.w, f = field(seed, S, 3, 3);
+  for (let x = 0; x < S; x++) { T(im, x, y0, o.bedR || WP, o.bedT ?? 0); T(im, x, y0 + 1, GM, h3(Math.floor(x / 3), 1, seed) < 0.3 ? 1 : 0); T(im, x, y0 + 2, GM, 0); }
+  for (let y = y0 + 3; y < y1; y++) for (let x = 0; x < S; x++) T(im, x, y, f(x, y) > 0.3 ? DT : EA, f(x, y) > 0.3 ? 1 : 2);
+  const taken = new Set(); let placed = 0;
+  for (let k = 0; k < 400 && placed < (o.n ?? 34); k++) { const w = 3 + Math.floor(h3(k, 1, seed + 1) * 4), h = 2 + Math.floor(h3(k, 2, seed + 1) * 3), x = Math.floor(h3(k, 3, seed + 1) * S), y = y0 + 4 + Math.floor(h3(k, 4, seed + 1) * (y1 - y0 - 5 - h));
+    let ok = true; for (let j = -1; j <= h && ok; j++) for (let i = -1; i <= w; i++) if (taken.has(wrap(x + i, S) + ',' + (y + j))) { ok = false; break; } if (!ok) continue; placed++;
+    const brick = h3(k, 5, seed + 1) < 0.55, R = brick ? FS : ST, b = brick ? 1.6 + h3(k, 6, seed) * 0.8 : 2.4, cut = Math.floor(h3(k, 7, seed) * 4);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((j === 0 && (i === 0 && cut & 1 || i === w - 1 && cut & 2)) || (j === h - 1 && (i === 0 && !(cut & 1) || i === w - 1 && cut === 3))) continue;
+      taken.add(wrap(x + i, S) + ',' + (y + j)); T(im, x + i, y + j, R, b + (j === 0 || i === w - 1 ? 1 : j === h - 1 || i === 0 ? -0.8 : 0)); } }
+}
+// the soil under it all: dark loam in soft bands, a few stones (clusters), down to the foot
+function loam(im, y0, y1, seed) { const S = im.w, f = field(seed, S, 4, 5);
+  const g = field(seed + 7, S, 3, 2); for (let y = y0; y < y1; y++) for (let x = 0; x < S; x++) { const v = g(x, y) + f(x, y) * 0.25; T(im, x, y, EA, v > 0.45 ? 2 : 1); }
+  for (let k = 0; k < 16; k++) { const x = Math.floor(h3(k, 1, seed) * S), y = y0 + 3 + Math.floor(h3(k, 2, seed) * (y1 - y0 - 6)); glyph(im, x, y, k % 2 ? 'ab|cd' : '.ab|cdd', { a: idx(ST, 2), b: idx(ST, 3), c: idx(ST, 1), d: idx(ST, 2) }); }
+}
+
+// 12. basketweave quarry tiles (128), in SECTION: the course of terracotta quarries 4 px deep, the basketweave showing only as its rhythm
+// along the walk (a pair laid along shows one long edge, a pair laid across shows two short ends: 16, 8, 8 ... at a varied pitch), the
+// firing varying tile to tile, salt bloom on two faces, moss in one joint; the dark bed joint, the lime bed, hard-core of broken brick
+// and stone in clay, then loam
 function quarryBasket() {
-  const S = 64, im = mkI(S, DT, 1), B0 = 3, B1 = 35;
-  crust(im, FS, [5, 4.4, 0.4], { mark: (x, j) => (j === 1 && x % 16 === 15 ? -1.4 : 0) }); for (let x = 0; x < S; x++) T(im, x, 2, EA, 1);
-  for (let y = B0; y < B1; y++) for (let x = 0; x < S; x++) T(im, x, y, GM, 1);                                                     // the joints
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { const x0 = c * 16, y0 = B0 + r * 16, across = (r + c) % 2 === 0;
-    for (let k = 0; k < 2; k++) { const v = h3(c * 2 + k, r, 1201); if (across) quarry(im, x0, y0 + k * 8, 15, 7, v); else quarry(im, x0 + k * 8, y0, 7, 15, v); } }
-  // salt bloom: a pale tide-mark wicked up from the joint at the foot of two tiles, a soft band with a wavy top
-  for (const [x0, y0, w] of [[17, 33, 14], [49, 17, 7]]) for (let i = 0; i < w; i++) { const d = 2 + Math.round(1.2 + Math.sin(i * 0.9 + x0) * 1.2); for (let j = 0; j < d; j++) lift(im, x0 + i, y0 - j, j === d - 1 ? 0.6 : 1); }
-  // moss in a joint, a tile cracked across
-  for (let j = 0; j < 9; j++) { T(im, 47, B0 + 18 + j, GR, j % 3 ? 3 : 2); if (j % 4 === 1) T(im, 48, B0 + 18 + j, GR, 3.6); }
-  crack(im, 33, 8, [[4, 1], [3, 2], [5, 1], [2, 1]], { c: idx(RU, 0) });
-  // the lime bed, then the hoggin fill (clay and gravel), stones in it in clusters
-  for (let x = 0; x < S; x++) { T(im, x, B1, GM, 2); T(im, x, B1 + 1, GM, 1.4); T(im, x, B1 + 2, GM, 0.6); }
-  for (let y = B1 + 3; y < S - 1; y++) for (let x = 0; x < S; x++) T(im, x, y, DT, 1.6 + (h3(Math.floor(x / 5), Math.floor(y / 3), 1203) < 0.3 ? -0.6 : 0));
-  for (let k = 0; k < 14; k++) { const x = Math.floor(h3(k, 1, 1204) * S), y = B1 + 5 + Math.floor(h3(k, 2, 1204) * (S - B1 - 9)); glyph(im, x, y, k % 2 ? '.ab|cdb|.cc' : 'ab|cd', { a: idx(ST, 3), b: idx(ST, 4), c: idx(ST, 2), d: idx(ST, 3) }); }
-  return roll(foot(im), 7, 0);
+  const S = 128, im = mkI(S, EA, 1);
+  tileCourse(im, 5, [16, 8, 8, 16, 7, 9, 15, 8, 8, 17, 8, 8], 4, 1201);
+  for (const [x0, w] of [[23, 5], [86, 4]]) for (let i = 0; i < w; i++) T(im, x0 + i, 3 - (i % 3 === 1 ? 1 : 0), WP, i % 2 ? 0 : 1);   // salt bloom at the foot of two faces
+  for (let j = 0; j < 4; j++) T(im, 63, j, GR, j ? 2 : 3);                                                                             // moss in a joint
+  bedAndCore(im, 5, 31, 1203); loam(im, 31, S - 1, 1205);
+  return foot(despeckle(im, 5, S - 1));
 }
 
 // 13. hot-pipe trench (128): a cast-iron grating flush with the walk, row 0 unbroken: its lit frame, a band of slots, the frame's foot; under
@@ -49,51 +59,61 @@ function pipeTrench() {
   for (const cx of [30]) for (let j = 0; j < 6; j++) for (let i = -3; i < 4; i++) T(im, cx + i, 28 + j, IR, j === 0 ? 2.6 : i === 3 ? 2 : 1.2);
   pipeH(im, 0, 14, S, 6, { pitch: 64, off: 20, b: 2, rust: 1301 }); pipeH(im, 0, 22, S, 6, { pitch: 64, off: 52, b: 1.6, rust: 1302 });
   for (let x = 0; x < S; x++) { T(im, x, 13, LF, 0); }                                                                                              // the grating's shadow on the flow pipe's top
-  // the trench floor and walls: brick, 8 px courses, dark
-  brick(im, 0, 34, S, S - 35, { bond: 'sh', jt: [EA, 0.6], pick: (n, r, v) => [FS, 0.8 + (v > 0.6 ? 0.6 : 0)] });
-  for (let x = 0; x < S; x++) T(im, x, 34, FS, 2.2);
+  // the trench's lining: slate slabs set on edge (no brick here), each laminated along its bed, its arrises chipped, a joint between
+  const SL = [0, 22, 39, 64]; for (let k = 0; k < 3; k++) { const x0 = SL[k], w = SL[k + 1] - x0;
+    for (let y = 34; y < S - 1; y++) for (let i = 0; i < w; i++) { const x = x0 + i, j = y - 34, lam = h3(Math.floor(x / 6) + k * 7, y, 1303) < 0.22 && i > 1 && i < w - 2;
+      if (i === w - 1) { T(im, x, y, LF, 0); continue; } let t = 1.6 + (k === 1 ? 0.4 : 0); if (j === 0) t = 3; else if (i === w - 2) t += 0.6; else if (i === 0) t -= 0.6; if (lam) t -= 0.6;
+      T(im, x, y, ST, t); }
+    glyph(im, x0 + w - 4, 34, 'aab|.ab', { a: idx(ST, 1), b: idx(ST, 2.4) }); }
+  for (let x = 0; x < S; x++) for (let y = 50; y < 54; y++) if (h3(Math.floor(x / 5), y, 1304) < 0.25) T(im, x, y, VG, 0);   // the damp line
   for (let x = 0; x < S; x++) T(im, x, S - 1, IR, 3);
   return foot(im);
 }
 
-// 14. moss on pea gravel (64): a crust of small rounded pebbles (2 to 3 px, flint grey, buff, slate) packed in the hoggin, cushions of
-// star moss domed among them; under it the rammed hoggin, a bed of black cinders for drainage, then the loam
+// 14. moss on pea gravel (128), in section: a lit crust of rounded pebbles packed tight (2..3 px, one cool stone ramp: crowns lit, feet
+// dark), a dark line under it, more pebbles bedded in the rammed hoggin, star-moss cushions sitting in the crust at irregular places;
+// then the hoggin, a bed of black cinders for drainage, and loam
 function gravelMoss() {
-  const S = 64, im = mkI(S, EA, 1);
-  for (let y = 0; y < 9; y++) for (let x = 0; x < S; x++) T(im, x, y, RB, y === 0 ? 2.4 : 1.4);
-  const peb = [[ST, 3], [GM, 1.6], [RB, 2.4], [ST, 2.4], [GM, 2.2]];
-  for (let r = 0; r < 4; r++) for (let x = (r % 2) * 2; x < S; x += 3 + (h3(x, r, 1401) < 0.3 ? 1 : 0)) { const [R, b] = peb[Math.floor(h3(x, r, 1402) * 5)], y = r * 2 + (r === 0 ? 0 : 0);
-    glyph(im, x, y, h3(x, r, 1403) < 0.5 ? 'ab|cd' : 'abb|cdd', { a: idx(R, b + 0.6), b: idx(R, b + 1.2), c: idx(R, b - 0.8), d: idx(R, b) }); }
-  for (let x = 0; x < S; x++) T(im, x, 0, h3(Math.floor(x / 3), 0, 1404) < 0.5 ? ST : RB, h3(Math.floor(x / 3), 0, 1404) < 0.5 ? 4 : 3);   // the lit crust
-  // star moss cushions: domes 6..10 wide, their tops at the crust
-  for (const [cx, w] of [[10, 9], [33, 6], [50, 10]]) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, d = Math.round(1 + 3 * Math.sin(u * Math.PI)); for (let j = 0; j < d + 2; j++) { const y = j; T(im, cx + i, y, GR, j === 0 ? (u > 0.5 ? 4 : 3.6) : j < 2 ? (u > 0.6 ? 3.4 : 3) : 2.4); }
-    for (let i2 = 1; i2 < w - 1; i2 += 3) T(im, cx + i2, 1, GR, 4.4); }
-  for (let y = 9; y < 20; y++) for (let x = 0; x < S; x++) T(im, x, y, y === 9 ? RB : DT, y === 9 ? 1 : 2.2 + (h3(Math.floor(x / 4), Math.floor(y / 3), 1405) < 0.35 ? -0.6 : 0));      // rammed hoggin
-  for (let k = 0; k < 7; k++) glyph(im, Math.floor(h3(k, 1, 1406) * S), 11 + Math.floor(h3(k, 2, 1406) * 7), 'ab|cd', { a: idx(ST, 2.6), b: idx(ST, 3.4), c: idx(ST, 1.6), d: idx(ST, 2.4) });
-  for (let y = 20; y < 27; y++) for (let x = 0; x < S; x++) T(im, x, y, IR, 0.6);                                                                            // the cinder bed
-  for (let k = 0; k < 26; k++) { const x = Math.floor(h3(k, 3, 1407) * S), y = 20 + Math.floor(h3(k, 4, 1407) * 6); glyph(im, x, y, k % 3 ? 'abc|dbe' : '.ab|ced', { a: idx(IR, 1.4), b: idx(IR, 2), c: idx(IR, 1), d: idx(EA, 1), e: idx(IR, 0.6) }); }
-  for (let y = 27; y < S - 1; y++) for (let x = 0; x < S; x++) T(im, x, y, EA, 1.2 + (h3(Math.floor(x / 6), Math.floor(y / 4), 1408) < 0.3 ? 0.6 : 0));
-  for (let x = 0; x < S; x++) T(im, x, S - 1, RB, 2.2);
-  return foot(im);
+  const S = 128, im = mkI(S, DT, 1);
+  const peb = (x, y, w, h, b) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1) && w > 2) continue; T(im, x + i, y + j, ST, b + (j === 0 && i >= w - 2 ? 1 : j === h - 1 || i === 0 ? -1 : 0)); } };
+  // the crust: rows 0..1 lit and steady, every pebble's crown on row 0
+  for (let x = 0; x < S; x++) { T(im, x, 0, ST, 4); T(im, x, 1, ST, 3); T(im, x, 2, ST, 1); }
+  for (let x = 0, k = 0; x < S; k++) { const w = 2 + Math.floor(h3(k, 1, 1401) * 2); for (let i = 0; i < w; i++) { if (i === w - 1 && w > 2) T(im, x + i, 0, ST, 5); T(im, x + i, 1, ST, i === 0 ? 2 : 3); } T(im, x + w, 1, ST, 1); x += w + 1; }
+  // pebbles bedded under it, in the hoggin
+  for (let r = 0; r < 4; r++) for (let x = Math.floor(h3(r, 0, 1402) * 4), k = 0; x < S; k++) { const w = 2 + Math.floor(h3(k, r, 1403) * 2), h = 2 + (h3(r, k, 1404) < 0.3 ? 1 : 0), y = 3 + r * 2 + (h3(k, r, 1405) < 0.5 ? 1 : 0);
+    if (h3(k, r, 1406) < 0.82) peb(x, y, w, h, r < 2 ? 3 : 2.4); x += w + 1 + Math.floor(h3(k, r, 1407) * 3); }
+  // star moss cushions in the crust: a lit crown on rows 0..1, sitting down into the gravel
+  for (const [cx, w] of [[9, 11], [46, 7], [87, 14], [113, 5]]) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w, d = Math.round(2 + 2.4 * Math.sin(u * Math.PI));
+    for (let j = 0; j < d; j++) T(im, cx + i, j, GR, j === 0 ? (u > 0.55 ? 4 : 3) : j === 1 ? (u > 0.6 ? 3 : 2) : 2 - (j === d - 1 ? 1 : 0));
+    if (i > 0 && i < w - 1 && i % 3 === 1) T(im, cx + i, 0, GR, 4); }
+  // one layer of rammed hoggin: its top wavy and ragged (control points at uneven steps, a step of jitter between), its foot ragged too,
+  // the clay in small clots of two tones, a dark seam over its top, pebbles pressed into it (some half in, crowns proud of the top)
+  const edge = (seed, y0, amp) => { const pts = []; for (let x = 0; x < S; ) { pts.push([x, y0 + Math.round((h3(x, 1, seed) - 0.5) * 2 * amp)]); x += 7 + Math.floor(h3(x, 2, seed) * 12); }
+    const out = []; for (let x = 0; x < S; x++) { let k = 0; while (k + 1 < pts.length && pts[k + 1][0] <= x) k++; const [xa, ya] = pts[k], [xb, yb] = k + 1 < pts.length ? pts[k + 1] : [S, pts[0][1]];
+      out.push(Math.round(ya + (yb - ya) * (x - xa) / (xb - xa)) + (h3(Math.floor(x / 2), 3, seed) < 0.18 ? 1 : 0)); } return out; };
+  const top = edge(1408, 12, 2.4), bot = edge(1412, 22, 1.6);
+  for (let x = 0; x < S; x++) { T(im, x, top[x] - 1, EA, 1); for (let y = top[x]; y < bot[x]; y++) T(im, x, y, DT, y === top[x] ? 2.8 : h3(Math.floor(x / 3), Math.floor(y / 2), 1413) < 0.22 ? 1.2 : h3(Math.floor(x / 2), Math.floor(y / 3), 1414) < 0.14 ? 2.4 : 1.8); }
+  for (let k = 0; k < 16; k++) { const x = Math.floor(h3(k, 1, 1409) * S), w = 2 + (k % 2), half = k % 3 === 0; peb(x, half ? top[wrap(x, S)] - 1 : top[wrap(x, S)] + 2 + Math.floor(h3(k, 2, 1409) * Math.max(1, bot[wrap(x, S)] - top[wrap(x, S)] - 5)), w, 2, 2.4); }
+  // the cinder bed under it, its top following the hoggin's ragged foot
+  for (let x = 0; x < S; x++) for (let y = bot[x]; y < 29; y++) T(im, x, y, IR, 0.6);
+  for (let k = 0; k < 40; k++) { const x = Math.floor(h3(k, 3, 1410) * S); glyph(im, x, Math.max(bot[wrap(x, S)], 22 + Math.floor(h3(k, 4, 1410) * 5)), k % 3 ? 'abc|dbe' : '.ab|ced', { a: idx(IR, 1.4), b: idx(IR, 2), c: idx(IR, 1), d: idx(EA, 1), e: idx(IR, 0.6) }); }
+  loam(im, 29, S - 1, 1411);
+  return foot(despeckle(im, 3, S - 1));
 }
 
-// 15. potting compost (64): dark crumbly loam, its crust in crumbs, curved crock shards (broken pot) lying at all angles in it, grit,
-// leaf-mould flecks, a pale thread of root wandering through
+// 15. potting compost (128), in section: a crumbly crust lit along rows 0..1 (steady), a dark line under it, then dark loam built of
+// crumbs (2..4 px clods, lit on their upper right), small curved crocks of broken pot at all angles, a little grit and leaf-mould
 function compostShards() {
-  const S = 64, im = mkI(S, DT, 1.2), f = field(1500, S, 5, 6);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (f(x, y) > 0.35) T(im, x, y, EA, 1.6);
-  // the crumbs: small clods 2..4 px, each lit on its upper right, dark under its lower left
-  for (let k = 0; k < 150; k++) { const x = Math.floor(h3(k, 1, 1501) * S), y = 2 + Math.floor(h3(k, 2, 1501) * (S - 3)), sz = h3(k, 3, 1501);
-    glyph(im, x, y, sz < 0.35 ? 'ab|cd' : sz < 0.7 ? '.ab|cdb|.c.' : 'ab.|cdb', { a: idx(DT, 2), b: idx(DT, 2.6), c: idx(EA, 1), d: idx(DT, 2) }); }
-  for (let x = 0; x < S; x++) { const v = h3(Math.floor(x / 2), 0, 1502); T(im, x, 0, DT, v < 0.5 ? 3.4 : 3); T(im, x, 1, DT, v < 0.3 ? 3 : 2.4); T(im, x, 2, DT, v < 0.6 ? 2 : 1.4); }   // the crumbly crust, lit
-  // crock shards: pieces of a pot wall, broad shallow arcs 2 px thick with square-broken ends, the outer face lit where it faces the light
-  for (const [cx, cy, r, a0, a1, rim] of [[14, 24, 12, 4.3, 5.0, 0], [46, 20, 13, 4.9, 5.5, 1], [30, 42, 11, 0.9, 1.6, 0], [56, 50, 12, 3.3, 3.9, 0], [8, 58, 14, 5.4, 6.0, 1], [38, 64, 12, 4.0, 4.6, 0]])
-    for (let a = a0; a <= a1; a += 0.03) for (let q = 0; q < (rim && a > a1 - 0.12 ? 3 : 2); q++) { const rr = r - q, x = Math.round(cx + Math.cos(a) * rr), y = Math.round(cy + Math.sin(a) * rr), l = Math.cos(a) * 0.7 - Math.sin(a) * 0.7; T(im, x, y, FS, q === 0 ? 3.4 + (l > 0.2 ? 0.8 : l < -0.3 ? -0.6 : 0.2) : 2.4 - (q === 2 ? 0.4 : 0)); }
-  // grit (pale) and leaf-mould (dark flakes)
-  for (let k = 0; k < 12; k++) { const x = Math.floor(h3(k, 1, 1503) * S), y = 5 + Math.floor(h3(k, 2, 1503) * (S - 7)); glyph(im, x, y, k % 3 ? 'ab' : 'ab|.c', k % 2 ? { a: idx(GM, 1.6), b: idx(GM, 2), c: idx(GM, 1) } : { a: idx(WD, 1), b: idx(WD, 1.4), c: idx(WD, 0.4) }); }
-  // a pale thread of root wandering down through it
-  let x = 40, y = 6; for (let k = 0; k < 34; k++) { T(im, x, y, GM, 1.4); y += 1; x += [0, 1, 0, 0, -1, 0, 1, 1][k % 8] * (k % 3 ? 1 : 0); }
-  return foot(im);
+  const S = 128, im = mkI(S, DT, 1), f = field(1500, S, 4, 4);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (f(x, y) > 0.3) T(im, x, y, EA, 2);
+  for (let k = 0; k < 380; k++) { const x = Math.floor(h3(k, 1, 1501) * S), y = 4 + Math.floor(h3(k, 2, 1501) * (S - 6)), sz = h3(k, 3, 1501);
+    glyph(im, x, y, sz < 0.35 ? 'ab|cd' : sz < 0.7 ? '.ab|cdb|.c.' : 'ab.|cdb', { a: idx(DT, 2), b: idx(DT, 3), c: idx(EA, 1), d: idx(DT, 2) }); }
+  for (let x = 0; x < S; x++) { const v = h3(Math.floor(x / 3), 0, 1502); T(im, x, 0, DT, 3); T(im, x, 1, DT, v < 0.35 ? 3 : 2); T(im, x, 2, DT, 2); T(im, x, 3, EA, 1); }
+  // crocks: short broken arcs of pot wall, 2 px thick, the outer face lit where it faces the light
+  for (const [cx, cy, r, a0, a1] of [[14, 26, 9, 4.3, 5.0], [52, 14, 10, 4.9, 5.5], [33, 46, 8, 0.9, 1.6], [96, 30, 9, 3.3, 3.9], [76, 62, 11, 5.4, 6.0], [118, 50, 8, 4.0, 4.7], [20, 90, 10, 2.2, 2.8], [66, 104, 9, 5.0, 5.6], [104, 96, 8, 0.3, 1.0]])
+    for (let a = a0; a <= a1; a += 0.03) for (let q = 0; q < 2; q++) { const rr = r - q, x = Math.round(cx + Math.cos(a) * rr), y = Math.round(cy + Math.sin(a) * rr), l = Math.cos(a) * 0.7 - Math.sin(a) * 0.7; T(im, x, y, FS, q === 0 ? (l > 0.2 ? 3 : 2.4) : 1.6); }
+  for (let k = 0; k < 14; k++) { const x = Math.floor(h3(k, 1, 1503) * S), y = 6 + Math.floor(h3(k, 2, 1503) * (S - 8)); glyph(im, x, y, k % 3 ? 'ab' : 'ab|.c', k % 2 ? { a: idx(GM, 1), b: idx(GM, 1), c: idx(GM, 0) } : { a: idx(WD, 1), b: idx(WD, 2), c: idx(WD, 1) }); }
+  return foot(despeckle(despeckle(im, 3, S - 1), 3, S - 1));
 }
 
 // 16. duckboards over the soak trough (128): long slats laid along the path (the near one seen whole: butt joints staggered, nail heads
@@ -108,60 +128,53 @@ function duckboards() {
   for (let x = 0; x < S; x++) { T(im, x, 9, WD, 2.6); T(im, x, 10, WD, 2); T(im, x, 11, WD, 1.4); T(im, x, 12, LF, 0); }
   for (let y = 13; y < 40; y++) for (let x = 0; x < S; x++) T(im, x, y, y < 22 ? LF : WA, y < 22 ? 0 : y === 22 ? 3 : y === 23 ? 2 : y < 30 ? 1 : 0.4);
   for (let x = 0; x < S; x++) if (wrap(x, 7) < 4 && h3(Math.floor(x / 7), 1, 1602) < 0.6) T(im, x, 22, MI, 1);                                                       // the sheen on the water, broken
-  for (const px of [6]) { brick(im, px, 13, 16, 28, { bond: 'sh', jt: [EA, 0.6], seed: px, pick: (n, r, v) => [FS, r > 1 ? 1.6 : 2.4] }); for (let y = 23; y < 41; y++) for (let i = 0; i < 16; i++) lift(im, px + i, y, -1); }   // piers, wet below the waterline
+  for (const px of [6]) for (let y = 13; y < 41; y++) for (let i = 0; i < 16; i++) { const wet = y >= 23, t = (i === 15 ? 2.4 : i === 0 ? 0.4 : 1.4) + (h3(i >> 2, y >> 1, 1601) < 0.2 ? -0.6 : 0) - (wet ? 0.8 : 0);   // a cast pier, rendered, wet below the waterline
+    T(im, px + i, y, RB, t); if (y === 22 || y === 23) T(im, px + i, y, VG, y === 22 ? 1 : 0); }
   for (const [x, a, len] of [[22, -0.4, 14], [24, 0.3, 12], [5, -2.8, 11]]) { const pts = []; for (let s = 0; s <= len; s += 3) { const aa = a + (s / len) * (Math.abs(a) > 1.6 ? -0.5 : 0.6); pts.push([x + Math.cos(aa) * s, 18 + Math.sin(aa) * s + (s * s) / 40]); } frond(im, pts, GR, 2.2, { len: 3 }); }
-  brick(im, 0, 41, S, S - 42, { bond: 'sssh', jt: [EA, 0.4], pick: (n, r, v) => [FS, 0.6 + (v > 0.7 ? 0.6 : 0)] });
-  for (let x = 0; x < S; x++) { T(im, x, 41, FS, 1.6); T(im, x, S - 1, WD, 3.4); }
+  // the trough: cement-rendered, its trowel laps running along it, algae streaked down from the old water line
+  for (let y = 41; y < S - 1; y++) for (let x = 0; x < S; x++) { const lap = wrap(y - 41, 7) === 0 && h3(Math.floor(x / 9), y, 1603) < 0.6; T(im, x, y, RB, y === 41 ? 2 : lap ? 0 : y > 56 ? 0.6 : 1); }
+  for (let x = 0; x < S; x++) { if (h3(Math.floor(x / 3), 1, 1604) < 0.35) { const L = 2 + Math.floor(h3(x, 2, 1604) * 6); for (let j = 0; j < L; j++) T(im, x, 42 + j, VG, j < 2 ? 1 : 0); } T(im, x, S - 1, WD, 3.4); }
   return foot(im);
 }
 
-// 17. broken glass on quarry tiles (64): plain square quarry tiles in a grid of lime joints (the old floor of the house), the glass of a
-// fallen pane lying on them: flat slivers and triangles in dull grey-green, one lit edge each, putty crumbs and a bent glazing sprig among
-// them; none on the walking arris
+// 17. broken glass on square quarry tiles (128), in section: square quarries 4 px deep at a varied pitch, worn tops lit, lime joints; the
+// glass of a fallen pane in it: pale green slivers (2..4 px) lying flat on the walk and wedged down into the joints, each with one moon
+// glint; under the tiles a lime screed, a bed of ash and clinker, then loam
 function glassTiles() {
-  const S = 64, im = mkI(S, GM, 1);
-  crust(im, FS, [5, 4.2, 0.4]); for (let x = 0; x < S; x++) T(im, x, 2, EA, 1);
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) quarry(im, c * 16, 3 + r * 16, 15, 15, h3(c, r, 1701), { t: (i, j) => (j > 10 && h3(c, r, 1702) < 0.4 ? -0.4 : 0) });
-  // the glass: flat shards lying on the tiles, seen through: the tile shows under each, a sheen stripe across it, its lit edges grey-green
-  // on the upper right, a dark edge on the lower left (no shadow: glass casts little)
-  for (const [x, y, pts] of [[6, 8, [[0, 0], [8, 2], [2, 5]]], [22, 13, [[0, 3], [10, 0], [11, 3]]], [40, 6, [[0, 0], [6, 0], [3, 7]]], [51, 22, [[0, 2], [7, 0], [8, 5], [2, 6]]], [13, 25, [[0, 0], [5, 1], [1, 6]]], [30, 28, [[0, 1], [12, 0], [12, 3]]]]) {
-    const P2 = pts.map(([a, b]) => [x + a + 0.5, y + b + 0.5]); let mnx = 99, mny = 99, mxx = 0, mxy = 0; for (const [a, b] of P2) { mnx = Math.min(mnx, a); mny = Math.min(mny, b); mxx = Math.max(mxx, a); mxy = Math.max(mxy, b); }
-    const inside = (px, py) => { let c = false; for (let i = 0, j = P2.length - 1; i < P2.length; j = i++) { const [xi, yi] = P2[i], [xj, yj] = P2[j]; if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) c = !c; } return c; };
-    for (let py = Math.floor(mny) - 1; py <= mxy + 1; py++) for (let px = Math.floor(mnx) - 1; px <= mxx + 1; px++) { if (!inside(px + 0.5, py + 0.5)) continue;
-      const litE = !inside(px + 1.5, py + 0.5) || !inside(px + 0.5, py - 0.5), darkE = !inside(px - 0.5, py + 0.5) || !inside(px + 0.5, py + 1.5);
-      if (litE) T(im, px, py, FL, 2.4); else if (darkE) T(im, px, py, FL, 0.6); else if (wrap(px + py, 6) < 2) T(im, px, py, FL, 1.6); } }
-  for (const [x, y] of [[18, 10], [46, 16], [27, 24], [58, 30]]) glyph(im, x, y, 'ab|c.', { a: idx(RB, 2.6), b: idx(RB, 3), c: idx(RB, 1.6) });                       // putty crumbs
-  glyph(im, 44, 30, 'ab..|.cab|...c', { a: idx(IR, 3), b: idx(IR, 2), c: idx(IR, 1) });                                                                             // a bent glazing sprig
-  for (let x = 0; x < S; x++) { T(im, x, 35, GM, 2); T(im, x, 36, GM, 1); }
-  for (let y = 37; y < S - 1; y++) for (let x = 0; x < S; x++) T(im, x, y, DT, 1.4 + (h3(Math.floor(x / 5), Math.floor(y / 3), 1703) < 0.3 ? -0.5 : 0));
-  return roll(foot(im), 7, 0);
+  const S = 128, im = mkI(S, EA, 1), tiles = tileCourse(im, 3, [17, 15, 16, 18, 14, 16, 17, 15], 4, 1701, { t: (i, k, j) => (j === 3 && h3(i, k >> 2, 1702) < 0.4 ? -0.5 : 0) });
+  // slivers wedged in three joints: down the joint, the glint at the top
+  for (const ti of [1, 4, 6]) { const x = tiles[ti].x + tiles[ti].w - 1, L = 2 + (ti % 3); for (let j = 0; j < L; j++) { T(im, x, j, FL, j === 0 ? 3 : 2); T(im, x - 1, j, FL, j < L - 1 ? 1 : 2); } T(im, x, 0, MO, 0); }
+  // slivers lying flat on the walk: 3..4 px of pale green on row 0, the tile under it seen through on row 1, one glint
+  for (const [x, L] of [[9, 4], [58, 3], [101, 4]]) for (let i = 0; i < L; i++) { T(im, x + i, 0, i === L - 2 ? MO : FL, i === L - 2 ? 0 : 3); T(im, x + i, 1, FL, 2); }
+  // the screed, then ash and clinker, then loam
+  for (let x = 0; x < S; x++) { T(im, x, 5, WP, 0); T(im, x, 6, GM, 0); T(im, x, 7, GM, 0); T(im, x, 8, EA, 1); }
+  const fa = field(1703, S, 3, 3); for (let y = 9; y < 26; y++) for (let x = 0; x < S; x++) T(im, x, y, IR, fa(x, y) > 0.3 ? 1 : 0.6);
+  for (let k = 0; k < 60; k++) glyph(im, Math.floor(h3(k, 1, 1704) * S), 10 + Math.floor(h3(k, 2, 1704) * 14), k % 3 ? 'abc|dbe' : '.ab|ced', { a: idx(IR, 2), b: idx(IR, 1.4), c: idx(GM, 0), d: idx(EA, 1), e: idx(IR, 0.6) });
+  loam(im, 26, S - 1, 1705);
+  return foot(despeckle(im, 5, S - 1));
 }
 
-// 18. root-heaved tiles (128): a floor of quarry tiles (16 x 8, stretcher laid) heaved by a black-red briar root running under it: over the
-// root's hump the tiles are split from their neighbours and canted, the joints opened with soil spilled into them, one tile gone to show
-// the root; the root dives on down through the bed into the soil; the lit arris stays whole
+// 18. root-heaved tiles (128), in section, on cv_quarry_basket's course (the same joints and depth, so the two butt): a briar root grown
+// under the floor has lifted four tiles off their bed (dark gaps under them, their joints opened, two canted a pixel), cracked one, and
+// broken the bed; the root itself (bark, tapering, never red) humps up into the gap and dives on through the hard-core into the loam
 function rootHeave() {
-  const S = 128, im = mkI(S, DT, 1), B0 = 3, B1 = 35, root = [[-20, 46], [10, 40], [36, 30], [54, 22], [70, 24], [86, 34], [104, 48], [124, 60], [148, 66]];
-  crust(im, FS, [5, 4.2, 0.4], { mark: (x, j) => (j === 1 && x % 16 === 15 ? -1.4 : 0) }); for (let x = 0; x < S; x++) T(im, x, 2, EA, 1);
-  for (let y = B0; y < B1; y++) for (let x = 0; x < S; x++) T(im, x, y, DT, 1.4);
-  const hump = (x) => { const d = Math.abs(wrap(x - 62 + 64, S) - 64); return Math.max(0, 1 - d / 30); };
-  for (let r = 0; r < 2; r++) for (let c = -1; c < 9; c++) { const x0 = c * 16, y0 = B0 + r * 16, mid = x0 + 8, hp = hump(mid), ang = (mid < 62 ? -1 : 1) * hp * 0.16 * (r ? 0.6 : 1), up = Math.round(hp * (r ? 1 : 2)), v = h3(wrap(c, 8), r, 1801);
-    if (r === 1 && wrap(x0, S) === 64) continue;                                                                                          // the tile gone
-    const sh = hp > 0.3 ? 1 : 0, n = 15 - sh;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const px = i - (n - 1) / 2, py = j - (n - 1) / 2, X = Math.round(mid + px * Math.cos(ang) - py * Math.sin(ang)), Y = Math.round(y0 + 7.5 + px * Math.sin(ang) + py * Math.cos(ang)) - up;
-      if (Y < B0 || Y >= B1) continue; const b = 3.3 + (v < 0.25 ? -0.5 : v > 0.8 ? 0.6 : 0); let t = b; if (j === 0) t += 0.9; else if (j === n - 1) t -= 0.9; if (i === n - 1) t += 0.6; else if (i === 0) t -= 0.5; T(im, X, Y, FS, t); } }
-  crack(im, 44, 6, [[2, 3], [1, 4], [3, 3]], { c: idx(RU, 0) }); crack(im, 84, 21, [[-2, 3], [-1, 4], [-2, 2]], { c: idx(RU, 0) });
-  // the root: under the tiles it shows only in the opened joints and the hole; below the bed it runs on, thick, into the soil
-  const tmp = mkI(S, null); cane(tmp, root, (u) => 7 - Math.abs(u - 0.45) * 6, { seed: 18, ink: false, thorns: false, lit: 1.6 });
-  cane(tmp, [[86, 34], [92, 52], [88, 76], [96, 100]], (u) => 3.4 - u * 2, { seed: 19, ink: false, thorns: false });
-  cane(tmp, [[36, 30], [26, 50], [30, 70]], (u) => 3 - u * 1.6, { seed: 20, ink: false, thorns: false });
-  for (let y = B0; y < S; y++) for (let x = 0; x < S; x++) { const c = G(tmp, x, y); if (!(c >>> 24)) continue; const here = G(im, x, y); if (y < B1 && here !== idx(DT, 1.4)) continue; P(im, x, y, c); }
-  // the bed and the soil
-  for (let x = 0; x < S; x++) { const c = G(im, x, B1); if (c === idx(DT, 1.4)) { T(im, x, B1, GM, 1.6); T(im, x, B1 + 1, GM, 0.8); } }
-  const fs = field(1802, S, 4, 5); for (let y = B1 + 2; y < S - 1; y++) for (let x = 0; x < S; x++) { if (G(tmp, x, y) >>> 24) continue; const v = fs(x, y); T(im, x, y, v > 0.45 ? EA : DT, v > 0.45 ? 1.6 : 1.1); }
-  for (let k = 0; k < 18; k++) { const x = Math.floor(h3(k, 1, 1803) * S), y = B1 + 6 + Math.floor(h3(k, 2, 1803) * (S - B1 - 10)); if (G(tmp, x, y) >>> 24) continue; glyph(im, x, y, k % 2 ? 'ab|cd' : '.ab|cdd', { a: idx(GM, 1.4), b: idx(GM, 2), c: idx(EA, 1), d: idx(GM, 1) }); }
-  for (let x = 0; x < S; x++) T(im, x, S - 1, FS, 4.4);
-  return roll(foot(im), 8, 0);
+  const S = 128, im = mkI(S, EA, 1), HEAVE = { 3: [0, 3], 4: [1, 4], 5: [0, 4], 6: [-1, 2] };                      // tile: [cant, gap rows]
+  const tiles = tileCourse(im, 5, [16, 8, 8, 16, 7, 9, 15, 8, 8, 17, 8, 8], 4, 1201, { skip: (i) => i in HEAVE });
+  bedAndCore(im, 5, 31, 1801, { n: 30 }); loam(im, 31, S - 1, 1802);
+  // the root: bark, lit on its upper right, tapering to its fine ends, humped up under the lifted tiles
+  const root = (pts, w) => stem(im, pts, w, BK, 3, { tone: (t, u, side) => t + (side > 0 ? 0.6 : -0.4) });
+  root([[-14, 26], [6, 22], [24, 17], [40, 12], [52, 9], [64, 9], [76, 12], [88, 18], [104, 26], [120, 30], [142, 34]], (u) => 6.5 - Math.abs(u - 0.4) * 7);
+  root([[76, 12], [80, 24], [78, 40], [84, 58], [82, 72]], (u) => 3.4 - u * 2.4);
+  root([[28, 15], [22, 30], [26, 46], [20, 60]], (u) => 2.6 - u * 1.6);
+  root([[104, 26], [112, 40], [110, 52]], (u) => 2 - u);
+  // the lifted tiles: each over a dark gap where the bed fell away (the root's crown in it), canted by a pixel, the joints opened
+  for (const t of tiles) { if (!(t.i in HEAVE)) continue; const [cant, gap] = HEAVE[t.i];
+    for (let k = 0; k < t.w; k++) { const X = t.x + k, top = cant > 0 ? (k > t.w / 2 ? 1 : 0) : cant < 0 ? (k < t.w / 2 ? 1 : 0) : 0, open = k >= t.w - 2;
+      for (let j = 0; j < top; j++) T(im, X, j, LF, 0);
+      for (let j = top; j < 4 + top; j++) { if (open) { T(im, X, j, LF, 0); continue; } if (j === top) { T(im, X, j, FS, t.v < 0.3 ? 4 : 5); continue; } let tt = t.b; if (k === t.w - 3) tt += 0.6; else if (k === 0) tt -= 0.6; if (j === 3 + top) tt -= 0.5; T(im, X, j, t.R, tt); }
+      for (let j = 4 + top; j < 5 + gap; j++) { const c = G(im, X, j); if (c !== idx(BK, 2) && c !== idx(BK, 3) && c !== idx(BK, 4) || j < 6) T(im, X, j, LF, 0); } } }
+  crack(im, tiles[6].x + 6, 0, [[1, 1], [-1, 1], [1, 1]], { c: idx(LF, 0) });
+  return foot(despeckle(im, 6, S - 1));
 }
 
 // 19. rope-top edging path (64): along the path's edge a run of terracotta rope-top edging, its rounded top the lit walk, the twist of the
@@ -181,12 +194,12 @@ function brickEdging() {
 }
 
 export const ITEMS = [
-  { k: 'cv_quarry_basket', title: 'Basketweave terracotta quarry tiles in lime joints, salt bloom and moss', kind: 'floor', paint: quarryBasket },
-  { k: 'cv_pipe_trench', title: 'Hot-pipe trench: a cast grating flush with the walk over the pipes and ferns', kind: 'floor', paint: pipeTrench },
+  { k: 'cv_quarry_basket', title: 'Basketweave quarry tiles in section: long and short tiles, lime joints, mortar bed, hardcore and loam', kind: 'floor', paint: quarryBasket },
+  { k: 'cv_pipe_trench', title: 'Hot-pipe trench: a cast grating flush with the walk over slate-lined pipes and ferns', kind: 'floor', paint: pipeTrench },
   { k: 'cv_gravel_moss', title: 'Pea gravel with star-moss cushions over hoggin and a cinder bed', kind: 'floor', paint: gravelMoss },
-  { k: 'cv_compost_shards', title: 'Potting compost with crock shards and a root thread', kind: 'floor', paint: compostShards },
-  { k: 'cv_duckboards', title: 'Duckboards on battens and brick piers over the soak trough', kind: 'floor', paint: duckboards },
-  { k: 'cv_glass_tiles', title: 'Broken glass lying on square quarry tiles', kind: 'floor', paint: glassTiles },
-  { k: 'cv_root_heave', title: 'Quarry tiles heaved and split by a briar root', kind: 'floor', paint: rootHeave },
+  { k: 'cv_compost_shards', title: 'Potting compost under a steady lit crust, small crocks and grit', kind: 'floor', paint: compostShards },
+  { k: 'cv_duckboards', title: 'Duckboards on battens and rendered piers over the cement-rendered soak trough', kind: 'floor', paint: duckboards },
+  { k: 'cv_glass_tiles', title: 'Quarry tiles in section, slivers of pale green glass lodged in the joints', kind: 'floor', paint: glassTiles },
+  { k: 'cv_root_heave', title: 'Quarry tiles in section lifted and cracked over a bark-dark root', kind: 'floor', paint: rootHeave },
   { k: 'cv_brick_edging', title: 'Terracotta rope-top edging over a soldier course of bricks', kind: 'floor', paint: brickEdging },
 ];

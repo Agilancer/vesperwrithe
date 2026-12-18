@@ -1,68 +1,86 @@
 // Thorn Conservatory extras, part b: trims. All cast iron painted white and flaking to black iron and rust (the hot pipes are left black),
 // the edging terracotta gone dark with the damp.
-import { D, H, hl, vl, rc, on, box, drum, bolt, flake, rustRun, pipeH, pipeV, idx, cylTone, step, painted, paintedCol,
+import { D, H, hl, vl, rc, on, box, drum, bolt, flake, rustRun, pipeH, pipeV, idx, cylTone, step, painted, paintedCol, cane,
   DP, ST, IR, GR, LF, MS, MO, FS, DT, RU, BN, PW, GZ, TC, VG } from './_extras_kit.mjs';
 
 // a painted iron disc of tone by its lit side (for bosses and roundels)
 const litOf = (x, y, cx, cy) => (x + 0.5 - cx) * 0.6 - (y + 0.5 - cy) * 0.8;
 
-// ---- 1. the cast-iron door frame: two sunk-panel pilasters on plinths, capitals at the springing (72 over the floor, 42 clear between),
-// a transom, and a fanlight of old glass in radial bars under a moulded arch with its keystone. Frame only: the opening stays clear.
-const doorFrame = D('ex_iron_door_frame', 'Cast-iron door frame with fanlight', 'floor', 58, 106, (img) => { const F = 105, X0 = 8, X1 = X0 + 42, cx = (X0 + X1) / 2, sp = F - 72;
-  for (const px of [X0 - 7, X1]) { painted(img, px, sp, 7, 72, { b: 2, seed: px + 3, dens: 0.12 });
-    rc(img, px + 2, sp + 8, 3, 54, idx(PW, 1)); vl(img, px + 2, sp + 8, 54, idx(PW, 0)); vl(img, px + 4, sp + 8, 54, idx(PW, 3)); hl(img, px + 2, sp + 62, 3, idx(PW, 4)); hl(img, px + 2, sp + 7, 3, idx(PW, 0));
-    box(img, px - 1, F - 6, 9, 7, PW, 1, { hi: 2 }); hl(img, px - 1, F - 7, 9, idx(PW, 3)); flake(img, px - 1, F - 6, 9, 6, { seed: px, dens: 0.3 });
-    box(img, px - 1, sp - 4, 9, 4, PW, 2, { hi: 2 }); hl(img, px, sp, 7, idx(PW, 0)); for (const x of [px, px + 3, px + 6]) { img.px(x, sp - 2, idx(PW, 1)); }
-    for (let x = px - 1; x < px + 8; x++) if (H(x >> 1, 2, px) > 0.4) { img.px(x, F, GR[1]); if (H(x, 3, px) > 0.6) img.px(x, F - 1, GR[2]); }
+// ---- 1. the cast-iron door frame: two sunk-panel pilasters on plinths, capitals at the springing, a transom, and a fanlight of old glass
+// in radial bars under a moulded arch with its keystone. Frame only: the opening stays clear. Measured with the outline on: 42 clear between
+// the pilasters for the whole height (the plinths step OUT, never into the opening), and 73 clear from the floor to the transom.
+const doorFrame = D('ex_iron_door_frame', 'Cast-iron door frame with fanlight', 'floor', 64, 113, (img) => { const F = 112, X0 = 10, OW = 44, X1 = X0 + OW, cx = X0 + OW / 2, sp = F - 74, ph = F - 6 - sp;
+  for (const [px, out] of [[X0 - 7, -1], [X1, 1]]) { painted(img, px, sp, 7, ph, { b: 2, seed: px + 3, dens: 0.12 }); const pl = ph - 16;
+    rc(img, px + 2, sp + 8, 3, pl, idx(PW, 1)); vl(img, px + 2, sp + 8, pl, idx(PW, 0)); vl(img, px + 4, sp + 8, pl, idx(PW, 3)); hl(img, px + 2, sp + 8 + pl, 3, idx(PW, 4)); hl(img, px + 2, sp + 7, 3, idx(PW, 0));
+    const bx = out < 0 ? px - 2 : px; box(img, bx, F - 6, 9, 7, PW, 1, { hi: 2 }); hl(img, bx, F - 7, 9, idx(PW, 3)); flake(img, bx, F - 6, 9, 6, { seed: px, dens: 0.3 });
+    const cxp = out < 0 ? px - 2 : px; box(img, cxp, sp - 4, 9, 4, PW, 2, { hi: 2 }); hl(img, px, sp, 7, idx(PW, 0)); for (const x of [cxp + 1, cxp + 4, cxp + 7]) img.px(x, sp - 2, idx(PW, 1));
+    for (let x = bx; x < bx + 9; x++) if (H(x >> 1, 2, px) > 0.4) { img.px(x, F, GR[1]); if (H(x, 3, px) > 0.6) img.px(x, F - 1, GR[2]); }
     rustRun(img, px + 5, F - 12, 6, { drift: 0 }); }
-  // the transom, under the fanlight
-  painted(img, X0, sp - 3, 42, 3, { b: 2, seed: 5, dens: 0.14 }); hl(img, X0, sp, 42, DT[2]);
-  // the fanlight: a hub, six bars, old glass between, the arch ring round with its bead, a keystone
-  const fy = sp - 3, R0 = 21, R1 = 28;
-  for (let y = fy - R1 - 3; y < fy; y++) for (let x = X0 - 8; x < X1 + 8; x++) { const dx = x + 0.5 - cx, dy = fy - (y + 0.5), r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (r > R1 || dy < 0) continue;
-    if (r > R0) { const lit = Math.cos(a - 0.9); let t = 2 + (lit > 0.55 ? 1 : lit < -0.4 ? -1 : 0); if (r > R1 - 1) t += 1; if (r > 24.2 && r < 25.2) t -= 1; img.px(x, y, idx(PW, t)); continue; }
+  // the transom, under the fanlight (its foot row is the springing: 73 clear under it with the outline)
+  painted(img, X0, sp - 3, OW, 3, { b: 2, seed: 5, dens: 0.14 }); hl(img, X0, sp, OW, DT[2]);
+  // the fanlight: a hub, five bars, old glass between, the arch ring round with its bead, a keystone
+  const fy = sp - 3, R0 = 22, R1 = 29;
+  for (let y = fy - R1 - 3; y < fy; y++) for (let x = X0 - 9; x < X1 + 9; x++) { const dx = x + 0.5 - cx, dy = fy - (y + 0.5), r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (r > R1 || dy < 0) continue;
+    if (r > R0) { const lit = Math.cos(a - 0.9); let t = 2 + (lit > 0.55 ? 1 : lit < -0.4 ? -1 : 0); if (r > R1 - 1) t += 1; if (r > 25.2 && r < 26.2) t -= 1; img.px(x, y, idx(PW, t)); continue; }
     if (r < 4.5) { img.px(x, y, idx(PW, r > 3.5 ? (dx > 0 ? 3 : 1) : 2)); continue; }
     const k = a / (Math.PI / 6), near = Math.abs(k - Math.round(k)) * (Math.PI / 6) * r; if (near < 0.75 && Math.round(k) > 0 && Math.round(k) < 6) { img.px(x, y, idx(PW, dx > 0.5 ? 3 : 2)); continue; }
     const band = r > R0 - 2 ? 1 : r < 8 ? 2 : 3, gl = H(Math.floor(a * 9), Math.floor(r / 4), 3) > 0.8; img.px(x, y, gl ? GZ[4] : GZ[band]); if (r > R0 - 1.2 && dx > 2) img.px(x, y, MS[0]); }
-  // condensation in the lower panes, a lit line along the glass under the arch's east, algae at the panes' feet
+  // algae at the panes' feet, a lit line along the glass under the arch's east
   for (let x = X0 + 2; x < X1 - 2; x++) { const dx = x + 0.5 - cx; if (Math.abs(dx) > 5 && H(x >> 1, 1, 7) > 0.4) { img.px(x, fy - 1, GR[1]); if (H(x, 2, 7) > 0.6) img.px(x, fy - 2, LF[2]); } }
   for (let a = 0.2; a < 1.2; a += 0.04) { const X = Math.round(cx + Math.cos(a) * (R0 - 1.6)), Y = Math.round(fy - Math.sin(a) * (R0 - 1.6)); if (img.get(X, Y) !== idx(PW, 3) && img.get(X, Y) !== idx(PW, 2)) img.px(X, Y, MO[0]); }
   box(img, Math.round(cx) - 3, fy - R1 - 3, 6, 8, PW, 2, { hi: 2 }); hl(img, Math.round(cx) - 2, fy - R1 + 4, 4, idx(PW, 0)); flake(img, Math.round(cx) - 3, fy - R1 - 3, 6, 8, { seed: 7, dens: 0.3 });
-  flake(img, X0 - 8, fy - R1, 58, R1 - 2, { seed: 13, dens: 0.09 });
+  flake(img, X0 - 9, fy - R1, OW + 18, R1 - 2, { seed: 13, dens: 0.09 });
   rustRun(img, Math.round(cx) + 1, fy - R1 + 5, 5, { w2: false });
 });
 
-// ---- 2. ridge cresting: the ridge roll, a run of pierced hoops each with a thorn-leaf spike between, and a finial on the east end
-const cresting = D('ex_ridge_cresting', 'Glazing ridge cresting', 'wall', 92, 24, (img) => { const yb = 23;
+// ---- 2. ridge cresting, cast: the ridge roll, a flat rail on it, and on the rail a run of fleurs (a stem, a collar, a pointed middle petal,
+// two side petals curling out and down) with a pair of C-scrolls back to back between each two, bound at their feet by a clip; one fleur has
+// lost its middle petal, one scroll is snapped off at its stem; a post and ball finial on the east end. Paint flaking, a rust run.
+const scroll = (img, pts, b = 2) => cane(img, pts, 1.6, { R: PW, b, thorns: false, taper: 0, n: 6 });
+const cresting = D('ex_ridge_cresting', 'Glazing ridge cresting of fleurs and scrolls', 'wall', 92, 26, (img) => { const yb = 25, rl = yb - 5;
   for (let i = 0; i < 86; i++) for (let j = 0; j < 4; j++) img.px(i, yb - 3 + j, idx(PW, [4, 3, 2, 1][j]));
-  for (let u = 0; u < 84; u += 12) { // a spike: stem, a lozenge leaf with a hooked barb either side
-    for (let y = yb - 12; y < yb - 3; y++) { img.px(u + 1, y, idx(PW, 2)); img.px(u + 2, y, idx(PW, 3)); }
-    for (let j = 0; j < 6; j++) { const hw = [0, 1, 1.5, 1.5, 1, 0.5][j]; for (let x = Math.round(u + 1.5 - hw); x <= Math.round(u + 1.5 + hw); x++) img.px(x, yb - 18 + j, idx(PW, x > u + 1 ? 3 : 2)); }
-    img.px(u, yb - 11, idx(PW, 2)); img.px(u - 1, yb - 12, idx(PW, 1)); img.px(u + 3, yb - 11, idx(PW, 3)); img.px(u + 4, yb - 12, idx(PW, 3));
-    // the hoop between this spike and the next
-    if (u + 12 < 86) { const hx = u + 7.5, hy = yb - 9; for (let y = hy - 6; y <= hy + 6; y++) for (let x = Math.floor(hx - 6); x <= hx + 6; x++) { const d = Math.hypot(x + 0.5 - hx, (y + 0.5 - hy) * 1.15); if (d < 3.4 || d > 5.1) continue; const l = litOf(x, y, hx, hy); img.px(x, y, idx(PW, l > 1 ? 3 : l < -1.5 ? 1 : 2)); }
-      img.px(Math.round(hx) - 1, hy, idx(PW, 2)); img.px(Math.round(hx), hy, idx(PW, 3)); img.px(Math.round(hx) - 1, hy + 1, idx(PW, 1)); img.px(Math.round(hx), hy + 1, idx(PW, 2)); } }
-  // the finial: a post, a ball, a spear
-  for (let y = 2; y < yb - 3; y++) for (let x = 86; x < 89; x++) img.px(x, y + 6, idx(PW, x === 88 ? 3 : x === 86 ? 1 : 2));
-  for (let y = 0; y < 6; y++) for (let x = 84; x < 91; x++) { const d = Math.hypot(x + 0.5 - 87.5, y + 0.5 - 8.5); if (d > 3.2) continue; img.px(x, y + 5, idx(PW, litOf(x, y, 87.5, 8.5) > 0.8 ? 3 : d > 2.4 ? 1 : 2)); }
-  for (let j = 0; j < 5; j++) { img.px(87, j, idx(PW, 2)); if (j > 1) img.px(88, j, idx(PW, 3)); }
+  for (let i = 0; i < 86; i++) { img.px(i, rl, idx(PW, 3)); img.px(i, rl + 1, idx(PW, 1)); }
+  for (let k = 0, u = 4; u < 84; k++, u += 16) {
+    // the scrolls between this fleur and the next: two C-curls back to back, each up from the rail and over outward into an open curl
+    if (u + 16 < 86) { const m = u + 8;
+      scroll(img, [[m - 0.5, rl], [m - 1, rl - 4], [m - 2.5, rl - 7], [m - 5, rl - 7.5], [m - 6.2, rl - 5.5], [m - 5, rl - 3.8], [m - 3.8, rl - 4.6]], 2);
+      if (k !== 2) scroll(img, [[m + 0.5, rl], [m + 1, rl - 4], [m + 2.5, rl - 7], [m + 5, rl - 7.5], [m + 6.2, rl - 5.5], [m + 5, rl - 3.8], [m + 3.8, rl - 4.6]], 3);
+      else { img.px(m + 1, rl - 1, idx(PW, 3)); img.px(m + 1, rl - 2, idx(PW, 2)); img.px(m + 2, rl - 3, idx(PW, 1)); }
+      rc(img, m - 1, rl - 2, 3, 2, idx(PW, 2)); img.px(m + 1, rl - 2, idx(PW, 4)); }
+    // the fleur: stem, collar, middle petal, side petals curling out and down
+    for (let y = rl - 9; y < rl; y++) { img.px(u, y, idx(PW, 2)); img.px(u + 1, y, idx(PW, 3)); }
+    hl(img, u - 1, rl - 9, 4, idx(PW, 4)); hl(img, u - 1, rl - 8, 4, idx(PW, 1));
+    if (k !== 3) for (let j = 0; j < 7; j++) { const hw = [0, 0.6, 1.2, 1.6, 1.4, 1, 0.5][j]; for (let x = Math.round(u + 0.5 - hw); x <= Math.round(u + 0.5 + hw); x++) img.px(x, rl - 16 + j, idx(PW, x > u ? 3 : 2)); }
+    else { img.px(u, rl - 10, idx(PW, 1)); img.px(u + 1, rl - 10, idx(PW, 2)); }
+    scroll(img, [[u - 0.5, rl - 9.5], [u - 2.5, rl - 12], [u - 4.2, rl - 11.5], [u - 4, rl - 9.6]], 2); scroll(img, [[u + 1.5, rl - 9.5], [u + 3.5, rl - 12], [u + 5.2, rl - 11.5], [u + 5, rl - 9.6]], 3); }
+  // the finial: a post, a ball
+  for (let y = 8; y < yb - 3; y++) for (let x = 86; x < 89; x++) img.px(x, y, idx(PW, x === 88 ? 3 : x === 86 ? 1 : 2));
+  for (let y = 0; y < 7; y++) for (let x = 84; x < 91; x++) { const d = Math.hypot(x + 0.5 - 87.5, y + 0.5 - 4.5); if (d > 3.2) continue; img.px(x, y + 1, idx(PW, litOf(x, y, 87.5, 4.5) > 0.8 ? 3 : d > 2.4 ? 1 : 2)); }
   box(img, 84, yb - 4, 7, 5, PW, 1, { hi: 2 });
-  flake(img, 0, 0, 92, 24, { seed: 21, dens: 0.16, cw: 3, ch: 2 });
+  flake(img, 0, 0, 92, 26, { seed: 21, dens: 0.14, cw: 3, ch: 2 });
   rustRun(img, 41, yb - 2, 3, { w2: false });
 });
 
-// ---- 3. a gutter length and its downpipe: an ogee gutter on fascia brackets, a stop end, the outlet's nozzle, the pipe down in socketed
-// lengths held by nailed ears, a shoe kicking out at the foot. A joint that leaks has furred the wall under it green.
-const gutter = D('ex_gutter_downpipe', 'Gutter length with downpipe', 'wall', 54, 96, (img) => { const px = 34;
+// ---- 3. a gutter length and its downpipe, standing on the floor: an ogee gutter on fascia brackets 118 up, a stop end, the outlet's nozzle,
+// the pipe down in socketed lengths held by nailed ears, a shoe at its foot kicking its water out into a gully trap set in the floor (a
+// terracotta rim, an iron grating, the wet round it). A joint in the gutter that leaks has furred the wall under it green.
+const gutter = D('ex_gutter_downpipe', 'Gutter and downpipe into a floor gully', 'floor', 56, 122, (img) => { const px = 34, F = 121;
   for (let i = 0; i < 48; i++) { const prof = [4, 3, 3, 2, 1, 2, 2, 1, 0]; for (let j = 0; j < prof.length; j++) img.px(i, j, idx(PW, prof[j])); }
   box(img, 47, 0, 3, 9, PW, 2, { hi: 2 }); for (const bx of [8, 26]) { rc(img, bx, 9, 3, 2, idx(PW, 1)); img.px(bx + 2, 9, idx(PW, 2)); }
   flake(img, 0, 0, 50, 9, { seed: 3, dens: 0.18, cw: 4, ch: 2 });
-  // the outlet's nozzle and the pipe down
-  box(img, px - 1, 9, 8, 3, PW, 2, { hi: 1 }); paintedCol(img, px, 12, 6, 76, { b: 2, seed: 4, dens: 0.12 });
-  for (const sy of [12, 36, 60]) { drum(img, px - 1, sy, 8, 3, PW, 2); for (const ex of [px - 3, px + 7]) { rc(img, ex, sy, 2, 2, idx(PW, ex > px ? 3 : 1)); img.px(ex + (ex > px ? 0 : 1), sy, IR[3]); } rustRun(img, px + 6, sy + 3, 5, { w2: false }); }
-  // the shoe
-  for (let j = 0; j < 6; j++) for (let i = 0; i < 6 + Math.max(0, j - 1) * 2; i++) { const X = px + i, Y = 88 + j; if (j > 3 && i < 2) continue; img.px(X, Y, idx(PW, j === 0 ? 3 : j > 4 ? 1 : 2)); }
-  rc(img, px + 13, 91, 2, 4, DP[0]); hl(img, px + 2, 95, 12, idx(PW, 0));
+  // the outlet's nozzle and the pipe down to the shoe
+  box(img, px - 1, 9, 8, 3, PW, 2, { hi: 1 }); paintedCol(img, px, 12, 6, F - 22, { b: 2, seed: 4, dens: 0.12 });
+  for (const sy of [12, 44, 76]) { drum(img, px - 1, sy, 8, 3, PW, 2); for (const ex of [px - 3, px + 7]) { rc(img, ex, sy, 2, 2, idx(PW, ex > px ? 3 : 1)); img.px(ex + (ex > px ? 0 : 1), sy, IR[3]); } rustRun(img, px + 6, sy + 3, 5, { w2: false }); }
+  // the shoe: the pipe's foot bent out east at forty-five degrees, its mouth spouting over the gully
+  const sy0 = F - 14; for (let j = 0; j < 8; j++) { const x0 = px + Math.max(0, j - 2), x1 = px + 6 + j; for (let X = x0; X < x1; X++) { const e = X - x0, t = j === 0 ? 3 : e === 0 ? 1 : (X === x1 - 1 ? 3 : e < 2 ? 1 : 2); img.px(X, sy0 + j, idx(PW, t)); } }
+  hl(img, px + 5, sy0 + 8, 9, idx(PW, 0)); vl(img, px + 13, sy0 + 5, 4, DP[0]); vl(img, px + 14, sy0 + 6, 3, DP[1]); flake(img, px, sy0 + 1, 10, 6, { seed: 9, dens: 0.3 });
+  // its water falling into the gully: a short pale run with one lit row
+  for (let j = 0; j < 4; j++) { img.px(px + 14, F - 5 + j, j === 0 ? GZ[3] : GZ[2]); if (j > 1) img.px(px + 15, F - 5 + j, GZ[1]); }
+  // the gully: a terracotta trap set in the floor, only its rim proud, an iron grating over its dark mouth, the floor wet round it
+  for (let x = px + 7; x < px + 23; x++) { const e = x === px + 7 || x === px + 22; img.px(x, F - 2, e ? idx(TC, 3) : DP[0]); img.px(x, F - 1, idx(TC, e ? 2 : 1)); img.px(x, F, idx(TC, 0)); }
+  for (let x = px + 9; x < px + 21; x += 3) { img.px(x, F - 2, IR[2]); img.px(x + 1, F - 2, IR[3]); }
+  img.px(px + 7, F - 3, idx(TC, 2)); img.px(px + 22, F - 3, idx(TC, 3));
+  for (let x = px - 3; x < px + 27; x++) if ((x < px + 7 || x > px + 22) && H(x >> 1, 4, 9) > 0.3) img.px(x, F, DP[1]);
   // the leaking joint: the wall under it furred green, a rust ring at the lap
   (img._post ||= []).push(() => { for (const [x, len] of [[19, 52], [21, 38], [17, 26], [23, 18]]) for (let j = 0; j < len; j++) { const X = x + (j > 20 && H(x, j >> 3, 2) > 0.5 ? 1 : 0), c = j < 8 ? GR[2] : j < len * 0.6 ? LF[3] : LF[2]; if (!img.a(X, 11 + j)) img.px(X, 11 + j, c); if (j < len * 0.3 && !img.a(X + 1, 11 + j)) img.px(X + 1, 11 + j, c); }
     for (const x of [18, 19, 20, 21, 22]) img.px(x, 8, RU[1]); });

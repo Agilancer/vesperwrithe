@@ -16,18 +16,15 @@
 import { mk, front, over, step, shade, stepAt, block, bar, bolt, nut, ring, disc, path, cord, rod, bend, board, flake, rustRun, rustSpot,
   weep, pane, leaf, cane, briarLeaf, frond, scrawl, lathe, Img, H, idx, cl, LX, LY, OL, PW, GZ, TC, BRI, BRS, I, RU, BZ, GD, WD, BK, LF, GR, ST, DP, MO,
   VG, FS, EA, CR, LM, IC, MS, NT, RB, RG, DT, BN, FB, RT, LE, HR, SH, E, Z } from './_scenery_kit2.mjs';
+import { nettle } from './_scenery_kit.mjs';
 
 // ------------------------------------------------------------ sx_nettles
 // square stems (two hard tones), opposite pairs of heart-shaped toothed leaves drooping off them, smaller up the stem, a nodding tip; thin
 // flower tassels hanging from the upper axils
 const nettles = () => mk(40, 30, (img) => { const fy = 29;
-  const plant = (x0, ht, lean, seed) => { const P = path([[x0, fy], [x0 + lean * 0.3, fy - ht * 0.5], [x0 + lean, fy - ht], [x0 + lean + (lean >= 0 ? 2 : -2), fy - ht + 1.5]], 0.3), L = P[P.length - 1][2];
-    for (const [x, y] of P) { img.px(Math.round(x), Math.round(y), NT[1]); img.px(Math.round(x) + 1, Math.round(y), NT[2]); }
-    let k = 0; for (let s0 = 4 + H(seed, 1, 2) * 2; s0 < L - 2; s0 += 5.6, k++) { const p = P.find((q) => q[2] >= s0); if (!p) break; const [x, y] = p, f = s0 / L, len = 6 - f * 3, w = 2.3 - f * 1.1;
-      for (const sg of [-1, 1]) { const edge = k % 2 === 1, L2 = edge ? len * 0.6 : len + 1; leaf(img, x + 0.5 + sg * 0.5, y, sg, edge ? 0.9 : 0.32, L2, edge ? w * 0.75 : w, NT, 1 + (sg > 0 && f > 0.3 ? 1 : 0), { heart: true, serr: L2 > 4 }); }
-      if (f > 0.4 && f < 0.85 && k % 2 === 0) for (const sg of [-1, 1]) for (let j = 1; j <= 4; j++) img.px(Math.round(x + 0.5 + sg * (1.5 + j * 0.3)), Math.round(y + j), j % 2 ? NT[2] : NT[1]); }
-    const [tx, ty] = P[P.length - 1]; leaf(img, tx, ty, lean >= 0 ? 1 : -1, 0.8, 3, 1.3, NT, 2, {}); };
-  plant(9, 20, -3, 1); plant(30, 17, 3, 2); plant(19, 27, -1, 3); plant(36, 9, 2, 6);
+  // four square stems, spaced so each pair of leaves reads, the tops drooping over; catkins from the upper axils of the tallest
+  nettle(img, 6, fy, 18, -3, NT, 1, { seed: 1 }); nettle(img, 33, fy, 15, 3, NT, 1, { seed: 2 });
+  nettle(img, 14, fy, 25, -1, NT, 1, { seed: 3, catkins: true }); nettle(img, 24, fy, 21, 2, NT, 1, { seed: 4, catkins: true });
   return []; });
 
 // ------------------------------------------------------------ sx_briar_low
@@ -124,7 +121,7 @@ const croziers = () => mk(28, 22, (img) => { const fy = 21;
   return []; });
 
 export const ITEMS = [
-  front('sx_nettles', 'A clump of stinging nettles: square stems, opposite heart-shaped toothed leaves drooping off them, thin flower tassels hanging from the upper axils', nettles),
+  front('sx_nettles', 'A clump of stinging nettles: square stems, opposite pairs of toothed leaves hanging out and down (each pair turned a quarter), the tops drooping over, thin catkins from the upper axils', nettles),
   front('sx_briar_low', 'Briar canes arching low out of an old black stool and rooting at their tips, a new cane rising off a rooted tip; bark-dark near the floor', briarLow),
   front('sx_pot_shards', 'A long tom fallen and broken: the root-ball still standing in its foot ring with pot-bound roots round it and a cut stem; curved shards, the rim on one, and crocks', potShards),
   front('sx_glass_shards', 'Slivers of old glass lying flat on the floor, dull green with a glint on one edge, crumbs of putty among them', glassShards),

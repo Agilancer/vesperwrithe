@@ -1,44 +1,46 @@
 // The Ossuary Catacombs, LARGE C: the rack of named skulls, the shoring frame, the spoil cart (roster in _large_a.mjs).
 import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, shade, step, tufa, lump, spoil, knob, boneGrid, boneCourses, skull, skullCourse, longBone, boneCurve, vertebra,
   stone, moulding, post, beam, strut, bar, rivet, ring, rust, chain, chainS, lamp, pan, bell, wicker, drape, crack, soot,
-  H, cl, idx, TF, BN, DS, PL, CY, FR, OC, VG, LF, DP, WD, BK, I, BZ, FL, DT, RU, CP, E, Z, Img, SKULLS } from './_large_kit.mjs';
+  H, cl, idx, TF, BN, DS, PL, CY, FR, OC, VG, LF, DP, WD, BK, I, BZ, FL, DT, RU, CP, E, Z, Img, SKULLS, KNOB, ivorySkull, IV } from './_large_kit.mjs';
 
 // ---------------------------------------------------------------- the rack of named skulls
 // The sexton's charnel rack: an oak frame of two posts, a back of upright boards, three shelves with a lipped front board and a pent
 // board over the top on two brackets; on each shelf a row of skulls, painted as the custom is (a wreath of green leaves round the crown,
 // red roses, a cross, a name across the brow in worn brown strokes no one can read now); in the foot long bones stacked crosswise, their
 // knuckle ends to the front in courses.
-// The rack's skulls are larger than the kit's (12 x 11 and 11 x 10) so the paint has a crown to sit on: the sockets are on row 5 (row 4 in the
-// small one) and nothing is painted lower than three rows above them; the glint is a 2 px ivory pair high on the crown, never near a socket.
-const RACK_SK = [
-  { g: ['...soooxx...', '..soooox**x.', '.soooooooxxx', 'soooooooooxx', 'soxxxooxxxox', 'sokkkoxkkkox', 'sohkkoohkkox', '.sooshksoxx.', '..soohkooxx.', '...sxsxsxs..', '...h.h.h.h..'], sock: 5 },
-  { g: ['...sooxx...', '..sooox**x.', '.sooooooxxx', 'soxxxoxxxox', 'sokkkokkkox', 'sohkkohkkox', '.soshksoxx.', '..soohkoxx.', '...sxsxsx..', '...h.h.h...'], sock: 4 },
-];
-function paintSkull(img, sx, sy, sk, kind, seed) {
-  const w = sk.g[0].length, pr = sk.sock - 3, on2 = (x, y, c) => { if (img.a(sx + x, sy + y)) img.px(sx + x, sy + y, c); };
-  if (kind === 'wreath' || kind === 'roses') for (let i = 2; i < w - 2; i++) { const y = i < 3 || i > w - 4 ? pr : pr - 1; on2(i, y, (Math.floor((i + seed) / 2) % 3 === 0) ? VG[0] : VG[i > w / 2 ? 2 : 1]); }
-  if (kind === 'roses') for (const i of [3, w - 5]) { on2(i, pr - 1, FR[4]); on2(i + 1, pr - 1, FR[5]); on2(i, pr, FR[3]); on2(i + 1, pr, FR[4]); }
-  if (kind === 'name' || kind === 'wreath') for (let i = 2; i < w - 2; i++) if ((i + seed) % 4 !== 1) on2(i, pr, DT[1]);
-  if (kind === 'cross') { const cx = w >> 1; for (let j = 0; j <= pr; j++) on2(cx, j, DT[1]); on2(cx - 1, 1, DT[1]); on2(cx + 1, 1, DT[1]); }
-  if (kind === 'date') for (const i of [2, 3, 5, 6, 8]) on2(i, pr, CY[1]); }
+// The rack's skulls: ivorySkull() in the kit (9 px, ivory, sockets, nasal notch, cheekbones, teeth, five turns, a painted brow on some).
+const rackSkull = ivorySkull, SKR = IV;
 const skullRack = () => mk(100, 86, (img) => {
   const yb = 85, x0 = 4, x1 = 95;
   // the back: upright boards behind the shelves, dark in the rack's own shadow
   for (let x = x0 + 5; x < x1 - 5; x++) for (let y = 14; y < yb - 2; y++) { const p = (x - x0 - 5) % 11; img.px(x, y, p === 0 ? WD[0] : p === 10 ? WD[2] : WD[1]); }
   // the posts, the pent board on its brackets, a moulded cap
   post(img, x0, 12, 6, yb - 12 + 1, WD, 2, { seed: 3 }); post(img, x1 - 6, 12, 6, yb - 12 + 1, WD, 3, { seed: 4 });
-  beam(img, x0 - 3, 6, x1 - x0 + 7, 5, WD, 3, { seed: 5 }); hl(img, x0 - 3, 6, x1 - x0 + 7, WD[5]); beam(img, x0 - 1, 11, x1 - x0 + 3, 3, WD, 2, { seed: 6 });
+  beam(img, x0 - 3, 6, x1 - x0 + 7, 5, WD, 3, { seed: 5 }); hl(img, x0 - 3, 6, x1 - x0 + 7, WD[4]); beam(img, x0 - 1, 11, x1 - x0 + 3, 3, WD, 2, { seed: 6 });
   for (const x of [x0 + 2, x1 - 4]) { strut(img, x, 18, x + (x < 50 ? 5 : -5), 13, 2, WD, 2); }
-  // three shelves, each a board with a lit front lip, a row of skulls on it
-  const kinds = ['wreath', 'name', 'plain', 'roses', 'name', 'cross', 'plain', 'wreath', 'date', 'name'];
-  [[30, 21], [48, 22], [66, 23]].forEach(([sy, seed], r) => {
-    let xx = x0 + 7 + (r % 2 ? 1 : 0), k = 0;
-    while (xx < x1 - 15) { const kind = kinds[(k * 3 + r * 7) % kinds.length], sk = RACK_SK[kind === 'plain' || kind === 'name' && k % 2 ? 1 : 0], g = sk.g, sw = g[0].length, sh = g.length;
-      boneGrid(img, g, xx, sy - sh, { dim: H(k, r, 4) > 0.55 }); paintSkull(img, xx, sy - sh, sk, kind, k + r);
-      xx += sw + (H(k, r, 6) > 0.6 ? 1 : 0); k++; }
+  // three shelves, each a board with a lit front lip and a row of skulls on it: seven places a shelf, each skull its own turn, age and paint,
+  // set a pixel apart or touching, one place empty (a ring in the dust where its skull was taken down), one skull sunk a pixel where the
+  // board has warped
+  const plan = [
+    [[0, 0, 'wreath'], [2, -1, ''], [3, 0, 'name'], [1, 0, 'band'], [4, -1, ''], [0, 0, 'cross'], [2, 0, 'name']],
+    [[3, 0, 'name'], [1, -1, ''], [0, 0, 'band'], null, [2, 0, 'wreath'], [4, 0, ''], [3, -1, 'name']],
+    [[1, 0, ''], [0, -1, 'name'], [2, 0, 'cross'], [3, 0, 'wreath'], [0, -1, 'band'], [1, 0, 'name'], [4, -1, '']],
+  ];
+  [[30, 1], [48, 2], [66, 3]].forEach(([sy, seed], r) => {
+    let xx = x0 + 8 + (r === 1 ? 1 : r === 2 ? -1 : 0);
+    plan[r].forEach((p, k) => { const gap = H(k, r, 6) > 0.55 ? 2 : 1;
+      if (!p) { for (let i = 1; i < 8; i++) img.px(xx + i, sy - 1, i === 1 || i === 7 ? WD[2] : DT[2]); xx += 9 + gap; return; }
+      const [v, d, paint] = p, sink = r === 2 && k === 3 ? 1 : 0; rackSkull(img, xx, sy - 9 + sink, v, d, paint, k + r * 3); xx += 9 + gap; });
     beam(img, x0 + 5, sy, x1 - x0 - 10, 3, WD, 3, { seed: sy, hi: 2 }); hl(img, x0 + 5, sy + 3, x1 - x0 - 10, WD[0]); });
-  // the foot: long bones stacked crosswise, knuckles out, in courses under the bottom shelf
-  boneCourses(img, x0 + 6, 70, x1 - x0 - 12, 14, { seed: 9, ch: 5, d: -1 });
+  // the foot: long bones stacked crosswise, knuckles out, in courses under the bottom shelf: the same old ivory as the skulls, a step down in
+  // the rack's shadow, the knuckle kinds mixed (paired condyles, ball heads, broken shafts), plum gaps, a dark bed under each course
+  { const fx = x0 + 6, fw = x1 - x0 - 12; rc(img, fx, 70, fw, 14, DT[1]);
+    for (let r = 0, yy = 70; yy < 84; r++, yy += 5) { let xx = fx - Math.floor(H(r, 9, 3) * 4) - (r % 2) * 3, k = 0;
+      while (xx < fx + fw) { const q = H(k, r, 19), kind = q < 0.4 ? 1 : q < 0.62 ? 0 : q < 0.78 ? 4 : q < 0.9 ? 2 : 3, g = KNOB[kind], kw = g[0].length, t = new Img(kw, g.length);
+        boneGrid(t, g, 0, 0, { R: SKR, d: r === 0 ? -1 : -2, dim: H(k, r, 23) > 0.2, flip: kind === 1 && H(k, r, 29) > 0.5 });
+        for (let j = 0; j < g.length; j++) for (let i = 0; i < kw; i++) { const X = xx + i, Y = yy + j; if (X >= fx && X < fx + fw && Y < 84 && t.a(i, j)) img.px(X, Y, t.get(i, j)); }
+        xx += kw + (H(k, r, 31) > 0.7 ? 1 : 0); k++; }
+      if (yy + 4 < 84) hl(img, fx, yy + 4, fw, DT[0]); } }
   beam(img, x0 + 5, yb - 1, x1 - x0 - 10, 2, WD, 1, { seed: 2, hi: 1 });
   // the rack's shadow under the pent board, a split in the left post, a nail and a scrap of tied cord on it
   shade(img, x0 + 6, 14, x1 - x0 - 12, 3, -1);

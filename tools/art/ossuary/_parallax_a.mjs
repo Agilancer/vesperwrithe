@@ -1,8 +1,8 @@
 // Ossuary Catacombs parallax, part A. ROSTER of the group (22: 14 opaque strips, 8 silhouettes; all 512 wide and seamless; UNDERGROUND: no sky, no moon disc; the
 // far layers are deeper galleries, the only moonlight the thin shafts under a lucernarium's mouth; gallery mouths 60..88 tall, never under 56):
 //  OPAQUE (vault at the top, floor at the foot: r.par far layers and r.bands back walls)
-//   par_loculi_gallery   256  the long gallery: six tiers of loculi (tiles, slabs, broken open) in pick-tooled tufa, two cross-gallery mouths with deeper tiers inside, a shaft
-//   par_crossing         256  a crossing of four galleries: two great mouths into deeper crossings, arcosolia with frescoed lunettes at the turnings, a lucernarium over it
+//   par_loculi_gallery   256  the long gallery: six tiers of loculi (tiles, slabs, broken open) in pick-tooled tufa, two cross-gallery mouths with deeper tiers inside
+//   par_crossing         256  a crossing of four galleries faced in laced masonry (tufelli and brick): two great mouths in brick rings, arcosolia at the turnings
 //   par_bone_nave        256  the monks' bone chapel nave: bone-clad piers banded with skulls, round arches of radial long bones, garlands, a chandelier in each bay
 //   par_arms_wall        240  the skull-and-bone wall: bone-end courses banded with skull rows, the castle's ARMS in bone with the BELL at its heart, vertebra swags
 //   par_fresco_gallery   224  the painted gallery: plaster over tufa, vines and doves in red-ochre frames, faded and flaking to the rock, arcosolia between
@@ -11,38 +11,40 @@
 //   par_flooded          224  the flooded gallery: still water under the loculi, the Aqueduct's arched culvert and its iron grate, a seep line, level reflections
 //   par_ossuary_store    240  the ossuary store: shelves cut in the tufa stacked with lidded limestone bone-boxes, some lids off, a sexton's ladder
 //   par_stair_gallery    256  a stair gallery cut down through the tufa: one long flight cut slantwise up the wall to an upper gallery's mouth, loculi clear of the cut, a lucernarium above
-//   par_pilgrim_chapel   240  the pilgrims' chapel: a rock-cut apse with its altar slab, plaster scratched all over with names and crosses, ex-voto plaques, lamps
-//   par_shored_gallery   224  a gallery shored with timber: two cap-beam frames, a raking shore, a crib under a post, wedges and sole plates, cracks in the vault, a lamp hook
-//   par_bone_rows        208  the deep end's wall: courses of knuckle ends and stacked long bones, skull bands, an arched recess of bone in every bay
-//   par_deep_galleries   256  the farthest layer: galleries opening on galleries in the dark, tier behind tier, one thin shaft far off
+//   par_pilgrim_chapel   240  the pilgrims' chapel: limewashed over its red tuff, a red dado, a rock-cut apse with its altar slab, names and crosses, ex-votos, lamps
+//   par_shored_gallery   224  a gallery timbered from vault to floor with poling boards: two cap-beam frames, a raking shore, a crib under a post, a lamp hook
+//   par_bone_rows        208  the deep end's charnel shelving: four tiers of bone ends under skull rows on bone shelves, long-bone pilasters, garland panels
+//   par_deep_galleries   256  the farthest layer: galleries opening on galleries in the dark, tier behind tier
 //  SILHOUETTES (alpha above an opaque foot: laid over a farther strip)
-//   par_sil_lucernarium  256  a lucernarium shaft: the rock vault with its mouth, the cold shaft falling in thin bands with dust, rock spurs to either side
+//   par_sil_lucernarium  256  a lucernarium shaft: the vault with its mouth cut up through it, the moon as a thinning lit dither with dust, rock spurs (beds, lit faces)
 //   par_sil_arches       224  arches receding into black: transverse arches of a gallery in three ranks, each a step farther
 //   par_sil_chandeliers  224  bone chandeliers hanging in a far vault: the vault ribs, the chains, the chandeliers' arms and cups, a dim wick or two
-//   par_sil_bellcote     240  a far bell-cote of bone over a chapel arch: the chapel's rock front, its door, the cote and its bell against the dark
-//   par_sil_skull_piles  192  skull pyramids in far niches: a low wall of arched niches, each with its stepped pyramid of skulls (sockets dark)
+//   par_sil_bellcote     240  a chapel front carved in relief in a cliff of rock: pilasters, pediment, door, lamp niches, the bell-cote on the pediment, rock over it
+//   par_sil_skull_piles  192  far ossuary niches, no two alike: a pile with bone-end courses, a bone stack, an empty one, a slumped heap, tiers, one walled up
 //   par_sil_crypt        256  a far crypt: squat columns with cushion capitals carrying groin vaults, two ranks deep
 //   par_sil_pillars      240  tufa pillars left standing in a quarried hall: waisted rock piers under the ragged roof, a rubble bank
-//   par_sil_grate        240  a high grate letting the moon in: a rock wall with a barred opening high up, the cold light falling from it in bands
+//   par_sil_grate        240  a high grate letting the moon in: a bedded cliff with a round-headed barred opening, the light a thinning dither to the rubble
 // Part A: the first five opaque strips.
 import * as P from './_parallax_kit.mjs';
 const { K, W, room, floor, vaultBand, deepGallery, at, hash, hx, pn, TU, BN, BW, PL, Dp, Mi, Rb, Cp, Wd, Ir, Ru } = P;
 
 // 1: the long gallery of loculi
 const loculiGallery = room(256, (c, H) => { const yf = H - 10;
-  c.layer(0, (B) => { K.tufa(B, 0, 0, W, H, { b: 3, seed: 11, ref: yf, damp: 10 }); vaultBand(B, 20, { luc: [[392, 14]] });
+  c.layer(0, (B) => { K.tufa(B, 0, 0, W, H, { b: 3, seed: 11, ref: yf, damp: 10 }); vaultBand(B, 20);
     K.mouth(B, 150, yf, 62, 92, { kind: 'segment', deep: deepGallery({ seed: 21, far: true, farX: 4 }) }); K.mouth(B, 404, yf, 54, 84, { kind: 'flat', deep: deepGallery({ seed: 22 }) });
     for (const [x0, x1] of [[184, 374], [434, 630]]) K.loculi(B, x0 + 4, x1 - 4, 30, yf - 6, { h: 18, gap: 5, seed: x0 + 3, wmin: 40, wmax: 60, sep: 9, open: 0.32, v: -0.5 });
     K.loculi(B, 122, 180, 30, yf - 104, { h: 18, gap: 5, seed: 71, wmin: 44, wmax: 52, child: 0, open: 0.32, v: -0.5 });
-    floor(B, yf, H); K.shaft(B, 392, 20, yf, 10, { k: 0.9 }); pool(B, 392 - (yf - 20) * 0.22, yf, 16); });
+    floor(B, yf, H); });
 });
-// 2: a crossing of four galleries: two great mouths into the cross galleries, arcosolia in the piers of the turning, loculi over all, a lucernarium over the crossing
-const crossing = room(256, (c, H) => { const yf = H - 10;
-  c.layer(0, (B) => { K.tufa(B, 0, 0, W, H, { b: 3, seed: 13, ref: yf, damp: 12 }); vaultBand(B, 24, { luc: [[256, 16]] });
-    for (const cx of [128, 384]) K.mouth(B, cx, yf, 76, 116, { kind: 'round', deep: deepGallery({ seed: cx, far: true, farKind: 'round' }) });
-    for (const [x, y, l] of [[-30, 96, true], [30, 96, false], [226, 84, false], [286, 84, true]]) K.lampNiche(B, x, y, { w: 10, h: 13, lamp: true, lit: l, sh: 16 });
-    K.arcosolium(B, 256, yf, 70, 104, { seed: 4, motif: 'doves' }); K.arcosolium(B, 0, yf, 66, 98, { seed: 7 });
-    floor(B, yf, H); K.shaft(B, 256, 24, yf - 6, 12, { k: 0.8 }); pool(B, 256 - (yf - 30) * 0.22, yf, 18); });
+// 2: a crossing of four galleries (MIDDLE): where four galleries met the tufa was weak, so the diggers faced the crossing in LACED MASONRY (courses of small squared tufa
+// blocks between bands of brick); two great mouths into the cross galleries, each turned in a ring of brick voussoirs; arcosolia at the turnings (the peacocks over a
+// strigil front; an orant over a painted one); lamp niches at the piers
+const crossing = room(256, (c, H) => { const yf = H - 10, R = P.RCR;
+  c.layer(0, (B) => { P.listatum(B, 0, 0, W, yf, { seed: 13, ref: yf }); P.vaultOf(B, 24, R, { b: 2, seed: 83 });
+    for (const cx of [128, 384]) { K.mouth(B, cx, yf, 76, 116, { kind: 'round', deep: deepGallery({ seed: cx, far: true, farKind: 'round' }) }); P.ring(B, cx, yf - 116 + 38, 39, 47, P.RBK, 3, cx); }
+    for (const [x, y, l] of [[-30, 96, true], [30, 96, false], [226, 84, false], [286, 84, true]]) K.lampNiche(B, x, y, { w: 10, h: 13, lamp: true, lit: l, sh: 16, R, b: 3 });
+    K.arcosolium(B, 256, yf, 70, 104, { seed: 4, lun: 'peacocks', arch: 'round', front: 'strigil', R, b: 3 }); K.arcosolium(B, 0, yf, 66, 98, { seed: 7, lun: 'orant', arch: 'segment', front: 'painted', R, b: 3 });
+    P.floorOf(B, yf, H, R, { b: 3 }); });
 });
 // the lit patch where a shaft lands on the floor: the top rows of the floor lifted a step, dithered at its ends (haze)
 const pool = (B, cx, yf, w) => { for (let x = Math.floor(cx - w / 2); x < cx + w / 2; x++) { const e = Math.abs(x + 0.5 - cx) / (w / 2); if (e > 0.6 && P.bayer(x, yf) > (1 - e) * 2.2) continue; for (let y = yf; y < yf + 2; y++) { const c = B.get(x, y); B.px(x, y, y === yf ? K.Mb[3] : K.lit(c, 1)); } } };
@@ -82,7 +84,7 @@ const frescoGallery = room(224, (c, H) => { const yf = H - 10;
       if (m === 'doves') { K.bigKantharos(B, cx, yf - 52, has); K.bigDove(B, cx - 32, yf - 64, 1, has); K.bigDove(B, cx + 18, yf - 64, -1, has); scroll(58, 9, 30, x0); }
       else { scroll(62, 10, 34, x0); scroll(108, 8, 28, x0 + 2); K.bigDove(B, x0 + (m === 'vine' ? 30 : 76), 78, m === 'vine' ? 1 : -1, has); }
       K.graffiti(B, x0 + 12, yf - 46, x1 - 12, yf - 30, { seed: x0, n: 4, b: 3 }); }
-    K.arcosolium(B, 182, yf, 56, 94, { seed: 11, motif: 'doves' }); K.arcosolium(B, 378, yf, 56, 94, { seed: 12 });
+    K.arcosolium(B, 182, yf, 58, 94, { seed: 11, lun: 'shepherd', arch: 'round', front: 'painted' }); K.arcosolium(B, 378, yf, 58, 94, { seed: 12, lun: 'smashed', arch: 'segment', front: 'strigil' });
     floor(B, yf, H); });
 });
 

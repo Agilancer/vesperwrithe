@@ -22,8 +22,8 @@
 //                                                              acroteria, two raised lozenges under a zigzag band, on a tufa bench; a worn scratched mark (no letters)
 //  b  sf_sarc_front     a broken sarcophagus front  52 x 28  a columnar marble front: three round-arched bays on twisted colonnettes, broken
 //                                                              off jagged at the right, propped on a tufa block, its shard on the floor
-//  b  sf_lion_foot      a sarcophagus lion foot     22 x 28  a square socket broken flat on top, a shank swelling into a paw of four round
-//                                                              toes on a 3 px plinth, locks of fur down its back
+//  b  sf_lion_foot      a sarcophagus lion foot     27 x 28  side-on: the broken chest corner on top, a fur break, a muscled foreleg drawn
+//                                                              in at the wrist, a paw of three toes forward with claw tips on the floor
 //  b  sf_column_drum    a fallen column             58 x 31  the fluted stump of a marble column on its moulded base, broken above, and the
 //                                                              next drum fallen beside it on its side, an astragal round its end
 //  b  sf_loculus_slabs  closing slabs              40 x 36  a marble closing slab cut with a dove and an anchor and worn letter-ghosts, a

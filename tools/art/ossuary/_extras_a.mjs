@@ -2,12 +2,12 @@
 // lamp soot and oil, fresco, bone. Decals carry no outline; trims, columns and lights carry the dirt-dark selective outline.
 // decals, 10 (_extras_a):
 //   ex_soot_licks     wall  40x46  an open fan of lamp soot: a flat smudged base, darkest there, widening and breaking upward into tongues
-//   ex_pilgrim_marks  wall  46x26  pilgrims' scratches in the tufa: a ship, a palm, a fish, a tally and an unreadable scrawl (fresh cuts pale)
+//   ex_pilgrim_marks  wall  46x26  pilgrims' signs cut in the tufa: an anchor, a palm, two crosses, a fish, worn strokes (no letters, no tally)
 //   ex_lime_seep      wall  28x50  flowstone: lime seeped from a crack and hung in lobes, rippled, each lobe drawn to a drip
 //   ex_fresco_flake   wall  40x34  a flake of fresco left on the tufa: a red and green panel corner, a flowering spray, losses to the rock
 //   ex_tufa_crumble   floor 44x8   tufa crumbs and grit fallen at a wall foot: angular lumps, a low fan of dust
 //   ex_mortar_patch   wall  34x28  a hole stopped with lime mortar: the grey skin proud of the rock, trowel sweeps, tile shards pressed in
-//   ex_root_crack     wall  36x48  a crack down the tufa with hair roots from the garden above pushed through and hanging in a tuft
+//   ex_root_crack     wall  36x48  a crack down the tufa with roots from the garden above grown through it: forking, tapering to pale tips
 //   ex_drag_marks     floor 46x8   two grooves dragged through the floor dust by a chest or a coffin, the dust ridged and heaped at the end
 //   ex_salt_bloom     wall  36x30  a damp patch with its tide line crusted in salt-petre, fuzzy white clusters along the drying edge
 //   ex_tabula_ghost   wall  46x26  a painted tabula ansata faded on its whitewash: the red frame with its ears, the ghosts of lines in it
@@ -17,7 +17,7 @@
 //   anchored at 72 over a doorway, under a segmental relieving arch of radial bone ends)
 // columns, 5 (_extras_c, at floor, 110..128): ex_tufa_pillar (rock-cut, left standing), ex_bone_column (bone-end courses banded with
 //   skulls on a tufa base), ex_fresco_pier (a plastered pier painted as marble), ex_spolia_column (a reused column, drums set off true,
-//   a small Ionic capital packed with tile), ex_timber_shore (a single oak prop on wedges with its head-board)
+//   a small Ionic capital packed with tile), ex_timber_shore (a raking shore against a wall: wall plate, two rakers, sole plate and wedges)
 // lights, 2 (_extras_d, flames): ex_lamp_bracket (a clay lamp in an iron wall bracket, flame 82), ex_bone_lamp_holder (three clay lamps on a
 //   long-bone arm held in iron collars, flames 78)
 import { Img, ex, line, poly, blob, walkMask, hl, vl, rc, on, H, cl, idx, lump, TF, PL, DP, BK, WD, DT, FR, VG, OC, LF, CY } from './_extras_kit.mjs';
@@ -38,23 +38,26 @@ const sootLicks = (img) => {
   for (let x = 0; x < W; x++) { const d = Math.abs(x + 0.5 - cx), r = 7 + H(x >> 1, 9, 2) * 2; if (d > r) continue; img.px(x, yb, d < r - 2 ? DP[0] : DP[1]); }
 };
 
-// ---- pilgrim marks: lines cut into the tufa with a knife point: the fresh cut pale (old ones weathered a step back), a shadow pixel on
-// its lower left where the lip overhangs. A ship, a palm, a fish, a tally, a scrawl that says nothing
+// ---- pilgrim marks: signs cut into the tufa with a knife point: the fresh cut pale (old ones weathered a step back), a shadow pixel on its lower
+// left where the lip overhangs. An anchor (the hope of the dead), a palm, two crosses of different hands, a fish, and a scatter of worn strokes at
+// odd angles and lengths (cuts that say nothing: never a row of even ticks, never a letter)
 const pilgrimMarks = (img) => {
   const cuts = new Img(img.w, img.h);
   const cut = (pts, c) => poly(cuts, pts, c);
   const old = TF[5], fresh = TF[6];
-  // a ship: hull, mast, sail, steering oar
-  cut([[2, 18], [4, 21], [14, 21], [17, 17]], old); cut([[2, 18], [16, 18]], old); cut([[9, 6], [9, 18]], old); cut([[9, 7], [15, 15], [9, 15]], old); cut([[4, 21], [2, 24]], old);
-  // a palm: a stem, the fronds slanting up from it in pairs
-  cut([[23, 25], [22, 14], [22, 4]], fresh);
-  for (const [y, L] of [[6, 3], [10, 4], [14, 4], [18, 3]]) { cut([[22, y], [22 - L, y - 2]], fresh); cut([[22, y], [22 + L, y - 2]], fresh); }
+  // an anchor: a ring at its head, the shank, the stock across under the ring, the arms curving up into flukes
+  cut([[6, 3], [7, 2], [8, 3], [7, 4]], old); cut([[7, 5], [7, 20]], old); cut([[4, 7], [10, 7]], old);
+  cut([[2, 15], [3, 18], [5, 20], [7, 21], [9, 20], [11, 18], [12, 15]], old); cut([[1, 16], [2, 15], [3, 16]], old); cut([[11, 16], [12, 15], [13, 16]], old);
+  // a palm: a stem, the fronds slanting up from it in pairs, the lowest pair short
+  cut([[19, 24], [18, 14], [18, 4]], fresh);
+  for (const [y, L] of [[6, 3], [10, 4], [14, 4], [18, 2]]) { cut([[18, y], [18 - L, y - 2]], fresh); cut([[18, y], [18 + L, y - 2]], fresh); }
+  // a Latin cross, deep and fresh; a smaller cross by another hand, old, its arms uneven
+  cut([[27, 3], [27, 16]], fresh); cut([[24, 6], [30, 6]], fresh);
+  cut([[38, 13], [38, 20]], old); cut([[36, 15], [41, 16]], old);
   // a fish: two arcs crossing at the tail
-  cut([[29, 9], [32, 6], [36, 5], [40, 7], [43, 10]], fresh); cut([[29, 6], [32, 9], [36, 10], [40, 8], [43, 5]], fresh);
-  // a tally of five with its stroke through
-  for (let k = 0; k < 5; k++) cut([[31 + k * 2, 20], [31 + k * 2, 24]], old); cut([[29, 23], [41, 21]], old);
-  // a scrawl: loops and hooks that read as no letter
-  cut([[28, 15], [30, 13], [31, 16], [33, 14], [34, 16], [36, 15], [37, 13], [38, 16], [40, 14], [43, 15]], fresh);
+  cut([[30, 22], [33, 19], [37, 18], [41, 20], [44, 23]], fresh); cut([[30, 19], [33, 22], [37, 23], [41, 21], [44, 18]], fresh);
+  // worn strokes: a few cuts at odd angles and lengths, some crossing, half weathered away
+  cut([[34, 3], [37, 8]], old); cut([[38, 4], [36, 10]], old); cut([[41, 2], [43, 4]], old); cut([[40, 8], [44, 7]], old); cut([[22, 21], [24, 24]], old);
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!cuts.a(x, y)) continue; img.px(x, y, cuts.get(x, y)); if (!cuts.a(x - 1, y + 1)) img.px(x - 1, y + 1, TF[1]); }
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (cuts.a(x, y)) img.px(x, y, cuts.get(x, y));
 };
@@ -132,21 +135,25 @@ const mortarPatch = (img) => {
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!m.a(x, y)) continue; if (!m.a(x, y - 1) || !m.a(x + 1, y)) img.px(x, y, PL[3]); if (!m.a(x - 1, y + 1) && x > 0) img.px(x - 1, y + 1, DT[1]); }
 };
 
-// ---- root crack: a crack zig-zagging down the tufa, its left lip catching the light and its right lip in shade where it opens; out of its
-// widest part a tuft of pale hair roots hangs, one woody root among them
+// ---- root crack: a crack zig-zagging down the tufa, its left lip catching the light and its right lip in shade where it opens; out of it the
+// roots of the garden above have pushed through and grown down the face: each starts thick at the crack (3 px, woody, lit on its east side),
+// bends and bends back as it hangs, forks, and tapers to 1 px pale tips; fine laterals off the forks; one root crosses another
 const rootCrack = (img) => {
-  const pts = [[24, 0], [22, 6], [25, 11], [21, 17], [20, 23], [23, 29], [18, 36], [19, 41], [16, 47]], cr = new Img(img.w, img.h);
+  const pts = [[24, 0], [22, 6], [25, 11], [21, 17], [20, 23], [23, 29], [19, 35]], cr = new Img(img.w, img.h);
   for (let i = 0; i + 1 < pts.length; i++) line(cr, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], DT[0], 1);
-  for (let i = 2; i < 6; i++) line(cr, pts[i][0] + 1, pts[i][1], pts[i + 1][0] + 1, pts[i + 1][1], DT[0], 1);
+  for (let i = 2; i < 5; i++) line(cr, pts[i][0] + 1, pts[i][1], pts[i + 1][0] + 1, pts[i + 1][1], DT[0], 1);
   for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { if (!cr.a(x, y)) continue; img.px(x, y, cr.get(x, y));
-    if (cr.a(x + 1, y) && !cr.a(x - 1, y) && y > 8 && y < 34) img.px(x - 1, y, TF[6]); else if (!cr.a(x + 1, y) && cr.a(x - 1, y) && y > 8 && y < 34) img.px(x + 1, y, TF[2]); }
-  // the woody root: out of the crack at 17, down and round
-  const root = [[21, 18], [17, 22], [15, 28], [16, 35], [13, 42]];
-  for (let i = 0; i + 1 < root.length; i++) { line(img, root[i][0], root[i][1], root[i + 1][0], root[i + 1][1], WD[2]); line(img, root[i][0] + 1, root[i][1], root[i + 1][0] + 1, root[i + 1][1], WD[3]); }
-  // hair roots: fine strands hanging from the crack, each its own length and drift, lit on the right in runs
-  for (const [x0, y0, L, dx, s] of [[21, 20, 20, -3, 1], [22, 21, 26, 1, 2], [20, 22, 16, -5, 3], [23, 22, 14, 3, 4], [21, 24, 22, -1, 5], [24, 25, 11, 4, 6], [19, 24, 12, -7, 7]]) {
-    for (let j = 0; j < L; j++) { const v = j / L, x = Math.round(x0 + dx * Math.sin(v * 1.6) + Math.sin(j * 0.5 + s) * 0.6); img.px(x, y0 + j, (j >> 2) % 2 === 0 && v < 0.7 ? OC[3] : OC[2]); }
-    if (L > 15) line(img, Math.round(x0 + dx * Math.sin(0.9)), y0 + Math.round(L * 0.55), Math.round(x0 + dx * Math.sin(0.9)) + (dx < 0 ? -2 : 2), y0 + Math.round(L * 0.55) + 3, OC[2]); }
+    if (cr.a(x + 1, y) && !cr.a(x - 1, y) && y > 8 && y < 30) img.px(x - 1, y, TF[6]); else if (!cr.a(x + 1, y) && cr.a(x - 1, y) && y > 8 && y < 30) img.px(x + 1, y, TF[2]); }
+  // a root grown from (x, y) heading `a` (radians, 0 = straight down, + toward the east): its curvature swings one way then the other along its
+  // length, its width tapers from w to 1, it forks at the given fractions (each fork a thinner root of its own) and ends in a pale tip
+  const grow = (x, y, a, len, w, seed, forks = []) => { let X = x, Y = y, A = a; const bend = (H(seed, 1, 81) - 0.5) * 0.16;
+    for (let s = 0; s < len; s++) { const v = s / len, ww = Math.max(1, Math.round(w * Math.pow(1 - v, 0.55) + 0.2)); A = A * 0.95 + bend * Math.cos(v * 5 + seed); X += Math.sin(A) * 0.9; Y += Math.cos(A) * 0.9;
+      const px = Math.round(X), py = Math.round(Y); if (py >= img.h - 1 || px < 1 || px >= img.w - 1) break;
+      for (let k = 0; k < ww; k++) { const xx = px - (ww >> 1) + k; img.px(xx, py, ww === 1 ? (v > 0.82 ? OC[3] : OC[2]) : k === ww - 1 ? WD[3] : k === 0 && ww > 2 ? WD[1] : WD[2]); }
+      for (const [f, da, fl, fw, fs] of forks) if (Math.abs(s - Math.round(f * len)) < 0.5) grow(X, Y, A + da, fl, fw, fs, fw > 1 ? [[0.55, -da * 0.8, fl * 0.4, 1, fs + 7]] : []); } };
+  grow(21, 17, -0.5, 30, 3, 3, [[0.28, 1.3, 18, 2, 11], [0.6, -1.2, 11, 1, 12]]);
+  grow(23, 26, 0.9, 22, 2, 5, [[0.5, -1.3, 10, 1, 14]]);
+  grow(24, 10, 1.1, 14, 1, 7);
 };
 
 // ---- drag marks: two grooves ploughed through the floor dust (dark), the dust shouldered up along them in broken ridges (lit above, a dark
@@ -190,12 +197,12 @@ const tabulaGhost = (img) => {
 
 export const ITEMS = [
   ex('ex_soot_licks', 'An open fan of lamp soot on the tufa: a flat smudge where the lamps stood, darkest there, widening upward in hard bands and breaking into tongues', 'wall', 40, 46, sootLicks, { ol: false }),
-  ex('ex_pilgrim_marks', 'Pilgrims\u2019 marks cut into the tufa with a knife: a ship, a palm, a fish, a tally and a scrawl that reads as nothing; the fresh cuts pale', 'wall', 46, 26, pilgrimMarks, { ol: false }),
+  ex('ex_pilgrim_marks', 'Pilgrims\u2019 signs cut into the tufa with a knife: an anchor, a palm, two crosses by different hands, a fish, and a few worn strokes at odd angles (no letters); the fresh cuts pale, the old weathered', 'wall', 46, 26, pilgrimMarks, { ol: false }),
   ex('ex_lime_seep', 'Flowstone: lime seeped from a crack and hung down the rock in rippled lobes, each drawn to a point with a drip', 'wall', 28, 50, limeSeep, { ol: false }),
   ex('ex_fresco_flake', 'A flake of fresco left on the tufa: a red border and a green fillet at a panel corner, a flowering spray, losses to the rock', 'wall', 40, 34, frescoFlake, { ol: false }),
   ex('ex_tufa_crumble', 'Tufa crumbs and grit fallen at the foot of a wall: angular lumps lit on top, a low fan of dust', 'floor', 44, 8, tufaCrumble, { ol: false }),
   ex('ex_mortar_patch', 'A hole in the rock stopped with lime mortar long ago: the grey skin proud of the tufa, trowel sweeps, broken roof-tile shards and a tufa chip pressed in', 'wall', 34, 28, mortarPatch, { ol: false }),
-  ex('ex_root_crack', 'A crack down the tufa with hair roots from the garden above pushed through and hanging in a tuft, one woody root among them', 'wall', 36, 48, rootCrack, { ol: false }),
+  ex('ex_root_crack', 'A crack down the tufa with the roots of the garden above grown through it: three roots, woody and thick where they leave the crack, bending and bending back as they hang, forking and tapering to pale tips, fine laterals off the forks', 'wall', 36, 48, rootCrack, { ol: false }),
   ex('ex_drag_marks', 'Two grooves dragged through the floor dust by a chest, the dust ridged along them and heaped where it stopped', 'floor', 46, 8, dragMarks, { ol: false }),
   ex('ex_salt_bloom', 'A damp patch spread from a joint, its tide line crusted with salt-petre in fuzzy clusters, thickest along the top', 'wall', 36, 30, saltBloom, { ol: false }),
   ex('ex_tabula_ghost', 'A painted tabula ansata faded on its whitewash: the red frame and its dovetail ears, the ghosts of two lines (no letter)', 'wall', 46, 26, tabulaGhost, { ol: false }),
