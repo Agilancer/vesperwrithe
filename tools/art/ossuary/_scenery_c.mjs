@@ -1,5 +1,6 @@
 // The Ossuary Catacombs scenery, FLOOR builder, part c: the monks' bone (roster in _scenery_a.mjs). Bone appears only as built furniture or
 // sorted (ends showing); no skulls. Held down: the kit's OB ramp (plum gaps, old-ivory steps), the crown only on lit knuckles.
+import * as K2 from './_scenery_kit2.mjs';
 import { mk, item, shape, cy, tufa, longBone, boneEnd, endW, vertebra, rib, post, beam, pole, cord, lash as lash3, withy, stone, on, run, grid,
   H, cl, idx, TU, OB, DP, BZ, VG, WD, BK, I, RB, RG, DT, LM, GB } from './_scenery_kit.mjs';
 
@@ -38,21 +39,23 @@ const boneChair = () => mk(31, 59, (img) => {
   for (let i = 9; i < 21; i++) img.px(i, sy, WD[4]);
   return []; });
 
-// 20 a vertebra garland on posts: two tufa posts with knuckle-bone caps and a garland of vertebrae on a cord swagged between them
-const garlandStand = () => mk(62, 37, (img) => {
-  const yb = 36, xs = [3, 51];
-  for (const [k, x] of xs.entries()) { tufa(img, x, 12, 8, yb - 12 + 1, { seed: 30 + k, band: 4 }); tufa(img, x - 1, 9, 10, 3, { pick: false, seed: 40 + k, pores: false });
-    // the cap: three knuckle ends heaped, a ball head on top
-    boneEnd(img, x, 5, 2); boneEnd(img, x + 4, 5, 3); boneEnd(img, x + 2, 2, 1); }
-  // the garland: the cord swagged in a catenary from staple to staple, vertebrae threaded on it every 4 px, turned with the curve
-  const ax = 11, bx = 51, y0 = 13, sag = 7, pts = [];
-  for (let i = 0; i <= 80; i++) { const t = i / 80, x = ax + (bx - ax) * t, y = y0 + sag * (1 - Math.pow(2 * t - 1, 2)); pts.push([x, y]); }
-  for (const [x, y] of pts) img.px(Math.round(x), Math.round(y), RB[1]);
-  for (let x = ax + 2; x < bx - 2; x += 4) { const t = (x - ax) / (bx - ax), y = Math.round(y0 + sag * (1 - Math.pow(2 * t - 1, 2))); vertebra(img, x - 2, y - 1); }
-  // a short pendant at the middle, two small vertebrae, ending ten rows clear of the floor
-  for (let k = 0; k < 2; k++) vertebra(img, 29 - 1, y0 + sag + 1 + k * 3, { small: true });
-  // the iron staples on the posts the cord is tied to
-  for (const x of [10, 51]) { img.px(x, 12, I[3]); img.px(x, 13, I[2]); img.px(x + (x > 30 ? -1 : 1), 12, I[4]); }
+// 20 a vertebra garland hung on the wall (the key kept from the rail it replaced; it hangs, it does not stand): two forged staples leaded into the
+//    tufa, a heavy garland of vertebrae threaded on a cord swagged between them in a deep catenary, a tail of three vertebrae and a finger-bone
+//    tassel hanging from each staple, a short drop at the low point ending in a kneecap; mounted high (its lowest bone 58 over the floor)
+const garlandStand = () => K2.mk(66, 34, (img) => {
+  const e0 = 6, e1 = 59, ey = 4, sag = 13;
+  // the staples: a lead collar round each (a lozenge of grey lead, lit top right), the forged eye under it
+  for (const x of [e0, e1]) { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) <= 3) img.px(x + i, ey + j, K2.I[j === -2 || i === 2 ? 2 : j === 2 || i === -2 ? 0 : 1]); img.px(x, ey, K2.I[3]); img.px(x + 1, ey, K2.I[4]); K2.ring(img, x + 0.5, ey + 4.2, 1.2, 2.6, K2.I, 3); }
+  // the garland: vertebrae threaded side by side along the catenary, each turned with the curve, the joints dark
+  const at = (x) => ey + 6 + sag * (1 - Math.pow(2 * (x - e0) / (e1 - e0) - 1, 2)), pts = []; for (let x = e0 + 1; x <= e1; x += 3) pts.push([x, at(x)]);
+  K2.spine(img, pts, { b: 3, per: 3, side: -1 });
+  // a tail from each staple: three vertebrae threaded on the cord's end, a tassel of finger bones under them
+  for (const [x, sd] of [[e0 - 2, -1], [e1 + 1, 1]]) { for (let k = 0; k < 3; k++) K2.vertebra(img, x - 2, ey + 7 + k * 4, 0, { b: 3 - (k === 2 ? 1 : 0) });
+    for (const dx of [-1, 0, 1]) for (let j = 0; j < 3 + (dx === 0 ? 1 : 0); j++) img.px(x + dx, ey + 19 + j, K2.BO[j === 0 ? 4 : 3 - (dx < 0 ? 1 : 0)]); }
+  // the drop at the low point: two small vertebrae and a kneecap
+  const mx = Math.round((e0 + e1) / 2), my = Math.round(at(mx)) + 2;
+  for (let k = 0; k < 2; k++) K2.vertebra(img, mx - 2, my + k * 4, 0, { b: 3 });
+  K2.solid(img, (X, Y) => K2.ellD(X, Y, mx + 0.5, my + 10, 2.4, 2.1), K2.BO, 3, { box: [mx - 4, my + 6, mx + 5, my + 14], hw: 1.6, crown: 0.8 });
   return []; });
 
 // 21 the ossuary press: a tall oak press with open shelves of sorted bones: femur ends, humerus ends, tied bundles of ribs, a basket of vertebrae
@@ -144,7 +147,7 @@ const bellFrame = () => mk(30, 39, (img) => {
 export const ITEMS = [
   item('sf_bone_bench', 'A bench on bone piers: a pick-dressed tufa slab seat (top 18), its front arris worn smooth, on two piers built of long bones laid crosswise with their knuckle ends to us, each banded by bones laid along', boneBench),
   item('sf_bone_chair', "The abbot's bone chair, in front elevation: back uprights of two long bones each, knuckle to knuckle and lashed, three tibia spindles, a crest bone topped with five vertebrae; an oak seat (18) on a bone rail, front legs of long bones with knuckled feet and a low stretcher", boneChair),
-  item('sf_garland_stand', 'The rail before a bone chapel: two pick-dressed tufa posts capped with heaped knuckle ends, a garland of vertebrae threaded on a cord swagged between iron staples (its low point 16 over the floor), a short pendant of two small vertebrae at its middle hanging well clear of the floor', garlandStand),
+  K2.lift(K2.item('sf_garland_stand', 'A vertebra garland on the chapel wall: two forged staples leaded into the tufa, a heavy garland of vertebrae on a cord swagged between them in a deep catenary, a tail of three vertebrae and a finger-bone tassel from each staple, a short drop of vertebrae and a kneecap at the low point; hung high (its lowest bone 58 over the floor)', 'wall', garlandStand), 58),
   item('sf_bone_cabinet', 'The ossuary press (74): a tall oak press with a moulded cornice and plinth and open shelves of sorted bones: femur ends packed three rows deep, humerus ends with a gap where some were taken, three bundles of ribs tied at the waist, a withy basket of vertebrae and a long bone', boneCabinet),
   item('sf_bone_bin', 'A withy bin (tapering to its foot, rope handles) of long bones stood on end, their knuckles up above the rim at different heights, a few leaning', boneBin),
   item('sf_bone_load', 'A sledge of long bones: four layers of long bones laid along like cordwood on an oak sledge (a runner with an upturned nose, three bearers, a bed), two ropes over them, the tow rope coiled on the floor', boneLoad),

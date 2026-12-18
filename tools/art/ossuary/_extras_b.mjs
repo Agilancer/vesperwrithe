@@ -1,6 +1,6 @@
 // Ossuary extras, part B: trims, 6 (roster in _extras_a.mjs). Built things, outlined: a doorway frame, a cornice, a rope moulding, a bench end,
 // a newel and a relieving lintel. Tufa is the stone, bone is laid in it in courses and bands (never loose), the light from the upper right.
-import { Img, ex, hl, vl, rc, H, cl, idx, tufa, box, moulding, stone, knob, KNOB, boneGrid, boneCourses, skull, SKULLS, skullCourse, longBone, shade, TF, BN, DS, PL, I } from './_extras_kit.mjs';
+import { Img, ex, hl, vl, rc, H, cl, idx, tufa, box, moulding, stone, knob, KNOB, boneGrid, boneCourses, skull, SKULLS, skullCourse, longBone, shade, outline, OL, ivorySkull, IV, TF, BN, DS, PL, DT, I } from './_extras_kit.mjs';
 
 // ---- the bone arch door: a frame round a doorway 42 clear and 72 to the springing (the opening left empty for the door and the dark):
 // tufa jambs on plinths, each with a sunk panel of bone ends in courses; moulded imposts; a round arch of three rings: a tufa intrados
@@ -39,27 +39,42 @@ const boneArchDoor = (img) => {
   hl(img, kx, ys - r0 + 1, 8, TF[3]);
 };
 
-// ---- the skull cornice: a tufa cornice slab over a row of long bones laid end to end, a course of skulls set as units, and a bed of small
-// bone ends; stopped at each end by a tufa block
-const skullCornice = (img) => {
-  const W = img.w;
-  moulding(img, 0, 0, W, [3, 1, 0, -2], TF, 4);
-  rc(img, 2, 4, W - 4, 17, BN[1]);
-  for (const [x0, x1] of [[3, 21], [23, 41], [43, 61]]) longBone(img, x0 + 2, 6.5, x1 - 2, 6.5, { b: 4 });
-  skullCourse(img, 3, 9, W - 6, { seed: 14, h: 9, gap: 1, crown: 0.22 });
-  for (let x = 3, k = 0; x < W - 6; k++) { x += boneGrid(img, KNOB[2], x, 18, { d: -1, dim: true }) + (k % 3 === 2 ? 1 : 0); }
-  for (const x of [0, W - 3]) { tufa(img, x, 4, 3, 17, { b: x ? 5 : 4, seed: 9 + x, band: 6, round: 0, top: false, strokes: false }); }
+// TRIMS THAT RUN: a cornice or a string course is laid at any length, so each is built as a left end, a middle unit and a right end. The middle
+// unit (m px) repeats exactly, its joins on the unit line; the ends (l and r px) stop it. paint() is one unit long; run(n) lays n units;
+// cut: { l, m, r } tells a layout where to cut the frames (as the ledges' l / m / r).
+function trimItem(k, title, h, l, m, r, fn) { const make = (n) => { const img = new Img(l + m * n + r, h); fn(img, l, m, r, n); outline(img, OL); return img; };
+  return { ...ex(k, title, 'wall', l + m + r, h, (img) => fn(img, l, m, r, 1)), run: make, cut: { l, m, r } }; }
+
+// ---- the skull cornice: a tufa cornice slab over a row of long bones laid end to end, a course of skulls set as units and a bed of small bone
+// ends; stopped at each end by a tufa block. Its unit (56) holds two long bones, six skulls (each its own turn and age, ivory held down in the
+// slab's shadow) and ten knuckle ends of five kinds, so a run shows no stamp shorter than 56
+const SC_SK = [[0, 0], [2, -1], [1, -1], [3, 0], [4, -1], [0, -1]], SC_SX = [0, 9, 19, 28, 37, 47], SC_KN = [1, 0, 2, 4, 1, 3, 0, 2, 1, 4];
+const skullCornice = (img, l, m, r, n) => {
+  const W = img.w; moulding(img, 0, 0, W, [3, 1, 0, -2], TF, 4);
+  rc(img, l, 4, W - l - r, 18, DT[1]);
+  for (let u = 0; u < n; u++) { const x0 = l + u * m;
+    for (const [a, b] of [[1, 27], [29, 55]]) longBone(img, x0 + a + 1, 6.5, x0 + b - 1, 6.5, { b: 3, R: IV });
+    SC_SX.forEach((sx, k) => ivorySkull(img, x0 + sx, 9, SC_SK[k][0], SC_SK[k][1]));
+    let xx = x0; for (const kd of SC_KN) { const g = KNOB[kd], t = new Img(g[0].length, g.length); boneGrid(t, g, 0, 0, { R: IV, d: -2, dim: true });
+      for (let j = 0; j < Math.min(4, g.length); j++) for (let i = 0; i < g[0].length; i++) if (t.a(i, j)) img.px(xx + i, 18 + j, t.get(i, j)); xx += g[0].length; } }
+  for (const [x, w] of [[0, l], [W - r, r]]) tufa(img, x, 4, w, 18, { b: x ? 5 : 4, seed: 9 + x, band: 6, round: 0, top: false, strokes: false });
 };
 
-// ---- the cable course: a tufa string course carved as a rope: strands slanting down to the right, each lit on its upper right, a dark groove
-// between, fillets above and below; squared at its ends
-const cableCourse = (img) => {
+// ---- the cable course: a tufa string course carved as a rope: strands slanting down to the right (one every 8 px), each lit on its upper
+// right, a dark groove between, fillets above and below. Its unit (56, seven strands) carries its own weathering (a chip off the upper fillet,
+// a lime-washed strand, a hairline crack) so a run repeats only every 56; each end is a squared tufa stop with the rope's end bound in a whipping
+const cableCourse = (img, l, m, r, n) => {
   const W = img.w;
-  hl(img, 0, 0, W, TF[6]); hl(img, 0, 1, W, TF[3]);
-  for (let y = 2; y < 8; y++) for (let x = 0; x < W; x++) { const v = y - 2, ph = ((x + v) % 7 + 7) % 7;
-    // each strand a lens 6 px along the slant: groove, shade, body, body, lit (upper half only), body, shade
-    let t = [2, 3, 4, 5, 5, 5, 4][ph]; if (ph >= 3 && ph <= 4 && v < 3) t = 6; if (v === 0 && ph > 1) t += 1; if (v >= 4 && ph > 0) t -= 1; if (x === W - 1) t += 1; if (x === 0) t -= 1; img.px(x, y, idx(TF, cl(t, 1, 7))); }
-  hl(img, 0, 8, W, TF[5]); hl(img, 0, 9, W, TF[2]);
+  hl(img, 0, 0, W, TF[6]); hl(img, 0, 1, W, TF[3]); hl(img, 0, 8, W, TF[5]); hl(img, 0, 9, W, TF[2]);
+  for (let y = 2; y < 8; y++) for (let x = l; x < W - r; x++) { const v = y - 2, ph = (((x - l) + v) % 8 + 8) % 8;
+    let t = [2, 3, 4, 5, 5, 6, 5, 4][ph]; if (ph >= 4 && ph <= 5 && v < 3) t = 6; if (v === 0 && ph > 1) t += 1; if (v >= 4 && ph > 0) t -= 1; img.px(x, y, idx(TF, cl(t, 1, 7))); }
+  for (let u = 0; u < n; u++) { const x0 = l + u * m;
+    img.px(x0 + 13, 0, TF[3]); img.px(x0 + 14, 0, TF[3]); img.px(x0 + 14, 1, TF[2]);
+    for (let y = 2; y < 6; y++) for (let x = x0 + 35; x < x0 + 40; x++) { const c = img.get(x, y); if (c === TF[5] || c === TF[6]) img.px(x, y, TF[7]); }
+    for (const [x, y] of [[46, 7], [47, 6], [47, 5], [48, 4]]) img.px(x0 + x, y, TF[1]); }
+  // the ends: a squared stop (lit on its top and east, dark at its foot) and the rope's end bound in two turns of whipping beside it
+  for (const [x, w, sd] of [[0, l, -1], [W - r, r, 1]]) { for (let y = 0; y < 10; y++) for (let i = 0; i < w; i++) img.px(x + i, y, idx(TF, y === 0 ? 6 : i === w - 1 ? 5 : y === 9 ? 2 : 4));
+    const wx = sd < 0 ? x + w : x - 2; for (let y = 2; y < 8; y++) { img.px(wx, y, TF[y === 2 ? 6 : 3]); img.px(wx + 1, y, TF[y === 2 ? 5 : 2]); } }
 };
 
 // ---- the bench end: the end of a rock-cut banquet bench (the seat at 17 px, a seat for him), its arm rising to a scroll whose volute is cut
@@ -114,8 +129,8 @@ const relievingLintel = (img) => {
 
 export const ITEMS = [
   ex('ex_bone_arch_door', 'A doorway frame for a door 42 clear and 72 to the springing: tufa jambs with sunk panels of bone ends, moulded imposts, an arch of a bone-end ring and a band of skulls set upright, a plain tufa key (frame only)', 'floor', 86, 116, boneArchDoor, { olo: { only: (x, y) => !(x >= 22 && x <= 63 && (y >= 42 || Math.hypot(x + 0.5 - 43, 42 - (y + 0.5)) < 21)) } }),
-  ex('ex_skull_cornice', 'A skull cornice: a tufa slab over long bones laid end to end, a course of skulls set as units and a bed of bone ends, stopped by tufa blocks', 'wall', 64, 22, skullCornice),
-  ex('ex_cable_course', 'A tufa string course carved as a rope, the strands lit on their upper right, fillets above and below', 'wall', 64, 10, cableCourse),
+  trimItem('ex_skull_cornice', 'A skull cornice that runs to any length: a tufa slab over long bones laid end to end, a course of ivory skulls set as units (six to a 56 px unit, each its own turn and age) and a bed of bone ends, stopped by a tufa block at each end (cut: l 4, m 56, r 4; run(n) lays n units)', 22, 4, 56, 4, skullCornice),
+  trimItem('ex_cable_course', 'A tufa string course carved as a rope that runs to any length: strands every 8 px lit on their upper right, fillets above and below, a 56 px unit with its own chip, lime wash and crack; a squared stop and a whipped rope end at each end (cut: l 4, m 56, r 4; run(n) lays n units)', 10, 4, 56, 4, cableCourse),
   ex('ex_bench_end', 'The end of a rock-cut banquet bench (the seat 17 px up), its arm rising to a scroll with the volute cut in its face', 'floor', 34, 28, benchEnd),
   ex('ex_bone_newel', 'A newel at a stair foot: a tufa base, a shaft of femur ends in courses with an iron band, a moulded cap and a tufa ball', 'floor', 18, 52, boneNewel),
   ex('ex_relieving_lintel', 'A tufa lintel over a doorway (its soffit at 72) under a segmental relieving arch of bone ends set radially on tufa skewbacks, a tufa key, the tympanum packed with spalls', 'wall', 64, 30, relievingLintel, { foot: 72 }),

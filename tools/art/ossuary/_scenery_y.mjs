@@ -49,22 +49,30 @@ const boneCorona = () => mk(52, 56, (img) => { const cx = 26, by = 36;
   return fl; });
 
 // ------------------------------------------------------------ sc_dove_lamp
-// a bronze lamp cast as a dove, hung level on a chain by the ring on its back: round breast, small head and beak, the wing cut in on its side with
-// its feathers, the tail spread into the nozzle where the wick burns; verdigris in the hollows
+// a bronze lamp cast as a dove, hung level from a ring by two short chains to its shoulder and its back (a bird hung, not a lamp with a handle):
+// a raised head on its neck with a beak and a dark eye, a round breast, the folded wing laid along its side with its feathers cut in and its
+// primaries crossing the tail, the tail spread in a fan, and the wick burning in a small spout at the fan's root; tucked feet; verdigris in
+// the hollows
 const doveLamp = () => mk(32, 52, (img) => { const cx = 16;
-  ceilEye(img, cx); chain(img, cx, 10, 34, { s: 5 }); ring(img, cx, 36, 0.8, 2.2, BZ, 3);
-  const body = (X, Y) => { let d = ellD(X, Y, cx + 0.5, 42, 7.4, 3.8); d = Math.min(d, circD(X, Y, cx + 7.8, 38, 2.4), segD(X, Y, cx + 5.5, 40.5, cx + 7.5, 38.5) - 1.6, segD(X, Y, cx - 6, 41.5, cx - 11, 40) - 1.4 - Math.max(0, (cx - 6 - X) * 0.12)); return d; };
-  solid(img, body, BZ, 3, { box: [cx - 14, 34, cx + 12, 48], hw: 1.8, crown: 0.75 });
-  img.px(cx + 10, 37, BZ[4]); img.px(cx + 11, 38, BZ[3]); img.px(cx + 10, 38, BZ[2]); img.px(cx + 8, 37, DP[0]);
-  // the wing: a cut line sweeping back over the body, three feather cuts
-  for (const [x, y] of [[cx + 3, 40], [cx + 2, 40], [cx + 1, 41], [cx, 41], [cx - 1, 41], [cx - 2, 42], [cx - 3, 42], [cx - 4, 42], [cx - 5, 43]]) over(img, x, y, BZ[2]);
-  for (const [x, y] of [[cx - 1, 43], [cx - 3, 44], [cx + 1, 42]]) { over(img, x, y, BZ[2]); over(img, x + 1, y, BZ[2]); }
-  for (const [x, y] of [[cx - 9, 41], [cx - 8, 41], [cx - 7, 42]]) over(img, x, y, BZ[2]);
-  for (const [x, y] of [[cx - 2, 45], [cx - 1, 45], [cx + 3, 45], [cx + 4, 45], [cx - 5, 44]]) over(img, x, y, VG[0]);
-  // a foot ring under the breast
-  for (let x = cx; x <= cx + 3; x++) img.px(x, 46, BZ[1]);
-  img.px(cx - 12, 40, DP[0]); flameStub(img, cx - 12, 39);
-  return [[cx - 12, 39]]; });
+  ceilEye(img, cx); chain(img, cx, 10, 31, { s: 5 }); ring(img, cx, 33, 0.8, 2.2, BZ, 3);
+  for (let k = 0; k <= 5; k++) { img.px(Math.round(cx - 1 - k * 0.8), 35 + k, k % 2 ? BZ[2] : BZ[4]); img.px(Math.round(cx + 1 + k * 0.6), 35 + k, k % 2 ? BZ[2] : BZ[4]); }
+  const fan = (X, Y) => { const t = Math.max(0, Math.min(1, (cx - 6 - X) / 8)); return segD(X, Y, cx - 6, 44, cx - 14, 41) - (1.3 + t * 1.6); };
+  const body = (X, Y) => Math.min(ellD(X, Y, cx - 1, 44, 6.2, 3.8), circD(X, Y, cx + 3.6, 43.2, 3.6), segD(X, Y, cx + 4.6, 41.5, cx + 6.6, 38.4) - 1.7, circD(X, Y, cx + 7.2, 36.9, 2.6), fan(X, Y));
+  solid(img, body, BZ, 3, { box: [cx - 17, 32, cx + 11, 49], hw: 1.8, crown: 0.75 });
+  // the head: the beak, the eye; the tail's fan split into three feather tips at its end
+  img.px(cx + 10, 37, BZ[5]); img.px(cx + 11, 37, BZ[4]); img.px(cx + 10, 38, BZ[2]); img.px(cx + 7, 36, DP[0]); img.px(cx + 8, 36, BZ[5]);
+  for (const [x, y] of [[cx - 15, 40], [cx - 16, 41], [cx - 15, 42], [cx - 16, 43]]) img.px(x, y, 0);
+  for (const [x, y] of [[cx - 13, 40], [cx - 12, 41], [cx - 13, 42], [cx - 12, 43]]) over(img, x, y, BZ[2]);
+  // the folded wing: a lit shield along the side from the shoulder back over the tail, its covert feathers cut as scallops, three primaries
+  for (let x = cx - 9; x <= cx + 3; x++) { const t = (x - cx + 9) / 12, y0 = Math.round(42 - t * 1.5), y1 = Math.round(45 - Math.abs(t - 0.55) * 2); for (let y = y0; y <= y1; y++) over(img, x, y, y === y0 ? BZ[5] : x > cx - 1 ? BZ[4] : BZ[3]); }
+  for (const x of [cx - 1, cx - 4, cx - 7]) { over(img, x, 44, BZ[1]); over(img, x + 1, 45, BZ[1]); }
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) over(img, cx - 8 - i, 43 + k - (i > 1 ? 1 : 0), BZ[k === 0 ? 4 : 2]);
+  for (const [x, y] of [[cx - 3, 47], [cx + 1, 47], [cx + 4, 46], [cx - 6, 46]]) over(img, x, y, VG[0]);
+  // the tucked feet under the breast
+  img.px(cx + 2, 48, BZ[2]); img.px(cx + 3, 48, BZ[3]); img.px(cx + 4, 48, BZ[2]);
+  // the spout at the fan's root, under the tail, its wick burning
+  img.px(cx - 8, 47, BZ[2]); img.px(cx - 9, 47, BZ[3]); img.px(cx - 10, 47, BZ[3]); img.px(cx - 10, 46, DP[0]); flameStub(img, cx - 10, 45);
+  return [[cx - 10, 45]]; });
 
 // ------------------------------------------------------------ sc_root_crack
 // roots let down through a crack in the vault from the graves over it: a jagged break in the soffit with its broken lip lit and crumbs off it; three
@@ -149,7 +157,7 @@ const fossorBeam = () => mk(60, 46, (img) => { const y0 = 7, y1 = 13;
 export const ITEMS = [
   item('sc_smoke_bell', 'A bronze hanging lamp under its smoke bell: a chain from a ceiling eye to a little bronze bell that catches the soot, three fine chains under it to a boat-shaped lamp with two nozzles (flames)', 'ceil', smokeBell),
   item('sc_bone_corona', 'A small corona of bones seen side-on: a chain to a kneecap boss, four fine chains to the band (knuckle ends, thighbones laid end to end, vertebrae), four clay lamp cups set on it (flames), a short drop under it', 'ceil', boneCorona),
-  item('sc_dove_lamp', 'A bronze lamp cast as a dove hung level on a chain by the ring on its back: round breast, small head, the wing and its feathers cut in, the tail spread into the nozzle where the wick burns (flames), verdigris in the hollows', 'ceil', doveLamp),
+  item('sc_dove_lamp', 'A bronze lamp cast as a dove, hung level from a ring by two short chains to its shoulder and back: a raised head with beak and eye, a round breast, the folded wing with its feathers cut in and its primaries over the tail, the tail spread in a fan, the wick burning in a small spout at the fan\'s root (flames), tucked feet, verdigris in the hollows', 'ceil', doveLamp),
   item('sc_root_crack', 'Roots let down through a crack in the vault from the graves above: a jagged break in the soffit with its lit broken lip and crumbs, three roots of unequal girth from three points along it, tapering in slow bends to curled, forked tips', 'ceil', rootCrack),
   item('sc_incense_burner', 'A terracotta incense burner on three cords from a ring and a ceiling hook: a domed lid pierced with triangles, a round bowl with stamped rings and lugs, a thread of smoke curling up from it', 'ceil', incenseBurner),
   item('sc_spoil_bucket', 'The diggers\' spoil bucket at the foot of a shaft: a pulley block on an iron strap, two falls of rope, an oak stave bucket with two iron hoops on its bail heaped with tufa spoil, the free fall hanging to a whipped end', 'ceil', spoilBucket),

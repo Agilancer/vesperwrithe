@@ -1,13 +1,16 @@
 // The Ossuary Catacombs ledge kit (PLAT builder): the Keep's plats kit (mk, gl, rc, fillR, roleOf) plus the catacombs' own brushes:
 // pick-cut tufa, dressed limestone, bone (ends seen end-on, femurs laid along, skulls as building units), timber, clay lamps, iron eye
 // plates. Row 0 is the walking line: always opaque, quiet, lit (a 2 px bevel), a dark lip under it. Every ledge is held at the wall
-// (a rock-cut pier or corbel, a timber shore) or hangs on chains (eye plates at x 2..5 and W-6..W-3). Nothing points down. One light
+// on corbels that taper back into the rock (`corbel`: never a square stub, which reads as a table leg) or hangs on chains (eye plates
+// at x 2..5 and W-6..W-3); a strut or a beam lands on a corbel or runs into a mortise. Nothing points down. One light
 // from the upper right. Anything that is not the plain body stands only in the frames l, c, r (x < 16, 32..47, >= 64 of the run of
 // five) and s: the m and a frames carry only the body, so any frame joins any other. Outline ink: the hall's plum black.
 export * from '../keep/_plats_kit.mjs';
 import { mk, gl, rc, roleOf, Img, hash, idx, E, Z } from '../keep/_plats_kit.mjs';
-import { rampOf } from './_surfaces_kit.mjs';
 export { mk, gl, rc, roleOf, Img, hash, idx, E, Z };
+// every master colour knows its ramp (this kit's own copy, so the surfaces kit can change freely)
+const RMAP = new Map(); for (const T of [E, Z]) for (const R of Object.values(T)) if (Array.isArray(R)) R.forEach((c, i) => { if (!RMAP.has(c)) RMAP.set(c, [R, i]); });
+export const rampOf = (c) => RMAP.get(c);
 export const TF = E.lampstone, TG = Z.fleshC, DT = Z.dirt, BN = Z.bone, CR = E.creamH, LM = E.limeH, DP = E.deep, HL = E.hall, IR = E.iron, WD = E.wood,
   RU = Z.rust, FS = E.firestone, BT = Z.boot, OC = Z.ragB, GF = Z.flesh, MB = E.marble, OL = E.hall[0];
 export const BW = [HL[1], HL[2], CR[0], CR[1], CR[2], BN[2], BN[3]];        // warm aged bone
@@ -53,6 +56,36 @@ export function stepCorbel(img, cx, y, R, b, widths = [12, 9, 6], sh = 4, o = {}
     for (let j = 0; j < sh; j++) for (let i = 0; i < w; i++) { let t = b - s * 0.2; if (j === 0) t -= 0.8; else if (j === sh - 1) t -= 0.4; if (i === w - 1 && j > 0) t += 0.7; else if (i === 0 && j > 0) t -= 0.5;
       if (o.f) t += o.f(x0 + i, y + s * sh + j) || 0; P(img, x0 + i, y + s * sh + j, R, t); } });
 }
+
+// a corbel tapering out of the ledge's soffit back into the rock: rows y..y+h-1, its half-width running along a quarter round from
+// wTop/2 to wBot/2 on its last row, o.cove (px per row from the top, default [1]) more where it runs into the soffit; its front
+// upright for its upper part, then turning under toward the wall a step darker, lit on the east, dark on the west, the cove in the
+// ledge's shadow, the last row in its own. o.f(dx, j) extra tone (dx from cx); o.R2 with o.g(dx, j) true for a second ramp (ash)
+export function corbel(img, cx, y, h, wTop, wBot, R, b, o = {}) {
+  const cove = o.cove ?? [1], rows = [], lo = o.lo ?? -1e9, hi = o.hi ?? 1e9;
+  for (let j = 0; j < h; j++) { const u = j / Math.max(1, h - 1), k = Math.sqrt(Math.max(0, 1 - u * u)), c = cove[j] || 0;
+    const hw = wBot / 2 + ((wTop - wBot) / 2) * k, x0 = Math.round(cx - hw), x1 = Math.round(cx + hw);
+    rows.push([x0, x1]);
+    for (let x = x0 - c; x < x1 + c; x++) { let t = b - Math.max(0, u - 0.45) * 2.2 - (j === h - 1 ? 0.5 : 0);
+      if (x < x0 || x >= x1) t = b - 0.9 - (cove[j + 1] ? 0 : 0.3); else if (j === 0) t -= 0.3;
+      else if (x === x1 - 1) t += 0.8; else if (x === x0) t -= 0.6;
+      if (o.f) t += o.f(x - cx, j) || 0;
+      if (x < lo || x >= hi) continue;
+      const g = o.g && o.g(x - cx, j); P(img, x, y + j, g ? o.R2 : R, g ? t - 1 : t); } }
+  return rows;
+}
+// pick grooves on a corbel centred on cx, its top at y: one long stroke on the west of its face leaning down to the east, and on a
+// tall corbel a short one lower on the east (never a level pair: two marks side by side read as eyes); lower lips lit
+export function corbelPicks(img, cx, y, h, seed = 1) {
+  const g = (x, yy, len) => { for (let k = 0; k < len; k++) { lift(img, x + (k >> 1), yy + k, -2); if (k === len - 1) lift(img, x + (k >> 1), yy + k + 1, 1); else lift(img, x + (k >> 1) + 1, yy + k, 1); } };
+  g(cx - 3 - Math.floor(hash(1, 1, seed) * 2), y + 2 + Math.floor(hash(1, 2, seed) * 2), 3 + (hash(1, 3, seed) < 0.5 ? 1 : 0));
+  if (h > 10) g(cx + 1 + Math.floor(hash(2, 1, seed) * 2), y + h - 4, 2);
+}
+// the corbel of frame x0 in role r, kept inside its frame (a px clear of the frame's inner edges, for the outline)
+export const corbelAt = (img, x0, r, y, h, wTop, wBot, R, b, o = {}) =>
+  corbel(img, sx(x0, r), y, h, wTop, wBot, R, b, { lo: r === 'w' ? -1e9 : x0 + 1, hi: r === 'e' ? 1e9 : x0 + 15, ...o });
+// a mortise cut in the rock at (x, y), w x h: black within, its upper lip in shadow, the lower lip lit (the light falls in from above)
+export function mortise(img, x, y, w, h) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) img.px(x + i, y + j, j === h - 1 ? idx(E.lampstone, 3.4) : DP[0]); }
 
 // ---- BONE, at ledge size. Ends seen end-on (digits: steps b-2..b+2 of R, k the marrow / notch): a humeral ball, a femur's knee
 // (two knuckles), a broken shaft (a ring round the marrow), a femur's head with its trochanter

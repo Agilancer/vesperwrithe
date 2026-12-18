@@ -1,7 +1,8 @@
 // The Ossuary Catacombs' surfaces, part C: the eight floors (roster in _surfaces_a.mjs). Each is the ground in section: row 0 is the
 // walking line (lit, quiet, continuous), the game shows the top 32 rows, and the deeper rows sink a step so the top reads first.
-import { mkI, P, G, rect, line, idx, hash, rng, lift, shade, field, blot, tufa, pores, pickBand, liftLine, boneEnd, longBone, vertebra, poly, glyph,
-  tagSet, tagAt, gougeCluster, BI, TF, TG, DT, LM, CR, DP, OC, CP, HL, EA, FB, BN, RU, FS, PO, BW, BB, BC } from './_surfaces_kit.mjs';
+import { layBone } from './_surfaces_a.mjs';
+import { skull, mkI, P, G, rect, line, idx, hash, rng, lift, shade, field, blot, tufa, pores, pickBand, liftLine, boneEnd, longBone, vertebra, poly, glyph,
+  tagSet, tagAt, bedTufa, benchFace, darts, stroke, GB, BG, BT, gougeCluster, BI, TF, TG, DT, LM, CR, DP, OC, CP, HL, EA, FB, BN, RU, FS, PO, BW, BB, BC } from './_surfaces_kit.mjs';
 
 // the walking line: rows of tones laid across the top (fn(x) may vary a row), the top always opaque
 const topRows = (im, tones) => tones.forEach((f, y) => { for (let x = 0; x < im.w; x++) P(im, x, y, f(x)); });
@@ -30,21 +31,36 @@ export const ITEMS = [
     return deepen(im, 24, 44);
   } },
 
-  // 13. formae: floor graves cut in the rock under thin cover slabs, two tiers deep. Each slab is lit along its top (the walk), its
-  // edge a worn band; under it the grave's dark cavity with long bones and a few vertebrae lying in it, tufa partitions between graves
-  { k: 'os_floor_formae', title: 'Formae: floor graves under cover slabs, two tiers deep, bones in the cuts', kind: 'floor', paint() {
-    const S = 128, im = mkI(S); tufa(im, 0, 0, S, S, 3, 151, { pores: 4, grey: 0.2 });
-    for (let k = 0; k < 7; k++) liftLine(im, 56 + k * 10, 152 + k, { hi: 0, lo: -1 });
-    const tier = (y0, ox, lit, sd) => { const sh = 4, cav = 17;
-      for (let x = 0; x < S; x++) { const j = (x - ox + S * 4) % 42, joint = j === 0; for (let j2 = 0; j2 < sh; j2++) P(im, x, y0 + j2, idx(LM, joint && j2 > 0 ? 0 : (j2 === 0 ? lit : j2 === sh - 1 ? lit - 2 : lit - 1) + (j === 1 && j2 > 0 ? 0.6 : 0))); }
-      for (let x = 0; x < S; x++) for (let j = 0; j < cav; j++) { const g = (x - ox + S * 4) % 42; if (g < 5) { P(im, x, y0 + sh + j, idx(TF, g === 4 ? 2 : g === 0 ? 3.8 : 3)); continue; } P(im, x, y0 + sh + j, idx(DP, j < 4 ? 0 : j > cav - 4 ? 2 : 1)); }
-      for (let q = 0; q < 3; q++) { const gx = ox + q * 42 + 5, by = y0 + sh + cav - 3, R = q % 2 ? BB : BC;
-        longBone(im, gx + 4, by, 16, 2, R, 2, { crown: false }); longBone(im, gx + 18, by - 2, 14, 2, R, 1.8, { crown: false });
-        for (let v = 0; v < 3; v++) glyph(im, gx + 24 + v * 4, by - 1, ['ab.', 'aab'], { a: idx(R, 1.8), b: idx(R, 2.6) });
-        boneEnd(im, gx + 6, by - 4, 5, 4, 'head', R, 1.8, q, { crown: false }); }
-      for (let x = 0; x < S; x++) { P(im, x, y0 + sh + cav, idx(TF, 4)); P(im, x, y0 + sh + cav + 1, idx(TF, 2.6)); } };
-    tier(0, 10, 3, 1); tier(27, 31, 2, 2);
-    return deepen(im, 27, 56);
+  // 13. formae (128): graves cut in the gallery floor, closed with thin slabs of warm grey peperino that ARE the walking line (lit
+  // along the top, a worn arris, joints between slabs of every length). Under them each grave's dark cut, tufa partitions between,
+  // and a body laid out in it: the skull turned to us, the spine, the pelvis, the long bones with their knobbed ends, a few
+  // fallen out of order. Under the graves the tufa the diggers cut down in lifts.
+  { k: 'os_floor_formae', title: 'Formae (128): grave slabs at the walking line, laid-out bones in the cuts, tufa in lifts below', kind: 'floor', paint() {
+    const S = 128, im = mkI(S); benchFace(im, { b: 2.4, seed: 151, ys: [27, 44, 62, 84, 104], dir0: 1, pores: 4, jit: 1.5, macro: false, gap: 7, mask: (x) => ((x >> 4) * 7) % 5 === 1, lipo: { min: 40, max: 90, step: 2, gaps: 0.25 } });
+    const PS = [HL[0], HL[1], DT[1], DT[2], CR[0], CR[1], GB[2], CR[2]], r = rng(152);
+    // the graves: cuts 30..40 long, partitions 5..8 of rock between
+    const graves = []; let x = 3; while (x < S - 20) { const w = Math.min(30 + Math.floor(r() * 11), S - x - 6); if (w < 24) break; graves.push([x, w]); x += w + 5 + Math.floor(r() * 4); }
+    for (let x = 0; x < S; x++) for (let y = 5; y < 26; y++) { const inG = graves.some(([g0, w]) => x >= g0 && x < g0 + w); if (!inG) { lift(im, x, y, y === 5 ? -2 : 0); continue; }
+      P(im, x, y, idx(DP, y < 8 ? 0 : y > 22 ? 2 : 1)); }
+    for (const [g0, w] of graves) { for (let y = 6; y < 26; y++) { lift(im, g0 - 1, y, 1); lift(im, g0 + w, y, -1); }                    // the partitions' cut faces: west lit, east in shade
+      for (let i = 0; i < w; i++) { P(im, g0 + i, 25, idx(TF, 2)); P(im, g0 + i, 26, idx(TF, 3)); } }
+    graves.forEach(([g0, w], q) => { const R = q % 2 ? BB : BW, by = 18, kind = q % 3;
+      if (kind === 2) {                                                                                                      // re-used: the old bones swept to one end in a heap
+        for (const [i, j, L, e] of [[2, 3, 12, ['k', 'b']], [6, 1, 14, ['h', 'k']], [1, -1, 10, ['b', 'k']], [10, -3, 9, ['k', 'h']]]) layBone(im, g0 + i, by + j, L, R, { ends: e, dim: true });
+        skull(im, g0 + w - 11, by - 5, { w: 8, R, b: 2.4, jaw: false, dim: true, chip: true }); return; }
+      const flip = kind === 1, X = (i, n = 0) => (flip ? g0 + w - i - n : g0 + i);
+      skull(im, X(1, 8), by - 6, { w: 8, R, b: 2.4, jaw: false, dim: true });
+      for (let v = 0; v < 4; v++) glyph(im, X(9 + v * 3, 2), by - 1 + (v % 2), ['ab', 'cc'], { a: idx(R, 2.6), b: idx(R, 3.2), c: idx(R, 1.6) });   // the spine, a bead at a time
+      glyph(im, X(20, 6), by - 3, ['.abba.', 'acccca', 'cc..cc'], { a: idx(R, 2.6), b: idx(R, 3.2), c: idx(R, 1.8) });                            // the pelvis
+      const L1 = Math.min(w - 26, 13), L2 = Math.min(w - 12, 17);
+      layBone(im, X(25, L1), by - 3, L1, R, { ends: flip ? ['k', 'h'] : ['h', 'k'], dim: true }); layBone(im, X(9, L2), by + 1, L2, R, { ends: ['k', 'h'], dim: true }); });
+    // the slabs: joints at their own places, 2 px of overhang onto the rock either side of a grave, a worn arris, lit along the walk
+    let sx = 0; const joints = []; while (sx < S) { joints.push(sx); sx += 22 + Math.floor(r() * 26); } if (S - joints[joints.length - 1] < 14) joints.pop();
+    for (let x = 0; x < S; x++) { const j = joints.includes(x), jr = joints.includes(x - 1);
+      for (let y = 0; y < 5; y++) P(im, x, y, j ? idx(HL, y < 1 ? 1 : 0) : idx(PS, y === 0 ? (hash(x >> 2, 0, 153) < 0.3 ? 5 : 4.6) : y === 1 ? 4 : y === 4 ? 2 : jr ? 4.6 : 3.6));
+    }
+    for (let x = 0; x < S; x++) lift(im, x, 5, -1);
+    return deepen(im, 28, 56);
   } },
 
   // 14. bone-meal: the floor of a charnel where the dead were sorted: a pale crust of bone dust lit along its top, under it laminated
@@ -66,34 +82,52 @@ export const ITEMS = [
     return deepen(im, 28, 46);
   } },
 
-  // 15. knucklebone paving: the short bones of sheep (metapodials, 6 tall) set on end in lime like setts, three tight courses; their
-  // worn knuckles make the walking line (one lit row, no joints across it), each bone lit on its east side, its knuckle a step paler,
-  // the courses breaking joint; the lime bedding, then the packed fill
-  { k: 'os_floor_knuckles', title: 'Knucklebone paving: one course of knuckle caps under a worn lit tread, lime bedding', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, DT, 1.6); tufa(im, 0, 16, S, S - 16, 2.6, 171, { pores: 6, grey: 0.4 });
-    const CAP = { 6: ['.3445.', '233445', '233344', '223334', '222333', '122223', '.1111.'], 5: ['.344.', '23345', '23344', '22334', '22233', '12223', '.111.'] };
-    for (let x = 0; x < S; x++) { for (let y = 1; y < 9; y++) P(im, x, y, idx(HL, 1)); for (let y = 9; y < 15; y++) P(im, x, y, idx(LM, hash(x >> 1, y, 172) < 0.25 ? 0 : 0.8)); P(im, x, 15, idx(DT, 0.6)); }
-    let x = 0; [6, 5, 5, 6, 5, 6, 5, 5, 6, 5].forEach((w, k) => { const R = hash(k, 1, 173) < 0.3 ? BB : BI;
-      CAP[w].forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] !== '.') P(im, x + i, 1 + j, idx(R, +row[i] - (hash(k, 2, 174) < 0.2 ? 0.6 : 0))); });
-      x += w + 1; });
-    topRows(im, [(x) => idx(BI, hash(x >> 2, 0, 175) < 0.3 ? 4 : 5)]);
-    return deepen(im, 24, 42);
+  // 15. knucklebone paving (128): sheep's knucklebones (astragali, 4..6 px, each its own size and tilt, the groove of its pulley
+  // across the top) packed in a warm lime in three courses with gaps of 0..2. The top course has been walked FLAT: its knuckles
+  // ground off level, so the walking line is a quiet band of worn bone faces and lime, held well below the lit stone of other floors;
+  // under the courses a lime bedding, then the tufa
+  { k: 'os_floor_knuckles', title: 'Knucklebone paving (128): astragali of every size and tilt in lime, the top course worn flat', kind: 'floor', paint() {
+    const S = 128, im = mkI(S); bedTufa(im, 2.2, 171, { macro: false, pores: 4 });
+    const F = field(172, S, 6, 6, 2), r = rng(173);
+    for (let y = 0; y < 26; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(y < 20 ? TG : DT, y < 20 ? (F(x, y) > 0.4 ? 1.6 : 1) : 2));     // the lime the knuckles were set in
+    for (let x = 0; x < S; x++) for (let y = 20; y < 24; y++) P(im, x, y, idx(y === 20 ? TG : DT, y === 20 ? 1 : F(x, y) > 0 ? 2 : 1));        // the bedding under them
+    const knuck = (cx, cy, w, h, ang, R, b, cut) => { const ca = Math.cos(ang), sa = Math.sin(ang), rad = Math.ceil(Math.max(w, h) / 2) + 1;
+      for (let j = -rad; j <= rad; j++) for (let i = -rad; i <= rad; i++) { const x = Math.round(cx) + i, y = Math.round(cy) + j; if (y < cut) continue;
+        const dx = x + 0.5 - cx, dy = y + 0.5 - cy, u = (dx * ca + dy * sa) / (w / 2), v = (-dx * sa + dy * ca) / (h / 2);
+        if (Math.abs(u) ** 3 + Math.abs(v) ** 3 >= 1 || (Math.abs(u) < 0.24 && Math.abs(v) > 0.5 && y !== cut)) continue;      // waisted: a notch top and bottom
+        let t = b + (v < -0.4 ? 1 : v > 0.45 ? -1 : 0) + (u > 0.5 ? 0.6 : u < -0.5 ? -0.6 : 0);
+        if (Math.abs(u) < 0.24) t -= 0.8;                                                                                    // the waist in shadow between the two lobes
+        if (y === cut) t = b + (Math.abs(u) < 0.24 ? 0 : 0.7);                                                               // ground flat by feet
+        P(im, x, y, idx(R, t)); tagSet(im, x, y, 2); } };
+    [[0, 3], [7, 4.5], [14, 4]].forEach(([y0, hh], c) => { let x = r() * 4;
+      while (x < S - 3) { const w = 5 + Math.floor(r() * 2), h = Math.min(w - 1, 4 + Math.floor(r() * 2)), g = Math.floor(r() * 3) * (r() < 0.7 ? 1 : 0), R = r() < 0.25 ? BB : BW;
+        const ang = c === 0 ? (r() - 0.5) * 0.3 : (r() - 0.5) * 0.9, cy = y0 + hh / 2 + (c ? (r() - 0.5) * 2 : 0.5);
+        knuck(x + w / 2, cy, w, h, ang, R, c === 0 ? 2.5 : 2.6 - c * 0.2, c === 0 ? 0 : -99); x += w + g; } });
+    for (let x = 0; x < S; x++) { if (!tagAt(im, x, 0)) P(im, x, 0, idx(DT, 3)); if (!tagAt(im, x, 1)) P(im, x, 1, idx(TG, 1)); }          // the lime between, trodden smooth
+    for (let y = 1; y < 22; y++) for (let x = 0; x < S; x++) if (!tagAt(im, x, y) && (tagAt(im, x, y - 1) || tagAt(im, x + 1, y - 1))) lift(im, x, y, -1);   // each knuckle's shadow
+    return deepen(im, 24, 44);
   } },
 
-  // 16. opus signinum: a skim of lime pink with crushed tile, smooth along its lit top; lamp oil dripped and soaked down into it in dark
-  // tongues; under the skim the bedding of broken roof tiles laid flat in courses, then rubble in mortar
-  { k: 'os_floor_signinum', title: 'Opus signinum: grey lime matrix with angular tile chips, lamp oil soaked in', kind: 'floor', paint() {
-    const S = 64, im = mkI(S, LM, 1), r = rng(181), F = field(182, S, 4, 5, 2);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(LM, F(x, y) < -0.4 ? 0.4 : 1));
-    pores(im, 0, 4, S, S - 4, 183, 10);
-    for (let k = 0; k < 26; k++) { const x = Math.floor(r() * S), y = 4 + Math.floor(r() * (S - 6)); P(im, x, y, idx(LM, 2)); P(im, x + 1, y, idx(LM, 2)); P(im, x, y + 1, idx(LM, 1)); }   // lumps of unslaked lime
-    const CH = [['ab', 'b.'], ['ab.', '.bb'], ['a.', 'bb'], ['aab'], ['ab', '.b'], ['.a', 'bb']];
-    for (let k = 0; k < 70; k++) { const x = Math.floor(r() * S), y = 5 + Math.floor(r() * (S - 7)), g = CH[Math.floor(r() * CH.length)], hi = r() < 0.5;
-      glyph(im, x, y, g, { a: idx(RU, hi ? 2 : 1.4), b: idx(RU, hi ? 1.4 : 1) }); }
-    topRows(im, [() => idx(LM, 2.6), () => idx(LM, 2), () => idx(LM, 1)]);
-    for (const [x, w, l] of [[10, 4, 7], [37, 5, 10], [55, 3, 5]]) { for (let i = 0; i < w; i++) { lift(im, x + i, 1, -1); lift(im, x + i, 2, -1); }      // the oil a lamp dripped: a stain on the walk,
-      for (let j = 3; j < l; j++) lift(im, x + 1 + (j % 3 === 0 ? 1 : 0), j, -1); }                                                               // and a tongue soaked down into the matrix
-    return deepen(im, 8, 26);
+  // 16. opus signinum (128): a skim of lime turned pink by the tile dust in it, CRUSHED TILE through it in 2..3 px chips, thick in
+  // some stretches and thin in others; smooth along its lit top. Under the skim its bed, then the rudus: broken roof tiles laid flat in
+  // courses in a brown mortar, then rubble
+  { k: 'os_floor_signinum', title: 'Opus signinum (128): pink lime with crushed tile in clusters, over a bed of flat tile shards', kind: 'floor', paint() {
+    const S = 128, im = mkI(S); bedTufa(im, 1.8, 181, { macro: false, pores: 3 });
+    const F = field(182, S, 6, 6, 3), Fz = field(183, S, 3, 3, 1), r = rng(184), SK = 13;
+    for (let y = 0; y < SK; y++) for (let x = 0; x < S; x++) P(im, x, y, F(x, y) + Fz(x * 3, y * 3) * 0.3 < -0.5 ? idx(TG, 1) : idx(HL, 4));
+    const CH = [['ab', 'bb'], ['aab', 'bb.'], ['ab.', '.bb'], ['ab', 'b.'], ['aa', '.b'], ['a.', 'ab', '.b']];
+    const chips = (gap, sd, gate) => { for (const [x, y] of darts(S, 0, 2, S, SK - 4, gap, sd, 24, S)) { if (!gate(x, y)) continue; const g = CH[Math.floor(r() * CH.length)], q = r();
+      glyph(im, Math.round(x), Math.round(y), g, q < 0.45 ? { a: idx(FS, 4), b: idx(FS, 3) } : q < 0.8 ? { a: idx(RU, 1), b: idx(BT, 1) } : { a: idx(FS, 3), b: idx(FS, 2) }); } };
+    chips(4, 185, (x, y) => Fz(x, y) > -0.9); chips(3, 186, (x, y) => Fz(x, y) > 0.25);                                                // thin here, thick there
+    for (let x = 0; x < S; x++) { P(im, x, 0, idx(HL, F(x, 0) > 0.2 ? 5 : 4)); P(im, x, 1, idx(HL, 4)); if (G(im, x, 2) === idx(HL, 4)) P(im, x, 2, idx(TG, 1)); }  // the smoothed top
+    for (let x = 0; x < S; x++) { P(im, x, SK, idx(DT, 1)); P(im, x, SK + 1, idx(DT, 2)); }
+    // the rudus: flat shards of roof tile in courses, lit along their tops, in brown mortar
+    for (let y = SK + 2; y < SK + 16; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(DT, F(x, y) > 0.3 ? 2 : 1));
+    [SK + 3, SK + 7, SK + 11].forEach((y0, c) => { let x = r() * 6;
+      while (x < S - 4) { const w = 6 + Math.floor(r() * 12), dy = Math.round((r() - 0.5) * 1.6), R = r() < 0.5 ? FS : BT, b = R === FS ? 2.4 : 1.4;
+        for (let i = 0; i < w; i++) { const step = i > w * 0.6 && r() < 0.05 ? 1 : 0; P(im, x + i, y0 + dy, idx(R, b + 1)); P(im, x + i, y0 + dy + 1, idx(R, b)); if (c < 2 || i % 5) P(im, x + i, y0 + dy + 2 + step, idx(R, b - 1)); }
+        x += w + 1 + Math.floor(r() * 3); } });
+    return deepen(im, 30, 48);
   } },
 
   // 17. a seep: water creeps out of the tufa and lies in a thin skin, level, one cool sheen row with broken reflections; under it the
@@ -110,21 +144,18 @@ export const ITEMS = [
     return deepen(im, 30, 46);
   } },
 
-  // 18. the steps' mass: the hard grey crust the diggers left as their tread (granular, lapilli in it), lit along the top, then the
-  // golden tufa below cut down in lifts, each lift's floor a step lower than the last where they lowered the gallery, the risers of
-  // those old steps left in the section with their pick marks
-  { k: 'os_floor_cut_lifts', title: 'Cut lifts: a grey hard-crust tread over tufa lowered in stepped lifts', kind: 'floor', paint() {
-    const S = 64, im = mkI(S); tufa(im, 0, 10, S, S - 10, 3.1, 201, { pores: 4, grey: 0.1 });
-    const lifts = [10, 22, 33, 45, 55];
-    lifts.forEach((y0, k) => { const step = (k * 23 + 11) % S, rise = 2 + (k % 2);
-      for (let x = 0; x < S; x++) { const y = y0 + (((x - step + S) % S) < 32 ? 0 : rise); lift(im, x, y, -2); lift(im, x, y + 1, 1); }
-      for (const sx of [step, (step + 32) % S]) for (let j = 0; j <= rise; j++) { lift(im, sx, y0 + j, -1); lift(im, sx - 1, y0 + j, 1); }
-      for (let q = 0; q < 3; q++) gougeCluster(im, Math.floor(hash(q, k, 202) * S), y0 + 3, k % 2 ? 1 : -1, 202 + k * 5 + q); });
-    const F = field(203, S, 4, 5, 4);
-    for (let y = 0; y < 10; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(TG, (F(x, y) > 0.3 ? 3 : 2.4) - (y > 6 ? 0.6 : 0)));
-    const r = rng(204); for (let k = 0; k < 30; k++) { const x = Math.floor(r() * S), y = 2 + Math.floor(r() * 7), q = r(); if (q < 0.5) { P(im, x, y, idx(TG, 1)); P(im, x + 1, y, idx(TG, 1)); P(im, x, y + 1, idx(TG, 3)); } else { P(im, x, y, idx(LM, 2)); P(im, x + 1, y, idx(LM, 1)); } }
-    topRows(im, [(x) => idx(TG, 4), () => idx(TG, 3)]);
-    for (let x = 0; x < S; x++) { P(im, x, 9, idx(TG, 1)); }
+  // 18. the steps' mass (128): the hard crust the diggers left as their tread (granular, grit in 2 px lumps, lit along the top), then
+  // the golden tufa below cut down in LIFTS: each lift a rounded bench whose lip wanders and steps where the digger started a new
+  // run (short dark returns at the steps), its face cut in strokes leaning the opposite way from the lift above, one lift left in
+  // the coarse first cut. No long straight lines: those read as planks.
+  { k: 'os_floor_cut_lifts', title: 'Cut lifts (128): a gritty crust tread over tufa lowered in wandering, stepped, pick-cut lifts', kind: 'floor', paint() {
+    const S = 128, im = mkI(S); benchFace(im, { b: 2.4, seed: 201, ys: [10, 27, 50, 78, 104], dir0: 1, gap: 6, pores: 4, jit: 2.2, macro: false, lensGap: 40, mask: (x, y) => y > 40, lipo: { min: 16, max: 40, step: 4, gaps: 0.2 } });
+    // a few pick scars left in the visible face, each its own length and lean (never a row of them)
+    for (const [x, y, len, a] of [[18, 17, 11, 1.0], [63, 36, 14, 2.2], [101, 19, 8, 2.0], [36, 41, 9, 0.9], [117, 31, 12, 2.3]]) stroke(im, x, y, len, a, { d: -2, wide: 0.8 });
+    const F = field(203, S, 6, 5, 4), r = rng(204), CR8 = [];
+    for (let x = 0; x < S; x++) { const d = 8 + Math.round(F(x, 0) * 2); CR8.push(d); for (let y = 0; y < d; y++) P(im, x, y, idx(TG, (F(x, y) > 0.35 ? 2.6 : 2) - (y > d - 3 ? 0.6 : 0))); P(im, x, d, idx(TG, 0.6)); }
+    for (const [x, y, g] of [[14, 3, ['ab.', 'bbb']], [49, 5, ['ab', 'bb']], [83, 2, ['.ab', 'abb', 'bb.']], [97, 5, ['ab']], [121, 4, ['abb', '.bb']]]) glyph(im, x, y, g, { a: idx(TG, 3), b: idx(TG, 1) });   // lumps of lapilli in the crust
+    for (let x = 0; x < S; x++) { P(im, x, 0, idx(TG, hash(x >> 2, 0, 206) < 0.3 ? 3 : 3.4)); P(im, x, 1, idx(TG, 2.6)); }
     return deepen(im, 30, 46);
   } },
 

@@ -1,7 +1,7 @@
 // The Ossuary Catacombs, LARGE B: the sexton's bell frame, the ossuary stack, the arcosolium (roster in _large_a.mjs).
 import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, shade, step, tufa, lump, spoil, knob, boneGrid, boneCourses, skull, skullCourse, longBone, boneCurve, vertebra,
   stone, moulding, post, beam, strut, bar, rivet, ring, rust, chain, lamp, pan, bell, drape, crack, soot,
-  H, cl, idx, TF, BN, DS, PL, CY, FR, OC, VG, LF, DP, WD, BK, I, BZ, FL, DT, RU, CP, E, Z, Img } from './_large_kit.mjs';
+  H, cl, idx, TF, BN, DS, PL, CY, FR, OC, VG, LF, DP, WD, BK, I, BZ, FL, DT, RU, CP, E, Z, Img, ivorySkull, IV } from './_large_kit.mjs';
 
 // ---------------------------------------------------------------- the sexton's bell frame (the castle's device)
 // Oak: a sill on two tufa pad stones, two posts with raking braces from the sill's ends and knee braces under a cap; the bell's headstock
@@ -93,20 +93,27 @@ const ossuaryStack = () => mk(128, 78, (img) => {
 });
 
 // ---------------------------------------------------------------- the arcosolium
-// a two-handled cup (a kantharos) painted in yellow ochre with dark lines, its foot on (cx, yb)
-function kantharos(img, cx, yb) { const C = OC;
-  for (let j = 0; j < 3; j++) hl(img, cx - 1 - (j === 2 ? 1 : 0), yb - 1 - j, 3 + (j === 2 ? 2 : 0), C[j === 2 ? 2 : 1]);                     // foot and stem
-  for (let j = 0; j < 7; j++) { const hw = 2 + Math.round(Math.sin(Math.min(1, (j + 1) / 7) * Math.PI * 0.55) * 3.5); for (let i = -hw; i <= hw; i++) img.px(cx + i, yb - 4 - j, C[i > hw - 2 ? 3 : i < -hw + 1 ? 1 : 2]); }
-  hl(img, cx - 6, yb - 11, 13, C[3]); hl(img, cx - 5, yb - 12, 11, C[1]);
-  for (const s of [-1, 1]) { for (const [i, j] of [[7, 10], [8, 9], [8, 8], [8, 7], [7, 6]]) img.px(cx + s * i, yb - j, C[1]); } }
-// a dove standing side-on (7 x 5) facing `dir`, in lime with a grey wing
-function dove(img, x, y, dir) { const g = ['......xx', '.....xXX', '.oxxxXXx', 'oxXXXXx.', '.ooxxx..', '...h.h..'], P = { x: E.limeH[1], X: E.limeH[2], o: E.limeH[0], h: FR[2] };
-  g.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[dir > 0 ? r.length - 1 - i : i]; if (ch !== '.') img.px(x + i, y + j, P[ch]); } });
-  img.px(dir > 0 ? x + 6 : x + 1, y + 1, DT[0]); img.px(dir > 0 ? x + 8 : x - 1, y + 1, OC[2]); }
-// a vine tendril from (x, y) curling: a dark green stem, leaves in 2..3 px clusters, a bunch of grapes now and then
-function vine(img, pts, seed) { boneCurve(img, pts, { w: 1, b: 1, R: [LF[1], LF[2], VG[0], VG[1]] });
-  for (let k = 1; k < pts.length; k++) { const [x, y] = pts[k].map(Math.round), s = H(k, seed, 1) > 0.5 ? 1 : -1; img.px(x + s, y - 1, VG[1]); img.px(x + s * 2, y - 1, VG[2]); img.px(x + s, y, VG[0]);
-    if (H(k, seed, 2) > 0.62) for (const [i, j] of [[0, 1], [1, 1], [0, 2], [1, 2], [0, 3]]) img.px(x - s + i * -s, y + j, (i + j) % 2 ? CP[1] : CP[2]); } }
+// THIS arcosolium's own picture (the strips and the chapel have theirs): an ORANT in its lunette, a veiled woman praying with her hands raised,
+// between two olive trees on a ground of roses, flaking to the tufa; its chest is closed by a peperino slab SMASHED in by robbers long ago, the
+// bones of the dead heaped in the dark behind the hole and the shards at its foot.
+// the orant standing on the ground line gy at cx, painted in the flat way of the catacomb painters (two or three tones a colour, no modelling):
+// a red-ochre dalmatic with dark clavi and wide sleeves hanging from the raised arms, an ochre veil to the shoulders, a terracotta face and hands
+function orant(img, cx, gy) { const P = (x, y, c) => img.px(x, y, c);
+  for (let j = 2; j <= 14; j++) { const hw = 2.5 + (14 - j) / 12 * 2.2, y = gy - j; for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) P(x, y, x >= Math.round(cx + hw) ? FR[4] : x <= Math.round(cx - hw) ? FR[2] : j === 2 ? FR[2] : FR[3]); }
+  for (let j = 3; j <= 13; j++) { P(cx - 1, gy - j, FR[1]); P(cx + 1, gy - j, j < 6 ? FR[2] : FR[1]); }
+  P(cx - 2, gy - 1, FR[1]); P(cx - 1, gy - 1, FR[1]); P(cx + 1, gy - 1, FR[1]); P(cx + 2, gy - 1, FR[1]);
+  for (const s of [-1, 1]) { // the wide sleeve hanging under each raised arm, the forearm and the open hand above it
+    for (let k = 0; k <= 4; k++) { const x = cx + s * (3 + k), yt = gy - 14 - Math.round(k * 0.8); for (let y = yt; y <= gy - 13 + (k > 2 ? 1 : 0); y++) P(x, y, s > 0 ? (y === yt ? FR[4] : FR[3]) : (y === yt ? FR[3] : FR[2])); }
+    for (let k = 0; k < 4; k++) P(cx + s * 7 + (k > 1 ? s : 0), gy - 18 - k, s > 0 ? CY[4] : CY[3]);
+    P(cx + s * 8, gy - 22, CY[4]); P(cx + s * 9, gy - 22, CY[3]); P(cx + s * 8, gy - 23, CY[4]); }
+  for (let j = 15; j <= 20; j++) for (let x = cx - 2; x <= cx + 2; x++) P(x, gy - j, x === cx + 2 ? OC[3] : x === cx - 2 ? OC[1] : OC[2]);
+  for (let x = cx - 1; x <= cx + 1; x++) { P(x, gy - 21, OC[x > cx ? 3 : 2]); for (let j = 17; j <= 19; j++) P(x, gy - j, x > cx ? CY[4] : CY[3]); }
+  P(cx - 1, gy - 18, DT[1]); P(cx + 1, gy - 18, DT[1]); P(cx, gy - 16, OC[1]); }
+// a little olive tree painted on the ground line: a forked ochre-brown trunk, a crown of three solid green-earth lumps with notches, a few olives
+function olive(img, x, gy, s) { for (let j = 1; j <= 7; j++) img.px(x + (j > 4 ? s : 0), gy - j, j > 5 ? OC[1] : CY[1]); img.px(x - s, gy - 6, CY[1]); img.px(x - s, gy - 7, CY[1]);
+  for (const [ox, oy, rx, ry] of [[-3, -10, 3.4, 2.6], [2, -11, 3.6, 2.8], [0, -14, 3, 2.4]]) for (let y = Math.floor(gy + oy - ry); y <= gy + oy + ry; y++) for (let xx = Math.floor(x + ox - rx); xx <= x + ox + rx; xx++) {
+    const u = (xx + 0.5 - x - ox) / rx, v = (y + 0.5 - gy - oy) / ry; if (u * u + v * v > 1 || (u * u + v * v > 0.6 && H(xx, y, 71 + s) > 0.7)) continue; img.px(xx, y, v < -0.35 && u > -0.2 ? VG[2] : v > 0.4 ? VG[0] : VG[1]); }
+  for (const [ox, oy] of [[-2, -9], [3, -10], [0, -13]]) img.px(x + ox, gy + oy, LF[1]); }
 const arcosolium = () => mk(96, 100, (img) => {
   const yb = 99, cx = 48, spring = 55, r = 33, ri = 33, ro = 41, x0 = cx - ri, x1 = cx + ri;
   // the tufa rim round the niche: the jambs below the springing and the arch's rim, rock-cut (pick bands), rounded on its outer edge
@@ -122,31 +129,41 @@ const arcosolium = () => mk(96, 100, (img) => {
   // the niche: the lunette behind (plaster over tufa, frescoed), shadowed under the arch's head and the right jamb
   for (let y = 10; y < spring + 5; y++) for (let x = x0; x <= x1; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - spring, d = y < spring ? Math.hypot(dx, dy) : Math.abs(dx); if (d >= ri) continue;
     let c = PL[2]; if (d > ri - 4 || dx > ri - 7) c = PL[1]; if (d > ri - 1.5) c = PL[0]; img.px(x, y, c); }
-  // the fresco: a red-ochre frame line round the lunette, a kantharos on the ground line, vines curling up out of it, two doves at its lips
+  // the fresco: a red-ochre frame line round the lunette and its ground band; the orant in the middle between two olive trees, roses scattered
+  // on the ground at their feet
   for (let a = Math.PI; a <= 2 * Math.PI; a += 0.01) on(img, Math.round(cx + Math.cos(a) * (ri - 4)), Math.round(spring + Math.sin(a) * (ri - 4)), FR[3]);
   hl(img, x0 + 4, spring, ri * 2 - 7, FR[3]); hl(img, x0 + 4, spring + 1, ri * 2 - 7, FR[2]);
-  kantharos(img, cx, spring - 1);
-  vine(img, [[cx - 6, spring - 11], [cx - 12, spring - 16], [cx - 19, spring - 13], [cx - 22, spring - 20], [cx - 17, spring - 26], [cx - 10, spring - 24]], 3);
-  vine(img, [[cx + 6, spring - 11], [cx + 12, spring - 17], [cx + 20, spring - 14], [cx + 23, spring - 21], [cx + 17, spring - 27], [cx + 9, spring - 25]], 5);
-  vine(img, [[cx - 1, spring - 13], [cx - 2, spring - 20], [cx + 1, spring - 26]], 7);
-  dove(img, cx - 16, spring - 7, 1); dove(img, cx + 8, spring - 7, -1);
+  orant(img, cx, spring - 1); olive(img, cx - 17, spring - 1, -1); olive(img, cx + 17, spring - 1, 1);
+  for (const x of [cx - 25, cx - 11, cx - 8, cx + 9, cx + 12, cx + 24]) { img.px(x, spring - 2, VG[1]); img.px(x, spring - 3, (x & 1) ? FR[4] : FR[3]); }
   // the flaking: plaster lost in patches, the tufa under it showing with a pale broken edge
   // (each flake a ragged run of 2 x 2 cells grown from a seed, its broken plaster edge a pale line along its top and right)
   const lost = new Set();
-  for (const [fx, fy, n, s] of [[cx + 20, spring - 8, 9, 1], [cx - 25, spring - 5, 6, 2], [cx - 6, spring - 29, 8, 3], [cx + 27, spring - 17, 5, 4], [cx - 18, spring - 22, 4, 5]]) {
+  for (const [fx, fy, n, s] of [[cx + 21, spring - 10, 16, 1], [cx + 25, spring - 20, 9, 6], [cx - 26, spring - 6, 6, 2], [cx - 9, spring - 29, 8, 3], [cx - 4, spring - 3, 3, 4], [cx - 20, spring - 22, 4, 5]]) {
     let gx = fx >> 1, gy = fy >> 1; for (let k = 0; k < n; k++) { lost.add(gx + ',' + gy); const r = H(k, s, 7); if (r < 0.4) gx += H(k, s, 8) > 0.5 ? 1 : -1; else if (r < 0.7) gy += H(k, s, 9) > 0.6 ? 1 : -1; else { lost.add((gx + 1) + ',' + gy); gx -= 1; } } }
   const isLost = (x, y) => lost.has((x >> 1) + ',' + (y >> 1));
   for (let y = 10; y < spring; y++) for (let x = x0; x <= x1; x++) { if (!isLost(x, y) || !img.a(x, y)) continue; const g = img.get(x, y); if (TF.includes(g) && g !== TF[2]) continue;
     img.px(x, y, !isLost(x, y - 1) ? PL[1] : !isLost(x - 1, y) ? TF[2] : TF[(x + y) % 5 === 0 ? 3 : 4]); }
   // the mensa: a slab over the tomb, projecting a pixel, lit along its top
   stone(img, x0 - 2, spring + 3, ri * 2 + 5, 4, { b: 5, tool: false, hi: 2 }); hl(img, x0 - 2, spring + 6, ri * 2 + 5, DS[2]);
-  // the tomb chest's front under it: plaster painted as a panel (a red-ochre frame, a green-earth inner line), a hole broken through it
-  for (let y = spring + 7; y < yb - 2; y++) for (let x = x0; x <= x1; x++) img.px(x, y, x === x0 ? PL[0] : x === x1 ? PL[3] : y === spring + 7 ? PL[0] : PL[2]);
-  for (let x = x0 + 4; x <= x1 - 4; x++) { img.px(x, spring + 10, FR[3]); img.px(x, yb - 6, FR[3]); } for (let y = spring + 10; y <= yb - 6; y++) { img.px(x0 + 4, y, FR[3]); img.px(x1 - 4, y, FR[3]); }
-  for (let x = x0 + 7; x <= x1 - 7; x++) { img.px(x, spring + 13, VG[1]); img.px(x, yb - 9, VG[1]); } for (let y = spring + 13; y <= yb - 9; y++) { img.px(x0 + 7, y, VG[1]); img.px(x1 - 7, y, VG[1]); }
-  const hx = cx + 4, hy = spring + 22;
-  for (let y = hy - 8; y <= hy + 7; y++) for (let x = hx - 11; x <= hx + 11; x++) { const u = (x + 0.5 - hx) / 11, v = (y + 0.5 - hy) / 8, n = Math.abs(u) ** 1.6 + Math.abs(v) ** 1.6 + (H(x >> 1, y >> 1, 9) - 0.5) * 0.35; if (n > 1) continue; img.px(x, y, n > 0.82 ? TF[4] : n > 0.7 ? TF[2] : DP[0]); }
-  for (let k = 0, xx = hx - 8; xx < hx + 6; k++) { const kind = [1, 0, 2, 4][k % 4]; xx += knob(img, xx, hy + 1 + (k % 2), kind, { d: -2, dim: true }) + 1; }
+  // the tomb chest's front under it: a peperino closing slab, smashed in: only its right end and the lower part stand, the break a
+  // jagged line (fresh stone paler where it faces up and right, dark under its lips); through the hole the dark of the tomb and the bones in
+  // it, lit only where the light gets in over the break: a skull on its side, a thighbone across, ribs and knuckle ends heaped
+  const ct = spring + 7, cb = yb, W = ri * 2 + 1;
+  stone(img, x0, ct, W, cb - ct + 1, { b: 5, hi: 1, seed: 31 });
+  const brk = (x) => { const u = (x - x0) / W; if (u < 0.05 || u > 0.86) return ct - 1; const d = u < 0.6 ? 25 : 25 * (1 - (u - 0.6) / 0.26); return ct + Math.round(d * Math.min(1, (u - 0.05) / 0.09) + (H(x >> 1, 3, 37) - 0.5) * 3); };
+  const holeAt = (x, y) => y >= ct && y <= brk(x) && x > x0 && x < x0 + W - 1;
+  for (let y = ct; y <= cb; y++) for (let x = x0; x < x0 + W; x++) if (holeAt(x, y)) img.px(x, y, y < ct + 4 ? DP[0] : DP[1]);
+  const bones = new Img(96, 100);
+  longBone(bones, x0 + 9, ct + 21, x0 + 36, ct + 16, { b: 3, w: 3, R: IV });
+  for (let k = 0; k < 5; k++) boneCurve(bones, [[x0 + 24 + k * 3, ct + 24], [x0 + 26 + k * 3, ct + 19], [x0 + 30 + k * 3, ct + 17]], { w: 1, b: 2, R: IV });
+  ivorySkull(bones, x0 + 13, ct + 13, 3, -2); for (let k = 0, xx = x0 + 38; xx < x0 + 52; k++) xx += knob(bones, xx, ct + 20 - (k % 2), [1, 0, 4, 2][k % 4], { R: IV, d: -2, dim: true }) + 1;
+  for (let y = ct; y <= cb; y++) for (let x = x0; x < x0 + W; x++) if (holeAt(x, y) && bones.a(x, y)) { const lit = y > ct + 6 && x > x0 + 8 && x < x0 + 44; img.px(x, y, step(bones.get(x, y), lit ? -1 : -2)); }
+  for (let x = x0; x < x0 + W; x++) { const y = brk(x); if (y < ct) continue; if (img.a(x, y + 1) && !holeAt(x, y + 1)) img.px(x, y + 1, DS[6]); if (holeAt(x, y) && !holeAt(x + 1, y) && x + 1 < x0 + W) img.px(x + 1, y, DS[6]); }
+  // a palm frond cut in the slab's surviving end, worn; damp up its foot
+  for (let j = 0; j < 12; j++) { const X = x0 + W - 8, Y = cb - 4 - j; img.px(X, Y, DS[3]); if (j > 2 && j % 3 === 0) { img.px(X - 1, Y - 1, DS[3]); img.px(X - 2, Y - 2, DS[3]); img.px(X + 1, Y - 1, DS[3]); img.px(X + 2, Y - 2, DS[3]); } }
+  for (let x = x0 + 1; x < x0 + W - 1; x++) if (H(x >> 2, 9, 33) > 0.4) on(img, x, cb - 1, DS[3]);
+  // two shards of the slab fallen in on the bones, their broken faces up
+  for (const [sx, sy, w] of [[x0 + 5, ct + 22, 7], [x0 + 44, ct + 21, 5]]) for (let j = 0; j < 3; j++) for (let i = j; i < w - j; i++) img.px(sx + i, sy + j, idx(DS, 5 + (j === 0 ? 1 : -1) + (i === w - 1 - j ? 1 : 0)));
   // a clay lamp left on the mensa (unlit, its wick black), soot licked up the lunette above where lamps once burned
   lamp(img, x0 + 6, spring + 2, { lit: false, b: 2 });
   for (let j = 0; j < 12; j++) { const hw = j < 3 ? 1 : j < 8 ? 2 : 1; for (let i = -hw; i <= hw; i++) { const X = x0 + 11 + i + (j > 6 ? 1 : 0), Y = spring - 1 - j; if (img.a(X, Y)) img.px(X, Y, step(img.get(X, Y), j < 5 && Math.abs(i) < 1 ? -2 : -1)); } }
@@ -157,5 +174,5 @@ const arcosolium = () => mk(96, 100, (img) => {
 export const ITEMS = [
   lg('lg_bell_frame', 'The sexton\'s bell frame (the castle\'s bell): oak posts on tufa pad stones, a sill with raking braces, knee braces under a pegged cap, a headstock in iron bearings with the bronze bell (cracked, its lip 58 over the floor) hung by strap irons, an iron lever off the headstock with the rope through a guide eye to a striped sally', 'floor', bellFrame),
   lg('lg_ossuary_stack', 'A stack of lidded stone ossuaries on two oak bearers (3, 2, 1): chip-carved hexafoil rosettes, zigzag borders, a tomb-gate relief, a red-ochre painted frame with worn strokes; flat, gabled and vaulted lids; the top one open with long-bone ends packed in, its lid leant on end against the stack', 'floor', ossuaryStack),
-  lg('lg_arcosolium', 'An arcosolium cut in the tufa: a rock-cut rim with a red-ochre border round the arch (crown 78 over the floor), the lunette frescoed with a kantharos, vines and grapes and two doves (flaking to the tufa), the tomb chest under it with its mensa slab (top 41) and a painted panel broken open on the bones; an unlit clay lamp and old soot on the mensa', 'floor', arcosolium),
+  lg('lg_arcosolium', 'An arcosolium cut in the tufa: a rock-cut rim with a red-ochre border round the arch (crown 78 over the floor), the lunette frescoed with an orant (a veiled woman praying, hands raised) between two olive trees on a ground of roses, flaking to the tufa; the tomb chest under its mensa slab (top 41) closed by a peperino slab smashed in by robbers, the bones heaped in the dark behind the hole, two shards fallen in on them; an unlit clay lamp and old soot on the mensa', 'floor', arcosolium),
 ];

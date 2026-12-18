@@ -7,30 +7,41 @@ import { mk, item, shape, cy, tufa, heap, longBone, clayLamp, post, beam, pole, 
 function slab(img, x0, y0, x1, y1, th, R, b) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2;
   for (let s = 0; s <= n; s++) { const t = s / n, x = Math.round(x0 + (x1 - x0) * t), y = Math.round(y0 + (y1 - y0) * t); for (let j = 0; j < th; j++) img.px(x, y + j, idx(R, b + (j === 0 ? 2 : j === th - 1 ? -1 : 0))); } }
 
-// 26 the register of the dead: an oak lectern on a cross foot, its desk at 17 degrees carrying the great book lying open, chained to the post
-const registerLectern = () => mk(30, 49, (img) => {
-  const yb = 48, cx = 14;
-  // the cross foot: a sole beam with a short foot block at each end, the post's stub mortised into it
-  beam(img, 3, yb - 3, 23, 3, WD, 2, { seed: 3 }); post(img, 2, yb - 1, 4, 2, WD, 2); post(img, 22, yb - 1, 5, 2, WD, 2);
-  for (const [x, y] of [[cx - 4, yb - 4], [cx + 4, yb - 4]]) { img.px(x, y, WD[3]); img.px(x + 1, y, WD[4]); }
-  // the post, chamfered, with a turned collar under the desk and a ring for the chain
-  post(img, cx - 2, 16, 5, yb - 19, WD, 2, { seed: 4 }); for (let j = 16; j < yb - 3; j++) img.px(cx - 2, j, WD[1]);
-  for (const y of [15, 30]) for (let i = -3; i <= 3; i++) { img.px(cx + i, y, WD[i > 0 ? 4 : 3]); img.px(cx + i, y + 1, WD[1]); }
-  img.px(cx + 3, 24, I[3]); img.px(cx + 4, 23, I[4]); img.px(cx + 4, 25, I[2]); img.px(cx + 5, 24, I[3]);
-  // the desk: a board at 17 degrees, down to the left, a stop lip standing up at its foot, a bearer block on the collar; on it the register
-  // lies open: dark calf boards under two pale page blocks rising from the gutter in a shallow V, the upper page lit
-  const cx0 = 15, cy0 = 11.5, an = 17 * Math.PI / 180, ux = Math.cos(an), uy = -Math.sin(an), nx = -Math.sin(an), ny = -Math.cos(an);
-  post(img, cx - 3, 13, 7, 3, WD, 1, { top: false });
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 30; x++) { const qx = x + 0.5 - cx0, qy = y + 0.5 - cy0, u = qx * ux + qy * uy, v = qx * nx + qy * ny;
-    if (u >= -12 && u <= 12 && v <= 0 && v > -3) img.px(x, y, v > -1 ? WD[4] : v > -2 ? WD[2] : WD[1]);
-    else if (u >= -13.2 && u < -11.8 && v > -3 && v <= 2.2) img.px(x, y, v > 1.2 ? WD[4] : WD[2]);
-    else if (Math.abs(u) <= 10.6 && v > 0 && v <= 1) img.px(x, y, Math.abs(u) > 9.8 ? BZ[3] : BT[1]);
-    else if (Math.abs(u) <= 9.8 && v > 1) { const top = 2.2 + Math.abs(u) * 0.22, gut = Math.abs(u) < 0.8; if (v > top) continue; if (gut) { img.px(x, y, DT[1]); continue; }
-      img.px(x, y, v > top - 1 ? (u > 0 ? CRM[2] : CRM[1]) : (Math.round(Math.abs(u)) % 3 === 0 ? CRM[0] : CRM[1])); } }
-  // the chain: links from the lower board down to the ring on the post
-  for (let k = 0; k < 6; k++) { const x = Math.round(7 + k * 1.4), y = 16 + k * 1.6; img.px(x, Math.round(y), I[k % 2 ? 3 : 4]); if (k % 2 === 0) img.px(x + 1, Math.round(y), I[2]); }
-  for (const [x, y] of [[15, 26], [16, 25], [17, 24]]) img.px(x, y, I[3]);
+// 26 the register of the dead, seen from the front as he walks past it: an oak lectern on a cross foot (its forward foot's end toward us), a
+//    chamfered post with two turned collars, and the desk sloping toward us, its face seen from above, a stop lip along its lower edge; the
+//    great book lies open on it against the lip (two page blocks 10 x 7, bowed up to the gutter, the fore-edges of the leaves at the sides,
+//    lines of a clerk's hand on them as faint broken strokes), its calf boards showing round them, a ribbon over the lip, a chain from the
+//    lower board to a ring on the post
+const registerLectern = () => mk(30, 48, (img) => {
+  const yb = 47, cx = 14;
+  // the cross foot: the sole beam across with a block at each end, the forward foot's end grain toward us under the post
+  beam(img, 4, yb - 2, 22, 3, WD, 2, { seed: 3 }); post(img, 3, yb - 3, 4, 4, WD, 2); post(img, 23, yb - 3, 4, 4, WD, 3);
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) img.px(cx - 3 + i, yb - 3 + j, idx(WD, 3 + (j === 0 ? 1 : 0) - (i === 0 ? 1 : 0) + (i === 5 ? 1 : 0)));
+  for (const [x, y] of [[cx - 1, yb - 2], [cx, yb - 1]]) img.px(x, y, WD[2]);
+  // the post, chamfered (a dark west arris, a lit east one), with turned collars under the desk and above the foot, the chain's ring on it
+  post(img, cx - 2, 21, 6, yb - 24, WD, 2, { seed: 4 }); for (let j = 21; j < yb - 3; j++) { img.px(cx - 2, j, WD[1]); img.px(cx + 3, j, WD[4]); }
+  for (const y of [22, 38]) for (let i = -3; i <= 4; i++) { img.px(cx + i, y, WD[i > 1 ? 4 : 3]); img.px(cx + i, y + 1, WD[i > 1 ? 2 : 1]); }
+  K2ring(img, cx + 5, 30);
+  // the desk: its sloping face seen from above (the far edge narrower), grain along it; the apron under it and a bearer block on the post
+  for (let y = 9; y <= 17; y++) { const t = (y - 9) / 8, x0 = Math.round(4 - t * 2), x1 = Math.round(25 + t * 2); for (let x = x0; x <= x1; x++) img.px(x, y, x === x1 ? WD[3] : x === x0 ? WD[1] : (H(x >> 2, y, 5) > 0.82 ? WD[1] : WD[2])); }
+  for (let x = 3; x <= 26; x++) img.px(x, 9, x > 18 ? WD[4] : WD[3]);
+  for (let y = 19; y <= 21; y++) for (let x = 5; x <= 24; x++) img.px(x, y, y === 21 ? WD[0] : x === 24 ? WD[2] : WD[1]);
+  post(img, cx - 3, 20, 8, 2, WD, 1, { top: false });
+  // the register: calf boards (dark, a bronze corner each) showing round the two page blocks; the pages bow up toward the gutter; the leaves'
+  // fore-edges at the outer sides; the clerk's lines as faint broken strokes; the gutter dark
+  for (let y = 10; y <= 17; y++) for (let x = 3; x <= 26; x++) img.px(x, y, y === 17 ? BT[0] : BT[1]);
+  for (const [x, y] of [[3, 10], [26, 10], [3, 17], [26, 17]]) img.px(x, y, BZ[3]);
+  for (const [p0, p1, dir] of [[4, 13, -1], [16, 25, 1]]) for (let x = p0; x <= p1; x++) { const u = dir < 0 ? (p1 - x) / (p1 - p0) : (x - p0) / (p1 - p0), top = 11 - (u < 0.2 ? 1 : 0) + (u > 0.85 ? 1 : 0);
+    for (let y = top; y <= 16; y++) { let c = dir > 0 ? CRM[1] : CRM[0]; if (y === top) c = dir > 0 ? CRM[2] : CRM[1]; if ((dir < 0 && x === p0) || (dir > 0 && x === p1)) c = (y & 1) ? CRM[0] : BT[2]; img.px(x, y, c); } }
+  for (let y = 10; y <= 16; y++) { img.px(14, y, DT[1]); img.px(15, y, y < 12 ? CRM[0] : DT[2]); }
+  for (const [p0, p1, sd] of [[5, 12, 5], [17, 24, 9]]) for (const y of [13, 15]) { let x = p0; while (x < p1) { const n = 2 + Math.floor(H(x, y, sd) * 3); for (let k = 0; k < n && x + k < p1; k++) img.px(x + k, y, sd > 6 ? CRM[0] : DT[2]); x += n + 1 + Math.floor(H(x, y, sd + 1) * 2); } }
+  // the stop lip along the desk's lower edge, proud of it, the book's foot resting on it; the ribbon hung over it from the gutter
+  for (let x = 2; x <= 27; x++) { img.px(x, 18, x > 20 ? WD[5] : WD[4]); img.px(x, 19, WD[2]); }
+  for (let y = 17; y <= 23; y++) img.px(15, y, y === 23 ? RU[1] : RU[2]); img.px(16, 23, RU[1]);
+  // the chain: from the lower board's corner down to the ring on the post
+  for (let k = 0; k < 7; k++) { const x = Math.round(8 + k * 1.5), y = Math.round(20 + k * 1.5); img.px(x, y, I[k % 2 ? 3 : 4]); if (k % 2 === 0) img.px(x + 1, y, I[2]); }
   return []; });
+const K2ring = (img, x, y) => { img.px(x, y - 1, I[4]); img.px(x + 1, y, I[3]); img.px(x, y + 1, I[2]); img.px(x - 1, y, I[3]); };
 
 // 27 a fossor's pick and basket: a double-headed digging pick (point and adze) leant head-up on a two-handled withy basket of tufa spoil
 const pickBasket = () => mk(40, 35, (img) => {
@@ -178,7 +189,7 @@ const chassePillar = () => mk(34, 58, (img) => {
   return []; });
 
 export const ITEMS = [
-  item('sf_register_lectern', 'The register of the dead: an oak lectern on a cross foot, a chamfered post with a turned collar, its desk at 17 degrees with a stop lip, the register lying open on it (two pale page blocks rising from the gutter in a shallow V on dark calf boards with bronze corners), chained to an iron ring on the post', registerLectern),
+  item('sf_register_lectern', 'The register of the dead, seen from the front: an oak lectern on a cross foot, a chamfered post with two turned collars, the desk sloping toward us with a stop lip along its lower edge; the great book open on it against the lip (two page blocks 10 x 7 bowed up to the gutter, the leaves\' fore-edges at the sides, a clerk\'s lines as faint broken strokes) on dark calf boards with bronze corners, a ribbon over the lip, chained to an iron ring on the post', registerLectern),
   item('sf_pick_basket', "A fossor's pick and basket: a double-headed digging pick (a long point and a broad adze, rasterised square to its ash haft) leant head-up on the rim of a two-handled withy basket heaped with tufa spoil, gallery clay on the point", pickBasket),
   item('sf_tile_stack', 'Sealing tiles for the loculi: seven great square tiles stacked flat (their edges to us, 3 px thick, each a little out of line, a pale mortar crust over the dark fired core), two more leant face-on against the wall (near-square, blotchy fired faces, a corner chipped off each, a finger-swiped mark), a broken one in front', tileStack),
   item('sf_mortar_tub', 'A mortar trough: an oak trough with sloping ends and iron corner straps on two skids, heaped with lime mortar (held down, a furrow where the trowel works), a pointing trowel stuck in it, a shovel leant on its end with its blade on the floor', mortarTub),

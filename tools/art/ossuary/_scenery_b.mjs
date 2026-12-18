@@ -1,7 +1,8 @@
 // The Ossuary Catacombs scenery, FLOOR builder, part b: the stone (roster in _scenery_a.mjs). Marble is held down (ENV.marble 2..4, the
 // top step only on lit edges); limestone in ENV.limeH 0..2; tufa in the kit's TU ramp. Nothing reads as a headstone: slabs are laid on
 // their long edge and carry no legible letters, only worn strokes.
-import { mk, item, shape, cy, cylTone, tufa, heap, stone, beam, pole, soot, stain, down, on, run, grid, clayLamp,
+import { solid, circD, ellD } from './_scenery_kit2.mjs';
+import { mk, item, shape, cy, cylTone, tufa, heap, stone, beam, pole, soot, stain, down, on, run, grid, clayLamp, boneEnd, longBone, GB,
   H, cl, idx, TU, OB, CL, DP, BZ, VG, WD, BK, I, HL, RU, BT, RB, LM, CRM, MB, DT, TF, LS, FS } from './_scenery_kit.mjs';
 
 // incised line on a face: a dark groove with its lower lip lit (light from the upper right falls into the cut's lower-left wall)
@@ -10,93 +11,119 @@ const cut = (img, pts, R, b) => { for (const [x, y] of pts) { img.px(x, y, idx(R
 const ghosts = (img, x, y, w, lines, R, b, seed = 5) => { for (let l = 0; l < lines.length; l++) { const n = Math.min(w, lines[l]), x0 = x + Math.floor((w - n) / 2); let i = 0;
   while (i < n) { const word = 2 + Math.floor(H(l, i, seed) * 5); for (let k = 0; k < word && i < n; k++, i++) if (H(i, l, seed + 1) > 0.35) on(img, x0 + i, y + l * 3, idx(R, b - 1)); i += 2; } } };
 
-// 9 a stone ossuary on a tufa bench: a limestone bone-box (30 x 20 with its lid) with a gabled lid and corner acroteria, a raised border,
-//   a chip-carved zigzag band, two raised lozenges in their metopes
-const ossuaryBox = () => mk(40, 29, (img) => {
-  const yb = 28, X = 5, W = 30, bt = 8, bb = yb - 7;   // the box's left, width, body top and foot
-  tufa(img, 1, yb - 6, 38, 7, { seed: 11, band: 3 });
-  // the box: limestone, box-lit; a raised border round its face, the field sunk a step
+// PEPERINO, the warm grey tuff the sarcophagi and their fittings are cut from (the showpiece sarcophagus's stone): plum-grey shadows, a mauve-grey
+// body, a warm grey light face; the cool blue of the marble steps only on the lit top and east EDGES (5) and a fresh break's crown (6). Peppered
+// with dark lapilli in 2 px grains (never single pixels).
+const PP = [HL[1], BK[3], LM[0], GB[1], LM[1], MB[4], MB[5]];
+const pepper = (img, x, y, w, h, seed, test = () => true) => { for (let k = 0; k < Math.floor(w * h / 26); k++) { const X = x + 1 + Math.floor(H(k, 1, seed) * (w - 3)), Y = y + 1 + Math.floor(H(k, 2, seed) * (h - 2));
+  if (!test(X, Y) || !img.a(X, Y) || !img.a(X + 1, Y)) continue; const c = img.get(X, Y); if (c !== PP[2] && c !== PP[3]) continue; img.px(X, Y, PP[1]); img.px(X + (H(k, 3, seed) > 0.5 ? 1 : 0), Y + (H(k, 3, seed) > 0.5 ? 0 : 1), PP[1]); } };
+const ppBlock = (img, x, y, w, h, b = 2, o = {}) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let t = b; if (j === 0) t = o.cool === false ? b + 2 : (i > w * 0.35 ? 5 : b + 2); else if (i === w - 1) t = o.cool === false ? b + 2 : 5; else if (j === h - 1 && h > 2) t = b - 1; else if (i === 0) t = b - 1; else if (j === 1 && h > 3) t = b + 1; img.px(x + i, y + j, PP[cl(t, 0, 6)]); } };
+// 9 a stone ossuary on a tufa bench, its lid pushed off: a limestone bone-box (28 x 13) with a raised border round a sunk field and a chip-
+//   carved zigzag band; its gabled lid slid along the rim to the left, overhanging it; in the open half the bones stand proud of the rim (no lid
+//   band and no lock-like boss: an open box of bones, never the game's chest)
+const ossuaryBox = () => mk(46, 30, (img) => {
+  const yb = 29, X = 11, W = 28, bt = 13, bb = yb - 7;   // the box's left, width, body top and foot
+  tufa(img, 2, yb - 6, 42, 7, { seed: 11, band: 3 });
+  // the bones packed in the open half, standing proud of the rim, lit where the light falls in from the upper right: a skull lying on its
+  // side (its crown and a socket over the rim), two thighbone ends standing, a long bone laid across them and out over the rim
+  for (let j = bt - 1; j < bt + 2; j++) for (let i = X + 1; i < X + W - 1; i++) img.px(i, j, DP[1]);
+  grid(img, X + 14, bt - 5, ['..sbbl.', '.sbbbll', 'sbhkbbl', 'sbkkbbc', 'sbbbbll'], { s: OB[1], b: OB[2], l: OB[3], c: OB[4], h: DT[1], k: DP[0] });
+  boneEnd(img, X + 21, bt - 4, 0, { b: 2 }); boneEnd(img, X + 23, bt - 3, 3, { b: 2, crown: false });
+  longBone(img, X + 17.5, bt - 5.5, X + 30.5, bt - 1.5, { b: 2, w: 1.0, e: 1.6 });
+  // the box: limestone, box-lit; a raised border round its face, the field sunk a step, a chip-carved zigzag band along its top
   stone(img, X, bt, W, bb - bt + 1, LM, 0, { hi: 1 }); for (let i = X + 2; i < X + W - 2; i++) { img.px(i, bt + 1, LM[0]); img.px(i, bb - 1, LM[1]); } for (let j = bt + 1; j < bb; j++) { img.px(X + 2, j, LM[1]); img.px(X + W - 3, j, DT[2]); }
   for (let j = bt + 2; j < bb - 1; j++) for (let i = X + 3; i < X + W - 3; i++) img.px(i, j, j === bt + 2 || i === X + 3 ? DT[2] : LM[0]);
-  // the zigzag band along the top of the field: chip-carved triangles, the cut faces dark on the upper right
   for (let i = X + 4; i < X + W - 4; i += 3) { img.px(i, bt + 3, LM[1]); img.px(i + 1, bt + 3, DT[2]); img.px(i + 1, bt + 4, LM[1]); }
-  // two raised lozenges in their metopes (a flat lit face, the bevels lit up and to the right, dark down and to the left), a drilled eye
-  const ry = bt + 8.5;
-  for (const rx of [X + 8.5, X + W - 8.5]) for (let y = -4; y < 4; y++) for (let x = -4; x < 4; x++) { const u = x + 0.5, v = y + 0.5, m = Math.abs(u) + Math.abs(v); if (m > 4.1) continue; const XX = Math.floor(rx + x), Y = Math.floor(ry + y);
-    img.px(XX, Y, m > 3 ? (u >= 0 && v <= 0 ? LM[2] : u < 0 && v > 0 ? DT[2] : LM[1]) : m < 1.1 ? DT[2] : LM[1]); }
-  for (let j = bt + 5; j < bb - 1; j++) { img.px(X + 15, j, LM[1]); img.px(X + 16, j, DT[2]); }
-  // the gabled lid: an eave band, the roof slope above it, a ridge; raised acroteria at the corners
-  stone(img, X - 1, bt - 3, W + 2, 3, LM, 0, { hi: 1 }); for (let i = X + 1; i < X + W - 1; i++) { img.px(i, bt - 5, LM[i > X + W - 8 ? 2 : 1]); img.px(i, bt - 4, LM[0]); }
-  for (let i = X + 4; i < X + W - 4; i++) img.px(i, bt - 6, LM[1]);
-  for (const ax of [X - 2, X + W - 3]) { stone(img, ax, bt - 7, 5, 5, LM, 0, { hi: 1 }); img.px(ax + 2, bt - 8, LM[1]); img.px(ax + 1, bt - 5, DT[2]); img.px(ax + 3, bt - 5, DT[2]); }
-  // a name scratched on the lid's eave long ago, worn to strokes, and damp darkening the foot of the box
-  for (const [x, n] of [[X + 7, 3], [X + 11, 2], [X + 14, 4], [X + 20, 2]]) for (let i = 0; i < n; i++) on(img, x + i, bt - 2, DT[2]);
+  // the gabled lid, pushed off to the left along the rim: its end overhangs the box by seven pixels, the open half of the box left bare
+  const lx = X - 8, ly = bt - 5, lw = 22;
+  for (let i = 0; i < lw; i++) { img.px(lx + i, ly + 3, i > lw - 7 ? LM[2] : LM[1]); img.px(lx + i, ly + 4, DT[2]); }
+  for (let i = 2; i < lw - 2; i++) { img.px(lx + i, ly + 2, i > lw - 8 ? LM[1] : LM[0]); }
+  for (let i = 4; i < lw - 4; i++) img.px(lx + i, ly + 1, i > lw - 10 ? LM[2] : LM[1]);
+  for (const ax of [lx, lx + lw - 3]) { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) img.px(ax + i, ly + j, j === 0 ? LM[2] : i === 2 ? LM[1] : LM[0]); }
+  // damp darkening the foot of the box, a chip off its upper right corner
   for (let i = X; i < X + W; i++) if (H(i >> 2, 1, 3) > 0.35) on(img, i, bb, LM[0]);
+  img.px(X + W - 1, bt, 0); img.px(X + W - 2, bt, LM[1]);
   return []; });
 
-// 10 the broken front of a columnar sarcophagus: a grey marble panel carved as an arcade, three round-arched bays (empty niches, shaded deep
+// 10 the broken front of a columnar sarcophagus: a peperino panel carved as an arcade, three round-arched bays (empty niches, shaded deep
 //    under their arches) on twisted colonnettes with block capitals and bases, a cornice band above and a plinth below, broken off jagged
 //    through the third bay, propped upright on a tufa block against the wall; its shard on the floor
 const sarcFront = () => mk(54, 29, (img) => {
   const yb = 28, x0 = 2, x1 = 46, y0 = 2, y1 = 23;
   tufa(img, 6, yb - 5, 36, 6, { seed: 3, band: 3 });
-  stone(img, x0, y0, x1 - x0, y1 - y0, MB, 2, { hi: 1 });
+  ppBlock(img, x0, y0, x1 - x0, y1 - y0, 2);
   // the cornice band (a lit fillet over a shaded cyma) and the plinth band
-  for (let i = x0 + 1; i < x1 - 1; i++) { img.px(i, y0 + 1, MB[3]); img.px(i, y0 + 2, MB[1]); img.px(i, y1 - 3, MB[3]); img.px(i, y1 - 2, MB[2]); }
+  for (let i = x0 + 1; i < x1 - 1; i++) { img.px(i, y0 + 1, PP[4]); img.px(i, y0 + 2, PP[1]); img.px(i, y1 - 3, PP[4]); img.px(i, y1 - 2, PP[2]); }
   // the bays: each a niche sunk under a round arch springing from the colonnettes' capitals, its back in shade, darkest under the arch
   const cols = [4, 17, 30, 43], spring = y0 + 9, base = y1 - 4;
   for (let k = 0; k < 3; k++) { const a = cols[k] + 3, z = cols[k + 1] - 1, mx = (a + z) / 2, r = (z - a) / 2;
     for (let y = y0 + 3; y <= base; y++) for (let x = a; x < z; x++) { const u = x + 0.5 - mx, v = y + 0.5 - spring; const inArch = y >= spring || Math.hypot(u, v) < r; if (!inArch) continue;
       const ring = y < spring + 1 ? Math.hypot(u, v) : 0, edge = y < spring && ring > r - 1.1;
-      img.px(x, y, edge ? (u > 0 ? MB[4] : MB[1]) : y < spring + 2 ? MB[0] : x === a ? MB[0] : MB[1]); }
-    // the arch's moulding: a lit extrados over the right haunch, a shaded one over the left
-    for (let t = 0; t <= 24; t++) { const ang = Math.PI * (1 - t / 24), X = Math.round(mx + Math.cos(ang) * (r + 0.7) - 0.5), Y = Math.round(spring - Math.sin(ang) * (r + 0.7) - 0.5); if (Y > y0 + 2) img.px(X, Y, t > 12 ? MB[4] : MB[3]); } }
+      img.px(x, y, edge ? (u > 0 ? PP[4] : PP[1]) : y < spring + 2 ? PP[0] : x === a ? PP[0] : PP[1]); }
+    for (let t = 0; t <= 24; t++) { const ang = Math.PI * (1 - t / 24), X = Math.round(mx + Math.cos(ang) * (r + 0.7) - 0.5), Y = Math.round(spring - Math.sin(ang) * (r + 0.7) - 0.5); if (Y > y0 + 2) img.px(X, Y, t > 15 ? PP[5] : t > 9 ? PP[4] : PP[3]); } }
   // the colonnettes: twisted shafts (a lit and a shaded spiral) on block bases under block capitals
-  for (const c of cols) { for (let y = spring; y <= base; y++) { const ph = (y + c) % 4; img.px(c, y, ph < 2 ? MB[2] : MB[1]); img.px(c + 1, y, ph === 1 || ph === 2 ? MB[4] : MB[3]); img.px(c + 2, y, ph < 2 ? MB[3] : MB[2]); }
-    for (let i = -1; i < 4; i++) { img.px(c + i, spring - 1, MB[i > 1 ? 4 : 3]); img.px(c + i, spring - 2, MB[i > 1 ? 3 : 2]); img.px(c + i, base, MB[i > 1 ? 3 : 2]); img.px(c + i, base + 1, MB[1]); } }
+  for (const c of cols) { for (let y = spring; y <= base; y++) { const ph = (y + c) % 4; img.px(c, y, ph < 2 ? PP[2] : PP[1]); img.px(c + 1, y, ph === 1 || ph === 2 ? PP[4] : PP[3]); img.px(c + 2, y, ph < 2 ? PP[3] : PP[2]); }
+    for (let i = -1; i < 4; i++) { img.px(c + i, spring - 1, i > 1 ? PP[5] : PP[3]); img.px(c + i, spring - 2, PP[i > 1 ? 3 : 2]); img.px(c + i, base, PP[i > 1 ? 3 : 2]); img.px(c + i, base + 1, PP[1]); } }
+  pepper(img, x0, y0 + 3, x1 - x0, y1 - y0 - 6, 41);
   // the break at the right: a jagged edge through the third bay, the fresh stone paler along it
-  for (let y = y0; y < y1; y++) { const j = Math.round(H(y, 2, 5) * 3 + Math.max(0, 6 - (y - y0)) * 0.8); for (let k = 0; k < j; k++) img.px(x1 - 1 - k, y, 0); img.px(x1 - 1 - j, y, MB[5]); }
+  for (let y = y0; y < y1; y++) { const j = Math.round(H(y, 2, 5) * 3 + Math.max(0, 6 - (y - y0)) * 0.8); for (let k = 0; k < j; k++) img.px(x1 - 1 - k, y, 0); img.px(x1 - 1 - j, y, PP[4]); }
   // the shard broken off it, lying on the floor at the right
-  img.poly([[44, 28], [53, 28], [52, 23], [47, 24]], (x, y) => idx(MB, 2 + (y < 25 ? 2 : 0) + (x > 51 ? 1 : 0)));
-  for (let x = 47; x < 52; x++) img.px(x, 26, MB[1]);
+  img.poly([[44, 28], [53, 28], [52, 23], [47, 24]], (x, y) => PP[y < 25 ? (x > 49 ? 5 : 4) : x > 51 ? 3 : 2]);
+  for (let x = 47; x < 52; x++) img.px(x, 26, PP[1]);
   // damp from the floor up its foot
-  for (let i = x0 + 1; i < x1 - 4; i++) if (H(i >> 2, 3, 6) > 0.35) on(img, i, y1 - 1, MB[1]);
+  for (let i = x0 + 1; i < x1 - 4; i++) if (H(i >> 2, 3, 6) > 0.35) on(img, i, y1 - 1, PP[1]);
   return []; });
 
-// 11 a sarcophagus lion foot: the corner foot of a great chest, broken off it: a square socket block (its top broken flat where the chest
-//    sat), a turned shank swelling down into a lion's paw of four round toes on a 3 px plinth, locks of fur down its back (left) edge
-const lionFoot = () => mk(24, 30, (img) => {
-  const yb = 29;
-  stone(img, 2, yb - 2, 20, 3, MB, 2, { hi: 1 });
-  // the leg: its back (left) edge falling nearly straight, its front (right) edge drawn in at the ankle and swelling out over the toes
-  const L = (y) => y < 20 ? 8 - (y - 10) * 0.1 : 7 - (y - 20) * 0.75, R = (y) => y < 15 ? 16 - (y - 10) * 0.3 : y < 21 ? 14.5 + (y - 15) * 0.9 : 20 + (y - 21) * 0.4;
-  for (let y = 10; y < yb - 2; y++) { const l = Math.round(L(y)), r = Math.round(R(y)); for (let x = l; x < r; x++) img.px(x, y, idx(MB, 2 + cylTone((x - l + 0.5) / (r - l)))); }
-  for (let i = 7; i < 17; i++) { img.px(i, 10, MB[i > 12 ? 4 : 3]); img.px(i, 11, MB[1]); }
-  // the paw's four round toes along its front, each lit on its upper right with a dark crease each side; the ankle's shadow over them
-  for (let i = 5; i < 21; i++) on(img, i, yb - 8, MB[1]);
-  for (let k = 0; k < 4; k++) { const tx = 5 + k * 4; grid(img, tx, yb - 7, ['.bl.', 'bblc', 'sbbl', 'sbbb', '.ss.'], { s: MB[1], b: MB[2], l: MB[3], c: MB[4] }); if (k) for (let j = yb - 7; j < yb - 3; j++) img.px(tx - 1, j, MB[0]); }
-  // the socket block: square, box-lit, a sunk panel on its face, its top broken flat (a level line of fresh paler stone, a chip at a corner)
-  stone(img, 4, 3, 17, 7, MB, 2, { hi: 2 }); for (let j = 5; j < 8; j++) for (let i = 7; i < 18; i++) img.px(i, j, j === 5 || i === 7 ? MB[1] : MB[2]);
-  for (let i = 5; i < 20; i++) img.px(i, 3, MB[5]); img.px(4, 3, 0); img.px(5, 3, 0); img.px(4, 4, MB[4]);
-  // fur locks down the back: scallops hanging over the leg's left edge, each lit on its crown and shaded under
-  for (let y = 12; y < 21; y += 3) { const xl = Math.round(L(y)); img.px(xl - 1, y, MB[2]); img.px(xl - 1, y + 1, MB[1]); img.px(xl, y, MB[3]); img.px(xl, y + 1, MB[1]); img.px(xl + 1, y + 1, MB[2]); img.px(xl, y + 2, MB[0]); }
+// 11 a sarcophagus lion foot, broken off its chest, seen SIDE-ON (facing east) in warm peperino, 26 px tall: on top the broken corner of the
+//    chest (its base moulding, the break above pale and jagged), the leg coming out of it under a fringe of fur, the leg muscled at the
+//    forearm and drawn in at the wrist, a dewclaw at the heel, then the paw: three toes forward, each a knuckled lobe parted from the next
+//    by a dark cleft, a pale claw tip at the front of each on the floor row. One light from the upper right: fronts and tops lit.
+const lionFoot = () => mk(27, 28, (img) => {
+  const WP = [HL[1], BK[3], LM[0], GB[1], LM[1], GB[2]], yb = 27, M = new Map(), put = (x, y, t) => { M.set(x + ',' + y, cl(Math.round(t), 0, 5)); };
+  // the chest's corner: broken off on a slant (lower to the back), the break pale and pitted, its end face, a base moulding (a lit roll
+  // over a shadowed fillet) standing out over the leg
+  const ytop = (x) => Math.max(0, Math.round((18 - x) * 0.28 + (H(x >> 1, 3, 71) > 0.55 ? 1 : 0)));
+  for (let y = 0; y < 8; y++) for (let x = 2; x < 21; x++) { const t0 = ytop(x); if (y < t0) continue;
+    put(x, y, y <= t0 ? (x > 12 ? 4 : 3) : y === 6 ? (x > 11 ? 4 : 3) : y === 7 ? 1 : x === 20 ? 4 : x > 16 ? 3 : 2); }
+  for (const [x, y] of [[6, 4], [11, 2], [15, 1]]) put(x, y, 1);
+  // the leg: [back, front) per row: fur at the top in locks, the forearm swelling forward, the wrist drawn in over the paw
+  const LEG = { 8: [5, 18], 9: [5, 18], 10: [6, 17], 11: [6, 17], 12: [5, 16], 13: [5, 16], 14: [6, 15], 15: [7, 14], 16: [7, 14], 17: [7, 14], 18: [6, 15] };
+  for (const [ys, [a, b]] of Object.entries(LEG)) { const y = +ys; for (let x = a; x < b; x++) { const u = (x - a + 0.5) / (b - a);
+    let t = u > 0.75 ? 4 : u > 0.45 ? 3 : u < 0.2 ? 1 : 2;
+    if (y <= 10) { const q = (x + (y === 10 ? 1 : 0)) % 3; t = q === 0 ? 1 : q === 1 ? (u > 0.55 ? 4 : 3) : 2; if (y === 10 && q === 0) continue; }   // the fur: locks parted by clefts, tips ragged
+    if (y === 11 && x % 3 !== 2) t = Math.min(t, 1);                                                      // the fringe's shadow on the forearm
+    put(x, y, t); } }
+  for (const [x, y] of [[11, 12], [11, 13], [11, 14], [12, 15]]) { put(x, y, 1); put(x + 1, y, 3); }          // the crease of the tendon down the forearm
+  // the paw: three toes, back to front, each lower and further forward, its own rounded knuckle lit on the upper right, parted from the toe
+  // behind by a short dark cleft on its back (shadow) side; the heel pad behind them
+  for (let y = 19; y <= yb; y++) for (let x = 5; x < 10; x++) put(x, y, x === 5 || y === yb ? 1 : 2);                 // the heel pad
+  for (let x = 6; x < 11; x++) { put(x, 19, x > 8 ? 4 : 3); put(x, 20, 2); }                                // the back of the paw, lit where it turns up
+  put(4, 22, 1); put(4, 23, 2); put(5, 21, 1);                                                             // the dewclaw at the heel
+  [[10.6, 24.4, 3.2, 3.4], [16.4, 24.4, 3.2, 3.4], [22, 24.7, 3.1, 3.1]].forEach(([cx, cy, rx, ry], k) => {
+    for (let y = Math.floor(cy - ry); y <= yb; y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry, e = dx * dx + dy * dy;
+      if (e > 1 && !(y >= yb - 1 && Math.abs(dx) < 1.05)) continue;
+      const cleft = k > 0 && dx < -0.6 && dy < 0.5, lit = dx * 0.7 - dy * 0.7 > 0.4;
+      put(x, y, cleft ? 0 : y === yb ? 1 : lit ? 4 : dy < -0.4 ? 3 : 2); } });
+  for (const [x, y, t] of [[13, 27, 5], [13, 26, 3], [19, 27, 5], [19, 26, 3], [25, 26, 4], [25, 27, 5]]) put(x, y, t);   // the claws, peeping from each toe's front, tips on the floor
+  for (const [k, t] of M) { const [x, y] = k.split(',').map(Number); img.px(x, y, WP[t]); }
   return []; });
 
-// 12 a fallen column: the stump of a fluted marble column standing on its moulded base, broken above, and the next drum fallen beside it,
+// 12 a fallen column: the stump of a fluted peperino column standing on its moulded base, broken above, and the next drum fallen beside it,
 //    lying on its side (its flutes running along it), an astragal ring round its end
-const fluteV = (img, x, y, w, h, b = 2) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = i % 3, u = (i + 0.5) / w; img.px(x + i, y + j, idx(MB, b + (u < 0.15 ? -1 : u > 0.7 ? 1 : 0) + (p === 0 ? -1 : p === 2 ? 1 : 0))); } };
+const fluteV = (img, x, y, w, h, b = 2) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = i % 3, u = (i + 0.5) / w; img.px(x + i, y + j, PP[cl(b + (u < 0.15 ? -1 : u > 0.7 ? 1 : 0) + (p === 0 ? -1 : p === 2 ? 1 : 0), 0, 4)]); } for (let j = 0; j < h; j++) img.px(x + w - 1, y + j, PP[5]); };
 const columnDrum = () => mk(60, 37, (img) => {
   const yb = 36;
   // the base: a square plinth, a torus, a fillet
-  stone(img, 2, yb - 3, 18, 4, MB, 2, { hi: 1 }); for (let i = 3; i < 19; i++) { img.px(i, yb - 5, MB[i > 13 ? 4 : 3]); img.px(i, yb - 4, MB[i > 13 ? 3 : 2]); }
-  for (let i = 4; i < 18; i++) img.px(i, yb - 6, MB[2]);
+  ppBlock(img, 2, yb - 3, 18, 4, 2); for (let i = 3; i < 19; i++) { img.px(i, yb - 5, i > 13 ? PP[5] : PP[3]); img.px(i, yb - 4, PP[i > 13 ? 3 : 2]); }
+  for (let i = 4; i < 18; i++) img.px(i, yb - 6, PP[2]);
   // the standing stump: vertical flutes, the top broken jagged and pale
   fluteV(img, 5, 6, 12, yb - 12, 2);
-  for (let x = 5; x < 17; x++) { const j = Math.round(H(x, 7, 2) * 3 + (x > 11 ? (x - 11) * 0.8 : 0)); for (let k = 0; k < j; k++) img.px(x, 6 + k, 0); img.px(x, 6 + j, MB[5]); }
+  for (let x = 5; x < 17; x++) { const j = Math.round(H(x, 7, 2) * 3 + (x > 11 ? (x - 11) * 0.8 : 0)); for (let k = 0; k < j; k++) img.px(x, 6 + k, 0); img.px(x, 6 + j, PP[4]); }
   // the fallen drum: a cylinder lying along x, banded top to bottom, its flutes as grooves along it, an astragal ring at its left end
-  const dy0 = yb - 11; for (let x = 22; x < 58; x++) for (let j = 0; j < 11; j++) { const v = (j + 0.5) / 11, p = j % 3; let t = 2 + (v < 0.2 ? 2 : v < 0.45 ? 1 : v < 0.8 ? 0 : -1) + (p === 0 ? -1 : 0); if (x === 22) t -= 1; img.px(x, dy0 + j, idx(MB, t)); }
-  for (let j = -1; j < 12; j++) { img.px(24, dy0 + j, idx(MB, j < 2 ? 4 : j > 8 ? 1 : 3)); img.px(25, dy0 + j, idx(MB, j < 2 ? 3 : 2)); }
-  for (let j = 0; j < 11; j++) { const k = Math.round(H(j, 4, 8) * 2); for (let q = 0; q < k; q++) img.px(57 - q, dy0 + j, 0); img.px(57 - k, dy0 + j, MB[5]); }
+  const dy0 = yb - 11; for (let x = 22; x < 58; x++) for (let j = 0; j < 11; j++) { const v = (j + 0.5) / 11, p = j % 3; let t = 2 + (v < 0.2 ? 2 : v < 0.45 ? 1 : v < 0.8 ? 0 : -1) + (p === 0 ? -1 : 0); if (x === 22) t -= 1; img.px(x, dy0 + j, j === 0 ? PP[5] : PP[cl(t, 0, 4)]); }
+  for (let j = -1; j < 12; j++) { img.px(24, dy0 + j, j < 1 ? PP[5] : PP[j < 2 ? 4 : j > 8 ? 1 : 3]); img.px(25, dy0 + j, PP[j < 2 ? 3 : 2]); }
+  for (let j = 0; j < 11; j++) { const k = Math.round(H(j, 4, 8) * 2); for (let q = 0; q < k; q++) img.px(57 - q, dy0 + j, 0); img.px(57 - k, dy0 + j, PP[4]); }
+  pepper(img, 5, 10, 12, 18, 44); pepper(img, 27, dy0 + 1, 28, 9, 45);
   // soil in the lowest flutes and round the foot
   for (let x = 26; x < 54; x++) if (H(x >> 2, 2, 7) > 0.4) on(img, x, yb - 1, DT[2]);
   for (let i = 2; i < 20; i++) if (H(i >> 2, 5, 3) > 0.5) on(img, i, yb, DT[2]);
@@ -195,10 +222,10 @@ const votiveTable = () => mk(38, 42, (img) => {
   return []; });
 
 export const ITEMS = [
-  item('sf_ossuary_box', 'A stone ossuary on a tufa bench: a limestone bone-box (30 x 20 with its lid, ridge at 21) with a gabled lid and raised corner acroteria, a raised border, a chip-carved zigzag band, two raised lozenges with drilled eyes; a name scratched on the eave long ago, worn to strokes; no lock, no band', ossuaryBox),
-  item('sf_sarc_front', 'The broken front of a columnar sarcophagus: a grey marble arcade of three round-arched bays (empty niches deep in shade) on twisted colonnettes with block capitals and bases under a cornice band, broken off jagged through the third bay, propped upright on a tufa block; its shard on the floor', sarcFront),
-  item('sf_lion_foot', "A sarcophagus lion foot broken off its chest: a square marble socket block broken flat on top, a turned shank with a collar swelling down into a lion's paw of four round toes on a 3 px plinth, locks of fur down its back", lionFoot),
-  item('sf_column_drum', 'A fallen column: the stump of a fluted grey marble column on its moulded base (plinth, torus, fillet), broken jagged above at 30, and the next drum fallen beside it on its side, its flutes running along it, an astragal ring round its end, its far end broken; soil in the lowest flutes', columnDrum),
+  item('sf_ossuary_box', 'A stone ossuary on a tufa bench, its lid pushed off: a limestone bone-box (28 x 13) with a raised border and a chip-carved zigzag band; the gabled lid with corner acroteria slid off along the rim to the left, overhanging it; in the open half a skull on its side, thighbone ends and a long bone laid across, standing proud of the rim', ossuaryBox),
+  item('sf_sarc_front', 'The broken front of a columnar sarcophagus in warm grey peperino: an arcade of three round-arched bays (empty niches deep in shade) on twisted colonnettes with block capitals and bases under a cornice band, the cool light only on its lit edges, broken off jagged through the third bay, propped upright on a tufa block; its shard on the floor', sarcFront),
+  item('sf_lion_foot', "A sarcophagus lion foot broken off its chest, seen side-on in warm peperino: the broken corner of the chest on top over its base moulding, a fringe of fur where the leg leaves it, the muscled foreleg drawn in at the wrist, a dewclaw at the heel, and the paw of three knuckled toes pointing forward, their claw tips on the floor", lionFoot),
+  item('sf_column_drum', 'A fallen column: the stump of a fluted warm grey peperino column on its moulded base (plinth, torus, fillet), broken jagged above at 30, and the next drum fallen beside it on its side, its flutes running along it, an astragal ring round its end, its far end broken; soil in the lowest flutes; the cool light only on its lit edges', columnDrum),
   item('sf_loculus_slabs', 'Closing slabs: a limestone loculus slab laid on its long edge (46 x 18), cut with a dove and an anchor between rows of worn letter-ghosts (no legible letters), its corner broken, damp creeping up it; a cracked slab of two mortared tiles leant against its end', loculusSlabs),
   item('sf_tufa_fall', 'A fall of tufa: pick-marked blocks fallen from a vault onto a heap of rubble, the biggest canted and carrying the cut edge of a loculus, a squared block upright beside it, a slab broken off a face, grit fanned at the foot', tufaFall),
   item('sf_block_rollers', 'A tufa block on rollers: a squared, pick-dressed block resting on a peeled oak roller lying side-on under it (its sawn end and check showing past it), an iron bar levered under its end over a fulcrum stone, an oak wedge on the floor, a crack from the corner the bar bites', blockRollers),
