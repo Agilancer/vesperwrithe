@@ -134,10 +134,9 @@ export function makeTitle(onStart) {
     }
     // the fog in front: banks that lap the name's two flanks and the ends of its rule (its middle stays clear), and
     // the bank that lies along the foot of the page
-    fog('fog_wisp', t * 0.13, ly + lh - 22 + bob(150, 3), true);
     if (lg) { const put = (n, x, y) => { const im = PIC[n]; if (im) fog(n, x - im.width / 2, y - im.height / 2, false); }, off = P.big ? 58 : 76;
-      put('bank_l', lx - off - 14 + sway(410, 0, 8), ly + lh * 0.76 + bob(230, 1)); put('bank_r', lx + lw + off - 20 + sway(370, 2), ly + lh * 0.46 + bob(190, 3));
-      if (press) { put('bank_low', lx + lw * 0.1 - 70 + sway(330, 4), ly + lh * 0.93 + bob(260, 2)); put('bank_low', lx + lw * 0.9 + 76 + sway(390, 1), ly + lh * 0.9 + bob(210, 5)); } }
+      put('bank_l', lx - off - 34 + sway(410, 0, 8), ly + lh * 0.76 + bob(230, 1)); put('bank_r', lx + lw + off + 2 + sway(370, 2), ly + lh * 0.46 + bob(190, 3));   // never across a letter: the fog is solid
+      if (press) { put('bank_low', lx + lw * 0.1 - 84 + sway(330, 4), ly + lh * 0.93 + bob(260, 2)); put('bank_low', lx + lw * 0.9 + 88 + sway(390, 1), ly + lh * 0.9 + bob(210, 5)); } }
     if (PIC.fog_near) { const fy = mixy('fy') - 14 + bob(220, 2); fog('fog_near', -t * 0.1, fy, true); fog('fog_wisp', 140 + t * 0.2, fy - 6 + bob(130, 4), true); ctx.fillStyle = '#2a3560'; ctx.fillRect(0, fy + PIC.fog_near.height, vw, vh); }
     T.hot = [];
     if (press) {
@@ -164,7 +163,9 @@ export function makeTitle(onStart) {
         if (on) { gem(ctx, px - 10 - bob, y + 11); gem(ctx, px + pw + 5 + bob, y + 11); }
         if (hot) T.hot.push({ x: px, y, w: pw, h: 28, fn: () => { T.sel = i; choose(i); } });
       };
-      if (T.mode === 'slots') for (let i = 0; i < 3; i++) slotRow(i, y0 + i * 32, i === T.sel, true);
+      // on a screen too short for three pages and the hint under them, the pages close up and the hint gives way
+      const tight = T.mode === 'slots' && y0 + 92 > vh - 16 - safe.b, pitch = tight ? 29 : 32;
+      if (T.mode === 'slots') for (let i = 0; i < 3; i++) slotRow(i, y0 + i * pitch, i === T.sel, true);
       else if (T.mode === 'name') {
         const cw = P.bare ? 26 : 16, ch = P.bare ? 21 : 13, gw = KEYROWS[0].length * cw;   // under a finger every letter is a key a thumb can hit
         const ask = 'JOURNEY ' + (T.slot + 1) + DOT + 'WHAT IS THIS JOURNEY CALLED?', pw2 = Math.max(gw + 24, textW(ask) + 20);
@@ -192,7 +193,7 @@ export function makeTitle(onStart) {
       const hint = lastDevice === 'touch' ? (name ? 'TAP THE LETTERS' + DOT + 'DONE WHEN IT IS RIGHT' : 'TAP TO CHOOSE' + DOT + (innerHeight > innerWidth ? 'PLAY SIDEWAYS' + DOT : '') + 'CONTROLLERS WELCOME')
         : lastDevice === 'pad' ? (name ? label('jump') + ' WRITE' + DOT + label('dash') + ' DELETE' + DOT + label('menu') + ' DONE' : label('jump') + ' CHOOSE' + DOT + (sub ? label('dash') + ' BACK' : 'D-PAD MOVE'))
         : name ? 'TYPE A NAME' + DOT + 'ENTER DONE' + DOT + 'BACKSPACE DELETE' : 'ARROWS MOVE' + DOT + 'SPACE CHOOSE' + (sub ? DOT + 'SHIFT BACK' : '');
-      text(ctx, textW(hint) < vw - 12 ? hint : hint.split(DOT).slice(0, 2).join(DOT), cx, vh - 13 - safe.b, DIM, { align: 0.5 });
+      if (!tight) text(ctx, textW(hint) < vw - 12 ? hint : hint.split(DOT).slice(0, 2).join(DOT), cx, vh - 13 - safe.b, DIM, { align: 0.5 });
     }
     if (T.leave) veil(ctx, 0, 0, vw, vh, NIGHT, Math.min(16, T.leave));
   };
