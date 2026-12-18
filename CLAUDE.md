@@ -23,7 +23,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - Test with `node tools/shot.mjs "<query>" <out> "<script>"` (serve first: `python tools/serve.py 8410`).
   It must report `no console errors`. Check a phone-sized run too: `... 844 390` with `touch=1`.
 - Nothing from the old 3D game comes back, in code, art or layout. The title screen is pixel art drawn on the game
-  canvas (`src/title.js`).
+  canvas (`src/title.js`): the owner's logo (`tools/art/title/source.png`, brought onto the master ramps by
+  `tools/art/title.mjs` into `assets/title/`) alone in fog and a cold light, no castle behind it; it waits for any
+  button ("Press any button to start", the bell tolls) before it shows the journeys.
 - Every built doorway holds a door (`src/doorkinds.js` says which kind; `src/doors.js` swings it; pictures painted by
   `tools/art/door.mjs`). SHUT, a door is only ever its edge: a flat 2D side view. It becomes a 3D slab (three.js)
   only while it swings, and it swings only when he WALKS INTO it (never when he just faces it); it then stands open while he stays by it, and shuts when he walks back away from it or once he is through.

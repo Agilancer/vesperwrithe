@@ -46,6 +46,8 @@ const SFX = {
   orbTake: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone('triangle', f, 0, 0.4, 0.13, { at: i * 0.055 })); noise(0.8, 0.1, 2400, 7000, 2, 'bandpass'); tone('sine', 131, 65, 0.9, 0.3); },
   orbIn: () => tone('sine', 1800 + Math.random() * 1400, 0, 0.07, 0.035),
   orbChime: () => { tone('sine', 2637, 0, 0.5, 0.03); tone('sine', 3136, 0, 0.4, 0.02, { at: 0.06 }); },
+  // the title's bell, struck once when a button is pressed: a low strike, its hum and two partials dying over it
+  toll: () => { tone('sine', 98, 0, 3.2, 0.34); tone('sine', 98 * 2.76, 0, 1.8, 0.1); tone('sine', 98 * 5.4, 0, 0.9, 0.04); tone('triangle', 196, 0, 1.4, 0.06); noise(0.08, 0.14, 1800, 500, 2, 'bandpass'); },
   // a relic taken up: a low bell under a rising fifth, solemn rather than bright
   relic: () => { tone('sine', 196, 0, 1.6, 0.3); tone('sine', 196 * 2.76, 0, 0.8, 0.06); [392, 587, 784, 1175].forEach((f, i) => tone('triangle', f, 0, 0.7 - i * 0.1, 0.12, { at: 0.12 + i * 0.09 })); noise(0.6, 0.05, 3000, 6000, 3, 'bandpass', 0.1); },
   // a great lever hauled over a ratchet: the pawl clacks tooth by tooth, and at the end the catch drops and the chains run

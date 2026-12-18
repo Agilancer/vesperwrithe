@@ -779,6 +779,15 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
 
 * The road gate is passed THROUGH: a front-layer near jamb hides him as he steps off the drawbridge, and the
   portcullis hangs out of its slot in the gateway head with solid points (tile 145,6). Never paint a gate on a back wall.
+* **The title screen was remade round the owner's logo** (gold blackletter under a cracked bell in black ironwork):
+  `tools/art/title.mjs` reads `tools/art/title/source.png`, keys out the paper, brings it down to two sizes and sets
+  every pixel on the gold, iron or plum ramp (the bell's crack and the rule's stones are keyed by hand), and paints the
+  cold glow and the fog banks; `src/title.js` loads `assets/title/*.png` itself, before `art.json`. No castle. The page
+  opens on the name alone ("Press any button to start": any key, pad button or tap; `sfx('toll')`), then the journeys
+  under the smaller logo; under a finger the name-entry page drops the logo for keys a thumb can hit. Two critic
+  rounds, both approved in the second; their last notes (the left bank off the V, the crack as one forked line, the
+  name plate widened, the tagline a step brighter) were applied unreviewed. Not judged from stills: the toll's sound
+  and the turn's timing. A title shot needs its own script (`tools/shot.mjs` skips the title with `play=new`).
 * The title screen is no longer the 3D game's. `src/title.js` draws it on the game canvas in the game's pixels;
   `src/title.css` and `assets/ui/logo.webp` are gone. Nothing of the 3D game remains.
 * The castle entrance is a side-on cut through the gatehouse: drawbridge, gate tower, the gateway's throat with
