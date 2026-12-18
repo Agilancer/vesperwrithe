@@ -137,6 +137,31 @@ export function skullCourse(img, x, y, w, o = {}) { const seed = o.seed ?? 7, hh
     if (o.paint) o.paint(img, x + xx, y + dy, k, sw);
     xx += sw + (H(k, seed, 10) > 0.6 ? 1 : 0); k++; }
   return img; }
+// IVORY SKULLS (the rack's, the arcosolium's, the cornice's): true size (9 px wide, 9 tall: the brief's skull is 8..10) and IVORY, not BN's grey: each has two round sockets
+// with a lit bridge between them, a nasal notch under it, cheekbones catching the light under the outer corners of the sockets, and a row
+// of upper teeth (jawless, as the monks stacked them). Hand-pixelled in five turns so no two neighbours match: 0 full face, 1 bowed (chin
+// down: more crown, the teeth half hidden), 2 turned to our right, 3 turned to our left (the far socket foreshortened to one pixel), 4 an old
+// one with a broken crown. The light stays upper right whichever way a skull looks.
+//   k socket (darkest), h plum hollow, s shade, o body, x lit, * ivory crown, t tooth, g gap between teeth
+export const RSK = [
+  ['..soxx*..', '.sooox**.', 'sooooooxx', 'sooooooxx', 'sokkxkkxx', 'sohkohkxx', '.sxokoxx.', '..sohox..', '..tgtgt..'],
+  ['..sooxx..', '.soooox*.', 'soooooox*', 'sooooooxx', 'sooooooxx', 'sokkxkkxx', '.shkohkx.', '..sxkox..', '...tgt...'],
+  ['..sooxx..', '.soooox*.', 'soooooox*', 'soooooxxx', 'sookkxkxx', 'soohkohxx', '.soxokxx.', '..ssohox.', '...tgtgt.'],
+  ['..soox*..', '.sooooxx.', 'soooooox*', 'sooooooxx', 'skxkkooxx', 'shohkooxx', '.skooxox.', '.shoxo...', '.tgtgt...'],
+  ['..sxkh...', '.soxhkox.', 'soooxsox*', 'sooooooxx', 'sokkxkkxx', 'sohkohkxx', '.sxokoxx.', '..sohos..', '..tgsgt..'],
+];
+// ivory: the plum-black socket, a plum hollow, two shades of old brown, the tan body, ivory light, a pale ivory glint (old ones a step down)
+export const IV = [DT[0], E.hall[2], Z.fleshC[1], Z.fleshC[2], Z.fleshC[3], Z.gambeson[3], Z.gambeson[4]];
+const RT = { k: 0, h: 1, s: 3, o: 4, x: 5, '*': 6, t: 5, g: 1 };
+// paint skull v at (x, y) (its top-left); d -1 an old darker skull (the glint gone); paint: 'wreath' (green earth round the brow, a madder rose at
+// the temple), 'band' (an ochre band across the brow), 'name' (worn dark strokes across the brow), 'cross' (a small cross on the crown) or none
+export function ivorySkull(img, x, y, v, d = 0, paint = '', seed = 1) { const g = RSK[v % RSK.length];
+  g.forEach((row, j) => { for (let i = 0; i < 9; i++) { const ch = row[i]; if (ch === '.') continue; let t = RT[ch]; if (ch !== 'k' && ch !== 'h' && ch !== 'g') t = Math.max(2, t + d); if (d < 0 && ch === '*') t = 5 + d; img.px(x + i, y + j, IV[t]); } });
+  const brow = v === 1 ? 4 : 3, on2 = (i, j, c) => { const ch = g[j] && g[j][i]; if (ch && ch !== '.' && ch !== 'k' && ch !== 'h') img.px(x + i, y + j, c); };
+  if (paint === 'wreath') { for (let i = 0; i < 9; i++) on2(i, brow - 1, (i + seed) % 3 === 0 ? VG[0] : VG[i > 4 ? 2 : 1]); on2(1, brow - 1, FR[4]); on2(2, brow - 1, FR[5]); on2(1, brow - 2, FR[3]); }
+  if (paint === 'band') for (let i = 0; i < 9; i++) on2(i, brow - 1, i > 5 ? OC[3] : i < 2 ? OC[1] : OC[2]);
+  if (paint === 'name') for (let i = 1; i < 8; i++) if ((i + seed) % 4 !== 1) on2(i, brow - 1, i > 5 ? CY[2] : CY[1]);
+  if (paint === 'cross') { for (let j = 0; j < 3; j++) on2(4, j, CY[1]); on2(3, 1, CY[1]); on2(5, 1, CY[2]); } }
 // a long bone drawn between two points: a shaft o.w px (3, a little waisted to 2 in its middle third), swelling at each end into a knuckle
 // (a femur head at the start, two condyles at the end, 5 px), its upper side lit. Rasterised at its own angle (never a turned bitmap).
 export function longBone(img, x0, y0, x1, y1, o = {}) { const b = o.b ?? 4, sw = o.w ?? 3, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux, R = o.R || BN;

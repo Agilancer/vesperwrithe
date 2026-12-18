@@ -1,6 +1,6 @@
 // Ossuary extras, part C: columns and piers, 5 (roster in _extras_a.mjs), all standing on the floor and reaching to a low catacomb vault
 // (112..126 px). Outlined. Tufa where the rock was left, bone where it was built, plaster where it was painted, reused marble, oak shoring.
-import { Img, ex, hl, vl, rc, H, cl, idx, tufa, moulding, stone, boneCourses, skullCourse, shade, step, post, beam, strut, bar, rivet, crack, soot, lamp, TF, BN, PL, FR, VG, OC, CY, WD, I, E, Z } from './_extras_kit.mjs';
+import { Img, ex, hl, vl, rc, H, cl, idx, tufa, moulding, stone, boneCourses, skullCourse, shade, step, post, beam, strut, bar, rivet, crack, soot, lamp, TF, BN, PL, FR, VG, OC, CY, WD, BK, I, E, Z } from './_extras_kit.mjs';
 const MB = [E.deep[0], E.stone[1], E.stone[2], E.hall[2], E.stone[3], E.marble[3], E.marble[4], E.marble[5]];   // reused marble, grey-blue (10..152)
 const GR = E.stone;                                                                                                   // a grey granite drum
 
@@ -46,8 +46,9 @@ const boneColumn = (img) => {
   tufa(img, 1, top - 11, W - 2, 7, { b: 5, seed: 104, band: 4, round: 1, strokes: false });
 };
 
-// ---- fresco pier: a square pier plastered and painted: a red dado over a dark skirting, a panel painted as yellow marble (an ochre ground
-// with red-brown veins) framed in red with a green fillet, a plaster cornice; the plaster lost at a corner and down one edge to the tufa
+// ---- fresco pier: a square pier plastered and painted: a tall panel painted as yellow marble (an ochre ground with red-brown veins) framed
+// in a thin red line with a green fillet, standing on a dark painted plinth (umber-black, an ochre fillet over it: nothing red near the floor),
+// a plaster cornice; the plaster lost at a corner and down one edge to the tufa
 const frescoPier = (img) => {
   const W = img.w, yb = img.h - 1, x0 = 2, pw = W - 4;
   // the tufa core where the plaster is lost (painted first, plaster laid over)
@@ -55,9 +56,9 @@ const frescoPier = (img) => {
   const lost = (x, y) => (x - x0 < 5 && y > 70 && y < 70 + (x - x0) * 6) || (x - x0 > pw - 4 && y > 30 && y < 52) || (y > 14 && y < 26 && x - x0 < 3 + (y % 3 === 0 ? 1 : 0));
   for (let y = 6; y <= yb; y++) for (let x = x0; x < x0 + pw; x++) { if (lost(x, y)) continue; const i = x - x0, u = y;
     let c = PL[2];
-    if (u > yb - 26) c = u > yb - 8 ? (u === yb - 7 ? PL[3] : PL[1]) : (u === yb - 25 ? FR[4] : FR[3]);
-    else if (u > 16 && u < yb - 30) { if (i === 3 || i === pw - 4 || u === 17 || u === yb - 31) c = FR[4]; else if (i === 5 || i === pw - 6 || u === 19 || u === yb - 33) c = VG[1];
-      else if (i > 5 && i < pw - 6 && u > 19 && u < yb - 33) { c = OC[2]; const ph = ((i * 1.0 - u * 0.45 + Math.round(2.2 * Math.sin(u * 0.11 + i * 0.2))) % 11 + 11) % 11; if (ph < 1) c = FR[3]; else if (ph < 2 && (u >> 2) % 3 === 0) c = FR[3]; else if (H(i >> 1, u >> 1, 7) > 0.85) c = OC[3]; else if (H(i >> 1, u >> 1, 8) > 0.9) c = OC[1]; } }
+    if (u > yb - 22) c = u === yb - 21 ? OC[2] : u === yb - 20 ? BK[3] : H(i >> 2, u >> 2, 9) > 0.8 ? BK[1] : BK[2];
+    else if (u > 16 && u < yb - 23) { if (i === 3 || i === pw - 4 || u === 17 || u === yb - 24) c = FR[3]; else if (i === 5 || i === pw - 6 || u === 19 || u === yb - 26) c = VG[1];
+      else if (i > 5 && i < pw - 6 && u > 19 && u < yb - 26) { c = OC[2]; const ph = ((i * 1.0 - u * 0.45 + Math.round(2.2 * Math.sin(u * 0.11 + i * 0.2))) % 11 + 11) % 11; if (ph < 1) c = FR[3]; else if (ph < 2 && (u >> 2) % 3 === 0) c = FR[3]; else if (H(i >> 1, u >> 1, 7) > 0.85) c = OC[3]; else if (H(i >> 1, u >> 1, 8) > 0.9) c = OC[1]; } }
     if (i === 0) c = step(c, -1); else if (i === pw - 1) c = step(c, 1);
     img.px(x, y, c); }
   // the edge of the plaster round the losses: lit on the top and right of the plaster, dark on the rock under its lip
@@ -94,29 +95,34 @@ const spoliaColumn = (img) => {
   tufa(img, 0, 0, W, yc - 2, { b: 5, seed: 122, band: 5, round: 1 });
 };
 
-// ---- timber shore: a single oak prop set up when the gallery cracked: a sole plate on the floor, a pair of folding wedges driven under the
-// prop, the prop itself, a head-board spreading under the vault with a packing piece above, iron dogs at the head and foot
+// ---- timber shore: a raking shore set up against a cracked wall or pier end (the wall at its right edge), not a prop to the vault: an oak wall
+// plate stood against the rock and held by two iron needles driven into it, a cleat nailed on the plate over the raker's head, the long raker
+// rising from the floor to it, a shorter raker under it to a second cleat, both footed on a sole plate bedded in the floor with a folding wedge
+// driven behind each foot, a binder across the two rakers to the plate with iron dogs
 const timberShore = (img) => {
-  const W = img.w, yb = img.h - 1, cx = Math.floor(W / 2) - 4;
-  beam(img, 1, yb - 4, W - 2, 5, WD, 2, { seed: 131 });
-  // folding wedges: two tapers laid point to point
-  for (let j = 0; j < 4; j++) { hl(img, cx - 3 + j, yb - 8 + j, 14 - j, idx(WD, 3 + (j === 0 ? 1 : 0))); }
-  for (let j = 0; j < 3; j++) hl(img, cx - 2, yb - 8 + j + 1, 3 - j, WD[1]);
-  post(img, cx, 12, 9, yb - 8 - 12, WD, 3, { seed: 132, checks: 3 });
-  // the head-board and its packing piece
-  beam(img, 1, 6, W - 2, 6, WD, 2, { seed: 133 });
-  beam(img, 4, 0, W - 9, 6, WD, 1, { seed: 134 });
-  // iron dogs: a staple driven across each joint, its points into both timbers
-  for (const [x, y] of [[cx + 7, 10], [cx - 2, yb - 10]]) { bar(img, x, y, 2, 7, 3); rivet(img, x, y); rivet(img, x, y + 5); }
-  // a split and a cleat nailed over it
-  for (let j = 0; j < 12; j++) img.px(cx + 3, 54 + j, WD[1]);
-  rc(img, cx + 1, 58, 7, 4, WD[3]); hl(img, cx + 1, 58, 7, WD[4]); rivet(img, cx + 2, 59); rivet(img, cx + 5, 59);
+  const W = img.w, yb = img.h - 1, wx = W - 7;
+  // the wall plate and its needles
+  post(img, wx, 4, 5, yb - 6, WD, 2, { seed: 131, checks: 2 });
+  for (const y of [18, 74]) { bar(img, wx + 1, y, 5, 2, 3); rivet(img, wx + 2, y); }
+  // the sole plate bedded along the floor, its far end against the plate's foot
+  beam(img, 1, yb - 4, W - 2, 5, WD, 2, { seed: 132 });
+  // the rakers: a long one to a cleat at 26, a short one to a cleat at 78 (each head cut to bear square on the plate), the cleats over them
+  const rk = [[5, yb - 5, wx, 28, 5, 133], [17, yb - 5, wx, 80, 4, 134]];
+  for (const [x0, y0, x1, y1, t, sd] of rk) strut(img, x0, y0, x1, y1, t, WD, 3, { seed: sd });
+  for (const [y, h] of [[21, 6], [74, 5]]) { beam(img, wx - 4, y, 4, h, WD, 3, { seed: y }); rivet(img, wx - 3, y + 1); rivet(img, wx - 3, y + h - 2); }
+  // folding wedges driven behind each raker's foot, and a cleat on the sole plate behind them
+  for (const fx of [1, 13]) { for (let j = 0; j < 4; j++) hl(img, fx + j, yb - 8 + j, 4 - j + 1, idx(WD, 4 - (j > 1 ? 1 : 0))); hl(img, fx, yb - 5, 6, WD[4]); }
+  // a binder nailed across both rakers to the wall plate, dogged at each crossing
+  strut(img, 13, 93, wx, 89, 3, WD, 2, { seed: 135 }); for (const x of [15, 32]) { bar(img, x, 89 + Math.round((wx - x) / (wx - 13) * 4) - 1, 2, 5, 3); rivet(img, x, 89 + Math.round((wx - x) / (wx - 13) * 4) - 1); }
+  // a split along the long raker's middle with a cleat nailed over it
+  for (let k = 0; k < 14; k++) { const t = 0.42 + k * 0.01, X = Math.round(5 + (wx - 5) * t), Y = Math.round(yb - 5 + (28 - yb + 5) * t); img.px(X, Y, WD[1]); }
+  { const t = 0.5, X = Math.round(5 + (wx - 5) * t), Y = Math.round(yb - 5 + (28 - yb + 5) * t); rc(img, X - 2, Y - 2, 5, 4, WD[3]); hl(img, X - 2, Y - 2, 5, WD[4]); rivet(img, X - 1, Y - 1); }
 };
 
 export const ITEMS = [
   ex('ex_tufa_pillar', 'A pillar of the living rock left standing when the gallery was dug, flaring into floor and vault, pick-cut, a lamp niche cut in it with soot above', 'floor', 32, 124, tufaPillar),
   ex('ex_bone_column', 'A column built of bone ends in courses on a tufa base, two bands of skulls set as units, a tufa echinus and abacus', 'floor', 30, 124, boneColumn),
-  ex('ex_fresco_pier', 'A plastered pier on a tufa plinth, painted as yellow marble in a red frame over a red dado and a grey skirting, the plaster lost to the tufa at a corner and down an edge', 'floor', 28, 118, frescoPier),
+  ex('ex_fresco_pier', 'A plastered pier on a tufa plinth, painted as yellow ochre marble in a thin red frame over a dark umber painted plinth with an ochre fillet, the plaster lost to the tufa at a corner and down an edge', 'floor', 28, 118, frescoPier),
   ex('ex_spolia_column', 'A column made up from a ruin: an Attic base on tufa, marble drums and one of granite set off true, a small Ionic capital packed up with tile to a tufa impost', 'floor', 28, 114, spoliaColumn),
-  ex('ex_timber_shore', 'A single oak prop shoring the vault: a sole plate, folding wedges driven under it, a head-board and packing, iron dogs, a split with a cleat', 'floor', 26, 126, timberShore),
+  ex('ex_timber_shore', 'A raking shore against a cracked wall or pier end (the wall at its right edge): an oak wall plate held by two iron needles, a long raker and a short one from a sole plate on the floor up to cleats on the plate, a folding wedge driven behind each foot, a binder dogged across them to the plate (about 128 tall)', 'floor', 46, 130, timberShore),
 ];

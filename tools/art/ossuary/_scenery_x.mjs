@@ -8,7 +8,7 @@ import { path as kitPath, lerp, mk, item, lift, over, block, bar, bolt, nail, ru
 // a chalice the monks built of bones against the wall, as they built them in the charnel chapels: the bowl a nest of curved ribs laid side by side,
 // a rim of knuckle ends along its lip, a stem of three vertebrae round a kneecap for the knop, a foot of two thighbones splayed out and down onto a
 // row of bone ends; dark mortar in every gap
-const boneChalice = () => mk(32, 54, (img) => { const cx = 16, rimY = 8, bowlH = 11, bw = 12.5;
+const boneChalice = () => mk(32, 60, (img) => { const cx = 16, rimY = 8, bowlH = 11, bw = 12.5;
   // the mortar bed the bones are pressed into (the chalice's outline), so it reads as one built thing
   const bowl = (X, Y) => Y >= rimY - 1 && Y <= rimY + bowlH && Math.abs(X - cx) <= bw * Math.sqrt(Math.max(0, 1 - Math.pow((Y - rimY + 1) / (bowlH + 1.5), 2.2)));
   for (let y = 0; y < 48; y++) for (let x = 0; x < 32; x++) { const X = x + 0.5, Y = y + 0.5; if (bowl(X, Y) || (Y > rimY + bowlH - 1 && Y < 37 && Math.abs(X - cx) < 3.5) || (Y >= 36 && Y <= 45 && Math.abs(X - cx) < 3 + (Y - 36) * 1.25)) img.px(x, y, DT[1]); }
@@ -22,9 +22,12 @@ const boneChalice = () => mk(32, 54, (img) => { const cx = 16, rimY = 8, bowlH =
   // the foot: two thighbones splayed out and down from under the stem, a row of bone ends at their feet
   longBone(img, cx - 1, 36, cx - 10, 44, { w: 2, b: 2, side: -1 }); longBone(img, cx + 1, 36, cx + 10, 44, { w: 2, b: 3 });
   for (let k = 0; k < 6; k++) knob(img, cx - 8.5 + k * 3.4, 45.4, 1.5, { b: k > 3 ? 3 : 2 });
-  // the console it stands on: a tufa shelf-stone (lit top, a hollow chamfer under it) on a short corbel, 5 px
-  for (let x = cx - 12; x < cx + 12; x++) { img.px(x, 47, x > cx + 3 ? TF[5] : TF[4]); img.px(x, 48, x === cx + 11 ? TF[4] : TF[3]); }
-  for (let y = 49; y <= 51; y++) { const hw = 10 - (y - 49) * 2.5; for (let x = Math.round(cx - hw); x < Math.round(cx + hw); x++) img.px(x, y, y === 51 ? TF[1] : x >= Math.round(cx + hw) - 1 ? TF[3] : TF[2]); }
+  // the shelf it stands on: an oak board (its top lit, its front face, a dark underside) on two forged iron brackets, each a strap nailed to the
+  // wall with a brace run up from its foot to the board's front: a knee you can see holding the board
+  board(img, cx - 13, 47, 27, 3, WD, 2, { hi: 2 }); for (let x = cx - 13; x < cx + 14; x++) img.px(x, 50, WD[0]);
+  for (const [sx, dir] of [[cx - 9, 1], [cx + 8, -1]]) { bar(img, sx, 50, 2, 8, 3); nail(img, sx, 52); nail(img, sx, 56);
+    for (let k = 0; k <= 6; k++) { const x = sx + (dir > 0 ? -1 : 2) - dir * Math.round(k * 0.55), y = 57 - k; img.px(x, y, I[dir > 0 ? 2 : 4]); img.px(x + (dir > 0 ? -1 : 1) * 0, y - 1, I[3]); }
+    for (let i = 0; i < 4; i++) img.px(sx + (dir > 0 ? -4 + i : 2 + i), 50, I[3]); }
   return []; });
 
 // ------------------------------------------------------------ sw_fenestella
@@ -144,7 +147,7 @@ const aumbry = () => mk(46, 42, (img) => { const fx0 = 17, fx1 = 43, fy0 = 2, fy
   return []; });
 
 export const ITEMS = [
-  lift(item('sw_bone_chalice', 'A chalice built of bones against the wall: a bowl of curved ribs under a rim of knuckle ends, a stem of vertebrae round a kneecap knop, a foot of two thighbones splayed onto a row of bone ends, dark mortar in every gap, standing on a little tufa console', 'wall', boneChalice), 42),
+  lift(item('sw_bone_chalice', 'A chalice built of bones against the wall: a bowl of curved ribs under a rim of knuckle ends, a stem of vertebrae round a kneecap knop, a foot of two thighbones splayed onto a row of bone ends, dark mortar in every gap, standing on an oak shelf held out from the wall by two forged iron brackets nailed to it', 'wall', boneChalice), 42),
   lift(item('sw_fenestella', 'A martyr\'s grille window: a little moulded marble frame round a dark slot into the tomb, a cast bronze lattice in it, pilgrims\' cloth strips tied on its bars and a cord let down through it, the sill worn hollow by hands', 'wall', fenestella), 40),
   lift(item('sw_strigil_panel', 'A broken length of a strigillated marble sarcophagus front reused as walling: two fields of S-flutes running to a laurel-wreathed roundel, a corner pilaster, mouldings, the west end snapped off ragged, damp in the flutes', 'wall', strigilPanel), 46),
   lift(item('sw_linen_pegs', 'The sexton\'s peg-rail: an oak rail on two iron holdfasts, a winding sheet folded double over one peg, a hank of linen bands looped over the next, a coil of cord with its whipped tail on the third', 'wall', linenPegs), 40),

@@ -105,13 +105,13 @@
     "flames": []
    },
    "par_sil_bellcote": {
-    "title": "A far bell-cote of bone over a chapel arch (silhouette)",
+    "title": "A chapel front carved in the rock, its bell-cote on the pediment (silhouette)",
     "w": 512,
     "h": 240,
     "flames": []
    },
    "par_sil_skull_piles": {
-    "title": "Skull pyramids in far niches (silhouette)",
+    "title": "Skulls and bones stacked in far niches, no two alike (silhouette)",
     "w": 512,
     "h": 192,
     "flames": []
@@ -137,27 +137,27 @@
   },
   "surfaces": {
    "os_tufa_pick": {
-    "title": "Pick-cut tufa: staggered gouge scallops in darker lifts between soft ridges",
-    "w": 64,
-    "h": 64,
+    "title": "Pick-cut tufa in benches: staggered lips, strokes leaning by bench, a coarse band, a damp tide with lime",
+    "w": 128,
+    "h": 128,
     "kind": "wall"
    },
    "os_loculi_tiers": {
-    "title": "Loculi in tiers: tile- and slab-sealed burial niches, one smashed open",
+    "title": "Loculi in tiers: two- and three-tile seals, peperino slabs, two broken open differently",
     "w": 128,
     "h": 128,
     "kind": "wall"
    },
    "os_arcosolium_run": {
-    "title": "Arcosolium: arched tomb niche over a rock-cut chest with strigils",
-    "w": 128,
-    "h": 128,
+    "title": "Arcosolium run: one chamfered arched tomb per 256 tile in tufa benches, orant lunette, strigil chest",
+    "w": 256,
+    "h": 256,
     "kind": "wall"
    },
    "os_bone_ends": {
-    "title": "Bone-end coursing: femur knees packed in 8 px courses, plum beds, ivory crowns",
-    "w": 64,
-    "h": 64,
+    "title": "Bone walling: courses of long-bone shafts (16..19, knobbed, joints broken) alternating with condyle ends",
+    "w": 128,
+    "h": 128,
     "kind": "wall"
    },
    "os_skull_band": {
@@ -167,33 +167,33 @@
     "kind": "wall"
    },
    "os_vertebra_garland": {
-    "title": "Vertebra garlands: swags slung between sacrum bosses on lime render, a tapering tail at each",
-    "w": 128,
-    "h": 128,
+    "title": "Vertebra garlands (256): swags 50..88 px from spikes and pegs on a mottled, sooted, damp lime render",
+    "w": 256,
+    "h": 256,
     "kind": "wall"
    },
    "os_fresco_faded": {
-    "title": "Faded fresco: red and green linear panels, a dove and a vine scroll, flaking",
-    "w": 128,
-    "h": 128,
+    "title": "Faded fresco register (256): frieze, two unequal panels (dove, vine), dado, soot above, damp foot below",
+    "w": 256,
+    "h": 256,
     "kind": "wall"
    },
    "os_lamp_niches": {
-    "title": "Lamp niches: soot-stained round-headed niches in staggered rows",
+    "title": "Lamp niches: four different soot-black niches in two staggered rows on tufa benches",
     "w": 128,
     "h": 128,
     "kind": "wall"
    },
    "os_pilgrim_plaster": {
-    "title": "Pilgrim plaster: crosses, palms, a bell and illegible names scratched in plaster",
-    "w": 128,
-    "h": 128,
+    "title": "Old plaster in two coats over the tufa, broken back in layers: fine skin, coarse coat, rock",
+    "w": 256,
+    "h": 256,
     "kind": "wall"
    },
    "os_stone_ossuaries": {
-    "title": "Stone ossuaries stacked as a wall: lidded bone-boxes with rosettes and marks",
-    "w": 128,
-    "h": 128,
+    "title": "Stone ossuaries stacked in rows (256): chests in stacks with end faces, lids of four kinds, six fronts",
+    "w": 256,
+    "h": 256,
     "kind": "wall"
    },
    "os_spoil_fall": {
@@ -209,7 +209,7 @@
     "kind": "floor"
    },
    "os_floor_formae": {
-    "title": "Formae: floor graves under cover slabs, two tiers deep, bones in the cuts",
+    "title": "Formae (128): grave slabs at the walking line, laid-out bones in the cuts, tufa in lifts below",
     "w": 128,
     "h": 128,
     "kind": "floor"
@@ -221,15 +221,15 @@
     "kind": "floor"
    },
    "os_floor_knuckles": {
-    "title": "Knucklebone paving: one course of knuckle caps under a worn lit tread, lime bedding",
-    "w": 64,
-    "h": 64,
+    "title": "Knucklebone paving (128): astragali of every size and tilt in lime, the top course worn flat",
+    "w": 128,
+    "h": 128,
     "kind": "floor"
    },
    "os_floor_signinum": {
-    "title": "Opus signinum: grey lime matrix with angular tile chips, lamp oil soaked in",
-    "w": 64,
-    "h": 64,
+    "title": "Opus signinum (128): pink lime with crushed tile in clusters, over a bed of flat tile shards",
+    "w": 128,
+    "h": 128,
     "kind": "floor"
    },
    "os_floor_seep": {
@@ -239,9 +239,9 @@
     "kind": "floor"
    },
    "os_floor_cut_lifts": {
-    "title": "Cut lifts: a grey hard-crust tread over tufa lowered in stepped lifts",
-    "w": 64,
-    "h": 64,
+    "title": "Cut lifts (128): a gritty crust tread over tufa lowered in wandering, stepped, pick-cut lifts",
+    "w": 128,
+    "h": 128,
     "kind": "floor"
    },
    "os_floor_fall": {
@@ -251,45 +251,57 @@
     "kind": "floor"
    },
    "os_ceil_barrel": {
-    "title": "Barrel vault cut in tufa: lifts of gouge scallops, lamp soot gathered under the soffit",
-    "w": 64,
-    "h": 64,
+    "title": "Barrel vault cut in tufa: lifts 26..38 px with staggered lips, strokes struck upward, lamp soot under the soffit",
+    "w": 128,
+    "h": 128,
     "kind": "ceiling"
    },
    "os_ceil_ribbed": {
-    "title": "Ribbed vault: transverse peperino arches dropping below a pick-cut tufa web scalloped in arcs",
-    "w": 64,
-    "h": 64,
+    "title": "Ribbed vault: chamfered peperino ribs at an irregular pitch (122, 134) under a pick-cut tufa web",
+    "w": 256,
+    "h": 256,
     "kind": "ceiling"
    },
    "os_ceil_smoke": {
-    "title": "Smoke-black ceiling: pilgrims' smoked marks and a cross, soot licks over the lamps",
-    "w": 64,
-    "h": 64,
+    "title": "Smoke-black ceiling: soot thickening to the soffit over tufa benches, licks over the old lamps",
+    "w": 128,
+    "h": 128,
     "kind": "ceiling"
    },
    "os_ceil_lucernarium": {
-    "title": "Lucernarium: a light-shaft up through the tufa, moonlight falling in thin bands",
+    "title": "Tufa soffit by a light-shaft: rain-washed grey tongues, lime-crusted lips with drip-stones, wet hollows",
     "w": 128,
     "h": 128,
     "kind": "ceiling"
    },
    "os_ceil_stars": {
-    "title": "Painted starry vault: faded grey-blue plaster in islands over tufa, scattered ochre stars, ragB band",
-    "w": 64,
-    "h": 64,
+    "title": "Starry vault: continuous plaster flaking to tufa in islands, blue in two zones, ochre stars on a loose grid",
+    "w": 128,
+    "h": 128,
     "kind": "ceiling"
    },
    "os_ceil_bone_coffers": {
-    "title": "Bone coffers: femur ribs meeting at skull bosses, sunk coffers, rosettes of radiating bones",
-    "w": 64,
-    "h": 64,
+    "title": "Coffered vault: four sunk coffers in moulded tufa beams, a different bone rosette in each",
+    "w": 128,
+    "h": 128,
     "kind": "ceiling"
+   },
+   "os_tufa_pick_b": {
+    "title": "Pick-cut tufa, spalled and patched: the main wall's alternate on the same benches",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "os_bone_ends_b": {
+    "title": "Bone walling broken open and rebuilt: the main bone wall's alternate on the same courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
    }
   },
   "plats": {
    "osp_loculus_lip": {
-    "title": "loculus tier lip: pick-cut tufa shelf on rock piers, a child loculus sealed with tiles",
+    "title": "loculus tier lip: pick-cut tufa shelf on rock-cut corbels, a child's loculus tiled flush in its face",
     "h": 22,
     "frames": [
      "l",
@@ -334,8 +346,8 @@
     "chain": false
    },
    "osp_bone_cornice": {
-    "title": "bone cornice: tufa coping, a femur rail, two courses of bone ends, corbels of ends",
-    "h": 26,
+    "title": "bone cornice: tufa coping with a lit bevel and a dark lip, a femur rail, two courses of ends, corbels of laid bones",
+    "h": 31,
     "frames": [
      "l",
      "m",
@@ -349,7 +361,7 @@
     "chain": false
    },
    "osp_ossuary_stack": {
-    "title": "limestone ossuary chests on a rock shelf: lids, sunk panels, a carved wheel, tabulae",
+    "title": "limestone ossuary chests on a rock shelf: overhanging lids, a palm, an anchor, a chi-rho, rock-cut corbels",
     "h": 30,
     "frames": [
      "l",
@@ -364,8 +376,8 @@
     "chain": false
    },
    "osp_skull_cornice": {
-    "title": "skull cornice: tufa coping, a course of skulls between bone rails, stepped rock corbels",
-    "h": 30,
+    "title": "skull cornice: tufa coping with a lit bevel and a dark lip, a course of skulls between bone rails, stepped corbels",
+    "h": 32,
     "frames": [
      "l",
      "m",
@@ -379,8 +391,8 @@
     "chain": false
    },
    "osp_pilgrim_landing": {
-    "title": "pilgrims' landing: worn limestone slab, scratched crosses and marks, stepped rock piers",
-    "h": 24,
+    "title": "pilgrims' landing: worn limestone slab, scratched crosses and marks, rock-cut corbels",
+    "h": 22,
     "frames": [
      "l",
      "m",
@@ -394,7 +406,7 @@
     "chain": false
    },
    "osp_fallen_block": {
-    "title": "a fallen block of the vault lodged on its rubble: split face, a femur in the heap",
+    "title": "a fallen block of the vault lodged on broken springer stubs: split face, packing chips, a femur jammed in",
     "h": 26,
     "frames": [
      "l",
@@ -409,7 +421,7 @@
     "chain": false
    },
    "osp_lamp_niche_shelf": {
-    "title": "tufa shelf with lamp niches in its face: unlit clay lamps, soot fanned over them",
+    "title": "tufa shelf with lamp niches in its face: cold sooted clay lamps, black niches, soot fans, rock corbels",
     "h": 22,
     "frames": [
      "l",
@@ -439,8 +451,8 @@
     "chain": false
    },
    "osp_shoring_deck": {
-    "title": "diggers' shoring: plank deck on a ledger pinned to the rock, raking struts to rock-cut corbels",
-    "h": 30,
+    "title": "diggers' shoring: plank deck on a ledger pinned to the rock, raking struts seated in a mortised rock corbel",
+    "h": 28,
     "frames": [
      "l",
      "m",
@@ -454,7 +466,7 @@
     "chain": false
    },
    "osp_sarcophagus_row": {
-    "title": "strigillated limestone sarcophagus on rock corbels: lid, S-flutes, tabula ansata, pilasters",
+    "title": "strigillated peperino sarcophagus on rock corbels: lid, 3 px S-strigils, a worn tabula ansata, pilasters",
     "h": 40,
     "frames": [
      "l",
@@ -469,8 +481,8 @@
     "chain": false
    },
    "osp_jack_arch": {
-    "title": "flat arch of tufa voussoirs leaning out from the key under a coping course, a slipped key, impost corbels",
-    "h": 31,
+    "title": "flat arch of tufa voussoirs radiating from skewbacks, a flat soffit, the key flush, under a coping course, on impost corbels",
+    "h": 32,
     "frames": [
      "l",
      "m",
@@ -529,8 +541,8 @@
     "chain": true
    },
    "osp_chain_lamp_gantry": {
-    "title": "iron lattice gantry with small unlit clay lamps hung on hooks under it",
-    "h": 20,
+    "title": "riveted iron plate gantry: cold clay lamps seated in flat iron cups within its depth",
+    "h": 14,
     "frames": [
      "l",
      "m",
@@ -544,8 +556,8 @@
     "chain": true
    },
    "osp_chain_bone_basket": {
-    "title": "basket of lashed long bones: heaped bones level with the rim, cord bands, knuckled uprights",
-    "h": 24,
+    "title": "bone hurdle basket: rails of laid long bones, crossed shafts woven between them, cord lashings, bones heaped level",
+    "h": 21,
     "frames": [
      "l",
      "m",
@@ -562,60 +574,60 @@
   "bgobj": {
    "osb_bone_altar_wall": {
     "title": "The bone chapel's altar wall and its great chandelier",
-    "w": 288,
-    "h": 321,
+    "w": 310,
+    "h": 330,
     "flames": [
      [
-      126,
-      259
+      137,
+      267
      ],
      [
-      170,
-      259
+      181,
+      267
      ],
      [
-      120,
+      131,
+      188
+     ],
+     [
+      179,
+      188
+     ],
+     [
+      115,
+      185
+     ],
+     [
+      195,
+      185
+     ],
+     [
+      102,
       180
      ],
      [
-      168,
+      208,
       180
-     ],
-     [
-      104,
-      177
-     ],
-     [
-      184,
-      177
-     ],
-     [
-      91,
-      172
-     ],
-     [
-      197,
-      172
      ]
     ],
     "anchor": [
-     144,
-     321
+     155,
+     330
     ],
-    "strakers": 5.02
+    "strakers": 5.16
    },
    "osb_bone_arms": {
     "title": "The castle's arms laid in bone, the bell at its heart",
-    "w": 194,
-    "h": 257,
+    "w": 210,
+    "h": 266,
     "anchor": [
-     97,
-     257
+     105,
+     266
     ],
-    "strakers": 4.02
+    "strakers": 4.16
    },
    "osb_skull_pyramid": {
-    "title": "A pyramid of skulls in a rock-cut apse",
+    "title": "A pile of skulls and bone ends in a rock-cut apse",
     "w": 152,
     "h": 197,
     "anchor": [
@@ -636,16 +648,16 @@
    },
    "osb_lucernarium": {
     "title": "A lucernarium shaft with its stair",
-    "w": 172,
-    "h": 358,
+    "w": 196,
+    "h": 356,
     "anchor": [
-     86,
-     358
+     98,
+     356
     ],
-    "strakers": 5.59
+    "strakers": 5.56
    },
    "osb_lion_sarcophagus": {
-    "title": "A sarcophagus on lions' feet under a rock-cut arch",
+    "title": "A peperino sarcophagus on lions' feet under a rock-cut arch, Daniel in the lunette",
     "w": 204,
     "h": 194,
     "anchor": [
@@ -666,10 +678,10 @@
    },
    "osb_collapsed_crossing": {
     "title": "A collapsed crossing with a fallen column",
-    "w": 328,
+    "w": 355,
     "h": 238,
     "anchor": [
-     164,
+     177,
      238
     ],
     "strakers": 3.72
@@ -680,8 +692,8 @@
     "h": 196,
     "flames": [
      [
-      82,
-      157
+      164,
+      117
      ]
     ],
     "anchor": [
@@ -693,12 +705,12 @@
    "osb_ossuary_shelves": {
     "title": "The ossuary store's shelf wall",
     "w": 324,
-    "h": 216,
+    "h": 224,
     "anchor": [
      162,
-     216
+     224
     ],
-    "strakers": 3.38
+    "strakers": 3.5
    },
    "osb_bone_well": {
     "title": "A well of bones with its windlass",
@@ -711,15 +723,9 @@
     "strakers": 1.38
    },
    "osb_fresco_apse": {
-    "title": "A fresco apse of vines and doves",
+    "title": "A fresco apse of the Good Shepherd under peacocks",
     "w": 219,
     "h": 246,
-    "flames": [
-     [
-      83,
-      219
-     ]
-    ],
     "anchor": [
      109,
      246
@@ -843,18 +849,18 @@
     "strakers": 0.36
    },
    "sf_ossuary_box": {
-    "title": "A stone ossuary on a tufa bench: a limestone bone-box (30 x 20 with its lid, ridge at 21) with a gabled lid and raised corner acroteria, a raised border, a chip-carved zigzag band, two raised lozenges with drilled eyes; a name scratched on the eave long ago, worn to strokes; no lock, no band",
-    "w": 40,
-    "h": 29,
+    "title": "A stone ossuary on a tufa bench, its lid pushed off: a limestone bone-box (28 x 13) with a raised border and a chip-carved zigzag band; the gabled lid with corner acroteria slid off along the rim to the left, overhanging it; in the open half a skull on its side, thighbone ends and a long bone laid across, standing proud of the rim",
+    "w": 44,
+    "h": 25,
     "at": "floor",
     "anchor": [
-     20,
-     29
+     22,
+     25
     ],
-    "strakers": 0.45
+    "strakers": 0.39
    },
    "sf_sarc_front": {
-    "title": "The broken front of a columnar sarcophagus: a grey marble arcade of three round-arched bays (empty niches deep in shade) on twisted colonnettes with block capitals and bases under a cornice band, broken off jagged through the third bay, propped upright on a tufa block; its shard on the floor",
+    "title": "The broken front of a columnar sarcophagus in warm grey peperino: an arcade of three round-arched bays (empty niches deep in shade) on twisted colonnettes with block capitals and bases under a cornice band, the cool light only on its lit edges, broken off jagged through the third bay, propped upright on a tufa block; its shard on the floor",
     "w": 53,
     "h": 28,
     "at": "floor",
@@ -865,18 +871,18 @@
     "strakers": 0.44
    },
    "sf_lion_foot": {
-    "title": "A sarcophagus lion foot broken off its chest: a square marble socket block broken flat on top, a turned shank with a collar swelling down into a lion's paw of four round toes on a 3 px plinth, locks of fur down its back",
-    "w": 22,
+    "title": "A sarcophagus lion foot broken off its chest, seen side-on in warm peperino: the broken corner of the chest on top over its base moulding, a fringe of fur where the leg leaves it, the muscled foreleg drawn in at the wrist, a dewclaw at the heel, and the paw of three knuckled toes pointing forward, their claw tips on the floor",
+    "w": 26,
     "h": 28,
     "at": "floor",
     "anchor": [
-     11,
+     13,
      28
     ],
     "strakers": 0.44
    },
    "sf_column_drum": {
-    "title": "A fallen column: the stump of a fluted grey marble column on its moulded base (plinth, torus, fillet), broken jagged above at 30, and the next drum fallen beside it on its side, its flutes running along it, an astragal ring round its end, its far end broken; soil in the lowest flutes",
+    "title": "A fallen column: the stump of a fluted warm grey peperino column on its moulded base (plinth, torus, fillet), broken jagged above at 30, and the next drum fallen beside it on its side, its flutes running along it, an astragal ring round its end, its far end broken; soil in the lowest flutes; the cool light only on its lit edges",
     "w": 58,
     "h": 31,
     "at": "floor",
@@ -964,15 +970,15 @@
     "strakers": 0.91
    },
    "sf_garland_stand": {
-    "title": "The rail before a bone chapel: two pick-dressed tufa posts capped with heaped knuckle ends, a garland of vertebrae threaded on a cord swagged between iron staples (its low point 16 over the floor), a short pendant of two small vertebrae at its middle hanging well clear of the floor",
-    "w": 60,
-    "h": 36,
-    "at": "floor",
+    "title": "A vertebra garland on the chapel wall: two forged staples leaded into the tufa, a heavy garland of vertebrae on a cord swagged between them in a deep catenary, a tail of three vertebrae and a finger-bone tassel from each staple, a short drop of vertebrae and a kneecap at the low point; hung high (its lowest bone 58 over the floor)",
+    "w": 63,
+    "h": 33,
+    "at": "wall",
     "anchor": [
-     30,
-     36
+     31,
+     43
     ],
-    "strakers": 0.56
+    "strakers": 0.52
    },
    "sf_bone_cabinet": {
     "title": "The ossuary press (74): a tall oak press with a moulded cornice and plinth and open shelves of sorted bones: femur ends packed three rows deep, humerus ends with a gap where some were taken, three bundles of ribs tied at the waist, a withy basket of vertebrae and a long bone",
@@ -1030,15 +1036,15 @@
     "strakers": 0.56
    },
    "sf_register_lectern": {
-    "title": "The register of the dead: an oak lectern on a cross foot, a chamfered post with a turned collar, its desk at 17 degrees with a stop lip, the register lying open on it (two pale page blocks rising from the gutter in a shallow V on dark calf boards with bronze corners), chained to an iron ring on the post",
-    "w": 27,
-    "h": 45,
+    "title": "The register of the dead, seen from the front: an oak lectern on a cross foot, a chamfered post with two turned collars, the desk sloping toward us with a stop lip along its lower edge; the great book open on it against the lip (two page blocks 10 x 7 bowed up to the gutter, the leaves' fore-edges at the sides, a clerk's lines as faint broken strokes) on dark calf boards with bronze corners, a ribbon over the lip, chained to an iron ring on the post",
+    "w": 28,
+    "h": 40,
     "at": "floor",
     "anchor": [
-     13,
-     45
+     14,
+     40
     ],
-    "strakers": 0.7
+    "strakers": 0.63
    },
    "sf_pick_basket": {
     "title": "A fossor's pick and basket: a double-headed digging pick (a long point and a broad adze, rasterised square to its ash haft) leant head-up on the rim of a two-handled withy basket heaped with tufa spoil, gallery clay on the point",
@@ -1156,15 +1162,15 @@
     "strakers": 0.55
    },
    "sw_ex_votos": {
-    "title": "Pilgrims' ex-votos on nails in the tufa: a healed man's crutch with a padded head, two rails to one shaft and an iron ferrule, a beaten tin heart on a ribbon, a little painted tablet of the miracle, a tin leg, a small bronze bell on a cord (the bell device), a knotted prayer cord",
+    "title": "Pilgrims' ex-votos, each hung from its own forged nail by a pale cord, thong or ribbon: a healed man's crutch with a padded head, two rails to one shaft and an iron ferrule, a beaten tin heart on a ribbon, a little painted tablet of the miracle, a tin leg, a small bronze bell on a cord (the bell device), a knotted prayer cord",
     "w": 46,
-    "h": 55,
+    "h": 60,
     "at": "wall",
     "anchor": [
      23,
-     41
+     46
     ],
-    "strakers": 0.86
+    "strakers": 0.94
    },
    "sw_votive_cross": {
     "title": "A pilgrims' cross: a rough oak cross pegged to the tufa with two iron spikes, grey and split with age, knife-cut crosses on its upright, a rag knotted round one arm, a lead ampulla of lamp-oil on a thong from the other, a scallop shell on a cord at the crossing",
@@ -1200,15 +1206,15 @@
     "strakers": 0.41
    },
    "sw_bone_dial": {
-    "title": "The bone dial: a memento-mori clock laid in bone on a round mortar face ringed with knuckle ends, hours of finger bones set radially, one hand of a forearm bone on a kneecap boss, a pendulum of vertebrae with a heel-bone bob, a little cross of finger bones on top",
-    "w": 38,
-    "h": 59,
+    "title": "The bone wheel: the monks' wheel of the dead laid on the wall as a cartwheel is built: a skull for its hub, a ring of vertebrae round it for the nave, eight spokes of thighbones and arm bones by turns with their knuckles out, a felloe of curved ribs laid end to end round them",
+    "w": 44,
+    "h": 44,
     "at": "wall",
     "anchor": [
-     19,
-     49
+     22,
+     34
     ],
-    "strakers": 0.92
+    "strakers": 0.69
    },
    "sw_hand_rope": {
     "title": "A stair hand-line: a thick hemp rope through two forged eye-staples leaded into the tufa, sagging between them, worn smooth and dark where hands slide, hitched round the west eye with a whipped tail, hanging in a bight past the east one",
@@ -1222,15 +1228,15 @@
     "strakers": 0.36
    },
    "sw_bone_chalice": {
-    "title": "A chalice built of bones against the wall: a bowl of curved ribs under a rim of knuckle ends, a stem of vertebrae round a kneecap knop, a foot of two thighbones splayed onto a row of bone ends, dark mortar in every gap, standing on a little tufa console",
+    "title": "A chalice built of bones against the wall: a bowl of curved ribs under a rim of knuckle ends, a stem of vertebrae round a kneecap knop, a foot of two thighbones splayed onto a row of bone ends, dark mortar in every gap, standing on an oak shelf held out from the wall by two forged iron brackets nailed to it",
     "w": 30,
-    "h": 48,
+    "h": 54,
     "at": "wall",
     "anchor": [
      15,
-     42
+     48
     ],
-    "strakers": 0.75
+    "strakers": 0.84
    },
    "sw_fenestella": {
     "title": "A martyr's grille window: a little moulded marble frame round a dark slot into the tomb, a cast bronze lattice in it, pilgrims' cloth strips tied on its bars and a cord let down through it, the sill worn hollow by hands",
@@ -1327,21 +1333,21 @@
     "strakers": 0.88
    },
    "sc_dove_lamp": {
-    "title": "A bronze lamp cast as a dove hung level on a chain by the ring on its back: round breast, small head, the wing and its feathers cut in, the tail spread into the nozzle where the wick burns (flames), verdigris in the hollows",
-    "w": 27,
-    "h": 48,
+    "title": "A bronze lamp cast as a dove, hung level from a ring by two short chains to its shoulder and back: a raised head with beak and eye, a round breast, the folded wing with its feathers cut in and its primaries over the tail, the tail spread in a fan, the wick burning in a small spout at the fan's root (flames), tucked feet, verdigris in the hollows",
+    "w": 29,
+    "h": 50,
     "flames": [
      [
-      2,
-      39
+      6,
+      45
      ]
     ],
     "at": "ceil",
     "anchor": [
-     13,
-     48
+     14,
+     50
     ],
-    "strakers": 0.75
+    "strakers": 0.78
    },
    "sc_root_crack": {
     "title": "Roots let down through a crack in the vault from the graves above: a jagged break in the soffit with its lit broken lip and crumbs, three roots of unequal girth from three points along it, tapering in slow bends to curled, forked tips",
@@ -1547,7 +1553,7 @@
     "strakers": 1.14
    },
    "lg_arcosolium": {
-    "title": "An arcosolium cut in the tufa: a rock-cut rim with a red-ochre border round the arch (crown 78 over the floor), the lunette frescoed with a kantharos, vines and grapes and two doves (flaking to the tufa), the tomb chest under it with its mensa slab (top 41) and a painted panel broken open on the bones; an unlit clay lamp and old soot on the mensa",
+    "title": "An arcosolium cut in the tufa: a rock-cut rim with a red-ochre border round the arch (crown 78 over the floor), the lunette frescoed with an orant (a veiled woman praying, hands raised) between two olive trees on a ground of roses, flaking to the tufa; the tomb chest under its mensa slab (top 41) closed by a peperino slab smashed in by robbers, the bones heaped in the dark behind the hole, two shards fallen in on them; an unlit clay lamp and old soot on the mensa",
     "w": 84,
     "h": 87,
     "at": "floor",
@@ -1611,16 +1617,16 @@
     "strakers": 0.67
    },
    "ex_pilgrim_marks": {
-    "title": "Pilgrims’ marks cut into the tufa with a knife: a ship, a palm, a fish, a tally and a scrawl that reads as nothing; the fresh cuts pale",
-    "w": 43,
-    "h": 22,
+    "title": "Pilgrims’ signs cut into the tufa with a knife: an anchor, a palm, two crosses by different hands, a fish, and a few worn strokes at odd angles (no letters); the fresh cuts pale, the old weathered",
+    "w": 45,
+    "h": 24,
     "at": "wall",
     "layer": "back",
     "anchor": [
-     21,
-     22
+     22,
+     24
     ],
-    "strakers": 0.34
+    "strakers": 0.38
    },
    "ex_lime_seep": {
     "title": "Flowstone: lime seeped from a crack and hung down the rock in rippled lobes, each drawn to a point with a drip",
@@ -1671,16 +1677,16 @@
     "strakers": 0.41
    },
    "ex_root_crack": {
-    "title": "A crack down the tufa with hair roots from the garden above pushed through and hanging in a tuft, one woody root among them",
-    "w": 16,
-    "h": 48,
+    "title": "A crack down the tufa with the roots of the garden above grown through it: three roots, woody and thick where they leave the crack, bending and bending back as they hang, forking and tapering to pale tips, fine laterals off the forks",
+    "w": 24,
+    "h": 44,
     "at": "wall",
     "layer": "back",
     "anchor": [
-     8,
-     48
+     12,
+     44
     ],
-    "strakers": 0.75
+    "strakers": 0.69
    },
    "ex_drag_marks": {
     "title": "Two grooves dragged through the floor dust by a chest, the dust ridged along them and heaped where it stopped",
@@ -1731,11 +1737,16 @@
     "strakers": 1.81
    },
    "ex_skull_cornice": {
-    "title": "A skull cornice: a tufa slab over long bones laid end to end, a course of skulls set as units and a bed of bone ends, stopped by tufa blocks",
+    "title": "A skull cornice that runs to any length: a tufa slab over long bones laid end to end, a course of ivory skulls set as units (six to a 56 px unit, each its own turn and age) and a bed of bone ends, stopped by a tufa block at each end (cut: l 4, m 56, r 4; run(n) lays n units)",
     "w": 64,
     "h": 22,
     "at": "wall",
     "layer": "back",
+    "cut": {
+     "l": 4,
+     "m": 56,
+     "r": 4
+    },
     "anchor": [
      32,
      22
@@ -1743,11 +1754,16 @@
     "strakers": 0.34
    },
    "ex_cable_course": {
-    "title": "A tufa string course carved as a rope, the strands lit on their upper right, fillets above and below",
+    "title": "A tufa string course carved as a rope that runs to any length: strands every 8 px lit on their upper right, fillets above and below, a 56 px unit with its own chip, lime wash and crack; a squared stop and a whipped rope end at each end (cut: l 4, m 56, r 4; run(n) lays n units)",
     "w": 64,
     "h": 10,
     "at": "wall",
     "layer": "back",
+    "cut": {
+     "l": 4,
+     "m": 56,
+     "r": 4
+    },
     "anchor": [
      32,
      10
@@ -1815,7 +1831,7 @@
     "strakers": 1.94
    },
    "ex_fresco_pier": {
-    "title": "A plastered pier on a tufa plinth, painted as yellow marble in a red frame over a red dado and a grey skirting, the plaster lost to the tufa at a corner and down an edge",
+    "title": "A plastered pier on a tufa plinth, painted as yellow ochre marble in a thin red frame over a dark umber painted plinth with an ochre fillet, the plaster lost to the tufa at a corner and down an edge",
     "w": 28,
     "h": 118,
     "at": "floor",
@@ -1839,16 +1855,16 @@
     "strakers": 1.78
    },
    "ex_timber_shore": {
-    "title": "A single oak prop shoring the vault: a sole plate, folding wedges driven under it, a head-board and packing, iron dogs, a split with a cleat",
-    "w": 26,
-    "h": 126,
+    "title": "A raking shore against a cracked wall or pier end (the wall at its right edge): an oak wall plate held by two iron needles, a long raker and a short one from a sole plate on the floor up to cleats on the plate, a folding wedge driven behind each foot, a binder dogged across them to the plate (about 128 tall)",
+    "w": 46,
+    "h": 127,
     "at": "floor",
     "layer": "back",
     "anchor": [
-     13,
-     126
+     23,
+     127
     ],
-    "strakers": 1.97
+    "strakers": 1.98
    },
    "ex_lamp_bracket": {
     "title": "A forged wall bracket: a nailed back plate, a square-bar arm stayed by a scrolled brace, a drip dish under its end and a clay lamp sat in it (flame 82)",
@@ -1893,6 +1909,42 @@
      36
     ],
     "strakers": 0.27
+   },
+   "ex_open_loculus_a": {
+    "title": "An open loculus (laid once on a wall): an adult’s niche cut in the tufa and broken open, the skeleton laid out on its back with the skull rolled to face us, shroud rags over the shins and one hanging over the lit lip, the closing tiles broken to a jagged stub across the feet",
+    "w": 56,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     28,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "ex_open_loculus_b": {
+    "title": "A robbed loculus (laid once on a wall): the bones swept into a heap at the head end with a broken skull on top and two long bones dragged out, the marble slab that closed it cracked and broken to its east third in stepped breaks, its corner fallen on the lit lip; a clay lamp pressed into a daub of mortar beside it",
+    "w": 53,
+    "h": 18,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     26,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_lucernarium_mouth": {
+    "title": "The mouth of a lucernarium (placed once in a vault): the tufa soffit cut through, the jambs splayed out toward the room (the west splay lit), an iron grate a few px up the shaft dark against the paler shaft above, the moon only as two thin bands on the shaft’s upper wall (no beam), lime drips on the lip; its lip 31 px under its top, for a soffit two tiles deep",
+    "w": 43,
+    "h": 36,
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     21,
+     36
+    ],
+    "strakers": 0.56
    }
   }
  }
