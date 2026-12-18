@@ -39,6 +39,22 @@ const SFX = {
   grind: () => { noise(0.7, 0.24, 170, 90, 2, 'bandpass'); noise(0.6, 0.07, 950, 520, 3, 'bandpass', 0.04); tone('sine', 47, 40, 0.6, 0.2); },
   knock: () => { tone('sine', 120, 60, 0.14, 0.22); noise(0.09, 0.2, 700, 180, 1, 'lowpass'); },
   slam: () => { noise(0.45, 0.55, 420, 50, 1, 'lowpass'); tone('sine', 85, 32, 0.4, 0.55); tone('square', 58, 40, 0.12, 0.12); noise(0.12, 0.18, 2400, 900, 4, 'bandpass', 0.02); }, die: () => { [392, 370, 330, 294, 262, 196].forEach((f, i) => tone('sawtooth', f, f * 0.97, 0.5, 0.12, { at: i * 0.22 })); },
+  // the soul of a fallen lord: it climbs out of him with a rising shimmer, breaks open at the height of its rise, and when
+  // he takes it up its sparks pour back into him, each one a small high note as it lands
+  orbRise: () => { tone('sine', 330, 1320, 0.9, 0.09, { a: 0.2 }); tone('triangle', 495, 1980, 0.9, 0.04, { a: 0.25 }); noise(0.9, 0.08, 900, 5200, 4, 'bandpass'); },
+  orbBurst: () => { tone('sine', 98, 40, 0.7, 0.42); noise(0.5, 0.36, 1400, 160, 1, 'lowpass'); [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, f * 0.995, 1.1, 0.07, { at: 0.02 + i * 0.03 })); for (let i = 0; i < 7; i++) tone('sine', 2200 + Math.random() * 2400, 0, 0.12, 0.03, { at: 0.08 + i * 0.05 }); },
+  orbTake: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone('triangle', f, 0, 0.4, 0.13, { at: i * 0.055 })); noise(0.8, 0.1, 2400, 7000, 2, 'bandpass'); tone('sine', 131, 65, 0.9, 0.3); },
+  orbIn: () => tone('sine', 1800 + Math.random() * 1400, 0, 0.07, 0.035),
+  orbChime: () => { tone('sine', 2637, 0, 0.5, 0.03); tone('sine', 3136, 0, 0.4, 0.02, { at: 0.06 }); },
+  // a relic taken up: a low bell under a rising fifth, solemn rather than bright
+  relic: () => { tone('sine', 196, 0, 1.6, 0.3); tone('sine', 196 * 2.76, 0, 0.8, 0.06); [392, 587, 784, 1175].forEach((f, i) => tone('triangle', f, 0, 0.7 - i * 0.1, 0.12, { at: 0.12 + i * 0.09 })); noise(0.6, 0.05, 3000, 6000, 3, 'bandpass', 0.1); },
+  // a great lever hauled over a ratchet: the pawl clacks tooth by tooth, and at the end the catch drops and the chains run
+  lever: () => { for (let i = 0; i < 5; i++) { tone('square', 420 - i * 18, 300, 0.04, 0.06, { at: i * 0.11 }); noise(0.04, 0.16, 2600, 1100, 3, 'bandpass', i * 0.11); } },
+  leverHome: () => { tone('sine', 72, 36, 0.4, 0.42); noise(0.25, 0.4, 700, 90, 1, 'lowpass'); tone('triangle', 250, 240, 0.5, 0.07); noise(0.1, 0.18, 3000, 1300, 5, 'bandpass', 0.02); },
+  chainrun: () => { for (let i = 0; i < 16; i++) { noise(0.05, 0.12 * (1 - i / 20), 2000 + (i % 3) * 500, 900, 4, 'bandpass', i * 0.07); tone('square', 260 + (i % 2) * 40, 0, 0.03, 0.025, { at: i * 0.07 }); } noise(1.2, 0.12, 180, 90, 1, 'lowpass'); },
+  // a wheel turned against the weight of the water: wood creaks on its axle, the water lets go below
+  wheel: () => { tone('sawtooth', 96, 130, 0.5, 0.05, { a: 0.08 }); noise(0.5, 0.06, 900, 1400, 8, 'bandpass'); noise(0.35, 0.1, 240, 120, 1, 'lowpass', 0.1); },
+  drain: () => { noise(2.2, 0.26, 600, 140, 0.8, 'lowpass'); noise(1.6, 0.08, 2400, 900, 2, 'bandpass', 0.2); tone('sine', 55, 42, 1.6, 0.24); },
 };
 export const sfx = (name) => { if (ac && SFX[name]) SFX[name](); };
 export const voice = { tone, noise };   // core: the two voices, for sounds made elsewhere (the spells)
@@ -91,7 +107,10 @@ const TRACKS = {
   observatory: ['crown_of_perpetual_winter', 0.68, 0.8], keep: ['throne_room_threshold', 0.68, 0.8], spire: ['the_crimson_spire', 0.68, 0.8],
   miniboss: ['steel_behind_the_altar', 0.68, 0.35], boss: ['cathedral_of_steel', 0.70, 0.4], boss_mid: ['crowned_in_iron', 0.70, 0.4],
   boss_fast: ['requiem_for_the_stone_king', 0.70, 0.35], boss_deathcore: ['throne_of_the_cursed_spire', 0.70, 0.25], boss_final: ['crown_of_fallen_kings', 0.72, 0.35],
-  gameover: ['silence_in_the_nave', 0.65, 0.3, false], victory: ['crown_of_iron_and_bone', 0.70, 0.25, false], credits: ['the_weight_of_gold_and_bone', 0.65, 1.2],
+  gameover: ['silence_in_the_nave', 0.65, 0.3, false], credits: ['the_weight_of_gold_and_bone', 0.65, 1.2],
+  // a lord falls: eighteen seconds that cut in over the fight at once (decoded and held ready from the moment he walks in
+  // on a boss: musicPreload), then the area's own theme is crossfaded back in under its last chord (src/main.js score)
+  victory: ['crowned_in_stone', 0.72, 0.02, false],
 };
 // an area's own theme (rooms carry r.area; a few hand-made rooms are named by id)
 const AREA_TRACK = {
@@ -111,7 +130,8 @@ export const bossTrack = (r) => { const a = r && r.area; if (a === 'spire') retu
 
 const CAN_OGG = (() => { try { const a = document.createElement('audio'); return !!a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') !== ''; } catch { return false; } })();
 const bytes = new Map(), decoded = new Map();   // the files as fetched (small) and decoded (large: only the last two are kept)
-let cur = null, req = 0, ended = false;          // cur: { name, src, g } playing now
+const pinned = new Set();                        // decoded tracks held ready whatever else is played (the victory cue in a boss's room)
+let cur = null, req = 0, ended = false;          // cur: { name, src, g, t0, dur } playing now
 function fetchBytes(name) {
   if (bytes.has(name)) return bytes.get(name);
   const stem = DIR + TRACKS[name][0], get = (ext) => fetch(stem + ext).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
@@ -123,28 +143,36 @@ async function load(name) {
   if (decoded.has(name)) { const b = decoded.get(name); decoded.delete(name); decoded.set(name, b); return b; }
   const [ext, buf] = await fetchBytes(name); let ab;
   try { ab = await decode(buf); } catch (e) { if (ext !== '.ogg') throw e; ab = await decode(await fetch(DIR + TRACKS[name][0] + '.mp3').then((r) => r.arrayBuffer())); }
-  decoded.set(name, ab); while (decoded.size > 2) decoded.delete(decoded.keys().next().value);
+  decoded.set(name, ab);
+  const loose = [...decoded.keys()].filter((k) => !pinned.has(k)); while (loose.length > 2) decoded.delete(loose.shift());   // the pinned are never let go
   return ab;
 }
 function fadeOut(c, t) { if (!c) return; const now = ac.currentTime; c.g.gain.cancelScheduledValues(now); c.g.gain.setValueAtTime(Math.max(0.0001, c.g.gain.value), now); c.g.gain.exponentialRampToValueAtTime(0.0001, now + t); try { c.src.stop(now + t + 0.05); } catch { } }
 function stopSynth() { if (timer) { clearInterval(timer); timer = null; } }
-function start(name) {
-  const id = ++req, T = TRACKS[name];
-  // the old track goes: slowly between areas, quickly when a fight or a death cuts in
-  fadeOut(cur, T && T[2] < 0.5 ? T[2] : 1.6); cur = null; ended = false;
+// o.xfade (s): a crossfade, the old track fading out as the new one comes up over the same time (linear, so the two
+// meet in the middle); otherwise the old goes slowly between areas and quickly when a fight, a death or a fanfare cuts in
+function start(name, o = {}) {
+  const id = ++req, T = TRACKS[name], xf = o.xfade || 0;
+  fadeOut(cur, xf || (T && T[2] < 0.5 ? T[2] : 1.6)); cur = null; ended = false;
   if (!T) { stopSynth(); if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } return; }
   stopSynth();
   load(name).then((buf) => {
     if (id !== req || !ac) return;
     const src = ac.createBufferSource(), g = ac.createGain(), now = ac.currentTime; src.buffer = buf; src.loop = T[3] !== false;
-    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(T[1] * 2, now + T[2]); src.connect(g); g.connect(musicGain);
-    const c = { name, src, g }; src.onended = () => { if (cur === c) { cur = null; ended = true; } };
+    g.gain.setValueAtTime(0.0001, now); if (xf) g.gain.linearRampToValueAtTime(T[1] * 2, now + xf); else g.gain.exponentialRampToValueAtTime(T[1] * 2, now + T[2]);
+    src.connect(g); g.connect(musicGain);
+    const c = { name, src, g, t0: now, dur: buf.duration }; src.onended = () => { if (cur === c) { cur = null; ended = true; } };
     src.start(now); cur = c;
   }, () => { if (id !== req || !ac) return; if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } });   // offline: the synth, or quiet
 }
-export function music(name) { if (!name || song === name) return; song = name; step = 0; if (ac) start(name); }
+export function music(name, o) { if (!name || song === name) return; song = name; step = 0; if (ac) start(name, o); }
 export const musicPrefetch = (name) => { if (TRACKS[name]) fetchBytes(name); };
+// fetch AND decode a track now and keep it decoded until let go (so it can start the instant it is wanted)
+export const musicPreload = (name) => { if (!TRACKS[name]) return; pinned.add(name); if (ac) load(name).catch(() => {}); else fetchBytes(name); };
+export const musicRelease = (name) => { pinned.delete(name); };
 export const musicDone = () => ended;   // a cue that does not loop (the fanfare, the death) has played out
+// seconds left of the cue `name` while it sounds (null while it is not playing: not yet decoded, or offline)
+export const musicLeft = (name) => (ac && cur && cur.name === name && !cur.src.loop ? cur.t0 + cur.dur - ac.currentTime : null);
 export const musicNow = () => (cur ? cur.name : null);   // the recorded track sounding now (for the tests)
 export const musicResume = () => {
   if (!ac || !song) return;
