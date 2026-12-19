@@ -96,11 +96,13 @@ export function harness(F,g,p,T){
  if(!art)return null;
  const {s,wind,flat}=art,main=palette(s,false),dim=palette(s,true);
  const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN);
+ const beast=['marsh','hell','raptor','frost'].includes(s.role);
  const deadBody=['bones','corpse','spirit'].includes(s.role);
  const part=fn=>F.part(fn,{sep:INK}),heavy=s.mass>=2;
  F.recast=true;
  function back(){
   if(flat||s.id==='bonecrawler')return;
+  if(beast&&s.tail<12)return;
   if(s.role==='spirit'){
    part(L=>{
     const tip=plus(hip,-9-wind,Math.min(s.tail,F.oy-hip[1]-2));
@@ -125,6 +127,16 @@ export function harness(F,g,p,T){
  }
  function leg(L,l,far){
   const root=T(l.root),knee=T(l.knee),ankle=T(l.ankle||l.ank),m=far?dim:main;
+  if(beast){
+   const talon=s.role==='raptor'||s.role==='hell';
+   if(heavy)bone(L,plus(root,-2,0),plus(knee,-2,0),atlas.tendon,dim);
+   bone(L,root,knee,atlas.tendon,m);
+   bone(L,knee,ankle,talon?atlas.femur:atlas.tendon,m);
+   stamp(L,knee,heavy?atlas.fin:['.4543','34332','12321'],heavy?-5:-2,heavy?-4:-2,m);
+   if(flat)bone(L,ankle,plus(ankle,-1,-7),atlas.clawed,m);
+   else stamp(L,ankle,talon?atlas.clawed:atlas.web,-4,-3,m);
+   return;
+  }
   if(deadBody){
    bone(L,root,knee,s.role==='bones'?atlas.femur:atlas.soft,m);
    if(s.mass>=2)bone(L,plus(root,-2,0),plus(knee,-2,0),atlas.soft,dim);
@@ -159,6 +171,17 @@ export function harness(F,g,p,T){
  }
  function chest(L){
   if(s.role){
+   if(beast){
+    const hull=s.role==='marsh'&&!s.id.includes('gh')?atlas.scale:atlas.ghoul;
+    if(heavy)bone(L,plus(neck,-3,0),plus(hip,-2,0),hull,dim);
+    bone(L,neck,hip,hull,main);
+    if(!flat&&s.tail>=8){
+     stamp(L,hip,atlas.baldric,-6,-3,main);
+     if(s.tail>=14)bone(L,hip,plus(hip,-wind-4,s.tail*.7),atlas.veil,main);
+     if(heavy)stamp(L,neck,atlas.collar,-6,-3,main);
+    }
+    return;
+   }
    if(deadBody){
     if(s.role==='spirit')bone(L,neck,plus(hip,0,4),atlas.mist,main);
     else if(heavy)bone(L,plus(neck,-4,0),plus(hip,-2,0),atlas.ghoul,dim);
@@ -248,6 +271,14 @@ export function harness(F,g,p,T){
  function arm(L,j,far){
   if(!j)return;
   const sh=T(j.sh||(far?g.shF:g.shN)),el=T(j.el),hand=T(j.hand||j.fist||j.wr),m=far?dim:main;
+  if(beast){
+   if(heavy)bone(L,plus(sh,-2,0),plus(el,-2,0),atlas.tendon,dim);
+   bone(L,sh,el,atlas.tendon,m);bone(L,el,hand,atlas.tendon,m);
+   stamp(L,el,['..454','344332','12231'],-3,-2,m);
+   stamp(L,hand,atlas.clawed,-3,-3,m);
+   if(!far)stamp(L,sh,atlas[s.shoulder],-7,-4,m);
+   return;
+  }
   if(deadBody){
    if(heavy)bone(L,plus(sh,-2,1),plus(el,-2,0),atlas.soft,m);
    bone(L,sh,el,s.role==='bones'?atlas.femur:atlas.sleeve,m);
@@ -365,6 +396,27 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   if(id==='hollowplate'){
    p.anT=n==='ram'?[10+drive*2,38]:[10+drive*2,32+(i>3?i*2:-5)];
    p.hn='fist';p.w=i<4?windup:impact;
+  }
+  if(['marsh','hell','raptor','frost','forge'].includes(s.role)){
+   const t=[0,.55,1,.79,.96,1,.72,.27,0][i];
+   const aim=i<4?windup:impact;
+   const angle=aim*Math.PI/180;
+   const water=rest.hip[1]<6;
+   const reach=s.mass===0?11:17;
+   const y=p.hip[1]+(s.mass===0?10:14)-Math.cos(angle)*reach;
+   const h=p.anT||[6,p.hip[1]+6];
+   if(water)p.hip[1]+=load;
+   if(p.an||p.anT)p.anT=[h[0]*(1-t)+(reach*Math.sin(angle)-(i<4?9:0))*t,h[1]+(y-h[1])*t];
+   if(p.wa!==undefined&&s.role==='marsh')p.wa+=(90-aim-p.wa)*t;
+   if(id==='weirwarden'||(id==='lizjavelin'&&n!=='javelin')){
+    p.wa=i<4?90-windup:(n==='pin'?[0,0,0,0,-7,0,4,-21,-80][i]:Math.min(32,90-impact));
+    if(id==='weirwarden')p.anT=[i<4?6:15,i<4?22:15];
+   }
+   if(id==='bosun'&&n!=='javelin'){
+    delete p.wn;delete p.trail;
+    p.hn='fist';
+   }
+   p.jaw=r(t*5);
   }
   if(['bones','corpse','spirit'].includes(s.role)){
    const t=[0,.52,1,.81,.94,1,.72,.38,0][i];
@@ -706,3 +758,35 @@ export function winding(F,p){
  },{sep:INK});
  F.recast=true;
 }
+Object.assign(visor,{
+ eel:rows('......45443/..5..45433432/..453433432221/..345432111k**/.543322k***k32343/454432323344344553/..1333211223111111/.2332115kk5kk5k5/..12221kk44kk44/....12334344333/.....11222221'),
+ drake:rows('..6/..54..654/..45345432..45/.354534453234/345444343354332/12343222111111/..2343kk***k234443/.354334423334455454/2432211123443321112/.12334432111115kk5/..12322125343kk4k/....1122343343443/.......11223321'),
+ leviathan:rows('.....6..6/...545445/..45434432/34534434322/..34345443343/.232134321111/2343443k***kk/1343443344333223/..123234443445554/..11233221123112/....1235k5k5k54/.....125454443/......112221'),
+ biter:rows('...45432/..45543432/.343344321/23211kk**k23/.132213432343/.12233432211/..1214k4kk4/...1123433'),
+});
+Object.assign(atlas,{
+ frill:rows('5......5/55...45/.454454..54/.345454454/.234543443/..1234332/...123321/....112'),
+ scale:rows('...4545543332/..453432344332/.34433234324333/343432123432321/232234443233223/132343223434432/12322134234321/.1323432322321/.123213343321/..1123223221/...11233321/....122321/....11221'),
+ tendon:rows('..4543/.454332/3443321/3432321/2323321/232321/133231/.23221/.13221/.12321/..121'),
+ fin:rows('..6...5/..54.54..5/.454443..54/3454354454/.34434354/..3432123/..132322/..11221'),
+ web:rows('.3...5/..43344/..3443332/23433432134/12232334443/..11233345554/....11232..23'),
+});
+metals.jade=[P.forest[1],HERO.coat[1],HERO.coat[2],HERO.coat[3],HERO.coat[4],HERO.coat[5],P.bone[5]];
+metals.moss=[P.forest[0],...P.forest.slice(1),P.bone[4]];
+metals.rust=[P.ember[0],P.ember[1],P.ember[2],P.ember[3],P.ember[4],P.ochre[5],P.bone[4]];
+costume('marsh',`
+gillwretch biter frill rag jade fin 4 33 0 spit 127-68,41-124,175-44
+merrow leviathan fork forest frost claw 11 18 2 attack 121-87,26-137,178-52
+bosun eel veil ochre jade cuir 14 14 3 attack 152-54,113-94,36-134
+tidepriest leviathan tiara storm ivory fan 23 2 1 attack 179-45,131-90,54-138
+lizardman drake frill ochre moss guard 10 12 2 attack/guard 162-44,49-124,129-84
+lizjavelin eel sail blood jade wing 8 19 1 attack 104-89,177-47,43-115
+drakeshaman drake fork violet rust fin 19 24 1 attack 182-40,110-82,48-152
+frillspitter biter sail ember rust frill 6 28 0 flare/attack 93-85,168-44,38-115
+nix sibyl frill coat jade fin 8 11 0 attack 115-91,51-143,172-38
+grindylow biter none forest moss claw 4 30 0 attack 139-47,38-142,120-87
+weirwarden leviathan spire royal frost fan 9 7 2 attack 187-29,115-86,52-138
+mireghoul carrion none forest moss claw 12 39 2 attack 114-89,158-43,45-122
+lankghast mourner coif rag ivory fin 9 43 0 attack 43-112,168-31,126-79
+rootgnawer biter frill rag rust guard 4 32 0 attack/burst 122-88,168-36,54-122
+`);
