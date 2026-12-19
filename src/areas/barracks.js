@@ -130,6 +130,7 @@ const ROOM = {
       .prop('sc_f_cresset', 20, 23).prop('sc_f_cresset', 52, 11).prop('sc_f_cresset', 122, 23).prop('sc_f_sack_stack', 92, 23).prop('sc_f_water_cask', 142, 17).prop('sc_x_picket', 30, 23).prop('extras/ex_bird_lime', 74, 11).prop('sc_f_lantern_post', 152, 17).prop('sc_f_tool_post', 106.5, 23);
     K.ent('chest', 154, 17, { item: 'arms', id: r.id });
     K.foe('sergeant', 28, 23).foe('redbow', 150, 17).foe('redspear', 128, 23);
+    K.foe('pestwarden', 72, 11);   // a second of the Charnel Watch keeps the bell tower's door on the bastion
     r.scen = { type: 'vigil', title: 'HOLD THE WALL', text: 'THE WATCH COMES UP EVERY STAIR. HOLD THE WALL UNTIL THE BELL.', time: 1500, pool: ['redspear', 'redsword', 'redshield'], points: [P(22, 23), P(70, 11), P(124, 23), P(150, 17)], max: 3, every: 90 };
   },
   // The Bell Tower: the curfew bell's turret. Two flights from the wall-walk's trap to the bell chamber; across the

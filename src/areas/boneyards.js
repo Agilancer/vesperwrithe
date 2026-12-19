@@ -100,6 +100,7 @@ const ROOM = {
       .prop('sf_grave_rail', 108, 23).prop('sf_grave_lantern', 104, 23).prop('extras/ex_grave_lantern', 46, 23).prop('sx_toppled_board', 74, 17).prop('sx_clods', 62, 17).prop('extras/ex_frost_hollow', 34, 23);
     K.ent('sign', 24, 23, { text: 'THE YEW WALK.' }).ent('sign', 47, 23, { text: 'THE TIERS. CLIMBED FROM THE CHARNEL GATE.' }).ent('chest', 51, 23, { item: 'gold', id: r.id });
     K.foe('gravehound', 34, 23).foe('bonewitch', 76, 17).foe('risen', 66, 17);
+    K.foe('pestwarden', 41, 23);   // one of the Charnel Watch walks the avenue under the tiers
   },
   // The Bone-Hole: the charnel house's undercroft, where the rows are emptied to. The coffin loft under the flap and
   // the steps of stacked coffins to it; a low vault east to the Range, the crypt's flap in its floor.
