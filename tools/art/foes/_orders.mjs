@@ -232,6 +232,7 @@ const projectiles={
 };
 function effect(o,move,i,L,X,Y,hand,tailored){
  const pal=colors(o),t=i-4;
+ const contact=o.contact?.[move]?.[t];
  const shot=projectiles[move],ground=/quake|spike|rally/.test(move),wave=/toll|spell|breath|gale|sting/.test(move);
  const fx=new Img(L.w,L.h);
  if((o.style==='robe'||o.style==='veil')&&i>0&&i<=4){
@@ -277,7 +278,12 @@ function effect(o,move,i,L,X,Y,hand,tailored){
    // Trace the distal edge in the striking lane. The arc must meet the
    // blade on compact weapons as well as on full-length polearms.
    let edge=X+16,level=hand[1];
-   if(tailored&&!wave){
+   if(contact){
+    // Use the authored reach even when a curled finger or a loose bell
+    // would otherwise become the outermost pixel on the striking arm.
+    edge=X+contact[0]+contact[2]-(thrust?3:4);
+    level=thrust?Y+contact[1]+8:Y-17;
+   }else if(tailored&&!wave){
     for(let y=Y-52;y<Y-6;y++)for(let x=edge;x<X+78;x++)
      if(L.a(x,y)){edge=x;level=y;}
    }
@@ -289,13 +295,17 @@ function effect(o,move,i,L,X,Y,hand,tailored){
     const line=wave?'cdefed':thrust?(s<.22?'3':s<.52?'45':s<.75?'456':s<.91?'56':'6'):s<.17?'245':s<.74?'234456':'3456';
     for(let z=0;z<line.length;z++)if(y<Y)fx.px(thrust?x:x-z,thrust?y+z-3:y,pal[line[z]]);
    }
+   if(contact&&thrust){
+    // The two upper fingers rake above the palm on the way out.
+    stamp(fx,[edge-1,Y+contact[1]],['...56','..45','.34','34','3'],pal,-3,0);
+   }
    if(move==='wheel'||move==='hook'||move==='split')stamp(fx,[X+radius,cy],['...5','..56','455665','..56','...5'],pal,-2,-2);
   }
  }
  const b=fx.bounds();
  // Include the visible weapon and fist on contact, excluding plume, trailing
  // cloth and boots. Spell and missile damage remains on the effect itself.
- if(b&&t>=0&&!shot&&!ground&&!wave&&!['nova','chime','thorn'].includes(move)){
+ if(!contact&&b&&t>=0&&!shot&&!ground&&!wave&&!['nova','chime','thorn'].includes(move)){
   const start=X+12;
   let right=b.x+b.w,top=b.y,bottom=b.y+b.h;
   for(let y=Math.max(Y-58,b.y-5);y<Math.min(Y-3,b.y+b.h+5);y++){
@@ -306,7 +316,7 @@ function effect(o,move,i,L,X,Y,hand,tailored){
   b.x=Math.min(start,b.x);b.w=right-b.x;b.y=top;b.h=bottom-top;
  }
  if(b){fx.outline(INK);L.blit(fx,0,0);}
- return t>=0&&t<=2&&b?[b.x-X,b.y-Y,b.w,b.h]:null;
+ return contact ?? (t>=0&&t<=2&&b?[b.x-X,b.y-Y,b.w,b.h]:null);
 }
 export function orders(atlas,meta){
  const dict=new Map(atlas.items.map(it=>[it.name,it])),moves=new Atlas(2048),kinds={};
@@ -512,6 +522,14 @@ group('bone',`
 walker moss rag 12 attack fang hook clout
 mourner violet braid 25 attack curse sting nick
 `);
+// Original body-relative F.strike bounds, active frames 4–6. The hook
+// sweeps down while the bite and the high strike hold their lanes.
+rosters.walker.contact={
+ fang:Array(3).fill([12,-31,31,13]),
+ hook:[[12,-39,30,35],[12,-32,32,32],[12,-23,32,23]],
+ clout:Array(3).fill([12,-37,31,13])
+};
+
 group('warden',`
 guard garnet scale 24 attack pin reap quake
 `);
