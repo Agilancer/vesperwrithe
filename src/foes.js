@@ -573,6 +573,52 @@ let drop = () => {};
 export const dropWith = (fn) => { drop = fn; };
 
 // ---------------------------------------------------------------- every tick
+// Additional close-range responses. The family owns its normal state machine.
+// Only enter from locomotion and release the token on interruption or recovery.
+function technique(e, st) {
+  const pack = ART.atlases[e.atlas]?.orders;
+  if (!pack || e.boss) return false;
+  let turn = e.tech;
+  const cancel = () => { e.tech = null; F.releaseToken(e); e.nextTech = e.t + 96; };
+  if (turn && (e.state !== turn.state || e.anim !== turn.anim || e.mv || e.reel > 0)) {
+    cancel(); return false;
+  }
+  if (!turn) {
+    if (e.t < (e.nextTech ?? 20) || G.player.dead || e.tg || e.harmless || e.hang ||
+        !/^(idle|walk|stalk|hover|pace|wait|move|run|circle|fly)$/.test(e.state) ||
+        !F.seen(e, 0) || (!st.fly && !e.ground) || Math.abs(F.dy(e)) > 28) return false;
+    const d = Math.abs(F.dx(e));
+    if (d > 84 || !need(pack)) return false;
+    const choices = ART.atlases[pack].kinds[e.kind];
+    if (!choices) return false;
+    const names = Object.keys(choices), seq = e.techIndex || 0;
+    for (let j = 0; j < names.length; j++) {
+      const index = (seq + j) % names.length, name = names[index], clip = choices[name];
+      if (!Object.values(clip.hit).some(([x,y,w,h]) => d >= x - 4 && d <= x + w + 4 && y < F.dy(e) && y + h > F.dy(e) - 52)) continue;
+      if (!F.claimToken(e, 1, 90, 'melee')) return false;
+      F.face(e);
+      e.techIndex = index + 1;
+      turn = e.tech = { state:e.state, anim:e.anim, clip, tick:0, frame:0 };
+      F.telegraph(e, clip.dur[2] >= 14 ? 'heavy' : 'glint', clip.dur.slice(0,4).reduce((a,b)=>a+b), {hold:false, tip:clip.hit[4]});
+      break;
+    }
+    if (!turn) return false;
+  } else turn.tick++;
+  const [i, done] = animAt(turn.clip, turn.tick);
+  if (done) { cancel(); e.cd = Math.max(12, e.cd || 0); return false; }
+  e.at--; // pause the underlying family pose, including its frame events
+  if (i === 4 && turn.frame !== i) sfx(st.armour ? 'swingHeavy' : 'swing');
+  turn.frame = i;
+  const b = turn.clip.hit[i];
+  if (b && !turn.landed) {
+    const reach = Math.min(Math.abs(F.dx(e)), b[0]+b[2]);
+    let clear = true;
+    for (let x=4; x<reach; x+=4) if (solid(e.x+e.face*x, e.y+b[1]+b[3]/2)) { clear=false; break; }
+    if (clear && F.strike(e,b,st.atk)) turn.landed = true;
+  }
+  return true;
+}
+
 export function updateFoes(onDown) {
   const p = G.player, ab = attackBox(p), pb = hbox(p);
   for (const e of G.enemies) {
@@ -589,11 +635,12 @@ export function updateFoes(onDown) {
     if (ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
     if (e.stun > 0) { e.stun--; continue; } if (e.slow > 0 && (e.slow--, G.tick & 1)) continue;
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;
+    if (e.tech && (e.mv || e.reel > 0)) { e.tech = null; e.tg = null; F.releaseToken(e); e.nextTech = e.t + 96; }
     if (e.mv) manoeuvre(e, st);
     else if (e.reel > 0) { e.reel--; if (!wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h))) e.x += e.vx; e.vx *= 0.8; }
     else if (tg && tg.hold && e.tg) { e.at--; e.t--; }   // the windup held: its tell
-    else if (fam.think) { fam.think(e, F); autoTell(e, st); }
-    if (!e.dead && !e.dying) choreo(e, st);
+    else if (fam.think && !technique(e, st)) { fam.think(e, F); autoTell(e, st); }
+    if (!e.dead && !e.dying && !e.tech) choreo(e, st);
     if (!st.fly && !e.hang) fall(e, st);
     if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && overlap(pb, box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
     if (!e.boss && !e.placed && !e.slot && !e.scen && Math.abs(p.x - e.x) > 520) { e.dead = true; if (e.zone) e.zone.alive--; }
@@ -643,7 +690,13 @@ export function drawFoes(ctx, cx, cy) {
     if (!e.fam || e.dead || !ART.atlases[e.atlas]) continue;
     const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50); if (e.tg) tints(e.atlas);
     e.td = (e.td || 0) + ((e.ground && !e.boss && e.x === e.lx ? treadDy(e.x, e.y) : 0) - (e.td || 0)) * 0.25; e.lx = e.x; const ty = Math.round(e.td);   // as the hero: along the ramp while it moves, onto the tread when it stands   // on a stair, standing on the painted tread
-    const one = (ox, oy) => { if (fam.draw) fam.draw(ctx, e, e.x - cx + ox, e.y + ty - cy + oy, F); else F.drawAnim(ctx, e, e.x - cx + ox, e.y + ty - cy + oy); };
+    const page = !e.dying && e.tech && ART.atlases[e.atlas].orders;
+    if (page && need(page)) {
+      twoTone(page, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(page, 'hit2', '#ff7a6a', '#981020', 50);
+      if (e.tg) tints(page);
+    }
+    const one = (ox, oy) => { if (page && ART.atlases[page]) draw(ctx, page, e.tech.clip.frames[e.tech.frame], e.x-cx+ox, e.y+ty-cy+oy, e.face<0, flashOf(e));
+      else if (fam.draw) fam.draw(ctx, e, e.x - cx + ox, e.y + ty - cy + oy, F); else F.drawAnim(ctx, e, e.x - cx + ox, e.y + ty - cy + oy); };
     if (tellOn(e)) { e.outline = 'tellO'; one(-1, 0); one(1, 0); one(0, -1); one(0, 1); e.outline = null; }   // the heavy tell: a crimson rim, the body itself untouched
     one(0, 0);
   }

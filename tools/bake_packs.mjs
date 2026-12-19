@@ -1,3 +1,4 @@
+import {orders} from './art/foes/_orders.mjs';
 // Bakes the packs: foe families (tools/art/foes/<family>.mjs -> atlas foe_<family>), bosses (tools/art/bosses/<area>.mjs
 // -> boss_<area>), each area's props (tools/art/deco/<theme>.mjs -> deco_<theme>) and any other pack (tools/art/packs/<name>.mjs: arms, spell effects...). Pack atlases are lazy: the
 // game loads one the first time it wants it (src/assets.js need()), so a phone never holds the whole castle at once.
@@ -28,6 +29,7 @@ export async function bakePacks(data, out = 'assets', filter = '') {
       const name = prefix + f.slice(0, -4); if (filter && !name.includes(filter)) continue;
       const m = await import(new URL(f, d)); if (!m.bake) continue; const r = await m.bake();
       if (dir === 'foes' && !process.env.NOPOLISH) { const st = polish(r.atlas, r.meta); if (st.lifted.length) console.log('  lifted a step:', st.lifted.join(', ')); }   // the finishing pass (tools/art/foes/_polish.mjs)
+      if (dir === 'foes') { const ext = orders(r.atlas, r.meta); if (ext) { r.meta.orders = 'arts_' + name; save(r.meta.orders, ext.atlas, ext.meta); } }
       save(name, r.atlas, r.meta);
     }
   }
