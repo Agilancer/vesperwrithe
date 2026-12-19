@@ -48,5 +48,8 @@ export const accents = {
   wharf: ['#89c7e8', {
     wharf_d: [['rim', 960, 232, 88], ['glass', 900, 260, 9, 14]],
     wharf_6: [['drip', 976, 238, 82]]
+  }],
+  barbican: ['#eac58c', {
+    barbican_c: [['rim', 316, 222, 75], ['rim', 279, 310, 25], ['rim', 379, 302, 26]]
   }]
 };
