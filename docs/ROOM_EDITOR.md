@@ -12,19 +12,28 @@ and every room's collision grid stay as the code builds them. The editor never c
 The room is drawn by the game's own painter (`src/world.js` `composeRoom`, `src/areakit.js`), sky and parallax
 included, so what you see is what the game shows.
 
-- **Pieces** tab: any area's library (pick the area at the top; the room's own is marked). Click a piece, then click
-  in the room. A piece from another area is stored as `area:group/key` and loads from that area's folder.
-  Pieces go only in the *designed* rooms (the ones laid out with `kit(r)`). In a room grown from the plan, foes and
-  things can be edited, but library pieces are not drawn there yet.
+- **Pieces** tab: any area's library (pick the area at the top; the room's own is marked), or "every area (search)"
+  to search them all at once. Click a piece, then click in the room. A piece from another area is stored as `area:group/key` and loads from that area's folder.
+  Pieces go in every room: the *designed* ones (laid out with `kit(r)`) and the ones grown from the plan, where they are
+  painted over the area's own furnishings (`composeRoom` in `src/world.js`). An area with no library of its own yet
+  (the clock tower, the observatory, the ramparts, the spire) borrows from the others.
 - **Foes** tab: every kind in the game (untick "only this area's" or search). A foe placed here is a fixed place
   (`r.spawns`, see `makeSlots` in `src/enemies.js`), held still off screen like every other.
 - **Things** tab: chests (`item`: `gold`, `arms` or a weapon id), candles, braziers, signs (their text in capitals),
   life and mana vessels, save shrines, warp stones, sentry foes.
-- **Room** tab: the parallax layers behind the room and the bands on its back wall (pick one, change it in the
-  inspector), and every piece, foe and thing by name (click one to go to it).
+- **Room** tab: the parallax layers behind the room and the bands on its back wall, and every piece, foe and thing by
+  name (click one to go to it). Pick a layer and drag anywhere to raise, lower or slide it (its `y` foot and `dx`).
+  Pick a band and drag inside it to move it by whole tiles, drag its ends to stretch it, or Alt+drag to slide its
+  picture along (`dx`). Other fields go in the inspector.
+- **Warnings** (right): what breaks the project's rules, checked as you work: a foe or thing standing on nothing or
+  inside the masonry, in a doorway, a piece meant for the floor floating, a hanging piece at his head height (less than
+  58 px over floor he walks), a front piece over a doorway, a second chest of the same item, and a room whose code
+  changed since its saved edit. Click one to go to it. Fliers, things that hang, and kinds their family sets in place
+  are not held to the floor. Whether the dead rise out of *earth* is not checked: look.
 
 Click to select, Shift+click or drag a box to select several, drag to move (snap: 1 px, half a tile or a tile; hold Alt
-to move freely). `Del` deletes, `Ctrl+D` duplicates, `F` flips, `[` `]` send a piece back or bring it forward (back
+to move freely). `Del` deletes, `Ctrl+D` duplicates, `Ctrl+C` / `Ctrl+V` copy and paste (at the pointer, into any room or another
+tab; a piece keeps its own area's library), `F` flips, `[` `]` send a piece back or bring it forward (back
 wall, mid, front of him), arrows nudge, right-drag or Space+drag pans, the wheel scrolls (Ctrl+wheel zooms). The
 inspector edits any field of what is selected; `+ field` adds one (`name=value`, JSON or plain text).
 
@@ -76,6 +85,10 @@ removes it. Edits to other rooms already in the file are kept, so several people
 | `src/state.js` | Save slot 3 (`vesperwrithe.2d.v1.trial`) exists for Play here; the title lists only 0–2. |
 | `.github/workflows/pages.yml` | Copies `edit/` into the published site along with `index.html`, `src`, `assets`. |
 
+The warnings are `checkRoom()` in `edit/roomedit.js` (run on every change); the rules are its few lines each. Copy and
+paste goes through localStorage `vesperwrithe-roomedit-clip`. Dragging a layer is `S.ldrag` (the sky is drawn live, a
+band repaints at most every 60 ms).
+
 Inside the page: `WORK[roomId]` holds the lists that differ from the code (plus `base`). `S.room` is the live
 `ROOMS` object, edited in place. Every change goes through `changed()`, which repaints (`recompose()` → `composeRoom`),
 saves (`persist()`) and refreshes the panels. Undo keeps snapshots of the five lists. While a piece is dragged it is
@@ -83,8 +96,25 @@ left out of the painted layers and drawn on its own, so dragging doesn't repaint
 from the first frame of their `idle` clip (the risen dead from the `zombie` atlas). Things are drawn with the game's
 prop and gate frames.
 
+Pieces are painted by the same helpers in both kinds of room (`kitProps`, `propLights`, `propLayer`, `putProp` in
+`src/areakit.js`): back pieces on the back wall, `mid` ones on the masonry, `front` ones in front of him. A grown room
+with pieces waits for their libraries the way a designed room does (`kitWait`).
+
 Rooms the editor offers are every `ROOMS[id].gen` room (the castle's and the city's, the woods). The road, the hall and
 Bellmourn are baked pictures and are not offered.
 
 To add a new kind of thing to place: add it to `THINGS` in `edit/roomedit.js` (and its look to `THING_LOOK`), and its
 type to `THINGS` in `edit/io.js`.
+
+## Where it could go next
+
+- **Folding edits back into the area files.** This was left out on purpose. The area files are chained calls
+  (`K.prop(...).prop(...)`), written and reviewed by hand. Rewriting them by machine would be fragile, and the overlay
+  already works for every room. If an area is rebuilt by hand later, read its entry in `src/roomedits.js` first, then
+  either fold it in yourself and remove the entry (an `{}` import), or leave it.
+- **Editing the floor plan.** Collision, doors and the plan are deliberately out of the editor's reach. Reachability is
+  checked by `tools/check_castle.mjs` / `check_phobos.mjs`, and doors follow the rules in CLAUDE.md.
+- **Scenarios** (`r.scen`: ambush points, the snuff ward's candles) and **zones** are not edited yet. They would be
+  new lists in `EDIT_KEYS` (`src/roomedits.js`), checks in `edit/io.js`, and a tab in the page.
+- **Phone editing.** The editor is meant for a desktop browser (mouse, keys). The game itself is what has to work on
+  phones.

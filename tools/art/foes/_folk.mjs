@@ -1,3 +1,4 @@
+import {harness} from './_recast.mjs';
 // People (and things made like people) for the foes: the road's rogues, the household's servants and dolls, the coven's
 // casters. Every one of them stands on the hero's own skeleton (tools/art/folkrig.mjs: his torso, arms and legs to the
 // half pixel, his three-quarter view, his order of parts), so a footpad beside Lord Straker is a man of the same make.
@@ -127,25 +128,27 @@ export function drawMan(S, p, o = {}) {
   const hN = held(false), hF = held(true);
   const drawHeld = (L, h) => { if (!h) return; const q = T(h.hc); h.W.draw(L, q, h.u, h.n, p, ctx);
     if (h.W.knuckles !== false) { const G = S.glove || S.skin, t = G.length - 1 - (h.far ? 1 : 0); for (const [s, c] of [[1.3, G[t - 1]], [0.3, G[t - 1]], [-0.7, G[t - 2]], [-1.7, ix(G, t - 3)]]) L.px(...add(add(q, h.n, s), h.u, 0.2), c); L.px(...add(add(q, h.n, 0.4), h.u, 1.2), G[t - 2]); L.px(...add(add(q, h.n, 0.4), h.u, -0.9), G[t - 2]); } };
-  const farArm = (L) => { drawArm(L, T, g.armF, true, armO(true)); if (!p.sm || !hF) drawHeld(L, hF); };
-  if (S.cape) F.part((L) => S.cape(L, T, g, p, ctx), { sep: S.capeSep });
+  const kit=harness(F,g,p,T);
+  kit?.back();
+  const farArm = (L) => { if(kit)kit.arm(L,g.armF,true);else drawArm(L, T, g.armF, true, armO(true)); if (!p.sm || !hF) drawHeld(L, hF); };
+  if (!kit && S.cape) F.part((L) => S.cape(L, T, g, p, ctx), { sep: S.capeSep });
   if (S.back) F.part((L) => S.back(L, T, g, p, ctx), { sep: S.backSep });
   if (!p.afFront) F.part(farArm);
-  F.part((L) => drawLeg(L, T, g.legF, true, legO), { sep: sepOf(S.legs) });
-  F.part((L) => drawLeg(L, T, g.legN, false, legO), { sep: sepOf(S.legs) });
-  for (const s of [].concat(S.skirt || [])) F.part((L) => { const hx = g.hip[0], ln = (p.lean || 0) * 0.14, tv = s.tv || [-5 - wd, 4.4 + wd + br * 0.3];
+  F.part((L) => kit ? kit.leg(L,g.legF,true) : drawLeg(L, T, g.legF, true, legO), { sep: sepOf(S.legs) });
+  F.part((L) => kit ? kit.leg(L,g.legN,false) : drawLeg(L, T, g.legN, false, legO), { sep: sepOf(S.legs) });
+  if(!kit) for (const s of [].concat(S.skirt || [])) F.part((L) => { const hx = g.hip[0], ln = (p.lean || 0) * 0.14, tv = s.tv || [-5 - wd, 4.4 + wd + br * 0.3];
     if (Math.abs(p.lean || 0) > 55) return;   // lying or thrown: the skirt is the trunk's own hem
     panel(L, T, g, [s.top ?? 3.4, tv[0], tv[1]], [hx - s.back + ln + (p.sk || 0), hx + s.front + ln * 2 + (p.sk || 0) * 0.4, Math.min(s.hem, -g.hip[1] - 4)], s.R, { base: s.base ?? 2, lit: s.lit ?? 0.72, dark: s.dark ?? 0.22, folds: s.folds || [[0.4, 0.3, 0.05, -1], [0.7, 0.78, 0.04, -1]], hemBand: s.trim ? 1.6 : 0, hemBand2: s.trim }); }, { sep: s.R[0] });
   if (S.neck !== false) F.part((L) => drawNeck(L, T, g, S.skin, { w: B.neck || 5 * k }));
-  F.part((L) => torsoOn(L, F, g, p, S), { sep: sepOf(S.sleeve) });
+  F.part((L) => kit ? kit.chest(L) : torsoOn(L, F, g, p, S), { sep: sepOf(S.sleeve) });
   if (S.over) F.part((L) => S.over(L, T, g, p, ctx), { sep: S.overSep });
   const Hd = S.head, tl = Hd.tilt[hk], him = tl[p.face || 'n'] || tl.n, hb = T(add(add(g.neck, g.up, 3.3 * (B.tk || 1)), g.fr, 0.6)), pv = hk === 'lie' ? Hd.liePivot : Hd.pivot;
   const hx = rnd(hb[0] - pv[0]), hy = rnd(hb[1] - pv[1] + (p.hy || 0));
-  F.part((L) => L.blit(him, hx, hy), { sep: S.headSep ?? ix(S.skin, S.skin.length - 5) });
+  F.part((L) => kit ? kit.head(L,hb) : L.blit(him, hx, hy), { sep: S.headSep ?? ix(S.skin, S.skin.length - 5) });
   ctx.headAt = add(g.neck, g.up, 8);
   if (S.collar) F.part((L) => S.collar(L, T, g, p, ctx), { sep: S.collarSep });
   if (p.afFront) F.part(farArm, { sep: sepOf(S.sleeve), sepAll: true });
-  F.part((L) => drawArm(L, T, g.armN, false, armO(false)), { sep: sepOf(S.sleeve) });
+  F.part((L) => kit ? kit.arm(L,g.armN,false) : drawArm(L, T, g.armN, false, armO(false)), { sep: sepOf(S.sleeve) });
   if (hN && !p.sm) { const wl = F.layer(); F.part((L) => { drawHeld(L, hN); wl.blit(L, 0, 0); }, { sep: hN.W.sep }); F.wl = wl; }
   if (S.front) F.part((L) => S.front(L, T, g, p, ctx));
   if (!p.air) clipBelow(F.img, F.oy);
@@ -292,35 +295,38 @@ function figureFolk(look, p, o = {}) {
       L.poly([Q(-2.4, -0.4), Q(2.2, -0.6), Q(6.4, 1.3), Q(6.6, 3), Q(-2.7, 3)], (x, y) => { const w = sub([x + 0.5, y + 0.5], T(l.ankle)), ly = w[0] * fb[0] + w[1] * fb[1]; return ly > 2 ? ix(ftR, bi - 1) : ix(ftR, bi + (ly < 0.8 ? 1 : 0)); }); }
   };
   const S = { B: FB, torso: (c) => { const s = clamp(((c.v - c.back) / Math.max(1, c.front - c.back)) * 2 - 1, -1, 1); return look.torso((17 - c.u) * k, s, LIT[planes(IDX, c, 2)], 0, 0, p); } };
-  if (look.cape && !o.noCape) F.part((L) => look.cape(L, g, T, p, ctx), { sep });
+  const kit=harness(F,g,p,T);
+  kit?.back();
+  if (!kit && look.cape && !o.noCape) F.part((L) => look.cape(L, g, T, p, ctx), { sep });
   if (look.back) look.back(F, ctx);
   if (p.wfBack) drawW(wf, g.armF, p.wf);
-  if (!o.noArmF) F.part((L) => drawArm(L, T, g.armF, true, armO(true)), { sep });
+  if (!o.noArmF) F.part((L) => kit ? kit.arm(L,g.armF,true) : drawArm(L, T, g.armF, true, armO(true)), { sep });
   if (!p.wfBack && !p.wfFront) drawW(wf, g.armF, p.wf);
-  if (!o.noLegs) { F.part(leg(g.legF, true), { sep }); F.part(leg(g.legN, false), { sep }); }
-  if (look.robe) F.part((L) => robe(L, g, T, look.robe.R, { ...look.robe, sway: p.sway || 0 }), { sep });
-  if (look.skirt) F.part((L) => look.skirt(L, g, T, p, ctx), { sep });
+  if (!o.noLegs) { F.part(kit ? L=>kit.leg(L,g.legF,true) : leg(g.legF, true), { sep }); F.part(kit ? L=>kit.leg(L,g.legN,false) : leg(g.legN, false), { sep }); }
+  if (!kit && look.robe) F.part((L) => robe(L, g, T, look.robe.R, { ...look.robe, sway: p.sway || 0 }), { sep });
+  if (!kit && look.skirt) F.part((L) => look.skirt(L, g, T, p, ctx), { sep });
   if (look.mid0) look.mid0(F, ctx);
   if (cfg.neck !== false) F.part((L) => drawNeck(L, T, g, skin, { w: 5 * k }));
-  F.part((L) => torsoOn(L, F, g, fp, S), { sep, sepAll: true });
-  if (look.chest) F.part((L) => look.chest(L, g, T, p, ctx));
+  F.part((L) => kit ? kit.chest(L) : torsoOn(L, F, g, fp, S), { sep, sepAll: true });
+  if (!kit && look.chest) F.part((L) => look.chest(L, g, T, p, ctx));
   if (!o.noHead && look.head) {
     const hk = p.head || 'level', hq = add(add(add(g.neck, g.up, look.head.neck), g.fr, 0.4 * k), [p.hx || 0, -(p.hy || 0)]);
-    if (look.head.paint) F.part((L) => paintHead(L, T(hq), (p.ht || 0) + look.head.tilt * ((p.lean || 0) + (p.curl || 0)), (x, y, S2) => look.head.paint(x, y, S2, p, hk)), { sep, sepAll: true });
-    if (look.headOver) F.part((L) => look.headOver(L, T(hq), hk, p, ctx), { sep });
+    if (kit) F.part(L=>kit.head(L,T(hq)),{sep});
+    else if (look.head.paint) F.part((L) => paintHead(L, T(hq), (p.ht || 0) + look.head.tilt * ((p.lean || 0) + (p.curl || 0)), (x, y, S2) => look.head.paint(x, y, S2, p, hk)), { sep, sepAll: true });
+    if (!kit && look.headOver) F.part((L) => look.headOver(L, T(hq), hk, p, ctx), { sep });
     ctx.headAt = hq;
   }
   if (look.mid) look.mid(F, ctx);
   if (p.wfFront) drawW(wf, g.armF, p.wf);
   if (!p.wOver) drawW(wn, g.armN, p.w, true);
-  if (!o.noArmN) F.part((L) => drawArm(L, T, g.armN, false, armO(false)), { sep, sepAll: true });
+  if (!o.noArmN) F.part((L) => kit ? kit.arm(L,g.armN,false) : drawArm(L, T, g.armN, false, armO(false)), { sep, sepAll: true });
   if (p.wOver) drawW(wn, g.armN, p.w, true);
   if (look.front) look.front(F, ctx);
   if (p.fx) for (const fx of p.fx) F.part((L) => fx(L, T, g, p, ctx));
   if (p.smear) F.part((L) => { for (const m of p.smear) smear(L, m.pts.map(T), m.w, m.R); if (F.wl) F.wl.blit(L, 0, 0); });
   if (o.clip !== false && !p.air) clipBelow(F.img, F.oy);
   if (o.dissolve) dissolve(F.img, o.dissolve, o.seed || 3);
-  F.finish();
+  F.finish({selout:!kit});
   if (o.clip !== false && !p.air) for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
   F.g = g; F.ctx = ctx; F.pts = { hand: g.armN.hand, handF: g.armF.hand, head: ctx.headAt, chest: g.at(look.B.T * 0.7, 2) };
   return F;

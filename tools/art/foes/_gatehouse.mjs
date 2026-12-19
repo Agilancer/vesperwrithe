@@ -15,7 +15,7 @@
 //   poses         anims() keeps every clip, frame count, hold and event; a pose's extra fields only move the body:
 //                 tw (shoulders counter-turn, px), sw (free arm swing), hd [x, y] head, tilt (helm, degrees),
 //                 wind (cloth), glint (the held tell), jab / shove (hard speed lines), trail (the cut's smear).
-import {heads,suit,arms,plate} from './_harness.mjs';
+import {gheads as heads,suit,garms as arms,plate} from './_harness.mjs';
 import {LORDS} from './_gatehouse_lords.mjs';
 import {ikp} from '../rig.mjs';
 import {INK} from '../palette.mjs';

@@ -9,7 +9,7 @@
 //   finish(G)     the pauldron and what lies over it (the shared pauldron is taken off first)
 //   poses(A,..)   the kind's own touches to its clips (never a frame count, a hold, an event or a striking frame)
 // Letters as in _harness.mjs: 0..6 the kind's metal, a..f its cloth, g..j brass, m..o leather, k ink, * the slit.
-import {heads,arms,plate} from './_harness.mjs';
+import {gheads as heads,garms as arms,plate} from './_harness.mjs';
 import {INK,PHOBOS as P} from '../palette.mjs';
 import {ENV} from './_garrison.mjs';
 const gold=ENV.gold,red=P.blood,steel=P.plate,r=Math.round;

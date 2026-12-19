@@ -52,3 +52,4 @@ h3:first-child { margin-top: 0; }
 #dlg .field { grid-template-columns: 100px 1fr; }
 #dlg pre { white-space: pre-wrap; font-size: 11px; color: #c8bde0; max-height: 200px; overflow: auto; margin: 8px 0 0; }
 #dlg pre:empty { display: none; }
+.warn-row { color: #ffb070; font-size: 11px; }

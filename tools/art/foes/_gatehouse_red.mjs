@@ -14,7 +14,7 @@
 // place, and no line of _harness.mjs moves under the other painters). `plate.gambeson` is a new key.
 // Letters as in _harness.mjs (0..6 metal, a..f cloth, g..j brass, m..o leather, k ink, * slit) plus p..t, the full
 // leather ramp, for the jack and the scabbard.
-import {heads,arms,plate,suit} from './_harness.mjs';
+import {gheads as heads,garms as arms,plate,suit} from './_harness.mjs';
 import {PHOBOS as P} from '../palette.mjs';
 
 heads.falchion=[
