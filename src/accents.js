@@ -99,5 +99,9 @@ export const accents = {
   observatory: ['#ade5ff', {
     observatory_7t: [['snow', 692, 452, 498, 290], ['rim', 961, 638, 29]],
     observatory_7a: [['rim', 1136, 144, 14], ['glass', 1154, 110, 14, 14]]
+  }],
+  ramparts: ['#bbccea', {
+    ramparts_8h: [['dust', 769, 168, 339, 155], ['rim', 960, 225, 21]],
+    ramparts_7v: [['dust', 708, 64, 478, 133]]
   }]
 };
