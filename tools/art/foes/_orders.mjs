@@ -87,7 +87,7 @@ function dress(it,o,act,phase){
  }
  const draw=(q,v,x,y,s=0)=>stamp(layer,q,gear[v]||suit[v],pal,x,y,s);
  if(o.motif==='crest')draw(neck,'crest',-15,-17,-drift);
- if(o.motif==='fins'&&o.style!=='marsh'&&o.style!=='infernal')draw(neck,'fins',-7,-16);
+ if(o.motif==='fins'&&o.style!=='marsh'&&o.style!=='rime'&&o.style!=='infernal')draw(neck,'fins',-7,-16);
  if(o.motif==='braid')draw(neck,'braid',-9,-8,-drift);
  L.blit(layer,0,0);layer.d.fill(0);L.blit(img,X-ox,Y-oy);
  if(heavy||o.style==='warden'){
@@ -160,6 +160,14 @@ function dress(it,o,act,phase){
    if(g.legN?.knee)draw(at(g.legN.knee),'knee',-4,-3);
    if(g.armN?.el)draw(at(g.armN.el),'scale',-6,-3);
    stamp(layer,neck,['...ihh','..higgh','..hgefg','..hgdeg','...hgg','...gh'],pal,-2,4);
+  }else if(o.style==='rime'){
+   const ice=['......6..5','...5.56.54','..45.5454','.45545342','445434323','34323212','2121'];
+   stamp(layer,sh,ice,pal,-6,-6);
+   if(o.cut>=20){
+    draw(hip,'sash',-5,-1,-drift);
+    draw(sh,'chain',-4,1);
+    if(o.motif==='hood')draw(neck,'hood',-8,-11);
+   }
   }else draw(hip,'belt',-5,-1);
   draw(sh,'cloth',-7,-4);
  }
@@ -177,6 +185,10 @@ function dress(it,o,act,phase){
 function key(it,o,move,i){
  const rig=it.rig;if(!rig?.render)return it;
  if(!rig.p.hip){
+  if(o.style==='rime'){
+   const p={...rig.p,y:(rig.p.y||0)+[0,1,3,2,-1,-3,-1,0,0][i],lean:(rig.p.lean||0)+[0,-3,-9,-5,4,9,5,2,0][i]};
+   const F=rig.render(p); return {img:F.img,ox:F.ox,oy:F.oy,rig:{...rig,g:F.g,p}};
+  }
   if(o.style!=='veil'&&o.style!=='infernal')return it;
   if(o.style==='infernal'){
    const p={...rig.p,x:(rig.p.x||0)+[0,-2,-4,-2,2,6,4,2,0][i],wa:(rig.p.wa||0)+[0,-8,-26,-10,8,26,10,4,0][i]};
@@ -190,7 +202,7 @@ function key(it,o,move,i){
  const cast=/bolt|volley|javelin|hatchet|toll|rally|spell|flare|shard|curse|spike|dart|cinder|gale|breath|sting/.test(move);
  const shift=[0,-1,-3,-2,2,4,3,1,0][i],sink=[0,2,low?6:up?7:3,4,low?6:2,up?-1:4,3,2,0][i];
  const tilt=[0,-5,-13,-5,10,16,10,5,0][i];
- p.hip=add(p.hip,shift,(ph?1:-1)*(o.cut===6?Math.min(2,sink):sink));
+ p.hip=add(p.hip,shift,(ph||rig.mode==='wing'?1:-1)*(o.cut===6?Math.min(2,sink):sink));
  p.lean=(p.lean||0)+tilt*(cast?.48:1);
  p.tw=(p.tw||0)+tilt*.06;
  if(p.w!==undefined){
@@ -447,4 +459,20 @@ brassgolem brass links 29 punch clout flare toll
 irongolem ash spine 27 launch stock bolt quake
 anvilhead blue scale 18 leap ram quake split
 clocksoldier blue epaulet 20 aim bolt volley stock
+`);
+group('rime',`
+icewraith teal fins 26 attack shard gale curse
+snowgolem blue fur 22 slam quake shard ram
+frostarcher ash hood 23 attack bolt shard volley
+astronomer brass links 34 attack spell spike flare
+sleetsprite ivory fins 9 attack shard sting nick
+stormharpy violet braid 16 attack gale hook rise
+windwraith teal rag 19 attack gale curse spell
+kiterider moss links 14 attack dart nick cinder
+stormherald blue fins 30 attack bolt gale toll
+woodwraith moss hood 31 claw hook sting spike
+gallowshade night links 20 attack curse hook wheel
+gargoyle ash spine 18 attack hook ram fang
+harpy garnet braid 15 talon rise gale nick
+cherub ivory links 9 attack bolt volley shard
 `);
