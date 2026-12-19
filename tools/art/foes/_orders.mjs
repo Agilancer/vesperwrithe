@@ -201,7 +201,8 @@ function key(it,o,move,i){
  const low=/reap|sweep|quake|hook|nick/.test(move),up=/rise|lift|wheel/.test(move);
  const cast=/bolt|volley|javelin|hatchet|toll|rally|spell|flare|shard|curse|spike|dart|cinder|gale|breath|sting/.test(move);
  const shift=[0,-1,-3,-2,2,4,3,1,0][i],sink=[0,2,low?6:up?7:3,4,low?6:2,up?-1:4,3,2,0][i];
- const tilt=[0,-5,-13,-5,10,16,10,5,0][i];
+ const high=move==='nova'||move==='backhand',lowCast=move==='chime'||move==='thorn';
+ const tilt=high?[0,-10,-24,-12,4,11,8,3,0][i]:lowCast?[0,2,6,2,12,22,17,6,0][i]:[0,-5,-13,-5,10,16,10,5,0][i];
  p.hip=add(p.hip,shift,(ph||rig.mode==='wing'?1:-1)*(o.cut===6?Math.min(2,sink):sink));
  p.lean=(p.lean||0)+tilt*(cast?.48:1);
  p.tw=(p.tw||0)+tilt*.06;
@@ -210,7 +211,7 @@ function key(it,o,move,i){
   p.w+=swings[i];
  }
  delete p.smear; delete p.streak; delete p.sm;
- const dx=[0,-2,-5,-2,4,5,2,0,0][i],dy=[0,2,up?-4:5,2,low?-3:2,up?6:0,0,1,0][i];
+ const dx=[0,-2,-5,-2,4,5,2,0,0][i],dy=high?[0,4,11,8,5,2,-3,0,0][i]:lowCast?[0,-4,-8,-5,-3,-1,0,0,0][i]:[0,2,up?-4:5,2,low?-3:2,up?6:0,0,1,0][i];
  if(ph&&p.hn)p.hn=add(p.hn,dx,-dy);
  else if(p.anT)p.anT=add(p.anT,dx,dy-sink);
  else if(Array.isArray(p.an))p.an=add(p.an,dy*3,dx*3);
@@ -239,7 +240,25 @@ function effect(o,move,i,L,X,Y,hand){
  }
  if(i===2||i===3)stamp(fx,hand,['...5','...6','..565','4566654','..565','...6','...5'],pal,-3,-3);
  if(t>=0&&t<=2){
-  if(shot){
+  if(move==='nova'){
+   const star=['.......6','......565','..5..d565d..5','..d5de656ed5d','...deefffeed','..cdff666ffdc','456666666666654','..cdff666ffdc','...deefffeed','..d5de656ed5d','..5..d565d..5','......565','.......6'];
+   const c=[X+20+19*t,Y-[45,36,22][t]];
+   stamp(fx,c,star,pal,-7,-6);
+   stamp(fx,c,['cdeef','..cdef','....cdeef','......cde'],pal,-13,-8);
+  }else if(move==='chime'){
+   // Outward-moving twin sound fronts with a widening opening.
+   const edge=['fe','ffe','efed','cdefe','..defe','...deef','....def','....def','.....ef','.....ef'];
+   const ring=edge.concat(edge.slice().reverse());
+   stamp(fx,[X+19+18*t,Y-29],ring,pal,-5,-10);
+   stamp(fx,[X+19+18*t,Y-29],['hih','.hiih','...hih','....hih',...ring,'....hih','...hih','.hiih','hih'],pal,3,-14);
+  }else if(move==='thorn'){
+   const sting=['..........e','.....ddeefff','cdeffffff66665','..ccdeefedc','.....deeb','....cb'];
+   for(const side of [-1,1])stamp(fx,[X+15+20*t,Y-25+side*(3+3*t)],sting,pal,-1,-3);
+  }else if(move==='backhand'){
+   const arc=['.....23445','...23445665','.234455666','234456654','3445654','45554','454','34'];
+   stamp(fx,[X+17+6*t,Y-41+6*t],arc,pal,0,0);
+   stamp(fx,[X+17+6*t,Y-41+6*t],['..45','234','34'],pal,-4,4);
+  }else if(shot){
    const q=[X+23+t*21,Math.max(Y-46,Math.min(Y-14,hand[1]))+(move==='hatchet'?[-4,-10,0][t]:0)];
    stamp(fx,q,shot,pal,-3,-3);
    stamp(fx,q,['...34455','123344','..22'],pal,-12,-2);
@@ -268,7 +287,7 @@ function effect(o,move,i,L,X,Y,hand){
  const b=fx.bounds();
  // Include the visible weapon and fist on contact, excluding plume, trailing
  // cloth and boots. Spell and missile damage remains on the effect itself.
- if(b&&t>=0&&!shot&&!ground&&!wave){
+ if(b&&t>=0&&!shot&&!ground&&!wave&&!['nova','chime','thorn'].includes(move)){
   const start=X+12;
   let right=b.x+b.w,top=b.y,bottom=b.y+b.h;
   for(let y=Math.max(Y-58,b.y-5);y<Math.min(Y-3,b.y+b.h+5);y++){
@@ -301,6 +320,8 @@ export function orders(atlas,meta){
    const m=out[move]={frames:[],dur:[4,5,9,4,3,3,3,6,8],hit:{},loop:false};
    if(/quake|split|spike|rally/.test(move))m.dur[2]=15;
    if(/nick|stock|dart/.test(move))m.dur[2]=6;
+   if(move==='nova'||move==='chime')m.dur[2]=13;
+   if(move==='backhand'||move==='thorn')m.dur[2]=7;
    for(let i=0;i<9;i++){
     const idx=r([0,.13,.24,.34,.47,.56,.67,.81,1][i]*(source.frames.length-1));
     const a=i===0||i===8?base:dict.get(source.frames[idx]);
@@ -336,24 +357,24 @@ witch violet braid 22 cast curse gale shard
 cultist garnet hood 32 castBack cinder spike nick
 hexer moss rune 24 cast curse sting gale
 alchemist ash links 15 cast flare dart spike
-astrologer blue epaulet 31 cast spell shard toll
+astrologer blue epaulet 31 cast nova shard chime
 lichpriest ivory spine 35 castBack spike curse spell
 rimescholar teal fur 32 cast shard gale spike
 scribe violet cloth 18 castBack dart spell curse
 thurifer brass links 30 cast wheel cinder toll
-stormcaller blue fins 33 castBack gale shard spell
+stormcaller blue fins 33 castBack gale shard nova
 haemomancer garnet rune 26 cast sting spike curse
 illusionist violet brooch 29 cast shard curse flare
 apprentice teal rag 19 castBack flare dart spell
 augur night fins 35 cast toll curse spike
 emberadept ember hood 26 attack cinder flare spike
 rimemagus teal fur 35 attack shard spike gale
-stormmagus blue rune 27 attack gale spell bolt
+stormmagus blue rune 27 attack gale nova bolt
 blinker violet cloth 16 attack nick dart curse
-wardweaver ivory braid 30 ward rally spell toll
+wardweaver ivory braid 30 ward rally nova chime
 necromancer moss spine 37 summon spike curse sting
 bonewitch ivory links 26 attack shard curse hook
-blindaugur brass hood 30 attack spell toll flare
+blindaugur brass hood 30 attack nova chime flare
 bloodacolyte garnet braid 18 attack sting nick spike
 lich violet fins 39 summon curse spike toll
 `);
@@ -367,7 +388,7 @@ knifeman garnet cuff 14 stab dart pin nick
 roofrunner moss hood 15 attack nick rise sweep
 garrotter night braid 18 attack hook wheel stock
 bravo violet epaulet 24 attack pin nick rise
-bruiser ivory fur 16 attack ram clout lift
+bruiser ivory fur 16 attack ram backhand lift
 chainman brass links 18 attack hook reap wheel
 pitchlobber ash belt 10 attack cinder flare stock
 dockhook teal scale 20 attack lift hook reap
@@ -375,7 +396,7 @@ convict ash links 10 swing wheel ram sweep
 headsman garnet hood 17 chop split reap quake
 brander ember cuff 12 jab cinder pin flare
 turnkey moss links 20 poke pin stock hook
-pillory night rag 10 charge ram clout sweep
+pillory night rag 10 charge ram backhand sweep
 hangman violet hood 29 cast hook curse wheel
 flagellant ivory braid 17 lash wheel hook sting
 brute ash fur 16 hammer quake ram lift
@@ -389,7 +410,7 @@ maid ivory cloth 16 swat sweep nick hook
 jester garnet braid 20 fan dart wheel nick
 valet violet cuff 21 slash rise pin split
 footman blue fins 26 thrust pin ram sweep
-herald brass epaulet 25 blast toll gale stock
+herald brass epaulet 25 blast chime gale stock
 seamstress teal braid 18 snip nick dart pin
 candlepage ember cloth 12 swing flare cinder hook
 doll garnet brooch 9 lunge nick curse rise
@@ -411,15 +432,15 @@ ashrisen ember cuff 13 attack cinder fang hook
 plaguedead moss hood 21 attack sting curse sweep
 hanged night links 20 attack hook wheel curse
 burnt garnet rag 13 attack flare fang cinder
-drowned teal links 22 attack gale hook sting
+drowned teal links 22 attack gale hook thorn
 `);
 group('veil',`
 shade night rag 17 grasp fang sting curse
-banshee violet braid 25 wail gale spell toll
+banshee violet braid 25 wail gale nova chime
 wraith ash hood 34 reap hook curse reap
 lanternghost brass links 20 swing flare wheel cinder
 headless garnet scale 17 bowl hook dart ram
-chorister ivory brooch 19 sing spell toll shard
+chorister ivory brooch 19 sing nova chime shard
 fettered blue links 23 lash wheel hook sting
 waltzer violet epaulet 21 spin rise gale wheel
 shroud ash rag 15 wrap curse clout nick
@@ -429,12 +450,12 @@ group('marsh',`
 gillwretch teal fins 11 spit sting nick fang
 merrow blue spine 18 attack pin sweep gale
 bosun garnet epaulet 16 attack hook javelin stock
-tidepriest teal links 28 attack gale spike spell
+tidepriest teal links 28 attack gale spike nova
 lizardman moss scale 14 attack split nick lift
 lizjavelin ivory braid 16 attack pin javelin sweep
 drakeshaman ember spine 25 attack breath cinder spike
 frillspitter garnet fins 10 attack sting fang flare
-nix violet fins 12 attack nick spell gale
+nix violet fins 12 attack nick nova gale
 grindylow teal spine 11 attack fang hook sting
 weirwarden brass scale 19 attack pin gale spike
 mireghoul moss rag 12 attack hook fang sting
@@ -467,9 +488,9 @@ frostarcher ash hood 23 attack bolt shard volley
 astronomer brass links 34 attack spell spike flare
 sleetsprite ivory fins 9 attack shard sting nick
 stormharpy violet braid 16 attack gale hook rise
-windwraith teal rag 19 attack gale curse spell
+windwraith teal rag 19 attack gale curse nova
 kiterider moss links 14 attack dart nick cinder
-stormherald blue fins 30 attack bolt gale toll
+stormherald blue fins 30 attack bolt gale chime
 woodwraith moss hood 31 claw hook sting spike
 gallowshade night links 20 attack curse hook wheel
 gargoyle ash spine 18 attack hook ram fang
