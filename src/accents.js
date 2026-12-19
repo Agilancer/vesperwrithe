@@ -70,5 +70,8 @@ export const accents = {
   }],
   approach: ['#f9c77b', {
     approach_8: [['rim', 960, 256, 39], ['glass', 960, 260, 31, 31, '#ce80e5'], ['rim', 872, 307, 18], ['rim', 1048, 307, 18]]
+  }],
+  chapel: ['#ffce81', {
+    chapel_1p: [['glass', 959, 646, 42, 44], ['rim', 960, 583, 24], ['ray', 1121, 542, 207, 21, '#7eabff'], ['ray', 770, 542, 188, 16, '#87aaff']]
   }]
 };
