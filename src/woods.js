@@ -541,6 +541,8 @@ function build(r) {
   k.bar = (x, y0, y1) => r.bars.push({ kind: 'grate', x0: x, y0, x1: x, y1, ...GATES.grate });
   r.air(0, 0, W - 1, H - 1);
   (BUILD[r.id] || ((kk) => kk.ground([['f', W]], 20)))(k);
+  // Keep the climb on the branches. The stair pass would mistake staggered boughs for ladder rungs.
+  r.keepLadders = true;
   // The old watch road. Stand each carving at the foot of its own bank, behind gameplay.
   const forks = {
     woods_0: [[88,17,1,true]], woods_1: [[20,29,0,true],[38,41,2],[38,18,1,true],[51,26,0],[60,42,1],[60,16,2]],

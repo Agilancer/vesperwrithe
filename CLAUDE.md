@@ -73,9 +73,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `src/stairs.js` plans open flights that turn back at landings: `buildRoom` uses it for shafts (stair towers),
   hatches, mezzanines and the dive vestibule, and `unladder()` rebuilds any chain of three or more short ledges in a
   finished room (a turret's winders, a plank ladder) as a stair, as tight to the old footprint as fits. A new room's
-  `vice()` or `ladder()` is turned into a stair by that pass: lay the hatch's lip and let it. Only ledges that ARE
-  things (pans on chains, moored boats: `SET_PIECE`) and a lord's arena are left. `tools/` has no ladder checker; count
-  them with the chain rule in `unladder` if in doubt.
+  `vice()` or `ladder()` is turned into a stair by that pass: lay the hatch's lip and let it. Keep Gallowswood climbs on
+  their branches (`keepLadders` in `src/woods.js`). The pass also skips set pieces and boss arenas.
+  Run `node tools/check_woods.mjs` to verify every branch still supports the player.
 - **Foes stand in fixed places** (`makeSlots` in `src/enemies.js`): held still off screen, back only when the room is
   entered again or after thirty seconds off screen. Do not bring back streaming zones (only a boss calls the dead up).
 - **Foes fight through the choreography layer** on `F` in `src/foes.js` (its header lists it): attack tokens (two melee,

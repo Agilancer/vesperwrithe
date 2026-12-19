@@ -526,6 +526,8 @@ export function supports(g,r,sx){
         fill(x+2,y+3,w-4,6,ink);fill(x+2,y+3,w-4,2,mid);fill(x+7,y+6,w-14,1,lo);
       }
     }
+    // Gallowswood slopes are earth and roots. Keep the ivy above, but never add stair rails or posts.
+    if(mat==='root')return;
     // Every flight of a grown room is a built stair (19 December 2026): an open one has a deep stringer under its
     // treads (lit along the top, a shaded soffit, a strap at every third step); all of them a capped rail on close-set
     // balusters behind the treads and a capped newel at foot and head. A flight that turns back over another starts
