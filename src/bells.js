@@ -10,14 +10,19 @@ import { kitPic } from './areakit.js';
 import { sfx } from './audio.js';
 import { spawnFx, debris } from './fx.js';
 
-export const BELL_HOOKS = {};
+import { BELL_HOOKS } from './hooks.js';
+export { BELL_HOOKS };
 export const bellBox = (e) => [e.x - (e.w || 32) / 2, e.y - (e.h || 36), e.w || 32, e.h || 36];
 
 export function updateBell(e, ab, drop) {
   if (e.cd > 0) e.cd--; if (e.ring > 0) e.ring--;
   if (!ab || e.cd > 0 || !overlap(ab, bellBox(e))) return;
-  e.cd = 36; e.ring = 90; e.tolls = (e.tolls || 0) + 1;
-  sfx('bell'); G.shake = Math.max(G.shake, 6);
+  e.cd = 36;
+  // a bolt (side: 1 east, -1 west) gives only to a blow from its own side, and only once
+  if (e.side) { if ((G.player.x - e.x) * e.side < 0 || (e.id && G.save.opened.includes(e.id))) { sfx('deny'); return; } }
+  e.ring = 90; e.tolls = (e.tolls || 0) + 1;
+  sfx(e.snd || 'bell'); G.shake = Math.max(G.shake, e.side ? 3 : 6);
+  if (e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y - (e.h || 36) - 8, sign: true };
   spawnFx('spark', e.x + rnd(-8, 8), e.y - (e.h || 36) / 2);
   debris(e.x, e.y - (e.h || 36), 6, ['#5d5a6e', '#38354a', '#8d8aa0']);
   for (let i = 0; i < 4; i++) spawnFx('dust', e.x + irnd(-24, 24), e.y - (e.h || 36) - irnd(0, 8), { front: false });

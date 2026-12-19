@@ -35,6 +35,14 @@ function dimmed(ref, area, t) {
   return (L.dim[key] = c);
 }
 export const kitPic = dimmed;   // tools/overview.mjs
+// A piece of an area's library used as a set piece in a room that is not a kit room (the Gallowswood's own renderer:
+// a feat with `lib: 'large/mill_house'` and its foot at (x, y)): its manifest entry, its box, and drawing it.
+export const libMeta = (ref, area) => meta(ref, area);
+export function libBox(f, area) { const m = meta(f.lib, area); if (!m) return null; const a = m.anchor || [m.w >> 1, m.h]; return [Math.round(f.x - (f.flip ? m.w - a[0] : a[0])), Math.round(f.y - a[1]), m.w, m.h, m]; }
+export function drawLib(ctx, f, area, sx) {
+  const b = libBox(f, area), im = b && dimmed(f.lib, area, f.dim || 0); if (!im) return;
+  if (f.flip) { ctx.save(); ctx.translate(b[0] - sx + b[2], b[1]); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); } else ctx.drawImage(im, b[0] - sx, b[1]);
+}
 // every piece a room is painted from
 function refsOf(r) {
   const s = r.skin || {}, o = [];
@@ -44,6 +52,7 @@ function refsOf(r) {
   for (const p of r.par || []) o.push('parallax/' + p.k);
   for (const p of r.props || []) o.push(p.ref);
   for (const k of Object.values(r.pl || {})) o.push('plats/' + k); if (s.plat) o.push('plats/' + s.plat);
+  for (const f of r.feats || []) if (f.lib) o.push(f.lib);
   return o;
 }
 export function kitReady(r) { const a = r.theme; libOf(a); let ok = !!LIBS[a].man; for (const f of r.feats || []) if (f.atlas && atlasMeta(f.atlas) && !need(f.atlas)) ok = false; for (const ref of refsOf(r)) { if (!pic(ref, a)) ok = false; const [la] = split(ref, a); if (!libOf(la).man) ok = false; } return ok; }

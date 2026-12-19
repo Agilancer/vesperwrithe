@@ -106,7 +106,7 @@ if (!back.exits.has(WEST)) fail('with no relic he cannot get back from woods_end
 console.log(`no relic: ${a.rooms.size} rooms walked west to east, ${back.rooms.size} east to west; out east ${a.exits.has(EAST)}, out west ${back.exits.has(WEST)}`);
 console.log('  rooms not reached with no relic:', WOODS_ROOMS.filter((r) => !a.rooms.has(r.id)).map((r) => r.id).join(' ') || '(none)');
 // 2. each hidden thing wants its relic
-const thing = { woods_1: 'woods_vessel_elm', woods_2: 'woods_2:arms', woods_sett: 'woods_vessel_sett', woods_crypt: 'woods_vessel_crypt', woods_lookout: 'woods_lookout:arms' };
+const thing = { woods_9: 'woods_9:arms', woods_1: 'woods_vessel_elm', woods_2: 'woods_2:arms', woods_sett: 'woods_vessel_sett', woods_crypt: 'woods_vessel_crypt', woods_lookout: 'woods_lookout:arms' };
 const RELIC = { high: ['leap', 'wing'], tide: ['tide'], slide: ['slide'], grate: ['mist'], raven: ['raven', 'leap', 'wing'] };   // the perch wants a second jump, or anything that goes higher
 for (const [room, gate] of Object.entries(WOODS_SECRETS)) {
   const id = thing[room], need = RELIC[gate];
