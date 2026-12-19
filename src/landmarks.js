@@ -23,25 +23,74 @@ export function skyline(g,r,w,h,cx,cy) {
   const x = Math.round(((r.mapX || 0)*640 + cx)*.275), y = h-284+Math.round((r.h*16-h-cy)*.275);
   for(let a = -((x%1024+1024)%1024); a<w; a+=1024) g.drawImage(p.im,0,0,1024,256,a,y,1024,256);
 }
+// Hide small wall decorations that otherwise land on a mural or drape.
+export function overlaps(r,x,y) {
+  if (!commissions[r.theme] || open(r) || r.inner ) return false;
+  const u = x%640, m = bayOf(r,Math.floor(x/640),Math.floor(y/400));
+  if(y%400<60)return (m===0||m===3)&&Math.abs(u-320)<64;
+  if (m===1 || m===4) return u>145 && u<495;
+  if (m===2) return y%400>108 && u>70 && u<570;
+  if (m===3) return u>134 && u<506 && y%400<330;
+  return m===0 && Math.abs(u-320)<64;
+}
+function bayOf(r,i,j) {
+  const score=commissions[r.theme][5], q=phase(r.id)+i*3+j*5;
+  if(r.theme==='keep') {
+    if(r.id==='keep_9b'&&i===1)return 5;
+    if(r.id==='keep_97')return 2;
+    if(r.id==='keep_93'||r.id==='keep_9l')return i===0?1:3;
+    if(r.id==='keep_9c')return [[3,0,3],[0,2,5]][j][i];
+    if(r.kind==='secret')return 5;
+  }
+  const choice=+score[q%score.length];
+  if(r.ch>1&&j<r.ch-1)return (q%3===0)?2:5;
+  return (choice===1||choice===4) && (r.kind==='warp'||r.kind==='save'||r.kind==='relic'||i>0) ? 0:choice;
+}
 export function furnish(g,r,sx) {
   const p = plates.get(r.theme);
   if (!p?.done || !p.im) return;
+  const seed = phase(r.id);
   const strip = (x,y,a,w,h) => {
     if (x+w>sx && x<sx+1024) g.drawImage(p.im,a,256,w,h,x-sx,y,w,h);
   };
-  const score = commissions[r.theme][5], seed = phase(r.id);
   g.save(); g.globalAlpha = r.kind==='secret' ? .68 : .87;
   for (let j=0;j<r.ch;j++) for(let i=0;i<r.cw;i++) {
-    const x=640*i, y=400*j, q=seed+i*3+j*5, mode=r.theme==='barbican' ? ({2:3,4:2,5:0,6:0,7:3,8:1,9:0,a:3,b:0,c:i===0?1:3,d:0,e:5,f:2,g:3,h:0,i:5,j:5})[r.id.split('_')[1]] : +score[q%score.length];
+    const x=640*i, y=400*j, mode=r.theme==='barbican' ? ({2:3,4:2,5:0,6:0,7:3,8:1,9:0,a:3,b:0,c:i===0?1:3,d:0,e:5,f:2,g:3,h:0,i:5,j:5})[r.id.split('_')[1]] : bayOf(r,i,j);
     // Leave air above roofs and on the upper floors of shafts.
     if (open(r)) {
       continue;
     }
     const bottom = y+368, center = x+320;
     const low = r.kind==='save'||r.kind==='warp'||r.kind==='relic';
+    if (r.grandStair) {
+      if(j===0) {
+        // Corbelled niche. Its return dies into the wall behind the stairs.
+        for(let n=0;n<9;n++){
+          const w=190-18*n;g.fillStyle=n%2?'#211323':'#341f33';
+          g.fillRect(center-sx-w/2,bottom+n*6,w,6);
+        }
+        strip(center-160,bottom-288,0,320,288);
+      }
+      else strip(center-80,bottom-256,j===2?480:320,160,256);
+      strip(x+60,y+30,j%2?832:736,96,202);
+      if(j===0)strip(x+475,y+30,736,96,202);
+      if(j>0) {
+        const flip=r.grandStair==='W';
+        const flight=(u,v,right)=>{
+          const a=(flip?39-u:u)*16-sx, b=v*16;
+          g.drawImage(p.im,(right!==flip)?968:936,288,16,70,a,b-42,16,70);
+        };
+        for(let n=0;n<12;n++) flight(9+n,j*25+22-n,true);
+        for(let n=0;n<13;n++) flight(23-n,j*25+10-n,false);
+      }
+      continue;
+    }
+    if (r.inner) {
+      if ((seed+j)%3!==0)strip(center-80,y+72+(seed%3)*17,(seed+j)%2?320:480,160,256);
+      continue;
+    }
     if (j+1<r.ch) {
-      strip(x+72,y+30,736,96,202); strip(x+472,y+30,832,96,202);
-      if(mode===1)strip(center-80,y+28,320,160,256);
+      if(mode!==5){strip(x+72,y+30,736,96,202);strip(x+472,y+30,832,96,202)}
       continue;
     }
     const bay=(at,b)=>strip(at-80,bottom-256,b?480:320,160,256);

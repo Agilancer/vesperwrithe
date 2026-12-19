@@ -124,6 +124,9 @@ function plate(key,[stone,tint,horizon,device,sign]){
     box(x-10,y-9,21,19,B[4]);box(x-13,y-13,27,6,B[5]);for(let i=-12;i<=12;i+=8)box(x+i,y-17,4,5,B[5]);
     box(x-3,y,7,11,T[0]);box(x-2,y-3,5,4,T[0]);for(let s of [-1,1])box(x+s*6,y-6,2,5,T[1]);
     poly(B[4],x-13,y+10,x+14,y+10,x,y+16);
+   }else if(sign==='crown'){
+     poly(B[5],x-13,y+9,x-18,y-10,x-6,y,x,y-16,x+6,y,x+18,y-10,x+13,y+9);
+     box(x-12,y+11,25,2,B[4]);circle(x,y+4,3,T[1])
    }else{star(x,y,8,18,7,B[4]);circle(x,y,6,T[1]);circle(x,y,3,B[5])}
  }
  function standard(x,tail){
@@ -141,8 +144,52 @@ function plate(key,[stone,tint,horizon,device,sign]){
    ring(x,y+62,23,B[3]);ring(x,y+62,21,B[2]);emblem(x,y+62);
    for(let s of [-1,1])line(x+s*18,y+83,x,y+111,B[3])
  }
+ function sentry(x,y,s){
+   const z=(u,v)=>[x+s*u,y+v],shape=(c,...a)=>poly(c,...a.flatMap(([i,j])=>z(i,j)));
+   // Greaves, divided surcoat and four plates of the hanging tassets.
+   shape(T[0],[-43,3],[-37,-138],[12,-130],[37,0]);
+   for(const d of [-1,1]){
+     const u=x+13*d;
+     box(u-8,y-66,17,66,I[0]);box(u-6,y-56,13,54,C[2]);box(u+1,y-54,4,49,C[4]);
+     box(u-11,y-6,22,6,C[3]);box(u-8,y-3,18,2,C[1]);
+     for(let i=0;i<3;i++)box(u-7,y-43+i*5,15,2,B[3])
+   }
+   shape(I[0],[-32,-145],[1,-151],[31,-134],[17,-81],[-20,-80]);
+   shape(C[3],[-31,-141],[0,-150],[25,-135],[14,-94],[0,-85],[-19,-95]);
+   shape(C[5],[0,-146],[20,-136],[11,-104],[1,-94]);
+   shape(C[2],[-24,-135],[0,-124],[2,-94],[-16,-99]);
+   for(let i=0;i<4;i++){const Y=y-87+i*7;box(x-21-i,Y,42+2*i,8,I[0]);box(x-19-i,Y+1,38+2*i,5,C[2]);box(x+i,Y+2,18,2,C[4])}
+   shape(T[1],[-8,-90],[10,-89],[8,-38],[0,-26],[-8,-41]);line(x,y-84,x,y-37,B[4]);
+   for(let d of [-1,1]){
+     const u=x+27*d;circle(u,y-132,17,C[1]);circle(u+2,y-134,15,C[3]);circle(u+5,y-138,9,C[4]);
+     for(let j=0;j<6;j++){box(u-9,y-123+j*6,19,8,I[0]);box(u-7,y-122+j*6,16,5,C[2]);box(u+2,y-121+j*6,5,3,C[4])}
+     line(u-13,y-128,u+13,y-128,B[4])
+   }
+   // The visor turns towards the stair. The spear butt stands on the dais.
+   circle(x,y-164,18,I[0]);circle(x,y-164,16,C[3]);circle(x+4,y-167,11,C[4]);
+   shape(C[2],[-13,-166],[18,-165],[15,-143],[4,-137],[-12,-144]);
+   shape(I[0],[-9,-164],[19,-167],[18,-159],[4,-156]);
+   for(let i=0;i<4;i++)line(x+s*(2+i*3),y-154,x+s*(3+i*3),y-145,C[0]);
+   shape(B[3],[-15,-168],[-22,-197],[-8,-183],[0,-203],[8,-182],[18,-194],[13,-170]);
+   line(x-13,y-169,x+15,y-169,B[5]);circle(x,y-175,4,T[3]);
+   const u=x+43*s; box(u-2,y-183,5,183,W[0]);box(u,y-183,2,182,B[3]);
+   star(u,y-190,4,20,6,C[4]);line(u,y-214,u,y-174,B[5]);
+   for(let i=0;i<4;i++){box(u-6,y-105+i*4,11,4,I[0]);box(u-4,y-105+i*4,9,2,C[4])}
+   shape(I[1],[-49,-111],[-25,-118],[-4,-111],[-6,-65],[-27,-40],[-46,-65]);
+   shape(B[4],[-47,-109],[-25,-115],[-6,-109],[-9,-66],[-27,-43],[-44,-65]);
+   shape(T[1],[-44,-106],[-25,-112],[-9,-106],[-12,-66],[-27,-48],[-41,-67]);
+   emblem(x-s*26,y-83)
+ }
+ function dais(){
+   for(let j=0;j<3;j++){let x=65-j*9,y=514+j*10;box(x,y,320-2*x,10,C[0]);box(x+1,y,318-2*x,7,C[2]);box(x,y,320-2*x,1,C[4]);box(x+6,y+3,308-2*x,1,B[3])}
+ }
  function centerpiece(){
    arch(160,266,127,277,false);
+   if(device==='sentinel'){
+     for(let j=-2;j<=2;j++)line(160+j*28,385+abs(j)*19,160+j*28,529,T[1]);
+     circle(160,358,58,T[0]);star(160,358,24,76,45,B[2]);ring(160,358,50,B[4]);ring(160,358,45,B[3]);
+     sentry(160,514,1);dais()
+   }
    if(device==='capstan'){
      for(let i of [96,116,204,224])chain(i,337,201);
      for(let j=0;j<3;j++){
@@ -165,6 +212,19 @@ function plate(key,[stone,tint,horizon,device,sign]){
  }
  for(let i=-1;i<=1;i++){chain(560+i*25,412-abs(i)*8,114);box(556+i*25,486,9,21,B[2]);box(558+i*25,488,4,16,B[3])}
  pier(672,256,288,19);
+ // Iron stair balusters. Two native tread directions, cut to the ramp.
+ for(let s of [-1,1]){
+   const x=s===1?936:968;
+   for(let j=0;j<16;j++){
+     const y=330+(s===1?j:15-j);
+     box(x+j,y,1,10,I[0]);box(x+j,y+5,1,2,B[2]);
+     box(x+j,y-38,1,4,I[1]);box(x+j,y-38,1,1,B[4]);
+     if(j===1||j===2||j===14)box(x+j,y-34,1,34,I[j===1?3:2]);
+   }
+   poly(I[2],x+8,303,x+14,319,x+8,335,x+2,319);
+   poly(I[1],x+8,308,x+12,319,x+8,330,x+4,319);
+   circle(x+8,319,2,B[4])
+ }
  standard(784,false);standard(880,true);
  return N;
 }
