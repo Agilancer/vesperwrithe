@@ -1,5 +1,6 @@
 // Native pixels. Run node tools/art/commissions.mjs <district> or omit the
 // name to rebuild every plate. Every region gets one 1024 x 544 sheet.
+import { vista } from './vistas.mjs';
 import { mix, Img, rng, hash } from './px.mjs';
 import { ENV as E, PHOBOS as P } from './palette.mjs';
 import { commissions } from '../../src/districts.js';
@@ -297,6 +298,11 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  }
  standard(784,false);standard(880,true);
  if(annex)annex();
+ if(commissions[key][9]){
+   const foreground=N.d.slice(1024*256);
+   vista(kit,commissions[key][9]);
+   N.d.set(foreground,1024*256);
+ }
  return N;
 }
 for(const k of process.argv.length>2?process.argv.slice(2):Object.keys(commissions)){

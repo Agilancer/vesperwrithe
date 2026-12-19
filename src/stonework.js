@@ -12,6 +12,7 @@ export function stonework(g,r,sx,p,seed,spec){
         fill(X,Y-4,16,4,shadow);fill(X,Y-4,16,1,edge)
       }
       if(t!==2||r.bm?.[i])continue;
+      if(r.theme==='conservatory')fill(X,Y-1,16,1,'#88ad7e');
       for(let s of [-1,1]){
         if(r.g[i+s]===2||r.g[i-s]!==2)continue;
         for(let n=0;n<15;n++){
