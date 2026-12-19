@@ -415,6 +415,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  const walk=/^(walk|move|run|idle|hover)$/.test(n),hurt=/hurt|reel/.test(n);
  const wind=r(Math.sin(phase-.8)*(walk?2:3)+(action>=0?[0,0,-2,-1,3,7,5,3,0][i]:0));
  p.recast={s,wind,flat,dead,cast:s.role==='robe'&&(action>=0||/cast|attack|summon|ward/.test(n))};
+ if(id==='walker'||id==='mourner')p.recast.act=action; // the Gravewalker and the Mourner keep their own keyed poses outside techniques (zombie.mjs)
  if(walk&&p.hip){
   p.lean=s.pitch+r(Math.sin(phase)*2);
   if(s.id==='greatknight'&&p.anT)p.anT=plus(p.anT,2,-5);
