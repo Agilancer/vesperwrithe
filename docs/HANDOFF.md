@@ -867,10 +867,12 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
 * **Doors: 2D when shut, 3D when they swing.** Every built doorway in the game holds a leaf (about 1,100 of them).
   `src/doorkinds.js` is the one place that says which: thirteen kinds in wood (oak, batten, panel, studded, gate),
   metal (iron, grille, bronze, glazed, dread) and stone (slab, marble, crypt), each with its thickness, weight and
-  sounds. A generated room (castle, Phobos) gets a leaf in every doorway by itself, 28 x 64 under the arch's lintel,
+  sounds. A generated room (castle, Phobos) gets a leaf in every doorway by itself, 30 x 72 under the arch's lintel (`GEN`:
+  a door stands a head over a 64 px man; the wall is still cut four tiles high, and the arch's picture,
+  `DOOR` in `tools/art/tiles.mjs`, paints the dark way through, the jamb and a lintel that reaches over the shut leaf),
   hung on the room-side face of the jamb, its kind from the room's theme (`THEME`); the way into a boss's arena is
-  the `dread` door on both sides (inside, it hangs one column in from the portcullis and is held shut while the
-  portcullis is down). A hand-made room names its own with `leaf: { hinge, top, kind?, D?, frame? }`. One
+  the `dread` door on both sides (inside, it hangs on its jamb like any other; the portcullis drops in the doorway
+  itself, behind it, and the door is held shut while the portcullis is down). A hand-made room names its own with `leaf: { hinge, top, kind?, D?, frame? }`. One
   door is the same kind seen from both of its rooms (`kindOf`). Only open air has none: `bare`, `leaf: false`, the
   woods (`NO_DOORS`).
   The behaviour follows the genre's PlayStation benchmark, whose shut door is a plain edge-on sprite that is
@@ -893,6 +895,15 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   Pictures come from `tools/art/door.mjs` (`door` atlas, frames `<kind>_<D>x<H>_<face|edge>_<band>`, three light
   bands, and `frame_<mat>_<H>`); `tools/bake.mjs` builds every room and bakes each kind and size any doorway asks
   for. Preview a sheet with `node tools/art/door.mjs out.png [H] [D]`. Without WebGL a door snaps from shut to open.
+  **A door needs its floor.** The leaf comes to rest flat on the back wall from its hinge to `hinge + dir * D`, so
+  that stretch of floor is the door's: no stair foot, ledge, candle, chest or piece of furniture stands on it, there
+  is floor under all of it, and the ceiling clears the lintel. `node tools/check_doors.mjs` reads every doorway of
+  every room against this (size, solid, floor, thing, prop, pair) and must report 0 faults; `-v` lists them.
+  `node tools/door_sheets.mjs <out dir> <room> ...` photographs each door of a room as the game draws it: shut with
+  Straker beside it, swinging, open, and Straker in the doorway. A candle set in a door's way is stood clear of it
+  when the room is built, and a generated set piece there is left out (`clearSwings` in `src/doorkinds.js`); a
+  doorway over a drop (the kick shaft) gets a sill; under a ceiling lower than the arch's crown the arch is left
+  off and the lintel carries the masonry (`doorArch` in `src/areakit.js`). Everything else is the designer's to move.
 * **Candle light is not baked into the rooms any more.** `candlePools` (tools/art/env.mjs) lights each candle's
   pool on its own and bakes it as a patch (`pools` atlas, `rooms[id].pools`), drawn over the back and tiles layers
   only while that candle stands (`drawPools` in src/enemies.js). Pools, the runtime glow discs (`drawLights` in

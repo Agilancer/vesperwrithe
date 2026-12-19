@@ -4,7 +4,8 @@ import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
-import { composeKit, kitReady, drawKitSky } from './areakit.js';
+import { composeKit, kitReady, drawKitSky, doorArch } from './areakit.js';
+import { leafOf } from './doorkinds.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -188,8 +189,7 @@ export function composeRoom(r) {
       t.restore(); }
     for (const f of own) if (f.layer === 'over' && ownIn(f, sx, sw)) draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // woods: set pieces that stand in front of the ground's lip
     // doorways: an arch over each, at the inner face of its wall
-    for (const d of r.doors) { if (d.bare) continue; const west = d.x <= 0, fl = d.y + d.h, inner = r.inner;   // a bare way (one street into the next) has no arch   // a shaft's walls stand in from the room's ends (src/castle.js)
-      const x = west ? (inner ? inner[0] * TILE : TILE) - 16 : (inner ? inner[1] * TILE : (W - 1) * TILE) + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }
+    for (const d of r.doors) doorArch(t, at, r, d, sx);
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
   return out;
@@ -229,7 +229,8 @@ function placeDeco(r, dm, S) {
   const take = (x0, y0, x1, y1) => { for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) busy[y * W + x] = 1; };
   const open = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.g[y * W + x] === T.AIR && !r.bm[y * W + x] && !busy[y * W + x];
   const ground = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.g[y * W + x] === T.SOLID && S(x, y);
-  for (const d of r.doors) take(Math.floor(d.x / TILE) - 3, Math.floor(d.y / TILE) - 1, Math.floor((d.x + d.w) / TILE) + 3, Math.floor((d.y + d.h) / TILE));
+  for (const d of r.doors) { take(Math.floor(d.x / TILE) - 3, Math.floor(d.y / TILE) - 2, Math.floor((d.x + d.w) / TILE) + 3, Math.floor((d.y + d.h) / TILE));
+    const l = leafOf(r, d); if (l) take(Math.floor((l.hinge + (l.dir > 0 ? -4 : -l.D - 20)) / TILE), Math.floor(d.y / TILE) - 2, Math.floor((l.hinge + (l.dir > 0 ? l.D + 20 : 4)) / TILE), Math.floor((d.y + d.h) / TILE)); }   // and where its door stands and swings (a shaft's doors hang at its inner walls)
   for (const q of r.liquids || []) take(q.x0 - 1, q.y0 - 6, q.x1 + 1, q.y1);
   for (const g of r.rings || []) take(Math.floor(g.x / TILE) - 2, Math.floor(g.y / TILE) - 2, Math.floor(g.x / TILE) + 2, Math.floor(g.y / TILE) + 2);
   for (const e of r.ents) { const x = Math.floor(e.x / TILE), y = Math.floor(e.y / TILE), c = e.type === 'candle' ? 1 : 2; take(x - c, y - 4, x + c, y); }   // a candle stand is narrow

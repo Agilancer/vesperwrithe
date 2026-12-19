@@ -159,7 +159,7 @@ const ROOM = {
     K.solid(1, 48, 20, 48).down(21, 48, 13).solid(34, 61, 38, 72).solid(28, 64, 33, 72).solid(22, 67, 27, 72).solid(16, 70, 21, 72); trap(r, 8);   // one flight more, and the cut tiers of the retaining wall down to the postern yard
     K.wall('by_flint_galleted', 0, 0, 39, 74, 0.68);
     K.prop('extras/ex_flint_pier', 20, 48, { dy: 0 })
-      .prop('sw_watch_lantern', 34, 15).prop('extras/ex_flint_pier', 3, 48, { dy: 0 }).prop('extras/ex_flint_pier', 3, 43, { dy: 0 }).prop('sf_grave_lantern', 16, 48).prop('sf_dig_tools', 13, 73).prop('sf_slate_lean', 36, 61).prop('sf_iron_cross', 30, 64).prop('sf_flint_cairn', 32, 23)
+      .prop('sw_watch_lantern', 34, 15).prop('extras/ex_flint_pier', 5, 48, { dy: 0 }).prop('extras/ex_flint_pier', 3, 43, { dy: 0 }).prop('sf_grave_lantern', 16, 48).prop('sf_dig_tools', 13, 73).prop('sf_slate_lean', 36, 61).prop('sf_iron_cross', 30, 64).prop('sf_flint_cairn', 32, 23)
       .prop('extras/ex_flint_moss', 4, 60).prop('extras/ex_damp_stain', 34, 40).prop('sx_flint_rubble', 12, 73);
     K.candles(73, 4); K.candles(48, 3);
     K.ent('chest', 19, 70, { item: 'gold', id: r.id });
@@ -204,7 +204,7 @@ const ROOM = {
     K.solid(1, 2, 38, 7).solid(1, 23, 9, 23).solid(14, 23, 38, 23).plat(10, 13, 23, BOARD); ladder(K, 10, 48, 23); K.plat(11, 13, 25, RUNG).plat(14, 22, 36, BOARD).pole(22.4, 36, 48, RAIL);   // the ringers' ladder, through the trap of their floor
     K.wall('by_flint_coursed', 0, 0, 39, 74, 0.68);
     K.hang('sc_bell_beam', 26, 8).prop('sw_hand_bell', 20, 30).prop('sw_lancet', 34, 16).prop('sw_lancet', 12, 12).prop('sw_lancet', 30, 42).prop('sw_tool_rack', 14, 65).prop('sf_coffin_bell', 30, 73).prop('sf_dig_tools', 16, 73)
-      .prop('extras/ex_flint_pier', 20, 73, { dy: 0 }).prop('extras/ex_flint_pier', 20, 66, { dy: 0 }).prop('extras/ex_flint_pier', 20, 59, { dy: 0 }).prop('extras/ex_flint_pier', 36.5, 73).prop('extras/ex_flint_pier', 36.5, 68)
+      .prop('extras/ex_flint_pier', 20, 73, { dy: 0 }).prop('extras/ex_flint_pier', 20, 66, { dy: 0 }).prop('extras/ex_flint_pier', 20, 59, { dy: 0 }).prop('extras/ex_flint_pier', 35, 73).prop('extras/ex_flint_pier', 36.5, 68)
       .prop('sw_watch_lantern', 30, 36).prop('extras/ex_crook_lantern', 36, 56).prop('extras/ex_damp_stain', 28, 30).prop('extras/ex_flint_moss', 4, 70);
     K.candles(73, 28); K.candles(23, 22, 36); K.candles(48, 4);
     K.ent('chest', 20, 36, { item: 'gold', id: r.id });   // on the ringers' half-landing
@@ -216,7 +216,7 @@ const ROOM = {
   boneyards_e(r, K) {
     B(K, 'by_duckboards', 'by_ceil_lych_slates', 'by_flint_coursed'); K.air(1, 2, 38, 22).solid(8, 14, 23, 14).down(24, 14, 9); ladder(K, 14, 14);
     back(K, 'by_flint_coursed', 'par_dead_house');
-    K.prop('sw_tool_rack', 34, 17).prop('sw_watch_lantern', 4, 12).prop('sf_dig_tools', 36, 23).prop('sf_coffin_stools', 12, 23).prop('sw_register_box', 18, 22).prop('sf_lime_sacks', 20, 14).prop('extras/ex_flint_pier', 8.5, 23).prop('extras/ex_flint_pier', 23, 23);
+    K.prop('sw_tool_rack', 34, 17).prop('sw_watch_lantern', 4, 12).prop('sf_dig_tools', 35, 23).prop('sf_coffin_stools', 12, 23).prop('sw_register_box', 18, 22).prop('sf_lime_sacks', 20, 14).prop('extras/ex_flint_pier', 8.5, 23).prop('extras/ex_flint_pier', 23, 23);
     K.candles(23, 6, 34);
     K.ent('sign', 5, 23, { text: 'THE OLD YARD. THE ROW WARDEN DIGS HERE, AND HE DIGS ALONE.' });
   },

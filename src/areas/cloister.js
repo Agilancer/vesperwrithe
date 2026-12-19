@@ -92,9 +92,9 @@ const ROOM = {
     K.skin('mossy_weeps', 'flags_grass', 'ribbed_vault_bay');
     K.air(1, 2, 38, 47).solid(1, 23, 23, 24).solid(29, 23, 38, 24);
     K.solid(1, 36, 11, 37).down(12, 36, 12).plat(13, 17, 32, 'mason_scaffold').plat(20, 24, 29, 'mason_scaffold').plat(26, 28, 26, 'mason_scaffold').pole(26, 26, 48).pole(28, 26, 48).pole(20, 29, 48).pole(24, 29, 48);
-    K.down(29, 14, 9).plat(25, 28, 14, 'beam_ends_lilies').plat(23, 26, 10, 'beam_ends_lilies').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
+    K.down(27, 14, 9).plat(23, 26, 14, 'beam_ends_lilies').plat(21, 24, 10, 'beam_ends_lilies').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
     K.wall('mossy_weeps', 0, 0, 39, 49, 0.62).band('ivy_arcade', 1, 38, 23, { dim: 0.44 }).band('romanesque_walk', 1, 38, 48, { dim: 0.44 });
-    K.prop('large/windlass_well', 30, 48).prop('cistern', 36, 48).prop('barrow', 20, 48).prop('pruning_ladder', 13, 36).prop('lawn_roller', 6, 36)
+    K.prop('large/windlass_well', 30, 48).prop('cistern', 35, 48).prop('barrow', 20, 48).prop('pruning_ladder', 13, 36).prop('lawn_roller', 6, 36)
       .prop('rose_standard', 4, 23).prop('extras/lantern_hook', 10, 19).prop('extras/lantern_hook', 30, 44);
     K.candles(23, 8, 33); K.candles(48, 4, 24);
     K.foe('flitter', 8, 16).foe('flitter', 18, 40); K.sentry('grotesque', 5, 36);
@@ -105,7 +105,7 @@ const ROOM = {
     K.air(1, 13, 13, 22).air(14, 2, 38, 22).solid(30, 2, 38, 9);
     vice(K, 17, 23);
     K.wall('mossy_weeps', 0, 0, 39, 24, 0.72).wall('fresco_plaster', 25, 10, 38, 17, 0.62);
-    K.prop('wall_shelf', 6, 19).prop('gardener_pegs', 10, 18).prop('pot_stack', 3, 23).prop('tool_lean', 12, 23).prop('compost_bin', 27, 23).prop('herb_box', 33, 23).prop('key_board', 35, 17)
+    K.prop('wall_shelf', 6, 19).prop('gardener_pegs', 10, 18).prop('pot_stack', 5, 23).prop('tool_lean', 12, 23).prop('compost_bin', 27, 23).prop('herb_box', 33, 23).prop('key_board', 35, 17)
       .prop('spilled_pot', 8, 23).prop('extras/lantern_hook', 28, 17);
     K.candles(23, 25, 36);
     K.foe('bramble', 30, 23);
@@ -155,7 +155,7 @@ const ROOM = {
     K.plat(13, 18, 20, 'faggot_walk').plat(8, 12, 17, S).plat(15, 20, 14, 'faggot_walk').plat(13, 18, 10, S).plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
     K.pole(4, 30, 48).pole(11, 30, 48).pole(13, 10, 48).pole(20, 10, 48).pole(24, 37, 48).pole(31, 37, 48).pole(8, 17, 30);
     K.wall('mossy_weeps', 0, 0, 39, 49, 0.62).wall('cracked_ivied_marble', 7, 2, 32, 22, 0.78).band('ruined_range', 1, 38, 48, { dim: 0.4 });
-    K.prop('lawn_roller', 30, 48).prop('column_drums', 9, 48).prop('pruning_ladder', 22, 48).prop('tool_lean', 36, 23).prop('extras/col_broken_ivy', 34, 48).prop('shard_heap', 16, 48).prop('bucket_tipped', 26, 23)
+    K.prop('lawn_roller', 30, 48).prop('column_drums', 9, 48).prop('pruning_ladder', 22, 48).prop('tool_lean', 35, 23).prop('extras/col_broken_ivy', 34, 48).prop('shard_heap', 16, 48).prop('bucket_tipped', 26, 23)
       .prop('extras/torch_pitch', 4, 44).prop('extras/torch_pitch', 36, 19).prop('extras/crack_star', 20, 30).prop('extras/crack_hair', 28, 12);
     K.candles(48, 5, 35); K.candles(23, 30);
     K.foe('flitter', 18, 38).foe('flitter', 27, 31).foe('flitter', 29, 8).foe('squire', 16, 27);
@@ -202,7 +202,7 @@ const ROOM = {
     trap(r, 17); trap(r, 57);
     K.par('cupola_domes', 0.06, 70, { dim: 0.1 }).par('parapet_statues', 0.2, 28, { ground: '#0d0b18' }).par('chapel_buttress', 0.5, 2, { dim: 0.45 });
     K.wall('rubble_ashlar_ruin', 64, 12, 79, 24, 0.62);
-    K.prop('bgobj/bell_gable', 37.5, 15, { dim: 0.1 }).prop('bgobj/dovecote', 69, 19, { dim: 0.1 }).prop('extras/balustrade_post', 2, 23).prop('extras/balustrade_post', 26, 23, { flip: true }).prop('cistern', 44, 23)
+    K.prop('bgobj/bell_gable', 37.5, 15, { dim: 0.1 }).prop('bgobj/dovecote', 69, 19, { dim: 0.1 }).prop('extras/balustrade_post', 5, 23).prop('extras/balustrade_post', 26, 23, { flip: true }).prop('cistern', 44, 23)
       .prop('extras/feathers', 54, 23).prop('extras/droppings', 12, 23).prop('extras/puddle', 22, 23).prop('extras/lamp_garden', 62, 23);
     K.candles(23, 6, 50);
     K.ent('chest', 75, 15, { item: 'gold', id: r.id });
@@ -253,10 +253,10 @@ const ROOM = {
     K.air(1, 2, 38, 72);
     K.solid(27, 61, 38, 62).up(15, 72, 12).down(24, 48, 13).solid(1, 48, 23, 49).solid(30, 48, 38, 49);
     const B = 'beam_ends_lilies';
-    K.down(26, 36, 12).plat(21, 25, 36, B).down(8, 23, 13).solid(1, 23, 7, 24);   // the turret stair, the bell-frame gallery, the upper flight
-    K.plat(10, 14, 20, B).plat(16, 20, 17, B).plat(22, 26, 14, B).plat(16, 20, 11, B).plat(10, 14, 8, B).pole(10, 8, 23).pole(14, 8, 23).pole(16, 11, 23).pole(20, 11, 23).pole(22, 14, 36).pole(26, 14, 36).plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 17);
+    K.down(24, 36, 12).plat(21, 23, 36, B).down(8, 23, 13).solid(1, 23, 7, 24);   // the turret stair, the bell-frame gallery, the upper flight
+    K.plat(10, 14, 20, B).plat(16, 20, 17, B).plat(22, 26, 14, B).plat(16, 20, 11, B).plat(10, 14, 8, B).pole(10, 8, 23).pole(14, 8, 23).pole(16, 11, 23).pole(20, 11, 23).pole(22, 14, 36).pole(26, 14, 38).plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 17);
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 48, { dim: 0.4 }).band('lunette_frescoes', 1, 38, 73, { dim: 0.44 }).band('bell_gable', 1, 38, 23, { dim: 0.4, dx: 250 });
-    K.prop('bgobj/bell_tower', 12, 48, { dim: 0.3 }).prop('extras/newel', 15, 73).prop('extras/newel', 37.5, 48).prop('extras/newel', 20.5, 36).prop('bell_pull', 34, 66)
+    K.prop('bgobj/bell_tower', 12, 48, { dim: 0.3 }).prop('extras/newel', 15, 73).prop('extras/newel', 36, 48).prop('extras/newel', 20.5, 36).prop('bell_pull', 34, 66)
       .prop('extras/torch_pitch', 8, 68).prop('extras/torch_pitch', 34, 42).prop('extras/web_corner', 2, 4).prop('extras/feathers', 34, 48).prop('swallow_nest', 30, 2, { at: 'top' });
     K.hang('hung_handbell', 28, 2).hang('hung_handbell', 33, 2);
     K.candles(73, 6, 33); K.candles(48, 33, 5); K.candles(23, 5);
@@ -280,7 +280,7 @@ const ROOM = {
   cloister_g(r, K) {
     K.skin('mossy_weeps', 'flags_grass');
     K.air(1, 0, 38, 22).solid(1, 0, 4, 15).solid(35, 0, 38, 14);
-    K.plat(1, 6, 19, 'acanthus_corbels').plat(5, 9, 15, 'acanthus_corbels').plat(5, 9, 11, 'acanthus_corbels').plat(32, 38, 19, 'acanthus_corbels').plat(30, 34, 15, 'acanthus_corbels'); trap(r, 17);
+    K.plat(4, 7, 19, 'acanthus_corbels').plat(5, 9, 15, 'acanthus_corbels').plat(5, 9, 11, 'acanthus_corbels').plat(31, 35, 19, 'acanthus_corbels').plat(30, 34, 15, 'acanthus_corbels'); trap(r, 17);
     night(K, { far: 'cupola_domes', mid: 'clipped_hedges', midY: 30 }); K.par('iron_railings', 0.55, 20, { dim: 0.4, ground: '#0d0b18' });
     K.prop('large/bronze_aviary', 20, 23).prop('bgobj/dovecote', 31, 23, { dim: 0.18 }).prop('extras/feathers', 14, 23).prop('extras/feathers', 26, 23).prop('extras/droppings', 22, 23).prop('putto_plinth', 6, 23).prop('herb_box', 34, 23);
     K.candles(23, 12, 28);
@@ -297,8 +297,8 @@ const DRESS = {
     : K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1).wall('giallo_slabs', 0, 0, 39, 24, 0.62).band('lunette_frescoes', 1, 38, 23, { dim: 0.4 }).prop('extras/col_spiral', 8, 23).prop('extras/col_spiral', 31, 23),
   secret: (K) => K.skin('rubble_ashlar_ruin', 'cracked_mosaic').wall('cracked_ivied_marble', 0, 0, 39, 24, 0.78).prop('extras/web_corner', 3, 6).prop('marble_hand', 30, 23).prop('extras/col_broken_ivy', 9, 23),
   boss: (K) => K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1).wall('belgian_black', 0, 0, K.W - 1, K.H - 1, 0.7).band('apse_arcade', 1, K.W - 2, K.H - 2, { dim: 0.46 }).platKind('acanthus_corbels')
-    .prop('bgobj/rose_window', K.W / 2, 13, { dim: 0.3 }).prop('extras/col_acanthus', 4, K.H - 2).prop('extras/col_acanthus', K.W - 4, K.H - 2, { flip: true })
-    .prop('extras/col_banded', 27, K.H - 2).prop('extras/col_banded', K.W - 27, K.H - 2).prop('extras/brazier_coals', 3, K.H - 2).prop('extras/brazier_coals', K.W - 3, K.H - 2).hang('censer', 30, 2).hang('censer', K.W - 30, 2),
+    .prop('bgobj/rose_window', K.W / 2, 13, { dim: 0.3 }).prop('extras/col_acanthus', 5, K.H - 2).prop('extras/col_acanthus', K.W - 5, K.H - 2, { flip: true })
+    .prop('extras/col_banded', 27, K.H - 2).prop('extras/col_banded', K.W - 27, K.H - 2).prop('extras/brazier_coals', 7.5, K.H - 2).prop('extras/brazier_coals', K.W - 7.5, K.H - 2).hang('censer', 30, 2).hang('censer', K.W - 30, 2),
 };
 
 export function buildCloister(r) {

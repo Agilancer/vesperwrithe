@@ -88,7 +88,7 @@ const ROOM = {
     night(K, 'par_sil_stairhill', 'par_sil_lanterns');
     K.wall('tn_terrace_rubble', 0, 0, 5, 49).wall('tn_terrace_rubble', 74, 0, 79, 49).wall('tn_tanbark_stack', 7, 41, 44, 47, 0.55);
     K.prop('bgobj/tnb_watch_house', 64, 23, { dim: 0.35 }).prop('bgobj/tnb_stepped_terrace', 28, 35, { dim: 0.45 }).prop('large/lg_watch_post', 52, 23, { dim: 0.1 }).prop('sf_terrace_rail', 48, 23).prop('sf_curfew_board', 66, 23)
-      .prop('sf_watch_lantern', 76, 23).prop('sf_watch_lantern', 21, 35).prop('sf_hide_horse', 30, 35).prop('sf_hide_bundles', 26, 48).prop('sf_stone_tub', 34, 48).prop('sf_leather_rolls', 20, 48).prop('sx_nosing_kerb', 3, 48).prop('sf_watch_lantern', 2.5, 48)
+      .prop('sf_watch_lantern', 76, 23).prop('sf_watch_lantern', 21, 35).prop('sf_hide_horse', 30, 35).prop('sf_hide_bundles', 26, 48).prop('sf_stone_tub', 34, 48).prop('sf_leather_rolls', 20, 48).prop('sx_nosing_kerb', 5, 48).prop('sf_watch_lantern', 4.5, 48)
       .prop('extras/ex_dye_run_madder', 56, 30).prop('extras/ex_dye_run_woad', 68, 32).prop('extras/ex_dye_run_madder', 26, 40).prop('extras/ex_lime_bloom', 40, 42);
     K.ent('sign', 58, 23, { text: 'THE GREAT STEPS. THE DYE WORKS AND THE WATCH HOUSE ARE AT THE FOOT OF THE HILL.' }).ent('chest', 40, 48, { item: 'gold', id: r.id });
     K.candles(48, 30);
@@ -191,14 +191,14 @@ const ROOM = {
   // The Watch's back stair: from the Provost's strongroom up one open flight to the flap by the Dukes' gate. The
   // Watch's grille shuts its foot until the Provost's word is had.
   tanners_c(r, K) {
-    B(K, 'tn_step_flags', 'tn_ceil_watch_beams', 'tn_terrace_rubble'); K.air(1, 2, 38, 47).solid(4, 2, 4, 42);
+    B(K, 'tn_step_flags', 'tn_ceil_watch_beams', 'tn_terrace_rubble'); K.air(1, 2, 38, 47).solid(6, 2, 6, 42);
     K.solid(33, 23, 38, 47).up(8, 47, 25); ladder(K, 33, 23);   // the landing stands on its pier, so the flight is walked from its foot
     K.plat(11, 15, 35, 'tnp_stair_landing').ent('vessel', 12, 35, { what: 'life', id: r.id });   // a landing off the flight's middle: what pays for the trip down to the grille
-    r.bars.push({ kind: 'phobos', look: 'gGarden', needs: 'ph_quiet', text: 'THE WATCH\'S GRILLE. IT OPENS AT THE PROVOST\'S WORD.', x0: 4, y0: 43, x1: 4, y1: 47 }); for (let y = 43; y <= 47; y++) r.bm[y * r.w + 4] = 1;
+    r.bars.push({ kind: 'phobos', look: 'gGarden', needs: 'ph_quiet', text: 'THE WATCH\'S GRILLE. IT OPENS AT THE PROVOST\'S WORD.', x0: 6, y0: 43, x1: 6, y1: 47 }); for (let y = 43; y <= 47; y++) r.bm[y * r.w + 6] = 1;
     K.wall('tn_terrace_rubble', 0, 0, 39, 49, 0.68);
     K.prop('sw_watch_lantern', 12, 40).prop('sw_watch_lantern', 28, 16).prop('sw_watch_board', 20, 40).prop('sf_leather_rolls', 30, 48).prop('sf_peg_bin', 26, 48).prop('sw_green_banner', 10, 14).prop('sw_hides_pegs', 20, 12).prop('sf_curfew_board', 36, 23).prop('extras/ex_watch_chalk', 14, 30).prop('extras/ex_lime_bloom', 26, 36).prop('extras/ex_dye_run_woad', 36, 34);
     K.candles(48, 10, 28); K.candles(23, 37);
-    K.ent('chest', 2, 48, { item: 'gold', id: r.id });   // seen through the grille from the stair, had from the strongroom's side
+    K.ent('chest', 4.5, 48, { item: 'gold', id: r.id });   // seen through the grille from the stair, had from the strongroom's side
   },
 };
 const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n = K.H - 2 - f; if (n <= 0 || n > 12) continue; if (l.dir === 'W') K.solid(1, f, 4, K.H - 3).down(5, f, n, K.H - 3); else if (l.dir === 'E') K.solid(K.W - 5, f, K.W - 2, K.H - 3).up(K.W - 5 - n, K.H - 3, n, K.H - 3); } };
