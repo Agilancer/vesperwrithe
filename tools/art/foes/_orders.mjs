@@ -546,3 +546,6 @@ guard garnet scale 24 attack pin reap quake
 // The street fighters and the gaol keep the blow boxes their technique clips were tuned with.
 import {STREET_BOXES,reach} from './_recast_street_boxes.mjs';
 for(const [id,b] of Object.entries(STREET_BOXES))rosters[id].keep=b;
+// The Household's servants and dancers keep theirs too (_recast_court.mjs).
+import {COURT_BOXES} from './_recast_court.mjs';
+for(const [id,b] of Object.entries(COURT_BOXES))rosters[id].keep=b;
