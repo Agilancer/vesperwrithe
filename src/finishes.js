@@ -26,5 +26,6 @@ export const finishes = {
   menagerie: ['oak', 'horn', '#1f1420', '#382630', '#5b3935', '#916449', '#b48952'],
   mirrors: ['marble', 'glass', '#14142a', '#2a2e48', '#454a6e', '#777ea3', '#9ab6cc'],
   clock: ['brass', 'cog', '#191321', '#372536', '#5e3d31', '#966438', '#d0a350'],
-  observatory: ['shale', 'star', '#10152b', '#253354', '#354b72', '#6686ae', '#98cfe3']
+  observatory: ['shale', 'star', '#10152b', '#253354', '#354b72', '#6686ae', '#98cfe3'],
+  ramparts: ['granite', 'gate', '#131624', '#293047', '#454b62', '#777e94', '#b78752']
 };
