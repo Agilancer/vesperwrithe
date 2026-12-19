@@ -184,6 +184,27 @@ function paint(g,r,[,,ink,lo,mid,hi,gold]){
     }
   }
   if(r.id==='library'){
+    // A folding gallery hung from the bookcase uprights, with a rack
+    // of scroll tubes and the librarian's open manuscript.
+    const x=27*16,y=10*16;
+    for(const [u,d] of [[x+3,1],[x+75,-1]]){
+      bracket(u,y+6,d);
+      f(u-2,y-29,5,29,ink);f(u,y-28,2,28,mid);rivet(u,y-28)
+    }
+    for(const j of [0,1,2]){
+      f(x+7,y-7-j*6,21-j*3,6,ink);f(x+8,y-6-j*6,19-j*3,4,lo);
+      f(x+8,y-6-j*6,19-j*3,1,hi);f(x+12,y-6-j*6,2,4,gold)
+    }
+    f(x+44,y-19,5,19,lo);f(x+46,y-18,2,18,hi);
+    f(x+37,y-4,19,4,mid);
+    for(const s of [-1,1])for(let j=0;j<15;j++){
+      const u=x+46+s*j,v=y-24-Math.min(3,j>>1)+(j>11?1:0);
+      f(u,v,1,11,ink);f(u,v+1,1,8,j===0?lo:j===14?gold:j>9?'#e2d6b2':'#bfac84');
+      if(j>2&&j<12){f(u,v+3,1,1,mid);if(j<9)f(u,v+6,1,1,mid)}
+    }
+    cornice(x,y,80);f(x,y,80,1,gold);f(x,y+1,80,2,ink);
+    f(x+1,y,13,1,'#e2d6b2');f(x+59,y,20,1,'#e2d6b2');
+    for(const j of [6,24,55,73])rivet(x+j,y+5);
     // Catalogue plates clipped to the shelf dividers, then mortised oak
     // reinforcement beneath the walkway to the locked collection.
     for(const [x,y] of [[272,114],[310,145],[380,131],[417,212],[494,99],[730,106],[942,114]]){
