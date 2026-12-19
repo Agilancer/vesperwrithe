@@ -346,11 +346,18 @@ const cage = (img, x, y, o = {}) => { for (let j = 0; j < 52; j++) { const hw = 
     const bone = (a, b, u, v) => { L(a, b + 1, u, v + 1, BONE[0]); L(a, b, u, v, BONE[2]); P(u, v, BONE[3]); };
     for (let j = 7; j <= 49; j++) for (let i = -9; i <= 9; i++)
       if (j < 45 || Math.abs(i) < 54 - j) P(i, j, i === -5 || i === 4 ? IR[1] : IR[0]);
-    // Ragged mantle trailing through a split in the floor.
-    img.poly([[-7,21],[5,22],[3,37],[7,53],[4,60],[1,50],[-2,55],[-5,48],[-7,56],[-5,35]].map(([i,j])=>[x+i,y+j]),RAG[1]);
-    L(4,40,5,55,RAG[3]); L(-6,49,-5,37,RAG[2]);
-    bone(-3,34,-6,40); bone(-6,41,-3,48); bone(-3,48,-6,49);
-    bone(2,34,5,38); bone(5,39,2,47); bone(2,47,5,47);
+    // The knees catch on the broken lower hoop, shins and toes hang clear.
+    img.poly([[-7,21],[5,22],[3,37],[6,46],[1,42],[0,52],[-3,43],[-7,49],[-5,35]].map(([i,j])=>[x+i,y+j]),RAG[1]);
+    L(4,40,5,44,RAG[3]); L(-6,45,-5,37,RAG[2]);
+    for (const [side,knee,ankle,end] of [[-1,-4,-6,67],[1,3,6,64]]) {
+      bone(side*3,35,knee,49);
+      bone(knee,49,knee+side,51);
+      L(knee-side,52,ankle-side,end-1,BONE[1]);
+      bone(knee,52,ankle,end);
+      bone(ankle,end,ankle+side*3,end+2);
+      bone(ankle+side*3,end+2,ankle+side*5,end+2);
+      P(knee,50,BONE[3]); P(ankle-side,end,BONE[2]);
+    }
     for (let j=19;j<=33;j++) R(img,x + Math.round((j-25)/6),y+j,2,1,BONE[j%3===1?0:1]);
     bone(-5,32,-2,35); bone(4,32,1,35); bone(-3,35,1,35);
     for (let j=0;j<4;j++) {
@@ -364,9 +371,8 @@ const cage = (img, x, y, o = {}) => { for (let j = 0; j < 52; j++) { const hw = 
     for(let j=0;j<3;j++) L(4+j,36,3+j,38+(j&1),BONE[1]);
     const skullRows=['...122332.','..12233332','.122223332','.112222232','.100021002','..00020001','..1110012.','...212122.','...10101..','....1212..'];
     skullRows.forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='.')P(i-7,10+j,v==='0'?IR[0]:BONE[+v])}));
-    P(-4,15,EMB[2]); P(0,14,EMB[3]);
     // Tarnished brass circlet, front hoops and knuckles above the iron.
-    L(-7,13,2,10,DUN[3]); L(-7,12,-7,10,DUN[3]); L(-2,11,-3,8,DUN[4]); P(-2,11,EMB[3]);
+    L(-7,13,2,10,DUN[3]); L(-7,12,-7,10,DUN[3]); L(-2,11,-3,8,DUN[4]); P(-2,11,DUN[4]);
     for(const i of [-8,8]){ L(i,9,i,43,IR[2]); L(i,10,i,19,IR[4]); L(i,44,i>0?4:-4,50,IR[3]); }
     for(const j of [8,31,44]) { L(-10,j,10,j,IR[2]); L(-10,j+1,10,j+1,IR[0]); for(const i of [-8,0,8]) P(i,j,IR[5]); }
     for(let j=0;j<3;j++)bone(-12,21+j*2,-10,21+j*2);
