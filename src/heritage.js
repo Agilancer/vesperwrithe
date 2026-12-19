@@ -1,0 +1,168 @@
+// The four painted crossings use flattened strips. Cache the additional
+// joinery once for the current room. No new files to stream or atlas edits.
+import { finishes } from './finishes.js';
+
+let current;
+export function detailCrossing(ctx,r,cx,cy){
+  const spec=!r.gen&&finishes[r.id];
+  if(!spec){current=null;return}
+  if(current?.room!==r){
+    const c=document.createElement('canvas');
+    c.width=r.w*16;c.height=r.h*16;
+    paint(c.getContext('2d'),r,spec);
+    current={room:r,c};
+  }
+  ctx.drawImage(current.c,Math.round(-cx),Math.round(-cy));
+}
+function paint(g,r,[,,ink,lo,mid,hi,gold]){
+  const f=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const line=(x,y,u,v,c,width=1)=>{
+    const n=Math.max(Math.abs(x-u),Math.abs(y-v),1);
+    for(let i=0;i<=n;i++)f(Math.round(x+i*(u-x)/n),Math.round(y+i*(v-y)/n),width,width,c)
+  };
+  const rivet=(x,y)=>{
+    f(x-2,y-2,5,5,ink);f(x-1,y-2,3,4,mid);f(x-1,y-1,2,1,gold)
+  };
+  const crest=(x,y,w)=>{
+    for(let j=-w;j<=w;j++){
+      const t=w-Math.abs(j);
+      f(x+j,y-t,1,t*2+1,ink);
+      if(t>1)f(x+j,y+1-t,1,t*2-1,j<0?hi:mid);
+      if(t>3)f(x+j,y+3-t,1,t*2-5,lo);
+    }
+    rivet(x,y)
+  };
+  const course=(x,y,width,h)=>{
+    for(let dx=0;dx<width;){
+      const v=Math.imul(x+dx+977*y,2654435761)>>>0,w=Math.min(width-dx,27+(v>>>9)%37);
+      f(x+dx,y,w,h,ink); f(x+dx+1,y+1,w-1,h-2,lo);
+      if(w>7){
+        f(x+dx+1,y+2,w-3,1,mid);
+        f(x+dx+2,y+2,Math.min(w-4,3+v%13),1,hi+'83');
+        if(v%4===1){f(x+dx,y,5,4,ink);f(x+dx+3,y+4,5,1,mid)}
+        if(w>32&&v%5===3){line(x+dx+16,y+1,x+dx+12,y+6,ink);line(x+dx+12,y+6,x+dx+14,y+h-2,ink)}
+      }
+      dx+=w
+    }
+  };
+  const cornice=(x,y,w)=>{
+    f(x,y,w,9,ink);f(x,y+1,w,5,mid);f(x,y+1,w,1,hi);
+    f(x,y+4,w,1,lo);f(x+2,y+7,w-4,1,gold+'99')
+  };
+  const bracket=(x,y,d)=>{
+    f(x-4,y,9,33,ink);f(x-2,y,5,30,mid);
+    line(x-3,y+26,x+22*d-3,y,ink,6);line(x-2,y+26,x+22*d-2,y,mid,3);
+    rivet(x,y+28)
+  };
+  if(r.id==='phobos_gate'){
+    // Twin bastions. The draw chain passes above the drum of the bridge.
+    for(const [x,w,top,foot] of [[727,68,77,334],[1001,79,43,260]]){
+      for(let j=top+6;j<foot-16;j+=28){
+        for(let s=0;s<2;s++){
+          const b=s?x+w-12:x;
+          f(b,j,12,27,ink+'ae');f(b+1,j+1,10,24,lo);f(b+1,j+1,10,1,mid)
+        }
+      }
+      cornice(x-3,top,w+6);
+      if(x===727){
+        cornice(x-3,248,w+6);
+        for(let i=0;i<4;i++)course(x,257+i*19,w,19);
+        crest(x+34,269,11)
+      }
+    }
+    for(const x of [800,1248]){
+      for(let i=0;i<4;i++)course(x,337+i*16,x===800?63:112,16);
+    }
+    for(let q=0;q<384;q+=24){
+      const x=864+q;
+      f(x+2,341,1,9,'#240f11');f(x+4,338,1,8,'#a2693b85');
+      if(q%72===0){f(x+7,336,9,16,ink);f(x+8,337,6,13,mid);rivet(x+11,343)}
+    }
+    // Repair the gallows knee at the forest end.
+    line(384,238,405,217,ink,6);line(385,238,406,217,'#54301e',3);
+    rivet(384,239);rivet(406,215);
+  }
+  if(r.id==='road'){
+    // The bridge pier caps and chipped grave ledges share the old shale.
+    for(const x of [956,1092]){
+      for(let s of [-1,1])f(x+17+s*12,166,3,50,ink+'91');
+      crest(x+18,186,11)
+    }
+    for(const [x,w,drop] of [[1027,7,11],[1058,4,7],[1203,12,14],[1241,5,6]]){
+      for(let i=0;i<w;i++){
+        const z=232+i%3, h=drop-Math.floor(Math.abs(i-w/2)*1.3);
+        f(x+i,z,1,h,'#334432');f(x+i,z,1,2+(i*7)%4,gold+'a3');
+        if(i%3===1)f(x+i,z+h,1,3,'#465837')
+      }
+    }
+    for(const [x,w] of [[1728,48],[1824,64],[1920,48]]){
+      f(x,131-(w===64?32:0),w,3,ink+'ac');
+      for(const dx of [5,w-8]){
+        const y=w===64?100:132;
+        for(let j=0;j<9;j++)f(x+dx+(j>>2),y+j,7-(j>>1),1,j===0?hi:mid)
+      }
+    }
+    for(const [x,y,width,depth] of [[1657,185,31,7],[1746,183,17,13],[1761,184,12,8],[1883,186,34,6],[1930,184,23,8]]){
+      for(let a=0;a<width;a++){
+        const d=Math.floor(Math.sin(a*Math.PI/width)*depth);
+        f(x+a,y,1,d+3,ink+'c9');if(a<10)f(x+a,y+d,1,1,mid)
+      }
+    }
+    for(const x of [406,482]){crest(x+6,202,6);f(x+4,210,4,27,ink+'76')}
+  }
+  if(r.id==='hall'){
+    // The lower stair wall used to be an uninterrupted bank of blank panels.
+    // Climbing lancets, a heavier foundation and inlaid rosettes fill its rake.
+    for(let i=0;i<7;i++){
+      const x=1011+24*i,bottom=421,top=Math.max(315,396-23*i);
+      for(let z=-7;z<=7;z++){
+        const rise=Math.abs(z)*2;
+        f(x+z,top+rise,1,bottom-top-rise,ink);
+        if(Math.abs(z)<6)f(x+z,top+rise+3,1,bottom-top-rise-6,lo);
+        f(x+z,top+rise+1,1,1,hi)
+      }
+      if(i>0)crest(x,top+22,6)
+    }
+    cornice(952,422,214);
+    for(const x of [1456,1504]){
+      const y=x===1456?384:336;
+      bracket(x+8,y+4,1);f(x,y+3,48,3,ink);
+      f(x+2,y+2,44,1,hi);rivet(x+40,y+3)
+    }
+    for(let j=0;j<2;j++)course(0,448+16*j,1792,16);
+    // Gallery returns seat the first balcony on the colossal order.
+    for(let x of [40,187])bracket(x,238,x===40?1:-1);
+    for(let x of [1211,1420,1575,1729]){
+      f(x-7,303,14,9,ink);f(x-5,304,10,6,mid);
+      crest(x,314,7)
+    }
+  }
+  if(r.id==='library'){
+    // Catalogue plates clipped to the shelf dividers, then mortised oak
+    // reinforcement beneath the walkway to the locked collection.
+    for(const [x,y] of [[272,114],[310,145],[380,131],[417,212],[494,99],[730,106],[942,114]]){
+      f(x-8,y-3,17,7,ink);f(x-7,y-2,15,5,gold);
+      f(x-6,y-1,13,3,lo);f(x-4,y,4,1,hi);f(x+2,y,2,1,hi)
+    }
+    for(const [x,w] of [[16,222],[244,92],[348,180],[640,336]]){
+      f(x,262,w,6,ink);f(x,263,w,1,hi);f(x,265,w,1,gold+'a1');
+      for(let u=x+16;u<x+w-10;u+=46){
+        if((u-x)%138===62){
+          f(u-9,271,18,14,ink);f(u-7,273,14,10,lo);
+          for(let d of [-3,0,3])f(u+d,275,1,6,mid);
+          continue;
+        }
+        f(u-11,272,22,12,ink);f(u-10,273,20,10,lo);
+        line(u-7,274,u-3,281,mid);line(u+6,274,u+2,281,mid);
+        crest(u,278,6)
+      }
+    }
+    for(const x of [643,722,807,878,961]){
+      f(x-6,164,13,8,ink);f(x-5,164,11,3,hi);rivet(x,170)
+    }
+    for(const [x,d] of [[722,-1],[722,1],[878,-1],[878,1]]){
+      line(x,209,x+d*28,176,ink,4);line(x+1,208,x+1+d*28,176,mid,2)
+    }
+  }
+}
+

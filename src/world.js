@@ -1,3 +1,4 @@
+import { detailCrossing } from './heritage.js';
 import { masonry, supports } from './craft.js';
 import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js';
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
@@ -376,4 +377,5 @@ export function drawLayer(ctx, k, cx, cy) {
   if (k === 'tiles') thresholds(ctx,G.room,cx,cy);
   if (k === 'back') skyline(ctx,G.room,G.ww,G.wh,cx,cy);
   const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
+  if(k==='tiles')detailCrossing(ctx,G.room,cx,cy);
 }
