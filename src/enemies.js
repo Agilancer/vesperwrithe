@@ -11,6 +11,7 @@ import { held, pressed, force } from './input.js';
 import { MECH } from './relics.js';
 import { openGot } from './ui.js';
 import { sfx } from './audio.js';
+import { actorCue } from './foe-sounds.js';
 import { gift, stat, grant, found, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
 import { clearFlames } from './flames.js';
@@ -119,12 +120,12 @@ function updateBridge(e, p) {
 }
 // a plunge lands: a cracked floor under him gives way for good
 export function plungeLand(p) {
-  const r = G.room, c = r.crack; G.shake = Math.max(G.shake, 6); spawnFx('dust', p.x, p.y, { front: false }); sfx('thud');
+  const r = G.room, c = r.crack; G.shake = Math.max(G.shake, 6); spawnFx('dust', p.x, p.y, { front: false }); sfx('plunge', 'thud');
   for (const z of foes()) if (Math.abs(z.x - p.x) < 40 && Math.abs(z.y - p.y) < 20) smite(z, Math.round(atkPower() * 1.5), p.x, p.y, { heavy: true });
   if (!c || G.save.broken[r.id]) return false;
   if (p.x < c.x0 * TILE - 4 || p.x > (c.x1 + 1) * TILE + 4 || Math.abs(p.y - c.y0 * TILE) > 6) return false;
   G.save.broken[r.id] = 1; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { r.set(x, y, T.AIR); debris(x * TILE + 8, y * TILE + 6, 4, ['#353558', '#4c4f76', '#6a7095']); }
-  eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
+  eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('breakFloor', 'thud'); return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
 dropWith(drop);
@@ -150,7 +151,7 @@ export const MECH_TOP = { winch: 76, sluice: 83 };   // how high the winch's paw
 function mechDone(e, p) {
   e.work = null; e.done = true; mechHeld = false; force(null); p.pose = null;
   G.save.abil[e.abil] = true; (G.save.mflip = G.save.mflip || {})[e.abil] = e.flip; (G.save.where = G.save.where || {})[e.abil] = placeName(); storeSave();
-  sfx('relic'); openGot(e.abil, 'deed');
+  sfx('relic/' + e.abil + '/take', 'relic'); openGot(e.abil, 'deed');
 }
 const dust = (x, y, n) => { for (let i = 0; i < n; i++) spawnFx('spark', x + rnd(-14, 14), y - rnd(0, 4)); debris(x, y - 2, n, ['#6b5a48', '#3d3226', '#8a7a66']); };
 function updateMech(e, p) {
@@ -244,7 +245,7 @@ function updateProps() {
     }
     if (e.type === 'relic' && !e.taken) {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
-      if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; (G.save.where = G.save.where || {})[e.abil] = placeName(); sfx('relic'); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); openGot(e.abil); }   // the notice says what it is and where the book keeps it (ui.js)
+      if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; (G.save.where = G.save.where || {})[e.abil] = placeName(); sfx('relic/' + e.abil + '/take', 'relic'); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); openGot(e.abil); }   // the notice says what it is and where the book keeps it (ui.js)
     }
     if (e.type === 'mech') { updateMech(e, p); continue; }
     if (e.type === 'folk') { updateFolk(e); continue; }   // the folk of Bellmourn (src/folk.js)
@@ -254,7 +255,7 @@ function updateProps() {
     if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true }; else G.msg.t = Math.min(G.msg.t, 40); G.msg.near = G.tick; }
     if (e.type === 'seal' && e.needs && flag(e.needs)) continue;
     if (e.type === 'bar') { updateBar(e, p); continue; }
-    if (e.type === 'vessel' && !e.taken) { if (e.t % 30 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 10)); if (overlap(pb, [e.x - 8, e.y - 20, 16, 20])) { e.taken = true; G.save.opened.push(e.id); const s = G.save, life = e.what === 'life'; if (life) { s.hpMax += 10; s.hp = s.hpMax; } else { s.mpMax += 5; s.mp = s.mpMax; } const r = RELICS[e.what]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); storeSave(); } continue; }
+    if (e.type === 'vessel' && !e.taken) { if (e.t % 30 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 10)); if (overlap(pb, [e.x - 8, e.y - 20, 16, 20])) { e.taken = true; G.save.opened.push(e.id); const s = G.save, life = e.what === 'life'; if (life) { s.hpMax += 10; s.hp = s.hpMax; } else { s.mpMax += 5; s.mp = s.mpMax; } const r = RELICS[e.what]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('relic/' + e.what + '/take', 'level'); storeSave(); } continue; }
     if (e.type === 'save' || e.type === 'warp') { updateShrine(e, p); continue; }   // the Heartfont and the Wayring (src/shrines.js)
     if (e.type === 'bridge') { updateBridge(e, p); continue; }
     if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && p.y > e.y - 96 && p.y < e.y + 30) { const side = p.x < e.x ? -1 : 1; if (Math.abs(p.x - e.x) < 16) { p.x = e.x + side * 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0, x: e.x, y: p.y }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
@@ -348,7 +349,7 @@ export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
 }
 function fillSlot(s) {
   const earth = s.sp === 'earth', e = spawnAt(s.kind, s.x, s.y, s.lv, { spawned: s.sp, ...(s.opt || {}) }, s.zone, earth); if (!e) { s.armed = false; s.wait = -1e9; return; }
-  e.slot = s; e.awake = earth; s.e = e; if (earth) { spawnFx('mound', s.x, s.y + 1, { front: true }); sfx('rise'); }
+  e.slot = s; e.awake = earth; s.e = e; if (earth) { spawnFx('mound', s.x, s.y + 1, { front: true }); actorCue(e, 'wake', 'rise'); }
 }
 function updateSlots() {
   const p = G.player;
@@ -371,7 +372,7 @@ function spawnZombie(zone) {
       if (y === null || G.enemies.some((e) => Math.abs(e.x - x) < 30)) continue;
       
       const kind = k0, st = zst({ kind, lv: zone.lv });
-      G.enemies.push({ kind, zone, lv: zone.lv || 0, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'walk', at: 0, flash: 0, cd: irnd(20, 60), block: 0 }); if (Math.random() < 0.6) sfx('groan'); return true; }
+      G.enemies.push({ kind, zone, lv: zone.lv || 0, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'walk', at: 0, flash: 0, cd: irnd(20, 60), block: 0 }); if (Math.random() < 0.6) sfx('foe/' + kind + '/cry', 'groan'); return true; }
     return false;
   }
   for (let tries = 0; tries < 6; tries++) {
@@ -380,7 +381,7 @@ function spawnZombie(zone) {
     if (G.enemies.some((e) => Math.abs(e.x - x) < 22)) continue;
     const kind = k0, st = zst({ kind, lv: zone.lv });
     G.enemies.push({ kind, zone, lv: zone.lv || 0, x, y, vx: 0, face: x < p.x ? 1 : -1, hp: st.hp, state: 'rise', at: 0, flash: 0, cd: irnd(20, 60), block: 0 });
-    spawnFx('mound', x, y + 1, { front: true }); sfx('rise'); return true;
+    spawnFx('mound', x, y + 1, { front: true }); sfx('foe/' + kind + '/wake', 'rise'); return true;
   }
   return false;
 }
@@ -410,7 +411,9 @@ function hitZombie(z, a, p) {
   number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
   blood(z.x, hy, heavy ? 16 : 9, dir, heavy ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(6, 20), z.y);
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2); }
+  if (crit) sfx('critical', 'hit', .68);
   if (z.hp <= 0) {
+    actorCue(z, 'death', 'gore');
     if (z.boss) bossDown(z);
     z.zone.alive--; G.save.kills++; gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24);
     { const it = loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }
@@ -418,7 +421,7 @@ function hitZombie(z, a, p) {
     const fall = gore(z, a.id && WEAPONS[a.id].kind === 'crush' ? 'heavy' : a.cls === 'whip' || a.cls === 'throw' ? 'slash' : a.cls === 'shoot' ? 'stab' : a.cls, dir, { crit, hy });   // a mace does not take heads off cleanly: it breaks the whole thing
     if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;
   } else {
-    sfx(heavy ? 'squelch' : 'hit');
+    actorCue(z, 'hurt', heavy ? 'squelch' : 'hit');
     if (!heavy) { z.hs = G.tick - (z.hsT ?? -999) < 45 ? (z.hs || 0) + 1 : 1; z.hsT = G.tick; }   // three quick blows and it will not be held under them
     if (z.hs >= 3 && !(z.esc > G.tick) && z.state !== 'rise') { z.hs = 0; z.esc = G.tick + 200; z.hyper = 50; F.releaseToken(z); strikeZ(z, z.kind === 'guard' ? 'slam' : 'lunge'); return; }
     if (z.state !== 'rise' && !(z.hyper > 0)) { setState(z, 'hurt'); z.vx = dir * (heavy ? 2.6 : 1.4); }
@@ -429,7 +432,7 @@ function hitZombie(z, a, p) {
 //   guard: it braces on his approach (a blow from the front is half turned, and answered), then a cleave and an overhead
 //   slam (the crimson tell), and a long recovery to punish. Under a string of blows any of them shrugs into hyper-armour.
 const ZSPD = { walker: 1, mourner: 1.15, guard: 0.85 };
-function strikeZ(z, kind) { setState(z, 'attack'); z.lunge = kind === 'lunge'; z.combo = kind === 'combo' ? 2 : kind === 'slam' ? 1 : 0; z.told = false; z.rate = kind === 'combo' ? 1.25 : 1; z.lsp = 3.4 * (ZSPD[z.kind] || 1); sfx('groan'); }
+function strikeZ(z, kind) { setState(z, 'attack'); z.lunge = kind === 'lunge'; z.combo = kind === 'combo' ? 2 : kind === 'slam' ? 1 : 0; z.told = false; z.sounded = false; z.rate = kind === 'combo' ? 1.25 : 1; z.lsp = 3.4 * (ZSPD[z.kind] || 1); actorCue(z, 'cry', 'groan', .55); }
 // the zombie's own atlas meta for its attack: the frame before the blow is live, for the tell
 const windOf = (an) => an.active[0] - 1;
 function bossDown(z) {
@@ -479,11 +482,15 @@ function updateZombies() {
         F.telegraph(z, heavy ? 'heavy' : 'glint', heavy ? 20 : z.lunge ? 12 : 10, { tip: an.box });
       }
       if (step && Math.abs(dx) > st.hw + 10 && canStep(z, st, step)) moveZ(z, step);
+      if (!z.sounded && i >= an.active[0]) {
+        z.sounded = true;
+        actorCue(z, 'move_' + (z.combo === 1 ? 'slam' : z.combo === 2 ? 'combo' : z.lunge ? 'lunge' : 'grab'), 'swing');
+      }
       if (z.lunge && i >= an.active[0] && i <= an.active[1] && Math.abs(dx) > st.hw + 6) {   // the lunge: a burst along the floor, its afterimages behind it
         if (canStep(z, st, z.lsp)) moveZ(z, z.lsp); z.lsp *= 0.86; if (!z.trail) F.trail(z, 10);
       }
       if (i >= an.active[0] && i <= an.active[1] && !z.hd) { const b = an.box; if (overlap(pb, [z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) { hurtPlayer(z.combo === 1 && z.kind === 'guard' ? Math.round(st.atk * 1.3) : st.atk, z.x); z.hd = true; } }
-      if (an.slam !== undefined && i === an.slam && animAt(an, z.at - 1)[0] !== i) { G.shake = Math.max(G.shake, 5); sfx('thud'); spawnFx('dust', z.x + z.face * 44, z.y, { front: false }); }
+      if (an.slam !== undefined && i === an.slam && animAt(an, z.at - 1)[0] !== i) { G.shake = Math.max(G.shake, 5); actorCue(z, 'heavy', 'thud'); spawnFx('dust', z.x + z.face * 44, z.y, { front: false }); }
       z.at += z.rate || 1;
       if (z.combo === 2 && i > an.active[1]) { strikeZ(z, 'slam'); z.hd = false; continue; }   // the cleave turns straight into the overhead
       if (z.at >= animLen(an)) { setState(z, 'idle'); z.hd = false; F.releaseToken(z); z.cd = z.kind === 'guard' ? irnd(70, 100) : irnd(40, 90); z.recover = z.kind === 'guard' ? 40 : 18; z.lunge = false; z.combo = 0; z.lag = irnd(0, 26); }
@@ -519,7 +526,7 @@ function updateZombies() {
       if (i1 !== i0) { if (canStep(z, st, an.adv[i0])) moveZ(z, an.adv[i0]); else if (!zNav(z, st)) { setState(z, 'idle'); z.block = 30; } }
       if (Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12)) setState(z, 'idle'); // never walks through its prey
       else if (F.queued(z)) { setState(z, 'idle'); z.block = irnd(14, 30); }   // another of the dead is in front: it waits its turn, a pace back
-      if (Math.random() < 0.002) sfx('groan');
+      if (Math.random() < 0.002) actorCue(z, 'cry', 'groan');
       if (Math.abs(dx) > 420 && !z.boss && !z.slot && !z.scen) { z.dead = true; z.zone.alive--; }
     }
     if (!/^(rise|attack|climb|fall)$/.test(z.state)) F.separate(z, 24);   if (!/^(rise|attack|climb|fall|brace)$/.test(z.state) && Math.abs(p.y - z.y) < 30 && Math.abs(z.x - p.x) < st.hw + 8) F.nudge(z, (Math.sign(z.x - p.x) || -z.face) * 1.2);   // never stands inside him   // a horde fans out rather than stacking on one pixel

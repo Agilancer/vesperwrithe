@@ -75,7 +75,7 @@ export default {
       case 'breath': glow(e, F); if (!e.spat && F.frame(e) === 1) { e.spat = true; fan(e, F, P2 ? 5 : 3); F.sfx('cast'); } if (F.done(e)) recover(e, F, P2 ? 26 : 40); break;
       case 'sweep': glow(e, F); if (e.at % 2 === 0) stream(e, F); if (F.done(e)) recover(e, F, 34); break;
       // the viper: coiled and gaping (the tell), then the strike behind
-      case 'tailWind': if (F.done(e)) { go(e, F, 'tailHold', 'tailHold'); e.hold = Math.round(TELL.tail * k); F.sfx('groan'); } break;
+      case 'tailWind': if (F.done(e)) { go(e, F, 'tailHold', 'tailHold'); e.hold = Math.round(TELL.tail * k); F.cue('tail', .58); } break;
       case 'tailHold': if (--e.hold <= 0) { go(e, F, 'tail', e.hi ? 'tailHi' : 'tailLo'); e.hitOnce = false; F.sfx('stab'); } break;
       case 'tail': {
         const fr = F.frame(e);

@@ -164,7 +164,7 @@ export default {
         break;
       case 'lash': {
         const t0 = frameStart(F, e, 3), c = e.ch[1].c, hy = e.hiLash ? 52 : 7;
-        if (tm === 1) F.sfx('grind');
+        if (tm === 1) F.cue('lash', .54);
         if (e.at < t0) { const k = Math.min(1, e.at / 20); e.pin = e.pin || [0, 0]; e.pin[0] = e.x - f * (e.hiLash ? 10 + 30 * k : 40 + 40 * k); e.pin[1] = e.fl - (e.hiLash ? 60 + 70 * k : hy); if (tm % 3 === 0) burst(e.bits, e.x + f * (70 + ((tm * 37) % 120)), e.fl - hy, 1, FIRE, { sx: 1, sy: e.hiLash ? 0.6 : 1.6, g: e.hiLash ? 0 : 0.2, life: 9 }); }
         else if (e.at < t0 + 15) {
           const k = Math.min(1, (e.at - t0) / 9), s = k * k * (3 - 2 * k); e.pin[0] = e.x + f * (-80 + 268 * s); e.pin[1] = e.fl - hy;
@@ -190,7 +190,7 @@ export default {
       }
       case 'break':   // the mask comes off
         if (e.at === frameStart(F, e, 1) || e.at === frameStart(F, e, 3)) { F.shake(8); F.sfx('clang'); at(e, F, 'head'); burst(e.bits, AX[0], e.fl - 4, 10, IRONC, { sx: 5, sy: 4, life: 14 }); burst(e.bits, AX[0], e.fl - 4, 6, FIRE, { sx: 5, sy: 4, life: 12 }); }
-        if (e.at === frameStart(F, e, 5)) { at(e, F, 'head'); e.maskObj = { x: AX[0], y: AX[1], vx: f * 2.2, vy: -6.4, t: 0 }; F.sfx('clang'); F.shake(10); F.freeze(6); burst(e.bits, AX[0], AX[1], 14, IRONC, { sx: 5, sy: 5 }); e.ph = 2; }
+        if (e.at === frameStart(F, e, 5)) { at(e, F, 'head'); e.maskObj = { x: AX[0], y: AX[1], vx: f * 2.2, vy: -6.4, t: 0 }; F.cue('break'); F.shake(10); F.freeze(6); burst(e.bits, AX[0], AX[1], 14, IRONC, { sx: 5, sy: 5 }); e.ph = 2; }
         if (e.at === frameStart(F, e, 6)) { F.sfx('groan'); F.sfx('rise'); F.shake(12); dropStones(e, F, 3); }
         if (e.at > frameStart(F, e, 6) && e.at < frameStart(F, e, 8)) { if (tm % 5 === 0) puff(e, F, 'snort'); if (ad < 150 && py < 60 && !F.wallAt(p.x + Math.sign(dx) * 3, p.y, 6, 40)) p.x += Math.sign(dx) * 2.4; }   // the bellow drives a man back
         if (F.done(e)) { e.harmless = false; go('idle', 'idle'); e.cd = 20; }

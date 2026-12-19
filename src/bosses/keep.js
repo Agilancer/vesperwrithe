@@ -144,7 +144,7 @@ function heralds(e, F, tm) {
       else if (h.st !== 'idle') { h.st = 'idle'; h.anim = ANIM[h.who + 'idle']; }
       continue;
     }
-    herald(e, F, h, st, quick);
+    herald(e, F.forPart(h), h, st, quick);
   }
   e.x = e.tgt.x; e.y = e.tgt.y; e.box = [e.x - 12, e.y - 88, 24, 88];
 }

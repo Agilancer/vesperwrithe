@@ -1,65 +1,21 @@
-// Sound: synthesised effects (sword air, wet hits, candle glass, coins), the recorded score (assets/music/, below), and
-// three small synthesised pieces kept as a fallback, played by a sequencer (plucked "harpsichord", organ pad, bass, bell).
-let ac = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, timer = null, song = null, step = 0, nextT = 0;
+import { playEffect } from './sfx-bank.js';
+
+// Separate the recorded effects from the existing music bus.
+let ac = null, master = null, musicGain = null, sfxGain = null, timer = null, song = null, step = 0, nextT = 0;
 export const opts = { music: 0.5, sfx: 0.8 };
 export function unlock() {
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC();
   master = ac.createGain(); master.gain.value = 0.9; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
   musicGain = ac.createGain(); musicGain.gain.value = opts.music * 0.5; musicGain.connect(master); sfxGain = ac.createGain(); sfxGain.gain.value = opts.sfx; sfxGain.connect(master);
-  noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   if (song) start(song);   // a track asked for before the first touch (the title's) starts with it
 }
 const env = (g, t, a, d, peak) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
-function tone(type, f0, f1, dur, vol, o = {}) { if (!ac) return; const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), g = ac.createGain(); osc.type = type; osc.frequency.setValueAtTime(f0, t); if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, o.a || 0.005, dur, vol); osc.connect(g); g.connect(o.out || sfxGain); osc.start(t); osc.stop(t + dur + 0.05); }
-function noise(dur, vol, f0, f1, q = 1, type = 'bandpass', at = 0) { if (!ac) return; const t = ac.currentTime + at, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, 0.004, dur, vol); s.connect(fl); fl.connect(g); g.connect(sfxGain); s.start(t, Math.random()); s.stop(t + dur + 0.05); }
-const SFX = {
-  swing: () => noise(0.16, 0.34, 900, 4200, 1.4), swingHeavy: () => { noise(0.3, 0.42, 300, 2600, 1.1); tone('sine', 120, 60, 0.2, 0.2); }, stab: () => noise(0.09, 0.3, 2400, 6000, 2),
-  hit: () => { noise(0.1, 0.5, 700, 180, 0.8, 'lowpass'); tone('square', 180, 60, 0.09, 0.22); }, squelch: () => { noise(0.22, 0.55, 500, 90, 3, 'lowpass'); noise(0.12, 0.25, 1800, 400, 6, 'bandpass', 0.03); tone('sine', 90, 40, 0.2, 0.3); },
-  gore: () => { noise(0.4, 0.6, 600, 60, 2, 'lowpass'); for (let i = 0; i < 4; i++) noise(0.07, 0.22, 900 + Math.random() * 900, 200, 5, 'bandpass', 0.05 + i * 0.06); tone('sine', 70, 30, 0.35, 0.4); },
-  thud: () => { tone('sine', 110, 45, 0.12, 0.3); noise(0.06, 0.2, 300, 100, 0.7, 'lowpass'); }, jump: () => noise(0.08, 0.1, 600, 1400, 1), land: () => { tone('sine', 90, 50, 0.08, 0.25); noise(0.07, 0.16, 500, 150, 0.7, 'lowpass'); },
-  step: () => noise(0.035, 0.07, 420, 160, 0.7, 'lowpass'), dash: () => noise(0.2, 0.26, 2600, 500, 0.9), hurt: () => { tone('sawtooth', 220, 70, 0.25, 0.3); noise(0.12, 0.3, 400, 120, 1, 'lowpass'); },
-  candle: () => { noise(0.08, 0.3, 3000, 1200, 3); tone('triangle', 1400, 500, 0.1, 0.12); }, coin: () => { tone('square', 1320, 0, 0.05, 0.12); tone('square', 1760, 0, 0.14, 0.12, { at: 0.05 }); },
-  vial: () => { [520, 660, 880].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.18, { at: i * 0.06 })); }, chest: () => { tone('square', 140, 90, 0.12, 0.2); noise(0.2, 0.2, 500, 2500, 1, 'bandpass', 0.1); },
-  cast: () => { tone('sine', 520, 1040, 0.16, 0.16); tone('triangle', 780, 390, 0.22, 0.1, { at: 0.04 }); }, shot: () => { noise(0.12, 0.34, 300, 5000, 1, 'bandpass', 0); tone('square', 110, 50, 0.1, 0.2); },
-  get: () => { [392, 494, 587, 784, 988].forEach((f, i) => tone('triangle', f, 0, 0.28, 0.2, { at: i * 0.075 })); }, level: () => { [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => { tone('square', f, 0, 0.3, 0.1, { at: i * 0.07 }); tone('triangle', f / 2, 0, 0.4, 0.16, { at: i * 0.07 }); }); },
-  rise: () => { noise(0.5, 0.3, 120, 500, 1.5, 'lowpass'); tone('sawtooth', 70, 110, 0.5, 0.1); }, groan: () => { const f = 90 + Math.random() * 40; tone('sawtooth', f, f * 0.7, 0.5, 0.09); tone('sawtooth', f * 1.5, f, 0.5, 0.05); },
-  tick: () => tone('square', 880, 0, 0.03, 0.08), glint: () => { tone('triangle', 2350, 2100, 0.07, 0.05); tone('sine', 3520, 3300, 0.05, 0.025, { at: 0.02 }); },
-  tell: () => { tone('sine', 82, 74, 0.5, 0.32); tone('triangle', 164, 148, 0.4, 0.09); noise(0.18, 0.12, 260, 90, 1, 'lowpass'); }, ok: () => { tone('square', 660, 0, 0.05, 0.1); tone('square', 990, 0, 0.08, 0.1, { at: 0.05 }); }, deny: () => tone('square', 140, 100, 0.15, 0.14),
-  door: () => { noise(0.5, 0.3, 200, 80, 1, 'lowpass'); tone('sine', 60, 40, 0.5, 0.3); },
-  // an oak door: iron hinges groan as it starts to move, it knocks against its stop, it slams shut
-  creak: () => { tone('sawtooth', 150, 260, 0.42, 0.05, { a: 0.05 }); tone('sawtooth', 223, 330, 0.36, 0.035, { a: 0.06, at: 0.05 }); noise(0.4, 0.08, 1100, 1700, 9, 'bandpass'); noise(0.3, 0.12, 260, 120, 1, 'lowpass', 0.12); },
-  // the smith's yard: hammer on hot iron over the anvil's ring, and the quench
-  anvil: () => { tone('triangle', 1870, 1830, 0.42, 0.06); tone('sine', 2490, 2470, 0.3, 0.035); noise(0.05, 0.16, 2600, 900, 2); tone('sine', 140, 70, 0.08, 0.12); },
-  hiss: () => { noise(1.2, 0.1, 5400, 2600, 0.7); noise(0.25, 0.08, 900, 300, 1, 'lowpass'); },
-  // an iron door squeals on dry pins, rings against its stop and clangs home; a stone one grinds
-  squeal: () => { tone('sawtooth', 410, 640, 0.4, 0.03, { a: 0.05 }); tone('square', 617, 905, 0.3, 0.012, { a: 0.08, at: 0.06 }); noise(0.36, 0.06, 2300, 3100, 11, 'bandpass'); },
-  clank: () => { tone('square', 310, 292, 0.07, 0.07); tone('triangle', 1240, 1190, 0.22, 0.04); noise(0.1, 0.18, 1800, 600, 3, 'bandpass'); },
-  clang: () => { noise(0.3, 0.45, 900, 120, 1, 'lowpass'); tone('triangle', 196, 188, 0.6, 0.16); tone('triangle', 523, 511, 0.45, 0.07); tone('sine', 70, 38, 0.3, 0.4); noise(0.1, 0.16, 3200, 1400, 5, 'bandpass', 0.01); },
-  grind: () => { noise(0.7, 0.24, 170, 90, 2, 'bandpass'); noise(0.6, 0.07, 950, 520, 3, 'bandpass', 0.04); tone('sine', 47, 40, 0.6, 0.2); },
-  knock: () => { tone('sine', 120, 60, 0.14, 0.22); noise(0.09, 0.2, 700, 180, 1, 'lowpass'); },
-  slam: () => { noise(0.45, 0.55, 420, 50, 1, 'lowpass'); tone('sine', 85, 32, 0.4, 0.55); tone('square', 58, 40, 0.12, 0.12); noise(0.12, 0.18, 2400, 900, 4, 'bandpass', 0.02); }, die: () => { [392, 370, 330, 294, 262, 196].forEach((f, i) => tone('sawtooth', f, f * 0.97, 0.5, 0.12, { at: i * 0.22 })); },
-  // the soul of a fallen lord: it climbs out of him with a rising shimmer, breaks open at the height of its rise, and when
-  // he takes it up its sparks pour back into him, each one a small high note as it lands
-  orbRise: () => { tone('sine', 330, 1320, 0.9, 0.09, { a: 0.2 }); tone('triangle', 495, 1980, 0.9, 0.04, { a: 0.25 }); noise(0.9, 0.08, 900, 5200, 4, 'bandpass'); },
-  orbBurst: () => { tone('sine', 98, 40, 0.7, 0.42); noise(0.5, 0.36, 1400, 160, 1, 'lowpass'); [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, f * 0.995, 1.1, 0.07, { at: 0.02 + i * 0.03 })); for (let i = 0; i < 7; i++) tone('sine', 2200 + Math.random() * 2400, 0, 0.12, 0.03, { at: 0.08 + i * 0.05 }); },
-  orbTake: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone('triangle', f, 0, 0.4, 0.13, { at: i * 0.055 })); noise(0.8, 0.1, 2400, 7000, 2, 'bandpass'); tone('sine', 131, 65, 0.9, 0.3); },
-  orbIn: () => tone('sine', 1800 + Math.random() * 1400, 0, 0.07, 0.035),
-  orbChime: () => { tone('sine', 2637, 0, 0.5, 0.03); tone('sine', 3136, 0, 0.4, 0.02, { at: 0.06 }); },
-  // the title's bell, struck once when a button is pressed: a low strike, its hum and two partials dying over it
-  toll: () => { tone('sine', 98, 0, 3.2, 0.34); tone('sine', 98 * 2.76, 0, 1.8, 0.1); tone('sine', 98 * 5.4, 0, 0.9, 0.04); tone('triangle', 196, 0, 1.4, 0.06); noise(0.08, 0.14, 1800, 500, 2, 'bandpass'); },
-  // a relic taken up: a low bell under a rising fifth, solemn rather than bright
-  relic: () => { tone('sine', 196, 0, 1.6, 0.3); tone('sine', 196 * 2.76, 0, 0.8, 0.06); [392, 587, 784, 1175].forEach((f, i) => tone('triangle', f, 0, 0.7 - i * 0.1, 0.12, { at: 0.12 + i * 0.09 })); noise(0.6, 0.05, 3000, 6000, 3, 'bandpass', 0.1); },
-  // a great lever hauled over a ratchet: the pawl clacks tooth by tooth, and at the end the catch drops and the chains run
-  lever: () => { for (let i = 0; i < 5; i++) { tone('square', 420 - i * 18, 300, 0.04, 0.06, { at: i * 0.11 }); noise(0.04, 0.16, 2600, 1100, 3, 'bandpass', i * 0.11); } },
-  leverHome: () => { tone('sine', 72, 36, 0.4, 0.42); noise(0.25, 0.4, 700, 90, 1, 'lowpass'); tone('triangle', 250, 240, 0.5, 0.07); noise(0.1, 0.18, 3000, 1300, 5, 'bandpass', 0.02); },
-  chainrun: () => { for (let i = 0; i < 16; i++) { noise(0.05, 0.12 * (1 - i / 20), 2000 + (i % 3) * 500, 900, 4, 'bandpass', i * 0.07); tone('square', 260 + (i % 2) * 40, 0, 0.03, 0.025, { at: i * 0.07 }); } noise(1.2, 0.12, 180, 90, 1, 'lowpass'); },
-  // a wheel turned against the weight of the water: wood creaks on its axle, the water lets go below
-  wheel: () => { tone('sawtooth', 96, 130, 0.5, 0.05, { a: 0.08 }); noise(0.5, 0.06, 900, 1400, 8, 'bandpass'); noise(0.35, 0.1, 240, 120, 1, 'lowpass', 0.1); },
-  drain: () => { noise(2.2, 0.26, 600, 140, 0.8, 'lowpass'); noise(1.6, 0.08, 2400, 900, 2, 'bandpass', 0.2); tone('sine', 55, 42, 1.6, 0.24); },
-};
-export const sfx = (name) => { if (ac && SFX[name]) SFX[name](); };
-export const voice = { tone, noise };   // core: the two voices, for sounds made elsewhere (the spells)
+export function sfx(name, fallback, level = 1, pan = 0) {
+  if (!ac || !name || !opts.sfx) return false;
+  return playEffect(ac, sfxGain, name, level, pan) ||
+    (!!fallback && playEffect(ac, sfxGain, fallback, level, pan));
+}
 
 // ---- music. Notes are semitones from D2; 0 or '.' rests. Sixteen steps to the bar.
 const hz = (n) => 73.416 * Math.pow(2, n / 12);

@@ -213,7 +213,7 @@ function orrery(e, F, tm, quick, go) {
   const k = Math.floor((tm - spin) / every), t = (tm - spin) % every;
   if (tm >= spin && k < e.moons.length) { const m = e.moons[k];
     if (t === 0) { m.flash = true; m.frames = ['mark3', P2 ? 'moonL0' : 'moon0']; m.dur = 3; F.sfx('tick'); }
-    if (t === every - 1) { const dx = p.x - m.x, dy = p.y - 28 - m.y, d = Math.hypot(dx, dy) || 1, sp = P2 ? 3.8 : 3.2; m.free = true; m.flash = false; m.vx = (dx / d) * sp; m.vy = (dy / d) * sp; m.home = 0.025; m.life = m.t + 220; m.ghost = false; m.pierce = false; m.frames = P2 ? ['moonL0', 'moonL1'] : ['moon0', 'moon1']; m.dur = 8; m.onEnd = (s, F) => { if (s.t < s.life) burst(e, F, s.x, s.y); }; F.sfx('dash'); } }
+    if (t === every - 1) { const dx = p.x - m.x, dy = p.y - 28 - m.y, d = Math.hypot(dx, dy) || 1, sp = P2 ? 3.8 : 3.2; m.free = true; m.flash = false; m.vx = (dx / d) * sp; m.vy = (dy / d) * sp; m.home = 0.025; m.life = m.t + 220; m.ghost = false; m.pierce = false; m.frames = P2 ? ['moonL0', 'moonL1'] : ['moon0', 'moon1']; m.dur = 8; m.onEnd = (s, F) => { if (s.t < s.life) burst(e, F, s.x, s.y); }; F.cue('dash', .72); } }
   if (tm === spin + n * every + 4) F.anim(e, 'release', true);
   if (tm > spin + n * every + 40) { e.moons = []; go('drift'); e.dur = 50; }
 }
@@ -224,7 +224,7 @@ function eclipse(e, F, tm, go, glide) {
   // he rises to one side of Straker and above him, where the camera still holds the black star
   if (tm === 1) { F.anim(e, 'drift'); F.sfx('rise'); const s = p.x > F.G.rw / 2 ? -1 : 1; e.ex = F.clamp(p.x + s * 130, 90, F.G.rw - 90); e.ey = F.clamp(p.y - 24, 200, e.fl - 50); }
   if (tm < 40) { glide(e.ex, e.ey, 2.4); F.face(e); return; }
-  if (tm === 40) { F.anim(e, 'gather', true); e.vd = { x: e.x + e.face * 26, y: e.y - 80, k: 0 }; F.sfx('rise'); }
+  if (tm === 40) { F.anim(e, 'gather', true); e.vd = { x: e.x + e.face * 26, y: e.y - 80, k: 0 }; F.cue('eclipse'); }
   if (tm < 140) { e.vd.x = e.x + e.face * 26; e.vd.y = e.y - 80; e.vd.k = Math.min(3, Math.floor((tm - 40) / 22));
     if (tm > 60 && tm < 130 && !p.dead && p.state !== 'dash') { const dx = e.vd.x - p.x, s = Math.sign(dx); if (Math.abs(dx) > 30 && !F.wallAt(p.x + s * 0.7, p.y, 6, 40)) p.x += s * 0.7; }
     if (tm % 2 === 0) { const a = Math.random() * Math.PI * 2, r = 120; spark(e, e.vd.x + Math.cos(a) * r, e.vd.y + Math.sin(a) * r, -Math.cos(a) * 3.4, -Math.sin(a) * 3.4, 34); }

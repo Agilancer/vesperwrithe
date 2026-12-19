@@ -120,6 +120,7 @@ export default {
     if(e.state==='idle'||e.state==='run'){hunt(e,F);return;}
     if(e.state==='mount'){
       // Accelerate from bent knees into the first planted hold.
+      if(e.at===6)F.cue('mount');
       if(e.at>5){
         const t=(e.at-5)/14;
         e.y=e.floor-Math.round(40*t*t*(2-t));

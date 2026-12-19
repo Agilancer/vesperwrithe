@@ -1,3 +1,4 @@
+import { loadEffects } from './sfx-bank.js';
 import { animateRoom, animateSurfaces } from './atmosphere.js';
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
@@ -336,9 +337,16 @@ async function boot() {
   music('title');   // waits for the first touch or key (unlock) and starts with it
   titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name)); last = performance.now(); requestAnimationFrame(titleLoop);
   window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
-  try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
+  // Both downloads start together. Never replay a backlog of missed strikes after loading.
+  let artProgress = 0, soundProgress = 0;
+  const progress = () => titleScreen.setLoad(.7 * artProgress + .3 * soundProgress);
+  try {
+    await Promise.all([
+      loadArt(k => { artProgress = k; progress(); }),
+      loadEffects(k => { soundProgress = k; progress(); }),
+    ]);
+  } catch (e) { titleScreen.fail(e.message); throw e; }
   titleScreen.setReady([0, 1, 2].map((i) => loadSave(i)));
   if (Q.has('play')) start(+Q.get('slot') || 0, Q.get('play') === 'new', (Q.get('name') || '').toUpperCase());   // ?play=new&name=666 tries a secret
 }
 boot();
-

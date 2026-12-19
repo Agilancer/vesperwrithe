@@ -210,6 +210,7 @@ function hurl(e, F, tm, go, P2) {
   }
   const h = e.hook; if (!h) { go('idle', 'idle'); return; }
   h.t++;
+  if (h.t === 1 && !h.back) F.cue('throw', .5);
   if (!h.back) {
     h.x += h.vx; h.y += h.vy; const d = Math.hypot(h.x - hand[0], h.y - hand[1]);
     const b = endBox(e), dmg = Math.round(F.st(e).atk * (P2 ? 1.1 : 0.85));
@@ -246,7 +247,7 @@ function tickWorld(e, F) {
   for (const c of e.cages) {
     c.t++;
     if (c.st === 'hang') c.y = c.y0 + 10;
-    else if (c.st === 'rattle') { if (c.t % 6 === 0) { F.sfx('tick'); e.bits.push({ x: c.x + F.rnd(-12, 12), y: c.y0 + 4, vx: 0, vy: 0.5, g: 0.15, t: 0, life: 50, c: STONE[2], s: 2 }); } if (c.t > (c.quick ? 16 : 44)) { c.st = 'fall'; c.vy = 0; c.t = 0; } }
+    else if (c.st === 'rattle') { if (c.t === 1) F.cue('rattle', .65); if (c.t % 6 === 0) { F.sfx('tick'); e.bits.push({ x: c.x + F.rnd(-12, 12), y: c.y0 + 4, vx: 0, vy: 0.5, g: 0.15, t: 0, life: 50, c: STONE[2], s: 2 }); } if (c.t > (c.quick ? 16 : 44)) { c.st = 'fall'; c.vy = 0; c.t = 0; } }
     else if (c.st === 'fall') {
       c.vy = Math.min(9, c.vy + 0.55); c.y += c.vy;
       if (!e.dying && zap(F, c.x - 17, c.y, 34, 58, Math.round(F.st(e).atk * 1.1), c.x)) {}

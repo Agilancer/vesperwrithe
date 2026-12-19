@@ -80,7 +80,7 @@ export default {
       case 'smash': {
         const a = e.arm; a.hd = 0; a.v[1] = Math.min(18, a.v[1] + 1.8); a.w[0] += (e.sx - a.w[0]) * 0.3; a.w[1] += a.v[1]; a.t[0] = a.w[0]; a.t[1] = a.w[1];
         strike(F, e, [a.w[0] - 40, a.w[1], 80, 80], Math.round(atk * 1.3));
-        if (a.w[1] + 66 >= e.ssy) { a.w[1] = a.t[1] = e.ssy - 66; e.state = 'down'; e.at = 0; e.hand = a; F.shake(11); F.sfx('thud'); F.debris(a.w[0], e.ssy - 4, 10, DUST);
+        if (a.w[1] + 66 >= e.ssy) { a.w[1] = a.t[1] = e.ssy - 66; e.state = 'down'; e.at = 0; e.hand = a; F.shake(11); F.cue('slam'); F.debris(a.w[0], e.ssy - 4, 10, DUST);
           for (const d of [-1, 1]) F.shoot(e, { x: a.w[0] + d * 40, y: e.ssy - 9, vx: d * 3.4, vy: 0, r: 8, life: T2(e, 46), dmg: Math.round(atk * 0.7), ghost: true, draw: drawWave, think: waveThink }); }
         break; }
       case 'down': { const a = e.arm; if (e.at % 20 === 0) F.debris(a.w[0] + F.rnd(-30, 30), e.ssy - 4, 1, DUST);

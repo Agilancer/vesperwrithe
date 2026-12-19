@@ -54,7 +54,7 @@ export default {
       // ---- the mirror: where his reflection would stand, doing what he does a beat after him
       case 'echo': {
         const tx = F.clamp(G.rw - p.x, 60, G.rw - 60), d = tx - e.x, sp = P2 ? 2.6 : SP;
-        if (p.state === 'dash' && e.ground && !e.dashT) { e.dashT = 14; e.vx = F.dx(e) > 0 ? -5 : 5; F.anim(e, 'dash', true); }
+        if (p.state === 'dash' && e.ground && !e.dashT) { F.cue('dash'); e.dashT = 14; e.vx = F.dx(e) > 0 ? -5 : 5; F.anim(e, 'dash', true); }
         if (e.dashT > 0) { e.dashT--; const nx = e.x + e.vx; if (nx > 40 && nx < G.rw - 40) e.x = nx; e.vx *= 0.9; if (!e.dashT) e.vx = 0; }
         else if (e.ground) {
           if (Math.abs(d) > 6) { e.face = Math.sign(d); F.walk(e, Math.min(Math.abs(d), sp)); F.anim(e, 'run'); }

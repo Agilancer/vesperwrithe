@@ -133,7 +133,7 @@ export default {
         break;
       }
       case 'call': {
-        if (e.st === 14) { F.sfx('tick'); markVolley(e, F, two ? 7 : 5); }
+        if (e.st === 14) { F.cue('call'); markVolley(e, F, two ? 7 : 5); }
         if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = 30; }
         break;
       }

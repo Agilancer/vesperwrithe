@@ -54,7 +54,7 @@ export default {
     const p = F.p, [E, Y] = e.k;
     if (!e.p2 && e.hp < e.hpMax / 2) { e.p2 = true; e.p2Shake = 60; F.shake(10); F.sfx('groan'); for (const k of e.k) set(k, 'hurt'); }
     if (e.p2Shake > 0 && --e.p2Shake === 0) tearRacks(e, F);
-    for (const k of e.k) step(e, k, F);
+    for (const k of e.k) step(e, k, F.forPart(k));
     // the pair: one presses him while the other waits its turn, never both swinging at once
     const busy = e.k.some((k) => k.st !== 'idle' && k.st !== 'walk' && k.st !== 'hurt');
     if (!busy && --e.cd <= 0) {

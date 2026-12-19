@@ -140,7 +140,7 @@ const sipWait = () => clamp(1 - (G.tick - (G.quaffAt ?? -999)) / SIP_LOCK, 0, 1)
 export function quaff() {
   const s = G.save, p = G.player; if (sipWait() > 0) return;
   if (s.vials < 1 || s.hp >= s.hpMax) { sfx('deny'); G.quaffNo = G.tick; return; }
-  const v = Math.min(DRAUGHT.heal, s.hpMax - s.hp); s.vials--; G.quaffAt = G.tick; G.sip = { left: v, per: v / SIP, acc: 0, hp: s.hp }; hpLag = s.hp; sfx('vial');
+  const v = Math.min(DRAUGHT.heal, s.hpMax - s.hp); s.vials--; G.quaffAt = G.tick; G.sip = { left: v, per: v / SIP, acc: 0, hp: s.hp }; hpLag = s.hp; sfx('drink', 'vial');
   number(p.x, p.y - 70, '+' + v, GREEN, true); motes(p.x, p.y - 20, 16, [RED[4], RED[5], GOLD[5]]);
 }
 function tickSip() {
@@ -360,7 +360,7 @@ export function updateMenu() {
   const inList = (m.page === 1 && m.focus === 'list') || (m.page === OUTFIT_PAGE && m.ofocus === 'list');
   if (pressed.menu || (pressed.dash && !inList) || (act && act.close)) { setMenu(null); storeSave(); sfx('tick'); return; }
   if (m.page === MAP_PAGE) { m.pan = m.pan || [0, 0]; if (G.tick % 3 === 0) { if (held.up) m.pan[1]--; if (held.down) m.pan[1]++; if (held.attack && held.left) m.pan[0] -= 2; if (held.attack && held.right) m.pan[0] += 2; } }   // up and down slide the chart; strike held, left and right do
-  const turn = (d) => { m.page = (m.page + d + PAGES.length) % PAGES.length; m.focus = 'slots'; m.ofocus = 'slots'; if (m.page === 1) m.slot = d > 0 ? 0 : SLOTS.length - 1; if (m.page === OUTFIT_PAGE) m.oslot = d > 0 ? 0 : PLACES.length - 1; sfx('tick'); };
+  const turn = (d) => { m.page = (m.page + d + PAGES.length) % PAGES.length; m.focus = 'slots'; m.ofocus = 'slots'; if (m.page === 1) m.slot = d > 0 ? 0 : SLOTS.length - 1; if (m.page === OUTFIT_PAGE) m.oslot = d > 0 ? 0 : PLACES.length - 1; sfx('page', 'tick'); };
   // on the equipment page left and right walk the row of places first, and only turn the page from its ends
   const was = m.page;
   if (m.page !== 1 && m.page !== OUTFIT_PAGE && m.page !== RELIC_PAGE && !(m.page === MAP_PAGE && held.attack)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
@@ -401,7 +401,7 @@ export function updateMenu() {
     m.hold = held.up || held.down ? (m.hold || 0) + 1 : 0;
     const slot = SLOTS[m.slot].id, modes = sortsOf(slot), mode = (m.sort && m.sort[slot]) || 0, list = choices(slot, mode), n = list.length, rows = m.rows || 6;
     const open = () => { m.focus = 'list'; m.sel = Math.max(0, list.indexOf(wornIn(slot))); m.top = m.sel - (rows >> 1); };
-    const wear = () => { const id = list[m.sel]; if (id === wornIn(slot)) { sfx('tick'); return; } equip(slot, id); sfx(id ? 'ok' : 'tick'); };
+    const wear = () => { const id = list[m.sel]; if (id === wornIn(slot)) { sfx('tick'); return; } equip(slot, id); sfx(slot === 'weapon' && id ? 'weapon/' + id + '/equip' : id ? 'ok' : 'tick', id ? 'ok' : 'tick'); };
     const sort = () => { const id = list[m.sel]; m.sort = m.sort || {}; m.sort[slot] = (mode + 1) % modes.length; m.sel = Math.max(0, choices(slot, m.sort[slot]).indexOf(id)); m.top = m.sel - (rows >> 1); sfx('tick'); };
     // by type, left and right leap to the next kind of weapon; otherwise a page at a time
     const leap = (d) => { if (mode !== 0 || slot !== 'weapon') return clamp(m.sel + d * rows, 0, n - 1); const kd = (i) => typeOf(list[i]); let i = m.sel; if (d > 0) { while (i < n - 1 && kd(i) === kd(m.sel)) i++; return i; } if (i > 0 && kd(i - 1) !== kd(i)) i--; const k = kd(i); while (i > 0 && kd(i - 1) === k) i--; return i; };
@@ -874,9 +874,9 @@ export function updateShop() {
   let list = shopList(m);
   const deal = () => {
     const id = list[m.sel]; if (!id) { sfx('deny'); return; }
-    if (!m.tab) { const r = buy(id); if (r === 'ok') { sfx(id === 'draught' ? 'vial' : 'get'); m.say = say('bought'); } else { sfx('deny'); m.say = say(r === 'full' ? 'full' : 'poor'); } return; }
+    if (!m.tab) { const r = buy(id); if (r === 'ok') { sfx('buy', id === 'draught' ? 'vial' : 'get'); m.say = say('bought'); } else { sfx('deny'); m.say = say(r === 'full' ? 'full' : 'poor'); } return; }
     if (m.sure !== id) { m.sure = id; sfx('tick'); m.say = sellPrice(id) + ' GOLD FOR THAT. SAY YES AND IT IS MINE.'; return; }
-    const r = sell(id); m.sure = null; if (r === 'ok') { sfx('coin'); m.say = say('sold'); } else { sfx('deny'); m.say = say(r === 'inhand' ? 'inhand' : 'empty'); }
+    const r = sell(id); m.sure = null; if (r === 'ok') { sfx('sell', 'coin'); m.say = say('sold'); } else { sfx('deny'); m.say = say(r === 'inhand' ? 'inhand' : 'empty'); }
   };
   if (act && act.item !== undefined) { if (act.item === m.sel) deal(); else { m.sel = act.item; m.sure = null; sfx('tick'); } }
   else if (act && act.deal) deal();

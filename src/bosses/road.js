@@ -200,7 +200,7 @@ export default {
       case 'roar': if (first && fr === 1) { F.sfx('groan'); F.sfx('rise'); F.shake(7); F.freeze(4); } if (fin) go(e, F, 'toll'); break;
       case 'toll': {
         const an = F.an(e);
-        if (first && an && an.ring && an.ring.includes(fr)) { e.lit = true; F.sfx('door'); F.sfx('candle'); F.shake(3); for (let i = 0; i < 3; i++) earth(F, F.clamp(p.x + F.rnd(-160, 160), LO, HI), e.gy, 2); }
+        if (first && an && an.ring && an.ring.includes(fr)) { e.lit = true; F.cue('toll'); F.sfx('candle'); F.shake(3); for (let i = 0; i < 3; i++) earth(F, F.clamp(p.x + F.rnd(-160, 160), LO, HI), e.gy, 2); }
         if (fin) { e.p2 = true; e.wantP2 = false; e.addCd = 30; e.diveCd = 50; go(e, F, 'idle', 16); }
         break;
       }

@@ -52,7 +52,7 @@ export default {
         if (e.last.length >= 2 && e.last[0] === pick && e.last[1] === pick) pick = pick === 'plunge' ? 'bloom' : 'plunge';
         if (e.force) { pick = e.force; e.force = null; }   // a test can ask for one
         e.last.unshift(pick); e.last.length = 2; F.face(e);
-        if (pick === 'lashLo' || pick === 'lashHi') { e.lo = pick === 'lashLo'; go(e, F, 'lashWind', e.lo ? 'lashLoWind' : 'lashHiWind'); e.hold = Math.round(16 * k); }
+        if (pick === 'lashLo' || pick === 'lashHi') { e.lo = pick === 'lashLo'; go(e, F, 'lashWind', e.lo ? 'lashLoWind' : 'lashHiWind'); F.cue('lash', .5); e.hold = Math.round(16 * k); }
         else if (pick === 'plunge') { go(e, F, 'plungeWind', 'plungeWind'); e.hold = Math.round(14 * k); }
         else { go(e, F, 'bloomWind', 'bloomWind'); e.hold = Math.round(12 * k); }
         break;

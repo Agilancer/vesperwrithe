@@ -47,6 +47,7 @@ import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, impact, debris, blood } from './fx.js';
 import { sfx } from './audio.js';
+import { actorCue, attackCue, strikeCue, foeAudio, bossBeat, activeFrame } from './foe-sounds.js';
 import { stat, gift, loot, onKill } from './magic.js';
 import { FAMILIES, KINDS } from './foes/index.js';
 import { BOSSES } from './bosses/index.js';
@@ -99,12 +100,12 @@ export const F = {
     if (!solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - st.h / 2)) e.x += e.vx; else e.vx = -e.vx * 0.3;
     if (!solid(e.x, e.y + e.vy - (e.vy < 0 ? st.h : 0))) e.y += e.vy; else e.vy = -e.vy * 0.3; },
   // a blow: box [forward, up, w, h] from its feet, facing its way; hurts him if it touches. Returns true on a hit.
-  strike(e, b, dmg) { const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
+  strike(e, b, dmg, part) { if (e.kind && F.seen(e, 48)) strikeCue(e, part); const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
   hurt: (dmg, fromX) => hurtPlayer(dmg, fromX),
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
   // spin (frames advance with time), home (turn rate toward him), think(s, F) per tick, onEnd(s, F) when it ends
-  shoot(e, o) { e.shotT = G.tick; const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
+  shoot(e, o, part) { if (o.dmg !== 0 && !(o.r < 0) && F.seen(e, 64)) attackCue(e, 'shot', null, part); e.shotT = G.tick; const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
   // another foe of any family (a boss calling its adds): returns it
   spawn(kind, x, y, o = {}) { if (!KINDS[kind]) return null; const e = makeFoe(kind, x, y, o.lv ?? 0, o.zone || null, o); return e; },
   gone: (e) => { e.dead = true; },
@@ -213,9 +214,9 @@ export const F = {
     if (kind === 'rune') return F.rune(o.x ?? G.player.x, o.y ?? G.player.y, ticks, o);
     e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null };
     e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true;   // a hand-made tell stands in for the automatic one on this play
-    if (F.seen(e, 40)) sfx(kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
+    if (F.seen(e, 40)) actorCue(e, kind === 'heavy' ? 'warning' : 'tell', kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
   },
-  rune(x, y, ticks = 24, o = {}) { const r = { x, y, t: 0, n: ticks, w: o.w || 16, to: o.to || null }; (G.runes || (G.runes = [])).push(r); return r; },
+  rune(x, y, ticks = 24, o = {}) { if (Math.abs(x - G.player.x) < G.ww / 2) sfx('rune', 'glint'); const r = { x, y, t: 0, n: ticks, w: o.w || 16, to: o.to || null }; (G.runes || (G.runes = [])).push(r); return r; },
   // a missile's velocity from (x, y) at speed sp toward his chest (`up` above his feet), leading his run by `lead` (0..1)
   leadAim(x, y, sp, lead = 0.5, up = 30) {
     const p = G.player, d0 = Math.hypot(p.x - x, p.y - up - y), t = d0 / Math.max(0.5, sp);
@@ -372,8 +373,8 @@ function manoeuvre(e, st) {
     if (A && m.t < 26) e.at = m.wind;
     if (m.t === 26) {
       const w = st.w + 26, dmg = Math.ceil(st.atk * (m.k === 'sweep' ? 0.8 : 0.5));
-      if (m.k === 'sweep') { if (F.strike(e, [-w, -st.h, 2 * w, st.h], dmg)) m.hd = true; sfx('swingHeavy'); spawnFx('dust', e.x - 18, e.y); spawnFx('dust', e.x + 18, e.y); G.shake = Math.max(G.shake, 3); }
-      else { const p = G.player; if (!p.dead && Math.abs(p.x - e.x) < 52 && Math.abs(p.y - e.y) < 50) hurtPlayer(dmg, e.x); spawnFx('burst_big', e.x, e.y - st.h / 2); sfx('cast'); G.shake = Math.max(G.shake, 2); }
+      if (m.k === 'sweep') { if (F.strike(e, [-w, -st.h, 2 * w, st.h], dmg)) m.hd = true; attackCue(e, 'swingHeavy'); spawnFx('dust', e.x - 18, e.y); spawnFx('dust', e.x + 18, e.y); G.shake = Math.max(G.shake, 3); }
+      else { const p = G.player; if (!p.dead && Math.abs(p.x - e.x) < 52 && Math.abs(p.y - e.y) < 50) hurtPlayer(dmg, e.x); spawnFx('burst_big', e.x, e.y - st.h / 2); attackCue(e, 'cast'); G.shake = Math.max(G.shake, 2); }
     }
     if (m.t >= (m.k === 'sweep' ? 48 : 34)) { endMove(e); e.cd = Math.max(e.cd || 0, 24); }   // the recovery is his to punish
     return;
@@ -530,7 +531,7 @@ export function spawnFoe(zone, kind) {
     }
     if (G.enemies.some((o) => Math.abs(o.x - x) < 20 && Math.abs(o.y - y) < 30)) continue;
     const e = makeFoe(kind, x, y, zone.lv || 0, zone, { spawned: sp });
-    if (sp === 'earth') { spawnFx('mound', x, y + 1, { front: true }); sfx('rise'); }
+    if (sp === 'earth') { spawnFx('mound', x, y + 1, { front: true }); actorCue(e, 'wake', 'rise'); }
     return true;
   }
   return false;
@@ -553,13 +554,15 @@ export function hitFoe(e, a, p, onDown) {
   const dmg = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1) - (a.pierce ? 0 : st.def || 0)) * m));   // core: a.pierce (arms that go through armour)
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   if (a.hits) a.hits.add(e); e.flash = 6;
-  if (fam && fam.hit && fam.hit(e, dmg, a, F) === false) { impact(e.x - dir * 2, hy, 'stab', dir, false); sfx('deny'); return; }   // a guard, a shell, a parry
+  if (fam && fam.hit && fam.hit(e, dmg, a, foeAudio(e, F)) === false) { impact(e.x - dir * 2, hy, 'stab', dir, false); sfx('block', 'deny'); return; }   // a guard, a shell, a parry
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
   number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff', crit);
   impact(e.x - dir * 2, hy, a.cls, dir, a.cls === 'heavy' || crit); if (st.bleeds !== false && !st.bloodless) blood(e.x, hy, a.cls === 'heavy' ? 10 : 5, dir, 1);
   if (!a.soft) { G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : 2); }
+  if (crit && dmg) sfx('critical', 'hit', .68);
   if (e.hp <= 0) { kill(e, dir, onDown); return; }
-  sfx(a.cls === 'heavy' ? 'squelch' : 'hit');
+  if (dmg) actorCue(e, 'hurt', a.cls === 'heavy' ? 'squelch' : 'hit', a.soft ? .48 : .85);
+  else sfx('immune', 'deny');
   if (!st.armour && !e.boss && !(e.hyper > 0) && !e.mv) { e.reel = st.reel ?? 10; e.vx = dir * (a.cls === 'heavy' ? 2.6 : 1.4); }
   streak(e, a, dmg);
 }
@@ -570,10 +573,11 @@ function kill(e, dir, onDown) {
   if (Math.random() < (e.boss ? 1 : 0.7)) for (let i = 0; i < (e.boss ? 8 : irnd(1, 3)); i++) drop('coin', e.x + rnd(-8, 8), y, { v: Math.round(irnd(g[0], g[1]) * gm) });
   if (Math.random() < 0.06) drop('vial', e.x, y);
   { const it = loot(e); if (it) drop('weapon', e.x, y, { item: it, vx: 0, vy: -3.2 }); }
+  actorCue(e, 'death', 'squelch');
   if (e.boss && onDown) onDown(e);
-  if (fam && fam.die && fam.die(e, F)) { e.dying = true; e.state = 'death'; return; }
+  if (fam && fam.die && fam.die(e, foeAudio(e, F))) { e.dying = true; e.state = 'death'; return; }
   if (st.flame) burstFoe(e, st, F);
-  e.dead = true; sfx('squelch'); const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']); spawnFx('burst_big', e.x, b[1] + b[3] / 2);
+  e.dead = true; const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']); spawnFx('burst_big', e.x, b[1] + b[3] / 2);
 }
 let drop = () => {};
 export const dropWith = (fn) => { drop = fn; };
@@ -604,7 +608,7 @@ export function technique(e, st, zombie = false) {
       if (!F.claimToken(e, 1, 90, 'melee')) return false;
       F.face(e);
       e.techIndex = index + 1;
-      turn = e.tech = { state:e.state, anim:e.anim, clip, tick:0, frame:0 };
+      turn = e.tech = { name, state:e.state, anim:e.anim, clip, tick:0, frame:-1 };
       F.telegraph(e, clip.dur[2] >= 14 ? 'heavy' : 'glint', clip.dur.slice(0,4).reduce((a,b)=>a+b), {hold:false, tip:clip.hit[4]});
       break;
     }
@@ -613,7 +617,7 @@ export function technique(e, st, zombie = false) {
   const [i, done] = animAt(turn.clip, turn.tick);
   if (done) { cancel(); e.cd = Math.max(12, e.cd || 0); return false; }
   if (!zombie) e.at--; // pause the underlying family pose, including its frame events
-  if (i === 4 && turn.frame !== i) sfx(st.armour ? 'swingHeavy' : 'swing');
+  if (turn.clip.hit[i] && !turn.clip.hit[turn.frame]) attackCue(e, st.armour ? 'swingHeavy' : 'swing', turn.name);
   turn.frame = i;
   const b = turn.clip.hit[i];
   if (b && !turn.landed) {
@@ -638,7 +642,8 @@ export function updateFoes(onDown) {
       continue;
     }
     if (!e.dying && sleeping(e, st.h / 2)) { e.at--; e.t--; continue; }   // out of the view: held as it stands
-    if (e.dying) { if (fam.think && fam.dieThink) fam.dieThink(e, F); else if (F.done(e)) e.dead = true; continue; }
+    if (e.boss && !e.dying) bossBeat(e);
+    if (e.dying) { if (fam.think && fam.dieThink) fam.dieThink(e, foeAudio(e, F)); else if (F.done(e)) e.dead = true; continue; }
     if (ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
     if (e.stun > 0) { e.stun--; continue; } if (e.slow > 0 && (e.slow--, G.tick & 1)) continue;
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;
@@ -646,7 +651,13 @@ export function updateFoes(onDown) {
     if (e.mv) manoeuvre(e, st);
     else if (e.reel > 0) { e.reel--; if (!wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h))) e.x += e.vx; e.vx *= 0.8; }
     else if (tg && tg.hold && e.tg) { e.at--; e.t--; }   // the windup held: its tell
-    else if (fam.think && !technique(e, st)) { fam.think(e, F); autoTell(e, st); }
+    else if (fam.think && !technique(e, st)) { fam.think(e, foeAudio(e, F));
+      if (e.boss && !e.dying && !e.dead) bossBeat(e);
+      // Family scripts may deal damage directly, or never test a box on a miss.
+      // The baked active frame is the fallback for those swings.
+      const an = F.an(e);
+      if (an && !e.dying && !e.dead && F.seen(e, 48)) activeFrame(e, an, F.frame(e));
+      autoTell(e, st); }
     if (!e.dead && !e.dying && !e.tech) choreo(e, st);
     if (!st.fly && !e.hang) fall(e, st);
     if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && overlap(pb, box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
@@ -676,7 +687,7 @@ function fall(e, st) {
 function updateShots(p, ab, pb) {
   const S = G.foeShots; if (!S || !S.length) return;
   for (const s of S) {
-    s.t++; if (s.think) s.think(s, F);
+    s.t++; if (s.think) s.think(s, foeAudio(s.from, F, s));
     if (s.home) { const a = Math.atan2(p.y - 30 - s.y, p.x - s.x), v = Math.hypot(s.vx, s.vy); s.vx += Math.cos(a) * s.home; s.vy += Math.sin(a) * s.home; const n = Math.hypot(s.vx, s.vy) || 1; s.vx *= v / n; s.vy *= v / n; }
     if (s.stuck) { if (--s.stuck <= 0) s.dead = true; } else { s.vy += s.g; s.x += s.vx; s.y += s.vy; }
     if (!s.ghost && !s.stuck && solid(s.x, s.y)) {
@@ -685,9 +696,9 @@ function updateShots(p, ab, pb) {
     }
     if (!s.dead && !s.stuck && !s.ghost && slabCatch(s.x, s.y, s.r)) { s.dead = true; impact(s.x, s.y, 'stab', -Math.sign(s.vx) || 1, false); }
     if (!s.dead && !s.stuck && !p.dead && overlap(pb, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { hurtPlayer(s.dmg, s.x - s.vx * 4, { boss: s.from && s.from.boss }); if (!s.pierce) s.dead = true; }
-    if (!s.dead && s.parry && ab && p.atk && overlap(ab, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.dead = true; p.atk.parried = true; impact(s.x, s.y, 'stab', p.face, false); sfx('hit'); }
+    if (!s.dead && s.parry && ab && p.atk && overlap(ab, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.dead = true; p.atk.parried = true; impact(s.x, s.y, 'stab', p.face, false); sfx('parry', 'hit'); }
     if (s.t > s.life || s.x < -60 || s.x > G.rw + 60 || s.y > G.rh + 60 || s.y < -200) s.dead = true;
-    if (s.dead && s.onEnd) s.onEnd(s, F);
+    if (s.dead && s.onEnd) s.onEnd(s, foeAudio(s.from, F, s));
   }
   G.foeShots = S.filter((s) => !s.dead);
 }

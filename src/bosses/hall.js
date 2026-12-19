@@ -87,7 +87,7 @@ function soulThink(e, F) {
       if (s.k === 1) { s.low = s.n === 1; s.side = Math.sign(s.x - p.x) || -e.face; const ax = F.clamp(p.x + s.side * 120, LO + 10, HI - 10); s.ax = ax; s.ay = e.y - (s.low ? 2 : 38); s.side = Math.sign(ax - p.x) || s.side; }
       to(s.ax, s.ay, 0.16);
       if (s.k === 10) { s.dir = -s.side; s.tx = F.clamp(p.x + s.dir * 110, LO, HI); F.rune(s.ax, s.ay - 18, 20, { to: [s.tx, s.ay - 18] }); F.sfx('cast'); }
-      if (s.k > 30) { s.mode = 'dart'; s.k = 0; F.sfx('dash'); }
+      if (s.k > 30) { s.mode = 'dart'; s.k = 0; F.cue('dart'); }
       break;
     }
     case 'dart':   // flung down the line: a blade that meets it strikes it down (the core's own blow on its box)

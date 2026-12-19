@@ -71,7 +71,7 @@ export default {
       }
       case 'flock': {
         const t0 = frameStart(F, e, 2), n = P2 ? 6 : 4;
-        if (e.at >= t0 && e.at < t0 + n * 6 && (e.at - t0) % 6 === 0) { e.rooks.push(rook(e, F, (e.at - t0) / 6, false)); F.sfx('jump'); }
+        if (e.at >= t0 && e.at < t0 + n * 6 && (e.at - t0) % 6 === 0) { e.rooks.push(rook(e, F, (e.at - t0) / 6, false)); if (e.at === t0) F.cue('flock'); else F.sfx('jump'); }
         if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 30 : 50; }
         break;
       }
@@ -153,7 +153,7 @@ function tickWorld(e, F) {
   for (const r of e.rooks) {
     r.t++;
     if (r.st === 'rise') { r.x += (r.gx - r.x) * 0.08; r.y += (r.gy - r.y) * 0.08; r.vx = r.gx - r.x || 0.1; if (Math.abs(r.gy - r.y) < 6) { r.st = 'wait'; } }
-    else if (r.st === 'wait') { r.y += Math.sin(r.t * 0.3) * 0.6; r.vx = p.x - r.x; if (--r.hold <= 0) { const tx = p.x, ty = p.y - 30, d = Math.hypot(tx - r.x, ty - r.y) || 1; r.vx = (tx - r.x) / d * 4.6; r.vy = (ty - r.y) / d * 4.6; r.st = 'dive'; F.sfx('dash'); } }
+    else if (r.st === 'wait') { r.y += Math.sin(r.t * 0.3) * 0.6; r.vx = p.x - r.x; if (--r.hold <= 0) { const tx = p.x, ty = p.y - 30, d = Math.hypot(tx - r.x, ty - r.y) || 1; r.vx = (tx - r.x) / d * 4.6; r.vy = (ty - r.y) / d * 4.6; r.st = 'dive'; F.cue('dive', .68); } }
     else if (r.st === 'dive') { r.x += r.vx; r.y += r.vy; if (!e.dying && zap(F, r.x - 9, r.y - 7, 18, 14, dmg, r.x - r.vx * 4)) r.done = true; if (r.y > e.fl - 6) { r.vy = -Math.abs(r.vy) * 0.8; r.st = 'flee'; } }
     else { r.x += r.vx; r.y += r.vy; r.vy -= 0.08; }
     // a blow cuts it down

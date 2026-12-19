@@ -92,7 +92,7 @@ export function drawShrine(ctx, e, cx, cy) {
 // ---------------------------------------------------------------- the rites
 // tickRite runs once a tick while G.rite is set and returns { go: roomId } on the tick the Wayring carries him off.
 const STAND_OFF = 30, SAVE_LEN = 132, WARP_LEN = 66, ARRIVE_LEN = 40;
-export function startWarp(e, toRoom) { G.rite = { kind: 'warp', e, t: 0, to: toRoom }; sfx('cast'); }
+export function startWarp(e, toRoom) { G.rite = { kind: 'warp', e, t: 0, to: toRoom }; sfx('warp', 'cast'); }
 export function arriveWarp(e) { G.rite = { kind: 'arrive', e, t: 0 }; if (G.player) G.player.gone = true; fresh(); }
 export function tickRite() {
   fresh(); stepMotes();
@@ -105,7 +105,7 @@ export function tickRite() {
     const want = e.x + r.side * STAND_OFF, gap = want - p.x;
     if (!r.set) { if (Math.abs(gap) > 2 && t < 90) { force({ [gap > 0 ? 'right' : 'left']: true }); r.t = 0; r.walk = (r.walk || 0) + 1; if (r.walk < 90) return null; } r.set = true; r.t = 1; }
     force({}); p.face = -r.side;
-    if (r.t === 1) sfx('cast');
+    if (r.t === 1) sfx('altar', 'cast');
     if (t < 48 && t % 2 === 0) to(chest[0] + rnd(-4, 4), chest[1] + rnd(-10, 12), hx + rnd(-2, 2), hy + rnd(-4, 4), BLOOD, irnd(22, 32));          // out of him, into the shard
     if (t === 56) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; s.room = G.roomId; s.px = e.x; s.py = e.y; storeSave(); flare = 40; G.shake = Math.max(G.shake || 0, 3); sfx('rise'); for (let i = 0; i < 26; i++) out(hx, hy, BLOOD, rnd(0.8, 2.6)); }
     if (t > 62 && t < 112 && t % 2 === 0) to(hx + rnd(-3, 3), hy + rnd(-5, 5), chest[0] + rnd(-3, 3), chest[1] + rnd(-8, 10), [...BLOOD].reverse(), irnd(20, 30), { hit: (m) => { for (let i = 0; i < 2; i++) out(m.bx, m.by, BLOOD, 0.6, { life: 10 }); } });   // and back to him, bright
@@ -115,13 +115,13 @@ export function tickRite() {
   }
   if (r.kind === 'warp') {
     const dx = e.x - p.x; force(Math.abs(dx) > 2 ? { [dx > 0 ? 'right' : 'left']: true } : {});     // he steps to the middle of the ring
-    if (t === 40) { p.gone = true; sfx('rise'); for (let i = 0; i < 46; i++) up(p.x + rnd(-7, 7), p.y - rnd(2, 60), ICE, { vy: rnd(-3.2, -1.4), life: irnd(16, 34), front: true }); }
+    if (t === 40) { p.gone = true; sfx('depart', 'rise'); for (let i = 0; i < 46; i++) up(p.x + rnd(-7, 7), p.y - rnd(2, 60), ICE, { vy: rnd(-3.2, -1.4), life: irnd(16, 34), front: true }); }
     if (t >= WARP_LEN) { G.rite = null; return { go: r.to }; }
     return null;
   }
   // arriving: the light sets him down
   force({});
-  if (t === 14) { p.gone = false; sfx('thud'); for (let i = 0; i < 30; i++) out(p.x + rnd(-6, 6), p.y - rnd(4, 56), ICE, rnd(0.4, 1.6)); }
+  if (t === 14) { p.gone = false; sfx('arrive', 'thud'); for (let i = 0; i < 30; i++) out(p.x + rnd(-6, 6), p.y - rnd(4, 56), ICE, rnd(0.4, 1.6)); }
   if (t >= ARRIVE_LEN) { G.rite = null; force(null); }
   return null;
 }

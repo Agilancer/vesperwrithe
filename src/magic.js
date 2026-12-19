@@ -99,16 +99,16 @@ export function loose(p, a) {
   // it leaves at the height of the hand that looses it on this frame (the hero atlas' `hd`), so a ball is never seen to start below its barrel
   const H = ART.atlases.hero, an = H && H.anims[a.name], hd = an && an.hd[animAt(an, a.t)[0]];
   const w = WEAPONS[a.id], pk = packOf(a.id), dmg = w.atk + gift('atk') + Math.floor(stat('str') * (a.cls === 'shoot' ? 0.2 : 0.5)), y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
-  const sp = { el: w.el, slow: w.slow || (w.el === 'ice' ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) + (w.el === 'storm' ? 12 : 0) ? 40 : 0, push: w.knock || (w.el === 'wind' ? 3 : 0), leech: w.drain || 0, face: f, dmg };
+  const sp = { weapon: a.id, el: w.el, slow: w.slow || (w.el === 'ice' ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) + (w.el === 'storm' ? 12 : 0) ? 40 : 0, push: w.knock || (w.el === 'wind' ? 3 : 0), leech: w.drain || 0, face: f, dmg };
   if (a.cls === 'throw') {
     const kind = (w.parts && w.parts.kind) || 'boomerang', old = ART.atlases.gear && ART.atlases.gear.frames[`boom_${a.id}_0`], n = (atlasMeta(pk) && atlasMeta(pk).fly && atlasMeta(pk).fly[a.id]) || 4, art = old ? ['gear', `boom_${a.id}_`, 4, 3] : [pk, `fly_${a.id}_`, n, 3];
     if (kind === 'knife') shoot({ ...sp, kind: 'blade', x: p.x + f * 14, y, vx: f * 6.4, vy: 0, life: 60, once: true, cls: 'stab', art });
     else if (kind === 'axe' || kind === 'star') shoot({ ...sp, kind: 'blade', x: p.x + f * 14, y: y - 4, vx: f * 4.2, vy: -2.6, grav: 0.13, life: 90, cls: kind === 'axe' ? 'heavy' : 'slash', heavy: kind === 'axe', art });
     else shoot({ ...sp, kind: 'boom', id: a.id, x: p.x + f * 14, y, vx: f * 4.6, vy: 0, life: 150, out: 34, cls: 'slash', art, spin: true });
-    sfx('swing');
+    sfx('weapon/' + a.id + '/release', 'swing');
   } else if (w.type === 'bow' || w.type === 'crossbow') {
-    shoot({ ...sp, kind: 'ball', x: p.x + f * 20, y: y - 1, vx: f * (w.type === 'bow' ? 8 : 9.5), vy: 0, life: 56, cls: 'stab', art: [pk, `shot_${a.id}_`, 1, 9], once: !w.pierce }); sfx('swing');
-  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: 0, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 2, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
+    shoot({ ...sp, kind: 'ball', x: p.x + f * 20, y: y - 1, vx: f * (w.type === 'bow' ? 8 : 9.5), vy: 0, life: 56, cls: 'stab', art: [pk, `shot_${a.id}_`, 1, 9], once: !w.pierce }); sfx('weapon/' + a.id + '/release', 'swing');
+  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: 0, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 2, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('weapon/' + a.id + '/release', 'shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
 }
 export const boomOut = () => G.shots.some((s) => s.kind === 'boom');
 
@@ -131,10 +131,10 @@ function updateShots() {
     sh.x += sh.vx; sh.y += sh.vy;
     if (sh.ground) { const f = floorAt(sh.x, sh.y - 12, sh.y + 12, true); if (f === null || wallAt(sh.x, sh.y, 4, 12)) { sh.dead = true; continue; } sh.y = f; }
     else if (sh.fall) { const f = floorAt(sh.x, sh.y - 6, sh.y + 4, true); if (f !== null && sh.y > G.cam.y + 20) { sh.dead = true; if (sh.el) puff('burst', sh.el, sh.x, f - 4); continue; } }
-    else if (sh.kind !== 'boom' && solid(sh.x, sh.y)) { sh.dead = true; if (sh.el) puff('burst', sh.el, sh.x - sh.vx, sh.y); else spawnFx('spark', sh.x - sh.vx, sh.y); continue; }
+    else if (sh.kind !== 'boom' && solid(sh.x, sh.y)) { sh.dead = true; if (sh.weapon) sfx('weapon/' + sh.weapon + '/impact', 'thud', .52); if (sh.el) puff('burst', sh.el, sh.x - sh.vx, sh.y); else spawnFx('spark', sh.x - sh.vx, sh.y); continue; }
     const box = sh.ground ? [sh.x - sh.r, sh.y - sh.tall, sh.r * 2, sh.tall] : [sh.x - sh.r - (sh.long || 0), sh.y - sh.r, sh.r * 2 + (sh.long || 0) * 2, sh.r * 2];
     for (const z of foes()) { if (sh.hits.has(z) || !overlap(box, foeBox(z))) continue;
-      if (hurtFoe(z, sh, sh.x - sh.vx * 4)) { if (sh.el) puff('burst', sh.el, z.x, sh.ground ? z.y - 14 : sh.y); if (sh.chain) { const n = foes().find((o) => o !== z && !sh.hits.has(o) && Math.abs(o.x - z.x) < 90); if (n) { sh.x = z.x; sh.vx = Math.sign(n.x - z.x) * 7.5; sh.life += 10; } } if (sh.once) { sh.dead = true; break; } } }
+      if (hurtFoe(z, sh, sh.x - sh.vx * 4)) { if (sh.weapon) sfx('weapon/' + sh.weapon + '/impact', null, .62); if (sh.el) puff('burst', sh.el, z.x, sh.ground ? z.y - 14 : sh.y); if (sh.chain) { const n = foes().find((o) => o !== z && !sh.hits.has(o) && Math.abs(o.x - z.x) < 90); if (n) { sh.x = z.x; sh.vx = Math.sign(n.x - z.x) * 7.5; sh.life += 10; } } if (sh.once) { sh.dead = true; break; } } }
     if (sh.t > sh.life || sh.x < G.cam.x - 80 || sh.x > G.cam.x + G.ww + 80) sh.dead = true;
   }
   G.shots = G.shots.filter((s) => !s.dead);
@@ -145,7 +145,7 @@ function updateShots() {
 }
 
 // ---- the familiar
-function summon() { const p = G.player, id = G.save.eq.fam, F = FAMILIARS[id]; if (!F) { G.fam = null; return; } G.fam = { id, x: p.x - p.face * 16, y: F.kind === 'ground' ? p.y : p.y - 52, vx: 0, vy: 0, face: p.face, t: 0, cd: 60, state: 'follow', target: null }; puffSpark(G.fam.x, G.fam.y - (F.kind === 'ground' ? 8 : 0)); }
+function summon() { const p = G.player, id = G.save.eq.fam, F = FAMILIARS[id]; if (!F) { G.fam = null; return; } sfx('familiar/' + id + '/summon'); G.fam = { id, x: p.x - p.face * 16, y: F.kind === 'ground' ? p.y : p.y - 52, vx: 0, vy: 0, face: p.face, t: 0, cd: 60, state: 'follow', target: null }; puffSpark(G.fam.x, G.fam.y - (F.kind === 'ground' ? 8 : 0)); }
 const puffSpark = (x, y) => { for (let i = 0; i < 4; i++) spawnFx('spark', x + rnd(-6, 6), y + rnd(-6, 6)); };
 function updateFam() {
   const p = G.player, s = G.save; if (!s.eq.fam) { G.fam = null; return; } if (!G.fam || G.fam.id !== s.eq.fam) summon();
@@ -157,7 +157,7 @@ function updateFam() {
     m.vx = Math.abs(dx) > 3 ? clamp(dx * 0.2, -2.5, 2.5) : 0; if (Math.abs(m.vx) > 0.2) m.face = Math.sign(m.vx); m.moving = Math.abs(m.vx) > 0.3;
     if (!wallAt(m.x + m.vx, m.y, 4, 10)) m.x += m.vx;
     const f = floorAt(m.x, m.y - 14, m.y + 8, true); if (f !== null) { m.y = f; m.vy = 0; } else { m.vy = Math.min(6, m.vy + 0.3); m.y += m.vy; if (m.y > G.rh + 40) { m.x = tx; m.y = p.y; } }
-    if (z && m.cd <= 0 && Math.abs(z.x - m.x) < 20 && Math.abs(z.y - m.y) < 30) { m.face = Math.sign(z.x - m.x) || m.face; if (hit(z)) m.cd = F.cd; }
+    if (z && m.cd <= 0 && Math.abs(z.x - m.x) < 20 && Math.abs(z.y - m.y) < 30) { m.face = Math.sign(z.x - m.x) || m.face; if (hit(z)) { sfx('familiar/' + m.id + '/action'); m.cd = F.cd; } }
     return;
   }
   // fliers and floaters keep station over his shoulder, bobbing
@@ -168,10 +168,10 @@ function updateFam() {
   } else {
     const dx = hx - m.x, dy = hy - m.y; m.x += clamp(dx * 0.12, -4.5, 4.5); m.y += clamp(dy * 0.12, -4.5, 4.5); if (Math.abs(dx) > 220) { m.x = hx; m.y = hy; } if (Math.abs(dx) > 6) m.face = Math.sign(dx); else m.face = p.face;
     if (m.cd <= 0) {
-      if (F.kind === 'strike') { const z = nearest(m.x, m.y + 30, 120); if (z) { m.state = 'dive'; m.target = z; m.t0 = m.t; } }
-      else if (F.kind === 'shoot') { const z = nearest(m.x, m.y + 30, 170); if (z) { const dx2 = z.x - m.x, dy2 = z.y - 30 - m.y, d = Math.hypot(dx2, dy2) || 1; m.face = Math.sign(dx2) || m.face; shoot({ x: m.x + m.face * 6, y: m.y, vx: (dx2 / d) * 3.6, vy: (dy2 / d) * 3.6, dmg: F.pow + Math.floor(stat('int') * 0.3), el: F.el, once: true, art: fxArt('orb', F.el), life: 90, r: 4, soft: true }); m.cd = F.cd; sfx('tick'); } }
-      else if (F.mend) { if (s.hp < s.hpMax) { heal(F.mend); puffSpark(p.x, p.y - 40); } m.cd = F.cd; }
-      else if (F.stun) { const near = foes().filter((z) => Math.hypot(z.x - p.x, z.y - p.y) < 130); if (near.length) { for (const z of near) z.stun = F.stun; sfx('level'); puff('nova', 'holy', m.x, m.y); m.cd = F.cd; } else m.cd = 30; }
+      if (F.kind === 'strike') { const z = nearest(m.x, m.y + 30, 120); if (z) { sfx('familiar/' + m.id + '/action'); m.state = 'dive'; m.target = z; m.t0 = m.t; } }
+      else if (F.kind === 'shoot') { const z = nearest(m.x, m.y + 30, 170); if (z) { const dx2 = z.x - m.x, dy2 = z.y - 30 - m.y, d = Math.hypot(dx2, dy2) || 1; m.face = Math.sign(dx2) || m.face; shoot({ x: m.x + m.face * 6, y: m.y, vx: (dx2 / d) * 3.6, vy: (dy2 / d) * 3.6, dmg: F.pow + Math.floor(stat('int') * 0.3), el: F.el, once: true, art: fxArt('orb', F.el), life: 90, r: 4, soft: true }); m.cd = F.cd; sfx('familiar/' + m.id + '/action', 'tick'); } }
+      else if (F.mend) { if (s.hp < s.hpMax) { heal(F.mend); sfx('familiar/' + m.id + '/action'); puffSpark(p.x, p.y - 40); } m.cd = F.cd; }
+      else if (F.stun) { const near = foes().filter((z) => Math.hypot(z.x - p.x, z.y - p.y) < 130); if (near.length) { for (const z of near) z.stun = F.stun; sfx('familiar/' + m.id + '/action', 'bell'); puff('nova', 'holy', m.x, m.y); m.cd = F.cd; } else m.cd = 30; }
     }
   }
 }

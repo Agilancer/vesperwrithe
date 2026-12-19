@@ -144,6 +144,7 @@ export default {
       }
       case 'signal': {   // the lantern swung: his man in the loft rocks the vat over where Straker stands, then tips it
         if (onFrame(e, F, 'sw')) {
+          F.cue('signal');
           let best = null; for (const v of e.vats) if (v.st === 'full' && (!best || Math.abs(v.x - p.x) < Math.abs(best.x - p.x))) best = v;
           if (best) { best.st = 'rock'; best.t = 0; best.rk = ROCK[two ? 1 : 0]; F.sfx('creak'); }
         }
@@ -238,7 +239,7 @@ function tickWorld(e, F) {
     if (v.st === 'rock') {
       const rk = v.rk || ROCK[0], late = v.t >= rk - 12;
       if (v.t % (late ? 2 : 3) === 0) e.drips.push({ x: v.x + 12 + ((v.t * 7) % 16), y: LOFT + 4, vy: 2, c: late ? DRIP : LIMEC[(v.t >> 2) % 3], big: late });
-      if (v.t >= rk) { v.st = 'pour'; v.t = 0; F.sfx('squelch'); e.pours.push({ x: v.x + 20, y0: LOFT + 4, y1: fy, t: 0, life: 30, kind: 'l' }); }
+      if (v.t >= rk) { v.st = 'pour'; v.t = 0; F.cue('pour'); e.pours.push({ x: v.x + 20, y0: LOFT + 4, y1: fy, t: 0, life: 30, kind: 'l' }); }
     } else if (v.st === 'pour' && v.t > 40) v.st = 'empty';
   }
   for (const d of e.drips) { d.vy += 0.3; d.y += d.vy; }

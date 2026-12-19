@@ -105,7 +105,7 @@ export default {
         break;
       }
       // ---- the folio flurry
-      case 'riffle': e.vx *= 0.9; e.vy *= 0.9; faceHim(); if (e.at % 10 === 5) F.sfx('step'); if (F.done(e)) { go(e, F, 'fling'); F.sfx('dash'); e.vx = e.face * 1.6; } break;
+      case 'riffle': e.vx *= 0.9; e.vy *= 0.9; faceHim(); if (e.at % 10 === 5) F.cue('riffle', .7); if (F.done(e)) { go(e, F, 'fling'); F.sfx('dash'); e.vx = e.face * 1.6; } break;
       case 'fling':
         e.vx *= 0.86; e.vy *= 0.9;
         if (e.at === 3) { const b = pt(e, F, 'book') || [e.ax + e.face * 60, e.ay - 100], hx = b[0] + e.face * 8, hy = b[1] - 8, a0 = Math.atan2(p.x - hx, p.y - 30 - hy), n = e.p2 ? 7 : 5, sp = e.p2 ? 3 : 2.5;

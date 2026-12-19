@@ -14,7 +14,7 @@ import { SPELLS } from './spells.js';
 import { ART, draw, need, veil, screen } from './assets.js';
 import { floorAt, solid } from './world.js';
 import { smite, foes, foeBox } from './enemies.js';
-import { voice } from './audio.js';
+import { sfx } from './audio.js';
 import { number } from './fx.js';
 
 // ---------------------------------------------------------------- colours (master palette, as the painters use them)
@@ -160,14 +160,10 @@ function ahead(c, range, n = 1) {
 }
 const onView = () => FZ.filter((z) => z.x > G.cam.x - 10 && z.x < G.cam.x + VW() + 10 && z.y > G.cam.y && z.y < G.cam.y + VH() + 60);
 
-// ---------------------------------------------------------------- sound: a voice for each element
-function hear(el, what) {
-  const T = voice.tone, Nz = voice.noise;
-  if (what === 'gather') { const f = { fire: 220, ice: 880, storm: 440, holy: 660, dark: 110, blood: 180, wind: 520, earth: 90 }[el] || 300; T('sine', f, f * 2, 0.35, 0.06); Nz(0.3, 0.06, 400, 2400, 2); return; }
-  if (what === 'cast') { ({ fire: () => { Nz(0.35, 0.3, 300, 1400, 0.8, 'lowpass'); T('sawtooth', 120, 60, 0.25, 0.08); }, ice: () => { T('triangle', 1600, 2400, 0.14, 0.1); Nz(0.2, 0.2, 5000, 8000, 3); }, storm: () => { Nz(0.18, 0.4, 3000, 800, 1); T('square', 90, 40, 0.15, 0.1); }, holy: () => { [880, 1320, 1760].forEach((f, i) => T('sine', f, 0, 0.6, 0.08, { at: i * 0.03 })); }, dark: () => { T('sawtooth', 110, 55, 0.4, 0.09); Nz(0.4, 0.2, 200, 80, 1, 'lowpass'); }, blood: () => { Nz(0.25, 0.3, 700, 120, 3, 'lowpass'); T('sine', 200, 80, 0.2, 0.15); }, wind: () => { Nz(0.5, 0.3, 400, 2600, 1.5); }, earth: () => { T('sine', 70, 35, 0.4, 0.3); Nz(0.3, 0.3, 300, 80, 0.8, 'lowpass'); } }[el] || (() => {}))(); return; }
-  if (what === 'boom') { ({ fire: () => { Nz(0.7, 0.55, 900, 60, 0.7, 'lowpass'); T('sine', 80, 30, 0.6, 0.4); }, storm: () => { Nz(0.9, 0.6, 2400, 60, 0.6, 'lowpass'); T('square', 60, 25, 0.5, 0.2); }, holy: () => { [523, 659, 784, 1047].forEach((f, i) => T('triangle', f, 0, 1.2, 0.1, { at: i * 0.02 })); Nz(0.5, 0.2, 2000, 400, 1); }, dark: () => { T('sawtooth', 60, 25, 0.8, 0.25); Nz(0.8, 0.4, 600, 50, 0.7, 'lowpass'); }, earth: () => { T('sine', 55, 25, 0.7, 0.45); Nz(0.6, 0.5, 500, 60, 0.7, 'lowpass'); } }[el] || (() => { Nz(0.4, 0.4, 1200, 200, 1); T('sine', 120, 50, 0.3, 0.2); }))(); return; }
-  if (what === 'hit') { ({ fire: () => Nz(0.2, 0.25, 900, 200, 0.8, 'lowpass'), ice: () => { T('triangle', 2200, 1400, 0.08, 0.08); Nz(0.12, 0.2, 6000, 3000, 2); }, storm: () => Nz(0.12, 0.3, 4000, 900, 1), holy: () => T('sine', 1320, 0, 0.3, 0.08), dark: () => T('sawtooth', 90, 45, 0.18, 0.1), blood: () => Nz(0.15, 0.3, 600, 100, 3, 'lowpass'), wind: () => Nz(0.1, 0.2, 2600, 4800, 2), earth: () => { T('sine', 90, 40, 0.15, 0.25); Nz(0.1, 0.2, 400, 100, 0.8, 'lowpass'); } }[el] || (() => {}))(); return; }
-  if (what === 'bell') { const f = 660 * Math.pow(2, irnd(0, 4) / 5); T('sine', f, 0, 0.9, 0.12); T('sine', f * 2.76, 0, 0.5, 0.04); }
+// Casts own their windup, release, contact and detonation markers.
+function hear(el, what, id) {
+  if (what === 'bell') return sfx('bell');
+  return sfx('spell/' + id + '/' + what, what === 'hit' ? 'hit' : what === 'boom' ? 'thud' : 'cast');
 }
 
 // ---------------------------------------------------------------- things in flight (inside a cast)
@@ -230,7 +226,7 @@ const S = {};   // the spells' scripts: w (wind-up ticks), go(c) at release, tic
 export function castSpell(p, id, dmg) {
   const sp = SPELLS[id], s = S[id]; if (!sp || !s) return false;
   const [hx, hy] = handOf(p), c = { id, sp, el: sp.el, a: AT(id), t: 0, w: s.w, face: p.face, hx, hy, x: p.x, y: p.y, dmg, hits: new Set(), cool: new Map(), ps: [], dk: 0, live: true };
-  need(c.a); G.casts.push(c); hear(c.el, 'gather');
+  need(c.a); G.casts.push(c); hear(c.el, 'gather', c.id);
   return s.w;
 }
 export function resetSpells() { G.casts = []; P.length = 0; FX = []; DEC = []; TL = []; LQ = []; FL = null; if (G.lights) G.lights = G.lights.filter((l) => !l.sl); }
@@ -265,7 +261,7 @@ function windup(c, p) {
 }
 function release(c, p) {
   burst(c.hx, c.hy, phone() ? 8 : 14, c.el === 'earth' ? 'dust' : c.el, { sp: 2.6, life: 18, k: 1 });
-  glow(c.hx, c.hy, 46, c.el, 10); hear(c.el, 'cast'); c.rel = c.t;
+  glow(c.hx, c.hy, 46, c.el, 10); hear(c.el, 'cast', c.id); c.rel = c.t;
 }
 const since = (c) => c.t - c.w;   // ticks since he let it go
 
@@ -304,7 +300,7 @@ export function drawSpellsTop(ctx, cx, cy) {
 function impact(c, x, y, part, o = {}) {
   if (part) play(c.a, part, x, y, { dur: o.dur ?? 3, flip: o.flip ?? c.face < 0, under: o.under });
   burst(x, y, Math.round((o.n ?? 12) * (phone() ? 0.6 : 1)), o.ramp || c.el, { sp: o.sp ?? 2.6, life: o.life ?? 24, k: o.k ?? 3, g: o.g ?? 0.04, dr: 0.96 });
-  glow(x, y, o.lite ?? 40, o.el || c.el, o.liteT ?? 16); if (o.shake) shake(o.shake); if (o.freeze) freeze(o.freeze); if (o.sound !== false) hear(c.el, o.heavy ? 'boom' : 'hit');
+  glow(x, y, o.lite ?? 40, o.el || c.el, o.liteT ?? 16); if (o.shake) shake(o.shake); if (o.freeze) freeze(o.freeze); if (o.sound !== false) hear(c.el, o.heavy ? 'boom' : 'hit', c.id);
 }
 // motes that drift up off a place for a while (the aftermath that is not on the floor)
 function motes(x, y, w, n, ramp, up = 0.5) { for (let i = 0; i < n; i++) spawn(x + rnd(-w, w), y - rnd(0, 6), rnd(-0.2, 0.2), -rnd(up * 0.5, up), ramp, rnd(30, 60), { k: 2, r0: 1 }); }
@@ -331,7 +327,7 @@ S.cinderrain = {
     proj(c, { x: tx - fx * d, y: ty - fy * d, vx: fx * 7.5, vy: fy * 7.5, part: 'meteor', dur: 3, ghost: false, ghostly: true, life: 200, r: 10, noflip: true, flip: c.face < 0,
       emit: (c, q) => { for (let k = 0; k < (phone() ? 1 : 2); k++) spawn(q.x + rnd(-6, 6), q.y + rnd(-6, 6), -fx * rnd(1, 2.5), -fy * rnd(1, 2.5), 'fire', 28, { k: 3 }); if (q.t % 3 === 0) spawn(q.x - fx * 30, q.y - fy * 30, -fx, -fy - 0.4, 'smoke', 40, { s: 3 }); lite(q.x, q.y, 70, 'fire'); if (q.y >= ty) { q.y = ty; end(c, q, 'floor'); } },
       onEnd: (c, q) => {
-        const x = q.x, y = ty; flash('#fff3a8', 16, 2); freeze(9); shake(16); hear('fire', 'boom'); c.tint = null;
+        const x = q.x, y = ty; flash('#fff3a8', 16, 2); freeze(9); shake(16); hear('fire', 'boom', c.id); c.tint = null;
         play(c.a, 'blast', x, y, { dur: 4 }); play(c.a, 'land', x, y, { dur: 3, under: true });
         for (const o of [-1, 1]) for (let k = 1; k <= 3; k++) { const fxx = x + o * k * 22, f = floorY(fxx, y, 30); if (f !== null) play(c.a, 'fire', fxx, f, { dur: 4, loop: 120 - k * 12, under: true }); }
         for (let k = 0; k < 7; k++) { const vx = rnd(-4, 4), f = y; play(c.a, 'rock', x + rnd(-10, 10), y - 10, { idx: k % 4, vx, vy: -rnd(4, 7), g: 0.3, fy: f }); }
@@ -356,7 +352,7 @@ S.pyre = {
   },
   tick(c) {
     const s = since(c), x = c.px, y = c.py;
-    if (s === 10) { hear('fire', 'boom'); shake(9); freeze(4); flash('#f47a18', 8, 2); play(c.a, 'pillar', x, y, { dur: 5 }); decal(c.a, 'scorch', x, y, 600); for (const z of inBox([x - 26, y - 176, 52, 178])) hit(c, z, 1, { heavy: true, fx: x }); }
+    if (s === 10) { hear('fire', 'boom', c.id); shake(9); freeze(4); flash('#f47a18', 8, 2); play(c.a, 'pillar', x, y, { dur: 5 }); decal(c.a, 'scorch', x, y, 600); for (const z of inBox([x - 26, y - 176, 52, 178])) hit(c, z, 1, { heavy: true, fx: x }); }
     if (s > 10 && s < 55) { lite(x, y - 60, 90, 'fire'); lite(x, y - 2, 50, 'fire'); for (const z of inBox([x - 22, y - 170, 44, 172])) tickHit(c, z, 0.15, 14); if (s % 2 === 0) spawn(x + rnd(-14, 14), y - rnd(20, 150), rnd(-0.6, 0.6), -rnd(1, 2.4), 'fire', 30, { k: 3 }); }
     if (s === 40) for (let k = 0; k < 3; k++) play(c.a, 'smoke', x + rnd(-12, 12), y - 150 - k * 10, { dur: 6, vy: -0.6 });
     if (s === 60) motes(x, y, 14, 8, 'fire');
@@ -366,7 +362,7 @@ S.coalring = {
   w: 16,
   go(c, p) {
     const y = floorY(p.x, p.y) ?? p.y; c.px = p.x; c.py = y; c.dur = 60;
-    play(c.a, 'ring', p.x, y, { dur: 3, under: true }); flash('#f47a18', 6, 2); shake(6); hear('fire', 'boom');
+    play(c.a, 'ring', p.x, y, { dur: 3, under: true }); flash('#f47a18', 6, 2); shake(6); hear('fire', 'boom', c.id);
     c.walls = [-1, 1].map((d) => ({ x: p.x + d * 14, d, t: 0 }));
     for (let k = 0; k < 8; k++) play(c.a, 'coal', p.x + rnd(-30, 30), y - 20, { idx: k & 1, vx: rnd(-3, 3), vy: -rnd(2, 4), g: 0.25, fy: y });
   },
@@ -416,7 +412,7 @@ S.hailfall = {
       proj(c, { x, y, vx: c.face * 0.6, vy: 6.5, part: 'stone', idx: () => 0, noflip: true, life: 90, r: 4, ghostly: true,
         emit: (c, q) => { if (q.t % 2 === 0) spawn(q.x, q.y - 6, q.vx * 0.5, q.vy * 0.5, 'ice', 6, { k: 1 }); if (q.y >= f) { q.y = f; end(c, q, 'floor'); } },
         onHit: (c, q, z) => hit(c, z, 1, { again: true, fx: q.x }),
-        onEnd: (c, q) => { play(c.a, 'chips', q.x, q.y, { dur: 3 }); burst(q.x, q.y - 2, 3, 'ice', { a: -Math.PI / 2, spread: 1.2, sp: 2, g: 0.2, life: 16, k: 0 }); if (Math.random() < 0.35) decal(c.a, 'frost', q.x, q.y, 400); if (q.t % 2) hear('ice', 'hit'); } }); }
+        onEnd: (c, q) => { play(c.a, 'chips', q.x, q.y, { dur: 3 }); burst(q.x, q.y - 2, 3, 'ice', { a: -Math.PI / 2, spread: 1.2, sp: 2, g: 0.2, life: 16, k: 0 }); if (Math.random() < 0.35) decal(c.a, 'frost', q.x, q.y, 400); if (q.t % 2) hear('ice', 'hit', c.id); } }); }
     if (s === 100) c.tint = null;
   },
   under(c, ctx) {},
@@ -463,7 +459,7 @@ S.bellchain = {
     for (const j of c.queue) if (!j.done && s >= j.at) {
       j.done = true; if (j.z.dead || c.struck.has(j.z) || c.struck.size >= 6) continue;
       const [mx, my] = mid(j.z); c.struck.add(j.z); c.arcs.push({ pts: jag(j.from[0], j.from[1], mx, my), t: 0, a: j.from, b: [mx, my] });
-      hit(c, j.z, j.d ? 0.8 : 1, { fx: j.from[0], hold: 20 }); freeze(3); shake(4); hear('storm', 'hit'); hear('storm', 'bell');
+      hit(c, j.z, j.d ? 0.8 : 1, { fx: j.from[0], hold: 20 }); freeze(3); shake(4); hear('storm', 'hit', c.id); hear('storm', 'bell', c.id);
       const bt = foeBox(j.z); play(c.a, 'bell', mx, bt[1] - 30, { dur: 4, flip: false, top: true }); decalAt(c.a, 'mark', mx, j.z.y - 4, 30, 420); glow(mx, my, 60, 'storm', 18);
       burst(mx, my, phone() ? 6 : 12, 'storm', { sp: 3, k: 1, life: 14 });
       const next = FZ.filter((o) => !c.struck.has(o) && Math.hypot(o.x - j.z.x, o.y - j.z.y) < 170).sort((a, b) => Math.hypot(a.x - j.z.x, a.y - j.z.y) - Math.hypot(b.x - j.z.x, b.y - j.z.y)).slice(0, 2);
@@ -489,7 +485,7 @@ S.stormcall = {
     for (const st of c.strikes) {
       if (s === st.at) {
         st.pts = jag(st.x + rnd(-30, 30), G.cam.y + 30, st.x, st.y, 0.16, 6); st.br = branch(st.pts, 4, 40); st.t = 0;
-        if (st.big) { flash('#ffffff', 16, 1); freeze(9); shake(18); hear('storm', 'boom'); glow(st.x, st.y - 60, 160, 'white', 40); } else { flash('#cfeeff', 8, 1); shake(8); hear('storm', 'boom'); glow(st.x, st.y - 40, 90, 'storm', 24); }
+        if (st.big) { flash('#ffffff', 16, 1); freeze(9); shake(18); hear('storm', 'boom', c.id); glow(st.x, st.y - 60, 160, 'white', 40); } else { flash('#cfeeff', 8, 1); shake(8); hear('storm', 'boom', c.id); glow(st.x, st.y - 40, 90, 'storm', 24); }
         play(c.a, 'strike', st.x, st.y, { dur: 3 }); decal(c.a, 'crater', st.x, st.y, 600);
         for (const z of inBox([st.x - (st.big ? 50 : 26), st.y - 90, st.big ? 100 : 52, 92])) hit(c, z, st.big ? 1 : 0.5, { heavy: !!st.big, fx: st.x });
         burst(st.x, st.y - 6, phone() ? 12 : 26, 'storm', { a: -Math.PI / 2, spread: 1.3, sp: 4.5, g: 0.18, k: 1, life: 22 });
@@ -503,7 +499,7 @@ S.stormcall = {
 S.thunderring = {
   w: 18,
   windDraw: (c, ctx) => fr(ctx, c.a, 'aura', (c.t >> 1) % 4, G.player.x, G.player.y),
-  go(c, p) { c.dur = 36; c.cx = p.x; c.cy = p.y - 30; c.fy = floorY(p.x, p.y) ?? p.y; play(c.a, 'burst', c.cx, c.cy, { dur: 3 }); flash('#cfeeff', 8, 2); shake(8); hear('storm', 'boom'); decal(c.a, 'mark', p.x, c.fy, 520); glow(c.cx, c.cy, 110, 'storm', 30); },
+  go(c, p) { c.dur = 36; c.cx = p.x; c.cy = p.y - 30; c.fy = floorY(p.x, p.y) ?? p.y; play(c.a, 'burst', c.cx, c.cy, { dur: 3 }); flash('#cfeeff', 8, 2); shake(8); hear('storm', 'boom', c.id); decal(c.a, 'mark', p.x, c.fy, 520); glow(c.cx, c.cy, 110, 'storm', 30); },
   tick(c) {
     const s = since(c), R = Math.min(170, s * 8); c.R = R; if (s % 2 === 0) c.pts = null;
     for (const z of FZ) { const [mx, my] = mid(z), d = Math.hypot(mx - c.cx, (my - c.cy) * 1.4); if (d < R + 10) hit(c, z, 1, { fx: c.cx }); }
@@ -532,14 +528,14 @@ S.sanctus = {
   windDraw: (c, ctx) => { const p = G.player; fr(ctx, c.a, 'bell', Math.min(3, (c.t / 6) | 0), p.x, p.y - 112); },
   wind: (c, p, u) => { c.tint = ['#3b2010', Math.round(u * 6)]; },
   go(c, p) {
-    c.dur = 110; c.bx = p.x; c.by = p.y - 112; c.fy = floorY(p.x, p.y) ?? p.y; flash('#fff6c4', 12, 2); shake(8); hear('holy', 'boom');
+    c.dur = 110; c.bx = p.x; c.by = p.y - 112; c.fy = floorY(p.x, p.y) ?? p.y; flash('#fff6c4', 12, 2); shake(8); hear('holy', 'boom', c.id);
     const list = onView(); c.cols = list.map((z, k) => ({ z, x: z.x, y: floorY(z.x, z.y) ?? z.y, at: 12 + k * 5 }));
     if (!c.cols.length) c.cols = [-1, 1].map((d, k) => ({ x: p.x + d * 90, y: floorY(p.x + d * 90, p.y) ?? p.y, at: 12 + k * 5 }));
   },
   tick(c) {
     const s = since(c); if (s === 40) c.tint = null; lite(c.bx, c.by + 20, 50, 'holy');
     for (const k of c.cols) {
-      if (s === k.at) { if (k.z && !k.z.dead) { k.x = k.z.x; hit(c, k.z, 1, { heavy: true, fx: k.x }); } freeze(4); shake(10); hear('holy', 'hit'); play(c.a, 'foot', k.x, k.y, { dur: 4 }); decal(c.a, 'mark', k.x, k.y, 600); glow(k.x, k.y - 80, 120, 'holy', 40); }
+      if (s === k.at) { if (k.z && !k.z.dead) { k.x = k.z.x; hit(c, k.z, 1, { heavy: true, fx: k.x }); } freeze(4); shake(10); hear('holy', 'hit', c.id); play(c.a, 'foot', k.x, k.y, { dur: 4 }); decal(c.a, 'mark', k.x, k.y, 600); glow(k.x, k.y - 80, 120, 'holy', 40); }
       if (s > k.at && s < k.at + 40) { lite(k.x, k.y - 60, 80, 'holy'); if (s % 2 === 0) spawn(k.x + rnd(-14, 14), k.y - rnd(0, 120), 0, -rnd(0.8, 2), 'holy', 26, { k: 3 }); for (const z of inBox([k.x - 22, G.cam.y, 44, k.y - G.cam.y])) tickHit(c, z, 0.1, 15); }
       if (s === k.at + 44) motes(k.x, k.y, 16, 8, 'holy');
     }
@@ -556,7 +552,7 @@ S.sanctus = {
 };
 S.benediction = {
   w: 18,
-  go(c, p) { c.dur = 70; heal(c.dmg); flash('#fff6c4', 6, 2); hear('holy', 'boom'); glow(p.x, p.y - 30, 100, 'holy', 50); for (let k = 0; k < 8; k++) play(c.a, 'feather', p.x + rnd(-40, 40), G.cam.y + rnd(10, 80), { idx: k % 4, vx: rnd(-0.3, 0.3), vy: rnd(0.6, 1.1), g: 0, fy: (floorY(p.x, p.y) ?? p.y) - 4 }); },
+  go(c, p) { c.dur = 70; heal(c.dmg); flash('#fff6c4', 6, 2); hear('holy', 'boom', c.id); glow(p.x, p.y - 30, 100, 'holy', 50); for (let k = 0; k < 8; k++) play(c.a, 'feather', p.x + rnd(-40, 40), G.cam.y + rnd(10, 80), { idx: k % 4, vx: rnd(-0.3, 0.3), vy: rnd(0.6, 1.1), g: 0, fy: (floorY(p.x, p.y) ?? p.y) - 4 }); },
   tick(c, p) { const s = since(c); lite(p.x, p.y - 30, 80 - s * 0.6, 'holy'); if (s % 2 === 0 && s < 50) spawn(p.x + rnd(-14, 14), p.y - rnd(0, 50), 0, -rnd(0.4, 1), 'holy', 40, { k: 2 }); },
   draw(c, ctx) {
     const p = G.player, s = since(c), n = N(c.a, 'shaft'); if (s > 48 && (s & 1)) return;
@@ -567,7 +563,7 @@ S.benediction = {
 S.haloward = {
   // a shaft of light pours down on him and a great halo comes down it, breaks in three, and the three turn about him
   w: 16,
-  go(c, p) { c.dur = 40; G.buffs.ward = { t: c.sp.time, pow: c.sp.def, thorns: 0, el: 'holy', id: c.id, age: -24 }; play(c.a, 'shaft', p.x, p.y, { dur: 6, follow: () => [G.player.x, G.player.y] }); flash('#fff6c4', 3, 2); hear('holy', 'boom'); glow(p.x, p.y - 40, 90, 'holy', 30); },
+  go(c, p) { c.dur = 40; G.buffs.ward = { t: c.sp.time, pow: c.sp.def, thorns: 0, el: 'holy', id: c.id, age: -24 }; play(c.a, 'shaft', p.x, p.y, { dur: 6, follow: () => [G.player.x, G.player.y] }); flash('#fff6c4', 3, 2); hear('holy', 'boom', c.id); glow(p.x, p.y - 40, 90, 'holy', 30); },
   tick(c, p) { const s = since(c); if (s < 24) { lite(p.x, p.y - 60, 60, 'holy'); if (s % 2 === 0) spawn(p.x + rnd(-14, 14), p.y - rnd(60, 160), 0, 1.2, 'holy', 30, { k: 2 }); } if (s === 22) { burst(p.x, p.y - 64, 14, 'holy', { sp: 2.4, k: 2 }); shake(3); } },
   draw(c, ctx) { const s = since(c), p = G.player; if (s < 24) fr(ctx, c.a, 'big', Math.min(5, s >> 2), p.x, p.y - 130 + s * 2.8); },
 };
@@ -594,7 +590,7 @@ S.nighttide = {
     const s = since(c); let acc = 0, i = 0; while (i < GT.length && s >= acc + GT[i]) acc += GT[i++]; c.gi = i;
     lite(c.gx, c.gy - 100, 140, 'dark');
     if (i === 6 && s === acc) {
-      flash('#da86c8', 12, 2); freeze(10); shake(18); hear('dark', 'boom');
+      flash('#da86c8', 12, 2); freeze(10); shake(18); hear('dark', 'boom', c.id);
       const x0 = c.gx + c.gf * 40, x1 = c.gx + c.gf * 260, fy = floorY(c.gx + c.gf * 160, c.gy) ?? c.gy;
       for (const z of inBox([Math.min(x0, x1), fy - 160, Math.abs(x1 - x0), 162])) hit(c, z, 1, { heavy: true, fx: c.gx });
       decal(c.a, 'scar', c.gx + c.gf * 90, fy, 700, c.gf < 0); glow(c.gx + c.gf * 170, fy - 30, 120, ['#cceeee', '#82248a'], 30);
@@ -614,7 +610,7 @@ S.gravehands = {
   tick(c) {
     const s = since(c);
     for (const h of c.spots) { const u = s - h.at; if (u < 0) continue;
-      if (u === 14) { if (h.z && !h.z.dead) hit(c, h.z, 1, { fx: h.x, hold: c.sp.hold }); shake(4); hear('dark', 'hit'); burst(h.x, h.y - 20, 8, 'dark', { sp: 2, k: 2, life: 20 }); }
+      if (u === 14) { if (h.z && !h.z.dead) hit(c, h.z, 1, { fx: h.x, hold: c.sp.hold }); shake(4); hear('dark', 'hit', c.id); burst(h.x, h.y - 20, 8, 'dark', { sp: 2, k: 2, life: 20 }); }
       if (u < 60) lite(h.x, h.y - 10, 36, 'dark'); if (u > 14 && u < 50 && h.z && !h.z.dead) h.x += (h.z.x - h.x) * 0.2; }
   },
   under(c, ctx) { const s = since(c); if (s < 0) return; for (const h of c.spots) { const u = s - h.at; if (u < 0) continue; if (u < 50) fr(ctx, c.a, 'pool', Math.min(4, u >> 1), h.x, h.y); else if (u < 62) fr(ctx, c.a, 'poolfade', Math.min(2, (u - 50) >> 2), h.x, h.y); } },
@@ -634,7 +630,7 @@ S.umbralorb = {
       },
       onHit: () => {},
       onEnd: (c, q) => {
-        c.cx = q.x; c.cy = q.y; c.ct = 0; play(c.a, 'collapse', q.x, q.y, { dur: 3, top: true }); hear('dark', 'boom');
+        c.cx = q.x; c.cy = q.y; c.ct = 0; play(c.a, 'collapse', q.x, q.y, { dur: 3, top: true }); hear('dark', 'boom', c.id);
         setTimeout0(c, 6, () => { flash('#fffbe6', 16, 2); freeze(9); shake(16); glow(q.x, q.y, 160, 'white', 30); for (const z of FZ) { const [mx, my] = mid(z); if (Math.hypot(mx - q.x, my - q.y) < 120) hit(c, z, 2.2, { heavy: true, fx: q.x, again: true }); } burst(q.x, q.y, phone() ? 16 : 34, 'dark', { sp: 5, k: 1, life: 26 }); decalAt(c.a, 'scar', q.x, q.y, 120, 600); });
         c.dk = 0; c.hold = false;
       } });
@@ -692,17 +688,17 @@ S.leech = {
     c.hold = true;
     proj(c, { x: c.hx, y: c.hy, vx: c.face * 3, vy: -0.5, seek: 0.25, sp: 3.6, part: 'orb', dur: 4, life: 160, r: 10,
       emit: (c, q) => { lite(q.x, q.y, 30, 'blood'); if (q.t % 5 === 0) spawn(q.x - q.vx * 2, q.y + 4, 0, 0.5, 'blood', 26, { g: 0.2, s: 2 }); },
-      onHit: (c, q, z) => { c.on = { z, t: 0 }; hit(c, z, 1); hear('blood', 'hit'); shake(3); },
+      onHit: (c, q, z) => { c.on = { z, t: 0 }; hit(c, z, 1); hear('blood', 'hit', c.id); shake(3); },
       onEnd: (c, q, how) => { if (how !== 'foe') { c.back = { x: q.x, y: q.y, fat: false }; } } });
   },
   cord(c, p, o) { const hx = p.x + p.face * 14, hy = p.y - 38, n = Math.max(10, Math.round(Math.abs(hx - o.x) / 4)), pts = []; for (let k = 0; k <= n; k++) { const u = k / n; pts.push([o.x + (hx - o.x) * u, o.y + (hy - o.y) * u + Math.sin(u * Math.PI) * 16 + Math.sin(u * 8 - o.t * 0.35) * 2.5]); } return pts; },
   tick(c, p) {
     if (c.on) { const o = c.on, z = o.z; o.t++; const [mx, my] = mid(z); o.x = mx; o.y = my - 6; lite(mx, my, 34, 'blood');
       if (o.t % 7 === 0) { const pts = this.cord(c, p, o), q = pts[irnd(2, pts.length - 3)]; spawn(q[0], q[1] + 3, 0, 0.3, 'blood', 40, { g: 0.22, s: 2, fy: floorY(q[0], q[1], 120) ?? null }); }
-      if (o.t % 15 === 0 && !z.dead) { hit(c, z, 1, { again: true, fx: mx }); heal(2); hear('blood', 'hit'); play(c.a, 'spurt', mx, my, { dur: 3 }); for (let k = 0; k < 3; k++) spawn(mx, my, rnd(-1.4, 1.4), -rnd(1, 2.4), 'blood', 26, { k: 0, g: 0.18 }); }
+      if (o.t % 15 === 0 && !z.dead) { hit(c, z, 1, { again: true, fx: mx }); heal(2); hear('blood', 'hit', c.id); play(c.a, 'spurt', mx, my, { dur: 3 }); for (let k = 0; k < 3; k++) spawn(mx, my, rnd(-1.4, 1.4), -rnd(1, 2.4), 'blood', 26, { k: 0, g: 0.18 }); }
       if (o.t > 90 || z.dead || !FZ.includes(z)) { c.back = { x: o.x, y: o.y, fat: true }; c.on = null; } }
     if (c.back) { const b = c.back, tx = p.x, ty = p.y - 36, dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy) || 1; b.x += (dx / d) * 4.4; b.y += (dy / d) * 4.4; b.f = dx < 0; lite(b.x, b.y, 34, 'blood'); if (c.t % 3 === 0) spawn(b.x, b.y + 6, 0, 0.4, 'blood', 24, { g: 0.2, s: 2 });
-      if (d < 8) { if (b.fat) { heal(Math.round(c.dmg * 0.6)); flash('#d42a2a', 3, 2); shake(4); } play(c.a, 'pulse', p.x, p.y - 30, { dur: 3, follow: () => [G.player.x, G.player.y - 30] }); burst(tx, ty, 16, 'blood', { sp: 2.6, k: 2, life: 26 }); glow(tx, ty, 70, 'blood', 18); hear('blood', 'cast'); c.back = null; c.hold = false; } }
+      if (d < 8) { if (b.fat) { heal(Math.round(c.dmg * 0.6)); flash('#d42a2a', 3, 2); shake(4); } play(c.a, 'pulse', p.x, p.y - 30, { dur: 3, follow: () => [G.player.x, G.player.y - 30] }); burst(tx, ty, 16, 'blood', { sp: 2.6, k: 2, life: 26 }); glow(tx, ty, 70, 'blood', 18); hear('blood', 'cast', c.id); c.back = null; c.hold = false; } }
   },
   draw(c, ctx) {
     if (c.on) { const o = c.on, pts = this.cord(c, G.player, o), n = pts.length;
@@ -742,10 +738,10 @@ S.razorwind = {
     [['bladeL', -44, 7.6], ['bladeM', -22, 8.4], ['bladeS', -62, 9.2], ['bladeS', -8, 8.8]].forEach(([part, dy, v], k) => {
       proj(c, { x: hx + p.face * k * 6, y: y0 + dy + rnd(-4, 4), vx: p.face * v, part, dur: 2, life: 70, r: part === 'bladeL' ? 12 : part === 'bladeM' ? 9 : 6, pierce: true, idx: (q) => (q.t >> 1) % 3,
         emit: (c, q) => { if (k === 0) lite(q.x, q.y, 30, 'wind'); if (q.t % 3 === 0) spawn(q.x - p.face * 14, q.y + rnd(-6, 6), -p.face * 0.5, 0, 'wind', 12, { k: 1 }); },
-        onHit: (c, q, z) => { if (hit(c, z, 0.32, { again: true, fx: q.x - q.vx * 4 })) { const [mx, my] = mid(z); play(c.a, 'cut', mx, my + rnd(-10, 10), { dur: 2, flip: Math.random() < 0.5 }); hear('wind', 'hit'); shake(2); } },
+        onHit: (c, q, z) => { if (hit(c, z, 0.32, { again: true, fx: q.x - q.vx * 4 })) { const [mx, my] = mid(z); play(c.a, 'cut', mx, my + rnd(-10, 10), { dur: 2, flip: Math.random() < 0.5 }); hear('wind', 'hit', c.id); shake(2); } },
         onEnd: (c, q, how) => { if (how === 'wall') { decal(c.a, 'gash', q.x - q.vx, q.y, 420); burst(q.x, q.y, 6, 'wind', { sp: 2, k: 1 }); } } });
     });
-    hear('wind', 'cast');
+    hear('wind', 'cast', c.id);
   },
 };
 S.tailwind = {
@@ -753,7 +749,7 @@ S.tailwind = {
   // caught in them; while it lasts, running leaves his afterimages behind him (player.js) and the wind streaming off him
   w: 12,
   wind: (c, p, u) => { if (c.t % 2 === 0) spawn(p.x + rnd(-30, 30), p.y - rnd(0, 50), p.face * rnd(1, 2.5), -rnd(0, 0.5), 'wind', 16, { k: 1 }); },
-  go(c, p) { c.dur = 20; G.buffs.haste = { t: c.sp.time, pow: c.sp.pow, el: 'wind', id: c.id }; flash('#cceeee', 3, 2); hear('wind', 'cast'); shake(3);
+  go(c, p) { c.dur = 20; G.buffs.haste = { t: c.sp.time, pow: c.sp.pow, el: 'wind', id: c.id }; flash('#cceeee', 3, 2); shake(3);
     play(c.a, 'ring', p.x, p.y, { dur: 3 }); burst(p.x, p.y - 30, 18, 'wind', { sp: 3.4, k: 1 }); glow(p.x, p.y - 30, 70, 'wind', 16);
     for (let k = 0; k < 8; k++) play(c.a, 'leaf', p.x + rnd(-20, 20), p.y - 4, { loop: 44, dur: 3, vx: rnd(-2.6, 2.6), vy: -rnd(2, 4.5), g: 0.07, fy: p.y }); },
 };
@@ -769,7 +765,7 @@ S.stonefist = {
     lite(c.tx, c.ty - 6, 20 + 26 * u, 'fire'); if (u > 0.5) shake(2);
   },
   windDraw: (c, ctx) => { if (c.tx !== undefined) fr(ctx, c.a, 'seam', Math.min(3, (c.t * 4 / c.w) | 0), c.tx, c.ty); },
-  go(c) { c.dur = 60; hear('earth', 'boom'); shake(8); const x = c.tx, f = c.ty;
+  go(c) { c.dur = 60; hear('earth', 'boom', c.id); shake(8); const x = c.tx, f = c.ty;
     for (let k = 0; k < 7; k++) { const sd = k & 1 ? 1 : -1; play(c.a, 'slab', x + sd * rnd(8, 26), f - 6, { loop: 34, dur: 2 + (k % 3), vx: sd * rnd(0.8, 2.8), vy: -rnd(3, 6.5), g: 0.28, fy: f }); }
     for (let k = 0; k < 8; k++) play(c.a, 'chunk', x + rnd(-16, 16), f - 10, { idx: k % 4, vx: rnd(-3, 3), vy: -rnd(3, 7), g: 0.3, fy: f });
     burst(x, f - 6, 16, 'dust', { a: -Math.PI / 2, spread: 0.9, sp: 4, g: 0.16, k: 0, s: 3, life: 34, fy: f });
@@ -781,8 +777,8 @@ S.stonefist = {
     if (c.fi >= 0 && c.fi < 8) { lite(x, f - 120, 56, 'earth'); lite(x, f - 40, 30, 'fire'); }
     if (s === 3) { for (const z of inBox([x - 32, f - 150, 64, 152])) hit(c, z, 1, { heavy: true, fx: x - c.face * 30, push: 3.2 }); freeze(6); shake(14); flash('#fff3a8', 3, 2); glow(x, f - 140, 90, 'earth', 18); burst(x, f - 140, 10, 'dust', { sp: 3, g: 0.2, k: 0, s: 2, life: 30 }); }
     if (s > 6 && s < 30 && s % 5 === 0) spawn(x + rnd(-22, 22), f - rnd(60, 140), rnd(-0.3, 0.3), 0, 'dust', 40, { g: 0.2, s: 2, fy: f });   // grit off it while it stands
-    if (s === 26) { voice.tone('sine', 70, 30, 0.3, 0.3); burst(x, f - 110, 8, 'dust', { sp: 2, g: 0.2, k: 0, s: 2, fy: f }); }
-    if (s === 38) { hear('earth', 'hit'); for (let k = 0; k < 9; k++) play(c.a, 'chunk', x + rnd(-20, 20), f - rnd(40, 120), { idx: k % 4, vx: rnd(-1.6, 1.6), vy: -rnd(0, 2), g: 0.3, fy: f }); for (let k = 0; k < 3; k++) play(c.a, 'slab', x + rnd(-14, 14), f - rnd(60, 110), { loop: 30, dur: 3, vx: rnd(-1.4, 1.4), vy: -rnd(1, 3), g: 0.3, fy: f }); play(c.a, 'dust', x, f, { dur: 4 }); shake(5); }
+    if (s === 26) { sfx('spell/' + c.id + '/hit', 'thud', .56); burst(x, f - 110, 8, 'dust', { sp: 2, g: 0.2, k: 0, s: 2, fy: f }); }
+    if (s === 38) { hear('earth', 'hit', c.id); for (let k = 0; k < 9; k++) play(c.a, 'chunk', x + rnd(-20, 20), f - rnd(40, 120), { idx: k % 4, vx: rnd(-1.6, 1.6), vy: -rnd(0, 2), g: 0.3, fy: f }); for (let k = 0; k < 3; k++) play(c.a, 'slab', x + rnd(-14, 14), f - rnd(60, 110), { loop: 30, dur: 3, vx: rnd(-1.4, 1.4), vy: -rnd(1, 3), g: 0.3, fy: f }); play(c.a, 'dust', x, f, { dur: 4 }); shake(5); }
     if (s === 48) decal(c.a, 'crater', x, f, 560);
   },
   draw(c, ctx) { if (c.fi >= 0) fr(ctx, c.a, 'fist', c.fi, c.tx, c.ty); },
@@ -792,7 +788,7 @@ S.tremor = {
   // showing through, dust rolling behind, smaller swells after it, cracks left glowing where it passed
   w: 16,
   wind: (c, p, u) => { if (u > 0.4) shake(2); if (c.t % 3 === 0) spawn(p.x + rnd(-30, 30), p.y - 2, rnd(-0.3, 0.3), -rnd(1, 2), 'dust', 16, { g: 0.2, s: 2, fy: p.y }); },
-  go(c, p) { c.dur = 110; c.wx = p.x + c.face * 30; c.wy = floorY(p.x, p.y) ?? p.y; c.run = true; c.trail = []; hear('earth', 'boom'); shake(8); },
+  go(c, p) { c.dur = 110; c.wx = p.x + c.face * 30; c.wy = floorY(p.x, p.y) ?? p.y; c.run = true; c.trail = []; hear('earth', 'boom', c.id); shake(8); },
   tick(c) {
     const s = since(c);
     if (c.run) {
@@ -801,7 +797,7 @@ S.tremor = {
       else {
         c.wx = nx; c.wy = f; shake(4);
         if (s % 2 === 0) c.trail.unshift({ x: c.wx, y: f }); if (c.trail.length > 40) c.trail.length = 40;
-        if (s % 6 === 0) { decal(c.a, 'crack', c.wx - c.face * 20, f, 460, c.face < 0); hear('earth', 'hit'); }
+        if (s % 6 === 0) { decal(c.a, 'crack', c.wx - c.face * 20, f, 460, c.face < 0); hear('earth', 'hit', c.id); }
         if (s % 4 === 0) { const sd = c.face * (Math.random() < 0.7 ? 1 : -1); play(c.a, 'slab', c.wx + rnd(-16, 16), f - 34, { loop: 36, dur: 2 + irnd(0, 2), vx: sd * rnd(0.5, 2.6), vy: -rnd(3.5, 6.5), g: 0.3, fy: f }); }
         if (s % 3 === 0) { play(c.a, 'chunk', c.wx + rnd(-20, 20), f - 26, { idx: irnd(0, 3), vx: rnd(-2, 2), vy: -rnd(2.5, 5), g: 0.3, fy: f }); spawn(c.wx - c.face * 20, f - 30, -c.face * rnd(0.3, 1.2), -rnd(0.8, 2), 'dust', 30, { g: 0.06, s: 3, k: 0 }); }
         if (s % 12 === 0) play(c.a, 'dust', c.wx - c.face * 30, f, { dur: 4 });
@@ -811,7 +807,7 @@ S.tremor = {
     }
     if (c.end !== undefined) c.end++;
   },
-  last(c) { c.end = 0; const x = c.wx, f = c.wy; shake(10); hear('earth', 'boom'); play(c.a, 'dust', x, f, { dur: 4 }); for (let k = 0; k < 6; k++) play(c.a, 'slab', x + rnd(-20, 20), f - 30, { loop: 36, dur: 2, vx: rnd(-2.4, 2.4), vy: -rnd(4, 7), g: 0.3, fy: f }); glow(x, f - 30, 70, 'fire', 14); },
+  last(c) { c.end = 0; const x = c.wx, f = c.wy; shake(10); hear('earth', 'boom', c.id); play(c.a, 'dust', x, f, { dur: 4 }); for (let k = 0; k < 6; k++) play(c.a, 'slab', x + rnd(-20, 20), f - 30, { loop: 36, dur: 2, vx: rnd(-2.4, 2.4), vy: -rnd(4, 7), g: 0.3, fy: f }); glow(x, f - 30, 70, 'fire', 14); },
   draw(c, ctx) {
     if (c.run) { fr(ctx, c.a, 'heave', (since(c) >> 1) % 6, c.wx, c.wy); const t = c.trail; for (const [k, fi] of [[12, 0], [22, 1], [32, 2]]) if (t[k]) fr(ctx, c.a, 'swell', fi, t[k].x, t[k].y); }
     else if (c.end !== undefined && c.end < 16) fr(ctx, c.a, 'swell', Math.min(3, c.end >> 2), c.wx, c.wy);
@@ -824,7 +820,7 @@ S.bulwark = {
   wind: (c, p, u) => { if (u > 0.5) shake(2); if (c.t % 3 === 0) for (const dx of [34, -32]) spawn(p.x + dx * c.face + rnd(-14, 14), p.y - 2, 0, -rnd(1, 2), 'dust', 14, { g: 0.2, s: 2, fy: p.y }); },
   go(c, p) {
     c.dur = 24; const f = c.face, walls = [{ dx: 34 * f, hp: 3, max: 3, t: 0 }, { dx: -32 * f, hp: 2, max: 2, t: 0, back: 1, low: 1 }];
-    G.buffs.ward = { t: c.sp.time, pow: c.sp.def, thorns: 0, el: 'earth', id: c.id, slabs: walls }; shake(10); hear('earth', 'boom');
+    G.buffs.ward = { t: c.sp.time, pow: c.sp.def, thorns: 0, el: 'earth', id: c.id, slabs: walls }; shake(10); hear('earth', 'boom', c.id);
     for (const s of walls) { const x = p.x + s.dx, y = p.y; play(c.a, 'dust', x, y, { dur: 4 }); for (let k = 0; k < 3; k++) play(c.a, 'block', x + rnd(-16, 16), y - 6, { loop: 30, dur: 2 + (k % 2), vx: Math.sign(s.dx) * rnd(0.5, 2.4), vy: -rnd(3, 5.5), g: 0.3, fy: y });
       for (const z of inBox([x - 24, y - 100, 48, 100])) hit(c, z, 0.6, { heavy: true, fx: p.x, push: 4.5 }); glow(x, y - 50, 60, 'earth', 16); }
   },
@@ -855,8 +851,8 @@ export function wardStruck(fromX) {
   if (w.id === 'sanguineward') { play(a, 'burst', p.x + d * 6, p.y - 34, { dur: 3, flip: d < 0 }); glow(p.x, p.y - 36, 50, 'blood', 14); }
   if (w.id === 'bulwark') { const up = w.slabs.filter((o) => o.hp > 0), s = up.find((o) => Math.sign(o.dx) === d) || up[0]; if (s) { const x = p.x + s.dx, top = p.y - (s.low ? 70 : 104); s.hp--; s.hit = 10;
     for (let k = 0; k < 3; k++) play(a, 'chunk', x + rnd(-14, 14), top + rnd(0, 30), { idx: k, vx: rnd(-2, 2), vy: -rnd(1, 3), g: 0.3, fy: p.y }); burst(x, p.y - 50, 8, 'dust', { sp: 2, g: 0.15, k: 0, s: 2, fy: p.y });
-    if (!s.hp) { s.gone = 0; play(a, 'dust', x, p.y, { dur: 4 }); for (let k = 0; k < 5; k++) play(a, 'block', x + rnd(-16, 16), p.y - rnd(20, 80), { loop: 30, dur: 2, vx: rnd(-2.4, 2.4), vy: -rnd(1, 4), g: 0.3, fy: p.y }); hear('earth', 'boom'); }
-    shake(5); voice.tone('sine', 80, 40, 0.2, 0.3); } }
+    if (!s.hp) { s.gone = 0; play(a, 'dust', x, p.y, { dur: 4 }); for (let k = 0; k < 5; k++) play(a, 'block', x + rnd(-16, 16), p.y - rnd(20, 80), { loop: 30, dur: 2, vx: rnd(-2.4, 2.4), vy: -rnd(1, 4), g: 0.3, fy: p.y }); hear('earth', 'boom', w.id); }
+    shake(5); sfx('spell/bulwark/hit', 'block', .6); } }
 }
 // leaves caught in the wind about him, going up it: the ones on the far side behind him, the near ones before him
 function leaves(ctx, p, h, near) { for (let k = 0; k < 6; k++) { const a = h.age * 0.13 + k * 1.05, u = ((h.age * 1.1 + k * 17) % 96) / 96; if ((Math.sin(a) > 0) !== near) continue; fr(ctx, AT('tailwind'), 'leaf', ((h.age >> 2) + k) % 8, p.x + Math.cos(a) * (24 + u * 8), p.y - 8 - u * 92); } }

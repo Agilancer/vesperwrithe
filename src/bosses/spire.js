@@ -339,7 +339,7 @@ function slam(e, F, h, t, T, st, P3) {
     const g = surfAt(F, h.tx, Math.min(p.y, e.top) - 60) ?? e.base; h.gy = g;
     h.x += (h.tx - h.x) * 0.16; h.y += (g - 150 - h.y) * 0.16;
     if (t === T - 18) { h.k = 'fist'; F.sfx('tick'); e.marks.push({ k: 'rune', x: h.tx, y: g, t: 0, warn: 18 }); }
-    if (t >= T) { h.st = 'drop'; h.vy = 4; h.x = h.tx; }
+    if (t >= T) { h.st = 'drop'; F.cue('drop', .7); h.vy = 4; h.x = h.tx; }
     return;
   }
   if (h.st === 'drop') {
@@ -351,11 +351,12 @@ function slam(e, F, h, t, T, st, P3) {
 }
 function sweep(e, F, tm, st, sp, go) {
   const p = F.p, G = F.G;
-  if (tm === 1) { const dir = Math.random() < 0.5 ? 1 : -1; e.sw = { dir, x0: F.clamp(p.x - dir * 320, 60, G.rw - 60), x1: F.clamp(p.x + dir * 320, 60, G.rw - 60) }; e.sw.h = e.hands[e.sw.x0 < e.cx ? 0 : 1]; e.sw.h.st = 'sweep'; e.sw.h.k = 'flat'; F.sfx('dash'); }
+  if (tm === 1) { const dir = Math.random() < 0.5 ? 1 : -1; e.sw = { dir, x0: F.clamp(p.x - dir * 320, 60, G.rw - 60), x1: F.clamp(p.x + dir * 320, 60, G.rw - 60) }; e.sw.h = e.hands[e.sw.x0 < e.cx ? 0 : 1]; e.sw.h.st = 'sweep'; e.sw.h.k = 'flat'; F.sfx('tell'); }
   const S = e.sw, h = S.h;
   if (tm <= 30) { const g = groundAt(F, S.x0, e.top - 40) ?? e.base, k = tm / 30; h.x += (S.x0 - h.x) * k * 0.4; h.y += (g - h.y) * k * 0.4; if (tm === 30) { h.x = S.x0; h.y = g; F.sfx('thud'); F.shake(4); } return; }
   const tell = 30 + Math.round(40 / sp);
   if (tm < tell) { if (tm % 6 === 0) { F.sfx('step'); spark(e, h.x + F.rnd(-40, 40), h.y - 2, F.rnd(-1, 1), -1.5, 18); } h.k = (tm >> 2) & 1 ? 'flat' : 'open'; if (h.k === 'open') h.k = 'flat'; return; }
+  if (tm === tell) F.cue('sweep');
   const nx = h.x + S.dir * 6.5 * sp, g = groundAt(F, nx, h.y - 40);
   const end = (S.dir > 0 ? nx >= S.x1 : nx <= S.x1) || g === null || Math.abs(g - h.y) > 36;
   if (!end) { h.x = nx; h.y = g; zap(F, h.x - 50, h.y - 36, 100, 36, st.atk, h.x); if (tm % 8 === 0) { F.sfx('step'); F.debris(h.x - S.dir * 30, h.y - 2, 3, ['#2a1c3a', '#b85ad0']); } }
