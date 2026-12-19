@@ -37,7 +37,9 @@ function dimmed(ref, area, t) {
   c = canvasOf(im.width, im.height); const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = t; x.fillStyle = INK; x.fillRect(0, 0, c.width, c.height);
   return (L.dim[key] = c);
 }
-export const kitPic = dimmed;   // tools/overview.mjs
+export const kitPic = dimmed;
+// Single, left, right, centre, and alternating middle frames.
+export const ledgeFrame = (i, n) => n === 1 ? 5 : i === 0 ? 0 : i === n - 1 ? 4 : n % 2 && i === (n - 1) / 2 ? 3 : i % 2 ? 1 : 2;
 // ---- a room's pieces (r.props), shared by the designed rooms below and by the rooms grown from the plan when the room
 // editor has set pieces in them (src/world.js composeRoom, src/roomedits.js)
 // each piece with its manifest entry and its picture (only those that are in)
@@ -166,7 +168,7 @@ export function composeKit(r, canvasFor) {
       if (x < 0 || r.g[y * W + x] !== T.PLAT || r.bm[y * W + x]) continue;
       let x0 = x, x1 = x; while (x0 > 0 && r.g[y * W + x0 - 1] === T.PLAT) x0--; while (x1 < W - 1 && r.g[y * W + x1 + 1] === T.PLAT) x1++;
       const kind = (r.pl || {})[x0 + ',' + y] || sk.plat, im = kind && pic('plats/' + kind, area), m = kind && meta('plats/' + kind, area), n = x1 - x0 + 1, i = x - x0, X = x * TILE - sx, Y = y * TILE;
-      if (im && m) { const f = n === 1 ? 5 : i === 0 ? 0 : i === n - 1 ? 4 : n % 2 && i === (n - 1) / 2 ? 3 : i % 2 ? 1 : 2; t.drawImage(im, f * 16, 0, 16, m.h, X, Y, 16, m.h);
+      if (im && m) { const f = ledgeFrame(i, n); t.drawImage(im, f * 16, 0, 16, m.h, X, Y, 16, m.h);
         if (m.chain && (i === 0 || i === n - 1) && has('qchain')) { for (let yy = y - 1; yy >= 0; yy--) { if (r.g[yy * W + x] === T.SOLID) break; draw(t, at, 'qchain', X + (i ? 10 : 2), yy * TILE); } } }
       else if (has('pm')) { const l = i > 0, rr = i < n - 1; draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); }
     }

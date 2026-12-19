@@ -1,0 +1,33 @@
+// Local changes to rooms grown from the city and castle plans. Place them
+// before the editor's overrides. All measurements are in world tiles.
+import { TILE } from '../rooms.js';
+
+export function fitGallery(r) {
+  const design = galleries[r.id];
+  if (!design) return;
+  function ledge(left, right, row, kind) {
+    r.plat(left, right, row);
+    if (!kind) return;
+    const span = { left, right, kind };
+    (r.pl ??= {})[left + ',' + row] = kind;
+    r.gallery ??= {};
+    for (let x = left; x <= right; x++) r.gallery[row * r.w + x] = span;
+  }
+  function prop(name, x, y, dim = 0) {
+    (r.props ??= []).push({ ref: name.includes('/') ? name : 'scenery/' + name, x: x * TILE, y: y * TILE, dim });
+  }
+  design(r, ledge, prop);
+}
+
+const galleries = {
+  // Reach the loggia from either the floating crystals or the eastern roof.
+  magesrise_2(r, ledge, prop) {
+    ledge(55, 58, 20, 'mrp_hover_stone_a');
+    ledge(59, 64, 16, 'mrp_loggia_balcony');
+    ledge(68, 71, 13, 'mrp_hover_stone_b');
+    prop('bgobj/mrb_blasted_tower', 77, 23, 0.36);
+    prop('extras/ex_loggia_colonnettes', 63.5, 23, 0.16);
+    prop('sf_scroll_urn', 61, 16);
+    prop('sf_staff_tub', 53, 23);
+  },
+};

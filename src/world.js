@@ -7,7 +7,7 @@ import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
-import { composeKit, kitReady, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp } from './areakit.js';
+import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp } from './areakit.js';
 import { leafOf } from './doorkinds.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
@@ -118,7 +118,7 @@ export function composeRoom(r) {
   own = own.filter((f) => ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
   // pieces of an area library the room editor has set in this room (src/roomedits.js, src/areakit.js): painted once they are in
-  let kp = []; if (r.props && r.props.length) { if (!kitReady(r)) out.kitWait = true; kp = kitProps(r); propLights(kp, out); }
+  let kp = []; if (r.props?.length || r.gallery) { if (!kitReady(r)) out.kitWait = true; kp = kitProps(r); propLights(kp, out); }
   const ownIn = (f, sx, sw) => { const fr = ART.atlases[f.atlas].frames[f.k], x0 = f.flip ? f.x - (fr.w - fr.ox) : f.x - fr.ox; return x0 + fr.w >= sx && x0 <= sx + sw; };
   // woods: which variant of a lip or a bough's middle each column takes, row by row: hashed (no order the eye can
   // follow, and a ledge over another not its copy), and never the same as the column before it
@@ -181,6 +181,18 @@ export function composeRoom(r) {
         if (n && w) draw(t, at, V('cNW'), X, Y); if (n && e) draw(t, at, V('cNE'), X, Y); if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
         if (r.earth && (n || !Sx(x, y - 2)) && r.earth.some(([a0, a1]) => x >= a0 && x <= a1) && has('ea0')) draw(t, at, (n ? 'eaN' : 'ea') + (x & 3), X, Y);   // bare earth, where the dead come up (src/phobos.js)
       } else if (g === T.PLAT && !r.bm[y * W + x]) {
+        // A hand-set gallery in a grown room uses the same six frames as
+        // a kit room. Draw one tile at a time across the strip boundary.
+        const ledge = r.gallery?.[y * W + x];
+        if (ledge) {
+          const sheet = kitPic('plats/' + ledge.kind, r.theme);
+          if (sheet) {
+            const i = x - ledge.left, n = ledge.right - ledge.left + 1;
+            const frame = ledgeFrame(i, n);
+            t.drawImage(sheet, frame * TILE, 0, TILE, sheet.height, X, Y, TILE, sheet.height);
+            continue;
+          }
+        }
         const j = r.bj && r.bj[y * W + x], l = r.at(x - 1, y) === T.PLAT || j === 'l', rr = r.at(x + 1, y) === T.PLAT || j === 'r', q = platKind(r, x, y, kinds);   // woods: a bough's end at its bole is joined (src/woods.js r.bj)
         if (q) { const n = q.x1 - q.x0 + 1, i = x - q.x0, k = 'q' + q.k;
           draw(t, at, k + (n === 1 ? 's' : i === 0 ? 'l' : i === n - 1 ? 'r' : n % 2 && i === (n - 1) / 2 ? 'c' : i % 2 ? 'm' : 'a'), X, Y);
