@@ -1,3 +1,4 @@
+import {register} from './_orders.mjs';
 // The painter's kit shared by the five families of the elements and the deep (deep, drakes, demons, frost, sky).
 // Skipped by tools/bake_packs.mjs (its name starts with '_'): each family's own painter imports it.
 //
@@ -126,6 +127,7 @@ export function solveBiped(d, p) {
 //      hooks back lower torso mid head near front (k, g, p), hand(k, el, hand, far, p), foot(k, ankle, pitch, far, p) }
 export function biped(k, K, p, o = {}) {
   const g = solveBiped(K.d, p), R = K.R, sep = K.sep ?? R.body[0];
+  k.F.g = g;
   const limb = (a, b, w0, w1, RR, far, extra = {}) => k.tube([a, b], [w0, w1], RR, { b: far ? -0.22 : 0, ...extra });
   const armDraw = (a, far) => { const RA = (far && R.armF) || R.arm || R.skin; limb(a.sh, a.el, K.aw[0] - (far ? 0.4 : 0), K.aw[1], RA, far); limb(a.el, a.hand, K.aw[1], K.aw[2], R.fore || RA, far); if (K.hand) K.hand(k, a.el, a.hand, far, p); else k.ball(a.hand, K.aw[2] * 0.62, K.aw[2] * 0.62, R.hand || R.skin, { b: far ? -0.2 : 0 }); };
   const legDraw = (l, far) => { const RL = R.leg || R.skin; limb(l.root, l.knee, K.lw[0] - (far ? 0.4 : 0), K.lw[1], RL, far); limb(l.knee, l.ankle, K.lw[1], K.lw[2], R.shin || RL, far); if (K.foot) K.foot(k, l.ankle, l.pitch, far, p); else footDefault(k, l.ankle, l.pitch, K.lw[2], R.foot || RL, far); };
@@ -318,7 +320,13 @@ export function bakeFamily(KINDS, o = {}) {
         const pose = { ...K.base, ...f.p }, key = JSON.stringify([pose, f.o || 0]); let h = seen.get(key);
         if (!h) {
           const k = new Pen(...(K.cell || [128, 112, 56, 96])); K.draw(k, pose, f.o || {}); k.finish({ ...(K.finish || {}), ...(f.o || {}) });
-          const name = `${id}${n++}`; atlas.add(name, k.F.img, { ox: k.F.ox, oy: k.F.oy }); h = { name, img: k.F.img, ox: k.F.ox, oy: k.F.oy, marks: k.marks }; seen.set(key, h);
+          const name = `${id}${n++}`; atlas.add(name, k.F.img, { ox: k.F.ox, oy: k.F.oy });
+          register(atlas,k.F,pose,q=>{
+            const pen=new Pen(...(K.cell||[128,112,56,96]));
+            K.draw(pen,q,f.o||{}); pen.finish({...K.finish,...f.o});
+            return pen.F;
+          });
+          h = { name, img: k.F.img, ox: k.F.ox, oy: k.F.oy, marks: k.marks }; seen.set(key, h);
         }
         m.frames.push(h.name); m.dur.push(f.dur);
         if (spec.hit !== undefined && (Array.isArray(spec.hit) ? spec.hit.includes(i) : spec.hit === i)) { const mk = h.marks[spec.from || 'fire']; if (mk) (m.at || (m.at = [])).push([mk[0], mk[1]]); }
@@ -429,6 +437,7 @@ export function fromBiped(p, s, o = {}) {
 //   shape, leg: 'man' | 'wolf' | 'frog', foot(k, T, leg, far, p), hooks back / lower / mid / over / front (k, g, p, T) }
 export function kin(k, K, p, o = {}) {
   const B = K.B, F = k.F, g = heroSolve(p, B), T = (q) => F.P(q), R = K.R, S = R.skin, sep = K.sep ?? S[0], kk = B.k || 1, tk = B.tk || 1;
+  F.g = g;
   g.at = (u, v = 0) => bodyPt(g, u * tk, v * tk);
   const si = K.si ?? clamp(Math.floor((S.length - 1) / 2), 1, S.length - 2);
   const arm = (a, far) => { const L = k.L, RA = R.arm || S, d = sub(a.hand, a.el), dl = len(d) || 1, u = [d[0] / dl, d[1] / dl], i = clamp(si - (far ? 1 : 0), 0, RA.length - 2), sh = hband(RA, i, far ? { hi: 0.55, lo: 0.3 } : { hi: 0.6, lo: 0.34 }), m = kk * (K.aw || 1);

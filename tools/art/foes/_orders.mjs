@@ -72,7 +72,7 @@ function stamp(L,q,rows,pal,dx,dy,lag=0){
 function dress(it,o,act,phase){
  const {img,ox,oy}=it,g=it.rig?.g;
  const a=g?.hip||g?.H,n=g?.neck||g?.N;
- if(!a||!n||!Number.isFinite(n[0])||(n[1]>a[1]-4&&o.cut!==6))return it;
+ if(!a||!n||!img.bounds()||!Number.isFinite(n[0])||(n[1]>a[1]-4&&o.cut!==6))return it;
  const X=92,Y=142,L=new Img(254,202),layer=new Img(254,202),pal=colors(o);
  const at=q=>add(q,X,Y),neck=at(n),hip=at(a),sh=at(g.shN||g.armN?.sh||add(n,-2,3));
  const heavy=o.style==='plate'||o.style==='warden',drift=r(Math.sin(phase)*2+(act?4:0));
@@ -87,7 +87,7 @@ function dress(it,o,act,phase){
  }
  const draw=(q,v,x,y,s=0)=>stamp(layer,q,gear[v]||suit[v],pal,x,y,s);
  if(o.motif==='crest')draw(neck,'crest',-15,-17,-drift);
- if(o.motif==='fins')draw(neck,'fins',-7,-16);
+ if(o.motif==='fins'&&o.style!=='marsh')draw(neck,'fins',-7,-16);
  if(o.motif==='braid')draw(neck,'braid',-9,-8,-drift);
  L.blit(layer,0,0);layer.d.fill(0);L.blit(img,X-ox,Y-oy);
  if(heavy||o.style==='warden'){
@@ -138,6 +138,15 @@ function dress(it,o,act,phase){
    draw(neck,'chain',-2,2);
    if(o.cut>19)draw(hip,'rag',-5,-1,-drift);
    if(o.motif==='hood')draw(neck,'hood',-8,-12);
+  }else if(o.style==='marsh'){
+   // Webbed shoulder fin with overlapping, irregular rows of scales.
+   const ray=['.f.....e','.ef..eed..e','..eddefc.ed','..dededcde','.cdcccbdda','cdcbcbbba','babcbaa','..bba'];
+   const hide=['..edc..edc','.dccbadccba','cbbacdbbaa','..adcbbacd','..cbabdcba','...a..abb'];
+   if(o.motif==='fins'||o.motif==='spine')stamp(layer,sh,ray,pal,-9,-8,-drift*.4);
+   else if(o.motif==='rag'||o.motif==='links')draw(sh,'spine',-6,-4);
+   stamp(layer,hip,hide,pal,-6,-2,-drift*.25);
+   if(o.cut>=14)draw(hip,'belt',-6,-3);
+   if(g.armN?.el)draw(at(g.armN.el),'cuff',-2,-2);
   }else draw(hip,'belt',-5,-1);
   draw(sh,'cloth',-7,-4);
  }
@@ -148,7 +157,7 @@ function dress(it,o,act,phase){
  layer.d.fill(0,Y*layer.w);
  L.blit(layer,0,0);L.outline(INK);
  if(oy>=img.h)L.d.fill(0,Y*L.w);
- const b=L.bounds();return {...it,img:L.crop(b.x,b.y,b.w,b.h),ox:X-b.x,oy:Y-b.y};
+ const b=L.bounds();if(!b)return it;return {...it,img:L.crop(b.x,b.y,b.w,b.h),ox:X-b.x,oy:Y-b.y};
 }
 // Key the torso and supporting limbs around both grounded feet. Original
 // weapon attachments, grip solutions and secondary bones stay on that rig.
@@ -175,7 +184,7 @@ function key(it,o,move,i){
  const dx=[0,-2,-5,-2,4,5,2,0,0][i],dy=[0,2,up?-4:5,2,low?-3:2,up?6:0,0,1,0][i];
  if(ph&&p.hn)p.hn=add(p.hn,dx,-dy);
  else if(p.anT)p.anT=add(p.anT,dx,dy-sink);
- else if(p.an)p.an=add(p.an,dy*3,dx*3);
+ else if(Array.isArray(p.an))p.an=add(p.an,dy*3,dx*3);
  const F=rig.render(p);
  return {img:F.img,ox:F.ox,oy:F.oy,rig:{...rig,g:F.g,p}};
 }
@@ -247,7 +256,7 @@ export function orders(atlas,meta){
  const dict=new Map(atlas.items.map(it=>[it.name,it])),moves=new Atlas(2048),kinds={};
  for(const [id,clips] of Object.entries(meta.kinds||{})){
   const o=rosters[id];if(!o)continue;
-  const idle=clips.idle||clips.hover||clips.walk||clips.fly;
+  const idle=clips.idle||clips.hover||clips.walk||clips.fly||clips.move;
   if(!idle?.frames?.length)throw Error('Missing rest pose '+id);
   const source=clips[o.source]||clips.attack||idle;
   const seen=new Set();
@@ -386,4 +395,20 @@ fettered blue links 23 lash wheel hook sting
 waltzer violet epaulet 21 spin rise gale wheel
 shroud ash rag 15 wrap curse clout nick
 inkshade night cloth 18 flick dart curse spike
+`);
+group('marsh',`
+gillwretch teal fins 11 spit sting nick fang
+merrow blue spine 18 attack pin sweep gale
+bosun garnet epaulet 16 attack hook javelin stock
+tidepriest teal links 28 attack gale spike spell
+lizardman moss scale 14 attack split nick lift
+lizjavelin ivory braid 16 attack pin javelin sweep
+drakeshaman ember spine 25 attack breath cinder spike
+frillspitter garnet fins 10 attack sting fang flare
+nix violet fins 12 attack nick spell gale
+grindylow teal spine 11 attack fang hook sting
+weirwarden brass scale 19 attack pin gale spike
+mireghoul moss rag 12 attack hook fang sting
+lankghast ivory links 21 attack reap wheel curse
+rootgnawer brass rag 10 attack fang spike hook
 `);
