@@ -215,13 +215,13 @@ export default family('lycans', 'The Lycans', {
     },
   },
   lycanwhelp: {
-    name: 'Lycan Whelp', areas: ['woods'], hp: 14, atk: 7, def: 0, xp: 7, gold: [1, 3], w: 11, h: 32, spawn: 'edge', touch: 0, weak: ['holy', 'fire', 'slash'], reel: 8,
+    name: 'Lycan Whelp', areas: ['woods'], hp: 14, atk: 7, def: 0, xp: 7, gold: [1, 3], w: 10, h: 26, spawn: 'edge', touch: 0, weak: ['holy', 'fire', 'slash'], reel: 8,
     // The perch drop has a warning. One committed snap, then a chance to retaliate.
     think(e, F) {
       if (e.perch) {
         e.noNav = true;
         if (e.state === 'watch') {
-          if (!F.done(e)) return;
+          if (!F.done(e) || since(e) < 19) return;
           e.perch = null; e.noNav = false; e.y += 4; F.jump(e, -0.5, e.face * 0.7);
           go(e,F,'air'); F.sfx('jump'); return;
         }

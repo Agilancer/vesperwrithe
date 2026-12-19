@@ -2,12 +2,11 @@
 // is left of the man: fur from the loins to the hock. They prowl upright, hunched, jaws open, and drop on to their hands to gallop; they sink
 // back on their haunches with one claw drawn behind the shoulder and rake it across him; they crouch and spring; they
 // throw their heads back to howl. The Moonhowler is the old one who waits at the ford, maned and scarred, a broken
-// manacle still on his wrist; the smaller whelp has its own hunched gait and snap.
+// manacle still on his wrist; the whelp is a young wolf-thing that has not stood up yet.
 // Drawn on the werewolf's own body (_lycan_rig.mjs) with the heads of _lycan_heads.mjs.
-import { whelp } from './_whelp.mjs';
 import { fr, cycle, bakeFamily, S, Cc, VOID, clamp, lerp, hash } from './_elements.mjs';
-import { wolfman, LEN } from './_lycan_rig.mjs';
-import { headPal, BIG, BIGEARS } from './_lycan_heads.mjs';
+import { wolfman, LEN, PUPHANDS, PUPFEET, PUPFOOTAT } from './_lycan_rig.mjs';
+import { headPal, WHELP, BIG, BIGEARS, EARS } from './_lycan_heads.mjs';
 import { FOES_BEASTS as BE, ZOMBIE as Z, ENV } from '../palette.mjs';
 
 const dark = (R) => R.map((_, i) => R[Math.max(0, i - 1)]);
@@ -100,6 +99,33 @@ function anims(o) {
     fr(10, oA), fr(10, oB), fr(10, oA), fr(10, oB),
     fr(10, { hip: [0, H - 2], lean: 12, curl: 14, nk: 44, head: 'up', jaw: 1, ears: 'back', hack: 1.2, an: [-10, 30], af: [14, 34], fn: [10, 0, 0], ff: [-11, 0, 0], tl: [124, 4] }),
   ] };
+  // ---- the whelp's own: it has not stood up yet, so it waits, flinches, yips and dies on four feet
+  if (o.quad) {
+    const four = { hip: [-6, 27], lean: 54, curl: 26, nk: 64, head: 'level', jaw: 0, ears: 'fwd', hack: 1, anT: [15, 0.6, 1], afT: [20, 0.6, 1], hn: 'plant', hf: 'plant', fn: [-1, 0, 0], ff: [-8, 0, 0], tl: [116, 7, 3] };
+    // the lope: half up, on its knuckles, a hand and the foot across from it together; what is on the ground goes back at its speed
+    const LD = (o.run * 24) / z, hnd = (ph) => { ph = ((ph % 1) + 1) % 1; return ph < 0.3 ? [26 - ph * LD, 0.6, 1] : tr(ph, [[0.3, [26 - 0.3 * LD, 0.6, 1]], [0.55, [6, 9, 1]], [0.85, [24, 8, 1]], [1, [26, 0.6, 1]]]); };
+    const fot = (ph) => { ph = ((ph % 1) + 1) % 1; return ph < 0.3 ? [6 - ph * LD, 0, ph > 0.18 ? (ph - 0.18) * 250 : 0] : tr(ph, [[0.3, [6 - 0.3 * LD, 0, 30]], [0.5, [-20, 9, 70]], [0.8, [-2, 8, 0]], [1, [6, 0, 0]]]); };
+    const lope = { loop: true, speed: o.run, frames: cycle(6, 4, (t) => ({ ...four, hip: [-6, 27.5 + 2.2 * Math.abs(S(t))], lean: 56 + 5 * S(t * 2), curl: 24, nk: 66, jaw: 1, ears: 'back', anT: hnd(t), afT: hnd(t + 0.5), fn: fot(t + 0.5), ff: fot(t), tl: [122 + 10 * S(t * 2 - 0.2), 7, 3], sw: S(t * 2 - 0.2) })) };
+    const sit = { ...four, hip: [-9, 15], lean: 40, curl: 8, nk: 4, head: 'howl', jaw: 1, ears: 'back', anT: [8, 0.6, 1], afT: [12, 0.6, 1], fn: [-3, 0, 0], ff: [-8, 0, 0], tl: [128, 16, 6] };   // sat back, the tail curled down and round
+    const flat = { ...lie, hip: [-12, 6.4], anT: [22, 1, 1], afT: [18, 2.6, 1], fn: [-32, 1.4, 86], ff: [-36, 3, 82] };
+    const q = {
+      idle: { loop: true, frames: [fr(12, four), fr(10, { ...four, hip: [-6, 26.6], br: 0.6, tl: [117, 7, 3.2] }), fr(12, { ...four, hip: [-6, 26.3], br: 1, jaw: 1, ears: 'back', nk: 68, tl: [119, 7, 3.4] }), fr(10, { ...four, hip: [-6, 26.7], br: 0.5, jaw: 1, tl: [117, 7, 3.1] })] },
+      move: lope, run,
+      // the snap, low and fast: flat on its hocks, muzzle down (held), the jaws open, in along the ground, shut
+      attack: { hit: [2, 3], box: o.rakeBox, frames: [fr(8, low), fr(4, { ...low, hip: [-10, H - 14], jaw: 1, nk: 96 }), fr(3, { ...bite.frames[2].p, sm: { c: [30, 20], r: 11, a: [200, 352], ky: 0.3, w: 3.4 } }), fr(5, snap), fr(8, { ...four, hip: [-4, 24], jaw: 1, ears: 'back' })] },
+      howl: { hit: 3, frames: [fr(6, { ...four, hip: [-10, 21], lean: 70 }), fr(6, { ...sit, head: 'up', nk: 30, jaw: 0, hip: [-9, 17], lean: 54 }), fr(6, { ...sit, jaw: 0 }), fr(10, sit), fr(10, { ...sit, hy: -1, br: 1, tl: [132, 17, 6] }), fr(10, sit), fr(10, { ...sit, hy: -1, br: 1, tl: [132, 17, 6] }), fr(10, { ...four, hip: [-10, 22], lean: 74, jaw: 1 })] },
+      hurt: { frames: [fr(3, { ...four, hip: [-14, 24], lean: 76, curl: -4, nk: 20, head: 'up', jaw: 1, ears: 'flat', hack: 2, anT: [10, 5, 1], afT: [15, 3, 1], hn: 'splay', hf: 'splay', tl: [110, -6, 0] }), fr(8, { ...four, hip: [-13, 20], lean: 66, curl: 10, nk: 14, head: 'up', jaw: 1, ears: 'flat', tl: [78, -8, 0] }), fr(5, four)] },
+      death: { frames: [fr(5, { ...four, hip: [-14, 26], lean: 70, curl: -6, nk: 10, head: 'up', jaw: 1, ears: 'flat', hack: 2, anT: [8, 8, 1], afT: [13, 6, 1], hn: 'splay', hf: 'splay', tl: [110, -6, 0] }), fr(7, { ...four, hip: [-12, 17], lean: 86, nk: 76, jaw: 1, ears: 'flat', tl: [150, 2, 0] }), fr(6, { ...flat, hip: [-12, 9] }), fr(30, flat), ...melt(fr(5, flat))] },
+    };
+    return { ...q, crouch: { frames: [fr(6, { ...coil, hip: [-4, 21], lean: 52, curl: 28, tl: [180, 6] }), fr(10, { ...coil, gl: 'e' })] }, air: { loop: true, hit: [0, 1], box: o.airBox, frames: [fr(5, { ...fly, hip: [-15, 33], an: [48, 44], af: [30, 50] }), fr(5, { ...fly, hip: [-15, 33], an: [56, 38], af: [38, 44], fn: [-26, 17, 88], tl: [180, -6] })] },
+      pland: { frames: [fr(4, { ...coil, hip: [-3, 17], lean: 70, curl: 24, jaw: 0, tl: [150, -4] }), fr(8, { ...coil, hip: [-5, 19], lean: 56, hack: 1, tl: [190, 6] }), fr(6, four)] },
+      // the traversal hop, on four feet: bunched over its hands, stretched out rising, the forelegs reaching down for the floor
+      jump: { frames: [
+        fr(6, { ...four, hip: [-6, 20], lean: 62, curl: 30, nk: 72, ears: 'back', hack: 1.4, anT: [15, 0.6, 1], afT: [20, 0.6, 1], fn: [-2, 0, -8], ff: [-8, 0, -8], tl: [150, 6, 3] }),
+        fr(6, { ...four, anT: undefined, afT: undefined, hip: [-8, 29], lean: 64, curl: 4, nk: 74, jaw: 1, ears: 'flat', an: [70, 32], af: [52, 42], hn: 'splay', hf: 'splay', fn: [-25, 14, 84], ff: [-29, 11, 88], tl: [178, -4, 0] }),
+        fr(6, { ...four, hip: [-7, 29], lean: 44, curl: 30, nk: 58, jaw: 1, ears: 'back', hack: 1.4, anT: [21, 3, 1], afT: [26, 6, 1], hn: 'splay', hf: 'splay', fn: [-8, 10, 44], ff: [-13, 13, 62], tl: [138, 7, 2] })] },
+      land: { frames: [fr(4, { ...four, hip: [-5, 20], lean: 66, curl: 32, nk: 72, jaw: 1, ears: 'back', hack: 1.6, anT: [17, 0.6, 1], afT: [22, 0.6, 1], fn: [-1, 0, 0], ff: [-7, 0, 0], tl: [152, 6, 3] }), fr(6, { ...four, hip: [-6, 25], ears: 'back' })] } };
+  }
   return {
     // the breath: the root holds its pixel and the trunk its angle (nothing boils); the chest fills, the body lifts one pixel at the top of it, the claws open, the tail swings
     idle: { loop: true, frames: [fr(14, { tl: [96, 5, 4] }), fr(10, { br: 0.5, tl: [100, 7, 6.4], an: [base.an[0] - 3, base.an[1] + 3], hy: -0.5, jaw: 0 }), fr(14, { py: 1, br: 1, ears: 'back', hack: 1, tl: [108, 7, 5], an: [base.an[0] - 6, base.an[1] + 6], af: [base.af[0] - 3, base.af[1] + 3], hn: 'splay', jaw: 0 }), fr(10, { br: 0.5, tl: [106, 4, 3], an: [base.an[0] - 3, base.an[1] + 3], hy: -0.5 })] },
@@ -146,6 +172,15 @@ function anims(o) {
 
 const BASE = { hip: [0, 37], lean: 14, curl: 28, nk: 62, head: 'level', jaw: 1, ears: 'fwd', an: [-4, 30], af: [32, 30], hn: 'hang', hf: 'hang', fn: [7, 0, 0], ff: [-8, 0, 0], tl: [100, 6, 5], hack: 0.6, br: 0 };
 const BASE_OLD = { ...BASE, lean: 8, curl: 26, nk: 54, an: [10, 30], af: [34, 34] };   // he stands taller
+const PUP_BASE = { ...BASE, hip: [-6, 27], lean: 54, curl: 26, nk: 64, jaw: 0, hack: 1, anT: [15, 0.6, 1], afT: [20, 0.6, 1], hn: 'plant', hf: 'plant', fn: [-1, 0, 0], ff: [-8, 0, 0], tl: [116, 7, 3] };
+// the adults' grey all over, the breast a step paler; an adult's hands and feet on a body two thirds the size
+// its ears: the grown ones cut down three rows
+const PUPEARS = Object.fromEntries(Object.entries(EARS).map(([k2, E]) => [k2, k2 === 'U' || k2 === 'UF' || k2 === 'UB' ? { ...E, n: E.n.slice(3), at: [E.at[0], E.at[1] - 3], f: E.f.slice(2), fat: [E.fat[0], E.fat[1] - 2] } : E]));
+const tipUp=(H,sh)=>{const f=(rows)=>{const w=Math.max(...rows.map((r)=>r.length)),out=Array.from({length:rows.length+10},()=>Array(w).fill('.'));rows.forEach((r,y)=>[...r].forEach((c,x)=>{out[y+7+Math.round((x-4)*sh)][x]=c;}));return out.map((r)=>r.join(''));},at=(q)=>[q[0],q[1]+7+Math.round((q[0]-4)*sh)];return{pivot:at(H.pivot),earN:at(H.earN),earF:at(H.earF),neck:.8,shut:f(H.shut),open:f(H.open)};};
+const PUPHEADS = { ...WHELP, howl: tipUp(WHELP.up, -0.3) };
+const PUP = kind('wh', BE.wolf, { z: 0.66, si: 4, SD: BE.crow, sdi: 3, bi: 5, rim: BE.crow[5], pup: true, sleek: true, heads: PUPHEADS, head: { lift: 2 }, hackle: 0.5, lw: 0.74, aw: 0.92, ears: PUPEARS, waist: 8, wide: 0.8, neckW: 10, tailK: 0.9,
+  hands: PUPHANDS, feet: PUPFEET, footAt: PUPFOOTAT, plantAt: [2, 1], handK: 0.3,
+  L: { ...LEN, lumbar: 11, chest: 13, ua: 18.5, fa: 18.5, th: 13, sh: 16, mt: 10, neck: 6 } });
 // the end of a death: what lies there breaks up in chunks three pixels square, from the top down (no checker)
 const melt = (last, n = 3) => Array.from({ length: n }, (_, j) => ({ ...last, o: { melt: (j + 1) / (n + 1) } }));
 const draw = (K) => (k, p, o) => { const g = wolfman(k, K, p); if (o && o.melt) { const im = k.F.img, b = im.bounds(); if (b) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (hash((x / 3) | 0, (y / 3) | 0, 7) < o.melt * (1.25 - 0.5 * (y - b.y) / b.h)) im.px(x, y, 0); } return g; };
@@ -258,7 +293,8 @@ export const KINDS = {
   // the old one, black, half again the lycan's weight and a head taller: a silver mane, a torn ear, a scar across an
   // eye gone moon-pale, the manacle they once held him by still on his wrist. His howl brings the wolves.
   moonhowler: { name: 'Moonhowler', cell: [304, 256, 136, 224], base: BASE_OLD, draw: draw(OLD), anims: () => anims({ base: BASE_OLD, z: 1.3, old: true, walk: 0.542, run: 2.8, rakeBox: [6, -112, 58, 112], airBox: [-4, -70, 60, 60] }) },
-  lycanwhelp: whelp,
+  // a young wolf-thing that has not stood up yet: lean, leggy, all ears and paws, the tail carried low, its hackles up
+  lycanwhelp: { name: 'Lycan Whelp', cell: [160, 112, 72, 96], base: PUP_BASE, draw: draw(PUP), anims: () => anims({ base: PUP_BASE, quad: true, z: 0.66, nr: 6, walk: 0.3, run: 2.2, rakeBox: [8, -24, 30, 24], biteBox: [8, -24, 30, 24], airBox: [-1, -26, 22, 22] }) },
 };
 
 
