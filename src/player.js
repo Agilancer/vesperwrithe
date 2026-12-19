@@ -146,6 +146,9 @@ function backAt(p, bottom = p.y) {
 }
 export function updatePlayer() {
   const p = G.player, s = G.save, H = ART.atlases.hero, A = H.anims;
+  // A captor must renew its front layer every tick. Losing it to a
+  // room transition or stun can never leave a claw attached.
+  p.clasp = null;
   p.at++; if (p.inv > 0) p.inv--; if (p.flash > 0) p.flash--; if (p.dashCd > 0) p.dashCd--; if (p.dropT > 0) p.dropT--; if (p.swingT > 0) p.swingT--;
   if (p.dead) { p.dead++; p.vx *= p.onGround ? 0.8 : 0.985; }
   const crouching = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch');
@@ -480,4 +483,6 @@ export function drawPlayer(ctx, cx, cy) {
   cy -= p.onGround ? Math.round(p.td) - daisLift(p.x, p.y) : 0;   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its dais
   drawTails(ctx, p, cx, cy);
   paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : null);
+  const c = p.clasp;
+  if (c) draw(ctx, c.atlas, c.frame, c.x - cx, c.y - cy, c.flip);
 }
