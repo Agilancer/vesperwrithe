@@ -1,0 +1,3086 @@
+{
+ "note": "The woods art library; see docs/WOODS_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "fir_ridge_haze": {
+    "title": "Far ridge of conifer teeth under moon haze",
+    "w": 512,
+    "h": 208
+   },
+   "far_oakwood": {
+    "title": "Far oakwood in blue-grey with mist between the boles",
+    "w": 512,
+    "h": 224
+   },
+   "trunk_colonnade": {
+    "title": "Mid trunk colonnade over a mist floor",
+    "w": 512,
+    "h": 256
+   },
+   "canopy_below": {
+    "title": "Dense canopy from below, black with moon holes",
+    "w": 512,
+    "h": 192
+   },
+   "valley_mist": {
+    "title": "Moonlit mist bank over a river valley",
+    "w": 512,
+    "h": 224
+   },
+   "river_reach": {
+    "title": "River reach with reflected moon and far willows",
+    "w": 512,
+    "h": 208
+   },
+   "hills_cabin_window": {
+    "title": "Rolling hills, a tree line and a far lit window",
+    "w": 512,
+    "h": 224
+   },
+   "gallows_ridge": {
+    "title": "Gallows Hill ridge with the hanging tree",
+    "w": 512,
+    "h": 232
+   },
+   "fir_dusk_seam": {
+    "title": "Fir stand at dusk with a red-orange sky seam",
+    "w": 512,
+    "h": 232
+   },
+   "hollow_slope": {
+    "title": "The hollow's slope: roots and fallen trunks",
+    "w": 512,
+    "h": 240
+   },
+   "willow_curtain": {
+    "title": "Willow curtain of fronds before still water",
+    "w": 512,
+    "h": 232
+   },
+   "thorn_thicket": {
+    "title": "Bare winter-black thorn thicket",
+    "w": 512,
+    "h": 216
+   },
+   "storm_moon": {
+    "title": "Storm clouds with a thin moon over the tree line",
+    "w": 512,
+    "h": 208
+   },
+   "star_canopy": {
+    "title": "Star-field through canopy gaps",
+    "w": 512,
+    "h": 192
+   },
+   "alder_carr": {
+    "title": "Fog-drowned alder carr",
+    "w": 512,
+    "h": 232
+   },
+   "stump_clearing": {
+    "title": "Sawn-down clearing with stumps, a hut and mist",
+    "w": 512,
+    "h": 256
+   },
+   "burnt_pines_glow": {
+    "title": "Burnt pines with the far city glow",
+    "w": 512,
+    "h": 232
+   },
+   "phobos_wall": {
+    "title": "Phobos's wall and gate towers across the burnt ground",
+    "w": 512,
+    "h": 240
+   },
+   "wild_orchard": {
+    "title": "Orchard rows gone wild with a broken fence",
+    "w": 512,
+    "h": 224
+   },
+   "mill_pond": {
+    "title": "Mill-pond with the far mill and its wheel",
+    "w": 512,
+    "h": 232
+   },
+   "birch_grove": {
+    "title": "Ghostly birch grove in three ranks of mist",
+    "w": 512,
+    "h": 240
+   },
+   "bat_sky": {
+    "title": "Bats wheeling over a ridge of firs",
+    "w": 512,
+    "h": 208
+   },
+   "crow_field": {
+    "title": "Crows rising over a field edge with stooks",
+    "w": 512,
+    "h": 216
+   },
+   "reed_heron": {
+    "title": "Reed beds and a heron in the shallows",
+    "w": 512,
+    "h": 216
+   },
+   "sil_tall_tree": {
+    "title": "A single tall oak",
+    "w": 512,
+    "h": 256
+   },
+   "sil_twisted_pair": {
+    "title": "A pair of twisted oaks",
+    "w": 512,
+    "h": 240
+   },
+   "sil_snag_crow": {
+    "title": "A snag with crows",
+    "w": 512,
+    "h": 224
+   },
+   "sil_treeline_gap": {
+    "title": "Tree line with a gap and stumps",
+    "w": 512,
+    "h": 192
+   },
+   "sil_leaning_pine": {
+    "title": "Two leaning pines",
+    "w": 512,
+    "h": 240
+   },
+   "sil_bramble_hedge": {
+    "title": "Bramble hedge of arching canes",
+    "w": 512,
+    "h": 160
+   },
+   "sil_fence_line": {
+    "title": "Post-and-rail fence with a broken rail",
+    "w": 512,
+    "h": 160
+   },
+   "sil_gallows": {
+    "title": "A gallows with a noose and a crow",
+    "w": 512,
+    "h": 256
+   },
+   "sil_reeds": {
+    "title": "Reeds and bulrushes",
+    "w": 512,
+    "h": 160
+   },
+   "sil_far_cabin_smoke": {
+    "title": "A far cabin with smoke among firs",
+    "w": 512,
+    "h": 192
+   },
+   "sil_cairn_row": {
+    "title": "A row of cairns and a standing stone",
+    "w": 512,
+    "h": 160
+   },
+   "sil_bridge_truss": {
+    "title": "A timber bridge truss on piers",
+    "w": 512,
+    "h": 192
+   }
+  },
+  "surfaces": {
+   "oak_bark_plates": {
+    "title": "Oak bark: deep-fissured plates",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "birch_bark": {
+    "title": "Birch bark: peeling paper strips, dark lenticels",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "alder_bark": {
+    "title": "Alder bark: narrow corky ridges, few cross-cracks",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "yew_flakes": {
+    "title": "Yew bark: long narrow lifting flakes",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "moss_furred_trunk": {
+    "title": "Trunk mossed thickly on one flank",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cabin_log_courses": {
+    "title": "Weathered log wall, courses chinked with mud",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "split_log_palisade": {
+    "title": "Split-log palisade lashed to its rails",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "plank_wall_gaps": {
+    "title": "Rough upright boards, gaps with the night showing",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "wattle_daub_bays": {
+    "title": "Wattle and daub in timber bays, daub falling out",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "hewn_beam_adze": {
+    "title": "Hewn timber: adze bites, mortise, pegs",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "turf_sod_wall": {
+    "title": "Turf wall: stacked sods, roots and grass fringes",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "lichen_boulder_face": {
+    "title": "Boulder face: moonlit facets, long cracks, lichen crusts",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "clay_bank_strata": {
+    "title": "River-cut bank: clay, silt and gravel bands",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "river_stone_mill_wall": {
+    "title": "Mill wall: coursed river cobbles in clay",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cordwood_ends": {
+    "title": "Cordwood wall: sawn log ends set in clay",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fungus_shelf_trunk": {
+    "title": "Trunk with clustered bracket fungi",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "leaf_litter": {
+    "title": "Leaf litter drifted against roots",
+    "w": 256,
+    "h": 256,
+    "kind": "floor"
+   },
+   "peat_mud_puddles": {
+    "title": "Black peat mud with sky-holding puddles and prints",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "root_mat": {
+    "title": "Root mat: interlaced roots over leaf-mould",
+    "w": 256,
+    "h": 256,
+    "kind": "floor"
+   },
+   "moss_cushions": {
+    "title": "Moss cushions of mixed sizes",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "silt_pebbles_ripples": {
+    "title": "River silt: ripples, wet pebbles, reed litter",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "pine_needles": {
+    "title": "Pine needles: fallen bough tips in layers over dark duff",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "plank_deck_gaps": {
+    "title": "Bridge deck: weathered boards, gaps, nails",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "cart_rut_path": {
+    "title": "Track: wheel ruts, hoof-pocked ridge, grass verge",
+    "w": 256,
+    "h": 256,
+    "kind": "floor"
+   },
+   "canopy_underside": {
+    "title": "Canopy from beneath: limbs, twigs, leaf clumps, sky",
+    "w": 256,
+    "h": 256,
+    "kind": "ceiling"
+   },
+   "root_soil_ceiling": {
+    "title": "Soil under a root-bound bank, roots hanging through",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "rafter_boards_soot": {
+    "title": "Cabin roof from within: rafters, boards, soot",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "turf_roof_laths": {
+    "title": "Under a turf roof: hazel laths, soil, rootlets",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "rock_shelter_strata": {
+    "title": "Rock shelter roof: overhanging strata, drip streaks",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "bramble_tangle": {
+    "title": "Bramble tangle overhead: canes, leaves, thorns",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "stair_root_steps": {
+    "title": "Root steps: a living root over each tread, earth risers",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_half_log_steps": {
+    "title": "Half-log treads on driven stakes",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_bank_slab_steps": {
+    "title": "Stone slabs let into a bank",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_plank_riser_steps": {
+    "title": "Plank treads, riser boards, stringer posts",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_stump_steps": {
+    "title": "Sawn stumps stepping up, stumps of mixed girth",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_mud_board_steps": {
+    "title": "Mud treads behind riser boards and pegs",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   }
+  },
+  "plats": {
+   "oak_bough": {
+    "title": "Oak bough, mossed, one end snapped",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "birch_limb": {
+    "title": "Thin birch limb with peeling bark",
+    "h": 12,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "forked_branch": {
+    "title": "Bough with a lower fork sawn off",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "root_arch_span": {
+    "title": "Root arching over a hollow, legs into the soil",
+    "h": 44,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "buttress_root": {
+    "title": "Buttress root flaring from a trunk",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "fallen_log_barked": {
+    "title": "Fallen log, bark on, split ends",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rotten_log_fungus": {
+    "title": "Rotten log with a bracket fungus",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hollow_log_slit": {
+    "title": "Hollow log split along its flank",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "stump_sawn": {
+    "title": "Sawn stump with axe notches",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rock_ledge_lichen": {
+    "title": "Rock ledge, strata and lichen rosettes",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "boulder_shelf": {
+    "title": "Boulder with a flat shoulder, cracked and lichened",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "riverbank_lip": {
+    "title": "River-bank lip: clay bands, roots, undercut",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "stepping_stone": {
+    "title": "Stepping stone in the shallows",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "slate_slab": {
+    "title": "Slate slab on two footing stones",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "plank_bridge": {
+    "title": "Plank bridge on a stringer, stone sills",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "plank_bridge_broken": {
+    "title": "Plank bridge with snapped boards hanging",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "log_bridge_lashed": {
+    "title": "Two logs lashed, earth heaped at the ends",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mill_beam_banded": {
+    "title": "Hewn oak mill beam with iron bands",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mill_flume_walk": {
+    "title": "Mill flume: walking board over a stained trough",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "mill_wheel_rim": {
+    "title": "Mill-wheel rim: board, shrouds, spokes",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "roof_turf": {
+    "title": "Turf roof eave over birch bark and rafter ends",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "roof_shingle": {
+    "title": "Shingled eave with rafter tails",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "leanto_boughs": {
+    "title": "Lean-to roof of boughs on lashed poles",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "tent_ridge": {
+    "title": "Poachers' tent: ridge pole and hanging canvas folds",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "wagon_wrecked": {
+    "title": "Wrecked wagon bed, stove-in board, hub and axle",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "sacks_on_pallet": {
+    "title": "Tied sacks on a pallet over log blocks",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "stockade_walk": {
+    "title": "Stockade fighting-step: boards, beam, posts, brace",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ferry_deck": {
+    "title": "Ferry raft: deck, lashed logs, waterline",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "gibbet_arm": {
+    "title": "Gibbet arm: strapped beam, upright, brace, empty hook",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "watch_platform_lashed": {
+    "title": "Watch platform: lashed poles, bearer, uprights",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rope_bridge_span": {
+    "title": "Rope bridge: boards on a foot rope and a guide rope",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hung_plank": {
+    "title": "Plank slung from ropes in slings",
+    "h": 10,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hung_log_slings": {
+    "title": "Bark-on log in two rope slings",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rope_swing_seat": {
+    "title": "Swing seat: board with drilled holes and knots",
+    "h": 12,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "wicker_basket": {
+    "title": "Wicker basket platform, rim and woven body",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "iron_cage_top": {
+    "title": "Iron cage top: cap plate, bars, hoop, lock plate",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hoist_plank_block": {
+    "title": "Hoist plank with a pulley block and hook",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hung_beam_tree": {
+    "title": "Squared beam in rope slings, bark left on its edge",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "hung_gangway": {
+    "title": "Gangway board with cleats, bands and a bridle rope",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "lashed_raft": {
+    "title": "Three peeled logs lashed in a raft, hung level",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   }
+  },
+  "bgobj": {
+   "great_oak_hollow": {
+    "title": "Great oak with a hollow and a root plate",
+    "w": 394,
+    "h": 336,
+    "anchor": [
+     197,
+     336
+    ],
+    "strakers": 5.25
+   },
+   "dead_oak_antlers": {
+    "title": "Dead oak with antler limbs",
+    "w": 336,
+    "h": 332,
+    "anchor": [
+     168,
+     332
+    ],
+    "strakers": 5.19
+   },
+   "twin_birch": {
+    "title": "Twin birch from one root",
+    "w": 192,
+    "h": 251,
+    "anchor": [
+     96,
+     251
+    ],
+    "strakers": 3.92
+   },
+   "split_elm": {
+    "title": "Split elm with a broken stem",
+    "w": 216,
+    "h": 346,
+    "anchor": [
+     108,
+     346
+    ],
+    "strakers": 5.41
+   },
+   "fallen_giant": {
+    "title": "The fallen giant and its root plate",
+    "w": 332,
+    "h": 183,
+    "anchor": [
+     166,
+     183
+    ],
+    "strakers": 2.86
+   },
+   "old_willow_pool": {
+    "title": "Old willow dipping into a pool",
+    "w": 293,
+    "h": 195,
+    "anchor": [
+     146,
+     195
+    ],
+    "strakers": 3.05
+   },
+   "lightning_snag": {
+    "title": "Lightning-struck snag with a pale scar",
+    "w": 175,
+    "h": 339,
+    "anchor": [
+     87,
+     339
+    ],
+    "strakers": 5.3
+   },
+   "fir_lantern": {
+    "title": "Fir with a lantern hung at 96",
+    "w": 116,
+    "h": 321,
+    "flames": [
+     [
+      83,
+      216
+     ]
+    ],
+    "anchor": [
+     58,
+     321
+    ],
+    "strakers": 5.02
+   },
+   "woodcutter_cabin": {
+    "title": "Woodcutter's cabin with a lit window",
+    "w": 292,
+    "h": 208,
+    "flames": [
+     [
+      175,
+      142
+     ]
+    ],
+    "anchor": [
+     146,
+     208
+    ],
+    "strakers": 3.25
+   },
+   "hunter_lodge": {
+    "title": "Hunter's lodge with a porch and antler rack",
+    "w": 260,
+    "h": 204,
+    "anchor": [
+     130,
+     204
+    ],
+    "strakers": 3.19
+   },
+   "poacher_stockade_hut": {
+    "title": "Poachers' stockaded hut",
+    "w": 402,
+    "h": 143,
+    "anchor": [
+     201,
+     143
+    ],
+    "strakers": 2.23
+   },
+   "ruined_cottage": {
+    "title": "Ruined cottage with the roof fallen in",
+    "w": 272,
+    "h": 202,
+    "anchor": [
+     136,
+     202
+    ],
+    "strakers": 3.16
+   },
+   "mill_whole": {
+    "title": "The mill, whole, with its wheel and flume, the race pouring over the wheel",
+    "w": 392,
+    "h": 251,
+    "anchor": [
+     196,
+     251
+    ],
+    "strakers": 3.92
+   },
+   "mill_ruin_gable": {
+    "title": "A ruined mill's stone gable",
+    "w": 272,
+    "h": 192,
+    "anchor": [
+     136,
+     192
+    ],
+    "strakers": 3
+   },
+   "bridge_piers_arch": {
+    "title": "Ruined bridge piers with one arch standing",
+    "w": 418,
+    "h": 144,
+    "anchor": [
+     209,
+     144
+    ],
+    "strakers": 2.25
+   },
+   "bridge_fallen_deck": {
+    "title": "Fallen bridge: the deck sagging into the river",
+    "w": 402,
+    "h": 120,
+    "anchor": [
+     201,
+     120
+    ],
+    "strakers": 1.88
+   },
+   "standing_stones": {
+    "title": "Three mossy standing stones",
+    "w": 244,
+    "h": 118,
+    "anchor": [
+     122,
+     118
+    ],
+    "strakers": 1.84
+   },
+   "barrow_doorway": {
+    "title": "Barrow mound with a stone doorway, no leaf",
+    "w": 372,
+    "h": 139,
+    "anchor": [
+     186,
+     139
+    ],
+    "strakers": 2.17
+   },
+   "poacher_tents": {
+    "title": "Poachers' tent pair",
+    "w": 326,
+    "h": 102,
+    "anchor": [
+     163,
+     102
+    ],
+    "strakers": 1.59
+   },
+   "wagon_wreck": {
+    "title": "Covered wagon wrecked on its axle",
+    "w": 262,
+    "h": 112,
+    "anchor": [
+     131,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "shrine_niche": {
+    "title": "Wayside shrine: a niche on a post",
+    "w": 112,
+    "h": 123,
+    "flames": [
+     [
+      68,
+      48
+     ]
+    ],
+    "anchor": [
+     56,
+     123
+    ],
+    "strakers": 1.92
+   },
+   "gibbet_crossroads": {
+    "title": "Gibbet with a hung cage and the crossroads signpost",
+    "w": 212,
+    "h": 234,
+    "anchor": [
+     106,
+     234
+    ],
+    "strakers": 3.66
+   },
+   "stone_well_roof": {
+    "title": "Stone well with a roof, windlass and bucket",
+    "w": 134,
+    "h": 113,
+    "anchor": [
+     67,
+     113
+    ],
+    "strakers": 1.77
+   },
+   "charnel_cart_pit": {
+    "title": "Charnel pit with a tipped hand cart",
+    "w": 300,
+    "h": 118,
+    "anchor": [
+     150,
+     118
+    ],
+    "strakers": 1.84
+   },
+   "ferry_landing": {
+    "title": "Ferry landing with a lantern post and a punt",
+    "w": 394,
+    "h": 140,
+    "flames": [
+     [
+      192,
+      17
+     ]
+    ],
+    "anchor": [
+     197,
+     140
+    ],
+    "strakers": 2.19
+   },
+   "rootfall_cave_mouth": {
+    "title": "Rootfall: the hollow's cave under a root arch",
+    "w": 382,
+    "h": 173,
+    "anchor": [
+     191,
+     173
+    ],
+    "strakers": 2.7
+   },
+   "giant_stump_lookout": {
+    "title": "Giant stump with a ladder and a lookout",
+    "w": 222,
+    "h": 152,
+    "anchor": [
+     111,
+     152
+    ],
+    "strakers": 2.38
+   },
+   "last_waystone_lamp": {
+    "title": "The road's last waystone with an iron lamp",
+    "w": 106,
+    "h": 134,
+    "flames": [
+     [
+      91,
+      25
+     ]
+    ],
+    "anchor": [
+     53,
+     134
+    ],
+    "strakers": 2.09
+   },
+   "gate_lamp_stumps": {
+    "title": "Phobos-side gate lamp and burnt stumps",
+    "w": 303,
+    "h": 138,
+    "flames": [
+     [
+      43,
+      17
+     ]
+    ],
+    "anchor": [
+     151,
+     138
+    ],
+    "strakers": 2.16
+   },
+   "wolf_den_boulder": {
+    "title": "Wolf den under a lichened boulder",
+    "w": 292,
+    "h": 130,
+    "anchor": [
+     146,
+     130
+    ],
+    "strakers": 2.03
+   }
+  },
+  "scenery": {
+   "bracken_clump": {
+    "title": "Clump of bracken: arching fronds in three tones from one crown",
+    "w": 46,
+    "h": 41,
+    "at": "floor",
+    "anchor": [
+     23,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "fern_cluster": {
+    "title": "Low sword-fern cluster, short fronds arching out from a rosette",
+    "w": 36,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     18,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "bramble_patch": {
+    "title": "Bramble thicket: arching thorny canes, leaf clumps and black fruit",
+    "w": 51,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     25,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "mushroom_row": {
+    "title": "A row of small brown toadstools along a moss strip (a fairy ring seen side-on)",
+    "w": 42,
+    "h": 12,
+    "at": "floor",
+    "anchor": [
+     21,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "toadstool_group": {
+    "title": "Three red-brown toadstools with pale flecks on a moss patch",
+    "w": 26,
+    "h": 14,
+    "at": "floor",
+    "anchor": [
+     13,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "fungus_stub": {
+    "title": "Rotted snag stub with tiers of bracket fungus up its east side",
+    "w": 33,
+    "h": 37,
+    "at": "floor",
+    "anchor": [
+     16,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "rotten_log": {
+    "title": "Long rotten log, soft punk wood showing, moss over the crown, a hollow at the broken end",
+    "w": 72,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     36,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "branch_pile": {
+    "title": "Heap of dead boughs and sticks criss-crossed, dry leaves caught in it",
+    "w": 58,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     29,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "log_stack": {
+    "title": "Stack of cut logs, three tiers, held between two stakes and corded",
+    "w": 56,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     28,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "chopping_block": {
+    "title": "Rooted oak chopping block, its face scored, a hatchet bitten into the top",
+    "w": 37,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     18,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "woodpile_shed": {
+    "title": "Firewood rack: end-on split logs racked between two posts under a mossy plank roof",
+    "w": 66,
+    "h": 58,
+    "at": "floor",
+    "anchor": [
+     33,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sawhorse_plank": {
+    "title": "Sawhorse with a rough plank half-ripped, sawdust and the saw leaning on it",
+    "w": 62,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     31,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "rain_barrel": {
+    "title": "Open stave barrel, hooped in iron, brim-full of rain water",
+    "w": 32,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     16,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "barrel_pair": {
+    "title": "Two stave barrels of different sizes standing together, mossed",
+    "w": 61,
+    "h": 37,
+    "at": "floor",
+    "anchor": [
+     30,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "crate_sacking": {
+    "title": "Slatted crate with sacking thrown over its top",
+    "w": 32,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     16,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sack_heap": {
+    "title": "Heap of four burlap sacks, tied, grain spilt at their foot",
+    "w": 56,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     28,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "camp_fire": {
+    "title": "Poachers' cook fire: fieldstone ring, crossed logs, embers and a live flame",
+    "w": 44,
+    "h": 37,
+    "flames": [
+     [
+      22,
+      19
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     22,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "tripod_pot": {
+    "title": "Iron cooking pot hung by a chain from a lashed three-pole tripod over a small fire",
+    "w": 31,
+    "h": 55,
+    "flames": [
+     [
+      15,
+      46
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     15,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "bedroll": {
+    "title": "Rolled blanket corded in two places on a bed of cut fir twigs",
+    "w": 48,
+    "h": 15,
+    "at": "floor",
+    "anchor": [
+     24,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "trestle_stool": {
+    "title": "Plank-on-trestles table with a tin cup and a loaf, a three-legged stool beside it",
+    "w": 57,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     28,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "hide_frame": {
+    "title": "Stretching frame of two posts and two bars with a deer hide laced into it",
+    "w": 40,
+    "h": 49,
+    "at": "floor",
+    "anchor": [
+     20,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "gin_trap": {
+    "title": "Iron gin trap sprung shut, lying flat, chained to a peg",
+    "w": 36,
+    "h": 12,
+    "at": "floor",
+    "anchor": [
+     18,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "snare_springe": {
+    "title": "Hazel springe: bent sapling, cord, peg and a wire noose low over a run",
+    "w": 34,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     17,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "fish_rack": {
+    "title": "Drying rack of two forked posts and a pole with five split fish hung by cords",
+    "w": 62,
+    "h": 49,
+    "at": "floor",
+    "anchor": [
+     31,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "net_creel": {
+    "title": "Fishing net hung to dry between two poles, cork floats, a wicker creel at the foot",
+    "w": 46,
+    "h": 69,
+    "at": "floor",
+    "anchor": [
+     23,
+     69
+    ],
+    "strakers": 1.08
+   },
+   "beached_punt": {
+    "title": "Flat-bottomed river punt hauled up the bank with a pole laid across it",
+    "w": 71,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     35,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "reed_clump": {
+    "title": "Clump of river reeds, tall blades arching, some dead and buff",
+    "w": 38,
+    "h": 50,
+    "at": "floor",
+    "anchor": [
+     19,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "bulrush_clump": {
+    "title": "Bulrush clump: four stems with brown cigar heads among sedge blades",
+    "w": 32,
+    "h": 62,
+    "at": "floor",
+    "anchor": [
+     16,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "stepping_stones": {
+    "title": "Three flat stepping stones standing out of dark water, glints between",
+    "w": 68,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     34,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "cairn_small": {
+    "title": "Waist-high cairn of five graded river stones, lichened",
+    "w": 34,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     17,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "waystone_small": {
+    "title": "Squat waystone with an incised pointing arrow and a worn bar, mossed on its north face",
+    "w": 30,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     15,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "milestone": {
+    "title": "Dressed milestone with a rounded head and a band of chiselled stroke numerals",
+    "w": 34,
+    "h": 37,
+    "at": "floor",
+    "anchor": [
+     17,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "cart_wheel_broken": {
+    "title": "Cart wheel sunk in the rut: iron tyre, snapped spokes, split hub",
+    "w": 40,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     20,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "dropped_lantern": {
+    "title": "Horn lantern fallen on its side in the leaves, put out, its oil spilled",
+    "w": 21,
+    "h": 16,
+    "at": "floor",
+    "anchor": [
+     10,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "small_bones": {
+    "title": "Scatter of small animal bones: a jaw, ribs and long bones",
+    "w": 30,
+    "h": 12,
+    "at": "floor",
+    "anchor": [
+     15,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "wolf_skull_stake": {
+    "title": "Wolf skull set on a driven stake as a warning mark",
+    "w": 20,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     10,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "scarecrow": {
+    "title": "Leaning field scarecrow on a pole and cross-bar: sack head, rag coat, straw",
+    "w": 45,
+    "h": 86,
+    "at": "floor",
+    "anchor": [
+     22,
+     86
+    ],
+    "strakers": 1.34
+   },
+   "rabbit_burrow": {
+    "title": "Grassy bank with a rabbit hole and a fan of scratched earth",
+    "w": 40,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     20,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "hunter_bench": {
+    "title": "Half-log bench on splayed legs with a rolled green cloak strapped on it",
+    "w": 58,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     29,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "molehill_row": {
+    "title": "Three molehills of fresh earth in a line",
+    "w": 55,
+    "h": 13,
+    "at": "floor",
+    "anchor": [
+     27,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "torch_stake": {
+    "title": "Roadside torch: a driven pine stake with a rag head wound on, pitch-soaked and corded, burning",
+    "w": 19,
+    "h": 89,
+    "flames": [
+     [
+      9,
+      9
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     9,
+     89
+    ],
+    "strakers": 1.39
+   },
+   "bracket_fungus_trio": {
+    "title": "Three tiers of bracket fungus growing from a trunk, lit rims, pale gills beneath",
+    "w": 35,
+    "h": 30,
+    "at": "wall",
+    "anchor": [
+     17,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "owl_hole": {
+    "title": "Hollow knot-hole in a trunk, a thick bark lip round a dark cavity",
+    "w": 26,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     13,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "woodpecker_holes": {
+    "title": "Three round woodpecker holes in a column with pale chips beneath",
+    "w": 20,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     10,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "claw_gashes": {
+    "title": "Four long claw gashes scored down a trunk, wood bright in the cuts",
+    "w": 29,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     14,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "poacher_tallies": {
+    "title": "Bark stripped smooth and knife-cut with tally strokes in fives",
+    "w": 28,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     14,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "nailed_notice": {
+    "title": "Torn scrap of paper nailed to a trunk, scrawled lines, one corner curled",
+    "w": 26,
+    "h": 35,
+    "at": "wall",
+    "anchor": [
+     13,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "antler_ward": {
+    "title": "Pair of antlers nailed to a trunk on a plank: a ward against the wood's dead",
+    "w": 42,
+    "h": 32,
+    "at": "wall",
+    "anchor": [
+     21,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "tree_lantern": {
+    "title": "Iron arm spiked into a trunk with a stay, a lit lantern hung from it",
+    "w": 27,
+    "h": 44,
+    "flames": [
+     [
+      20,
+      24
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     13,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "niche_lantern": {
+    "title": "Arched niche cut in a trunk with a lit lantern standing on its sill",
+    "w": 29,
+    "h": 44,
+    "flames": [
+     [
+      14,
+      26
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     14,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "axe_in_trunk": {
+    "title": "Felling axe bitten into a trunk, its haft drooping",
+    "w": 39,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     19,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "arrow_struck": {
+    "title": "Two arrows stuck in a trunk, fletching feathered",
+    "w": 37,
+    "h": 22,
+    "at": "wall",
+    "anchor": [
+     18,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "rope_lashing": {
+    "title": "Rope lashed in five turns round a trunk, a loose end hanging",
+    "w": 22,
+    "h": 32,
+    "at": "wall",
+    "anchor": [
+     11,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "trunk_shrine": {
+    "title": "Trunk niche with a clay saucer, a tallow stub burning, a small bone and a feather",
+    "w": 33,
+    "h": 48,
+    "flames": [
+     [
+      15,
+      30
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     16,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "feather_charm": {
+    "title": "Charm of three feathers and small bones on cords from a nail and a twig bar",
+    "w": 21,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     10,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "lichen_patch": {
+    "title": "Rosettes of grey and green lichen crusted on bark",
+    "w": 36,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     18,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "moss_drape": {
+    "title": "Thick moss cushion draped down a trunk, ragged at the lower edge",
+    "w": 34,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     17,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "cabin_shutter": {
+    "title": "Open plank shutter of battened boards, strap hinges and a latch",
+    "w": 15,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     7,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "cabin_window_lit": {
+    "title": "Cabin window in a plank frame: four small panes lit gold from within",
+    "w": 26,
+    "h": 34,
+    "flames": [
+     [
+      13,
+      16
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     13,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "lintel_antlers": {
+    "title": "Notched log lintel with a pair of antlers nailed above its centre",
+    "w": 62,
+    "h": 30,
+    "at": "wall",
+    "anchor": [
+     31,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "hoist_beam": {
+    "title": "Mill hoist beam run out of a wall on a brace, a wooden sheave, rope and a hook",
+    "w": 65,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     32,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "moss_curtain": {
+    "title": "Curtain of grey-green moss hanging in strands from a bough",
+    "w": 44,
+    "h": 72,
+    "at": "ceil",
+    "anchor": [
+     22,
+     72
+    ],
+    "strakers": 1.13
+   },
+   "vine_ropes": {
+    "title": "Three woody vines hanging from a limb, leaf clusters along them",
+    "w": 38,
+    "h": 88,
+    "at": "ceil",
+    "anchor": [
+     19,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "willow_fronds": {
+    "title": "Willow switches hanging from a bough in a thin curtain, leaflets along them",
+    "w": 58,
+    "h": 94,
+    "at": "ceil",
+    "anchor": [
+     29,
+     94
+    ],
+    "strakers": 1.47
+   },
+   "hanging_roots": {
+    "title": "Clod of earth under a root mat with pale roots dangling from it",
+    "w": 48,
+    "h": 72,
+    "at": "ceil",
+    "anchor": [
+     24,
+     72
+    ],
+    "strakers": 1.13
+   },
+   "noose_bough": {
+    "title": "Bough with a hangman's rope: seven-turn knot and the loop beneath",
+    "w": 42,
+    "h": 88,
+    "at": "ceil",
+    "anchor": [
+     21,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "mistletoe_ball": {
+    "title": "Ball of mistletoe with pale berries, hung under a twig",
+    "w": 32,
+    "h": 33,
+    "at": "ceil",
+    "anchor": [
+     16,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "wasp_nest": {
+    "title": "Grey paper wasp nest hung from a twig by a short stalk, mouth below",
+    "w": 28,
+    "h": 44,
+    "at": "ceil",
+    "anchor": [
+     14,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "bird_cage": {
+    "title": "Empty iron bird cage on a chain from a bough, the door ajar, a bone and a grey feather on its floor",
+    "w": 32,
+    "h": 66,
+    "at": "ceil",
+    "anchor": [
+     16,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "swaying_lantern": {
+    "title": "Lantern on a long chain from a bough, lit",
+    "w": 22,
+    "h": 71,
+    "flames": [
+     [
+      11,
+      54
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     11,
+     71
+    ],
+    "strakers": 1.11
+   },
+   "hung_game": {
+    "title": "Pole rail on two ropes from a bough with two hares (long black-tipped ears) and a pheasant hung from it",
+    "w": 42,
+    "h": 64,
+    "at": "ceil",
+    "anchor": [
+     21,
+     64
+    ],
+    "strakers": 1
+   },
+   "fern_tips": {
+    "title": "Dark fern fronds in the foreground, tips arching across",
+    "w": 50,
+    "h": 32,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     25,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "grass_blades": {
+    "title": "Tufts of long dark grass blades in the foreground",
+    "w": 60,
+    "h": 34,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     30,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "bramble_sprig": {
+    "title": "Sprig of bramble cane with leaves and hooked thorns crossing low",
+    "w": 45,
+    "h": 27,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "reed_stems": {
+    "title": "Thin reed stems, some with dead brown heads, drawn in front",
+    "w": 37,
+    "h": 40,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "mist_wisp": {
+    "title": "Bank of ground fog, hazed at its edges, drifting across the floor",
+    "w": 72,
+    "h": 14,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     36,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "leaf_drift": {
+    "title": "Drift of fallen oak leaves heaped against the path",
+    "w": 61,
+    "h": 12,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     30,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "root_hump": {
+    "title": "Mossy tree root arching out of the ground and back in",
+    "w": 58,
+    "h": 22,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     29,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "twig_tangle": {
+    "title": "Tangle of fallen twigs and dead leaves",
+    "w": 47,
+    "h": 22,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     23,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "stone_scatter": {
+    "title": "Scatter of five small stones in the earth",
+    "w": 52,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     26,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "nettle_clump": {
+    "title": "Clump of nettles: toothed paired leaves up thin stalks",
+    "w": 35,
+    "h": 31,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     31
+    ],
+    "strakers": 0.48
+   }
+  },
+  "large": {
+   "fallen_giant": {
+    "title": "The fallen giant: a 54 px oak trunk lying with its splintered end to the right, its torn root plate standing at the left",
+    "w": 230,
+    "h": 142,
+    "at": "floor",
+    "anchor": [
+     115,
+     142
+    ],
+    "strakers": 2.22
+   },
+   "hollow_oak": {
+    "title": "Hollow oak with a broken crown and a pointed doorway, a lantern lit inside and an offering bowl",
+    "w": 112,
+    "h": 169,
+    "flames": [
+     [
+      57,
+      124
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     56,
+     169
+    ],
+    "strakers": 2.64
+   },
+   "poachers_camp": {
+    "title": "Poachers' camp: stockade corner, patched canvas tent, cook fire on a spit, a log seat",
+    "w": 230,
+    "h": 111,
+    "flames": [
+     [
+      190,
+      87
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     115,
+     111
+    ],
+    "strakers": 1.73
+   },
+   "mill_house": {
+    "title": "Mill house front: stone ground storey with door, window and millstone, weatherboard hoist floor, shingled gable",
+    "w": 170,
+    "h": 224,
+    "at": "floor",
+    "anchor": [
+     85,
+     224
+    ],
+    "strakers": 3.5
+   },
+   "ruined_bridge": {
+    "title": "Ruined plank bridge: two stone piers, one span standing with rails, the next snapped, planks hanging on a rope and fallen into the river",
+    "w": 228,
+    "h": 105,
+    "at": "floor",
+    "anchor": [
+     114,
+     105
+    ],
+    "strakers": 1.64
+   },
+   "gibbet_signpost": {
+    "title": "Crossroads gibbet: split-oak post with three finger boards, an arm carrying two man-shaped iron cages on chains, two crows",
+    "w": 119,
+    "h": 211,
+    "at": "floor",
+    "anchor": [
+     59,
+     211
+    ],
+    "strakers": 3.3
+   },
+   "stone_ring": {
+    "title": "Standing stone ring seen side-on: five lichened stones of unequal height and an altar slab on two stumps, on a turf rim",
+    "w": 230,
+    "h": 110,
+    "at": "floor",
+    "anchor": [
+     115,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "antlered_shrine": {
+    "title": "Shrine of the antlered saint: a carved wooden saint in a pointed niche on an oak post, a shingled roof, clay lamps, offerings at the stone steps",
+    "w": 92,
+    "h": 131,
+    "flames": [
+     [
+      25,
+      69
+     ],
+     [
+      69,
+      69
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     46,
+     131
+    ],
+    "strakers": 2.05
+   },
+   "woodcutter_porch": {
+    "title": "Woodcutter's cabin front: notched log wall, a doorway 40 x 72 under a porch hood, a lit window, a stone chimney, firewood racked",
+    "w": 176,
+    "h": 170,
+    "flames": [
+     [
+      138,
+      114
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     88,
+     170
+    ],
+    "strakers": 2.66
+   },
+   "ferry_landing": {
+    "title": "Ferry landing: timber staging on piles, a lamp-post with a lit lantern, a log raft with a pole rail and punting pole, moored",
+    "w": 230,
+    "h": 135,
+    "flames": [
+     [
+      98,
+      30
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     115,
+     135
+    ],
+    "strakers": 2.11
+   },
+   "barrow_door": {
+    "title": "Barrow door: a turf mound with a stone trilithon, a lintel cut with branching roots, a slab door half across the dark opening",
+    "w": 180,
+    "h": 115,
+    "at": "floor",
+    "anchor": [
+     90,
+     115
+    ],
+    "strakers": 1.8
+   },
+   "waystation": {
+    "title": "Last waystation: a dressed pillar with a bell-shaped lamp on an iron post (the save shrine) beside an old stone circle with two fire bowls (the teleport)",
+    "w": 230,
+    "h": 135,
+    "flames": [
+     [
+      81,
+      23
+     ],
+     [
+      124,
+      34
+     ],
+     [
+      192,
+      26
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     115,
+     135
+    ],
+    "strakers": 2.11
+   }
+  },
+  "extras": {
+   "leaf_drift": {
+    "title": "Drift of oak leaves banked against the wind",
+    "w": 39,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "acorn_husks": {
+    "title": "Acorns and split husks under the oak",
+    "w": 26,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "peat_puddle": {
+    "title": "Black peat puddle with the cold sky in it",
+    "w": 36,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "wolf_tracks": {
+    "title": "Four wolf prints pressed in wet mud",
+    "w": 46,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "boot_prints": {
+    "title": "Boot prints in the mud, heel and sole",
+    "w": 38,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "cart_rut_mud": {
+    "title": "Cart ruts in mud with rain standing in them",
+    "w": 45,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "drag_marks": {
+    "title": "Three drag furrows ending in a heap of turned earth",
+    "w": 42,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     21,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "scuffed_litter": {
+    "title": "Leaf litter scuffed aside to bare earth",
+    "w": 27,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "moss_cushion": {
+    "title": "Moss cushion with a moon-lit crown",
+    "w": 32,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "lichen_stone": {
+    "title": "Flat stone crusted with lichen",
+    "w": 22,
+    "h": 11,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "toadstool_scatter": {
+    "title": "Dull brown toadstools in a moss tuft",
+    "w": 24,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     12,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "bone_scatter": {
+    "title": "Small bones of some animal, picked clean",
+    "w": 26,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "feather_fall": {
+    "title": "Three crow feathers on the ground",
+    "w": 21,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "fallen_needles": {
+    "title": "Drift of fallen pine needles",
+    "w": 34,
+    "h": 4,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     4
+    ],
+    "strakers": 0.06
+   },
+   "twig_scatter": {
+    "title": "Dead twigs wind-thrown on the path",
+    "w": 35,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "pebble_spill": {
+    "title": "Pebbles washed out of the bank",
+    "w": 27,
+    "h": 5,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "owl_pellets": {
+    "title": "Three owl pellets under a perch",
+    "w": 15,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     7,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "cobweb_fork": {
+    "title": "Cobweb spun in the fork of two twigs",
+    "w": 30,
+    "h": 28,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     15,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "fern_fronds": {
+    "title": "Bracken fronds lying over the path edge",
+    "w": 31,
+    "h": 14,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "root_crawl": {
+    "title": "A root creeping across the path and diving into earth",
+    "w": 46,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "claw_gashes": {
+    "title": "Three claw gashes torn in the earth",
+    "w": 26,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "ash_ring": {
+    "title": "Cold ash and charred stubs inside a ring of stones",
+    "w": 32,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     16,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "silt_streak": {
+    "title": "Wet river-silt streak drying on the bank",
+    "w": 40,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     20,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "reed_litter": {
+    "title": "Dead reed stalks lying where the flood left them",
+    "w": 36,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "cabin_frame_log": {
+    "title": "Cabin door frame: squared jambs under a round lintel log",
+    "w": 70,
+    "h": 90,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     35,
+     90
+    ],
+    "strakers": 1.41
+   },
+   "cabin_frame_plank": {
+    "title": "Plank door frame, two boards a side, nailed",
+    "w": 64,
+    "h": 88,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     32,
+     88
+    ],
+    "strakers": 1.38
+   },
+   "lintel_log": {
+    "title": "Lintel log with tenon bites and tally cuts",
+    "w": 76,
+    "h": 15,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     38,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "root_arch_frame": {
+    "title": "Arched frame of two great roots over a hollow door",
+    "w": 68,
+    "h": 89,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     34,
+     89
+    ],
+    "strakers": 1.39
+   },
+   "mill_door_frame": {
+    "title": "Mill door frame of long-and-short stone and one lintel block",
+    "w": 70,
+    "h": 90,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     35,
+     90
+    ],
+    "strakers": 1.41
+   },
+   "window_shutters": {
+    "title": "Cabin window frame with both shutters hung open",
+    "w": 56,
+    "h": 42,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     28,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "eave_boards": {
+    "title": "Shingle eave over a fascia board and rafter tails",
+    "w": 86,
+    "h": 17,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     43,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "post_caps": {
+    "title": "Two post tops: a pitched cap and a nailed cap board",
+    "w": 42,
+    "h": 24,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     21,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "bridge_rail": {
+    "title": "Bridge rail between two posts, the lower rail snapped",
+    "w": 85,
+    "h": 38,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     42,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "fence_rail": {
+    "title": "Split-rail fence bay with a dropped rail",
+    "w": 85,
+    "h": 37,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     42,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "log_corner_ends": {
+    "title": "Log cabin corner, alternate course ends proud, chinked",
+    "w": 38,
+    "h": 76,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "step_edge": {
+    "title": "Half-round log tread on stakes",
+    "w": 54,
+    "h": 12,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     27,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "birch_trunk": {
+    "title": "Birch trunk, pale bark cut with dark lenticels",
+    "w": 28,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     128
+    ],
+    "strakers": 2
+   },
+   "dead_pine": {
+    "title": "Dead pine, bark shed in patches, limbs snapped to stubs",
+    "w": 44,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     22,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "totem_post": {
+    "title": "A ward-post carved with a wolf's face under antlers",
+    "w": 34,
+    "h": 120,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     17,
+     120
+    ],
+    "strakers": 1.88
+   },
+   "gate_post": {
+    "title": "Palisade gate post with hinge straps and a bar slot",
+    "w": 38,
+    "h": 112,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "ash_sapling": {
+    "title": "Thin ash trunk leaning a little, moss at the foot",
+    "w": 24,
+    "h": 128,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     12,
+     128
+    ],
+    "strakers": 2
+   },
+   "hollow_oak": {
+    "title": "Hollow oak, a man-high mouth in the bole",
+    "w": 68,
+    "h": 130,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     34,
+     130
+    ],
+    "strakers": 2.03
+   },
+   "campfire": {
+    "title": "Campfire: a stone ring, leaning logs and a bed of coals",
+    "w": 42,
+    "h": 26,
+    "flames": [
+     [
+      21,
+      12
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     21,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "hung_lantern": {
+    "title": "Iron lantern hung on a chain from a bough stub",
+    "w": 28,
+    "h": 46,
+    "flames": [
+     [
+      14,
+      35
+     ]
+    ],
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     14,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "torch_stake": {
+    "title": "Pitch torch collared to a stake driven into a cairn",
+    "w": 18,
+    "h": 74,
+    "flames": [
+     [
+      9,
+      3
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     9,
+     74
+    ],
+    "strakers": 1.16
+   },
+   "cabin_window_glow": {
+    "title": "Cabin window lit from inside, one shutter open",
+    "w": 36,
+    "h": 42,
+    "flames": [
+     [
+      22,
+      20
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     18,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "shrine_candle": {
+    "title": "Tallow stub on an iron prick, on a stack of flat stones",
+    "w": 26,
+    "h": 30,
+    "flames": [
+     [
+      12,
+      0
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "wisp_stake": {
+    "title": "Marsh stake with a jar of cold moon-teal light hung from an iron arm (no flame point)",
+    "w": 22,
+    "h": 61,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     61
+    ],
+    "strakers": 0.95
+   }
+  }
+ }
+}

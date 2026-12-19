@@ -1,0 +1,184 @@
+// Sound: synthesised effects (sword air, wet hits, candle glass, coins), the recorded score (assets/music/, below), and
+// three small synthesised pieces kept as a fallback, played by a sequencer (plucked "harpsichord", organ pad, bass, bell).
+let ac = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, timer = null, song = null, step = 0, nextT = 0;
+export const opts = { music: 0.5, sfx: 0.8 };
+export function unlock() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC();
+  master = ac.createGain(); master.gain.value = 0.9; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+  musicGain = ac.createGain(); musicGain.gain.value = opts.music * 0.5; musicGain.connect(master); sfxGain = ac.createGain(); sfxGain.gain.value = opts.sfx; sfxGain.connect(master);
+  noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  if (song) start(song);   // a track asked for before the first touch (the title's) starts with it
+}
+const env = (g, t, a, d, peak) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+function tone(type, f0, f1, dur, vol, o = {}) { if (!ac) return; const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), g = ac.createGain(); osc.type = type; osc.frequency.setValueAtTime(f0, t); if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, o.a || 0.005, dur, vol); osc.connect(g); g.connect(o.out || sfxGain); osc.start(t); osc.stop(t + dur + 0.05); }
+function noise(dur, vol, f0, f1, q = 1, type = 'bandpass', at = 0) { if (!ac) return; const t = ac.currentTime + at, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, 0.004, dur, vol); s.connect(fl); fl.connect(g); g.connect(sfxGain); s.start(t, Math.random()); s.stop(t + dur + 0.05); }
+const SFX = {
+  swing: () => noise(0.16, 0.34, 900, 4200, 1.4), swingHeavy: () => { noise(0.3, 0.42, 300, 2600, 1.1); tone('sine', 120, 60, 0.2, 0.2); }, stab: () => noise(0.09, 0.3, 2400, 6000, 2),
+  hit: () => { noise(0.1, 0.5, 700, 180, 0.8, 'lowpass'); tone('square', 180, 60, 0.09, 0.22); }, squelch: () => { noise(0.22, 0.55, 500, 90, 3, 'lowpass'); noise(0.12, 0.25, 1800, 400, 6, 'bandpass', 0.03); tone('sine', 90, 40, 0.2, 0.3); },
+  gore: () => { noise(0.4, 0.6, 600, 60, 2, 'lowpass'); for (let i = 0; i < 4; i++) noise(0.07, 0.22, 900 + Math.random() * 900, 200, 5, 'bandpass', 0.05 + i * 0.06); tone('sine', 70, 30, 0.35, 0.4); },
+  thud: () => { tone('sine', 110, 45, 0.12, 0.3); noise(0.06, 0.2, 300, 100, 0.7, 'lowpass'); }, jump: () => noise(0.08, 0.1, 600, 1400, 1), land: () => { tone('sine', 90, 50, 0.08, 0.25); noise(0.07, 0.16, 500, 150, 0.7, 'lowpass'); },
+  step: () => noise(0.035, 0.07, 420, 160, 0.7, 'lowpass'), dash: () => noise(0.2, 0.26, 2600, 500, 0.9), hurt: () => { tone('sawtooth', 220, 70, 0.25, 0.3); noise(0.12, 0.3, 400, 120, 1, 'lowpass'); },
+  candle: () => { noise(0.08, 0.3, 3000, 1200, 3); tone('triangle', 1400, 500, 0.1, 0.12); }, coin: () => { tone('square', 1320, 0, 0.05, 0.12); tone('square', 1760, 0, 0.14, 0.12, { at: 0.05 }); },
+  vial: () => { [520, 660, 880].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.18, { at: i * 0.06 })); }, chest: () => { tone('square', 140, 90, 0.12, 0.2); noise(0.2, 0.2, 500, 2500, 1, 'bandpass', 0.1); },
+  cast: () => { tone('sine', 520, 1040, 0.16, 0.16); tone('triangle', 780, 390, 0.22, 0.1, { at: 0.04 }); }, shot: () => { noise(0.12, 0.34, 300, 5000, 1, 'bandpass', 0); tone('square', 110, 50, 0.1, 0.2); },
+  get: () => { [392, 494, 587, 784, 988].forEach((f, i) => tone('triangle', f, 0, 0.28, 0.2, { at: i * 0.075 })); }, level: () => { [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => { tone('square', f, 0, 0.3, 0.1, { at: i * 0.07 }); tone('triangle', f / 2, 0, 0.4, 0.16, { at: i * 0.07 }); }); },
+  rise: () => { noise(0.5, 0.3, 120, 500, 1.5, 'lowpass'); tone('sawtooth', 70, 110, 0.5, 0.1); }, groan: () => { const f = 90 + Math.random() * 40; tone('sawtooth', f, f * 0.7, 0.5, 0.09); tone('sawtooth', f * 1.5, f, 0.5, 0.05); },
+  tick: () => tone('square', 880, 0, 0.03, 0.08), glint: () => { tone('triangle', 2350, 2100, 0.07, 0.05); tone('sine', 3520, 3300, 0.05, 0.025, { at: 0.02 }); },
+  tell: () => { tone('sine', 82, 74, 0.5, 0.32); tone('triangle', 164, 148, 0.4, 0.09); noise(0.18, 0.12, 260, 90, 1, 'lowpass'); }, ok: () => { tone('square', 660, 0, 0.05, 0.1); tone('square', 990, 0, 0.08, 0.1, { at: 0.05 }); }, deny: () => tone('square', 140, 100, 0.15, 0.14),
+  door: () => { noise(0.5, 0.3, 200, 80, 1, 'lowpass'); tone('sine', 60, 40, 0.5, 0.3); },
+  // an oak door: iron hinges groan as it starts to move, it knocks against its stop, it slams shut
+  creak: () => { tone('sawtooth', 150, 260, 0.42, 0.05, { a: 0.05 }); tone('sawtooth', 223, 330, 0.36, 0.035, { a: 0.06, at: 0.05 }); noise(0.4, 0.08, 1100, 1700, 9, 'bandpass'); noise(0.3, 0.12, 260, 120, 1, 'lowpass', 0.12); },
+  // the smith's yard: hammer on hot iron over the anvil's ring, and the quench
+  anvil: () => { tone('triangle', 1870, 1830, 0.42, 0.06); tone('sine', 2490, 2470, 0.3, 0.035); noise(0.05, 0.16, 2600, 900, 2); tone('sine', 140, 70, 0.08, 0.12); },
+  hiss: () => { noise(1.2, 0.1, 5400, 2600, 0.7); noise(0.25, 0.08, 900, 300, 1, 'lowpass'); },
+  // an iron door squeals on dry pins, rings against its stop and clangs home; a stone one grinds
+  squeal: () => { tone('sawtooth', 410, 640, 0.4, 0.03, { a: 0.05 }); tone('square', 617, 905, 0.3, 0.012, { a: 0.08, at: 0.06 }); noise(0.36, 0.06, 2300, 3100, 11, 'bandpass'); },
+  clank: () => { tone('square', 310, 292, 0.07, 0.07); tone('triangle', 1240, 1190, 0.22, 0.04); noise(0.1, 0.18, 1800, 600, 3, 'bandpass'); },
+  clang: () => { noise(0.3, 0.45, 900, 120, 1, 'lowpass'); tone('triangle', 196, 188, 0.6, 0.16); tone('triangle', 523, 511, 0.45, 0.07); tone('sine', 70, 38, 0.3, 0.4); noise(0.1, 0.16, 3200, 1400, 5, 'bandpass', 0.01); },
+  grind: () => { noise(0.7, 0.24, 170, 90, 2, 'bandpass'); noise(0.6, 0.07, 950, 520, 3, 'bandpass', 0.04); tone('sine', 47, 40, 0.6, 0.2); },
+  knock: () => { tone('sine', 120, 60, 0.14, 0.22); noise(0.09, 0.2, 700, 180, 1, 'lowpass'); },
+  slam: () => { noise(0.45, 0.55, 420, 50, 1, 'lowpass'); tone('sine', 85, 32, 0.4, 0.55); tone('square', 58, 40, 0.12, 0.12); noise(0.12, 0.18, 2400, 900, 4, 'bandpass', 0.02); }, die: () => { [392, 370, 330, 294, 262, 196].forEach((f, i) => tone('sawtooth', f, f * 0.97, 0.5, 0.12, { at: i * 0.22 })); },
+  // the soul of a fallen lord: it climbs out of him with a rising shimmer, breaks open at the height of its rise, and when
+  // he takes it up its sparks pour back into him, each one a small high note as it lands
+  orbRise: () => { tone('sine', 330, 1320, 0.9, 0.09, { a: 0.2 }); tone('triangle', 495, 1980, 0.9, 0.04, { a: 0.25 }); noise(0.9, 0.08, 900, 5200, 4, 'bandpass'); },
+  orbBurst: () => { tone('sine', 98, 40, 0.7, 0.42); noise(0.5, 0.36, 1400, 160, 1, 'lowpass'); [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, f * 0.995, 1.1, 0.07, { at: 0.02 + i * 0.03 })); for (let i = 0; i < 7; i++) tone('sine', 2200 + Math.random() * 2400, 0, 0.12, 0.03, { at: 0.08 + i * 0.05 }); },
+  orbTake: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone('triangle', f, 0, 0.4, 0.13, { at: i * 0.055 })); noise(0.8, 0.1, 2400, 7000, 2, 'bandpass'); tone('sine', 131, 65, 0.9, 0.3); },
+  orbIn: () => tone('sine', 1800 + Math.random() * 1400, 0, 0.07, 0.035),
+  orbChime: () => { tone('sine', 2637, 0, 0.5, 0.03); tone('sine', 3136, 0, 0.4, 0.02, { at: 0.06 }); },
+  // the title's bell, struck once when a button is pressed: a low strike, its hum and two partials dying over it
+  toll: () => { tone('sine', 98, 0, 3.2, 0.34); tone('sine', 98 * 2.76, 0, 1.8, 0.1); tone('sine', 98 * 5.4, 0, 0.9, 0.04); tone('triangle', 196, 0, 1.4, 0.06); noise(0.08, 0.14, 1800, 500, 2, 'bandpass'); },
+  // a relic taken up: a low bell under a rising fifth, solemn rather than bright
+  relic: () => { tone('sine', 196, 0, 1.6, 0.3); tone('sine', 196 * 2.76, 0, 0.8, 0.06); [392, 587, 784, 1175].forEach((f, i) => tone('triangle', f, 0, 0.7 - i * 0.1, 0.12, { at: 0.12 + i * 0.09 })); noise(0.6, 0.05, 3000, 6000, 3, 'bandpass', 0.1); },
+  // a great lever hauled over a ratchet: the pawl clacks tooth by tooth, and at the end the catch drops and the chains run
+  lever: () => { for (let i = 0; i < 5; i++) { tone('square', 420 - i * 18, 300, 0.04, 0.06, { at: i * 0.11 }); noise(0.04, 0.16, 2600, 1100, 3, 'bandpass', i * 0.11); } },
+  leverHome: () => { tone('sine', 72, 36, 0.4, 0.42); noise(0.25, 0.4, 700, 90, 1, 'lowpass'); tone('triangle', 250, 240, 0.5, 0.07); noise(0.1, 0.18, 3000, 1300, 5, 'bandpass', 0.02); },
+  chainrun: () => { for (let i = 0; i < 16; i++) { noise(0.05, 0.12 * (1 - i / 20), 2000 + (i % 3) * 500, 900, 4, 'bandpass', i * 0.07); tone('square', 260 + (i % 2) * 40, 0, 0.03, 0.025, { at: i * 0.07 }); } noise(1.2, 0.12, 180, 90, 1, 'lowpass'); },
+  // a wheel turned against the weight of the water: wood creaks on its axle, the water lets go below
+  wheel: () => { tone('sawtooth', 96, 130, 0.5, 0.05, { a: 0.08 }); noise(0.5, 0.06, 900, 1400, 8, 'bandpass'); noise(0.35, 0.1, 240, 120, 1, 'lowpass', 0.1); },
+  drain: () => { noise(2.2, 0.26, 600, 140, 0.8, 'lowpass'); noise(1.6, 0.08, 2400, 900, 2, 'bandpass', 0.2); tone('sine', 55, 42, 1.6, 0.24); },
+};
+export const sfx = (name) => { if (ac && SFX[name]) SFX[name](); };
+export const voice = { tone, noise };   // core: the two voices, for sounds made elsewhere (the spells)
+
+// ---- music. Notes are semitones from D2; 0 or '.' rests. Sixteen steps to the bar.
+const hz = (n) => 73.416 * Math.pow(2, n / 12);
+const pluck = (n, t, dur, vol) => { const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = hz(n); o2.frequency.value = hz(n) * 2.003; f.type = 'lowpass'; f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(700, t + dur); env(g, t, 0.003, dur, vol); const g2 = ac.createGain(); g2.gain.value = 0.3; o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(musicGain); o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05); };
+const pad = (n, t, dur, vol) => { for (const [m, d] of [[1, 0], [2, 3], [0.5, -4]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = hz(n) * m; o.detune.value = d; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * (m === 1 ? 1 : 0.4), t + 0.25); g.gain.setValueAtTime(vol * (m === 1 ? 1 : 0.4), t + dur - 0.2); g.gain.linearRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + dur + 0.05); } };
+const bell = (n, t, vol) => { for (const [m, v] of [[1, 1], [2.76, 0.35], [5.4, 0.14]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(n) * m; env(g, t, 0.004, 2.4 / m + 0.4, vol * v); o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + 3); } };
+const bass = (n, t, dur, vol) => { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = hz(n) / 2; f.type = 'lowpass'; f.frequency.value = 420; env(g, t, 0.01, dur, vol); o.connect(f); f.connect(g); g.connect(musicGain); o.start(t); o.stop(t + dur + 0.05); };
+// chords as [root, third, fifth] above D2; each bar arpeggiates its chord in a set figure
+const CH = { Dm: [12, 15, 19], Bb: [8, 12, 15], Gm: [5, 8, 12], A: [7, 11, 14], F: [3, 7, 12], C: [10, 14, 17], Em7b5: [2, 5, 8], A7: [7, 11, 17], Am: [7, 10, 14] };
+const SONGS = {
+  // Bellmourn: the town at night, in the major, slow enough to walk to; the bell over it
+  town: { bpm: 76, bars: ['F', 'C', 'Dm', 'Bb', 'F', 'Am', 'Gm', 'C'], fig: [0, -1, 1, -1, 2, -1, 1, -1, 0, -1, 1, -1, 2, -1, 1, -1], mel: [[31, 0, 0, 0, 29, 0, 27, 0, 0, 0, 29, 0, 31, 0, 0, 0], [34, 0, 0, 0, 0, 0, 31, 0, 29, 0, 0, 0, 26, 0, 0, 0], [29, 0, 0, 0, 31, 0, 29, 0, 27, 0, 0, 0, 24, 0, 0, 0], [26, 0, 0, 0, 27, 0, 29, 0, 0, 0, 0, 0, 32, 0, 0, 0], [31, 0, 0, 0, 34, 0, 36, 0, 0, 0, 34, 0, 31, 0, 0, 0], [36, 0, 0, 0, 0, 0, 34, 0, 31, 0, 0, 0, 26, 0, 0, 0], [29, 0, 0, 0, 31, 0, 32, 0, 0, 0, 31, 0, 29, 0, 0, 0], [26, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 0, 0]], bellMel: true, padVol: 0.045 },
+  // the road: slow, bare, a bell over open fifths and wind
+  road: { bpm: 66, bars: ['Dm', 'Dm', 'Bb', 'A', 'Dm', 'Gm', 'Em7b5', 'A'], fig: [0, -1, -1, -1, 2, -1, -1, -1, 1, -1, -1, -1, 2, -1, 0, -1], mel: [[24, 0, 0, 0, 0, 0, 0, 0, 26, 0, 0, 0, 27, 0, 0, 0], [24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0], [20, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 24, 0, 0, 0], [23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 0, 19, 0], [24, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 31, 0, 0, 0], [29, 0, 0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 26, 0, 0, 0], [26, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 20, 0, 0, 0], [21, 0, 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0]], bellMel: true, padVol: 0.05 },
+  // the hall: a driving minor toccata figure with a singing line over it
+  hall: { bpm: 126, bars: ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'F', 'Gm', 'A7', 'Dm', 'Bb', 'Gm', 'A', 'Bb', 'C', 'A7', 'A7'], fig: [0, 1, 2, 1, 3, 2, 1, 2, 0, 1, 2, 1, 3, 2, 1, 2], mel: [[36, 0, 0, 0, 34, 0, 31, 0, 0, 0, 29, 0, 31, 0, 0, 0], [0, 0, 27, 0, 29, 0, 31, 0, 34, 0, 0, 0, 31, 0, 0, 0], [32, 0, 0, 0, 0, 0, 31, 0, 29, 0, 0, 0, 27, 0, 29, 0], [31, 0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 36, 0, 0, 0], [39, 0, 0, 0, 38, 0, 36, 0, 0, 0, 34, 0, 36, 0, 0, 0], [0, 0, 31, 0, 34, 0, 36, 0, 39, 0, 0, 0, 36, 0, 0, 0], [34, 0, 0, 0, 32, 0, 31, 0, 29, 0, 0, 0, 27, 0, 0, 0], [28, 0, 0, 0, 0, 0, 31, 0, 33, 0, 0, 0, 35, 0, 0, 0], [36, 0, 0, 36, 0, 0, 39, 0, 0, 0, 43, 0, 0, 0, 41, 0], [39, 0, 0, 0, 0, 0, 36, 0, 34, 0, 0, 0, 0, 0, 32, 0], [34, 0, 0, 34, 0, 0, 36, 0, 0, 0, 39, 0, 0, 0, 36, 0], [35, 0, 0, 0, 0, 0, 33, 0, 31, 0, 0, 0, 0, 0, 28, 0], [32, 0, 34, 0, 36, 0, 39, 0, 44, 0, 0, 0, 39, 0, 0, 0], [34, 0, 36, 0, 38, 0, 41, 0, 46, 0, 0, 0, 41, 0, 0, 0], [45, 0, 0, 0, 43, 0, 40, 0, 0, 0, 37, 0, 35, 0, 0, 0], [33, 0, 0, 0, 0, 0, 0, 0, 35, 0, 31, 0, 28, 0, 0, 0]], padVol: 0.035 },
+};
+function schedule() {
+  if (!ac || !song) return; const s = SONGS[song], spb = 60 / s.bpm / 4;
+  while (nextT < ac.currentTime + 0.25) {
+    const bar = Math.floor(step / 16) % s.bars.length, i = step % 16, ch = CH[s.bars[bar]], t = nextT;
+    const f = s.fig[i]; if (f >= 0) pluck(ch[f % 3] + (f > 2 ? 12 : 0) + 12, t, spb * (s.bpm < 90 ? 6 : 2.4), 0.12);
+    if (i === 0) { pad(ch[0], t, spb * 16, s.padVol); pad(ch[2], t, spb * 16, s.padVol * 0.7); bass(ch[0], t, spb * (s.bpm < 90 ? 14 : 6), 0.16); }
+    if (s.bpm >= 90 && (i === 6 || i === 8 || i === 12)) bass(ch[i === 12 ? 2 : 0] + (i === 6 ? 12 : 0), t, spb * 2, 0.12);
+    const m = s.mel[bar][i]; if (m) { if (s.bellMel) bell(m, t, 0.1); else { pluck(m, t, spb * 5, 0.15); pluck(m + 12, t, spb * 3, 0.04); } }
+    nextT += spb; step++;
+  }
+}
+// ---- the score: recorded tracks (assets/music/), one for every area and every kind of fight. Each is fetched when it is
+// first wanted, decoded into a buffer and looped through musicGain (not an <audio> element: iPhone Safari will not let a
+// script set one's volume, so it could not fade). Ogg Vorbis where the browser takes it (smaller, loops without a gap),
+// MP3 otherwise or if the Ogg will not decode. A track that cannot be had at all falls back to the synthesised piece of
+// the same name, if there is one. Leaving an area the old track fades out; the next comes up as he steps into the new one.
+const DIR = 'assets/music/assets/audio/music/';
+const TRACKS = {
+  title: ['vesper_for_a_fallen_king', 0.65, 1.0], town: ['midnight_at_the_stone_hearth', 0.60, 1.0], shop: ['candlelight_curiosities', 0.62, 0.7],
+  save: ['haven_of_the_hallowed', 0.60, 1.0], woods: ['beneath_the_bramble', 0.65, 0.9], road: ['before_the_final_bell_tolls', 0.65, 0.9],
+  phobos: ['midnight_at_phobos_gate', 0.65, 0.8], chainmarket: ['toll_of_the_chainmarket', 0.65, 0.8], cinder: ['stained_glass_vigil', 0.65, 0.85],
+  rookeries: ['midnight_spires', 0.65, 0.8], barracks: ['vigil_by_the_iron_gate', 0.65, 0.8], boneyards: ['waltz_of_the_pale_hallows', 0.65, 0.8],
+  tanners: ['midnight_at_the_bastion', 0.65, 0.85], magesrise: ['the_obsidian_spire', 0.65, 0.8], phobos_upper: ['midnight_in_the_gilded_hall', 0.65, 0.8],
+  approach: ['stones_of_the_cursed_gate', 0.66, 0.75], hall: ['vesperwrithe_throne', 0.65, 0.8], library: ['the_librarians_lament', 0.65, 0.8],
+  cloister: ['beneath_the_weeping_statues', 0.65, 0.85], chapel: ['beneath_the_stained_glass', 0.65, 0.9], crypt: ['beneath_the_stone_vaults', 0.65, 0.9],
+  ossuary: ['beneath_the_bone_arches', 0.65, 0.8], oubliette: ['beneath_the_cathedral_floor', 0.65, 1.0], lab: ['the_alchemists_glass_study', 0.65, 0.8],
+  mirrors: ['reflections_in_cursed_silver', 0.65, 0.85], wharf: ['beneath_the_sunken_wharf', 0.65, 0.9], aqueduct: ['liturgy_of_the_flood', 0.65, 0.85],
+  conservatory: ['lament_of_the_conservatory', 0.65, 0.8], menagerie: ['gilded_claws', 0.65, 0.8], foundry: ['beneath_the_iron_arch', 0.65, 0.7],
+  armoury: ['vigil_of_the_gilded_steel', 0.66, 0.75], clockwork: ['the_iron_pendulum', 0.65, 0.7], ramparts: ['above_the_storm_lashed_stone', 0.66, 0.8],
+  observatory: ['crown_of_perpetual_winter', 0.68, 0.8], keep: ['throne_room_threshold', 0.68, 0.8], spire: ['the_crimson_spire', 0.68, 0.8],
+  miniboss: ['steel_behind_the_altar', 0.68, 0.35], boss: ['cathedral_of_steel', 0.70, 0.4], boss_mid: ['crowned_in_iron', 0.70, 0.4],
+  boss_fast: ['requiem_for_the_stone_king', 0.70, 0.35], boss_deathcore: ['throne_of_the_cursed_spire', 0.70, 0.25], boss_final: ['crown_of_fallen_kings', 0.72, 0.35],
+  gameover: ['silence_in_the_nave', 0.65, 0.3, false], credits: ['the_weight_of_gold_and_bone', 0.65, 1.2],
+  // a lord falls: eighteen seconds that cut in over the fight at once (decoded and held ready from the moment he walks in
+  // on a boss: musicPreload), then the area's own theme is crossfaded back in under its last chord (src/main.js score)
+  victory: ['crowned_in_stone', 0.72, 0.02, false],
+};
+// an area's own theme (rooms carry r.area; a few hand-made rooms are named by id)
+const AREA_TRACK = {
+  bellmourn: 'town', woods: 'woods', road: 'road', phobos_gate: 'phobos', barbican: 'phobos', chainmarket: 'chainmarket', cinder: 'cinder',
+  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper',
+  approach: 'approach', wharf: 'wharf', hall: 'hall', library: 'library', stacks: 'library', cloister: 'cloister', chapel: 'chapel', undercroft: 'crypt',
+  ossuary: 'ossuary', oubliette: 'oubliette', lab: 'lab', mirrors: 'mirrors', aqueduct: 'aqueduct', conservatory: 'conservatory', menagerie: 'menagerie',
+  foundry: 'foundry', armoury: 'armoury', clock: 'clockwork', ramparts: 'ramparts', observatory: 'observatory', keep: 'keep', spire: 'spire',
+};
+export const roomTrack = (r) => !r ? null : r.kind === 'save' ? 'save' : AREA_TRACK[r.id] || AREA_TRACK[r.area] || r.music;
+// which of the five boss themes a lord of this area fights to
+const BOSS_SETS = [
+  ['boss_deathcore', ['undercroft', 'aqueduct', 'ossuary', 'foundry', 'oubliette']], ['boss_fast', ['clock', 'observatory', 'ramparts', 'keep']],
+  ['boss_mid', ['armoury', 'conservatory', 'menagerie', 'mirrors', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach']],
+];
+export const bossTrack = (r) => { const a = r && r.area; if (a === 'spire') return 'boss_final'; for (const [t, as] of BOSS_SETS) if (as.includes(a)) return t; return 'boss'; };
+
+const CAN_OGG = (() => { try { const a = document.createElement('audio'); return !!a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') !== ''; } catch { return false; } })();
+const bytes = new Map(), decoded = new Map();   // the files as fetched (small) and decoded (large: only the last two are kept)
+const pinned = new Set();                        // decoded tracks held ready whatever else is played (the victory cue in a boss's room)
+let cur = null, req = 0, ended = false;          // cur: { name, src, g, t0, dur } playing now
+function fetchBytes(name) {
+  if (bytes.has(name)) return bytes.get(name);
+  const stem = DIR + TRACKS[name][0], get = (ext) => fetch(stem + ext).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
+  const p = (CAN_OGG ? get('.ogg').then((b) => ['.ogg', b], () => get('.mp3').then((b) => ['.mp3', b])) : get('.mp3').then((b) => ['.mp3', b]));
+  p.catch(() => bytes.delete(name)); bytes.set(name, p); return p;
+}
+const decode = (buf) => new Promise((ok, no) => { try { const q = ac.decodeAudioData(buf.slice(0), ok, no); if (q && q.then) q.then(ok, no); } catch (e) { no(e); } });
+async function load(name) {
+  if (decoded.has(name)) { const b = decoded.get(name); decoded.delete(name); decoded.set(name, b); return b; }
+  const [ext, buf] = await fetchBytes(name); let ab;
+  try { ab = await decode(buf); } catch (e) { if (ext !== '.ogg') throw e; ab = await decode(await fetch(DIR + TRACKS[name][0] + '.mp3').then((r) => r.arrayBuffer())); }
+  decoded.set(name, ab);
+  const loose = [...decoded.keys()].filter((k) => !pinned.has(k)); while (loose.length > 2) decoded.delete(loose.shift());   // the pinned are never let go
+  return ab;
+}
+function fadeOut(c, t) { if (!c) return; const now = ac.currentTime; c.g.gain.cancelScheduledValues(now); c.g.gain.setValueAtTime(Math.max(0.0001, c.g.gain.value), now); c.g.gain.exponentialRampToValueAtTime(0.0001, now + t); try { c.src.stop(now + t + 0.05); } catch { } }
+function stopSynth() { if (timer) { clearInterval(timer); timer = null; } }
+// o.xfade (s): a crossfade, the old track fading out as the new one comes up over the same time (linear, so the two
+// meet in the middle); otherwise the old goes slowly between areas and quickly when a fight, a death or a fanfare cuts in
+function start(name, o = {}) {
+  const id = ++req, T = TRACKS[name], xf = o.xfade || 0;
+  fadeOut(cur, xf || (T && T[2] < 0.5 ? T[2] : 1.6)); cur = null; ended = false;
+  if (!T) { stopSynth(); if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } return; }
+  stopSynth();
+  load(name).then((buf) => {
+    if (id !== req || !ac) return;
+    const src = ac.createBufferSource(), g = ac.createGain(), now = ac.currentTime; src.buffer = buf; src.loop = T[3] !== false;
+    g.gain.setValueAtTime(0.0001, now); if (xf) g.gain.linearRampToValueAtTime(T[1] * 2, now + xf); else g.gain.exponentialRampToValueAtTime(T[1] * 2, now + T[2]);
+    src.connect(g); g.connect(musicGain);
+    const c = { name, src, g, t0: now, dur: buf.duration }; src.onended = () => { if (cur === c) { cur = null; ended = true; } };
+    src.start(now); cur = c;
+  }, () => { if (id !== req || !ac) return; if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } });   // offline: the synth, or quiet
+}
+export function music(name, o) { if (!name || song === name) return; song = name; step = 0; if (ac) start(name, o); }
+export const musicPrefetch = (name) => { if (TRACKS[name]) fetchBytes(name); };
+// fetch AND decode a track now and keep it decoded until let go (so it can start the instant it is wanted)
+export const musicPreload = (name) => { if (!TRACKS[name]) return; pinned.add(name); if (ac) load(name).catch(() => {}); else fetchBytes(name); };
+export const musicRelease = (name) => { pinned.delete(name); };
+export const musicDone = () => ended;   // a cue that does not loop (the fanfare, the death) has played out
+// seconds left of the cue `name` while it sounds (null while it is not playing: not yet decoded, or offline)
+export const musicLeft = (name) => (ac && cur && cur.name === name && !cur.src.loop ? cur.t0 + cur.dur - ac.currentTime : null);
+export const musicNow = () => (cur ? cur.name : null);   // the recorded track sounding now (for the tests)
+export const musicResume = () => {
+  if (!ac || !song) return;
+  if (TRACKS[song]) { if (!cur && !ended) { const s = song; song = null; music(s); } return; }
+  if (!timer) { nextT = ac.currentTime + 0.1; timer = setInterval(schedule, 60); } else nextT = Math.max(nextT, ac.currentTime + 0.1);
+};
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });

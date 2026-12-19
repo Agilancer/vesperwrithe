@@ -1,0 +1,166 @@
+// Room layouts: collision grids, doors, spawns. Pure data, shared by the game and by the art bake
+// (tools/art/env.mjs paints each room from the same grid, so what you see is what you stand on).
+export const TILE = 16;
+export const T = { AIR: 0, SOLID: 1, PLAT: 2, UP: 3, DOWN: 4 }; // UP rises to the right, DOWN falls to the right
+
+export class Room {
+  constructor(id, name, w, h, o = {}) { Object.assign(this, { id, name, w, h, ...o }); this.g = o.lazy ? null : new Uint8Array(w * h); this.ents = []; this.doors = []; this.zones = []; }
+  at(x, y) { return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
+  set(x, y, t) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) { this.g[y * this.w + x] = t; this.fl = null; } return this; }
+  solid(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.SOLID); return this; }
+  air(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.AIR); return this; }
+  plat(x0, x1, y) { for (let x = x0; x <= x1; x++) this.set(x, y, T.PLAT); return this; }
+  // stairs climbing to the right from (x, y): n steps, filled underneath down to `floor`
+  up(x, y, n, floor) { for (let i = 0; i < n; i++) { this.set(x + i, y - i, T.UP); if (floor !== undefined) this.solid(x + i, y - i + 1, x + i, floor); } return this; }
+  down(x, y, n, floor) { for (let i = 0; i < n; i++) { this.set(x + i, y + i, T.DOWN); if (floor !== undefined) this.solid(x + i, y + i + 1, x + i, floor); } return this; }
+  ent(type, x, y, o = {}) { this.ents.push({ type, x: x * TILE + 8, y: y * TILE, ...o }); return this; }
+  // o.leaf = { hinge, top, kind?, D?, frame? } (px): the door hung in this doorway, hinged at x = hinge, its head at y = top (src/doorkinds.js
+  // names the kinds and gives every generated doorway its leaf; src/doors.js swings them; tools/art/door.mjs paints them). `bare` or
+  // `leaf: false` marks a way through the open air, the only kind with no door in it.
+  door(x, y, w, h, to, tx, ty, o = {}) { this.doors.push({ x: x * TILE, y: y * TILE, w: w * TILE, h: h * TILE, to, tx: tx * TILE + 8, ty: ty * TILE, ...o }); return this; }
+  // zombies keep clawing up inside a zone while the player is in it
+  zone(x0, x1, y, o = {}) { this.zones.push({ x0: x0 * TILE, x1: x1 * TILE, y: y * TILE, max: 3, every: 150, kinds: ['walker'], ...o }); return this; }
+}
+
+// ------------------------------------------------------------------ The Vesper Road
+// Forest track, a graveyard, a broken bridge, the chapel terrace, then the drawbridge and the gate.
+function road() {
+  const r = new Room('road', 'The Vesper Road', 168, 19, { lv: 5, theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
+  r.solid(0, 16, 43, 18);                       // forest track and graveyard
+  r.plat(25, 31, 12);                           // mausoleum roof
+  r.plat(21, 22, 14); r.plat(34, 35, 14);       // tomb lids, steps up to it
+  r.up(44, 15, 2, 18); r.solid(46, 14, 61, 18); // the rise to the bridgehead
+  r.solid(62, 14, 71, 14); r.solid(75, 14, 86, 14); // bridge deck with the span fallen in
+  r.solid(62, 15, 63, 18); r.solid(85, 15, 86, 18); // piers
+  r.solid(87, 14, 99, 18);
+  r.up(100, 13, 3, 18); r.solid(103, 11, 125, 18); // chapel terrace
+  r.treads = 0;                                 // the chapel steps are painted as 8 px treads (tools/art/road.mjs)
+  r.plat(108, 110, 8); r.plat(113, 116, 6); r.plat(119, 121, 8); // what is left of the chapel
+  r.solid(126, 11, 129, 18);                    // forecourt lip
+  r.solid(130, 11, 141, 11);                    // drawbridge
+  r.solid(142, 11, 167, 18);                    // gatehouse floor
+  r.solid(144, 0, 167, 4);                      // the gatehouse over the gate passage
+  r.solid(144, 5, 146, 5);                      // the head of the gateway: the raised portcullis hangs here
+  r.solid(145, 6, 145, 6);                      // the points of the grate hang below the head: solid iron
+  r.pits = [[72 * TILE, 75 * TILE]];
+  r.zone(14, 40, 16, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 210 });
+  r.zone(88, 99, 14, { kinds: ['walker'], max: 1, every: 260 });   // bare earth beyond the bridge
+  r.zone(104, 124, 11, { kinds: ['mourner', 'walker', 'rat'], max: 2, every: 230, from: 'edge' });   // the terrace is paved
+  r.ent('candle', 9, 16); r.ent('candle', 18, 16); r.ent('candle', 38, 16); r.ent('candle', 52, 14); r.ent('candle', 66, 14); r.ent('candle', 80, 14);
+  r.ent('candle', 93, 14); r.ent('candle', 106, 11); r.ent('candle', 123, 11); r.ent('candle', 150, 11); r.ent('candle', 157, 11);
+  r.ent('chest', 28, 12, { item: 'dagger' });
+  r.ent('chest', 114.5, 6, { item: 'mace' });
+  r.ent('sign', 3, 16, { text: 'CASTLE VELSCOUR' });
+  r.door(166, 5, 2, 6, 'hall', 2, 27, { leaf: { hinge: 168 * TILE - 65, top: 92, kind: 'studded', D: 36 } });   // the hall's great door, at the end of the gate passage
+  return r;
+}
+
+// ------------------------------------------------------------------ The Grand Entrance
+// Two storeys. The great stair climbs to a gallery; the far end of the ground floor can only be
+// reached by dropping through the gallery, and the high balcony by the chandelier ledges.
+function hall() {
+  const r = new Room('hall', 'The Grand Entrance', 112, 30, { lv: 5, theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
+  r.solid(0, 27, 111, 29);                      // floor
+  r.solid(0, 0, 111, 1);                        // vault
+  r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open
+  r.up(58, 26, 9, 26);                          // the great stair
+  r.treads = 0;                                 // painted as 8 px treads (tools/art/hall.mjs)
+  r.solid(67, 18, 111, 18); r.solid(67, 19, 72, 26); // gallery slab and the stair's mass
+  r.air(91, 18, 96, 18); r.plat(91, 96, 18);    // the drop-through
+  r.plat(91, 93, 24); r.plat(94, 96, 21);      // the way back up: two brackets right under the grate, so no slab is ever over his head
+  r.plat(9, 13, 23); r.plat(43, 47, 23);       // stone brackets on the wall: the first step up from either end
+  r.plat(17, 21, 19); r.plat(26, 30, 16); r.plat(35, 39, 19); // the chandeliers, hung well clear of anyone's head
+  r.solid(1, 14, 12, 14);                       // high balcony
+  r.plat(15, 18, 14); r.plat(21, 23, 14);
+  r.plat(3, 7, 9);                              // the ringer's perch: too high for one jump from the balcony
+  r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard', 'rat'], max: 2, every: 240, from: 'edge' });
+  r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 300, from: 'edge' });
+  r.zone(70, 108, 18, { kinds: ['guard'], max: 1, every: 320, from: 'edge' });
+  for (const x of [10, 22, 34, 46, 54]) r.ent('candle', x, 27);
+  for (const x of [72, 82, 100, 108]) r.ent('candle', x, 18);
+  for (const x of [78, 88, 104]) r.ent('candle', x, 27);
+  r.ent('candle', 4, 14);
+  r.ent('chest', 5, 9, { item: 'claymore' });    // the best blade here is the one the Raven Step is needed for
+  r.ent('relic', 107, 27, { abil: 'raven' });   // on the far side of the ground floor, among the gate corpses
+  r.ent('chest', 86, 27, { item: 'rapier' });
+  r.ent('chest', 106, 18, { item: 'saber' });
+  r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.', needs: 'sigil' });
+  r.door(0, 22, 1, 5, 'road', 164, 11, { leaf: { hinge: 38, top: 22 * TILE + 2, D: 36 } });   // the great door again, from inside (its kind is named on the road's side)
+  r.door(111, 12, 1, 6, 'library', 1, 16, { leaf: { hinge: 112 * TILE - 38, top: 12 * TILE + 2 } });       // the gallery's east door
+  r.door(111, 22, 1, 5, 'hall', 1, 27, { leaf: { hinge: 112 * TILE - 30, top: 22 * TILE + 2, frame: 'hall' } });         // the ground floor's east door, behind the seal (src/castle.js leads it on)
+  return r;
+}
+
+// ------------------------------------------------------------------ The Library
+// One tall room of shelves off the gallery. Nothing is buried here, so nothing rises: the librarian keeps the desk,
+// buys what is brought to him and sells a few books. A low case is the step up to the reading gallery.
+function library() {
+  const r = new Room('library', 'The Library', 64, 19, { theme: 'library', music: 'hall', start: [2 * TILE + 8, 16 * TILE], mapX: 10, mapY: 0, mapW: 3, mapH: 1 });
+  r.solid(0, 16, 63, 18);                       // floor
+  r.solid(0, 0, 63, 1);                         // vault
+  r.solid(0, 2, 0, 10); r.solid(63, 2, 63, 10); // end walls: the door from the hall gallery is in the west one, the way on to the cloister in the east
+  r.plat(35, 37, 13);                           // the top of a low bookcase
+  r.plat(40, 60, 10);                           // the reading gallery
+  for (const x of [8, 28, 46, 58]) r.ent('candle', x, 16);
+  r.ent('candle', 44, 10); r.ent('candle', 56, 10);
+  r.ent('npc', 18, 16, { who: 'librarian' });   // behind his desk
+  r.ent('chest', 52, 10, { item: 'rimelance' });
+  r.door(0, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 30, top: 11 * TILE + 2 } });
+  r.door(63, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 64 * TILE - 30, top: 11 * TILE + 2 } });   // on into the stacks (src/castle.js leads it on)
+  return r;
+}
+
+// ---- Stairs. A flight is an unbroken diagonal run of slope tiles of one kind; its foot is its lowest step. What it is
+// depends on the floor its foot stands on, followed in the way the flight climbs, under it:
+//  - a LEDGE when that floor is a way of its own: it reaches a doorway or a chest (or a relic, vessel, font or wayring),
+//    runs on for STAND_UNDER tiles past the flight's head, or drops away once it is a stand's width under the steps
+//    (STAND_UNDER tiles in, where they are four rows over it). He walks on past its foot and under it; he gets onto it
+//    only by jumping onto it (or stepping off the landing at its head onto it), and drops through it with down and jump.
+//  - a LANDING when that floor only runs on, under the flight, to the head of the next flight down (a switchback), and
+//    no doorway or other flight opens onto the floor on the near side of its foot (nobody comes in there wanting the
+//    way down). The flight is the way up and he walks onto it by himself; but when he has just come down it, he walks
+//    back under it. With a way onto the near side instead, it is a ledge.
+//  - otherwise a BRIDGE: built solid under its steps (a ramp), or that floor ends in a drop at its foot or in a bare nook
+//    under it. It is the way between two floors and he simply walks it.
+// flightAt(r, x, y): 'ledge', 'landing', 'bridge', or null when (x, y) is no slope; cached on the room until its grid changes.
+export const STAND_UNDER = 5;
+const KINDS = [null, 'bridge', 'landing', 'ledge'], THINGS = ['chest', 'relic', 'vessel', 'save', 'warp'];
+export function flightAt(r, x, y) {
+  const t = r.at(x, y); if (t !== T.UP && t !== T.DOWN) return null;
+  if (!r.fl || r.flG !== r.g) { r.fl = new Uint8Array(r.w * r.h); r.flG = r.g; }   // 0 not yet known, else an index into KINDS
+  const i = y * r.w + x; if (!r.fl[i]) {
+    const d = t === T.UP ? 1 : -1; let fx = x, fy = y, n = 0; while (r.at(fx - d, fy + 1) === t) { fx -= d; fy++; }   // down to its foot
+    for (let cx = fx, cy = fy; r.at(cx, cy) === t; cx += d, cy--) n++;
+    const v = flightKind(r, fx, fy, d, n); for (let k = 0; k < n; k++) r.fl[(fy - k) * r.w + fx + d * k] = v;
+  }
+  return KINDS[r.fl[i]];
+}
+function flightKind(r, fx, fy, d, n) {
+  const u = alongFloor(r, fx, fy, d, n, d);
+  if (u.end === 'door' || u.end === 'thing') return 3;
+  if (u.end === 'wall') return u.k >= n + STAND_UNDER ? 3 : 1;    // a floor of its own past the head, or a bare nook (or a ramp, built solid)
+  if (u.end === 'drop') return u.k >= STAND_UNDER ? 3 : 1;        // a way down from under the flight, or its foot at a landing's end
+  if (u.k >= n + STAND_UNDER) return 3;                           // on to another flight, past a floor of its own
+  const near = alongFloor(r, fx, fy, d, n, -d, 1).end;            // across a landing to the next flight down: can he come onto it from the near side?
+  return near === 'door' || near === 'slope' ? 3 : 2;
+}
+// the floor under the foot of a flight (foot fx, fy; it climbs toward d; n steps), followed toward dir from k0 tiles
+// out: what ends it ('wall', 'drop', 'slope': another flight, 'door', 'thing') and how many tiles on. It steps up or down a row or three
+// (a block he hops), stays under the flight's head, and what is built right under a step above the foot is the
+// flight's own body, not a floor.
+function alongFloor(r, fx, fy, d, n, dir, k0 = 0) {
+  const own = (cx, y) => (cx - fx) * d === fy - y && fy - y >= 0 && fy - y < n;
+  const stand = (cx, y) => !own(cx, y) && !(cx !== fx && own(cx, y - 1)) && r.at(cx, y) !== T.AIR && [1, 2, 3, 4].every((h) => r.at(cx, y - h) !== T.SOLID);
+  const door = (cx, Y) => r.doors.some((o) => o.y + o.h === Y && cx * TILE >= o.x - TILE && cx * TILE < o.x + o.w + TILE);
+  const thing = (cx, y) => r.ents.some((e) => THINGS.includes(e.type) && Math.floor(e.x / TILE) === cx && Math.round(e.y / TILE) === y);
+  for (let k = k0, f = fy + 1; ; k++) {
+    const cx = fx + dir * k; let nf = null;
+    for (const h of [0, -1, 1, -2, 2, -3, 3]) if (f + h > fy - n + 1 && stand(cx, f + h)) { nf = f + h; break; }
+    if (nf === null) return { end: [1, 2, 3, 4].some((h) => r.at(cx, f - h) === T.SOLID) ? 'wall' : 'drop', k };
+    f = nf; const g = r.at(cx, f);
+    if (door(cx, f * TILE)) return { end: 'door', k }; if (thing(cx, f)) return { end: 'thing', k };
+    if (g === T.UP || g === T.DOWN) return { end: 'slope', k };
+  }
+}
+
+export const ROOMS = { road: road(), hall: hall(), library: library() };
