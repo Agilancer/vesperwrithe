@@ -204,4 +204,15 @@ const galleries = {
     stand(r, 'mold', 66);
   },
   oubliette_8r(r) { stand(r, 'mold', 28); },
+
+  // Keep. The herald's walk connects the two crown niches.
+  keep_9b(r, ledge, prop) {
+    ledge(13, 17, 19, 'lion_bench');
+    ledge(28, 34, 11, 'minstrel_front');
+    r.feats = r.feats.filter(f => f.k !== 'feat4' && !(f.k === 'feat1' && f.x === 14.5 * TILE));
+    r.decoClear = (x, y, k) => k === 'pavise' && x >= 28 && x < 35;
+    for (const x of [13.5, 17.5]) r.feats.push({ k: 'col', x: x * TILE, y0: 19 * TILE, y1: 23 * TILE });
+    prop('bgobj/herald_stand', 31, 23, 0.34);
+    prop('charter_rack', 33, 11);
+  },
 };
