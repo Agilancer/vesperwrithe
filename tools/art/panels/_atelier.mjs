@@ -115,16 +115,17 @@ export function niche(img, o) {
 export function block(img, x, y, w, h, R, b, o = {}) {
   const seed = o.seed ?? 1, J = o.joint ?? 0;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    let t = j === 0 ? b + 2 : i >= w - 2 ? b + 1 : i === 0 || j === h - 1 ? b - 1 : b;
+    let t = j === 0 ? b + (o.dull ? 1 : 2) : i >= w - 2 ? b + 1 : i === 0 || j === h - 1 ? b - 1 : b;
     if (J && j > 0 && (i + Math.floor(hash(Math.floor(y / 7), seed, 2) * J)) % J === 0) t = b - 1;
     if (j === 0 && hash(Math.floor(i / 3), y, seed + 4) < (o.chips ?? 0.1)) t = b;                  // the arris bruised in threes
     if (o.wear && j === 0 && Math.abs(i - w / 2) < w * o.wear && hash(Math.floor(i / 4), y, seed + 6) < 0.5) t = b + 1;   // trodden down in the middle
     img.px(x + i, y + j, ix(R, t));
   }
 }
-// steps(img, cx, base, list, R, b): a flight seen from the front; list = [[halfWidth, height], ...] from the floor up
+// steps(img, cx, base, list, R, b): a flight seen from the front; list = [[halfWidth, height], ...] from the floor up.
+// o.dull: no bright nosing (a dais in the back wall must not read as a ledge he can stand on)
 export function steps(img, cx, base, list, R, b = 4, o = {}) {
-  let y = base; list.forEach(([hw, h], n) => { y -= h; block(img, cx - hw, y, hw * 2, h, R, b - (list.length - 1 - n > 1 ? 1 : 0), { joint: o.joint ?? 34, seed: (o.seed ?? 1) + n, chips: 0.14, wear: 0.22 }); });
+  let y = base; list.forEach(([hw, h], n) => { y -= h; block(img, cx - hw, y, hw * 2, h, R, b - (list.length - 1 - n > 1 ? 1 : 0), { joint: o.joint ?? 34, seed: (o.seed ?? 1) + n, chips: 0.14, wear: o.dull ? 0 : 0.22, dull: o.dull }); });
   return y;
 }
 // moulding(img, cx, y, prof, R, b): a stack of horizontal mouldings centred on cx; prof = [[halfWidth, height, kind]],
