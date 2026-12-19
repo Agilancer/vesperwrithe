@@ -1,6 +1,7 @@
 import {remake,sequence,packArmour} from './_recast.mjs';
 import {restlessHits,restlessReach} from './_recast_restless.mjs';
 import {wardenBox} from './_recast_wardens.mjs';
+import {garrisonBox} from './_recast_garrison.mjs';
 // Extra fighting styles are opt-in. Garments and equipment are authored in
 // logical pixels on the native rigs. A separate lazy pack holds the new poses.
 import {Atlas,Img} from '../px.mjs';
@@ -232,7 +233,7 @@ const projectiles={
  curse:['...e...e','..edeeede','.ed..f..de','de..fff..ed','.ed..f..de','..edeeede','...e...e'],
  cinder:['.......f','...e.deed','..deefffec','deefffffed','..dceffed','...ceecd','.....c'],
 };
-function effect(o,move,i,L,X,Y,hand,tailored){
+function effect(o,move,i,L,X,Y,hand,tailored,pin){
  const pal=colors(o),t=i-4;
  const contact=o.contact?.[move]?.[t];
  const shot=projectiles[move],ground=/quake|spike|rally/.test(move),wave=/toll|spell|breath|gale|sting/.test(move);
@@ -289,6 +290,7 @@ function effect(o,move,i,L,X,Y,hand,tailored){
     for(let y=Y-52;y<Y-6;y++)for(let x=edge;x<X+78;x++)
      if(L.a(x,y)){edge=x;level=y;}
    }
+   if(pin){edge=X+pin[0]+pin[2]-4;level=Y+pin[1]+(pin[3]>>1);}   // Iron Garrison: the arc goes where the held box is (_recast_garrison.mjs)
    const radius=tailored&&!wave?Math.max(thrust?11:14,edge-X-(thrust?11:3)):short?22:wave?25+t*11:move==='split'?44:35;
    const cy=tailored&&!wave?Math.max(Y-42,Math.min(Y-12,level)):thrust?Math.min(Y-10,Math.max(Y-39,hand[1])):Y+(low?-18:up?-35:wave?-31:-32);
    for(let n=0;n<60;n++){
@@ -356,6 +358,9 @@ export function orders(atlas,meta){
     if(b)m.hit[i]=b;
     restlessReach(id,move,i,L,X,Y);
     wardenBox(m.hit,id,move,i,L,X,Y);
+    const pin=garrisonBox(id,move,i),trial=pin&&effect(o,move,i,Img.from(L),X,Y,add(hand,X,Y),!!fresh);
+    const b=effect(o,move,i,L,X,Y,add(hand,X,Y),!!fresh,trial&&trial.some((v,j)=>Math.abs(v-pin[j])>6)?pin:undefined);
+    if(b)m.hit[i]=pin||b;
     const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
    }
    m.hit=restlessHits(id,move)||m.hit;

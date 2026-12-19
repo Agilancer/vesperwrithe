@@ -8,6 +8,7 @@ import {wardenSkin,wardenPose,wardenFinish} from './_recast_wardens.mjs';
 import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
 import { restlessKit } from './_recast_restless.mjs';
+import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -138,6 +139,7 @@ export function harness(F,g,p,T){
  const art=p.recast;
  if(!art)return null;
  const ward=wardenSkin(F,g,p,T,art);if(ward)return ward;
+ if(isGarrison(art.s.id))return garrisonSkin(F,g,p,T);
  const {s,wind,flat}=art,main=palette(s,false),dim=palette(s,true);
  const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN||g.neck);
  const engine=(s.role==='forge'&&s.mass>1)||s.id==='snowgolem';
@@ -622,6 +624,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   if(id==='sleetsprite')p.wa+=wind*5;
  }
  wardenPose(p,rig,id,n,i,count,action,rest);
+ if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
