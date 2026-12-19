@@ -105,6 +105,9 @@ export function composeRoom(r) {
   if (!A && isLazy(at) && !need(at)) { out.decoWait = at; return out; }   // a lazy tileset not in yet: painted again when it is
   // the area's own props (tools/art/deco/<theme>.mjs, a lazy atlas): placed once per room, painted when they are in
   const dk = 'deco_' + r.theme, dm = atlasMeta(dk); let deco = !r.grandStair && dm && dm.props ? placeDeco(r, dm, S).filter(d=>d.flame?.length || !overlaps(r,d.x,d.y)) : [];
+  // Group the furnace lamps over solid masonry, away from the gear window.
+  if(r.longStair&&r.id==='foundry_6k')deco=deco.map(d=>
+    d.k==='wallLamp'&&d.y>640&&d.x===296 ? {...d,x:456}:d);
   if (deco.length && !need(dk)) { out.decoWait = dk; deco = []; }
   for (const d of deco) for (const [fx, fy] of d.flame || []) out.lights.push({ x: d.x + fx, y: d.y + fy - 8 });
   // core: set pieces from an atlas of their own (a boss's arena: { k, x, y, atlas, layer: back|front, flip, flame, tw, th }),
