@@ -11,4 +11,5 @@ export const commissions = {
   wharf: ["wood","drowned","wharf","studio","wharf","3680525065027","d",["#152432","#182735","#132230","#162533","#1f2e3c"],{"j":[11],"l":[11],"c":[0]}],
   tanners: ["wood","plague","tanners","studio","tanners","0736025082560","5",["#251a28","#281d2b","#231826","#261b29","#2f2432"],{"j":[11],"k":[11],"l":[11]}],
   magesrise: ["storm","violet","magesrise","studio","magesrise","3680525065027","7",["#181731","#1b1a34","#16152f","#191832","#22213b"]],
+  dukesrow: ["marble","carpet","dukesrow","studio","dukesrow","8206752063520","4",["#291c29","#2c1f2c","#271a27","#2a1d2a","#332633"]],
 };
