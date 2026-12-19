@@ -1,4 +1,7 @@
 import {remake,sequence,packArmour} from './_recast.mjs';
+import {restlessHits,restlessReach} from './_recast_restless.mjs';
+import {wardenBox} from './_recast_wardens.mjs';
+import {garrisonBox} from './_recast_garrison.mjs';
 // Extra fighting styles are opt-in. Garments and equipment are authored in
 // logical pixels on the native rigs. A separate lazy pack holds the new poses.
 import {Atlas,Img} from '../px.mjs';
@@ -230,7 +233,7 @@ const projectiles={
  curse:['...e...e','..edeeede','.ed..f..de','de..fff..ed','.ed..f..de','..edeeede','...e...e'],
  cinder:['.......f','...e.deed','..deefffec','deefffffed','..dceffed','...ceecd','.....c'],
 };
-function effect(o,move,i,L,X,Y,hand,tailored){
+function effect(o,move,i,L,X,Y,hand,tailored,pin){
  const pal=colors(o),t=i-4;
  const contact=o.contact?.[move]?.[t];
  const shot=projectiles[move],ground=/quake|spike|rally/.test(move),wave=/toll|spell|breath|gale|sting/.test(move);
@@ -287,6 +290,7 @@ function effect(o,move,i,L,X,Y,hand,tailored){
     for(let y=Y-52;y<Y-6;y++)for(let x=edge;x<X+78;x++)
      if(L.a(x,y)){edge=x;level=y;}
    }
+   if(pin){edge=X+pin[0]+pin[2]-4;level=Y+pin[1]+(pin[3]>>1);}   // Iron Garrison: the arc goes where the held box is (_recast_garrison.mjs)
    const radius=tailored&&!wave?Math.max(thrust?11:14,edge-X-(thrust?11:3)):short?22:wave?25+t*11:move==='split'?44:35;
    const cy=tailored&&!wave?Math.max(Y-42,Math.min(Y-12,level)):thrust?Math.min(Y-10,Math.max(Y-39,hand[1])):Y+(low?-18:up?-35:wave?-31:-32);
    for(let n=0;n<60;n++){
@@ -315,7 +319,9 @@ function effect(o,move,i,L,X,Y,hand,tailored){
   }
   b.x=Math.min(start,b.x);b.w=right-b.x;b.y=top;b.h=bottom-top;
  }
+ if(o.keep?.[move]?.[i]&&reach(fx,L,o.keep[move][i],X,Y,pal['5'])&&!b){fx.outline(INK);L.blit(fx,0,0);} // street and gaol
  if(b){fx.outline(INK);L.blit(fx,0,0);}
+ if(o.keep?.[move])return o.keep[move][i]??null; // street and gaol: the tuned boxes (_recast_street_boxes.mjs)
  return contact ?? (t>=0&&t<=2&&b?[b.x-X,b.y-Y,b.w,b.h]:null);
 }
 export function orders(atlas,meta){
@@ -348,10 +354,14 @@ export function orders(atlas,meta){
     const tmp=fresh||key(a,o,move,i),it=fresh||(tmp===a?a:dress(tmp,o,true,i*.82));
     const X=90,Y=142,L=new Img(254,208);L.blit(it.img,X-it.ox,Y-it.oy);
     const g=it.rig?.g,hand=g?.armN?.hand||g?.aN?.fist||[12,-32];
-    const b=effect(o,move,i,L,X,Y,add(hand,X,Y),!!fresh);
-    if(b)m.hit[i]=b;
+    const pin=garrisonBox(id,move,i),trial=pin&&effect(o,move,i,Img.from(L),X,Y,add(hand,X,Y),!!fresh);
+    const b=effect(o,move,i,L,X,Y,add(hand,X,Y),!!fresh,trial&&trial.some((v,j)=>Math.abs(v-pin[j])>6)?pin:undefined);
+    if(b)m.hit[i]=pin||b;
+    restlessReach(id,move,i,L,X,Y);
+    wardenBox(m.hit,id,move,i,L,X,Y);
     const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
    }
+   m.hit=restlessHits(id,move)||m.hit;
   }
  }
  if(kinds.axeknight)atlas.build=packArmour;
@@ -533,3 +543,6 @@ rosters.walker.contact={
 group('warden',`
 guard garnet scale 24 attack pin reap quake
 `);
+// The street fighters and the gaol keep the blow boxes their technique clips were tuned with.
+import {STREET_BOXES,reach} from './_recast_street_boxes.mjs';
+for(const [id,b] of Object.entries(STREET_BOXES))rosters[id].keep=b;

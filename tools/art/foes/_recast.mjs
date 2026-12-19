@@ -1,10 +1,14 @@
 import {Img} from '../px.mjs';
+import {streetKit} from './_recast_street.mjs';
+import {wardenSkin,wardenPose,wardenFinish} from './_recast_wardens.mjs';
 // Full resolution joint-local drawings. Bind in the native painter, before
 // weapons, front hands and dissolves. Logical units match hero idle_0.
 // Reference: 64px ink height, pelvis 32.19, neck 48.18, shoulder span 9.79,
 // upper/lower arm 8.5/7.5, femur/tibia 15.5/15, heel 3. No bitmap transforms.
 import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
+import { restlessKit } from './_recast_restless.mjs';
+import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -134,6 +138,8 @@ const witchFallen = [
 export function harness(F,g,p,T){
  const art=p.recast;
  if(!art)return null;
+ const ward=wardenSkin(F,g,p,T,art);if(ward)return ward;
+ if(isGarrison(art.s.id))return garrisonSkin(F,g,p,T);
  const {s,wind,flat}=art,main=palette(s,false),dim=palette(s,true);
  const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN||g.neck);
  const engine=(s.role==='forge'&&s.mass>1)||s.id==='snowgolem';
@@ -397,6 +403,8 @@ export function harness(F,g,p,T){
    stamp(L,joint,emblem,-4,-2,m);
   }
  }
+ const mine=restlessKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(mine)return mine;
+ if(s.role==='street')return streetKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_street.mjs
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
 export function remake(it,id,n,i,count,action=-1,rest=null){
@@ -615,8 +623,11 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   p.recast.thrust=[0,-3,-6,-4,4,9,6,2,0][i];
   if(id==='sleetsprite')p.wa+=wind*5;
  }
+ wardenPose(p,rig,id,n,i,count,action,rest);
+ if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
+ wardenFinish(F,id);
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
  const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
  return {img:F.img.crop(b.x,b.y,b.w,b.h),ox:F.ox-b.x,oy:F.oy-b.y,rig:{...rig,g:F.g,p:rig.p}};
@@ -770,30 +781,30 @@ Object.assign(atlas,{
  scarf:rows('....edeedcbb/..deeddccbbba/.eedccbbcceedd/dccbbcdddccccb/bbcdeedcbbbba/abccbaababb/baaabbaa'),
 });
 costume('street',`
-footpad outlaw none forest iron scarf 10 18 0 attack 31-114,142-85,179-23
-hedgeknife cut comet blood abyss guard 8 24 1 attack/hop 163-42,53-98,14-151
-waylayer nail veil coat iron claw 17 20 2 attack/run 189-39,30-140,121-59
-poacher cowl veil forest ivory mantle 14 10 1 attack/idle 123-86,40-100,160-78
-snatcher outlaw coif rag iron scarf 7 26 0 attack 41-104,154-55,90-79
-knifeman wrap none blood iron guard 9 15 0 attack/stab 134-92,105-84,36-139
-roofrunner cowl comet coat abyss wing 13 27 0 attack/crouch 65-118,13-141,185-28
-garrotter wrap veil storm iron scarf 10 17 1 attack 178-42,45-163,113-89
-bravo cut comet violet gild lion 18 1 1 attack/parry 130-91,73-122,36-149
-bruiser brute none ochre iron claw 6 17 3 attack 110-93,182-67,36-141
-chainman nail none ochre iron guard 9 14 2 attack 156-57,52-167,196-21
-pitchlobber mask coif rag iron scarf 11 16 1 attack 168-83,116-61,48-101
-dockhook outlaw sail coat frost fan 14 22 2 attack 29-158,131-53,177-28
-convict nail none rag iron guard 5 25 2 swing 167-149,105-92,186-38
-headsman headsman fork blood abyss claw 15 16 3 chop 194-32,113-61,173-9
-brander cut sail ember iron scarf 8 21 2 fling/jab 151-64,114-85,182-55
-turnkey brute veil forest iron cuir 15 12 2 poke 131-83,57-96,166-49
-pillory wrap none rag iron claw 5 22 3 charge 114-96,151-50,46-97
-hangman cowl veil violet abyss stole 20 11 1 cast 176-27,119-80,43-140
-flagellant seer none blood ivory scarf 9 24 0 lash 35-150,184-39,88-103
-brute brute horns rag iron fan 10 16 3 hammer/charge 197-17,121-89,21-140
-inquisitor mask tiara storm gild lion 22 5 1 swing 72-143,135-84,172-43
-starveling skull none rag ivory soft 3 39 0 leap 116-90,154-44,32-118
-boltwarden outlaw sail ochre iron guard 14 13 1 shoot/idle 115-86,50-90,148-73
+footpad outlaw none forest iron scarf 10 3 0 attack 31-114,142-85,179-23
+hedgeknife cut comet blood abyss guard 8 4 1 attack/hop 163-42,53-98,14-151
+waylayer nail veil coat iron claw 17 7 2 attack/run 189-39,30-140,121-59
+poacher cowl veil forest ivory mantle 14 3 1 attack/idle 123-86,40-100,160-78
+snatcher outlaw coif rag iron scarf 7 10 0 attack 41-104,154-55,90-79
+knifeman wrap none blood iron guard 9 6 0 attack/stab 134-92,105-84,36-139
+roofrunner cowl comet coat abyss wing 13 11 0 attack/crouch 65-118,13-141,185-28
+garrotter wrap veil storm iron scarf 10 6 1 attack 178-42,45-163,113-89
+bravo cut comet violet gild lion 18 2 1 attack/parry 130-91,73-122,36-149
+bruiser brute none ochre iron claw 6 5 3 attack 110-93,182-67,36-141
+chainman nail none ochre iron guard 9 5 2 attack 156-57,52-167,196-21
+pitchlobber mask coif rag iron scarf 11 7 1 attack 168-83,116-61,48-101
+dockhook outlaw sail coat frost fan 14 6 2 attack 29-158,131-53,177-28
+convict nail none rag iron guard 5 9 2 swing 167-149,105-92,186-38
+headsman headsman fork blood abyss claw 15 5 3 chop 194-32,113-61,173-9
+brander cut sail ember iron scarf 8 6 2 fling/jab 151-64,114-85,182-55
+turnkey brute veil forest iron cuir 15 5 2 poke 131-83,57-96,166-49
+pillory wrap none rag iron claw 5 30 3 charge 114-96,151-50,46-97
+hangman cowl veil violet abyss stole 20 6 1 cast 176-27,119-80,43-140
+flagellant seer none blood ivory scarf 9 12 0 lash 35-150,184-39,88-103
+brute brute horns rag iron fan 10 11 3 hammer/charge 197-17,121-89,21-140
+inquisitor mask tiara storm gild lion 22 3 1 swing 72-143,135-84,172-43
+starveling skull none rag ivory soft 3 64 0 leap 116-90,154-44,32-118
+boltwarden outlaw sail ochre iron guard 14 4 1 shoot/idle 115-86,50-90,148-73
 `);
 Object.assign(visor,{
  porcelain:rows('...456654/...56655554/..455454455/.34555455444/.3455kk5kkk*/.234k**54k54/.23455453455/..2345544555/..233544bb4/...12345544/....122343'),
@@ -835,35 +846,35 @@ Object.assign(atlas,{
  toes:rows('..432/..342/.34433/.23234433/12332233432/..11.22.12'),
 });
 costume('bones',`
-bonelobber marrow none rag ivory guard 7 19 0 throw 162-70,113-90,22-128
-knitbones skull coif coat ivory claw 8 24 0 claw 141-45,33-147,165-81
-bonespear marrow sail blood ivory wing 14 11 1 thrust/lunge/thrustUp 119-90,143-71,58-112
-bonearcher wrap veil forest ivory guard 10 13 0 shoot/lob 109-90,155-101,47-123
-boneshield hound comet storm ivory cuir 17 8 2 bash/chop 117-89,176-30,49-114
-bonegiant marrow fork ochre ivory lion 22 16 3 smash/stamp 193-25,115-82,45-137
+bonelobber marrow none rag ivory guard 7 7 0 throw 162-70,113-90,22-128
+knitbones skull coif coat ivory claw 8 11 0 claw 141-45,33-147,165-81
+bonespear marrow sail blood ivory wing 14 5 1 thrust/lunge/thrustUp 119-90,143-71,58-112
+bonearcher wrap veil forest ivory guard 10 6 0 shoot/lob 109-90,155-101,47-123
+boneshield hound comet storm ivory cuir 17 6 2 bash/chop 117-89,176-30,49-114
+bonegiant marrow fork ochre ivory lion 22 9 3 smash/stamp 193-25,115-82,45-137
 bonecrawler skull none rag ivory guard 3 69 0 lunge 120-83,64-128,143-52
-bonecantor skull tiara violet ivory fan 24 7 1 cast 167-64,81-116,137-75
-bonesabre marrow comet coat ivory claw 12 9 1 slash/lunge/parry 178-47,103-91,34-142
+bonecantor skull tiara violet ivory fan 24 3 1 cast 167-64,81-116,137-75
+bonesabre marrow comet coat ivory claw 12 5 1 slash/lunge/parry 178-47,103-91,34-142
 `);
 costume('corpse',`
-risen carrion none rag ivory scarf 13 25 0 attack 149-67,57-101,98-87
-ashrisen skull veil ember abyss claw 18 18 1 attack 175-37,24-145,123-85
-plaguedead mask coif forest ivory mantle 17 23 2 attack 159-70,87-91,42-130
-hanged wrap none rag ivory ruff 9 31 0 attack 114-85,46-139,180-39
-burnt carrion sail blood abyss guard 8 28 2 attack 138-91,166-42,61-128
-drowned mourner coif coat frost claw 16 20 1 attack 116-88,44-133,180-54
+risen carrion none rag ivory scarf 13 14 0 attack 149-67,57-101,98-87
+ashrisen skull veil ember abyss claw 18 12 1 attack 175-37,24-145,123-85
+plaguedead mask coif forest ivory mantle 17 13 2 attack 159-70,87-91,42-130
+hanged wrap none rag ivory ruff 9 17 0 attack 114-85,46-139,180-39
+burnt carrion sail blood abyss guard 8 15 2 attack 138-91,166-42,61-128
+drowned mourner coif coat frost claw 16 13 1 attack 116-88,44-133,180-54
 `);
 costume('spirit',`
-shade cowl veil violet frost claw 16 16 1 grasp 135-80,32-127,171-58
-banshee mourner crescent storm ivory collar 23 12 0 wail 54-128,178-36,108-94
-wraith skull sail coat frost fan 19 17 2 reap 180-31,67-125,114-91
-lanternghost mask veil ochre ivory guard 16 21 1 swing 165-51,43-142,112-93
+shade cowl veil violet frost claw 16 11 1 grasp 135-80,32-127,171-58
+banshee mourner crescent storm ivory collar 23 7 0 wail 54-128,178-36,108-94
+wraith skull sail coat frost fan 19 9 2 reap 180-31,67-125,114-91
+lanternghost mask veil ochre ivory guard 16 11 1 swing 165-51,43-142,112-93
 headless skull none blood iron ruff 20 6 2 bowl 138-80,177-55,64-111
 chorister porcelain tiara storm ivory ruff 23 1 0 sing 165-85,127-90,43-146
-fettered wrap fork rag iron claw 13 24 2 lash 135-53,28-158,171-49
+fettered wrap fork rag iron claw 13 14 2 lash 135-53,28-158,171-49
 waltzer mourner bun scarf ivory puff 22 4 0 spin/bow 46-158,172-47,121-82
 shroud cowl none coat ivory veil 10 9 0 wrap 132-64,55-140,109-90
-inkshade carrion comet violet frost guard 11 24 0 flick 116-81,45-136,171-40
+inkshade carrion comet violet frost guard 11 15 0 flick 116-81,45-136,171-40
 `);
 
 export function winding(F,p){
