@@ -53,6 +53,9 @@ function plate(key,[stone,tint,horizon,device,sign]){
     roof(x-80,63,21,35,0);roof(x+80,63,21,32,0);roof(x,69,26,47,1);
     for(let u of [-29,29])roof(x+u,77,9,36,1)
   }
+  if(horizon==='eclipse'){
+    star(511,98,38,92,70,T[1]);circle(511,98,69,T[3]);circle(507,97,65,D[0]);ring(511,98,78,B[2]);
+  }
   let last;
   for(let x=42;x<996;x+=96+pick(118)){
    let y=89+pick(81),w=13+pick(17);
@@ -124,6 +127,8 @@ function plate(key,[stone,tint,horizon,device,sign]){
     box(x-10,y-9,21,19,B[4]);box(x-13,y-13,27,6,B[5]);for(let i=-12;i<=12;i+=8)box(x+i,y-17,4,5,B[5]);
     box(x-3,y,7,11,T[0]);box(x-2,y-3,5,4,T[0]);for(let s of [-1,1])box(x+s*6,y-6,2,5,T[1]);
     poly(B[4],x-13,y+10,x+14,y+10,x,y+16);
+   }else if(sign==='night'){
+     star(x,y,9,20,12,B[4]);circle(x,y,12,B[5]);circle(x-3,y-1,11,D[0]);circle(x-4,y,3,T[4])
    }else if(sign==='crown'){
      poly(B[5],x-13,y+9,x-18,y-10,x-6,y,x,y-16,x+6,y,x+18,y-10,x+13,y+9);
      box(x-12,y+11,25,2,B[4]);circle(x,y+4,3,T[1])
@@ -190,6 +195,30 @@ function plate(key,[stone,tint,horizon,device,sign]){
      circle(160,358,58,T[0]);star(160,358,24,76,45,B[2]);ring(160,358,50,B[4]);ring(160,358,45,B[3]);
      sentry(160,514,1);dais()
    }
+   if(device==='eclipse'){
+     // A ruptured sun behind a vacant throne. Blades form the seat's back.
+     for(let i=0;i<28;i++){
+       const a=i*PI/14,l=69+18*(i%2),u=160+R(l*cos(a)),v=380+R(l*sin(a));
+       line(160,380,u,v,B[3]);circle(u,v,2,G[2]);
+     }
+     circle(160,380,61,T[1]);ring(160,380,63,B[4],2);
+     star(160,380,17,60,38,T[3]);circle(160,380,40,G[3]);
+     circle(155,377,39,D[0]);ring(155,377,33,T[1]);
+     for(let s of [-1,1]){
+       for(let i=0;i<5;i++){
+         const x=160+s*(10+i*9),y=401+i*6;
+         poly(I[3],x-5,y+63,x,y-20,x+6,y+65);
+         line(x,y-19,x+2,y+52,I[5]);
+         line(x-6,y+39,x+6,y+39,B[4])
+       }
+       box(160+s*42-7,450,15,65,B[2]);box(160+s*42-5,454,8,60,B[4]);
+       star(160+s*42,444,4,13,5,B[5]);
+       chain(160+85*s,375,85);circle(160+85*s,459,5,B[3])
+     }
+     box(126,448,69,65,T[0]);box(129,455,63,30,T[2]);box(124,487,73,7,B[4]);box(124,494,73,20,B[1]);
+     for(let i=133;i<199;i+=11)box(i,496,3,17,B[3]);
+     emblem(160,435);dais()
+   }
    if(device==='capstan'){
      for(let i of [96,116,204,224])chain(i,337,201);
      for(let j=0;j<3;j++){
@@ -211,6 +240,10 @@ function plate(key,[stone,tint,horizon,device,sign]){
    circle(x,362,24,D[1]);ring(x,362,24,C[4],2);ring(x,362,20,C[3]);if(x===560)emblem(x,362);else{star(x,362,8,19,8,C[4]);circle(x,362,6,T[2]);ring(x,362,5,B[4])}
  }
  for(let i=-1;i<=1;i++){chain(560+i*25,412-abs(i)*8,114);box(556+i*25,486,9,21,B[2]);box(558+i*25,488,4,16,B[3])}
+ if(device==='eclipse'){
+   star(400,383,18,48,34,B[3]);circle(400,383,35,T[2]);ring(400,383,34,B[4],2);
+   circle(400,383,28,G[3]);circle(396,381,27,D[0]);ring(396,381,22,T[1]);
+ }
  pier(672,256,288,19);
  // Iron stair balusters. Two native tread directions, cut to the ramp.
  for(let s of [-1,1]){

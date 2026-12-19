@@ -406,6 +406,7 @@ function raiseCrown(area, gate, hall, rise) {
   }
 }
 raiseCrown(['keep','spire'],'keep_93','keep_94',3);
+raiseCrown(['spire'],'spire_9n','spire_9o',4);
 // Two open flights per storey, with a gallery between. The first flight
 // crosses over a sheltered recess. Leaping or flying can skip the turns.
 function grandStair(r) {
@@ -424,7 +425,7 @@ function grandStair(r) {
     for(let i=9;i<=10;i++) r.plat(X(i),X(i),top);
 
     r.ent('candle',X(33),mid); r.ent('candle',X(6),top);
-    if(j===1)r.ent('chest',X(30),mid,{item:'arms',id:r.id+':gallery'});
+    if(j===1)r.ent('chest',X(30),mid,{item:mirror?'gold':'arms',id:r.id+':gallery'});
   }
   r.ent('foe',X(29),F,{kind:mirror?'bonepillar':'chestmimic'});
   r.ent('candle',X(5),F);
