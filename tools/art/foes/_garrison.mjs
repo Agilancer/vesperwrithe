@@ -1,3 +1,4 @@
+import {register} from './_orders.mjs';
 // Shared painter kit for the garrison and the household (knights, servants, constructs, casters). Not a pack on its
 // own (the leading underscore keeps tools/bake_packs.mjs away from it). Bodies are skeletons posed per frame and
 // rasterised straight onto the grid with banded ramp shading, the way the hero and the risen dead are: heads, hands and
@@ -382,7 +383,7 @@ export function bakeFamily(prefix, defs, atlas = new Atlas(1024), extra = {}) {
         const id = JSON.stringify([fr.p, fr.o || 0], (k, v) => (typeof v === 'function' ? String(v) : v)); let hit = seen.get(id);
         if (!hit) {
           const F = (d.draw || ((p, o) => figure(d.look, p, o)))(fr.p, { ...(fr.o || {}) }), key = `${prefix}_${kind}_${n++}`;
-          atlas.add(key, F.img, { ox: F.ox, oy: F.oy }); hit = { key, img: F.img, ox: F.ox, oy: F.oy, F }; seen.set(id, hit);
+          atlas.add(key, F.img, { ox: F.ox, oy: F.oy }); register(atlas,F,fr.p,(p)=>(d.draw || ((q,o)=>figure(d.look,q,o)))(p,{...(fr.o||{})})); hit = { key, img: F.img, ox: F.ox, oy: F.oy, F }; seen.set(id, hit);
         }
         m.frames.push(hit.key);
         const anchor = (nm) => { const c = hit.F.ctx, g = hit.F.g; let q = null;
