@@ -172,6 +172,7 @@ const ROOM = {
       .prop('sw_name_board', 72, 10).prop('sw_cleat_hank', 20, 16).prop('sw_mooring_ring', 94, 17).prop('sx_wrack_mound', 38, 23).prop('sx_crate_corner', 76, 23).prop('sx_shells_stones', 12, 20).prop('extras/ex_weed_beard', 44, 12).prop('extras/ex_seep_crack', 80, 16).prop('extras/ex_salt_bloom', 104, 16);
     K.candles(20, 4); K.candles(17, 114);
     K.ent('chest', 8, 20, { item: 'gold', id: r.id }).ent('sign', 110, 17, { text: 'THE SUMP. NO WAY BACK UP TO THIS DOOR.' });
+    K.foe('brineclaw', 58, 23);
     K.foe('bruiser', 26, 23);
     K.foe('ironsting', 90, 23);   // it nests in her ballast, under the low deck at the east end: the drop from the font's shelf lands short of it
   },

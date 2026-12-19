@@ -66,6 +66,7 @@ const ROOM = {
       .prop('extras/ex_kerb_corner', 119.5, 20).prop('sf_dig_tools', 54, 23).prop('sx_clods', 47, 23).prop('sx_turned_bones', 40, 23).prop('extras/ex_spade_scar', 34, 23).prop('extras/ex_clay_smears', 108, 23).prop('extras/ex_flint_moss', 3, 20);
     K.ent('sign', 20, 23, { text: 'LYCH ROW. THE DEAD OF PHOBOS LIE EAST OF THIS GATE. THE LANTERN WATCH KEEPS THE ROWS.' }).ent('sign', 52, 23, { text: 'THE BONE-HOLE.' }).ent('brazier', 60, 23).ent('brazier', 102, 23);
     K.ent('vessel', 130, 17, { what: 'life', id: r.id });   // on the pent roof, in sight from the row
+    K.foe('pallchoir', 29, 23);
     K.foe('risen', 38, 23).foe('boneguard', 84, 19).foe('gravehound', 110, 23);
     K.foe('duskrend', 146, 23);   // a duskrend out of the Rookeries hunts the dark end of the row, under the yews
   },
@@ -115,6 +116,7 @@ const ROOM = {
       .prop('extras/ex_lime_streaks', 70, 14).prop('extras/ex_damp_stain', 22, 14).prop('sx_turned_bones', 68, 23).prop('sx_broken_urn', 88, 23);
     K.candles(23, 10, 28, 46, 64, 82, 100, 114); K.candles(14, 40, 60);
     K.ent('vessel', 86, 17, { what: 'mana', id: r.id });   // at the end of the tomb shelf, over the necromancer
+    K.foe('hivesexton', 46, 23);
     K.foe('necromancer', 84, 23).foe('boneguard', 62, 23).foe('boneguard', 20, 23);
   },
   // The Old Crypt: under the Bone-Hole. The founders' bier on its dais under the flap, stone coffins in rows under a
