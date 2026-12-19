@@ -232,6 +232,7 @@ const ROOM = {
     K.prop('stone_sedile', 33, 21).prop('extras/col_banded', 22, 23).prop('extras/col_banded', 46, 23).prop('hatchment', 12, 18).prop('achievements', 68, 17).prop('broken_saint', 70, 23).prop('glass_shards', 50, 23).hang('pennant_swag', 12, 2).hang('pennant_swag', 68, 2);
     K.candles(23, 6, 48, 74); K.candles(21, 28);
     K.foe('chorister', 30, 14).foe('chorister', 66, 15); K.sentry('portrait', 16, 17);
+    K.foe('rimehowl', 13, 23);
   },
 };
 // the plan's own small rooms, in the chapel's stone and glass
