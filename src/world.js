@@ -1,4 +1,4 @@
-import { prepared, skyline, furnish, overlaps } from './landmarks.js';
+import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js';
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt } from './rooms.js';
@@ -366,6 +366,8 @@ export function drawFore(ctx, cx, cy) {
   for (let k = x; k < G.ww; k += span) ctx.drawImage(f.img, k, y);
 }
 export function drawLayer(ctx, k, cx, cy) {
+  // Candle pools restore small circles of the baked background between layers.
+  if (k === 'tiles') thresholds(ctx,G.room,cx,cy);
   if (k === 'back') skyline(ctx,G.room,G.ww,G.wh,cx,cy);
   const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
 }

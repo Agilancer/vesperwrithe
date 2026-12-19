@@ -20,8 +20,17 @@ const open = r => r.outdoor || (r.par?.length && !r.fog && !r.walls?.length);
 const phase = id => [...id].reduce((v,c) => (v*31 + c.charCodeAt(0)) >>> 0, 0);
 const exposed = r => ['ramparts_7v','ramparts_7y','ramparts_7z','ramparts_88','ramparts_8h'].includes(r.id);
 export function skyline(g,r,w,h,cx,cy) {
+  const scene=commissions[r.theme]?.[10];
+  if(scene)prepared(r);
   const p = plates.get(r.theme);
   if (!p?.done || !p.im) return;
+  if(scene){
+    if(scene[1]){
+      const x=Math.round(cx*.18);
+      for(let a=-x%1024;a<w;a+=1024)g.drawImage(p.im,0,0,1024,256,a,scene[3]-256-Math.round(cy*.18),1024,256);
+    }
+    return;
+  }
   if(commissions[r.theme][9]){
     const outside=exposed(r);
     const y=outside?(r.id==='ramparts_7v'?h-346:h-300):r.h*16-cy-288;
@@ -257,4 +266,24 @@ export function furnish(g,r,sx,opacity) {
     else { pillar(x+140); pillar(x+500); banner(center,1); }
   }
   g.restore();
+}
+
+// These four original maps are painted as long strips. Draw the new objects
+// between the existing backdrop and terrain so pickups stay in front.
+export function thresholds(g,r,cx,cy){
+  const detail=commissions[r.theme]?.[10];
+  if(!detail||!prepared(r))return;
+  const p=plates.get(r.theme);if(!p.im)return;
+  const [,,x,foot]=detail;
+  const piece=(x,y,a=0,w=320)=>g.drawImage(p.im,a,256,w,288,Math.round(x-w/2-cx),Math.round(y-288-cy),w,288);
+  piece(x,foot);
+  if(r.id==='road'){piece(1334,224,320,160);piece(1538,224,320,160)}
+  if(r.id==='phobos_gate'){
+    // Short greaves for the statue beneath the gatehouse ceiling beam.
+    const left=Math.round(1690-cx),base=Math.round(322-cy);
+    g.drawImage(p.im,320,256,160,240,left,base-261,160,240);
+    g.drawImage(p.im,320,523,160,21,left,base-21,160,21)
+  }
+  if(r.id==='hall'){piece(1350,264,320,160);piece(1635,264,320,160)}
+  if(r.id==='library')piece(887,160,320,160);
 }
