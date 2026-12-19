@@ -12,19 +12,27 @@ and every room's collision grid stay as the code builds them. The editor never c
 The room is drawn by the game's own painter (`src/world.js` `composeRoom`, `src/areakit.js`), sky and parallax
 included, so what you see is what the game shows.
 
-- **Pieces** tab: any area's library (pick the area at the top; the room's own is marked). Click a piece, then click
-  in the room. A piece from another area is stored as `area:group/key` and loads from that area's folder.
+- **Pieces** tab: any area's library (pick the area at the top; the room's own is marked), or "every area (search)"
+  to search them all at once. Click a piece, then click in the room. A piece from another area is stored as `area:group/key` and loads from that area's folder.
   Pieces go only in the *designed* rooms (the ones laid out with `kit(r)`). In a room grown from the plan, foes and
   things can be edited, but library pieces are not drawn there yet.
 - **Foes** tab: every kind in the game (untick "only this area's" or search). A foe placed here is a fixed place
   (`r.spawns`, see `makeSlots` in `src/enemies.js`), held still off screen like every other.
 - **Things** tab: chests (`item`: `gold`, `arms` or a weapon id), candles, braziers, signs (their text in capitals),
   life and mana vessels, save shrines, warp stones, sentry foes.
-- **Room** tab: the parallax layers behind the room and the bands on its back wall (pick one, change it in the
-  inspector), and every piece, foe and thing by name (click one to go to it).
+- **Room** tab: the parallax layers behind the room and the bands on its back wall, and every piece, foe and thing by
+  name (click one to go to it). Pick a layer and drag anywhere to raise, lower or slide it (its `y` foot and `dx`).
+  Pick a band and drag inside it to move it by whole tiles, drag its ends to stretch it, or Alt+drag to slide its
+  picture along (`dx`). Other fields go in the inspector.
+- **Warnings** (right): what breaks the project's rules, checked as you work: a foe or thing standing on nothing or
+  inside the masonry, in a doorway, a piece meant for the floor floating, a hanging piece at his head height (less than
+  58 px over floor he walks), a front piece over a doorway, a second chest of the same item, and a room whose code
+  changed since its saved edit. Click one to go to it. Fliers, things that hang, and kinds their family sets in place
+  are not held to the floor. Whether the dead rise out of *earth* is not checked: look.
 
 Click to select, Shift+click or drag a box to select several, drag to move (snap: 1 px, half a tile or a tile; hold Alt
-to move freely). `Del` deletes, `Ctrl+D` duplicates, `F` flips, `[` `]` send a piece back or bring it forward (back
+to move freely). `Del` deletes, `Ctrl+D` duplicates, `Ctrl+C` / `Ctrl+V` copy and paste (at the pointer, into any room or another
+tab; a piece keeps its own area's library), `F` flips, `[` `]` send a piece back or bring it forward (back
 wall, mid, front of him), arrows nudge, right-drag or Space+drag pans, the wheel scrolls (Ctrl+wheel zooms). The
 inspector edits any field of what is selected; `+ field` adds one (`name=value`, JSON or plain text).
 
@@ -75,6 +83,10 @@ removes it. Edits to other rooms already in the file are kept, so several people
 | `tools/room_import.mjs` | The command-line import (Node). |
 | `src/state.js` | Save slot 3 (`vesperwrithe.2d.v1.trial`) exists for Play here; the title lists only 0–2. |
 | `.github/workflows/pages.yml` | Copies `edit/` into the published site along with `index.html`, `src`, `assets`. |
+
+The warnings are `checkRoom()` in `edit/roomedit.js` (run on every change); the rules are its few lines each. Copy and
+paste goes through localStorage `vesperwrithe-roomedit-clip`. Dragging a layer is `S.ldrag` (the sky is drawn live, a
+band repaints at most every 60 ms).
 
 Inside the page: `WORK[roomId]` holds the lists that differ from the code (plus `base`). `S.room` is the live
 `ROOMS` object, edited in place. Every change goes through `changed()`, which repaints (`recompose()` → `composeRoom`),
