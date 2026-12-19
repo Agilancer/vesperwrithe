@@ -322,7 +322,11 @@ function sheet(p) {
       L.ellipse(c[0], c[1], 3.6, 4.6 + g * 0.7, () => R[1]); L.ellipse(c[0] + 0.5, c[1] + 0.5, 2.7, 3.7 + g * 0.7, () => INK);
     }
   }, { sep: INK });
-  F.finish(); return F;
+  F.finish();
+  const x=p.lean||0;
+  F.g={neck:[x-1,-23-up],hip:[x-4,-10-up],armN:{hand:[x+5,-18-up]}};
+  F.pose=p; F.repose=sheet;
+  return F;
 }
 KINDS.shroud = {
   name: 'Winding Sheet', kit: {}, draw: (k, p) => sheet(p),
