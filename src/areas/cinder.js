@@ -124,12 +124,12 @@ const ROOM = {
   // steps up: the lane begins to climb. Two burnt walkers still at their work.
   cinder_9(r, K) {
     C(K, 'ci_coke_breeze', 'ci_ceil_charred_beams'); K.air(1, 2, 38, 22).solid(10, 22, 12, 22).solid(17, 21, 19, 22).up(23, 22, 3, 22).solid(26, 20, 38, 22);
-    hung(K, 20, 22, 18, 'cip_chain_hoist'); hung(K, 21, 23, 15, 'cip_chain_hoist'); K.plat(26, 34, 12, 'cip_shed_roof');   // the smith's hoist, and by it the roof of his forge
+    hung(K, 13, 17, 18, 'cip_chain_skip'); hung(K, 21, 24, 15, 'cip_chain_hoist'); K.plat(26, 34, 12, 'cip_shed_roof');   // the smith's hoist, and by it the roof of his forge
     back(K, 'ci_soot_fans', 'par_bellows_houses');
-    K.prop('large/lg_forge_bay', 31, 20, { dim: 0.15 }).prop('sc_f_swage_block', 11, 22).prop('sc_f_swage_block', 18, 21).prop('sc_f_grindstone', 6, 23).prop('sc_w_wall_bellows', 14, 17).prop('sc_f_foot_bellows', 34.5, 20).hang('sc_c_tongs_hang', 16, 2).hang('sc_c_hang_lamp', 8, 2);
+    K.prop('large/lg_forge_bay', 31, 20, { dim: 0.15 }).prop('sc_f_swage_block', 11, 22).prop('sc_f_swage_block', 18, 21).prop('sc_f_grindstone', 6, 23).prop('sc_w_wall_bellows', 9, 15).prop('sc_f_foot_bellows', 33, 20).hang('sc_c_tongs_hang', 11, 2).hang('sc_c_hang_lamp', 8, 2);
     K.candles(23, 3); K.candles(20, 37);
     K.ent('chest', 32, 12, { item: 'gold', id: r.id });
-    K.foe('burnt', 14, 23).foe('burnt', 30, 20);
+    K.foe('burnt', 14, 23).foe('burnt', 27, 20);
   },
   // The Pithead: the west end of Stove Lane, the coal chute down to the ash yard. The first pitch-thrower, alone, behind
   // his coal.
@@ -138,7 +138,8 @@ const ROOM = {
     back(K, 'ci_strapped_shed', 'par_coal_yard');
     K.prop('bgobj/ci_pithead', 20, 23, { dim: 0.3 }).prop('sc_f_coal_heap', 29, 20).prop('sc_f_coal_sacks', 8, 23).prop('sc_x_shovel_heap', 12, 23).hang('sc_c_coal_basket', 20, 2).hang('sc_c_hoist_block', 14, 2);
     K.candles(23, 4); K.candles(22, 34.5);   // the east one on the step: the door opens onto the floor beyond it
-    K.foe('pitchlobber', 30, 20);
+    K.prop('extras/ex_coal_dust_smear', 25, 22).prop('sc_x_coke_basket', 32, 20);
+    K.foe('pitchlobber', 27, 20);
   },
   // The Flue Bridge: the cap of the Great Stack, the door out onto the Slag Ridge. A Fire Adept warms himself on the
   // flue run between the coal loft's trap and the door.
