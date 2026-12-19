@@ -57,5 +57,8 @@ export const accents = {
   }],
   barracks: ['#ffc16b', {
     barracks_6: [['rim', 960, 245, 55], ['glass', 961, 245, 18, 18]]
+  }],
+  boneyards: ['#96d6bd', {
+    boneyards_f: [['dust', 861, 629, 218, 129], ['flare', 959, 700, 34], ['glass', 1053, 716, 5, 5]]
   }]
 };
