@@ -1,0 +1,142 @@
+# The boss overhaul: how a lord is repainted, re-rigged and re-fought
+
+The owner's brief (19 December 2026): go over every boss fight except the bull (the Capstan Bull, `barbican`: do not
+touch it or anything it bakes from) and improve it SIGNIFICANTLY: art, model, rig, animation and the fight itself.
+Each lord must have attacks and mechanics no other lord has, and be cool, fun and hard. One pull request per boss,
+merged when the boss is finished. The Marble Warden (`tools/art/bosses/cloister.mjs`, `src/bosses/cloister.js`) is
+the worked example: read both before starting another.
+
+## What "finished" means (the owner's directive, kept short)
+
+Straker is the benchmark for pixel density, scale, palette discipline and style. Next to him every boss must look like
+a hand-pixelled centrepiece of a late-90s gothic action game, even at 150 to 400 px tall.
+
+* **1:1 density, earned.** Never upscaled art, flat slabs, tube limbs or pillow-shaded blobs. A big area is broken into
+  overlapping anatomical or armour sub-forms (pauldron lames, musculature, ribs and sinew, layered feathers or
+  membranes, plate over mail over cloth), each modelled, with trim, rivets, cracks, engraving, weathering. Weapons are
+  built piece by piece (pommel, wrapped grip, guard, bevelled blade with ridge or fuller, notches, a specular edge),
+  never a block on a stick. Hands grip: fingers over the haft, a thumb.
+* **Pixel purity.** Opaque, integer-aligned pixels only. No canvas anti-aliasing, rotated or scaled bitmaps, soft
+  gradients, alpha washes, single orphan pixels, banding or jaggies. Master ramps only (`tools/art/palette.mjs`), the
+  `#140d1f` ink outline with the lit side taking a tinted dark (`Frame.finish`), hue-shifted shadows.
+* **One light.** The house light is `LIGHT` in `tools/art/rig.mjs`: upper FRONT (the sprite faces +X and is mirrored
+  when it turns, as Straker is). Keep it. Add a cool moon rim along the top of the silhouette (`rim()`), crisp
+  speculars on metal, and make metal, leather, flesh, bone, stone, fur and cloth read differently. Keep clear dark /
+  mid / light steps so the two hit flashes punch.
+* **Figure-ground.** Even a black-armoured lord must read at once over dark masonry: the ink silhouette, a brighter
+  rim on head, shoulders and weapon, and focal accents (eyes, blade, bone, tarnished gold, embers, spectral glow).
+* **The whole body swings.** No attack is an arm turning on a still trunk. Anticipation (hips and trunk coil, the
+  weapon cocked, a silhouette readable at 640 x 360), the strike (weight goes forward, the weapon's head lags and
+  whips, a hard-edged palette-locked smear on the one or two frames it moves too fast to draw), then impact, a held
+  follow-through, secondary motion catching up (cloak, chains, plume, wings), recovery to stance.
+* **Weight.** Idle breathing goes through hips, spine, chest, shoulders, neck and head, cloth a beat behind. A planted
+  foot goes back exactly as far as the root goes forward (`adv`, or the walk speed in the module): no skating. No
+  drift in limb length, head size or weapon scale between frames.
+* **Boxes agree with pixels.** The body box (`w`, `h`, or `e.box`) sits on the solid mass; every `F.strike` box sits
+  on the weapon or the smear on the frames it is live, and nowhere else. `oy` at the feet; mirrored, nothing jumps.
+* **Hurt, phases and death are authored.** A recoil when it is staggered, a real phase change, and a death that is its
+  own (collapse, shatter, crumble, burn, dissolve), with debris in the boss's own colours.
+* **Runtime stays cheap.** All the craft is offline in the painter. Frames are trimmed by the atlas; one atlas is at
+  most 2048 px on a side (`new Atlas(2048)`): split, or lay a changed layer over a shared base (the Warden's cracks are
+  `<frame>k` overlays, not a second set of frames), rather than grow past it.
+
+## The tools
+
+* `tools/art/bosses/_forge.mjs`: the kit. `joint()` (a part's own frame, origin and angle snapped so rigid parts never
+  swim), `sculpt()` (a form modelled from its silhouette: lit bevel, shadow bevel, crown, optional dome / specular /
+  per-pixel hook; returns the mask), `trim`, `rivets`, `along`, `engrave`, `crack` (dark, or glowing), `inlay`,
+  `drape()` (cloth in S folds from a top line to pose-driven hem points), `chain`, `blade`, `guard`, `grip`, `pommel`,
+  `haft`, `smear()` (Straker's crescent in a foe's ramp) and `arc`, `rim()`, `despeckle()`, `audit()`, `flattest()`,
+  `crumble()` (a figure breaking into a heap). **A mask is drawn with `ON`; cut holes with `hole()`** (`Img.ellipse`
+  cannot draw nothing). Do NOT edit `_forge.mjs` or any other shared `_*.mjs` kit while several bosses are in work:
+  the bull bakes from `_phobos.mjs`, and other painters from the rest. Put what you need in your own painter.
+* `node tools/bake_packs.mjs boss_<area>` bakes one boss into `assets/` (seconds). Never run the whole `tools/bake.mjs`
+  for this, and never hand-edit `assets/`.
+* `node tools/boss_sheets.mjs <out dir> <area> [<base revision>]` films the real fight (its own free port; nothing to
+  serve) and writes the review sheets: `_lineup` (Straker, original, revised, mirrored, both hit flashes; 1x and 4x),
+  `_arena_<n>` (the real room, every clip's first frame and first striking tick), `_strip_<n>` (every frame with
+  origin, body box and strike boxes), `_play_<move>` (each move every third tick: the playback), `_report.txt`
+  (console errors, clips never played, strike boxes clear of the frame's pixels, soft pixels, slide, the flip check).
+  `ONLY='^(cleave|death)$'` keeps the strip to some clips; `SEED=<n>` plays another fight; `TICKS=<n>` its length.
+  Look at the PNGs: never judge from the code.
+
+## The loop, per boss
+
+1. Read the module and the painter whole. Film the baseline (`boss_sheets ... HEAD`) and list its defects under two
+   lenses: (A) model detail, anatomy, weapon craft, pixel purity, contrast; (B) rig, full-body swing mechanics, weight,
+   tells, smears, flip stability, box alignment.
+2. Redesign the figure on paper first: silhouette, the sub-forms of every big area, materials and their ramps, the
+   weapon piece by piece, two or three focal accents. Keep who the lord IS (its name, its place, its story).
+3. Repaint it with the forge, the figure at rest first: render that one frame at 4x and look at it until it is right
+   (light values sit HIGH on the ramp for a pale material; a head needs a readable profile; a pale beard or plume must
+   clear the chest). Then the poses.
+4. Re-key every clip through the whole body. You may add frames and clips; then fix every frame index the module
+   reads (`fr === n`, `first && fr === n`, `active`, anchors in `pt`). Keep the fight's rhythm unless you are
+   deliberately improving it: tells stay readable, punish windows stay.
+5. Improve the fight (below). Bake, film, look, fix. Up to three rounds of the two-lens critique.
+6. Before you report: `boss_sheets` says `no console errors` and the boss dies; `PORT=<p> node tools/roster.mjs <out>
+   none <area>` (serve first on your own port: `python3 tools/serve.py <p>`) says killed true; a phone-sized run
+   (`node tools/shot.mjs "room=<its room>&abil=all&touch=1" <out> "wait:300 shot" 844 390`, `PORT=<p>`) has no console
+   errors; `node tools/check_castle.mjs` (and `node tools/check_phobos.mjs` for a district) still pass if the arena
+   changed. Update the module's header comment so it describes the fight as it now is.
+
+## The fight: unique, cool, hard
+
+Keep what is good and already the lord's own. Then make sure it has at least one mechanic that is found nowhere else in
+the game and that comes out of what the lord IS, and that the hero has something to DO about it beyond dodging (a
+thing to strike, to bait, to stand on, to turn back on it). Sharpen the challenge: fewer dead seconds, real mix-ups,
+phase two that changes how the fight is played, not just its speed. Every blow still shows itself before it lands, and
+every pattern has an answer a player can learn. Rules of the house that bind here (see `CLAUDE.md`): a lord's numbers
+are his module's own; a boss may call the dead up but nothing streams in on its own; things found go through
+`found()`; a warning is a slip in the world, never a box across the foot of the screen; nothing from the old 3D game.
+A boss module imports nothing but sibling boss helpers and takes every game helper through `F` (`src/foes.js`):
+`F.atkBox()` is his blade this tick (for things he can strike), `F.shoot`, `F.strike`, `F.rune`, `F.telegraph`,
+`F.spawn`, `F.shake`, `F.freeze`, `F.debris`, `F.spawnFx`.
+
+Patterns that are already worn thin across the roster: do not ADD another one of these, and where a lord's phase two
+is only one of them, give it something of its own as well:
+
+* a shock or ripple that runs along the floor both ways from a slam (hall, foundry, keep, wharf, chainmarket,
+  ramparts, approach, cinder, lab, boneyards, tanners, mirrors, spire)
+* stones, glass, hams or books that fall from the vault on their shadows (hall, cloister, undercroft, chapel, stacks,
+  menagerie, observatory, chainmarket, approach)
+* a guard that turns blows from the front (hall, armoury, approach)
+* a volley of missiles a blade knocks out of the air (stacks, keep, spire, conservatory, menagerie, mirrors)
+
+## The roster (what each fight is, and its own new mechanic once overhauled)
+
+| Boss | Lord | The fight as it stood | Its own mechanic (added in the overhaul) |
+|---|---|---|---|
+| cloister | The Marble Warden | cleave with floor splinters, chest-high sweep, leap on a shadow; cracked: nimbus thrown and returned, voussoirs | DONE. The vigil (goes back to stone: a blow from in front rings off and is answered with a long thrust; from behind it breaks him) and the nimbus struck out of the air (bare-headed, he must walk to it and stoop; blows bite half as deep again) |
+| road | The Sexton | spade chop that sticks, ground sweep, flung clods; rings the grave-bell, the dead rise, dives under the earth | |
+| hall | The Gatewarden | front shield, bell-flail slam and low sweep, shield charge; tears the shield off, toll | |
+| alpha | Vargan the Crownless | werewolf lord: rend, crush, maul, uppercut, rush, climbs and leaps from the walls, howls up his pack | |
+| undercroft | The Larder Butcher | cleaver chop that sticks, hook on a chain, bowled casks; second cleaver, thrown cleaver, hams fall | |
+| chapel | The Hollow Abbess | crozier sweep, fan of votive flames, plunge from the vault; mask falls, bell toll rings with gaps, glass falls | |
+| stacks | The Last Archivist | fan of razor leaves, quill dive or charge, shelf-fall; ring of leaves round him, runes written on the air | |
+| lab | The Homunculus Choir | walking cucurbit: ring of sound, burning spit and puddles, stamp; cracks, leaks, pillars of sound | |
+| aqueduct | The Sluice Leviathan | breach over the piers, spit and bite, tail slap; the water rises, a sweeping jet | |
+| ossuary | The Bone Colossus | fists slam the galleries, a raking hand, bone-splinter breath; calls the pit's dead | |
+| armoury | The Twin Castellans | elder: greatsword cleave and reap; younger: shield, long lunge; javelins, the wheel | |
+| conservatory | Mother Nettle | rooted: low and high vine lash, root spikes, seed volley that walks; the bramble overgrows the floor | |
+| menagerie | The Chimera | pounce, fan of fire, viper strike behind; charge into the wall, fire sweep | |
+| mirrors | The Reflection | mirrors his moves; lunge, shards, bursts out of a lit mirror; two glasses, plunge | |
+| foundry | The Forge Tyrant | hammer slam with fire ripple, knee sweep, ember belch, molten pits; floor vents wake | |
+| clock | The Pendulum Knight | low arc, the drop, escapement steps, rolling gears; the great pendulums swing through the hall | |
+| observatory | The Starless Seer | comets on marks, a sighted beam, ice moons flung; eclipse that draws him in | |
+| ramparts | The Rampart Wyvern | stoop on a mark, breath on the stones, stamp and tail; hoardings burn, rain of fire | |
+| oubliette | The Gaoler | lantern flail in the dark, a hook that drags him in, falling cages; smashed lantern, furnace belch | |
+| keep | The Three Heralds | clarion rings, banner charge, halberd sweep; then the Seneschal: rod, shade step, edict glyphs, toll | |
+| spire | Velscour | rift thrust, pillars, black glass, the cut; the Unbound: fists, sweeping hand, walking gaze, burning hall | |
+| cinder | The Burnt Chandler | flung tallow, ladle smash, flaring candles; the tallow slides off, drips, fire along the floor | |
+| rookeries | The Plague Rook | crook sweep, flock of diving rooks, stilt stride; coat torn off, the rooks hunt on their own | |
+| chainmarket | The Chain Duke | chain lash with a sweet spot, hurled hook, fists drop the gibbet cages; a cage on his chain | |
+| wharf | The Slough Hermit | claw thrust, slam, grab onto the planking; the hull splits off, thrown planks | |
+| tanners | The Lantern Provost | bill chop, reap, hook off the landing, lime tipped from the loft; drenched in woad, the rush | |
+| boneyards | The Row Warden | spade chop that breaks headstones, flung clods, lantern calls hands and the dead; leaping chop | |
+| barracks | General Varkoth | curfew lanterns that mark him for the watch, halberd chop and thrust; plants the standard, rallied | |
+| magesrise | The Wardwright | seals, a volley of ward-stones, the lattice of beams, repulse; unmasked: the Eye | |
+| dukesrow | Duke Ormolu | topiary shears snip, whistled topiary hounds, flung ducats; the shears wrenched apart, double cut, lunge | |
+| approach | The Gate Captain | tower shield, cleave, bash, charge through pavises, bolt volleys; shield breaks, leaping cleave, the gate's teeth | |
+
+When a boss is merged, fill in its last column.
