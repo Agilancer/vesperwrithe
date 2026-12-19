@@ -31,6 +31,10 @@ function clearSteps(r, first, last) {
   }
 }
 
+function furnish(r, k, x, y) {
+  r.feats.push({ atlas: 'deco_' + r.theme, k, x: x * TILE, y: y * TILE, layer: 'over' });
+}
+
 const galleries = {
   // Reach the loggia from either the floating crystals or the eastern roof.
   magesrise_2(r, ledge, prop) {
@@ -151,4 +155,17 @@ const galleries = {
     prop('bgobj/fob_test_frame', 20, 21, 0.34);
     prop('sf_crucible_rack', 14, 17);
   },
+
+  // Clock. Climb from the winder up to the high escapement.
+  clock_76(r, ledge) {
+    ledge(9, 14, 17);
+    ledge(17, 24, 12);
+    ledge(27, 31, 16);
+    r.decoClear = (x, y, k) => k === 'winder' || (k === 'wallClock' && x < 20);
+    furnish(r, 'winder', 11, 17);
+    furnish(r, 'bigGear', 21, 12);
+    furnish(r, 'weights', 30, 16);
+    stand(r, 'gargoyle', 23, 21);
+  },
+  clock_6r(r) { stand(r, 'gargoyle', 28); },
 };
