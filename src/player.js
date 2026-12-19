@@ -52,15 +52,34 @@ export function makePlayer(x, y) {
 export const hbox = (p) => {
   const h = p.state === 'slide' ? HT_SLIDE : p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT;
   let dx = 0; const an = p.atk && ART.atlases.hero && ART.atlases.hero.anims[p.atk.name];
-  if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 : 0; dx = clamp(lean - 7, 0, 20) * p.face; }   // (eased in from a shoulder 2 px out, so a turned shoulder never hops the box)
+  if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 + (p.atk.run?.dx || 0) : 0; dx = clamp(lean - 7, 0, 20) * p.face; }   // (eased in from a shoulder 2 px out, so a turned shoulder never hops the box)
   return [p.x - HW + dx, p.y - h, HW * 2, h];
 };
 export const atkPower = () => WEAPONS[G.save.equip].atk + gift('atk') + Math.floor(stat('str') * 0.6);
 const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; } };
 // the animation as drawn: the casting pose is laid over whatever his legs are doing (p.over), everything else is p.anim
 // p.pose: a frame held from outside, while he works one of the city's machines (enemies.js updateMech)
-const shownName = (p) => (p.pose ? p.pose.anim : p.over || p.anim);
-const shownT = (p) => (p.pose ? p.pose.t : p.atk ? p.atk.t : p.over && p.over !== 'castRun' ? p.castAt : p.at);
+// Contextual poses are visual only. Actions, machines, casts and hits can interrupt them.
+function accent(p) {
+  if (p.dead || p.atk || p.pose || p.over || p.state === 'hurt' || p.state === 'flinch') return null;
+  if (p.state === 'idle' && p.anim === 'idle' && p.performance?.[0] === 'murderStep' && p.performance[1] === 20) return ['murderStep', 21];
+  if (p.state === 'dash' && G.save.abil.shade) return ['murderStep', Math.max(0, p.dashT - 1)];
+  if (p.flightMove && !p.onGround && (p.anim === 'jump' || p.anim === 'apex' || p.anim === 'fall')) {
+    const age = G.tick - p.flightStart;
+    if (age >= 0 && age < animLen(ART.atlases.hero.anims[p.flightMove])) return [p.flightMove, age];
+  }
+  if (!p.onGround) return null;
+  if (G.rite && G.rite.kind === 'save' && G.rite.set) return ['vesperOath', Math.max(0, G.rite.t - 1)];
+  if (p.anim !== 'idle' || G.rite) return null;
+  const reply = G.tick - p.bellAt;
+  if (reply >= 0 && reply < 24) return ['bellguard', reply];
+  const beat = p.at % 720 - 420;
+  if (beat >= 0 && beat < 120 && ['sword', 'rapier', 'sabre', 'katana'].includes(WEAPONS[G.save.equip]?.type)) return ['silverToss', beat];
+  return null;
+}
+const performing = (p) => p.performance && !p.atk && !p.over && !p.pose && !p.dead && p.state !== 'hurt' && p.state !== 'flinch';
+const shownName = (p) => (p.pose ? p.pose.anim : p.atk?.run ? p.atk.run.name : performing(p) ? p.performance[0] : p.over || p.anim);
+const shownT = (p) => (p.pose ? p.pose.t : p.atk?.run ? p.atk.run.index : performing(p) ? p.performance[1] : p.atk ? p.atk.t : p.over && p.over !== 'castRun' ? p.castAt : p.at);
 // push the scarf tails: an impulse that grows towards the tips
 const kick = (p, vx, vy) => { for (const tail of [p.scarf, p.scarf2]) for (let i = 1; i < tail.length; i++) { const k = i / tail.length; tail[i].px -= vx * k; tail[i].py -= vy * k; } };
 // he has turned round: the tails are not put behind him, they are thrown there. For a few ticks they may cross his
@@ -101,17 +120,34 @@ function weaponHit(e, dmg, crit) {
   if (!e.boss && stun && Math.random() * 100 < stun) e.stun = Math.max(e.stun || 0, 40);
   if (!e.boss && knock) e.vx = Math.sign(e.x - p.x || p.face) * knock;
 }
-function startAttack(p) {
+// An attack retains its original stance, frame clock, speed, hits and cancel
+// windows. Select the lower half independently from the uninterrupted run.
+function strideAttack(p, mv, phase) {
+  const a = p.atk;
+  if (!a || a.stance !== 'stand') return;
+  a.run = null;
+  if (!p.onGround || !mv || held.down) return;
+  const A = ART.atlases.hero.anims, name = 'run_' + a.name.split('_')[0];
+  if (!A[name]) return;
+  if (p.face !== mv) { p.face = mv; p.runT = 0; turnScarf(p); }
+  const tick = phase % animLen(A.run), leg = animAt(A.run, tick)[0], arm = animAt(A[a.name], a.t)[0];
+  const index = arm * A.run.frames.length + leg;
+  const [dx, dy] = A[name].offset[index];
+  a.run = { name, tick, index, arm, dx, dy };
+}
+function startAttack(p, mv, phase) {
   if (WEAPONS[G.save.equip].cls === 'throw' && boomOut()) { p.atkBuf = 0; return; }   // it has not come back to his hand yet
   const id = G.save.equip, w = WEAPONS[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand';
   need(packOf(id));
   p.atk = { id, cls: w.cls, stance, name: `${w.anim}_${stance}`, t: 0, sp: (w.speed || 1) * (1 + gift('quick') / 100), hits: new Set(), swung: false, el: w.el, pierce: w.pierce, onHit: weaponHit };
+  strideAttack(p, mv, phase);
   p.state = 'attack'; setAnim(p, p.atk.name); p.at = 0; p.turnT = 0; p.skidT = 0; p.atkBuf = 0; if (p.onGround) p.vx = 0;
 }
 // world-space box of the blade on this tick, or null
 export function attackBox(p) {
   const a = p.atk; if (!a || a.cls === 'throw' || a.cls === 'shoot') return null; const H = ART.atlases.hero, [i] = animAt(H.anims[a.name], a.t), h = hitOf(a, i); if (!h) return null;
-  return p.face > 0 ? [p.x + h[0], p.y + h[1], h[2], h[3]] : [p.x - h[0] - h[2], p.y + h[1], h[2], h[3]];
+  const x = h[0] + (a.run?.dx || 0), y = p.y + h[1] + (a.run?.dy || 0);
+  return [p.face > 0 ? p.x + x : p.x - x - h[2], y, h[2], h[3]];
 }
 
 // one scarf tail: verlet nodes on a fixed-length chain, blown by the wind, kept behind the line of the spine and below the bun
@@ -171,6 +207,8 @@ export function updatePlayer() {
   if (deepening && (!G.msg || G.msg.t > 90)) G.msg = { text: 'THE BED SHELVES AWAY. THE WATER IS TOO DEEP TO WADE.', t: 0 };
   if (wet) RUN *= deepening ? 0.45 : wet.kind === 'water' ? (wet.wade ? 0.88 : 0.7) : 0.75;
   let mv = (held.right ? 1 : 0) - (held.left ? 1 : 0);
+  const phase = p.atk?.run ? p.atk.run.tick + 1 : p.anim === 'run' ? p.at : 0;
+  let movingShot = null;
   if (pressed.jump) p.jumpBuf = 7; else if (p.jumpBuf > 0) p.jumpBuf--;
   for (const [k, a] of [['atkBuf', 'attack'], ['dashBuf', 'dash'], ['spellBuf', 'spell']]) { if (pressed[a]) p[k] = BUF; else if (p[k] > 0) p[k]--; }   // an early press is kept a moment, so no cancel eats it
   // the Spire Leap is DOWN, then UP with the jump: crouching arms it, and it stays armed a third of a second after he lets go of down
@@ -191,22 +229,29 @@ export function updatePlayer() {
     // ---- attacks
     if (p.state === 'dive' || p.state === 'grapple') { /* committed */ } else if (p.atk) {
       const a = p.atk, an = A[a.name]; a.t += a.sp;
+      const wasRunning = !!a.run;
+      strideAttack(p, mv, phase);
+      if (wasRunning && !a.run && p.onGround) { p.vx = 0; p.runT = 0; }
       const [i] = animAt(an, a.t);
       const hb = !a.swung && hitOf(a, i);
-      if (hb && (a.cls === 'throw' || a.cls === 'shoot')) { a.swung = true; loose(p, a); }
+      if (hb && (a.cls === 'throw' || a.cls === 'shoot')) { a.swung = true; if (a.run) movingShot = { a, face: p.face }; else loose(p, a); }
       if (!a.swung && hb) { a.swung = true; a.hitI = i; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); }
       // a great weapon comes down on the stone on the frame after its smear: the dust, the thud and a small shake are there, at its point
       if (a.cls === 'heavy' && a.stance !== 'air' && a.swung && !a.thud && i > a.hitI) { a.thud = true; const w = WEAPONS[a.id]; for (const k of [0.55, 0.95]) spawnFx('dust', p.x + p.face * (10 + w.reach * k), p.y, { front: false }); sfx('land'); G.shake = Math.max(G.shake, 3); }
-      if (a.stance !== 'air') { p.vx *= 0.8; mv = 0; }
-      if (a.t >= animLen(an) || (a.stance === 'air' && p.onGround)) { p.atk = null; p.state = p.onGround ? (held.down ? 'crouch' : 'idle') : 'fall'; }
-      else if (p.atkBuf > 0 && a.t >= (CANCEL[a.name.split('_')[0]] || CANCEL[a.cls])) startAttack(p);
-    } else if (p.atkBuf > 0 && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && p.state !== 'slide') startAttack(p);
+      if (a.stance !== 'air' && !a.run && p.onGround) { p.vx *= 0.8; mv = 0; }
+      if (a.t >= animLen(an) || (a.stance === 'air' && p.onGround)) {
+        if (a.parried && a.stance === 'stand' && p.onGround && !a.run) p.bellAt = G.tick;
+        if (a.run) { setAnim(p, 'run'); p.at = a.run.tick; }
+        p.atk = null; p.state = p.onGround ? (held.down ? 'crouch' : 'idle') : 'fall';
+      }
+      else if (p.atkBuf > 0 && a.t >= (CANCEL[a.name.split('_')[0]] || CANCEL[a.cls])) startAttack(p, mv, phase);
+    } else if (p.atkBuf > 0 && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && p.state !== 'slide') startAttack(p, mv, phase);
     if (p.spellBuf > 0 && !p.atk && p.state !== 'dash' && p.state !== 'slide' && cast(p)) { p.spellBuf = 0; p.castAt = 0; }
     if (p.castT > 0) { p.castT--; p.castAt++; }
     // ---- the dodge (a backdash): a long hop back. Airborne for the first fourteen ticks, then the heel catches and he skids to a stop (about 55 px in all).
     // He may dodge out of a blow struck on the ground once it has been delivered (its hit frames have begun), never out of its wind-up.
     if (p.dashBuf > 0 && p.onGround && (!p.atk || (p.atk.swung && p.atk.stance !== 'air')) && p.dashCd <= 0 && p.state !== 'dash' && p.state !== 'slide' && !(held.down && s.abil.slide)) { p.dashBuf = 0; p.atk = null; p.state = 'dash'; p.dashT = 0; p.vx = -p.face * 6.2; p.dashCd = DASH_CD; p.turnT = 0; p.skidT = 0; setAnim(p, 'dash'); p.at = 0; sfx('dash'); spawnFx('dust', p.x + p.face * 6, p.y, { front: false }); kick(p, p.face * 2.5, -1); }
-    if (p.state === 'dash' && s.abil.shade) p.inv = Math.max(p.inv, 2);   // Shade Step: through the dead and the spirit gates
+    if (p.state === 'dash' && s.abil.shade) { p.inv = Math.max(p.inv, 2); p.shadeUntil = G.tick + 1; }   // Shade Step: through the dead and the spirit gates
     if (p.state === 'dash') { p.dashT++; p.vx *= p.dashT > 14 ? 0.66 : 0.93; mv = 0; if (p.dashT === 14) { spawnFx('dust', p.x - p.face * 9, p.y, { front: false }); sfx('step'); } if (p.dashT >= 22 || !p.onGround) p.state = 'idle'; else if (p.dashT >= DASH_TAIL && held.down && !p.atk) { p.state = 'crouch'; p.vx = 0; } }   // down in the skid: straight into the crouch
     // ---- running, the skid, crouching, turning
     const steer = !(p.kickT > 0 || p.flingT > 0 || p.state === 'slide' || p.state === 'dive' || p.state === 'grapple');
@@ -222,13 +267,15 @@ export function updatePlayer() {
         else airDrag(p);                                                     // let go in the air and the jump carries on a little
         if (p.onGround) p.state = mv ? 'run' : 'idle';
       }
-    } else if (p.atk && p.atk.stance === 'air') { if (mv) p.vx = mv * RUN; else airDrag(p); }
+    } else if (p.atk?.run) {
+      p.vx = mv * RUN; p.runT = (p.runT || 0) + 1;
+    } else if (p.atk && (p.atk.stance === 'air' || !p.onGround)) { if (mv) p.vx = mv * RUN; else airDrag(p); }
     else if (p.flingT > 0 && mv && mv !== Math.sign(p.vx)) p.flingT = 0;     // steer out of a fling
     // ---- jumping (a little grace after leaving a ledge, a little memory of an early press)
     if (p.onGround) { p.coyote = 6; p.airJumps = 0; } else if (p.coyote > 0) p.coyote--;
     if (p.jumpBuf > 0 && p.coyote > 0 && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && p.state !== 'slide' && !(p.atk && p.atk.stance !== 'air')) {
       if (held.down && (backAt(p) !== null || tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge'))) { p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
-      else { const leap = held.up && !held.down && p.leapT > 0 && s.abil.leap; p.leapT = 0; p.vy = -JUMP * (leap ? 2 : 1); if (leap) { spawnFx('plumes', p.x, p.y, { front: false }); G.shake = Math.max(G.shake, 2); } p.onGround = false; p.coyote = 0; sfx('jump'); p.state = 'jump'; p.skidT = 0; p.turnT = 0; setAnim(p, 'jump'); p.at = 0; kick(p, 0, 1.6); }
+      else { const leap = held.up && !held.down && p.leapT > 0 && s.abil.leap; p.leapT = 0; p.vy = -JUMP * (leap ? 2 : 1); if (leap) { p.flightMove = 'gallowsHeel'; p.flightStart = G.tick; spawnFx('plumes', p.x, p.y, { front: false }); G.shake = Math.max(G.shake, 2); } p.onGround = false; p.coyote = 0; sfx('jump'); p.state = 'jump'; p.skidT = 0; p.turnT = 0; setAnim(p, 'jump'); p.at = 0; kick(p, 0, 1.6); }
       p.jumpBuf = 0;
     }
     // swimming: with the Tidebreath every press of jump is a stroke up
@@ -236,16 +283,16 @@ export function updatePlayer() {
     // the Wall Kick: pressed to a wall in the air, jump pushes off it
     if (p.jumpBuf > 0 && !p.onGround && p.coyote <= 0 && s.abil.kick && p.dropT <= 0 && p.state !== 'grapple' && p.state !== 'dive') {
       const wd = wallAt(p.x + 3, p.y, HW, HT) ? 1 : wallAt(p.x - 3, p.y, HW, HT) ? -1 : 0;
-      if (wd) { p.jumpBuf = 0; p.vy = -JUMP; p.vx = -wd * 3.2; p.kickT = 9; if (p.face === wd) { p.face = -wd; turnScarf(p); } sfx('jump'); spawnFx('dust', p.x + wd * 6, p.y - 24, { front: false }); kick(p, 0, 1.6); if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; } }
+      if (wd) { p.flightMove = null; p.jumpBuf = 0; p.vy = -JUMP; p.vx = -wd * 3.2; p.kickT = 9; if (p.face === wd) { p.face = -wd; turnScarf(p); } sfx('jump'); spawnFx('dust', p.x + wd * 6, p.y - 24, { front: false }); kick(p, 0, 1.6); if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; } }
     }
     // the Bat Wing: once the Raven Step is spent, every jump is a wingbeat, and a held jump glides
     if (p.jumpBuf > 0 && !p.onGround && p.coyote <= 0 && s.abil.wing && (p.airJumps >= 1 || !s.abil.raven) && p.dropT <= 0 && p.state !== 'grapple' && p.state !== 'dive') {
-      p.jumpBuf = 0; p.vy = -3.6; p.airJumps++; p.flap = true; sfx('dash'); spawnFx('plumes', p.x, p.y - 30, { front: false }); if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; }
+      p.jumpBuf = 0; p.vy = -3.6; p.flightMove = null; p.airJumps++; p.flap = true; sfx('dash'); spawnFx('plumes', p.x, p.y - 30, { front: false }); if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; }
     }
     if (s.abil.wing && held.jump && !p.onGround && p.vy > 1.1 && p.state !== 'dive') p.vy = 1.1;
     // the Raven Step: one more jump off nothing, a little lower than the first, shedding feathers
     if (p.jumpBuf > 0 && !p.onGround && p.coyote <= 0 && s.abil.raven && p.airJumps < 1 && p.dropT <= 0 && p.state !== 'grapple' && p.state !== 'dive') {
-      p.airJumps++; p.jumpBuf = 0; p.vy = -JUMP * 0.92; sfx('jump'); spawnFx('plumes', p.x, p.y - 6, { front: false }); kick(p, 0, 2.2);
+      p.airJumps++; p.jumpBuf = 0; p.vy = -JUMP * 0.92; p.flightMove = 'doubleJump'; p.flightStart = G.tick; sfx('jump'); spawnFx('plumes', p.x, p.y - 6, { front: false }); kick(p, 0, 2.2);
       if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; }
     }
     if (p.onGround) p.flap = false;
@@ -302,6 +349,17 @@ export function updatePlayer() {
   }
 
   // ---- pick the animation
+  // Resolve a moving release from the hand after collision and stair motion.
+  // The shooter's recoil belongs to the arm while the legs keep moving.
+  if (movingShot) {
+    const {a, face} = movingShot;
+    const { dx, dy } = p.vx ? a.run : { dx: 0, dy: 0 };
+    loose({ x: p.x + face * dx, y: p.y + dy, face }, a);
+  }
+  if (p.atk?.run) {
+    if (!p.vx) { p.atk.run = null; p.runT = 0; }
+    else if (p.onGround && p.atk.run.tick % 16 === 0) sfx('step');
+  }
   if (p.landT > 0) p.landT--;
   const done = (n) => p.anim === n && p.at >= animLen(A[n]);
   if (p.dead) setAnim(p, p.onGround || p.anim === 'deathLand' ? 'deathLand' : 'deathAir');
@@ -335,6 +393,9 @@ export function updatePlayer() {
   // the open hand thrown out, wherever a spell can leave him: standing, crouched, at a run (his legs keep their stride) and in the air
   const casting = p.castT > 0 && !p.atk && !p.dead && (p.state === 'idle' || p.state === 'run' || p.state === 'crouch' || p.state === 'jump' || p.state === 'fall');
   p.over = !casting ? null : !p.onGround ? 'castAir' : p.state === 'crouch' ? 'castCrouch' : p.anim === 'run' ? 'castRun' : 'cast';
+  if (p.onGround || p.atk || p.over || p.pose || !['jump', 'fall'].includes(p.state)) p.flightMove = null;
+  if (p.atk || p.over || p.pose || p.anim !== 'idle') p.bellAt = undefined;
+  p.performance = accent(p);
   p.peekT = p.onGround && held.down && p.state === 'crouch' && !p.atk && !p.dead ? p.peekT + 1 : 0;   // long enough on one knee and the view looks down (world.js camera)
   if (--p.blink < -4) p.blink = irnd(150, 320);
 
@@ -342,7 +403,7 @@ export function updatePlayer() {
   const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && p.vy > 3.4) || (p.atk && p.atk.stance === 'air') || (G.buffs && G.buffs.haste && G.buffs.haste.id && p.onGround && Math.abs(p.vx) > 1));   // core: a wind spell (Tailwind) leaves his afterimages as he runs
   // a living coat (src/coat.js) leaves its own in place of the blue: in its colours and drawn in lines, whenever he runs or is in the air, three at most and well apart
   const reel = p.state === 'hurt' || p.state === 'flinch', TR = reel ? null : trailOf(), go = fast || (TR && !p.dead && (Math.abs(p.vx) > 1.1 || !p.onGround)), gap = TR ? (p.onGround ? 30 : 22) : GAP, most = TR ? 3 : GHOSTS, fade = TR ? [8, 14] : FADE;
-  const lastG = p.trail[p.trail.length - 1]; if (go && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) * 0.45 >= gap)) { ghost(p, TR || GHOST); if (p.trail.length > most) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than four (six)
+  const lastG = p.trail[p.trail.length - 1]; if (go && shownName(p) !== 'murderStep' && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) * 0.45 >= gap)) { ghost(p, TR || GHOST); if (p.trail.length > most) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than four (six)
   for (const t of p.trail) { t.t++; if (t.t === fade[0]) tone(t.c, 1, t.pal); }
   while (p.trail.length && p.trail[0].t >= fade[1]) pool.push(p.trail.shift().c);
   wearFx(p);
@@ -360,15 +421,20 @@ const shown = (p) => ART.atlases.hero.anims[shownName(p)];
 const curIndex = (p) => animAt(shown(p), shownT(p))[0];
 // the body, and while he strikes the smear and the weapon, with the feet at (x, y)
 function paint(ctx, p, x, y, tint = null, bare = false) {
-  const H = ART.atlases.hero, i = curIndex(p), an = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook();
-  if (!tint && !bare) heroAs(ctx, an.frames[i], x, y, flip, L, coatShown(), bootsShown()); else draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
-  if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
+  const H = ART.atlases.hero, bodyIndex = curIndex(p), body = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook();
+  const an = a?.run ? H.anims[a.name] : body, i = a?.run ? a.run.arm : bodyIndex;
+  if (!tint && !bare) heroAs(ctx, body.frames[bodyIndex], x, y, flip, L, coatShown(), bootsShown()); else draw(ctx, 'hero', body.frames[bodyIndex], x, y, flip, tint);
+  if (!tint && !bare && body.ey[bodyIndex] && p.blink < 0) draw(ctx, 'hero', 'blink', x + body.ey[bodyIndex][0] * p.face, y + body.ey[bodyIndex][1], flip);
   if (!a) return;
   const w = WEAPONS[a.id], pk = packOf(a.id); need(pk);
+  const clip = a.run && p.onGround && (w.cls === 'whip' || w.cls === 'heavy');
+  if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(x - 192, y - 156, 384, 157); ctx.clip(); }
+  if (a.run) { x += p.face * a.run.dx; y += a.run.dy; }
   if (!bare) { if (w.cls === 'whip') draw(ctx, pk, `t_${a.id}_${a.stance}_${i}`, x, y, flip); else { const ts = H.tsets[w.tset], tk = ts && ts.trails[a.name] && ts.trails[a.name][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip); } }
   if (w.anim === 'bow') { draw(ctx, pk, `b_${a.id}_${a.stance}_${i}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint); return; }
   const wa = (an.wh && (w.type === 'greataxe' || w.type === 'greathammer') ? an.wh : w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i];   // longer blades, and heads, are held at angles that keep them off the floor
   if (wa >= 0) draw(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
+  if (clip) ctx.restore();
 }
 // ---- the scarf he wears (src/kit.js): its dye, the colour its pattern is worked in, and how the cloth reads. The tails
 // are drawn in it below; the wrap at his neck is painted in the hero sprite in the purple ramp, and recoloured here once
@@ -501,13 +567,13 @@ export function drawPlayer(ctx, cx, cy) {
   // as mist through a grate: a drift of cloud where he is
   const b = hbox(p); if (G.ents.some((e) => e.type === 'bar' && e.kind === 'grate' && e.open && b[0] < (e.x1 + 1) * TILE + 4 && b[0] + b[2] > e.x0 * TILE - 4)) { for (let i = 0; i < 7; i++) { const a = G.tick * 0.2 + i; ctx.fillStyle = i & 1 ? '#c2e2ff' : '#74a8e8'; ctx.fillRect(Math.round(p.x - cx + Math.sin(a) * 6 - 4), Math.round(p.y - cy - 8 - i * 6), 8, 4); } return; }
   for (const t of p.trail) if (Math.abs(t.x - p.x) + Math.abs(t.y - p.y) >= CLEAR) ctx.drawImage(t.c, t.x - cx - GOX, t.y - cy - GOY);   // only once he has begun to leave it behind (it is drawn under him)
-  if (p.inv > 0 && p.inv < 9000 && !p.flash && (G.tick >> 1) & 1 && p.state !== 'hurt' && p.state !== 'flinch' && p.state !== 'dash') return;   // (a Shade Step is told by its afterimages: he is not blinked out from in front of them)
+  if (p.inv > 0 && p.inv < 9000 && !p.flash && (G.tick >> 1) & 1 && p.state !== 'hurt' && p.state !== 'flinch' && p.state !== 'dash' && !(p.shadeUntil >= G.tick && p.inv <= 2)) return;   // (a Shade Step is told by its afterimages: he is not blinked out from in front of them)
   if (p.gone) return;   // carried off by a Wayring (src/shrines.js)
   // on a stair he glides along the ramp while he moves and settles onto the painted tread when he stops (no bobbing from tread to tread)
   p.td = (p.td || 0) + ((p.onGround && Math.abs(p.vx) < 0.2 ? treadDy(p.x, p.y) : 0) - (p.td || 0)) * 0.25;
   cy -= p.onGround ? Math.round(p.td) - daisLift(p.x, p.y) : 0;   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its dais
   drawAura(ctx, p, cx, cy + (p.onGround ? Math.round(p.td) - daisLift(p.x, p.y) : 0));
-  drawTails(ctx, p, cx, cy);
+  if (shownName(p) !== 'murderStep' || shownT(p) < 3 || shownT(p) > 13) drawTails(ctx, p, cx, cy);
   paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : null);
   const c = p.clasp;
   if (c) draw(ctx, c.atlas, c.frame, c.x - cx, c.y - cy, c.flip);

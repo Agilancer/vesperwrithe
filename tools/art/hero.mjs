@@ -8,6 +8,7 @@ import { Frame, ribbon, dir, add, sub, vlerp, blend, len, LIGHT, ikp, band, clip
 import { HERO as P, INK, ENV as ENVP } from './palette.mjs';
 import { WEAPONS as ARMS } from '../../src/arms.js';
 import POSES from './hero_poses.mjs';
+import { supplemental, decorate } from './stride.mjs';
 
 // The build: the same head on the same 64 px a doorway clears, with a pixel moved from the trunk to the legs: the hip
 // stands at 32.5 and the trunk is short and square. Every pose is still keyed in the old figure's numbers, where a
@@ -267,7 +268,7 @@ function drawWrap(L, F, g, nk, kn) {
 }
 
 export function drawHero(p, o = {}) {
-  const F = new Frame(208, 172, 96, 140), g = solve(p), T = (q) => F.P(q), tw = g.tw, br = p.br || 0, op = p.open || 0;
+  const F = p.effect ? new Frame(248, 200, 112, 148) : new Frame(208, 172, 96, 140), g = solve(p), T = (q) => F.P(q), tw = g.tw, br = p.br || 0, op = p.open || 0;
   TAP = F.cloth = new Uint32Array(F.w * F.h); TAPW = F.w;
   const coatA = p.coatA || [3, 4, 5, 5, 5], panA = p.panA || [1, 2, 2, 2, 2];
   // cwid: a pose may gather the skirts (the wind draws them out into a streamer): six factors, hip to hem, on their widths,
@@ -900,12 +901,15 @@ export function attackFrames() {
 // Smears and hit boxes come in trail sets: one per way of swinging and length of reach (src/arms.js tsetOf), shared by
 // every weapon that swings so. The weapons themselves are drawn in the arms packs, not here.
 export function bakeHero() {
-  const AN = buildAnims(), atlas = new Atlas(1024), anims = {}, preview = [], tsets = {}, drawn = {}; ATK = {};
+  const stock = buildAnims(), AN = { ...stock, ...supplemental(stock, HIP_K, solve) }, atlas = new Atlas(2048), anims = {}, preview = [], tsets = {}, drawn = {}; ATK = {};
   for (const [name, an] of Object.entries(AN)) {
     const out = (anims[name] = { frames: [], dur: an.dur, loop: !!an.loop, sc: [], sh: [], hd: [], wa: [], wm: [], wl: [], ey: [] }); drawn[name] = [];
+    if (an.offset) out.offset = an.offset;
     if (ATTACK.test(name)) ATK[name] = [];
     an.frames.forEach((pose, i) => {
-      const F = drawHero(pose), key = `${name}_${i}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
+      const F = drawHero(pose), key = `${name}_${i}`;
+      if (pose.effect) decorate(F, pose, solve(pose), stock, HIP_K, solve);
+      atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
       const hand = F.anchors.hand;
       out.frames.push(key); out.sc.push(F.anchors.scarf); out.sh.push(F.anchors.sh); out.hd.push([Math.floor(hand[0]), Math.floor(hand[1])]); for (const [k, reach] of [['wa', 34], ['wm', 45], ['wl', 56]]) out[k].push(pose.smear || pose.gone || !ATTACK.test(name) ? -1 : floorSafe(pose, hand, reach, floorPad(name))); if (/^heavy_/.test(name)) (out.wh = out.wh || []).push(pose.smear || pose.gone ? -1 : floorSafe(pose, hand, 60, floorPad(name, 'greataxe'))); out.ey.push(pose.face === 'n' ? F.anchors.eye : null);
       if (pose.bow || pose.hfOut) { (out.hf = out.hf || []).push([Math.floor(F.anchors.handF[0]), Math.floor(F.anchors.handF[1])]); }
