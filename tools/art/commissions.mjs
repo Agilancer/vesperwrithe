@@ -1,11 +1,11 @@
 // Native pixels. Run node tools/art/commissions.mjs <district> or omit the
 // name to rebuild every plate. Every region gets one 1024 x 544 sheet.
-import { Img, rng, hash } from './px.mjs';
+import { mix, Img, rng, hash } from './px.mjs';
 import { ENV as E, PHOBOS as P } from './palette.mjs';
 import { commissions } from '../../src/districts.js';
 const {sin,cos,PI,abs,min,max,round:R,floor}=Math;
 const B=E.bronze, I=E.iron, G=E.gold, D=E.deep, W=E.wood;
-function plate(key,[stone,tint,horizon,device,sign]){
+function plate(key,[stone,tint,horizon,device,sign],panel){
  const C=E[stone]||P[stone], T=E[tint]||P[tint], N=new Img(1024,544);
  const seed=[...key].reduce((a,b)=>a*33+b.charCodeAt(0)>>>0,47), rand=rng(seed),pick=n=>floor(rand()*n);
  const px=(x,y,c)=>N.px(R(x),R(y),c);
@@ -123,7 +123,10 @@ function plate(key,[stone,tint,horizon,device,sign]){
   for(let j=0;j<h;j++){let a=j%10;box(x-2,y+j,5,1,I[0]);px(x-1,y+j,I[a>1&&a<7?2:1]);px(x+1,y+j,I[a===2?5:3]);if(a===7||a===1)px(x,y+j,I[4])}
  }
  function emblem(x,y){
-   if(sign==='tower'){
+   if(panel) {
+     star(x,y,5+seed%6,18,10,B[4],(seed%7)*PI/7);circle(x,y,9,T[1]);ring(x,y,9,B[5]);
+     if(seed%2)star(x,y,4,8,3,T[4]);else{circle(x,y,6,B[4]);circle(x-3,y-2,5,T[1])}
+   }else if(sign==='tower'){
     box(x-10,y-9,21,19,B[4]);box(x-13,y-13,27,6,B[5]);for(let i=-12;i<=12;i+=8)box(x+i,y-17,4,5,B[5]);
     box(x-3,y,7,11,T[0]);box(x-2,y-3,5,4,T[0]);for(let s of [-1,1])box(x+s*6,y-6,2,5,T[1]);
     poly(B[4],x-13,y+10,x+14,y+10,x,y+16);
@@ -188,8 +191,30 @@ function plate(key,[stone,tint,horizon,device,sign]){
  function dais(){
    for(let j=0;j<3;j++){let x=65-j*9,y=514+j*10;box(x,y,320-2*x,10,C[0]);box(x+1,y,318-2*x,7,C[2]);box(x,y,320-2*x,1,C[4]);box(x+6,y+3,308-2*x,1,B[3])}
  }
+ // Shared materials, lit on the right edge.
+ const bar=(x,y,u,v,w,A=B)=>{
+   const tall=abs(v-y)>abs(u-x);
+   for(let i=-w;i<=w;i++){
+     let a=tall?i:0,b=tall?0:i;
+     line(R(x+a),R(y+b),R(u+a),R(v+b),A[abs(i)===w?0:i===(tall?w-1:1-w)?4:i<0?2:3])
+   }
+ };
+ const post=(x,y,w,h,A=C)=>{
+   box(x-w,y,w*2,h,A[0]);box(x-w+2,y+1,2*w-4,h-2,A[2]);box(x,y+1,w-2,h-2,A[3]);box(x+w-4,y+1,2,h-2,A[4]);
+   for(let v of [y,y+h-8]){box(x-w-3,v,2*w+6,8,A[0]);box(x-w-2,v+1,w*2+4,5,A[2]);box(x-w-2,v+1,w*2+4,1,A[4])}
+ };
+ const oval=(x,y,w,h,c)=>N.ellipse(R(x),R(y),R(w),R(h),c);
+ const both=f=>{for(let s of [-1,1])f(s,(d)=>160+s*d)};
+ const jewel=(x,y,r,A=T)=>{
+    circle(x,y,r+2,D[0]);circle(x,y,r+1,B[4]);circle(x,y,r,A[1]);circle(x+1,y-1,R(r*.68),A[3]);circle(x+2,y-2,R(r*.26),A[4]);
+ };
+ const spark=(x,y,w,h,A=T)=>{
+   for(let i=0;i<w;i++)px(x+pick(w)-w/2,y+pick(h),A[2+pick(3)])
+ };
+ const kit={N,E,P,I,W,B,G,D,C,T,pick,box,line,poly,px,circle,star,ring,wheel,chain,pier,arch,emblem,sentry,dais,bar,post,oval,both,jewel,spark,mix};
  function centerpiece(){
    arch(160,266,127,277,false);
+   if(panel)panel(kit);
    if(device==='sentinel'){
      for(let j=-2;j<=2;j++)line(160+j*28,385+abs(j)*19,160+j*28,529,T[1]);
      circle(160,358,58,T[0]);star(160,358,24,76,45,B[2]);ring(160,358,50,B[4]);ring(160,358,45,B[3]);
@@ -245,6 +270,17 @@ function plate(key,[stone,tint,horizon,device,sign]){
    circle(400,383,28,G[3]);circle(396,381,27,D[0]);ring(396,381,22,T[1]);
  }
  pier(672,256,288,19);
+ if(panel) {
+   for(const x of [400,560]){
+     if(x===400&&seed%3===0)continue;
+     for(let i=-1;i<=1;i++){
+       const u=x+i*25,y=441+pick(46);
+       chain(u,408,y-404);star(u,y,4,16,6,B[3]);jewel(u,y,4);
+       if(seed%2)line(u,y+12,u,503,B[3]);
+     }
+   }
+   for(let y of [299,481]){ring(672,y,15,B[2],3);jewel(672,y,6)}
+ }
  // Iron stair balusters. Two native tread directions, cut to the ramp.
  for(let s of [-1,1]){
    const x=s===1?936:968;
@@ -261,6 +297,9 @@ function plate(key,[stone,tint,horizon,device,sign]){
  standard(784,false);standard(880,true);
  return N;
 }
-for(const k of process.argv.length>2?process.argv.slice(2):Object.keys(commissions))
- plate(k,commissions[k]).save('assets/landmarks/'+k+'.png');
+for(const k of process.argv.length>2?process.argv.slice(2):Object.keys(commissions)){
+ const spec=commissions[k];
+ const panel=spec[3]==='studio'?(await import('./panels/'+k+'.mjs')).default:null;
+ plate(k,spec,panel).save('assets/landmarks/'+k+'.png');
+}
 
