@@ -112,8 +112,8 @@ async function film(port, tag) {
       if (!e.dying && t % 170 === 0) { p.x = Math.max(40, Math.min(G.rw - 40, e.x + sc[0])); p.vx = 0; }
       if (!e.dying && sc[1]) { p.y = floorY - 84; p.vy = 0; }
       // in close he fights for real: he faces the boss and swings his own sword (so guards, parries and things that a
-      // blade can break are met as a player meets them)
-      if (IN.force) { const sw = !e.dying && sc[2] && t % 26 < 3; IN.force({ attack: sw }); if (sc[2] && Math.abs(e.x - p.x) > 4) p.face = Math.sign(e.x - p.x); }
+      // blade can break are met as a player meets them); every other bout he jumps as he swings (things hung overhead)
+      if (IN.force) { const sw = !e.dying && sc[2] && t % 26 < 3, jp = !e.dying && sc[2] && Math.floor(t / 170) % 2 === 1 && t % 78 < 5; IN.force({ attack: sw, jump: jp }); if (sc[2] && Math.abs(e.x - p.x) > 4) p.face = Math.sign(e.x - p.x); }
       if (!e.dying && t > 60 && t % hitEvery === 0 && t <= TICKS) { FO.hitFoe(e, { dmg: Math.ceil(e.hpMax * 0.055), cls: 'slash', kind: 'sword', hits: new Set() }, p, () => {}); G.freeze = 0; }
       if (t > TICKS && !e.dying && !e.dead && e.hp > 0 && (t - TICKS) % 30 === 1) { FO.hitFoe(e, { dmg: 9999999, cls: 'slash', kind: 'sword', hits: new Set() }, p, () => {}); G.freeze = 0; }
       strikes.length = 0; G.shake = 0;
