@@ -384,6 +384,52 @@ function placeLibrary() {
   }
 }
 layout();
+// Set the crown above its gate after the seeded plan has assigned room IDs.
+// The vestibule stays on the cloister roof. Only the hall behind it grows
+// taller. Its reciprocal link must still deliver a returning player to the
+// same floor, and the occupied map cells are also used by the city builder.
+function raiseCrown(area, gate, hall, rise) {
+  const tower = ROOMS[hall], rooms = AREAS.filter(a => area.includes(a.id)).flatMap(a=>a.rooms).filter(r=>r.id!==gate);
+  for (const r of rooms) for (const [x,y] of cellsOf(r)) occ.delete(K(x,y));
+  for (const r of rooms) {
+    r.mapY -= rise;
+    if (r===tower) {
+      r.ch += rise; r.mapH = r.ch; r.h = CH * r.ch;
+      const l = r.links.find(l=>l.to===gate);
+      l.j += rise; ROOMS[gate].links.find(q=>q.to===hall).tj = l.j;
+      r.grandStair = l.dir;
+    }
+    for (const [x,y] of cellsOf(r)) {
+      if (occ.has(K(x,y))) throw new Error('Occupied tower cell '+x+','+y);
+      occ.set(K(x,y),r.id);
+    }
+  }
+}
+raiseCrown(['keep','spire'],'keep_93','keep_94',3);
+// Two open flights per storey, with a gallery between. The first flight
+// crosses over a sheltered recess. Leaping or flying can skip the turns.
+function grandStair(r) {
+  shellOf(r);
+  const mirror = r.grandStair==='W', X=x=>mirror?39-x:x;
+  const shelf=(x0,x1,y)=>r.solid(X(mirror?x1:x0),y,X(mirror?x0:x1),y+1);
+  r.air(1,2,38,r.h-3);
+  const F=r.h-2;
+  for(let j=0;j<r.ch-1;j++){
+    const foot=F-j*CH, mid=foot-12, top=foot-25;
+    for(let i=0;i<12;i++)r.set(X(9+i),foot-i-1,mirror?T.DOWN:T.UP);
+    shelf(24,38,mid);
+    for(let i=21;i<=23;i++) r.plat(X(i),X(i),mid);
+    for(let i=0;i<13;i++)r.set(X(23-i),mid-i-1,mirror?T.UP:T.DOWN);
+    shelf(1,8,top);
+    for(let i=9;i<=10;i++) r.plat(X(i),X(i),top);
+
+    r.ent('candle',X(33),mid); r.ent('candle',X(6),top);
+    if(j===1)r.ent('chest',X(30),mid,{item:'arms',id:r.id+':gallery'});
+  }
+  r.ent('foe',X(29),F,{kind:mirror?'bonepillar':'chestmimic'});
+  r.ent('candle',X(5),F);
+  cutLinks(r);
+}
 // A boss's arena on its own, far off the map, for trying a boss before its land is built (?arena=<id>, tools/roster.mjs)
 export function testArena(id) {
   const B = BOSSES[id], rid = 'arena_' + id; if (!B) return null; if (ROOMS[rid]) return ROOMS[rid];
@@ -395,6 +441,7 @@ export const CASTLE_CELLS = AREAS.reduce((s, A) => s + A.rooms.reduce((n, r) => 
 // ---------------------------------------------------------------- laying out a room's tiles
 // Tiles are set relative to cell (i, j): X(i, x) is the room column of column x of cell i.
 export function buildRoom(r) {
+  if (r.grandStair) return grandStair(r);
   const R = rng(hashStr(r.id)), W = r.w, H = r.h, X = (i, x) => i * CW + x, Y = (j, y) => j * CH + y;
   const set = (x, y, t) => r.set(x, y, t), solid = (x0, y0, x1, y1) => r.solid(x0, y0, x1, y1), air = (x0, y0, x1, y1) => r.air(x0, y0, x1, y1);
   const plat = (x0, x1, y) => { for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); };

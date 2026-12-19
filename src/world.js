@@ -1,4 +1,4 @@
-import { prepared, skyline, furnish } from './landmarks.js';
+import { prepared, skyline, furnish, overlaps } from './landmarks.js';
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt } from './rooms.js';
@@ -103,7 +103,7 @@ export function composeRoom(r) {
   const kinds = (A && has('q0l') && themeMeta(r.theme).plats) || null;   // the area's other kinds of ledge (tools/art/plats.mjs)
   if (!A && isLazy(at) && !need(at)) { out.decoWait = at; return out; }   // a lazy tileset not in yet: painted again when it is
   // the area's own props (tools/art/deco/<theme>.mjs, a lazy atlas): placed once per room, painted when they are in
-  const dk = 'deco_' + r.theme, dm = atlasMeta(dk); let deco = dm && dm.props ? placeDeco(r, dm, S) : [];
+  const dk = 'deco_' + r.theme, dm = atlasMeta(dk); let deco = !r.grandStair && dm && dm.props ? placeDeco(r, dm, S).filter(d=>d.flame?.length || !overlaps(r,d.x,d.y)) : [];
   if (deco.length && !need(dk)) { out.decoWait = dk; deco = []; }
   for (const d of deco) for (const [fx, fy] of d.flame || []) out.lights.push({ x: d.x + fx, y: d.y + fy - 8 });
   // core: set pieces from an atlas of their own (a boss's arena: { k, x, y, atlas, layer: back|front, flip, flame, tw, th }),
@@ -136,6 +136,7 @@ export function composeRoom(r) {
     for (const f of r.feats || []) {
       if (f.k === 'col') { if (!has('col') || !clear(f.x - 16, f.y0, f.x + 16, f.y1)) continue; if (f.x + 16 < sx || f.x - 16 > sx + sw) continue;
         const x = f.x - 16 - sx; for (let y = f.y0 + 16; y < f.y1 - 16; y += 16) draw(b, at, 'col', x, y); draw(b, at, 'colTop', x, f.y0); draw(b, at, 'colBase', x, f.y1 - 16); taken.push([f.x - 18, f.x + 18, f.y1]); continue; }
+      if (/^(feat|hang)/.test(f.k) && overlaps(r,f.x,f.y)) continue;
       if (f.atlas) continue;   // woods: a set piece from an atlas of its own is painted with `own`, above
       const fr = has(f.k); if (!fr) continue;
       const x0 = f.x - fr.ox, x1 = x0 + fr.w; if (!clear(x0, f.y - fr.oy, x1, f.y) || taken.some(([a, c, y]) => y === f.y && a < x1 && c > x0)) continue;
