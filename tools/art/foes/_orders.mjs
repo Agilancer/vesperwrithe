@@ -316,7 +316,9 @@ function effect(o,move,i,L,X,Y,hand,tailored){
   }
   b.x=Math.min(start,b.x);b.w=right-b.x;b.y=top;b.h=bottom-top;
  }
+ if(o.keep?.[move]?.[i]&&reach(fx,L,o.keep[move][i],X,Y,pal['5'])&&!b){fx.outline(INK);L.blit(fx,0,0);} // street and gaol
  if(b){fx.outline(INK);L.blit(fx,0,0);}
+ if(o.keep?.[move])return o.keep[move][i]??null; // street and gaol: the tuned boxes (_recast_street_boxes.mjs)
  return contact ?? (t>=0&&t<=2&&b?[b.x-X,b.y-Y,b.w,b.h]:null);
 }
 export function orders(atlas,meta){
@@ -536,3 +538,6 @@ rosters.walker.contact={
 group('warden',`
 guard garnet scale 24 attack pin reap quake
 `);
+// The street fighters and the gaol keep the blow boxes their technique clips were tuned with.
+import {STREET_BOXES,reach} from './_recast_street_boxes.mjs';
+for(const [id,b] of Object.entries(STREET_BOXES))rosters[id].keep=b;
