@@ -71,13 +71,13 @@ const ROOM = {
   // The Weigh House: the market's great scale hangs out of true, and its pans are the way to the tally gallery and the
   // gallery's door, the road east to the Barracks; the counting house's trap under the gallery. A blinker on the floor.
   chainmarket_3(r, K) {
-    M(K, 'cm_weigh_sett_rail', 'cm_chain_eye_beams'); K.air(1, 2, 38, 22).solid(6, 20, 10, 22).solid(25, 11, 38, 12); trap(r, 30);
+    M(K, 'cm_weigh_sett_rail', 'cm_chain_eye_beams'); K.air(1, 2, 38, 22).solid(6, 20, 10, 22).solid(24, 11, 38, 12); trap(r, 30);
     // the great scale, out of true: the loaded pan low, the empty one high, the beam they hang from; bales to step up by
-    K.solid(12, 6, 23, 6).pole(17.4, 2, 6, CHAIN).pole(14.1, 7, 17, CHAIN).pole(21.1, 7, 14, CHAIN).plat(12, 16, 17, 'cmp_chain_bale_scale_pan').plat(19, 23, 14, 'cmp_chain_bale_scale_pan');
+    K.solid(12, 6, 23, 6).pole(17.4, 2, 6, CHAIN).pole(12.1, 7, 17, CHAIN).pole(16.1, 7, 17, CHAIN).pole(19.1, 7, 14, CHAIN).pole(23.1, 7, 14, CHAIN).plat(12, 16, 17, 'cmp_chain_bale_scale_pan').plat(19, 23, 14, 'cmp_chain_bale_scale_pan');
     back(K, 'cm_standard_rule_wall', 'par_s_scales');
-    K.prop('sc_cloth_bale', 8, 20).prop('sc_weights_stand', 5, 23).prop('sc_sack_heap', 26, 23).prop('sc_f_weights_pair', 13.5, 17).prop('sc_f_weights_pair', 36, 11).prop('sc_barrel', 37, 23).prop('sc_counting_table', 33, 11).prop('extras/chain_post', 25.5, 23).prop('sc_w_scales_sign', 34, 8).prop('sc_w_weights_rack', 4, 16);
+    K.prop('sc_cloth_bale', 8, 20).prop('sc_weights_stand', 5, 23).prop('sc_sack_heap', 26, 23).prop('sc_f_weights_pair', 13.5, 17).prop('sc_f_weights_pair', 36, 11).prop('sc_barrel', 37, 23).prop('sc_counting_table', 33, 11).prop('sc_herb_basket', 31, 11).prop('extras/dropped_weights', 15, 23).prop('extras/chain_post', 25.5, 23).prop('sc_w_scales_sign', 34, 8).prop('sc_w_weights_rack', 4, 16);
     K.candles(23, 2, 22); K.candles(11, 37);
-    K.foe('chainback', 31, 11);
+    K.foe('chainback', 28, 11);
     K.foe('blinker', 20, 23);
   },
   // The Duke's Gate: kept by one lord of the Crown Guard. His colours on the wall, his gate at the west end, the grate down to the wharf. Over the
