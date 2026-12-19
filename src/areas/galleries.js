@@ -131,4 +131,15 @@ const galleries = {
     prop('sf_snake_basket', 28, 19);
     stand(r, 'seedspitter', 13);
   },
+
+  // Mirrors. A silver balcony faces the remains of a tall frame.
+  mirrors_64(r, ledge, prop) {
+    ledge(10, 14, 19, 'mip_glass_block_balcony');
+    ledge(25, 30, 17, 'mip_fallen_frame');
+    r.decoClear = (x, y, k) => x >= 9 && x <= 30 && k !== 'girandole';
+    prop('bgobj/mib_pier_glasses', 20, 20, 0.38);
+    prop('sf_scrying_bowl', 12, 19);
+    stand(r, 'chestmimic', 27);
+  },
+  mirrors_5x(r) { stand(r, 'chestmimic', 49); },
 };
