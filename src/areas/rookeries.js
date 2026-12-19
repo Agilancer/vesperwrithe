@@ -134,6 +134,9 @@ const ROOM = {
       .prop('sc_f_rag_barrow', 34, 23).prop('sc_f_standpipe_pail', 74, 23).prop('sc_f_bench', 96, 23).prop('sc_f_firewood', 124, 23).prop('sc_f_rain_butt', 152, 23).prop('sc_f_chamber_bucket', 6, 23).prop('extras/ex_plank_puddle', 72, 23).prop('extras/ex_gutter_mud_run', 116, 23).prop('extras/ex_chalk_hopscotch', 90, 23).prop('extras/ex_mud_wall_foot', 28, 23)
       .prop('extras/ex_lamp_post', 78, 23).prop('extras/ex_lamp_post', 113, 23).prop('extras/ex_lamp_post', 156, 23).prop('sc_f_pots_ledge', 82, 16).prop('sc_f_herb_tub', 127, 16);
     K.candles(23, 6, 26, 92, 122, 154); K.candles(16, 57, 126); K.candles(19, 107);
+    // A quicker approach to the loft from the cook's end of the lane.
+    K.plat(139, 142, 19, 'rkp_stoop_roof').plat(143, 147, 16, 'rkp_corbel_balcony').pole(144.1, 16, 23, RAIL).pole(147.1, 16, 23, RAIL);
+    K.prop('sc_x_onion_basket', 146, 16);
     K.ent('chest', 137, 13, { item: 'gold', id: r.id });
     K.foe('watchman', 24, 23).foe('bravo', 118, 23).foe('knifeman', 86, 16).foe('snatcher', 142, 23);
     r.scen = { type: 'snuff', title: 'THE RUSH LIGHTS', text: 'A WARD BURNS ON THE LANE\'S RUSH LIGHTS. PUT OUT EVERY ONE.', pool: ['snatcher', 'knifeman'], points: [P(18, 23), P(90, 23), P(144, 23)], max: 3, every: 110 };
