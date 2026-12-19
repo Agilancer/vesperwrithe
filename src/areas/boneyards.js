@@ -163,7 +163,8 @@ const ROOM = {
       .prop('extras/ex_flint_moss', 4, 60).prop('extras/ex_damp_stain', 34, 40).prop('sx_flint_rubble', 12, 73);
     K.candles(73, 4); K.candles(48, 3);
     K.ent('chest', 19, 70, { item: 'gold', id: r.id });
-    K.foe('boneguard', 17, 70).foe('bonewitch', 24, 67);
+    K.foe('bonewitch', 24, 67);
+    K.foe('knellwarden', 14, 73);   // the garrison keeps the foot of the way, before the postern over the Barracks
   },
   // The Terrace of Mausolea: the rich dead, over the walk. Two tombs walked over by their roofs, a hoist's cradle
   // between them; the Yew Walk's ladder comes up in its floor, the Pyre House stands at its east end and the bell
@@ -207,7 +208,8 @@ const ROOM = {
       .prop('sw_watch_lantern', 30, 36).prop('extras/ex_crook_lantern', 36, 56).prop('extras/ex_damp_stain', 28, 30).prop('extras/ex_flint_moss', 4, 70);
     K.candles(73, 28); K.candles(23, 22, 36); K.candles(48, 4);
     K.ent('chest', 20, 36, { item: 'gold', id: r.id });   // on the ringers' half-landing
-    K.foe('necromancer', 33, 23).foe('boneguard', 27, 23);
+    K.foe('necromancer', 33, 23);
+    K.foe('knellwarden', 24, 23);   // a knell-warden of the garrison stands the ringers' floor, under the passing bell
   },
   // The Warden's lodge: quiet. His door west, the tower's east; a sleeping loft up a coffin and a press, and the font
   // through the flap over it.

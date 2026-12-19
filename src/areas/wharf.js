@@ -159,6 +159,7 @@ const ROOM = {
     K.candles(23, 6, 110);
     K.ent('sign', 26, 23, { text: 'THE SILT SUMP IS UNDER THIS FLAP.' });
     K.foe('drowned', 101, 23);
+    K.foe('chainback', 66, 23);   // broke its mooring chain: between the gangway and the piers
   },
   // The Silt Sump: the bottom of the wharf, a sunk hulk's deck under the piles' flap and crates up her west side and a gangway down her east
   // into the silt; the font's door on a shelf at the east end, only ever dropped from. What went down with her at the west end, and the bruiser who dives for it.
