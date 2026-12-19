@@ -283,8 +283,8 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
    }
    for(let y of [299,481]){ring(672,y,15,B[2],3);jewel(672,y,6)}
  }
- // Iron stair balusters. Two native tread directions, cut to the ramp.
- for(let s of [-1,1]){
+ // Iron stair balusters. The Barbican has no grand stair.
+ if(device!=='capstan')for(let s of [-1,1]){
    const x=s===1?936:968;
    for(let j=0;j<16;j++){
      const y=330+(s===1?j:15-j);
