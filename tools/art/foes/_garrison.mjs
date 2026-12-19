@@ -1,3 +1,4 @@
+import {harness} from './_recast.mjs';
 import {register} from './_orders.mjs';
 // Shared painter kit for the garrison and the household (knights, servants, constructs, casters). Not a pack on its
 // own (the leading underscore keeps tools/bake_packs.mjs away from it). Bodies are skeletons posed per frame and
@@ -189,7 +190,10 @@ export function figure(look, p, o = {}) {
   const drawW = (name, arm, a, near) => { if (!name || !look.weapons[name]) return; const h = T(arm.hand), u = dir(a ?? 90), wl = F.layer();
     const proxy = { part: (fn, oo) => F.part((L) => { fn(L); wl.blit(L, 0, 0); }, oo), layer: () => F.layer(), w: F.w, h: F.h, ox: F.ox, oy: F.oy, P: (q) => F.P(q) };
     look.weapons[name](proxy, h, u, perp(u), p, ctx); if (near) F.wl = wl; };
+  const kit=harness(F,g,p,T);
+  kit?.back();
   const armPart = (a, far) => (L) => {
+    if(kit)return kit.arm(L,a,far);
     const A = T(a.sh), Bq = T(a.el), Cq = T(a.hand), ar = look.arm, sh = far ? ar.upperF || ar.upper : ar.upper, fo = far ? ar.foreF || ar.fore : ar.fore;
     seg(L, A, Bq, B.aw[0], B.aw[1], sh); seg(L, Bq, Cq, B.aw[2], B.aw[3], fo);
     if (ar.elbow) ar.elbow(L, Bq, far, unit(A, Bq), unit(Bq, Cq));
@@ -198,6 +202,7 @@ export function figure(look, p, o = {}) {
     if (ar.pauldron) ar.pauldron(L, A, g, far, p);
   };
   const legPart = (l, far) => (L) => {
+    if(kit)return kit.leg(L,l,far);
     const A = T(l.root), Bq = T(l.knee), Cq = T(l.ankle), lg = look.leg;
     seg(L, A, Bq, B.lw[0], B.lw[1], far ? lg.thighF || lg.thigh : lg.thigh); seg(L, Bq, Cq, B.lw[2], B.lw[3], far ? lg.shinF || lg.shin : lg.shin);
     if (lg.foot) { const ft = footImg(lg.foot[0], l.pitch, far ? lg.foot[2] || lg.foot[1] : lg.foot[1]); stamp(L, ft.im, ft.at, Cq); }
@@ -212,13 +217,14 @@ export function figure(look, p, o = {}) {
   if (look.robe) F.part((L) => robe(L, g, T, look.robe.R, { ...look.robe, sway: p.sway || 0 }), { sep });
   if (look.skirt) F.part((L) => look.skirt(L, g, T, p, ctx), { sep });
   if (look.mid0) look.mid0(F, ctx);
-  F.part((L) => torso(L, B, g, T, (t, s, v, x, y) => look.torso(t, s, v, x, y, p)), { sep, sepAll: true });
+  F.part((L) => kit ? kit.chest(L) : torso(L, B, g, T, (t, s, v, x, y) => look.torso(t, s, v, x, y, p)), { sep, sepAll: true });
   if (look.chest) F.part((L) => look.chest(L, g, T, p, ctx));
   // head
   if (!o.noHead && look.head) {
     const hk = p.head || 'level', hd = look.head.g ? look.head.g[hk] || look.head.g.level : null, hq = add(add(g.neck, g.u2, look.head.neck ?? 2.4), [p.hx || 0, -(p.hy || 0)]);
     if (look.neckSh) F.part((L) => seg(L, T(add(g.neck, g.u2, -1.5)), T(hq), B.neck + 0.6, B.neck, look.neckSh));
-    if (look.head.paint) F.part((L) => paintHead(L, T(hq), (p.ht || 0) + (look.head.tilt ?? 0.35) * (p.lean + (p.curl || 0)), (x, y, S) => look.head.paint(x, y, S, p, hk)), { sep, sepAll: true });
+    if(kit)F.part(L=>kit.head(L,T(hq)),{sep});
+    else if (look.head.paint) F.part((L) => paintHead(L, T(hq), (p.ht || 0) + (look.head.tilt ?? 0.35) * (p.lean + (p.curl || 0)), (x, y, S) => look.head.paint(x, y, S, p, hk)), { sep, sepAll: true });
     else F.part((L) => stamp(L, headImg(hd, look.head.pal), hd.at, T(hq)), { sep, sepAll: true });
     if (look.headOver) F.part((L) => look.headOver(L, T(hq), hk, p, ctx), { sep });
     ctx.headAt = hq;
