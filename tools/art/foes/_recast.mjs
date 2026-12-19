@@ -91,6 +91,46 @@ function bone(L,a,b,m,pal,centre=.5){
    if(pal[key])L.px(x,y,pal[key]);
   }
 }
+// A wind-folded crown over a stiff, pinned brim. Only the tip can
+// bend in flight. The lower edge stays indexed to the sibyl's brow.
+const witchCrown = [
+ '....fedc',
+ '..eddccbbb',
+ '.edb..cccbbb',
+ 'db.....bccdcb',
+ 'a.......bedccb',
+ '.........dffcbb',
+ '..........efdcba',
+ '..........dedccba',
+ '..........ccbaabba',
+ '.........decbaabccb',
+ '.........efedcccbbba',
+ '........deedccbbbbba',
+ '........edccbbbbbaaba',
+ '.......dcbbaaammmiibba',
+ '.......aoonnghhhi*jigh',
+ '......giijjiiihhihihgga',
+ '.....ahhhggggggggghbaab',
+ '.....ccccbbbbbbbaaaabcccdd',
+ '...cdefffeeddcccccddddeeffedc',
+ '.defedccbbbaaaaaabbbccccbbbaab',
+ 'efedcbbaaaaaakkkkkkaaaa',
+ 'cbbbaaa',
+];
+const witchFallen = [
+ '..................de',
+ '.................dec',
+ '................deb',
+ '...............ieh',
+ '............dcghiba',
+ '........dffffcgiaab',
+ '...eddddeedcciihcbb',
+ '.edccbaabbbbgihbbdc',
+ 'db...abcccbbghgbbec',
+ 'a......baaaabbbaafe',
+ '.................bb',
+];
+
 export function harness(F,g,p,T){
  const art=p.recast;
  if(!art)return null;
@@ -267,7 +307,11 @@ export function harness(F,g,p,T){
   if(s.id==='anvilhead'&&!flat){
    stamp(L,neck,visor.anvil,-10,-9,main);return;
   }
-  if(flat){bone(L,plus(q,7,0),plus(q,-6,0),m,dim);return;}
+  if(flat){
+   bone(L,plus(q,7,0),plus(q,-6,0),m,dim);
+   if(s.id==='witch')stamp(L,q,witchFallen,-24,-7,main);
+   return;
+  }
   if(s.role)q=plus(neck,1+r(Math.sin((p.lean||0)*Math.PI/180)*4),0);
   q=plus(q,1,-1);
   const c=atlas[s.crown];
@@ -278,6 +322,14 @@ export function harness(F,g,p,T){
   if(s.crown==='bun')stamp(L,q,c,-7,-h-4,main);
   if(s.role&&c&&['brim','diadem','tiara','spire','coif','crescent'].includes(s.crown)){
    stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main);
+   if(s.id==='witch'){
+    const bend=Math.max(-2,Math.min(2,-r(wind*.4)));
+    witchCrown.forEach((row,j)=>{
+     const x=-16+r(bend*Math.max(0,1-j/10));
+     stamp(L,q,[row],x,j-h-17,main);
+    });
+    return;
+   }
    const [x,y]={brim:[-14,-8],diadem:[-7,-4],tiara:[-5,-6],spire:[-7,-7],coif:[-9,-2],crescent:[-10,-5]}[s.crown];
    stamp(L,q,c,x,y-h,main,-wind*.18);return;
   }
