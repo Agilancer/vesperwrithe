@@ -116,6 +116,14 @@ function dress(it,o,act,phase){
    if(o.cut>=16)draw(hip,'scale',-8,1,-drift*.4);
    if(o.motif==='hood')draw(neck,'hood',-7,-12,-drift*.3);
    draw(neck,'sash',-6,-1,-drift*.4);
+  }else if(o.style==='court'){
+   const frill=['...654..54','..654546545','.5454345432','4343234321','32.2121','2'];
+   stamp(layer,neck,frill,{...pal,5:P.bone[5],4:P.bone[4],3:P.bone[3]},-6,-2);
+   draw(hip,'sash',-6,-2,-drift);
+   if(o.motif==='brooch'||o.motif==='braid'){
+    stamp(layer,hip,['.cde..cdc','cdeehhdec','cdbbihccb','abbaaabb','..ba..ab','..ab..ab','..b....a'],pal,-8,-3,-drift);
+   }else if(o.cut>=20)draw(sh,'epaulet',-5,-2);
+   if(g.armN?.el)draw(at(g.armN.el),'cuff',-3,-1);
   }else draw(hip,'belt',-5,-1);
   draw(sh,'cloth',-7,-4);
  }
@@ -317,4 +325,17 @@ brute ash fur 16 hammer quake ram lift
 inquisitor night epaulet 32 swing toll cinder hook
 starveling moss rag 8 leap fang nick rise
 boltwarden brass scale 15 shoot bolt stock volley
+`);
+group('court',`
+butler ash epaulet 18 throw dart stock volley
+maid ivory cloth 16 swat sweep nick hook
+jester garnet braid 20 fan dart wheel nick
+valet violet cuff 21 slash rise pin split
+footman blue fins 26 thrust pin ram sweep
+herald brass epaulet 25 blast toll gale stock
+seamstress teal braid 18 snip nick dart pin
+candlepage ember cloth 12 swing flare cinder hook
+doll garnet brooch 9 lunge nick curse rise
+marionette ash links 13 kick wheel ram sting
+ballerina violet brooch 17 spin wheel gale lift
 `);
