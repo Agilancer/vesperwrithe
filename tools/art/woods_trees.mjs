@@ -226,12 +226,120 @@ export function willow(seed, o = {}) { const W = 290, H = 256, img = new Img(W, 
   for (const [x0, y0, L, ph, s] of strands) for (let j = 0; j < L; j++) { const x = Math.round(x0 + Math.sin(j / 11 + ph) * 1.6 + s * j * 0.04), y = Math.round(y0 + j); if (y >= H) break;   // a strand one pixel wide, laid after the outline
     img.px(x, y, idx(BK, 1 + (j % 9 === 0 ? 1 : 0) + (j < L * 0.3 ? 1 : 0))); if (j % 13 === 5 && hash(x, y, 3) < 0.5) img.px(x + 1, y, BK[3]); }
   return [img, cx, H - 2]; }
-// a pollard willow on the bank (about 130 tall): a fat stub, a head of knuckles, shoots straight up
-export function pollard(seed) { const W = 120, H = 140, img = new Img(W, H), cx = 60;
-  for (let k = 0; k < 15; k++) { const a = -Math.PI * (0.16 + (k / 14) * 0.68), len = 62 + hash(seed, k) * 34, ex = cx + Math.cos(a) * len * 0.8, ey = 70 + Math.sin(a) * len; branch(img, [[cx + Math.cos(a) * 12, 72], [ex, ey]], 3, 1, { R: WIL, b: 2 + (k % 3 ? 0 : 1) });
-    for (let j = 0.4; j < 1; j += 0.17) { const x = cx + Math.cos(a) * len * 0.8 * j, y = 70 + Math.sin(a) * len * j; for (let i = 0; i < 4; i++) { img.px(x + (k % 2 ? i : -i), y + (i >> 1), WIL[3 + (i === 0 ? 1 : 0)]); img.px(x + (k % 2 ? i : -i), y + (i >> 1) + 1, WIL[2]); } } }
-  trunk(img, cx, 70, H - 2, 30, { wb: 36, seed, style: 'alder' }); img.ellipse(cx, 72, 20, 12, (x, y, u, v) => idx(BK, 2 + (u > 0.3 ? 1 : 0) + (v < -0.4 ? 1 : 0) - (hash(x >> 2, y >> 2, seed) > 0.7 ? 1 : 0)));
-  roots(img, cx, H - 2, 36, { seed, n: 1, len: 14, rise: 12 }); outline(img, LF[0]); return [img, cx, H - 2]; }
+// Two river willows. One leans over the ford, the other hooks back over the hollow.
+// The width of each cross section follows the bends from the crown down to the roots.
+export function pollard(seed) {
+  const hollow = seed === 7, cx = hollow ? 60 : 54, img = new Img(114, 140), rand = rng(seed * 103);
+  const bole = hollow
+    ? [[24, 41, 2], [40, 49, 5], [56, 53, 6], [66, 64, 8], [73, 71, 10], [83, 69, 11],
+       [95, 55, 12], [102, 51, 11], [115, 54, 12], [124, 60, 14], [131, 59, 17], [138, 58, 23]]
+    : [[21, 76, 2], [39, 70, 4], [49, 57, 6], [59, 43, 8], [68, 38, 10], [76, 39, 10],
+       [89, 51, 11], [97, 60, 11], [105, 62, 12], [116, 57, 11], [127, 52, 14], [138, 54, 24]];
+  const limbs = hollow ? [
+    [13, [68,84], [84,69], [89,54], [99,46]],
+    [6, [84,68], [82,58], [74,48]], [10, [53,97], [38,84], [30,67], [16,59]],
+    [5, [36,81], [37,69], [43,63]], [8, [56,58], [69,42], [65,27]],
+    [6, [48,45], [32,39], [19,44]], [4, [67,36], [82,25], [92,27]]
+  ] : [
+    [13, [42,80], [28,66], [26,52], [11,39]], [6, [26,55], [35,39], [34,26]],
+    [11, [56,96], [68,84], [77,67], [93,60], [104,49]],
+    [5, [77,68], [73,59], [78,49]], [7, [46,58], [51,38], [46,29]],
+    [5, [66,43], [84,39], [93,31]]
+  ];
+  for (const [w, ...path] of limbs) {
+    branch(img, path, w, 1, { b: 2, rim: true });
+    branch(img, path.map(([x,y]) => [x, y + 1]), w / 4, 1, { b: 1 });
+  }
+  // Long furrows turn with the grain. Leave a dark hollow under the crook and a narrow moonlit ridge.
+  for (let i = 1; i < bole.length; i++) {
+    const [a, ax, aw] = bole[i-1], [b, bx, bw] = bole[i];
+    const [py, px] = bole[Math.max(i-2,0)], [ny, nx] = bole[Math.min(i+1,bole.length-1)];
+    const m0 = (bx-px)/(b-py), m1 = (nx-ax)/(ny-a);
+    for (let y = a; y < b; y++) {
+      const t = (y-a)/(b-a), w = lerp(aw,bw,t), dy = y - (hollow ? 101 : 106);
+      const centre = lerp(ax,bx,t*t*(3-2*t)) + t*(1-t)*(b-a)*((1-t)*m0-t*m1);
+      for (let x = Math.round(centre-w); x <= Math.round(centre+w); x++) {
+        const u = (x-centre)/w, dx = x-centre+2, eye = Math.hypot(dx / 5, dy / 10);
+        const f = Math.round(u*12 + 1.3*Math.sin(y*.15+u*2) + (dx < 0 ? 1 : -1)*Math.max(0, 5-Math.abs(dy)*.36));
+        const tone = u < -.65 ? 1 : u < -.2 ? 2 : u < .45 ? 3 : u < .89 ? 4 : 2;
+        const grain = (f+40)%5;
+        let shade = tone + (grain === 0 ? -2 : grain === 1 ? 1 : 0) - (y < 62 || y > 133 ? 1 : 0);
+        if (eye < 1.32) shade = eye < .8 ? 0 : eye < 1 ? 1 : dx < 0 ? 4 : 2;
+        img.px(x,y,idx(BK,shade));
+      }
+    }
+  }
+  for (const s of [-1,1]) {
+    const x = cx + s*7;
+    branch(img, [[x,118],[x+s*6,128],[x+s*15,132],[x+s*22,138]], 8, 2, { b: s > 0 ? 3 : 2 });
+    branch(img, [[cx+s*3,123],[cx+s*2,131],[cx+s*9,138]], 5, 2, { b: 2, rim: true });
+  }
+  // Rounded brackets tucked into a crack in the bark.
+  const brackets = hollow ? [[45,117,5],[43,110,7],[42,107,4]] : [[69,99,6],[72,103,9],[70,111,4]];
+  for (const [x,y,w] of brackets) {
+    const u = x + (hollow ? -1 : 1) * (w >> 1);
+    img.ellipse(u,y+1,w*.63,3,BK[0]).ellipse(u,y,w*.62,2,RT[2]);
+    img.ellipse(u,y-1,w*.60,1.6,RT[3]).hline(u-1,u+(w>>2),y-2,FUNG[2]);
+  }
+  // A spray bends at its tip. Paired lance-shaped leaves trail off the outside of the curve.
+  const green = [LF[0], GR[1], GR[2], GR[3], LICH[3], MO[5], MO[6]];
+  function spray(x, y, dx, length, light) {
+    const at = t => Math.round(x + dx*(2*t-t*t) - t*t*3);
+    for (let j = 0; j < length; j++) {
+      const t = j/length, u = at(t), v = y+j;
+      img.line(u,v,at((j+1)/length),v+1,green[Math.max(1,light-1)]);
+      if (j % 3 || j+3 >= length) continue;
+      const s = j%6 ? -1 : 1, run = 2 + Math.floor(rand()*3), drop = 4 + Math.floor(rand()*4);
+      const c = idx(green,light + (s > 0 ? 1 : 0) - (t > .65 ? 1 : 0));
+      img.poly([[u,v],[u+s*run,v+2],[u+s*(run+1),v+drop],[u+s,v+4]],c);
+      img.line(u,v,u+s*(run-1),v+2,idx(green,light-1));
+    }
+  }
+  // Moss gathers in the damp forks and follows one root down to the bank.
+  const moss = hollow ? [[64,85,7],[77,71,4],[66,122,8]] : [[36,72,7],[61,91,6],[44,127,8]];
+  for (const [x,y,w] of moss) {
+    for (let i = -w; i <= w; i++) {
+      const top = y - Math.round(i*.55 + Math.sin(i*1.2));
+      if (!img.a(x+i,top)) continue;
+      const len = 2 + Math.floor(hash(i>>1,y,seed)*6);
+      img.vline(x+i,top,top+len,GR[1]).vline(x+i,top,top+Math.floor(len*.5),GR[2]);
+      img.px(x+i,top,i>0 ? LICH[3] : GR[3]);
+    }
+  }
+  // Separate crowns leave windows of sky between the forks.
+  const crowns = hollow
+    ? [[18,57,11,8,1],[87,30,13,8,2],[58,30,14,9,2],[36,20,18,12,3],[21,38,12,8,2],
+       [56,15,14,8,3],[94,49,13,8,3],[30,64,12,7,2],[41,39,10,7,2]]
+    : [[27,34,14,9,2],[60,33,13,9,2],[89,35,15,10,2],[73,18,18,11,3],[42,24,10,6,2],
+       [16,46,9,8,2],[46,41,9,6,2],[93,53,12,7,3]];
+  // A few outer sprays catch the light where the crown breaks against the sky.
+  const crest = hollow ? 48 : 76;
+  branch(img,[[crest-9,17],[crest-6,6],[crest+2,2]],3,1,{b:1});
+  for (const [x,y,s] of [[crest,3,1],[crest-6,6,-1],[5,hollow ? 56 : 46,-1],[108,hollow ? 48 : 51,1]]) {
+    img.poly([[x-6*s,y+8],[x-2*s,y+1],[x+4*s,y-2],[x+2*s,y+3]],green[3]);
+    img.line(x-s,y+2,x+4*s,y-2,green[s>0?5:4]);
+    img.line(x-2*s,y+3,x+2*s,y+3,green[2]);
+  }
+  for (const [x,y,w,h,b] of crowns) {
+    for (let i = -w+4; i < w; i += 5+Math.floor(rand()*5)) {
+      const d = i > 0 ? 1 : -1;
+      spray(x+i,y,d*(3+rand()*6),Math.floor(h+8+rand()*19),b);
+    }
+    img.ellipse(x,y,w-1,h-1,green[1]);
+    mass(img,x,y,w,h,Math.floor(rand()*10000),{ R:green, b, size:3, n:Math.round(w*h/10) });
+    for (let i = -w+3; i < w; i+=5) {
+      const v = y-Math.round(h*Math.sqrt(1-(i/w)**2));
+      const s = i<0 ? -1 : 1;
+      img.poly([[x+i-3*s,v+7],[x+i,v],[x+i+s*5,v-1],[x+i+s*2,v+4]],green[b+1]);
+      img.line(x+i,v+1,x+i+s*4,v-1,green[b+(i>0 ? 2 : 1)]);
+    }
+  }
+  const falls = hollow ? [[19,57,-6,41],[23,60,-3,31],[32,63,4,23],[100,45,5,30],[75,30,2,16]]
+                       : [[16,45,-3,25],[89,52,-4,32],[95,51,1,43],[98,49,4,33],[32,35,-2,20]];
+  for (const [x,y,dx,h] of falls) spray(x,y,dx,h,3);
+  outline(img,LF[0]);
+  return [img,cx,138];
+}
 
 // ---------------------------------------------------------------- Gallows Hill
 // a thorn bent east by the wind (about 120 tall)

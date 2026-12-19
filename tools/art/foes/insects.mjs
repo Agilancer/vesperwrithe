@@ -1,3 +1,4 @@
+import { bakeRootmaw } from './_rootmaw.mjs';
 import {mothWing,tickShell} from './_seedpods.mjs';
 // The Swarm: what crawls and flies in the castle. The vault spider on its thread, the roller beetle, the pall moth, the
 // spire wasp, the glasshouse mantis, the ossuary scorpion, the barrow centipede, the bombardier beetle, the plague
@@ -411,9 +412,35 @@ stag.anims = {
 // The kind's own frames are the head alone, for its animations' timing.
 const centipede = { size: [40, 40, 20, 30], base: { a: 0, jaw: 0 }, draw: (F, p) => F.part((L, T) => centiHead(L, T([0, -8]), 0, p.jaw)) };
 centipede.anims = { idle: { loop: true, frames: [[10, {}], [10, { jaw: 1 }]] }, attack: { loop: false, hit: 2, frames: [[8, { jaw: 1 }], [6, { jaw: 1 }], [6, { jaw: 0 }], [8, {}]] }, hurt: { loop: false, frames: [[3, { jaw: 1 }], [6, {}]] }, death: { loop: false, frames: [[60, {}]] } };
-function centiLink(L, c, i, ph) { const a = 90 - i * 22.5, f = dv(a), n = perp(f), dn = n[1] > 0 ? n : [-n[0], -n[1]]; for (const s of [-1, 1]) { const r = add(c, f, s * 1.6), k = add(add(r, dn, 4), f, (ph ? 1 : -1) * s * 1.6), e = add(k, f, (ph ? -1 : 1) * 1.4); tube(L, [r, k, e], [1.4, 1.2, 1], P.centi.slice(0, 4), { bias: s > 0 ? -0.1 : -0.25 }); } tube(L, [add(c, f, -3), add(c, f, 3)], [6.4, 6.4], P.centi, { bias: 0.04, pat: (s) => (s < -0.6 ? -1 : 0) }); }
-function centiHead(L, c, i, jaw) { const a = 90 - i * 22.5, f = dv(a), n = perp(f), up = n[1] < 0 ? n : [-n[0], -n[1]]; for (const s of [-1, 1]) { const r = add(c, f, 3), t = add(add(r, f, 3), dv(a + s * (14 + (jaw || 0) * 30)), 2.6); tube(L, [r, add(r, f, 2), t], [1.8, 1.4, 1], P.scorp.slice(2), { bias: s > 0 ? 0 : -0.2 }); } tube(L, [add(c, f, -2.6), add(c, f, 3)], [6.6, 5.6], P.centi, { bias: 0.08 }); const e = add(add(c, f, 2), up, 1.4); L.px(Math.round(e[0]), Math.round(e[1]), P.ember[4]); for (const s of [0, 1]) line(L, add(add(c, f, 2), up, 2), add(add(add(c, f, 6), up, 6 - s * 2), f, s * 2), P.centi[3 + s]); }
-function centiTail(L, c, i) { const a = 90 - i * 22.5, f = dv(a); tube(L, [add(c, f, 3), add(c, f, -3)], [5.6, 3], P.centi, { bias: 0.02 }); for (const s of [-1, 1]) line(L, add(c, f, -3), add(add(c, f, -8), perp(f), s * 2.4), P.centi[2]); }
+function centiLink(L,c,i,ph) {
+  const f=dv(90-i*22.5), n=perp(f), down=n[1]>=0?n:[-n[0],-n[1]];
+  const p=(x,y)=>add(add(c,f,x),down,y);
+  for (const s of [-1,1]) {
+    const stride=(ph?1:-1)*s;
+    tube(L,[p(s,0),p(s*3+stride,1),p(s*4+stride,4),p(s*5+stride,4)],[2,1.7,1.1,1],P.scorp,{bias:s<0?-.15:.04});
+  }
+  ball(L,c,3.6,3.6,P.centi,{bias:.06});
+  tube(L,[p(-3,-4),p(-1,-2),p(2,-2)],[1,2.5,1.4],P.scorp,{bias:.18});
+  ball(L,p(0,.5),1.2,1.2,P.ember,{bias:.14});
+}
+function centiHead(L,c,i,jaw) {
+  const f=dv(90-i*22.5), n=perp(f), up=n[1]<0?n:[-n[0],-n[1]];
+  const p=(x,y)=>add(add(c,f,x),up,y);
+  for(const s of [-1,1]) {
+    tube(L,[p(1,0),p(5,s*2),p(8,s*(2+jaw*2)),p(10,s*jaw*2)],[3,2.6,1.7,1],P.quill);
+    tube(L,[p(1,2),p(4,6+s*2),p(8,6+s*2),p(10,4+s*2)],[1.6,1.1,1,1],P.scorp);
+  }
+  ball(L,c,5,4.5,P.slag,{bias:-.06});
+  tube(L,[p(-5,4),p(0,3),p(4,4)],[1,2,1],P.scorp,{bias:.18});
+  ball(L,p(2,1),2,1.6,P.spider,{bias:-.25});
+  line(L,p(1,1),p(3,2),P.ember[5]);
+}
+function centiTail(L,c,i) {
+  const f=dv(90-i*22.5), p=(x,y)=>add(add(c,f,x),perp(f),y);
+  for(const s of [-1,1]) tube(L,[p(0,0),p(-4,s*2),p(-8,s*3),p(-10,s*2)],[3,2,1.5,1],P.scorp);
+  ball(L,c,3.5,3,P.centi);
+  ball(L,p(-1,0),1.5,1.4,P.scorp,{bias:.15});
+}
 
 export const KINDS = { spider, roller, moth, wasp, mantis, scorpion, centipede, bombardier, locust, tick, grub, blowfly, stag };
 // jump (crouch, rising, falling) and land for the ground kinds: legs splay under the weight, tuck in the air, reach for
@@ -453,6 +480,7 @@ function bakeShots(atlas, meta, preview) {
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'i_');
   bakeShots(atlas, meta, preview);
+  bakeRootmaw(atlas);
   bake.preview = preview;
   return { atlas, meta };
 }

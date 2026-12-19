@@ -318,7 +318,7 @@ function leaves(im,x,y,sd,C){
 function woodcut(it,sd,st){
  let {img:im,name:k}=it,{w,h}=im,r=rng(sd),pick=n=>floor(r()*n);
  const moss=st===5?[E.leaf[0],P.grave[2],P.grave[3],P.grave[4]]:st===3?[E.leaf[0],E.leaf[2],V[0],V[1]]:st===1?[GR[0],GR[2],GR[3],GR[4]]:[E.leaf[0],E.leaf[1],E.leaf[2],GR[3]];
- if(/^(oak|hazel|hedge|willow[01]|alder|crown|cn|thorn|yew|pollard|birch)/.test(k)){
+ if(/^(oak|hazel|hedge|willow[01]|alder|crown|cn|thorn|yew|birch)/.test(k)){
    const orig=Img.from(im);
    for(let i=0;i<w*h/80;i++){
     let x=pick(w-28)+14,y=pick(h-19)+9;

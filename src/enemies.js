@@ -385,11 +385,11 @@ function spawnZombie(zone) {
   return false;
 }
 // alive, risen dead and their boxes, for whatever else can hurt them (spells, familiars, things thrown)
-export const foes = () => G.enemies.filter((z) => !z.dead && !z.dying && !z.asleep && z.state !== 'death' && !(z.state === 'rise' && z.at < 24));
+export const foes = () => G.enemies.filter((z) => !z.dead && !z.dying && !z.asleep && !z.untargetable && z.state !== 'death' && !(z.state === 'rise' && z.at < 24));
 export const foeBox = (z) => (z.fam ? fbox(z) : zbox(z, zst(z)));
 // a blow that is not the weapon in his hand. o: cls, hits, slow / stun (ticks), push, soft (no hit-stop), heavy, onKill
 export function smite(z, dmg, fromX, y, o = {}) {
-  if (z.dead || z.dying || z.state === 'death') return false;
+  if (z.dead || z.dying || z.untargetable || z.state === 'death') return false;
   if (z.fam) {
     hitFoe(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', el: o.el, hits: o.hits || new Set(), dmg, soft: o.soft }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 }, bossDown);
     if (z.dead || z.dying) { if (o.onKill) o.onKill(); return true; }

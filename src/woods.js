@@ -313,9 +313,9 @@ const BUILD = {
     k.bough(46, 52, 37); k.bough(40, 45, 34); k.ent('chest', 42, 34, { item: 'gold', id: 'woods_4:gold' });   // off the east bank's shelf, over the hollow: seen on the way down, reached on the way up
     for (const [px, v] of [[78, 2], [121, 0], [171, 4], [236, 1], [262, 5], [331, 3], [392, 0], [447, 2], [476, 4], [541, 1], [583, 3]]) k.feat('rooth' + v, px, 43 * TILE, { z: -8 });   // the roots through the crawl's roof, no two spaced alike
     for (const x of [38, 43, 49]) k.stand('rush' + (x % 3), x, { z: 7 });
-    k.zones(43, 52, ['mireghoul', 'walker', 'rootgnawer', 'mourner', 'centipede'], { max: 2, every: 200 });   // clear of where he drops off the last bank
+    // A single ambush, anchored at the mouth of the two-row passage under the willow.
+    k.foe('rootmaw', 36.5, 45);
     k.zones(2, 30, ['walker', 'mandrake', 'shroom']); k.zones(53, 79, ['mireghoul', 'tick']);
-    k.air(20, 60, 45, ['woodwraith']);
   },
   // the Sallowrun: the packhorse bridge fell long ago; its stones are the way over, a fallen trunk laid across two of
   // them, a pier still standing on the islet under a willow, and on the far bank the mill, its wheel stopped
