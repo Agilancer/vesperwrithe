@@ -1062,3 +1062,23 @@ import; the ward file's are in `_harness.mjs`. Where two hooks meet (crest, weap
 Clips, timings and hit boxes are those of 18 December. `foe_lords` is 2047 px wide: split it before adding frames.
 Left over: fallen bodies are the shared low shape, the weapon arm still crosses the chest, and weapon heads and the
 tilted helm go through the rig's nearest-neighbour `fit`.
+
+## 18 December 2026 — Body redesigns following the Phobos eleven
+
+The ten sets beginning with PR #326 cover the 158 fighters in the technique
+rosters. Keep the first eleven Phobos guards as the visual reference.
+Start with tools/art/foes/_recast.mjs for body and costume design, then
+follow the family rig and _orders.mjs for the source poses and attack
+clips. The final three undead use tools/art/zombie.mjs and the tinted
+atlas. Preserve their detached-limb and collapse states when rebaking.
+
+Straker's reference body occupies 24 × 64 pixels. Relative to the floor,
+pelvis and neck are about 32 and 48 pixels up. Shoulder span is 9.79,
+arm segments 8.5 and 7.5, leg segments 15.5 and 15 with a 3 pixel heel.
+Measure anatomy independently of equipment and atlas padding.
+
+The redesign kept existing clip lengths, AI and damage timing. Comparing
+the base timelines before and after shows 6,016 changed entries out of
+6,113. The 474 technique clips also passed the staged facing, contact and
+withdrawal tests (1,896 cases). Check room-specific clearance and sliding
+during playtesting as well, especially on stairs.
