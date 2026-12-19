@@ -36,5 +36,9 @@ export const accents = {
   chainmarket: ['#ffd478', {
     chainmarket_2: [['pour', 1619, 273, 25, 2, '#b2dffb'], ['pour', 1631, 273, 25, 2, '#b2dffb'], ['pour', 1602, 303, 22, 2, '#b2dffb'], ['pour', 1645, 303, 22, 2, '#b2dffb']],
     chainmarket_e: [['rim', 960, 186, 32], ['glass', 1041, 285, 19, 8]]
+  }],
+  cinder: ['#f98842', {
+    cinder_h: [['coals', 961, 338, 79], ['rim', 960, 194, 41], ['rim', 871, 273, 13], ['rim', 1050, 273, 13]],
+    cinder_g: [['smoke', 200, 220, 106, 0, '#9e899b'], ['coals', 200, 351, 44]]
   }]
 };
