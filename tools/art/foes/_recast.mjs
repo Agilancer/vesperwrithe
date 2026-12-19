@@ -5,6 +5,7 @@ import {Img} from '../px.mjs';
 // upper/lower arm 8.5/7.5, femur/tibia 15.5/15, heel 3. No bitmap transforms.
 import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
+import { restlessKit } from './_recast_restless.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -397,6 +398,7 @@ export function harness(F,g,p,T){
    stamp(L,joint,emblem,-4,-2,m);
   }
  }
+ const mine=restlessKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(mine)return mine;
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
 export function remake(it,id,n,i,count,action=-1,rest=null){
@@ -835,35 +837,35 @@ Object.assign(atlas,{
  toes:rows('..432/..342/.34433/.23234433/12332233432/..11.22.12'),
 });
 costume('bones',`
-bonelobber marrow none rag ivory guard 7 19 0 throw 162-70,113-90,22-128
-knitbones skull coif coat ivory claw 8 24 0 claw 141-45,33-147,165-81
-bonespear marrow sail blood ivory wing 14 11 1 thrust/lunge/thrustUp 119-90,143-71,58-112
-bonearcher wrap veil forest ivory guard 10 13 0 shoot/lob 109-90,155-101,47-123
-boneshield hound comet storm ivory cuir 17 8 2 bash/chop 117-89,176-30,49-114
-bonegiant marrow fork ochre ivory lion 22 16 3 smash/stamp 193-25,115-82,45-137
+bonelobber marrow none rag ivory guard 7 7 0 throw 162-70,113-90,22-128
+knitbones skull coif coat ivory claw 8 11 0 claw 141-45,33-147,165-81
+bonespear marrow sail blood ivory wing 14 5 1 thrust/lunge/thrustUp 119-90,143-71,58-112
+bonearcher wrap veil forest ivory guard 10 6 0 shoot/lob 109-90,155-101,47-123
+boneshield hound comet storm ivory cuir 17 6 2 bash/chop 117-89,176-30,49-114
+bonegiant marrow fork ochre ivory lion 22 9 3 smash/stamp 193-25,115-82,45-137
 bonecrawler skull none rag ivory guard 3 69 0 lunge 120-83,64-128,143-52
-bonecantor skull tiara violet ivory fan 24 7 1 cast 167-64,81-116,137-75
-bonesabre marrow comet coat ivory claw 12 9 1 slash/lunge/parry 178-47,103-91,34-142
+bonecantor skull tiara violet ivory fan 24 3 1 cast 167-64,81-116,137-75
+bonesabre marrow comet coat ivory claw 12 5 1 slash/lunge/parry 178-47,103-91,34-142
 `);
 costume('corpse',`
-risen carrion none rag ivory scarf 13 25 0 attack 149-67,57-101,98-87
-ashrisen skull veil ember abyss claw 18 18 1 attack 175-37,24-145,123-85
-plaguedead mask coif forest ivory mantle 17 23 2 attack 159-70,87-91,42-130
-hanged wrap none rag ivory ruff 9 31 0 attack 114-85,46-139,180-39
-burnt carrion sail blood abyss guard 8 28 2 attack 138-91,166-42,61-128
-drowned mourner coif coat frost claw 16 20 1 attack 116-88,44-133,180-54
+risen carrion none rag ivory scarf 13 14 0 attack 149-67,57-101,98-87
+ashrisen skull veil ember abyss claw 18 12 1 attack 175-37,24-145,123-85
+plaguedead mask coif forest ivory mantle 17 13 2 attack 159-70,87-91,42-130
+hanged wrap none rag ivory ruff 9 17 0 attack 114-85,46-139,180-39
+burnt carrion sail blood abyss guard 8 15 2 attack 138-91,166-42,61-128
+drowned mourner coif coat frost claw 16 13 1 attack 116-88,44-133,180-54
 `);
 costume('spirit',`
-shade cowl veil violet frost claw 16 16 1 grasp 135-80,32-127,171-58
-banshee mourner crescent storm ivory collar 23 12 0 wail 54-128,178-36,108-94
-wraith skull sail coat frost fan 19 17 2 reap 180-31,67-125,114-91
-lanternghost mask veil ochre ivory guard 16 21 1 swing 165-51,43-142,112-93
+shade cowl veil violet frost claw 16 11 1 grasp 135-80,32-127,171-58
+banshee mourner crescent storm ivory collar 23 7 0 wail 54-128,178-36,108-94
+wraith skull sail coat frost fan 19 9 2 reap 180-31,67-125,114-91
+lanternghost mask veil ochre ivory guard 16 11 1 swing 165-51,43-142,112-93
 headless skull none blood iron ruff 20 6 2 bowl 138-80,177-55,64-111
 chorister porcelain tiara storm ivory ruff 23 1 0 sing 165-85,127-90,43-146
-fettered wrap fork rag iron claw 13 24 2 lash 135-53,28-158,171-49
+fettered wrap fork rag iron claw 13 14 2 lash 135-53,28-158,171-49
 waltzer mourner bun scarf ivory puff 22 4 0 spin/bow 46-158,172-47,121-82
 shroud cowl none coat ivory veil 10 9 0 wrap 132-64,55-140,109-90
-inkshade carrion comet violet frost guard 11 24 0 flick 116-81,45-136,171-40
+inkshade carrion comet violet frost guard 11 15 0 flick 116-81,45-136,171-40
 `);
 
 export function winding(F,p){

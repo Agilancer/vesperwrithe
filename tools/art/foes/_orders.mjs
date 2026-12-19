@@ -1,4 +1,5 @@
 import {remake,sequence,packArmour} from './_recast.mjs';
+import {restlessHits,restlessReach} from './_recast_restless.mjs';
 // Extra fighting styles are opt-in. Garments and equipment are authored in
 // logical pixels on the native rigs. A separate lazy pack holds the new poses.
 import {Atlas,Img} from '../px.mjs';
@@ -350,8 +351,10 @@ export function orders(atlas,meta){
     const g=it.rig?.g,hand=g?.armN?.hand||g?.aN?.fist||[12,-32];
     const b=effect(o,move,i,L,X,Y,add(hand,X,Y),!!fresh);
     if(b)m.hit[i]=b;
+    restlessReach(id,move,i,L,X,Y);
     const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
    }
+   m.hit=restlessHits(id,move)||m.hit;
   }
  }
  if(kinds.axeknight)atlas.build=packArmour;
