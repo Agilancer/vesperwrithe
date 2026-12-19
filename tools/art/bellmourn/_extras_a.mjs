@@ -9,7 +9,12 @@
 //   cornice_moulded 64x14 | shutter_pair 52x38 | eave_fascia 64x14 | step_edge 48x9
 // columns (_extras_d, at floor): post_jetty 26x118 | pier_stone 28x112 | lamp_standard 22x124 | post_cartshed 24x104 | pillar_arcade 28x118 | gatepost_ball 26x112
 // lights (_extras_e, {img, flames}): street_lantern 26x124 | wall_lantern 18x30 | window_glow 30x42 | forge_glow 44x46 | torch_bracket 20x40 | inn_lamp_bell 24x46
-import { D, ST, HL, DP, GR, LF, WD, BK, IR, EA, MB, CL, SK, hash, blob, hl, vl, rc, over, lineC, runV } from './_extras_kit.mjs';
+import { D, ST, HL, DP, GR, LF, WD, BK, IR, EA, MB, CL, SK, hash, blob, hl, vl, rc, over, lineC, runV, up } from './_extras_kit.mjs';
+// one step more edge contrast, so a small decal reads on the cart-rut cobbles: the shape's upper-left rim a step up its ramp (the moon
+// side), a dark keyline (deep's darkest) in the empty pixels just under and right of it; kept inside the decal's own bounds (its size
+// and foot do not move)
+const keyline = (img, c = DP[0], dark = true) => { const W = img.w, H = img.h, src = new Uint32Array(img.d), A = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (src[y * W + x] >>> 24), b = img.bounds();
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) { if (A(x, y)) { if (!A(x, y - 1) || !A(x - 1, y)) img.px(x, y, up(src[y * W + x])); } else if (dark && (A(x, y - 1) || A(x - 1, y))) img.px(x, y, c); } };
 
 const cartRuts = (img) => {
   for (const [y, s, a, b] of [[1, 1, 1, 46], [4, 2, 4, 47]]) for (let x = a; x < b; x++) { const wob = hash(x >> 3, s, 4) > 0.72 ? 1 : 0, gy = y + wob, edge = Math.min(x - a, b - 1 - x);
@@ -39,17 +44,17 @@ const puddle = (img) => {
 const cobbleWeeds = (img) => {
   for (const [x, w] of [[1, 9], [14, 9]]) for (let j = 0; j < 4; j++) for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1, t = j === 0 ? 5 : j === 3 ? 2 : 4; if (e && j === 0) continue; img.px(x + i, 6 + j, ST[e && i === w - 1 ? t - 1 : t]); }
   rc(img, 10, 7, 4, 3, DP[1]);
-  const blade = (x, y, h, lean, c) => { for (let j = 0; j < h; j++) { img.px(x + Math.round(lean * j / h), y - j, j === h - 1 ? GR[4] : c); } };
-  blade(10, 9, 5, -2, GR[3]); blade(11, 9, 6, 0, LF[3]); blade(12, 9, 4, 2, GR[3]); blade(13, 9, 5, 3, GR[2]); blade(22, 9, 4, 1, GR[3]); blade(23, 9, 5, 2, GR[2]); blade(21, 9, 3, -1, LF[3]); };
+  const blade = (x, y, h, lean, c) => { for (let j = 0; j < h; j++) { img.px(x + Math.round(lean * j / h), y - j, j === h - 1 ? GR[5] : c); } };
+  blade(10, 9, 5, -2, GR[4]); blade(11, 9, 6, 0, GR[3]); blade(12, 9, 4, 2, GR[4]); blade(13, 9, 5, 3, GR[3]); blade(22, 9, 4, 1, GR[4]); blade(23, 9, 5, 2, GR[3]); blade(21, 9, 3, -1, GR[3]); keyline(img); };
 const dung = (img) => {
-  for (const [cx, cy0, r, s] of [[5, 5, 4, 1], [11, 5.5, 3.6, 2], [8, 3, 3, 3]]) blob(img, cx, cy0, r, r * 0.7, s, (x, y, d, u, v) => img.px(x, y, v < -0.3 && u > -0.2 ? BK[4] : v > 0.3 ? BK[1] : BK[3]), 0.2);
-  hl(img, 2, 7, 12, BK[0]); };
+  for (const [cx, cy0, r, s] of [[5, 5, 4, 1], [11, 5.5, 3.6, 2], [8, 3, 3, 3]]) blob(img, cx, cy0, r, r * 0.7, s, (x, y, d, u, v) => img.px(x, y, v < -0.3 && u < 0.3 ? WD[3] : v > 0.3 ? WD[1] : WD[2]), 0.2);
+  hl(img, 2, 7, 12, BK[0]); keyline(img); };
 const hopscotch = (img) => {
-  const c = MB[5], d = MB[3];
+  const c = MB[6], d = MB[5];
   for (let k = 0; k < 6; k++) { const x = 1 + k * 6; vl(img, x, 1, 5, k % 3 === 1 ? d : c); }
   hl(img, 1, 1, 14, c); hl(img, 1, 5, 14, d); hl(img, 16, 1, 12, d); hl(img, 16, 5, 12, c);
-  hl(img, 31, 2, 7, c); hl(img, 31, 4, 7, d); vl(img, 30, 2, 3, c); vl(img, 38, 2, 3, d); hl(img, 32, 3, 3, MB[6]);
-  hl(img, 3, 3, 2, MB[6]); hl(img, 9, 3, 2, MB[6]); hl(img, 21, 3, 2, MB[6]); hl(img, 15, 7, 3, d); };
+  hl(img, 31, 2, 7, c); hl(img, 31, 4, 7, d); vl(img, 30, 2, 3, c); vl(img, 38, 2, 3, d); hl(img, 32, 3, 3, MB[7]);
+  hl(img, 3, 3, 2, MB[7]); hl(img, 9, 3, 2, MB[7]); hl(img, 21, 3, 2, MB[7]); hl(img, 15, 7, 3, d); keyline(img, 0, false); };   // chalk: no keyline (it would fill the squares), only the brighter line
 export const ITEMS_A = [
   D('cart_ruts', 'Cart ruts, two furrows and a ridge between', 'floor', 48, 8, cartRuts),
   D('mud_churn', 'Churned mud with a skim of puddle', 'floor', 36, 10, mudChurn),

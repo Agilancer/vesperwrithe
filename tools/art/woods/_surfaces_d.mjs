@@ -3,6 +3,13 @@
 // rows 0..6 the tread (lit row first), row 7 the nosing's shadow, rows 8..15 the riser.
 import { mkI, P, G, rect, lift, field, split, idx, hash, rng, ST, DP, GR, LF, WX, IR, WD, BK, VG, EA, WT, SK, CL, wave1, tube, tubes, dome, blob, cells, marks, TAU, wrap } from './_surfaces_kit.mjs';
 
+// the moonlit rim of a tread: its top two rows in runs of moss (green) and bare wet bark or mud (cool, moon-caught), the top row a
+// step brighter than the one under it; runs of 5 to 14 px, never single pixels
+function treadRim(im, S, y0, n, kind = 'root') { let x = 0, k = 0;
+  while (x < S) { const L = 5 + Math.floor(hash(n, k, 61) * 10), moss = hash(n, k, 62) < (kind === 'root' ? 0.55 : 0.4), w = Math.min(L, S - x);
+    for (let i = 0; i < w; i++) { if (moss) { P(im, x + i, y0, idx(GR, 5)); P(im, x + i, y0 + 1, idx(GR, 4)); } else if (kind === 'root') { P(im, x + i, y0, idx(ST, 5)); P(im, x + i, y0 + 1, idx(BK, 4)); } else { P(im, x + i, y0, idx(ST, 4)); P(im, x + i, y0 + 1, idx(EA, 4)); } }   // wet mud catching the moon
+    x += w; k++; } }
+
 export const PART = [
   // 256: leaves seen from beneath: the night sky shows through gaps; each leaf a lozenge with a lit midrib and rim
   { k: 'canopy_underside', title: 'Canopy seen from beneath, sky through the gaps', kind: 'ceiling', paint() {
@@ -70,14 +77,16 @@ export const PART = [
     return im; } },
 
   // ---------------------------------------------------------------- stairs: four 16 px treads a tile
-  // 1. a root grown across the slope as a step: a bark bar over the tread's front, soil and stones behind it, the riser packed earth with rootlets
+  // 1. a root grown across the slope as a step: a bark bar over the tread's front, soil and stones behind it, the riser packed earth with rootlets;
+  //    every tread's top edge a 2 px moonlit rim of moss and wet bark
   { k: 'stair_root_steps', title: 'Root steps: a living root over each tread, earth risers', kind: 'stair', paint() {
     const S = 64, im = mkI(S, EA, 2), F = field(81, S, 4, 3);
     for (let n = 0; n < 4; n++) { const y0 = n * 16, W = wave1(n + 3, S, 2, 2);
       for (let j = 0; j < 16; j++) for (let x = 0; x < S; x++) { let t; if (j === 0) t = 4.2; else if (j < 7) t = 3.0 - (j > 4 ? 0.6 : 0) + F(x, y0 + j) * 0.6; else if (j === 7) t = 0.6; else t = 1.8 - (j - 8) * 0.12 + F(x + 20, y0 + j) * 0.7; P(im, x, y0 + j, idx(EA, t + 0.5)); }
       const pts = []; for (let x = 0; x <= S; x += 8) pts.push([x, y0 + 4 + Math.round(1.6 * W(x))]); tubes(im, pts, 9, BK, 3.5, { k: 2.8, cap: false, f: (x, y, u, t, tone) => tone - (hash(x >> 2, n, 3) < 0.2 ? 0.7 : 0) });
       for (let m = 0; m < 2; m++) { const mx = Math.floor(hash(n, m, 9) * 52) + 3; for (let i = 0; i < 7; i++) { P(im, mx + i, y0 - 1 + 0, idx(GR, 2.6 + (i > 3 ? 0.6 : 0))); P(im, mx + i, y0, idx(GR, 3.2)); } }
-      for (let m = 0; m < 5; m++) { const rx = 4 + m * 12 + (n % 3) * 2; for (let j = 0; j < 4 + (m % 3) * 2; j++) P(im, rx + (j > 3 ? 1 : 0), y0 + 9 + j, idx(WD, 1.6)); } }
+      for (let m = 0; m < 5; m++) { const rx = 4 + m * 12 + (n % 3) * 2; for (let j = 0; j < 4 + (m % 3) * 2; j++) P(im, rx + (j > 3 ? 1 : 0), y0 + 9 + j, idx(WD, 1.6)); }
+      treadRim(im, S, y0, n, 'root'); }
     return im; } },
 
   // 2. half-round logs laid along the step, pegged at the front by stakes driven into the earth riser
@@ -127,13 +136,15 @@ export const PART = [
         x0 += w; }); }
     return im; } },
 
-  // 6. mud steps kept by boards: a mud tread with a film of water, a board riser pegged at both ends, mud squeezed over the board's foot
+  // 6. mud steps kept by boards: a mud tread with a film of water, a board riser pegged at both ends, mud squeezed over the board's foot;
+  //    every tread's top edge a 2 px moonlit rim of moss and wet mud
   { k: 'stair_mud_board_steps', title: 'Mud treads behind riser boards and pegs', kind: 'stair', paint() {
     const S = 64, im = mkI(S, EA, 1), F = field(84, S, 4, 3);
     for (let n = 0; n < 4; n++) { const y0 = n * 16;
       for (let j = 0; j < 16; j++) for (let x = 0; x < S; x++) { let t, R = EA;
         if (j === 0) t = 3.2; else if (j < 7) { t = 1.0 + F(x, y0 + j) * 0.9; if (j > 1 && j < 6 && F(x + 11 * n, y0 + j * 2) > 0.3) { R = WT; t = 0.4 + (j % 2 ? 0.7 : 0); } } else if (j === 7) t = 0.3; else if (j < 14) { R = WD; t = 1.9 + (j === 8 ? 1.3 : 0) + (hash(Math.floor((x + n * 7) / 9), j >> 1, 3) < 0.18 ? -0.5 : 0); } else { t = j === 14 ? 1.4 + (hash(x >> 2, n, 2) < 0.5 ? 1.2 : 0) : 0.7; }
         P(im, x, y0 + j, idx(R, t)); }
-      for (const px of [4, 58]) for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) P(im, px + i, y0 + 8 + j, idx(WD, i === 0 ? 1.2 : i === 1 ? 2.6 : 3.4)); }
+      for (const px of [4, 58]) for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) P(im, px + i, y0 + 8 + j, idx(WD, i === 0 ? 1.2 : i === 1 ? 2.6 : 3.4));
+      treadRim(im, S, y0, n + 7, 'mud'); }
     return im; } },
 ];

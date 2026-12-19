@@ -65,7 +65,9 @@ function hungGame() { return mk(42, 66, (img) => {
   limb(img, 0, 3, 41, 2, 4, 3, BK, 3); rope(img, 6, 5, 6, 12, 0, 3); rope(img, 36, 5, 36, 12, 0, 3); limb(img, 3, 13, 39, 13, 3, 3, WD, 3);
   // two hares and a cock pheasant hung by the hocks / feet from a pole rail
   const hare = (x) => { rope(img, x, 14, x, 17, 0, 3); lump(img, [[x - 5, 17], [x + 5, 17], [x + 6, 30], [x + 4, 40], [x, 42], [x - 4, 40], [x - 6, 30]], WD, 2, { band: 2, hi: 1, tone: (X, Y) => (Y > 34 ? -1 : 0) + (H(X >> 1, Y >> 2, x) > 0.8 ? 1 : 0) });
-    limb(img, x - 1, 40, x - 3, 49, 4, 3, WD, 2); lump(img, [[x - 5, 48], [x + 1, 48], [x + 2, 56], [x - 2, 59], [x - 6, 54]], EA, 3, { band: 1, hi: 1 }); limb(img, x - 3, 49, x - 8, 60, 2, 2, EA, 3); limb(img, x - 1, 47, x + 2, 62, 2, 2, EA, 4); img.px(x - 4, 55, LF[0]); for (let j = 0; j < 7; j++) { img.px(x + 5 - (j > 3 ? 1 : 0), 28 + j, WD[4]); } img.px(x, 43, WX[2]); img.px(x + 1, 43, WX[1]); };
+    limb(img, x - 1, 40, x - 3, 49, 4, 3, WD, 2); lump(img, [[x - 5, 48], [x + 1, 48], [x + 2, 56], [x - 2, 59], [x - 6, 54]], EA, 3, { band: 1, hi: 1 }); limb(img, x - 3, 49, x - 7, 57, 2, 2, EA, 3); limb(img, x - 1, 47, x - 1, 56, 2, 2, EA, 3); img.px(x - 4, 55, LF[0]);
+    // the long ears, flopped down from the back of the skull past the muzzle, black at the tips
+    limb(img, x + 2, 50, x + 4, 61, 2, 2, EA, 5); limb(img, x + 4, 49, x + 7, 58, 2, 2, HL, 5); for (const [ex, ey] of [[x + 4, 60], [x + 4, 61], [x + 5, 61], [x + 7, 57], [x + 7, 58], [x + 6, 58]]) img.px(ex, ey, BK[0]); for (let j = 0; j < 7; j++) { img.px(x + 5 - (j > 3 ? 1 : 0), 28 + j, WD[4]); } img.px(x, 43, WX[2]); img.px(x + 1, 43, WX[1]); };
   hare(10); hare(26);
   rope(img, 37, 14, 37, 17, 0, 3); lump(img, [[34, 17], [40, 17], [41, 26], [39, 34], [35, 34], [33, 26]], EA, 4, { band: 2, hi: 1, tone: (X, Y) => ((X + Y) % 5 === 0 ? -1 : 0) }); limb(img, 37, 33, 37, 48, 3, 2, EA, 3); limb(img, 36, 33, 35, 62, 2, 1, WD, 3); limb(img, 38, 33, 40, 56, 2, 1, WD, 4);
   for (let j = 0; j < 4; j++) { img.px(36 + (j & 1), 48 + j, LF[1]); } img.px(37, 62, WX[2]); }); }
@@ -80,5 +82,5 @@ export const ITEMS = [
   { k: 'wasp_nest', title: 'Grey paper wasp nest hung from a twig by a short stalk, mouth below', at: 'ceil', paint: waspNest },
   { k: 'bird_cage', title: 'Empty iron bird cage on a chain from a bough, the door ajar, a bone and a grey feather on its floor', at: 'ceil', paint: birdCage },
   { k: 'swaying_lantern', title: 'Lantern on a long chain from a bough, lit', at: 'ceil', paint: swayingLantern },
-  { k: 'hung_game', title: 'Pole rail on two ropes from a bough with two hares and a pheasant hung from it', at: 'ceil', paint: hungGame },
+  { k: 'hung_game', title: 'Pole rail on two ropes from a bough with two hares (long black-tipped ears) and a pheasant hung from it', at: 'ceil', paint: hungGame },
 ];

@@ -56,13 +56,21 @@ export const PART = [
     for (let k = 0; k < 14; k++) { const x = hash(k, 1, 7) * S, y = hash(k, 2, 7) * S, a = (hash(k, 3, 7) - 0.5) * 0.6; tube(im, x, y, x + Math.cos(a) * 12, y + Math.sin(a) * 12, 2, WX, 0.2, { k: 1.4, cap: true }); }
     return im; } },
 
-  // 128: needles in clumps all lying one way (each clump a fall from one branch), over the red-brown duff
-  { k: 'pine_needles', title: 'Pine needles lying in pairs over duff', kind: 'floor', paint() {
-    const S = 128, im = mkI(S, EA, 1.8), F = field(6, S, 5, 5);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) P(im, x, y, idx(EA, 1.7 + F(x, y) * 0.8));
-    const cols = [[EA, 3.2], [EA, 3.9], [WD, 1.9], [EA, 2.6], [GR, 1.8], [BK, 3.2]];
-    for (let n = 0; n < 420; n++) { const x = hash(n, 1, 8) * S, y = hash(n, 2, 8) * S, pick = Math.floor(hash(n, 3, 8) * cols.length), [R, b] = cols[pick], a = Math.floor(hash(n, 4, 8) * 3) * 0.9 - 0.9 + (hash(n, 5, 8) - 0.5) * 0.4, L = 8 + hash(n, 6, 8) * 4;
-      for (const d of [-1.3, 1.3]) tube(im, x + Math.sin(a) * d, y - Math.cos(a) * d, x + Math.cos(a) * L + Math.sin(a) * d, y + Math.sin(a) * L - Math.cos(a) * d, 2, R, b + (hash(n, 7, 8) - 0.5) * 0.6, { k: 1.4 }); }
+  // 128: pine needles over a calm dark duff: fallen bough tips lying mostly one way (down a slope), each a twig with its needles fanned
+  // in pairs along it, in three layers (old brown under, russet, a few fresh green on top), the moon side of each fan a step lighter;
+  // wide dark gaps of bare duff between the clusters
+  { k: 'pine_needles', title: 'Pine needles: fallen bough tips in layers over dark duff', kind: 'floor', paint() {
+    const S = 128, im = mkI(S, EA, 1), F = field(6, S, 4, 4);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = F(x, y); P(im, x, y, idx(EA, v < -0.3 ? 0 : 1)); }
+    const ln = (x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= n; k++) P(im, Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), c); };
+    const L3 = [[EA, 4, 3], [WD, 3, 2], [GR, 3, 2]], list = [];
+    for (let pass = 0; pass < 2; pass++) for (let gy = 0; gy < 8; gy++) for (let gx = 0; gx < 8; gx++) { const h = hash(gx, gy, 19 + pass * 7); if (h < 0.2) continue;
+      list.push({ x: (gx + 0.5 + pass * 0.5) * S / 8 + (hash(gx, gy, 3 + pass) - 0.5) * 8 + (gy % 2) * 6, y: (gy + 0.5 + pass * 0.5) * S / 8 + (hash(gx, gy, 4 + pass) - 0.5) * 6, layer: pass === 0 ? 0 : h < 0.82 ? 1 : 2, a: -0.38 + (hash(gx, gy, 5 + pass) - 0.5) * 0.5, L: 13 + Math.floor(hash(gx, gy, 6 + pass) * 8) }); }
+    list.sort((p, q) => p.layer - q.layer);
+    for (const { x, y, layer, a, L } of list) { const [R, lt, dk] = L3[layer], ca = Math.cos(a), sa = Math.sin(a);
+      for (let s = 1; s < L; s += 2) { const px = x + ca * s, py = y + sa * s, nl = s > L - 4 ? 4 : 6;
+        for (const [side, tone] of [[-0.75, lt], [0.75, dk]]) { const b = a + side - 0.35; ln(px, py, px + Math.cos(b) * nl, py + Math.sin(b) * nl, idx(R, tone)); } }
+      ln(x, y, x + ca * (L - 1), y + sa * (L - 1), idx(BK, layer === 2 ? 4 : 3)); }
     return im; } },
 
   // 128: bridge deck seen as boards laid along the walk, gaps showing night, nails on the joists, weather-grey and green in the cracks

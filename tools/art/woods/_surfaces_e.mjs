@@ -1,5 +1,5 @@
 // Gallowswood surfaces, part E: round-two rebuilds (they replace the first-pass pieces of the same key in surfaces.mjs).
-import { mkI, P, G, field, split, idx, hash, rng, ST, GR, LF, WX, WD, BK, VG, EA, SK, wave1, tube, tubes, dome, blob, wrap, TAU } from './_surfaces_kit.mjs';
+import { mkI, P, G, field, split, idx, hash, rng, ST, GR, LF, WX, WD, BK, VG, EA, SK, wave1, tube, tubes, dome, blob, wrap, TAU, cells } from './_surfaces_kit.mjs';
 
 const shadeOf = (lx, ly, r) => (lx - ly) / (r * 2);   // -1 .. 1, the upper right bright
 
@@ -15,28 +15,41 @@ export const REPL = {
     for (const [cx, cy] of [[30, 40], [95, 100]]) dome(im, cx, cy, 4, 3, ST, 3, { k: 1.6, f: (x, y, nx, ny, t) => (nx * nx + ny * ny > 0.4 ? t : t - 0.8) });
     return im; } },
 
-  // coursed river cobbles of three sizes laid in clay: rounded stones, each lit upper right, mortar between
+  // coursed river cobbles of three sizes laid in clay: rounded stones with a hard moonlit bevel on the upper left, a flat face, a shaded
+  // lower-right rim, a small glint; the clay between them dark, and a near-ink crevice shadow cast under and right of every stone. No speckle.
   river_stone_mill_wall: { k: 'river_stone_mill_wall', title: 'Mill wall: coursed river cobbles in clay', kind: 'wall', paint() {
-    const S = 128, im = mkI(S, EA, 1), rows = [14, 20, 12, 18, 14, 22, 12, 16]; let y0 = 4; // sums to 128
+    const S = 128, im = mkI(S, EA, 1.4), INKD = BK[1], rows = [14, 20, 12, 18, 14, 22, 12, 16], mask = new Uint8Array(S * S); let y0 = 4; // sums to 128
     rows.forEach((h, ri) => { const rr = rng(ri * 19 + 4), ws = split(S, h + 6, h + 22, rr), off = Math.floor(rr() * S); let x0 = off;
-      ws.forEach((w, si) => { const hv = hash(ri, si, 7), brown = hv > 0.8, R = brown ? EA : ST, b = brown ? 3.8 : 2.8 + hv * 1.5, sw = w - 3, sh = h - 3;
-        for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) { const nx = Math.abs((i + 0.5 - sw / 2) / (sw / 2)), ny = Math.abs((j + 0.5 - sh / 2) / (sh / 2)); if (Math.pow(nx, 2.6) + Math.pow(ny, 2.6) > 1) continue;
-          let t = b + (i / sw - j / sh) * 1.6 + (j === 0 ? 0.9 : 0) + (i === sw - 1 ? 0.5 : 0) - (j === sh - 1 ? 1 : 0) - (i === 0 ? 0.6 : 0) + (hash((x0 + i) >> 2, (y0 + j) >> 2, ri) < 0.18 ? -0.5 : 0);
-          P(im, x0 + i, y0 + j, idx(R, t)); }
-        if (hv < 0.12) for (let i = 2; i < 7; i++) { P(im, x0 + i, y0 + 1, idx(GR, 2.6)); P(im, x0 + i + 1, y0 + 2, idx(GR, 2)); }
+      ws.forEach((w, si) => { const hv = hash(ri, si, 7), brown = hv > 0.8, R = brown ? EA : ST, b = brown ? 3.6 : 2.6 + Math.round(hv * 3) * 0.5, sw = w - 3, sh = h - 3;
+        for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) { const nx = (i + 0.5 - sw / 2) / (sw / 2), ny = (j + 0.5 - sh / 2) / (sh / 2), q = Math.pow(Math.abs(nx), 2.6) + Math.pow(Math.abs(ny), 2.6); if (q > 1) continue;
+          const rim = Math.min((sw / 2) * (1 - Math.pow(q, 1 / 2.6)), (sh / 2) * (1 - Math.pow(q, 1 / 2.6))), side = nx * 0.55 + ny;   // rim: px from the stone's edge; side < 0 faces the moon
+          let t = b; if (rim < 1.6 && side < -0.15) t += 1.2; else if (rim < 2.2 && side > 0.35) t -= 1.1; else if (side > 0.75) t -= 0.6;
+          if (nx > -0.62 && nx < -0.22 && ny > -0.72 && ny < -0.42 && sw > 8) t += 2;                      // the wet glint, a small cluster
+          P(im, x0 + i, y0 + j, idx(R, t)); mask[wrap(y0 + j, S) * S + wrap(x0 + i, S)] = 1; }
+        if (hv < 0.12) for (let i = 3; i < 8; i++) { P(im, x0 + i, y0 + 1, idx(GR, 3)); P(im, x0 + i + 1, y0 + 2, idx(GR, 2)); }
         x0 += w; });
-      for (let x = 0; x < S; x++) P(im, x, y0 + h - 1, idx(EA, 0.6));
       y0 += h; });
+    // the crevices: clay a pixel right of and below a stone falls into near-ink shadow; clay below that a step lighter than the rest
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (mask[y * S + x]) continue; const L = mask[y * S + wrap(x - 1, S)], U = mask[wrap(y - 1, S) * S + x], UL = mask[wrap(y - 1, S) * S + wrap(x - 1, S)], U2 = mask[wrap(y - 2, S) * S + x];
+      if (L || U || UL) P(im, x, y, INKD); else if (U2) P(im, x, y, idx(EA, 1)); }
     return im; } },
 
-  // one big rock face: broad planes, a few long cracks that wander, lichen crusts strung along the cracks
-  lichen_boulder_face: { k: 'lichen_boulder_face', title: 'Boulder face: planes, long cracks, lichen along them', kind: 'wall', paint() {
-    const S = 256, im = mkI(S, ST, 3), F = field(5, S, 6, 3), F2 = field(6, S, 5, 5), h = (x, y) => F(x, y) * 1.2 + F2(x, y) * 0.3;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = h(x, y), em = (h(x - 1, y + 1) - h(x + 1, y - 1)) * 5; P(im, x, y, idx(ST, (v < -0.35 ? 2.4 : v < 0.3 ? 3.4 : 4.4) + (em > 0.9 ? 1 : em < -0.9 ? -1 : 0))); }
-    const cracks = [[70, 3, 0], [170, 5, 1], [230, 2, 2]], hc = [[100, 4], [200, 3]], pts = [];
-    for (const [x0, ph] of cracks) { const w = wave1(ph + 20, S, 3, 3); for (let y = 0; y < S; y++) { const x = Math.round(x0 + 18 * w(y)); P(im, x, y, ST[0]); P(im, x + 1, y, idx(ST, y % 9 < 6 ? 0.6 : 1.4)); P(im, x - 1, y, idx(ST, 2)); if (y % 13 === 0) pts.push([x, y]); } }
-    for (const [y0, ph] of hc) { const w = wave1(ph + 30, S, 3, 3); for (let x = 0; x < S; x++) { const y = Math.round(y0 + 12 * w(x)); P(im, x, y, ST[0]); P(im, x, y + 1, idx(ST, x % 11 < 7 ? 0.8 : 1.6)); P(im, x, y - 1, idx(ST, 4.6)); if (x % 15 === 0) pts.push([x, y]); } }
-    pts.forEach(([x, y], i) => { const sd = (i % 2 ? 1 : -1) * (2 + (i % 3)); blob(im, x + sd, y + (i % 4) - 1, 3.4 + (i % 3) * 1.1, i + 9, (px, py, d) => P(im, px, py, d > 0.7 ? idx(VG, 2) : (px - x > py - y) ? idx(GR, 3.2) : idx(GR, 2.3)), { sq: 0.8 }); });
+  // one big rock face broken into flat facets, each lit by the moon from the upper left in one hard tone; a bright arris along each
+  // facet's upper-left edge, a near-ink crevice along its lower-right; two long cracks (a dark core, the lit far lip); lichen as flat
+  // crusts strung along the cracks and on the tops of the lit facets. No speckle.
+  lichen_boulder_face: { k: 'lichen_boulder_face', title: 'Boulder face: moonlit facets, long cracks, lichen crusts', kind: 'wall', paint() {
+    const S = 256, im = mkI(S, ST, 3), C = cells(S, 4, 4, 41, 1, 1.2, 0.9), INKD = BK[1];
+    const tone = (id) => { const a = hash(id, 1, 13) * TAU, nx = Math.cos(a) * 0.8, ny = Math.sin(a) * 0.8 - 0.3, l = -(nx * 0.6 + ny * 0.8); return l > 0.5 ? 5 : l > 0.1 ? 4 : l > -0.35 ? 3 : 2; };
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const k = y * S + x, id = C.id[k], e = C.e[k], ul = C.ox[k] + C.oy[k] * 1.2 < 0;   // ul: this pixel lies on its facet's upper-left side
+      const t = tone(id);
+      if (e < 2.2 && !ul) P(im, x, y, e < 1.2 ? INKD : idx(ST, 1));
+      else if (e < 3.4 && ul) P(im, x, y, idx(ST, t + (e < 1.2 ? 2 : 1)));
+      else P(im, x, y, idx(ST, t)); }
+    const pts = [], crack = (vert, c0, amp, ph) => { const w = wave1(ph, S, 3, 3); for (let s = 0; s < S; s++) { const o = Math.round(c0 + amp * w(s)), X = (dx, dy) => vert ? [o + dx, s + dy] : [s + dx, o + dy];
+        for (const d of [0, 1]) P(im, ...X(vert ? d : 0, vert ? 0 : d), INKD); P(im, ...X(vert ? 2 : 0, vert ? 0 : 2), idx(ST, 5)); P(im, ...X(vert ? -1 : 0, vert ? 0 : -1), idx(ST, 1)); if (s % 17 === 5) pts.push(X(vert ? -3 : 0, vert ? 0 : -3)); } };
+    crack(true, 84, 20, 23); crack(false, 168, 14, 31);
+    for (let k = 0; k < 8; k++) pts.push([Math.floor(hash(k, 1, 77) * S), Math.floor(hash(k, 2, 77) * S)]);
+    pts.forEach(([x, y], i) => { if (i % 2 && i < pts.length - 8) return; const r = 3.4 + (i % 4) * 1.6; blob(im, x, y, r, i + 9, (px, py, d) => { const ul = (px - x) + (py - y) < -r * 0.5; P(im, px, py, d > 0.78 ? idx(VG, 0) : ul ? idx(GR, 4) : idx(VG, i % 3 ? 2 : 1)); }, { sq: 0.75 }); });
     return im; } },
 
   // a trunk with moss on its weather side: big hummocks thick on one flank thinning to bark on the other, hanging strands under the big ones

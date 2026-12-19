@@ -59,7 +59,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `wattle_daub_bays` | Wattle and daub in timber bays, daub falling out | wall |
 | `hewn_beam_adze` | Hewn timber: adze bites, mortise, pegs | wall |
 | `turf_sod_wall` | Turf wall: stacked sods, roots and grass fringes | wall |
-| `lichen_boulder_face` | Boulder face: planes, long cracks, lichen along them | wall |
+| `lichen_boulder_face` | Boulder face: moonlit facets, long cracks, lichen crusts | wall |
 | `clay_bank_strata` | River-cut bank: clay, silt and gravel bands | wall |
 | `river_stone_mill_wall` | Mill wall: coursed river cobbles in clay | wall |
 | `cordwood_ends` | Cordwood wall: sawn log ends set in clay | wall |
@@ -69,7 +69,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `root_mat` | Root mat: interlaced roots over leaf-mould | floor |
 | `moss_cushions` | Moss cushions of mixed sizes | floor |
 | `silt_pebbles_ripples` | River silt: ripples, wet pebbles, reed litter | floor |
-| `pine_needles` | Pine needles lying in pairs over duff | floor |
+| `pine_needles` | Pine needles: fallen bough tips in layers over dark duff | floor |
 | `plank_deck_gaps` | Bridge deck: weathered boards, gaps, nails | floor |
 | `cart_rut_path` | Track: wheel ruts, hoof-pocked ridge, grass verge | floor |
 | `canopy_underside` | Canopy from beneath: limbs, twigs, leaf clumps, sky | ceiling |
@@ -87,7 +87,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 
 ## Ledges (platforms; frames l m a c r s l2 r2, each 16 px wide)
 
-| key | what | h (px) | hangs on chains |
+| key | what | h (px) | hangs on |
 |---|---|---|---|
 | `oak_bough` | Oak bough, mossed, one end snapped | 20 | no |
 | `birch_limb` | Thin birch limb with peeling bark | 12 | no |
@@ -146,7 +146,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `hunter_lodge` | Hunter's lodge with a porch and antler rack | 260 x 204 | 3.19 | - | back | - |
 | `poacher_stockade_hut` | Poachers' stockaded hut | 402 x 143 | 2.23 | - | back | - |
 | `ruined_cottage` | Ruined cottage with the roof fallen in | 272 x 202 | 3.16 | - | back | - |
-| `mill_whole` | The mill, whole, with its wheel and flume | 392 x 251 | 3.92 | - | back | - |
+| `mill_whole` | The mill, whole, with its wheel and flume, the race pouring over the wheel | 392 x 251 | 3.92 | - | back | - |
 | `mill_ruin_gable` | A ruined mill's stone gable | 272 x 192 | 3 | - | back | - |
 | `bridge_piers_arch` | Ruined bridge piers with one arch standing | 418 x 144 | 2.25 | - | back | - |
 | `bridge_fallen_deck` | Fallen bridge: the deck sagging into the river | 402 x 120 | 1.88 | - | back | - |
@@ -256,7 +256,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `wasp_nest` | Grey paper wasp nest hung from a twig by a short stalk, mouth below | 28 x 44 | 0.69 | ceil | back | - |
 | `bird_cage` | Empty iron bird cage on a chain from a bough, the door ajar, a bone and a grey feather on its floor | 32 x 66 | 1.03 | ceil | back | - |
 | `swaying_lantern` | Lantern on a long chain from a bough, lit | 22 x 71 | 1.11 | ceil | back | 1 |
-| `hung_game` | Pole rail on two ropes from a bough with two hares and a pheasant hung from it | 42 x 64 | 1 | ceil | back | - |
+| `hung_game` | Pole rail on two ropes from a bough with two hares (long black-tipped ears) and a pheasant hung from it | 42 x 64 | 1 | ceil | back | - |
 | `fern_tips` | Dark fern fronds in the foreground, tips arching across | 50 x 32 | 0.5 | floor | front | - |
 | `grass_blades` | Tufts of long dark grass blades in the foreground | 60 x 34 | 0.53 | floor | front | - |
 | `bramble_sprig` | Sprig of bramble cane with leaves and hooked thorns crossing low | 45 x 27 | 0.42 | floor | front | - |
@@ -319,4 +319,4 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `torch_stake` | Pitch torch collared to a stake driven into a cairn | 18 x 74 | 1.16 | floor | back | 1 |
 | `cabin_window_glow` | Cabin window lit from inside, one shutter open | 36 x 42 | 0.66 | wall | back | 1 |
 | `shrine_candle` | Tallow stub on an iron prick, on a stack of flat stones | 26 x 30 | 0.47 | floor | back | 1 |
-| `wisp_stake` | Marsh stake with a jar of cold light hung from an iron arm | 22 x 61 | 0.95 | floor | back | 1 |
+| `wisp_stake` | Marsh stake with a jar of cold moon-teal light hung from an iron arm (no flame point) | 22 x 61 | 0.95 | floor | back | - |

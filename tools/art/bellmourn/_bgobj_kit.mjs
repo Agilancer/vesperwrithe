@@ -284,9 +284,13 @@ export const EMB = {
 export function mk(W, H, fn, o = {}) {
   const T = new Ob(W, H); fn(T, W, H); const b = T.bounds(); const c = T.crop(Math.max(0, b.x - 1), Math.max(0, b.y - 1), Math.min(W, b.w + 2), H - Math.max(0, b.y - 1)); const out = new Ob(c.w + 2, c.h + 1); out.blit(c, 1, 1); fin(out);
   return out; }
-// a dormer on a tiled roof: a small front with a window and its own little gable, cheeks as shadow
+// a dormer on a tiled roof: a small front with a window and its own little gable; its two cheeks run back into the roof as crisp
+// 45-degree triangles (the left one moonlit, the right in shade), each edged with a lead flashing that steps one pixel per row
 export function dormer(T, cx, yBase, w, o = {}) {
-  const hF = o.hF ?? 30, wash = o.wash || WASH.cream, x0 = Math.round(cx - w / 2), k = o.kind || 'slate';
+  const hF = o.hF ?? 30, wash = o.wash || WASH.cream, x0 = Math.round(cx - w / 2), k = o.kind || 'slate', ch = Math.max(5, Math.round(hF * 0.42));
+  for (let j = 0; j < ch; j++) for (let i = 0; i <= j; i++) { const y = yBase - ch + j, edge = i === j;
+    T.px(x0 - 1 - i, y, edge ? at(Ir, 3.6) : lit(plasterAt(wash, x0 - 1 - i, y, 9), 0.6));
+    T.px(x0 + w + i, y, edge ? at(Ir, 2.2) : lit(plasterAt(wash, x0 + w + i, y, 9), -1.6)); }
   plaster(T, x0, yBase - hF, x0 + w, yBase, wash, { seed: 7 }); beamV(T, x0, yBase - hF, 3, yBase, 2.4); beamV(T, x0 + w - 3, yBase - hF, 3, yBase, 2.4); beamH(T, x0, yBase - 3, x0 + w, 3, 2.2);
   win(T, cx, yBase - hF + 5, w - 10, hF - 10, { lit: o.lit, f: 1, cols: 1, trans: 0, seed: 5, sill: false }); beamH(T, x0, yBase - hF, x0 + w, 3, 2.4);
   gableTri(T, cx, yBase - hF, Math.round(w / 2) + 1, o.rise ?? 13, { kind: k, plain: true, ov: 4, vt: 5 });

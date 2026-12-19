@@ -64,9 +64,16 @@ export const millWhole = () => mk(400, 330, (T, W, H) => { const yb = H - 8, mx0
   // flume on trestles feeding the wheel from the left
   const fy = wcy - R - 18; for (let x = 6; x < wcx + 10; x++) for (let j = 0; j < 14; j++) T.px(x, fy + j, at(Wd, j === 0 ? 3.4 : j > 11 ? 0.9 : j === 1 ? 2.8 : 2 + (hash(x >> 3, j, 4) < 0.15 ? -0.5 : 0)));
   for (const x of [14, 62, 110]) { for (let y = fy + 14; y < yb; y++) for (let i = 0; i < 7; i++) T.px(x + i, y, at(Wd, i === 0 ? 1.2 : i === 6 ? 3.2 : 2.2)); } for (const [a, b] of [[14, 62], [62, 110]]) beam(T, a + 3, yb - 8, b + 3, fy + 18, 5, 2.0);
-  for (let y = fy + 14; y < wcy - R + 2; y++) for (const dx of [0, 1, 3, 4]) T.px(wcx + 8 + dx - (y % 3 === 0 ? 1 : 0), y, at(dx === 1 || dx === 4 ? Gl : Wt, dx === 1 ? 4 : 3));
   wheelDisc(T, wcx, wcy, R, { rim: 5, spokes: 8, hub: 8, paddles: 10, nPad: 16, rot: 0.3 });
   waterBand(T, wcx - 80, wcx + 86, yb - 14, yb, { seed: 3 }); for (let y = yb - 14; y < yb; y++) { T.px(wcx - 81, y, St[3]); T.px(wcx + 86, y, St[3]); }
+  // the race: a 14 px sheet poured off the flume's lip onto the wheel's crest, and a 12 px fall shed from the buckets on its far side
+  // into the tail-race, foam heaped where it lands. Streaks in 2 px bands, dashed every few rows so it reads as falling; the moon on its
+  // left edge. (One frame: the library has no animation, so the foam does not churn.)
+  const sheet = (x0, w, y0, y1, sd) => { for (let y = y0; y < y1; y++) for (let i = 0; i < w; i++) { const band = (i >> 1) % 3, dash = ((y + (i >> 1) * 5 + sd) % (7 + band * 2)) < 3;
+      T.px(x0 + i, y, i === 0 ? Gl[4] : i === w - 1 ? Wt[1] : band === 0 ? (dash ? Gl[5] : Gl[3]) : band === 1 ? (dash ? Gl[3] : Wt[3]) : (dash ? Wt[3] : Wt[2])); } };
+  const foam = (cx, y, w) => { for (const [dx, dy, rx, ry] of [[0, 0, w / 2 + 2, 3], [-w / 2, 2, 4, 2], [w / 2, 1, 4, 2], [-2, -3, 4, 2]]) for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) if ((i / rx) ** 2 + (j / ry) ** 2 <= 1) T.px(Math.round(cx + dx + i), Math.round(y + dy + j), j < 0 ? Wx[2] : j === 0 ? Wx[1] : Gl[4]); };
+  sheet(wcx + 2, 14, fy + 12, wcy - R + 6, 0); for (let i = -1; i < 16; i++) { T.px(wcx + 1 + i, wcy - R + 6, Wx[1]); if (i > 1 && i < 13) T.px(wcx + 1 + i, wcy - R + 5, Wx[2]); }
+  sheet(wcx + R - 4, 12, wcy - 24, yb - 14, 4); foam(wcx + R + 2, yb - 14, 12);
   foot(T, 0, mx0 - 20, yb + 8, { h: 6 }); foot(T, wcx + 86, W - 10, yb + 8, { h: 8 }); tufts(T, wcx + 90, W - 14, yb + 8, 8); });
 
 // 14: a different ruin: a mill's stone gable stood alone, roof and floors gone, its sockets and sills showing
@@ -85,6 +92,6 @@ export const B = [
   { k: 'hunter_lodge', title: "Hunter's lodge with a porch and antler rack", paint: hunterLodge },
   { k: 'poacher_stockade_hut', title: "Poachers' stockaded hut", paint: poacherStockade },
   { k: 'ruined_cottage', title: 'Ruined cottage with the roof fallen in', paint: ruinedCottage },
-  { k: 'mill_whole', title: 'The mill, whole, with its wheel and flume', paint: millWhole },
+  { k: 'mill_whole', title: 'The mill, whole, with its wheel and flume, the race pouring over the wheel', paint: millWhole },
   { k: 'mill_ruin_gable', title: "A ruined mill's stone gable", paint: millRuin },
 ];

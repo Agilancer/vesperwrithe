@@ -1,5 +1,5 @@
 // Gallowswood parallax, part B: fir dusk, the hollow's slope, willow curtain, thorn, storm, star canopy, alder carr, the clearing.
-import { Tx, Shape, W, at, hash, vn, rng, pals, Sk, Cd, Mi, Dp, Gr, Lf, Bk, Wd, Ea, St, Wt, Gl, Mo, Fl, Hl, sky, moon, stars, clouds, ridge, floor, fog, layer, clump, trunk, roots, limb, oak, snag, fir, pine, birch, willow, thorn, stump, fallen, boles, reeds, water, reflect, firLine, oakLine, birchLine, hutPx } from './_parallax_kit.mjs';
+import { inked, Tx, Shape, W, at, hash, vn, rng, pals, Sk, Cd, Mi, Dp, Gr, Lf, Bk, Wd, Ea, St, Wt, Gl, Mo, Fl, Hl, sky, moon, stars, clouds, ridge, floor, fog, layer, clump, trunk, roots, limb, oak, snag, fir, pine, birch, willow, thorn, stump, fallen, boles, reeds, water, reflect, firLine, oakLine, birchLine, hutPx } from './_parallax_kit.mjs';
 
 // 9: a fir stand at dusk with a red-orange seam low in the sky
 export function firDusk() { const H = 232, T = new Tx(H); sky(T, H, { top: 1.2, bot: 6.4, to: 176, warm: 26 }); clouds(T, 66, 4, 9); stars(T, 14, 46, 2);
@@ -55,7 +55,8 @@ export function alderCarr() { const H = 232, T = new Tx(H); sky(T, H, { top: 2.6
 export function clearing() { const H = 256, T = new Tx(H); sky(T, H, { top: 1.6, bot: 6, to: 150 }); moon(T, 80, 44, 13); clouds(T, 74, 4, 4); stars(T, 16, 50, 4);
   layer(T, H, 1, (S, R) => { const hs = ridge(S, 140, 14, 128, 3); oakLine(S, R, hs, 24, 40, 40, 62, { leaf: 9 }); firLine(S, R, hs, 50, 70, 40, 60, 0.5); }, { seed: 1 }); fog(T, 120, 170, { k: 2, peak: 162, spread: 30 });
   layer(T, H, 3, (S, R) => { const hs = ridge(S, 176, 6, 96, 6); oakLine(S, R, hs, 40, 70, 80, 112, { leaf: 12, limbs: 4 }); }, { seed: 2 }); fog(T, 160, 214, { k: 2, peak: 206, spread: 40, seed: 5, cell: 64 });
-  hutPx(T, 330, 226, 4); 
+  inked(T, () => hutPx(T, 330, 226, 4, { lift: true }));   // the hut a step brighter and keylined, so it stands off the wood behind
+
   layer(T, H, 5, (S, R) => { const g = ridge(S, 228, 4, 96, 3); for (let x = 20; x < W; x += 90 + Math.floor(R() * 40)) if (Math.abs(x - 330) > 100) stump(S, x, 232, 36 + R() * 16, 26 + R() * 10); fallen(S, R, 400, 500, 233, 28); }, { seed: 3 }); fog(T, 220, 248, { k: 1, peak: 244, spread: 16, seed: 9 }); floor(T, 6, 240, H, 4); return T; }
 
 export const B = [

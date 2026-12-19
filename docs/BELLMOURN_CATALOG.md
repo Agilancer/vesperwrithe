@@ -58,7 +58,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `forge_english_brick` | Forge wall: English bond, clinker and soot | wall |
 | `cathedral_blind_arcade` | Sandstone with a pointed blind arcade | wall |
 | `slate_fishtail` | Fish-tail slates in 5 to 6 px courses | wall |
-| `clay_pantile` | Clay pantiles in 5 to 6 px courses | wall |
+| `clay_pantile` | Clay pantiles in staggered 10 to 11 px courses, trough and roll, moonlit crests | wall |
 | `thatch_combed` | Combed straw thatch in 6 px courses | wall |
 | `plank_shutter_oxblood` | Oxblood plank shutters, hinge straps and a drop-bar | wall |
 | `board_batten_stable` | Board-and-batten stable wall with girt rails | wall |
@@ -87,7 +87,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 
 ## Ledges (platforms; frames l m a c r s l2 r2, each 16 px wide)
 
-| key | what | h (px) | hangs on chains |
+| key | what | h (px) | hangs on |
 |---|---|---|---|
 | `balcony_oak_apron` | Oak balcony floor on a scalloped apron | 27 | no |
 | `jetty_bressummer` | Jetty bressummer on joist ends over plaster | 30 | no |
@@ -119,16 +119,18 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `bell_corbel_cornice` | Cornice on bell-shaped corbels | 24 | no |
 | `belfry_floor` | Belfry floor of thick boards on a great joist | 26 | no |
 | `bell_frame_beam` | Bell-frame headstock with a hung bell | 40 | no |
-| `chain_market_awning` | Chain-hung awning board, blue and cream valance | 24 | yes |
-| `chain_cargo_deck` | Chain-hung cargo deck with a rope net | 18 | yes |
-| `chain_basket_plank` | Chain-hung plank with hanging baskets | 30 | yes |
-| `chain_hay_hoist_deck` | Chain-hung hay hoist deck with straw | 24 | yes |
-| `chain_scaffold_slung` | Chain-slung scaffold board on a lashed pole | 18 | yes |
-| `chain_fascia_board` | Chain-hung deck with a lettered fascia | 24 | yes |
-| `chain_painter_cradle` | Chain-hung painter's cradle with a lime pail | 28 | yes |
-| `chain_sack_sling` | Chain-hung deck over a rope-slung load of sacks | 30 | yes |
-| `chain_ringers_loft` | Chain-hung ringers' gallery, panelled front and ropes | 36 | yes |
-| `chain_tackle_block` | Chain-hung deck with a pulley block | 26 | yes |
+| `chain_market_awning` | Chain-hung awning board, blue and cream valance | 24 | chain |
+| `chain_cargo_deck` | Chain-hung cargo deck with a rope net | 18 | chain |
+| `chain_basket_plank` | Rod-hung plank with hanging baskets | 30 | rod |
+| `chain_hay_hoist_deck` | Rope-hung hay hoist deck with straw | 24 | rope |
+| `chain_scaffold_slung` | Rod-slung scaffold board on a lashed pole | 18 | rod |
+| `chain_fascia_board` | Rod-hung deck with a lettered fascia | 24 | rod |
+| `chain_painter_cradle` | Rope-hung painter's cradle with a lime pail | 28 | rope |
+| `chain_sack_sling` | Rope-hung deck over a rope-slung load of sacks | 30 | rope |
+| `chain_ringers_loft` | Rod-hung ringers' gallery, panelled front and ropes | 36 | rod |
+| `chain_tackle_block` | Chain-hung deck with a pulley block | 26 | chain |
+
+Hangers (4 x 16, stack upward from a hung ledge's fittings): `hangers/chain.png`, `hangers/rod.png`, `hangers/rope.png`
 
 ## Large background objects (foot at bottom centre)
 
@@ -237,7 +239,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `wall_sundial` | Stone wall sundial: half dial, hour lines, iron gnomon | 30 x 30 | 0.47 | wall | back | - |
 | `hay_hoist` | Loft hoist: projecting beam, stay, pulley, rope and hook | 55 x 43 | 0.67 | wall | back | - |
 | `tie_plates` | Three wrought-iron wall ties: star, S-plate and washer with cross | 15 x 46 | 0.72 | wall | back | - |
-| `tool_rack` | Rail of pegs hung with spade, rake, hoe | 48 x 46 | 0.72 | wall | back | - |
+| `tool_rack` | Rail of pegs hung with spade, rake, hoe, their edges turned to the wall | 48 x 46 | 0.72 | wall | back | - |
 | `bell_pull` | Iron bell wire in staples, small bronze bell above, turned handle below | 15 x 52 | 0.81 | wall | back | - |
 | `sealed_notice` | Pinned parchment notice with a ribboned wax seal | 22 x 29 | 0.45 | wall | back | - |
 | `coat_hooks` | Hook rail with a cap, a banded shawl and a basket | 46 x 28 | 0.44 | wall | back | - |

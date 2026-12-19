@@ -251,7 +251,7 @@
     "kind": "wall"
    },
    "lichen_boulder_face": {
-    "title": "Boulder face: planes, long cracks, lichen along them",
+    "title": "Boulder face: moonlit facets, long cracks, lichen crusts",
     "w": 256,
     "h": 256,
     "kind": "wall"
@@ -311,7 +311,7 @@
     "kind": "floor"
    },
    "pine_needles": {
-    "title": "Pine needles lying in pairs over duff",
+    "title": "Pine needles: fallen bough tips in layers over dark duff",
     "w": 128,
     "h": 128,
     "kind": "floor"
@@ -1137,7 +1137,7 @@
     "strakers": 3.16
    },
    "mill_whole": {
-    "title": "The mill, whole, with its wheel and flume",
+    "title": "The mill, whole, with its wheel and flume, the race pouring over the wheel",
     "w": 392,
     "h": 251,
     "anchor": [
@@ -2161,7 +2161,7 @@
     "strakers": 1.11
    },
    "hung_game": {
-    "title": "Pole rail on two ropes from a bough with two hares and a pheasant hung from it",
+    "title": "Pole rail on two ropes from a bough with two hares (long black-tipped ears) and a pheasant hung from it",
     "w": 42,
     "h": 64,
     "at": "ceil",
@@ -3070,15 +3070,9 @@
     "strakers": 0.47
    },
    "wisp_stake": {
-    "title": "Marsh stake with a jar of cold light hung from an iron arm",
+    "title": "Marsh stake with a jar of cold moon-teal light hung from an iron arm (no flame point)",
     "w": 22,
     "h": 61,
-    "flames": [
-     [
-      17,
-      23
-     ]
-    ],
     "at": "floor",
     "layer": "back",
     "anchor": [
