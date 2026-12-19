@@ -139,6 +139,24 @@ function paint(g,r,[,,ink,lo,mid,hi,gold]){
     for(const x of [406,482]){crest(x+6,202,6);f(x+4,210,4,27,ink+'76')}
   }
   if(r.id==='hall'){
+    // A sword altar below the gallery, with a pleated frontal under the
+    // table and a gilt sword worked down the centre of the cloth.
+    const x=84*16, y=24*16;
+    course(x+5,y+5,70,35);
+    for(const u of [x+6,x+59]){
+      f(u,y+7,15,36,ink);f(u+2,y+9,11,31,mid);
+      f(u+4,y+10,3,29,lo);f(u+11,y+10,2,29,hi);
+      cornice(u-3,y+39,21);crest(u+7,y+16,6)
+    }
+    for(let j=-18;j<=18;j++){
+      const h=40-Math.abs(j>>1);
+      f(x+40+j,y+3,1,h,ink);
+      f(x+40+j,y+4,1,h-3,Math.abs(j)===17?gold:Math.abs(j)>13?'#2a0613':Math.abs(j)%8<3?'#4d0a1c':'#801830');
+      f(x+40+j,y+h-1,1,1,gold)
+    }
+    cornice(x,y,80);f(x,y,80,1,hi);
+    f(x+39,y+12,3,21,gold);f(x+33,y+17,15,2,gold);f(x+40,y+21,1,14,hi);
+    rivet(x+40,y+11);
     // The lower stair wall used to be an uninterrupted bank of blank panels.
     // Climbing lancets, a heavier foundation and inlaid rosettes fill its rake.
     for(let i=0;i<7;i++){
