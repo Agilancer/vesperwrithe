@@ -2,6 +2,7 @@
 // before the editor's overrides. All measurements are in world tiles.
 import { TILE, T } from '../rooms.js';
 
+export const hasGallery = (id) => !!galleries[id];
 export function fitGallery(r) {
   const design = galleries[r.id];
   if (!design) return;

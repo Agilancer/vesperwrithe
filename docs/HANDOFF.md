@@ -5,6 +5,73 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Harder, thicker, and stairs for ladders · 19 December 2026 (branch `claude/nice-clarke-f9in8n`)
+
+The owner's order: the game is far too easy, a lot more foes at every turn and a bit more damage; no straight jumping
+up platforms to go up a level; make it prettier. Bosses were another session's and were not touched.
+
+**How hard (`HARD` in `src/state.js`).** An ordinary foe's blow x1.3; one blow may take 30% of his life (it was 25%);
+a third may strike at once when five are awake within 300 px; a kill is worth x0.8 (there are more of them); a grown
+room's zone holds x1.6 the foes (x1.25 in the woods and on the road), stood in uneven knots (`makeSlots` in
+`src/enemies.js`), no kind most of a zone, 190 px clear of a doorway (124 in a one-screen room) and clear of hatches and
+flights. A hand-built room keeps the foes its design names and gets a standing garrison behind them
+(`src/garrison.js`, `DENSITY` 2.7 a screen): its own kinds (and the area's rank and file where it names fewer than
+three), in knots of one to three, bowmen and casters on the short high ledges, fliers over open floor, no kind above two
+fifths of a room, clear of doors (8 tiles, 6 in a one-screen room, 14 for the quick kinds), hatches, floor traps, flights,
+fonts, wayrings, chests and a mini-lord's ground. Counts: the hand-built areas went from about 0.5 foes a screen to 1.2
+to 2.0 (433 placed foes became 1073); a grown zone's places from about 1300 to about 2400 (deck zones in the stair
+towers included). A font or wayring closet
+and a lord's arena get none. The garrison is part of what a room's code builds, so the room editor shows and can move it.
+
+**Stairs (`src/stairs.js`).** `stairKit(r).plan / build` plan open flights that turn back at landings. `buildRoom`
+uses it: a shaft is a stair tower (a one-way deck at every door level; three seeded forms: tight, broad half-landings, a
+flight with two steps fallen away; every other storey opens a side chamber off its deck), a vault hatch is reached by a dog-leg stair on a post, a mezzanine's opening is decked
+flush and every other bay has a dog-leg up through it (half the double halls keep the one long flight), the dive vestibule
+has a stair to a landing under its cracked floor, the loose-shelves bay is a loft with a flight, the loose-ledges bay a
+footbridge. `unladder(r)` runs over every finished room (hand-built ones too) and rebuilds any chain of three or more
+short ledges (two under a hatch) as a stair from the built floor under it to its top ledge, as tight to the old footprint
+as fits: 145 stairs in 128 rooms. It never takes a ledge that holds a thing or a foe, that a flight lands on or stands
+on, or that is the only way on to another ledge; it builds one stair a climb and never crosses a flight. Rooms with a ladder of ledges went from 308 to a few dozen (below). `src/craft.js`
+draws every grown-room flight with a stringer, a capped rail on balusters and newels, and gives the new flights of a
+hand-built room a stringer in the area's tones; `src/landmarks.js` and the feature placer move windows, standards and
+figures clear of stairs and lofts. `check_castle`, `check_phobos`, `check_woods`, `check_doors` all report 0.
+
+**The two critics of the world directive** (three rounds, each on stitched maps, room overviews and play shots of the
+Barbican, Bone Yards, Cloister, Aqueduct, Keep and Mages' Rise): REVISE, REVISE; in round 3 the world and level designer
+APPROVED and the composition specialist held a narrow REVISE ("the structure is sound now; four leftovers remain"). One
+small change after round 3 was not reviewed: foes may stand three tiles from a vessel or relic (they were kept eleven off).
+
+**Left, honestly (the critics' last lists and my own):**
+- Ladders of ledges that stay: a lord's arena (not ours to touch); ledges that are things (the lab's scale pans `lab_2j`,
+  the cinder slag pans `cinder_f`, the menagerie cage roofs, `boneyards_c`'s chain hoists, `chainmarket_a`'s cage floor,
+  `rookeries_8`, `tanners_6`'s pit lids); shafts too narrow for a stair with head room (the secret `barbican_i`, the
+  Chainmarket hoist wells `chainmarket_k/l`, `tanners_6`'s ladder through a thick floor: each wants a wider shaft or a
+  hoist, by hand); `cloister_4`'s lower scaffold hop (rows 32/29/26), `cloister_6`'s bracket under its hatch, `keep_9l`'s
+  bracket shelves; some two-rung hops to a hatch where the last four steps cannot lie inside it; the Grand Entrance
+  (the owner's room), the woods' boughs, Bellmourn's cathedral.
+- Sameness: the plank-landing zigzag is the one form in every turret (the Bone Yards' 5 to 9, a and e are neighbours);
+  the keep has four stair towers side by side; `magesrise_2`'s stair stands free under open sky. Two of the Bone Yards
+  rooms want a different way up by hand (a stair along the wall, a ramped terrace).
+- Stairs across showpieces: a grown tower's stair stands in front of its rose window or crown niche (`keep_96`,
+  `keep_97`, `keep_98`, `magesrise_9`, `aqueduct_36`): moving the window sliced it, so it was put back; the stair planner
+  should instead be told the window's bay. A loft still crosses `aqueduct_2z`'s second wheel and `magesrise_7`'s orrery
+  (those are painted by the landmark sheet, which the room builder cannot see); `cloister_5`'s stair stands across its
+  turret's porthole and fountain; `barbican_b`'s flight crosses a banner on a long thin post.
+- Small construction faults: a design's pole runs behind a new flight in `cloister_f` (col 17) and `cloister_4`
+  (col 22); `cloister_8`'s two upper flights turn on ledges with no pier; `aqueduct_37` and half the double halls keep
+  the one 24-step flight (a mid-landing would help).
+- Rooms left without foes on purpose: a font or wayring closet, and the approach to a lord that its design left empty
+  (`cloister_f`, `boneyards_e`). The owner asked for foes at every turn; if he wants those two manned as well, drop the
+  approach rule at the head of `garrison()`. Thin still: `keep_94` (the grand stair, a mimic only), `keep_9m`,
+  `magesrise_8`, `aqueduct_35`, `barbican_4`; `magesrise_6` has three casters nine tiles inside its west door.
+- A hatch stair lands on a two-tile lip in the hatch and the room above is entered by a jump from it, as before.
+- Nobody PLAYED the game through with the pad: the checkers, shots (desktop and phone, `no console errors`), scripted
+  climbs with real key input (`aqueduct_39`, `barbican_3`) and a few telemetry rooms only. The balance numbers are a
+  first cut from arithmetic, not from play: watch the first districts and say if it is now too much or still too little.
+- "Prettier" beyond the stairs: a survey of every area at the play camera found the hand-built areas in good order, and
+  no asset was repainted this pass. The grown wings are still boxes of 40 x 25 cells; only rebuilding them by hand
+  (the standing plan above) changes that.
+
 ### His harness on him: coats, boots and the Outfit page · 19 December 2026 (branch `claude/zen-noether-rmcdv5`)
 
 Every body armour (66) has a coat and every pair of boots (60, five of them new: `boots51`-`boots55`, made by `more: 5`

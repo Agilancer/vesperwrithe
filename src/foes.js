@@ -40,7 +40,7 @@
 //   leadAim(x, y, speed, lead, up)   a missile's velocity that leads his run;  afterimage(e, tint) / trail(e, ticks, tint)
 //   hit streaks: three quick unblocked blows and a light foe hops clear, an armoured one sweeps round in hyper-armour
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
-import { G, WEAPONS, rnd, irnd, clamp, overlap, pickOf } from './state.js';
+import { G, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need } from './assets.js';
 import { TILE, T as TT } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
@@ -61,7 +61,7 @@ const kindOf = (e) => (e.boss ? BOSSES[e.area] : KINDS[e.kind]);
 const scaled = new Map();
 export function fst(e) {
   const k = (e.boss ? '!' + e.area : e.kind) + ':' + (e.lv || 0); let st = scaled.get(k); if (st) return st; const b = kindOf(e), lv = e.lv || 0, hb = e.boss ? 0.6 : 0.55;
-  st = { ...b, hp: Math.round(b.hp * (1 + hb * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv)), xp: Math.round((b.xp || 5) * (1 + 0.7 * lv)), gold: (b.gold || [0, 3]).map((g) => Math.round(g * (1 + 0.4 * lv))), w: b.w || 8, h: b.h || 40 };
+  st = { ...b, hp: Math.round(b.hp * (1 + hb * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * (e.boss ? 1 : HARD.atk)), xp: Math.round((b.xp || 5) * (1 + 0.7 * lv) * (e.boss ? 1 : HARD.xp)), gold: (b.gold || [0, 3]).map((g) => Math.round(g * (1 + 0.4 * lv))), w: b.w || 8, h: b.h || 40 };
   scaled.set(k, st); return st;
 }
 export const box = (e) => { const st = fst(e); return e.box || [e.x - st.w, e.y - st.h, st.w * 2, st.h]; };
@@ -248,7 +248,10 @@ const WALK_RE = /^(walk|run|move|chase|stalk|crawl|stride|go|pace)$/;
 const NOPUSH_ST = /rise|grab|latch|hold|down|reform|hide|burrow|sleep|perch|hang|dormant|shut|under|buried|wake|death|away|strain|above/;
 const NOPUSH_F = { plants: 1, mimics: 1, wisps: 1 };
 const TOK = { melee: new Map(), ranged: new Map() };
-const tokCap = () => 2 + (G.scen && G.scen.def && G.scen.def.type === 'ambush' && G.scen.phase !== 'done' ? 1 : 0);
+// two may strike at once; three in an ambush, or when a crowd is awake about him (HARD.crowd within 300 px)
+let crowdT = -1, crowdN = 0;
+const crowd = () => { if (crowdT !== G.tick) { crowdT = G.tick; crowdN = 0; const p = G.player; if (p) for (const e of G.enemies) if (!e.dead && !e.dying && !e.asleep && !e.boss && e.state !== 'death' && Math.abs(e.x - p.x) < 300 && Math.abs(e.y - p.y) < 150) crowdN++; } return crowdN; };
+const tokCap = () => 2 + (G.scen && G.scen.def && G.scen.def.type === 'ambush' && G.scen.phase !== 'done' ? 1 : crowd() >= HARD.crowd ? 1 : 0);
 function prune(m) { for (const [e, v] of m) if (e.dead || e.dying || G.tick > v.until || !G.enemies.includes(e)) m.delete(e); }
 const kindAnims = (e) => { if (!e.fam) { const z = ART.atlases.zombie; return z && z.kinds[e.kind]; } const A = ART.atlases[e.atlas]; return A && A.kinds && A.kinds[e.kind]; };
 const ZSUB = { brace: 'attack', climb: 'attack', fall: 'hurt' };   // the dead's states that borrow a pose when their kind has none of its own

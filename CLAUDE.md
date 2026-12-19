@@ -58,6 +58,18 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   are laid out with `kit(r)` and painted from the area's own library (`assets/<area>/`, `src/areakit.js`), parallax
   behind. Look at a whole room with `node tools/overview.mjs <room id> <out.png>`; `node tools/check_castle.mjs` must
   report 0 rooms with a way he cannot reach.
+- **How hard it is** is `HARD` in `src/state.js` (the owner's, 19 December 2026: a lot more foes, and they hit harder):
+  what an ordinary foe's blow is multiplied by, the most one blow may take, how many more stand in a grown room's zone,
+  when a third may strike at once. A lord's numbers stay his module's own. A hand-built room's design names the foes
+  that hold its set pieces; `garrison()` (`src/garrison.js`) fills the rest of the room behind them (its own kinds, in
+  knots, clear of doors, hatches, fonts and wayrings; `DENSITY` foes a screen). Do not thin either out.
+- **A way up is a stair, never a ladder of ledges** (the owner's: "no straight jumping up platforms to go up a level").
+  `src/stairs.js` plans open flights that turn back at landings: `buildRoom` uses it for shafts (stair towers),
+  hatches, mezzanines and the dive vestibule, and `unladder()` rebuilds any chain of three or more short ledges in a
+  finished room (a turret's winders, a plank ladder) as a stair, as tight to the old footprint as fits. A new room's
+  `vice()` or `ladder()` is turned into a stair by that pass: lay the hatch's lip and let it. Only ledges that ARE
+  things (pans on chains, moored boats: `SET_PIECE`) and a lord's arena are left. `tools/` has no ladder checker; count
+  them with the chain rule in `unladder` if in doubt.
 - **Foes stand in fixed places** (`makeSlots` in `src/enemies.js`): held still off screen, back only when the room is
   entered again or after thirty seconds off screen. Do not bring back streaming zones (only a boss calls the dead up).
 - **Foes fight through the choreography layer** on `F` in `src/foes.js` (its header lists it): attack tokens (two melee,

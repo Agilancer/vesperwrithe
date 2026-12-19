@@ -15,8 +15,10 @@ import { Room, ROOMS, TILE, T } from './rooms.js';
 import { RELICS } from './state.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
+import { stairKit, unladder } from './stairs.js';   // stairs for the ways up, and a hand-built room's ladders rebuilt as stairs
+import { garrison } from './garrison.js';   // the standing garrison of a hand-built room, behind the foes its design names
 import { applyEdits } from './roomedits.js';   // the room editor's changes, laid over a room once it is built
-import { fitGallery } from './areas/galleries.js';
+import { fitGallery, hasGallery } from './areas/galleries.js';
 import { DESIGNED, PLANS } from './areas/index.js';   // areas whose rooms are laid out by hand (src/areas/<area>.js)
 import { clearSwings } from './doorkinds.js';
 
@@ -125,7 +127,7 @@ export class CastleRoom extends Room {
   }
   at(x, y) { if (!this.built) this.build(); return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
   get start() { const d = this.links.find((l) => l.dir === 'E' || l.dir === 'W'); const j = d ? d.j : this.ch - 1; return [(d && d.dir === 'E' ? this.w - 3 : 3) * TILE, (j * CH + (d ? d.f : FL)) * TILE]; }
-  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || DESIGNED[this.area] || buildRoom)(this); fitGallery(this); clearSwings(this); applyEdits(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way; candles are stood clear of the doors (src/doorkinds.js); then what the room editor changed (src/roomedits.js)
+  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || DESIGNED[this.area] || buildRoom)(this); fitGallery(this); unladder(this); clearSwings(this); garrison(this); applyEdits(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way; candles are stood clear of the doors (src/doorkinds.js); then what the room editor changed (src/roomedits.js)
 }
 
 // the map grid: which room holds each cell (shared by every land, so none overlaps another)
@@ -460,57 +462,69 @@ export function buildRoom(r) {
   const ladder = (hx, top, floor) => {   // ledges under a hatch: the top one right under it, then down to the floor swapping sides
     for (let y = top, s = 0; y <= floor - 2; y += 3, s ^= 1) { if (y === top) plat(hx + 3, hx + 7, y); else if (s) plat(hx - 2, hx + 2, y); else plat(hx + 3, hx + 7, y); }
   };
+  // ---- Stairs. A way up is architecture, never a ladder of staggered ledges (the owner's, 19 December 2026): open
+  // flights of slope tiles that turn back on themselves at landings (src/rooms.js flightAt says how each is walked),
+  // a post under every landing that stands free. stairPlan finds one that fits: from the floor of row f up `rise` rows
+  // inside columns lo..hi, the last flight landing where ok(column, direction) says; keep: [x0, y0, x1, y1] boxes no
+  // step may stand in (where a door swings). It is seeded, so no two stairs of a wing are cut alike. stairs() builds it.
+  const SK = stairKit(r), passes = SK.passes, stairPlan = SK.plan;
+  const stairs = (plan, o = {}) => SK.build(plan, o.posts === false ? {} : { post: (px, top, fy) => r.feats.push({ k: 'col', x: px * TILE + 8, y0: (top + 1) * TILE, y1: fy * TILE, post: true }) });
+  // under a vault hatch six wide from x0: a dog-leg stair from the floor of row fl to a lip in the hatch at row 2
+  const hatchStair = (x0, fl) => {
+    const i = Math.floor(x0 / CW), plan = stairPlan(fl, fl - 2, Math.max(4, X(i, 2)), Math.min(W - 5, X(i, CW - 3)), (c, d) => (d > 0 ? c >= x0 + 1 && c <= x0 + 4 : c >= x0 + 1 && c <= x0 + 4));
+    if (!plan) { ladder(x0, 2, fl); r.laddered = (r.laddered || 0) + 1; return; }
+    const e = stairs(plan); plat(Math.max(x0, Math.min(e.c, e.c + e.d)), Math.min(x0 + 5, Math.max(e.c, e.c + e.d)), 2);
+  };
 
   // ---- the shell
   if (shaft) {
     air(MID - 7, 2, MID + 6, H - 3); r.inner = [MID - 7, MID + 7];
-    // Ledges every three rows, set left, centre or right so that no ledge is ever less than four rows over another it
-    // overlaps (he is 54 px tall), and every step up is to a ledge beside the last. Each storey ends in a landing on
-    // both sides at the height of its doorways, solid where a doorway is, a ledge where none is.
-    r.ledges = [];
+    // A stair tower (the owner's, 19 December 2026: no ladder of ledges): every storey has a deck at the height of its
+    // doorways, all of it one-way, and between one deck and the next the stair turns back on itself two or three times
+    // at landings bracketed to the wall (and run into the service recess where there is one). A hatch in the vault is
+    // reached by the last flight; a blind top has a loft with a light, and a chest where no door opens on that storey.
+    r.ledges = []; r.bays = [];
+    const bays = r.bays, a = MID - 7, b = MID + 6, doorAt = (j, side) => r.links.some((l) => l.j === j && l.dir === side);
     for (let j = 0; j < r.ch; j++) {
       const top = j === 0, hatch = top && r.links.some((l) => l.dir === 'N');
       if (dressed) {
-        // Use the open side of a landing for the next bay. No foothold
-        // under a blind vault where his head would intersect the ceiling.
-        // Splay the soffit inside the room so his head clears the return
-        // on the last jump. Keep the six-column crossing on row zero.
-        if(hatch)air(15,1,24,1);
-        const side = (rhythm + j) % 2 ? 'R' : 'L', other = side === 'R' ? 'L' : 'R';
-        const route = (rhythm + 2*j) % 3;
-        const heights = [[2,6,9,12,16,19], [2,6,10,13,16,20], [2,6,9,13,16,20]][route];
-        const way = [ 'C',side,'C',other,'C',side ];
-        // The final step should be in easy reach of either door.
-        if (j < r.ch-1 || top && !hatch) {
-          heights.splice(2,4,9,12,15,18,21);
-          way.splice(2,4,'C',other,'C',side,'C');
-        }
-        // A swinging leaf occupies the five rows above its sill. Keep
-        // the last step centred there, clear of both hinge lines.
-        if(r.links.some(l=>l.j===j && (l.dir==='W'||l.dir==='E'))){
-          heights.splice(0,heights.length,2,6,9,12,14,17,20);
-          way.splice(0,way.length,'C',side,'C',other,'C',side,'C');
-        }
-        for (let n = top && !hatch ? 1 : 0; n < way.length; n++) r.ledges.push([Y(j,heights[n]),way[n]]);
+        if (hatch) air(15, 1, 24, 1);
         // Cut a wider service recess where a gallery meets the well.
-        const apron = 2 + (rhythm+j)%4, lo = Y(j, 7), hi = Y(j, FL-1);
-        if(side==='L')air(13-apron,lo,12,hi);else air(27,lo,26+apron,hi);
-        if(top&&!hatch){
-          const blind = !r.links.some(l=>l.j===0);
-          r.ent('candle',side==='L'?15:24,6);
-          if(blind)r.ent('chest',side==='L'?17:22,6,{item:'gold',id:r.id+':loft'});
-        }
-      } else for (const [y, s] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([Y(j, y), s]);
-      if (j < r.ch - 1) for (const s of ['L', 'R']) r.ledges.push([Y(j, FL), s + "'", r.links.some((l) => l.j === j && l.dir === (s === 'L' ? 'W' : 'E'))]);
+        const side = (rhythm + j) % 2 ? 'R' : 'L', apron = 2 + (rhythm + j) % 4, lo = Y(j, 7), hi = Y(j, FL - 1);
+        if (side === 'L') air(13 - apron, lo, 12, hi); else air(27, lo, 26 + apron, hi);
+      }
+      if (j < r.ch - 1) { plat(a, b, Y(j, FL)); for (const s of ['L', 'R']) r.ledges.push([Y(j, FL), s + "'", doorAt(j, s === 'L' ? 'W' : 'E')]); }
     }
+    // A side chamber opens off the deck of every other storey, on a side with no doorway: nine tiles of built floor
+    // level with the deck, a light, sometimes a chest; the tower's own keep their watch there. It breaks the well's
+    // outline, so no two towers stand alike.
+    for (let j = 0; j < r.ch; j++) { if ((rhythm + j) % 2) continue; const side = !doorAt(j, 'W') && ((rhythm >> 1) % 2 || doorAt(j, 'E')) ? 'W' : !doorAt(j, 'E') ? 'E' : null; if (!side) continue;
+      const f = Y(j, FL), x0 = side === 'W' ? a - 9 : b + 1, x1 = side === 'W' ? a - 1 : b + 9; air(x0, f - 7, x1, f - 1); bays[j] = [x0, x1];
+      r.ent('candle', side === 'W' ? x0 + 1 : x1 - 1, f); if ((hashStr(r.id) + j) % 3 === 0) r.ent('chest', side === 'W' ? x0 + 3 : x1 - 3, f, { item: 'gold', id: r.id + ':bay' + j }); }
+    const swing = (j) => [...(doorAt(j, 'W') ? [[a, Y(j, FL) - 6, a + 3, Y(j, FL) - 1]] : []), ...(doorAt(j, 'E') ? [[b - 3, Y(j, FL) - 6, b, Y(j, FL) - 1]] : [])];
+    for (let j = r.ch - 1; j >= 1; j--) {   // from each floor up to the deck over it
+      // three towers, by the room and the storey: a tight stair of three flights; a broad one of half-landings four
+      // wide or more, where a fight can be had; a tight one with two steps of a flight fallen away, to be leapt
+      const form = (rhythm + j + (hashStr(r.id) >> 3)) % 3, lands = (c, d) => (d > 0 ? c <= b - 1 : c >= a + 1);
+      const plan = (form === 1 && stairPlan(Y(j, FL), CH, a, b, lands, { keep: swing(j), reach: 5, flights: [3, 4], nmin: 5, nmax: 10, wide: 7, wmin: 4 })) || stairPlan(Y(j, FL), CH, a, b, lands, { keep: swing(j), reach: 5, flights: [3, 4, 2], nmin: 5, nmax: 11 });
+      if (plan && form === 2) { const q = plan.reduce((m, s) => (s.n > m.n ? s : m), plan[0]); if (q.n >= 8) { q.gap = Math.floor(q.n / 2) - 1; } }
+      if (plan) { stairs(plan); for (const q of plan) if (q.gap != null) for (const k of [q.gap, q.gap + 1]) set(q.x + q.d * k, q.f - 1 - k, T.AIR); } else { for (const [y, sd] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([Y(j, y), sd]); r.laddered = (r.laddered || 0) + 1; }
+    }
+    { const f0 = r.ch > 1 ? Y(0, FL) : H - 2, N = r.links.find((l) => l.dir === 'N');
+      if (N) { const x0 = X(N.i, N.hx); air(x0, 0, x0 + 5, 1); const plan = stairPlan(f0, f0 - 2, a, b, (c, d) => c >= x0 + 1 && c <= x0 + 4, { keep: swing(0), reach: 5, flights: [3, 2, 4], nmin: 4, nmax: 11 });
+        if (plan) { const e = stairs(plan); plat(Math.max(x0, Math.min(e.c, e.c + e.d)), Math.min(x0 + 5, Math.max(e.c, e.c + e.d)), 2); } else { for (const [y, sd] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([y, sd]); r.laddered = (r.laddered || 0) + 1; } }
+      else { const plan = stairPlan(f0, 9 + (rhythm % 3), a, b, (c, d, y) => { let n = 0; for (let x = c; passes(x, y) && n < 9; x += d) n++; return n >= 3; }, { keep: swing(0), flights: [1], nmin: 8, nmax: 12 });
+        if (plan) { const e = stairs(plan), blind = !r.links.some((l) => l.j === 0); let n = 0; for (let x = e.c; passes(x, e.y) && n < 9; x += e.d) { plat(x, x, e.y); n++; }
+          r.ent('candle', e.c + e.d * (n - 1), e.y); if (blind && n >= 4) r.ent('chest', e.c + e.d * (n - 3), e.y, { item: 'gold', id: r.id + ':loft' }); } } }
   } else if (kick) {
     air(MID - 5, 2, MID + 4, H - 3); r.inner = [MID - 5, MID + 5];   // a smooth shaft, three screens high, with not a ledge in it
   } else {
     air(1, 2, W - 2, H - 3);
+    const wells = [];
     if (r.kind !== 'boss') for (let j = 0; j < r.ch - 1; j++) for (let i = 0; i < r.cw; i++) {     // a mezzanine over the lower storey, open in the middle
       // In a double-height hall reserve one bay for an open service
       // stair. Leave the other route for a quick descent or ascent.
-      if (dressed && r.kind==='room' && i===rhythm%r.cw &&
+      if (dressed && r.kind==='room' && i===rhythm%r.cw && (hashStr(r.id + ':long') % 2 === 0 || r.id === 'foundry_6k' || r.id === 'spire_9t') &&   // the one long flight in half the double halls; the rest climb by dog-legs
           !r.links.some(l=>l.i===i && l.dir==='S')) {
         const east = rhythm%2===0, u = x=>X(i,east?x:39-x);
         const pier=(a,b)=>solid(Math.min(u(a),u(b)),Y(j,FL),Math.max(u(a),u(b)),Y(j,FL+1));
@@ -522,10 +536,20 @@ export function buildRoom(r) {
       }
       solid(X(i, 0), Y(j, FL), X(i, MID - 7), Y(j, FL + 1)); solid(X(i, MID + 6), Y(j, FL), X(i, CW - 1), Y(j, FL + 1));
       if (r.kind === 'vest') continue;
-      // up from the floor below: ledges four rows apart, swapping sides, to a deck across the gap
-      const L = [X(i, MID - 6), X(i, MID - 3)], Rr = [X(i, MID + 2), X(i, MID + 5)];
-      for (let y = FL - 3, s = 0; y > 0; y -= 4, s ^= 1) plat(...(s ? Rr : L), Y(j + 1, y));
-      plat(X(i, MID - 6), X(i, MID + 5), Y(j + 1, 0));
+      wells.push([i, j]);
+    }
+    // The opening in each bay of a mezzanine is decked flush with a one-way floor (walked over, dropped through). Up
+    // through it, in every other bay and wherever a storey has no other way up, comes a dog-leg stair: a flight to a
+    // landing on a post, and a flight back through the opening onto the floor above. No ladder of ledges.
+    for (const [i, j] of wells) plat(X(i, MID - 6), X(i, MID + 5), Y(j, FL));
+    const way = []; if (r.longStair) for (let j = 0; j < r.ch - 1; j++) way[j] = wells.filter(([, q]) => q === j).length < r.cw;
+    const traps = r.links.filter((l) => l.dir === 'S').map((l) => [X(l.i, l.hx) - 1, H - 8, X(l.i, l.hx) + 6, H - 2]);
+    const jambs = (f) => r.links.filter((l) => (l.dir === 'W' || l.dir === 'E') && Y(l.j, l.f) === f).map((l) => (l.dir === 'W' ? [1, f - 6, 5, f - 1] : [W - 6, f - 6, W - 2, f - 1]));
+    for (const [i, j] of wells) {
+      const last = !way[j] && !wells.some(([i2, j2]) => j2 === j && i2 > i); if (!last && (i + j + rhythm) % 2) continue;
+      const f = Y(j + 1, FL), plan = stairPlan(f, CH, X(i, 3), X(i, CW - 4), (c, d) => c === (d > 0 ? X(i, MID + 6) : X(i, MID - 7)), { keep: [...traps, ...jambs(f)], flights: [2, 3], nmax: 14 });
+      if (plan) { stairs(plan); way[j] = true; }
+      else if (last) { const L = [X(i, MID - 6), X(i, MID - 3)], Rr = [X(i, MID + 2), X(i, MID + 5)]; for (let y = FL - 3, q = 0; y > 0; y -= 4, q ^= 1) plat(...(q ? Rr : L), Y(j + 1, y)); r.laddered = (r.laddered || 0) + 1; }
     }
   }
 
@@ -543,7 +567,11 @@ export function buildRoom(r) {
     else if (g === 'wolf') { const m = W >> 1; ar(m - 20, FL, m + 19, FL + 1); const [a, b] = fr(m - 20, m + 19); for (let x = a; x <= b; x++) set(x, FL, T.SOLID); mark(a, FL, b, FL, 3); r.bridge = { x0: a * TILE, x1: (b + 1) * TILE, y: FL * TILE }; }
     else if (g === 'wing') { const m = W >> 1; ar(m - 28, FL, m + 27, FL + 1); }
     else if (g === 'leap') solid(1, r.exitF ?? FL - 8, W - 2, FL - 1);   // the floor stands raised: see attachVestibule
-    else if (g === 'dive') { solid(1, FL, CW - 2, FL + 1); for (let x = MID - 3; x <= MID + 2; x++) { set(x, FL, T.SOLID); set(x, FL + 1, T.SOLID); } mark(MID - 3, FL, MID + 2, FL + 1, 4); r.crack = { x0: MID - 3, y0: FL, x1: MID + 2, y1: FL + 1 }; ladder(MID - 3, FL + 3, H - 2); }
+    else if (g === 'dive') { solid(1, FL, CW - 2, FL + 1); for (let x = MID - 3; x <= MID + 2; x++) { set(x, FL, T.SOLID); set(x, FL + 1, T.SOLID); } air(MID - 3, FL, MID + 2, FL + 1);
+      { const plan = stairPlan(H - 2, H - 5 - FL, 4, CW - 5, (c, d) => (d > 0 ? c >= MID - 3 && c <= MID : c >= MID - 1 && c <= MID + 2), { flights: [2, 3], nmax: 14 });   // the way back up: a stair to a landing right under the broken floor
+        if (plan) { const e = stairs(plan); plat(Math.min(e.c, e.c + 2 * e.d), Math.max(e.c, e.c + 2 * e.d), e.y); } else ladder(MID - 3, FL + 3, H - 2); }
+      for (let x = MID - 3; x <= MID + 2; x++) { set(x, FL, T.SOLID); set(x, FL + 1, T.SOLID); }
+      mark(MID - 3, FL, MID + 2, FL + 1, 4); r.crack = { x0: MID - 3, y0: FL, x1: MID + 2, y1: FL + 1 }; }
   } else if (r.kind === 'boss') {
     // the arena: the boss's own (src/bosses/<area>.js), or two ledges
     const B = BOSSES[A.id], F0 = H - 2;
@@ -583,7 +611,7 @@ export function buildRoom(r) {
       if (kick) for (let k = 0; k < 3; k++) { const sx = e ? MID - 5 + k : MID + 4 - k; if (r.at(sx, f) === T.AIR) set(sx, f, T.PLAT); }   // no door hangs out over the drop: a sill for it to open onto
     } else if (l.dir === 'N') {
       const x0 = X(l.i, l.hx); air(x0, 0, x0 + 5, 1);
-      if (shaft || l.drop) { /* the centre ledges stand under it; a way only fallen through has nothing under it */ } else if (!(r.kind === 'vest' && r.gate === 'leap' && r.exits && r.exits[0].i === l.i)) ladder(x0, 2, Y(l.j, FL));
+      if (shaft || l.drop) { /* the centre ledges stand under it; a way only fallen through has nothing under it */ } else if (!(r.kind === 'vest' && r.gate === 'leap' && r.exits && r.exits[0].i === l.i)) (DESIGNED[r.area] ? ladder(x0, 2, Y(l.j, FL)) : hatchStair(x0, Y(l.j, FL)));   // a hand-built area's design shapes its room about the old ledges first; unladder() makes the stair of them afterwards
     } else {
       const x0 = X(l.i, l.hx), y = H - 2;
       // The Leap vestibules sit eight tiles above their south traps.
@@ -604,12 +632,19 @@ export function buildRoom(r) {
     }
   }   // all one-way, so no ledge is a lid
 
+  const lofts = [];   // the loft or footbridge of each bay, should a showpiece need its wall
   // ---- the floor of each lower cell: a shape of its own, kept clear of the doorways and of any hatch
   if (r.kind === 'room' && !shaft) for (let i = 0; i < r.cw; i++) {
     const j = r.ch - 1, busy = r.ch > 1 || r.links.some((l) => l.i === i && (l.dir === 'N' || l.dir === 'S'));
     const kind = busy ? 'plain' : ['plain', 'shelves', 'dais', 'step', 'gallery', 'ledges', 'pier', 'dais'][Math.floor(R() * 8)];
     const x = (v) => X(i, v + (CW - 30) / 2), y = (v) => Y(j, v + FL - 15);   // laid out on a 30-column floor fifteen rows deep, set in the middle of the cell
-    if (kind === 'shelves') { for (const a of [5, 12, 20]) if (R() < 0.6) plat(x(a), x(a + 4), y(11)); for (const a of [1, 16]) if (R() < 0.5) plat(x(a), x(a + 4), y(7)); }
+    if (kind === 'shelves' && hasGallery(r.id)) { for (const a of [5, 12, 20]) if (R() < 0.6) plat(x(a), x(a + 4), y(11)); for (const a of [1, 16]) if (R() < 0.5) plat(x(a), x(a + 4), y(7)); }
+    else if (kind === 'shelves') {   // a loft: a deck five or six rows up, a flight to it from one end, a light on it (it was loose shelves at two heights)
+      const v = [R(), R(), R(), R(), R()], mir = v[0] < 0.5, c = (q) => x(mir ? 29 - q : q), h = v[2] < 0.5 ? 5 : 6, q0 = 4 + Math.floor(v[4] * 4), q1 = q0 + 8 + Math.floor(v[1] * 5);
+      const tiles = []; for (let xx = Math.min(c(q0), c(q1)); xx <= Math.max(c(q0), c(q1)); xx++) if (r.at(xx, y(15 - h)) === T.AIR) { set(xx, y(15 - h), T.PLAT); tiles.push([xx, y(15 - h)]); }
+      for (let k = 0; k < h; k++) { set(c(q1 + h - k), y(14 - k), mir ? T.UP : T.DOWN); tiles.push([c(q1 + h - k), y(14 - k)]); }
+      lofts[i] = { tiles, ent: null }; if (v[3] < 0.5) { r.ent('candle', c(q0 + 1), y(15 - h)); lofts[i].ent = r.ents[r.ents.length - 1]; }
+    }
     else if (kind === 'dais') { solid(x(9), y(13), x(20), y(14)); set(x(7), y(14), T.UP); set(x(8), y(13), T.UP); solid(x(8), y(14), x(8), y(14)); set(x(21), y(13), T.DOWN); set(x(22), y(14), T.DOWN); solid(x(21), y(14), x(21), y(14)); }
     else if (kind === 'step') { solid(x(12), y(12), x(17), y(14)); plat(x(13), x(16), y(8)); }
     else if (kind === 'gallery') {
@@ -618,7 +653,8 @@ export function buildRoom(r) {
       const [a, b] = m ? [c(24), c(12)] : [c(12), c(24)]; solid(a, y(8), b, y(8));
       const [p0, p1] = m ? [c(28), c(25)] : [c(25), c(28)]; plat(p0, p1, y(11));
     }
-    else if (kind === 'ledges') { plat(x(6), x(10), y(11)); plat(x(13), x(17), y(7)); plat(x(20), x(24), y(11)); plat(x(4), x(8), y(3)); plat(x(22), x(26), y(3)); }
+    else if (kind === 'ledges') { const n = 5 + Math.floor(SK.dice() * 3), w0 = x(15 - n - 3), w1 = x(15 + 2);   // a footbridge over the floor: a flight up either end of a deck (it was five loose ledges)
+      const tiles = []; for (let k = 0; k < n; k++) { set(w0 + k, y(14 - k), T.UP); set(w1 + n + 5 - k, y(14 - k), T.DOWN); tiles.push([w0 + k, y(14 - k)], [w1 + n + 5 - k, y(14 - k)]); } for (let xx = w0 + n; xx <= w1 + 5; xx++) if (r.at(xx, y(15 - n)) === T.AIR) { set(xx, y(15 - n), T.PLAT); tiles.push([xx, y(15 - n)]); } lofts[i] = { tiles, ent: null }; }
     else if (kind === 'pier') { solid(x(13), Y(j, 2), x(16), y(6)); }   // a pier down from the vault, its foot well over his head
     r.cellKind = r.cellKind || []; r.cellKind[i] = kind;
   }
@@ -641,6 +677,9 @@ export function buildRoom(r) {
     for (const [y, s, door] of r.ledges) if (door && R() < 0.5) r.ent('candle', s === "L'" ? MID - 3 : MID + 2, y);   // clear of the door, which opens onto the landing
     const fliers = kindsFor(A.id).filter((k) => KINDS[k].spawn === 'air' || KINDS[k].spawn === 'wave');   // only what flies, up a shaft
     if (fliers.length) for (let j = 0; j < r.ch; j++) r.zone(MID - 7, MID + 6, Y(j, FL), { kinds: [fliers[Math.floor(R() * fliers.length)]], max: 2, every: 300, from: 'edge', lv });
+    // and a knot of the area's own on every deck of the stair tower (there was nothing to stand on when it was ledges)
+    const walkers = kindsFor(A.id).filter((k) => (KINDS[k].spawn || 'edge') === 'edge' && !KINDS[k].fly && !(KINDS[k].rare > 0.3) && KINDS[k].hp < 40);
+    if (walkers.length) for (let j = 0; j < r.ch; j++) { const k0 = walkers[(hashStr(r.id) + j * 7) % walkers.length], k1 = walkers[(hashStr(r.id) + j * 7 + 3) % walkers.length]; r.zone(r.bays[j] ? Math.min(r.bays[j][0], MID - 6) : MID - 6, r.bays[j] ? Math.max(r.bays[j][1], MID + 5) : MID + 5, Y(j, FL), { kinds: [k0, k1], max: r.bays[j] ? 2 : 1, every: 300, from: 'edge', lv, deck: true }); }
   }
   else if (r.kind === 'vest' || r.kind === 'boss') { for (const x of [4, W - 5]) if (free(x)) r.ent('candle', x, F); }
 
@@ -658,7 +697,12 @@ export function buildRoom(r) {
     if (ck === 'plain' || ck === 'shelves') { r.feats.push({ k: 'col', x: X(i, 4) * TILE, y0: (Y(0, 2)) * TILE, y1: Y(j, FL) * TILE }); r.feats.push({ k: 'col', x: X(i, CW - 4) * TILE, y0: Y(0, 2) * TILE, y1: Y(j, FL) * TILE }); }
     const n = r.kind === 'boss' && BOSSES[A.id] && (BOSSES[A.id].outdoor || BOSSES[A.id].bare) ? 0 :   // core: `bare` on a boss module, an indoor arena with no furniture where he fights
       1 + Math.floor(R() * 2);   // no hearths or furniture in an arena under the sky
-    for (let t = 0; t < n; t++) { const fxx = X(i, 9 + Math.floor(R() * (CW - 18))), k = 'feat' + Math.floor(R() * 6); if (!r.liquids.some((q) => fxx >= q.x0 - 2 && fxx <= q.x1 + 2)) r.feats.push({ k, x: fxx * TILE + 8, y: Y(j, FL) * TILE }); }   // nothing stood in a trough
+    for (let t = 0; t < n; t++) { let fxx = X(i, 9 + Math.floor(R() * (CW - 18))); const k = 'feat' + Math.floor(R() * 6);
+      // nothing stood in a trough, nor behind a stair or under a loft: it is moved along its bay to clear wall, or left out
+      const busyAt = (c) => { for (let yy = Y(j, FL) - 10; yy < Y(j, FL); yy++) for (let xx = c - 4; xx <= c + 4; xx++) { const q = r.at(xx, yy); if (q === T.UP || q === T.DOWN || q === T.PLAT) return true; } return false; };
+      if (busyAt(fxx)) { let to = -1; for (const dx of [-5, 5, -8, 8, -11, 11, -14, 14, -17, 17]) { const c = fxx + dx; if (c >= X(i, 7) && c <= X(i, CW - 8) && !busyAt(c)) { to = c; break; } }
+        if (to >= 0) fxx = to; else if (lofts[i]) { for (const [lx, ly] of lofts[i].tiles) set(lx, ly, T.AIR); r.ents = r.ents.filter((e) => e !== lofts[i].ent); lofts[i] = null; } }   // no clear wall in the bay: the showpiece stays and the loft goes
+      if (!r.liquids.some((q) => fxx >= q.x0 - 2 && fxx <= q.x1 + 2)) r.feats.push({ k, x: fxx * TILE + 8, y: Y(j, FL) * TILE }); }
   }
   if(r.longStair&&r.id==='spire_9t'){
     const lancet=r.feats.find(f=>f.k==='feat0'&&f.x===1768);
