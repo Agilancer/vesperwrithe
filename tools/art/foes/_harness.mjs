@@ -10,11 +10,11 @@ export const heads = {
  tower: [
  '..hiiiiiih','..545554443','.3454433332','.3543322222','.3433222221','1234hhiihhhg','22332kkkk**k','12333312254','12233321343','.1223211233','.1223211232','..12221122','...111111'],
  bill: [
- '.....dc','....edcc','...cdcbba','..35444432','.3433322221','234455554433','55333222211111','12111kkkk**','1121kk21122','1122kkabcdd','11121bccdcb','.111aabbcb'],
+ '....34443.....','...3455432....','..345654322...','..345543322...','..344433221...','6655544433322.','.1111111kkkk21','..bcPXYkYZk...','..bcQXkkZZZk..','..bcPXYYZYk...','..abcPXXYk....','...abbQPk.....'],
  mace: [
  '.....hi','....hijg','...hihig','..344h543','.3453h4332','.3433h32221','1322ghhhiiih','12233kkkk**','12134321354','11233321233','11232221132','.1122221122','..11122211'],
  kite: [
- '....34443','...45654432','..3554433321','..4433332221','.34332222221','1345hiiihhhg','2322121kk**','212332213455','11233321332','.1223321232','..12222112','...111222'],
+ '....34443....','...4565432...','..355443321..','..443333222..','.3433222222..','1345hiiihhhg.','232212kkk**k.','21233221345543','11233322334432','.122332123321.','..1222211221..','...1112222...'],
  hammer: [
  '.....h','....hig','...34i43','..345i433','.3454h3332','.3543h32221','24433h222211','4433hiiiiihhh','22332kkkk**','12234122354','11233321333','11223211232','.111221122','...112211'],
  greatsword: [
@@ -53,7 +53,7 @@ export const arms={
  hammer:['.55........54','6544445555543','5433233333222','4332hhihh2222','3221ghihg1111','2211122211111','.....3332','.....4432','.....2321','.....2321','.....1221','.....1111','......11'],
  mace:['....34','..344543','..4556443','.133432221','hiiihjiihhh','33221233211','..23443321','..1122211','....121'],
  spear:['............6','........4556','....3455554','..3444332','2333221','..111'],
- kite:['.....hiiih','..hii44332hh','ih4433322232hh','h3322hh222211g','h322hijh22111g','h32hgihgh2111g','h2h22h221g211g','hh223h3221h21g','h2233h32221h1g','h2322h221111gg','gh221h211111g','.h211h211211g','.g221h21111g','..h21h21121g','..g21h2111g','...h1h2111g','...g1h211g','....hh211g','....gh21g','.....hi1g','.....ghg','......g'],
+ kite:['.....hiiih....','..hiiccccbhh..','ihccccccccbbhh','hcddccccccbbbg','hiiiiiihhhhhhg','hffeeeeeeeddcg','hfeeieiieiddcg','hfeeiiiihhddcg','hfeeihkkhgdccg','hfeeihkkhgdccg','heeehhkkggdccg','heeeeeeeeedccg','geeeeeeeeddccg','.heeeeeeeddccg','.heeeeeeedccg.','..heeeeeedccg.','..heeeeeddcg..','...heeeedccg..','...geeeddcg...','....heedcg....','....ghddg.....','.....hig......','......g.......'],
  tower:['....hiijjih','..hiiccccbhh','hiicddcccbcbhg','hcccdccbbcbbbg','hcccbhiiihbbag','hcbbhgggghhbag','hcbhhcbchghbag','hhihbccchbhhig','hehccddchbbhbg','hdccddccbbbbbg','hdccddccbbbbag','hdcchcccbhbbag','hdcchiccghbbag','hcccgihbihbbag','hcccghibhbbbag','hcccchihhbbbag','hccccghiagbbag','hcccbghhabbbag','hcccbaghagbbag','hcccbbaagbbbag','hcccbbabbbbbag','hcccbbabbbbbag','hcccbbabbbbbag','hcccbbabbbbbag','hcccbbabbbbbag','hcccbbabbbbbag','hcccbbabbbbbag','hcccbbabbbbbag','hhccbbabbbbbag','hihcbbabbbbhhg','hghihbabbbhhig','hbbghiiihhgbag','hbbbaagggbbbag','hhbbbaaaabbhhg','.hhbbbaabbhhg','..ghhbbbhhhg','....ghhhhg'],
  bone:['.....45554','..4554333244','54333222222234','43322233322112','32223455543211','32234544443211','32243222223211','32232kk33kk311','3222kkk23kk211','3222112k233211','322231kk132211','32221233212211','22221212122211','.2221111122111','.222211112211','..22211122111','..2222112211','...222112211','...12211211','....1211211','....121111','.....12111','.....1211','......11'],
 };

@@ -21,6 +21,7 @@ import {INK} from '../palette.mjs';
 import {Img, ENV} from './_garrison.mjs';
 import {PHOBOS as P} from '../palette.mjs';
 import * as RED from './_gatehouse_red.mjs';
+import {wardKit} from './_gatehouse_ward.mjs';
 const gold=ENV.gold, red=P.blood, steel=P.plate, rad=Math.PI/180;
 const kits={
   redsword:['falchion',-18,36], redspear:['spear',-7,52], redhalberd:['axe',-60,47],
@@ -52,6 +53,7 @@ export function guard(id){
    bill:[2,8,10,7],mace:[1,-9,6,8],kite:[2,9,8,8],hammer:[0,7,9,9],
    greatsword:[1,8,12,9],greataxe:[4,8,10,11],bone:[2,9,10,8]
   }[type];
+ const W=wardKit(id,stance); // KIND: the Watch and the Iron Ward (_gatehouse_ward.mjs)
  // hip travel, compression, shoulder lead, weapon hand relative to chest, blade angle, stance
  function pose(x=0,y=0,l=2,h=9,v=5,w=ready,s=8,o={}){return {x,y,l,h,v,w,s,...o}}
  function anims(){
@@ -117,6 +119,7 @@ export function guard(id){
   for(const n of ['attack','reap','impale','rising','check','gbreak']){
    if(A[n])A[n].frames.at(-1).p=A.idle.frames[0].p;
   }
+  if(W)W.poses(A,pose,ready);
   return A;
  }
  // ---- the old rig, kept whole: the weapon hand, the blade, the off hand and the blow's box. Hit bounds are tuned
@@ -168,6 +171,7 @@ export function guard(id){
   for(const [letters,ramp] of [['0123456',metal],['abcdef',dye],['ghij',gold.slice(1)],['mno',P.leather.slice(1)]])
    [...letters].forEach((c,i)=>pal[c]=ramp[Math.min(i,ramp.length-1)]);
   Object.assign(pal,RED.letters);
+  if(W)W.ink(pal);
   const far={...pal},bright={...pal},dim={};
   for(let i=0;i<=6;i++){far[i]=metal[Math.min(metal.length-1,Math.max(0,i-1))];bright[i]=steel[i]}
   // a part's own cast shadow where it crosses the body: one hard step, the deepest tone of the harness
@@ -226,6 +230,7 @@ export function guard(id){
     if(lord||tower||watch)stamp([t>.9?'aaabbbahhg':'abbcbbaabbba'],[x+14,r(sh[1])+j],0,0);
    }
   }
+  if(W)W.mantle({stamp,sh,wind,oy,flat,r});
   function leg(i){
    const root=pt(hip,i?2:-2,0),{mid:knee,end}=ikp(root,ankles[i],TH,SN,flat?1:-1),map=i?pal:far;
    if(i&&!flat){fit(suit.thigh,pt(root,1,1),pt(knee,1,1),dim);fit(suit.shin,pt(knee,-1,0),pt(end,-1,0),dim);}
@@ -251,6 +256,7 @@ export function guard(id){
    if(heavy&&!lord)stamp(plate.hem,hip,-6,6,far,swing*.5);
    stamp(plate.fauld,hip,-6,1,pal,-wind*.2);
   }
+  if(W)W.fauld({stamp,hip,wind,flat});
   const breast=plate[B.breast||'cuirass'];
   if(heavy)fit(breast,pt(neck,2,0),pt(hip,1,0),far);
   fit(breast,neck,hip);
@@ -258,6 +264,7 @@ export function guard(id){
   if(!flat&&(type==='spear'||type==='mace'||lord||watch)){
    fit(['cddcbbb','cdedcbb','cddccbb','cdcbabc','chcbahb','cghbhba','cbghbba','bcghbba','bbchbaa','abcbbaa'],pt(neck,4,1),pt(hip,4,0));
   }
+  if(W)W.breast({stamp,fit,neck,hip,sh,flat,step,lean});
   if(!flat)stamp(suit.waist,hip,-8,-2);
   RED.chest(X);
   if(flat){
@@ -274,6 +281,7 @@ export function guard(id){
    stamp(lord||heavy?plate.gorget:plate.aventail,head,-3,-2);
    const tilt=(p.tilt||0)*rad,top=step(head,-Math.PI/2+tilt,h-1);
    // KIND: crest and horns ride the crown
+   if(W&&W.crest)W.crest({stamp,top,h,wind,r});else
    if(['greatsword','mace','kite'].includes(type)){
     stamp(suit.crest,pt(top,0,h-1),-18-r(wind*.3),-h-4,iron?{...pal,b:gold[1],c:gold[2],d:gold[3],e:gold[4],f:gold[5]}:pal,-wind*.5);
    }
@@ -314,6 +322,7 @@ export function guard(id){
   if(staff||type==='mace'){
    blade(['1341','mnom','mnmm','mnom','mnom','mnom','gihg'],staff?-15:-6,reach-6);
    const axe=dark||type==='axe'||watch;
+   if(W)W.head({blade,reach});else
    if(type==='axe')blade(RED.halberd,reach-20,reach);else
    if(axe)blade(dark?arms.crescent:arms.beak,reach-(dark?19:16),reach);
    else if(type==='hammer'||type==='mace')blade(arms[type],reach-13,reach);
@@ -346,6 +355,7 @@ export function guard(id){
    stamp(['...cdddeeed','..bcdccbbba','..cbbbaa'],sh,-7,-3,band);
   }
   RED.shoulder(X);
+  if(W)W.top({L,stamp,sh,neck,hip,offN,oy,flat,wind,r,pal});
   // The held tell: one hard glint on the weapon (the shield's rim when the shield is the blow).
   if(p.glint){
    const g=tower&&p.guard?pt(offN,1,-15):edge(reach-3);
