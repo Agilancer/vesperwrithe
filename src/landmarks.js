@@ -35,6 +35,12 @@ export function overlaps(r,x,y) {
 }
 function bayOf(r,i,j) {
   const score=commissions[r.theme][5], q=phase(r.id)+i*3+j*5;
+  if(r.theme==='spire'){
+    if(r.kind==='secret'||r.kind==='relic') return 5;
+    if(r.id==='spire_a3') return i===1?1:2;
+    if(r.id==='spire_9s') return i===0?2:5;
+    if(r.id==='spire_9n') return i===0?3:0;
+  }
   if(r.theme==='keep') {
     if(r.id==='keep_9b'&&i===1)return 5;
     if(r.id==='keep_97')return 2;
@@ -44,6 +50,7 @@ function bayOf(r,i,j) {
   }
   const choice=+score[q%score.length];
   if(r.ch>1&&j<r.ch-1)return (q%3===0)?2:5;
+  if(r.theme==='spire'&&(choice===1||choice===4))return 3;
   return (choice===1||choice===4) && (r.kind==='warp'||r.kind==='save'||r.kind==='relic'||i>0) ? 0:choice;
 }
 export function furnish(g,r,sx) {
@@ -54,6 +61,32 @@ export function furnish(g,r,sx) {
     if (x+w>sx && x<sx+1024) g.drawImage(p.im,a,256,w,h,x-sx,y,w,h);
   };
   g.save(); g.globalAlpha = r.kind==='secret' ? .68 : .87;
+  const high=r.theme==='spire';
+  // Offset courses of dark ashlar. Vary joint positions and edge wear across
+  // a whole room so the wall stays quiet behind the gilded rail and glass.
+  if(high&&!open(r)){
+    g.globalAlpha=1;
+    g.fillStyle='#100d1f';g.fillRect(0,0,1024,r.h*16);
+    for(let row=0;row<r.h;row++){
+      for(let x=-((row*27)%59);x<r.w*16;){
+        const a=Math.imul((seed+x+row*32771)^421,2654435761)>>>0;
+        const w=34+(a%31), y=row*16;
+        if(x+w>sx&&x<sx+1024){
+          g.fillStyle=['#211a30','#231b31','#20192d','#241d34'][a>>>30];
+          g.fillRect(x-sx,y,w-1,15);g.fillStyle='#302440';g.fillRect(x-sx+1,y,w-3,1);
+          if(a%17===0){g.fillStyle='#191327';g.fillRect(x-sx+3,y+2,7,2)}
+        }
+        x+=w;
+      }
+    }
+    g.globalAlpha=.87;
+  }
+  const sill=(cx,y)=>{
+    for(let n=0;n<6;n++){
+      const w=76-n*10;
+      g.fillStyle=n%2?'#171226':'#322948';g.fillRect(cx-w-sx,y+n*4,2*w,4);
+    }
+  };
   for (let j=0;j<r.ch;j++) for(let i=0;i<r.cw;i++) {
     const x=640*i, y=400*j, mode=r.theme==='barbican' ? ({2:3,4:2,5:0,6:0,7:3,8:1,9:0,a:3,b:0,c:i===0?1:3,d:0,e:5,f:2,g:3,h:0,i:5,j:5})[r.id.split('_')[1]] : bayOf(r,i,j);
     // Leave air above roofs and on the upper floors of shafts.
@@ -63,7 +96,9 @@ export function furnish(g,r,sx) {
     const bottom = y+368, center = x+320;
     const low = r.kind==='save'||r.kind==='warp'||r.kind==='relic';
     if (r.grandStair) {
-      if(j===0) {
+      if(j===0&&high){
+        strip(center-80,bottom-256,320,160,256);sill(center,bottom);
+      }else if(j===0) {
         // Corbelled niche. Its return dies into the wall behind the stairs.
         for(let n=0;n<9;n++){
           const w=190-18*n;g.fillStyle=n%2?'#211323':'#341f33';
@@ -71,8 +106,9 @@ export function furnish(g,r,sx) {
         }
         strip(center-160,bottom-288,0,320,288);
       }
-      else strip(center-80,bottom-256,j===2?480:320,160,256);
-      strip(x+60,y+30,j%2?832:736,96,202);
+      else {strip(center-80,bottom-256,j===2?480:320,160,256);if(high)sill(center,bottom);}
+      if(!high||j===0)strip(x+60,y+30,j%2?832:736,96,202);
+      else if(j%2)strip(x+56,y+10,832,96,202);
       if(j===0)strip(x+475,y+30,736,96,202);
       if(j>0) {
         const flip=r.grandStair==='W';
@@ -86,7 +122,7 @@ export function furnish(g,r,sx) {
       continue;
     }
     if (r.inner) {
-      if ((seed+j)%3!==0)strip(center-80,y+72+(seed%3)*17,(seed+j)%2?320:480,160,256);
+      if ((seed+j)%3!==0){const top=y+72+(seed%3)*17;strip(center-80,top,(seed+j)%2?320:480,160,256);if(high)sill(center,top+256);}
       continue;
     }
     if (j+1<r.ch) {
