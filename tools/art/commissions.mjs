@@ -1,5 +1,6 @@
 // Native pixels. Run node tools/art/commissions.mjs <district> or omit the
 // name to rebuild every plate. Every region gets one 1024 x 544 sheet.
+import { existsSync } from 'node:fs';
 import { vista } from './vistas.mjs';
 import { mix, Img, rng, hash } from './px.mjs';
 import { ENV as E, PHOBOS as P } from './palette.mjs';
@@ -214,6 +215,30 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  };
  const kit={N,E,P,I,W,B,G,D,C,T,pick,box,line,poly,px,circle,star,ring,wheel,chain,pier,arch,emblem,sentry,dais,bar,post,oval,both,jewel,spark,mix};
  let annex;
+ const far=()=>{
+   if(commissions[key][9]){
+     const foreground=N.d.slice(1024*256);
+     vista(kit,commissions[key][9]);
+     N.d.set(foreground,1024*256);
+   }
+   return N;
+ };
+ // A district whose painter is built with the atelier (panels/_atelier.mjs)
+ // owns every cell of the lower half: none of the old flat kit is drawn.
+ // Iron stair balusters. The Barbican has no grand stair.
+ function balusters(){if(device!=='capstan')for(let s of [-1,1]){
+   const x=s===1?936:968;
+   for(let j=0;j<16;j++){
+     const y=330+(s===1?j:15-j);
+     box(x+j,y,1,10,I[0]);box(x+j,y+5,1,2,B[2]);
+     box(x+j,y-38,1,4,I[1]);box(x+j,y-38,1,1,B[4]);
+     if(j===1||j===2||j===14)box(x+j,y-34,1,34,I[j===1?3:2]);
+   }
+   poly(I[2],x+8,303,x+14,319,x+8,335,x+2,319);
+   poly(I[1],x+8,308,x+12,319,x+8,330,x+4,319);
+   circle(x+8,319,2,B[4])
+ }}
+ if(panel?.atelier){balusters();panel(kit);return far()}
  function centerpiece(){
    arch(160,266,127,277,false);
    if(panel)annex=panel(kit);
@@ -283,31 +308,15 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
    }
    for(let y of [299,481]){ring(672,y,15,B[2],3);jewel(672,y,6)}
  }
- // Iron stair balusters. The Barbican has no grand stair.
- if(device!=='capstan')for(let s of [-1,1]){
-   const x=s===1?936:968;
-   for(let j=0;j<16;j++){
-     const y=330+(s===1?j:15-j);
-     box(x+j,y,1,10,I[0]);box(x+j,y+5,1,2,B[2]);
-     box(x+j,y-38,1,4,I[1]);box(x+j,y-38,1,1,B[4]);
-     if(j===1||j===2||j===14)box(x+j,y-34,1,34,I[j===1?3:2]);
-   }
-   poly(I[2],x+8,303,x+14,319,x+8,335,x+2,319);
-   poly(I[1],x+8,308,x+12,319,x+8,330,x+4,319);
-   circle(x+8,319,2,B[4])
- }
+ balusters();
  standard(784,false);standard(880,true);
  if(annex)annex();
- if(commissions[key][9]){
-   const foreground=N.d.slice(1024*256);
-   vista(kit,commissions[key][9]);
-   N.d.set(foreground,1024*256);
- }
- return N;
+ return far();
 }
 for(const k of process.argv.length>2?process.argv.slice(2):Object.keys(commissions)){
  const spec=commissions[k];
- const panel=spec[3]==='studio'?(await import('./panels/'+k+'.mjs')).default:null;
+ const file=new URL('./panels/'+k+'.mjs',import.meta.url);
+ const panel=spec[3]==='studio'||existsSync(file)?(await import(file.href)).default:null;
  plate(k,spec,panel).save('assets/landmarks/'+k+'.png');
 }
 
