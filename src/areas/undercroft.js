@@ -118,6 +118,7 @@ const ROOM = {
     K.ent('chest', 7, 19, { item: 'arms', id: r.id }).ent('chest', 36, 15, { item: 'gold', id: r.id + ':bins' });
     K.plat(13, 38, 15, 'prop_shelf');   // the bin-top gallery: off the west bank, across the racks under the spiders' vault
     K.foe('spider', 24, 2).foe('spider', 46, 10).foe('rat', 35, 23);
+    K.foe('gorehide', 61, 23);
   },
   // The Sump: the lowest drain, entered by one stair-well and left by the other. Rot carpets on the wet floor between.
   undercroft_r(r, K) {

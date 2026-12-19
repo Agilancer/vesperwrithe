@@ -62,6 +62,7 @@ const ROOM = {
     K.ent('sign', 77, 20, { text: 'THE WASHING GALLERIES' });
     K.ent('chest', 9, 11, { item: 'gold', id: r.id });
     K.foe('snatcher', 74, 20).foe('roofrunner', 14, 11);
+    K.foe('duskrend', 49, 23);
   },
   // The Low Road Gate: the east end of the Rookeries, the wharf's gate beyond. A chimney of a shaft goes up out of
   // sight over the middle of it, with nothing to climb it by. A lantern watchman.
