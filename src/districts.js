@@ -19,4 +19,5 @@ export const commissions = {
   stacks: ["wood","ochre","stacks","studio","stacks","0736025082560","28",["#241b28","#271e2b","#221926","#251c29","#2e2532"],{"1y":[9],"1w":[9]}],
   lab: ["firestone","necro","lab","studio","lab","3680525065027","2u",["#211929","#241c2c","#1f1727","#221a2a","#2b2333"],{"2e":[9],"2k":[9,9]}],
   aqueduct: ["pool","glass","aqueduct","studio","aqueduct","7203565807602","3f",["#122536","#152839","#102334","#132637","#1c2f40"],null,"water"],
+  ossuary: ["ash","bone","ossuary","studio","ossuary","3680525065027","3y",["#231f29","#26222c","#211d27","#24202a","#2d2933"],null,"crypt"],
 };
