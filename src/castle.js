@@ -483,8 +483,8 @@ export function buildRoom(r) {
     // doorways, all of it one-way, and between one deck and the next the stair turns back on itself two or three times
     // at landings bracketed to the wall (and run into the service recess where there is one). A hatch in the vault is
     // reached by the last flight; a blind top has a loft with a light, and a chest where no door opens on that storey.
-    r.ledges = [];
-    const a = MID - 7, b = MID + 6, doorAt = (j, side) => r.links.some((l) => l.j === j && l.dir === side);
+    r.ledges = []; r.bays = [];
+    const bays = r.bays, a = MID - 7, b = MID + 6, doorAt = (j, side) => r.links.some((l) => l.j === j && l.dir === side);
     for (let j = 0; j < r.ch; j++) {
       const top = j === 0, hatch = top && r.links.some((l) => l.dir === 'N');
       if (dressed) {
@@ -495,6 +495,12 @@ export function buildRoom(r) {
       }
       if (j < r.ch - 1) { plat(a, b, Y(j, FL)); for (const s of ['L', 'R']) r.ledges.push([Y(j, FL), s + "'", doorAt(j, s === 'L' ? 'W' : 'E')]); }
     }
+    // A side chamber opens off the deck of every other storey, on a side with no doorway: nine tiles of built floor
+    // level with the deck, a light, sometimes a chest; the tower's own keep their watch there. It breaks the well's
+    // outline, so no two towers stand alike.
+    for (let j = 0; j < r.ch; j++) { if ((rhythm + j) % 2) continue; const side = !doorAt(j, 'W') && ((rhythm >> 1) % 2 || doorAt(j, 'E')) ? 'W' : !doorAt(j, 'E') ? 'E' : null; if (!side) continue;
+      const f = Y(j, FL), x0 = side === 'W' ? a - 9 : b + 1, x1 = side === 'W' ? a - 1 : b + 9; air(x0, f - 7, x1, f - 1); bays[j] = [x0, x1];
+      r.ent('candle', side === 'W' ? x0 + 1 : x1 - 1, f); if ((hashStr(r.id) + j) % 3 === 0) r.ent('chest', side === 'W' ? x0 + 3 : x1 - 3, f, { item: 'gold', id: r.id + ':bay' + j }); }
     const swing = (j) => [...(doorAt(j, 'W') ? [[a, Y(j, FL) - 6, a + 3, Y(j, FL) - 1]] : []), ...(doorAt(j, 'E') ? [[b - 3, Y(j, FL) - 6, b, Y(j, FL) - 1]] : [])];
     for (let j = r.ch - 1; j >= 1; j--) {   // from each floor up to the deck over it
       // three towers, by the room and the storey: a tight stair of three flights; a broad one of half-landings four
@@ -626,6 +632,7 @@ export function buildRoom(r) {
     }
   }   // all one-way, so no ledge is a lid
 
+  const lofts = [];   // the loft or footbridge of each bay, should a showpiece need its wall
   // ---- the floor of each lower cell: a shape of its own, kept clear of the doorways and of any hatch
   if (r.kind === 'room' && !shaft) for (let i = 0; i < r.cw; i++) {
     const j = r.ch - 1, busy = r.ch > 1 || r.links.some((l) => l.i === i && (l.dir === 'N' || l.dir === 'S'));
@@ -634,8 +641,9 @@ export function buildRoom(r) {
     if (kind === 'shelves' && hasGallery(r.id)) { for (const a of [5, 12, 20]) if (R() < 0.6) plat(x(a), x(a + 4), y(11)); for (const a of [1, 16]) if (R() < 0.5) plat(x(a), x(a + 4), y(7)); }
     else if (kind === 'shelves') {   // a loft: a deck five or six rows up, a flight to it from one end, a light on it (it was loose shelves at two heights)
       const v = [R(), R(), R(), R(), R()], mir = v[0] < 0.5, c = (q) => x(mir ? 29 - q : q), h = v[2] < 0.5 ? 5 : 6, q0 = 4 + Math.floor(v[4] * 4), q1 = q0 + 8 + Math.floor(v[1] * 5);
-      plat(Math.min(c(q0), c(q1)), Math.max(c(q0), c(q1)), y(15 - h)); for (let k = 0; k < h; k++) set(c(q1 + h - k), y(14 - k), mir ? T.UP : T.DOWN);
-      if (v[3] < 0.5) r.ent('candle', c(q0 + 1), y(15 - h));
+      const tiles = []; for (let xx = Math.min(c(q0), c(q1)); xx <= Math.max(c(q0), c(q1)); xx++) if (r.at(xx, y(15 - h)) === T.AIR) { set(xx, y(15 - h), T.PLAT); tiles.push([xx, y(15 - h)]); }
+      for (let k = 0; k < h; k++) { set(c(q1 + h - k), y(14 - k), mir ? T.UP : T.DOWN); tiles.push([c(q1 + h - k), y(14 - k)]); }
+      lofts[i] = { tiles, ent: null }; if (v[3] < 0.5) { r.ent('candle', c(q0 + 1), y(15 - h)); lofts[i].ent = r.ents[r.ents.length - 1]; }
     }
     else if (kind === 'dais') { solid(x(9), y(13), x(20), y(14)); set(x(7), y(14), T.UP); set(x(8), y(13), T.UP); solid(x(8), y(14), x(8), y(14)); set(x(21), y(13), T.DOWN); set(x(22), y(14), T.DOWN); solid(x(21), y(14), x(21), y(14)); }
     else if (kind === 'step') { solid(x(12), y(12), x(17), y(14)); plat(x(13), x(16), y(8)); }
@@ -646,7 +654,7 @@ export function buildRoom(r) {
       const [p0, p1] = m ? [c(28), c(25)] : [c(25), c(28)]; plat(p0, p1, y(11));
     }
     else if (kind === 'ledges') { const n = 5 + Math.floor(SK.dice() * 3), w0 = x(15 - n - 3), w1 = x(15 + 2);   // a footbridge over the floor: a flight up either end of a deck (it was five loose ledges)
-      for (let k = 0; k < n; k++) { set(w0 + k, y(14 - k), T.UP); set(w1 + n + 5 - k, y(14 - k), T.DOWN); } plat(w0 + n, w1 + 5, y(15 - n)); }
+      const tiles = []; for (let k = 0; k < n; k++) { set(w0 + k, y(14 - k), T.UP); set(w1 + n + 5 - k, y(14 - k), T.DOWN); tiles.push([w0 + k, y(14 - k)], [w1 + n + 5 - k, y(14 - k)]); } for (let xx = w0 + n; xx <= w1 + 5; xx++) if (r.at(xx, y(15 - n)) === T.AIR) { set(xx, y(15 - n), T.PLAT); tiles.push([xx, y(15 - n)]); } lofts[i] = { tiles, ent: null }; }
     else if (kind === 'pier') { solid(x(13), Y(j, 2), x(16), y(6)); }   // a pier down from the vault, its foot well over his head
     r.cellKind = r.cellKind || []; r.cellKind[i] = kind;
   }
@@ -671,7 +679,7 @@ export function buildRoom(r) {
     if (fliers.length) for (let j = 0; j < r.ch; j++) r.zone(MID - 7, MID + 6, Y(j, FL), { kinds: [fliers[Math.floor(R() * fliers.length)]], max: 2, every: 300, from: 'edge', lv });
     // and a knot of the area's own on every deck of the stair tower (there was nothing to stand on when it was ledges)
     const walkers = kindsFor(A.id).filter((k) => (KINDS[k].spawn || 'edge') === 'edge' && !KINDS[k].fly && !(KINDS[k].rare > 0.3) && KINDS[k].hp < 40);
-    if (walkers.length) for (let j = 0; j < r.ch; j++) { const k0 = walkers[(hashStr(r.id) + j * 7) % walkers.length], k1 = walkers[(hashStr(r.id) + j * 7 + 3) % walkers.length]; r.zone(MID - 6, MID + 5, Y(j, FL), { kinds: [k0, k1], max: 1, every: 300, from: 'edge', lv }); }
+    if (walkers.length) for (let j = 0; j < r.ch; j++) { const k0 = walkers[(hashStr(r.id) + j * 7) % walkers.length], k1 = walkers[(hashStr(r.id) + j * 7 + 3) % walkers.length]; r.zone(r.bays[j] ? Math.min(r.bays[j][0], MID - 6) : MID - 6, r.bays[j] ? Math.max(r.bays[j][1], MID + 5) : MID + 5, Y(j, FL), { kinds: [k0, k1], max: r.bays[j] ? 2 : 1, every: 300, from: 'edge', lv, deck: true }); }
   }
   else if (r.kind === 'vest' || r.kind === 'boss') { for (const x of [4, W - 5]) if (free(x)) r.ent('candle', x, F); }
 
@@ -692,7 +700,8 @@ export function buildRoom(r) {
     for (let t = 0; t < n; t++) { let fxx = X(i, 9 + Math.floor(R() * (CW - 18))); const k = 'feat' + Math.floor(R() * 6);
       // nothing stood in a trough, nor behind a stair or under a loft: it is moved along its bay to clear wall, or left out
       const busyAt = (c) => { for (let yy = Y(j, FL) - 10; yy < Y(j, FL); yy++) for (let xx = c - 4; xx <= c + 4; xx++) { const q = r.at(xx, yy); if (q === T.UP || q === T.DOWN || q === T.PLAT) return true; } return false; };
-      if (busyAt(fxx)) { let to = -1; for (const dx of [-5, 5, -8, 8, -11, 11, -14, 14, -17, 17]) { const c = fxx + dx; if (c >= X(i, 7) && c <= X(i, CW - 8) && !busyAt(c)) { to = c; break; } } if (to < 0) continue; fxx = to; }
+      if (busyAt(fxx)) { let to = -1; for (const dx of [-5, 5, -8, 8, -11, 11, -14, 14, -17, 17]) { const c = fxx + dx; if (c >= X(i, 7) && c <= X(i, CW - 8) && !busyAt(c)) { to = c; break; } }
+        if (to >= 0) fxx = to; else if (lofts[i]) { for (const [lx, ly] of lofts[i].tiles) set(lx, ly, T.AIR); r.ents = r.ents.filter((e) => e !== lofts[i].ent); lofts[i] = null; } }   // no clear wall in the bay: the showpiece stays and the loft goes
       if (!r.liquids.some((q) => fxx >= q.x0 - 2 && fxx <= q.x1 + 2)) r.feats.push({ k, x: fxx * TILE + 8, y: Y(j, FL) * TILE }); }
   }
   if(r.longStair&&r.id==='spire_9t'){

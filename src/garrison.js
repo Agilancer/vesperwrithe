@@ -7,7 +7,7 @@
 // id: the same garrison every visit, in the game, the checkers and the room editor alike (it is part of what the room's
 // code builds, so an edit made in the editor lies over it like any other list).
 // Pure data, like the rooms: node reads it too.
-import { TILE, T } from './rooms.js';
+import { TILE, T, ROOMS } from './rooms.js';
 import { KINDS } from './foes/index.js';
 
 export const DENSITY = 2.7;          // foes to a screen (640 x 360) of room, the design's own counted in
@@ -32,6 +32,7 @@ export function garrison(r) {
   const W = r.w, H = r.h, at = (x, y) => r.at(x, y), R = rng(hash(r.id + ':garrison'));
   const ents = r.ents || [], sentries = ents.filter((e) => e.type === 'foe');
   if (ents.some((e) => e.type === 'boss')) return 0;
+  if (!r.spawns.length && !sentries.length && (r.links || []).some((l) => ROOMS[l.to] && ROOMS[l.to].kind === 'boss')) return 0;   // the approach to a lord, designed with nothing in it, stays calm
   const screens = (W * H) / 900;
   if (screens < 1.3 && ents.some((e) => e.type === 'save' || e.type === 'warp')) return 0;   // a closet with a font or a wayring is a rest
   // ---- where a thing can stand: a floor or a ledge with three clear rows over it, out of the water

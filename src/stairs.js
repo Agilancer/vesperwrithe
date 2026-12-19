@@ -56,7 +56,7 @@ export function stairKit(r) {
       if (k === q.length - 1) return;
       let a = s.c, b = s.c; for (let i = 0; i < s.w; i++) { const x = s.c + s.d * i; if (r.at(x, top) === T.AIR) r.set(x, top, T.PLAT); a = Math.min(a, x); b = Math.max(b, x); }
       if (o.land) o.land(a, b, top);
-      if (o.post) { const px = s.c + s.d * Math.min(s.w - 1, 2); let fy = top + 1; while (fy < H && r.at(px, fy) === T.AIR && r.at(px - 1, fy) !== T.UP && r.at(px + 1, fy) !== T.DOWN) fy++; if (fy < H && r.at(px, fy) === T.SOLID && fy - top >= 5 && fy - top <= 13) o.post(px, top, fy); }   // a post only where it stands clear from the landing to the floor
+      if (o.post) { const px = s.c + s.d * Math.min(s.w - 1, 2); let fy = top + 1; while (fy < H && r.at(px, fy) === T.AIR && ![T.UP, T.DOWN].includes(r.at(px - 1, fy)) && ![T.UP, T.DOWN].includes(r.at(px + 1, fy))) fy++; if (fy < H && r.at(px, fy) === T.SOLID && fy - top >= 5 && fy - top <= 13) o.post(px, top, fy); }   // a post only where it stands clear from the landing to the floor
     });
     return end;
   };
@@ -81,6 +81,9 @@ export function unladder(r) {
   const inKeep = (x0, x1, y) => keep.some(([a, b, c, d]) => y >= b && y <= d && x1 >= a && x0 <= c) && ![...Array(x1 - x0 + 1)].every((_, i) => r.at(x0 + i, y) === T.PLAT);
   const kindOf = (u) => (r.pl || {})[u.a + ',' + u.y] || '';
   const stood = new Set();   // ledges a stair of ours ends on: a later stair may stand on them
+  const slope = (x, y) => r.at(x, y) === T.UP || r.at(x, y) === T.DOWN;
+  const headAt = (u) => slope(u.a - 1, u.y) || slope(u.b + 1, u.y);   // a flight arrives at this ledge: it is already the head of a stair
+  const footOn = (u) => { for (let x = u.a - 1; x <= u.b + 1; x++) if (slope(x, u.y - 1)) return true; return false; };   // a flight stands on it
   for (let pass = 0; pass < 10; pass++) {
     const runs = [];
     for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) if (r.at(x, y) === T.PLAT && r.at(x - 1, y) !== T.PLAT) { let b = x; while (b + 1 < W && r.at(b + 1, y) === T.PLAT) b++; if (b - x + 1 <= 8 && !(r.bm && r.bm[y * W + x]) && !(r.at(x - 1, y) === T.SOLID && r.at(b + 1, y) === T.SOLID)) runs.push({ a: x, b, y, id: x + ',' + y }); x = b; }
@@ -96,11 +99,18 @@ export function unladder(r) {
     // the floor it stands on: built floor (or a ledge one of our stairs ends on, or a broad deck) within twelve rows under
     // its lowest ledge, about its columns. A ladder hung in the air with no floor under it is left alone.
     const low = chain[0]; let from = -1;
-    for (let y = low.y + 1; y <= Math.min(H - 1, low.y + 14) && from < 0; y++) { let n = 0; for (let x = low.a - 10; x <= low.b + 10; x++) { if (r.at(x, y - 1) === T.SOLID) continue; if (r.at(x, y) === T.SOLID) n++; else if (r.at(x, y) === T.PLAT) { let a = x, b = x; while (r.at(a - 1, y) === T.PLAT) a--; while (r.at(b + 1, y) === T.PLAT) b++; if (b - a + 1 > 8 || stood.has(a + ',' + y)) n++; } } if (n >= 3) from = y; }
+    for (let y = low.y + 1; y <= Math.min(H - 1, low.y + 14) && from < 0; y++) { let n = 0; for (let x = low.a - 10; x <= low.b + 10; x++) { if (r.at(x, y - 1) === T.SOLID) continue; if (r.at(x, y) === T.SOLID) n++; else if (r.at(x, y) === T.PLAT) { let a = x, b = x; while (r.at(a - 1, y) === T.PLAT) a--; while (r.at(b + 1, y) === T.PLAT) b++; if (b - a + 1 > 8 || stood.has(a + ',' + y) || headAt({ a, b, y })) n++; } } if (n >= 3) from = y; }
     if (from < 0) { fail('no floor under it'); continue; }
     // where it goes: the first ledge that holds something, else its top
-    let ti = chain.length - 1; for (let i = 0; i < chain.length - 1; i++) if (holds(chain[i])) { ti = i; break; }
+    // (or that a flight already lands on or stands on: a ledge of a stair that is there is never taken)
+    // or that is the only way on to another ledge (a shelf with a chest off to one side): the stair stops there
+    const branch = (u) => runs.some((v) => !chain.includes(v) && v.y < u.y && u.y - v.y >= 2 && u.y - v.y <= 5 && Math.max(u.a - v.b, v.a - u.b) <= 3);
+    let ti = chain.length - 1; for (let i = 0; i < chain.length - 1; i++) if (holds(chain[i]) || headAt(chain[i]) || footOn(chain[i]) || branch(chain[i])) { ti = i; break; }
     const dest = chain[ti], gone = chain.slice(0, ti);
+    if (gone.length && from - dest.y >= 5 && headAt(dest) && !gone.some(holds)) {   // a stair already climbs to it: the rungs beside it go, and no second stair is built
+      for (const u of gone) { for (let x = u.a; x <= u.b; x++) r.set(x, u.y, T.AIR); if (r.pl) delete r.pl[u.a + ',' + u.y]; }
+      if (r.poles) r.poles = r.poles.filter((p) => !gone.some((u) => Math.abs(p.y1 - u.y * TILE) <= 4 && p.x / TILE >= u.a - 0.5 && p.x / TILE <= u.b + 1.5));
+      note('a stair is there already: rungs taken'); made++; continue; }
     if (from - dest.y < 5 || gone.length < 1) { skip('short: ' + gone.length + ' to take, rise ' + (from - dest.y)); continue; }
     const saved = gone.map((u) => [u, kindOf(u)]);
     for (const u of gone) { for (let x = u.a; x <= u.b; x++) r.set(x, u.y, T.AIR); }
@@ -118,8 +128,8 @@ export function unladder(r) {
         if (saved.some(([u]) => Math.abs(p.y1 - u.y * TILE) <= 4 && px >= u.a - 0.5 && px <= u.b + 1.5) && p.y0 >= top - 4) continue;
         if (p.y0 < top - 8) out.push({ ...p, y1: top }); }
       r.poles = out; }
-    const END = K.build(q, { land: (a, b, y) => { if (r.pl && kind) r.pl[a + ',' + y] = kind; (r.stairLands = r.stairLands || []).push([a, b, y]); },
-      post: (x, y0, y1) => { for (let y = y0 + 1; y < y1; y++) if (r.at(x, y) !== T.AIR || r.at(x - 1, y) === T.UP || r.at(x + 1, y) === T.DOWN) return; if (y1 - y0 > 12) return;
+    const END = K.build(q, { land: (a, b, y) => { (r.stairLands = r.stairLands || []).push([a, b, y]); },   // a landing is the area's own plain ledge (never the hung plank or winder it replaced)
+      post: (x, y0, y1) => { for (let y = y0 + 1; y < y1; y++) if (r.at(x, y) !== T.AIR || slope(x - 1, y) || slope(x + 1, y)) return; if (y1 - y0 > 12) return;
         if (r.kit) (r.poles = r.poles || []).push({ x: x * TILE + 6, y0: y0 * TILE + 6, y1: y1 * TILE }); else (r.feats = r.feats || []).push({ k: 'col', x: x * TILE + 8, y0: (y0 + 1) * TILE, y1: y1 * TILE, post: true }); } });
     for (let x = Math.min(END.c, dest.a); x <= Math.max(END.c, dest.b); x++) if (r.at(x, dest.y) === T.AIR) r.set(x, dest.y, T.PLAT);   // the top ledge reaches the head of the stair
     if (r.pl && kindOf(dest) && END.c < dest.a) { r.pl[END.c + ',' + dest.y] = kindOf(dest); delete r.pl[dest.a + ',' + dest.y]; }

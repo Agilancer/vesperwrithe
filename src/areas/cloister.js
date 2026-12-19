@@ -259,7 +259,7 @@ const ROOM = {
     K.solid(27, 61, 38, 62).up(15, 72, 12).down(24, 48, 13).solid(1, 48, 23, 49).solid(30, 48, 38, 49);
     const B = 'beam_ends_lilies';
     K.down(24, 36, 12).plat(21, 23, 36, B).down(8, 23, 13).solid(1, 23, 7, 24);   // the turret stair, the bell-frame gallery, the upper flight
-    K.plat(10, 14, 20, B).plat(16, 20, 17, B).plat(22, 26, 14, B).plat(16, 20, 11, B).plat(10, 14, 8, B).pole(10, 8, 23).pole(14, 8, 23).pole(16, 11, 23).pole(20, 11, 23).pole(22, 14, 36).pole(26, 14, 38).plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 17);
+    K.up(8, 22, 13).plat(21, 26, 10, B).pole(22, 10, 36).pole(26, 10, 38).down(18, 2, 8).plat(16, 17, 2, 'ringed_threshold'); trap(r, 17);   // a flight to the ringers' gallery on the bell frame, and a return to the hatch (it was five frames climbed like a ladder)
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 48, { dim: 0.4 }).band('lunette_frescoes', 1, 38, 73, { dim: 0.44 }).band('bell_gable', 1, 38, 23, { dim: 0.4, dx: 250 });
     K.prop('bgobj/bell_tower', 12, 48, { dim: 0.3 }).prop('extras/newel', 15, 73).prop('extras/newel', 36, 48).prop('extras/newel', 20.5, 36).prop('bell_pull', 34, 66)
       .prop('extras/torch_pitch', 8, 68).prop('extras/torch_pitch', 34, 42).prop('extras/web_corner', 2, 4).prop('extras/feathers', 34, 48).prop('swallow_nest', 30, 2, { at: 'top' });
@@ -273,8 +273,8 @@ const ROOM = {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 2, 38, 72);
     K.solid(1, 48, 14, 49).solid(25, 48, 38, 49).up(6, 47, 10).plat(16, 19, 38, 'acanthus_corbels').plat(18, 21, 34, 'fallen_shaft').up(22, 33, 11).solid(33, 23, 38, 24);
-    K.down(14, 60, 13).plat(9, 13, 60, 'acanthus_corbels').plat(16, 19, 56, 'fallen_shaft').plat(16, 19, 52, 'acanthus_corbels'); trap(r, 28);   // the short way home from the Warden: down onto the Long Gallery's balcony
-    K.pole(16.2, 38, 48).pole(19, 38, 48).pole(21, 34, 48).pole(16.2, 52, 60).pole(19, 52, 73).pole(9.2, 60, 73);
+    K.down(14, 60, 13).plat(9, 13, 60, 'acanthus_corbels').up(13, 59, 12); trap(r, 28);   // the short way home from the Warden: down onto the Long Gallery's balcony
+    K.pole(16.2, 38, 48).pole(19, 38, 48).pole(21, 34, 48).pole(9.2, 60, 73);
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).wall('belgian_black', 1, 50, 38, 74, 0.62).band('blind_trefoil', 1, 38, 48, { dim: 0.42 }).band('lily_frieze', 1, 38, 23, { dim: 0.44 }).band('columbarium', 1, 38, 73, { dim: 0.42 });
     K.prop('bgobj/mourning_monument', 8, 48, { dim: 0.1 }).prop('bgobj/weeping_muse', 32, 48, { dim: 0.1 }).prop('bgobj/memorial_obelisk', 20, 73, { dim: 0.2 }).prop('monk_statue', 36, 23).prop('brazier', 34.5, 23)
       .prop('extras/newel', 6, 48).prop('extras/newel', 27, 73).prop('votive_slab', 12, 48).prop('pricket_stand', 30, 48).prop('extras/sconce_candle', 4, 40).prop('extras/sconce_candle', 36, 16).prop('extras/crack_star', 20, 40);
