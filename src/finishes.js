@@ -4,6 +4,7 @@ export const finishes = {
   barbican: ['granite', 'gate', '#191723', '#353343', '#56516a', '#89879a', '#ad8155'],
   chainmarket: ['iron', 'scale', '#1e1722', '#403241', '#695155', '#9d8266', '#d2ab63'],
   cinder: ['clinker', 'vent', '#201823', '#432628', '#6a3a31', '#a65637', '#ed8932'],
+  rookeries: ['oak', 'frame', '#1e1822', '#3d2e32', '#675050', '#9a8070', '#c09c6f'],
   barracks: ['iron', 'shield', '#1b1924', '#342e3c', '#505265', '#887e76', '#c19560'],
   approach: ['granite', 'gate', '#151827', '#2d3048', '#454968', '#7e7b96', '#c79156']
 };
