@@ -159,6 +159,10 @@ const ROOM = {
     K.candles(23, 6, 110);
     K.ent('sign', 26, 23, { text: 'THE SILT SUMP IS UNDER THIS FLAP.' });
     K.foe('drowned', 101, 23);
+    // The unloading sling lets him leave the high quay without dropping
+    // onto the chainback. Its lower end meets the fender of the pier.
+    hung(K, 65, 69, 17, 'whp_chain_pallet');
+    K.prop('sf_salt_sacks', 66.5, 17);
     K.foe('chainback', 66, 23);   // broke its mooring chain: between the gangway and the piers
   },
   // The Silt Sump: the bottom of the wharf, a sunk hulk's deck under the piles' flap and crates up her west side and a gangway down her east
