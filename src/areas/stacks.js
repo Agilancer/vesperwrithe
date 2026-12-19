@@ -70,6 +70,7 @@ const ROOM = {
     K.prop('bindery_press', 30, 23).prop('sewing_frame', 36, 23).prop('paper_reams', 42, 23).prop('large/scriptorium_desk', 54, 21).prop('ink_cask', 66, 23).prop('quill_board', 70, 17).prop('extras/ink_spill', 64, 23).prop('coal_scuttle', 6, 23).hang('hang_lamp_brass', 30, 2).hang('hang_lamp_brass', 68, 2);
     K.candles(23, 8, 28, 72);
     K.foe('scribe', 55, 21);
+    K.foe('gorehide', 26, 23);   // and what got in among the hides: a gorehide between the presses
   },
   // The Porter's Lodge: a small room between the hall, the reading court and the globe room. A candle-page keeps it.
   stacks_1w(r, K) {
@@ -97,6 +98,7 @@ const ROOM = {
     K.prop('large/map_table_rack', 30, 23, { dim: 0.08 }).prop('atlas_stand', 8, 23).prop('map_rolls_pegs', 10, 17).prop('unrolled_scroll', 14, 23).hang('hung_globe_lamp', 30, 8, { at: 'top' });
     K.candles(23, 5, 26);
     K.foe('inkshade', 28, 15);
+    K.foe('rimehowl', 12, 23);   // a rimehowl in from the cold court, by the atlas stand
   },
   // The Globe Room: the giant globe on its stand, and a wardrobe that is not one.
   stacks_1z(r, K) {
@@ -105,6 +107,7 @@ const ROOM = {
     K.prop('large/giant_globe', 20, 23).prop('telescope_tripod', 8, 23).prop('barometer', 32, 17).prop('chaise', 32, 23).hang('star_mobile', 30, 2);
     K.candles(23, 12, 28);
     K.foe('armoire', 25, 23);
+    K.foe('duskrend', 14, 23);   // a duskrend under the painted stars, by the telescope
   },
   // The Reading Court: two storeys outside the librarian's door, a gallery deck with a stair-well in it, two flights
   // down past a landing. Quiet: a place to come back to.

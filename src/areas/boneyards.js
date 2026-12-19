@@ -67,6 +67,7 @@ const ROOM = {
     K.ent('sign', 20, 23, { text: 'LYCH ROW. THE DEAD OF PHOBOS LIE EAST OF THIS GATE. THE LANTERN WATCH KEEPS THE ROWS.' }).ent('sign', 52, 23, { text: 'THE BONE-HOLE.' }).ent('brazier', 60, 23).ent('brazier', 102, 23);
     K.ent('vessel', 130, 17, { what: 'life', id: r.id });   // on the pent roof, in sight from the row
     K.foe('risen', 38, 23).foe('boneguard', 84, 19).foe('gravehound', 110, 23);
+    K.foe('duskrend', 146, 23);   // a duskrend out of the Rookeries hunts the dark end of the row, under the yews
   },
   // The Charnel Gate's lodge: quiet. The Ashwardens' gate east to the Mages' Rise, the fee board, the watch box; the
   // flap of the Sunken Way in its floor.
@@ -76,6 +77,7 @@ const ROOM = {
     K.prop('large/lg_watch_box', 12, 23, { dim: 0.15 }).prop('sw_fee_board', 20, 17).prop('sw_register_box', 6, 17).prop('sw_watch_lantern', 34, 14).prop('sf_mourning_bench', 22, 23).prop('extras/ex_lettered_lintel', 36, 17);
     K.candles(23, 17, 36);
     K.ent('sign', 24, 23, { text: 'THE CHARNEL GATE. THE SUNKEN WAY GOES DOWN TO THE ASHWARDENS\' POSTERN.' });
+    K.foe('gorehide', 12, 23);   // the gate's chained beast, its chain broken, by the watch box
   },
   // The postern yard: the foot of the Sunken Way, beside the Ashwardens' postern over the Barracks. One of the old
   // knights lies in its clay.
@@ -99,7 +101,7 @@ const ROOM = {
       .prop('sf_yew_stump', 40, 23).prop('sf_wreath_stake', 44, 23).prop('sf_roofed_cross', 58, 17).prop('sf_bedhead_board', 64, 17).prop('sf_iron_cross', 70, 17).prop('sf_headboard_mound', 80, 17).prop('sf_urn_pedestal', 95, 17)
       .prop('sf_grave_rail', 108, 23).prop('sf_grave_lantern', 104, 23).prop('extras/ex_grave_lantern', 46, 23).prop('sx_toppled_board', 74, 17).prop('sx_clods', 62, 17).prop('extras/ex_frost_hollow', 34, 23);
     K.ent('sign', 24, 23, { text: 'THE YEW WALK.' }).ent('sign', 47, 23, { text: 'THE TIERS. CLIMBED FROM THE CHARNEL GATE.' }).ent('chest', 51, 23, { item: 'gold', id: r.id });
-    K.foe('gravehound', 34, 23).foe('bonewitch', 76, 17).foe('risen', 66, 17);
+    K.foe('rimehowl', 30, 23).foe('bonewitch', 76, 17).foe('risen', 66, 17);   // a rimehowl lairs in the frost hollow under the yews
     K.foe('pestwarden', 41, 23);   // one of the Charnel Watch walks the avenue under the tiers
   },
   // The Bone-Hole: the charnel house's undercroft, where the rows are emptied to. The coffin loft under the flap and
