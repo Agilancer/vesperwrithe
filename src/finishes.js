@@ -22,5 +22,6 @@ export const finishes = {
   armoury: ['iron', 'shield', '#141725', '#252f40', '#424d60', '#787f8d', '#c19357'],
   oubliette: ['granite', 'grate', '#11101b', '#282631', '#41404c', '#656270', '#977451'],
   foundry: ['clinker', 'vent', '#200f19', '#411f23', '#6a3026', '#985339', '#eb7a36'],
-  conservatory: ['moss', 'fern', '#111b22', '#263436', '#405046', '#75876a', '#a49356']
+  conservatory: ['moss', 'fern', '#111b22', '#263436', '#405046', '#75876a', '#a49356'],
+  menagerie: ['oak', 'horn', '#1f1420', '#382630', '#5b3935', '#916449', '#b48952']
 };
