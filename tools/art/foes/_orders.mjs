@@ -72,7 +72,7 @@ function stamp(L,q,rows,pal,dx,dy,lag=0){
 function dress(it,o,act,phase){
  const {img,ox,oy}=it,g=it.rig?.g;
  const a=g?.hip||g?.H,n=g?.neck||g?.N;
- if(!a||!n||!Number.isFinite(n[0])||n[1]>a[1]-4)return it;
+ if(!a||!n||!Number.isFinite(n[0])||(n[1]>a[1]-4&&o.cut!==6))return it;
  const X=92,Y=142,L=new Img(254,202),layer=new Img(254,202),pal=colors(o);
  const at=q=>add(q,X,Y),neck=at(n),hip=at(a),sh=at(g.shN||g.armN?.sh||add(n,-2,3));
  const heavy=o.style==='plate'||o.style==='warden',drift=r(Math.sin(phase)*2+(act?4:0));
@@ -124,6 +124,20 @@ function dress(it,o,act,phase){
     stamp(layer,hip,['.cde..cdc','cdeehhdec','cdbbihccb','abbaaabb','..ba..ab','..ab..ab','..b....a'],pal,-8,-3,-drift);
    }else if(o.cut>=20)draw(sh,'epaulet',-5,-2);
    if(g.armN?.el)draw(at(g.armN.el),'cuff',-3,-1);
+  }else if(o.style==='bone'){
+   // Split, overlapping bone lamellae. Leave the centre open on the crawlers.
+   stamp(layer,sh,['....6554','..6554321','.654321121','5432165432','321654322','..543211','..32154','....43'],pal,-7,-4);
+   if(o.cut>=17){
+    draw(hip,'rag',-5,-2,-drift);
+    draw(hip,'links',-6,-3);
+    draw(sh,'chain',-2,1);
+   }
+   if(o.motif==='hood')draw(neck,'hood',-8,-11);
+  }else if(o.style==='veil'){
+   stamp(layer,sh,['....edcd','..edcbbed','.edbbababa','edba..bab','cba..cb.a','ca..cb..a','ba..b...','a...b','....a'],pal,-8,-2,-drift);
+   draw(neck,'chain',-2,2);
+   if(o.cut>19)draw(hip,'rag',-5,-1,-drift);
+   if(o.motif==='hood')draw(neck,'hood',-8,-12);
   }else draw(hip,'belt',-5,-1);
   draw(sh,'cloth',-7,-4);
  }
@@ -139,13 +153,18 @@ function dress(it,o,act,phase){
 // Key the torso and supporting limbs around both grounded feet. Original
 // weapon attachments, grip solutions and secondary bones stay on that rig.
 function key(it,o,move,i){
- const rig=it.rig;if(!rig?.render||!rig.p.hip)return it;
+ const rig=it.rig;if(!rig?.render)return it;
+ if(!rig.p.hip){
+  if(o.style!=='veil')return it;
+  const p={...rig.p,lean:(rig.p.lean||0)+[0,-1,-3,-2,2,4,2,1,0][i],flap:i*.8};
+  const F=rig.render(p);return {img:F.img,ox:F.ox,oy:F.oy,rig:{...rig,g:F.g,p}};
+ }
  const p={...rig.p}, ph=rig.mode==='city';
  const low=/reap|sweep|quake|hook|nick/.test(move),up=/rise|lift|wheel/.test(move);
  const cast=/bolt|volley|javelin|hatchet|toll|rally|spell|flare|shard|curse|spike|dart|cinder|gale|breath|sting/.test(move);
  const shift=[0,-1,-3,-2,2,4,3,1,0][i],sink=[0,2,low?6:up?7:3,4,low?6:2,up?-1:4,3,2,0][i];
  const tilt=[0,-5,-13,-5,10,16,10,5,0][i];
- p.hip=add(p.hip,shift,(ph?1:-1)*sink);
+ p.hip=add(p.hip,shift,(ph?1:-1)*(o.cut===6?Math.min(2,sink):sink));
  p.lean=(p.lean||0)+tilt*(cast?.48:1);
  p.tw=(p.tw||0)+tilt*.06;
  if(p.w!==undefined){
@@ -175,7 +194,7 @@ function effect(o,move,i,L,X,Y,hand){
  const pal=colors(o),t=i-4;
  const shot=projectiles[move],ground=/quake|spike|rally/.test(move),wave=/toll|spell|breath|gale|sting/.test(move);
  const fx=new Img(L.w,L.h);
- if(o.style==='robe'&&i>0&&i<=4){
+ if((o.style==='robe'||o.style==='veil')&&i>0&&i<=4){
   const sigil=move==='curse'||move==='sting'?['...f...f','..edeeede','.ed..f..de','de..fff..ed','.ed..f..de','..edeeede','...e...e']:move==='spike'||move==='shard'?['...6','..565','.54f45','54fff45','.54f45','..565','...6']:['....f','..ddedd','.de...ed','.e..f..e','ff.fff.ff','.e..f..e','.de...ed','..ddedd','....f'];
   stamp(L,hand,sigil,pal,1,-5);
   if(i===2||i===3)stamp(L,hand,gear.rune,pal,4,-13);
@@ -338,4 +357,33 @@ candlepage ember cloth 12 swing flare cinder hook
 doll garnet brooch 9 lunge nick curse rise
 marionette ash links 13 kick wheel ram sting
 ballerina violet brooch 17 spin wheel gale lift
+`);
+group('bone',`
+bonelobber ash links 12 throw dart hook nick
+knitbones moss rag 9 claw fang clout spike
+bonespear garnet braid 18 thrust pin rise sweep
+bonearcher moss hood 17 shoot bolt volley stock
+boneshield brass scale 24 bash ram pin sweep
+bonegiant ivory spine 29 smash split quake lift
+bonecrawler night rag 6 lunge fang nick hook
+bonecantor violet fins 29 cast spell curse spike
+bonesabre blue crest 17 slash rise pin nick
+risen ash rag 14 attack fang clout rise
+ashrisen ember cuff 13 attack cinder fang hook
+plaguedead moss hood 21 attack sting curse sweep
+hanged night links 20 attack hook wheel curse
+burnt garnet rag 13 attack flare fang cinder
+drowned teal links 22 attack gale hook sting
+`);
+group('veil',`
+shade night rag 17 grasp fang sting curse
+banshee violet braid 25 wail gale spell toll
+wraith ash hood 34 reap hook curse reap
+lanternghost brass links 20 swing flare wheel cinder
+headless garnet scale 17 bowl hook dart ram
+chorister ivory brooch 19 sing spell toll shard
+fettered blue links 23 lash wheel hook sting
+waltzer violet epaulet 21 spin rise gale wheel
+shroud ash rag 15 wrap curse clout nick
+inkshade night cloth 18 flick dart curse spike
 `);
