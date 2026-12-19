@@ -1,3 +1,5 @@
+import { finishes } from './finishes.js';
+import { lining } from './craft.js';
 // One pre-baked plate per district, at native scale. Keep only three in memory.
 // Interiors use the existing wall as mortar and the existing floor as a footing.
 import { stonework } from './stonework.js';
@@ -117,7 +119,8 @@ export function furnish(g,r,sx,opacity) {
   }else if((high||custom&&!r.kit)&&!open(r)){
     g.globalAlpha=1;
     g.fillStyle='#100d1f';g.fillRect(0,0,1024,r.h*16);
-    for(let row=0;row<r.h;row++){
+    if(finishes[r.theme]){g.fillStyle=spec[7]?.[0]||'#211a30';g.fillRect(0,0,1024,r.h*16)}
+    else for(let row=0;row<r.h;row++){
       for(let x=-((row*27)%59);x<r.w*16;){
         const a=Math.imul((seed+x+row*32771)^421,2654435761)>>>0;
         const w=34+(a%31), y=row*16;
@@ -131,6 +134,7 @@ export function furnish(g,r,sx,opacity) {
     }
     g.globalAlpha=custom?.8:.87;
   }
+  if(!r.kit&&!outside&&!open(r))lining(g,r,sx);
   if(custom&&!r.kit&&!outside)stonework(g,r,sx,p,seed,spec);
   const sill=(cx,y)=>{
     for(let n=0;n<6;n++){
