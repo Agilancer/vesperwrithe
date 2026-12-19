@@ -212,9 +212,10 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
    for(let i=0;i<w;i++)px(x+pick(w)-w/2,y+pick(h),A[2+pick(3)])
  };
  const kit={N,E,P,I,W,B,G,D,C,T,pick,box,line,poly,px,circle,star,ring,wheel,chain,pier,arch,emblem,sentry,dais,bar,post,oval,both,jewel,spark,mix};
+ let annex;
  function centerpiece(){
    arch(160,266,127,277,false);
-   if(panel)panel(kit);
+   if(panel)annex=panel(kit);
    if(device==='sentinel'){
      for(let j=-2;j<=2;j++)line(160+j*28,385+abs(j)*19,160+j*28,529,T[1]);
      circle(160,358,58,T[0]);star(160,358,24,76,45,B[2]);ring(160,358,50,B[4]);ring(160,358,45,B[3]);
@@ -295,6 +296,7 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
    circle(x+8,319,2,B[4])
  }
  standard(784,false);standard(880,true);
+ if(annex)annex();
  return N;
 }
 for(const k of process.argv.length>2?process.argv.slice(2):Object.keys(commissions)){

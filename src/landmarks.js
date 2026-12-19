@@ -1,5 +1,6 @@
 // One pre-baked plate per district, at native scale. Keep only three in memory.
 // Interiors use the existing wall as mortar and the existing floor as a footing.
+import { stonework } from './stonework.js';
 import { commissions } from './districts.js';
 const plates = new Map();
 export function prepared(r) {
@@ -39,6 +40,7 @@ function bayOf(r,i,j) {
   if(commissions[r.theme][3]==='studio'){
     const fit=commissions[r.theme][8]?.[r.id.split('_')[1]]?.[i];
     if(fit!=null)return +fit;
+    if(r.inner&&!r.kit)return j===r.ch-1?6:5;
     const solo=commissions[r.theme][6];
     if(j===r.ch-1&&i===Math.floor(r.cw/2)&&r.id===r.theme+'_'+solo)return 1;
     if(r.kind==='boss')return i%2?3:2;
@@ -94,6 +96,7 @@ export function furnish(g,r,sx,opacity) {
     }
     g.globalAlpha=custom?.8:.87;
   }
+  if(custom&&!r.kit)stonework(g,r,sx,p,seed,spec);
   const sill=(cx,y)=>{
     for(let n=0;n<6;n++){
       const w=76-n*10;
@@ -145,7 +148,10 @@ export function furnish(g,r,sx,opacity) {
     const bay=(at,b)=>strip(at-80,bottom-256,b?480:320,160,256);
     const banner=(at,b)=>strip(at-48,y+42,b?832:736,96,202);
     const shrine=()=>strip(center-160,bottom-288,0,320,288);
-    const pillar=at=>strip(at-32,bottom-288,640,64,288);
+    const pillar=at=>{
+      if(custom&&r.feats?.some(f=>f.k==='col'&&Math.abs(f.x-at)<64&&f.y1>y&&f.y0<bottom))return;
+      strip(at-32,bottom-288,640,64,288);
+    };
     if(custom){
       g.globalAlpha=opacity ?? (r.kit ? .70 : .83);
       // Low counting rooms and half-height lofts need a short opening.
