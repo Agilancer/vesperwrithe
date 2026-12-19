@@ -100,6 +100,7 @@ const ROOM = {
       .prop('sf_grave_rail', 108, 23).prop('sf_grave_lantern', 104, 23).prop('extras/ex_grave_lantern', 46, 23).prop('sx_toppled_board', 74, 17).prop('sx_clods', 62, 17).prop('extras/ex_frost_hollow', 34, 23);
     K.ent('sign', 24, 23, { text: 'THE YEW WALK.' }).ent('sign', 47, 23, { text: 'THE TIERS. CLIMBED FROM THE CHARNEL GATE.' }).ent('chest', 51, 23, { item: 'gold', id: r.id });
     K.foe('gravehound', 34, 23).foe('bonewitch', 76, 17).foe('risen', 66, 17);
+    K.foe('pestwarden', 41, 23);   // one of the Charnel Watch walks the avenue under the tiers
   },
   // The Bone-Hole: the charnel house's undercroft, where the rows are emptied to. The coffin loft under the flap and
   // the steps of stacked coffins to it; a low vault east to the Range, the crypt's flap in its floor.
@@ -192,7 +193,7 @@ const ROOM = {
       .prop('extras/ex_pyre_cresset', 37, 40).hang('sc_ember_pot', 34, 2).hang('sc_pall_pole', 8, 25);
     K.candles(48, 3, 20);
     K.ent('chest', 8, 23, { item: 'gold', id: r.id });
-    K.foe('necromancer', 30, 45).foe('boneguard', 20, 48);
+    K.foe('necromancer', 30, 45).foe('pestwarden', 9, 48);   // one of the Charnel Watch keeps the burning floor
   },
   // The Sexton's Bell Tower: three storeys. Two flights and a landing from the terrace's door to the Warden's; the
   // ringers' ladder on up through their floor to the passing bell and what the ringers keep. Its foot has a trap, down onto Lych Row.

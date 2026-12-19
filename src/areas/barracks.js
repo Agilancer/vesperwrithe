@@ -130,6 +130,7 @@ const ROOM = {
       .prop('sc_f_cresset', 20, 23).prop('sc_f_cresset', 52, 11).prop('sc_f_cresset', 122, 23).prop('sc_f_sack_stack', 92, 23).prop('sc_f_water_cask', 142, 17).prop('sc_x_picket', 30, 23).prop('extras/ex_bird_lime', 74, 11).prop('sc_f_lantern_post', 152, 17).prop('sc_f_tool_post', 106.5, 23);
     K.ent('chest', 154, 17, { item: 'arms', id: r.id });
     K.foe('sergeant', 28, 23).foe('redbow', 150, 17).foe('redspear', 128, 23);
+    K.foe('vowblade', 72, 11);   // a sworn blade keeps the bastion's crown, east of the bell tower's door
     r.scen = { type: 'vigil', title: 'HOLD THE WALL', text: 'THE WATCH COMES UP EVERY STAIR. HOLD THE WALL UNTIL THE BELL.', time: 1500, pool: ['redspear', 'redsword', 'redshield'], points: [P(22, 23), P(70, 11), P(124, 23), P(150, 17)], max: 3, every: 90 };
   },
   // The Bell Tower: the curfew bell's turret. Two flights from the wall-walk's trap to the bell chamber; across the
@@ -190,6 +191,7 @@ const ROOM = {
     K.candles(48, 3, 30);
     K.ent('chest', 3, 28, { item: 'gold', id: r.id });
     K.foe('redhalberd', 24, 48);
+    K.foe('vowblade', 7, 28);   // the General's oath-knight on the landing, before the strongbox
   },
 };
 const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n = K.H - 2 - f; if (n <= 0 || n > 12) continue; if (l.dir === 'W') K.solid(1, f, 4, K.H - 3).down(5, f, n, K.H - 3); else if (l.dir === 'E') K.solid(K.W - 5, f, K.W - 2, K.H - 3).up(K.W - 5 - n, K.H - 3, n, K.H - 3); } };
