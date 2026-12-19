@@ -21,6 +21,7 @@ import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
 import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft } from './audio.js';
 import { makeTitle } from './title.js';
+import { applySecret } from './secrets.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
 import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
@@ -305,7 +306,8 @@ function loop(now) {
 }
 function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it is kept in, new or taken up again, and its name
   useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
-  unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
+  const secret = fresh ? applySecret(G.save, name) : null;   // a name that starts the journey otherwise (src/secrets.js)
+  unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else if (secret && secret.room) warpTo(secret.room); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
   if (Q.get('arena')) { const r = testArena(Q.get('arena')); if (r) goRoom(r.id); }   // a boss's arena on its own, for trying it
   if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
   if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out
@@ -333,6 +335,6 @@ async function boot() {
   window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
   try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
   titleScreen.setReady([0, 1, 2].map((i) => loadSave(i)));
-  if (Q.has('play')) start(+Q.get('slot') || 0, Q.get('play') === 'new');
+  if (Q.has('play')) start(+Q.get('slot') || 0, Q.get('play') === 'new', (Q.get('name') || '').toUpperCase());   // ?play=new&name=666 tries a secret
 }
 boot();
