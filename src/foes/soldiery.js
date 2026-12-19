@@ -128,12 +128,41 @@ function drawAngled(ctx, s, sx, sy, F) { if (!s.stuck) s.ai = angIx(s.vx, s.vy, 
 
 // ------------------------------------------------------------------------------------------ the kinds' own drill
 const B = {};
+// Alternate high and low lines. Punish a retreat with a committed thrust,
+// and catch a jump with the rising cut. Keep the facing locked after the tell.
+const forms = {
+  redsword: ['impale', 'reap', 'attack', 'rising'],
+  redshield: ['attack', 'rising', 'impale', 'reap'],
+  redhalberd: ['attack', 'reap', 'rising', 'impale'],
+  redspear: ['attack', 'reap', 'rising'],
+  watchman: ['reap', 'impale', 'attack', 'rising'],
+  sergeant: ['attack', 'rising', 'reap', 'impale'],
+  ironsword: ['rising', 'attack', 'impale', 'reap'],
+  ironhalberd: ['reap', 'attack', 'rising', 'impale'],
+};
+function duel(e, F, cd) {
+  const list = forms[e.kind];
+  if (!list) { play(e, F, 'attack'); e.cd = F.irnd(...cd); return; }
+  const turn = e.form || 0, distance = Math.abs(F.dx(e));
+  let move = list[turn % list.length];
+  if (!F.p.onGround && F.dy(e) < -10) move = 'rising';
+  else if (distance > reach(e, F, move) + 2 && list.includes('impale')) move = 'impale';
+
+  if (move === e.lastForm) move = list[(list.indexOf(move) + 1) % list.length];
+  if (distance < 35) move = 'check';
+  play(e, F, move, e.kind === 'redspear' && move === 'attack' ? 'poke' : move);
+  if (e.anim !== move) return;
+  e.form = turn + 1; e.lastForm = move;
+  e.cd = F.irnd(...cd);
+  if (e.state === 'poke') e.at = 9;
+}
+
 // a soldier of the line: in to his weapon's reach, and the blow when he is level with him
 const line = (cd = [55, 85], o = {}) => (e, F) => {
   if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), r = reach(e, F, 'attack');
   if (o.call && o.call(e, F)) return;
   if (close(e, F, r - (o.slack ?? 6))) return; F.face(e);
-  if (e.cd <= 0 && level(e, F, o.up ?? 36) && adx < r + 4) { play(e, F, 'attack'); e.cd = F.irnd(cd[0], cd[1]); }
+  if (e.cd <= 0 && level(e, F, o.up ?? 36) && adx < r + 4) duel(e, F, cd);
 };
 // a shield kept square to him: blows from the front ring off it unless heavy, a crush or a spell
 const shield = (p = 1) => (e, dmg, a, F) => {
@@ -162,19 +191,18 @@ function force(e, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state
 function tell(e, F, k, n, tip) { F.telegraph(e, k, n, { tip }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
 // Spearman: a quick poke, then a held breath and the long lunge; a hop and a thrust at a man in the air; too close, he
 // gives ground and the point comes at once
-const SPEAR = [34, -44, 33, 9], SPEAR_UP = [25, -89, 21, 21];   // the point at his breast; up at a man in the air
 B.redspear = { poise: 0.15,
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), dy = F.dy(e), r = reach(e, F, 'attack');
     if (!F.p.onGround && dy < -20 && dy > -90 && adx < r + 10 && e.t >= (e.aaT || 0)) { F.face(e); if (play(e, F, 'hopthrust', 'aa')) { e.hopd = 0; e.dl = 0; e.aaT = e.t + 80; e.cd = Math.max(e.cd, 40); } return; }
     if (adx < 24 && level(e, F, 40) && e.t >= (e.brT || 0)) { e.brT = e.t + 70; if (F.hopBack(e, 0.85)) { e.mv.after = (q) => { q.cd = Math.min(q.cd, 4); }; return; } }
     if (close(e, F, r - 6)) return; F.face(e);
-    if (e.cd <= 0 && level(e, F, 36) && adx < r + 4 && play(e, F, 'attack', 'poke')) { e.at = 9; e.cd = F.irnd(55, 85); }
+    if (e.cd <= 0 && level(e, F, 36) && adx < r + 4) duel(e, F, [55, 85]);
   },
   poke(e, F) { if (F.frame(e) < 5) return; F.face(e); if (level(e, F, 36) && Math.abs(F.dx(e)) < reach(e, F, 'attack') + 30) { force(e, 'attack', 'lunge'); e.sp = 0; } else rest(e, F); },
   lunge(e, F) {
     const i = F.frame(e);
-    if (i === 2 && !e.sp && !e.tg) { tell(e, F, 'glint', F.irnd(14, 24), SPEAR); e.sp = -1; }
+    if (i === 2 && !e.sp && !e.tg) { tell(e, F, 'glint', F.irnd(14, 24), F.an(e).hit[3]); e.sp = -1; }
     if (i >= 3 && i <= 4) { if (e.sp <= 0) { e.sp = 3.4; F.trail(e, 12); F.sfx('dash'); } stepBy(e, F, e.face * e.sp); e.sp *= 0.88; }
     if (F.done(e)) rest(e, F, Math.max(e.cd, F.irnd(40, 65)));
   },
@@ -182,7 +210,7 @@ B.redspear = { poise: 0.15,
   // feet and the spear driven up through his fists; he comes down point level, holding the last frame till he lands
   aa(e, F) {
     const i = F.frame(e);
-    if (i === 1 && !e.dl) { e.dl = 1; tell(e, F, 'glint', 10, SPEAR_UP); }
+    if (i === 1 && !e.dl) { e.dl = 1; tell(e, F, 'glint', 10, F.an(e).hit[3]); }
     if (i === 2 && e.ground && !e.hopd) { e.hopd = 1; F.jump(e, 4.8, e.face * 0.7); F.sfx('jump'); }
     if (F.done(e) && e.ground) { e.hopd = 0; play(e, F, 'land', 'aaland'); F.spawnFx('dust', e.x, e.y); } else if (F.done(e)) e.at--;
   },
@@ -197,7 +225,7 @@ B.redshield = { poise: 0.3,
     if (e.counter && e.cd <= 0 && adx < 48 && level(e, F, 40)) { bulwark(e, F); return; }
     const march = e.cd > 0 && adx > 28 && adx < 170 && level(e, F, 50);
     if (close(e, F, march ? 28 : r - 6)) { if (march) e.want = 0; return; } F.face(e);
-    if (e.cd <= 0 && level(e, F, 36) && adx < r + 4) { play(e, F, 'attack'); e.cd = F.irnd(40, 65); }
+    if (e.cd <= 0 && level(e, F, 36) && adx < r + 4) duel(e, F, [50, 65]);
   },
   guard(e, dmg, a, F) {
     const front = sgn(F.p.x - e.x) === e.face, up = IDLE[e.state] || e.state === 'block';
@@ -207,7 +235,7 @@ B.redshield = { poise: 0.3,
     play(e, F, 'block'); e.blocks = (e.blocks || 0) + 1; e.kb = -e.face * 1.2; if (e.blocks >= 2) { e.blocks = 0; e.counter = true; e.cd = 0; } return false;
   },
   block(e, F) { if (e.at > 14) { if (e.counter && Math.abs(F.dx(e)) < 48) bulwark(e, F); else rest(e, F); } },
-  gbreak(e, F) { if (F.frame(e) === 1 && !e.tgk) { e.tgk = 1; tell(e, F, 'heavy', 22, [8, -44, 28, 42]); } shove(e, F, 2.6); if (F.done(e)) { force(e, 'attack', 'drive'); e.sp = 0; } },
+  gbreak(e, F) { if (F.frame(e) === 1 && !e.tgk) { e.tgk = 1; tell(e, F, 'heavy', 22, F.an(e).hit[2]); } shove(e, F, 2.6); if (F.done(e)) { force(e, 'attack', 'drive'); e.sp = 0; } },
   drive(e, F) { shove(e, F, 3); if (F.done(e)) { force(e, 'idle', 'recover'); e.rt = 0; e.behind = 0; } },
   recover(e, F) { if (sgn(F.dx(e)) !== e.face) { if (++e.behind >= 26) { e.face = -e.face; e.behind = 0; } } else e.behind = 0; if (++e.rt > 36) rest(e, F, Math.max(e.cd, 20)); },
 };
