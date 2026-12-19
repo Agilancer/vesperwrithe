@@ -65,7 +65,7 @@ function bayOf(r,i,j) {
   if(r.theme==='spire'&&(choice===1||choice===4))return 3;
   return (choice===1||choice===4) && (r.kind==='warp'||r.kind==='save'||r.kind==='relic'||i>0) ? 0:choice;
 }
-export function furnish(g,r,sx) {
+export function furnish(g,r,sx,opacity) {
   const p = plates.get(r.theme);
   if (!p?.done || !p.im) return;
   const seed = phase(r.id);
@@ -147,7 +147,7 @@ export function furnish(g,r,sx) {
     const shrine=()=>strip(center-160,bottom-288,0,320,288);
     const pillar=at=>strip(at-32,bottom-288,640,64,288);
     if(custom){
-      g.globalAlpha=r.kit?.70:.83;
+      g.globalAlpha=opacity ?? (r.kit ? .70 : .83);
       // Low counting rooms and half-height lofts need a short opening.
       const vent=['chainmarket_k','chainmarket_m','cinder_m','cinder_o'].includes(r.id);
       const loft=['rookeries_d','rookeries_f','rookeries_h'].includes(r.id);
