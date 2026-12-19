@@ -114,7 +114,7 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
     .prop('sack_pile', 56, F, { layer: 'front' }).prop('barrel_pair', 113.5, F, { layer: 'front' }).prop('extras/cabbage_leaves', 47, F).prop('extras/straw_scatter', 94, F).prop('extras/rain_puddle', 66, F).prop('extras/hopscotch', 4, F);
   sign(K, 'hanging_sign', 13, F, 41);
   for (const [who, x, y] of [['garrick', 9, F], ['stevie', 23, F], ['wren', 51, F], ['lily', 65, 21], ['zafir', 78, 21], ['jamie', 93, F], ['fortunato', 106, F]]) K.ent('folk', x, y, { who });
-  K.ent('sign', 13, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.', lift: 30 });   // read under its board, the slip hung clear of the heads of the knot by the door
+  K.ent('sign', 4, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.' });   // read under its board by the door, clear of the knot of traders and their own words
   K.ent('chest', 80, 14, { item: 'gold' });     // at the gallery's far end, behind the turret's corner
 }
 
@@ -291,7 +291,7 @@ const CELLAR_HATCH = { x0: 25, y0: 0, x1: 30, y1: 0 };
   r.door(0, 8, 1, 4, 'bellmourn_inn', 78, 12, { leaf: { hinge: 30, top: 8 * TILE + 2, frame: 'stone' } });
   r.door(39, 16, 1, 7, 'woods_0', 1, F, { bare: true });   // on into the woods (src/woods.js: its seam computes his arrival)
   way(r, 'W', 0, 0, 'bellmourn_inn'); way(r, 'E', 0, 0, 'woods_0');
-  K.prop('extras/wall_lantern', 9, 19).prop('woods:bgobj/fir_lantern', 30, F, { dim: 0.5 }).prop('woods:extras/dead_pine', 37, F, { dim: 0.55 }).prop('woods:extras/dead_pine', 23, F, { dim: 0.65, flip: true }).prop('woods:scenery/mist_wisp', 34, F, { layer: 'front' }).prop('woods:scenery/mist_wisp', 26, F, { flip: true })
+  K.prop('extras/wall_lantern', 9, 19).prop('woods:extras/dead_pine', 37, F, { dim: 0.55 }).prop('woods:extras/dead_pine', 23, F, { dim: 0.65, flip: true }).prop('woods:scenery/mist_wisp', 34, F, { layer: 'front' }).prop('woods:scenery/mist_wisp', 26, F, { flip: true })
     .prop('boundary_stone', 14, F).prop('extras/cart_ruts', 20, F).prop('extras/hoofprints', 27, F).prop('rush_bundle', 34.5, F, { layer: 'front' });
   K.ent('sign', 16, F, { text: 'THE LONG ROAD EAST. THE WOODS, THEN PHOBOS, THEN THE CASTLE.' });
 }

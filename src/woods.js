@@ -151,7 +151,7 @@ function kit(r) {
     },
     // a boulder of w columns standing on the ground (or the bed) with its top on row y0
     // (in a river it is a stepping stone, capped with moss, its foot under the water: sk<w>x<h>)
-    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0), wet = r.liquids.some((l) => x0 >= l.x0 && x0 + w - 1 <= l.x1); k.block(x0, x0 + w - 1, y0, f - 1, `${wet ? 'sk' : 'rk'}${w}x${h}`); for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
+    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0), wet = r.liquids.some((l) => x0 >= l.x0 && x0 + w - 1 <= l.x1); k.block(x0, x0 + w - 1, y0, f - 1, `${wet ? 'sk' : 'rk'}${w}x${h}`); if (wet) r.feats[r.feats.length - 1].y -= 5;   /* a stepping stone's crown is round: lifted so his boots meet it (its foot is under the water) */ for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
     // the hill's rock standing out of the turf in ledges: w columns, h rows, its foot on the ground
     crag(x0, w, h) { const f = Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); k.block(x0, x0 + w - 1, f - h, f - 1, `cr${w}x${h}`); },
     // a fallen trunk lying on the ground, two rows high (solid), or spanning a gap as a one-way way across; `giant`: the
@@ -283,8 +283,8 @@ const BUILD = {
     // the east oak: one low limb over the road to drop by (no ladder back down: he drops to the road)
     k.bough(60, 68, 31);
     // high in the east-middle oak's crown, out of reach of anything that only jumps: a life vessel in the owl's hollow, its lantern a hint from below
-    k.bough(45, 51, 7); k.ent('vessel', 47.5, 7, { what: 'life', id: 'woods_vessel_elm' }); k.stand('plamp', 45, { foot: 7, dx: 4, dy: 0 });
-    k.lib('scenery/owl_hole', 49, { foot: 11, dx: 8, z: 2.5 });
+    k.bough(51, 57, 7); k.ent('vessel', 54.5, 7, { what: 'life', id: 'woods_vessel_elm' }); k.stand('plamp', 57, { foot: 7, dx: 4, dy: 0 });
+    k.lib('scenery/owl_hole', 52, { foot: 11, dx: 8, z: 2.5 });
     k.lib('scenery/bracket_fungus_trio', 18, { foot: 41, dx: 18, z: 2.5 });
     // two of the dead on the road either side of the mound, a wolf on the glade under the crowns, a wisp along the crown walk
     k.spot('walker', 30); k.spot('walker', 62); k.spot('wolf', 46); k.spot('willowisp', 40, 21);
@@ -369,7 +369,7 @@ const BUILD = {
     // the mill: the wheel's staging, the porch roof over its door, and the hoist hatch in its floor (down to the sluice)
     k.planks(94, 98, 17); k.planks(100, 106, 15, 'eave');
     k.carve(104, 19, 109, 24); k.backfill(104, 19, 109, 24); k.planks(104, 109, 24);
-    k.spot('grindylow', 31, 24); k.spot('nix', 50, 24); k.spot('grindylow', 66, 24); k.spot('weirwarden', 86, 24); k.spot('boar', 14);
+    k.spot('grindylow', 31, 24); k.spot('grindylow', 50, 24); k.spot('nix', 66, 24); k.spot('weirwarden', 86, 24);
   },
   // 4. GALLOWS HILL. Purpose: PREDATOR AMBUSH, AND THE WAY INTO THE CROWNS. The hanging tree, the pack waiting along its
   // limbs; under the hill's brow the hunter's lodge, and from its porch roof the boughs climb to his lookout (woods_lookout)
@@ -477,7 +477,7 @@ const BUILD = {
     k.stand('fbole', 9, { layer: 'front' }); k.stand('fbole', 116, { layer: 'front' });
     k.stand('burnhut', 100); k.stand('sacks', 104); k.stand('burnt2', 96, { z: 0 }); k.stand('burnt3', 112, { z: 0 }); k.stand('stump1', 108); k.stand('stump1', 4);
     k.lib('scenery/log_stack', 89, { z: 5 }); k.lib('scenery/sack_heap', 16, { z: 5 });
-    k.spot('willowisp', 33, 16); k.spot('lycan', 53, 18); k.spot('ashrisen', 68, 24); k.spot('firenewt', 86); k.spot('ashrisen', 98);   // the burnt ground's own: the ash-risen clawing up, a fire newt in the embers
+    k.spot('lycan', 53, 18); k.spot('ashrisen', 68, 24); k.spot('ashrisen', 98); k.spot('firenewt', 104);   // the burnt ground's own: the ash-risen clawing up, and past them a fire newt in the embers
   },
   // THE WAYRING SANCTUARY. Purpose: CALM BEFORE THE ROAD'S END. A clearing the fire never crossed: in the dell to the west
   // a ring of old stones with the Heartfont, lanterns on their iron crooks; on the knoll to the east the trilithon of the
@@ -513,10 +513,11 @@ const BUILD = {
   // mill's race: a long low vault of stone with the leat running along its floor, and the mill's hoist shaft up through its
   // roof. Its sluice gate at the west end is bolted from this side: drawn, the hollow and the mill are one short walk apart.
   woods_sluice(k) {
-    k.ground([['f', 120]], 20); k.solid(0, 0, 119, 14); k.carve(1, 15, 118, 19);
+    k.ground([['f', 120]], 20); k.water(30, 92, 20, 21, { wade: true });   // the leat (laid first: a river opens its columns to the sky)
+    k.solid(0, 0, 119, 14); k.carve(1, 15, 118, 19);
+    k.carve(48, 10, 74, 14);   // the culvert's one tall bay, where the leat was let down from the hollow
     k.carve(104, 0, 109, 14);   // the hoist shaft, up under the mill's floor
     for (const y of [17, 14, 11, 8, 5, 2]) k.planks(104, 109, y);   // its landings, one a stage
-    k.water(30, 92, 20, 21, { wade: true });   // the leat
     for (let y = 16; y <= 19; y++) { k.set(8, y, T.SOLID); k.mark(8, y, 1); }
     k.r.bars.push({ kind: 'grate', x0: 8, y0: 16, x1: 8, y1: 19, needs: (s) => s.opened.includes('woods_sluice:latch'), text: 'THE SLUICE GATE. IT IS BOLTED FROM THE FAR SIDE.' });
     k.ent('bell', 9.6, 20, { id: 'woods_sluice:latch', w: 18, h: 64, side: 1, snd: 'lever', text: 'THE BOLT IS DRAWN. THE WAY TO THE HOLLOW IS OPEN.' });   // the bolt: struck back from this side only
