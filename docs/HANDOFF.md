@@ -5,6 +5,23 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### His harness on him: coats, boots and the Outfit page · 19 December 2026 (branch `claude/zen-noether-rmcdv5`)
+
+Every body armour (66) has a coat and every pair of boots (60, five of them new: `boots51`-`boots55`, made by `more: 5`
+in `src/kit.js` so nothing older changed) has its own boots, made from the piece's parts and tier (`src/coat.js`); the
+air's part (motes, the light at his feet, the Bell-struck's rings, the trail's colours, what is SHOWN) is
+`src/coatfx.js`. The book has an Outfit page (`drawOutfit` in `src/ui.js`); the old "keep the purple scarf" box is gone
+(a save that had it ticked comes back with `outfit.scarf = 'own'`). The hero atlas is pixel-identical; the bake adds
+`assets/sprites/hero_cloth.png` and two palette groups (FOLK, GARRISON) to `art.json`.
+
+The critics (two rounds): the designer APPROVED; the veteran's last four items were applied unreviewed (trails as solid
+ruled echoes, the floor light only while he stands, tidy rivets and dull shoulders on the early brigandines and the
+Hooded Gambeson, the page's sockets and label). Left for a later pass:
+- keep his effects down while a foe's tell is on screen (only hit-stun does it now);
+- the preview figures in the Outfit niche are life size (nothing is scaled in this game), so they fill its lower third;
+- 44 px rows on a phone would leave three rows; the page keeps the Equipment page's 16 px rows;
+- a trail of its own shape per theme (they all rule the same echo, in their own colours);
+- the cloth map is 600 KB; it could be quantised.
 ### The room editor · 19 December 2026
 
 Online at **https://agilancer.github.io/vesperwrithe/edit/** (locally http://localhost:8410/edit/). It moves, adds

@@ -84,7 +84,7 @@ function throneRoad(s) {
     const mine = best(s.items.filter((id) => kindOf(id) === k));
     if (k === 'ring') { equip('ring1', mine[0] || null); equip('ring2', mine[1] || null); } else equip(k, mine[0] || null);
   }
-  s.purple = true;   // his own purple scarf, whatever scarf he wears
+  s.outfit = { scarf: 'own', armour: null, boots: null };   // his own purple scarf, whatever scarf he wears
   // every spell and familiar of his depth; a striking spell ready and a fighting familiar at his shoulder
   for (const id of ALL_IDS) if ((SPELLS[id] || FAMILIARS[id]) && tierOf(id) <= T) grant(id, true);
   const spell = s.spells.filter((id) => ['bolt', 'orb', 'lance', 'wave', 'rain', 'pillar', 'nova'].includes(SPELLS[id].kind)).sort((a, b) => SPELLS[b].pow / SPELLS[b].mp - SPELLS[a].pow / SPELLS[a].mp)[0];
