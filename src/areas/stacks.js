@@ -165,7 +165,12 @@ const ROOM = {
     K.wall('silk_bays_pilasters').band('leather_panels', 1, 38, 23, { dim: 0.45 });
     K.prop('bgobj/clock_bay', 10, 23, { dim: 0.12 }).prop('bureau', 13, 23).prop('wall_clock', 26, 16).prop('round_stool', 17, 23);
     K.candles(23, 6, 35);
-    K.foe('caseclock', 30, 23);
+    // A low plan chest and the catalogue shelf reach the clock weights.
+    const oak = ['#170d10', '#653c22', '#8a5a30', '#45271a', '#170d10'];
+    K.pole(23, 19, 23, oak).pole(29, 19, 23, oak).pole(16, 16, 23, oak).pole(20, 16, 23, oak);
+    K.plat(23, 29, 19, 'plan_chest').plat(16, 20, 16, 'scroll_cubbies')
+      .prop('lectern_oak', 18, 16);
+    K.foe('caseclock', 26, 23);
   },
   // The Archivist's Stair: the way to him. Quiet: a gallery deck with a stair-well, his door east of it and the last font
   // beside it; below, the false wall of the Laboratory.
