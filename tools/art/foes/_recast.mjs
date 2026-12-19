@@ -96,12 +96,13 @@ export function harness(F,g,p,T){
  if(!art)return null;
  const {s,wind,flat}=art,main=palette(s,false),dim=palette(s,true);
  const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN);
+ const engine=s.role==='forge'&&s.mass>1;
  const beast=['marsh','hell','raptor','frost'].includes(s.role);
  const deadBody=['bones','corpse','spirit'].includes(s.role);
  const part=fn=>F.part(fn,{sep:INK}),heavy=s.mass>=2;
  F.recast=true;
  function back(){
-  if(flat||s.id==='bonecrawler')return;
+  if(engine||flat||s.id==='bonecrawler')return;
   if(beast&&s.tail<12)return;
   if(s.role==='spirit'){
    part(L=>{
@@ -127,6 +128,11 @@ export function harness(F,g,p,T){
  }
  function leg(L,l,far){
   const root=T(l.root),knee=T(l.knee),ankle=T(l.ankle||l.ank),m=far?dim:main;
+  if(engine){
+   bone(L,root,knee,atlas.piston,m);bone(L,knee,ankle,atlas.piston,m);
+   stamp(L,knee,atlas.guard,-5,-4,m);
+   stamp(L,ankle,atlas.mallet,-6,-6,m);return;
+  }
   if(beast){
    const talon=s.role==='raptor'||s.role==='hell';
    if(heavy)bone(L,plus(root,-2,0),plus(knee,-2,0),atlas.tendon,dim);
@@ -171,10 +177,17 @@ export function harness(F,g,p,T){
  }
  function chest(L){
   if(s.role){
+   if(engine){
+    bone(L,plus(neck,-4,0),plus(hip,-3,0),atlas.boiler,dim);
+    bone(L,plus(neck,4,0),plus(hip,2,0),atlas.boiler,main);
+    stamp(L,hip,suit.waist,-8,-3,main);
+    return;
+   }
    if(beast){
     const hull=s.role==='marsh'&&!s.id.includes('gh')?atlas.scale:atlas.ghoul;
     if(heavy)bone(L,plus(neck,-3,0),plus(hip,-2,0),hull,dim);
     bone(L,neck,hip,hull,main);
+    if(s.id==='biledemon')stamp(L,hip,atlas.bile,-4,-11,main);
     if(!flat&&s.tail>=8){
      stamp(L,hip,atlas.baldric,-6,-3,main);
      if(s.tail>=14)bone(L,hip,plus(hip,-wind-4,s.tail*.7),atlas.veil,main);
@@ -251,6 +264,9 @@ export function harness(F,g,p,T){
  }
  function head(L,q){
   const m=visor[s.face],h=m.length;
+  if(s.id==='anvilhead'&&!flat){
+   stamp(L,neck,visor.anvil,-10,-9,main);return;
+  }
   if(flat){bone(L,plus(q,7,0),plus(q,-6,0),m,dim);return;}
   if(s.role)q=plus(neck,1+r(Math.sin((p.lean||0)*Math.PI/180)*4),0);
   q=plus(q,1,-1);
@@ -271,6 +287,13 @@ export function harness(F,g,p,T){
  function arm(L,j,far){
   if(!j)return;
   const sh=T(j.sh||(far?g.shF:g.shN)),el=T(j.el),hand=T(j.hand||j.fist||j.wr),m=far?dim:main;
+  if(engine){
+   bone(L,sh,el,atlas.piston,m);bone(L,el,hand,atlas.brigand,m);
+   stamp(L,sh,atlas.cuir,-8,-6,m);stamp(L,sh,atlas[s.shoulder],-8,-6,m);
+   stamp(L,el,atlas.guard,-4,-4,m);
+   if(far||p.hn!=='none')stamp(L,hand,atlas.mallet,-5,-4,m);
+   return;
+  }
   if(beast){
    if(heavy)bone(L,plus(sh,-2,0),plus(el,-2,0),atlas.tendon,dim);
    bone(L,sh,el,atlas.tendon,m);bone(L,el,hand,atlas.tendon,m);
@@ -344,6 +367,10 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   p.lean=(p.lean||0)+(i>1?6:-6);
   p.ht=(p.ht||0)+(i?10:-9);
  }
+ if(id==='imp'&&action>=0){
+  p.y+=r(Math.sin(phase)*(3+action));p.wa+=wind*6;
+  p.an=[i<4?128+action*17:90-action*12,14];p.fb=i<4?1:0;
+ }
  if(id==='shroud'&&action>=0){
   p.lean=[0,-1,-5,-3,7,11,9,4,0][i];p.trail=6+wind;
   p.up=(p.up||0)+r(Math.sin(phase)*(action+2));p.mouth=i>=2&&i<7?4:0;
@@ -366,6 +393,13 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   }
   // The supplementary axe cuts keep their weapon through recovery. Only
   // the third action actually releases the hatchet.
+  if(s.role==='forge'&&s.mass===3){
+   const raise=i<4?windup:impact;
+   if(id==='irongolem'&&n!=='bolt')p.hn='mitt';
+   const elevation=p.hip[1]+18-19*Math.cos(raise*Math.PI/180);
+   p.anT=[i<4?3:23,elevation];
+   if(n==='quake'||n==='ram')p.afT=[i<4?1:18,elevation-2];
+  }
   if(id==='axeknight'&&action<2){
    delete p.wn;delete p.hn;
    p.anT=[rest.anT,[3,42],[-4,54],[4,49],[15,40],[19,33],[16,28],[11,29],rest.anT][i];
@@ -790,3 +824,54 @@ mireghoul carrion none forest moss claw 12 39 2 attack 114-89,158-43,45-122
 lankghast mourner coif rag ivory fin 9 43 0 attack 43-112,168-31,126-79
 rootgnawer biter frill rag rust guard 4 32 0 attack/burst 122-88,168-36,54-122
 `);
+Object.assign(visor,{
+ furnace:rows('...45454444/...343232232/.454343333343/34433211123332/3421kk***kk112/231k*hhh***k21/132231kk112321/12334454334431/.13321k*kk1221/.1231k*h**k131/..131k*hh*k21/..11233333321/...111222111'),
+ kiln:rows('....45555443/..45433434332/.3454433455432/344434332333321/3432221111kk**k/23212k**kkk1221/132332kk3343432/.1233433354331/..14343212331/..1233kkk*11/...123443332/....111221'),
+ fiend:rows('6.........6/54.......54/454..45.544/34544554543/234334333432/1323211kk**k/123kk**133343/.123344334455/.12335kkk5kk5/..123kk44kk4/...12334443/....11221'),
+ familiar:rows('5......5/54....54/24544543/13343211/23k**1*4/123343345/.1235kk5/..12334'),
+});
+Object.assign(atlas,{
+ boiler:rows('...4555433345543321/..454333223333344332/.35433234444322343321/3454323445544332344321/3443234511115432243321/34322431k***1433223431/2321342k*hih*243212321/1322342k*iji*243222321/12322431*hhh1432212321/1234323431134332123321/.12343223444321234421/..123443222223344321/...1233344444333221/....12233222333221/....12333444333221/.....112222222211'),
+ mallet:rows('..456654433/.34545434332/3443332222321/3322324324321/2324324324321/1234324324321/123432432431/112212212211/.1111111111'),
+ piston:rows('..45454433/.3454343321/34544334332/12322222111/.234344321/.233243321/.232243321/.132242321/.132232321/23433344432/12322222221'),
+});
+costume('hell',`
+imp familiar none ember rust fin 3 14 0 attack 160-72,119-86,42-134
+hornbrute fiend fork blood rust claw 11 23 3 attack/rush 173-31,103-92,27-152
+temptress sibyl horns blood ivory wing 19 8 1 attack 118-80,46-136,161-42
+firefiend fiend sail ember gild fan 12 18 2 cast/attack 184-38,114-93,35-142
+gremlin familiar frill forest moss fin 4 32 0 attack 147-68,58-127,115-90
+homunculus biter spire rag ivory guard 5 26 0 attack 131-90,164-58,47-118
+retortimp familiar sail ochre rust fin 4 24 0 attack 150-43,110-94,46-137
+biledemon leviathan horns ochre moss claw 8 36 3 bump/attack 107-89,179-52,37-119
+pitgargoyle fiend none storm iron fan 7 28 0 swoop 176-35,142-78,38-121
+chainfiend fiend horns blood abyss lion 16 14 3 sweep/attack 37-147,158-51,194-23
+`);
+costume('forge',`
+claygolem kiln none ochre rust guard 0 18 3 slam 192-16,125-92,33-146
+brassgolem furnace spire ember gild lion 0 10 3 punch/vent 105-86,175-24,41-144
+irongolem furnace fork blood iron cuir 0 14 3 launch/idle 142-83,56-123,175-31
+anvilhead anvil none storm abyss fan 0 25 3 leap 181-22,119-93,61-141
+clocksoldier mitre sail ochre gild wing 11 1 1 aim 114-88,47-137,173-32
+`);
+
+export function impSkin(k,p,g){
+ const {s,wind}=p.recast,m=palette(s,false),d=palette(s,true);
+ const F=k.F,sh=F.P(g.neck),hip=F.P(g.hip);
+ const ar=(p.an?.[0]||30)*Math.PI/180;
+ const hand=plus(sh,9*Math.sin(ar),9*Math.cos(ar));
+ g.armN.hand=[hand[0]-F.ox,hand[1]-F.oy];
+ k.part(()=>{
+  bone(k.L,plus(hip,-1,0),plus(hip,-7,7),atlas.femur,d);
+  bone(k.L,plus(sh,-2,1),plus(sh,5,6),atlas.tendon,d);
+  bone(k.L,sh,hip,atlas.scale,m);
+  stamp(k.L,sh,visor.familiar,0,-7,m);
+  stamp(k.L,hip,atlas.clawed,-1,0,m);
+  bone(k.L,sh,hand,atlas.tendon,m);
+  stamp(k.L,hand,atlas.clawed,-2,-2,m);
+  if(p.fb)stamp(k.L,hand,['..j','.iji','ijhji','.ihi'],2,-5,m);
+ },{sep:INK});
+ F.recast=true;
+}
+visor.anvil=rows('...455544433333333344554/3456544333322222234455543/2444433333322222233344432/.12333322222222222111321/...12234332111111111221/.....123432kk******21/.......1343221kkk121/.......123443333321/.......11223333221/........112222111');
+atlas.bile=rows('....ghhhiiihhg/..ghijjhhihhiig/.ghiiihhggghiihg/ghiihghgghghhihhg/ghihggghhhgghhhhg/ghhhggghhiiiiihhg/gghhhhhhhhihhhggg/ggghhhihhhhhgggg/.ggghhhhhhggggg/..gggghhgggggg/....gggggggg');
