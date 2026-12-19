@@ -121,7 +121,12 @@ export function lining(g,r,sx){
               const m=mix(u,z,k),span=Math.min(edge-u,26+m%124);
               if(plaster){
                 const lx=u+(m>>>11)%32;
-                fill(lx,z,span,16,m%3===0?ink+'63':lo+'a4');
+                if((m%5)<3){
+                  const p=ink+'c0',ww=span+12;
+                  fill(lx-1,z-6,ww,25,p);fill(lx+5,z-10,ww-9,5,lo+'b6');
+                  fill(lx-7,z+1,9,12,p);fill(lx+ww-3,z-3,9,15,p);
+                  fill(lx+7,z+4,Math.min(38,ww-11),2,mid+'48')
+                }else fill(lx,z,span,16,m%3===0?ink+'63':lo+'a4');
                 fill(lx-6,z+4,14,10,lo+'91');fill(lx-10,z+6,7,4,mid+'24');
               }else if(m%5<3){
                 g.globalAlpha=.57;timber(a,u,z,edge-u,16,m);g.globalAlpha=1
@@ -260,6 +265,17 @@ export function masonry(g,r,sx){
           if(grove)continue;
           if(!mass(q,j+1)&&j<H-1){
             fill(X,y+12,16,3,ink+'84');if(m%3===0)fill(X+1,y+11,6,1,mid)
+          }
+        }
+        if(mark==='bone'&&r.kit&&r.skin?.floor==='by_grave_earth'&&w>95&&j>0){
+          for(let b=x+12+n%46;b<x+w-58;b+=128+mix(b,j,k)%142){
+            if(mass(b>>4,j-1)||mass((b+54)>>4,j-1))continue;
+            for(let t=0;t<54;t++){
+              const h=Math.max(1,Math.min(10,t>>1,(54-t)>>1))+(mix(t>>2,b,k)%3);
+              fill(b+t,y+16-h,1,h,ink);
+              fill(b+t,y+17-h,1,h-1,lo);
+              if(t%17<10)fill(b+t,y+17-h,1,1,mid)
+            }
           }
         }
         if(!grove&&w>=48){
@@ -406,6 +422,14 @@ export function supports(g,r,sx){
       }
       if(!r.gen||w<38||r.longStair&&j===23&&w>192)continue;
       const kind=r.pl?.[u+','+j]||r.skin?.plat||'';
+      // The weighing pans, hanging galleries and carved bowls already
+      // carry their own loads. Do not nail a bracket through the prop.
+      if(r.id==='chainmarket_e'&&u===54&&j===15)continue;
+      if(/scale_pan|cradle|acanthus_corbels|tnp_louvre_balcony/.test(kind))continue;
+      if(kind==='whp_fish_crates'&&j===H-5&&r.at(u,j+3)===1){
+        fill(x,y+32,w,16,ink);fill(x,y+33,w,4,mid);fill(x,y+38,w,2,lo);
+        for(let b=x+4;b<x+w-6;b+=21){fill(b,y+40,7,8,lo);fill(b,y+40,1,7,mid)}
+      }
       if(/ringed_threshold|boat|barge|rope|lid|chain|cloud|crate|raft|hatch|hung|ladder|gunwale|canopy|shingle/.test(kind))continue;
       const studded=mat==='iron'||mat==='brass'||mat==='clinker';
       const wood=mat==='oak'||/timber|plank|joist|scaffold|board|beam/.test(kind);
@@ -413,13 +437,14 @@ export function supports(g,r,sx){
       const pair=w>=72||r.inner&&w>64;
       const brace=wood||studded||post;
       const drop=pair?Math.min(36,Math.floor(w/3)):18;
-      const base=pair?x+11:x+Math.floor(w/2);
+      const inset=r.id==='cinder_h'&&u===55&&j===15?31:11;
+      const base=pair?x+inset:x+Math.floor(w/2);
       if(r.kit&&post&&w<=64)continue;
       // Bedded sockets along the rear wall. A beam nearly against a
       // second landing gets a shallow return, not a hanging spike.
       if([1,2].some(z=>r.at(u,j+z)===1||r.at(i,j+z)===1))continue;
       for(const s of pair?[1,-1]:[1]){
-        const b=s===1?base:x+w-12;
+        const b=s===1?base:x+w-inset-1;
         if(brace){
           fill(b-3,y,7,drop+6,ink);fill(b-2,y,3,drop+3,mid);
           const run=pair?drop-4:14;
