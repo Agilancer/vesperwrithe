@@ -284,7 +284,7 @@ const BUILD = {
     k.bough(60, 68, 31);
     // high in the middle crown, out of reach of anything that only jumps: a life vessel in the owl's hollow, its lantern a hint from below
     k.bough(34, 40, 7); k.ent('vessel', 36.5, 7, { what: 'life', id: 'woods_vessel_elm' }); k.stand('plamp', 40, { foot: 7, dx: 4, dy: 0 });
-    k.lib('scenery/owl_hole', 38, { foot: 11, dx: 8, z: 2.5 }); k.lib('extras/wisp_stake', 33.5, { foot: 7, dy: 0, z: 2.6 });
+    k.lib('scenery/owl_hole', 38, { foot: 11, dx: 8, z: 2.5 });
     k.lib('scenery/bracket_fungus_trio', 18, { foot: 41, dx: 18, z: 2.5 });
     // two of the dead on the road either side of the mound, a wolf on the glade under the crowns, a wisp along the crown walk
     k.spot('walker', 30); k.spot('walker', 62); k.spot('wolf', 46); k.spot('willowisp', 40, 21);
@@ -425,7 +425,7 @@ const BUILD = {
     k.stand('thorn0', 2, { z: 0 }); k.stand('cairn', 8);
     k.block(17, 26, 18, 18, null); k.stand('shrine', 22, { foot: 18, dx: 0, dy: 0 }); k.feat('plinth', 17 * TILE, 19 * TILE, { z: 6 });
     k.ent('candle', 16, 19); k.ent('candle', 18, 18); k.ent('candle', 25, 18); k.ent('candle', 27, 19);   // the four watches
-    k.ent('bell', 22, 14, { id: 'woods_7:bell', w: 44, h: 72, on: 'watches' });   // the shrine's bell (painted in the shrine): struck, it tolls
+    k.ent('bell', 21.5, 17.2, { id: 'woods_7:bell', w: 40, h: 60, on: 'watches' });   // the shrine's bell (painted in the shrine): struck, it tolls
     k.sign(13, 'A SHRINE OF THE FOUR WATCHES. WHILE ITS BELL RANG, THE DEAD OF THE WOOD KEPT THEIR BEDS.');
     k.ent('save', 33.5, 19, { id: 'woods_7' });
     k.lib('scenery/antler_ward', 8, { foot: 16, z: 2 }); k.lib('scenery/trunk_shrine', 46, { z: 3 });
@@ -446,7 +446,6 @@ const BUILD = {
     // the stones on the barrow's crown
     k.stand('mound', 6, { z: -2 }); k.stand('men0', 2, { z: 1 }); k.stand('trili', 8, { z: 2 }); k.stand('men2', 12, { z: 1 });
     k.stand('men1', 22, { z: 1 }); k.stand('recum', 29, { z: 6 }); k.stand('men0', 33, { z: 1 });   // one stone a terrace, fallen and standing
-    k.lib('bgobj/barrow_doorway', 26, { foot: 41, z: -6, dim: 0.45 });
     k.water(58, 69, 45, 46, { wade: true }); for (const x of [56, 64, 74]) k.feat('mistf', x * TILE, 45 * TILE + 8, { layer: 'front' });
     // the yew on the terraces, the high road through the crowns of four trees over the ford and its warden
     k.tree(22, { crownY: 14 }); k.tree(40, { crownY: 5 }); k.tree(65, { crownY: 6 }); k.tree(80, { crownY: 9 }); k.tree(100, { crownY: 13 });
@@ -470,8 +469,8 @@ const BUILD = {
     k.stand('cord', 1, { dx: 0 }); k.stand('burnt0', 10, { z: 0 }); k.stand('burnt3', 18, { z: 0 });
     k.stand('burnt1', 40, { z: 0 }); k.stand('burnt2', 56, { z: 0 }); k.stand('burnt0', 84, { z: 0 });
     // the watch-crane: a charred mast, its jib a deck of planks eight rows over the ground
-    k.tree(44, { top: 12, v: 2 }); k.planks(41, 47, 12);
-    k.ent('chest', 45, 12, { item: 'arms', id: 'woods_9:arms' });
+    k.planks(38, 46, 12);   // (spiked to the burnt pine at column 40, its mast)
+    k.ent('chest', 44, 12, { item: 'arms', id: 'woods_9:arms' });
     k.stand('fbole', 9, { layer: 'front' }); k.stand('fbole', 116, { layer: 'front' });
     k.stand('burnhut', 100); k.stand('sacks', 104); k.stand('burnt2', 96, { z: 0 }); k.stand('burnt3', 112, { z: 0 }); k.stand('stump1', 108); k.stand('stump1', 4);
     k.lib('scenery/log_stack', 89, { z: 5 }); k.lib('scenery/sack_heap', 16, { z: 5 });

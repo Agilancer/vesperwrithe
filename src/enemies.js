@@ -77,7 +77,7 @@ export function spawnRoom() {
   G.save.broken = G.save.broken || {}; G.save.warps = G.save.warps || {};
   for (const b of r.bars) { const o = { type: 'bar', ...b, x: ((b.x0 + b.x1 + 1) * TILE) / 2, y: (b.y1 + 1) * TILE, t: 0 }; setBar(o, b.kind === 'portc' || b.kind === 'spirit' ? b.kind === 'portc' : flag(b.needs)); G.ents.push(o); }
   for (const g of r.rings) G.ents.push({ type: 'ring', x: g.x, y: g.y, t: 0 });
-  if (r.bridge) { G.ents.push({ type: 'bridge', ...r.bridge, t: 0, on: 0, down: 0 }); for (let x = r.bridge.x0; x < r.bridge.x1; x += TILE) r.set(x / TILE, r.bridge.y / TILE, T.SOLID); }
+  for (const b of [].concat(r.bridge || [])) { G.ents.push({ type: 'bridge', ...b, t: 0, on: 0, down: 0 }); for (let x = b.x0; x < b.x1; x += TILE) r.set(x / TILE, b.y / TILE, T.SOLID); }   // (the Gallowswood's burnt bridges: two to a room)
   if (r.crack && G.save.broken[r.id]) { const c = r.crack; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) r.set(x, y, T.AIR); }
   if (r.kind === 'warp') G.save.warps[r.id] = 1;
   for (const e of G.ents) {
@@ -531,7 +531,7 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }
     else if (e.type === 'bar') drawBar(ctx, e, cx, cy);
     else if (e.type === 'ring') { const g = ART.atlases.gates; if (g) { for (let yy = 2 * TILE; yy < e.y; yy += 16) draw(ctx, 'gates', 'chain', x - 2, yy - cy); draw(ctx, 'gates', 'ring', x, y); } else { ctx.fillStyle = '#93a3b8'; ctx.fillRect(x - 6, y, 12, 2); ctx.fillRect(x - 6, y + 10, 12, 2); ctx.fillRect(x - 6, y, 2, 12); ctx.fillRect(x + 4, y, 2, 12); } }
-    else if (e.type === 'bridge') { if (!e.down) { const sh = e.on > 150 ? (G.tick >> 1) & 1 : 0; for (let xx = e.x0; xx < e.x1; xx += TILE) { if (xx - cx < -16 || xx - cx > G.ww) continue; if (ART.atlases['tiles_' + G.room.theme]) draw(ctx, 'tiles_' + G.room.theme, 'crumble', xx - cx, e.y - cy + sh); else { ctx.fillStyle = '#653c22'; ctx.fillRect(xx - cx, e.y - cy + sh, 15, 5); } } } }
+    else if (e.type === 'bridge') { if (!e.down) { const sh = e.on > 150 ? (G.tick >> 1) & 1 : 0; for (let xx = e.x0; xx < e.x1; xx += TILE) { if (xx - cx < -16 || xx - cx > G.ww) continue; if (e.pic && ART.atlases[e.pic[0]]) draw(ctx, e.pic[0], e.pic[1] + ((xx / TILE) % 3), xx - cx, e.y + TILE - cy + sh); else if (ART.atlases['tiles_' + G.room.theme]) draw(ctx, 'tiles_' + G.room.theme, 'crumble', xx - cx, e.y - cy + sh); else { ctx.fillStyle = '#653c22'; ctx.fillRect(xx - cx, e.y - cy + sh, 15, 5); } } } }
     else if (e.type === 'vessel') { if (!e.taken) { const b = [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]; if (ART.atlases.gates) draw(ctx, 'gates', e.what === 'life' ? 'vesselL' : 'vesselM', x, y - 4 - b); else { ctx.fillStyle = e.what === 'life' ? '#d42a2a' : '#3d6cc0'; ctx.fillRect(x - 5, y - 18 - b, 10, 12); } } }
     else if (e.type === 'save' || e.type === 'warp') drawShrine(ctx, e, cx, cy);
     else if (e.type === 'bell') drawBell(ctx, e, x, y);
