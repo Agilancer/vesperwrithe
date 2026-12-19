@@ -9,6 +9,7 @@ import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
 import { restlessKit } from './_recast_restless.mjs';
 import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
+import { courtKit, courtPose } from './_recast_court.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -405,6 +406,7 @@ export function harness(F,g,p,T){
  }
  const mine=restlessKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(mine)return mine;
  if(s.role==='street')return streetKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_street.mjs
+ if(s.role==='court')return courtKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_court.mjs
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
 export function remake(it,id,n,i,count,action=-1,rest=null){
@@ -625,6 +627,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  }
  wardenPose(p,rig,id,n,i,count,action,rest);
  if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
+ if(s.role==='court')courtPose(p,id,n,i,count,action,rig.p); // _recast_court.mjs
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
@@ -820,17 +823,17 @@ Object.assign(atlas,{
  bun:rows('...4554/..456543/.34434432/.34221232/.23332321/..123321/...igihg/..ghhig'),
 });
 costume('court',`
-butler count coif rag iron ruff 16 11 1 throw 150-77,61-110,170-47
-maid sibyl bun coat ivory puff 22 8 0 sweep/swat 154-47,56-134,185-23
-jester fool bells blood ivory ruff 7 21 0 fan 132-88,42-163,176-28
-valet count sail violet iron puff 14 7 1 slash 42-137,112-91,188-40
-footman mitre comet royal gild wing 17 8 2 thrust/wind 120-86,56-97,175-38
-herald cut sail ochre gild ruff 18 4 2 blast 121-84,64-133,180-53
-seamstress seer coif coat ivory puff 25 16 0 snip/pins 32-121,141-75,110-89
-candlepage cowl tiara ember gild ruff 12 13 0 flick/swing 168-59,118-91,50-137
-doll porcelain bun blood ivory puff 14 6 0 lunge 38-138,130-92,178-54
-marionette fool diadem storm ivory guard 9 17 0 kick 44-161,125-85,167-59
-ballerina porcelain bun scarf ivory ruff 9 1 0 spin 54-174,177-61,28-128
+butler count coif rag iron ruff 16 2 1 throw 150-77,61-110,170-47
+maid sibyl bun coat ivory puff 22 5 0 sweep/swat 154-47,56-134,185-23
+jester fool bells blood ivory ruff 7 10 0 fan 132-88,42-163,176-28
+valet count sail violet iron puff 14 5 1 slash 42-137,112-91,188-40
+footman mitre comet royal gild wing 17 0 2 thrust/wind 120-86,56-97,175-38
+herald cut sail ochre gild ruff 18 2 2 blast 121-84,64-133,180-53
+seamstress seer coif coat ivory puff 25 9 0 snip/pins 32-121,141-75,110-89
+candlepage cowl tiara ember gild ruff 12 3 0 flick/swing 168-59,118-91,50-137
+doll porcelain bun blood ivory puff 14 2 0 lunge 38-138,130-92,178-54
+marionette fool diadem storm ivory guard 9 5 0 kick 44-161,125-85,167-59
+ballerina porcelain bun scarf ivory ruff 9 0 0 spin 54-174,177-61,28-128
 `);
 Object.assign(visor,{
  carrion:rows('..abbcbb/..bcdbccba/.bcdcc444432/cdcba3454332/cbb234343222/bb32321kkk**/a1232kk**k23/..11234423455/..1223341k13/..11231k232/...112k212/...1232234/....11232'),
