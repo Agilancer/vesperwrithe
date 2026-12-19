@@ -25,7 +25,11 @@ for (const name of ['props','hero','gear','foe_insects','zombie','arms_sword1'])
   ART.atlases[name] = { ...atlases[name], img: {}, tints: {}, fc: {} };
 }
 const frames = atlases.foe_insects.frames;
-const drawFrame = (_, e, name) => assert.ok(frames[name], name);
+const body = [];
+const drawFrame = (_, e, name, x) => {
+  assert.ok(frames[name], name);
+  if (/^rm_(tail|plate|head)_/.test(name)) body.push(x);
+};
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 const room = ROOMS.woods_4;
 room.at(0,0);
@@ -49,7 +53,14 @@ function step(keys = '', ticks = 1) {
       pressed[k] = b && !held[k]; held[k] = b;
     }
     G.tick++; updatePlayer(); updateEnemies(); updateFx();
+    body.length = 0;
     drawRootmaw(ctx,e,e.x,e.y,{ drawFrame, clamp });
+    // Even at full extension the tail is inside the passage. The whole animal
+    // stays on screen during withdrawal, with no missing plates at the mouth.
+    assert.ok(body[0] < e.hole && body.at(-1) === e.x);
+    assert.ok(body.some(x => x > body[0] && x < e.hole));
+    for (let j=1; j<body.length; j++) assert.ok(Math.abs(body[j]-body[j-1]-14) < 1e-6);
+    if (e.state === 'buried') assert.ok(body.every(x => x < e.hole));
   }
 }
 step('', 60);

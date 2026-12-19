@@ -16,6 +16,21 @@ export function bakeRootmaw(atlas) {
     const dead = form==='dead', awake = form==='live'||form==='acid';
     const R = dead ? stone : awake ? shell : joint;
     const gland = dead ? stone : awake ? P.acid : P.thorn;
+    // The last pair of legs sweeps back past two narrowing rings of armour.
+    add('tail_'+form,(im,p,poly)=>{
+      const horn = dead ? stone : bone;
+      const curl = dead ? 0 : awake ? 7 : 3;
+      tube(im,[p(-8,-1),p(-18,-3),p(-27,-4-curl),p(-35,-3-curl)],[6,5,4,2],R);
+      tube(im,[p(-32,-4-curl),p(-38,-1-curl),p(-41,3-curl)],[3,2,1],horn);
+      tube(im,[p(-8,1),p(-18,5),p(-27,8),p(-34,7)],[7,5,4,2],R);
+      tube(im,[p(-32,7),p(-37,5),p(-39,2)],[3,2,1],horn);
+      for(const [x,r] of [[-12,5],[0,7]]) {
+        ball(im,p(x,1),8,r,R,{bias:-.16});
+        poly(R[2],[x-9,-r-2],[x+1,-r],[x+6,-2],[x-2,3],[x-6,1]);
+        poly(R[4],[x-8,-r-1],[x+1,-r],[x+4,-r+3],[x-3,-r+2]);
+        ball(im,p(x+1,1),2,2,gland);
+      }
+    });
     for (let v=0;v<3;v++) add('plate_'+form+v,(im,p,poly)=>{
       const spike = [2,0,4][v];
       ball(im,p(-1,2),10,8,P.spider,{rim:.2});
