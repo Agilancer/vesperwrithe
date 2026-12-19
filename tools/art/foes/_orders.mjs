@@ -98,7 +98,17 @@ function dress(it,o,act,phase){
   draw(sh,'sash',-7,-3);
   if(g.armN?.el)draw(at(g.armN.el),'cuff',-3,-2);
  }else{
-  draw(hip,'belt',-5,-1);
+  if(o.style==='robe'){
+   // Votive stole with a double border, embroidered in the school's colors.
+   const p=add(neck,1,4),tassels=o.cut>26;
+   const body=['hiihcb','ghigab','ghigab','gcdcab','gcddab','gbcbab','gabcab','gbcdab','gcdcaa','gdbbaa','gbcbab','gabbaa'];
+   stamp(layer,p,body,pal,0,0,r((hip[0]-neck[0])*.6));
+   const edge=tassels?['ghigg','gcdcba','gcedba','gbcdba','gbccba','gaba.a','ghihg','hgghg','g..g','...h']:['hihi','ghhg','ggg','..g'];
+   stamp(layer,hip,edge,pal,1,0,-drift);
+   draw(sh,'epaulet',-6,-4);
+   if(o.motif==='hood')draw(neck,'hood',-8,-12);
+   if(o.motif==='rune'||o.motif==='fins')draw(neck,'rune',-2,-18);
+  }else draw(hip,'belt',-5,-1);
   draw(sh,'cloth',-7,-4);
  }
  if(!['crest','braid','fins'].includes(o.motif))draw(sh,o.motif,-8,-5);
@@ -149,6 +159,11 @@ function effect(o,move,i,L,X,Y,hand){
  const pal=colors(o),t=i-4;
  const shot=projectiles[move],ground=/quake|spike|rally/.test(move),wave=/toll|spell|breath|gale|sting/.test(move);
  const fx=new Img(L.w,L.h);
+ if(o.style==='robe'&&i>0&&i<=4){
+  const sigil=move==='curse'||move==='sting'?['...f...f','..edeeede','.ed..f..de','de..fff..ed','.ed..f..de','..edeeede','...e...e']:move==='spike'||move==='shard'?['...6','..565','.54f45','54fff45','.54f45','..565','...6']:['....f','..ddedd','.de...ed','.e..f..e','ff.fff.ff','.e..f..e','.de...ed','..ddedd','....f'];
+  stamp(L,hand,sigil,pal,1,-5);
+  if(i===2||i===3)stamp(L,hand,gear.rune,pal,4,-13);
+ }
  if(i===2||i===3)stamp(fx,hand,['...5','...6','..565','4566654','..565','...6','...5'],pal,-3,-3);
  if(t>=0&&t<=2){
   if(shot){
@@ -242,4 +257,30 @@ wallarcher moss hood 16 attack volley nick bolt
 standardbearer brass braid 32 attack rally pin reap
 chainchampion garnet links 15 attack hook wheel ram
 duellistduke violet epaulet 26 riposte pin nick rise
+`);
+group('robe',`
+witch violet braid 22 cast curse gale shard
+cultist garnet hood 32 castBack cinder spike nick
+hexer moss rune 24 cast curse sting gale
+alchemist ash links 15 cast flare dart spike
+astrologer blue epaulet 31 cast spell shard toll
+lichpriest ivory spine 35 castBack spike curse spell
+rimescholar teal fur 32 cast shard gale spike
+scribe violet cloth 18 castBack dart spell curse
+thurifer brass links 30 cast wheel cinder toll
+stormcaller blue fins 33 castBack gale shard spell
+haemomancer garnet rune 26 cast sting spike curse
+illusionist violet brooch 29 cast shard curse flare
+apprentice teal rag 19 castBack flare dart spell
+augur night fins 35 cast toll curse spike
+emberadept ember hood 26 attack cinder flare spike
+rimemagus teal fur 35 attack shard spike gale
+stormmagus blue rune 27 attack gale spell bolt
+blinker violet cloth 16 attack nick dart curse
+wardweaver ivory braid 30 ward rally spell toll
+necromancer moss spine 37 summon spike curse sting
+bonewitch ivory links 26 attack shard curse hook
+blindaugur brass hood 30 attack spell toll flare
+bloodacolyte garnet braid 18 attack sting nick spike
+lich violet fins 39 summon curse spike toll
 `);
