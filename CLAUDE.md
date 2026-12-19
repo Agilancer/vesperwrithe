@@ -58,6 +58,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   are laid out with `kit(r)` and painted from the area's own library (`assets/<area>/`, `src/areakit.js`), parallax
   behind. Look at a whole room with `node tools/overview.mjs <room id> <out.png>`; `node tools/check_castle.mjs` must
   report 0 rooms with a way he cannot reach.
+- **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
+  lord's own mechanic; the Marble Warden is the worked example). A boss painter builds its figure with the forge
+  (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
+  piece by piece, the crescent smear, the moon rim) and is judged from `node tools/boss_sheets.mjs <out dir> <area>
+  [<base revision>]`, which films the real fight and lays out the lineup, the arena, every frame with its boxes, and
+  each move's playback. Bake one boss with `node tools/bake_packs.mjs boss_<area>`. The bull (`barbican`) is not part of it.
 - **How hard it is** is `HARD` in `src/state.js` (the owner's, 19 December 2026: a lot more foes, and they hit harder):
   what an ordinary foe's blow is multiplied by, the most one blow may take, how many more stand in a grown room's zone,
   when a third may strike at once. A lord's numbers stay his module's own. A hand-built room's design names the foes
