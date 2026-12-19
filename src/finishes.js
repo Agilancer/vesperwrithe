@@ -19,5 +19,6 @@ export const finishes = {
   undercroft: ['tufa', 'vault', '#1a1520', '#392731', '#5f413f', '#886351', '#a67548'],
   aqueduct: ['shale', 'tide', '#111725', '#243144', '#395263', '#648590', '#61adab'],
   ossuary: ['tufa', 'bone', '#171424', '#37303d', '#5c5359', '#8b7972', '#c6b396'],
-  armoury: ['iron', 'shield', '#141725', '#252f40', '#424d60', '#787f8d', '#c19357']
+  armoury: ['iron', 'shield', '#141725', '#252f40', '#424d60', '#787f8d', '#c19357'],
+  oubliette: ['granite', 'grate', '#11101b', '#282631', '#41404c', '#656270', '#977451']
 };
