@@ -213,6 +213,45 @@ function alembic(g,x,y,t,cx,cy){
   g.restore();
   radiance(g,x,y,106,'#64ff55',.15+.055*sin(t*.071))
 }
+// Small glass receivers use a cropped interior so the brass collar,
+// condensation coil and the real rim stay in the original artwork.
+function receiver(g,x,y,t,cx,cy){
+  const time=t+x+cx+y+cy;
+  g.save();g.beginPath();g.arc(x,y,38,0,tau);g.clip();
+  fill(g,x-38,y-38,76,76,'#17351d');
+  for(let j=-38;j<38;j+=2){
+    const dy=round(1.3*sin(time*.06+j*.096)+sin(j*.17-time*.04));
+    fill(g,x+j,y+dy,2,39-dy,'#31622f');
+    fill(g,x+j,y+dy,2,12,'#497c23');
+    fill(g,x+j,y+dy,2,2,'#a4de59')
+  }
+  for(let i=0;i<12;i++){
+    const period=59+(i*29)%53;
+    const p=(time+37*i)%period/period;
+    const X=x-27+(i*31)%54+2*sin(7*p+i),Y=y+(1-p)*(32-i%5)-2;
+    const r=1+round(p*(i%3));
+    fill(g,X-r,Y-r+1,2*r+1,2*r-1,'#235120');
+    fill(g,X-r+1,Y-r,2*r-1,1,'#cdff85');
+    fill(g,X-r,Y-r+1,1,r,'#82d352');
+    if(p>.9)fill(g,X-2,Y-1,5,1,'#ddfe9e')
+  }
+  for(let i=0;i<6;i++){
+    const p=(time+41*i)%129/129;
+    fill(g,x-15+i*5+3*sin(9*p+i),y-4-27*p,1+i%2,2,'#a7f38a91')
+  }
+  for(let j=-10;j<=10;j++){
+    const span=round(6*Math.sqrt(1-j*j/106));
+    fill(g,x+19-span+j*.13,y-18+j,2*span,1,'#cafa7194')
+  }
+  for(let j=-31;j<=31;j++){
+    const edge=Math.sqrt(37*37-j*j);
+    fill(g,x-edge,y+j,2,1,j<4?'#a7f77d8e':'#baf45255');
+    fill(g,x+edge-4,y+j,5,1,'#0b262e59')
+  }
+  sheen(g,x,y,37,37,t+3*cx+cy,'#e6ffbf');
+  g.restore();
+  radiance(g,x,y+6,54,'#89f66a',.07+.035*sin(time*.07))
+}
 function mirror(g,x,y,t,cx,cy){
   const p=G.player;
   if(p&&!p.gone&&Math.abs(p.x-cx-x)<165){
@@ -243,6 +282,17 @@ function landmark(g,entry,t,cx,cy,c){
   const [type,u,v,a,b,color=c]=entry,x=u-cx,y=v-cy;
   if(x+(a||110)+120<0||y+(b||128)+120<0||x>G.ww+160||y>G.wh+180)return;
   switch(type){
+    case 'receiver':
+      if(G.room.id==='lab_2c'){
+        // The urn handle and the red jar are on the near shelf.
+        g.save();g.beginPath();g.rect(0,0,G.ww,G.wh);
+        g.rect(124-cx,325-cy,17,4);g.rect(124-cx,329-cy,19,3);
+        g.rect(124-cx,332-cy,21,8);g.rect(458-cx,260-cy,30,12);
+        g.clip('evenodd')
+      }
+      receiver(g,x,y,t,cx,cy);
+      if(G.room.id==='lab_2c')g.restore();
+      break;
     case 'retort':alembic(g,x,y,t,cx,cy);break;
     case 'mirror':mirror(g,x,y,t,cx,cy);break;
     case 'smoke':case 'steam':plume(g,x,y,a,t+u,color,type==='smoke');break;
