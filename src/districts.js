@@ -29,4 +29,5 @@ export const commissions = {
   observatory: ["ice","frost","observatory","studio","observatory","5037280560722","7t",["#18223a","#1b253d","#162038","#19233b","#222c44"],{"7a":[9,null],"7r":[9]},"tower"],
   ramparts: ["stone","royal","ramparts","studio","ramparts","0736025082560","8h",["#192436","#1c2739","#172234","#1a2537","#232e40"],null,"battlement"],
   oubliette: ["plate","grave","oubliette","studio","oubliette","0736025082560","91",["#191922","#1c1c25","#171720","#1a1a23","#23232c"],{"8j":[null,9],"8m":[9]},"crypt"],
+  phobos_gate: ["stone","carpet","phobos_gate","studio","phobos_gate","3680525065027",null,["#1b1b2a","#1e1e2d","#191928","#1c1c2b","#252534"],null,null,[2,true,891,336]],
 };
