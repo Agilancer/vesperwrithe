@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The editor loads the game's own modules and art, which find their files from the game's root. -->
-<base href="../../">
+<base href="../">
 <title>Vesperwrithe — room editor</title>
-<link rel="stylesheet" href="tools/roomedit/roomedit.css">
-<script type="module" src="tools/roomedit/roomedit.js"></script>
+<link rel="stylesheet" href="edit/roomedit.css">
+<script type="module" src="edit/roomedit.js"></script>
 </head>
 <body>
 <header>
@@ -31,7 +31,9 @@
     <button id="bReset" title="Put this room back as its code builds it">Reset room</button>
     <button id="bPlay" title="Play this room with your changes, from the middle of the view (a trial journey, never your saves)">▶ Play here</button>
     <button id="bLoad" title="Open a saved .json">Open…</button>
-    <button id="bSave" class="hot" title="Download every edited room as one .json (apply it with node tools/room_import.mjs)">Save .json</button>
+    <button id="bSave" title="Download every edited room as one .json (apply it with node tools/room_import.mjs)">Save .json</button>
+    <button id="bPublish" class="hot" title="Send every edited room into the game through GitHub (a pull request, or merged at once)">Publish…</button>
+    <button id="bForget" title="Forget the changes kept in this browser">Forget</button>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
   </span>
 </header>

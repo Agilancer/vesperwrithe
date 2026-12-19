@@ -1,5 +1,6 @@
 name: Publish to GitHub Pages
 # Publishes the game as it is (there is no build step): https://agilancer.github.io/vesperwrithe/
+# The room editor goes with it: https://agilancer.github.io/vesperwrithe/edit/
 on:
   push:
     branches: [main]
@@ -19,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir _site && cp -r index.html src assets _site/ && touch _site/.nojekyll
+      - run: mkdir _site && cp -r index.html src assets edit _site/ && touch _site/.nojekyll
       - uses: actions/configure-pages@v5
         with: { enablement: true }
       - uses: actions/upload-pages-artifact@v3

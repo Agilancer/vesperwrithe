@@ -3,22 +3,23 @@
 // any area), the foes' places, and the things (chests, candles, signs, shrines, vessels). The collision grid, the doors
 // and the plan are never touched. Work stays in the page (and localStorage) until Save, which downloads every edited
 // room as one .json; `node tools/room_import.mjs <file>` writes it into src/roomedits.js (docs/ROOM_EDITOR.md).
-import { loadArt, ART, draw, need, canvasOf } from '../../src/assets.js';
-import { G } from '../../src/state.js';
-import { ROOMS, TILE, T } from '../../src/rooms.js';
-import { AREA } from '../../src/castle.js';
-import '../../src/town.js';
-import '../../src/phobos.js';
-import '../../src/woods.js';
-import { composeRoom } from '../../src/world.js';
-import { kitReady, kitPic, drawKitSky } from '../../src/areakit.js';
-import { KINDS, FAMILIES } from '../../src/foes/index.js';
-import '../../src/enemies.js';   // before foes.js, as the game loads them (they import each other)
-import { atlasOf } from '../../src/foes.js';
-import { WEAPONS } from '../../src/arms.js';
-import { EDITS, EDIT_KEYS, LIVE_KEY } from '../../src/roomedits.js';
+import { loadArt, ART, draw, need, canvasOf } from '../src/assets.js';
+import { G } from '../src/state.js';
+import { ROOMS, TILE, T } from '../src/rooms.js';
+import { AREA } from '../src/castle.js';
+import '../src/town.js';
+import '../src/phobos.js';
+import '../src/woods.js';
+import { composeRoom } from '../src/world.js';
+import { kitReady, kitPic, drawKitSky } from '../src/areakit.js';
+import { KINDS, FAMILIES } from '../src/foes/index.js';
+import '../src/enemies.js';   // before foes.js, as the game loads them (they import each other)
+import { atlasOf } from '../src/foes.js';
+import { WEAPONS } from '../src/arms.js';
+import { EDITS, EDIT_KEYS, LIVE_KEY } from '../src/roomedits.js';
 
-const FORMAT = 'vesperwrithe-room-edits', VERSION = 1, STORE = 'vesperwrithe-roomedit-v1';
+import { FORMAT, VERSION, EDITS_PATH, areasOf, checkRooms, readEdits, mergeEdits, writeEdits } from './io.js';
+const STORE = 'vesperwrithe-roomedit-v1', GH_STORE = 'vesperwrithe-roomedit-gh';
 const $ = (id) => document.getElementById(id);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -446,6 +447,70 @@ function save() {
   status(`saved ${Object.keys(rooms).length} room(s): apply with  node tools/room_import.mjs room-edits.json`);
 }
 $('bSave').onclick = save;
+// ---------------------------------------------------------------- publishing: straight into the game, through GitHub
+// With a GitHub token that may write to the repository, the edited rooms are checked (edit/io.js, as the importer does),
+// merged into src/roomedits.js on a new branch, and offered as a pull request; "merge it at once" merges that too, and
+// the site (GitHub Pages) republishes itself from main a minute or two later. The token stays in this browser.
+const b64e = (s) => { const u = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(t); };
+const b64d = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+function ghOpts() { try { return JSON.parse(localStorage.getItem(GH_STORE) || '{}') || {}; } catch (e) { return {}; } }
+function openPublish() {
+  persist(); const o = ghOpts(), n = Object.keys(WORK).length;
+  const d = document.createElement('div'); d.id = 'dlg'; d.innerHTML = `<div class="box">
+    <h3>Publish to the game</h3>
+    <p class="small">${n ? `${n} edited room${n === 1 ? '' : 's'}: ${Object.keys(WORK).map(esc).join(', ')}` : '<span class="warn">Nothing edited yet.</span>'}</p>
+    <div class="field"><label>GitHub token</label><input id="ghTok" type="password" value="${esc(o.token || '')}" placeholder="github_pat_…"></div>
+    <p class="muted small">A fine-grained token for the repository with Contents and Pull requests set to Read and write (github.com → Settings → Developer settings → Personal access tokens). Each person uses their own.</p>
+    <div class="field"><label>repository</label><input id="ghRepo" value="${esc(o.repo || 'Agilancer/vesperwrithe')}"></div>
+    <div class="field"><label>into branch</label><input id="ghBase" value="${esc(o.base || 'main')}"></div>
+    <div class="field"><label>message</label><input id="ghMsg" value="Room edits: ${esc(Object.keys(WORK).join(', ').slice(0, 120))}"></div>
+    <label class="small"><input type="checkbox" id="ghRemember" ${o.token ? 'checked' : ''}> remember the token in this browser</label><br>
+    <label class="small"><input type="checkbox" id="ghMerge" ${o.merge ? 'checked' : ''}> merge it at once (the game online updates a minute or two later)</label>
+    <pre id="ghLog"></pre>
+    <div class="btns"><button id="ghGo" class="hot"${n ? '' : ' disabled'}>Publish</button><button id="ghClose">Close</button></div></div>`;
+  document.body.appendChild(d);
+  $('ghClose').onclick = () => d.remove();
+  $('ghGo').onclick = async () => {
+    const tok = $('ghTok').value.trim(), repo = $('ghRepo').value.trim(), base = $('ghBase').value.trim() || 'main', merge = $('ghMerge').checked;
+    localStorage.setItem(GH_STORE, JSON.stringify({ token: $('ghRemember').checked ? tok : '', repo, base, merge }));
+    const log = (t) => { $('ghLog').textContent += t + '\n'; };
+    $('ghGo').disabled = true; $('ghLog').textContent = '';
+    try { const r = await publish({ tok, repo, base, merge, msg: $('ghMsg').value.trim() || 'Room edits', log }); log(r); status(r.split('\n')[0]); }
+    catch (e) { log('stopped: ' + e.message); } finally { $('ghGo').disabled = false; }
+  };
+}
+async function publish({ tok, repo, base, merge, msg, log }) {
+  if (!tok) throw new Error('no token');
+  const api = async (method, url, body) => {
+    const r = await fetch('https://api.github.com/repos/' + repo + url, { method, headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`GitHub said ${r.status} to ${method} ${url}: ${j.message || r.statusText}`);
+    return j;
+  };
+  const rooms = clone(WORK); if (!Object.keys(rooms).length) throw new Error('nothing edited');
+  log('checking the edits…');
+  const areas = areasOf(rooms, ROOMS); await Promise.all(areas.map((a) => lib(a).wait));
+  const { errs, notes } = checkRooms(rooms, { ROOMS, KINDS, manifest: (a) => lib(a).groups && Object.keys(lib(a).groups).length ? lib(a).groups : null }, EDIT_KEYS);
+  for (const n of notes) log('note: ' + n);
+  if (errs.length) throw new Error(errs.length + ' problem(s):\n  ' + errs.join('\n  '));
+  log(`reading ${EDITS_PATH} on ${base}…`);
+  const head = await api('GET', '/git/ref/heads/' + encodeURIComponent(base)), file = await api('GET', '/contents/' + EDITS_PATH + '?ref=' + encodeURIComponent(base));
+  const text = b64d(file.content), out = writeEdits(text, mergeEdits(readEdits(text), rooms, EDIT_KEYS), EDIT_KEYS);
+  if (out === text) return `nothing to publish: ${base} already has these rooms as they are here`;
+  let who = 'editor'; try { const u = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + tok } }); if (u.ok) who = (await u.json()).login || who; } catch (e) { /* the name is only for the branch */ }
+  const branch = `roomedit/${who}-${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}`.toLowerCase().replace(/[^a-z0-9/._-]/g, '-');
+  log('making branch ' + branch + '…'); await api('POST', '/git/refs', { ref: 'refs/heads/' + branch, sha: head.object.sha });
+  log('writing the rooms…'); await api('PUT', '/contents/' + EDITS_PATH, { message: msg, content: b64e(out), sha: file.sha, branch });
+  const body = `Rooms edited in the room editor (edit/, docs/ROOM_EDITOR.md) by @${who}:\n\n${Object.keys(rooms).map((id) => `- \`${id}\`: ${Object.keys(rooms[id]).filter((k) => k !== 'base').join(', ') || 'taken back to its code'}`).join('\n')}\n${notes.length ? '\nNotes:\n' + notes.map((n) => '- ' + n).join('\n') + '\n' : ''}\nTry it: https://agilancer.github.io/vesperwrithe/edit/ (after merging).`;
+  const pr = await api('POST', '/pulls', { title: msg, head: branch, base, body }); log('pull request: ' + pr.html_url);
+  if (!merge) return `published as a pull request: ${pr.html_url}\nMerge it on GitHub and the game online updates a minute or two later.`;
+  log('merging…'); try { await api('PUT', `/pulls/${pr.number}/merge`, { merge_method: 'merge' }); } catch (e) { await api('PUT', `/pulls/${pr.number}/merge`, { merge_method: 'squash' }); }   // whichever way the repository allows
+  try { await api('DELETE', '/git/refs/heads/' + branch); } catch (e) { /* a branch left behind is harmless */ }
+  return `merged: ${pr.html_url}\nThe game online (https://agilancer.github.io/vesperwrithe/) updates a minute or two from now.`;
+}
+$('bPublish').onclick = openPublish;
+$('bForget').onclick = () => { if (!confirm('Forget every change kept in this browser (rooms already published or imported stay in the game)?')) return; localStorage.removeItem(STORE); localStorage.removeItem(LIVE_KEY); location.reload(); };
+
 $('bLoad').onclick = () => $('fileIn').click();
 $('fileIn').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return; e.target.value = '';

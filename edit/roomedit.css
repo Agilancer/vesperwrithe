@@ -47,3 +47,8 @@ h3:first-child { margin-top: 0; }
 .btns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .rl { margin-bottom: 8px; }
 .rl .it { font-size: 11px; }
+#dlg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 10; }
+#dlg .box { width: 480px; max-width: 94vw; max-height: 90vh; overflow: auto; background: #1a1526; border: 1px solid #43385a; border-radius: 6px; padding: 14px; }
+#dlg .field { grid-template-columns: 100px 1fr; }
+#dlg pre { white-space: pre-wrap; font-size: 11px; color: #c8bde0; max-height: 200px; overflow: auto; margin: 8px 0 0; }
+#dlg pre:empty { display: none; }

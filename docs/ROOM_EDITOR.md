@@ -1,13 +1,13 @@
 # The room editor
 
+**Online:** https://agilancer.github.io/vesperwrithe/edit/ (published with the game on every push to `main`).
+**Locally:** `python tools/serve.py 8410`, then http://localhost:8410/edit/ (add `#room=cloister_3` to open a room).
+
 Move, add and remove what stands in a room: the pieces of any area's art library, the foes' places, and the things
-(chests, candles, signs, shrines, vessels, sentries). The castle's plan, the doors and every room's collision grid stay
-as the code builds them. The editor never changes them.
+(chests, candles, signs, shrines, vessels, sentries), and set the layers behind the room. The castle's plan, the doors
+and every room's collision grid stay as the code builds them. The editor never changes them.
 
-## Running it
-
-    python tools/serve.py 8410
-    open http://localhost:8410/tools/roomedit/index.html            (or …/index.html#room=cloister_3)
+## Using it
 
 The room is drawn by the game's own painter (`src/world.js` `composeRoom`, `src/areakit.js`), sky and parallax
 included, so what you see is what the game shows.
@@ -28,27 +28,63 @@ to move freely). `Del` deletes, `Ctrl+D` duplicates, `F` flips, `[` `]` send a p
 wall, mid, front of him), arrows nudge, right-drag or Space+drag pans, the wheel scrolls (Ctrl+wheel zooms). The
 inspector edits any field of what is selected; `+ field` adds one (`name=value`, JSON or plain text).
 
-**Play here** opens the game in a trial journey (slot 3, never one of the three on the title) in this room, at the
-middle of the view, with your unsaved changes (`?edits`).
+**▶ Play here** opens the game in this room, at the middle of the view, with your unsaved changes (`?edits`). It plays in
+a trial journey (slot 3, never one of the three on the title), so it never touches a real save.
 
-Work is kept in the browser as you go. **Save .json** downloads every edited room as one file.
+Work is kept in this browser as you go (localStorage), room by room; rooms you have changed carry a • in the room list.
+**Forget** drops it.
 
-## Putting it into the game
+## Putting changes into the game
+
+Either way, the result is one file, `src/roomedits.js`, laid over each room once its own code has built it.
+
+**Publish… (online, any GitHub account that may write to the repository).** Paste a GitHub token, then Publish. The
+editor checks every edited room, writes them into `src/roomedits.js` on a new branch `roomedit/<login>-<time>`, and
+opens a pull request. Tick **merge it at once** to merge it straight away; the game online then updates itself a minute
+or two later. The token needs to be fine-grained (github.com → Settings → Developer settings → Personal access tokens →
+Fine-grained), for `Agilancer/vesperwrithe`, with **Contents: Read and write** and **Pull requests: Read and write**.
+Each person uses their own token. It stays in their browser only if they tick "remember".
+
+**Save .json + import (locally).**
 
     node tools/room_import.mjs room-edits.json [--dry]
 
-This checks every piece (it must be in its area's library), foe (a kind the game knows) and thing, then writes each
-room into `src/roomedits.js`. That file is laid over the room once its own code has built it
-(`CastleRoom.build` → `applyEdits`). A room in the file replaces its entry there; an entry `{}` (a room taken back
-with **Reset room**) removes it. Then run the usual checks (`node tools/check_castle.mjs`,
-`node tools/overview.mjs <room> <out.png>`, a shot) and commit `src/roomedits.js`.
+This runs the same checks and writes `src/roomedits.js`. Then run the usual checks (`node tools/check_castle.mjs`,
+`node tools/overview.mjs <room> <out.png>`, a shot) and commit it.
 
-An edit holds whole lists (all the props of a room, all its foes…). If a room's code later changes those lists, the
-edit still wins. The editor and the game say so (the `base` fingerprint no longer matches), so open the room and
-check it.
+Both ways, a room in the save replaces its whole entry, and a room taken back with **Reset room** (saved as `{}`)
+removes it. Edits to other rooms already in the file are kept, so several people can publish one after another.
 
-Chests are known to the save by room and item (`room:item`). Two chests of the same item in one room open together, so
-give a second chest another item. The importer warns about it.
+## What to watch
 
-The project's rules still hold for what you place: nothing at head height, the art bible's layers and darkening
-(`dim`), the dead only out of earth, a door in every doorway.
+- An edit holds whole lists: all of a room's pieces, all its foes, and so on. If a room's code later changes those
+  lists, the edit still wins. The editor and the game's console both say so: the `base` fingerprint no longer
+  matches. Open the room and check it.
+- Chests are known to the save by room and item (`room:item`). Two chests of the same item in one room open together,
+  so give a second chest another item. The checks warn about it.
+- The project's rules still hold for what you place: nothing at head height, the art bible's layers and darkening
+  (`dim`), the dead only out of earth, a door in every doorway.
+
+## How it works (handoff)
+
+| File | What it is |
+|---|---|
+| `edit/index.html`, `edit/roomedit.css`, `edit/roomedit.js` | The page. `<base href="../">` makes the game's modules and `assets/` resolve from the site's root, so the same files work locally and on GitHub Pages. It imports the game's modules directly (no copy, no build). `enemies.js` must load before `foes.js`, in the game's own order, or a circular import breaks. |
+| `edit/io.js` | Shared by the page and the importer, with no DOM and no fs: `checkRooms` (validation), `readEdits` / `mergeEdits` / `writeEdits` (the EDITS block of `src/roomedits.js`, kept as plain JSON between `export const EDITS = ` and `;   // end of EDITS`). |
+| `src/roomedits.js` | The committed edits, plus `applyEdits(r)`. `CastleRoom.build` (`src/castle.js`) calls it once the room's builder has run: it records `r.codeBase` / `r.codeFp` (what the code built, and its fingerprint), then replaces `props`, `par`, `bands`, `spawns`, `ents` with the edit's. With `?edits` in the URL, the editor's unsaved work (localStorage `vesperwrithe-roomedit-live`) is used instead. |
+| `tools/room_import.mjs` | The command-line import (Node). |
+| `src/state.js` | Save slot 3 (`vesperwrithe.2d.v1.trial`) exists for Play here; the title lists only 0–2. |
+| `.github/workflows/pages.yml` | Copies `edit/` into the published site along with `index.html`, `src`, `assets`. |
+
+Inside the page: `WORK[roomId]` holds the lists that differ from the code (plus `base`). `S.room` is the live
+`ROOMS` object, edited in place. Every change goes through `changed()`, which repaints (`recompose()` → `composeRoom`),
+saves (`persist()`) and refreshes the panels. Undo keeps snapshots of the five lists. While a piece is dragged it is
+left out of the painted layers and drawn on its own, so dragging doesn't repaint the room every frame. Foes are drawn
+from the first frame of their `idle` clip (the risen dead from the `zombie` atlas). Things are drawn with the game's
+prop and gate frames.
+
+Rooms the editor offers are every `ROOMS[id].gen` room (the castle's and the city's, the woods). The road, the hall and
+Bellmourn are baked pictures and are not offered.
+
+To add a new kind of thing to place: add it to `THINGS` in `edit/roomedit.js` (and its look to `THING_LOOK`), and its
+type to `THINGS` in `edit/io.js`.

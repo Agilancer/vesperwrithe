@@ -1,4 +1,4 @@
-// Changes made to rooms in the room editor (tools/roomedit/, docs/ROOM_EDITOR.md), laid over what each room's own code
+// Changes made to rooms in the room editor (edit/, docs/ROOM_EDITOR.md), laid over what each room's own code
 // builds. The castle's plan and every room's collision grid stay as the code makes them; an edit only replaces the lists
 // of what stands in a room:
 //   props  [{ ref, x, y, layer, flip, dim, at }]   pieces of an area library (src/areakit.js r.props; a designed room only)
@@ -8,9 +8,9 @@
 //   ents   [{ type, x, y, ... }]                   chests, candles, signs, shrines, vessels, sentries (src/rooms.js r.ent)
 // A list the edit does not name is left as the code built it. `base` is a fingerprint of what the code built when the edit
 // was made: if the room's code has changed since, the edit still applies, and the editor says so.
-// This file is written by `node tools/room_import.mjs <save.json>`; do not edit it by hand.
-export const EDITS = {
-};   // end of EDITS
+// This file is written by `node tools/room_import.mjs <save.json>` or by the editor's Publish button (edit/io.js keeps the
+// EDITS block plain JSON between its two marks); do not edit it by hand.
+export const EDITS = {};   // end of EDITS
 
 export const EDIT_KEYS = ['props', 'par', 'bands', 'spawns', 'ents'];
 export const LIVE_KEY = 'vesperwrithe-roomedit-live';

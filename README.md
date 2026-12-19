@@ -6,6 +6,7 @@ into **Castle Velscour**. Explore, find weapons, level up, and leave a great dea
 This is the 2D rebirth of the project. Nothing of the 3D game remains.
 
 **Play online:** https://agilancer.github.io/vesperwrithe/ (every push to `main` republishes it).
+**Room editor:** https://agilancer.github.io/vesperwrithe/edit/ (see `docs/ROOM_EDITOR.md`).
 
 ```
 python tools/serve.py 8410        # then open http://localhost:8410
