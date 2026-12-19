@@ -82,5 +82,8 @@ export const accents = {
   }],
   ossuary: ['#f6ddb1', {
     ossuary_3y: [['dust', 828, 575, 253, 193], ['rim', 959, 618, 12]]
+  }],
+  armoury: ['#ffd388', {
+    armoury_4f: [['glass', 870, 202, 13, 12], ['rim', 1054, 201, 13], ['glass', 1002, 201, 10, 10], ['rim', 925, 201, 11]]
   }]
 };
