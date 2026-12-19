@@ -103,5 +103,8 @@ export const accents = {
   ramparts: ['#bbccea', {
     ramparts_8h: [['dust', 769, 168, 339, 155], ['rim', 960, 225, 21]],
     ramparts_7v: [['dust', 708, 64, 478, 133]]
+  }],
+  keep: ['#ff9f62', {
+    keep_94: [['rim', 320, 172, 44], ['dust', 242, 181, 155, 145]]
   }]
 };
