@@ -12,7 +12,8 @@
 import { ART, draw, animAt, animLen, canvasOf, screen, need, atlasMeta } from './assets.js';
 import { EL_TOUCH } from './arms.js';
 import { DYES } from './kit.js';
-import { coatLook, coatPhase, clothReady, recoat } from './coat.js';
+import { dress } from './coat.js';
+import { shownId, coatShown, bootsShown, wearFx, drawAura, trailOf } from './coatfx.js';
 import { ITEM } from './gear.js';
 import { G, WEAPONS, xpFor, raise, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
@@ -339,9 +340,12 @@ export function updatePlayer() {
 
   // ---- afterimages and scarf
   const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && p.vy > 3.4) || (p.atk && p.atk.stance === 'air') || (G.buffs && G.buffs.haste && G.buffs.haste.id && p.onGround && Math.abs(p.vx) > 1));   // core: a wind spell (Tailwind) leaves his afterimages as he runs
-  const lastG = p.trail[p.trail.length - 1]; if (fast && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) * 0.45 >= GAP)) { ghost(p); if (p.trail.length > GHOSTS) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than four
-  for (const t of p.trail) { t.t++; if (t.t === FADE[0]) tone(t.c, 1); }
-  while (p.trail.length && p.trail[0].t >= FADE[1]) pool.push(p.trail.shift().c);
+  // a living coat (src/coat.js) leaves its own in place of the blue: in its colours and drawn in lines, whenever he runs or is in the air, three at most and well apart
+  const reel = p.state === 'hurt' || p.state === 'flinch', TR = reel ? null : trailOf(), go = fast || (TR && !p.dead && (Math.abs(p.vx) > 1.1 || !p.onGround)), gap = TR ? (p.onGround ? 30 : 22) : GAP, most = TR ? 3 : GHOSTS, fade = TR ? [8, 14] : FADE;
+  const lastG = p.trail[p.trail.length - 1]; if (go && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) * 0.45 >= gap)) { ghost(p, TR || GHOST); if (p.trail.length > most) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than four (six)
+  for (const t of p.trail) { t.t++; if (t.t === fade[0]) tone(t.c, 1, t.pal); }
+  while (p.trail.length && p.trail[0].t >= fade[1]) pool.push(p.trail.shift().c);
+  wearFx(p);
   // the knot is painted on the back of his neck; when he turns it does not jump the 14 px to the other side, it is carried round behind his neck in six ticks
   const an = A[shownName(p)], [fi] = animAt(an, shownT(p)), sc = an.sc[fi], kt = sc[0] * p.face; p.kx = p.kx === undefined || Math.abs(kt - p.kx) <= 3 ? kt : p.kx + clamp(kt - p.kx, -2.5, 2.5);
   if (p.state === 'dash') p.swingT = SWING;   // going back, the tails are left in front of him: they may cross his shoulders for as long as he does, and are let fall behind again after
@@ -356,8 +360,8 @@ const shown = (p) => ART.atlases.hero.anims[shownName(p)];
 const curIndex = (p) => animAt(shown(p), shownT(p))[0];
 // the body, and while he strikes the smear and the weapon, with the feet at (x, y)
 function paint(ctx, p, x, y, tint = null, bare = false) {
-  const H = ART.atlases.hero, i = curIndex(p), an = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook(), ck = coatLook(), K = ck && clothReady() ? ck : null;
-  if (!tint && !bare && (L.key !== 'purple' || K)) heroFrame(ctx, an.frames[i], x, y, flip, L, K, coatPhase(K)); else draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
+  const H = ART.atlases.hero, i = curIndex(p), an = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook();
+  if (!tint && !bare) heroAs(ctx, an.frames[i], x, y, flip, L, coatShown(), bootsShown()); else draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   if (!a) return;
   const w = WEAPONS[a.id], pk = packOf(a.id); need(pk);
@@ -369,27 +373,41 @@ function paint(ctx, p, x, y, tint = null, bare = false) {
 // ---- the scarf he wears (src/kit.js): its dye, the colour its pattern is worked in, and how the cloth reads. The tails
 // are drawn in it below; the wrap at his neck is painted in the hero sprite in the purple ramp, and recoloured here once
 // per frame and scarf into a cached canvas (never per tick).
-const LOOKS = new Map(), WRAP = new Map(); let wrapKey = '';
+const LOOKS = new Map(), WRAP = new Map();
 const ownPurple = (q) => q.dye === 'purple' && q.pattern === 'plain' && q.texture === 'wool';   // his own scarf needs nothing done
 const rampOf = (key) => { const [g, k] = DYES[key] || DYES.purple, R = (ART.palette && ART.palette[g] && ART.palette[g][k]) || SCARF; return R.length === 5 ? R : [0, 1, 2, 3, 4].map((n) => R[Math.round((n * (R.length - 1)) / 4)]); };
-export function scarfLook() {
-  const s = G.save, it = s && !s.purple && s.eq.scarf ? ITEM(s.eq.scarf) : null, look = it && it.look && !ownPurple(it.look) ? it.look : null, key = look ? s.eq.scarf : 'purple';
+export function scarfLook(id = shownId('scarf')) {
+  const it = id ? ITEM(id) : null, look = it && it.look && !ownPurple(it.look) ? it.look : null, key = look ? id : 'purple';
   let L = LOOKS.get(key); if (L) return L;
   const S = look ? rampOf(look.dye) : SCARF, A = look ? rampOf(look.alt) : SCARF;
   L = { key, S, A, S2: [S[0], S[0], S[1], S[2], S[3]], A2: [A[0], A[0], A[1], A[2], A[3]], pattern: look ? look.pattern : 'plain', texture: look ? look.texture : 'wool' };
   LOOKS.set(key, L); return L;
 }
 const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-function heroFrame(ctx, name, x, y, flip, L, K = null, ph = -1) {
+// the cloth map (assets/sprites/hero_cloth.png: where on his coat and boots each pixel of a frame lies), fetched the
+// first time a harness with a look is shown
+let cloth = null, clothAsked = false;
+function clothReady() {
+  if (cloth) return true; const a = ART.atlases.hero; if (clothAsked || !a || !a.cloth) return false; clothAsked = true;
+  const im = new Image(); im.onload = () => { const c = canvasOf(im.width, im.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); cloth = x; }; im.src = 'assets/' + a.cloth; return false;
+}
+// One frame of him as he is dressed: scarf look L, coat look CL, boot look BL (either may be null: his own). A frame is
+// repainted once for each phase of a living look and kept; the three latest outfits are kept (the book tries others on).
+export function heroAs(ctx, name, x, y, flip, L, CL, BL, tick = G.tick) {
   const a = ART.atlases.hero, f = a.frames[name]; if (!f) return;
-  if (wrapKey !== L.key + '|' + K || WRAP.size > 900) { WRAP.clear(); wrapKey = L.key + '|' + K; }
-  const key = name + (flip ? '|f' : '|') + ph; let c = WRAP.get(key);
+  if ((CL || BL) && !clothReady()) CL = BL = null;
+  if (L.key === 'purple' && !CL && !BL) { draw(ctx, 'hero', name, x, y, flip); return; }
+  const lk = L.key + '|' + (CL ? CL.key : '') + '|' + (BL ? BL.key : ''); let W = WRAP.get(lk);
+  if (!W) { if (WRAP.size >= 3) WRAP.delete(WRAP.keys().next().value); W = new Map(); WRAP.set(lk, W); }
+  const cph = CL && CL.phase ? CL.phase(tick) : -1, bph = BL && BL.phase ? BL.phase(tick) : -1, key = name + (flip ? '|f' : '|') + cph + '|' + bph; let c = W.get(key);
   if (!c) {
+    if (W.size > 700) W.clear();
     c = canvasOf(f.w, f.h); const g = c.getContext('2d'); if (flip) { g.translate(f.w, 0); g.scale(-1, 1); } g.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
-    const from = ((ART.palette && ART.palette.HERO && ART.palette.HERO.scarf) || SCARF).map(hexRgb), to = L.S.map(hexRgb), d = g.getImageData(0, 0, f.w, f.h), q = d.data;
-    for (let k = 0; k < q.length; k += 4) { if (!q[k + 3]) continue; for (let m = 0; m < from.length; m++) if (q[k] === from[m][0] && q[k + 1] === from[m][1] && q[k + 2] === from[m][2]) { const t = to[Math.min(m, to.length - 1)]; q[k] = t[0]; q[k + 1] = t[1]; q[k + 2] = t[2]; break; } }
-    if (K) recoat(q, f, flip, K, ph);   // the coat of the harness he wears (src/coat.js)
-    g.putImageData(d, 0, 0); WRAP.set(key, c);
+    const d = g.getImageData(0, 0, f.w, f.h), q = d.data;
+    if (L.key !== 'purple') { const from = ((ART.palette && ART.palette.HERO && ART.palette.HERO.scarf) || SCARF).map(hexRgb), to = L.S.map(hexRgb);
+      for (let k = 0; k < q.length; k += 4) { if (!q[k + 3]) continue; for (let m = 0; m < from.length; m++) if (q[k] === from[m][0] && q[k + 1] === from[m][1] && q[k + 2] === from[m][2]) { const t = to[Math.min(m, to.length - 1)]; q[k] = t[0]; q[k + 1] = t[1]; q[k + 2] = t[2]; break; } } }
+    if (CL || BL) dress(q, cloth.getImageData(f.x, f.y, f.w, f.h).data, f.w, f.h, flip, CL, BL, cph, bph);
+    g.putImageData(d, 0, 0); W.set(key, c);
   }
   ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy);
 }
@@ -454,18 +472,23 @@ const GW = 200, GH = 150, GOX = 100, GOY = 116, GAP = 22, GHOSTS = 4, FADE = [9,
 // [rim, body, how many of sixteen pixels are cut away]: the glass ramp's blues. The body is an indigo darker than he is (a
 // shadow of him, not a second hero), the rim two steps up it so the shape is read on dark stone; then half of it, then gone.
 const GHOST = [['#74a8e8', '#24408c', 8], ['#24408c', '#16215a', 8]];
-function tone(c, stage) {
-  const x = c.getContext('2d'), m = mask.getContext('2d'), [rim, body, cut] = GHOST[stage];
+const ROWS = new Map();
+const rowsOf = (col, n) => { const k = col + n; let p = ROWS.get(k); if (!p) { const c = canvasOf(1, n), x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 1, 1); p = x.createPattern(c, 'repeat'); ROWS.set(k, p); } return p; };
+function tone(c, stage, pal = GHOST) {
+  const x = c.getContext('2d'), m = mask.getContext('2d'), [rim, body, cut] = pal[stage];
+  if (pal.lines) {   // a living coat's echo: his whole pose, flat, in the dark step, with the light step ruled across it (one row in `cut`)
+    x.globalCompositeOperation = 'source-in'; x.fillStyle = body; x.fillRect(0, 0, GW, GH);
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = rowsOf(rim, cut); x.fillRect(0, 0, GW, GH); x.globalCompositeOperation = 'source-over'; return; }
   m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, GW, GH); m.drawImage(c, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = body; m.fillRect(0, 0, GW, GH);
   x.globalCompositeOperation = 'source-in'; x.fillStyle = rim; x.fillRect(0, 0, GW, GH);                             // the rim tone everywhere,
   x.globalCompositeOperation = 'source-atop'; x.drawImage(mask, 1, 1);                                                // the body tone over all but the upper-left edge
   if (cut) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = screen('#000000', cut); x.fillRect(0, 0, GW, GH); }
   x.globalCompositeOperation = 'source-over';
 }
-function ghost(p) {
+function ghost(p, pal = GHOST) {
   mask = mask || canvasOf(GW, GH); const c = pool.pop() || canvasOf(GW, GH), x = c.getContext('2d');
   x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, GW, GH); paint(x, p, GOX, GOY, null, true);
-  tone(c, 0); p.trail.push({ c, x: Math.round(p.x / 4) * 4, y: Math.round(p.y / 4) * 4, t: 0 });   // on a 4 px lattice, so two that overlap are dithered on the same pixels and never thicken into a veil
+  tone(c, 0, pal); p.trail.push({ c, pal, x: Math.round(p.x / 4) * 4, y: Math.round(p.y / 4) * 4, t: 0 });   // on a 4 px lattice, so two that overlap are dithered on the same pixels and never thicken into a veil
 }
 
 // is there masonry over him where a standing man's head and shoulders would be? (a slide cannot end under it)
@@ -483,6 +506,7 @@ export function drawPlayer(ctx, cx, cy) {
   // on a stair he glides along the ramp while he moves and settles onto the painted tread when he stops (no bobbing from tread to tread)
   p.td = (p.td || 0) + ((p.onGround && Math.abs(p.vx) < 0.2 ? treadDy(p.x, p.y) : 0) - (p.td || 0)) * 0.25;
   cy -= p.onGround ? Math.round(p.td) - daisLift(p.x, p.y) : 0;   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its dais
+  drawAura(ctx, p, cx, cy + (p.onGround ? Math.round(p.td) - daisLift(p.x, p.y) : 0));
   drawTails(ctx, p, cx, cy);
   paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : null);
   const c = p.clasp;

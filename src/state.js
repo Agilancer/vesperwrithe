@@ -29,7 +29,7 @@ export const ZOMBIES = {
 export const RELICS = {
   raven: { name: 'The Raven Step', text: 'JUMP AGAIN IN THE AIR.' },
 };
-export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', items: ['roadcloak', 'wornboots'], spells: [], fams: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, name: 'STRAKER' });
+export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', items: ['roadcloak', 'wornboots'], spells: [], fams: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, name: 'STRAKER' });
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
 // one level more: what it adds to the sheet, and he is whole again
 export function raise(s) { s.lvl++; s.hpMax += 7; s.mpMax += 2; s.str += 1; if (s.lvl % 2 === 0) s.con += 1; if (s.lvl % 3 === 0) s.lck += 1; s.hp = s.hpMax; s.mp = s.mpMax; }
@@ -53,9 +53,11 @@ export function loadSave(i = slot) {
     s.weapons = s.weapons.filter((w) => WEAPONS[w]); if (!s.weapons.length) s.weapons = d.weapons; if (!s.weapons.includes(s.equip)) s.equip = s.weapons[0];
     for (const k of ['items', 'spells', 'fams']) s[k] = Array.isArray(s[k]) ? s[k].filter((id) => typeof id === 'string' && gearOk(id, k)) : d[k].slice();
     if (raw.eq && typeof raw.eq === 'object' && raw.eq.cloak !== undefined && raw.eq.scarf === undefined) raw.eq.scarf = raw.eq.cloak;   // the cloak slot became the scarf
-    s.purple = raw.purple === true;                         // "keep the purple scarf": his scarf stays purple whatever scarf he wears
     s.eq = { ...d.eq, ...(raw.eq && typeof raw.eq === 'object' ? raw.eq : {}) }; for (const k of Object.keys(s.eq)) { const own = k === 'spell' ? s.spells : k === 'fam' ? s.fams : s.items; if (!(k in d.eq) || (s.eq[k] && (!own.includes(s.eq[k]) || !gearOk(s.eq[k], k)))) { if (k in d.eq) s.eq[k] = null; else delete s.eq[k]; } }
     if (s.eq.ring1 && s.eq.ring1 === s.eq.ring2) s.eq.ring2 = null;
+    // the Outfit page: for his scarf, coat and boots, a piece he owns shown in place of the one he wears ('own': as he set out; null: what he wears)
+    { const o = raw.outfit && typeof raw.outfit === 'object' ? raw.outfit : {}; s.outfit = {}; for (const k of ['scarf', 'armour', 'boots']) { const v = o[k]; s.outfit[k] = v === 'own' ? 'own' : typeof v === 'string' && s.items.includes(v) && gearOk(v, k) ? v : null; }
+      s.outfit.fx = o.fx === 'quiet' ? 'quiet' : null; if (raw.purple === true && !raw.outfit) s.outfit.scarf = 'own'; delete s.purple; }   // "keep the purple scarf" was a box on the Equipment page once
     s.shelf = Array.isArray(s.shelf) ? s.shelf.filter((id) => typeof id === 'string' && (WEAPONS[id] || gearOk(id, 'items') || gearOk(id, 'spells') || gearOk(id, 'fams'))) : [];   // what he has sold the librarian
     if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
     s.name = (typeof raw.name === 'string' ? raw.name.toUpperCase().replace(/[^A-Z0-9 '.-]/g, '').trim().slice(0, 10) : '') || 'STRAKER';

@@ -127,10 +127,10 @@ export function updateFx() {
   G.fx = G.fx.filter((f) => !f.dead);
   if (G.jets) { for (const j of G.jets) { j.t++; const k = 1 - (j.t / j.life) * 0.55, beat = (j.t % 8) < 5 ? 1 : 0.6, sp = j.pow * k * beat; drop(j.x, j.y, j.ax * sp + rnd(-0.12, 0.12), j.ay * sp + rnd(-0.12, 0.12), j.t < j.life * 0.6 ? 5 : 4); } G.jets = G.jets.filter((j) => j.t < j.life); }
   for (const p of G.parts) {
-    p.vy += p.rise ? -0.012 : p.blood ? 0.17 : 0.2; p.x += p.vx; p.y += p.vy; p.life--;
+    p.vy += p.g !== undefined ? p.g : p.rise ? -0.012 : p.blood ? 0.17 : 0.2; p.x += p.vx; p.y += p.vy; p.life--;   // g: a mote's own weight (src/coatfx.js)
     if (p.blood) { if (solid(p.x, p.y)) { if (p.vy > 0) { const f = floorAt(p.x, p.y - 10, p.y + 4, true); if (f !== null && Math.random() < (p.s > 4 ? 0.6 : p.s > 3 ? 0.3 : 0.12)) stain(p.x, f, p.s > 4 ? 1 : 0.5); } p.life = 0; }
       else if (p.vy > 1 && tile(p.x, p.y) === T.PLAT && (p.y % 16) < p.vy + 1) { stain(p.x, Math.floor(p.y / 16) * 16, 0.5); p.life = 0; } }
-    else if (p.vy > 0 && solid(p.x, p.y)) { p.vy *= -0.4; p.vx *= 0.6; p.y -= 2; }
+    else if (p.vy > 0 && solid(p.x, p.y)) { if (p.soft) p.life = 0; else { p.vy *= -0.4; p.vx *= 0.6; p.y -= 2; } }
   }
   G.parts = G.parts.filter((p) => p.life > 0);
   for (const d of G.decals) if (d.drip && ++d.t < 420 && d.t % 70 === 30) drop(d.x, d.y + 8, 0, 0.4, 3);
@@ -179,7 +179,7 @@ function drawDrop(ctx, p, cx, cy) {
 export function drawFx(ctx, cx, cy, front) {
   for (const f of G.fx) { if (f.front !== front) continue; if (f.stump) { const an = ART.atlases.zombie.kinds[f.kind].stump; draw(ctx, G.zatlas || 'zombie', an.frames[animAt(an, f.t)[0]], f.x - cx, f.y - cy, f.face < 0); continue; } const an = ART.atlases.props.anims[f.name]; if (!an) continue; draw(ctx, 'props', an.frames[animAt(an, f.t)[0]], f.x - cx, f.y - cy, f.flip); }
   if (!front) return;
-  for (const p of G.parts) { if (p.blood) drawDrop(ctx, p, cx, cy); else { ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), p.s, p.s); } }
+  for (const p of G.parts) { if (p.blood) drawDrop(ctx, p, cx, cy); else { ctx.fillStyle = p.c; const x = Math.round(p.x - cx), y = Math.round(p.y - cy); if (p.sh) { for (const q of p.sh) ctx.fillRect(x + q[0], y + q[1], q[2] || 1, 1); } else ctx.fillRect(x, y, p.s, p.s); } }   // sh: a mote with a shape (rows of [dx, dy, width]; src/coatfx.js)
   for (const n of G.nums) { const k = n.t / 46, y = n.y - cy - 18 * (1 - (1 - k) * (1 - k)) - (n.t < 5 ? (5 - n.t) : 0); if (n.t > 36 && n.t & 1) continue; text(ctx, n.n, n.x - cx, y, n.color, { align: 0.5, scale: n.big ? 2 : 1 }); }
 }
 // Warm halos, one disc per flame. main.js lays them on the wall and floor BEFORE any prop or actor is drawn, so a

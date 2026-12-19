@@ -68,6 +68,17 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   is a slip hung in the world over the thing read, never a box across the foot of the screen (his feet and a phone's
   thumbs are there); with a foe near it goes under his feet or to the head of the screen. Things found go through
   `found()` (`src/magic.js`) onto a card, one at a time; never set a pickup straight into `G.banner`.
+- **His harness shows on him** (`src/coat.js`, `src/coatfx.js`): every body armour repaints his coat and every pair of
+  boots his boots, and never his shape: only the pixels of the coat's, gold's, lining's and boot leather's own ramps are
+  repainted, from the cloth map the bake writes beside the hero (`assets/sprites/hero_cloth.png`, `CLOTH` in
+  `tools/art/hero.mjs`: which piece, how far along, how far across), so patterns ride the cloth. A look is MADE from the
+  piece's `parts` (shape = pattern, metal = ramp, trim, detail) and its tier: dull at the gate, bordered by the middle,
+  alive from tier 15 (a cloth that moves, a light at his feet, shaped motes, ruled echoes of his pose for a trail; a touch
+  of it from tier 12 and on rare pieces). Master ramps only (`GROUP.name` of the palette in `assets/art.json`); a mote is
+  a shape of three to six pixels, never one; nothing is shed while he reels. See them all with
+  `node tools/outfit_sheets.mjs <out dir>`, try one with `?coat=<armour id>&boots=<boots id>`. The **Outfit** page of the
+  book shows another owned scarf, coat or pair of boots in place of the worn one (its look alone: `save.outfit`,
+  `shownId()`), and keeps the air quiet if asked (`outfit.fx`).
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what

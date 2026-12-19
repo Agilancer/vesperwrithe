@@ -36,7 +36,7 @@ const SLOT = {
   scarf: { n: 70, label: 'SCARF', nouns: { wool: ['Scarf', 'Muffler', 'Comforter'], silk: ['Scarf', 'Sash', 'Stole'], frayed: ['Scarf', 'Rag', 'Wrap'], beaded: ['Scarf', 'Stole'], runes: ['Stole', 'Scarf', 'Sash'] },
     parts: { dye: Object.keys(DYES).filter((d) => d !== 'purple'), alt: Object.keys(DYES), pattern: PATTERNS, texture: TEXTURES },
     stat: null, gifts: ['lck', 'int', 'jump', 'speed', 'regen', 'gold', 'xp', 'crit', 'quick', 'leech', 'mend'] },
-  boots: { n: 50, label: 'BOOTS', nouns: { shoe: ['Shoes', 'Buckle Shoes'], boot: ['Boots'], tall: ['Riding Boots', 'Jackboots'], greave: ['Greaves'], sabaton: ['Sabatons'], sandal: ['Sandals'], wrapped: ['Puttees', 'Wrapped Boots'], poulaine: ['Poulaines'] },
+  boots: { n: 50, more: 5, label: 'BOOTS', nouns: { shoe: ['Shoes', 'Buckle Shoes'], boot: ['Boots'], tall: ['Riding Boots', 'Jackboots'], greave: ['Greaves'], sabaton: ['Sabatons'], sandal: ['Sandals'], wrapped: ['Puttees', 'Wrapped Boots'], poulaine: ['Poulaines'] },
     parts: { shape: ['shoe', 'boot', 'tall', 'greave', 'sabaton', 'sandal', 'wrapped', 'poulaine'], detail: ['plain', 'buckle', 'spur', 'cuff', 'laces', 'studs', 'wing'], metal: ['leather', 'black', 'ash', 'steel', 'iron', 'bronze', 'silver', 'linen', 'horn', 'plum'], trim: ['gold', 'brass', 'iron', 'silver', 'copper'] },
     stat: 'def', gifts: ['speed', 'jump', 'firm', 'lck', 'con', 'quick', 'gold', 'thorns'] },
   ring: { n: 60, label: 'RING', nouns: { solitaire: ['Ring'], cluster: ['Cluster Ring'], signet: ['Signet'], twist: ['Twist', 'Knot'], band: ['Band'], claw: ['Claw Ring'], bezel: ['Ring', 'Loop'], double: ['Double Ring'] },
@@ -75,8 +75,8 @@ function build() {
   for (const n of OLD_NAMES) names.add(n);
   for (const slot of KIT_SLOTS) {
     const S = SLOT[slot], R = rng(hashStr('kit:' + slot)), made = [];
-    for (let i = 0; i < S.n; i++) {
-      const tier = Math.min(17, Math.floor((i * 18) / S.n)), id = slot + String(i + 1).padStart(2, '0');
+    for (let i = 0; i < S.n + (S.more || 0); i++) {   // `more`: pieces added after the first were out in the world (their tiers run 13 up, and nothing made before them changes)
+      const tier = i >= S.n ? Math.min(17, 13 + i - S.n) : Math.min(17, Math.floor((i * 18) / S.n)), id = slot + String(i + 1).padStart(2, '0');
       let parts = null;
       for (let tries = 0; tries < 300 && !parts; tries++) { const p = {}; for (const [k, o] of Object.entries(S.parts)) p[k] = pickR(R, o); if (slot === 'scarf') { if (p.texture === 'runes' && i % 3) p.texture = 'silk'; const one = p.pattern === 'plain' && !['beaded', 'runes'].includes(p.texture); if (one) p.alt = p.dye; else if (p.alt === p.dye) continue; }   // a plain scarf shows no second colour
         if (!made.some((m) => Object.keys(p).every((k) => m[k] === p[k]) || (slot !== 'scarf' && slot !== 'ring' && slot !== 'amulet' && Object.keys(p).filter((k) => m[k] !== p[k]).length < 2))) parts = p; }

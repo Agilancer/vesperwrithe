@@ -14,7 +14,7 @@ import { bakeDoors } from './art/door.mjs';
 import { KINDS, GEN, leafOf, leafKey } from '../src/doorkinds.js';
 import { bakeWoods, bakeWoodsSky } from './art/woods.mjs';
 import * as V from './art/env.mjs';
-import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR } from './art/palette.mjs';
+import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR, FOLK as FK, FOES_GARRISON as FG } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
 import { BACKDROPS } from './art/undercroft_bg.mjs';
 import { ROOMS } from '../src/rooms.js';
@@ -101,7 +101,7 @@ await bakePacks(data, out);
 // the master ramps, for the game's own recolours (the risen dead in each area's colours)
 const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
 const ramps = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => Array.isArray(v) && v.every((c) => typeof c === 'number')).map(([k, v]) => [k, v.map(hex)]));
-data.palette = { ZOMBIE: ramps(ZR), ENV: ramps(E), HERO: ramps(HR), ARMS: ramps(AR) };   // HERO and ARMS: the scarves' dyes (src/kit.js)
+data.palette = { ZOMBIE: ramps(ZR), ENV: ramps(E), HERO: ramps(HR), ARMS: ramps(AR), FOLK: ramps(FK), GARRISON: ramps(FG) };   // HERO and ARMS: the scarves' dyes (src/kit.js); FOLK and GARRISON with them: the coats and boots of his harness (src/coat.js)
 fs.writeFileSync(`${out}/art.json`, JSON.stringify(data));
 const total = fs.readdirSync(out, { recursive: true }).filter((f) => /\.(png|json)$/.test(f)).reduce((s, f) => s + fs.statSync(`${out}/${f}`).size, 0);
 console.log('assets:', (total / 1024).toFixed(0), 'KB');

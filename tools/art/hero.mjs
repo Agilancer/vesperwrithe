@@ -146,11 +146,15 @@ const CO = P.coat, far1 = { hi: 0.55, lo: 0.3 };
 // colours and patterns along the cloth (src/coat.js). One word a pixel, as a colour: red = which piece (CLOTH), green =
 // how far along it (0 at the hip or shoulder, 255 at the hem or cuff; the trunk runs belt to collar), blue = across it
 // (0 the back edge, 254 the leading edge). Whatever is drawn later over a pixel takes it, as in the picture itself.
-export const CLOTH = { tail: 1, near: 2, far: 3, trunk: 4, sleeveN: 5, sleeveF: 6 };
-let TAP = null, TAPW = 0;
+// His boots are mapped the same way: a shaft runs knee (0) to ankle (255), blue 0 at the calf and 254 down the shin;
+// a foot runs heel (0) to toe (255), blue 0 on top and 254 at the sole.
+export const CLOTH = { tail: 1, near: 2, far: 3, trunk: 4, sleeveN: 5, sleeveF: 6, bootN: 7, bootF: 8, footN: 9, footF: 10 };
+let TAP = null, TAPW = 0, TAPPED = null;
+// every part is drawn on its own layer: whatever it lays down without a place on the map wipes the map under it
+const mapped = (draw) => (L, T) => { if (!TAP) return draw(L, T); TAPPED = new Uint8Array(TAP.length); draw(L, T); for (let k = 0; k < TAP.length; k++) if (L.d[k] >>> 24 && !TAPPED[k]) TAP[k] = 0; TAPPED = null; };
 const COSET = new Set(CO);
-const tap = (x, y, part, t, f) => { if (TAP && x >= 0 && y >= 0 && x < TAPW) TAP[y * TAPW + x] = (0xff000000 | (Math.round(clamp((f + 1) / 2) * 254) << 16) | (Math.round(clamp(t) * 255) << 8) | part) >>> 0; };
-const tapped = (shade, part, tOf) => (s, u, x, y, nx, ny) => { const c = shade(s, u, x, y, nx, ny); if (c && COSET.has(c)) tap(x, y, part, tOf(u), s); return c; };
+const tap = (x, y, part, t, f) => { if (TAP && x >= 0 && y >= 0 && x < TAPW && y * TAPW + x < TAP.length) { if (TAPPED) TAPPED[y * TAPW + x] = 1; TAP[y * TAPW + x] = (0xff000000 | (Math.round(clamp((f + 1) / 2) * 254) << 16) | (Math.round(clamp(t) * 255) << 8) | part) >>> 0; } };
+const tapped = (shade, part, tOf, fOf = (s) => s) => (s, u, x, y, nx, ny) => { const c = shade(s, u, x, y, nx, ny); if (c) tap(x, y, part, tOf(u), fOf(s, nx)); return c; };
 const dot = (L, q, c) => { if (L.a(q[0] | 0, q[1] | 0)) L.px(q[0], q[1], c); };
 
 function drawLeg(L, T, g, f) {
@@ -158,9 +162,9 @@ function drawLeg(L, T, g, f) {
   rb(L, [T(g.root), T(vlerp(g.root, g.knee, 0.45)), T(g.knee)], [6.8, 6, 4.9], band(TR, f ? 1 : 2, { hi: 0.45, lo: 0.4 }));
   // tall boot: a turned cuff under the knee, a calf that swells to the back, a narrow ankle
   const at = (t, back = 0) => T(add(vlerp(g.knee, g.ankle, t), n, bk * back));
-  rb(L, [at(-0.04), at(0.14, 0.2), at(0.4, 0.7), at(0.78, 0.2), at(1)], [5.6, 5.8, 5.2, 3.9, 3.7], band(BT, f ? 2 : 3, { hi: 0.42, lo: 0.36 }));
+  rb(L, [at(-0.04), at(0.14, 0.2), at(0.4, 0.7), at(0.78, 0.2), at(1)], [5.6, 5.8, 5.2, 3.9, 3.7], tapped(band(BT, f ? 2 : 3, { hi: 0.42, lo: 0.36 }), f ? CLOTH.bootF : CLOTH.bootN, (q) => q / (dl * 1.04), (s, nx) => (s * (nx * n[0] >= 0 ? 1 : -1)) * -bk));
   const a = (g.pitch * Math.PI) / 180, fa = [Math.cos(a), Math.sin(a)], fb = [-fa[1], fa[0]], Q = (x, y) => T(add(add(g.ankle, fa, x), fb, y));
-  L.poly([Q(-2.4, -1.2), Q(2.2, -1.4), Q(6.4, 1.3), Q(6.6, 3), Q(-2.7, 3)], (x, y) => { const w = sub([x + 0.5, y + 0.5], T(g.ankle)), lx = w[0] * fa[0] + w[1] * fa[1], ly = w[0] * fb[0] + w[1] * fb[1]; return ly > 2 ? BT[f ? 0 : 1] : lx > 3 && ly < 1.9 ? BT[f ? 3 : 4] : BT[f ? 2 : 3]; });
+  L.poly([Q(-2.4, -1.2), Q(2.2, -1.4), Q(6.4, 1.3), Q(6.6, 3), Q(-2.7, 3)], (x, y) => { const w = sub([x + 0.5, y + 0.5], T(g.ankle)), lx = w[0] * fa[0] + w[1] * fa[1], ly = w[0] * fb[0] + w[1] * fb[1]; tap(x, y, f ? CLOTH.footF : CLOTH.footN, (lx + 2.7) / 9.3, (ly + 1.4) / 2.2 - 1); return ly > 2 ? BT[f ? 0 : 1] : lx > 3 && ly < 1.9 ? BT[f ? 3 : 4] : BT[f ? 2 : 3]; });
   // cuff lip, ankle strap and buckle
   const mark = (t, col, from, to) => { for (let s = from; s <= to; s += 0.5) dot(L, T(add(vlerp(g.knee, g.ankle, t), n, s)), col); };
   mark(0.02, BT[f ? 3 : 4], -3, 3); mark(0.13, BT[f ? 1 : 2], -3, 3); mark(0.8, BT[f ? 1 : 2], -2, 2);
@@ -272,27 +276,27 @@ export function drawHero(p, o = {}) {
   const each = Array.isArray(p.cwid && p.cwid[0]), cwid = (ws, k) => (p.cwid ? ws.map((w, i) => Math.max(2.2, w * (each ? p.cwid[k] : p.cwid)[i])) : ws), clen = (k) => COAT * (p.clen ? p.clen[k] : 1);
   const tail = chain(add(add(g.hip, g.fr, -2), g.up, 2.5), coatA, clen(0)), pan = chain(add(add(g.hip, g.fr, 0.3), g.up, 2.2), panA, clen(1)), panF = chain(add(add(g.hip, g.fr, 3.4), g.up, 2), p.panFA || panA.map((a) => a * 0.7 - 2), clen(2));
   const farArm = (L) => drawArm(L, T, g.armF, true, p.handF || 'open');
-  if (!p.afFront) F.part(farArm);
-  F.part((L) => panel(L, T, panF, cwid([3, 3.6, 4.2, 4.8, 5.4, 5.8], 2), { base: 1, back: -0.2, far: true, part: CLOTH.far }));
+  if (!p.afFront) F.part(mapped(farArm));
+  F.part(mapped((L) => panel(L, T, panF, cwid([3, 3.6, 4.2, 4.8, 5.4, 5.8], 2), { base: 1, back: -0.2, far: true, part: CLOTH.far })));
   // the scabbard rides the far hip under the coat; its chape shows below the hem and swings a beat behind the cloth
   // The scabbard is strapped under the back skirt and goes where it goes: it lies along the line from the hip to the
   // skirt's hem, so the cloth covers it and only its chape shows, just past the hem, in every pose (never a bare pole).
   // (Where the wind draws the skirts out into streamers, `cwid`, only its throat is drawn: the rest is behind his hip.)
-  F.part((L) => { const a0 = add(add(g.hip, g.fr, -2.5), g.up, 3), e = tail[p.cwid ? 2 : tail.length - 1], cd = sub(e, a0), cl = len(cd) || 1, sd = [cd[0] / cl, cd[1] / cl], a1r = add(a0, sd, p.cwid ? 13 : Math.min(31, cl + 2.5)), a1 = p.air ? a1r : [a1r[0], Math.min(a1r[1], -2)]; rb(L, [T(a0), T(a1)], [3, 2.4], band(P.leather, 3, { hi: 0.3, lo: 0.4 }), { flat: true }); for (let k = 0; k < 3; k++) { const t = T(add(a1, sd, -k)); dot(L, t, P.gold[3 - k]); dot(L, [t[0] + 1, t[1]], P.gold[2 - (k > 0 ? 1 : 0)]); } }, { sep: P.leather[0] });
+  F.part(mapped((L) => { const a0 = add(add(g.hip, g.fr, -2.5), g.up, 3), e = tail[p.cwid ? 2 : tail.length - 1], cd = sub(e, a0), cl = len(cd) || 1, sd = [cd[0] / cl, cd[1] / cl], a1r = add(a0, sd, p.cwid ? 13 : Math.min(31, cl + 2.5)), a1 = p.air ? a1r : [a1r[0], Math.min(a1r[1], -2)]; rb(L, [T(a0), T(a1)], [3, 2.4], band(P.leather, 3, { hi: 0.3, lo: 0.4 }), { flat: true }); for (let k = 0; k < 3; k++) { const t = T(add(a1, sd, -k)); dot(L, t, P.gold[3 - k]); dot(L, [t[0] + 1, t[1]], P.gold[2 - (k > 0 ? 1 : 0)]); } }), { sep: P.leather[0] });
   // the skirts: close at the hip, opening all the way down to a wide hem (the back vent carries most of the flare)
-  F.part((L) => panel(L, T, tail, cwid([7, 7.6, 8.6, 9.8, 11, 11.8], 0), { base: 1, back: [-0.8, -0.42], wedges: [[14, 28, 0.5, 0.62, 0.1, 0.5, -1], [17, 28, -0.2, -0.28, 0.08, 0.34, -1]], lining: true }), { sep: CO[0] });
-  F.part((L) => drawLeg(L, T, g.legF, true), { sep: P.trouser[0] });
-  F.part((L) => drawLeg(L, T, g.legN, false), { sep: P.trouser[0] });
-  F.part((L) => drawTorso(L, F, g, p), { sep: CO[0] });
-  F.part((L) => panel(L, T, pan, cwid([7.2, 7.4, 8, 8.8, 9.6, 10], 1), { base: 1, back: [-0.86, -0.52], lit: [0.1, 0.5], rim: 0.5, rimTo: 15, part: CLOTH.near, wedges: [[1.5, 9, 0.8, 0.0, 0.36, 0.1, -1], [17, 26.4, -0.52, -0.62, 0.1, 0.42, 0]] }), { sep: CO[0] });
-  if (p.afFront) F.part(farArm, { sep: CO[0], sepAll: true });
+  F.part(mapped((L) => panel(L, T, tail, cwid([7, 7.6, 8.6, 9.8, 11, 11.8], 0), { base: 1, back: [-0.8, -0.42], wedges: [[14, 28, 0.5, 0.62, 0.1, 0.5, -1], [17, 28, -0.2, -0.28, 0.08, 0.34, -1]], lining: true })), { sep: CO[0] });
+  F.part(mapped((L) => drawLeg(L, T, g.legF, true)), { sep: P.trouser[0] });
+  F.part(mapped((L) => drawLeg(L, T, g.legN, false)), { sep: P.trouser[0] });
+  F.part(mapped((L) => drawTorso(L, F, g, p)), { sep: CO[0] });
+  F.part(mapped((L) => panel(L, T, pan, cwid([7.2, 7.4, 8, 8.8, 9.6, 10], 1), { base: 1, back: [-0.86, -0.52], lit: [0.1, 0.5], rim: 0.5, rimTo: 15, part: CLOTH.near, wedges: [[1.5, 9, 0.8, 0.0, 0.36, 0.1, -1], [17, 26.4, -0.52, -0.62, 0.1, 0.42, 0]] })), { sep: CO[0] });
+  if (p.afFront) F.part(mapped(farArm), { sep: CO[0], sepAll: true });
   // head: one of the five hand-pixelled angles; the bun can ride a pixel behind the skull
   const hk = p.headK || headFor(p.ha ?? p.lean * 0.6 + (p.hd || 0)), HM = HEADS[hk], him = HEAD[hk][p.face || 'n'], hb = T(add(add(g.neck, g.up, 3.3), g.fr, 0.6)), hx = rnd(hb[0] - HM.pivot[0]), hy = rnd(hb[1] - HM.pivot[1] + (p.hy || 0));
-  F.part((L) => { const bd = p.bun || 0, [bx0, by0, bx1, by1] = HM.bun; for (let y = 0; y < him.h; y++) for (let x = 0; x < him.w; x++) { const c = him.d[y * him.w + x]; if (!(c >>> 24)) continue; const inBun = x >= bx0 && x <= bx1 && y >= by0 && y <= by1; L.px(hx + x, hy + y + (inBun ? bd : 0), c); } }, { sep: P.skin[0] });
+  F.part(mapped((L) => { const bd = p.bun || 0, [bx0, by0, bx1, by1] = HM.bun; for (let y = 0; y < him.h; y++) for (let x = 0; x < him.w; x++) { const c = him.d[y * him.w + x]; if (!(c >>> 24)) continue; const inBun = x >= bx0 && x <= bx1 && y >= by0 && y <= by1; L.px(hx + x, hy + y + (inBun ? bd : 0), c); } }), { sep: P.skin[0] });
   // scarf: the wrap at the neck and the knot behind it the tails fly from (drawWrap; the tails are simulated in the game)
   const nk = add(g.neck, g.up, 0.6), kn = add(add(nk, g.fr, -5.4), g.up, 1.2);
-  F.part((L) => drawWrap(L, F, g, nk, kn), { sep: P.scarf[0] });
-  if (!o.noArm) F.part((L) => drawArm(L, T, g.armN, false, p.handN || 'grip'), { sep: CO[0] });
+  F.part(mapped((L) => drawWrap(L, F, g, nk, kn)), { sep: P.scarf[0] });
+  if (!o.noArm) F.part(mapped((L) => drawArm(L, T, g.armN, false, p.handN || 'grip')), { sep: CO[0] });
   if (!p.air) clipBelow(F.img, F.oy);
   { const im = F.img, w = im.w, h = im.h, set = new Set(CO), src = Uint32Array.from(im.d);
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const c = src[y * w + x]; if (!set.has(c)) continue; const nb = [src[y * w + x - 1], src[y * w + x + 1], src[(y - 1) * w + x], src[(y + 1) * w + x]]; if (nb.includes(c)) continue;
@@ -942,7 +946,7 @@ export function bakeHero() {
   // the cloth map as a picture laid out exactly like the built atlas (frame for frame, pixel for pixel)
   const clothMap = (built) => { const im = new Img(built.img.w, built.img.h);
     for (const p of preview) { const f = built.frames[`${p.name}_${p.i}`], dx = p.ox - f.ox, dy = p.oy - f.oy, w = p.F.w;
-      for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const c = p.F.cloth[(y + dy) * w + x + dx]; if (c && COSET.has(built.img.d[(f.y + y) * built.img.w + f.x + x])) im.d[(f.y + y) * im.w + f.x + x] = c; } }
+      for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const c = p.F.cloth[(y + dy) * w + x + dx]; if (c && built.img.d[(f.y + y) * built.img.w + f.x + x] >>> 24) im.d[(f.y + y) * im.w + f.x + x] = c; } }
     return im; };
   return { atlas, anims, tsets, preview, clothMap };
 }
