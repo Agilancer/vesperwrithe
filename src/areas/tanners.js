@@ -139,7 +139,7 @@ const ROOM = {
     K.foe('bonewitch', 46, 23);
   },
   // The lime yard: over the culvert's west end. The kiln behind; the yard wall's buttress steps and the lime burners'
-  // box on top of them; the bark mill east. The plague dead lie in the slaked lime.
+  // box on top of them; the bark mill east. The plague dead lie in the slaked lime; an ironsting keeps the kiln's warm side.
   tanners_8(r, K) {
     yard(r, K, 'tn_trodden_clay', 'tn_stepped_buttress'); K.air(1, 0, 78, 22); trap(r, 60);
     K.solid(1, 20, 16, 22).solid(1, 17, 10, 19).solid(1, 14, 5, 16);
@@ -149,7 +149,8 @@ const ROOM = {
     K.prop('bgobj/tnb_lime_kiln', 30, 23, { dim: 0.58 }).prop('sf_lime_barrow', 44, 23).prop('sx_lime_lump', 22, 23).prop('sx_lime_lump', 54, 23).prop('sf_leather_buckets', 40, 23).prop('sf_stone_tub', 50, 23).prop('sf_watch_lantern', 72, 23)
       .prop('sx_lime_lump', 13, 20).prop('extras/ex_lime_bloom', 8, 12).prop('extras/ex_buttress_col', 18, 23);
     K.ent('chest', 3, 14, { item: 'gold', id: r.id }).ent('sign', 66, 23, { text: 'THE LIME YARD. THE BARK MILL IS EAST.' });
-    K.foe('plaguedead', 22, 23).foe('plaguedead', 46, 23);
+    K.foe('plaguedead', 22, 23);
+    K.foe('ironsting', 48, 23);   // on the warm clay between the kiln's channel and the mill's hatch
   },
   // The Woad Pits: under the culvert. The dye pits are deep: east to the cellar over their lids and a hoist cradle; west,
   // the long pit to the old kerb, what the handlers left there and the Watch's man who keeps it. A blood acolyte

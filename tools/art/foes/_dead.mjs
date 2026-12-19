@@ -1,3 +1,4 @@
+import {register} from './_orders.mjs';
 // Shared painting kit for the dead and the haunted: the five families tools/art/foes/{bones,spectres,heads,gaol,
 // mimics}.mjs. The leading underscore keeps tools/bake_packs.mjs from baking this file as a family of its own.
 //
@@ -132,7 +133,8 @@ export class Pack {
   constructor(id, o = {}) { this.id = id; this.atlas = new Atlas(o.w || 1024); this.meta = { kinds: { _fx: {} } }; this.seen = new Map(); this.n = 0; this.log = []; this.names = {}; }
   put(F, tag = 'f') {
     const img = F.img, h = fnv(img, F.ox, F.oy) + ':' + img.w + 'x' + img.h; let k = this.seen.get(h); if (k) return k;
-    k = `${tag}${(this.n++).toString(36)}`; this.atlas.add(k, img, { ox: F.ox, oy: F.oy }); this.seen.set(h, k); return k;
+    k = `${tag}${(this.n++).toString(36)}`; this.atlas.add(k, img, { ox: F.ox, oy: F.oy }); if(F.repose) register(this.atlas,F,F.pose,F.repose);
+    this.seen.set(h, k); return k;
   }
   // frames: [{ dur, F }]; extra: anything the game reads (hit, box, fire, at, adv...)
   anim(kind, name, frames, extra = {}) {

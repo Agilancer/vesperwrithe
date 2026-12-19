@@ -575,21 +575,21 @@ export const dropWith = (fn) => { drop = fn; };
 // ---------------------------------------------------------------- every tick
 // Additional close-range responses. The family owns its normal state machine.
 // Only enter from locomotion and release the token on interruption or recovery.
-function technique(e, st) {
-  const pack = ART.atlases[e.atlas]?.orders;
-  if (!pack || e.boss) return false;
+export function technique(e, st, zombie = false) {
+  const pack = zombie ? 'zombie' : ART.atlases[e.atlas]?.orders;
+  if (e.boss || (!pack && !e.tech)) return false;
   let turn = e.tech;
   const cancel = () => { e.tech = null; F.releaseToken(e); e.nextTech = e.t + 96; };
-  if (turn && (e.state !== turn.state || e.anim !== turn.anim || e.mv || e.reel > 0)) {
+  if (turn && (!pack || !need(pack) || e.state !== turn.state || e.anim !== turn.anim || e.mv || e.reel > 0)) {
     cancel(); return false;
   }
   if (!turn) {
     if (e.t < (e.nextTech ?? 20) || G.player.dead || e.tg || e.harmless || e.hang ||
         !/^(idle|walk|stalk|hover|pace|wait|move|run|circle|fly)$/.test(e.state) ||
-        !F.seen(e, 0) || (!st.fly && !e.ground) || Math.abs(F.dy(e)) > 28) return false;
+        !F.seen(e, 0) || (!zombie && !st.fly && !e.ground) || Math.abs(F.dy(e)) > 28) return false;
     const d = Math.abs(F.dx(e));
     if (d > 84 || !need(pack)) return false;
-    const choices = ART.atlases[pack].kinds[e.kind];
+    const choices = (zombie ? ART.atlases[pack].techniques : ART.atlases[pack].kinds)?.[e.kind];
     if (!choices) return false;
     const names = Object.keys(choices), seq = e.techIndex || 0;
     for (let j = 0; j < names.length; j++) {
@@ -606,7 +606,7 @@ function technique(e, st) {
   } else turn.tick++;
   const [i, done] = animAt(turn.clip, turn.tick);
   if (done) { cancel(); e.cd = Math.max(12, e.cd || 0); return false; }
-  e.at--; // pause the underlying family pose, including its frame events
+  if (!zombie) e.at--; // pause the underlying family pose, including its frame events
   if (i === 4 && turn.frame !== i) sfx(st.armour ? 'swingHeavy' : 'swing');
   turn.frame = i;
   const b = turn.clip.hit[i];

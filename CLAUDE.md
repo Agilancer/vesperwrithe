@@ -13,6 +13,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - The hero's animations can be re-keyed by hand in the animator (`tools/animator/`, see `docs/ANIMATOR.md`). A `.json`
   with `"format": "vesperwrithe-hero-anim"` is a save from it: apply it with `node tools/anim_import.mjs <file>`, then
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.
+- What stands in a room (library pieces from any area, foes' places, chests and other things) can be moved by hand in the
+  room editor (`edit/`, online at https://agilancer.github.io/vesperwrithe/edit/, see `docs/ROOM_EDITOR.md`). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
+  into `src/roomedits.js`, which is laid over each room after its code builds it. Never edit that file by hand, and
+  remember an edited room's lists come from there, not from its area file.
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`

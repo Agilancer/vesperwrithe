@@ -1,3 +1,4 @@
+import {harness} from './_recast.mjs';
 // The Bulwark Knight (kind `shieldknight`, atlas foe_knights), repainted on its own rig. Empty plate walked by the
 // oath-light: a great helm with a gilt cross and a night-blue mantling, a globose breastplate, fanned couters and
 // poleyns, and the castle's cracked bell on a heater he keeps square to you. Everything is drawn in the space of the
@@ -387,21 +388,23 @@ export function figure(p, o = {}) {
   const hq = add(add(g.neck, g.u2, 0.6), [p.hx || 0, -(p.hy || 0)]), hdeg = (p.ht || 0) + 0.4 * (p.lean + (p.curl || 0));
   const hk = p.helm || helmFor(hdeg), H = HELMS[hk], him = helmImg(hk, p.eye || 0), head = !p.helmOff;
   const hpx = T(hq), hx = Math.round(hpx[0] - H.at[0]), hy = Math.round(hpx[1] - H.at[1]);
+  const skin=harness(F,g,p,T);
+  skin?.back();
   const SH = SHIELDS[p.st || 'up'];
   const shield = () => { if (!skip.includes('shield')) F.part((L) => { const c = T(g.sc); L.blit(SH.im, Math.round(c[0] - SH.at[0]), Math.round(c[1] - SH.at[1])); }, { sep: S[0] }); };
-  const nearArm = () => { if (!skip.includes('nearArm')) F.part((L) => { drawArm(L, T, g.armN, g, false, { hand: p.hn }); drawPauldron(L, T, g.armN, g, false); }, { sep: S[1] }); };
+  const nearArm = () => { if (!skip.includes('nearArm')) F.part((L) => { if(skin)return skin.arm(L,g.armN,false); drawArm(L, T, g.armN, g, false, { hand: p.hn }); drawPauldron(L, T, g.armN, g, false); }, { sep: S[1] }); };
   const sword = () => { if (!p.noSword) F.part((L) => drawSword(L, T(g.armN.hand), p.w), { sep: S[1] }); };
   // behind everything: the mantling, the scabbard, the far arm and leg
-  if (head) F.part((L) => drawMantling(L, T, [hx + H.mt[0] + 0.5 - F.ox, hy + H.mt[1] + 0.5 - F.oy], p, p.ml || 0), { sep: NB[0] });
+  if (!skin && head) F.part((L) => drawMantling(L, T, [hx + H.mt[0] + 0.5 - F.ox, hy + H.mt[1] + 0.5 - F.oy], p, p.ml || 0), { sep: NB[0] });
   F.part((L) => drawScabbard(L, T, g, p), { sep: LE[0] });
-  if (!skip.includes('farArm')) F.part((L) => drawArm(L, T, g.armF, g, true, { hand: 'fist' }), { sep: S[0] });
-  F.part((L) => drawLeg(L, T, g, g.legF, true), { sep: S[0] });
-  F.part((L) => drawLeg(L, T, g, g.legN, false), { sep: S[1] });
+  if (!skip.includes('farArm')) F.part((L) => skin ? skin.arm(L,g.armF,true) : drawArm(L, T, g.armF, g, true, { hand: 'fist' }), { sep: S[0] });
+  F.part((L) => skin ? skin.leg(L,g.legF,true) : drawLeg(L, T, g, g.legF, true), { sep: S[0] });
+  F.part((L) => skin ? skin.leg(L,g.legN,false) : drawLeg(L, T, g, g.legN, false), { sep: S[1] });
   if (!skip.includes('farP')) F.part((L) => drawPauldron(L, T, g.armF, g, true), { sep: S[0] });
-  F.part((L) => drawTorso(L, T, g, p), { sep: S[1] });
+  F.part((L) => skin ? skin.chest(L) : drawTorso(L, T, g, p), { sep: S[1] });
   if (!head) F.part((L) => { const q = T(add(g.neck, g.u2, 0.6)), u = g.u2, n = g.f2; local(L, q, [u[0], u[1]], [n[0], n[1]], 4, (a, b) => (Math.abs(b) < 3.4 && a > -0.6 && a < 1.2 ? (a > 0.4 || Math.abs(b) < 2.4 ? VOID : S[3]) : 0)); });   // the gorget, open and empty
   if (p.wBack) sword();
-  if (head) F.part((L) => L.blit(him, hx, hy), { sep: S[0] });
+  if (head) F.part((L) => skin ? skin.head(L,hpx) : L.blit(him, hx, hy), { sep: S[0] });
   if (p.armBehind) nearArm();
   if (p.floorSword) F.part((L) => { const [x, h, w] = p.floorSword; drawSword(L, T([x, -h]), w); }, { sep: S[1] });
   shield();
@@ -411,7 +414,7 @@ export function figure(p, o = {}) {
   if (p.smear) F.part((L) => drawSmear(L, p.smear, T));
   if (p.wisp) F.part((L) => drawWisp(L, T(p.wisp.at), p.wisp.t));
   if (!p.air) for (let y = F.oy; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
-  F.finish();
+  F.finish({selout:!skin});
   if (p.sparks) { const L = F.layer(); drawSparks(L, T(p.sparks.at), p.sparks.k || 0); F.img.blit(L, 0, 0); }
   if (!p.air) for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
   if (o.dissolve) dissolve(F.img, o.dissolve, 5);

@@ -1,3 +1,4 @@
+import {harness} from './_recast.mjs';
 // The plate rig: the Bulwark Knight's way of drawing (tools/art/foes/_bulwark.mjs), opened up so every sworn armour of
 // the garrison can be painted on it with its own metal, build, helm, cloth and weapon. A skeleton measured off the hero
 // (torso 17, thigh 15, shin 14.5), plates drawn as contours in the space of the bone they ride on with hard banded
@@ -313,35 +314,37 @@ export function plateRig(cfg) {
     const hk = p.helm || helmFor(hdeg), H = HELMS[hk], him = helmImg(hk, p.eye || 0), head = !p.helmOff;
     const hpx = T(hq), hx = Math.round(hpx[0] - H.at[0]), hy = Math.round(hpx[1] - H.at[1]);
     const ctx = { F, T, g, p, R, k, head: head && { x: hx, y: hy, H, mt: H.mt && [hx + H.mt[0] + 0.5 - F.ox, hy + H.mt[1] + 0.5 - F.oy] } };
+    const skin=harness(F,g,p,T);
     const armed = p.wn !== null && cfg.weapon;
     const weapon = () => { if (armed) F.part((L) => cfg.weapon(L, T(g.armN.hand), g.wu, p, R, ctx), { sep: p.wSep ?? S[1] }); };
-    const nearArm = () => F.part((L) => { ARM(L, T, g.armN, g, false, { hand: p.hn, p }); if (cfg.pauldron !== 0) drawPauldron(L, T, g.armN, g, false, p.pz); }, { sep: S[1] });
+    const nearArm = () => F.part((L) => { if(skin)return skin.arm(L,g.armN,false); ARM(L, T, g.armN, g, false, { hand: p.hn, p }); if (cfg.pauldron !== 0) drawPauldron(L, T, g.armN, g, false, p.pz); }, { sep: S[1] });
     const hook = (name, sep) => { if (cfg[name]) F.part((L) => cfg[name](L, ctx), sep ? { sep } : {}); };
     if (p.floorW && cfg.weapon && p.floorBack) F.part((L) => { const [x, h, w] = p.floorW; cfg.weapon(L, T([x, -h]), snapU(dir(w)), { ...p, w, lying: 1 }, R, ctx); }, { sep: S[1] });
+    skin?.back();
     hook('back', cfg.backSep);
     if (p.wBack) weapon();
-    F.part((L) => ARM(L, T, g.armF, g, true, { hand: p.hf, p }), { sep: S[0] });
-    F.part((L) => LEG(L, T, g, g.legF, true, p), { sep: S[0] });
-    F.part((L) => LEG(L, T, g, g.legN, false, p), { sep: S[1] });
+    F.part((L) => skin ? skin.arm(L,g.armF,true) : ARM(L, T, g.armF, g, true, { hand: p.hf, p }), { sep: S[0] });
+    F.part((L) => skin ? skin.leg(L,g.legF,true) : LEG(L, T, g, g.legF, true, p), { sep: S[0] });
+    F.part((L) => skin ? skin.leg(L,g.legN,false) : LEG(L, T, g, g.legN, false, p), { sep: S[1] });
     hook('skirt', cfg.skirtSep);
-    if (cfg.pauldron !== 0) F.part((L) => drawPauldron(L, T, g.armF, g, true), { sep: S[0] });
-    F.part((L) => drawTorso(L, T, g, p), { sep: S[1] });
+    if (!skin && cfg.pauldron !== 0) F.part((L) => drawPauldron(L, T, g.armF, g, true), { sep: S[0] });
+    F.part((L) => skin ? skin.chest(L) : drawTorso(L, T, g, p), { sep: S[1] });
     if (!head) F.part((L) => { const q = T(add(g.neck, g.u2, 0.6)); local(L, q, g.u2, g.f2, 5, (a, b) => (Math.abs(b) < 3.4 * wd && a > -0.6 && a < 1.2 ? (a > 0.4 || Math.abs(b) < 2.4 * wd ? VOID : S[3]) : 0)); });   // the gorget, open and empty
     hook('over', cfg.overSep);
-    if (head) { hook('crest', cfg.crestSep); F.part((L) => L.blit(him, hx, hy), { sep: S[0] }); }
+    if (head) { if(!skin)hook('crest', cfg.crestSep); F.part((L) => skin ? skin.head(L,hpx) : L.blit(him, hx, hy), { sep: S[0] }); }
     if (p.armBehind) nearArm();
     if (p.floorW && cfg.weapon && !p.floorBack) F.part((L) => { const [x, h, w] = p.floorW; cfg.weapon(L, T([x, -h]), snapU(dir(w)), { ...p, w, lying: 1 }, R, ctx); }, { sep: S[1] });
     if (!p.wBack) weapon();
     if (p.wf !== undefined && cfg.weapon) { F.part((L) => cfg.weapon(L, T(g.armF.hand), snapU(dir(p.wf)), { ...p, far: 1 }, R, ctx), { sep: S[0] }); F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), 'fist', true), { sep: S[0], sepAll: true }); }
     if (p.both !== undefined && armed && !p.wBack) F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), p.hf, true), { sep: S[0], sepAll: true });
     if (!p.armBehind) nearArm();
-    hook('front');
+    if(p.recast?.s.id!=='hammerknight')hook('front');
     if (p.helmOff) { const { x, h, eye } = p.helmOff, hk2 = p.helmOff.k || 'rest', h0 = HELMS[hk2], hh = { ...h0, at: [Math.floor(h0.g[0].length / 2), h0.g.length - 1] }, im = helmImg(hk2, eye ?? 4), q = T([x, -h]); if (cfg.looseCrest) F.part((L) => cfg.looseCrest(L, { ...ctx, at: [Math.round(q[0] - hh.at[0]), Math.round(q[1] - hh.at[1])], hh, key: hk2 })); F.part((L) => L.blit(im, Math.round(q[0] - hh.at[0]), Math.round(q[1] - hh.at[1])), { sep: S[0], sepAll: true }); }
     if (p.smear) F.part((L) => (p.smear.fan ? drawFan : drawSmear)(L, p.smear, T));
     if (p.streak) F.part((L) => drawStreak(L, p.streak, T));
     if (p.wisp) F.part((L) => drawWisp(L, T(p.wisp.at), p.wisp.t));
     if (!p.air) for (let y = F.oy; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
-    F.finish();
+    F.finish({selout:!skin});
     if (cfg.glow) { const L = F.layer(); cfg.glow(L, ctx); F.img.blit(L, 0, 0); }
     if (!p.air) for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
     if (o.dissolve) dissolve(F.img, o.dissolve, 5);

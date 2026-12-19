@@ -1,3 +1,4 @@
+import {harness,winding} from './_recast.mjs';
 // The Spectres (src/foes/spectres.js, atlas foe_spectres): the castle's ghosts. A ghost is the rig from the waist up
 // and a tail below that streams back and thins out in ordered dither (the only see-through this art allows): robes,
 // veils, hoods and hair over a cold lit body, long sleeves that trail the hands. Each kind its own: a shade, a keening
@@ -21,32 +22,35 @@ const GD0 = { T: 16, UA: 9.5, FA: 9, TH: 1, SH: 1, ANK: 0, shD: 2.4, shN: 1.4, s
 export function ghost(k, pose) {
   const p = { ...k.base, ...pose }, F = new Frame(k.fw || 112, k.fh || 104, k.fox || 56, k.foy || 96), g = body(k.d, p), T = (q) => F.P(q);
   const hk = (name) => k[name] && k[name](F, g, p, T), sep = INK, s0 = k.sc || 1;
-  const sleeve = (L, a, far) => {
+  const sleeve = (L, a, far) => { if(kit)return kit.arm(L,a,far);
     const S = far ? dark(k.sleeve || k.robe) : k.sleeve || k.robe, Hn = far ? dark(k.hand || k.R) : k.hand || k.R;
     const cuff = add(T(a.hand), unit(T(a.el), T(a.hand)), -1.2), drop = [0, 2.4 * s0];
     ribbon(L, [T(a.sh), T(a.el), cuff, add(cuff, drop)], [4.4, 4.4, 5.6, 3].map((w) => w * s0 * (k.wide || 1)), (s, u, x, y, nx, ny) => tone(S, lit(s, nx, ny) * 0.9 + 0.05));
     const h = T(a.hand); if (!k.noHands) { ball(L, h[0], h[1], 1.6 * s0, 1.6 * s0, Hn); if (p.claw) { const u = unit(T(a.el), h); for (const s of [-1, 0, 1]) { const b = add(add(h, u, 2.6), perp(u), s * 1.4); dot(L, b, Hn[4]); } } }
   };
+  const kit=harness(F,g,p,T);
+  kit?.back();
   hk('under');
   if (k.held) F.part((L) => k.held(L, g, p, T, false));
   F.part((L) => sleeve(L, g.armF, true), { sep });
   hk('back');
-  F.part((L) => { // the tail: from the hips down and back to a point that wavers, breaking up toward its end
+  if(!kit) F.part((L) => { // the tail: from the hips down and back to a point that wavers, breaking up toward its end
     const [ln, w] = k.tail || [20, 10], hip = g.at(0, 0), tip = [hip[0] + (p.tx ?? -8) * s0, Math.min(-0.5, hip[1] + ln * s0 + (p.ty || 0))], mid = [lerp(hip[0], tip[0], 0.45) + (p.wave || 0), lerp(hip[1], tip[1], 0.5)];
     const R = k.tailR || k.robe, tf = k.tailFade || 0.55, tW = k.tailW || [0.9, 1, 0.8, 1.5 / w];
     // k.pleats: a gown's folds run down it (dark creases across s) instead of the tatters' diagonal streaks
     const crease = k.pleats ? (s) => (((s + 1) * k.pleats) % 1 < 0.22 ? -1 : 0) : (s, u) => (((u * 0.7 + s * 3) % 5 + 5) % 5 < 0.7 ? -1 : 0);
     ribbon(L, [T(g.at(2, 0)), T(hip), T(mid), T(tip)], tW.map((v) => v * w * s0), (s, u, x, y, nx, ny) => { const t = u / (ln * s0 + 4); if (t > tf && bayer(x, y) < (t - tf) * (1 / (1 - tf)) * 1.3) return 0; return tone(R, lit(s, nx, ny) * 0.85 + 0.05 - t * 0.15, crease(s, u)); });
   }, { sep });
-  F.part((L) => { const P = (u, v) => T(g.at(u, v)), Tt = k.d.T, tw = (k.tw || [10, 9, 10, 9]).map((w) => w * s0); ribbon(L, [P(-1, -0.3), P(Tt * 0.4, 0.3), P(Tt * 0.78, 0.5), P(Tt + 0.4, -0.2)], tw, k.torsoFn ? (s, u, x, y, nx, ny) => k.torsoFn(s, u, x, y, nx, ny, p) : (s, u, x, y, nx, ny) => tone(k.robe, lit(s, nx, ny) * 0.9 + 0.06)); }, { sep, sepAll: true });
+  F.part((L) => { if(kit)return kit.chest(L);const P = (u, v) => T(g.at(u, v)), Tt = k.d.T, tw = (k.tw || [10, 9, 10, 9]).map((w) => w * s0); ribbon(L, [P(-1, -0.3), P(Tt * 0.4, 0.3), P(Tt * 0.78, 0.5), P(Tt + 0.4, -0.2)], tw, k.torsoFn ? (s, u, x, y, nx, ny) => k.torsoFn(s, u, x, y, nx, ny, p) : (s, u, x, y, nx, ny) => tone(k.robe, lit(s, nx, ny) * 0.9 + 0.06)); }, { sep, sepAll: true });
   hk('front');
-  if (!p.noHead && k.head) F.part((L) => k.head(L, add(T(g.head), [0.6 * s0, -3.4 * s0]), p, s0), { sep, sepAll: true });
+  if (!p.noHead && k.head) F.part((L) => kit ? kit.head(L,T(g.head)) : k.head(L, add(T(g.head), [0.6 * s0, -3.4 * s0]), p, s0), { sep, sepAll: true });
   if (k.held) F.part((L) => k.held(L, g, p, T, true), { sep });
   F.part((L) => sleeve(L, g.armN, false), { sep, sepAll: true });
   hk('over');
   if (p.smear) F.part((L) => { for (const m of p.smear) sweep(L, T([m.h0[0], -m.h0[1]]), m.a0, T([m.h1[0], -m.h1[1]]), m.a1, m.r, m.w || 4, m.R || HERO.smear, m.in || 0); });
   F.finish();
   if (p.fade) dissolve(F.img, p.fade, 2, 5);
+  F.g=g; F.pose=p; F.repose=q=>ghost(k,q);
   return F;
 }
 // a ghost's end: it rises a little and comes apart in the dither
@@ -302,7 +306,8 @@ KINDS.waltzer = {
 // beneath and comes billowing after you, and wraps round you
 function sheet(p) {
   const F = new Frame(72, 72, 36, 64), T = (q) => F.P(q), w = p.w ?? 1, fl = p.flap || 0, up = p.up || 0, R = PA;
-  F.part((L) => {
+  if(p.recast)winding(F,p);
+  else F.part((L) => {
     const top = [0 + (p.lean || 0), -(30 + up)], pts = [], ws = [];
     for (let i = 0; i <= 6; i++) { const t = i / 6; pts.push(T([top[0] - t * (p.trail ?? 6) + Math.sin(t * 4 + fl) * 2 * t, top[1] + t * (28 - up * 0.5)])); ws.push((8 + t * 14 + Math.sin(fl + t * 5) * 2 * t) * w); }
     const tr = p.trail ?? 6;
@@ -321,7 +326,11 @@ function sheet(p) {
       L.ellipse(c[0], c[1], 3.6, 4.6 + g * 0.7, () => R[1]); L.ellipse(c[0] + 0.5, c[1] + 0.5, 2.7, 3.7 + g * 0.7, () => INK);
     }
   }, { sep: INK });
-  F.finish(); return F;
+  F.finish();
+  const x=p.lean||0;
+  F.g={neck:[x-1,-23-up],hip:[x-4,-10-up],armN:{hand:[x+5,-18-up]}};
+  F.pose=p; F.repose=sheet;
+  return F;
 }
 KINDS.shroud = {
   name: 'Winding Sheet', kit: {}, draw: (k, p) => sheet(p),

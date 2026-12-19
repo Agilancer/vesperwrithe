@@ -1012,3 +1012,73 @@ Validation used Node simulation and the two individual pack bakers with the
 normal polish pass. Check the two family packs and assets/art.json together.
 The navigation courses used the game update functions with a Node canvas.
 No browser performance profile or complete playthrough was run.
+
+## Phobos guard rig pass • 19 December
+
+The eleven guards were stood up on the same contract. In _gatehouse.mjs `solve(p)` is the 18 December rig kept
+whole: the weapon hand, the blade's angle, the off hand and every hit box come from it, so the boxes in art.json did
+not move. `draw(p)` builds the body round those hands from `BUILD[id]` (lift over the old hip, torso, thigh, shin and
+arm lengths, mail or plate sleeves, which breast) and the new `plate` drawings in _harness.mjs (`suit` is untouched:
+_orders.mjs still dresses the 158 rosters with it). The light men stand at Straker's hip (32) and neck (48); the heavy
+men carry a longer back; the three lords are bigger men. A wide stance sinks the hips so a planted foot never floats.
+
+Poses kept every clip, frame count, hold and event. Extra pose fields only move the body: `tw` shoulders against
+hips, `sw` / `sy` the free arm, `hd` and `tilt` the head, `kick` the skirt, `glint` the held tell, `jab` a thrust's
+speed lines, `trail` the cut's three-tone crescent; `press` and `bash` put their ticks ahead of the fist or the
+shield. Hurt and death were re-keyed (no hit frames in either). Per-kind art sits in the blocks tagged `// KIND:`.
+
+Checked with check_enemy_art (131 clips, 762 entries, every other frame of both packs identical), check_foe_nav
+(0 failures before and after) and check_enemy_techniques.
+
+## Humanoid equipment and close-range attacks
+
+The 11 Phobos guards above keep their dedicated harness. The other 158
+fighters use the rosters at the bottom of tools/art/foes/_orders.mjs.
+Each entry selects a material, motif, hem length, source action and three
+attack variants. They share move families and use the existing pose solver
+and a new timing curve. Source recoil, locomotion and death clips keep
+their durations. The costume pass uses their joint data when present.
+
+Run the normal pack baker for the relevant family to update both the base
+and arts_foe_ images. The walker, mourner and guard instead use the main
+bake via tools/art/zombie.mjs so the room tint covers the new poses too.
+The other packs load on demand. Damage is a single F.strike per sequence,
+including the short-range missile effects. Preserve the long-range attacks
+and projectiles in the family AI. Frames 0 through 3 are the tell, 4 through
+6 are active, 7 and 8 recover. Run node tools/check_enemy_techniques.mjs
+after baking for atlas membership, durations and strike rectangle bounds.
+
+The combat checks used staged contact, withdrawal and facing tests with
+the game update code. They do not measure difficulty across a playthrough.
+Keep the attack studies separate from gameplay recordings.
+
+## Phobos guard identity pass • 19 December
+
+Per-kind art for the eleven lives in three files called from hooks in `_gatehouse.mjs`: `_gatehouse_red.mjs` (`RED`:
+redsword, redspear, redhalberd, redshield), `_gatehouse_ward.mjs` (`wardKit` / `W`: watchman, sergeant, ironsword,
+ironhalberd) and `_gatehouse_lords.mjs` (`LORDS` / `K`: knightcaptain, blackknight, skullknight). Each file's header
+lists its hooks. The red and lords files set their own weapon heads on the shared `heads` / `arms` / `plate` tables at
+import; the ward file's are in `_harness.mjs`. Where two hooks meet (crest, weapon head) the ward hook is asked first.
+Clips, timings and hit boxes are those of 18 December. `foe_lords` is 2047 px wide: split it before adding frames.
+Left over: fallen bodies are the shared low shape, the weapon arm still crosses the chest, and weapon heads and the
+tilted helm go through the rig's nearest-neighbour `fit`.
+
+## 18 December 2026 — Body redesigns following the Phobos eleven
+
+The ten sets beginning with PR #326 cover the 158 fighters in the technique
+rosters. Keep the first eleven Phobos guards as the visual reference.
+Start with tools/art/foes/_recast.mjs for body and costume design, then
+follow the family rig and _orders.mjs for the source poses and attack
+clips. The final three undead use tools/art/zombie.mjs and the tinted
+atlas. Preserve their detached-limb and collapse states when rebaking.
+
+Straker's reference body occupies 24 × 64 pixels. Relative to the floor,
+pelvis and neck are about 32 and 48 pixels up. Shoulder span is 9.79,
+arm segments 8.5 and 7.5, leg segments 15.5 and 15 with a 3 pixel heel.
+Measure anatomy independently of equipment and atlas padding.
+
+The redesign kept existing clip lengths, AI and damage timing. Comparing
+the base timelines before and after shows 6,016 changed entries out of
+6,113. The 474 technique clips also passed the staged facing, contact and
+withdrawal tests (1,896 cases). Check room-specific clearance and sliding
+during playtesting as well, especially on stairs.

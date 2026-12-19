@@ -5,6 +5,15 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The room editor · 19 December 2026
+
+Online at **https://agilancer.github.io/vesperwrithe/edit/** (locally http://localhost:8410/edit/). It moves, adds
+and removes what stands in a room (library pieces from any area, foes, chests and other things, the layers behind) and
+publishes straight into the game through GitHub, or by `node tools/room_import.mjs`. The edits live in
+`src/roomedits.js`, laid over each room after its code builds it, so **an edited room's lists come from there, not from
+its area file**. Library pieces can be set in every room, the grown ones included. Everything about it, including how it is built and
+what could come next, is in `docs/ROOM_EDITOR.md` (PRs #323, #324, #325).
+
 ### World building, in play order · 18 December 2026 (branch `claude/awesome-hawking-r1erm8`)
 
 The owner's order: a once over on every area after the woods, then build the undone areas by hand in the order he meets

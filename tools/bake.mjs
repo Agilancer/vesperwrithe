@@ -30,7 +30,7 @@ const data = { atlases: {}, rooms: {}, sky: {} }, STRIP = 1024;
 const saveAtlas = (name, atlas, extra) => { const b = atlas.build(); b.img.save(`${out}/sprites/${name}.png`); data.atlases[name] = { src: `sprites/${name}.png`, frames: b.frames, ...extra }; console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames'); };
 
 const hero = bakeHero(); saveAtlas('hero', hero.atlas, { anims: hero.anims, tsets: hero.tsets });
-const zom = bakeZombies(); saveAtlas('zombie', zom.atlas, { kinds: zom.meta });
+const zom = bakeZombies(); saveAtlas('zombie', zom.atlas, { kinds: zom.meta, techniques: zom.techniques });
 const props = bakeProps(); saveAtlas('props', props.atlas, props.meta);
 // the doors the game turns on their hinges (src/doors.js): one leaf for every kind and size any doorway of any room
 // asks for (src/doorkinds.js), its edge and its face in three light bands. Generated rooms are built here to be asked.
