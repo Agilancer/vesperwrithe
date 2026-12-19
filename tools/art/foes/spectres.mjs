@@ -47,6 +47,7 @@ export function ghost(k, pose) {
   if (p.smear) F.part((L) => { for (const m of p.smear) sweep(L, T([m.h0[0], -m.h0[1]]), m.a0, T([m.h1[0], -m.h1[1]]), m.a1, m.r, m.w || 4, m.R || HERO.smear, m.in || 0); });
   F.finish();
   if (p.fade) dissolve(F.img, p.fade, 2, 5);
+  F.g=g; F.pose=p; F.repose=q=>ghost(k,q);
   return F;
 }
 // a ghost's end: it rises a little and comes apart in the dither

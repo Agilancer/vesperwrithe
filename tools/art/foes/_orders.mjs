@@ -108,6 +108,14 @@ function dress(it,o,act,phase){
    draw(sh,'epaulet',-6,-4);
    if(o.motif==='hood')draw(neck,'hood',-8,-12);
    if(o.motif==='rune'||o.motif==='fins')draw(neck,'rune',-2,-18);
+  }else if(o.style==='leather'){
+   const side=add(hip,-6,0),leather={...pal,2:P.leather[2],3:P.leather[3],4:P.leather[4],5:P.leather[5]};
+   stamp(layer,side,['.hihmnnoonm','ghgmmmmmnn','mnoom..nom','mmnnm..mm','mohom','mmnm'],pal,-1,-1);
+   if(g.armN?.el||g.aN?.el)stamp(layer,at((g.armN||g.aN).el),gear.cuff,leather,-2,-2);
+   stamp(layer,sh,o.cut>=16?suit.guard:gear.scale,leather,-7,-4);
+   if(o.cut>=16)draw(hip,'scale',-8,1,-drift*.4);
+   if(o.motif==='hood')draw(neck,'hood',-7,-12,-drift*.3);
+   draw(neck,'sash',-6,-1,-drift*.4);
   }else draw(hip,'belt',-5,-1);
   draw(sh,'cloth',-7,-4);
  }
@@ -283,4 +291,30 @@ bonewitch ivory links 26 attack shard curse hook
 blindaugur brass hood 30 attack spell toll flare
 bloodacolyte garnet braid 18 attack sting nick spike
 lich violet fins 39 summon curse spike toll
+`);
+group('leather',`
+footpad moss rag 13 attack nick dart hook
+hedgeknife garnet braid 11 attack hook nick lift
+waylayer teal links 19 attack split rise reap
+poacher moss hood 17 attack bolt stock volley
+snatcher ash rag 12 attack nick hook dart
+knifeman garnet cuff 14 stab dart pin nick
+roofrunner moss hood 15 attack nick rise sweep
+garrotter night braid 18 attack hook wheel stock
+bravo violet epaulet 24 attack pin nick rise
+bruiser ivory fur 16 attack ram clout lift
+chainman brass links 18 attack hook reap wheel
+pitchlobber ash belt 10 attack cinder flare stock
+dockhook teal scale 20 attack lift hook reap
+convict ash links 10 swing wheel ram sweep
+headsman garnet hood 17 chop split reap quake
+brander ember cuff 12 jab cinder pin flare
+turnkey moss links 20 poke pin stock hook
+pillory night rag 10 charge ram clout sweep
+hangman violet hood 29 cast hook curse wheel
+flagellant ivory braid 17 lash wheel hook sting
+brute ash fur 16 hammer quake ram lift
+inquisitor night epaulet 32 swing toll cinder hook
+starveling moss rag 8 leap fang nick rise
+boltwarden brass scale 15 shoot bolt stock volley
 `);
