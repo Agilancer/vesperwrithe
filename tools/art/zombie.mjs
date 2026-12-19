@@ -1,3 +1,4 @@
+import {harness} from './foes/_recast.mjs';
 import {orders, register} from './foes/_orders.mjs';
 // The risen dead of Castle Velscour. Three different bodies, not one:
 //   Gravewalker  bent low, long arms dragging, burial rags gone to mould, the grave-bell still corded to its wrist
@@ -532,8 +533,10 @@ const arrows = (L, at, lean) => { for (const [u, a, n] of [[17, -50, 14], [12, -
 // o: clip (hide what is under the floor), dissolve 0..1, noHead, noNear (near arm gone), lower (legs and pelvis only)
 export function drawZombie(kind, pose, o = {}) {
   const k = KINDS[kind], p = { ...k.base, ...pose }, d = k.d, F = new Frame(184, 156, 80, 124), g = solve(k, p), T = (q) => F.P(q), sw = p.sway || 0, sepC = k.cloth[0];
-  const arm = (L, a, far) => drawArm(L, kind, T(a.sh), T(a.el), T(a.hand), far, { sw, hand: far ? p.hf : p.hn });
-  const leg = (L, a, far) => drawLeg(L, kind, T(a.root), T(a.knee), T(a.ankle), far, { sw, pitch: a.pitch, drag: a.drag, toe: p.toeUp ? [0.12, -0.99] : undefined });
+  const kit=harness(F,g,p,T);
+  if(!o.lower)kit?.back();
+  const arm = (L, a, far) => kit ? kit.arm(L,a,far) : drawArm(L, kind, T(a.sh), T(a.el), T(a.hand), far, { sw, hand: far ? p.hf : p.hn });
+  const leg = (L, a, far) => kit ? kit.leg(L,a,far) : drawLeg(L, kind, T(a.root), T(a.knee), T(a.ankle), far, { sw, pitch: a.pitch, drag: a.drag, toe: p.toeUp ? [0.12, -0.99] : undefined });
   const at = (u, v) => T(g.at(u, v));
   if(!o.lower && !o.noHead && kind==='mourner' && !p.pool)F.part(L=>{
     const deep=[Z.shroud[0],Z.shroud[0],Z.shroud[1],Z.shroud[2],Z.shroud[3]];
@@ -576,8 +579,8 @@ export function drawZombie(kind, pose, o = {}) {
   if (o.lower) { // what is left standing when the top is gone: the cut, wet, and a nub of spine
     F.part((L) => { const c = T(add(g.hip, g.u1, 2.5)), w = k.tw[0] / 2; L.ellipse(c[0], c[1], w, 2.2, (x, y, u, v) => (v < -0.1 ? (Math.abs(u) < 0.7 ? BL[3] : BL[2]) : Z.rot[0])); L.rect(Math.round(c[0]) - 1, Math.round(c[1]) - 4, 2, 4, Z.bone[2]); L.px(Math.round(c[0]), Math.round(c[1]) - 5, Z.bone[3]); L.px(Math.round(c[0]) - 1, Math.round(c[1]) - 3, Z.bone[1]); }, { sep: sepC });
   } else {
-    F.part((L) => drawTorso(L, kind, at, { sw, occ: (x, y) => F.img.a(x, y) }), { sep: sepC, sepAll: true });
-    if(kind==='guard')F.part(L=>{
+    F.part((L) => kit ? kit.chest(L) : drawTorso(L, kind, at, { sw, occ: (x, y) => F.img.a(x, y) }), { sep: sepC, sepAll: true });
+    if(!kit&&kind==='guard')F.part(L=>{
       for(let j=0;j<4;j++){
         const h=14-j*2.4;
         seg(L,at(h,-1),at(h-1.8,5),3,2.8,Z.boot);
@@ -585,7 +588,7 @@ export function drawZombie(kind, pose, o = {}) {
       }
     });
     // The Mourner wears the brass wake chain. The Gravewalker's split coat exposes a rib cage.
-    if(kind==='guard')F.part(L=>{
+    if(!kit&&kind==='guard')F.part(L=>{
       // Corroded mail, brass baldric and the split breastplate.
       for(let j=0;j<4;j++){
         const h=15-j*2.5;
@@ -595,7 +598,7 @@ export function drawZombie(kind, pose, o = {}) {
       const [x,y]=at(11,0).map(Math.round);
       L.rect(x-1,y-1,3,3,Z.rust[4]);L.px(x,y,Z.rust[1]);
     });
-    if(kind!=='guard')F.part(L=>{
+    if(!kit&&kind!=='guard')F.part(L=>{
       if(kind==='mourner'){
         for(const side of [-1,1]){
           seg(L,at(18,side*4),at(14,side*4.6),3,2.5,Z.shroud);
@@ -620,7 +623,7 @@ export function drawZombie(kind, pose, o = {}) {
     const headPart = () => {
       if (!o.noHead) {
         F.part((L) => seg(L, T(add(g.neck, g.u2, -1.5)), T(hq), k.neck + 0.6, k.neck, kind === 'walker' ? k.flesh : k.cloth, -0.18));
-        F.part((L) => { stamp(L, spr(hd, k), hd.at, T(hq)); if (p.eyeOff) L.recolor((c) => (c === k.eye || c === k.eye2 ? VOID : c)); }, { sep: INK, sepAll: true });
+        F.part((L) => { if(kit)return kit.head(L,T(hq));stamp(L, spr(hd, k), hd.at, T(hq)); if (p.eyeOff) L.recolor((c) => (c === k.eye || c === k.eye2 ? VOID : c)); }, { sep: INK, sepAll: true });
         if (p.helm) F.part((L) => { const h = HELM[p.helm.s || 'up']; stamp(L, spr(h, k), h.at, T([p.helm.x, -p.helm.y])); }, { sep: INK, sepAll: true });
       } else F.part((L) => { seg(L, T(add(g.neck, g.u2, -1.5)), T(add(g.neck, g.u2, 1.4)), k.neck + 0.6, k.neck, kind === 'walker' ? k.flesh : k.cloth, -0.18); wound(L, T(add(g.neck, g.u2, 2.4)), [g.u2[0], g.u2[1]], 4); }, { sep: sepC });
     };
@@ -1123,7 +1126,7 @@ export function bakeZombies(atlas = new Atlas(1024)) {
       an.frames.forEach((fr) => {
         const id = JSON.stringify([fr.p, fr.o || 0]); let hit = seen.get(id);
         if (!hit) { const F = drawZombie(kind, fr.p, { clip: true, ...(fr.o || {}) }), key = `z_${kind}_${n++}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
-          register(atlas,F,fr.p,q=>drawZombie(kind,q,{clip:true,...fr.o}));
+          register(atlas,F,{...k.base,...fr.p},q=>drawZombie(kind,q,{clip:true,...fr.o}));
           const g = F.g, q = name === 'death_noarm' ? g.armN.sh : name === 'death' ? g.at(k.d.T * 0.62, 1) : add(g.neck, g.u2, 1); hit = { key, img: F.img, ox: F.ox, oy: F.oy, q: [Math.round(q[0]), Math.round(q[1])], up: [g.u2[0], g.u2[1]] }; seen.set(id, hit); }
         m.frames.push(hit.key); if (m.spurt) m.spurt.push([hit.q[0], hit.q[1], +hit.up[0].toFixed(2), +hit.up[1].toFixed(2)]);
         preview.push({ img: hit.img, ox: hit.ox, oy: hit.oy, kind, anim: name });
