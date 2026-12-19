@@ -8,5 +8,6 @@ export const finishes = {
   barracks: ['iron', 'shield', '#1b1924', '#342e3c', '#505265', '#887e76', '#c19560'],
   wharf: ['oak', 'tide', '#141727', '#2e2e3a', '#4d4b50', '#80796a', '#5b9187'],
   tanners: ['oak', 'frame', '#1d1521', '#3c252a', '#6c4033', '#9c694a', '#d0925f'],
-  approach: ['granite', 'gate', '#151827', '#2d3048', '#454968', '#7e7b96', '#c79156']
+  approach: ['granite', 'gate', '#151827', '#2d3048', '#454968', '#7e7b96', '#c79156'],
+  cloister: ['marble', 'rose', '#191827', '#353442', '#5b5b69', '#96919a', '#d1b281']
 };
