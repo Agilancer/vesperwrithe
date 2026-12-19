@@ -51,5 +51,8 @@ export const accents = {
   }],
   barbican: ['#eac58c', {
     barbican_c: [['rim', 316, 222, 75], ['rim', 279, 310, 25], ['rim', 379, 302, 26]]
+  }],
+  rookeries: ['#f4c985', {
+    rookeries_9: [['dust', 858, 229, 196, 88], ['rim', 968, 201, 5]]
   }]
 };
