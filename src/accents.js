@@ -85,5 +85,9 @@ export const accents = {
   }],
   armoury: ['#ffd388', {
     armoury_4f: [['glass', 870, 202, 13, 12], ['rim', 1054, 201, 13], ['glass', 1002, 201, 10, 10], ['rim', 925, 201, 11]]
+  }],
+  oubliette: ['#98bed6', {
+    oubliette_91: [['drip', 849, 195, 173], ['glass', 960, 270, 16, 15, '#ebc478']],
+    oubliette_8o: [['drip', 961, 638, 126]]
   }]
 };
