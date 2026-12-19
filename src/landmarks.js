@@ -105,6 +105,7 @@ export function furnish(g,r,sx,opacity) {
   };
   for (let j=0;j<r.ch;j++) for(let i=0;i<r.cw;i++) {
     const x=640*i, y=400*j, mode=r.theme==='barbican' ? ({2:3,4:2,5:0,6:0,7:3,8:1,9:0,a:3,b:0,c:i===0?1:3,d:0,e:5,f:2,g:3,h:0,i:5,j:5})[r.id.split('_')[1]] : bayOf(r,i,j);
+    if(mode===9)continue;
     // Leave air above roofs and on the upper floors of shafts.
     if (open(r)) {
       continue;
@@ -153,7 +154,7 @@ export function furnish(g,r,sx,opacity) {
       strip(at-32,bottom-288,640,64,288);
     };
     if(custom){
-      g.globalAlpha=opacity ?? (r.kit ? .70 : .83);
+      g.globalAlpha=opacity ?? (r.theme==='stacks'?1:mode===1 && r.kit && !['chainmarket','rookeries','cinder','barracks','wharf','tanners'].includes(r.theme) ? 1 : r.kit ? .70 : .83);
       // Low counting rooms and half-height lofts need a short opening.
       const vent=['chainmarket_k','chainmarket_m','cinder_m','cinder_o'].includes(r.id);
       const loft=['rookeries_d','rookeries_f','rookeries_h'].includes(r.id);
@@ -174,7 +175,6 @@ export function furnish(g,r,sx,opacity) {
         }
         continue;
       }
-      if(mode===9)continue; // the room has its own wall furniture
       if(mode===10){
         for(let u of [188,446])strip(x+u-48,y+16,832,96,202);
         continue;
