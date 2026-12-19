@@ -1,7 +1,7 @@
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
 import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil } from './assets.js';
 import { TILE, T } from './rooms.js';
-import { AREA, roomLv, rng, hashStr } from './castle.js';
+import { AREA, roomLv, rng, hashStr, CW } from './castle.js';
 import { G, ZOMBIES, WEAPONS, HARD, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
 import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
 import { floorAt, wallAt, solid, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
@@ -308,22 +308,28 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
   const r = G.room, R = rng(hashStr(G.roomId + ':slots')), S = (G.slots = []);
-  const doors = r.doors.map((d) => [d.x + d.w / 2, d.y + d.h]), nearDoor = (x, y) => doors.some(([dx, dy]) => Math.abs(dx - x) < 150 && Math.abs(dy - y) < 90);
+  const doors = r.doors.map((d) => [d.x + d.w / 2, d.y + d.h]), hatches = (r.links || []).filter((l) => l.dir === 'N' || l.dir === 'S').map((l) => [(l.i * CW + l.hx + 3) * TILE, l.dir]);
+  // the safe pocket of every way in: 190 px along the floor from a doorway, and the ground under a vault hatch or about a floor trap
+  const reach = G.rw > 800 ? 190 : 124, nearDoor = (x, y) => doors.some(([dx, dy]) => Math.abs(dx - x) < reach && Math.abs(dy - y) < 90) || hatches.some(([hx, dir]) => Math.abs(hx - x) < 120 && (dir === 'N' ? y < 26 * TILE : y > G.rh - 9 * TILE));
   // A zone's foes stand in knots of two or three with open floor between the knots, never evenly down the room; and there
   // are more of them than the zone's own count (HARD.zones: the owner's, 19 December 2026).
   const more = /^woods_/.test(G.roomId) || r.theme === 'road' ? HARD.woods : HARD.zones;
   for (const z of r.zones) {
     const w = z.x1 - z.x0, n = Math.max(1, Math.round(Math.min(Math.max(z.max, Math.round(w / 280)), z.max * 3) * more));
-    const knots = Math.max(1, Math.round(n / 2.4)), at = []; for (let g = 0; g < knots; g++) at.push((g + 0.18 + R() * 0.64) / knots);
+    // the knots fall unevenly: each anywhere along the zone that is not on top of another, so one stretch of every floor is quiet
+    const knots = Math.max(1, Math.round(n / 2.4)), at = []; for (let g = 0; g < knots; g++) { let v = R(); for (let t = 0; t < 12 && at.some((q) => Math.abs(q - v) < 0.55 / knots); t++) v = R(); at.push(0.04 + v * 0.92); }
+    const tally = {}, most = Math.max(2, Math.ceil(n * 0.45)), byStair = (x, y) => { const tx = Math.floor(x / TILE), ty = Math.floor((y - 1) / TILE); for (let d = -2; d <= 2; d++) { const t = r.at(tx + d, ty); if (t === T.UP || t === T.DOWN) return true; } return false; };
     for (let i = 0; i < n; i++) {
-      const kind = z.kinds[Math.floor(R() * z.kinds.length)], K = KINDS[kind], sp = K ? K.spawn || 'edge' : z.from === 'edge' ? 'edge' : 'earth';
+      let kind = z.kinds[Math.floor(R() * z.kinds.length)]; if ((tally[kind] || 0) >= most) { const other = z.kinds.filter((k) => (tally[k] || 0) < most && (!KINDS[k] || (KINDS[k].spawn !== 'place' && !(KINDS[k].spawn === 'earth' && z.from === 'edge')))); if (other.length) kind = other[Math.floor(R() * other.length)]; }   // no kind is most of a zone
+      const K = KINDS[kind], sp = K ? K.spawn || 'edge' : z.from === 'edge' ? 'edge' : 'earth';
       if (sp === 'place' || (K && sp === 'earth' && z.from === 'edge')) continue;
+      tally[kind] = (tally[kind] || 0) + 1;
       for (let t = 0; t < 8; t++) {
         const x = Math.round(clamp(z.x0 + 20 + (w - 40) * at[i % knots] + (Math.floor(i / knots) ? (R() < 0.5 ? -1 : 1) * (34 + R() * 44 + t * 12) : (R() - 0.5) * 20), z.x0 + 12, z.x1 - 12)); let y = floorAt(x, z.y - 20, z.y + 20, false);
-        if (y === null || nearDoor(x, y)) continue;
+        if (y === null || nearDoor(x, y) || (sp !== 'air' && sp !== 'wave' && sp !== 'ceiling' && byStair(x, y))) continue;
         if (sp === 'air' || sp === 'wave') { y = Math.round(z.y - 56 - R() * 70); if (y < 40 || solid(x, y) || solid(x, y - 24)) continue; }
         else if (sp === 'ceiling') { let c = null; for (let yy = z.y - 40; yy > z.y - 360 && yy > 0; yy -= 4) if (solid(x, yy)) { c = yy + 4; break; } if (c === null) continue; y = c + K.h; }
-        if (S.some((s) => Math.abs(s.x - x) < 28 && Math.abs(s.y - y) < 30)) continue;
+        if (S.some((s) => Math.abs(s.x - x) < 40 && Math.abs(s.y - y) < 34)) continue;
         S.push({ kind, x, y, sp, zone: z, lv: z.lv || 0, e: null, wait: 0, armed: true }); break;
       }
     }

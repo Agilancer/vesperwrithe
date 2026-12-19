@@ -18,7 +18,7 @@ import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
 import { stairKit, unladder } from './stairs.js';   // stairs for the ways up, and a hand-built room's ladders rebuilt as stairs
 import { garrison } from './garrison.js';   // the standing garrison of a hand-built room, behind the foes its design names
 import { applyEdits } from './roomedits.js';   // the room editor's changes, laid over a room once it is built
-import { fitGallery } from './areas/galleries.js';
+import { fitGallery, hasGallery } from './areas/galleries.js';
 import { DESIGNED, PLANS } from './areas/index.js';   // areas whose rooms are laid out by hand (src/areas/<area>.js)
 import { clearSwings } from './doorkinds.js';
 
@@ -497,8 +497,12 @@ export function buildRoom(r) {
     }
     const swing = (j) => [...(doorAt(j, 'W') ? [[a, Y(j, FL) - 6, a + 3, Y(j, FL) - 1]] : []), ...(doorAt(j, 'E') ? [[b - 3, Y(j, FL) - 6, b, Y(j, FL) - 1]] : [])];
     for (let j = r.ch - 1; j >= 1; j--) {   // from each floor up to the deck over it
-      const plan = stairPlan(Y(j, FL), CH, a, b, (c, d) => (d > 0 ? c <= b - 1 : c >= a + 1), { keep: swing(j), reach: 5, flights: [3, 4, 2], nmin: 5, nmax: 11 });
-      if (plan) stairs(plan); else { for (const [y, sd] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([Y(j, y), sd]); r.laddered = (r.laddered || 0) + 1; }
+      // three towers, by the room and the storey: a tight stair of three flights; a broad one of half-landings four
+      // wide or more, where a fight can be had; a tight one with two steps of a flight fallen away, to be leapt
+      const form = (rhythm + j + (hashStr(r.id) >> 3)) % 3, lands = (c, d) => (d > 0 ? c <= b - 1 : c >= a + 1);
+      const plan = (form === 1 && stairPlan(Y(j, FL), CH, a, b, lands, { keep: swing(j), reach: 5, flights: [3, 4], nmin: 5, nmax: 10, wide: 7, wmin: 4 })) || stairPlan(Y(j, FL), CH, a, b, lands, { keep: swing(j), reach: 5, flights: [3, 4, 2], nmin: 5, nmax: 11 });
+      if (plan && form === 2) { const q = plan.reduce((m, s) => (s.n > m.n ? s : m), plan[0]); if (q.n >= 8) { q.gap = Math.floor(q.n / 2) - 1; } }
+      if (plan) { stairs(plan); for (const q of plan) if (q.gap != null) for (const k of [q.gap, q.gap + 1]) set(q.x + q.d * k, q.f - 1 - k, T.AIR); } else { for (const [y, sd] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([Y(j, y), sd]); r.laddered = (r.laddered || 0) + 1; }
     }
     { const f0 = r.ch > 1 ? Y(0, FL) : H - 2, N = r.links.find((l) => l.dir === 'N');
       if (N) { const x0 = X(N.i, N.hx); air(x0, 0, x0 + 5, 1); const plan = stairPlan(f0, f0 - 2, a, b, (c, d) => c >= x0 + 1 && c <= x0 + 4, { keep: swing(0), reach: 5, flights: [3, 2, 4], nmin: 4, nmax: 11 });
@@ -514,7 +518,7 @@ export function buildRoom(r) {
     if (r.kind !== 'boss') for (let j = 0; j < r.ch - 1; j++) for (let i = 0; i < r.cw; i++) {     // a mezzanine over the lower storey, open in the middle
       // In a double-height hall reserve one bay for an open service
       // stair. Leave the other route for a quick descent or ascent.
-      if (dressed && r.kind==='room' && i===rhythm%r.cw &&
+      if (dressed && r.kind==='room' && i===rhythm%r.cw && (hashStr(r.id + ':long') % 2 === 0 || r.id === 'foundry_6k' || r.id === 'spire_9t') &&   // the one long flight in half the double halls; the rest climb by dog-legs
           !r.links.some(l=>l.i===i && l.dir==='S')) {
         const east = rhythm%2===0, u = x=>X(i,east?x:39-x);
         const pier=(a,b)=>solid(Math.min(u(a),u(b)),Y(j,FL),Math.max(u(a),u(b)),Y(j,FL+1));
@@ -601,7 +605,7 @@ export function buildRoom(r) {
       if (kick) for (let k = 0; k < 3; k++) { const sx = e ? MID - 5 + k : MID + 4 - k; if (r.at(sx, f) === T.AIR) set(sx, f, T.PLAT); }   // no door hangs out over the drop: a sill for it to open onto
     } else if (l.dir === 'N') {
       const x0 = X(l.i, l.hx); air(x0, 0, x0 + 5, 1);
-      if (shaft || l.drop) { /* the centre ledges stand under it; a way only fallen through has nothing under it */ } else if (!(r.kind === 'vest' && r.gate === 'leap' && r.exits && r.exits[0].i === l.i)) hatchStair(x0, Y(l.j, FL));
+      if (shaft || l.drop) { /* the centre ledges stand under it; a way only fallen through has nothing under it */ } else if (!(r.kind === 'vest' && r.gate === 'leap' && r.exits && r.exits[0].i === l.i)) (DESIGNED[r.area] ? ladder(x0, 2, Y(l.j, FL)) : hatchStair(x0, Y(l.j, FL)));   // a hand-built area's design shapes its room about the old ledges first; unladder() makes the stair of them afterwards
     } else {
       const x0 = X(l.i, l.hx), y = H - 2;
       // The Leap vestibules sit eight tiles above their south traps.
@@ -627,7 +631,12 @@ export function buildRoom(r) {
     const j = r.ch - 1, busy = r.ch > 1 || r.links.some((l) => l.i === i && (l.dir === 'N' || l.dir === 'S'));
     const kind = busy ? 'plain' : ['plain', 'shelves', 'dais', 'step', 'gallery', 'ledges', 'pier', 'dais'][Math.floor(R() * 8)];
     const x = (v) => X(i, v + (CW - 30) / 2), y = (v) => Y(j, v + FL - 15);   // laid out on a 30-column floor fifteen rows deep, set in the middle of the cell
-    if (kind === 'shelves') { for (const a of [5, 12, 20]) if (R() < 0.6) plat(x(a), x(a + 4), y(11)); for (const a of [1, 16]) if (R() < 0.5) plat(x(a), x(a + 4), y(7)); }
+    if (kind === 'shelves' && hasGallery(r.id)) { for (const a of [5, 12, 20]) if (R() < 0.6) plat(x(a), x(a + 4), y(11)); for (const a of [1, 16]) if (R() < 0.5) plat(x(a), x(a + 4), y(7)); }
+    else if (kind === 'shelves') {   // a loft: a deck five or six rows up, a flight to it from one end, a light on it (it was loose shelves at two heights)
+      const v = [R(), R(), R(), R(), R()], mir = v[0] < 0.5, c = (q) => x(mir ? 29 - q : q), h = v[2] < 0.5 ? 5 : 6, q0 = 4 + Math.floor(v[4] * 4), q1 = q0 + 8 + Math.floor(v[1] * 5);
+      plat(Math.min(c(q0), c(q1)), Math.max(c(q0), c(q1)), y(15 - h)); for (let k = 0; k < h; k++) set(c(q1 + h - k), y(14 - k), mir ? T.UP : T.DOWN);
+      if (v[3] < 0.5) r.ent('candle', c(q0 + 1), y(15 - h));
+    }
     else if (kind === 'dais') { solid(x(9), y(13), x(20), y(14)); set(x(7), y(14), T.UP); set(x(8), y(13), T.UP); solid(x(8), y(14), x(8), y(14)); set(x(21), y(13), T.DOWN); set(x(22), y(14), T.DOWN); solid(x(21), y(14), x(21), y(14)); }
     else if (kind === 'step') { solid(x(12), y(12), x(17), y(14)); plat(x(13), x(16), y(8)); }
     else if (kind === 'gallery') {
@@ -636,7 +645,7 @@ export function buildRoom(r) {
       const [a, b] = m ? [c(24), c(12)] : [c(12), c(24)]; solid(a, y(8), b, y(8));
       const [p0, p1] = m ? [c(28), c(25)] : [c(25), c(28)]; plat(p0, p1, y(11));
     }
-    else if (kind === 'ledges') { const n = 5 + Math.floor(R() * 3), w0 = x(15 - n - 3), w1 = x(15 + 2);   // a footbridge over the floor: a flight up either end of a deck (it was five loose ledges)
+    else if (kind === 'ledges') { const n = 5 + Math.floor(SK.dice() * 3), w0 = x(15 - n - 3), w1 = x(15 + 2);   // a footbridge over the floor: a flight up either end of a deck (it was five loose ledges)
       for (let k = 0; k < n; k++) { set(w0 + k, y(14 - k), T.UP); set(w1 + n + 5 - k, y(14 - k), T.DOWN); } plat(w0 + n, w1 + 5, y(15 - n)); }
     else if (kind === 'pier') { solid(x(13), Y(j, 2), x(16), y(6)); }   // a pier down from the vault, its foot well over his head
     r.cellKind = r.cellKind || []; r.cellKind[i] = kind;
@@ -660,6 +669,9 @@ export function buildRoom(r) {
     for (const [y, s, door] of r.ledges) if (door && R() < 0.5) r.ent('candle', s === "L'" ? MID - 3 : MID + 2, y);   // clear of the door, which opens onto the landing
     const fliers = kindsFor(A.id).filter((k) => KINDS[k].spawn === 'air' || KINDS[k].spawn === 'wave');   // only what flies, up a shaft
     if (fliers.length) for (let j = 0; j < r.ch; j++) r.zone(MID - 7, MID + 6, Y(j, FL), { kinds: [fliers[Math.floor(R() * fliers.length)]], max: 2, every: 300, from: 'edge', lv });
+    // and a knot of the area's own on every deck of the stair tower (there was nothing to stand on when it was ledges)
+    const walkers = kindsFor(A.id).filter((k) => (KINDS[k].spawn || 'edge') === 'edge' && !KINDS[k].fly && !(KINDS[k].rare > 0.3) && KINDS[k].hp < 40);
+    if (walkers.length) for (let j = 0; j < r.ch; j++) { const k0 = walkers[(hashStr(r.id) + j * 7) % walkers.length], k1 = walkers[(hashStr(r.id) + j * 7 + 3) % walkers.length]; r.zone(MID - 6, MID + 5, Y(j, FL), { kinds: [k0, k1], max: 1, every: 300, from: 'edge', lv }); }
   }
   else if (r.kind === 'vest' || r.kind === 'boss') { for (const x of [4, W - 5]) if (free(x)) r.ent('candle', x, F); }
 
@@ -677,7 +689,11 @@ export function buildRoom(r) {
     if (ck === 'plain' || ck === 'shelves') { r.feats.push({ k: 'col', x: X(i, 4) * TILE, y0: (Y(0, 2)) * TILE, y1: Y(j, FL) * TILE }); r.feats.push({ k: 'col', x: X(i, CW - 4) * TILE, y0: Y(0, 2) * TILE, y1: Y(j, FL) * TILE }); }
     const n = r.kind === 'boss' && BOSSES[A.id] && (BOSSES[A.id].outdoor || BOSSES[A.id].bare) ? 0 :   // core: `bare` on a boss module, an indoor arena with no furniture where he fights
       1 + Math.floor(R() * 2);   // no hearths or furniture in an arena under the sky
-    for (let t = 0; t < n; t++) { const fxx = X(i, 9 + Math.floor(R() * (CW - 18))), k = 'feat' + Math.floor(R() * 6); if (!r.liquids.some((q) => fxx >= q.x0 - 2 && fxx <= q.x1 + 2)) r.feats.push({ k, x: fxx * TILE + 8, y: Y(j, FL) * TILE }); }   // nothing stood in a trough
+    for (let t = 0; t < n; t++) { let fxx = X(i, 9 + Math.floor(R() * (CW - 18))); const k = 'feat' + Math.floor(R() * 6);
+      // nothing stood in a trough, nor behind a stair or under a loft: it is moved along its bay to clear wall, or left out
+      const busyAt = (c) => { for (let yy = Y(j, FL) - 10; yy < Y(j, FL); yy++) for (let xx = c - 4; xx <= c + 4; xx++) { const q = r.at(xx, yy); if (q === T.UP || q === T.DOWN || q === T.PLAT) return true; } return false; };
+      if (busyAt(fxx)) { let to = -1; for (const dx of [-5, 5, -8, 8, -11, 11, -14, 14, -17, 17]) { const c = fxx + dx; if (c >= X(i, 7) && c <= X(i, CW - 8) && !busyAt(c)) { to = c; break; } } if (to < 0) continue; fxx = to; }
+      if (!r.liquids.some((q) => fxx >= q.x0 - 2 && fxx <= q.x1 + 2)) r.feats.push({ k, x: fxx * TILE + 8, y: Y(j, FL) * TILE }); }
   }
   if(r.longStair&&r.id==='spire_9t'){
     const lancet=r.feats.find(f=>f.k==='feat0'&&f.x===1768);

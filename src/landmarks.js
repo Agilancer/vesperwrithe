@@ -95,7 +95,16 @@ export function furnish(g,r,sx,opacity) {
   const p = plates.get(r.theme);
   if (!p?.done || !p.im) return;
   const seed = phase(r.id);
+  // In a grown room a window, a standard or a figure stands clear of the stairs and their landings: it is moved along
+  // its own bay to the nearest clear wall, or left out where there is none (19 December 2026: the stairs came later).
+  const dodge = r.gen && !r.kit && !r.grandStair;
+  const crossed = (x,y,w,h) => { let n=0; for(let ty=Math.max(2,Math.floor(y/16)); ty<=Math.min(r.h-3,Math.floor((y+h-1)/16)); ty++) for(let tx=Math.floor(x/16); tx<=Math.floor((x+w-1)/16); tx++){ const t=r.at(tx,ty); if(t===3||t===4||t===2) n++; } return n; };
   const strip = (x,y,a,w,h) => {
+    if (dodge && w<=330 && h>=96 && crossed(x,y,w,h)>1) {
+      const bay=Math.floor((x+w/2)/640)*640; let to=null;
+      for(const dx of [-48,48,-96,96,-144,144,-192,192,-240,240,-288,288]){ const nx=x+dx; if(nx<bay+24||nx+w>bay+616) continue; if(!crossed(nx,y,w,h)){ to=nx; break; } }
+      if(to===null) return; x=to;
+    }
     if (x+w>sx && x<sx+1024) g.drawImage(p.im,a,256,w,h,x-sx,y,w,h);
   };
   g.save(); g.globalAlpha = r.kind==='secret' ? .68 : .87;

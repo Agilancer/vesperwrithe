@@ -13,8 +13,9 @@ and three DS games) and of the platformer-design literature (sources at the foot
   and mounds, roofs fall in, a walk opens to the sky.
 * **Ways up are architecture, never a ladder of staggered ledges.** Open switchback stairs (slope tiles with nothing
   under them: walked under, jumped through), galleries, terraces, a mason's scaffold, bell frames, and under every vault
-  hatch a *vice* (the spiral stair of a turret in section: `vice()` in the cloister file). A climb of bare ledges is
-  allowed once an area, as that room's whole idea (the Mason's Tower).
+  hatch a *vice* (the spiral stair of a turret in section: `vice()` in the cloister file). Since 19 December 2026 a
+  vice's winders and a district's plank ladder are built as real flights (`unladder()` in `src/stairs.js` turns any
+  chain of three or more short ledges into a newel stair): the owner wants no climb of bare ledges at all.
 * **An open flight needs no button; the room says how it is walked** (`flightAt` in `src/rooms.js`). A flight that is
   the only way between two places (its floor ends at a wall or a drop a few tiles past its foot) is a *bridge*: he
   walks onto it by himself. A flight with a way running on under it (five tiles or more past the reach of its body), or
