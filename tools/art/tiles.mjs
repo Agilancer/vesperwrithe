@@ -181,30 +181,42 @@ function stairSet(s) {
 }
 
 // ================================================================ door frames
-// doorW is 32 x 96, origin (0, 96): x 0..15 is the end wall the doorway runs through (clear from y 32 down),
-// x 16..31 stands in the room. A jamb on the room side, a lintel over the opening, a quadrant arch over that
-// (the other half of the arch is in the next room). doorE is built from the same plan mirrored, lit from the right.
+// doorW is DOOR.W x DOOR.H, origin (0, DOOR.H): x 0..15 is the end wall the doorway runs through, x 16.. stands in the
+// room. The opening is DOOR.OPEN high under the lintel: a man is 64, and a door stands a head over him. Through it, the
+// way on is dark (the ink of the back layers: the far of the passage darkest, its floor catching the room's light).
+// A jamb on the room side with an impost and a stepped plinth; a lintel that reaches out over the shut leaf, which
+// hangs on the jamb's room-side face (src/doorkinds.js JAMB); a quadrant arch over that (the other half of the arch
+// is in the next room). doorE is built from the same plan mirrored.
+export const DOOR = { W: 36, H: 104, OPEN: 72 };
 function doorSet(s) {
-  const mk = (east) => { const img = new Img(32, 96), sh = new Shape(32, 96), X = (x) => (east ? 31 - x : x), jw = s.jw ?? 7, lh = s.lh ?? 8, ly = 32 - lh;
-    // arch ring (quadrant) and its tympanum, the lintel, the jamb with impost and plinth
+  const { W, H, OPEN } = DOOR, top = H - OPEN, D = E.deep;
+  const mk = (east) => { const img = new Img(W, H), sh = new Shape(W, H), X = (x) => (east ? W - 1 - x : x), jw = s.jw ?? 7, lh = s.lh ?? 8, ly = top - lh;
+    // arch ring (quadrant) and its tympanum, the lintel, the jamb with impost, necking and plinth
     const r0 = s.r0 ?? 15, r1 = r0 + (s.ring ?? 7);
     for (let y = 0; y < ly; y++) for (let x = 0; x < 32; x++) { const d = Math.hypot(x + 0.5, y + 0.5 - ly); if (d < r1) sh.set(X(x), y, d < r0 ? 4 : 1); }
-    for (let y = ly; y < 32; y++) for (let x = 0; x < 16 + jw + 3; x++) sh.set(X(x), y, 2);
-    for (let y = 32; y < 96; y++) for (let x = 16; x < 16 + jw; x++) sh.set(X(x), y, 3);
-    for (let y = 32; y < 35; y++) for (let x = 16; x < 16 + jw + 2; x++) sh.set(X(x), y, 5);
-    for (let y = 88; y < 96; y++) for (let x = 16; x < 16 + jw + 2; x++) sh.set(X(x), y, 5);
-    const R = s.R, b = s.b, RR = s.ringR || R;
-    render(img, sh, { 1: { R: RR, b: s.rb ?? b, mode: 'flat' }, 2: { R: s.lintelR || R, b: s.lb ?? b, mode: 'box' }, 3: { R, b, mode: 'box', hi: 1 }, 4: { R: s.tympR || R, b: s.tb ?? b - 2, mode: 'flat' }, 5: { R, b: b + 1, mode: 'box' } });
+    for (let y = ly; y < top; y++) for (let x = 0; x < W; x++) sh.set(X(x), y, 2);
+    for (let y = top; y < H; y++) for (let x = 16; x < 16 + jw; x++) sh.set(X(x), y, 3);
+    for (let y = top; y < top + 4; y++) for (let x = 16; x < 16 + jw + 2; x++) sh.set(X(x), y, 5);
+    for (let y = top + 4; y < top + 6; y++) for (let x = 16; x < 16 + jw + 1; x++) sh.set(X(x), y, 6);
+    for (let y = H - 10; y < H - 6; y++) for (let x = 16; x < 16 + jw + 1; x++) sh.set(X(x), y, 6);
+    for (let y = H - 6; y < H; y++) for (let x = 16; x < 16 + jw + 2; x++) sh.set(X(x), y, 5);
+    const R = s.R, b = s.b, RR = s.ringR || R, LR = s.lintelR || R, lb = s.lb ?? b;
+    render(img, sh, { 1: { R: RR, b: s.rb ?? b, mode: 'flat' }, 2: { R: LR, b: lb, mode: 'box' }, 3: { R, b, mode: 'box', hi: 1 }, 4: { R: s.tympR || R, b: s.tb ?? b - 2, mode: 'flat' }, 5: { R, b: b + 1, mode: 'box' }, 6: { R, b, mode: 'box', hi: 1 } });
     // voussoir joints and lit extrados on the ring, keystone
     const n = s.vous ?? 4;
-    for (let y = 0; y < ly; y++) for (let x = 0; x < 32; x++) { const xx = X(x); if (sh.get(xx, y) !== 1) continue; const d = Math.hypot(x + 0.5, y + 0.5 - ly), a = Math.atan2(ly - (y + 0.5), x + 0.5) / (Math.PI / 2), f = a * n, fi = Math.floor(f), lit = east ? 0 : 1;
+    for (let y = 0; y < ly; y++) for (let x = 0; x < 32; x++) { const xx = X(x); if (sh.get(xx, y) !== 1) continue; const d = Math.hypot(x + 0.5, y + 0.5 - ly), a = Math.atan2(ly - (y + 0.5), x + 0.5) / (Math.PI / 2), f = a * n, fi = Math.floor(f);
       let t = (s.rb ?? b) + (fi % 2 ? 0 : 1); if ((f - fi) * (Math.PI / 2 / n) * d < 1) t = (s.rb ?? b) - 1; else if (d >= r1 - 1) t += 1; else if (d < r0 + 1) t -= 1;
       if (fi >= n - 1) t = (s.rb ?? b) + 2 - (d < r0 + 1 ? 2 : 0);
       img.px(xx, y, idx(RR, t)); }
-    // the jamb's arris, a sunk panel or reeding
-    for (let y = 36; y < 87; y++) { img.px(X(16 + (jw >> 1)), y, idx(R, b - 1)); if ((y - 36) % 17 === 16) for (let x = 17; x < 16 + jw - 1; x++) img.px(X(x), y, idx(R, b - 1)); }
-    // the lintel's joints over the opening
-    for (let y = ly + 1; y < 31; y++) img.px(X(15), y, idx(s.lintelR || R, (s.lb ?? b) - 1));
+    // the jamb's arris, and its drums
+    for (let y = top + 7; y < H - 11; y++) { img.px(X(16 + (jw >> 1)), y, idx(R, b - 1)); if ((y - top - 7) % 18 === 17) for (let x = 17; x < 16 + jw - 1; x++) img.px(X(x), y, idx(R, b - 1)); }
+    // the lintel: its joints over the opening and at the wall's face, a drip cut under its room end, the shade it
+    // throws down the head of the jamb
+    for (const jx of [15, 26]) for (let y = ly + 1; y < top - 1; y++) img.px(X(jx), y, idx(LR, lb - 1));
+    for (let x = W - 3; x < W - 1; x++) img.px(X(x), top - 1, idx(LR, lb - 2));
+    // the way through: dark, darkest at the far end; the head of it in the lintel's shade, the floor lit from the room
+    for (let y = top; y < H; y++) for (let x = 0; x < 16; x++) img.px(X(x), y, D[y >= H - 4 ? 2 : y < top + 3 || x < 9 ? 0 : 1]);
+    for (let y = top; y < H - 4; y++) img.px(X(15), y, D[0]);   // the jamb's own shade on the reveal
     if (s.deco) s.deco(img, east, X, ly, r0);
     return img; };
   return { doorW: mk(false), doorE: mk(true) };
@@ -1304,7 +1316,7 @@ export function bakeTheme(id) {
   for (const k of ['eN', 'eS', 'eW', 'eE', 'cNW', 'cNE', 'cSW', 'cSE']) put(a, k, t.edges[k]);
   for (const k of ['pl', 'pm', 'pr', 'p1']) put(a, k, t.ledges[k]);
   put(a, 'up', t.stairs.up); put(a, 'dn', t.stairs.dn);
-  put(a, 'doorW', t.doors.doorW, 0, 96); put(a, 'doorE', t.doors.doorE, 32, 96);
+  put(a, 'doorW', t.doors.doorW, 0, DOOR.H); put(a, 'doorE', t.doors.doorE, DOOR.W, DOOR.H);
   put(a, 'col', t.cols.col); put(a, 'colTop', t.cols.colTop); put(a, 'colBase', t.cols.colBase);
   put(a, 'crack', t.crack); put(a, 'crumble', t.crumble);
   t.feats.forEach((f, i) => { const r = f(), img = r.img || r; a.add('feat' + i, img, { ox: img.w >> 1, oy: img.h, ...(r.light ? { light: r.light } : {}) }); });
@@ -1331,13 +1343,13 @@ function gGrate() { const img = new Img(16, 64), R = E.iron, RU = HP.rust;
   box2(img, 0, 0, 16, 4, R, 2); box2(img, 0, 60, 16, 4, R, 1);
   for (const [x, y] of [[2, 61], [9, 62], [12, 57], [4, 44]]) { img.px(x, y, RU[1]); img.px(x + 1, y, RU[1]); img.px(x, y + 1, RU[0]); }
   return img; }
-// a portcullis: oak lattice bolted with iron, iron-shod points at the foot
-function gPortc() { const img = new Img(16, 64), W = E.wood, R = E.iron;
-  for (const [x0, w] of [[0, 3], [6, 4], [13, 3]]) for (let y = 0; y < 56; y++) for (let i = 0; i < w; i++) img.px(x0 + i, y, W[i === 0 ? 1 : i === w - 1 ? 3 : 2]);
-  for (const y0 of [0, 18, 36]) for (let x = 0; x < 16; x++) { img.px(x, y0, W[x > 9 ? 4 : 3]); img.px(x, y0 + 1, W[2]); img.px(x, y0 + 2, W[1]); img.px(x, y0 + 3, W[0]); }
-  for (const y0 of [0, 18, 36]) for (const x of [1, 7, 14]) bolt(img, x - (x === 14 ? 1 : 0), y0 + 1, R, 3);
+// a portcullis: oak lattice bolted with iron, iron-shod points at the foot. It fills a doorway to its lintel (DOOR.OPEN)
+function gPortc() { const H = DOOR.OPEN, img = new Img(16, H), W = E.wood, R = E.iron;
+  for (const [x0, w] of [[0, 3], [6, 4], [13, 3]]) for (let y = 0; y < H - 8; y++) for (let i = 0; i < w; i++) img.px(x0 + i, y, W[i === 0 ? 1 : i === w - 1 ? 3 : 2]);
+  for (const y0 of [0, 20, 40]) for (let x = 0; x < 16; x++) { img.px(x, y0, W[x > 9 ? 4 : 3]); img.px(x, y0 + 1, W[2]); img.px(x, y0 + 2, W[1]); img.px(x, y0 + 3, W[0]); }
+  for (const y0 of [0, 20, 40]) for (const x of [1, 7, 14]) bolt(img, x - (x === 14 ? 1 : 0), y0 + 1, R, 3);
   for (const [x0, w] of [[0, 3], [6, 4], [13, 3]]) { const cx = x0 + w / 2;
-    for (let y = 52; y < 64; y++) { const hw = y < 56 ? w / 2 + 0.01 : (w / 2) * (1 - (y - 56) / 8.5); for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) img.px(x, y, R[y < 54 ? (y === 52 ? 4 : 1) : x + 0.5 > cx ? 3 : 2]); } }
+    for (let y = H - 12; y < H; y++) { const hw = y < H - 8 ? w / 2 + 0.01 : (w / 2) * (1 - (y - (H - 8)) / 8.5); for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) img.px(x, y, R[y < H - 10 ? (y === H - 12 ? 4 : 1) : x + 0.5 > cx ? 3 : 2]); } }
   return img; }
 // the gaol's seal: a black iron double gate under a round head, the leaves locked together by a great box lock
 function gSealGaol() { const img = new Img(32, 80), R = E.iron, B = E.bronze;
@@ -1443,7 +1455,7 @@ function gSave() { const img = new Img(48, 64), S = E.stone, I = E.iron, B = E.b
   ol(img, I[0]);
   return img; }
 export function bakeGates() { const a = new Atlas(512);
-  put(a, 'grate', gGrate(), 8, 64); put(a, 'portc', gPortc(), 8, 64);
+  put(a, 'grate', gGrate(), 8, 64); put(a, 'portc', gPortc(), 8, DOOR.OPEN);
   put(a, 'sealGaol', gSealGaol(), 16, 80); put(a, 'sealKeep', gSealKeep(), 16, 80);
   put(a, 'ring', gRing(), 8, 0); put(a, 'chain', gChain(), 0, 0);
   put(a, 'vesselL', gVessel(E.glassR, HEART), 7, 18); put(a, 'vesselM', gVessel(E.glass, STAR), 7, 18);

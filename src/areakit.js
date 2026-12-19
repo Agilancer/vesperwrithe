@@ -12,6 +12,7 @@ import { propFires, bandFires } from './hearths.js';
 import { ART, draw, canvasOf, need, atlasMeta } from './assets.js';
 import { TILE, T } from './rooms.js';
 import { G } from './state.js';
+import { GEN } from './doorkinds.js';
 
 const LIBS = {}, INK = '#140d1f';
 function libOf(area) {
@@ -70,6 +71,21 @@ const STR = ['#b8bec8', '#9198aa', '#6f758c', '#393a56', '#25253e'], STRY = [0, 
 const POLE = ['#30222a', '#8a6a4a', '#5c423e', '#30222a'];
 const pats = new WeakMap();
 const pattern = (ctx, im) => { let p = pats.get(im); if (!p) { p = ctx.createPattern(im, 'repeat'); pats.set(im, p); } return p; };
+
+// The arch of doorway d of a generated room, on the tiles layer: at the inner face of its end wall (a shaft's walls stand
+// in from the room's ends, src/castle.js: there the way runs on dark from the arch to the room's edge, as high as the
+// arch's own opening). A bare way (one street into the next) has none.
+export function doorArch(t, at, r, d, sx) {
+  if (d.bare) return; const A = ART.atlases[at], west = d.x <= 0, k = west ? 'doorW' : 'doorE', f = A && A.frames[k]; if (!f) return;
+  const W = r.w, fl = d.y + d.h, inner = r.inner, wall = west ? (inner ? inner[0] * TILE : TILE) : (inner ? inner[1] * TILE : (W - 1) * TILE);
+  const x0 = west ? 0 : wall + TILE, x1 = west ? wall - TILE : W * TILE, deep = ART.palette && ART.palette.ENV && ART.palette.ENV.deep;
+  if (x1 > x0 && deep) { const H = GEN.H; t.fillStyle = deep[0]; t.fillRect(x0 - sx, fl - H, x1 - x0, H); t.fillStyle = deep[2]; t.fillRect(x0 - sx, fl - 4, x1 - x0, 4); }
+  // under a ceiling lower than the arch's crown there is no arch: the lintel carries the masonry
+  const col = Math.floor(wall / TILE) + (west ? 0 : -1), low = r.at(col, Math.floor((fl - GEN.H - 9) / TILE)) === T.SOLID;
+  if (low) { t.save(); t.beginPath(); t.rect(0, fl - GEN.H - 8, 1024, GEN.H + 8); t.clip(); }
+  draw(t, at, k, wall + (west ? -16 : 16) - sx, fl);
+  if (low) t.restore();
+}
 
 export function composeKit(r, canvasFor) {
   const W = r.w, H = r.h, pw = W * TILE, ph = H * TILE, area = r.theme, at = 'tiles_' + area, A = ART.atlases[at], has = (n) => A && A.frames[n], save = G.save;
@@ -148,7 +164,7 @@ export function composeKit(r, canvasFor) {
     }
     for (const p of props) if (p.layer === 'mid') put(t, p, sx);   // a piece that stands on the masonry, in front of it (a rail, a cap)
     for (const f of own) if (f.layer === 'over') draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
-    for (const d of r.doors) { if (d.bare) continue; const west = d.x <= 0, fl = d.y + d.h, x = west ? TILE - 16 : (W - 1) * TILE + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }
+    for (const d of r.doors) doorArch(t, at, r, d, sx);
     const i = out.layers.back.length;
     if (props.some((p) => (p.layer || p.m.layer) === 'front') || own.some((o) => o.layer === 'front')) {
       const fc = canvasFor(sw, ph), f = fc.getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0, 0, sw, ph);

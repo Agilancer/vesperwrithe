@@ -38,7 +38,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   get their doors by themselves (kind by theme, the dread door before a boss); give a hand-made doorway a
   `leaf: { hinge, top, kind?, D?, frame? }` in its `r.door(...)` and leave its leaf off the room painter. Only open
   air (`bare`, `leaf: false`, the woods) has none. A new kind is a painter in `tools/art/door.mjs` plus a line in
-  `KINDS`. Candle light is a per-candle patch,
+  `KINDS`. A door stands a head over him (a generated one is 30 x 72, `GEN`; its arch, jamb, lintel and the dark way
+  through are `doorSet` in `tools/art/tiles.mjs`), and the floor it opens onto is its own: no stair foot, ledge,
+  candle, chest or furniture where the leaf comes to rest. `node tools/check_doors.mjs` must report 0 faults; see
+  any room's doors with `node tools/door_sheets.mjs <out dir> <room id> ...`. Candle light is a per-candle patch,
   never baked into the room: use `candlePools` in `tools/art/env.mjs` for a new room's candles.
 - Places must make sense: he walks THROUGH doors and gates (side-on, never past a gate painted on a wall), nothing
   hangs at head height, weapons are swung the way their kind is swung, the dead only claw up out of earth.

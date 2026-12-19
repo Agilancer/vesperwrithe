@@ -75,7 +75,7 @@ const ROOM = {
     // the great scale, out of true: the loaded pan low, the empty one high, the beam they hang from; bales to step up by
     K.solid(12, 6, 23, 6).pole(17.4, 2, 6, CHAIN).pole(14.1, 7, 17, CHAIN).pole(21.1, 7, 14, CHAIN).plat(12, 16, 17, 'cmp_chain_bale_scale_pan').plat(19, 23, 14, 'cmp_chain_bale_scale_pan');
     back(K, 'cm_standard_rule_wall', 'par_s_scales');
-    K.prop('sc_cloth_bale', 8, 20).prop('sc_weights_stand', 3, 23).prop('sc_sack_heap', 26, 23).prop('sc_f_weights_pair', 13.5, 17).prop('sc_f_weights_pair', 36, 11).prop('sc_barrel', 37, 23).prop('sc_counting_table', 33, 11).prop('extras/chain_post', 25.5, 23).prop('sc_w_scales_sign', 34, 8).prop('sc_w_weights_rack', 4, 16);
+    K.prop('sc_cloth_bale', 8, 20).prop('sc_weights_stand', 5, 23).prop('sc_sack_heap', 26, 23).prop('sc_f_weights_pair', 13.5, 17).prop('sc_f_weights_pair', 36, 11).prop('sc_barrel', 37, 23).prop('sc_counting_table', 33, 11).prop('extras/chain_post', 25.5, 23).prop('sc_w_scales_sign', 34, 8).prop('sc_w_weights_rack', 4, 16);
     K.candles(23, 2, 22); K.candles(11, 37);
     K.foe('chainback', 31, 11);
     K.foe('blinker', 20, 23);
@@ -108,7 +108,7 @@ const ROOM = {
   chainmarket_6(r, K) {
     M(K, 'cm_flags_studded', 'cm_arcade_soffit', 'cm_arcade_pinned'); K.air(1, 2, 38, 22).solid(1, 10, 16, 11).down(17, 10, 13).solid(11, 21, 15, 22); trap(r, 4);
     back(K, 'cm_shutter_barred', 'par_arcade_lane');
-    K.prop('large/lg_shutter_shop', 27, 23, { dim: 0.15 }).prop('sc_scale_trestle', 13, 21).prop('sc_strongboxes_stacked', 3, 10).prop('sc_w_price_board', 9, 17).prop('sc_lamp_post', 35, 23).prop('sc_f_crate_corner', 33, 23).hang('sc_c_awning_fringe', 26, 2).hang('sc_c_lantern', 34, 2).prop('sc_w_hood_lamp', 6, 7);
+    K.prop('large/lg_shutter_shop', 27, 23, { dim: 0.15 }).prop('sc_scale_trestle', 13, 21).prop('sc_strongboxes_stacked', 4.5, 10).prop('sc_w_price_board', 9, 17).prop('sc_lamp_post', 35, 23).prop('sc_f_crate_corner', 33, 23).hang('sc_c_awning_fringe', 26, 2).hang('sc_c_lantern', 34, 2).prop('sc_w_hood_lamp', 6, 7);
     K.candles(23, 18); K.candles(10, 14);
     K.ent('chest', 6, 10, { item: 'arms', id: r.id });
     K.foe('bravo', 25, 23);
@@ -118,7 +118,7 @@ const ROOM = {
   chainmarket_7(r, K) {
     M(K, 'cm_straw_trodden', 'cm_cellar_vault_ribs', 'cm_plinth_damp'); K.air(1, 2, 38, 22).up(9, 22, 12, 22).solid(21, 11, 38, 22); ladder(K, 30, 11);
     back(K, 'cm_plinth_damp', 'par_bonded_wall');
-    K.prop('sc_barrel_tap', 3, 23).prop('sc_barrels_two', 6.5, 23).prop('sc_f_sack_pair', 36, 11).prop('sc_hand_cart', 27, 11).prop('sc_w_ring_chain', 12, 12).prop('sc_crate_stack', 34, 11).hang('sc_c_cobweb', 4, 2).hang('sc_c_hoist_block', 22, 2).prop('extras/cart_ruts', 14, 20, { dy: 0 });
+    K.prop('sc_barrel_tap', 5, 23).prop('sc_barrels_two', 6.5, 23).prop('sc_f_sack_pair', 35, 11).prop('sc_hand_cart', 27, 11).prop('sc_w_ring_chain', 12, 12).prop('sc_crate_stack', 34, 11).hang('sc_c_cobweb', 4, 2).hang('sc_c_hoist_block', 22, 2).prop('extras/cart_ruts', 14, 20, { dy: 0 });
     K.candles(23, 2); K.candles(11, 22, 37);
     K.foe('watchman', 23, 11);
   },
@@ -217,7 +217,7 @@ const ROOM = {
 };
 const lowVault = (r, K, y = 9) => { const open = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!open.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 const DRESS = {
-  save: (K, r) => { lowVault(r, K, 8); back(M(K, 'cm_straw_trodden', 'cm_cellar_vault_ribs', 'cm_plinth_damp'), 'cm_plinth_damp', 'par_bonded_wall').prop('sc_barrel_tap', 8, 23).prop('sc_w_lantern', 30, 17).prop('sc_mounting_block', 32, 23).prop('sc_f_sack_pair', 4, 23); },
+  save: (K, r) => { lowVault(r, K, 8); back(M(K, 'cm_straw_trodden', 'cm_cellar_vault_ribs', 'cm_plinth_damp'), 'cm_plinth_damp', 'par_bonded_wall').prop('sc_barrel_tap', 8, 23).prop('sc_w_lantern', 30, 17).prop('sc_mounting_block', 32, 23).prop('sc_f_sack_pair', 5, 23); },
   // the ringers' ring west of the bell house, under a low vault; the roofs' ring in the open belfry stage, tall
   warp: (K, r) => { const g = r.id.endsWith('g'); if (g) lowVault(r, K, 11); back(M(K, g ? 'cm_flags_studded' : 'cm_loading_plate', g ? 'cm_cellar_vault_ribs' : 'cm_hoist_joists'), g ? 'cm_chain_eyes_stone' : 'cm_crowstep_stone', g ? 'par_fog_belfries' : 'par_bell_tower');
     if (g) K.prop('sc_w_bell', 8, 17).prop('sc_rope_off', 32, 23).prop('sc_w_lantern', 28, 17); else K.hang('sc_c_beam_pulley', 10, 2).hang('sc_c_birdcage', 30, 2).prop('sc_f_bucket', 6, 23).prop('extras/bird_lime', 30, 23); },
@@ -226,7 +226,7 @@ const DRESS = {
   vest: (K, r) => (lowVault(r, K, 9), back(M(K, 'cm_setts_stretcher', 'cm_arcade_soffit'), 'cm_chain_eyes_stone', 'par_gated_lane', undefined, K.W, K.H).prop('large/lg_chain_gate', K.W / 2, K.H - 2, { dim: 0.1 }).prop('sc_guild_standard', 10, K.H - 2).prop('sc_kiosk', K.W - 14, K.H - 2)
     .prop('sc_chain_rack', 18, K.H - 2).prop('sc_w_ring_chain', 26, 16).prop('sc_notice_board', K.W - 24, K.H - 2).hang('sc_c_strung_lanterns', 14, 10).hang('sc_c_strung_lanterns', K.W - 14, 10).hang('sc_c_chain_hook', 24, 10).prop('sc_w_guild_sign', 32, 16).prop('sc_lamp_standard', K.W - 6, K.H - 2).prop('sc_barrels_two', 5, K.H - 2)),
   boss: (K) => back(M(K, 'cm_flags_studded', 'cm_chain_eye_beams').platKind('cmp_scaffold_plank'), 'cm_chain_eyes_stone', 'par_strongroom_wall', 0.7, K.W, K.H)
-    .prop('extras/chain_post', 5, K.H - 2).prop('extras/chain_post', K.W - 5, K.H - 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_festoon_scrap', K.W - 20, 2).hang('sc_c_scale_pair', K.W / 2, 2),
+    .prop('extras/chain_post', 5.5, K.H - 2).prop('extras/chain_post', K.W - 5.5, K.H - 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_festoon_scrap', K.W - 20, 2).hang('sc_c_scale_pair', K.W / 2, 2),
 };
 
 export function buildChainmarket(r, inside) {

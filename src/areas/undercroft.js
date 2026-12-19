@@ -59,15 +59,15 @@ const ROOM = {
   // flight back. The east floors are reached by the drop from the landing above, or the leap across the well.
   undercroft_m(r, K) {
     U(K, 'end_grain'); K.air(1, 2, 38, 97);
-    for (const f of [23, 48]) { const o = f === 48 ? 1 : 0; K.solid(1, f, 17, f + 1); dnS(K, 18, f, 13); K.solid(26 - o, f + 13, 38, f + 14); upS(K, 14 - o, f + 24, 12); K.solid(23, f, 38, f); }   // o: over the cask ramp the flight up starts where the ramp does (a fork: up, or on down)
-    K.solid(1, 73, 12, 97).down(13, 73, 25, 97).solid(23, 73, 38, 73);   // the lowest storey: one long cask ramp, built solid, down to the font's door
+    for (const f of [23, 48]) { const o = f === 48 ? 3 : 0; K.solid(1, f, 17, f + 1); dnS(K, 18, f, 13); K.solid(26 - o, f + 13, 38, f + 14); upS(K, 14 - o, f + 24, 12); K.solid(23, f, 38, f); }   // o: over the cask ramp the flight up starts where the ramp does (a fork: up, or on down)
+    K.solid(1, 73, 10, 97).down(11, 73, 25, 97).solid(21, 73, 38, 73);   // the lowest storey: one long cask ramp, built solid, down to the font's door (its foot three tiles short of it: the door opens onto the floor)
     K.wall('vault_herring', 0, 0, 39, 99).band('pier_hall', 1, 38, 23, { dim: 0.5 }).band('cask_cradles', 1, 38, 48).band('vat_row', 1, 38, 73, { dim: 0.45 }).band('carved_tuns', 13, 38, 98, { dim: 0.45 });
     K.prop('bgobj/jib_hoist', 28, 73, { dim: 0.3 }).prop('stave_barrel', 4, 23).prop('hogshead_ash', 8, 48).prop('grain_sacks', 34, 48).prop('bottle_bin', 5, 73).prop('sack_truck', 33, 73).prop('demijohn', 31, 36)
       .prop('barrow', 30, 61).prop('cellar_torch', 3, 19).prop('cellar_torch', 36, 44).prop('cellar_torch', 3, 69).prop('cellar_torch', 36, 86).prop('extras/wine_run', 12, 60);
     K.hang('tackle_block', 21, 2);
-    K.candles(23, 12); K.candles(48, 30); K.candles(73, 10);
+    K.candles(23, 12); K.candles(48, 30); K.candles(73, 8);
     K.ent('chest', 32, 23, { item: 'gold', id: r.id });
-    K.foe('rat', 37, 36).foe('duskbat', 30, 50).foe('rat', 11, 73).foe('slime', 4, 73);
+    K.foe('rat', 37, 36).foe('duskbat', 30, 50).foe('rat', 9, 73).foe('slime', 4, 73);
   },
   // The Rat Run: a long low cellar of bottle bins, the way to the wayring. The first time through the rats come out of
   // every bin, and their king after them.
@@ -195,7 +195,7 @@ const ROOM = {
   // The Cistern Stair: four flights up three storeys beside the rain cistern, to the far wayring.
   undercroft_y(r, K) {
     U(K, 'wine_flags', 'groin_rough'); K.air(1, 2, 38, 72);
-    dnS(K, 24, 60, 13); K.solid(1, 60, 23, 61); upS(K, 2, 59, 13); K.solid(15, 47, 38, 48); dnS(K, 24, 34, 13); K.solid(1, 34, 23, 35); upS(K, 2, 33, 11); K.solid(13, 23, 38, 24);
+    dnS(K, 23, 60, 13); K.solid(1, 60, 22, 61); upS(K, 2, 59, 13); K.solid(15, 47, 38, 48); dnS(K, 24, 34, 13); K.solid(1, 34, 23, 35); upS(K, 2, 33, 11); K.solid(13, 23, 38, 24);
     K.wall('saltpetre_lime', 0, 0, 39, 74, 0.82).band('cistern_arches', 1, 38, 73, { dim: 0.5 }).band('lime_stalactites', 1, 38, 23, { dim: 0.5 });
     K.prop('bgobj/lead_cistern', 12, 73, { dim: 0.15 }).prop('bgobj/sluice_gate', 30, 47, { dim: 0.2 }).prop('pail_dipper', 20, 60).prop('extras/moss_base', 6, 60).prop('extras/drip_pool', 30, 73).prop('spout_basin', 8, 30).prop('extras/nitre_bloom', 30, 56)
       .prop('cellar_torch', 36, 68).prop('cellar_torch', 3, 43).prop('cellar_torch', 36, 30).prop('cellar_torch', 30, 19).prop('extras/drip_streak', 20, 52);
@@ -249,7 +249,7 @@ const DRESS = {
   secret: (K) => U(K, 'rut_earth').wall('vault_herring', 0, 0, 39, 24, 0.8).band('bottle_bins', 1, 38, 23, { dim: 0.55 }).prop('extras/web_ul', 3, 6).prop('burst_cask', 30, 23),
   vest: (K) => U(K).wall('vault_herring', 0, 0, K.W - 1, K.H - 1).band('bin_doors', 1, K.W - 2, 23, { dim: 0.45 }).prop('stave_barrel', 8, 23).prop('key_board', 20, 18).prop('cellar_torch', 30, 19).prop('cellar_torch', K.W - 30, 19),
   boss: (K) => U(K, 'trap_planks', 'joist_hooks').wall('vault_herring', 0, 0, K.W - 1, K.H - 1, 0.8).band('smokehouse', 1, K.W - 2, K.H - 2, { dim: 0.45 }).platKind('stave_cradle')
-    .prop('extras/pier_brick', 4, K.H - 2).prop('extras/pier_brick', K.W - 4, K.H - 2).prop('coal_brazier', 6, K.H - 2).prop('coal_brazier', K.W - 6, K.H - 2),
+    .prop('extras/pier_brick', 5, K.H - 2).prop('extras/pier_brick', K.W - 5, K.H - 2).prop('coal_brazier', 7.5, K.H - 2).prop('coal_brazier', K.W - 7.5, K.H - 2),
 };
 
 export function buildUndercroft(r) {

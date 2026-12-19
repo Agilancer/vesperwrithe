@@ -64,7 +64,7 @@ const ROOM = {
     C(K, 'ci_clinker_bed', 'ci_ceil_brick_barrel', 'ci_slag_blocks'); K.air(1, 2, 38, 22);
     K.solid(5, 20, 7, 22).solid(8, 17, 10, 22).solid(11, 14, 13, 22).solid(14, 11, 22, 22).down(23, 11, 12, 22); ladder(K, 17, 11);   // benched where the trucks tipped, a long slope where the slag ran
     back(K, 'ci_slag_blocks', 'par_flue_bridge');
-    K.prop('sc_f_standpipe', 3, 23).prop('sc_f_barrels_two', 36.5, 23).prop('sc_w_mark_plaque', 9, 8).prop('sc_w_cage_lamp', 30, 8).prop('extras/ex_slag_spatter', 28, 16);
+    K.prop('sc_f_standpipe', 4.5, 23).prop('sc_f_barrels_two', 34, 23).prop('sc_w_mark_plaque', 9, 8).prop('sc_w_cage_lamp', 30, 8).prop('extras/ex_slag_spatter', 28, 16);
     K.candles(23, 3, 37);
     K.ent('save', 15.5, 11, { id: r.id });
   },
@@ -75,7 +75,7 @@ const ROOM = {
     C(K, 'ci_iron_floor_plates', 'ci_ceil_flue_ribs'); K.air(1, 2, 38, 16);
     K.solid(1, 8, 12, 9).down(13, 8, 9); ladder(K, 6, 8);
     back(K, 'ci_chimney_breast', 'par_stack_bases', undefined, 40, 25, 17);
-    K.prop('large/lg_stack_foot', 28, 17, { dim: 0.15 }).prop('sc_f_coke_baskets', 24, 17).prop('sc_f_tool_lean', 36, 17).hang('sc_c_smoke_baffle', 30, 2).prop('sc_w_cage_lamp', 3, 5);
+    K.prop('large/lg_stack_foot', 28, 17, { dim: 0.15 }).prop('sc_f_coke_baskets', 24, 17).prop('sc_f_tool_lean', 34.5, 17).hang('sc_c_smoke_baffle', 30, 2).prop('sc_w_cage_lamp', 3, 5);
     K.candles(17, 20, 36);
     K.foe('roofrunner', 26, 17);
   },
@@ -126,7 +126,7 @@ const ROOM = {
     C(K, 'ci_coke_breeze', 'ci_ceil_charred_beams'); K.air(1, 2, 38, 22).solid(10, 22, 12, 22).solid(17, 21, 19, 22).up(23, 22, 3, 22).solid(26, 20, 38, 22);
     hung(K, 20, 22, 18, 'cip_chain_hoist'); hung(K, 21, 23, 15, 'cip_chain_hoist'); K.plat(26, 34, 12, 'cip_shed_roof');   // the smith's hoist, and by it the roof of his forge
     back(K, 'ci_soot_fans', 'par_bellows_houses');
-    K.prop('large/lg_forge_bay', 31, 20, { dim: 0.15 }).prop('sc_f_swage_block', 11, 22).prop('sc_f_swage_block', 18, 21).prop('sc_f_grindstone', 6, 23).prop('sc_w_wall_bellows', 14, 17).prop('sc_f_foot_bellows', 36, 20).hang('sc_c_tongs_hang', 16, 2).hang('sc_c_hang_lamp', 8, 2);
+    K.prop('large/lg_forge_bay', 31, 20, { dim: 0.15 }).prop('sc_f_swage_block', 11, 22).prop('sc_f_swage_block', 18, 21).prop('sc_f_grindstone', 6, 23).prop('sc_w_wall_bellows', 14, 17).prop('sc_f_foot_bellows', 34.5, 20).hang('sc_c_tongs_hang', 16, 2).hang('sc_c_hang_lamp', 8, 2);
     K.candles(23, 3); K.candles(20, 37);
     K.ent('chest', 32, 12, { item: 'gold', id: r.id });
     K.foe('burnt', 14, 23).foe('burnt', 30, 20);
@@ -137,7 +137,7 @@ const ROOM = {
     C(K, 'ci_coaldust_flags', 'ci_ceil_hoist_joists', 'ci_strapped_shed'); K.air(1, 2, 38, 22).solid(26, 20, 33, 22).solid(24, 22, 25, 22).solid(34, 22, 35, 22); trap(r, 17);
     back(K, 'ci_strapped_shed', 'par_coal_yard');
     K.prop('bgobj/ci_pithead', 20, 23, { dim: 0.3 }).prop('sc_f_coal_heap', 29, 20).prop('sc_f_coal_sacks', 8, 23).prop('sc_x_shovel_heap', 12, 23).hang('sc_c_coal_basket', 20, 2).hang('sc_c_hoist_block', 14, 2);
-    K.candles(23, 4, 37);
+    K.candles(23, 4); K.candles(22, 34.5);   // the east one on the step: the door opens onto the floor beyond it
     K.foe('pitchlobber', 30, 20);
   },
   // The Flue Bridge: the cap of the Great Stack, the door out onto the Slag Ridge. A Fire Adept warms himself on the
@@ -145,7 +145,7 @@ const ROOM = {
   cinder_b(r, K) {
     C(K, 'ci_iron_floor_plates', 'ci_ceil_flue_ribs', 'ci_ribbed_plate'); K.air(1, 2, 38, 22).solid(1, 2, 38, 8).solid(17, 20, 25, 22).solid(15, 22, 16, 22).solid(26, 22, 27, 22).solid(30, 21, 33, 22); trap(r, 6);
     back(K, 'ci_ribbed_plate', 'par_smoke_plumes');
-    K.prop('sc_f_flue_run', 21, 20).prop('sc_f_stoker_stove', 31.5, 21).prop('sc_w_louvre_vent', 12, 15).prop('sc_x_ash_pail_scoop', 36, 23).hang('sc_c_flue_hood', 21, 9);
+    K.prop('sc_f_flue_run', 21, 20).prop('sc_f_stoker_stove', 31.5, 21).prop('sc_w_louvre_vent', 12, 15).prop('sc_x_ash_pail_scoop', 35, 23).hang('sc_c_flue_hood', 21, 9);
     K.candles(23, 3, 37);
     K.foe('emberadept', 21, 20);
   },
@@ -163,9 +163,9 @@ const ROOM = {
   // upper from the east; round their ends is the way up. A wayring west, a bricked door east.
   cinder_d(r, K) {
     C(K, 'ci_iron_floor_plates', 'ci_ceil_flue_ribs', 'ci_ribbed_plate'); K.air(1, 2, 38, 22);
-    K.solid(1, 17, 26, 18).solid(13, 11, 38, 12).solid(28, 20, 33, 22).solid(1, 14, 9, 16); ladder(K, 6, 14); trap(r, 20);
+    K.solid(1, 17, 26, 17).solid(13, 11, 38, 12).solid(28, 20, 33, 22).solid(1, 14, 9, 16); ladder(K, 6, 14); trap(r, 20);
     back(K, 'ci_sheet_iron', 'par_hoist_chains');
-    K.prop('sc_w_iron_patch', 20, 15).prop('sc_f_tar_barrel', 36, 23).prop('sc_x_slag_blocks', 31, 20).prop('sc_w_louvre_vent', 30, 8).hang('sc_c_chain_hook', 20, 2).hang('sc_c_smoke_baffle', 30, 2).prop('extras/ex_rust_run_hasp', 26.5, 21).prop('extras/ex_soot_streak_flue', 14, 16);
+    K.prop('sc_w_iron_patch', 20, 15).prop('sc_f_tar_barrel', 34.5, 23).prop('sc_x_slag_blocks', 31, 20).prop('sc_w_louvre_vent', 30, 8).hang('sc_c_chain_hook', 20, 2).hang('sc_c_smoke_baffle', 30, 2).prop('extras/ex_rust_run_hasp', 26.5, 21).prop('extras/ex_soot_streak_flue', 14, 16);
     K.candles(23, 4, 12); K.candles(11, 36);
     K.ent('chest', 36, 11, { item: 'gold', id: r.id });
     K.foe('slagmane', 17, 11);
@@ -201,7 +201,7 @@ const ROOM = {
     C(K, 'ci_brick_on_edge', 'ci_ceil_brick_barrel', 'ci_firebrick_lining'); K.air(1, 2, 38, 22);
     [[21, 20], [24, 17], [27, 14], [30, 11]].forEach(([x, top]) => K.solid(x, top, 38, 22)); ladder(K, 30, 11); trap(r, 6);
     back(K, 'ci_firebrick_lining', 'par_smelter_row');
-    K.prop('large/lg_smelter_furnace', 13, 23, { dim: 0.3 }).prop('sc_f_clay_bin', 3, 23).prop('sc_w_furnace_mouth', 34, 20).hang('sc_c_ladle_rail', 14, 2).prop('sc_f_tuyere_stand', 36, 11);
+    K.prop('large/lg_smelter_furnace', 13, 23, { dim: 0.3 }).prop('sc_f_clay_bin', 5, 23).prop('sc_w_furnace_mouth', 34, 20).hang('sc_c_ladle_rail', 14, 2).prop('sc_f_tuyere_stand', 36, 11);
     K.candles(23, 19); K.candles(20, 22); K.candles(11, 37);
     K.foe('slagmane', 15, 23);   // the furnace's own beast, between the hearth and the bank
   },

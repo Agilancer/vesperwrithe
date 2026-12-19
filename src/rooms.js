@@ -77,7 +77,7 @@ function hall() {
   r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 300, from: 'edge' });
   r.zone(70, 108, 18, { kinds: ['guard'], max: 1, every: 320, from: 'edge' });
   for (const x of [10, 22, 34, 46, 54]) r.ent('candle', x, 27);
-  for (const x of [72, 82, 100, 108]) r.ent('candle', x, 18);
+  for (const x of [72, 82, 100, 106]) r.ent('candle', x, 18);   // the last stands clear of the gallery door, which opens onto this floor
   for (const x of [78, 88, 104]) r.ent('candle', x, 27);
   r.ent('candle', 4, 14);
   r.ent('chest', 5, 9, { item: 'claymore' });    // the best blade here is the one the Raven Step is needed for

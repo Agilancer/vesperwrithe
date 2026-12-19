@@ -173,7 +173,7 @@ const ROOM = {
     L(K, 'tooled_leather_floor', 'plaster_strapwork'); K.air(1, 2, 38, 47).solid(1, 23, 14, 23).solid(20, 23, 38, 23);
     K.down(15, 23, 13).solid(24, 36, 38, 37).up(12, 47, 12);
     K.wall('silk_bays_pilasters', 0, 0, 39, 49).band('portrait_row', 1, 38, 23, { dim: 0.48 }).band('chained_press', 1, 38, 48, { dim: 0.48 });
-    K.prop('lamp_standard', 36, 23).prop('bookcase_tall', 4, 23).prop('stone_owl', 36, 36).prop('dust_sheet', 32, 48).prop('extras/gallery_post', 14, 23).prop('extras/gallery_post', 20, 23);
+    K.prop('lamp_standard', 36, 23).prop('bookcase_tall', 5, 23).prop('stone_owl', 36, 36).prop('dust_sheet', 32, 48).prop('extras/gallery_post', 14, 23).prop('extras/gallery_post', 20, 23);
     K.candles(23, 8); K.candles(48, 10, 30);
     K.ent('save', 28, 23, { id: r.id }).ent('chest', 6, 48, { item: 'gold', id: r.id });
   },

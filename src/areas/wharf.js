@@ -71,7 +71,7 @@ const ROOM = {
   wharf_3(r, K) {
     B(K, 'wh_slipway', 'wh_ceil_truss', 'wh_sluice_frame'); K.air(1, 2, 38, 22); ladder(K, 28, 23); trap(r, 17);
     back(K, 'wh_sluice_frame', 'par_lock_wall');
-    K.prop('large/lg_sluice_gear', 8, 23, { dim: 0.15 }).prop('sw_tide_board', 22, 17).prop('sw_ship_lantern', 34, 14).prop('sf_quay_pump', 36, 23).prop('extras/ex_rust_ring_run', 14, 12).prop('extras/ex_seep_crack', 24, 10);
+    K.prop('large/lg_sluice_gear', 8, 23, { dim: 0.15 }).prop('sw_tide_board', 22, 17).prop('sw_ship_lantern', 34, 14).prop('sf_quay_pump', 34.5, 23).prop('extras/ex_rust_ring_run', 14, 12).prop('extras/ex_seep_crack', 24, 10);
     K.candles(23, 12, 34);
     K.ent('sign', 24, 23, { text: 'THE GREAT SLUICE. SOMETHING HAS GROWN IN THE SILT UNDER THE WHEEL.' });
   },

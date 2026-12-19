@@ -82,7 +82,7 @@ are original designs.
    back, a heavy brow, a square stubbled jaw and a thick neck; a man's build (square shoulders, a flat chest, a coat
    buttoned to the breastbone that falls straight, no pinched waist); a long dark coat
    (deep petrol, teal only on lit crests) with a gold hem, oxblood boots and a long purple scarf.
-   He is 64 px tall, the height a doorway clears, with the hip at 32.5: long legs under a short square trunk. The coat
+   He is 64 px tall (a doorway is cut four tiles high for him, and its door stands a head over him: 72 px under the lintel), with the hip at 32.5: long legs under a short square trunk. The coat
    is closed to the belt and open below it, so the lead boot is seen to the knee, and its skirts widen all the way to a
    hem at the top of the boot. The moon is a hard rim along the top of the near shoulder, the edge of the lapel and the
    front of the near shin: clusters of the ramp's two lightest steps, never single pixels.

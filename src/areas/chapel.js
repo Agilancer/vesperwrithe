@@ -67,7 +67,7 @@ const ROOM = {
     K.solid(1, 23, 24, 24); vice(K, 17, 23);
     K.down(25, 23, 13).solid(34, 36, 38, 37).up(22, 47, 12).solid(1, 48, 23, 49).down(24, 48, 13).solid(35, 61, 38, 62).up(23, 72, 12); trap(r, 17);
     K.wall('salt_bloom_stone', 0, 0, 39, 74).band('crypt_arches', 1, 38, 73, { dim: 0.45 }).band('tomb_recesses', 1, 23, 48, { dim: 0.45 }).band('candle_stands', 1, 24, 23, { dim: 0.45 }).band('vault_springing', 25, 38, 21, { dim: 0.5 });
-    K.prop('chest_tomb', 12, 48).prop('grave_cross', 20, 48).prop('mourner_statue', 4, 73).prop('hand_bier', 30, 73).prop('extras/salt_bloom', 30, 56).prop('extras/damp_stain', 8, 62).prop('extras/web_a', 2, 27)
+    K.prop('chest_tomb', 12, 48).prop('grave_cross', 20, 48).prop('mourner_statue', 5, 73).prop('hand_bier', 30, 73).prop('extras/salt_bloom', 30, 56).prop('extras/damp_stain', 8, 62).prop('extras/web_a', 2, 27)
       .prop('pitch_torch', 3, 43).prop('pitch_torch', 36, 68).prop('pitch_torch', 3, 68).prop('extras/moss_joint', 20, 73);
     K.candles(23, 6); K.candles(48, 18); K.candles(73, 10, 36);
     K.ent('chest', 3, 48, { item: 'gold', id: r.id });
@@ -146,7 +146,7 @@ const ROOM = {
   chapel_1g(r, K) {
     C(K, 'tumbling_block_marble', 'bell_loft_joists'); K.air(1, 2, 38, 22).solid(30, 2, 38, 9).solid(28, 21, 30, 22).solid(7, 21, 9, 22).solid(34, 21, 35, 22); vice(K, 17, 23);   // the pillar's plinth, and a block of cover before each door
     K.wall('tooled_ashlar', 0, 0, 39, 24).band('bell_loft', 1, 38, 23, { dim: 0.45 });
-    K.prop('bell_cast', 8, 21).prop('fallen_clapper', 12, 23).prop('rope_cleat', 6, 17).prop('bell_clock', 37, 23);
+    K.prop('bell_cast', 8, 21).prop('fallen_clapper', 12, 23).prop('rope_cleat', 6, 17).prop('bell_clock', 35.5, 23);
     K.candles(23, 4, 32);
     K.sentry('bonepillar', 29, 21);
   },
@@ -208,7 +208,7 @@ const ROOM = {
     C(K, 'tumbling_block_marble', 'fan_vault_cones'); K.air(1, 2, 38, 47);
     K.solid(1, 23, 11, 24).solid(25, 23, 38, 24).plat(16, 20, 23, 'iron_lily_gangway').down(12, 23, 13).solid(24, 36, 38, 37).up(12, 47, 12);
     K.wall('lily_limestone', 0, 0, 39, 49).band('doom_wall', 1, 38, 23, { dim: 0.45 }).band('hatchment_wall', 1, 38, 48, { dim: 0.48 });
-    K.prop('bgobj/weeping_angel', 6, 23, { dim: 0.12 }).prop('lily_urn', 36, 23).prop('veiled_cross', 28, 18).prop('mourner_statue', 4, 48).prop('funeral_bier', 30, 48).prop('pitch_torch', 3, 43).prop('extras/petals_drift', 32, 23);
+    K.prop('bgobj/weeping_angel', 6, 23, { dim: 0.12 }).prop('lily_urn', 35, 23).prop('veiled_cross', 28, 18).prop('mourner_statue', 4, 48).prop('funeral_bier', 30, 48).prop('pitch_torch', 3, 43).prop('extras/petals_drift', 32, 23);
     K.candles(23, 28, 36); K.candles(48, 8, 34);
     K.ent('save', 31, 23, { id: r.id });
   },
@@ -220,7 +220,7 @@ const ROOM = {
     K.wall('stair_bell_tower', 27, 25, 32, 47, 0.68, 1).wall('lily_limestone', 26, 25, 26, 47, 0.4, 1).wall('lily_limestone', 33, 25, 33, 47, 0.4, 1).wall('lily_limestone', 29, 25, 30, 47, 0.5, 1);
     for (const [y, rt] of [[44, 1], [40, 0], [36, 1], [32, 0], [28, 1]]) K.plat(rt ? 30 : 27, rt ? 32 : 29, y, TREAD);
     K.wall('tooled_ashlar', 0, 0, 39, 49).band('raven_clerestory', 1, 38, 48, { dim: 0.45 }).band('oculi_wall', 1, 38, 23, { dim: 0.48 });
-    K.prop('monk_saint', 36, 48).prop('stone_sedile', 6, 23).prop('saint_niche', 12, 18).prop('pitch_torch', 36, 43).prop('pitch_torch', 3, 43).prop('extras/web_c', 36, 4);
+    K.prop('monk_saint', 35, 48).prop('stone_sedile', 6, 23).prop('saint_niche', 12, 18).prop('pitch_torch', 36, 43).prop('pitch_torch', 3, 43).prop('extras/web_c', 36, 4);
     K.candles(48, 8); K.candles(23, 10);
     K.foe('shroud', 12, 26).foe('ossuarch', 12, 48);   // the vault's dead keeper, under the lancets
   },
@@ -243,7 +243,7 @@ const DRESS = {
   secret: (K) => C(K, 'wax_splashed_flags', 'leaking_vault', 'salt_bloom_stone').wall('salt_bloom_stone', 0, 0, 39, 24).band('tomb_recesses', 1, 38, 23, { dim: 0.5 }).prop('extras/web_a', 3, 6).prop('broken_saint', 30, 23),
   vest: (K) => C(K, 'wax_splashed_flags', 'leaking_vault', 'salt_bloom_stone').wall('salt_bloom_stone', 0, 0, K.W - 1, K.H - 1).band('crypt_arches', 1, K.W - 2, 23, { dim: 0.5 }),
   boss: (K) => C(K, 'tumbling_block_marble', 'lierne_star_vault').wall('tooled_ashlar', 0, 0, K.W - 1, K.H - 1, 0.74).band('apse_glass', 1, K.W - 2, K.H - 2, { dim: 0.42 }).band('mosaic_apse', 1, K.W - 2, K.H - 18, { dim: 0.64 }).platKind('angel_brackets')
-    .prop('extras/col_cluster', 4, K.H - 2).prop('extras/col_cluster', K.W - 4, K.H - 2, { flip: true }).prop('extras/candelabrum', 7, K.H - 2).prop('extras/candelabrum', K.W - 7, K.H - 2),
+    .prop('extras/col_cluster', 5, K.H - 2).prop('extras/col_cluster', K.W - 5, K.H - 2, { flip: true }).prop('extras/candelabrum', 7, K.H - 2).prop('extras/candelabrum', K.W - 7, K.H - 2),
 };
 
 export function buildChapel(r) {
