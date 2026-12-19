@@ -9,6 +9,7 @@ import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
 import { restlessKit } from './_recast_restless.mjs';
 import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
+import { marshKit, marshPose, marshFinish } from './_recast_marsh.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -404,6 +405,7 @@ export function harness(F,g,p,T){
   }
  }
  const mine=restlessKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(mine)return mine;
+ const marsh=marshKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(marsh)return marsh; // _recast_marsh.mjs
  if(s.role==='street')return streetKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_street.mjs
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
@@ -624,10 +626,12 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   if(id==='sleetsprite')p.wa+=wind*5;
  }
  wardenPose(p,rig,id,n,i,count,action,rest);
+ marshPose(p,id,n,i); // _recast_marsh.mjs
  if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
+ marshFinish(F); // _recast_marsh.mjs
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
  const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
  return {img:F.img.crop(b.x,b.y,b.w,b.h),ox:F.ox-b.x,oy:F.oy-b.y,rig:{...rig,g:F.g,p:rig.p}};
@@ -908,20 +912,20 @@ metals.jade=[P.forest[1],HERO.coat[1],HERO.coat[2],HERO.coat[3],HERO.coat[4],HER
 metals.moss=[P.forest[0],...P.forest.slice(1),P.bone[4]];
 metals.rust=[P.ember[0],P.ember[1],P.ember[2],P.ember[3],P.ember[4],P.ochre[5],P.bone[4]];
 costume('marsh',`
-gillwretch biter frill rag jade fin 4 33 0 spit 127-68,41-124,175-44
-merrow leviathan fork forest frost claw 11 18 2 attack 121-87,26-137,178-52
-bosun eel veil ochre jade cuir 14 14 3 attack 152-54,113-94,36-134
+gillwretch biter frill rag jade fin 4 22 0 spit 127-68,41-124,175-44
+merrow leviathan fork forest frost claw 11 10 2 attack 121-87,26-137,178-52
+bosun eel veil ochre jade cuir 14 8 3 attack 152-54,113-94,36-134
 tidepriest leviathan tiara storm ivory fan 23 2 1 attack 179-45,131-90,54-138
-lizardman drake frill ochre moss guard 10 12 2 attack/guard 162-44,49-124,129-84
-lizjavelin eel sail blood jade wing 8 19 1 attack 104-89,177-47,43-115
-drakeshaman drake fork violet rust fin 19 24 1 attack 182-40,110-82,48-152
-frillspitter biter sail ember rust frill 6 28 0 flare/attack 93-85,168-44,38-115
+lizardman drake frill ochre moss guard 10 8 2 attack/guard 162-44,49-124,129-84
+lizjavelin eel sail blood jade wing 8 10 1 attack 104-89,177-47,43-115
+drakeshaman drake fork violet rust fin 19 14 1 attack 182-40,110-82,48-152
+frillspitter biter sail ember rust frill 6 20 0 flare/attack 93-85,168-44,38-115
 nix sibyl frill coat jade fin 8 11 0 attack 115-91,51-143,172-38
-grindylow biter none forest moss claw 4 30 0 attack 139-47,38-142,120-87
+grindylow biter none forest moss claw 4 26 0 attack 139-47,38-142,120-87
 weirwarden leviathan spire royal frost fan 9 7 2 attack 187-29,115-86,52-138
-mireghoul carrion none forest moss claw 12 39 2 attack 114-89,158-43,45-122
-lankghast mourner coif rag ivory fin 9 43 0 attack 43-112,168-31,126-79
-rootgnawer biter frill rag rust guard 4 32 0 attack/burst 122-88,168-36,54-122
+mireghoul carrion none forest moss claw 12 26 2 attack 114-89,158-43,45-122
+lankghast mourner coif rag ivory fin 9 32 0 attack 43-112,168-31,126-79
+rootgnawer biter frill rag rust guard 4 24 0 attack/burst 122-88,168-36,54-122
 `);
 Object.assign(visor,{
  furnace:rows('...45454444/...343232232/.454343333343/34433211123332/3421kk***kk112/231k*hhh***k21/132231kk112321/12334454334431/.13321k*kk1221/.1231k*h**k131/..131k*hh*k21/..11233333321/...111222111'),
