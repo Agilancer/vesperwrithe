@@ -28,4 +28,5 @@ export const commissions = {
   clock: ["grey","ochre","clock","studio","clock","0736025082560","78",["#201f2a","#23222d","#1e1d28","#21202b","#2a2934"],{"75":[9]},"works"],
   observatory: ["ice","frost","observatory","studio","observatory","5037280560722","7t",["#18223a","#1b253d","#162038","#19233b","#222c44"],{"7a":[9,null],"7r":[9]},"tower"],
   ramparts: ["stone","royal","ramparts","studio","ramparts","0736025082560","8h",["#192436","#1c2739","#172234","#1a2537","#232e40"],null,"battlement"],
+  oubliette: ["plate","grave","oubliette","studio","oubliette","0736025082560","91",["#191922","#1c1c25","#171720","#1a1a23","#23232c"],{"8j":[null,9],"8m":[9]},"crypt"],
 };
