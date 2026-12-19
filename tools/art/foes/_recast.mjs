@@ -131,6 +131,19 @@ export function harness(F,g,p,T){
  }
  function chest(L){
   if(s.role){
+   if(s.role==='street'){
+    const mask=s.mass>=2?atlas.harness:atlas.jerkin;
+    if(s.id==='brute')bone(L,plus(neck,5,0),plus(hip,3,0),mask,main);
+    if(heavy)bone(L,plus(neck,-3,0),plus(hip,-2,0),mask,dim);
+    bone(L,neck,hip,mask,main);
+    if(!flat){
+     if(s.tail>=12)bone(L,plus(hip,-2,0),plus(hip,-7-wind,s.tail-4),atlas.mantle,main);
+     stamp(L,hip,atlas.baldric,-6,-3,main);
+     if(s.mass===1)stamp(L,hip,atlas.knife,-6,-9,dim);
+     stamp(L,neck,atlas.scarf,-6,-3,main);
+    }
+    return;
+   }
    if(!flat&&s.tail){
     const len=Math.min(s.tail,F.oy-hip[1]-(s.id==='lich'?8:2));
     const tug=g.legN&&g.legF?((g.legN.knee[0]-g.legF.knee[0])*.12):0;
@@ -179,8 +192,23 @@ export function harness(F,g,p,T){
  function arm(L,j,far){
   if(!j)return;
   const sh=T(j.sh||(far?g.shF:g.shN)),el=T(j.el),hand=T(j.hand||j.fist||j.wr),m=far?dim:main;
+  if(s.id==='brute'||s.id==='convict'){
+   if(s.id==='brute'){
+    bone(L,plus(sh,-2,0),plus(el,-2,0),atlas.bicep,dim);
+    bone(L,plus(el,-1,0),plus(hand,-2,0),atlas.bicep,dim);
+   }
+   bone(L,sh,el,atlas.bicep,m);bone(L,el,hand,atlas.bicep,m);
+   stamp(L,sh,far?atlas.bicep:atlas[s.shoulder],-6,-5,m);
+   stamp(L,el,['..rssrq','.qrrsrrp','pqrqrqp','.pqqpp'],-3,-2,m);
+   stamp(L,hand,['..rsrrrq','.qrssrsrp','qrqrrqrqp','pqqpqpqpp','.pppppp'],-3,-2,m);
+   bone(L,plus(el,(hand[0]-el[0])*.36,(hand[1]-el[1])*.36),hand,
+    ['.45555443','3454333332','1322211121','2343444321','123222221'],m);
+   return;
+  }
   if(s.role){
-   bone(L,sh,el,atlas.sleeve,m);bone(L,el,hand,atlas.bell,m);
+   const street=s.role==='street';
+   bone(L,sh,el,street&&heavy?atlas.bicep:atlas.sleeve,m);
+   bone(L,el,hand,street?atlas.fore:atlas.bell,m);
    stamp(L,el,['..dccb','.ccbcba','bcbbba','.abba'],-3,-2,m);
    if(!far&&s.tail>=22&&!flat)bone(L,plus(el,0,-2),plus(el,-wind-3,10),atlas.sleeve,m);
    stamp(L,hand,art.cast?atlas.palm:suit.fist,-3,-3,m);
@@ -269,6 +297,22 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   if(id==='hollowplate'){
    p.anT=n==='ram'?[10+drive*2,38]:[10+drive*2,32+(i>3?i*2:-5)];
    p.hn='fist';p.w=i<4?windup:impact;
+  }
+  if(s.role==='street'){
+   const heave=i<4?(high?-11:lift?12:1):lift?-8:impact<60?10:2;
+   const lunge=i<4?(high?-6:lift?3:-3):15;
+   const t=[0,.5,1,.84,.86,1,.75,.29,0][i];
+   const follow=(a,x,y)=>[a[0]+(x-a[0])*t,a[1]+(y-a[1])*t];
+   if(id==='brute'&&n==='quake'){
+    p.anT=i<4?[5,87,1]:[23,12,1];p.afT=i<4?[2,85,1]:[20,13,1];
+   }else if(city&&p.hn)p.hn=follow(p.hn,lunge,heave);
+   else if(p.heroIK){
+    p.hn=follow(p.hn||[5,8],lunge,heave);
+    delete p.wi;
+   }else if(p.an){
+    p.anT=follow(p.anT||[8,p.hip[1]+6],lunge,p.hip[1]+14-heave);
+   }
+   if(p.w!==undefined&&!city&&!p.heroIK)p.w=(i<4?windup:impact);
   }
   if(s.role==='robe'){
    // Cast from above the brow, scoop from the knee, or pull into the
@@ -428,4 +472,46 @@ bonewitch crone horns rag ivory fan 19 22 0 curse/attack 106-89,155-53,47-129
 blindaugur seer diadem ochre abyss collar 27 -3 1 attack 179-67,57-125,134-88
 bloodacolyte sibyl veil blood iron claw 17 12 0 attack 129-70,42-120,178-32
 lich skull diadem violet gild lion 38 5 3 summon/attack 135-86,196-26,61-129
+`);
+Object.assign(visor,{
+ outlaw:rows('...cdeedcb/..ddeeccbbb/.dedccbbccba/cddcbbcbcded/dbccdeedcbba/cdcbbprrqqqp/bcbaqprpk**/abbbaccbppqr/.abaccdeedcc/..abcdeccbb/..abbaacbb/....aaaab'),
+ nail:rows('....mmnnoo/..monnoonmm/.noonnmnmmnm/mnnmmmnnnnmm/mnmnommqrsss/mmmpqrqprqqq/nmnqrpssk**/mmpqrsrqppqr/mmqprqrrsrst/mmppqpkkqrq/.mpnpqqprrr/..mmmmpqqq/..mmnmmm'),
+ cut:rows('..ddeeccbb/.deffedccba/efedccbaabb/ecbaabccdbb/bbqrsssrqqq/bqrsspqppkk/bpprrqpk**/bqppqrsrqprr/apppqrrqrrs/.pqpprpppp/..ppqprsrr/....pppqq'),
+ brute:rows('....qqrssrq/...qrstttssr/..qrrssrrrss/.pqrssrrqqqq/.pprqrqppppp/pqrpqpkpk**k/pqpqrrprrqrr/pqppnmrqrrsst/.pqmoonnnrqq/.pmmonmmkkkq/..mmnnnprrrr/..mnnmmnpqqq/...mnmmpqpp/....mmmmp'),
+ wrap:rows('...bcdeeedc/..cddccbbccb/.ccbbcdeedcb/cdedeccbaaab/cbaaaakkk***/abcddkk**kkk/bcccdeedcbbb/bcbaaaabcddc/abcdeedccbba/..abbccdddc/...bcbaabc/....aabaa'),
+});
+Object.assign(atlas,{
+ jerkin:rows('..ooihoooonnm/.onmihnnoonmm/oonmohgoonmonm/onmnnhionnmmnoo/nnmnonghimmnonm/nmmnnnoghinnmmm/mmnnoonmghioonn/.mmnnmmnmmghhn/.mmnommnnmmggm/..mnnoonnnmmm/..mmnmmnnnomm/...mnnoonmnm/...mmmmnnnmm'),
+ harness:rows('..qrssstsrqqp/.qrsstrrssssrq/qrssrqppqrssrq/oqrrrssrrrqqrp/ooqrrqprssrrpq/nooqpppqrrrqpp/pnooqrrqpppqq/.qnooqppqppqp/.qqnoorrprqp/..qrnooqprqp/..pprnooppqp/...pqprooppp/...ppppnoom'),
+ baldric:rows('..ooonghhgg/.onnnmghhmm/monnoonmmmm/mnnnnommnnn/.mmmnnnnnm/..mmnnmmm/...m.mmm'),
+ fore:rows('.nonmm/noonmn/onmnmm/nnnomm/234332/mnoonm/nnmmn/oghih/11221'),
+ bicep:rows('..rsrr/.rssstq/qrssrrp/qrrqrpp/pqrqqrp/.prrqpp/.pqqpp/..qpp'),
+ knife:rows('....5/...54/...43/..432/.4432/.4321/ihihhg/..on/..mn/..hg'),
+ scarf:rows('....edeedcbb/..deeddccbbba/.eedccbbcceedd/dccbbcdddccccb/bbcdeedcbbbba/abccbaababb/baaabbaa'),
+});
+costume('street',`
+footpad outlaw none forest iron scarf 10 18 0 attack 31-114,142-85,179-23
+hedgeknife cut comet blood abyss guard 8 24 1 attack/hop 163-42,53-98,14-151
+waylayer nail veil coat iron claw 17 20 2 attack/run 189-39,30-140,121-59
+poacher cowl veil forest ivory mantle 14 10 1 attack/idle 123-86,40-100,160-78
+snatcher outlaw coif rag iron scarf 7 26 0 attack 41-104,154-55,90-79
+knifeman wrap none blood iron guard 9 15 0 attack/stab 134-92,105-84,36-139
+roofrunner cowl comet coat abyss wing 13 27 0 attack/crouch 65-118,13-141,185-28
+garrotter wrap veil storm iron scarf 10 17 1 attack 178-42,45-163,113-89
+bravo cut comet violet gild lion 18 1 1 attack/parry 130-91,73-122,36-149
+bruiser brute none ochre iron claw 6 17 3 attack 110-93,182-67,36-141
+chainman nail none ochre iron guard 9 14 2 attack 156-57,52-167,196-21
+pitchlobber mask coif rag iron scarf 11 16 1 attack 168-83,116-61,48-101
+dockhook outlaw sail coat frost fan 14 22 2 attack 29-158,131-53,177-28
+convict nail none rag iron guard 5 25 2 swing 167-149,105-92,186-38
+headsman headsman fork blood abyss claw 15 16 3 chop 194-32,113-61,173-9
+brander cut sail ember iron scarf 8 21 2 fling/jab 151-64,114-85,182-55
+turnkey brute veil forest iron cuir 15 12 2 poke 131-83,57-96,166-49
+pillory wrap none rag iron claw 5 22 3 charge 114-96,151-50,46-97
+hangman cowl veil violet abyss stole 20 11 1 cast 176-27,119-80,43-140
+flagellant seer none blood ivory scarf 9 24 0 lash 35-150,184-39,88-103
+brute brute horns rag iron fan 10 16 3 hammer/charge 197-17,121-89,21-140
+inquisitor mask tiara storm gild lion 22 5 1 swing 72-143,135-84,172-43
+starveling skull none rag ivory soft 3 39 0 leap 116-90,154-44,32-118
+boltwarden outlaw sail ochre iron guard 14 13 1 shoot/idle 115-86,50-90,148-73
 `);
