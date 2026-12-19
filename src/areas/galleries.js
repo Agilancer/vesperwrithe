@@ -19,6 +19,12 @@ export function fitGallery(r) {
   design(r, ledge, prop);
 }
 
+// Keep the original sentry and encounter data, changing only its footing.
+function stand(r, kind, x, y = 23) {
+  const foe = r.ents.find(e => e.type === 'foe' && e.kind === kind);
+  if (foe) Object.assign(foe, { x: x * TILE + 8, y: y * TILE });
+}
+
 const galleries = {
   // Reach the loggia from either the floating crystals or the eastern roof.
   magesrise_2(r, ledge, prop) {
@@ -51,4 +57,18 @@ const galleries = {
     prop('sf_shield_stake', 45, 18);
     prop('sf_banner_pole', 56, 23);
   },
+
+  // Aqueduct. A high lock beam keeps the hatch below the sluice clear.
+  aqueduct_33(r, ledge, prop) {
+    ledge(10, 16, 18, 'mossy_corbel');
+    ledge(18, 22, 14, 'lock_beam');
+    ledge(25, 30, 17, 'sluice_sill');
+    prop('bgobj/great_sluice', 20, 23, 0.4);
+    prop('wooden_bucket', 26, 17);
+    stand(r, 'grotesque', 25);
+    const box = r.ents.find(e => e.type === 'chest');
+    if (box) box.y = 18 * TILE;
+  },
+  aqueduct_36(r) { stand(r, 'grotesque', 28); },
+  aqueduct_3e(r) { stand(r, 'bellhermit', 28); },
 };
