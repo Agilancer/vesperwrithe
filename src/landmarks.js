@@ -28,8 +28,10 @@ export function skyline(g,r,w,h,cx,cy) {
   if (!p?.done || !p.im) return;
   if(scene){
     if(scene[1]){
-      const x=Math.round(cx*.18);
-      for(let a=-x%1024;a<w;a+=1024)g.drawImage(p.im,0,0,1024,256,a,scene[3]-256-Math.round(cy*.18),1024,256);
+      // The road is shorter than the normal camera. Keep the base
+        // of the skyline behind its low graveyard even in a tall view.
+        const x=Math.round(cx*.18), foot=r.id==='road'?Math.max(h, r.h*16):scene[3];
+      for(let a=-x%1024;a<w;a+=1024)g.drawImage(p.im,0,0,1024,256,a,foot-256-Math.round(cy*.18),1024,256);
     }
     return;
   }

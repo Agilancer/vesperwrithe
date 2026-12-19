@@ -83,6 +83,34 @@ function paint(g,r,[,,ink,lo,mid,hi,gold]){
     rivet(384,239);rivet(406,215);
   }
   if(r.id==='road'){
+    // A roofless shrine above the tombs. The bearer stones have pulled
+    // apart and the lower blocks are being lifted by hawthorn roots.
+    const x=36*16, y=10*16;
+    for(const s of [0,1]){
+      const u=x+5+s*39;
+      for(let j=0;j<6;j++)course(u,y+9+j*14,15,14);
+      f(u+11,y+10,2,74,mid);f(u+1,y+13,3,71,ink);
+      cornice(u-3,y+8,21);cornice(u-3,y+86,21)
+    }
+    for(let j=0;j<23;j++){
+      const d=Math.round(12*Math.pow(j/22,.67));
+      for(const s of [-1,1]){
+        const u=x+32+s*d;
+        f(u-3,y+11+j,7,1,ink);f(u-2,y+11+j,4,1,mid);f(u+1,y+11+j,1,1,hi)
+      }
+    }
+    cornice(x,y,64);f(x,y,64,1,hi);crest(x+32,y+8,6);
+    line(x+32,y+17,x+32,y+35,mid);
+    for(let j=0;j<13;j++){
+      const w=j<3?3:j<9?5:8;
+      f(x+32-w,y+34+j,w*2,1,ink);f(x+33-w,y+34+j,w*2-2,1,lo);
+      f(x+29+w,y+34+j,2,1,gold)
+    }
+    f(x+24,y+45,16,1,hi);f(x+30,y+47,4,3,mid);
+    for(const [u,v,d] of [[4,90,1],[6,82,-1],[13,70,1],[48,92,-1],[52,83,1]]){
+      line(x+u,y+v,x+u+8*d,y+v-12,ink,2);
+      f(x+u+6*d,y+v-13,6,3,'#334432');f(x+u+7*d,y+v-14,4,2,gold)
+    }
     // The bridge pier caps and chipped grave ledges share the old shale.
     for(const x of [956,1092]){
       for(let s of [-1,1])f(x+17+s*12,166,3,50,ink+'91');

@@ -27,6 +27,7 @@ export class Room {
 function road() {
   const r = new Room('road', 'The Vesper Road', 168, 19, { lv: 5, theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
   r.solid(0, 16, 43, 18);                       // forest track and graveyard
+  r.plat(36, 39, 10);                          // the broken wayside shrine
   r.plat(25, 31, 12);                           // mausoleum roof
   r.plat(21, 22, 14); r.plat(34, 35, 14);       // tomb lids, steps up to it
   r.up(44, 15, 2, 18); r.solid(46, 14, 61, 18); // the rise to the bridgehead
