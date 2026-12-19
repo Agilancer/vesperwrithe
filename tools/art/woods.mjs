@@ -1,3 +1,4 @@
+import { relics, underwood, finish } from './woods_relics.mjs';
 // The Gallowswood (src/woods.js), painted. The trek has six stretches and each has its own ground, trees and set pieces:
 //   tiles_woods     the ground of every stretch (earth fills, a lip and slopes and boughs per stretch: frames named
 //                   with the stretch's suffix a..g), what breaks the ground up, boulders, fallen trunks, planks
@@ -352,10 +353,11 @@ export function bakeWoods() {
   const out = {};
   for (const [id, cave] of [['woods', false], ['woodsc', true]]) {
     const a = new Atlas(1024); baseSet(a, cave);
-    if (!cave) addAll(a, F); else addAll(a, CF);
+    if (!cave) addAll(a, F); else addAll(a, { ...CF, ...underwood() });
+    finish(a, id);
     out[id] = { atlas: a, meta: { lazy: true, outdoor: !cave, fog: hex(cave ? EA[0] : E.sky[1]), lit: hex(cave ? FLAME[3] : MN[2]), feats: 0, hangs: 0 } };
   }
-  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); addAll(a, f()); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }
+  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); addAll(a, { ...f(), ...relics(n) }); finish(a, n); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }
   return out;
 }
 
@@ -363,3 +365,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const out = process.argv[2] || '/tmp/woods';
   const t = bakeWoods(); for (const [id, v] of Object.entries(t)) { const b = v.atlas.build(); b.img.save(`${out}_${id}.png`, 1); console.log(id, b.img.w, 'x', b.img.h, Object.keys(b.frames).length); }
 }
+
