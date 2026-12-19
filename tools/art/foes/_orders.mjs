@@ -2,6 +2,9 @@ import {remake,sequence,packArmour} from './_recast.mjs';
 import {restlessHits,restlessReach} from './_recast_restless.mjs';
 import {wardenBox} from './_recast_wardens.mjs';
 import {garrisonBox} from './_recast_garrison.mjs';
+import {marshHits} from './_recast_marsh.mjs';
+import {pitHits,pitReach} from './_recast_pit.mjs';
+import {skyHits,skyReach} from './_recast_sky.mjs';
 // Extra fighting styles are opt-in. Garments and equipment are authored in
 // logical pixels on the native rigs. A separate lazy pack holds the new poses.
 import {Atlas,Img} from '../px.mjs';
@@ -359,9 +362,14 @@ export function orders(atlas,meta){
     if(b)m.hit[i]=pin||b;
     restlessReach(id,move,i,L,X,Y);
     wardenBox(m.hit,id,move,i,L,X,Y);
+    pitReach(id,move,i,L,X,Y);
+    skyReach(id,move,i,L,X,Y);
     const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
    }
    m.hit=restlessHits(id,move)||m.hit;
+   m.hit=marshHits(id,move)||m.hit; // _recast_marsh.mjs
+   m.hit=pitHits(id,move)||m.hit;
+   m.hit=skyHits(id,move)||m.hit;
   }
  }
  if(kinds.axeknight)atlas.build=packArmour;
@@ -543,6 +551,14 @@ rosters.walker.contact={
 group('warden',`
 guard garnet scale 24 attack pin reap quake
 `);
+// The Mourner keeps the blow boxes her technique clips were tuned with (zombie_kit.mjs redraws her).
+rosters.mourner.keep={curse:{4:[11,-38,20,7],5:[32,-35,20,7],6:[53,-38,20,7]},sting:{4:[9,-55,23,31],5:[27,-56,16,50],6:[37,-44,17,44]},nick:{4:[12,-58,19,25],5:[12,-58,28,34],6:[12,-52,25,34]}};
 // The street fighters and the gaol keep the blow boxes their technique clips were tuned with.
 import {STREET_BOXES,reach} from './_recast_street_boxes.mjs';
 for(const [id,b] of Object.entries(STREET_BOXES))rosters[id].keep=b;
+// The Household's servants and dancers keep theirs too (_recast_court.mjs).
+import {COURT_BOXES} from './_recast_court.mjs';
+for(const [id,b] of Object.entries(COURT_BOXES))rosters[id].keep=b;
+// The Coven keeps the blow boxes its technique clips were baked with.
+import {COVEN_BOXES} from './_recast_coven.mjs';
+for(const [id,b] of Object.entries(COVEN_BOXES))rosters[id].keep=b;

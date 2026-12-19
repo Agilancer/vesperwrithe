@@ -1,4 +1,4 @@
-import {impSkin} from './_recast.mjs';
+import {pitImp} from './_recast_pit.mjs';
 // The Infernal (atlas foe_demons): what the keep let in. Imps and their betters, a knight in hell-forged iron, a bull
 // of a brute, a lady in a wine-dark gown, and the small, busy, horrible things of the laboratory.
 import { Pen, E, ENV, HERO, INK, WHITE, VOID, biped, quad, ikp, chain, wing, fr, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
@@ -36,7 +36,7 @@ function impDraw(k, p) {
   const leg = (far) => { const r = add(c, [far ? -1 : 1, 3.5]), kn = add(r, [2 + lg, 3]), f = add(kn, [-1 + lg * 1.5, 3.5]); k.tube([r, kn, f], [2.6, 2, 1.6], R, { b: far ? -0.25 : 0 }); k.dot(add(f, [0.5, 0.8]), E.hell[far ? 1 : 2], 2, 2); };
   k.part(() => wing(k, add(sh, [-2, -1]), wa + 10, ch * 0.9, R, { kind: 'membrane', R2: W, span: [6, 8], depth: 7, side: trail(wa + 10), far: true }), { sep: R[0] });
   k.part(() => { const pts = bez(add(c, [-3, 3]), add(c, [-10, 10 + tl * 2]), add(c, [-15, 3 - tl * 3]), 5); chain(k, pts, 2.2, 1, R, {}); const t = pts[5], u = unit(pts[4], t), n = perp(u); k.poly([add(t, n, -2.2), add(t, u, 3.2), add(t, n, 2.2), add(t, u, -0.5)], R, { i: 2 }); }, { sep: R[0] });
-  if(p.recast)impSkin(k,p,k.F.g);
+  if(p.recast)pitImp(k,p,k.F.g);
   else {
   k.part(() => leg(true), { sep: R[0] });
   k.part(() => arm(true, p.af || [40, 40]), { sep: R[0] });

@@ -9,6 +9,11 @@ import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
 import { restlessKit } from './_recast_restless.mjs';
 import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
+import { courtKit, courtPose } from './_recast_court.mjs';
+import { marshKit, marshPose, marshFinish } from './_recast_marsh.mjs';
+import { pitKit, pitPose, pitFinish } from './_recast_pit.mjs';
+import { covenKit, covenPose } from './_recast_coven.mjs';
+import { skyKit, skyFlight, skyGhost, skyPose, skyFinish, witchHat, witchFallen as skyWitchFallen } from './_recast_sky.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -315,7 +320,7 @@ export function harness(F,g,p,T){
   }
   if(flat){
    bone(L,plus(q,7,0),plus(q,-6,0),m,dim);
-   if(s.id==='witch')stamp(L,q,witchFallen,-24,-7,main);
+   if(s.id==='witch')stamp(L,q,skyWitchFallen,-24,-7,main);
    return;
   }
   if(s.role)q=plus(neck,1+r(Math.sin((p.lean||0)*Math.PI/180)*4),0);
@@ -329,11 +334,7 @@ export function harness(F,g,p,T){
   if(s.role&&c&&['brim','diadem','tiara','spire','coif','crescent'].includes(s.crown)){
    stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main);
    if(s.id==='witch'){
-    const bend=Math.max(-2,Math.min(2,-r(wind*.4)));
-    witchCrown.forEach((row,j)=>{
-     const x=-16+r(bend*Math.max(0,1-j/10));
-     stamp(L,q,[row],x,j-h-17,main);
-    });
+    witchHat(L,stamp,q,h,main,wind);
     return;
    }
    const [x,y]={brim:[-14,-8],diadem:[-7,-4],tiara:[-5,-6],spire:[-7,-7],coif:[-9,-2],crescent:[-10,-5]}[s.crown];
@@ -403,8 +404,13 @@ export function harness(F,g,p,T){
    stamp(L,joint,emblem,-4,-2,m);
   }
  }
+ const sky=skyKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,atlas,stamp,bone,back,leg,chest,head,arm,part,near});if(sky)return sky; // _recast_sky.mjs
  const mine=restlessKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(mine)return mine;
+ const marsh=marshKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(marsh)return marsh; // _recast_marsh.mjs
+ const pit=pitKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(pit)return pit; // _recast_pit.mjs
  if(s.role==='street')return streetKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_street.mjs
+ if(s.role==='court')return courtKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_court.mjs
+ if(s.role==='robe')return covenKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_coven.mjs
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
 export function remake(it,id,n,i,count,action=-1,rest=null){
@@ -415,6 +421,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  const walk=/^(walk|move|run|idle|hover)$/.test(n),hurt=/hurt|reel/.test(n);
  const wind=r(Math.sin(phase-.8)*(walk?2:3)+(action>=0?[0,0,-2,-1,3,7,5,3,0][i]:0));
  p.recast={s,wind,flat,dead,cast:s.role==='robe'&&(action>=0||/cast|attack|summon|ward/.test(n))};
+ if(id==='walker'||id==='mourner')p.recast.act=action; // the Gravewalker and the Mourner keep their own keyed poses outside techniques (zombie.mjs)
  if(walk&&p.hip){
   p.lean=s.pitch+r(Math.sin(phase)*2);
   if(s.id==='greatknight'&&p.anT)p.anT=plus(p.anT,2,-5);
@@ -624,10 +631,18 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   if(id==='sleetsprite')p.wa+=wind*5;
  }
  wardenPose(p,rig,id,n,i,count,action,rest);
+ marshPose(p,id,n,i); // _recast_marsh.mjs
  if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
+ if(s.role==='court')courtPose(p,id,n,i,count,action,rig.p); // _recast_court.mjs
+ pitPose(p,rig,id,n,i,count,action,rest); // _recast_pit.mjs
+ if(s.role==='robe')covenPose(p,rig,id,n,i,count,action,rest); // _recast_coven.mjs
+ skyPose(p,rig,id,n,i,count,action);
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
+ marshFinish(F); // _recast_marsh.mjs
+ pitFinish(F,id); // _recast_pit.mjs
+ skyFinish(F,id,palette,s);
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
  const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
  return {img:F.img.crop(b.x,b.y,b.w,b.h),ox:F.ox-b.x,oy:F.oy-b.y,rig:{...rig,g:F.g,p:rig.p}};
@@ -740,29 +755,29 @@ function costume(role,lines){
 }
 costume('robe',`
 witch sibyl brim violet ivory veil 22 15 0 cast 175-73,63-132,121-87
-cultist cowl none blood abyss claw 26 19 1 castBack/cast 106-87,181-26,44-133
-hexer crone sail forest gild mantle 29 24 0 cast/castBack 60-116,121-68,178-104
-alchemist mask coif coat iron guard 18 13 2 castBack/cast 155-42,80-102,188-26
-astrologer seer crescent royal gild wing 30 -4 0 cast 182-137,107-89,45-121
-lichpriest skull tiara violet ivory fan 32 9 1 cast/castBack 188-36,56-105,138-75
-rimescholar sage spire frost ivory collar 26 7 2 castBack/cast 120-89,42-127,183-54
-scribe sibyl coif storm gild stole 20 23 0 castBack/cast 127-90,179-48,61-132
-thurifer mitre tiara ochre ivory lion 31 7 3 cast 38-160,154-87,120-105
-stormcaller cowl spire storm frost wing 28 7 2 castBack/cast 52-120,93-75,168-109
-haemomancer seer fork blood gild claw 22 12 0 cast 132-63,184-33,49-121
-illusionist mask crescent violet gild veil 25 -5 1 castBack/cast 117-90,69-141,173-64
-apprentice cowl brim coat iron guard 15 14 0 castBack/cast 173-64,124-90,52-133
-augur mask diadem storm ivory fan 28 5 2 cast 43-136,113-78,188-23
-emberadept cowl sail ember gild mantle 18 11 1 attack 160-73,129-89,194-29
-rimemagus sage diadem frost iron fan 26 6 2 attack 125-85,175-32,41-143
-stormmagus mitre spire royal frost claw 23 15 1 attack 68-131,184-50,110-91
-blinker sibyl comet scarf abyss guard 12 25 0 attack 57-140,102-85,169-47
+cultist cowl none blood abyss claw 26 6 1 castBack/cast 106-87,181-26,44-133
+hexer crone sail forest gild mantle 29 12 0 cast/castBack 60-116,121-68,178-104
+alchemist mask coif coat iron guard 18 5 2 castBack/cast 155-42,80-102,188-26
+astrologer seer crescent royal gild wing 30 -2 0 cast 182-137,107-89,45-121
+lichpriest skull tiara violet ivory fan 32 3 1 cast/castBack 188-36,56-105,138-75
+rimescholar sage spire frost ivory collar 26 4 2 castBack/cast 120-89,42-127,183-54
+scribe sibyl coif storm gild stole 20 8 0 castBack/cast 127-90,179-48,61-132
+thurifer mitre tiara ochre ivory lion 31 2 3 cast 38-160,154-87,120-105
+stormcaller cowl spire storm frost wing 28 3 2 castBack/cast 52-120,93-75,168-109
+haemomancer seer fork blood gild claw 22 4 0 cast 132-63,184-33,49-121
+illusionist mask crescent violet gild veil 25 -3 1 castBack/cast 117-90,69-141,173-64
+apprentice cowl brim coat iron guard 15 6 0 castBack/cast 173-64,124-90,52-133
+augur mask diadem storm ivory fan 28 2 2 cast 43-136,113-78,188-23
+emberadept cowl sail ember gild mantle 18 5 1 attack 160-73,129-89,194-29
+rimemagus sage diadem frost iron fan 26 3 2 attack 125-85,175-32,41-143
+stormmagus mitre spire royal frost claw 23 4 1 attack 68-131,184-50,110-91
+blinker sibyl comet scarf abyss guard 12 10 0 attack 57-140,102-85,169-47
 wardweaver seer tiara coat ivory wing 26 0 1 ward/attack 169-44,46-148,121-90
-necromancer skull fork forest ivory claw 25 14 2 summon/attack 183-30,136-86,54-118
-bonewitch crone horns rag ivory fan 19 22 0 curse/attack 106-89,155-53,47-129
-blindaugur seer diadem ochre abyss collar 27 -3 1 attack 179-67,57-125,134-88
-bloodacolyte sibyl veil blood iron claw 17 12 0 attack 129-70,42-120,178-32
-lich skull diadem violet gild lion 38 5 3 summon/attack 135-86,196-26,61-129
+necromancer skull fork forest ivory claw 25 5 2 summon/attack 183-30,136-86,54-118
+bonewitch crone horns rag ivory fan 19 12 0 curse/attack 106-89,155-53,47-129
+blindaugur seer diadem ochre abyss collar 27 -2 1 attack 179-67,57-125,134-88
+bloodacolyte sibyl veil blood iron claw 17 5 0 attack 129-70,42-120,178-32
+lich skull diadem violet gild lion 38 1 3 summon/attack 135-86,196-26,61-129
 `);
 Object.assign(visor,{
  outlaw:rows('...cdeedcb/..ddeeccbbb/.dedccbbccba/cddcbbcbcded/dbccdeedcbba/cdcbbprrqqqp/bcbaqprpk**/abbbaccbppqr/.abaccdeedcc/..abcdeccbb/..abbaacbb/....aaaab'),
@@ -820,17 +835,17 @@ Object.assign(atlas,{
  bun:rows('...4554/..456543/.34434432/.34221232/.23332321/..123321/...igihg/..ghhig'),
 });
 costume('court',`
-butler count coif rag iron ruff 16 11 1 throw 150-77,61-110,170-47
-maid sibyl bun coat ivory puff 22 8 0 sweep/swat 154-47,56-134,185-23
-jester fool bells blood ivory ruff 7 21 0 fan 132-88,42-163,176-28
-valet count sail violet iron puff 14 7 1 slash 42-137,112-91,188-40
-footman mitre comet royal gild wing 17 8 2 thrust/wind 120-86,56-97,175-38
-herald cut sail ochre gild ruff 18 4 2 blast 121-84,64-133,180-53
-seamstress seer coif coat ivory puff 25 16 0 snip/pins 32-121,141-75,110-89
-candlepage cowl tiara ember gild ruff 12 13 0 flick/swing 168-59,118-91,50-137
-doll porcelain bun blood ivory puff 14 6 0 lunge 38-138,130-92,178-54
-marionette fool diadem storm ivory guard 9 17 0 kick 44-161,125-85,167-59
-ballerina porcelain bun scarf ivory ruff 9 1 0 spin 54-174,177-61,28-128
+butler count coif rag iron ruff 16 2 1 throw 150-77,61-110,170-47
+maid sibyl bun coat ivory puff 22 5 0 sweep/swat 154-47,56-134,185-23
+jester fool bells blood ivory ruff 7 10 0 fan 132-88,42-163,176-28
+valet count sail violet iron puff 14 5 1 slash 42-137,112-91,188-40
+footman mitre comet royal gild wing 17 0 2 thrust/wind 120-86,56-97,175-38
+herald cut sail ochre gild ruff 18 2 2 blast 121-84,64-133,180-53
+seamstress seer coif coat ivory puff 25 9 0 snip/pins 32-121,141-75,110-89
+candlepage cowl tiara ember gild ruff 12 3 0 flick/swing 168-59,118-91,50-137
+doll porcelain bun blood ivory puff 14 2 0 lunge 38-138,130-92,178-54
+marionette fool diadem storm ivory guard 9 5 0 kick 44-161,125-85,167-59
+ballerina porcelain bun scarf ivory ruff 9 0 0 spin 54-174,177-61,28-128
 `);
 Object.assign(visor,{
  carrion:rows('..abbcbb/..bcdbccba/.bcdcc444432/cdcba3454332/cbb234343222/bb32321kkk**/a1232kk**k23/..11234423455/..1223341k13/..11231k232/...112k212/...1232234/....11232'),
@@ -908,20 +923,20 @@ metals.jade=[P.forest[1],HERO.coat[1],HERO.coat[2],HERO.coat[3],HERO.coat[4],HER
 metals.moss=[P.forest[0],...P.forest.slice(1),P.bone[4]];
 metals.rust=[P.ember[0],P.ember[1],P.ember[2],P.ember[3],P.ember[4],P.ochre[5],P.bone[4]];
 costume('marsh',`
-gillwretch biter frill rag jade fin 4 33 0 spit 127-68,41-124,175-44
-merrow leviathan fork forest frost claw 11 18 2 attack 121-87,26-137,178-52
-bosun eel veil ochre jade cuir 14 14 3 attack 152-54,113-94,36-134
+gillwretch biter frill rag jade fin 4 22 0 spit 127-68,41-124,175-44
+merrow leviathan fork forest frost claw 11 10 2 attack 121-87,26-137,178-52
+bosun eel veil ochre jade cuir 14 8 3 attack 152-54,113-94,36-134
 tidepriest leviathan tiara storm ivory fan 23 2 1 attack 179-45,131-90,54-138
-lizardman drake frill ochre moss guard 10 12 2 attack/guard 162-44,49-124,129-84
-lizjavelin eel sail blood jade wing 8 19 1 attack 104-89,177-47,43-115
-drakeshaman drake fork violet rust fin 19 24 1 attack 182-40,110-82,48-152
-frillspitter biter sail ember rust frill 6 28 0 flare/attack 93-85,168-44,38-115
+lizardman drake frill ochre moss guard 10 8 2 attack/guard 162-44,49-124,129-84
+lizjavelin eel sail blood jade wing 8 10 1 attack 104-89,177-47,43-115
+drakeshaman drake fork violet rust fin 19 14 1 attack 182-40,110-82,48-152
+frillspitter biter sail ember rust frill 6 20 0 flare/attack 93-85,168-44,38-115
 nix sibyl frill coat jade fin 8 11 0 attack 115-91,51-143,172-38
-grindylow biter none forest moss claw 4 30 0 attack 139-47,38-142,120-87
+grindylow biter none forest moss claw 4 26 0 attack 139-47,38-142,120-87
 weirwarden leviathan spire royal frost fan 9 7 2 attack 187-29,115-86,52-138
-mireghoul carrion none forest moss claw 12 39 2 attack 114-89,158-43,45-122
-lankghast mourner coif rag ivory fin 9 43 0 attack 43-112,168-31,126-79
-rootgnawer biter frill rag rust guard 4 32 0 attack/burst 122-88,168-36,54-122
+mireghoul carrion none forest moss claw 12 26 2 attack 114-89,158-43,45-122
+lankghast mourner coif rag ivory fin 9 32 0 attack 43-112,168-31,126-79
+rootgnawer biter frill rag rust guard 4 24 0 attack/burst 122-88,168-36,54-122
 `);
 Object.assign(visor,{
  furnace:rows('...45454444/...343232232/.454343333343/34433211123332/3421kk***kk112/231k*hhh***k21/132231kk112321/12334454334431/.13321k*kk1221/.1231k*h**k131/..131k*hh*k21/..11233333321/...111222111'),
@@ -936,21 +951,21 @@ Object.assign(atlas,{
 });
 costume('hell',`
 imp familiar none ember rust fin 3 14 0 attack 160-72,119-86,42-134
-hornbrute fiend fork blood rust claw 11 23 3 attack/rush 173-31,103-92,27-152
-temptress sibyl horns blood ivory wing 19 8 1 attack 118-80,46-136,161-42
-firefiend fiend sail ember gild fan 12 18 2 cast/attack 184-38,114-93,35-142
-gremlin familiar frill forest moss fin 4 32 0 attack 147-68,58-127,115-90
-homunculus biter spire rag ivory guard 5 26 0 attack 131-90,164-58,47-118
-retortimp familiar sail ochre rust fin 4 24 0 attack 150-43,110-94,46-137
-biledemon leviathan horns ochre moss claw 8 36 3 bump/attack 107-89,179-52,37-119
-pitgargoyle fiend none storm iron fan 7 28 0 swoop 176-35,142-78,38-121
-chainfiend fiend horns blood abyss lion 16 14 3 sweep/attack 37-147,158-51,194-23
+hornbrute fiend fork blood rust claw 11 13 3 attack/rush 173-31,103-92,27-152
+temptress sibyl horns blood ivory wing 19 2 1 attack 118-80,46-136,161-42
+firefiend fiend sail ember gild fan 12 10 2 cast/attack 184-38,114-93,35-142
+gremlin familiar frill forest moss fin 4 20 0 attack 147-68,58-127,115-90
+homunculus biter spire rag ivory guard 5 14 0 attack 131-90,164-58,47-118
+retortimp familiar sail ochre rust fin 4 14 0 attack 150-43,110-94,46-137
+biledemon leviathan horns ochre moss claw 8 4 3 bump/attack 107-89,179-52,37-119
+pitgargoyle fiend none storm iron fan 7 24 0 swoop 176-35,142-78,38-121
+chainfiend fiend horns blood abyss lion 16 7 3 sweep/attack 37-147,158-51,194-23
 `);
 costume('forge',`
-claygolem kiln none ochre rust guard 0 18 3 slam 192-16,125-92,33-146
-brassgolem furnace spire ember gild lion 0 10 3 punch/vent 105-86,175-24,41-144
-irongolem furnace fork blood iron cuir 0 14 3 launch/idle 142-83,56-123,175-31
-anvilhead anvil none storm abyss fan 0 25 3 leap 181-22,119-93,61-141
+claygolem kiln none ochre rust guard 0 9 3 slam 192-16,125-92,33-146
+brassgolem furnace spire ember gild lion 0 5 3 punch/vent 105-86,175-24,41-144
+irongolem furnace fork blood iron cuir 0 6 3 launch/idle 142-83,56-123,175-31
+anvilhead anvil none storm abyss fan 0 12 3 leap 181-22,119-93,61-141
 clocksoldier mitre sail ochre gild wing 11 1 1 aim 114-88,47-137,173-32
 `);
 
@@ -1046,6 +1061,7 @@ export function pinions(F,p,root,far){
  },{sep:INK});
 }
 export function flight(F,p){
+ if(skyFlight(F,p,{palette,stamp,bone,atlas,visor}))return;
  const {s,wind,flat,cast}=p.recast,g=F.g,m=palette(s,false),d=palette(s,true);
  const hip=F.P(g.hip),neck=F.P(g.neck),root=plus(neck,-2,3);
  const bird=s.id==='harpy'||s.id==='stormharpy',girl=s.id==='harpy';
@@ -1094,6 +1110,7 @@ export function apparition(k,p){
  }
  const drift=(p.sw||0)*3+wind+Math.sin((p.ph||0)*Math.PI*2)*4;
  F.img=F.layer();
+ if(skyGhost(F,p,{palette,stamp,atlas,visor,n,h,t,drift})){g.armN.hand=[t[0]-F.ox,t[1]-F.oy];F.recast=true;return;}
  if(ice)pinions(F,p,g.neck,true);
  F.part(L=>{
   bone(L,n,plus(h,-9-drift,9),atlas.mist,d);

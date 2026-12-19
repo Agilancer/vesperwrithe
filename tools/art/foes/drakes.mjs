@@ -37,6 +37,7 @@ export function clawFoot(k, a, pitch, far, R, s = 1) {
 export function clawHand(k, el, h, far, R) { const u = unit(el, h), n = perp(u), d = far ? -1 : 0; k.ball(h, 2, 1.8, R, { i: mid(R) + d }); k.px(add(add(h, u, 2.2), n, 1), E.barn[3 + d]); k.px(add(add(h, u, 2.4), n, -0.6), E.barn[3 + d]); }
 // a heavy tail from the small of the back, drooping to drag along the floor (lift raises the tip)
 function bTail(k, g, p, R, RB, L = 22, w = 6, lift = 0) {
+  if (p.recast?.tail) return;   // the recast paints its own (_recast_marsh.mjs)
   const r = g.at(1.5, -3), tl = p.tl || 0, tip = [g.hip[0] - L + tl, -1.5 - lift - (p.tlift || 0)], c = [r[0] - L * 0.38, Math.min(-2, r[1] + 9 - lift * 0.6 + tl * 0.3)];
   chain(k, bez(r, c, tip, 6), w, 1.3, R, { fn: (s, u, t) => (s > 0.4 ? band(RB, t, mid(RB) - 1) : undefined) });
 }
@@ -324,7 +325,7 @@ const FRL = {
   d: { T: 12, UA: 5, FA: 5, TH: 9, SH: 10, ANK: 3, NK: 5, shD: 2, shN: -0.5, shF: 1.5 },
   tw: [7, 6.5, 7.5], aw: [2.6, 2.2, 2], lw: [5, 3.6, 2.6],
   R: { body: SB, belly: E.toadB, arm: SB, leg: SB, skin: SB }, belly: 0.4, sep: SB[0],
-  back: (k, g, p) => { const r = g.at(1, -2.6), tl = p.tl || 0; chain(k, bez(r, [r[0] - 12, r[1] + 3 + tl], [r[0] - 28, Math.min(-1.5, r[1] + 9 - tl)], 6), 4.6, 1, SB, { fn: (s, u, t) => (Math.floor(u / 4) % 2 && s < 0.3 ? band(SB, t, 1) : undefined) }); },
+  back: (k, g, p) => { if (p.recast?.tail) return; const r = g.at(1, -2.6), tl = p.tl || 0; chain(k, bez(r, [r[0] - 12, r[1] + 3 + tl], [r[0] - 28, Math.min(-1.5, r[1] + 9 - tl)], 6), 4.6, 1, SB, { fn: (s, u, t) => (Math.floor(u / 4) % 2 && s < 0.3 ? band(SB, t, 1) : undefined) }); },
   head: (k, g, p) => lizHead(k, g.head, (p.ha || 0) + ((p.lean || 0) + (p.curl || 0)) * 0.3 - 10, SB, { RB: E.toadB, s: 0.85, sn: 7, jaw: p.jaw, eye: E.gaze[3], under: (L) => frill(k, L, p.fr || 0) }),
   hand: (k, el, h, far) => clawHand(k, el, h, far, SB),
   foot: (k, a, pitch, far) => clawFoot(k, a, pitch, far, SB, 0.9),
