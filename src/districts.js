@@ -26,4 +26,5 @@ export const commissions = {
   mirrors: ["ice","frost","mirrors","studio","mirrors","3680525065027","66",["#1f2033","#222336","#1d1e31","#202134","#292a3d"],{"64":[9],"5o":[9,null,null],"5z":[9,null,null,null,null]},"tower"],
   foundry: ["firestone","ember","foundry","studio","foundry","0736025082560","6o",["#29161b","#2c191e","#271419","#2a171c","#332025"],null,"works"],
   clock: ["grey","ochre","clock","studio","clock","0736025082560","78",["#201f2a","#23222d","#1e1d28","#21202b","#2a2934"],{"75":[9]},"works"],
+  observatory: ["ice","frost","observatory","studio","observatory","5037280560722","7t",["#18223a","#1b253d","#162038","#19233b","#222c44"],{"7a":[9,null],"7r":[9]},"tower"],
 };
