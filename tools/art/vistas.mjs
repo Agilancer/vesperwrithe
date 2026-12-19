@@ -1,11 +1,23 @@
+import { C as color } from './px.mjs';
 // A separate, continuous far plane. Native-size masonry and individual
 // trees grow from the sill, with silhouettes lit by each area's own ramp.
 export function vista({box,poly,px,line,circle,wheel,pick,T,D,C,B,mix,ring},kind){
  const tone=(n)=>mix(D[0],T[3],n);
  for(let y=0;y<256;y++)box(0,y,1024,1,tone(.14+.60*Math.floor(y/22)/12));
  for(let i=0;i<160;i++)px(pick(1024),pick(212),T[pick(4)]);
+ if(kind==='battlement'){
+   const night=color('10132a'),haze=color('565c88'),ivory=color('fff6d2');
+   for(let y=0;y<256;y++)box(0,y,1024,1,mix(night,haze,Math.floor(y/12)/22));
+   for(let j=0;j<213;j++)px(pick(1024),pick(193),mix(haze,ivory,pick(6)*.14));
+   for(let x of [824]){
+     for(let j=6;j>=1;j--)circle(x,71,25+4*j,mix(night,haze,.8-j*.08));
+     circle(x,71,26,ivory);
+     for(let j=0;j<17;j++)circle(x+pick(29)-14,71+pick(26)-13,2+pick(4),mix(ivory,haze,.12));
+     for(let j=0;j<7;j++)box(x-88+pick(125),88+pick(8),26+pick(48),1,haze)
+   }
+ }
  for(let x=0;x<=1024;x+=64){
-   let h=75+pick(120);
+   let h=kind==='battlement'?116+pick(63):75+pick(120);
    if(kind==='garden'){
      const root=x+pick(15);box(root,h,7,256-h,D[1]);
      for(let j=0;j<17;j++){

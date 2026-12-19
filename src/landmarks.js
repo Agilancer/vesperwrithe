@@ -18,11 +18,14 @@ export function prepared(r) {
 }
 const open = r => r.outdoor || (r.par?.length && !r.fog && !r.walls?.length);
 const phase = id => [...id].reduce((v,c) => (v*31 + c.charCodeAt(0)) >>> 0, 0);
+const exposed = r => ['ramparts_7v','ramparts_7y','ramparts_7z','ramparts_88','ramparts_8h'].includes(r.id);
 export function skyline(g,r,w,h,cx,cy) {
   const p = plates.get(r.theme);
   if (!p?.done || !p.im) return;
   if(commissions[r.theme][9]){
-    const y=r.h*16-cy-288;
+    const outside=exposed(r);
+    const y=outside?(r.id==='ramparts_7v'?h-346:h-300):r.h*16-cy-288;
+    if(outside){g.fillStyle='#10132a';g.fillRect(0,0,w,h);g.fillStyle='#111125';g.fillRect(0,y+256,w,h-y-256)}
     if(y>h||y+256<0)return;
     const x=Math.round((r.mapX*640+cx)*.31);
     for(let a=-((x%1024+1024)%1024);a<w;a+=1024)g.drawImage(p.im,0,0,1024,256,a,y,1024,256);
@@ -87,7 +90,22 @@ export function furnish(g,r,sx,opacity) {
   // Offset courses of dark ashlar. Vary joint positions and edge wear across
   // a whole room so the wall stays quiet behind the gilded rail and glass.
   const spec=commissions[r.theme],custom=spec[3]==='studio';
-  if((high||custom&&!r.kit)&&!open(r)){
+  const outside=exposed(r);
+  if(outside){
+    const base=r.h*16-(r.id==='ramparts_7v'?211:104);
+    g.clearRect(0,0,1024,r.h*16);
+    g.globalAlpha=1;
+    g.fillStyle='#121022';g.fillRect(0,base,1024,104);
+    for(let x=-32;x<1024;x+=32){
+      for(let j=0;j<7;j++){
+        const u=x+(j%2)*16;
+        g.fillStyle=spec[7][(j+(x>>5))&3];g.fillRect(u,base+j*16,31,15)
+      }
+      g.fillStyle='#28273d';g.fillRect(x,base-18,18,20);
+      g.fillStyle='#505172';g.fillRect(x-1,base-20,20,3);
+      g.fillStyle='#333454';g.fillRect(x,base,32,3)
+    }
+  }else if((high||custom&&!r.kit)&&!open(r)){
     g.globalAlpha=1;
     g.fillStyle='#100d1f';g.fillRect(0,0,1024,r.h*16);
     for(let row=0;row<r.h;row++){
@@ -104,7 +122,7 @@ export function furnish(g,r,sx,opacity) {
     }
     g.globalAlpha=custom?.8:.87;
   }
-  if(custom&&!r.kit)stonework(g,r,sx,p,seed,spec);
+  if(custom&&!r.kit&&!outside)stonework(g,r,sx,p,seed,spec);
   const sill=(cx,y)=>{
     for(let n=0;n<6;n++){
       const w=76-n*10;
@@ -113,7 +131,7 @@ export function furnish(g,r,sx,opacity) {
   };
   for (let j=0;j<r.ch;j++) for(let i=0;i<r.cw;i++) {
     const x=640*i, y=400*j, mode=r.theme==='barbican' ? ({2:3,4:2,5:0,6:0,7:3,8:1,9:0,a:3,b:0,c:i===0?1:3,d:0,e:5,f:2,g:3,h:0,i:5,j:5})[r.id.split('_')[1]] : bayOf(r,i,j);
-    if(mode===9)continue;
+    if(mode===9||(outside&&mode!==1))continue;
     // Leave air above roofs and on the upper floors of shafts.
     if (open(r)) {
       continue;
