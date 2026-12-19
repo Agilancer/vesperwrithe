@@ -112,7 +112,7 @@ is only one of them, give it something of its own as well:
 | hall | The Gatewarden | front shield, bell-flail slam and low sweep, shield charge; tears the shield off, toll | |
 | alpha | Vargan the Crownless | werewolf lord: rend, crush, maul, uppercut, rush, climbs and leaps from the walls, howls up his pack | |
 | undercroft | The Larder Butcher | cleaver chop that sticks, hook on a chain, bowled casks; second cleaver, thrown cleaver, hams fall | |
-| chapel | The Hollow Abbess | crozier sweep, fan of votive flames, plunge from the vault; mask falls, bell toll rings with gaps, glass falls | |
+| chapel | The Hollow Abbess | crozier sweep, fan of votive flames, plunge from the vault; mask falls, bell toll rings with gaps, glass falls | DONE. Kindling (a votive flame from her fan that meets his blade rides it a few seconds; the next blow sets the empty habit alight, and she burns and thrashes wide open until she wrings it out) and the bell rung out of turn (hollow, she bows for the toll until the bell swings clear of the hood; strike it then and the note is spoiled and she hangs helpless); the wring, chest-high before and behind, mixes with the floor sweep |
 | stacks | The Last Archivist | fan of razor leaves, quill dive or charge, shelf-fall; ring of leaves round him, runes written on the air | |
 | lab | The Homunculus Choir | walking cucurbit: ring of sound, burning spit and puddles, stamp; cracks, leaks, pillars of sound | |
 | aqueduct | The Sluice Leviathan | breach over the piers, spit and bite, tail slap; the water rises, a sweeping jet | |
