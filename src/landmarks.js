@@ -197,7 +197,12 @@ export function furnish(g,r,sx,opacity) {
         }
       }
     };
-    const banner=(at,b)=>strip(at-48,y+42,b?832:736,96,202);
+    const banner=(at,b)=>{
+      // Hang the standard in the adjacent bay, clear of the open stair.
+      if(r.longStair&&at===center&&j===1&&Math.floor(r.longStair.x/40)===i)
+        at+=r.longStair.d*(r.theme==='spire'?94:142);
+      strip(at-48,y+42,b?832:736,96,202);
+    };
     const shrine=()=>strip(center-160,bottom-288,0,320,288);
     const pillar=at=>{
       if(custom&&r.feats?.some(f=>f.k==='col'&&Math.abs(f.x-at)<64&&f.y1>y&&f.y0<bottom))return;
