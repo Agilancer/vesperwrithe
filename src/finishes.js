@@ -28,5 +28,6 @@ export const finishes = {
   clock: ['brass', 'cog', '#191321', '#372536', '#5e3d31', '#966438', '#d0a350'],
   observatory: ['shale', 'star', '#10152b', '#253354', '#354b72', '#6686ae', '#98cfe3'],
   ramparts: ['granite', 'gate', '#131624', '#293047', '#454b62', '#777e94', '#b78752'],
-  keep: ['marble', 'crown', '#1e1122', '#3e2032', '#61314b', '#956053', '#cb914e']
+  keep: ['marble', 'crown', '#1e1122', '#3e2032', '#61314b', '#956053', '#cb914e'],
+  spire: ['slate', 'eclipse', '#160f26', '#31203f', '#503565', '#815687', '#c9a464']
 };
