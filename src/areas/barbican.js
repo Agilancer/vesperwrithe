@@ -92,10 +92,12 @@ const ROOM = {
   barbican_4(r, K) {
     G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'); K.air(1, 2, 38, 22).solid(1, 2, 38, 7).solid(1, 21, 11, 22).solid(12, 22, 13, 22).solid(26, 22, 27, 22).solid(28, 21, 38, 22); trap(r, 17);
     back(K, 'bb_slate_rubble', 'par_fog_passage');
-    K.prop('spear_bundle', 6, 23).prop('fire_buckets', 24, 23).prop('wall_torch', 8, 15).prop('wall_torch', 31, 15).prop('extras/sally_arch', 19.5, 23, { dim: 0.25 }).prop('arrow_slit_lit', 35, 14).prop('ring_chain', 24, 14).prop('extras/chalk_arrow', 23.5, 19);
+    // The postern's winch stage bridges the drop. Its guard leaves the order readable.
+    K.plat(13, 18, 18, 'bbp_chain_sally_stage').pole(13.1, 8, 18, CHAIN).pole(18.4, 8, 18, CHAIN);
+    K.prop('spear_bundle', 6, 21).prop('fire_buckets', 25, 23).prop('arrow_barrel', 14.5, 18).prop('wall_torch', 8, 15).prop('wall_torch', 31, 15).prop('extras/sally_arch', 19.5, 23, { dim: 0.25 }).prop('arrow_slit_lit', 35, 14).prop('ring_chain', 24, 14).prop('extras/chalk_arrow', 23.5, 19);
     K.candles(21, 36);
     K.ent('sign', 9, 21, { text: 'THE ROOKERIES POSTERN. SEALED BY ORDER OF THE WARD UNTIL THE WINCH IS MANNED.' });
-    K.foe('redshield', 8, 21);
+    K.foe('redshield', 28, 21);
   },
   // The Inner Gate Passage: under the raised grid. The guard gallery over its west half (its door out onto the
   // gatehouse battlement, its ladder up to the guardroom), one flight down from it. A halberd keeps the gallery; under
