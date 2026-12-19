@@ -116,6 +116,16 @@ export function harness(F,g,p,T){
  }
  function leg(L,l,far){
   const root=T(l.root),knee=T(l.knee),ankle=T(l.ankle||l.ank),m=far?dim:main;
+  if(s.id==='doll'||s.id==='ballerina'||s.id==='marionette'){
+   const silk={...m,a:P.bone[1],b:P.bone[2],c:P.bone[3],d:P.bone[4]};
+   bone(L,root,knee,atlas.soft,silk);
+   bone(L,knee,ankle,['.bcddb','bcccb','bcdbb','bcccba','bcdbb','bcdbb','.bcb','.dcb','.bdb','.bcb'],silk);
+   stamp(L,knee,['.3454','34kk43','13kk31','.1221'],-3,-2,s.id==='marionette'?m:silk);
+   const slipper=['..dccb','..bccb','..abcdcb','.cdccdeed','abcdeccba','..aaaaaa'];
+   if(flat||l.pitch>16)bone(L,ankle,plus(ankle,3,flat?-6:6),slipper,m);
+   else stamp(L,ankle,slipper,-3,-2,m);
+   return;
+  }
   if(s.role){
    bone(L,root,knee,atlas.soft,m);bone(L,knee,ankle,atlas.gaiter,m);
    stamp(L,knee,['.ccbbba','bcccbba','abcbaa','..aba'],-3,-2,m);
@@ -131,6 +141,22 @@ export function harness(F,g,p,T){
  }
  function chest(L){
   if(s.role){
+   if(s.role==='court'){
+    const dress=['maid','ballerina','doll','seamstress'].includes(s.id);
+    if(!flat){
+     const hem=Math.min(F.oy-hip[1]-2,s.tail);
+     const sweep=s.id==='ballerina'?13:s.id==='doll'?8:5;
+     for(const dir of [-1,1]){
+      const to=plus(hip,sweep*dir-wind,hem-(dir<0?3:0));
+      bone(L,plus(hip,dir*2,-2),to,dress?atlas.frock:atlas.mantle,dir<0?dim:main);
+     }
+     if(dress)bone(L,hip,plus(hip,-wind,hem),atlas.frock,main);
+    }
+    bone(L,neck,hip,dress?atlas.bodice:atlas.doublet,main);
+    stamp(L,neck,atlas.ruff,-8,-3,main);
+    stamp(L,hip,['.hggghhhihhhh','ghihghhjihhhg','..gggggihggg'],-6,-2,main);
+    return;
+   }
    if(s.role==='street'){
     const mask=s.mass>=2?atlas.harness:atlas.jerkin;
     if(s.id==='brute')bone(L,plus(neck,5,0),plus(hip,3,0),mask,main);
@@ -181,12 +207,13 @@ export function harness(F,g,p,T){
    stamp(L,q,s.crown==='horns'?atlas.horns:atlas.fork,-10,-h-2,main);
    stamp(L,q,['..ghhhhhhgg','.hihghihghig','ghhg.gh.gghg'], -6,-h,main);
   }
+  if(s.crown==='bun')stamp(L,q,c,-7,-h-4,main);
   if(s.role&&c&&['brim','diadem','tiara','spire','coif','crescent'].includes(s.crown)){
    stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main);
    const [x,y]={brim:[-14,-8],diadem:[-7,-4],tiara:[-5,-6],spire:[-7,-7],coif:[-9,-2],crescent:[-10,-5]}[s.crown];
    stamp(L,q,c,x,y-h,main,-wind*.18);return;
   }
-  if(c&&s.crown!=='horns'&&s.crown!=='fork')stamp(L,q,c,s.crown==='comet'?-17:s.crown==='veil'?-10:-Math.floor(Math.max(...c.map(l=>l.length))*.72),-h-(s.crown==='veil'?0:5),main,-wind*.5);
+  if(c&&s.crown!=='bun'&&s.crown!=='horns'&&s.crown!=='fork')stamp(L,q,c,s.crown==='comet'?-17:s.crown==='veil'?-10:-Math.floor(Math.max(...c.map(l=>l.length))*.72),-h-(s.crown==='veil'?0:5),main,-wind*.5);
   stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main,Math.max(-2,Math.min(2,-(p.lean||0)*.08)));
  }
  function arm(L,j,far){
@@ -206,8 +233,8 @@ export function harness(F,g,p,T){
    return;
   }
   if(s.role){
-   const street=s.role==='street';
-   bone(L,sh,el,street&&heavy?atlas.bicep:atlas.sleeve,m);
+   const street=s.role==='street'||s.role==='court';
+   bone(L,sh,el,s.role==='court'?atlas.puff:street&&heavy?atlas.bicep:atlas.sleeve,m);
    bone(L,el,hand,street?atlas.fore:atlas.bell,m);
    stamp(L,el,['..dccb','.ccbcba','bcbbba','.abba'],-3,-2,m);
    if(!far&&s.tail>=22&&!flat)bone(L,plus(el,0,-2),plus(el,-wind-3,10),atlas.sleeve,m);
@@ -297,6 +324,18 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   if(id==='hollowplate'){
    p.anT=n==='ram'?[10+drive*2,38]:[10+drive*2,32+(i>3?i*2:-5)];
    p.hn='fist';p.w=i<4?windup:impact;
+  }
+  if(s.role==='court'){
+   const power=[0,.5,1,.83,.86,1,.76,.42,0][i];
+   const arc=(i<4?windup:impact)*Math.PI/180;
+   const fx=16*Math.sin(arc),fy=p.hip[1]+16-15*Math.cos(arc);
+   const aim=p.anT||[8,p.hip[1]+9];
+   p.anT=[aim[0]+(fx-aim[0])*power,aim[1]+(fy-aim[1])*power];
+   if(!p.both)p.afT=[4-power*12,p.hip[1]+6+power*(lift?16:4)];
+   if(id==='ballerina'||id==='marionette'){
+    const lift=[0,4,14,11,19,27,20,7,0][i];
+    p.fn=[5+lift*.8,lift,20];p.tw=Math.sin(phase)*1.7;
+   }
   }
   if(s.role==='street'){
    const heave=i<4?(high?-11:lift?12:1):lift?-8:impact<60?10:2;
@@ -514,4 +553,30 @@ brute brute horns rag iron fan 10 16 3 hammer/charge 197-17,121-89,21-140
 inquisitor mask tiara storm gild lion 22 5 1 swing 72-143,135-84,172-43
 starveling skull none rag ivory soft 3 39 0 leap 116-90,154-44,32-118
 boltwarden outlaw sail ochre iron guard 14 13 1 shoot/idle 115-86,50-90,148-73
+`);
+Object.assign(visor,{
+ porcelain:rows('...456654/...56655554/..455454455/.34555455444/.3455kk5kkk*/.234k**54k54/.23455453455/..2345544555/..233544bb4/...12345544/....122343'),
+ count:rows('...34554543/..4554433333/.454333222232/3432211qrssqr/23221pqrssst/1321qqrqqkkk/121pqrsrrk*/132pqrrsrqrs/.12qpprrrsst/..1pqnnnknn/...pprqqrsr/....pqqprr'),
+ fool:rows('...23ddccb/..3455cdecb/.34554bccddb/.35543bccdcb/234k11bkkk**/1344k**ddbbb/1234554dcbbb/1233454cbccdd/.12343kkk*bb/..123454cbc/...12334cb/....1123b'),
+});
+Object.assign(atlas,{
+ ruff:rows('..6..56....65..6/..564565..565465/.454345465454354/..3434345454343/...23234343432/....123343321/......12321'),
+ bodice:rows('..defdcbbcedc/.dcdeedcdccedc/cdbcccdbcdccdcb/cbaaabcdeecbaac/dbbcddcbbbcddcb/bacccddbbbcdcbb/.abbbcgcgiccca/..bcdccgibcbb/..abccgigcbb/...abbchhccb/...bacgihbb/...bacchhbb/...bcbbgibb'),
+ doublet:rows('..34554333321/.d34433454332c/dec2343453321cb/ddcb13454321cbc/cbbca123321acdb/bcccca121acdccb/acdeedcigccdcbb/.abbbbcggbbbab/.abcddcihccbba/..abcbchgbcba/..abcbcihcbaa/...abcchgcba/...abbbigcba'),
+ puff:rows('...eedeec/..feeedddcb/.edccdecbccb/decbbcecbcab/cecbacdcbcab/cdccbbccbbba/bccdbbccbba/abccbaabbba/.bbbaabcba/..hihghhg/...ggghh'),
+ bells:rows('..j...........j/.ihi.........ihi/..g...........g/..cddec...cdeec/.cddaadc.cddacdc/.cba.acdccca..ba/bba..abcdbca...b/.....abccbb'),
+ bun:rows('...4554/..456543/.34434432/.34221232/.23332321/..123321/...igihg/..ghhig'),
+});
+costume('court',`
+butler count coif rag iron ruff 16 11 1 throw 150-77,61-110,170-47
+maid sibyl bun coat ivory puff 22 8 0 sweep/swat 154-47,56-134,185-23
+jester fool bells blood ivory ruff 7 21 0 fan 132-88,42-163,176-28
+valet count sail violet iron puff 14 7 1 slash 42-137,112-91,188-40
+footman mitre comet royal gild wing 17 8 2 thrust/wind 120-86,56-97,175-38
+herald cut sail ochre gild ruff 18 4 2 blast 121-84,64-133,180-53
+seamstress seer coif coat ivory puff 25 16 0 snip/pins 32-121,141-75,110-89
+candlepage cowl tiara ember gild ruff 12 13 0 flick/swing 168-59,118-91,50-137
+doll porcelain bun blood ivory puff 14 6 0 lunge 38-138,130-92,178-54
+marionette fool diadem storm ivory guard 9 17 0 kick 44-161,125-85,167-59
+ballerina porcelain bun scarf ivory ruff 9 1 0 spin 54-174,177-61,28-128
 `);
