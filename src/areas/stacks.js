@@ -1,3 +1,4 @@
+import {alternate} from '../bosses/selection.js';
 // The Long Library, room by room: the castle's stacks. What he stands on here is mostly bookcase: the masonry of these
 // rooms is shelved spines, the upper floors are iron gallery decks with stair-wells in them, and the ways up are iron
 // spirals, the tiers of the iron stacks and the lamp beams of the reading rooms. Rules: docs/LEVEL_DESIGN.md.
@@ -225,7 +226,7 @@ export function buildStacks(r) {
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r);
   // the Archivist's own ground: two hung shelves at two heights, the middle of his hall open
-  if (r.kind === 'boss') { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(8, 16, r.h - 9); r.plat(r.w - 20, r.w - 11, r.h - 7); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
+  if (!alternate && r.kind === 'boss') { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(8, 16, r.h - 9); r.plat(r.w - 20, r.w - 11, r.h - 7); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
   if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
 }
 // The Long Library's own changes to the castle's plan: the Iron Tiers lead on from their top deck into the Celestial

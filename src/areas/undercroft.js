@@ -1,3 +1,4 @@
+import {alternate} from '../bosses/selection.js';
 // The Undercroft, room by room: the vintner's cellars and larders under the cloister, reached down its well and through
 // the low way only a slide passes. Brick barrel vaults, oak, casks; no sky anywhere, so depth comes from the far vaults
 // sliding behind the big rooms. Rules: docs/LEVEL_DESIGN.md. Art: the undercroft library (docs/UNDERCROFT_LIBRARY.md).
@@ -266,7 +267,7 @@ export function buildUndercroft(r) {
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r);
   // the Butcher's own ground: one long meat-rail gallery a side, hung on chains, the middle of the larder left open
-  if (r.kind === 'boss') { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
+  if (!alternate && r.kind === 'boss') { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
   if (DRESS[r.kind]) DRESS[r.kind](kit(r));
 }
 // The Undercroft's own changes to the castle's plan: four doors between cellars that stand wall to wall, so its branches

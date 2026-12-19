@@ -1,3 +1,4 @@
+import {traceStrike,drawTraces,drawWake} from './attack-art.js';
 // Every foe that is not one of the risen dead, and every boss: families of kinds in src/foes/<family>.js (atlas
 // foe_<family>, painted by tools/art/foes/<family>.mjs) and one boss per area in src/bosses/<area>.js (atlas
 // boss_<area>, painted by tools/art/bosses/<area>.mjs). This core spawns them, scales them with depth, takes their
@@ -99,14 +100,14 @@ export const F = {
     if (!solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - st.h / 2)) e.x += e.vx; else e.vx = -e.vx * 0.3;
     if (!solid(e.x, e.y + e.vy - (e.vy < 0 ? st.h : 0))) e.y += e.vy; else e.vy = -e.vy * 0.3; },
   // a blow: box [forward, up, w, h] from its feet, facing its way; hurts him if it touches. Returns true on a hit.
-  strike(e, b, dmg) { const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
+  strike(e, b, dmg) { const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
   hurt: (dmg, fromX) => hurtPlayer(dmg, fromX),
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
   // spin (frames advance with time), home (turn rate toward him), think(s, F) per tick, onEnd(s, F) when it ends
-  shoot(e, o) { e.shotT = G.tick; const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
+  shoot(e, o) { e.shotT = G.tick; traceStrike(e,o.x,o.y,0,0,true); const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
   // another foe of any family (a boss calling its adds): returns it
-  spawn(kind, x, y, o = {}) { if (!KINDS[kind]) return null; const e = makeFoe(kind, x, y, o.lv ?? 0, o.zone || null, o); return e; },
+  spawn(kind, x, y, o = {}) { if (!KINDS[kind]) return null; if (activeFoe) traceStrike(activeFoe,x,y,0,0,true); const e = makeFoe(kind, x, y, o.lv ?? 0, o.zone || null, o); return e; },
   gone: (e) => { e.dead = true; },
   shake: (n) => { G.shake = Math.max(G.shake, n); },
   freeze: (n) => { G.freeze = Math.max(G.freeze, n); },
@@ -550,7 +551,8 @@ const MULT = (K, tags) => { let m = 1; for (const t of tags) { if (!t) continue;
 export function hitFoe(e, a, p, onDown) {
   const st = fst(e), fam = famOf(e), crit = Math.random() * 100 < stat('lck') * 1.5 + gift('crit'), m =   // core: + gift('crit') (arms and harness)
     MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
-  const dmg = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1) - (a.pierce ? 0 : st.def || 0)) * m));   // core: a.pierce (arms that go through armour)
+  const raw = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1) - (a.pierce ? 0 : st.def || 0)) * m));   // core: a.pierce (arms that go through armour)
+  const dmg = e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   if (a.hits) a.hits.add(e); e.flash = 6;
   if (fam && fam.hit && fam.hit(e, dmg, a, F) === false) { impact(e.x - dir * 2, hy, 'stab', dir, false); sfx('deny'); return; }   // a guard, a shell, a parry
@@ -581,6 +583,9 @@ export const dropWith = (fn) => { drop = fn; };
 // ---------------------------------------------------------------- every tick
 // Additional close-range responses. The family owns its normal state machine.
 // Only enter from locomotion and release the token on interruption or recovery.
+// Some attacks pass a temporary collision box or spawn a minion. Keep
+// cosmetic events attached to the actor whose turn produced them.
+let activeFoe = null;
 export function technique(e, st, zombie = false) {
   const pack = zombie ? 'zombie' : ART.atlases[e.atlas]?.orders;
   if (e.boss || (!pack && !e.tech)) return false;
@@ -604,7 +609,7 @@ export function technique(e, st, zombie = false) {
       if (!F.claimToken(e, 1, 90, 'melee')) return false;
       F.face(e);
       e.techIndex = index + 1;
-      turn = e.tech = { state:e.state, anim:e.anim, clip, tick:0, frame:0 };
+      turn = e.tech = { state:e.state, anim:e.anim, name, clip, tick:0, frame:0 };
       F.telegraph(e, clip.dur[2] >= 14 ? 'heavy' : 'glint', clip.dur.slice(0,4).reduce((a,b)=>a+b), {hold:false, tip:clip.hit[4]});
       break;
     }
@@ -643,14 +648,22 @@ export function updateFoes(onDown) {
     if (e.stun > 0) { e.stun--; continue; } if (e.slow > 0 && (e.slow--, G.tick & 1)) continue;
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;
     if (e.tech && (e.mv || e.reel > 0)) { e.tech = null; e.tg = null; F.releaseToken(e); e.nextTech = e.t + 96; }
+    const hpBefore = G.save.hp;
     if (e.mv) manoeuvre(e, st);
     else if (e.reel > 0) { e.reel--; if (!wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h))) e.x += e.vx; e.vx *= 0.8; }
     else if (tg && tg.hold && e.tg) { e.at--; e.t--; }   // the windup held: its tell
-    else if (fam.think && !technique(e, st)) { fam.think(e, F); autoTell(e, st); }
+    else if (fam.think && !technique(e, st)) {
+      activeFoe = e;
+      try { fam.think(e, F); } finally { activeFoe = null; }
+      autoTell(e, st);
+    }
     if (!e.dead && !e.dying && !e.tech) choreo(e, st);
     if (!st.fly && !e.hang) fall(e, st);
     if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && overlap(pb, box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
     if (!e.boss && !e.placed && !e.slot && !e.scen && Math.abs(p.x - e.x) > 520) { e.dead = true; if (e.zone) e.zone.alive--; }
+    // Contact bites and custom family collision paths can bypass F.strike.
+    if (G.save.hp < hpBefore && e.inkHits?.at(-1)?.start !== e.t)
+      traceStrike(e,p.x,p.y-27,0,0);
     if (e.slot && (e.x < -80 || e.x > G.rw + 80 || e.y < -240)) e.dead = true;   // flown out of the room
     if (e.y > G.rh + 80) { e.dead = true; if (e.zone) e.zone.alive--; }
   }
@@ -707,12 +720,14 @@ export function drawFoes(ctx, cx, cy) {
       else if (fam.draw) fam.draw(ctx, e, e.x - cx + ox, e.y + ty - cy + oy, F); else F.drawAnim(ctx, e, e.x - cx + ox, e.y + ty - cy + oy); };
     if (tellOn(e)) { e.outline = 'tellO'; one(-1, 0); one(1, 0); one(0, -1); one(0, 1); e.outline = null; }   // the heavy tell: a crimson rim, the body itself untouched
     one(0, 0);
+    drawTraces(ctx,e,cx,cy);
   }
   drawFlames(ctx, cx, cy);   // the fire off the burning kinds, under every tell
   drawTells(ctx, cx, cy);
 }
 export function drawFoeShots(ctx, cx, cy) {
   for (const s of G.foeShots || []) {
+    drawWake(ctx,s,cx,cy);
     if (s.draw) { s.draw(ctx, s, s.x - cx, s.y - cy, F); continue; }
     if (!s.frames || !ART.atlases[s.atlas]) { ctx.fillStyle = s.color || '#ff7a6a'; ctx.fillRect(Math.round(s.x - cx) - 2, Math.round(s.y - cy) - 2, 4, 4); continue; }
     const i = Math.floor(s.t / s.dur) % s.frames.length; draw(ctx, s.atlas, s.frames[i], s.x - cx, s.y - cy, !!s.flip);

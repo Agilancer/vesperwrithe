@@ -1,3 +1,4 @@
+import {alternate} from '../bosses/selection.js';
 // The Alchemist's Laboratory, room by room: copper, glass, firebrick and what was left cooking. Its ways up are its own
 // plant: loft ladders in the flues, pulley platforms on their chains, brick ovens to climb, catwalks of copper grating
 // with a well in them. Rules: docs/LEVEL_DESIGN.md. Art: docs/LAB_ART.md.
@@ -241,8 +242,19 @@ export function buildLab(r) {
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r);
   // the Choir's own ground: three scale pans hung on their chains, the middle one high
-  if (r.kind === 'boss') { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(20, 28, r.h - 6); r.plat(r.w - 29, r.w - 21, r.h - 6); r.plat(33, r.w - 34, r.h - 10); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
-  if (DRESS[r.kind]) { const K = kit(r); DRESS[r.kind](K, r); if (r.kind === 'boss') for (const [x, y] of [[20, 6], [28.3, 6], [r.w - 29, 6], [r.w - 20.7, 6], [33, 10], [r.w - 33.7, 10]]) K.pole(x, 2, r.h - y, CHAIN); }
+  if (!alternate && r.kind === 'boss') { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(20, 28, r.h - 6); r.plat(r.w - 29, r.w - 21, r.h - 6); r.plat(33, r.w - 34, r.h - 10); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
+  if (DRESS[r.kind]) {
+    const K = kit(r); DRESS[r.kind](K, r);
+    if (!alternate && r.kind === 'boss') {
+      for (const [x, y] of [[20, 6], [28.3, 6], [r.w - 29, 6], [r.w - 20.7, 6], [33, 10], [r.w - 33.7, 10]]) K.pole(x, 2, r.h - y, CHAIN);
+    }
+    if (alternate && r.kind === 'boss') for (let y = 3; y < r.h - 2; y++) {
+      for (let x = 1; x < r.w - 1; x++) if (r.at(x,y) === T.PLAT) {
+        if (r.at(x-1,y) !== T.PLAT) K.pole(x, 2, y, CHAIN);
+        if (r.at(x+1,y) !== T.PLAT) K.pole(x+0.3, 2, y, CHAIN);
+      }
+    }
+  }
 }
 // The Laboratory's own change to the castle's plan: the Herb Loft's lower floor opens on a balcony high over the Great Work.
 // (The Drains stay shut at their east end: the furnace's ovens stand on both sides of that wall.)
