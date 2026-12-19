@@ -339,6 +339,7 @@ export function plateRig(cfg) {
     if (p.both !== undefined && armed && !p.wBack) F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), p.hf, true), { sep: S[0], sepAll: true });
     if (!p.armBehind) nearArm();
     if(p.recast?.s.id!=='hammerknight')hook('front');
+    if (p.helmOff && skin?.loose) F.part((L) => skin.loose(L, T([p.helmOff.x, -p.helmOff.h]), p.helmOff.k || 'rest', p.helmOff.eye), { sep: S[0], sepAll: true }); else
     if (p.helmOff) { const { x, h, eye } = p.helmOff, hk2 = p.helmOff.k || 'rest', h0 = HELMS[hk2], hh = { ...h0, at: [Math.floor(h0.g[0].length / 2), h0.g.length - 1] }, im = helmImg(hk2, eye ?? 4), q = T([x, -h]); if (cfg.looseCrest) F.part((L) => cfg.looseCrest(L, { ...ctx, at: [Math.round(q[0] - hh.at[0]), Math.round(q[1] - hh.at[1])], hh, key: hk2 })); F.part((L) => L.blit(im, Math.round(q[0] - hh.at[0]), Math.round(q[1] - hh.at[1])), { sep: S[0], sepAll: true }); }
     if (p.smear) F.part((L) => (p.smear.fan ? drawFan : drawSmear)(L, p.smear, T));
     if (p.streak) F.part((L) => drawStreak(L, p.streak, T));

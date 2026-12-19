@@ -5,6 +5,7 @@ import {Img} from '../px.mjs';
 // upper/lower arm 8.5/7.5, femur/tibia 15.5/15, heel 3. No bitmap transforms.
 import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
+import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -134,6 +135,7 @@ const witchFallen = [
 export function harness(F,g,p,T){
  const art=p.recast;
  if(!art)return null;
+ if(isGarrison(art.s.id))return garrisonSkin(F,g,p,T);
  const {s,wind,flat}=art,main=palette(s,false),dim=palette(s,true);
  const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN||g.neck);
  const engine=(s.role==='forge'&&s.mass>1)||s.id==='snowgolem';
@@ -615,6 +617,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   p.recast.thrust=[0,-3,-6,-4,4,9,6,2,0][i];
   if(id==='sleetsprite')p.wa+=wind*5;
  }
+ if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);

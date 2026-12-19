@@ -410,6 +410,7 @@ export function figure(p, o = {}) {
   shield();
   if (!p.wBack) sword();
   if (!p.armBehind) nearArm();
+  if (p.helmOff && skin?.loose) F.part((L) => skin.loose(L, T([p.helmOff.x, 6 - p.helmOff.h]), Math.abs(p.helmOff.d || 0) > 40 ? 'rest' : 'nod', p.helmOff.eye), { sep: S[0], sepAll: true }); else
   if (p.helmOff) { const { x, h, d, eye } = p.helmOff; F.part((L) => paintHead(L, T([x, -h]), d, (xx, yy, Sh) => helmShape(xx, yy, Sh, eye ?? 0), { r: 14 }), { sep: S[0], sepAll: true }); }
   if (p.smear) F.part((L) => drawSmear(L, p.smear, T));
   if (p.wisp) F.part((L) => drawWisp(L, T(p.wisp.at), p.wisp.t));
