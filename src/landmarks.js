@@ -37,6 +37,8 @@ export function overlaps(r,x,y) {
 function bayOf(r,i,j) {
   const score=commissions[r.theme][5], q=phase(r.id)+i*3+j*5;
   if(commissions[r.theme][3]==='studio'){
+    const fit=commissions[r.theme][8]?.[r.id.split('_')[1]]?.[i];
+    if(fit!=null)return +fit;
     const solo=commissions[r.theme][6];
     if(j===r.ch-1&&i===Math.floor(r.cw/2)&&r.id===r.theme+'_'+solo)return 1;
     if(r.kind==='boss')return i%2?3:2;
@@ -164,6 +166,32 @@ export function furnish(g,r,sx) {
           g.fillStyle='#201626';g.fillRect(at-68-sx,v,136,8);
           g.fillStyle=loft?'#5a3833':'#695460';g.fillRect(at-68-sx,v,136,2)
         }
+        continue;
+      }
+      if(mode===9)continue; // the room has its own wall furniture
+      if(mode===10){
+        for(let u of [188,446])strip(x+u-48,y+16,832,96,202);
+        continue;
+      }
+      if(mode===11){
+        // A single-height wall bay in a room under a floor hatch.
+        const a=center-sx-70;
+        g.fillStyle='#110f1a';g.fillRect(a,bottom-103,140,103);
+        for(let n=0;n<8;n++){
+          const u=a+5+n*17;
+          g.fillStyle='#483744';g.fillRect(u,bottom-100,4,100);
+          g.fillStyle='#847063';g.fillRect(u,bottom-99,1,98);
+          if(r.theme==='tanners'){
+            g.fillStyle=['#8c4541','#533755','#284758'][n%3];g.fillRect(u,bottom-94,14,56+(n*13)%27)
+          }else if(r.theme==='boneyards'){
+            for(let v=0;v<3;v++){
+              const h=bottom-86+v*32;
+              g.fillStyle='#807269';g.fillRect(u+5,h,11,10);g.fillRect(u+7,h+9,7,4);
+              g.fillStyle='#100d19';g.fillRect(u+6,h+5,3,3);g.fillRect(u+12,h+5,3,3)
+            }
+          }
+        }
+        for(let i=0;i<3;i++){g.fillStyle='#453742';g.fillRect(a,bottom-104+i*48,140,6);g.fillStyle='#93745a';g.fillRect(a,bottom-104+i*48,140,1)}
         continue;
       }
       if(mode===1){shrine();if(!r.kit){pillar(x+78);pillar(x+562)}}
