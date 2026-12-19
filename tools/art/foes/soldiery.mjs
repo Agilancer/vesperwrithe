@@ -1,3 +1,4 @@
+import {guard} from './_gatehouse.mjs';
 import { dress } from './_gateward.mjs';
 import {dressWharf} from './_wharf.mjs';
 import {ward} from './_ward.mjs';
@@ -10,13 +11,7 @@ import { dressMarket } from './_market.mjs';
 import { PH, ENV, HERO, Z, W, BUILD, hipH, headPal, bakeFamily, add, unit, ball, seg, band, metal, solid, glow } from './_phobos.mjs';
 import * as M from './_moves.mjs';
 import { bakePlated, unplated, keepTone } from './_plated.mjs';
-import { ironhalberd } from './_ironhalberd.mjs';
-import { kind as ironsword } from './_ironsword.mjs';
-import { kind as redspear } from './_redspear.mjs';
 import { kind as wallarcher } from './_wallarcher.mjs';
-import { redshield } from './_redshield.mjs';
-import { kind as redhalberd } from './_redhalberd.mjs';
-import { kind as redsword } from './_redsword.mjs';
 import { kind as redbow } from './_redbow.mjs';
 
 const GOLD = ENV.gold;
@@ -130,15 +125,17 @@ dress(DEFS.redshield, 'redshield');
 
 // the soldiers painted on the plate rig (see _plated.mjs): `PLATE.<id> = kind()`
 export const PLATE = {};
-PLATE.ironhalberd = ironhalberd();
-PLATE.ironsword = ironsword();
-PLATE.redspear = redspear();
+PLATE.ironhalberd = guard('ironhalberd');
+PLATE.ironsword = guard('ironsword');
+PLATE.redspear = guard('redspear');
 PLATE.wallarcher = wallarcher();
-PLATE.redshield = redshield();
-PLATE.redhalberd = redhalberd();
-PLATE.redsword = redsword();
+PLATE.redshield = guard('redshield');
+PLATE.redhalberd = guard('redhalberd');
+PLATE.redsword = guard('redsword');
 PLATE.redbow = redbow();
 
+PLATE.watchman = guard('watchman');
+PLATE.sergeant = guard('sergeant');
 export function bake() {
   return bakeFamily('so', unplated(DEFS, PLATE), (atlas, meta) => { bakePlated('so', PLATE, atlas, meta); meta.shots = missiles(atlas); keepTone(meta); }, 1536);
 }

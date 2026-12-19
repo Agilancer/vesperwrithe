@@ -31,6 +31,8 @@ export const RELICS = {
 };
 export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', items: ['roadcloak', 'wornboots'], spells: [], fams: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, name: 'STRAKER' });
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
+// one level more: what it adds to the sheet, and he is whole again
+export function raise(s) { s.lvl++; s.hpMax += 7; s.mpMax += 2; s.str += 1; if (s.lvl % 2 === 0) s.con += 1; if (s.lvl % 3 === 0) s.lck += 1; s.hp = s.hpMax; s.mp = s.mpMax; }
 // ---- the saves. Three journeys, each its own slot in localStorage (the first keeps the key of the old single save),
 // the one being played written on its own: at every door, pickup, level and relic, when the book is
 // closed, every few seconds on safe footing, and when the page is hidden or closed (phones kill tabs without warning).

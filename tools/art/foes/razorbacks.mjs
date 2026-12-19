@@ -1,17 +1,17 @@
 // Razorbacks. Feet-relative targets are in pixels, positive height above the floor.
 // Both wrists and ankles solve against the moving rib cage and pelvis at bake time.
 import { Atlas } from '../px.mjs';
-import { FOES_BEASTS as B, ZOMBIE as Z } from '../palette.mjs';
+import { FOES_BEASTS as B, ZOMBIE as Z, ENV } from '../palette.mjs';
 import { Frame, grid, FG, HERO, INK, GORE, add, unit, perp, ikp, f, bakeFamily, angles } from './_garrison.mjs';
 import { arcOf, drawSmear } from './_plate.mjs';
 
-const S=FG.steel,G=FG.brass,D=FG.burnish,I=B.tusk,fire=B.ember;
+const S=FG.steel,G=FG.brass,D=FG.burnish,I=B.tusk,fire=B.ember,ICE=ENV.ice,W=FG.wine;
 const breeds={
-  ironmaw:     { fur:B.ape, hide:B.apeSkin, metal:S, trim:G, eye:fire, design:'bars' },
-  chainback:   { fur:B.boar, hide:B.harpySkin, metal:D, trim:S, eye:fire, design:'links' },
-  slagmane:    { fur:B.vamp, hide:B.apeSkin, metal:FG.black, trim:G, eye:fire, design:'forge' },
-  rimeback:    { fur:B.quill, hide:B.feather, metal:FG.black, trim:S, eye:FG.oath, design:'wings' },
-  ossuarch:    { fur:[...Z.fleshB,I[3]], hide:Z.flesh, metal:D, trim:S, eye:FG.oath, design:'dead' },
+  ironmaw:     { fur:B.ape, hide:B.apeSkin, metal:S, trim:G, eye:fire, design:'bars', cloth:B.bear },
+  chainback:   { fur:B.boar, hide:B.harpySkin, metal:D, trim:S, eye:fire, design:'links', cloth:W },
+  slagmane:    { fur:B.vamp, hide:B.apeSkin, metal:FG.black, trim:G, eye:fire, design:'forge', cloth:FG.black },
+  rimeback:    { fur:B.quill, hide:B.feather, metal:FG.black, trim:S, eye:FG.oath, design:'wings', cloth:B.wolf },
+  ossuarch:    { fur:[...Z.fleshB,I[3]], hide:Z.flesh, metal:D, trim:S, eye:FG.oath, design:'dead', cloth:Z.shroud, claw:[I[0],I[2],I[3],I[3],I[3]] },
 };
 const vec=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)];
 function pen(L,q,u=[1,0],v=perp(u)){
@@ -65,13 +65,17 @@ const skull=[
  '......1akkTkkkkkkkkkkT',
 ];
 const chin=['...abkkTktktktktkkT','..abbcccccccbbbbbba','..aabcdddddddcccba','...abbcccccccbbaa','....aaaaabbbbaaa'];
+const trap=['..T..T..T..T..T..T','..aTkTTkTTkTTkTTkTa','..abTccTcdTddTccTba','..abbcddddddddccbba','...abbcccccccccbba','....aabbbbbbbbbaa','......aaaaaaaaa'];
 const jawbone=['...atUTkTTkkkTktkT','..abtUUTuutkuuTuUt','..abtuUUUuttuuUUU','...attuutUUUUtuu','....aatttuuttat'];
 function faceArt(b){
   const pal={k:INK,t:I[1],u:I[2],U:I[3],T:I[3],r:b.eye.at(-3),E:b.eye.at(-1)};
   b.fur.forEach((c,i)=>pal[i]=c);
   b.hide.slice(0,5).forEach((c,i)=>pal['abcde'[i]]=c);
   const dead=b.design==='dead';
-  return {top:grid(dead?skull:brow,pal),bottom:grid(dead?jawbone:chin,pal)};
+  const top=grid(dead?skull:brow,pal);
+  // The Ironmaw's own jaw is gone: a sprung steel trap is strapped on in its place.
+  if(b.design==='bars'){[S[1],S[2],S[3],S[3],S[4]].forEach((c,i)=>pal['abcde'[i]]=c);pal.T=S[6];pal.t=S[5];}
+  return {top,bottom:grid(dead?jawbone:b.design==='bars'?trap:chin,pal)};
 }
 function head(L,q,b,p,art){
   const {fill,line}=pen(L,q);
@@ -83,7 +87,7 @@ function head(L,q,b,p,art){
     line(I[2],-6,1,-4,6+h);
   }else if(h>2)line(GORE.blood[3],1,4+h,7,4+h);
   L.blit(art.top,Math.round(q[0])-12,Math.round(q[1])-13);
-  L.blit(art.bottom,Math.round(q[0])-7,Math.round(q[1])+4+h);
+  L.blit(art.bottom,Math.round(q[0])-7,Math.round(q[1])+4+h-(b.design==='bars'?1:0));
   if(b.design==='links'){
     fill(D[2],[-11,-7],[-5,-15],[4,-14],[10,-10],[12,-7],[7,-8],[4,-6],[-3,-8]);
     fill(D[4],[-8,-10],[-4,-15],[3,-13],[8,-10],[2,-11]);
@@ -104,6 +108,10 @@ function head(L,q,b,p,art){
   }else if(b.design==='bars'){
     line(G[5],-6,-10,1,-12);line(G[4],1,-12,6,-10);
     line(G[5],-7,-10,-9,-5);
+    // hinge strap from the trap's hinge to the temple, pinned with brass
+    line(S[2],-8,-3,-6,6+h);line(S[4],-7,-3,-5,5+h);
+    fill(G[5],[-8,0],[-6,0],[-6,2],[-8,2]);
+    line(S[3],-5,6+h,-3,8+h);
   }else{
     line(INK,0,-11,3,-9);line(INK,3,-9,1,-7);
   }
@@ -133,7 +141,18 @@ function segment(L,a,z,w,r,far,iron=false){
   }
 }
 
-function pauldron(L,q,b,far){
+// Hanging iron: each link falls plumb from the last and lags the body.
+function chain(L,q,n,sx,end){
+  let x=Math.round(q[0]),y=Math.round(q[1]);
+  for(let i=0;i<n;i++){
+    const nx=Math.round(x+sx*.7*(i+1)/n),big=i%2===0;
+    if(big){L.line(nx-1,y,nx-1,y+3,S[2]);L.line(nx,y,nx,y+3,S[6]);L.line(nx+1,y+1,nx+1,y+2,S[4]);}
+    else L.line(nx,y,nx,y+2,S[5]);
+    x=nx;y+=big?4:2;
+  }
+  if(end){L.poly([[x-3,y],[x+2,y],[x+3,y+5],[x-2,y+6]],G[3]);L.line(x-2,y+1,x+1,y+1,G[5]);L.line(x,y+3,x,y+4,INK);}
+}
+function pauldron(L,q,b,far,sx=0){
   const {fill,line}=pen(L,q),m=b.metal,t=b.trim;
   const d=b.design;
   if(!far){
@@ -173,6 +192,9 @@ function pauldron(L,q,b,far){
       line(S[1],x,y,x+4,y+2);line(S[5],x,y-1,x+3,y+1);line(S[3],x+3,y+1,x+2,y+3);
     }
     fill(G[4],[-8,8],[-4,6],[0,9],[-1,16],[-7,16]);line(D[1],-4,10,-4,13);
+    // The broken hauling chains swing off the back of the plate.
+    chain(L,[q[0]-17,q[1]+4],7,sx,true);
+    chain(L,[q[0]-12,q[1]+12],4,sx,false);
   }else if(d==='dead'){
     fill(I[1],[-11,-3],[-5,-9],[3,-7],[6,-1],[3,3],[2,9],[-5,7],[-6,3]);
     fill(I[2],[-10,-3],[-4,-9],[2,-7],[4,0],[-2,3],[-6,1]);
@@ -191,7 +213,6 @@ function pauldron(L,q,b,far){
     }
   }
 }
-const W=FG.wine;
 
 function palm(L,q,angle,b,far,grip,flash){
   const {fill,line,at}=pen(L,q,vec(angle)),m=b.metal;
@@ -207,13 +228,23 @@ function palm(L,q,angle,b,far,grip,flash){
   }
   // Four individual tangs emerge from the knuckle guard, with the thumb
   // folded under the palm. Outer fingers are shorter and splay away.
+  const c=b.claw||[S[1],S[3],S[4],S[5],S[6]],d=b.design;
   for(let i=0;i<4;i++){
     const y=-6+i*4,x=[21,27,26,20][i],z=y+(i-1.5)*2-(i===3?3:0);
-    fill(S[1],[1,y-2],[x-6,z-2],[x+1,z],[x-6,z+2],[2,y+2]);
-    fill(S[far?3:4],[2,y-1],[x-5,z-1],[x,z],[7,y+1]);
-    line(S[far?4:6],6,y-1,x-4,z-1);
-    line(S[far?4:5],x-4,z-1,x,z);
+    fill(c[0],[1,y-2],[x-6,z-2],[x+1,z],[x-6,z+2],[2,y+2]);
+    fill(c[far?1:2],[2,y-1],[x-5,z-1],[x,z],[7,y+1]);
+    line(c[far?2:4],6,y-1,x-4,z-1);
+    line(c[far?2:3],x-4,z-1,x,z);
     line(m[3],3,y-2,5,y+1);
+    // The outer third of each blade: drawn from the forge, or furred with rime.
+    if(d==='forge'){
+      fill(fire[1],[x-11,z-2],[x-6,z-2],[x+1,z],[x-6,z+2],[x-10,z+1]);
+      fill(fire[far?2:3],[x-9,z-1],[x-5,z-1],[x,z],[x-8,z+1]);
+      line(fire[far?3:5],x-7,z-1,x-1,z);
+    }else if(d==='wings'){
+      fill(ICE[far?3:4],[x-9,z-1],[x-5,z-1],[x,z],[x-8,z+1]);
+      line(ICE[far?5:6],x-8,z-1,x-1,z);
+    }
   }
   fill(m[1],[-8,-4],[-1,-9],[5,-8],[7,-4],[10,-3],[9,3],[6,4],[5,7],[-4,7]);
   fill(m[far?2:3],[-7,-4],[0,-8],[6,-6],[6,4],[0,5],[-5,2]);
@@ -265,11 +296,23 @@ function render(b,art,p){
     part(L=>{
       const a=T(l.root),k=T(l.knee),foot=T(l.ankle);
       segment(L,a,k,11,fur,back);
-      segment(L,k,foot,7,m,back,true);
+      // Bare hindquarters under the armoured forehand: hide shank, a knee cop and a shackle.
+      segment(L,k,foot,7,b.hide,back);
+      const s=pen(L,k,unit(k,foot));
+      s.fill(m[1],[-6,-9],[3,-10],[7,0],[3,9],[-6,8]);
+      s.fill(m[back?2:3],[-5,-8],[2,-9],[5,-1],[-4,1]);
+      s.line(m[back?3:4],-4,-8,1,-8);
+      s.line(b.trim[back?3:5],3,-9,6,0);s.line(b.trim[back?2:4],6,0,3,8);
+      s.fill(m[1],[11,-7],[16,-7],[17,7],[11,7]);
+      s.fill(m[back?2:4],[12,-6],[15,-6],[15,0],[12,0]);
+      s.line(b.trim[back?2:4],12,2,15,5);
       const {fill,line}=pen(L,foot);
-      fill(b.hide[1],[-6,-4],[3,-4],[7,-1],[12,1],[11,4],[-6,4]);
-      fill(b.hide[back?2:3],[-4,-4],[2,-3],[9,1],[3,2],[-4,1]);
-      for(let i=2;i<=9;i+=3)line(b.hide[back?2:4],i,1,i+1,3);
+      // A grasping foot: long sole, knuckled toes, the big toe set back like a thumb.
+      fill(b.hide[1],[-7,-5],[2,-6],[8,-3],[15,0],[16,4],[-10,4],[-10,1]);
+      fill(b.hide[back?2:3],[-5,-5],[2,-5],[8,-2],[13,1],[4,2],[-5,1]);
+      line(b.hide[back?3:4],-4,-4,2,-5);
+      for(let i=5;i<=13;i+=4){line(b.hide[back?2:3],i,0,i+1,1);line(b.hide[0],i+2,1,i+2,3);}
+      line(b.hide[back?1:2],-9,2,-6,3);
     });
   }
   function arm(a,back){
@@ -300,7 +343,7 @@ function render(b,art,p){
         for(let j=0;j<3;j++)line(I[2],7+j*4,-7,11+j*4,4);
       }
     });
-    part(L=>pauldron(L,sh,b,back));
+    part(L=>pauldron(L,sh,b,back,(p.lag||[0,0])[0]*2));
     part(L=>palm(L,q,a.angle,b,back,a.grip,p.flash&&!back));
   }
   arm(far,true);
@@ -308,19 +351,52 @@ function render(b,art,p){
   leg(g.ln,false);
   part(L=>{
     const u=unit(T(hip),T(chest)),{fill,line}=pen(L,T(hip),perp(u),[-u[0],-u[1]]);
+    // What trails (crest, chains, rags) lags the rib cage: the lag is screen space, the crest is spine space.
+    const lag=p.lag||[0,0],sx=lag[0]*2,sy=lag[1]*2,xa=perp(u),d=b.design;
+    // Ice and bone are stiff: they only shiver.
+    const stiff=d==='wings'||d==='dead'?.4:1;
+    const tx=Math.round((sx*xa[0]+sy*xa[1])*stiff),ty=Math.round((-sx*u[0]-sy*u[1])*stiff);
     fill(fur[1],[-15,4],[-24,-23],[-21,-36],[-11,-47],[9,-47],[23,-32],[16,-6],[8,6]);
     fill(fur[3],[-14,1],[-23,-23],[-18,-37],[-9,-44],[1,-29],[-5,-9]);
-    if(b.design==='links'){
+    fill(fur[2],[-13,0],[-21,-22],[-15,-24],[-8,-8]);
+    line(fur[4],-22,-24,-19,-35);line(fur[5],-19,-35,-12,-44);
+    for(let j=0;j<3;j++)fill(fur[2],[-16+j*4,-22+j*5],[-10+j*4,-24+j*5],[-12+j*4,-15+j*5]);
+    if(d==='links'){
       for(let j=0;j<5;j++){
-        const x=-19+j*5,y=[-35,-47,-45,-53,-42][j];
-        fill(fur[2],[x,-30],[x-6,y],[x+1,y+4],[x+7,-29]);
-        line(fur[5],x-6,y,x+1,y+5);
-        line(fur[4],x-3,y+5,x-1,y+10);
+        const x=-19+j*5,y=[-35,-47,-45,-53,-42][j]+ty,z=x+tx;
+        fill(fur[2],[x,-30],[z-6,y],[z+1,y+4],[x+7,-29]);
+        line(fur[5],z-6,y,z+1,y+5);
+        line(fur[4],z-3,y+5,x-1,y+10-ty);
+      }
+    }else if(d==='wings'){
+      // Rime: the crest has frozen into standing shards of ice.
+      for(let j=0;j<5;j++){
+        const x=-20+j*6,y=[-45,-56,-50,-59,-47][j]+ty,z=x+tx+(j-2);
+        fill(ICE[2],[x-4,-28],[z-2,y+3],[z,y],[z+3,y+5],[x+6,-27]);
+        fill(ICE[4],[x-3,-30],[z-1,y+3],[z,y+1],[x+1,-29]);
+        line(ICE[6],x-3,-33,z,y+1);
+        line(ICE[5],z+1,y+4,x+3,-36);
+      }
+      line(ICE[5],-20,-29,-13,-31);line(ICE[6],-7,-31,-1,-30);
+    }else if(d==='dead'){
+      // The spine has come through the pelt: hooked vertebral spurs.
+      for(let j=0;j<5;j++){
+        const x=-19+j*5,y=[-41,-49,-52,-50,-44][j]+ty,z=x+tx;
+        fill(I[0],[x-3,-29],[z-5,y+4],[z-3,y],[z+3,y-1],[z+1,y+7],[x+5,-28]);
+        fill(I[2],[x-2,-31],[z-4,y+4],[z-2,y+1],[z+1,y],[x+1,-31]);
+        line(I[3],z-3,y,z+2,y-1);
+        line(INK,x+3,-31,x+4,-28);
       }
     }else for(let j=0;j<4;j++){
-      const x=-17+j*6;
-      fill(fur[3],[x-5,-29],[x-6,-43+j%2*3],[x,-40],[x,-49],[x+9,-42],[x+7,-24]);
-      line(fur[5],x,-48,x+6,-43);line(fur[4],x-6,-41,x-2,-36);
+      const x=-17+j*6,z=x+tx,k=j%2*3+ty,up=d==='forge'?[3,6,4,7][j]:0;
+      fill(fur[3],[x-5,-29],[z-6,-43+k],[x,-40],[z,-49+ty-up],[z+9,-42+ty],[x+7,-24]);
+      line(fur[5],z,-48+ty-up,z+6,-43+ty);line(fur[4],z-6,-41+k,x-2,-36);
+      if(d==='forge'){
+        // The mane smoulders from the tips down.
+        fill(fire[2],[z-1,-44+ty-up],[z,-49+ty-up],[z+4,-45+ty],[z+1,-42+ty]);
+        line(fire[4],z,-48+ty-up,z+3,-45+ty);
+        line(fire[3],z-6,-42+k,z-4,-39+k);
+      }
     }
     fill(b.hide[1],[-4,-26],[12,-37],[23,-29],[16,-8],[3,-3]);
     fill(b.hide[2],[0,-30],[11,-35],[22,-27],[14,-19],[6,-18]);
@@ -330,12 +406,35 @@ function render(b,art,p){
     line(b.hide[1],12,-18,19,-21);
     line(b.hide[3],10,-16,15,-16);
     line(b.hide[3],5,-13,13,-12);
+    // Pectoral over the ribs, the belly creased under it.
+    fill(b.hide[4],[9,-32],[14,-33],[19,-29],[13,-28]);
+    line(b.hide[0],6,-24,15,-22);line(b.hide[0],15,-22,20,-25);
+    line(b.hide[1],9,-10,13,-9);
+    const {at}=pen(L,T(hip),xa,[-u[0],-u[1]]);
+    const R=q=>[Math.round(q[0]),Math.round(q[1])];
+    // The loin rag hangs from the belt in screen space and trails the hips.
+    const rag=(c,hem)=>{
+      const a=R(at(13,0)),z=R(at(0,-3)),k=Math.round(sx*.8),j=Math.round(sy*.5);
+      L.poly([z,a,[a[0]+1+k,a[1]+15+j],[a[0]-3+k,a[1]+10+j],[a[0]-6+k,a[1]+17+j],[z[0]+2+k,a[1]+11+j],[z[0]-1+k,a[1]+14+j]],c[1]);
+      L.poly([[z[0]+2,z[1]+1],[a[0]-1,a[1]+1],[a[0]-1+k,a[1]+12+j],[a[0]-4+k,a[1]+8+j],[a[0]-6+k,a[1]+13+j]],c[2]);
+      L.line(a[0]-2,a[1]+2,a[0]-2+k,a[1]+11+j,c[3]);
+      if(hem){L.line(a[0]-1+k,a[1]+14+j,a[0]+1+k,a[1]+15+j,hem);L.line(a[0]-7+k,a[1]+15+j,a[0]-6+k,a[1]+17+j,hem);}
+    };
+    rag(b.cloth,d==='forge'?fire[3]:d==='wings'?ICE[5]:0);
     fill(m[1],[-15,-12],[14,-5],[10,4],[-13,-1]);
     line(b.trim[4],-15,-11,13,-4);line(m[4],-11,-5,11,1);
-    if(b.design==='dead'){
+    fill(b.trim[3],[9,-7],[14,-6],[13,1],[8,0]);line(b.trim[5],10,-6,13,-5);
+    if(d==='dead'){
       for(let i=0;i<4;i++){
         const y=-29+i*5;
         line(I[2],0,y,12,y+4);line(I[3],12,y+4,19-i,y+1);
+      }
+    }else if(d==='links'){
+      // A hauling chain worn as a baldric, its broken end and lock swinging at the back.
+      for(let i=0;i<9;i++){
+        const x=-12+i*3,y=-42+i*4;
+        if(i%2){line(S[3],x,y,x+2,y+3);line(S[6],x+1,y,x+3,y+3);}
+        else{fill(S[1],[x-1,y-1],[x+3,y-1],[x+5,y+3],[x+1,y+4]);line(S[5],x,y,x+3,y+2);line(S[6],x,y,x+1,y);}
       }
     }else{
       fill(m[2],[-13,-42],[-7,-43],[17,-7],[10,-5]);
@@ -347,7 +446,7 @@ function render(b,art,p){
   part(L=>head(L,T(add(chest,[p.hx??17,p.hy??-4])),b,p,art));
   if(near.grip)arm(near,false);
   if(p.rock)part(L=>boulder(L,T(add(near.hand,[5,-4]))));
-  if(p.smear)F.part(L=>drawSmear(L,p.smear,T));
+  if(p.smear)F.part(L=>{for(const sm of p.smear)drawSmear(L,sm,T);});
   if(p.trail)F.part(L=>{
     const {line}=pen(L,T(near.hand));
     for(let i=-1;i<=1;i++){
@@ -378,7 +477,9 @@ const tip=p=>{
 };
 function cut(d,from,to,hit,sign=1,extra={}){
   const c=skeleton(to).near.sh;
-  return f(d,{...to,smear:arcOf(c,tip(from),tip(to),10,.1,sign)},{hit,...extra});
+  // Four blades rake together: the outer edge's band and two inner tracks.
+  const a=arcOf(c,tip(from),tip(to),9,.1,sign);
+  return f(d,{...to,smear:[a,{...a,ra:a.ra-11,rb:a.rb-11,w:4},{...a,ra:a.ra-18,rb:a.rb-18,w:3}]},{hit,...extra});
 }
 export function clips(){
   const idle=loop(key(10,{}),key(9,{c:[5,60],hy:-5}),key(10,{c:[6,60],hip:[-12,32],jaw:2}),key(9,{c:[6,59],jaw:1}));
@@ -389,7 +490,7 @@ export function clips(){
   };
   const walk=loop(...Array.from({length:8},(_,i)=>{
     const h=[0,2,0,-3][i%4];
-    return f(5,P({hip:[-11,30+h],c:[6,56+h],fn:step(i,-20,5),ff:step(i+4,-2,5),
+    return f(5,P({hip:[-11+[0,1,0,-1][i%4],30+h],c:[6+[2,0,-2,0][(i+1)%4],56+h],hy:-4+[0,1,0,-1][i%4],fn:step(i,-20,5),ff:step(i+4,-2,5),
       n:[...step(i+4,8,11),-9],a:[...step(i,35,11),-9],jaw:i%4}),{adv:5});
   }));
   const rear=P({c:[-5,65],hip:[-10,34],n:[-34,76,-69,-1],a:[34,21,-12],jaw:5,flash:1});
@@ -454,7 +555,18 @@ export function clips(){
     tell.ev='windup';
     tell.pt=tip(tell.p);
   }
-  return {idle,walk,slash,rise,slam,stab,roar,perch,hangslash,hurl,fall,land,hurt,death};
+  const all={idle,walk,slash,rise,slam,stab,roar,perch,hangslash,hurl,fall,land,hurt,death};
+  // Secondary motion: each frame carries how far the rib cage has just moved, in coarse steps, for crest, chain and rag.
+  const q=v=>Math.max(-3,Math.min(3,Math.round(v/4)));
+  for(const an of Object.values(all)){
+    const fr=an.frames,ps=fr.map(x=>x.p);
+    fr.forEach((x,i)=>{
+      const prev=i?ps[i-1]:an.loop?ps.at(-1):x.p.n[4]?H({}):rest;
+      const lag=[q(prev.c[0]-x.p.c[0]),q(x.p.c[1]-prev.c[1])];
+      if(lag[0]||lag[1])x.p={...x.p,lag};
+    });
+  }
+  return all;
 }
 export function bake(){
   const defs={};

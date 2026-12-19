@@ -82,3 +82,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   onto like a one-way platform (DOWN + jump drops through); a *landing* (switchback flights) is climbed from its foot,
   and the flight he just came down is walked under to the next one. Never stop a flight short of its floor or stand
   a step at its foot.
+- **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
+  fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
+  and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord
+  still alive. Try one with `?play=new&name=666`.

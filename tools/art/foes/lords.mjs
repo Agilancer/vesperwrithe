@@ -1,24 +1,22 @@
+import {guard} from './_gatehouse.mjs';
 // The great of Phobos (atlas foe_lords; behaviour src/foes/lords.js): knight-captains of Velscour's blood-red host in
 // full plate with the two-handed sword, the duellist duke of the Duke's Row with rapier and dagger, the standard-bearer
 // of General Varkoth's Iron Ward (grey and gold) who plants the standard and rallies the Ward round it, a lich in robes
 // and rot who floats above the ground, the black knight with a great axe, the Chain Duke's champion with ball and
-// chain, and the skull knights of the Ossuary Guard in white plate. Every one is painted on the plate rig, one file
+// chain, and the skull knights of the Ossuary Guard in white plate. The three knights use _gatehouse.mjs, the others one file
 // each (_<kind>.mjs), and baked in this family's form through _plated.mjs; the lich's bolt is painted below.
 import { PH, bakeFamily, ball, glow, VOID } from './_phobos.mjs';
 import { Img } from '../px.mjs';
 import { bakePlated, keepTone } from './_plated.mjs';
-import { kind as knightcaptain } from './_knightcaptain.mjs';
-import { kind as blackknight } from './_blackknight.mjs';
-import { kind as skullknight } from './_skullknight.mjs';
 import { kind as chainchampion } from './_chainchampion.mjs';
 import { kind as standardbearer } from './_standardbearer.mjs';
 import { kind as duellistduke } from './_duellistduke.mjs';
 import { kind as lich } from './_lich.mjs';
 
 export const PLATE = {};
-PLATE.knightcaptain = knightcaptain();
-PLATE.blackknight = blackknight();
-PLATE.skullknight = skullknight();
+PLATE.knightcaptain = guard('knightcaptain');
+PLATE.blackknight = guard('blackknight');
+PLATE.skullknight = guard('skullknight');
 PLATE.chainchampion = chainchampion();
 PLATE.standardbearer = standardbearer();
 PLATE.duellistduke = duellistduke();

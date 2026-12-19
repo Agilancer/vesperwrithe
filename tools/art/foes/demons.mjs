@@ -30,6 +30,7 @@ function impDraw(k, p) {
     return;
   }
   const sh = add(c, [1, -4.5]), tl = p.tl || 0, lg = p.lg || 0;
+  k.F.g = {hip:add(c,[0,3]), neck:sh, armN:{hand:add(sh,[7,2])}};
   const arm = (far, an) => { const s = add(sh, [far ? 1.5 : -0.5, 0]), el = add(s, dir(an[0]), 4.5), h = add(el, dir(an[0] + an[1]), 4.5); k.tube([s, el, h], [2.6, 2.2, 2], R, { b: far ? -0.25 : 0 }); k.ball(h, 1.4, 1.4, R, { i: far ? 2 : 3 }); return h; };
   const leg = (far) => { const r = add(c, [far ? -1 : 1, 3.5]), kn = add(r, [2 + lg, 3]), f = add(kn, [-1 + lg * 1.5, 3.5]); k.tube([r, kn, f], [2.6, 2, 1.6], R, { b: far ? -0.25 : 0 }); k.dot(add(f, [0.5, 0.8]), E.hell[far ? 1 : 2], 2, 2); };
   k.part(() => wing(k, add(sh, [-2, -1]), wa + 10, ch * 0.9, R, { kind: 'membrane', R2: W, span: [6, 8], depth: 7, side: trail(wa + 10), far: true }), { sep: R[0] });

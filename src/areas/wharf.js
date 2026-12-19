@@ -159,9 +159,10 @@ const ROOM = {
     K.candles(23, 6, 110);
     K.ent('sign', 26, 23, { text: 'THE SILT SUMP IS UNDER THIS FLAP.' });
     K.foe('drowned', 101, 23);
+    K.foe('chainback', 66, 23);   // broke its mooring chain: between the gangway and the piers
   },
   // The Silt Sump: the bottom of the wharf, a sunk hulk's deck under the piles' flap and crates up her west side and a gangway down her east
-  // into the silt; the font's door on a shelf at the east end, only ever dropped from. What went down with her at the west end, and the bruiser who dives for it.
+  // into the silt; the font's door on a shelf at the east end, only ever dropped from. What went down with her at the west end, and the bruiser who dives for it; an ironsting has her ballast.
   wharf_b(r, K) {
     B(K, 'wh_mussel_bed', 'wh_ceil_hull', 'wh_hull_ribs'); K.air(1, 2, 118, 22).solid(1, 2, 44, 9).solid(78, 2, 118, 11);
     K.plat(46, 49, 20, 'whp_fish_crates').plat(50, 53, 17, 'whp_fish_crates').pole(46.3, 20, 23, RAIL).pole(49.4, 20, 23, RAIL).pole(50.6, 17, 23, RAIL).pole(53.3, 17, 23, RAIL).solid(54, 14, 66, 14).down(67, 14, 9); ladder(K, 60, 14);
@@ -171,7 +172,8 @@ const ROOM = {
       .prop('sw_name_board', 72, 10).prop('sw_cleat_hank', 20, 16).prop('sw_mooring_ring', 94, 17).prop('sx_wrack_mound', 38, 23).prop('sx_crate_corner', 76, 23).prop('sx_shells_stones', 12, 20).prop('extras/ex_weed_beard', 44, 12).prop('extras/ex_seep_crack', 80, 16).prop('extras/ex_salt_bloom', 104, 16);
     K.candles(20, 4); K.candles(17, 114);
     K.ent('chest', 8, 20, { item: 'gold', id: r.id }).ent('sign', 110, 17, { text: 'THE SUMP. NO WAY BACK UP TO THIS DOOR.' });
-    K.foe('bruiser', 26, 23).foe('drowned', 94, 23);
+    K.foe('bruiser', 26, 23);
+    K.foe('ironsting', 90, 23);   // it nests in her ballast, under the low deck at the east end: the drop from the font's shelf lands short of it
   },
   // The sluice culvert: between the tower's foot and the far wayring. A leaf of the sluice shuts it; the great wheel
   // lifts it. What the keepers left is seen through its bars.

@@ -123,11 +123,34 @@ const SKULL = names('lo_skull', 4);
 
 // ------------------------------------------------------------------------------------------ the kinds' own drill
 const B = {};
+// Alternate high and low lines. Punish a retreat with a committed thrust,
+// and catch a jump with the rising cut. Keep the facing locked after the tell.
+const forms = {
+  knightcaptain: ['attack', 'impale', 'rising', 'reap'],
+  blackknight: ['rising', 'reap', 'attack', 'impale'],
+  skullknight: ['impale', 'attack', 'reap', 'rising'],
+};
+function duel(e, F, cd) {
+  const list = forms[e.kind];
+  if (!list) { play(e, F, 'attack'); e.cd = F.irnd(...cd); return; }
+  const turn = e.form || 0, distance = Math.abs(F.dx(e));
+  let move = list[turn % list.length];
+  if (!F.p.onGround && F.dy(e) < -10) move = 'rising';
+  else if (distance > reach(e, F, move) + 2 && list.includes('impale')) move = 'impale';
+
+  if (move === e.lastForm) move = list[(list.indexOf(move) + 1) % list.length];
+  if (distance < 35) move = 'check';
+  play(e, F, move);
+  if (e.anim !== move) return;
+  e.form = turn + 1; e.lastForm = move;
+  e.cd = F.irnd(...cd);
+}
+
 const melee = (cd, o = {}) => (e, F) => {
   if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), r = reach(e, F, 'attack');
   if (o.first && o.first(e, F, adx)) return;
   if (close(e, F, r - (o.slack ?? 6))) return; F.face(e);
-  if (e.cd <= 0 && level(e, F, o.up ?? 40) && adx < r + 4) { play(e, F, 'attack'); e.cd = F.irnd(cd[0], cd[1]); }
+  if (e.cd <= 0 && level(e, F, o.up ?? 40) && adx < r + 4) duel(e, F, cd);
 };
 // a charge: braced (the tell), then head down at the run until past him, at a wall, or spent
 const charger = (e, F, adx) => { if (e.cd2 <= 0 && adx > 110 && adx < 260 && level(e, F, 30)) { F.face(e); play(e, F, 'brace', 'brace'); e.cd2 = F.irnd(240, 360); return true; } return false; };

@@ -23,28 +23,54 @@ const coil=[-169,-157,-128,-99,-68,-34,1,24,55];
 const plunge=[-97,-70,-39,-20,-2,14,37,55,80];
 const aim=[-135,-109,-78,-47,-21,2,18,24,18];
 const folded=[-186,-183,-168,-164,-148,-126,-84,-59,9];
+// The metasoma tapers from a thick root to the last narrow ring, and the
+// telson is the biggest thing on its end: a brass vesicle and a hooked sting.
+const girth=[12,11,10,9,8,7,7,6];
+function chain(a,q){
+  const out=[q];
+  for(let j=0;j<8;j++)out.push(q=add(q,vec(a[j]),20));
+  out.push(add(q,vec(a[8]),28));
+  return out;
+}
+// The path the sting has just cut, as one hard-edged wedge.
+function streak(L,P,from,to,root){
+  const pts=[];
+  for(let i=0;i<=8;i++)pts.push(P(chain(between(from,to,i/8),root)[9]));
+  const side=k=>pts.map((q,i)=>{
+    const u=unit(pts[Math.max(0,i-1)],pts[Math.min(8,i+1)]),w=i*1.25*k;
+    return [q[0]-u[1]*w,q[1]+u[0]*w];
+  });
+  const wedge=(c,k,n)=>L.poly([...side(k).slice(n),...side(-k*.4).slice(n).reverse()],c);
+  wedge(V[2],1,0);
+  wedge(V[3],.7,2);
+  wedge(V[5],.3,4);
+  for(let i=5;i<8;i++)L.line(...pts[i].map(Math.round),...pts[i+1].map(Math.round),V[5]);
+}
 function tail(part,p,barbOnly=false){
-  const a=p.tail||rest;
-  let q=[-38,-33+p.y];
+  // `still`: the tail holds its place over a body that rocks under it, so a
+  // tell's glint and the venom's mouth stay where the fight expects them.
+  const a=p.tail||rest,root=p.still?[-38,-33]:[-38+p.bx,-33+p.y];
+  let q=root;
   for(let j=0;j<8;j++){
-    const u=vec(a[j]),w=j<2?10:j<5?9:7;
+    const u=vec(a[j]),h=girth[j],d=h-2;
     if(!barbOnly)part(q,(L,o)=>{
       const {fill,line}=lit(L,o,u);
-      fill(S[1],[-3,3],[1,-6],[10,-w],[16,-6],[21,-4],[21,4],[13,w],[4,w-1]);
-      fill(S[3],[0,1],[3,-4],[12,-6],[17,-3],[15,4],[7,w-2]);
-      fill(T[3],[1,3],[6,0],[14,1],[16,5],[12,w],[4,w-1]);
-      fill(T[4],[4,w-2],[11,3],[17,4],[12,w-1]);
-      line(S[6],4,w-1,12,w-1);
-      line(T[1],4,2,11,-3);
-      fill(G[2],[15,-4],[22,-4],[23,2],[17,4]);
-      line(G[4],17,2,21,2);
-      line(G[3],16,-5,17,4);
-      line(G[5],17,5,13,w);
+      fill(S[1],[-3,3],[1,-d],[10,-d-1],[16,-d],[21,-d+2],[21,h-5],[13,h],[4,h-1]);
+      fill(S[3],[0,1],[3,-d+2],[12,-d+1],[17,-d+3],[15,4],[7,h-2]);
+      line(S[2],4,-d+1,13,-d);
+      fill(T[3],[1,3],[6,0],[14,1],[16,h-4],[12,h],[4,h-1]);
+      fill(T[4],[4,h-2],[11,3],[17,h-4],[12,h-1]);
+      line(S[6],4,h-1,12,h-1);
+      line(T[1],4,2,11,-2);
+      fill(G[2],[15,-d+2],[22,-d+2],[23,h-6],[17,h-4]);
+      line(G[4],17,1,21,1);
+      line(G[3],16,-d+1,17,h-4);
+      line(G[5],17,h-3,13,h);
       line(G[2],1,-3,2,4);
-      line(G[5],2,4,5,w-2);
+      line(G[5],2,4,5,h-2);
       if(j%2===0){
-        fill(G[3],[3,w-1],[8,w+6],[9,w+2],[14,w-1]);
-        line(I[2],5,w,8,w+6);
+        fill(G[3],[3,h-1],[8,h+6-(j>>1)],[9,h+2],[14,h-1]);
+        line(I[2],5,h,8,h+6-(j>>1));
       }
       const charge=(p.charge??0)>j;
       line(charge?V[5]:V[3],6,0,10,-2);
@@ -53,66 +79,101 @@ function tail(part,p,barbOnly=false){
     q=add(q,u,20);
   }
   const u=vec(a[8]);
+  if(p.smear)part(q,(L,o)=>streak(L,x=>add(o,[x[0]-q[0],x[1]-q[1]]),p.smear[0],p.smear[1],root));
   part(q,(L,o)=>{
     const {fill,line}=lit(L,o,u);
-    fill(G[2],[-4,3],[0,-7],[7,-9],[15,-4],[17,4],[10,8],[1,7]);
-    fill(G[4],[-2,4],[3,0],[12,2],[13,6],[3,8]);
-    line(G[6],2,7,9,7);
-    fill(INK,[1,0],[6,-7],[14,-3],[11,3],[6,5]);
-    fill(V[p.charge?4:3],[3,0],[6,-5],[12,-3],[10,2],[6,3]);
+    fill(G[1],[-5,2],[-2,-8],[6,-11],[14,-8],[18,0],[16,7],[9,11],[0,10],[-4,6]);
+    fill(G[2],[-4,2],[-1,-7],[6,-10],[13,-7],[17,0],[15,6],[9,10],[0,9]);
+    fill(G[4],[-2,5],[3,1],[13,3],[14,6],[8,10],[1,9]);
+    fill(G[5],[1,8],[5,5],[12,6],[8,9]);
+    line(G[6],2,9,8,9);
+    line(G[3],-2,-6,5,-9);
+    fill(INK,[1,0],[6,-8],[14,-4],[12,3],[6,5]);
+    fill(V[p.charge?4:3],[3,0],[6,-6],[12,-4],[10,2],[6,3]);
+    fill(V[p.charge?5:4],[5,0],[7,-3],[10,-2],[9,1]);
     line(V[5],5,1,9,2);
-    fill(I[1],[12,5],[15,-4],[21,-3],[28,0],[18,1]);
-    line(I[3],13,4,20,0);
-    line(p.charge?V[5]:I[2],20,0,28,0);
+    fill(I[0],[12,7],[15,-6],[21,-6],[26,-3],[28,0],[23,1],[18,4]);
+    fill(I[1],[14,5],[16,-4],[21,-4],[25,-2],[27,0],[20,1]);
+    line(I[3],15,4,21,1);
+    line(I[2],21,0,26,0);
+    line(p.charge?V[5]:I[3],23,0,28,0);
     if(p.charge>=8){
       line(V[4],25,-2,25,3);
       line(V[5],22,0,29,0);
     }
-    if(p.smear){
-      fill(V[3],[10,5],[24,4],[28,0],[-14,15]);
-      line(V[5],-6,13,27,1);
-      line(V[4],15,1,28,0);
-      line(V[5],18,0,27,-1);
-    }
   });
   return add(q,u,28).map(Math.round);
 }
-function limb(L,a,b,w,far){
+// Chitin: blue-black, one cold edge along the lit side, a teal sheen under it.
+function bone(L,a,b,w0,w1,far){
   const n=Math.hypot(b[0]-a[0],b[1]-a[1]);
   const {fill,line}=lit(L,a,unit(a,b)),k=far?1:0;
-  fill(S[1],[-2,1],[3,-w],[n-2,-w+2],[n+2,0],[n-3,w-1],[4,w]);
-  fill(T[3-k],[1,1],[5,-2],[n-3,0],[n-4,w-1],[4,w]);
-  line(S[5-k],4,w,n*.7,w-1);
-  line(G[3-k],n-5,-w+2,n-5,w-1);
-  line(G[5-k],n-5,1,n-5,w-1);
-  line(S[2],6,-2,n-8,-1);
+  fill(S[1],[-2,0],[0,-w0],[n,-w1],[n+2,0],[n,w1],[0,w0]);
+  fill(S[2-k],[0,-w0+1],[n,-w1+1],[n,w1-1],[0,w0-1]);
+  fill(S[3-k],[0,-w0+2.4],[n,-w1+1.8],[n,w1-1],[0,w0-1]);
+  fill(S[4-k],[1,w0-2.2],[n-1,w1-1.8],[n-1,w1-1],[1,w0-1]);
+  line(S[6-k-k],2,w0-1,n*.55,mix(w0,w1,.55)-1);
+}
+// The pedipalp arms wear the same plate as the back.
+function plate(L,a,b,w,far,e=w){
+  const n=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const {fill,line}=lit(L,a,unit(a,b)),k=far?1:0;
+  fill(S[1],[-2,1],[3,-w],[n-2,-e+2],[n+2,0],[n-3,e-1],[4,w]);
+  fill(S[3-k],[0,0],[4,-w+1],[n-3,-e+3],[n,0],[n-4,e-2],[4,w-1]);
+  fill(T[3-k],[1,1],[5,-1],[n-3,0],[n-4,e-1],[4,w]);
+  fill(T[4-k],[5,w-2],[n*.6,mix(w,e,.6)-2.4],[n*.6,mix(w,e,.6)-1],[5,w]);
+  line(S[5-k],4,w,n*.7,mix(w,e,.7)-.6);
+  line(G[3-k],n-5,-e+2,n-5,e-1);
+  line(G[5-k],n-5,1,n-5,e-1);
+}
+function knuckle(L,q,r,far){
+  const {fill,line}=pen(L,q),d=far?1:0;
+  fill(S[1],[-r-1,0],[-1,-r-1],[r,-r],[r+1,1],[1,r+1],[-r,r]);
+  fill(G[3-d],[-r,0],[-1,-r],[r-1,-r+1],[r,1],[0,r],[-r+1,r-1]);
+  fill(G[4-d],[-r+1,-1],[-1,-r+1],[r-2,-r+2],[0,0]);
+  line(G[6-d],-r+1,-2,-1,-r+1);
+}
+// Four walking legs a side, all hung from the prosoma: the first reaches
+// forward, the last trails back the length of the abdomen. Each is a
+// femur up to a high knee, a long tibia down, and a short clawed tarsus.
+const HIP=[-7,1,9,17],FOOT=[-55,-32,22,42],FEM=[30,25,17,20],TIB=[42,36,24,28],PHASE=[0,10,4,14];
+function knee(a,b,l1,l2,s){
+  const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.min(l1+l2-.5,Math.max(Math.abs(l1-l2)+.5,Math.hypot(dx,dy)));
+  const u=[dx/Math.hypot(dx,dy),dy/Math.hypot(dx,dy)],k=(d*d+l1*l1-l2*l2)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-k*k));
+  const n=[-u[1],u[0]],m=n[1]-.6*s*n[0]>0?[-n[0],-n[1]]:n;
+  return [a[0]+u[0]*k+m[0]*h,a[1]+u[1]*k+m[1]*h];
 }
 function legs(part,p,far){
-  for(let j=0;j<4;j++){
-    const t=(p.step+j*5+(far?8:0))%16;
-    const x=-29+j*17+(far?7:0),s=j<2?-1:1;
-    const h=p.dead?0:Math.max(0,-Math.sin(t*Math.PI/8))*6;
+  for(const j of [1,2,0,3]){
+    const t=(p.step+PHASE[j]+(far?8:0))%16,s=j<2?-1:1,o=far?6:0;
+    const lift=p.gait?Math.max(0,-Math.sin(t*Math.PI/8))*6:0;
     const z=Math.abs(8-t)-4;
-    const knee=[x+s*(12+p.dead*6)+z*.4,-29-h*.5+p.dead*17+p.y*.25];
-    const ankle=[x+s*20+z,-10-h+p.dead*5];
-    part([x,-21+p.y],(L,q)=>{
-      const k=add(q,[knee[0]-x,knee[1]+21-p.y]),a=add(q,[ankle[0]-x,ankle[1]+21-p.y]);
-      limb(L,q,k,5,far);
-      limb(L,k,a,4,far);
-      const {fill,line}=pen(L,a,[s,0],[0,1]),d=far?1:0;
-      const y=9-p.dead*5;
-      fill(S[2],[-3,0],[2,-3],[3,4],[-3,y]);
-      line(I[2-d],2,0,-3,y);
-      line(G[4-d],-2,1,2,2);
-      const cap=pen(L,k,[s,0],[0,1]);
-      cap.fill(S[3-d],[-5,-2],[0,-7],[9,-8],[5,0],[2,5],[-3,3]);
-      cap.line(G[5-d],-1,-6,8,-8);
-      cap.line(T[4-d],-3,-2,2,1);
-    });
+    const hip=[HIP[j]+o+p.bx,-25+p.y+(far?-2:0)];
+    const toe=[FOOT[j]+o*1.5+z+s*p.dead*11,-1-lift];
+    const ank=[toe[0]-s*4,toe[1]-7+p.dead*3];
+    const kn=knee(hip,ank,FEM[j],TIB[j],s);
+    part(hip,(L,q)=>{
+      const at=v=>add(q,[v[0]-hip[0],v[1]-hip[1]]).map(Math.round);
+      const H=at(hip),K=at(kn),A=at(ank),T=at(toe);
+      bone(L,A,T,2.2,1.2,far);
+      L.line(T[0]-s,T[1]-2,T[0]+s,T[1],I[far?1:2]);
+      L.px(T[0]+s,T[1],I[far?2:3]);
+      plate(L,K,A,4,far,3);
+      plate(L,H,K,5,far,4.4);
+      knuckle(L,K,3,far);
+      if(!far){
+        const c=pen(L,H);
+        c.fill(S[1],[-6,-2],[-2,-6],[4,-5],[7,0],[4,5],[-3,5]);
+        c.fill(S[3],[-5,-2],[-2,-5],[4,-4],[6,0],[3,4],[-3,4]);
+        c.fill(S[4],[-4,-2],[-2,-4],[2,-4],[0,-1]);
+        c.line(S[6],-3,-3,-1,-4);
+        c.line(G[4],-2,4,3,4);
+      }
+    },true);
   }
 }
 function shell(part,p){
-  part([0,-34+p.y],(L,q)=>{
+  part([p.bx,-34+p.y],(L,q)=>{
     const {fill,line}=pen(L,q);
     fill(S[1],[-46,-2],[-40,-12],[-18,-19],[20,-16],[37,-8],[33,11],[15,17],[-23,16],[-42,9]);
     fill(G[2],[-36,2],[-9,9],[24,5],[14,16],[-13,18],[-33,12]);
@@ -158,7 +219,7 @@ const skull=grid([
 '........1abbaaakk',
 ],{...S,k:INK,a:G[1],b:G[3],c:G[4],d:G[5],e:I[2],r:E[2],R:E[4],F:E[5]});
 function face(part,p){
-  part([17,-42+p.y],(L,q)=>{
+  part([17+p.bx,-42+p.y],(L,q)=>{
     const {fill,line}=pen(L,q);
     for(const x of [9,17]){
       fill(I[1],[x,11],[x+5,10],[x+10,17],[x+8,23],[x+5,17],[x,16]);
@@ -179,15 +240,24 @@ function face(part,p){
 // The foreground claw is re-used above Straker for the actual restraint.
 function claw(part,p,far){
   const wrist=[p.x+(far?11:0),p.h+(far?-13:0)];
-  const sh=[far?23:13,-24+p.y];
+  const sh=[(far?23:13)+p.bx,-24+p.y];
   const el=ikp(sh,wrist,25,23,far?-1:1).mid;
   el[1]=Math.min(-9,el[1]);
   part(sh,(L,q)=>{
     const k=add(q,[el[0]-sh[0],el[1]-sh[1]]);
-    limb(L,q,k,6,far);
-    limb(L,k,add(q,[wrist[0]-sh[0],wrist[1]-sh[1]]),5,far);
+    plate(L,q,k,6,far);
+    plate(L,k,add(q,[wrist[0]-sh[0],wrist[1]-sh[1]]),5,far);
+    knuckle(L,k,3,far);
   });
   const d=far?1:0;
+  // What the closing fingers have just swept, cut hard.
+  if(p.shut&&!far)for(const s of [1,-1])part(add(wrist,[10,5*s]),(L,q)=>{
+    const arc=(r,c)=>Array.from({length:6},(_,i)=>add(q,vec(s*mix(p.shut,p.open,i/5)),r-(c?i:0)));
+    L.poly([...arc(39),...arc(26,1).reverse()],I[1]);
+    L.poly([...arc(39).slice(2),...arc(31,1).slice(2).reverse()],I[2]);
+    const e=arc(39).map(v=>v.map(Math.round));
+    for(let i=2;i<5;i++)L.line(...e[i],...e[i+1],I[3]);
+  });
   for(const s of [1,-1]){
     const u=vec(s*p.open+(far?-7:0));
     part(add(wrist,[10,5*s]),(L,q)=>{
@@ -228,8 +298,8 @@ function claw(part,p,far){
 const close={x:48,h:-26,open:0};
 function render(p,front=false){
   const F=new Frame(384,182,194,162);
-  const part=(q,fn)=>F.part(L=>fn(L,F.P(q)),{sep:INK});
-  const body={x:34,h:-20,open:9,y:0,step:0,dead:0,...p};
+  const part=(q,fn,all)=>F.part(L=>fn(L,F.P(q)),{sep:INK,sepAll:!!all});
+  const body={x:34,h:-20,open:9,y:0,step:0,dead:0,bx:0,...p};
   if(!front){
     legs(part,body,true);
     claw(part,body,true);
@@ -248,28 +318,37 @@ const cycle=frames=>({loop:true,frames});
 function clips(){
   const breathe=t=>({y:Math.round(Math.sin(t)*2),open:9+Math.round(Math.cos(t)*3),
     tail:rest.map((a,j)=>a+Math.round(Math.sin(t-j*.32)*2))});
+  // On the move the whole tail rides the stride, the sting swinging widest,
+  // and the claws are carried one up, one down.
+  const scuttle=step=>{
+    const t=step*Math.PI/8;
+    return {step,gait:1,y:Math.round(Math.sin(t*2)*1.4),open:10+Math.round(Math.cos(t)*4),h:-20+Math.round(Math.sin(t)*2),
+      x:34+Math.round(Math.cos(t)),tail:rest.map((a,j)=>a+Math.round(Math.sin(t-j*.5)*(1.5+j*.5)))};
+  };
   const tell={ev:'tell',pt:'tip'};
   const snap={...close,x:51,open:6,tail:coil};
+  const flinch=rest.map((a,j)=>a-3-j*4);
+  const whip=[between(rest,plunge,.2),between(rest,plunge,.67)],drive=[between(rest,plunge,.55),plunge];
   return {
     idle:cycle(Array.from({length:8},(_,i)=>f(6,breathe(i*Math.PI/4)))),
-    walk:cycle(Array.from({length:16},(_,step)=>f(1,{...breathe(step*Math.PI/8),step}))),
-    claw:clip(f(6,{open:16,x:31,h:-19}),f(6,{open:24,x:30,h:-18,tail:between(rest,coil,.5)}),
-      f(16,{x:33,h:-19,open:27,tail:coil,flash:true},tell),
-      f(3,{x:45,h:-26,open:20,tail:coil},{ev:'snap'}),
-      f(4,snap,{hit:[44,-42,53,32]}),f(7,{...snap,open:0})),
-    sting:clip(f(8,{...close,tail:coil}),f(8,{...close,tail:between(coil,rest,.6),charge:4},tell),
-      f(12,{...close,tail:rest,charge:8}),f(2,{...close,tail:between(rest,plunge,.33),charge:8}),
-      f(2,{...close,tail:between(rest,plunge,.67),charge:8,smear:true}),
-      f(4,{...close,tail:plunge,smear:true,charge:8},{hit:[65,-46,15,19]}),
+    walk:cycle(Array.from({length:16},(_,step)=>f(1,scuttle(step)))),
+    claw:clip(f(6,{open:16,x:31,h:-19,bx:-1}),f(6,{open:24,x:28,h:-21,bx:-3,y:1,tail:between(rest,coil,.5)}),
+      f(16,{x:28,h:-24,open:31,bx:-5,y:2,tail:coil,flash:true,still:1},tell),
+      f(3,{x:45,h:-26,open:20,bx:3,tail:coil,shut:31},{ev:'snap'}),
+      f(4,{...snap,bx:5,shut:20},{hit:[44,-42,53,32]}),f(7,{...snap,open:0,bx:3})),
+    sting:clip(f(8,{...close,tail:coil,bx:-2}),f(8,{...close,tail:between(coil,rest,.6),charge:4,bx:-2,y:1,still:1},tell),
+      f(12,{...close,tail:rest,charge:8,bx:-3,y:2}),f(2,{...close,tail:between(rest,plunge,.33),charge:8}),
+      f(2,{...close,tail:between(rest,plunge,.67),charge:8,smear:whip}),
+      f(4,{...close,tail:plunge,smear:drive,charge:8},{hit:[65,-46,15,19]}),
       f(5,{...close,open:14,tail:between(rest,plunge,.82)}),
       f(6,{x:43,h:-22,open:19,tail:between(rest,plunge,.36)})),
-    shoot:clip(f(6,{tail:coil,charge:2}),f(6,{tail:between(coil,aim,.35),charge:4}),
-      f(8,{tail:between(coil,aim,.7),charge:6},tell),f(14,{tail:aim,charge:8}),
-      f(3,{tail:aim,charge:9,open:15},{ev:'venom',pt:'tip'}),
-      f(4,{tail:between(rest,aim,.74),open:14}),f(6,{tail:between(rest,aim,.4)})),
+    shoot:clip(f(6,{tail:coil,charge:2}),f(6,{tail:between(coil,aim,.35),charge:4,bx:-1}),
+      f(8,{tail:between(coil,aim,.7),charge:6,bx:-2,y:1,still:1},tell),f(14,{tail:aim,charge:8,bx:-3,y:2,x:31,h:-17}),
+      f(3,{tail:aim,charge:9,open:15,bx:-6,y:1,still:1},{ev:'venom',pt:'tip'}),
+      f(4,{tail:between(rest,aim,.74),open:14,bx:-4}),f(6,{tail:between(rest,aim,.4),bx:-1})),
     recover:clip(f(6,{x:35,h:-19,open:12}),f(10,{})),
-    hurt:clip(f(4,{tail:coil,x:26,open:20,y:3}),f(5,{open:14,y:2}),f(5,{})),
-    death:clip(f(6,{tail:coil,x:28,h:-24,open:18}),f(5,{y:5,dead:.35,tail:between(rest,folded,.25)}),
+    hurt:clip(f(4,{tail:flinch,x:23,h:-28,open:24,y:3,bx:-6}),f(5,{open:14,y:2,bx:-3,x:29,h:-23,tail:between(flinch,rest,.6)}),f(5,{})),
+    death:clip(f(6,{tail:flinch,x:25,h:-30,open:26,bx:-5,y:-2}),f(5,{y:5,dead:.35,bx:-2,open:18,tail:between(rest,folded,.25)}),
       f(5,{dead:.65,y:9,tail:between(rest,folded,.55)}),f(4,{y:13,dead:1,h:-14,open:0,tail:folded}),
       f(5,{y:10,dead:.8,h:-16,open:0,tail:between(rest,folded,.87)}),f(27,{y:13,dead:1,h:-14,open:0,tail:folded})),
   };
@@ -287,7 +366,7 @@ export function bake(){
   });
   const F=render(close,true);
   b.atlas.add('clasp',F.img,{ox:F.ox,oy:F.oy});
-  const hit=render({...close,tail:plunge,charge:8,smear:true},true);
+  const hit=render({...close,tail:plunge,charge:8,smear:[between(rest,plunge,.55),plunge]},true);
   b.atlas.add('pierce',hit.img,{ox:hit.ox,oy:hit.oy});
   return b;
 }

@@ -67,6 +67,7 @@ const ROOM = {
     K.ent('sign', 20, 23, { text: 'LYCH ROW. THE DEAD OF PHOBOS LIE EAST OF THIS GATE. THE LANTERN WATCH KEEPS THE ROWS.' }).ent('sign', 52, 23, { text: 'THE BONE-HOLE.' }).ent('brazier', 60, 23).ent('brazier', 102, 23);
     K.ent('vessel', 130, 17, { what: 'life', id: r.id });   // on the pent roof, in sight from the row
     K.foe('risen', 38, 23).foe('boneguard', 84, 19).foe('gravehound', 110, 23);
+    K.foe('duskrend', 146, 23);   // a duskrend out of the Rookeries hunts the dark end of the row, under the yews
   },
   // The Charnel Gate's lodge: quiet. The Ashwardens' gate east to the Mages' Rise, the fee board, the watch box; the
   // flap of the Sunken Way in its floor.
@@ -100,6 +101,7 @@ const ROOM = {
       .prop('sf_grave_rail', 108, 23).prop('sf_grave_lantern', 104, 23).prop('extras/ex_grave_lantern', 46, 23).prop('sx_toppled_board', 74, 17).prop('sx_clods', 62, 17).prop('extras/ex_frost_hollow', 34, 23);
     K.ent('sign', 24, 23, { text: 'THE YEW WALK.' }).ent('sign', 47, 23, { text: 'THE TIERS. CLIMBED FROM THE CHARNEL GATE.' }).ent('chest', 51, 23, { item: 'gold', id: r.id });
     K.foe('gravehound', 34, 23).foe('bonewitch', 76, 17).foe('risen', 66, 17);
+    K.foe('pestwarden', 41, 23);   // one of the Charnel Watch walks the avenue under the tiers
   },
   // The Bone-Hole: the charnel house's undercroft, where the rows are emptied to. The coffin loft under the flap and
   // the steps of stacked coffins to it; a low vault east to the Range, the crypt's flap in its floor.
@@ -162,7 +164,8 @@ const ROOM = {
       .prop('extras/ex_flint_moss', 4, 60).prop('extras/ex_damp_stain', 34, 40).prop('sx_flint_rubble', 12, 73);
     K.candles(73, 4); K.candles(48, 3);
     K.ent('chest', 19, 70, { item: 'gold', id: r.id });
-    K.foe('boneguard', 17, 70).foe('bonewitch', 24, 67);
+    K.foe('bonewitch', 24, 67);
+    K.foe('knellwarden', 14, 73);   // the garrison keeps the foot of the way, before the postern over the Barracks
   },
   // The Terrace of Mausolea: the rich dead, over the walk. Two tombs walked over by their roofs, a hoist's cradle
   // between them; the Yew Walk's ladder comes up in its floor, the Pyre House stands at its east end and the bell
@@ -192,7 +195,7 @@ const ROOM = {
       .prop('extras/ex_pyre_cresset', 37, 40).hang('sc_ember_pot', 34, 2).hang('sc_pall_pole', 8, 25);
     K.candles(48, 3, 20);
     K.ent('chest', 8, 23, { item: 'gold', id: r.id });
-    K.foe('necromancer', 30, 45).foe('boneguard', 20, 48);
+    K.foe('necromancer', 30, 45).foe('pestwarden', 9, 48);   // one of the Charnel Watch keeps the burning floor
   },
   // The Sexton's Bell Tower: three storeys. Two flights and a landing from the terrace's door to the Warden's; the
   // ringers' ladder on up through their floor to the passing bell and what the ringers keep. Its foot has a trap, down onto Lych Row.
@@ -206,7 +209,8 @@ const ROOM = {
       .prop('sw_watch_lantern', 30, 36).prop('extras/ex_crook_lantern', 36, 56).prop('extras/ex_damp_stain', 28, 30).prop('extras/ex_flint_moss', 4, 70);
     K.candles(73, 28); K.candles(23, 22, 36); K.candles(48, 4);
     K.ent('chest', 20, 36, { item: 'gold', id: r.id });   // on the ringers' half-landing
-    K.foe('necromancer', 33, 23).foe('boneguard', 27, 23);
+    K.foe('necromancer', 33, 23);
+    K.foe('knellwarden', 24, 23);   // a knell-warden of the garrison stands the ringers' floor, under the passing bell
   },
   // The Warden's lodge: quiet. His door west, the tower's east; a sleeping loft up a coffin and a press, and the font
   // through the flap over it.

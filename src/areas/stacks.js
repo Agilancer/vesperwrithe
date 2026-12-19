@@ -47,7 +47,7 @@ const ROOM = {
     for (const x of [14, 40, 66]) K.hang('candle_beam', x, 2);
     K.candles(48, 18, 34, 72); K.candles(23, 16, 54, 74);
     K.ent('save', 8, 23, { id: r.id });   // a font on the west gallery: the first rest in the stacks
-    K.foe('folio', 40, 14).foe('folio', 24, 38);
+    K.foe('folio', 40, 14).foe('hellcoil', 18, 48);   // a Hellcoil come up from the chapel crypt lairs among the card banks, under the walk
   },
   // The Long Stacks: three screens of ranked cases, low ones to climb over, the night lamps burning down their length.
   // A ward is on the lamps the first time he walks it.
@@ -70,6 +70,7 @@ const ROOM = {
     K.prop('bindery_press', 30, 23).prop('sewing_frame', 36, 23).prop('paper_reams', 42, 23).prop('large/scriptorium_desk', 54, 21).prop('ink_cask', 66, 23).prop('quill_board', 70, 17).prop('extras/ink_spill', 64, 23).prop('coal_scuttle', 6, 23).hang('hang_lamp_brass', 30, 2).hang('hang_lamp_brass', 68, 2);
     K.candles(23, 8, 28, 72);
     K.foe('scribe', 55, 21);
+    K.foe('gorehide', 26, 23);   // and what got in among the hides: a gorehide between the presses
   },
   // The Porter's Lodge: a small room between the hall, the reading court and the globe room. A candle-page keeps it.
   stacks_1w(r, K) {
@@ -97,6 +98,7 @@ const ROOM = {
     K.prop('large/map_table_rack', 30, 23, { dim: 0.08 }).prop('atlas_stand', 8, 23).prop('map_rolls_pegs', 10, 17).prop('unrolled_scroll', 14, 23).hang('hung_globe_lamp', 30, 8, { at: 'top' });
     K.candles(23, 5, 26);
     K.foe('inkshade', 28, 15);
+    K.foe('rimehowl', 12, 23);   // a rimehowl in from the cold court, by the atlas stand
   },
   // The Globe Room: the giant globe on its stand, and a wardrobe that is not one.
   stacks_1z(r, K) {
@@ -105,6 +107,7 @@ const ROOM = {
     K.prop('large/giant_globe', 20, 23).prop('telescope_tripod', 8, 23).prop('barometer', 32, 17).prop('chaise', 32, 23).hang('star_mobile', 30, 2);
     K.candles(23, 12, 28);
     K.foe('armoire', 25, 23);
+    K.foe('duskrend', 14, 23);   // a duskrend under the painted stars, by the telescope
   },
   // The Reading Court: two storeys outside the librarian's door, a gallery deck with a stair-well in it, two flights
   // down past a landing. Quiet: a place to come back to.
@@ -197,6 +200,7 @@ const ROOM = {
     K.prop('chaise', 10, 23).prop('tripod_table', 30, 23).prop('extras/pier_oak', 20, 23).hang('hang_lamp_green', 12, 2).hang('hang_lamp_green', 28, 2);
     K.candles(23, 6, 34);
     K.foe('chair', 24, 23); K.sentry('portrait', 14, 17);
+    K.foe('twinregent', 16, 23);   // a regent of the sitters' line still stands under their portraits, mid-hall, clear of both doors
   },
 };
 // the plan's own small rooms, shelved

@@ -534,6 +534,14 @@ export function buildRoom(r) {
   }
   else if (r.kind === 'vest' || r.kind === 'boss') { for (const x of [4, W - 5]) if (free(x)) r.ent('candle', x, F); }
 
+  // The Moonfang den. Leave the chest, but clear the hanging partition
+  // and reserve the side walls and floor for the alpha and his pack.
+  if (r.id === BOSSES.alpha.field.room) {
+    air(1, 2, W - 2, F - 1);
+    r.zones.length = 0;
+    r.ents = r.ents.filter(o => o.type !== "foe");
+  }
+
   // ---- what stands against the back wall: columns floor to vault, and the area's furnishings
   if (!shaft) for (let i = 0; i < r.cw; i++) {
     const j = r.ch - 1, ck = (r.cellKind || [])[i] || 'plain';

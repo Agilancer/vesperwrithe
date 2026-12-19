@@ -1,6 +1,8 @@
 // Knellwarden, Iron Garrison. A split bell for a visor and two crescent
 // cutting edges. The hands share one haft axis throughout the swing.
-import { plateRig, collapse, fanOf, FG, HERO, f, add, perp, clamp } from './_plate.mjs';
+// A passing bell hangs under the axe head on a short chain: it swings on a
+// pendulum driven by the haft's real path through each clip (`toll` below).
+import { plateRig, collapse, fanOf, snapU, FG, HERO, f, add, perp, clamp } from './_plate.mjs';
 import { INK } from '../palette.mjs';
 
 const M = FG.black, S = FG.steel, B = FG.copper, G = FG.brass;
@@ -34,6 +36,22 @@ function pen(layer, q, axis = [1,0], cross = [0,1]) {
   const line = (color,x,y,a,b) => layer.line(...at(x,y),...at(a,b),color);
   return { fill,line,at };
 }
+
+// The passing bell, drawn afresh along a clean direction d (crown to mouth).
+function bell(layer, at, d) {
+  const c = perp(d), s = -c[0]-c[1] >= 0 ? 1 : -1, { fill,line } = pen(layer, at, d, c);
+  line(M[1],0,0,3,0);
+  line(B[4],1,0,2,0);
+  fill(G[3],[3,-1.5],[4,-2.5],[8,-3],[11,-4.5],[12.5,-5.5],[12.5,5.5],[11,4.5],[8,3],[4,2.5],[3,1.5]);
+  fill(G[2],[4,-s*1],[8,-s*1.5],[11.5,-s*3],[11.5,-s*5],[8,-s*3],[4,-s*2.5]);
+  fill(G[5],[4,s*.5],[8,s*1],[11,s*2.5],[11,s*4.5],[8,s*3],[4,s*2.5]);
+  line(G[6],5,s*2,9,s*3);
+  line(G[4],11.5,-5,11.5,5);
+  line(G[6],11.5,s*2,11.5,s*5);
+  line(B[2],12.5,-4,12.5,4);
+  line(S[5],13.5,0,14.5,0);
+}
+const PIVOT = 19, ROPE = 9;
 
 function axe(layer, hand, u, p) {
   const v = perp(u), { fill,line } = pen(layer, hand, u, v);
@@ -71,6 +89,8 @@ function axe(layer, hand, u, p) {
   fill(M[1],[34,0],[40,-5],[46,0],[40,5]);
   fill(E[5],[36,0],[40,-4],[44,0],[40,4]);
   line(G[6],38,0,40,-3);
+  if (p.lying) bell(layer, add(add(hand,u,PIVOT),v,v[1] < 0 ? 3 : -3), snapU([-u[0],-u[1]]));
+  else bell(layer, add(hand,u,PIVOT), p.knell || [0,1]);
   if (p.flareEdge) {
     const [x,y] = add(hand,u,40);
     layer.line(x-7,y,x+7,y,G[6]);
@@ -125,7 +145,22 @@ const rig = plateRig({
     horns(pen(layer,add(center,u,-5),u,perp(u)));
   },
   front(layer,{ T,g,p,head }) {
-    if (p.fallen) return;
+    if (p.fallen) {
+      // The cloak comes down over the empty harness and pools behind it.
+      const { fill,line } = pen(layer,[0,0]), W = (q,a=0,b=0) => T([q[0]+a,q[1]+b]);
+      const top = add(add(g.neck,g.f2,-13),g.u2,-4), rump = add(g.hip,g.f1,-12);
+      const hem = [g.hip[0]-29,-1], sag = [(rump[0]+hem[0])/2+2,Math.min(-3,rump[1]*.45)];
+      fill(V[2],W(top),W(rump),W(sag),W(hem),W([g.hip[0]+5,-1]),W(g.hip,3,3),W(top,-1,7));
+      fill(V[3],W(top,-1,2),W(rump,1,2),W(sag,2,1),W(sag,5,5),W(rump,3,7),W(top,-2,6));
+      fill(V[4],W(top,-2,1),W(rump,0,1),W(rump,-3,4),W(top,-4,4));
+      line(V[5],...W(top,-1,0),...W(rump,0,0));
+      line(V[5],...W(rump,-1,1),...W(sag,0,0));
+      line(V[1],...W(rump,2,5),...W(hem,12,-1));
+      line(V[1],...W(rump,6,6),...W(hem,20,-1));
+      line(B[5],...W(hem,0,0),...W(hem,9,0));
+      line(B[4],...W(sag,-2,2),...W(hem,1,-1));
+      return;
+    }
     // Fur mantle, hooked copper lames and iron boss on the near shoulder.
     const { fill,line } = pen(layer,T(g.shN));
     for (let i=0; i<3; i++) {
@@ -163,7 +198,7 @@ const { P, stepFoot, solve, tipOf } = rig;
 const clip = (...frames) => ({ loop:false, frames });
 const key = (d,p={}) => f(d,P(p));
 function swing(d,from,to,dir,hit,extra={}) {
-  const smear = fanOf(solve(to).armN.hand,tipOf(from),tipOf(to),dir,1.32,.67);
+  const smear = fanOf(solve(to).armN.hand,tipOf(from),tipOf(to),dir,1.75,.46);
   return f(d,{ ...to,smear },{ hit,...extra });
 }
 function clips() {
@@ -172,8 +207,11 @@ function clips() {
   ] };
   const foot = i => stepFoot(i,{ adv:4,x0:8,lift:[3,6,3] });
   const walk = { loop:true, frames:Array.from({length:8},(_,i) => f(7,P({
-    hip:[0,[41,42,43,42][i%4]], lean:9, fn:foot(i), ff:foot(i+4),
-    anT:[10+[2,1,0,-1,-2,-1,0,1][i],[44,45,46,45][i%4]], w:[117,119,120,120,119,117,116,116][i]
+    hip:[[1,0,0,0,-1,0,0,0][i],[41,42,43,42][i%4]], lean:[11,10,8,8,10,9,7,8][i],
+    tw:[.7,.4,0,-.4,-.7,-.4,0,.4][i], ht:[4,1,-2,0][i%4], fn:foot(i), ff:foot(i+4),
+    // The cloak and tabard trail the march and swing back on each footfall.
+    sway:[-1,-3,-5,-4,-2,-4,-5,-3][i],
+    anT:[10+[3,2,0,-2,-3,-2,0,2][i],[43,45,47,45][i%4]], w:[117,119,120,120,119,117,116,116][i]
   }),{ adv:4 })) };
 
   // Draw the head behind the crown, plant, then let the shoulders lead the edge.
@@ -198,7 +236,8 @@ function clips() {
   const rise = P({ hip:[3,41], lean:9, tw:1, anT:[10,56], w:145, both:12, bill:7 });
   const sweep = clip(
     key(6,{ anT:[-4,43], w:100 }), key(6,{ ...coil, w:82, flareEdge:0 }), f(13,coil),
-    swing(4,coil,low,-1,[9,-61,61,48]),
+    // The head comes up off the flags: the fan starts where the edge left them.
+    swing(4,{ ...low, w:56 },low,-1,[9,-61,61,48]),
     swing(4,low,rise,-1,[13,-110,57,69]),
     key(8,{ lean:-4, anT:[12,63], w:161, both:10 }),
     key(8,{ lean:-3, anT:[9,55], w:145 }), key(7)
@@ -215,7 +254,34 @@ function clips() {
     helm:[[-8,32,'air'],[-23,11,'side'],[-34,0,'side'],[-37,4,'rest'],[-39,0,'rest']],
     wisp:[11,15], pts:[[0,-16],[41,-8]]
   });
-  return { idle,walk,chop,sweep,hurt,death };
+  return toll({ idle,walk,chop,sweep,hurt,death });
+}
+// Hang the bell: a bob on a short chain under the haft, carried tick by tick
+// along the path the haft really takes (root motion included), so it lags a
+// swing, flies out on the turn and settles after. Each frame keeps the clean
+// direction nearest the bob's at its middle tick.
+function toll(A) {
+  for (const an of Object.values(A)) {
+    const at = an.frames.map(fr => { if (fr.p.wn === null) return null; const g = solve(fr.p); return add(g.armN.hand,g.wu,PIVOT); });
+    let x0 = 0, from = at[0], bob = from && [from[0],from[1]+ROPE], was = bob;
+    for (let cycle = an.loop ? 3 : 1; cycle--;) an.frames.forEach((fr,i) => {
+      const to = at[i], adv = fr.adv || 0;
+      if (!to || !from) { x0 += adv; return; }
+      const mid = fr.dur >> 1; let dirn = [0,1];
+      for (let t = 0; t < fr.dur; t++) {
+        const k = Math.min(1,(t+1)/3), x = x0 + adv*t/fr.dur;
+        const pv = [from[0]+(to[0]-from[0])*k+x, from[1]+(to[1]-from[1])*k];
+        const next = [bob[0]+(bob[0]-was[0])*.9, bob[1]+(bob[1]-was[1])*.9+.55];
+        const d = [next[0]-pv[0],next[1]-pv[1]], l = Math.hypot(d[0],d[1]) || 1;
+        was = bob; bob = [pv[0]+d[0]/l*ROPE, pv[1]+d[1]/l*ROPE];
+        if (t === mid) dirn = snapU([d[0]/l,d[1]/l]);
+      }
+      // The eased pivot ends at `to` plus this frame's travel; carry on from there.
+      x0 += adv; from = [to[0],to[1]];
+      if (!cycle) fr.p = { ...fr.p, knell:dirn };
+    });
+  }
+  return A;
 }
 
 const base = rig.air(rig.kindOf(clips),{ tuck:.52, sq:.72 });

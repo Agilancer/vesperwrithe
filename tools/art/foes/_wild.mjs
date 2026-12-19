@@ -1,3 +1,4 @@
+import {register} from './_orders.mjs';
 // The painter's kit shared by the beasts and the growing things (bats, beasts, insects, plants, slimes). Files in
 // tools/art/foes/ whose names start with '_' are not packs: bake_packs skips them.
 //
@@ -147,7 +148,7 @@ export function bakeKinds(KINDS, prefix, atlas = new Atlas(1024)) {
       for (const fr of frames) {
         const p = { ...k.base, ...fr[1] }, o = fr[2] || {}, key = JSON.stringify([p, o]);
         let hit = seen.get(key);
-        if (!hit) { const F = paint(k, p, o), nm = `${prefix}${id}_${n++}`; atlas.add(nm, F.img, { ox: F.ox, oy: F.oy }); hit = { nm, img: F.img, ox: F.ox, oy: F.oy }; seen.set(key, hit); }
+        if (!hit) { const F = paint(k, p, o), nm = `${prefix}${id}_${n++}`; atlas.add(nm, F.img, { ox: F.ox, oy: F.oy }); register(atlas,F,p,q=>paint(k,q,o),'wing'); hit = { nm, img: F.img, ox: F.ox, oy: F.oy }; seen.set(key, hit); }
         m.frames.push(hit.nm); preview.push({ kind: id, anim: name, img: hit.img, ox: hit.ox, oy: hit.oy, dur: m.dur[m.frames.length - 1] });
       }
     }

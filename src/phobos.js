@@ -86,7 +86,7 @@ for (const [g, [text, look]] of Object.entries(PHG)) { GATES[g] = { needs: g, te
 // The Castle Gate: the city's lords hold it shut between them; it opens when seven of the eleven are dead.
 export const LORDS = DISTRICTS.map((d) => d.id), LORDS_NEEDED = 7;
 export const lordsDown = (save) => LORDS.filter((id) => save && save.bosses && save.bosses[id]).length;
-const castleNeeds = (save) => lordsDown(save) >= LORDS_NEEDED;
+const castleNeeds = (save) => lordsDown(save) >= LORDS_NEEDED || !!(save && save.gateOpen);   // gateOpen: a journey begun beyond it (src/secrets.js)
 const castleText = (save) => { const n = LORDS_NEEDED - lordsDown(save); return 'THE CASTLE GATE. IT ANSWERS WHEN SEVEN LORDS OF THE CITY ARE DEAD. ' + (n === 1 ? 'ONE STILL STANDS BETWEEN.' : ['', '', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN'][n] + ' MORE MUST FALL.'); };
 
 // what a street of each district has in it (src/phobos.js buildStreet); the art is tools/art/phobos/
@@ -429,6 +429,7 @@ function buildCastleGate(r) {
   r.feats.push({ k: 'gateL', x: g0 * TILE, y: FL * TILE }, { k: 'gateR', x: (g1 + 1) * TILE, y: FL * TILE });   // the drum towers either side of it
   r.ent('brazier', MID - 12, FL); r.ent('brazier', MID + 11, FL);
   r.ent('sign', MID - 12, FL, { text: 'THE CASTLE GATE' });
+  r.spawns = [{ kind: 'vesperguard', x: (MID - 7) * TILE + 8, y: FL * TILE }];   // the gate's own warden: a Vesperguard of the Iron Garrison stands before the grid
 }
 
 layout();

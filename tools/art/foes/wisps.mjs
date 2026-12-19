@@ -35,6 +35,7 @@ function wispDraw(k, p) {
 // a shroud hanging from shoulders of mist; a skull face half hidden in a cowl of leaves; twig antlers; long hands
 function wraithDraw(k, p) {
   const y = p.y || 0, sw = p.sw || 0, arm = p.arm || 0, hd = [2, -46 + y];
+  k.F.g={neck:[1,y-39],hip:[-1,y-22],armN:{hand:[14,y-28]}};
   k.part(() => {   // the shroud: wide at the hem, torn into tongues that trail behind
     const hem = []; for (let j = 0; j <= 8; j++) { const t = j / 8, x = -12 + t * 20 - sw * 3 * (1 - t), yy = -4 + y + (j % 2 ? -3 : 2) + Math.sin(t * 6 + (p.f || 0)) * 1.5; hem.push([x, yy]); }
     k.poly([[-4, -40 + y], [7, -40 + y], [10 - sw, -22 + y], ...hem.reverse(), [-10 - sw * 2, -20 + y]], GH, { i: 2, fn: (x, yy, edge) => { const ty = (yy - k.F.oy - (-40 + y)) / 36; return ty > 0.55 && bayer(x, yy) < (ty - 0.55) * 2.2 ? 0 : undefined; } });
