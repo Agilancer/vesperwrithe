@@ -252,7 +252,7 @@ function updateProps() {
       G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who;
     }
     if (e.type === 'sign' && e.away && G.msg && G.msg.text === e.text && Math.abs(p.x - e.x) >= e.away) G.msg = null;   // a sign that goes the moment he walks off it (src/town.js: the lodge's)
-    if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true }; else G.msg.t = Math.min(G.msg.t, 40); G.msg.near = G.tick; }
+    if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y - (e.lift || 0), sign: true }; else G.msg.t = Math.min(G.msg.t, 40); G.msg.near = G.tick; }
     if (e.type === 'seal' && e.needs && flag(e.needs)) continue;
     if (e.type === 'bar') { updateBar(e, p); continue; }
     if (e.type === 'vessel' && !e.taken) { if (e.t % 30 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 10)); if (overlap(pb, [e.x - 8, e.y - 20, 16, 20])) { e.taken = true; G.save.opened.push(e.id); const s = G.save, life = e.what === 'life'; if (life) { s.hpMax += 10; s.hp = s.hpMax; } else { s.mpMax += 5; s.mp = s.mpMax; } const r = RELICS[e.what]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); storeSave(); } continue; }

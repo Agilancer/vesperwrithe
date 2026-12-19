@@ -40,7 +40,7 @@ const SET = (k) => 'bellmourn_set:set/' + k;
 const way = (r, dir, i, j, to) => r.links.push({ dir, i, j, to, f: 0, tf: 0, hx: 17 });
 // the night over a street, far to near (the moon and its cloud are drawn by the kit): a far skyline held down toward the
 // sky, then the near rooftops of the next street over, the ground under them dark
-const night = (K, far, mid, o = {}) => K.par(far, o.fp ?? 0.1, o.fy ?? 150, { dim: 0.15 }).par(mid, o.mp ?? 0.4, o.my ?? 30, { dim: 0.35, ground: '#0d0b18' });
+const night = (K, far, mid, o = {}) => K.par(far, o.fp ?? 0.1, o.fy ?? 150, { dim: 0.15, dx: o.fdx || 0 }).par(mid, o.mp ?? 0.4, o.my ?? 30, { dim: 0.35, ground: '#0d0b18' });
 // a sign hung so its board's foot is 96 px over the floor it is over (row y)
 const sign = (K, ref, x, y, h) => K.hang(ref, x, (y * TILE - 96 - h) / TILE);
 // a piece that is only there while `here()` (a hatch, a crack): it steps out of the room when the floor has gone
@@ -90,10 +90,10 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
 // her awning, the balcony and the merchant's jetty, the guildhall's gallery (a purse at its far end, past the turret's
 // corner), then the eaves east, rising to the roof door into the smithy's yard.
 {
-  const [r, K] = street('bellmourn_market', 'Bellmourn Market', 120, 25, 1, 1, 3, 1, { start: [3 * TILE, F * TILE], moon: [0.24, 64] });
+  const [r, K] = street('bellmourn_market', 'Bellmourn Market', 120, 25, 1, 1, 3, 1, { start: [12 * TILE, F * TILE], moon: [0.24, 64] });
   r.outdoor = true;
   K.skin('ashlar_town_wall', 'cartrut_cobbles', null, 1).tone(0.6, null, true);
-  night(K, 'sil_spires', 'market_spire');
+  night(K, 'sil_crooked_row', 'market_spire');
   r.door(0, 18, 1, 5, 'bellmourn_lodge', 38, F, { leaf: { hinge: 30, top: 18 * TILE + 2, frame: 'timber' } });   // into the street: it lies on the house wall, not on the sky
   r.door(119, 19, 1, 4, 'bellmourn_smithy', 1, F, { bare: true });
   r.door(119, 8, 1, 4, 'bellmourn_smithy', 1, 12, { bare: true });   // over the roofs into the smithy's yard
@@ -112,9 +112,9 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
     .prop('extras/street_lantern', 16, F).prop('extras/street_lantern', 44, F).prop('extras/street_lantern', 87, F).prop('extras/street_lantern', 111, F)
     .prop('cask_trio', 29.5, F).prop('cabbage_crate', 36.5, F).prop('apple_basket', 40, F).prop('flower_tub', 60, 21).prop('flower_tub', 82, 21)
     .prop('sack_pile', 56, F, { layer: 'front' }).prop('barrel_pair', 113.5, F, { layer: 'front' }).prop('extras/cabbage_leaves', 47, F).prop('extras/straw_scatter', 94, F).prop('extras/rain_puddle', 66, F).prop('extras/hopscotch', 4, F);
-  sign(K, 'hanging_sign', 5, F, 41);
+  sign(K, 'hanging_sign', 13, F, 41);
   for (const [who, x, y] of [['garrick', 9, F], ['stevie', 23, F], ['wren', 51, F], ['lily', 65, 21], ['zafir', 78, 21], ['jamie', 93, F], ['fortunato', 106, F]]) K.ent('folk', x, y, { who });
-  K.ent('sign', 3, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.' });
+  K.ent('sign', 13, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.', lift: 30 });   // read under its board, the slip hung clear of the heads of the knot by the door
   K.ent('chest', 80, 14, { item: 'gold' });     // at the gallery's far end, behind the turret's corner
 }
 
@@ -125,10 +125,10 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
 // Under the loft, the coal hatch: shut, until it is knocked loose from the cellar under it.
 const HATCH = { x0: 65, y0: F, x1: 70, y1: F + 1 };
 {
-  const [r, K] = street('bellmourn_smithy', 'The Smithy', 80, 25, 4, 1, 2, 1, { start: [3 * TILE, F * TILE], moon: [0.62, 52] });
+  const [r, K] = street('bellmourn_smithy', 'The Smithy', 80, 25, 4, 1, 2, 1, { start: [8 * TILE, F * TILE], moon: [0.62, 52] });
   r.outdoor = true;
   K.skin('forge_english_brick', 'smithy_flags_ash', null, 1).tone(0.6, null, true);
-  night(K, 'sil_pots_smoke', 'smithy_lane');
+  night(K, 'sil_washing', 'bakery_row', { fdx: 170 });   // washing lines over the next street, and the bakers' row behind the yard (no two gables alike)
   r.door(0, 19, 1, 4, 'bellmourn_market', 118, F, { bare: true });
   r.door(0, 8, 1, 4, 'bellmourn_market', 118, 12, { bare: true });
   r.door(79, 19, 1, 4, 'bellmourn_cathedral', 1, 48, { bare: true });
@@ -156,10 +156,12 @@ const HATCH = { x0: 65, y0: F, x1: 70, y1: F + 1 };
 // mason's stair goes up onto the west buttress (the roof way from the smithy comes in here), a second flight from it up
 // onto the rose gallery across the portal, then the turret stair in its section winds up to the belfry deck and the great
 // bell. Strike it: the first time it gives what it has kept, and every time it rattles the porch's cracked flags. A Grave
-// Dive breaks them: the cellar. Silas Crane measures the passers-by.
+// Dive breaks them: the cellar. Silas Crane measures the passers-by. The west doors are barred (the nave is shut by
+// night); the way in is the stair tower on the east, open to the night: switchback flights of six with a landing at each
+// turn, from the street and the east buttress up past the gallery to the belfry deck.
 const CRACK = { x0: 18, y0: 48, x1: 21, y1: 49 };
 {
-  const [r, K] = street('bellmourn_cathedral', 'The Cathedral of Bellmourn', 40, 50, 6, 0, 1, 2, { start: [3 * TILE, 48 * TILE], moon: [0.5, 40] });
+  const [r, K] = street('bellmourn_cathedral', 'The Cathedral of Bellmourn', 40, 50, 6, 0, 1, 2, { start: [8 * TILE, 48 * TILE], moon: [0.5, 40] });
   r.outdoor = true;
   K.skin('ashlar_town_wall', 'flag_doorstep_path', null, 1).tone(0.6, null, true);
   night(K, 'sil_bell_moon', 'nave_side', { fy: 120 });
@@ -168,20 +170,24 @@ const CRACK = { x0: 18, y0: 48, x1: 21, y1: 49 };
   r.door(39, 44, 1, 4, 'bellmourn_inn', 1, F, { bare: true });
   r.door(39, 39, 1, 4, 'bellmourn_inn', 1, 18, { bare: true });
   way(r, 'W', 0, 1, 'bellmourn_smithy'); way(r, 'E', 0, 1, 'bellmourn_inn'); way(r, 'S', 0, 1, 'bellmourn_cellar');
-  // the front: the tower's ashlar, its belfry open to the night; the turret stair in section on the east
-  K.wall('ashlar_town_wall', 4, 2, 35, 4, 0.5).wall('ashlar_town_wall', 4, 5, 12, 13, 0.62).wall('ashlar_town_wall', 28, 5, 35, 13, 0.62).wall('ashlar_town_wall', 4, 14, 35, 47, 0.5).plat(4, 35, 1, 'merlon_top')
-    .wall('stair_dipped_stone', 32, 14, 37, 42, 0.5, 1).wall('ashlar_town_wall', 31, 14, 31, 42, 0.2, 1).wall('ashlar_town_wall', 38, 14, 38, 42, 0.2, 1);
-  K.prop('bgobj/cathedral_porch', 20, 48, { dim: 0.1 });
-  // the buttress terraces, the mason's flights and the rose gallery
-  K.plat(0, 7, 43, 'buttress_weathering').down(8, 43, 5).up(2, 42, 6).plat(8, 34, 37, 'bell_corbel_cornice');
-  K.plat(32, 39, 43, 'buttress_weathering').up(27, 47, 5);
-  // the turret: its winders every three rows, side to side, up to the belfry deck
-  for (const [y, right] of [[40, false], [34, true], [31, false], [28, true], [25, false], [22, true], [19, false], [16, true]]) K.plat(right ? 35 : 32, right ? 37 : 34, y, 'string_course');
-  K.plat(8, 37, 13, 'belfry_floor');
+  // the front: the tower's ashlar, its belfry open to the night; the stair tower's well on the east, its outer wall
+  K.wall('ashlar_town_wall', 4, 2, 35, 4, 0.5).wall('ashlar_town_wall', 4, 5, 12, 13, 0.62).wall('ashlar_town_wall', 28, 5, 29, 13, 0.62).wall('ashlar_town_wall', 4, 14, 35, 47, 0.5).plat(4, 35, 1, 'merlon_top')
+    .wall('ashlar_town_wall', 30, 5, 38, 42, 0.66);
+  K.solid(39, 2, 39, 38);
+  K.prop('bgobj/cathedral_porch', 20, 48, { dim: 0.1 }).prop(SET('west_doors'), 20, 48, { dim: 0.1 });   // the west doors, barred for the night
+  // the west buttress terrace, the mason's flights, and the rose gallery across the portal
+  K.plat(0, 7, 43, 'buttress_weathering').down(8, 43, 5).up(2, 42, 6).plat(8, 29, 37, 'bell_corbel_cornice');
+  // the stair tower: from the street up onto the east buttress (the roof doors), then back and forth up the well, a
+  // landing at each turn (string courses on the outer wall, the gallery and the belfry deck on the tower's side)
+  // (each flight that leaves a landing upward starts a step nearer the landing than the one going on down from it)
+  K.up(30, 47, 5).plat(35, 39, 43, 'buttress_weathering');       // the street up onto the east buttress (the roof doors); the tower's first landing drops onto it
+  K.up(29, 36, 6).plat(35, 38, 31, 'string_course').down(30, 25, 6).plat(26, 29, 25, 'string_course');
+  K.up(29, 24, 6).plat(35, 38, 19, 'string_course').down(30, 13, 6);
+  K.plat(8, 29, 13, 'belfry_floor');
   K.prop(SET('bell_frame'), 20, 13);
   K.ent('bell', 19.5, 203 / TILE, { id: 'bellmourn_cathedral:bell', pic: SET('great_bell'), w: 40, h: 60, gift: 'moonring', on: 'porch' });
   K.ent('chest', 10, 13, { item: 'dagger' });
-  K.prop('extras/wall_lantern', 7, 47).prop('extras/wall_lantern', 33, 47).prop('boundary_stone', 3, 48).prop('extras/sill_moss', 14, 37).prop('extras/ivy_corner', 5, 47);
+  K.prop('extras/wall_lantern', 7, 47).prop('extras/wall_lantern', 38, 47).prop('boundary_stone', 3, 48).prop('extras/sill_moss', 14, 37).prop('extras/ivy_corner', 5, 47);
   // the porch flags: cracked, hollow under (the cellar)
   mark4(r, CRACK); r.crack = CRACK;
   K.prop(SET('floor_crack'), 20, 48, { at: 'top', layer: 'mid' }); unless(r, () => broken('bellmourn_cathedral'));
@@ -210,25 +216,34 @@ export const BELL_HOOKS_TOWN = {
 if (typeof window !== 'undefined') import('./bells.js').then(({ BELL_HOOKS }) => Object.assign(BELL_HOOKS, BELL_HOOKS_TOWN));
 
 // ---------------------------------------------------------------- under the cathedral
-// THE SECRET. He falls through the porch into the undercroft: the old vault under the nave, its pillars, the mana
-// vessel the founders walled in. West, the coal passage runs under the smithy to the foot of the coal shaft; at its head
-// hangs the coalman's bell, rung to have the hatch opened. Ring it, and the way up into the smithy's yard is open for good.
+// THE SECRET. He falls through the porch into the undercroft: the old vault under the nave, high and ribbed, its
+// pillars carrying the founders' gallery up the east end, where the mana vessel was walled in (an open stair up to it).
+// West, the coal passage runs under the smithy to the foot of the coal shaft and its ladder; at the ladder's head, on the
+// shaft's landing, hangs the coalman's bell in its frame, rung to have the hatch opened. Ring it, and the way up into the
+// smithy's yard is open for good.
 const CELLAR_HATCH = { x0: 25, y0: 0, x1: 30, y1: 0 };
 {
   const [r, K] = street('bellmourn_cellar', 'The Undercroft', 80, 25, 5, 2, 2, 1, { start: [60 * TILE, F * TILE] });
   K.skin('fieldstone_cottage', 'flag_doorstep_path', 'cathedral_rib_vault', 1, 0.5).tone(0.7, null, true).fog('#0d0a14');
-  K.solid(0, 0, 79, 22).air(50, 16, 78, 22).air(56, 0, 63, 15).air(20, 17, 49, 22).air(23, 1, 32, 16);
+  K.solid(0, 0, 79, 22).air(46, 9, 78, 22).air(56, 0, 63, 8).air(20, 14, 45, 22).air(23, 1, 32, 13);
   mark4(r, CELLAR_HATCH); r.crack = CELLAR_HATCH;
-  for (const [y, right] of [[20, false], [17, true], [14, false], [11, true], [8, false], [5, true], [1, false]]) K.plat(right ? 29 : 25, right ? 31 : 27, y, 'beam_over_yard');
   way(r, 'N', 0, 0, 'bellmourn_smithy'); way(r, 'N', 1, 0, 'bellmourn_cathedral');
-  K.wall('fieldstone_cottage', 0, 0, 79, 24, 0.72).wall('ashlar_town_wall', 50, 14, 78, 22, 0.66).wall('forge_english_brick', 23, 1, 32, 16, 0.7);
+  K.wall('fieldstone_cottage', 0, 0, 79, 24, 0.72).wall('ashlar_town_wall', 46, 9, 78, 22, 0.66).wall('forge_english_brick', 20, 1, 32, 22, 0.7)
+    .wall('ashlar_town_wall', 33, 14, 45, 22, 0.74).wall('ashlar_town_wall', 56, 0, 63, 8, 0.8);   // every way cut through the rock is dressed: the coal passage, the shaft under the porch
+  // the coal shaft: one ladder, floor to hatch, a rung every tile (he stands on every third, and on the top one, under the
+  // hatch, only once it is open); the bell's landing beside its head
+  K.prop(SET('coal_ladder'), 26, F);   // up the hatch's west side, so he comes out by its edge
+  for (const y of [20, 17, 14, 11, 8, 5, 1]) K.plat(25, 26, y);
+  K.plat(27, 32, 5, 'beam_over_yard').prop(SET('coal_frame'), 31.5, 5);   // stepped onto off the ladder's fifth rung
+  K.ent('bell', 31, (5 * TILE - 6) / TILE, { id: 'bellmourn_cellar:coalbell', pic: SET('coal_bell'), w: 28, h: 32, on: 'hatch' });
+  K.ent('sign', 31, 5, { text: "THE COALMAN'S BELL. RING, AND THE HATCH IS OPENED." });
   K.prop(SET('hatch_under'), 28, 0, { at: 'top', layer: 'mid' }); unless(r, () => broken('bellmourn_cellar'));
-  K.prop('extras/pillar_arcade', 54, F).prop('extras/pillar_arcade', 66, F).prop('extras/pillar_arcade', 76, F).prop('cask_trio', 36, F).prop('sack_pile', 44, F).prop('cellar_grille', 40, 19)
-    .prop('slate_stack', 70, F).prop('extras/cobweb_corner', 51, 17).prop('extras/damp_stain', 60, 8).prop('bell_pull', 31.5, 5.2, { dy: -4 }).prop('extras/cobweb_corner', 24, 2);
-  K.ent('vessel', 72, F, { what: 'mana', id: 'bellmourn_vessel_cellar' });
-  K.ent('bell', 31.5, 4.75, { id: 'bellmourn_cellar:coalbell', w: 20, h: 40, on: 'hatch' });
-  K.ent('sign', 30, 5, { text: "THE COALMAN'S BELL. RING, AND THE HATCH IS OPENED." });
-  K.candles(F, 58, 70); K.candles(F, 26);
+  // the founders' gallery on its arcade, and the open stair up to it from the vault's floor
+  K.up(58, 22, 7).plat(65, 78, 16, 'bell_corbel_cornice');
+  K.prop('extras/pillar_arcade', 66.5, F).prop('extras/pillar_arcade', 71.5, F).prop('extras/pillar_arcade', 76.5, F);
+  K.prop('cask_trio', 36, F).prop('sack_pile', 42, F).prop('slate_stack', 52, F).prop('extras/cobweb_corner', 47, 10).prop('extras/cobweb_corner', 24, 2);
+  K.ent('vessel', 74, 16, { what: 'mana', id: 'bellmourn_vessel_cellar' });
+  K.candles(F, 50, 62); K.candles(16, 68, 77); K.candles(F, 21);
 }
 
 // ---------------------------------------------------------------- the inn, the rest stone, the warp stone, the east gate
@@ -236,7 +251,7 @@ const CELLAR_HATCH = { x0: 25, y0: 0, x1: 30, y1: 0 };
 // walk, Jory. The roof way comes in from the cathedral onto the inn's jetty, over the stable's roof (a purse), and the
 // wall walk climbs to the gatehouse parapet, where he looks out east over the Gallowswood before going down and through.
 {
-  const [r, K] = street('bellmourn_inn', 'The East Gate', 80, 25, 7, 1, 2, 1, { start: [3 * TILE, F * TILE], moon: [0.7, 48] });
+  const [r, K] = street('bellmourn_inn', 'The East Gate', 80, 25, 7, 1, 2, 1, { start: [8 * TILE, F * TILE], moon: [0.7, 48] });
   r.outdoor = true;
   K.skin('ashlar_town_wall', 'cartrut_cobbles', null, 1).tone(0.6, null, true);
   night(K, 'sil_gables', 'tile_dormers');
@@ -250,12 +265,14 @@ const CELLAR_HATCH = { x0: 25, y0: 0, x1: 30, y1: 0 };
   K.up(40, 22, 8).plat(48, 65, 15, 'wallwalk_floor').wall('ashlar_town_wall', 48, 13, 65, 22, 0.55).plat(48, 65, 12, 'merlon_top');
   K.solid(66, 12, 79, 15).wall('ashlar_town_wall', 66, 16, 79, 22, 0.9).wall('ashlar_town_wall', 74, 4, 79, 11, 0.45).plat(74, 79, 3, 'merlon_top');
   r.door(79, 16, 1, 7, 'bellmourn_gate', 1, F, { leaf: { hinge: 80 * TILE - 30, top: 16 * TILE + 2, kind: 'gate', frame: 'stone' } });
+  r.door(79, 8, 1, 4, 'bellmourn_gate', 1, 12, { leaf: { hinge: 80 * TILE - 30, top: 8 * TILE + 2, frame: 'stone' } });   // the gate tower's door, out onto the outer wall walk
   K.prop('large/market_cart', 31, F).prop('extras/street_lantern', 37.5, F).prop('extras/street_lantern', 64, F).prop('tap_cradle', 5, F).prop('bench_coat', 19, F)
     .prop('rain_barrel', 15.5, F).prop('extras/horse_dung', 36, F).prop('extras/cart_ruts', 44, F).prop('milk_churn', 46.5, F, { layer: 'front' }).prop('extras/torch_bracket', 69, 21).prop('extras/torch_bracket', 76, 21);
   K.hang('extras/inn_lamp_bell', 8, (18 * TILE + 27) / TILE);
   K.ent('folk', 12, F, { who: 'bram' }).ent('folk', 31, F, { who: 'malakor' }).ent('folk', 36, F, { who: 'jory' });
   K.ent('save', 52, F).ent('warp', 59, F);
   K.ent('chest', 24, 15, { item: 'gold' });
+  K.ent('chest', 67, 12, { item: 'arms' });   // the gate guard's locker on the parapet: what the roofs were for
   K.ent('sign', 71, 12, { text: 'EAST, THE WOOD OF THE HANGED. THE ROAD GOES IN, AND THE WOOD DOES NOT GIVE IT BACK THIS SIDE OF PHOBOS.' });
 }
 
@@ -263,12 +280,15 @@ const CELLAR_HATCH = { x0: 25, y0: 0, x1: 30, y1: 0 };
 // THE THRESHOLD. Out of the gate passage onto the Long Road: the town wall behind him with its lantern, the first
 // pines of the Gallowswood rising ahead in the dark, the road going into them (woods_0).
 {
-  const [r, K] = street('bellmourn_gate', 'The Long Road', 40, 25, 9, 1, 1, 1, { start: [3 * TILE, F * TILE], moon: [0.8, 70] });
+  const [r, K] = street('bellmourn_gate', 'The Long Road', 40, 25, 9, 1, 1, 1, { start: [8 * TILE, F * TILE], moon: [0.8, 70] });
   r.outdoor = true;
   K.skin('ashlar_town_wall', 'gravel_weeds', null, 1).tone(0.6, null, true);
   night(K, 'sil_windmill', 'sil_tree_crowns', { mp: 0.36 });
-  K.solid(0, 0, 5, 15).wall('ashlar_town_wall', 6, 6, 11, 22, 0.5).wall('ashlar_town_wall', 0, 16, 5, 22, 0.9);   // the gatehouse's outer arch, the wall beyond it
+  // the gatehouse's outer face: the tower over the arch (its door onto the wall walk), the town wall running on beside it,
+  // all one masonry; the wall walk over the arch, and the drop off its end to the road
+  K.wall('ashlar_town_wall', 0, 0, 11, 22, 0.5).wall('ashlar_town_wall', 0, 16, 5, 22, 0.9).solid(0, 12, 5, 15);
   r.door(0, 16, 1, 7, 'bellmourn_inn', 78, F, { leaf: { hinge: 30, top: 16 * TILE + 2, frame: 'stone' } });   // the same door the Long Road sees from its other side
+  r.door(0, 8, 1, 4, 'bellmourn_inn', 78, 12, { leaf: { hinge: 30, top: 8 * TILE + 2, frame: 'stone' } });
   r.door(39, 16, 1, 7, 'woods_0', 1, F, { bare: true });   // on into the woods (src/woods.js: its seam computes his arrival)
   way(r, 'W', 0, 0, 'bellmourn_inn'); way(r, 'E', 0, 0, 'woods_0');
   K.prop('extras/wall_lantern', 9, 19).prop('woods:bgobj/fir_lantern', 30, F, { dim: 0.5 }).prop('woods:extras/dead_pine', 37, F, { dim: 0.55 }).prop('woods:extras/dead_pine', 23, F, { dim: 0.65, flip: true }).prop('woods:scenery/mist_wisp', 34, F, { layer: 'front' }).prop('woods:scenery/mist_wisp', 26, F, { flip: true })

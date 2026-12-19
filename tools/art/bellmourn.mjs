@@ -823,3 +823,55 @@ export function hatchSet() {
   hu.outline(INKC);
   return { floor_crack: cr, coal_hatch: ha, hatch_under: hu };
 }
+// a hung bell of w px across its lip and h tall (crown to lip), bronze, lit from the upper left: the great bell's shape
+// at another size (the coalman's bell in the cellar). The clapper's foot hangs under the lip.
+function smallBell(w, h) {
+  const INKC = 0xff1f0d14, half = (w - 2) / 2, img = new Img(w, h + 6), bx = w / 2, top = 3;
+  img.fill(0, top, w - 1, top + h - 1, (xx, yy) => { const tt = (yy - top) / (h - 1), hw = half * (0.38 + 0.62 * Math.pow(tt, 1.6)) + (tt > 0.88 ? 1 : 0), k = xx + 0.5 - bx; if (Math.abs(k) > hw) return 0; const u = k / hw;
+    return tt > 0.88 ? E.bronze[u < -0.3 ? 4 : 2] : Math.abs(tt - 0.25) < 0.05 ? E.bronze[u < -0.2 ? 5 : 2] : u < -0.4 && u > -0.78 ? E.bronze[6] : u < 0.2 ? E.bronze[4] : u < 0.7 ? E.bronze[3] : E.bronze[1]; });
+  rect(img, Math.round(bx) - 3, 0, 6, 3, IR[2]); rect(img, Math.round(bx) - 3, 0, 6, 1, IR[4]);   // the canon's strap
+  rect(img, Math.round(bx) - 1, top + h, 2, 3, IR[2]); rect(img, Math.round(bx) - 2, top + h + 2, 4, 2, IR[3]);   // the clapper's foot
+  img.outline(INKC);
+  return img;
+}
+// the coalman's bell (src/town.js, the cellar's coal shaft): an oak frame on the shaft's landing, a bell hung in it at
+// a man's chest, and the ladder he climbs to it, its rails the full height of the shaft and a rung every tile
+export function coalSet(ladderH = 352) {
+  const INKC = 0xff1f0d14;
+  const fr = new Img(44, 48);
+  for (const x of [2, 36]) { rect(fr, x, 4, 6, 44, W[3]); rect(fr, x, 4, 1, 44, W[5]); rect(fr, x + 5, 4, 1, 44, W[1]); }   // the posts
+  rect(fr, 0, 2, 44, 6, W[4]); rect(fr, 0, 2, 44, 1, W[5]); rect(fr, 0, 7, 44, 1, W[1]);   // the headstock
+  for (let k = 0; k < 8; k++) { fr.px(8 + k, 8 + k, W[3]); fr.px(9 + k, 8 + k, W[2]); fr.px(35 - k, 8 + k, W[3]); fr.px(34 - k, 8 + k, W[2]); }   // the knee braces
+  rect(fr, 0, 44, 44, 4, W[2]); rect(fr, 0, 44, 44, 1, W[4]);   // the sill it stands on
+  for (const x of [5, 39]) fr.px(x, 5, IR[4]);
+  rect(fr, 20, 8, 4, 3, IR[2]);   // the strap the bell hangs from
+  fr.outline(INKC);
+  const bell = smallBell(28, 26);
+  const ld = new Img(24, ladderH);
+  for (const x of [1, 19]) { rect(ld, x, 0, 4, ladderH, W[3]); rect(ld, x, 0, 1, ladderH, W[5]); rect(ld, x + 3, 0, 1, ladderH, W[1]); }
+  for (let y = 0; y + 3 <= ladderH; y += 16) { rect(ld, 5, y, 14, 3, W[4]); rect(ld, 5, y, 14, 1, W[5]); rect(ld, 5, y + 2, 14, 1, W[2]); }
+  ld.outline(INKC);
+  return { coal_frame: fr, coal_bell: bell, coal_ladder: ld };
+}
+// the cathedral's west doors, shut: the porch piece's dark doorway (assets/bellmourn/bgobj/cathedral_porch.png) filled
+// with two oak leaves under the pointed head, strap hinges, a bar across both on staples, and a sill stone in front.
+// An overlay the size of the porch piece, so it sits on it to the pixel.
+export function westDoors(porchPng) {
+  const INKC = 0xff1f0d14, p = porchPng, out = new Img(p.w, p.h), dark = new Set([0xff241220, 0xff301c32]);
+  const key = (c) => (c | 0) >>> 0;
+  const seen = new Uint8Array(p.w * p.h), st = [[Math.floor(p.w / 2), p.h - 20]];
+  let x0 = p.w, x1 = 0, y0 = p.h, y1 = 0;
+  while (st.length) { const [x, y] = st.pop(); if (!p.in(x, y) || seen[y * p.w + x] || !dark.has(key(p.get(x, y)))) continue; seen[y * p.w + x] = 1;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  const mid = Math.round((x0 + x1 + 1) / 2);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (!seen[y * p.w + x]) continue;
+    const edge = !seen[y * p.w + x - 1] || !seen[y * p.w + x + 1] || !seen[(y - 1) * p.w + x], seam = x === mid - 1 || x === mid, plank = (x - x0) % 7 === 6;
+    out.px(x, y, edge ? W[1] : seam ? (x === mid - 1 ? W[2] : W[0]) : plank ? W[1] : (x - x0) % 7 === 0 ? W[4] : W[3]); }
+  for (const yy of [y1 - 12, y1 - 34, y1 - 58]) for (let x = x0 + 2; x <= x1 - 2; x++) { if (!seen[yy * p.w + x] || x === mid - 1 || x === mid) continue; out.px(x, yy, IR[3]); out.px(x, yy + 1, IR[1]); }   // the strap hinges
+  const by = y1 - 40; for (let x = x0 - 3; x <= x1 + 3; x++) { out.px(x, by, IR[4]); out.px(x, by + 1, IR[2]); out.px(x, by + 2, IR[1]); }   // the bar
+  for (const sx of [x0 - 3, x1 + 1]) rect(out, sx, by - 2, 3, 7, IR[2]);
+  rect(out, mid - 3, by - 3, 6, 9, IR[3]); rect(out, mid - 3, by - 3, 6, 1, IR[4]); out.px(mid - 1, by + 2, INKC); out.px(mid - 1, by + 3, INKC);   // the lock
+  for (const rx of [mid - 6, mid + 4]) { out.px(rx, by + 10, IR[4]); out.px(rx + 1, by + 11, IR[3]); out.px(rx, by + 12, IR[3]); out.px(rx - 1, by + 11, IR[4]); }   // ring handles
+  out.outline(INKC);
+  return out;
+}

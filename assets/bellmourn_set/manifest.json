@@ -80,6 +80,50 @@
      48,
      0
     ]
+   },
+   "coal_frame": {
+    "w": 44,
+    "h": 48,
+    "at": "floor",
+    "layer": "back",
+    "title": "The coalman's bell frame on the shaft's landing",
+    "anchor": [
+     22,
+     48
+    ]
+   },
+   "coal_bell": {
+    "w": 28,
+    "h": 32,
+    "at": "floor",
+    "layer": "back",
+    "title": "The coalman's bell (swung by src/bells.js)",
+    "anchor": [
+     14,
+     32
+    ]
+   },
+   "coal_ladder": {
+    "w": 24,
+    "h": 352,
+    "at": "floor",
+    "layer": "back",
+    "title": "The coal shaft ladder, floor to hatch",
+    "anchor": [
+     12,
+     352
+    ]
+   },
+   "west_doors": {
+    "w": 322,
+    "h": 314,
+    "at": "floor",
+    "layer": "back",
+    "title": "The cathedral's west doors, barred",
+    "anchor": [
+     161,
+     314
+    ]
    }
   }
  }
