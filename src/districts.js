@@ -32,4 +32,5 @@ export const commissions = {
   phobos_gate: ["stone","carpet","phobos_gate","studio","phobos_gate","3680525065027",null,["#1b1b2a","#1e1e2d","#191928","#1c1c2b","#252534"],null,null,[2,true,891,336]],
   road: ["stone","storm","road","studio","road","7203565807602",null,["#201d30","#232033","#1e1b2e","#211e31","#2a273a"],null,null,[3,true,1040,224]],
   hall: ["hall","carpet","hall","studio","hall","3680525065027",null,["#291a29","#2c1d2c","#271827","#2a1b2a","#332433"],null,null,[2,false,888,432]],
+  library: ["wood","glass","library","studio","library","0736025082560",null,["#271b26","#2a1e29","#251924","#281c27","#312530"],null,null,[0,false,147,256]],
 };
