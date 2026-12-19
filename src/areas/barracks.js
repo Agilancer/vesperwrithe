@@ -101,10 +101,14 @@ const ROOM = {
   barracks_6(r, K) {
     B(K, 'bk_bunk_boards', 'bk_ceil_joists', 'bk_stone_flemish'); K.air(1, 2, 78, 22).solid(34, 2, 78, 8).solid(1, 14, 20, 14).solid(24, 20, 26, 22).plat(21, 23, 17, 'bkp_bracket_shelf'); ladder(K, 8, 14); trap(r, 66);
     back(K, 'bk_bunk_pegwall', 'par_block_far', undefined, 80);
-    K.prop('sc_w_bunk_pair', 22, 22).prop('sc_w_bunk_pair', 40, 22).prop('sc_w_bunk_pair', 50, 22).prop('sc_w_bunk_pair', 60, 22).prop('sc_w_hung_blanket', 45, 15).prop('sc_f_kitbag_pair', 25, 20).prop('sc_f_boot_rack', 34, 23).prop('sc_f_boot_bench', 74, 23)
+    // The kit loft runs on above the bunks. Cross the watch from the west,
+    // or spring off the woodpile to get back to the ladder from the east.
+    K.plat(30, 39, 17, 'bkp_barrack_gallery').pole(30.2, 17, 23, RAIL).pole(39.1, 17, 23, RAIL)
+      .plat(41, 44, 20, 'bkp_woodpile_top').pole(41.1, 20, 23, RAIL).pole(44.1, 20, 23, RAIL).prop('sc_f_drum_stool', 32, 17);
+    K.prop('sc_w_bunk_pair', 22, 22).prop('sc_w_bunk_pair', 50, 22).prop('sc_w_bunk_pair', 60, 22).prop('sc_w_hung_blanket', 49, 14).prop('sc_f_kitbag_pair', 25, 20).prop('sc_f_boot_rack', 34, 23).prop('sc_f_boot_bench', 74, 23)
       .prop('sc_f_sack_stack', 5, 14).prop('sc_f_sack_stack', 16, 14).prop('extras/ex_timber_post', 20, 23).hang('sc_c_oil_lamp', 44, 9).hang('sc_c_oil_lamp', 62, 9).prop('sc_f_stool', 56, 23);
     K.candles(23, 4, 46);
-    K.foe('redshield', 40, 23).foe('redsword', 52, 23);
+    K.foe('redshield', 36, 23).foe('redsword', 52, 23);
   },
   // The Mess Hall: the long table, the serving counter, and off the counter the pot gallery on its chains and the long
   // ladder to the wall-walk. The first standard-bearer eats alone.
