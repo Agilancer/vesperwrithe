@@ -67,5 +67,8 @@ export const accents = {
   }],
   dukesrow: ['#ffa654', {
     dukesrow_4: [['rim', 960, 201, 56], ['glass', 960, 297, 11, 11], ['flare', 960, 297, 21]]
+  }],
+  approach: ['#f9c77b', {
+    approach_8: [['rim', 960, 256, 39], ['glass', 960, 260, 31, 31, '#ce80e5'], ['rim', 872, 307, 18], ['rim', 1048, 307, 18]]
   }]
 };
