@@ -80,7 +80,7 @@ const ROOM = {
     K.foe('chainback', 31, 11);
     K.foe('blinker', 20, 23);
   },
-  // The Duke's Gate: quiet. His colours on the wall, his gate at the west end, the grate down to the wharf. Over the
+  // The Duke's Gate: kept by one lord of the Crown Guard. His colours on the wall, his gate at the west end, the grate down to the wharf. Over the
   // gate, the foot of the hoist well on its own deck, shut off behind a curfew grille that wants the Duke's pass.
   chainmarket_4(r, K) {
     M(K, 'cm_flags_studded', 'cm_cellar_vault_ribs'); K.air(1, 2, 38, 22).solid(1, 11, 14, 12).solid(12, 2, 12, 5); ladder(K, 4, 11); trap(r, 17);
@@ -89,6 +89,7 @@ const ROOM = {
     back(K, 'cm_chain_eyes_stone', 'par_duke_gable');
     K.prop('large/lg_duke_gate', 6, 23, { dim: 0.1 }).prop('sc_guild_standard', 14, 23).prop('sc_chain_rack', 24, 23).prop('extras/iron_cresset', 28, 23).prop('bgobj/cm_gibbet_lite', 34, 23, { dim: 0.2 }).prop('sc_w_guild_sign', 8, 8).prop('sc_w_plaque', 24, 16).hang('sc_c_chain_hook', 28, 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_birdcage', 34, 2);
     K.candles(23, 24, 37);
+    K.foe('twinregent', 24, 23);   // one of the Crown Guard stands before the Duke's gate, under his colours
   },
   // The Roofs: the top of the bell tower's gable, open to the night, the crow-steps the way up to the Cinder Quarter's
   // gate. A swordsman of the ward holds the leads.

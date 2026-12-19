@@ -3,7 +3,7 @@
 import { Atlas } from '../px.mjs';
 import { INK } from '../palette.mjs';
 import { bakeFamily, keepTones } from './_garrison.mjs';
-import { plateRig, collapse, FG, HERO, f, add, perp, dir, snapU, clamp, fanOf, drawFan } from './_plate.mjs';
+import { plateRig, collapse, FG, HERO, f, add, sub, len, unit, perp, dir, snapU, clamp, fanOf, on, bayer } from './_plate.mjs';
 
 const M = FG.black, S = FG.steel, G = FG.brass, W = FG.wine, I = FG.linen;
 const F = FG.frost, E = FG.ember, O = FG.oath;
@@ -75,11 +75,42 @@ function sword(layer,hand,u,p) {
   fill(trim[6],[3,0],[9,-5],[15,0],[9,5]);
   fill(gem[3],[5,0],[9,-4],[13,0],[9,4]);
   line(moon ? O[4] : G[6],8,-2,10,0);
+  // A glint walks up each blade while he waits, the moon's a beat ahead of the sun's.
+  if (p.sheen != null && !p.lying) {
+    const s = 18 + ((p.sheen + (moon ? 0 : 2)) % 4) * 10;
+    line(I[4],s,-2,s+4,2);
+    line(moon ? F[5] : G[6],s+2,-2,s+6,2);
+  }
   if (!p.lying && (moon ? p.cold : p.hot)) {
     const [x,y] = at(62,0);
     layer.line(x-7,y,x+7,y,moon ? O[3] : G[5]);
     layer.line(x,y-8,x,y+8,I[4]);
     layer.line(x-1,y-1,x+1,y+1,I[4]);
+  }
+}
+
+// The light a blade leaves: a crescent about the fist that is full against the
+// blade and thins to the point's own path at its tail. Hard bands, one dithered
+// step at the tail; the sun sword burns gold, the moon sword cold.
+const SUN = [G[3],G[4],G[5],G[6],I[4]], MOON = [F[1],F[2],F[3],F[4],F[5]];
+function crescent(layer,fan,T,R) {
+  const c=T(fan.c), { a0,a1,r0,r1 }=fan, ccw=a1<a0, tau=Math.PI*2;
+  for (let y=Math.floor(c[1]-r1-1); y<=Math.ceil(c[1]+r1+1); y++) for (let x=Math.floor(c[0]-r1-1); x<=Math.ceil(c[0]+r1+1); x++) {
+    const dx=x+.5-c[0], dy=y+.5-c[1], r=Math.hypot(dx,dy); if (r>r1) continue;
+    let an=Math.atan2(dy,dx);
+    if (ccw) { while (an>a0) an-=tau; while (an<a0-tau) an+=tau; } else { while (an<a0) an+=tau; while (an>a0+tau) an-=tau; }
+    const t=(an-a0)/(a1-a0); if (t<0 || t>1) continue;
+    const rin=r1-(r1-r0)*t**1.6; if (r<rin) continue;
+    const d=(r-rin)/Math.max(1,r1-rin), edge=r1-r;
+    let tone;
+    if (edge<1.6) tone = t>.5 ? 4 : t>.22 ? 3 : 2;
+    else if (t>.9) tone = d>.25 ? 4 : 3;
+    else if (t>.74) tone = 3;
+    else if (edge<4.2 && t>.3) tone = 2;
+    else if (t>.5) tone = d>.45 ? 2 : 1;
+    else if (t>.26) tone = bayer(x,y)<.5 ? 1 : d>.5 ? 1 : 0;
+    else tone = bayer(x,y)<t*2.4 ? 0 : -1;
+    if (tone>=0) layer.px(x,y,R[tone]);
   }
 }
 
@@ -107,6 +138,23 @@ const rig = plateRig({
   stand:{ hip:[0,58], lean:5, fn:[16,0,0], ff:[-16,0,0],
     anT:[-12,59], afT:[31,68], w:-61, wf:128 },
   springs:{ tail:['neck',.06,.23,.37,.29] },
+  // Gilt on the harness: a strap under each knee and over each ankle, a
+  // rondel on the poleyn, a bracelet on each vambrace.
+  leg(L,T,g,lg,far) {
+    rig.limbs.leg(L,T,g,lg,far);
+    const kn=T(lg.knee), an=T(lg.ankle), u=unit(kn,an), v=perp(u), l=len(sub(an,kn));
+    const band=(a,c1,c2) => { for(let s=-9;s<=9;s+=.5) { on(L,add(add(kn,u,a),v,s),c1); on(L,add(add(kn,u,a+1),v,s),c2); } };
+    band(11,G[far?3:5],G[far?2:3]);
+    band(l-5,G[far?3:4],G[far?2:3]);
+    const hi=T(lg.root), ax=unit(hi,kn), n0=perp(ax), n=n0[0]>0 ? n0 : [-n0[0],-n0[1]], c=add(kn,n,2);
+    for(let y=-2;y<=2;y++) for(let x=-2;x<=2;x++) if(Math.abs(x)+Math.abs(y)<=2)
+      on(L,[c[0]+x,c[1]+y],Math.abs(x)+Math.abs(y)===2 ? G[far?3:4] : x+y<0 ? G[far?4:6] : far ? G[3] : W[3]);
+  },
+  arm(L,T,a,g,far,o) {
+    rig.limbs.arm(L,T,a,g,far,o);
+    const el=T(a.el), hd=T(a.hand), u=unit(el,hd), v=perp(u), l=len(sub(hd,el));
+    for(let s=-6;s<=6;s+=.5) { on(L,add(add(el,u,l*.48),v,s),G[far?4:5]); on(L,add(add(el,u,l*.48+1),v,s),G[far?2:3]); }
+  },
   torso({u,v,df}) {
     const seam = u+Math.abs(v)*.65;
     if (u>7 && (Math.abs(seam-18)<.95 || Math.abs(seam-24)<.7)) return G[df<4?5:3];
@@ -162,9 +210,23 @@ const rig = plateRig({
     line(G[6],4,19,5,18);
   },
   front(layer,{T,g,p}) {
-    if (p.second) drawFan(layer,p.second,T);
+    if (p.moonArc) crescent(layer,p.moonArc,T,MOON);
+    if (p.sunArc) crescent(layer,p.sunArc,T,SUN);
     if (p.heap) {
       sword(layer,T([p.slide ?? 35,-8]),[1,0],{far:1,lying:1});
+      // The cloak slides off the empty harness and pools behind it.
+      const h=Math.round(p.hip[1]*1.6+8), m=Math.round(h*.45), { fill,line }=pen(layer,T([0,0]));
+      fill(W[0],[5,-1],[3,-h+3],[-6,-h-1],[-15,-h+4],[-23,-m-1],[-35,-7],[-45,-5],[-50,-1]);
+      fill(W[1],[4,-1],[2,-h+4],[-6,-h],[-14,-h+5],[-22,-m],[-34,-6],[-44,-4],[-48,-1]);
+      fill(W[2],[-1,-1],[-2,-h+5],[-7,-h+2],[-13,-h+7],[-17,-m+1],[-20,-1]);
+      fill(W[3],[-4,-3],[-5,-h+6],[-8,-h+4],[-11,-m-2],[-10,-3]);
+      line(W[4],-7,-h+3,-5,-h+6);
+      line(W[0],-21,-m,-24,-2);
+      line(W[0],-33,-6,-36,-2);
+      line(W[2],-26,-m+4,-30,-3);
+      line(G[5],-48,-1,-25,-1);
+      line(G[4],-24,-1,-12,-1);
+      line(G[5],-44,-4,-48,-1);
       return;
     }
     // Ivory wing of the near pauldron and a sunburst boss.
@@ -173,7 +235,8 @@ const rig = plateRig({
       const x=-24+i*2,y=-18+i*7;
       fill(M[1],[x,y],[x+12,y+5],[2,i*3],[-5,i*3+5],[x+4,y+9]);
       fill(I[2],[x,y],[x+13,y+6],[-4,i*3+2],[x+5,y+7]);
-      line(I[4],x,y,x+7,y+5);
+      fill(I[3],[x,y],[x+12,y+5],[-5,i*3+1],[x+6,y+5]);
+      line(I[4],x,y,x+9,y+5);
       line(G[4],x+5,y+8,-6,i*3+4);
     }
     fill(G[3],[-11,1],[-2,-12],[7,1],[-2,15]);
@@ -201,18 +264,18 @@ function thrust(d,p) {
   pose.streak={ at:[x-4,y-6],u:[1,0],len:49 };
   return f(d,pose,{ hit:[19,Math.round(y)-6,Math.round(x)-19,13] });
 }
-function crossing(d,a,b,hit) {
+function crossing(d,a,b,hit,sweep=1.25,r0=.3) {
   const g=solve(b);
   return f(d,{ ...b,
-    smear:fanOf(g.armN.hand,rig.tipOf(a),rig.tipOf(b),-1,1.1,.8),
-    second:fanOf(g.armF.hand,moonTip(a),moonTip(b),1,1.1,.8),
+    sunArc:fanOf(g.armN.hand,rig.tipOf(a),rig.tipOf(b),-1,sweep,r0),
+    moonArc:fanOf(g.armF.hand,moonTip(a),moonTip(b),1,sweep,r0),
   },{hit});
 }
 function clips() {
   const idle={ loop:true, frames:[
-    key(14),key(11,{ hy:1,anT:[-12,60],afT:[31,69] }),
-    key(13,{ hy:1,anT:[-11,60],afT:[32,70],w:-59,eye:1 }),
-    key(11,{ anT:[-11,59],afT:[32,69] })
+    key(14,{ tail:0,sheen:3 }),key(11,{ hy:1,anT:[-12,60],afT:[31,69],tail:2,bill:1,sheen:0 }),
+    key(13,{ hy:1,anT:[-11,60],afT:[32,70],w:-59,eye:1,tail:3,bill:2,sheen:1 }),
+    key(11,{ anT:[-11,59],afT:[32,69],tail:1,bill:1,sheen:2 })
   ] };
   const foot=i=>stepFoot(i,{adv:6,x0:12,lift:[4,8,4]});
   const walk={loop:true,frames:Array.from({length:8},(_,i)=>{
@@ -223,8 +286,8 @@ function clips() {
   })};
   const point=clip(
     key(8,{ hip:[-2,56],lean:1,anT:[-15,60],afT:[26,62],wf:110 }),
-    key(8,{ hip:[-5,52],lean:-4,anT:[-21,65],afT:[17,59],wf:93,w:-80 }),
-    key(16,{ hip:[-6,51],lean:-6,anT:[-25,65],afT:[12,56],wf:90,w:-86,cold:1,eye:1 }),
+    key(8,{ hip:[-6,51],lean:-6,anT:[-21,66],afT:[13,60],wf:93,w:-80 }),
+    key(16,{ hip:[-9,49],lean:-11,anT:[-27,67],afT:[4,58],wf:90,w:-86,cold:1,eye:1 }),
     key(3,{ lean:14,hip:[2,51],afT:[34,55],wf:90,anT:[-12,59],w:-75,bill:9 }),
     thrust(5,{ hip:[8,47],lean:33,curl:5,tw:-1,afT:[54,52],wf:90,anT:[2,55],w:-65,bill:21 }),
     thrust(5,{ hip:[7,48],lean:31,tw:-1,afT:[50,52],wf:90,anT:[1,54],w:-58,bill:16 }),
@@ -239,7 +302,7 @@ function clips() {
   const cleave=clip(
     f(10,guard),f(18,wide),f(3,start),
     crossing(5,start,meet,[22,-88,82,70]),
-    crossing(4,meet,end,[26,-96,67,66]),f(10,end),
+    crossing(4,start,end,[26,-96,67,66],.8,.64),f(10,end),
     key(8,{ lean:15,anT:[18,55],afT:[37,70],w:78,wf:95 }),
     key(7,{ lean:9,anT:[5,61],afT:[34,67],w:42,wf:118 }),
     key(7,{ anT:[-8,64],w:-31 })
