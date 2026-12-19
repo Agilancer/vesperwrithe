@@ -4,7 +4,7 @@
 // Woad Pits and the dyers' cellar under it, and the Watch's guard room before the Dye Works yard where the Lantern
 // Provost stands. His strongroom opens on the Watch's back stair, up behind its grille to the Dukes' gate.
 // Rubble terraces, dye, hides. Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md. Art: docs/TANNERS_ART.md.
-import { TILE } from '../rooms.js';
+import { TILE, T } from '../rooms.js';
 import { shellOf, cutLinks } from '../castle.js';
 import { kit } from '../areakit.js';
 
@@ -212,7 +212,16 @@ const DRESS = {
   secret: (K, r) => { lowVault(r, K, 11); steps(r, K); back(B(K, 'tn_trodden_clay', 'tn_ceil_loft_hides', 'tn_pegged_hides'), r.gate === 'dark' ? 'tn_liquor_pit' : 'tn_pegged_hides', r.gate === 'fake' ? 'par_bark_mill' : 'par_dye_cellar', 0.6).prop('sw_hides_pegs', 8, 18).prop('sx_hide_offcut', 33, 23); },
   vest: (K, r) => (lowVault(r, K, r.links.some((l) => l.f < 20) ? 5 : 9), steps(r, K), plain(r, K), back(B(K, 'tn_step_flags', 'tn_ceil_watch_beams', 'tn_stepped_buttress'), 'tn_terrace_rubble', 'par_terraces', undefined, K.W, K.H).prop('sf_watch_lantern', 24, K.H - 2).prop('sf_curfew_board', K.W - 12, K.H - 2)
     .prop('sw_watch_board', 32, 16).prop('sw_waste_spout', K.W - 24, 15).prop('extras/ex_dye_run_madder', 16, 16)),
-  boss: (K) => K.skin('tn_terrace_rubble', 'tn_dye_setts', 'tn_ceil_louvre_roof', 2, 0.26).tone(0.7, STONE, true).platKind('tnp_stair_landing'),   // the Provost's yard is painted by his own module
+  boss: (K, r) => {
+    night(K);
+    const tile=(x,y)=>r.g[y*r.w+x];
+    for(let y=3;y<r.h-3;y++)for(let x=1;x<r.w-1;x++){
+      if(tile(x,y)!==T.PLAT||tile(x-1,y)===T.PLAT&&tile(x+1,y)===T.PLAT)continue;
+      let end=y+1;while(end<r.h-2&&tile(x,end)===T.AIR)end++;
+      K.pole(x+.35,y,end,['#150f19','#36222a','#634038','#38232b','#150f19']);
+    }
+    return K.skin('tn_terrace_rubble', 'tn_dye_setts', 'tn_ceil_louvre_roof', 2, 0.26).tone(0.7, STONE, true).platKind('tnp_stair_landing');
+  },
 };
 
 export function buildTanners(r, inside) {
