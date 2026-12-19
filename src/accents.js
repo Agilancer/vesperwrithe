@@ -109,5 +109,8 @@ export const accents = {
   }],
   spire: ['#eeaf62', {
     spire_a3: [['rim', 960, 602, 59], ['flare', 997, 613, 53, 0, '#9c49b5'], ['dust', 901, 520, 130, 118]]
+  }],
+  phobos_gate: ['#9ed1ff', {
+    phobos_gate: [['pool', 865, 353, 382, 47], ['rim', 891, 178, 38]]
   }]
 };
