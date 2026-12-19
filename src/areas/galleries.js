@@ -117,4 +117,18 @@ const galleries = {
     prop('bgobj/cvb_water_tower', 28, 23, 0.4);
     stand(r, 'seedspitter', 27);
   },
+
+  // Menagerie. The keeper ascends by the feed station and crosses
+  // the top of the gate under the high perches.
+  menagerie_58(r, ledge, prop) {
+    clearSteps(r, 5, 20);
+    ledge(24, 29, 19, 'mnp_feed_platform');
+    ledge(16, 22, 14, 'mnp_cage_roof');
+    ledge(10, 14, 10, 'mnp_perch_beam');
+    ledge(16, 19, 7, 'mnp_keeper_gallery');
+    r.decoClear = x => x >= 11 && x <= 27;
+    prop('bgobj/mnb_elephant_arch', 19, 23, 0.38);
+    prop('sf_snake_basket', 28, 19);
+    stand(r, 'seedspitter', 13);
+  },
 };
