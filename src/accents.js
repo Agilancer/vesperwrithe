@@ -95,5 +95,9 @@ export const accents = {
   }],
   menagerie: ['#ffc184', {
     menagerie_5m: [['dust', 837, 155, 225, 187], ['glass', 961, 237, 36, 22]]
+  }],
+  observatory: ['#ade5ff', {
+    observatory_7t: [['snow', 692, 452, 498, 290], ['rim', 961, 638, 29]],
+    observatory_7a: [['rim', 1136, 144, 14], ['glass', 1154, 110, 14, 14]]
   }]
 };
