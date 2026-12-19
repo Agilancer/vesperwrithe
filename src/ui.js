@@ -295,7 +295,8 @@ function drawMap(ctx, ox, oy, s, K, view = null) {
         else { const yy = l.dir === 'N' ? y : y + h + 1 - t; R(ctx, K.fill, x + (w >> 1) - s, yy, 2 * s, t); } }
       const mk = r.kind === 'warp' ? MARK.warp : r.kind === 'save' ? MARK.save : r.kind === 'boss' ? (G.save.bosses && G.save.bosses[r.area] ? K.wall : MARK.boss) : r.kind === 'relic' ? MARK.relic : null;
       if (mk) for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) if (has(i, j)) pin(ctx, mk, ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s);
-      continue;
+      if (r.town && !r.g) r.at(0, 0);   // a designed town room (src/town.js): its shops and stones are pinned like the painted rooms'
+      if (mk || !r.g) continue;         // (a designed room of a land, built once he has been in it: its own font or stone, the Gallowswood's shrine)
     }
     for (const e of r.ents) if (e.type === 'npc' || (e.type === 'folk' && VENDORS[e.who]) || e.type === 'save' || e.type === 'warp') { const i = clamp(Math.floor(e.x / ((r.w * TILE) / r.mapW)), 0, r.mapW - 1), j = clamp(Math.floor((e.y - 8) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (has(i, j)) pin(ctx, MARK[e.type === 'npc' || e.type === 'folk' ? 'shop' : e.type], ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s); }   // the librarian
     for (const d of r.doors) { const left = d.x <= 0, i = left ? 0 : r.mapW - 1, j = clamp(Math.floor((d.y + d.h / 2) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (!has(i, j)) continue;

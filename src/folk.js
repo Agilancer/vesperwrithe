@@ -181,7 +181,7 @@ export function townTick() {
   fx.sparks = fx.sparks.filter((s) => s.t < s.life);
   for (const m of [...fx.steam, ...fx.smoke]) { m.t++; m.x += m.vx; m.y += m.vy; m.vy *= 0.992; m.vx += 0.004; m.s += 0.022; }
   fx.steam = fx.steam.filter((m) => m.t < m.life); fx.smoke = fx.smoke.filter((m) => m.t < m.life);
-  const sm = (G.art && G.art.smoke) || []; sm.forEach(([x, y], i) => { if ((G.tick + i * 37) % 46 === 0) fx.smoke.push({ x: x + rnd(-1, 1), y, vx: rnd(0.05, 0.25), vy: rnd(-0.45, -0.3), s: 0, t: 0, life: irnd(160, 240) }); });
+  const sm = (G.art && G.art.smoke) || r.smoke || [];   // a painted room's stacks, or a kit room's own (src/town.js) sm.forEach(([x, y], i) => { if ((G.tick + i * 37) % 46 === 0) fx.smoke.push({ x: x + rnd(-1, 1), y, vx: rnd(0.05, 0.25), vy: rnd(-0.45, -0.3), s: 0, t: 0, life: irnd(160, 240) }); });
 }
 export function townReset() { fx.sparks.length = 0; fx.steam.length = 0; fx.smoke.length = 0; }
 const puff = (ctx, m, cx, cy) => { const si = Math.min(3, Math.floor(m.s)), st = Math.min(3, Math.floor((m.t / m.life) * 4)); draw(ctx, 'folk_smith', `steam_${si}_${st}`, m.x - cx, m.y - cy); };

@@ -171,7 +171,7 @@ export function read(ctx, s, x, y, color = '#ecebd2', o = {}) { put(ctx, 'read',
 // ---- the game's words are kept in capitals (the plain face has no other); the reading face sets them as prose.
 // A string that already carries a lower-case letter is taken as written. Otherwise: sentence case, with the names of
 // people and places given their capitals back.
-const NAMES = ['Velscour', 'Bellmourn', 'Phobos', 'Straker', 'Lord', 'Varkoth', 'General', 'Barbican', 'Oubliette', 'Ashwardens', 'Charnel', 'Rookeries', 'Pennyless', 'Seneschal', 'Jamie', 'Garrick', 'Stevie', 'Homunculus', 'Lily', 'Belle', 'Patience', 'Verdict', 'God', 'I'];
+const NAMES = ['Velscour', 'Bellmourn', 'Gallowswood', 'Sallowrun', 'Blackbrook', 'Phobos', 'Straker', 'Lord', 'Varkoth', 'General', 'Barbican', 'Oubliette', 'Ashwardens', 'Charnel', 'Rookeries', 'Pennyless', 'Seneschal', 'Jamie', 'Garrick', 'Stevie', 'Homunculus', 'Lily', 'Belle', 'Patience', 'Verdict', 'God', 'I'];
 const PHRASES = ['Castle Velscour', 'Roof King', 'Chain Duke', "Dukes' Row", "Dukes' Redoubt", 'Quiet Watch', 'Low Road', 'Barracks Ward', 'Castle Approach', "Tanners' Steps", 'Cinder Quarter', 'City State', 'Parade Gate', 'Curfew Gate', 'Oubliette Gate', 'Charnel Postern', 'Rookeries Postern', 'Bellmourn Market', 'Long Road', 'Homunculus the Proud', 'Paladin of the Light'];
 const NAME_OF = new Map(NAMES.map((n) => [n.toLowerCase(), n]));
 const casing = new Map();

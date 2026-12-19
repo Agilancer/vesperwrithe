@@ -70,7 +70,8 @@ if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
 }
 
 // Bellmourn, where the journey starts (src/town.js, tools/art/bellmourn.mjs)
-const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) layers(id, town.paintTown(ROOMS[id]));
+const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) if (!ROOMS[id].kit) layers(id, town.paintTown(ROOMS[id]));   // the streets are kit rooms (src/town.js): only the lodge is painted whole
+{ const { bakeTownSet } = await import('./art/bellmourn_set.mjs'); for (const [k, m] of Object.entries(bakeTownSet(out))) console.log('bellmourn_set', k, m.w, 'x', m.h); }   // the workshop and the bell the streets stand in (assets/bellmourn_set/)
 
 saveAtlas('pools', pools);
 
