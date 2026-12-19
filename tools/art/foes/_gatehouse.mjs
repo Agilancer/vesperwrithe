@@ -20,6 +20,7 @@ import {ikp} from '../rig.mjs';
 import {INK} from '../palette.mjs';
 import {Img, ENV} from './_garrison.mjs';
 import {PHOBOS as P} from '../palette.mjs';
+import * as RED from './_gatehouse_red.mjs';
 const gold=ENV.gold, red=P.blood, steel=P.plate, rad=Math.PI/180;
 const kits={
   redsword:['falchion',-18,36], redspear:['spear',-7,52], redhalberd:['axe',-60,47],
@@ -30,7 +31,7 @@ const kits={
 // The man under the harness. Straker stands with his hip at 32 and his neck at 48: the light men match him, the
 // heavy men carry a longer back, the lords are bigger men altogether. lift is over the old rig's hip (30 or 31).
 const BUILD={
-  redsword:{lift:2,torso:16,sleeve:'mail'}, redspear:{lift:2,torso:16,sleeve:'mail'},
+  redsword:{lift:2,torso:16,sleeve:'mail'}, redspear:{lift:2,torso:16,sleeve:'padded',breast:'gambeson'},
   watchman:{lift:2,torso:16,sleeve:'mail'}, redhalberd:{lift:2,torso:16},
   redshield:{lift:1,torso:17,breast:'breast'}, sergeant:{lift:1,torso:17,breast:'breast'},
   ironsword:{lift:1,torso:17,breast:'breast'}, ironhalberd:{lift:1,torso:17,breast:'breast'},
@@ -76,6 +77,7 @@ export function guard(id){
     [6,pose(-3,13,6,9,7,0,10,{drop:1,hd:[2,3],tilt:28,wind:9,feet:[[-12,0],[7,0]],sw:6,sy:6})],
     [5,pose(1,15,13,10,5,4,11,{drop:2,hd:[3,1],tilt:55,wind:11,sw:8,sy:4})],
     [5,pose(2,19,19,13,3,1,12,{drop:3,puff:3})],[12,pose(2,21,20,12,1,0,12,{drop:4})]])};
+  RED.poses(id,A,ready);
   const tell={tell:1},slam={shake:1};
   // Each windup holds a different silhouette. Wind-down is vulnerable.
   function blow(n,wind,load,snap,cut,end,beats,impact){
@@ -165,6 +167,7 @@ export function guard(id){
   const pal={k:INK,'*':dark?red[5]:gold[5],u:ENV.flame[1],v:ENV.flame[3],w:ENV.flame[4]};
   for(const [letters,ramp] of [['0123456',metal],['abcdef',dye],['ghij',gold.slice(1)],['mno',P.leather.slice(1)]])
    [...letters].forEach((c,i)=>pal[c]=ramp[Math.min(i,ramp.length-1)]);
+  Object.assign(pal,RED.letters);
   const far={...pal},bright={...pal},dim={};
   for(let i=0;i<=6;i++){far[i]=metal[Math.min(metal.length-1,Math.max(0,i-1))];bright[i]=steel[i]}
   // a part's own cast shadow where it crosses the body: one hard step, the deepest tone of the harness
@@ -212,7 +215,7 @@ export function guard(id){
   const farRoot=second&&fd>A1+A2-.01?mix(back,front,1-(A1+A2-.01)/fd):back;
   const farArm=ikp(farRoot,front,A1,A2,-1);
   const offN=second?off:p.bash||p.guard?off:farArm.end;
-  const sleeve=B.sleeve==='mail'?plate.mail:plate.upper;
+  const sleeve=plate[B.sleeve]||plate.upper;
   // KIND: the mantle. It follows the shoulder seam; loose hems trail and settle after contact.
   if(!flat){
    const span=lord?41:iron?28:watch?34:heavy?32:type==='spear'?18:24;
@@ -237,6 +240,9 @@ export function guard(id){
    stamp(plate.elbow,g.mid,-3,-2,map);
    stamp(plate.gauntlet,g.end,-3,-2,map);
   }
+  // KIND: the Blood-red soldiers' own pieces (_gatehouse_red.mjs) hang on X
+  const X={id,p,pal,far,stamp,fit,pt,step,hip,neck,sh,head,wind,flat,offN,edge,reach};
+  RED.behind(X);
   limb(farRoot,farArm,far);
   leg(0);leg(1);
   if(!flat){
@@ -253,6 +259,7 @@ export function guard(id){
    fit(['cddcbbb','cdedcbb','cddccbb','cdcbabc','chcbahb','cghbhba','cbghbba','bcghbba','bbchbaa','abcbbaa'],pt(neck,4,1),pt(hip,4,0));
   }
   if(!flat)stamp(suit.waist,hip,-8,-2);
+  RED.chest(X);
   if(flat){
    // the mantle settles over the fallen back and trails behind the legs
    const cloak=['......bccdcb','...bcdddeddccb','.bcddccdcccbbbbba','bcdccbbccbbbaaabbbaa','abbbaaabbbaaaaaaabbaaa'];
@@ -267,13 +274,14 @@ export function guard(id){
    stamp(lord||heavy?plate.gorget:plate.aventail,head,-3,-2);
    const tilt=(p.tilt||0)*rad,top=step(head,-Math.PI/2+tilt,h-1);
    // KIND: crest and horns ride the crown
-   if(['falchion','greatsword','mace','kite'].includes(type)){
+   if(['greatsword','mace','kite'].includes(type)){
     stamp(suit.crest,pt(top,0,h-1),-18-r(wind*.3),-h-4,iron?{...pal,b:gold[1],c:gold[2],d:gold[3],e:gold[4],f:gold[5]}:pal,-wind*.5);
    }
    if(dark||skull)stamp(suit.horns,pt(top,0,h-1),-11,-h-3);
    if(tilt)fit(helm,pt(top,1,0),pt(head,1,1),falling?{...pal,'*':INK}:pal);
    else stamp(helm,head,-5,-h+1,falling?{...pal,'*':INK}:pal,r(p.l*.2));
   }
+  X.h=h;RED.helm(X);
   // KIND: the shield's face
   if(shield){
    const field=arms[type];
@@ -306,10 +314,11 @@ export function guard(id){
   if(staff||type==='mace'){
    blade(['1341','mnom','mnmm','mnom','mnom','mnom','gihg'],staff?-15:-6,reach-6);
    const axe=dark||type==='axe'||watch;
+   if(type==='axe')blade(RED.halberd,reach-20,reach);else
    if(axe)blade(dark?arms.crescent:arms.beak,reach-(dark?19:16),reach);
    else if(type==='hammer'||type==='mace')blade(arms[type],reach-13,reach);
-   else blade(['..6','..56','.456','.4556','34456','23345','1234','.23','.hg'],reach,reach-17);
-   if(type==='spear'&&!p.drop)stamp(['..eedc','..dccb','.cdcb','ccbb','bb','a'],edge(reach-17),-4,0,pal,-wind);
+   else blade(RED.spearHead,reach,reach-18);
+   if(type==='spear')RED.flag(X);
   }else{
    blade(['ihg','mom','nom','mom','hih'],-8,6);
    blade(['....h','..ghih','ghiiijhhhg','iihghgghhi','hg......gh'],3,8);
@@ -320,6 +329,7 @@ export function guard(id){
   limb(sh,arm,pal,!flat);
   // the shove of a close press: the forearm's own lines
   if(p.press)for(const [dy,n] of [[-5,4],[0,6],[5,4]])for(let i=0;i<n;i++){L.px(r(hand[0])+5+i,r(hand[1])+dy,steel[i<n-2?6:4]);L.px(r(hand[0])+5+i,r(hand[1])+dy+1,steel[4]);}
+  RED.front(X);
   // KIND: the pauldron, its trim and the cloth on the shoulder
   const cop=lord||iron||type==='axe'?suit.wing:heavy?suit.shell:suit.guard;
   if(!flat)stamp(cop,sh,-7,-3,dim);
@@ -335,6 +345,7 @@ export function guard(id){
    const band=watch?{...pal,d:red[4],e:red[5],c:red[3],b:red[1]}:pal;
    stamp(['...cdddeeed','..bcdccbbba','..cbbbaa'],sh,-7,-3,band);
   }
+  RED.shoulder(X);
   // The held tell: one hard glint on the weapon (the shield's rim when the shield is the blow).
   if(p.glint){
    const g=tower&&p.guard?pt(offN,1,-15):edge(reach-3);
