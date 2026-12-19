@@ -83,7 +83,8 @@ function hall() {
   r.ent('candle', 4, 14);
   r.ent('chest', 5, 9, { item: 'claymore' });    // the best blade here is the one the Raven Step is needed for
   r.ent('relic', 107, 27, { abil: 'raven' });   // on the far side of the ground floor, among the gate corpses
-  r.ent('chest', 86, 27, { item: 'rapier' });
+  r.plat(84, 88, 24);                          // the sword altar under the gallery
+  r.ent('chest', 86, 24, { item: 'rapier' });
   r.ent('chest', 106, 18, { item: 'saber' });
   r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.', needs: 'sigil' });
   r.door(0, 22, 1, 5, 'road', 164, 11, { leaf: { hinge: 38, top: 22 * TILE + 2, D: 36 } });   // the great door again, from inside (its kind is named on the road's side)
