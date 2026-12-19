@@ -429,6 +429,7 @@ function buildCastleGate(r) {
   r.feats.push({ k: 'gateL', x: g0 * TILE, y: FL * TILE }, { k: 'gateR', x: (g1 + 1) * TILE, y: FL * TILE });   // the drum towers either side of it
   r.ent('brazier', MID - 12, FL); r.ent('brazier', MID + 11, FL);
   r.ent('sign', MID - 12, FL, { text: 'THE CASTLE GATE' });
+  r.spawns = [{ kind: 'vesperguard', x: (MID - 7) * TILE + 8, y: FL * TILE }];   // the gate's own warden: a Vesperguard of the Iron Garrison stands before the grid
 }
 
 layout();

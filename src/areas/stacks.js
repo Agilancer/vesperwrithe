@@ -197,6 +197,7 @@ const ROOM = {
     K.prop('chaise', 10, 23).prop('tripod_table', 30, 23).prop('extras/pier_oak', 20, 23).hang('hang_lamp_green', 12, 2).hang('hang_lamp_green', 28, 2);
     K.candles(23, 6, 34);
     K.foe('chair', 24, 23); K.sentry('portrait', 14, 17);
+    K.foe('twinregent', 16, 23);   // a regent of the sitters' line still stands under their portraits, mid-hall, clear of both doors
   },
 };
 // the plan's own small rooms, shelved
