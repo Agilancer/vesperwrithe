@@ -30,6 +30,7 @@ const ROOM = {
       .prop('lily_urn', 36, 23).prop('lily_urn', 43.5, 23).prop('nave_pew', 52, 23).prop('nave_pew', 58, 23).prop('monk_saint', 70, 23).prop('extras/candelabrum', 47, 23).prop('extras/glass_blue', 24, 23).prop('extras/glass_red', 16, 23)
       .hang('sanctuary_lamp', 20, 2).hang('oil_cup_chain', 60, 2);
     K.candles(23, 6, 30, 50, 74); K.candles(17, 39.5);
+    K.foe('tollhusk', 50, 23);
     K.foe('hellcoil', 19, 23); K.foe('flagellant', 62, 23);
   },
   // The Font: the baptistery, the font under its crane, the vice up to the ringers' stair. A walking candelabrum, alone.
@@ -38,6 +39,7 @@ const ROOM = {
     K.wall('lily_limestone', 0, 0, 39, 24).band('oculi_wall', 1, 38, 23, { dim: 0.45 });
     K.prop('large/font_crane', 31, 23).prop('ewer_stand', 8, 23).prop('extras/votive_stand', 5, 23).prop('extras/wax_pool', 10, 23).prop('lily_wreath', 12, 18);
     K.candles(23, 14, 36);
+    K.foe('waxvicar', 10, 23);
     K.foe('candelabrum', 27, 23);
   },
   // The South Aisle: pews either side of a raised chancel step, the grates down to the crypt stair and the chantry.

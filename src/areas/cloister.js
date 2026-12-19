@@ -225,6 +225,7 @@ const ROOM = {
       .prop('violets', 66, 23).prop('mushroom_ring', 116, 23).prop('ivy_runner', 143, 23).prop('extras/lamp_garden', 54, 23).prop('extras/lamp_garden', 118, 23);
     K.candles(23, 22, 64, 92, 133, 156);
     K.ent('chest', 153, 23, { item: 'arms', id: r.id, far: true });
+    K.foe('rednotary', 21, 23);
     K.foe('bramble', 69, 23).foe('bramble', 108, 23).foe('crow', 86, 17).foe('squire', 39, 19); K.sentry('thornvine', 78, 21);
   },
   // The Chapter House: the great hall of the cloister, two storeys under a rose window. Stone tiers of seats climb the
