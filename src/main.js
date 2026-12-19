@@ -1,3 +1,4 @@
+import { animateRoom, animateSurfaces } from './atmosphere.js';
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
 import { armScenario, updateScenario, drawScenario } from './scenario.js';
@@ -255,9 +256,11 @@ function render() {
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
   drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
   drawDecals(w, G.wallDecals, cx, cy);
+  animateRoom(w,cx,cy);
   drawLayer(w, 'tiles', cx, cy);
   drawPools(w, 'tiles', cx, cy);
   drawLiquidsBack(w, cx, cy);      // the body of a river in the wood, behind everyone in it (src/enemies.js)
+  animateSurfaces(w,cx,cy,lights);
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
@@ -338,3 +341,4 @@ async function boot() {
   if (Q.has('play')) start(+Q.get('slot') || 0, Q.get('play') === 'new', (Q.get('name') || '').toUpperCase());   // ?play=new&name=666 tries a secret
 }
 boot();
+
