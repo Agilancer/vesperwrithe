@@ -89,5 +89,8 @@ export const accents = {
   oubliette: ['#98bed6', {
     oubliette_91: [['drip', 849, 195, 173], ['glass', 960, 270, 16, 15, '#ebc478']],
     oubliette_8o: [['drip', 961, 638, 126]]
+  }],
+  conservatory: ['#f85261', {
+    conservatory_51: [['petals', 839, 557, 242, 201], ['dust', 886, 568, 153, 159, '#9cd461']]
   }]
 };
