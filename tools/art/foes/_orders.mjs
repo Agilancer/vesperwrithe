@@ -87,7 +87,7 @@ function dress(it,o,act,phase){
  }
  const draw=(q,v,x,y,s=0)=>stamp(layer,q,gear[v]||suit[v],pal,x,y,s);
  if(o.motif==='crest')draw(neck,'crest',-15,-17,-drift);
- if(o.motif==='fins'&&o.style!=='marsh')draw(neck,'fins',-7,-16);
+ if(o.motif==='fins'&&o.style!=='marsh'&&o.style!=='infernal')draw(neck,'fins',-7,-16);
  if(o.motif==='braid')draw(neck,'braid',-9,-8,-drift);
  L.blit(layer,0,0);layer.d.fill(0);L.blit(img,X-ox,Y-oy);
  if(heavy||o.style==='warden'){
@@ -147,6 +147,19 @@ function dress(it,o,act,phase){
    stamp(layer,hip,hide,pal,-6,-2,-drift*.25);
    if(o.cut>=14)draw(hip,'belt',-6,-3);
    if(g.armN?.el)draw(at(g.armN.el),'cuff',-2,-2);
+  }else if(o.style==='infernal'){
+   const horns=['6........5','55......54','.54....542','.453.4542','..4323431','..321211','...11'];
+   if(o.cut>=16){
+    stamp(layer,sh,horns,{...pal,5:P.bone[5],4:P.bone[4],3:P.bone[3]},-8,-8);
+    draw(hip,'links',-5,-1);
+    if(g.armN?.el)draw(at(g.armN.el),'spine',-5,-4);
+   }else stamp(layer,hip,['.hiiihg','hgcdehg','g.beb.g','..ba'],pal,-3,-1);
+  }else if(o.style==='forge'){
+   draw(sh,'shell',-8,-6);
+   draw(hip,'belt',-6,-2);
+   if(g.legN?.knee)draw(at(g.legN.knee),'knee',-4,-3);
+   if(g.armN?.el)draw(at(g.armN.el),'scale',-6,-3);
+   stamp(layer,neck,['...ihh','..higgh','..hgefg','..hgdeg','...hgg','...gh'],pal,-2,4);
   }else draw(hip,'belt',-5,-1);
   draw(sh,'cloth',-7,-4);
  }
@@ -164,7 +177,11 @@ function dress(it,o,act,phase){
 function key(it,o,move,i){
  const rig=it.rig;if(!rig?.render)return it;
  if(!rig.p.hip){
-  if(o.style!=='veil')return it;
+  if(o.style!=='veil'&&o.style!=='infernal')return it;
+  if(o.style==='infernal'){
+   const p={...rig.p,x:(rig.p.x||0)+[0,-2,-4,-2,2,6,4,2,0][i],wa:(rig.p.wa||0)+[0,-8,-26,-10,8,26,10,4,0][i]};
+   const F=rig.render(p);return {img:F.img,ox:F.ox,oy:F.oy,rig:{...rig,g:F.g,p}};
+  }
   const p={...rig.p,lean:(rig.p.lean||0)+[0,-1,-3,-2,2,4,2,1,0][i],flap:i*.8};
   const F=rig.render(p);return {img:F.img,ox:F.ox,oy:F.oy,rig:{...rig,g:F.g,p}};
  }
@@ -411,4 +428,23 @@ weirwarden brass scale 19 attack pin gale spike
 mireghoul moss rag 12 attack hook fang sting
 lankghast ivory links 21 attack reap wheel curse
 rootgnawer brass rag 10 attack fang spike hook
+`);
+group('infernal',`
+imp garnet fins 8 attack cinder nick sting
+hornbrute brass spine 20 attack ram quake lift
+temptress violet braid 24 attack curse hook gale
+firefiend ember fins 23 cast cinder flare breath
+gremlin moss rag 7 attack nick fang hook
+homunculus ivory cuff 8 attack sting dart nick
+retortimp teal links 10 attack flare sting cinder
+biledemon moss spine 18 attack breath clout spike
+pitgargoyle night scale 12 swoop hook fang reap
+chainfiend blue links 29 sweep wheel hook sting
+`);
+group('forge',`
+claygolem ember scale 21 slam quake ram lift
+brassgolem brass links 29 punch clout flare toll
+irongolem ash spine 27 launch stock bolt quake
+anvilhead blue scale 18 leap ram quake split
+clocksoldier blue epaulet 20 aim bolt volley stock
 `);
