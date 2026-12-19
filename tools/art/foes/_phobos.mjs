@@ -147,14 +147,14 @@ export function paint(look, pose, o = {}) {
   if (g.aF && !(Ln.wpnF && Ln.wpnF.shield)) F.part((L) => armDraw(L, g.aF, true, p.handF), { sep: sepC });
   if (g.wF && Ln.wpnF && !Ln.wpnF.behind && !Ln.wpnF.shield) F.part((L) => wpn(L, Ln.wpnF, g.wF, 'f'), { sep: sepC });
   if (p.grip2 && g.wN && !p.wBack) F.part((L) => wpn(L, Ln.wpn, g.wN, 'n'), { sep: sepC });
-  if (!Ln.robe) F.part((L) => skin ? skin.leg(L,g.legF,true) : leg(L, Ln, b, g.legF, T, true), { sep: sepC });
+  if (!Ln.robe || skin?.cloth) F.part((L) => skin ? skin.leg(L,g.legF,true) : leg(L, Ln, b, g.legF, T, true), { sep: sepC });
   // 3. skirts and the body
-  if (Ln.skirt) F.part((L) => skirt(L, Ln.skirt, g, T, p, b, true), { sep: sepC });
+  if (!skin?.cloth && Ln.skirt) F.part((L) => skirt(L, Ln.skirt, g, T, p, b, true), { sep: sepC });
   F.part((L) => skin ? skin.chest(L) : torso(L, Ln, b, g, T, p), { sep: sepC });
-  if (!Ln.robe) F.part((L) => skin ? skin.leg(L,g.legN,false) : leg(L, Ln, b, g.legN, T, false), { sep: sepC });
-  if (Ln.robe) F.part((L) => robe(L, Ln, b, g, T, p), { sep: sepC });
-  if (Ln.skirt && !Ln.skirt.back) F.part((L) => skirt(L, Ln.skirt, g, T, p, b, false), { sep: sepC });
-  if (Ln.tabard) F.part((L) => tabard(L, Ln.tabard, b, g, T, p), { sep: sepC });
+  if (!Ln.robe || skin?.cloth) F.part((L) => skin ? skin.leg(L,g.legN,false) : leg(L, Ln, b, g.legN, T, false), { sep: sepC });
+  if (!skin?.cloth && Ln.robe) F.part((L) => robe(L, Ln, b, g, T, p), { sep: sepC });
+  if (!skin?.cloth && Ln.skirt && !Ln.skirt.back) F.part((L) => skirt(L, Ln.skirt, g, T, p, b, false), { sep: sepC });
+  if (!skin?.cloth && Ln.tabard) F.part((L) => tabard(L, Ln.tabard, b, g, T, p), { sep: sepC });
   if (Ln.mid) F.part((L) => Ln.mid(L, g, T, p, F), { sep: sepC });
   // the shield on the far arm stands in front of the body, under the near arm
   if (g.aF && Ln.wpnF && Ln.wpnF.shield) { F.part((L) => armDraw(L, g.aF, true, p.handF), { sep: sepC }); if (g.wF) F.part((L) => wpn(L, Ln.wpnF, g.wF, 'f'), { sep: sepC }); }

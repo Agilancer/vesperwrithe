@@ -1,3 +1,4 @@
+import {harness} from './_recast.mjs';
 // People (and things made like people) for the foes: the road's rogues, the household's servants and dolls, the coven's
 // casters. Every one of them stands on the hero's own skeleton (tools/art/folkrig.mjs: his torso, arms and legs to the
 // half pixel, his three-quarter view, his order of parts), so a footpad beside Lord Straker is a man of the same make.
@@ -292,35 +293,38 @@ function figureFolk(look, p, o = {}) {
       L.poly([Q(-2.4, -0.4), Q(2.2, -0.6), Q(6.4, 1.3), Q(6.6, 3), Q(-2.7, 3)], (x, y) => { const w = sub([x + 0.5, y + 0.5], T(l.ankle)), ly = w[0] * fb[0] + w[1] * fb[1]; return ly > 2 ? ix(ftR, bi - 1) : ix(ftR, bi + (ly < 0.8 ? 1 : 0)); }); }
   };
   const S = { B: FB, torso: (c) => { const s = clamp(((c.v - c.back) / Math.max(1, c.front - c.back)) * 2 - 1, -1, 1); return look.torso((17 - c.u) * k, s, LIT[planes(IDX, c, 2)], 0, 0, p); } };
-  if (look.cape && !o.noCape) F.part((L) => look.cape(L, g, T, p, ctx), { sep });
+  const kit=harness(F,g,p,T);
+  kit?.back();
+  if (!kit && look.cape && !o.noCape) F.part((L) => look.cape(L, g, T, p, ctx), { sep });
   if (look.back) look.back(F, ctx);
   if (p.wfBack) drawW(wf, g.armF, p.wf);
-  if (!o.noArmF) F.part((L) => drawArm(L, T, g.armF, true, armO(true)), { sep });
+  if (!o.noArmF) F.part((L) => kit ? kit.arm(L,g.armF,true) : drawArm(L, T, g.armF, true, armO(true)), { sep });
   if (!p.wfBack && !p.wfFront) drawW(wf, g.armF, p.wf);
-  if (!o.noLegs) { F.part(leg(g.legF, true), { sep }); F.part(leg(g.legN, false), { sep }); }
-  if (look.robe) F.part((L) => robe(L, g, T, look.robe.R, { ...look.robe, sway: p.sway || 0 }), { sep });
-  if (look.skirt) F.part((L) => look.skirt(L, g, T, p, ctx), { sep });
+  if (!o.noLegs) { F.part(kit ? L=>kit.leg(L,g.legF,true) : leg(g.legF, true), { sep }); F.part(kit ? L=>kit.leg(L,g.legN,false) : leg(g.legN, false), { sep }); }
+  if (!kit && look.robe) F.part((L) => robe(L, g, T, look.robe.R, { ...look.robe, sway: p.sway || 0 }), { sep });
+  if (!kit && look.skirt) F.part((L) => look.skirt(L, g, T, p, ctx), { sep });
   if (look.mid0) look.mid0(F, ctx);
   if (cfg.neck !== false) F.part((L) => drawNeck(L, T, g, skin, { w: 5 * k }));
-  F.part((L) => torsoOn(L, F, g, fp, S), { sep, sepAll: true });
-  if (look.chest) F.part((L) => look.chest(L, g, T, p, ctx));
+  F.part((L) => kit ? kit.chest(L) : torsoOn(L, F, g, fp, S), { sep, sepAll: true });
+  if (!kit && look.chest) F.part((L) => look.chest(L, g, T, p, ctx));
   if (!o.noHead && look.head) {
     const hk = p.head || 'level', hq = add(add(add(g.neck, g.up, look.head.neck), g.fr, 0.4 * k), [p.hx || 0, -(p.hy || 0)]);
-    if (look.head.paint) F.part((L) => paintHead(L, T(hq), (p.ht || 0) + look.head.tilt * ((p.lean || 0) + (p.curl || 0)), (x, y, S2) => look.head.paint(x, y, S2, p, hk)), { sep, sepAll: true });
-    if (look.headOver) F.part((L) => look.headOver(L, T(hq), hk, p, ctx), { sep });
+    if (kit) F.part(L=>kit.head(L,T(hq)),{sep});
+    else if (look.head.paint) F.part((L) => paintHead(L, T(hq), (p.ht || 0) + look.head.tilt * ((p.lean || 0) + (p.curl || 0)), (x, y, S2) => look.head.paint(x, y, S2, p, hk)), { sep, sepAll: true });
+    if (!kit && look.headOver) F.part((L) => look.headOver(L, T(hq), hk, p, ctx), { sep });
     ctx.headAt = hq;
   }
   if (look.mid) look.mid(F, ctx);
   if (p.wfFront) drawW(wf, g.armF, p.wf);
   if (!p.wOver) drawW(wn, g.armN, p.w, true);
-  if (!o.noArmN) F.part((L) => drawArm(L, T, g.armN, false, armO(false)), { sep, sepAll: true });
+  if (!o.noArmN) F.part((L) => kit ? kit.arm(L,g.armN,false) : drawArm(L, T, g.armN, false, armO(false)), { sep, sepAll: true });
   if (p.wOver) drawW(wn, g.armN, p.w, true);
   if (look.front) look.front(F, ctx);
   if (p.fx) for (const fx of p.fx) F.part((L) => fx(L, T, g, p, ctx));
   if (p.smear) F.part((L) => { for (const m of p.smear) smear(L, m.pts.map(T), m.w, m.R); if (F.wl) F.wl.blit(L, 0, 0); });
   if (o.clip !== false && !p.air) clipBelow(F.img, F.oy);
   if (o.dissolve) dissolve(F.img, o.dissolve, o.seed || 3);
-  F.finish();
+  F.finish({selout:!kit});
   if (o.clip !== false && !p.air) for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
   F.g = g; F.ctx = ctx; F.pts = { hand: g.armN.hand, handF: g.armF.hand, head: ctx.headAt, chest: g.at(look.B.T * 0.7, 2) };
   return F;
