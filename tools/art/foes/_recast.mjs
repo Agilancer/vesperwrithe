@@ -9,6 +9,7 @@ import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
 import { restlessKit } from './_recast_restless.mjs';
 import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
+import { pitKit, pitPose, pitFinish } from './_recast_pit.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -404,6 +405,7 @@ export function harness(F,g,p,T){
   }
  }
  const mine=restlessKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(mine)return mine;
+ const pit=pitKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(pit)return pit; // _recast_pit.mjs
  if(s.role==='street')return streetKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_street.mjs
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
@@ -625,9 +627,11 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  }
  wardenPose(p,rig,id,n,i,count,action,rest);
  if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
+ pitPose(p,rig,id,n,i,count,action,rest); // _recast_pit.mjs
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
+ pitFinish(F,id); // _recast_pit.mjs
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
  const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
  return {img:F.img.crop(b.x,b.y,b.w,b.h),ox:F.ox-b.x,oy:F.oy-b.y,rig:{...rig,g:F.g,p:rig.p}};
@@ -936,21 +940,21 @@ Object.assign(atlas,{
 });
 costume('hell',`
 imp familiar none ember rust fin 3 14 0 attack 160-72,119-86,42-134
-hornbrute fiend fork blood rust claw 11 23 3 attack/rush 173-31,103-92,27-152
-temptress sibyl horns blood ivory wing 19 8 1 attack 118-80,46-136,161-42
-firefiend fiend sail ember gild fan 12 18 2 cast/attack 184-38,114-93,35-142
-gremlin familiar frill forest moss fin 4 32 0 attack 147-68,58-127,115-90
-homunculus biter spire rag ivory guard 5 26 0 attack 131-90,164-58,47-118
-retortimp familiar sail ochre rust fin 4 24 0 attack 150-43,110-94,46-137
-biledemon leviathan horns ochre moss claw 8 36 3 bump/attack 107-89,179-52,37-119
-pitgargoyle fiend none storm iron fan 7 28 0 swoop 176-35,142-78,38-121
-chainfiend fiend horns blood abyss lion 16 14 3 sweep/attack 37-147,158-51,194-23
+hornbrute fiend fork blood rust claw 11 13 3 attack/rush 173-31,103-92,27-152
+temptress sibyl horns blood ivory wing 19 2 1 attack 118-80,46-136,161-42
+firefiend fiend sail ember gild fan 12 10 2 cast/attack 184-38,114-93,35-142
+gremlin familiar frill forest moss fin 4 20 0 attack 147-68,58-127,115-90
+homunculus biter spire rag ivory guard 5 14 0 attack 131-90,164-58,47-118
+retortimp familiar sail ochre rust fin 4 14 0 attack 150-43,110-94,46-137
+biledemon leviathan horns ochre moss claw 8 4 3 bump/attack 107-89,179-52,37-119
+pitgargoyle fiend none storm iron fan 7 24 0 swoop 176-35,142-78,38-121
+chainfiend fiend horns blood abyss lion 16 7 3 sweep/attack 37-147,158-51,194-23
 `);
 costume('forge',`
-claygolem kiln none ochre rust guard 0 18 3 slam 192-16,125-92,33-146
-brassgolem furnace spire ember gild lion 0 10 3 punch/vent 105-86,175-24,41-144
-irongolem furnace fork blood iron cuir 0 14 3 launch/idle 142-83,56-123,175-31
-anvilhead anvil none storm abyss fan 0 25 3 leap 181-22,119-93,61-141
+claygolem kiln none ochre rust guard 0 9 3 slam 192-16,125-92,33-146
+brassgolem furnace spire ember gild lion 0 5 3 punch/vent 105-86,175-24,41-144
+irongolem furnace fork blood iron cuir 0 6 3 launch/idle 142-83,56-123,175-31
+anvilhead anvil none storm abyss fan 0 12 3 leap 181-22,119-93,61-141
 clocksoldier mitre sail ochre gild wing 11 1 1 aim 114-88,47-137,173-32
 `);
 
