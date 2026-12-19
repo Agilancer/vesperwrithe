@@ -2,7 +2,7 @@
 import { Atlas } from '../px.mjs';
 import { INK, FOES_BEASTS, ZOMBIE } from '../palette.mjs';
 import { bakeFamily, keepTones } from './_garrison.mjs';
-import { plateRig, collapse, FG, HERO, f, add, perp, clamp, arcOf } from './_plate.mjs';
+import { plateRig, collapse, FG, HERO, f, add, sub, len, lerp, bayer, unit, perp, clamp } from './_plate.mjs';
 
 const G=FG.burnish, S=FG.steel, A=FOES_BEASTS.acid, W=FG.wine;
 const M=[FG.black[0],FG.black[1],...ZOMBIE.flesh.slice(1),HERO.coat[5]];
@@ -55,8 +55,32 @@ function pen(layer,q,u=[1,0],v=[0,1]) {
 }
 
 // The hooked blade rolls onto its flat as the haft hits the floor.
+// The path the hook cut since the last frame: a band of bile as wide as the blade is deep, behind its
+// spine. A pale rim where the point went, a bright band against the steel, the body, a broken tail.
+function sweep(L,q,sw) {
+  const {a0,a1,a2,ra,rb,w}=sw,R=Math.max(ra,rb)+2,TAU=Math.PI*2;
+  for(let y=Math.floor(q[1]-R);y<=Math.ceil(q[1]+R);y++)for(let x=Math.floor(q[0]-R);x<=Math.ceil(q[0]+R);x++){
+    const dx=x+.5-q[0],dy=y+.5-q[1],r=Math.hypot(dx,dy);
+    let an=Math.atan2(dy,dx);
+    while(an<a0)an+=TAU;
+    while(an>=a0+TAU)an-=TAU;
+    if(an>a2)continue;
+    const t=Math.min(1,(an-a0)/(a1-a0));
+    const ro=lerp(ra,rb,t),wide=w*Math.min(1,.18+t*1.1),d=ro-r;
+    if(d<0||d>wide)continue;
+    const k=d/wide,v=t*(1-k*.55),b=bayer(x,y);
+    let c=0;
+    if(d<1.6)c=t>.5?A[6]:t>.24?A[5]:b<t*4?A[4]:0;
+    else if(t>.84&&k<.8)c=A[5];
+    else if(v>.56)c=A[4];
+    else if(v>.34)c=k>.7&&b<.5?A[2]:A[3];
+    else if(v>.1&&b<v*2.6)c=A[v>.22?3:2];
+    if(c)L.px(x,y,c);
+  }
+}
 function scythe(L,q,u,p) {
   const depth=p.lying ? p.roll ?? .08 : 1;
+  if(p.sweep&&!p.lying)sweep(L,q,p.sweep);
   const {fill,line}=pen(L,q,u,perp(u));
   fill(G[1],[-56,0],[-45,-3],[84,-3],[84,3],[-45,3]);
   line(G[4],-45,-2,81,-2);
@@ -114,10 +138,33 @@ const rig=plateRig({
       return;
     }
     const {fill,line}=pen(L,T(g.neck));
-    // Fold the mantle under the overlapping shoulder plates.
-    fill(W[0],[-5,-7],[-24,-9],[-39,4],[-48,34],[-43,29],[-51,56],[-25,44],[0,26]);
-    fill(W[2],[-7,-5],[-25,-8],[-37,4],[-42,24],[-32,11],[-36,26],[-17,18]);
-    line(W[4],-25,-7,-36,4);
+    // Fold the mantle under the overlapping shoulder plates. Its hem trails the hips and the collar.
+    const r=clamp(p.rag??0,-9,9)*.8+clamp(p.chain??0,-8,8)*.4;
+    const m=(x,y)=>[Math.round(x+r*clamp((y-8)/44,0,1.15)),y];
+    fill(W[1],[-5,-7],[-24,-9],[-39,4],m(-49,34),m(-45,31),m(-53,58),m(-44,51),m(-40,60),m(-33,47),m(-27,52),m(-20,40),[0,26]);
+    // Three flutes: each a lit face and the shadow it throws into the next.
+    fill(W[2],[-7,-5],[-25,-8],[-37,4],m(-45,30),m(-41,28),m(-47,52),m(-38,44),m(-30,26),[-17,18]);
+    fill(W[0],[-27,6],m(-33,24),m(-39,47),m(-36,49),m(-29,27),[-23,12]);
+    fill(W[0],[-15,10],m(-22,28),m(-28,47),m(-24,44),m(-17,28),[-10,16]);
+    fill(W[3],[-31,0],[-36,6],m(-43,27),m(-39,25),[-30,8]);
+    line(W[3],...m(-21,14),...m(-31,42));
+    line(W[4],-25,-8,-37,3);
+    line(W[4],...m(-38,6),...m(-45,27));
+    line(W[3],...m(-47,36),...m(-52,56));
+  },
+  arm(L,T,a,g,far,o){
+    rig.limbs.arm(L,T,a,g,far,o);
+    // A gilt-rimmed steel couter on the point of the elbow and a gilt band where the cuff closes.
+    const i=far?1:0,el=pen(L,T(a.el));
+    el.fill(G[2-i],[-5,-1],[-2,-5],[3,-5],[6,-1],[4,4],[-3,5]);
+    el.fill(S[3-i],[-4,-1],[-2,-4],[3,-4],[5,-1],[3,3],[-3,4]);
+    el.fill(S[5-i],[-3,-2],[-1,-4],[2,-4],[1,-1]);
+    el.line(G[5-i],-2,-5,3,-5);
+    el.line(G[4-i],-3,5,4,4);
+    const uf=unit(a.el,a.hand),w=pen(L,T(add(a.hand,uf,-6)),uf,perp(uf));
+    w.fill(G[2-i],[-1,-5],[2,-5],[2,5],[-1,5]);
+    w.line(G[5-i],0,-4,0,1);
+    w.line(G[3-i],0,2,0,4);
   },
   leg(L,T,g,leg,far,p){
     rig.limbs.leg(L,T,g,leg,far,p);
@@ -130,6 +177,11 @@ const rig=plateRig({
     line(M[6-i],-4,-4,1,-6);
     line(G[4-i],-4,3,2,8);
     line(M[2-i],0,-2,3,3);
+    // A gilt band closes the greave over the sabaton.
+    const us=unit(leg.knee,leg.ankle),an=pen(L,T(add(leg.ankle,us,-4)),perp(us),us);
+    an.fill(G[2-i],[-6,-1],[6,-1],[6,2],[-6,2]);
+    an.line(G[5-i],-1,0,5,0);
+    an.line(G[3-i],-5,0,-2,0);
   },
   skirt(L,{T,g,p}){
     if(p.heap)return;
@@ -151,11 +203,19 @@ const rig=plateRig({
   over(L,{T,g,p}){
     if(p.heap)return;
     const {fill,line,at}=pen(L,T(g.hip),g.f1,g.u1);
-    fill(M[2],[-19,16],[-10,28],[12,30],[22,22],[24,9],[17,1],[0,-3],[-16,3]);
-    fill(M[3],[-14,20],[6,29],[18,24],[23,14],[15,7],[5,6],[-8,10]);
-    fill(M[4],[3,21],[12,26],[17,23],[21,16],[13,18],[7,14]);
+    fill(M[1],[-19,16],[-10,28],[12,30],[22,22],[24,9],[17,1],[0,-3],[-16,3]);
+    // Three lames of the belly, each lapping the one below: lit on its roll, dark where it tucks under.
+    for(let j=0;j<3;j++){
+      const y=3+j*8,a=-17+j*3,b=23-j;
+      fill(M[2],[a,y+2],[a+4,y-2],[b-5,y-3],[b,y+1],[b,y+7],[b-6,y+9],[a+3,y+8]);
+      fill(M[3],[a+3,y+4],[b-6,y+3],[b-1,y+5],[b-6,y+8],[a+4,y+7]);
+      fill(M[4],[2,y+5],[b-6,y+4],[b-2,y+6],[b-7,y+8],[4,y+8]);
+      line(M[5],6,y+8,b-6,y+8);
+      line(M[6],b-11,y+8,b-7,y+8);
+    }
     line(G[4],-13,7,3,1);line(G[5],3,1,19,6);
     line(G[6],13,5,19,7);
+    line(G[3],-12,6,3,0);line(G[3],3,0,19,5);
     for(const [x,y,r] of [[16,14,4],[10,11,2],[17,20,2]])sore(L,at(x,y),r);
   },
   crest(L,{T,g}){
@@ -216,14 +276,15 @@ const rig=plateRig({
     for(const a of [g.armF,g.armN]){
       const side=a===g.armF?-1:1;
       const h=pen(L,T(a.hand),g.wu,perp(g.wu));
-      h.fill(M[1],[-5,-3],[-3,-5],[3,-5],[5,-2],[4,4],[-3,5],[-5,2]);
-      h.fill(M[3],[-4,-2],[-3,-4],[3,-4],[4,0],[3,3],[-3,3]);
-      for(let i=-3;i<=3;i+=2){
-        h.line(M[5],i,-3,i,-1);
-        h.line(M[4],i,0,i-side,2);
-      }
-      h.line(G[5],-3,-4,2,-4);
-      h.line(M[1],4*side,-1,side,3);
+      const d=a===g.armF?1:0;
+      h.fill(S[1],[-6,-3],[-4,-6],[4,-6],[6,-2],[5,5],[-4,6],[-6,2]);
+      h.fill(S[4-d],[-5,-2],[-4,-5],[4,-5],[5,0],[4,4],[-4,4]);
+      h.fill(S[3-d],[-5,1],[5,1],[4,4],[-4,4]);
+      h.line(S[6-d],-3,-4,2,-4);
+      h.line(S[5-d],-4,-3,3,-3);
+      for(const i of [-2,1,4])h.line(S[2-d],i,-2,i-side,3);
+      h.line(G[5],-4,-5,3,-5);
+      h.line(S[1],5*side,-1,side,4);
       h.line(S[4],5*side,0,2*side,3);
     }
   }
@@ -236,9 +297,20 @@ function tip(p){
   const {armN,wu}=solve(p);
   return add(add(armN.hand,wu,30),perp(wu),78);
 }
+// A place on the weapon in a pose: along the haft from the near fist, and out along the blade.
+function on(p,a,b){
+  const {armN,wu}=solve(p);
+  return add(add(armN.hand,wu,a),perp(wu),b);
+}
+const CORNER=[93,12];
 function reap(d,from,to,hit,extra={}){
-  const smear=arcOf(solve(to).armN.hand,tip(from),tip(to),12,.03);
-  return f(d,{...to,smear},{hit,...extra});
+  // From where the blade's spine stood to where its point is, about the fist as it is now.
+  const c=solve(to).armN.hand,k0=sub(on(from,...CORNER),c),k1=sub(on(to,...CORNER),c),t1=sub(tip(to),c);
+  let a0=Math.atan2(k0[1],k0[0]),a1=Math.atan2(k1[1],k1[0]),a2=Math.atan2(t1[1],t1[0]);
+  while(a1<a0)a1+=Math.PI*2;
+  while(a2<a1)a2+=Math.PI*2;
+  a0=clamp(a0,a1-1.5,a1-.95);
+  return f(d,{...to,sweep:{a0,a1,a2,ra:len(k0)+1,rb:len(k1)+1,w:24}},{hit,...extra});
 }
 function clips(){
   const idle={loop:true,frames:[key(16),key(12,{hy:1,anT:[14,70]}),
