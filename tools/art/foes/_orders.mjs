@@ -2,6 +2,7 @@ import {remake,sequence,packArmour} from './_recast.mjs';
 import {restlessHits,restlessReach} from './_recast_restless.mjs';
 import {wardenBox} from './_recast_wardens.mjs';
 import {garrisonBox} from './_recast_garrison.mjs';
+import {marshHits} from './_recast_marsh.mjs';
 // Extra fighting styles are opt-in. Garments and equipment are authored in
 // logical pixels on the native rigs. A separate lazy pack holds the new poses.
 import {Atlas,Img} from '../px.mjs';
@@ -362,6 +363,7 @@ export function orders(atlas,meta){
     const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
    }
    m.hit=restlessHits(id,move)||m.hit;
+   m.hit=marshHits(id,move)||m.hit; // _recast_marsh.mjs
   }
  }
  if(kinds.axeknight)atlas.build=packArmour;
