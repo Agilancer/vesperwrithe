@@ -551,6 +551,8 @@ rosters.walker.contact={
 group('warden',`
 guard garnet scale 24 attack pin reap quake
 `);
+// The Mourner keeps the blow boxes her technique clips were tuned with (zombie_kit.mjs redraws her).
+rosters.mourner.keep={curse:{4:[11,-38,20,7],5:[32,-35,20,7],6:[53,-38,20,7]},sting:{4:[9,-55,23,31],5:[27,-56,16,50],6:[37,-44,17,44]},nick:{4:[12,-58,19,25],5:[12,-58,28,34],6:[12,-52,25,34]}};
 // The street fighters and the gaol keep the blow boxes their technique clips were tuned with.
 import {STREET_BOXES,reach} from './_recast_street_boxes.mjs';
 for(const [id,b] of Object.entries(STREET_BOXES))rosters[id].keep=b;
