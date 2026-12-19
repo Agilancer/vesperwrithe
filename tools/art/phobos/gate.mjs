@@ -172,6 +172,50 @@ export function paintGate(room) {
   // the passage floor: setts
   for (let x = mx1; x < W; x++) for (let y = F; y < F + 3; y++) tiles.px(x, y, T(St, y === F ? 5 : 4) + 0);
 
+  // Confiscated goods below the gibbet. The drawbar and load have separate
+  // walkable tops. Iron tyres, rope over the seizure crates.
+  {
+    const w = E.wood, iron = E.iron, b = E.bronze, y = F - 64, x = 23 * TILE;
+    const rim = (u, v, r, c, width) => tiles.ellipse(u, v, r, r,
+      (i, j, a, d) => a*a + d*d > (1-width/r)**2 ? c : 0);
+    tiles.poly([[304,F-32],[383,F-32],[383,F-24],[338,F-24],[304,F-27]],w[1]);
+    tiles.rect(304,F-32,64,4,w[3]).hline(304,367,F-32,w[5]);
+    for (const u of [311,346,352]) tiles.rect(u,F-32,3,6,iron[2]).rect(u,F-32,2,2,iron[4]);
+    tiles.rect(x,y+4,96,38,w[0]);
+    for (const [i, length, v] of [[1,23,3],[25,39,2],[65,29,3]]) {
+      const u=x+i;
+      tiles.rect(u,y+4,length,31,w[v]);
+      for (let j=8;j<35;j+=6) {
+        tiles.hline(u,u+length-1,y+j,w[1]).hline(u+3,u+length-5,y+j+1,w[v+1]);
+      }
+      tiles.rect(u+2,y+4,3,31,w[4]).rect(u+length-4,y+4,3,31,w[1]);
+      for (let j=0;j<3;j++) tiles.line(u+5,y+32-j,u+length-5,y+9-j,w[j===0?1:4]);
+    }
+    for (const u of [x+12,x+53,x+76]) {
+      tiles.rect(u,y+3,5,34,b[1]).rect(u+1,y+3,2,33,b[4]);
+      for (let j=5;j<35;j+=5) tiles.line(u+1,y+j,u+3,y+j+1,b[5]);
+    }
+    for (const yy of [y,F-30]) {
+      tiles.rect(x,yy,96,6,w[1]).rect(x,yy,96,4,w[3]).hline(x,x+95,yy,w[5]);
+      for (let u of [x+3,x+25,x+64,x+90]) tiles.rect(u,yy,4,6,iron[2]).rect(u+1,yy+1,2,2,iron[4]);
+    }
+    // A torn levy pennant, caught under the right-hand cleat.
+    const red = AR.crimson;
+    tiles.poly([[433,y+2],[455,y+2],[453,y+21],[450,y+19],[447,y+27],[443,y+24],[437,y+29]],red[1]);
+    tiles.poly([[435,y+3],[448,y+3],[442,y+20],[438,y+25]],red[3]);
+    tiles.poly([[449,y+3],[454,y+3],[451,y+18],[448,y+20]],red[2]);
+    tiles.line(436,y+5,439,y+22,b[4]).line(439,y+6,451,y+6,b[5]);
+    tiles.rect(442,y+11,5,5,b[4]).rect(443,y+10,3,2,b[5]).rect(441,y+16,7,1,b[5]);
+    for (const u of [386,446]) {
+      const v=F-16;
+      for (const [a,d] of [[13,0],[0,13],[9,9],[-9,9]]) {
+        tiles.line(u-a,v-d+1,u+a,v+d+1,w[0]).line(u-a,v-d,u+a,v+d,w[3]);
+      }
+      rim(u,v,16,iron[0],5); rim(u,v,15,iron[3],1); rim(u,v,14,w[3],2);
+      tiles.ellipse(u,v,5,5,w[1]).ellipse(u,v,4,4,b[3]).rect(u-2,v-2,4,4,iron[1]).rect(u,v-2,2,2,iron[5]);
+    }
+  }
+
   // ============ front: reeds at the verge of the moat, the near jamb at the passage's far end
   for (let x = mx0 - 60; x < mx0; x += 5) { const h = 10 + Math.floor(hash(x, 3, 8) * 14); for (let j = 0; j < h; j++) front.px(x + Math.round(j * 0.15), F + 4 - j, T(E.grass, j > h - 3 ? 3 : 1)); }
   for (let x = W - 24; x < W; x++) for (let y = 6 * TILE; y < F; y++) front.px(x, y, T(St, (x === W - 24 ? 1 : 2) + ((y >> 4) % 2 && x % 16 === 0 ? -1 : 0)));
