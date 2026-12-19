@@ -127,8 +127,11 @@ export function composeKit(r, canvasFor) {
     b.restore();
     let above = hasBandFire ? t : b;
     above.save(); above.translate(-sx, 0); wallOn(true, above); above.restore();
-    furnish(above, r, sx);
+    // In the sexton's court the relief is mounted on the curtain wall.
+    const relief = r.id === 'boneyards_f';
+    if (!relief) furnish(above, r, sx);
     for (const f of own) if (f.layer !== 'front' && f.layer !== 'over') draw(above, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
+    if (relief) furnish(above, r, sx, 1);
     for (const q of r.poles || []) { const pc = q.c || POLE; pc.forEach((c, k) => { above.fillStyle = c; above.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { above.fillStyle = pc[3]; above.fillRect(q.x - 1 - sx, y, pc.length + 1, 2); } }   // scaffold standards, lashed
     for (const p of props) if ((p.layer || p.m.layer || 'back') !== 'front' && p.layer !== 'mid') {
       put(above, p, sx);
