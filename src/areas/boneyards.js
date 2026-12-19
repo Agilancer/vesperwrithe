@@ -191,13 +191,14 @@ const ROOM = {
   boneyards_c(r, K) {
     B(K, 'by_pyre_bed', 'by_ceil_smoke_hood', 'by_pyre_wall'); K.air(1, 2, 38, 47);
     K.solid(22, 45, 36, 47).solid(1, 23, 14, 24);
-    hung(K, 14, 19, 42, 'byp_pyre_grate'); hung(K, 24, 29, 39, 'byp_chain_lid_hoist'); hung(K, 15, 20, 36, 'byp_pyre_grate'); hung(K, 25, 30, 33, 'byp_chain_lid_hoist'); hung(K, 16, 21, 30, 'byp_pyre_grate'); hung(K, 24, 29, 27, 'byp_chain_lid_hoist'); hung(K, 17, 21, 24, 'byp_pyre_grate');
+    hung(K, 15, 20, 42, 'byp_pyre_grate'); hung(K, 23, 30, 39, 'byp_chain_coffin_cradle'); hung(K, 14, 20, 36, 'byp_pyre_grate');
+    K.prop('sf_burial_jar', 29, 39);  hung(K, 25, 30, 33, 'byp_chain_lid_hoist'); hung(K, 16, 21, 30, 'byp_pyre_grate'); hung(K, 24, 29, 27, 'byp_chain_lid_hoist'); hung(K, 17, 21, 24, 'byp_pyre_grate');
     K.wall('by_pyre_wall', 0, 0, 39, 49, 0.66).band('par_pyre_interior', 1, 38, 48, { dim: 0.5 });
     K.prop('large/lg_pyre_stack', 29, 45, { dim: 0.1 }).prop('sf_pyre_faggots', 8, 48).prop('sf_ash_heap', 16, 48).prop('sf_ash_urns', 5, 23).prop('sf_burial_jar', 11, 23).prop('sw_urn_shelf', 8, 18).prop('sw_hand_bell', 3, 42)
       .prop('extras/ex_pyre_cresset', 37, 40).hang('sc_ember_pot', 34, 2).hang('sc_pall_pole', 8, 25);
     K.candles(48, 3, 20);
     K.ent('chest', 8, 23, { item: 'gold', id: r.id });
-    K.foe('necromancer', 30, 45).foe('pestwarden', 9, 48);   // one of the Charnel Watch keeps the burning floor
+    K.foe('necromancer', 30, 45).foe('pestwarden', 15, 48);   // one of the Charnel Watch keeps the burning floor
   },
   // The Sexton's Bell Tower: three storeys. Two flights and a landing from the terrace's door to the Warden's; the
   // ringers' ladder on up through their floor to the passing bell and what the ringers keep. Its foot has a trap, down onto Lych Row.
@@ -211,7 +212,8 @@ const ROOM = {
       .prop('sw_watch_lantern', 30, 36).prop('extras/ex_crook_lantern', 36, 56).prop('extras/ex_damp_stain', 28, 30).prop('extras/ex_flint_moss', 4, 70);
     K.candles(73, 28); K.candles(23, 22, 36); K.candles(48, 4);
     K.ent('chest', 20, 36, { item: 'gold', id: r.id });   // on the ringers' half-landing
-    K.foe('necromancer', 33, 23);
+    K.prop('sf_coffin_bell', 5, 23).prop('sf_burial_jar', 8, 23);
+    K.foe('necromancer', 16, 23);
     K.foe('knellwarden', 24, 23);   // a knell-warden of the garrison stands the ringers' floor, under the passing bell
   },
   // The Warden's lodge: quiet. His door west, the tower's east; a sleeping loft up a coffin and a press, and the font
