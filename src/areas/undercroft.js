@@ -67,7 +67,7 @@ const ROOM = {
     K.hang('tackle_block', 21, 2);
     K.candles(23, 12); K.candles(48, 30); K.candles(73, 8);
     K.ent('chest', 32, 23, { item: 'gold', id: r.id });
-    K.foe('rat', 37, 36).foe('duskbat', 30, 50).foe('rat', 9, 73).foe('slime', 4, 73);
+    K.foe('rat', 37, 36).foe('duskbat', 26, 50).foe('rat', 9, 73).foe('slime', 4, 73);
   },
   // The Rat Run: a long low cellar of bottle bins, the way to the wayring. The first time through the rats come out of
   // every bin, and their king after them.
@@ -105,7 +105,7 @@ const ROOM = {
       .prop('tasting_table', 16, 23).prop('extras/post_oak', 36, 48, { dim: 0.2 }).prop('extras/pier_brick', 64, 48).prop('cellar_torch', 4, 19).prop('cellar_torch', 74, 44).prop('cellar_torch', 34, 44).prop('extras/wine_pool', 14, 48)
       .hang('candle_beam', 50, 2).hang('candle_beam', 20, 2);
     K.candles(48, 6, 40, 68); K.candles(23, 10, 28); K.candles(36, 46);
-    K.foe('slime', 18, 48).foe('rat', 46, 48).foe('rat', 70, 48).foe('hound', 14, 23).foe('duskbat', 50, 38);
+    K.foe('slime', 18, 48).foe('rat', 46, 48).foe('rat', 66, 48).foe('hound', 14, 23).foe('duskbat', 50, 38);
     r.scen = { type: 'vigil', title: 'THE CELLAR WAKES', text: 'THE DOORS ARE SEALED. HOLD OUT UNTIL THE VERMIN TIRE.', time: 1800, pool: ['rat', 'rat', 'duskbat', 'slime', 'rat'], points: [P(8, 48), P(38, 48), P(72, 48), P(50, 36), P(22, 23)], max: 5, every: 70 };
   },
   // The Bottle Walk: a dead end of racked bottles, spiders in its vault, a chest on the bin bank at its west end.
@@ -218,15 +218,22 @@ const ROOM = {
   undercroft_10(r, K) {
     U(K, 'rut_earth', 'joist_hooks'); K.air(1, 2, 38, 22).solid(1, 2, 9, 9).solid(1, 20, 5, 22); trap(r, 17, 'trolley_deck');
     K.plat(24, 29, 19, 'butcher_block'); K.wall('vault_herring').band('chain_hooks', 1, 38, 15, { dim: 0.3 }).band('brick_arcade', 1, 38, 23, { dim: 0.5 });
-    K.prop('straw_bale', 8, 23).prop('extras/straw_scatter', 13, 23).prop('wall_ring', 12, 18).prop('wall_ring', 28, 18).prop('butcher_stump', 4, 20).prop('salting_trough', 30, 23).prop('extras/gnaw_corner', 26, 23);
+    K.prop('straw_bale', 8, 23).prop('extras/straw_scatter', 13, 23).prop('wall_ring', 7, 14).prop('wall_ring', 28, 18).prop('butcher_stump', 4, 20).prop('salting_trough', 30, 23).prop('extras/gnaw_corner', 26, 23);
     K.candles(23, 34);
-    K.foe('hound', 9, 23).foe('hound', 30, 23);
+    // Cross above the hounds on the salt bins, leaving the trap open.
+    const oak = ['#2b1814', '#653c22', '#8a5a30', '#45271a', '#2b1814'];
+    K.pole(9, 17, 23, oak).pole(14, 17, 23, oak);
+    K.pole(17, 2, 14, ['#232a40', '#5d6c88']).pole(20, 2, 14, ['#232a40', '#5d6c88']);
+    K.plat(9, 14, 17, 'grain_bin').plat(17, 20, 14, 'hoop_rack')
+      .prop('bottle_crate', 11, 17).prop('sack_slump', 19, 14);
+    K.foe('hound', 9, 23).foe('hound', 25, 23);
   },
   // The Ice Well: the font to the west, the gaol's barred door to the east, a trap of planks between them over the ice
   // store. What is kept cold down there is worth the climb back.
   undercroft_11(r, K) {
     U(K, 'wine_flags', 'groin_rough'); K.air(1, 2, 38, 47).solid(1, 23, 26, 24).solid(32, 23, 38, 24).plat(27, 31, 23, 'trolley_deck');
     vice(K, 17, 23); upS(K, 4, 47, 13); K.solid(17, 35, 26, 36).plat(27, 30, 31, 'icehouse_stack').plat(27, 30, 27, 'prop_shelf');
+    for (const x of [27, 30]) K.pole(x, 24, 31, ['#342c28', '#a89a84', '#342c28']);
     K.wall('vault_herring', 0, 0, 39, 24).wall('saltpetre_lime', 0, 25, 39, 49, 0.82).band('ice_store', 1, 38, 48, { dim: 0.4 }).band('bin_doors', 1, 38, 23, { dim: 0.45 });
     K.prop('bgobj/ice_door', 30, 48, { dim: 0.15 }).prop('straw_bale', 20, 48).prop('extras/straw_scatter', 26, 48).prop('meat_safe', 22, 35).prop('pail_dipper', 12, 48).prop('cellar_torch', 6, 19).prop('cellar_torch', 34, 19).prop('cellar_torch', 36, 43);
     K.candles(23, 10); K.candles(48, 16);
