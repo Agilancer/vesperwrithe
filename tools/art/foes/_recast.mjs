@@ -1,4 +1,5 @@
 import {Img} from '../px.mjs';
+import {wardenSkin,wardenPose,wardenFinish} from './_recast_wardens.mjs';
 // Full resolution joint-local drawings. Bind in the native painter, before
 // weapons, front hands and dissolves. Logical units match hero idle_0.
 // Reference: 64px ink height, pelvis 32.19, neck 48.18, shoulder span 9.79,
@@ -134,6 +135,7 @@ const witchFallen = [
 export function harness(F,g,p,T){
  const art=p.recast;
  if(!art)return null;
+ const ward=wardenSkin(F,g,p,T,art);if(ward)return ward;
  const {s,wind,flat}=art,main=palette(s,false),dim=palette(s,true);
  const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN||g.neck);
  const engine=(s.role==='forge'&&s.mass>1)||s.id==='snowgolem';
@@ -615,8 +617,10 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   p.recast.thrust=[0,-3,-6,-4,4,9,6,2,0][i];
   if(id==='sleetsprite')p.wa+=wind*5;
  }
+ wardenPose(p,rig,id,n,i,count,action,rest);
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
+ wardenFinish(F,id);
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
  const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
  return {img:F.img.crop(b.x,b.y,b.w,b.h),ox:F.ox-b.x,oy:F.oy-b.y,rig:{...rig,g:F.g,p:rig.p}};

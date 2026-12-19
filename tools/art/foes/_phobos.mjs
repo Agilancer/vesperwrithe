@@ -1,4 +1,5 @@
 import {harness} from './_recast.mjs';
+import {wardenBuild} from './_recast_wardens.mjs';
 import {register} from './_orders.mjs';
 // The painter's kit for the foes of the City State of Phobos (cutpurses, magi, citydead, soldiery, lords). Not a pack
 // itself (the leading underscore keeps tools/bake_packs.mjs away). Every figure is a skeleton posed per frame and
@@ -126,7 +127,7 @@ export function solve(b, p, wpn) {
 //         skirt {R, len}, cloak {R, len, inner}, pauldron R, collar R, wpn (weapon def), wpnF (far hand: shield, dagger..),
 //         over(F, g, T, pose) extra drawing on top, under(...) behind, eyes }
 export function paint(look, pose, o = {}) {
-  const b = look.b, p = pose, F = new Frame(o.w || 200, o.h || 150, o.ox || 100, o.oy || 128), g = solve(b, p, look.wpn), T = (q) => F.P(q);
+  const b = wardenBuild(look.b, pose), p = pose, F = new Frame(o.w || 200, o.h || 150, o.ox || 100, o.oy || 128), g = solve(b, p, look.wpn), T = (q) => F.P(q);
   const skin=harness(F,g,p,T);
   skin?.back();
   const sepC = look.sep ?? INK, far = (Rm) => Rm, Ln = look;
