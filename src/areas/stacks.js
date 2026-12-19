@@ -47,7 +47,7 @@ const ROOM = {
     for (const x of [14, 40, 66]) K.hang('candle_beam', x, 2);
     K.candles(48, 18, 34, 72); K.candles(23, 16, 54, 74);
     K.ent('save', 8, 23, { id: r.id });   // a font on the west gallery: the first rest in the stacks
-    K.foe('folio', 40, 14).foe('folio', 24, 38);
+    K.foe('folio', 40, 14).foe('hellcoil', 18, 48);   // a Hellcoil come up from the chapel crypt lairs among the card banks, under the walk
   },
   // The Long Stacks: three screens of ranked cases, low ones to climb over, the night lamps burning down their length.
   // A ward is on the lamps the first time he walks it.

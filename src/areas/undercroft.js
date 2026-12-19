@@ -127,7 +127,8 @@ const ROOM = {
     K.prop('extras/drain_outlet', 39, 23).prop('extras/drip_pool', 33, 23).prop('extras/drip_pool', 45, 23).prop('extras/moss_base', 52, 23).prop('pail_dipper', 70, 23).prop('extras/drip_streak', 36, 20).prop('extras/drip_streak', 42, 21)
       .prop('extras/nitre_bloom', 8, 16).prop('extras/moss_tuft', 72, 15).prop('tin_lantern', 28, 23).prop('extras/damp_patch', 66, 18);
     K.candles(23, 10, 74);
-    K.sentry('mold', 34, 23).sentry('mold', 44, 23); K.foe('grub', 67, 23).foe('slime', 8, 23);
+    K.sentry('mold', 34, 23).sentry('mold', 44, 23); K.foe('grub', 67, 23);
+    K.foe('vaultweaver', 5.5, 14, { opt: { leash: 88 } });   // a second weaver lairs in the dead bay west of the stair-well, and keeps to it
   },
   // The Long Cellar: four bays of vats and tuns with the cooper's loft over the third. It is reached only from below and
   // left only by the vice at its west end; black tapers burn in it the first time.
@@ -189,7 +190,7 @@ const ROOM = {
     K.prop('tasting_table', 28, 23).prop('stool_jug', 33, 23).prop('gauge_rack', 8, 18).prop('demijohn', 5, 23).prop('extras/wine_splash', 24, 23).hang('hung_lantern', 30, 2);
     K.candles(23, 12, 36);
     K.ent('chest', 6, 23, { item: 'gold', id: r.id });
-    K.foe('spider', 26, 2);
+    K.foe('spider', 26, 2).foe('thornling', 12, 23).foe('thornling', 15, 23);   // a clutch hatched by the chest
   },
   // The Cistern Stair: four flights up three storeys beside the rain cistern, to the far wayring.
   undercroft_y(r, K) {
@@ -199,7 +200,7 @@ const ROOM = {
     K.prop('bgobj/lead_cistern', 12, 73, { dim: 0.15 }).prop('bgobj/sluice_gate', 30, 47, { dim: 0.2 }).prop('pail_dipper', 20, 60).prop('extras/moss_base', 6, 60).prop('extras/drip_pool', 30, 73).prop('spout_basin', 8, 30).prop('extras/nitre_bloom', 30, 56)
       .prop('cellar_torch', 36, 68).prop('cellar_torch', 3, 43).prop('cellar_torch', 36, 30).prop('cellar_torch', 30, 19).prop('extras/drip_streak', 20, 52);
     K.candles(73, 6); K.candles(47, 34); K.candles(23, 20);
-    K.foe('spider', 10, 36).foe('spider', 30, 49).foe('slime', 26, 23);
+    K.foe('spider', 10, 36).foe('spider', 30, 49).foe('slime', 26, 23).foe('thornling', 8, 60).foe('thornling', 13, 60);   // and a clutch on the wet landing
   },
   // The Salt Vault: pans and heaps of grey salt under the press room, a quiet store on the way to the font.
   undercroft_z(r, K) {
@@ -229,6 +230,7 @@ const ROOM = {
     K.candles(23, 10); K.candles(48, 16);
     K.ent('chest', 36, 48, { item: 'arms', id: r.id });
     K.foe('slime', 28, 48); K.sentry('mold', 14, 48);
+    K.foe('vaultweaver', 5.5, 14, { opt: { leash: 88 } });   // the third, in the blind bay over the ice store: off the through way, for who goes looking
   },
   // The Butcher's Walk: the way to him. Nothing alive: the carcass rail, the salting troughs, his door at the west end.
   undercroft_12(r, K) {
