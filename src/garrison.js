@@ -21,7 +21,7 @@ const RANK = {
 };
 const RANGED = /bow|archer|lobber|adept|magus|mage|witch|acolyte|necromancer|scribe|alchemist|cantor|augur|weaver|javelin|spit|bubbler|chorister/;
 const FAST = /hound|wolf|knife|snatch|runner|^rat$|cat$|crow|flitter|bat/;   // what is on him in a second: stood well back from a way in
-const QUIET = ['save', 'warp', 'npc', 'folk', 'mech', 'relic', 'vessel'];   // what a foe is not stood beside
+const QUIET = ['save', 'warp', 'npc', 'folk', 'mech'];   // what a foe is not stood beside (a vessel or a relic may be guarded: three tiles, like a chest)
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const way = (K) => (!K ? null : K.spawn === 'place' ? null : K.spawn === 'earth' ? 'earth' : K.spawn === 'ceiling' ? 'ceiling' : K.fly || K.spawn === 'air' || K.spawn === 'wave' ? 'air' : 'ground');
@@ -47,7 +47,7 @@ export function garrison(r) {
   for (let y = 4; y < H - 2; y++) for (let x = 1; x < W - 1; x++) if (at(x, y) === T.PLAT && at(x - 1, y) === T.SOLID) { let b = x; while (at(b + 1, y) === T.PLAT) b++; if (at(b + 1, y) === T.SOLID && b - x < 9) traps.push([(x + b) / 2, y]); x = b; }
   const pocket = W <= 40 ? POCKET_SMALL : POCKET;
   const things = ents.filter((e) => QUIET.includes(e.type)).map((e) => [e.x / TILE, e.y / TILE]);
-  const small = ents.filter((e) => e.type === 'chest' || e.type === 'sign' || e.type === 'seal').map((e) => [e.x / TILE, e.y / TILE]);
+  const small = ents.filter((e) => e.type === 'chest' || e.type === 'sign' || e.type === 'seal' || e.type === 'relic' || e.type === 'vessel').map((e) => [e.x / TILE, e.y / TILE]);
   const lords = sentries.filter((e) => KINDS[e.kind] && KINDS[e.kind].hp >= 40).map((e) => [e.x / TILE, e.y / TILE]);
   const held = [...r.spawns, ...sentries].map((e) => [e.x / TILE, e.y / TILE]);   // every foe's place, the design's and ours
   const clear = (x, y) => {
