@@ -1,3 +1,4 @@
+import { masonry, supports, lining } from './craft.js';
 import { prepared, furnish } from './landmarks.js';
 // Designed rooms painted from an area's own art library (assets/<area>/<group>/<key>.png + manifest.json, painted by
 // tools/art/<area>/; docs/<AREA>_ART.md). A room laid out by hand (src/areas/<area>.js) carries, beside its collision grid:
@@ -112,6 +113,7 @@ export function composeKit(r, canvasFor) {
     b.save(); b.translate(-sx, 0);
     const wallOn = (z, ctx) => { for (const w of r.walls || []) { if (!!w.z !== z) continue; const im = dimmed('surfaces/' + w.k, area, w.dim ?? r.wallDim ?? 0.6); if (!im) continue; ctx.fillStyle = pattern(ctx, im); ctx.fillRect(w.x0 * TILE, w.y0 * TILE, (w.x1 - w.x0 + 1) * TILE, (w.y1 - w.y0 + 1) * TILE); } };
     wallOn(false, b);
+    b.restore();lining(b,r,sx);b.save();b.translate(-sx,0);
     for (const q of r.bands || []) { const im = dimmed('parallax/' + q.k, area, q.dim ?? 0.4); if (!im) continue; const y = q.y * TILE - im.height, x0 = q.x0 * TILE, x1 = (q.x1 + 1) * TILE;
       b.save(); b.beginPath(); b.rect(x0, y, x1 - x0, im.height); b.clip(); for (let x = x0 - (q.dx || 0); x < x1; x += im.width) {
         b.drawImage(im, x, y);
@@ -137,6 +139,7 @@ export function composeKit(r, canvasFor) {
       put(above, p, sx);
       if (propFires[p.ref.split(':').pop()]) above = t;
     }
+    supports(above,r,sx);
     // ---- the masonry: its body, the surface of what is walked on, the soffit of what hangs overhead
     const cx0 = Math.floor(sx / TILE), cx1 = Math.min(W - 1, Math.floor((sx + sw - 1) / TILE));
     const body = (im, x, y, oy) => { if (!im) { t.fillStyle = '#45486e'; t.fillRect(x * TILE - sx, y * TILE, TILE, TILE); return; } const X = x * TILE, Y = y * TILE - oy, w = im.width, h = im.height; t.drawImage(im, ((X % w) + w) % w, ((Y % h) + h) % h, TILE, TILE, X - sx, y * TILE, TILE, TILE); };
@@ -167,6 +170,7 @@ export function composeKit(r, canvasFor) {
         if (m.chain && (i === 0 || i === n - 1) && has('qchain')) { for (let yy = y - 1; yy >= 0; yy--) { if (r.g[yy * W + x] === T.SOLID) break; draw(t, at, 'qchain', X + (i ? 10 : 2), yy * TILE); } } }
       else if (has('pm')) { const l = i > 0, rr = i < n - 1; draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); }
     }
+    masonry(t,r,sx);
     for (const p of props) if (p.layer === 'mid') put(t, p, sx);   // a piece that stands on the masonry, in front of it (a rail, a cap)
     for (const f of own) if (f.layer === 'over') draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
     for (const d of r.doors) doorArch(t, at, r, d, sx);
