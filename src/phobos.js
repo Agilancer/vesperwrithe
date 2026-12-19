@@ -221,8 +221,10 @@ function phobosGate() {
   r.ent('candle', 82, F); r.ent('candle', 117, F);
   r.ent('sign', 3, F, { text: 'THE CITY STATE OF PHOBOS' });
   r.ent('sign', 47, F, { text: 'THE GATE OF PHOBOS. OPEN FROM THE DAWN BELL TO THE DUSK BELL. THE WATCH KEEPS IT BETWEEN.' });
-  r.ent('chest', 25, F, { item: 'arms', id: 'phobos_gate:gibbet' });   // under the gibbet: what the hanged man had on him
-  r.zone(92, 116, F, { kinds: ['watchman'], max: 1, every: 200, lv: r.lv });   // the Lantern Watch keeps the passage
+  // The sheriff's seizure cart. Step off the shaft onto its bound cargo.
+  r.plat(19, 22, F - 2).plat(23, 28, F - 4);
+  r.ent('chest', 25, F - 4, { item: 'arms', id: 'phobos_gate:gibbet' });   // under the gibbet: what the hanged man had on him
+  r.zone(94, 108, F, { kinds: ['watchman'], max: 1, every: 200, lv: r.lv });   // the Lantern Watch keeps the passage
   r.door(0, F - 4, 1, 4, 'woods_end', 0, 0);    // back into the woods (src/woods.js: the end of the forest trek)
   for (const [x, y] of cellsOf({ mapX: -36, mapY: 1, cw: 3, ch: 1 })) occ.set(K(x, y), r.id);
   ROOMS[r.id] = r; return r;
