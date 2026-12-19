@@ -1,5 +1,6 @@
 // Native pixels. Run node tools/art/commissions.mjs <district> or omit the
 // name to rebuild every plate. Every region gets one 1024 x 544 sheet.
+import { existsSync } from 'node:fs';
 import { vista } from './vistas.mjs';
 import { mix, Img, rng, hash } from './px.mjs';
 import { ENV as E, PHOBOS as P } from './palette.mjs';
@@ -214,6 +215,17 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  };
  const kit={N,E,P,I,W,B,G,D,C,T,pick,box,line,poly,px,circle,star,ring,wheel,chain,pier,arch,emblem,sentry,dais,bar,post,oval,both,jewel,spark,mix};
  let annex;
+ const far=()=>{
+   if(commissions[key][9]){
+     const foreground=N.d.slice(1024*256);
+     vista(kit,commissions[key][9]);
+     N.d.set(foreground,1024*256);
+   }
+   return N;
+ };
+ // A district whose painter is built with the atelier (panels/_atelier.mjs)
+ // owns every cell of the lower half: none of the old flat kit is drawn.
+ if(panel?.atelier){panel(kit);return far()}
  function centerpiece(){
    arch(160,266,127,277,false);
    if(panel)annex=panel(kit);
@@ -298,16 +310,12 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  }
  standard(784,false);standard(880,true);
  if(annex)annex();
- if(commissions[key][9]){
-   const foreground=N.d.slice(1024*256);
-   vista(kit,commissions[key][9]);
-   N.d.set(foreground,1024*256);
- }
- return N;
+ return far();
 }
 for(const k of process.argv.length>2?process.argv.slice(2):Object.keys(commissions)){
  const spec=commissions[k];
- const panel=spec[3]==='studio'?(await import('./panels/'+k+'.mjs')).default:null;
+ const file=new URL('./panels/'+k+'.mjs',import.meta.url);
+ const panel=spec[3]==='studio'||existsSync(file)?(await import(file.href)).default:null;
  plate(k,spec,panel).save('assets/landmarks/'+k+'.png');
 }
 
