@@ -64,5 +64,8 @@ export const accents = {
   magesrise: ['#c986fc', {
     magesrise_7: [['flare', 320, 220, 66], ['rim', 320, 220, 81], ['dust', 232, 146, 180, 134]],
     magesrise_5: [['glass', 320, 1016, 20, 19]]
+  }],
+  dukesrow: ['#ffa654', {
+    dukesrow_4: [['rim', 960, 201, 56], ['glass', 960, 297, 11, 11], ['flare', 960, 297, 21]]
   }]
 };
