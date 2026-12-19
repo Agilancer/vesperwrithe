@@ -6,4 +6,5 @@ export const commissions = {
   chainmarket: ["grey","ochre","chainmarket","studio","chainmarket","8206752063520","e",["#211e2b","#24212e","#1f1c29","#221f2c","#2b2835"]],
   cinder: ["firestone","ember","cinder","studio","cinder","3680525065027","h",["#261824","#291b27","#241622","#271925","#30222e"]],
   rookeries: ["wood","storm","rookeries","studio","rookeries","8206752063520","9",["#1e182b","#211b2e","#1c1629","#1f192c","#282235"]],
+  barracks: ["plate","royal","barracks","studio","barracks","5037280560722","6",["#222435","#252738","#202233","#232536","#2c2e3f"],{"1":[2,0],"4":[10],"c":[9]}],
 };
