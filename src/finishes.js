@@ -10,5 +10,6 @@ export const finishes = {
   tanners: ['oak', 'frame', '#1d1521', '#3c252a', '#6c4033', '#9c694a', '#d0925f'],
   approach: ['granite', 'gate', '#151827', '#2d3048', '#454968', '#7e7b96', '#c79156'],
   cloister: ['marble', 'rose', '#191827', '#353442', '#5b5b69', '#96919a', '#d1b281'],
-  chapel: ['marble', 'bell', '#1d1425', '#402839', '#6d495d', '#a78073', '#e0ae65']
+  chapel: ['marble', 'bell', '#1d1425', '#402839', '#6d495d', '#a78073', '#e0ae65'],
+  stacks: ['oak', 'folio', '#191521', '#3b2029', '#5c342c', '#895840', '#c39855']
 };
