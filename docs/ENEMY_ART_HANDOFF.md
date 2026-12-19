@@ -1013,6 +1013,23 @@ normal polish pass. Check the two family packs and assets/art.json together.
 The navigation courses used the game update functions with a Node canvas.
 No browser performance profile or complete playthrough was run.
 
+## Phobos guard rig pass • 19 December
+
+The eleven guards were stood up on the same contract. In _gatehouse.mjs `solve(p)` is the 18 December rig kept
+whole: the weapon hand, the blade's angle, the off hand and every hit box come from it, so the boxes in art.json did
+not move. `draw(p)` builds the body round those hands from `BUILD[id]` (lift over the old hip, torso, thigh, shin and
+arm lengths, mail or plate sleeves, which breast) and the new `plate` drawings in _harness.mjs (`suit` is untouched:
+_orders.mjs still dresses the 158 rosters with it). The light men stand at Straker's hip (32) and neck (48); the heavy
+men carry a longer back; the three lords are bigger men. A wide stance sinks the hips so a planted foot never floats.
+
+Poses kept every clip, frame count, hold and event. Extra pose fields only move the body: `tw` shoulders against
+hips, `sw` / `sy` the free arm, `hd` and `tilt` the head, `kick` the skirt, `glint` the held tell, `jab` a thrust's
+speed lines, `trail` the cut's three-tone crescent; `press` and `bash` put their ticks ahead of the fist or the
+shield. Hurt and death were re-keyed (no hit frames in either). Per-kind art sits in the blocks tagged `// KIND:`.
+
+Checked with check_enemy_art (131 clips, 762 entries, every other frame of both packs identical), check_foe_nav
+(0 failures before and after) and check_enemy_techniques.
+
 ## Humanoid equipment and close-range attacks
 
 The 11 Phobos guards above keep their dedicated harness. The other 158
