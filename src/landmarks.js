@@ -28,6 +28,7 @@ export function overlaps(r,x,y) {
   if (!commissions[r.theme] || open(r) || r.inner ) return false;
   const u = x%640, m = bayOf(r,Math.floor(x/640),Math.floor(y/400));
   if(y%400<60)return (m===0||m===3)&&Math.abs(u-320)<64;
+  if(m===7||m===6)return Math.abs(u-320)<130;
   if (m===1 || m===4) return u>145 && u<495;
   if (m===2) return y%400>108 && u>70 && u<570;
   if (m===3) return u>134 && u<506 && y%400<330;
@@ -35,6 +36,15 @@ export function overlaps(r,x,y) {
 }
 function bayOf(r,i,j) {
   const score=commissions[r.theme][5], q=phase(r.id)+i*3+j*5;
+  if(commissions[r.theme][3]==='studio'){
+    const solo=commissions[r.theme][6];
+    if(j===r.ch-1&&i===Math.floor(r.cw/2)&&r.id===r.theme+'_'+solo)return 1;
+    if(r.kind==='boss')return i%2?3:2;
+    if(r.kind==='save'||r.kind==='warp'||r.kind==='relic')return q%2?0:2;
+    if(r.kind==='secret')return q%2?6:7;
+    if(j<r.ch-1)return q%2?5:3;
+    return +score[q%score.length];
+  }
   if(r.theme==='spire'){
     if(r.kind==='secret'||r.kind==='relic') return 5;
     if(r.id==='spire_a3') return i===1?1:2;
@@ -64,7 +74,8 @@ export function furnish(g,r,sx) {
   const high=r.theme==='spire';
   // Offset courses of dark ashlar. Vary joint positions and edge wear across
   // a whole room so the wall stays quiet behind the gilded rail and glass.
-  if(high&&!open(r)){
+  const spec=commissions[r.theme],custom=spec[3]==='studio';
+  if((high||custom&&!r.kit)&&!open(r)){
     g.globalAlpha=1;
     g.fillStyle='#100d1f';g.fillRect(0,0,1024,r.h*16);
     for(let row=0;row<r.h;row++){
@@ -72,14 +83,14 @@ export function furnish(g,r,sx) {
         const a=Math.imul((seed+x+row*32771)^421,2654435761)>>>0;
         const w=34+(a%31), y=row*16;
         if(x+w>sx&&x<sx+1024){
-          g.fillStyle=['#211a30','#231b31','#20192d','#241d34'][a>>>30];
-          g.fillRect(x-sx,y,w-1,15);g.fillStyle='#302440';g.fillRect(x-sx+1,y,w-3,1);
+          g.fillStyle=custom?spec[7][a>>>30]:['#211a30','#231b31','#20192d','#241d34'][a>>>30];
+          g.fillRect(x-sx,y,w-1,15);g.fillStyle=custom?spec[7][4]:'#302440';g.fillRect(x-sx+1,y,w-3,1);
           if(a%17===0){g.fillStyle='#191327';g.fillRect(x-sx+3,y+2,7,2)}
         }
         x+=w;
       }
     }
-    g.globalAlpha=.87;
+    g.globalAlpha=custom?.8:.87;
   }
   const sill=(cx,y)=>{
     for(let n=0;n<6;n++){
@@ -121,7 +132,7 @@ export function furnish(g,r,sx) {
       }
       continue;
     }
-    if (r.inner) {
+    if (r.inner&&!custom) {
       if ((seed+j)%3!==0){const top=y+72+(seed%3)*17;strip(center-80,top,(seed+j)%2?320:480,160,256);if(high)sill(center,top+256);}
       continue;
     }
@@ -133,6 +144,38 @@ export function furnish(g,r,sx) {
     const banner=(at,b)=>strip(at-48,y+42,b?832:736,96,202);
     const shrine=()=>strip(center-160,bottom-288,0,320,288);
     const pillar=at=>strip(at-32,bottom-288,640,64,288);
+    if(custom){
+      g.globalAlpha=r.kit?.70:.83;
+      // Low counting rooms and half-height lofts need a short opening.
+      const vent=['chainmarket_k','chainmarket_m','cinder_m','cinder_o'].includes(r.id);
+      const loft=['rookeries_d','rookeries_f','rookeries_h'].includes(r.id);
+      if(vent||loft){
+        const at=loft?x+190:center, foot=loft?y+224:bottom;
+        const metal=r.theme==='chainmarket';
+        const h=loft?66:104;
+        g.fillStyle='#100f19';g.fillRect(at-62-sx,foot-h,124,h);
+        for(let dx=-53;dx<58;dx+=13){
+          g.fillStyle=loft?'#432c29':metal?'#514457':'#692326';
+          g.fillRect(at+dx-sx,foot-h+6,loft?11:6,h-9);
+          g.fillStyle=metal?'#b48a51':loft?'#624035':'#d05a26';
+          g.fillRect(at+dx-sx,foot-h+9,2,h-20);
+        }
+        for(let v of [foot-h,foot-8]){
+          g.fillStyle='#201626';g.fillRect(at-68-sx,v,136,8);
+          g.fillStyle=loft?'#5a3833':'#695460';g.fillRect(at-68-sx,v,136,2)
+        }
+        continue;
+      }
+      if(mode===1){shrine();if(!r.kit){pillar(x+78);pillar(x+562)}}
+      if(mode===0){pillar(x+113);pillar(x+527);if(!r.kit)banner(center,1)}
+      if(mode===2){bay(x+163,0);bay(x+477,0)}
+      if(mode===3){banner(x+158,0);banner(x+482,1);bay(center,1)}
+      if(mode===5){banner(center+(seed%2?140:-140),1)}
+      if(mode===6){bay(center,0)}
+      if(mode===7){bay(center,1)}
+      if(mode===8){pillar(center);banner(x+144,0);banner(x+496,0)}
+      continue;
+    }
     if(mode===5) continue;
     if(low && mode===2) { bay(x+154,0); bay(x+486,0); banner(center,0); }
     else if(mode===1) { shrine(); pillar(x+122); pillar(x+518); }
