@@ -4,7 +4,7 @@ import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
-import { composeKit, kitReady, drawKitSky } from './areakit.js';
+import { composeKit, kitReady, drawKitSky, kitProps, propLights, propLayer, putProp } from './areakit.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -108,6 +108,8 @@ export function composeRoom(r) {
   for (const f of own) if (!need(f.atlas)) out.decoWait = out.decoWait || f.atlas;
   own = own.filter((f) => ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
+  // pieces of an area library the room editor has set in this room (src/roomedits.js, src/areakit.js): painted once they are in
+  let kp = []; if (r.props && r.props.length) { if (!kitReady(r)) out.kitWait = true; kp = kitProps(r); propLights(kp, out); }
   const ownIn = (f, sx, sw) => { const fr = ART.atlases[f.atlas].frames[f.k], x0 = f.flip ? f.x - (fr.w - fr.ox) : f.x - fr.ox; return x0 + fr.w >= sx && x0 <= sx + sw; };
   // woods: which variant of a lip or a bough's middle each column takes, row by row: hashed (no order the eye can
   // follow, and a ledge over another not its copy), and never the same as the column before it
@@ -141,10 +143,12 @@ export function composeRoom(r) {
     }
     // the area's props on the back wall and the floor (src/world.js placeDeco), over the furnishings and under the masonry
     for (const d of deco) if (d.layer !== 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(out.hearths ? t : b, dk, d.k, d.x - sx, d.y);
-    if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) || own.some((o) => o.layer === 'front' && ownIn(o, sx, sw))) {
+    for (const p of kp) if (propLayer(p) === 'back') putProp(out.hearths ? t : b, p, sx);
+    if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) || own.some((o) => o.layer === 'front' && ownIn(o, sx, sw)) || kp.some((p) => propLayer(p) === 'front')) {
       const fc = canvasFor(sw, ph), f = fc.getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0, 0, sw, ph);
       for (const d of deco) if (d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(f, dk, d.k, d.x - sx, d.y);
       for (const o of own) if (o.layer === 'front' && ownIn(o, sx, sw)) draw(f, o.atlas, o.k, o.x - sx, o.y, !!o.flip);   // core
+      for (const p of kp) if (propLayer(p) === 'front') putProp(f, p, sx);
       out.img.front[out.layers.back.length] = fc; out.layers.front[out.layers.back.length] = 'c';
     }
     // the masonry: the fill texture over every solid cell, then its exposed edges and corners
@@ -187,6 +191,7 @@ export function composeRoom(r) {
       for (const f of own) { if (f.layer === 'front' || f.layer === 'over' || (f.z ?? 0) < 2 || !ownIn(f, x, w)) continue; const fr = ART.atlases[f.atlas].frames[f.k]; if (f.y - fr.oy > y + h || f.y - fr.oy + fr.h < y) continue; draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip); }
       t.restore(); }
     for (const f of own) if (f.layer === 'over' && ownIn(f, sx, sw)) draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // woods: set pieces that stand in front of the ground's lip
+    for (const p of kp) if (propLayer(p) === 'mid') putProp(t, p, sx);   // a piece on the masonry, in front of it
     // doorways: an arch over each, at the inner face of its wall
     for (const d of r.doors) { if (d.bare) continue; const west = d.x <= 0, fl = d.y + d.h, inner = r.inner;   // a bare way (one street into the next) has no arch   // a shaft's walls stand in from the room's ends (src/castle.js)
       const x = west ? (inner ? inner[0] * TILE : TILE) - 16 : (inner ? inner[1] * TILE : (W - 1) * TILE) + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }
