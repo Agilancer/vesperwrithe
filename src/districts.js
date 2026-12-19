@@ -15,4 +15,5 @@ export const commissions = {
   approach: ["stone","glassV","approach","studio","approach","5037280560722","8",["#1c1a2c","#1f1d2f","#1a182a","#1d1b2d","#262436"],{"9":[7],"d":[2]}],
   cloister: ["marble","glass","cloister","studio","cloister","3680525065027","h",["#262438","#29273b","#242236","#272539","#302e42"],{"0":[null,9,null],"7":[null,9,9,null],"a":[null,null,9,null,null],"c":[null,null,9,null]}],
   undercroft: ["wood","carpet","undercroft","studio","undercroft","8206752063520","13",["#271c22","#2a1f25","#251a20","#281d23","#31262c"],{"14":[9],"n":[null,null,9],"t":[null,9],"q":[9,null],"s":[null,null,null,9]}],
+  chapel: ["hall","glass","chapel","studio","chapel","5037280560722","1p",["#211f30","#242233","#1f1d2e","#222031","#2b293a"],{"1i":[9,9,9,9]}],
 };
