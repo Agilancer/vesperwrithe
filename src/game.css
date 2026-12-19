@@ -15,3 +15,7 @@ body:not(.playing) #world,body:not(.playing) #fx{visibility:hidden}
 body:not(.playing) #touch .hit,body.menu #touch .hit{pointer-events:none}
 #rotate{display:none}
 @media (orientation:portrait){body.touch #rotate{display:grid;position:fixed;inset:0;z-index:60;place-content:center;text-align:center;background:#04030c;color:#ecebd2;letter-spacing:.3em;text-transform:uppercase;font:12px Georgia,serif;pointer-events:auto}#rotate div{font-size:64px;letter-spacing:0;margin-bottom:12px}}
+
+#roster{display:none}
+body.title #roster{display:block;position:fixed;z-index:70;top:max(8px,env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));padding:8px 12px;background:#140d1f;color:#e9c787;border:1px solid #815a39;letter-spacing:.05em;font:14px Georgia,serif;text-decoration:none;touch-action:manipulation}
+body.title #roster:hover,body.title #roster:focus{color:#fff4c6;border-color:#ffe1a4}

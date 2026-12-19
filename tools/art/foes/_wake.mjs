@@ -200,7 +200,13 @@ function arm(S,p,far){
  b.f(iron[3],.62,-q,.82,-q,.83,0,.71,q-1,.62,0);
  b.l(brass[5],.61,-q,.65,-1,.62,q-1);
  if(q>4)b.m(.72,-2,['.yy','yvg','gg']);
- if(k===6&&far)return;
+ if(k===6&&far){
+   // Sea-glass plates bridge the shaded sleeve and the red pincer.
+   b.f(D.ecto[2],.22,-q+1,.88,-q,.95,q-1,.36,q-2);
+   b.l(D.ecto[4],.23,-q+1,.83,-q,.96,-q+2);
+   b.l(brass[4],.47,-q+1,.53,q-2);
+   return
+ }
  const hand=S.at(wrist);
  if(q>=6){
    hand.f(r[1],-6,-1,-2,-5,4,-4,8,2,6,9,0,7,-6,6);

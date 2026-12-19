@@ -1,3 +1,4 @@
+import {alternate} from '../bosses/selection.js';
 // The Royal Chapel, room by room: a great church built into the castle. The narthex and its raven step, the font, the
 // aisles, a nave of two storeys with a rood loft, crypt stairs under it, the ringers' stair and the bell tower over it,
 // the leads under the sky. Blue and red live only in its glass. Rules: docs/LEVEL_DESIGN.md. Art: docs/CHAPEL_ART.md.
@@ -258,7 +259,7 @@ export function buildChapel(r) {
   buildRoom(r);
   const clear = (x0, x1) => { for (let y = 2; y < r.h - 2; y++) for (let x = x0; x <= x1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; };
   // the Abbess's own ground: one tribune gallery a side on its brackets, the apse wall above left to the glass
-  if (r.kind === 'boss') { clear(1, r.w - 2); r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }   // and no candle left standing on a shelf that is gone
+  if (!alternate && r.kind === 'boss') { clear(1, r.w - 2); r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }   // and no candle left standing on a shelf that is gone
   const K = kit(r); if (r.id === 'chapel_ac') { clear(10, 30); vice(K, 17, 23); }   // the gaol passage's hatch gets the chapel's newel stair, not a ladder of planks
   if (DRESS[r.kind]) DRESS[r.kind](K);
 }

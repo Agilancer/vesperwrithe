@@ -1,3 +1,6 @@
+import {alternate} from './bosses/selection.js';
+import {fields as battlefields} from './bosses/battlefields.js';
+import {scores as fieldSites} from './bosses/rites.js';
 import { detailCrossing } from './heritage.js';
 import { masonry, supports } from './craft.js';
 import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js';
@@ -69,6 +72,15 @@ export function enterRoom(id) {
   for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
   for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
   G.art = G.room.gen ? composeRoom(G.room) : ART.rooms[id];
+  if (!alternate) return;
+  G.backcloth=null;
+  const field=Object.keys(battlefields).find(k=>fieldSites[k][2]?.room===id);
+  const key=field||(G.room.kind==='boss'&&G.room.area);
+  if(battlefields[key]){
+    const site=fieldSites[key][2],image=new Image();
+    image.src='assets/battlefields/'+key+'.png';
+    G.backcloth={image,x:site?site.x0*TILE:0,y:site?site.y*TILE:G.rh-2*TILE}
+  }
 }
 // A room painted before its area's props had loaded is painted again once they have (main.js calls this every tick);
 // it hands back the new flames to light.
@@ -392,4 +404,18 @@ export function drawLayer(ctx, k, cx, cy) {
   if (k === 'back') skyline(ctx,G.room,G.ww,G.wh,cx,cy);
   const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
   if(k==='tiles')detailCrossing(ctx,G.room,cx,cy);
+  if (!alternate) return;
+  const scene=G.backcloth;
+  if(k==='back'&&scene?.image.complete&&scene.image.naturalWidth){
+    ctx.drawImage(scene.image,Math.round(scene.x-cx),Math.round(scene.y-scene.image.height-cy))
+  }
+  // Recess the chandelier lights behind the moving gold notes.
+  if(k==='tiles'&&G.roomId==='hall'&&G.boss?.area==='hall'&&!G.boss.asleep&&!G.boss.dead){
+    ctx.save();
+    for(let i=0;i<9;i++){
+      ctx.fillStyle='rgba(14,10,34,'+(.46-i*.05)+')';
+      ctx.fillRect(Math.round(212-cx),Math.round((i?304+i*6:0)-cy),718,i?6:310)
+    }
+    ctx.restore()
+  }
 }

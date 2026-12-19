@@ -1,3 +1,4 @@
+import {drawTraces,traceStrike} from './attack-art.js';
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
 import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil } from './assets.js';
 import { TILE, T } from './rooms.js';
@@ -391,7 +392,7 @@ export const foeBox = (z) => (z.fam ? fbox(z) : zbox(z, zst(z)));
 export function smite(z, dmg, fromX, y, o = {}) {
   if (z.dead || z.dying || z.state === 'death') return false;
   if (z.fam) {
-    hitFoe(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', el: o.el, hits: o.hits || new Set(), dmg, soft: o.soft }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 }, bossDown);
+    hitFoe(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', el: o.el, hits: o.hits || new Set(), dmg, soft: o.soft, projectile: o.kind === 'ball' }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 }, bossDown);
     if (z.dead || z.dying) { if (o.onKill) o.onKill(); return true; }
     if (o.slow) z.slow = Math.max(z.slow || 0, o.slow); if (o.stun && !z.boss) z.stun = Math.max(z.stun || 0, o.stun); if (o.push && !z.boss) z.vx = Math.sign(z.x - fromX || 1) * o.push;
     return true;
@@ -441,7 +442,7 @@ function bossDown(z) {
 }
 function updateZombies() {
   const p = G.player, K = ART.atlases.zombie.kinds, ab = attackBox(p), pb = hbox(p);
-  updateSlots();
+  if (!G.boss?.reserve) updateSlots();
   for (const zone of G.bossZone && !G.bossZone.off ? [G.bossZone] : []) {   // only a boss calls the dead up without end
     const inside = p.x > zone.x0 - 30 && p.x < zone.x1 + 30 && Math.abs(p.y - zone.y) < 70;
     if (inside && zone.alive < zone.max && --zone.timer <= 0) { if (spawnZombie(zone)) { zone.alive++; zone.timer = zone.every * rnd(0.6, 1.2); } else zone.timer = 30; }
@@ -482,7 +483,7 @@ function updateZombies() {
       if (z.lunge && i >= an.active[0] && i <= an.active[1] && Math.abs(dx) > st.hw + 6) {   // the lunge: a burst along the floor, its afterimages behind it
         if (canStep(z, st, z.lsp)) moveZ(z, z.lsp); z.lsp *= 0.86; if (!z.trail) F.trail(z, 10);
       }
-      if (i >= an.active[0] && i <= an.active[1] && !z.hd) { const b = an.box; if (overlap(pb, [z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) { hurtPlayer(z.combo === 1 && z.kind === 'guard' ? Math.round(st.atk * 1.3) : st.atk, z.x); z.hd = true; } }
+      if (i >= an.active[0] && i <= an.active[1] && !z.hd) { const b = an.box; traceStrike(z,z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2],z.y+b[1],b[2],b[3]); if (overlap(pb, [z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) { hurtPlayer(z.combo === 1 && z.kind === 'guard' ? Math.round(st.atk * 1.3) : st.atk, z.x); z.hd = true; } }
       if (an.slam !== undefined && i === an.slam && animAt(an, z.at - 1)[0] !== i) { G.shake = Math.max(G.shake, 5); sfx('thud'); spawnFx('dust', z.x + z.face * 44, z.y, { front: false }); }
       z.at += z.rate || 1;
       if (z.combo === 2 && i > an.active[1]) { strikeZ(z, 'slam'); z.hd = false; continue; }   // the cleave turns straight into the overhead
@@ -528,7 +529,19 @@ function updateZombies() {
   }
   G.enemies = G.enemies.filter((z) => !z.dead);
 }
-export function updateEnemies() { updateProps(); townTick(); updateZombies(); updateFoes(bossDown); }
+export function updateEnemies() {
+  const b=G.boss;
+  // Suspend incidental spawns during a field duel. Restore the same
+  // entities without awarding kills or changing the room's spawn slots.
+  if(b?.bounds){
+    if(!b.asleep&&!b.dead&&!b.dying&&!b.reserve){
+      b.reserve=G.enemies.filter(e=>e!==b);G.enemies=[b];G.foeShots=[];
+    }else if(b.reserve&&b.dead){
+      G.enemies.push(...b.reserve);b.reserve=null
+    }
+  }
+  updateProps();townTick();updateZombies();updateFoes(bossDown);
+}
 
 export function drawProps(ctx, cx, cy) {
   const P = ART.atlases.props.anims; drawTownBack(ctx, cx, cy);
@@ -607,7 +620,7 @@ export function drawEnemies(ctx, cx, cy) {
     const turn = z.tech && z.state === z.tech.state ? z.tech : null;
     const an = turn ? turn.clip : zAnim(K[z.kind], z), i = turn ? turn.frame : animAt(an, z.asleep ? 0 : z.at)[0];
     if (z.tg && z.tg.k === 'heavy' && z.tg.t % 6 < 3) { twoTone(atl, 'tellO', '#ff7a6a', '#ff7a6a', 60); for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) draw(ctx, atl, an.frames[i], z.x - cx + ox, z.y - cy + oy, z.face < 0, 'tellO'); }   // the heavy tell: a crimson rim
-    draw(ctx, atl, an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : z.flash ? 'hit2' : null); }
+    draw(ctx, atl, an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : z.flash ? 'hit2' : null); drawTraces(ctx,z,cx,cy); }
   drawFoes(ctx, cx, cy); drawFoeShots(ctx, cx, cy);
 }
 export function drawDrops(ctx, cx, cy) {
