@@ -354,13 +354,11 @@ export function orders(atlas,meta){
     const tmp=fresh||key(a,o,move,i),it=fresh||(tmp===a?a:dress(tmp,o,true,i*.82));
     const X=90,Y=142,L=new Img(254,208);L.blit(it.img,X-it.ox,Y-it.oy);
     const g=it.rig?.g,hand=g?.armN?.hand||g?.aN?.fist||[12,-32];
-    const b=effect(o,move,i,L,X,Y,add(hand,X,Y),!!fresh);
-    if(b)m.hit[i]=b;
-    restlessReach(id,move,i,L,X,Y);
-    wardenBox(m.hit,id,move,i,L,X,Y);
     const pin=garrisonBox(id,move,i),trial=pin&&effect(o,move,i,Img.from(L),X,Y,add(hand,X,Y),!!fresh);
     const b=effect(o,move,i,L,X,Y,add(hand,X,Y),!!fresh,trial&&trial.some((v,j)=>Math.abs(v-pin[j])>6)?pin:undefined);
     if(b)m.hit[i]=pin||b;
+    restlessReach(id,move,i,L,X,Y);
+    wardenBox(m.hit,id,move,i,L,X,Y);
     const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
    }
    m.hit=restlessHits(id,move)||m.hit;
