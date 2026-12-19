@@ -71,6 +71,8 @@ removes it. Edits to other rooms already in the file are kept, so several people
   matches. Open the room and check it.
 - Chests are known to the save by room and item (`room:item`). Two chests of the same item in one room open together,
   so give a second chest another item. The checks warn about it.
+- A vessel is known to the save by its `id`. The editor gives each one it places its own (`room`, then `room:v2`…)
+  and warns if two share one.
 - The project's rules still hold for what you place: nothing at head height, the art bible's layers and darkening
   (`dim`), the dead only out of earth, a door in every doorway.
 
@@ -99,6 +101,19 @@ prop and gate frames.
 Pieces are painted by the same helpers in both kinds of room (`kitProps`, `propLights`, `propLayer`, `putProp` in
 `src/areakit.js`): back pieces on the back wall, `mid` ones on the masonry, `front` ones in front of him. A grown room
 with pieces waits for their libraries the way a designed room does (`kitWait`).
+
+Things that bit once, so keep them in mind when changing the page:
+
+- Any relative URL in the page resolves against `<base href="../">`, the game's root, not `edit/`. Updating the
+  address bar with a bare `#room=…` sent a reload to the game. Use `location.pathname`.
+- The keys are ignored while a field or list has the focus, so the page blurs lists after a change, buttons after a
+  click, and everything when the room is clicked.
+- The game keeps only a dozen lazy atlases (`MAXLAZY` in `src/assets.js`). The foe list draws each icon once and keeps
+  it (`icons`), with one retry timer, instead of asking for every atlas for ever.
+- A layer or band is never in a selection with things that move (a drag would write `x` / `y` into it).
+- `persist(touch)`: only `changed()` marks a room as edited. Play, Save and Publish only keep up rooms already in
+  `WORK`. On load, work the game already holds (`EDITS` equal to it) is dropped, so a published room loses its • once
+  the site has redeployed.
 
 Rooms the editor offers are every `ROOMS[id].gen` room (the castle's and the city's, the woods). The road, the hall and
 Bellmourn are baked pictures and are not offered.
