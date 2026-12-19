@@ -195,6 +195,30 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   if(id==='crossbowman'&&action===0){
    delete p.floorW;delete p.wn;delete p.lever;
   }
+  // A bow stave strike and a stock slam are standing actions. Load the
+  // back leg, shoulder the weapon and drive through the front hand.
+  if((id==='risewarden'||id==='redbow')&&n==='stock'){
+   const drive=[0,0,-2,-1,4,6,4,1,0][i];
+   p.hip=plus(rest.hip,drive,(city?1:-1)*load);
+   p.lean=[0,-3,-13,-6,16,23,17,8,0][i];
+   p.w=(city?0:90)+[0,8,36,24,-4,-12,-15,-6,0][i];
+   if(city)p.hn=[7+drive,-2];
+   else p.anT=[9+drive,40-load];
+  }
+  if(id==='wallarcher'){
+   if(n==='nick'){
+    p.afT=[[9,40],[4,33],[-3,32],[4,36],[15,35],[19,30],[17,28],[12,33],[9,40]][i];
+    p.ba=[0,21,47,33,-8,-28,-38,-20,0][i];p.anT=[7,40];delete p.elN;
+    p.ar=0;p.bd=0;p.nk=0;delete p.twang;
+   }else if(n==='volley'){
+    p.hip=plus(p.hip,0,-8);p.ba=14;
+    p.anT=plus(p.anT,0,-8);p.afT=plus(p.afT,0,-4);
+   }
+  }
+  if(id==='hollowplate'){
+   p.anT=n==='ram'?[10+drive*2,38]:[10+drive*2,32+(i>3?i*2:-5)];
+   p.hn='fist';p.w=i<4?windup:impact;
+  }
   delete p.smear;delete p.streak;delete p.sm;delete p.fan;
   if(!i||i===8)return it;
  }
@@ -257,3 +281,18 @@ function indexed(c){
  lookup.set(c,answer);
  return answer;
 }
+// Wardens of the eight districts. The twin grips still belong to the host weapon.
+plan('charnelknight',3,'ivory','rag','bone','claw','fork',34,17,'attack 118 49','attack 151 35','attack 196 65');
+plan('barnacleknight',3,'frost','forest','hound','fan','sail',27,9,'attack 16 139','attack 136 59','attack 164 83');
+plan('hellknight',3,'abyss','ember','barbute','lion','horns',43,4,'attack 205 61','attack 139 90','attack 188 16');
+plan('glacialknight',2,'frost','grey','spear','fan','fork',31,8,'brace 161 115','charge 140 90','attack 183 30');
+plan('hollowplate',2,'iron','violet','raven','wing','veil',33,1,'idle 20 146','check 113 72','idle 22 119');
+plan('skylancer',1,'gild','royal','raven','wing','sail',25,22,'charge 116 86','attack 154 111','attack 22 140');
+plan('boneguard',1,'ivory','blood','bone','claw','comet',17,11,'attack 137 90','attack 33 150','attack 142 51');
+plan('sluiceguard',2,'iron','forest','hound','cuir','sail',29,12,'attack 129 41','attack 44 72','attack 109 84');
+plan('risewarden',2,'frost','royal','citadel','guard','comet',34,6,'attack 67 85','attack 125 91','attack 153 110');
+plan('redbow',1,'abyss','blood','bill','guard','veil',23,12,'attack 109 90','attack 34 106','attack 145 86');
+plan('wallarcher',1,'iron','grey','barbute','claw','sail',19,8,'attack 136 93','attack 58 102','attack 151 78');
+plan('standardbearer',2,'iron','ochre','mace','lion','comet',38,4,'rally 180 134','attack 131 89','attack 159 55');
+plan('chainchampion',3,'abyss','ochre','headsman','cuir','horns',19,14,'attack 147 61','attack 24 148','attack 113 74');
+plan('duellistduke',1,'gild','violet','greatsword','wing','comet',44,6,'riposte 111 95','parry 64 87','attack 44 132');
