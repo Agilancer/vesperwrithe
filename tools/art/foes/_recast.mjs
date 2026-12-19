@@ -391,6 +391,16 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   if(rest?.fn&&rest.ff&&!p.air){
    p.fn=rest.fn;p.ff=rest.ff;
   }
+  if(id==='guard'){
+   const a=i<4?windup:impact;
+   p.haft={a,g:5,f:13};
+   p.anT=[8+drive*2,38+(i<4?high?15:-6:impact<65?-12:0)];
+  }
+  if(id==='mourner'){
+   p.anT=i<4?[3,high?58:28]:[20,42-action*5];
+   p.afT=i<4?[10,37]:[13,28+action*7];
+   p.sway=wind;
+  }
   // The supplementary axe cuts keep their weapon through recovery. Only
   // the third action actually releases the hatchet.
   if(s.role==='forge'&&s.mass===3){
@@ -472,6 +482,14 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
     p.hip=[-6+drive,y];p.lean=[72,62,47,49,59,64,67,70,72][i];
     p.anT=[9+drive*3,i<4?4:action===1?10:5,1];
     p.afT=[7+drive,1,1];
+   }
+   if(id==='walker'){
+    const reach=i>=4&&i<=6;
+    p.hip=[[0,-1,-3,-1,4,6,5,2,0][i],[19,20,22,18,16,15,16,18,19][i]];
+    p.lean=[36,23,7,26,46,58,54,44,36][i];
+    p.curl=reach?6:17;
+    p.anT=reach?[34,[24,10,30][action]]:[4,high?42:32];
+    p.afT=reach?[30,19]:[10,23];
    }
    p.jaw=1+Math.round(t*3);
   }
@@ -1041,3 +1059,13 @@ export function apparition(k,p){
  },{sep:INK});
  g.armN.hand=[t[0]-F.ox,t[1]-F.oy];F.recast=true;
 }
+
+// The original dead share the world sprite page and keep the limb-loss
+// variants, dropped haft, arrows, burial bell and winding sheet.
+costume('corpse',`
+walker carrion veil forest moss claw 8 38 1 attack 108-89,158-44,39-114
+`);
+costume('spirit',`
+mourner mourner tiara violet ivory collar 26 12 0 attack 151-79,58-128,117-62
+`);
+plan('guard',3,'iron','blood','hound','fan','comet',20,12,'attack 124 88','attack 156 47','attack 193 24');
