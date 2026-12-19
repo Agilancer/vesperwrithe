@@ -1,0 +1,3071 @@
+{
+ "note": "The bellmourn art library; see docs/BELLMOURN_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "roofline_gables": {
+    "title": "Dusk roofline of tiled gable fronts over the far town",
+    "w": 512,
+    "h": 248
+   },
+   "slate_smoke": {
+    "title": "Slate roofs with chimney smoke columns",
+    "w": 512,
+    "h": 256
+   },
+   "timber_terrace": {
+    "title": "Terrace of three-storey timber-frame houses, windows lit",
+    "w": 512,
+    "h": 256
+   },
+   "jetty_arcade": {
+    "title": "Jettied upper storeys over arcaded stone ground floors",
+    "w": 512,
+    "h": 256
+   },
+   "town_wall": {
+    "title": "Town wall with wall walk, merlons, towers and a postern",
+    "w": 512,
+    "h": 208
+   },
+   "gate_far": {
+    "title": "Two gatehouses in the distance: towers, passage, portcullis slot",
+    "w": 512,
+    "h": 224
+   },
+   "nave_side": {
+    "title": "Cathedral nave side with buttresses, lancets, belfry and spire",
+    "w": 512,
+    "h": 256
+   },
+   "market_spire": {
+    "title": "Market square rooftops with the church spire",
+    "w": 512,
+    "h": 256
+   },
+   "tile_dormers": {
+    "title": "Clay-tile eave roofs with dormers over lit houses",
+    "w": 512,
+    "h": 256
+   },
+   "washing_gardens": {
+    "title": "Back gardens: palings and washing lines under high gables",
+    "w": 512,
+    "h": 248
+   },
+   "shuttered_rows": {
+    "title": "Rows of lit shuttered windows on a timber-framed wall",
+    "w": 512,
+    "h": 240
+   },
+   "stone_stairs": {
+    "title": "Stone houses with outside stairs to the upper door",
+    "w": 512,
+    "h": 256
+   },
+   "bakery_row": {
+    "title": "Bakers' row: great chimneys, loaf signs, lit shop bays",
+    "w": 512,
+    "h": 256
+   },
+   "quay_warehouses": {
+    "title": "River quay: warehouse fronts with hoists over banded water",
+    "w": 512,
+    "h": 256
+   },
+   "hill_cottages": {
+    "title": "Cottages stepping up a hill to the castle ridge",
+    "w": 512,
+    "h": 240
+   },
+   "orchard_wall": {
+    "title": "Orchard trees over a low rubble wall with gate piers",
+    "w": 512,
+    "h": 248
+   },
+   "sign_street": {
+    "title": "A street of shopfronts with hanging signs on brackets",
+    "w": 512,
+    "h": 256
+   },
+   "hay_hoists": {
+    "title": "Gables with boarded hay lofts and hoists",
+    "w": 512,
+    "h": 256
+   },
+   "smithy_lane": {
+    "title": "The smithy's soot-dark lane of stone houses, one forge window lit",
+    "w": 512,
+    "h": 240
+   },
+   "bunting_row": {
+    "title": "Festival bunting and paper lanterns strung between the gables",
+    "w": 512,
+    "h": 248
+   },
+   "stable_yard": {
+    "title": "Stable yard: boarded barns, stable openings, palings, trough, bales",
+    "w": 512,
+    "h": 248
+   },
+   "mill_wheel": {
+    "title": "The mill house with its waterwheel half in the pond",
+    "w": 512,
+    "h": 256
+   },
+   "tithe_barn": {
+    "title": "Tithe barn: great porch doors, slate roof, timber struts",
+    "w": 512,
+    "h": 248
+   },
+   "hall_clock": {
+    "title": "Town hall clock tower among the rooftops",
+    "w": 512,
+    "h": 256
+   },
+   "sil_gables": {
+    "title": "Silhouette: gable and chimney line with a few lit windows",
+    "w": 512,
+    "h": 192
+   },
+   "sil_spires": {
+    "title": "Silhouette: spires and weather vanes over low roofs",
+    "w": 512,
+    "h": 224
+   },
+   "sil_pots_smoke": {
+    "title": "Silhouette: chimney stacks and pots with smoke columns",
+    "w": 512,
+    "h": 208
+   },
+   "sil_merlons": {
+    "title": "Silhouette: wall merlons, two towers and a banner",
+    "w": 512,
+    "h": 176
+   },
+   "sil_windmill": {
+    "title": "Silhouette: a tower windmill with its sails over low roofs",
+    "w": 512,
+    "h": 224
+   },
+   "sil_washing": {
+    "title": "Silhouette: gables with washing lines and hung cloth",
+    "w": 512,
+    "h": 192
+   },
+   "sil_bell_moon": {
+    "title": "Silhouette: bell tower with the bell in its belfry",
+    "w": 512,
+    "h": 240
+   },
+   "sil_crooked_row": {
+    "title": "Silhouette: crooked half-timber row, jettied",
+    "w": 512,
+    "h": 208
+   },
+   "sil_tree_crowns": {
+    "title": "Silhouette: tree crowns over a garden wall",
+    "w": 512,
+    "h": 208
+   },
+   "sil_cart_horse": {
+    "title": "Silhouette: a cart and horse far down the road",
+    "w": 512,
+    "h": 168
+   },
+   "sil_lamps": {
+    "title": "Silhouette: lamp posts in a row, lanterns lit",
+    "w": 512,
+    "h": 176
+   },
+   "sil_storks": {
+    "title": "Silhouette: storks on a roof and a nest on a chimney",
+    "w": 512,
+    "h": 176
+   }
+  },
+  "surfaces": {
+   "tf_brace_panels": {
+    "title": "Oak frame and lime panels, diagonal braces",
+    "w": 256,
+    "h": 256,
+    "kind": "wall"
+   },
+   "nog_herringbone": {
+    "title": "Herringbone brick nogging between oak studs",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "peeling_render": {
+    "title": "Peeling lime render over brick",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "weatherboard_whitewash": {
+    "title": "Whitewash and a tarred weatherboard belt",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ashlar_town_wall": {
+    "title": "Town wall: long-and-short ashlar, string course, battered plinth",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "fieldstone_cottage": {
+    "title": "Rough fieldstone with pinnings, cottage wall",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "flint_chequer": {
+    "title": "Flint and limestone chequer flushwork",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "forge_english_brick": {
+    "title": "Forge wall: English bond, clinker and soot",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cathedral_blind_arcade": {
+    "title": "Sandstone with a pointed blind arcade",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "slate_fishtail": {
+    "title": "Fish-tail slates in 5 to 6 px courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "clay_pantile": {
+    "title": "Clay pantiles in staggered 10 to 11 px courses, trough and roll, moonlit crests",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "thatch_combed": {
+    "title": "Combed straw thatch in 6 px courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "plank_shutter_oxblood": {
+    "title": "Oxblood plank shutters, hinge straps and a drop-bar",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "board_batten_stable": {
+    "title": "Board-and-batten stable wall with girt rails",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "lead_came_panes": {
+    "title": "Small leaded panes in an oak grid",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "shop_dado_green": {
+    "title": "Green shop dado: rail, beaded boarding, skirting",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "cartrut_cobbles": {
+    "title": "Setts in courses, worn cart ruts, horse dung",
+    "w": 256,
+    "h": 256,
+    "kind": "floor"
+   },
+   "market_earth_straw": {
+    "title": "Packed market earth with trodden straw",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "flag_doorstep_path": {
+    "title": "Threshold slab with a worn dip, unequal flags",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "smithy_flags_ash": {
+    "title": "Sooted smithy flags with ash and hammer scale",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "inn_plank_boots": {
+    "title": "Oak inn floor worn pale by boots",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "herringbone_brick_yard": {
+    "title": "Basket-weave brick yard with cart ruts",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "gravel_weeds": {
+    "title": "Gravel track with weeds seeding through",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "nave_tiles_aisle": {
+    "title": "Nave tiles in two creams, worn aisle",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "oak_joist_plaster": {
+    "title": "Oak joists and summer beam over lime plaster",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "thatch_underside": {
+    "title": "Sooted thatch under its rafters and purlins",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "stable_rafters": {
+    "title": "Rafters, battens and torched slate backs",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "cathedral_rib_vault": {
+    "title": "Rib vault bay with a bell boss",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "loft_plank_underside": {
+    "title": "Loft floor from below: boards, joists, nail points",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "canopy_boarding": {
+    "title": "Painted canopy boarding with lantern ring-bolt",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "stair_dipped_stone": {
+    "title": "Limestone steps, treads dipped by wear",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_oak_spindles": {
+    "title": "Oak treads and risers, turned spindles",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_ladder_loft": {
+    "title": "Open loft ladder-stair of oak treads",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_stone_handrail": {
+    "title": "Stone steps behind an iron rail and balusters",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_cathedral_worn": {
+    "title": "Sandstone cathedral steps, worn at the centre",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   },
+   "stair_cobble_ramp": {
+    "title": "Cobbled steps with worn kerb stones",
+    "w": 64,
+    "h": 64,
+    "kind": "stair"
+   }
+  },
+  "plats": {
+   "balcony_oak_apron": {
+    "title": "Oak balcony floor on a scalloped apron",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "jetty_bressummer": {
+    "title": "Jetty bressummer on joist ends over plaster",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "slate_eave": {
+    "title": "Slate eave over a fascia board",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "pantile_eave": {
+    "title": "Pantile eave on an eaves board and gutter",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "thatch_eave": {
+    "title": "Thick thatch eave with liggers",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "shop_awning_frame": {
+    "title": "Shop awning: oak top, striped valance",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "inn_sign_beam": {
+    "title": "Inn sign beam on iron brackets",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "sign_gallows_bracket": {
+    "title": "Gallows arm with a hung bell-sign board",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "porch_hood": {
+    "title": "Porch hood: slate top, cusped barge board",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "stable_roof_gutter": {
+    "title": "Stable shingles and a log gutter",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cart_tarp_top": {
+    "title": "Cart box under a roped tarpaulin",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "flat_cart_sacks": {
+    "title": "Flat cart bed with lashed sacks",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "well_roof_shingle": {
+    "title": "Well roof of cedar shakes",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "well_kerb_top": {
+    "title": "Well kerb: coping, cramps, ashlar",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "stall_counter": {
+    "title": "Stall counter with a striped runner",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "cask_row": {
+    "title": "Casks standing under a head board",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "crate_stack": {
+    "title": "Slatted crates stacked two high",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "woodpile_ends": {
+    "title": "Woodpile, log ends over a laid log",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "forge_hood_lip": {
+    "title": "Forge hood lip: corbelled sooted brick",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "beam_over_yard": {
+    "title": "Tie beam with peg holes on stone corbels",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "flowerbox_ledge": {
+    "title": "Flower box with trailing ivy",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "lintel_ledge": {
+    "title": "Stone door lintel over a dark doorway",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "string_course": {
+    "title": "Stone string course with dentils",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "wallwalk_floor": {
+    "title": "Wall-walk flags over ashlar and a corbel table",
+    "h": 34,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "merlon_top": {
+    "title": "Merlon with coping and an arrow loop",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "gatehouse_beam": {
+    "title": "Studded gate beam over a stone head",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "buttress_weathering": {
+    "title": "Buttress set-off with sloped weathering",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bell_corbel_cornice": {
+    "title": "Cornice on bell-shaped corbels",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "belfry_floor": {
+    "title": "Belfry floor of thick boards on a great joist",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "bell_frame_beam": {
+    "title": "Bell-frame headstock with a hung bell",
+    "h": 40,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "chain_market_awning": {
+    "title": "Chain-hung awning board, blue and cream valance",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "chain"
+   },
+   "chain_cargo_deck": {
+    "title": "Chain-hung cargo deck with a rope net",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "chain"
+   },
+   "chain_basket_plank": {
+    "title": "Rod-hung plank with hanging baskets",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "rod"
+   },
+   "chain_hay_hoist_deck": {
+    "title": "Rope-hung hay hoist deck with straw",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "rope"
+   },
+   "chain_scaffold_slung": {
+    "title": "Rod-slung scaffold board on a lashed pole",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "rod"
+   },
+   "chain_fascia_board": {
+    "title": "Rod-hung deck with a lettered fascia",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "rod"
+   },
+   "chain_painter_cradle": {
+    "title": "Rope-hung painter's cradle with a lime pail",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "rope"
+   },
+   "chain_sack_sling": {
+    "title": "Rope-hung deck over a rope-slung load of sacks",
+    "h": 30,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "rope"
+   },
+   "chain_ringers_loft": {
+    "title": "Rod-hung ringers' gallery, panelled front and ropes",
+    "h": 36,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "rod"
+   },
+   "chain_tackle_block": {
+    "title": "Chain-hung deck with a pulley block",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true,
+    "hang": "chain"
+   }
+  },
+  "bgobj": {
+   "house_model": {
+    "title": "Two-storey timber-frame house: jetty, door, lit windows, clay-tile gable",
+    "w": 203,
+    "h": 253,
+    "anchor": [
+     101,
+     253
+    ],
+    "strakers": 3.95
+   },
+   "cottage_thatch": {
+    "title": "Rubble cottage with a thatched roof and a gable chimney breast",
+    "w": 172,
+    "h": 196,
+    "anchor": [
+     86,
+     196
+    ],
+    "strakers": 3.06
+   },
+   "house_merchant": {
+    "title": "Merchant's tall house: three storeys, two jetties, whitewash, loft hoist",
+    "w": 166,
+    "h": 325,
+    "anchor": [
+     83,
+     325
+    ],
+    "strakers": 5.08
+   },
+   "shop_baker": {
+    "title": "Baker's shopfront: bay of loaves, striped awning, loaf sign, bakehouse chimney",
+    "w": 245,
+    "h": 281,
+    "anchor": [
+     122,
+     281
+    ],
+    "strakers": 4.39
+   },
+   "shop_weaver": {
+    "title": "Weaver's shopfront: window of cloth bolts, shears sign, pantile roof",
+    "w": 240,
+    "h": 275,
+    "anchor": [
+     120,
+     275
+    ],
+    "strakers": 4.3
+   },
+   "shop_chandler": {
+    "title": "Chandler's: ashlar shop of candles, candle sign, jettied gable",
+    "w": 193,
+    "h": 277,
+    "anchor": [
+     96,
+     277
+    ],
+    "strakers": 4.33
+   },
+   "shop_apothecary": {
+    "title": "Apothecary: bottle window, mortar sign, slate roof with dormers",
+    "w": 234,
+    "h": 279,
+    "anchor": [
+     117,
+     279
+    ],
+    "strakers": 4.36
+   },
+   "shop_butcher": {
+    "title": "Butcher's: hams under a striped awning, pig sign, pantile gable",
+    "w": 222,
+    "h": 245,
+    "anchor": [
+     111,
+     245
+    ],
+    "strakers": 3.83
+   },
+   "shop_tailor": {
+    "title": "Tailor's: lilac limewash, spool window, shears sign, two chimneys",
+    "w": 239,
+    "h": 274,
+    "anchor": [
+     119,
+     274
+    ],
+    "strakers": 4.28
+   },
+   "inn_tolling_bell": {
+    "title": "The Tolling Bell inn: five bays, double door under a porch hood with the bell hung in it, lit windows, dormers",
+    "w": 354,
+    "h": 295,
+    "anchor": [
+     177,
+     295
+    ],
+    "strakers": 4.61
+   },
+   "forge_house": {
+    "title": "Homunculus's forge house: open forge bay, hearth, anvil on a stump, rubble stack, quench trough",
+    "w": 331,
+    "h": 224,
+    "anchor": [
+     165,
+     224
+    ],
+    "strakers": 3.5
+   },
+   "coach_house": {
+    "title": "Coach house: round cart arch, stable door, boarded loft with loft doors, louvred cupola",
+    "w": 224,
+    "h": 288,
+    "anchor": [
+     112,
+     288
+    ],
+    "strakers": 4.5
+   },
+   "cooper_shed": {
+    "title": "Cooper's shed: barrels in a row, casks racked, hoops on pegs, yard palings, barrel sign",
+    "w": 329,
+    "h": 144,
+    "anchor": [
+     164,
+     144
+    ],
+    "strakers": 2.25
+   },
+   "guild_arcade": {
+    "title": "Guildhall: arcade of round arches under a jettied hall, belfry turret with its bell",
+    "w": 330,
+    "h": 329,
+    "anchor": [
+     165,
+     329
+    ],
+    "strakers": 5.14
+   },
+   "town_hall_clock": {
+    "title": "Town hall: arched stone front, clock tower with belfry and slate spire",
+    "w": 320,
+    "h": 336,
+    "anchor": [
+     160,
+     336
+    ],
+    "strakers": 5.25
+   },
+   "cathedral_porch": {
+    "title": "Cathedral west porch: three-order pointed portal, saints in niches, rose window, buttresses",
+    "w": 322,
+    "h": 314,
+    "anchor": [
+     161,
+     314
+    ],
+    "strakers": 4.91
+   },
+   "chapel_gable": {
+    "title": "Chapel gable end: pointed door, lancets, round window, bellcote with a bell",
+    "w": 174,
+    "h": 265,
+    "anchor": [
+     87,
+     265
+    ],
+    "strakers": 4.14
+   },
+   "gatehouse_east": {
+    "title": "East gatehouse: two crenellated towers, round passage, raised portcullis, wall walk",
+    "w": 398,
+    "h": 212,
+    "anchor": [
+     199,
+     212
+    ],
+    "strakers": 3.31
+   },
+   "wall_walk_stair": {
+    "title": "Town wall section: ashlar courses, merlons, arrow loops, stair to the wall walk",
+    "w": 322,
+    "h": 138,
+    "anchor": [
+     161,
+     138
+    ],
+    "strakers": 2.16
+   },
+   "market_cross": {
+    "title": "Market cross: stepped base, four pillars, slate cone and a cross",
+    "w": 126,
+    "h": 175,
+    "anchor": [
+     63,
+     175
+    ],
+    "strakers": 2.73
+   },
+   "well_house": {
+    "title": "Well house: kerb, windlass with crank, rope and bucket, boarded gable roof",
+    "w": 120,
+    "h": 150,
+    "anchor": [
+     60,
+     150
+    ],
+    "strakers": 2.34
+   },
+   "pump_canopy": {
+    "title": "Village pump with a long handle over a trough under a shingled canopy",
+    "w": 142,
+    "h": 124,
+    "anchor": [
+     71,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "stall_empty": {
+    "title": "Market stall, empty: trestle counter, green-and-cream awning, a crate and a cask",
+    "w": 144,
+    "h": 117,
+    "anchor": [
+     72,
+     117
+    ],
+    "strakers": 1.83
+   },
+   "stall_cloth": {
+    "title": "Market stall of cloth: hung lengths on a rail, stacked bolts, blue awning",
+    "w": 144,
+    "h": 117,
+    "anchor": [
+     72,
+     117
+    ],
+    "strakers": 1.83
+   },
+   "granary_staddle": {
+    "title": "Granary on staddle stones: boarded store, high door with ladder, tiled eaves",
+    "w": 152,
+    "h": 176,
+    "anchor": [
+     76,
+     176
+    ],
+    "strakers": 2.75
+   },
+   "windmill_tower": {
+    "title": "Tower windmill: tapering brick tower, shingled cap, four lattice sails",
+    "w": 202,
+    "h": 302,
+    "anchor": [
+     101,
+     302
+    ],
+    "strakers": 4.72
+   },
+   "dovecote": {
+    "title": "Dovecote: stone tower of pigeonholes and ledges, open lantern, slate pyramid",
+    "w": 108,
+    "h": 216,
+    "anchor": [
+     54,
+     216
+    ],
+    "strakers": 3.38
+   },
+   "barn_lime": {
+    "title": "Lime-washed barn: wagon door, vents, pantile roof, hay hatch",
+    "w": 321,
+    "h": 167,
+    "anchor": [
+     160,
+     167
+    ],
+    "strakers": 2.61
+   },
+   "hay_wagon": {
+    "title": "Laden hay wagon: spoked wheels, rave frames, a great load, shafts to the ground",
+    "w": 244,
+    "h": 112,
+    "anchor": [
+     122,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "bell_tower_base": {
+    "title": "Bell tower: stone base, door, string courses, belfry with the great bell on its wheel",
+    "w": 132,
+    "h": 237,
+    "anchor": [
+     66,
+     237
+    ],
+    "strakers": 3.7
+   }
+  },
+  "scenery": {
+   "milk_churn": {
+    "title": "Tin milk churn with a cap lid and two shoulder handles, a painted band",
+    "w": 20,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     10,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "yoke_pails": {
+    "title": "Milkmaid's yoke lying on the ground between two stave pails",
+    "w": 58,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     29,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "cabbage_crate": {
+    "title": "Slatted crate heaped with green cabbages",
+    "w": 30,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     15,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "apple_basket": {
+    "title": "Willow basket of green and russet apples with a bent handle",
+    "w": 24,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     12,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "flour_sack": {
+    "title": "Linen flour sack with a stencilled bell, spilt flour at the foot",
+    "w": 24,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     12,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "grain_scoop": {
+    "title": "Open grain sack, mouth rolled down, with a wooden scoop leaning on it",
+    "w": 27,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     13,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "cloth_bale": {
+    "title": "Hessian-wrapped cloth bale, corded, one end open on folded blue wool",
+    "w": 36,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     18,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "firewood_stack": {
+    "title": "Low stack of split-log ends in three tiers with bark and rings",
+    "w": 44,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     22,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "chopping_block": {
+    "title": "Stump chopping block with an axe bitten into its top",
+    "w": 30,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     15,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "turnip_barrow": {
+    "title": "One-wheeled barrow heaped with purple-top turnips",
+    "w": 52,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     26,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "handcart": {
+    "title": "Two-sack hand cart on a single spoked wheel with shafts to the ground",
+    "w": 65,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     32,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "tap_cradle": {
+    "title": "Ale cask on a cradle with a brass tap",
+    "w": 38,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     19,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "cask_trio": {
+    "title": "Three casks stacked end-on in a pyramid, wedged",
+    "w": 52,
+    "h": 47,
+    "at": "floor",
+    "anchor": [
+     26,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "rung_ladder": {
+    "title": "Six-rung wooden ladder, slightly tapered, for the wall",
+    "w": 16,
+    "h": 58,
+    "at": "floor",
+    "anchor": [
+     8,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "spinning_wheel": {
+    "title": "Flax spinning wheel on a three-legged bench, distaff of flax, drive band",
+    "w": 37,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     18,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "wash_tub": {
+    "title": "Half-barrel wash tub with a washboard and linen over the rim",
+    "w": 32,
+    "h": 24,
+    "at": "floor",
+    "anchor": [
+     16,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "mangle": {
+    "title": "Wooden laundry mangle: two rollers, screw wheel, crank, trestle base",
+    "w": 36,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     18,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "bird_cage": {
+    "title": "Domed iron bird cage with a finch, on a post with crossed feet",
+    "w": 20,
+    "h": 60,
+    "at": "floor",
+    "anchor": [
+     10,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "cat_crate": {
+    "title": "Tabby cat asleep in a ring on a slatted crate",
+    "w": 25,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     12,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "kennel": {
+    "title": "Plank dog kennel with a gabled front, arched mouth and a tin bowl",
+    "w": 39,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     19,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "log_trough": {
+    "title": "Log trough cut down in the middle, water showing, on trestle legs",
+    "w": 56,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     28,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "hitch_stone": {
+    "title": "Stone hitching post with an iron staple and ring, rope-worn",
+    "w": 20,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     10,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "sandbags": {
+    "title": "Pile of sandbags against the spring floods",
+    "w": 42,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     21,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "cobble_pile": {
+    "title": "Heap of loose cobbles with the paviour's beetle leaning on it",
+    "w": 48,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     24,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "boundary_stone": {
+    "title": "Squat chamfered boundary stone with a cut bell, moss at the foot",
+    "w": 28,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     14,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "bench_coat": {
+    "title": "Plank bench with an indigo coat thrown over the seat",
+    "w": 46,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     23,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "cobbler_bench": {
+    "title": "Cobbler's low bench with a last, awl, hammer, tin, and boots beneath",
+    "w": 46,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     23,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "bread_trestle": {
+    "title": "Trestle table with a linen runner, round cobs, batons and rolls",
+    "w": 58,
+    "h": 47,
+    "at": "floor",
+    "anchor": [
+     29,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "post_lantern": {
+    "title": "Oak post stub with a hooked iron lantern on it, lit",
+    "w": 13,
+    "h": 43,
+    "flames": [
+     [
+      7,
+      9
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     6,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "flower_tub": {
+    "title": "Half-barrel tub of blue, white and ochre flowers",
+    "w": 30,
+    "h": 36,
+    "at": "floor",
+    "anchor": [
+     15,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "market_scale": {
+    "title": "Stall table with a brass balance, flour in one pan, three weights",
+    "w": 42,
+    "h": 62,
+    "at": "floor",
+    "anchor": [
+     21,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "rush_bundle": {
+    "title": "Tied sheaf of rushes stood on end",
+    "w": 20,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     10,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "rain_barrel": {
+    "title": "Rain barrel under a cast-iron downpipe elbow",
+    "w": 30,
+    "h": 66,
+    "at": "floor",
+    "anchor": [
+     15,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "pie_stand": {
+    "title": "Pie stand: board on splayed legs, three latticed pies, a cloth half over",
+    "w": 34,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     17,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "bell_stand": {
+    "title": "Timber frame hung with a small bronze town bell and a pull cord",
+    "w": 28,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     14,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "tied_goat": {
+    "title": "Tan goat tethered by a rope to a peg",
+    "w": 44,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     22,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "chicken_coop": {
+    "title": "Boarded hen coop on legs with a shingle roof, ramp and a russet hen",
+    "w": 50,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     25,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "fish_basket": {
+    "title": "Wicker basket heaped with silver fish",
+    "w": 29,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     14,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "slate_stack": {
+    "title": "Roof slates stood on a batten rail, a short stack laid flat",
+    "w": 37,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     18,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "reed_pile": {
+    "title": "Three tied bundles of thatching reed in a pyramid",
+    "w": 49,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     24,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "shears_board": {
+    "title": "Tailor's painted board: blue field, white shears, nailed flat to the wall",
+    "w": 46,
+    "h": 28,
+    "at": "wall",
+    "anchor": [
+     23,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "loaf_board": {
+    "title": "Baker's painted board: green field, cob loaf and wheat ear",
+    "w": 40,
+    "h": 30,
+    "at": "wall",
+    "anchor": [
+     20,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "horseshoe": {
+    "title": "Horseshoe nailed up, heels up, to keep the luck in",
+    "w": 14,
+    "h": 14,
+    "at": "wall",
+    "anchor": [
+     7,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "bracket_lantern": {
+    "title": "Scrolled iron wall bracket with a hung glass lantern, lit",
+    "w": 28,
+    "h": 27,
+    "flames": [
+     [
+      19,
+      19
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     14,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "downpipe_head": {
+    "title": "Cast-iron hopper head and downpipe, two clips, swan-neck foot",
+    "w": 16,
+    "h": 68,
+    "at": "wall",
+    "anchor": [
+     8,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "bell_plaque": {
+    "title": "Arched stone plaque with a carved bell: the town's mark",
+    "w": 26,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     13,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sill_box": {
+    "title": "Plank flower box on iron brackets above a stone sill",
+    "w": 46,
+    "h": 27,
+    "at": "wall",
+    "anchor": [
+     23,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "shutter_window": {
+    "title": "Small dark window between two open green planked shutters",
+    "w": 54,
+    "h": 45,
+    "at": "wall",
+    "anchor": [
+     27,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "wall_sundial": {
+    "title": "Stone wall sundial: half dial, hour lines, iron gnomon",
+    "w": 30,
+    "h": 30,
+    "at": "wall",
+    "anchor": [
+     15,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "hay_hoist": {
+    "title": "Loft hoist: projecting beam, stay, pulley, rope and hook",
+    "w": 55,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     27,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "tie_plates": {
+    "title": "Three wrought-iron wall ties: star, S-plate and washer with cross",
+    "w": 15,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     7,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "tool_rack": {
+    "title": "Rail of pegs hung with spade, rake, hoe, their edges turned to the wall",
+    "w": 48,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     24,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "bell_pull": {
+    "title": "Iron bell wire in staples, small bronze bell above, turned handle below",
+    "w": 15,
+    "h": 52,
+    "at": "wall",
+    "anchor": [
+     7,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sealed_notice": {
+    "title": "Pinned parchment notice with a ribboned wax seal",
+    "w": 22,
+    "h": 29,
+    "at": "wall",
+    "anchor": [
+     11,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "coat_hooks": {
+    "title": "Hook rail with a cap, a banded shawl and a basket",
+    "w": 46,
+    "h": 28,
+    "at": "wall",
+    "anchor": [
+     23,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "wall_cresset": {
+    "title": "Iron fire-basket on a wall bracket, glowing coals, lit",
+    "w": 25,
+    "h": 30,
+    "flames": [
+     [
+      16,
+      1
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     12,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "wall_vine": {
+    "title": "Wooden lath trellis with a grape vine climbing it",
+    "w": 34,
+    "h": 70,
+    "at": "wall",
+    "anchor": [
+     17,
+     70
+    ],
+    "strakers": 1.09
+   },
+   "cellar_grille": {
+    "title": "Stone cellar light with four iron bars and a worn sill",
+    "w": 30,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     15,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "street_stone": {
+    "title": "Carved street-name stone: BELL ST",
+    "w": 38,
+    "h": 18,
+    "at": "wall",
+    "anchor": [
+     19,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "bee_boles": {
+    "title": "Wall with two arched bee boles holding straw skeps",
+    "w": 36,
+    "h": 32,
+    "at": "wall",
+    "anchor": [
+     18,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "hanging_sign": {
+    "title": "Iron gallows arm with a scrolled end and a chained sign board painted with a bell",
+    "w": 45,
+    "h": 41,
+    "at": "ceil",
+    "anchor": [
+     22,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "bunting": {
+    "title": "Festival bunting: a sagging cord hung with seven cloth pennants",
+    "w": 66,
+    "h": 21,
+    "at": "ceil",
+    "anchor": [
+     33,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "onion_strings": {
+    "title": "Three plaited strings of onions and white garlic from a rail",
+    "w": 38,
+    "h": 56,
+    "at": "ceil",
+    "anchor": [
+     19,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "flitch_sausages": {
+    "title": "Flitch of bacon and a string of sausages from a hook rail",
+    "w": 30,
+    "h": 48,
+    "at": "ceil",
+    "anchor": [
+     15,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "chain_lantern": {
+    "title": "Glass lantern on a long chain from a ring, lit",
+    "w": 11,
+    "h": 57,
+    "flames": [
+     [
+      5,
+      49
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     5,
+     57
+    ],
+    "strakers": 0.89
+   },
+   "herb_rail": {
+    "title": "Four bundles of herbs hung upside-down to dry from a rail",
+    "w": 46,
+    "h": 42,
+    "at": "ceil",
+    "anchor": [
+     23,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "fish_string": {
+    "title": "Stockfish hung head-down from a cord",
+    "w": 30,
+    "h": 35,
+    "at": "ceil",
+    "anchor": [
+     15,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "hanging_basket": {
+    "title": "Wicker hanging basket on three chains with trailing plants and white blooms",
+    "w": 25,
+    "h": 40,
+    "at": "ceil",
+    "anchor": [
+     12,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "rope_pulley": {
+    "title": "Pulley block under a beam plate, rope in two falls, an iron hook",
+    "w": 22,
+    "h": 64,
+    "at": "ceil",
+    "anchor": [
+     11,
+     64
+    ],
+    "strakers": 1
+   },
+   "bell_chimes": {
+    "title": "Wind chime: turned disc, five small bronze bells, a wooden sail",
+    "w": 27,
+    "h": 49,
+    "at": "ceil",
+    "anchor": [
+     13,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "barrel_pair": {
+    "title": "Two barrels, one chalked with a tally",
+    "w": 49,
+    "h": 33,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     24,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "rail_fence": {
+    "title": "Post-and-rail paddock fence section with chamfered post tops",
+    "w": 66,
+    "h": 33,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     33,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "turnip_crate": {
+    "title": "Low crate of purple-top turnips",
+    "w": 32,
+    "h": 22,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     16,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sack_pile": {
+    "title": "Three sacks heaped, tied at the neck",
+    "w": 45,
+    "h": 28,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     22,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "wood_bucket": {
+    "title": "Stave bucket with an iron bail and a hoop pair, water to the brim",
+    "w": 17,
+    "h": 20,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     8,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "besom": {
+    "title": "Twig besom leaning, willow-bound head",
+    "w": 16,
+    "h": 38,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     8,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "cat_sitting": {
+    "title": "Ginger tabby cat sitting upright, tail round its paws",
+    "w": 21,
+    "h": 24,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     10,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "flower_trough": {
+    "title": "Low stone trough of cornflowers, white and ochre blooms",
+    "w": 42,
+    "h": 24,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     21,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "dry_wall": {
+    "title": "Dry-stone wall section in loose courses with flat copers and moss",
+    "w": 54,
+    "h": 27,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     27,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "milking_stool": {
+    "title": "Three-legged milking stool with a coil of rope",
+    "w": 35,
+    "h": 20,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     20
+    ],
+    "strakers": 0.31
+   }
+  },
+  "large": {
+   "bell_inn_front": {
+    "title": "The Tolling Bell inn: jettied two storeys, double doorway under a pent hood, lit windows, a bell sign on its gallows, bell gable",
+    "w": 224,
+    "h": 224,
+    "flames": [
+     [
+      84,
+      140
+     ],
+     [
+      146,
+      140
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     112,
+     224
+    ],
+    "strakers": 3.5
+   },
+   "forge_house": {
+    "title": "Homunculus's smithy: open forge bay with hood, bellows, hearth, anvil and tools, stack and tiled eave",
+    "w": 212,
+    "h": 196,
+    "flames": [
+     [
+      113,
+      154
+     ],
+     [
+      105,
+      153
+     ],
+     [
+      121,
+      153
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     106,
+     196
+    ],
+    "strakers": 3.06
+   },
+   "cathedral_porch": {
+    "title": "Cathedral west porch: pointed doorway of four orders, rose window, saint niches, crocketed gable, lit lanterns",
+    "w": 160,
+    "h": 214,
+    "flames": [
+     [
+      36,
+      122
+     ],
+     [
+      124,
+      122
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     80,
+     214
+    ],
+    "strakers": 3.34
+   },
+   "town_well": {
+    "title": "Market well: stone kerb, oak posts, windlass with rope and bucket, shingled roof",
+    "w": 108,
+    "h": 106,
+    "at": "floor",
+    "anchor": [
+     54,
+     106
+    ],
+    "strakers": 1.66
+   },
+   "gatehouse_arch": {
+    "title": "East gatehouse: two crenellated towers and a machicolated gate block over a 72 px passage, portcullis grooves, bell keystone (frame only, no leaf)",
+    "w": 230,
+    "h": 222,
+    "flames": [
+     [
+      71,
+      136
+     ],
+     [
+      150,
+      136
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     115,
+     222
+    ],
+    "strakers": 3.47
+   },
+   "market_cross": {
+    "title": "Market cross: three low steps, a panelled plinth with a carved bell, tapering shaft, cross head with a boss",
+    "w": 106,
+    "h": 128,
+    "at": "floor",
+    "anchor": [
+     53,
+     128
+    ],
+    "strakers": 2
+   },
+   "merchant_house": {
+    "title": "Merchant's house: stone ground storey with a segmental doorway, jettied oak-and-plaster storey, tiled gable with a loading door and hoist",
+    "w": 172,
+    "h": 216,
+    "at": "floor",
+    "anchor": [
+     86,
+     216
+    ],
+    "strakers": 3.38
+   },
+   "baker_shopfront": {
+    "title": "Baker's shopfront: loaf-painted fascia, lit bay window of loaves, striped awning, door, bell sign on a bracket",
+    "w": 164,
+    "h": 150,
+    "flames": [
+     [
+      97,
+      70
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     82,
+     150
+    ],
+    "strakers": 2.34
+   },
+   "thatch_cottage": {
+    "title": "Fieldstone cottage under a shaggy thatch roof with an eyebrow window, oak door frame and a shuttered lit window",
+    "w": 157,
+    "h": 134,
+    "at": "floor",
+    "anchor": [
+     78,
+     134
+    ],
+    "strakers": 2.09
+   },
+   "market_cart": {
+    "title": "Laden market cart: striped canvas canopy on bows, a plank bed at 30, spoked wheel, shafts, a lit lantern, cabbages on the tailboard",
+    "w": 154,
+    "h": 89,
+    "flames": [
+     [
+      120,
+      35
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     77,
+     89
+    ],
+    "strakers": 1.39
+   },
+   "bread_oven": {
+    "title": "Baker's bread oven: brick beehive dome on a stone bench in an arched alcove, glowing mouth, peel, loaves and logs",
+    "w": 104,
+    "h": 104,
+    "flames": [
+     [
+      48,
+      68
+     ],
+     [
+      56,
+      69
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     52,
+     104
+    ],
+    "strakers": 1.63
+   },
+   "lion_fountain": {
+    "title": "Wall fountain: ashlar back with moulded coping and bell finials, a lion mask spouting into a dipped stone trough",
+    "w": 110,
+    "h": 106,
+    "at": "floor",
+    "anchor": [
+     55,
+     106
+    ],
+    "strakers": 1.66
+   }
+  },
+  "extras": {
+   "cart_ruts": {
+    "title": "Cart ruts, two furrows and a ridge between",
+    "w": 46,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     23,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "mud_churn": {
+    "title": "Churned mud with a skim of puddle",
+    "w": 36,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     18,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "hoofprints": {
+    "title": "Four hoofprints in the packed earth",
+    "w": 30,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "straw_scatter": {
+    "title": "Straw scattered off a cart",
+    "w": 30,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     15,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "cabbage_leaves": {
+    "title": "Cabbage leaves trodden at the market",
+    "w": 21,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     10,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "spilled_flour": {
+    "title": "A drift of spilled flour",
+    "w": 28,
+    "h": 5,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     5
+    ],
+    "strakers": 0.08
+   },
+   "rain_puddle": {
+    "title": "Rain puddle with the moon in it",
+    "w": 28,
+    "h": 8,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "cobble_weeds": {
+    "title": "Weeds between cobbles",
+    "w": 23,
+    "h": 6,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "horse_dung": {
+    "title": "Horse dung, a tidy heap",
+    "w": 14,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     7,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "hopscotch": {
+    "title": "Children's hopscotch in chalk",
+    "w": 38,
+    "h": 7,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     19,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "plaster_crack": {
+    "title": "Plaster crack, branching, lit lip",
+    "w": 8,
+    "h": 40,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     4,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "plaster_patch": {
+    "title": "Plaster broken away to bare brick",
+    "w": 26,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "lime_peel": {
+    "title": "Lime wash peeling in flakes",
+    "w": 28,
+    "h": 21,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "damp_stain": {
+    "title": "Rising damp with a salt tide line",
+    "w": 26,
+    "h": 25,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "soot_plume": {
+    "title": "Soot above a lantern",
+    "w": 20,
+    "h": 24,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "rain_streaks": {
+    "title": "Rain streaks running from a sill",
+    "w": 24,
+    "h": 43,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "bill_poster": {
+    "title": "Torn bill poster with a bell cut",
+    "w": 18,
+    "h": 22,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "torn_pennant": {
+    "title": "Festival pennants on a cord, one torn",
+    "w": 28,
+    "h": 15,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     14,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sill_moss": {
+    "title": "Moss on a sill",
+    "w": 26,
+    "h": 7,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     13,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ivy_corner": {
+    "title": "Ivy climbing a corner",
+    "w": 23,
+    "h": 40,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     11,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "cobweb_corner": {
+    "title": "Cobweb in an eave corner",
+    "w": 20,
+    "h": 20,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     10,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "bird_lime": {
+    "title": "Bird lime under a ledge",
+    "w": 13,
+    "h": 19,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     6,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "hub_scrape": {
+    "title": "Cart hub scrapes on a corner",
+    "w": 17,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "chalk_tally": {
+    "title": "Chalk tally marks from a shop",
+    "w": 16,
+    "h": 13,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     13
+    ],
+    "strakers": 0.2
+   },
+   "door_frame_oak": {
+    "title": "Oak door frame with chamfered jambs and a pediment; opening 42 x 72",
+    "w": 58,
+    "h": 92,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     29,
+     92
+    ],
+    "strakers": 1.44
+   },
+   "jamb_quoins": {
+    "title": "Stone jambs of long-and-short quoins; opening 42 wide",
+    "w": 62,
+    "h": 80,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     31,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "lintel_stone": {
+    "title": "Wide stone lintel with jointed blocks and a bell relief",
+    "w": 64,
+    "h": 16,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     32,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "lintel_oak": {
+    "title": "Oak lintel on stepped corbels",
+    "w": 60,
+    "h": 17,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     30,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "door_head_arch": {
+    "title": "Round stone arch head over a 42 px doorway, voussoirs and imposts",
+    "w": 62,
+    "h": 36,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     31,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "porch_hood": {
+    "title": "Porch hood: slate roof, fascia and two carved brackets",
+    "w": 68,
+    "h": 34,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     34,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "window_frame_leaded": {
+    "title": "Oak window frame with leaded panes, opening 24 x 34",
+    "w": 36,
+    "h": 46,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     18,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "window_sill_stone": {
+    "title": "Stone window sill with a drip groove and two corbels",
+    "w": 40,
+    "h": 10,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     20,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "cornice_moulded": {
+    "title": "Moulded stone cornice with dentils",
+    "w": 64,
+    "h": 15,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     32,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "shutter_pair": {
+    "title": "Plank shutters with strap hinges, pair for a 26 px window",
+    "w": 52,
+    "h": 38,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     26,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "eave_fascia": {
+    "title": "Eave: slate edge, fascia board and rafter tails",
+    "w": 64,
+    "h": 14,
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     32,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "step_edge": {
+    "title": "Worn stone step edge, 7 px riser",
+    "w": 48,
+    "h": 9,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     24,
+     9
+    ],
+    "strakers": 0.14
+   },
+   "post_jetty": {
+    "title": "Oak post under a jetty beam with knee braces, on a stone foot",
+    "w": 26,
+    "h": 118,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     118
+    ],
+    "strakers": 1.84
+   },
+   "pier_stone": {
+    "title": "Square stone pier in 10 px courses with moulded cap and plinth",
+    "w": 28,
+    "h": 112,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "lamp_standard": {
+    "title": "Cast-iron lamp standard with a ladder bar, no lamp",
+    "w": 22,
+    "h": 124,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "post_cartshed": {
+    "title": "Hewn cart-shed post on a pad stone, tie beam and hitching ring",
+    "w": 24,
+    "h": 104,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     12,
+     104
+    ],
+    "strakers": 1.63
+   },
+   "pillar_arcade": {
+    "title": "Round arcade pillar with a cushion capital",
+    "w": 28,
+    "h": 118,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     14,
+     118
+    ],
+    "strakers": 1.84
+   },
+   "gatepost_ball": {
+    "title": "Gate pillar with a ball finial and hinge pintles",
+    "w": 26,
+    "h": 112,
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     13,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "street_lantern": {
+    "title": "Street lantern on an iron post with a ladder-bar and bell-shaped cap",
+    "w": 22,
+    "h": 124,
+    "flames": [
+     [
+      11,
+      16
+     ]
+    ],
+    "at": "floor",
+    "layer": "back",
+    "anchor": [
+     11,
+     124
+    ],
+    "strakers": 1.94
+   },
+   "wall_lantern": {
+    "title": "Wall lantern on a plate bracket",
+    "w": 18,
+    "h": 30,
+    "flames": [
+     [
+      11,
+      17
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     9,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "window_glow": {
+    "title": "Lit window panes with a shelf, jug and candle; mounts in a frame",
+    "w": 24,
+    "h": 34,
+    "flames": [
+     [
+      13,
+      18
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     12,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "forge_glow": {
+    "title": "Forge mouth in sooted brick with the coal bed alight and the bellows pipe",
+    "w": 44,
+    "h": 46,
+    "flames": [
+     [
+      16,
+      29
+     ],
+     [
+      25,
+      28
+     ],
+     [
+      30,
+      30
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     22,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "torch_bracket": {
+    "title": "Pitch-wrapped torch held in an iron ring and socket on a wall plate",
+    "w": 17,
+    "h": 39,
+    "flames": [
+     [
+      11,
+      1
+     ]
+    ],
+    "at": "wall",
+    "layer": "back",
+    "anchor": [
+     8,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "inn_lamp_bell": {
+    "title": "Hanging inn lamp with a bronze bell hood and clapper",
+    "w": 24,
+    "h": 46,
+    "flames": [
+     [
+      12,
+      27
+     ]
+    ],
+    "at": "ceil",
+    "layer": "back",
+    "anchor": [
+     12,
+     46
+    ],
+    "strakers": 0.72
+   }
+  }
+ },
+ "hangers": {
+  "chain": {
+   "w": 4,
+   "h": 16
+  },
+  "rod": {
+   "w": 4,
+   "h": 16
+  },
+  "rope": {
+   "w": 4,
+   "h": 16
+  }
+ }
+}

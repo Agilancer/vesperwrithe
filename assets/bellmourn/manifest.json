@@ -245,7 +245,7 @@
     "kind": "wall"
    },
    "clay_pantile": {
-    "title": "Clay pantiles in staggered 10 to 11 px courses, trough and roll, moonlit crests",
+    "title": "Clay pantiles in 5 to 6 px courses",
     "w": 128,
     "h": 128,
     "kind": "wall"
@@ -865,8 +865,7 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "chain"
+    "chain": true
    },
    "chain_cargo_deck": {
     "title": "Chain-hung cargo deck with a rope net",
@@ -881,11 +880,10 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "chain"
+    "chain": true
    },
    "chain_basket_plank": {
-    "title": "Rod-hung plank with hanging baskets",
+    "title": "Chain-hung plank with hanging baskets",
     "h": 30,
     "frames": [
      "l",
@@ -897,11 +895,10 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "rod"
+    "chain": true
    },
    "chain_hay_hoist_deck": {
-    "title": "Rope-hung hay hoist deck with straw",
+    "title": "Chain-hung hay hoist deck with straw",
     "h": 24,
     "frames": [
      "l",
@@ -913,11 +910,10 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "rope"
+    "chain": true
    },
    "chain_scaffold_slung": {
-    "title": "Rod-slung scaffold board on a lashed pole",
+    "title": "Chain-slung scaffold board on a lashed pole",
     "h": 18,
     "frames": [
      "l",
@@ -929,11 +925,10 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "rod"
+    "chain": true
    },
    "chain_fascia_board": {
-    "title": "Rod-hung deck with a lettered fascia",
+    "title": "Chain-hung deck with a lettered fascia",
     "h": 24,
     "frames": [
      "l",
@@ -945,11 +940,10 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "rod"
+    "chain": true
    },
    "chain_painter_cradle": {
-    "title": "Rope-hung painter's cradle with a lime pail",
+    "title": "Chain-hung painter's cradle with a lime pail",
     "h": 28,
     "frames": [
      "l",
@@ -961,11 +955,10 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "rope"
+    "chain": true
    },
    "chain_sack_sling": {
-    "title": "Rope-hung deck over a rope-slung load of sacks",
+    "title": "Chain-hung deck over a rope-slung load of sacks",
     "h": 30,
     "frames": [
      "l",
@@ -977,11 +970,10 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "rope"
+    "chain": true
    },
    "chain_ringers_loft": {
-    "title": "Rod-hung ringers' gallery, panelled front and ropes",
+    "title": "Chain-hung ringers' gallery, panelled front and ropes",
     "h": 36,
     "frames": [
      "l",
@@ -993,8 +985,7 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "rod"
+    "chain": true
    },
    "chain_tackle_block": {
     "title": "Chain-hung deck with a pulley block",
@@ -1009,8 +1000,7 @@
      "l2",
      "r2"
     ],
-    "chain": true,
-    "hang": "chain"
+    "chain": true
    }
   },
   "bgobj": {
@@ -1890,7 +1880,7 @@
     "strakers": 0.72
    },
    "tool_rack": {
-    "title": "Rail of pegs hung with spade, rake, hoe, their edges turned to the wall",
+    "title": "Rail of pegs hung with spade, rake, hoe",
     "w": 48,
     "h": 46,
     "at": "wall",
@@ -3052,20 +3042,6 @@
     ],
     "strakers": 0.72
    }
-  }
- },
- "hangers": {
-  "chain": {
-   "w": 4,
-   "h": 16
-  },
-  "rod": {
-   "w": 4,
-   "h": 16
-  },
-  "rope": {
-   "w": 4,
-   "h": 16
   }
  }
 }

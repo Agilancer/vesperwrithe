@@ -4,7 +4,7 @@ import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
-import { composeKit, kitReady, drawKitSky, libBox, drawLib } from './areakit.js';
+import { composeKit, kitReady, drawKitSky } from './areakit.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -104,16 +104,11 @@ export function composeRoom(r) {
   for (const d of deco) for (const [fx, fy] of d.flame || []) out.lights.push({ x: d.x + fx, y: d.y + fy - 8 });
   // core: set pieces from an atlas of their own (a boss's arena: { k, x, y, atlas, layer: back|front, flip, flame, tw, th }),
   // painted furthest back (or on the front layer) once that atlas is in; until then the room waits for it as for its props
-  let own = (r.feats || []).filter((f) => (f.atlas && atlasMeta(f.atlas)) || f.lib);
-  for (const f of own) if (f.atlas && !need(f.atlas)) out.decoWait = out.decoWait || f.atlas;
-  // woods: a piece of the area's art library (assets/woods/, src/areakit.js) set in the room like any other set piece
-  if (own.some((f) => f.lib) && !kitReady(r)) out.kitWait = true;
-  own = own.filter((f) => (f.lib ? libBox(f, r.theme) : ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]));
+  let own = (r.feats || []).filter((f) => f.atlas && atlasMeta(f.atlas));
+  for (const f of own) if (!need(f.atlas)) out.decoWait = out.decoWait || f.atlas;
+  own = own.filter((f) => ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
-  for (const f of own) if (f.lib) { const [x0, y0, w, , m] = libBox(f, r.theme); for (const [fx, fy] of m.flames || []) out.lights.push({ x: x0 + (f.flip ? w - 1 - fx : fx), y: y0 + fy - 12 }); }
-  const boxOf = (f) => { if (f.lib) { const [x0, y0, w, h] = libBox(f, r.theme); return [x0, y0, w, h]; } const fr = ART.atlases[f.atlas].frames[f.k]; return [f.flip ? f.x - (fr.w - fr.ox) : f.x - fr.ox, f.y - fr.oy, fr.w, fr.h]; };
-  const ownIn = (f, sx, sw) => { const [x0, , w] = boxOf(f); return x0 + w >= sx && x0 <= sx + sw; };
-  const drawOwn = (c, f, sx) => (f.lib ? drawLib(c, f, r.theme, sx) : draw(c, f.atlas, f.k, f.x - sx, f.y, !!f.flip));
+  const ownIn = (f, sx, sw) => { const fr = ART.atlases[f.atlas].frames[f.k], x0 = f.flip ? f.x - (fr.w - fr.ox) : f.x - fr.ox; return x0 + fr.w >= sx && x0 <= sx + sw; };
   // woods: which variant of a lip or a bough's middle each column takes, row by row: hashed (no order the eye can
   // follow, and a ledge over another not its copy), and never the same as the column before it
   const seqs = {}, vAt = (x, y, salt, N) => { const key = y * 8 + salt; let q = seqs[key];
@@ -127,14 +122,14 @@ export function composeRoom(r) {
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false;
     // the back wall
     const bp = patternOf(at, r.backF || 'back'); b.fillStyle = bp || '#1a1730'; b.fillRect(0, 0, sw, ph);   // a room may take another back wall of its tileset (indoors in a land of streets)
-    for (const f of own) if (f.layer !== 'front' && f.layer !== 'over' && ownIn(f, sx, sw)) drawOwn(b, f, sx);   // core: an arena's set pieces
+    for (const f of own) if (f.layer !== 'front' && f.layer !== 'over' && ownIn(f, sx, sw)) draw(b, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // core: an arena's set pieces
     // columns and furnishings, only where they stand clear of the masonry
     const clear = (x0, y0, x1, y1) => { for (let y = Math.floor(y0 / TILE); y <= Math.floor((y1 - 1) / TILE); y++) for (let x = Math.floor(x0 / TILE); x <= Math.floor((x1 - 1) / TILE); x++) if (S(x, y)) return false; return true; };
     const taken = [];
     for (const f of r.feats || []) {
       if (f.k === 'col') { if (!has('col') || !clear(f.x - 16, f.y0, f.x + 16, f.y1)) continue; if (f.x + 16 < sx || f.x - 16 > sx + sw) continue;
         const x = f.x - 16 - sx; for (let y = f.y0 + 16; y < f.y1 - 16; y += 16) draw(b, at, 'col', x, y); draw(b, at, 'colTop', x, f.y0); draw(b, at, 'colBase', x, f.y1 - 16); taken.push([f.x - 18, f.x + 18, f.y1]); continue; }
-      if (f.atlas || f.lib) continue;   // woods: a set piece from an atlas of its own is painted with `own`, above
+      if (f.atlas) continue;   // woods: a set piece from an atlas of its own is painted with `own`, above
       const fr = has(f.k); if (!fr) continue;
       const x0 = f.x - fr.ox, x1 = x0 + fr.w; if (!clear(x0, f.y - fr.oy, x1, f.y) || taken.some(([a, c, y]) => y === f.y && a < x1 && c > x0)) continue;
       // Register only accepted furnishings, once even across a strip boundary.
@@ -149,7 +144,7 @@ export function composeRoom(r) {
     if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) || own.some((o) => o.layer === 'front' && ownIn(o, sx, sw))) {
       const fc = canvasFor(sw, ph), f = fc.getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0, 0, sw, ph);
       for (const d of deco) if (d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(f, dk, d.k, d.x - sx, d.y);
-      for (const o of own) if (o.layer === 'front' && ownIn(o, sx, sw)) drawOwn(f, o, sx);   // core
+      for (const o of own) if (o.layer === 'front' && ownIn(o, sx, sw)) draw(f, o.atlas, o.k, o.x - sx, o.y, !!o.flip);   // core
       out.img.front[out.layers.back.length] = fc; out.layers.front[out.layers.back.length] = 'c';
     }
     // the masonry: the fill texture over every solid cell, then its exposed edges and corners
@@ -189,9 +184,9 @@ export function composeRoom(r) {
     // woods: where a bough meets its bole, the bole (and what stands in front of it on the back layer) drawn again over
     // the bough's root, so the limb comes out of the bole's side (src/woods.js r.reback); its joint is an `over` piece
     for (const [x, y, w, h] of r.reback || []) { if (x + w < sx || x > sx + sw) continue; t.save(); t.beginPath(); t.rect(x - sx, y, w, h); t.clip();
-      for (const f of own) { if (f.layer === 'front' || f.layer === 'over' || (f.z ?? 0) < 2 || !ownIn(f, x, w)) continue; const [, fy0, , fh] = boxOf(f); if (fy0 > y + h || fy0 + fh < y) continue; drawOwn(t, f, sx); }
+      for (const f of own) { if (f.layer === 'front' || f.layer === 'over' || (f.z ?? 0) < 2 || !ownIn(f, x, w)) continue; const fr = ART.atlases[f.atlas].frames[f.k]; if (f.y - fr.oy > y + h || f.y - fr.oy + fr.h < y) continue; draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip); }
       t.restore(); }
-    for (const f of own) if (f.layer === 'over' && ownIn(f, sx, sw)) drawOwn(t, f, sx);   // woods: set pieces that stand in front of the ground's lip
+    for (const f of own) if (f.layer === 'over' && ownIn(f, sx, sw)) draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // woods: set pieces that stand in front of the ground's lip
     // doorways: an arch over each, at the inner face of its wall
     for (const d of r.doors) { if (d.bare) continue; const west = d.x <= 0, fl = d.y + d.h, inner = r.inner;   // a bare way (one street into the next) has no arch   // a shaft's walls stand in from the room's ends (src/castle.js)
       const x = west ? (inner ? inner[0] * TILE : TILE) - 16 : (inner ? inner[1] * TILE : (W - 1) * TILE) + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }

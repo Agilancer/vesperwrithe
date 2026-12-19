@@ -17,7 +17,7 @@ const LIBS = {}, INK = '#140d1f';
 function libOf(area) {
   let L = LIBS[area]; if (L) return L;
   L = LIBS[area] = { man: null, img: {}, dim: {} };
-  fetch(`assets/${area}/manifest.json`).then((r) => r.json()).then((m) => { L.man = m.groups; L.hang = m.hangers || null; }).catch(() => { L.man = {}; });
+  fetch(`assets/${area}/manifest.json`).then((r) => r.json()).then((m) => { L.man = m.groups; }).catch(() => { L.man = {}; });
   return L;
 }
 const split = (ref, area) => { const i = ref.indexOf(':'), a = i < 0 ? area : ref.slice(0, i), [g, k] = (i < 0 ? ref : ref.slice(i + 1)).split('/'); return [a, g, k]; };
@@ -35,14 +35,6 @@ function dimmed(ref, area, t) {
   return (L.dim[key] = c);
 }
 export const kitPic = dimmed;   // tools/overview.mjs
-// A piece of an area's library used as a set piece in a room that is not a kit room (the Gallowswood's own renderer:
-// a feat with `lib: 'large/mill_house'` and its foot at (x, y)): its manifest entry, its box, and drawing it.
-export const libMeta = (ref, area) => meta(ref, area);
-export function libBox(f, area) { const m = meta(f.lib, area); if (!m) return null; const a = m.anchor || [m.w >> 1, m.h]; return [Math.round(f.x - (f.flip ? m.w - a[0] : a[0])), Math.round(f.y - a[1]), m.w, m.h, m]; }
-export function drawLib(ctx, f, area, sx) {
-  const b = libBox(f, area), im = b && dimmed(f.lib, area, f.dim || 0); if (!im) return;
-  if (f.flip) { ctx.save(); ctx.translate(b[0] - sx + b[2], b[1]); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); } else ctx.drawImage(im, b[0] - sx, b[1]);
-}
 // every piece a room is painted from
 function refsOf(r) {
   const s = r.skin || {}, o = [];
@@ -52,7 +44,6 @@ function refsOf(r) {
   for (const p of r.par || []) o.push('parallax/' + p.k);
   for (const p of r.props || []) o.push(p.ref);
   for (const k of Object.values(r.pl || {})) o.push('plats/' + k); if (s.plat) o.push('plats/' + s.plat);
-  for (const f of r.feats || []) if (f.lib) o.push(f.lib);
   return o;
 }
 export function kitReady(r) { const a = r.theme; libOf(a); let ok = !!LIBS[a].man; for (const f of r.feats || []) if (f.atlas && atlasMeta(f.atlas) && !need(f.atlas)) ok = false; for (const ref of refsOf(r)) { if (!pic(ref, a)) ok = false; const [la] = split(ref, a); if (!libOf(la).man) ok = false; } return ok; }
@@ -140,8 +131,7 @@ export function composeKit(r, canvasFor) {
       let x0 = x, x1 = x; while (x0 > 0 && r.g[y * W + x0 - 1] === T.PLAT) x0--; while (x1 < W - 1 && r.g[y * W + x1 + 1] === T.PLAT) x1++;
       const kind = (r.pl || {})[x0 + ',' + y] || sk.plat, im = kind && pic('plats/' + kind, area), m = kind && meta('plats/' + kind, area), n = x1 - x0 + 1, i = x - x0, X = x * TILE - sx, Y = y * TILE;
       if (im && m) { const f = n === 1 ? 5 : i === 0 ? 0 : i === n - 1 ? 4 : n % 2 && i === (n - 1) / 2 ? 3 : i % 2 ? 1 : 2; t.drawImage(im, f * 16, 0, 16, m.h, X, Y, 16, m.h);
-        if (m.chain && (i === 0 || i === n - 1)) { const L = libOf(area), hk = m.hang && L.hang && L.hang[m.hang] ? pic('hangers/' + m.hang, area) : null;   // what it hangs on: the library's own chain, rod or rope (tools/art/<area>/plats.mjs hangers), else the theme's chain
-          if (hk || has('qchain')) for (let yy = y - 1; yy >= 0; yy--) { if (r.g[yy * W + x] === T.SOLID) break; if (hk) t.drawImage(hk, X + (i ? 10 : 2), yy * TILE); else draw(t, at, 'qchain', X + (i ? 10 : 2), yy * TILE); } } }
+        if (m.chain && (i === 0 || i === n - 1) && has('qchain')) { for (let yy = y - 1; yy >= 0; yy--) { if (r.g[yy * W + x] === T.SOLID) break; draw(t, at, 'qchain', X + (i ? 10 : 2), yy * TILE); } } }
       else if (has('pm')) { const l = i > 0, rr = i < n - 1; draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); }
     }
     for (const p of props) if (p.layer === 'mid') put(t, p, sx);   // a piece that stands on the masonry, in front of it (a rail, a cap)

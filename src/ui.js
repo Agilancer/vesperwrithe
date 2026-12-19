@@ -295,8 +295,7 @@ function drawMap(ctx, ox, oy, s, K, view = null) {
         else { const yy = l.dir === 'N' ? y : y + h + 1 - t; R(ctx, K.fill, x + (w >> 1) - s, yy, 2 * s, t); } }
       const mk = r.kind === 'warp' ? MARK.warp : r.kind === 'save' ? MARK.save : r.kind === 'boss' ? (G.save.bosses && G.save.bosses[r.area] ? K.wall : MARK.boss) : r.kind === 'relic' ? MARK.relic : null;
       if (mk) for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) if (has(i, j)) pin(ctx, mk, ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s);
-      if (r.town && !r.g) r.at(0, 0);   // a designed town room (src/town.js): its shops and stones are pinned like the painted rooms'
-      if (mk || !r.g) continue;         // (a designed room of a land, built once he has been in it: its own font or stone, the Gallowswood's shrine)
+      continue;
     }
     for (const e of r.ents) if (e.type === 'npc' || (e.type === 'folk' && VENDORS[e.who]) || e.type === 'save' || e.type === 'warp') { const i = clamp(Math.floor(e.x / ((r.w * TILE) / r.mapW)), 0, r.mapW - 1), j = clamp(Math.floor((e.y - 8) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (has(i, j)) pin(ctx, MARK[e.type === 'npc' || e.type === 'folk' ? 'shop' : e.type], ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s); }   // the librarian
     for (const d of r.doors) { const left = d.x <= 0, i = left ? 0 : r.mapW - 1, j = clamp(Math.floor((d.y + d.h / 2) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (!has(i, j)) continue;
@@ -326,7 +325,7 @@ function miniMap(ctx, right, top) {
 const PAGES = ['Status', 'Equipment', 'Relics', 'Map'], RELIC_PAGE = 2, MAP_PAGE = 3;
 const setMenu = (m) => { G.menu = m; document.body.classList.toggle('menu', !!(m || G.got)); };
 // the book opens on its first page, or (from the notice of a relic just found) on the Relics page with that relic chosen
-export function openMenu(page = 0, relic = null) { setMenu({ page, slot: 0, focus: relic ? 'grid' : 'slots', sel: 0, cols: 8, hot: [], rsel: relic ? Math.max(0, allKept().indexOf(relic)) : 0 }); taps.length = 0; sfx('ok'); }
+export function openMenu(page = 0, relic = null) { setMenu({ page, slot: 0, focus: 'slots', sel: 0, cols: 8, hot: [], rsel: relic ? Math.max(0, allKept().indexOf(relic)) : 0 }); taps.length = 0; sfx('ok'); }
 // what he has that fits a place on him, in the order the list is sorted; every place but the weapon hand may also be
 // left empty (null, always first). The sorted list is kept until what he owns or the order changes.
 const SORTS = { weapon: ['BY TYPE', 'BY ATTACK', 'NEWEST'], other: ['BY KIND', 'BEST FIRST', 'NEWEST'] };
@@ -348,25 +347,21 @@ function keepPurple() { const s = G.save; s.purple = !s.purple; storeSave(); sfx
 export function updateMenu() {
   const m = G.menu, s = G.save; let act = null;
   for (const t of taps) for (const h of m.hot) if (t.x >= h.x && t.x < h.x + h.w && t.y >= h.y && t.y < h.y + h.h) act = h;
-  const inList = (m.page === 1 && m.focus === 'list') || (m.page === RELIC_PAGE && m.focus === 'grid');
+  const inList = m.page === 1 && m.focus === 'list';
   if (pressed.menu || (pressed.dash && !inList) || (act && act.close)) { setMenu(null); storeSave(); sfx('tick'); return; }
   if (m.page === MAP_PAGE) { m.pan = m.pan || [0, 0]; if (G.tick % 3 === 0) { if (held.up) m.pan[1]--; if (held.down) m.pan[1]++; if (held.attack && held.left) m.pan[0] -= 2; if (held.attack && held.right) m.pan[0] += 2; } }   // up and down slide the chart; strike held, left and right do
   const turn = (d) => { m.page = (m.page + d + PAGES.length) % PAGES.length; m.focus = 'slots'; if (m.page === 1) m.slot = d > 0 ? 0 : SLOTS.length - 1; sfx('tick'); };
   // on the equipment page left and right walk the row of places first, and only turn the page from its ends
   const was = m.page;
-  if (m.page !== 1 && !(m.page === RELIC_PAGE && m.focus === 'grid') && !(m.page === MAP_PAGE && held.attack)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
+  if (m.page !== 1 && m.page !== RELIC_PAGE && !(m.page === MAP_PAGE && held.attack)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
   if (act && act.page !== undefined && act.page !== m.page) { m.page = act.page; m.focus = 'slots'; sfx('tick'); }
   else if (m.page === RELIC_PAGE && was === RELIC_PAGE) {
-    // the page opens with the book's own focus: left and right turn it, as on every other page. Down (or a choosing
-    // key, or a finger on a relic) goes into the grid of relics (every place in it, found or not), where the arrows walk
-    // it, left and right turn the page from its ends, and up from its top row (or the dodge key) comes back out
+    // the arrows walk the grid of relics (every place in it, found or not); left and right turn the page from its ends
     const { cells } = relicGrid(), cur = cells[clamp(m.rsel || 0, 0, cells.length - 1)], was2 = m.rsel || 0;
     const at = (r, c) => cells.findIndex((q) => q.r === r && q.c === c), len = (r) => cells.filter((q) => q.r === r).length;
     m.hold = held.up || held.down ? (m.hold || 0) + 1 : 0;
-    if (act && act.relic !== undefined) { m.rsel = act.relic; m.focus = 'grid'; }
-    else if (m.focus !== 'grid') { if (pressed.down || pressed.jump || pressed.attack) { m.focus = 'grid'; m.hold = 0; sfx('tick'); } }
-    else if (pressed.dash) { m.focus = 'slots'; sfx('tick'); }
-    else if (repeat(m, 'down') || repeat(m, 'up')) { const r = cur.r + (held.down ? 1 : -1); if (len(r)) m.rsel = at(r, Math.min(cur.c, len(r) - 1)); else if (held.up && pressed.up) { m.focus = 'slots'; sfx('tick'); } }
+    if (act && act.relic !== undefined) m.rsel = act.relic;
+    else if (repeat(m, 'down') || repeat(m, 'up')) { const r = cur.r + (held.down ? 1 : -1); if (len(r)) m.rsel = at(r, Math.min(cur.c, len(r) - 1)); }
     else if (pressed.left) { if (cur.c === 0) turn(-1); else m.rsel = at(cur.r, cur.c - 1); }
     else if (pressed.right) { if (cur.c === len(cur.r) - 1) turn(1); else m.rsel = at(cur.r, cur.c + 1); }
     m.rsel = clamp(m.rsel || 0, 0, cells.length - 1); if (m.rsel !== was2) sfx('tick');
@@ -558,10 +553,10 @@ export function drawMenu(ctx) {
   let tx = x + 30;
   PAGES.forEach((p, i) => { const on = i === m.page, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } m.hot.push({ x: tx - 12, y: y + 4, w: w + 24, h: 30, page: i }); tx += w + 24; });
   if (touch) { ctx.drawImage(cached('close', 21, 17, (c) => { oct(c, INK, 0, 0, 21, 17, 3); oct(c, GOLD[3], 0, 0, 21, 17, 3, 1); oct(c, RED[1], 0, 0, 21, 17, 3, 2); R(c, RED[2], 4, 2, 13, 1); text(c, '×', 8, 5, MOON); }), x + W - 36, y + 12); m.hot.push({ x: x + W - 46, y, w: 46, h: 34, close: true }); }
-  else { const cl = label('menu') + ' CLOSE', cw = textW(cl); text(ctx, cl, x + W - 16, y + 17, FAINT, { align: 1 }); m.hot.push({ x: x + W - 16 - cw - 6, y: y + 11, w: cw + 12, h: 18, close: true }); }   // a pointer closes it too
+  else text(ctx, label('menu') + ' CLOSE', x + W - 16, y + 17, FAINT, { align: 1 });
   grid(ctx, Math.min(x + W - 16 - (touch ? 30 : textW(label('menu') + ' CLOSE') + 8) - 12, Math.max(tx, x + (W >> 1) - 4)), y + 13, BELL_S, GP);
   const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10), pitch = Hc >= 150 ? 10 : 9;
-  if (!touch) text(ctx, m.page === RELIC_PAGE ? (m.focus === 'grid' ? '↑ ↓ ← → CHOOSE    ← → FROM THE ENDS: TURN THE PAGE' : '← → TURN THE PAGE    ↓ CHOOSE A RELIC') : m.page !== 1 ? '← → TURN THE PAGE' : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (m.slot === 0 && !((m.sort && m.sort.weapon) || 0) ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('spell') + ': ORDER', x + W / 2, y + H - 21, FAINT, { align: 0.5 });
+  if (!touch) text(ctx, m.page === RELIC_PAGE ? '↑ ↓ ← → CHOOSE    ← → FROM THE ENDS: TURN THE PAGE' : m.page !== 1 ? '← → TURN THE PAGE' : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (m.slot === 0 && !((m.sort && m.sort.weapon) || 0) ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('spell') + ': ORDER', x + W / 2, y + H - 21, FAINT, { align: 0.5 });
   if (m.page === 0) {
     // the hero in his niche
     const hf = (ART.atlases.hero && ART.atlases.hero.frames.idle_0) || { w: 33, h: 66 }, nw = Math.max(54, hf.w + 22), nh = Math.min(Hc - 13, hf.h + 34);
@@ -675,7 +670,7 @@ function drawRelics(ctx, m, s, X, Y, Wc, Hc, touch) {
     R(ctx, INK, x, y, w, h); R(ctx, on ? PURPLE[1] : got ? DEEP[2] : DEEP[0], x + 1, y + 1, w - 2, h - 2); R(ctx, got ? DEEP[3] : DEEP[1], x + 1, y + h - 2, w - 2, 1);
     if (got) { const ic = iconFrame(q.k); if (ic) iconIn(ctx, ic[0], ic[1], x + 1, y + 1, w - 2, h - 2); }
     else text(ctx, '?', x + (w >> 1), y + (h >> 1) - 3, on ? DIM : FAINT, { align: 0.5, shadow: null });
-    if (on) box1(ctx, m.focus === 'grid' || touch ? GOLD[4] : GOLD[1], x - 1, y - 1, w + 2, h + 2);
+    if (on) box1(ctx, GOLD[4], x - 1, y - 1, w + 2, h + 2);
     m.hot.push({ x: x - 1, y: y - 1, w: RCW, h: CH, relic: i });
   });
   // the chosen relic
@@ -835,7 +830,7 @@ export function drawShop(ctx) {
   // his gold, and the way out
   const gx = x + W - (touch ? 46 : textW(label('menu') + ' LEAVE') + 24), gs = String(s.gold);
   if (touch) { ctx.drawImage(cached('close', 21, 17, (c) => { oct(c, INK, 0, 0, 21, 17, 3); oct(c, GOLD[3], 0, 0, 21, 17, 3, 1); oct(c, RED[1], 0, 0, 21, 17, 3, 2); R(c, RED[2], 4, 2, 13, 1); text(c, '×', 8, 5, MOON); }), x + W - 36, y + 12); m.hot.push({ x: x + W - 46, y, w: 46, h: 34, close: true }); }
-  else { const cl = label('menu') + ' LEAVE', cw = textW(cl); text(ctx, cl, x + W - 16, y + 17, FAINT, { align: 1 }); m.hot.push({ x: x + W - 16 - cw - 6, y: y + 11, w: cw + 12, h: 18, close: true }); }
+  else text(ctx, label('menu') + ' LEAVE', x + W - 16, y + 17, FAINT, { align: 1 });
   text(ctx, gs, gx, y + 17, GOLD[4], { align: 1 }); iconIn(ctx, 'props', 'coin_0', gx - textW(gs) - 12, y + 15, 9, 10);
   const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10);
   if (!touch) text(ctx, '← → BUY OR SELL    ↑ ↓ CHOOSE    ' + label('jump') + (m.tab ? ': SELL' : ': BUY'), x + W / 2, y + H - 21, FAINT, { align: 0.5 });

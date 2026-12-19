@@ -8,5 +8,4 @@ const parts = [];
 for (const [f, fn] of [['_plats_a.mjs', 'partA'], ['_plats_b.mjs', 'partB'], ['_plats_c.mjs', 'partC'], ['_plats_d.mjs', 'partD']]) { try { const m = await import('./' + f); parts.push(...m[fn]()); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; } }
 export const ITEMS = parts;
 export const chain = IR;
-export { HANGERS as hangers } from './_plats_d.mjs';
 export default () => parts;

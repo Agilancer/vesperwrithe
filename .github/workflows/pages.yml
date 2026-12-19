@@ -1,5 +1,6 @@
 name: Publish to GitHub Pages
 # Publishes the game as it is (there is no build step): https://agilancer.github.io/vesperwrithe/
+# and the gemini preview beside it: https://agilancer.github.io/vesperwrithe/gemini/
 on:
   push:
     branches: [main]
@@ -20,6 +21,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: mkdir _site && cp -r index.html src assets _site/ && touch _site/.nojekyll
+      # the gemini preview (/gemini/): its own page and code, the game's art with its changed and new pieces laid over it
+      - run: |
+          mkdir -p _site/gemini && cp -r assets _site/gemini/ && cp -r gemini/assets/. _site/gemini/assets/
+          cp -r gemini/index.html gemini/src _site/gemini/
       - uses: actions/configure-pages@v5
         with: { enablement: true }
       - uses: actions/upload-pages-artifact@v3

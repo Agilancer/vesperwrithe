@@ -1,5 +1,5 @@
 // light fixtures, each { img, flames: [[x, y]] } (the game's flame stands at the point; nothing here is a baked glow bigger than a pane or a coal bed)
-import { D, Img, E, idx, done, ST, DP, GR, WD, BK, IR, EA, FL, GD, GL, VG, WX, hash, blob, hl, vl, rc, over, lineC, hlog, fissures, mossCap, cylTone } from './_extras_kit.mjs';
+import { D, Img, idx, done, ST, DP, GR, WD, BK, IR, EA, FL, GD, GL, VG, WX, hash, blob, hl, vl, rc, over, lineC, hlog, fissures, mossCap, cylTone } from './_extras_kit.mjs';
 
 const stone = (img, x, y, w, h, b = 3) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue; img.px(x + i, y + j, ST[Math.max(1, Math.min(7, j === 0 ? b + 2 : i >= w - 2 ? b + 1 : j >= h - 2 ? b - 1 : i === 0 ? b - 1 : b))]); } };
 
@@ -75,7 +75,7 @@ const wispStake = () => {                           // 22 x 62
   rc(img, 3, 6, 6, 3, WX[0]); hl(img, 3, 6, 6, WX[1]);                                                    // a reed lashing
   rc(img, 8, 9, 10, 3, IR[3]); hl(img, 8, 9, 10, IR[5]); hl(img, 8, 11, 10, IR[1]); rc(img, 17, 9, 2, 5, IR[3]);                // an iron arm with a hook
   rc(img, 17, 14, 1, 3, IR[4]); rc(img, 15, 16, 5, 1, IR[3]);
-  for (let y = 17; y < 31; y++) { const t = (y - 17) / 13, hw = y < 19 ? 2 : 4.5 - (t > 0.9 ? 1 : 0); for (let x = Math.round(17.5 - hw); x < Math.round(17.5 + hw); x++) { const d = Math.hypot((x + 0.5 - 17.5) / 4.5, (y + 0.5 - 24) / 6.5); img.px(x, y, d < 0.35 ? E.ice[6] : d < 0.6 ? E.ice[5] : d < 0.85 ? E.ice[4] : E.ice[2]); } }   // cold moon-teal light, never amber
+  for (let y = 17; y < 31; y++) { const t = (y - 17) / 13, hw = y < 19 ? 2 : 4.5 - (t > 0.9 ? 1 : 0); for (let x = Math.round(17.5 - hw); x < Math.round(17.5 + hw); x++) { const d = Math.hypot((x + 0.5 - 17.5) / 4.5, (y + 0.5 - 24) / 6.5); img.px(x, y, d < 0.35 ? GL[5] : d < 0.6 ? VG[2] : d < 0.85 ? VG[1] : VG[0]); } }
   vl(img, 13, 19, 10, IR[3]); vl(img, 22 - 1, 19, 10, IR[1]);
   for (const y of [18, 31]) hl(img, 14, y, 8, IR[4]);
   for (let j = 0; j < 14; j++) { const w = 3 - (j > 8 ? 1 : 0) - (j > 11 ? 1 : 0); hl(img, 8 - Math.round(j * 0.25), 50 - j, w, j % 3 ? WX[1] : WX[0]); }
@@ -83,8 +83,7 @@ const wispStake = () => {                           // 22 x 62
   hl(img, 4, 38, 7, IR[2]);
   for (const [x, y, w, h] of [[0, 56, 9, 6], [9, 58, 10, 4]]) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue; img.px(x + i, y + j, ST[j === 0 ? 5 : i > w * 0.65 ? 4 : j > h - 2 ? 2 : 3]); } }
   hl(img, 0, 61, 22, EA[2]);
-  // no `flames` point: the game draws a warm flame at one, and this light is cold (a teal glow needs its own light kind in the engine)
-  return done(img); };
+  return { img: done(img), flames: [[17, 24]] }; };
 
 export const ITEMS_E = [
   D('campfire', 'Campfire: a stone ring, leaning logs and a bed of coals', 'floor', 42, 28, campfire),
@@ -92,5 +91,5 @@ export const ITEMS_E = [
   D('torch_stake', 'Pitch torch collared to a stake driven into a cairn', 'floor', 18, 76, torchStake),
   D('cabin_window_glow', 'Cabin window lit from inside, one shutter open', 'wall', 36, 42, windowGlow),
   D('shrine_candle', 'Tallow stub on an iron prick, on a stack of flat stones', 'floor', 26, 30, shrineCandle),
-  D('wisp_stake', 'Marsh stake with a jar of cold moon-teal light hung from an iron arm (no flame point)', 'floor', 22, 62, wispStake),
+  D('wisp_stake', 'Marsh stake with a jar of cold light hung from an iron arm', 'floor', 22, 62, wispStake),
 ];

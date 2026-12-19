@@ -57,40 +57,13 @@ export function makeTitle(onStart) {
   // any key at all answers "press any button" (the game's own keys, a pad and a finger are read in update)
   addEventListener('keydown', (e) => { if (!T.gone && T.mode === 'press' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) T.any = true; });
   const padDown = () => { try { for (const p of navigator.getGamepads ? navigator.getGamepads() : []) if (p && p.buttons.some((b) => b.pressed || b.value > 0.5)) return true; } catch (e) { /* blocked */ } return false; };
-  // The keyboard is read here, key by key, in the order the keys went down (never through the game's once-a-tick
-  // `pressed`, which loses a key pressed and let go between two ticks, and a letter typed while the page still turns
-  // or before the slot just chosen has asked for its name). Its keys then do not also jump, strike or open the book.
-  const NEXT = new Set(['ArrowDown', 'ArrowRight', 'KeyS', 'KeyD']), PREV = new Set(['ArrowUp', 'ArrowLeft', 'KeyW', 'KeyA']);
-  const PICK = new Set(['Space', 'Enter', 'NumpadEnter', 'KeyJ', 'KeyK', 'KeyZ', 'KeyX']), BACK = new Set(['Escape', 'Backspace', 'ShiftLeft', 'ShiftRight', 'KeyL', 'KeyC']);
-  const ARROW = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-  const keyQ = [];
+  // a keyboard types the name straight in (and its letters then do not also jump or strike)
   addEventListener('keydown', (e) => {
-    if (T.gone || T.mode === 'press' || T.leave || !T.ready || e.metaKey || e.ctrlKey || e.altKey) return;
-    const u = e.key && e.key.length === 1 ? e.key.toUpperCase() : '', enter = e.key === 'Enter' || e.code === 'NumpadEnter', k = { key: e.key, code: e.code, u, enter };
-    const later = T.turn > HALF || keyQ.length;   // still turning (or keys already waiting): kept, in order, for when it can be read
-    const forName = enter || e.key === 'Backspace' || e.key === 'Escape' || !!ARROW[e.key] || TYPED.has(u), forMenu = NEXT.has(e.code) || PREV.has(e.code) || PICK.has(e.code) || BACK.has(e.code) || enter;
-    if (!(later ? forName || forMenu : T.mode === 'name' ? forName : forMenu)) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    if (e.repeat && (enter || T.mode !== 'name')) return;   // a held key chooses once (and the key that woke the title does not run down the journeys)
-    if (!later) typed(k); else if (keyQ.length < 32) keyQ.push(k);
+    if (T.gone || T.mode !== 'name' || T.leave || !T.ready) return;
+    const u = e.key.length === 1 ? e.key.toUpperCase() : '', c = e.key === 'Backspace' ? 'DEL' : e.key === 'Enter' ? 'DONE' : TYPED.has(u) ? u : null;
+    if (c === null && e.key !== 'Escape') return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (c) key(c); else back();
   }, true);
-  // the cursor of the letters on the page (a pad's d-pad, the arrow keys)
-  const move = (dx, dy) => {
-    const R = KEYROWS, ny = R.length, was = T.ky;
-    if (dy) { T.ky = (T.ky + ny + dy) % ny; sfx('tick'); }
-    if (T.ky !== was) T.kx = T.ky === ny - 1 ? (T.kx < R[0].length / 2 ? 0 : 1) : Math.min(was === ny - 1 ? T.kx * 5 + 2 : T.kx, R[T.ky].length - 1);   // DEL sits under the left half, DONE under the right
-    const nx = R[T.ky].length; if (dx) { T.kx = (T.kx + nx + dx) % nx; sfx('tick'); }
-  };
-  const typed = (k) => {
-    if (T.mode === 'name') {
-      if (k.enter) key('DONE'); else if (k.key === 'Backspace') key('DEL'); else if (k.key === 'Escape') back();
-      else if (ARROW[k.key]) move(...ARROW[k.key]); else if (TYPED.has(k.u)) key(k.u);
-      return;
-    }
-    const n = T.mode === 'slots' ? 3 : menu().length;
-    if (NEXT.has(k.code)) { T.sel = (T.sel + 1) % n; sfx('tick'); } else if (PREV.has(k.code)) { T.sel = (T.sel + n - 1) % n; sfx('tick'); }
-    else if (BACK.has(k.code)) { if (T.mode !== 'slots') back(); } else if (PICK.has(k.code) || k.enter) choose(T.sel);
-  };
   T.setLoad = (k) => { T.load = k; }; T.fail = (m) => { T.error = m; };
   T.setReady = (saves) => { T.ready = true; T.saves = saves; T.at = T.t; let best = -1; saves.forEach((sv, i) => { if (sv && (best < 0 || (sv.saved || 0) > (saves[best].saved || 0))) best = i; }); T.sel = T.slot = Math.max(0, best); };
   T.update = () => {
@@ -104,11 +77,12 @@ export function makeTitle(onStart) {
       return;
     }
     if (T.turn > HALF) return;   // the page is still turning
-    if (keyQ.length) { while (keyQ.length && !T.leave) typed(keyQ.shift()); keyQ.length = 0; }
     for (const tp of taps) for (const h of T.hot) if (tp.x >= h.x && tp.x < h.x + h.w && tp.y >= h.y && tp.y < h.y + h.h) return h.fn();
     if (T.mode === 'name') {
-      const R = KEYROWS;
-      move((pressed.right ? 1 : 0) - (pressed.left ? 1 : 0), (pressed.down ? 1 : 0) - (pressed.up ? 1 : 0));
+      const R = KEYROWS, ny = R.length;
+      const was = T.ky; if (pressed.up) { T.ky = (T.ky + ny - 1) % ny; sfx('tick'); } if (pressed.down) { T.ky = (T.ky + 1) % ny; sfx('tick'); }
+      if (T.ky !== was) T.kx = T.ky === ny - 1 ? (T.kx < R[0].length / 2 ? 0 : 1) : Math.min(was === ny - 1 ? T.kx * 5 + 2 : T.kx, R[T.ky].length - 1);   // DEL sits under the left half, DONE under the right
+      const nx = R[T.ky].length; if (pressed.left) { T.kx = (T.kx + nx - 1) % nx; sfx('tick'); } if (pressed.right) { T.kx = (T.kx + 1) % nx; sfx('tick'); }
       if (pressed.jump || pressed.attack) key(R[T.ky][T.kx]); else if (pressed.dash) key('DEL'); else if (pressed.menu) key('DONE');
       return;
     }

@@ -136,28 +136,22 @@ function tiePlates() { const w = 16, h = 46, img = new Img(w, h);
   return done(img); }
 
 function toolRack() { const w = 48, h = 50, img = new Img(w, h);
-  // a rail with pegs and three tools hung the careful way, their edges turned to the wall: a spade by its D-grip with its blade flat
-  // to the boards, a rake by its head with the tines pointing into the wall, a hoe by its neck with the blade into the wall
+  // a rail with pegs, and four tools hung by their heads: a spade, a rake, a hoe, a billhook
   for (let x = 0; x < 48; x++) { img.px(x, 4, WD[5]); img.px(x, 5, WD[4]); img.px(x, 6, WD[3]); img.px(x, 7, WD[2]); }
   nail(img, 2, 5); nail(img, 44, 5);
-  // spade: a D-grip over its peg, the shaft, the blade's face flat on the wall (lit from the upper left, its right edge in shade)
-  for (let j = 0; j < 6; j++) for (let x = 7; x < 14; x++) { const ring = x === 7 || x === 13 || j === 5; if (ring) img.px(x, 8 + j, WD[x === 7 ? 5 : 3]); }
-  for (let x = 8; x < 13; x++) img.px(x, 8, WD[5]);
-  for (let y = 14; y < 36; y++) { img.px(9, y, WD[5]); img.px(10, y, WD[4]); img.px(11, y, WD[2]); }
-  for (let x = 8; x < 13; x++) { img.px(x, 34, I[4]); img.px(x, 35, I[2]); }
-  for (let j = 0; j < 12; j++) { const hw = 6 - (j > 8 ? j - 8 : 0); for (let x = 10 - hw; x < 10 + hw; x++) img.px(x, 36 + j, I[x < 7 ? 5 : x < 12 ? 4 : 3]); }
-  // rake: the head bar rests on two pegs, the tines run back into the wall (only their dark roots show under the bar), the handle hangs
-  for (let x = 15; x < 30; x++) { img.px(x, 9, I[5]); img.px(x, 10, I[4]); img.px(x, 11, I[2]); }
-  for (let x = 16; x < 30; x += 3) { img.px(x, 12, I[1]); img.px(x + 1, 12, I[1]); }
-  for (let y = 11; y < 44; y++) { img.px(21, y, WD[5]); img.px(22, y, WD[4]); img.px(23, y, WD[2]); }
-  for (const x of [21, 22, 23]) img.px(x, 44, WD[1]);
-  // hoe: hooked over its peg by the swan neck, the blade turned edge-on into the wall (a dark sliver with a lit top), the handle hangs
-  for (let y = 9; y < 16; y++) { img.px(37, y, I[y === 9 ? 5 : 3]); img.px(38, y, I[y === 9 ? 4 : 1]); }
-  for (let k = 0; k < 4; k++) { img.px(34 + k, 8 + (k > 1 ? 0 : 1), I[4]); img.px(34 + k, 9 + (k > 1 ? 0 : 1), I[2]); }
-  for (let y = 10; y < 42; y++) { img.px(34, y, WD[5]); img.px(35, y, WD[4]); img.px(36, y, WD[2]); }
-  for (const x of [34, 35, 36]) img.px(x, 42, WD[1]);
-  // the pegs
-  for (const x of [10, 16, 28, 35]) { img.px(x, 8, I[5]); }
+  // spade
+  for (let y = 8; y < 36; y++) { img.px(9, y, WD[4]); img.px(10, y, WD[5]); img.px(11, y, WD[2]); }
+  for (let j = 0; j < 12; j++) { const hw = 6 - (j > 8 ? j - 8 : 0); for (let x = 10 - hw; x < 10 + hw; x++) img.px(x, 36 + j, I[x > 10 ? 5 : x > 7 ? 4 : 3]); }
+  for (let x = 8; x < 13; x++) { img.px(x, 8, WD[5]); }
+  // rake: a head bar with teeth
+  for (let y = 8; y < 34; y++) { img.px(21, y, WD[4]); img.px(22, y, WD[5]); img.px(23, y, WD[2]); }
+  for (let x = 14; x < 30; x++) { img.px(x, 34, I[4]); img.px(x, 35, I[2]); } for (let x = 14; x < 30; x += 3) for (let y = 36; y < 41; y++) img.px(x, y, I[3]);
+  // hoe: a blade at a right angle
+  for (let y = 8; y < 36; y++) { img.px(34, y, WD[4]); img.px(35, y, WD[5]); img.px(36, y, WD[2]); }
+  for (let j = 0; j < 7; j++) for (let x = 36; x < 44; x++) img.px(x, 36 + j, I[j < 2 ? 5 : x > 41 ? 4 : 3]);
+  for (let k = 0; k < 5; k++) img.px(35 + k, 35, I[3]);
+  // the hanging nails
+  for (const x of [10, 22, 35]) { img.px(x, 8, I[5]); }
   return done(img); }
 
 function bellPull() { const w = 16, h = 56, img = new Img(w, h);
@@ -262,7 +256,7 @@ export const ITEMS = [
   { k: 'wall_sundial', title: 'Stone wall sundial: half dial, hour lines, iron gnomon', at: 'wall', paint: wallSundial },
   { k: 'hay_hoist', title: 'Loft hoist: projecting beam, stay, pulley, rope and hook', at: 'wall', paint: hayHoist },
   { k: 'tie_plates', title: 'Three wrought-iron wall ties: star, S-plate and washer with cross', at: 'wall', paint: tiePlates },
-  { k: 'tool_rack', title: 'Rail of pegs hung with spade, rake, hoe, their edges turned to the wall', at: 'wall', paint: toolRack },
+  { k: 'tool_rack', title: 'Rail of pegs hung with spade, rake, hoe', at: 'wall', paint: toolRack },
   { k: 'bell_pull', title: 'Iron bell wire in staples, small bronze bell above, turned handle below', at: 'wall', paint: bellPull },
   { k: 'sealed_notice', title: 'Pinned parchment notice with a ribboned wax seal', at: 'wall', paint: sealedNotice },
   { k: 'coat_hooks', title: 'Hook rail with a cap, a banded shawl and a basket', at: 'wall', paint: coatHooks },

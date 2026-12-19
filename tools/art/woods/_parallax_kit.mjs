@@ -59,8 +59,6 @@ export class Shape {
     return this.poly([[x0 + (nx * w0) / 2, y0 + (ny * w0) / 2], [x1 + (nx * w1) / 2, y1 + (ny * w1) / 2], [x1 - (nx * w1) / 2, y1 - (ny * w1) / 2], [x0 - (nx * w0) / 2, y0 - (ny * w0) / 2]], k); }
   // colour the mask onto T. pals: one pal or an array indexed by kind. o.rim thickness of the moon rim, o.seed
   paint(T, P, o = {}) { const r = o.rim ?? 1, sd = o.seed ?? 3;
-    if (this.jags) { const B = { x0: 1e9, y0: 1e9, x1: -1, y1: -1 }; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.m[y * this.w + x]) { if (x < B.x0) B.x0 = x; if (x > B.x1) B.x1 = x; if (y < B.y0) B.y0 = y; if (y > B.y1) B.y1 = y; }
-      if (!this.wrap) for (const [cx, cy, rx, ry, k] of this.jags) jagLeaves(this, cx, cy, rx, ry, k, B); this.jags = null; }   // near pieces only: far strips (wrapping) keep their calm masses
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const k = this.m[y * this.w + x]; if (!k) continue; const p = Array.isArray(P) ? P[k] : P; if (!p) continue;
       const g = (dx, dy) => this.get(x + dx, y + dy); let c = p.b;
       if (!g(r, 0) || !g(0, -r) || !g(r, -r)) c = p.h;
@@ -106,27 +104,7 @@ export function fog(T, y0, y1, o = {}) { const k = o.k ?? 2, sd = o.seed ?? 9, p
 export function layer(T, H, d, fn, o = {}) { const S = new Shape(W, H), R = rng((o.seed ?? 1) * 7919 + d); fn(S, R); S.paint(T, o.pal || pals(d), { rim: o.rim ?? (d >= 5 ? 2 : 1), seed: o.seed ?? 3, flat: o.flat }); return S; }
 
 // ---- trees (all flat, side-on; kind 1 leaf, 2 bark, 3 birch, 4 cut wood, 5 rock) ------------------------------------------------------
-export function clump(S, R, cx, cy, rx, ry, k = 1) { S.ell(cx, cy, rx * 0.72, ry * 0.7, k); const n = 4 + Math.floor(rx / 5); for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + R(); S.ell(cx + Math.cos(a) * rx * 0.5, cy + Math.sin(a) * ry * 0.45, rx * (0.38 + 0.2 * R()), ry * (0.38 + 0.2 * R()), k); }
-  if (k === 1 && rx >= 9) (S.jags || (S.jags = [])).push([cx, cy, rx, ry, k]); }
-// break a leaf mass's round edge into jagged leaf clusters (run by Shape.paint for every clump it was asked for): along the rim, cell by
-// cell (5 px), a small leaf-shaped lobe pushed out along the outward normal, or a notch bitten in; then no lone pixels. Seeded by position (hash),
-// never by the layout's rng, so nothing else moves; kept inside the mask's own bounds (B), so a piece never grows. Shape.paint then
-// gives every new lobe its moon rim.
-export function jagLeaves(S, cx, cy, rx, ry, k, B) { const x0 = Math.floor(cx - rx * 1.2), x1 = Math.ceil(cx + rx * 1.2), y0 = Math.floor(cy - ry * 1.2), y1 = Math.ceil(cy + ry * 1.2), done = new Set(), adds = [], cuts = [];
-  const inB = (x, y) => !B || (x >= B.x0 && x <= B.x1 && y >= B.y0 && y <= B.y1), edge = (x, y) => B && (x <= B.x0 || x >= B.x1 || y <= B.y0 || y >= B.y1), del = (x, y) => { if (!edge(x, y)) S.set(x, y, 0); }, put = (x, y) => { if (inB(x, y) && !S.get(x, y)) S.set(x, y, k); };
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (S.get(x, y) !== k) continue; if (S.get(x + 1, y) && S.get(x - 1, y) && S.get(x, y + 1) && S.get(x, y - 1)) continue;
-    const key = Math.floor(x / 5) * 7919 + Math.floor(y / 5); if (done.has(key)) continue; done.add(key); const h = hash(Math.floor(x / 5), Math.floor(y / 5) + 977, 41), dx = x + 0.5 - cx, dy = y + 0.5 - cy, L = Math.hypot(dx / rx, dy / ry) || 1, nx = dx / rx / L, ny = dy / ry / L;
-    if (h < 0.4) adds.push([x, y, nx, ny, h < 0.15 ? 3 : 2]); else if (h > 0.82 && ny > -0.3) cuts.push([x, y, nx, ny]); }
-  for (const [x, y, nx, ny, r] of adds) { const lx = x + nx * r * 0.7, ly = y + ny * r * 0.7, a = r + 0.6, b = r;   // a leaf cluster: a round lobe set just proud of the rim, a little longer along the normal
-    for (let j = -a - 1; j <= a + 1; j++) for (let i = -a - 1; i <= a + 1; i++) { const u = i * nx + j * ny, v = -i * ny + j * nx; if ((u / a) ** 2 + (v / b) ** 2 <= 1) put(Math.round(lx + i), Math.round(ly + j)); }
-    if (ny > 0.35) for (const s of [1, 2]) { put(Math.round(lx - 1), Math.round(ly + a + s - 1)); put(Math.round(lx), Math.round(ly + a + s - 1)); } }   // under a mass, the cluster hangs a 2 px leaf tip
-  for (const [x, y, nx, ny] of cuts) for (let s = 0; s < 2; s++) for (let q = 0; q < 2; q++) { const px = Math.round(x - nx * s + q * (Math.abs(ny) > 0.7 ? 1 : 0)), py = Math.round(y - ny * s + q * (Math.abs(ny) > 0.7 ? 0 : 1)); if (S.get(px, py) === k) del(px, py); }
-  for (let y = y0 - 4; y <= y1 + 4; y++) for (let x = x0 - 4; x <= x1 + 4; x++) { const n = (S.get(x + 1, y) === k) + (S.get(x - 1, y) === k) + (S.get(x, y + 1) === k) + (S.get(x, y - 1) === k);   // no lone pixels: a leaf pixel with one neighbour goes, a gap held on three sides fills
-    if (S.get(x, y) === k && n < 2) del(x, y); else if (!S.get(x, y) && n >= 3 && inB(x, y)) S.set(x, y, k); }
-  // and no crumbs: a speck of leaf (under 10 px) cut off from the mass goes
-  const seen = new Set(); for (let y = y0 - 4; y <= y1 + 4; y++) for (let x = x0 - 4; x <= x1 + 4; x++) { if (S.get(x, y) !== k || seen.has(x + ',' + y)) continue; const st = [[x, y]], comp = []; seen.add(x + ',' + y);
-    while (st.length && comp.length < 12) { const [a, b] = st.pop(); comp.push([a, b]); for (const [p, q] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (S.get(p, q) && !seen.has(p + ',' + q)) { seen.add(p + ',' + q); st.push([p, q]); } }
-    if (comp.length < 10 && !st.length) for (const [a, b] of comp) del(a, b); } }
+export function clump(S, R, cx, cy, rx, ry, k = 1) { S.ell(cx, cy, rx * 0.72, ry * 0.7, k); const n = 4 + Math.floor(rx / 5); for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + R(); S.ell(cx + Math.cos(a) * rx * 0.5, cy + Math.sin(a) * ry * 0.45, rx * (0.38 + 0.2 * R()), ry * (0.38 + 0.2 * R()), k); } }
 // a trunk column with a flared root plate; returns the top centre
 export function trunk(S, cx, yb, h, w, o = {}) { const flare = o.flare ?? 1.1, fh = o.fh ?? w * 0.8, lean = o.lean ?? 0, bend = o.bend ?? 0, top = o.top ?? 0.72, k = o.k ?? 2, L = [], Rr = [];
   const ctr = (t) => cx + lean * t * h + bend * Math.sin(t * Math.PI) * w;
@@ -203,11 +181,7 @@ export function hut(S, x, yb, o = {}) { const w = o.w ?? 130, wall = o.wall ?? 9
   const dx = o.door ?? x - 22; S.rect(dx, yb - 70, dx + 42, yb, 0); S.rect(dx, yb - 70, dx + 42, yb, 0); return { dx, wall }; }
 
 // a woodcutter's hut at near-life scale painted straight in the strip's tones (doorway 72 x 42, storey 92, eave overhang 12); lit window
-// one step more contrast for a far silhouette: run fn(), then ring everything it changed with a dark keyline (leaf's darkest), so the
-// shape stands off the layer behind it; used for the hut, the far mill and the heron
-export function inked(T, fn, c = Lf[0]) { const before = new Uint32Array(T.d); fn(); const ch = (x, y) => y >= 0 && y < T.h && T.get(x, y) !== before[y * W + (((x % W) + W) % W)];
-  const add = []; for (let y = 0; y < T.h; y++) for (let x = 0; x < W; x++) if (!ch(x, y) && (ch(x + 1, y) || ch(x - 1, y) || ch(x, y - 1) || ch(x, y + 1))) add.push([x, y]); for (const [x, y] of add) T.px(x, y, c); }
-export function hutPx(T, x, yb, d = 4, o = {}) { const w = o.w ?? 124, x0 = Math.round(x - w / 2), x1 = x0 + w, wall = 92, rise = 40, P = o.lift ? { s: Bk[1], b: Bk[2], m: Bk[3], h: Bk[4] } : pals(d)[2], Q = pals(d)[1], L = (c) => c;   // o.lift: the log walls a ramp step up (far contrast)
+export function hutPx(T, x, yb, d = 4, o = {}) { const w = o.w ?? 124, x0 = Math.round(x - w / 2), x1 = x0 + w, wall = 92, rise = 40, P = pals(d)[2], Q = pals(d)[1], L = (c) => c;
   for (let y = yb - wall; y < yb; y++) for (let xx = x0; xx < x1; xx++) { const r = (yb - y) % 23, c = Math.floor((yb - y) / 23), edge = xx >= x1 - 2 ? P.h : xx < x0 + 2 ? P.s : null;
     let col = r < 2 ? P.s : r === 22 ? P.s : r > 18 ? P.b : P.m; if (r === 21 && xx % 5 < 3) col = P.h; const q = hash(Math.floor((xx + c * 13) / 9), c, 4); if (q < 0.12 && r > 3 && r < 18) col = P.b; T.px(xx, y, edge && r > 1 && r < 21 ? edge : col); }
   for (let c = 0; c < 4; c++) for (const e of [x0, x1]) { const y = yb - c * 23 - 21, off = c % 2 ? 4 : 0; for (let j = 0; j < 20; j++) for (let i = 0; i < 5; i++) T.px(e - 3 + i + (e === x1 ? 3 : 0) + off * (e === x1 ? 1 : -1), y + j, j < 2 || j > 17 ? P.s : i > 2 ? P.h : P.m); }
@@ -216,6 +190,6 @@ export function hutPx(T, x, yb, d = 4, o = {}) { const w = o.w ?? 124, x0 = Math
   const wx = o.win ?? x1 - 40; for (let y = yb - 64; y < yb - 36; y++) for (let xx = wx; xx < wx + 24; xx++) T.px(xx, y, xx === wx + 11 || y === yb - 51 ? Bk[0] : y < yb - 50 ? Fl[3] : Fl[2]);
   for (let xx = wx - 3; xx < wx + 27; xx++) { T.px(xx, yb - 66, P.h); T.px(xx, yb - 65, P.b); T.px(xx, yb - 35, P.h); T.px(xx, yb - 34, P.s); }
   const S = new Shape(W, T.h); S.poly([[x0 - 14, yb - wall + 3], [x0 + w / 2, yb - wall - rise], [x1 + 14, yb - wall + 3], [x1 + 14, yb - wall + 12], [x0 - 14, yb - wall + 12]], 1);
-  S.rect(x1 - 36, yb - wall - rise - 4, x1 - 20, yb - wall - 6, 5); const pp = pals(d); if (o.lift) pp[1] = { s: Lf[1], b: Lf[2], m: Lf[3], h: Gr[3], tex: 'leaf' }; S.paint(T, pp, { rim: o.lift ? 2 : 1, seed: 5 });
+  S.rect(x1 - 36, yb - wall - rise - 4, x1 - 20, yb - wall - 6, 5); S.paint(T, pals(d), { rim: 1, seed: 5 });
   for (let xx = x0 - 14; xx < x1 + 14; xx++) { const t = Math.abs(xx - x0 - w / 2) / (w / 2 + 14); T.px(xx, Math.round(yb - wall + 3 - (1 - t) * (rise + 3)) + 2, Gr[2]); }
   for (let xx = x0 - 14; xx < x1 + 14; xx++) { T.px(xx, yb - wall + 9, Bk[0]); T.px(xx, yb - wall + 10, Bk[0]); } }

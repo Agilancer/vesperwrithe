@@ -1,0 +1,338 @@
+// Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
+import { loadArt, ART, draw, veil } from './assets.js';
+import { armScenario, updateScenario, drawScenario } from './scenario.js';
+import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
+import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
+import { ROOMS, TILE, T } from './rooms.js';
+import { CW, CH, ABILITIES, testArena } from './castle.js';
+import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
+import { drawTownFront } from './folk.js';
+import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
+import { drawHearths, drawPendulum } from './hearths.js';
+import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
+import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
+import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
+import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools } from './enemies.js';
+import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
+import { text } from './font.js';
+import { AREA } from './castle.js';
+import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
+import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
+import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
+import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft } from './audio.js';
+import { makeTitle } from './title.js';
+import { ALL_IDS } from './gear.js';
+import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
+import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
+import { makePostFx } from './postfx.js';
+import { updateOrb, drawOrb, drawOrbUnder, spawnOrb } from './soulorb.js';
+
+// Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
+const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
+const cv = document.getElementById('view'), ctx = cv.getContext('2d');
+const post = makePostFx(wv);   // an optional screen filter over the world (src/postfx.js)
+const Q = new URLSearchParams(location.search);
+// what a save may point at: a room that exists and, if it names a spot, solid floor under it
+saveRules((id, x, y) => { const r = ROOMS[id]; if (!r) return false; if (x === undefined) return true; return Number.isFinite(x) && Number.isFinite(y) && x > 8 && x < r.w * TILE - 8 && r.at(Math.floor(x / TILE), Math.floor((y + 2) / TILE)) === T.SOLID && r.at(Math.floor(x / TILE), Math.floor((y - 8) / TILE)) === T.AIR; });
+
+// Whole-pixel scaling. Each canvas is a logical screen that CSS blows up by a whole number of DEVICE pixels (so it
+// stays sharp at any devicePixelRatio, fractional ones included); whatever is left over is letterboxed.
+// The HUD keeps the scale it was drawn for: 1920x1080 -> 480x270 x4; a phone held sideways (844x390 at DPR 3) ->
+// 504x232 x5, because big pixels beat black bars on a small screen. The WORLD is drawn about a quarter coarser, so
+// the camera takes in more around him: 1920x1080 -> 640x360 x3, the phone -> 630x290 x4. Both canvases cover the same
+// rectangle exactly (its sides are whole multiples of both scales). An ultrawide monitor gets pillars past 720 px.
+// The wide view (`G.wide`: boss arenas) steps the world out once more, where that step is not too coarse: 960x540 x2.
+const VIEW = { w: 720, h: 400 }, WIDE = { w: 1024, h: 560 };
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const safeEl = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'safe' }));
+function resize() {
+  const dpr = window.devicePixelRatio || 1, dw = Math.round(innerWidth * dpr), dh = Math.round(innerHeight * dpr);
+  let sc = Math.max(1, Math.round(dh / VH)); while (sc > 1 && dw / sc < 384) sc--;
+  if (innerHeight < 520) while (dw / sc > 512 && dw / (sc + 1) >= 376) sc++;
+  let sw = Math.round(sc * 0.75 - 0.1); if (sw >= sc) sw = sc - 1; if (sw < 1 || sc / sw > 1.6) sw = sc;   // x2 -> x1 would halve him: a small window keeps its scale
+  if (G.wide && sw > 2) sw--;
+  const L = G.wide ? WIDE : VIEW, gy = (sc * sw) / gcd(sc, sw), gx = gy * 2;   // even widths, so the middle of the screen is a whole pixel
+  const RW = Math.floor(Math.min(dw, L.w * sw) / gx) * gx, RH = Math.floor(Math.min(dh, L.h * sw) / gy) * gy;
+  G.vw = RW / sc; G.vh = RH / sc;
+  const left = Math.floor((dw - RW) / 2), top = Math.floor((dh - RH) / 2), css = sc / dpr;
+  cv.width = G.vw; cv.height = G.vh; cv.style.width = RW / dpr + 'px'; cv.style.height = RH / dpr + 'px'; cv.style.left = left / dpr + 'px'; cv.style.top = top / dpr + 'px';
+  ctx.imageSmoothingEnabled = false;
+  // notch and home-bar insets, in logical pixels measured from the canvas edges
+  const st = getComputedStyle(safeEl), inset = (v, bar) => Math.max(0, Math.ceil(((parseFloat(v) || 0) - bar / dpr) / css));
+  G.safe = { l: inset(st.paddingLeft, left), r: inset(st.paddingRight, dw - left - RW), t: inset(st.paddingTop, top), b: inset(st.paddingBottom, dh - top - RH) };
+  G.view = { vw: G.vw, vh: G.vh, sc, dpr, css, left: left / dpr, top: top / dpr, safe: G.safe, sw, RW, RH, dl: left, dt: top, ws: sw, k: sw / sc, wx: 0, wy: 0 };
+  fitWorld(); layoutTouch(G.view);
+}
+// The world canvas fills that rectangle, unless the room is smaller than the view: then it is the room, centred, and
+// the rest is night (the HUD sits over the bands). A room much lower than the view (the road and the library are
+// 304 px) takes the world one scale finer instead, if that is still wider than the HUD: a 1440x800 laptop at DPR 2
+// sees the road at 576x304 x5, not 720x304 x4 between bands of night a quarter of the screen deep.
+// G.ww x G.wh is the world's logical screen; v.ws its scale, v.k the world-to-HUD ratio, v.wx v.wy its corner in HUD pixels.
+function fitWorld() {
+  const v = G.view; if (!v) return;
+  const room = G.room, low = (s) => room && v.RH / s > room.h * TILE * 1.1;
+  let s = v.sw; if (low(s) && s + 1 < v.sc) s++;
+  const w = Math.min(Math.floor(v.RW / s) & ~1, room ? G.rw : Infinity), h = Math.min(Math.floor(v.RH / s), room ? G.rh : Infinity);
+  const ox = Math.floor((v.RW - w * s) / 2), oy = Math.floor((v.RH - h * s) / 2);
+  G.ww = w; G.wh = h; v.ws = s; v.k = s / v.sc; v.wx = ox / v.sc; v.wy = oy / v.sc;
+  if (wv.width !== w || wv.height !== h) { wv.width = w; wv.height = h; }
+  wctx.imageSmoothingEnabled = false;
+  wv.style.width = w * s / v.dpr + 'px'; wv.style.height = h * s / v.dpr + 'px'; wv.style.left = (v.dl + ox) / v.dpr + 'px'; wv.style.top = (v.dt + oy) / v.dpr + 'px';
+  post.fit(s);
+}
+// The wide view: a room marked `wide`, or a boss awake and fighting (G.boss is set as soon as a boss stands in the
+// room, asleep or not, for its life bar). The screen closes, the world steps out (or back in), and it opens again.
+const fighting = () => { const b = G.boss; return !!(b && !b.asleep && !b.dead && b.state !== 'death'); };
+const wantWide = () => !!(G.room && (G.room.wide || fighting()));
+function zoomCheck() {
+  if (wantWide() === !!G.wide) return;
+  G.fade = Math.min(1, G.fade + 0.3);
+  if (G.fade >= 1) { G.wide = wantWide(); resize(); camera(true); }
+}
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
+
+// the area's name goes up as he comes into it, not at every door inside it
+// In a room where a lord waits (an arena, or the road's and the hall's open ground) its theme is fetched and the victory
+// cue is fetched and decoded, so the cue can cut in the instant the lord falls.
+function arriveArea() {
+  const r = G.room, a = r.area || r.id; if (a !== G.areaShown) { G.areaShown = a; G.banner = { text: r.name, t: 0 }; }
+  if (r.kind === 'boss' || (G.boss && !G.boss.dead)) { musicPrefetch(bossTrack(r)); musicPreload('victory'); }
+}
+// What plays, chosen every tick: the death cue while he lies dead, a boss's theme while one is awake, the victory cue the
+// moment one falls (the fight's music is cut, not faded), the ambush theme while a scenario holds the doors, the shop's
+// at a counter, and otherwise the area's. A change of area fades the old track out and brings the new one up; the
+// victory cue hands back to the area's theme by a crossfade begun under its last chord (src/audio.js).
+const XF_AT = 1.6, XF = 3.6;   // the crossfade starts this many seconds before the cue ends, and takes this long
+let wasFighting = false, victory = 0, pick = null;
+function score() {
+  const r = G.room, p = G.player; if (!r) return;
+  const f = fighting(); if (wasFighting && !f && G.boss && (G.boss.dead || G.boss.state === 'death')) victory = G.tick || 1; wasFighting = f;
+  if (f || (p && p.dead)) victory = 0;
+  else if (victory) { const left = musicLeft('victory'); if ((left !== null && left < XF_AT) || musicDone() || G.tick - victory > 60 * 22) { victory = 0; musicRelease('victory'); } }   // (22 s: it never came)
+  const next = p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? 'miniboss' : G.shop ? 'shop' : roomTrack(r);
+  music(next, pick === 'victory' && next !== 'gameover' ? { xfade: XF } : undefined); pick = next;
+}
+function goRoom(id, x, y, face) {
+  enterRoom(id); const p = G.player;
+  if (x === undefined) [x, y] = G.room.start;
+  if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
+  G.save.room = id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
+  spawnRoom(); spawnDoors(); resetMagic(); camera(true); markSeen(); armScenario();
+  arriveArea(); G.fade = 1; storeSave();
+}
+// Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and the camera keeps its place in
+// the castle, so the climb reads as one shaft.
+function crossHatch() {
+  const p = G.player, r = G.room; if (!r.gen || p.dead || G.cut) return;
+  const dir = p.y < 0 && p.vy < 0 ? 'N' : p.y > G.rh ? 'S' : null; if (!dir) return;
+  const l = r.links.find((k) => k.dir === dir && k.i === Math.floor(p.x / (CW * TILE))); if (!l) return;
+  const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy };
+  const cam = { x: G.cam.x + ox, y: G.cam.y + oy };
+  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
+  spawnRoom(); spawnDoors(); resetMagic(); armScenario();
+  const f = dir === 'S' ? floorAt(p.x, Math.max(0, p.y), G.rh) : null; p.safe = [p.x, f ?? p.y];
+  G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.ww)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.wh)); markSeen(); arriveArea();
+}
+// Doors are walked through, not touched: the game takes his feet, he walks on into the doorway as the screen closes,
+// and he comes out of the matching door on the other side still walking, as it opens again.
+const WALK_OUT = 20, WALK_IN = 24;
+function checkDoors() {
+  const p = G.player, b = hbox(p); if (p.dead || G.cut) return;
+  for (const d of G.room.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) {
+    if (G.lock) { const s = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; p.x = s > 0 ? d.x - 7 : d.x + d.w + 7; p.vx = 0; return; }   // a scenario holds every way shut (src/scenario.js)
+    if (!ROOMS[d.to]) { const s = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; p.x = s > 0 ? d.x - 7 : d.x + d.w + 7; p.vx = 0; G.msg = { text: 'THE WAY ON IS NOT OPEN YET.', t: 0 }; return; }   // a way into a land not yet built
+    const dir = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; G.cut = { out: true, t: 0, dir, d }; p.atk = null; if (p.state === 'dash' || p.state === 'crouch') p.state = 'idle'; if (p.face !== dir) p.face = dir;
+    force({ [dir > 0 ? 'right' : 'left']: true }); if (!G.leaves || !G.leaves.some((l) => l.d === d)) sfx('door'); return; }   // a door with a leaf has already creaked open
+}
+function walkThrough() {
+  const c = G.cut, p = G.player; c.t++;
+  if (c.out) { G.fade = Math.min(1, c.t / (WALK_OUT - 4)); if (c.t < WALK_OUT) return;
+    const d = c.d, into = d.tx < ROOMS[d.to].w * TILE / 2 ? 1 : -1; goRoom(d.to, into > 0 ? 9 : ROOMS[d.to].w * TILE - 9, d.ty, into);
+    G.player.anim = 'run'; G.player.state = 'run'; G.cut = { out: false, t: 0, dir: into }; arrive(G.player.x, G.player.y); force({ [into > 0 ? 'right' : 'left']: true }); return; }
+  if (c.t >= WALK_IN) { G.cut = null; force(null); p.safe = [p.x, p.y]; storeSave(); }
+}
+function update() {
+  poll(); G.tick++; score();
+  if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
+  if (G.menu) { updateMenu(); return; }
+  if (G.warpSel) { updateWarp(); return; }
+  if (G.shop) { updateShop(); return; }
+  if (G.got) { updateGot(); return; }   // the notice of a relic found, or of a machine worked: the world waits while he reads it
+  tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
+  if (G.cut) { walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
+  if (pressed.menu && !G.player.dead && !G.rite) { openMenu(); return; }
+  if (pressed.potion && !G.player.dead && !G.rite) quaff();   // a draught is drunk on his feet, in the thick of it: never from the book
+  G.save.time++;
+  if (G.freeze > 0) { G.freeze--; updateFx(); return; }
+  { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
+  { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
+  updatePlayer(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
+  if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
+  if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
+  if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
+  const p = G.player;
+  if (p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; G.player = null; goRoom(s.room, ...saveSpot(s)); }   // he wakes where he last stood on safe ground, the same place a reload would put him
+}
+
+// ---- the warp stones: every one he has stood by is a way back to it
+const warpArea = (id) => { const r = ROOMS[id]; return AREA[r.area] || { name: r.name, order: r.order ?? 0 }; };   // a stone in a hand-made room names the room
+function openWarp(from) {
+  const ids = Object.keys(G.save.warps || {}).filter((id) => ROOMS[id]).sort((a, b) => warpArea(a).order - warpArea(b).order);
+  if (ids.length < 2) { G.msg = { text: 'THE STONE IS AWAKE. FIND ANOTHER AND IT WILL TAKE YOU THERE.', t: 0 }; return; }
+  G.warpSel = { ids, i: Math.max(0, ids.indexOf(from)), from }; sfx('tick');
+}
+function updateWarp() {
+  const w = G.warpSel, n = w.ids.length;
+  if (pressed.left) { w.i = (w.i + n - 1) % n; sfx('tick'); } if (pressed.right) { w.i = (w.i + 1) % n; sfx('tick'); }
+  if (pressed.dash || pressed.menu) { G.warpSel = null; return; }
+  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { const here = G.ents.find((e) => e.type === 'warp'); if (here) { prefetchRoom(id); startWarp(here, id); } else warpTo(id); } }   // the ring he stands on carries him (src/shrines.js)
+}
+// he is set down on the far ring
+function warpTo(id) { const t = ROOMS[id]; t.at(0, 0); const st = t.ents.find((e) => e.type === 'warp'); if (st) goRoom(id, st.x, st.y); else goRoom(id); const e = G.ents.find((q) => q.type === 'warp'); if (e) arriveWarp(e); }
+function drawWarp(ctx) {
+  const w = G.warpSel, a = warpArea(w.ids[w.i]), bw = 220, x = (G.vw - bw) >> 1, y = (G.vh >> 1) - 26;
+  veil(ctx, x, y, bw, 52, '#04030c', 14); ctx.fillStyle = '#6a30a6'; ctx.fillRect(x, y, bw, 1); ctx.fillRect(x, y + 51, bw, 1);
+  text(ctx, 'WARP TO', G.vw >> 1, y + 8, '#c995ff', { align: 0.5 }); text(ctx, '< ' + a.name.toUpperCase() + ' >', G.vw >> 1, y + 22, '#f2e6c8', { align: 0.5 });
+  text(ctx, (w.i + 1) + ' / ' + w.ids.length + (w.ids[w.i] === w.from ? '   (HERE)' : ''), G.vw >> 1, y + 36, '#8f98b5', { align: 0.5 });
+}
+// a boss's life, under the head of the screen (at the foot it lay over the floor he fights on in the wide view)
+function drawBossBar(ctx) {
+  const b = G.boss; if (!b || b.asleep || b.dead || b.state === 'death' || G.banner) return;   // the banner (his name as he wakes) has the head of the screen first
+  const w = Math.min(220, G.vw - 80), x = (G.vw - w) >> 1, y = 50 + (G.safe ? G.safe.t : 0), f = Math.max(0, b.hp / b.hpMax);
+  veil(ctx, x - 2, y - 11, w + 4, 18, '#04030c', 12); ctx.fillStyle = '#2a0410'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = '#d42a2a'; ctx.fillRect(x, y, Math.round(w * f), 4); ctx.fillStyle = '#ff7a6a'; ctx.fillRect(x, y, Math.round(w * f), 1);
+  text(ctx, b.name.toUpperCase(), G.vw >> 1, y - 9, '#f2e6c8', { align: 0.5 });
+}
+// a dark room: black but for a pool of sight round him (wider with the Soul Lantern), its edge dithered
+function drawDark(ctx, px, py, R) {
+  for (let y = 0; y < G.wh; y += 2) {
+    const dy = y - py, w0 = R * R - dy * dy, w1 = (R + 18) * (R + 18) - dy * dy;
+    if (w1 <= 0) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, y, G.ww, 2); continue; }
+    const a = Math.sqrt(w1), b = w0 > 0 ? Math.sqrt(w0) : 0;
+    ctx.fillStyle = '#04030c'; ctx.fillRect(0, y, Math.max(0, px - a), 2); ctx.fillRect(px + a, y, G.ww, 2);
+    veil(ctx, px - a, y, a - b, 2, '#04030c', 10); veil(ctx, px + b, y, a - b, 2, '#04030c', 10);
+  }
+}
+// core: lights carried into a dark room. A foe may carry pools of sight (e.glows = [[x, y, r], ...], world px) and a foe's
+// missile one (s.glow = r): the dark is cleared in each as round him, their edges dithered the same way. Spans are
+// merged row by row in reused buffers (no allocation in the frame); with no pools the plain drawDark above is used.
+const POOL = new Float32Array(96), SPO = new Float32Array(64), SPI = new Float32Array(64);
+function darkPools(cx, cy) {
+  let n = 0;
+  for (const e of G.enemies) if (e.glows && !e.dead && !e.asleep) for (const g of e.glows) if (n < 93 && g[2] > 0) { POOL[n++] = g[0] - cx; POOL[n++] = g[1] - cy; POOL[n++] = g[2]; }
+  for (const s of G.foeShots || []) if (s.glow && !s.dead && n < 93) { POOL[n++] = s.x - cx; POOL[n++] = s.y - cy; POOL[n++] = s.glow; }
+  return n;
+}
+// sorted, merged spans [x0, x1, x0, x1, ...] in place; returns how many numbers are left
+function mergeSpans(S, n) {
+  for (let i = 2; i < n; i += 2) { const a = S[i], b = S[i + 1]; let j = i - 2; while (j >= 0 && S[j] > a) { S[j + 2] = S[j]; S[j + 3] = S[j + 1]; j -= 2; } S[j + 2] = a; S[j + 3] = b; }
+  let m = 0; for (let i = 0; i < n; i += 2) { if (m && S[i] <= S[m - 1]) S[m - 1] = Math.max(S[m - 1], S[i + 1]); else { S[m++] = S[i]; S[m++] = S[i + 1]; } }
+  return m;
+}
+function drawDarkPools(ctx, px, py, R, n) {
+  const VW = G.ww || G.vw, VH = G.wh || G.vh; POOL[n] = px; POOL[n + 1] = py; POOL[n + 2] = R; n += 3;
+  for (let y = 0; y < VH; y += 2) {
+    let no = 0, ni = 0;
+    for (let k = 0; k < n; k += 3) { const r = POOL[k + 2], dy = y - POOL[k + 1], w1 = (r + 18) * (r + 18) - dy * dy; if (w1 <= 0 || no > 62) continue;
+      const a = Math.sqrt(w1), w0 = r * r - dy * dy; SPO[no++] = POOL[k] - a; SPO[no++] = POOL[k] + a; if (w0 > 0) { const b = Math.sqrt(w0); SPI[ni++] = POOL[k] - b; SPI[ni++] = POOL[k] + b; } }
+    ctx.fillStyle = '#04030c';
+    if (!no) { ctx.fillRect(0, y, VW, 2); continue; }
+    no = mergeSpans(SPO, no); ni = mergeSpans(SPI, ni);
+    let x = 0; for (let i = 0; i < no; i += 2) { if (SPO[i] > x) ctx.fillRect(x, y, SPO[i] - x, 2); x = Math.max(x, SPO[i + 1]); } if (x < VW) ctx.fillRect(x, y, VW - x, 2);
+    // the dithered rims: what the outer spans hold that no inner span clears
+    let j = 0; for (let i = 0; i < no; i += 2) { let a = SPO[i]; const b = SPO[i + 1];
+      while (a < b) { while (j < ni && SPI[j + 1] <= a) j += 2; if (j >= ni || SPI[j] >= b) { veil(ctx, a, y, b - a, 2, '#04030c', 10); break; } if (SPI[j] > a) veil(ctx, a, y, SPI[j] - a, 2, '#04030c', 10); a = SPI[j + 1]; } }
+  }
+}
+function render() {
+  const sx = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0, sy = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0;
+  const cx = Math.round(G.cam.x) + sx, cy = Math.round(G.cam.y) + sy, lights = liveLights();
+  const w = wctx;   // the world, on the lower canvas
+  drawSky(w, cx, cy);
+  drawLayer(w, 'back', cx, cy);
+  drawHearths(w, cx, cy);
+  drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
+  drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
+  drawDecals(w, G.wallDecals, cx, cy);
+  drawLayer(w, 'tiles', cx, cy);
+  drawPools(w, 'tiles', cx, cy);
+  drawLiquidsBack(w, cx, cy);      // the body of a river in the wood, behind everyone in it (src/enemies.js)
+  drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
+  drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
+  drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
+  drawProps(w, cx, cy);
+  drawFx(w, cx, cy, false);
+  drawDecals(w, G.decals, cx, cy);
+  drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
+  drawGibs(w, cx, cy);
+  drawDrops(w, cx, cy);
+  drawEnemies(w, cx, cy);
+  drawPlayer(w, cx, cy);
+  drawMagic(w, cx, cy);
+  drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
+  drawLiquids(w, cx, cy);
+  drawFx(w, cx, cy, true);
+  drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
+  drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam and sparks, and what the folk say
+  drawLayer(w, 'front', cx, cy);
+  drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
+  drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
+  if (G.room.dark) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
+  post.draw(cx, cy);
+  ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
+  if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
+  if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
+}
+
+let last = 0, acc = 0, running = false, started = false;
+// Leaving the page (another tab, the home screen, a call, the lock button): write the save at once, let go of every
+// held input and open the book, so nothing is lost and he is not standing among the dead when the player comes back.
+function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && !G.shop && !G.got && !G.cut && G.player && !G.player.dead && running) openMenu(); storeSave(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else { last = performance.now(); acc = 0; } });
+addEventListener('pagehide', away);
+// on a phone nothing but the game should answer a finger: no page scroll or pull-to-refresh, no pinch, no long-press menu
+document.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+for (const ev of ['gesturestart', 'gesturechange', 'contextmenu']) document.addEventListener(ev, (e) => { e.preventDefault(); });
+function loop(now) {
+  if (!running) return; requestAnimationFrame(loop);
+  // A screen's frames never arrive exactly 16.67 ms apart. Left alone, that drift makes the fixed-step loop run no step
+  // on one frame and two on the next, which is felt as a stutter. So when the time owed is within a quarter step of a
+  // whole number of steps, it IS that number: one step a frame at 60 Hz, one every other frame at 120 Hz.
+  const STEP = 1000 / 60; acc += Math.min(100, now - last); last = now; let n = 0;
+  const whole = Math.round(acc / STEP); if (Math.abs(acc - whole * STEP) < STEP * 0.25) acc = whole * STEP;
+  while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; }
+  if (n >= 5 || acc < 0) acc = 0; if (n) render();
+}
+function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it is kept in, new or taken up again, and its name
+  useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
+  unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
+  if (Q.get('arena')) { const r = testArena(Q.get('arena')); if (r) goRoom(r.id); }   // a boss's arena on its own, for trying it
+  if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
+  if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out
+  for (const [k, v] of [['spell', Q.get('spell')], ['fam', Q.get('fam')]]) if (v && ALL_IDS.includes(v)) { grant(v, true); equip(k, v); }
+  if (Q.get('abil')) for (const k of Q.get('abil') === 'all' ? Object.keys(ABILITIES) : Q.get('abil').split(',')) if (ABILITIES[k]) G.save.abil[k] = 1;   // relics, for trying the gates
+  if (WEAPONS[Q.get('weapon')]) { if (!G.save.weapons.includes(Q.get('weapon'))) G.save.weapons.push(Q.get('weapon')); G.save.equip = Q.get('weapon'); }
+  document.body.classList.remove('title'); document.body.classList.add('playing');
+  running = true; started = true; acc = 0; last = performance.now(); requestAnimationFrame(loop);
+}
+
+// The title is drawn on the same canvas by the same loop of fixed steps; the game takes over when a journey is chosen.
+let titleScreen = null;
+function titleLoop(now) {
+  if (started) return; requestAnimationFrame(titleLoop);
+  acc += Math.min(100, now - last); last = now; let n = 0; const STEP = 1000 / 60, whole = Math.round(acc / STEP); if (Math.abs(acc - whole * STEP) < STEP * 0.25) acc = whole * STEP;
+  while (acc >= STEP - 0.001 && n++ < 5 && !started) { poll(); titleScreen.update(); acc -= STEP; }
+  if (n >= 5 || acc < 0) acc = 0; if (n && !started) titleScreen.draw(ctx);
+}
+async function boot() {
+  resize(); initTouch(); document.body.classList.add('title'); loadDoors();
+  // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
+  for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
+  music('title');   // waits for the first touch or key (unlock) and starts with it
+  titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name)); last = performance.now(); requestAnimationFrame(titleLoop);
+  window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
+  try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
+  titleScreen.setReady([0, 1, 2].map((i) => loadSave(i)));
+  if (Q.has('play')) start(+Q.get('slot') || 0, Q.get('play') === 'new');
+}
+boot();

@@ -216,10 +216,13 @@ function toolRail(img, x, y, n, seed = 0) {   // an iron rail on the wall and wh
     else if (k === 2) { rect(img, cx - 1, y + 5, 3, 20, IR[2]); rect(img, cx + 1, y + 5, 1, 20, IR[4]); rect(img, cx - 1, y + 25, 3, 6, W[3]); }
     else img.blit(grid(ICON.shoe.rows, ICON.shoe.pal), cx - 5, y + 5); }
 }
-// the workshop: an open shed against the house (forge, bellows, anvil, trough, rack where SMITHY says his hands go).
-// Painted into the old monolithic room and, cut out on its own, into the kit room's set piece (forgeSet below).
-function workshop(P, S0) {
-  const y0 = P.FLY, b = P.back;
+function paintSmithy(room) {
+  const P = frame(room), y0 = P.FLY, b = P.back, t = P.tiles, f = P.front, S0 = SMITHY, OLV = F.olive;
+  // ---- what stands behind the yard: the next street's houses, a lime over the wall
+  backRow(P, 640, 1150, { seed: 21, lo: 120, hi: 210 }); tree(P, 912, { h: 210, ring: false });
+  // ---- his house
+  house(P, 20, 212, { g: 'ldw.', up: ['L.DB'], roof: 'eave', dorm: [[40, 0], [150, 1]], chim: [[14, 30, 1]], shut: OLV, cat: 1, lantern: 1, moss: 1 });
+  hangSign(P, 240, y0 - 152, 'anvil');
   // ---- the workshop: an open shed against the house. Its back wall first (stone below, boards above, in its own shade)
   const wx0 = 244, wx1 = 632, plate = y0 - 132;
   planks(b, wx0, plate, wx1 - wx0, 132 - 44, W, 1, 9, true, 41); coursed(b, wx0, y0 - 46, wx1 - wx0, 46, S, { bh: 8, bw: 16, base: 2, seed: 42, gy: y0 }); rect(b, wx0, y0 - 47, wx1 - wx0, 2, S[4]); rect(b, wx0, plate, wx1 - wx0, 6, W[0]);
@@ -244,15 +247,6 @@ function workshop(P, S0) {
   chimney(P, S0.coals[0] - 20, y0 - 162, 96, { w: 36, ramp: E.hall, base: 3, pots: 2, smoke: 1 });
   roofEave(b, wx0 - 4, plate, wx1 - wx0 + 12, 40, CL, { seed: 44, moss: 1 });
   wallLantern(P, 606, y0 - 78);
-}
-function paintSmithy(room) {
-  const P = frame(room), y0 = P.FLY, b = P.back, t = P.tiles, f = P.front, S0 = SMITHY, OLV = F.olive;
-  // ---- what stands behind the yard: the next street's houses, a lime over the wall
-  backRow(P, 640, 1150, { seed: 21, lo: 120, hi: 210 }); tree(P, 912, { h: 210, ring: false });
-  // ---- his house
-  house(P, 20, 212, { g: 'ldw.', up: ['L.DB'], roof: 'eave', dorm: [[40, 0], [150, 1]], chim: [[14, 30, 1]], shut: OLV, cat: 1, lantern: 1, moss: 1 });
-  hangSign(P, 240, y0 - 152, 'anvil');
-  workshop(P, S0);
   // ---- the yard: its wall and gate
   lowWall(b, 632, 1150, y0, 62, { base: 2 });
   { const gx = 836, gw = 60, gh = 78; for (const px of [gx - 12, gx + gw]) { coursed(b, px, y0 - gh - 10, 12, gh + 10, S, { bh: 8, bw: 12, base: 3, seed: px, gy: y0, arris: 1 }); box(b, px - 2, y0 - gh - 14, 16, 4, S, 5, { flat: 1 }); for (let j = 0; j < 6; j++) rect(b, px + 6 - j, y0 - gh - 20 + j, j * 2, 1, S[5]); }
@@ -772,106 +766,4 @@ export function paintTown(room) {
   MODE.town = true; MODE.cen = new Map(); MODE.lime = new Map(); MODE.glows = 0;
   try { const out = PAINT[room.id](room); if (MODE.glows) throw new Error(`${room.id}: ${MODE.glows} lights or shades queued and never laid (finish or flushGlows)`); return out; }
   finally { MODE.town = false; MODE.cen = null; MODE.lime = null; MODE.glows = 0; }
-}
-
-// ================================================================ the kit rooms' own set pieces (tools/art/bellmourn_set.mjs)
-// Since the streets are laid out with the area kit (src/town.js, assets/bellmourn/), two things of the old monolithic
-// rooms live on as pieces of their own, because the game moves parts of them: Homunculus's workshop (src/folk.js draws
-// his fire, bellows, lever, bar and racked work exactly where SMITHY says, so the shed is painted by the same hand at the
-// same place) and the cathedral's great bell, which tolls and swings (src/bells.js), with the frame it hangs in.
-// forgeSet: the shed cut out of an 80 x 25 room at x0 (room px), its lamp and chimney given back in the piece's frame.
-export function forgeSet(x0 = 224, x1 = 648) {
-  MODE.town = true; MODE.cen = new Map(); MODE.lime = new Map(); MODE.glows = 0;
-  try {
-    const P = frame({ id: 'bellmourn_smithy', w: 80, h: 25 }); workshop(P, SMITHY); const out = finish(P), y0 = P.FLY;
-    let top = y0; for (let y = 0; y < y0 && top === y0; y++) for (let x = x0; x < x1; x++) if (out.back.a(x, y)) { top = y; break; }
-    const img = out.back.crop(x0, top, x1 - x0, y0 - top);
-    return { img, x0, top, flames: out.lights.map((l) => [l.x - x0, l.y - top + 12]), smoke: out.smoke.map(([x, y]) => [x - x0, y - top]) };
-  } finally { MODE.town = false; MODE.cen = null; MODE.lime = null; MODE.glows = 0; }
-}
-// the great bell (bronze, the moon on its east shoulder; its canon and clapper) and its oak frame with the headstock wheel
-export function bellSet() {
-  const INKC = 0xff1f0d14;
-  const fr = new Img(112, 112), cx = 56, belf = 112;
-  beam(fr, cx - 46, belf - 104, 92, 7, 2); for (const k of [-40, 34]) post(fr, cx + k, belf - 97, 6, 97, 1); brace(fr, cx - 34, belf - 60, cx - 16, belf - 97, 4, 1); brace(fr, cx + 34, belf - 60, cx + 16, belf - 97, 4, 1);
-  fr.ellipse(cx + 30, belf - 78, 15, 15, (xx, yy, u, v) => { const d = Math.hypot(u, v); return d > 0.84 ? W[u - v > 0.2 ? 3 : 1] : Math.abs(u) < 0.1 || Math.abs(v) < 0.1 ? W[2] : 0; });
-  rect(fr, cx - 5, belf - 98, 10, 8, IR[2]); rect(fr, cx - 5, belf - 98, 10, 1, IR[4]);
-  fr.outline(INKC);
-  const bl = new Img(76, 86), bx = 38, bb = 86 + 7;   // the bell's own frame: its crown 4 px under the headstock, the clapper's foot at the bottom
-  bl.fill(bx - 34, bb - 90, bx + 34, bb - 22, (xx, yy) => { const tt = (yy - (bb - 90)) / 68, hw = 11 + 20 * Math.pow(tt, 1.6) + (tt > 0.9 ? 3 : 0), k = xx + 0.5 - bx; if (Math.abs(k) > hw) return 0; const u = k / hw; return tt > 0.92 ? E.bronze[u > 0.3 ? 4 : 2] : Math.abs(tt - 0.2) < 0.02 || Math.abs(tt - 0.78) < 0.02 ? E.bronze[u > 0.2 ? 4 : 2] : u > 0.4 && u < 0.78 ? E.bronze[6] : u > -0.2 ? E.bronze[4] : u > -0.7 ? E.bronze[3] : E.bronze[1]; });
-  rect(bl, bx - 2, bb - 22, 4, 9, E.bronze[2]); bl.ellipse(bx, bb - 11, 4, 4, E.bronze[3]);
-  rect(bl, bx - 4, bb - 92, 8, 3, E.bronze[2]); rect(bl, bx - 4, bb - 92, 8, 1, E.bronze[4]);   // the canon, under the headstock's strap
-  bl.outline(INKC);
-  return { frame: fr, bell: bl };
-}
-// the floors that give way (src/town.js): a crack across the cathedral porch's flags (broken by the Grave Dive), the coal
-// hatch in the smithy's yard seen flush with the setts, and the same hatch seen from the cellar under it (knocked loose
-// from below). Laid over the masonry on the tiles layer, so the game wipes them with the floor when it goes.
-export function hatchSet() {
-  const INKC = 0xff1f0d14;
-  const cr = new Img(64, 7), path = [[0, 2], [7, 3], [12, 1], [19, 4], [26, 2], [33, 3], [39, 1], [46, 4], [53, 2], [58, 3], [63, 2]];
-  for (let i = 0; i + 1 < path.length; i++) { const [x0, y0] = path[i], [x1, y1] = path[i + 1]; for (let x = x0; x <= x1; x++) { const y = Math.round(y0 + ((y1 - y0) * (x - x0)) / Math.max(1, x1 - x0)); cr.px(x, y, INKC); cr.px(x, y - 1 < 0 ? 0 : y - 1, S[6]); } }
-  for (const [bx, by, n, d] of [[12, 1, 3, 1], [33, 3, 3, 1], [46, 4, 2, -1]]) for (let k = 1; k <= n; k++) cr.px(bx + k * d, by + k, INKC);   // branches down into the flag
-  const ha = new Img(96, 6);   // the hatch flush with the setts: tarred oak boards, two iron straps, a ring
-  for (let x = 0; x < 96; x++) for (let j = 0; j < 6; j++) ha.px(x, j, j === 0 ? W[x % 16 === 15 ? 1 : 4] : x % 16 === 15 ? W[0] : j === 5 ? W[1] : W[2]);
-  for (const sx of [10, 80]) for (let k = 0; k < 6; k++) { ha.px(sx + k, 1, IR[4]); ha.px(sx + k, 2, IR[2]); }
-  ha.px(47, 0, IR[4]); ha.px(48, 0, IR[4]); ha.px(46, 1, IR[3]); ha.px(49, 1, IR[3]);
-  const hu = new Img(96, 16);   // the same hatch from below: its boards between two joists, a bar across, cobweb at the corners
-  for (let x = 0; x < 96; x++) for (let j = 0; j < 16; j++) hu.px(x, j, x < 6 || x > 89 ? (j === 15 ? W[0] : W[x === 5 || x === 90 ? 3 : 1]) : x % 16 === 15 ? W[0] : j === 15 ? W[0] : j < 2 ? W[1] : W[2]);
-  for (let x = 6; x < 90; x++) { hu.px(x, 8, IR[3]); hu.px(x, 9, IR[1]); }
-  for (let k = 0; k < 6; k++) hu.px(6 + k, 15 - k, F.cream[1]);
-  hu.outline(INKC);
-  return { floor_crack: cr, coal_hatch: ha, hatch_under: hu };
-}
-// a hung bell of w px across its lip and h tall (crown to lip), bronze, lit from the upper left: the great bell's shape
-// at another size (the coalman's bell in the cellar). The clapper's foot hangs under the lip.
-function smallBell(w, h) {
-  const INKC = 0xff1f0d14, half = (w - 2) / 2, img = new Img(w, h + 6), bx = w / 2, top = 3;
-  img.fill(0, top, w - 1, top + h - 1, (xx, yy) => { const tt = (yy - top) / (h - 1), hw = half * (0.38 + 0.62 * Math.pow(tt, 1.6)) + (tt > 0.88 ? 1 : 0), k = xx + 0.5 - bx; if (Math.abs(k) > hw) return 0; const u = k / hw;
-    return tt > 0.88 ? E.bronze[u < -0.3 ? 4 : 2] : Math.abs(tt - 0.25) < 0.05 ? E.bronze[u < -0.2 ? 5 : 2] : u < -0.4 && u > -0.78 ? E.bronze[6] : u < 0.2 ? E.bronze[4] : u < 0.7 ? E.bronze[3] : E.bronze[1]; });
-  rect(img, Math.round(bx) - 3, 0, 6, 3, IR[2]); rect(img, Math.round(bx) - 3, 0, 6, 1, IR[4]);   // the canon's strap
-  rect(img, Math.round(bx) - 1, top + h, 2, 3, IR[2]); rect(img, Math.round(bx) - 2, top + h + 2, 4, 2, IR[3]);   // the clapper's foot
-  img.outline(INKC);
-  return img;
-}
-// the coalman's bell (src/town.js, the cellar's coal shaft): an oak frame on the shaft's landing, a bell hung in it at
-// a man's chest, and the ladder he climbs to it, its rails the full height of the shaft and a rung every tile
-export function coalSet(ladderH = 352) {
-  const INKC = 0xff1f0d14;
-  const fr = new Img(44, 48);
-  for (const x of [2, 36]) { rect(fr, x, 4, 6, 44, W[3]); rect(fr, x, 4, 1, 44, W[5]); rect(fr, x + 5, 4, 1, 44, W[1]); }   // the posts
-  rect(fr, 0, 2, 44, 6, W[4]); rect(fr, 0, 2, 44, 1, W[5]); rect(fr, 0, 7, 44, 1, W[1]);   // the headstock
-  for (let k = 0; k < 8; k++) { fr.px(8 + k, 8 + k, W[3]); fr.px(9 + k, 8 + k, W[2]); fr.px(35 - k, 8 + k, W[3]); fr.px(34 - k, 8 + k, W[2]); }   // the knee braces
-  rect(fr, 0, 44, 44, 4, W[2]); rect(fr, 0, 44, 44, 1, W[4]);   // the sill it stands on
-  for (const x of [5, 39]) fr.px(x, 5, IR[4]);
-  rect(fr, 20, 8, 4, 3, IR[2]);   // the strap the bell hangs from
-  fr.outline(INKC);
-  const bell = smallBell(28, 26);
-  const ld = new Img(24, ladderH);
-  for (const x of [1, 19]) { rect(ld, x, 0, 4, ladderH, W[3]); rect(ld, x, 0, 1, ladderH, W[5]); rect(ld, x + 3, 0, 1, ladderH, W[1]); }
-  for (let y = 0; y + 3 <= ladderH; y += 16) { rect(ld, 5, y, 14, 3, W[4]); rect(ld, 5, y, 14, 1, W[5]); rect(ld, 5, y + 2, 14, 1, W[2]); }
-  ld.outline(INKC);
-  return { coal_frame: fr, coal_bell: bell, coal_ladder: ld };
-}
-// the cathedral's west doors, shut: the porch piece's dark doorway (assets/bellmourn/bgobj/cathedral_porch.png) filled
-// with two oak leaves under the pointed head, strap hinges, a bar across both on staples, and a sill stone in front.
-// An overlay the size of the porch piece, so it sits on it to the pixel.
-export function westDoors(porchPng) {
-  const INKC = 0xff1f0d14, p = porchPng, out = new Img(p.w, p.h), dark = new Set([0xff241220, 0xff301c32]);
-  const key = (c) => (c | 0) >>> 0;
-  const seen = new Uint8Array(p.w * p.h), st = [[Math.floor(p.w / 2), p.h - 20]];
-  let x0 = p.w, x1 = 0, y0 = p.h, y1 = 0;
-  while (st.length) { const [x, y] = st.pop(); if (!p.in(x, y) || seen[y * p.w + x] || !dark.has(key(p.get(x, y)))) continue; seen[y * p.w + x] = 1;
-    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
-  const mid = Math.round((x0 + x1 + 1) / 2);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (!seen[y * p.w + x]) continue;
-    const edge = !seen[y * p.w + x - 1] || !seen[y * p.w + x + 1] || !seen[(y - 1) * p.w + x], seam = x === mid - 1 || x === mid, plank = (x - x0) % 7 === 6;
-    out.px(x, y, edge ? W[1] : seam ? (x === mid - 1 ? W[2] : W[0]) : plank ? W[1] : (x - x0) % 7 === 0 ? W[4] : W[3]); }
-  for (const yy of [y1 - 12, y1 - 34, y1 - 58]) for (let x = x0 + 2; x <= x1 - 2; x++) { if (!seen[yy * p.w + x] || x === mid - 1 || x === mid) continue; out.px(x, yy, IR[3]); out.px(x, yy + 1, IR[1]); }   // the strap hinges
-  const by = y1 - 40; for (let x = x0 - 3; x <= x1 + 3; x++) { out.px(x, by, IR[4]); out.px(x, by + 1, IR[2]); out.px(x, by + 2, IR[1]); }   // the bar
-  for (const sx of [x0 - 3, x1 + 1]) rect(out, sx, by - 2, 3, 7, IR[2]);
-  rect(out, mid - 3, by - 3, 6, 9, IR[3]); rect(out, mid - 3, by - 3, 6, 1, IR[4]); out.px(mid - 1, by + 2, INKC); out.px(mid - 1, by + 3, INKC);   // the lock
-  for (const rx of [mid - 6, mid + 4]) { out.px(rx, by + 10, IR[4]); out.px(rx + 1, by + 11, IR[3]); out.px(rx, by + 12, IR[3]); out.px(rx - 1, by + 11, IR[4]); }   // ring handles
-  out.outline(INKC);
-  return out;
 }

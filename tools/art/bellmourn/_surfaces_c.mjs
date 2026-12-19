@@ -21,24 +21,15 @@ export const PART_C = [
       } }
     return im;
   } },
-  // 10. clay pantiles in 10 to 11 px courses, each course set half a tile over from the one above: every tile a hollow trough and a
-  // round roll, lit from the upper left in hard bands (the trough's far wall and the roll's left shoulder take the moon, a bright crest
-  // line on the roll, its right flank in shade), a round lip at the foot of each roll, the course above throwing a dark band on its head.
-  // A few whole tiles a step paler or darker, two lichen crusts; no mid-tone noise.
-  { k: 'clay_pantile', title: 'Clay pantiles in staggered 10 to 11 px courses, trough and roll, moonlit crests', kind: 'wall', paint() {
-    const S = 128, R = HA, im = mkI(S, R, 2), rows = split(S, 12), PWD = 16;
-    //            trough ......................... roll ...........................
-    const prof = [2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 5, 4, 3, 2];
-    for (let r = 0; r < 12; r++) { const y0 = rows[r], ch = rows[r + 1] - y0, off = (r % 2) * (PWD >> 1);
-      for (let c = 0; c < S / PWD; c++) { const h = hash(c, r, 15), dv = h < 0.14 ? -1 : h > 0.94 ? 1 : 0, x0 = c * PWD + off;
-        for (let j = 0; j < ch; j++) for (let i = 0; i < PWD; i++) { let t = Math.min(6, prof[i] + dv);
-          if (j < 2) t = Math.min(t, 2) - (j === 0 ? 1 : 0);                       // the foot of the course above shades the head
-          else if (j === ch - 1) { if (i >= 9) t = i === 9 || i === 15 ? 1 : t + (i < 12 ? 0 : -1); else t = 1; }   // the roll's round lip; the trough runs under the next course
-          else if (j === ch - 2 && i >= 9 && i <= 15) t = i === 15 ? t - 1 : t + (i === 10 || i === 11 ? 0 : 0);
-          if (i === 0 && j >= 2) t = Math.min(t, 1);                                  // the joint where this trough tucks under the last roll
-          P(im, x0 + i, y0 + j, idx(R, t)); }
-        // lichen: a small crust on two tiles, on the lit trough, never one pixel
-        if (h > 0.45 && h < 0.5) rect(im, x0 + 3, y0 + 4, 3, 2, (i, j) => idx(GRS, i === 2 && j === 1 ? 2 : 3)); } }
+  // 10. clay pantiles in clear 5 to 6 px courses: a lit lip on every course, one roll and one trough to a tile, the foot throwing a dark line on the course below
+  { k: 'clay_pantile', title: 'Clay pantiles in 5 to 6 px courses', kind: 'wall', paint() {
+    const S = 128, im = mkI(S, EAR, 2), rows = split(S, 22), PWD = 16, prof = [-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2, 1.4, 1, 0.5, 0, -0.4, -0.7, -0.9, -1, -1.1];
+    for (let r = 21; r >= 0; r--) { const y0 = rows[r], ch = rows[r + 1] - y0;
+      for (let c = 0; c < S / PWD; c++) { const h = hash(c, r, 15), pale = false;
+        for (let j = 0; j < ch + 1; j++) for (let i = 0; i < PWD; i++) { const x = c * PWD + i;
+          if (j === ch) { lift(im, x, (y0 + j) % S, -2.2); continue; }
+          let t = 4.2 + prof[i] * 0.75 + (pale ? 0.7 : 0) + (h < 0.2 ? -0.4 : 0); if (j === 0) t += 1.3; else if (j >= ch - 1) t -= 1.2;
+          P(im, x, y0 + j, idx(pale ? HA : EAR, pale ? t - 0.4 : t)); } } }
     return im;
   } },
   // 11. thatch laid in courses of 6 px: each course a lit butt edge, soft vertical combing in two close straw tones, a shadow under the lip, a hazel spar every fourth course
@@ -49,11 +40,11 @@ export const PART_C = [
       if (r % 4 === 3) for (let x = 0; x < S; x++) { P(im, x, y0 + 2, idx(WO, x % 8 < 5 ? 2.6 : 1.8)); } }
     return im;
   } },
-  // 12. shutters of unequal planks (6 to 12 wide) painted a faded, greyed oxblood and flaked to grey oak, two leaves with iron strap hinges, a drop-bar of oak across both in iron keepers
+  // 12. shutters of unequal planks (6 to 12 wide) painted a faded oxblood and flaked to grey oak, two leaves with iron strap hinges, a drop-bar of oak across both in iron keepers
   { k: 'plank_shutter_oxblood', title: 'Oxblood plank shutters, hinge straps and a drop-bar', kind: 'wall', paint() {
     const S = 128, im = mkI(S, WO, 2), F = field(121, S, 8, 6);
     let x0 = 0; for (const w of runs(S, [6, 8, 10, 12], 7, 5)) { const tone = hash(x0, 1, 31);
-      for (let j = 0; j < S; j++) for (let i = 0; i < w; i++) { let R = CAR, t = tone > 0.7 ? 1 : 0, edge = i === w - 1; if (edge) { R = HA; t = 3; } if (i === 0) { R = EAR; t = 1; }   // oxblood a step down and greyed: no bright carpet red, the lit plank edge a weathered grey-rose
+      for (let j = 0; j < S; j++) for (let i = 0; i < w; i++) { let R = CAR, t = 0.6 + (tone < 0.3 ? -0.2 : tone > 0.7 ? 0.5 : 0) + (i === w - 1 ? 0.5 : 0); if (i === 0) t = 0;
         const f = F(x0 + i, j) + (hash(x0, j >> 3, 2) - 0.5) * 0.3; if (f > 0.4 && i > 0) { R = WO; t = 1.8 + (i === w - 1 ? 0.5 : 0) + (hash(i, j >> 2, x0) < 0.3 ? -0.5 : 0); }
         P(im, x0 + i, j, idx(R, t)); } x0 += w; }
     for (const y of [14, 98]) for (const [lx, flip] of [[0, false], [64, true]]) {
