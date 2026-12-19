@@ -225,7 +225,20 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  };
  // A district whose painter is built with the atelier (panels/_atelier.mjs)
  // owns every cell of the lower half: none of the old flat kit is drawn.
- if(panel?.atelier){panel(kit);return far()}
+ // Iron stair balusters. The Barbican has no grand stair.
+ function balusters(){if(device!=='capstan')for(let s of [-1,1]){
+   const x=s===1?936:968;
+   for(let j=0;j<16;j++){
+     const y=330+(s===1?j:15-j);
+     box(x+j,y,1,10,I[0]);box(x+j,y+5,1,2,B[2]);
+     box(x+j,y-38,1,4,I[1]);box(x+j,y-38,1,1,B[4]);
+     if(j===1||j===2||j===14)box(x+j,y-34,1,34,I[j===1?3:2]);
+   }
+   poly(I[2],x+8,303,x+14,319,x+8,335,x+2,319);
+   poly(I[1],x+8,308,x+12,319,x+8,330,x+4,319);
+   circle(x+8,319,2,B[4])
+ }}
+ if(panel?.atelier){balusters();panel(kit);return far()}
  function centerpiece(){
    arch(160,266,127,277,false);
    if(panel)annex=panel(kit);
@@ -295,19 +308,7 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
    }
    for(let y of [299,481]){ring(672,y,15,B[2],3);jewel(672,y,6)}
  }
- // Iron stair balusters. The Barbican has no grand stair.
- if(device!=='capstan')for(let s of [-1,1]){
-   const x=s===1?936:968;
-   for(let j=0;j<16;j++){
-     const y=330+(s===1?j:15-j);
-     box(x+j,y,1,10,I[0]);box(x+j,y+5,1,2,B[2]);
-     box(x+j,y-38,1,4,I[1]);box(x+j,y-38,1,1,B[4]);
-     if(j===1||j===2||j===14)box(x+j,y-34,1,34,I[j===1?3:2]);
-   }
-   poly(I[2],x+8,303,x+14,319,x+8,335,x+2,319);
-   poly(I[1],x+8,308,x+12,319,x+8,330,x+4,319);
-   circle(x+8,319,2,B[4])
- }
+ balusters();
  standard(784,false);standard(880,true);
  if(annex)annex();
  return far();
