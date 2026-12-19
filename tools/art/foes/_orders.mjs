@@ -75,7 +75,7 @@ function dress(it,o,act,phase){
  if(!a||!n||!Number.isFinite(n[0])||n[1]>a[1]-4)return it;
  const X=92,Y=142,L=new Img(254,202),layer=new Img(254,202),pal=colors(o);
  const at=q=>add(q,X,Y),neck=at(n),hip=at(a),sh=at(g.shN||g.armN?.sh||add(n,-2,3));
- const heavy=o.style==='plate',drift=r(Math.sin(phase)*2+(act?4:0));
+ const heavy=o.style==='plate'||o.style==='warden',drift=r(Math.sin(phase)*2+(act?4:0));
  const cloth=o.cut,fall=Math.min(cloth,r(Y-neck[1])-1);
  // Contoured hems and curved fold ridges, pinned at the rear shoulder.
  for(let j=0;j<fall;j++){
@@ -90,7 +90,7 @@ function dress(it,o,act,phase){
  if(o.motif==='fins')draw(neck,'fins',-7,-16);
  if(o.motif==='braid')draw(neck,'braid',-9,-8,-drift);
  L.blit(layer,0,0);layer.d.fill(0);L.blit(img,X-ox,Y-oy);
- if(heavy){
+ if(heavy||o.style==='warden'){
   draw(hip,'tasset',-9,0,-drift*.3);
   if(g.legN?.knee)draw(at(g.legN.knee),'knee',-4,-3);
   draw(hip,'belt',-6,-2);
@@ -102,7 +102,9 @@ function dress(it,o,act,phase){
   draw(sh,'cloth',-7,-4);
  }
  if(!['crest','braid','fins'].includes(o.motif))draw(sh,o.motif,-8,-5);
- if(o.cut>20)draw(sh,'brooch',-5,-1);
+ if(o.cut>20&&o.style==='plate')draw(sh,'brooch',-5,-1);
+ if(o.style==='warden'&&o.motif==='links')draw(sh,'chain',-5,2);
+ if(o.style==='warden'&&o.motif==='fur')draw(sh,'spine',-7,2);
  layer.d.fill(0,Y*layer.w);
  L.blit(layer,0,0);L.outline(INK);
  if(oy>=img.h)L.d.fill(0,Y*L.w);
@@ -169,7 +171,7 @@ function effect(o,move,i,L,X,Y,hand){
    for(let n=0;n<60;n++){
     const s=n/60,a=thrust?0:(up?-1:1)*((s-.5)*(wave?1.5:1.08)+(t-1)*.48);
     const x=X+(thrust?13:6)+r(thrust?s*radius:radius*Math.cos(a)),y=r(cy+(thrust?0:radius*Math.sin(a)));
-    const line=wave?'cdefed':thrust?'234565':s<.17?'245':s<.74?'234456':'3456';
+    const line=wave?'cdefed':thrust?(s<.22?'3':s<.52?'45':s<.75?'456':s<.91?'56':'6'):s<.17?'245':s<.74?'234456':'3456';
     for(let z=0;z<line.length;z++)if(y<Y)fx.px(thrust?x:x-z,thrust?y+z-3:y,pal[line[z]]);
    }
    if(move==='wheel'||move==='hook'||move==='split')stamp(fx,[X+radius,cy],['...5','..56','455665','..56','...5'],pal,-2,-2);
@@ -225,3 +227,19 @@ export function orders(atlas,meta){
  }
  if(moves.items.length){atlas.maxW=2048;return {atlas:moves,meta:{kinds}};}
 }
+group('warden',`
+charnelknight ash links 29 attack hook reap spike
+barnacleknight teal spine 21 attack lift hook gale
+hellknight garnet fins 36 attack split cinder quake
+glacialknight blue fur 26 attack shard pin spike
+hollowplate violet links 22 throw wheel ram rise
+skylancer ivory braid 18 attack pin gale lift
+boneguard ivory spine 20 attack pin rise reap
+sluiceguard moss fins 23 attack hook sweep ram
+risewarden blue epaulet 26 attack stock bolt volley
+redbow garnet scale 14 attack bolt stock dart
+wallarcher moss hood 16 attack volley nick bolt
+standardbearer brass braid 32 attack rally pin reap
+chainchampion garnet links 15 attack hook wheel ram
+duellistduke violet epaulet 26 riposte pin nick rise
+`);
