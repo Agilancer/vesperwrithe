@@ -9,6 +9,7 @@ import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
 import { restlessKit } from './_recast_restless.mjs';
 import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
+import { skyKit, skyFlight, skyGhost, skyPose, skyFinish, witchHat, witchFallen as skyWitchFallen } from './_recast_sky.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -315,7 +316,7 @@ export function harness(F,g,p,T){
   }
   if(flat){
    bone(L,plus(q,7,0),plus(q,-6,0),m,dim);
-   if(s.id==='witch')stamp(L,q,witchFallen,-24,-7,main);
+   if(s.id==='witch')stamp(L,q,skyWitchFallen,-24,-7,main);
    return;
   }
   if(s.role)q=plus(neck,1+r(Math.sin((p.lean||0)*Math.PI/180)*4),0);
@@ -329,11 +330,7 @@ export function harness(F,g,p,T){
   if(s.role&&c&&['brim','diadem','tiara','spire','coif','crescent'].includes(s.crown)){
    stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main);
    if(s.id==='witch'){
-    const bend=Math.max(-2,Math.min(2,-r(wind*.4)));
-    witchCrown.forEach((row,j)=>{
-     const x=-16+r(bend*Math.max(0,1-j/10));
-     stamp(L,q,[row],x,j-h-17,main);
-    });
+    witchHat(L,stamp,q,h,main,wind);
     return;
    }
    const [x,y]={brim:[-14,-8],diadem:[-7,-4],tiara:[-5,-6],spire:[-7,-7],coif:[-9,-2],crescent:[-10,-5]}[s.crown];
@@ -403,6 +400,7 @@ export function harness(F,g,p,T){
    stamp(L,joint,emblem,-4,-2,m);
   }
  }
+ const sky=skyKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,atlas,stamp,bone,back,leg,chest,head,arm,part,near});if(sky)return sky; // _recast_sky.mjs
  const mine=restlessKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(mine)return mine;
  if(s.role==='street')return streetKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_street.mjs
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
@@ -625,9 +623,11 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  }
  wardenPose(p,rig,id,n,i,count,action,rest);
  if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
+ skyPose(p,rig,id,n,i,count,action);
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
+ skyFinish(F,id,palette,s);
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
  const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
  return {img:F.img.crop(b.x,b.y,b.w,b.h),ox:F.ox-b.x,oy:F.oy-b.y,rig:{...rig,g:F.g,p:rig.p}};
@@ -1046,6 +1046,7 @@ export function pinions(F,p,root,far){
  },{sep:INK});
 }
 export function flight(F,p){
+ if(skyFlight(F,p,{palette,stamp,bone,atlas,visor}))return;
  const {s,wind,flat,cast}=p.recast,g=F.g,m=palette(s,false),d=palette(s,true);
  const hip=F.P(g.hip),neck=F.P(g.neck),root=plus(neck,-2,3);
  const bird=s.id==='harpy'||s.id==='stormharpy',girl=s.id==='harpy';
@@ -1094,6 +1095,7 @@ export function apparition(k,p){
  }
  const drift=(p.sw||0)*3+wind+Math.sin((p.ph||0)*Math.PI*2)*4;
  F.img=F.layer();
+ if(skyGhost(F,p,{palette,stamp,atlas,visor,n,h,t,drift})){g.armN.hand=[t[0]-F.ox,t[1]-F.oy];F.recast=true;return;}
  if(ice)pinions(F,p,g.neck,true);
  F.part(L=>{
   bone(L,n,plus(h,-9-drift,9),atlas.mist,d);
