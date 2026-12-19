@@ -74,7 +74,7 @@ const ROOM = {
   boneyards_3(r, K) {
     B(K, 'by_ledger_floor', 'by_ceil_lych_slates', 'by_flint_galleted'); K.air(1, 2, 38, 22).solid(1, 2, 38, 5); trap(r, 28);
     back(K, 'by_flushwork_panels', 'par_lychgate_wall');
-    K.prop('large/lg_watch_box', 12, 23, { dim: 0.15 }).prop('sw_fee_board', 20, 17).prop('sw_register_box', 6, 17).prop('sw_watch_lantern', 34, 14).prop('sf_mourning_bench', 22, 23).prop('extras/ex_lettered_lintel', 36, 17);
+    K.prop('large/lg_watch_box', 12, 23, { dim: 0.15 }).prop('sw_fee_board', 20, 12).prop('sw_register_box', 11, 12).prop('sw_watch_lantern', 34, 14).prop('sf_mourning_bench', 22, 23).prop('extras/ex_lettered_lintel', 36, 17);
     K.candles(23, 17, 36);
     K.ent('sign', 24, 23, { text: 'THE CHARNEL GATE. THE SUNKEN WAY GOES DOWN TO THE ASHWARDENS\' POSTERN.' });
   },
@@ -231,7 +231,7 @@ const DRESS = {
   relic: (K, r) => { plain(r, K); back(B(K, 'by_ledger_floor', 'by_ceil_charnel_vault', 'by_flint_coursed'), 'by_memento_frieze', 'par_watch_row', 0.6).prop('sf_dig_tools', 6, 23).prop('sw_hatchment', 12, 17).prop('sw_register_box', 30, 17).prop('sf_coffin_stack', 34, 23); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, 11); back(B(K, 'by_ledger_floor', 'by_ceil_crypt_slabs', 'by_flint_galleted'), r.gate === 'fake' ? 'by_columbarium' : 'by_ledger_tablets', r.gate === 'high' ? 'par_sil_ruined_gable' : 'par_columbarium', 0.6).prop('sw_urn_niche', 6, r.gate === 'high' ? 14 : 18).prop('sx_broken_urn', 33, 23); },
   vest: (K, r) => (lowVault(r, K, r.links.some((l) => l.f < 20) ? 5 : 9), steps(r, K), plain(r, K), back(B(K, 'by_gravel_walk', 'by_ceil_lych_slates', 'by_lychgate_frame'), 'by_flushwork_panels', 'par_lychgate_wall', undefined, K.W, K.H).prop('large/lg_watch_box', 22, K.H - 2, { dim: 0.15 }).prop('sf_mourning_bench', K.W - 12, K.H - 2)
-    .prop('sw_fee_board', 30, 17).prop('sw_watch_lantern', K.W - 24, 15).prop('sw_hearse_ring', 16, 17).prop('sw_register_box', K.W - 18, 17)),
+    .prop('sw_fee_board', 30, 13.5).prop('sw_watch_lantern', K.W - 24, 15).prop('sw_hearse_ring', 16, 17).prop('sw_register_box', K.W - 18, 12)),
   boss: (K) => back(yardIn(K).platKind('byp_memento_cornice'), 'by_flint_coursed', 'par_grave_tiers', 0.7, K.W, K.H)
     .prop('extras/ex_flint_pier', 5, K.H - 2).prop('extras/ex_flint_pier', K.W - 5, K.H - 2).prop('extras/ex_grave_lantern', 20, K.H - 2).prop('extras/ex_grave_lantern', K.W - 20, K.H - 2),
 };

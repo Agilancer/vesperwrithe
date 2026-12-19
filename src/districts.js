@@ -7,4 +7,5 @@ export const commissions = {
   cinder: ["firestone","ember","cinder","studio","cinder","3680525065027","h",["#261824","#291b27","#241622","#271925","#30222e"]],
   rookeries: ["wood","storm","rookeries","studio","rookeries","8206752063520","9",["#1e182b","#211b2e","#1c1629","#1f192c","#282235"]],
   barracks: ["plate","royal","barracks","studio","barracks","5037280560722","6",["#222435","#252738","#202233","#232536","#2c2e3f"],{"1":[2,0],"4":[10],"c":[9]}],
+  boneyards: ["grave","necro","boneyards","studio","boneyards","0736025082560","f",["#231b2a","#261e2d","#211928","#241c2b","#2d2534"],{"1":[0],"3":[0],"4":[null,2],"l":[11],"n":[11]}],
 };
