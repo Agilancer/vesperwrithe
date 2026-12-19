@@ -206,6 +206,7 @@ const DRESS = {
 export function buildWharf(r, inside) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
-  inside(r);   // the Hermit's silt is its own; the plan's rooms are only dressed
+  inside(r);
+  if (r.kind === 'boss') r.outdoor = false;   // the Hermit's silt is its own; the plan's rooms are only dressed
   if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
 }
