@@ -254,10 +254,14 @@ const BUILD = {
     k.tree(20, { crownY: 4 }); k.tree(60, { crownY: 3 }); k.tree(38, { crownY: 2 }); k.tree(51, { crownY: 6 });
     for (const [x, v] of [[6, 0], [30, 1], [45, 2], [72, 0]]) k.stand('hazel' + v, x, { z: 1 });
     // up the west oak
-    k.bough(21, 25, 40); k.bough(15, 20, 37); k.bough(21, 28, 34); k.bough(14, 20, 31); k.bough(21, 29, 28); k.bough(14, 20, 25);   // the first a low limb to step up by (nothing hangs at the height of his head)
+    k.bough(21, 25, 40); k.bough(16, 20, 37); k.bough(21, 30, 34); k.bough(13, 19, 30); k.bough(20, 26, 27); k.bough(17, 20, 25);   // the first a low limb to step up by (nothing hangs at the height of his head)
     // the walk through the crowns, a perch with a chest, and the east oak's boughs back down
-    k.bough(21, 44, 22); k.bough(46, 56, 19); k.bough(55, 63, 22);
-    k.bough(61, 68, 25); k.bough(56, 61, 28); k.bough(61, 69, 31); k.bough(57, 62, 34); k.bough(61, 70, 37); k.bough(57, 62, 40); k.bough(61, 70, 43);
+    // The third limb reaches across the moonlit break to a poacher's lamp.
+    // Turn back up the bole or cross under the old crown and climb inside it.
+    k.bough(33, 39, 31); k.bough(38, 45, 27); k.bough(31, 38, 24);
+    k.stand('plamp', 34, { foot: 31, dx: 4, dy: 0 });
+    k.bough(21, 29, 22); k.bough(39, 44, 22); k.bough(46, 56, 19); k.bough(55, 63, 22);
+    k.bough(61, 68, 25); k.bough(51, 60, 28); k.bough(61, 65, 32); k.bough(56, 60, 35); k.bough(61, 68, 38); k.bough(56, 61, 41);
     k.ent('chest', 51, 19, { item: 'gold', id: 'woods_1:gold' });
     // high in the middle crown, out of reach of anything that only jumps: a life vessel
     k.bough(34, 40, 5); k.ent('vessel', 36.5, 5, { what: 'life', id: 'woods_vessel_elm' }); k.stand('plamp', 40, { foot: 5, dx: 4, dy: 0 });   // its lamp: a hint seen from below
