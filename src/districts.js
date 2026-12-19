@@ -22,4 +22,5 @@ export const commissions = {
   ossuary: ["ash","bone","ossuary","studio","ossuary","3680525065027","3y",["#231f29","#26222c","#211d27","#24202a","#2d2933"],null,"crypt"],
   armoury: ["plate","carpet","armoury","studio","armoury","8206752063520","4f",["#1e1c29","#211f2c","#1c1a27","#1f1d2a","#282633"],{"43":[null,null,null,12],"4b":[null,null,12]},"tower"],
   conservatory: ["forest","carpet","conservatory","studio","conservatory","5037280560722","51",["#162425","#192728","#142223","#172526","#202e2f"],{"4s":[2,6],"4o":[null,2],"4j":[2,6]},"garden"],
+  menagerie: ["wood","ochre","menagerie","studio","menagerie","3680525065027","5m",["#251921","#281c24","#23171f","#261a22","#2f232b"],{"5f":[9]},"garden"],
 };
