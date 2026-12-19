@@ -12,6 +12,7 @@ import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
 import { courtKit, courtPose } from './_recast_court.mjs';
 import { marshKit, marshPose, marshFinish } from './_recast_marsh.mjs';
 import { pitKit, pitPose, pitFinish } from './_recast_pit.mjs';
+import { covenKit, covenPose } from './_recast_coven.mjs';
 const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
 const rows = s=>s.split('/');
 const visor = {
@@ -411,6 +412,7 @@ export function harness(F,g,p,T){
  const pit=pitKit({F,g,p,T,s,main,dim,neck,hip,wind,flat,heavy,atlas,bone,stamp,plus,back,leg,chest,head,arm,part,near});if(pit)return pit; // _recast_pit.mjs
  if(s.role==='street')return streetKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_street.mjs
  if(s.role==='court')return courtKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_court.mjs
+ if(s.role==='robe')return covenKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_coven.mjs
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
 export function remake(it,id,n,i,count,action=-1,rest=null){
@@ -634,6 +636,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
  if(s.role==='court')courtPose(p,id,n,i,count,action,rig.p); // _recast_court.mjs
  pitPose(p,rig,id,n,i,count,action,rest); // _recast_pit.mjs
+ if(s.role==='robe')covenPose(p,rig,id,n,i,count,action,rest); // _recast_coven.mjs
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
@@ -751,29 +754,29 @@ function costume(role,lines){
 }
 costume('robe',`
 witch sibyl brim violet ivory veil 22 15 0 cast 175-73,63-132,121-87
-cultist cowl none blood abyss claw 26 19 1 castBack/cast 106-87,181-26,44-133
-hexer crone sail forest gild mantle 29 24 0 cast/castBack 60-116,121-68,178-104
-alchemist mask coif coat iron guard 18 13 2 castBack/cast 155-42,80-102,188-26
-astrologer seer crescent royal gild wing 30 -4 0 cast 182-137,107-89,45-121
-lichpriest skull tiara violet ivory fan 32 9 1 cast/castBack 188-36,56-105,138-75
-rimescholar sage spire frost ivory collar 26 7 2 castBack/cast 120-89,42-127,183-54
-scribe sibyl coif storm gild stole 20 23 0 castBack/cast 127-90,179-48,61-132
-thurifer mitre tiara ochre ivory lion 31 7 3 cast 38-160,154-87,120-105
-stormcaller cowl spire storm frost wing 28 7 2 castBack/cast 52-120,93-75,168-109
-haemomancer seer fork blood gild claw 22 12 0 cast 132-63,184-33,49-121
-illusionist mask crescent violet gild veil 25 -5 1 castBack/cast 117-90,69-141,173-64
-apprentice cowl brim coat iron guard 15 14 0 castBack/cast 173-64,124-90,52-133
-augur mask diadem storm ivory fan 28 5 2 cast 43-136,113-78,188-23
-emberadept cowl sail ember gild mantle 18 11 1 attack 160-73,129-89,194-29
-rimemagus sage diadem frost iron fan 26 6 2 attack 125-85,175-32,41-143
-stormmagus mitre spire royal frost claw 23 15 1 attack 68-131,184-50,110-91
-blinker sibyl comet scarf abyss guard 12 25 0 attack 57-140,102-85,169-47
+cultist cowl none blood abyss claw 26 6 1 castBack/cast 106-87,181-26,44-133
+hexer crone sail forest gild mantle 29 12 0 cast/castBack 60-116,121-68,178-104
+alchemist mask coif coat iron guard 18 5 2 castBack/cast 155-42,80-102,188-26
+astrologer seer crescent royal gild wing 30 -2 0 cast 182-137,107-89,45-121
+lichpriest skull tiara violet ivory fan 32 3 1 cast/castBack 188-36,56-105,138-75
+rimescholar sage spire frost ivory collar 26 4 2 castBack/cast 120-89,42-127,183-54
+scribe sibyl coif storm gild stole 20 8 0 castBack/cast 127-90,179-48,61-132
+thurifer mitre tiara ochre ivory lion 31 2 3 cast 38-160,154-87,120-105
+stormcaller cowl spire storm frost wing 28 3 2 castBack/cast 52-120,93-75,168-109
+haemomancer seer fork blood gild claw 22 4 0 cast 132-63,184-33,49-121
+illusionist mask crescent violet gild veil 25 -3 1 castBack/cast 117-90,69-141,173-64
+apprentice cowl brim coat iron guard 15 6 0 castBack/cast 173-64,124-90,52-133
+augur mask diadem storm ivory fan 28 2 2 cast 43-136,113-78,188-23
+emberadept cowl sail ember gild mantle 18 5 1 attack 160-73,129-89,194-29
+rimemagus sage diadem frost iron fan 26 3 2 attack 125-85,175-32,41-143
+stormmagus mitre spire royal frost claw 23 4 1 attack 68-131,184-50,110-91
+blinker sibyl comet scarf abyss guard 12 10 0 attack 57-140,102-85,169-47
 wardweaver seer tiara coat ivory wing 26 0 1 ward/attack 169-44,46-148,121-90
-necromancer skull fork forest ivory claw 25 14 2 summon/attack 183-30,136-86,54-118
-bonewitch crone horns rag ivory fan 19 22 0 curse/attack 106-89,155-53,47-129
-blindaugur seer diadem ochre abyss collar 27 -3 1 attack 179-67,57-125,134-88
-bloodacolyte sibyl veil blood iron claw 17 12 0 attack 129-70,42-120,178-32
-lich skull diadem violet gild lion 38 5 3 summon/attack 135-86,196-26,61-129
+necromancer skull fork forest ivory claw 25 5 2 summon/attack 183-30,136-86,54-118
+bonewitch crone horns rag ivory fan 19 12 0 curse/attack 106-89,155-53,47-129
+blindaugur seer diadem ochre abyss collar 27 -2 1 attack 179-67,57-125,134-88
+bloodacolyte sibyl veil blood iron claw 17 5 0 attack 129-70,42-120,178-32
+lich skull diadem violet gild lion 38 1 3 summon/attack 135-86,196-26,61-129
 `);
 Object.assign(visor,{
  outlaw:rows('...cdeedcb/..ddeeccbbb/.dedccbbccba/cddcbbcbcded/dbccdeedcbba/cdcbbprrqqqp/bcbaqprpk**/abbbaccbppqr/.abaccdeedcc/..abcdeccbb/..abbaacbb/....aaaab'),

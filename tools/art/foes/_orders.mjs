@@ -554,3 +554,6 @@ for(const [id,b] of Object.entries(STREET_BOXES))rosters[id].keep=b;
 // The Household's servants and dancers keep theirs too (_recast_court.mjs).
 import {COURT_BOXES} from './_recast_court.mjs';
 for(const [id,b] of Object.entries(COURT_BOXES))rosters[id].keep=b;
+// The Coven keeps the blow boxes its technique clips were baked with.
+import {COVEN_BOXES} from './_recast_coven.mjs';
+for(const [id,b] of Object.entries(COVEN_BOXES))rosters[id].keep=b;
