@@ -20,7 +20,15 @@ const open = r => r.outdoor || (r.par?.length && !r.fog && !r.walls?.length);
 const phase = id => [...id].reduce((v,c) => (v*31 + c.charCodeAt(0)) >>> 0, 0);
 export function skyline(g,r,w,h,cx,cy) {
   const p = plates.get(r.theme);
-  if (!p?.done || !p.im || !open(r)) return;
+  if (!p?.done || !p.im) return;
+  if(commissions[r.theme][9]){
+    const y=r.h*16-cy-288;
+    if(y>h||y+256<0)return;
+    const x=Math.round((r.mapX*640+cx)*.31);
+    for(let a=-((x%1024+1024)%1024);a<w;a+=1024)g.drawImage(p.im,0,0,1024,256,a,y,1024,256);
+    return;
+  }
+  if(!open(r))return;
   const x = Math.round(((r.mapX || 0)*640 + cx)*.275), y = h-284+Math.round((r.h*16-h-cy)*.275);
   for(let a = -((x%1024+1024)%1024); a<w; a+=1024) g.drawImage(p.im,0,0,1024,256,a,y,1024,256);
 }
@@ -146,7 +154,18 @@ export function furnish(g,r,sx,opacity) {
       if(mode!==5){strip(x+72,y+30,736,96,202);strip(x+472,y+30,832,96,202)}
       continue;
     }
-    const bay=(at,b)=>strip(at-80,bottom-256,b?480:320,160,256);
+    const bay=(at,b)=>{
+      strip(at-80,bottom-256,b?480:320,160,256);
+      if(!b&&spec[9]){
+        // A punched-through lancet. The brass frame and mullions travel
+        // with the room while the far court slips past behind them.
+        for(let u=-46;u<=46;u++){
+          const height=104+Math.floor(22*Math.sqrt(1-((Math.abs(u)%31-15)/16)**2));
+          if(Math.abs(u)%31<3)continue;
+          g.clearRect(at+u-sx,bottom-height-15,1,height);
+        }
+      }
+    };
     const banner=(at,b)=>strip(at-48,y+42,b?832:736,96,202);
     const shrine=()=>strip(center-160,bottom-288,0,320,288);
     const pillar=at=>{
@@ -175,6 +194,7 @@ export function furnish(g,r,sx,opacity) {
         }
         continue;
       }
+      if(mode===12){bay(x+185,1);bay(x+455,1);continue}
       if(mode===10){
         for(let u of [188,446])strip(x+u-48,y+16,832,96,202);
         continue;
