@@ -16,6 +16,7 @@
 //                 tw (shoulders counter-turn, px), sw (free arm swing), hd [x, y] head, tilt (helm, degrees),
 //                 wind (cloth), glint (the held tell), jab / shove (hard speed lines), trail (the cut's smear).
 import {heads,suit,arms,plate} from './_harness.mjs';
+import {LORDS} from './_gatehouse_lords.mjs';
 import {ikp} from '../rig.mjs';
 import {INK} from '../palette.mjs';
 import {Img, ENV} from './_garrison.mjs';
@@ -56,6 +57,7 @@ export function guard(id){
  const W=wardKit(id,stance); // KIND: the Watch and the Iron Ward (_gatehouse_ward.mjs)
  // hip travel, compression, shoulder lead, weapon hand relative to chest, blade angle, stance
  function pose(x=0,y=0,l=2,h=9,v=5,w=ready,s=8,o={}){return {x,y,l,h,v,w,s,...o}}
+ const K=LORDS[id];   // the three knight lords' own drawings and pose touches (_gatehouse_lords.mjs)
  function anims(){
   const clip=(rows,loop=false,speed)=>({loop,speed,frames:rows.map(([dur,p,hit,ev])=>({dur,p,hit,ev}))});
   const gait=run=>clip(Array.from({length:8},(_,i)=>{
@@ -120,6 +122,7 @@ export function guard(id){
    if(A[n])A[n].frames.at(-1).p=A.idle.frames[0].p;
   }
   if(W)W.poses(A,pose,ready);
+  if(K)K.poses(A,pose,ready);
   return A;
  }
  // ---- the old rig, kept whole: the weapon hand, the blade, the off hand and the blow's box. Hit bounds are tuned
@@ -220,7 +223,10 @@ export function guard(id){
   const farArm=ikp(farRoot,front,A1,A2,-1);
   const offN=second?off:p.bash||p.guard?off:farArm.end;
   const sleeve=plate[B.sleeve]||plate.upper;
+  const G=K&&{L,p,S,pal,far,bright,dim,metal,dye,stamp,fit,sh,back,neck,hip,chest,head,lean,wind,flat,falling,lift,ox,oy,tw,offN,arm,farArm,edge:S.edge,reach,grip,theta,second,off,hand};
+  if(K)K.dress(G);
   // KIND: the mantle. It follows the shoulder seam; loose hems trail and settle after contact.
+  if(K)K.mantle(G);else
   if(!flat){
    const span=lord?41:iron?28:watch?34:heavy?32:type==='spear'?18:24;
    for(let j=0;j<span&&sh[1]+j<oy-2;j++){
@@ -265,6 +271,7 @@ export function guard(id){
    fit(['cddcbbb','cdedcbb','cddccbb','cdcbabc','chcbahb','cghbhba','cbghbba','bcghbba','bbchbaa','abcbbaa'],pt(neck,4,1),pt(hip,4,0));
   }
   if(W)W.breast({stamp,fit,neck,hip,sh,flat,step,lean});
+  if(K)K.breast(G);
   if(!flat)stamp(suit.waist,hip,-8,-2);
   RED.chest(X);
   if(flat){
@@ -285,7 +292,7 @@ export function guard(id){
    if(['greatsword','mace','kite'].includes(type)){
     stamp(suit.crest,pt(top,0,h-1),-18-r(wind*.3),-h-4,iron?{...pal,b:gold[1],c:gold[2],d:gold[3],e:gold[4],f:gold[5]}:pal,-wind*.5);
    }
-   if(dark||skull)stamp(suit.horns,pt(top,0,h-1),-11,-h-3);
+   if(K)K.crown(G,pt(top,0,h-1),h,tilt);
    if(tilt)fit(helm,pt(top,1,0),pt(head,1,1),falling?{...pal,'*':INK}:pal);
    else stamp(helm,head,-5,-h+1,falling?{...pal,'*':INK}:pal,r(p.l*.2));
   }
@@ -319,6 +326,7 @@ export function guard(id){
     for(let i=0;i<n;i++){const q=round(edge(reach-from-i,d));L.px(q[0],q[1],steel[i<4?6:i<n-5?5:3]);}
   }
   const blade=(rows,lo,hi,map=bright)=>fit(rows,edge(lo),edge(hi),map);
+  if(K&&K.weapon(G,blade)){}else
   if(staff||type==='mace'){
    blade(['1341','mnom','mnmm','mnom','mnom','mnom','gihg'],staff?-15:-6,reach-6);
    const axe=dark||type==='axe'||watch;
@@ -339,6 +347,7 @@ export function guard(id){
   // the shove of a close press: the forearm's own lines
   if(p.press)for(const [dy,n] of [[-5,4],[0,6],[5,4]])for(let i=0;i<n;i++){L.px(r(hand[0])+5+i,r(hand[1])+dy,steel[i<n-2?6:4]);L.px(r(hand[0])+5+i,r(hand[1])+dy+1,steel[4]);}
   RED.front(X);
+  const keep=K&&L.d.slice();
   // KIND: the pauldron, its trim and the cloth on the shoulder
   const cop=lord||iron||type==='axe'?suit.wing:heavy?suit.shell:suit.guard;
   if(!flat)stamp(cop,sh,-7,-3,dim);
@@ -361,6 +370,7 @@ export function guard(id){
    const g=tower&&p.guard?pt(offN,1,-15):edge(reach-3);
    stamp(plate.glint,g,-3,-3,{5:steel[5],6:steel[6]});
   }
+  if(K){L.d.set(keep);K.finish(G);}
   if(!flat)L.d.fill(0,oy*L.w);
   rim(L,[metal,dye,steel]);
   L.outline(INK);L.d.fill(0,oy*L.w);

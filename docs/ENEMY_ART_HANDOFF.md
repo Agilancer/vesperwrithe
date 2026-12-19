@@ -1051,3 +1051,14 @@ after baking for atlas membership, durations and strike rectangle bounds.
 The combat checks used staged contact, withdrawal and facing tests with
 the game update code. They do not measure difficulty across a playthrough.
 Keep the attack studies separate from gameplay recordings.
+
+## Phobos guard identity pass • 19 December
+
+Per-kind art for the eleven lives in three files called from hooks in `_gatehouse.mjs`: `_gatehouse_red.mjs` (`RED`:
+redsword, redspear, redhalberd, redshield), `_gatehouse_ward.mjs` (`wardKit` / `W`: watchman, sergeant, ironsword,
+ironhalberd) and `_gatehouse_lords.mjs` (`LORDS` / `K`: knightcaptain, blackknight, skullknight). Each file's header
+lists its hooks. The red and lords files set their own weapon heads on the shared `heads` / `arms` / `plate` tables at
+import; the ward file's are in `_harness.mjs`. Where two hooks meet (crest, weapon head) the ward hook is asked first.
+Clips, timings and hit boxes are those of 18 December. `foe_lords` is 2047 px wide: split it before adding frames.
+Left over: fallen bodies are the shared low shape, the weapon arm still crosses the chest, and weapon heads and the
+tilted helm go through the rig's nearest-neighbour `fit`.
