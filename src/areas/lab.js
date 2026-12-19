@@ -45,7 +45,7 @@ const ROOM = {
       .prop('chalk_board', 14, 17).prop('gauge_wall', 66, 16).prop('glass_shards', 90, 23).prop('extras/acid_splash', 40, 23);
     for (const x of [14, 40, 76, 110]) K.hang('lamp_chain', x, 2);
     K.candles(23, 6, 30, 64, 92);
-    K.foe('acidjelly', 50, 14);
+    K.foe('ironsting', 40, 23); K.foe('acidjelly', 50, 14);
   },
   // The Reagent Store: shelves of jars under the still hall. An alchemist at his bench, alone, throwing what he mixes.
   lab_2e(r, K) {
