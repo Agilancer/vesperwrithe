@@ -44,5 +44,9 @@ export const accents = {
   tanners: ['#df9566', {
     tanners_a: [['steam', 823, 314, 58, 0, '#edcda6'], ['smoke', 854, 208, 83, 0, '#a09199'], ['flare', 829, 345, 39]],
     tanners_5: [['rim', 959, 160, 22]]
+  }],
+  wharf: ['#89c7e8', {
+    wharf_d: [['rim', 960, 232, 88], ['glass', 900, 260, 9, 14]],
+    wharf_6: [['drip', 976, 238, 82]]
   }]
 };
