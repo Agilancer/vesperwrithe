@@ -100,6 +100,7 @@ function stormDraw(k, p) {
 // draws breath and blows, and the blast throws him back.
 function windDraw(k, p) {
   const ph = p.ph || 0, c = [0, -(p.y ?? 6)], mo = p.mo || 0, ch = p.ch || 0;
+  k.F.g={neck:[0,c[1]-27],hip:[0,c[1]-14],armN:{hand:[7,c[1]-24]}};
   k.part(() => { for (const sd of [1, 0]) { const pts = []; for (let i = 0; i <= 9; i++) { const yy = c[1] - 33 + i * 3.6, r = 7 - i * 0.55; pts.push([Math.sin((ph + i * 0.13) * Math.PI * 2 + sd * Math.PI) * r - i * 0.7, yy]); }
       k.tube(pts, pts.map((_, i) => 4.2 - i * 0.38), GA, { i: 2 + sd, fn: (s, u, t, x, y) => (u > 22 && bayer(x, y) < (u - 22) / 18 ? 0 : undefined) }); } }, { sep: GA[0] });
   k.part(() => { const h = add(c, [1, -38]); k.ball(h, 6 + ch, 8, GA, { i: 3, hi: true }); k.poly([add(h, [-6, -5]), add(h, [-14, -1 + S(ph) * 2]), add(h, [-6, 2])], GA, { i: 2 });

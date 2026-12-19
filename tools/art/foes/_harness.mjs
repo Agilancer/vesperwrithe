@@ -66,3 +66,43 @@ arms.crescent=[
  '....35543322211','...3554322112345','..3543221112334456','.3543211ghhg11233456',
  '.543322ghijhg12234456','6543321ghijhg12334456','65433221ghhg12334456','654432211112334456',
  '65443332212233445','6544433322233344','654444433333444','65444444444555','655555555566'];
+// The shared plate of the Phobos line after the rig pass (19 December). `suit` above still dresses the rosters in
+// _orders.mjs, so nothing there changes: these are the drawings _gatehouse.mjs fits to the guards' own bones.
+// Rows run along the bone (shoulder to elbow, neck to hip), columns across it, back to front on a standing figure.
+// Plate is read in broad planes: one lit ridge, a wide half tone, a hard core shadow and a thin cold edge.
+export const plate = {
+ // breast and back: a globose breast with its lit crown high on the back shoulder, a hard under-shadow, a narrow waist
+ cuirass:[
+ '....233332....','...23455432...','..2345665432..','.234566543322.','.2345665433221','12345654332212',
+ '12345554332213','12344543322113','.1234433221113','.1233432211123','.1123322111123','..11222111112.',
+ '..1111111111..','..23344332211.','..12233222111.','..11111111111.','..23444332211.','..12233222111.'],
+ // the same harness under a tabard's weight for the heavier men: a ridge down the front, a lance-rest shadow
+ breast:[
+ '....2333332...','...234555432..','..23456654332.','.2345665433322','.2345665433231','123456543322412',
+ '123455543322412','123445433221312','.12344332211312','.12334322111213','.1123322111123','..112221111122',
+ '..11111111111.','..233443322211','..122332221111','..111111111111','..234443322211','..122332221111'],
+ gorget:['..23332','.2345432','12344321','.111111'],
+ aventail:['.232232.','12123212','.212121.'],
+ upper:['.123432','1234543','1234543','1234542','1223432','1123432','.123432','.122321','.11221'],
+ mail:['.234432','1223221','2344332','1223221','2344332','1223221','.234432','.122321','.11221'],
+ vambrace:['.123432','1234543','1234542','.123542','.123432','.123432','.12332','.134542','.122321'],
+ elbow:['..3442','.345532','2344321','112231','.2321'],
+ gauntlet:['.3442','245431','134431','123321','.1221'],
+ // fauld lames, each with its lit lip and the shadow it throws on the next
+ fauld:['.2334443321','13455443322','.1111111111','.2344433221','13444433221','.122222211','..1111111'],
+ // a mail skirt showing under the fauld: rows of links, never a checker
+ hem:['12323232321','01111111110','12323232321','01111111110','.232323232'],
+ sabaton:['.233321','12343221','122223432','11233323443','123222332343','111111111111'],
+ // the telegraph's glint and the hard smear tones are set in _gatehouse.mjs from the weapon's own ramp
+ glint:['...6...','...6...','..565..','6656566','..565..','...6...','...6...'],
+};
+
+// The eleven Phobos guards' own copies (_gatehouse*.mjs): their files redraw and add weapon heads and arms here, so
+// the shared tables above stay as every other rig (_orders.mjs, _recast.mjs) reads them.
+export const gheads = { ...heads,
+ bill: ['....34443.....','...3455432....','..345654322...','..345543322...','..344433221...','6655544433322.','.1111111kkkk21','..bcPXYkYZk...','..bcQXkkZZZk..','..bcPXYYZYk...','..abcPXXYk....','...abbQPk.....'],
+ kite: ['....34443....','...4565432...','..355443321..','..443333222..','.3433222222..','1345hiiihhhg.','232212kkk**k.','21233221345543','11233322334432','.122332123321.','..1222211221..','...1112222...']
+};
+export const garms = { ...arms,
+ kite:['.....hiiih....','..hiiccccbhh..','ihccccccccbbhh','hcddccccccbbbg','hiiiiiihhhhhhg','hffeeeeeeeddcg','hfeeieiieiddcg','hfeeiiiihhddcg','hfeeihkkhgdccg','hfeeihkkhgdccg','heeehhkkggdccg','heeeeeeeeedccg','geeeeeeeeddccg','.heeeeeeeddccg','.heeeeeeedccg.','..heeeeeedccg.','..heeeeeddcg..','...heeeedccg..','...geeeddcg...','....heedcg....','....ghddg.....','.....hig......','......g.......']
+};

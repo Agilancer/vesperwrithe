@@ -1,3 +1,4 @@
+import {harness} from './_recast.mjs';
 // The Gaol (src/foes/gaol.js, atlas foe_gaol): the castle's prisoners and the people who keep them. Living bodies on
 // the two-legged rig: limbs as lit cylinders in cloth and skin, the torso as one ribbon so a lean bends the whole coat,
 // a head built at its own angle (cranium, jaw, nose, an eye; then a hood, a cap, a mask over it), and each kind's
@@ -42,12 +43,16 @@ const lim = (L, a, b, w0, w1, R, o) => seg(L, a, b, w0, w1, R, 0.06, o);
 export function man(k, pose) {
   const p = prep(k, { ...k.base, ...pose }), F = new Frame(k.fw || 112, k.fh || 100, k.fox || 52, k.foy || 88), g = body(k.d, p), T = (q) => F.P(q), s0 = k.sc || 1;
   const hk = (name) => k[name] && k[name](F, g, p, T), sep = INK;
+  const kit=harness(F,g,p,T);
+  kit?.back();
   const arm = (L, a, far) => {
+    if(kit)return kit.arm(L,a,far);
     const S = far ? dark(k.sleeve) : k.sleeve, Fo = far ? dark(k.fore || k.sleeve) : k.fore || k.sleeve, Hn = far ? dark(k.skin) : k.skin;
     lim(L, T(a.sh), T(a.el), 3.8 * s0, 3.2 * s0, S); ball(L, ...T(a.sh), 2.1 * s0, 2.1 * s0, S); lim(L, T(a.el), T(a.hand), 3.1 * s0, 2.6 * s0, Fo);
     if (k.cuff) k.cuff(L, T(a.el), T(a.hand), far); const h = T(a.hand); ball(L, h[0], h[1], 1.7 * s0, 1.7 * s0, Hn);
   };
   const leg = (L, a, far) => {
+    if(kit)return kit.leg(L,a,far);
     const Lg = far ? dark(k.leg) : k.leg, Sh = far ? dark(k.shin || k.leg) : k.shin || k.leg, Bo = k.boot ? (far ? dark(k.boot) : k.boot) : (far ? dark(k.skin) : k.skin);
     const an = T(a.ankle), toe = add(an, [3.6 * s0 + (a.pitch > 14 ? -1 : 0), (a.pitch > 14 ? 1.6 : 1.4) * s0 + (k.boot ? 0 : 0.2)]);
     lim(L, T(a.root), T(a.knee), 4.6 * s0, 3.9 * s0, Lg); lim(L, T(a.knee), an, 3.8 * s0, 3 * s0, Sh);
@@ -61,17 +66,19 @@ export function man(k, pose) {
   hk('back');
   F.part((L) => leg(L, g.legN, false), { sep, sepAll: true });
   F.part((L) => { // the torso: one ribbon from the hips to the neck, the coat's light falling across it
+    if(kit)return kit.chest(L);
     const P = (u, v) => T(g.at(u, v)), Tt = k.d.T, tw = (k.tw || [9, 8, 10, 9]).map((w) => w * s0);
     ribbon(L, [P(-1.2 * s0, -0.3), P(Tt * 0.4, 0.3), P(Tt * 0.78, 0.6), P(Tt + 0.4 * s0, -0.2)], tw, k.torsoFn ? (s, u, x, y, nx, ny) => k.torsoFn(s, u, x, y, nx, ny, p) : (s, u, x, y, nx, ny) => tone(k.coat, lit(s, nx, ny) * 0.92 + 0.04));
   }, { sep, sepAll: true });
   hk('front');
   F.part((L) => { bar(L, T(add(g.neck, g.u2, -1.5)), T(add(g.neck, g.u2, 2.4 * s0)), 3 * s0, k.skin, 2); }, { sep });
-  if (!p.noHead) F.part((L) => { const c = add(T(g.head), [0.6 * s0, -3.4 * s0]); headOf(L, c, k, p); if (k.cap && !p.noCap) k.cap(L, c, p, s0); }, { sep, sepAll: true });
+  if (!p.noHead) F.part((L) => { if(kit)return kit.head(L,T(g.head));const c = add(T(g.head), [0.6 * s0, -3.4 * s0]); headOf(L, c, k, p); if (k.cap && !p.noCap) k.cap(L, c, p, s0); }, { sep, sepAll: true });
   if (k.held) F.part((L) => k.held(L, g, p, T, true), { sep });
   F.part((L) => arm(L, g.armN, false), { sep, sepAll: true });
   hk('over');
   if (p.smear) F.part((L) => { for (const m of p.smear) sweep(L, T([m.h0[0], -m.h0[1]]), m.a0, T([m.h1[0], -m.h1[1]]), m.a1, m.r, m.w || 4, m.R || HERO.smear, m.in || 0); });
   clipFloor(F); F.finish(); for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
+  F.g=g; F.pose=p; F.repose=q=>man(k,q);
   return F;
 }
 // the common fall: struck back, the knees go, down on the face, and still (the game blinks it out)

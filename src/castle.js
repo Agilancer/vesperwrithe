@@ -14,7 +14,9 @@ import { Room, ROOMS, TILE, T } from './rooms.js';
 import { RELICS } from './state.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
+import { applyEdits } from './roomedits.js';   // the room editor's changes, laid over a room once it is built
 import { DESIGNED, PLANS } from './areas/index.js';   // areas whose rooms are laid out by hand (src/areas/<area>.js)
+import { clearSwings } from './doorkinds.js';
 
 export const CW = 40, CH = 25, FL = CH - 2;   // tiles in one map cell; the row a storey's floor is on
 const MID = CW / 2, HX = MID - 3;           // the middle column of a cell; where a hatch is cut by default (six wide)
@@ -121,7 +123,7 @@ export class CastleRoom extends Room {
   }
   at(x, y) { if (!this.built) this.build(); return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
   get start() { const d = this.links.find((l) => l.dir === 'E' || l.dir === 'W'); const j = d ? d.j : this.ch - 1; return [(d && d.dir === 'E' ? this.w - 3 : 3) * TILE, (j * CH + (d ? d.f : FL)) * TILE]; }
-  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || DESIGNED[this.area] || buildRoom)(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way
+  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || DESIGNED[this.area] || buildRoom)(this); clearSwings(this); applyEdits(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way; candles are stood clear of the doors (src/doorkinds.js); then what the room editor changed (src/roomedits.js)
 }
 
 // the map grid: which room holds each cell (shared by every land, so none overlaps another)
@@ -456,7 +458,7 @@ export function buildRoom(r) {
       ent: (type, x, y, o) => r.ent(type, x, y, o), feat: (k, x, y) => r.feats.push({ k, x: x * TILE, y: y * TILE }) });
     else { plat(12, 17, F0 - 4); plat(W - 18, W - 13, F0 - 4); }
     r.ents.push({ type: 'boss', x: (W * TILE) / 2, y: F0 * TILE, area: r.area, name: A.boss });
-    for (const l of r.links) { const x = l.dir === 'W' ? 1 : W - 2; bar('portc', x, Y(l.j, l.f) - 4, x, Y(l.j, l.f) - 1); }
+    for (const l of r.links) { const x = l.dir === 'W' ? 0 : W - 1; bar('portc', x, Y(l.j, l.f) - 4, x, Y(l.j, l.f) - 1); }   // the portcullis drops in the doorway itself, behind the dread door, which hangs on its jamb like any other
   } else if (r.kind === 'relic') {
     const gv = r.gives;
     if (gv === 'life' || gv === 'mana') r.ent('vessel', MID - 0.5, FL, { what: gv, id: r.id });
@@ -484,6 +486,7 @@ export function buildRoom(r) {
       else air(x, f - 4, x, f - 1);
       const tr = ROOMS[l.to], ty = tr.gen ? l.tj * CH + l.tf : l.tf;
       r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: ty * TILE });
+      if (kick) for (let k = 0; k < 3; k++) { const sx = e ? MID - 5 + k : MID + 4 - k; if (r.at(sx, f) === T.AIR) set(sx, f, T.PLAT); }   // no door hangs out over the drop: a sill for it to open onto
     } else if (l.dir === 'N') {
       const x0 = X(l.i, l.hx); air(x0, 0, x0 + 5, 1);
       if (shaft || l.drop) { /* the centre ledges stand under it; a way only fallen through has nothing under it */ } else if (!(r.kind === 'vest' && r.gate === 'leap' && r.exits && r.exits[0].i === l.i)) ladder(x0, 2, Y(l.j, FL));
@@ -527,7 +530,7 @@ export function buildRoom(r) {
     const sentries = Object.keys(KINDS).filter((k) => KINDS[k].spawn === 'place' && (KINDS[k].areas || []).includes(A.id));
     if (sentries.length && R() < 0.35) for (let t = 0; t < 12; t++) { const x = 4 + Math.floor(R() * (W - 8)); if (free(x)) { r.ents.push({ type: 'foe', kind: sentries[Math.floor(R() * sentries.length)], x: x * TILE + 8, y: F * TILE }); break; } }
   } else if (shaft) {
-    for (const [y, s, door] of r.ledges) if (door && R() < 0.5) r.ent('candle', s === "L'" ? MID - 5 : MID + 4, y);
+    for (const [y, s, door] of r.ledges) if (door && R() < 0.5) r.ent('candle', s === "L'" ? MID - 3 : MID + 2, y);   // clear of the door, which opens onto the landing
     const fliers = kindsFor(A.id).filter((k) => KINDS[k].spawn === 'air' || KINDS[k].spawn === 'wave');   // only what flies, up a shaft
     if (fliers.length) for (let j = 0; j < r.ch; j++) r.zone(MID - 7, MID + 6, Y(j, FL), { kinds: [fliers[Math.floor(R() * fliers.length)]], max: 2, every: 300, from: 'edge', lv });
   }

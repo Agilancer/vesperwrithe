@@ -338,7 +338,39 @@ const P3 = {
 };
 // ================================================================ 4. Gallows Hill
 const cage = (img, x, y, o = {}) => { for (let j = 0; j < 52; j++) { const hw = j < 8 ? 3 + j : j > 44 ? 11 - (j - 44) : 11; for (let i = -hw; i <= hw; i++) { const bar = Math.abs(i) === hw || i === -5 || i === 0 || i === 5, hoop = j === 8 || j === 26 || j === 44 || j === 51; if (bar || hoop) img.px(x + i, y + j, IR[i > 3 ? 4 : i < -3 ? 2 : 3]); } }
-  if (o.bones) { skull(img, x - 3, y + 14); for (const [i, j, w] of [[-4, 21, 8], [-3, 24, 7], [-4, 27, 8], [-2, 30, 5]]) R(img, x + i, y + j, w, 1, BONE[2]); R(img, x - 1, y + 20, 2, 14, BONE[1]); for (let j = 0; j < 12; j++) { img.px(x - 3, y + 34 + j, BONE[2]); img.px(x + 2, y + 34 + j, BONE[1]); } R(img, x - 5, y + 30, 10, 6, RAG[1]); for (let j = 0; j < 9; j++) img.px(x - 4 + (j % 3) * 4, y + 52 + j, RAG[j < 5 ? 2 : 1]); }
+  if (o.bones) {
+    // A keeper of the watch. His head has fallen to his right shoulder,
+    // one gauntlet still hooked round the cage and the other hanging free.
+    const P = (i, j, c) => img.px(x + i, y + j, c);
+    const L = (a, b, u, v, c) => img.line(x + a, y + b, x + u, y + v, c);
+    const bone = (a, b, u, v) => { L(a, b + 1, u, v + 1, BONE[0]); L(a, b, u, v, BONE[2]); P(u, v, BONE[3]); };
+    for (let j = 7; j <= 49; j++) for (let i = -9; i <= 9; i++)
+      if (j < 45 || Math.abs(i) < 54 - j) P(i, j, i === -5 || i === 4 ? IR[1] : IR[0]);
+    // Ragged mantle trailing through a split in the floor.
+    img.poly([[-7,21],[5,22],[3,37],[7,53],[4,60],[1,50],[-2,55],[-5,48],[-7,56],[-5,35]].map(([i,j])=>[x+i,y+j]),RAG[1]);
+    L(4,40,5,55,RAG[3]); L(-6,49,-5,37,RAG[2]);
+    bone(-3,34,-6,40); bone(-6,41,-3,48); bone(-3,48,-6,49);
+    bone(2,34,5,38); bone(5,39,2,47); bone(2,47,5,47);
+    for (let j=19;j<=33;j++) R(img,x + Math.round((j-25)/6),y+j,2,1,BONE[j%3===1?0:1]);
+    bone(-5,32,-2,35); bone(4,32,1,35); bone(-3,35,1,35);
+    for (let j=0;j<4;j++) {
+      const w=5-(j>>1), z=22+2*j;
+      L(-w,z-1,-w+1,z+1,BONE[1]); bone(1-w,z+1,-1,z+2);
+      bone(1,z+2,w,z); P(w,z-1,BONE[3]);
+    }
+    bone(-6,21,-1,22); bone(0,22,5,20);
+    bone(-6,22,-8,29); bone(-8,29,-10,23);
+    bone(6,20,7,29); bone(7,30,5,36);
+    for(let j=0;j<3;j++) L(4+j,36,3+j,38+(j&1),BONE[1]);
+    const skullRows=['...122332.','..12233332','.122223332','.112222232','.100021002','..00020001','..1110012.','...212122.','...10101..','....1212..'];
+    skullRows.forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='.')P(i-7,10+j,v==='0'?IR[0]:BONE[+v])}));
+    P(-4,15,EMB[2]); P(0,14,EMB[3]);
+    // Tarnished brass circlet, front hoops and knuckles above the iron.
+    L(-7,13,2,10,DUN[3]); L(-7,12,-7,10,DUN[3]); L(-2,11,-3,8,DUN[4]); P(-2,11,EMB[3]);
+    for(const i of [-8,8]){ L(i,9,i,43,IR[2]); L(i,10,i,19,IR[4]); L(i,44,i>0?4:-4,50,IR[3]); }
+    for(const j of [8,31,44]) { L(-10,j,10,j,IR[2]); L(-10,j+1,10,j+1,IR[0]); for(const i of [-8,0,8]) P(i,j,IR[5]); }
+    for(let j=0;j<3;j++)bone(-12,21+j*2,-10,21+j*2);
+  }
   if (o.open) for (let j = 10; j < 46; j++) { img.px(x + 12 + ((j - 10) >> 3), y + j, IR[4]); if (j % 12 === 0) for (let i = 0; i < 5; i++) img.px(x + 12 + i, y + j, IR[3]); } };
 const P4 = {
   // the crossroads gibbet (about 210 tall): a great post packed round with stones, one arm out over the road (never
@@ -625,3 +657,4 @@ const P6 = {
     slab(img, 13, H - 6, 22, 6, 98, { wob: 0, rag: 1, face: 1 }); outline(img, OL); return [img, 24, H - 1]; },
 };
 export const PROPS = { 1: P1, 2: P2, 3: P3, 4: P4, 5: P5, 6: P6 };
+

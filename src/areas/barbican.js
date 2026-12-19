@@ -9,7 +9,7 @@ import { kit } from '../areakit.js';
 const RUNG = 'bbp_scaffold_plank', LIP = 'bbp_scaffold_plank', STONE = ['#8a8c98', '#5c5e6c', '#3a3c4a', '#22242e', '#14151c'];
 const RAIL = ['#14151c', '#6a5238', '#a08860', '#6a5238', '#3c3024', '#14151c'], CHAIN = ['#5c5e6c', '#14151c'];
 const G = (K, floor = 'bb_guardroom_boots', ceil = 'bb_guard_joists', fill = 'bb_ashlar_flemish') => K.skin(fill, floor, ceil, 2, 0.26).fog('#0b0c12').tone(0.72, STONE, true);
-const night = (K) => K.par('par_crag_far', 0.06, 96, { dim: 0.1 }).par('par_drum_march', 0.16, 56, { ground: '#0b0c12' });
+const night = (K) => K.par('par_drum_march', 0.16, 56, { ridge: [128,128,[0,8,118],[16,24,118],[32,96,66],[34,43,54],[51,60,54],[68,77,54],[85,94,54],[104,112,118],[120,128,118]], ground: '#0b0c12' });
 const open = (r, K, f) => { shellOf(r); f(); cutLinks(r); for (const l of r.links) if (l.bare) { const d = r.doors.find((q) => q.to === l.to); if (d) d.bare = true; } };
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
@@ -54,7 +54,7 @@ const ROOM = {
     K.up(44, 22, 7).solid(51, 16, 84, 17).down(85, 16, 7);
     K.solid(114, 21, 120, 22).plat(126, 132, 19, 'bbp_guardpost_roof'); trap(r, 97, 'bbp_well_kerb');
     K.solid(140, 8, 158, 9); ladder(K, 144, 8);                                        // the battlement of the inner gatehouse, the turret's ladder over it
-    night(K); K.par('par_inner_braziers', 0.45, 20, { dim: 0.42, ground: '#0b0c12' });
+    night(K); K.par('par_inner_braziers', 0.45, 20, { ridge: [144,105,[0,14,92],[24,38,92],[48,62,92],[72,86,92],[96,110,92],[120,134,92],[63,79,87],[67,74,81]], dim: 0.42, ground: '#0b0c12' });
     K.wall('bb_ashlar_rack', 0, 0, 7, 24).wall('bb_ashlar_rack', 138, 0, 159, 24).wall('bb_passage_scraped', 51, 18, 84, 24, 0.6);
     K.prop('large/portcullis_raised', 5, 23, { dim: 0.1 }).prop('bgobj/tollbooth', 29, 23, { dim: 0.15 }).prop('toll_wagon', 18, 21).prop('toll_bar_post', 36, 23).prop('milestone', 10, 23)
       .prop('bgobj/guard_arcade', 60, 23, { dim: 0.3 }).prop('bgobj/guard_arcade', 76, 23, { dim: 0.3 }).prop('arrow_barrel', 58, 23).prop('pike_rack', 70, 23).prop('extras/merlon_caps', 56, 16).prop('extras/merlon_caps', 66, 16).prop('extras/merlon_caps', 76, 16)
@@ -62,8 +62,8 @@ const ROOM = {
       .prop('hand_cart', 40, 23).prop('hay_bale', 64, 23).prop('trough_bucket', 111, 23).prop('extras/wheel_ruts', 24, 23).prop('extras/straw_scatter', 66, 23).prop('lantern_post', 136, 23).prop('lantern_post', 8, 23)
       .prop('extras/merlon_caps', 141.5, 8, { layer: 'back' }).prop('extras/merlon_caps', 152, 8, { layer: 'back' }).prop('cresset_stake', 156, 8).prop('extras/corbel_row', 142.5, 11.5).prop('extras/corbel_row', 153, 11.5).prop('banner_red', 149, 10, { at: 'top' });
     K.ent('sign', 90, 23, { text: 'BARBICAN YARD' }).ent('brazier', 46, 23).ent('brazier', 124, 23);
-    K.ent('chest', 82, 16, { item: 'gold', id: r.id + ':walk' }).ent('chest', 152, 8, { item: 'arms', id: r.id + ':tower' });
-    K.foe('redspear', 34, 23).foe('wallarcher', 72, 16);
+    K.ent('chest', 56, 16, { item: 'gold', id: r.id + ':walk' }).ent('chest', 152, 8, { item: 'arms', id: r.id + ':tower' });
+    K.foe('redspear', 39, 23).foe('wallarcher', 75, 16);
     r.scen = { type: 'ambush', title: 'THE WARD TURNS OUT', text: 'THE GATES ARE BARRED. CUT DOWN THE GATE WARD.', waves: [[at('redspear', 40, 23), at('redspear', 124, 23)], [at('redsword', 30, 23), at('redspear', 108, 23), at('redsword', 134, 23)], [at('sergeant', 108, 23, { elite: true }), at('redspear', 36, 23)]] };
   },
   // The Toll House: where the Chainmarket's carts paid. The counter, the tally rack over it and up its shelves the
@@ -72,7 +72,7 @@ const ROOM = {
     G(K, 'bb_toll_cinders'); K.air(1, 2, 38, 22).solid(25, 11, 38, 12).solid(15, 20, 23, 22).solid(28, 21, 33, 22); ladder(K, 30, 11);
     K.pole(17.75, 11, 20, RAIL).pole(24.2, 11, 20, RAIL).plat(18, 23, 17, 'bbp_rack_top').plat(20, 24, 14, 'bbp_rack_top');   // the tally rack over the counter: its shelves are the way to the loft
     back(K, 'bb_brick_tallies', 'par_ladder_racks');
-    K.prop('toll_chest', 31, 21).prop('weighing_scale', 16.5, 20).prop('tally_board', 8, 17).prop('tally_stand', 36, 11).prop('sack_heap', 27, 11).prop('barrels_two', 5, 23).prop('extras/timber_post', 26, 23).hang('hanging_lantern', 10, 2).prop('extras/lead_tokens', 12, 23).prop('toll_chest', 21, 17).prop('crate', 22, 14);
+    K.prop('toll_chest', 31, 21).prop('weighing_scale', 16.5, 20).prop('tally_board', 8, 17).prop('tally_stand', 36, 11).prop('sack_heap', 27, 11).prop('barrels_two', 6, 23).prop('extras/timber_post', 26, 23).hang('hanging_lantern', 10, 2).prop('extras/lead_tokens', 12, 23).prop('toll_chest', 21, 17).prop('crate', 22, 14);
     K.candles(23, 3, 37);
     K.foe('knifeman', 21, 20);
     r.scen = { type: 'vigil', title: 'THE TOLL', text: 'THE DOORS ARE BARRED. OUTLAST THE TOLL-KEEPERS.', time: 1500, pool: ['knifeman', 'redspear'], points: [P(8, 23), P(36, 23), P(34, 11)], max: 3, every: 90 };
@@ -84,7 +84,7 @@ const ROOM = {
     K.skin('bb_ashlar_flemish', 'bb_wallwalk_flags_gutter', 'bb_machicolation_underside', 2, 0.26).tone(0.72, STONE, true); r.outdoor = true;
     K.air(1, 0, 13, 22).air(26, 0, 38, 22).air(14, 2, 25, 22); ladder(K, 17, 23); trap(r, 30);
     night(K); K.wall('bb_arrowslit_wall', 14, 0, 25, 24, 0.7).wall('bb_ashlar_rack', 0, 0, 3, 24).wall('bb_ashlar_rack', 36, 0, 39, 24);
-    K.prop('extras/merlon_caps', 5, 23, { layer: 'back' }).prop('extras/merlon_caps', 33, 23, { layer: 'back' }).prop('sandbags_low', 11, 23).prop('cresset_stake', 27, 23).prop('cresset_stake', 4, 23).prop('arrow_barrel', 15, 23).prop('alarm_bell', 23, 12).prop('extras/chalk_arrow', 32.5, 20);
+    K.prop('extras/merlon_caps', 6, 23, { layer: 'back' }).prop('extras/merlon_caps', 33, 23, { layer: 'back' }).prop('sandbags_low', 11, 23).prop('cresset_stake', 27, 23).prop('cresset_stake', 4, 23).prop('arrow_barrel', 15, 23).prop('alarm_bell', 23, 12).prop('extras/chalk_arrow', 32.5, 20);
     K.ent('save', 8, 23, { id: r.id });
   },
   // The Rookeries Postern: the sally port's trap in a sunk pit between two kerbs, under a low vault at the foot of the
@@ -131,7 +131,7 @@ const ROOM = {
   barbican_8(r, K) {
     G(K); K.air(1, 2, 38, 22).up(11, 22, 9).solid(20, 14, 38, 15); ladder(K, 28, 14); trap(r, 6);
     back(K, 'bb_ashlar_rack', 'par_guard_arcade');
-    K.prop('trestle_dice', 26, 23).prop('bench', 30, 23).prop('cloak_rail', 3, 23).prop('arms_rack', 24, 19).prop('dice_barrel', 22.5, 23).prop('bucket_mop', 36, 14).prop('extras/timber_post', 20.5, 23).prop('extras/timber_post', 34, 23).prop('straw_heap', 23, 14).prop('straw_heap', 34, 14).hang('hanging_lantern', 14, 2);
+    K.prop('trestle_dice', 26, 23).prop('bench', 30, 23).prop('cloak_rail', 5, 23).prop('arms_rack', 24, 19).prop('dice_barrel', 22.5, 23).prop('bucket_mop', 36, 14).prop('extras/timber_post', 20.5, 23).prop('extras/timber_post', 34, 23).prop('straw_heap', 23, 14).prop('straw_heap', 34, 14).hang('hanging_lantern', 14, 2);
     K.candles(23, 2, 18);
     K.ent('chest', 37, 14, { item: 'gold', id: r.id });
     K.foe('watchman', 24, 23);
@@ -142,7 +142,7 @@ const ROOM = {
     G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'); K.air(1, 2, 38, 22).solid(28, 8, 38, 9).up(18, 17, 10).solid(11, 18, 17, 18).up(6, 22, 5);
     ladder(K, 33, 8);
     back(K, 'bb_slate_rubble', 'par_rain_granite');
-    K.prop('straw_heap', 26, 23).prop('barrel', 36, 23).prop('rope_heap', 14, 18).prop('wall_torch', 30, 17).prop('drain_spout', 8, 12).prop('wall_torch', 30, 5);
+    K.prop('straw_heap', 26, 23).prop('barrel', 35, 23).prop('rope_heap', 14, 18).prop('wall_torch', 30, 17).prop('drain_spout', 8, 12).prop('wall_torch', 30, 5);
     K.candles(23, 20);
     K.foe('knifeman', 23, 23);
   },
@@ -197,7 +197,7 @@ const ROOM = {
     G(K, 'bb_wallwalk_flags_gutter', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'); K.air(1, 2, 38, 22).solid(1, 2, 13, 13).solid(14, 2, 17, 20).solid(18, 2, 22, 9); trap(r, 24);
     back(K, 'bb_granite_chipped', 'par_turret_tops');
     K.wall('bb_stair_newel_post', 23, 0, 38, 24, 0.75, 1);
-    K.prop('extras/cobweb_corner', 2, 15).prop('broken_crate', 10, 23).prop('wall_torch', 20, 16).prop('loose_staves', 36, 23).prop('extras/mortar_crack', 16, 12).prop('ring_chain', 34, 8);
+    K.prop('extras/cobweb_corner', 2, 15).prop('broken_crate', 10, 23).prop('wall_torch', 20, 16).prop('loose_staves', 35, 23).prop('extras/mortar_crack', 16, 12).prop('ring_chain', 34, 8);
     K.candles(23, 3);
     prize(r, K, 6, 23);
   },
@@ -207,7 +207,7 @@ const DRESS = {
   relic: (K, r) => { lowVault(r, K, 7); back(G(K, 'bb_winch_slate_trough', 'bb_beams_chain_eyes'), 'bb_winch_timber', 'par_winch_gable').prop('extras/winch_post', 8, 23).prop('extras/winch_post', 31, 23).prop('chain_spill', 26, 23).prop('wall_torch', 14, 16).prop('wall_torch', 25, 16); },
   // two cells under the yard, one over the other: the grated one, and under its floor the gaol
   secret: (K, r) => { lowVault(r, K, r.id.endsWith('h') ? 10 : 12); back(G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'), r.id.endsWith('h') ? 'bb_slate_rubble' : 'bb_whitewash_peeling', r.id.endsWith('h') ? 'par_fog_passage' : 'par_moat_wall');
-    if (r.id.endsWith('h')) K.prop('extras/cobweb_corner', 2, 13).prop('barrel', 36, 23).prop('extras/damp_patch', 20, 16); else K.prop('ring_chain', 6, 17).prop('ring_chain', 22, 17).prop('straw_heap', 20, 23).prop('bucket_mop', 36, 23); },
+    if (r.id.endsWith('h')) K.prop('extras/cobweb_corner', 2, 13).prop('barrel', 35, 23).prop('extras/damp_patch', 20, 16); else K.prop('ring_chain', 6, 17).prop('ring_chain', 22, 17).prop('straw_heap', 20, 23).prop('bucket_mop', 36, 23); },
   boss: (K) => G(K, 'bb_carriageway_setts', 'bb_portcullis_roof_slots').platKind('bbp_scaffold_plank') && back(K, 'bb_ashlar_rack', 'par_slot_grids', 0.7, K.W, K.H)
     .prop('extras/winch_post', 5, K.H - 2).prop('extras/winch_post', K.W - 5, K.H - 2).prop('chain_spill', 12, K.H - 2).prop('chain_spill', K.W - 12, K.H - 2),
 };

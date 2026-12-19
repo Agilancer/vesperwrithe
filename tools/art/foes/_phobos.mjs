@@ -1,3 +1,5 @@
+import {harness} from './_recast.mjs';
+import {register} from './_orders.mjs';
 // The painter's kit for the foes of the City State of Phobos (cutpurses, magi, citydead, soldiery, lords). Not a pack
 // itself (the leading underscore keeps tools/bake_packs.mjs away). Every figure is a skeleton posed per frame and
 // rasterised straight onto the grid with hard banded shading from the one light (upper front): limbs, cloth, armour
@@ -125,16 +127,18 @@ export function solve(b, p, wpn) {
 //         over(F, g, T, pose) extra drawing on top, under(...) behind, eyes }
 export function paint(look, pose, o = {}) {
   const b = look.b, p = pose, F = new Frame(o.w || 200, o.h || 150, o.ox || 100, o.oy || 128), g = solve(b, p, look.wpn), T = (q) => F.P(q);
+  const skin=harness(F,g,p,T);
+  skin?.back();
   const sepC = look.sep ?? INK, far = (Rm) => Rm, Ln = look;
   const hand = (L, a, kind, R0, d) => { if (!a) return; const fd = unit(a.el, a.wr); drawHand(L, T(a.wr), fd, kind || 'fist', R0, d); };
   const wpn = (L, W, w, which) => { if (W && w && !p.gone) W.draw(L, T(w.at), w.u, w, p, which); };
   // 1. what is behind the body: the cloak's back, a scabbard, a quiver, the weapon when it is carried behind
   if (Ln.under) F.part((L) => Ln.under(L, g, T, p, F), { sep: sepC });
-  if (Ln.cloak) F.part((L) => cloak(L, Ln.cloak, g, T, p, b), { sep: sepC });
+  if (!skin && Ln.cloak) F.part((L) => cloak(L, Ln.cloak, g, T, p, b), { sep: sepC });
   if (p.wBack && g.wN) F.part((L) => wpn(L, Ln.wpn, g.wN, 'n'), { sep: sepC });
   if (g.wF && Ln.wpnF && Ln.wpnF.behind) F.part((L) => wpn(L, Ln.wpnF, g.wF, 'f'), { sep: sepC });
   // 2. the far arm (a step darker), the far leg
-  const armDraw = (L, a, far, hk) => { if (!a) return; const sl = far ? (Ln.armF || Ln.arm) : Ln.arm, d = far ? -1 : 0;
+  const armDraw = (L, a, far, hk) => { if (!a) return; if(skin)return skin.arm(L,a,far); const sl = far ? (Ln.armF || Ln.arm) : Ln.arm, d = far ? -1 : 0;
     seg(L, T(a.sh), T(a.el), b.uaW[0], b.uaW[1], Ln.armMetal ? metal(sl, { d: d - 1 }) : band(sl, (Ln.armI ?? 2) + d));
     const fa = Ln.glove ? metal(Ln.glove, { d }) : Ln.sleeve === 'short' ? band(Ln.skin, 2 + d) : band(sl, (Ln.armI ?? 2) + d);
     seg(L, T(a.el), T(a.wr), b.faW[0], b.faW[1], fa);
@@ -143,20 +147,20 @@ export function paint(look, pose, o = {}) {
   if (g.aF && !(Ln.wpnF && Ln.wpnF.shield)) F.part((L) => armDraw(L, g.aF, true, p.handF), { sep: sepC });
   if (g.wF && Ln.wpnF && !Ln.wpnF.behind && !Ln.wpnF.shield) F.part((L) => wpn(L, Ln.wpnF, g.wF, 'f'), { sep: sepC });
   if (p.grip2 && g.wN && !p.wBack) F.part((L) => wpn(L, Ln.wpn, g.wN, 'n'), { sep: sepC });
-  if (!Ln.robe) F.part((L) => leg(L, Ln, b, g.legF, T, true), { sep: sepC });
+  if (!Ln.robe || skin?.cloth) F.part((L) => skin ? skin.leg(L,g.legF,true) : leg(L, Ln, b, g.legF, T, true), { sep: sepC });
   // 3. skirts and the body
-  if (Ln.skirt) F.part((L) => skirt(L, Ln.skirt, g, T, p, b, true), { sep: sepC });
-  F.part((L) => torso(L, Ln, b, g, T, p), { sep: sepC });
-  if (!Ln.robe) F.part((L) => leg(L, Ln, b, g.legN, T, false), { sep: sepC });
-  if (Ln.robe) F.part((L) => robe(L, Ln, b, g, T, p), { sep: sepC });
-  if (Ln.skirt && !Ln.skirt.back) F.part((L) => skirt(L, Ln.skirt, g, T, p, b, false), { sep: sepC });
-  if (Ln.tabard) F.part((L) => tabard(L, Ln.tabard, b, g, T, p), { sep: sepC });
+  if (!skin?.cloth && Ln.skirt) F.part((L) => skirt(L, Ln.skirt, g, T, p, b, true), { sep: sepC });
+  F.part((L) => skin ? skin.chest(L) : torso(L, Ln, b, g, T, p), { sep: sepC });
+  if (!Ln.robe || skin?.cloth) F.part((L) => skin ? skin.leg(L,g.legN,false) : leg(L, Ln, b, g.legN, T, false), { sep: sepC });
+  if (!skin?.cloth && Ln.robe) F.part((L) => robe(L, Ln, b, g, T, p), { sep: sepC });
+  if (!skin?.cloth && Ln.skirt && !Ln.skirt.back) F.part((L) => skirt(L, Ln.skirt, g, T, p, b, false), { sep: sepC });
+  if (!skin?.cloth && Ln.tabard) F.part((L) => tabard(L, Ln.tabard, b, g, T, p), { sep: sepC });
   if (Ln.mid) F.part((L) => Ln.mid(L, g, T, p, F), { sep: sepC });
   // the shield on the far arm stands in front of the body, under the near arm
   if (g.aF && Ln.wpnF && Ln.wpnF.shield) { F.part((L) => armDraw(L, g.aF, true, p.handF), { sep: sepC }); if (g.wF) F.part((L) => wpn(L, Ln.wpnF, g.wF, 'f'), { sep: sepC }); }
   // 4. the head
-  if (!o.noHead) F.part((L) => head(L, Ln, g, T, p), { sep: sepC });
-  if (Ln.pauldron && g.aN) F.part((L) => ball(L, T(add(g.shN, g.u, 0.6)), b.uaW[0] * 0.78, Ln.pauldron, { sx: 1.05, sy: 0.85, min: 1 }), { sep: sepC });
+  if (!o.noHead) F.part((L) => skin ? skin.head(L,T(g.top)) : head(L, Ln, g, T, p), { sep: sepC });
+  if (!skin && Ln.pauldron && g.aN) F.part((L) => ball(L, T(add(g.shN, g.u, 0.6)), b.uaW[0] * 0.78, Ln.pauldron, { sx: 1.05, sy: 0.85, min: 1 }), { sep: sepC });
   // 5. the near arm and its weapon (behind the fist unless carried behind)
   if (g.wN && !p.wBack && !p.grip2 && !p.wOver) F.part((L) => wpn(L, Ln.wpn, g.wN, 'n'), { sep: sepC });
   if (g.aN) F.part((L) => armDraw(L, g.aN, false, p.hand), { sep: sepC });
@@ -470,7 +474,7 @@ export function bakeFamily(prefix, defs, extra, width = 2048) {
       if (A.speed) m.speed = A.speed;
       A.frames.forEach(([dur, pose, ev], i) => {
         const key = JSON.stringify(pose); let fname = seen.get(key), F = null;
-        if (!fname) { fname = `${prefix}_${kind}_${seen.size}`; F = (K.paint || paint)(K.look, pose, K.frame); seen.set(key, fname); atlas.add(fname, F.img, { ox: F.ox, oy: F.oy }); }
+        if (!fname) { fname = `${prefix}_${kind}_${seen.size}`; F = (K.paint || paint)(K.look, pose, K.frame); seen.set(key, fname); atlas.add(fname, F.img, { ox: F.ox, oy: F.oy }); register(atlas,F,pose,p=>(K.paint||paint)(K.look,p,K.frame),'city'); }
         m.frames.push(fname); m.dur.push(dur);
         if (ev) {
           const g = F ? F.g : solve(K.look.b, pose, K.look.wpn);

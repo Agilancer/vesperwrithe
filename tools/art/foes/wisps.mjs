@@ -35,6 +35,7 @@ function wispDraw(k, p) {
 // a shroud hanging from shoulders of mist; a skull face half hidden in a cowl of leaves; twig antlers; long hands
 function wraithDraw(k, p) {
   const y = p.y || 0, sw = p.sw || 0, arm = p.arm || 0, hd = [2, -46 + y];
+  k.F.g={neck:[1,y-39],hip:[-1,y-22],armN:{hand:[14,y-28]}};
   k.part(() => {   // the shroud: wide at the hem, torn into tongues that trail behind
     const hem = []; for (let j = 0; j <= 8; j++) { const t = j / 8, x = -12 + t * 20 - sw * 3 * (1 - t), yy = -4 + y + (j % 2 ? -3 : 2) + Math.sin(t * 6 + (p.f || 0)) * 1.5; hem.push([x, yy]); }
     k.poly([[-4, -40 + y], [7, -40 + y], [10 - sw, -22 + y], ...hem.reverse(), [-10 - sw * 2, -20 + y]], GH, { i: 2, fn: (x, yy, edge) => { const ty = (yy - k.F.oy - (-40 + y)) / 36; return ty > 0.55 && bayer(x, yy) < (ty - 0.55) * 2.2 ? 0 : undefined; } });
@@ -95,7 +96,7 @@ const TH = heroAnim('throw_stand').map((h) => h.pose);
 // p: y (the bob), sw (how far the legs and the rope stream), loll (the head: 'down' when it hangs), th (a frame of the throw)
 function hangedDraw(k, p) {
   const t = p.th === undefined ? null : TH[p.th], sw = p.sw || 0;
-  kin(k, SHADE, { hip: [(t ? t.hip[0] * 0.5 : 0) - sw * 0.6, 25 + (p.y || 0)], lean: t ? t.lean * 0.7 : 5 + sw * 3, air: true, heroIK: true, fn: [3, 3, 0], ff: [-3, 3, 0], sw,
+  kin(k, SHADE, { recast:p.recast,hip: [(t ? t.hip[0] * 0.5 : 0) - sw * 0.6, 25 + (p.y || 0)], lean: t ? t.lean * 0.7 : 5 + sw * 3, air: true, heroIK: true, fn: [3, 3, 0], ff: [-3, 3, 0], sw,
     an: [2 + sw * 6, 10], af: [10 + sw * 5, 14], ...(t ? { hn: t.hn } : p.hold ? { hn: [4, 9] } : {}), hd: p.loll > 1 ? 14 : p.loll < -1 ? -16 : 0, hx: p.loll > 1 ? 4 : p.loll < -1 ? -3 : 2, hy: p.loll > 1 ? 4 : 2, rope: p.rope, ra: p.ra });   // the neck is broken: the head hangs off the line of it, forward on the breast
 }
 

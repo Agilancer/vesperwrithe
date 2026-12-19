@@ -13,7 +13,7 @@ import { openGot } from './ui.js';
 import { sfx } from './audio.js';
 import { gift, stat, grant, found, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
-import { spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
+import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
 import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 
@@ -453,6 +453,8 @@ function updateZombies() {
     if (z.trail > 0 && --z.trail % 3 === 0) F.afterimage(z, z.trailTint || 'ghost', 12);
     if (z.tg && ++z.tg.t >= z.tg.n) z.tg = null;
     if (z.tg && z.tg.hold) continue;                                                 // the windup held: its tell
+    z.t = (z.t || 0) + 1;
+    if ((z.tech || (!z.recover && !away && (z.state === 'idle' || z.state === 'walk'))) && technique(z, st, true)) continue;
     if (z.state === 'rise') { if (++z.at >= animLen(A.rise)) setState(z, 'walk'); }
     else if (z.state === 'hurt') { z.at++; z.x += z.vx; z.vx *= 0.82; if (wallAt(z.x, z.y, st.hw, 30)) z.x -= z.vx; if (z.at >= animLen(A.hurt)) setState(z, 'walk'); }
     else if (z.state === 'turn') { const half = animLen(A.turn) / 2; if (z.at < half && z.at + 1 >= half) z.face = -z.face; if (++z.at >= animLen(A.turn)) setState(z, 'walk'); }
@@ -589,7 +591,8 @@ export function drawLiquids(ctx, cx, cy) {
 export function drawEnemies(ctx, cx, cy) {
   const K = ART.atlases.zombie.kinds; drawGhosts(ctx, cx, cy);   // afterimages behind every body
   for (const z of G.enemies) { if (z.fam) continue; const at = z.atlas || G.zatlas || 'zombie'; if (!ART.atlases[at]) z.atlas = null; const atl = ART.atlases[at] ? at : 'zombie'; twoTone(atl, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(atl, 'hit2', '#ff7a6a', '#981020', 50);
-    const an = zAnim(K[z.kind], z), [i] = animAt(an, z.asleep ? 0 : z.at);
+    const turn = z.tech && z.state === z.tech.state ? z.tech : null;
+    const an = turn ? turn.clip : zAnim(K[z.kind], z), i = turn ? turn.frame : animAt(an, z.asleep ? 0 : z.at)[0];
     if (z.tg && z.tg.k === 'heavy' && z.tg.t % 6 < 3) { twoTone(atl, 'tellO', '#ff7a6a', '#ff7a6a', 60); for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) draw(ctx, atl, an.frames[i], z.x - cx + ox, z.y - cy + oy, z.face < 0, 'tellO'); }   // the heavy tell: a crimson rim
     draw(ctx, atl, an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : z.flash ? 'hit2' : null); }
   drawFoes(ctx, cx, cy); drawFoeShots(ctx, cx, cy);

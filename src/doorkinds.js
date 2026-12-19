@@ -5,10 +5,10 @@
 // side view T px thick standing in its doorway; it only becomes a 3D slab while it swings.
 //   * a generated room (the castle, the houses and streets of Phobos) gets one in every doorway with no work at
 //     all: its kind comes from the room's theme (THEME below); the way into a boss's arena is the dread door, on
-//     both sides (inside, the portcullis drops in front of it when the fight starts and it stays shut till the end);
+//     both sides (inside, the portcullis drops in the doorway behind it when the fight starts and it stays shut till the end);
 //   * a hand-made room names its own: r.door(..., { leaf: { hinge, top, kind?, D?, frame? } }) in src/rooms.js;
 //   * only the open air has none: a way marked `bare`, a land in NO_DOORS, or `leaf: false`.
-import { ROOMS, TILE } from './rooms.js';
+import { ROOMS, TILE, T } from './rooms.js';
 
 // T: the slab's thickness (what is seen of a shut door); acc: how fast it gathers way (a stone slab is slow);
 // open / stop / shut: its sounds (src/audio.js); slam: how hard the room shakes when it comes home.
@@ -41,7 +41,9 @@ export const THEME = {
   wharf: 'batten', tanners: 'batten', magesrise: 'panel', dukesrow: 'panel',
 };
 export const NO_DOORS = new Set(['woods', 'woodsc']);   // a forest path and a cave mouth are open
-export const GEN = { D: 28, H: 64 }, JAMB = 9;           // the arch's jamb stands 9 px into the room (tools/art/tiles.mjs doorSet)                    // a generated doorway: four tiles clear under its lintel
+// A generated doorway: the opening is 72 px high under its lintel (a man is 64: a door stands a head over him) and the
+// leaf fills it; the arch's jamb stands 9 px into the room (tools/art/tiles.mjs doorSet, DOOR).
+export const GEN = { D: 30, H: 72 }, JAMB = 9;
 
 // The leaf of doorway d of room r, or null: { kind, hinge, top, H, D, T, side, dir }.
 //   side: which end of the room the doorway is in (-1 west, 1 east); dir: which way the free edge swings (the
@@ -56,10 +58,10 @@ export function leafOf(r, d) {
   const side = d.x + d.w / 2 > (r.w * TILE) / 2 ? 1 : -1, bot = d.y + d.h, kind = kindOf(r, d), L = d.leaf;
   if (L) return { kind, hinge: L.hinge, top: L.top, H: bot - L.top, D: L.D || 30, T: KINDS[kind].T, side, dir: -side, frame: L.frame || null };
   if (!r.gen || NO_DOORS.has(r.theme)) return null;
-  // the arch stands at the inner face of the end wall (src/world.js); the leaf hangs on the room-side face of its jamb.
-  // In a boss's arena the portcullis drops in the first column inside the jamb, so the leaf hangs one column further in.
+  // the arch stands at the inner face of the end wall (src/areakit.js doorArch); the leaf hangs on the room-side face of its
+  // jamb. A boss's arena is no exception: its portcullis drops in the doorway itself, behind the leaf (src/castle.js).
   const wall = side < 0 ? (r.inner ? r.inner[0] * TILE : TILE) : (r.inner ? r.inner[1] * TILE : (r.w - 1) * TILE);
-  return { kind, hinge: wall - side * (r.kind === 'boss' ? TILE + 2 : JAMB), top: bot - GEN.H, H: GEN.H, D: GEN.D, T: KINDS[kind].T, side, dir: -side, frame: null, arena: r.kind === 'boss' };
+  return { kind, hinge: wall - side * JAMB, top: bot - GEN.H, H: GEN.H, D: GEN.D, T: KINDS[kind].T, side, dir: -side, frame: null, arena: r.kind === 'boss' };
 }
 // One door is one thing, whichever room it is seen from. A kind named on either side's leaf wins; then a boss's
 // arena; then, between two lands, the door is the hand-made room's, or else that of the theme first in the alphabet.
@@ -71,5 +73,18 @@ function kindOf(r, d) {
   let th = r.theme;
   if (to && to.theme && to.theme !== th && !NO_DOORS.has(to.theme) && (THEME[to.theme] || !to.gen)) { if (!!to.gen === !!r.gen ? to.theme < th : !to.gen) th = to.theme; }
   return THEME[th] || 'oak';
+}
+// A door opens onto the floor in front of it. A candle set where the leaf comes to rest is stood just clear of it, on
+// the same floor, and a generated room's set piece there is left out (src/castle.js calls this for every room it builds, generated or laid out by hand; tools/check_doors.mjs
+// reports whatever else stands in a door's way).
+export function clearSwings(r) {
+  for (const d of r.doors) { const l = leafOf(r, d); if (!l) continue;
+    const bot = l.top + l.H, a = Math.min(l.hinge, l.hinge + l.dir * l.D), b = Math.max(l.hinge, l.hinge + l.dir * l.D), fy = Math.floor(bot / TILE);
+    for (const e of r.ents) { if (e.type !== 'candle' || e.x <= a - 8 || e.x >= b + 8 || e.y <= l.top || e.y > bot + 4) continue;
+      for (let k = 0; k < 4; k++) { const tx = Math.floor((l.hinge + l.dir * (l.D + 17 + k * TILE)) / TILE), x = tx * TILE + 8;
+        if (r.at(tx, fy) === T.AIR || r.at(tx, fy - 1) !== T.AIR || r.ents.some((o) => o !== e && Math.abs(o.x - x) < 14 && Math.abs(o.y - e.y) < 40)) continue;
+        e.x = x; break; } }
+    // a set piece of a generated room (src/castle.js: an anvil, a briar, a clock's face) is not stood in a door's way either
+    if (r.feats) r.feats = r.feats.filter((f) => !(/^feat/.test(f.k) && f.y === bot && f.x > a - 44 && f.x < b + 44)); }
 }
 export const leafKey = (l) => `${l.kind}_${l.D}x${l.H}`;   // its frames in the `door` atlas: <key>_face_<band>, <key>_edge_<band>

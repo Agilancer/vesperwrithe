@@ -1,3 +1,5 @@
+import {harness} from './foes/_recast.mjs';
+import {orders, register} from './foes/_orders.mjs';
 // The risen dead of Castle Velscour. Three different bodies, not one:
 //   Gravewalker  bent low, long arms dragging, burial rags gone to mould, the grave-bell still corded to its wrist
 //   Mourner      upright and narrow in an ash-violet winding sheet, cowled, hair over the face, the jaw bound shut
@@ -18,8 +20,8 @@ const unit = (a, b) => { const d = sub(b, a), l = len(d) || 1; return [d[0] / l,
 const KINDS = {
   walker: {
     d: { T: 17, UA: 11, FA: 11.5, TH: 12, SH: 11.5, ANK: 3, shN: -1.2, shF: 2.2, shD: 2 },
-    flesh: Z.flesh, cloth: Z.rag, leg: Z.rag, rim: Z.rag[4], eye: Z.bone[3], eye2: Z.bone[2],
-    tw: [7.5, 8.2, 8.8, 7], aw: [4.4, 3.4, 3.2, 2.5], lw: [5.6, 4.2, 3.6, 2.6], neck: 3,
+    flesh: Z.flesh, cloth: Z.rag, leg: Z.rag, rim: Z.rag[4], eye: Z.eye, eye2: Z.eyeGlow,
+    tw: [8, 8.5, 11, 8], aw: [5, 3.5, 3.8, 2.5], lw: [6.2, 4.5, 4, 2.7], neck: 3,
     base: { hip: [0, 19.5], lean: 36, curl: 26, head: 'level', an: [6, 16], af: [70, -22], fn: [5, 0, 0], ff: [-5, 0, 0], sway: 0 },
   },
   mourner: {
@@ -38,7 +40,7 @@ const KINDS = {
 const HAFT = 38;
 const pal = (k, far = false) => {
   const f = far ? [k.flesh[0], k.flesh[0], k.flesh[1], k.flesh[2], k.flesh[3]] : k.flesh, c = k.cloth;
-  return { 1: f[0], 2: f[1], 3: f[2], 4: f[3], 5: f[4], a: c[0], b: c[1], c: c[2], d: c[3], e: c[4], h: Z.hair[0], H: Z.hair[1], j: Z.hair[2], k: VOID, o: k.eye, O: k.eye2, X: BL[3], Y: BL[2], z: Z.rot[0],
+  return { 1: f[0], 2: f[1], 3: f[2], 4: f[3], 5: f[4], a: c[0], b: c[1], c: c[2], d: c[3], e: c[4], h: Z.hair[0], H: Z.hair[1], j: Z.hair[2], k: k === KINDS.walker ? INK : VOID, o: k.eye, O: k.eye2, X: BL[3], Y: BL[2], z: Z.rot[0],
     t: Z.bone[2], T: Z.bone[3], s: Z.bone[1], S: Z.bone[2], r: Z.rot[1], R: Z.rot[2], u: Z.rust[0], v: Z.rust[1], w: Z.rust[2], x: Z.rust[3], y: Z.rust[4], g: ENV.iron[5], G: ENV.iron[3], l: Z.helm[0], i: Z.helm[1], I: Z.helm[2], f: Z.helm[3], F: Z.helm[4], W: Z.helm[5],
     m: Z.boot[1], M: Z.boot[2], n: Z.boot[3], N: Z.boot[4], D: Z.dirt[2], q: Z.dirt[3] };
 };
@@ -47,78 +49,72 @@ const bonePal = { 1: Z.bone[0], 2: Z.bone[0], 3: Z.bone[1], 4: Z.bone[2], 5: Z.b
 // ------------------------------------------------------------------------------------------------ heads
 // All face right. `at` is the pixel where the top of the neck meets the base of the skull.
 const HEADS = {
+  // A collapsed cheek, a single live coal under the brow and a torn
+  // masseter. The open jaw hinges at the ear on the forward lunge.
   walker: {
-    level: { at: [4, 9], g: `
-      ....sSSTT44..
-      ..hsSSTT4555.
-      .hhHS34434555
-      hHH23332kkk45
-      hhH2321koOk44
-      .hH23331kk334
-      .h12344333kk4
-      ..12233445ttT
-      ..12rrkTktkTk
-      ..1122Rkkkz..
-      ...1123sTTT..
-      ....112233...` },
-    shut: { at: [4, 9], g: `
-      ....sSSTT44..
-      ..hsSSTT4555.
-      .hhHS34434555
-      hHH23332kkk45
-      hhH2321k11k44
-      .hH23331kk334
-      .h12344333kk4
-      ..12233445ttT
-      ..12rrkTktkTk
-      ..1122Rkkkz..
-      ...1123sTTT..
-      ....112233...` },
-    hang: { at: [4, 11], g: `
-      ..................
-      ..................
-      ..h.sS............
-      .hhsSSSTT.........
-      hHHHS3TT444.......
-      hhH233443555......
-      .hH23232k455......
-      .h12331kokk45.....
-      ..123431kOk45.....
-      ..1223433k334.....
-      ..12rr3443kk4.....
-      ...122kTk5tt4.....
-      ...112RkktkTT.....
-      ....113sTkz.k.....
-      ......223TT.......
-      .........3........
-      ..................
-      ..................` },
-    back: { at: [4, 13], g: `
-      ..................
-      ..................
-      .........44.......
-      ......STT5555.....
-      ....sSTT44555.....
-      ...sSS443kk44.....
-      ..hHS332kOk44.....
-      .hh2331kok334.....
-      hHH23231k3kkT.....
-      hhH2334335ttk.....
-      .hH234344tkT......
-      .h1223kTkkz.......
-      ..12rrRkkTT.......
-      ..11223sT3........
-      ..1112223.........
-      ....11............
-      ..................
-      ..................` },
-    down: { at: [1, 3], g: `
-      ..hsS3445..
-      .hHS334455.
-      hH2334k4554
-      hH123kkk455
-      .h12tkok44.
-      ..12Ttkk4..` },
+    level: { at: [5, 10], g: `
+      .....stt54...
+      ...jst55443..
+      ..jHj3455543.
+      .jHH23334454.
+      .HHh2432kkk3.
+      hHh3221kOok5.
+      hHh3r25t42k34
+      h.h22344Rrkk.
+      ..h12rRztTkT.
+      ...112Rzkkzk.
+      ....12r3tTt..
+      ......12344..` },
+    bite: { at: [5, 10], g: `
+      .....stt54...
+      ...jst55443..
+      ..jHj3455543.
+      .jHH23334454.
+      .HHh2432kkk3.
+      hHh3221kOok5.
+      hHh3r25t42k34
+      h.h22344Rrkk.
+      ..h12rRztTkT.
+      ...112Rzkk.k.
+      ....12rzk....
+      .....13Rrzt..
+      ......23443..` },
+    hang: { at: [5, 10], g: `
+      ....jsst.....
+      ..jHHstt54...
+      .jHHj345554..
+      .HHh23334453.
+      hHh324323345.
+      hHh2r21kkk43.
+      h.h2232kOok3.
+      ..h1234532k4.
+      ...12rR43rk34
+      ...112Rzstkk.
+      ....12RzkkTt.
+      .....132trk..
+      ......1234...` },
+    back: { at: [5, 11], g: `
+      ......stt54..
+      ....jst55443.
+      ...jHj344554.
+      ..jHH2332kk3.
+      .jHH243kOok4.
+      .Hh3223kk2345
+      hHh3r2354Rkk.
+      hHh22334rttT.
+      h.h12rRzkk...
+      ..h112Rzkkt..
+      ...112r3st4..
+      ....122343...
+      .....12......` },
+    down: { at: [2, 4], g: `
+      ....jsst54..
+      ..jHHst5544.
+      .jHH23334453
+      hHh3r22kkk43
+      h.h2223kOok3
+      ...12R34432.
+      .....rRzsTt.` },
   },
   // The Mourner's face is hand-pixelled: a peaked cowl with a nape tail, two wet locks of hair hanging out of it
   // across the face and past the chin, ONE eye glint in the gap between them, and the pale strip that binds the jaw.
@@ -288,6 +284,13 @@ const HELM = {
       liuviilll......` },
 };
 // hands: `at` is the wrist. hang = fingers down, claw = reaching forward, up = raised, plant = flat on the ground, fist
+const slackHand = { at: [2, 0], g: `
+  .345..
+  23454.
+  234453
+  23.4.3
+  .s.5..
+  .t....` };
 const HANDS = {
   hang: { at: [2, 0], g: `
     .344.
@@ -408,7 +411,7 @@ function hand(L, k, el, hd, far, style, bone) {
   const u = unit(el, hd), ang = (Math.atan2(u[0], u[1]) * 180) / Math.PI; // 0 down, 90 forward, 180 up
   let s = style, flip = false;
   if (!s) { if (Math.abs(ang) <= 38) s = 'hang'; else if (Math.abs(ang) >= 132) s = 'up'; else { s = 'claw'; flip = ang < 0; } }
-  const h = HANDS[s]; stamp(L, spr(h, k, far, bone), h.at, hd, flip);
+  const h = k === KINDS.walker && !far && s === 'hang' ? slackHand : HANDS[s]; stamp(L, spr(h, k, far, bone), h.at, hd, flip);
 }
 // the far forearm is stripped to radius and ulna: two thin bones with a gap, knuckled at both ends
 function bones(L, a, b) {
@@ -451,11 +454,15 @@ function smear(L, pts, ws) {
 function drawArm(L, kind, A, B, Cc, far, o = {}) {
   const k = KINDS[kind], fl = k.flesh, sw = o.sw || 0, bias = far ? -0.24 : 0;
   if (kind === 'walker') {
-    if (far) seg(L, A, B, k.aw[0] - 0.6, k.aw[1], k.cloth, bias);
-    else { // the shoulder is bare; what is left of the sleeve hangs off the elbow in strips
-      seg(L, A, B, k.aw[0], k.aw[1], fl, 0); const m = [lerp(A[0], B[0], 0.45), lerp(A[1], B[1], 0.45)]; seg(L, m, B, k.aw[0] + 0.4, k.aw[1] + 1.2, k.cloth, -0.05);
-      if (!o.bare) { strip(L, [B[0] - 1, B[1] + 1], 2.2, 6, sw, k.cloth, 3); strip(L, [B[0] + 1.5, B[1] + 1], 1.6, 3.5, sw * 0.7, k.cloth, 5); }
-    }
+    const u = unit(A, B), cuff = add(A, u, 5);
+    // A bloodied shirt sleeve over the deltoid and a bare elbow.
+    seg(L, A, B, k.aw[0], k.aw[1], fl, bias);
+    ribbon(L, [A, add(A, u, 2), cuff], [6, 6.6, 5.2], (s, t, x, y, nx, ny) => {
+      if (t > 3.4 && s < .15) return Z.rot[s > -.5 ? 2 : 1];
+      const light = lit(s, -nx, ny) + bias;
+      return tone(Z.gambeson, light, t > 4.6 ? -1 : 0);
+    });
+    if (!far && !o.bare) strip(L, add(cuff, [-2, 0]), 1.8, 4, sw, Z.gambeson, 3);
   } else if (kind === 'mourner') seg(L, A, B, k.aw[0] + 0.6, k.aw[1], k.cloth, bias);
   else seg(L, A, B, k.aw[0], k.aw[1], k.cloth, bias - 0.04);
   if (far) bones(L, B, Cc);
@@ -474,8 +481,16 @@ function drawArm(L, kind, A, B, Cc, far, o = {}) {
 function drawLeg(L, kind, A, B, Cc, far, o = {}) {
   const k = KINDS[kind], fl = k.flesh, boots = kind === 'guard', bias = far ? -0.24 : 0;
   if (boots) { seg(L, A, B, k.lw[0], k.lw[1], k.leg, bias); seg(L, B, Cc, k.lw[2], k.lw[3], Z.boot, bias); const u = unit(B, Cc); ribbon(L, [add(B, u, 0.5), add(B, u, 2.5)], [k.lw[2] + 1.8, k.lw[2] + 1.4], cyl(Z.boot, { bias: bias + 0.14 }), { flat: true }); }
-  else if (kind === 'walker') { seg(L, A, B, k.lw[0], k.lw[1], k.cloth, bias - 0.1); seg(L, B, Cc, k.lw[2], k.lw[3], fl, bias); if (!far && !o.toe) strip(L, [B[0] - 1.5, B[1]], 2.4, 4, o.sw || 0, k.cloth, 11); }
-  else { seg(L, A, B, k.lw[0], k.lw[1], fl, bias - 0.1); seg(L, B, Cc, k.lw[2], k.lw[3], fl, bias); }
+  else if (kind === 'walker') {
+    seg(L, A, B, k.lw[0], k.lw[1], k.cloth, bias - 0.1);
+    seg(L, B, Cc, k.lw[2], k.lw[3], fl, bias);
+    if (!far && !o.toe) {
+      strip(L, [B[0] - 1.5, B[1]], 2.4, 4, o.sw || 0, k.cloth, 11);
+      const shin = unit(B, Cc), ridge = [shin[1], -shin[0]];
+      L.line(...add(add(B, shin, 2), ridge), ...add(add(B, shin, 6), ridge), fl[4]);
+      L.line(...add(B, shin, 1), ...add(B, shin, 3), Z.rot[2]);
+    }
+  } else { seg(L, A, B, k.lw[0], k.lw[1], fl, bias - 0.1); seg(L, B, Cc, k.lw[2], k.lw[3], fl, bias); }
   // the Gate Corpse's legs carry a lit front edge so they hold against a dark wall
   if (boots && !far) { const R = (x, y) => (y < B[1] - 0.5 ? k.leg[3] : Z.boot[4]);
     if (Math.abs(A[1] - Cc[1]) >= Math.abs(A[0] - Cc[0])) { for (let y = 0; y < L.h; y++) { let x = L.w - 1; while (x >= 0 && !L.a(x, y)) x--; if (x > 0 && L.a(x - 1, y)) L.px(x, y, R(x, y)); } }
@@ -531,8 +546,13 @@ const arrows = (L, at, lean) => { for (const [u, a, n] of [[17, -50, 14], [12, -
 // o: clip (hide what is under the floor), dissolve 0..1, noHead, noNear (near arm gone), lower (legs and pelvis only)
 export function drawZombie(kind, pose, o = {}) {
   const k = KINDS[kind], p = { ...k.base, ...pose }, d = k.d, F = new Frame(184, 156, 80, 124), g = solve(k, p), T = (q) => F.P(q), sw = p.sway || 0, sepC = k.cloth[0];
-  const arm = (L, a, far) => drawArm(L, kind, T(a.sh), T(a.el), T(a.hand), far, { sw, hand: far ? p.hf : p.hn });
-  const leg = (L, a, far) => drawLeg(L, kind, T(a.root), T(a.knee), T(a.ankle), far, { sw, pitch: a.pitch, drag: a.drag, toe: p.toeUp ? [0.12, -0.99] : undefined });
+  // The walker keeps the long human arms, half-stripped bones and
+  // neck poses of the burial rig, including the detached parts.
+  const kit = kind === 'walker' ? null : harness(F, g, p, T);
+  if (kind === 'walker' && p.recast) F.recast = true;
+  if(!o.lower)kit?.back();
+  const arm = (L, a, far) => kit ? kit.arm(L,a,far) : drawArm(L, kind, T(a.sh), T(a.el), T(a.hand), far, { sw, hand: far ? p.hf : p.hn });
+  const leg = (L, a, far) => kit ? kit.leg(L,a,far) : drawLeg(L, kind, T(a.root), T(a.knee), T(a.ankle), far, { sw, pitch: a.pitch, drag: a.drag, toe: p.toeUp ? [0.12, -0.99] : undefined });
   const at = (u, v) => T(g.at(u, v));
   if(!o.lower && !o.noHead && kind==='mourner' && !p.pool)F.part(L=>{
     const deep=[Z.shroud[0],Z.shroud[0],Z.shroud[1],Z.shroud[2],Z.shroud[3]];
@@ -575,8 +595,8 @@ export function drawZombie(kind, pose, o = {}) {
   if (o.lower) { // what is left standing when the top is gone: the cut, wet, and a nub of spine
     F.part((L) => { const c = T(add(g.hip, g.u1, 2.5)), w = k.tw[0] / 2; L.ellipse(c[0], c[1], w, 2.2, (x, y, u, v) => (v < -0.1 ? (Math.abs(u) < 0.7 ? BL[3] : BL[2]) : Z.rot[0])); L.rect(Math.round(c[0]) - 1, Math.round(c[1]) - 4, 2, 4, Z.bone[2]); L.px(Math.round(c[0]), Math.round(c[1]) - 5, Z.bone[3]); L.px(Math.round(c[0]) - 1, Math.round(c[1]) - 3, Z.bone[1]); }, { sep: sepC });
   } else {
-    F.part((L) => drawTorso(L, kind, at, { sw, occ: (x, y) => F.img.a(x, y) }), { sep: sepC, sepAll: true });
-    if(kind==='guard')F.part(L=>{
+    F.part((L) => kit ? kit.chest(L) : drawTorso(L, kind, at, { sw, occ: (x, y) => F.img.a(x, y) }), { sep: sepC, sepAll: true });
+    if(!kit&&kind==='guard')F.part(L=>{
       for(let j=0;j<4;j++){
         const h=14-j*2.4;
         seg(L,at(h,-1),at(h-1.8,5),3,2.8,Z.boot);
@@ -584,7 +604,7 @@ export function drawZombie(kind, pose, o = {}) {
       }
     });
     // The Mourner wears the brass wake chain. The Gravewalker's split coat exposes a rib cage.
-    if(kind==='guard')F.part(L=>{
+    if(!kit&&kind==='guard')F.part(L=>{
       // Corroded mail, brass baldric and the split breastplate.
       for(let j=0;j<4;j++){
         const h=15-j*2.5;
@@ -594,7 +614,7 @@ export function drawZombie(kind, pose, o = {}) {
       const [x,y]=at(11,0).map(Math.round);
       L.rect(x-1,y-1,3,3,Z.rust[4]);L.px(x,y,Z.rust[1]);
     });
-    if(kind!=='guard')F.part(L=>{
+    if(!kit&&kind!=='guard')F.part(L=>{
       if(kind==='mourner'){
         for(const side of [-1,1]){
           seg(L,at(18,side*4),at(14,side*4.6),3,2.5,Z.shroud);
@@ -603,37 +623,43 @@ export function drawZombie(kind, pose, o = {}) {
         const [x,y]=at(10,1).map(Math.round);
         L.rect(x-1,y,3,4,Z.rust[2]);L.rect(x,y,2,3,Z.rust[4]);L.px(x,y+1,VOID);
         for(let i=0;i<3;i++)seg(L,at(8-i*2,-3),at(8-i*2,3),1,1,Z.shroud,-.2);
-      }else{
-        seg(L,at(15,-3),at(10,3),4,3,Z.ragB);
-        for(let i=0;i<3;i++){
-          const h=12-i*2.2;
-          seg(L,at(h,-3.6),at(h-.8,3.6),1.6,1.5,Z.bone,-.08);
-        }
-        seg(L,at(5,-4),at(4,4),2.6,2,Z.boot);
-        const [x,y]=at(5,2).map(Math.round);
-        L.rect(x-1,y,3,2,Z.rust[3]);
+      } else {
+        // Remnant of the grave shirt across the shoulder blades.
+        // Broken lower edge leaves the three ribs in drawTorso exposed.
+        const linen = Z.gambeson;
+        ribbon(L, [at(3, -3), at(8, -4), at(13, -4), at(16, -2)], [2, 4, 5, 4],
+          (s, u) => linen[s > .55 ? 0 : s > .1 ? 1 : s > -.55 ? 2 : 3]);
+        const a = at(14, -4), b = at(11, -2);
+        L.line(...a, ...b, Z.rot[2]);
+        L.line(...at(14, -3), ...at(10, -1), Z.rot[1]);
+        ribbon(L, [at(4, -4), at(3, 0), at(3, 4)], [2, 2.4, 1.6], cyl(Z.boot));
+        const [x, y] = at(3, 2).map(Math.round);
+        L.rect(x - 1, y, 3, 2, ENV.bronze[4]);
+        L.px(x, y, ENV.bronze[6]);
       }
     });
-    const hd = HEADS[kind][p.head] || HEADS[kind].level, hq = add(add(g.neck, g.u2, 2.6), [p.hx || 0, p.hy || 0]);
+    const face = kind === 'walker' && p.head === 'shut' ? 'level'
+      : kind === 'walker' && p.head === 'level' && (p.jaw >= 3 || (p.lean >= 64 && !p.eyeOff)) ? 'bite' : p.head;
+    const hd = HEADS[kind][face] || HEADS[kind].level, hq = add(add(g.neck, g.u2, 2.6), [p.hx || 0, p.hy || 0]);
     if (o.pierced) F.part((L) => { const q = at(d.T * 0.62, 1.5), x = Math.round(q[0]), y = Math.round(q[1]); L.rect(x - 1, y - 1, 3, 3, Z.rot[0]); L.rect(x, y - 1, 2, 2, BL[2]); L.px(x, y, BL[3]); L.px(x, y + 2, BL[2]); L.px(x, y + 3, BL[1]); });
     const headPart = () => {
       if (!o.noHead) {
         F.part((L) => seg(L, T(add(g.neck, g.u2, -1.5)), T(hq), k.neck + 0.6, k.neck, kind === 'walker' ? k.flesh : k.cloth, -0.18));
-        F.part((L) => { stamp(L, spr(hd, k), hd.at, T(hq)); if (p.eyeOff) L.recolor((c) => (c === k.eye || c === k.eye2 ? VOID : c)); }, { sep: INK, sepAll: true });
+        F.part((L) => { if(kit)return kit.head(L,T(hq));stamp(L, spr(hd, k), hd.at, T(hq)); if (p.eyeOff || (kind === 'walker' && p.head === 'shut')) L.recolor((c) => (c === k.eye || c === k.eye2 ? INK : c)); }, { sep: INK, sepAll: true });
         if (p.helm) F.part((L) => { const h = HELM[p.helm.s || 'up']; stamp(L, spr(h, k), h.at, T([p.helm.x, -p.helm.y])); }, { sep: INK, sepAll: true });
       } else F.part((L) => { seg(L, T(add(g.neck, g.u2, -1.5)), T(add(g.neck, g.u2, 1.4)), k.neck + 0.6, k.neck, kind === 'walker' ? k.flesh : k.cloth, -0.18); wound(L, T(add(g.neck, g.u2, 2.4)), [g.u2[0], g.u2[1]], 4); }, { sep: sepC });
     };
     // a body lying on its face keeps its head: the skull is drawn over the arm that lies beside it
     if (!p.headOver) headPart();
     if (!o.noNear) { if (g.haft && !o.noHaft) F.part((L) => haft(L, T(g.armN.hand), g.haft.a, g.haft.g), { sep: INK });
-      F.part((L) => { arm(L, g.armN, false); if(kind==='walker'){const hand=T(g.armN.hand);for(let j=-1;j<=1;j++){const kn=add(hand,[3+j,2*j]);seg(L,add(hand,[0,j]),kn,1.8,1.5,Z.bone);seg(L,kn,add(kn,[1,2]),1.3,1,Z.bone);}} if (kind === 'guard') spaulder(L, T(add(g.armN.sh, g.u2, 0.5))); }, { sep: sepC, sepAll: true }); }
+      F.part((L) => { arm(L, g.armN, false); if (kind === 'guard') spaulder(L, T(add(g.armN.sh, g.u2, 0.5))); }, { sep: sepC, sepAll: true }); }
     else F.part((L) => { const u = unit([0, 0], add(dir(20), g.f2, -0.6)), a = T(g.armN.sh), b = add(a, u, 3); seg(L, a, b, k.aw[0], k.aw[0] - 0.4, kind === 'walker' ? k.flesh : k.cloth, 0); wound(L, add(b, u, 1.4), u, 4); }, { sep: sepC });
     if (p.headOver) headPart();
     if (p.smear) F.part((L) => { for (const m of p.smear) smear(L, m.pts.map((q) => T([q[0], -q[1]])), m.w); });
   }
   if (o.clip !== false) for (let y = F.oy; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
   if (o.dissolve) { const dd = o.dissolve; for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) if (bayer(x >> 1, y >> 1) * 0.6 + hash(x >> 2, y >> 2, 3) * 0.4 < dd) F.img.px(x, y, 0); }
-  F.finish();
+  F.finish({ selout: kind !== 'walker' });
   if (o.clip !== false) for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
   F.g = g;
   return F;
@@ -1121,7 +1147,9 @@ export function bakeZombies(atlas = new Atlas(1024)) {
       if (name.startsWith('death')) { m.spurt = []; m.down = an.down; m.lieX = an.lieX; if (an.clang) m.clang = an.clang; }
       an.frames.forEach((fr) => {
         const id = JSON.stringify([fr.p, fr.o || 0]); let hit = seen.get(id);
-        if (!hit) { const F = drawZombie(kind, fr.p, { clip: true, ...(fr.o || {}) }), key = `z_${kind}_${n++}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy }); const g = F.g, q = name === 'death_noarm' ? g.armN.sh : name === 'death' ? g.at(k.d.T * 0.62, 1) : add(g.neck, g.u2, 1); hit = { key, img: F.img, ox: F.ox, oy: F.oy, q: [Math.round(q[0]), Math.round(q[1])], up: [g.u2[0], g.u2[1]] }; seen.set(id, hit); }
+        if (!hit) { const F = drawZombie(kind, fr.p, { clip: true, ...(fr.o || {}) }), key = `z_${kind}_${n++}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
+          register(atlas,F,{...k.base,...fr.p},q=>drawZombie(kind,q,{clip:true,...fr.o}));
+          const g = F.g, q = name === 'death_noarm' ? g.armN.sh : name === 'death' ? g.at(k.d.T * 0.62, 1) : add(g.neck, g.u2, 1); hit = { key, img: F.img, ox: F.ox, oy: F.oy, q: [Math.round(q[0]), Math.round(q[1])], up: [g.u2[0], g.u2[1]] }; seen.set(id, hit); }
         m.frames.push(hit.key); if (m.spurt) m.spurt.push([hit.q[0], hit.q[1], +hit.up[0].toFixed(2), +hit.up[1].toFixed(2)]);
         preview.push({ img: hit.img, ox: hit.ox, oy: hit.oy, kind, anim: name });
       });
@@ -1129,7 +1157,11 @@ export function bakeZombies(atlas = new Atlas(1024)) {
     }
     bakeGibs(atlas, meta, kind, preview);
   }
-  return { atlas, meta, preview };
+  // The room tint is applied to one image, including all three new attacks.
+  const extra = orders(atlas, {kinds:meta});
+  atlas.items.push(...extra.atlas.items);
+  atlas.maxW = 1024;
+  return { atlas, meta, preview, techniques:extra.meta.kinds };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('zombie.mjs')) {

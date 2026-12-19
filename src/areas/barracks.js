@@ -71,7 +71,7 @@ const ROOM = {
   // The Parade Gate: the way out of the ward to the Castle Approach. The portcullis gallery on its chains over the
   // roadway, one stair to it; a crossbow on the gallery over the shield in the gate.
   barracks_3(r, K) {
-    B(K, 'bk_gate_ruts', 'bk_ceil_gate', 'bk_gate_rusticated'); K.air(1, 2, 38, 22).solid(1, 2, 38, 4).up(3, 22, 9); hung(K, 12, 28, 14, 'bkp_chain_gallery', 5);
+    B(K, 'bk_gate_ruts', 'bk_ceil_gate', 'bk_gate_rusticated'); K.air(1, 2, 38, 22).solid(1, 2, 38, 4).up(4, 22, 9); hung(K, 13, 28, 14, 'bkp_chain_gallery', 5);
     back(K, 'bk_gate_rusticated', 'par_gatehouse');
     K.prop('sc_f_sentry_box', 16, 23).prop('sc_f_sentry_box', 32, 23).prop('sc_w_banner_bracket', 34, 14).prop('sc_w_lantern_bracket', 6, 17).prop('sc_w_lantern_bracket', 36, 17).prop('extras/ex_wheel_ruts', 24, 23).prop('sc_f_cresset', 14, 14);
     K.candles(23, 37);
@@ -93,7 +93,7 @@ const ROOM = {
   barracks_5(r, K) {
     B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_officers_chipped'); K.air(1, 2, 38, 22).solid(1, 14, 16, 14).down(17, 14, 9); ladder(K, 8, 14); trap(r, 30);
     back(K, 'bk_officers_chipped', 'par_officers_row');
-    K.prop('sc_w_banner_bracket', 6, 22).prop('sc_w_banner_bracket', 34, 14).prop('sc_f_flag_chest', 13, 23).prop('sc_f_lectern', 9, 23).prop('sc_w_lantern_bracket', 28, 12).prop('extras/ex_timber_post', 2, 23).prop('extras/ex_timber_post', 15.5, 23);
+    K.prop('sc_w_banner_bracket', 6, 22).prop('sc_w_banner_bracket', 34, 14).prop('sc_f_flag_chest', 13, 23).prop('sc_f_lectern', 9, 23).prop('sc_w_lantern_bracket', 28, 12).prop('extras/ex_timber_post', 5, 23).prop('extras/ex_timber_post', 15.5, 23);
     K.candles(23, 6, 37);
   },
   // The Long Barrack Room: bunks under a low ceiling, the trap up from the yard at its east end, and at the west the
@@ -138,7 +138,7 @@ const ROOM = {
   barracks_9(r, K) {
     B(K, 'bk_guard_slabs', 'bk_ceil_kingpost', 'bk_stone_flemish'); K.air(1, 2, 38, 47);
     K.down(6, 36, 12).solid(1, 36, 5, 36).up(6, 35, 13).solid(19, 23, 38, 23);                             // two flights: up the west wall to a landing, back east to the bell chamber
-    K.pole(22.8, 17, 23, RAIL).pole(31.4, 17, 23, RAIL).plat(23, 31, 20, 'bkp_bell_frame_deck').solid(1, 17, 22, 17); ladder(K, 2, 17);   // past the bell, up its frame onto the ringers' gallery, and the postern's ladder
+    K.pole(22.8, 17, 23, RAIL).pole(31.4, 17, 23, RAIL).plat(23, 31, 20, 'bkp_bell_frame_deck').solid(1, 17, 22, 17); ladder(K, 3, 17);   // past the bell, up its frame onto the ringers' gallery, and the postern's ladder
     trap(r, 20, 'bkp_loft_trap_ladder_step');
     K.wall('bk_stone_flemish', 0, 0, 39, 49, 0.68);
     K.prop('large/lg_bell_frame', 31, 23, { dim: 0.3 }).hang('sc_c_bell_rope', 34, 2).prop('sc_f_drum_stool', 36, 23).prop('sc_w_barred_slit', 34, 30).prop('sc_w_barred_slit', 12, 8).prop('sc_w_timetable', 30, 42).prop('sc_f_kitbag_pair', 28, 48).prop('sc_w_rush_bracket', 36, 42).prop('sc_w_rush_bracket', 36, 12).prop('extras/ex_cobweb_corner', 2, 38)
@@ -187,7 +187,7 @@ const ROOM = {
     K.solid(30, 14, 38, 15).up(16, 27, 14).solid(1, 28, 15, 29).down(16, 28, 20); ladder(K, 32, 14); trap(r, 8);
     K.wall('bk_officers_chipped', 0, 0, 39, 49, 0.66).band('par_officers_row', 1, 38, 48, { dim: 0.5 });
     K.prop('sc_w_banner_bracket', 8, 22).prop('sc_w_banner_bracket', 24, 10).prop('sc_w_banner_bracket', 28, 38).prop('sc_w_lantern_bracket', 12, 40).prop('sc_w_lantern_bracket', 34, 9)
-      .prop('extras/ex_gate_pier', 37, 48).prop('extras/ex_gate_pier', 37, 41).prop('extras/ex_gate_pier', 37, 34).prop('extras/ex_gate_pier', 37, 27).prop('extras/ex_gate_pier', 37, 23).prop('extras/ex_gate_pier', 2, 48).prop('extras/ex_gate_pier', 2, 41).prop('extras/ex_gate_pier', 2, 37).prop('extras/ex_gate_pier', 14.5, 48).prop('extras/ex_gate_pier', 14.5, 41).prop('extras/ex_gate_pier', 14.5, 37);
+      .prop('extras/ex_gate_pier', 35, 48).prop('extras/ex_gate_pier', 37, 41).prop('extras/ex_gate_pier', 37, 34).prop('extras/ex_gate_pier', 37, 27).prop('extras/ex_gate_pier', 37, 23).prop('extras/ex_gate_pier', 2, 48).prop('extras/ex_gate_pier', 2, 41).prop('extras/ex_gate_pier', 2, 37).prop('extras/ex_gate_pier', 14.5, 48).prop('extras/ex_gate_pier', 14.5, 41).prop('extras/ex_gate_pier', 14.5, 37);
     K.candles(48, 3, 30);
     K.ent('chest', 3, 28, { item: 'gold', id: r.id });
     K.foe('redhalberd', 24, 48);

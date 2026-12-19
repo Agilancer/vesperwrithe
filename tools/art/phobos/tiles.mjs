@@ -6,7 +6,7 @@
 import { Img, hash, rng, clamp } from '../px.mjs';
 import { ENV as E, ARMS as AR, ZOMBIE as Z } from '../palette.mjs';
 import { idx, bellDevice } from '../env.mjs';
-import { Tex, courses, cells, coursedP, weather, paint, vary3, wpx, Shape, render, edgeSet, ledgeSet, stairSet, doorSet, colSet, crackTile, crumbleTile, strut, corbel, chainV, chainS, flame, brazier, barrelUp, crate, skull, boneH, ol } from '../tiles.mjs';
+import { Tex, courses, cells, coursedP, weather, paint, vary3, wpx, Shape, render, edgeSet, ledgeSet, stairSet, doorSet, DOOR, colSet, crackTile, crumbleTile, strut, corbel, chainV, chainS, flame, brazier, barrelUp, crate, skull, boneH, ol } from '../tiles.mjs';
 import { LOOK } from './looks.mjs';
 import { house, wallTex, windowAt, doorAt, roof, chimney, banner, washing, boneBand, slit, HMAX } from './house.mjs';
 
@@ -214,7 +214,7 @@ export function bakeDistrict(id) {
     : stairSet({ tread: [lip[0], lip[1], lip[2]], body: (x, y, k, i, ly) => idx(R, ly === 3 ? 4 : 3), joint: R[1] });
   put('up', stairs.up); put('dn', stairs.dn);
   const doors = doorSet({ R: St, b: sb, rb: sb, tb: 0, lb: sb, ring: 7, vous: 5 });
-  put('doorW', doors.doorW, 0, 96); put('doorE', doors.doorE, 32, 96);
+  put('doorW', doors.doorW, 0, DOOR.H); put('doorE', doors.doorE, DOOR.W, DOOR.H);
   const cols = L.timber ? colSet({ R: L.timber[0], b: L.timber[1] + 1, w: 12, kind: 'post' }) : colSet({ R: St, b: sb - 1, w: 14, kind: 'square' });
   put('col', cols.col); put('colTop', cols.colTop); put('colBase', cols.colBase);
   // bare earth (a burnt plot, a physic bed, a tan-yard, the graves): the only ground the dead come up out of. Four

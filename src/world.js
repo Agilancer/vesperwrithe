@@ -1,10 +1,12 @@
+import { prepared, skyline, furnish } from './landmarks.js';
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
-import { composeKit, kitReady, drawKitSky } from './areakit.js';
+import { composeKit, kitReady, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp } from './areakit.js';
+import { leafOf } from './doorkinds.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -69,7 +71,8 @@ export function enterRoom(id) {
 // A room painted before its area's props had loaded is painted again once they have (main.js calls this every tick);
 // it hands back the new flames to light.
 export function decoReady() {
-  const a = G.art; if (a && a.kitWait) { if (!kitReady(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
+  const a = G.art; if (a && a.plateWait) { if (!prepared(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
+  if (a && a.kitWait) { if (!kitReady(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
   if (!a || !a.decoWait || !need(a.decoWait)) return null;
   G.art = composeRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
 }
@@ -96,6 +99,7 @@ export function composeRoom(r) {
   const S = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return true; const i = y * W + x, m = r.bm[i]; if (m === 2) return locked.has(i); if (m === 1 || m === 3) return false; if (m === 4 && broken) return false; return r.g[i] === T.SOLID; };
   const Sx = (x, y) => S(x, y) || (x >= 0 && x < W && y >= 0 && y < H && (r.g[y * W + x] === T.UP || r.g[y * W + x] === T.DOWN));
   const out = { w: pw, h: ph, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: [], gen: true };
+  if (!prepared(r)) out.plateWait = true;
   const kinds = (A && has('q0l') && themeMeta(r.theme).plats) || null;   // the area's other kinds of ledge (tools/art/plats.mjs)
   if (!A && isLazy(at) && !need(at)) { out.decoWait = at; return out; }   // a lazy tileset not in yet: painted again when it is
   // the area's own props (tools/art/deco/<theme>.mjs, a lazy atlas): placed once per room, painted when they are in
@@ -108,6 +112,8 @@ export function composeRoom(r) {
   for (const f of own) if (!need(f.atlas)) out.decoWait = out.decoWait || f.atlas;
   own = own.filter((f) => ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
+  // pieces of an area library the room editor has set in this room (src/roomedits.js, src/areakit.js): painted once they are in
+  let kp = []; if (r.props && r.props.length) { if (!kitReady(r)) out.kitWait = true; kp = kitProps(r); propLights(kp, out); }
   const ownIn = (f, sx, sw) => { const fr = ART.atlases[f.atlas].frames[f.k], x0 = f.flip ? f.x - (fr.w - fr.ox) : f.x - fr.ox; return x0 + fr.w >= sx && x0 <= sx + sw; };
   // woods: which variant of a lip or a bough's middle each column takes, row by row: hashed (no order the eye can
   // follow, and a ledge over another not its copy), and never the same as the column before it
@@ -122,6 +128,7 @@ export function composeRoom(r) {
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false;
     // the back wall
     const bp = patternOf(at, r.backF || 'back'); b.fillStyle = bp || '#1a1730'; b.fillRect(0, 0, sw, ph);   // a room may take another back wall of its tileset (indoors in a land of streets)
+    furnish(b, r, sx);
     for (const f of own) if (f.layer !== 'front' && f.layer !== 'over' && ownIn(f, sx, sw)) draw(b, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // core: an arena's set pieces
     // columns and furnishings, only where they stand clear of the masonry
     const clear = (x0, y0, x1, y1) => { for (let y = Math.floor(y0 / TILE); y <= Math.floor((y1 - 1) / TILE); y++) for (let x = Math.floor(x0 / TILE); x <= Math.floor((x1 - 1) / TILE); x++) if (S(x, y)) return false; return true; };
@@ -141,10 +148,12 @@ export function composeRoom(r) {
     }
     // the area's props on the back wall and the floor (src/world.js placeDeco), over the furnishings and under the masonry
     for (const d of deco) if (d.layer !== 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(out.hearths ? t : b, dk, d.k, d.x - sx, d.y);
-    if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) || own.some((o) => o.layer === 'front' && ownIn(o, sx, sw))) {
+    for (const p of kp) if (propLayer(p) === 'back') putProp(out.hearths ? t : b, p, sx);
+    if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) || own.some((o) => o.layer === 'front' && ownIn(o, sx, sw)) || kp.some((p) => propLayer(p) === 'front')) {
       const fc = canvasFor(sw, ph), f = fc.getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0, 0, sw, ph);
       for (const d of deco) if (d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(f, dk, d.k, d.x - sx, d.y);
       for (const o of own) if (o.layer === 'front' && ownIn(o, sx, sw)) draw(f, o.atlas, o.k, o.x - sx, o.y, !!o.flip);   // core
+      for (const p of kp) if (propLayer(p) === 'front') putProp(f, p, sx);
       out.img.front[out.layers.back.length] = fc; out.layers.front[out.layers.back.length] = 'c';
     }
     // the masonry: the fill texture over every solid cell, then its exposed edges and corners
@@ -187,9 +196,9 @@ export function composeRoom(r) {
       for (const f of own) { if (f.layer === 'front' || f.layer === 'over' || (f.z ?? 0) < 2 || !ownIn(f, x, w)) continue; const fr = ART.atlases[f.atlas].frames[f.k]; if (f.y - fr.oy > y + h || f.y - fr.oy + fr.h < y) continue; draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip); }
       t.restore(); }
     for (const f of own) if (f.layer === 'over' && ownIn(f, sx, sw)) draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // woods: set pieces that stand in front of the ground's lip
+    for (const p of kp) if (propLayer(p) === 'mid') putProp(t, p, sx);   // a piece on the masonry, in front of it
     // doorways: an arch over each, at the inner face of its wall
-    for (const d of r.doors) { if (d.bare) continue; const west = d.x <= 0, fl = d.y + d.h, inner = r.inner;   // a bare way (one street into the next) has no arch   // a shaft's walls stand in from the room's ends (src/castle.js)
-      const x = west ? (inner ? inner[0] * TILE : TILE) - 16 : (inner ? inner[1] * TILE : (W - 1) * TILE) + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }
+    for (const d of r.doors) doorArch(t, at, r, d, sx);
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
   return out;
@@ -229,7 +238,8 @@ function placeDeco(r, dm, S) {
   const take = (x0, y0, x1, y1) => { for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) busy[y * W + x] = 1; };
   const open = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.g[y * W + x] === T.AIR && !r.bm[y * W + x] && !busy[y * W + x];
   const ground = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.g[y * W + x] === T.SOLID && S(x, y);
-  for (const d of r.doors) take(Math.floor(d.x / TILE) - 3, Math.floor(d.y / TILE) - 1, Math.floor((d.x + d.w) / TILE) + 3, Math.floor((d.y + d.h) / TILE));
+  for (const d of r.doors) { take(Math.floor(d.x / TILE) - 3, Math.floor(d.y / TILE) - 2, Math.floor((d.x + d.w) / TILE) + 3, Math.floor((d.y + d.h) / TILE));
+    const l = leafOf(r, d); if (l) take(Math.floor((l.hinge + (l.dir > 0 ? -4 : -l.D - 20)) / TILE), Math.floor(d.y / TILE) - 2, Math.floor((l.hinge + (l.dir > 0 ? l.D + 20 : 4)) / TILE), Math.floor((d.y + d.h) / TILE)); }   // and where its door stands and swings (a shaft's doors hang at its inner walls)
   for (const q of r.liquids || []) take(q.x0 - 1, q.y0 - 6, q.x1 + 1, q.y1);
   for (const g of r.rings || []) take(Math.floor(g.x / TILE) - 2, Math.floor(g.y / TILE) - 2, Math.floor(g.x / TILE) + 2, Math.floor(g.y / TILE) + 2);
   for (const e of r.ents) { const x = Math.floor(e.x / TILE), y = Math.floor(e.y / TILE), c = e.type === 'candle' ? 1 : 2; take(x - c, y - 4, x + c, y); }   // a candle stand is narrow
@@ -325,7 +335,7 @@ export function drawSky(ctx, cx, cy) {
     for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
     if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
     G.moonSX = null;
-    for (const L of G.room.wsky.L) { const s = S[L.s]; if (!s) continue; const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - L.y + lift * (L.p || 0));
+    for (const L of G.room.wsky.L) { const s = S[L.s]; if (!s) continue; const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
       if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); ctx.drawImage(s.img, x - (s.w >> 1), y - (s.h >> 1)); G.moonSX = x; }
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
@@ -355,5 +365,6 @@ export function drawFore(ctx, cx, cy) {
   for (let k = x; k < G.ww; k += span) ctx.drawImage(f.img, k, y);
 }
 export function drawLayer(ctx, k, cx, cy) {
+  if (k === 'back') skyline(ctx,G.room,G.ww,G.wh,cx,cy);
   const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
 }

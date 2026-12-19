@@ -1,3 +1,4 @@
+import { prepared, furnish } from './landmarks.js';
 // Designed rooms painted from an area's own art library (assets/<area>/<group>/<key>.png + manifest.json, painted by
 // tools/art/<area>/; docs/<AREA>_ART.md). A room laid out by hand (src/areas/<area>.js) carries, beside its collision grid:
 //   r.skin   { fill, floor, ceil, depth }   surfaces of the masonry he can touch: its body, its walked tops, its soffits
@@ -12,6 +13,7 @@ import { propFires, bandFires } from './hearths.js';
 import { ART, draw, canvasOf, need, atlasMeta } from './assets.js';
 import { TILE, T } from './rooms.js';
 import { G } from './state.js';
+import { GEN } from './doorkinds.js';
 
 const LIBS = {}, INK = '#140d1f';
 function libOf(area) {
@@ -35,6 +37,24 @@ function dimmed(ref, area, t) {
   return (L.dim[key] = c);
 }
 export const kitPic = dimmed;   // tools/overview.mjs
+// ---- a room's pieces (r.props), shared by the designed rooms below and by the rooms grown from the plan when the room
+// editor has set pieces in them (src/world.js composeRoom, src/roomedits.js)
+// each piece with its manifest entry and its picture (only those that are in)
+export function kitProps(r) { const area = r.theme; return (r.props || []).map((p) => ({ ...p, m: meta(p.ref, area), im: p.dim ? dimmed(p.ref, area, p.dim) : pic(p.ref, area) })).filter((p) => p.m && p.im); }
+// where a piece's picture goes: its top left corner
+export const propAt = (p) => { const a = p.m.anchor || [p.m.w >> 1, p.m.h], x0 = Math.round(p.x - (p.flip ? p.m.w - a[0] : a[0])), y0 = Math.round(p.at === 'top' ? p.y : p.y - a[1]); return [x0, y0]; };
+export const propLayer = (p) => p.layer || p.m.layer || 'back';
+// its flames, lit; its fire bed, a live hearth
+export function propLights(props, out) {
+  for (const p of props) { const [x0, y0] = propAt(p); for (const [fx, fy] of p.m.flames || []) out.lights.push({ x: x0 + (p.flip ? p.m.w - 1 - fx : fx), y: y0 + fy - 12 }); }
+  for (const p of props) {
+    const bed = propFires[p.ref.split(':').pop()]; if (!bed) continue;
+    const [x0, y0] = propAt(p), [dx, dy, w, h, rise] = bed;
+    (out.hearths ||= []).push({ x: x0 + (p.flip ? p.m.w - 1 - dx : dx), y: y0 + dy, w, h, rise });
+  }
+}
+// a piece painted on a strip of the room that starts at sx (1024 px wide)
+export function putProp(c, p, sx) { const [x0, y0] = propAt(p); if (x0 + p.m.w < sx || x0 > sx + 1024) return; if (p.flip) { c.save(); c.translate(x0 - sx + p.m.w, y0); c.scale(-1, 1); c.drawImage(p.im, 0, 0); c.restore(); } else c.drawImage(p.im, x0 - sx, y0); }
 // every piece a room is painted from
 function refsOf(r) {
   const s = r.skin || {}, o = [];
@@ -46,12 +66,27 @@ function refsOf(r) {
   for (const k of Object.values(r.pl || {})) o.push('plats/' + k); if (s.plat) o.push('plats/' + s.plat);
   return o;
 }
-export function kitReady(r) { const a = r.theme; libOf(a); let ok = !!LIBS[a].man; for (const f of r.feats || []) if (f.atlas && atlasMeta(f.atlas) && !need(f.atlas)) ok = false; for (const ref of refsOf(r)) { if (!pic(ref, a)) ok = false; const [la] = split(ref, a); if (!libOf(la).man) ok = false; } return ok; }
+export function kitReady(r) { const a = r.theme; libOf(a); let ok = prepared(r) && !!LIBS[a].man; for (const f of r.feats || []) if (f.atlas && atlasMeta(f.atlas) && !need(f.atlas)) ok = false; for (const ref of refsOf(r)) { if (!pic(ref, a)) ok = false; const [la] = split(ref, a); if (!libOf(la).man) ok = false; } return ok; }
 
 const STR = ['#b8bec8', '#9198aa', '#6f758c', '#393a56', '#25253e'], STRY = [0, 1, 3, 10, 12, 13];
 const POLE = ['#30222a', '#8a6a4a', '#5c423e', '#30222a'];
 const pats = new WeakMap();
 const pattern = (ctx, im) => { let p = pats.get(im); if (!p) { p = ctx.createPattern(im, 'repeat'); pats.set(im, p); } return p; };
+
+// The arch of doorway d of a generated room, on the tiles layer: at the inner face of its end wall (a shaft's walls stand
+// in from the room's ends, src/castle.js: there the way runs on dark from the arch to the room's edge, as high as the
+// arch's own opening). A bare way (one street into the next) has none.
+export function doorArch(t, at, r, d, sx) {
+  if (d.bare) return; const A = ART.atlases[at], west = d.x <= 0, k = west ? 'doorW' : 'doorE', f = A && A.frames[k]; if (!f) return;
+  const W = r.w, fl = d.y + d.h, inner = r.inner, wall = west ? (inner ? inner[0] * TILE : TILE) : (inner ? inner[1] * TILE : (W - 1) * TILE);
+  const x0 = west ? 0 : wall + TILE, x1 = west ? wall - TILE : W * TILE, deep = ART.palette && ART.palette.ENV && ART.palette.ENV.deep;
+  if (x1 > x0 && deep) { const H = GEN.H; t.fillStyle = deep[0]; t.fillRect(x0 - sx, fl - H, x1 - x0, H); t.fillStyle = deep[2]; t.fillRect(x0 - sx, fl - 4, x1 - x0, 4); }
+  // under a ceiling lower than the arch's crown there is no arch: the lintel carries the masonry
+  const col = Math.floor(wall / TILE) + (west ? 0 : -1), low = r.at(col, Math.floor((fl - GEN.H - 9) / TILE)) === T.SOLID;
+  if (low) { t.save(); t.beginPath(); t.rect(0, fl - GEN.H - 8, 1024, GEN.H + 8); t.clip(); }
+  draw(t, at, k, wall + (west ? -16 : 16) - sx, fl);
+  if (low) t.restore();
+}
 
 export function composeKit(r, canvasFor) {
   const W = r.w, H = r.h, pw = W * TILE, ph = H * TILE, area = r.theme, at = 'tiles_' + area, A = ART.atlases[at], has = (n) => A && A.frames[n], save = G.save;
@@ -64,18 +99,12 @@ export function composeKit(r, canvasFor) {
   const slope = (x, y) => x >= 0 && x < W && y >= 0 && y < H && (r.g[y * W + x] === T.UP || r.g[y * W + x] === T.DOWN), Sx = (x, y) => S(x, y) || slope(x, y);
   const sk = r.skin || {}, depth = sk.depth ?? 2;
   const fillIm = sk.fill && dimmed('surfaces/' + sk.fill, area, sk.fillDim || 0), floorIm = sk.floor && pic('surfaces/' + sk.floor, area), ceilIm = sk.ceil && pic('surfaces/' + sk.ceil, area);
-  const props = (r.props || []).map((p) => ({ ...p, m: meta(p.ref, area), im: p.dim ? dimmed(p.ref, area, p.dim) : pic(p.ref, area) })).filter((p) => p.m && p.im);
-  const box = (p) => { const a = p.m.anchor || [p.m.w >> 1, p.m.h], x0 = Math.round(p.x - (p.flip ? p.m.w - a[0] : a[0])), y0 = Math.round(p.at === 'top' ? p.y : p.y - a[1]); return [x0, y0]; };
-  for (const p of props) { const [x0, y0] = box(p); for (const [fx, fy] of p.m.flames || []) out.lights.push({ x: x0 + (p.flip ? p.m.w - 1 - fx : fx), y: y0 + fy - 12 }); }
-  for (const p of props) {
-    const bed = propFires[p.ref.split(':').pop()]; if (!bed) continue;
-    const [x0, y0] = box(p), [dx, dy, w, h, rise] = bed;
-    (out.hearths ||= []).push({ x: x0 + (p.flip ? p.m.w - 1 - dx : dx), y: y0 + dy, w, h, rise });
-  }
+  const props = kitProps(r);
+  propLights(props, out);
   const own = (r.feats || []).filter((f) => f.atlas && ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
   const hasBandFire = r.bands?.some(q => bandFires[q.k]);
-  const put = (c, p, sx) => { const [x0, y0] = box(p); if (x0 + p.m.w < sx || x0 > sx + 1024) return; if (p.flip) { c.save(); c.translate(x0 - sx + p.m.w, y0); c.scale(-1, 1); c.drawImage(p.im, 0, 0); c.restore(); } else c.drawImage(p.im, x0 - sx, y0); };
+  const put = putProp;
   for (let sx = 0; sx < pw; sx += 1024) {
     const sw = Math.min(1024, pw - sx), bc = canvasFor(sw, ph), tc = canvasFor(sw, ph), b = bc.getContext('2d'), t = tc.getContext('2d');
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false; b.clearRect(0, 0, sw, ph); t.clearRect(0, 0, sw, ph);
@@ -98,6 +127,7 @@ export function composeKit(r, canvasFor) {
     b.restore();
     let above = hasBandFire ? t : b;
     above.save(); above.translate(-sx, 0); wallOn(true, above); above.restore();
+    furnish(above, r, sx);
     for (const f of own) if (f.layer !== 'front' && f.layer !== 'over') draw(above, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
     for (const q of r.poles || []) { const pc = q.c || POLE; pc.forEach((c, k) => { above.fillStyle = c; above.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { above.fillStyle = pc[3]; above.fillRect(q.x - 1 - sx, y, pc.length + 1, 2); } }   // scaffold standards, lashed
     for (const p of props) if ((p.layer || p.m.layer || 'back') !== 'front' && p.layer !== 'mid') {
@@ -136,7 +166,7 @@ export function composeKit(r, canvasFor) {
     }
     for (const p of props) if (p.layer === 'mid') put(t, p, sx);   // a piece that stands on the masonry, in front of it (a rail, a cap)
     for (const f of own) if (f.layer === 'over') draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
-    for (const d of r.doors) { if (d.bare) continue; const west = d.x <= 0, fl = d.y + d.h, x = west ? TILE - 16 : (W - 1) * TILE + 16; if (has(west ? 'doorW' : 'doorE')) draw(t, at, west ? 'doorW' : 'doorE', x - sx, fl); }
+    for (const d of r.doors) doorArch(t, at, r, d, sx);
     const i = out.layers.back.length;
     if (props.some((p) => (p.layer || p.m.layer) === 'front') || own.some((o) => o.layer === 'front')) {
       const fc = canvasFor(sw, ph), f = fc.getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0, 0, sw, ph);
@@ -151,6 +181,23 @@ export function composeKit(r, canvasFor) {
 
 // what lies behind a designed room: the night, then its layers far to near. A layer's foot stands L.y px over the foot of
 // the view when the camera is at the bottom of the room, and sinks as he climbs, by p of the climb.
+// Some old panoramas include a second opaque sky. Cut out the roofline
+// once, along the original parapet, so the moving moon remains visible.
+const cutSkies = new WeakMap();
+function roofline(im, ridge) {
+  if (!ridge) return im;
+  if (cutSkies.has(im)) return cutSkies.get(im);
+  const c = canvasOf(im.width, im.height), g = c.getContext('2d');
+  g.drawImage(im,0,0);
+  const [period, height, ...steps] = ridge;
+  for(let x=0;x<c.width;x++) {
+    let y=height;
+    for(const [a,b,v] of steps) if(x%period>=a && x%period<b) y=v;
+    g.clearRect(x,0,1,y);
+    if(y===54 && height===128) { g.fillStyle='#191933'; g.fillRect(x,63,1,5); }
+  }
+  cutSkies.set(im,c); return c;
+}
 export function drawKitSky(ctx, cx, cy) {
   const r = G.room, S = ART.sky, N = S.woods_night || S.night;   // the night with no moon in it: the room hangs its own, once
   if (!r.par || !r.par.length || r.fog) { ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, G.ww, G.wh); }
@@ -167,7 +214,7 @@ export function drawKitSky(ctx, cx, cy) {
   { const M = S.woods_moonS || S.woods_moon, mo = r.moon || [0.72, 58]; if (M) ctx.drawImage(M.img, Math.round(mo[0] * G.ww - cx * 0.02 - (M.w >> 1)), Math.round(mo[1] + lift * 0.02 - (M.h >> 1))); if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
   for (const L of r.par) { const im = L.dim ? dimmed('parallax/' + L.k, r.theme, L.dim) : pic('parallax/' + L.k, r.theme); if (!im) continue;
     const w = im.width, y = Math.round(G.wh - L.y - im.height + lift * (L.p || 0)); let x = Math.round(-gx * (L.p || 0) - t * (L.drift || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w;
-    for (; x < G.ww; x += w) ctx.drawImage(im, x, y);
+    for (; x < G.ww; x += w) ctx.drawImage(roofline(im, L.ridge), x, y);
     if (L.ground) { ctx.fillStyle = L.ground; ctx.fillRect(0, y + im.height, G.ww, G.wh); } }
 }
 

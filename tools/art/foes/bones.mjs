@@ -1,3 +1,4 @@
+import {harness} from './_recast.mjs';
 // The Bone Host (src/foes/bones.js, atlas foe_bones). Skeletons posed on a rig and rasterised straight onto the grid
 // part by part: bone limbs with knuckled ends, a ribcage drawn in the spine's own space so its ribs slant the right way
 // at any lean, hand-pixelled skulls (level, tipped back, chin down) with a jaw that drops on its own, and each kind's
@@ -232,17 +233,20 @@ function prep(k, p) {
 export function skel(k, pose, o = {}) {
   const p = prep(k, { ...k.base, ...pose }), F = new Frame(o.w || k.fw || 112, o.h || k.fh || 96, o.ox || k.fox || 52, o.oy || k.foy || 84), g = body(k.d, p), T = (q) => F.P(q);
   const R = k.bone, RF = dark(R), eye = p.eye || k.eye, sep = R[0], hk = (name) => k[name] && k[name](F, g, p, T), s0 = k.sc || 1;
-  const arm = (L, a, far) => { const RR = far ? RF : R; boneLimb(L, T(a.sh), T(a.el), 2.4 * s0, RR, 1.5 * s0, 1.3 * s0); boneLimb(L, T(a.el), T(a.hand), 2.1 * s0, RR, 0, 0); handOf(L, k, RR, eye, T(a.el), T(a.hand), far ? p.hf : p.hn); };
-  const leg = (L, a, far) => { const RR = far ? RF : R; footOf(L, k, RR, eye, T(a.ankle), a.pitch); boneLimb(L, T(a.root), T(a.knee), 2.8 * s0, RR, 0, 1.7 * s0); boneLimb(L, T(a.knee), T(a.ankle), 2.3 * s0, RR, 0, 0); };
+  const arm = (L, a, far) => { if(kit)return kit.arm(L,a,far); const RR = far ? RF : R; boneLimb(L, T(a.sh), T(a.el), 2.4 * s0, RR, 1.5 * s0, 1.3 * s0); boneLimb(L, T(a.el), T(a.hand), 2.1 * s0, RR, 0, 0); handOf(L, k, RR, eye, T(a.el), T(a.hand), far ? p.hf : p.hn); };
+  const leg = (L, a, far) => { if(kit)return kit.leg(L,a,far); const RR = far ? RF : R; footOf(L, k, RR, eye, T(a.ankle), a.pitch); boneLimb(L, T(a.root), T(a.knee), 2.8 * s0, RR, 0, 1.7 * s0); boneLimb(L, T(a.knee), T(a.ankle), 2.3 * s0, RR, 0, 0); };
+  const kit=harness(F,g,p,T);
+  kit?.back();
   hk('under');
   if (k.held) F.part((L) => k.held(L, g, p, T, false));
   F.part((L) => arm(L, g.armF, true), { sep });
   if (!o.noLegs) F.part((L) => leg(L, g.legF, true), { sep });
   hk('back');
   if (!o.noLegs) F.part((L) => leg(L, g.legN, false), { sep, sepAll: true });
-  F.part((L) => torso(L, g, k, T, { noPelvis: o.noLegs }), { sep, sepAll: true });
+  F.part((L) => kit ? kit.chest(L) : torso(L, g, k, T, { noPelvis: o.noLegs }), { sep, sepAll: true });
   hk('front');
-  if (!p.noHead) { // neck and skull, the jaw hung below on its own
+  if (!p.noHead && kit) F.part(L=>kit.head(L,T(g.head)),{sep:INK});
+  else if (!p.noHead) { // neck and skull, the jaw hung below on its own
     F.part((L) => bar(L, T(add(g.neck, g.u2, -1.5 * s0)), T(add(g.neck, g.u2, 1.8 * s0)), 2.2 * s0, R, 2));
     const SK = k.skull || SKULL, sk = SK[p.head || 'level'] || SK.level, jw = k.jaw || JAW, hq = T(g.head), jaw = p.jaw ?? 0, upd = p.head === 'up' ? -1 : 0, dnd = p.head === 'down' ? -1 : 0;
     F.part((L) => stamp(L, spr(jw.g, PAL(R, eye), R[3]), jw.at, [hq[0] + upd, hq[1] + 1 + jaw + dnd]), { sep: INK, sepAll: true });
@@ -254,6 +258,7 @@ export function skel(k, pose, o = {}) {
   hk('over');
   if (p.smear) F.part((L) => { for (const m of p.smear) sweep(L, T([m.h0[0], -m.h0[1]]), m.a0, T([m.h1[0], -m.h1[1]]), m.a1, m.r, m.w || 4, m.R || HERO.smear, m.in || 0); });
   clipFloor(F); F.finish(); for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
+  F.g=g; F.pose=p; F.repose=q=>skel(k,q,o);
   return F;
 }
 

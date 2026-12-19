@@ -75,15 +75,15 @@ const ST = {
   6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, leafy: false, tw: 26 },
 };
 // The night behind each stretch (src/world.js drawSky; pictures from tools/art/woods_sky.mjs), far to near. p: how fast a
-// layer slides, y: its top above the foot of the view. `moon` stands the moon: fx across the view, y down it. A room may
+// layer slides, y: its top above the foot of the view (defaults to the strip height). `moon` stands the moon: fx across the view, y down it. A room may
 // take its own moon or its own list (wsky in the recipe), so the moon is never in the same place twice.
 const SKY = {
-  1: [{ s: 'woods_moon', moon: 1, fx: 0.78, y: 70 }, { s: 'clouds2', p: 0.03, y: 356, drift: 0.02 }, { s: 'woods_s1far', p: 0.06, y: 196 }, { s: 'woods_mist', p: 0.1, y: 120, drift: 0.05 }, { s: 'woods_s1mid', p: 0.18, y: 230 }, { s: 'woods_s1near', p: 0.4, y: 306 }],
-  2: [{ s: 'woods_moon', moon: 1, fx: 0.5, y: 56 }, { s: 'woods_s2far', p: 0.06, y: 338 }, { s: 'woods_mist', p: 0.1, y: 130, drift: 0.05 }, { s: 'woods_s2mid', p: 0.18, y: 360 }, { s: 'woods_mist2', p: 0.24, y: 120, drift: 0.08 }, { s: 'woods_s2near', p: 0.4, y: 380 }],
-  3: [{ s: 'woods_moonL', moon: 1, fx: 0.5, y: 168 }, { s: 'woods_s3far', p: 0.06, y: 182 }, { s: 'woods_mist', p: 0.1, y: 112, drift: 0.05 }, { s: 'woods_s3mid', p: 0.18, y: 266 }, { s: 'woods_mist2', p: 0.24, y: 120, drift: 0.08 }, { s: 'woods_s3near', p: 0.4, y: 350 }],
-  4: [{ s: 'woods_moon', moon: 1, fx: 0.26, y: 96 }, { s: 'clouds2', p: 0.03, y: 356, drift: 0.05 }, { s: 'clouds', p: 0.05, y: 250, drift: 0.09 }, { s: 'woods_s4far', p: 0.06, y: 220 }, { s: 'woods_s4mid', p: 0.18, y: 258 }, { s: 'woods_s4near', p: 0.4, y: 388 }],
-  5: [{ s: 'woods_moonV', moon: 1, fx: 0.6, y: 64 }, { s: 'woods_s5far', p: 0.06, y: 244 }, { s: 'woods_mist', p: 0.1, y: 130, drift: 0.05 }, { s: 'woods_s5mid', p: 0.18, y: 294 }, { s: 'woods_fog', p: 0.26, y: 110, drift: 0.06 }, { s: 'woods_s5near', p: 0.4, y: 350 }, { s: 'woods_fog', p: 0.46, y: 84, dx: 256, drift: 0.1 }],
-  6: [{ s: 'woods_moonS', moon: 1, fx: 0.56, y: 58 }, { s: 'woods_glow2', right: 1, y: 216 }, { s: 'woods_s6far', p: 0.06, y: 234 }, { s: 'woods_smoke', p: 0.12, y: 150, drift: 0.04 }, { s: 'woods_s6mid', p: 0.18, y: 288 }, { s: 'woods_s6near', p: 0.4, y: 350 }],
+  1: [{ s: 'woods_moon', moon: 1, fx: 0.78, y: 70 }, { s: 'clouds2', p: 0.03, y: 356, drift: 0.02 }, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 120, drift: 0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }],
+  2: [{ s: 'woods_moon', moon: 1, fx: 0.5, y: 56 }, { s: 'woods_s2far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 130, drift: 0.05 }, { s: 'woods_s2mid', p: 0.18 }, { s: 'woods_mist2', p: 0.24, y: 120, drift: 0.08 }, { s: 'woods_s2near', p: 0.4 }],
+  3: [{ s: 'woods_moonL', moon: 1, fx: 0.5, y: 168 }, { s: 'woods_s3far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 112, drift: 0.05 }, { s: 'woods_s3mid', p: 0.18 }, { s: 'woods_mist2', p: 0.24, y: 120, drift: 0.08 }, { s: 'woods_s3near', p: 0.4 }],
+  4: [{ s: 'woods_moon', moon: 1, fx: 0.26, y: 96 }, { s: 'clouds2', p: 0.03, y: 356, drift: 0.05 }, { s: 'clouds', p: 0.05, y: 250, drift: 0.09 }, { s: 'woods_s4far', p: 0.06 }, { s: 'woods_s4mid', p: 0.18 }, { s: 'woods_s4near', p: 0.4 }],
+  5: [{ s: 'woods_moonV', moon: 1, fx: 0.6, y: 64 }, { s: 'woods_s5far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 130, drift: 0.05 }, { s: 'woods_s5mid', p: 0.18 }, { s: 'woods_fog', p: 0.26, y: 110, drift: 0.06 }, { s: 'woods_s5near', p: 0.4 }, { s: 'woods_fog', p: 0.46, y: 84, dx: 256, drift: 0.1 }],
+  6: [{ s: 'woods_moonS', moon: 1, fx: 0.56, y: 58 }, { s: 'woods_glow2', right: 1, y: 216 }, { s: 'woods_s6far', p: 0.06 }, { s: 'woods_smoke', p: 0.12, y: 150, drift: 0.04 }, { s: 'woods_s6mid', p: 0.18 }, { s: 'woods_s6near', p: 0.4 }],
 };
 const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop || []).includes(l.s)).map((l) => (l.moon ? { ...l, ...(o.moon || {}) } : o.glow && /^woods_glow/.test(l.s) ? { ...l, s: 'woods_glow' + o.glow } : l));
   for (const a of o.add || []) L.splice(L.findIndex((l) => l.s === a.after) + 1, 0, a); return L; };
@@ -180,7 +180,7 @@ function kit(r) {
       const g = o.foot ?? r.surf[x], cx = x * TILE + 8, v = o.v ?? (x % 3), top = o.top !== undefined ? o.top * TILE : -40;
       r.trunks.push([x, o.top ?? 0, g, true]);   // (true: a bole of the stretch's own trunk set, which has the joints and limbs for it)
       feat('tkB' + v, cx, g * TILE, { z: 2 });
-      let y = g * TILE - 44, n = 0; for (; y - 32 > top; y -= 32, n++) feat('tkM' + ((n + x) % 3), cx, y, { z: 2 });
+      let y = g * TILE - 44, n = 0; for (; y - 32 > top; y -= 32, n++) feat('tkM' + (hashStr(r.id + ':' + x + ':' + n) % 3), cx, y, { z: 2 });
       if (o.top !== undefined) feat('tkT', cx, y, { z: 2 });
       else if (crowned) feat('crown' + (o.crownK ?? hashStr(r.id + x) % 6), cx, hang, { z: 3 });
     },
@@ -238,7 +238,7 @@ const BUILD = {
     k.fence(4, 11, { end: false }); k.fence(17, 33, { post0: false }); k.feat('gate5', 12 * TILE, 18 * TILE, { z: -1 });
     k.stand('waystone', 6); k.sign(8, 'THE GALLOWS ROAD. BELLMOURN BEHIND, PHOBOS THROUGH THE WOOD TO THE EAST.');
     k.stand('cross', 24);
-    for (const [x, v] of [[23, 0], [50, 2], [70, 1], [78, 0]]) k.stand('hazel' + v, x, { z: 1 });
+    for (const [x, v] of [[23, 0], [48, 2], [70, 1], [78, 0]]) k.stand('hazel' + v, x, { z: 1 });
     k.stand('oakB', 65, { z: 0, dx: 0 }); k.stand('oakA', 97, { z: 0 }); k.stand('oakB', 116, { z: 0 });   // the first oak whole on its level (columns 60 to 69), the boulder before its west roots
     k.tree(88); k.tree(106);
     k.log(40, 45, 16);
@@ -384,7 +384,7 @@ const BUILD = {
   woods_8(k) {
     k.ground([['f', 19], ['s', 25], ['f', 76], ['u', 4], ['f', 2], ['s', -3], ['f', 2], ['u', 3], ['f', 2], ['s', -3], ['f', 1], ['u', 3], ['f', 1], ['s', -3], ['f', 1], ['u', 3], ['s', -3]], 20);
     k.carve(0, 41, 18, 44); k.carve(16, 40, 18, 40);                  // the barrow's passage to the crypt, its mouth a row higher
-    k.backfill(0, 40, 18, 44); for (const px of [0, 64, 128, 192, 240]) k.feat('ortho', px, 45 * TILE, { z: -8 });
+    k.backfill(0, 40, 18, 44); for (const [px,pic] of [[0,'ortho'], [64,'votive'], [128,'ortho'], [192,'ossuary'], [240,'votive']]) k.feat(pic, px, 45 * TILE, { z: -8 });
     k.stand('portal', 20, { foot: 45, dx: 8, z: 1.5 });   // (behind the yew's bole, z 2: its capstone must not jut across the trunk) k.stand('offer', 24, { foot: 45 });
     // the stones on the barrow's crown
     k.stand('mound', 9, { z: -2 }); k.stand('men0', 2, { z: 1 }); k.stand('trili', 9, { z: 2 }); k.stand('men2', 16, { z: 1 });
@@ -481,13 +481,13 @@ const BUILD = {
 const r = (k) => k.r;
 // each room's own night (the moon in its own place; the lookout far above the ground; the city at the trek's end)
 const WSKY = {
-  woods_0: () => sky(1), woods_1: () => sky(1, { moon: { fx: 0.4, y: 96 }, drop: ['woods_s1near'], add: [{ s: 'woods_s2mid', p: 0.24, y: 360, after: 'woods_s1mid' }] }),
+  woods_0: () => sky(1), woods_1: () => sky(1, { moon: { fx: 0.4, y: 96 }, drop: ['woods_s1near'], add: [{ s: 'woods_s2mid', p: 0.24, after: 'woods_s1mid' }] }),
   woods_2: () => sky(2), woods_3: () => sky(2, { drop: ['woods_moon'] }),   // the canopy closes over the camp: no moon, only its light coming down through the leaves
   woods_4: () => sky(3, { moon: { fx: 0.72, y: 120 } }), woods_5: () => sky(3),
   woods_6: () => sky(4), woods_lookout: () => sky(4, { moon: { fx: 0.5, y: 120 } }), woods_7: () => sky(4, { moon: { fx: 0.82, y: 84 } }),
   woods_8: () => sky(5), woods_9: () => sky(6, { glow: 1, moon: { fx: 0.56, y: 58 } }), woods_rest: () => sky(6, { moon: { fx: 0.74, y: 50 } }), woods_warp: () => sky(6, { moon: { fx: 0.64, y: 60 } }),
   // the trek's end: the moon over the gate of Phobos, the dead pines standing back from the middle of the view
-  woods_end: () => sky(6, { glow: 3, moon: { fx: 0.7, y: 60 }, drop: ['woods_s6mid', 'woods_s6near'], add: [{ s: 'woods_city', slide: 0.12, y: 224, p: 0.1, after: 'woods_s6far' }, { s: 'woods_endwood', right: 1, y: 298, after: 'woods_city' }] }),
+  woods_end: () => sky(6, { glow: 3, moon: { fx: 0.7, y: 60 }, drop: ['woods_s6mid', 'woods_s6near'], add: [{ s: 'woods_city', slide: 0.12, y: 296, p: 0.1, after: 'woods_s6far' }, { s: 'woods_endwood', right: 1, y: 298, after: 'woods_city' }] }),
 };
 
 // ------------------------------------------------------------------------------------------------ dressing the ground
@@ -537,6 +537,24 @@ function build(r) {
   k.bar = (x, y0, y1) => r.bars.push({ kind: 'grate', x0: x, y0, x1: x, y1, ...GATES.grate });
   r.air(0, 0, W - 1, H - 1);
   (BUILD[r.id] || ((kk) => kk.ground([['f', W]], 20)))(k);
+  // The old watch road. Stand each carving at the foot of its own bank, behind gameplay.
+  const forks = {
+    woods_0: [[88,17,1,true]], woods_1: [[20,29,0,true],[38,41,2],[38,18,1,true],[51,26,0],[60,42,1],[60,16,2]],
+    woods_2: [[112,17,0,true]], woods_3: [[63,15,2,true]], woods_4: [[46,38,1]],
+    woods_6: [[50,18,1]], woods_lookout: [[20,20,1,true],[36,22,0],[58,22,2,true]],
+    woods_8: [[22,35,1],[40,33,2,true],[65,22,0,true],[80,37,1],[100,31,2,true]]
+  };
+  for (const [x,y,v,flip] of forks[r.id] || []) k.feat('leader'+v, x*TILE+8, y*TILE, {z:0,flip});
+  const shrine = {
+    woods_0: ['watch', 915], woods_2: ['lostWatch', 359], woods_4: ['riverWatch', 181, 402],
+    woods_7: ['belfry', 320, 288], woods_8: ['barrowWatch', 1141],
+    woods_warp: ['wayHalo', 320, 274], woods_end: ['lastWatch', 280],
+    woods_crypt: ['reliquary', 0, 320], woods_sett: ['foxden', 80, 320]
+  }[r.id];
+  if (shrine) {
+    const [name, x, y = r.surf[x >> 4] * TILE + 2] = shrine;
+    k.feat(name, x, y, { z: -1, atlas: 'tiles_' + r.theme + (r.st || '') });
+  }
   // a bough that stands well clear of the ground shows the limb that carries it, from its trunk out to its underside
   if (S && r.st !== 4 && r.st !== 6) for (const [a, b, y] of r.boughs) { const t = r.trunks.find(([x, top, g]) => x >= a - 1 && x <= b + 1 && y < g - 6 && y >= top); if (!t) continue; const cx = t[0] * TILE + 8;
     if (b - t[0] >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9 }); if (t[0] - a >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9, flip: true }); }
@@ -589,3 +607,4 @@ function build(r) {
   if (r.id === 'woods_end') seam(r, EAST, false, 20);
 }
 export { R as WOODS };
+

@@ -51,7 +51,7 @@ const ROOM = {
   lab_2e(r, K) {
     A(K, 'acid_etched_slate', 'flue_beam_lattice'); K.air(1, 2, 38, 22).solid(28, 2, 38, 8); hatch(K, 17, 23);
     K.wall('oak_wainscot_straps', 0, 0, 39, 24).band('bottle_bays', 1, 38, 23, { dim: 0.45 });
-    K.plat(3, 8, 19, 'jar_shelf').plat(10, 14, 15, 'jar_shelf').plat(3, 8, 11, 'bench_bottle_rack').ent('chest', 5, 11, { item: 'gold', id: r.id });
+    K.plat(4, 8, 19, 'jar_shelf').plat(10, 14, 15, 'jar_shelf').plat(3, 8, 11, 'bench_bottle_rack').ent('chest', 5, 11, { item: 'gold', id: r.id });
     K.prop('large/desk_lectern', 30, 23).prop('straw_jars', 6, 23).prop('acid_cask', 10, 23).prop('vial_shelf', 12, 17).prop('powder_heap', 24, 23).hang('herb_string', 8, 2);
     K.candles(23, 4, 36);
     K.foe('alchemist', 29, 23);
@@ -166,7 +166,7 @@ const ROOM = {
   lab_2o(r, K) {
     A(K, 'scorched_hearth_flags', 'sooted_groin_vault', 'slag_clinker'); K.air(1, 2, 38, 22).solid(26, 21, 34, 22).solid(28, 19, 32, 22); hatch(K, 17, 23);
     K.wall('soot_brick_chalk').band('furnace_row', 1, 38, 23, { dim: 0.5 });
-    K.prop('coal_heap', 8, 23).prop('coke_basket', 12, 23).prop('coal_scuttle', 30, 19).prop('firebrick_pile', 36, 23).prop('extras/soot_hand', 10, 17);
+    K.prop('coal_heap', 8, 23).prop('coke_basket', 12, 23).prop('coal_scuttle', 30, 19).prop('firebrick_pile', 35, 23).prop('extras/soot_hand', 10, 17);
     K.candles(23, 6);
     K.foe('bubbler', 30, 19);
   },
@@ -218,7 +218,7 @@ const ROOM = {
     K.wall('zodiac_copper_sheets', 0, 0, 79, 24, 0.8).band('study_wall', 1, 78, 23, { dim: 0.45 });
     K.prop('bgobj/astrolabe_tripod', 44, 14, { dim: 0.1 }).prop('work_trestle', 10, 23).prop('hourglass_stand', 70, 23).prop('poster_diagram', 20, 17).prop('scorched_book', 30, 23);
     K.candles(23, 6, 34, 74);
-    K.foe('imp', 22, 14).foe('imp', 68, 13);
+    K.foe('hellcoil', 18, 23).foe('imp', 68, 13);   // a Hellcoil got out of the specimen tanks: it has the gallery floor, its brood the air over it
   },
 };
 const DRESS = {
@@ -228,7 +228,7 @@ const DRESS = {
   secret: (K) => A(K, 'burnt_flags_runnel', 'hanging_pipe_ceiling', 'slag_clinker').wall('sulphur_crust', 0, 0, 39, 24, 0.82).band('sil_flasks', 1, 38, 23, { dim: 0.3 }).prop('extras/web_corner', 3, 6).prop('acid_cask', 30, 23),
   vest: (K) => A(K, 'acid_etched_slate').wall('oak_wainscot_straps', 0, 0, K.W - 1, K.H - 1).band('drawer_wall', 1, K.W - 2, 23, { dim: 0.48 }),
   boss: (K) => A(K, 'chalk_circle_slate', 'star_chart_vault').wall('soot_brick_chalk', 0, 0, K.W - 1, K.H - 1, 0.8).band('still_hall', 1, K.W - 2, K.H - 2, { dim: 0.48 }).platKind('scale_pan')
-    .prop('extras/pillar_alembic', 4, K.H - 2).prop('extras/pillar_alembic', K.W - 4, K.H - 2).prop('brazier_coals', 8, K.H - 2).prop('brazier_coals', K.W - 8, K.H - 2),
+    .prop('extras/pillar_alembic', 5, K.H - 2).prop('extras/pillar_alembic', K.W - 5, K.H - 2).prop('brazier_coals', 8, K.H - 2).prop('brazier_coals', K.W - 8, K.H - 2),
 };
 
 export function buildLab(r) {

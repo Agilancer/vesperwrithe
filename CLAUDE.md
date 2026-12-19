@@ -13,6 +13,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - The hero's animations can be re-keyed by hand in the animator (`tools/animator/`, see `docs/ANIMATOR.md`). A `.json`
   with `"format": "vesperwrithe-hero-anim"` is a save from it: apply it with `node tools/anim_import.mjs <file>`, then
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.
+- What stands in a room (library pieces from any area, foes' places, chests and other things) can be moved by hand in the
+  room editor (`edit/`, online at https://agilancer.github.io/vesperwrithe/edit/, see `docs/ROOM_EDITOR.md`). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
+  into `src/roomedits.js`, which is laid over each room after its code builds it. Never edit that file by hand, and
+  remember an edited room's lists come from there, not from its area file.
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`
@@ -34,7 +38,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   get their doors by themselves (kind by theme, the dread door before a boss); give a hand-made doorway a
   `leaf: { hinge, top, kind?, D?, frame? }` in its `r.door(...)` and leave its leaf off the room painter. Only open
   air (`bare`, `leaf: false`, the woods) has none. A new kind is a painter in `tools/art/door.mjs` plus a line in
-  `KINDS`. Candle light is a per-candle patch,
+  `KINDS`. A door stands a head over him (a generated one is 30 x 72, `GEN`; its arch, jamb, lintel and the dark way
+  through are `doorSet` in `tools/art/tiles.mjs`), and the floor it opens onto is its own: no stair foot, ledge,
+  candle, chest or furniture where the leaf comes to rest. `node tools/check_doors.mjs` must report 0 faults; see
+  any room's doors with `node tools/door_sheets.mjs <out dir> <room id> ...`. Candle light is a per-candle patch,
   never baked into the room: use `candlePools` in `tools/art/env.mjs` for a new room's candles.
 - Places must make sense: he walks THROUGH doors and gates (side-on, never past a gate painted on a wall), nothing
   hangs at head height, weapons are swung the way their kind is swung, the dead only claw up out of earth.

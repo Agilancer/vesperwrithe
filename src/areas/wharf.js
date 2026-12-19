@@ -71,7 +71,7 @@ const ROOM = {
   wharf_3(r, K) {
     B(K, 'wh_slipway', 'wh_ceil_truss', 'wh_sluice_frame'); K.air(1, 2, 38, 22); ladder(K, 28, 23); trap(r, 17);
     back(K, 'wh_sluice_frame', 'par_lock_wall');
-    K.prop('large/lg_sluice_gear', 8, 23, { dim: 0.15 }).prop('sw_tide_board', 22, 17).prop('sw_ship_lantern', 34, 14).prop('sf_quay_pump', 36, 23).prop('extras/ex_rust_ring_run', 14, 12).prop('extras/ex_seep_crack', 24, 10);
+    K.prop('large/lg_sluice_gear', 8, 23, { dim: 0.15 }).prop('sw_tide_board', 22, 17).prop('sw_ship_lantern', 34, 14).prop('sf_quay_pump', 34.5, 23).prop('extras/ex_rust_ring_run', 14, 12).prop('extras/ex_seep_crack', 24, 10);
     K.candles(23, 12, 34);
     K.ent('sign', 24, 23, { text: 'THE GREAT SLUICE. SOMETHING HAS GROWN IN THE SILT UNDER THE WHEEL.' });
   },
@@ -162,7 +162,7 @@ const ROOM = {
     K.foe('chainback', 66, 23);   // broke its mooring chain: between the gangway and the piers
   },
   // The Silt Sump: the bottom of the wharf, a sunk hulk's deck under the piles' flap and crates up her west side and a gangway down her east
-  // into the silt; the font's door on a shelf at the east end, only ever dropped from. What went down with her at the west end, and the bruiser who dives for it.
+  // into the silt; the font's door on a shelf at the east end, only ever dropped from. What went down with her at the west end, and the bruiser who dives for it; an ironsting has her ballast.
   wharf_b(r, K) {
     B(K, 'wh_mussel_bed', 'wh_ceil_hull', 'wh_hull_ribs'); K.air(1, 2, 118, 22).solid(1, 2, 44, 9).solid(78, 2, 118, 11);
     K.plat(46, 49, 20, 'whp_fish_crates').plat(50, 53, 17, 'whp_fish_crates').pole(46.3, 20, 23, RAIL).pole(49.4, 20, 23, RAIL).pole(50.6, 17, 23, RAIL).pole(53.3, 17, 23, RAIL).solid(54, 14, 66, 14).down(67, 14, 9); ladder(K, 60, 14);
@@ -172,7 +172,8 @@ const ROOM = {
       .prop('sw_name_board', 72, 10).prop('sw_cleat_hank', 20, 16).prop('sw_mooring_ring', 94, 17).prop('sx_wrack_mound', 38, 23).prop('sx_crate_corner', 76, 23).prop('sx_shells_stones', 12, 20).prop('extras/ex_weed_beard', 44, 12).prop('extras/ex_seep_crack', 80, 16).prop('extras/ex_salt_bloom', 104, 16);
     K.candles(20, 4); K.candles(17, 114);
     K.ent('chest', 8, 20, { item: 'gold', id: r.id }).ent('sign', 110, 17, { text: 'THE SUMP. NO WAY BACK UP TO THIS DOOR.' });
-    K.foe('bruiser', 26, 23).foe('drowned', 94, 23);
+    K.foe('bruiser', 26, 23);
+    K.foe('ironsting', 90, 23);   // it nests in her ballast, under the low deck at the east end: the drop from the font's shelf lands short of it
   },
   // The sluice culvert: between the tower's foot and the far wayring. A leaf of the sluice shuts it; the great wheel
   // lifts it. What the keepers left is seen through its bars.

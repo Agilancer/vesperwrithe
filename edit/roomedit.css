@@ -1,0 +1,55 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0e0b16; color: #d8d2e6; font: 12px/1.4 system-ui, sans-serif; }
+body { display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 10px; background: #1a1526; border-bottom: 1px solid #2e2640; }
+header .grp { display: flex; gap: 6px; align-items: center; }
+header .right { margin-left: auto; }
+button, select, input { font: inherit; color: inherit; background: #2a2238; border: 1px solid #43385a; border-radius: 3px; padding: 2px 6px; }
+button:hover { background: #3a3050; cursor: pointer; }
+button.hot { background: #5a2f7a; border-color: #8a4fb8; }
+button:disabled { opacity: .4; cursor: default; }
+input[type=checkbox] { vertical-align: middle; }
+main { flex: 1; display: flex; min-height: 0; }
+aside { width: 280px; overflow: auto; background: #14101e; padding: 8px; }
+#left { border-right: 1px solid #2e2640; display: flex; flex-direction: column; }
+#right { border-left: 1px solid #2e2640; width: 300px; }
+#stage { flex: 1; position: relative; overflow: hidden; background: #000; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#hint { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; background: rgba(20, 16, 30, .85); border-radius: 3px; pointer-events: none; }
+#hint:empty { display: none; }
+footer { padding: 3px 10px; background: #1a1526; border-top: 1px solid #2e2640; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs { display: flex; gap: 2px; margin-bottom: 6px; }
+.tabs button { flex: 1; }
+.tabs button.on { background: #5a2f7a; }
+.tab { display: none; flex-direction: column; gap: 6px; min-height: 0; flex: 1; }
+.tab.on { display: flex; }
+.row { display: flex; gap: 4px; }
+.row select { flex: 1; min-width: 0; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; overflow: auto; }
+.grid .it { background: #221b30; border: 1px solid #2e2640; border-radius: 3px; height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+.grid .it:hover, .list .it:hover { border-color: #8a4fb8; }
+.grid .it.on, .list .it.on { border-color: #e0a0ff; background: #34264a; }
+.grid .it img { max-width: 72px; max-height: 58px; image-rendering: pixelated; }
+.grid .it span { font-size: 9px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #a59ab8; padding: 0 2px; }
+.list { display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+.list .it { display: flex; gap: 6px; align-items: center; padding: 3px 6px; background: #221b30; border: 1px solid #2e2640; border-radius: 3px; cursor: pointer; }
+.list .it canvas { image-rendering: pixelated; flex: none; }
+.list .it small { color: #8f84a3; margin-left: auto; }
+h3 { margin: 10px 0 4px; font-size: 12px; color: #b99ae0; text-transform: uppercase; letter-spacing: .05em; }
+h3:first-child { margin-top: 0; }
+.muted { color: #8f84a3; }
+.small { font-size: 11px; }
+.keys { line-height: 1.6; }
+.warn { color: #ffb070; }
+.field { display: grid; grid-template-columns: 70px 1fr; gap: 4px; align-items: center; margin-bottom: 3px; }
+.field label { color: #a59ab8; overflow: hidden; text-overflow: ellipsis; }
+.field input, .field select { width: 100%; min-width: 0; }
+.btns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.rl { margin-bottom: 8px; }
+.rl .it { font-size: 11px; }
+#dlg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 10; }
+#dlg .box { width: 480px; max-width: 94vw; max-height: 90vh; overflow: auto; background: #1a1526; border: 1px solid #43385a; border-radius: 6px; padding: 14px; }
+#dlg .field { grid-template-columns: 100px 1fr; }
+#dlg pre { white-space: pre-wrap; font-size: 11px; color: #c8bde0; max-height: 200px; overflow: auto; margin: 8px 0 0; }
+#dlg pre:empty { display: none; }
+.warn-row { color: #ffb070; font-size: 11px; }

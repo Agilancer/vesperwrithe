@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The editor loads the game's own modules and art, which find their files from the game's root. -->
+<base href="../">
+<title>Vesperwrithe — room editor</title>
+<link rel="stylesheet" href="edit/roomedit.css">
+<script type="module" src="edit/roomedit.js"></script>
+</head>
+<body>
+<header>
+  <b>Room editor</b>
+  <span class="grp">
+    <select id="sRoom" title="The room to edit"></select>
+    <button id="bPrevRoom" title="Previous room">◀</button><button id="bNextRoom" title="Next room">▶</button>
+  </span>
+  <span class="grp">
+    <label>zoom <select id="sZoom"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <label title="What a move snaps to (hold Alt to move freely)">snap <select id="sSnap"><option value="1">1 px</option><option value="8" selected>½ tile</option><option value="16">tile</option></select></label>
+    <label>grid <input type="checkbox" id="cGrid"></label>
+    <label title="Outline every piece">outlines <input type="checkbox" id="cOutline"></label>
+    <label title="Show the room's collision (solid, ledges, stairs)">collision <input type="checkbox" id="cColl"></label>
+    <label>sky <input type="checkbox" id="cSky" checked></label>
+    <label>front <input type="checkbox" id="cFront" checked></label>
+  </span>
+  <span class="grp right">
+    <button id="bUndo" title="Undo (Ctrl+Z)">↶</button>
+    <button id="bRedo" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <button id="bReset" title="Put this room back as its code builds it">Reset room</button>
+    <button id="bPlay" title="Play this room with your changes, from the middle of the view (a trial journey, never your saves)">▶ Play here</button>
+    <button id="bLoad" title="Open a saved .json">Open…</button>
+    <button id="bSave" title="Download every edited room as one .json (apply it with node tools/room_import.mjs)">Save .json</button>
+    <button id="bPublish" class="hot" title="Send every edited room into the game through GitHub (a pull request, or merged at once)">Publish…</button>
+    <button id="bForget" title="Forget the changes kept in this browser">Forget</button>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  </span>
+</header>
+<main>
+  <aside id="left">
+    <nav class="tabs"><button data-tab="lib" class="on">Pieces</button><button data-tab="foes">Foes</button><button data-tab="things">Things</button><button data-tab="room">Room</button></nav>
+    <section id="tab-lib" class="tab on">
+      <div class="row"><select id="sArea" title="Whose library"></select><select id="sGroup"></select></div>
+      <input id="qLib" type="search" placeholder="search pieces…">
+      <div id="lib" class="grid"></div>
+    </section>
+    <section id="tab-foes" class="tab">
+      <input id="qFoe" type="search" placeholder="search foes…">
+      <label class="small"><input type="checkbox" id="cFoeArea" checked> only this area's</label>
+      <div id="foes" class="list"></div>
+    </section>
+    <section id="tab-things" class="tab"><div id="things" class="list"></div></section>
+    <section id="tab-room" class="tab"><div id="roomLists"></div></section>
+  </aside>
+  <div id="stage"><canvas id="cv"></canvas><div id="hint"></div></div>
+  <aside id="right">
+    <h3>Selected</h3>
+    <div id="insp"><p class="muted">Click a piece, a foe or a thing in the room.</p></div>
+    <h3>Warnings <span id="warnCount"></span></h3>
+    <div id="warns" class="list"></div>
+    <h3>This room</h3>
+    <div id="roomInfo"></div>
+    <h3>Keys</h3>
+    <div class="muted small keys">
+      Click: select · Shift+click: add to it · Drag: move (Alt: no snap)<br>
+      Del: delete · Ctrl+D: duplicate · F: flip · Ctrl+C / Ctrl+V: copy, paste (any room)<br>
+      [ / ]: layer back / front · arrows: nudge<br>
+      Right-drag or Space+drag: pan · wheel: scroll (Ctrl: zoom)<br>
+      A layer or band picked in the Room tab: drag it (a band by its ends to stretch it, Alt to slide its picture)<br>
+      Esc: stop placing · Ctrl+Z / Ctrl+Shift+Z
+    </div>
+  </aside>
+</main>
+<footer id="status"></footer>
+</body>
+</html>
