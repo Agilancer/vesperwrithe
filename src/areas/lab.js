@@ -132,7 +132,8 @@ const ROOM = {
     K.prop('bgobj/geode_cluster', 44, 19, { dim: 0.1 }).prop('large/crystal_plinth', 10, 23).prop('shard_mound', 24, 23).prop('extras/crystal_bloom', 46, 16).hang('crystal_druse', 30, 2).hang('crystal_druse', 66, 2);
     K.candles(23, 20, 54);
     K.ent('chest', 73, 18, { item: 'arms', id: r.id });
-    K.foe('quicksilver', 18, 23);
+    K.foe('quicksilver', 54, 23);
+    K.foe('ironmaw', 19, 23);   // the closet's keeper has the open floor by the plinth; the quicksilver pools by the drain
   },
   // The Glasshouse Lobby: between the pulley shaft and the dark room, the loft ladder up to the boiler stair. A coil of
   // living wire, alone.

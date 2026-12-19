@@ -222,7 +222,7 @@ const ROOM = {
     K.wall('tooled_ashlar', 0, 0, 39, 49).band('raven_clerestory', 1, 38, 48, { dim: 0.45 }).band('oculi_wall', 1, 38, 23, { dim: 0.48 });
     K.prop('monk_saint', 36, 48).prop('stone_sedile', 6, 23).prop('saint_niche', 12, 18).prop('pitch_torch', 36, 43).prop('pitch_torch', 3, 43).prop('extras/web_c', 36, 4);
     K.candles(48, 8); K.candles(23, 10);
-    K.foe('shroud', 12, 26).foe('flagellant', 10, 48);
+    K.foe('shroud', 12, 26).foe('ossuarch', 12, 48);   // the vault's dead keeper, under the lancets
   },
   // The Triforium: the gallery walk over the lady chapel, the far wayring at its west end. Choristers, and a portrait
   // that watches.

@@ -203,7 +203,7 @@ const ROOM = {
     back(K, 'ci_firebrick_lining', 'par_smelter_row');
     K.prop('large/lg_smelter_furnace', 13, 23, { dim: 0.3 }).prop('sc_f_clay_bin', 3, 23).prop('sc_w_furnace_mouth', 34, 20).hang('sc_c_ladle_rail', 14, 2).prop('sc_f_tuyere_stand', 36, 11);
     K.candles(23, 19); K.candles(20, 22); K.candles(11, 37);
-    K.foe('burnt', 19, 23);
+    K.foe('slagmane', 15, 23);   // the furnace's own beast, between the hearth and the bank
   },
   // The Tenement Wayring: the top floor of the burnt tenement, the ring where its hearth stood, the trap down into the
   // shell.

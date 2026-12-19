@@ -65,7 +65,7 @@ const ROOM = {
     K.foe('duskrend', 49, 23);
   },
   // The Low Road Gate: the east end of the Rookeries, the wharf's gate beyond. A chimney of a shaft goes up out of
-  // sight over the middle of it, with nothing to climb it by. A lantern watchman.
+  // sight over the middle of it, with nothing to climb it by. A rimeback came down it, and the watchman is gone.
   rookeries_3(r, K) {
     R(K, 'rk_plank_mud_lane', 'rk_ceil_soffit', 'rk_rubble_sill'); K.air(1, 2, 38, 22).solid(1, 2, 14, 9).solid(25, 2, 38, 9);
     back(K, 'rk_nogging', 'par_alley_mouth');
@@ -73,7 +73,7 @@ const ROOM = {
     K.prop('sc_f_barrel_pair', 5, 23).prop('sc_w_lamp_bracket', 12, 17).prop('sc_w_sign_key', 28, 17).prop('sc_f_hand_cart', 33, 23).prop('extras/ex_rush_scar', 19, 6).prop('sc_w_rope_loop', 20, 11);
     K.candles(23, 3, 37);
     K.ent('sign', 28, 23, { text: 'THE LOW ROAD GATE. LOCKED FROM THE ROOFS: THE ROOF KING KEEPS ITS KEY.' });
-    K.foe('watchman', 18, 23);
+    K.foe('rimeback', 18, 23);   // what came down the shaft: it keeps the gate now, under the breast
   },
   // The Well Court: a light-well four storeys deep between two tenements. West, two galleries on their outside stairs and
   // a garret over them; a rope bridge across the well to the east block; the east block's stairs up to the top gallery,
