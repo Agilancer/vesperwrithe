@@ -21,6 +21,7 @@
 //   A.rng() seeded random. Doors are in the bottom cells' side walls, rows floor-5 .. floor-1, at columns 0..3 and
 //   W-4..W-1: keep those and the floor under them clear and solid, and keep both doors reachable on foot from each
 //   other once the boss is down (tools/check_castle.mjs must still pass).
+import alpha from './alpha.js';
 import road from './road.js';
 import hall from './hall.js';
 import cloister from './cloister.js';
@@ -54,9 +55,9 @@ import dukesrow from './dukesrow.js';
 import approach from './approach.js';
 
 // arena sizes in map cells (w, h), fixed: the castle's layout depends on them
-export const SHAPES = { cloister: [2, 1], undercroft: [2, 1], chapel: [2, 2], stacks: [2, 2], lab: [2, 1], aqueduct: [3, 1], ossuary: [2, 2], armoury: [2, 1], conservatory: [2, 2], menagerie: [3, 1], mirrors: [2, 1], foundry: [3, 1], clock: [2, 2], observatory: [2, 2], ramparts: [3, 1], oubliette: [2, 1], keep: [3, 1], spire: [2, 2],
+export const SHAPES = { alpha: [1, 1], cloister: [2, 1], undercroft: [2, 1], chapel: [2, 2], stacks: [2, 2], lab: [2, 1], aqueduct: [3, 1], ossuary: [2, 2], armoury: [2, 1], conservatory: [2, 2], menagerie: [3, 1], mirrors: [2, 1], foundry: [3, 1], clock: [2, 2], observatory: [2, 2], ramparts: [3, 1], oubliette: [2, 1], keep: [3, 1], spire: [2, 2],
   // the City State of Phobos (src/phobos.js reads these when it lays the districts out)
   barbican: [2, 1], cinder: [2, 1], rookeries: [2, 1], chainmarket: [2, 1], wharf: [2, 1], tanners: [2, 1], boneyards: [2, 2], barracks: [3, 2], magesrise: [2, 2], dukesrow: [2, 2], approach: [3, 2] };   // two storeys high: the wide view (960 x 540) steps out only for a room taller than one cell
 export const BOSSES = {};
-for (const b of [road, hall, cloister, undercroft, chapel, stacks, lab, aqueduct, ossuary, armoury, conservatory, menagerie, mirrors, foundry, clock, observatory, ramparts, oubliette, keep, spire,
+for (const b of [alpha, road, hall, cloister, undercroft, chapel, stacks, lab, aqueduct, ossuary, armoury, conservatory, menagerie, mirrors, foundry, clock, observatory, ramparts, oubliette, keep, spire,
   barbican, cinder, rookeries, chainmarket, wharf, tanners, boneyards, barracks, magesrise, dukesrow, approach]) BOSSES[b.area] = { ...b, boss: true };

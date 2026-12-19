@@ -13,7 +13,7 @@ import { ART, draw, animAt, animLen, canvasOf, screen, need, atlasMeta } from '.
 import { EL_TOUCH } from './arms.js';
 import { DYES } from './kit.js';
 import { ITEM } from './gear.js';
-import { G, WEAPONS, xpFor, clamp, rnd, irnd, storeSave } from './state.js';
+import { G, WEAPONS, xpFor, raise, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
 import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy } from './world.js';
 import { daisLift } from './shrines.js';
@@ -68,7 +68,7 @@ const turnScarf = (p, lift = -0.3) => { p.swingT = SWING; kick(p, -p.face * 3.8,
 
 export function gainXp(n) {
   const s = G.save; s.xp += n;
-  while (s.xp >= xpFor(s.lvl)) { s.xp -= xpFor(s.lvl); s.lvl++; s.hpMax += 7; s.mpMax += 2; s.str += 1; if (s.lvl % 2 === 0) s.con += 1; if (s.lvl % 3 === 0) s.lck += 1; s.hp = s.hpMax; s.mp = s.mpMax; G.banner = { text: 'LEVEL UP', sub: 'LEVEL ' + s.lvl, t: 0, gold: true }; sfx('level'); storeSave(); const p = G.player; for (let i = 0; i < 10; i++) spawnFx('spark', p.x + rnd(-16, 16), p.y - rnd(8, 60)); }
+  while (s.xp >= xpFor(s.lvl)) { s.xp -= xpFor(s.lvl); raise(s); G.banner = { text: 'LEVEL UP', sub: 'LEVEL ' + s.lvl, t: 0, gold: true }; sfx('level'); storeSave(); const p = G.player; for (let i = 0; i < 10; i++) spawnFx('spark', p.x + rnd(-16, 16), p.y - rnd(8, 60)); }
 }
 // o.heavy: a blow that throws him whatever it costs; o.plant: he keeps his feet whatever it costs (set back on the ledge after a fall)
 export function hurtPlayer(dmg, fromX, o = {}) {
