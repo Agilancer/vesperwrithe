@@ -21,6 +21,15 @@ const town = (id, name, w, h, mx, my, mw, mh, o = {}) => {
   ROOMS[id] = r; for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) occ.set(K(r.mapX + i, my + j), id);
   return r;
 };
+// The long staging crosses the porch. At the rose, follow the eastern
+// ladders or take the shorter, steeper climb past the masons' windlass.
+export const CATHEDRAL_STAGES = [
+  [4, 9, 45], [11, 15, 42], [6, 11, 39], [11, 16, 36], [8, 31, 33],
+  [24, 29, 30], [26, 30, 27], [20, 25, 24],
+  [9, 14, 29], [6, 10, 25], [12, 19, 21],
+  [20, 25, 18], [13, 27, 14],
+];
+
 const F = FL;   // the floor row of a one-cell room
 
 // Homunculus's yard, in px from the room's west edge: where he stands at each station, and where the things are.
@@ -81,7 +90,7 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
   r.door(39, 41, 1, 7, 'bellmourn_inn', 1, F);
   // the scaffold up the tower: boards he climbs to the belfry, where the bell hangs that tolls itself at midnight
   // (the long stage on row 33 bridges the portal, so no pole stands in front of the doors)
-  for (const [x0, x1, y] of [[4, 9, 45], [11, 15, 42], [5, 10, 39], [11, 15, 36], [8, 31, 33], [24, 29, 30], [26, 31, 27], [20, 25, 24], [14, 19, 21], [20, 25, 18], [13, 27, 14]]) r.plat(x0, x1, y);
+  for (const [x0, x1, y] of CATHEDRAL_STAGES) r.plat(x0, x1, y);
   r.ent('folk', 31, 48, { who: 'silas' });
   r.ent('chest', 24, 14, { item: 'dagger' });
 }

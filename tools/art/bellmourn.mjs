@@ -6,7 +6,7 @@ import { Img, clamp, hash, vnoise, grid } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
 import { candlePools, archD, archRing, archReveal, bellDevice, idx, column, deadTree, chain, cylTone, earth, tuft, fir, rock } from './env.mjs';
 import { TILE } from '../../src/rooms.js';
-import { SMITHY, LODGE_CLOCK } from '../../src/town.js';
+import { SMITHY, LODGE_CLOCK, CATHEDRAL_STAGES } from '../../src/town.js';
 import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, SH, h2, coursed, dressed, rect, box, line, planks, beam, post, brace, plaster, frame, finish, street, drain, win, door, wallLantern, roofEave, gable, dormer, chimney, house, backRow, alley, hangSign, ICON, cat, flowerBox, glow, warmth, flushGlows, WARM, applyLM, bakeFire, castShade, lightRegion } from './bm_kit.mjs';
 import { MODE, grain, streaks, panels } from './bm_mat.mjs';
 import { earth as woodsEarth } from './woods_ground.mjs';
@@ -608,7 +608,7 @@ function paintCathedral(room) {
     b.fill(cx - 34, belf - 90, cx + 34, belf - 22, (xx, yy) => { const tt = (yy - (belf - 90)) / 68, hw = 11 + 20 * Math.pow(tt, 1.6) + (tt > 0.9 ? 3 : 0), k = xx + 0.5 - cx; if (Math.abs(k) > hw) return 0; const u = k / hw; return tt > 0.92 ? E.bronze[u > 0.3 ? 4 : 2] : Math.abs(tt - 0.2) < 0.02 || Math.abs(tt - 0.78) < 0.02 ? E.bronze[u > 0.2 ? 4 : 2] : u > 0.4 && u < 0.78 ? E.bronze[6] : u > -0.2 ? E.bronze[4] : u > -0.7 ? E.bronze[3] : E.bronze[1]; });
     rect(b, cx - 2, belf - 22, 4, 9, E.bronze[2]); b.ellipse(cx, belf - 11, 4, 4, E.bronze[3]); line(b, cx + 44, belf - 78, cx + 52, belf - 8, F.cream[2]); }
   // ---- the scaffold up the tower's face: boards on poles (the platforms of src/town.js), ledgers, braces, ladders, a hoist
-  const plats = [[4, 9, 45], [11, 15, 42], [5, 10, 39], [11, 15, 36], [8, 31, 33], [24, 29, 30], [26, 31, 27], [20, 25, 24], [14, 19, 21], [20, 25, 18], [13, 27, 14]];
+  const plats = CATHEDRAL_STAGES;
   const under = (px, yy) => { let m = y0; for (const [a, c, ty] of plats) { const py = ty * TILE; if (py > yy && px >= a * TILE && px <= (c + 1) * TILE && py < m) m = py; } return m; };
   const pole = (px, ya, w = 3) => { let yb = under(px, ya + 26); if (Math.abs(px - cx) < 56 && ya < y0 - 244 && yb > y0 - 352) { yb = Math.min(yb, Math.max(ya + 30, y0 - 356)); brace(b, px + 1, yb - 2, px + 14, yb - 14, 2, 2); }   // never down across the rose: tied back to the wall instead
     rect(b, px, ya, w, yb - ya, BK[2]); rect(b, px + w - 1, ya, 1, yb - ya, W[3]); for (let ly = ya + 30; ly < yb - 20; ly += 48) { rect(b, px - 1, ly, w + 2, 3, F.cream[2]); rect(b, px - 1, ly + 3, w + 2, 1, F.cream[1]); } };
@@ -616,6 +616,45 @@ function paintCathedral(room) {
     if (c - a > 12) for (const px of [15 * TILE + 8, 24 * TILE + 4]) { pole(px, yy + 6, 4); brace(b, px + 2, yy + 40, px + (px < cx ? 30 : -28), yy + 8, 3, 2); }      // the bridge over the portal stands on two stout poles clear of the doors
     rect(b, xa, yy + 6, xb - xa, 3, W[2]); rect(b, xa, yy + 6, xb - xa, 1, W[4]); rect(b, xa - 4, yy - 22, xb - xa + 10, 2, W[2]); rect(b, xa - 4, yy - 22, xb - xa + 10, 1, W[4]);
     if (c - a <= 12) brace(b, xa + 2, yy + 46, xb, yy + 10, 2, 2); boards(P, a, c, ty, { scaffold: 1 }); }
+  // A broken band of moonlight picks out the footings above the darker rails.
+  for (const [a, c, ty] of plats) {
+    const x = a * TILE, y = ty * TILE, w = (c + 1 - a) * TILE;
+    for (const k of [3, w - 7]) {
+      t.rect(x + k - 1, y + 1, 5, 6, IR[1]).rect(x + k, y + 1, 3, 5, IR[3]);
+      t.rect(x + k, y + 2, 2, 1, IR[5]);
+    }
+    t.hline(x + w - 28, x + w - 5, y, F.cream[3]).hline(x + 4, x + 13, y, W[5]);
+  }
+  // Hand winch on the western cantilever. The fall is led through the open
+  // end of the deck to a mason's sling under the putlog.
+  {
+    const x = 143, y = 25 * TILE - 16, cord = F.cream;
+    for (const u of [x - 26, x - 11]) {
+      brace(b, u - 6, y + 15, u, y - 2, 4, 2);
+      post(b, u, y - 6, 5, 22, 2);
+      b.rect(u - 1, y - 6, 7, 4, IR[2]).rect(u, y - 6, 6, 1, IR[4]);
+    }
+    beam(b, x - 32, y - 3, 32, 7, 2);
+    for (let j = -21; j < -11; j += 2) {
+      b.rect(x + j, y - 5, 2, 11, cord[0]).vline(x + j, y - 4, y + 2, cord[2]);
+      b.vline(x + j, y - 4, y - 2, cord[3]);
+    }
+    for (const [r, tone] of [[16, 0], [15, 4], [14, 2], [12, 0]]) {
+      b.ellipse(x, y, r, r, (u, v, a, d) => a*a+d*d > (1-2/r)**2 ? W[tone] : 0);
+    }
+    for (const [u, v] of [[12, -5], [10, 8], [-2, 13]]) {
+      b.line(x-u, y-v+1, x+u, y+v+1, W[1]).line(x-u, y-v, x+u, y+v, W[4]);
+      b.rect(x+u, y+v, 2, 2, E.bronze[5]);
+    }
+    b.ellipse(x, y, 5, 5, IR[1]).ellipse(x, y, 3, 3, E.bronze[4]).rect(x, y-2, 2, 2, E.bronze[6]);
+    b.line(x-16, y+4, 92, y+10, cord[1]).line(x-16, y+3, 92, y+9, cord[3]);
+    b.rect(91, y+9, 6, 5, IR[2]).rect(92, y+9, 3, 2, IR[4]);
+    b.vline(92, y+14, 433, cord[1]).vline(93, y+14, 433, cord[2]);
+    box(b, 79, 447, 28, 12, S, 4, { r: 2 });
+    for (const foot of [82, 103]) {
+      b.line(93, 432, foot, 447, cord[3]).vline(foot, 447, 459, cord[2]);
+    }
+  }
   ladder(b, 138, y0, 150, 45 * TILE + 4); ladder(b, 236, 36 * TILE, 244, 33 * TILE + 4); ladder(b, 466, 30 * TILE, 474, 27 * TILE + 4); ladder(b, 398, 18 * TILE, 406, 14 * TILE + 4);
   // the hoist: a jib off the top stage, the rope down the face, a dressed block slung on it; a tarpaulin over the stone below
   { const hx = 30 * TILE + 8; beam(b, hx - 60, belf - 34, 82, 4, 2); rect(b, hx + 16, belf - 30, 5, 6, IR[3]); for (let yy = belf - 24; yy < y0 - 210; yy++) b.px(hx + 18, yy, yy % 5 < 3 ? F.cream[2] : F.cream[1]);
