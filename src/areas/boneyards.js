@@ -67,6 +67,7 @@ const ROOM = {
     K.ent('sign', 20, 23, { text: 'LYCH ROW. THE DEAD OF PHOBOS LIE EAST OF THIS GATE. THE LANTERN WATCH KEEPS THE ROWS.' }).ent('sign', 52, 23, { text: 'THE BONE-HOLE.' }).ent('brazier', 60, 23).ent('brazier', 102, 23);
     K.ent('vessel', 130, 17, { what: 'life', id: r.id });   // on the pent roof, in sight from the row
     K.foe('risen', 38, 23).foe('boneguard', 84, 19).foe('gravehound', 110, 23);
+    K.foe('duskrend', 146, 23);   // a duskrend out of the Rookeries hunts the dark end of the row, under the yews
   },
   // The Charnel Gate's lodge: quiet. The Ashwardens' gate east to the Mages' Rise, the fee board, the watch box; the
   // flap of the Sunken Way in its floor.
