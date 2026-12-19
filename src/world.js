@@ -1,3 +1,4 @@
+import { prepared, skyline, furnish } from './landmarks.js';
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt } from './rooms.js';
@@ -70,7 +71,8 @@ export function enterRoom(id) {
 // A room painted before its area's props had loaded is painted again once they have (main.js calls this every tick);
 // it hands back the new flames to light.
 export function decoReady() {
-  const a = G.art; if (a && a.kitWait) { if (!kitReady(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
+  const a = G.art; if (a && a.plateWait) { if (!prepared(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
+  if (a && a.kitWait) { if (!kitReady(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
   if (!a || !a.decoWait || !need(a.decoWait)) return null;
   G.art = composeRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
 }
@@ -97,6 +99,7 @@ export function composeRoom(r) {
   const S = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return true; const i = y * W + x, m = r.bm[i]; if (m === 2) return locked.has(i); if (m === 1 || m === 3) return false; if (m === 4 && broken) return false; return r.g[i] === T.SOLID; };
   const Sx = (x, y) => S(x, y) || (x >= 0 && x < W && y >= 0 && y < H && (r.g[y * W + x] === T.UP || r.g[y * W + x] === T.DOWN));
   const out = { w: pw, h: ph, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: [], gen: true };
+  if (!prepared(r)) out.plateWait = true;
   const kinds = (A && has('q0l') && themeMeta(r.theme).plats) || null;   // the area's other kinds of ledge (tools/art/plats.mjs)
   if (!A && isLazy(at) && !need(at)) { out.decoWait = at; return out; }   // a lazy tileset not in yet: painted again when it is
   // the area's own props (tools/art/deco/<theme>.mjs, a lazy atlas): placed once per room, painted when they are in
@@ -125,6 +128,7 @@ export function composeRoom(r) {
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false;
     // the back wall
     const bp = patternOf(at, r.backF || 'back'); b.fillStyle = bp || '#1a1730'; b.fillRect(0, 0, sw, ph);   // a room may take another back wall of its tileset (indoors in a land of streets)
+    furnish(b, r, sx);
     for (const f of own) if (f.layer !== 'front' && f.layer !== 'over' && ownIn(f, sx, sw)) draw(b, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // core: an arena's set pieces
     // columns and furnishings, only where they stand clear of the masonry
     const clear = (x0, y0, x1, y1) => { for (let y = Math.floor(y0 / TILE); y <= Math.floor((y1 - 1) / TILE); y++) for (let x = Math.floor(x0 / TILE); x <= Math.floor((x1 - 1) / TILE); x++) if (S(x, y)) return false; return true; };
@@ -361,5 +365,6 @@ export function drawFore(ctx, cx, cy) {
   for (let k = x; k < G.ww; k += span) ctx.drawImage(f.img, k, y);
 }
 export function drawLayer(ctx, k, cx, cy) {
+  if (k === 'back') skyline(ctx,G.room,G.ww,G.wh,cx,cy);
   const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
 }

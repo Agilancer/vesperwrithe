@@ -1,3 +1,4 @@
+import { prepared, furnish } from './landmarks.js';
 // Designed rooms painted from an area's own art library (assets/<area>/<group>/<key>.png + manifest.json, painted by
 // tools/art/<area>/; docs/<AREA>_ART.md). A room laid out by hand (src/areas/<area>.js) carries, beside its collision grid:
 //   r.skin   { fill, floor, ceil, depth }   surfaces of the masonry he can touch: its body, its walked tops, its soffits
@@ -65,7 +66,7 @@ function refsOf(r) {
   for (const k of Object.values(r.pl || {})) o.push('plats/' + k); if (s.plat) o.push('plats/' + s.plat);
   return o;
 }
-export function kitReady(r) { const a = r.theme; libOf(a); let ok = !!LIBS[a].man; for (const f of r.feats || []) if (f.atlas && atlasMeta(f.atlas) && !need(f.atlas)) ok = false; for (const ref of refsOf(r)) { if (!pic(ref, a)) ok = false; const [la] = split(ref, a); if (!libOf(la).man) ok = false; } return ok; }
+export function kitReady(r) { const a = r.theme; libOf(a); let ok = prepared(r) && !!LIBS[a].man; for (const f of r.feats || []) if (f.atlas && atlasMeta(f.atlas) && !need(f.atlas)) ok = false; for (const ref of refsOf(r)) { if (!pic(ref, a)) ok = false; const [la] = split(ref, a); if (!libOf(la).man) ok = false; } return ok; }
 
 const STR = ['#b8bec8', '#9198aa', '#6f758c', '#393a56', '#25253e'], STRY = [0, 1, 3, 10, 12, 13];
 const POLE = ['#30222a', '#8a6a4a', '#5c423e', '#30222a'];
@@ -126,6 +127,7 @@ export function composeKit(r, canvasFor) {
     b.restore();
     let above = hasBandFire ? t : b;
     above.save(); above.translate(-sx, 0); wallOn(true, above); above.restore();
+    furnish(above, r, sx);
     for (const f of own) if (f.layer !== 'front' && f.layer !== 'over') draw(above, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
     for (const q of r.poles || []) { const pc = q.c || POLE; pc.forEach((c, k) => { above.fillStyle = c; above.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { above.fillStyle = pc[3]; above.fillRect(q.x - 1 - sx, y, pc.length + 1, 2); } }   // scaffold standards, lashed
     for (const p of props) if ((p.layer || p.m.layer || 'back') !== 'front' && p.layer !== 'mid') {
@@ -179,6 +181,23 @@ export function composeKit(r, canvasFor) {
 
 // what lies behind a designed room: the night, then its layers far to near. A layer's foot stands L.y px over the foot of
 // the view when the camera is at the bottom of the room, and sinks as he climbs, by p of the climb.
+// Some old panoramas include a second opaque sky. Cut out the roofline
+// once, along the original parapet, so the moving moon remains visible.
+const cutSkies = new WeakMap();
+function roofline(im, ridge) {
+  if (!ridge) return im;
+  if (cutSkies.has(im)) return cutSkies.get(im);
+  const c = canvasOf(im.width, im.height), g = c.getContext('2d');
+  g.drawImage(im,0,0);
+  const [period, height, ...steps] = ridge;
+  for(let x=0;x<c.width;x++) {
+    let y=height;
+    for(const [a,b,v] of steps) if(x%period>=a && x%period<b) y=v;
+    g.clearRect(x,0,1,y);
+    if(y===54 && height===128) { g.fillStyle='#191933'; g.fillRect(x,63,1,5); }
+  }
+  cutSkies.set(im,c); return c;
+}
 export function drawKitSky(ctx, cx, cy) {
   const r = G.room, S = ART.sky, N = S.woods_night || S.night;   // the night with no moon in it: the room hangs its own, once
   if (!r.par || !r.par.length || r.fog) { ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, G.ww, G.wh); }
@@ -195,7 +214,7 @@ export function drawKitSky(ctx, cx, cy) {
   { const M = S.woods_moonS || S.woods_moon, mo = r.moon || [0.72, 58]; if (M) ctx.drawImage(M.img, Math.round(mo[0] * G.ww - cx * 0.02 - (M.w >> 1)), Math.round(mo[1] + lift * 0.02 - (M.h >> 1))); if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
   for (const L of r.par) { const im = L.dim ? dimmed('parallax/' + L.k, r.theme, L.dim) : pic('parallax/' + L.k, r.theme); if (!im) continue;
     const w = im.width, y = Math.round(G.wh - L.y - im.height + lift * (L.p || 0)); let x = Math.round(-gx * (L.p || 0) - t * (L.drift || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w;
-    for (; x < G.ww; x += w) ctx.drawImage(im, x, y);
+    for (; x < G.ww; x += w) ctx.drawImage(roofline(im, L.ridge), x, y);
     if (L.ground) { ctx.fillStyle = L.ground; ctx.fillRect(0, y + im.height, G.ww, G.wh); } }
 }
 
