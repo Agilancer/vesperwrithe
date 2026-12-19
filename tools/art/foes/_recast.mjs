@@ -62,8 +62,13 @@ plan('javelineer',1,'ivory','forest','raven','claw','sail',26,7,'poke 119 90','p
 function palette(s,far){
  const metal=metals[s.metal], cloth=P[s.dye]||HERO[s.dye];
  const map={k:INK,'*':s.metal==='gild'||s.face==='headsman'?P.plate[6]:s.dye==='blood'?ENV.flame[4]:ENV.gold[5]};
- for(const [keys,values] of [['0123456',metal],['abcdef',cloth],['ghij',ENV.gold.slice(1)],['mno',P.leather.slice(1)]])
+ for(const [keys,values] of [['pqrst',HERO.skin],['0123456',metal],['abcdef',cloth],['ghij',ENV.gold.slice(1)],['mno',P.leather.slice(1)]])
   [...keys].forEach((k,i)=>map[k]=values[Math.max(0,Math.min(values.length-1,i-(far?1:0)))]);
+ if(s.role){
+  const trim=['frost','storm','coat','rag'].includes(s.dye)?P.frost:
+   ['forest','blood','ember'].includes(s.dye)?P.bone:null;
+  if(trim)for(const [j,k] of [...'ghij'].entries())map[k]=trim[j+(far?1:2)];
+ }
  return map;
 }
 function stamp(L,a,m,x,y,pal,sway=0){
@@ -96,6 +101,13 @@ export function harness(F,g,p,T){
  function back(){
   if(flat)return;
   part(L=>{
+   if(s.role){
+    const target=plus(hip,-s.tail*.45-4-wind,Math.min(s.tail*.68,F.oy-hip[1]-4));
+    if(s.id==='witch')target[1]=hip[1]+6;
+    if(s.mass||s.tail>=20)bone(L,plus(neck,-3,0),target,atlas.mantle,main);
+    if(s.role==='robe'&&s.mass>=2)bone(L,neck,plus(target,6,0),atlas.frock,dim);
+    return;
+   }
    const reach=s.tail<26?.28:s.crown==='comet'?.48:.17;
    const root=plus(neck,-6,1),tip=plus(hip,-6-s.tail*reach-wind,s.tail-(hip[1]-neck[1])-Math.abs(wind)*.5);
    bone(L,root,tip,atlas.mantle,main);
@@ -104,6 +116,13 @@ export function harness(F,g,p,T){
  }
  function leg(L,l,far){
   const root=T(l.root),knee=T(l.knee),ankle=T(l.ankle||l.ank),m=far?dim:main;
+  if(s.role){
+   bone(L,root,knee,atlas.soft,m);bone(L,knee,ankle,atlas.gaiter,m);
+   stamp(L,knee,['.ccbbba','bcccbba','abcbaa','..aba'],-3,-2,m);
+   if(flat)bone(L,ankle,plus(ankle,-2,-8),atlas.foot,m);
+   else stamp(L,ankle,atlas.foot,-3,-3,m);
+   return;
+  }
   if(heavy)bone(L,plus(root,-2,0),plus(knee,-2,0),suit.thigh,dim);
   bone(L,root,knee,suit.thigh,m);bone(L,knee,ankle,suit.shin,m);
   stamp(L,knee,heavy?atlas.spur:suit.knee,-4,heavy?-5:-3,m);
@@ -111,6 +130,23 @@ export function harness(F,g,p,T){
   else stamp(L,ankle,suit.shoe,-4,-3,m);
  }
  function chest(L){
+  if(s.role){
+   if(!flat&&s.tail){
+    const len=Math.min(s.tail,F.oy-hip[1]-(s.id==='lich'?8:2));
+    const tug=g.legN&&g.legF?((g.legN.knee[0]-g.legF.knee[0])*.12):0;
+    const tip=s.id==='witch'?plus(hip,-16-wind,8):plus(hip,-wind*.65-tug,len);
+    bone(L,plus(hip,-3,-1),plus(tip,-4,-1),atlas.frock,dim);
+    bone(L,plus(hip,1,0),plus(tip,3,0),atlas.frock,main);
+    bone(L,plus(hip,3,0),plus(tip,7+tug,-3),atlas.stole2,main);
+   }
+   if(heavy)bone(L,plus(neck,-3,0),plus(hip,-2,0),atlas.cassock,dim);
+   bone(L,neck,hip,atlas.cassock,main);
+   if(!flat){
+    stamp(L,hip,['..nnoonnnmmmn','.onmmnnghihhgn','mnnnmmmgijhgm','..mmmmmmghgm'],-7,-2,main);
+    stamp(L,neck,atlas.collar,-7,-4,main);
+   }
+   return;
+  }
   const mask=s.mass===3?atlas.brigand:s.metal==='gild'||s.crown==='sail'?atlas.basilica:suit.cuirass;
   if(heavy)bone(L,plus(neck,3,0),plus(hip,1,0),mask,dim);
   bone(L,neck,hip,mask,main);
@@ -125,18 +161,33 @@ export function harness(F,g,p,T){
  function head(L,q){
   const m=visor[s.face],h=m.length;
   if(flat){bone(L,plus(q,7,0),plus(q,-6,0),m,dim);return;}
+  if(s.role)q=plus(neck,1+r(Math.sin((p.lean||0)*Math.PI/180)*4),0);
   q=plus(q,1,-1);
   const c=atlas[s.crown];
   if(s.crown==='horns'||s.crown==='fork'){
    stamp(L,q,s.crown==='horns'?atlas.horns:atlas.fork,-10,-h-2,main);
    stamp(L,q,['..ghhhhhhgg','.hihghihghig','ghhg.gh.gghg'], -6,-h,main);
   }
+  if(s.role&&c&&['brim','diadem','tiara','spire','coif','crescent'].includes(s.crown)){
+   stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main);
+   const [x,y]={brim:[-14,-8],diadem:[-7,-4],tiara:[-5,-6],spire:[-7,-7],coif:[-9,-2],crescent:[-10,-5]}[s.crown];
+   stamp(L,q,c,x,y-h,main,-wind*.18);return;
+  }
   if(c&&s.crown!=='horns'&&s.crown!=='fork')stamp(L,q,c,s.crown==='comet'?-17:s.crown==='veil'?-10:-Math.floor(Math.max(...c.map(l=>l.length))*.72),-h-(s.crown==='veil'?0:5),main,-wind*.5);
-  stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main,Math.max(-2,Math.min(2,-p.lean*.08)));
+  stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main,Math.max(-2,Math.min(2,-(p.lean||0)*.08)));
  }
  function arm(L,j,far){
   if(!j)return;
   const sh=T(j.sh||(far?g.shF:g.shN)),el=T(j.el),hand=T(j.hand||j.fist||j.wr),m=far?dim:main;
+  if(s.role){
+   bone(L,sh,el,atlas.sleeve,m);bone(L,el,hand,atlas.bell,m);
+   stamp(L,el,['..dccb','.ccbcba','bcbbba','.abba'],-3,-2,m);
+   if(!far&&s.tail>=22&&!flat)bone(L,plus(el,0,-2),plus(el,-wind-3,10),atlas.sleeve,m);
+   stamp(L,hand,art.cast?atlas.palm:suit.fist,-3,-3,m);
+   const cap=far?atlas.sleeve:atlas[s.shoulder];
+   stamp(L,sh,cap,-Math.floor(Math.max(...cap.map(l=>l.length))*.68),-Math.floor(cap.length*.43),m);
+   return;
+  }
   bone(L,sh,el,suit.upper,m);bone(L,el,hand,suit.vambrace,m);
   stamp(L,el,suit.elbow,-3,-2,m);stamp(L,hand,suit.fist,-3,-2,m);
   const cap=far?atlas.guard:atlas[s.shoulder];
@@ -148,7 +199,7 @@ export function harness(F,g,p,T){
    stamp(L,joint,emblem,-4,-2,m);
   }
  }
- return {back,leg,chest,head,arm,part,neck,near};
+ return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
 export function remake(it,id,n,i,count,action=-1,rest=null){
  const s=plans[id],rig=it.rig;
@@ -157,7 +208,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  const dead=/death|die|fall|collapse/.test(n),flat=Math.abs(p.lean||0)>60&&dead;
  const walk=/^(walk|move|run|idle|hover)$/.test(n),hurt=/hurt|reel/.test(n);
  const wind=r(Math.sin(phase-.8)*(walk?2:3)+(action>=0?[0,0,-2,-1,3,7,5,3,0][i]:0));
- p.recast={s,wind,flat,dead};
+ p.recast={s,wind,flat,dead,cast:s.role==='robe'&&(action>=0||/cast|attack|summon|ward/.test(n))};
  if(walk&&p.hip){
   p.lean=s.pitch+r(Math.sin(phase)*2);
   if(s.id==='greatknight'&&p.anT)p.anT=plus(p.anT,2,-5);
@@ -218,6 +269,24 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   if(id==='hollowplate'){
    p.anT=n==='ram'?[10+drive*2,38]:[10+drive*2,32+(i>3?i*2:-5)];
    p.hn='fist';p.w=i<4?windup:impact;
+  }
+  if(s.role==='robe'){
+   // Cast from above the brow, scoop from the knee, or pull into the
+   // ribs. Bring the throwing palm back under the moving spell on release.
+   const t=[0,.56,1,.84,.9,1,.8,.3,0][i];
+   const at=i<4?(high?[0,-14]:lift?[3,12]:[-6,2]):
+    n==='spike'?[12,10]:n==='nova'?[11,-7]:[17,3];
+   const blend=(a,b)=>a.map((v,j)=>v+(b[j]-v)*t);
+   if(id==='witch'){
+    p.w=96+drive*2;p.afT=[at[0]+4,p.hip[1]+17-at[1]];p.hip[1]+=load;
+   }else if(city){
+    p.hn=blend(p.hn||[4,9],at);
+    p.hf=blend(p.hf||[4,7],i<4?[11,0]:[-4,13]);
+   }else{
+    const y=p.hip[1]+16;
+    p.anT=blend(p.anT||[7,y-10],[at[0],y-at[1]]);
+    if(!p.both)p.afT=blend(p.afT||[7,y-12],i<4?[12,y+3]:[-3,y-11]);
+   }
   }
   delete p.smear;delete p.streak;delete p.sm;delete p.fan;
   if(!i||i===8)return it;
@@ -296,3 +365,67 @@ plan('wallarcher',1,'iron','grey','barbute','claw','sail',19,8,'attack 136 93','
 plan('standardbearer',2,'iron','ochre','mace','lion','comet',38,4,'rally 180 134','attack 131 89','attack 159 55');
 plan('chainchampion',3,'abyss','ochre','headsman','cuir','horns',19,14,'attack 147 61','attack 24 148','attack 113 74');
 plan('duellistduke',1,'gild','violet','greatsword','wing','comet',44,6,'riposte 111 95','parry 64 87','attack 44 132');
+// Cloth turns with the spine. Split train, trailing stole and bishop sleeves
+// have their own pivots. Sockets stay in the original rig's coordinate space.
+Object.assign(visor,{
+ sibyl:rows('...45554432/..4554332321/.45433345432/354325543qrr/343243rqsst/23432qrsqkk*/23232prrsqrt/13232pqrsss/132321ppqqr/123321pqqs/123321pprr/12321..pp'),
+ cowl:rows('....eefed/...deeeddcb/..deedccdcc/.deccbaabbdc/cdccbaakkabc/ccbaakk***kk/cbcaakkkkka/bcdbakkkabb/abcdcbaaba/abbcdedcb/baabcdec/..abbcc'),
+ mask:rows('....cdedcc/...ddccdcba/..ddcgiiiihg/.ccdcihhgghi/cdcbhgkkgkk*/cccbgg*khgih/cbbahhggiijhg/bacbgihhgggihg/abcbghgg..ghhg/.abcggg.....hg/..abbg'),
+ crone:rows('...4333221/..454321232/.34433225433/3432234qrrqq/231232qppkk*/23323pqrrqsp/13232pqrqprrs/123231prqppp/123213ppkqqr/1223121prqq/2132211.pprr/112321..pp'),
+ seer:rows('....ccdddcb/..cdeccbaaba/.cdcbbrssrrq/cdcbbqrsstsr/cdcghiiiihhh/bcbabbccdcbb/bacbiihhghii/bbcbrqrrrsst/abcbqppprqs/.bacbqrpqrr/.bacbpppqqq/..abb..ppp'),
+ skull:rows('....455543/...45655443/..4554333454/.35434555544/.34334555433/23443211kkk2/2323k**1k**k/12342134k155/12234454k134/.11223k3232/..112132323/...11233433'),
+ mitre:rows('....efedc/...edcdcccb/..dcggghhhg/.ceghhiiighg/.ddhghhhgghg/cdchkg**k**g/ccchghghhihg/bcbhghhghhhg/bcahgggighg/abbhghhghhg/.abgggghgg/..agggggg'),
+ sage:rows('..44566543/.3545443432/3443232pqrss/3422321qrsst/232321p43332/13232pqkk**/1232qprqrqrs/13232455445/12334542132/.2343323443/..13233232/...1234322/....12332/.....132/.....12'),
+});
+Object.assign(atlas,{
+ brim:rows('.....eddccba/...cddcbbb/..dccedccb/..bceddccba/...cdeedccbb/....deccdcbba/....cdccbbaaa/....ghiihhhggg/...hiihhgggghhg/...cdeeedddcccbba/.cdeedccbbbaabcdeedcba/efedccbbbaaaabbbbbccccc/bcccbaaa'),
+ diadem:rows('i......j.......i/ih....iji.....hi/.hi...iji....ih/.ghi.hijih..ihg/..gihihehihihg/...gihghhghhg/....ghhihhhg/.....gghhg'),
+ crescent:rows('.....ij/..hijh/.ijhg/ihg/ihg/ihg/ihg/.ihg/.ghhg/..ghhhg/...ghhiihg'),
+ tiara:rows('......j/.....iji/....ihghi/...ihgdghi/..ghgdedghg/.ghghdedghhg/..ghgcdcghg/...ghghghg/....ghhhg'),
+ coif:rows('.....456554/...455433343/..45432221221/.354323344332/343323433221/33232332211/23213221/1321321/123121/12221/12321/13211/1221/1231/121/11'),
+ spire:rows('........6/.......56/......454/......453/..5..4532/..5445321..4/..4454321234/..344332343/.345434432/.23444332/..123332'),
+ cassock:rows('..ddeccbbbbccb/.ddeecbccdcbbaa/cdedcbbcdccbbaab/cdcbghdcbbaahhbb/ccbbchighggihbab/bcbbcdhgijhgcbab/babbcdch*hgcbaaa/.abcdbbhhgcbaaa/.abcbcbagbbaba/..abcbbahcbab/..acbcbbgbba/..abbcbbhbba/...abbcagbaa/...abbbagbaa/...aaabbgaa'),
+ frock:rows('..eddcbbccba/.ddccbbcdeccb/.ccbaabbccdcb/.cbbaacbccdcbb/cbbaabdcbbdcba/bbbabcdbbacdba/bbabcddbbacdbba/abaacddbbaccbbb/aaacdecbbaaccbba/baacddcbaaaacdba/baacdccbbbaabcdba/aabcccbabcbaabccbb/abbccbabbcdbabccba/abbcbbaabcdbbabccb/ghghhhihggghhhhhggg/hiihhghhhhiiiihhghg/gghgghhhhhggghgghg'),
+ sleeve:rows('.eedccb/edccbbba/dcbcdccb/cccbdcbb/bcbbccbb/accbbcbba/abdbbccba/bcdbbacdbb/acdcbabccb/accbbbacbb/abcchighgg/.gghhihhg'),
+ bell:rows('..edccb/.dccbbcba/.dcbaccbba/cccbbcdccba/bdcbbbcdbba/acdcbacdcbb/accdbabcdbba/abcdbbacdcba/abcdbbaaccbba/.hggghhhihhhg/..ihhggghhggg/...ggghhhhgg'),
+ stole2:rows('...hiiig/..hijdhg/..hiefhg/..hcdchg/..hcbchg/.hgcbbgh/.ihbccgh/.ghbccgh/.hgcbbgh/hhgcbagh/hgdcbagh/hgchihgh/ihghihhg/ghhgghg/.ghhhg/..ghg'),
+ collar:rows('5...........4/65.........54/454.......541/3454.....5421/234543..54321/.23444454432/..123443321/...112321'),
+ palm:rows('...s.t/..rssrtt/.qrsrss/.qrqrrs/.pqrrq/..ppq'),
+ soft:rows('.bcddcba/bcdccbba/ccbccbaa/bcbbcbaa/abbccaab/.abcbba/.abbcba/.bbccba/.bccbba/.abcbba/..abba'),
+ gaiter:rows('..nnoonm/.nooonmm/monnnmmm/.nmnmmn/.nomnmm/.nommm/.nnnmm/.mommm/.monmm/.nmnmm/.nonmm/..mmm'),
+ foot:rows('..nonmm/..oonmm/.nnonmm/.onmmnnn/.nnnnnooon/mmmmmnnnnnm/kkkkkkkkkkk'),
+});
+function costume(role,lines){
+ for(const line of lines.trim().split(/\n/)){
+  const [id,face,crown,dye,metal,shoulder,cut,lean,mass,source,poses]=line.trim().split(/ +/);
+  const moves=poses.split(',').map((pair,i)=>[source.split('/')[i]||source.split('/')[0],...pair.split('-')].join(' '));
+  plan(id,+mass,metal,dye,face,shoulder,crown,+cut,+lean,...moves);
+  plans[id].role=role;
+ }
+}
+costume('robe',`
+witch sibyl brim violet ivory veil 22 15 0 cast 175-73,63-132,121-87
+cultist cowl none blood abyss claw 26 19 1 castBack/cast 106-87,181-26,44-133
+hexer crone sail forest gild mantle 29 24 0 cast/castBack 60-116,121-68,178-104
+alchemist mask coif coat iron guard 18 13 2 castBack/cast 155-42,80-102,188-26
+astrologer seer crescent royal gild wing 30 -4 0 cast 182-137,107-89,45-121
+lichpriest skull tiara violet ivory fan 32 9 1 cast/castBack 188-36,56-105,138-75
+rimescholar sage spire frost ivory collar 26 7 2 castBack/cast 120-89,42-127,183-54
+scribe sibyl coif storm gild stole 20 23 0 castBack/cast 127-90,179-48,61-132
+thurifer mitre tiara ochre ivory lion 31 7 3 cast 38-160,154-87,120-105
+stormcaller cowl spire storm frost wing 28 7 2 castBack/cast 52-120,93-75,168-109
+haemomancer seer fork blood gild claw 22 12 0 cast 132-63,184-33,49-121
+illusionist mask crescent violet gild veil 25 -5 1 castBack/cast 117-90,69-141,173-64
+apprentice cowl brim coat iron guard 15 14 0 castBack/cast 173-64,124-90,52-133
+augur mask diadem storm ivory fan 28 5 2 cast 43-136,113-78,188-23
+emberadept cowl sail ember gild mantle 18 11 1 attack 160-73,129-89,194-29
+rimemagus sage diadem frost iron fan 26 6 2 attack 125-85,175-32,41-143
+stormmagus mitre spire royal frost claw 23 15 1 attack 68-131,184-50,110-91
+blinker sibyl comet scarf abyss guard 12 25 0 attack 57-140,102-85,169-47
+wardweaver seer tiara coat ivory wing 26 0 1 ward/attack 169-44,46-148,121-90
+necromancer skull fork forest ivory claw 25 14 2 summon/attack 183-30,136-86,54-118
+bonewitch crone horns rag ivory fan 19 22 0 curse/attack 106-89,155-53,47-129
+blindaugur seer diadem ochre abyss collar 27 -3 1 attack 179-67,57-125,134-88
+bloodacolyte sibyl veil blood iron claw 17 12 0 attack 129-70,42-120,178-32
+lich skull diadem violet gild lion 38 5 3 summon/attack 135-86,196-26,61-129
+`);
