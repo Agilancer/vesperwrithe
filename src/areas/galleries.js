@@ -1,6 +1,6 @@
 // Local changes to rooms grown from the city and castle plans. Place them
 // before the editor's overrides. All measurements are in world tiles.
-import { TILE } from '../rooms.js';
+import { TILE, T } from '../rooms.js';
 
 export function fitGallery(r) {
   const design = galleries[r.id];
@@ -23,6 +23,12 @@ export function fitGallery(r) {
 function stand(r, kind, x, y = 23) {
   const foe = r.ents.find(e => e.type === 'foe' && e.kind === kind);
   if (foe) Object.assign(foe, { x: x * TILE + 8, y: y * TILE });
+}
+
+function clearSteps(r, first, last) {
+  for (let y = first; y <= last; y += 3) for (let x = 15; x <= 24; x++) {
+    if (r.at(x, y) === T.PLAT && !r.bm[y * r.w + x]) r.set(x, y, T.AIR);
+  }
 }
 
 const galleries = {
@@ -71,4 +77,18 @@ const galleries = {
   },
   aqueduct_36(r) { stand(r, 'grotesque', 28); },
   aqueduct_3e(r) { stand(r, 'bellhermit', 28); },
+
+  // Ossuary. Descend around the rib cage and ascend by the lion
+  // tomb. The last slab faces the hole once Grave Dive opens it.
+  ossuary_3h(r, ledge, prop) {
+    clearSteps(r, 26, 44);
+    ledge(23, 30, 44, 'osp_sarcophagus_row');
+    ledge(14, 20, 40, 'osp_bone_cornice');
+    ledge(9, 14, 35, 'osp_loculus_lip');
+    ledge(17, 22, 30, 'osp_pilgrim_landing');
+    r.decoClear = (x, y) => y >= 34 && x >= 6 && x <= 22;
+    prop('bgobj/osb_lion_sarcophagus', 11, 48, 0.13);
+    prop('sf_bone_lamp', 29, 44);
+  },
+  ossuary_3m(r) { stand(r, 'mold', 13); },
 };
