@@ -71,15 +71,15 @@ function openRoom(id) {
   if (!ROOMS[id]) id = ROOM_IDS[0];
   const r = ROOMS[id]; r.at(0, 0);
   const w = WORK[id]; if (w) for (const k of EDIT_KEYS) r[k] = w[k] ? clone(w[k]) : r.codeBase[k] ? clone(r.codeBase[k]) : r[k];
-  if (r.kit) { r.props ||= []; r.par ||= []; r.bands ||= []; }
+  r.props ||= []; if (r.kit) { r.par ||= []; r.bands ||= []; }
   r.spawns ||= [];
   S.room = r; S.sel = []; S.place = null; S.undo = []; S.redo = []; S.cx = 0; S.cy = Math.max(0, r.h * TILE - viewH());
   G.room = r; G.roomId = id; G.rw = r.w * TILE; G.rh = r.h * TILE; G.save = G.save || { abil: {}, opened: [], broken: {} };
-  if (r.kit) lib(r.theme).wait.then(() => { fillAreas(); recompose(); checkRoom(); });
+  lib(r.theme).wait.then(() => { fillAreas(); recompose(); checkRoom(); });
   for (const p of r.props || []) lib(split(p.ref, r.theme)[0]).wait.then(() => { if (S.room === r) checkRoom(); });
   $('sRoom').value = id; location.hash = 'room=' + id;
   fillAreas(); fillFoes(); fillThings(); roomLists(); inspector(); roomInfo(); recompose(); checkRoom();
-  status(`${id}: ${r.w} × ${r.h} tiles, ${r.kit ? 'designed (pieces, foes and things can be edited)' : 'grown from the plan (foes and things can be edited; pieces only in designed rooms)'}`);
+  status(`${id}: ${r.w} × ${r.h} tiles, ${r.kit ? 'designed by hand' : 'grown from the plan'}`);
 }
 // the room's pictures, painted again from its lists (leaving out what is being dragged, which is drawn on its own)
 let art = null, artWait = false;
@@ -240,10 +240,10 @@ function paste() {
   let c; try { c = JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch (e) { c = null; } if (!c || !c.items.length) return;
   const r = S.room, x0 = Math.min(...c.items.map((i) => i.o.x)), y0 = Math.max(...c.items.map((i) => i.o.y)), [mx, my] = S.mouse, n = [];
   pushUndo();
-  for (const it of c.items) { if (it.list === 'props' && !r.kit) continue; const o = clone(it.o);
+  for (const it of c.items) { const o = clone(it.o);
     if (it.list === 'props') { const [a, g, k] = split(o.ref, c.theme); o.ref = (a === r.theme ? '' : a + ':') + g + '/' + k; }   // a piece keeps its own library wherever it goes
     o.x = snapV(mx + (o.x - x0), false); o.y = snapV(my + (o.y - y0), false); (r[it.list] ||= []).push(o); n.push({ list: it.list, o }); }
-  S.sel = n; changed(); status(`pasted ${n.length}${n.length < c.items.length ? ' (library pieces go only in designed rooms)' : ''}`);
+  S.sel = n; changed(); status(`pasted ${n.length}`);
 }
 
 // ---------------------------------------------------------------- placing new things
@@ -257,7 +257,6 @@ function startPlace(p) { S.place = p; S.sel = []; inspector(); status('click in 
 function stopPlace() { S.place = null; document.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); $('hint').textContent = ''; S.dirty = true; }
 function placeAt(shift) {
   const g = ghost(), r = S.room; pushUndo();
-  if (g.list === 'props' && !r.kit) { status('pieces from the libraries go only in a designed room'); return; }
   r[g.list] ||= []; r[g.list].push(g.o); S.sel = [g]; changed();
   if (!shift) stopPlace();
 }
@@ -390,7 +389,7 @@ function fillAreas() {
   const s = $('sArea'), cur = s.value || S.room.theme;
   const withLib = areaList.filter((a) => !libs[a] || !libs[a].groups || Object.keys(libs[a].groups).length);   // an area with no library of its own (yet) is left out
   s.innerHTML = `<option value="*"${cur === '*' ? ' selected' : ''}>every area (search)</option>` + withLib.map((a) => `<option value="${a}"${a === cur ? ' selected' : ''}>${a}${a === S.room.theme ? ' (this room)' : ''}</option>`).join('');
-  if (cur !== '*' && !withLib.includes(cur)) s.value = S.room.theme;
+  if (cur !== '*' && !withLib.includes(cur)) s.value = withLib.includes(S.room.theme) ? S.room.theme : withLib[0] || '*';   // a room whose area has no library of its own starts on the first that has
   fillGroups();
 }
 function fillGroups() {
@@ -401,7 +400,6 @@ function fillGroups() {
 }
 function fillLib() {
   const sa = $('sArea').value, g0 = $('sGroup').value, q = $('qLib').value.trim().toLowerCase(), el = $('lib'); el.innerHTML = '';
-  if (!S.room.kit) { el.innerHTML = '<p class="muted">This room is grown from the plan: library pieces go only in the designed rooms (for now).</p>'; return; }
   if (sa === '*' && q.length < 2) { el.innerHTML = '<p class="muted">Type at least two letters to search every area\'s library.</p>'; return; }
   let n = 0;
   for (const a of sa === '*' ? areaList : [sa]) { const L = lib(a); if (!L.groups) continue; if (!Object.keys(L.groups).length && sa === '*') continue;
@@ -455,8 +453,8 @@ function roomLists() {
   if (r.kit) {
     h += `<div class="rl"><h3>Behind the room (parallax)</h3>${(r.par || []).map((p, i) => rowOf('par', i, p.k, `speed ${p.p}, foot ${p.y}`)).join('') || '<p class="muted small">none</p>'}<div class="btns"><button data-add="par">+ layer</button></div></div>`;
     h += `<div class="rl"><h3>Bands on the back wall</h3>${(r.bands || []).map((b, i) => rowOf('bands', i, b.k, `tiles ${b.x0}–${b.x1}, foot row ${b.y}`)).join('') || '<p class="muted small">none</p>'}<div class="btns"><button data-add="bands">+ band</button></div></div>`;
-    h += `<div class="rl"><h3>Pieces (${(r.props || []).length})</h3>${(r.props || []).map((p, i) => rowOf('props', i, p.ref, layerOf(p))).join('')}</div>`;
   }
+  h += `<div class="rl"><h3>Pieces (${(r.props || []).length})</h3>${(r.props || []).map((p, i) => rowOf('props', i, p.ref, layerOf(p))).join('')}</div>`;
   h += `<div class="rl"><h3>Foes (${(r.spawns || []).length})</h3>${(r.spawns || []).map((s, i) => rowOf('spawns', i, s.kind, `tile ${Math.floor(s.x / 16)}, row ${Math.floor(s.y / 16)}`)).join('')}</div>`;
   h += `<div class="rl"><h3>Things (${(r.ents || []).length})</h3>${(r.ents || []).map((e, i) => rowOf('ents', i, e.type + (e.kind ? ':' + e.kind : e.item ? ':' + e.item : ''), `tile ${Math.floor(e.x / 16)}, row ${Math.floor(e.y / 16)}`)).join('')}</div>`;
   el.innerHTML = h;
