@@ -1,6 +1,7 @@
 // Area finishes. Stone or timber, shadow to lip, inlay and local relief.
 export const finishes = {
   woods: ['root', 'fern', '#281b25', '#493631', '#7e6246', '#937755', '#77864a'],
+  phobos_gate: ['granite', 'gate', '#151425', '#302c47', '#4c4b65', '#8a8196', '#c88b54'],
   barbican: ['granite', 'gate', '#191723', '#353343', '#56516a', '#89879a', '#ad8155'],
   chainmarket: ['iron', 'scale', '#1e1722', '#403241', '#695155', '#9d8266', '#d2ab63'],
   cinder: ['clinker', 'vent', '#201823', '#432628', '#6a3a31', '#a65637', '#ed8932'],
