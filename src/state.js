@@ -18,6 +18,11 @@ import { WEAPONS } from './arms.js';
 export { WEAPONS };
 // the healing flask of this castle (the save field is still `vials`)
 export const DRAUGHT = { name: 'Vesper Draught', heal: 30 };
+// How hard the castle is (the owner's, 19 December 2026: more foes, and they hit harder). Ordinary foes only: a lord's
+// numbers are his module's own. atk: what every foe's blow is multiplied by; cap: the most one blow may take of his whole
+// life; xp: what a kill is worth (there are more kills to be had); zones: how many more stand in a grown room's zone
+// (the woods, where he sets out, less); crowd: with this many awake about him a third may strike at once.
+export const HARD = { atk: 1.3, cap: 0.3, xp: 0.8, zones: 1.6, woods: 1.25, crowd: 5 };
 export const ZOMBIES = {
   // speed = mean ground speed (px per tick) of the kind's own baked walk cycle: change it and the cycle plays
   // faster or slower to match, feet still planted. hw, h = body box; reach = how close before it winds up to strike

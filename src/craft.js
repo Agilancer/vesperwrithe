@@ -526,12 +526,29 @@ export function supports(g,r,sx){
         fill(x+2,y+3,w-4,6,ink);fill(x+2,y+3,w-4,2,mid);fill(x+7,y+6,w-14,1,lo);
       }
     }
-    if(r.longStair){
-      const {x,y,d}=r.longStair;
-      for(let i=0;i<400;i++){
-        const X=x*16+(d===1?i:15-i),Y=(y+1)*16-i-32;
-        if(i%32<4){fill(X,Y,1,34,ink);if(i%32===1)fill(X,Y,1,32,mid)}
-        fill(X,Y-2,1,6,ink);fill(X,Y-1,1,2,i%32<5?gold:mid)
+    // Every flight of a grown room is a built stair (19 December 2026): an open one has a stringer under its treads
+    // with a strap at every third step; all of them a rail on balusters behind the treads and a capped newel at foot
+    // and head. (Only the long stair of a double hall had a rail; the rest were bare runs of treads.)
+    if(r.gen&&!r.kit&&!r.grandStair)for(let j=1;j<H-1;j++)for(let i=0;i<W;i++){
+      const t=r.g[j*W+i];if(t!==3&&t!==4)continue;
+      const d=t===3?1:-1;if(r.at(i-d,j+1)===t)continue;
+      let n=0;while(r.at(i+d*n,j-n)===t)n++;
+      if(n<4)continue;
+      const x0=d>0?i*16:i*16+15,y0=(j+1)*16,x1=x0+d*n*16;
+      if(Math.max(x0,x1)<sx-48||Math.min(x0,x1)>sx+1072)continue;
+      const open=r.at(i+d,j)!==1;
+      for(let q=0;q<n*16;q++){
+        const X=x0+d*q,Y=y0-q;
+        if(open){
+          fill(X,Y,1,11,ink);fill(X,Y+2,1,2,hi);fill(X,Y+4,1,4,mid);fill(X,Y+8,1,2,lo);
+          if(q%48>=22&&q%48<25){fill(X,Y+1,1,10,ink);if(q%48===23)fill(X,Y+3,1,6,gold)}
+        }
+        if(q%16>=7&&q%16<10){fill(X,Y-32,1,33,ink);if(q%16===8)fill(X,Y-31,1,30,mid)}
+        fill(X,Y-35,1,5,ink);fill(X,Y-34,1,2,q%32<4?gold:hi);
+      }
+      for(const [X,Y] of [[x0,y0],[x1,y0-n*16]]){
+        fill(X-3,Y-42,7,42,ink);fill(X-2,Y-41,5,40,lo);fill(X-2,Y-41,2,40,mid);
+        fill(X-4,Y-46,9,5,ink);fill(X-3,Y-45,7,2,gold);fill(X-4,Y-4,9,4,ink);fill(X-3,Y-3,7,1,mid);
       }
     }
   })
