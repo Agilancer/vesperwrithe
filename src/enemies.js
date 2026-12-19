@@ -16,6 +16,7 @@ import { ALL_IDS } from './gear.js';
 import { spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
 import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
+import { updateBell, drawBell } from './bells.js';
 
 // ---- the dead of each area: the same bodies in the area's own colours (master ramps from the bake), and harder the
 // deeper into the castle they stand. Recoloured once per area, the last few kept.
@@ -232,6 +233,7 @@ function updateProps() {
   const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = null;
   for (const e of G.ents) {
     e.t++;
+    if (e.type === 'bell') { updateBell(e, ab, drop); continue; }   // a bell he strikes (src/bells.js)
     if (e.type === 'candle' && !e.broken && ab && overlap(ab, [e.x - 6, e.y - 32, 12, 32])) {
       e.broken = true; sfx('candle'); spawnFx('spark', e.x, e.y - 22); debris(e.x, e.y - 20, 9, ['#5d6c88', '#232a40', '#f2e6c8', '#ffc23c']);
       const r = Math.random(); if (r < 0.14) drop('vial', e.x, e.y - 20); else { const n = r < 0.5 ? 1 : r < 0.85 ? 2 : 4; for (let i = 0; i < n; i++) drop('coin', e.x, e.y - 20, { v: irnd(1, 5) }); }
@@ -532,6 +534,7 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'bridge') { if (!e.down) { const sh = e.on > 150 ? (G.tick >> 1) & 1 : 0; for (let xx = e.x0; xx < e.x1; xx += TILE) { if (xx - cx < -16 || xx - cx > G.ww) continue; if (ART.atlases['tiles_' + G.room.theme]) draw(ctx, 'tiles_' + G.room.theme, 'crumble', xx - cx, e.y - cy + sh); else { ctx.fillStyle = '#653c22'; ctx.fillRect(xx - cx, e.y - cy + sh, 15, 5); } } } }
     else if (e.type === 'vessel') { if (!e.taken) { const b = [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]; if (ART.atlases.gates) draw(ctx, 'gates', e.what === 'life' ? 'vesselL' : 'vesselM', x, y - 4 - b); else { ctx.fillStyle = e.what === 'life' ? '#d42a2a' : '#3d6cc0'; ctx.fillRect(x - 5, y - 18 - b, 10, 12); } } }
     else if (e.type === 'save' || e.type === 'warp') drawShrine(ctx, e, cx, cy);
+    else if (e.type === 'bell') drawBell(ctx, e, x, y);
   }
   for (const l of G.lights) if (l.flame) draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, G.tick + l.x)[0]], l.x - cx, l.y - cy + 8);
 }

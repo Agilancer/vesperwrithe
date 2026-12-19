@@ -96,9 +96,20 @@ function finish(S) {
   G.banner = { text: 'THE WAY IS OPEN', t: 0, gold: true }; sfx('level');
   for (let i = 0; i < (S.first ? 8 : 4); i++) G.drops.push({ type: 'coin', x: p.x + irnd(-30, 30), y: p.y - 60, vx: irnd(-12, 12) / 10, vy: -irnd(20, 36) / 10, t: 0, rest: false, v: irnd(4, 9) + roomLv(G.room) * 2 });
   if (S.first) G.drops.push({ type: 'vial', x: p.x, y: p.y - 70, vx: 0, vy: -3, t: 0, rest: false });
+  if (S.def.onDone) S.def.onDone(S);   // a scenario sprung by a bell pays its own reward (src/bells.js)
   storeSave();
 }
 // a death or a way out by other means: the room lets go
+// spring a scenario now, whatever the room carries (a bell he has rung: src/bells.js); it starts as soon as he is on his feet
+export function startScenario(def) {
+  if (G.boss || (G.scen && G.scen.phase === 'run')) return false;
+  G.save.scen = G.save.scen || {};
+  dropScenario();
+  for (const sl of G.slots || []) { if (sl.e) { sl.e.dead = true; sl.e = null; } sl.armed = false; sl.wait = 0; }
+  G.enemies = G.enemies.filter((e) => !e.dead);
+  G.scen = { def, phase: 'wait', t: 34, wave: -1, foes: [], glow: 0, n: 0, first: true, x0: -1e6, y0: -1e6 };
+  return true;
+}
 export function dropScenario() { if (G.scen && G.lock) setLock(false); G.scen = null; G.lock = false; G.note = null; }
 
 // the red on every way out: a ward of light in each doorway and across each hatch (the leaves themselves are reddened in src/doors.js)
