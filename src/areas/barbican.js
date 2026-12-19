@@ -98,14 +98,15 @@ const ROOM = {
     K.foe('redshield', 8, 21);
   },
   // The Inner Gate Passage: under the raised grid. The guard gallery over its west half (its door out onto the
-  // gatehouse battlement, its ladder up to the guardroom), one flight down from it. A halberd holds the passage.
+  // gatehouse battlement, its ladder up to the guardroom), one flight down from it. A halberd keeps the gallery; under
+  // the grid itself stands a Vesperguard of the Iron Garrison, the castle's own gate-ward lent to the city's.
   barbican_5(r, K) {
     G(K, 'bb_gate_flags_ruts', 'bb_passage_vault_slot'); K.air(1, 2, 38, 22).solid(1, 8, 20, 9).down(21, 8, 15);
     ladder(K, 6, 8);
     back(K, 'bb_passage_scraped', 'par_gate_mouths');
     K.prop('large/portcullis_raised', 10, 23, { dim: 0.1 }).prop('murder_corbels', 24, 4).prop('wall_torch', 26, 17).prop('wall_torch', 36, 17).prop('halberd_lean', 14, 8).prop('chain_coil', 6, 23).prop('extras/wheel_ruts', 14, 23).prop('arrow_slit_lit', 3, 6);
     K.candles(23, 4);
-    K.foe('redhalberd', 24, 23);
+    K.foe('redhalberd', 15, 8).foe('vesperguard', 17, 23);
   },
   // The Winch Loft: the top of the gate tower. The capstan that raises the grid on its low deck, a gallery over it to
   // the wall-walk's door, and one long flight to the gallery from the far end of the loft. Two of the ward at it.
