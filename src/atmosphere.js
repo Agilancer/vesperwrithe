@@ -103,10 +103,10 @@ function spray(g,x,y,w,t,c){
     fill(g,x+dir*(a*w+sin(i)*2),y-4*a*(1-a)*(3+i%7),i%3===0?2:1,1,c)
   }
 }
-function stream(g,x,y,h,t,c,width=3){
+function stream(g,x,y,h,t,c,width=3,cx=0){
   fill(g,x-1,y,width,h,c+'48');
   for(let i=0;i<6;i++){
-    const a=(t+i*13+x)%57/57;
+    const a=(t+i*13+x+cx)%57/57;
     const v=round(h*a*a);
     fill(g,x-1+(i*7)%width,y+v,1,Math.min(h-v,2+6*a),c+'d9')
   }
@@ -154,7 +154,7 @@ function water(g,x,y,width,h,t,cx,cy,lava){
       const pitch=73+4*j,drift=round(t*(j%2?.28:-.17));
       const offset=((drift+j*47+cx*-1)%pitch+pitch)%pitch;
       for(let i=offset;i<right;i+=pitch)if(i>=left){
-        const v=sin(j*13+i*.079+t*.041),u=3+j*4+round(v*2);
+        const v=sin(j*13+(i+cx)*.079+t*.041),u=3+j*4+round(v*2);
         if(u>=depth)continue;
         fill(g,i,y+u,Math.min(right-i,5+4*v),1,v>.8?surface+'85':surface+'40')
       }
@@ -178,7 +178,7 @@ function water(g,x,y,width,h,t,cx,cy,lava){
   }
   g.restore()
 }
-function alembic(g,x,y,t){
+function alembic(g,x,y,t,cx,cy){
   // The retort is behind the scales. Mask the iron suspension wire and
   // the near lip of the pan rather than painting over either of them.
   g.save();g.beginPath();g.arc(x,y,64,0,tau);g.clip();
@@ -209,7 +209,7 @@ function alembic(g,x,y,t){
     fill(g,x-u,y+j,2,1,'#cef78e96');
     if(j<-8)fill(g,x+u-6,y+j,3,1,'#ecffae5a')
   }
-  sheen(g,x,y,61,61,t*1.5,'#e9ffd8');
+  sheen(g,x,y,61,61,t*1.5+3*cx+cy,'#e9ffd8');
   g.restore();
   radiance(g,x,y,106,'#64ff55',.15+.055*sin(t*.071))
 }
@@ -225,7 +225,7 @@ function mirror(g,x,y,t,cx,cy){
       g.restore()
     }
   }
-  sheen(g,x,y,74,98,t*1.25,'#d6f8ff')
+  sheen(g,x,y,74,98,t*1.25+3*cx+cy,'#d6f8ff')
 }
 function drift(g,x,y,w,h,t,c,kind){
   const falling=kind==='petals'||kind==='snow';
@@ -243,7 +243,7 @@ function landmark(g,entry,t,cx,cy,c){
   const [type,u,v,a,b,color=c]=entry,x=u-cx,y=v-cy;
   if(x+(a||110)+120<0||y+(b||128)+120<0||x>G.ww+160||y>G.wh+180)return;
   switch(type){
-    case 'retort':alembic(g,x,y,t);break;
+    case 'retort':alembic(g,x,y,t,cx,cy);break;
     case 'mirror':mirror(g,x,y,t,cx,cy);break;
     case 'smoke':case 'steam':plume(g,x,y,a,t+u,color,type==='smoke');break;
     case 'coals':cinders(g,x,y,a,t+u);break;
@@ -254,7 +254,7 @@ function landmark(g,entry,t,cx,cy,c){
       g.moveTo(1065-cx,611-cy);g.arc(960-cx,611-cy,105,0,tau);g.clip('evenodd');
       metal(g,x,y,a,t+7*(cx+cy),color);g.restore();break;
     case 'rim':metal(g,x,y,a,t+7*(cx+cy),color);break;
-    case 'pour':stream(g,x,y,a,t+cx,color,b);break;
+    case 'pour':stream(g,x,y,a,t,color,b,cx);break;
     case 'eddy':ripples(g,x,y,a,t,color);break;
     case 'foam':spray(g,x,y,a,t,color);break;
     case 'pool':water(g,x,y,a,b,t,cx,cy,false);break;
