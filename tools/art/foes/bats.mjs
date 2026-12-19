@@ -1,3 +1,4 @@
+import {harness,flight} from './_recast.mjs';
 import { duskbat, broodmother, vampbat, screecher, swarm } from './_gallowsbats.mjs';
 import { raven, siren } from './_nightwings.mjs';
 // The Wing: everything that flies or perches on the castle’s heights. Bats (the dusk bat that roosts in
@@ -198,7 +199,8 @@ function stoneHead(L, h, p, R, k) {
 }
 function drawGargoyle(F, p, k) {
   const R = STONE, H = [p.hip[0], p.hip[1]], up = dv(180 - p.lean), fw = perp(up), C0 = add(H, up, 11), N = add(add(C0, up, 4), fw, 2.5);
-  F.g={neck:N,hip:H,armN:{hand:[12,H[1]]}};
+  F.g={neck:N,hip:H,armN:{hand:p.fh||[12,H[1]]}};
+  const kit=harness(F,F.g,p,q=>F.P(q));
   const lim = (root, tgt, a, b, bend, far) => { const [r, m, e] = leg2(root, tgt, a, b, bend); return [r, m, e]; };
   const T0 = (q) => F.P(q);
   // the far side: wing, arm, leg
@@ -208,7 +210,7 @@ function drawGargoyle(F, p, k) {
   // tail: a stone rope ending in a barb
   F.part((L, T) => { const t0 = add(H, fw, -3), t1 = along(t0, -110 + (p.tail || 0), 7), t2 = along(t1, -60 + (p.tail || 0) * 1.4, 7); tube(L, [T(t0), T(t1), T(t2)], [3.6, 2.4, 1.4], R, { bias: -0.05 }); const b = T(t2); plate(L, [[b[0] - 2, b[1] - 1], [b[0] + 2, b[1] - 3], [b[0] + 1, b[1] + 2]], R, { bias: 0.05 }); }, { sep: R[0] });
   // body: haunch, belly, the chest pushed forward
-  F.part((L, T) => { ball(L, T(add(H, fw, -0.5)), 6, 5.4, R, { pat: stonePat(1) }); tube(L, [T(H), T(mid(H, C0)), T(C0)], [10, 9, 9.6], R, { pat: (s, u, x, y, kk) => (s > 0.55 ? 1 : 0) }); ball(L, T(add(C0, fw, 1)), 5.4, 5, R, { pat: stonePat(2) });
+  F.part((L, T) => { if(kit)return kit.chest(L);ball(L, T(add(H, fw, -0.5)), 6, 5.4, R, { pat: stonePat(1) }); tube(L, [T(H), T(mid(H, C0)), T(C0)], [10, 9, 9.6], R, { pat: (s, u, x, y, kk) => (s > 0.55 ? 1 : 0) }); ball(L, T(add(C0, fw, 1)), 5.4, 5, R, { pat: stonePat(2) });
     for(let j=0;j<3;j++){
       const at=(x,y)=>T(add(add(C0,fw,x),up,y-j*2.5));
       tube(L,[at(-4,2),at(1,0),at(5,1)],[3,2,1],R,{bias:.16});
@@ -220,7 +222,7 @@ function drawGargoyle(F, p, k) {
   F.part((L, T) => { const [a, b, c] = lim(add(H, fw, 1.5), p.ff, 8.5, 8.5, -1); tube(L, [T(a), T(b), T(c)], [6, 4, 3], R, { bias: 0.02, pat: (s) => (s > 0.4 ? 1 : 0) }); clawFoot(L, T(c), 0, 1); }, { sep: R[0], sepAll: true });
   F.part((L, T) => stoneWing(L, T(add(C0, fw, -1.5)), p, 0.02, R), { sepAll: true, sep: VOID });
   F.part((L, T) => { const [a, b, c] = lim(add(C0, fw, 2), p.fh, 7, 7.5, 1); tube(L, [T(a), T(b), T(c)], [4.2, 3.4, 2.8], R, { bias: 0.04 }); clawFoot(L, T(c), 0.04, 1); }, { sep: R[0], sepAll: true });
-  F.part((L, T) => { seg(L, T(add(C0, up, 2)), T(N), 5, 4, R); stoneHead(L, T(add(add(N, fw, 2), [1, -0.5], Math.min(3, p.wing * 1.6))), p, R, k); }, { sep: VOID, sepAll: true });
+  F.part((L, T) => { if(kit)return kit.head(L,T(N));seg(L, T(add(C0, up, 2)), T(N), 5, 4, R); stoneHead(L, T(add(add(N, fw, 2), [1, -0.5], Math.min(3, p.wing * 1.6))), p, R, k); }, { sep: VOID, sepAll: true });
   // stone flaking off as it wakes; a cloud of grit when it lands
   if (p.crack) F.part((L, T) => { for (let i = 0; i < 5; i++) { const q = T([H[0] + (hash(i, 3) - 0.5) * 18, H[1] - 6 - hash(i, 4) * 16 + p.crack * 14 * (0.5 + hash(i, 5))]); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2, R[4 + (i & 1)]); L.px(Math.round(q[0]), Math.round(q[1]) + 1, R[2]); } });
   if (p.dust) F.part((L, T) => { for (let i = -3; i <= 3; i++) { const q = T([i * 5 * p.dust + (i > 0 ? 6 : -6), -2 - Math.abs(i) * 0.8]); ball(L, q, 2.6 - Math.abs(i) * 0.25, 2, R, { bias: 0.2 }); } });
@@ -332,6 +334,7 @@ function featherWing(L, S, a1, a2, o) {
 function drawHarpy(F, p) {
   const R = P.feather, S = P.harpySkin, H = [p.hip[0], p.hip[1]], up = dv(180 - p.lean), fw = perp(up), ch = add(H, up, 13), nk = add(ch, up, 4), hd = add(add(nk, up, 4), dv(90 + (p.nod || 0)), 1.5);
   F.g={neck:nk,hip:H,armN:{hand:[10,H[1]]}};
+  if(p.recast)return flight(F,p);
   const sh = add(ch, up, -1), wing = (far) => (L, T) => featherWing(L, T(add(sh, [far ? -2 : 0, far ? -1 : 0])), p.wa + (far ? 12 : 0), p.wa + p.we + (far ? 10 : 0), { l1: 9, l2: 11, pl: 17, n: 5, ns: 4, R, bias: far ? -0.2 : 0.02, spread: p.ws ?? 1, cw: 4 });
   F.part(wing(true));
   // legs: feathered thigh, bare scaled shank, talons
@@ -392,6 +395,7 @@ function rimTop(L, c, keep) { for (let y = 1; y < L.h - 1; y++) for (let x = 0; 
 function drawCherub(F, p) {
   const R = MARBLE, c = [0, -22 + (p.y || 0)], lean = p.lean || 0, f = dv(90 + lean), u = dv(180 + lean), fl = p.fl || 0;
   F.g={neck:add(c,u,5),hip:add(c,u,-5),armN:{hand:add(c,f,8)}};
+  const kit=harness(F,F.g,p,q=>F.P(q));
   // a wing: the arm up and back from the shoulder blade, four long feathers fanned behind it, the nearest the body shortest
   const wing = (far) => (L, T) => { const s = T(add(add(c, u, 5), f, far ? -1.5 : -4.5)), a = 232 - fl * 26 + lean + (far ? -26 : 0), e = along(s, a, far ? 8 : 9), b = far ? -0.24 : 0.04;
     for (let j = 3; j >= 0; j--) { const q = mid(s, e, 1 - j * 0.26); tube(L, [q, along(q, a + 24 + j * 17, (far ? 10 : 12.5) - j * 1.8)], [4.6, 2.2], R, { bias: b - (j & 1) * 0.12, plain: true }); }
@@ -401,8 +405,8 @@ function drawCherub(F, p) {
   F.part((L, T) => { // legs tucked under it, in the body's shade
     for (const [x, b] of [[-2, -0.3], [2, -0.1]]) { const hp = T(add(add(c, u, -5), f, x)); tube(L, [hp, add(hp, [3, 4], 1), add(hp, [1, 7], 1)], [4.4, 3.6, 3.2], R, { bias: b, plain: true }); }
   }, { sep: R[0], sepAll: true });
-  F.part((L, T) => { ball(L, T(c), 5.8, 6.6, R, { bias: 0.04, rim: 0.16 }); ball(L, T(add(c, f, 1.8)), 3.4, 3.2, R, { bias: 0.08 }); }, { sep: R[0], sepAll: true });
-  F.part((L, T) => { // head: round and too big, a cap of curls, a brow, a dark eye, a button nose and a pursed mouth
+  F.part((L, T) => { if(kit)return kit.chest(L);ball(L, T(c), 5.8, 6.6, R, { bias: 0.04, rim: 0.16 }); ball(L, T(add(c, f, 1.8)), 3.4, 3.2, R, { bias: 0.08 }); }, { sep: R[0], sepAll: true });
+  F.part((L, T) => { if(kit)return kit.head(L,T(F.g.neck)); // head: round and too big, a cap of curls, a brow, a dark eye, a button nose and a pursed mouth
     const h = T(add(add(c, u, 10.5), f, 1.5)), hx = Math.round(h[0]), hy = Math.round(h[1]); ball(L, h, 5.4, 5.2, R, { bias: 0.1 });
     for (const [dx, dy] of [[-4, -2.6], [-1.6, -4.6], [1.4, -4.4], [-5, 0.4]]) { const q = [h[0] + dx, h[1] + dy]; ball(L, q, 2, 1.8, R, { bias: 0.16 }); }
     // Broken gilt nimbus, trailing laurel, and a dark cut under each curl.

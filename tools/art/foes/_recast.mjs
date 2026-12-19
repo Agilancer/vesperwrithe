@@ -95,8 +95,8 @@ export function harness(F,g,p,T){
  const art=p.recast;
  if(!art)return null;
  const {s,wind,flat}=art,main=palette(s,false),dim=palette(s,true);
- const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN);
- const engine=s.role==='forge'&&s.mass>1;
+ const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN||g.neck);
+ const engine=(s.role==='forge'&&s.mass>1)||s.id==='snowgolem';
  const beast=['marsh','hell','raptor','frost'].includes(s.role);
  const deadBody=['bones','corpse','spirit'].includes(s.role);
  const part=fn=>F.part(fn,{sep:INK}),heavy=s.mass>=2;
@@ -350,7 +350,7 @@ export function harness(F,g,p,T){
 export function remake(it,id,n,i,count,action=-1,rest=null){
  const s=plans[id],rig=it.rig;
  if(!s||!rig?.g||!rig.render)return;
- const phase=2*Math.PI*i/count,p={...rig.p},city=rig.mode==='city';
+ const phase=2*Math.PI*i/count,p={...rig.p},city=rig.mode==='city',down=city||rig.mode==='wing';
  const dead=/death|die|fall|collapse/.test(n),flat=Math.abs(p.lean||0)>60&&dead;
  const walk=/^(walk|move|run|idle|hover)$/.test(n),hurt=/hurt|reel/.test(n);
  const wind=r(Math.sin(phase-.8)*(walk?2:3)+(action>=0?[0,0,-2,-1,3,7,5,3,0][i]:0));
@@ -358,11 +358,11 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  if(walk&&p.hip){
   p.lean=s.pitch+r(Math.sin(phase)*2);
   if(s.id==='greatknight'&&p.anT)p.anT=plus(p.anT,2,-5);
-  p.hip=plus(p.hip,0,(city?1:-1)*(s.mass===3?2:1));
+  p.hip=plus(p.hip,0,(down?1:-1)*(s.mass===3?2:1));
   p.tw=(p.tw||0)+Math.sin(phase)*.26;
  }else if(hurt&&p.hip){
   p.lean=(p.lean||0)-(i?4:10);
-  p.hip=plus(p.hip,i?0:-2,(city?1:-1)*(i?1:3));
+  p.hip=plus(p.hip,i?0:-2,(down?1:-1)*(i?1:3));
  }else if(dead&&!flat&&p.hip){
   p.lean=(p.lean||0)+(i>1?6:-6);
   p.ht=(p.ht||0)+(i?10:-9);
@@ -379,7 +379,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   const [,windup,impact]=s.actions[action].split(' ').map(Number);
   const drive=[0,-1,-3,-2,2,4,3,1,0][i],load=[0,2,5,4,2,4,3,2,0][i];
   const lift=impact>105,high=windup>145;
-  p.hip=plus(p.hip,drive,(city?1:-1)*(lift&&i===5?-1:load));
+  p.hip=plus(p.hip,drive,(down?1:-1)*(lift&&i===5?-1:load));
   p.lean=(p.lean||0)+[0,-5,high?-17:lift?10:-9,-6,6,lift?-6:12,8,4,0][i];
   p.tw=(p.tw||0)+[0,-.3,-1,-.6,.5,1,.6,.3,0][i];
   if(Number.isFinite(p.w)){
@@ -411,7 +411,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   // back leg, shoulder the weapon and drive through the front hand.
   if((id==='risewarden'||id==='redbow')&&n==='stock'){
    const drive=[0,0,-2,-1,4,6,4,1,0][i];
-   p.hip=plus(rest.hip,drive,(city?1:-1)*load);
+   p.hip=plus(rest.hip,drive,(down?1:-1)*load);
    p.lean=[0,-3,-13,-6,16,23,17,8,0][i];
    p.w=(city?0:90)+[0,8,36,24,-4,-12,-15,-6,0][i];
    if(city)p.hn=[7+drive,-2];
@@ -526,6 +526,24 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  }
  if(id==='bonecrawler'&&hurt){
   p.hip=[-7,6];p.lean=i?66:47;
+ }
+ if(s.role==='raptor'&&action>=0){
+  const t=[0,.6,1,.9,.78,1,.83,.32,0][i];
+  if(id==='stormharpy'){
+   p.wa=[-110,-127,-141,-120,-34,8,31,-36,-110][i]-action*9;
+   p.hip[1]+=r(t*(action===1?3:7));p.fn=[4+t*6,7-t*4,34];
+  }else if(id==='harpy'){
+   p.wa=i<4?180+t*20:76+t*23;p.fk=[4+4*t,7-7*t];p.ff=[1+10*t,13-8*t];p.grip=t;
+  }else if(id==='cherub'){
+   p.draw=i<4?t:0;p.aim=90+[4,-8,11][action]*t;p.fl=Math.sin(phase);
+   p.y+=r(Math.sin(phase)*5);
+  }else if(id==='gargoyle')p.fh=[4+t*15,p.hip[1]-6+t*(action-1)*6];
+ }
+ if(s.role==='frost'&&!p.hip&&action>=0){
+  p.y=(p.y||0)+r(Math.sin(phase)*(3+action));
+  p.ph=phase/(2*Math.PI);p.sw=wind*.28;
+  p.recast.thrust=[0,-3,-6,-4,4,9,6,2,0][i];
+  if(id==='sleetsprite')p.wa+=wind*5;
  }
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
@@ -875,3 +893,151 @@ export function impSkin(k,p,g){
 }
 visor.anvil=rows('...455544433333333344554/3456544333322222234455543/2444433333322222233344432/.12333322222222222111321/...12234332111111111221/.....123432kk******21/.......1343221kkk121/.......123443333321/.......11223333221/........112222111');
 atlas.bile=rows('....ghhhiiihhg/..ghijjhhihhiig/.ghiiihhggghiihg/ghiihghgghghhihhg/ghihggghhhgghhhhg/ghhhggghhiiiiihhg/gghhhhhhhhihhhggg/ggghhhihhhhhgggg/.ggghhhhhhggggg/..gggghhgggggg/....gggggggg');
+metals.snow=[P.storm[1],P.storm[2],P.storm[3],P.frost[4],P.frost[5],P.bone[4],P.bone[5]];
+Object.assign(visor,{
+ shrike:rows('....65...5/..56545454/.4543545321/354334334543/234321ghhhih/13232qpk***k/12321prrqrhiig/13221prqrrghiih/112321pqrq..hg/..1121pqqq...g/...11..pp'),
+ banshee:rows('..456554433/.45433445433/345234321332/342321kkk***4/2312k**k13432/132344443234/1321k4433222/123124kkk443/1321135kk54/121..14kk43/11....2332'),
+});
+Object.assign(atlas,{
+ feather:rows('...454/..45432/.354332/.454232/3443231/2432321/2342321/2331321/.231321/.23121/.13221/.12321/..1221/..121/..12/...1'),
+ flight:rows('..5654/.454432/3432343/2343432/.343232/..33221/..13221/...121/...12'),
+ talons:rows('...hih/..hiih/..hhg/.ghhiihhg/ghiihhghihg/ig.gihg..ghg/h..g.hig...g/g.....hg/......g'),
+});
+costume('frost',`
+icewraith banshee spire frost frost fan 19 9 1 attack 126-84,43-137,171-37
+snowgolem kiln spire frost snow fan 7 14 3 slam/attack 188-32,119-89,37-141
+frostarcher cowl veil royal frost wing 16 10 1 attack 116-83,44-117,149-89
+astronomer sage crescent storm gild collar 21 10 1 attack 163-77,190-27,39-122
+sleetsprite familiar spire coat frost fin 7 2 0 attack 147-76,61-122,119-91
+windwraith banshee comet coat jade wing 16 18 1 attack 49-121,112-91,169-52
+kiterider outlaw sail forest iron guard 7 18 0 attack 138-74,43-132,176-53
+stormherald mitre fork storm frost wing 21 3 2 attack 107-88,187-35,36-126
+woodwraith skull fork forest moss claw 19 21 2 claw 152-39,115-89,176-21
+gallowshade wrap veil rag ivory scarf 16 14 1 attack 113-83,160-34,47-144
+`);
+costume('raptor',`
+stormharpy shrike none violet frost wing 0 13 0 attack 162-67,139-45,34-141
+gargoyle fiend fork storm iron claw 5 36 2 attack 162-45,111-90,36-123
+harpy sibyl comet blood ivory wing 0 11 1 talon/attack 31-146,167-44,122-83
+cherub porcelain tiara royal ivory wing 3 2 0 attack 104-88,148-73,57-114
+`);
+
+// Leading edge, elbow, wrist and overlapping primary feathers. The wing folds
+// back at the wrist to leave the face readable at the top of the stroke.
+export function pinions(F,p,root,far){
+ const {s,wind}=p.recast,storm=s.id==='stormharpy',small=s.id==='sleetsprite';
+ const m=palette(s,far),q=F.P(root),a=((storm||small?p.wa:90-p.wa)+(far?14:0))*Math.PI/180;
+ const reach=small?6:storm?11:15;
+ if(storm){
+  const sweep=Math.cos(a),lift=-Math.sin(a);
+  const elbow=plus(q,11*sweep,-11*lift);
+  const wrist=plus(elbow,-9+5*sweep,-8*lift);
+  const paletteWing={...m,1:P.storm[2],2:P.frost[2],3:P.frost[3],4:P.frost[4],5:P.frost[5],6:P.bone[5]};
+  F.part(L=>{
+   for(let j=6;j>=0;j--){
+    const t=j/7;
+    const start=plus(wrist,(elbow[0]-wrist[0])*t,(elbow[1]-wrist[1])*t);
+    const bias=far?5:-1;
+    const open=Math.max(0,sweep);
+    const end=plus(start,-16+3*t+4*sweep+bias+open*13,
+     (-15+j*4)*lift+wind*.15+open*(19-2*j)+(j%2)*2);
+    bone(L,start,end,atlas.feather,j%2===0?paletteWing:m);
+   }
+   bone(L,elbow,wrist,atlas.flight,m);
+   bone(L,q,elbow,atlas.tendon,m);
+   stamp(L,elbow,atlas.fin,-5,-4,m);
+  },{sep:INK});
+  return;
+ }
+ const el=plus(q,reach*Math.cos(a),reach*Math.sin(a));
+ const wrist=plus(el,-reach*.86,Math.sin(a)*reach*.55+wind*.26);
+ const tangent=storm?14:19;
+ const delta=far?3:0;
+ F.part(L=>{
+  for(let j=5;j>=0;j--){
+   const t=j/6,u=plus(wrist,(el[0]-wrist[0])*t,(el[1]-wrist[1])*t);
+   const tip=plus(u,-(small?7:tangent)+j*1.6+delta,Math.sin(a)*5+j*2.4+wind*.2);
+   bone(L,u,tip,atlas.feather,j%2?m:palette(s,true));
+  }
+  bone(L,el,wrist,atlas.flight,m);
+  bone(L,q,el,atlas.tendon,m);
+  stamp(L,el,atlas.fin,-6,-4,m);
+ },{sep:INK});
+}
+export function flight(F,p){
+ const {s,wind,flat,cast}=p.recast,g=F.g,m=palette(s,false),d=palette(s,true);
+ const hip=F.P(g.hip),neck=F.P(g.neck),root=plus(neck,-2,3);
+ const bird=s.id==='harpy'||s.id==='stormharpy',girl=s.id==='harpy';
+ const arm=g.armN,foot=g.legN;
+ if(bird)pinions(F,p,plus(g.neck,1,2),true);
+ F.part(L=>{
+  for(let i=3;i>=0;i--)bone(L,hip,plus(hip,-18+i*3-wind,2+i*2),atlas.feather,i%2?d:m);
+  bone(L,root,hip,atlas.scale,d);
+  bone(L,neck,plus(hip,3,0),atlas.bodice,m);
+  stamp(L,neck,atlas.collar,-7,-1,m);
+  stamp(L,hip,atlas.flight,-5,-4,m);
+ },{sep:INK});
+ for(const far of [true,false]){
+  const leg=far?g.legF:foot;
+  const fk=p.fk||[3,6],ff=p.ff||[1,14];
+  const knee=leg?F.P(leg.knee):plus(hip,fk[0]+(far?-4:0),fk[1]);
+  const ankle=leg?F.P(leg.ankle):plus(knee,ff[0]+(far?-3:0),ff[1]);
+  F.part(L=>{
+   bone(L,hip,knee,atlas.tendon,far?d:m);
+   bone(L,knee,ankle,atlas.femur,far?d:m);
+   stamp(L,ankle,atlas.talons,-4,-3,far?d:m);
+  },{sep:INK});
+ }
+ if(bird)pinions(F,p,plus(g.neck,-2,3),false);
+ F.part(L=>{
+  const pt=plus(neck,3,0);
+  bone(L,plus(pt,0,-7),plus(pt,-17-wind,-6+(p.hair||0)*.24),atlas.feather,m);
+  stamp(L,pt,visor[s.face],-5,-10,m);
+  stamp(L,pt,atlas.frill,-10,-12,m);
+  if(!girl)stamp(L,pt,['.j','ihig','.hhihg','..gggh'], -6,-9,m);
+  if(!flat)stamp(L,pt,['..hi','ihijhg','.hg'],-4,-2,m);
+ },{sep:INK});
+ if(arm&&p.wa!=null&&!girl)arm.hand=plus(g.neck,Math.cos(p.wa*Math.PI/180)*12,Math.sin(p.wa*Math.PI/180)*12);
+ F.recast=true;
+}
+
+// The air spirits retain the native cast origin sampled by their source pen.
+export function apparition(k,p){
+ const F=k.F,g=F.g,{s,wind}=p.recast;
+ const m=palette(s,false),d=palette(s,true),ice=s.id==='sleetsprite';
+ const n=F.P(g.neck),h=F.P(g.hip),t=F.P(k.marks.fire||g.armN.hand);
+ if(p.recast.thrust){
+  t[0]+=p.recast.thrust;
+  t[1]+=p.recast.thrust*.45;
+  n[0]+=p.recast.thrust*.5;
+ }
+ const drift=(p.sw||0)*3+wind+Math.sin((p.ph||0)*Math.PI*2)*4;
+ F.img=F.layer();
+ if(ice)pinions(F,p,g.neck,true);
+ F.part(L=>{
+  bone(L,n,plus(h,-9-drift,9),atlas.mist,d);
+  bone(L,plus(n,4,0),plus(h,-1+drift*.5,10),atlas.mist,m);
+  if(s.id==='windwraith'){
+   bone(L,plus(n,-3,-4),plus(h,-18+drift,-6),atlas.flight,m);
+   bone(L,plus(h,-3,1),plus(h,10+drift,7),atlas.flight,m);
+  }else if(s.id==='icewraith'){
+   stamp(L,n,atlas.spire,2,-14,m);
+   stamp(L,h,atlas.frill,-9,-6,m);
+  }else if(s.id==='woodwraith'){
+   bone(L,plus(n,-2,0),plus(h,-8-drift,12),atlas.veil,m);
+   bone(L,plus(n,-1,-7),plus(n,-12,-20),atlas.feather,d);
+   bone(L,plus(n,2,-7),plus(n,8,-21),atlas.feather,d);
+  }
+  bone(L,n,h,ice?atlas.scale:atlas.ribs,m);
+  const elbow=plus(n,-5,8+wind);
+  bone(L,n,elbow,atlas.sleeve,m);
+  bone(L,elbow,t,atlas.tendon,m);
+  stamp(L,t,atlas.clawed,-4,-3,m);
+  stamp(L,n,atlas[s.shoulder],-8,-1,m);
+  if(s.crown==='fork')stamp(L,n,atlas.fork,-11,-15,m);
+  else stamp(L,n,atlas[s.crown],-13,-14,m,drift*.33);
+  stamp(L,n,visor[s.face],-4,-10,m);
+  if(p.gl||p.f||p.mo>1)stamp(L,t,['..6','.565','65656','.565','..6'],-2,-2,m);
+ },{sep:INK});
+ g.armN.hand=[t[0]-F.ox,t[1]-F.oy];F.recast=true;
+}
