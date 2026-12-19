@@ -112,5 +112,8 @@ export const accents = {
   }],
   phobos_gate: ['#9ed1ff', {
     phobos_gate: [['pool', 865, 353, 382, 47], ['rim', 891, 178, 38]]
+  }],
+  road: ['#afcdea', {
+    road: [['pool', 2080, 241, 160, 58], ['glass', 1005, 166, 9, 9, '#ffe1ac'], ['glass', 1075, 166, 9, 9, '#ffe1ac']]
   }]
 };
