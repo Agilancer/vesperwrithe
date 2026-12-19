@@ -1012,3 +1012,25 @@ Validation used Node simulation and the two individual pack bakers with the
 normal polish pass. Check the two family packs and assets/art.json together.
 The navigation courses used the game update functions with a Node canvas.
 No browser performance profile or complete playthrough was run.
+
+## Humanoid equipment and close-range attacks
+
+The 11 Phobos guards above keep their dedicated harness. The other 158
+fighters use the rosters at the bottom of tools/art/foes/_orders.mjs.
+Each entry selects a material, motif, hem length, source action and three
+attack variants. They share move families and use the existing pose solver
+and a new timing curve. Source recoil, locomotion and death clips keep
+their durations. The costume pass uses their joint data when present.
+
+Run the normal pack baker for the relevant family to update both the base
+and arts_foe_ images. The walker, mourner and guard instead use the main
+bake via tools/art/zombie.mjs so the room tint covers the new poses too.
+The other packs load on demand. Damage is a single F.strike per sequence,
+including the short-range missile effects. Preserve the long-range attacks
+and projectiles in the family AI. Frames 0 through 3 are the tell, 4 through
+6 are active, 7 and 8 recover. Run node tools/check_enemy_techniques.mjs
+after baking for atlas membership, durations and strike rectangle bounds.
+
+The combat checks used staged contact, withdrawal and facing tests with
+the game update code. They do not measure difficulty across a playthrough.
+Keep the attack studies separate from gameplay recordings.

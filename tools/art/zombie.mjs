@@ -1,3 +1,4 @@
+import {orders, register} from './foes/_orders.mjs';
 // The risen dead of Castle Velscour. Three different bodies, not one:
 //   Gravewalker  bent low, long arms dragging, burial rags gone to mould, the grave-bell still corded to its wrist
 //   Mourner      upright and narrow in an ash-violet winding sheet, cowled, hair over the face, the jaw bound shut
@@ -1121,7 +1122,9 @@ export function bakeZombies(atlas = new Atlas(1024)) {
       if (name.startsWith('death')) { m.spurt = []; m.down = an.down; m.lieX = an.lieX; if (an.clang) m.clang = an.clang; }
       an.frames.forEach((fr) => {
         const id = JSON.stringify([fr.p, fr.o || 0]); let hit = seen.get(id);
-        if (!hit) { const F = drawZombie(kind, fr.p, { clip: true, ...(fr.o || {}) }), key = `z_${kind}_${n++}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy }); const g = F.g, q = name === 'death_noarm' ? g.armN.sh : name === 'death' ? g.at(k.d.T * 0.62, 1) : add(g.neck, g.u2, 1); hit = { key, img: F.img, ox: F.ox, oy: F.oy, q: [Math.round(q[0]), Math.round(q[1])], up: [g.u2[0], g.u2[1]] }; seen.set(id, hit); }
+        if (!hit) { const F = drawZombie(kind, fr.p, { clip: true, ...(fr.o || {}) }), key = `z_${kind}_${n++}`; atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
+          register(atlas,F,fr.p,q=>drawZombie(kind,q,{clip:true,...fr.o}));
+          const g = F.g, q = name === 'death_noarm' ? g.armN.sh : name === 'death' ? g.at(k.d.T * 0.62, 1) : add(g.neck, g.u2, 1); hit = { key, img: F.img, ox: F.ox, oy: F.oy, q: [Math.round(q[0]), Math.round(q[1])], up: [g.u2[0], g.u2[1]] }; seen.set(id, hit); }
         m.frames.push(hit.key); if (m.spurt) m.spurt.push([hit.q[0], hit.q[1], +hit.up[0].toFixed(2), +hit.up[1].toFixed(2)]);
         preview.push({ img: hit.img, ox: hit.ox, oy: hit.oy, kind, anim: name });
       });
@@ -1129,7 +1132,11 @@ export function bakeZombies(atlas = new Atlas(1024)) {
     }
     bakeGibs(atlas, meta, kind, preview);
   }
-  return { atlas, meta, preview };
+  // The room tint is applied to one image, including all three new attacks.
+  const extra = orders(atlas, {kinds:meta});
+  atlas.items.push(...extra.atlas.items);
+  atlas.maxW = 1024;
+  return { atlas, meta, preview, techniques:extra.meta.kinds };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('zombie.mjs')) {
