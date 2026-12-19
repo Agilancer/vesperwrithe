@@ -10,7 +10,7 @@ import { AREA } from '../src/castle.js';
 import '../src/town.js';
 import '../src/phobos.js';
 import '../src/woods.js';
-import { composeRoom } from '../src/world.js';
+import { composeRoom, drawSky } from '../src/world.js';
 import { kitReady, kitPic, drawKitSky } from '../src/areakit.js';
 import { KINDS, FAMILIES } from '../src/foes/index.js';
 import '../src/enemies.js';   // before foes.js, as the game loads them (they import each other)
@@ -31,6 +31,9 @@ const ZOMBIES = ['walker', 'mourner', 'guard'];
 // WORK[id] = { base, props?, par?, bands?, spawns?, ents? }: a room the editor has touched, the lists that differ from its code
 let WORK = {};
 try { WORK = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { WORK = {}; }
+{ const same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null); let drop = false;
+  for (const id of Object.keys(WORK)) { const w = WORK[id] || {}, E = EDITS[id]; if (E ? EDIT_KEYS.every((k) => same(w[k], E[k])) : !EDIT_KEYS.some((k) => w[k])) { delete WORK[id]; drop = true; } }
+  if (drop) try { localStorage.setItem(STORE, JSON.stringify(WORK)); } catch (e) { /* */ } }
 const S = { room: null, sel: [], place: null, zoom: 2, cx: 0, cy: 0, drag: null, pan: null, hover: null, undo: [], redo: [], space: false, mouse: [0, 0], dirty: true };
 const libs = {};   // area -> { groups } (manifest), loaded on demand
 function lib(area) {
@@ -42,8 +45,9 @@ const split = (ref, area) => { const i = ref.indexOf(':'), a = i < 0 ? area : re
 const metaOf = (ref) => { const [a, g, k] = split(ref, S.room.theme), L = lib(a); return L.groups && L.groups[g] ? L.groups[g][k] || null : null; };
 const sameL = (a, b) => JSON.stringify(a && a.length ? a : []) === JSON.stringify(b && b.length ? b : []);
 
-function persist() {
-  const r = S.room; if (r) {
+// touch: the current room has just been changed (otherwise only rooms already in WORK are kept up)
+function persist(touch = false) {
+  const r = S.room; if (r && (touch || r.id in WORK)) {
     const w = { base: r.codeFp }; let any = false;
     for (const k of EDIT_KEYS) if (!sameL(r[k], r.codeBase[k])) { w[k] = clone(r[k] || []); any = true; }
     // a room whose committed edit (src/roomedits.js) has been taken back to its code is kept as {}: the import drops it
@@ -73,11 +77,12 @@ function openRoom(id) {
   const w = WORK[id]; if (w) for (const k of EDIT_KEYS) r[k] = w[k] ? clone(w[k]) : r.codeBase[k] ? clone(r.codeBase[k]) : r[k];
   r.props ||= []; if (r.kit) { r.par ||= []; r.bands ||= []; }
   r.spawns ||= [];
-  S.room = r; S.sel = []; S.place = null; S.undo = []; S.redo = []; S.cx = 0; S.cy = Math.max(0, r.h * TILE - viewH());
+  stopPlace(); S.hover = null;
+  S.room = r; S.sel = []; S.undo = []; S.redo = []; S.cx = 0; S.cy = Math.max(0, r.h * TILE - viewH());
   G.room = r; G.roomId = id; G.rw = r.w * TILE; G.rh = r.h * TILE; G.save = G.save || { abil: {}, opened: [], broken: {} };
-  lib(r.theme).wait.then(() => { fillAreas(); recompose(); checkRoom(); });
-  for (const p of r.props || []) lib(split(p.ref, r.theme)[0]).wait.then(() => { if (S.room === r) checkRoom(); });
-  $('sRoom').value = id; location.hash = 'room=' + id;
+  lib(r.theme).wait.then(() => { if (S.room !== r) return; fillAreas(); recompose(); checkRoom(); });
+  for (const a of new Set((r.props || []).map((p) => split(p.ref, r.theme)[0]))) lib(a).wait.then(() => { if (S.room === r) { checkRoom(); roomLists(); S.dirty = true; } });
+  $('sRoom').value = id; history.replaceState(null, '', location.pathname + location.search + '#room=' + id);   // (the whole path: a bare '#…' would resolve against <base>, the game's root)
   fillAreas(); fillFoes(); fillThings(); roomLists(); inspector(); roomInfo(); recompose(); checkRoom();
   status(`${id}: ${r.w} × ${r.h} tiles, ${r.kit ? 'designed by hand' : 'grown from the plan'}`);
 }
@@ -157,15 +162,15 @@ function drawFlipped(im, x, y, flip) { if (!flip) { ctx.drawImage(im, x, y); ret
 function frame() {
   requestAnimationFrame(frame); G.tick++;
   if (artWait && S.room) { if (art.kitWait ? kitReady(S.room) : need(art.decoWait)) recompose(); }
-  if (!S.dirty && !S.anim) return; S.dirty = false;
+  if (!S.dirty && !S.anim) return; S.dirty = false; S.anim = false;   // S.anim: a foe's picture is still loading, so look again next frame
   const r = S.room; if (!r || !art) return;
   const z = S.zoom, cx = Math.round(S.cx), cy = Math.round(S.cy), W = r.w * TILE, H = r.h * TILE;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#05040a'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(z, 0, 0, z, 0, 0);
   // the sky and the layers behind, as the game draws them with the camera here
   ctx.save(); ctx.beginPath(); ctx.rect(-cx, -cy, W, H); ctx.clip();
-  if ($('cSky').checked && r.kit) { G.ww = viewW(); G.wh = viewH(); G.cam.x = cx; G.cam.y = cy; try { drawKitSky(ctx, Math.max(0, Math.min(cx, W - G.ww)), Math.max(0, Math.min(cy, H - G.wh))); } catch (e) { /* a land's sky that wants the game running */ } }
-  else { ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, viewW(), viewH()); }
+  ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, viewW(), viewH());
+  if ($('cSky').checked) { G.ww = viewW(); G.wh = viewH(); G.cam.x = cx; G.cam.y = cy; ctx.save(); try { (r.kit ? drawKitSky : drawSky)(ctx, Math.max(0, Math.min(cx, W - G.ww)), Math.max(0, Math.min(cy, H - G.wh))); } catch (e) { /* a land's sky that wants the game running */ } ctx.restore(); }
   ctx.restore();
   ctx.translate(-cx, -cy);
   const lay = (k) => (art.img[k] || []).forEach((im, i) => im && ctx.drawImage(im, i * 1024, 0));
@@ -217,13 +222,13 @@ function pushUndo() { S.undo.push(lists()); if (S.undo.length > 200) S.undo.shif
 function restore(st) { const r = S.room; for (const k of EDIT_KEYS) if (st[k] !== undefined) r[k] = st[k]; S.sel = []; changed(); }
 function undo() { const st = S.undo.pop(); if (!st) return; S.redo.push(lists()); restore(st); }
 function redo() { const st = S.redo.pop(); if (!st) return; S.undo.push(lists()); restore(st); }
-function changed(full = true) { recompose(); persist(); checkRoom(); if (full) { inspector(); roomLists(); } else inspectorValues(); fillRoomMark(); }
+function changed(full = true) { S.hover = null; recompose(); persist(true); checkRoom(); if (full) { inspector(); roomLists(); } else inspectorValues(); fillRoomMark(); }
 function fillRoomMark() { const o = [...$('sRoom').options].find((q) => q.value === S.room.id); if (o) o.textContent = S.room.id + (S.room.kind && S.room.kind !== 'room' ? ' (' + S.room.kind + ')' : '') + (WORK[S.room.id] ? ' •' : ''); }
 const snapV = (v, alt) => { const n = alt ? 1 : +$('sSnap').value; return Math.round(v / n) * n; };
 // a foe's or a thing's x is the middle of a tile (8 px in) when snapped to tiles
 const snapX = (s, v, alt) => (!alt && s.list !== 'props' && +$('sSnap').value === 16 ? Math.floor(v / 16) * 16 + 8 : snapV(v, alt));
 function del() { if (!S.sel.length) return; pushUndo(); const r = S.room; for (const s of S.sel) { const i = r[s.list].indexOf(s.o); if (i >= 0) r[s.list].splice(i, 1); } S.sel = []; changed(); }
-function dup() { if (!S.sel.length) return; pushUndo(); const r = S.room, n = []; for (const s of S.sel) { const o = clone(s.o); if (movable(s)) o.x += 16; r[s.list].push(o); n.push({ list: s.list, o }); } S.sel = n; changed(); }
+function dup() { if (!S.sel.length) return; pushUndo(); const r = S.room, n = []; for (const s of S.sel) { const o = clone(s.o); if (movable(s)) o.x += 16; if (o.type === 'vessel') o.id = S.room.id + ':v' + Date.now().toString(36).slice(-5); r[s.list].push(o); n.push({ list: s.list, o }); } S.sel = n; changed(); }
 function flip() { if (!S.sel.some(movable)) return; pushUndo(); for (const s of S.sel.filter(movable)) { if (s.o.flip) delete s.o.flip; else s.o.flip = true; } changed(); }
 const LAYERS = ['back', 'mid', 'front'];
 function layer(d) {
@@ -238,7 +243,8 @@ const CLIP = 'vesperwrithe-roomedit-clip';
 function copySel() { const sel = S.sel.filter(movable); if (!sel.length) return; localStorage.setItem(CLIP, JSON.stringify({ theme: S.room.theme, items: sel.map((s) => ({ list: s.list, o: s.o })) })); status(`copied ${sel.length}`); }
 function paste() {
   let c; try { c = JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch (e) { c = null; } if (!c || !c.items.length) return;
-  const r = S.room, x0 = Math.min(...c.items.map((i) => i.o.x)), y0 = Math.max(...c.items.map((i) => i.o.y)), [mx, my] = S.mouse, n = [];
+  const r = S.room, x0 = Math.min(...c.items.map((i) => i.o.x)), y0 = Math.max(...c.items.map((i) => i.o.y)), n = [];
+  let [mx, my] = S.mouse; if (mx < S.cx || mx > S.cx + viewW() || my < S.cy || my > S.cy + viewH()) { mx = S.cx + viewW() / 2; my = S.cy + viewH() / 2; }
   pushUndo();
   for (const it of c.items) { const o = clone(it.o);
     if (it.list === 'props') { const [a, g, k] = split(o.ref, c.theme); o.ref = (a === r.theme ? '' : a + ':') + g + '/' + k; }   // a piece keeps its own library wherever it goes
@@ -254,7 +260,7 @@ function ghost() {
   return s;
 }
 function startPlace(p) { S.place = p; S.sel = []; inspector(); status('click in the room to place it (Shift: keep placing, Esc: stop)'); $('hint').textContent = 'placing ' + (p.name || p.ref || p.o.kind || p.o.type); S.dirty = true; }
-function stopPlace() { S.place = null; document.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); $('hint').textContent = ''; S.dirty = true; }
+function stopPlace() { S.place = null; S.placeAt = null; document.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); $('hint').textContent = ''; S.dirty = true; }
 function placeAt(shift) {
   const g = ghost(), r = S.room; pushUndo();
   r[g.list] ||= []; r[g.list].push(g.o); S.sel = [g]; changed();
@@ -264,7 +270,10 @@ function placeAt(shift) {
 // ---------------------------------------------------------------- the mouse and the keys
 const world = (ev) => { const b = cv.getBoundingClientRect(); return [S.cx + (ev.clientX - b.left) / S.zoom, S.cy + (ev.clientY - b.top) / S.zoom]; };
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('button'); if (b) b.blur(); });   // Space pans, it must not press the last button again
+document.addEventListener('change', (ev) => { if (ev.target.tagName === 'SELECT') ev.target.blur(); });
 cv.addEventListener('mousedown', (ev) => {
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // a field or a list left behind would swallow Del and the arrows
   const [x, y] = world(ev); S.alt = ev.altKey;
   if (ev.button === 2 || ev.button === 1 || S.space) { S.pan = [ev.clientX, ev.clientY, S.cx, S.cy]; return; }
   if (S.place) { S.placeAt = [x, y]; placeAt(ev.shiftKey); return; }
@@ -277,11 +286,12 @@ cv.addEventListener('mousedown', (ev) => {
   }
   const hit = pick(x, y);
   if (!hit) { if (!ev.shiftKey) S.sel = []; S.band = [x, y, x, y]; inspector(); S.dirty = true; return; }
+  S.sel = S.sel.filter(movable);
   const already = S.sel.find((s) => s.o === hit.o);
   if (ev.shiftKey) { if (already) S.sel = S.sel.filter((s) => s !== already); else S.sel.push(hit); }
   else if (!already) S.sel = [hit];
   inspector();
-  S.drag = { x, y, start: S.sel.map((s) => [s.o.x, s.o.y]), moved: false }; S.dirty = true;
+  S.drag = { x, y, start: S.sel.map((s) => [s.o.x, s.o.y]), moved: false, one: already && !ev.shiftKey && S.sel.length > 1 ? hit : null }; S.dirty = true;
 });
 window.addEventListener('mousemove', (ev) => {
   if (!S.room) return; const [x, y] = world(ev); S.mouse = [x, y]; S.alt = ev.altKey;
@@ -315,11 +325,11 @@ window.addEventListener('mouseup', () => {
     const hit = pick(d.x, d.y); S.sel = hit ? [hit] : []; inspector(); return; }
   if (S.band) { const [x0, y0, x1, y1] = S.band; S.band = null; if (Math.abs(x1 - x0) > 2 || Math.abs(y1 - y0) > 2) { const bx = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)];
     for (const s of items()) { const b = boxOf(s); if (b[0] >= bx[0] && b[1] >= bx[1] && b[0] + b[2] <= bx[2] && b[1] + b[3] <= bx[3] && !S.sel.some((q) => q.o === s.o)) S.sel.push(s); } inspector(); } S.dirty = true; return; }
-  if (S.drag) { const m = S.drag.moved; S.drag = null; if (m) changed(); else S.dirty = true; }
+  if (S.drag) { const d = S.drag; S.drag = null; if (d.moved) changed(); else { if (d.one) { S.sel = [d.one]; inspector(); } S.dirty = true; } }
 });
 cv.addEventListener('wheel', (ev) => {
   ev.preventDefault();
-  if (ev.ctrlKey || ev.metaKey) { const [x, y] = world(ev), z = Math.max(1, Math.min(6, S.zoom + (ev.deltaY < 0 ? 1 : -1))); if (z === S.zoom) return; const b = cv.getBoundingClientRect(); S.zoom = z; $('sZoom').value = Math.min(4, z); S.cx = x - (ev.clientX - b.left) / z; S.cy = y - (ev.clientY - b.top) / z; clampCam(); S.dirty = true; return; }
+  if (ev.ctrlKey || ev.metaKey) { const [x, y] = world(ev), z = Math.max(1, Math.min(6, S.zoom + (ev.deltaY < 0 ? 1 : -1))); if (z === S.zoom) return; const b = cv.getBoundingClientRect(); S.zoom = z; $('sZoom').value = z; S.cx = x - (ev.clientX - b.left) / z; S.cy = y - (ev.clientY - b.top) / z; clampCam(); S.dirty = true; return; }
   S.cx += (ev.shiftKey ? ev.deltaY : ev.deltaX) / S.zoom; S.cy += (ev.shiftKey ? 0 : ev.deltaY) / S.zoom; clampCam(); S.dirty = true;
 }, { passive: false });
 window.addEventListener('keydown', (ev) => {
@@ -331,7 +341,7 @@ window.addEventListener('keydown', (ev) => {
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c' && !typing) { copySel(); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v' && !typing) { ev.preventDefault(); paste(); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { ev.preventDefault(); save(); return; }
-  if (typing) return;
+  if (typing || ev.ctrlKey || ev.metaKey) return;
   if (ev.key === 'Escape') { if (S.place) stopPlace(); else { S.sel = []; inspector(); S.dirty = true; } }
   else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); del(); }
   else if (ev.key === 'f' || ev.key === 'F') flip();
@@ -412,24 +422,28 @@ function fillLib() {
       el.appendChild(d); if (++n > 600) return; } } }
   if (!n) el.innerHTML = '<p class="muted">Nothing here.</p>';
 }
-const allFoes = () => [...ZOMBIES, ...Object.keys(KINDS).filter((k) => KINDS[k].spawn !== undefined || true).sort()];
+const allFoes = () => [...ZOMBIES, ...Object.keys(KINDS).sort()];
+const icons = {}; let iconT = 0, iconTries = 0;
 function foeIcon(kind) {
   const c = canvasOf(32, 32), x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  if (icons[kind]) { x.drawImage(icons[kind], 0, 0); return c; }
   const { at, fr } = foeLook(kind), A = at && ART.atlases[at], f = A && fr && A.frames[fr];
-  if (f) { const s = Math.min(1, 32 / f.w, 32 / f.h); x.scale(s, s); draw(x, at, fr, (32 / s) / 2 - f.w / 2 + f.ox, 32 / s - (f.h - f.oy) - 0); }
-  else { x.fillStyle = '#633'; x.fillRect(10, 4, 12, 28); setTimeout(() => { if ($('tab-foes').classList.contains('on')) fillFoes(); }, 600); }
+  if (f) { const s = Math.min(1, 32 / f.w, 32 / f.h); x.scale(s, s); draw(x, at, fr, (32 / s) / 2 - f.w / 2 + f.ox, 32 / s - (f.h - f.oy)); const k = canvasOf(32, 32); k.getContext('2d').drawImage(c, 0, 0); icons[kind] = k; }
+  else { x.fillStyle = '#633'; x.fillRect(10, 4, 12, 28); if (!iconT && iconTries < 80) iconT = setTimeout(() => { iconT = 0; iconTries++; if ($('tab-foes').classList.contains('on')) fillFoes(true); }, 500); }
   return c;
 }
-function fillFoes() {
-  const el = $('foes'), q = $('qFoe').value.trim().toLowerCase(), mine = $('cFoeArea').checked, area = S.room.area; el.innerHTML = '';
+function fillFoes(again) {
+  if (again !== true) iconTries = 0;
+  const el = $('foes'), top = again === true ? $('foes').scrollTop : 0, q = $('qFoe').value.trim().toLowerCase(), mine = $('cFoeArea').checked, area = S.room.area; el.innerHTML = '';
   const list = allFoes().filter((k) => (!q || k.includes(q) || ((KINDS[k] && KINDS[k].name) || '').toLowerCase().includes(q)) && (!mine || ZOMBIES.includes(k) || (KINDS[k].areas || []).includes(area) || q));
   if (!$('tab-foes').classList.contains('on')) return;
-  for (const k of list.slice(0, 300)) {
+  for (const k of list) {
     const K = KINDS[k], d = document.createElement('div'); d.className = 'it';
     d.appendChild(foeIcon(k)); d.insertAdjacentHTML('beforeend', `<span>${esc((K && K.name) || k)}</span><small>${k}${K && K.spawn && K.spawn !== 'edge' ? ' · ' + K.spawn : ''}</small>`);
     d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); startPlace({ list: 'spawns', o: { kind: k }, name: k }); });
     el.appendChild(d);
   }
+  el.scrollTop = top;
   if (mine && !q) el.insertAdjacentHTML('beforeend', '<p class="muted small">Untick "only this area\'s" (or search) for every foe in the game.</p>');
 }
 const THINGS = [
@@ -443,7 +457,8 @@ const THINGS = [
 function fillThings() {
   const el = $('things'); el.innerHTML = '';
   for (const t of THINGS) { const d = document.createElement('div'); d.className = 'it'; d.innerHTML = `<span>${esc(t.name)}</span><small>${t.o.type}</small>`;
-    d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); const o = clone(t.o); if (['vessel', 'save', 'warp'].includes(o.type)) o.id = S.room.id; startPlace({ list: 'ents', o, name: t.name }); }); el.appendChild(d); }
+    d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); const o = clone(t.o); if (['save', 'warp'].includes(o.type)) o.id = S.room.id;
+      if (o.type === 'vessel') { const ids = new Set((S.room.ents || []).map((e) => e.id)); let n = 2; o.id = S.room.id; while (ids.has(o.id)) o.id = S.room.id + ':v' + n++; } startPlace({ list: 'ents', o, name: t.name }); }); el.appendChild(d); }
   el.insertAdjacentHTML('beforeend', '<p class="muted small">A chest is known by its room and what is in it: two chests of the same thing in one room open together. Give the second another item (a weapon id, "gold" or "arms").</p>');
   if (!$('itemList')) { const dl = document.createElement('datalist'); dl.id = 'itemList'; dl.innerHTML = ['gold', 'arms', ...Object.keys(WEAPONS)].map((w) => `<option value="${w}">`).join(''); document.body.appendChild(dl); }
 }
@@ -490,6 +505,7 @@ function checkRoom() {
     if (inWall(o.x, o.y)) add(`${n} is inside the masonry`, s, o.x, o.y);
     else if (!standsOn(o.x, o.y)) add(`${n} stands on nothing`, s, o.x, o.y);
     if (o.type !== 'candle' && near(o)) add(`${n} stands in a doorway`, s, o.x, o.y); }
+  const vs = (r.ents || []).filter((e) => e.type === 'vessel'); for (const v of vs) if (vs.findIndex((d) => d.id === v.id) < vs.indexOf(v)) add(`a second vessel with the id "${v.id}": taking one takes both (give it another id)`, { list: 'ents', o: v }, v.x, v.y);
   const ch = (r.ents || []).filter((e) => e.type === 'chest'); for (const c of ch) if (ch.find((d) => d !== c && d.item === c.item) && ch.indexOf(c) > ch.findIndex((d) => d.item === c.item)) add(`a second chest of "${c.item}": it opens with the first (give it another item)`, { list: 'ents', o: c }, c.x, c.y);
   for (const p of r.props || []) { const m = metaOf(p.ref), s = { list: 'props', o: p }; if (!m) { if (lib(split(p.ref, r.theme)[0]).groups) add(`${p.ref} is not in its library`, s); continue; }
     const b = propBox(p), hang = p.at === 'top' || m.at === 'ceil';
@@ -565,6 +581,7 @@ async function publish({ tok, repo, base, merge, msg, log }) {
   if (errs.length) throw new Error(errs.length + ' problem(s):\n  ' + errs.join('\n  '));
   log(`reading ${EDITS_PATH} on ${base}…`);
   const head = await api('GET', '/git/ref/heads/' + encodeURIComponent(base)), file = await api('GET', '/contents/' + EDITS_PATH + '?ref=' + encodeURIComponent(base));
+  if (!file.content) file.content = (await api('GET', '/git/blobs/' + file.sha)).content;
   const text = b64d(file.content), out = writeEdits(text, mergeEdits(readEdits(text), rooms, EDIT_KEYS), EDIT_KEYS);
   if (out === text) return `nothing to publish: ${base} already has these rooms as they are here`;
   let who = 'editor'; try { const u = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + tok } }); if (u.ok) who = (await u.json()).login || who; } catch (e) { /* the name is only for the branch */ }
