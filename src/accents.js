@@ -92,5 +92,8 @@ export const accents = {
   }],
   conservatory: ['#f85261', {
     conservatory_51: [['petals', 839, 557, 242, 201], ['dust', 886, 568, 153, 159, '#9cd461']]
+  }],
+  menagerie: ['#ffc184', {
+    menagerie_5m: [['dust', 837, 155, 225, 187], ['glass', 961, 237, 36, 22]]
   }]
 };
