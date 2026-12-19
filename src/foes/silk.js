@@ -12,7 +12,9 @@ function survey(e,F){
   const floor=F.floorAt(e.x,e.y,F.G.rh);
   let edge=e.x;
   while(edge<F.G.rw&&F.solid(edge,roof-1)&&!F.wallAt(edge, floor,1,floor-roof))edge++;
-  e.route={home:e.x,start:e.y,roof,top:roof+reach+32,floor,end:edge-reach};
+  // A lair in one bay of a longer vault: `leash` (opt) keeps the ceiling
+  // walk that many pixels from the wall, short of what stands beyond.
+  e.route={home:e.x,start:e.y,roof,top:roof+reach+32,floor,end:Math.min(edge-reach,e.leash?e.x+e.leash:edge)};
 }
 function step(e,F,axis,goal,dir){
   const n=F.clamp(goal-e[axis],-2,2);
