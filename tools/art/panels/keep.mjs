@@ -52,6 +52,7 @@ function warden(cx, feet) {
     part(poly(x - 5, 209, x + 5, 209, x + s * toe, 216, x + s * toe, 220, x - s * 6, 220, x - s * 6, 214), { ...plate, base: 0.44 });   // sabaton
     for (let k = 1; k < 4; k++) engrave(L, [P(x + s * (k * 3 - 1), 212 + k), P(x + s * (k * 3 - 1), 219)], BZ, null, { dark: 1, lip: false });   // its lames
   }
+  for (let y = 182; y < 220; y++) for (let x = cx - 2; x <= cx + 2; x++) if (L.a(x, y)) L.px(x, y, BZ[0]);                       // the dark between his legs
   // -- the skirt: the surcoat's tongue between the tassets, a fauld of four lames over them
   part(poly(-6, 148, 6, 148, 5, 172, 0, 179, -5, 172), { bevel: 2, base: 0.26, contrast: 0.36, fn: (x, y, v) => v + ((x - cx + 9) % 4 === 0 ? -0.14 : 0) });
   for (const s of [-1, 1]) part(poly(s * 4, 146, s * 20, 145, s * 22, 160, s * 14, 168, s * 5, 164), { ...plate, base: 0.4 });
@@ -98,7 +99,7 @@ function warden(cx, feet) {
   L.rect(cx, 71, 2, 2, CP[3]); L.px(cx + 1, 71, CP[5]);
   // -- age: verdigris where the wet lies (under the cops, in the folds, round the feet), in thin runs, never specks
   for (let y = 66; y < 221; y++) for (let x = 100; x < 220; x++) { const c = L.get(x, y); if (c !== BZ[1] && c !== BZ[2]) continue;
-    const dx = Math.abs(x - cx), zone = (y > 107 && y < 124 && dx > 16) || (y > 93 && y < 103 && dx < 15) || y > 204;   // under the cops, in the gorget, round the feet
+    const dx = Math.abs(x - cx), zone = (y > 107 && y < 124 && dx > 16) || (y > 93 && y < 103 && dx < 15) || (y > 210 && x < cx - 4);   // under the cops, in the gorget, round the feet
     if (zone && fbm(x / 5, y / 9, 31, 2) > 0.5) L.px(x, y, c === BZ[1] ? V[0] : V[1]); }
   // one light, upper right: his west third falls a step into shade (the specular glints there go out)
   for (let y = 60; y < 221; y++) for (let x = 100; x < cx - 9; x++) { const c = L.get(x, y), i = BZ.indexOf(c); if (i > 1) L.px(x, y, BZ[i - (i === BZ.length - 1 ? 2 : 1)]); }
@@ -139,6 +140,7 @@ function shrine(img) {
   const py = 220;
   moulding(img, cx, py, [[45, 3, 'f'], [43, 3, 'r'], [39, 2, 'h'], [37, 25, 'f'], [42, 4, 'c'], [47, 7, 'f']], S, 5);
   for (let j = 0; j < 19; j++) for (let i = -30; i < 30; i++) { const e = j === 0 || i === -30, l = j === 18 || i === 29; img.px(cx + i, py + 11 + j, ix(S, e ? 2 : l ? 6 : 3)); }
+  for (let i = -26; i < 26; i++) { img.px(cx + i, py + 14, S[2]); img.px(cx + i, py + 26, S[5]); } for (let j = 14; j < 27; j++) { img.px(cx - 27, py + j, S[2]); img.px(cx + 26, py + j, S[5]); }
   charge(img, cx - 6, py + 13, S, 5);
   crack(img, [cx + 31, py + 9], 20, 26, S, null, { seed: 5, dark: 1, light: 6 });
 
@@ -183,7 +185,7 @@ function window2(img) {
     return [E.glassR, (hot ? 0.5 : 0.16 + h * 0.14) + (a % 14 === 1 ? 0.06 : 0)]; } });
   for (const mx of [cx]) { img.rect(mx - 4, ys + 20, 8, 3, S[4]); img.rect(mx - 4, ys + 20, 8, 1, S[5]); img.rect(mx + 2, ys + 20, 2, 3, S[5]); img.rect(mx - 4, sill - 5, 8, 3, S[3]); }   // the mullion's cap and foot
   // the sill: a weathered slope, a stool under it, and the wall's footing below the floor line
-  moulding(img, cx, sill, [[w + 4, 3, 'f'], [w + 2, 3, 'c'], [w, 2, 'h'], [w - 2, 48, 'f']], S, 3);
+  moulding(img, cx, sill, [[w + 4, 3, 'f'], [w + 2, 3, 'c'], [w, 2, 'h'], [w - 2, 10, 'f'], [w - 2, 38, 'f']], S, 3);
   stain(img, [[cx - 30, sill + 4, 16, 3], [cx + 18, sill + 4, 12, 2], [cx - 52, 150, 30, 2]], { seed: 2 });
   finish(img, { name: 'keep bayA', ink: INKS });
 }
@@ -222,13 +224,14 @@ function achievement(img) {
 // ================================================================ the pier: a wall shaft whose ribs die into the wall
 function pier(img) {
   const cx = 32, base = 288;
-  // on the abacus a hound of the Keep sits watch, facing the hall (so a pair of piers reads as two guardians)
-  { const hd = sculpt(img, [[21, 40], [18, 33], [19, 26], [24, 21], [25, 14], [23, 5], [27, 8], [32, 7], [37, 8], [41, 5], [39, 14], [40, 21], [45, 26], [46, 33], [43, 40]], S, { bevel: 4, base: 0.5, contrast: 0.46, dome: 0.2 });
-    sculpt(img, [[29, 12], [35, 12], [36, 18], [32, 20], [28, 18]], S, { bevel: 2, base: 0.62, contrast: 0.4 });       // the muzzle, a step proud of the skull
-    img.rect(31, 17, 2, 2, S[1]); img.rect(27, 11, 2, 1, S[0]); img.rect(35, 11, 2, 1, S[0]);                              // nose, eyes
-    engrave(img, [[25, 21], [32, 24], [39, 21]], S, hd, { dark: 1, light: 6 });                                          // his collar
-    for (let y = 27; y < 40; y++) { img.px(32, y, S[1]); img.px(27, y, S[2]); img.px(37, y, S[2]); }                         // between the forelegs, and where they leave the chest
-    engrave(img, [[21, 30], [24, 34], [24, 39]], S, hd, { dark: 2, lip: false }); engrave(img, [[43, 30], [40, 34], [40, 39]], S, hd, { dark: 2, lip: false }); }   // the haunches
+  // on the abacus a hound of the Keep sits watch in profile, head to the light: long muzzle, one ear dropped
+  { const hd = sculpt(img, [[13, 40], [11, 31], [14, 23], [22, 18], [30, 15], [35, 9], [36, 4], [41, 2], [47, 4], [51, 7], [58, 9], [59, 12], [52, 14], [46, 16], [47, 26], [46, 40], [40, 40], [40, 29], [35, 31], [31, 40]], S, { bevel: 4, base: 0.5, contrast: 0.46, dome: 0.18 });
+    sculpt(img, [[38, 3], [42, 3], [41, 12], [38, 13], [36, 8]], S, { bevel: 2, base: 0.36, contrast: 0.4 });       // the dropped ear, darker against the skull
+    engrave(img, [[35, 14], [45, 17]], S, hd, { dark: 1, light: 6 });                                  // his collar
+    engrave(img, [[22, 22], [26, 30], [25, 39]], S, hd, { dark: 2, lip: false });                      // the haunch
+    for (let y = 28; y < 40; y++) img.px(43, y, S[1]);                                                  // between the forelegs
+    img.rect(46, 7, 2, 1, S[0]); img.rect(53, 12, 5, 1, S[1]); img.rect(57, 9, 2, 2, S[1]);                // eye, the line of the jaw, the nose
+    for (let k = 0; k < 9; k++) { const x = 12 - Math.round(Math.sin(k / 3) * 3), y = 39 - k; img.px(x, y, S[4]); img.px(x - 1, y, S[2]); } }   // the tail curled up behind
   // the capital: an abacus, a bell wrapped in crockets (blocked out in threes), a necking
   moulding(img, cx, 40, [[19, 3, 'f'], [17, 2, 'h'], [18, 3, 'r']], S, 5);
   for (let j = 0; j < 13; j++) { const hw = Math.round(lerp(17, 11, (j / 12) ** 0.6)); for (let i = -hw; i < hw; i++) { const q = (i + 0.5) / hw; img.px(cx + i, 48 + j, ix(S, q > 0.7 ? 4 : q > 0.2 ? 6 : q > -0.3 ? 5 : q > -0.7 ? 4 : 3)); } }
