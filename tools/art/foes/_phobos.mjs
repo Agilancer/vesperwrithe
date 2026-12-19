@@ -1,3 +1,4 @@
+import {register} from './_orders.mjs';
 // The painter's kit for the foes of the City State of Phobos (cutpurses, magi, citydead, soldiery, lords). Not a pack
 // itself (the leading underscore keeps tools/bake_packs.mjs away). Every figure is a skeleton posed per frame and
 // rasterised straight onto the grid with hard banded shading from the one light (upper front): limbs, cloth, armour
@@ -470,7 +471,7 @@ export function bakeFamily(prefix, defs, extra, width = 2048) {
       if (A.speed) m.speed = A.speed;
       A.frames.forEach(([dur, pose, ev], i) => {
         const key = JSON.stringify(pose); let fname = seen.get(key), F = null;
-        if (!fname) { fname = `${prefix}_${kind}_${seen.size}`; F = (K.paint || paint)(K.look, pose, K.frame); seen.set(key, fname); atlas.add(fname, F.img, { ox: F.ox, oy: F.oy }); }
+        if (!fname) { fname = `${prefix}_${kind}_${seen.size}`; F = (K.paint || paint)(K.look, pose, K.frame); seen.set(key, fname); atlas.add(fname, F.img, { ox: F.ox, oy: F.oy }); register(atlas,F,pose,p=>(K.paint||paint)(K.look,p,K.frame),'city'); }
         m.frames.push(fname); m.dur.push(dur);
         if (ev) {
           const g = F ? F.g : solve(K.look.b, pose, K.look.wpn);
