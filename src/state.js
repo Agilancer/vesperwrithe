@@ -35,7 +35,7 @@ export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
 // the one being played written on its own: at every door, pickup, level and relic, when the book is
 // closed, every few seconds on safe footing, and when the page is hidden or closed (phones kill tabs without warning).
 // It holds the whole sheet plus where he last stood (`px`, `py` in `room`), so a journey resumes where it was left.
-const KEYS = ['vesperwrithe.2d.v1', 'vesperwrithe.2d.v1.slot2', 'vesperwrithe.2d.v1.slot3'];
+const KEYS = ['vesperwrithe.2d.v1', 'vesperwrithe.2d.v1.slot2', 'vesperwrithe.2d.v1.slot3', 'vesperwrithe.2d.v1.trial'];   // the fourth is never listed on the title: the room editor's Play (slot=3) tries rooms in it
 let slot = 0;
 export const useSlot = (i) => { slot = clamp(i | 0, 0, KEYS.length - 1); };
 let gearOk = () => true;                                    // gear.js supplies "is this a thing that goes in that list or slot"
