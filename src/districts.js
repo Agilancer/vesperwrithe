@@ -24,4 +24,5 @@ export const commissions = {
   conservatory: ["forest","carpet","conservatory","studio","conservatory","5037280560722","51",["#162425","#192728","#142223","#172526","#202e2f"],{"4s":[2,6],"4o":[null,2],"4j":[2,6]},"garden"],
   menagerie: ["wood","ochre","menagerie","studio","menagerie","3680525065027","5m",["#251921","#281c24","#23171f","#261a22","#2f232b"],{"5f":[9]},"garden"],
   mirrors: ["ice","frost","mirrors","studio","mirrors","3680525065027","66",["#1f2033","#222336","#1d1e31","#202134","#292a3d"],{"64":[9],"5o":[9,null,null],"5z":[9,null,null,null,null]},"tower"],
+  foundry: ["firestone","ember","foundry","studio","foundry","0736025082560","6o",["#29161b","#2c191e","#271419","#2a171c","#332025"],null,"works"],
 };
