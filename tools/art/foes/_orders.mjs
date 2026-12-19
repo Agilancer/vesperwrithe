@@ -363,15 +363,12 @@ export function orders(atlas,meta){
     restlessReach(id,move,i,L,X,Y);
     wardenBox(m.hit,id,move,i,L,X,Y);
     pitReach(id,move,i,L,X,Y);
+    skyReach(id,move,i,L,X,Y);
     const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
    }
    m.hit=restlessHits(id,move)||m.hit;
    m.hit=marshHits(id,move)||m.hit; // _recast_marsh.mjs
    m.hit=pitHits(id,move)||m.hit;
-    skyReach(id,move,i,L,X,Y);
-    const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
-   }
-   m.hit=restlessHits(id,move)||m.hit;
    m.hit=skyHits(id,move)||m.hit;
   }
  }

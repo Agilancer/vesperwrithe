@@ -635,15 +635,12 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  if(s.role==='court')courtPose(p,id,n,i,count,action,rig.p); // _recast_court.mjs
  pitPose(p,rig,id,n,i,count,action,rest); // _recast_pit.mjs
  if(s.role==='robe')covenPose(p,rig,id,n,i,count,action,rest); // _recast_coven.mjs
+ skyPose(p,rig,id,n,i,count,action);
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
  marshFinish(F); // _recast_marsh.mjs
  pitFinish(F,id); // _recast_pit.mjs
- skyPose(p,rig,id,n,i,count,action);
- const F=rig.render(p);
- if(!F.recast)throw Error('Missing painter: '+id);
- wardenFinish(F,id);
  skyFinish(F,id,palette,s);
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
  const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
