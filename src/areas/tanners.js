@@ -180,7 +180,10 @@ const ROOM = {
       .prop('sw_dye_swatches', 58, 15).prop('sw_skein_pole', 14, 13).hang('sc_skein_pole', 40, 7).hang('sc_ladle_rack', 48, 7).prop('extras/ex_splash_band', 64, 20).prop('extras/ex_boiler_soot', 54, 12);
     K.candles(23, 12, 74); K.candles(17, 32);
     K.ent('vessel', 35, 17, { what: 'mana', id: r.id });
-    K.foe('watchman', 50, 23).foe('bonewitch', 73, 23);
+    // A drying rack gives the east door another approach above the drain.
+    K.plat(55, 59, 20, 'tnp_drying_pole_rack').pole(55.2, 20, 23, RAIL).pole(59.1, 20, 23, RAIL)
+      .prop('sf_alum_jars', 58, 20);
+    K.foe('watchman', 50, 23).foe('bonewitch', 68, 23);
     r.scen = { type: 'ambush', title: 'THE CELLAR IS SHUT', text: 'THE WATCH HAS BARRED THE DYERS\' CELLAR. PUT DOWN ALL WHO COME.', waves: [[at('watchman', 14, 23), at('watchman', 50, 23)], [at('bloodacolyte', 48, 23), at('watchman', 14, 23)], [at('watchman', 16, 23, { elite: true }), at('bonewitch', 72, 23), at('watchman', 54, 23)]] };
   },
   // The Watch's guard room: quiet. Under the cellar's flap; the font west, the Dye Works yard east.
