@@ -198,6 +198,7 @@ function stoneHead(L, h, p, R, k) {
 }
 function drawGargoyle(F, p, k) {
   const R = STONE, H = [p.hip[0], p.hip[1]], up = dv(180 - p.lean), fw = perp(up), C0 = add(H, up, 11), N = add(add(C0, up, 4), fw, 2.5);
+  F.g={neck:N,hip:H,armN:{hand:[12,H[1]]}};
   const lim = (root, tgt, a, b, bend, far) => { const [r, m, e] = leg2(root, tgt, a, b, bend); return [r, m, e]; };
   const T0 = (q) => F.P(q);
   // the far side: wing, arm, leg
@@ -330,6 +331,7 @@ function featherWing(L, S, a1, a2, o) {
 // talons. Pose: wa (wing raise), we (forearm bend), lean, hip [x, y], knee and foot targets (fk, ff), mouth, hair
 function drawHarpy(F, p) {
   const R = P.feather, S = P.harpySkin, H = [p.hip[0], p.hip[1]], up = dv(180 - p.lean), fw = perp(up), ch = add(H, up, 13), nk = add(ch, up, 4), hd = add(add(nk, up, 4), dv(90 + (p.nod || 0)), 1.5);
+  F.g={neck:nk,hip:H,armN:{hand:[10,H[1]]}};
   const sh = add(ch, up, -1), wing = (far) => (L, T) => featherWing(L, T(add(sh, [far ? -2 : 0, far ? -1 : 0])), p.wa + (far ? 12 : 0), p.wa + p.we + (far ? 10 : 0), { l1: 9, l2: 11, pl: 17, n: 5, ns: 4, R, bias: far ? -0.2 : 0.02, spread: p.ws ?? 1, cw: 4 });
   F.part(wing(true));
   // legs: feathered thigh, bare scaled shank, talons
@@ -389,6 +391,7 @@ const MARBLE = ENV.marble;
 function rimTop(L, c, keep) { for (let y = 1; y < L.h - 1; y++) for (let x = 0; x < L.w; x++) if (L.a(x, y) && !L.a(x, y - 1) && L.a(x, y + 1) && (!keep || keep(x, y))) L.px(x, y, c); }
 function drawCherub(F, p) {
   const R = MARBLE, c = [0, -22 + (p.y || 0)], lean = p.lean || 0, f = dv(90 + lean), u = dv(180 + lean), fl = p.fl || 0;
+  F.g={neck:add(c,u,5),hip:add(c,u,-5),armN:{hand:add(c,f,8)}};
   // a wing: the arm up and back from the shoulder blade, four long feathers fanned behind it, the nearest the body shortest
   const wing = (far) => (L, T) => { const s = T(add(add(c, u, 5), f, far ? -1.5 : -4.5)), a = 232 - fl * 26 + lean + (far ? -26 : 0), e = along(s, a, far ? 8 : 9), b = far ? -0.24 : 0.04;
     for (let j = 3; j >= 0; j--) { const q = mid(s, e, 1 - j * 0.26); tube(L, [q, along(q, a + 24 + j * 17, (far ? 10 : 12.5) - j * 1.8)], [4.6, 2.2], R, { bias: b - (j & 1) * 0.12, plain: true }); }

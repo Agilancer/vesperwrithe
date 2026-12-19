@@ -22,6 +22,7 @@ function streak(k, a, b, w0, R, i = 3) { const pts = [a, vlerp(a, b, 0.5), b], L
 // shards of ice gather between them, and flings them at him.
 function wraithDraw(k, p) {
   const ph = p.ph || 0, sw = S(ph) * 2, an = p.an || 0, th = p.th || 0, y = -(p.y || 0);
+  k.F.g={neck:[0,y-35],hip:[-2,y-20],armN:{hand:[10,y-27]}};
   const pts = [[1, y - 38], [0, y - 30], [-2.5, y - 20], [-5 + sw, y - 10], [-10 + sw * 1.6, y - 2]], L = arcLen(pts);
   const arm = (far) => { const sh = add([far ? -1.5 : 2.5, y - 35], [0, 0]), a = lerp(lerp(62, -62, an), -4, th) + (far ? -8 : 0), el = add(sh, ray(a), 7), h = add(el, ray(a + 14 - th * 12), 7);
     k.tube([sh, el, h], [4.4, 3.6, 2.6], RC, { b: far ? -0.25 : 0, i: 3 }); for (const d of [-16, 0, 16]) k.tube([h, add(h, ray(a + d), 4.5)], [1.4, 0.6], SN, { i: far ? 3 : 4 }); return h; };
@@ -150,6 +151,7 @@ function spriteDraw(k, p) {
   // its four wings are glass: pale ice with a darker vein down each and a lit leading edge, all four set behind the
   // body (the near pair paler), so the little figure of ice reads in front of them and not lost in one dark mass
   const y = -(p.y ?? 0), wa = p.wa ?? -60, ar = p.ar || 0, b = [0, y - 22], IC = ENV.ice, GL = IC.slice(3, 7);
+  k.F.g={neck:b,hip:[-1,y-13],armN:{hand:[6,y-19]}};
   const gwing = (q, a, ch, span, dep, far) => { const w = wing(k, q, a, ch, GL, { kind: 'insect', span, depth: dep, far }); k.tube([q, w.wr, w.tip], [1, 0.8, 0.6], IC, { i: far ? 2 : 3 }); };
   k.part(() => { gwing(add(b, [-1, -2]), wa - 14, 0.8, [5, 7], 7, true); gwing(add(b, [-1, 1]), wa + 40, 0.7, [4, 5], 5, true); }, { sep: IC[2] });
   k.part(() => { gwing(add(b, [0, -2]), wa, 0.9, [6, 8], 8, false); gwing(add(b, [0, 1]), wa + 46, 0.8, [4, 6], 6, false); }, { sep: IC[2] });
