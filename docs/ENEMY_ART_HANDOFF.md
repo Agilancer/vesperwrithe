@@ -985,3 +985,30 @@ node tools/check_enemy_art.mjs 124edccb stormherald
 The check covers 5 clips, 31 timeline entries and 260 unchanged frame keys. That finishes the seven scattered people
 (sets 12–14). Next: the remaining core humans of the city's families (cutpurses, magi, the rest of the soldiery and
 lords, and the like), still three at a time.
+
+## Phobos guard redraw • 18 December
+
+The eleven melee kinds use tools/art/foes/_gatehouse.mjs for the skeleton,
+poses, grip and contact positions. _harness.mjs holds the native indexed
+drawings. They bake through soldiery and lords. Keep the original drawings
+for the other enemies. The Black Knight still carries a great axe.
+
+The reference from hero idle_0 has an opaque 24 × 64 footprint including
+the bun and outline. The standing hip is at 32.19 px, neck 48.18, shoulders
+9.79 apart, torso 16, arms 8.5 + 7.5, legs 15.5 + 15, ankles 3 above ground.
+Hand and foot scale come from the hero grids and boot profile. The heavier
+silhouettes use a broader plate seam, overlapping tassets and a lower guard.
+The hand target is limited by two-link IK. Hit bounds are forward and relative
+to the feet. They cover the edge or haft and exclude the decorative trail.
+
+The timing reference is the first local combat pass (81582b9). Main has
+fewer attacks. Keep all 131 clips, 762 timeline entries, frame holds, speed,
+event indices and live frames. Preserve the family-specific alarm, call,
+spear follow-up, anti-air, guard-break and brace logic. Do not give a free
+follow-up attack to the AI on a denied engagement. Test pressing at 19 px
+and withdrawing on the glint from 47 px (38 px for the tower guard).
+
+Validation used Node simulation and the two individual pack bakers with the
+normal polish pass. Check the two family packs and assets/art.json together.
+The navigation courses used the game update functions with a Node canvas.
+No browser performance profile or complete playthrough was run.
