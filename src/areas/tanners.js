@@ -92,6 +92,7 @@ const ROOM = {
       .prop('extras/ex_dye_run_madder', 56, 30).prop('extras/ex_dye_run_woad', 68, 32).prop('extras/ex_dye_run_madder', 26, 40).prop('extras/ex_lime_bloom', 40, 42);
     K.ent('sign', 58, 23, { text: 'THE GREAT STEPS. THE DYE WORKS AND THE WATCH HOUSE ARE AT THE FOOT OF THE HILL.' }).ent('chest', 40, 48, { item: 'gold', id: r.id });
     K.candles(48, 30);
+    K.foe('rackwalker', 69, 23);
     K.foe('watchman', 50, 23).foe('bloodacolyte', 26, 35);
   },
   // The drying lofts: beside the Steps' head, under Skein Lane's east hatch. Hides over the poles, Skein Lane's ladder lands on the high loft by what
@@ -124,6 +125,7 @@ const ROOM = {
       .prop('sf_stone_tub', 97.5, 23).prop('sf_lime_barrow', 12, 23).prop('sf_leather_buckets', 36, 23).prop('sf_watch_lantern', 8, 23).prop('sf_watch_lantern', 150, 23).prop('sf_terrace_rail', 52, 17).prop('sf_liquor_crock', 64, 17)
       .prop('sf_bark_cart', 144, 23).prop('sf_hide_bundles', 150, 23).prop('sx_bark_heap', 75, 23).prop('sx_bark_heap', 124, 23).prop('sx_hide_offcut', 132, 23).prop('extras/ex_hair_gutter', 98, 23).prop('extras/ex_kerb_endcap', 77, 23);
     K.ent('sign', 153, 23, { text: 'THE DYE CULVERT. THE FONT IS AT ITS END.' }).ent('sign', 26, 23, { text: 'THE WOAD PITS ARE UNDER THIS FLAP. THE LIME YARD IS UP THE LADDER.' }).ent('sign', 98, 23, { text: 'THE BARK MILL.' }).ent('sign', 110, 23, { text: 'THE DYERS\' CELLAR IS UNDER THIS FLAP.' });
+    K.foe('gutspool', 13, 23);
     K.foe('bonewitch', 132, 23).foe('plaguedead', 74, 23).foe('plaguedead', 42, 23);
   },
   // The bark mill: over the culvert. Oak bark stacked to the roof, climbed for what the miller kept on top; the lime

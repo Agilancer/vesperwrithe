@@ -117,6 +117,7 @@ const ROOM = {
     K.candles(23, 36, 60); K.candles(19, 3);
     K.ent('chest', 7, 19, { item: 'arms', id: r.id }).ent('chest', 36, 15, { item: 'gold', id: r.id + ':bins' });
     K.plat(13, 38, 15, 'prop_shelf');   // the bin-top gallery: off the west bank, across the racks under the spiders' vault
+    K.foe('jawjack', 49, 23);
     K.foe('spider', 24, 2).foe('spider', 46, 10).foe('rat', 35, 23);
     K.foe('gorehide', 61, 23);
   },
@@ -127,6 +128,7 @@ const ROOM = {
     K.prop('extras/drain_outlet', 39, 23).prop('extras/drip_pool', 33, 23).prop('extras/drip_pool', 45, 23).prop('extras/moss_base', 52, 23).prop('pail_dipper', 70, 23).prop('extras/drip_streak', 36, 20).prop('extras/drip_streak', 42, 21)
       .prop('extras/nitre_bloom', 8, 16).prop('extras/moss_tuft', 72, 15).prop('tin_lantern', 28, 23).prop('extras/damp_patch', 66, 18);
     K.candles(23, 10, 74);
+    K.foe('sumpglutton', 39, 23); // guards the drain between the two rot carpets
     K.sentry('mold', 34, 23).sentry('mold', 44, 23); K.foe('grub', 67, 23);
     K.foe('vaultweaver', 5.5, 14, { opt: { leash: 88 } });   // a second weaver lairs in the dead bay west of the stair-well, and keeps to it
   },

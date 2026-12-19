@@ -112,6 +112,7 @@ const ROOM = {
     K.prop('pipe_riser', 30, 23).prop('pipe_riser', 90, 23).prop('lead_pigs', 48, 23).prop('slag_bucket', 70, 23).prop('green_puddle', 68, 23).prop('extras/green_seep', 46, 20).prop('extras/verdigris_drip', 72, 19).prop('extras/rust_bloom', 59, 16).prop('valve_wheel', 59, 19);
     K.candles(23, 28, 92);
     K.ent('chest', 6, 23, { item: 'gold', id: r.id });
+    K.foe('glasslung', 30, 23);
     K.foe('ironmaw', 47, 23);
     K.foe('quicksilver', 70, 23).foe('quicksilver', 88, 23);
   },
