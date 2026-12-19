@@ -19,5 +19,9 @@ export const accents = {
   foundry: ['#f59a42', {
     foundry_6o: [['pour', 877, 194, 128, 6], ['coals', 878, 322, 42], ['foam', 875, 322, 26], ['flare', 957, 325, 86], ['rim', 964, 214, 22], ['glass', 971, 199, 36, 26]],
     foundry_6k: [['coals', 368, 764, 22]]
+  }],
+  mirrors: ['#b6eaff', {
+    mirrors_66: [['mirror', 960, 226], ['rim', 960, 226, 80]],
+    mirrors_5w: [['glass', 65, 966, 22, 51], ['glass', 575, 990, 21, 36]]
   }]
 };
