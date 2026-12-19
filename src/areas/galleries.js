@@ -91,4 +91,17 @@ const galleries = {
     prop('sf_bone_lamp', 29, 44);
   },
   ossuary_3m(r) { stand(r, 'mold', 13); },
+
+  // Armoury. Work back up the flanks of a siege tower, past the
+  // sword barrel and the archers' supply rail.
+  armoury_40(r, ledge, prop) {
+    clearSteps(r, 26, 44);
+    ledge(11, 18, 43, 'ingots');
+    ledge(20, 26, 39, 'platedeck');
+    ledge(26, 31, 34, 'mailrail');
+    ledge(16, 22, 29, 'lancebridge');
+    prop('bgobj/siegetower', 26, 48, 0.4);
+    prop('sword_barrel', 12.5, 43);
+  },
+  armoury_4d(r) { stand(r, 'chestmimic', 12); },
 };
