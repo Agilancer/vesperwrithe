@@ -1,5 +1,6 @@
 // The Rootmaw at the Low Road. The hole is fixed, the head moves, and links slide
 // through the mouth of the tunnel at constant spacing. All distances are pixels.
+const SHIELDS = [2,0,1,0,2,1,0];
 const REST = 148, STEP = 14, BACK = 22, PLATES = 21;
 const unit = x => Math.max(0,Math.min(1,x));
 const ease = x => { const t = unit(x); return t*t*(3-2*t); };
@@ -143,10 +144,11 @@ export function fallRootmaw(e,F) {
 }
 
 export function drawRootmaw(ctx,e,x,y,F) {
-  const end=e.x-e.hole, form=e.dying?'dead':e.state==='dormant'?'sleep':e.state==='venom'&&e.tm>16?'acid':'live';
+  const collapsed=e.state==='corpse'||(e.dying&&e.tm>=38);
+  const end=e.x-e.hole, form=collapsed?'dead':e.state==='dormant'?'sleep':e.state==='venom'&&e.tm>16?'acid':'live';
   const still=form==='sleep'||e.state==='corpse', clock=still?0:e.t;
   const mouth=Math.round(x-end), floor=Math.round(y), tunnel=33*16; // columns 4–36 in woods_4
-  const frame=(key,dx,dy)=>F.drawFrame(ctx,e,'rm_'+key,x+dx,y+dy,false);
+  const frame=(key,dx,dy)=>F.drawFrame(ctx,e,'rm_'+key+(dx+end<-10?'_shade':''),x+dx,y+dy,false);
   const joints=[];
   // A fixed number of plates travels with the head, even when fully withdrawn.
   // The low ceiling keeps the rear legs folded, with just room for a crawling gait.
@@ -157,9 +159,11 @@ export function drawRootmaw(ctx,e,x,y,F) {
     const rise=open*e.lift, crouch=(1-open)*crawl;
     const h=11+rise*(11+2*Math.sin(pulse))+crouch*(2+1.5*Math.sin(pulse))
       +(e.height-11-11*e.lift)*ease(1-i/6)*ease(d/18);
-    const stride=Math.round(Math.sin(pulse)*(rise+crouch));
+    // Push off sequentially. A raised pair folds back under the throat.
+    const stride=h>32 ? -1 : Math.round(Math.sin(pulse)*(rise+crouch));
     const leg=2*F.clamp(Math.round((h-2*Math.max(0,Math.cos(pulse))*(rise+crouch))/2),5,15);
-    joints.push({dx,h,stride,leg,i});
+    const folded=collapsed||(e.dying&&e.tm>16+Math.min(i,10)*2);
+    joints.push({dx,h,stride,leg,i,folded});
   }
   // Clip to the two-tile passage under the bank and the open air beyond it.
   ctx.save(); ctx.beginPath();
@@ -167,15 +171,16 @@ export function drawRootmaw(ctx,e,x,y,F) {
   ctx.rect(mouth,floor-88,272,89);
   ctx.clip();
   frame('tail_'+form,-(PLATES+1)*STEP,-joints[PLATES-1].h);
-  if(!e.dying) for(const j of joints) frame('leg_1_'+j.leg+'_'+(-j.stride),j.dx,-j.h);
+  for(const j of joints) if(!j.folded) frame('leg_1_'+j.leg+'_'+(-j.stride),j.dx,-j.h);
   for(let n=joints.length-1;n>=0;n--) {
-    const j=joints[n]; frame('plate_'+form+(j.i%3),j.dx,-j.h);
+    const j=joints[n]; frame('plate_'+form+SHIELDS[(j.i-1)%SHIELDS.length],j.dx,-j.h);
   }
-  frame('head_'+form+(e.dying?0:e.jaw),0,-e.height);
-  for(const j of joints) frame(e.dying?'claw':'leg_0_'+j.leg+'_'+j.stride,j.dx,-j.h);
-  // Bank shadow deepens away from the opening. The player is painted over it.
-  ctx.fillStyle='rgba(14,9,32,0.13)';
-  for(const inset of [0,24,60]) ctx.fillRect(mouth-tunnel,floor-32,tunnel-inset,32);
+  if((e.state==='lunge'&&e.tm>=4&&e.tm<=10)||(e.state==='burst'&&e.tm>=12&&e.tm<=19))
+    frame('rush',0,-e.height);
+  // Fold the antennae under the low ceiling, including the turn in the dark.
+  const head=end<0&&form==='live'&&!e.jaw?'tunnel':form;
+  frame('head_'+head+(collapsed?0:e.jaw),0,-e.height);
+  for(const j of joints) frame(j.folded?'claw':'leg_0_'+j.leg+'_'+j.stride,j.dx,-j.h);
   ctx.restore();
   if(active(e)) {
     const bx=Math.round(x-30), by=Math.round(y-e.height-33);

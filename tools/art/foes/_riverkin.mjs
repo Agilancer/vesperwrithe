@@ -1,79 +1,128 @@
-// Fish anatomy on the river folk's articulated bodies. Head coordinates are
-// relative to the neck so a bite, a spit and a spear cast all follow its lean.
-import { INK, WHITE, add } from './_elements.mjs';
-import { ramp } from '../px.mjs';
+// The three Sallowrun profiles. Coordinates follow the neck and the jaw hinge.
+// The planes, cheek plates and teeth are inked at the final pixel density.
+import { add } from './_elements.mjs';
+import { INK, FOES_BEASTS as B, FOES_ELEMENTS as E, FOES_GARRISON as G } from '../palette.mjs';
 
-const coral=ramp('#361633','#6c2547','#b9394a','#df5740','#ff9962','#ffe49b');
-const gold=ramp('#3b2640','#723847','#b66b46','#edac4b','#ffe76a','#ffffcb');
-const pearl=ramp('#282343','#44496a','#64829a','#91c3c4','#c4efe0','#f3ffdb');
-const blue=ramp('#141334','#1e2451','#384685','#437ab5','#68bacc','#a4ffed');
-const violet=ramp('#18122d','#372055','#623779','#945598','#d684ba','#ffddda');
-const lagoon=ramp('#11152c','#113344','#125057','#23817b','#4fc0a5','#9cf6c7');
-const mouth=ramp('#100c20','#3a132b','#762440','#bd3c55','#ff9775','#ffefae');
-
+const pearl=B.quill, coral=E.fin, gold=G.brass, brine=E.aurora;
 export const shoal={
-  grind:{skin:lagoon,fin:coral,light:gold,snout:12},
-  nix:{skin:violet,fin:lagoon,light:lagoon,snout:11},
-  warden:{skin:blue,fin:gold,light:coral,snout:17},
+  grind:{skin:[E.gill[0],E.gill[1],E.gill[2],E.gill[3],brine[3],brine[4]],fin:coral,eye:B.ember,snout:12},
+  nix:{skin:B.violet,fin:brine,eye:brine,snout:11},
+  warden:{skin:E.merrow,fin:gold,eye:B.ember,snout:17},
 };
 
-function rays(k,root,tips,R) {
+function web(k,R,root,tips) {
   k.poly([root,...tips],R,{i:2});
-  for(let i=0;i<tips.length;i+=2) k.tube([root,tips[i]],[2,1],R,{i:4});
+  for(let i=0;i<tips.length;i+=2) {
+    const t=tips[i];
+    k.line(root,t,R[4]); k.line(add(root,[0,1]),add(t,[1,1]),R[2]);
+    k.px(t,R[5]);
+  }
 }
 
 export function dorsal(k,g,p,id) {
-  const {skin,fin}=shoal[id], w=id==='warden'?2:0;
+  const {skin:R,fin}=shoal[id], a=g.at;
   if(id==='grind'){
-    const a=g.hip,b=add(a,[-10,1]),c=add(a,[-18,-3-(p.air?4:0)]);
-    k.tube([a,b,c],[9,6,2],skin,{i:2});
-    rays(k,c,[add(c,[-6,-6]),add(c,[-6,0]),add(c,[-9,3])],fin);
+    // Flex the tail at two vertebrae. The caudal fin trails the hips in the hop.
+    const curl=p.fluke??(p.lie?0:p.air?5:Math.round(2+(p.ha||0)*.15));
+    const q=(x,y)=>add(g.hip,[x,y]),end=q(-18,-3-curl);
+    k.tube([g.hip,q(-8,1),q(-14,-1),end],[9,7,4,2],R,{i:2});
+    k.line(q(-4,-3),q(-11,-2),R[4]);k.line(q(-12,-2),end,R[4]);
+    web(k,fin,end,[q(-21,-11-curl),q(-23,-7-curl),q(-22,-4-curl),q(-24,-3-curl),q(-28,-1-curl)]);
+    k.line(q(-18,-2-curl),q(-20,-5-curl),fin[4]);
+    web(k,fin,a(6,-4),[a(0,-13),a(5,-10),a(3,-17),a(9,-13),a(9,-19),a(15,-11),a(15,-7)]);
+  } else if(id==='nix'){
+    // Two long, soft fin rays slip past one another as the Nix breathes in.
+    const bend=(p.hs||0)*3;
+    for(const j of [0,1]){
+      const b=a(13-j*6,-5), c=add(b,[-9,-3+j*6]), d=add(c,[-4,-6+bend+j*4]);
+      k.tube([b,c,d,add(d,[-5,-2+j*5+bend])],[6,4,2,1],R,{i:3});
+      k.line(b,c,fin[2]);k.line(c,d,fin[3]);k.px(d,fin[4]);
+    }
+  } else {
+    // The Warden's mantle is made from overlapping brass-bound scales.
+    for(let j=0;j<3;j++){
+      const b=3+j*4;
+      k.poly([a(b,-5),a(b-5,-12-j),a(b+3,-11),a(b+7,-6)],R,{i:2});
+      k.line(a(b-5,-12-j),a(b+3,-11),fin[4]);
+      k.line(a(b-5,-12-j),a(b,-7),fin[2]);k.px(a(b+1,-11),fin[6]);
+    }
   }
-  const end=g.at(6,-6-w);
-  rays(k,end,[g.at(3,-11-w),g.at(6,-10-w),g.at(8,-15-w),g.at(10,-12-w),
-    g.at(15,-16-w),g.at(15,-7-w),g.at(17,-6-w)],fin);
-  k.tube([g.at(3,-4),g.at(12,-5),g.at(15,-4)],[5,6,4],skin,{i:2});
 }
 
 export function fishHead(k,g,p,id) {
-  const {skin:R,fin,light,snout:L}=shoal[id], nix=id==='nix', warden=id==='warden';
+  const {skin:R,fin,eye,snout:L}=shoal[id], nix=id==='nix', warden=id==='warden';
   const h=add(g.neck,[warden?4:3,-4]);
   const pitch=Math.max(-.55,Math.min(.52,(p.hd||0)*Math.PI/180));
   const c=Math.cos(pitch),s=Math.sin(pitch);
   const a=(x,y)=>add(h,[x*c-y*s,x*s+y*c]);
+  const fill=(color,...pts)=>k.L.poly(pts.map(q=>k.P(a(...q))),color);
+  const line=(col,x,y,u,v)=>k.line(a(x,y),a(u,v),col);
+  const dot=(col,x,y)=>k.px(a(x,y),col);
   const jaw=Math.min(6,Math.max(0,Math.round((p.jaw||0)/5)));
-  k.tube([g.neck,h],[11,13],R);
-  // Wide rayed operculum and a spined dorsal crest, separate from the pupil.
-  rays(k,a(-3,1),[a(-15,-6),a(-12,-1),a(-17,2),a(-11,3),a(-12,8)],fin);
-  if(!nix) rays(k,a(3,-4),[a(-10,-7),a(-7,-9),a(-9,-13),a(-2,-10),a(-2,warden?-17:-12),
-    a(2,-10),a(4,warden?-14:-9)],fin);
-  k.ball(h,9,8,R,{i:3,hi:true});
-  k.poly([a(-5,-6),a(2,-9),a(8,-5),a(L,-3),a(L+1,0),a(8,3),a(-2,4)],R,{i:4});
-  // Broad hinged lower jaw, dark gape, two staggered rows of inward-facing teeth.
-  k.poly([a(-3,2),a(L-2,-1),a(L+1,1+jaw),a(L-3,4+jaw),a(3,7+jaw*.5),a(-3,5)],pearl,{i:3});
-  k.poly([a(-2,2),a(L,-2),a(L,1+jaw),a(3,4+jaw*.7)],mouth,{i:0,rim:false});
-  if(jaw>2) k.line(a(3,3+jaw*.7),a(L-3,jaw),mouth[3]);
-  for(let x=3;x<L;x+=3) {
-    const y=1-Math.round(3*(x-3)/(L-3));
-    k.line(a(x,y),a(x,y+1+(jaw>2?1:0)),pearl[5]);
-    if(jaw>1) k.px(a(x+1,y+1+jaw),pearl[4]);
+  k.tube([g.neck,h],[10,9],R,{i:2});
+  if(warden){
+    // Ragged pennant and a low, swept casque, clear of the casting hand.
+    web(k,fin,a(-1,-5),[a(-20,-12),a(-12,-11),a(-15,-16),a(-6,-12),a(-6,-16),a(2,-8)]);
+    fill(gold[2],[-12,-10],[-4,-9],[1,-11],[7,-6],[-5,-3]);
+    line(gold[5],-10,-10,-4,-9);line(gold[6],-3,-9,1,-11);line(gold[4],1,-11,6,-7);
+  } else if(nix){
+    web(k,fin,a(-3,1),[a(-15,-8),a(-11,-3),a(-17,0),a(-10,1),a(-13,5)]);
+    const bend=(p.hs||0)*2, tip=a(13+bend,-12+jaw*.65+bend);
+    const stem=[a(-5,-5),a(-3,-13),a(2,-18),a(8+bend,-18),a(12+bend,-16),tip];
+    k.tube(stem,[3,2.6,2,2,1.4,1],R,{i:4});
+    k.line(stem[2],stem[3],pearl[4]);k.line(stem[1],stem[2],R[6]);
+    const q=(x,y)=>add(tip,[x,y]);
+    k.poly([q(0,-2),q(3,1),q(2,4),q(-1,5),q(-3,2)],brine,{i:4});
+    k.line(q(-1,0),q(-1,3),brine[5]);k.dot(q(0,2),brine[5],2,2);
+    const b=jaw>3?2:p.inhale?6:1;
+    fill(brine[2],[-4,2],[4,2],[7,6],[4,8+b],[0,8+b],[-4,6]);
+    fill(brine[p.inhale?5:3],[0,4],[6,5],[4,7+b],[1,6+b]);
+    line(brine[4],-1,6,1,7+b);
+    if(p.inhale){
+      fill(brine[3],[-3,6],[7,4],[8,9],[4,14],[0,12]);
+      fill(brine[4],[-1,7],[6,5],[6,9],[4,13],[2,12]);
+      fill(brine[5],[0,7],[5,6],[3,11]);
+    }
+  } else {
+    web(k,fin,a(-2,-3),[a(-13,-6),a(-8,-7),a(-11,-12),a(-4,-10),a(-6,-16),a(0,-12),a(2,-14),a(4,-6)]);
+    line(fin[4],-7,-9,-4,-7);
   }
-  k.line(a(1,0),a(L,-3),R[5]); k.px(a(L-2,-4),INK);
-  for(let j=0;j<3;j++){
-    const x=-6+j*2;
-    k.line(a(x,-3),a(x-1,1),R[0]); k.line(a(x-1,1),a(x+1,4),R[1]);
-    k.px(a(x,2),fin[4]);
+  // Tooth beds rotate down about the back of the mouth. A pike's narrow
+  // lower jaw projects beyond the upper. The angler has a deep, black gape.
+  const gape=jaw+(nix?2:0), tip=L+(warden?1:0)-Math.round(jaw*.25);
+  const chin=3+gape, lip=warden?-1:nix?-2:0;
+  fill(R[1],[-5,1],[L-2,0],[tip+1,chin-3],[tip-1,chin+1],[4,chin+2],[-3,5]);
+  fill(pearl[3],[-2,3],[tip+1,chin-4],[tip,chin],[6,chin+1],[1,5]);
+  line(pearl[4],tip-4,chin,tip,chin-1);dot(pearl[5],tip,chin-2);
+  fill(INK,[-1,1],[L,lip-2],[tip,chin-3],[tip-3,chin-1],[4,2+gape*.8],[-2,2]);
+  if(gape>2)line(coral[2],3,2+gape*.6,tip-3,chin-2);
+  for(let x=5;x<tip;x+=nix?4:3){
+    const y=2+gape*.8;
+    line(pearl[4],x,y,x+1,y-(nix?3:1));dot(pearl[5],x+1,y-(nix?3:1));
   }
-  k.ball(a(4,-4),4,3.6,R,{i:0});
-  k.ball(a(4,-4),2.8,2.6,light,{i:4,hi:true});
-  k.line(a(5,-5),a(5,-3),INK); k.px(a(4,-5),WHITE);
-  k.line(a(0,-9),a(7,-6),R[5]);
-  if(nix) {
-    // An angler's glowing esca. Its arc bends toward the jaw on the spit.
-    const end=a(13+(p.hs||0),-12+jaw*.4);
-    k.tube([a(-2,-7),a(0,-14),a(5,-18),a(11,-17),end],[3,2,2,1.5,1.5],R,{i:4});
-    k.ball(end,3,3,light,{i:4}); k.dot(end,pearl[5],2,2);
-    k.ball(a(2,6),4+jaw*.4,3+jaw*.4,light,{i:jaw?4:2});
+  // Crown, receding cheek and flat nose bridge. Each species has a different bite line.
+  fill(R[1],[-8,-2],[-5,-7],[2,-8],[7,-5],[L,lip-3],[L+1,lip],[5,1],[-3,4],[-8,3]);
+  fill(R[3],[-7,-3],[-5,-7],[1,-8],[7,-5],[L,lip-3],[L,lip],[4,-1],[-3,2]);
+  fill(R[4],[-6,-5],[-3,-8],[2,-8],[5,-6],[-2,-5],[-6,-1]);
+  line(R[5],-5,-7,-1,-8);line(pearl[5],-3,-8,-1,-8);
+  line(R[4],6,-5,L,lip-3);line(R[5],L-4,lip-3,L-1,lip-3);dot(INK,L-2,lip-2);
+  line(R[5],3,0,L,lip);
+  for(let x=4;x<L;x+=nix?3:4){
+    const y=Math.round(lip*(x-3)/(L-3));
+    line(pearl[5],x,y+1,x,y+(nix?3:jaw>2?2:1));
   }
+  // Gill cover and the crescent of exposed membrane.
+  fill(R[2],[-10,-4],[-3,-6],[0,-2],[-2,4],[-7,6],[-5,2]);
+  line(R[4],-10,-4,-4,-5);line(R[5],-8,-4,-5,-5);
+  for(const x of [-5,-2]){
+    line(R[0],x,-3,x-2,0);line(R[0],x-2,0,x,3);
+    line(fin[3],x-1,0,x,2);dot(fin[4],x-1,0);
+  }
+  fill(INK,[-2,-6],[4,-5],[7,-4],[5,-1],[1,-1]);
+  const e=a(3,-3);
+  k.line(add(e,[-1,0]),add(e,[2,0]),eye[4]);k.px(add(e,[1,1]),eye[3]);
+  k.px(e,eye[5]);k.px(add(e,[1,0]),INK);
+  line(warden?gold[5]:R[5],-2,-6,5,-4);
+  if(warden)line(gold[3],-5,-8,1,-7);
   k.mark('fire',a(L,1+jaw*.5));
 }

@@ -4,6 +4,7 @@ import { initRootmaw, thinkRootmaw, killRootmaw, fallRootmaw, drawRootmaw } from
 // and the blowfly it becomes, the stag beetle.
 // A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/insects.mjs -> atlas foe_insects.
 const names = (b, n) => Array.from({ length: n }, (_, i) => b + '_' + i);
+const TAPER = [names('ctaper0',16),names('ctaper1',16)];
 const SEG = [names('cseg0', 16), names('cseg1', 16)], HEAD = [names('chead0', 16), names('chead1', 16)], TAIL = names('ctail', 16);
 const SCALE = names('scale', 4), BOIL = names('boil', 3), SCALD = names('scald', 3), GOB = names('bilegob', 8).map((g) => [g]), SPLAT = names('bilesplat', 3);
 const SILK = '#c6c2cc', SILK2 = '#8a8698', ICHOR = ['#2a2a08', '#4e4c0e', '#7c7616', '#aaa224'];
@@ -73,12 +74,13 @@ export default {
     if (e.kind === 'rootmaw') return thinkRootmaw(e, F);
     if (!F.an(e)) return;
     const p = F.p, st = F.st(e); e.tm++;
-    if (e.kind === 'centipede') this.body(e, F);
     if (e.anim === 'hurt' || e.anim === 'hurtG' || e.anim === 'hurtB' || e.anim === 'hurtC') {
       if (st.fly) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); }
       if (!F.done(e)) return; e.anim = ''; if (e.state === 'roll' || e.state === 'cocoon') F.anim(e, e.state === 'roll' ? 'roll' : 'cocoon'); else if (!(e.kind === 'spider' && !e.hang)) go(e, AFTER[e.kind], F, null); else go(e, 'stalk', F, null);
     }
     this[e.kind](e, F, p, st, p.x - e.x);
+    // Solve from this tick's head position so the bite and its visible jaws agree.
+    if (e.kind === 'centipede') this.body(e, F);
   },
 
   // ---- the vault spider: hangs in the dark of the vault until he walks under it, drops on its thread to his height,
@@ -407,7 +409,13 @@ export default {
       const S = e.seg, ox = sx - e.x, oy = sy - e.y, moving = e.state !== 'crawl' || Math.abs(F.p.x - e.x) > 30, cut = e.dying ? Math.floor(e.at / 4) : 0;
       for (let i = e.n - 1; i >= cut; i--) {
         const a = S[Math.max(0, i - 1)], b = S[i], dir = i === 0 ? dirIdx(S[0][0] - S[1][0], S[0][1] - S[1][1], 16) : dirIdx(a[0] - b[0], a[1] - b[1], 16);
-        const nm = i === 0 ? HEAD[e.jaw ? 1 : 0][dir] : i === e.n - 1 ? TAIL[dir] : SEG[moving ? ((e.t + i * 3) >> 2) & 1 : i & 1][dir];
+        const gait=moving ? ((e.t+i*3)>>2)&1 : i&1;
+        const ring=i>=e.n-3 ? TAPER : SEG;
+        // The neck curves down faster than the head at ground level.
+        const angle=e.y-b[1]<=9 && (dir===1||dir===2||dir===6||dir===7) ? (dir<4?0:8) : dir;
+        if(!i && e.state==='bite' && e.tm>=4 && e.tm<=6)
+          F.drawFrame(ctx,e,e.tm===5?'cbite_1':'cbite_0',b[0]+ox,b[1]+oy,e.face<0);
+        const nm=!i ? HEAD[e.jaw?1:0][angle] : i===e.n-1 ? TAIL[dir] : ring[gait][dir];
         F.drawFrame(ctx, e, nm, b[0] + ox, b[1] + oy, false);
       }
       return;
