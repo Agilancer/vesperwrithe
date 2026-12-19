@@ -1,6 +1,12 @@
 // Per-area light colour and local anchors in world pixels. Each entry is
 // an effect, x, y, then its dimensions and optional colour override.
 export const accents = {
+  lab: ['#97ed89', {
+    lab_2u: [['retort', 960, 251], ['rim', 866, 168, 18], ['rim', 1054, 168, 18], ['steam', 755, 284, 39], ['steam', 1149, 285, 37]],
+    lab_2h: [['steam', 2316, 246, 96, 0, '#c6dfe6'], ['steam', 2239, 133, 65, 0, '#c9dce5'], ['glass', 2277, 313, 62, 27, '#ffe9a6'], ['steam', 720, 282, 49]],
+    lab_2d: [['coals', 1167, 310, 31], ['steam', 1209, 154, 44, 0, '#d8e4f1'], ['glass', 1174, 219, 36, 28, '#ffe19c'], ['flare', 960, 122, 23], ['flare', 960, 304, 23]],
+    lab_2c: [['drip', 480, 76, 278]]
+  }],
   woods: ['#9cc8ff', {
     woods_7: [['rim', 320, 195, 24], ['dust', 243, 195, 171, 115]],
     woods_1: [['dust', 120, 528, 221, 138]],
