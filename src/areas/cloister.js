@@ -105,10 +105,14 @@ const ROOM = {
     K.air(1, 13, 13, 22).air(14, 2, 38, 22).solid(30, 2, 38, 9);
     vice(K, 17, 23);
     K.wall('mossy_weeps', 0, 0, 39, 24, 0.72).wall('fresco_plaster', 25, 10, 38, 17, 0.62);
-    K.prop('wall_shelf', 6, 19).prop('gardener_pegs', 10, 18).prop('pot_stack', 5, 23).prop('tool_lean', 12, 23).prop('compost_bin', 27, 23).prop('herb_box', 33, 23).prop('key_board', 35, 17)
+    K.prop('wall_shelf', 6, 19).prop('gardener_pegs', 10, 18).prop('pot_stack', 5, 23).prop('tool_lean', 10.5, 23).prop('compost_bin', 27, 23).prop('herb_box', 33, 23).prop('key_board', 35, 17)
       .prop('spilled_pot', 8, 23).prop('extras/lantern_hook', 28, 17);
     K.candles(23, 25, 36);
-    K.foe('bramble', 30, 23);
+    // A potting bench leads into the stair from the low west store.
+    const marble = ['#302c47', '#5b5b69', '#96919a', '#5b5b69', '#353442'];
+    K.pole(12, 20, 23, marble).pole(16, 20, 23, marble);
+    K.plat(12, 16, 20, 'bench_scrolled').prop('lily_vase', 13.5, 20);
+    K.foe('bramble', 27, 23);
   },
   // The Bell Stair: the cloister's spine. Five open flights switch back up three storeys of the campanile, bats crossing
   // the flights; the mason's tower opens off the second landing, the leads off the top.
