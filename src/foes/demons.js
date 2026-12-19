@@ -115,7 +115,7 @@ export default family('demons', 'The Infernal', {
     hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { guard: (q) => q.state === 'vanish' && F.frame(q) > 1 }),
   },
   firefiend: {
-    name: 'Fire Fiend', areas: ['foundry', 'spire'], hp: 44, atk: 13, def: 1, xp: 28, gold: [4, 12], w: 11, h: 54, spawn: 'edge', touch: 0.6, rare: 0.4, bloodless: true, bits: ['#3a1a22', '#a8401c', '#f47a18', '#ffd84a'], weak: ['ice', 'holy'], immune: ['fire'], resist: ['blood'],
+    name: 'Fire Fiend', flame: { rate: 0.5, embers: 0.08, cap: 18, at: [[9, -53, 2], [4, -44, 4], [-2, -30, 4], [4, -18, 8]] }, areas: ['foundry', 'spire'], hp: 44, atk: 13, def: 1, xp: 28, gold: [4, 12], w: 11, h: 54, spawn: 'edge', touch: 0.6, rare: 0.4, bloodless: true, bits: ['#3a1a22', '#a8401c', '#f47a18', '#ffd84a'], weak: ['ice', 'holy'], immune: ['fire'], resist: ['blood'],
     shots: { wisp: { n: 3, dur: 4 } },
     // a burning thing that drifts on a skirt of its own flame. Near, its whip of fire cracks out level; further off it
     // cups a flame in its hand and lets it go, and the flame wanders after him
@@ -174,7 +174,7 @@ export default family('demons', 'The Infernal', {
     },
   },
   hellhound: {
-    name: 'Hellhound', areas: ['keep', 'foundry', 'spire'], hp: 26, atk: 11, def: 1, xp: 16, gold: [1, 6], w: 12, h: 26, spawn: 'edge', touch: 0.5, ...PIT, resist: ['dark'],
+    name: 'Hellhound', flame: { rate: 0.35, embers: 0.05, at: [[13, -24, 3], [4, -21, 5], [-2, -19, 3], [-20, -10, 1, 1]] }, areas: ['keep', 'foundry', 'spire'], hp: 26, atk: 11, def: 1, xp: 16, gold: [1, 6], w: 12, h: 26, spawn: 'edge', touch: 0.5, ...PIT, resist: ['dark'],
     // a lean dog with a mane of fire. It runs him down, gathers itself, and leaps at his throat
     think(e, F) {
       const dx = Math.abs(F.dx(e));

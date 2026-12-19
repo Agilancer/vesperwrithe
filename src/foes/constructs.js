@@ -206,7 +206,7 @@ const kinds = {
   anvilhead: K('Anvilhead', ['foundry', 'armoury'], 50, 15, 3, 26, [4, 10], 12, 66, { ...METAL, armour: true }),
   clocksoldier: K('Clockwork Soldier', ['clock', 'ramparts', 'keep'], 26, 10, 1, 14, [3, 8], 8, 56, { ...METAL }),
   gearspider: K('Gear Spider', ['clock', 'foundry', 'lab'], 12, 7, 1, 8, [1, 4], 10, 20, { ...METAL, touch: 0.5 }),
-  furnace: K('Furnace Walker', ['foundry', 'armoury'], 40, 12, 2, 20, [3, 9], 13, 48, { weak: ['ice', 'crush'], immune: ['fire'], armour: true }),
+  furnace: K('Furnace Walker', ['foundry', 'armoury'], 40, 12, 2, 20, [3, 9], 13, 48, { weak: ['ice', 'crush'], immune: ['fire'], armour: true, flame: { rate: 0.2, embers: 0.08, size: 1, at: [[3, -29, 4], [-6, -59, 1]] } }),
   turret: K('Bolt Turret', ['ramparts', 'armoury', 'keep', 'clock'], 24, 10, 3, 14, [3, 8], 9, 24, { ...METAL, spawn: 'place', armour: true, touch: 0 }),
   bellauto: K('Bell Automaton', ['clock', 'spire'], 36, 11, 2, 18, [3, 9], 12, 46, { weak: ['crush'], resist: ['slash', 'stab', 'wind'], armour: true }),
   bombard: K('Bombard', ['ramparts', 'armoury'], 34, 14, 2, 18, [3, 9], 13, 30, { ...METAL, armour: true }),
