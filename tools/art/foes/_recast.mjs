@@ -633,14 +633,11 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  marshPose(p,id,n,i); // _recast_marsh.mjs
  if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
  if(s.role==='court')courtPose(p,id,n,i,count,action,rig.p); // _recast_court.mjs
- const F=rig.render(p);
- if(!F.recast)throw Error('Missing painter: '+id);
- wardenFinish(F,id);
- marshFinish(F); // _recast_marsh.mjs
  pitPose(p,rig,id,n,i,count,action,rest); // _recast_pit.mjs
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
+ marshFinish(F); // _recast_marsh.mjs
  pitFinish(F,id); // _recast_pit.mjs
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
  const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
