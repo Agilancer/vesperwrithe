@@ -54,5 +54,8 @@ export const accents = {
   }],
   rookeries: ['#f4c985', {
     rookeries_9: [['dust', 858, 229, 196, 88], ['rim', 968, 201, 5]]
+  }],
+  barracks: ['#ffc16b', {
+    barracks_6: [['rim', 960, 245, 55], ['glass', 961, 245, 18, 18]]
   }]
 };
