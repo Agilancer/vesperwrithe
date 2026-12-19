@@ -9,6 +9,7 @@ export const finishes = {
   boneyards: ['tufa', 'bone', '#1b1725', '#393041', '#58505c', '#887466', '#b9ae80'],
   wharf: ['oak', 'tide', '#141727', '#2e2e3a', '#4d4b50', '#80796a', '#5b9187'],
   tanners: ['oak', 'frame', '#1d1521', '#3c252a', '#6c4033', '#9c694a', '#d0925f'],
+  magesrise: ['shale', 'star', '#171329', '#312641', '#503e6c', '#81699b', '#85bad1'],
   approach: ['granite', 'gate', '#151827', '#2d3048', '#454968', '#7e7b96', '#c79156'],
   cloister: ['marble', 'rose', '#191827', '#353442', '#5b5b69', '#96919a', '#d1b281'],
   chapel: ['marble', 'bell', '#1d1425', '#402839', '#6d495d', '#a78073', '#e0ae65'],
