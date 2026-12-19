@@ -14,6 +14,7 @@ import { Room, ROOMS, TILE, T } from './rooms.js';
 import { RELICS } from './state.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
+import { applyEdits } from './roomedits.js';   // the room editor's changes, laid over a room once it is built
 import { DESIGNED, PLANS } from './areas/index.js';   // areas whose rooms are laid out by hand (src/areas/<area>.js)
 
 export const CW = 40, CH = 25, FL = CH - 2;   // tiles in one map cell; the row a storey's floor is on
@@ -121,7 +122,7 @@ export class CastleRoom extends Room {
   }
   at(x, y) { if (!this.built) this.build(); return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
   get start() { const d = this.links.find((l) => l.dir === 'E' || l.dir === 'W'); const j = d ? d.j : this.ch - 1; return [(d && d.dir === 'E' ? this.w - 3 : 3) * TILE, (j * CH + (d ? d.f : FL)) * TILE]; }
-  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || DESIGNED[this.area] || buildRoom)(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way
+  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || DESIGNED[this.area] || buildRoom)(this); applyEdits(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way; then what the room editor changed (src/roomedits.js)
 }
 
 // the map grid: which room holds each cell (shared by every land, so none overlaps another)
