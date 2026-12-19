@@ -1,3 +1,4 @@
+import { masonry, supports } from './craft.js';
 import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js';
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { furnitureFire } from './hearths.js';
@@ -189,6 +190,8 @@ export function composeRoom(r) {
     }
     if (tp && tp.setTransform && bodies) tp.setTransform(new DOMMatrix());   // (the pattern is shared: leave it as found)
     for (const [k, X, Y, open] of late) { if (open) { t.save(); t.beginPath(); t.rect(X, Y - 8, TILE, TILE + 8); t.clip(); } draw(t, at, k, X, Y); if (open) t.restore(); }   // (nothing under it: kept to its own cell)
+    supports(b,r,sx);
+    masonry(t,r,sx);
     // what a room lays over its ground once the tiles are down (src/woods.js: tufts, roots, stones, leaves along the boughs)
     for (const o of r.over || []) { const f = has(o.k); if (f && o.x + f.w >= sx && o.x - f.w <= sx + sw) draw(t, at, o.k, o.x - sx, o.y, !!o.flip); }   // woods: a piece may be mirrored (a bank's roots face the way the bank does)
     // woods: where a bough meets its bole, the bole (and what stands in front of it on the back layer) drawn again over
