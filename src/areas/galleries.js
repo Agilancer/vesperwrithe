@@ -179,4 +179,16 @@ const galleries = {
     furnish(r, 'refractor', 27, 12);
     furnish(r, 'armillary', 23, 21);
   },
+
+  // Ramparts. The engine spans the piers between the two hatches.
+  ramparts_7z(r, ledge) {
+    ledge(27, 33, 19);
+    ledge(35, 44, 14);
+    ledge(47, 51, 18);
+    r.feats.push({ k: 'col', x: 30 * TILE, y0: 19 * TILE, y1: 23 * TILE },
+      { k: 'col', x: 49.5 * TILE, y0: 18 * TILE, y1: 23 * TILE });
+    furnish(r, 'shot', 31, 19);
+    furnish(r, 'catapult', 40, 14);
+    furnish(r, 'spears', 50, 18);
+  },
 };
