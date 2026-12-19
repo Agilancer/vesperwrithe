@@ -290,6 +290,17 @@ export function masonry(g,r,sx){
         }
       }
     }
+    if(r.id==='boneyards_f'){
+      // A sunken capstone interrupts the third exposed fork under the crypt.
+      for(let z=0;z<27;z++){
+        const b=971-Math.min(z*3,28),w=47+Math.min(z*6,56);
+        fill(b,773+z,w,1,ink);
+        if(z>1)fill(b+3,773+z,w-6,1,z<6?mid:lo)
+      }
+      fill(966,779,68,2,mid);fill(977,777,27,1,hi);
+      beam(998,776,990,785,2,ink);beam(990,785,995,795,2,ink);
+      fill(958,791,22,2,ink);fill(1006,786,23,1,mid)
+    }
     if(grove&&r.lipN&&r.edgeF!=='g'&&r.id!=='woods_crypt'){
       // Exposed root fans. Clip even their hairline tips to the earth.
       const char=r.fillF==='fillchar',rock=r.fillF==='fillrock';
@@ -329,6 +340,24 @@ export function masonry(g,r,sx){
       }
       g.restore()
     }
+    // Trace the inside corners and soffits against the collision contour.
+    // Leave passage doors, hatch actuators and kick shafts untouched.
+    if(r.ledges)for(let j=2;j<H-2;j++)for(let i=7;i<=32;i++){
+      if(!solid(i,j))continue;
+      const x=i*16,y=j*16;
+      const shelf=!mass(i,j+1),base=!mass(i,j-1);
+      if(shelf||base){
+        fill(x,y+(base?3:0),16,base?13:16,ink);
+        fill(x,y+(base?4:1),16,10,lo);
+        fill(x,y+(base?4:9),16,2,mid);fill(x+1,y+(base?6:2),1,6,mid);
+        if(shelf)fill(x,y+13,16,2,mid)
+      }
+      for(let s of [-1,1])if(!mass(i+s,j)){
+        const X=s>0?x+4:x;
+        fill(X,y,12,16,ink);fill(X+2,y+1,8,14,lo);fill(X+(s>0?8:2),y+1,2,14,mid);
+        fill(X+2,y+1,8,1,hi);fill(X+5,y+3,2,9,mid);
+      }
+    }
     // Relieve broad solids beside the lifts with sunken blind arcades.
     // The contour and the metalwork depend on the function of the shaft.
     if(r.inner){
@@ -336,7 +365,9 @@ export function masonry(g,r,sx){
         const x=side<0?65:575, door=side===-1?'W':'E';
         for(let j=0;j<r.ch;j++){
           const doorHere=r.links.some(l=>l.dir===door&&l.j===j);
-          const v=mix(x,j,k),top=400*j+44+(v%4)*13,foot=400*j+(doorHere?278:332+v%21);
+          const v=mix(x,j,k);
+          if(j>0&&j<r.ch-1&&side===((j+k)%2===0?1:-1))continue;
+          const top=400*j+44+(v%4)*13,foot=400*j+(doorHere?278:332+v%21);
           const industrial=['cog','vent','pipe','shield','grate'].includes(mark);
           const w=(industrial?37:40)+v%12;
           for(let i=-w;i<=w;i++){
@@ -348,7 +379,35 @@ export function masonry(g,r,sx){
             if(Math.abs(i)<w-17)fill(x+i,b+25,1,foot-b-40,lo+'65')
           }
           for(let i of [-1,1]){fill(x+i*(w-8),top+69,3,foot-top-76,mid);fill(x+i*(w-7),top+70,1,foot-top-77,hi+'85')}
-          if(v%3===1&&foot-top>190){
+          if(mark==='star'||mark==='glass'||mark==='fern'||mark==='bone'){
+            for(let s of [-1,1]){
+              const X=x+s*14;
+              fill(X-11,top+79,23,foot-top-104,mid);
+              fill(X-10,top+80,21,foot-top-106,ink);
+              if(mark==='star'||mark==='glass'){
+                fill(X-9,top+82,19,foot-top-110,mark==='glass'?'#384669':'#201732');
+                for(let j=0;j<13;j++){
+                  fill(X-8+j,top+107-j,2,mark==='glass'?15:2,hi);
+                  fill(X+6-j,top+107-j,2,2,gold+'9a')
+                }
+                if(mark==='star'){
+                  sign(X,top+101,gold);fill(X,top+88,1,27,gold)
+                }else for(let t=0;t<17;t++)fill(X-8+t,foot-50-t,1,4,gold+'6d');
+              }else if(mark==='bone'){
+                for(let z=top+90;z<foot-38;z+=24){
+                  fill(X-5,z-3,11,8,mid);fill(X-3,z+4,7,4,hi);
+                  fill(X-4,z,3,3,ink);fill(X+1,z,3,3,ink)
+                }
+              }else for(let j=0;j<3;j++){
+                const length=44+(v>>j*4&31),b=X-7+j*7;
+                for(let t=0;t<length;t++){
+                  const px=b+Math.round(2*Math.sin(.14*t));
+                  fill(px,top+81+t,1,1,hi);
+                  if(t%9===5)fill(px+(t%2?-4:0),top+80+t,5,3,'#4d6943')
+                }
+              }
+            }
+          }else if(v%3===1&&foot-top>190){
             // Counterweight travelling on a pair of chains in the dark recess.
             for(const s of [-1,1])for(let u=top+59;u<foot-28;u+=7){
               fill(x+s*12-2,u,5,6,mid);fill(x+s*12-1,u+1,3,4,ink);
