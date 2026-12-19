@@ -1,4 +1,4 @@
-import {harness} from './_recast.mjs';
+import {harness,flight,apparition} from './_recast.mjs';
 import {register} from './_orders.mjs';
 // The painter's kit shared by the five families of the elements and the deep (deep, drakes, demons, frost, sky).
 // Skipped by tools/bake_packs.mjs (its name starts with '_'): each family's own painter imports it.
@@ -129,6 +129,7 @@ export function solveBiped(d, p) {
 export function biped(k, K, p, o = {}) {
   const g = solveBiped(K.d, p), R = K.R, sep = K.sep ?? R.body[0];
   k.F.g = g;
+  if(p.recast?.s.id==='stormharpy'){flight(k.F,p);return g;}
   const kit=harness(k.F,g,p,q=>k.F.P(q));
   kit?.back();
   const limb = (a, b, w0, w1, RR, far, extra = {}) => k.tube([a, b], [w0, w1], RR, { b: far ? -0.22 : 0, ...extra });
@@ -326,7 +327,9 @@ export function bakeFamily(KINDS, o = {}) {
           const name = `${id}${n++}`; atlas.add(name, k.F.img, { ox: k.F.ox, oy: k.F.oy });
           register(atlas,k.F,pose,q=>{
             const pen=new Pen(...(K.cell||[128,112,56,96]));
-            K.draw(pen,q,f.o||{}); pen.finish({...K.finish,...f.o});
+            K.draw(pen,q,f.o||{});
+            if(q.recast&&!pen.F.recast&&pen.F.g&&['icewraith','woodwraith','windwraith','sleetsprite'].includes(id))apparition(pen,q);
+            pen.finish({...K.finish,...f.o});
             return pen.F;
           });
           h = { name, img: k.F.img, ox: k.F.ox, oy: k.F.oy, marks: k.marks }; seen.set(key, h);

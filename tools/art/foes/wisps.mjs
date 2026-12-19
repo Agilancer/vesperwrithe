@@ -96,7 +96,7 @@ const TH = heroAnim('throw_stand').map((h) => h.pose);
 // p: y (the bob), sw (how far the legs and the rope stream), loll (the head: 'down' when it hangs), th (a frame of the throw)
 function hangedDraw(k, p) {
   const t = p.th === undefined ? null : TH[p.th], sw = p.sw || 0;
-  kin(k, SHADE, { hip: [(t ? t.hip[0] * 0.5 : 0) - sw * 0.6, 25 + (p.y || 0)], lean: t ? t.lean * 0.7 : 5 + sw * 3, air: true, heroIK: true, fn: [3, 3, 0], ff: [-3, 3, 0], sw,
+  kin(k, SHADE, { recast:p.recast,hip: [(t ? t.hip[0] * 0.5 : 0) - sw * 0.6, 25 + (p.y || 0)], lean: t ? t.lean * 0.7 : 5 + sw * 3, air: true, heroIK: true, fn: [3, 3, 0], ff: [-3, 3, 0], sw,
     an: [2 + sw * 6, 10], af: [10 + sw * 5, 14], ...(t ? { hn: t.hn } : p.hold ? { hn: [4, 9] } : {}), hd: p.loll > 1 ? 14 : p.loll < -1 ? -16 : 0, hx: p.loll > 1 ? 4 : p.loll < -1 ? -3 : 2, hy: p.loll > 1 ? 4 : 2, rope: p.rope, ra: p.ra });   // the neck is broken: the head hangs off the line of it, forward on the breast
 }
 
