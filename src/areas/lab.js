@@ -178,7 +178,11 @@ const ROOM = {
     K.wall('oak_wainscot_straps', 0, 0, 39, 49).band('herb_loft', 1, 38, 23, { dim: 0.45 }).band('drawer_wall', 1, 38, 48, { dim: 0.5 });
     K.prop('salt_sack', 6, 48).prop('straw_jars', 32, 48).prop('diagram_drum', 34, 23).prop('work_chair', 6, 23).hang('herb_string', 8, 2).hang('herb_string', 30, 2).hang('fish_string', 32, 25);
     K.candles(48, 30); K.candles(23, 10, 30);
-    K.foe('homunculus', 30, 23);
+    // Step off the long ladder at the sample bench, then back onto
+    // the rails above the draught cupboard.
+    K.plat(22, 30, 37, 'jar_shelf').plat(25, 30, 30, 'glass_slab_brackets')
+      .pole(29.8, 30, 48, RAIL).prop('bottle_crate', 28, 37).prop('salt_sack', 29, 30);
+    K.foe('homunculus', 27, 23);
   },
   // The Condenser: the long way round between the herb loft and the flue's top, four flights down its worm.
   lab_2q(r, K) {
