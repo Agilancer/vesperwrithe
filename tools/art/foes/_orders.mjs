@@ -1,3 +1,4 @@
+import {remake,sequence,packArmour} from './_recast.mjs';
 // Extra fighting styles are opt-in. Garments and equipment are authored in
 // logical pixels on the native rigs. A separate lazy pack holds the new poses.
 import {Atlas,Img} from '../px.mjs';
@@ -229,7 +230,7 @@ const projectiles={
  curse:['...e...e','..edeeede','.ed..f..de','de..fff..ed','.ed..f..de','..edeeede','...e...e'],
  cinder:['.......f','...e.deed','..deefffec','deefffffed','..dceffed','...ceecd','.....c'],
 };
-function effect(o,move,i,L,X,Y,hand){
+function effect(o,move,i,L,X,Y,hand,tailored){
  const pal=colors(o),t=i-4;
  const shot=projectiles[move],ground=/quake|spike|rally/.test(move),wave=/toll|spell|breath|gale|sting/.test(move);
  const fx=new Img(L.w,L.h);
@@ -259,7 +260,7 @@ function effect(o,move,i,L,X,Y,hand){
    stamp(fx,[X+17+6*t,Y-41+6*t],arc,pal,0,0);
    stamp(fx,[X+17+6*t,Y-41+6*t],['..45','234','34'],pal,-4,4);
   }else if(shot){
-   const q=[X+23+t*21,Math.max(Y-46,Math.min(Y-14,hand[1]))+(move==='hatchet'?[-4,-10,0][t]:0)];
+   const q=[X+23+t*21,Math.max(Y-46,Math.min(Y-14,hand[1]))+(move==='hatchet'?[-1,2,7][t]:0)];
    stamp(fx,q,shot,pal,-3,-3);
    stamp(fx,q,['...34455','123344','..22'],pal,-12,-2);
   }else if(ground){
@@ -273,10 +274,17 @@ function effect(o,move,i,L,X,Y,hand){
    const up=/rise|lift|wheel/.test(move),low=/reap|sweep|hook|nick/.test(move);
    const short=/stock|ram|nick|clout/.test(move);
    const thrust=/pin|ram|stock|clout|fang/.test(move);
-   const radius=short?22:wave?25+t*11:move==='split'?44:35;
-   const cy=thrust?Math.min(Y-10,Math.max(Y-39,hand[1])):Y+(low?-18:up?-35:wave?-31:-32);
+   // Trace the distal edge in the striking lane. The arc must meet the
+   // blade on compact weapons as well as on full-length polearms.
+   let edge=X+16,level=hand[1];
+   if(tailored&&!wave){
+    for(let y=Y-52;y<Y-6;y++)for(let x=edge;x<X+78;x++)
+     if(L.a(x,y)){edge=x;level=y;}
+   }
+   const radius=tailored&&!wave?Math.max(thrust?11:14,edge-X-(thrust?11:3)):short?22:wave?25+t*11:move==='split'?44:35;
+   const cy=tailored&&!wave?Math.max(Y-42,Math.min(Y-12,level)):thrust?Math.min(Y-10,Math.max(Y-39,hand[1])):Y+(low?-18:up?-35:wave?-31:-32);
    for(let n=0;n<60;n++){
-    const s=n/60,a=thrust?0:(up?-1:1)*((s-.5)*(wave?1.5:1.08)+(t-1)*.48);
+    const s=n/60,a=thrust?0:tailored&&!wave?(up?-1:1)*((s-.52)*.81+(t-1)*.26):(up?-1:1)*((s-.5)*(wave?1.5:1.08)+(t-1)*.48);
     const x=X+(thrust?13:6)+r(thrust?s*radius:radius*Math.cos(a)),y=r(cy+(thrust?0:radius*Math.sin(a)));
     const line=wave?'cdefed':thrust?(s<.22?'3':s<.52?'45':s<.75?'456':s<.91?'56':'6'):s<.17?'245':s<.74?'234456':'3456';
     for(let z=0;z<line.length;z++)if(y<Y)fx.px(thrust?x:x-z,thrust?y+z-3:y,pal[line[z]]);
@@ -306,17 +314,18 @@ export function orders(atlas,meta){
   const o=rosters[id];if(!o)continue;
   const idle=clips.idle||clips.hover||clips.walk||clips.fly||clips.move;
   if(!idle?.frames?.length)throw Error('Missing rest pose '+id);
-  const source=clips[o.source]||clips.attack||idle;
+  const initial=clips[o.source]||clips.attack||idle;
   const seen=new Set();
   for(const [n,clip] of Object.entries(clips))if(clip?.frames)clip.frames.forEach((key,i)=>{
    if(seen.has(key))return;seen.add(key);
    const it=dict.get(key);if(!it)return;
-   Object.assign(it,dress(it,o,false,i*2*Math.PI/clip.frames.length));
+   Object.assign(it,remake(it,id,n,i,clip.frames.length) || dress(it,o,false,i*2*Math.PI/clip.frames.length));
   });
   const base=dict.get(idle.frames[0]);
   if(!base.rig?.g)console.log('missing joints',id);
   const out=kinds[id]={};
-  for(const move of o.moves){
+  for(const [index,move] of o.moves.entries()){
+   const source=sequence(id,index,clips,initial);
    const m=out[move]={frames:[],dur:[4,5,9,4,3,3,3,6,8],hit:{},loop:false};
    if(/quake|split|spike|rally/.test(move))m.dur[2]=15;
    if(/nick|stock|dart/.test(move))m.dur[2]=6;
@@ -325,15 +334,17 @@ export function orders(atlas,meta){
    for(let i=0;i<9;i++){
     const idx=r([0,.13,.24,.34,.47,.56,.67,.81,1][i]*(source.frames.length-1));
     const a=i===0||i===8?base:dict.get(source.frames[idx]);
-    const tmp=key(a,o,move,i),it=tmp===a?a:dress(tmp,o,true,i*.82);
+    const fresh=remake(a,id,move,i,9,index,base.rig?.p);
+    const tmp=fresh||key(a,o,move,i),it=fresh||(tmp===a?a:dress(tmp,o,true,i*.82));
     const X=90,Y=142,L=new Img(254,208);L.blit(it.img,X-it.ox,Y-it.oy);
     const g=it.rig?.g,hand=g?.armN?.hand||g?.aN?.fist||[12,-32];
-    const b=effect(o,move,i,L,X,Y,add(hand,X,Y));
+    const b=effect(o,move,i,L,X,Y,add(hand,X,Y),!!fresh);
     if(b)m.hit[i]=b;
     const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
    }
   }
  }
+ if(kinds.axeknight)atlas.build=packArmour;
  if(moves.items.length){atlas.maxW=2048;return {atlas:moves,meta:{kinds}};}
 }
 group('warden',`

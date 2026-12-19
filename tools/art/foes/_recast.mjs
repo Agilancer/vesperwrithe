@@ -1,0 +1,259 @@
+import {Img} from '../px.mjs';
+// Full resolution joint-local drawings. Bind in the native painter, before
+// weapons, front hands and dissolves. Logical units match hero idle_0.
+// Reference: 64px ink height, pelvis 32.19, neck 48.18, shoulder span 9.79,
+// upper/lower arm 8.5/7.5, femur/tibia 15.5/15, heel 3. No bitmap transforms.
+import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
+import { heads, suit } from './_harness.mjs';
+const plus = (a,x,y) => [a[0]+x,a[1]+y], r=Math.round;
+const rows = s=>s.split('/');
+const visor = {
+ ...heads,
+ raven:rows('......45/....45654/...4553432/..354333322/.35433345554/234444332221/13221kkk***kk/22233221k34554/12123433223345/11223223212/.112122122/..1111211'),
+ citadel:rows('..g...h...g/..hi.ihi.ih/..ghiihhhhg/.34555444332/245443333321/2443334455553/33222111kk**k/2312344322343/1123443322332/1124332232322/1123221222121/.12112112121/..111111111'),
+ barbute:rows('.....ii/....3ih3/...45ih43/..454hg432/.4533gh3221/34332gh22221/333345555555/23221kkk***k/12332kkk23k/112331kk12k/1122132kk2k/.112112121/..1111111'),
+ headsman:rows('...abbcdcc/..bccddcbbb/.bccbbbaaaab/.ccbbakkk*** /bcdbbaakkkk/ccbbbcbaakk/bbabaacbbaa/bbabaaabbbab/baabcbbaaba/aaabcdcbba/.aabcbbba/..aabbba'),
+ reliquary:rows('....ghhig/....hijhg/...gghhhhg/..hih33343g/.hih33445432/.ig232233321/.hg32kkkk**k/ghg322343321/hhg332232332/hhg233233232/ghg122232121/.hg12212211/..gg111111'),
+ hound:rows('..6......5/..54...554/..454455432/.34543333322/345433222222/234322111kk*/123322k***k/2234321234432/11232212345554/1122211122332/.12121kkk12/..12122221/....11111'),
+};
+const atlas={
+ ...suit,
+ brigand:rows('...3455443332211/..345433211222221/.3443222233333332/234321345554456543/143234544333233343/132343332222122232/123322212332222122/122112334432233321/.1123454321234321/..12332112233221/..11112333321111/...123432222221/...112223333211/....1222111121/....111111111'),
+ basilica:rows('..ghhgg....ghhgg/..hiiihgggghiiih/.345ghihhhihg3432/.34543gijihg34432/2344433ghhg344443/134332234h3433322/122233234h3233321/112334344h3443221/.11223443h344221/..1132222h22221/..1223332h233221/...122222g22221/...112233g33211/....1111111111'),
+ fan:rows('6.........5/55.......54/454.....544/34543345543/.34555444332/.234443333321/..23222111221/...1134554321/...134432221/...12223443/....134432/....12221/.....11'),
+ lion:rows('....hiiihhg/...iijhghhig/..hiihghhhihg/.hihhiggggigh/hihhjigkkiikg/ighhhigkgigkg/ghgiigghihiig/.gghhghgkkgg/.ghigggghhg/..ghiihggg/..ghhgggg/...ggg.g'),
+ claw:rows('.....45..5/....454.54/..34554543/.455433332/34533211121/232213344321/12134433221/.1344221111/.122223432/..1343221/..132111/...111'),
+ cuir:rows('....45665543/...4544333321/..454332222321/.3543211111121/243211344444321/321344554433221/12344333222211/13432211123321/.111234443321/..2344322111/..122233332/...1222211/....1111'),
+ spur:rows('.....4/....54/...5543/..454332/.34543321/3432212221/132244332/123432211/.1222111/..1111'),
+ fork:rows('......i.......i/......ih.....hi/.....hih.....hih/....hihg.....ghih/...hihg.......ghih/..hihg.........ghih/.gihg...........ghig/..hihg.........ghih/...ghhhg.....ghhhg/.....gghhggghhgg'),
+ sail:rows('.............f/...........eed/.........eefed/.......eefedc/....deeedccb/...decdccbaa/..edccbbaaa/.edcbbba/edcbba/dcbaa/bbaa/aa'),
+ comet:rows('.............defed/.........cdefffeedd/.......cdeeedcccdeed/.....cdedccbbbbaacddb/...cddcbbaaa.....accb/..cdccbaa..........ab/.dccba/ccba/cba/aa'),
+ veil:rows('....cddedcc/...cdeedcbbb/..cdeedcbbaa/.cddcbbabbaa/.dcbbaababa/cdcba.abaa/cbbaa..bba/bbaaa..aba/bba.a...a/ba..a/a'),
+ mantle:rows('.......deeddccb/.....cdeedccbbaa/....cddccbbbaaab/..cddccbbabbbaab/.cddcbbbaabcbba/.dccbabbaccbbaa/cdcbbaabcdcbaa/dcbbaabcddcbaa/dcbaabccdcbaa/cbbaabcdccbaa/bba.bcdccbaa/ba..bccbbaa/a...bcbaa/....bbaa/....baa/....aa'),
+ stole:rows('...hiihhgg/..hidddebhg/.hgeedccbgg/.ghddcbbagh/.ghcdcbbagh/.ghbcdcbagh/.ghabddbagh/.ghabccbagh/.ghacdcbaig/ghbcdcbagh/ghbccbbagh/ghccbbagh/hiedccbhg/hihhihhg/..g..g'),
+};
+const metals={
+ frost:[...P.frost,P.plate[6]], iron:P.plate,
+ abyss:[P.black[1],P.black[2],P.black[3],P.black[4],P.black[5],P.plate[4],P.plate[6]],
+ gild:[ENV.gold[0],ENV.gold[1],ENV.gold[2],ENV.gold[3],ENV.gold[4],ENV.gold[5],P.bone[5]],
+ ivory:[P.rag[2],...P.bone],
+};
+const plans = {};
+// Mass, metal, dye, face, shoulder, headpiece, mantle length, stance pitch,
+// then separate action source, draw angle and impact angle for each move.
+function plan(id,mass,metal,dye,face,shoulder,crown,tail,pitch,...actions){
+ plans[id]={id,mass,metal,dye,face,shoulder,crown,tail,pitch,actions};
+}
+plan('axeknight',2,'iron','blood','raven','claw','comet',24,8,'throwLo 130 55','throwHi 215 72','throwHi 154 86');
+plan('shieldknight',3,'abyss','royal','citadel','lion','fork',32,10,'bash 102 89','cut 38 80','cut 12 143');
+plan('halberdier',2,'ivory','forest','barbute','fan','sail',22,6,'thrustLong 127 91','sweep 152 57','thrust 35 101');
+plan('greatknight',3,'iron','violet','greatsword','cuir','horns',46,1,'cleave 187 38','cleave 204 18','rise 6 123');
+plan('lancer',1,'abyss','blood','spear','wing','comet',35,13,'ready 107 90','run 139 82','skid 55 117');
+plan('flailknight',3,'abyss','storm','hound','claw','fork',21,9,'lash 165 64','whirl 65 132','windup 175 21');
+plan('crossbowman',1,'iron','grey','bill','guard','veil',19,12,'aim0 108 82','aim1 121 90','aim2 137 76');
+plan('hollowchamp',2,'abyss','blood','greataxe','fan','horns',42,7,'leap 25 139','lunge 114 92','back 66 154');
+plan('executioner',3,'abyss','blood','headsman','lion','veil',28,14,'wrench 133 46','chop 201 55','chop 178 18');
+plan('bannerknight',2,'gild','blood','mace','wing','comet',34,2,'jab 139 89','rally 177 129','jab 142 53');
+plan('bellwarden',3,'gild','ochre','reliquary','cuir','fork',37,4,'toll 166 82','toll 188 25','toll 104 68');
+plan('squire',0,'iron','royal','kite','guard','sail',13,13,'stab 55 87','hop 11 127','stab 126 77');
+plan('hammerknight',3,'iron','forest','hammer','fan','fork',30,11,'pound 191 21','pound 36 134','pound 129 76');
+plan('javelineer',1,'ivory','forest','raven','claw','sail',26,7,'poke 119 90','poke 71 134','throw 168 101');
+
+function palette(s,far){
+ const metal=metals[s.metal], cloth=P[s.dye]||HERO[s.dye];
+ const map={k:INK,'*':s.metal==='gild'||s.face==='headsman'?P.plate[6]:s.dye==='blood'?ENV.flame[4]:ENV.gold[5]};
+ for(const [keys,values] of [['0123456',metal],['abcdef',cloth],['ghij',ENV.gold.slice(1)],['mno',P.leather.slice(1)]])
+  [...keys].forEach((k,i)=>map[k]=values[Math.max(0,Math.min(values.length-1,i-(far?1:0)))]);
+ return map;
+}
+function stamp(L,a,m,x,y,pal,sway=0){
+ const x0=r(a[0])+x,y0=r(a[1])+y;
+ m.forEach((row,j)=>{
+  const q=r(sway*(j/m.length)**2);
+  for(let i=0;i<row.length;i++)if(pal[row[i]])L.px(x0+i+q,y0+j,pal[row[i]]);
+ });
+}
+// Inverse sample a mask in a bone's longitudinal frame, one pixel per column.
+function bone(L,a,b,m,pal,centre=.5){
+ const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);
+ if(d<1)return;
+ const u=dx/d,v=dy/d,w=Math.max(...m.map(l=>l.length)),p=Math.ceil(w*.65);
+ for(let y=Math.floor(Math.min(a[1],b[1]))-p;y<=Math.max(a[1],b[1])+p;y++)
+  for(let x=Math.floor(Math.min(a[0],b[0]))-p;x<=Math.max(a[0],b[0])+p;x++){
+   const t=(x-a[0])*u+(y-a[1])*v;
+   if(t<0||t>=d)continue;
+   const key=m[Math.min(m.length-1,Math.floor(t*m.length/d))][Math.floor((x-a[0])*v-(y-a[1])*u+w*centre)];
+   if(pal[key])L.px(x,y,pal[key]);
+  }
+}
+export function harness(F,g,p,T){
+ const art=p.recast;
+ if(!art)return null;
+ const {s,wind,flat}=art,main=palette(s,false),dim=palette(s,true);
+ const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN);
+ const part=fn=>F.part(fn,{sep:INK}),heavy=s.mass>=2;
+ F.recast=true;
+ function back(){
+  if(flat)return;
+  part(L=>{
+   const reach=s.tail<26?.28:s.crown==='comet'?.48:.17;
+   const root=plus(neck,-6,1),tip=plus(hip,-6-s.tail*reach-wind,s.tail-(hip[1]-neck[1])-Math.abs(wind)*.5);
+   bone(L,root,tip,atlas.mantle,main);
+   if(s.mass===3&&s.tail>28)bone(L,plus(root,5,0),plus(tip,8,-5),atlas.mantle,dim);
+  });
+ }
+ function leg(L,l,far){
+  const root=T(l.root),knee=T(l.knee),ankle=T(l.ankle||l.ank),m=far?dim:main;
+  if(heavy)bone(L,plus(root,-2,0),plus(knee,-2,0),suit.thigh,dim);
+  bone(L,root,knee,suit.thigh,m);bone(L,knee,ankle,suit.shin,m);
+  stamp(L,knee,heavy?atlas.spur:suit.knee,-4,heavy?-5:-3,m);
+  if(flat)bone(L,plus(ankle,-1,1),plus(ankle,1,-8),suit.shoe,m);
+  else stamp(L,ankle,suit.shoe,-4,-3,m);
+ }
+ function chest(L){
+  const mask=s.mass===3?atlas.brigand:s.metal==='gild'||s.crown==='sail'?atlas.basilica:suit.cuirass;
+  if(heavy)bone(L,plus(neck,3,0),plus(hip,1,0),mask,dim);
+  bone(L,neck,hip,mask,main);
+  if(!flat){
+   if(s.tail>=24)stamp(L,hip,suit.skirt,-6,0,main,-wind*.4);
+   if(heavy)stamp(L,hip,suit.tasset,-11,1,main,-wind*.2);
+   if(s.crown==='comet'||s.metal==='gild')stamp(L,hip,atlas.stole,0,0,main,-wind*.25);
+   stamp(L,hip,suit.waist,-8,-2,main);
+   stamp(L,neck,['..cdddeeedccba','ccdeedccbbaaaa','bbbccbaaaa','..aaba'], -7,-2,main);
+  }
+ }
+ function head(L,q){
+  const m=visor[s.face],h=m.length;
+  if(flat){bone(L,plus(q,7,0),plus(q,-6,0),m,dim);return;}
+  q=plus(q,1,-1);
+  const c=atlas[s.crown];
+  if(s.crown==='horns'||s.crown==='fork'){
+   stamp(L,q,s.crown==='horns'?atlas.horns:atlas.fork,-10,-h-2,main);
+   stamp(L,q,['..ghhhhhhgg','.hihghihghig','ghhg.gh.gghg'], -6,-h,main);
+  }
+  if(c&&s.crown!=='horns'&&s.crown!=='fork')stamp(L,q,c,s.crown==='comet'?-17:s.crown==='veil'?-10:-Math.floor(Math.max(...c.map(l=>l.length))*.72),-h-(s.crown==='veil'?0:5),main,-wind*.5);
+  stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main,Math.max(-2,Math.min(2,-p.lean*.08)));
+ }
+ function arm(L,j,far){
+  if(!j)return;
+  const sh=T(j.sh||(far?g.shF:g.shN)),el=T(j.el),hand=T(j.hand||j.fist||j.wr),m=far?dim:main;
+  bone(L,sh,el,suit.upper,m);bone(L,el,hand,suit.vambrace,m);
+  stamp(L,el,suit.elbow,-3,-2,m);stamp(L,hand,suit.fist,-3,-2,m);
+  const cap=far?atlas.guard:atlas[s.shoulder];
+  const joint=plus(sh,far?1:-2,1);
+  stamp(L,joint,cap,far?-3:-Math.floor(Math.max(...cap.map(l=>l.length))*.65),-Math.floor(cap.length*.52),m);
+  if(!far&&s.mass>=1){
+   const emblem=s.shoulder==='lion'?['.jhi','ihkg','hig']:s.crown==='sail'?['...i','..ih','.ihg','ghg']:
+    s.crown==='comet'?['..i','.hjh','hgigh','.hgh','..g']:['..55','34543','23321','.121'];
+   stamp(L,joint,emblem,-4,-2,m);
+  }
+ }
+ return {back,leg,chest,head,arm,part,neck,near};
+}
+export function remake(it,id,n,i,count,action=-1,rest=null){
+ const s=plans[id],rig=it.rig;
+ if(!s||!rig?.g||!rig.render)return;
+ const phase=2*Math.PI*i/count,p={...rig.p},city=rig.mode==='city';
+ const dead=/death|die|fall|collapse/.test(n),flat=Math.abs(p.lean||0)>60&&dead;
+ const walk=/^(walk|move|run|idle|hover)$/.test(n),hurt=/hurt|reel/.test(n);
+ const wind=r(Math.sin(phase-.8)*(walk?2:3)+(action>=0?[0,0,-2,-1,3,7,5,3,0][i]:0));
+ p.recast={s,wind,flat,dead};
+ if(walk&&p.hip){
+  p.lean=s.pitch+r(Math.sin(phase)*2);
+  if(s.id==='greatknight'&&p.anT)p.anT=plus(p.anT,2,-5);
+  p.hip=plus(p.hip,0,(city?1:-1)*(s.mass===3?2:1));
+  p.tw=(p.tw||0)+Math.sin(phase)*.26;
+ }else if(hurt&&p.hip){
+  p.lean=(p.lean||0)-(i?4:10);
+  p.hip=plus(p.hip,i?0:-2,(city?1:-1)*(i?1:3));
+ }else if(dead&&!flat&&p.hip){
+  p.lean=(p.lean||0)+(i>1?6:-6);
+  p.ht=(p.ht||0)+(i?10:-9);
+ }
+ if(action>=0&&p.hip){
+  const [,windup,impact]=s.actions[action].split(' ').map(Number);
+  const drive=[0,-1,-3,-2,2,4,3,1,0][i],load=[0,2,5,4,2,4,3,2,0][i];
+  const lift=impact>105,high=windup>145;
+  p.hip=plus(p.hip,drive,(city?1:-1)*(lift&&i===5?-1:load));
+  p.lean=(p.lean||0)+[0,-5,high?-17:lift?10:-9,-6,6,lift?-6:12,8,4,0][i];
+  p.tw=(p.tw||0)+[0,-.3,-1,-.6,.5,1,.6,.3,0][i];
+  if(Number.isFinite(p.w)){
+   const aim=i<4?windup:impact,t=[0,.58,1,.86,.86,1,.76,.34,0][i];
+   p.w+=((city?aim-90:aim)-p.w)*t;
+  }
+  if(Array.isArray(p.anT))p.anT=plus(p.anT,drive,[0,3,high?9:lift?-7:2,2,1,2,0,0,0][i]);
+  if(city&&Array.isArray(p.hn))p.hn=plus(p.hn,drive,[0,-2,high?-8:lift?7:-3,0,1,2,1,0,0][i]);
+  if(rest?.fn&&rest.ff&&!p.air){
+   p.fn=rest.fn;p.ff=rest.ff;
+  }
+  // The supplementary axe cuts keep their weapon through recovery. Only
+  // the third action actually releases the hatchet.
+  if(id==='axeknight'&&action<2){
+   delete p.wn;delete p.hn;
+   p.anT=[rest.anT,[3,42],[-4,54],[4,49],[15,40],[19,33],[16,28],[11,29],rest.anT][i];
+  }
+  if(id==='crossbowman'&&action===0){
+   delete p.floorW;delete p.wn;delete p.lever;
+  }
+  delete p.smear;delete p.streak;delete p.sm;delete p.fan;
+  if(!i||i===8)return it;
+ }
+ const F=rig.render(p);
+ if(!F.recast)throw Error('Missing painter: '+id);
+ for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
+ const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
+ return {img:F.img.crop(b.x,b.y,b.w,b.h),ox:F.ox-b.x,oy:F.oy-b.y,rig:{...rig,g:F.g,p:rig.p}};
+}
+export function sequence(id,index,clips,fallback){
+ const s=plans[id];if(!s)return fallback;
+ return clips[s.actions[index].split(' ')[0]]||fallback;
+}
+
+// A new row per shelf wastes space under tall spear and standard frames.
+// Fill the shallowest horizontal span first, using integer-aligned crops without gutters.
+export function packArmour(){
+ const slots=new Map(),sky=new Uint16Array(this.maxW);
+ let height=0,width=0;
+ for(const it of [...this.items].sort((a,b)=>b.img.h-a.img.h||b.img.w-a.img.w)){
+  const w=it.img.w,h=it.img.h;
+  let top=Infinity,left=0;
+  for(let x=0;x+w<=this.maxW;){
+   let y=sky[x],next=x+1;
+   while(next<sky.length&&sky[next]===sky[x])next++;
+   for(let i=next;i<x+w;i++)y=Math.max(y,sky[i]);
+   if(y<top){left=x;top=y;}
+   x=next;
+  }
+  sky.fill(top+h,left,left+w);
+  width=Math.max(width,left+w);height=Math.max(height,top+h);
+  slots.set(it,{x:left,y:top,w,h,ox:it.ox,oy:it.oy});
+ }
+ const img=new Img(width,height),frames={};
+ for(const it of this.items){
+  const q=slots.get(it);
+  img.blit(it.img,q.x,q.y);
+  frames[it.name]={...it.meta,...q};
+ }
+ return {img,frames};
+}
+
+// Legacy weapon artists sometimes mix their own edge colours. Resolve these
+// against the actual family ramps once, without a runtime lookup.
+import * as master from '../palette.mjs';
+const swatches=new Set([INK]),lookup=new Map();
+function collect(a){
+ if(Number.isInteger(a)&&a>>>24===255)swatches.add(a);
+ else if(a&&typeof a==='object')Object.values(a).forEach(collect);
+}
+collect(master);
+function indexed(c){
+ if(!c||swatches.has(c))return c;
+ if(lookup.has(c))return lookup.get(c);
+ let best=Infinity,answer=INK;
+ for(const t of swatches){
+  const d=((c&255)-(t&255))**2+2*((c>>8&255)-(t>>8&255))**2+((c>>16&255)-(t>>16&255))**2;
+  if(d<best){best=d;answer=t;}
+ }
+ lookup.set(c,answer);
+ return answer;
+}
