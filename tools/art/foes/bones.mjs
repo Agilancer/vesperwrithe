@@ -254,6 +254,7 @@ export function skel(k, pose, o = {}) {
   hk('over');
   if (p.smear) F.part((L) => { for (const m of p.smear) sweep(L, T([m.h0[0], -m.h0[1]]), m.a0, T([m.h1[0], -m.h1[1]]), m.a1, m.r, m.w || 4, m.R || HERO.smear, m.in || 0); });
   clipFloor(F); F.finish(); for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
+  F.g=g; F.pose=p; F.repose=q=>skel(k,q,o);
   return F;
 }
 
