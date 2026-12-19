@@ -476,3 +476,10 @@ gargoyle ash spine 18 attack hook ram fang
 harpy garnet braid 15 talon rise gale nick
 cherub ivory links 9 attack bolt volley shard
 `);
+group('bone',`
+walker moss rag 12 attack fang hook clout
+mourner violet braid 25 attack curse sting nick
+`);
+group('warden',`
+guard garnet scale 24 attack pin reap quake
+`);
