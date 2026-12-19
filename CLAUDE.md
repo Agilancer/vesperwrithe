@@ -58,6 +58,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   are laid out with `kit(r)` and painted from the area's own library (`assets/<area>/`, `src/areakit.js`), parallax
   behind. Look at a whole room with `node tools/overview.mjs <room id> <out.png>`; `node tools/check_castle.mjs` must
   report 0 rooms with a way he cannot reach.
+- **Each district's landmark plate** (`assets/landmarks/<district>.png`: the centrepiece, two wall bays, a pier and two
+  hangings that `src/landmarks.js` sets against the back wall) is being repainted with the atelier
+  (`tools/art/panels/_atelier.mjs`: masonry stone by stone, moulded niches, cloth in folds, leaded glass, the boss forge's
+  sculpting), never from flat circles, stars and polygons. The Keep (`tools/art/panels/keep.mjs`) is the worked example and
+  the only one done; a panel with `panel.atelier = true` owns its plate's cells. Bake with
+  `node tools/art/commissions.mjs <district>`, look with `node tools/art/panels/_sheet.mjs <district> <out dir> [old.png]`.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). A boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
