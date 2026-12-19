@@ -18,10 +18,14 @@ import { zap, anchor, frameStart, stepBits, drawBits, burst } from './_phobos.js
 const TT = 16, FIRE = ['#ffc23c', '#f47a18', '#fff3a8'], WAXC = ['#b8a48c', '#e2d6b6', '#7a6260'], SOOT = ['#141018', '#221c28', '#342c3c'], G_ = 0.3;
 const LEDGES = [[8, 12, 4], [67, 71, 4], [14, 24, 8], [55, 65, 8], [33, 37, 4], [42, 46, 4]];
 
+const CANDLES = { anchor: 'wick', rate: 0.3, embers: 0.1, size: 1, cap: 20, at: [[0, -3, 2, 2], [-12, 1, 1], [12, 3, 1], [-38, 29, 1], [30, 25, 1]] };
+const CHARRED = { anchor: 'skull', rate: 0.9, embers: 0.16, size: 3, cap: 32, at: [[0, -6, 5], [-22, 34, 10], [-34, 62, 10], [-12, 76, 12], [-44, 88, 8]] };
 export default {
   area: 'cinder', id: 'cinder', name: 'The Burnt Chandler', remains: true,
   hp: 135, atk: 9, def: 0, xp: 260, gold: [90, 160], w: 40, h: 220, armour: true, touch: 0.3,
   weak: ['ice'], resist: ['fire'], immune: [],
+  // alight (src/flames.js): the candles stood in his tallow, then the fire in the cracks of what is left; the remains are cold
+  flame: (e) => (e.st === 'remains' ? null : e.ph === 2 && e.st !== 'melt' ? CHARRED : CANDLES),
 
   arena(r, A) {
     const F0 = A.floor, o = (A.W - 80) >> 1;

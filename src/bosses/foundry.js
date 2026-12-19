@@ -20,6 +20,7 @@ export default {
   area: 'foundry', id: 'foundry', name: 'The Forge Tyrant',
   hp: 240, atk: 16, def: 5, xp: 560, gold: [100, 170], w: 30, h: 140, touch: 0.4, armour: true,
   weak: ['ice', 'crush'], resist: ['fire', 'slash'],
+  flame: { anchor: 'gr', rate: 0.5, embers: 0.12, size: 3, cap: 24, at: [[0, -5, 6], [0, -9, 4, 2]] },   // the grate in its breast (src/flames.js)
 
   // ---- the casting floor: two pits of molten iron, a ledge over each and a higher one beside it; over the middle of
   // the hall the gantries climb in two more tiers, a jump apart

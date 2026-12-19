@@ -51,7 +51,7 @@ export default family('drakes', 'The Scaled', {
     },
   },
   salamander: {
-    name: 'Forge Salamander', areas: ['foundry'], hp: 22, atk: 8, def: 1, xp: 11, gold: [1, 5], w: 12, h: 12, spawn: 'edge', weak: ['ice', 'stab'], immune: ['fire'],
+    name: 'Forge Salamander', flame: { rate: 0.25, embers: 0.04, size: 1, at: [[-2, -11, 4], [8, -11, 5], [15, -11, 3]] }, areas: ['foundry'], hp: 22, atk: 8, def: 1, xp: 11, gold: [1, 5], w: 12, h: 12, spawn: 'edge', weak: ['ice', 'stab'], immune: ['fire'],
     shots: { flame: { n: 6, dur: 4 } },
     // creeps up to a breath's length, rears back while the coals on its back brighten, and pours fire along the floor
     think(e, F) {
@@ -61,7 +61,7 @@ export default family('drakes', 'The Scaled', {
     },
   },
   firenewt: {
-    name: 'Fire Newt', areas: ['foundry', 'conservatory'], hp: 8, atk: 5, def: 0, xp: 4, gold: [0, 2], w: 6, h: 10, spawn: 'edge', weak: ['ice', 'slash'], immune: ['fire'],
+    name: 'Fire Newt', flame: { rate: 0.15, embers: 0.02, size: 1, at: [[-4, -7, 4], [8, -7, 5]] }, areas: ['foundry', 'conservatory'], hp: 8, atk: 5, def: 0, xp: 4, gold: [0, 2], w: 6, h: 10, spawn: 'edge', weak: ['ice', 'slash'], immune: ['fire'],
     shots: { ember: { n: 2, dur: 3 } },
     // skitters and hops at him; from a little way off it spits three coals at once
     think(e, F) {
@@ -77,7 +77,7 @@ export default family('drakes', 'The Scaled', {
     },
   },
   cinderdrake: {
-    name: 'Cinder Drake', areas: ['foundry', 'ramparts'], hp: 50, atk: 14, def: 3, xp: 26, gold: [4, 12], w: 13, h: 30, spawn: 'edge', armour: true, touch: 0.5, rare: 0.5, weak: ['ice', 'crush'], resist: ['fire', 'slash', 'stab'],
+    name: 'Cinder Drake', flame: { rate: 0.2, embers: 0.06, size: 1, at: [[-4, -25, 4], [5, -26, 4], [13, -25, 3]] }, areas: ['foundry', 'ramparts'], hp: 50, atk: 14, def: 3, xp: 26, gold: [4, 12], w: 13, h: 30, spawn: 'edge', armour: true, touch: 0.5, rare: 0.5, weak: ['ice', 'crush'], resist: ['fire', 'slash', 'stab'],
     // too heavy to stagger. It paws the floor and snorts while the fire shows between its plates, then lowers its horns
     // and charges until it is past him or meets a wall, and skids round
     think(e, F) {
@@ -189,7 +189,7 @@ export default family('drakes', 'The Scaled', {
     },
   },
   embertortoise: {
-    name: 'Ember Tortoise', areas: ['foundry'], hp: 36, atk: 10, def: 4, xp: 18, gold: [3, 9], w: 13, h: 24, spawn: 'edge', weak: ['ice', 'crush', 'heavy'], resist: ['fire', 'slash', 'stab'],
+    name: 'Ember Tortoise', flame: { smoulder: true, embers: 0.05, at: [[0, -27, 2], [5, -28, 2]] }, areas: ['foundry'], hp: 36, atk: 10, def: 4, xp: 18, gold: [3, 9], w: 13, h: 24, spawn: 'edge', weak: ['ice', 'crush', 'heavy'], resist: ['fire', 'slash', 'stab'],
     shots: { bomb: { n: 4, dur: 4 } },
     // plods; every so often the chimneys on its shell glow and cough out a molten stone that bounces along the floor.
     // Struck, it pulls everything in and only a heavy blow gets through the shell

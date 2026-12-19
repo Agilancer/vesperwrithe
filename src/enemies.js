@@ -13,6 +13,7 @@ import { openGot } from './ui.js';
 import { sfx } from './audio.js';
 import { gift, stat, grant, found, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS } from './gear.js';
+import { clearFlames } from './flames.js';
 import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
 import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
@@ -47,6 +48,7 @@ const flag = (f) => (typeof f === 'function' ? f(G.save) : !!(G.save.abil[f])); 
 
 // ---- room furniture
 export function spawnRoom() {
+  clearFlames();
   G.ents = []; G.enemies = []; G.drops = []; G.gibs = []; G.parts = []; G.fx = []; G.decals = []; G.wallDecals = []; G.nums = []; G.jets = [];
   resetOrb(); if (mechHeld) { mechHeld = false; force(null); if (G.player) G.player.pose = null; }   // a machine he was working when the room changed
   // every glow is centred on its flame: cy is the row of the middle of the flame's hot core (a chandelier's flame is

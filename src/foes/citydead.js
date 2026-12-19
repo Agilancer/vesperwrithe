@@ -196,10 +196,10 @@ B.gravehound = {
 const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas, hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.4, weak: ['holy', 'fire'], resist: ['dark'], ...o });
 const kinds = {
   risen: K('Risen', ['boneyards'], 14, 7, 0, 6, [0, 3], 7, 50, { spawn: 'earth' }),
-  ashrisen: K('Ash-risen', ['cinder'], 13, 8, 0, 7, [0, 3], 7, 50, { spawn: 'earth', weak: ['ice', 'holy'], resist: ['fire', 'dark'] }),
+  ashrisen: K('Ash-risen', ['cinder'], 13, 8, 0, 7, [0, 3], 7, 50, { spawn: 'earth', weak: ['ice', 'holy'], resist: ['fire', 'dark'], flame: { smoulder: true, embers: 0.035, at: [[3, -52, 3], [-2, -40, 5], [0, -26, 5]] } }),
   plaguedead: K('Plague-dead', ['tanners', 'sewers'], 26, 8, 0, 10, [0, 4], 10, 54, { weak: ['fire', 'holy'] }),
   hanged: K('Hanged Man', ['barracks', 'approach'], 16, 8, 0, 9, [1, 4], 7, 52, { spawn: 'ceiling' }),
-  burnt: K('Burnt Walker', ['cinder'], 16, 9, 0, 9, [0, 3], 7, 50, { touch: 0.8, weak: ['ice', 'holy'], immune: ['fire'] }),
+  burnt: K('Burnt Walker', ['cinder'], 16, 9, 0, 9, [0, 3], 7, 50, { touch: 0.8, weak: ['ice', 'holy'], immune: ['fire'], flame: { rate: 0.4, embers: 0.07, at: [[7, -57, 3], [-3, -46, 2], [5, -40, 4], [4, -34, 4]] } }),
   drowned: K('Drowned', ['wharf', 'sewers'], 18, 8, 0, 9, [0, 4], 7, 50, { weak: ['fire', 'storm'], resist: ['ice'] }),
   charnelknight: K('Charnel Knight', ['boneyards'], 28, 10, 2, 16, [2, 7], 9, 56, { spawn: 'earth', weak: ['crush', 'holy'], resist: ['slash', 'thrust', 'dark'], rare: 0.3, bloodless: true }),
   gravehound: K('Grave-hound', ['boneyards'], 12, 7, 0, 7, [0, 2], 12, 30, { spawn: 'earth', weak: ['slash', 'holy'], touch: 0.3 }),

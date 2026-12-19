@@ -25,6 +25,7 @@
 //             ('fire','ice','storm','holy','dark','blood','wind','earth'): 1.5x / 0.5x.  immune: the same, 0x
 //   armour    true: not knocked back by blows (it still flashes);  touch: contact damage as a fraction of atk (0.6)
 //   rare      0..1 how seldom a zone picks it (default 0)
+//   flame     it is alight: { at: [[dx, dy, spread?], ...], rate, embers, size, cap, anchor, smoulder } (src/flames.js)
 // THE CHOREOGRAPHY LAYER (also on F, for every family, and used by the risen dead in src/enemies.js):
 //   claimToken(e, cost, ttl, kind) / releaseToken(e)   at most two melee and two ranged attackers at once (three in an
 //             ambush); engage(e, anim) is the gate a drill's play() asks before it starts a blow
@@ -50,6 +51,7 @@ import { stat, gift, loot, onKill } from './magic.js';
 import { FAMILIES, KINDS } from './foes/index.js';
 import { BOSSES } from './bosses/index.js';
 import { slabCatch } from './spellfx.js';
+import { burnFoe, burstFoe, stepFlames, drawFlames } from './flames.js';
 
 export { KINDS, BOSSES };
 const famOf = (e) => (e.boss ? BOSSES[e.area] : FAMILIES[e.fam]);
@@ -567,6 +569,7 @@ function kill(e, dir, onDown) {
   { const it = loot(e); if (it) drop('weapon', e.x, y, { item: it, vx: 0, vy: -3.2 }); }
   if (e.boss && onDown) onDown(e);
   if (fam && fam.die && fam.die(e, F)) { e.dying = true; e.state = 'death'; return; }
+  if (st.flame) burstFoe(e, st, F);
   e.dead = true; sfx('squelch'); const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']); spawnFx('burst_big', e.x, b[1] + b[3] / 2);
 }
 let drop = () => {};
@@ -626,6 +629,7 @@ export function updateFoes(onDown) {
     const fam = famOf(e); if (!fam) { e.dead = true; continue; }
     const st = fst(e); e.t++; if (e.flash > 0) e.flash--; e.at++;
     if (!ART.atlases[e.atlas]) need(e.atlas);
+    if (st.flame) burnFoe(e, st, F);   // a kind that is alight (src/flames.js): cosmetic, and only in the view
     if (e.asleep) {   // a boss in the open (road, hall) wakes when he walks into its ground; an arena's wakes when the portcullis falls
       const fb = e.boss && fam.field; if (fb && p.x > fb.x0 * TILE && p.x < fb.x1 * TILE && !p.dead) { e.asleep = false; e.at = 0; G.banner = { text: e.name.toUpperCase(), t: 0 }; sfx('door'); G.shake = Math.max(G.shake, 4); }
       continue;
@@ -648,6 +652,7 @@ export function updateFoes(onDown) {
     if (e.y > G.rh + 80) { e.dead = true; if (e.zone) e.zone.alive--; }
   }
   flank(); updateShots(p, ab, pb);
+  stepFlames();
   if (G.ghosts) G.ghosts = G.ghosts.filter((g) => ++g.t < g.life);   // afterimages age with the game, not the frame rate
 }
 // gravity and the floor, for everything that does not fly
@@ -700,6 +705,7 @@ export function drawFoes(ctx, cx, cy) {
     if (tellOn(e)) { e.outline = 'tellO'; one(-1, 0); one(1, 0); one(0, -1); one(0, 1); e.outline = null; }   // the heavy tell: a crimson rim, the body itself untouched
     one(0, 0);
   }
+  drawFlames(ctx, cx, cy);   // the fire off the burning kinds, under every tell
   drawTells(ctx, cx, cy);
 }
 export function drawFoeShots(ctx, cx, cy) {

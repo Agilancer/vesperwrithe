@@ -53,7 +53,7 @@ export default {
   kinds:{
     ironmaw:kind('Ironmaw','lab',0,['#463a3e','#8094b2','#c08e36']),
     chainback:kind('Chainback','chainmarket',1,['#7e5634','#a68a66','#8094b2']),
-    slagmane:kind('Slagmane','cinder',2,['#86202e','#495070','#e4bc5e']),
+    slagmane:{...kind('Slagmane','cinder',2,['#86202e','#495070','#e4bc5e']),flame:{rate:.5,embers:.08,cap:18,at:[[4,-83,3],[12,-79,5],[20,-76,4],[-6,-78,4]]}},
     rimeback:kind('Rimeback','rookeries',3,['#dcd0b4','#727ea0','#8094b2']),
     ossuarch:kind('Ossuarch','chapel',2,['#c2bab4','#466656','#857c8c'],true),
   },
