@@ -6,6 +6,7 @@ export const finishes = {
   cinder: ['clinker', 'vent', '#201823', '#432628', '#6a3a31', '#a65637', '#ed8932'],
   rookeries: ['oak', 'frame', '#1e1822', '#3d2e32', '#675050', '#9a8070', '#c09c6f'],
   barracks: ['iron', 'shield', '#1b1924', '#342e3c', '#505265', '#887e76', '#c19560'],
+  boneyards: ['tufa', 'bone', '#1b1725', '#393041', '#58505c', '#887466', '#b9ae80'],
   wharf: ['oak', 'tide', '#141727', '#2e2e3a', '#4d4b50', '#80796a', '#5b9187'],
   tanners: ['oak', 'frame', '#1d1521', '#3c252a', '#6c4033', '#9c694a', '#d0925f'],
   approach: ['granite', 'gate', '#151827', '#2d3048', '#454968', '#7e7b96', '#c79156'],
