@@ -1,5 +1,6 @@
 // Native pixels. Run node tools/art/commissions.mjs <district> or omit the
 // name to rebuild every plate. Every region gets one 1024 x 544 sheet.
+import { vista } from './vistas.mjs';
 import { mix, Img, rng, hash } from './px.mjs';
 import { ENV as E, PHOBOS as P } from './palette.mjs';
 import { commissions } from '../../src/districts.js';
@@ -212,9 +213,10 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
    for(let i=0;i<w;i++)px(x+pick(w)-w/2,y+pick(h),A[2+pick(3)])
  };
  const kit={N,E,P,I,W,B,G,D,C,T,pick,box,line,poly,px,circle,star,ring,wheel,chain,pier,arch,emblem,sentry,dais,bar,post,oval,both,jewel,spark,mix};
+ let annex;
  function centerpiece(){
    arch(160,266,127,277,false);
-   if(panel)panel(kit);
+   if(panel)annex=panel(kit);
    if(device==='sentinel'){
      for(let j=-2;j<=2;j++)line(160+j*28,385+abs(j)*19,160+j*28,529,T[1]);
      circle(160,358,58,T[0]);star(160,358,24,76,45,B[2]);ring(160,358,50,B[4]);ring(160,358,45,B[3]);
@@ -281,8 +283,8 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
    }
    for(let y of [299,481]){ring(672,y,15,B[2],3);jewel(672,y,6)}
  }
- // Iron stair balusters. Two native tread directions, cut to the ramp.
- for(let s of [-1,1]){
+ // Iron stair balusters. The Barbican has no grand stair.
+ if(device!=='capstan')for(let s of [-1,1]){
    const x=s===1?936:968;
    for(let j=0;j<16;j++){
      const y=330+(s===1?j:15-j);
@@ -295,6 +297,12 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
    circle(x+8,319,2,B[4])
  }
  standard(784,false);standard(880,true);
+ if(annex)annex();
+ if(commissions[key][9]){
+   const foreground=N.d.slice(1024*256);
+   vista(kit,commissions[key][9]);
+   N.d.set(foreground,1024*256);
+ }
  return N;
 }
 for(const k of process.argv.length>2?process.argv.slice(2):Object.keys(commissions)){
