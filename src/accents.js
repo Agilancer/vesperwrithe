@@ -23,5 +23,9 @@ export const accents = {
   mirrors: ['#b6eaff', {
     mirrors_66: [['mirror', 960, 226], ['rim', 960, 226, 80]],
     mirrors_5w: [['glass', 65, 966, 22, 51], ['glass', 575, 990, 21, 36]]
+  }],
+  clock: ['#ffcd63', {
+    clock_78: [['pointer', 960, 611, 78], ['rim', 960, 611, 102], ['pinion', 1033, 706, 48], ['pinion', 878, 701, 44]],
+    clock_6t: [['rim', 320, 217, 21]]
   }]
 };
