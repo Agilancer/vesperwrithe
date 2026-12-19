@@ -100,6 +100,10 @@ const ROOM = {
     K.solid(20, 23, 38, 24).solid(1, 23, 7, 23);
     for (const y of [29, 41, 53]) K.solid(1, y, 16, y + 1);   // west shelves
     for (const y of [35, 47, 59]) K.solid(20, y, 38, y + 1);  // east shelves: six rows between one and the next, a three-tile well between their ends
+    // Two tomb canopies interrupt the long series of Raven jumps.
+    // Leave the upper and lower crossings open for the full arc.
+    K.plat(17, 19, 50, 'angel_brackets').plat(17, 19, 38, 'hood_mould_ledge');
+    K.prop('lily_urn', 5, 53).prop('lily_urn', 23, 35);
     K.up(6, 72, 14);
     K.wall('salt_bloom_stone', 0, 0, 39, 74).band('tomb_recesses', 1, 38, 73, { dim: 0.45 }).band('candle_stands', 20, 38, 23, { dim: 0.48 });
     for (const y of [35, 47, 59]) K.band('crypt_arches', 20, 38, y, { dim: 0.5, dx: y * 3 });
