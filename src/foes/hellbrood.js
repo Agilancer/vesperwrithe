@@ -2,7 +2,7 @@
 // up, keeping the skull at the same end and the saddle level under the rider.
 const deck={left:-132,right:132,height:44};
 const plates=[3,0,0,2,1,0,2,1,0,0,3];
-const venom=Array.from({length:8},(_,i)=>'hb_s_venom_'+i);
+const venom=Array.from({length:8},(_,i)=>['hb_s_venom_'+i,'gob'+i]);
 function play(e,F,name){
   F.anim(e,name,true);
   e.state=name;
@@ -53,7 +53,7 @@ function wing(e,F){
       const [u,v]=an.pt[i],x=e.x+e.face*u,y=e.y+v;
       const dx=p.x-x,dy=p.y-28-y,k=3.3/(Math.hypot(dx,dy)||1);
       const angle=(Math.round(Math.atan2(dy,dx)*4/Math.PI)+8)%8;
-      F.shoot(e,{x,y,vx:dx*k,vy:dy*k,r:4,frames:[venom[angle]],parry:true,life:150});
+      F.shoot(e,{x,y,vx:dx*k,vy:dy*k,r:4,frames:venom[angle],parry:true,life:150});
       e.fired=true;
       F.sfx('swing');
     }
@@ -77,9 +77,9 @@ export default {
   id:'hellbrood',name:'The Hellbrood',
   kinds:{
     hellcoil:{name:'Hellcoil',areas:['chapel'],spawn:'place',w:151,h:44,hp:108,atk:16,def:3,xp:68,gold:[14,24],
-      armour:true,touch:0,weak:['crush','ice'],bits:['#333967','#7282a8','#e4bc5e','#86202e']},
+      armour:true,touch:0,weak:['crush','ice'],bits:['#333967','#7282a8','#e4bb68','#8a2541','#f08a22']},
     gallwing:{name:'Gallwing',areas:['chapel'],spawn:'place',w:13,h:20,fly:true,hp:10,atk:9,def:0,xp:3,gold:[1,2],
-      touch:0,weak:['fire'],bits:['#333967','#94d65a','#576f49']},
+      touch:0,weak:['fire'],bits:['#333967','#94d65a','#7aa0be','#e4bb68']},
   },
   init(e){
     if(e.kind==='hellcoil')Object.assign(e,{deck,home:e.x,dir:1,phase:0,face:1,hang:true,broods:0,incubate:65,cd:24});
@@ -128,6 +128,9 @@ export default {
     if(!e.deck)return F.drawAnim(ctx,e,x,y);
     const piece=(key,dx,dy=0)=>F.drawFrame(ctx,e,key,x+dx*e.face,y+dy);
     const age=i=>e.dying?e.at-4*(5-i):-1;
+    // The tell runs up the body: its fires draw up from the tail as the
+    // head rears, and every port burns through the held wind-up.
+    const fr=e.state==='bite'&&!e.dying?F.frame(e):-1;
     if(age(-5)<15)piece('hook'+(e.phase>>2),-130,age(-5)>0?8:0);
     for(let i=-5;i<=5;i++){
       const a=age(i),dx=24*i;
@@ -137,7 +140,7 @@ export default {
       piece('legs'+phase,dx);
       const hatch=Math.abs(i)===3;
       const open=hatch&&e.hatch?Math.min(3,Math.floor(Math.min(48-e.hatch,e.hatch)/5)):0;
-      piece(hatch?'sac'+open:'plate'+plates[i+5],dx);
+      piece(hatch?'sac'+open:(fr===2||fr===1&&i>0||fr===0&&i>3?'heat':'plate')+plates[i+5],dx);
     }
     if(age(5)<15)F.drawAnim(ctx,e,x+130*e.face,y);
   },

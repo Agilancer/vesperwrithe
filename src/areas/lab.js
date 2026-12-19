@@ -218,7 +218,7 @@ const ROOM = {
     K.wall('zodiac_copper_sheets', 0, 0, 79, 24, 0.8).band('study_wall', 1, 78, 23, { dim: 0.45 });
     K.prop('bgobj/astrolabe_tripod', 44, 14, { dim: 0.1 }).prop('work_trestle', 10, 23).prop('hourglass_stand', 70, 23).prop('poster_diagram', 20, 17).prop('scorched_book', 30, 23);
     K.candles(23, 6, 34, 74);
-    K.foe('imp', 22, 14).foe('imp', 68, 13);
+    K.foe('hellcoil', 18, 23).foe('imp', 68, 13);   // a Hellcoil got out of the specimen tanks: it has the gallery floor, its brood the air over it
   },
 };
 const DRESS = {
