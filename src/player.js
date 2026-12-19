@@ -12,6 +12,7 @@
 import { ART, draw, animAt, animLen, canvasOf, screen, need, atlasMeta } from './assets.js';
 import { EL_TOUCH } from './arms.js';
 import { DYES } from './kit.js';
+import { coatLook, coatPhase, clothReady, recoat } from './coat.js';
 import { ITEM } from './gear.js';
 import { G, WEAPONS, xpFor, raise, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed } from './input.js';
@@ -355,8 +356,8 @@ const shown = (p) => ART.atlases.hero.anims[shownName(p)];
 const curIndex = (p) => animAt(shown(p), shownT(p))[0];
 // the body, and while he strikes the smear and the weapon, with the feet at (x, y)
 function paint(ctx, p, x, y, tint = null, bare = false) {
-  const H = ART.atlases.hero, i = curIndex(p), an = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook();
-  if (!tint && !bare && L.key !== 'purple') heroFrame(ctx, an.frames[i], x, y, flip, L); else draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
+  const H = ART.atlases.hero, i = curIndex(p), an = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook(), ck = coatLook(), K = ck && clothReady() ? ck : null;
+  if (!tint && !bare && (L.key !== 'purple' || K)) heroFrame(ctx, an.frames[i], x, y, flip, L, K, coatPhase(K)); else draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   if (!a) return;
   const w = WEAPONS[a.id], pk = packOf(a.id); need(pk);
@@ -379,14 +380,15 @@ export function scarfLook() {
   LOOKS.set(key, L); return L;
 }
 const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-function heroFrame(ctx, name, x, y, flip, L) {
+function heroFrame(ctx, name, x, y, flip, L, K = null, ph = -1) {
   const a = ART.atlases.hero, f = a.frames[name]; if (!f) return;
-  if (wrapKey !== L.key) { WRAP.clear(); wrapKey = L.key; }
-  const key = flip ? name + '|f' : name; let c = WRAP.get(key);
+  if (wrapKey !== L.key + '|' + K || WRAP.size > 900) { WRAP.clear(); wrapKey = L.key + '|' + K; }
+  const key = name + (flip ? '|f' : '|') + ph; let c = WRAP.get(key);
   if (!c) {
     c = canvasOf(f.w, f.h); const g = c.getContext('2d'); if (flip) { g.translate(f.w, 0); g.scale(-1, 1); } g.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
     const from = ((ART.palette && ART.palette.HERO && ART.palette.HERO.scarf) || SCARF).map(hexRgb), to = L.S.map(hexRgb), d = g.getImageData(0, 0, f.w, f.h), q = d.data;
     for (let k = 0; k < q.length; k += 4) { if (!q[k + 3]) continue; for (let m = 0; m < from.length; m++) if (q[k] === from[m][0] && q[k + 1] === from[m][1] && q[k + 2] === from[m][2]) { const t = to[Math.min(m, to.length - 1)]; q[k] = t[0]; q[k + 1] = t[1]; q[k + 2] = t[2]; break; } }
+    if (K) recoat(q, f, flip, K, ph);   // the coat of the harness he wears (src/coat.js)
     g.putImageData(d, 0, 0); WRAP.set(key, c);
   }
   ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy);
