@@ -96,10 +96,19 @@ export function harness(F,g,p,T){
  if(!art)return null;
  const {s,wind,flat}=art,main=palette(s,false),dim=palette(s,true);
  const neck=T(g.neck||g.N),hip=T(g.hip||g.H),a=g.armN||g.aN,near=T(a?.sh||g.shN);
+ const deadBody=['bones','corpse','spirit'].includes(s.role);
  const part=fn=>F.part(fn,{sep:INK}),heavy=s.mass>=2;
  F.recast=true;
  function back(){
-  if(flat)return;
+  if(flat||s.id==='bonecrawler')return;
+  if(s.role==='spirit'){
+   part(L=>{
+    const tip=plus(hip,-9-wind,Math.min(s.tail,F.oy-hip[1]-2));
+    bone(L,neck,tip,atlas.mist,dim);
+    bone(L,plus(hip,4,-4),plus(tip,10,-3),atlas.mist,main);
+   });
+   return;
+  }
   part(L=>{
    if(s.role){
     const target=plus(hip,-s.tail*.45-4-wind,Math.min(s.tail*.68,F.oy-hip[1]-4));
@@ -116,6 +125,15 @@ export function harness(F,g,p,T){
  }
  function leg(L,l,far){
   const root=T(l.root),knee=T(l.knee),ankle=T(l.ankle||l.ank),m=far?dim:main;
+  if(deadBody){
+   bone(L,root,knee,s.role==='bones'?atlas.femur:atlas.soft,m);
+   if(s.mass>=2)bone(L,plus(root,-2,0),plus(knee,-2,0),atlas.soft,dim);
+   bone(L,knee,ankle,heavy?suit.shin:atlas.femur,m);
+   stamp(L,knee,['.4553','343332','123221','.111'],-2,-2,m);
+   if(flat)bone(L,ankle,plus(ankle,-2,-7),atlas.toes,m);
+   else stamp(L,ankle,atlas.toes,-3,-3,m);
+   return;
+  }
   if(s.id==='doll'||s.id==='ballerina'||s.id==='marionette'){
    const silk={...m,a:P.bone[1],b:P.bone[2],c:P.bone[3],d:P.bone[4]};
    bone(L,root,knee,atlas.soft,silk);
@@ -141,6 +159,17 @@ export function harness(F,g,p,T){
  }
  function chest(L){
   if(s.role){
+   if(deadBody){
+    if(s.role==='spirit')bone(L,neck,plus(hip,0,4),atlas.mist,main);
+    else if(heavy)bone(L,plus(neck,-4,0),plus(hip,-2,0),atlas.ghoul,dim);
+    bone(L,neck,hip,s.role==='corpse'?atlas.ghoul:atlas.ribs,main);
+    if(!flat&&s.id!=='bonecrawler'){
+     if(s.tail>=14)bone(L,plus(hip,-2,0),plus(hip,-wind-5,Math.min(s.tail,F.oy-hip[1]-3)),atlas.veil,main);
+     if(s.role!=='spirit')stamp(L,hip,atlas.baldric,-6,-3,main);
+     if(s.role!=='bones'||heavy)stamp(L,neck,atlas.scarf,-6,-2,main);
+    }
+    return;
+   }
    if(s.role==='court'){
     const dress=['maid','ballerina','doll','seamstress'].includes(s.id);
     if(!flat){
@@ -219,6 +248,14 @@ export function harness(F,g,p,T){
  function arm(L,j,far){
   if(!j)return;
   const sh=T(j.sh||(far?g.shF:g.shN)),el=T(j.el),hand=T(j.hand||j.fist||j.wr),m=far?dim:main;
+  if(deadBody){
+   if(heavy)bone(L,plus(sh,-2,1),plus(el,-2,0),atlas.soft,m);
+   bone(L,sh,el,s.role==='bones'?atlas.femur:atlas.sleeve,m);
+   bone(L,el,hand,s.role==='spirit'?atlas.mist:heavy?atlas.fore:atlas.femur,m);
+   stamp(L,hand,atlas.clawed,-3,-3,m);
+   if(!far)stamp(L,sh,atlas[s.shoulder],-7,-4,m);
+   return;
+  }
   if(s.id==='brute'||s.id==='convict'){
    if(s.id==='brute'){
     bone(L,plus(sh,-2,0),plus(el,-2,0),atlas.bicep,dim);
@@ -276,6 +313,10 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   p.lean=(p.lean||0)+(i>1?6:-6);
   p.ht=(p.ht||0)+(i?10:-9);
  }
+ if(id==='shroud'&&action>=0){
+  p.lean=[0,-1,-5,-3,7,11,9,4,0][i];p.trail=6+wind;
+  p.up=(p.up||0)+r(Math.sin(phase)*(action+2));p.mouth=i>=2&&i<7?4:0;
+ }
  if(action>=0&&p.hip){
   const [,windup,impact]=s.actions[action].split(' ').map(Number);
   const drive=[0,-1,-3,-2,2,4,3,1,0][i],load=[0,2,5,4,2,4,3,2,0][i];
@@ -325,6 +366,29 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
    p.anT=n==='ram'?[10+drive*2,38]:[10+drive*2,32+(i>3?i*2:-5)];
    p.hn='fist';p.w=i<4?windup:impact;
   }
+  if(['bones','corpse','spirit'].includes(s.role)){
+   const t=[0,.52,1,.81,.94,1,.72,.38,0][i];
+   const angle=(i<4?windup:impact)*Math.PI/180;
+   const h=[Math.sin(angle)*16,Math.cos(angle)*16];
+   h[0]=i<4?h[0]-9:Math.max(h[0],12);
+   const aim=(a,x,y)=>[a[0]+(x-a[0])*t,a[1]+(y-a[1])*t];
+   if(city&&p.hn)p.hn=aim(p.hn,...h);
+   else if(!city){
+    p.anT=aim(p.anT||[6,p.hip[1]+5],h[0],p.hip[1]+13-h[1]);
+    if(s.role==='spirit')p.afT=[11-drive*3,p.hip[1]+8+wind];
+   }
+   const strike=i<4?windup:impact;
+   for(const key of ['scy','pole','club','sab'])if(Number.isFinite(p[key]))
+    p[key]+=(strike-p[key])*t;
+   if(p.two)p.two={...p.two,a:p.two.a+(strike-p.two.a)*t};
+   if(id==='bonecrawler'){
+    const y=[5,6,10,10,9,7,6,5,5][i];
+    p.hip=[-6+drive,y];p.lean=[72,62,47,49,59,64,67,70,72][i];
+    p.anT=[9+drive*3,i<4?4:action===1?10:5,1];
+    p.afT=[7+drive,1,1];
+   }
+   p.jaw=1+Math.round(t*3);
+  }
   if(s.role==='court'){
    const power=[0,.5,1,.83,.86,1,.76,.42,0][i];
    const arc=(i<4?windup:impact)*Math.PI/180;
@@ -373,6 +437,9 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
   }
   delete p.smear;delete p.streak;delete p.sm;delete p.fan;
   if(!i||i===8)return it;
+ }
+ if(id==='bonecrawler'&&hurt){
+  p.hip=[-7,6];p.lean=i?66:47;
  }
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
@@ -580,3 +647,62 @@ doll porcelain bun blood ivory puff 14 6 0 lunge 38-138,130-92,178-54
 marionette fool diadem storm ivory guard 9 17 0 kick 44-161,125-85,167-59
 ballerina porcelain bun scarf ivory ruff 9 1 0 spin 54-174,177-61,28-128
 `);
+Object.assign(visor,{
+ carrion:rows('..abbcbb/..bcdbccba/.bcdcc444432/cdcba3454332/cbb234343222/bb32321kkk**/a1232kk**k23/..11234423455/..1223341k13/..11231k232/...112k212/...1232234/....11232'),
+ mourner:rows('...4554432/..455655443/.3454554321/.35432112332/34532k23kkk*/3432k**1k*43/234323344435/13421234444/1232113kkk3/1321124kkk4/1232.123432/12321.1222/1121...11/121/12'),
+ marrow:rows('...456654/..45655554/.3445455554/.33444544434/234433333321/13432kk3kkk*/1233k**2k*54/.1234554k345/.1233433k132/..12312k414/..123k32323/...12232324/....112222'),
+});
+Object.assign(atlas,{
+ ribs:rows('...4554433443/..343223344432/.34455534455543/244321134411232/132345434345432/123432134311234/133454534344432/.1432113431123/..234543434432/...211232211/.....13432/.....23321/....132331/...34432344/..3454333443/...23323232/....112111'),
+ femur:rows('.45444/344332/23321/.342/.342/.342/.342/.332/.342/.343/13432/23321'),
+ ghoul:rows('....4454433321/...454343344332/..45543333455433/.344332223444432/2334323433322332/1323443211233321/143323334433321/133454332122231/.1332212333221/.123443321131/..1122233321/..123332121/...11223211/...1221111'),
+ mist:rows('.....56554/....5454433/...454343243/..45434323232/.4543343b3221/35432342bc211/34223431bcba1/2431332bcdab/2341221bccba/1341211bcca/123211.abba/12321..abb/1321....ba/121.....aa/12......a/1'),
+ clawed:rows('..343/..454332/34433344/233321.43/121332..3/.122443/..11.233/......12'),
+ toes:rows('..432/..342/.34433/.23234433/12332233432/..11.22.12'),
+});
+costume('bones',`
+bonelobber marrow none rag ivory guard 7 19 0 throw 162-70,113-90,22-128
+knitbones skull coif coat ivory claw 8 24 0 claw 141-45,33-147,165-81
+bonespear marrow sail blood ivory wing 14 11 1 thrust/lunge/thrustUp 119-90,143-71,58-112
+bonearcher wrap veil forest ivory guard 10 13 0 shoot/lob 109-90,155-101,47-123
+boneshield hound comet storm ivory cuir 17 8 2 bash/chop 117-89,176-30,49-114
+bonegiant marrow fork ochre ivory lion 22 16 3 smash/stamp 193-25,115-82,45-137
+bonecrawler skull none rag ivory guard 3 69 0 lunge 120-83,64-128,143-52
+bonecantor skull tiara violet ivory fan 24 7 1 cast 167-64,81-116,137-75
+bonesabre marrow comet coat ivory claw 12 9 1 slash/lunge/parry 178-47,103-91,34-142
+`);
+costume('corpse',`
+risen carrion none rag ivory scarf 13 25 0 attack 149-67,57-101,98-87
+ashrisen skull veil ember abyss claw 18 18 1 attack 175-37,24-145,123-85
+plaguedead mask coif forest ivory mantle 17 23 2 attack 159-70,87-91,42-130
+hanged wrap none rag ivory ruff 9 31 0 attack 114-85,46-139,180-39
+burnt carrion sail blood abyss guard 8 28 2 attack 138-91,166-42,61-128
+drowned mourner coif coat frost claw 16 20 1 attack 116-88,44-133,180-54
+`);
+costume('spirit',`
+shade cowl veil violet frost claw 16 16 1 grasp 135-80,32-127,171-58
+banshee mourner crescent storm ivory collar 23 12 0 wail 54-128,178-36,108-94
+wraith skull sail coat frost fan 19 17 2 reap 180-31,67-125,114-91
+lanternghost mask veil ochre ivory guard 16 21 1 swing 165-51,43-142,112-93
+headless skull none blood iron ruff 20 6 2 bowl 138-80,177-55,64-111
+chorister porcelain tiara storm ivory ruff 23 1 0 sing 165-85,127-90,43-146
+fettered wrap fork rag iron claw 13 24 2 lash 135-53,28-158,171-49
+waltzer mourner bun scarf ivory puff 22 4 0 spin/bow 46-158,172-47,121-82
+shroud cowl none coat ivory veil 10 9 0 wrap 132-64,55-140,109-90
+inkshade carrion comet violet frost guard 11 24 0 flick 116-81,45-136,171-40
+`);
+
+export function winding(F,p){
+ const art=p.recast;
+ const m=palette(art.s,false),x=p.lean||0,y=-(p.up||0);
+ const top=F.P([x-1,y-24]),hip=F.P([x-4,y-10]);
+ F.part(L=>{
+  bone(L,top,plus(hip,-4-art.wind,9),atlas.mist,m);
+  bone(L,plus(top,-5,1),plus(hip,-8-art.wind,5),atlas.veil,m);
+  bone(L,plus(top,4,3),plus(hip,8+art.wind,7),atlas.stole2,m);
+  stamp(L,top,visor.cowl,-6,-9,m);
+  stamp(L,top,atlas.collar,-8,-1,m);
+  if(p.mouth)stamp(L,top,visor.mourner,-5,-9,m);
+ },{sep:INK});
+ F.recast=true;
+}
