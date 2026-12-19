@@ -1,4 +1,5 @@
 import {Img} from '../px.mjs';
+import {streetKit} from './_recast_street.mjs';
 // Full resolution joint-local drawings. Bind in the native painter, before
 // weapons, front hands and dissolves. Logical units match hero idle_0.
 // Reference: 64px ink height, pelvis 32.19, neck 48.18, shoulder span 9.79,
@@ -397,6 +398,7 @@ export function harness(F,g,p,T){
    stamp(L,joint,emblem,-4,-2,m);
   }
  }
+ if(s.role==='street')return streetKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_street.mjs
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
 export function remake(it,id,n,i,count,action=-1,rest=null){
@@ -770,30 +772,30 @@ Object.assign(atlas,{
  scarf:rows('....edeedcbb/..deeddccbbba/.eedccbbcceedd/dccbbcdddccccb/bbcdeedcbbbba/abccbaababb/baaabbaa'),
 });
 costume('street',`
-footpad outlaw none forest iron scarf 10 18 0 attack 31-114,142-85,179-23
-hedgeknife cut comet blood abyss guard 8 24 1 attack/hop 163-42,53-98,14-151
-waylayer nail veil coat iron claw 17 20 2 attack/run 189-39,30-140,121-59
-poacher cowl veil forest ivory mantle 14 10 1 attack/idle 123-86,40-100,160-78
-snatcher outlaw coif rag iron scarf 7 26 0 attack 41-104,154-55,90-79
-knifeman wrap none blood iron guard 9 15 0 attack/stab 134-92,105-84,36-139
-roofrunner cowl comet coat abyss wing 13 27 0 attack/crouch 65-118,13-141,185-28
-garrotter wrap veil storm iron scarf 10 17 1 attack 178-42,45-163,113-89
-bravo cut comet violet gild lion 18 1 1 attack/parry 130-91,73-122,36-149
-bruiser brute none ochre iron claw 6 17 3 attack 110-93,182-67,36-141
-chainman nail none ochre iron guard 9 14 2 attack 156-57,52-167,196-21
-pitchlobber mask coif rag iron scarf 11 16 1 attack 168-83,116-61,48-101
-dockhook outlaw sail coat frost fan 14 22 2 attack 29-158,131-53,177-28
-convict nail none rag iron guard 5 25 2 swing 167-149,105-92,186-38
-headsman headsman fork blood abyss claw 15 16 3 chop 194-32,113-61,173-9
-brander cut sail ember iron scarf 8 21 2 fling/jab 151-64,114-85,182-55
-turnkey brute veil forest iron cuir 15 12 2 poke 131-83,57-96,166-49
-pillory wrap none rag iron claw 5 22 3 charge 114-96,151-50,46-97
-hangman cowl veil violet abyss stole 20 11 1 cast 176-27,119-80,43-140
-flagellant seer none blood ivory scarf 9 24 0 lash 35-150,184-39,88-103
-brute brute horns rag iron fan 10 16 3 hammer/charge 197-17,121-89,21-140
-inquisitor mask tiara storm gild lion 22 5 1 swing 72-143,135-84,172-43
-starveling skull none rag ivory soft 3 39 0 leap 116-90,154-44,32-118
-boltwarden outlaw sail ochre iron guard 14 13 1 shoot/idle 115-86,50-90,148-73
+footpad outlaw none forest iron scarf 10 3 0 attack 31-114,142-85,179-23
+hedgeknife cut comet blood abyss guard 8 4 1 attack/hop 163-42,53-98,14-151
+waylayer nail veil coat iron claw 17 7 2 attack/run 189-39,30-140,121-59
+poacher cowl veil forest ivory mantle 14 3 1 attack/idle 123-86,40-100,160-78
+snatcher outlaw coif rag iron scarf 7 10 0 attack 41-104,154-55,90-79
+knifeman wrap none blood iron guard 9 6 0 attack/stab 134-92,105-84,36-139
+roofrunner cowl comet coat abyss wing 13 11 0 attack/crouch 65-118,13-141,185-28
+garrotter wrap veil storm iron scarf 10 6 1 attack 178-42,45-163,113-89
+bravo cut comet violet gild lion 18 2 1 attack/parry 130-91,73-122,36-149
+bruiser brute none ochre iron claw 6 5 3 attack 110-93,182-67,36-141
+chainman nail none ochre iron guard 9 5 2 attack 156-57,52-167,196-21
+pitchlobber mask coif rag iron scarf 11 7 1 attack 168-83,116-61,48-101
+dockhook outlaw sail coat frost fan 14 6 2 attack 29-158,131-53,177-28
+convict nail none rag iron guard 5 9 2 swing 167-149,105-92,186-38
+headsman headsman fork blood abyss claw 15 5 3 chop 194-32,113-61,173-9
+brander cut sail ember iron scarf 8 6 2 fling/jab 151-64,114-85,182-55
+turnkey brute veil forest iron cuir 15 5 2 poke 131-83,57-96,166-49
+pillory wrap none rag iron claw 5 30 3 charge 114-96,151-50,46-97
+hangman cowl veil violet abyss stole 20 6 1 cast 176-27,119-80,43-140
+flagellant seer none blood ivory scarf 9 12 0 lash 35-150,184-39,88-103
+brute brute horns rag iron fan 10 11 3 hammer/charge 197-17,121-89,21-140
+inquisitor mask tiara storm gild lion 22 3 1 swing 72-143,135-84,172-43
+starveling skull none rag ivory soft 3 64 0 leap 116-90,154-44,32-118
+boltwarden outlaw sail ochre iron guard 14 4 1 shoot/idle 115-86,50-90,148-73
 `);
 Object.assign(visor,{
  porcelain:rows('...456654/...56655554/..455454455/.34555455444/.3455kk5kkk*/.234k**54k54/.23455453455/..2345544555/..233544bb4/...12345544/....122343'),
