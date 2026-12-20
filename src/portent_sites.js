@@ -21,7 +21,7 @@ export const sites = {
   dukesrow_b: ['scaldpot', 424, 368],
   dukesrow_c: ['velvetfan', 216, 368],
   dukesrow_e: ['yokewife', 216, 368],
-  foundry_6f: ['emberkite', 216, 314],
+  foundry_6f: ['emberkite', 320, 72],
   foundry_6g: ['oastfather', 792, 368],
   keep_9d: ['pallsteed', 744, 368],
   lab_2d: ['molarfly', 488, 314],

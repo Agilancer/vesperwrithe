@@ -44,14 +44,6 @@ function furnish(r, k, x, y) {
 }
 
 const galleries = {
-  // Foundry. The sounding frame straddles the raised casting bed.
-  foundry_6j(r, ledge, prop) {
-    ledge(12, 17, 17, 'fop_charging_platform');
-    ledge(21, 28, 13, 'fop_crane_runway');
-    r.decoClear = (x, y) => x >= 11 && x <= 28 && y >= 10;
-    prop('bgobj/fob_test_frame', 20, 21, 0.34);
-    prop('sf_crucible_rack', 14, 17);
-  },
 
   // Clock. Climb from the winder up to the high escapement.
   clock_76(r, ledge) {
