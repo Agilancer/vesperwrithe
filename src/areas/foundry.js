@@ -118,21 +118,24 @@ const ROOM = {
     K.candles(23, 30, 58, 84); K.candles(48, 34, 76, 100);
     K.ent('chest', 5, 48, { item: 'gold', id: r.id });   // in the sump, under the wheel
     K.foe('gearspider', 84, 48);   // on the bellows floor, alone: the first
-    K.foe('axeknight', 50, 23).foe('cultist', 70, 23).foe('gremlin', 32, 48);
+    K.foe('gremlin', 36, 23).foe('gremlin', 38, 23).foe('axeknight', 41, 23).foe('axeknight', 43, 23);   // the gallery's three knots
+    K.foe('axeknight', 60, 23).foe('cultist', 63, 23).foe('cultist', 65, 23).foe('gremlin', 67, 23);
+    K.foe('axeknight', 81, 23).foe('gremlin', 84, 23).foe('gremlin', 86, 23).foe('axeknight', 88, 23).foe('cultist', 90, 23);
+    K.foe('gremlin', 32, 48);
     r.debut = 'gearspider';
-    r.calm = [[1, 2, 32, 23], [92, 2, 118, 23], [36, 30, 80, 48], [100, 30, 118, 48]];   // under the race head's grating; under the charging stair's trap; the loam mill's trap; the stair's foot
+    r.calm = [[1, 2, 118, 23], [36, 30, 80, 48], [100, 30, 118, 48]];   // under the race head's grating; under the charging stair's trap; the loam mill's trap; the stair's foot
   },
   // The Charging Stair: the shaft round the furnace stack, its charging platforms corbelled out of the brick at each
   // door: the furnace house's at the foot (the trap up from the hub beside it), the scrap store's and a bricked-up
   // charging door's at the deck, the core ovens' trap at the head. Nothing waits on the stair.
   foundry_6b(r, K) {
     F(K, 'fo_floor_charcoal', 'fo_ceil_smoke_hood', 'fo_firebrick_vault'); K.air(1, 2, 38, 47);
-    zigW(K, 2, 48, 23, 8);   // the floor up to the deck: a brick bench of eight steps against the stack, the flight back east up through its boards
+    K.solid(1, 33, 9, 47).down(10, 33, 15).up(8, 32, 10);   // the floor up to the deck: the long charging flight west up to the pier at the stack's foot, a short one back east up through its boards
     K.solid(1, 12, 7, 23);   // the charging bay: the brickwork under the bricked-up charging door, a jump off the flight
     lip(K, 17, zigW(K, 8, 23, 2, 7), 1);   // the deck up to the core ovens' trap: a bench of seven up the bay's flank, the flight back east
     deck(r, K, 1, 38, 23, 'fop_charging_platform');
     K.wall('fo_firebrick_vault', 0, 0, 39, 49, 0.7).band('par_charging_stage', 1, 38, 47, { dim: 0.42 }).band('par_sil_stack', 1, 38, 22, { dim: 0.48 });
-    K.prop('bgobj/fob_great_stack', 20, 48, { dim: 0.3 }).prop('sf_pig_crib', 14, 48).prop('sf_tin_barrow', 30, 23).prop('extras/ex_glaze_runs', 8, 38).prop('extras/ex_tie_rod', 26, 12);
+    K.prop('bgobj/fob_great_stack', 20, 48, { dim: 0.3 }).prop('sf_pig_crib', 14, 48).prop('sf_tin_barrow', 30, 23).prop('extras/ex_glaze_runs', 30, 38).prop('extras/ex_tie_rod', 26, 12);
     K.candles(48, 34); K.candles(23, 34);
     r.calm = [[1, 2, 38, 48]];
   },
@@ -176,13 +179,13 @@ const ROOM = {
   // pouring hole comes down and a purse was left. An ember bat in the crane's bridge, the first of them.
   foundry_hall(r, K) {
     F(K, 'fo_floor_pit_sand', 'fo_ceil_crane_beams', 'fo_firebrick_vault', OAK); K.air(1, 2, 78, 72);
-    K.solid(22, 70, 23, 72).solid(45, 70, 46, 72); r.liquids.push({ kind: 'lava', x0: 24, y0: 70, x1: 44, y1: 72 });   // the casting pit's kerbs and the melt
-    K.plat(27, 29, 66, 'fop_ladle_bail').plat(33, 35, 66, 'fop_ladle_bail').plat(39, 41, 66, 'fop_ladle_bail');   // the ladles over the pit
+    K.solid(22, 70, 23, 72).solid(45, 70, 46, 72).air(24, 73, 44, 74); r.liquids.push({ kind: 'lava', x0: 24, y0: 74, x1: 44, y1: 74 });   // the casting pit sunk in the floor between its kerbs, the melt in it
+    K.plat(27, 29, 67, 'fop_ladle_bail').plat(33, 35, 67, 'fop_ladle_bail').plat(39, 41, 67, 'fop_ladle_bail');   // the ladles over the pit: kerb, three hops, kerb
     wallE(K, 78, 73, 48, 12);   // the floor up to the east runway: east onto a corbel, back west up through its rail
     deck(r, K, 56, 78, 48, 'fop_crane_runway'); K.plat(1, 14, 48, 'fop_crane_runway');   // the runways
     for (const x of [48, 36, 24]) r.rings.push({ x: x * TILE + 8, y: 40 * TILE });   // the crane's hooks
     K.wall('fo_crane_timber', 0, 0, 79, 74, 0.7).wall('fo_firebrick_glaze', 1, 50, 78, 72, 0.66).band('par_casting_floor', 1, 78, 72, { dim: 0.42 }).band('par_far_hall', 1, 78, 47, { dim: 0.46 });
-    K.prop('bgobj/fob_casting_pit', 34, 73, { dim: 0.22 }).prop('bgobj/fob_travelling_crane', 35, 48, { dim: 0.28 }).prop('large/lg_pouring_basin', 34, 70).prop('sf_skimmer_tub', 12, 73).prop('sf_rope_reel', 54, 73)
+    K.prop('bgobj/fob_casting_pit', 34, 73, { dim: 0.22 }).prop('bgobj/fob_travelling_crane', 35, 48, { dim: 0.28 }).prop('large/lg_pouring_basin', 34, 74).prop('sf_skimmer_tub', 12, 73).prop('sf_rope_reel', 54, 73)
       .prop('sf_bell_sledge', 72, 73).prop('extras/ex_kerb_end', 21, 73).prop('extras/ex_kerb_end', 47, 73).prop('extras/ex_rail_stop', 74, 48).prop('extras/ex_rail_stop', 2, 48).prop('sw_signal_bell', 6, 40).prop('sf_handbell_bench', 8, 48);
     K.hang('large/lg_crucible_ladle', 62, 2).hang('sc_crane_ladle', 18, 2).hang('sc_tackle', 70, 2);
     K.candles(73, 4, 16, 52, 70); K.candles(48, 60, 74);
@@ -192,19 +195,23 @@ const ROOM = {
     r.debut = 'lanternbat';
     r.calm = [[1, 56, 46, 73], [42, 56, 64, 73], [1, 2, 20, 48], [70, 40, 78, 48]];   // the wayring's door; the trap up from the founders' hall; the pouring hole's runway; the secret's door
   },
-  // The calm before the lord. The Founders' Hall: the founders' gallery the length of the hall (the casting hall's trap
-  // over it at the east end, the test house's door and the Mirrors' passage at its ends), a stair down from it to the
-  // floor, where the bell-founder's arch stands over the font, and the Forge Tyrant's door. Nothing lives here.
+  // The calm before the lord. The Founders' Hall: the founders' gallery along the west (the test house's door) and the
+  // grand stair, one flight from its end down to the founders' dais, where the font stands under the bell-founder's arch;
+  // the dais's own steps down to the Forge Tyrant's door. Over the stairwell, the casting hall's trap comes down by a
+  // landing stair to a gallery in the middle; the east gallery (the Mirrors' passage) looks down a well onto the dais.
+  // Nothing lives here.
   foundry_6k(r, K) {
     F(K, 'fo_floor_spatter', 'fo_ceil_bellframe', 'fo_bronze_panels', OAK); K.air(1, 2, 78, 47);
-    zigE(K, 30, 48, 23);   // the floor up to the gallery: a plinth east, the flight back west up through its boards
-    lip(K, 48, zigW(K, 35, 23, 2), 1);   // the gallery up to the casting hall's trap: a plinth west, the flight back east
-    deck(r, K, 1, 78, 23, 'fop_bellframe_beam');   // the founders' gallery
+    K.solid(52, 44, 64, 47).down(65, 44, 4, 47);   // the founders' dais, and its steps down east to the Tyrant's door
+    K.down(32, 23, 21);   // the grand stair: from the west gallery's end down to the dais, the font at its foot
+    K.up(44, 22, 10).plat(54, 59, 13, LIP).down(49, 2, 11);   // the middle gallery up to a landing, back west to the trap
+    lip(K, 48, 49, -1);
+    K.plat(1, 31, 23, 'fop_bellframe_beam').plat(37, 44, 23, 'fop_bellframe_beam').plat(54, 78, 23, 'fop_bellframe_beam');   // the galleries
     K.wall('fo_bronze_panels', 0, 0, 79, 49, 0.7).band('par_inscription_shop', 1, 78, 47, { dim: 0.42 }).band('par_test_frame', 1, 78, 22, { dim: 0.46 });
-    K.prop('bgobj/fob_founders_arch', 56, 48, { dim: 0.18 }).prop('sf_drying_devil', 23, 48).prop('sf_wax_bench', 40, 48).prop('sf_drafting_desk', 70, 48).prop('extras/ex_bronze_column', 46, 48).prop('extras/ex_bronze_column', 66, 48)
-      .prop('large/lg_clapper_rack', 21, 23).prop('sf_alloy_scale', 10, 23).prop('sw_calipers', 48, 17).prop('extras/ex_chalk_drawing', 20, 40);
-    K.candles(48, 50, 62, 74); K.candles(23, 22, 40);
-    K.ent('save', 56, 48, { id: r.id });
+    K.prop('bgobj/fob_founders_arch', 58, 44, { dim: 0.18 }).prop('sf_drying_devil', 23, 48).prop('sf_wax_bench', 40, 48).prop('sf_drafting_desk', 72, 48).prop('extras/ex_bronze_column', 53, 44).prop('extras/ex_bronze_column', 63, 44)
+      .prop('large/lg_clapper_rack', 21, 23).prop('sf_alloy_scale', 10, 23).prop('sw_calipers', 66, 17).prop('extras/ex_chalk_drawing', 20, 40);
+    K.candles(48, 20, 44, 74); K.candles(44, 55, 61); K.candles(23, 22, 40);
+    K.ent('save', 58, 44, { id: r.id });
   },
   // The Test House: the great bell hung dead in its oak test frame on the striking stage, the signal bells on the walls.
   // West, the runner's east bank; east, the founders' gallery. The first time, the bells are silent and the foundry's
@@ -220,7 +227,7 @@ const ROOM = {
     const bell = (x, y, ref) => ({ x: x * TILE + 8, y: y * TILE, ref });
     r.scen = { type: 'toll', title: 'THE TRIAL', text: 'THE TEST BELLS ARE SILENT, AND THE FOUNDRY\'S GUARD IS COMING. RING EVERY BELL BEFORE THE HOUR.', note: 'RING THE TEST BELLS', won: 'THE TRIAL IS RUNG', lateTitle: 'THE HOUR IS STRUCK',
       bells: [bell(20, 20, 'large/lg_test_bell_frame'), bell(6, 22, 'scenery/sw_signal_bell'), bell(34, 22, 'scenery/sw_signal_bell')], time: 1500,
-      pool: ['axeknight', 'gremlin', 'axeknight'], points: [P(9, 23), P(30, 23), P(20, 20)], max: 3, every: 130, late: [at('axeknight', 8, 23), at('flailknight', 32, 23)] };
+      pool: ['axeknight', 'gremlin', 'axeknight'], points: [P(9, 23), P(30, 23)], max: 3, every: 130, late: [at('axeknight', 8, 23), at('flailknight', 32, 23)] };
   },
   // The Cooling Pit and the Molten Runner: the runner still carries the furnaces' melt east under the casting floor, in
   // its trough under a low brick culvert (too low to leap, too long to jump: only the Ember Ward wades it). West of it the
@@ -307,6 +314,7 @@ const ROOM = {
     K.candles(48, 12); K.candles(23, 8, 30);
     K.foe('drakeshaman', 21, 48);   // at the tower's foot, alone: the first
     K.foe('imp', 20, 6);   // up in the bell frame, asleep till he climbs
+    K.ent('chest', 12, 23, { item: 'gold', id: r.id });   // on the first lift, by the core ovens' door
     r.debut = 'drakeshaman';
     r.calm = [[1, 2, 38, 48]];   // three doors in a tower a screen wide: the shaman and the imp alone
   },
