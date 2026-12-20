@@ -59,16 +59,6 @@ const galleries = {
     const chest = r.ents.find(e => e.type === 'chest' && e.x === 92 * TILE + 8);
     if (chest) chest.y = 13 * TILE;
   },
-  // A sentry's way back onto the archer gallery from the east.
-  approach_5(r, ledge, prop) {
-    ledge(43, 47, 18, 'app_pavise_deck');
-    ledge(50, 54, 20, 'app_guard_pier');
-    prop('bgobj/apb_retaining_arches', 37, 23, 0.46);
-    prop('extras/ex_kerb_bollard', 52.5, 23, 0.15);
-    prop('sf_shield_stake', 45, 18);
-    prop('sf_banner_pole', 56, 23);
-  },
-
   // Aqueduct. A high lock beam keeps the hatch below the sluice clear.
   aqueduct_33(r, ledge, prop) {
     ledge(10, 16, 18, 'mossy_corbel');
