@@ -3,6 +3,7 @@
 // (and, where it has too few of its own, the area's rank and file) stood on the room's real floors and ledges, in knots
 // of one to three with air between the knots, the bowmen and casters on the short high ledges, the fliers over the open
 // floor, the things that hang under a vault. Nothing is stood, flown or hung in the safe pocket of a doorway or a hatch
+// (a floor hatch he comes up through has a doorway's, along its whole mouth, and the bowmen are kept off its line)
 // (nor at the foot or on a landing of the stair that climbs to a hatch), by a font, a wayring, a townsman or a machine,
 // on a chest, in water, on top of a foe the design placed, or close about a big one it named. Seeded by the room's
 // id: the same garrison every visit, in the game, the checkers and the room editor alike (it is part of what the room's
@@ -47,7 +48,8 @@ function hatchStairs(r) {
     for (let k = 0; f && k < 12; k++) {
       // the floor its foot stands on: a landing if the head of the next flight down is on it, else the stair's foot
       const ly = f.fy + 1; let next = null;
-      for (let dx = 1; dx <= 12 && !next; dx++) for (const s of [-1, 1]) { const x = f.fx + s * dx; if (x < 1 || x > W - 2) continue; if (slope(x, ly) && at(x, ly - 1) === T.AIR) { const g = flight(x, ly); if (g.hy === ly && g.fy > ly) { next = g; break; } } }
+      // (dx 0: a stair laid like src/stairs.js's, each flight's head straight under the foot of the one over it)
+      for (let dx = 0; dx <= 12 && !next; dx++) for (const s of [-1, 1]) { const x = f.fx + s * dx; if (x < 1 || x > W - 2) continue; if (slope(x, ly) && (dx === 0 || at(x, ly - 1) === T.AIR)) { const g = flight(x, ly); if (g.hy === ly && g.fy > ly) { next = g; break; } } }
       if (!next) { out.push([f.fx, ly]); break; }
       out.push([(f.fx + next.hx) / 2, ly]); f = next;
     }
@@ -71,6 +73,10 @@ export function garrison(r) {
   // ---- what is kept clear
   const doors = (r.doors || []).map((d) => [Math.round(d.x / TILE), Math.round((d.y + d.h) / TILE)]);
   const hatches = (r.links || []).filter((l) => l.dir === 'N' || l.dir === 'S').map((l) => [l.i * 40 + l.hx + 2.5, l.dir]);
+  const mouths = (r.links || []).filter((l) => l.dir === 'S').map((l) => [l.i * 40 + l.hx, l.i * 40 + l.hx + 5, H - 2]);   // [x0, x1, floor row]
+  // can a shot from (x, y) (tiles, the floor stood on) reach the middle of a floor hatch's mouth? (nothing solid on the line)
+  const seesMouth = (x, y) => mouths.some(([a, b, my]) => { const tx = (a + b) / 2 + 0.5, ty = my - 1.5, sx = x + 0.5, sy = y - 1.5, n = Math.ceil(2 * Math.hypot(tx - sx, ty - sy));
+    for (let i = 1; i < n; i++) if (at(Math.floor(sx + ((tx - sx) * i) / n), Math.floor(sy + ((ty - sy) * i) / n)) === T.SOLID) return false; return true; });
   const traps = [];   // a trap flush in a floor inside the room: he comes up or down through it
   for (let y = 4; y < H - 2; y++) for (let x = 1; x < W - 1; x++) if (at(x, y) === T.PLAT && at(x - 1, y) === T.SOLID) { let b = x; while (at(b + 1, y) === T.PLAT) b++; if (at(b + 1, y) === T.SOLID && b - x < 9) traps.push([(x + b) / 2, y]); x = b; }
   const stairs = hatchStairs(r);   // the foot and the landings of each stair up to a hatch in the vault
@@ -86,18 +92,23 @@ export function garrison(r) {
   const debut = [].concat(r.debut || []), intro = [...r.spawns, ...sentries].filter((e) => debut.includes(e.kind)).map((e) => [e.x / TILE, e.y / TILE]);
   // How wide the pockets are. 0: as the room's count was first worked out (it keeps that count); 1: the pockets the fill
   // stands its foes outside of; 2: the same, but the fill may come closer to a big foe the design named; 3: and a room a
-  // screen wide that is still short of its count keeps POCKET_TIGHT at its doorways (4, the last: as at 0)
-  const pocketAt = (lv) => (lv === 0 ? (W <= 40 ? POCKET0_SMALL : POCKET0) : W <= 40 ? (lv >= 3 ? POCKET_TIGHT : POCKET_SMALL) : POCKET);
+  // screen wide that is still short of its count keeps POCKET_TIGHT at its doorways; 4 and 5: as 3, but a floor hatch's
+  // mouth keeps only as much as a doorway did at 0, then four tiles; 6: as at 0, four tiles of the mouth kept; 7, the
+  // last: as at 0. The doorways are given up last.
+  const pocketAt = (lv) => (lv === 0 || lv >= 6 ? (W <= 40 ? POCKET0_SMALL : POCKET0) : W <= 40 ? (lv >= 3 ? POCKET_TIGHT : POCKET_SMALL) : POCKET);
+  const mouthAt = (lv) => (lv === 0 || lv === 7 ? 0 : lv <= 3 ? pocketAt(lv) : lv === 4 ? (W <= 40 ? POCKET0_SMALL : POCKET0) : 4);
   const clear = (x, y, lv = 1) => {
-    const pocket = pocketAt(lv);
+    const pocket = pocketAt(lv), mouth = mouthAt(lv);
     for (const [dx, dy] of doors) if (Math.abs(x - dx) < pocket && Math.abs(y - dy) <= POCKET_UP) return false;
     for (const [hx, dir] of hatches) if (Math.abs(x - hx) < 5 && (dir === 'N' ? y < 25 : y > H - 9)) return false;
+    // a hatch he comes up through (a floor hatch: 'S') is a way in like a doorway: its whole mouth gets a doorway's pocket
+    for (const [a, b, my] of mouths) if (Math.max(a - x, x - b, 0) < mouth && Math.abs(y - my) <= POCKET_UP) return false;
     for (const [tx, ty] of traps) if (Math.abs(x - tx) < 5 && y >= ty - 1 && y <= ty + 12) return false;
     for (const [tx, ty] of things) if (Math.abs(x - tx) < 11 && Math.abs(y - ty) <= 6) return false;
     for (const [tx, ty] of small) if (Math.abs(x - tx) < 2.5 && Math.abs(y - ty) <= 3) return false;
     for (const [tx, ty] of lords) if (Math.abs(x - tx) < 8 && Math.abs(y - ty) <= 5) return false;
     for (const b of r.bars || []) if (x >= b.x0 - 3 && x <= b.x1 + 3 && y >= b.y0 - 1 && y <= b.y1 + 2) return false;
-    if (lv === 0) return true;
+    if (lv === 0 || lv >= 6) return true;
     for (const [sx, sy] of stairs) if (Math.abs(x - sx) < STAIR && Math.abs(y - sy) <= POCKET_UP) return false;
     if (lv < 2) for (const [tx, ty] of named) if (Math.abs(x - tx) < 8 && Math.abs(y - ty) <= 5) return false;
     for (const [tx, ty] of intro) if (Math.abs(x - tx) < DEBUT && Math.abs(y - ty) <= DEBUT_UP) return false;
@@ -138,7 +149,9 @@ export function garrison(r) {
     // a flier or a thing that hangs is where it is, not where the floor under it is: the pockets are measured from there
     // too; and a fast one is kept further off a doorway, whatever it stands, flies or hangs on
     const fastNear = (x, y) => doors.some(([dx, dy]) => Math.abs(x - dx) < POCKET_FAST && Math.abs(y - dy) <= POCKET_UP);
-    const near = (x, y, fast) => L > 0 && L < 4 && (!clear(x, y, L) || (fast && fastNear(x, y)));
+    // and a bowman or a caster with a clear line to a floor hatch's mouth is kept as far off it as the fast are
+    const shotNear = (x, y) => L > 0 && L < 4 && mouths.some(([a, b, my]) => Math.max(a - x, x - b, 0) < POCKET_FAST && Math.abs(y - my) <= POCKET_FAST) && seesMouth(x, y);
+    const near = (x, y, fast) => L > 0 && L < 6 && (!clear(x, y, L) || (fast && fastNear(x, y)));
     // one foe at a column of a run: the kind that suits the ground, stood as its kind stands
     const stood = (q, x) => {
       if (far(x, q.y) < 3.2) return false;
@@ -150,10 +163,11 @@ export function garrison(r) {
         if (w === 'ceiling') { for (let s = q.y - 5; s >= Math.max(1, q.y - 15); s--) if (at(x, s) === T.SOLID) return at(x, s + 1) === T.AIR && !near(x, s + 1, fast) && !near(x, s + 1 + Math.ceil(K.h / TILE), fast); return false; }
         if (w === 'air') return open(x, q.y - 7, q.y - 4) && !near(x, q.y - 4, fast) && !near(x, q.y - 5, fast);
         if (fast && fastNear(x, q.y)) return false;
+        if (RANGED.test(id) && shotNear(x, q.y)) return false;
         return perch ? RANGED.test(id) || len >= 5 : len >= (loose ? 3 : 5);
       }); if (!k) return false;
       const K = KINDS[k], w = way(K); let kind = k;
-      if (perch && w === 'ground' && !RANGED.test(k)) { const b = pick((id, Kk) => RANGED.test(id) && way(Kk) === 'ground' && !big(Kk)); if (b && R() < 0.75) kind = b; }   // a bowman takes the ledge
+      if (perch && w === 'ground' && !RANGED.test(k)) { const b = pick((id, Kk) => RANGED.test(id) && way(Kk) === 'ground' && !big(Kk) && !shotNear(x, q.y)); if (b && R() < 0.75) kind = b; }   // a bowman takes the ledge
       const w2 = way(KINDS[kind]);
       if (w2 === 'ceiling') { let s = q.y - 5; while (at(x, s) !== T.SOLID) s--; put(kind, x, s + 1); held.push([x, q.y - 6]); }
       else if (w2 === 'air') { put(kind, x, q.y - 4 - Math.floor(R() * 2)); held.push([x, q.y - 4]); }
@@ -174,9 +188,9 @@ export function garrison(r) {
     if (lv > 0 && n > 0) {
       for (const i of tried.reverse()) held.splice(i, 1);
       loose = true;
-      for (; L <= 4 && n > 0; L++) {
+      for (; L <= 7 && n > 0; L++) {
         if (L === 3 && W > 40) continue;
-        if (L > lv) runs = cut(L === 4 ? 0 : L);   // 4: a room with no floor left outside its pockets for the count it was given stands the rest where they first stood
+        if (L > lv) runs = cut(L);   // 7: a room with no floor left outside its pockets for the count it was given stands the rest where they first stood
         const used = new Set();
         for (let guard = 0; n > 0 && guard < 60; guard++) {
           let best = null, bs = 0;
