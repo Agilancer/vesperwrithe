@@ -376,7 +376,7 @@ const KINDS = {
     A.hang = { loop: true, frames: four((i) => kf(5, { k: i / 4 })) };
     A.drop = { frames: [kf(4, { k: 0.2, legs: 0 }), kf(4, { k: 0.5, legs: 1, rear: 0.6 })] };
     A.idle = { loop: true, frames: four((i) => kf(5, { k: i / 4, legs: 1 })) };
-    A.walk = { loop: true, frames: four((i) => kf(4, { k: i / 4, legs: 1, step: [2, 0, -2, 0][i] }, { adv: 3 })) };
+    A.walk = { loop: true, frames: four((i) => kf(4, { k: i / 4, legs: 1, gait: i }, { adv: 3 })) };   // the diagonal pairs down two frames, up two
     // the front legs rise, candles flaring (the tell), and stab down
     A.lunge = { hit: [3, 4], box: [4, -30, 24, 30], frames: [kf(6, { k: 0, legs: 1, rear: 0.5 }), kf(10, { k: 0.3, legs: 1, rear: 1 }), kf(3, { k: 0.6, legs: 1, rear: 1 }), kf(3, { k: 0.8, legs: 1, rear: 0, step: 3 }, { adv: 6 }), kf(4, { k: 0.1, legs: 1, step: 2 }), kf(8, { k: 0.4, legs: 1 })] };
     A.hurt = { frames: [kf(3, { k: 0.2, legs: 1, rear: 0.6 }), kf(6, { k: 0.6, legs: 1 })] };

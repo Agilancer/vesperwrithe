@@ -377,5 +377,8 @@ export const CRAFTED = ['starwisp', 'comet'];
 export function bake() {
   const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('fr', PLATE, atlas, meta);
   for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
+  // its shelves once filled to exactly 2048 px (the arts widen every foe pack to 2048, _orders.mjs): packed a pixel
+  // narrower it stays under the limit
+  const build = atlas.build; atlas.build = function () { const w = this.maxW; this.maxW = Math.min(w, 2047); try { return build.call(this); } finally { this.maxW = w; } };
   return { atlas, meta };
 }

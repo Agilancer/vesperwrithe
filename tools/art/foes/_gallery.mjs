@@ -232,11 +232,14 @@ export function chandelierFrame(p) {
     clearFloor(Fr); Fr.finish(); return Fr;
   }
   // down on its arms: the hub rides on four legs, the candles at the knees
-  const T = T0, breath = !st && !re && !sp && !fold && !out ? [0, 0, -1, 0][kq] : 0;
+  const T = T0, gait = p.gait, breath = gait !== undefined ? [0, -1, 0, -1][gait & 3] : !st && !re && !sp && !fold && !out ? [0, 0, -1, 0][kq] : 0;
   const hy = sp ? (sp >= 8 ? -5 : -6) : fold ? -12 : -16 - re * 4 + breath, hb = [sp >= 8 ? -1 : 0, hy];
   const leg = (L, i, sx, far) => {
     const s0 = sx > 0 ? 1 : -1, ph = i === 4 || i === 1 ? st : -st, hip = [hb[0] + s0 * (far ? 2.6 : 3.4), hy + (far ? 1.5 : 3.6)];
     let kn = [sx * 0.85 + ph * 0.6, hy - 5 - (s0 > 0 ? re * 9 : 0)], ft = [sx * 1.3 + ph * 1.6, ph > 0.5 ? -2 : 0];
+    // walking, the diagonal pairs take turns: each is down two frames (sliding 3 px back a frame as the body goes on 3)
+    // and up two, swinging forward to land ahead
+    if (gait !== undefined) { const q = (i === 4 || i === 1 ? gait : gait + 2) & 3, off = [1.5, -1.5, -0.5, 0.5][q], up = q >= 2; kn = [sx * 0.85 + off * 0.6, hy - 5 - (up ? 1 : 0)]; ft = [sx * 1.3 + off, up ? -2 : 0]; }
     if (s0 > 0 && re) ft = [sx * 1.3 + 2 + re * 2, -14 * re];
     if (fold) { kn = [sx * 0.6, hy - 3]; ft = [sx * 0.3, hy + 5]; }
     if (sp) { kn = [sx * (sp >= 8 ? 1.15 : 1.05), sp >= 8 ? -2 : -3 - (far ? 1 : 0)]; ft = [sx * (sp >= 8 ? 1.85 : 1.7) + s0 * 2, -0.6]; if (sp >= 8 && i === 3) { kn = [sx * 0.95, -6]; ft = [sx * 0.7, -9.5]; } }
@@ -300,9 +303,9 @@ export function dressFormFrame(p, o = {}) {
     rod(L, sp([[50, -2.9, 0.9], [47, -6.6, 0.9], [43.4, -7.4, 0.9], [41, -7.0, 0.9]]), MU, { lo: 1, hi: 3 });
     stamp(L, ['gg', 'gg'], { g: GO[3] }, R0(A(35.4, 6.0)), [1, 0]);
     knob(L, A(48.6, 4.8), 2.6, 2.0, WI, 1, 4);
-    for (const [h, n, c] of [[51.2, 4.0, GO[4]], [51.4, 5.8, ST[4]], [41.6, 8.6, RO[4]], [44.4, 7.8, MU[5]], [38.8, 8.0, RO[4]]]) {
+    for (const [h, n, c] of [[50.6, 4.6, RO[4]], [41.6, 8.6, RO[4]], [44.4, 7.8, RO[4]], [38.8, 8.0, RO[4]]]) {
       const a = A(h, n), b = A(h - 0.4, n - 2), hd = A(h + 0.4, n + 1.4);
-      if (h > 50) { L.line(Math.round(a[0]), Math.round(a[1]), Math.round(A(h - 1.6, n)[0]), Math.round(A(h - 1.6, n)[1]), ST[3]); stamp(L, ['c'], { c }, R0(a), [0, 0]); continue; }
+      if (h > 50) { const t = A(h + 1.6, n); L.line(Math.round(a[0]), Math.round(a[1]), Math.round(t[0]), Math.round(t[1]), ST[3]); stamp(L, ['cc', 'dd'], { c, d: RO[2] }, R0(t), [0, 1]); continue; }
       L.line(Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1]), ST[4]); stamp(L, ['cc', 'dd'], { c, d: RO[2] }, R0(hd), [0, 0]);
     }
   });

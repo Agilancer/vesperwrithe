@@ -2,7 +2,7 @@
 // craft (_craft.mjs) on the family's pen and shaded from the one light (upper front), every tone from the master ramps.
 //   Star Wisp   a plump five-pointed star of light, modelled, with a small face (two dark eyes with a glint, a mouth),
 //               four glint spikes and a broken halo that swell and shrink with its pulse. It draws itself small and
-//               bright with its eyes screwed shut (the tell), flashes in a ring of light, and darts with a tail of light behind it; it
+//               bright with its eyes screwed shut (the tell), flashes in a ring of light, and darts with a tail of light and a spark behind it; it
 //               dies breaking into its five points, which fall and go out.
 //   Comet Head  a skull of blue ice in profile (cranium, brow, a socket with a cold lamp of an eye, the nose, the
 //               cheekbone, teeth in both jaws, the jaw chattering open), three icicles swept back off the crown and a
@@ -43,7 +43,7 @@ export function wispDraw(k, p) {
   if (st) k.part(() => {   // the tail of light behind the dart, and two motes shed off it
     const L = k.L, end = [-12 - st * 12, Math.sin(rad(r * 5)) * 1.5];
     rod(L, [[...T(add(c, [-2, 0])), 3.2], [...T(add(c, [end[0] * 0.45, end[1] * 0.5])), 2.2], [...T(add(c, end)), 0.6]], SR, { lo: 1, hi: 4, fn: (x, y, i, t) => clamp(i - Math.floor(t * 2.6), 1, 4) });
-    for (const [dx, dy] of [[-28 - st * 6, -2], [-34 - st * 4, 2]]) stamp(L, MOTE, { a: SR[1], b: SR[2] }, R0(T(add(c, [dx, dy]))), [1, 1]);
+    stamp(L, ['ab', 'bb'], { a: SR[3], b: SR[2] }, R0(T(add(c, [-29 - st * 6, -1]))), [0, 0]);
   });
   k.part(() => { const L = k.L; if (s > 1.1) halo(L, T, c, s); spikes(L, T, c, s, s > 1.1); });
   k.part(() => body(k.L, T, c, r, s, { bright: s < 0.85 || s > 1.1, shut: s < 0.85 }));
@@ -96,6 +96,7 @@ export function cometDraw(k, p) {
     for (const [x, y, a, l] of [[-3.6, -7.8, -150, 5], [-0.6, -8.8, -128, 6], [2.4, -8.4, -110, 4.5]]) { const b = add(c, [x, y]), e = add(b, ray(a), l); rod(L, [[...T(b), 1.5], [...T(add(b, ray(a), l * 0.5)), 0.9], [...T(e), 0.35]], CR, { lo: 2, hi: 5 }); }
     const mj = shape(L, JAW.map((q) => C(J(q))), true); model(L, mj, SN, { lo: 1, hi: 3, depth: 0.8, blur: 1 });
     stamp(L, ['aabaab'], { a: SN[4], b: SN[1] }, R0(C(J([2.8, 3.4]))), [0, 0]);
+    for (const [x, y, a, l] of [[2.0, -7.4, -78, 3.4], [4.2, -6.6, -56, 4], [6.0, -5.2, -34, 3.2]]) { const b = add(c, [x, y]); rod(L, [[...T(b), 1.2], [...T(add(b, ray(a), l)), 0.35]], CR, { lo: 2, hi: 5 }); }   // a brow of ice spurs over the eye
     const mc = shape(L, CRAN.map(C), true); model(L, mc, SN, { lo: 1, hi: 4, depth: 0.9, rim: 1, blur: 1 });
     trace(L, [C([1.4, -5.8]), C([4.2, -5.6]), C([6.2, -4.4])], SN[5]);
     trace(L, [C([1.8, 0.4]), C([3.8, 1.0]), C([5.6, 0.6])], SN[2]);
