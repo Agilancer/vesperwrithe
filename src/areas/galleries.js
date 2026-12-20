@@ -55,19 +55,6 @@ function furnish(r, k, x, y) {
 
 const galleries = {
 
-  // Clock. Climb from the winder up to the high escapement.
-  clock_76(r, ledge) {
-    ledge(9, 14, 17);
-    ledge(17, 24, 12);
-    ledge(27, 31, 16);
-    r.decoClear = (x, y, k) => k === 'winder' || (k === 'wallClock' && x < 20);
-    furnish(r, 'winder', 11, 17);
-    furnish(r, 'bigGear', 21, 12);
-    furnish(r, 'weights', 30, 16);
-    stand(r, 'gargoyle', 23, 21);
-  },
-  clock_6r(r) { stand(r, 'gargoyle', 28); },
-
   // Observatory. A refractor is set against the east lancet.
   observatory_7o(r, ledge) {
     ledge(13, 19, 17);
