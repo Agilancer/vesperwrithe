@@ -13,14 +13,15 @@
 //               each, and they drop.
 // At half his life he roars and tears off his mantle; his eyes burn, the cages all come down at every Fall, and in
 // place of the hook a gibbet cage swings on the end of his chain: heavier, and it breaks on the stones.
+import { lean } from './openings.js';
 import { zap, anchor, frameStart, makeChain, stepChain, nodeSpeed, drawChain, dirIndex, stepBits, drawBits, burst, shock, stepShock } from './_phobos.js';
 
 const TT = 16, NL = 20, SEG = 12, ARM_Y = 11, FIRE = ['#ffc23c', '#f47a18', '#fff3a8'], STONE = ['#24223f', '#353558', '#4c4f76', '#6a7095'], IRONC = ['#141828', '#3a4560', '#5d6c88'];
 const CAGE_COLS = [30, 35, 45, 50];
 
-export default {
+export default lean({
   area: 'chainmarket', id: 'chainmarket', name: 'The Chain Duke', remains: true,
-  hp: 125, atk: 9, def: 1, xp: 300, gold: [120, 220], w: 30, h: 196, armour: true, touch: 0.3,
+  hp: 700, atk: 8, def: 1, xp: 300, gold: [120, 220], w: 30, h: 196, armour: true, touch: 0,
   weak: ['holy'], resist: ['dark'], immune: [],
 
   // the square: the gibbet's arm across the top (a timber ledge 12 rows up), a ledge and a stall's awning on each side
@@ -90,6 +91,7 @@ export default {
     }
     e.x = F.clamp(e.x, 60, F.G.rw - 60);
     stepWhip(e, F);
+    if(e.st==='lash')lashContact(e,F,P2);
     setBox(e);
   },
 
@@ -133,7 +135,7 @@ export default {
     if (tm === 200) { e.st = 'remains'; e.remains = true; }
     // he lies there: nothing more to do (the room keeps him until he is left)
   },
-};
+}, { hide: 0.06, atk: (e) => e.st === "lash" || e.st === "throw" || e.st === "slam" });
 
 // ---------------------------------------------------------------- moves
 function setBox(e) {
@@ -175,13 +177,20 @@ function drawEnd(ctx, e, F, sx, sy) {
   else { const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI - 90, k = Math.max(0, Math.min(8, Math.round(ang / 15) + 4)); F.drawFrame(ctx, e, 'cage' + k, b.x - cx, b.y - cy, false, null); }
 }
 // the end of the chain, as a thing that strikes: a small box round the hook, or the cage hanging under it
-const endBox = (e) => { const b = e.chain.n[e.out]; return e.endKind === 'hook' ? [b.x - 10, b.y - 10, 20, 20] : [b.x - 18, b.y, 36, 60]; };
+// During a throw the hook moves before the links are solved. Its current
+// location is the point stepWhip pins to the end of the chain this tick.
+const endBox = (e) => { const b = e.hook || e.chain.n[e.out]; return e.endKind === 'hook' ? [b.x - 10, b.y - 10, 20, 20] : [b.x - 18, b.y, 36, 60]; };
 
 function lash(e, F, tm, go, P2) {
   const t0 = frameStart(F, e, 3), t1 = frameStart(F, e, 5) + 6;
   if (tm === 4) F.sfx('creak');
   e.sweep = e.at >= t0 && e.at < t1 ? { k: (e.at - t0) / (t1 - t0 - 2) } : null;
   if (e.at === t0) F.sfx('swingHeavy');
+  if (F.done(e)) { e.sweep = null; go('idle', 'idle'); e.cd = P2 ? 10 : 18; }
+}
+// Collision uses this tick's resolved chain, exactly as it will be drawn.
+function lashContact(e,F,P2){
+  const t0=frameStart(F,e,3),t1=frameStart(F,e,5)+6;
   // everything moving fast along the chain strikes
   if (e.at >= t0 && e.at < t1 + 6 && !e.hitOnce) {
     const n = e.chain.n, dmg = Math.round(F.st(e).atk * (P2 ? 1.15 : 1));
@@ -195,7 +204,6 @@ function lash(e, F, tm, go, P2) {
     e.sparks.push({ x: b.x, y: e.fl, t: 0, flip: e.face < 0 }); burst(e.bits, b.x, e.fl - 2, P2 ? 12 : 6, P2 ? STONE : FIRE, { sx: 3, sy: 2.5 });
     if (P2) { shock(e.shocks, b.x, e.fl, 3.5, 40, 14); }
   }
-  if (F.done(e)) { e.sweep = null; go('idle', 'idle'); e.cd = P2 ? 28 : 46; }
 }
 function hurl(e, F, tm, go, P2) {
   const p = F.p, hand = e.handPos || [e.x, e.y - 120];
@@ -218,7 +226,7 @@ function hurl(e, F, tm, go, P2) {
     if (h.back) F.anim(e, 'haul', true);
   } else {
     const dx = hand[0] - h.x, dy = hand[1] - h.y, d = Math.hypot(dx, dy) || 1, sp = 9;
-    if (d < sp + 2) { e.hook = null; go('idle', 'idle'); e.cd = P2 ? 24 : 40; return; }
+    if (d < sp + 2) { e.hook = null; go('idle', 'idle'); e.cd = P2 ? 8 : 16; return; }
     h.x += dx / d * sp; h.y += dy / d * sp;
     if (!e.hitOnce && P2) { const b = endBox(e); if (zap(F, b[0], b[1], b[2], b[3], Math.round(F.st(e).atk * 0.8), h.x)) e.hitOnce = true; }
   }
@@ -233,7 +241,7 @@ function slam(e, F, tm, go, P2) {
     for (const c of hang.slice(0, P2 ? 4 : 2)) { c.st = 'rattle'; c.t = 0; }
   }
   if (e.at > t0 && e.at < t0 + 12 && !e.hitOnce && zap(F, e.x + (e.face > 0 ? 28 : -98), e.y - 44, 70, 44, Math.round(F.st(e).atk * 1.1), e.x)) e.hitOnce = true;
-  if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 30 : 50; }
+  if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 10 : 18; }
 }
 
 // ---------------------------------------------------------------- the square round him

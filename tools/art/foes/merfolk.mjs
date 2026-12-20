@@ -165,4 +165,9 @@ export const KINDS = {
     shots: { spear, splash } },
 };
 
-export function bake() { const { atlas, meta } = bakeFamily(KINDS); return { atlas, meta }; }
+export function bake() {
+  const { atlas, meta } = bakeFamily(KINDS);
+  // The river folk already carry hand-painted scales, gill slits and wet highlights.
+  for (const kind of Object.values(meta.kinds)) kind._relief = false;
+  return { atlas, meta };
+}

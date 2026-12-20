@@ -8,6 +8,8 @@ import {harness} from './_recast.mjs';
 import os from 'node:os';
 import { Pack, Frame, ribbon, dir, add, clamp, lerp, hash, INK, ENV, ZOMBIE, HERO, FD, WHITE,
   tone, lit, seg, bar, ball, spr, stamp, dot, sweep, clipFloor, body, gait, kf, unit, perp, rot, headings, puff, LIGHT } from './_dead.mjs';
+import { model, shape, taper, trace, despeckle, stamp as cstamp } from './_craft.mjs';
+import { pillarFrame, wyrmHead, wyrmBone, wyrmFall } from './_ossuary.mjs';
 
 const B = FD.bone, BO = FD.boneOld, BA = FD.boneAsh, M = FD.marrow, FL = ENV.flame, IR = ENV.iron, WD = ENV.wood, RU = ZOMBIE.rust, SO = FD.soul, GD = ENV.gold;
 const dark = (R, k = 1) => R.map((_, i) => R[Math.max(0, i - k)]);
@@ -798,30 +800,114 @@ KINDS.bonesabre = {
 // ------------------------------------------------------------------------------------------------ off the rig
 // a two-bone limb from root to a foot target (world, y down): the joint bends to `bend`'s side
 const ikp2 = (root, tgt, l1, l2, bend) => { const d = Math.hypot(tgt[0] - root[0], tgt[1] - root[1]) || 0.01, dd = Math.min(d, l1 + l2 - 0.01), ux = (tgt[0] - root[0]) / d, uy = (tgt[1] - root[1]) / d, a = (l1 * l1 - l2 * l2 + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); return { mid: [root[0] + ux * a - uy * h * bend, root[1] + uy * a + ux * h * bend], end: [root[0] + ux * dd, root[1] + uy * dd] }; };
-// ---- Ribcage Cur: a hound's bones on four legs, a long jaw that clacks, a whip of a tail
+// ---- Ribcage Cur: a hound's skeleton, as an anatomist would wire one: the long canine skull (the crest along its
+// crown, the great orbit with the grave-ember in it, the zygomatic arch under it, the muzzle with its fangs) over a
+// mandible hinged on its own, four cervical vertebrae, a spine whose spinous processes stand tall at the withers and
+// lean forward over the loins, a barrel of ribs hung from the thoracic spine to the breastbone with the dark showing
+// between them, the far ribs a step darker behind; the blade of the pelvis, the tail in a whip of shrinking caudals.
+// Forelegs: the scapula lying on the ribs, the humerus back to the elbow, the radius down to the wrist, the pastern and
+// the toes; hind legs: the femur forward to the stifle, the tibia back to the hock with its point, the long metatarsus
+// and the toes. Far limbs a step darker. Drawn with the craft (_craft.mjs): every bone a tapered form with its joint
+// ends swollen, modelled in old bone. Pose (as before): hx, hh (the hip), sx, sh (the withers), arch, hf hn ff fn (the
+// far and near hind and fore feet [x, height]), ha (the skull's heading, dir() deg), neck (deg), jaw (0..3), tail, curlT
+const HB = FD.bone;
+// one bone from a to b (frame pixels): a tapered shaft with its ends swollen into the joints, modelled
+function cbone(L, a, b, w, R, o = {}) {
+  const m = shape(L, taper([[a[0], a[1], w * (o.ka ?? 1.05)], [lerp(a[0], b[0], 0.5), lerp(a[1], b[1], 0.5), w * 0.62], [b[0], b[1], w * (o.kb ?? 0.95)]], 3), false);
+  model(L, m, R, { depth: 0.6, lo: o.lo ?? 1, hi: o.hi ?? 4, blur: 0, rim: o.rim ?? 1, amb: 0.32 });
+  return m;
+}
+// the skull in its own frame: a (along the muzzle), b (up); the mandible hangs from the hinge and opens by `jaw`
+// a dog's skull: the braincase rounded at the back under the crest, the brow, the stop, and the long muzzle tapering
+// to a tip three pixels deep with the jaw shut
+const CSKULL = [[-3.6, 0.6], [-3.2, 2.2], [-1.8, 3.2], [0.4, 3.4], [2.4, 3], [3.8, 2.2], [5.6, 1.6], [7.6, 1.1], [9.4, 0.5], [9.8, -0.3], [9.2, -1], [6.8, -1.2], [4.2, -1.4], [2, -1.8], [0.2, -2.2], [-1.8, -1.8], [-3.2, -0.8]];
+const CJAW = [[-1.6, -1.2], [1.6, -1.8], [8.6, -1.4], [9, -2.2], [7.4, -2.8], [1.6, -3.2], [-1, -2.8]];
+function houndSkull(L, Q, jaw, R, eye, o = {}) {
+  const hinge = [-0.8, -1.6], ja = -jaw * 0.25, J = (q) => { const dx = q[0] - hinge[0], dy = q[1] - hinge[1]; return Q(hinge[0] + dx * Math.cos(ja) - dy * Math.sin(ja), hinge[1] + dx * Math.sin(ja) + dy * Math.cos(ja)); };
+  const jm = shape(L, CJAW.map((q) => J(q)));
+  model(L, jm, dark(R), { depth: 0.6, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.3 });
+  for (let i = 0; i < 4; i++) { const q = J([2.4 + i * 1.6, -1.7]); L.px(Math.round(q[0]), Math.round(q[1]), R[i === 3 ? 5 : 4]); }
+  const lc = J([8, -1.2]); L.px(Math.round(lc[0]), Math.round(lc[1]), R[5]);   // the lower fang
+  const m = shape(L, CSKULL.map((q) => Q(q[0], q[1])));
+  const res = model(L, m, R, { depth: 0.8, lo: 1, hi: 5, gamma: 0.9, blur: 1, rim: 1, amb: 0.3 });
+  const on = (x, y) => m.a(x, y);
+  // the crest along the crown, lit; the zygomatic arch under the orbit
+  trace(L, [Q(-2.4, 3.2), Q(1.2, 3.4)], R[5], { only: on });
+  trace(L, [Q(-0.6, -0.9), Q(3, -0.4)], R[5], { only: (x, y) => on(x, y) && res.f.d(x, y) > 0.5 });
+  // the orbit: a deep socket behind the stop, the ember low in it; the row of teeth; the upper fang
+  cstamp(L, ['.kk', 'kko', 'kkk'], { k: M[1], o: o.dim ? M[2] : eye[1] }, Q(0.2, 1.6), [1, 1], { only: on });
+  for (let i = 0; i < 4; i++) { const q = Q(3.4 + i * 1.5, -1.2); L.px(Math.round(q[0]), Math.round(q[1]), R[i & 1 ? 3 : 5]); }
+  const f0 = Q(7.4, -1.1), f1 = Q(7.6, -2.9); trace(L, [f0, f1], R[5]); const f2 = Q(6.8, -1.2), f3 = Q(6.9, -2.4); trace(L, [f2, f3], R[4]);
+  return m;
+}
 function hound(p) {
-  const F = new Frame(104, 72, 52, 60), T = (q) => F.P(q), R = B, RF = dark(B), arch = p.arch ?? 3;
+  const F = new Frame(104, 72, 52, 60), T = (q) => F.P(q), R = HB, RF = dark(HB), arch = p.arch ?? 3;
   const hip = [p.hx ?? -11, -(p.hh ?? 17)], sh = [p.sx ?? 10, -(p.sh ?? 18)], mid = [(hip[0] + sh[0]) / 2, (hip[1] + sh[1]) / 2 - arch];
-  const leg = (L, root, foot, bend, RR) => { const r = ikp2(root, [foot[0], -foot[1]], 8.5, 9, bend); boneLimb(L, T(root), T(r.mid), 2.4, RR, 1.3, 1.3); boneLimb(L, T(r.mid), T(r.end), 2, RR, 0, 0); const e = T(r.end); dot(L, [e[0] - 1, e[1] - 1], RR[3], 3, 2); dot(L, [e[0] + 1, e[1]], RR[4], 2, 1); };
-  F.part((L) => { let q = hip, a = p.tail ?? 230; for (let i = 0; i < 6; i++) { const nq = add(q, dir(a), 3); bar(L, T(q), T(nq), 2.2 - i * 0.2, R, 3); q = nq; a += p.curlT ?? 8; } }, { sep: INK });
-  F.part((L) => { leg(L, add(hip, [1, 0]), p.hf || [-8, 0], -1, RF); leg(L, add(sh, [-1, 0]), p.ff || [8, 0], 1, RF); }, { sep: B[0] });
-  // spine, ribs hung below the front half, pelvis
+  const spine = (t) => { const a = 1 - t; return [a * a * hip[0] + 2 * a * t * mid[0] + t * t * sh[0], a * a * hip[1] + 2 * a * t * mid[1] + t * t * sh[1]]; };
+  const sj = add(sh, [1.4, 4.6]);   // the shoulder joint, at the front of the chest under the withers
+  // a foreleg: the scapula from the withers to the joint, the humerus back to the elbow, the radius to the wrist, the
+  // pastern and toes; a hind leg: femur, tibia, hock, metatarsus, toes
+  const fore = (L, foot, RR, far) => {
+    const wrist = [foot[0] - 0.6, -foot[1] - 3.4], root = add(sj, far ? [-1.2, 0] : [0, 0]), r = ikp2(root, wrist, 6.6, 7.4, 1);
+    cbone(L, T(add(sh, far ? [-2.4, 0.6] : [-1.6, 0.8])), T(root), 1.5, RR, { ka: 1.4, kb: 1.1, lo: far ? 0 : 1, hi: far ? 2 : 4, rim: far ? 0 : 1 });   // the scapula
+    cbone(L, T(root), T(r.mid), 1.25, RR, { lo: far ? 0 : 1, hi: far ? 2 : 4, rim: far ? 0 : 1 });
+    cbone(L, T(r.mid), T(r.end), 1.05, RR, { lo: far ? 0 : 1, hi: far ? 2 : 4, rim: far ? 0 : 1 });
+    const toe = [foot[0] + 1.8, -foot[1] - 0.6]; cbone(L, T(r.end), T(toe), 0.85, RR, { lo: far ? 0 : 1, hi: far ? 2 : 4, rim: 0 });
+    const e = T(toe); L.rect(Math.round(e[0]) - 1, Math.round(e[1]), 3, 1, RR[far ? 1 : 3]);
+  };
+  const hind = (L, foot, RR, far) => {
+    const hock = [foot[0] - 2.4, -foot[1] - 5.2], root = add(hip, far ? [-0.8, 0.4] : [0, 0.8]), r = ikp2(root, hock, 7.6, 7.2, -1);
+    cbone(L, T(root), T(r.mid), 1.35, RR, { ka: 1.3, lo: far ? 0 : 1, hi: far ? 2 : 4, rim: far ? 0 : 1 });
+    cbone(L, T(r.mid), T(r.end), 1.1, RR, { lo: far ? 0 : 1, hi: far ? 2 : 4, rim: far ? 0 : 1 });
+    const pt = add(r.end, unit(r.mid, r.end), 1.2); cbone(L, T(r.end), T(add(pt, [-0.4, -0.8])), 0.8, RR, { lo: far ? 0 : 1, hi: far ? 2 : 4, rim: 0 });   // the hock's point
+    const toe = [foot[0] + 1.4, -foot[1] - 0.6]; cbone(L, T(r.end), T(toe), 0.9, RR, { lo: far ? 0 : 1, hi: far ? 2 : 4, rim: 0 });
+    const e = T(toe); L.rect(Math.round(e[0]) - 1, Math.round(e[1]), 3, 1, RR[far ? 1 : 3]);
+  };
+  // the tail: caudal vertebrae shrinking along a thin whip that droops toward its end
+  F.part((L) => { let q = add(hip, [-1.4, -0.6]), a = (p.tail ?? 230) + 16; for (let i = 0; i < 7; i++) { const nq = add(q, dir(a), 2.2); cbone(L, T(q), T(nq), 0.78 - i * 0.07, R, { lo: 1, hi: 4 }); q = nq; a += p.curlT ?? 9; } });
+  // the far legs, behind (the far ribs lie straight behind the near ones, so the dark shows between them)
+  F.part((L) => { hind(L, p.hf || [-8, 0], RF, true); fore(L, p.ff || [8, 0], RF, true); });
+  // the spine: a chain of vertebrae, their spinous processes tall over the withers and leaning forward over the loins;
+  // the pelvis's blade; the near ribs, the breastbone
   F.part((L) => {
-    ribbon(L, [T(hip), T(mid), T(sh)], [3, 3, 3], (s, u) => (u % 2.2 < 0.7 ? R[1] : tone(R, 0.6 - s * 0.3)));
-    for (let i = 0; i < 5; i++) { const t = 0.42 + i * 0.13, top = [lerp(hip[0], sh[0], t), lerp(hip[1], sh[1], t) - arch * Math.sin(t * Math.PI)], ln = 5 + Math.sin(t * Math.PI) * 3; ribbon(L, [T(top), T(add(top, [-1.6, ln * 0.6])), T(add(top, [-0.6, ln]))], [1.6, 1.6, 1.3], (s) => tone(R, 0.62 - s * 0.3)); }
-    ball(L, ...T(hip), 3, 2.4, R);
-  }, { sep: INK, sepAll: true });
-  F.part((L) => { leg(L, add(hip, [0, 0.5]), p.hn || [-6, 0], -1, R); leg(L, add(sh, [0, 0.5]), p.fn || [10, 0], 1, R); }, { sep: B[0], sepAll: true });
-  // neck and the long skull, the jaw hung open by p.jaw
+    for (let i = 0; i <= 9; i++) {
+      const t = i / 9, q = spine(t), nx = spine(Math.min(1, t + 0.05)), pv = spine(Math.max(0, t - 0.05)), u = unit(pv, nx), up = [u[1], -u[0]];
+      const c = T(q); L.rect(Math.round(c[0]) - 1, Math.round(c[1]) - 1, 2, 2, R[t > 0.5 ? 3 : 2]);
+      const ph = t > 0.55 ? 2.6 + (t - 0.55) * 4 : 1.6, lean = t > 0.55 ? -0.4 : 0.6;   // tall at the withers, leaning forward over the loins
+      const tip = add(add(q, up, ph), u, lean); trace(L, [T(add(q, up, 0.8)), T(tip)], R[t > 0.55 ? 4 : 3]);
+    }
+    cbone(L, T(add(hip, [2.6, -2.6])), T(add(hip, [-2, 1.6])), 1.6, R, { ka: 1.3, kb: 1, lo: 1, hi: 4 });   // the pelvis: ilium forward, ischium back
+    for (let i = 0; i < 4; i++) {   // four ribs, a two-pixel gap of dark between each
+      const t = 0.48 + i * 0.145, top = spine(t), ln = 7.4 + Math.sin(((i + 0.5) / 4) * Math.PI) * 2.8;
+      const m = shape(L, taper([[...top, 0.7], [top[0] - 2.6, top[1] + ln * 0.5, 0.62], [top[0] - 1.2, top[1] + ln, 0.5]], 3).map(T), false);
+      model(L, m, R, { depth: 0.45, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.32 });
+    }
+    const st0 = add(spine(0.5), [-1.2, 9.4]), st1 = add(spine(0.94), [-1, 9.8]); trace(L, [T(st0), T(st1)], R[3]);   // the breastbone
+    despeckle(L);
+  }, { sep: INK });
+  F.part((L) => { hind(L, p.hn || [-6, 0], R, false); fore(L, p.fn || [10, 0], R, false); }, { sep: INK });
+  // the neck's four vertebrae up to the skull, and the skull with its jaw
   F.part((L) => {
-    const hq = add(sh, dir(p.neck ?? 140), 6); bar(L, T(sh), T(hq), 3, R, 3);
-    const u = dir(p.ha ?? 100), n = perp(u), up = n[1] < 0 ? n : [-n[0], -n[1]], j = p.jaw || 0, Q = (a, b) => T(add(add(hq, u, a), up, b));
-    const jd = rot(u, (u[0] >= 0 ? 1 : -1) * j * 14), j0 = add(hq, up, -2); ribbon(L, [T(j0), T(add(j0, jd, 9))], [2.4, 1.6], (s) => tone(R, 0.5 - s * 0.2));
-    for (let i = 0; i < 3; i++) dot(L, T(add(add(j0, jd, 4 + i * 2), up, 0.9)), R[4]);
-    ribbon(L, [Q(-3, 1), Q(1, 1.4), Q(6, 0.4), Q(11, -0.6)], [6.4, 6, 4, 3], (s, uu, x, y, nx, ny) => tone(R, lit(s, nx, ny) * 0.9 + 0.08));
-    const e = Q(1.6, 1.4); dot(L, [e[0] - 1, e[1] - 1], M[1], 2, 2); dot(L, e, EMBER[1]); dot(L, Q(9, 0.2), M[1]);
-    for (let i = 0; i < 3; i++) dot(L, Q(5 + i * 2, -1.6), R[4]);
-  }, { sep: INK, sepAll: true });
+    const hq = add(sh, dir(p.neck ?? 140), 6.4);
+    for (let i = 0; i < 4; i++) { const a = add(sh, dir(p.neck ?? 140), 0.6 + i * 1.5), b = add(sh, dir(p.neck ?? 140), 1.9 + i * 1.5); cbone(L, T(a), T(b), 1.45, R, { ka: 1.2, kb: 1.2, lo: 1, hi: 4 }); }
+    const u = dir(p.ha ?? 100), n = perp(u), up = n[1] < 0 ? n : [-n[0], -n[1]], Q = (a, b) => T(add(add(add(hq, u, 1), u, a), up, b));
+    houndSkull(L, Q, (p.jaw || 0) * 0.9, R, EMBER);
+    despeckle(L, { keep: (c) => c === EMBER[1] || c === M[1] });
+  }, { sep: INK });
+  clipFloor(F); F.finish(); for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0); return F;
+}
+// its bones come down in a heap: the ribs, the spine lying in a row, the long bones crossed, the skull on its side, its
+// ember going out
+function houndPile(t) {
+  const F = new Frame(104, 72, 52, 60), T = (q) => F.P(q), R = HB, k = t;
+  F.part((L) => {
+    for (const [x, y, a, l] of [[-10, 1.4, 8, 7], [4, 1.2, -14, 7.6], [-3, 2.4, 70, 6], [9, 1.4, 160, 6.4], [-14, 1.2, 120, 5.4]]) { const c = [x * (0.5 + 0.5 * k), -y - 6 * (1 - k)], u = dir(a + 90); cbone(L, T(add(c, u, -l / 2)), T(add(c, u, l / 2)), 1.1, R, { lo: 1, hi: 3 }); }
+  }, { sep: INK });
+  F.part((L) => {
+    for (let i = 0; i < 5; i++) { const x = -6 + i * 2.6, top = [x, -2.6 - 4 * (1 - k) - (i & 1)]; const m = shape(L, taper([[...top, 0.6], [x + 2, top[1] - 2.6 * k - 1, 0.55], [x + 3.6, top[1] + 1.4, 0.45]], 3).map(T), false); model(L, m, R, { depth: 0.4, lo: 1, hi: 4, blur: 0, rim: 1 }); }
+    for (let i = 0; i < 6; i++) { const c = T([-9 + i * 2.2, -1 - (1 - k) * 3]); L.rect(Math.round(c[0]) - 1, Math.round(c[1]) - 1, 2, 2, R[i & 1 ? 2 : 3]); }
+  }, { sep: INK });
+  F.part((L) => { const c = [8 + 3 * k, -3.4 - 8 * (1 - k)], u = dir(96 + (1 - k) * 30), n = perp(u), up = n[1] < 0 ? n : [-n[0], -n[1]], Q = (a, b) => T(add(add(c, u, a), up, b)); houndSkull(L, Q, k > 0.8 ? 2.4 : 1.2, R, EMBER, { dim: k > 0.8 }); despeckle(L, { keep: (cc) => cc === EMBER[1] || cc === M[1] }); }, { sep: INK });
   clipFloor(F); F.finish(); for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0); return F;
 }
 KINDS.bonehound = {
@@ -832,16 +918,16 @@ KINDS.bonehound = {
     // a rotary gallop: gathered, pushed off, stretched out, landed (root motion)
     A.walk = { loop: true, frames: [
       kf(4, { hh: 16, sh: 17, arch: 6, hf: [-2, 0], hn: [1, 2], ff: [4, 3], fn: [1, 0], ha: 96, neck: 120, tail: 210 }, { adv: 3 }),
-      kf(4, { hh: 18, sh: 19, arch: 2, hf: [-14, 1], hn: [-12, 0], ff: [9, 4], fn: [7, 6], ha: 96, neck: 118, tail: 222 }, { adv: 4 }),
+      kf(4, { hh: 18, sh: 19, arch: 2, hf: [-5, 0], hn: [-2, 0], ff: [9, 4], fn: [7, 6], ha: 96, neck: 118, tail: 222 }, { adv: 4 }),   // the hind feet planted where they came down
       kf(4, { hh: 20, sh: 20, arch: -1, hf: [-18, 6], hn: [-16, 4], ff: [20, 4], fn: [18, 2], ha: 92, neck: 112, tail: 236, jaw: 1 }, { adv: 4 }),
-      kf(4, { hh: 18, sh: 17, arch: 1, hf: [-10, 5], hn: [-6, 6], ff: [14, 0], fn: [12, 1], ha: 100, neck: 124, tail: 226 }, { adv: 3 }),
+      kf(4, { hh: 18, sh: 17, arch: 1, hf: [-10, 5], hn: [-6, 6], ff: [14, 0], fn: [4, 0], ha: 100, neck: 124, tail: 226 }, { adv: 3 }),   // the near fore down first, under it; the far fore landing ahead
     ] };
     // hackles up, rump high, head low, jaw wide (the tell); then the spring and the snap
     A.leap = { frames: [
       kf(6, { hh: 18, sx: 9, sh: 13, arch: 1, hf: [-8, 0], hn: [-6, 0], ff: [8, 0], fn: [11, 0], ha: 86, neck: 104, jaw: 2, tail: 200 }), kf(10, { hx: -12, hh: 19, sx: 8, sh: 11, arch: 0, hf: [-9, 0], hn: [-7, 0], ff: [9, 0], fn: [12, 0], ha: 84, neck: 100, jaw: 3, tail: 196 }),
       kf(4, { hx: -10, hh: 22, sx: 11, sh: 25, arch: -2, hf: [-20, 12], hn: [-17, 10], ff: [16, 18], fn: [20, 16], ha: 100, neck: 116, jaw: 3, tail: 240 }),
       kf(12, { hx: -10, hh: 22, sx: 11, sh: 22, arch: -3, hf: [-21, 10], hn: [-19, 9], ff: [19, 12], fn: [22, 10], ha: 92, neck: 108, jaw: 3, tail: 244 }),
-      kf(4, { hh: 14, sh: 14, arch: 5, hf: [-6, 0], hn: [-3, 0], ff: [9, 0], fn: [13, 0], ha: 84, neck: 104, jaw: 0, tail: 210 }), kf(8, { ha: 104, neck: 126 }),
+      kf(4, { hh: 14, sh: 14, arch: 5, hf: [-6, 0], hn: [-3, 0], ff: [9, 0], fn: [13, 0], ha: 84, neck: 104, jaw: 0, tail: 210 }), kf(8, { ha: 110, neck: 130 }),
     ] };
     A.hurt = { frames: [kf(3, { hx: -12, hh: 16, sx: 8, sh: 20, arch: 5, ha: 140, neck: 160, jaw: 2, tail: 180 }), kf(7, { ha: 120, neck: 140, jaw: 1 })] };
     // jump: bunched on all fours, stretched out rising, fore paws reaching down; land: the forequarters take it
@@ -850,90 +936,78 @@ KINDS.bonehound = {
       kf(6, { hx: -11, hh: 19, sx: 11, sh: 23, arch: -2, hf: [-21, 7], hn: [-19, 5], ff: [15, 14], fn: [18, 12], ha: 104, neck: 124, jaw: 2, tail: 242 }),
       kf(6, { hx: -10, hh: 21, sx: 10, sh: 19, arch: 1, hf: [-7, 9], hn: [-5, 8], ff: [12, 3], fn: [15, 2], ha: 94, neck: 114, jaw: 1, tail: 230 }),
     ] };
-    A.land = { frames: [kf(4, { hx: -11, hh: 14, sx: 10, sh: 11, arch: 5, hf: [-9, 0], hn: [-7, 0], ff: [11, 0], fn: [13, 0], ha: 84, neck: 102, jaw: 2, tail: 214 }), kf(6, { hh: 16, sh: 16, ha: 100, neck: 122, tail: 222 })] };
+    A.land = { frames: [kf(4, { hx: -11, hh: 14, sx: 10, sh: 11, arch: 5, hf: [-9, 0], hn: [-7, 0], ff: [11, 0], fn: [13, 0], ha: 84, neck: 102, jaw: 2, tail: 214 }), kf(6, { ha: 110, neck: 130 })] };
 
-    const pile = pileOf(k);
-    A.death = { blink: 30, frames: [kf(3, { hx: -12, hh: 16, sx: 8, sh: 20, arch: 5, ha: 150, neck: 170, jaw: 3, tail: 180 }), kf(4, { hh: 8, sh: 8, arch: 2, hf: [-14, 0], hn: [-10, 0], ff: [18, 0], fn: [22, 0], ha: 80, neck: 90, jaw: 2 }), { dur: 4, F: pile(0.6) }, { dur: 5, F: pile(1) }, { dur: 50, F: pile(1) }] };
+    // it rears, the legs go out from under it, and its bones come down in a heap
+    const heap = [houndPile(0.6), houndPile(1)];
+    A.death = { blink: 30, frames: [kf(3, { hx: -12, hh: 16, sx: 8, sh: 20, arch: 5, ha: 150, neck: 170, jaw: 3, tail: 180 }), kf(4, { hh: 8, sh: 8, arch: 2, hf: [-14, 0], hn: [-10, 0], ff: [18, 0], fn: [22, 0], ha: 80, neck: 90, jaw: 2 }), { dur: 4, F: heap[0] }, { dur: 5, F: heap[1] }, { dur: 50, F: heap[1] }] };
     return A;
   },
 };
 
 // ---- Vertebral Wyrm: a serpent's spine that swims through the air, a horned skull at its head. The game strings
-// the vertebrae along the head's path; every piece is drawn at sixteen headings
+// the vertebrae along the head's path; every piece is drawn at sixteen headings (tools/art/foes/_ossuary.mjs)
 const U16 = (i) => [Math.cos((i / 16) * Math.PI * 2), Math.sin((i / 16) * Math.PI * 2)];
-function wyrmHead(u, jaw) {
-  const F = new Frame(48, 48, 24, 24), n = perp(u), up = n[1] <= 0 ? n : [-n[0], -n[1]], c = [24, 24], R = BO, Q = (a, b) => add(add(c, u, a), up, b);
-  F.part((L) => ribbon(L, [Q(-3, 2.6), Q(-8, 5), Q(-11, 4)], [2.6, 2, 1.2], (s) => tone(R, 0.45 + s * 0.15)), { sep: INK });
-  F.part((L) => { const jd = rot(u, (u[0] >= 0 ? 1 : -1) * jaw * 16), h0 = Q(-2, -2); ribbon(L, [h0, add(h0, jd, 9)], [3, 2], (s) => tone(R, 0.45 - s * 0.2)); for (let i = 0; i < 3; i++) dot(L, add(add(h0, jd, 3 + i * 2), up, 1), R[4]); }, { sep: INK });
-  F.part((L) => {
-    ribbon(L, [Q(-5, 0.8), Q(-1, 1.6), Q(4, 0.6), Q(9, -0.4)], [7, 7.4, 4.6, 3.2], (s, uu, x, y, nx, ny) => tone(R, lit(s, nx, ny) * 0.9 + 0.1));
-    const e = Q(0.4, 1.4); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 3, 2, M[1]); dot(L, e, RED[1]); dot(L, Q(7.6, 0.4), M[1]);
-    for (let i = 0; i < 3; i++) dot(L, Q(3 + i * 2, -1.8), R[4]);
-  }, { sep: INK, sepAll: true });
-  F.part((L) => ribbon(L, [Q(-4, 3), Q(-7, 6.5), Q(-10, 6)], [2.4, 1.8, 1], (s) => tone(R, 0.7 - s * 0.2)), { sep: INK });
-  F.finish({ selout: false }); return F;
-}
-function wyrmBone(u, tail = false) {
-  const F = new Frame(28, 28, 14, 14), n = perp(u), up = n[1] <= 0 ? n : [-n[0], -n[1]], c = [14, 14], R = BO, Q = (a, b) => add(add(c, u, a), up, b);
-  if (!tail) F.part((L) => { for (const s of [-1, 1]) ribbon(L, [Q(0, -1), Q(-1.5 + s * 1.5, -4.5), Q(-3 + s * 2, -6)], [1.6, 1.4, 1], () => R[2]); }, { sep: INK });
-  F.part((L) => { if (tail) { ribbon(L, [Q(2, 0), Q(-4, 0), Q(-9, 0.5)], [3.4, 2.4, 1], (s, uu, x, y, nx, ny) => tone(R, lit(s, nx, ny))); return; } bar(L, Q(0, 0), Q(-2, 5.5), 1.8, R, 4); ball(L, ...Q(0, 0), 3, 2.6, R); dot(L, Q(0.6, 0.6), R[5]); }, { sep: INK, sepAll: true });
-  F.finish({ selout: false }); return F;
-}
 KINDS.boneserpent = { name: 'Vertebral Wyrm', custom: true };
 
-// ---- Skull Pillar: three skulls fused one over another on a column of vertebrae, set on a heap of the rest. Each
-// mouth swells with fire and spits it along the floor; it turns its faces to follow him
-function pillar(p) {
-  const F = new Frame(56, 80, 26, 72), T = (q) => F.P(q), R = BA, eye = p.eye || EMBER, turned = p.face === 1;
-  F.part((L) => { for (const [x, y, a] of [[-8, 2, 20], [7, 2, 160], [-3, 3, 100], [4, 5, 60], [-10, 5, 140]]) { const c = T([x, -y]), u = dir(a); boneLimb(L, add(c, u, -5), add(c, u, 5), 2.4, R, 1.4, 1.4); } }, { sep: INK });
-  F.part((L) => { ribbon(L, [T([0, -6]), T([0, -50])], [5, 4], (s, u) => (u % 3 < 1 ? R[1] : tone(R, 0.6 - s * 0.3))); }, { sep: INK, sepAll: true });
-  for (const [y, w] of [[16, 'b'], [31, 'm'], [46, 't']]) {
-    const jaw = (p.jaw && p.jaw[w]) || 0, glow = (p.glow && p.glow[w]) || 0, ey = glow > 1 ? [FL[4], FL[5]] : glow ? [FL[3], FL[4]] : eye;
-    F.part((L) => { const sk = turned ? SKULL.face : SKULL.level, jw = turned ? JAWF : JAW, q = T([turned ? 0 : -2, -y]); stamp(L, spr(jw.g, PAL(R, ey), 'pj' + ey[1]), jw.at, [q[0], q[1] + 1 + jaw]); stamp(L, spr(sk.g, PAL(R, ey), 'p' + ey[1]), sk.at, q); if (glow > 1 && !turned) for (let i = 0; i < jaw; i++) dot(L, [q[0] + 4 + i, q[1] + 1 + i * 0.5], FL[4 - (i & 1)], 2, 1); }, { sep: INK, sepAll: true });
-  }
-  clipFloor(F); F.finish(); for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0); return F;
-}
+// ---- Skull Pillar: three skulls threaded one over another on an iron stake with neck bones between, set in a cairn of
+// the rest (tools/art/foes/_ossuary.mjs). Each mouth swells with fire and spits it along the floor; it turns its faces
+// to follow him. Its 19 frame names: the rest and two chattering jaws, two of the turn, the kindling, four to a spit,
+// the blow that rocks it and the four of its fall.
 KINDS.bonepillar = {
-  name: 'Skull Pillar', kit: {}, draw: (k, p) => pillar(p),
+  name: 'Skull Pillar', kit: {}, draw: (k, p) => pillarFrame(p),
   anims() {
     const A = {};
-    A.idle = { loop: true, frames: [kf(12, {}), kf(8, { jaw: { t: 1 } }), kf(12, { jaw: { b: 1 } }), kf(8, { jaw: { m: 1 } })] };
-    // the faces come round to the front as it turns to the other side
-    A.turn = { frames: [kf(6, { face: 1 }), kf(4, { face: 1, jaw: { m: 1 } })] };
-    // the sockets kindle, the jaw creaks wide and the fire swells in the mouth (the tell), then it spits
-    const spit = (w) => ({ fire: 4, at: [9, w === 't' ? -45 : -30], frames: [kf(6, { glow: { [w]: 1 } }), kf(6, { glow: { [w]: 1 }, jaw: { [w]: 1 } }), kf(6, { glow: { [w]: 2 }, jaw: { [w]: 2 } }), kf(6, { glow: { [w]: 2 }, jaw: { [w]: 3 } }), kf(4, { jaw: { [w]: 3 } }), kf(8, { jaw: { [w]: 1 } }), kf(6, {})] });
+    A.idle = { loop: true, frames: [kf(12, {}), kf(8, { jaw: { t: 1 } }), kf(12, {}), kf(8, { jaw: { m: 1 } })] };
+    // the faces come round to the front as it turns to the other side: the top one leads, the others follow it
+    A.turn = { frames: [kf(6, { view: { t: 'f' } }), kf(4, { view: { t: 'r', m: 'f', b: 'f' }, jaw: { m: 1 } })] };
+    // every socket kindles; the one that will spit tips back, its jaw creaks wide and the fire swells in its mouth (the
+    // tell); it snaps forward and the fire leaves; it is kicked back with its jaw still wide and the last of the fire in
+    // its mouth (the swell's second drawing again: the pack has no name to spare for another), then the jaw half shuts
+    const K = { glow: { t: 1, m: 1, b: 1 } }, back = (w, n) => (w === 't' ? [0, 0, -n] : [0, -n, -n]);
+    const spit = (w) => ({ fire: 4, at: [9, w === 't' ? -45 : -30], frames: [
+      kf(6, K), kf(6, { glow: { [w]: 1 }, jaw: { [w]: 1 }, tip: { [w]: 10 }, fire: { [w]: 1 }, sw: back(w, 1) }),
+      kf(6, { glow: { [w]: 1 }, jaw: { [w]: 2 }, tip: { [w]: 18 }, fire: { [w]: 2 }, sw: back(w, 2) }),
+      kf(6, { glow: { [w]: 1 }, jaw: { [w]: 3 }, tip: { [w]: 26 }, fire: { [w]: 3 }, sw: back(w, 3) }),
+      kf(4, { glow: { [w]: 1 }, jaw: { [w]: 3 }, tip: { [w]: -8 }, gout: w, sw: back(w, -3) }),
+      kf(8, { glow: { [w]: 1 }, jaw: { [w]: 2 }, tip: { [w]: 18 }, fire: { [w]: 2 }, sw: back(w, 2) }), kf(6, { jaw: { [w]: 1 } })] });
     A.spitTop = spit('t'); A.spitMid = spit('m');
-    A.hurt = { frames: [kf(3, { jaw: { t: 2, m: 2, b: 2 }, eye: [FL[3], FL[4]] }), kf(6, { jaw: { t: 1, m: 1, b: 1 } })] };
+    // a blow rocks the stack on its stake, the jaws gape and the sockets flare; then it stands kindled
+    const H0 = { jaw: { t: 2, m: 2, b: 2 }, glow: { t: 2, m: 2, b: 2 }, sw: [-1, 1, -2], tip: { t: 14, m: -8, b: 6 } };
+    A.hurt = { frames: [kf(3, H0), kf(6, K)] };
+    // its fall: rocked, the stake snaps and the skulls come apart, fall, strike the flags and lie with their lights out
+    A.death = { blink: 30, frames: [kf(4, H0), kf(4, { fall: 1 }), kf(5, { fall: 2 }), kf(4, { fall: 3 }), kf(46, { fall: 4 })] };
     return A;
   },
 };
 
 // ------------------------------------------------------------------------------------------------ bake
+// a repainted kind takes as many frame names as its old painter did, so every later kind keeps its own
+export const CRAFTED = ['bonehound', 'bonepillar', 'boneserpent'];
+const NAMES = { bonehound: 23, bonepillar: 19, boneserpent: 66 };
 export function bake(only = null) {
   const pack = new Pack('foe_bones');
   for (const [id, K] of Object.entries(KINDS)) {
     if (only && id !== only) continue;
     pack.name(id, K.name);
     if (K.custom) continue;
+    const n0 = pack.n;
     const k = K.kit, A = K.anims(k), cache = new Map();
     const render = (fr) => { if (fr.F) return fr.F; const key = JSON.stringify(fr.p); let F = cache.get(key); if (!F) { F = (K.draw || skel)(k, fr.p); cache.set(key, F); } return F; };
     for (const [name, an] of Object.entries(A)) { const { frames, ...extra } = an; pack.anim(id, name, frames.map((fr) => ({ dur: fr.dur, F: render(fr), adv: fr.adv })), extra); }
+    if (NAMES[id] && !only) { if (pack.n - n0 > NAMES[id]) throw new Error(`${id}: ${pack.n - n0} frames, more than the ${NAMES[id]} names it may take`); pack.n = n0 + NAMES[id]; }
   }
-  // the Skull Pillar's fall: the jaws gape, and it comes down in a heap
-  if (!only || only === 'bonepillar') {
-    const pile = pileOf({ bone: BA, eye: EMBER });
-    pack.anim('bonepillar', 'death', [{ dur: 4, F: pillar({ jaw: { t: 3, m: 3, b: 3 }, glow: { t: 1, m: 1, b: 1 } }) }, { dur: 4, F: pile(0.3) }, { dur: 5, F: pile(0.7) }, { dur: 4, F: pile(1, { jit: 2 }) }, { dur: 46, F: pile(1) }], { blink: 30 });
-  }
-  // the Wyrm: its skull (jaw shut, gaping) and vertebrae at sixteen headings, a tail tip; then its fall to pieces
+  // the Wyrm: its skull (jaw shut, gaping) and lengths of spine at sixteen headings, a tail; then its skull's fall. It
+  // takes the 66 names its old painter took: the rest's second frame is the gaping skull, which leaves two for the fall
   if (!only || only === 'boneserpent') {
-    const ix = [...Array(16).keys()];
-    pack.anim('boneserpent', 'idle', [{ dur: 8, F: wyrmHead([1, 0], 0) }, { dur: 8, F: wyrmHead([1, 0], 1) }], { loop: true });
-    pack.anim('boneserpent', 'head', ix.map((i) => ({ dur: 4, F: wyrmHead(U16(i), 0) })), { angles: 16 });
-    pack.anim('boneserpent', 'bite', ix.map((i) => ({ dur: 4, F: wyrmHead(U16(i), 2) })), { angles: 16 });
+    const ix = [...Array(16).keys()], n0 = pack.n, head = ix.map((i) => wyrmHead(U16(i), 0)), bite = ix.map((i) => wyrmHead(U16(i), 2)), down = [wyrmFall(0), wyrmFall(1)];
+    pack.anim('boneserpent', 'idle', [{ dur: 8, F: head[0] }, { dur: 8, F: bite[0] }], { loop: true });
+    pack.anim('boneserpent', 'head', head.map((F) => ({ dur: 4, F })), { angles: 16 });
+    pack.anim('boneserpent', 'bite', bite.map((F) => ({ dur: 4, F })), { angles: 16 });
     pack.anim('boneserpent', 'vert', ix.map((i) => ({ dur: 4, F: wyrmBone(U16(i)) })), { angles: 16 });
     pack.anim('boneserpent', 'tail', ix.map((i) => ({ dur: 4, F: wyrmBone(U16(i), true) })), { angles: 16 });
-    const pile = pileOf({ bone: BO, eye: RED });
-    pack.anim('boneserpent', 'death', [{ dur: 4, F: wyrmHead([1, 0], 2) }, { dur: 4, F: pile(0.4) }, { dur: 5, F: pile(1) }, { dur: 46, F: pile(1) }], { blink: 30 });
+    pack.anim('boneserpent', 'death', [{ dur: 4, F: bite[0] }, { dur: 4, F: down[0] }, { dur: 5, F: down[1] }, { dur: 46, F: down[1] }], { blink: 30 });
+    if (!only) { if (pack.n - n0 > NAMES.boneserpent) throw new Error(`boneserpent: ${pack.n - n0} frames, more than the ${NAMES.boneserpent} names it may take`); pack.n = n0 + NAMES.boneserpent; }
   }
   // missiles: a femur tumbling end over end (eight baked turns); an arrow at sixteen headings; the pillar's spat
   // fire; the cantor's grave-lights; the giant's floor-shock; a puff of bone dust
@@ -943,6 +1017,9 @@ export function bake(only = null) {
   pack.fx('soul', [0, 1, 2, 3].map((i) => puff(20, (L, c) => { ball(L, c[0], c[1], 3.6, 3.6, [SO[1], SO[2], SO[3], SO[4], SO[5]]); for (let j = 0; j < 3; j++) dot(L, add(c, dir(i * 30 + j * 120), 5.4), SO[3]); }, { outline: 1 })), { dur: 4 });
   pack.fx('quake', [0, 1, 2].map((i) => puff(32, (L, c) => { for (let j = 0; j < 5; j++) { const x = c[0] - 8 + j * 4, h = [3, 6, 9, 6, 3][j] - (i === 1 ? 1 : 0) + (j === 2 && i === 2 ? 2 : 0); L.rect(x, c[1] + 8 - h, 3, h, ENV.earth[j === 2 ? 5 : 4]); dot(L, [x, c[1] + 8 - h], BO[4], 2, 1); } }, { oy: 22, outline: 1 })), { dur: 3 });
   pack.keepTones({ boneshield: ['gbreak'], bonespear: ['lunge'] });
+  // the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
+  // specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
+  for (const id of CRAFTED) if (pack.meta.kinds[id]) Object.assign(pack.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
   return { ...pack.bake(), pack };
 }
 

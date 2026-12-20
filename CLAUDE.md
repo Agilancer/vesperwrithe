@@ -9,14 +9,18 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   scaled bitmaps, no single-pixel noise).
 - For enemy art read [the Gallowswood handoff](docs/ENEMY_ART_HANDOFF.md) before editing a shared painter.
   Compare the baked atlases with `node tools/check_enemy_art.mjs <base-revision> <kind> ...` before review
-  (`tools/check_enemy_art_added.mjs` when kinds gain clips: every old clip must stay pixel-identical).
+  (`<kind>.<clip>` for one clip, `shot:<name>` for a missile in an atlas's `shots` table;
+  `tools/check_enemy_art_added.mjs` when kinds gain clips: every old clip must stay pixel-identical).
 - The hero's animations can be re-keyed by hand in the animator (`tools/animator/`, see `docs/ANIMATOR.md`). A `.json`
   with `"format": "vesperwrithe-hero-anim"` is a save from it: apply it with `node tools/anim_import.mjs <file>`, then
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.
-- What stands in a room (library pieces from any area, foes' places, chests and other things) can be moved by hand in the
-  room editor (`edit/`, online at https://agilancer.github.io/vesperwrithe/edit/, see `docs/ROOM_EDITOR.md`). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
+- Any room can be edited by hand in the room editor (`edit/`, online at https://agilancer.github.io/vesperwrithe/edit/, see
+  `docs/ROOM_EDITOR.md`), on its keys 1, 2, 3 (never `/` or `'`): what stands in it (library pieces from any area, its set
+  pieces, furnishings and the area's props, the foes' places and the seed's, chests and other things), its collision, and
+  its background (wall regions, bands, the layers behind, fog, skin, plate). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
   into `src/roomedits.js`, which is laid over each room after its code builds it. Never edit that file by hand, and
-  remember an edited room's lists come from there, not from its area file.
+  remember an edited room's lists, grid and look come from there, not from its area file. `node tools/check_rooms.mjs`
+  opens every room in the game and the editor and must report every room clean.
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`
@@ -58,6 +62,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   are laid out with `kit(r)` and painted from the area's own library (`assets/<area>/`, `src/areakit.js`), parallax
   behind. Look at a whole room with `node tools/overview.mjs <room id> <out.png>`; `node tools/check_castle.mjs` must
   report 0 rooms with a way he cannot reach.
+- **Each district's landmark plate** (`assets/landmarks/<district>.png`: the centrepiece, two wall bays, a pier and two
+  hangings that `src/landmarks.js` sets against the back wall) is being repainted with the atelier
+  (`tools/art/panels/_atelier.mjs`: masonry stone by stone, moulded niches, cloth in folds, leaded glass, the boss forge's
+  sculpting), never from flat circles, stars and polygons. The Keep (`tools/art/panels/keep.mjs`) is the worked example and
+  the only one done; a panel with `panel.atelier = true` owns its plate's cells. Bake with
+  `node tools/art/commissions.mjs <district>`, look with `node tools/art/panels/_sheet.mjs <district> <out dir> [old.png]`.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). A boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
@@ -69,13 +79,18 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   when a third may strike at once. A lord's numbers stay his module's own. A hand-built room's design names the foes
   that hold its set pieces; `garrison()` (`src/garrison.js`) fills the rest of the room behind them (its own kinds, in
   knots, clear of doors, hatches, fonts and wayrings; `DENSITY` foes a screen). Do not thin either out.
-- **A way up is a stair, never a ladder of ledges** (the owner's: "no straight jumping up platforms to go up a level").
+- **A way up is a stair, never a ladder of ledges** (the owner's: "no straight jumping up platforms to go up a level"). A hand-built room's
+  flights are drawn by `src/stairart.js` (their stuff, string, rail, newels, spandrel, piers, landings); see every stair with
+  `node tools/stair_sheets.mjs <out dir> [area|rooms|all]`.
   `src/stairs.js` plans open flights that turn back at landings: `buildRoom` uses it for shafts (stair towers),
   hatches, mezzanines and the dive vestibule, and `unladder()` rebuilds any chain of three or more short ledges in a
   finished room (a turret's winders, a plank ladder) as a stair, as tight to the old footprint as fits. A new room's
   `vice()` or `ladder()` is turned into a stair by that pass: lay the hatch's lip and let it. Keep Gallowswood climbs on
   their branches (`keepLadders` in `src/woods.js`). The pass also skips set pieces and boss arenas.
   Run `node tools/check_woods.mjs` to verify every branch still supports the player.
+  The planner's choices are baked into `src/stairplans.js` (a room reads them when it is built instead of searching,
+  which stalled its entry): after changing a room or the planner, run `node tools/bake_stairs.mjs --write` and commit
+  the table; `node tools/bake_stairs.mjs` must report 0 faults.
 - **Foes stand in fixed places** (`makeSlots` in `src/enemies.js`): held still off screen, back only when the room is
   entered again or after thirty seconds off screen. Do not bring back streaming zones (only a boss calls the dead up).
 - **Foes fight through the choreography layer** on `F` in `src/foes.js` (its header lists it): attack tokens (two melee,
@@ -92,7 +107,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   (add a new proper name to `NAMES` / `PHRASES`), `titled()` as a name. A sign or warning (`G.msg = { text, t: 0, x, y }`)
   is a slip hung in the world over the thing read, never a box across the foot of the screen (his feet and a phone's
   thumbs are there); with a foe near it goes under his feet or to the head of the screen. Things found go through
-  `found()` (`src/magic.js`) onto a card, one at a time; never set a pickup straight into `G.banner`.
+  `found()` (`src/magic.js`) onto a slim tab that drops from the very top edge, in the gap between the HUD and the
+  minimap (`G.get`, one at a time, never over the room); never set a pickup into `G.banner`.
 - **His harness shows on him** (`src/coat.js`, `src/coatfx.js`): every body armour repaints his coat and every pair of
   boots his boots, and never his shape: only the pixels of the coat's, gold's, lining's and boot leather's own ramps are
   repainted, from the cloth map the bake writes beside the hero (`assets/sprites/hero_cloth.png`, `CLOTH` in
@@ -104,16 +120,49 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `node tools/outfit_sheets.mjs <out dir>`, try one with `?coat=<armour id>&boots=<boots id>`. The **Outfit** page of the
   book shows another owned scarf, coat or pair of boots in place of the worn one (its look alone: `save.outfit`,
   `shownId()`), and keeps the air quiet if asked (`outfit.fx`).
+- **Flags out of doors wave** (`src/flags.js`; indoors they hang still): a flag piece of an area library needs a line in
+  its `SPECS` (which pixels are cloth: fly, hang or string); a painter that bakes a flag or banner out of doors into a room
+  or a tileset picture leaves its cloth out while `CLOTH.bare` is set (`tools/art/cloth.mjs`), and the bake cuts it out
+  (`checkCloth` stops the bake if anything else in the picture moved). How a cloth swings is `src/wave.js`: a banner about
+  a lean downwind, its hem never plumb for long (a px every frame, crossing zero), its top fifth still; rows painted with a
+  device shift as one; an edge that meets a staff stays put. A banner's fold is its broad colour's next step DOWN its
+  master ramp (`GROUP.name` in `assets/art.json`; a cloth off the ramps uses its own family), two rows where the shift
+  steps, never below its outline ink, with a lit row a step up only where the painting has that tone. A cloth of ONE broad
+  tone (and a room baked whole) folds once a frame at most: the lowest step clear of the tails and of a device's rows, a
+  crease 2 px in from each edge, thinned to one row over its last 3 px to leeward, no lit row, under 8% of the cloth (a
+  bevel on every step reads as a stack of boxes). Pleated cloth gets no fold, its steps break on the pleats' shadow
+  instead; never shade devices, rims or outlines. No frame may equal the one before it or hang as painted twice running:
+  `node tools/check_flags.mjs` (and the bake) must pass, and the game warns in the console for a strip that breaks it. Film them with `node tools/flag_sheets.mjs <out dir> all` (or room ids;
+  `pieces` for every library piece): each flag's frames at x3 and x1, its play, and its shifts frame by frame.
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
-- **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what
-  to do. `ambush`, `vigil`, `snuff`.
+- **Scenarios** (`src/scenario.js`, `r.scen`; kinds in its header): ambush, vigil, snuff, hunt, kindle, toll, ward, nests,
+  sigils, flight. First visit and one in fifteen after; doors lock red, a notice says what to do, `src/marks.js` marks what
+  is left (on screen and at the edge). Never two sealed rooms side by side, at most four an area:
+  `node tools/check_scen.mjs` must report 0 faults.
 - **Open stairs** (slope tiles with nothing built under them) need no button. `flightAt` in `src/rooms.js` reads each
   flight from the room: a *bridge* (the way between two places: a short way past its foot ends at a wall or a drop) is
   walked onto by itself; a *ledge* (a way runs on under it, or it leads to a door or a thing) is walked under and jumped
   onto like a one-way platform (DOWN + jump drops through); a *landing* (switchback flights) is climbed from its foot,
-  and the flight he just came down is walked under to the next one. Never stop a flight short of its floor or stand
+  and the flight he just came down is walked under to the next one. A *deck* head (`deckHead`: flush in a floor that runs
+  on past it and back over its second step) is walked straight across along that floor; he goes down it by DOWN + jump
+  and up it from its foot as ever. Never stop a flight short of its floor or stand
   a step at its foot.
+- **Arms and familiars** (`docs/ARMS.md`): 1122 weapons built by the grammar in `src/arms.js` (the first forging stays
+  byte-identical; `build2` the second; `upgrade` gives every one an affliction and most an art; `NAMED` the 57 signature
+  arms, `GIFT` their gifts; `unbind` the 22 sworn blades as weapons), twelve afflictions (`src/afflict.js`) that MEET (a
+  blow of one on a foe holding another: scald, ignite, conduct, sunder, purge, wildfire, miasma), nineteen UP+STRIKE arts
+  (`src/techs.js`). Familiars level to 50 and learn their moves as they grow (`src/famkin.js`, `src/familiars.js`); the
+  sworn blades are weapons that fight on their own, drawn at his forty angles (the `famarms` pack), and one grown to
+  level 50 gives him itself to wield (`oath_<id>`, never found or sold). `node tools/check_arms.mjs` and
+  `node tools/test_weapon_slots.mjs` must pass; look with `tools/arms_sheets.mjs`, `tools/arts_sheets.mjs` and
+  `tools/fam_sheets.mjs`.
+- **The folk of Bellmourn** (`src/folk.js`; painted by `tools/art/folk_people.mjs` on the hero's own skeleton, look with
+  `node tools/art/folk_preview.mjs <out.png> [who ...] [clip=walk|all]`): each strolls a beat before his own stall or post
+  (`BEAT`, the baked `walk` clip) and stops for Lord Straker. A trader's greeting is `hello` in `src/vendors.js`; what
+  everyone goes on to say is `CHATTER` in `src/townlines.js` (`node tools/check_town_lines.mjs` must report 0 faults).
+  A balloon hangs where it was said, over the TRADE prompt, and nothing moves it. The town's way ring stands in the
+  market and is awake from the first morning (`newSave`). A stall's name board is `name` in its `stall(...)`.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

@@ -1,3 +1,6 @@
+import {alternate} from './selection.js';
+import {roster} from './covenant.js';
+import {birth} from './canticle.js';
 // One boss for every area, each its own module (src/bosses/<area>.js) with its own art (tools/art/bosses/<area>.mjs,
 // atlas boss_<area>) and, in the generated areas, its own arena. Pure data and behaviour, read by the castle builder in
 // node too: a boss module imports nothing and gets every helper through F (src/foes.js) at run time.
@@ -61,3 +64,5 @@ export const SHAPES = { alpha: [1, 1], cloister: [2, 1], undercroft: [2, 1], cha
 export const BOSSES = {};
 for (const b of [alpha, road, hall, cloister, undercroft, chapel, stacks, lab, aqueduct, ossuary, armoury, conservatory, menagerie, mirrors, foundry, clock, observatory, ramparts, oubliette, keep, spire,
   barbican, cinder, rookeries, chainmarket, wharf, tanners, boneyards, barracks, magesrise, dukesrow, approach]) BOSSES[b.area] = { ...b, boss: true };
+
+if (alternate) for (const design of roster) BOSSES[design.area] = birth(design);

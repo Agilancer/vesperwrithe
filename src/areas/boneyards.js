@@ -122,6 +122,7 @@ const ROOM = {
   // The Old Crypt: under the Bone-Hole. The founders' bier on its dais under the flap, stone coffins in rows under a
   // low slab roof, the old knight who keeps them, and a wall at the west end that is not one.
   boneyards_8(r, K) {
+    r.stairKeep = [[97, 14, 107, 21]];   // the stair up keeps off the founders' bier
     B(K, 'by_ledger_floor', 'by_ceil_crypt_slabs', 'by_flint_galleted'); K.air(1, 2, 118, 22).solid(1, 2, 78, 10);
     K.solid(86, 20, 104, 22); ladder(K, 94, 20);
     K.solid(22, 20, 26, 22).solid(48, 20, 52, 22).plat(30, 44, 17, 'byp_ledger_corbels');   // two coffin plinths and the tomb shelf between them
@@ -140,7 +141,7 @@ const ROOM = {
   boneyards_9(r, K) {
     yard(r, K, 'by_turf_rows', 'by_grave_earth'); K.air(1, 0, 158, 47);
     K.solid(1, 23, 68, 37).solid(1, 0, 48, 4).solid(57, 0, 68, 4); ladder(K, 52, 23);                     // the terrace on its vaults, and the Sexton's tomb
-    K.down(69, 23, 12).solid(81, 35, 88, 36).down(89, 35, 13);   // down to the new rows
+    K.down(69, 23, 12).solid(80, 35, 88, 36).down(89, 35, 13);   // the landing runs under the upper flight's foot   // down to the new rows
     K.plat(124, 140, 42, 'byp_memento_cornice').plat(143, 148, 45, 'byp_ledger_corbels').pole(143.2, 45, 48, RAIL).pole(148.5, 45, 48, RAIL);                  // a table tomb, the mausoleum's roof, a kerb
     night(K, 'par_sil_elms', 'par_sil_headboards');
     K.wall('by_flint_coursed', 0, 0, 5, 49).wall('by_flint_coursed', 154, 0, 159, 49).wall('by_flint_galleted', 6, 38, 68, 49, 0.7).wall('by_yew_mass', 47, 5, 60, 22, 0.6, 1).wall('by_grave_earth', 6, 5, 68, 22, 0.72);
@@ -158,8 +159,8 @@ const ROOM = {
   // from the lodge's flap to the Range's door; one more and the cut tiers of the wall to the postern yard, the far wayring's door at the bottom.
   boneyards_a(r, K) {
     B(K, 'by_duckboards', 'by_ceil_wagon_roof', 'by_flint_galleted'); K.air(1, 2, 38, 72);
-    K.down(6, 36, 12).solid(1, 36, 5, 36).up(6, 35, 13).solid(19, 23, 38, 23); ladder(K, 28, 23);   // the lodge's flap down to the Range's door
-    K.solid(1, 48, 20, 48).down(21, 48, 13).solid(34, 61, 38, 72).solid(28, 64, 33, 72).solid(22, 67, 27, 72).solid(16, 70, 21, 72); trap(r, 8);   // one flight more, and the cut tiers of the retaining wall down to the postern yard
+    K.down(6, 36, 12).solid(1, 36, 5, 36).up(3, 35, 13).solid(16, 23, 38, 23); ladder(K, 28, 23);   // the lodge's flap down to the Range's door: two flights turning on a landing against the west wall, the upper from its far end
+    K.solid(1, 48, 21, 48).down(22, 48, 13).solid(34, 61, 38, 72).solid(28, 64, 33, 72).solid(22, 67, 27, 72).solid(16, 70, 21, 72); trap(r, 8);   // one flight more, and the cut tiers of the retaining wall down to the postern yard
     K.wall('by_flint_galleted', 0, 0, 39, 74, 0.68);
     K.prop('extras/ex_flint_pier', 20, 48, { dy: 0 })
       .prop('sw_watch_lantern', 34, 15).prop('extras/ex_flint_pier', 5, 48, { dy: 0 }).prop('extras/ex_flint_pier', 3, 43, { dy: 0 }).prop('sf_grave_lantern', 16, 48).prop('sf_dig_tools', 13, 73).prop('sf_slate_lean', 36, 61).prop('sf_iron_cross', 30, 64).prop('sf_flint_cairn', 32, 23)
@@ -171,7 +172,7 @@ const ROOM = {
   },
   // The Terrace of Mausolea: the rich dead, over the walk. Two tombs walked over by their roofs, a hoist's cradle
   // between them; the Yew Walk's ladder comes up in its floor, the Pyre House stands at its east end and the bell
-  // tower's door at its west. The first time along it, the rows below come up over the wall until the bell.
+  // tower's door at its west. Quiet: the Pyre House beyond it holds the cold.
   boneyards_b(r, K) {
     yard(r, K, 'by_kerb_terrace', 'by_flushwork_panels'); K.air(1, 0, 118, 22);
     K.solid(35, 20, 37, 22).solid(49, 20, 51, 22).solid(16, 20, 19, 22).solid(20, 17, 34, 22).solid(52, 17, 66, 22).solid(67, 20, 70, 22); hung(K, 39, 47, 15, 'byp_chain_coffin_cradle', 4); trap(r, 88);
@@ -184,34 +185,37 @@ const ROOM = {
       .prop('extras/ex_grave_lantern', 8, 23).prop('extras/ex_grave_lantern', 100, 23).prop('sx_clods', 40, 23).prop('sx_spade_cut', 46, 23);
     K.ent('chest', 62, 17, { item: 'gold', id: r.id }).ent('sign', 12, 23, { text: 'THE TERRACE OF MAUSOLEA.' });
     K.foe('bonewitch', 58, 17).foe('skullknight', 76, 23).foe('risen', 42, 23);
-    r.scen = { type: 'vigil', title: 'HOLD THE TERRACE', text: 'THE ROWS BELOW COME UP OVER THE WALL. HOLD THE TERRACE UNTIL THE BELL.', time: 1500, pool: ['risen', 'gravehound', 'boneguard'], points: [P(10, 23), P(27, 17), P(59, 17), P(100, 23)], max: 3, every: 90 };
   },
   // The Pyre House: the Ashwardens' burning floor under its hood. The cold pyre; the grates and lid-hoists on their
   // chains up the stack to the ash gallery, and what is kept on it.
   boneyards_c(r, K) {
     B(K, 'by_pyre_bed', 'by_ceil_smoke_hood', 'by_pyre_wall'); K.air(1, 2, 38, 47);
     K.solid(22, 45, 36, 47).solid(1, 23, 14, 24);
-    hung(K, 15, 20, 42, 'byp_pyre_grate'); hung(K, 23, 30, 39, 'byp_chain_coffin_cradle'); hung(K, 14, 20, 36, 'byp_pyre_grate');
+    K.down(11, 42, 6).plat(7, 10, 42).up(8, 41, 6); r.stairLands = [[7, 10, 42]];   // up from the ash floor to the first grate, clear of the pyre: two flights turning on a landing
+    hung(K, 23, 30, 39, 'byp_chain_coffin_cradle'); hung(K, 14, 20, 36, 'byp_pyre_grate');
     K.prop('sf_burial_jar', 29, 39);  hung(K, 25, 30, 33, 'byp_chain_lid_hoist'); hung(K, 16, 21, 30, 'byp_pyre_grate'); hung(K, 24, 29, 27, 'byp_chain_lid_hoist'); hung(K, 17, 21, 24, 'byp_pyre_grate');
     K.wall('by_pyre_wall', 0, 0, 39, 49, 0.66).band('par_pyre_interior', 1, 38, 48, { dim: 0.5 });
-    K.prop('large/lg_pyre_stack', 29, 45, { dim: 0.1 }).prop('sf_pyre_faggots', 8, 48).prop('sf_ash_heap', 16, 48).prop('sf_ash_urns', 5, 23).prop('sf_burial_jar', 11, 23).prop('sw_urn_shelf', 8, 18).prop('sw_hand_bell', 3, 42)
+    K.prop('large/lg_pyre_stack', 29, 45, { dim: 0.1 }).prop('sf_pyre_faggots', 8, 48).prop('sf_ash_heap', 19, 48).prop('sf_ash_urns', 5, 23).prop('sf_burial_jar', 11, 23).prop('sw_urn_shelf', 8, 18).prop('sw_hand_bell', 3, 42)
       .prop('extras/ex_pyre_cresset', 37, 40).hang('sc_ember_pot', 34, 2).hang('sc_pall_pole', 8, 25);
     K.candles(48, 3, 20);
     K.ent('chest', 8, 23, { item: 'gold', id: r.id });
     K.foe('necromancer', 30, 45).foe('pestwarden', 15, 48);   // one of the Charnel Watch keeps the burning floor
+    K.ent('brazier', 11, 48, { kindle: true }).ent('brazier', 35, 45, { kindle: true }).ent('brazier', 13, 23, { kindle: true });   // the Ashwardens' braziers: the floor, the pyre's dais, the ash gallery
+    r.scen = { type: 'kindle', title: 'THE COLD PYRE', text: 'THE ASHWARDENS\' FIRES ARE OUT, AND THE DARK COMES IN. KINDLE EVERY BRAZIER.', note: 'KINDLE THE BRAZIERS', won: 'THE PYRE HOUSE BURNS AGAIN', pool: ['boneguard', 'bonewitch', 'boneguard'], max: 3, every: 110 };
   },
   // The Sexton's Bell Tower: three storeys. Two flights and a landing from the terrace's door to the Warden's; the
   // ringers' ladder on up through their floor to the passing bell and what the ringers keep. Its foot has a trap, down onto Lych Row.
   boneyards_d(r, K) {
     B(K, 'by_duckboards', 'by_ceil_wagon_roof', 'by_flint_coursed'); K.air(1, 2, 38, 72);
-    K.up(22, 72, 12).solid(34, 61, 38, 61).down(21, 48, 13).solid(1, 48, 20, 48); trap(r, 8);     // the terrace's door up to the Warden's
-    K.solid(1, 2, 38, 7).solid(1, 23, 9, 23).solid(14, 23, 38, 23).plat(10, 13, 23, BOARD); ladder(K, 10, 48, 23); K.plat(11, 13, 25, RUNG).plat(14, 22, 36, BOARD).pole(22.4, 36, 48, RAIL);   // the ringers' ladder, through the trap of their floor
+    K.up(22, 72, 12).solid(34, 61, 38, 61).down(24, 48, 13).solid(1, 48, 23, 48); trap(r, 8);     // the terrace's door up to the Warden's: the upper flight three tiles along the landing from the head of the lower
+    K.solid(1, 2, 38, 7).solid(1, 23, 8, 23).down(9, 23, 14).plat(10, 13, 23, BOARD).solid(14, 23, 38, 23);   // the ringers' stair, up under the trap of their floor
+    K.up(4, 47, 11).plat(15, 24, 37, BOARD).pole(22.4, 37, 48, RAIL);   // from the terrace door's floor to their half-landing, where the upper flight turns back
     K.wall('by_flint_coursed', 0, 0, 39, 74, 0.68);
     K.hang('sc_bell_beam', 26, 8).prop('sw_hand_bell', 20, 30).prop('sw_lancet', 34, 16).prop('sw_lancet', 12, 12).prop('sw_lancet', 30, 42).prop('sw_tool_rack', 14, 65).prop('sf_coffin_bell', 30, 73).prop('sf_dig_tools', 16, 73)
       .prop('extras/ex_flint_pier', 20, 73, { dy: 0 }).prop('extras/ex_flint_pier', 20, 66, { dy: 0 }).prop('extras/ex_flint_pier', 20, 59, { dy: 0 }).prop('extras/ex_flint_pier', 35, 73).prop('extras/ex_flint_pier', 36.5, 68)
       .prop('sw_watch_lantern', 30, 36).prop('extras/ex_crook_lantern', 36, 56).prop('extras/ex_damp_stain', 28, 30).prop('extras/ex_flint_moss', 4, 70);
-    K.candles(73, 28); K.candles(23, 22, 36); K.candles(48, 4);
-    K.ent('chest', 20, 36, { item: 'gold', id: r.id });   // on the ringers' half-landing
+    K.candles(73, 28); K.candles(23, 22, 36); K.candles(48, 16);
+    K.ent('chest', 24, 37, { item: 'gold', id: r.id });   // on the ringers' half-landing
     K.prop('sf_coffin_bell', 5, 23).prop('sf_burial_jar', 8, 23);
     K.foe('necromancer', 16, 23);
     K.foe('knellwarden', 24, 23);   // a knell-warden of the garrison stands the ringers' floor, under the passing bell

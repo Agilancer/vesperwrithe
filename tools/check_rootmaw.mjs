@@ -21,7 +21,7 @@ const { spawnRoom, updateEnemies, foes, smite } = await import('../src/enemies.j
 const { updateFx } = await import('../src/fx.js');
 const { drawRootmaw } = await import('../src/foes/rootmaw.js');
 const { atlases } = JSON.parse(fs.readFileSync(new URL('../assets/art.json', import.meta.url)));
-for (const name of ['props','hero','gear','foe_insects','zombie','arms_sword1']) {
+for (const name of ['props','hero','gear','carnage','foe_insects','zombie','arms_sword1']) {
   ART.atlases[name] = { ...atlases[name], img: {}, tints: {}, fc: {} };
 }
 const frames = atlases.foe_insects.frames;

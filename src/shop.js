@@ -47,13 +47,13 @@ export function forSale(who) {
   for (const id of ['draught', ...deepStock(), ...STOCK, ...(s.shelf || [])]) if (!out.includes(id) && (id === 'draught' || (ITEM(id) && !owns(id)))) out.push(id);
   return out;
 }
-// what Lord Straker could sell him: everything he carries but the weapon in his hand, and his draughts
+// what Lord Straker could sell him: everything he carries except the two equipped weapons
 export function toSell() {
   const s = G.save, out = s.vials > 0 ? ['draught'] : [];
-  for (const id of [...s.weapons, ...s.items, ...s.spells, ...s.fams]) if (id !== s.equip) out.push(id);
+  for (const id of [...s.weapons, ...s.items, ...s.spells, ...s.fams]) if (id !== s.equip && id !== s.equip2) out.push(id);
   return out;
 }
-export const worn = (id) => { const s = G.save; return id === s.equip || Object.values(s.eq).includes(id); };
+export const worn = (id) => { const s = G.save; return id === s.equip || id === s.equip2 || Object.values(s.eq).includes(id); };
 
 // each returns what happened: 'ok', or why not
 export function buy(id) {
@@ -67,7 +67,7 @@ export function sell(id) {
   const s = G.save;
   if (id === 'draught') { if (s.vials < 1) return 'none'; s.vials--; s.gold += sellPrice(id); storeSave(); return 'ok'; }
   if (!ITEM(id) || !owns(id)) return 'none';
-  if (id === s.equip) return 'inhand';
+  if (id === s.equip || id === s.equip2) return 'inhand';
   const list = s[ownList(id)]; list.splice(list.indexOf(id), 1);
   for (const k of Object.keys(s.eq)) if (s.eq[k] === id) equip(k, null);
   s.gold += sellPrice(id); s.shelf = [...(s.shelf || []).filter((x) => x !== id), id]; storeSave(); return 'ok';
@@ -91,7 +91,7 @@ export function itemsBy(o = {}) {
   for (const id of ALL_IDS) {
     const it = ITEM(id), k = kindOf(id), t = tierOf(id);
     if (!it || (kinds && !kinds.includes(k)) || (types && !(k === 'weapon' && types.includes(it.type))) || t < lo || t > hi) continue;
-    if (rare !== 'any' && !!it.rare !== !!rare) continue;
+    if (it.oath || (rare !== 'any' && !!it.rare !== !!rare)) continue;
     if ((o.unowned && owns(id)) || (o.where && !o.where(it, id))) continue;
     out.push(id);
   }

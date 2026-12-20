@@ -1,9 +1,11 @@
+import {alternate} from './bosses/selection.js';
 import { animateRoom, animateSurfaces } from './atmosphere.js';
+import { WAVE, flagWork } from './flags.js';
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
 import { armScenario, updateScenario, drawScenario } from './scenario.js';
 import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
-import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
+import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force, touchUI } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
@@ -19,7 +21,7 @@ import { text } from './font.js';
 import { AREA } from './castle.js';
 import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
-import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
+import { drawHud, tickHud, drawDeath, drawTouch, updateTouchEdit, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
 import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft } from './audio.js';
 import { makeTitle } from './title.js';
 import { applySecret } from './secrets.js';
@@ -156,6 +158,7 @@ function walkThrough() {
 function update() {
   poll(); G.tick++; score();
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
+  if (touchUI.edit) { updateTouchEdit(); return; }   // the touch controls being moved (the book's Controls page): the world waits
   if (G.menu) { updateMenu(); return; }
   if (G.warpSel) { updateWarp(); return; }
   if (G.shop) { updateShop(); return; }
@@ -168,7 +171,13 @@ function update() {
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
   { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
   { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
-  updatePlayer(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  updatePlayer();
+  if(G.boss?.bounds&&fighting()){
+    const [left,right]=G.boss.bounds,p=G.player;
+    const x=clamp(p.x,left+8,right-8);
+    if(x!==p.x){p.x=x;p.vx=0}
+  }
+  crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
@@ -219,10 +228,20 @@ function drawDark(ctx, px, py, R) {
 // missile one (s.glow = r): the dark is cleared in each as round him, their edges dithered the same way. Spans are
 // merged row by row in reused buffers (no allocation in the frame); with no pools the plain drawDark above is used.
 const POOL = new Float32Array(96), SPO = new Float32Array(64), SPI = new Float32Array(64);
+const FLAME = 40, FLAME_BIG = 56;   // px: the pool a candle's or a torch's flame opens in the dark; a brazier's
 function darkPools(cx, cy) {
   let n = 0;
   for (const e of G.enemies) if (e.glows && !e.dead && !e.asleep) for (const g of e.glows) if (n < 93 && g[2] > 0) { POOL[n++] = g[0] - cx; POOL[n++] = g[1] - cy; POOL[n++] = g[2]; }
   for (const s of G.foeShots || []) if (s.glow && !s.dead && n < 93) { POOL[n++] = s.x - cx; POOL[n++] = s.y - cy; POOL[n++] = s.glow; }
+  // the room's own flames: each lit candle, torch, lamp and brazier opens a little pool round its flame, so the way (its
+  // doors, the feet of its stairs, the ends of its walks) reads before he carries a light. A broken, cold or snuffed one
+  // opens none; only those on the screen or about it are counted.
+  const VW = G.ww || G.vw, VH = G.wh || G.vh;
+  if (G.lights) for (const l of G.lights) { if (n >= 93) break;
+    const o = l.ent; if (o ? o.broken || o.cold || o.out : !l.flame) continue;
+    const r = l.big ? FLAME_BIG : FLAME, x = l.x - cx, y = (l.cy ?? l.y) - cy;
+    if (x < -r - 18 || x > VW + r + 18 || y < -r - 18 || y > VH + r + 18) continue;
+    POOL[n++] = x; POOL[n++] = y; POOL[n++] = r; }
   return n;
 }
 // sorted, merged spans [x0, x1, x0, x1, ...] in place; returns how many numbers are left
@@ -281,9 +300,10 @@ function render() {
   drawLayer(w, 'front', cx, cy);
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
-  if (G.room.dark) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
+  if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
   post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
+  touchUI.live = false;              // a finger presses the touch controls only while they are drawn (drawTouch)
   if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
@@ -291,7 +311,7 @@ function render() {
 let last = 0, acc = 0, running = false, started = false;
 // Leaving the page (another tab, the home screen, a call, the lock button): write the save at once, let go of every
 // held input and open the book, so nothing is lost and he is not standing among the dead when the player comes back.
-function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && !G.shop && !G.got && !G.cut && G.player && !G.player.dead && running) openMenu(); storeSave(); }
+function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && !G.shop && !G.got && !G.cut && !touchUI.edit && G.player && !G.player.dead && running) openMenu(); storeSave(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else { last = performance.now(); acc = 0; } });
 addEventListener('pagehide', away);
 // on a phone nothing but the game should answer a finger: no page scroll or pull-to-refresh, no pinch, no long-press menu
@@ -305,7 +325,7 @@ function loop(now) {
   const STEP = 1000 / 60; acc += Math.min(100, now - last); last = now; let n = 0;
   const whole = Math.round(acc / STEP); if (Math.abs(acc - whole * STEP) < STEP * 0.25) acc = whole * STEP;
   while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; }
-  if (n >= 5 || acc < 0) acc = 0; if (n) render();
+  if (n >= 5 || acc < 0) acc = 0; if (n) { render(); flagWork(); }   // (flags' frames built after a frame where the browser has no idle time to give)
 }
 function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it is kept in, new or taken up again, and its name
   useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
@@ -316,7 +336,13 @@ function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it
   if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out
   for (const [k, v] of [['spell', Q.get('spell')], ['fam', Q.get('fam')]]) if (v && ALL_IDS.includes(v)) { grant(v, true); equip(k, v); }
   if (Q.get('abil')) for (const k of Q.get('abil') === 'all' ? Object.keys(ABILITIES) : Q.get('abil').split(',')) if (ABILITIES[k]) G.save.abil[k] = 1;   // relics, for trying the gates
-  if (WEAPONS[Q.get('weapon')]) { if (!G.save.weapons.includes(Q.get('weapon'))) G.save.weapons.push(Q.get('weapon')); G.save.equip = Q.get('weapon'); }
+  for (const slot of ['weapon', 'weapon2']) {
+    const id = Q.get(slot);
+    if (id && Object.hasOwn(WEAPONS, id)) { grant(id, true); equip(slot, id); }
+  }
+  beginPlay();
+}
+function beginPlay() {
   document.body.classList.remove('title'); document.body.classList.add('playing');
   running = true; started = true; acc = 0; last = performance.now(); requestAnimationFrame(loop);
 }
@@ -331,13 +357,32 @@ function titleLoop(now) {
 }
 async function boot() {
   resize(); initTouch(); document.body.classList.add('title'); loadDoors();
+  WAVE.on = true;   // flags out of doors wave in the game (src/flags.js; a room painted only to be looked at keeps them baked)
   // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
   music('title');   // waits for the first touch or key (unlock) and starts with it
   titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name)); last = performance.now(); requestAnimationFrame(titleLoop);
   window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
   try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
+  // Vespers remains available from a direct ?lords=vespers link.
+  if (alternate) {
+    const switcher = document.createElement('a');
+    const url = new URL(location.href);
+    url.searchParams.delete('lords');
+    switcher.href = url.href;
+    switcher.id = 'roster';
+    switcher.textContent = 'Vespers · Return to Original';
+    document.body.append(switcher);
+  }
   titleScreen.setReady([0, 1, 2].map((i) => loadSave(i)));
+  if (!alternate && Q.has('practice')) {
+    const {prepareFight} = await import('./practice.js');
+    const entry = prepareFight(Q.get('practice'),Q.get('weapon'),Q.get('spell'));
+    if (entry) {
+      unlock(); resize(); goRoom(...entry); beginPlay(); return;
+    }
+    return;
+  }
   if (Q.has('play')) start(+Q.get('slot') || 0, Q.get('play') === 'new', (Q.get('name') || '').toUpperCase());   // ?play=new&name=666 tries a secret
 }
 boot();

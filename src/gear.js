@@ -1,6 +1,7 @@
 // What he can wear, cast and call: helms, armour, scarves, boots, rings, amulets, thirty spells and two dozen familiars.
 // Pure data. Weapons live in src/arms.js (re-exported by state.js as WEAPONS); the harness beyond the first pieces below
 // is made in src/kit.js. Everything is looked up through ITEM(id) and worn in SLOTS.
+import { SWORN_ARMS, KITS } from './famkin.js';
 import { WEAPONS, gearRules } from './state.js';
 import { HELMS, MORE_ARMOUR, SCARVES_NEW, MORE_BOOTS, MORE_RINGS, AMULETS, OLD_SCARF_LOOKS } from './kit.js';
 
@@ -51,7 +52,7 @@ export { SPELLS };
 
 // Familiars. kind: strike (flies at his shoulder and dives on them), shoot (hovers and looses bolts),
 // ground (runs at his heels and bites), aid (never fights: it gives something). cd = ticks between acts.
-export const FAMILIARS = {
+const OLD_FAMILIARS = {
   sword: { name: 'Oathblade', kind: 'strike', pow: 9, cd: 70, text: 'A sword that swore to someone, once. It fights for him now.' },
   scythe: { name: "Reaper's Crescent", kind: 'strike', pow: 14, cd: 120, text: 'It turns slowly, then it does not.' },
   bat: { name: 'Belfry Bat', kind: 'strike', pow: 5, cd: 45, text: 'Small, quick, always hungry.' },
@@ -78,12 +79,19 @@ export const FAMILIARS = {
   doll: { name: 'Porcelain Ward', kind: 'shoot', pow: 8, cd: 100, el: 'blood', text: 'Someone loved it. It remembers how to hate.' },
 };
 
+// every familiar knows a kit of moves (src/famkin.js); the Oathblade is the first of the Sworn Arms, and the rest come after
+// the creatures, deeper in the castle
+export const FAMILIARS = {};
+for (const [id, F] of Object.entries(OLD_FAMILIARS)) FAMILIARS[id] = SWORN_ARMS[id] || { ...F, ...(KITS[id] || {}) };
+for (const [id, F] of Object.entries(SWORN_ARMS)) if (!FAMILIARS[id]) FAMILIARS[id] = F;
+
 // every table of the harness: the first pieces and the made ones together
 export const ALL_ARMOUR = { ...ARMOUR, ...MORE_ARMOUR }, SCARVES = { ...CLOAKS, ...SCARVES_NEW }, ALL_BOOTS = { ...BOOTS, ...MORE_BOOTS }, ALL_RINGS = { ...RINGS, ...MORE_RINGS };
 export { HELMS, AMULETS };
 // the ten places on him; `from` is the table a slot draws on, `own` the list on the save that holds what he has found
 export const SLOTS = [
-  { id: 'weapon', name: 'WEAPON', from: WEAPONS, own: 'weapons' },
+  { id: 'weapon', name: 'WEAPON 1', from: WEAPONS, own: 'weapons', action: 'attack' },
+  { id: 'weapon2', name: 'WEAPON 2', from: WEAPONS, own: 'weapons', action: 'attack2' },
   { id: 'helm', name: 'HELM', from: HELMS, own: 'items' },
   { id: 'armour', name: 'ARMOUR', from: ALL_ARMOUR, own: 'items' },
   { id: 'scarf', name: 'SCARF', from: SCARVES, own: 'items' },

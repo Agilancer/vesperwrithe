@@ -48,9 +48,7 @@ function reach(e, F, anim) {
 }
 // he knows you are there: near, roughly level, or on his screen; he forgets you when you are far gone
 function aware(e, F) {
-  if (F.p.dead) return (e.aw = false);
-  const d = F.dist(e); if (e.aw) { if (d > 460) e.aw = false; return e.aw; }
-  if ((d < 240 && Math.abs(F.dy(e)) < 110) || F.seen(e, -24)) e.aw = true; return e.aw;
+  return F.aware(e);   // (src/foes.js: one wake test for every family)
 }
 // walk toward him until `want` px off (with a little slack so he does not dither); true while walking
 function close(e, F, want) {
@@ -277,7 +275,7 @@ export default {
     if (b.fly && s === 'hurt') { e.vx *= 0.9; e.vy *= 0.9; F.move(e); }
   },
   hit(e, dmg, a, F) {
-    if (e.decoy) { F.spawnFx('burst', e.x, e.y - 26); F.sfx('candle'); F.gone(e); return false; }   // a decoy bursts like soap
+    if (e.decoy) { F.scatter(e); F.sfx('candle'); F.gone(e); return false; }   // a decoy bursts like soap
     const b = B[e.kind]; if (e.state === 'vanish' || e.state === 'appear') return false; if (e.hp - dmg <= 0) return true;
     e.pz += dmg; const busy = !IDLE[e.state] && e.state !== 'hurt', by = a.cls === 'heavy' || e.pz >= e.hpMax * b.poise * (busy ? 2 : 1);
     if (by && (e.ground || b.fly)) { e.pz = 0; play(e, F, 'hurt'); e.kb = b.fly ? 0 : Math.sign(e.x - F.p.x) * 2; if (b.fly) e.vx = Math.sign(e.x - F.p.x) * 2; e.cd = Math.max(e.cd, 14); e.box = null; e.harmless = false; }

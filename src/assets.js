@@ -1,3 +1,4 @@
+import {alternate} from './bosses/selection.js';
 // Loads the baked art (assets/art.json + PNG atlases and room strips) and draws frames from it.
 // Everything is small pixel art: the whole game is well under a megabyte, so phones have nothing to fear.
 export const ART = { atlases: {}, rooms: {}, sky: {} };
@@ -21,10 +22,13 @@ export function tinted(img, color) { const c = canvasOf(img.width, img.height), 
 export const mirrored = (img) => { const c = canvasOf(img.width, img.height), x = c.getContext('2d'); x.translate(img.width, 0); x.scale(-1, 1); x.drawImage(img, 0, 0); return c; };
 
 export async function loadArt(onProgress = () => {}) {
-  const data = await (await fetch(BASE + 'art.json')).json(); ART.palette = data.palette || null;
+  const data = await (await fetch(BASE + 'art.json')).json();
+  if (alternate) Object.assign(data.atlases, await (await fetch(BASE + 'encounters.json')).json());
+  ART.palette = data.palette || null;
   const jobs = []; let done = 0; const tick = () => onProgress(++done / jobs.length);
   for (const [name, a] of Object.entries(data.atlases)) { if (a.lazy) { LAZY[name] = a; continue; } jobs.push(loadImg(a.src).then((im) => { a.img = im; a.flip = mirrored(im); a.tints = {}; ART.atlases[name] = a; tick(); })); }
-  for (const [id, r] of Object.entries(data.rooms)) { ART.rooms[id] = r; r.img = { back: [], tiles: [], front: [] }; for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((src, i) => { if (src) jobs.push(loadImg(src).then((im) => { r.img[k][i] = im; tick(); })); }); }
+  for (const [id, r] of Object.entries(data.rooms)) { ART.rooms[id] = r; r.img = { back: [], tiles: [], front: [] }; for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((src, i) => { if (src) jobs.push(loadImg(src).then((im) => { r.img[k][i] = im; tick(); })); });
+    if (r.cloth) jobs.push(loadImg(r.cloth.src).then((im) => { r.cloth.img = im; tick(); }, () => tick())); }   // the cloth of its flags out of doors, to wave (src/flags.js; without it they hang as painted)
   for (const [name, s] of Object.entries(data.sky)) jobs.push(loadImg(s.src).then((im) => { s.img = im; ART.sky[name] = s; tick(); }));
   await Promise.all(jobs);
   return ART;

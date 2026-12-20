@@ -5,7 +5,7 @@ export const G = {
   freeze: 0, shake: 0, cam: { x: 0, y: 0 },
   room: null, roomId: '', ents: [], enemies: [], drops: [], parts: [], gibs: [], decals: [], wallDecals: [], nums: [], fx: [],
   shots: [], mfx: [], buffs: {}, fam: null, castCd: 0,
-  player: null, save: null, paused: false, menu: null, banner: null, gets: [], msg: null, time: 0,
+  player: null, save: null, paused: false, menu: null, banner: null, get: null, gets: [], msg: null, time: 0,
 };
 export const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
 export const irnd = (a, b) => Math.floor(rnd(a, b + 1));
@@ -34,7 +34,7 @@ export const ZOMBIES = {
 export const RELICS = {
   raven: { name: 'The Raven Step', text: 'JUMP AGAIN IN THE AIR.' },
 };
-export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', items: ['roadcloak', 'wornboots'], spells: [], fams: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, name: 'STRAKER' });
+export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', equip2: null, items: ['roadcloak', 'wornboots'], spells: [], fams: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, thirst: {}, famXp: {}, warps: { bellmourn_market: 1 }, name: 'STRAKER' });   // the town's way ring is awake from the first morning, whether or not he stops by it
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
 // one level more: what it adds to the sheet, and he is whole again
 export function raise(s) { s.lvl++; s.hpMax += 7; s.mpMax += 2; s.str += 1; if (s.lvl % 2 === 0) s.con += 1; if (s.lvl % 3 === 0) s.lck += 1; s.hp = s.hpMax; s.mp = s.mpMax; }
@@ -54,8 +54,10 @@ export function loadSave(i = slot) {
   try {
     const raw = JSON.parse(localStorage.getItem(KEYS[i])); if (!raw || !Array.isArray(raw.weapons)) return null;
     const d = newSave(), s = { ...d, ...raw };
+    s.warps = { ...(raw.warps && typeof raw.warps === 'object' ? raw.warps : {}), ...d.warps }; delete s.warps.bellmourn_inn;   // the town's ring: awake for every journey, and moved from the east gate to the market
     for (const k of ['lvl', 'xp', 'hp', 'hpMax', 'mp', 'mpMax', 'str', 'con', 'lck', 'int', 'gold', 'vials', 'kills', 'time']) if (!Number.isFinite(s[k]) || s[k] < 0) s[k] = d[k];
-    s.weapons = s.weapons.filter((w) => WEAPONS[w]); if (!s.weapons.length) s.weapons = d.weapons; if (!s.weapons.includes(s.equip)) s.equip = s.weapons[0];
+    s.weapons = s.weapons.filter((w) => typeof w === 'string' && Object.hasOwn(WEAPONS, w)); if (!s.weapons.length) s.weapons = d.weapons; if (!s.weapons.includes(s.equip)) s.equip = s.weapons[0];
+    if (s.equip2 === s.equip || !s.weapons.includes(s.equip2)) s.equip2 = null;
     for (const k of ['items', 'spells', 'fams']) s[k] = Array.isArray(s[k]) ? s[k].filter((id) => typeof id === 'string' && gearOk(id, k)) : d[k].slice();
     if (raw.eq && typeof raw.eq === 'object' && raw.eq.cloak !== undefined && raw.eq.scarf === undefined) raw.eq.scarf = raw.eq.cloak;   // the cloak slot became the scarf
     s.eq = { ...d.eq, ...(raw.eq && typeof raw.eq === 'object' ? raw.eq : {}) }; for (const k of Object.keys(s.eq)) { const own = k === 'spell' ? s.spells : k === 'fam' ? s.fams : s.items; if (!(k in d.eq) || (s.eq[k] && (!own.includes(s.eq[k]) || !gearOk(s.eq[k], k)))) { if (k in d.eq) s.eq[k] = null; else delete s.eq[k]; } }
@@ -64,7 +66,7 @@ export function loadSave(i = slot) {
     { const o = raw.outfit && typeof raw.outfit === 'object' ? raw.outfit : {}; s.outfit = {}; for (const k of ['scarf', 'armour', 'boots']) { const v = o[k]; s.outfit[k] = v === 'own' ? 'own' : typeof v === 'string' && s.items.includes(v) && gearOk(v, k) ? v : null; }
       s.outfit.fx = o.fx === 'quiet' ? 'quiet' : null; if (raw.purple === true && !raw.outfit) s.outfit.scarf = 'own'; delete s.purple; }   // "keep the purple scarf" was a box on the Equipment page once
     s.shelf = Array.isArray(s.shelf) ? s.shelf.filter((id) => typeof id === 'string' && (WEAPONS[id] || gearOk(id, 'items') || gearOk(id, 'spells') || gearOk(id, 'fams'))) : [];   // what he has sold the librarian
-    if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+    if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil', 'thirst', 'famXp']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
     s.name = (typeof raw.name === 'string' ? raw.name.toUpperCase().replace(/[^A-Z0-9 '.-]/g, '').trim().slice(0, 10) : '') || 'STRAKER';
     s.lvl = Math.max(1, s.lvl); s.hpMax = Math.max(1, s.hpMax); s.hp = Math.min(s.hp, s.hpMax); s.mp = Math.min(s.mp, s.mpMax);
     if (s.hp <= 0) { s.hp = s.hpMax; s.mp = s.mpMax; delete s.px; delete s.py; }   // the page was closed on the death screen: he wakes at the door
@@ -73,6 +75,7 @@ export function loadSave(i = slot) {
   } catch (e) { return null; }
 }
 export function storeSave() {
+  if (G.practice) return false;   // Individual fight previews never write to a journey.
   const s = G.save, p = G.player; if (!s) return false;
   if (p && !p.dead && s.room === G.roomId) { s.px = Math.round(p.safe[0]); s.py = Math.round(p.safe[1]); }
   s.saved = Date.now();

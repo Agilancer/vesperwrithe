@@ -9,14 +9,15 @@
 //               snaps shut.
 // At half its life the hull splits and falls off: the pale coil is bare. It is quicker and softer, its Slam sends
 // two waves each way, and it throws the stern's broken planks at him when he keeps his distance.
+import { lean } from './openings.js';
 import { zap, anchor, frameStart, stepBits, drawBits, burst, shock, stepShock } from './_phobos.js';
 
 const TT = 16, WATERC = ['#6fa7c4', '#a9d4e6', '#3b6a86'], WOODC = ['#5a3b26', '#7c5434', '#3a2418'], G_ = 0.32;
 const LEDGES = [[6, 13, 6], [67, 74, 6], [34, 46, 9]];
 
-export default {
+export default lean({
   area: 'wharf', id: 'wharf', name: 'The Slough Hermit', remains: true, outdoor: true,   // the wharf under the open sky
-  hp: 160, atk: 10, def: 2, xp: 380, gold: [100, 180], w: 90, h: 170, armour: true, touch: 0.3,
+  hp: 470, atk: 6, def: 2, xp: 380, gold: [100, 180], w: 90, h: 170, armour: true, touch: 0,
   weak: ['crush'], resist: ['ice'], immune: [],
 
   arena(r, A) {
@@ -59,7 +60,7 @@ export default {
       case 'thrust': {   // low along the floor, out to the claw's full reach
         const t0 = frameStart(F, e, 3);
         if (e.at === t0) { F.sfx('swingHeavy'); F.shake(3); }
-        if (e.at >= t0 && e.at < t0 + 12 && !e.hitOnce) { const c = anchor(e, F, 'claw'), x0 = Math.min(e.x + e.face * 60, c[0] + e.face * 40), x1 = Math.max(e.x + e.face * 60, c[0] + e.face * 40); if (zap(F, x0, e.fl - 70, x1 - x0, 70, Math.round(F.st(e).atk * 1.2), e.x)) e.hitOnce = true; }
+        if (e.at >= t0 && e.at < t0 + 12 && !e.hitOnce) { const c = anchor(e, F, 'thrust'), x0 = Math.min(e.x + e.face * 60, c[0] + e.face * 40), x1 = Math.max(e.x + e.face * 60, c[0] + e.face * 40); if (zap(F, x0, e.fl - 70, x1 - x0, 70, Math.round(F.st(e).atk * 1.2), e.x)) e.hitOnce = true; }
         if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 22 : 38; }
         break;
       }
@@ -123,7 +124,7 @@ export default {
     if (tm === 40) { F.shake(9); F.sfx('slam'); splash(e, e.x + e.face * 170); }
     if (tm === 160) { e.st = 'remains'; e.remains = true; }
   },
-};
+}, { hide: 0.06, hug: 0.1, hugN: 150, atk: (e) => !/^(wait|intro|idle|walk|break|tear|melt|stride|doused|rstop|rset|dying|remains|roar)$/.test(e.st || 'idle') });
 
 function splash(e, x) { (e.sprays = e.sprays || []).push({ x, t: 0 }); burst(e.bits, x, e.fl - 4, 12, WATERC, { sx: 5, sy: 6 }); }
 function setBox(e) {

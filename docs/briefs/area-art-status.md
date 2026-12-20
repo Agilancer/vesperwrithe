@@ -19,10 +19,10 @@ Briefs and skeletons are in place for every wing (`docs/briefs/art-<area>.md`, `
 - **Done:** `menagerie` (code `mn`, 170 pieces): both critics approved in round 3 (18 December 2026); see `docs/MENAGERIE_ART.md`.
 - **Done:** `mirrors` (code `mi`, 170 pieces): three critic rounds, approved with one layout rule; see `docs/MIRRORS_ART.md`.
 - **Done:** `foundry` (code `fo`, 172 pieces): three critic rounds, approved with one layout rule; see `docs/FOUNDRY_ART.md`.
-- **In progress (part files, unbaked):** `observatory`.
-- **Not started (or barely):**
-  - Tier M: `ramparts`.
-  - Tier L (190 pieces): `clock`, `spire`.
+- **Done:** `observatory` (code `ob`, 170 pieces), both critics approved. See `docs/OBSERVATORY_ART.md`.
+- **Done:** `ramparts` (code `rp`, 170 pieces), both critics approved. See `docs/RAMPARTS_ART.md`.
+- **Done:** `clock` (code `ck`, 190 pieces), both critics approved. See `docs/CLOCK_ART.md`.
+- **Done:** `spire` (code `sp`, 190 pieces), both critics approved. See `docs/SPIRE_ART.md`.
 
 Unbaked part files in `tools/art/<area>/` are work in progress. An area is finished only once `assets/<area>/` exists.
 

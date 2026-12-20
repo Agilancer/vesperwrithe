@@ -10,6 +10,7 @@ import { SMITHY, LODGE_CLOCK, CATHEDRAL_STAGES } from '../../src/town.js';
 import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, SH, h2, coursed, dressed, rect, box, line, planks, beam, post, brace, plaster, frame, finish, street, drain, win, door, wallLantern, roofEave, gable, dormer, chimney, house, backRow, alley, hangSign, ICON, cat, flowerBox, glow, warmth, flushGlows, WARM, applyLM, bakeFire, castShade, lightRegion } from './bm_kit.mjs';
 import { MODE, grain, streaks, panels } from './bm_mat.mjs';
 import { earth as woodsEarth } from './woods_ground.mjs';
+import { CLOTH } from './cloth.mjs';
 import { HEARTH, lampPool, townView, cobweb, corona, chimneypiece, hearthstone, candlestick, panel, panelRow, lozengeBand, wallPost, archBrace, gothicWindow, moulding, cornice, damask, bookcase, curtain, pole, castleView, portrait, testerBed, trunk, wingChair, wineTable, longcase, globe, desk, deskChair, roadMap, pegRail, fireIrons, sconce, mantelClock, rug } from './bm_chamber.mjs';
 import { lamp, barrel, crate, sack, produce, bucket, wheel, cart, wagon, wheelbarrow, well, tree, bush, hay, bale, bench, stool, table, ladder, notice, woodpile, pump, trough, fence, paling, lowWall, milestone, mountingBlock, hitch, signpost, crow, broom, washing, stall, GOODS } from './bm_props.mjs';
 
@@ -150,13 +151,14 @@ function paintMarket(room) {
   boards(P, 67, 78, 17, { stone: 1 }); balustrade(P, 67 * TILE - 2, 79 * TILE + 2, 17 * TILE);
   barrel(t, 70 * TILE + 2, y0, { w: 28, h: 32, tap: 1 });
   // ---- the stalls, each with its trader before it (src/town.js)
-  const ST = [[13, RED, F.cream, 'blades', 'sword'], [29, F.indigo, E.gold, 'armour', 'shield'], [46, A.plum, F.cream, 'crystals', 'star'], [62, A.jade, F.cream, 'potions', 'potion'], [81, TEAL, F.ochre, 'gems', 'gem'], [97, H.leather, E.gold, 'curios', 'ring'], [111, RED, F.black, 'cards', 'dice']];
+  const ST = [[13, RED, F.cream, 'blades', 'sword', 'BLADES'], [29, F.indigo, E.gold, 'armour', 'shield', 'ARMOUR'], [46, A.plum, F.cream, 'crystals', 'star', 'CHARMS'], [62, A.jade, F.cream, 'potions', 'potion', 'PHYSIC'], [81, TEAL, F.ochre, 'gems', 'gem', 'GEMS'], [97, H.leather, E.gold, 'curios', 'ring', 'CURIOS'], [111, RED, F.black, 'cards', 'dice', 'CHANCE']];
   // each awning throws its shade down the back of its stall
-  for (const [tx, a, c, g, ic] of ST) { stall(P, tx * TILE + 8 - 32, { a, b: c, goods: GOODS[g], back: GOODS[g + 'Back'], icon: ic }); castShade(P, tx * TILE + 8 - 32, tx * TILE + 8 - 32 + 88, y0 - 90, 8); }
+  for (const [tx, a, c, g, ic, name] of ST) { stall(P, tx * TILE + 8 - 32, { a, b: c, goods: GOODS[g], back: GOODS[g + 'Back'], icon: ic, name }); castShade(P, tx * TILE + 8 - 32, tx * TILE + 8 - 32 + 88, y0 - 90, 8); }
   // ---- the street's furniture
   notice(b, 46, y0);
-  for (const x of [150, 412, 544, 826, 1420, 1690]) lamp(P, x);
-  bench(b, 296, y0); sack(b, 364, y0); sack(b, 380, y0, F.ochre, { h: 15 });
+  for (const x of [150, 544, 826, 1420, 1690]) lamp(P, x);   // none by the way ring: its two way-stones carry their own cold lanterns
+  sack(b, 530, y0); sack(b, 544, y0, F.ochre, { h: 15 });   // the way ring stands between Garrick's stall and Stevie's (src/town.js): nothing else on its cobbles
+  glow(P, 21 * TILE + 8, y0 - 34, [[32, 1]], 0.8, P.lm, { cold: 1 });   // the ring's own cold light
   well(P, 856); barrel(b, 936, y0); bucket(b, 924, y0);
   tree(P, 1447, { h: 200 }); bench(b, 1462, y0, { w: 48 });
   barrel(b, 1636, y0); barrel(b, 1658, y0, { h: 24, w: 18 }); crate(b, 1622, y0 - 28, 20, 16, 4);
@@ -367,14 +369,14 @@ function paintInn(room) {
   // a brazier burning on the walk, the watch's spears beside it; the castle's bell on a banner down the wall
   { const bx = 980; rect(b, bx - 1, wt - 22, 2, 17, IR[2]); for (let j = 0; j < 7; j++) rect(b, bx - 6 + (j >> 1), wt - 29 + j, 12 - (j >> 1) * 2, 1, IR[j === 0 ? 4 : 2]); rect(b, bx - 4, wt - 31, 8, 2, A.ember[3]); P.lights.push({ x: bx, y: wt - 44 }); glow(P, bx, wt - 32, [[10, 2], [26, 1]], 1, P.lm, { fire: 1 });
     for (const k of [18, 23]) { rect(b, bx + k, wt - 52, 1, 47, W[3]); rect(b, bx + k - 1, wt - 58, 3, 6, A.silver[3]); b.px(bx + k, wt - 60, A.silver[4]); } }
-  for (let j = 0; j < 58; j++) for (let k = 0; k < 18; k++) { const notch = j > 49 ? (j - 49) * 1.1 : 0; if (notch && Math.abs(k - 8.5) < notch) continue; b.px(900 + k, wt + 24 + j, k === 1 || k === 16 ? E.gold[3] : idx(A.crimson, 2 + [0, 0, 1, 1, 0, 0, -1, 0, 1, 0, 0, 1, 1, 0, -1, 0, 1, 1][k] * 0.6 - (j < 3 ? 1 : 0))); } rect(b, 898, wt + 22, 22, 2, E.gold[4]); bellDevice(b, 909, wt + 38, E.gold, 3);
+  if (!CLOTH.bare) for (let j = 0; j < 58; j++) for (let k = 0; k < 18; k++) { const notch = j > 49 ? (j - 49) * 1.1 : 0; if (notch && Math.abs(k - 8.5) < notch) continue; b.px(900 + k, wt + 24 + j, k === 1 || k === 16 ? E.gold[3] : idx(A.crimson, 2 + [0, 0, 1, 1, 0, 0, -1, 0, 1, 0, 0, 1, 1, 0, -1, 0, 1, 1][k] * 0.6 - (j < 3 ? 1 : 0))); } rect(b, 898, wt + 22, 22, 2, E.gold[4]); if (!CLOTH.bare) bellDevice(b, 909, wt + 38, E.gold, 3);   // (its cloth waves in the game: tools/art/cloth.mjs)
   // ---- the gatehouse (solid over the passage): big stones, quoins up its town corner, strings, loops, a lit guardroom
   dressed(t, gx, 0, P.W - gx, pt, S, { bh: 14, bw: 30, base: 3, seed: 32, gy: pt, shade: (xx, yy) => (yy > pt - 10 ? -1 : 0) });
   for (let yy = 0; yy < pt; yy++) { const j = Math.floor((pt - yy) / 14), ly = (pt - yy) % 14, qw = j % 2 ? 12 : 20; for (let k = 0; k < qw; k++) t.px(gx + k, yy, S[k === 0 ? 6 : ly === 0 || k === qw - 1 ? 2 : ly === 13 ? 6 : j % 2 ? 4 : 5]); }
   for (const sy of [58, 150]) for (let k = gx - 3; k < P.W; k++) for (let j = 0; j < 5; j++) t.px(k, sy + j, S[j === 0 ? 7 : j === 1 ? 5 : j === 4 ? 1 : 4]);
   for (const [lx, ly] of [[gx + 60, 84], [gx + 170, 84]]) { rect(t, lx, ly, 4, 34, S[0]); rect(t, lx - 5, ly + 14, 14, 4, S[0]); rect(t, lx + 4, ly, 1, 34, S[5]); rect(t, lx - 5, ly + 18, 14, 1, S[5]); }
   win(P, gx + 104, 78, 22, 40, { img: t, lit: 1, stone: 1, arch: 1, sil: 2 });
-  for (const bx of [gx + 40, gx + 150]) { for (let j = 0; j < 62; j++) for (let k = 0; k < 20; k++) { const notch = j > 52 ? (j - 52) * 1.1 : 0; if (notch && Math.abs(k - 9.5) < notch) continue; t.px(bx + k, 166 + j, k === 1 || k === 18 ? E.gold[3] : idx(A.crimson, 2 + [0, 0, 1, 1, 0, 0, -1, 0, 1, 0, 0, 1, 1, 0, -1, 0, 1, 1, 0, 0][k] * 0.6 - (j < 3 ? 1 : 0))); } rect(t, bx - 2, 164, 24, 2, E.gold[4]); bellDevice(t, bx + 10, 182, E.gold, 3); }
+  for (const bx of [gx + 40, gx + 150]) { if (!CLOTH.bare) for (let j = 0; j < 62; j++) for (let k = 0; k < 20; k++) { const notch = j > 52 ? (j - 52) * 1.1 : 0; if (notch && Math.abs(k - 9.5) < notch) continue; t.px(bx + k, 166 + j, k === 1 || k === 18 ? E.gold[3] : idx(A.crimson, 2 + [0, 0, 1, 1, 0, 0, -1, 0, 1, 0, 0, 1, 1, 0, -1, 0, 1, 1, 0, 0][k] * 0.6 - (j < 3 ? 1 : 0))); } rect(t, bx - 2, 164, 24, 2, E.gold[4]); if (!CLOTH.bare) bellDevice(t, bx + 10, 182, E.gold, 3); }
   // the machicolated head over the gate arch on the town side: corbels out over the street, well above him
   for (let j = 0; j < 16; j++) { const out = j < 8 ? 12 : 12 - Math.ceil((j - 7) * 1.3); for (let i = 1; i <= out; i++) t.px(gx - i, 26 + j, S[j === 0 ? 7 : j === 7 ? 2 : j < 8 ? (i === out ? 3 : 4) : ((j - 8) % 4 === 3 ? 2 : i === out ? 3 : 4)]); } for (let yy = 0; yy < 26; yy++) for (let i = 1; i <= 12; i++) t.px(gx - i, yy, S[i === 12 ? 3 : yy % 14 === 13 ? 2 : 4]);
   // ---- the passage under it: the far wall in shadow, piers and the springers of the vault's ribs, a guardroom door, loops
@@ -404,7 +406,7 @@ function paintInn(room) {
   lowWall(b, 644, 700, y0, 26, { base: 3 }); lowWall(b, 790, 860, y0, 26, { base: 3 });
   bellMonument(P, 744);
   for (const x of [14, 620, 880, 1040]) lamp(P, x);
-  glow(P, 41 * TILE + 8, y0 - 26, [[28, 1]], 0.7); glow(P, 51 * TILE + 8, y0 - 34, [[32, 1]], 0.8, P.lm, { cold: 1 });   // the rest stone's and the warp stone's own light
+  glow(P, 41 * TILE + 8, y0 - 26, [[28, 1]], 0.7);   // the rest stone's own light
   // Jory's corner by the gate: his ladder against the wall, the oil can, a sentry box
   ladder(b, 1000, y0, 1018, y0 - 96); bucket(b, 1030, y0);
   { const sx = 926; planks(b, sx, y0 - 84, 34, 84, W, 2, 7, true, 85); rect(b, sx + 5, y0 - 70, 24, 70, F.black[0]); post(b, sx, y0 - 84, 4, 84, 2); post(b, sx + 30, y0 - 84, 4, 84, 3); for (let j = 0; j < 14; j++) { const hw = Math.round(6 + j * 1.2); for (let k = -hw; k < hw; k++) b.px(sx + 17 + k, y0 - 98 + j, idx(SL, j === 13 ? 1 : k > 0 ? 3 : 2)); } }
@@ -743,7 +745,7 @@ function paintGate(room) {
   for (const sy of [70, 168]) for (let k = 0; k < gx + 3; k++) for (let j = 0; j < 5; j++) t.px(k, sy + j, S[j === 0 ? 7 : j === 1 ? 5 : j === 4 ? 1 : 4]);
   for (let j = 0; j < 18; j++) { const out = j < 9 ? 14 : 14 - Math.ceil((j - 8) * 1.4); for (let i = 0; i < out; i++) t.px(gx + i, 30 + j, S[j === 0 ? 7 : j === 8 ? 2 : j < 9 ? (i === out - 1 ? 7 : 5) : ((j - 9) % 4 === 3 ? 2 : i === out - 1 ? 6 : 4)]); } for (let yy = 0; yy < 30; yy++) for (let i = 0; i < 14; i++) t.px(gx + i, yy, S[i === 13 ? 7 : yy % 14 === 13 ? 3 : 5]);
   for (const [lx, ly] of [[26, 96], [62, 96]]) { rect(t, lx, ly, 4, 34, S[0]); rect(t, lx - 5, ly + 14, 14, 4, S[0]); rect(t, lx + 4, ly, 1, 34, S[5]); }
-  { const bx = 36; for (let j = 0; j < 62; j++) for (let k = 0; k < 20; k++) { const notch = j > 52 ? (j - 52) * 1.1 : 0; if (notch && Math.abs(k - 9.5) < notch) continue; t.px(bx + k, 182 + j, k === 1 || k === 18 ? E.gold[3] : idx(A.crimson, 2 + [0, 0, 1, 1, 0, 0, -1, 0, 1, 0, 0, 1, 1, 0, -1, 0, 1, 1, 0, 0][k] * 0.6 - (j < 3 ? 1 : 0))); } rect(t, bx - 2, 180, 24, 2, E.gold[4]); bellDevice(t, bx + 10, 198, E.gold, 3); }
+  { const bx = 36; if (!CLOTH.bare) for (let j = 0; j < 62; j++) for (let k = 0; k < 20; k++) { const notch = j > 52 ? (j - 52) * 1.1 : 0; if (notch && Math.abs(k - 9.5) < notch) continue; t.px(bx + k, 182 + j, k === 1 || k === 18 ? E.gold[3] : idx(A.crimson, 2 + [0, 0, 1, 1, 0, 0, -1, 0, 1, 0, 0, 1, 1, 0, -1, 0, 1, 1, 0, 0][k] * 0.6 - (j < 3 ? 1 : 0))); } rect(t, bx - 2, 180, 24, 2, E.gold[4]); if (!CLOTH.bare) bellDevice(t, bx + 10, 198, E.gold, 3); }
   // the passage he came out of: its far wall, a pier, the soffit; the gate arch's outer jamb is on the front layer
   coursed(b, 0, pt, gx, y0 - pt, S, { bh: 9, bw: 20, base: 2, seed: 43, gy: y0 }); for (let yy = pt; yy < y0; yy++) for (let i = 0; i < 12; i++) b.px(30 + i, yy, S[(yy < pt + 9 ? 5 : 4) + (i < 2 ? -2 : i > 9 ? 1 : 0) - (yy === pt + 9 || (yy - pt) % 26 === 25 ? 2 : 0)]);
   for (let j = 0; j < 14; j++) for (const s of [-1, 1]) for (let i = 0; i < 14 - j; i++) b.px(s < 0 ? 29 - i : 42 + i, pt + j, S[j === 0 ? 3 : i === 13 - j ? 1 : 3]);

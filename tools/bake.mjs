@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { Img, Atlas, C } from './art/px.mjs';
 import { bakeHero } from './art/hero.mjs';
+import {finishSheet} from './art/foes/_relief.mjs';
 import { bakeZombies } from './art/zombie.mjs';
 import { bakeProps } from './art/props.mjs';
 import { paintRoad } from './art/road.mjs';
@@ -23,11 +24,12 @@ import '../src/phobos.js';   // the City State of Phobos: its hand-made gate roo
 import { paintGate } from './art/phobos/gate.mjs';
 import { phobosSkies } from './art/phobos/sky.mjs';
 import { bakeTitle } from './art/title.mjs';
+import { waved } from './art/cloth.mjs';
 
 const out = 'assets';
 fs.mkdirSync(`${out}/sprites`, { recursive: true }); fs.mkdirSync(`${out}/rooms`, { recursive: true }); fs.mkdirSync(`${out}/sky`, { recursive: true });
 const data = { atlases: {}, rooms: {}, sky: {} }, STRIP = 1024;
-const saveAtlas = (name, atlas, extra) => { const b = atlas.build(); b.img.save(`${out}/sprites/${name}.png`); data.atlases[name] = { src: `sprites/${name}.png`, frames: b.frames, ...extra }; console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames'); };
+const saveAtlas = (name, atlas, extra) => { const b = atlas.build(); if (name === 'zombie') { finishSheet(b.img,b.frames,extra.kinds); finishSheet(b.img,b.frames,extra.techniques); } b.img.save(`${out}/sprites/${name}.png`); data.atlases[name] = { src: `sprites/${name}.png`, frames: b.frames, ...extra }; console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames'); };
 
 const hero = bakeHero(); saveAtlas('hero', hero.atlas, { anims: hero.anims, tsets: hero.tsets, cloth: 'sprites/hero_cloth.png' });
 hero.clothMap(hero.atlas.build()).save(`${out}/sprites/hero_cloth.png`);   // where on his coat each pixel lies (src/coat.js)
@@ -58,11 +60,19 @@ const layers = (id, painted) => {
     for (const [k, im] of Object.entries(p.layers)) { o[k] = `${id}_${n}_${k}`; pools.add(o[k], im, { ox: 0, oy: 0 }); }
     r.pools.push(o); });
   for (const k of ['back', 'tiles', 'front']) { r.layers[k] = []; for (let x = 0; x < painted[k].w; x += STRIP) { const w = Math.min(STRIP, painted[k].w - x), im = painted[k].crop(x, 0, w, painted[k].h); const f = `rooms/${id}_${k}_${x / STRIP}.png`; if (!im.bounds()) { fs.rmSync(`${out}/${f}`, { force: true }); r.layers[k].push(null); continue; } im.save(`${out}/${f}`); r.layers[k].push(f); } }
-  data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h);
+  // the cloth of its flags out of doors, to wave (tools/art/cloth.mjs, src/flags.js): each piece as painted and what lies
+  // under it, side by side in one picture, rooms[id].cloth = { src, list: [[layer, x, y, w, h, u: the cloth, v: under]] }
+  if (painted.cloth && painted.cloth.length) {
+    const cl = painted.cloth, strip = new Img(cl.reduce((s, c) => s + 2 * (c.img.w + 1), 0), Math.max(...cl.map((c) => c.img.h))), list = []; let u = 0;
+    const put = (im, at) => { for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) strip.d[y * strip.w + at + x] = im.d[y * im.w + x]; };
+    for (const c of cl) { put(c.img, u); put(c.under, u + c.img.w + 1); list.push([c.layer, c.x, c.y, c.img.w, c.img.h, u, u + c.img.w + 1]); u += 2 * (c.img.w + 1); }
+    strip.save(`${out}/rooms/${id}_cloth.png`); r.cloth = { src: `rooms/${id}_cloth.png`, list };
+  } else fs.rmSync(`${out}/rooms/${id}_cloth.png`, { force: true });
+  data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h, painted.cloth && painted.cloth.length ? `(${painted.cloth.length} flags in the wind)` : '');
 };
 layers('road', paintRoad(ROOMS.road));
 layers('hall', paintHall(ROOMS.hall));
-layers('phobos_gate', paintGate(ROOMS.phobos_gate));   // the Gate of Phobos, seen from outside
+layers('phobos_gate', waved(() => paintGate(ROOMS.phobos_gate)));   // the Gate of Phobos, seen from outside (its flags' cloth apart too, to wave)
 // (the pools atlas is written once every room is painted, below)
 // the library, and the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])
 if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
@@ -71,7 +81,7 @@ if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
 }
 
 // Bellmourn, where the journey starts (src/town.js, tools/art/bellmourn.mjs)
-const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) layers(id, town.paintTown(ROOMS[id]));
+const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) layers(id, waved(() => town.paintTown(ROOMS[id])));   // (the cloth of its flags out of doors apart too, to wave)
 
 saveAtlas('pools', pools);
 

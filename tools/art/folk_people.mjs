@@ -91,6 +91,21 @@ const P2 = (a, o) => ({ ...a, ...o });
 // the breath lives in the chest and shoulders, as his does: three seconds, a blink on the way out
 const breath = (S, o = {}) => { const a = POSE(S, o), b = P2(a, { br: 1, sy: 1, lean: (a.lean ?? 2) - 0.7 }); return clip([[a, 30, 2], [b, 26, 0], [P2(b, { face: 'blink' }), 5, 0], [b, 18, 2]], { loop: true, tb: 6 }); };
 
+// the stroll up and down before a stall: the smith's walk (tools/art/folk_smith_clips.mjs) at an easier pace. Eight
+// frames; the planted foot goes back `st` px a frame, so the body's move is st px a frame and the feet never slide.
+// A free arm swings against its leg; a hand that carries something keeps it, riding the step. S.walk: { st (stride,
+// px a frame), t (ticks a frame), lift, lean } - a robe to the floor takes short steps, the old go slower.
+const WN = [2, 1, 0, -1, -2, -1, 0.34, 1.34], LN = [0, 0, 0, 0, 0, 3, 4.5, 2], BOB = [-0.8, 0, 0.6, 0, -0.8, 0, 0.6, 0];
+function stroll(S, base) {
+  const w = { st: S.legs ? 3 : 2, t: S.legs ? 5 : 6, lift: 1, lean: 3, ...(S.walk || {}) }, fx0 = (base.fn[0] + base.ff[0]) / 2;
+  const foot = (i) => [fx0 + WN[i] * w.st, 3 + LN[i] * w.lift, LN[i] ? -8 : 0];
+  return { loop: true, move: w.st / w.t, frames: WN.map((_, i) => {
+    const sw = Math.sin((i / 8) * Math.PI * 2), b = BOB[i] * (S.legs ? 1 : 0.6), o = { hip: [base.hip[0], base.hip[1] + b], lean: (base.lean ?? 2) + w.lean, fn: foot(i), ff: foot((i + 4) % 8), tw: sw * 0.25, hd: (base.hd || 0) + 1 };
+    if (base.hnA) o.hnA = [base.hnA[0] + sw * 0.6, base.hnA[1] - b * 0.6]; else o.an = [base.an[0] - sw * 14, base.an[1] + 6 + sw * 5];
+    if (base.hfA) o.hfA = [base.hfA[0] - sw * 0.6, base.hfA[1] - b * 0.5]; else o.af = [base.af[0] + sw * 14, base.af[1] + 4 - sw * 4];
+    return { t: w.t, pose: P2(base, o) }; }) };
+}
+
 export const PEOPLE = {};
 function person(id, S) {
   S.headImg = makeHead(id, S.head); S.id = id; S.B = { ...B0, ...(S.Bx || {}) };
@@ -103,6 +118,7 @@ function person(id, S) {
   clips.gesture = clip(g.keys, { tb: g.tb || 4 });
   const tk = S.talk ? S.talk(base, (o) => POSE(S, o)) : [[P2(base, { face: 'talk', an: [6, 30] }), 8, 1], [P2(base, { an: [10, 40] }), 8, 0], [P2(base, { face: 'talk', an: [8, 36] }), 10, 1], [base, 10, 0]];
   clips.talk = clip(tk, { tb: 4 });
+  clips.walk = stroll(S, base);
   S.clips = clips; PEOPLE[id] = S;
 }
 const RAVEN = [F.black[1], F.black[2], F.black[3], F.black[4], F.grey[4]];                 // black hair with a cold sheen
@@ -122,16 +138,17 @@ person('garrick', {
   legs: H.trouser, boot: H.leather, sleeve: LIN, si: 3, sleeveKind: 'rolled', cuff: LIN, glove: H.skin,
   skirt: { R: F.apron, tv: [-1.4, 4.8], top: 4, back: -0.6, front: 7.6, hem: 14, base: 3, lit: 0.7, folds: [[0.45, 0.4, 0.05, -1]] },
   torso: (c) => { const bib = c.v > lerp(-1.6, 0.4, clamp((c.u - 4) / 9)) && c.u < 13.4; if (c.u >= 3.4 && c.u < 5) return ix(H.leather, c.v < c.back + 1.6 ? 1 : 3); if (bib) return c.v > c.front - 1.2 ? F.apron[4] : c.u > 12.4 ? F.apron[4] : c.v < lerp(-1.6, 0.4, clamp((c.u - 4) / 9)) + 1.1 ? F.apron[2] : F.apron[3]; return throat(c, [H.skin[1], H.skin[2], H.skin[3], H.skin[3]]) || planes(LIN, c, 2); },
-  over: (L, T, g) => { for (const v of [-0.4, 3.4]) rb(L, [T(bodyPt(g, 13.2, v)), T(bodyPt(g, 16.8, v - 1.2))], [1.4, 1.4], () => F.apron[2], { flat: true }); }, overSep: 0,
+  over: (L, T, g) => { for (const v of [-0.4, 3.4]) rb(L, [T(bodyPt(g, 13.2, v)), T(bodyPt(g, 16.8, v - 1.2))], [1.4, 1.4], () => F.apron[2], { flat: true });
+    const q = T(bodyPt(g, 3, -3.4)), x = rnd(q[0]), y = rnd(q[1]); L.rect(x - 2, y, 5, 6, H.leather[3]); L.rect(x - 2, y, 5, 2, H.leather[4]); L.rect(x - 2, y + 5, 5, 1, H.leather[1]); L.rect(x, y - 2, 2, 2, F.grey[4]); }, overSep: 0,   // the whetstone's pouch at his apron string
   pose: { hnA: [9, -31.5], elN: 1, holdN: { k: 'sword', a: 0 } },
   gesture: (b, P) => ({ keys: [[b, 6, 1], [P({ hnA: [9, -29.5], holdN: { k: 'sword', a: -4 }, lean: 4, hip: [-0.6, 30.4], hy: 1 }), 7, 3], [P({ hnA: [3, -47], holdN: { k: 'sword', a: 84 }, hd: 3, lean: 1, hfA: [15, -45], handF: 'palm' }), 8, 1], [P({ hnA: [2, -50], holdN: { k: 'sword', a: 90 }, hd: 6, lean: 3, hfA: [16, -49], handF: 'palm', face: 'blink' }), 24, 0], [P({ hnA: [2, -50], holdN: { k: 'sword', a: 94 }, hd: 6, lean: 3, hfA: [17, -49], handF: 'palm' }), 18, 3], [P({ hnA: [10, -33], holdN: { k: 'sword', a: 8 }, lean: 5, hip: [-0.6, 30.6] }), 6, 1], [b, 10, 0]], tb: 3 }),
 });
 
-// Stevie the Stronger, armourer: a blonde mane, a steel cuirass and pauldron under a blue tabard edged with gold,
+// Stevie the Stronger, armourer: a brown mane, a steel cuirass and pauldron under a blue tabard edged with gold,
 // greaves; a kite shield with a star on the far arm, a hammer in the near hand. He knocks the hammer on the shield's rim.
 person('stevie', {
   Bx: { wd: 0.9, k: 1.1 }, skin: H.skin,
-  head: { skin: H.skin, hair: F.blonde, brow: F.blonde[2] },
+  head: { skin: H.skin, hair: WOOD, brow: WOOD[2] },
   legs: F.grey, ti: 3, boot: SILV, bi: 2, sleeve: SILV, si: 1, cuff: SILV, glove: IRON,
   skirt: { R: F.indigo, tv: [-3, 5.2], back: 3.4, front: 6.4, hem: 15, base: 3, trim: GOLD, folds: [[0.5, 0.5, 0.04, -1]] },
   torso: (c) => { if (c.u >= 3.2 && c.u < 5) return belt(c, H.leather, GOLD); const tab = c.v > c.e - 3.4 && c.u < 14; if (tab) return Math.abs(c.v - (c.e - 3.4)) < 0.6 ? GOLD[4] : c.v > c.front - 1 ? F.indigo[2] : c.v >= c.e ? F.indigo[4] : F.indigo[3]; return c.u % 4 < 0.9 && c.u > 5 && c.u < 13 ? SILV[0] : planes(SILV, c, 1); },
@@ -148,6 +165,8 @@ person('lily', {
   legs: null, boot: NIGHT, sleeve: NIGHT, si: 2, sleeveKind: 'wide', cuff: SILV, glove: H.skin,
   skirt: { R: NIGHT, back: 6.4, front: 8.2, hem: 2, base: 2, trim: SILV, folds: [[0.3, 0.2, 0.045, -1], [0.56, 0.5, 0.04, -1], [0.78, 0.86, 0.07, 1]] },
   torso: (c) => (Math.abs(c.v - c.e) < 0.6 && c.u > 1 ? SILV[3] : c.u > 3.4 && c.u < 4.8 ? SILV[c.v > 1 ? 3 : 2] : planes(NIGHT, c, 1)),
+  over: (L, T, g) => { const c = T(bodyPt(g, 13, 1.2)), x = rnd(c[0]), y = rnd(c[1]); L.rect(x - 1, y - 1, 3, 1, SILV[4]); L.rect(x - 2, y, 2, 2, SILV[4]); L.rect(x - 1, y + 2, 3, 1, SILV[3]);   // a crescent clasp
+    const q = T(bodyPt(g, 3.2, 2.6)), cx = rnd(q[0]), cy = rnd(q[1]); L.rect(cx, cy, 1, 9, SILV[2]); L.rect(cx - 1, cy + 9, 3, 2, SILV[4]); L.rect(cx - 1, cy + 11, 3, 3, E.glassV[3]); L.rect(cx, cy + 11, 1, 3, E.glassV[5]); }, overSep: 0,   // the girdle's cord and its violet tassel
   pose: { hnA: [8, -40], elN: 1, handN: 'palm', holdN: { k: 'crystal' }, af: [4, 20] },
   gesture: (b, P) => ({ keys: [[b, 6, 1], [P({ hnA: [7, -36], hy: 0.5, lean: 3 }), 6, 1], [P({ hnA: [10, -57], lean: -2, hd: -8, hfA: [1, -40] }), 10, 1], [P({ hnA: [10, -59], lean: -3, hd: -10, hfA: [14, -66], handF: 'palm', br: 1 }), 14, 2], [P({ hnA: [10, -59], lean: -3, hd: -10, hfA: [7, -68], handF: 'palm', br: 1 }), 14, 2], [P({ hnA: [10, -58], lean: -3, hd: -8, hfA: [13, -66], handF: 'palm', face: 'blink' }), 6, 0], [P({ hnA: [10, -57], lean: -2, hd: -8 }), 14, 2], [b, 12, 0]] }),
 });
@@ -187,6 +206,8 @@ person('jamie', {
   legs: null, boot: H.leather, sleeve: WOOD, si: 3, sleeveKind: 'wide', cuff: GOLD, glove: H.skin,
   skirt: { R: WOOD, back: 6.2, front: 8, hem: 2, base: 3, trim: GOLD, folds: [[0.34, 0.26, 0.045, -1], [0.56, 0.5, 0.04, -1], [0.78, 0.86, 0.07, 1]] },
   torso: (c) => (c.u >= 3.4 && c.u < 4.8 ? ix(H.leather, c.v > 0 ? 3 : 2) : c.v >= c.e ? (c.v < c.e + 0.8 ? GOLD[3] : ix(LIN, c.v > c.front - 1 ? 2 : 3)) : planes(WOOD, c, 2)),
+  over: (L, T, g) => { const q = T(bodyPt(g, 3.4, 1.4)), x = rnd(q[0]), y = rnd(q[1]); L.rect(x - 1, y, 3, 3, LIN[3]); L.rect(x, y, 1, 3, LIN[4]); L.rect(x, y + 3, 1, 8, LIN[2]); L.rect(x + 1, y + 3, 1, 6, LIN[3]); L.rect(x - 1, y + 11, 3, 3, LIN[3]); L.rect(x, y + 11, 1, 3, LIN[4]);   // the rope girdle, knotted, its end frayed
+    const k = T(bodyPt(g, 3.2, -2.4)), kx = rnd(k[0]), ky = rnd(k[1]); L.rect(kx - 1, ky, 3, 1, IRON[4]); L.rect(kx - 2, ky + 1, 1, 3, IRON[4]); L.rect(kx + 2, ky + 1, 1, 3, IRON[3]); L.rect(kx - 1, ky + 4, 3, 1, IRON[3]); L.rect(kx - 1, ky + 5, 1, 5, GOLD[3]); L.rect(kx + 1, ky + 5, 1, 4, GOLD[4]); }, overSep: 0,   // the collection's keys on their ring
   pose: { hnA: [8, -37], elN: 1, holdN: { k: 'loupe' }, hfA: [13, -39], holdF: { k: 'chain' }, handF: 'fist' },
   gesture: (b, P) => { const ch = (sw) => ({ k: 'chain', sw }); return { keys: [[b, 6, 1], [P({ hfA: [14, -46], holdF: ch(-3), hnA: [7, -35], hd: 4 }), 8, 1], [P({ hfA: [15, -52], holdF: ch(3), hnA: [12, -55], hd: 6, lean: 4 }), 10, 1], [P({ hfA: [15, -53], holdF: ch(-2), hnA: [12, -56], hd: 7, lean: 5 }), 16, 0], [P({ hfA: [15, -53], holdF: ch(1), hnA: [12, -56], hd: 7, lean: 5 }), 14, 0], [P({ hfA: [15, -53], holdF: ch(0), hnA: [12, -56], hd: 7, lean: 5, face: 'blink' }), 5, 0], [P({ hfA: [15, -52], holdF: ch(0), hnA: [12, -55], hd: 6, lean: 4 }), 14, 2], [b, 12, 0]] }; },
 });
@@ -228,7 +249,7 @@ person('bram', {
   legs: F.grey, ti: 3, boot: H.leather, bootKind: 'short', sleeve: LIN, si: 3, sleeveKind: 'rolled', cuff: LIN, glove: H.skin,
   skirt: { R: LIN, tv: [-1.6, 8.2], top: 4.6, back: -0.4, front: 10.6, hem: 11, base: 3, lit: 0.7, folds: [[0.5, 0.5, 0.05, -1]] },
   torso: (c) => (c.u >= 3.6 && c.u < 5 ? LIN[c.v > 1 ? 4 : 2] : c.u < 3.6 ? ix(F.grey, 2) : throat(c, H.shirt) || (c.u < 13.6 && c.v < c.e + 1.4 ? planes(WOOD, c, 2) : c.u < 13.6 && c.v < c.e + 2.2 ? WOOD[1] : planes(LIN, c, 2))),
-  over: (L, T, g) => buttons(L, T, g, GOLD[3]), overSep: 0,
+  over: (L, T, g) => { buttons(L, T, g, GOLD[3]); const a = T(add(g.armN.sh, [-1.4, -2.6])), x = rnd(a[0]), y = rnd(a[1]); L.rect(x - 2, y, 5, 2, LIN[4]); L.rect(x - 3, y + 2, 4, 9, LIN[3]); L.rect(x - 3, y + 2, 1, 9, LIN[2]); L.rect(x - 3, y + 8, 4, 1, A.crimson[3]); L.rect(x - 3, y + 11, 4, 1, LIN[2]); }, overSep: LIN[1],   // the bar towel over his shoulder, a red stripe at its end
   pose: { hfA: [13, -37], elF: 1, holdF: { k: 'tankard' }, hnA: [13, -34], elN: 1, holdN: { k: 'rag' } },
   gesture: (b, P) => ({ keys: [[b, 4, 1], [P({ hnA: [11, -38] }), 5, 0], [P({ hnA: [14, -34] }), 5, 0], [P({ hnA: [11, -38] }), 5, 0], [P({ hnA: [14, -34] }), 5, 0], [P({ hnA: [10, -31], hfA: [14, -49], hd: -6 }), 10, 1], [P({ hnA: [10, -31], hfA: [14, -50], hd: -7, face: 'blink' }), 20, 0], [P({ hnA: [10, -31], hfA: [14, -49], hd: -6 }), 10, 1], [b, 8, 0]] }),
 });
@@ -241,7 +262,7 @@ person('jory', {
   legs: F.grey, ti: 3, boot: H.leather, sleeve: F.slate, si: 3, cuff: F.slate, glove: H.glove,
   skirt: { R: F.slate, back: 6.2, front: 6, hem: 13, base: 3, folds: [[0.4, 0.3, 0.05, -1], [0.72, 0.8, 0.04, -1]] },
   torso: (c) => belt(c, H.leather, IRON) || throat(c, LIN) || planes(F.slate, c, 2),
-  over: (L, T, g) => buttons(L, T, g, IRON[5]), overSep: 0,
+  over: (L, T, g) => { buttons(L, T, g, IRON[5]); const k = T(bodyPt(g, 3, -1.6)), x = rnd(k[0]), y = rnd(k[1]); L.rect(x - 1, y, 3, 1, IRON[5]); L.rect(x - 2, y + 1, 1, 3, IRON[5]); L.rect(x + 2, y + 1, 1, 3, IRON[4]); L.rect(x - 1, y + 4, 3, 1, IRON[4]); L.rect(x - 1, y + 5, 1, 6, IRON[5]); L.rect(x - 1, y + 10, 2, 1, IRON[5]); L.rect(x + 1, y + 5, 1, 4, IRON[4]); }, overSep: 0,   // the gate's keys on a ring at his belt
   collar: (L, T, g, p, Fr) => { drawWrap(L, Fr, g, [A.crimson[0], A.crimson[1], A.crimson[2], A.crimson[3], A.crimson[4]], { knot: false }); }, collarSep: A.crimson[0],
   pose: { hnA: [10, -31], elN: 1, holdN: { k: 'lantern' } },
   gesture: (b, P) => ({ keys: [[b, 6, 1], [P({ hnA: [12, -46], hd: -3, lean: 1 }), 8, 1], [P({ hnA: [13, -52], hd: -5, lean: -1, sy: 1 }), 26, 0], [P({ hnA: [12, -51], hd: 2, lean: 2, face: 'blink' }), 6, 0], [P({ hnA: [12, -51], hd: 4 }), 20, 1], [b, 12, 0]] }),
@@ -255,7 +276,7 @@ person('silas', {
   legs: COAL, ti: 2, boot: COAL, bi: 2, bootKind: 'shoe', sleeve: COAL, si: 2, cuff: LIN, glove: LIN,
   skirt: { R: COAL, back: 6.2, front: 5.6, hem: 13, base: 3, folds: [[0.4, 0.3, 0.05, -1], [0.72, 0.8, 0.04, -1]] },
   torso: (c) => throat(c, LIN) || planes(COAL, c, 2),
-  over: (L, T, g) => buttons(L, T, g, SILV[3]), overSep: 0,
+  over: (L, T, g) => { buttons(L, T, g, SILV[3]); const a = T(bodyPt(g, 8.4, 0.2)), b = T(bodyPt(g, 6.6, 3.6)); rb(L, [a, [(a[0] + b[0]) / 2, Math.max(a[1], b[1]) + 1.6], b], [1, 1, 1], () => SILV[3], { flat: true }); L.rect(rnd(a[0]) - 1, rnd(a[1]) - 1, 2, 2, SILV[4]); }, overSep: 0,   // his watch chain, looped from a button to the pocket
   collar: (L, T, g) => { const q = T(bodyPt(g, 16.4, 3)); L.rect(rnd(q[0]) - 2, rnd(q[1]) - 1, 6, 2, LIN[4]); L.rect(rnd(q[0]) - 1, rnd(q[1]) + 1, 4, 4, LIN[4]); L.rect(rnd(q[0]) - 1, rnd(q[1]) + 3, 2, 2, LIN[3]); L.px(rnd(q[0]) + 1, rnd(q[1]) + 1, A.plum[3]); }, collarSep: F.black[0],
   pose: { hnA: [5, -29.5], elN: 1, hfA: [6.5, -30.5], elF: 1, handF: 'fist' },
   gesture: (b, P) => ({ keys: [[b, 6, 1], [P({ hnA: [13, -60], elN: 1, hd: 3 }), 8, 0], [P({ hnA: [15, -58], elN: 1, hd: 9, lean: 8, hip: [0, 30.8] }), 18, 1], [P({ hnA: [13, -60], elN: 1, hd: 4, lean: 3 }), 6, 1], [b, 12, 0]] }),
@@ -268,6 +289,7 @@ person('dusty', {
   legs: F.slate, ti: 3, boot: H.leather, bootKind: 'short', sleeve: F.grey, si: 3, sleeveKind: 'rolled', cuff: F.grey, glove: H.skin,
   skirt: { R: H.leather, tv: [-1.4, 4.8], top: 4, back: -0.6, front: 7.4, hem: 13, base: 3, lit: 0.7, folds: [[0.45, 0.4, 0.05, -1]] },
   torso: (c) => { const bib = c.v > lerp(-1.6, 0.4, clamp((c.u - 4) / 9)) && c.u < 12.6; if (c.u >= 3.4 && c.u < 5) return ix(H.leather, c.v < c.back + 1.6 ? 1 : 2); if (bib) return ix(H.leather, c.v > c.front - 1.2 || c.u > 11.6 ? 4 : 3); return throat(c, [H.skin[1], H.skin[2], H.skin[3], H.skin[3]]) || planes(F.grey, c, 2); },
+  over: (L, T, g) => { const q = T(bodyPt(g, 2.6, -4.2)), x = rnd(q[0]), y = rnd(q[1]); L.rect(x - 1, y, 3, 6, A.crimson[2]); L.rect(x, y, 2, 5, A.crimson[3]); L.rect(x - 1, y + 6, 2, 2, A.crimson[2]); }, overSep: 0,   // a red rag stuffed in his belt at the back
   pose: { hnA: [9, -32], elN: 1, hfA: [12.5, -26], elF: 1, handF: 'fist', holdN: { k: 'broom', a: 30 }, lean: 6 },
   gesture: (b, P) => ({ keys: [[b, 5, 2], [P({ hnA: [4, -33], hfA: [8, -27.5], holdN: { k: 'broom', a: 44 }, lean: 2, hip: [-1.6, 28.4] }), 7, 2], [P({ hnA: [15, -30], hfA: [17.5, -23.5], holdN: { k: 'broom', a: 14 }, lean: 12, hip: [1, 27.4], hd: 6 }), 6, 2], [P({ hnA: [4, -33], hfA: [8, -27.5], holdN: { k: 'broom', a: 44 }, lean: 2, hip: [-1.6, 28.4] }), 7, 2], [P({ hnA: [15, -30], hfA: [17.5, -23.5], holdN: { k: 'broom', a: 14 }, lean: 12, hip: [1, 27.4], hd: 6 }), 6, 2], [b, 8, 0]] }),
   talk: (b, P) => [[P({ ...b, face: 'talk', hd: -2 }), 10, 0], [P({ ...b, hd: -2 }), 8, 0], [P({ ...b, face: 'talk' }), 10, 1], [b, 10, 0]],

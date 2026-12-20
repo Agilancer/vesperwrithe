@@ -5,6 +5,8 @@ import {drawThistle,drawPuff,drawBramble} from './_seedpods.mjs';
 // creeper, the shambling cap, thistledown. Atlas foe_plants; behaviour in src/foes/plants.js.
 import { C, clamp, lerp, hash, bayer, add, sub, mid, unit, perp, dv, along, vlen, ball, tube, plate, sheetShade, dot, line, smear, veilAt, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV } from '../palette.mjs';
+import { model, shape, taper, trace, stamp, despeckle, turn } from './_craft.mjs';
+import { drawMandrake, mandrakeAnims, drawPitcher, pitcherAnims, drawGourd, gourdAnims } from './_garden.mjs';
 
 const VOID = C('#0e0814'), EARTH = ENV.earth;
 const fadeOut = (base, n = 3, dur = 5) => Array.from({ length: n }, (_, i) => [dur, { ...base, fade: [0.35, 0.65, 0.88][i] }]);
@@ -26,36 +28,9 @@ function face(L, c, s, open, eyeC = VOID) { L.rect(Math.round(c[0] - s * 1.6), M
 const soil = (L, T, w, h = 3) => ball(L, T([0, 0]), w, h, EARTH, { bias: 0.3, pat: (x, y) => (hash(x >> 1, y, 4) > 0.75 ? -1 : 0) });
 
 // ------------------------------------------------------------------------------------------------ the mandrake
-// a tuft of leaves in the soil; near him it hauls itself out, a pale forked root with a face, and screams.
-// Pose: up (how far out, 0..1), mouth, shake, sway, lean, wilt
-function drawMandrake(F, p) {
-  const R = P.root, up = p.up || 0, sh = p.shake ? (p.shake & 1 ? 1 : -1) : 0, by = -up * 18, c = [sh, by - 9];
-  F.part((L, T) => {
-    if (up > 0.05) { // the root body: fat tuber, two root legs, two root arms thrown up
-      for (const s of [-1, 1]) { const hip = add(c, [s * 3, 6]), ft = [s * (5 + up * 2) + sh, Math.min(0, by + 4)]; tube(L, [T(hip), T(mid(hip, ft, 0.5)), T(ft)], [4, 3, 1.4], R, { bias: s < 0 ? -0.2 : 0 }); }
-      for (const s of [-1, 1]) { const sh0 = add(c, [s * 5, -3]), hd = add(sh0, dv(s * (120 + (p.mouth || 0) * 30) + (s < 0 ? 0 : 0)), 7 * up); tube(L, [T(sh0), T(hd)], [2.6, 1.2], R, { bias: s < 0 ? -0.2 : 0.02 }); for (let i = 0; i < 2; i++) line(L, T(hd), T(add(hd, dv(s * (150 + i * 30)), 2.6)), R[2]); }
-      ball(L, T(c), 7.4, 9, R, { bias: 0.04, pat: (x, y, u, v) => ((x * 3 + y) % 9 === 0 ? -1 : 0) });
-      face(L, T(add(c, [1, 0])), 2.4, p.mouth || 0);
-    }
-    // the crown of leaves on its head (or all that shows when it is under)
-    const top = up > 0.05 ? add(c, [0, -8]) : [0, -2];
-    for (let i = 0; i < 5; i++) { const a = 180 + (i - 2) * 26 + (p.sway || 0) * 6 + sh * 4 - (p.wilt || 0) * (i - 2) * 18; leaf(L, T, top, a + (p.wilt || 0) * (i < 2 ? -50 : 50), 10 - Math.abs(i - 2) * 1.4, 2.6, P.leaf, (i & 1) ? -0.1 : 0.08); }
-  });
-  F.part((L, T) => soil(L, T, 9 + up * 2, 3 + up * 1.5), { sep: EARTH[0] });
-}
-const mandrake = { size: [70, 80, 35, 64], base: { up: 0, mouth: 0, shake: 0, sway: 0 }, draw: (F, p) => drawMandrake(F, p) };
-mandrake.anims = {
-  idle: { loop: true, frames: [[14, { sway: 0 }], [10, { sway: 1 }], [14, { sway: 0 }], [10, { sway: -1 }]] },
-  // it heaves itself out of the soil, throws its arms up, and screams with its whole body shaking
-  attack: { loop: false, hit: 4, frames: [[5, { up: 0.15, shake: 1 }], [5, { up: 0.3, shake: 2 }], [5, { up: 0.6, shake: 1 }], [6, { up: 0.9, mouth: 0.4 }], [4, { up: 1, mouth: 1, shake: 1 }], [4, { up: 1, mouth: 1, shake: 2 }], [4, { up: 1, mouth: 1, shake: 1 }], [4, { up: 1, mouth: 1, shake: 2 }], [8, { up: 1, mouth: 0.3 }]] },
-  sink: { loop: false, frames: [[5, { up: 0.7 }], [5, { up: 0.4 }], [5, { up: 0.15 }], [6, { up: 0 }]] },
-  upIdle: { loop: true, frames: [[10, { up: 1, mouth: 0.1 }], [8, { up: 1, sway: 1 }], [10, { up: 1, mouth: 0.1, shake: 1 }], [8, { up: 1, sway: -1 }]] },
-  // up already: it draws a breath and screams again
-  shriek: { loop: false, hit: 2, frames: [[8, { up: 1, mouth: 0.3, sway: -1 }], [4, { up: 1, mouth: 0.7, shake: 1 }], [4, { up: 1, mouth: 1, shake: 1 }], [4, { up: 1, mouth: 1, shake: 2 }], [4, { up: 1, mouth: 1, shake: 1 }], [4, { up: 1, mouth: 1, shake: 2 }], [8, { up: 1, mouth: 0.3 }]] },
-  hurt: { loop: false, frames: [[3, { up: 0, sway: 2, shake: 1 }], [6, {}]] },
-  hurtUp: { loop: false, frames: [[3, { up: 1, mouth: 1, shake: 1 }], [5, { up: 1, mouth: 0.3 }]] },
-  death: { loop: false, frames: [[5, { up: 0.6, mouth: 1, wilt: 0.5 }], [5, { up: 0.2, wilt: 1 }], [24, { up: 0, wilt: 1 }], ...fadeOut({ up: 0, wilt: 1 })] },
-};
+// drawn with the craft in _garden.mjs (drawMandrake): a pale forked root with a face under a rosette of crinkled leaves
+const mandrake = { size: [120, 80, 66, 64], base: { up: 0, mouth: 0, shake: 0, sway: 0 }, draw: (F, p) => drawMandrake(F, p) };
+mandrake.anims = mandrakeAnims();
 
 // ------------------------------------------------------------------------------------------------ the snapjaw lily
 // a lily bulb on a long stalk out of a clump of leaves: it draws back, then the head shoots out on the stalk and bites.
@@ -180,28 +155,9 @@ sporepod.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the pitcher plant
-// a tall jug of a plant, red-veined, its lid on a hinge: the lid lifts, the jug tilts back, and it spits a gob of acid.
-// Pose: lid (0 shut .. 1 open), tilt (degrees back), sway
-function drawPitcher(F, p) {
-  const R = P.violet, tl = (p.tilt || 0) + (p.sway || 0) * 3, base = [0, -3], up = dv(180 - tl), fw = perp(up), top = add(base, up, 34);
-  F.part((L, T) => { for (let i = 0; i < 3; i++) leaf(L, T, [(i - 1) * 3, -2], 180 + (i - 1) * 64, 15, 3.6, P.leaf, i === 1 ? 0.04 : -0.12); });
-  F.part((L, T) => {
-    const pts = [base, add(base, up, 7), add(base, up, 15), add(base, up, 24), add(base, up, 30), top];
-    tube(L, pts.map(T), [9, 17, 16, 9, 10, 13], R, { bias: 0.02, pat: (s, u) => (Math.abs(Math.abs(s) - 0.45) < 0.08 && u > 3 && u < 26 ? P.slag[3] : 0) });
-    // the rim and the open throat; acid gleams in it when the lid lifts
-    const rim = T(top); L.ellipse(rim[0], rim[1], 6.4, 2.2, R[5]); L.ellipse(rim[0], rim[1] + 0.4, 4.6, 1.2, VOID); if ((p.lid || 0) > 0.3) L.rect(Math.round(rim[0]) - 2, Math.round(rim[1]), 4, 1, P.acid[4]);
-    // the lid on its hinge at the back of the rim
-    const hinge = add(top, fw, -5), la = lerp(92, 205, p.lid || 0) - tl;
-    leaf(L, T, hinge, la, 13, 5, R, 0.1);
-  }, { sep: R[0] });
-}
-const pitcher = { size: [80, 90, 40, 80], base: { lid: 0, tilt: 0, sway: 0 }, draw: (F, p) => drawPitcher(F, p) };
-pitcher.anims = {
-  idle: { loop: true, frames: [[14, { sway: 0 }], [10, { sway: 1, lid: 0.1 }], [14, { sway: 0 }], [10, { sway: -1 }]] },
-  attack: { loop: false, hit: 3, frames: [[6, { lid: 0.5 }], [6, { lid: 1, tilt: -6 }], [6, { lid: 1, tilt: -14 }], [3, { lid: 1, tilt: 14 }], [8, { lid: 0.8, tilt: 8 }], [8, { lid: 0.2 }]] },
-  hurt: { loop: false, frames: [[3, { tilt: -12, lid: 0.6 }], [6, {}]] },
-  death: { loop: false, frames: [[5, { tilt: -20, lid: 1 }], [5, { tilt: -50, lid: 1 }], [24, { tilt: -70, lid: 1 }], ...fadeOut({ tilt: -70, lid: 1 })] },
-};
+// drawn with the craft in _garden.mjs (drawPitcher): a blotched purple jug with a ribbed red rim and a hooded lid
+const pitcher = { size: [120, 90, 64, 80], base: { lid: 0, tilt: 0, sway: 0 }, draw: (F, p) => drawPitcher(F, p) };
+pitcher.anims = pitcherAnims();
 
 // ------------------------------------------------------------------------------------------------ the tumble bramble
 // a ball of dead thorny canes that bounds along the floor at him. Pose: spin (0..1, the canes drawn afresh at each
@@ -216,21 +172,9 @@ bramble.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the seed gourd
-// a squat gourd on a stem that turns its mouth to him and spits hard seeds. Pose: aim (0 level .. 4 straight up, the
-// mouth's heading in steps of 22.5 degrees), puff (the cheeks swell), recoil
-function drawGourd(F, p) {
-  const R = P.cap.length ? P.bark : P.bark, G = P.leaf, a = 90 + (p.aim || 0) * 22.5 - (p.recoil || 0) * 8, c = [0 - (p.recoil || 0) * 1.6, -14];
-  F.part((L, T) => { for (let i = 0; i < 4; i++) leaf(L, T, [(i - 1.5) * 4, -1], 180 + (i - 1.5) * 36, 9, 2.6, G, i & 1 ? -0.12 : 0.02); tube(L, [T([0, -2]), T([0, -8])], [3, 3], P.stem, {}); });
-  F.part((L, T) => {
-    ball(L, T(c), 8 + (p.puff || 0), 7.4 + (p.puff || 0) * 0.6, P.spore.slice(1), { bias: 0.02, pat: (x, y, u, v) => (Math.abs(u) < 0.08 || Math.abs(u - 0.5) < 0.06 || Math.abs(u + 0.5) < 0.06 ? -1 : 0) });
-    const m = along(c, a, 7), m2 = along(c, a, 11); tube(L, [T(m), T(m2)], [5.4, 4.4], P.spore.slice(1), { bias: 0.08 }); const hole = T(along(c, a, 11.6)); L.ellipse(hole[0], hole[1], 1.6, 1.6, VOID);
-    line(L, T(add(c, [-1, -7])), T(add(c, [2, -11])), P.stem[3], 2);
-  }, { sep: P.spore[0] });
-}
+// drawn with the craft in _garden.mjs (drawGourd): a ribbed gourd on its stem whose crooked neck turns to him
 const seedspitter = { size: [60, 60, 30, 46], base: { aim: 0, puff: 0, recoil: 0 }, draw: (F, p) => drawGourd(F, p) };
-seedspitter.anims = { idle: { loop: true, frames: [[16, {}], [12, { puff: 0.3 }]] } };
-for (let i = 0; i <= 4; i++) { seedspitter.anims['aim' + i] = { loop: false, frames: [[6, { aim: i, puff: 0.6 }], [6, { aim: i, puff: 1.2 }]] }; seedspitter.anims['fire' + i] = { loop: false, frames: [[3, { aim: i, recoil: 1 }], [8, { aim: i, recoil: 0.4 }]] }; }
-Object.assign(seedspitter.anims, { hurt: { loop: false, frames: [[3, { puff: -0.6, recoil: 1 }], [6, {}]] }, death: { loop: false, frames: [[4, { puff: 1.6 }], [20, { puff: -1.4, aim: -1 }], ...fadeOut({ puff: -1.4, aim: -1 })] } });
+seedspitter.anims = gourdAnims();
 
 // ------------------------------------------------------------------------------------------------ the iron flytrap
 // a flytrap the size of a man trap laid flat in the floor, jaws open and rimmed with spines: it springs shut on whatever
@@ -284,29 +228,83 @@ creeper.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the shambling cap
-// a mushroom as tall as his chest walking on a split stalk, its cap pocked and drooping: it bows and puffs spores at him.
-// Pose: step, bow (the cap tipped forward), puff
+// A toadstool as tall as his chest that has pulled itself out of the cellar's muck: a broad blood-red cap pocked with
+// raised pale warts, its brim turned down over dark, even gills with one lit lip; pale fungal flesh below: a fibrous
+// stalk with a torn ring of skin, the face in the stalk under the gills (two hollows and a mouth), two stubby root-arms,
+// and the foot split into two bulbous legs that end in a fringe of rootlets. It walks contact, pass, contact, pass:
+// each planted foot is drawn 2.7 px further back every frame (the clip's speed), the stalk drops a pixel as a foot
+// lands, the arms swing against the legs, and the heavy cap swings 2 px and 6 degrees a beat behind. It rears, bows
+// sharply (the cap trailing the snap) and puffs spores from under the brim. Drawn with the craft (_craft.mjs): each
+// piece an outline modelled in its own ramp, the warts and gills hand-placed on the cap. Pose: walk (the frame of the
+// walk, 0..3), bow (the cap tipped forward, - back), puff, wilt (dying: the stalk buckles), lag (the cap's own swing,
+// px), tip (the cap's own tilt, deg)
+const FLESH = P.gill;   // pale, a little pink: the flesh of a fungus
+// the walk's feet ([x, lift] near, far) and body: contact, pass, contact, pass; planted feet step back 2.7 px a frame
+const SHROOM_WALK = [
+  { near: [2.7, 0], far: [-2.7, 0], hip: 1, arm: -1, lag: 2, tip: 6 },
+  { near: [0, 0], far: [0.4, 3.2], hip: 0, arm: 0, lag: -1, tip: -6 },
+  { near: [-2.7, 0], far: [2.7, 0], hip: 1, arm: 1, lag: 2, tip: 6 },
+  { near: [0.4, 3.2], far: [0, 0], hip: 0, arm: 0, lag: -1, tip: -6 },
+];
 function drawShroom(F, p) {
-  const C0 = P.cap, G = P.gill, St = P.spore, g = p.step ?? null, bow = p.bow || 0, top = [bow * 6, -30 + bow * 4];
-  const legf = (s, far) => (L, T) => { const ph = g === null ? 0 : Math.sin(g * 6.28 + (s > 0 ? 0 : Math.PI)), hip = [s * 2.6, -14], ft = [s * 4 + ph * 4, -Math.max(0, ph) * 3]; tube(L, [T(hip), T(mid(hip, ft)), T(ft)], [5, 4.4, 5.4], St, { bias: far ? -0.25 : 0 }); };
+  const C0 = P.cap, G = P.gill, St = FLESH, bow = p.bow || 0, wilt = p.wilt || 0, T = (q) => F.P(q), floor = Math.round(F.P([0, -0.5])[1]);
+  const W = p.walk === undefined ? null : SHROOM_WALK[p.walk], drop = W ? W.hip : 0, lag = (p.lag || 0) + (W ? W.lag : 0), tipW = (p.tip || 0) + (W ? W.tip : 0);
+  const base = [0, -13 + drop + wilt * 3], neck = [bow * 5 + wilt * 4, -32 + drop + Math.max(0, bow) * 3 + wilt * 10], top = [neck[0] + bow * 2 + lag, neck[1] - 2];
+  const lean = Math.atan2(neck[0] - base[0], base[1] - neck[1]) * 180 / Math.PI;   // how far the stalk leans (deg): the ring and the face turn with it
+  const S = (u, v) => turn([lerp(base[0], neck[0], v) + u, lerp(base[1], neck[1], v)], [lerp(base[0], neck[0], v), lerp(base[1], neck[1], v)], lean * 0.9);   // a point of the stalk: u across it, v up it
+  // the legs: two bulbous feet with rootlets
+  const legf = (sd, far) => (L) => {
+    const ft0 = W ? W[far ? 'far' : 'near'] : [sd * 3.4, 0], ft = [ft0[0], -ft0[1]], hip = [sd * 2.0, -15 + drop + wilt * 3];
+    const m = shape(L, taper([[...hip, 3.0], [(hip[0] + ft[0]) / 2 + sd * 0.5, (hip[1] + ft[1]) / 2 - 0.5, 2.4], [ft[0], ft[1] - 2.2, 3.4]]).map(T), false);
+    model(L, m, St, { lo: far ? 1 : 2, hi: far ? 2 : 4, depth: 0.7, blur: 1, rim: 1, floor: ft[1] > -0.5 ? floor : undefined, ao: [3, 0.4] });
+    for (const dx of [-2.6, -0.6, 1.6, 3.2]) { const r = R0p(T([ft[0] + dx, ft[1] - 0.6])); L.px(r[0], r[1] + 1, St[far ? 0 : 1]); if (dx > 0) L.px(r[0] + 1, r[1] + 1, St[far ? 0 : 2]); }
+  };
   F.part(legf(-1, true)); F.part(legf(1, false), { sep: St[0] });
-  F.part((L, T) => {
-    tube(L, [T([0, -12]), T(mid([0, -12], top, 0.5)), T(top)], [8, 7, 6.4], St, { bias: 0.02, pat: (s, u) => ((u | 0) % 5 === 0 ? -1 : 0) });
-    // the cap: a wide dome tipped by the bow, the gills under it, pale warts on top
-    const cc = add(top, [bow * 3, -2]); ball(L, T(cc), 15, 8, C0, { bias: 0.04, pat: (x, y, u, v) => (v > 0.45 ? G[(x & 1) + 1] : (hash(x >> 1, y >> 1, 8) > 0.8 && v < 0) ? P.spore[5] : 0) });
-    // the face under the brim
-    const fc = T(add(top, [3, 4])); L.px(Math.round(fc[0]), Math.round(fc[1]), VOID); L.px(Math.round(fc[0]) + 3, Math.round(fc[1]), VOID); L.rect(Math.round(fc[0]), Math.round(fc[1]) + 3, 3, 1 + Math.round((p.puff || 0) * 2), VOID);
+  // the far root-arm, behind the stalk
+  const arm = (L, sd) => { const sw = W ? W.arm * sd * 26 : 0, sh = S(sd * 3.0, 0.38), hd = add(sh, dv(sd > 0 ? 58 - bow * 34 + (p.puff ? 20 : 0) + sw : 22 + sw), 7); const m = shape(L, taper([[...sh, 1.8], [...hd, 1.0]]).map(T), false); model(L, m, St, { lo: sd < 0 ? 1 : 2, hi: sd < 0 ? 2 : 4, depth: 0.5, blur: 0, rim: 1 }); const t = R0p(T(hd)); L.px(t[0] + sd, t[1] + 1, St[1]); };
+  F.part((L) => arm(L, -1), { sep: St[0] });
+  F.part((L) => {
+    // the stalk: thick and fibrous, its fibres running up it, buckling when it dies
+    const stalk = shape(L, taper([[...base, 4.4], [lerp(base[0], neck[0], 0.5), lerp(base[1], neck[1], 0.5), 3.6], [...neck, 3.4]]).map(T), false);
+    const res = model(L, stalk, St, { lo: 2, hi: 4, depth: 0.8, blur: 1, rim: 1 });
+    for (const u of [-2, 1.4]) trace(L, [T(S(u, 0.05)), T(S(u * 0.8, 0.5))], St[2], { only: (x, y) => stalk.a(x, y) && res.f.d(x, y) > 1 });
+    // the face in the stalk under the gills: two hollows, a mouth that opens to puff
+    const open = Math.round((p.puff || 0) * 1.5), fc = S(0.4, 0.68);
+    stamp(L, ['kk..kk', 'kk..kk', '......', '.kkkk.'].concat(open ? ['.kkkk.'] : []).concat(open > 1 ? ['..kk..'] : []), { k: VOID }, T(fc), [3, 0], { only: (x, y) => stalk.a(x, y) });
+    // the ring: a torn skirt of skin hanging from the upper stalk, turned with it
+    const rv = 0.34, ring = shape(L, [[-4.6, -1], [4.8, -1], [5.2 + lag * 0.4, 2.4], [2.4, 1.6], [0.6, 3.2], [-1.6, 1.8], [-4.8 + lag * 0.4, 2.6]].map(([u, v]) => T(add(S(u, rv), [0, v]))), false);
+    model(L, ring, G, { lo: 1, hi: 4, depth: 0.5, blur: 0, rim: 1 });
+    despeckle(L, { keep: (c) => c === VOID });
+  }, { sep: St[0] });
+  F.part((L) => arm(L, 1), { sep: St[0] });
+  // the cap: tipped by the bow, the brim turned down; dark even gills under it with one lit lip; raised warts on it
+  F.part((L) => {
+    const tilt = bow * 18 + lag * 1.5 + tipW + wilt * 30, Q = (x, y) => T(turn([top[0] + x, top[1] + y], top, tilt));
+    const cap = shape(L, [[15.5, 4.2], [14.6, 1.0], [11.6, -4.6], [6.0, -8.6], [-1.0, -9.8], [-8.0, -8.2], [-13.2, -4.2], [-15.6, 0.8], [-15.2, 4.0], [-10, 2.6], [0, 2.2], [10, 2.6]].map(([x, y]) => Q(x, y)));
+    const gills = shape(L, [[14.6, 3.6], [10, 2.6], [0, 2.0], [-10, 2.6], [-14.6, 3.4], [-12, 5.2], [0, 5.0], [12, 5.2]].map(([x, y]) => Q(x, y)));
+    for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (gills.a(x, y)) L.px(x, y, G[0]);
+    for (let i = -6; i <= 6; i++) trace(L, [Q(i * 0.7, 2.6), Q(i * 2.2, 5.0)], G[1], { only: (x, y) => gills.a(x, y) && ((i & 1) === 0) });   // the gills, even, a step out of the dark
+    trace(L, [Q(-14.4, 3.6), Q(-10, 2.8), Q(0, 2.4), Q(10, 2.8), Q(14.4, 3.8)], G[3], { only: (x, y) => gills.a(x, y) && !gills.a(x, y - 1) });   // the brim's lit lip
+    const res = model(L, cap, C0, { lo: 1, hi: 4, depth: 0.85, gamma: 1.05, blur: 1, rim: 1, rimW: 1.1 });
+    // the warts: raised pale flakes, lit on top with a shadow under, dimmer on the shaded side, narrower toward the rim
+    for (const [wx, wy, big] of [[-8.6, -5.8, 1], [-2.8, -8.0, 1], [3.6, -7.0, 1], [9.2, -3.6, 1], [-12.4, -1.6, 0], [0.6, -4.4, 0], [6.4, -2.0, 0], [-5.6, -2.6, 0], [12.6, 0.4, 0]]) {
+      const shade = wx < -4 ? 1 : 0, rim = wy > -2.5;
+      stamp(L, rim ? ['w', 's'] : big ? ['.ww', 'wws', '.ss'] : ['ww', 'ss'], { w: G[4 - shade], s: C0[1] }, Q(wx, wy), [rim ? 0 : 1, 1], { only: (x, y) => cap.a(x, y) && res.f.d(x, y) > 0.9 });
+    }
+    despeckle(L, { keep: (c) => c === G[4] || c === G[3] || c === G[1] });
   }, { sep: C0[0] });
-  F.part((L, T) => { for (const s of [-1, 1]) { const sh = [s * 3, -22 + bow * 2], hd = add(sh, dv(s > 0 ? 50 - bow * 30 : 20), 8); tube(L, [T(sh), T(hd)], [3, 2.4], St, { bias: s < 0 ? -0.25 : 0.02 }); } }, { sep: St[0] });
-  if (p.puff) F.part((L, T) => { for (let i = 0; i < 12; i++) { const a = 40 + hash(i, 1, 5) * 80, r = 8 + hash(i, 2, 5) * 10 * p.puff + p.puff * 4, q = T(add(add(top, [4, 4]), dv(a), r)); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2 - (i & 1), P.spore[4 + (i % 3 === 0 ? 1 : 0)]); } });
+  // the spores it puffs from under the brim: drifting clusters
+  if (p.puff) F.part((L) => { for (let i = 0; i < 10; i++) { const a = 50 + hash(i, 1, 5) * 70, r = 7 + hash(i, 2, 5) * 9 * p.puff + p.puff * 4, q = T(add(add(top, [6, 6]), dv(a), r)); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2 - (i & 1), P.spore[4 + (i % 3 === 0 ? 1 : 0)]); } });
 }
+const R0p = (q) => [Math.round(q[0]), Math.round(q[1])];
 const shroom = { size: [80, 80, 40, 66], base: { bow: 0, puff: 0 }, draw: (F, p) => drawShroom(F, p) };
 shroom.anims = {
-  idle: { loop: true, frames: [[16, {}], [12, { bow: 0.15 }]] },
-  walk: { loop: true, frames: cycle(4, 6, (t) => ({ step: t, bow: 0.1 + Math.abs(Math.sin(t * 6.28)) * 0.1 })), speed: 0.45 },
-  attack: { loop: false, hit: 3, frames: [[6, { bow: -0.4 }], [6, { bow: -0.6 }], [4, { bow: 1, puff: 0.4 }], [6, { bow: 1.1, puff: 1 }], [8, { bow: 0.8, puff: 1.6 }], [8, { bow: 0.2 }]] },
-  hurt: { loop: false, frames: [[3, { bow: -0.6, puff: 0.6 }], [6, {}]] },
-  death: { loop: false, frames: [[5, { bow: 1.2, puff: 1 }], [5, { bow: 1.6, puff: 2 }], [24, { bow: 1.8 }], ...fadeOut({ bow: 1.8 })] },
+  idle: { loop: true, frames: [[16, { lag: 0 }], [12, { bow: 0.12, lag: 0.6 }]] },
+  walk: { loop: true, frames: [0, 1, 2, 3].map((i) => [6, { walk: i, bow: 0.1 }]), speed: 0.45 },
+  // it rears back (the tell), then bows sharply, the cap trailing the snap, and the spores come out from under the brim
+  attack: { loop: false, hit: 3, frames: [[6, { bow: -0.4, lag: -0.6 }], [6, { bow: -0.65, lag: -1 }], [4, { bow: 1, puff: 0.4, lag: -0.4, tip: -8 }], [6, { bow: 1.1, puff: 1, lag: 1.2 }], [8, { bow: 0.8, puff: 1.6, lag: 0.4 }], [8, { bow: 0.2, lag: -0.3 }]] },
+  hurt: { loop: false, frames: [[3, { bow: -0.6, puff: 0.6, lag: -1.2 }], [6, { lag: 0.6 }]] },
+  death: { loop: false, frames: [[5, { bow: 1.2, puff: 1, lag: 1 }], [5, { bow: 1.4, puff: 2, wilt: 0.5 }], [24, { bow: 1.5, wilt: 1 }], ...fadeOut({ bow: 1.5, wilt: 1 })] },
 };
 
 // ------------------------------------------------------------------------------------------------ thistledown
@@ -336,8 +334,12 @@ function bakeShots(atlas, meta, preview) {
 
 forest(KINDS.treant, 'treant');
 
+// the kinds drawn with the craft (_craft.mjs) keep their tones, clusters and glints as painted: the finishing pass
+// (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
+export const CRAFTED = ['shroom', 'mandrake', 'pitcher', 'seedspitter'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'v_');
+  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
   bakeShots(atlas, meta, preview);
   bake.preview = preview;
   return { atlas, meta };

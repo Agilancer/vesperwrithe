@@ -18,7 +18,7 @@ const heading = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.
 // p: who ('red' | 'vert' | 'sable' | 'sen'), lean, cr (crouch), st (stride), aN / aF (hand targets), wpn (the weapon's
 // heading in deg, 0 forward, -90 up), wp ('rest' etc. per weapon), mouth (the clarion to his lips), dis (dissolve), void
 function armoured(p) {
-  const sen = p.who === 'sen', K = sen ? 1.6 : 1, FW = sen ? 230 : 150, FH = sen ? 230 : 130, OX = FW >> 1, OY = FH - 10;
+  const sen = p.who === 'sen', K = sen ? 1.6 : 1, FW = sen ? 354 : 192, FH = sen ? 230 : 130, OX = FW >> 1, OY = FH - 10;
   const F = new Frame(FW, FH, OX, OY), T = (q) => F.P([q[0] * K, q[1] * K]), W = (w) => w * K;
   const PL = sen ? BLACK : PLATE, TAB = sen ? SABLE : HER[p.who].tab, cr = p.cr || 0, st = p.st || 0;
   const hip = [0, -40 + cr], B = (v) => add(hip, rot(v, p.lean || 0)), chest = B([2, -22]), neck = B([3, -34]), head = B([4, -42]);
@@ -31,7 +31,7 @@ function armoured(p) {
   const leg = (L, l, far) => { const b = far ? -0.26 : 0; seg(L, T(l.hj), T(l.kn), W(12), W(10), PL, b); orb(L, ...T(l.kn), W(5.4), W(5), PL, b + 0.1); seg(L, T(l.kn), T(l.an), W(9.5), W(7.5), PL, b);
     ribbon(L, [T(add(l.an, [-3, -1])), T(add(l.foot, [8, 0]))], [W(8), W(5.6)], plate(PL, b - 0.06)); };
   const weapon = (L, far) => {
-    const h = add(aN.wr, aN.u, 2), d = heading(p.wpn ?? -80), n = perp(d), Pq = (a, b) => T(add(add(h, d, a), n, b));
+    const h = add(aN.wr, aN.u, 2), d = heading(sen ? Math.min(p.wpn ?? -80,Math.asin(clamp((-h[1]-10)/59,0,1))*180/Math.PI) : p.wpn ?? -80), n = perp(d), Pq = (a, b) => T(add(add(h, d, a), n, b));
     if (p.who === 'red') {   // the clarion: a long bell-mouthed horn, its banner hanging from it
       const a0 = -4, a1 = 30; ribbon(L, [Pq(a0, 0), Pq(a1 - 6, 0), Pq(a1, 0)], [W(2), W(2.4), W(6)], (s) => GOLD[s < 0 ? 5 : 3]);
       const top = [Pq(6, 1), Pq(22, 1)], bot = [Pq(22, 12 + (p.flap || 0)), Pq(6, 13 - (p.flap || 0))];

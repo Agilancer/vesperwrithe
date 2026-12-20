@@ -343,6 +343,8 @@ export function orders(atlas,meta){
   const base=dict.get(idle.frames[0]);
   if(!base.rig?.g)console.log('missing joints',id);
   const out=kinds[id]={};
+  // Preserve the painter’s finish on special moves as well as the base poses.
+  if (clips._relief === false) out._relief = false;
   for(const [index,move] of o.moves.entries()){
    const source=sequence(id,index,clips,initial);
    const m=out[move]={frames:[],dur:[4,5,9,4,3,3,3,6,8],hit:{},loop:false};

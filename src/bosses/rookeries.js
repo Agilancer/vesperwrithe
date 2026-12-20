@@ -11,14 +11,15 @@
 // At half his life he tears the coat off and throws it down: under it is a gaunt grey thing with feathers growing
 // out of it. The rooks no longer go back: they wheel over the roofs and dive at him on their own, the Flock is
 // bigger, and when the points come down the slates crack out both ways (jump it).
+import { lean } from './openings.js';
 import { zap, anchor, frameStart, stepBits, drawBits, burst, shock, stepShock } from './_phobos.js';
 
 const TT = 16, SLATE = ['#24223f', '#353558', '#4c4f76'], FEATH = ['#17112a', '#2a1f48', '#463a76'];
 const LEDGES = [[6, 11, 4], [14, 18, 4], [20, 28, 8], [33, 37, 4], [42, 46, 4], [51, 59, 8], [61, 65, 4], [68, 73, 4]];
 
-export default {
+export default lean({
   area: 'rookeries', id: 'rookeries', name: 'The Plague Rook', remains: true,
-  hp: 135, atk: 9, def: 0, xp: 280, gold: [90, 170], w: 30, h: 260, touch: 0.25, fly: true,
+  hp: 600, atk: 7, def: 0, xp: 280, gold: [90, 170], w: 30, h: 260, touch: 0, fly: true,
   weak: ['fire'], resist: [], immune: [],
 
   arena(r, A) {
@@ -115,6 +116,19 @@ export default {
     for (const r of e.rooks) F.drawFrame(ctx, e, 'rook' + ((r.t >> 2) & 3), r.x - cx, r.y - cy, r.vx < 0, null);
     for (const d of e.dusts) F.drawFrame(ctx, e, 'dust' + Math.min(3, d.t >> 3), d.x - cx, fl - cy, false, null);
     for (const s of e.shocks) F.drawFrame(ctx, e, 'dust' + ((s.t >> 2) % 4), s.x - cx, s.y - cy, s.d < 0, null);
+    // Drag a pair of broken silver edges across the active ground cut.
+    if(e.st==='sweep'){
+      const a=e.at-frameStart(F,e,4);
+      if(a>=-2&&a<6){
+        for(let j=0;j<230;j++){
+          const u=j/230, h=6+19*(2*u-1)**2;
+          const x=Math.round(sx+e.face*(20+j)),y=Math.round(sy+e.fl-e.y-h);
+          ctx.fillStyle=(j-22*a+460)%112<20?'#f4fbff':'#8093ae';
+          if((j+a+16)%17<14)ctx.fillRect(x,y,1,1);
+          if((j+12-a)%29<7)ctx.fillRect(x,y-3-((j%13)>>2),1,1)
+        }
+      }
+    }
     drawBits(ctx, e.bits, e, sx, sy);
   },
 
@@ -131,7 +145,7 @@ export default {
     if (tm === 50) { F.shake(14); F.sfx('slam'); F.sfx('thud'); burst(e.bits, e.x - e.face * 120, e.fl - 3, 20, SLATE, { sx: 6, sy: 3 }); }
     if (tm === 200) { e.st = 'remains'; e.remains = true; }
   },
-};
+}, { hide: 0.06, hug: 0.1, hugN: 150, atk: (e) => !/^(wait|intro|idle|walk|break|tear|melt|stride|doused|rstop|rset|dying|remains|roar)$/.test(e.st || 'idle') });
 
 function setBox(e) {
   if (e.st === 'dying' || e.st === 'remains') { e.box = [e.x - (e.face > 0 ? 170 : -20), e.fl - 40, 150, 40]; return; }

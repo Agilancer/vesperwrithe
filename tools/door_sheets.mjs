@@ -25,7 +25,7 @@ for (const id of ids) {
     const { G } = window.__game, r = G.room, W = document.getElementById('world'), CW = 176, CH = 136, S = 2, L = G.leaves || [];
     const rows = r.doors.map((d) => ({ d, l: L.find((k) => k.d === d) || null }));
     const c = document.createElement('canvas'); c.width = CW * 4 * S; c.height = Math.max(1, rows.length) * (CH + 10) * S; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#202028'; x.fillRect(0, 0, c.width, c.height);
-    G.ents = G.ents.filter((e) => e.type !== 'foe'); G.slots = []; G.enemies = []; G.fade = 0; G.banner = null; G.msg = null; G.note = null;
+    G.ents = G.ents.filter((e) => e.type !== 'foe'); G.slots = []; G.enemies = []; G.fade = 0; G.banner = null; G.get = null; G.gets = []; G.msg = null; G.note = null;
     rows.forEach(({ d, l }, n) => {
       const side = d.x + d.w / 2 > G.rw / 2 ? 1 : -1, bot = d.y + d.h, hx = l ? l.hinge : (side > 0 ? d.x : d.x + d.w), p = G.player;
       for (let k = 0; k < 4; k++) {

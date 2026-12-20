@@ -1,0 +1,52 @@
+// Every room, opened for real: node tools/check_rooms.mjs [game|editor|all]   (serve first: python tools/serve.py 8410; PORT=<n>)
+// game:   enters each room of ROOMS in one page as the game does when he walks in (enterRoom, its foes, doors and magic),
+//         runs a few frames, and reports any error, and any file the room asked for that is not there.
+// editor: opens each room the room editor offers (edit/, docs/ROOM_EDITOR.md) in its three ways of working, checks that
+//         every thing in it has a box and that a room opened with nothing changed reads as unedited.
+// It must end with "0 errors, 0 missing files" for each.
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
+const req = createRequire(import.meta.url), PW = ['/opt/node-tools/node_modules/playwright', '/opt/npm-tools/node_modules/playwright'].find(existsSync) || 'playwright';
+const { chromium } = req(PW), CHROME = ['/usr/bin/google-chrome', '/opt/pw-browsers/chromium'].find(existsSync);
+const which = process.argv[2] || 'all', HOST = `http://127.0.0.1:${process.env.PORT || 8410}`;
+const b = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+let bad = 0;
+async function sweep(name, url, ready, ids, visit, w = 1280, h = 720) {
+  const page = await b.newPage({ viewport: { width: w, height: h } }), errs = [], miss = []; let cur = 'start';
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(cur + ': ' + m.text()); });
+  page.on('pageerror', (e) => errs.push(cur + ': ' + String(e)));
+  page.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) miss.push(r.status() + ' ' + r.url().replace(HOST, '') + ' (' + cur + ')'); });
+  await page.goto(HOST + url); await page.evaluate(() => { try { localStorage.removeItem('vesperwrithe-roomedit-v1'); localStorage.removeItem('vesperwrithe-roomedit-live'); } catch (e) { /* */ } });
+  await page.waitForFunction(ready, null, { timeout: 30000 });
+  const list = await page.evaluate(ids), t0 = Date.now();
+  for (const id of list) { cur = id; const r = await page.evaluate(visit, id).catch((e) => 'evaluate: ' + e.message); if (r) errs.push(id + ': ' + r); }
+  cur = 'after'; await page.waitForTimeout(3000);   // the lazy art the last rooms asked for
+  const E = [...new Set(errs)], M = [...new Set(miss)];
+  console.log(`${name}: ${list.length} rooms in ${Math.round((Date.now() - t0) / 1000)} s, ${E.length} errors, ${M.length} missing files`);
+  for (const e of E.slice(0, 40)) console.log('  ' + e); for (const m of M.slice(0, 40)) console.log('  missing ' + m);
+  bad += E.length + M.length; await page.close();
+}
+if (which === 'game' || which === 'all') await sweep('game', '/index.html?play=new&slot=3&abil=all', () => window.__game && window.__game.G.player,
+  async () => { window.__game.stop(); const { ROOMS } = await import('/src/rooms.js'); return Object.keys(ROOMS); },
+  async (id) => {
+    try {
+      const W = await import('/src/world.js'), E = await import('/src/enemies.js'), D = await import('/src/doors.js'), P = await import('/src/player.js'), M = await import('/src/magic.js'), G = window.__game.G;
+      W.enterRoom(id); const [x, y] = G.room.start || [64, 64]; Object.assign(G.player, P.makePlayer(x, y)); G.boss = null;
+      E.spawnRoom(); D.spawnDoors(); M.resetMagic(); W.camera(true); window.__game.step(3); return null;
+    } catch (e) { return e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
+  }, 960, 540);
+if (which === 'editor' || which === 'all') await sweep('editor', '/edit/#room=cloister_0', () => window.__roomedit && window.__roomedit.S.room,
+  () => [...document.getElementById('sRoom').options].map((o) => o.value),
+  (id) => {
+    const R = window.__roomedit;
+    try {
+      R.openRoom(id); R.setMode('obj'); const it = R.items(), out = [];
+      for (const s of it) { const bx = R.boxOf(s); if (!bx || bx.some((v) => !Number.isFinite(v))) { out.push('no box for a thing of ' + s.list); break; } }
+      R.ghosts(); R.setMode('coll'); R.setMode('bg'); R.bgItems(); R.setMode('obj');
+      const st = Object.keys(R.stateOf(R.S.room)); if (st.length) out.push('opened as edited (' + st.join(', ') + ') with nothing changed');
+      return out.join('; ') || null;
+    } catch (e) { return e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
+  }, 1400, 800);
+await b.close();
+console.log(bad ? `${bad} problems` : 'every room opens clean');
+process.exit(bad ? 1 : 0);

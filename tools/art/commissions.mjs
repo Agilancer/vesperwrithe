@@ -1,11 +1,16 @@
 // Native pixels. Run node tools/art/commissions.mjs <district> or omit the
 // name to rebuild every plate. Every region gets one 1024 x 544 sheet.
+import { existsSync } from 'node:fs';
 import { vista } from './vistas.mjs';
 import { mix, Img, rng, hash } from './px.mjs';
 import { ENV as E, PHOBOS as P } from './palette.mjs';
 import { commissions } from '../../src/districts.js';
 const {sin,cos,PI,abs,min,max,round:R,floor}=Math;
 const B=E.bronze, I=E.iron, G=E.gold, D=E.deep, W=E.wood;
+// Plates whose pier and bay caps came out brighter than the floor he walks in their districts (each cell's lit top
+// edges of 16 px or more against the walked tops, measured in rendered rooms with the pieces laid whole): their caps'
+// lit rows stand a rung or two lower, so a piece on the wall never outshines the floor.
+const LOWCAPS = new Map([['armoury', 1], ['barracks', 1], ['chainmarket', 1], ['conservatory', 1], ['oubliette', 2]]);   // rungs down
 function plate(key,[stone,tint,horizon,device,sign],panel){
  const C=E[stone]||P[stone], T=E[tint]||P[tint], N=new Img(1024,544);
  const seed=[...key].reduce((a,b)=>a*33+b.charCodeAt(0)>>>0,47), rand=rng(seed),pick=n=>floor(rand()*n);
@@ -75,16 +80,17 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  }
  skyline();
  function pier(x,y,h,w){
+  const low=LOWCAPS.get(key)||0;   // two or more rungs down take the courses' lit lines down one as well
   box(x-w-2,y,2*w+5,h,D[0]);
   for(let i=-w;i<=w;i++){
    const sh=i< -w*.55?1:i>w*.87?2:i>w*.38?4:i<0?2:3;
    for(let j=0;j<h;j++){
     const k=(j+4)%27;
-    px(x+i,y+j,C[k===0?0:k===1?min(sh+1,4):max(1,sh-(hash(i>>2,j>>3,seed)>.86?1:0))])
+    px(x+i,y+j,C[k===0?0:k===1?max(1,min(sh+1,4)-(low>>1)):max(1,sh-(hash(i>>2,j>>3,seed)>.86?1:0))])
    }
   }
   for(let v of [y,y+8,y+h-18,y+h-10]){
-   box(x-w-5,v,w*2+11,8,C[0]);box(x-w-4,v,w*2+9,4,C[3]);box(x-w,v,w+5,1,C[5]);box(x-w-3,v+5,w*2+7,1,C[2])
+   box(x-w-5,v,w*2+11,8,C[0]);box(x-w-4,v,w*2+9,4,C[3-low]);box(x-w,v,w+5,1,C[5-low]);box(x-w-3,v+5,w*2+7,1,C[2])
   }
  }
  function arch(x,y,w,h,glass){
@@ -214,6 +220,30 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  };
  const kit={N,E,P,I,W,B,G,D,C,T,pick,box,line,poly,px,circle,star,ring,wheel,chain,pier,arch,emblem,sentry,dais,bar,post,oval,both,jewel,spark,mix};
  let annex;
+ const far=()=>{
+   if(commissions[key][9]){
+     const foreground=N.d.slice(1024*256);
+     vista(kit,commissions[key][9]);
+     N.d.set(foreground,1024*256);
+   }
+   return N;
+ };
+ // A district whose painter is built with the atelier (panels/_atelier.mjs)
+ // owns every cell of the lower half: none of the old flat kit is drawn.
+ // Iron stair balusters. The Barbican has no grand stair.
+ function balusters(){if(device!=='capstan')for(let s of [-1,1]){
+   const x=s===1?936:968;
+   for(let j=0;j<16;j++){
+     const y=330+(s===1?j:15-j);
+     box(x+j,y,1,10,I[0]);box(x+j,y+5,1,2,B[2]);
+     box(x+j,y-38,1,4,I[1]);box(x+j,y-38,1,1,B[4]);
+     if(j===1||j===2||j===14)box(x+j,y-34,1,34,I[j===1?3:2]);
+   }
+   poly(I[2],x+8,303,x+14,319,x+8,335,x+2,319);
+   poly(I[1],x+8,308,x+12,319,x+8,330,x+4,319);
+   circle(x+8,319,2,B[4])
+ }}
+ if(panel?.atelier){balusters();panel(kit);return far()}
  function centerpiece(){
    arch(160,266,127,277,false);
    if(panel)annex=panel(kit);
@@ -283,31 +313,15 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
    }
    for(let y of [299,481]){ring(672,y,15,B[2],3);jewel(672,y,6)}
  }
- // Iron stair balusters. The Barbican has no grand stair.
- if(device!=='capstan')for(let s of [-1,1]){
-   const x=s===1?936:968;
-   for(let j=0;j<16;j++){
-     const y=330+(s===1?j:15-j);
-     box(x+j,y,1,10,I[0]);box(x+j,y+5,1,2,B[2]);
-     box(x+j,y-38,1,4,I[1]);box(x+j,y-38,1,1,B[4]);
-     if(j===1||j===2||j===14)box(x+j,y-34,1,34,I[j===1?3:2]);
-   }
-   poly(I[2],x+8,303,x+14,319,x+8,335,x+2,319);
-   poly(I[1],x+8,308,x+12,319,x+8,330,x+4,319);
-   circle(x+8,319,2,B[4])
- }
+ balusters();
  standard(784,false);standard(880,true);
  if(annex)annex();
- if(commissions[key][9]){
-   const foreground=N.d.slice(1024*256);
-   vista(kit,commissions[key][9]);
-   N.d.set(foreground,1024*256);
- }
- return N;
+ return far();
 }
 for(const k of process.argv.length>2?process.argv.slice(2):Object.keys(commissions)){
  const spec=commissions[k];
- const panel=spec[3]==='studio'?(await import('./panels/'+k+'.mjs')).default:null;
+ const file=new URL('./panels/'+k+'.mjs',import.meta.url);
+ const panel=spec[3]==='studio'||existsSync(file)?(await import(file.href)).default:null;
  plate(k,spec,panel).save('assets/landmarks/'+k+'.png');
 }
 

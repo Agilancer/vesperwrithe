@@ -5,6 +5,315 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Pickups on a slim tab at the top edge · 20 December 2026
+The owner's: a weapon, harness, spell or familiar picked up is no longer a 48 px card across the room. `found()` queues
+it on `G.get` (its own channel, so it never waits behind a room name or LEVEL UP in `G.banner`), and `drawFound` in
+`src/ui.js` drops a 24 px tab from the very top edge into the gap between the HUD's last slot and the minimap: the icon
+in a small well, the name in the display face and the one fact that matters (attack and its ▲▼ against the weapon in
+hand, mana and power, the first gifts, the draughts carried). Where the gap is narrow the facts go first, then the name
+is set in the reading face, then on two lines of it. Relic notices (`openGot`) are unchanged.
+
+### Six castle wings laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+The Thorn Conservatory (`src/areas/conservatory.js`), the Menagerie (`menagerie.js`), the Gallery of Mirrors
+(`mirrors.js`), the Foundry (`foundry.js`), the Oubliette (`oubliette.js`) and the Castle Keep (`keep.js`), each laid out the Cloister's way (`kit(r)`,
+the area's own library, `DESIGNED` and `PLANS` in `src/areas/index.js`, its `galleries.js` entries gone) and passed by
+both critics. Every way in was traced standing still at 60 HP after the garrison filled the room (first blow 4 s or
+later); foes were moved and `r.calm` boxes widened, never thinned.
+* **Before the Lantern the Oubliette can be read in the dark**: in a dark room every lit candle, torch, lamp and brazier
+  in `G.lights` opens a small pool round its flame (40 px, a brazier 56; `darkPools` in `src/main.js`), and the wing hangs
+  a light by each doorway, at the foot and head of every flight and beside each trap (`lamps()`), except between the
+  Lantern's veil and its door.
+* **Left over, the Conservatory**: 4o is still three screens on one floor and 4k three flat screens with the garden hump
+  its only change of level; 50's lower way to bz keeps a two-flight zig-zag; 4v's lip from 4w is the closest call (4.3 s).
+* **The Menagerie**: Vargan wakes about 3.1 s after Straker comes off the gantry into 5k and can take 51 of 60 HP in a
+  blow (his module's numbers: a beat before he strikes from that door is for the boss overhaul); 5c is three flat screens
+  of railing bays; the 13/12 switchback repeats in 5e, 5j and 5f; the pit has nothing living in it; 56 W, 58 E and 59 W
+  stand 4 rows up (a step below each would turn its stair back into a ledge, so they need replanning).
+* **The Mirrors**: 5w holds 7 foes against its count of 9 (its calm boxes leave no fair floor for more); 5w and the fly
+  tower 61 are both four-flight shafts in the same x band; 5z runs about 3.7 screens on one floor (a dais at x 94); 5x is
+  two flat screens of glass bays.
+* **The Foundry**: 6d and 6h share one flight at the same x with 6g between; the toll in 6j may set its trickle about
+  7 tiles from him; the closest calls are 6f's doors and 6h east (4.75 s).
+* **The Castle Keep**: its turret stairs turn at landings four tiles deep (`turnW`/`turnE`), so no flight crosses
+  another, and every flight on the way to the Seneschal is walked onto; doors off the main way stand on corbels a hop
+  from a flight. Left over: from 98's lower floor the way back to 97 is a drop through the landing onto the door's step
+  (not one of the wing's ways back); 96's flight to the wayring's deck reads ledge; 9c's grand stair (51,47) reads ledge;
+  the 11/10 turn repeats in 96, 9e and 9i; the battlement walk and the leads are six screens with one change of level.
+* **The Oubliette**: 8p's top storey wants one thing to do; its debuts, scenarios and the pacing to the Gaoler were judged
+  before the pools went in and want one more look in play.
+
+### The Armoury, foe sets 4 and 5, baked stair plans, the bake drift · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+* **The Armoury, laid out by hand** (`src/areas/armoury.js`; both critics approved in round 2). The Forge (4c) is its own
+  room: a low smithy under the charcoal loft and a hearth hall open to the roof, one long bridge flight between them. The
+  landmark plate's chapel-lancet bays are off in every Armoury room but the lords' arena (mode 9 in `src/districts.js`).
+  Every way in was traced standing still at 60 HP after the garrison filled the room; foes were moved, never thinned, with
+  `r.calm` boxes by the doors. Left over: 41's stair is still the stamped 11/10 switchback (48 and 43's east end are close
+  copies of it); the range (43) has no butts at its end and its walkway is one level; 4b's east door (7.2 s) and 4c's west
+  door (5.2 s) are the shortest safe ways in, so add nothing nearer them; 46's west door at row 48 has a halberdier 3
+  tiles in (about 5 s); 45's one rack stands under the hatch from 47.
+* **Foe sets 4 and 5** (`docs/ENEMY_ART_HANDOFF.md`, last two sections): Mandrake, Pitcher Plant, Seed Gourd, Cloud Jelly,
+  Dust Devil, Bell Automaton, Pendulum Walker, Clockwork Owl, then Dress Form, Jack-in-the-box, Mirror, Chandelier,
+  Starwisp and Comet. Both critics approved each set; timing is unchanged. That finishes the triage of every non-boss kind
+  beside Straker. A dying owl or a chandelier killed hanging now falls to the floor (`owlFall` in
+  `src/foes/constructs.js`, `AI.chandelier.dieThink` in `src/foes/mimics.js`). Left over: the cloud jelly's tentacles run
+  near-parallel; the owl's two dive frames are near-twins; the mirror's walk only rocks 1 px; the comet's mane never
+  pitches with its climb; the chandelier's lunge skids its planted feet. `foe_constructs` is 2047 wide: re-pack it
+  before adding a frame.
+* **Baked stair plans** (`src/stairplans.js`, written by `node tools/bake_stairs.mjs --write`): a room reads its planned
+  flights instead of searching, so the room-entry stall is gone (desktop worst first entry 125 ms to 17 ms; at 4x CPU,
+  entries over 50 ms 204 to 3). After changing a room or the planner, re-bake the table; `node tools/bake_stairs.mjs`
+  must report 0 faults.
+* **The bake drift**: a fresh `node tools/bake.mjs` had been rewriting the hero, his cloth map, `hall_tiles_1` and the
+  pools, and deleting `boss_tanners`. `tools/bake_packs.mjs` took `boss_tanners2` for a split of `boss_tanners`; an atlas
+  owned by a foe, boss or deco painter is now never dropped. The rest were real changes never re-baked (the atlas
+  packer's new order; the hall's sword altar). Left over: `hero.png` and `hero_cloth.png` are 2048 x 2621, over the
+  2048 rule (they were 2046 x 2659 before): the hero atlas wants splitting into two pages.
+
+### The stair layout pass, the Ossuary and foe set 3 · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+* **Stairs, game-wide** (three critic rounds; `tools/check_stairs.mjs`, `src/stairs.js`, `src/plates.js`). Flights are
+  trial-walked with the room's doorways in place, kept off figure bands, closed by newel piers at open ends; a **deck**
+  head (`deckHead`, `src/rooms.js`: a flight's head in a floor doored at both ends) is walked straight across and left by
+  DOWN+jump, so tower decks stay whole. Rooms bare of a showpiece that had one: 64 to 9. Left over:
+  - 272 plans in 217 rooms are the planner's fallback (`r.unlog`; check_stairs lists them): `flightAt` reads a first
+    flight that rises from a hall floor and runs on 5+ tiles to a wall or door as a ledge by rule.
+  - Ladders of ledges still standing: barbican_i, rookeries_1, tanners_6 (six-wide hatch shafts), chainmarket_b (crates
+    hopped three rows at a time), dukesrow_e (no floor under it). conservatory_4t has no showpiece room.
+  - Heads one row short: menagerie_58, ossuary_3h, armoury_40, conservatory_4t, aqueduct_2z. The stacks_1x east balcony
+    is reached only by a running jump. keep_96 and keep_98 read as one tower. 19 bands in 9 rooms are crossed by flights
+    over plain glass (allowed). keep_97's pier cap wants a newel (`src/stairart.js`).
+  - Entering a room used to stall in the stair planner's search; the baked plans (above) fixed it.
+* **The Ossuary Catacombs, laid out by hand** (`src/areas/ossuary.js`, both critics approved in round 2): read top to
+  bottom from the Grave Dive, the deep rooms each in their own section, the Long Store looped to a font, no windows
+  underground. Left over: 3t's last flight to the lord's door is a ledge (move the door off its foot to make it a
+  bridge); the Crossing's fill is 7 because its calm boxes leave little floor; 3q's west door is the quickest way in (4 s).
+* **Foe set 3** (`docs/ENEMY_ART_HANDOFF.md`, last section): Skull Pillar, Barrow Centipede, Vertebral Wyrm, Vault Drip,
+  lamprey, storm eel, Furnace Walker, bombard, turret and Ember Bat, both critics approved, timing unchanged. Left over:
+  the centipede's reared bend (link spacing comes from the game's `body()`), the pillar's reused recoil frames.
+
+### Mages' Rise and the Castle Approach, laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+Both districts were approved by the two critics in round 3 and merged (`src/areas/magesrise.js`, `src/areas/approach.js`;
+`HANDS`, `SIDES` and `DESIGNED` in `src/areas/index.js`; their old patches gone from `galleries.js`). No district is on
+`check_scen`'s list of those that keep no scenarios any more. What each critic left for whoever comes next:
+* **Mages' Rise.** The yard's blanks are cut as a walked stair both ways and the yard's Bell Tower door is on the floor,
+  so the critical path no longer crosses the yard (the Great Stair and the Bell Tower climb differently, so that is
+  allowed). The yard's sky is still the generic `par_sil_bridges`, not the broken High Bridge (no such silhouette in the
+  library). The Avenue (`magesrise_d`) has no terraces yet. The quarry's west half (x 1-25, rows 2-40) is bare wall. On a
+  phone (844 x 390) the Hall's east chest (x 74.5, row 14) is above the frame from the reading gallery's end. The Court's
+  blinker at (110,23) is about 9 tiles from the east door (its blink waits): add `blinker` to the garrison's `FAST` if
+  more teleporters come. The Bell Tower's east door (39,86) has an adept at the edge of its 9-tile pocket.
+* **The Castle Approach.** The wall walk (`approach_e`) is one flat run of three screens: a rise onto a tower roof would
+  break it. The viaduct gap in `approach_c` wants a parapet. The knot of about eight at f's pavise rack is heavy but
+  within `HARD`. The quarry (`approach_a`) keeps no scenario; the passage (`approach_3`) is the rest before the Captain.
+  The hub font's pier bowman reaches a newcomer in about 4 s (a sentry changed nothing). The flame-horn banner pylon in
+  `approach_f` waves (its `SPECS` line uses the `post` and `pleated` options of `src/flags.js`).
+* **Dukes' Row** (merged earlier the same day). The scaldpot portent (`src/portent_sites.js`) in `dukesrow_b` stands at
+  (27,23), 3.5 tiles from the gardeners' trap at x 30.5: move it about 8 tiles off. In `dukesrow_c` the garden front's
+  pilasters and string course stop at x 78 (carry them to the areaway at x 106, or end the house with a quoin), and the
+  under-walk (x 1-92, rows 51-72) is 92 tiles of bare bossage that wants piers and drains. In `dukesrow_7` the flights off
+  the doored decks are ledges (four hops on the short way). There is no coach road (the chair hall stands in for the
+  coach house). Only `dukesrow_4` draws plate pieces; the plate's bays and pier are painted but unused by the fit table.
+* **For every switchback stair** (engine): turning back at a landing after coming down takes him back up the flight he
+  came down; holding the same way walks him off the landing.
+
+### Flags in the wind · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`, approved in round 3)
+
+Out of doors every flag, banner and pennant waves; indoors they hang still (`openAir` in `src/flags.js`).
+- **How a flag is found.** A piece of an area library: a line in `SPECS` (which pixels are cloth: `fly`, `hang`,
+  `string`; `over` and `keep` boxes for a staff or halyard). A painter that bakes cloth into a tileset picture or a
+  room baked whole (Bellmourn, the Gate of Phobos) paints it twice, with and without (`CLOTH.bare`); the bake cuts out
+  what differs (`tools/art/cloth.mjs`: holes inside a piece filled, `checkCloth` stops the bake if anything else moved).
+  Skyline pennants are found in the landmark plate itself and clipped out round small patches.
+- **How it is built.** `src/wave.js` is the swing as whole-px shifts (pure numbers); `src/flags.js` reads the cloth once
+  (its rings, family, broad tones, devices, pleats) and builds the frames a cell at a time in idle time (from the game's
+  loop where there is no idle callback, as on Safari), cached to a 24 MB budget. A banner swings about a lean downwind:
+  its hem a px every frame from -1 to +2 (+3 from 60 rows), a px further in a gust, its top fifth still; rows carrying a
+  device move as one; an edge against a staff stays put; tails follow a frame behind. A flag under 30 px has one step
+  at a time.
+- **Folds.** A step down the broad colour's master ramp, never below the outline ink. A one-tone banner (and a room baked
+  whole): one crease a frame at most, inset 2 px, no lit row (a bevel on every step read as a stack of boxes). Others:
+  two dark rows on each step, a lit row only in a tone the painting has. Pleated cloth: no fold; a row's step breaks
+  only on a pleat's shadow, one pleat further each row.
+- **Checks.** `node tools/check_flags.mjs` (and the bake): no frame equal to the one before it, never as painted twice
+  running, no held hem, one fold band a frame on a one-tone cloth. The game warns in the console for a strip that breaks
+  it. `node tools/flag_sheets.mjs <out> all pieces` films every flag: frames at x3 and x1, play, and a row-offset table.
+- **Costs** (phone page, CPU slowed 4x): a frame within 0.1-0.7 ms of still; idle slices at most ~19 ms (~5 ms real).
+- **Left:** the Barracks banners' colours are off the master ramps (a fault of the painted art; they fold in their own
+  family); no timing on a real phone; `deco_ramparts:pennon`, the dimmed variants and the other wind direction were not
+  filmed.
+
+### The Drowned Aqueduct, rebuilt by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+* **The plan** (`src/areas/aqueduct.js`, `planAqueduct`): in from the Laboratory's grate to the Header Tank (font), down
+  to the Distributing Basin (the hub: keepers' walk, terrace, cellar). West, the High Arcade (four screens, two tiers, the
+  bailiff's lamps) and the Overflow Shaft down to the Eel Weir, the Pump Cistern and the culvert; east, the Sluice
+  Gallery, the Lock, the Great Cistern (the set piece: the bridge, its fallen span's three stones, the barge) and the
+  Sluice Tower up to the Keeper's Stair and the lord. Loops round the hub, the arcade's grating into the shaft, the
+  cistern's east stair into the Lock (the way round before the Tidebreath).
+* **Tidebreath**: before it he keeps to the high road (deep water puts him back on his last stone); with it he takes
+  the low road: under the lock wall (the short way home from the tower), the swim under the cistern's bridge, the
+  drowned well and the culvert's drowned barrel (a loop: cistern, well, culvert, mill race), and down the drowned
+  stair to the Foundry. Chests at the bottom of the well and in the silt pay the swimmer.
+* **Scenarios** (three, none side by side): 2z snuff "The Bailiff's Lamps" (zone on the deck), 33 vigil "The Valves
+  Burst" (zone east of the race's grating), 37 ambush "The Cistern Stirs" (zone on the bridge). Every spawn within 24
+  tiles of its zone. A chest the room means him to see from afar takes `glint: true` (`src/enemies.js` sparks it).
+* **Fit table**: `commissions.aqueduct[8]` in `src/districts.js` keeps the landmark plate out of water, off drains and
+  stairs. `node tools/landmark_fit.mjs <district>` shows what each cell's pieces stand in and which modes stand clear;
+  `node tools/foe_spots.mjs <room> ...` lists every foe a room stands (fill and portent too) with the nearest way in.
+  Arrivals were measured by starting him in the next room, walking him through the real door (`tools/shot.mjs`
+  steps), standing 6 s and reading `G.save.hp` (set `G.save.scen[room] = 1` first to measure a won room).
+* **Left over**: 37's west flight reads as a ledge (the deck runs on under it to the 39 door), so the way up to 31
+  needs a jump at its foot; 31's east knot lands one blow at about 6 s on a door arrival; 2y's ledge at row 15 over
+  the basin; 2w (the vestibule) not hand-built; `tools/check_castle.mjs` skips the chest check in rooms with no N link
+  (it reads `r.kit` before the room is built; built first, only the old `cloister_d` chest at 3,24 fails).
+
+### The deep dive, second batch · 20 December 2026 (branch `claude/tender-wozniak-ihg1oh`)
+
+The owner's three directives (world and levels, monster art, environment art) are being worked through by parallel
+agents, each in a worktree, each pass judged by that directive's two critics for at most three rounds. The lead runs
+the critics (review-only agents), merges their notes into one list for the builder, and merges a branch when both
+approve. Merged in this batch, beside the art audit below:
+
+- **Scenarios and tracking marks** (the owner: "tracking arrows for the scenarios pointing to where the goals are and/or
+  the enemies you need to kill, especially if they are off screen ... a bunch of new scenarios"). Seven new kinds beside
+  ambush, vigil and snuff: hunt, kindle, toll, ward, nests, sigils, flight (`src/scenario.js`, its header lists them).
+  `src/marks.js` marks what is left: a barb over a thing in sight, a dart with a count at the view's edge for what is
+  not, gold for what to do and red for what to kill, the main target a double dart; they keep clear of him, of world
+  bars, of the notice and of every touch key. A late finish keeps the first win's item and loses only the bonus; a
+  lost ward is relit by hand and pays coin only; trickle foes drop nothing and each run has a spawn budget.
+  Scenario foes are awake from their first tick (`F.aware` in `src/foes.js`, which every family's wake test calls)
+  and take a catch-up step out of his sight, so a far spawn arrives. `node tools/check_scen.mjs` (0 faults): at most
+  four an area, never two sealed rooms side by side (five old pairs are listed exceptions, waiting for their areas'
+  rebuilds), none in a district still being rebuilt. Critics (encounter design; UI and readability): approved in round 3.
+  Left: the old three kinds still pay a draught where the new pay an item; prizes come from the room's depth, not
+  authored; "the thief" (a fleeing main target) is the next kind worth making; bottom-edge darts sit in the thumb band
+  on a phone; gold hollow cardinal darts are 1 px lines.
+- **Foe set 1 finished, set 2 merged** (19 kinds off the old primitives: see `docs/ENEMY_ART_HANDOFF.md`, last two
+  sections). Set 2: Vault Spider, Rot Carpet, Flying Folio, Eagle Lectern, Longcase Clock, Armoire, Spark Coil, Ribcage
+  Cur, Gazing Ooze, Bloated Head; both critics approved in round 3. `tools/check_enemy_art.mjs` takes `shot:<name>`
+  for a missile in an atlas's `shots` table. Left: the floor spider's forelegs arc like a comb; the ooze's wind-up lean.
+- **Landmark plates**: Mages' Rise (the chained bell) and Dukes' Row (the Duke in effigy with his shears) repainted
+  with the atelier, each approved in round 3; the Rise's library took its leftover notes. Pieces are laid at full
+  strength now, so a plate's free level top rows must stay at or under its district's ledge tones (the Dukes' Row
+  panel's check: no level top row over DR[3] of 12 px or more). Keep-out heights for walkways are in the panels' reports
+  (shrine 65-90 and 190-215 px above the floor; bays 70-80, 150-165, 198-220; no ledge butted on a pier).
+- **Garrison** (`src/garrison.js`): wider pockets that move the fill and never thin it (1112 foes in 190 rooms kept),
+  air and ceiling pocket tests, `r.debut` (a kind the design shows him first: the fill leaves it out and keeps clear)
+  and `r.calm` (boxes the fill keeps quiet), a floor hatch's mouth kept like a doorway (foes within 8 tiles of one:
+  124 to 37), every landing of a switchback stair found.
+
+Everything named above has merged.
+
+Things the critics found that are true of the whole game, for whoever builds next:
+- `check_castle` allows 4-row jumps, so it cannot see a stair that is not walkable. A flight's head with floor at its
+  own level on BOTH sides cuts that floor in two (he is always carried down); a flight a floor runs on under reads as a
+  ledge and must be jumped onto. Ask `flightAt` what a flight reads as before calling a climb walked.
+- A foe a room's design names as a spawn is multiplied by the garrison; a debut must be a sentry or named in `r.debut`.
+- Nothing within 8 to 10 tiles of any way in, floor hatches included; measure his HP over six seconds standing still
+  at each door.
+- A painted door, gate or stair he cannot take must be shut, boarded or dimmed; a prop at dim 0.1 reads as ground.
+
+### The art audit: skies, halos, strips, the gate and the plates · 20 December 2026 (merged with the batch above)
+
+Foreground and background art were audited at the play camera and reviewed by both critics over three rounds. What changed:
+- **Flat night skies; halos at run time.** The moons' discs and 2 px rims are baked (`tools/art/woods_distance.mjs`). Their
+  halos are the night itself lifted up its own ramp (`src/moon.js`: lifted once, cut through two discs, one scratch canvas
+  per frame, two master rungs over the palest band). `moonShows()` hangs neither disc nor halo where the far roofs would hide
+  half of it (`drawKitSky` and the woods' sky in `src/world.js`). A kit room's moon stays whole under the top of the view and
+  over the strips' and the skyline's rooflines (`roofline()`, `skylineRoof()` in `src/landmarks.js`). `SMOKE_SKY` lists the
+  districts that take the smoke moon. No strip bakes a moon of its own.
+- **Haze rules.** Over masonry, haze is a whole-step lift under one edge that waves in 2 px steps (`hz`). Wisps are only in
+  open sky: 2 px thick, tapered, of varied lengths. There is no checker and no 1 px line over stone.
+- **Strips.** Repainted: the Chainmarket's far square and stall fringe, the Barbican's drum march and inner braziers, the
+  woods' mists (lightest at the top, the trees' feet still showing), and the eight district kits.
+- **The Gate of Phobos** (`tools/art/phobos/gate.mjs`): blocks at least 3 px wide, the drum's bands on its joints, 3 px
+  string courses.
+- **Plates at full strength.** `furnish()` lays the pieces whole (a secret room keeps its 0.68 veil). `lay()` shows each
+  wall bay once a room (a plate whose two bays are one picture shows it once; a pier stands in for a second), grand stairs
+  alternate their bays by floor, and a swapped-in bay cuts no lancet. `LOWCAPS` in `tools/art/commissions.mjs` lays the
+  measured plates' cap rows a rung or two lower.
+- **Measured with:** a furnish census (every room's pieces, bays, alpha and cuts, with a stubbed canvas). The plate-brightness
+  measure renders a room with and without its pieces (`tools/overview.mjs`) and compares each piece's lit top edges of 16 px
+  or more against the p90 of the walked tops. The halo bench (per-frame ms in the page). Palette and sliver counts were
+  scripted with PIL.
+
+Leftovers, logged:
+- The road watchers' flat wings cross the moon at 960x540: for the road plate's atelier repaint.
+- cinder_h's forge: its fire reads as organ pipes, and its stepped plinth reads as climbable.
+- par_drum_march's drum bodies are nearly identical. par_far_square's windows are all the same.
+- oubliette_8w's floor (luma 88) is darker than its own fittings: fix the floor's lip, not the plate.
+- keep_93's pier caps read 178 (250 px up, on the left), over its floor's 152: the Keep is an approved atelier plate.
+- The gate's damp stones and the braziers' missing glow on the walls round them.
+- The rule: if an unrepainted plate reads too loud, step its cells down a ramp rung. Never bring back the alpha veil.
+
+### Every stair looked at, and drawn as something built · 20 December 2026 (branch `claude/tender-wozniak-ihg1oh`)
+
+The owner: "take a deep look at all the stairs in the game too, make sure they look right". `node tools/stair_sheets.mjs
+<out dir> [area | room,room | all]` cuts every stair (565 of them, 1,462 flights in 376 rooms) out of its rendered room with
+Straker at its foot and packs them into sheets per area (+ `stairs.json`). What it showed in the hand-built rooms: pale grey
+sawtooth flights on a thin band, in stone tones even in timber rooms; treads drawn 4 px above where his feet are set (so a
+standing man sank into them); a scaffold pole every five columns running down through any flight under it; the landings
+`unladder()` laid as planks on iron brackets in mid-air; and one zigzag stamp in nearly every room.
+
+**`src/stairart.js`** (called by `composeKit` in `src/areakit.js` once a strip) now draws every flight of a hand-built room:
+- one stuff a stair: stone (dressed steps, step ends a step lighter than a 20 px string, a joint on the inner corners),
+  timber (plank treads with nosing shadows, a string with grain and 2x2 bolt heads) or iron (open-riser chequer plates on a
+  riveted flat bar; an iron room's flight laid on solid ground is masonry), chosen by area (`AREA`) and the room's floor;
+  tones from the tileset's tread frame where the tileset lays the treads, else sampled from the room's masonry or boards
+  (`rampFrom`, by luminance quantile; blue pixels between boards are skipped), constants snapped to one whole master ramp
+  (`snapRamp`). A look is cached only once its art has loaded.
+- treads on the tileset's rows (12 and 4 of a slope tile), so his feet stand on them (`treadDy` in `src/world.js`).
+- carried: a panelled spandrel (raking recessed panels, a plinth) under a flight of 3 to 9 tiles that stands on a floor
+  (all of it under a `bridge`, only the part he cannot stand under beneath a `ledge`; never over a piece, a door, a window or
+  a band of glass); a stone pier or a braced timber post every five tiles under a longer flight where the floor is in reach,
+  else a bolted wall plate (timber) or the flight's shadow on the wall (stone); `r.stairLands` landings as slabs on stepped
+  corbels (stone), boards on a braced post or end-grain beam ends (timber), plates on hanger rods (iron). unladder's
+  scaffold poles under those landings are no longer drawn.
+- railed: a balustrade of vase balusters on a marble house's grand flights, a plain rail on its towers, a blackened-iron
+  bar on rough stone, banisters in timber, a bar rail in iron; newels at foot and landing with the rail run into their
+  faces; a flight above hides a rail (it runs on behind); a rail ends on a stop-newel only at masonry, a ledge, the vault or
+  a band hung under the vault; no rail on a stair cut in solid ground, none shorter than four steps.
+- `src/craft.js` no longer draws its own stringer for a hand-built room's new flights; grown rooms keep their own carpeted
+  flights with rails (they already matched the Grand Entrance) and are not drawn by `stairart.js`.
+
+- values pinned to the room: whatever stuff a stair takes its hue from, its step ends sit two steps over the wall's middle
+  tone, its string a step under them, its lit arris no brighter than the floor's own lit edge (and never past ~150).
+- piers are 16 px with a moulded impost; spandrels, piers and posts keep off pieces, doors, glass bands and the landmark
+  plate's shrine and window bays (`furnish()` in `src/landmarks.js` records `r._plates` as it lays them).
+
+Cost: about 8 to 16 ms a room when it is composed (fillStyle set only on change). Two critics (art director, technical
+artist), three rounds: REVISE, REVISE, REVISE (each round narrower; round 3: "close", rails, supports, timber and the
+Stacks all fixed). Their round-3 items were applied after the last round and NOT re-reviewed: value control (the sampled
+tones swung stairs from near-white in the Barracks to invisible in the Bone Yards), piers in set pieces and as stilts,
+rails reaching for a withheld newel, plate windows under spandrels, wall bands stripping a tower's rails.
+Left, honestly: where a room piece stands at a flight's foot the rail now starts over the first tread instead of running
+into the piece's face (cloister_6 3,60/13); a hung band no longer stops a rail, so a rail can pass in front of a truss at
+the very top of a tower; marble balusters are thin at 1x; grown rooms keep their own flights (`src/craft.js`), only
+their layout faults are fixed. Nobody has played the new stairs with a pad (shots, sheets and the checkers only).
+Layout faults (flights across windows, niches, wheels and each other; floating ledges pierced by flights; poles through
+flights; one zigzag form everywhere) are a separate pass.
+
+### The first set of foes off the old primitives · 20 December 2026 (same branch)
+
+The monster directive's triage (all 331 kinds beside Straker at 1x and 2x, ranked by need and by how early he meets
+them) put nine kinds first: the Cellar Slime, Carrion Grub, Shambling Cap, Walking Candelabrum, Chattering Skull, Ink
+Blot, Quicksilver, Acid Jelly and Bubbling Ooze. They are redrawn on their old rigs with `tools/art/foes/_craft.mjs`
+(splines, outlines blown up as a membrane so any outline gets a clean dome, one light in hard bands of one ramp). Clips,
+frames, durations, hit frames, boxes, events and release points are unchanged (`node tools/check_enemy_art.mjs 7d35ba3
+slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom`); the whole account is the last
+section of `docs/ENEMY_ART_HANDOFF.md`. Two critics (pixel art and anatomy; animation and rigging): round 1 REVISE
+(answered here), round 2 REVISE with three items each (the ink blot's base in the air and its drop, the ooze sparkle, the
+candelabrum's knop, the grub's death curl, the cap's second walking frame, the skull carried forward on its leap inside
+its unchanged box), answered in a third and last round (merged: the Bubbling Ooze blows a bubble of film and lets it
+go). The second set of ten is merged too: see the batch above.
+
+**A full `node tools/bake.mjs` does not come back clean; commit only what you meant to change.** It rewrites:
+- `assets/sprites/hero.png` and `hero_cloth.png`: re-packed by the shelf backfill that #505/#506 added to `Atlas.build`
+  (`tools/art/px.mjs`). All 1,713 frames are pixel-identical; only their places in the sheet move. The hero sheet is
+  2046 x 2659 as committed (2048 x 2621 re-packed), over the 2048-px rule either way; it has been since the six
+  contextual animations (78c6e04).
+- `assets/rooms/hall_tiles_1.png` and `assets/sprites/pools.png`: the old room painter would paint a plank shelf on
+  brackets for the Grand Entrance's platform at tiles 84-88, row 24. That platform is the altar under the chest, which
+  is drawn as a piece, so the committed strip (no shelf) is right. Teach the painter to skip it before re-baking these.
+
 ### Harder, thicker, and stairs for ladders · 19 December 2026 (branch `claude/nice-clarke-f9in8n`)
 
 The owner's order: the game is far too easy, a lot more foes at every turn and a bit more damage; no straight jumping
@@ -1045,8 +1354,10 @@ node tools/shot.mjs "<query>" <out-prefix> "<script>" [w] [h]     # headless pla
   finish with `no console errors`. Ignore lines about `accounts.google.com` or the agent proxy: that is
   Chrome phoning home in the sandbox.
   With `touch=1` it can also press the touch controls with real fingers (several at once): `tdown:B` `tup:B`
-  `ttap:B` for jump attack dash menu, `stick:dx,dy` / `stick:off` for the thumb stick (CSS pixels from where
-  the thumb lands), and `tapat:x,y` (logical pixels) for the pause book.
+  `ttap:B` for jump attack attack2 dash spell potion menu, `dpad:<way>` / `dpad:off` for the D-pad (left right
+  up down upleft upright downleft downright; `stick:dx,dy` is a thumb that many CSS pixels from its middle),
+  `tapat:x,y` (logical pixels) for the pause book, and `drag:x,y>x,y` to carry a control in the touch layout
+  editor (the book's Controls page).
   It looks for Playwright under `/opt/node-tools` or `/opt/npm-tools` (else wherever `playwright` resolves)
   and Chrome at `/usr/bin/google-chrome` or `/opt/pw-browsers/chromium`; the list is at the top of the file.
 * `window.__game` exposes `{ G, ART, step, stop }` for tests. `?play=new` skips the title, `?paddebug`
@@ -1196,6 +1507,22 @@ Lessons for the next person running this loop:
 * Give each stream exact file ownership and forbid commits; one integrator bakes, tests and commits.
 
 ## 7. Known issues and open critic items
+
+**Arms and familiars, the second pass (20 December 2026), left open** (see `docs/ARMS.md`):
+
+* The Bone Hound familiar is still small beside him (about 24 x 16; the veteran asked for knee height). The other
+  creatures were not redrawn either; the moon's rim (`rimOf` in `src/familiars.js`) is what cuts them out of the wall.
+* The book shows a weapon as its 16 px icon; the veteran asked for it at twice the size in the page's free half.
+* Two names of the first forging speak of another affliction than the arm carries (Rimecrack burns, Cindersliver
+  bleeds): the first forging's names are fixed. Second-forging names were corrected in `upgrade()`.
+* The other weapon still waits for the whole of a swing (the owner's two-weapon rule); its press is now kept until then.
+* Fists have no mechanic of their own (the designer suggested a third-jab cross). A weapon out on a Gyre can still be swung.
+* Flying blades all hang at the same place behind his shoulder.
+* From the critics' last round, none blocking: the rings a familiar sends out (bless, ward, cry) are drawn wholly in front
+  of him; Nova's first two frames read as a bullseye at his hip; The Last Watch has the plainest head of the sworn
+  blades; a smite's number can still land on a fresh hit's; a stone dagger holds one ordinary foe about three quarters of
+  the time; thrown knives and stars at their 12-tick cancel match a sword from range; the flail's head does not lag its
+  handle; `tools/check_arms.mjs` has no floor for a head's size against its haft.
 
 **Boss victory, relics and machines (18 December 2026), left open:**
 

@@ -5,7 +5,7 @@ import { Img, clamp, hash, vnoise, grid } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
 import { idx, cylTone } from './env.mjs';
 import { MODE, markStone } from './bm_mat.mjs';
-import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, h2, coursed, rect, box, line, planks, beam, post, brace, sag, ICON, glow } from './bm_kit.mjs';
+import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, h2, coursed, rect, box, line, planks, beam, post, brace, sag, ICON, glow, caps, capsW } from './bm_kit.mjs';
 
 // ---------------------------------------------------------------- light
 // an iron lamp post: a stepped foot, a slim shaft with a collar and a ladder bar, a glazed lantern under a cap
@@ -193,8 +193,17 @@ export function stall(P, x, o) {
   for (let j = 0; j < 22; j++) { const grow = Math.round(j * 0.36); for (let k = -6 - grow; k < w + 6 + grow; k++) { const st = Math.floor((k + 64) / 11) & 1, R = st ? A2 : A1; img.px(x + k, y0 - 126 + j, idx(R, j < 2 ? 4 : j < 9 ? 3 : (k + 64) % 11 === 10 ? 1 : 2)); } }
   for (let j = 0; j < 14; j++) for (let k = -14; k < w + 14; k++) { const lk = (k + 64) % 11, st = Math.floor((k + 64) / 11) & 1, R = st ? A2 : A1; if (j > 8 && Math.abs(lk - 5) > (13 - j)) continue; img.px(x + k, y0 - 104 + j, idx(R, j === 0 ? 1 : j === 1 ? 4 : lk === 10 ? 1 : 3)); }
   rect(img, x - 14, y0 - 105, w + 28, 1, W[1]);
-  // the sign board on the ridge
-  if (o.icon) { const ic = ICON[o.icon], bx = Math.round(x + w / 2 - 15); post(img, bx + 3, y0 - 132, 2, 8, 2); post(img, bx + 25, y0 - 132, 2, 8, 2); box(img, bx, y0 - 154, 30, 24, W, 2, { r: 1 }); rect(img, bx + 2, y0 - 152, 26, 20, W[1]); rect(img, bx + 2, y0 - 152, 26, 1, W[0]); img.blit(grid(ic.rows, ic.pal), bx + 15 - (ic.rows[0].length >> 1), y0 - 142 - (ic.rows.length >> 1)); }
+  // the sign over the ridge: the trade's device on a gilt-rimmed plaque between two finials, and under it the name
+  // board, its capitals in gold leaf on a field of the awning's own dye
+  if (o.icon) { const ic = ICON[o.icon], mx = Math.round(x + w / 2), bx = mx - 15, nm = o.name || '', nw = Math.max(44, capsW(nm) + 14), nx = mx - (nw >> 1), ny = y0 - 141;
+    for (const px of [nx + 4, nx + nw - 6]) post(img, px, ny + 11, 2, 6, 2);
+    box(img, bx, ny - 25, 30, 25, W, 2, { r: 1 }); rect(img, bx + 2, ny - 23, 26, 21, W[1]); rect(img, bx + 2, ny - 23, 26, 1, W[0]);
+    rect(img, bx + 2, ny - 22, 1, 20, E.gold[2]); rect(img, bx + 27, ny - 22, 1, 20, E.gold[2]); rect(img, bx + 3, ny - 3, 24, 1, E.gold[2]); rect(img, bx + 3, ny - 22, 24, 1, E.gold[3]);
+    img.blit(grid(ic.rows, ic.pal), mx - (ic.rows[0].length >> 1), ny - 12 - (ic.rows.length >> 1));
+    if (nm) { box(img, nx, ny, nw, 11, W, 2, { r: 1 }); rect(img, nx + 2, ny + 2, nw - 4, 7, idx(A1, 1)); rect(img, nx + 2, ny + 2, nw - 4, 1, idx(A1, 0));
+      for (const ex of [nx - 2, nx + nw]) { rect(img, ex, ny + 3, 2, 5, W[3]); rect(img, ex, ny + 3, 2, 1, W[5]); }
+      for (const fx of [nx + 3, nx + nw - 5]) { rect(img, fx, ny + 5, 2, 2, E.gold[3]); }
+      caps(img, mx - (capsW(nm) >> 1), ny + 3, nm, E.gold[4], idx(A1, 0)); } }
 }
 const SV = A.silver;
 export const GOODS = {

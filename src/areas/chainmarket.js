@@ -9,7 +9,7 @@ import { kit } from '../areakit.js';
 const RUNG = 'cmp_scaffold_plank', STONE = ['#a8a698', '#74746c', '#4a4c4e', '#2a2c32', '#16171c'];
 const RAIL = ['#16171c', '#6a5238', '#a08860', '#6a5238', '#3c3024', '#16171c'], CHAIN = ['#2a2c32', '#a8a698', '#2a2c32'];
 const M = (K, floor = 'cm_counting_planks', ceil = 'cm_counting_beams', fill = 'cm_drafted_marked') => K.skin(fill, floor, ceil, 2, 0.26).fog('#0c0d12').tone(0.72, STONE, true);
-const night = (K) => K.par('par_far_square', 0.16, 56, { ground: '#0c0d12' });
+const night = (K) => K.par('par_far_square', 0.16, 16, { ground: '#0c0d12' });
 const open = (r, K, f) => { shellOf(r); f(); cutLinks(r); };
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
@@ -49,10 +49,11 @@ const ROOM = {
   // square: stalls and the fountain. East, the weigh house's roof, the crane's jib, the arcade's pent, sign and
   // cornice to its upper door. The first time across, the curfew bell rings and the watch comes to clear the square.
   chainmarket_2(r, K) {
+    r.stairKeep = [[91, 12, 105, 22]];   // the stair up keeps off the well fountain
     K.skin('cm_drafted_marked', 'cm_setts_stretcher', 'cm_arcade_soffit', 2, 0.26).tone(0.72, STONE, true); r.outdoor = true;
     K.air(1, 0, 11, 22).air(12, 2, 30, 22).air(31, 0, 158, 22).solid(12, 2, 13, 7);
     K.solid(12, 8, 24, 9).solid(12, 10, 13, 18).down(25, 8, 15); head(K, 18, 20); lip(K, 17);
-    K.plat(28, 34, 10, 'cmp_corbel_course').plat(37, 46, 10, 'cmp_strong_parapet').plat(51, 60, 9, 'cmp_chimney_cap');
+    K.plat(32, 35, 10, 'cmp_corbel_course').plat(37, 46, 10, 'cmp_strong_parapet').plat(51, 60, 9, 'cmp_chimney_cap');
     K.plat(66, 68, 10, 'cmp_crowstep_ledge').plat(69, 76, 8, 'cmp_crowstep_ledge').plat(77, 78, 11, 'cmp_crowstep_ledge').plat(79, 81, 14, 'cmp_signboard_top'); ladder(K, 69, 8);
     K.solid(84, 21, 89, 22).solid(88, 20, 89, 20).plat(83, 90, 17, 'cmp_stall_roof').solid(93, 21, 103, 22).solid(107, 21, 112, 22).solid(107, 20, 108, 20).plat(106, 113, 17, 'cmp_stall_roof');
     K.plat(116, 129, 16, 'cmp_arcade_coping').plat(132, 138, 16, 'cmp_hoist_beam');
@@ -106,10 +107,10 @@ const ROOM = {
   // The Arcade: the shuttered shops between the square and the weigh house. The changer's counter, a gallery over it
   // that the square's roofs come in by, and under the gallery the mouth of the hoist well. The first bravo keeps it.
   chainmarket_6(r, K) {
-    M(K, 'cm_flags_studded', 'cm_arcade_soffit', 'cm_arcade_pinned'); K.air(1, 2, 38, 22).solid(1, 10, 16, 11).down(17, 10, 13).solid(11, 21, 15, 22); trap(r, 4);
+    M(K, 'cm_flags_studded', 'cm_arcade_soffit', 'cm_arcade_pinned'); K.air(1, 2, 38, 22).solid(1, 10, 10, 11).down(11, 10, 13).solid(11, 21, 15, 22); trap(r, 4);   // the counting gallery's stair comes down clear of the shutter shop
     back(K, 'cm_shutter_barred', 'par_arcade_lane');
-    K.prop('large/lg_shutter_shop', 27, 23, { dim: 0.15 }).prop('sc_scale_trestle', 13, 21).prop('sc_strongboxes_stacked', 4.5, 10).prop('sc_w_price_board', 9, 17).prop('sc_lamp_post', 35, 23).prop('sc_f_crate_corner', 33, 23).hang('sc_c_awning_fringe', 26, 2).hang('sc_c_lantern', 34, 2).prop('sc_w_hood_lamp', 6, 7);
-    K.candles(23, 18); K.candles(10, 14);
+    K.prop('large/lg_shutter_shop', 31, 23, { dim: 0.15 }).prop('sc_scale_trestle', 13, 21).prop('sc_strongboxes_stacked', 4.5, 10).prop('sc_w_price_board', 9, 17).prop('sc_lamp_post', 35, 23).prop('sc_f_crate_corner', 33, 23).hang('sc_c_awning_fringe', 26, 2).hang('sc_c_lantern', 34, 2).prop('sc_w_hood_lamp', 6, 7);
+    K.candles(23, 18); K.candles(10, 9);
     K.ent('chest', 6, 10, { item: 'arms', id: r.id });
     K.foe('bravo', 25, 23);
   },
@@ -211,7 +212,7 @@ const ROOM = {
     back(K, 'cm_strongroom_plate', 'par_strongroom_wall', 0.7);
     K.prop('sc_padlock_stand', 23, 23).prop('sc_chain_heap', 35, 23).prop('sc_w_hasp', 20, 17).prop('extras/rust_chain_run', 26, 18);
     K.candles(23, 14);
-    K.ent('chest', 2, 20, { item: 'gold', id: r.id + ':well' });   // what the hoist dropped: the early way down pays
+    K.ent('chest', 1.5, 23, { item: 'gold', id: r.id + ':well' });   // what the hoist dropped, at the foot of the well: the early way down pays (on the floor, the well's stair has its beams)
     prize(r, K, 18, 23);
   },
 };

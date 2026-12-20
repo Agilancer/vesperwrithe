@@ -1,3 +1,4 @@
+import {alternate} from '../bosses/selection.js';
 // The Undercroft, room by room: the vintner's cellars and larders under the cloister, reached down its well and through
 // the low way only a slide passes. Brick barrel vaults, oak, casks; no sky anywhere, so depth comes from the far vaults
 // sliding behind the big rooms. Rules: docs/LEVEL_DESIGN.md. Art: the undercroft library (docs/UNDERCROFT_LIBRARY.md).
@@ -81,8 +82,8 @@ const ROOM = {
     K.candles(23, 10, 34, 50, 76, 106);
     K.ent('chest', 95, 15, { item: 'gold', id: r.id });
     K.foe('rat', 34, 23).foe('rat', 60, 20).foe('rat', 74, 23).foe('grub', 100, 23);
-    r.scen = { type: 'ambush', title: 'THE RAT KING', text: 'THE BINS ARE ALIVE. SLAY EVERY RAT, AND THEIR KING.', note: 'SLAY THE RATS',
-      waves: [[at('rat', 30, 23), at('rat', 48, 23), at('rat', 74, 23), at('rat', 90, 23)], [at('rat', 34, 23), at('rat', 100, 23), at('rat', 62, 20)], [at('ratking', 62, 20, { elite: true }), at('rat', 46, 23), at('rat', 76, 23)]] };
+    r.scen = { type: 'nests', title: 'THE BREEDING CASKS', text: 'THE RATS BREED IN THE CASKS. BREAK EVERY ONE, AND MEET THEIR KING.', note: 'BREAK THE CASKS', lastTitle: 'THE RAT KING', lastNote: 'SLAY THE RAT KING', won: 'THE CELLAR IS CLEAN',
+      nests: [P(40, 23), P(57, 20), P(88, 23), P(102, 23)], ref: 'scenery/stave_barrel', broke: 'scenery/burst_cask', hp: 4, pool: ['rat'], brood: 2, every: 150, max: 6, last: at('ratking', 62, 20) };
   },
   // The Press Room: the great beam press on its bed, the vice up to the buttery and the grate down to the salt vault.
   undercroft_o(r, K) {
@@ -133,7 +134,7 @@ const ROOM = {
     K.foe('vaultweaver', 5.5, 14, { opt: { leash: 88 } });   // a second weaver lairs in the dead bay west of the stair-well, and keeps to it
   },
   // The Long Cellar: four bays of vats and tuns with the cooper's loft over the third. It is reached only from below and
-  // left only by the vice at its west end; black tapers burn in it the first time.
+  // left only by the vice at its west end. Quiet: the nests below it are fight enough.
   undercroft_s(r, K) {
     U(K, 'end_grain'); K.air(1, 2, 158, 22); vice(K, 17, 23); trap(r, 57);
     for (const x of [44, 84, 136]) K.solid(x, 2, x + 3, 9);
@@ -145,7 +146,6 @@ const ROOM = {
     K.candles(23, 8, 38, 50, 74, 96, 140); K.candles(14, 106, 122);
     K.ent('chest', 118, 14, { item: 'arms', id: r.id }).ent('chest', 150, 23, { item: 'gold', id: r.id });
     K.foe('rat', 36, 23).foe('rat', 72, 23).foe('rat', 80, 23).foe('duskbat', 94, 2).foe('duskbat', 114, 16).foe('shroom', 142, 23);
-    r.scen = { type: 'snuff', title: 'THE BLACK TAPERS', text: 'A WARD BURNS ON THE CELLAR CANDLES. PUT OUT EVERY ONE.', pool: ['rat', 'duskbat', 'rat'], points: [P(30, 23), P(70, 23), P(110, 23), P(146, 23)], max: 4, every: 100 };
   },
   // The Buttery: the larder over the press room, a dead end worth the climb. Something keeps watch over its shelves.
   undercroft_t(r, K) {
@@ -177,10 +177,10 @@ const ROOM = {
   },
   // The Dumbwaiter: the through way runs along its floor; a flight and a half climb past the hoist to the west door.
   undercroft_w(r, K) {
-    U(K, 'end_grain', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 13, 49);
-    upS(K, 15, 72, 12); K.solid(27, 61, 38, 62); dnS(K, 14, 48, 13);   // its foot on the head of the flight below, where the landing starts
+    U(K, 'end_grain', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 16, 49);
+    upS(K, 15, 72, 12); K.solid(27, 61, 38, 62); dnS(K, 17, 48, 13);   // its foot three tiles along the landing from the head of the flight below, so the two never run through each other
     K.wall('vault_herring', 0, 0, 39, 74).band('pipework_wall', 1, 38, 73, { dim: 0.45 }).band('bin_doors', 1, 12, 48, { dim: 0.5 }).band('lantern_ribs', 13, 38, 34, { dim: 0.25 }).band('cobweb_beams', 1, 38, 33, { dim: 0.25 });
-    K.prop('bgobj/dumbwaiter_shaft', 33, 61, { dim: 0.12 }).prop('sack_truck', 30, 73).prop('grain_sacks', 34, 73).prop('call_bell', 24, 68).prop('stave_barrel', 4, 48).prop('cellar_torch', 4, 68).prop('cellar_torch', 6, 43).prop('rope_coil', 29, 61);
+    K.prop('bgobj/dumbwaiter_shaft', 33, 61, { dim: 0.12 }).prop('sack_truck', 30, 73).prop('grain_sacks', 34, 73).prop('call_bell', 31, 68).prop('stave_barrel', 4, 48).prop('cellar_torch', 4, 68).prop('cellar_torch', 6, 43).prop('rope_coil', 29, 61);
     K.hang('tackle_block', 20, 21);
     K.candles(73, 8); K.candles(61, 36);
     K.foe('hound', 22, 73).foe('duskbat', 22, 21).foe('rat', 32, 61);
@@ -197,9 +197,9 @@ const ROOM = {
   // The Cistern Stair: four flights up three storeys beside the rain cistern, to the far wayring.
   undercroft_y(r, K) {
     U(K, 'wine_flags', 'groin_rough'); K.air(1, 2, 38, 72);
-    dnS(K, 23, 60, 13); K.solid(1, 60, 22, 61); upS(K, 2, 59, 13); K.solid(15, 47, 38, 48); dnS(K, 24, 34, 13); K.solid(1, 34, 23, 35); upS(K, 2, 33, 11); K.solid(13, 23, 38, 24);
+    dnS(K, 23, 60, 13); K.solid(1, 60, 22, 61); upS(K, 2, 59, 13); K.solid(15, 47, 38, 48); dnS(K, 13, 34, 13); K.solid(1, 34, 12, 35); upS(K, 2, 33, 11); K.solid(13, 23, 38, 24);   // the third flight turns short of the sluice
     K.wall('saltpetre_lime', 0, 0, 39, 74, 0.82).band('cistern_arches', 1, 38, 73, { dim: 0.5 }).band('lime_stalactites', 1, 38, 23, { dim: 0.5 });
-    K.prop('bgobj/lead_cistern', 12, 73, { dim: 0.15 }).prop('bgobj/sluice_gate', 30, 47, { dim: 0.2 }).prop('pail_dipper', 20, 60).prop('extras/moss_base', 6, 60).prop('extras/drip_pool', 30, 73).prop('spout_basin', 8, 30).prop('extras/nitre_bloom', 30, 56)
+    K.prop('bgobj/lead_cistern', 12, 73, { dim: 0.15 }).prop('bgobj/sluice_gate', 32.5, 47, { dim: 0.2 }).prop('pail_dipper', 20, 60).prop('extras/moss_base', 6, 60).prop('extras/drip_pool', 30, 73).prop('spout_basin', 8, 30).prop('extras/nitre_bloom', 30, 56)
       .prop('cellar_torch', 36, 68).prop('cellar_torch', 3, 43).prop('cellar_torch', 36, 30).prop('cellar_torch', 30, 19).prop('extras/drip_streak', 20, 52);
     K.candles(73, 6); K.candles(47, 34); K.candles(23, 20);
     K.foe('spider', 10, 36).foe('spider', 30, 49).foe('slime', 26, 23).foe('thornling', 8, 60).foe('thornling', 13, 60);   // and a clutch on the wet landing
@@ -266,7 +266,7 @@ export function buildUndercroft(r) {
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r);
   // the Butcher's own ground: one long meat-rail gallery a side, hung on chains, the middle of the larder left open
-  if (r.kind === 'boss') { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
+  if (!alternate && r.kind === 'boss') { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
   if (DRESS[r.kind]) DRESS[r.kind](kit(r));
 }
 // The Undercroft's own changes to the castle's plan: four doors between cellars that stand wall to wall, so its branches

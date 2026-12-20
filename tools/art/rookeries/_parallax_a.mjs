@@ -7,6 +7,9 @@
 //  par_stair_flank    outside stairs zigzagging the flank of a tenement, far                                           - how the roofs are reached
 //  par_galleries      a gallery-run tenement, a plank gallery on every storey, flat laundry far                        - the Washing Galleries' own face
 import { strip, ground, smoke, flight, stairRun, K, Cv, Bk, St, Dp, Wd, Ir, Ea, Sk, Cd, Gm, Rg, Rp, Sh, FAM, ten, wall, beam, post, tarTop, chimney, pot, rope, sheet, shirt, ladder, win, door, tinRoof, at, hash, barrel, crate } from './_parallax_kit.mjs';
+// turn a wrapping strip round by dx px: the same picture, its wrap moved onto a calm pair of columns (the seam check reads a
+// building's edge at x 0 as a seam)
+const rolled = (f, dx) => () => { const T = f(), W0 = T.w, d = T.d.slice(); for (let y = 0; y < T.h; y++) for (let x = 0; x < W0; x++) T.d[y * W0 + x] = d[y * W0 + (((x - dx) % W0) + W0) % W0]; return T; };
 
 const gy = (H) => H - 5;
 // a lean-to: a shed end of boards (high side at the wall) with a tin or tar top, a door and a window
@@ -93,7 +96,7 @@ export const galleries = strip(256, { top: 1.0, bot: 4.8, moon: [450, 62, 11], c
 
 export const A = [
   { k: 'par_block_far', title: 'Far tenement blocks, silvered boards, a few rushlight panes', paint: block },
-  { k: 'par_terraces', title: 'Tarpaper roof terraces stepped up a slope, shacks and stacks', paint: terraces },
+  { k: 'par_terraces', title: 'Tarpaper roof terraces stepped up a slope, shacks and stacks', paint: rolled(terraces, 469) },
   { k: 'par_leantos', title: 'A slum wall of stacked lean-tos and lodgings', paint: leantos },
   { k: 'par_stacks', title: 'A rank of thin chimney stacks with cooking smoke over low roofs', paint: stacks },
   { k: 'par_stair_flank', title: 'Outside stairs zigzagging a tenement flank, far', paint: stairFlank },
