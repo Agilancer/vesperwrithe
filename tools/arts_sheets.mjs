@@ -31,7 +31,7 @@ async function open(weapon) {
   await page.evaluate(() => { window.__game.stop(); const s = window.__game.G.save; s.mp = s.mpMax = 999; s.hp = s.hpMax = 9999; });
   const clear = () => page.evaluate(() => { const G = window.__game.G; G.enemies.length = 0; G.slots = []; G.ents = G.ents.filter((e) => e.type === 'candle'); G.foeShots = []; G.runes = []; G.player.inv = 9500; /* untouchable, and not blinked */ });
   await step(2); await clear(); await step(28); await clear(); await page.keyboard.down(KEY.left); await step(50); await page.keyboard.up(KEY.left); await step(4); await clear(); await page.evaluate(() => { window.__game.G.player.face = 1; });
-  await page.evaluate(async (pk) => { const { need } = await import('/src/assets.js'); for (let i = 0; i < 60 && !need(pk); i++) await new Promise((r) => setTimeout(r, 50)); }, WEAPONS[weapon].pack);
+  await page.evaluate(async (pk) => { const { need } = await import('/src/assets.js'), { packOf } = await import('/src/magic.js'); const n = packOf(pk); for (let i = 0; i < 60 && !need(n); i++) await new Promise((r) => setTimeout(r, 50)); }, weapon);   // the pack the game itself draws it from (a kind may be split)
 }
 const spawn = (list) => page.evaluate(async (l) => {
   const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need } = await import('/src/assets.js'), { KINDS } = await import('/src/foes.js'), G = window.__game.G, p = G.player;
@@ -55,8 +55,9 @@ if (which === 'all' || which === 'afflictions') for (const aff of AFF_IDS) {
   rows.afflictions.push({ title: `${aff.toUpperCase()}  ${AFFLICT[aff].word}  (${id}: ${WEAPONS[id].name})`, frames });
   console.log('affliction', aff, id);
 }
-if (which === 'all' || which === 'arts') for (const t of TECH_IDS) {
-  const id = pick((w) => w.tech === t && (t !== 'muster' || w.type !== 'colossal')); if (ONLY && !ONLY.includes(t) && !ONLY.includes(id)) continue; await open(id); await spawn([['knitbones', 70], ['knitbones', 110], ['boneshield', 150]]);
+// (weapon ids in the list are each filmed with their own art; otherwise one weapon an art)
+if (which === 'all' || which === 'arts') for (const t of TECH_IDS) for (const id of (ONLY || []).filter((i) => WEAPONS[i] && WEAPONS[i].tech === t).concat(ONLY && ONLY.some((i) => WEAPONS[i] && WEAPONS[i].tech === t) ? [] : [pick((w) => w.tech === t && (t !== 'muster' || w.type !== 'colossal'))])) {
+  if (ONLY && !ONLY.includes(t) && !ONLY.includes(id)) continue; await open(id); await spawn([['knitbones', 70], ['knitbones', 110], ['boneshield', 150]]);
   const frames = []; const c = await clip(240, 120, 70);
   await page.keyboard.down(KEY.up); await page.keyboard.down(KEY.attack); await step(2); await page.keyboard.up(KEY.attack); await step(3); await page.keyboard.up(KEY.up);
   for (const k of [3, 5, 6, 8, 10, 14, 20]) { await step(k); frames.push(['+' + k, await shot(c)]); }

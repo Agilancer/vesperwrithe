@@ -12,12 +12,13 @@
 import { G, WEAPONS, rnd, irnd, clamp, overlap } from './state.js';
 import { TECHS, AFFLICT } from './arms.js';
 import { AFF_RAMP, PLAIN_RAMP } from './afframps.js';
-import { ART, draw, animAt, canvasOf, need } from './assets.js';
+import { ART, draw, animAt, canvasOf, need, atlasMeta } from './assets.js';
 import { floorAt, wallAt, solid } from './world.js';
 import { number, spawnFx } from './fx.js';
 import { sfx } from './audio.js';
 import { foes, foeBox, smite } from './enemies.js';
 import { afflict, burst, mote, arc, hazard } from './afflict.js';
+import { packOf } from './magic.js';   // (a cycle, but only called at run time)
 
 const RAMP = (aff) => AFF_RAMP[aff] || PLAIN_RAMP;
 const T = () => G.tfx || (G.tfx = []);
@@ -122,7 +123,7 @@ export function loosenTech(p, a, atk) {
   const onKill = (z) => killed(z, w, p);
   switch (a.tech) {
     case 'wave': T().push({ ...base, kind: 'wave', x: p.x + f * 22, y, vx: f * 6.2, life: 46, h: w.cls === 'heavy' ? 26 : 20, f, onKill }); sfx('swingHeavy'); break;
-    case 'hurl': { const pk = w.pack, keys = Object.keys((ART.atlases[pk] || {}).frames || {}).filter((k) => k.startsWith('w_' + a.id + '_')).map((k) => +k.split('_').pop());
+    case 'hurl': { need(packOf(a.id)); const pk = packOf(a.id), keys = Object.keys((atlasMeta(pk) || {}).frames || {}).filter((k) => k.startsWith('w_' + a.id + '_')).map((k) => +k.split('_').pop());
       T().push({ ...base, kind: 'hurl', x: p.x + f * 16, y, vx: f * 5.4, vy: 0, life: 150, out: 30, id: a.id, pk, spin: spinOrder(keys.filter((k) => k % 5 === 0).length >= 8 ? keys.filter((k) => k % 5 === 0) : keys), reach: w.reach || 30, f, onKill }); sfx('swing'); break; }
     case 'flurry': for (let k = 0; k < 5; k++) T().push({ ...base, kind: 'cut', x: p.x + f * (14 + (w.reach || 30) * 0.5), y: y + rnd(-10, 8), at: 3 + k * 4, life: 3 + k * 4 + 8, r: 12 + (w.reach || 30) * 0.45, tilt: rnd(-0.9, 0.9), f, strike: true, hits: new Set(), onKill }); break;
     case 'blink': { const x0 = p.x; let x1 = p.x; for (let s = 0; s < 124; s += 4) { if (wallAt(p.x + f * (s + 4), p.y, 6, 50) || floorAt(p.x + f * (s + 4), p.y - 8, p.y + 10) === null) break; x1 = p.x + f * (s + 4); }
