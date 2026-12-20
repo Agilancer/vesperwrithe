@@ -119,9 +119,13 @@ const patterns={
  oubliette:['Cage lock','Manacle','Prison bars','front','wind',fire,
   a=>a.line(30,4.4,0,'return'),
   a=>{for(let s of [-1,1])a.rise(55*s,0,3.6,'stop');a.drop(0,24,4.5)}],
- foundry:['Tempered steel','Slag hammer','Quench','heavy','belchWind',fire,
+ // The Forge Tyrant braces behind the haft (hurt: no tell or opening of his uses it; belchWind, the old pose, is the
+ // belch's own tell). Never while an ember of his is in the air or the iron holds his hammer, and not for two seconds
+ // after (src/bosses/foundry.js). The answer weighs .5 of his blow: 40 at the foundry, 16 through the 25 a hero of that
+ // depth wears, under a tenth of his life a token.
+ foundry:['Tempered steel','Slag hammer','Quench','heavy','hurt',fire,
   a=>{a.drop(0,0,5.7,'skip');a.drop(-80,17,5.7,'skip')},
-  a=>{a.line(12,4.7,0,'wave');a.lob(0,20,'skip')}],
+  a=>{a.line(12,4.7,0,'wave');a.lob(0,20,'skip')},.5],
  keep:['Royal escort','Three houses','Black pennant','ranged',null,blood,
   a=>{a.line(15,4);a.line(58,4,15);a.line(15,4,34)},
   a=>{a.aim(.1,5,0,'stop');a.side(a.sign,20,3.6,24)}],

@@ -5,6 +5,14 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Pickups on a slim tab at the top edge · 20 December 2026
+The owner's: a weapon, harness, spell or familiar picked up is no longer a 48 px card across the room. `found()` queues
+it on `G.get` (its own channel, so it never waits behind a room name or LEVEL UP in `G.banner`), and `drawFound` in
+`src/ui.js` drops a 24 px tab from the very top edge into the gap between the HUD's last slot and the minimap: the icon
+in a small well, the name in the display face and the one fact that matters (attack and its ▲▼ against the weapon in
+hand, mana and power, the first gifts, the draughts carried). Where the gap is narrow the facts go first, then the name
+is set in the reading face, then on two lines of it. Relic notices (`openGot`) are unchanged.
+
 ### Six castle wings laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
 The Thorn Conservatory (`src/areas/conservatory.js`), the Menagerie (`menagerie.js`), the Gallery of Mirrors
 (`mirrors.js`), the Foundry (`foundry.js`), the Oubliette (`oubliette.js`) and the Castle Keep (`keep.js`), each laid out the Cloister's way (`kit(r)`,
@@ -1346,8 +1354,10 @@ node tools/shot.mjs "<query>" <out-prefix> "<script>" [w] [h]     # headless pla
   finish with `no console errors`. Ignore lines about `accounts.google.com` or the agent proxy: that is
   Chrome phoning home in the sandbox.
   With `touch=1` it can also press the touch controls with real fingers (several at once): `tdown:B` `tup:B`
-  `ttap:B` for jump attack dash menu, `stick:dx,dy` / `stick:off` for the thumb stick (CSS pixels from where
-  the thumb lands), and `tapat:x,y` (logical pixels) for the pause book.
+  `ttap:B` for jump attack attack2 dash spell potion menu, `dpad:<way>` / `dpad:off` for the D-pad (left right
+  up down upleft upright downleft downright; `stick:dx,dy` is a thumb that many CSS pixels from its middle),
+  `tapat:x,y` (logical pixels) for the pause book, and `drag:x,y>x,y` to carry a control in the touch layout
+  editor (the book's Controls page).
   It looks for Playwright under `/opt/node-tools` or `/opt/npm-tools` (else wherever `playwright` resolves)
   and Chrome at `/usr/bin/google-chrome` or `/opt/pw-browsers/chromium`; the list is at the top of the file.
 * `window.__game` exposes `{ G, ART, step, stop }` for tests. `?play=new` skips the title, `?paddebug`
