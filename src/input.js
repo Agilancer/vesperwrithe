@@ -1,6 +1,6 @@
 // Keyboard, gamepad and touch, folded into one set of actions.
-export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'dash', 'menu', 'spell', 'potion'];
-const KEYS = { KeyQ: 'potion', KeyR: 'potion', KeyH: 'potion', KeyI: 'spell', KeyV: 'spell', KeyF: 'spell',  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyK: 'jump', KeyZ: 'jump', KeyJ: 'attack', KeyX: 'attack', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash', KeyC: 'dash', Enter: 'menu', Tab: 'menu', Escape: 'menu', KeyE: 'up' };
+export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'attack2', 'dash', 'menu', 'spell', 'potion'];
+const KEYS = { KeyQ: 'potion', KeyR: 'potion', KeyH: 'potion', KeyI: 'spell', KeyV: 'spell', KeyF: 'spell',  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyK: 'jump', KeyZ: 'jump', KeyJ: 'attack', KeyX: 'attack', KeyU: 'attack2', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash', KeyC: 'dash', Enter: 'menu', Tab: 'menu', Escape: 'menu', KeyE: 'up' };
 const src = { key: {}, pad: {}, touch: {} };
 export const held = {}, pressed = {}; let prev = {};
 export let lastDevice = 'key';
@@ -11,7 +11,7 @@ export const clearInput = () => { src.key = {}; src.touch = {}; touchUI.stick.on
 addEventListener('blur', () => clearInput());
 
 // ---- gamepads: Xbox, PlayStation, Switch Pro, 8BitDo (Micro included, in its Switch or D-input Bluetooth mode) and
-// MFi pads, on desktop and phone browsers alike. Standard layout: face 0-3 (0 bottom, 1 right, 2 left, 3 top),
+// MFi pads, on desktop and phone browsers alike. Standard layout: face 0-3 (0 bottom, 1 right, 2 left, 3 top). Left and top strike with weapons 1 and 2,
 // bumpers 4/5, triggers 6/7, Select 8, Start 9, d-pad 12-15, left stick on axes 0/1. The left bumper (L1 / LB / L)
 // drinks a draught, the right bumper or trigger casts, the left trigger dodges with the right face button. Pads that do not report the
 // standard mapping get a best guess: a d-pad on a hat-switch axis, or on two axes that rest at zero.
@@ -46,7 +46,7 @@ function pollPad() {
     if (p.mapping === 'standard' || k.hat < 0) { d.up ||= btn(12); d.down ||= btn(13); d.left ||= btn(14); d.right ||= btn(15); }
     if (p.axes.length >= 8 && Math.abs(k.rest[6] || 0) < 0.1 && Math.abs(k.rest[7] || 0) < 0.1) { d.left ||= p.axes[6] < -0.5; d.right ||= p.axes[6] > 0.5; d.up ||= p.axes[7] < -0.5; d.down ||= p.axes[7] > 0.5; }
     if (padDebug) padDebug.textContent = `${p.id} | map:'${p.mapping}' | btn:[${p.buttons.map((b, i) => (b.pressed || b.value > 0.5 ? i : -1)).filter((i) => i >= 0)}] | axes:[${Array.from(p.axes).map((a) => a.toFixed(2))}] | hat:${k.hat}`;
-    const ps = { left: d.left || st.left, right: d.right || st.right, up: d.up || st.up || btn(3), down: d.down || st.down, jump: btn(0), attack: btn(2), spell: btn(5) || btn(7), potion: btn(4), dash: btn(1) || btn(6), menu: btn(9) || btn(8) };
+    const ps = { left: d.left || st.left, right: d.right || st.right, up: d.up || st.up, down: d.down || st.down, jump: btn(0), attack: btn(2), attack2: btn(3), spell: btn(5) || btn(7), potion: btn(4), dash: btn(1) || btn(6), menu: btn(9) || btn(8) };
     for (const a of ACTIONS) if (ps[a]) { s[a] = true; any = true; padFamily = k.family; }
   }
   known.forEach((v, i) => { if (!seen.has(i)) known.delete(i); });
@@ -62,10 +62,10 @@ export function poll() {
   prev = { ...held };
 }
 // button names for prompts on whatever is in the player's hands (8BitDo pads carry Nintendo's lettering)
-const PAD_NAMES = { ps: { jump: 'CROSS', attack: 'SQUARE', dash: 'CIRCLE', up: 'UP', menu: 'OPTIONS', spell: 'R1', potion: 'L1' }, switch: { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: '+', spell: 'R', potion: 'L' }, '8bitdo': { jump: 'B', attack: 'Y', dash: 'A', up: 'UP', menu: 'START', spell: 'R', potion: 'L' } };
-export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { jump: 'A', attack: 'X', dash: 'B', up: 'UP', menu: 'START', spell: 'RB', potion: 'LB' })[a] : lastDevice === 'touch' ? { jump: 'JUMP', attack: 'STRIKE', dash: 'DODGE', up: 'UP', menu: 'MENU', spell: 'CAST', potion: 'FLASK' }[a] : { jump: 'SPACE', attack: 'J', dash: 'SHIFT', up: 'UP', menu: 'ENTER', spell: 'I', potion: 'Q' }[a]);
+const PAD_NAMES = { ps: { jump: 'CROSS', attack: 'SQUARE', attack2: 'TRIANGLE', dash: 'CIRCLE', up: 'UP', menu: 'OPTIONS', spell: 'R1', potion: 'L1' }, switch: { jump: 'B', attack: 'Y', attack2: 'X', dash: 'A', up: 'UP', menu: '+', spell: 'R', potion: 'L' }, '8bitdo': { jump: 'B', attack: 'Y', attack2: 'X', dash: 'A', up: 'UP', menu: 'START', spell: 'R', potion: 'L' } };
+export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { jump: 'A', attack: 'X', attack2: 'Y', dash: 'B', up: 'UP', menu: 'START', spell: 'RB', potion: 'LB' })[a] : lastDevice === 'touch' ? { jump: 'JUMP', attack: 'STRIKE', attack2: 'ALT', dash: 'DODGE', up: 'UP', menu: 'MENU', spell: 'CAST', potion: 'FLASK' }[a] : { jump: 'SPACE', attack: 'J', attack2: 'U', dash: 'SHIFT', up: 'UP', menu: 'ENTER', spell: 'I', potion: 'Q' }[a]);
 
-// ---- touch: a thumb stick on the left, JUMP / STRIKE / DODGE / CAST on the right with the draught's flask over
+// ---- touch: a thumb stick on the left, JUMP / STRIKE / ALT / DODGE / CAST on the right with the draught's flask over
 // them, and a MENU key under the minimap.
 // The controls are pixel art drawn on the game canvas (ui.js, drawTouch). What lives in the DOM is only a set of
 // invisible hit areas laid exactly over them. `touchUI` is the one description both sides read, in logical pixels.
@@ -86,6 +86,7 @@ export function layoutTouch(v) {
   const u = cl(Math.round(58 / v.css), 26, 58), m = 5, R = v.vw - m - v.safe.r, B = v.vh - m - v.safe.b, jw = u + 6, sw = u + 12, dw = u + 6, dh = Math.round(u * 0.74);
   T.btn.jump = { x: R - jw, y: B - u, w: jw, h: u };
   T.btn.attack = { x: R - jw - 4 - sw, y: B - u - 3, w: sw, h: u };
+  T.btn.attack2 = { x: T.btn.attack.x - 4 - u, y: T.btn.attack.y, w: u, h: u };
   T.btn.dash = { x: R - dw, y: B - u - 4 - dh, w: dw, h: dh };
   T.btn.spell = { x: R - jw - 4 - sw, y: B - u - 3 - 4 - dh, w: sw, h: dh };
   T.btn.potion = { x: R - jw - 4 - sw, y: B - u - 3 - 4 - dh - 7 - dh, w: sw, h: dh };   // the flask: over CAST with a wider gap, well away from a thumb that dodges in a panic
@@ -99,7 +100,7 @@ export function layoutTouch(v) {
 export function initTouch() {
   if (!isTouch()) return; document.body.classList.add('touch'); touchUI.on = true; lastDevice = 'touch';
   const el = document.createElement('div'); el.id = 'touch';
-  el.innerHTML = '<div class="hit tzone"></div><div class="hit tbtn" data-a="jump" aria-label="Jump"></div><div class="hit tbtn" data-a="attack" aria-label="Strike"></div><div class="hit tbtn" data-a="dash" aria-label="Dodge"></div><div class="hit tbtn" data-a="spell" aria-label="Cast"></div><div class="hit tbtn" data-a="potion" aria-label="Drink a draught"></div><div class="hit tbtn" data-a="menu" aria-label="Menu"></div><div id="rotate"><div>&#8635;</div>Turn your phone sideways</div>';
+  el.innerHTML = '<div class="hit tzone"></div><div class="hit tbtn" data-a="jump" aria-label="Jump"></div><div class="hit tbtn" data-a="attack" aria-label="Strike"></div><div class="hit tbtn" data-a="attack2" aria-label="Strike with second weapon"></div><div class="hit tbtn" data-a="dash" aria-label="Dodge"></div><div class="hit tbtn" data-a="spell" aria-label="Cast"></div><div class="hit tbtn" data-a="potion" aria-label="Drink a draught"></div><div class="hit tbtn" data-a="menu" aria-label="Menu"></div><div id="rotate"><div>&#8635;</div>Turn your phone sideways</div>';
   document.body.appendChild(el);
   const zone = el.querySelector('.tzone'), st = touchUI.stick; let id = null, cx = 0, cy = 0; hits = { zone };
   const touched = () => { lastDevice = 'touch'; document.body.classList.remove('pad'); };

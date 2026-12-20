@@ -166,13 +166,16 @@ export function drawMarks(ctx, o = {}) {
   const list = scenMarks(); if (!list || !list.length) return;
   const v = G.view, safe = G.safe || NOSAFE, k = v.k, cx = Math.round(G.cam.x), cy = Math.round(G.cam.y), p = G.player, touch = touchActive();
   const X0 = v.wx, Y0 = v.wy, X1 = v.wx + G.ww * k, Y1 = v.wy + G.wh * k, sx = (x) => X0 + (x - cx) * k, sy = (y) => Y0 + (y - cy) * k;
-  const { top, keys } = frame(safe, o), hero = [sx(p.x) - 9, sy(p.y - 56), 18, 58 * k], B0 = [...top, ...keys], B = [...B0, hero, o.prompt];
+  const { top, keys } = frame(safe, o), hero = [sx(p.x - 9), sy(p.y - 56), 18 * k, 58 * k], B0 = [...top, ...keys], B = [...B0, hero, o.prompt];
   const L = Math.max(X0, safe.l) + 6, R = Math.min(X1, G.vw - safe.r) - 7, T = Math.max(Y0, safe.t) + 6, Bt = Math.min(Y1, G.vh - safe.b) - 7;   // where a dart's point may stand
   const hi = (G.tick & 31) < 4 ? 1 : 0, bob = (G.tick >> 4) & 1, overs = [], groups = [];
   for (const m of list) {
     const x = sx(m.x), y = sy(m.y);
     if (x >= X0 && x <= X1 && y >= Y0 && y <= Y1) {   // in sight: the mark over it
-      const a = overMark(m.k, m.main, hi), tx = Math.round(x); let ty = Math.round(sy(m.top)) - bob, box = tight(a, tx, ty);
+      const a = overMark(m.k, m.main, hi), e0 = Math.max(X0, safe.l) + 2, e1 = Math.min(X1, G.vw - safe.r) - 2, f0 = Math.max(Y0, safe.t) + 2, b0 = tight(a, Math.round(x), 0);
+      const tx = Math.round(x) + Math.max(0, e0 - b0[0]) - Math.max(0, b0[0] + b0[2] - e1);   // a thing half out at the side keeps its whole mark in sight
+      let ty = Math.round(sy(m.top)) - bob, box = tight(a, tx, ty);
+      if (box[1] < f0) { ty += f0 - box[1]; box = tight(a, tx, ty); }   // (and one whose top is out at the head of the view)
       if (hit(box, hero)) { if (G.prompt) continue; ty = Math.round(hero[1]) - 3 - bob; box = tight(a, tx, ty); }   // over his head, or nowhere while a prompt stands there
       const over = B0.find((b) => b && hit(box, b));
       if (over && y > over[1] + over[3] + 2 && keys.indexOf(over) < 0) { ty += over[1] + over[3] + 1 - box[1]; box = tight(a, tx, ty); }   // clamped under the notice or the HUD, still over it
@@ -192,10 +195,10 @@ export function drawMarks(ctx, o = {}) {
   const placed = [];
   for (const g of groups) {
     const tx = g.pin ? g.tx : g.sx / g.n, ty = g.pin ? g.ty : g.sy / g.n, cands = [];
-    if (g.pin) {   // from just outside what covers it: under the top things, over the keys, or beside them
-      const b = B0.find((r) => r && tx >= r[0] - 2 && tx <= r[0] + r[2] + 2 && ty >= r[1] - 2 && ty <= r[1] + r[3] + 2) || B0.find((r) => r && hit([tx - 6, ty - 12, 12, 12], r)) || [tx, ty, 0, 0];
-      const below = [tx, b[1] + b[3] + 2, 6], above = [tx, b[1] - 2, 2], left = [b[0] - 2, ty, 0], right = [b[0] + b[2] + 2, ty, 4];
-      for (const [cxp, cyp, w] of keys.includes(b) ? [above, tx > G.vw / 2 ? left : right, below] : [below, tx > G.vw / 2 ? left : right, above]) cands.push([clamp(cxp, L, R), clamp(cyp, T, Bt), w]);
+    if (g.pin) {   // from the nearest place clear of what covers it (the keys sit in a cluster: over them all, or beside them), pointing at it
+      const under = keys.some((r) => r && tx >= r[0] - 2 && tx <= r[0] + r[2] + 2 && ty >= r[1] - 2 && ty <= r[1] + r[3] + 2), sd = tx > G.vw / 2 ? -1 : 1, vd = under ? -1 : 1;
+      const rays = [[0, vd], [sd, 0], [sd, vd], [-sd, 0], [-sd, vd], [0, -vd], [sd, -vd], [-sd, -vd]];   // up from the keys, down from the top things; toward the middle first
+      for (let d = 2; d < 260; d += 3) for (const [dx, dy] of rays) { const n = dx && dy ? d * 0.71 : d, cxp = clamp(Math.round(tx + dx * n), L, R), cyp = clamp(Math.round(ty + dy * n), T, Bt); cands.push([cxp, cyp, wayOf(tx - cxp, ty - cyp)]); }
     } else {
       const card = { R: 0, B: 2, L: 4, T: 6 }[g.edge], ax = Math.round(g.ax), ay = Math.round(g.ay);
       const way = card !== undefined ? card : wayOf(tx - ax, ty - ay);
@@ -209,7 +212,7 @@ export function drawMarks(ctx, o = {}) {
     }
     let best = null;
     for (const [px, py, way] of cands) { const a = edgeArrow(g.k, way, g.main, g.n, hi), bx = tight(a, Math.round(px), Math.round(py)); if (!hits(bx, B) && !hits(bx, placed)) { best = [a, Math.round(px), Math.round(py), bx]; break; } }
-    if (!best) { const [px, py, way] = cands[0], a = edgeArrow(g.k, way, g.main, g.n, hi); best = [a, Math.round(px), Math.round(py), tight(a, Math.round(px), Math.round(py))]; }   // nowhere clear: where it belongs
+    if (!best) { if (g.pin) continue; const [px, py, way] = cands[0], a = edgeArrow(g.k, way, g.main, g.n, hi); best = [a, Math.round(px), Math.round(py), tight(a, Math.round(px), Math.round(py))]; }   // nowhere clear: on its edge where it belongs (a thing in sight under a key is left to the eye)
     placed.push(best[3]); g.draw = best;
   }
   // red first, gold over it, the one that matters over all; the marks in sight under the darts

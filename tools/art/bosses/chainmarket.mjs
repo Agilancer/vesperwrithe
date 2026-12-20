@@ -10,7 +10,7 @@ import { C, clamp, lerp, hash, Img, frame, finish, pillow, pillowPoly, pillowSha
 const IRON = ENV.iron, RED = ENV.carpet, GOLD = ENV.gold, FUR = [ZOMBIE.hair[0], ZOMBIE.hair[1], ZOMBIE.hair[2], ENV.bark[3], ENV.bark[4]];
 const SKIN = ZOMBIE.fleshB, HAIR = ZOMBIE.hair, BEARD = [ZOMBIE.hair[1], ZOMBIE.hair[2], ZOMBIE.helm[2], ZOMBIE.helm[3]], STEEL = HERO.steel, FL = ENV.flame;
 const LINK = [IRON[1], IRON[2], IRON[3], IRON[4], IRON[5], STEEL[3]];
-const W = 300, H = 264, OX = 120, OY = 250;   // frame canvas and the origin (between his feet)
+const W = 364, H = 300, OX = 152, OY = 286;   // frame canvas and the origin (between his feet)
 const L_TH = 50, L_SH = 47, A_UP = 40, A_FO = 37;
 
 // ---------------------------------------------------------------- the body

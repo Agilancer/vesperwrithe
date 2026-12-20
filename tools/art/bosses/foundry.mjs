@@ -1,3 +1,4 @@
+import {clockwork} from './_relics.mjs';
 // The Forge Tyrant, the boss of the Foundry (src/bosses/foundry.js). Atlas boss_foundry.
 // A giant in blackened plate with a furnace for a heart: the grate in its breastplate shows the fire inside, its seams
 // and rivets glow at a dull red heat, its bucket helm has a slit of molten light for eyes and a short flue on its crown,
@@ -120,6 +121,7 @@ export function drawTyrant(pose, o = {}) {
   if (p.drop) F.part((L) => arm(L, T, g.aF, true), sep);
   for (let y = F.oy + 1; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
   if (o.dissolve) { const d = o.dissolve; for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) if (bayer(x >> 1, y >> 1) * 0.6 + hash(x >> 2, y >> 2, 3) * 0.4 < d) F.img.px(x, y, 0); }
+  if(!o.dissolve) clockwork(F,g,p,true);
   F.finish();
   CO = 0;
   F.anchors = { hh: R_(g.head), gr: R_(add(add(g.C, g.u, 6), g.f, 14)) };   // the hammer head, the furnace grate
@@ -187,7 +189,7 @@ export function tyrantAnims() {
   const spew = { lean: 16, crouch: 0.2, hg: [8, -80], ha: 140, grate: 2, visor: 2, head: 8 };
   A.belch = seq([[3, { ...spew, lean: 6 }], [16, spew], [8, { lean: 8, hg: [18, -74], ha: 50, grate: 1 }]]);
   // the roar at half life: the hammer slammed down by its feet, both fists up, the furnace roaring
-  const roar = { lean: -12, crouch: 0.1, hg: [30, -30], ha: 20, grate: 2, visor: 2, head: -18, fN: [20, 0], fF: [-22, 0] };
+  const roar = { lean: -12, crouch: 0.1, hg: [6, -84], ha: 28, grate: 2, visor: 2, head: -18, fN: [20, 0], fF: [-22, 0] };
   A.roar = seq([[6, { ...roar, lean: -4, grate: 1.4 }], [36, roar], [8, rest(0)]]);
   A.hurt = seq([[6, { lean: -6, crouch: 0.15, head: -10, grate: 1.4, visor: 2, hg: [16, -78], ha: 40 }], [4, rest(0)]]);
   // its death: the hammer falls, it sinks to its knees, its fire goes out, and it settles into a heap of cold iron

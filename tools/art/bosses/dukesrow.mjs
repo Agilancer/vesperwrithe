@@ -35,7 +35,7 @@ export function shears(pv, a, op) {
 const halfPts = (h) => { const u = dir(h[2]), g = [h[0], h[1]], pv = add(g, u, HL - 4); return { u, g, pv, butt: add(g, u, -8), tip: add(pv, u, BL) }; };
 
 // ---------------------------------------------------------------- painting
-const W = 720, H = 460, OX = 300, OY = 420;
+const W = 792, H = 508, OX = 332, OY = 468;
 const sep = K.ink;
 // a velvet strip (sleeve, breeches): cylinder light in plum
 const velvet = (L, a, b, w0, w1, bias = 0) => ribbon(L, [a, b], [w0, w1], cyl(K.coat, { bias }));

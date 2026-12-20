@@ -9,11 +9,12 @@ export const zap = (F, x, y, w, h, dmg, fromX) => { ZB.x = fromX; ZB.y = 0; retu
 export const inBox = (F, x, y, w, h) => { const p = F.p; return p.x + 6 > x && p.x - 6 < x + w && p.y > y && p.y - 54 < y + h; };
 // an anchor of the current frame ([x, y] from the feet, facing right) in world space (eased toward the next frame's if asked)
 export function anchor(e, F, key, ease = false) {
-  const an = F.an(e); if (!an || !an[key]) return [e.x, e.y - 100];
-  const i = F.frame(e), a = an[key][i] || [0, -100]; let x = a[0], y = a[1];
+  const visual=e.counterArt&&F.displayFrame(e);
+  const an = visual?.track || F.an(e); if (!an || !an[key]) return [e.x, e.y - 100];
+  const i = visual?.i ?? F.frame(e), a = an[key][i] || [0, -100]; let x = a[0], y = a[1];
   if (ease && i + 1 < an.frames.length && an[key][i + 1]) {
     const d = Array.isArray(an.dur) ? an.dur : an.frames.map(() => an.dur); let t0 = 0; for (let k = 0; k < i; k++) t0 += d[k];
-    const k = Math.min(1, Math.max(0, (e.at - t0) / d[i])), b = an[key][i + 1]; x += (b[0] - x) * k; y += (b[1] - y) * k;
+    const k = Math.min(1, Math.max(0, ((visual?.tick ?? e.at) - t0) / d[i])), b = an[key][i + 1]; x += (b[0] - x) * k; y += (b[1] - y) * k;
   }
   return [e.x + e.face * x, e.y + y];
 }

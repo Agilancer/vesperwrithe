@@ -48,7 +48,7 @@ import { G, irnd, rnd, overlap, storeSave } from './state.js';
 import { TILE, T } from './rooms.js';
 import { roomLv, rng, hashStr, AREA, CW } from './castle.js';
 import { floorAt, solid, wallAt } from './world.js';
-import { spawnAt, zst } from './enemies.js';
+import { spawnAt, zst, clearFoe } from './enemies.js';
 import { KINDS, kindsFor, box as foeBox, topOf } from './foes.js';
 import { spawnFx, debris, motes } from './fx.js';
 import { sfx } from './audio.js';
@@ -146,7 +146,7 @@ const fires = () => G.ents.filter((e) => e.type === 'brazier' && e.kindle);
 const objs = (k) => (G.sobj || []).filter((o) => o.k === k);
 const pick = (a) => a[irnd(0, a.length - 1)];
 // the foes of the scenario put out at its end: they break and run (all: every foe that came into the room by any call)
-function cull(S, all = false) { for (const e of all ? G.enemies : S.foes) if (!e.dead && !e.dying && !e.boss && !e.slot && !e.placed && (all || !gone(e))) { e.dead = true; spawnFx('burst_big', e.x, e.y - 24); } }
+function cull(S, all = false) { for (const e of all ? G.enemies : S.foes) if (!e.dead && !e.dying && !e.boss && !e.slot && !e.placed && (all || !gone(e))) clearFoe(e); }
 // may something come out at (x, y) now: not at his elbow, nor at the place he came in by
 function clear(S, x, y, near = 110) { const p = G.player; if (Math.abs(x - p.x) < near && Math.abs(y - p.y) < 100) return false; return !(S.x0 !== undefined && Math.abs(x - S.x0) < 150 && Math.abs(y - S.y0) < 100); }
 // one more from the pool at one of the points, when it is time and there are not too many, until the budget is spent
@@ -173,7 +173,7 @@ function valve(S) {
     if (G.tick - (e.seenT ?? G.tick) < STUCK) continue;
     e.seenT = G.tick; e.vd = undefined;
     if (e.marked) { const at = place(S, { kind: e.kind, x: p.x + (p.x < G.rw / 2 ? 150 : -150), y: p.y }); if (at) { spawnFx('burst_big', e.x, e.y - 24); e.x = at.x; e.y = at.y; e.vx = e.vy = 0; e.mv = null; spawnFx('burst_big', e.x, e.y - 24); } }
-    else { e.dead = true; spawnFx('burst_big', e.x, e.y - 24); }
+    else clearFoe(e);
   }
 }
 // a set of foes still to come out (a wave, the late): each as soon as there is a fair place for it
@@ -326,7 +326,7 @@ const KIND = {
       const whole = N.filter((n) => !n.broken);
       if (!whole.length) {
         if (d.last && !S.last) {   // the last nest broken: what it bred dies with it, and their king comes out alone
-          if (!S.bred) { S.bred = true; for (const e of S.foes) if (!gone(e)) { e.dead = true; spawnFx('burst', e.x, e.y - 10); } }
+          if (!S.bred) { S.bred = true; for (const e of S.foes) if (!gone(e)) clearFoe(e); }
           const k = bring(S, d.last, lv); if (!k) return;   // (as soon as there is a fair place for it)
           k.marked = true; S.last = k; G.banner = { text: d.lastTitle || 'THEIR KING', t: 0 }; sfx('rise'); G.shake = Math.max(G.shake, 4); return;
         }
@@ -539,7 +539,7 @@ function drawObjs(ctx, cx, cy) {
     }
   }
   // the kindle: how far the tinder has taken, over the brazier he holds it to
-  if (run && S.def.type === 'kindle') for (const f of fires()) if (f.cold && f.heat > 0) wbar(ctx, Math.round(f.x - 9 - cx), Math.round(f.y - 40 - cy), 18, f.heat, KINDLE, GOLD);
+  if (run && S.def.type === 'kindle') for (const f of fires()) if (f.cold && f.heat > 0) { const on = f === S.at; wbar(ctx, Math.round((on ? G.player.x : f.x) - 9 - cx), Math.round(f.y - (on ? 74 : 40) - cy), 18, f.heat, KINDLE, GOLD); }   // over his head while he holds it (he stands in front of it), else over the brazier
   // the warded one: her ward, a slow ring of violet points round her
   const m = run && S.mark; if (m && !gone(m) && m.warded) { const st = m.fam ? foeBox(m) : [m.x - 8, m.y - 40, 16, 40], r = Math.max(st[3], st[2]) * 0.6, x = m.x - cx, y = st[1] + st[3] / 2 - cy, a0 = tick * 0.025;
     for (let i = 0; i < 28; i++) { const a = a0 + (i / 28) * Math.PI * 2, q = i % 7; if (q === 6) continue; px(ctx, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9, 2, 2, q === 0 ? BLUE5 : q < 3 ? PURPLE[4] : PURPLE[3]); } }   // arcs of violet with a bright head, a gap between them, turning
