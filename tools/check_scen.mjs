@@ -8,7 +8,7 @@ import '../src/castle.js';   // (the castle's rooms)
 import '../src/phobos.js';   // (and the city's)
 
 const KNOWN = ['stacks_21|stacks_22', 'lab_2g|lab_2m', 'chainmarket_8|chainmarket_9', 'rookeries_4|rookeries_6', 'boneyards_8|boneyards_9'];
-const NONE = ['magesrise', 'dukesrow', 'aqueduct', 'approach'], MAX = 4;
+const NONE = ['magesrise', 'dukesrow', 'aqueduct'], MAX = 4;
 
 const ids = Object.keys(ROOMS);
 for (const id of ids) { try { ROOMS[id].at(0, 0); } catch (e) { /* a room that will not build is check_castle's to report */ } }   // a hand-built room sets r.scen as it builds

@@ -55,9 +55,9 @@ export function layApproach({ A, room, join }) {
   const J = (a, ax, ay, b, bx, by, o) => join(a.id, ax, ay, b.id, bx, by, o);
   // the way in: the wayring over the Barracks' gatehouse; the castle road down the quarry benches, out by the cutting to the toll and the switchbacks
   J(warp1, -9, 0, vest, -9, 1, { hx: 6 });
-  J(foot, -7, 1, quarry, -7, 2, { hx: 16 }); J(s1, -9, 3, quarry, -8, 3); J(quarry, -7, 3, toll, -6, 3); J(toll, -6, 3, bends, -5, 3);
+  J(foot, -7, 1, quarry, -7, 2, { hx: 16 }); J(s1, -9, 3, quarry, -8, 3, { fb: 12 }); J(quarry, -7, 3, toll, -6, 3); J(toll, -6, 3, bends, -5, 3);
   // up the crag: the wayring off the road along the barbican's foundation, the last flight into the gate passage; the gilded gate's redoubt under the court
-  J(warp2, -6, 2, bends, -5, 2); J(bends, -5, 2, passage, -5, 1, { hx: 26 }); J(bends, -3, 3, redoubt, -3, 4, { hx: 14 }); J(redoubt, -3, 4, s2, -2, 4);
+  J(warp2, -6, 2, bends, -5, 2); J(bends, -5, 2, passage, -5, 1, { hx: 26 }); J(bends, -3, 3, redoubt, -3, 4, { hx: 2 }); J(redoubt, -3, 4, s2, -2, 4);
   // the barbican's sally port, off the passage stair's first landing, high in the Road's Foot's east wall: dropped from, never climbed to
   J(passage, -5, 1, foot, -6, 1, { fa: 16, fb: 16, apartB: true });
   // the upper road: the barbican's tower, the Crossbow Gallery over the gate yard, the Pinnacle Watch, the warded gate's lodge
@@ -71,48 +71,52 @@ const ROOM = {
   // The Road's Foot: the hub, under the barbican's wall. The parade gate from the Barracks behind him, a font by it and
   // the guard post on its masonry over it (its crossbowman the only foe this end); the first milestone, the quarrymen's
   // crane on its plinth with its cage run up over the trap where the castle road goes down into the Old Quarry; the
-  // toe of the crag, and from it the barbican's postern stair, one long flight up the face to its hatch; and high in
-  // the barbican's wall its sally port, a door he sees long before he comes out of it.
+  // toe of the crag; past it the barbican's postern stair, one long flight from the road up the face to its hatch, its
+  // floor ending at the barbican's footing; and high in that wall its sally port, a door he sees long before he comes
+  // out of it.
   approach_5(r, K) {
     yard(r, K, 'ap_road_setts_ribbed', 'ap_cyclopean_polygons'); K.air(1, 0, 118, 22); trap(r, 56, 'app_trestle_bridge');
     K.solid(24, 19, 31, 22);                                                     // the guard post, built up from the road
     K.solid(38, 20, 49, 22);                                                     // the crane's plinth
-    K.solid(70, 20, 92, 22).up(67, 22, 3, 22).down(93, 20, 3, 22);               // the toe of the crag
-    K.up(88, 19, 18);                                                            // the postern stair, up the barbican's face to its hatch
+    K.solid(70, 20, 78, 22).up(67, 22, 3, 22).down(79, 20, 3, 22);               // the toe of the crag
+    K.up(84, 22, 21);                                                            // the postern stair, from the road up the barbican's face to its hatch
     K.solid(106, 0, 118, 5).solid(80, 0, 99, 1); for (let y = 0; y <= 1; y++) for (let x = 80; x <= 99; x++) r.bm[y * r.w + x] = 1;   // the barbican's upper storey; the night over the toe (shut, unseen)
-    K.solid(111, 16, 118, 22);                                                  // under the sally port: seven rows of the barbican's footing
+    K.solid(109, 16, 118, 22);                                                  // under the sally port: seven rows of the barbican's footing (the stair's floor ends at it)
     night(K, 'par_sil_velscour', 'par_sil_switchbacks');
-    K.wall('ap_cyclopean_polygons', 0, 0, 7, 24, 0.5).wall('ap_rusticated_gatestone', 100, 0, 119, 24, 0.5).wall('ap_cyclopean_polygons', 8, 15, 99, 24, 0.6);
-    K.prop('bgobj/apb_retaining_arches', 30, 23, { dim: 0.45 }).prop('bgobj/apb_retaining_arches', 82, 20, { dim: 0.45 }).prop('bgobj/apb_hoist_crane', 49, 20, { dim: 0.4 }).prop('large/lg_milestone_shrine', 35, 23, { dim: 0.3 }).prop('large/lg_brazier_halberds', 16, 23, { dim: 0.3 })
+    K.wall('ap_cyclopean_polygons', 0, 0, 7, 24, 0.5).wall('ap_rusticated_gatestone', 81, 0, 119, 24, 0.5).wall('ap_cyclopean_polygons', 8, 15, 80, 24, 0.6);   // the barbican's face behind its stair
+    K.prop('bgobj/apb_retaining_arches', 30, 23, { dim: 0.45 }).prop('bgobj/apb_hoist_crane', 49, 20, { dim: 0.4 }).prop('large/lg_milestone_shrine', 35, 23, { dim: 0.3 }).prop('large/lg_brazier_halberds', 16, 23, { dim: 0.3 })
       .prop('sf_guard_stones', 28, 19).prop('sf_shield_stake', 25, 19).prop('sf_quivers', 30.5, 19).prop('sf_banner_pole', 21, 23).prop('sf_banner_pole', 64, 23).prop('sf_lamp_pillar', 52, 23).prop('sf_chain_weight', 44, 20)
-      .prop('sf_basalt_stumps', 74, 20).prop('sf_thorn_bush', 90, 20).prop('sf_scree_heap', 99, 23).prop('sf_cairn', 108.5, 23).prop('sf_warning_post', 102, 23)
+      .prop('sf_basalt_stumps', 74, 20).prop('sf_thorn_bush', 92, 23).prop('sf_scree_heap', 99, 23).prop('sf_cairn', 108.5, 23).prop('sf_warning_post', 102, 23)
       .prop('sw_horn_shield', 110, 10).prop('sw_guard_lantern', 113, 12).prop('extras/ex_kerb_bollard', 66, 23).prop('extras/ex_cart_ruts', 44, 23).prop('extras/ex_cart_ruts', 100, 23).prop('extras/ex_flamehorn_mark', 107, 10).prop('extras/ex_lichen_streaks', 3, 8);
     K.ent('save', 8, 23, { id: r.id }).ent('brazier', 13, 23)
       .ent('sign', 14, 23, { text: 'THE CASTLE APPROACH. THE ROAD GOES DOWN THROUGH THE OLD QUARRY AND CLIMBS THE CRAG TO THE CASTLE GATE.' })
       .ent('sign', 54, 23, { text: 'THE CASTLE ROAD GOES DOWN THROUGH THIS TRAP. THE QUARRY CAGE IS RUN UP: TAKE THE BENCHES.' })
       .ent('sign', 104, 23, { text: 'THE BARBICAN. ITS POSTERN STAIR CLIMBS TO THE COVERED WAY. ITS SALLY PORT OPENS FROM WITHIN.' });
-    K.foe('redbow', 27, 19).foe('redspear', 42, 20).foe('redshield', 78, 20);
+    K.foe('redbow', 27, 19).foe('redspear', 42, 20).foe('redshield', 74, 20);
     r.calm = [[1, 0, 32, 23], [92, 0, 112, 10]];   // the font is the pier bowman's alone; nothing waits at the postern's hatch
   },
   // The Old Quarry: where the castle road's stone was cut, and the road itself, worked down the quarry's own benches.
   // From the trap the road goes down the stepped face, bench by bench, on short timber flights, kerbed and milestoned,
-  // to the pit floor; east from its foot the cutting runs under the benches to the Toll Post. The pit is the branch off
-  // it: the old adit walled up behind a seal, and what the quarrymen left. No ward: the quarry is for looking about.
+  // to the pit's own bench, and turns back down under it to the cutting, which runs under the benches to the Toll Post.
+  // The pit is the branch off it: the old adit walled up behind a seal on its sill, and what the quarrymen left. No
+  // ward: the quarry is for looking about.
   approach_a(r, K) {
     B(K, 'ap_scree_grit', 'ap_ceil_cut_tunnel', 'ap_quarry_face'); K.air(1, 2, 78, 47); r.stairMat = 'timber';
     K.solid(66, 2, 78, 40);                                                      // the unworked face over the cutting
-    K.solid(56, 8, 65, 40).solid(47, 15, 55, 40).solid(36, 25, 46, 40).solid(26, 34, 35, 40);   // the benches, on the cutting's roof
-    K.up(56, 7, 6).up(49, 14, 7).up(37, 24, 10).up(27, 33, 9).up(12, 47, 14);          // the road's flights, bench to bench
+    K.solid(56, 8, 65, 40).solid(47, 15, 55, 40).solid(36, 25, 46, 40).solid(25, 34, 35, 40);   // the benches, on the cutting's roof
+    K.up(56, 7, 6).up(49, 14, 7).up(37, 24, 10).up(27, 33, 9);                    // the road's flights, bench to bench
+    K.solid(1, 41, 17, 47).solid(1, 37, 4, 40);                                  // the pit's floor, a bench of its own; the walled adit's sill over it
+    K.up(18, 40, 7).down(18, 41, 7);                                             // the last turn of the road: down onto the pit's bench, and back under it to the cutting
     back(K, 'ap_quarry_face', 'par_quarry_bench', 0.55, 80, 50, 48);
     K.wall('ap_basalt_columns', 19, 2, 65, 30, 0.6, 1);
-    K.prop('large/lg_broken_cart', 50, 48, { dim: 0.35 }).prop('sf_scree_heap', 18, 48).prop('sf_fallen_block', 22, 48).prop('sf_grit_bin', 9, 48).prop('sf_cart_wheel', 30, 48).prop('sf_basalt_stumps', 70, 48)
+    K.prop('large/lg_broken_cart', 50, 48, { dim: 0.35 }).prop('sf_scree_heap', 12, 41).prop('sf_grit_bin', 9, 41).prop('sf_cart_wheel', 30, 48).prop('sf_basalt_stumps', 70, 48)
       .prop('sf_milestone', 59, 8).prop('sf_milestone', 41, 25).prop('extras/ex_kerb_bollard', 47.5, 15).prop('extras/ex_kerb_bollard', 36.5, 25).prop('extras/ex_kerb_bollard', 26.5, 34)
       .prop('sf_chain_weight', 52, 15).prop('sf_water_cask', 30, 34).prop('sw_hoist_ring', 62, 4).prop('sc_hoist_weight', 63, 2)
-      .prop('extras/ex_drill_holes', 50, 22).prop('extras/ex_drill_holes', 8, 30).prop('extras/ex_water_stain', 70, 44).prop('extras/ex_basalt_prism', 14, 48, { dim: 0.3 }).prop('extras/ex_lichen_streaks', 20, 6).prop('extras/ex_cart_ruts', 60, 48);
-    K.candles(48, 34, 52, 72); K.candles(25, 44); K.candles(48, 22); K.candles(8, 64);
-    K.ent('chest', 6, 48, { item: 'gold', id: r.id }).ent('sign', 64, 8, { text: 'THE CASTLE ROAD. DOWN THE BENCHES TO THE PIT, AND OUT BY THE CUTTING TO THE TOLL POST.' })
+      .prop('extras/ex_drill_holes', 50, 22).prop('extras/ex_drill_holes', 8, 30).prop('extras/ex_water_stain', 70, 44).prop('extras/ex_basalt_prism', 15, 41, { dim: 0.3 }).prop('extras/ex_lichen_streaks', 20, 6).prop('extras/ex_cart_ruts', 60, 48);
+    K.candles(48, 34, 52, 72); K.candles(25, 44); K.candles(48, 28); K.candles(8, 64);
+    K.ent('chest', 7, 41, { item: 'gold', id: r.id }).ent('sign', 64, 8, { text: 'THE CASTLE ROAD. DOWN THE BENCHES TO THE PIT, AND OUT BY THE CUTTING TO THE TOLL POST.' })
       .ent('sign', 70, 48, { text: 'THE CUTTING. THE TOLL POST IS AT ITS END.' });
-    K.foe('redhalberd', 44, 48).foe('redbow', 41, 25).foe('redspear', 16, 48);
+    K.foe('redhalberd', 44, 48).foe('redbow', 41, 25).foe('redspear', 11, 41);
   },
   // The Toll Post: where the road comes out of the quarry's cutting at the crag's foot and the castle road proper
   // begins. The toll bar standing open on its pier, the toll box, the fallen head of an old lord in the scree; the
@@ -132,36 +136,38 @@ const ROOM = {
   // with a guard post across it, to a flight up to the foundation road (the wayring's door at its end, the cutting's
   // spur and its chest under the flight). East along the viaduct over the drop, a span of it fallen, to a flight up onto
   // the brow, and back west along the brow under the open night, by the bell-shrine, to the last flight up into the
-  // barbican's gate passage. The short line: from the court up onto the bastion and the soldiers' stair of the
-  // crossbow tower, its gallery and what was kept on it, straight up to the brow; he fights for every step of it. The
+  // barbican's gate passage. The short line: from the court up the ramp onto the bastion and the soldiers' stair up the
+  // face beside the crossbow tower to its plinth and what was kept there, and on up to the brow; he fights for every
+  // step of it, and every step of it is walked. The
   // trestles and the viaduct are dropped through, back down. The first time, the road is shut on him in the court.
   approach_c(r, K) {
-    yard(r, K, 'ap_road_setts_ribbed', 'ap_cyclopean_polygons'); K.air(1, 0, 158, 47).solid(1, 0, 39, 1); trap(r, 94, 'app_trestle_bridge');   // the barbican's floor over the west end; the redoubt's grating
-    K.solid(8, 37, 56, 39).solid(89, 37, 104, 39).solid(105, 37, 158, 49);                                      // the cutting over the cart lane; the terrace over the court; the bastion
+    yard(r, K, 'ap_road_setts_ribbed', 'ap_cyclopean_polygons'); K.air(1, 0, 158, 47).solid(1, 0, 39, 1); trap(r, 82, 'app_trestle_bridge');   // the barbican's floor over the west end; the redoubt's grating
+    K.solid(8, 37, 56, 39).solid(7, 33, 7, 36).solid(101, 37, 138, 49).solid(139, 24, 158, 49);               // the cutting over the cart lane (rock across its west end); the bastion; the crossbow tower's plinth
+    K.solid(1, 2, 21, 10);                                                                                        // the barbican's footing at the brow's west end
     K.solid(1, 23, 7, 25).plat(9, 21, 23, 'app_trestle_bridge').solid(22, 23, 40, 25).plat(41, 59, 23, 'app_arch_crown').plat(64, 83, 23, 'app_arch_crown').solid(84, 23, 92, 25);   // the foundation road, the viaduct (a span fallen), its pier
     K.solid(1, 11, 78, 13).plat(80, 90, 11, 'app_trestle_bridge').solid(91, 11, 125, 13);                      // the brow
-    K.down(57, 37, 11).up(78, 47, 11);                     // from the court: back west onto the cutting, east onto the bastion
+    K.down(57, 37, 11).up(90, 47, 11, 47);                 // from the court: back west onto the cutting; the ramp east up onto the bastion
     K.down(8, 23, 14);                                     // from the cutting's end up to the foundation road
     K.down(79, 11, 12);                                    // from the viaduct's pier up onto the brow
-    K.up(23, 10, 9).plat(26, 30, 2, LIP);                  // the last flight, into the gate passage
-    K.up(126, 36, 13).plat(139, 146, 24, 'app_pavise_deck').down(126, 11, 13);   // the soldiers' stair of the crossbow tower, by its gallery
+    K.down(26, 2, 9).plat(27, 31, 2, LIP);                 // the last flight, into the gate passage
+    K.up(126, 36, 13).down(126, 11, 13);                   // the soldiers' stair, up the face beside the crossbow tower to its plinth and on to the brow
     night(K, 'par_sil_velscour', 'par_sil_banner_poles');
-    K.wall('ap_rusticated_gatestone', 0, 0, 40, 10, 0.45).wall('ap_basalt_columns', 0, 11, 124, 49, 0.55)
+    K.wall('ap_rusticated_gatestone', 0, 0, 40, 10, 0.45).wall('ap_basalt_columns', 0, 11, 138, 49, 0.55)
       .band('par_switchback_tiers', 1, 56, 48, { dim: 0.45 }).band('par_relieving_arches', 57, 104, 48, { dim: 0.45 }).band('par_basalt_crag', 8, 56, 37, { dim: 0.45 })
       .wall('ap_basalt_columns', 0, 14, 104, 22, 0.55, 1).wall('ap_basalt_columns', 57, 26, 104, 34, 0.55, 1).wall('ap_basalt_columns', 0, 26, 7, 36, 0.55, 1);   // the strips' painted sky goes under the face
-    K.prop('bgobj/apb_crossbow_tower', 138, 37.2, { dim: 0.35 }).prop('bgobj/apb_bell_shrine', 12, 11, { dim: 0.3 })
-      .prop('large/lg_broken_cart', 30, 48, { dim: 0.35 }).prop('large/lg_brazier_halberds', 100, 48, { dim: 0.35 }).prop('large/lg_milestone_shrine', 36, 23, { dim: 0.35 })
+    K.prop('bgobj/apb_crossbow_tower', 150, 24.2, { dim: 0.35 }).prop('bgobj/apb_bell_shrine', 58, 11, { dim: 0.3 })
+      .prop('large/lg_broken_cart', 30, 48, { dim: 0.35 }).prop('large/lg_brazier_halberds', 64, 48, { dim: 0.35 }).prop('large/lg_milestone_shrine', 36, 23, { dim: 0.35 })
       .prop('sf_milestone', 18, 48).prop('sf_lamp_pillar', 44, 48).prop('sf_scree_heap', 72, 48).prop('extras/ex_cart_ruts', 22, 48).prop('extras/ex_cart_ruts', 50, 48).prop('extras/ex_lichen_streaks', 84, 40)
       .prop('sf_guard_stones', 30, 37).prop('sf_broken_pavise', 34, 37).prop('sf_shield_stake', 27, 37).prop('sf_banner_pole', 40, 37).prop('sf_thorn_bush', 50, 37)
       .prop('sf_banner_pole', 30, 23).prop('sf_lamp_pillar', 88, 23)
-      .prop('sf_banner_pole', 44, 11).prop('sf_frost_boulder', 52, 11).prop('sf_helm_tree', 66, 11).prop('sf_guard_stones', 100, 11).prop('sf_banner_pole', 110, 11).prop('sf_thorn_bush', 118, 11)
-      .prop('sf_fallen_block', 112, 37).prop('sf_cairn', 118, 37).prop('sf_banner_pole', 152, 37).prop('sw_gate_notice', 3.5, 20.5);
-    K.ent('sign', 12, 48, { text: 'THE CASTLE ROAD. THE CART LANE, THE CUTTING, THE VIADUCT, THE BROW: AND THE BARBICAN.' }).ent('sign', 90, 48, { text: 'THE GILDED GATE\'S REDOUBT IS UNDER THIS GRATING.' })
-      .ent('chest', 12, 37, { item: 'gold', id: r.id }).ent('chest', 144, 24, { item: 'arms', id: r.id + ':tower' });
+      .prop('sf_banner_pole', 44, 11).prop('sf_frost_boulder', 30, 11).prop('sf_helm_tree', 68, 11).prop('sf_guard_stones', 100, 11).prop('sf_banner_pole', 110, 11).prop('sf_thorn_bush', 118, 11)
+      .prop('sf_fallen_block', 112, 37).prop('sf_cairn', 118, 37).prop('sf_banner_pole', 143, 24).prop('sw_gate_notice', 3.5, 20.5);
+    K.ent('sign', 12, 48, { text: 'THE CASTLE ROAD. THE CART LANE, THE CUTTING, THE VIADUCT, THE BROW: AND THE BARBICAN.' }).ent('sign', 80, 48, { text: 'THE GILDED GATE\'S REDOUBT IS UNDER THIS GRATING.' })
+      .ent('chest', 24, 37, { item: 'gold', id: r.id }).ent('chest', 146, 24, { item: 'arms', id: r.id + ':tower' });
     K.foe('redspear', 36, 48).foe('redhalberd', 32, 37).foe('redspear', 46, 37).foe('redbow', 30, 23).foe('redhalberd', 74, 23).foe('redbow', 60, 11).foe('redspear', 100, 11)
-      .foe('redspear', 110, 37).foe('redhalberd', 120, 37).foe('redbow', 141, 24);
+      .foe('redspear', 110, 37).foe('redhalberd', 120, 37).foe('redbow', 154, 24);
     r.scen = { type: 'ambush', title: 'THE ROAD IS HELD', text: 'THE CAPTAIN\'S MEN HAVE SHUT THE ROAD BELOW AND ABOVE. CUT YOUR WAY THROUGH.', zone: [68, 41, 77, 48],
-      waves: [[at('redspear', 52, 48), at('redspear', 96, 48)], [at('redhalberd', 56, 48), at('redbow', 92, 48), at('redspear', 100, 48)], [at('redhalberd', 52, 48), at('redbow', 98, 48), at('redspear', 86, 48)]] };
+      waves: [[at('redspear', 56, 48), at('redspear', 84, 48)], [at('redhalberd', 58, 48), at('redbow', 86, 48), at('redspear', 88, 48)], [at('redhalberd', 56, 48), at('redbow', 88, 48), at('redspear', 82, 48)]] };
   },
   // The barbican's gate passage: the calm before the Captain. Up into it through the grating of the road's last
   // flight; a font; its stair, the only one of its kind on the crag, turning on its landings: the sally port off the
@@ -176,18 +182,18 @@ const ROOM = {
       .ent('sign', 31, 23, { text: 'THE GATE YARD. THE CAPTAIN OF THE GATE HOLDS IT FOR VELSCOUR.' })
       .ent('sign', 3, 23, { text: 'THE SALLY PORT, OFF THE FIRST LANDING. IT DROPS TO THE ROAD\'S FOOT.' });
   },
-  // The barbican's tower: from the passage's hatch one long straight flight up the tower's well to its floor, and the
-  // door of the Crossbow Gallery. A shield-bearer below, a crossbowman at the stair's head.
+  // The barbican's tower: from the passage's hatch one long straight flight up the tower's well to the door of the
+  // Crossbow Gallery, its floor ending against the far wall. A shield-bearer below, a crossbowman on the stair.
   approach_d(r, K) {
     B(K, 'ap_gateyard_flags', 'ap_ceil_gallery_planks', 'ap_rusticated_gatestone'); K.air(1, 2, 38, 47); trap(r, 4, 'app_trestle_bridge');
-    K.down(12, 23, 25).plat(13, 38, 23, LIP);                                     // the stair, and the tower's floor over its well
+    K.up(11, 47, 25).solid(36, 23, 38, 25);                                       // the stair, and the sill before the gallery's door
     back(K, 'ap_rusticated_gatestone', 'par_outer_barbican', 0.6, 40, 50, 48);
     K.wall('ap_pavise_wall', 13, 2, 38, 22, 0.55, 1);
-    K.prop('large/lg_pavise_rack', 17, 48, { dim: 0.3 }).prop('sw_crossbow_pegs', 26, 17).prop('sw_banner_rod', 34, 13).prop('sf_bolt_chest', 30, 23).prop('sf_quivers', 25, 23).prop('sf_bolt_heap', 30, 48).prop('sw_hoist_ring', 32, 38).prop('sw_guard_lantern', 6, 36)
+    K.prop('large/lg_pavise_rack', 17, 48, { dim: 0.3 }).prop('sw_crossbow_pegs', 20, 17).prop('sw_banner_rod', 34, 13).prop('sf_bolt_chest', 9, 48).prop('sf_quivers', 25, 48).prop('sf_bolt_heap', 30, 48).prop('sw_hoist_ring', 10, 30).prop('sw_guard_lantern', 6, 36)
       .prop('sc_storm_lantern', 10, 2).prop('sf_water_cask', 34, 48).prop('extras/ex_wall_brazier', 3, 26).prop('extras/ex_paint_flaking', 24, 32);
-    K.candles(48, 22); K.candles(23, 36);
-    K.foe('redshield', 26, 48).foe('redbow', 18, 23);
-    r.calm = [[1, 38, 15, 48], [28, 15, 38, 23]];   // he comes up through the floor here, and in at the gallery's door
+    K.candles(48, 22, 32);
+    K.foe('redshield', 28, 48).foe('redbow', 22, 36);
+    r.calm = [[1, 38, 15, 48], [28, 15, 38, 34]];   // he comes up through the floor here, and in at the gallery's door
   },
   // The Crossbow Gallery: the wall walk over the gate yard, whose bolts the Captain calls down. The windlass crossbows
   // on the parapet, the pavise rack, the covered hoarding at the east end and the stair in it up to the Pinnacle
@@ -219,16 +225,18 @@ const ROOM = {
     zig(r, K, 12, 73, 1, [13, 12, 13, 12], [6, 12, 3], true); K.solid(1, 23, 13, 25);   // the stair cut in the face, from shelf to shelf; the shelf before the lodge's door
     K.solid(29, 35, 57, 36).air(58, 29, 61, 34);                                 // the third shelf carried out on a bridge of the rock to the pinnacle's shoulder
     night(K, 'par_sil_velscour', 'par_sil_phobos_lights', true);
-    K.wall('ap_basalt_columns', 0, 0, 30, 74, 0.55).wall('ap_frost_talus', 31, 40, 57, 74, 0.5);
-    K.prop('bgobj/apb_pinnacle_watch', 68, 26, { dim: 0.2 }).prop('bgobj/apb_banner_pylon', 40, 73, { dim: 0.45 })
-      .prop('sf_basalt_stumps', 34, 73).prop('sf_frost_boulder', 46, 73).prop('sf_thorn_bush', 8, 73).prop('sf_cairn', 4, 48).prop('sf_warning_post', 10, 23).prop('sf_thorn_bush', 74, 26)
-      .prop('sw_thorn_curtain', 30, 60).prop('sc_thorn_roots', 64, 26).prop('extras/ex_basalt_prism', 36, 73).prop('extras/ex_frost_rime', 57, 40).prop('extras/ex_storm_lantern_crook', 6.5, 23);
+    K.wall('ap_basalt_columns', 0, 0, 30, 74, 0.55).wall('ap_frost_talus', 31, 37, 57, 74, 0.5);   // the talus banked up under the rock bridge
+    K.prop('bgobj/apb_pinnacle_watch', 68, 26, { dim: 0.2 }).prop('bgobj/apb_banner_pylon', 43, 73, { dim: 0.45 }).prop('large/lg_pavise_rack', 31, 73, { dim: 0.35 })
+      .prop('sf_basalt_stumps', 18, 73).prop('sf_frost_boulder', 56, 73).prop('sf_thorn_bush', 8, 73).prop('sf_cairn', 4, 48).prop('sf_warning_post', 10, 23).prop('sf_thorn_bush', 74, 26)
+      .prop('sw_thorn_curtain', 30, 60).prop('sc_thorn_roots', 64, 26).prop('extras/ex_basalt_prism', 24.5, 73).prop('extras/ex_frost_rime', 57, 40).prop('extras/ex_storm_lantern_crook', 6.5, 23);
     K.ent('chest', 70, 26, { item: 'arms', id: r.id + ':watch', far: true }).ent('chest', 29.5, 60, { item: 'gold', id: r.id });
-    K.foe('redhalberd', 30, 73).foe('redspear', 20, 73).foe('redhalberd', 9, 48).foe('stormmagus', 27, 60).foe('stormmagus', 26, 35);
-    K.foe('redhalberd', 39, 73).foe('redhalberd', 14, 73).foe('redspear', 40, 35).foe('redhalberd', 33, 35).foe('stormmagus', 8, 23)
-      .foe('redhalberd', 25, 73).foe('redspear', 35, 73).foe('redspear', 4, 73).foe('redhalberd', 30, 35).foe('redspear', 37, 35).foe('redhalberd', 4, 48).foe('stormmagus', 12, 48).foe('redbow', 11, 23);
-    // the room's whole count stood by hand: the bridge held, the lodge shelf watched, nothing at the hatch or on the pinnacle
-    r.calm = [[42, 28, 63, 73], [56, 0, 79, 28]];   // the hatch's column, the bridge over it and the pinnacle top
+    // the post by the trap on the floor's middle (its pavises), the landing and the bridge held, a magus on the last
+    // flight: the doors' shelves and the flights that turn at them kept clear
+    K.foe('redspear', 28, 73).foe('redhalberd', 31, 73).foe('redspear', 34, 73).foe('redhalberd', 37, 73).foe('redhalberd', 40, 73)
+      .foe('redspear', 28, 60).foe('redhalberd', 25, 60).foe('redspear', 25, 73).foe('stormmagus', 22, 31)
+      .foe('redhalberd', 28, 35).foe('redspear', 31, 35).foe('redhalberd', 34, 35).foe('redspear', 37, 35).foe('stormmagus', 39, 35).foe('redbow', 41, 35).foe('redspear', 25, 35)
+      .foe('stormmagus', 65, 26).foe('redhalberd', 75, 26);   // the watch's own two, by its chest: met only with wings
+    r.calm = [[1, 62, 12, 73], [1, 38, 13, 48], [1, 14, 13, 23], [42, 28, 63, 73]];   // the three doors' shelves, the hatch's column
   },
   // The warded gate's lodge: beyond the Mages' Rise gate. A font; the door on to the Pinnacle Watch.
   approach_7(r, K) {
@@ -238,13 +246,15 @@ const ROOM = {
     K.ent('save', 18, 23, { id: r.id }).ent('sign', 31, 23, { text: 'THE PINNACLE WATCH. ITS STAIR GOES DOWN TO THE COVERED WAY, THE POSTERN AND THE CROSSBOW GALLERY.' });
   },
   // The gilded gate's redoubt: a casemate under the switchbacks' court, where the way from Dukes' Row comes in. A
-  // font; one broad flight up through the grating onto the road; a door to a cell walled up behind a ward.
+  // font; a ramp onto the gun step, and from it one broad flight up through the grating onto the road; beyond the step,
+  // down in the casemate's far end, a door to a cell walled up behind a ward.
   approach_9(r, K) {
     B(K, 'ap_gateyard_flags', 'ap_ceil_niche_lintels', 'ap_cyclopean_polygons'); K.air(1, 2, 38, 22);
-    K.down(14, 2, 21).plat(15, 19, 2, LIP);                                       // the redoubt's flight, up under the grating
+    K.solid(16, 19, 26, 22).up(12, 22, 4, 22);                                   // the gun step, and the ramp up onto it
+    K.down(3, 2, 17).plat(4, 8, 2, LIP);                                          // the redoubt's flight, from the step up under the grating
     back(K, 'ap_cyclopean_polygons', 'par_relieving_arches', 0.6);
-    K.prop('sf_gabions', 6, 23).prop('sf_grit_bin', 22, 23).prop('sw_guard_lantern', 8, 14).prop('sw_horn_shield', 4, 13).prop('sc_hoist_weight', 30, 2).prop('extras/ex_water_stain', 36, 10);
-    K.ent('save', 10, 23, { id: r.id }).ent('sign', 16, 23, { text: 'THE CASTLE ROAD IS OVER THIS GRATING.' });
+    K.prop('sf_gabions', 30, 23).prop('sf_grit_bin', 34, 23).prop('sw_guard_lantern', 30, 14).prop('sw_horn_shield', 36, 13).prop('sc_hoist_weight', 12, 2).prop('extras/ex_water_stain', 36, 10).prop('sf_guard_stones', 24, 19);
+    K.ent('save', 6, 23, { id: r.id }).ent('sign', 22, 19, { text: 'THE CASTLE ROAD IS OVER THIS GRATING.' });
   },
   // The Castle Gate: the last cell of the city. The gate yard's door behind him; the gatehouse, cut through by its
   // passage (seen in section: the vault over him, the grid down in its slot; it answers when seven lords of the city
@@ -260,22 +270,24 @@ const ROOM = {
     K.foe('vesperguard', 12, 23); r.noGarrison = true;   // the gate keeps its one guard of the road, as it always has
   },
   // The postern: the barbican's stair tower, from the hatch at the head of the stair up its face to the door of the
-  // covered way. One long flight up the well to the guard floor, one back up to the top floor; high in the top storey a
-  // niche the garrison kept its draught in, had by a careful climb from stone to stone.
+  // covered way. One long flight up the well to the guard floor (the old cistern walled up across the well's foot), one
+  // back up to the top floor; high in the top storey a niche the garrison kept its draught in, had from the head of
+  // the tower's old stair, broken off short of it: one jump.
   approach_l(r, K) {
     B(K, 'ap_gateyard_flags', 'ap_ceil_niche_lintels', 'ap_rusticated_gatestone'); K.air(1, 2, 38, 72); trap(r, 20, 'app_trestle_bridge');
     K.up(3, 72, 25).solid(28, 48, 38, 50).down(13, 23, 25).plat(14, 38, 23, LIP).solid(1, 23, 12, 25);   // the two flights, the guard floor, the top floor over the well
-    K.solid(9, 19, 10, 19).solid(14, 15, 15, 15).solid(1, 11, 8, 12);                                     // stones out of the wall, and the niche
+    K.solid(32, 69, 38, 72);                                                                              // the cistern
+    K.down(4, 15, 8).solid(1, 11, 3, 12);                                                                 // the old stair's stub, and the niche
     back(K, 'ap_rusticated_gatestone', 'par_outer_barbican', 0.6, 40, 75, 73);
-    K.prop('sw_guard_lantern', 34, 40).prop('sw_banner_rod', 32, 14).prop('sf_bolt_chest', 34, 48).prop('sf_water_cask', 36, 73).prop('sf_guard_stones', 32, 23).prop('extras/ex_wall_brazier', 20, 60).prop('extras/ex_flamehorn_mark', 24, 30);
+    K.prop('sw_guard_lantern', 34, 40).prop('sw_banner_rod', 32, 14).prop('sf_bolt_chest', 34, 48).prop('sf_water_cask', 35, 69).prop('sf_guard_stones', 32, 23).prop('extras/ex_wall_brazier', 20, 60).prop('extras/ex_flamehorn_mark', 24, 30);
     K.candles(73, 30); K.candles(48, 34); K.candles(23, 30);
-    K.ent('vessel', 3, 11, { what: 'life', id: r.id });
-    K.foe('redhalberd', 10, 73).foe('redbow', 33, 48).foe('redspear', 28, 23);
-    r.calm = [[13, 62, 32, 73], [1, 4, 16, 20]];   // he comes up through the floor here; the niche's climb is his own
+    K.ent('vessel', 2, 11, { what: 'life', id: r.id });
+    K.foe('redhalberd', 10, 73).foe('redhalberd', 5, 73).foe('redspear', 35, 69).foe('redspear', 12, 63).foe('redbow', 33, 48).foe('redhalberd', 29, 48).foe('redhalberd', 37, 48)
+      .foe('redspear', 25, 35).foe('redspear', 15, 23);   // the room's count stood by hand: the doorway's floor and the old stair's foot kept clear
+    r.calm = [[13, 62, 32, 73], [1, 4, 16, 23], [20, 14, 38, 23]];   // he comes up through the floor here; the stub is his own; nothing has the doorway's line
   },
   // The covered way: the barbican's wall walk under its timber roof, from the postern to the Pinnacle Watch's foot, up
-  // over the gate yard's arch and down again. Its lamps light the yard for the Captain's crossbows: the first time
-  // along it, put them out.
+  // over the gate yard's arch and down again. A quiet stretch between the postern and the Pinnacle Watch's crowd.
   approach_m(r, K) {
     B(K, 'ap_trestle_deck', 'ap_ceil_gallery_planks', 'ap_cyclopean_polygons'); K.air(1, 2, 78, 22);
     K.solid(32, 20, 50, 22).up(29, 22, 3, 22).down(51, 20, 3, 22);                 // over the arch
@@ -284,7 +296,6 @@ const ROOM = {
       .prop('sc_storm_lantern', 24, 2).prop('sc_storm_lantern', 56, 2).prop('extras/ex_gallery_post', 28, 23).prop('extras/ex_gallery_post', 54, 23);
     K.candles(23, 14, 66); K.candles(20, 40);
     K.foe('redspear', 22, 23).foe('redhalberd', 60, 23);
-    r.scen = { type: 'snuff', title: 'THE YARD LAMPS', text: 'THE CAPTAIN\'S CROSSBOWS READ THE YARD BY THESE LAMPS. PUT OUT EVERY ONE.', pool: ['redspear', 'redhalberd'], points: [P(14, 23), P(40, 20), P(66, 23)], max: 3, every: 110 };
   },
 };
 
