@@ -51,7 +51,7 @@ const ROOM = {
   // Court, and the rope ladder down onto the Rope Walks.
   rookeries_2(r, K) {
     roofs(r, K); K.air(1, 0, 118, 22);
-    K.solid(8, 17, 29, 17).down(30, 17, 6).solid(8, 11, 22, 11).down(23, 11, 6);   // two flights off the decks, a landing between them (not one flight through the lower deck) trap(r, 16, 'rkp_cistern_lid'); trap(r, 88);
+    K.solid(8, 17, 29, 17).down(30, 17, 6).solid(8, 11, 22, 11).down(23, 11, 6); trap(r, 16, 'rkp_cistern_lid'); trap(r, 88);   // two flights off the decks, a landing between them (not one flight through the lower deck)
     K.up(63, 22, 3, 22).solid(66, 20, 82, 22).down(83, 20, 3, 22);                         // the shack roof between the two traps: the first thing seen from the postern
     night(K, 'par_sil_skyline', 'par_sil_washing');
     K.wall('rk_limewash_lath', 6, 3, 30, 24, 0.66).wall('rk_board_batten', 0, 0, 5, 24).wall('rk_board_batten', 114, 0, 119, 24);

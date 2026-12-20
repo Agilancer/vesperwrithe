@@ -23,7 +23,16 @@
 //   foot    a flight he walks onto from its foot (a switchback's: flightAt says 'landing') with no floor beyond its foot to
 //           walk in from: its foot against a wall or at the end of its landing
 //   head    a floor running under a flight (not its own) with one to three rows of head room
-// Rooms it does not judge: the woods (they keep their boughs), a lord's arena, the Grand Entrance's grand stair.
+//   cut     a flight's head with floor at its own level on BOTH sides (beyond it, and over its second step): coming at
+//           the head from the floor it opens onto he is always taken down the flight, so the floor is cut in two
+//   open    a turn whose landing ends open (no wall, no pier) over a drop of four rows or more: holding the stick through
+//           the turn runs him off its end
+//   band    a flight across a wall band of glass, saints, statues or an altar (r.bands) over three steps or more
+//   walk    walking alone (stairs by their flightAt rules, drops, down through ledges; no jump, no hop onto a ledge
+//           flight) a way of the room (a doorway, a hatch) to another, or the first way to a chest, relic, vessel, font
+//           or wayring: the pairs that need more than a walk now and needed only a walk at --base <checkout>
+//           (without --base, every pair that needs a hop or a jump is listed)
+// Rooms it does not judge: the woods (they keep their boughs), a lord's arena. The grand stairs are judged, but not walked.
 // A flight marked * is one unladder() built where a ladder of ledges stood.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { ROOMS, T, TILE, flightAt } from '../src/rooms.js';
@@ -31,10 +40,10 @@ import '../src/castle.js'; import '../src/phobos.js'; import '../src/woods.js'; 
 
 const args = process.argv.slice(2), verbose = args.includes('-v');
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
-const skip = (opt('--skip') || '').split(',').filter(Boolean), jsonOut = opt('--json');
-const what = args.find((a, i) => !a.startsWith('-') && !['--skip', '--json'].includes(args[i - 1])) || 'all';
+const skip = (opt('--skip') || '').split(',').filter(Boolean), jsonOut = opt('--json'), baseRoot = opt('--base');
+const what = args.find((a, i) => !a.startsWith('-') && !['--skip', '--json', '--base'].includes(args[i - 1])) || 'all';
 const pick = what === 'all' ? Object.values(ROOMS) : what.includes(',') || ROOMS[what] ? what.split(',').map((id) => ROOMS[id]).filter(Boolean) : Object.values(ROOMS).filter((r) => (r.area || r.theme) === what);
-const judged = (r) => !r.keepLadders && !/^woods/.test(r.id) && r.kind !== 'boss' && !r.grandStair && !skip.includes(r.area || r.theme);
+const judged = (r) => !r.keepLadders && !/^woods/.test(r.id) && r.kind !== 'boss' && !skip.includes(r.area || r.theme);
 
 // ---- the landmark plates: what furnish() paints, caught on a canvas that only listens
 let plateBoxes = () => [];
@@ -142,10 +151,14 @@ async function judge(r) {
   for (const f of fl) if (f.n > 16 && f.open) add('long', `${name(f)} with no landing`);   // (a ramp built solid is a slope of the floor)
   // short and step
   for (const f of fl) {
-    const below = r.at(f.fx, f.fy + 1), gapBelow = [2, 3].some((k) => r.at(f.fx - f.d * k, f.fy + k) === r.at(f.fx, f.fy)), gapAbove = [2, 3].some((k) => r.at(f.hx + f.d * k, f.hy - k) === r.at(f.hx, f.hy));
+    const below = r.at(f.fx, f.fy + 1), gapBelow = [2, 3].some((k) => r.at(f.fx - f.d * k, f.fy + k) === r.at(f.fx, f.fy)), gapAbove = [2, 3].some((k) => r.at(f.hx + f.d * k, f.hy - k) === r.at(f.hx, f.hy) && [...Array(k - 1)].every((_, q) => r.at(f.hx + f.d * (q + 1), f.hy - q - 1) === T.AIR));   // a gap only where its tiles are air
     if (below === T.AIR && !gapBelow) add('short', `${name(f)}: its foot hangs`);
     const nx = f.hx + f.d, nt = r.at(nx, f.hy);
     if (nt === T.AIR && r.at(nx, f.hy + 1) === T.AIR && !gapAbove && f.hy > 0) add('short', `${name(f)}: its head ends in the air`);
+    else if (nt === T.AIR && f.hy > 0 && !gapAbove && f.n >= 2 && (r.at(nx, f.hy - 1) === T.PLAT || r.at(nx, f.hy - 1) === T.SOLID)) add('short', `${name(f)}: its head a row under the floor at ${nx},${f.hy - 1} (a jump)`);
+    // cut: floor at the head's level beyond it and over its second step
+    const fl2 = (q) => q === T.PLAT || q === T.SOLID;
+    if (f.n >= 2 && fl2(nt) && fl2(r.at(f.hx - f.d, f.hy)) && flightAt(r, f.fx, f.fy) !== 'ledge') add('cut', `${name(f)}: floor at ${f.hx - f.d},${f.hy} over its second step and beyond its head (the floor is cut in two)`);
     if (below === T.SOLID && r.at(f.fx - f.d, f.fy + 1) === T.AIR && r.at(f.fx - f.d, f.fy + 2) === T.SOLID && r.at(f.fx - f.d, f.fy) === T.AIR) add('step', `${name(f)} on a one-row plinth`);
     if (flightAt(r, f.fx, f.fy) === 'landing') { const bx = f.fx - f.d, u = r.at(bx, f.fy + 1);   // he climbs it only walking into its foot from the tile beyond
       if (!(u === T.SOLID || u === T.PLAT) || [0, 1, 2, 3].some((h) => r.at(bx, f.fy - h) === T.SOLID)) add('foot', `${name(f)}: no floor beyond its foot to walk onto it from`); }
@@ -154,8 +167,74 @@ async function judge(r) {
   for (const f of fl) { if (!f.open) continue; let bad = 0;
     for (let k = 1; k < f.n; k++) { const x = f.fx + f.d * k, y = f.fy - k; let yb = y + 1; while (yb < H && r.at(x, yb) === T.AIR) yb++; if (yb >= H || yb === f.fy + 1) continue; const t = r.at(x, yb); if (t !== T.SOLID && t !== T.PLAT) continue; const c = yb - y - 1; if (c >= 1 && c <= 3 && r.at(x, yb - 1) === T.AIR && r.at(x - 1, yb) !== T.AIR && r.at(x + 1, yb) !== T.AIR) bad++; }
     if (bad >= 2) add('head', `${name(f)}: ${bad} columns with 1-3 rows over a floor`); }
+  // open: a turn (flight B standing on the landing at the head of flight A) whose landing runs on past B's foot to an
+  // open end over a drop of four rows or more
+  const runOf = (x, y) => { const t = r.at(x, y); if (t !== T.PLAT && t !== T.SOLID) return null; let a = x, b = x; while (a > 0 && r.at(a - 1, y) === t) a--; while (b < W - 1 && r.at(b + 1, y) === t) b++; return { a, b, y }; };
+  for (const B of fl) for (const A of fl) {
+    if (A === B || A.hy !== B.fy + 1 || A.d === B.d) continue; const u = runOf(A.hx + A.d, A.hy); if (!u || u.b - u.a + 1 > 12 || B.fx < u.a || B.fx > u.b) continue;
+    const e = A.d > 0 ? u.b + 1 : u.a - 1;   // he comes up A and runs on the way it climbs
+    if ([e, e - A.d].some((x) => [1, 2, 3].some((h) => r.at(x, u.y - h) === T.SOLID)) || r.at(e, u.y) === T.SOLID || slope(r.at(e, u.y)) || slope(r.at(e, u.y + 1))) continue;   // a wall, or a pier on its last tile, closes it; or a flight goes on down
+    let fall = 0, y = u.y; while (y < H && r.at(e, y) === T.AIR) { y++; fall++; }
+    if (fall >= 4) add('open', `landing ${u.a}-${u.b},${u.y} of ${name(A)} -> ${name(B)} ends open at ${e} over ${fall} rows`);
+  }
+  // band: the wall's bands of glass, saints, statues, altars
+  const BANDK = /glass|clerestor|lights|oculi|window|rose|lancet|tracer|oriel|reredos|saint|altar|shrine|organ|mural|fresco|tapestr|portrait|chantry|apse|trophy|banner|statue/;
+  for (const q of r.bands || []) { if (!BANDK.test(q.k)) continue; const pm = (manAll(r.theme) || {}).parallax?.[q.k]; if (!pm) continue;
+    const y1 = q.y * TILE, y0 = y1 - pm.h, x0 = q.x0 * TILE, x1 = (q.x1 + 1) * TILE;
+    for (const f of fl) { if (!f.open) continue; let hit = 0; for (let k = 0; k < f.n; k++) { const x = f.fx + f.d * k, ty = (f.fy - k) * TILE + 8; if (x * TILE + 16 > x0 && x * TILE < x1 && ty + 16 > y0 + 8 && ty - 36 < y1 - 8) hit++; }
+      if (hit >= 3) add('band', `${name(f)} across ${q.k} (${q.x0}-${q.x1}) over ${hit} steps`); } }
   return { F, forms };
 }
+
+// ---- walking: what a man can reach on his feet alone (stairs by their flightAt rules, drops, down through ledges),
+// with hops onto a ledge flight from in front of its foot, or with jumps (four rows up, six across)
+export function walkPairs(r, T, flightAt, CW, CH) {
+  const W = r.w, H = r.h, at = (x, y) => (y >= H ? T.AIR : r.at(x, y)), slope = (t) => t === T.UP || t === T.DOWN, floorT = (t) => t === T.SOLID || t === T.PLAT || slope(t), passT = (t) => t !== T.SOLID;
+  const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
+  const F = new Map(), fl = (x, y) => { const k = x + ',' + y; if (F.has(k)) return F.get(k); const t = at(x, y); if (!slope(t)) return null; const d = t === T.UP ? 1 : -1; let fx = x, fy = y; while (at(fx - d, fy + 1) === t) { fx -= d; fy++; } let n = 0; while (at(fx + d * n, fy - n) === t) n++; const o = { fx, fy, d, n, hx: fx + d * (n - 1), hy: fy - n + 1, k: flightAt(r, x, y) }; F.set(k, o); return o; };
+  const fall = (x, y0) => { for (let y = y0; y < H; y++) { if (stand(x, y)) return y; if (at(x, y) === T.SOLID) return -1; } return -1; };
+  const reach = (sx, sy, mode) => {
+    const seen = new Set([sx + ',' + sy]), q = [[sx, sy]], push = (a, b) => { if (a < 0 || a >= W || b < 0 || b >= H) return; const k = a + ',' + b; if (!seen.has(k)) { seen.add(k); q.push([a, b]); } };
+    while (q.length) {
+      const [x, y] = q.pop(), t = at(x, y), f = slope(t) ? fl(x, y) : null;
+      for (const s of [-1, 1]) {
+        const nx = x + s; if (nx < 0 || nx >= W) continue;
+        if (f) {
+          const end = s === f.d ? x === f.hx : x === f.fx, ny = s === f.d ? y - 1 : y + 1;
+          if (end) { const ly = s === f.d ? y : y + 1; if (stand(nx, ly)) push(nx, ly); else if ([0, 1, 2, 3].every((h) => passT(at(nx, y - h)))) { const g = fall(nx, y + 1); if (g >= 0) push(nx, g); } }
+          else if (stand(nx, ny)) push(nx, ny);
+          continue;
+        }
+        const g = slope(at(nx, y - 1)) ? fl(nx, y - 1) : null;
+        if (g && g.fx === nx && g.fy === y - 1 && g.d === s) {
+          if (g.k === 'bridge') { if (stand(nx, y - 1)) push(nx, y - 1); continue; }
+          if (g.k === 'landing' && stand(nx, y - 1)) push(nx, y - 1);
+          if (g.k === 'ledge' && mode >= 1 && stand(nx, y - 1)) push(nx, y - 1);
+        }
+        if ([1, 2, 3].some((h) => at(nx, y - h) === T.SOLID)) continue;
+        if (slope(at(nx, y))) { if (stand(nx, y)) push(nx, y); continue; }
+        if (stand(nx, y)) push(nx, y); else if (at(nx, y) === T.AIR) { const g2 = fall(nx, y + 1); if (g2 >= 0) push(nx, g2); }
+      }
+      if (t === T.PLAT || (f && f.k === 'ledge')) { const g = fall(x, y + 1); if (g >= 0) push(x, g); }
+      if (mode >= 2) { const free = (x0, x1, y0, y1) => { for (let yy = Math.max(0, y0); yy <= y1; yy++) for (let xx = Math.min(x0, x1); xx <= Math.max(x0, x1); xx++) if (!passT(at(xx, yy))) return false; return true; };
+        for (let ty = y - 4; ty <= y + 6; ty++) for (let tx = x - 6; tx <= x + 6; tx++) { if ((tx === x && ty === y) || !stand(tx, ty)) continue;
+          if (ty < y) { if (free(x, x, ty - 4, y - 1) && free(x, tx, ty - 4, ty - 1)) push(tx, ty); } else if (free(x, tx, y - 4, y - 1) && free(tx, tx, y - 4, ty - 1)) push(tx, ty); } }
+    }
+    return seen;
+  };
+  const ways = [];
+  for (const l of r.links || []) { const f = l.j * CH + l.f, hx = l.i * CW + l.hx;
+    if (l.dir === 'W') ways.push({ n: 'W' + l.j, in: [1, f], out: (S) => S.has('1,' + f) || S.has('2,' + f) });
+    else if (l.dir === 'E') ways.push({ n: 'E' + l.j, in: [W - 2, f], out: (S) => S.has(W - 2 + ',' + f) || S.has(W - 3 + ',' + f) });
+    else if (l.dir === 'N') { if (l.drop) continue; let y0 = -1; for (let y = 2; y < H; y++) if (stand(hx + 2, y)) { y0 = y; break; } ways.push({ n: 'N' + l.i, in: [hx + 2, y0], out: (S) => { for (let x = hx - 1; x <= hx + 6; x++) for (let y = 0; y <= 3; y++) if (S.has(x + ',' + y)) return true; return false; } }); }
+    else ways.push({ n: 'S' + l.i, in: [hx + 2, H - 2], out: (S) => { for (let x = hx; x <= hx + 5; x++) if (S.has(x + ',' + (H - 2))) return true; return false; } }); }
+  const res = {};
+  for (const a of ways) { if (a.in[1] < 0 || !stand(...a.in)) continue; const S0 = [], S = new Proxy(S0, { get: (o, m) => (o[m] || (o[m] = reach(...a.in, +m))) });   // a hop and a jump only looked for where a walk fails
+    for (const b of ways) if (b !== a) res[a.n + '->' + b.n] = b.out(S[0]) ? 0 : b.out(S[1]) ? 1 : b.out(S[2]) ? 2 : 3;
+    if (a === ways[0] && r.kit) for (const e of r.ents) if (['chest', 'relic', 'vessel', 'save', 'warp'].includes(e.type) && !e.far) { const x = Math.floor(e.x / 16), y = Math.round(e.y / 16), has = (S) => [x - 1, x, x + 1].some((q) => S.has(q + ',' + y)); res[a.n + '->' + e.type + '@' + x + ',' + y] = has(S[0]) ? 0 : has(S[1]) ? 1 : has(S[2]) ? 2 : 3; } }
+  return res;
+}
+const walkable = (r) => !r.keepLadders && !/^woods/.test(r.id) && r.kind !== 'boss' && !r.grandStair && r.kind !== 'secret' && !(r.kind === 'vest' && !(r.pass && r.gate !== 'slide'));
 
 // ---- the plate's pieces that the stairs moved along their bays or left out (src/plates.js)
 let P = null; try { P = await import('../src/plates.js'); } catch {}
@@ -166,15 +245,25 @@ if (P && P.placed) for (const r of pick) { if (!r || !judged(r)) continue; r.at(
 const rooms = pick.filter((r) => r && judged(r)), res = {}, counts = {}, roomsWith = {};
 for (const r of rooms) res[r.id] = await judge(r);
 const nb = (r) => [...new Set([...(r.links || []).map((l) => l.to), ...(r.doors || []).map((d) => d.to)])].filter((id) => res[id]);
-const sameDone = new Set();
+const sameDone = new Set(), walkTally = [0, 0, 0, 0], walkKit = [0, 0, 0, 0], baseTally = [0, 0, 0, 0];
 for (const r of rooms) for (const id of nb(r)) { const k = [r.id, id].sort().join('|'); if (sameDone.has(k)) continue; sameDone.add(k);
   for (const a of res[r.id].forms) for (const b of res[id].forms) if (a.kind !== 'single' && a.sig === b.sig) (res[r.id].F.same = res[r.id].F.same || []).push(`${a.sig} as in ${id}`); }
+// walking: every pair now, and at the base checkout if one is given
+{ const { CW, CH } = await import('../src/castle.js'); let base = null;
+  if (baseRoot) { const R = baseRoot.replace(/\/$/, '') + '/src/'; for (const m of ['castle.js', 'phobos.js', 'woods.js', 'town.js']) await import(R + m); const BR = await import(R + 'rooms.js'), BC = await import(R + 'castle.js'); base = { ROOMS: BR.ROOMS, T: BR.T, flightAt: BR.flightAt, CW: BC.CW, CH: BC.CH }; }
+  const LV = ['walk', 'a hop onto a ledge flight', 'a jump', 'no way'];
+  for (const r of rooms) { if (!walkable(r)) continue; const now = walkPairs(r, T, flightAt, CW, CH), F = res[r.id].F;
+    let was = null; if (base) { const b = base.ROOMS[r.id]; if (b && b.gen !== undefined) { b.at(0, 0); was = walkPairs(b, base.T, base.flightAt, base.CW, base.CH); } }
+    for (const [k, lv] of Object.entries(now)) { if (!lv) continue; walkTally[lv]++; if (r.kit) walkKit[lv]++;
+      if (!base) (F.walk = F.walk || []).push(`${k}: needs ${LV[lv]}`); else if (was && k in was && was[k] < lv) (F.walk = F.walk || []).push(`${k}: needs ${LV[lv]} (${was[k] ? 'needed ' + LV[was[k]] : 'walked'} at the base)`); }
+    if (was) for (const [k, lv] of Object.entries(was)) if (lv) baseTally[lv]++; } }
 for (const r of rooms) for (const k of Object.keys(res[r.id].F)) { counts[k] = (counts[k] || 0) + res[r.id].F[k].length; (roomsWith[k] = roomsWith[k] || []).push(r.id); }
 const nStairs = rooms.reduce((a, r) => a + res[r.id].forms.length, 0), kinds = {};
 for (const r of rooms) for (const f of res[r.id].forms) kinds[f.kind] = (kinds[f.kind] || 0) + 1;
 console.log(`${nStairs} stairs in ${rooms.filter((r) => res[r.id].forms.length).length} of ${rooms.length} rooms judged; forms: ${Object.entries(kinds).map(([k, v]) => k + ' ' + v).join(', ')}`);
 console.log(`plate pieces: ${plateCount.set} hung, ${plateCount.moved} moved along their bays clear of a stair, ${plateCount.gone} left out (in ${plateCount.rooms.size} rooms)${verbose && plateCount.rooms.size ? ': ' + [...plateCount.rooms].join(' ') : ''}`);
-for (const k of ['cross', 'show', 'pierce', 'rail', 'well', 'pole', 'free', 'zigzag', 'same', 'long', 'short', 'step', 'foot', 'head']) {
+console.log(`walking: pairs that need a hop ${walkTally[1]}, a jump ${walkTally[2]}, no way ${walkTally[3]} (designed rooms: ${walkKit[1]}, ${walkKit[2]}, ${walkKit[3]})${baseRoot ? `; at the base ${baseTally[1]}, ${baseTally[2]}, ${baseTally[3]}` : ''}`);
+for (const k of ['cross', 'show', 'band', 'pierce', 'rail', 'well', 'cut', 'pole', 'free', 'open', 'zigzag', 'same', 'long', 'short', 'step', 'foot', 'head', 'walk']) {
   const list = roomsWith[k] || []; console.log(`${k.padEnd(7)} ${String(counts[k] || 0).padStart(4)} in ${String(list.length).padStart(3)} rooms${list.length ? ': ' + list.slice(0, verbose ? 999 : 14).join(' ') + (list.length > 14 && !verbose ? ' ...' : '') : ''}`);
   if (verbose) for (const id of list) for (const s of res[id].F[k]) console.log(`    ${id}: ${s}`);
 }

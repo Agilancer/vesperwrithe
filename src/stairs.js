@@ -3,7 +3,7 @@
 // at landings (src/rooms.js flightAt says how each flight is walked), for the rooms the castle grows (src/castle.js) and,
 // as a pass over a finished room, for the ladders a hand-built room was given (unladder).
 // Pure data, like the rooms: node reads it too.
-import { TILE, T, ROOMS } from './rooms.js';
+import { TILE, T, ROOMS, flightAt } from './rooms.js';
 import { plateKeeps } from './plates.js';   // the windows and niches of a room's bays, which a stair keeps off
 
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -123,8 +123,24 @@ export function stairKit(r) {
     const soft = o.soft || [], across = (q) => soft.filter(([x0, y0, x1, y1]) => q.some((s) => { for (let i = 0; i < s.n; i++) { const cx = s.x + s.d * i, cy = s.f - 1 - i; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) return true; } return false; })).length;   // the windows and niches it would stand in front of
     const taste = (q) => { let v = across(q) * 1.2 + q.length * 0.5 + q.filter((s) => s.n < 5).length * 1.2 + q.filter((s) => s.g === 2).length * 0.9 + (q[0].d === PREF.hand ? 0 : 1.1) + (formOf(q) === PREF.form ? -1.4 : 0) - (q.some(ends) ? 0.3 : 0);
       for (const s of q.slice(0, -1)) v += wallBy(s) ? -0.5 : 0.3; return v + (o.score ? o.score(q) : 0); };
-    let best = Infinity, pool = []; for (const q of found) { const s = taste(q); if (s < best - 1e-9) { best = s; pool = [q]; } else if (Math.abs(s - best) < 1e-9) pool.push(q); }
-    return pool[Math.floor(SR() * pool.length)];
+    // the best by taste (the room's dice among equals), and of those, the first that walks: laid on trial, no flight of
+    // it is one he must jump onto from under it (flightAt 'ledge'), and the whole of it is no worse a walk (o.test)
+    const scored = found.map((q) => [taste(q), q]).sort((a, b) => a[0] - b[0]);
+    const tie = (k) => { let e = k; while (e + 1 < scored.length && Math.abs(scored[e + 1][0] - scored[k][0]) < 1e-9) e++; return e; };
+    for (let k = 0, tried = 0; k < scored.length && tried < (o.tries || 24); ) {
+      const e = tie(k), pool = scored.slice(k, e + 1).map((p) => p[1]);
+      for (let m = pool.length - 1; m > 0; m--) { const j = Math.floor(SR() * (m + 1)); [pool[m], pool[j]] = [pool[j], pool[m]]; }
+      for (const q of pool) { if (tried++ >= (o.tries || 24)) break; if (walks(q, o)) return q; }
+      k = e + 1;
+    }
+    return o.strictWalk ? null : scored[0][1];
+  };
+  // a stair laid on trial: does every flight of it walk (none a 'ledge'), and does o.test (if any) pass; then taken up
+  const walks = (q, o = {}) => {
+    const g0 = r.g.slice(), nl = (r.stairLands || []).length, nf = (r.feats || []).length, np = (r.stairPiers || []).length;
+    build(q, {}); r.fl = null; let ok = q.every((s) => flightAt(r, s.x, s.f - 1) !== 'ledge') && (!o.test || o.test(q));
+    r.g.set(g0); r.fl = null; if (r.stairLands) r.stairLands.length = nl; if (r.feats) r.feats.length = nf; if (r.stairPiers) r.stairPiers.length = np;
+    return ok;
   };
   // build it. o.post(x, y0, y1): called for each landing that stands free over a floor (a post, a chain); o.land(x0,
   // x1, y): for each landing laid. Every landing laid is listed in r.stairLands ([x0, x1, row]) for the painter.
@@ -133,11 +149,22 @@ export function stairKit(r) {
     q.forEach((s, k) => {
       for (let i = 0; i < s.n; i++) r.set(s.x + s.d * i, s.f - 1 - i, s.d > 0 ? T.UP : T.DOWN);
       const top = s.f - s.n; end = { c: s.c, d: s.d, y: top };
+      // a deck over its top steps (a stairwell) is cut back to its head: the head ends the floor it comes up into, and
+      // nothing stands at its level over the steps under it (he would be taken down the flight, never onto that floor)
+      for (let i = s.n - 2; i >= 0 && s.f - 1 - i - top <= 4; i--) { const x = s.x + s.d * i; if (r.at(x, top) === T.PLAT) r.set(x, top, T.AIR); }
       if (k === q.length - 1) return;
       let a = s.c, b = s.c; for (let i = 0; i < s.w; i++) { const x = s.c + s.d * i; if (r.at(x, top) === T.AIR) r.set(x, top, T.PLAT); a = Math.min(a, x); b = Math.max(b, x); }
       if (!(r.stairLands || []).some(([a0, b0, y0]) => a0 === a && b0 === b && y0 === top)) (r.stairLands = r.stairLands || []).push([a, b, top]);
       if (o.land) o.land(a, b, top);
       const e = s.c + s.d * s.w, walled = r.at(e, top) === T.SOLID || r.at(e, top + 1) === T.SOLID;   // a landing against a wall is carried by it
+      // a turn back whose landing ends open over a drop of four rows or more is closed by a newel pier as tall as he is
+      // (held through the turn, the stick would run him off its end): on the landing's last tile where it runs a tile
+      // past the beyond of the next flight's foot, else on a tile more of landing; listed in r.stairPiers [x, y0, y1]
+      if (!s.on && !walled) { let drop = 0; for (let y = top; y < H && r.at(e, y) === T.AIR; y++) drop++;
+        const px = s.w - 1 > (s.g || 0) ? s.c + s.d * (s.w - 1) : e, sl = (x, y) => r.at(x, y) === T.UP || r.at(x, y) === T.DOWN;
+        const clear = [...Array(8)].every((_, h) => r.at(px, top - 1 - h) === T.AIR) && (px !== e || r.at(e, top) === T.AIR) && ![-1, 0, 1].some((dx) => [...Array(7)].some((_, h) => sl(px + dx, top - 1 - h) || sl(px + dx, top + 1)));
+        if (drop >= 4 && clear) { if (px === e) { r.set(e, top, T.PLAT); const L = r.stairLands[r.stairLands.length - 1]; L[0] = Math.min(L[0], e); L[1] = Math.max(L[1], e); }
+          for (let y = top - 4; y <= top - 1; y++) r.set(px, y, T.SOLID); (r.stairPiers = r.stairPiers || []).push([px, top - 4, top - 1]); } }
       if (o.post && !walled) { const px = s.c + s.d * Math.min(s.w - 1, s.on ? 1 : 2); let fy = top + 1; while (fy < H && r.at(px, fy) === T.AIR && ![T.UP, T.DOWN].includes(r.at(px - 1, fy)) && ![T.UP, T.DOWN].includes(r.at(px + 1, fy))) fy++; if (fy < H && r.at(px, fy) === T.SOLID && fy - top >= 5 && fy - top <= 13) o.post(px, top, fy); }   // a post only where it stands clear from the landing to the floor
     });
     return end;

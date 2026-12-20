@@ -284,7 +284,7 @@ const ROOM = {
     K.down(14, 60, 13).plat(9, 13, 60, 'acanthus_corbels').up(12, 59, 12); trap(r, 28);   // the short way home from the Warden: down onto the Long Gallery's balcony
     K.pole(9.2, 60, 73);
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).wall('belgian_black', 1, 50, 38, 74, 0.62).band('blind_trefoil', 1, 38, 48, { dim: 0.42 }).band('lily_frieze', 1, 38, 23, { dim: 0.44 }).band('columbarium', 1, 38, 73, { dim: 0.42 });
-    K.prop('bgobj/mourning_monument', 29.5, 48, { dim: 0.1 }).prop('bgobj/weeping_muse', 5, 73, { dim: 0.1 }).prop('bgobj/memorial_obelisk', 30.5, 73, { dim: 0.2 })   // the monuments stand where no flight runs across them.prop('monk_statue', 36, 23).prop('brazier', 34.5, 23)
+    K.prop('bgobj/mourning_monument', 29.5, 48, { dim: 0.1 }).prop('bgobj/weeping_muse', 5, 73, { dim: 0.1 }).prop('bgobj/memorial_obelisk', 30.5, 73, { dim: 0.2 }).prop('monk_statue', 36, 23).prop('brazier', 34.5, 23)   // the monuments stand where no flight runs across them
       .prop('extras/newel', 6, 48).prop('extras/newel', 27, 73).prop('votive_slab', 12, 48).prop('pricket_stand', 30, 48).prop('extras/sconce_candle', 4, 40).prop('extras/sconce_candle', 36, 16).prop('extras/crack_star', 20, 40);
     K.hang('censer', 20, 2).hang('censer', 10, 50);
     K.candles(48, 4, 36); K.candles(73, 6, 34);
