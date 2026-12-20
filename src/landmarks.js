@@ -30,6 +30,7 @@ function sameBays(im) {
   } catch (e) { return false; }
 }
 export function skyline(g,r,w,h,cx,cy) {
+  if (r.noPlate) return;   // the room editor has taken this room's landmark plate away (src/roomedits.js look.plate)
   const scene=commissions[r.theme]?.[10];
   if(scene)prepared(r);
   const p = plates.get(r.theme);
@@ -74,6 +75,7 @@ export function skylineRoof(r,h,cy) {
 }
 // Hide small wall decorations that otherwise land on a mural or drape.
 export function overlaps(r,x,y) {
+  if (r.noPlate) return false;
   if (!commissions[r.theme] || open(r) || r.inner ) return false;
   // a bay whose pieces were moved off a stair (or left out): what it hides is what stands there now
   const ps = placed(r,Math.floor(x/640),Math.floor(y/400));
@@ -87,6 +89,7 @@ export function overlaps(r,x,y) {
   return m===0 && Math.abs(u-320)<64;
 }
 export function furnish(g,r,sx,opacity) {
+  if (r.noPlate) return;
   const p = plates.get(r.theme);
   if (!p?.done || !p.im) return;
   const seed = phase(r.id);
@@ -259,6 +262,7 @@ export function furnish(g,r,sx,opacity) {
 // These four original maps are painted as long strips. Draw the new objects
 // between the existing backdrop and terrain so pickups stay in front.
 export function thresholds(g,r,cx,cy){
+  if (r.noPlate) return;
   const detail=commissions[r.theme]?.[10];
   if(!detail||!prepared(r))return;
   const p=plates.get(r.theme);if(!p.im)return;
