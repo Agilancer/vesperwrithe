@@ -278,8 +278,8 @@ const ROOM = {
     K.ent('save', 30, 23, { id: r.id });
   },
   // The Valve House: a low room of pipes and handwheels between the sluice gallery and the overflow shaft, the mill
-  // race's grating in its floor. Under the cracked slab of the old valve pit there is still something. A cistern octopus
-  // clings to the pipes; a lamprey keeps the pit's lid. The first time through, the valves burst and bring the vigil:
+  // race's grating in its floor. Under the cracked slab of the old valve pit there is still something. Two cistern
+  // octopuses cling to the pipes; a lamprey lies in the pit by the chest. The first time through, the valves burst and bring the vigil:
   // the drowned come up out of the race's grating and in along the pipes until the pressure falls.
   aqueduct_33(r, K) {
     A(K, 'drain_slot_slabs', 'girder_jack_arches', 'rusted_plate'); K.air(1, 2, 38, 22).solid(1, 2, 38, 6);
@@ -290,7 +290,7 @@ const ROOM = {
       .hang('pulley_block', 10, 7);
     K.candles(23, 24);
     K.ent('chest', 10, 23, { item: 'arms', id: r.id, far: true });
-    K.foe('cistocto', 26, 7).foe('lamprey', 13, 18);
+    K.foe('cistocto', 26, 7).foe('cistocto', 18, 7).foe('lamprey', 11, 23);   // two on the pipes; the lamprey in the pit by the chest, met when he breaks the lid
     r.scen = { type: 'vigil', title: 'THE VALVES BURST', text: 'THE DOORS ARE SEALED. STAY ALIVE UNTIL THE PRESSURE FALLS.', zone: [24, 2, 32, 23], time: 1900, pool: ['gillwretch', 'duskbat', 'gillwretch', 'duskbat'], points: [P(27, 23), P(30, 23), P(11, 18), P(34, 14)], max: 4, every: 80 };
   },
   // The Overflow Shaft: the west wing's hub, three storeys. What the arcade does not carry falls down it from the grating
