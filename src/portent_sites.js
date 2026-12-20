@@ -2,7 +2,7 @@
 // garrison and before the editor snapshot. Leave the other residents intact.
 export const sites = {
   approach_5: ['briarhart', 552, 368],
-  aqueduct_31: ['saltbison', 488, 368],
+  aqueduct_31: ['saltbison', 1016, 320],
   aqueduct_3a: ['kelpieflame', 760, 314],
   armoury_49: ['keystrider', 568, 368],
   barbican_5: ['stagreeve', 392, 368],
