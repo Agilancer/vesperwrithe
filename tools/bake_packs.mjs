@@ -27,6 +27,12 @@ export async function bakePacks(data, out = 'assets', filter = '') {
     b.img.save(`${out}/packs/${name}.png`); data.atlases[name] = { ...meta, src: `packs/${name}.png`, frames: b.frames, lazy };
     console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
   };
+  // the atlases the foes', bosses' and props' painters own, by their file names (baked in this run or not): a pack of
+  // tools/art/packs never takes one of them for its own stale picture (boss_tanners2 is not a split of boss_tanners)
+  const owned = new Set();
+  for (const [dir, prefix] of [['foes', 'foe_'], ['bosses', 'boss_'], ['deco', 'deco_']]) {
+    const d = new URL(`./art/${dir}/`, import.meta.url); if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (f.endsWith('.mjs') && !f.startsWith('_')) owned.add(prefix + f.slice(0, -4));
+  }
   for (const [dir, prefix] of [['foes', 'foe_'], ['bosses', 'boss_'], ['deco', 'deco_']]) {
     const d = new URL(`./art/${dir}/`, import.meta.url); if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort()) {
@@ -46,7 +52,7 @@ export async function bakePacks(data, out = 'assets', filter = '') {
     // no weapon is looked up in a stale atlas
     for (const n of made) {
       const base = n.replace(/\d+$/, ''), stale = base !== n ? [base] : Object.keys(data.atlases).filter((k) => k.startsWith(n) && /^\d+$/.test(k.slice(n.length)));
-      for (const k of stale) if (!made.has(k) && data.atlases[k]) { delete data.atlases[k]; fs.rmSync(`${out}/packs/${k}.png`, { force: true }); console.log('  dropped stale', k); }
+      for (const k of stale) if (!made.has(k) && !owned.has(k) && data.atlases[k]) { delete data.atlases[k]; fs.rmSync(`${out}/packs/${k}.png`, { force: true }); console.log('  dropped stale', k); }
     }
   }
   return data;
