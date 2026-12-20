@@ -227,10 +227,20 @@ function drawDark(ctx, px, py, R) {
 // missile one (s.glow = r): the dark is cleared in each as round him, their edges dithered the same way. Spans are
 // merged row by row in reused buffers (no allocation in the frame); with no pools the plain drawDark above is used.
 const POOL = new Float32Array(96), SPO = new Float32Array(64), SPI = new Float32Array(64);
+const FLAME = 40, FLAME_BIG = 56;   // px: the pool a candle's or a torch's flame opens in the dark; a brazier's
 function darkPools(cx, cy) {
   let n = 0;
   for (const e of G.enemies) if (e.glows && !e.dead && !e.asleep) for (const g of e.glows) if (n < 93 && g[2] > 0) { POOL[n++] = g[0] - cx; POOL[n++] = g[1] - cy; POOL[n++] = g[2]; }
   for (const s of G.foeShots || []) if (s.glow && !s.dead && n < 93) { POOL[n++] = s.x - cx; POOL[n++] = s.y - cy; POOL[n++] = s.glow; }
+  // the room's own flames: each lit candle, torch, lamp and brazier opens a little pool round its flame, so the way (its
+  // doors, the feet of its stairs, the ends of its walks) reads before he carries a light. A broken, cold or snuffed one
+  // opens none; only those on the screen or about it are counted.
+  const VW = G.ww || G.vw, VH = G.wh || G.vh;
+  if (G.lights) for (const l of G.lights) { if (n >= 93) break;
+    const o = l.ent; if (o ? o.broken || o.cold || o.out : !l.flame) continue;
+    const r = l.big ? FLAME_BIG : FLAME, x = l.x - cx, y = (l.cy ?? l.y) - cy;
+    if (x < -r - 18 || x > VW + r + 18 || y < -r - 18 || y > VH + r + 18) continue;
+    POOL[n++] = x; POOL[n++] = y; POOL[n++] = r; }
   return n;
 }
 // sorted, merged spans [x0, x1, x0, x1, ...] in place; returns how many numbers are left

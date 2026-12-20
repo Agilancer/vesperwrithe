@@ -7,7 +7,8 @@
 // mouth where the Gaoler waits.
 // Its ways up are stairs, each its own shape: the well's long flight across its floor and the flights between its
 // galleries, the winch shaft's stack, the tower's stone stair, the pit foot's one long run up its wall, the cistern's
-// and the walk's turning climbs to their hatches, the hall's straight down its wall with a half-landing. The Wall Kick
+// and the walk's turning climbs to their hatches, the hall's straight down its wall with a half-landing, the yard's up
+// to its gibbet walk, the short flights over the treadwheel's plinth and onto the walk's dais. The Wall Kick
 // climbs the oubliette's throat back up into the lodge; the grapple's rings hang under the traps that are only ever
 // fallen through (the hoist, the pit-mouth, the cell block's, the question room's, the cistern's broken floor), but not
 // under the guardroom's: nobody let down into the condemned cell climbed out. The Grave Dive breaks the cistern's
@@ -15,7 +16,7 @@
 // guardroom, the stair up to the well seen past it, and only a light passes it (the short way from the gibbet yard
 // back to the well and the lodge).
 // Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md. Art: docs/OUBLIETTE_ART.md, OUBLIETTE_CATALOG.md (assets/oubliette/).
-import { TILE, ROOMS } from '../rooms.js';
+import { TILE, ROOMS, T } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, GATES } from '../castle.js';
 import { kit } from '../areakit.js';
 
@@ -24,7 +25,38 @@ const OAK = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];     // the 
 const IRON = ['#93a3b8', '#5d6c88', '#3a4560', '#232a40', '#141828'];    // the well's and the winch's ironwork
 const POST = ['#141828', '#93a3b8', '#5d6c88', '#232a40'];
 const O = (K, fill, floor, ceil, tones = STONE) => K.skin(fill, floor, ceil, 2, 0.28).fog('#0b0a16').tone(0.7, tones);
-const open = (r, K, f) => { shellOf(r); f(); cutLinks(r); if (r.after) { r.after(); delete r.after; } };
+const open = (r, K, f) => { shellOf(r); f(); cutLinks(r); if (r.after) { r.after(); delete r.after; } lamps(r, K); };
+// The gaol's lamps, set by its ways. Before he carries the Lantern the wing is black but for its own flames (src/main.js
+// darkPools opens a little pool round each), so its flames are its way: a torch at a man's head beside every doorway, a
+// horn lantern on the wall by the foot and the head of every flight (the ends of the catwalks they climb to), a candle by
+// every trap in a floor, wherever no flame of the room's own already shows the place. No lamp stands inside the
+// Lantern's veil: that way stays black.
+const LAMP = { torch_bracket: -2.9, lantern_peg: -1.2, hung_lantern: 2.2, cresset_bracket: -2.2, ex_gaol_torch: -3.1, ex_guard_lantern: -1.9, bottle_stub: -0.3 };   // its flame's height over its foot, in tiles
+function lamps(r, K) {
+  const W = r.w, H = r.h, fl = [];
+  for (const e of r.ents) if (e.type === 'candle') fl.push([(e.x - 8) / TILE, e.y / TILE - 2]);
+  for (const p of r.props) { const k = p.ref.split('/').pop(); if (k in LAMP) fl.push([p.x / TILE, p.y / TILE + LAMP[k]]); }
+  const lit = (x, y) => fl.some(([a, b]) => Math.hypot(a - x, b - y) <= 4);
+  const veiled = (x, y) => (r.bars || []).some((b) => b.kind === 'dark' && (b.x0 < W / 2 ? x <= b.x0 : x >= b.x0) && y >= b.y0 - 2 && y <= b.y1 + 2);   // between a veil and its door
+  const clear = (x, y0, y1) => x > 0 && x < W - 1 && [...Array(y1 - y0 + 1)].every((_, k) => r.at(x, y0 + k) === T.AIR);
+  const lamp = (ref, x, y) => { K.prop(ref, x, y); fl.push([x, y + LAMP[ref]]); };
+  for (const l of r.links) {
+    if (l.dir === 'W' || l.dir === 'E') { const f = l.j * 25 + l.f, x = l.dir === 'W' ? 4 : W - 5, dx = l.dir === 'W' ? 1 : W - 2;
+      if (!lit(dx, f - 2) && !veiled(dx, f - 2) && clear(x, f - 3, f - 1)) lamp('torch_bracket', x, f - 1); }
+    else if (l.dir === 'S') { const x0 = l.i * 40 + l.hx, y = H - 2, cx = x0 + 3;
+      if (lit(cx, y - 2)) continue;
+      for (const x of [x0 - 2, x0 + 7, x0 - 3, x0 + 8]) if (x > 5 && x < W - 6 && r.at(x, y) === T.SOLID && clear(x, y - 3, y - 1)) { K.candles(y, x); fl.push([x, y - 2]); break; } }
+  }
+  const seen = new Set();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const t = r.at(x, y); if ((t !== T.UP && t !== T.DOWN) || seen.has(y * W + x)) continue;
+    const d = t === T.UP ? 1 : -1; let fx = x, fy = y; while (r.at(fx - d, fy + 1) === t) { fx -= d; fy++; }
+    let n = 0; for (let cx = fx, cy = fy; r.at(cx, cy) === t; cx += d, cy--) { seen.add(cy * W + cx); n++; }
+    const hx = fx + d * (n - 1), hy = fy - n + 1;
+    if (!lit(fx, fy - 1)) for (const x of [fx - 2 * d, fx - 3 * d, fx - d]) if (clear(x, fy - 2, fy) && !veiled(x, fy)) { lamp('lantern_peg', x, fy); break; }
+    if (!lit(hx, hy - 1)) for (const x of [hx + 2 * d, hx + 3 * d, hx + d]) if (clear(x, hy - 3, hy - 1) && !veiled(x, hy)) { lamp('lantern_peg', x, hy - 1); break; }
+  }
+}
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
 const trap = (r, x0, kind = 'hatchleaf') => { r.pl[x0 + ',' + (r.h - 2)] = kind; };
@@ -185,21 +217,24 @@ const ROOM = {
     r.debut = 'inquisitor';
     r.calm = [[1, 2, 9, 23], [10, 2, 30, 23], [60, 2, 78, 23]];   // the treadwheel's door; under the cell block's trap; the well's door
   },
-  // The Treadwheel Hall: hard labour, the great wheel on its plinth that wound the hoist down into the gibbet yard, the
-  // cranks, the tally of turns. A dead end, but the hoist's well is in its floor (fallen through into the yard; the rings
-  // under it bring him back), and the warders' pay chest stands on the plinth. A brute treads the wheel, the first.
+  // The Treadwheel Hall: hard labour, the great wheel up on its plinth that wound the hoist down into the gibbet yard, the
+  // cranks, the tally of turns. The plinth stands across the hall a man and a half high, a short stair at either end, so
+  // the way from the question room's door to the hoist goes up over the wheel and down again. A dead end, but the
+  // hoist's well is in its floor (fallen through into the yard; the rings under it bring him back), and the warders' pay
+  // chest stands on the plinth. A brute treads the wheel, the first.
   oubliette_8w(r, K) {
     O(K, 'iron_clinker', 'plank_pit', 'beams_hurdles', OAK); K.air(1, 2, 78, 22);
     trap(r, 10, 'hatchleaf');
-    K.solid(40, 20, 62, 22);   // the wheel's plinth
+    K.solid(30, 18, 66, 22);   // the wheel's plinth
+    rise(K, 71, 23, -1, 5); rise(K, 25, 23, 1, 5);   // its stairs: up from the question room's side, down to the hoist's
     K.wall('iron_clinker', 0, 0, 79, 24, 0.7).band('treadwheels', 1, 78, 23, { dim: 0.45 });
-    K.prop('bgobj/great_treadwheel', 51, 20, { dim: 0.15 }).prop('large/lg_labour_crank', 70, 23).prop('large/pit_winch', 13, 23, { dim: 0.2 }).prop('extras/ex_tally_calendar', 30, 12).prop('extras/ex_chain_drag', 24, 23)
-      .prop('rope_coil', 34, 23).prop('lime_sacks', 22, 23).prop('iron_bucket', 64, 23).prop('torch_bracket', 4, 16).prop('torch_bracket', 75, 16).prop('ball_chain', 30, 23, { layer: 'front' });
+    K.prop('bgobj/great_treadwheel', 51, 18, { dim: 0.15 }).prop('large/lg_labour_crank', 36, 18).prop('large/pit_winch', 13, 23, { dim: 0.2 }).prop('extras/ex_tally_calendar', 30, 12).prop('extras/ex_chain_drag', 19, 23)
+      .prop('rope_coil', 62, 18).prop('lime_sacks', 18, 23).prop('iron_bucket', 74, 23).prop('torch_bracket', 4, 16).prop('torch_bracket', 75, 16).prop('ball_chain', 46, 18, { layer: 'front' });
     K.hang('chain_hoist', 13, 2).hang('chain_swag', 40, 2);
-    K.candles(20, 44, 59);
-    K.ent('chest', 58, 20, { item: 'gold', id: r.id });
-    K.foe('brute', 50, 20);   // on the wheel's plinth, alone: the first
-    K.foe('knitbones', 40, 20).foe('chatterskull', 44, 20);   // on the treadwheel's plinth
+    K.candles(18, 44, 62);
+    K.ent('chest', 58, 18, { item: 'gold', id: r.id });
+    K.foe('brute', 50, 18);   // on the wheel's plinth, alone: the first
+    K.foe('knitbones', 40, 18).foe('chatterskull', 44, 18);   // on the treadwheel's plinth
     r.debut = 'brute';
     r.calm = [[60, 2, 78, 23], [1, 2, 30, 23]];   // the question room's door; the door and the hoist's well
   },
@@ -226,18 +261,18 @@ const ROOM = {
   },
   // The Gaoler's Walk: the catwalk the gaolers walked over the cell block, on trestles, their lanterns hung along it; the
   // tower's door east, a dark closet west; the chapel's trap overhead, its stair up from the walk's floor turning on a
-  // landing; the trap down into the cell block at the west end. The warders' wages in the middle of the catwalk. A
+  // landing; the trap down into the cell block at the west end, under the gaolers' dais that the catwalk's stair rises from. The warders' wages in the middle of the catwalk. A
   // spithead hangs over the east end, the first.
   oubliette_8y(r, K) {
     O(K, 'wet_ashlar', 'flag_drain', 'beams_hurdles', OAK); K.air(1, 2, 158, 22);
     trap(r, 4, 'hatchleaf');
     rise(K, 100, 23, -1, 10).plat(87, 90, 13, 'ironlanding').up(91, 12, 11).plat(102, 102, 2, 'hatchleaf');   // the chapel's stair
-    K.up(26, 22, 8).plat(34, 74, 15, 'scaffold').down(75, 15, 8);   // the catwalk on its trestles
+    K.solid(14, 20, 29, 22).up(29, 19, 5).plat(34, 74, 15, 'scaffold').down(75, 15, 8);   // the gaolers' dais; the catwalk on its trestles
     K.wall('wet_ashlar', 0, 0, 159, 24, 0.7).band('catwalk_trestles', 1, 120, 23, { dim: 0.45 }).band('lantern_beams', 121, 158, 23, { dim: 0.45 });
     K.prop('bgobj/lantern_gantry', 54, 15, { dim: 0.2 }).prop('bgobj/well_windlass', 128, 23, { dim: 0.2 }).prop('extras/ex_oak_prop', 40, 23, { dim: 0.1 }).prop('extras/ex_oak_prop', 68, 23, { dim: 0.1 })
       .prop('extras/ex_guard_lantern', 110, 14).prop('lantern_peg', 140, 16).prop('lantern_peg', 12, 16).prop('broom_peg', 150, 21).prop('mop_bucket', 145, 23).prop('extras/ex_hewn_lintel', 8, 18).prop('oil_can', 120, 23).prop('rope_coil', 86, 23, { layer: 'front' });
     K.hang('hung_lantern', 48, 2).hang('hung_lantern', 62, 2).hang('bone_chime', 140, 2);
-    K.candles(23, 6, 152); K.candles(15, 44, 66);
+    K.candles(23, 12, 152); K.candles(15, 44, 66);
     K.ent('chest', 56, 15, { item: 'gold', id: r.id });
     K.foe('spithead', 134, 10);   // over the east end, alone: the first
     K.foe('flagellant', 45, 23).foe('knitbones', 60, 15).foe('knitbones', 30, 23);
@@ -259,7 +294,7 @@ const ROOM = {
     K.foe('brander', 18, 23);   // at the brazier by the trap, alone: the first
     K.foe('knitbones', 21, 16);   // asleep on the bunks
     r.debut = 'brander';
-    r.calm = [[1, 2, 17, 23], [23, 2, 38, 23]];   // the yard's door; the cistern's
+    r.calm = [[1, 2, 38, 15], [1, 17, 38, 23]];   // the floor between the doors: the watch stand only on their bunks
   },
   // The Condemned Cell: where they waited for the morning, the manacles in their alcove, the straw, the last bread; let
   // down into it through the guardroom's floor (no way back up: nobody let down here ever climbed out), the door out to
@@ -297,37 +332,43 @@ const ROOM = {
     r.debut = 'headsman';
     r.calm = [[1, 30, 20, 48], [68, 40, 78, 48], [64, 15, 78, 23], [30, 2, 44, 23]];   // the wayring's door; the gaol's; the cell's; the yard's stair
   },
-  // A LONG YARD, five screens. The Gibbet Yard: the open yard where the hanged were shown, the great gibbet, the cages, the
-  // scaffold on its posts; the hoist from the treadwheel comes down over its middle (the rings under it the way back up).
-  // The undercroft's passage comes in at the west end; at the east the guardroom's door. In the floor, west, the trap down
-  // to the pit-mouth where the Gaoler waits; east, the trap down to the Hall of Judgement. The hangman works the yard, the first.
+  // A LONG YARD IN TWO TIERS, five screens. The Gibbet Yard: the open yard where the hanged were shown, and over it the
+  // gibbet walk the hangman crosses on, the scaffold on its posts, the planks hung on chains, the roofs of the cages. The
+  // hoist from the treadwheel comes down onto the walk over the yard's middle (the rings over it the way back up); he
+  // crosses west over the gallows and comes down the stair in the west third to the yard's floor, the trap down to the
+  // pit-mouth where the Gaoler waits, and the undercroft's passage at the west end. East, under the walk's end, the
+  // guardroom's door and the trap down to the Hall of Judgement. The hangman walks his gibbets, the first.
   oubliette_8t(r, K) {
     O(K, 'mossy_rubble', 'sunk_cobbles', 'groin_rough'); K.air(1, 2, 198, 22);
     trap(r, 17, 'draincover'); trap(r, 154, 'hatchleaf');
-    K.plat(48, 70, 18, 'scaffold');   // the scaffold on its posts
-    ring(r, 93, 14, 7, 1);
+    rise(K, 30, 23, 1, 10);   // the stair up to the walk's west end
+    K.plat(40, 72, 13, 'scaffold').plat(73, 128, 13, 'chainplank').plat(129, 165, 13, 'cageroof');   // the gibbet walk: the scaffold on its posts, the planks on chains, the cage roofs
+    for (const x of [46.6, 58.6, 70.6]) K.pole(x, 14, 22, POST);
+    for (const x of [56, 92, 128, 163]) K.prop('lantern_peg', x, 12);   // the walk's lanterns: where the hoist sets him down, and its far end
+    ring(r, 93, 7, 1);
     K.wall('mossy_rubble', 0, 0, 199, 24, 0.72).band('gibbet_row', 1, 100, 23, { dim: 0.45 }).band('hook_beams', 101, 198, 23, { dim: 0.45 });
     K.prop('bgobj/gallows_scaffold', 59, 23, { dim: 0.2 }).prop('bgobj/great_gibbet', 125, 23, { dim: 0.2 }).prop('bgobj/cage_cluster', 176, 23, { dim: 0.3 }).prop('bgobj/barred_gate', 6, 23, { dim: 0.3 }).prop('large/lg_cage_tripod', 140, 23, { dim: 0.1 })
-      .prop('extras/ex_shackle_pier', 38, 23, { dim: 0.1 }).prop('extras/ex_shackle_pier', 108, 23, { dim: 0.1 }).prop('extras/ex_bone_band_pier', 164, 23, { dim: 0.1 }).prop('chain_heap', 84, 23, { layer: 'front' }).prop('boot', 132, 23).prop('rag_pile', 146, 23)
+      .prop('extras/ex_shackle_pier', 44, 23, { dim: 0.1 }).prop('extras/ex_shackle_pier', 108, 23, { dim: 0.1 }).prop('extras/ex_bone_band_pier', 164, 23, { dim: 0.1 }).prop('chain_heap', 84, 23, { layer: 'front' }).prop('boot', 132, 23).prop('rag_pile', 146, 23)
       .prop('torch_bracket', 30, 16).prop('torch_bracket', 190, 16).prop('extras/ex_chain_drag', 150, 23);
     K.hang('noose', 54, 2).hang('noose', 64, 2).hang('gibbet_arm', 120, 2).hang('chain_hoist', 93, 2, { dim: 0.1 });
-    K.candles(23, 32, 112, 186);
-    K.foe('hangman', 116, 23);   // under the great gibbet, alone: the first
-    K.foe('knitbones', 60, 18).foe('flagellant', 140, 23).foe('flagellant', 172, 23).foe('knitbones', 40, 23);
+    K.candles(23, 25, 112, 186);
+    K.foe('hangman', 118, 13);   // on the walk by the great gibbet, alone: the first
+    K.foe('knitbones', 62, 13).foe('flagellant', 140, 23).foe('flagellant', 172, 23).foe('knitbones', 40, 23);
     r.debut = 'hangman';
-    r.calm = [[1, 2, 30, 23], [76, 2, 110, 23], [146, 2, 162, 23], [182, 2, 198, 23]];   // the passage's door and the pit-mouth's trap; under the hoist; the hall's trap; the guardroom's door
+    r.calm = [[1, 2, 30, 23], [76, 2, 110, 23], [146, 2, 162, 23], [182, 2, 198, 23]];   // the passage's door and the pit-mouth's trap; under the hoist, on the walk and below it; the hall's trap; the guardroom's door
   },
   // THE CALM BEFORE THE LORD. The Pit-Mouth: the gaol's last room, the great iron door to the Gaoler's pit at its west end,
   // the font's door at its east; fallen into from the yard's trap, the rings of the old hoist under it the way back up.
-  // Nothing lives here.
+  // Its floor steps down two flags to the lord's door. Nothing lives here.
   oubliette_8u(r, K) {
     O(K, 'wet_ashlar', 'flag_drain', 'barrel_vault'); K.air(1, 2, 78, 22);
-    ring(r, 20, 14, 7, 1);
-    K.wall('wet_ashlar', 0, 0, 79, 24, 0.7).band('pillar_lamps', 1, 78, 23, { dim: 0.45 });
-    K.prop('bgobj/pillar_rings', 34, 23, { dim: 0.2 }).prop('bgobj/pillar_rings', 58, 23, { dim: 0.2 }).prop('bgobj/chain_arch', 46, 23, { dim: 0.3 }).prop('extras/ex_gaol_torch', 12, 18).prop('extras/ex_gaol_torch', 70, 18)
-      .prop('extras/ex_old_bloodstain', 24, 23, { layer: 'front' }).prop('extras/ex_drain_endcap', 40, 23).prop('puddle', 52, 23, { layer: 'front' });
+    K.solid(10, 21, 78, 22);   // the hall's floor, two flags over the lord's door
+    ring(r, 20, 13, 7, 1);
+    K.wall('wet_ashlar', 0, 0, 79, 24, 0.7).band('pillar_lamps', 1, 78, 21, { dim: 0.45 });
+    K.prop('bgobj/pillar_rings', 34, 21, { dim: 0.2 }).prop('bgobj/pillar_rings', 58, 21, { dim: 0.2 }).prop('bgobj/chain_arch', 46, 21, { dim: 0.3 }).prop('extras/ex_gaol_torch', 12, 16).prop('extras/ex_gaol_torch', 70, 16)
+      .prop('extras/ex_old_bloodstain', 24, 21, { layer: 'front' }).prop('extras/ex_drain_endcap', 40, 21).prop('puddle', 52, 21, { layer: 'front' });
     K.hang('hung_lantern', 46, 2);
-    K.candles(23, 8, 30, 62, 74);
+    K.candles(23, 7); K.candles(21, 30, 62, 74);
     r.noGarrison = true;
   },
   // The Cistern: the gaol's water under a vaulted arcade, a walkway along its upper storey from the guardroom's door, the
@@ -395,4 +436,5 @@ export function planOubliette({ relink, join }) {
   relink(O('8n'), O('8r'), { hx: 6 });
   relink(O('8t'), O('90'), { hx: 34 });
   relink(O('8y'), O('8x'), { hx: 4 });
+  relink(O('8u'), O('dc'), { fa: 21 });
 }
