@@ -323,7 +323,10 @@ function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it
   if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out
   for (const [k, v] of [['spell', Q.get('spell')], ['fam', Q.get('fam')]]) if (v && ALL_IDS.includes(v)) { grant(v, true); equip(k, v); }
   if (Q.get('abil')) for (const k of Q.get('abil') === 'all' ? Object.keys(ABILITIES) : Q.get('abil').split(',')) if (ABILITIES[k]) G.save.abil[k] = 1;   // relics, for trying the gates
-  if (WEAPONS[Q.get('weapon')]) { if (!G.save.weapons.includes(Q.get('weapon'))) G.save.weapons.push(Q.get('weapon')); G.save.equip = Q.get('weapon'); }
+  for (const slot of ['weapon', 'weapon2']) {
+    const id = Q.get(slot);
+    if (id && Object.hasOwn(WEAPONS, id)) { grant(id, true); equip(slot, id); }
+  }
   beginPlay();
 }
 function beginPlay() {

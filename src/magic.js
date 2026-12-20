@@ -14,16 +14,18 @@ import { castSpell, updateSpells, drawSpells, resetSpells, wardStruck } from './
 // the bonus of any set he wears two or four pieces of. Summed once when what he wears changes, not every time it is asked.
 const WORN = ['helm', 'armour', 'scarf', 'boots', 'ring1', 'ring2', 'amulet', 'fam'], FROM_HAND = ['lck', 'str', 'def', 'gold', 'xp', 'crit', 'leech'];
 const wornNow = new Array(WORN.length + 2).fill(undefined); let sums = {};
-function resum(s) {
+// Only the weapon being used grants bonuses. Between attacks the first weapon is in hand.
+export const inHand = () => G.player?.atk?.id ?? G.save.equip;
+function resum(s, hand) {
   sums = {}; const add = (o, keys) => { for (const k of keys || Object.keys(o)) if (typeof o[k] === 'number' && k !== 'tier') sums[k] = (sums[k] || 0) + o[k]; }, sets = {};
   for (const slot of WORN) { const it = ITEM(s.eq[slot]); if (!it) continue; add(it); if (it.set) sets[it.set] = (sets[it.set] || 0) + 1; }
-  const w = WEAPONS[s.equip]; if (w) add(w, FROM_HAND);
+  const w = WEAPONS[hand]; if (w) add(w, FROM_HAND);
   for (const [id, n] of Object.entries(sets)) { if (n >= 2) add(SETS[id].two); if (n >= 4) add(SETS[id].four); }
 }
 export const gift = (k) => {
-  const s = G.save; if (!s || !s.eq) return 0; let ch = wornNow[WORN.length] !== s || wornNow[WORN.length + 1] !== s.equip;
+  const s = G.save; if (!s || !s.eq) return 0; const hand = inHand(); let ch = wornNow[WORN.length] !== s || wornNow[WORN.length + 1] !== hand;
   for (let i = 0; i < WORN.length && !ch; i++) if (wornNow[i] !== s.eq[WORN[i]]) ch = true;
-  if (ch) { for (let i = 0; i < WORN.length; i++) wornNow[i] = s.eq[WORN[i]]; wornNow[WORN.length] = s; wornNow[WORN.length + 1] = s.equip; resum(s); }
+  if (ch) { for (let i = 0; i < WORN.length; i++) wornNow[i] = s.eq[WORN[i]]; wornNow[WORN.length] = s; wornNow[WORN.length + 1] = hand; resum(s, hand); }
   return sums[k] || 0;
 };
 export const setCount = (id) => { const s = G.save; let n = 0; for (const slot of WORN) { const it = ITEM(s.eq[slot]); if (it && it.set === id) n++; } return n; };
@@ -54,11 +56,23 @@ export function grant(id, quiet = false) {
 // put something on (or, with null, take it off); a ring cannot sit on both hands
 export function equip(slot, id) {
   const s = G.save;
-  if (slot === 'weapon') { if (id) { s.equip = id; need(packOf(id)); } return; }   // (its pack is asked for at once, not at the first swing)
+  if (slot === 'weapon' || slot === 'weapon2') {
+    const second = slot === 'weapon2';
+    if (!id) { if (second) s.equip2 = null; return; }
+    if (!s.weapons.includes(id) || !Object.hasOwn(WEAPONS, id)) return;
+    // Swap occupied slots, but never move the only equipped weapon out of the first one.
+    if (id === (second ? s.equip : s.equip2)) {
+      if (!s.equip2) return;
+      [s.equip, s.equip2] = [s.equip2, s.equip];
+    } else if (second) s.equip2 = id;
+    else s.equip = id;
+    need(packOf(id));
+    return;
+  }
   if (id && (slot === 'ring1' || slot === 'ring2')) { const other = slot === 'ring1' ? 'ring2' : 'ring1'; if (s.eq[other] === id) s.eq[other] = s.eq[slot]; }
   s.eq[slot] = id || null; if (slot === 'fam') G.fam = null;
 }
-export const wornIn = (slot) => (slot === 'weapon' ? G.save.equip : G.save.eq[slot]);
+export const wornIn = (slot) => (slot === 'weapon' ? G.save.equip : slot === 'weapon2' ? G.save.equip2 : G.save.eq[slot]);
 // what the dead carry: now and then, something he does not have yet, of about the depth they were met at. A boss lets a
 // relic fall (the rare pieces nothing else drops).
 const ORDER = new Map(); for (const T of [SPELLS, FAMILIARS]) Object.keys(T).forEach((id, i, a) => ORDER.set(id, Math.floor((i * 18) / a.length)));   // spells and familiars come deeper as their list goes on
@@ -110,7 +124,7 @@ export function loose(p, a) {
     shoot({ ...sp, kind: 'ball', x: p.x + f * 20, y: y - 1, vx: f * (w.type === 'bow' ? 8 : 9.5), vy: 0, life: 56, cls: 'stab', art: [pk, `shot_${a.id}_`, 1, 9], once: !w.pierce }); sfx('swing');
   } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: 0, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 2, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
 }
-export const boomOut = () => G.shots.some((s) => s.kind === 'boom');
+export const boomOut = (id) => G.shots.some((s) => s.kind === 'boom' && s.id === id);
 
 // ---- spells: the casting itself (its wind-up, its effect, its blows) is spellfx.js
 export function cast(p) {
