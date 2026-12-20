@@ -224,15 +224,11 @@ function mark(img, x, y, kind, o = {}) {
 }
 // a brass ward-nail driven into stone: a 2 x 2 domed head lit on its upper right; dull: tarnished a step or two
 const nail = (img, x, y, dull = 0) => { img.px(x + 1, y, BZ[5 - dull]); img.px(x, y, BZ[4 - dull]); img.px(x + 1, y + 1, BZ[3 - dull]); img.px(x, y + 1, BZ[2 - dull]); };
-// a stud: a ward-nail's lesser head, one lit pixel over one dark
-const stud = (img, x, y, dull = 0) => { img.px(x, y, BZ[4 - dull]); img.px(x, y + 1, BZ[2 - dull]); };
-// a constellation of ward-nails on one stone, as the Rise's nail-ward walls carry them: lines etched between the nails
-// (live: cold violet in the cut; spent: two steps dark), the heads driven over them, one of them a full nail
+// a constellation of ward-nails on one stone, as the Rise's nail-ward walls carry them: every head a 2 x 2 nail (one of
+// them the bright one, the spent ones dull), no etched lines between them (a 1 px line reads as a scratch on a phone)
 function stars(img, pts, lines, o = {}) {
   const live = o.live !== false;
-  for (const [a, b] of lines) { const [x0, y0] = pts[a], [x1, y1] = pts[b], n = Math.max(1, Math.abs(x1 - x0), Math.abs(y1 - y0));
-    for (let k = 1; k < n; k++) { const X = Math.round(lerp(x0, x1, k / n)), Y = Math.round(lerp(y0, y1, k / n)), c = img.get(X, Y); if (c >>> 24) img.px(X, Y, live ? GV[2] : dn(c, 2)); } }
-  pts.forEach(([x, y], k) => { if (k === (o.big ?? 0)) nail(img, x - 1, y - 1, live ? 0 : 1); else stud(img, x, y, live ? 0 : 1); });
+  pts.forEach(([x, y], k) => nail(img, x - 1, y - 1, (live ? 0 : 1) + (k === (o.big ?? 0) ? 0 : 1)));
 }
 
 // ---------------------------------------------------------------- the Duke's chain and his lock
@@ -287,8 +283,10 @@ function crystal(img, x0, y0, ang, L, w, R, b, o = {}) {
 // pixel takes the course from nearer the rock's heart, so the beds swell round it and close over its foot. The rock itself
 // is low, angular and only a few px proud: its planes in the stone's own values, its crest lit, its foot buried, no ink
 // and no dark crescent where it meets the stone. Then: o.cracks (joint runs opened 2 px, stepped), o.shove (one block
-// pushed a pixel out of line, its shadow under it), o.chips (on the moulding below), and its crystal: one dominant raking
-// prism (o.main) with a few short broken ones (o.stubs). o.keep(x, y) bounds the patch
+// pushed a pixel out of line, its shadow under it), o.chips (on the moulding below), and its crystal: a druse fanned from
+// one root, its great prism standing steep (o.main, about 3:1) and a few shorter ones beside it on the same side, within
+// 35 degrees of it, whole or snapped (o.stubs: [dx, dy, angle, length, width, violet, whole]), never a blade and its
+// crossguard. o.keep(x, y) bounds the patch
 function outcrop(img, wall, o) {
   const { cx, cy, R } = o, Rr = o.rock ?? 8, keep = o.keep || (() => true);
   const rim = (a) => R * (0.8 + 0.2 * hash(Math.floor((a + 4) * 2.6), 7, o.seed ?? 3));
@@ -312,8 +310,8 @@ function outcrop(img, wall, o) {
   for (const path of o.cracks || []) crackPath(img, path);
   for (const [x, y] of o.chips || []) { img.px(x, y, dn(img.get(x, y), 2)); img.px(x + 1, y, dn(img.get(x + 1, y), 2)); img.px(x, y + 1, up(img.get(x, y + 1), 1)); }
   // the crystal: the one great raking prism, and the stubs snapped off round its root
+  for (const [sx, sy, a2, L2, w2, v2, whole] of o.stubs || []) crystal(img, cx + sx, cy + sy, a2, L2, w2, v2 ? CRV : CRB, v2 ? 3 : 2, { broken: !whole });
   const [a, L, w, v] = o.main; crystal(img, cx + (o.mainAt?.[0] ?? 0), cy + (o.mainAt?.[1] ?? 0), a, L, w, v ? CRV : CRB, v ? 3 : 2);
-  for (const [sx, sy, a2, L2, w2, v2] of o.stubs || []) crystal(img, cx + sx, cy + sy, a2, L2, w2, v2 ? CRV : CRB, v2 ? 3 : 2, { broken: true });
   return rk;
 }
 
@@ -401,7 +399,8 @@ function shrine(img) {
   for (const m of MER) { const x = cx + m;
     for (const [hw, y0, y1] of [[11, 25, 31], [7, 20, 25], [3, 15, 20]]) for (let y = y0; y < y1; y++) for (let i = -hw; i < hw; i++) {
       let t = 2 + (y === y0 ? 1 : 0) + (i >= hw - 2 && y > y0 ? 1 : i === -hw ? -1 : 0); if (y === y1 - 1 && hw === 11) t -= 1; img.px(x + i, y, ix(MB, t)); }
-    for (const [i, j, c] of [[-1, 0, BZ[3]], [0, 0, BZ[4]], [-1, 1, BZ[2]], [0, 1, BZ[3]], [-2, 1, BZ[2]], [1, 1, BZ[3]]]) img.px(x + i, 13 + j, c); }   // a brass knop on each
+    const tar = m === -80 || m === 40 || m === 120 ? 1 : 0;                                // three of them tarnished a step
+    for (const [i, j, k] of [[-1, 0, 3], [0, 0, 4], [-1, 1, 2], [0, 1, 3], [-2, 1, 2], [1, 1, 3]]) img.px(x + i, 13 + j, BZ[k - tar]); }   // a brass knop on each
   // the cornice: a fillet and a roll over a hollow, its top no brighter than the third step, jointed, the merlons' shadows across it
   for (let y = 31; y < 37; y++) for (let x = cx - 141; x < cx + 141; x++) { const j = y - 31, e = x >= cx + 139;
     let t = j === 0 ? 3 : j === 1 ? 2 : j === 2 ? 3 : j === 3 ? 1 : j === 4 ? 0 : 1; if (e && j < 3) t = Math.min(3, t + 1); if (x === cx - 141) t -= 1;
@@ -477,7 +476,7 @@ function shrine(img) {
              [[67, 86, 0], [68, 86, 0], [69, 86, 0], [70, 86, 0], [70, 85, 1], [70, 84, 1], [70, 83, 1], [71, 83, 0], [72, 83, 0], [73, 83, 0], [74, 83, 0]],
              [[54, 78, 1], [54, 79, 1], [54, 80, 1], [53, 80, 0], [52, 80, 0], [51, 80, 0], [51, 81, 1], [51, 82, 1], [51, 83, 1]]],
     shove: [64, 99, 10, 7], chips: [[69, 113], [72, 109], [64, 118]],
-    main: [-2.62, 40, 9, 1], mainAt: [-2, -1], stubs: [[5, -3, -1.2, 11, 6, 0], [7, 3, -0.3, 8, 5, 1], [-6, 4, -2.95, 8, 5, 0]] });
+    main: [-1.95, 26, 10, 1], mainAt: [-2, -1], stubs: [[4, 0, -1.55, 13, 7, 0, true], [-7, 1, -2.45, 9, 6, 1]] });
   // ---------------------------------------------------------------- 6. age: cracks stepped down the joints from the breach and from the cornice
   crackJ(img, field, cx - 108, field.findIndex((C) => C.y + C.h > ring.yI + 2), 5, { x0: cx - AIN + 2, x1: cx - 95, keep: (x, y) => y > ring.yI && x > cx - AIN && x < cx - 93 && y < base });   // from under the breach down the west field's joints
   { const jx = cx + 100, path = []; for (let y = 31; y < 62; y++) path.push([jx, y, 1]); for (let x = jx; x < jx + 7; x++) path.push([x, 62, 0]); for (let y = 63; y < 72; y++) path.push([jx + 7, y, 1]);
@@ -581,7 +580,7 @@ function stoneBay(img) {
     planes: [[[[-7, 1], [-4, -5], [1, -6], [2, -2], [-2, 2]], 3], [[[1, -6], [6, -4], [7, 1], [2, -2]], 4], [[[-7, 1], [-2, 2], [2, -2], [7, 1], [4, 5], [-4, 5]], 2]],
     cracks: [[[17, 146, 0], [18, 146, 0], [19, 146, 0], [19, 147, 1], [19, 148, 1], [19, 149, 1], [20, 149, 0], [21, 149, 0]], [[33, 130, 1], [33, 129, 1], [34, 129, 0], [35, 129, 0], [36, 129, 0]]],
     shove: [30, 141, 6, 6], chips: [[22, 126]],
-    main: [-2.55, 26, 8, 1], mainAt: [-1, -2], stubs: [[4, -2, -1.15, 9, 5, 0], [-5, 3, -2.9, 7, 4, 1]] });
+    main: [-2.0, 18, 8, 1], mainAt: [-1, -2], stubs: [[3, -1, -1.6, 9, 5, 0]] });
   done(img, 'magesrise bayB', (im) => {
     // three marks of the obelisk's own, of uneven size and spacing: a spent bar, a twin rubbed nearly away, a live seal in a cut ring
     mark(im, cx - 1, top + 17, 'bar', { glow: 0, len: 6 });
@@ -703,11 +702,11 @@ function standA(img) {
   const bands = [[26, 31, pale], [31, 34, dark], [34, 38, pale], [150, 154, pale], [154, 157, dark], [157, 160, pale]];
   const dye = (u, v, x, y) => { if (u < 0.05 || u > 0.95 || v < 0.035) return brass; const g = devAt(WBELL, x, y, bx0, by0); if (g) return bellR;
     for (const [a, b, R] of bands) if (y >= a && y < b) return R; return field; };
-  const tongues = (u) => { const T = [[0, 166], [0.1, 182], [0.2, 156], [0.36, 174], [0.47, 150], [0.62, 178], [0.73, 158], [0.88, 170], [1, 152]];   // unequal tongues, each torn on the slant
+  const tongues = (u) => { const T = [[0, 164], [0.07, 182], [0.13, 183], [0.21, 156], [0.33, 171], [0.46, 150], [0.48, 176], [0.64, 177], [0.66, 158], [0.8, 167], [0.86, 164], [0.9, 169], [1, 152]];   // a long tongue frayed at its blunt end, one torn on the slant, one cut square, a short ragged one
     for (let i = 1; i < T.length; i++) if (u <= T[i][0]) return lerp(T[i - 1][1], T[i][1], (u - T[i - 1][0]) / (T[i][0] - T[i - 1][0])); return 152; };
   const m = hanging(img, { dye, seed: 9, lean: -0.15, len, folds: 6, phase: 0.3, hem: tongues });
   for (let y = 131; y < 140; y++) for (let x = 56; x < 63; x++) if (Math.hypot((x + 0.5 - 59.2) / 3.4, (y + 0.5 - 135.4) / 4.6) < 1 - hash(x, y, 4) * 0.25) { img.px(x, y, 0); m.px(x, y, 0); }   // a hole worn through
-  for (const [x, l] of [[22, 3], [45, 2], [67, 4], [80, 2]]) { let y = img.h - 1; while (y > 0 && !m.a(x, y)) y--; for (let j = 1; j <= l; j++) img.px(x, y + j, j === l ? VI[0] : VI[1]); }   // threads hanging from the tears
+  for (const [x, l] of [[19, 3], [22, 2], [24, 3], [68, 3]]) { let y = img.h - 1; while (y > 0 && !m.a(x, y)) y--; for (let j = 1; j <= l; j++) img.px(x, y + j, j === l ? VI[0] : VI[1]); }   // the frayed tongue's threads, and one from a tear
   const a0 = [6, 13], a1 = [90, 13], f0 = [22, 146], f1 = [74, 146];
   const X = [lerp(a0[0], f1[0], (48 - a0[0]) / (f1[0] - a0[0])), lerp(a0[1], f1[1], (48 - a0[0]) / (f1[0] - a0[0]))];   // where the two lengths cross
   // the grommets' pull: folds that run from each grommet up toward the lock, deepest at the grommet
