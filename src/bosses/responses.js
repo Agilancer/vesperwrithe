@@ -125,9 +125,12 @@ const patterns={
  keep:['Royal escort','Three houses','Black pennant','ranged',null,blood,
   a=>{a.line(15,4);a.line(58,4,15);a.line(15,4,34)},
   a=>{a.aim(.1,5,0,'stop');a.side(a.sign,20,3.6,24)}],
- menagerie:['Mane flare','Serpent fang','Three throats','air','crouch',leaf,
+ // The Chimera's lion braces back and flares its mane (skid: the gallop's end, no tell or opening of its own; crouch, the
+ // old pose, is the pounce's tell). Its answer weighs .8 of its blow: 51 at the menagerie, 24 through the 27 a hero of
+ // that depth wears, a seventh of his life a token.
+ menagerie:['Mane flare','Serpent fang','Three throats','air','skid',leaf,
   a=>a.aim(0,4.3,0,'coil'),
-  a=>{a.lob(-62,0);a.line(14,4.4,10);a.drop(62,24,4)}],
+  a=>{a.lob(-62,0);a.line(14,4.4,10);a.drop(62,24,4)},.8],
  // The Colossus raises both hands before its ribs, the fingers a cage (src/bosses/ossuary.js poses it: it has no clips,
  // and no tell or opening of its own raises them so). It never raises it while a fist lies where it fell, while it lies
  // in its heap or while an arm is in pieces. The answer weighs .8 of its blow: 40 at the pit, 19 through the 21 a hero of
@@ -264,6 +267,8 @@ function canStart(e,F){
  if(e.area==='hall')return /^idle2?$/.test(e.anim)&&!e.harmless&&!e.soul;
  if(e.area==='road')return e.state==='idle'&&!e.harmless&&!(e.braceCd>0)&&abs(F.dx(e))>72;
  if(e.area==='mirrors')return !/^(approach|recover|toGlass)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&abs(F.dx(e))>72&&!(e.ring&&e.ring.length)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
+ // the Chimera answers only while it waits (its idle and walk play then; its run is the charge), with none of its fire in the air
+ if(e.area==='menagerie')return neutral.test(e.anim)&&e.anim!=='run'&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
  return neutral.test(e.anim)&&!e.harmless
 }
 export function respond(e,F,rect){
