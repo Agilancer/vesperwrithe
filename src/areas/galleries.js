@@ -6,9 +6,6 @@ export const hasGallery = (id) => !!galleries[id];
 // The bays of a grown room's plate set by hand ([kind, centre column, row], as r.plateHand in src/plates.js), known
 // before its stair is planned, so the stair keeps off them.
 export const plateHands = {
-  // keep_97: the achievement (the helm, the shield and the crossed spears in their niche) between the window and the
-  // foot of the hatch stair, in place of the trinkets the bare wall was hung with
-  keep_97: { '0,0': [['window', 8, 23], ['rose', 17, 23]] },
 };
 export function fitGallery(r) {
   const design = galleries[r.id];
@@ -81,23 +78,6 @@ const galleries = {
     furnish(r, 'spears', 50, 18);
   },
 
-
-  // Keep. The window and the achievement set by hand (plateHands above) stand between the west wall and the hatch
-  // stair: the pilaster that framed the old bay stands back against the wall, clear of the window.
-  keep_97(r) {
-    for (const f of r.feats) if (f.k === 'col' && !f.post && f.x === 4 * TILE) f.x = 2 * TILE;
-  },
-
-  // Keep. The herald's walk connects the two crown niches.
-  keep_9b(r, ledge, prop) {
-    ledge(13, 17, 19, 'lion_bench');
-    ledge(28, 34, 11, 'minstrel_front');
-    r.feats = r.feats.filter(f => f.k !== 'feat4' && !(f.k === 'feat1' && f.x === 14.5 * TILE));
-    r.decoClear = (x, y, k) => k === 'pavise' && x >= 28 && x < 35;
-    for (const x of [13.5, 17.5]) r.feats.push({ k: 'col', x: x * TILE, y0: 19 * TILE, y1: 23 * TILE });
-    prop('bgobj/herald_stand', 31, 23, 0.34);
-    prop('charter_rack', 33, 11);
-  },
 
   // Spire. Take the high crossing above the bone pillar or stay on the aisle.
   spire_9x(r, ledge) {
