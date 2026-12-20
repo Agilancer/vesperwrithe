@@ -273,12 +273,14 @@ KINDS.sawcart = { draw: machine(80, 60, 40, 48, [
 // ---- Clockwork Owl: brass feathers on a frame, lamp eyes; it flaps (wings drawn at each beat, the primaries flexing
 // against the stroke) and drops on you talons first (tools/art/foes/_clockwork.mjs, the fourth pass). It rears up with
 // its wings high, its lamps flaring (the tell); stoops head down, wings folded, talons thrown forward; climbs away.
+const ODEAD = { w: -0.6, hot: -1, pitch: -84, dead: 1, claw: 0.2, lie: 1 };
 KINDS.clockowl = { draw: mach(owlFrame), anims: () => ({
   idle: { loop: true, frames: [[0.6, 0], [0.2, -1], [-0.6, 0], [0.2, 1]].map(([w, wv]) => f(5, { w, wv })) },
   walk: { loop: true, frames: [[0.8, 0], [0.3, -1], [-0.7, 0], [-0.2, 1]].map(([w, wv]) => f(4, { w, wv })) },
   dive: { loop: false, frames: [f(8, { w: 1, claw: 0, hot: 1, pitch: -10 }), f(10, { w: 1.1, claw: 0.2, hot: 2, pitch: -16 }), f(40, { w: -0.4, tuck: 1, claw: 1, hot: 2, pitch: 26 }, { hit: [-8, -22, 18, 22] }), f(10, { w: 0.6, claw: 0.6, hot: 1, pitch: -6, wv: 1 })] },
   hurt: { loop: false, frames: [f(3, { w: -1, hot: 2, pitch: -14 }), f(8, { w: 0.5, pitch: -4 })] },
-  death: { loop: false, frames: [f(4, { w: 1, hot: 2, pitch: -24, dead: 1 }, { ev: 'burst', pt: [0, -16] }), f(40, { w: -0.8, tuck: 1, hot: -1, pitch: 104, dead: 1, claw: 0.3 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { w: -0.8, tuck: 1, hot: -1, pitch: 104, dead: 1, claw: 0.3 }, { o: { dissolve: d } }))] },
+  // struck, it tumbles out of the air (the game holds the tumble while it falls) and lies on its back where it lands
+  death: { loop: false, frames: [f(4, { w: 1, hot: 2, pitch: -24, dead: 1 }, { ev: 'burst', pt: [0, -16] }), f(40, { w: -1, hot: -1, pitch: 140, dead: 1, claw: 0.4 }), ...[0.3, 0.55, 0.8].map((d) => f(5, ODEAD, { o: { dissolve: d } }))] },
 }) };
 
 // ---- Spark Coil: a Tesla coil that walks. Three jointed iron legs under a riveted drum (a port in it shows the spark

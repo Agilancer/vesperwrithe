@@ -51,6 +51,7 @@ const clearFloor = (Fr) => { for (let y = Fr.oy; y < Fr.h; y++) for (let x = 0; 
 // Pose: h (the lip's clearance), splay (the feet set wider), sw (the bell's lean, + forward: 3 deg a step), clap (the
 // clapper's swing, + forward), hot (0..2: the eye kindling; -1 out), tip (deg: fallen, the bell resting on the floor)
 const BELL = [[0, 14], [0.05, 13.7], [0.13, 12.2], [0.24, 10.6], [0.38, 9.6], [0.55, 9.2], [0.7, 9.1], [0.82, 8.6], [0.9, 7.5], [0.96, 5.6], [1, 3.4]], BH = 30;
+const BANDS = [[2, 5.4], [11.6, 17.6]], bandR = (t) => cr(BELL, t) + (BANDS.some(([a, b]) => t * BH >= a && t * BH < b) ? 0.8 : 0);   // the profile with its two raised bands
 const LBELL = nrm([0.55, 0.62, 0.56]), HBELL = nrm([0.55, 0.62, 1.56]);
 export function bellFrame(p) {
   const Fr = new Frame(90, 90, 45, 76), T = (q) => Fr.P(q), tilt = (p.sw || 0) * 3 + (p.tip || 0), hot = p.hot || 0, clap = p.clap || 0;
@@ -64,6 +65,9 @@ export function bellFrame(p) {
     const hip = B([far ? -1 : s * 6.4, -1.6]), sp = p.splay || 0;
     let foot = far ? [-1.4 - sp * 0.3, 0] : [s * (10 + sp), 0], bend = far ? -1 : s > 0 ? -1 : 1;
     if (p.tip) { foot = [hip[0] + 8 + (far ? 2 : s * 4), 0]; bend = far ? 1 : -1; }
+    // at the top of a hop the legs fold up under the lip
+    const fold = p.tip ? 0 : clamp(((p.h ?? 12) - 18.5) / 3.5, 0, 1);
+    if (fold) { const reach = ikp(hip, foot, 9.6, 10, bend).end; foot = [lerp(reach[0], hip[0] + (far ? 2 : s * 5), fold), lerp(reach[1], hip[1] + 6, fold)]; }
     const r = ikp(hip, foot, 9.6, 10, bend), Rm = IR;
     limb(L, T(hip), T(r.mid), 2.2, 1.8, Rm, far); limb(L, T(r.mid), T(r.end), 1.7, 1.2, Rm, far);
     stamp(L, ['bB', 'bb'], { b: GD[far ? 1 : 2], B: GD[far ? 2 : 3] }, R0(T(r.mid)), [1, 1]);
@@ -86,30 +90,28 @@ export function bellFrame(p) {
   });
   // the bell: a turned form, its normal from the profile; metal bands, the beads, the slit, the weeping green
   Fr.part((L) => {
-    const out = []; for (let i = 0; i <= 30; i++) { const t = i / 30; out.push([cr(BELL, t), -t * BH]); } for (let i = 30; i >= 0; i--) { const t = i / 30; out.push([-cr(BELL, t), -t * BH]); }
+    const out = []; for (let i = 0; i <= 60; i++) { const t = i / 60; out.push([bandR(t), -t * BH]); } for (let i = 60; i >= 0; i--) { const t = i / 60; out.push([-bandR(t), -t * BH]); }
     const m = shape(L, out.map(BT), false);
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
       if (!m.a(x, y)) continue;
-      const [lx, ly] = local(x + 0.5, y + 0.5), s = -ly, t = clamp(s / BH, 0, 1), r = cr(BELL, t), nx = clamp(lx / r, -1, 1), cz = Math.sqrt(Math.max(0, 1 - nx * nx));
+      const [lx, ly] = local(x + 0.5, y + 0.5), s = -ly, t = clamp(s / BH, 0, 1), r = bandR(t), nx = clamp(lx / r, -1, 1), cz = Math.sqrt(Math.max(0, 1 - nx * nx));
       const dr = (cr(BELL, clamp(t + 0.02, 0, 1)) - cr(BELL, clamp(t - 0.02, 0, 1))) / (0.04 * BH), k = 1 / Math.hypot(1, dr), nr = k, ns = -dr * k;
       const sc = turn([nr * nx, -ns], [0, 0], tilt), N = [sc[0], -sc[1], nr * cz];
       const diff = Math.max(0, N[0] * LBELL[0] + N[1] * LBELL[1] + N[2] * LBELL[2]), spec = Math.pow(Math.max(0, N[0] * HBELL[0] + N[1] * HBELL[1] + N[2] * HBELL[2]), 16);
       let v = -0.06 + 0.62 * diff + 0.9 * spec + (nx < -0.8 ? 0.16 : 0) - (nx > -0.62 && nx < -0.12 ? 0.1 : 0), i = Math.round(1 + v * 5);
-      // the beads: a lit row with its shadow under it; between the shoulder's two, the inscription band sunk
-      for (const s0 of [3.2, 24.2, 27.4]) { const ds = s - s0; if (Math.abs(ds) < 0.5) i += nx > -0.55 ? 1 : 0; else if (ds < -0.5 && ds >= -1.5) i -= 1; }
+      // the shoulder's beads: a lit row with its shadow under it, the inscription band sunk between them
+      for (const s0 of [24.2, 27.4]) { const ds = s - s0; if (Math.abs(ds) < 0.5) i += nx > -0.55 ? 1 : 0; else if (ds < -0.5 && ds >= -1.5) i -= 1; }
       if (s > 24.7 && s < 26.9) i -= 1;
+      // two raised bands, round the lip and round the waist: a lit top edge, a dark lower edge
+      for (const [b0, b1] of BANDS) { if (s >= b1 - 1 && s < b1) i += 1; else if (s >= b0 && s < b0 + 1) i -= 2; }
       i = clamp(i, 0, 6);
       let c = BZ[i];
       if (s < 0.9) c = BZ[nx > 0.82 ? 4 : nx > -0.3 ? 2 : 1];   // the lip's underside, its front corner caught by the light
-      // the eye: a slit cut in the waist toward him, its hood in shadow, its sill lit, the fire inside kindling
-      const ex = r * 0.3, ex1 = r * 0.86;
-      if (lx > ex && lx < ex1 && !p.tip) {
-        if (s >= 15 && s < 16) c = INK;
-        else if (s >= 12 && s < 15) { const mid = Math.abs(lx - (ex + ex1) / 2) < 1.3; c = hot < 0 ? (s >= 14 ? INK : EM[0]) : EM[clamp(2 + Math.round(hot) + (mid ? 1 : 0) + (s >= 14 ? -1 : s >= 13 ? 0 : -1), 1, 5)]; }
-        else if (s >= 11 && s < 12) c = BZ[clamp(i + 1, 0, 6)];
+      // the eye: a slit cut in the waist band toward him, dark, one row of the fire inside showing (kindling for the tell)
+      if (!p.tip && lx > 0.8 && lx < 8.8 && lx < r - 0.8) {
+        if (s >= 14.6 && s < 15.6) c = INK;
+        else if (s >= 13.6 && s < 14.6) c = hot < 0 ? EM[0] : EM[clamp(3 + Math.round(hot), 1, 5)];
       }
-      // the green weeping from the slit's front end down the waist
-      const vx = r * 0.62; if (!p.tip && lx >= vx && lx < vx + 2 && s > 6 && s < 11) c = VG[s > 8.6 ? 1 : 0];
       L.px(x, y, c);
     }
     // the stroke: the clapper meets the forward lip and it rings out there
@@ -124,16 +126,17 @@ export function bellFrame(p) {
 // air (the feet off the floor), smear [from, to] (deg: the blade's sweep), hip [x, y] (where the hips are, when it
 // falls), feet [[near], [far]] (where they stand then), crack, spring, snapped (the rod broken, the blade lying
 // ahead), bend (the knees' way, -1 up)
-// A foot's [x, lift] through the walk: four frames planted, going back 2 px a frame as the body goes on (adv 2), then
-// a quick high step forward, the other foot half a cycle behind
-const PG = [[3, 0], [1, 0], [-1, 0], [-3, 0], [-2.2, 2.6], [-0.2, 5], [1.8, 4.4], [2.8, 1.4]];
+// A foot's [x, lift] through the walk: planted four frames, going back 2 px a frame as the body goes on (adv 2); then
+// it lifts, passes the planted foot two frames on with its knee bent (3 px up), and reaches to plant again. The other
+// foot is half a cycle behind and plants where this one did, so every step is 8 px; the case dips a pixel on each plant.
+const PG = [[3, 0], [1, 0], [-1, 0], [-3, 0], [-2.6, 1.2], [-1.8, 2.6], [-0.6, 3], [1.4, 2]];
 export function pendFrame(p) {
   const Fr = new Frame(130, 150, 65, 132), T = (q) => Fr.P(q), g = p.g;
-  const bob = g === undefined ? 0 : (g % 4 === 1 || g % 4 === 2 ? -1 : 0);
+  const bob = g === undefined ? 0 : g % 4 === 0 ? 1 : 0;
   const hip = p.hip ? p.hip.slice() : [0, -58 + (p.dip || 0) + bob], lean = p.lean || 0;
   const Bd = (q) => { const r = turn(q, [0, 0], lean); return [hip[0] + r[0], hip[1] + r[1]]; }, BT = (q) => T(Bd(q));
   const feet = (near) => {
-    if (g !== undefined) { const [x, l] = PG[(g + (near ? 0 : 4)) % 8]; return [x + (near ? 1.4 : -1.4), -l]; }
+    if (g !== undefined) { const [x, l] = PG[(g + (near ? 0 : 4)) % 8]; return [x + 1.5, -l]; }
     const st = p.step || 0, air = p.air ? 3 : 0;
     if (p.feet) return p.feet[near ? 0 : 1];
     return [(near ? 1.4 : -1.4) + (near ? st : -st) * 5, -air];
@@ -226,15 +229,16 @@ export function pendFrame(p) {
 // ------------------------------------------------------------------------------------------------ the Clockwork Owl
 // Pose: w (the wings' beat: 1 up .. -1 down), wv (+1 coming up, -1 going down: the primaries flex against it), tuck
 // (the wings folded back for the stoop), claw (0 tucked .. 1 thrown forward and open), pitch (deg, + head down), hot
-// (the lamps: 0 .. 2, -1 out), dead (a spring sprung, the head lolled)
+// (the lamps: 0 .. 2, -1 out), dead (a spring sprung, the head lolled), lie (fallen: resting on the floor)
 export function owlFrame(p) {
   const Fr = new Frame(90, 80, 45, 50), T = (q) => Fr.P(q), w = p.w ?? 0, tuck = p.tuck || 0, pitch = p.pitch || 0, hot = p.hot ?? 0;
-  const c0 = [0, -14 + Math.round(w * 0.8)];
+  const c0 = p.lie ? [0, -7] : [0, -14 + Math.round(w * 0.8)];
   const O = (q) => { const r = turn(q, [0, 0], pitch); return [c0[0] + r[0], c0[1] + r[1]]; }, OT = (q) => T(O(q));
   const plate = (L, pts, Rm, lo, hi) => { const m = shape(L, taper(pts.map((q) => [...OT([q[0], q[1]]), q[2]]), 3), false); model(L, m, Rm, { lo, hi, depth: 0.6, blur: 0, rim: hi > 3 ? 1 : 0, amb: 0.3 }); return m; };
   // a wing: the arm from the shoulder, primaries fanned from the wrist toward the tail, secondaries along the arm
   const wing = (far) => {
-    const sh = far ? [-0.4, -6.6] : [-2.6, -4.4], lo = far ? 1 : 2, hi = far ? 3 : 4;
+    // raised, its back is to the light's far side: a step darker than the body, so it comes off it
+    const up = w > 0.15 && !tuck ? 1 : 0, sh = far ? [-0.4, -6.6] : [-2.6, -4.4], lo = (far ? 1 : 2) - up, hi = (far ? 3 : 4) - up;
     let e = rad(w * 64), arm = 7; if (tuck) { e = rad(14); arm = 6; }
     const d = [-Math.cos(e), -Math.sin(e)], wr = add(sh, d, arm), th = Math.atan2(d[1], d[0]);
     // the trailing edge: toward the back as the wing rises, toward the back as it falls; flexed against the stroke
@@ -263,10 +267,16 @@ export function owlFrame(p) {
   Fr.part((L) => {
     const m = shape(L, [[6, -4], [6.8, 1], [5.2, 6], [1.2, 8.8], [-3.6, 8.4], [-6.4, 4.6], [-7, -0.6], [-5.6, -5.8], [-1.4, -8], [3.4, -7.4]].map(OT));
     model(L, m, BR, { lo: 1, hi: 4, depth: 0.85, blur: 1, rim: 1, amb: 0.24, gamma: 1.2 });
-    // the breast's plate seams: three bands across its front, each a step down the tone it crosses, lit over it
-    for (const ry of [-1.6, 1.8, 5.2]) { const pts = [[-0.6, ry + 0.8], [2.4, ry], [7, ry - 0.8]].map(OT), on = (x, y) => m.a(x, y) && m.a(x + 1, y) && m.a(x, y + 1);
-      trace(L, pts, (x, y) => { step(L, x, y, BR, -1); return L.get(x, y); }, { only: on }); }
+    // the belly a step lighter, laid with rows of small dark chevrons (its feathers)
+    const bc = [2.6, 2.6];
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { if (!m.a(x, y)) continue; const q = turn([x + 0.5 - Fr.ox - c0[0], y + 0.5 - Fr.oy - c0[1]], [0, 0], -pitch); if (((q[0] - bc[0]) / 3.9) ** 2 + ((q[1] - bc[1]) / 5.4) ** 2 < 1) step(L, x, y, BR, 1); }
+    for (const [ry, xs] of [[-0.6, [1.4, 4.4]], [2.4, [0, 3, 6]], [5.4, [1.6, 4.4]]]) for (const rx of xs) {
+      const q = R0(OT([rx, ry])); if (!m.a(q[0] - 1, q[1]) || !m.a(q[0] + 1, q[1]) || !m.a(q[0], q[1] + 1)) continue;
+      for (const [dx, dy] of [[-1, 0], [0, 1], [1, 0]]) L.px(q[0] + dx, q[1] + dy, BR[1]);
+    }
   }, { sep: INK });
+  // its winding key, brass, in its back
+  Fr.part((L) => { const a = OT([-6.2, -0.6]), b = OT([-8.4, -1.2]); trace(L, [a, b], GD[2]); stamp(L, ['gGg', 'g.G', 'ggg'], { g: GD[2], G: GD[3] }, R0(OT([-9.8, -1.4])), [1, 1]); }, { sep: INK });
   Fr.part((L) => foot(L, false), { sep: INK });
   // the head, turned to him: horn tufts, the facial disc ruffed at its back edge, two lamps, the hooked beak
   Fr.part((L) => {
@@ -274,14 +284,16 @@ export function owlFrame(p) {
     const head = shape(L, [[8, -11], [7.4, -7.6], [4.6, -5.4], [0, -5], [-4, -6.2], [-5.6, -9.6], [-5, -14], [-1.6, -16.4], [3.6, -16.2], [7, -14]].map((q) => OT([q[0] + hc[0] - 1.6, q[1] + hc[1] + 11])));
     const tufts = [[[-4.4, -13.8], [-5, -17.6], [-2.6, -15.4]], [[3, -15.8], [4.6, -18.4], [5.8, -14.8]]].map((tri) => shape(L, tri.map((q) => OT([q[0] + hc[0] - 1.6, q[1] + hc[1] + 11])), false));
     const m = union(head, ...tufts); model(L, m, BR, { lo: 1, hi: 4, depth: 0.85, blur: 1, rim: 1, amb: 0.24, gamma: 1.2 });
-    const dc = OT([hc[0] + 2.6, hc[1] + 0.3]);
-    L.ellipse(dc[0], dc[1], 4.4, 5, (x, y, a, b) => (!m.a(x, y) ? 0 : a * a + b * b > 0.6 && a < 0.4 ? BR[1] : BR[a - b > 0.6 ? 4 : 3]));
-    const lamp = (q, rows) => stamp(L, rows, { r: IR[1], E: hot < 0 ? EM[1] : [EM[5], FL[2], FL[3]][clamp(Math.round(hot), 0, 2)], e: hot < 0 ? EM[0] : [EM[4], EM[5], FL[2]][clamp(Math.round(hot), 0, 2)] }, R0(OT(q)), [1, 1]);
-    lamp([hc[0] + 0.6, hc[1] - 0.6], ['.rr', 'rEr', 'rer', '.rr']);
-    lamp([hc[0] + 4, hc[1] - 0.8], ['.rrr.', 'rEEer', 'rEeer', 'reeer', '.rrr.']);
-    stamp(L, ['gG', 'gg', '.g'], { g: GD[2], G: GD[3] }, R0(OT([hc[0] + 4.6, hc[1] + 1.8])), [0, 0]);
+    // the facial disc: a step lighter than the head, ringed by a dark rim; two round lamps with dark pupils, the beak
+    // between them
+    const dc = R0(OT([hc[0] + 1.8, hc[1] + 0.4]));
+    L.ellipse(dc[0] + 0.5, dc[1] + 0.5, 5.4, 5, (x, y, a, b) => (!m.a(x, y) ? 0 : a * a + b * b > 0.66 ? BR[1] : BR[b > 0.45 && a < 0 ? 3 : 4]));
+    const pal = { E: hot < 0 ? EM[1] : [EM[5], FL[2], FL[3]][clamp(Math.round(hot), 0, 2)], e: hot < 0 ? EM[0] : [EM[4], EM[5], FL[2]][clamp(Math.round(hot), 0, 2)], k: INK };
+    for (const ex of [-3, 2]) stamp(L, ['eEe', 'EkE', 'eEe'], pal, [dc[0] + ex, dc[1] - 1], [0, 1]);
+    stamp(L, ['Gg', 'gg', '.g'], { g: GD[2], G: GD[3] }, [dc[0] + 1, dc[1]], [1, 0]);
   }, { sep: INK });
   wing(false);
   if (p.dead) Fr.part((L) => spring(L, OT([-5.4, -4]), 4, 1));
+  if (p.lie) clearFloor(Fr);
   Fr.finish(); return Fr;
 }

@@ -33,13 +33,14 @@ function forks(k, c, lvl, seed) {
 }
 export function jellyDraw(k, p) {
   const c = [0, -(p.y ?? 36)], ph = p.ph || 0, chg = p.chg || 0, pu = p.pu || 0, torn = p.torn || 0, T = (q) => k.P(q);
-  const w = (10.5 + pu * 0.7) * (1 + torn * 0.12), h = (12.5 - pu * 0.6) * (1 - torn * 0.4), base = 3.4 + torn * 2.5;
+  const sq = p.sq || 0, sp = p.sp ?? 1, spp = p.spp ?? sp;   // the squeeze (the bell clenched narrow and tall); the threads' spread at the root and, a frame late, at the tip
+  const w = (10.5 + pu * 0.7 - sq) * (1 + torn * 0.12), h = (12.5 - pu * 0.6 + sq * 1.6) * (1 - torn * 0.4), base = 3.4 + torn * 2.5;
   const prev = ph - 0.25;   // the filaments follow the pulse a quarter of a beat behind
   const straight = chg >= 1.15 || p.fired ? 1 : 0;
   // the filaments: six fine threads from under the margin, each with its own sway; the far three a step darker
   const thread = (j, far) => (L) => {
-    const x0 = -w * 0.78 + j * (w * 1.56 / 5), b = add(c, [x0, base + 0.6]), len = (21 + ((j * 7) % 5) * 1.6) * (1 - torn * 0.25), pts = [];
-    for (let i = 0; i <= 8; i++) { const t = i / 8, sw = straight ? 0 : S(prev + j * 0.17 - t * 0.55) * 2.4 * t + (torn ? S(j * 0.3 + t) * 3 * t : 0); pts.push(T(add(b, [sw + (j - 2.5) * t * 0.5 * (1 - straight), t * len]))); }
+    const x0 = -w * 0.78 + j * (w * 1.56 / 5), b = add(c, [x0 * sp, base + 0.6]), len = (21 + ((j * 7) % 5) * 1.6) * (1 - torn * 0.25), pts = [];
+    for (let i = 0; i <= 8; i++) { const t = i / 8, sw = straight ? 0 : S(prev + j * 0.17 - t * 0.55) * 2.4 * t + (torn ? S(j * 0.3 + t) * 3 * t : 0); pts.push(T(add(b, [sw + (j - 2.5) * t * 0.5 * (1 - straight) + x0 * (spp - sp) * t, t * len]))); }
     trace(L, pts.slice(0, 3), far ? SM[2] : JE[2]);
     trace(L, pts.slice(2), far ? SM[2] : (j & 1 ? JE[2] : JE[3]));
     if (!far) trace(L, [add(pts[0], [1, 0]), add(pts[1], [1, 0])], JE[1]);   // the root a pixel thicker on its shade side
@@ -52,7 +53,8 @@ export function jellyDraw(k, p) {
   // the oral arms: three frilled curtains under the bell, darker, with streaks of rain down them
   k.part(() => {
     const L = k.L;
-    for (const [j, x] of [[0, -2.6], [1, 2.8]]) {
+    for (const [j, x0] of [[0, -2.6], [1, 2.8]]) {
+      const x = x0 * sp;
       const len = (9 + j * 1.5) * (1 - torn * 0.3), spine = [];
       for (let i = 0; i <= 4; i++) { const t = i / 4, sw = straight ? 0 : S(prev + j * 0.3 - t * 0.4) * 1.8 * t; spine.push([x + sw, c[1] + base + t * len, (1.0 + Math.sin(t * Math.PI) * 1.0 + (i & 1) * 0.5) * (1 - torn * 0.2)]); }
       const m = shape(L, taper(spine).map(T), false);
@@ -96,7 +98,9 @@ export function jellyDraw(k, p) {
   if (p.rain) k.part(() => { for (let j = 0; j < 7; j++) { const x = -w * 0.8 + j * w * 0.27, y0 = c[1] + base + 3 + ((j * 5) % 7), l = 3 + (j % 3); trace(k.L, [T([x, y0]), T([x - 0.6, y0 + l])], j & 1 ? GA[3] : GA[2]); } });
 }
 export const jellyAnims = (fr, fade, cycle) => {
-  const dr = cycle(4, 9, (t) => ({ ph: t, pu: Math.max(0, S(t)) * 1.5, y: 36 + S(t) }));
+  // a beat: it clenches narrow and tall and rises (the threads bunch at the root, their tips a frame behind), opens
+  // again, then relaxes wide and flat and sinks
+  const dr = [fr(9, { ph: 0, y: 36, sp: 1, spp: 1.12 }), fr(9, { ph: 0.25, sq: 1, y: 37, sp: 0.62, spp: 1 }), fr(9, { ph: 0.5, y: 36, sp: 1, spp: 0.62 }), fr(9, { ph: 0.75, pu: 1.6, y: 35, sp: 1.12, spp: 1 })];
   return {
     move: { loop: true, frames: dr }, idle: { loop: true, frames: dr },
     // the forks kindle and grow, the tips spark; the threads draw down lit; it clenches and the light goes out of it

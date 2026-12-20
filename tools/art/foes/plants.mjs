@@ -29,7 +29,7 @@ const soil = (L, T, w, h = 3) => ball(L, T([0, 0]), w, h, EARTH, { bias: 0.3, pa
 
 // ------------------------------------------------------------------------------------------------ the mandrake
 // drawn with the craft in _garden.mjs (drawMandrake): a pale forked root with a face under a rosette of crinkled leaves
-const mandrake = { size: [70, 80, 35, 64], base: { up: 0, mouth: 0, shake: 0, sway: 0 }, draw: (F, p) => drawMandrake(F, p) };
+const mandrake = { size: [120, 80, 66, 64], base: { up: 0, mouth: 0, shake: 0, sway: 0 }, draw: (F, p) => drawMandrake(F, p) };
 mandrake.anims = mandrakeAnims();
 
 // ------------------------------------------------------------------------------------------------ the snapjaw lily
