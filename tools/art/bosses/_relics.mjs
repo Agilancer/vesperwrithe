@@ -272,16 +272,6 @@ const wardrobe={
   const C=n.startsWith('vert')?sea:n.startsWith('red')?red:n.startsWith('sable')?steel:violet;
   plume(-6,-8,-17,10,6*t,C);jewel(-6,-5,3,gold);
   fold(C,5,[[-7,5],[-16,9],[-21,17+t*5],[-24-t*9,31+c*3]])
- }},
- spire:{at:at('head'),paint({inset,line,fold},t,c){
-  for(let j=0;j<3;j++){
-   line(gold[2],-9+j*6,-7,-11+j*7,-17+j%2*4)
-  }
-  for(const d of [-1,1])for(let i=0;i<3;i++){
-   const x=d*(12+i),y=-12-i*4;
-   for(let u=-3;u<=2;u++)inset(violet[2],x+d*u,y+(u===0?1:u===2?-1:0))
-  }
-  fold(violet,6,[[-9,9],[-21,15],[-32-t*6,30],[-42-t*14,42+c*4]],gold)
  }}
 };
 wardrobe.tanners2=wardrobe.tanners;
