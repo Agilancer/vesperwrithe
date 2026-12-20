@@ -122,15 +122,12 @@ const LORD = (e) => !!e.boss;
 // strongest bite laid on it while it is fed: a weak tick after a big blow never lowers it.
 // ---- two afflictions meeting. Returns the name of what happened, or null. The damage is by the blow (p), never by a share
 // of the foe's life, so a lord's fight keeps its numbers. `MEETS` is what the book says of each affliction.
-export const MEETS = {
-  burn: 'FROST: SCALD. VENOM: IGNITE.', frost: 'FIRE: SCALD.', shock: 'ON THE CHILLED: CONDUCT.', quake: 'ON STONE: SUNDER.', radiance: 'ON THE CURSED: PURGE.',
-  gust: 'FIRE: WILDFIRE. VENOM: MIASMA.', poison: 'FIRE: IGNITE.', curse: 'RADIANCE PURGES IT.', stone: 'A QUAKE SUNDERS IT.',
-};
+export const MEETS = { burn: 'FROST, VENOM', frost: 'FIRE', shock: 'THE CHILLED', quake: 'STONE', radiance: 'THE CURSED', gust: 'FIRE, VENOM', poison: 'FIRE', curse: 'RADIANCE', stone: 'A QUAKE' };
 const near = (e, x, y, r) => G.enemies.filter((z) => { if (z === e || !alive(z)) return false; const zb = boxOf(z); return Math.hypot(zb[0] + zb[2] / 2 - x, zb[1] + zb[3] / 2 - y) < r; });
 const meet = (x, y, a1, a2, name, top = y - 26) => { (G.meets || (G.meets = [])).push({ x, y, a1, a2, t: 0 }); number(x, top - 20, name, RAMP[a1][4], true);   // (its name stands clear over the figure the blow throws up)
   G.shake = Math.max(G.shake, 4); G.freeze = Math.max(G.freeze || 0, 3); };
 function react(e, a, aff, p, b, mx, my) {
-  if ((a.metAt || 0) > G.tick) return null;
+  if ((a.metAt || 0) > G.tick || (G.metTick || -99) + 10 > G.tick) return null;   // (one meeting a blow: a swing through three of them sets off the first)
   const cold = a.frozen > 0 || (a.chill || 0) >= 30, grey = a.stoned > 0 || (a.grey || 0) >= 40, dead = isUndead(e);
   const hit = (z, d, col) => hurt(z, Math.max(1, Math.round(d)), mx, my - 30, { soft: true, quiet: true, col, big: true });
   let name = null;
@@ -163,7 +160,7 @@ function react(e, a, aff, p, b, mx, my) {
     name = 'MIASMA'; meet(mx, my, 'poison', 'gust', name, b[1]); sfx('swingHeavy');
     hazard(mx, b[1] + b[3], 'poison', Math.max(1, a.poison.dmg * a.poison.n), { life: 200, w: 76, kind: 'cloud' }); burst('poison', mx, my, 12, 14);
   }
-  if (name) a.metAt = G.tick + 90;
+  if (name) { a.metAt = G.tick + 90; G.metTick = G.tick; }
   return name;
 }
 export function afflict(e, aff, pow, o = {}) {
