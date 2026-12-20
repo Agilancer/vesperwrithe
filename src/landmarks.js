@@ -160,22 +160,26 @@ export function furnish(g,r,sx,opacity) {
     }
     const bottom = y+368, center = x+320;
     if (r.grandStair) {
+      // (src/castle.js grandStair: the flights zigzag up the near half of the bay; the far half carries a gallery on
+      // each floor over the first, row 11 of the cell. A floor's glass hangs over its gallery, its sill two rows up,
+      // where no flight crosses it, clear of the crown niche over the first flight's head; a standard opposite.)
+      const flip=r.grandStair==='W', side=(u,w)=>x+(flip?640-u-w:u);
       if(j===0&&high){
         strip(center-80,bottom-256,320,160,256);sill(center,bottom);
       }else if(j===0) {
-        // Corbelled niche. Its return dies into the wall behind the stairs.
+        // Corbelled niche, three rows up off the head of the first flight. Its return dies into the wall behind the stairs.
+        const foot=bottom-48;
         for(let n=0;n<9;n++){
           const w=190-18*n;g.fillStyle=n%2?'#211323':'#341f33';
-          g.fillRect(center-sx-w/2,bottom+n*6,w,6);
+          g.fillRect(center-sx-w/2,foot+n*6,w,6);
         }
-        strip(center-160,bottom-288,0,320,288);
+        strip(center-160,foot-288,0,320,288);
       }
-      else {strip(center-80,bottom-256,(j+(high?0:1))%2?480:320,160,256);if(high)sill(center,bottom);}
+      else {const gx=side(high?416:464,160),gy=y+144;strip(gx,gy-256,(j+(high?0:1))%2?480:320,160,256);if(high)sill(gx+80,gy);}
       if(!high||j===0)strip(x+60,y+30,j%2?832:736,96,202);
-      else if(j%2)strip(x+56,y+10,832,96,202);
+      else if(j%2)strip(side(56,96),y+10,832,96,202);
       if(j===0)strip(x+475,y+30,736,96,202);
       if(j>0) {
-        const flip=r.grandStair==='W';
         const flight=(u,v,right)=>{
           const a=(flip?39-u:u)*16-sx, b=v*16;
           g.drawImage(p.im,(right!==flip)?968:936,288,16,70,a,b-42,16,70);
