@@ -78,18 +78,6 @@ const galleries = {
     furnish(r, 'spears', 50, 18);
   },
 
-  // Oubliette. Pass the cage lift and the broken ledge to the grate.
-  oubliette_8v(r, ledge, prop) {
-    clearSteps(r, 5, 20);
-    ledge(21, 28, 19, 'drainsill');
-    ledge(13, 18, 14, 'rubbleshelf');
-    ledge(19, 25, 8, 'hatchleaf');
-    r.decoClear = (x, y) => x >= 17 && x <= 27 && y >= 8;
-    prop('bgobj/cage_lift', 22, 23, 0.38);
-    prop('shelf_bowls', 15, 14);
-    stand(r, 'mold', 66);
-  },
-  oubliette_8r(r) { stand(r, 'mold', 28); },
 
   // Spire. Take the high crossing above the bone pillar or stay on the aisle.
   spire_9x(r, ledge) {
