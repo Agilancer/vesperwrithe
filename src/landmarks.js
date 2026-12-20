@@ -22,6 +22,7 @@ const open = r => r.outdoor || (r.par?.length && !r.fog && !r.walls?.length);
 const phase = id => [...id].reduce((v,c) => (v*31 + c.charCodeAt(0)) >>> 0, 0);
 const exposed = r => ['ramparts_7v','ramparts_7y','ramparts_7z','ramparts_88','ramparts_8h'].includes(r.id);
 export function skyline(g,r,w,h,cx,cy) {
+  if (r.noPlate) return;   // the room editor has taken this room's landmark plate away (src/roomedits.js look.plate)
   const scene=commissions[r.theme]?.[10];
   if(scene)prepared(r);
   const p = plates.get(r.theme);
@@ -50,6 +51,7 @@ export function skyline(g,r,w,h,cx,cy) {
 }
 // Hide small wall decorations that otherwise land on a mural or drape.
 export function overlaps(r,x,y) {
+  if (r.noPlate) return false;
   if (!commissions[r.theme] || open(r) || r.inner ) return false;
   const u = x%640, m = bayOf(r,Math.floor(x/640),Math.floor(y/400));
   if(y%400<60)return (m===0||m===3)&&Math.abs(u-320)<64;
@@ -92,6 +94,7 @@ function bayOf(r,i,j) {
   return (choice===1||choice===4) && (r.kind==='warp'||r.kind==='save'||r.kind==='relic'||i>0) ? 0:choice;
 }
 export function furnish(g,r,sx,opacity) {
+  if (r.noPlate) return;
   const p = plates.get(r.theme);
   if (!p?.done || !p.im) return;
   const seed = phase(r.id);
@@ -283,6 +286,7 @@ export function furnish(g,r,sx,opacity) {
 // These four original maps are painted as long strips. Draw the new objects
 // between the existing backdrop and terrain so pickups stay in front.
 export function thresholds(g,r,cx,cy){
+  if (r.noPlate) return;
   const detail=commissions[r.theme]?.[10];
   if(!detail||!prepared(r))return;
   const p=plates.get(r.theme);if(!p.im)return;

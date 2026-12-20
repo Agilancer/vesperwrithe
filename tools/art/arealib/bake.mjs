@@ -18,3 +18,6 @@ for (const g of Object.keys(GROUPS)) { const items = await load(g); manifest.gro
     img.save(`${out}/${g}/${it.k}.png`); manifest.groups[g][it.k] = meta; }
   console.log(g, items.length); }
 fs.writeFileSync(`${out}/manifest.json`, JSON.stringify(manifest, null, 1));
+// the index of the areas that have a library (assets/libraries.json): the room editor offers these and asks for no other
+// manifest (a missing one would be a 404 in the page)
+if (out === `assets/${area}`) { const libs = fs.readdirSync('assets').filter((d) => fs.existsSync(`assets/${d}/manifest.json`)).sort(); fs.writeFileSync('assets/libraries.json', JSON.stringify(libs) + '\n'); }
