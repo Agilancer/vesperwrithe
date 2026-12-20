@@ -5,9 +5,9 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
-### Five castle wings laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+### Six castle wings laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
 The Thorn Conservatory (`src/areas/conservatory.js`), the Menagerie (`menagerie.js`), the Gallery of Mirrors
-(`mirrors.js`), the Foundry (`foundry.js`) and the Oubliette (`oubliette.js`), each laid out the Cloister's way (`kit(r)`,
+(`mirrors.js`), the Foundry (`foundry.js`), the Oubliette (`oubliette.js`) and the Castle Keep (`keep.js`), each laid out the Cloister's way (`kit(r)`,
 the area's own library, `DESIGNED` and `PLANS` in `src/areas/index.js`, its `galleries.js` entries gone) and passed by
 both critics. Every way in was traced standing still at 60 HP after the garrison filled the room (first blow 4 s or
 later); foes were moved and `r.calm` boxes widened, never thinned.
@@ -26,6 +26,11 @@ later); foes were moved and `r.calm` boxes widened, never thinned.
   two flat screens of glass bays.
 * **The Foundry**: 6d and 6h share one flight at the same x with 6g between; the toll in 6j may set its trickle about
   7 tiles from him; the closest calls are 6f's doors and 6h east (4.75 s).
+* **The Castle Keep**: its turret stairs turn at landings four tiles deep (`turnW`/`turnE`), so no flight crosses
+  another, and every flight on the way to the Seneschal is walked onto; doors off the main way stand on corbels a hop
+  from a flight. Left over: from 98's lower floor the way back to 97 is a drop through the landing onto the door's step
+  (not one of the wing's ways back); 96's flight to the wayring's deck reads ledge; 9c's grand stair (51,47) reads ledge;
+  the 11/10 turn repeats in 96, 9e and 9i; the battlement walk and the leads are six screens with one change of level.
 * **The Oubliette**: 8p's top storey wants one thing to do; its debuts, scenarios and the pacing to the Gaoler were judged
   before the pools went in and want one more look in play.
 
