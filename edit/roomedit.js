@@ -1,107 +1,202 @@
-// The room editor: any room of the castle and the city, drawn by the game's own painter (src/world.js composeRoom,
-// src/areakit.js), with what stands in it laid over it to be picked up and moved: the pieces of an area's library (from
-// any area), the foes' places, and the things (chests, candles, signs, shrines, vessels). The collision grid, the doors
-// and the plan are never touched. Work stays in the page (and localStorage) until Save, which downloads every edited
-// room as one .json; `node tools/room_import.mjs <file>` writes it into src/roomedits.js (docs/ROOM_EDITOR.md).
-import { loadArt, ART, draw, need, canvasOf } from '../src/assets.js';
-import { G } from '../src/state.js';
+// The room editor (docs/ROOM_EDITOR.md): any room of the game, drawn by the game's own painter (src/world.js composeRoom,
+// src/areakit.js), worked on in three ways, on the keys 1, 2 and 3 (never "/" or "'", which browsers keep for find):
+//   1 · what stands in it: pieces of any area's library; the scenery the room was built or grown with (set pieces,
+//       furnishings, columns, the area's own props, the Gallowswood's ground, scaffold poles); the foes (their fixed places,
+//       and those the seed stands along the room's zones); the things (chests, candles, signs, shrines, vessels, sentries).
+//       Each can be picked, moved, flipped, layered, copied and deleted, and new ones set down.
+//   2 · its collision: air, masonry, ledges and stairs, painted cell by cell, in boxes or by flood.
+//   3 · its background: the back wall (the tileset's, none, or a library's region by region), the bands of architecture on
+//       it, the layers behind the room, its air, the landmark plate, its earth and its moon.
+// Work stays in the page (and localStorage) until Save (a .json for `node tools/room_import.mjs`) or Publish (GitHub): both
+// write into src/roomedits.js, which the game lays over each room once its code has built it. A room painted whole (the
+// road, the hall, the library, Bellmourn, the city's gate) keeps its baked picture: its foes, things and collision can be
+// edited. The doorways and the plan are never touched.
+import { loadArt, ART, draw, need, canvasOf, atlasMeta } from '../src/assets.js';
+import { G, clamp } from '../src/state.js';
 import { ROOMS, TILE, T } from '../src/rooms.js';
 import { AREA } from '../src/castle.js';
 import '../src/town.js';
 import '../src/phobos.js';
 import '../src/woods.js';
-import { composeRoom, drawSky } from '../src/world.js';
-import { kitReady, kitPic, drawKitSky } from '../src/areakit.js';
+import { composeRoom, drawSky, decoList } from '../src/world.js';
+import { kitReady, kitPic, sref } from '../src/areakit.js';
+import { prepared } from '../src/landmarks.js';
 import { KINDS, FAMILIES } from '../src/foes/index.js';
-import '../src/enemies.js';   // before foes.js, as the game loads them (they import each other)
+import { zoneSlots } from '../src/enemies.js';   // before foes.js, as the game loads them (they import each other)
 import { atlasOf } from '../src/foes.js';
 import { WEAPONS } from '../src/arms.js';
-import { EDITS, EDIT_KEYS, LIVE_KEY } from '../src/roomedits.js';
+import { EDITS, EDIT_KEYS, LIVE_KEY, LOOK_KEYS, applyEdits, printOf, setTiles, setLook, runsOf } from '../src/roomedits.js';
+import { FORMAT, VERSION, EDITS_PATH, BAKED_KEYS, areasOf, checkRooms, readEdits, mergeEdits, writeEdits } from './io.js';
 
-import { FORMAT, VERSION, EDITS_PATH, areasOf, checkRooms, readEdits, mergeEdits, writeEdits } from './io.js';
-const STORE = 'vesperwrithe-roomedit-v1', GH_STORE = 'vesperwrithe-roomedit-gh';
+const STORE = 'vesperwrithe-roomedit-v1', GH_STORE = 'vesperwrithe-roomedit-gh', CLIP = 'vesperwrithe-roomedit-clip';
 const $ = (id) => document.getElementById(id);
-const clone = (o) => JSON.parse(JSON.stringify(o));
+const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const PROP_GROUPS = (g) => !['surfaces', 'parallax', 'plats'].includes(g);
 const ZOMBIES = ['walker', 'mourner', 'guard'];
+const POLE = ['#30222a', '#8a6a4a', '#5c423e', '#30222a'];   // a scaffold standard's colours (src/areakit.js)
+const SCENERY = ['feats', 'deco', 'over', 'poles'];
+const MOVABLE = ['props', 'spawns', 'ghosts', 'ents', ...SCENERY];
+const LAYERS = { props: ['back', 'mid', 'front'], feats: ['back', 'over', 'front'], deco: ['back', 'front'] };
 
 // ---------------------------------------------------------------- the work: edited rooms, by id
-// WORK[id] = { base, props?, par?, bands?, spawns?, ents? }: a room the editor has touched, the lists that differ from its code
+// WORK[id] = { base, ...keys }: a room the editor has touched, each key (src/roomedits.js EDIT_KEYS) that differs from its code
 let WORK = {};
 try { WORK = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { WORK = {}; }
-{ const same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null); let drop = false;
-  for (const id of Object.keys(WORK)) { const w = WORK[id] || {}, E = EDITS[id]; if (E ? EDIT_KEYS.every((k) => same(w[k], E[k])) : !EDIT_KEYS.some((k) => w[k])) { delete WORK[id]; drop = true; } }
+{ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null); let drop = false;
+  for (const id of Object.keys(WORK)) { const w = WORK[id] || {}, E = EDITS[id]; if (E ? EDIT_KEYS.every((k) => same(w[k], E[k])) : !EDIT_KEYS.some((k) => w[k] != null)) { delete WORK[id]; drop = true; } }
   if (drop) try { localStorage.setItem(STORE, JSON.stringify(WORK)); } catch (e) { /* */ } }
-const S = { room: null, sel: [], place: null, zoom: 2, cx: 0, cy: 0, drag: null, pan: null, hover: null, undo: [], redo: [], space: false, mouse: [0, 0], dirty: true };
-const libs = {};   // area -> { groups } (manifest), loaded on demand
+const S = { mode: 'obj', room: null, sel: [], place: null, zoom: 2, cx: 0, cy: 0, drag: null, ldrag: null, pan: null, hover: null, undo: [], redo: [], space: false, mouse: [0, 0], dirty: true,
+  take: { pieces: true, scenery: true, foes: true, things: true }, tile: { t: T.SOLID, tool: 'brush', size: 1 }, stroke: null, ghosts: null, decoV: null, bgPic: null, bgNew: null };
+
+// ---------------------------------------------------------------- the areas' libraries (assets/<area>/manifest.json)
+let LIBS = [];   // the areas that have one (assets/libraries.json, written by tools/art/arealib/bake.mjs)
+const libs = {};
 function lib(area) {
   if (libs[area]) return libs[area];
+  if (!LIBS.includes(area)) return (libs[area] = { groups: {}, none: true, wait: Promise.resolve() });   // no library: nothing asked for (it would only be a 404)
   const L = (libs[area] = { groups: null, wait: fetch(`assets/${area}/manifest.json`).then((r) => (r.ok ? r.json() : { groups: {} })).then((m) => { L.groups = m.groups || {}; }).catch(() => { L.groups = {}; }) });
   return L;
 }
+let allWait = null;
+const allLibs = () => (allWait ||= Promise.all(LIBS.map((a) => lib(a).wait)));
 const split = (ref, area) => { const i = ref.indexOf(':'), a = i < 0 ? area : ref.slice(0, i), [g, k] = (i < 0 ? ref : ref.slice(i + 1)).split('/'); return [a, g, k]; };
 const metaOf = (ref) => { const [a, g, k] = split(ref, S.room.theme), L = lib(a); return L.groups && L.groups[g] ? L.groups[g][k] || null : null; };
-const sameL = (a, b) => JSON.stringify(a && a.length ? a : []) === JSON.stringify(b && b.length ? b : []);
+// the areas a room's back wall, bands, layers and skin are taken from ('area:key')
+const refAreas = (r) => [...(r.walls || []), ...(r.bands || []), ...(r.par || [])].map((q) => q.k).concat(Object.values(r.skin || {})).filter((k) => typeof k === 'string' && k.includes(':')).map((k) => k.split(':')[0]);
 
+// ---------------------------------------------------------------- a room's edit: what differs from what its code built
+const keysOf = (r) => (r.gen ? EDIT_KEYS : BAKED_KEYS);   // a room painted whole: only its foes, things and collision
+const sameL = (a, b) => JSON.stringify(a && a.length ? a : []) === JSON.stringify(b && b.length ? b : []);
+const sameV = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+// the look as edited, less what is as the code made it
+function lookEdit(r) {
+  const L = r.look, C = r.codeLook || {}, o = {}; if (!L) return null;
+  for (const k of LOOK_KEYS) { if (!(k in L)) continue;
+    if (k === 'skin') { const s = {}; for (const [q, v] of Object.entries(L.skin || {})) if (!sameV(v, (C.skin || {})[q])) s[q] = v; if (Object.keys(s).length) o.skin = s; }
+    else if (!sameV(L[k], C[k])) o[k] = L[k]; }
+  return Object.keys(o).length ? o : null;
+}
+function stateOf(r) {
+  const w = {};
+  for (const k of keysOf(r)) {
+    if (k === 'deco') { if (r.decoSet) w.deco = clone(r.deco || []); }
+    else if (k === 'tiles') { const t = runsOf(r); if (t.length) w.tiles = t; }
+    else if (k === 'look') { const L = lookEdit(r); if (L) w.look = clone(L); }
+    else if (!sameL(r[k], r.codeBase[k])) w[k] = clone(r[k] || []);
+  }
+  return w;
+}
+// the room as its code built it with an edit laid over it (what the edit does not name goes back to the code)
+function applyState(r, w) {
+  for (const k of keysOf(r)) {
+    if (k === 'deco') { r.decoSet = !!w.deco; r.deco = w.deco ? clone(w.deco) : null; }
+    else if (k === 'tiles') setTiles(r, w.tiles || []);
+    else if (k === 'look') setLook(r, w.look || null);
+    else if (w[k]) r[k] = clone(w[k]); else if (r.codeBase[k]) r[k] = clone(r.codeBase[k]); else delete r[k];
+  }
+  if (r.gen) r.props ||= [];
+  r.spawns ||= []; r.ents ||= []; r.zones ||= [];
+}
 // touch: the current room has just been changed (otherwise only rooms already in WORK are kept up)
 function persist(touch = false) {
   const r = S.room; if (r && (touch || r.id in WORK)) {
-    const w = { base: r.codeFp }; let any = false;
-    for (const k of EDIT_KEYS) if (!sameL(r[k], r.codeBase[k])) { w[k] = clone(r[k] || []); any = true; }
-    // a room whose committed edit (src/roomedits.js) has been taken back to its code is kept as {}: the import drops it
-    if (any || EDITS[r.id] || WORK[r.id]) WORK[r.id] = any ? w : {};
-    if (!any && !EDITS[r.id]) delete WORK[r.id];
+    const w = stateOf(r);
+    if (Object.keys(w).length) WORK[r.id] = { base: printOf(r, w), ...w };
+    else if (EDITS[r.id]) WORK[r.id] = {};   // its committed edit (src/roomedits.js) taken back to its code: the import drops it
+    else delete WORK[r.id];
   }
   try { localStorage.setItem(STORE, JSON.stringify(WORK)); localStorage.setItem(LIVE_KEY, JSON.stringify(WORK)); } catch (e) { status('could not keep the work in this browser (storage full?): save a .json'); }
   roomInfo();
 }
 
 // ---------------------------------------------------------------- rooms
-const ROOM_IDS = Object.keys(ROOMS).filter((id) => ROOMS[id].gen).sort((a, b) => {
-  const A = AREA[ROOMS[a].area], B = AREA[ROOMS[b].area];
-  return (A ? A.order : 999) - (B ? B.order : 999) || a.localeCompare(b, undefined, { numeric: true });
-});
+let ROOM_IDS = [];
+const editable = (id) => !!ROOMS[id] && (!!ROOMS[id].gen || !!ART.rooms[id]);
+function listRooms() {
+  const ord = (id) => { const A = AREA[ROOMS[id].area]; return A ? A.order : ROOMS[id].gen ? 999 : -1; };
+  ROOM_IDS = Object.keys(ROOMS).filter(editable).sort((a, b) => ord(a) - ord(b) || a.localeCompare(b, undefined, { numeric: true }));
+}
+const roomLabel = (id) => { const r = ROOMS[id]; return id + (r.kind && r.kind !== 'room' ? ' (' + r.kind + ')' : '') + (r.gen ? '' : ' (painted whole)') + (WORK[id] ? ' •' : ''); };
 function fillRooms() {
   const s = $('sRoom'); s.innerHTML = ''; let og = null, last = null;
   for (const id of ROOM_IDS) {
-    const r = ROOMS[id], A = AREA[r.area], name = (A && A.name) || r.area || '—';
+    const r = ROOMS[id], A = AREA[r.area], name = (A && A.name) || (r.gen ? r.area : 'Painted whole') || '—';
     if (name !== last) { og = document.createElement('optgroup'); og.label = name; s.appendChild(og); last = name; }
-    const o = document.createElement('option'); o.value = id; o.textContent = id + (r.kind && r.kind !== 'room' ? ' (' + r.kind + ')' : '') + (WORK[id] ? ' •' : ''); og.appendChild(o);
+    const o = document.createElement('option'); o.value = id; o.textContent = roomLabel(id); og.appendChild(o);
   }
 }
 function openRoom(id) {
-  if (!ROOMS[id]) id = ROOM_IDS[0];
-  const r = ROOMS[id]; r.at(0, 0);
-  const w = WORK[id]; if (w) for (const k of EDIT_KEYS) r[k] = w[k] ? clone(w[k]) : r.codeBase[k] ? clone(r.codeBase[k]) : r[k];
-  r.props ||= []; if (r.kit) { r.par ||= []; r.bands ||= []; }
-  r.spawns ||= [];
-  stopPlace(); S.hover = null;
-  S.room = r; S.sel = []; S.undo = []; S.redo = []; S.cx = 0; S.cy = Math.max(0, r.h * TILE - viewH());
+  if (!editable(id)) id = ROOM_IDS.includes('cloister_0') ? 'cloister_0' : ROOM_IDS[0];
+  const r = ROOMS[id]; r.at(0, 0); if (!r.codeBase) applyEdits(r);   // a room painted whole is built with the game: what its code made is kept now, then its saved edit laid on
+  if (WORK[id]) applyState(r, WORK[id]); else { if (r.gen) r.props ||= []; r.spawns ||= []; r.ents ||= []; }
+  stopPlace(); S.hover = null; S.stroke = null; S.drag = null; S.ldrag = null; S.bgNew = null; S.band = null;
+  S.room = r; S.sel = []; S.undo = []; S.redo = []; S.ghosts = null; S.decoV = null; S.cx = 0; S.cy = Math.max(0, r.h * TILE - viewH());
   G.room = r; G.roomId = id; G.rw = r.w * TILE; G.rh = r.h * TILE; G.save = G.save || { abil: {}, opened: [], broken: {} };
-  lib(r.theme).wait.then(() => { if (S.room !== r) return; fillAreas(); recompose(); checkRoom(); });
-  for (const a of new Set((r.props || []).map((p) => split(p.ref, r.theme)[0]))) lib(a).wait.then(() => { if (S.room === r) { checkRoom(); roomLists(); S.dirty = true; } });
+  if (r.gen) { need('deco_' + r.theme); need('tiles_' + r.theme); for (const a of r.atl || []) need(a); }
+  for (const a of new Set([r.theme, ...(r.props || []).map((p) => split(p.ref, r.theme)[0]), ...refAreas(r)])) lib(a).wait.then(() => { if (S.room === r) { recompose(); checkRoom(); lists(); } });
   $('sRoom').value = id; history.replaceState(null, '', location.pathname + location.search + '#room=' + id);   // (the whole path: a bare '#…' would resolve against <base>, the game's root)
-  fillAreas(); fillFoes(); fillThings(); roomLists(); inspector(); roomInfo(); recompose(); checkRoom();
-  status(`${id}: ${r.w} × ${r.h} tiles, ${r.kit ? 'designed by hand' : 'grown from the plan'}`);
+  fillAreas(true); fillScenery(); fillFoes(); fillThings(); setMode(S.mode, true); recompose(); checkRoom(); lists(); roomInfo();
+  status(`${id}: ${r.w} × ${r.h} tiles, ${!r.gen ? 'painted whole (its foes, things and collision can be edited)' : r.kit ? 'designed by hand' : 'grown from the plan'}`);
 }
 // the room's pictures, painted again from its lists (leaving out what is being dragged, which is drawn on its own)
 let art = null, artWait = false;
 function recompose() {
   const r = S.room; if (!r) return;
-  const hide = S.drag && S.drag.moved ? new Set(S.sel.filter((s) => s.list === 'props').map((s) => s.o)) : null;
-  const keep = r.props; if (hide && keep) r.props = keep.filter((p) => !hide.has(p));
-  try { art = composeRoom(r); } finally { if (hide && keep) r.props = keep; }
-  artWait = !!(art.kitWait || art.decoWait); G.art = art; S.dirty = true;
+  if (!r.gen) { const B = ART.rooms[r.id]; art = { img: B ? B.img : {}, baked: true }; artWait = false; S.dirty = true; return; }
+  const hide = S.drag && S.drag.moved ? new Set(S.sel.map((s) => s.o)) : null, kept = {};
+  if (hide) for (const k of ['props', ...SCENERY]) if (r[k] && r[k].some((o) => hide.has(o))) { kept[k] = r[k]; r[k] = r[k].filter((o) => !hide.has(o)); }
+  try { art = composeRoom(r); } catch (e) { console.error(e); status('the room could not be painted: ' + e.message); art = art || { img: {} }; }
+  finally { Object.assign(r, kept); }
+  artWait = !!(art.kitWait || art.decoWait || art.plateWait); G.art = art; S.dirty = true;
 }
 
+// ---------------------------------------------------------------- the seed's foes and props, as the game stands them
+// the foes the seed stands along the room's zones (src/enemies.js zoneSlots), as fixed places would name them
+function ghosts() {
+  const r = S.room; if (S.ghosts) return S.ghosts;
+  let out = []; if (r.zones && r.zones.length) { try { out = zoneSlots(r).map(slotPlace); } catch (e) { console.warn('the seed\'s foes could not be stood', e); } }
+  return (S.ghosts = out);
+}
+function slotPlace(s) {
+  const K = KINDS[s.kind], def = K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge', o = { kind: s.kind, x: s.x, y: s.y - (K && K.spawn === 'ceiling' ? K.h || 0 : 0) };
+  if (s.sp !== def) o.sp = s.sp;   // the risen dead of a zone claw up out of the earth
+  o.x0 = s.zone.x0; o.x1 = s.zone.x1; o.lv = s.lv; return o;
+}
+// the area's props as the room shows them: its own list once set by hand (r.decoSet), else as the seed stands them (src/world.js decoList)
+// (a designed room paints only its library's pieces, src/areakit.js composeKit: it has none of these)
+function decoView() { const r = S.room; if (!r.gen || r.kit) return []; if (r.decoSet) return r.deco || (r.deco = []); if (!S.decoV) { try { S.decoV = decoList(r); } catch (e) { S.decoV = []; } } return S.decoV; }
+const decoPlain = (d) => { const o = { k: d.k, x: d.x, y: d.y }, mine = (decoProp(d.k) || {}).layer || 'back'; if (d.layer && d.layer !== mine) o.layer = d.layer; if (d.flip) o.flip = true; return o; };
+// Before the first change to one of them, every foe of the zones becomes a fixed place of the room's own (r.spawns; the
+// zones are emptied), and every prop the seed stood one of the room's own list (r.deco): the rest stay as they stood.
+function ownGhosts() {
+  const r = S.room, m = new Map(), gs = ghosts(); for (const g of gs) { const o = clone(g); (r.spawns ||= []).push(o); m.set(g, o); } r.zones = []; S.ghosts = [];
+  if (gs.length) status(`the ${gs.length} foe${gs.length === 1 ? '' : 's'} the seed stood along this room's zones ${gs.length === 1 ? 'is a fixed place' : 'are fixed places'} now`);
+  return m;
+}
+function ownDeco() { const r = S.room, m = new Map(); if (r.decoSet) return m; const v = decoView(); r.deco = v.map((d) => { const o = decoPlain(d); m.set(d, o); return o; }); r.decoSet = true; S.decoV = null; return m; }
+function own(sel) {
+  const g = sel.some((s) => s.list === 'ghosts') ? ownGhosts() : null, d = sel.some((s) => s.list === 'deco') && !S.room.decoSet ? ownDeco() : null;
+  const find = (m, o, ks) => m.get(o) || [...m.values()].find((q) => ks.every((k) => q[k] === o[k])) || null;
+  return sel.map((s) => (s.list === 'ghosts' && g ? { list: 'spawns', o: find(g, s.o, ['kind', 'x', 'y']) } : s.list === 'deco' && d ? { list: 'deco', o: find(d, s.o, ['k', 'x', 'y']) } : s)).filter((s) => s.o);
+}
+function fixZones() { const r = S.room; if (!ghosts().length && !(r.zones || []).length) return; pushUndo(); const m = ownGhosts(); S.sel = S.sel.map((s) => (s.list === 'ghosts' ? { list: 'spawns', o: m.get(s.o) } : s.list === 'zones' ? null : s)).filter((s) => s && s.o); changed(); }
+
 // ---------------------------------------------------------------- what stands in the room: boxes, pictures
+const tilesOf = () => 'tiles_' + S.room.theme, decoOf = () => 'deco_' + S.room.theme;
+const frameOf = (atlas, k) => { const M = atlasMeta(atlas); return (M && M.frames && M.frames[k]) || null; };
+const isCol = (f) => f.k === 'col' && !f.atlas;
+const featAtlas = (f) => f.atlas || tilesOf();
+const decoProp = (k) => ((atlasMeta(decoOf()) || {}).props || []).find((p) => p.k === k) || null;
 function propBox(p) {
   const m = metaOf(p.ref); if (!m) return [p.x - 8, p.y - 16, 16, 16];
   const a = m.anchor || [m.w >> 1, m.h], x0 = Math.round(p.x - (p.flip ? m.w - a[0] : a[0])), y0 = Math.round(p.at === 'top' ? p.y : p.y - a[1]);
   return [x0, y0, m.w, m.h];
 }
+function frameBox(atlas, o) { const fr = frameOf(atlas, o.k); if (!fr) return [Math.round(o.x) - 8, Math.round(o.y) - 16, 16, 16]; return [Math.round(o.x) - (o.flip ? fr.w - fr.ox : fr.ox), Math.round(o.y) - fr.oy, fr.w, fr.h]; }
+const featBox = (f) => (isCol(f) ? [f.x - 16, f.y0, 32, f.y1 - f.y0] : frameBox(featAtlas(f), f));
+const poleBox = (q) => [q.x - 1, q.y0, (q.c || POLE).length + 2, q.y1 - q.y0];
 function foeLook(kind) {
   if (KINDS[kind]) { const at = atlasOf(FAMILIES[KINDS[kind].family]); need(at); const A = ART.atlases[at], K = A && A.kinds && A.kinds[kind]; if (!K) return { at, fr: null }; const an = K.idle || K[Object.keys(K)[0]]; return { at, fr: an && an.frames[0] }; }
   if (ZOMBIES.includes(kind)) { const K = ART.atlases.zombie && ART.atlases.zombie.kinds[kind]; const an = K && (K.idle || K.walk || K[Object.keys(K)[0]]); return { at: 'zombie', fr: an && an.frames[0] }; }
@@ -121,84 +216,161 @@ function entBox(e) {
   if (!f) return [e.x - 8, e.y - 20, 16, 20];
   return [Math.round(e.x) - f.ox, Math.round(e.y) - f.oy - (e.type === 'vessel' ? 4 : 0), f.w, f.h];
 }
-function bandBox(b) { const im = kitPic('parallax/' + b.k, S.room.theme, 0), h = im ? im.height : 64; return [b.x0 * TILE, b.y * TILE - h, (b.x1 - b.x0 + 1) * TILE, h]; }
-const boxOf = (s) => (s.list === 'props' ? propBox(s.o) : s.list === 'spawns' ? foeBox(s.o) : s.list === 'ents' ? entBox(s.o) : s.list === 'bands' ? bandBox(s.o) : null);
-const movable = (s) => s.list === 'props' || s.list === 'spawns' || s.list === 'ents';
+function bandBox(b) { const im = kitPic(sref('parallax', b.k), S.room.theme, 0), h = im ? im.height : 64; return [b.x0 * TILE, b.y * TILE - h, (b.x1 - b.x0 + 1) * TILE, h]; }
+const wallBox = (w) => [w.x0 * TILE, w.y0 * TILE, (w.x1 - w.x0 + 1) * TILE, (w.y1 - w.y0 + 1) * TILE];
+function boxOf(s) {
+  const o = s.o; switch (s.list) {
+    case 'props': return propBox(o); case 'spawns': case 'ghosts': return foeBox(o); case 'ents': return entBox(o);
+    case 'feats': return featBox(o); case 'deco': return frameBox(decoOf(), o); case 'over': return frameBox(tilesOf(), o); case 'poles': return poleBox(o);
+    case 'bands': return bandBox(o); case 'walls': return wallBox(o); case 'zones': return [o.x0, o.y - 24, Math.max(16, o.x1 - o.x0), 24];
+    default: return null;
+  }
+}
+const movable = (s) => MOVABLE.includes(s.list);
+const flippable = (s) => ['props', 'spawns', 'ghosts', 'ents', 'deco', 'over'].includes(s.list) || (s.list === 'feats' && !isCol(s.o));
+const layered = (s) => s.list === 'props' || s.list === 'deco' || (s.list === 'feats' && !!s.o.atlas);
 const layerOf = (p) => p.layer || (metaOf(p.ref) || {}).layer || 'back';
-// every selectable thing, front first
+const decoLayer = (d) => d.layer || (decoProp(d.k) || {}).layer || 'back';
+const layerOfS = (s) => (s.list === 'props' ? layerOf(s.o) : s.list === 'deco' ? decoLayer(s.o) : s.list === 'feats' ? s.o.layer || 'back' : null);
+// is a set piece or furnishing painted? (a designed room paints only those of an atlas of their own; a grown room only those
+// clear of the masonry and off the landmark plate's murals: src/world.js composeRoom tells which, out.shown)
+function featShown(f) { const r = S.room; if (f.atlas) return !!frameOf(f.atlas, f.k); if (r.kit) return false; return !!(art && art.shown && art.shown.has(f)) || S.sel.some((s) => s.o === f); }
+// every selectable thing in the first way of working, front first
 function items() {
-  const r = S.room, out = [];
-  const pr = (r.props || []).map((o) => ({ list: 'props', o }));
-  const L = (n) => pr.filter((s) => layerOf(s.o) === n).reverse();
-  out.push(...L('front'), ...(r.ents || []).map((o) => ({ list: 'ents', o })).reverse(), ...(r.spawns || []).map((o) => ({ list: 'spawns', o })).reverse(), ...L('mid'), ...L('back'));
+  const r = S.room, out = [], tk = S.take, gen = !!r.gen;
+  const P = gen ? (r.props || []).map((o) => ({ list: 'props', o })) : [], pl = (n) => P.filter((s) => layerOf(s.o) === n).reverse();
+  const F = gen ? (r.feats || []).filter(featShown).map((o) => ({ list: 'feats', o })) : [], fl = (n) => F.filter((s) => (s.o.layer || 'back') === n).reverse();
+  const D = decoView().map((o) => ({ list: 'deco', o })), dl = (n) => D.filter((s) => decoLayer(s.o) === n).reverse();
+  if (tk.pieces) out.push(...pl('front'));
+  if (tk.scenery) out.push(...dl('front'), ...fl('front'));
+  if (tk.things) out.push(...(r.ents || []).map((o) => ({ list: 'ents', o })).reverse());
+  if (tk.foes) out.push(...(r.spawns || []).map((o) => ({ list: 'spawns', o })).reverse(), ...ghosts().map((o) => ({ list: 'ghosts', o })).reverse());
+  if (tk.pieces) out.push(...pl('mid'));
+  if (tk.scenery && gen) out.push(...fl('over'), ...(r.over || []).map((o) => ({ list: 'over', o })).reverse());
+  if (tk.pieces) out.push(...pl('back'));
+  if (tk.scenery && gen) out.push(...dl('back'), ...(r.poles || []).map((o) => ({ list: 'poles', o })).reverse(), ...fl('back'));
   return out;
 }
-const inBox = (b, x, y) => x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3];
-// a click lands on a piece only where it is drawn (not on its clear pixels), so a small thing in front of a large one is easy to take
-function hitProp(p, x, y) {
-  const b = propBox(p); if (!inBox(b, x, y)) return false;
-  const im = kitPic(p.ref, S.room.theme, 0); if (!im || !im.getContext && !(im instanceof HTMLImageElement)) return true;
-  let px = Math.floor(x - b[0]), py = Math.floor(y - b[1]); if (p.flip) px = b[2] - 1 - px;
-  return alphaAt(im, px, py) > 0;
-}
+const inBox = (b, x, y) => !!b && x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3];
+// a click lands on a picture only where it is drawn (not on its clear pixels), so a small thing before a large one is easy to take
 const alphaC = new WeakMap();
 function alphaAt(im, x, y) {
-  let d = alphaC.get(im); if (!d) { const c = canvasOf(im.width, im.height), x2 = c.getContext('2d', { willReadFrequently: true }); x2.drawImage(im, 0, 0); try { d = x2.getImageData(0, 0, im.width, im.height).data; } catch (e) { d = null; } alphaC.set(im, d || false); }
+  let d = alphaC.get(im); if (d === undefined) { const c = canvasOf(im.width, im.height), x2 = c.getContext('2d', { willReadFrequently: true }); x2.drawImage(im, 0, 0); try { d = x2.getImageData(0, 0, im.width, im.height).data; } catch (e) { d = null; } alphaC.set(im, d); }
   return d ? d[(y * im.width + x) * 4 + 3] : 255;
 }
-// first what is drawn under the pointer, front first; failing that, the smallest box it is in (a gap between a bench's legs)
+function frameAlpha(atlas, k, px, py, flip) {
+  const A = ART.atlases[atlas], f = A && A.frames[k]; if (!f || !A.img) return true;
+  px = Math.floor(px); py = Math.floor(py); if (flip) px = f.w - 1 - px;
+  return px < 0 || py < 0 || px >= f.w || py >= f.h ? false : alphaAt(A.img, f.x + px, f.y + py) > 0;
+}
+// (a pixel's width either way counts: a thin chain or a sconce is easy to miss by one)
+const near = (fn, x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (fn(x + dx, y + dy)) return true; return false; };
+function hitItem(s, x, y) {
+  const b = boxOf(s), o = s.o; if (!b || !inBox([b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2], x, y)) return false;
+  if (s.list === 'props') { const im = kitPic(o.ref, S.room.theme, 0); if (!im) return inBox(b, x, y);
+    return near((X, Y) => { let px = Math.floor(X - b[0]); const py = Math.floor(Y - b[1]); if (px < 0 || py < 0 || px >= b[2] || py >= b[3]) return false; if (o.flip) px = b[2] - 1 - px; return alphaAt(im, px, py) > 0; }, x, y); }
+  const fa = s.list === 'feats' && !isCol(o) ? featAtlas(o) : s.list === 'deco' ? decoOf() : s.list === 'over' ? tilesOf() : null;
+  if (fa) return near((X, Y) => frameAlpha(fa, o.k, X - b[0], Y - b[1], o.flip), x, y);
+  return inBox(b, x, y);
+}
+// first what is drawn under the pointer, front first; failing that, the smallest box of a piece, foe or thing it is in (a gap
+// between a bench's legs), or of a small prop (never a set piece's, which would take every click on the wall behind it)
 function pick(x, y) {
   const all = items();
-  for (const s of all) { if (s.list === 'props' ? hitProp(s.o, x, y) : inBox(boxOf(s), x, y)) return s; }
-  let best = null, area = Infinity; for (const s of all) { const b = boxOf(s); if (inBox(b, x, y) && b[2] * b[3] < area) { best = s; area = b[2] * b[3]; } }
+  for (const s of all) if (hitItem(s, x, y)) return s;
+  let best = null, area = Infinity; for (const s of all) { const b = boxOf(s); if (SCENERY.includes(s.list) && b[2] * b[3] > 1600) continue; if (inBox(b, x, y) && b[2] * b[3] < area) { best = s; area = b[2] * b[3]; } }
   return best;
 }
+// the third way: the back wall's regions and its bands, front first (the regions marked z are painted over the bands)
+function bgItems() { const r = S.room, W = (r.walls || []).map((o) => ({ list: 'walls', o })); return [...W.filter((s) => s.o.z).reverse(), ...(r.bands || []).map((o) => ({ list: 'bands', o })).reverse(), ...W.filter((s) => !s.o.z).reverse()]; }
+const bgPick = (x, y) => (S.room.gen ? bgItems().find((s) => inBox(boxOf(s), x, y)) || null : null);
 
 // ---------------------------------------------------------------- drawing
 const viewW = () => cv.width / S.zoom, viewH = () => cv.height / S.zoom;
 function resize() { const r = cv.getBoundingClientRect(); cv.width = Math.max(1, Math.floor(r.width)); cv.height = Math.max(1, Math.floor(r.height)); ctx.imageSmoothingEnabled = false; S.dirty = true; }
 function clampCam() { const r = S.room; if (!r) return; const W = r.w * TILE, H = r.h * TILE; S.cx = Math.max(-200, Math.min(W - viewW() + 200, S.cx)); S.cy = Math.max(-200, Math.min(H - viewH() + 200, S.cy)); }
 function drawFlipped(im, x, y, flip) { if (!flip) { ctx.drawImage(im, x, y); return; } ctx.save(); ctx.translate(x + im.width, y); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
+const dashed = (on) => ctx.setLineDash(on ? [4 / S.zoom, 3 / S.zoom] : []);
 function frame() {
   requestAnimationFrame(frame); G.tick++;
-  if (artWait && S.room) { if (art.kitWait ? kitReady(S.room) : need(art.decoWait)) recompose(); }
-  if (!S.dirty && !S.anim) return; S.dirty = false; S.anim = false;   // S.anim: a foe's picture is still loading, so look again next frame
-  const r = S.room; if (!r || !art) return;
+  const r = S.room;
+  if (artWait && r && art) { if (art.plateWait ? prepared(r) : art.kitWait ? kitReady(r) : art.decoWait ? need(art.decoWait) : true) recompose(); }
+  if ((G.tick & 15) === 0) thumbsLater();
+  if (!S.dirty && !S.anim) return; S.dirty = false; S.anim = false;   // S.anim: a picture is still loading, so look again next frame
+  if (!r || !art) return;
   const z = S.zoom, cx = Math.round(S.cx), cy = Math.round(S.cy), W = r.w * TILE, H = r.h * TILE;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#05040a'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.setLineDash([]); ctx.fillStyle = '#05040a'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(z, 0, 0, z, 0, 0);
   // the sky and the layers behind, as the game draws them with the camera here
   ctx.save(); ctx.beginPath(); ctx.rect(-cx, -cy, W, H); ctx.clip();
   ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, viewW(), viewH());
-  if ($('cSky').checked) { G.ww = viewW(); G.wh = viewH(); G.cam.x = cx; G.cam.y = cy; ctx.save(); try { (r.kit ? drawKitSky : drawSky)(ctx, Math.max(0, Math.min(cx, W - G.ww)), Math.max(0, Math.min(cy, H - G.wh))); } catch (e) { /* a land's sky that wants the game running */ } ctx.restore(); }
+  if ($('cSky').checked) { G.ww = viewW(); G.wh = viewH(); G.cam.x = cx; G.cam.y = cy; ctx.save(); try { drawSky(ctx, Math.max(0, Math.min(cx, W - G.ww)), Math.max(0, Math.min(cy, H - G.wh))); } catch (e) { /* a land's sky that wants the game running */ } ctx.restore(); }
   ctx.restore();
   ctx.translate(-cx, -cy);
-  const lay = (k) => (art.img[k] || []).forEach((im, i) => im && ctx.drawImage(im, i * 1024, 0));
+  const lay = (k) => ((art.img && art.img[k]) || []).forEach((im, i) => im && ctx.drawImage(im, i * 1024, 0));
   lay('back'); lay('tiles');
-  const dragged = S.drag && S.drag.moved ? S.sel.filter((s) => s.list === 'props') : [];
-  for (const s of dragged) if (layerOf(s.o) !== 'front') drawProp(s.o);
+  const dragged = S.drag && S.drag.moved ? S.sel.filter((s) => s.list === 'props' || SCENERY.includes(s.list)) : [], front = (s) => layerOfS(s) === 'front';
+  for (const s of dragged) if (!front(s)) drawItem(s);
   for (const e of r.ents || []) drawEnt(e);
-  for (const s of r.spawns || []) drawFoe(s, true);
+  for (const s of r.spawns || []) drawFoe(s);
+  for (const s of ghosts()) drawFoe(s, true);
   if ($('cFront').checked) lay('front');
-  for (const s of dragged) if (layerOf(s.o) === 'front') drawProp(s.o);
+  for (const s of dragged) if (front(s)) drawItem(s);
   // what the editor lays over it
-  if ($('cColl').checked) drawColl();
-  if ($('cGrid').checked) { ctx.fillStyle = 'rgba(255,255,255,.08)'; for (let x = 0; x <= W; x += TILE) ctx.fillRect(x, 0, 1 / z, H); for (let y = 0; y <= H; y += TILE) ctx.fillRect(0, y, W, 1 / z); ctx.fillStyle = 'rgba(255,255,255,.22)'; for (let x = 0; x <= W; x += 640) ctx.fillRect(x, 0, 1 / z, H); for (let y = 0; y <= H; y += 400) ctx.fillRect(0, y, W, 1 / z); }
   ctx.lineWidth = 1 / z;
+  if ($('cColl').checked || S.mode === 'coll') drawColl();
+  if ($('cGrid').checked || (S.mode === 'coll' && z >= 3)) { ctx.fillStyle = 'rgba(255,255,255,.08)'; for (let x = 0; x <= W; x += TILE) ctx.fillRect(x, 0, 1 / z, H); for (let y = 0; y <= H; y += TILE) ctx.fillRect(0, y, W, 1 / z); ctx.fillStyle = 'rgba(255,255,255,.22)'; for (let x = 0; x <= W; x += 640) ctx.fillRect(x, 0, 1 / z, H); for (let y = 0; y <= H; y += 400) ctx.fillRect(0, y, W, 1 / z); }
   for (const d of r.doors) { ctx.strokeStyle = '#4f8'; ctx.strokeRect(d.x, d.y, d.w, d.h); }
-  if ($('cOutline').checked) for (const s of items()) { const b = boxOf(s); ctx.strokeStyle = s.list === 'props' ? { back: 'rgba(120,160,255,.5)', mid: 'rgba(120,255,200,.5)', front: 'rgba(255,200,120,.6)' }[layerOf(s.o)] : s.list === 'spawns' || s.o.type === 'foe' ? 'rgba(255,90,90,.7)' : 'rgba(255,230,120,.7)'; ctx.strokeRect(b[0], b[1], b[2], b[3]); }
-  if (S.hover && !S.sel.some((s) => s.o === S.hover.o)) { const b = boxOf(S.hover); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.strokeRect(b[0], b[1], b[2], b[3]); }
-  for (const s of S.sel) { const b = boxOf(s); if (!b) continue; ctx.strokeStyle = '#e0a0ff'; ctx.lineWidth = 2 / z; ctx.strokeRect(b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2); ctx.lineWidth = 1 / z; if (!movable(s)) continue; ctx.fillStyle = '#e0a0ff'; ctx.fillRect(s.o.x - 2, s.o.y - 0.5, 4, 1); ctx.fillRect(s.o.x - 0.5, s.o.y - 2, 1, 4); }
+  if (S.mode === 'obj') drawObjOver(r, z); else if (S.mode === 'bg') drawBgOver(r, z); else drawCollOver(r, z);
   for (const w of S.warn || []) { if (w.x === undefined) continue; ctx.fillStyle = '#ff9a3a'; ctx.fillRect(w.x - 3, w.y - 12, 6, 8); ctx.fillRect(w.x - 3, w.y - 3, 6, 2); }
-  if (S.band) { const [x0, y0, x1, y1] = S.band; ctx.strokeStyle = '#e0a0ff'; ctx.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)); }
-  if (S.place && S.placeAt) { ctx.globalAlpha = 0.75; const o = ghost(); if (o.list === 'props') drawProp(o.o); else if (o.list === 'spawns') drawFoe(o.o); else drawEnt(o.o); ctx.globalAlpha = 1; }
 }
-function drawProp(p) { const im = kitPic(p.ref, S.room.theme, p.dim || 0); const b = propBox(p); if (im) drawFlipped(im, b[0], b[1], p.flip); else { ctx.fillStyle = 'rgba(160,120,255,.4)'; ctx.fillRect(b[0], b[1], b[2], b[3]); } }
-function drawFoe(s) {
+function drawObjOver(r, z) {
+  if (S.take.foes) for (const q of r.zones || []) { const on = S.sel.some((s) => s.o === q); ctx.strokeStyle = on ? '#ff9090' : 'rgba(255,120,120,.55)'; ctx.lineWidth = (on ? 2 : 1) / z; dashed(!on); ctx.beginPath(); ctx.moveTo(q.x0, q.y - 1); ctx.lineTo(q.x1, q.y - 1); ctx.stroke(); dashed(false); ctx.lineWidth = 1 / z; if (on) label('zone: ' + q.kinds.join(', '), (q.x0 + q.x1) / 2, q.y - 4, '#ff9090'); }
+  if ($('cOutline').checked) for (const s of items()) { const b = boxOf(s); ctx.strokeStyle = s.list === 'props' ? { back: 'rgba(120,160,255,.5)', mid: 'rgba(120,255,200,.5)', front: 'rgba(255,200,120,.6)' }[layerOf(s.o)] : SCENERY.includes(s.list) ? 'rgba(160,220,255,.45)' : s.list === 'spawns' || s.list === 'ghosts' || s.o.type === 'foe' ? 'rgba(255,90,90,.7)' : 'rgba(255,230,120,.7)'; dashed(s.list === 'ghosts' || SCENERY.includes(s.list)); ctx.strokeRect(b[0], b[1], b[2], b[3]); }
+  dashed(false);
+  if (S.hover && !S.sel.some((s) => s.o === S.hover.o)) { const b = boxOf(S.hover); if (b) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.strokeRect(b[0], b[1], b[2], b[3]); } }
+  for (const s of S.sel) { if (s.list === 'zones') continue; const b = boxOf(s); if (!b) continue; ctx.strokeStyle = '#e0a0ff'; ctx.lineWidth = 2 / z; ctx.strokeRect(b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2); ctx.lineWidth = 1 / z; if (!movable(s)) continue; const ay = s.o.y ?? s.o.y1; ctx.fillStyle = '#e0a0ff'; ctx.fillRect(s.o.x - 2, ay - 0.5, 4, 1); ctx.fillRect(s.o.x - 0.5, ay - 2, 1, 4); }
+  if (S.band) { const [x0, y0, x1, y1] = S.band; ctx.strokeStyle = '#e0a0ff'; ctx.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)); }
+  if (S.place && S.placeAt) { ctx.globalAlpha = 0.75; drawItem(ghost()); ctx.globalAlpha = 1; }
+}
+function drawBgOver(r, z) {
+  if (!r.gen) return;
+  for (const s of bgItems()) { const b = boxOf(s), on = S.sel.some((q) => q.o === s.o); ctx.strokeStyle = on ? '#e0a0ff' : s.list === 'bands' ? 'rgba(120,255,170,.6)' : s.o.z ? 'rgba(255,190,110,.6)' : 'rgba(120,200,255,.6)'; ctx.lineWidth = (on ? 2 : 1) / z; dashed(!on); ctx.strokeRect(b[0], b[1], b[2], b[3]); }
+  dashed(false); ctx.lineWidth = 1 / z;
+  if (S.hover && !S.sel.some((s) => s.o === S.hover.o)) { const b = boxOf(S.hover); if (b) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.strokeRect(b[0], b[1], b[2], b[3]); } }
+  for (const s of S.sel) { const b = boxOf(s); if (!b) continue; ctx.fillStyle = '#e0a0ff'; const hs = 4 / z, hd = (x, y) => ctx.fillRect(x - hs / 2, y - hs / 2, hs, hs);
+    hd(b[0], b[1] + b[3] / 2); hd(b[0] + b[2], b[1] + b[3] / 2); if (s.list === 'walls') { hd(b[0] + b[2] / 2, b[1]); hd(b[0] + b[2] / 2, b[1] + b[3]); hd(b[0], b[1]); hd(b[0] + b[2], b[1]); hd(b[0], b[1] + b[3]); hd(b[0] + b[2], b[1] + b[3]); }
+    label((s.list === 'walls' ? 'wall: ' : 'band: ') + s.o.k, b[0] + b[2] / 2, b[1] - 2, '#e0a0ff'); }
+  if (S.bgNew) { const a = S.bgNew, tx0 = Math.floor(Math.min(a.x, a.x2) / TILE), tx1 = Math.floor(Math.max(a.x, a.x2) / TILE), ty0 = Math.floor(Math.min(a.y, a.y2) / TILE), ty1 = Math.floor(Math.max(a.y, a.y2) / TILE);
+    ctx.strokeStyle = '#e0a0ff'; ctx.lineWidth = 2 / z; ctx.strokeRect(tx0 * TILE, ty0 * TILE, (tx1 - tx0 + 1) * TILE, (S.place.list === 'bands' ? 1 : ty1 - ty0 + 1) * TILE); ctx.lineWidth = 1 / z; }
+}
+function drawCollOver(r, z) {
+  const [mx, my] = S.mouse, tx = Math.floor(mx / TILE), ty = Math.floor(my / TILE), st = S.stroke;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1 / z;
+  if (st && st.tool === 'rect') { const [x0, y0] = st.a, [x1, y1] = st.b; ctx.fillStyle = 'rgba(224,160,255,.25)'; ctx.fillRect(Math.min(x0, x1) * TILE, Math.min(y0, y1) * TILE, (Math.abs(x1 - x0) + 1) * TILE, (Math.abs(y1 - y0) + 1) * TILE); ctx.strokeRect(Math.min(x0, x1) * TILE, Math.min(y0, y1) * TILE, (Math.abs(x1 - x0) + 1) * TILE, (Math.abs(y1 - y0) + 1) * TILE); return; }
+  const n = S.tile.tool === 'brush' ? S.tile.size : 1, h = Math.floor((n - 1) / 2);
+  ctx.strokeRect((tx - h) * TILE, (ty - h) * TILE, n * TILE, n * TILE);
+}
+function drawItem(s) {
+  const o = s.o; switch (s.list) {
+    case 'props': drawProp(o); break;
+    case 'feats': if (isCol(o)) drawCol(o); else drawFrame(featAtlas(o), o); break;
+    case 'deco': drawFrame(decoOf(), o); break;
+    case 'over': drawFrame(tilesOf(), o); break;
+    case 'poles': drawPole(o); break;
+    case 'spawns': case 'ghosts': drawFoe(o, s.list === 'ghosts'); break;
+    case 'ents': drawEnt(o); break;
+  }
+}
+function drawFrame(atlas, o) { if (need(atlas) && frameOf(atlas, o.k)) draw(ctx, atlas, o.k, o.x, o.y, !!o.flip); else { S.anim = true; const b = frameBox(atlas, o); ctx.fillStyle = 'rgba(160,200,255,.35)'; ctx.fillRect(b[0], b[1], b[2], b[3]); } }
+function drawCol(f) { const at = tilesOf(); if (!need(at)) { S.anim = true; return; } const x = f.x - 16; for (let y = f.y0 + 16; y < f.y1 - 16; y += 16) draw(ctx, at, 'col', x, y); draw(ctx, at, 'colTop', x, f.y0); draw(ctx, at, 'colBase', x, f.y1 - 16); }
+function drawPole(q) { const pc = q.c || POLE; pc.forEach((c, k) => { ctx.fillStyle = c; ctx.fillRect(q.x + k, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { ctx.fillStyle = pc[3]; ctx.fillRect(q.x - 1, y, pc.length + 1, 2); } }
+function drawProp(p) { const im = kitPic(p.ref, S.room.theme, p.dim || 0); const b = propBox(p); if (im) drawFlipped(im, b[0], b[1], p.flip); else { S.anim = true; ctx.fillStyle = 'rgba(160,120,255,.4)'; ctx.fillRect(b[0], b[1], b[2], b[3]); } }
+function drawFoe(s, seed = false) {
   const { at, fr } = foeLook(s.kind), y = foeY(s);
   if (at && fr && ART.atlases[at]) draw(ctx, at, fr, s.x, y, !!s.flip);
   else { S.anim = true; ctx.fillStyle = 'rgba(255,60,60,.5)'; ctx.fillRect(s.x - 8, y - 40, 16, 40); }
-  label(s.kind, s.x, foeBox(s)[1] - 2, '#ff8080');
+  label(s.kind, s.x, foeBox(s)[1] - 2, seed ? '#d8a0a0' : '#ff8080');
 }
 function drawEnt(e) {
   if (e.type === 'foe') { drawFoe(e); label('sentry', e.x, e.y + 8, '#ff8080'); return; }
@@ -207,64 +379,296 @@ function drawEnt(e) {
   else { ctx.fillStyle = 'rgba(255,220,100,.45)'; ctx.fillRect(e.x - 8, e.y - 20, 16, 20); }
   if (e.type !== 'candle') label(e.type + (e.item ? ':' + e.item : e.what ? ':' + e.what : ''), e.x, entBox(e)[1] - 2, '#ffe07a');
 }
-function label(t, x, y, c) { if (S.zoom < 2 && !$('cOutline').checked) return; ctx.font = `${8}px monospace`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.6)'; const w = ctx.measureText(t).width; ctx.fillRect(x - w / 2 - 1, y - 8, w + 2, 9); ctx.fillStyle = c; ctx.fillText(t, x, y); ctx.textAlign = 'left'; }
+function label(t, x, y, c) { if (S.zoom < 2 && !$('cOutline').checked) return; ctx.font = '8px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.6)'; const w = ctx.measureText(t).width; ctx.fillRect(x - w / 2 - 1, y - 8, w + 2, 9); ctx.fillStyle = c; ctx.fillText(t, x, y); ctx.textAlign = 'left'; }
 function drawColl() {
-  const r = S.room; const x0 = Math.max(0, Math.floor(S.cx / TILE)), x1 = Math.min(r.w - 1, Math.ceil((S.cx + viewW()) / TILE)), y0 = Math.max(0, Math.floor(S.cy / TILE)), y1 = Math.min(r.h - 1, Math.ceil((S.cy + viewH()) / TILE));
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = r.g[y * r.w + x]; if (t === T.AIR) continue;
-    ctx.fillStyle = t === T.SOLID ? 'rgba(255,60,60,.22)' : t === T.PLAT ? 'rgba(80,200,255,.45)' : 'rgba(255,220,60,.4)';
-    if (t === T.PLAT) ctx.fillRect(x * TILE, y * TILE, TILE, 3); else if (t === T.SOLID) ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
-    else { ctx.beginPath(); if (t === T.UP) { ctx.moveTo(x * TILE, y * TILE + TILE); ctx.lineTo(x * TILE + TILE, y * TILE); ctx.lineTo(x * TILE + TILE, y * TILE + TILE); } else { ctx.moveTo(x * TILE, y * TILE); ctx.lineTo(x * TILE + TILE, y * TILE + TILE); ctx.lineTo(x * TILE, y * TILE + TILE); } ctx.fill(); } }
+  const r = S.room, z = S.zoom, strong = S.mode === 'coll', x0 = Math.max(0, Math.floor(S.cx / TILE)), x1 = Math.min(r.w - 1, Math.ceil((S.cx + viewW()) / TILE)), y0 = Math.max(0, Math.floor(S.cy / TILE)), y1 = Math.min(r.h - 1, Math.ceil((S.cy + viewH()) / TILE));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * r.w + x, t = r.g[i], X = x * TILE, Y = y * TILE;
+    if (t === T.SOLID) { ctx.fillStyle = strong ? 'rgba(255,60,60,.34)' : 'rgba(255,60,60,.22)'; ctx.fillRect(X, Y, TILE, TILE); }
+    else if (t === T.PLAT) { ctx.fillStyle = 'rgba(80,200,255,.6)'; ctx.fillRect(X, Y, TILE, 3); }
+    else if (t === T.UP || t === T.DOWN) { ctx.fillStyle = 'rgba(255,220,60,.45)'; ctx.beginPath(); if (t === T.UP) { ctx.moveTo(X, Y + TILE); ctx.lineTo(X + TILE, Y); ctx.lineTo(X + TILE, Y + TILE); } else { ctx.moveTo(X, Y); ctx.lineTo(X + TILE, Y + TILE); ctx.lineTo(X, Y + TILE); } ctx.fill(); }
+    if (!strong) continue;
+    const m = r.bm && r.bm[i]; if (m) { ctx.fillStyle = m === 4 ? 'rgba(255,170,60,.8)' : 'rgba(200,120,255,.8)'; ctx.fillRect(X + 6, Y + 6, 4, 4); }   // a barrier, a false wall, a bridge (violet) or a crack (amber)
+    if (r.codeGrid && r.codeGrid[i] !== t) { ctx.strokeStyle = '#e0a0ff'; ctx.lineWidth = 1 / z; ctx.strokeRect(X + 0.5 / z, Y + 0.5 / z, TILE - 1 / z, TILE - 1 / z); } }
 }
 
-// ---------------------------------------------------------------- editing
-const lists = () => { const r = S.room, o = {}; for (const k of EDIT_KEYS) o[k] = r[k] ? clone(r[k]) : undefined; return o; };
-function pushUndo() { S.undo.push(lists()); if (S.undo.length > 200) S.undo.shift(); S.redo.length = 0; }
-function restore(st) { const r = S.room; for (const k of EDIT_KEYS) if (st[k] !== undefined) r[k] = st[k]; S.sel = []; changed(); }
-function undo() { const st = S.undo.pop(); if (!st) return; S.redo.push(lists()); restore(st); }
-function redo() { const st = S.redo.pop(); if (!st) return; S.undo.push(lists()); restore(st); }
-function changed(full = true) { S.hover = null; recompose(); persist(true); checkRoom(); if (full) { inspector(); roomLists(); } else inspectorValues(); fillRoomMark(); }
-function fillRoomMark() { const o = [...$('sRoom').options].find((q) => q.value === S.room.id); if (o) o.textContent = S.room.id + (S.room.kind && S.room.kind !== 'room' ? ' (' + S.room.kind + ')' : '') + (WORK[S.room.id] ? ' •' : ''); }
+// ---------------------------------------------------------------- editing: every change is one undo step
+const snap = () => stateOf(S.room);
+function pushUndo() { S.undo.push(snap()); if (S.undo.length > 100) S.undo.shift(); S.redo.length = 0; }
+function restore(st) { applyState(S.room, st); S.sel = []; changed(); }
+function undo() { const st = S.undo.pop(); if (!st) return; S.redo.push(snap()); restore(st); }
+function redo() { const st = S.redo.pop(); if (!st) return; S.undo.push(snap()); restore(st); }
+function begin() { pushUndo(); S.sel = own(S.sel); }
+function changed(full = true) {
+  S.hover = null; S.ghosts = null; S.decoV = null; recompose(); persist(true); checkRoom();
+  if (full) { inspector(); lists(); } else inspectorValues();
+  if (S.mode === 'coll') collInfo(); else if (S.mode === 'bg' && full) lookPane();
+  fillRoomMark();
+}
+function fillRoomMark() { const o = [...$('sRoom').options].find((q) => q.value === S.room.id); if (o) o.textContent = roomLabel(S.room.id); }
 const snapV = (v, alt) => { const n = alt ? 1 : +$('sSnap').value; return Math.round(v / n) * n; };
 // a foe's or a thing's x is the middle of a tile (8 px in) when snapped to tiles
-const snapX = (s, v, alt) => (!alt && s.list !== 'props' && +$('sSnap').value === 16 ? Math.floor(v / 16) * 16 + 8 : snapV(v, alt));
-function del() { if (!S.sel.length) return; pushUndo(); const r = S.room; for (const s of S.sel) { const i = r[s.list].indexOf(s.o); if (i >= 0) r[s.list].splice(i, 1); } S.sel = []; changed(); }
-function dup() { if (!S.sel.length) return; pushUndo(); const r = S.room, n = []; for (const s of S.sel) { const o = clone(s.o); if (movable(s)) o.x += 16; if (o.type === 'vessel') o.id = S.room.id + ':v' + Date.now().toString(36).slice(-5); r[s.list].push(o); n.push({ list: s.list, o }); } S.sel = n; changed(); }
-function flip() { if (!S.sel.some(movable)) return; pushUndo(); for (const s of S.sel.filter(movable)) { if (s.o.flip) delete s.o.flip; else s.o.flip = true; } changed(); }
-const LAYERS = ['back', 'mid', 'front'];
-function layer(d) {
-  const ps = S.sel.filter((s) => s.list === 'props'); if (!ps.length) return; pushUndo();
-  for (const s of ps) { const i = Math.max(0, Math.min(2, LAYERS.indexOf(layerOf(s.o)) + d)); s.o.layer = LAYERS[i]; }
-  changed(); status('layer: ' + ps.map((s) => layerOf(s.o)).join(', '));
+const snapX = (s, v, alt) => (!alt && ['spawns', 'ghosts', 'ents'].includes(s.list) && +$('sSnap').value === 16 ? Math.floor(v / 16) * 16 + 8 : snapV(v, alt));
+// where a thing stands: its x and its foot (a column's and a pole's, the foot of the shaft)
+const startOf = (o) => ({ x: o.x, y: o.y, y0: o.y0, y1: o.y1 });
+function putAt(o, st, dx, dy) { o.x = st.x + dx; if (st.y !== undefined) o.y = st.y + dy; if (st.y0 !== undefined) { o.y0 = st.y0 + dy; o.y1 = st.y1 + dy; } }
+const newVessel = () => { const ids = new Set((S.room.ents || []).map((e) => e.id)); let n = 2, id = S.room.id; while (ids.has(id)) id = S.room.id + ':v' + n++; return id; };
+function del() { if (!S.sel.length) return; begin(); const r = S.room; for (const s of S.sel) { const L = r[s.list], i = L ? L.indexOf(s.o) : -1; if (i >= 0) L.splice(i, 1); } S.sel = []; changed(); }
+function dup() {
+  if (!S.sel.length) return; begin(); const r = S.room, n = [];
+  for (const s of S.sel) { const o = clone(s.o);
+    if (movable(s)) o.x += 16; else if (s.list === 'walls') { const w = o.x1 - o.x0 + 1; o.x0 += w; o.x1 += w; } else if (s.list === 'bands') { const w = o.x1 - o.x0 + 1; o.x0 = Math.max(0, Math.min(r.w - w, o.x0 + w)); o.x1 = o.x0 + w - 1; } else if (s.list === 'zones') { o.y -= 64; }
+    if (o.type === 'vessel') o.id = newVessel(); (r[s.list] ||= []).push(o); n.push({ list: s.list, o }); }
+  S.sel = n; changed();
 }
-function nudge(dx, dy, big) { if (!S.sel.some(movable)) return; pushUndo(); const n = big ? 16 : +$('sSnap').value || 1; for (const s of S.sel.filter(movable)) { s.o.x += dx * n; s.o.y += dy * n; } changed(false); }
+function flip() { if (!S.sel.some(flippable)) return; begin(); for (const s of S.sel.filter(flippable)) { if (s.o.flip) delete s.o.flip; else s.o.flip = true; } changed(); }
+function setLayer(s, v) { if (s.list === 'props') { s.o.layer = v; return; } const mine = s.list === 'deco' ? (decoProp(s.o.k) || {}).layer || 'back' : 'back'; if (v === mine) delete s.o.layer; else s.o.layer = v; }
+function layer(d) {
+  if (S.mode !== 'obj' || !S.sel.some(layered)) return; begin();
+  const ls = S.sel.filter(layered); for (const s of ls) { const L = LAYERS[s.list], i = Math.max(0, Math.min(L.length - 1, L.indexOf(layerOfS(s)) + d)); setLayer(s, L[i]); }
+  changed(); status('layer: ' + ls.map(layerOfS).join(', '));
+}
+function nudge(dx, dy, big) {
+  if (S.mode === 'bg') { const ws = S.sel.filter((s) => s.list === 'walls' || s.list === 'bands'); if (!ws.length) return; pushUndo(); for (const s of ws) { const o = s.o; o.x0 += dx; o.x1 += dx; if (s.list === 'walls') { o.y0 += dy; o.y1 += dy; } else o.y += dy; } changed(false); return; }
+  if (S.mode !== 'obj' || !S.sel.some(movable)) return; begin(); const n = big ? 16 : +$('sSnap').value || 1;
+  for (const s of S.sel.filter(movable)) putAt(s.o, startOf(s.o), dx * n, dy * n);
+  changed(false);
+}
+function selectAll() { S.sel = S.mode === 'obj' ? items().filter(movable) : S.mode === 'bg' ? bgItems() : []; inspector(); S.dirty = true; status(`${S.sel.length} selected`); }
 
 // ---------------------------------------------------------------- copy and paste (kept in localStorage, so it crosses rooms and tabs)
-const CLIP = 'vesperwrithe-roomedit-clip';
-function copySel() { const sel = S.sel.filter(movable); if (!sel.length) return; localStorage.setItem(CLIP, JSON.stringify({ theme: S.room.theme, items: sel.map((s) => ({ list: s.list, o: s.o })) })); status(`copied ${sel.length}`); }
+function copySel() { const sel = S.sel.filter(movable); if (!sel.length) return; localStorage.setItem(CLIP, JSON.stringify({ theme: S.room.theme, items: sel.map((s) => ({ list: s.list === 'ghosts' ? 'spawns' : s.list, o: s.o })) })); status(`copied ${sel.length}`); }
 function paste() {
-  let c; try { c = JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch (e) { c = null; } if (!c || !c.items.length) return;
-  const r = S.room, x0 = Math.min(...c.items.map((i) => i.o.x)), y0 = Math.max(...c.items.map((i) => i.o.y)), n = [];
+  let c; try { c = JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch (e) { c = null; } if (!c || !c.items || !c.items.length) return;
+  const r = S.room, same = c.theme === r.theme;
+  // a room painted whole takes foes and things only; an area's own props, furnishings and ground stay in rooms of that area
+  const its = c.items.filter((it) => (r.gen || ['spawns', 'ents'].includes(it.list)) && (same || !(it.list === 'deco' || it.list === 'over' || (it.list === 'feats' && !it.o.atlas))));
+  if (!its.length) { status('nothing copied can stand in this room (an area\'s own props, furnishings and ground stay in that area)'); return; }
+  const Y = (o) => o.y ?? o.y1, x0 = Math.min(...its.map((i) => i.o.x)), y0 = Math.max(...its.map((i) => Y(i.o))), n = [];
   let [mx, my] = S.mouse; if (mx < S.cx || mx > S.cx + viewW() || my < S.cy || my > S.cy + viewH()) { mx = S.cx + viewW() / 2; my = S.cy + viewH() / 2; }
-  pushUndo();
-  for (const it of c.items) { const o = clone(it.o);
+  pushUndo(); if (its.some((i) => i.list === 'deco')) ownDeco();
+  for (const it of its) { const o = clone(it.o);
     if (it.list === 'props') { const [a, g, k] = split(o.ref, c.theme); o.ref = (a === r.theme ? '' : a + ':') + g + '/' + k; }   // a piece keeps its own library wherever it goes
-    o.x = snapV(mx + (o.x - x0), false); o.y = snapV(my + (o.y - y0), false); (r[it.list] ||= []).push(o); n.push({ list: it.list, o }); }
-  S.sel = n; changed(); status(`pasted ${n.length}`);
+    if (o.type === 'vessel') o.id = newVessel();
+    putAt(o, startOf(o), snapV(mx + (o.x - x0), false) - o.x, snapV(my + (Y(o) - y0), false) - Y(o)); (r[it.list] ||= []).push(o); n.push({ list: it.list, o }); }
+  S.sel = n; changed(); status(`pasted ${n.length}${n.length < c.items.length ? ` (${c.items.length - n.length} left out: they belong to another area)` : ''}`);
 }
 
 // ---------------------------------------------------------------- placing new things
-function ghost() {
-  const p = S.place, [x, y] = S.placeAt;
-  if (p.list === 'props') { const m = p.meta || {}; const o = { ref: p.ref, x: snapV(x, S.alt), y: m.at === 'ceil' ? snapV(y - 0, S.alt) : snapV(y, S.alt) }; if (m.at === 'ceil') o.at = 'top'; return { list: 'props', o }; }
-  const s = { list: p.list, o: { ...clone(p.o), x: snapX({ list: p.list }, x, S.alt), y: snapV(y, S.alt) } };
-  return s;
+// a column or a pole stands from the floor under the pointer to the vault over it
+function colSpan(x, y) {
+  const r = S.room, tx = Math.floor(x / TILE), ty = clamp(Math.floor(y / TILE), 0, r.h - 1); let y0 = null, y1 = null;
+  for (let t = ty; t < r.h; t++) if (r.at(tx, t) === T.SOLID) { y1 = t * TILE; break; }
+  if (y1 === null) y1 = r.h * TILE;
+  for (let t = Math.min(ty, y1 / TILE - 1); t >= 0; t--) if (r.at(tx, t) === T.SOLID) { y0 = (t + 1) * TILE; break; }
+  if (y0 === null || y1 - y0 < 48) y0 = Math.max(0, y1 - 96);
+  return [y0, y1];
 }
-function startPlace(p) { S.place = p; S.sel = []; inspector(); status('click in the room to place it (Shift: keep placing, Esc: stop)'); $('hint').textContent = 'placing ' + (p.name || p.ref || p.o.kind || p.o.type); S.dirty = true; }
-function stopPlace() { S.place = null; S.placeAt = null; document.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); $('hint').textContent = ''; S.dirty = true; }
+function ghost() {
+  const p = S.place, [x, y] = S.placeAt, alt = S.alt;
+  if (p.list === 'props') { const m = p.meta || {}, o = { ref: p.ref, x: snapV(x, alt), y: snapV(y, alt) }; if (m.at === 'ceil') o.at = 'top'; return { list: 'props', o }; }
+  if (p.list === 'poles' || (p.list === 'feats' && p.o.k === 'col')) { const X = snapV(x, alt), [y0, y1] = colSpan(X, y); return { list: p.list, o: p.list === 'poles' ? { x: X, y0, y1 } : { k: 'col', x: X, y0, y1 } }; }
+  return { list: p.list, o: { ...clone(p.o), x: snapX({ list: p.list }, x, alt), y: snapV(y, alt) } };
+}
+function startPlace(p) { S.place = p; S.sel = []; inspector(); status(S.mode === 'bg' ? (p.list === 'walls' ? 'drag out the region of wall in the room (Shift: keep placing, Esc: stop)' : 'click where the band\'s foot stands, or drag along it (Shift: keep placing, Esc: stop)') : 'click in the room to place it (Shift: keep placing, Esc: stop)'); $('hint').textContent = 'placing ' + (p.name || p.ref || (p.o && (p.o.kind || p.o.type || p.o.k)) || ''); S.dirty = true; }
+function stopPlace() { S.place = null; S.placeAt = null; S.bgNew = null; document.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); $('hint').textContent = ''; S.dirty = true; }
 function placeAt(shift) {
-  const g = ghost(), r = S.room; pushUndo();
-  r[g.list] ||= []; r[g.list].push(g.o); S.sel = [g]; changed();
+  const g = ghost(), r = S.room; pushUndo(); if (g.list === 'deco') ownDeco();
+  if (g.o.type === 'vessel') g.o.id = newVessel();
+  (r[g.list] ||= []).push(g.o); S.sel = [g]; changed();
   if (!shift) stopPlace();
+}
+
+// ---------------------------------------------------------------- the second way: collision
+const TK = [[T.AIR, 'Air', 'A', 'an open cell'], [T.SOLID, 'Masonry', 'S', 'solid: stood on, walled by'], [T.PLAT, 'Ledge', 'L', 'one-way: stood on from above, jumped up through, dropped through with down + jump'], [T.UP, 'Stair ↗', 'U', 'a step of a flight rising to the right'], [T.DOWN, 'Stair ↘', 'D', 'a step of a flight falling to the right']];
+const TOOLS = [['brush', 'Brush', 'B', 'paint cell by cell (Shift+drag: a box)'], ['rect', 'Box', 'R', 'drag out a box of cells'], ['fill', 'Fill', 'G', 'fill the cells of one kind joined to the one clicked'], ['pick', 'Pick', 'I', 'take the kind of the cell clicked (or Alt+click with any tool)']];
+function setKind(t) { S.tile.t = t; collPane(); hintLine(); }
+function setTool(t) { S.tile.tool = t; collPane(); hintLine(); }
+function brushSize(d) { const s = $('sBrush'), o = [...s.options].map((q) => +q.value), i = clamp(o.indexOf(S.tile.size) + d, 0, o.length - 1); S.tile.size = o[i]; s.value = String(o[i]); hintLine(); S.dirty = true; }
+function paintCell(x, y, t) { const r = S.room; if (x < 0 || y < 0 || x >= r.w || y >= r.h) return 0; const i = y * r.w + x; if (r.g[i] === t) return 0; r.g[i] = t; if (r.bm) r.bm[i] = 0; return 1; }
+function brushAt(tx, ty, t) { const n = S.tile.size, h = Math.floor((n - 1) / 2); let c = 0; for (let y = ty - h; y < ty - h + n; y++) for (let x = tx - h; x < tx - h + n; x++) c += paintCell(x, y, t); return c; }
+function lineCells(a, b, fn) { let [x0, y0] = a; const [x1, y1] = b, dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy; for (;;) { fn(x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
+function fillFrom(tx, ty, t) {
+  const r = S.room; if (tx < 0 || ty < 0 || tx >= r.w || ty >= r.h) return 0; const from = r.g[ty * r.w + tx]; if (from === t) return 0;
+  const st = [[tx, ty]]; let c = 0; while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= r.w || y >= r.h || r.g[y * r.w + x] !== from) continue; c += paintCell(x, y, t); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  return c;
+}
+function collDown(ev, x, y) {
+  const r = S.room, tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+  if (ev.altKey || S.tile.tool === 'pick') { if (tx >= 0 && ty >= 0 && tx < r.w && ty < r.h) setKind(r.g[ty * r.w + tx]); return; }
+  const t = ev.button === 2 ? T.AIR : S.tile.t, tool = ev.shiftKey && S.tile.tool === 'brush' ? 'rect' : S.tile.tool;
+  pushUndo(); S.stroke = { tool, t, last: [tx, ty], a: [tx, ty], b: [tx, ty], n: 0, at: performance.now() };
+  if (tool === 'brush') S.stroke.n += brushAt(tx, ty, t);
+  else if (tool === 'fill') { S.stroke.n += fillFrom(tx, ty, t); endStroke(); return; }
+  S.dirty = true;
+}
+function collMove(x, y) {
+  const st = S.stroke, tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+  if (st.tool === 'brush') { if (tx !== st.last[0] || ty !== st.last[1]) { lineCells(st.last, [tx, ty], (cx, cy) => { st.n += brushAt(cx, cy, st.t); }); st.last = [tx, ty]; }
+    const now = performance.now(); if (st.n && now - st.at > 160) { st.at = now; recompose(); } }
+  else st.b = [tx, ty];
+  S.dirty = true;
+}
+function endStroke() {
+  const st = S.stroke; S.stroke = null; if (!st) return;
+  if (st.tool === 'rect') { const [x0, y0] = st.a, [x1, y1] = st.b; for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) st.n += paintCell(x, y, st.t); }
+  if (!st.n) { S.undo.pop(); S.dirty = true; return; }
+  const r = S.room; setTiles(r, runsOf(r));   // the grid as runs over its code's: the stairs' landings and flights, the ledges' kinds, the seed's props follow it
+  changed();
+}
+function collPane() {
+  $('tKinds').innerHTML = TK.map(([t, n, k, d]) => `<button data-t="${t}" class="${S.tile.t === t ? 'on' : ''}" title="${esc(d)} (${k})"><i class="sw t${t}"></i>${n}<small>${k}</small></button>`).join('');
+  $('tTools').innerHTML = TOOLS.map(([t, n, k, d]) => `<button data-tool="${t}" class="${S.tile.tool === t ? 'on' : ''}" title="${esc(d)} (${k})">${n}<small>${k}</small></button>`).join('');
+  $('tKinds').querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => setKind(+b.dataset.t)));
+  $('tTools').querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
+  $('sBrush').value = String(S.tile.size); collInfo();
+}
+function collInfo() {
+  const r = S.room, el = $('collInfo'); if (!el || !r) return; const n = runsOf(r).reduce((a, q) => a + q[2], 0);
+  el.innerHTML = (r.gen ? '' : '<p class="warn">This room\'s picture is baked whole: collision painted here is not drawn (he stands on, or falls through, what is not shown).</p>')
+    + (n ? `<p>${n} cell${n === 1 ? '' : 's'} differ from its code (outlined).</p><div class="btns"><button id="bCollReset">Collision as its code built it</button></div>` : '<p class="muted">As its code built it.</p>')
+    + '<p class="muted">Left: paint · right: air · the doorways and the plan stay as they are. A violet dot is a barrier, a false wall or a bridge, an amber one a crack: paint over it and it is plain. Run <code>node tools/check_castle.mjs</code> after a change to see every way is still walked.</p>';
+  const b = $('bCollReset'); if (b) b.onclick = () => { pushUndo(); setTiles(r, []); changed(); };
+}
+
+// ---------------------------------------------------------------- the third way: background
+function bgDown(ev, x, y) {
+  const r = S.room; if (ev.button !== 0 || !r.gen) return;
+  if (S.place) { S.bgNew = { x, y, x2: x, y2: y }; S.dirty = true; return; }
+  const s0 = S.sel.length === 1 ? S.sel[0] : null, grip = s0 && s0.list !== 'par' ? grab(s0, x, y) : null;
+  const hit = grip ? s0 : bgPick(x, y);
+  if (!hit) { if (s0 && s0.list === 'par') { S.ldrag = { x, y, mode: 'move', s: s0, start: clone(s0.o), moved: false }; return; } S.sel = []; inspector(); bgLists(); S.dirty = true; return; }
+  if (hit !== s0) { S.sel = [hit]; inspector(); bgLists(); }
+  S.ldrag = { x, y, mode: grab(hit, x, y) || 'move', s: hit, start: clone(hit.o), moved: false }; S.dirty = true;
+}
+// which edge of a region (or end of a band) the pointer is on ('l', 'r', 't', 'b' and the corners), 'move' inside it, null outside
+function grab(s, x, y) {
+  const b = boxOf(s), e = 5 / S.zoom; if (!b || !inBox([b[0] - e, b[1] - e, b[2] + 2 * e, b[3] + 2 * e], x, y)) return null;
+  let m = ''; if (Math.abs(x - b[0]) < e) m += 'l'; else if (Math.abs(x - b[0] - b[2]) < e) m += 'r';
+  if (s.list === 'walls') { if (Math.abs(y - b[1]) < e) m += 't'; else if (Math.abs(y - b[1] - b[3]) < e) m += 'b'; }
+  return m || (inBox(b, x, y) ? 'move' : null);
+}
+function bgDrag(ev, x, y) {
+  const d = S.ldrag, o = d.s.o, st = d.start, dx = x - d.x, dy = y - d.y, r = S.room;
+  if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4 / S.zoom) return;
+  if (!d.moved) { d.moved = true; pushUndo(); }
+  const tx = Math.round(dx / TILE), ty = Math.round(dy / TILE);
+  if (d.s.list === 'par') { o.y = Math.round(st.y - dy); const n = Math.round((st.dx || 0) + dx); if (n) o.dx = n; else delete o.dx; }
+  else if (d.s.list === 'bands') { const w = st.x1 - st.x0;
+    if (d.mode === 'move') { if (ev.altKey) { const n = Math.round((st.dx || 0) - dx); if (n) o.dx = n; else delete o.dx; } else { o.x0 = clamp(st.x0 + tx, 0, Math.max(0, r.w - 1 - w)); o.x1 = o.x0 + w; o.y = clamp(st.y + ty, 1, r.h); } }
+    else if (d.mode.includes('l')) o.x0 = clamp(st.x0 + tx, 0, st.x1); else if (d.mode.includes('r')) o.x1 = clamp(st.x1 + tx, st.x0, r.w - 1); }
+  else { const w = st.x1 - st.x0, h = st.y1 - st.y0;
+    if (d.mode === 'move') { o.x0 = clamp(st.x0 + tx, 0, Math.max(0, r.w - 1 - w)); o.x1 = o.x0 + w; o.y0 = clamp(st.y0 + ty, 0, Math.max(0, r.h - 1 - h)); o.y1 = o.y0 + h; }
+    else { if (d.mode.includes('l')) o.x0 = clamp(st.x0 + tx, 0, st.x1); if (d.mode.includes('r')) o.x1 = clamp(st.x1 + tx, st.x0, r.w - 1); if (d.mode.includes('t')) o.y0 = clamp(st.y0 + ty, 0, st.y1); if (d.mode.includes('b')) o.y1 = clamp(st.y1 + ty, st.y0, r.h - 1); } }
+  const now = performance.now(); if (!d.t || now - d.t > 60) { d.t = now; recompose(); }
+  inspectorValues(); S.dirty = true;
+}
+// a new region of wall dragged out, or a band's foot clicked (or dragged along)
+function finishNew(ev) {
+  const a = S.bgNew, p = S.place, r = S.room; S.bgNew = null; if (!a || !p) return;
+  const tx0 = clamp(Math.floor(Math.min(a.x, a.x2) / TILE), 0, r.w - 1), tx1 = clamp(Math.floor(Math.max(a.x, a.x2) / TILE), 0, r.w - 1), ty0 = clamp(Math.floor(Math.min(a.y, a.y2) / TILE), 0, r.h - 1), ty1 = clamp(Math.floor(Math.max(a.y, a.y2) / TILE), 0, r.h - 1);
+  const small = tx1 - tx0 < 1 && ty1 - ty0 < 1; let o;
+  pushUndo();
+  if (p.list === 'walls') { o = small ? { k: p.k, x0: clamp(tx0 - 4, 0, r.w - 1), y0: clamp(ty0 - 3, 0, r.h - 1), x1: clamp(tx0 + 4, 0, r.w - 1), y1: clamp(ty0 + 3, 0, r.h - 1) } : { k: p.k, x0: tx0, y0: ty0, x1: tx1, y1: ty1 }; (r.walls ||= []).push(o); }
+  else { const vx0 = clamp(Math.floor(S.cx / TILE), 0, r.w - 1), vx1 = clamp(Math.floor((S.cx + viewW()) / TILE), 0, r.w - 1);
+    o = { k: p.k, x0: tx1 - tx0 < 1 ? vx0 : tx0, x1: tx1 - tx0 < 1 ? vx1 : tx1, y: clamp(Math.floor(Math.max(a.y, a.y2) / TILE) + 1, 1, r.h) }; (r.bands ||= []).push(o); }
+  S.sel = [{ list: p.list, o }]; changed();
+  if (!ev.shiftKey) stopPlace();
+}
+function bgPicked(a, g, k) {
+  const r = S.room, ref = a === r.theme ? k : a + ':' + k, s = S.sel.length === 1 ? S.sel[0] : null;
+  S.bgPic = { a, g, k, ref };
+  if (s && ((g === 'surfaces' && s.list === 'walls') || (g === 'parallax' && (s.list === 'bands' || s.list === 'par')))) { pushUndo(); s.o.k = ref; changed(); status(`${s.list === 'walls' ? 'the region' : s.list === 'bands' ? 'the band' : 'the layer'} is ${k} now`); return; }
+  stopPlace(); if (g === 'surfaces') startPlace({ list: 'walls', k: ref, name: k }); else if (g === 'parallax') startPlace({ list: 'bands', k: ref, name: k });
+  bgLists();
+}
+const fld = (label, html, title = '') => `<div class="field"><label title="${esc(title || label)}">${label}</label><div>${html}</div></div>`;
+// a picture of every library for a select: the room's own first ('key'), then the others' ('area:key')
+function picOptions(group, cur) {
+  const th = S.room.theme, out = []; let found = !cur;
+  for (const a of [th, ...LIBS.filter((x) => x !== th)]) { const L = lib(a); if (!L.groups || !L.groups[group]) continue; const ks = Object.keys(L.groups[group]); if (!ks.length) continue;
+    out.push(`<optgroup label="${esc(a)}${a === th ? ' (this room\'s)' : ''}">${ks.map((k) => { const v = a === th ? k : a + ':' + k; if (v === cur) found = true; return `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(k)}</option>`; }).join('')}</optgroup>`); }
+  if (!found) out.unshift(`<option value="${esc(cur)}" selected>${esc(cur)}</option>`);
+  return out.join('');
+}
+function lookPane() {
+  const r = S.room, el = $('bgLook'); if (!el || !r) return;
+  if (!r.gen) { el.innerHTML = '<p class="muted">This room\'s picture is baked whole: its background is painted by its own painter (tools/art), not here.</p>'; return; }
+  const fr = (atlasMeta(tilesOf()) || {}).frames || {}, opt = (v, cur, l = v) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+  let h = '<h3>Look</h3>';
+  if (!r.kit) {
+    const backs = Object.keys(fr).filter((k) => /^back/.test(k)), fills = Object.keys(fr).filter((k) => /^fill/.test(k)), b = r.backF || 'back';
+    h += fld('back wall', `<select data-look="backF">${backs.map((k) => opt(k, b)).join('')}${opt('none', b, 'none (open: the layers behind show)')}</select>`, 'the tileset\'s pattern behind the room');
+    if (fills.length > 1) h += fld('earth', `<select data-look="fillF">${fills.map((k) => opt(k, r.fillF || 'fill')).join('')}</select>`, 'the tileset\'s fill of the masonry');
+  }
+  h += fld('plate', `<label class="small"><input type="checkbox" data-look="plate"${r.noPlate ? '' : ' checked'}> the district's landmark plate</label>`, 'the murals, bays and hangings src/landmarks.js sets on the back wall');
+  const sky = r.kit || r.backF === 'none' || (r.par || []).length > 0;
+  if (sky) h += fld('air', `<input type="color" data-look="fog" value="${/^#[0-9a-f]{6}$/i.test(r.fog || '') ? r.fog : '#0d0a14'}"><label class="small"><input type="checkbox" data-look="fogOn"${r.fog ? ' checked' : ''}> under ground (no night sky)</label>`);
+  if (r.kit || (r.walls || []).length) h += fld('wall dim', `<input type="number" data-look="wallDim" min="0" max="1" step="0.05" value="${r.wallDim ?? ''}" placeholder="0.6">`, 'how far the back wall\'s regions are darkened (0 lit, 1 black)');
+  if (r.kit) { const sk = r.skin || {};
+    for (const [q, n] of [['fill', 'masonry'], ['floor', 'floors'], ['ceil', 'soffits']]) h += fld(n, `<select data-skin="${q}"><option value="">(none)</option>${picOptions('surfaces', sk[q] || '')}</select>`);
+    h += fld('ledges', `<select data-skin="plat"><option value="">(the tileset's)</option>${picOptions('plats', sk.plat || '')}</select>`);
+    h += fld('floor depth', `<input type="number" data-skin="depth" min="0" max="8" step="1" value="${sk.depth ?? ''}" placeholder="2">`, 'how many rows of floor surface over the masonry');
+    h += fld('fill dim', `<input type="number" data-skin="fillDim" min="0" max="0.95" step="0.05" value="${sk.fillDim ?? ''}" placeholder="0">`);
+  }
+  if (sky && !r.fog) { const m = r.moon || [0.72, 58]; h += fld('moon', `<input type="number" data-look="moon0" min="0" max="1" step="0.01" value="${m[0]}" title="across the view (0 to 1)" style="width:5.5em"><input type="number" data-look="moon1" step="1" value="${m[1]}" title="down from the top of the view (px)" style="width:5.5em">`); }
+  h += `<div class="btns"><button id="bLookReset"${lookEdit(r) ? '' : ' disabled'}>Look as its code made it</button></div>`;
+  el.innerHTML = h;
+  el.querySelectorAll('[data-look]').forEach((inp) => inp.addEventListener('change', () => lookInput(inp)));
+  el.querySelectorAll('[data-skin]').forEach((inp) => inp.addEventListener('change', () => { let v = inp.value; v = inp.type === 'number' ? (v === '' ? null : +v) : v || null; setSkin(inp.dataset.skin, v); }));
+  $('bLookReset').onclick = () => { pushUndo(); r.look = null; setLook(r, null); changed(); };
+}
+function lookInput(inp) {
+  const r = S.room, k = inp.dataset.look, q = (n) => $('bgLook').querySelector(`[data-look="${n}"]`);
+  if (k === 'backF') return setLookKey('backF', inp.value === 'back' ? null : inp.value);
+  if (k === 'fillF') return setLookKey('fillF', inp.value === 'fill' ? null : inp.value);
+  if (k === 'plate') return setLookKey('plate', inp.checked);
+  if (k === 'fogOn') return setLookKey('fog', inp.checked ? q('fog').value : null);
+  if (k === 'fog') { if (r.fog) setLookKey('fog', inp.value); return; }
+  if (k === 'wallDim') return setLookKey('wallDim', inp.value === '' ? null : clamp(+inp.value, 0, 1));
+  if (k === 'moon0' || k === 'moon1') return setLookKey('moon', [clamp(+q('moon0').value || 0, 0, 1), Math.round(+q('moon1').value || 0)]);
+}
+function setLookKey(k, v) { pushUndo(); const r = S.room; r.look = { ...(r.look || {}), [k]: v }; setLook(r, r.look); changed(); }
+function setSkin(q, v) { pushUndo(); const r = S.room, L = r.look || {}; r.look = { ...L, skin: { ...(L.skin || {}), [q]: v } }; setLook(r, r.look); changed(); }
+let bgRoom = null;
+function fillBgAreas() {
+  const s = $('sBgArea'), fresh = bgRoom !== S.room, cur = fresh && LIBS.includes(S.room.theme) ? S.room.theme : s.value || (LIBS.includes(S.room.theme) ? S.room.theme : LIBS[0] || ''); bgRoom = S.room;
+  s.innerHTML = LIBS.map((a) => `<option value="${a}"${a === cur ? ' selected' : ''}>${a}${a === S.room.theme ? ' (this room)' : ''}</option>`).join('');
+  fillBgPics();
+}
+function fillBgPics() {
+  const a = $('sBgArea').value, g = $('sBgGroup').value, el = $('bgPics'), L = lib(a); el.innerHTML = '';
+  $('bgPicHint').textContent = g === 'surfaces' ? 'A wall: it replaces the selected region\'s picture, or with none selected, drag out a new region in the room.' : 'A band or layer: it replaces the selected one\'s picture, or with none selected, click where a new band\'s foot stands (drag along it to size it). "+ layer behind" above takes the one chosen here.';
+  if (!a) return; if (!L.groups) { L.wait.then(() => { if ($('sBgArea').value === a) fillBgPics(); }); return; }
+  const ks = Object.keys(L.groups[g] || {}); if (!ks.length) { el.innerHTML = '<p class="muted">None in this library.</p>'; return; }
+  for (const k of ks) { const m = L.groups[g][k], d = document.createElement('div'); d.className = 'it' + (S.bgPic && S.bgPic.a === a && S.bgPic.g === g && S.bgPic.k === k ? ' on' : ''); d.title = `${m.title || k}\n${a}:${k}\n${m.w}×${m.h}`;
+    d.innerHTML = `<img loading="lazy" src="assets/${a}/${g}/${k}.png"><span>${esc(k)}</span>`;
+    d.addEventListener('click', () => { bgPicked(a, g, k); el.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); d.classList.add('on'); });
+    el.appendChild(d); }
+}
+function bgPane() { const r = S.room; lookPane(); bgLists(); fillBgAreas(); allLibs().then(() => { if (S.room === r && S.mode === 'bg') { lookPane(); fillBgAreas(); } }); }
+
+// ---------------------------------------------------------------- the three ways of working (keys 1, 2, 3)
+const MODES = { obj: 'things in it', coll: 'collision', bg: 'background' };
+function setMode(m, quiet = false) {
+  if (m !== S.mode) { stopPlace(); S.sel = []; S.stroke = null; S.drag = null; S.ldrag = null; S.bgNew = null; S.band = null; S.hover = null; }
+  S.mode = m;
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
+  document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'pane-' + m));
+  if (m === 'coll') collPane(); else if (m === 'bg') bgPane(); else roomLists();
+  cv.style.cursor = m === 'coll' ? 'crosshair' : '';
+  keysHelp(); inspector(); hintLine(); S.dirty = true;
+  if (!quiet) status(`${Object.keys(MODES).indexOf(m) + 1} · ${MODES[m]}`);
+}
+function hintLine() {
+  if (S.place) return; const h = $('hint');
+  h.textContent = S.mode === 'coll' ? `collision: ${TOOLS.find((t) => t[0] === S.tile.tool)[1].toLowerCase()} · ${TK.find((t) => t[0] === S.tile.t)[1].toLowerCase()}${S.tile.tool === 'brush' && S.tile.size > 1 ? ' · ' + S.tile.size + ' × ' + S.tile.size : ''} (right: air)` : S.mode === 'bg' ? 'background' : '';
+}
+function keysHelp() {
+  $('keys').innerHTML = {
+    obj: '1 · 2 · 3: things in it, collision, background<br>Click: select · Shift+click: add to it · drag a box round several · Ctrl+A: all<br>Drag: move (Alt: no snap) · arrows: nudge (Shift: a tile)<br>Del: delete · Ctrl+D: duplicate · F: flip · Ctrl+C / Ctrl+V: copy, paste (any room)<br>[ / ] or PageDown / PageUp: layer back / front<br>Right-drag, middle-drag or Space+drag: pan · wheel: scroll (Ctrl: zoom)<br>Esc: stop placing · Ctrl+Z / Ctrl+Shift+Z',
+    coll: '1 · 2 · 3: things in it, collision, background<br>Left: paint · right: air · Shift+drag: a box · Alt+click: take the kind under the pointer<br>A air · S masonry · L ledge · U stair ↗ · D stair ↘<br>B brush · R box · G fill · I pick · + / −: brush size<br>Middle-drag or Space+drag: pan · wheel: scroll (Ctrl: zoom)<br>Ctrl+Z / Ctrl+Shift+Z',
+    bg: '1 · 2 · 3: things in it, collision, background<br>Click a region of wall or a band: select · drag it: move · drag its edge: stretch (a band by its ends; Alt slides its picture)<br>A picture on the left: replaces the selected one\'s, or starts a new region (drag it out) or band (click its foot)<br>A layer behind: pick it in the list, then drag (up and down: its foot; across: its offset)<br>Del: delete · Ctrl+D: duplicate · arrows: nudge a tile<br>Right-drag, middle-drag or Space+drag: pan · Ctrl+Z / Ctrl+Shift+Z',
+  }[S.mode];
 }
 
 // ---------------------------------------------------------------- the mouse and the keys
@@ -274,16 +678,12 @@ document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.t
 document.addEventListener('change', (ev) => { if (ev.target.tagName === 'SELECT') ev.target.blur(); });
 cv.addEventListener('mousedown', (ev) => {
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // a field or a list left behind would swallow Del and the arrows
-  const [x, y] = world(ev); S.alt = ev.altKey;
-  if (ev.button === 2 || ev.button === 1 || S.space) { S.pan = [ev.clientX, ev.clientY, S.cx, S.cy]; return; }
+  if (!S.room) return; const [x, y] = world(ev); S.alt = ev.altKey; S.mouse = [x, y];
+  if (ev.button === 1 || S.space || (ev.button === 2 && S.mode !== 'coll')) { S.pan = [ev.clientX, ev.clientY, S.cx, S.cy]; ev.preventDefault(); return; }
+  if (S.mode === 'coll') return collDown(ev, x, y);
+  if (S.mode === 'bg') return bgDown(ev, x, y);
+  if (ev.button !== 0) return;
   if (S.place) { S.placeAt = [x, y]; placeAt(ev.shiftKey); return; }
-  // a layer behind the room or a band on its wall, chosen in the Room tab: dragged where the pointer goes down
-  // (a band: inside it, or by its ends to stretch it); a click that does not move picks as usual
-  if (S.sel.length === 1 && (S.sel[0].list === 'par' || S.sel[0].list === 'bands')) {
-    const s0 = S.sel[0], o = s0.o; let mode = 'move';
-    if (s0.list === 'bands') { const b = bandBox(o), e = 6 / S.zoom; if (!inBox([b[0] - e, b[1], b[2] + 2 * e, b[3]], x, y)) mode = null; else if (Math.abs(x - b[0]) < e) mode = 'x0'; else if (Math.abs(x - b[0] - b[2]) < e) mode = 'x1'; }
-    if (mode) { S.ldrag = { x, y, mode, s: s0, start: clone(o), moved: false, ev: { shift: ev.shiftKey } }; return; }
-  }
   const hit = pick(x, y);
   if (!hit) { if (!ev.shiftKey) S.sel = []; S.band = [x, y, x, y]; inspector(); S.dirty = true; return; }
   S.sel = S.sel.filter(movable);
@@ -291,40 +691,34 @@ cv.addEventListener('mousedown', (ev) => {
   if (ev.shiftKey) { if (already) S.sel = S.sel.filter((s) => s !== already); else S.sel.push(hit); }
   else if (!already) S.sel = [hit];
   inspector();
-  S.drag = { x, y, start: S.sel.map((s) => [s.o.x, s.o.y]), moved: false, one: already && !ev.shiftKey && S.sel.length > 1 ? hit : null }; S.dirty = true;
+  S.drag = { x, y, moved: false, one: already && !ev.shiftKey && S.sel.length > 1 ? hit : null }; S.dirty = true;
 });
 window.addEventListener('mousemove', (ev) => {
   if (!S.room) return; const [x, y] = world(ev); S.mouse = [x, y]; S.alt = ev.altKey;
   if (S.pan) { S.cx = S.pan[2] - (ev.clientX - S.pan[0]) / S.zoom; S.cy = S.pan[3] - (ev.clientY - S.pan[1]) / S.zoom; clampCam(); S.dirty = true; return; }
+  if (S.stroke) { collMove(x, y); return; }
+  if (S.bgNew) { S.bgNew.x2 = x; S.bgNew.y2 = y; S.dirty = true; return; }
+  if (S.ldrag) { bgDrag(ev, x, y); return; }
   if (S.band) { S.band[2] = x; S.band[3] = y; S.dirty = true; return; }
-  if (S.ldrag) {
-    const d = S.ldrag, o = d.s.o, st = d.start, dx = x - d.x, dy = y - d.y;
-    if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4 / S.zoom) return;
-    if (!d.moved) { d.moved = true; pushUndo(); }
-    if (d.s.list === 'par') { o.y = Math.round(st.y - dy); const ndx = Math.round((st.dx || 0) + dx); if (ndx) o.dx = ndx; else delete o.dx; }
-    else { const t = Math.round(dx / TILE), w = st.x1 - st.x0, r = S.room;
-      if (d.mode === 'move') { if (ev.altKey) { const n = Math.round((st.dx || 0) - dx); if (n) o.dx = n; else delete o.dx; } else { o.x0 = Math.max(0, Math.min(r.w - 1 - w, st.x0 + t)); o.x1 = o.x0 + w; o.y = Math.max(1, Math.min(r.h, st.y + Math.round(dy / TILE))); } }
-      else if (d.mode === 'x0') o.x0 = Math.max(0, Math.min(st.x1, st.x0 + t)); else o.x1 = Math.min(r.w - 1, Math.max(st.x0, st.x1 + t));
-      const now = performance.now(); if (!d.t || now - d.t > 60) { d.t = now; recompose(); } }
-    inspectorValues(); S.dirty = true; return;
-  }
   if (S.drag) {
     const d = S.drag, dx = x - d.x, dy = y - d.y;
-    if (!d.moved && Math.abs(dx) + Math.abs(dy) < 3 / S.zoom * 2) return;
-    if (!d.moved) { d.moved = true; pushUndo(); recompose(); }
-    S.sel.forEach((s, i) => { s.o.x = snapX(s, d.start[i][0] + dx, ev.altKey); s.o.y = snapV(d.start[i][1] + dy, ev.altKey); });
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) < 6 / S.zoom) return;
+    if (!d.moved) { d.moved = true; begin(); d.start = S.sel.map((s) => startOf(s.o)); recompose(); }
+    S.sel.forEach((s, i) => { const st = d.start[i]; if (!st || !movable(s)) return; const ay = st.y ?? st.y1; putAt(s.o, st, snapX(s, st.x + dx, ev.altKey) - st.x, snapV(ay + dy, ev.altKey) - ay); });
     inspectorValues(); S.dirty = true; return;
   }
-  if (S.place) { S.placeAt = [x, y]; S.dirty = true; }
-  else if (ev.target === cv) { const h = pick(x, y); if ((h && h.o) !== (S.hover && S.hover.o)) { S.hover = h; S.dirty = true; } }
+  if (S.place && S.mode === 'obj') { S.placeAt = [x, y]; S.dirty = true; }
+  else if (ev.target === cv && S.mode !== 'coll') { const h = S.mode === 'bg' ? bgPick(x, y) : pick(x, y); if ((h && h.o) !== (S.hover && S.hover.o)) { S.hover = h; S.dirty = true; } }
+  if (S.mode === 'coll' && ev.target === cv) S.dirty = true;
   const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE); $('status').dataset.pos = `x ${Math.round(x)} (tile ${tx})  y ${Math.round(y)} (row ${ty})`; posLine();
 });
-window.addEventListener('mouseup', () => {
+window.addEventListener('mouseup', (ev) => {
   if (S.pan) { S.pan = null; return; }
-  if (S.ldrag) { const d = S.ldrag; S.ldrag = null; if (d.moved) { changed(); return; }
-    const hit = pick(d.x, d.y); S.sel = hit ? [hit] : []; inspector(); return; }
+  if (S.stroke) { endStroke(); return; }
+  if (S.bgNew) { finishNew(ev); return; }
+  if (S.ldrag) { const d = S.ldrag; S.ldrag = null; if (d.moved) changed(); return; }
   if (S.band) { const [x0, y0, x1, y1] = S.band; S.band = null; if (Math.abs(x1 - x0) > 2 || Math.abs(y1 - y0) > 2) { const bx = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)];
-    for (const s of items()) { const b = boxOf(s); if (b[0] >= bx[0] && b[1] >= bx[1] && b[0] + b[2] <= bx[2] && b[1] + b[3] <= bx[3] && !S.sel.some((q) => q.o === s.o)) S.sel.push(s); } inspector(); } S.dirty = true; return; }
+    for (const s of items()) { const b = boxOf(s); if (b && b[0] >= bx[0] && b[1] >= bx[1] && b[0] + b[2] <= bx[2] && b[1] + b[3] <= bx[3] && !S.sel.some((q) => q.o === s.o)) S.sel.push(s); } inspector(); } S.dirty = true; return; }
   if (S.drag) { const d = S.drag; S.drag = null; if (d.moved) changed(); else { if (d.one) { S.sel = [d.one]; inspector(); } S.dirty = true; } }
 });
 cv.addEventListener('wheel', (ev) => {
@@ -333,94 +727,159 @@ cv.addEventListener('wheel', (ev) => {
   S.cx += (ev.shiftKey ? ev.deltaY : ev.deltaX) / S.zoom; S.cy += (ev.shiftKey ? 0 : ev.deltaY) / S.zoom; clampCam(); S.dirty = true;
 }, { passive: false });
 window.addEventListener('keydown', (ev) => {
-  const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox';
-  if (ev.key === ' ' && !typing) { S.space = true; ev.preventDefault(); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !typing) { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y' && !typing) { ev.preventDefault(); redo(); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'd' && !typing) { ev.preventDefault(); dup(); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c' && !typing) { copySel(); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v' && !typing) { ev.preventDefault(); paste(); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { ev.preventDefault(); save(); return; }
-  if (typing || ev.ctrlKey || ev.metaKey) return;
-  if (ev.key === 'Escape') { if (S.place) stopPlace(); else { S.sel = []; inspector(); S.dirty = true; } }
-  else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); del(); }
-  else if (ev.key === 'f' || ev.key === 'F') flip();
-  else if (ev.key === '[') layer(-1); else if (ev.key === ']') layer(1);
-  else if (ev.key.startsWith('Arrow')) { ev.preventDefault(); const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; nudge(d[0], d[1], ev.shiftKey); }
+  const ae = document.activeElement, typing = ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName) && ae.type !== 'checkbox';
+  const ctl = ev.ctrlKey || ev.metaKey, key = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+  if (ctl && key === 's') { ev.preventDefault(); save(); return; }
+  if (typing || !S.room) return;
+  // the layer keys come first: on many keyboards [ and ] are typed with AltGr, which the browser reports as Ctrl+Alt
+  if (key === '[' || key === ']') { ev.preventDefault(); layer(key === ']' ? 1 : -1); return; }
+  if (key === 'PageUp' || key === 'PageDown') { ev.preventDefault(); layer(key === 'PageUp' ? 1 : -1); return; }
+  if (key === ' ') { S.space = true; ev.preventDefault(); return; }
+  if (ctl) {
+    if (key === 'z') { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); }
+    else if (key === 'y') { ev.preventDefault(); redo(); }
+    else if (key === 'd') { ev.preventDefault(); dup(); }
+    else if (key === 'c') copySel();
+    else if (key === 'v') { ev.preventDefault(); paste(); }
+    else if (key === 'a') { ev.preventDefault(); selectAll(); }
+    return;
+  }
+  if (ev.altKey) return;
+  const mode = { Digit1: 'obj', Numpad1: 'obj', Digit2: 'coll', Numpad2: 'coll', Digit3: 'bg', Numpad3: 'bg' }[ev.code] || { 1: 'obj', 2: 'coll', 3: 'bg' }[ev.key];
+  if (mode) { ev.preventDefault(); if (!S.drag && !S.stroke && !S.ldrag) setMode(mode); return; }
+  if (key === 'Escape') { if (S.place) stopPlace(); else { S.sel = []; inspector(); if (S.mode === 'bg') bgLists(); } S.dirty = true; return; }
+  if (key === 'Delete' || key === 'Backspace') { ev.preventDefault(); del(); return; }
+  if (key.startsWith('Arrow')) { ev.preventDefault(); const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key]; nudge(d[0], d[1], ev.shiftKey); return; }
+  if (S.mode === 'coll') {
+    const t = { a: T.AIR, s: T.SOLID, l: T.PLAT, u: T.UP, d: T.DOWN }[key], tool = { b: 'brush', r: 'rect', g: 'fill', i: 'pick' }[key];
+    if (t !== undefined) { ev.preventDefault(); setKind(t); } else if (tool) { ev.preventDefault(); setTool(tool); }
+    else if (key === '+' || key === '=' || key === '-' || key === '_') { ev.preventDefault(); brushSize(key === '-' || key === '_' ? -1 : 1); }
+    return;
+  }
+  if (key === 'f') { ev.preventDefault(); flip(); }
 });
 window.addEventListener('keyup', (ev) => { if (ev.key === ' ') S.space = false; });
+window.addEventListener('blur', () => { S.space = false; });
 
 // ---------------------------------------------------------------- the inspector
-const FIELD_ORDER = ['ref', 'kind', 'type', 'item', 'what', 'text', 'x', 'y', 'layer', 'flip', 'dim', 'at', 'dy', 'id', 'opt'];
+const FIELD_ORDER = ['ref', 'k', 'atlas', 'kind', 'type', 'item', 'what', 'text', 'x', 'y', 'x0', 'x1', 'y0', 'y1', 'layer', 'flip', 'dim', 'z', 'at', 'dy', 'p', 'drift', 'ground', 'ridge', 'dx', 'id', 'opt', 'sp', 'lv', 'kinds', 'max', 'every', 'from', 'deck'];
+const WHAT = { props: 'Piece', deco: 'The area\'s prop', over: 'Ground dressing', poles: 'Scaffold pole', spawns: 'Foe (its place)', ghosts: 'Foe the seed stands', walls: 'Region of the back wall', bands: 'Band on the back wall', par: 'Layer behind the room', zones: 'Foe zone' };
+function whatOf(s) { if (s.list === 'feats') return isCol(s.o) ? 'Column' : s.o.atlas ? 'Set piece' : 'Furnishing'; if (s.list === 'ents') return s.o.type === 'foe' ? 'Sentry foe' : 'Thing'; return WHAT[s.list] || s.list; }
+const idleHint = () => ({ obj: 'Click a piece, set piece, prop, foe or thing in the room, or drag a box round several.', coll: 'Paint the room\'s collision: choose a kind and a tool on the left.', bg: 'Click a region of the back wall or a band, or pick a layer behind the room in the list on the left.' })[S.mode];
 function inspector() {
-  const el = $('insp'); S.dirty = true;
-  if (!S.sel.length) { el.innerHTML = `<p class="muted">${S.place ? 'Placing: click in the room.' : 'Click a piece, a foe or a thing in the room, or drag a box round several.'}</p>`; return; }
-  if (S.sel.length > 1) { el.innerHTML = `<p>${S.sel.length} selected</p><div class="btns"><button data-a="flip">Flip</button><button data-a="dup">Duplicate</button><button data-a="back">Layer back</button><button data-a="front">Layer front</button><button data-a="del">Delete</button></div>`; wireBtns(el); return; }
-  const s = S.sel[0], o = s.o, keys = [...new Set([...FIELD_ORDER.filter((k) => k in o), ...Object.keys(o)])];
+  const el = $('insp'); S.dirty = true; if (!S.room) return;
+  if (!S.sel.length) { el.innerHTML = `<p class="muted">${S.place ? 'Placing: ' + (S.mode === 'bg' ? 'drag it out in the room.' : 'click in the room.') : idleHint()}</p>`; return; }
+  if (S.sel.length > 1) { el.innerHTML = `<p>${S.sel.length} selected</p><div class="btns">${S.sel.some(flippable) ? '<button data-a="flip">Flip</button>' : ''}<button data-a="dup">Duplicate</button>${S.sel.some(layered) ? '<button data-a="back">Layer back</button><button data-a="front">Layer front</button>' : ''}<button data-a="del">Delete</button></div>`; wireBtns(el); return; }
+  const s = S.sel[0], o = s.o, r = S.room, keys = [...new Set([...FIELD_ORDER.filter((k) => k in o), ...Object.keys(o)])];
   if (s.list === 'props') for (const k of ['layer', 'flip', 'dim']) if (!keys.includes(k)) keys.push(k);
-  const what = s.list === 'par' ? 'Layer behind the room' : s.list === 'bands' ? 'Band on the back wall' : s.list === 'props' ? 'Piece' : s.list === 'spawns' ? 'Foe (its place)' : o.type === 'foe' ? 'Sentry foe' : 'Thing';
-  let h = `<p><b>${what}</b>${s.list === 'props' ? ' <span class="muted small">' + esc((metaOf(o.ref) || {}).title || '') + '</span>' : ''}</p>`;
+  if (layered(s) && !keys.includes('layer')) keys.push('layer');
+  if (flippable(s) && !keys.includes('flip')) keys.push('flip');
+  if (s.list === 'walls') for (const k of ['dim', 'z']) if (!keys.includes(k)) keys.push(k);
+  let h = `<p><b>${whatOf(s)}</b>${s.list === 'props' ? ' <span class="muted small">' + esc((metaOf(o.ref) || {}).title || '') + '</span>' : ''}</p>`;
+  if (s.list === 'ghosts') h += '<p class="muted small">Stood here by the seed along one of the room\'s zones, the same every visit. Moving it, flipping it, deleting it or changing it below makes every foe of the zones a fixed place of this room\'s own.</p>';
+  if (s.list === 'deco' && !r.decoSet) h += '<p class="muted small">Stood here by the seed. Changing it makes every prop the seed stood this room\'s own list.</p>';
+  if (s.list === 'feats' && !featShown(o)) h += `<p class="warn small">Not painted: ${r.kit ? 'a designed room paints only set pieces of an atlas of their own' : 'it does not stand clear of the masonry, or it would sit on the landmark plate\'s murals'}.</p>`;
+  if (s.list === 'par' && !r.kit && r.backF !== 'none') h += '<p class="warn small">The tileset\'s back wall hides the layers behind: set the back wall to none (Look) to see them.</p>';
   for (const k of keys) h += `<div class="field"><label title="${k}">${k}</label>${fieldInput(s, k, o[k])}</div>`;
-  h += `<div class="field"><label>+ field</label><input id="newField" placeholder="name=value"></div>`;
-  h += `<div class="btns"><button data-a="flip">Flip (F)</button><button data-a="dup">Duplicate</button>${s.list === 'props' ? '<button data-a="back">Back ([)</button><button data-a="front">Front (])</button>' : ''}<button data-a="del">Delete</button></div>`;
+  h += '<div class="field"><label>+ field</label><input id="newField" placeholder="name=value"></div>';
+  const b = (a, t) => `<button data-a="${a}">${t}</button>`;
+  h += `<div class="btns">${flippable(s) ? b('flip', 'Flip (F)') : ''}${b('dup', 'Duplicate')}${layered(s) ? b('back', 'Back ([)') + b('front', 'Front (])') : ''}${s.list === 'zones' || s.list === 'ghosts' ? b('fixz', 'Make the zones\' foes fixed places') : ''}${b('del', 'Delete')}</div>`;
   if (s.list === 'props') { const m = metaOf(o.ref); if (m) h += `<p class="muted small">${m.w} × ${m.h} px${m.at ? ', meant for the ' + m.at : ''}${m.strakers ? ', ' + m.strakers + ' × his height' : ''}</p>`; }
+  if (s.list === 'walls' || s.list === 'bands' || s.list === 'par') h += '<p class="muted small">A picture chosen on the left replaces this one\'s.</p>';
   el.innerHTML = h; wireBtns(el);
-  el.querySelectorAll('[data-k]').forEach((inp) => inp.addEventListener('change', () => setField(s, inp.dataset.k, inp)));
-  $('newField').addEventListener('change', (e) => { const [k, ...v] = e.target.value.split('='); if (!k.trim()) return; pushUndo(); o[k.trim()] = parseVal(v.join('=')); changed(); });
+  el.querySelectorAll('[data-k]').forEach((inp) => inp.addEventListener('change', () => setField(inp.dataset.k, inp)));
+  $('newField').addEventListener('change', (e) => { const [k, ...v] = e.target.value.split('='); if (!k.trim()) return; begin(); const q = S.sel[0]; if (!q) return; const val = parseVal(v.join('=')); if (val === undefined) delete q.o[k.trim()]; else q.o[k.trim()] = val; changed(); });
+  if (['walls', 'bands', 'par'].includes(s.list) && !LIBS.every((a) => lib(a).groups)) allLibs().then(() => { if (S.sel[0] === s) inspector(); });
 }
 function fieldInput(s, k, v) {
-  const val = v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
-  if (k === 'layer' && s.list === 'props') return `<select data-k="layer">${['', ...LAYERS].map((l) => `<option value="${l}"${(v || '') === l ? ' selected' : ''}>${l || '(its own: ' + ((metaOf(s.o.ref) || {}).layer || 'back') + ')'}</option>`).join('')}</select>`;
-  if (k === 'k' && (s.list === 'par' || s.list === 'bands')) return `<select data-k="k">${Object.keys((lib(S.room.theme).groups || {}).parallax || {}).map((t) => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
-  if (k === 'flip') return `<input type="checkbox" data-k="flip"${v ? ' checked' : ''}>`;
-  if (k === 'kind' && (s.list === 'spawns' || s.o.type === 'foe')) return `<select data-k="kind">${allFoes().map((f) => `<option${f === v ? ' selected' : ''}>${f}</option>`).join('')}</select>`;
-  if (k === 'type' && s.list === 'ents') return `<select data-k="type">${[...new Set([...THINGS.map((t) => t.o.type), 'foe', v])].map((t) => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
-  if (k === 'item' && s.o.type === 'chest') return `<input data-k="item" list="itemList" value="${esc(val)}">`;
-  if (k === 'what') return `<select data-k="what">${['life', 'mana'].map((t) => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
-  if (k === 'dim') return `<input data-k="dim" type="number" min="0" max="0.9" step="0.05" value="${esc(val)}" placeholder="0 (lit)">`;
-  if (k === 'x' || k === 'y') return `<input data-k="${k}" type="number" step="1" value="${esc(val)}" title="px; ${k === 'x' ? 'tile ' + Math.floor(v / 16) : 'row ' + Math.floor(v / 16)}">`;
+  const val = v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v), o = s.o;
+  const sel = (opts, cur) => `<select data-k="${k}">${opts.map((t) => (Array.isArray(t) ? t : [t, t])).map(([a, b]) => `<option value="${esc(a)}"${a === cur ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+  if (k === 'layer' && LAYERS[s.list]) { const mine = s.list === 'props' ? (metaOf(o.ref) || {}).layer || 'back' : s.list === 'deco' ? (decoProp(o.k) || {}).layer || 'back' : 'back'; return sel([['', `(its own: ${mine})`], ...LAYERS[s.list]], v || ''); }
+  if (k === 'k' && (s.list === 'par' || s.list === 'bands')) return `<select data-k="k">${picOptions('parallax', v)}</select>`;
+  if (k === 'k' && s.list === 'walls') return `<select data-k="k">${picOptions('surfaces', v)}</select>`;
+  if (k === 'k' && s.list === 'deco') { const ks = (((atlasMeta(decoOf()) || {}).props) || []).map((p) => p.k); return sel(ks.includes(v) ? ks : [v, ...ks], v); }
+  if (k === 'k' && s.list === 'feats' && !isCol(o)) { const M = atlasMeta(featAtlas(o)), ks = Object.keys((M && M.frames) || {}).filter((q) => o.atlas || /^(feat|hang)\d+$/.test(q)); return sel(ks.includes(v) ? ks : [v, ...ks], v); }
+  if (k === 'k' && s.list === 'over') { const ks = [...new Set([...(S.room.over || []), ...(S.room.codeBase.over || [])].map((q) => q.k))]; return sel(ks.includes(v) ? ks : [v, ...ks], v); }
+  if (k === 'atlas') return `<span class="small muted">${esc(val)}</span>`;
+  if (k === 'flip' || k === 'z' || k === 'deck') return `<input type="checkbox" data-k="${k}"${v ? ' checked' : ''}>`;
+  if (k === 'kind' && (s.list === 'spawns' || s.list === 'ghosts' || o.type === 'foe')) return sel(allFoes().includes(v) ? allFoes() : [v, ...allFoes()], v);
+  if (k === 'kinds' && s.list === 'zones') return `<input data-k="kinds" value="${esc((v || []).join(', '))}" title="the kinds of foe, a comma between">`;
+  if (k === 'type' && s.list === 'ents') return sel([...new Set([...THINGS.map((t) => t.o.type), 'foe', v])], v);
+  if (k === 'item' && o.type === 'chest') return `<input data-k="item" list="itemList" value="${esc(val)}">`;
+  if (k === 'what') return sel(['life', 'mana'], v);
+  if (k === 'from' && s.list === 'zones') return sel([['', '(the dead claw up out of earth)'], ['edge', 'edge (they walk in)']], v || '');
+  if (k === 'dim') return `<input data-k="dim" type="number" min="0" max="0.95" step="0.05" value="${esc(val)}" placeholder="${s.list === 'props' ? '0 (lit)' : ''}">`;
+  if (typeof v === 'number' || ['x', 'y', 'x0', 'x1', 'y0', 'y1', 'p', 'dx', 'lv', 'max', 'every', 'drift'].includes(k)) return `<input data-k="${k}" type="number" step="any" value="${esc(val)}"${k === 'x' || k === 'y' ? ` title="px; ${k === 'x' ? 'tile ' + Math.floor(v / 16) : 'row ' + Math.floor(v / 16)}"` : ''}>`;
   return `<input data-k="${k}" value="${esc(val)}">`;
 }
-function inspectorValues() { if (S.sel.length !== 1) return; const o = S.sel[0].o; for (const k of ['x', 'y', 'x0', 'x1', 'dx']) { const i = document.querySelector(`#insp [data-k="${k}"]`); if (i && document.activeElement !== i) i.value = o[k]; } }
+function inspectorValues() { if (S.sel.length !== 1) return; const o = S.sel[0].o; for (const k of ['x', 'y', 'x0', 'x1', 'y0', 'y1', 'dx']) { const i = document.querySelector(`#insp [data-k="${k}"]`); if (i && document.activeElement !== i) i.value = o[k] ?? ''; } }
 const parseVal = (t) => { t = t.trim(); if (t === '') return undefined; try { return JSON.parse(t); } catch (e) { return t; } };
-function setField(s, k, inp) {
-  pushUndo(); const o = s.o; let v = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? (inp.value === '' ? undefined : +inp.value) : k === 'text' || k === 'ref' || k === 'k' || k === 'kind' || k === 'type' || k === 'item' || k === 'layer' ? inp.value : parseVal(inp.value);
-  if (k === 'dim' && !v) v = undefined; if (k === 'flip' && !v) v = undefined; if (k === 'layer' && !v) v = undefined;
+const TEXTK = ['text', 'ref', 'k', 'kind', 'type', 'item', 'layer', 'what', 'from', 'sp', 'id', 'ground', 'at'];
+function setField(k, inp) {
+  begin(); const s = S.sel[0]; if (!s) return; const o = s.o;
+  let v = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? (inp.value === '' ? undefined : +inp.value) : k === 'kinds' ? inp.value.split(/[\s,]+/).filter(Boolean) : TEXTK.includes(k) ? inp.value : parseVal(inp.value);
+  if (['dim', 'flip', 'layer', 'z', 'deck', 'from'].includes(k) && !v) v = undefined;
+  if (k === 'layer' && v) { setLayer(s, v); changed(); return; }
   if (v === undefined) delete o[k]; else o[k] = v;
   if (k === 'text' && typeof v === 'string') o.text = v.toUpperCase();   // game strings stay in capitals (sentence() sets them as prose)
   changed();
 }
-function wireBtns(el) { el.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => ({ flip, dup, del, back: () => layer(-1), front: () => layer(1) })[b.dataset.a]())); }
+function wireBtns(el) { el.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => ({ flip, dup, del, back: () => layer(-1), front: () => layer(1), fixz: fixZones })[b.dataset.a]())); }
 
 // ---------------------------------------------------------------- the palettes
-let areaList = [];
-function fillAreas() {
-  if (!areaList.length) { const th = new Set(); for (const id of ROOM_IDS) if (ROOMS[id].theme) th.add(ROOMS[id].theme); areaList = [...th].sort(); }
-  const s = $('sArea'), cur = s.value || S.room.theme;
-  const withLib = areaList.filter((a) => !libs[a] || !libs[a].groups || Object.keys(libs[a].groups).length);   // an area with no library of its own (yet) is left out
-  s.innerHTML = `<option value="*"${cur === '*' ? ' selected' : ''}>every area (search)</option>` + withLib.map((a) => `<option value="${a}"${a === cur ? ' selected' : ''}>${a}${a === S.room.theme ? ' (this room)' : ''}</option>`).join('');
-  if (cur !== '*' && !withLib.includes(cur)) s.value = withLib.includes(S.room.theme) ? S.room.theme : withLib[0] || '*';   // a room whose area has no library of its own starts on the first that has
+function fillAreas(fresh) {
+  const s = $('sArea'), cur = fresh && LIBS.includes(S.room.theme) ? S.room.theme : s.value || S.room.theme;   // a room opened shows its own area's library first
+  s.innerHTML = `<option value="*"${cur === '*' ? ' selected' : ''}>every area (search)</option>` + LIBS.map((a) => `<option value="${a}"${a === cur ? ' selected' : ''}>${a}${a === S.room.theme ? ' (this room)' : ''}</option>`).join('');
+  if (cur !== '*' && !LIBS.includes(cur)) s.value = LIBS.includes(S.room.theme) ? S.room.theme : LIBS[0] || '*';   // a room whose area has no library of its own starts on the first that has
   fillGroups();
 }
 function fillGroups() {
-  const a = $('sArea').value, as = a === '*' ? areaList : [a], Ls = as.map(lib); if (Ls.some((L) => !L.groups)) { Promise.all(Ls.map((L) => L.wait)).then(fillGroups); return; }
+  const a = $('sArea').value, as = a === '*' ? LIBS : [a], Ls = as.map(lib); if (Ls.some((L) => !L.groups)) { Promise.all(Ls.map((L) => L.wait)).then(fillGroups); return; }
   const gs = [...new Set(Ls.flatMap((L) => Object.keys(L.groups)))].filter(PROP_GROUPS), s = $('sGroup'), cur = s.value;
   s.innerHTML = '<option value="">all kinds</option>' + gs.map((g) => `<option${g === cur ? ' selected' : ''}>${g}</option>`).join('');
   fillLib();
 }
 function fillLib() {
   const sa = $('sArea').value, g0 = $('sGroup').value, q = $('qLib').value.trim().toLowerCase(), el = $('lib'); el.innerHTML = '';
+  if (!S.room.gen) { el.innerHTML = '<p class="muted">This room\'s picture is baked whole: library pieces cannot be set in it.</p>'; return; }
   if (sa === '*' && q.length < 2) { el.innerHTML = '<p class="muted">Type at least two letters to search every area\'s library.</p>'; return; }
   let n = 0;
-  for (const a of sa === '*' ? areaList : [sa]) { const L = lib(a); if (!L.groups) continue; if (!Object.keys(L.groups).length && sa === '*') continue;
+  for (const a of sa === '*' ? LIBS : [sa]) { const L = lib(a); if (!L.groups) continue;
   for (const [g, ks] of Object.entries(L.groups)) { if (!PROP_GROUPS(g) || (g0 && g !== g0)) continue;
     for (const [k, m] of Object.entries(ks)) { if (q && !(k.toLowerCase().includes(q) || (m.title || '').toLowerCase().includes(q))) continue;
       const ref = (a === S.room.theme ? '' : a + ':') + g + '/' + k, d = document.createElement('div'); d.className = 'it'; d.title = `${m.title || k}\n${ref}\n${m.w}×${m.h}${m.at ? ' · ' + m.at : ''}`;
-      d.innerHTML = `<img loading="lazy" src="assets/${a}/${g}/${k}.png"><span>${esc(k)}</span>`;
+      d.innerHTML = `<img loading="lazy" src="assets/${a}/${g}/${k}.png"><span>${esc(sa === '*' ? a + ' · ' + k : k)}</span>`;
       d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); lib(a).wait.then(() => startPlace({ list: 'props', ref, meta: m, name: k })); });
-      if (sa === '*') d.querySelector('span').textContent = a + ' · ' + k;
       el.appendChild(d); if (++n > 600) return; } } }
   if (!n) el.innerHTML = '<p class="muted">Nothing here.</p>';
+}
+// a frame of an atlas drawn small for a palette (painted once its atlas is in)
+const pending = new Set();
+function thumb(atlas, k, W = 72, H = 58) { const c = canvasOf(W, H); c.dataset.atlas = atlas; c.dataset.k = k; if (!paintThumb(c)) pending.add(c); return c; }
+function paintThumb(c) {
+  const a = c.dataset.atlas, k = c.dataset.k; if (!need(a)) return false; const f = ART.atlases[a].frames[k]; if (!f) return true;
+  const x = c.getContext('2d'), s = Math.min(1, c.width / f.w, c.height / f.h); x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height);
+  x.save(); x.scale(s, s); draw(x, a, k, (c.width / s - f.w) / 2 + f.ox, (c.height / s - f.h) / 2 + f.oy); x.restore(); return true;
+}
+function thumbsLater() { for (const c of pending) if (!c.isConnected || paintThumb(c)) pending.delete(c); }
+function fillScenery() {
+  const r = S.room, el = $('scen'); el.innerHTML = ''; pending.clear();
+  if (!r.gen) { el.innerHTML = '<p class="muted">This room\'s picture is baked whole: it has no scenery to set here.</p>'; return; }
+  const sec = (title, note) => { el.insertAdjacentHTML('beforeend', `<div class="sub">${esc(title)}</div>${note ? `<p class="muted small">${note}</p>` : ''}`); const g = document.createElement('div'); g.className = 'grid'; el.appendChild(g); return g; };
+  const item = (g, atlas, k, name, place, pic = k) => { const d = document.createElement('div'); d.className = 'it'; d.title = `${name}\n${atlas} · ${k}`; d.appendChild(thumb(atlas, pic)); d.insertAdjacentHTML('beforeend', `<span>${esc(name)}</span>`);
+    d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); startPlace(place); }); g.appendChild(d); };
+  const dm = atlasMeta(decoOf()), tm = atlasMeta(tilesOf());
+  if (!r.kit && dm && dm.props && dm.props.length) { const g = sec(`${r.theme}'s props`, r.decoSet ? '' : 'Those in the room were stood by the seed: changing one makes them all this room\'s own.');
+    for (const p of dm.props) if (dm.frames[p.k]) item(g, decoOf(), p.k, p.k + (p.at && p.at !== 'floor' ? ' (' + p.at + ')' : ''), { list: 'deco', o: { k: p.k }, name: p.k }); }
+  if (!r.kit && tm) { const ks = Object.keys(tm.frames).filter((k) => /^(feat|hang)\d+$/.test(k)); if (ks.length || tm.frames.col) { const g = sec('Furnishings', 'Painted only where they stand clear of the masonry.');
+    if (tm.frames.colTop) item(g, tilesOf(), 'col', 'column', { list: 'feats', o: { k: 'col' }, name: 'column' }, 'colTop');
+    for (const k of ks) item(g, tilesOf(), k, k, { list: 'feats', o: { k }, name: k }); } }
+  if (r.kit) { const g = sec('Scaffold', 'A standard from the floor under the pointer to the vault over it.'); const d = document.createElement('div'); d.className = 'it'; const c = canvasOf(72, 58), x = c.getContext('2d'); POLE.forEach((q, i) => { x.fillStyle = q; x.fillRect(34 + i, 2, 1, 54); }); x.fillStyle = POLE[3]; x.fillRect(33, 20, 6, 2); d.appendChild(c); d.insertAdjacentHTML('beforeend', '<span>pole</span>'); d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); startPlace({ list: 'poles', o: {}, name: 'pole' }); }); g.appendChild(d); }
+  for (const a of new Set([...(r.feats || []), ...(r.codeBase.feats || [])].filter((f) => f.atlas).map((f) => f.atlas))) { const M = atlasMeta(a); if (!M) continue; const g = sec(`Set pieces: ${a}`); let n = 0;
+    for (const k of Object.keys(M.frames)) { item(g, a, k, k, { list: 'feats', o: { k, atlas: a }, name: k }); if (++n >= 400) break; } }
+  const ov = [...new Set([...(r.over || []), ...(r.codeBase.over || [])].map((o) => o.k))];
+  if (ov.length && tm) { const g = sec('Ground dressing'); for (const k of ov) if (tm.frames[k]) item(g, tilesOf(), k, k, { list: 'over', o: { k }, name: k }); }
+  if (!el.children.length) el.innerHTML = '<p class="muted">This area has no scenery of its own to set.</p>';
 }
 const allFoes = () => [...ZOMBIES, ...Object.keys(KINDS).sort()];
 const icons = {}; let iconT = 0, iconTries = 0;
@@ -457,33 +916,54 @@ const THINGS = [
 function fillThings() {
   const el = $('things'); el.innerHTML = '';
   for (const t of THINGS) { const d = document.createElement('div'); d.className = 'it'; d.innerHTML = `<span>${esc(t.name)}</span><small>${t.o.type}</small>`;
-    d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); const o = clone(t.o); if (['save', 'warp'].includes(o.type)) o.id = S.room.id;
-      if (o.type === 'vessel') { const ids = new Set((S.room.ents || []).map((e) => e.id)); let n = 2; o.id = S.room.id; while (ids.has(o.id)) o.id = S.room.id + ':v' + n++; } startPlace({ list: 'ents', o, name: t.name }); }); el.appendChild(d); }
+    d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); const o = clone(t.o); if (['save', 'warp'].includes(o.type)) o.id = S.room.id; startPlace({ list: 'ents', o, name: t.name }); }); el.appendChild(d); }
   el.insertAdjacentHTML('beforeend', '<p class="muted small">A chest is known by its room and what is in it: two chests of the same thing in one room open together. Give the second another item (a weapon id, "gold" or "arms").</p>');
   if (!$('itemList')) { const dl = document.createElement('datalist'); dl.id = 'itemList'; dl.innerHTML = ['gold', 'arms', ...Object.keys(WEAPONS)].map((w) => `<option value="${w}">`).join(''); document.body.appendChild(dl); }
 }
-// the room's own lists: what stands behind it, and every piece by name
+// the room's own lists, every one by name
+const rowOf = (list, i, a, b, dim) => `<div class="it list-row${dim ? ' dim' : ''}" data-list="${list}" data-i="${i}"><span>${esc(a)}</span><small>${esc(b)}</small></div>`;
+const where = (x, y) => `tile ${Math.floor(x / 16)}, row ${Math.floor(y / 16)}`;
+const featName = (f) => (isCol(f) ? 'column' : f.atlas ? f.atlas + ' · ' + f.k : f.k);
+const arrOf = (list) => (list === 'deco' ? decoView() : list === 'ghosts' ? ghosts() : S.room[list] || []);
+const sec = (title, list, arr, fn, extra = '') => `<div class="rl"><h3>${title} (${arr.length})</h3>${arr.map((o, i) => { const [a, b, dim] = fn(o); return rowOf(list, i, a, b, dim); }).join('')}${extra}</div>`;
+function wireRows(el) { el.querySelectorAll('[data-list]').forEach((d) => d.addEventListener('click', () => { const list = d.dataset.list, o = arrOf(list)[+d.dataset.i]; if (!o) return; S.sel = [{ list, o }]; if (list !== 'par') focusOn(S.sel[0]); inspector(); if (S.mode === 'bg') bgLists(); S.dirty = true; })); }
+function focusOn(s) { const b = boxOf(s); if (!b) return; S.cx = b[0] + b[2] / 2 - viewW() / 2; S.cy = b[1] + b[3] / 2 - viewH() / 2; clampCam(); }
+function lists() { if (S.mode === 'bg') bgLists(); else if (S.mode === 'obj') roomLists(); }
 function roomLists() {
-  const r = S.room, el = $('roomLists'); let h = '';
-  if (r.kit) {
-    h += `<div class="rl"><h3>Behind the room (parallax)</h3>${(r.par || []).map((p, i) => rowOf('par', i, p.k, `speed ${p.p}, foot ${p.y}`)).join('') || '<p class="muted small">none</p>'}<div class="btns"><button data-add="par">+ layer</button></div></div>`;
-    h += `<div class="rl"><h3>Bands on the back wall</h3>${(r.bands || []).map((b, i) => rowOf('bands', i, b.k, `tiles ${b.x0}–${b.x1}, foot row ${b.y}`)).join('') || '<p class="muted small">none</p>'}<div class="btns"><button data-add="bands">+ band</button></div></div>`;
+  const r = S.room, el = $('roomLists'); if (!el || !r) return; let h = '';
+  if (r.gen) {
+    h += sec('Pieces', 'props', r.props || [], (p) => [p.ref, layerOf(p)]);
+    const F = r.feats || []; if (F.length) h += sec('Set pieces and furnishings', 'feats', F, (f) => [featName(f), featShown(f) ? where(f.x, f.y ?? f.y1) + (f.layer && f.layer !== 'back' ? ', ' + f.layer : '') : 'not painted', !featShown(f)]);
+    const D = decoView(); if (D.length || r.decoSet) h += sec(`${r.theme}'s props${r.decoSet ? '' : ' (stood by the seed)'}`, 'deco', D, (d) => [d.k, where(d.x, d.y) + (decoLayer(d) === 'front' ? ', in front' : '')]);
+    if ((r.over || []).length) h += sec('Ground dressing', 'over', r.over, (o) => [o.k, where(o.x, o.y)]);
+    if ((r.poles || []).length) h += sec('Scaffold poles', 'poles', r.poles, (q) => ['pole', where(q.x, q.y1)]);
   }
-  h += `<div class="rl"><h3>Pieces (${(r.props || []).length})</h3>${(r.props || []).map((p, i) => rowOf('props', i, p.ref, layerOf(p))).join('')}</div>`;
-  h += `<div class="rl"><h3>Foes (${(r.spawns || []).length})</h3>${(r.spawns || []).map((s, i) => rowOf('spawns', i, s.kind, `tile ${Math.floor(s.x / 16)}, row ${Math.floor(s.y / 16)}`)).join('')}</div>`;
-  h += `<div class="rl"><h3>Things (${(r.ents || []).length})</h3>${(r.ents || []).map((e, i) => rowOf('ents', i, e.type + (e.kind ? ':' + e.kind : e.item ? ':' + e.item : ''), `tile ${Math.floor(e.x / 16)}, row ${Math.floor(e.y / 16)}`)).join('')}</div>`;
-  el.innerHTML = h;
-  el.querySelectorAll('[data-list]').forEach((d) => d.addEventListener('click', () => { const o = r[d.dataset.list][+d.dataset.i]; S.sel = [{ list: d.dataset.list, o }]; if (d.dataset.list !== 'par' && d.dataset.list !== 'bands') { const b = boxOf(S.sel[0]); S.cx = b[0] + b[2] / 2 - viewW() / 2; S.cy = b[1] + b[3] / 2 - viewH() / 2; clampCam(); } inspector(); S.dirty = true; }));
-  el.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => { const L = lib(r.theme), ks = Object.keys((L.groups || {}).parallax || {}); if (!ks.length) return; pushUndo();
-    if (b.dataset.add === 'par') r.par.push({ k: ks[0], p: 0.1, y: 60 }); else r.bands.push({ k: ks[0], x0: Math.max(0, Math.floor(S.cx / 16)), x1: Math.min(r.w - 1, Math.floor((S.cx + viewW()) / 16)), y: r.h - 2 });
-    S.sel = [{ list: b.dataset.add, o: r[b.dataset.add][r[b.dataset.add].length - 1] }]; changed(); }));
+  h += sec('Foes in their places', 'spawns', r.spawns || [], (s) => [s.kind, where(s.x, s.y)]);
+  const Z = r.zones || [], gs = ghosts();
+  if (Z.length) h += sec('Foe zones', 'zones', Z, (z) => [(z.kinds || []).join(', '), `tiles ${Math.floor(z.x0 / 16)}–${Math.floor(z.x1 / 16)}, row ${Math.floor(z.y / 16)}`], `<p class="muted small">The seed stands ${gs.length} foe${gs.length === 1 ? '' : 's'} along ${Z.length === 1 ? 'it' : 'them'}, the same every visit (garrison and difficulty included). <button data-a="fixz">Make them fixed places</button></p>`);
+  if (gs.length) h += sec('Foes the seed stands', 'ghosts', gs, (s) => [s.kind, where(s.x, s.y)]);
+  h += sec('Things', 'ents', r.ents || [], (e) => [e.type + (e.kind ? ':' + e.kind : e.item ? ':' + e.item : ''), where(e.x, e.y)]);
+  el.innerHTML = h; wireBtns(el); wireRows(el);
 }
-const rowOf = (list, i, a, b) => `<div class="it list-row" data-list="${list}" data-i="${i}"><span>${esc(a)}</span><small>${esc(b)}</small></div>`;
+function bgLists() {
+  const r = S.room, el = $('bgLists'); if (!el || !r) return; if (!r.gen) { el.innerHTML = ''; return; }
+  const on = (list, i) => S.sel.some((s) => s.list === list && s.o === (r[list] || [])[i]);
+  let h = sec('Regions of the back wall', 'walls', r.walls || [], (w) => [w.k, `tiles ${w.x0},${w.y0} to ${w.x1},${w.y1}${w.z ? ', over the bands' : ''}`], `<p class="muted small">${(r.walls || []).length ? '' : r.kit ? 'None: the layers behind show through. ' : 'None: the tileset\'s back wall. '}Choose a wall below, then drag out its region in the room.</p>`);
+  h += sec('Bands on the back wall', 'bands', r.bands || [], (b) => [b.k, `tiles ${b.x0}–${b.x1}, foot on row ${b.y}`]);
+  h += sec('Layers behind the room (far to near)', 'par', r.par || [], (p) => [p.k, `speed ${p.p}, foot ${p.y}`], `<div class="btns"><button id="bAddPar">+ layer behind${S.bgPic && S.bgPic.g === 'parallax' ? ': ' + esc(S.bgPic.k) : ''}</button></div>`);
+  el.innerHTML = h; wireRows(el);
+  el.querySelectorAll('[data-list]').forEach((d) => { if (on(d.dataset.list, +d.dataset.i)) d.classList.add('on'); });
+  $('bAddPar').onclick = () => {
+    let k = S.bgPic && S.bgPic.g === 'parallax' ? S.bgPic.ref : null; if (!k) { const L = lib(r.theme), ks = Object.keys((L.groups && L.groups.parallax) || {}); k = ks[0] || null; }
+    if (!k) { status('choose a picture of the bands and layers below first'); return; }
+    pushUndo(); (r.par ||= []).push({ k, p: 0.1, y: 60 }); S.sel = [{ list: 'par', o: r.par[r.par.length - 1] }]; changed();
+  };
+}
 function roomInfo() {
   const r = S.room; if (!r) return; const w = WORK[r.id], E = EDITS[r.id];
   let h = `<p>${esc(r.name || '')} <span class="muted">${r.id}</span></p>`;
   h += w ? `<p>Edited here: ${Object.keys(w).filter((k) => k !== 'base').join(', ') || 'taken back to its code'}</p>` : '<p class="muted">Not edited here.</p>';
-  if (E) h += `<p class="muted small">Has saved edits in src/roomedits.js${E.base && E.base !== r.codeFp ? ' — <span class="warn">its code has changed since they were made</span>' : ''}.</p>`;
+  if (E) h += `<p class="muted small">Has saved edits in src/roomedits.js${E.base && E.base !== printOf(r, E) ? ' — <span class="warn">its code has changed since they were made</span>' : ''}.</p>`;
   const n = Object.keys(WORK).length; h += `<p class="muted small">${n} room${n === 1 ? '' : 's'} edited in this browser, not yet saved to a .json.</p>`;
   $('roomInfo').innerHTML = h;
 }
@@ -507,18 +987,23 @@ function checkRoom() {
     if (o.type !== 'candle' && near(o)) add(`${n} stands in a doorway`, s, o.x, o.y); }
   const vs = (r.ents || []).filter((e) => e.type === 'vessel'); for (const v of vs) if (vs.findIndex((d) => d.id === v.id) < vs.indexOf(v)) add(`a second vessel with the id "${v.id}": taking one takes both (give it another id)`, { list: 'ents', o: v }, v.x, v.y);
   const ch = (r.ents || []).filter((e) => e.type === 'chest'); for (const c of ch) if (ch.find((d) => d !== c && d.item === c.item) && ch.indexOf(c) > ch.findIndex((d) => d.item === c.item)) add(`a second chest of "${c.item}": it opens with the first (give it another item)`, { list: 'ents', o: c }, c.x, c.y);
-  for (const p of r.props || []) { const m = metaOf(p.ref), s = { list: 'props', o: p }; if (!m) { if (lib(split(p.ref, r.theme)[0]).groups) add(`${p.ref} is not in its library`, s); continue; }
+  for (const p of r.gen ? r.props || [] : []) { const m = metaOf(p.ref), s = { list: 'props', o: p }; if (!m) { if (lib(split(p.ref, r.theme)[0]).groups) add(`${p.ref} is not in its library`, s); continue; }
     const b = propBox(p), hang = p.at === 'top' || m.at === 'ceil';
     if (!hang && m.at === 'floor' && !standsOn(p.x, p.y) && !inWall(p.x, p.y + 8)) add(`${p.ref.split('/').pop()} stands on nothing`, s, p.x, p.y);
     if (hang) { const yb = b[1] + b[3]; for (let x = b[0] + 2; x < b[0] + b[2] - 2; x += 8) { const tx = Math.floor(x / TILE); let ty = Math.floor(yb / TILE); while (ty < r.h && r.at(tx, ty) === T.AIR) ty++;
-      if (ty < r.h && ty * TILE - yb < HEAD && ty * TILE - yb >= 0 && r.at(tx, ty - 1) === T.AIR && ty * TILE - yb < HEAD) { add(`${p.ref.split('/').pop()} hangs at his head height (${ty * TILE - yb} px over the floor)`, s, x, yb); break; } } }
+      if (ty < r.h && ty * TILE - yb < HEAD && ty * TILE - yb >= 0 && r.at(tx, ty - 1) === T.AIR) { add(`${p.ref.split('/').pop()} hangs at his head height (${ty * TILE - yb} px over the floor)`, s, x, yb); break; } } }
     if (layerOf(p) === 'front') for (const d of r.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) { add(`${p.ref.split('/').pop()} (front) covers a doorway`, s, d.x + d.w / 2, d.y + d.h); break; } }
-  const E = EDITS[r.id]; if (E && E.base && E.base !== r.codeFp) add('the room\'s code has changed since its saved edit was made: check it');
+  for (const f of r.gen ? r.feats || [] : []) if (!isCol(f) && !frameOf(featAtlas(f), f.k)) add(`${f.k} is not a picture of ${featAtlas(f)}`, { list: 'feats', o: f }, f.x, f.y);
+  // the collision: a doorway walled up, a flight of stairs that would stop in the air
+  if (r.codeGrid) for (const d of r.doors) { let n = 0; for (let y = Math.floor(d.y / TILE); y < Math.ceil((d.y + d.h) / TILE); y++) for (let x = Math.floor(d.x / TILE); x < Math.ceil((d.x + d.w) / TILE); x++) { const i = y * r.w + x; if (x >= 0 && y >= 0 && x < r.w && y < r.h && r.g[i] === T.SOLID && r.codeGrid[i] !== T.SOLID) n++; }
+    if (n) add(`the doorway to ${d.to} has masonry painted into it: he cannot walk through`, null, d.x + d.w / 2, d.y + d.h / 2); }
+  if (['road', 'hall'].includes(r.id) && (r.codeBase.zones || []).length && !(r.zones || []).length) add('this room\'s lord calls on the foes of its zone (src/bosses): with the zone gone he fights alone');
+  const E = EDITS[r.id]; if (E && E.base && E.base !== printOf(r, E)) add('the room\'s code has changed since its saved edit was made: check it');
   S.warn = W; S.dirty = true;
   const el = $('warns'); if (!el) return;
   el.innerHTML = W.length ? W.map((w, i) => `<div class="it warn-row" data-w="${i}">⚠ ${esc(w.msg)}</div>`).join('') : '<p class="muted small">None.</p>';
   $('warnCount').textContent = W.length ? `(${W.length})` : '';
-  el.querySelectorAll('[data-w]').forEach((d) => d.addEventListener('click', () => { const w = W[+d.dataset.w]; if (w.s) { S.sel = [w.s]; inspector(); } if (w.x !== undefined) { S.cx = w.x - viewW() / 2; S.cy = w.y - viewH() / 2; clampCam(); } S.dirty = true; }));
+  el.querySelectorAll('[data-w]').forEach((d) => d.addEventListener('click', () => { const w = W[+d.dataset.w]; if (w.s) { if (S.mode !== 'obj') setMode('obj'); S.sel = [w.s]; inspector(); } if (w.x !== undefined) { S.cx = w.x - viewW() / 2; S.cy = w.y - viewH() / 2; clampCam(); } S.dirty = true; }));
 }
 let lastStatus = '';
 function status(t) { lastStatus = t; posLine(); }
@@ -565,6 +1050,11 @@ function openPublish() {
     catch (e) { log('stopped: ' + e.message); } finally { $('ghGo').disabled = false; }
   };
 }
+// a save checked as the importer checks it: every library piece in its library, every picture in its atlas
+function checkWork(rooms) {
+  const frames = (a) => { const M = atlasMeta(a); return (M && M.frames) || null; };
+  return checkRooms(rooms, { ROOMS, KINDS, manifest: (a) => (lib(a).groups && Object.keys(lib(a).groups).length ? lib(a).groups : null), frames }, EDIT_KEYS);
+}
 async function publish({ tok, repo, base, merge, msg, log }) {
   if (!tok) throw new Error('no token');
   const api = async (method, url, body) => {
@@ -575,8 +1065,8 @@ async function publish({ tok, repo, base, merge, msg, log }) {
   };
   const rooms = clone(WORK); if (!Object.keys(rooms).length) throw new Error('nothing edited');
   log('checking the edits…');
-  const areas = areasOf(rooms, ROOMS); await Promise.all(areas.map((a) => lib(a).wait));
-  const { errs, notes } = checkRooms(rooms, { ROOMS, KINDS, manifest: (a) => lib(a).groups && Object.keys(lib(a).groups).length ? lib(a).groups : null }, EDIT_KEYS);
+  await Promise.all(areasOf(rooms, ROOMS).map((a) => lib(a).wait));
+  const { errs, notes } = checkWork(rooms);
   for (const n of notes) log('note: ' + n);
   if (errs.length) throw new Error(errs.length + ' problem(s):\n  ' + errs.join('\n  '));
   log(`reading ${EDITS_PATH} on ${base}…`);
@@ -601,12 +1091,12 @@ $('bForget').onclick = () => { if (!confirm('Forget every change kept in this br
 $('bLoad').onclick = () => $('fileIn').click();
 $('fileIn').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return; e.target.value = '';
-  try { const d = JSON.parse(await f.text()); if (d.format !== FORMAT || typeof d.rooms !== 'object') throw new Error('not a room editor save');
-    Object.assign(WORK, d.rooms); for (const id of Object.keys(d.rooms)) if (ROOMS[id] && ROOMS[id].built) { const r = ROOMS[id]; for (const k of EDIT_KEYS) if (r.codeBase[k] || d.rooms[id][k]) r[k] = clone(d.rooms[id][k] || r.codeBase[k] || []); }
+  try { const d = JSON.parse(await f.text()); if (d.format !== FORMAT || typeof d.rooms !== 'object') throw new Error('not a room editor save'); if ((d.version || 1) > VERSION) throw new Error(`it was made by a newer editor (format ${d.version})`);
+    Object.assign(WORK, d.rooms); for (const id of Object.keys(d.rooms)) { const r = ROOMS[id]; if (r && r.codeBase) applyState(r, WORK[id] || {}); }
     localStorage.setItem(STORE, JSON.stringify(WORK)); fillRooms(); openRoom(S.room.id); status(`opened ${Object.keys(d.rooms).length} room(s) from ${f.name}`);
   } catch (err) { status('could not open it: ' + err.message); }
 };
-$('bReset').onclick = () => { const r = S.room; if (!confirm(`Put ${r.id} back as its code builds it?${EDITS[r.id] ? ' (This also takes back the edits saved in src/roomedits.js when you next import.)' : ''}`)) return; pushUndo(); for (const k of EDIT_KEYS) if (r.codeBase[k] || r[k]) r[k] = clone(r.codeBase[k] || []); S.sel = []; changed(); };
+$('bReset').onclick = () => { const r = S.room; if (!confirm(`Put ${r.id} back as its code builds it?${EDITS[r.id] ? ' (This also takes back the edits saved in src/roomedits.js when you next import.)' : ''}`)) return; pushUndo(); applyState(r, {}); S.sel = []; changed(); if (S.mode !== 'obj') setMode(S.mode, true); };
 $('bPlay').onclick = () => {
   persist(); const r = S.room, tx = Math.max(2, Math.min(r.w - 3, Math.floor((S.cx + viewW() / 2) / TILE)));
   let ty = Math.max(1, Math.floor((S.cy + viewH() / 2) / TILE)); while (ty < r.h - 1 && !(r.at(tx, ty) === T.AIR && r.at(tx, ty + 1) !== T.AIR)) ty++;
@@ -621,7 +1111,11 @@ $('bPrevRoom').onclick = () => openRoom(ROOM_IDS[(ROOM_IDS.indexOf(S.room.id) - 
 $('bNextRoom').onclick = () => openRoom(ROOM_IDS[(ROOM_IDS.indexOf(S.room.id) + 1) % ROOM_IDS.length]);
 $('sZoom').onchange = (e) => { const mx = S.cx + viewW() / 2, my = S.cy + viewH() / 2; S.zoom = +e.target.value; S.cx = mx - viewW() / 2; S.cy = my - viewH() / 2; clampCam(); S.dirty = true; };
 for (const id of ['cGrid', 'cOutline', 'cColl', 'cSky', 'cFront']) $(id).onchange = () => { S.dirty = true; };
+for (const [id, k] of [['tPieces', 'pieces'], ['tScenery', 'scenery'], ['tFoes', 'foes'], ['tThings', 'things']]) $(id).onchange = (e) => { S.take[k] = e.target.checked; S.sel = S.sel.filter((s) => items().some((q) => q.o === s.o)); S.hover = null; inspector(); S.dirty = true; };
 $('sArea').onchange = fillGroups; $('sGroup').onchange = fillLib; $('qLib').oninput = fillLib; $('qFoe').oninput = fillFoes; $('cFoeArea').onchange = fillFoes;
+$('sBrush').onchange = (e) => { S.tile.size = +e.target.value; hintLine(); S.dirty = true; };
+$('sBgArea').onchange = fillBgPics; $('sBgGroup').onchange = fillBgPics;
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach((q) => q.classList.toggle('on', q === b));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
@@ -630,10 +1124,12 @@ document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('cli
 window.addEventListener('resize', () => { resize(); clampCam(); });
 
 status('loading the art…');
+LIBS = await fetch('assets/libraries.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
 await loadArt();
 need('gates'); need('zombie');
-fillRooms(); resize();
+listRooms(); fillRooms(); resize();
 const want = (location.hash.match(/room=([\w-]+)/) || [])[1] || new URLSearchParams(location.search).get('room') || 'cloister_0';
+const wantMode = new URLSearchParams(location.search).get('mode'); if (MODES[wantMode]) S.mode = wantMode;
 openRoom(want);
 requestAnimationFrame(frame);
-window.__roomedit = { S, ROOMS, WORK, openRoom, recompose, items, boxOf, pick, save: () => clone(WORK) };
+window.__roomedit = { S, ROOMS, WORK, openRoom, recompose, items, bgItems, boxOf, pick, setMode, ghosts, decoView, stateOf, applyState, checkWork, changed, own, pushUndo, save: () => clone(WORK) };   // for tests and the console

@@ -140,7 +140,7 @@ export function shutterWall(T, x0, y0, x1, y1, o = {}) { planks(T, x0, y0, x1, y
   slab(T, x0 - 2, y0 - 3, x1 + 2, y0, 3.4, Wd); }
 
 // ---- cloth, signs, lamps ---------------------------------------------------------------------------------------------------
-export const DYE = { indigo: [Sk, 3.4], moss: [Gr, 3], oxblood: [Cp, 1.7], ochre: [Bz, 2.7], linen: [Wx, 0.6] };
+export const DYE = { indigo: [Sk, 3.4], moss: [Gr, 3], oxblood: [Cp, 1.7], ochre: [Bz, 2.7], linen: [Wx, 0.6], dun: [Ea, 4.6] };   // dun: undyed canvas gone brown with smoke
 // a canvas awning seen square: a flat cloth band whose scalloped valance ends at `vb` above the ground (90..95); stripes in a second dye;
 // iron rod and end brackets hold it to the wall
 export function awning(T, x0, x1, yb, o = {}) {

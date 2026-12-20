@@ -139,6 +139,7 @@ function shrine(img) {
   // the plinth: a moulded die with a sunk panel, its legend worn to ticks
   const py = 220;
   moulding(img, cx, py, [[45, 3, 'f'], [43, 3, 'r'], [39, 2, 'h'], [37, 25, 'f'], [42, 4, 'c'], [47, 7, 'f']], S, 5);
+  shade(img, (x, y) => y === py + 3 && Math.abs(x - cx) <= 43, 1);   // the roll's lit top a rung down: under the stair landings' edge
   for (let j = 0; j < 19; j++) for (let i = -30; i < 30; i++) { const e = j === 0 || i === -30, l = j === 18 || i === 29; img.px(cx + i, py + 11 + j, ix(S, e ? 2 : l ? 6 : 3)); }
   for (let i = -26; i < 26; i++) { img.px(cx + i, py + 14, S[2]); img.px(cx + i, py + 26, S[5]); } for (let j = 14; j < 27; j++) { img.px(cx - 27, py + j, S[2]); img.px(cx + 26, py + j, S[5]); }
   charge(img, cx - 6, py + 13, S, 5);
