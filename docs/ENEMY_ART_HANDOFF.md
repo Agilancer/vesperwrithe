@@ -1204,7 +1204,9 @@ and root motion are unchanged. None of the ten turned out already good, so the r
   columns, a swan-neck pediment and finial, the dial in a brass bezel with a moon in the arch and the hands set at ten
   to two as brows over two red eyes; open, the pendulum comes out as a crescent blade. The armoire has a moulded
   cornice and a carved cresting, two doors of two fielded panels each, brass escutcheons, a drawer in the plinth, bun
-  feet and its lit side running back; open, the leaves swing out narrowing on a dark of hangers and eyes.
+  feet and its lit side running back; its leaves turn on their hinges (foreshortened over the opening, then past square
+  standing out beyond the carcase with their insides toward him, the free edge a little taller) on a dark of hangers
+  and eyes. The eagle's wings are fingered: four primaries at the tip that fan as they spread, coverts and secondaries.
 - Spark Coil (`constructs.mjs`): a Tesla coil that walks: three jointed iron legs with brass knee pins under a riveted
   drum (a port shows the spark gap's blue), porcelain insulators, copper wound close on its former between brass
   flanges (a turn of wire a row), and a polished brass toroid with its hole on top. The charge crawls down the coil in
@@ -1244,7 +1246,7 @@ node tools/check_enemy_art.mjs c005438 spider mold folio lectern caseclock armoi
 ```
 
 The check covers 10 kinds, 69 clips, 263 timeline entries and 2082 unchanged frame keys; the six atlases stay under
-2048 px (insects 1023 x 357, slimes 1023 x 294, mimics 1022 x 442, constructs 2046 x 463, bones 2044 x 570, heads 1018 x
+2048 px (insects 1023 x 357, slimes 1023 x 294, mimics 1022 x 438, constructs 2046 x 463, bones 2044 x 570, heads 1018 x
 248). `check_enemy_techniques` reports 158 fighters and 474 sequences; `check_foe_nav` on the walking kinds of the set
 (mold, coil, bonehound, eyeooze: the spider hangs from the ceiling and the furniture is skipped as mimics) reports the
 same single failure as the base (mold plat). Live shots in undercroft_q, undercroft_r, stacks_1t, chapel_1b, stacks_24,
@@ -1252,5 +1254,5 @@ stacks_1z, lab_2l, ossuary_3n and ossuary_3o, and phone-sized ones in undercroft
 errors.
 
 Reviews: the critics' rounds for this set are run by the lead after this commit. Known open items: the cur's ribcage
-is busy at 1x; the lectern's raised wing in the preach reads as a leaf; the armoire's open leaves are thin; the spider's
-side walk bunches its front legs into a comb.
+is busy at 1x; the spider's side walk bunches its front legs into a comb; the rot carpet's raised wave is a step darker
+than its mat (its wet underside), which can read as a separate thing.

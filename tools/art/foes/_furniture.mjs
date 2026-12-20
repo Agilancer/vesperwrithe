@@ -118,9 +118,19 @@ export function lectern(p) {
   const F = new Frame(72, 80, 36, 72), T = (q) => F.P(q), tl = p.tilt || 0, lf = p.lift || 0, B = BZ, wg = p.wing || 0, pk = p.peck || 0;
   const X = (q) => T(R2([q[0], q[1] - lf], [0, 0], -tl));
   const body = [1, -45], hd = (p.head || 0) - pk * 34, nk = add(body, [5, -5.5]), H = (q) => X(add(nk, rot(q, -hd)));   // the head's frame: turned about the neck
-  const wingPts = (far) => {   // a wing swept back from the shoulder, its primaries fingered at the tip; spread lifts it
-    const sh = add(body, far ? [-1, -4] : [0, -3]), s = far ? 0.85 : 1, up = wg * (far ? 10 : 12), out = wg * (far ? 3 : 5);
-    return [sh, add(sh, [-6 * s - out * 0.3, -4 - up * 0.5]), add(sh, [-13 * s - out, -6 - up]), add(sh, [-17 * s - out, -4 - up * 0.9]), add(sh, [-15 * s - out, -2.4 - up * 0.7]), add(sh, [-17.4 * s - out, -1 - up * 0.6]), add(sh, [-14 * s - out, 0 - up * 0.4]), add(sh, [-15.6 * s - out, 1.6 - up * 0.3]), add(sh, [-11 * s - out * 0.6, 2]), add(sh, [-4, 3])];
+  // a wing from the shoulder: the leading edge swept back and up, four primaries fingered at the tip (fanned wider as
+  // it spreads), the secondaries scalloped along the trailing edge; spread raises it
+  const wingPts = (far) => {
+    const sh = add(body, far ? [-1, -4.4] : [0, -3]), sc = far ? 0.86 : 1, el = (8 + wg * (far ? 34 : 42)) * Math.PI / 180;
+    const d = [-Math.cos(el), -Math.sin(el)], n = [-Math.sin(el), Math.cos(el)], W = (u, v) => add(add(sh, d, u * sc), n, v * sc);
+    const pts = [W(0, -0.4), W(5.6, -1.6), W(11, -1.8)];
+    for (let k = 0; k < 4; k++) {   // the primaries: each a long feather from the hand to its own tip, fanned by the spread
+      const fa = (k * (7 + wg * 9)) * Math.PI / 180, base = [11.4 - k * 0.6, 0.4 + k * 1.3], len = 6.4 - k * 0.9;
+      const tip = [base[0] + Math.cos(fa) * len, base[1] + Math.sin(fa) * len];
+      pts.push(W(tip[0], tip[1] - 0.5), W(tip[0] - 1.2, tip[1] + 0.6), W(base[0] + 0.6, base[1] + 1.2));
+    }
+    pts.push(W(8.6, 5.2), W(7.4, 4.6), W(6, 5.6), W(4.4, 4.8), W(3, 5.6), W(1, 4.2));
+    return pts;
   };
   // the far wing and the far paw, behind everything
   F.part((L) => {
@@ -149,9 +159,9 @@ export function lectern(p) {
     for (const sx of [-1.6, 2]) stamp(L, ['gg', '.g'], { g: GO[3] }, X([sx, -40.2]), [0, 0]);   // the talons hooked over the orb
     const wm = shape(L, wingPts(false).map(X)); const rw = model(L, wm, B, { depth: 0.55, lo: 1, hi: 5, blur: 0, rim: 1, amb: 0.3 });
     // the coverts in two scalloped rows, the primaries split at the tip
-    const sh = add(body, [0, -3]), up = wg * 12, out = wg * 5;
-    for (let k = 0; k < 4; k++) stamp(L, ['c.', '.c'], { c: B[2] }, X(add(sh, [-3.4 - k * 2.6 - out * k / 6, -2.6 - up * (k + 1) / 10])), [0, 0], { only: (x, y) => wm.a(x, y) && rw.f.d(x, y) > 0.8 });
-    for (let k = 0; k < 3; k++) trace(L, [X(add(sh, [-9 - k * 1.4 - out * 0.7, -1.4 + k * 1.3 - up * 0.55])), X(add(sh, [-14 - k * 0.6 - out, -2.8 + k * 1.8 - up * 0.75]))], B[1], { only: (x, y) => wm.a(x, y) && rw.f.d(x, y) > 0.6 });
+    const sh = add(body, [0, -3]), el = (8 + wg * 42) * Math.PI / 180, d = [-Math.cos(el), -Math.sin(el)], n = [-Math.sin(el), Math.cos(el)], Wn = (u, v) => X(add(add(sh, d, u), n, v));
+    for (let k = 0; k < 3; k++) stamp(L, ['c.', '.c'], { c: B[2] }, Wn(2.4 + k * 2.6, 1.8), [0, 0], { only: (x, y) => wm.a(x, y) && rw.f.d(x, y) > 0.8 });   // the coverts
+    for (let k = 0; k < 3; k++) trace(L, [Wn(5 + k * 1.6, 3.4), Wn(8.6 + k * 0.4, 3.8 + k * 0.4)], B[2], { only: (x, y) => wm.a(x, y) && rw.f.d(x, y) > 0.6 });   // the secondaries' shafts
     despeckle(L);
   }, { sep: INK });
   // the book: open across the wings behind the head, its two leaves bowed up off the boards, the script on them, its
@@ -308,18 +318,24 @@ export function armoire(p) {
     // the doors: shut, two leaves meeting on an astragal, each of two fielded panels; open, each leaf swung out toward
     // him on its hinge, narrowing, its inside face (a plain panel, lighter) toward the middle
     for (const sd of [-1, 1]) {
-      const hx = sd * 11, w = 10.6 * (1 - o) + 1.6, x1 = hx - sd * w, out = o * 3.4 * sd, a = Math.min(hx, x1), b = Math.max(hx, x1);
-      const top = -52.6 - o * 1.2, bot = -10.6 + o * 1.2, X2 = (x, y) => X([x + (x === x1 ? out : 0), y + (x === x1 ? (y < -30 ? -o * 1.6 : o * 1.6) : 0)]);
-      const leaf = face(L, [X2(a, top), X2(b, top), X2(b, bot), X2(a, bot)].map((q, i) => q), W, o > 0.2 ? 3 : 2, { hi: o > 0.2 ? 4 : 3, lo: 1 });
-      if (o < 0.25) {
+      // each leaf turns on its hinge at the carcase's edge: shut it covers its half of the opening, a third of the way
+      // round it is foreshortened over it, past square it stands out beyond the edge with its inside toward him; its
+      // free edge, nearer him, stands a little taller
+      const hx = sd * 11, th = o * 112 * Math.PI / 180, wd = 10.6 * Math.cos(th), near = Math.sin(th) * 1.4, x1 = hx - sd * wd;
+      const top = -52.6, bot = -10.6, pts = [X([hx, top]), X([x1, top - near]), X([x1, bot + near]), X([hx, bot])];
+      if (Math.abs(wd) < 0.8) { face(L, [X([hx - 0.6, top - near]), X([hx + 0.6, top - near]), X([hx + 0.6, bot + near]), X([hx - 0.6, bot + near])], W, 4, { hi: 5, lo: 3 }); continue; }
+      if (wd > 0) {   // its outer face: two fielded panels in their mouldings, foreshortened as it turns
+        const leaf = face(L, pts, W, o > 0.2 ? 3 : 2, { hi: o > 0.2 ? 4 : 3, lo: 1 }), k = wd / 10.6, a = Math.min(hx, x1), b = Math.max(hx, x1);
         for (const [y0, y1] of [[-50.4, -33], [-29.4, -13]]) {
-          face(L, box(X, a + 1.4, y0, b - 1.4, y1), W, 2, { hi: 1, lo: 4, sunk: true });   // the moulding round the field, sunk
-          const fl = face(L, box(X, a + 2.6, y0 + 1.2, b - 2.6, y1 - 1.2), W, 3, { hi: 4, lo: 2 });   // the raised field
-          grain(L, fl, W[2], { vert: true, gap: 2, seed: y0 + sd * 7 });
+          if (k < 0.45) { face(L, box(X, a + 1, y0, b - 1, y1), W, 2, { hi: 1, lo: 3, sunk: true, only: (x, y) => leaf.a(x, y) }); continue; }
+          face(L, box(X, a + 1.4 * k, y0, b - 1.4 * k, y1), W, 2, { hi: 1, lo: 4, sunk: true, only: (x, y) => leaf.a(x, y) });   // the moulding round the field, sunk
+          const fl = face(L, box(X, a + 2.6 * k, y0 + 1.2, b - 2.6 * k, y1 - 1.2), W, 3, { hi: 4, lo: 2, only: (x, y) => leaf.a(x, y) });   // the raised field
+          if (o < 0.1) grain(L, fl, W[2], { vert: true, gap: 2, seed: y0 + sd * 7 });
         }
-        if (sd > 0) pin(L, X([hx - sd * (w - 1.6) - 1, -31]), GO[4], 2, 2); else pin(L, X([hx - sd * (w - 1.6) - 1, -30]), GO[3], 2, 1);
-      } else {
-        face(L, box(X, Math.min(hx, hx - sd * w * 0.8) + 0.8, top + 2, Math.max(hx, hx - sd * w * 0.8) - 0.8, bot - 2), W, 4, { hi: 5, lo: 3, only: (x, y) => leaf.a(x, y) });
+        if (o < 0.25) { if (sd > 0) pin(L, X([hx - sd * (wd - 1.6) - 1, -31]), GO[4], 2, 2); else pin(L, X([hx - sd * (wd - 1.6) - 1, -30]), GO[3], 2, 1); }
+      } else {   // swung past square: its inside, a plain board lighter than the front, standing out beyond the carcase
+        const leaf = face(L, pts, W, 4, { hi: 5, lo: 2 });
+        face(L, [X([hx + sd * 0.8, top + 2]), X([x1 - sd * 0.8, top + 2 - near]), X([x1 - sd * 0.8, bot - 2 + near]), X([hx + sd * 0.8, bot - 2])], W, 3, { hi: 4, lo: 2, sunk: true, only: (x, y) => leaf.a(x, y) });
       }
     }
     if (o < 0.25) face(L, box(X, -0.6, -52.6, 0.6, -10.6), W, 3, { hi: 4, lo: 1 });   // the astragal where they meet
