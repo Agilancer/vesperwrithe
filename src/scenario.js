@@ -211,10 +211,10 @@ function struck(o) {
 // ---- the marks (src/marks.js): { x, y: the middle of the thing, top: where the point of its mark stands (three pixels
 // over the top of what is painted, two over any bar of its own), k: 'kill' | 'do', main: the one that matters, on: only
 // while it is in sight (what keeps coming, in a kind whose goal is something else) }
-function foeTop(e) {   // the head of what is painted (a crest, a plume, a crescent), eased so a frame's bob does not jitter it
-  const t = topOf(e) ?? (e.fam ? foeBox(e)[1] : e.y - zst(e).h);
-  if (e.mtT !== G.tick) { e.mt = e.mt === undefined ? t : e.mt + Math.max(-2, Math.min(2, t - e.mt)); e.mtT = G.tick; }
-  return e.mt;
+function foeTop(e) {   // the head of what is painted (a crest, a plume, a crescent): its height over its feet eased so a frame's bob does not jitter it, the body itself followed exactly (a drop, a hop, a step back)
+  const h = e.y - (topOf(e) ?? (e.fam ? foeBox(e)[1] : e.y - zst(e).h));
+  if (e.markT !== G.tick) { e.markH = e.markH === undefined ? h : e.markH + Math.max(-2, Math.min(2, h - e.markH)); e.markT = G.tick; }
+  return e.y - e.markH;
 }
 const foeMark = (e, o = {}) => { const top = foeTop(e); return { x: e.x, y: (top + e.y) / 2, top: top - 3, k: 'kill', main: !!o.main, on: !!o.on }; };
 // every foe of it still standing (on: those that keep coming are marked only in sight)
