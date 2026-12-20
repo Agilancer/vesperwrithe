@@ -1,8 +1,10 @@
+import { initRootmaw, thinkRootmaw, killRootmaw, fallRootmaw, drawRootmaw } from './rootmaw.js';
 // The Swarm: the vault spider on its thread, the roller beetle, the pall moth, the spire wasp, the glasshouse mantis,
 // the ossuary scorpion, the barrow centipede, the bombardier beetle, the plague locust, the blood tick, the carrion grub
 // and the blowfly it becomes, the stag beetle.
 // A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/insects.mjs -> atlas foe_insects.
 const names = (b, n) => Array.from({ length: n }, (_, i) => b + '_' + i);
+const TAPER = [names('ctaper0',16),names('ctaper1',16)];
 const SEG = [names('cseg0', 16), names('cseg1', 16)], HEAD = [names('chead0', 16), names('chead1', 16)], TAIL = names('ctail', 16);
 const SCALE = names('scale', 4), BOIL = names('boil', 3), SCALD = names('scald', 3), GOB = names('bilegob', 8).map((g) => [g]), SPLAT = names('bilesplat', 3);
 const SILK = '#c6c2cc', SILK2 = '#8a8698', ICHOR = ['#2a2a08', '#4e4c0e', '#7c7616', '#aaa224'];
@@ -35,6 +37,7 @@ export default {
     wasp: { name: 'Spire Wasp', areas: ['woods', 'conservatory', 'menagerie', 'clock', 'ramparts'], hp: 8, atk: 8, xp: 6, gold: [0, 2], w: 7, h: 18, fly: true, spawn: 'air', weak: ['wind', 'ice'], touch: 0.5, bits: ICHOR },
     mantis: { name: 'Glasshouse Mantis', areas: ['conservatory', 'menagerie'], hp: 26, atk: 12, xp: 15, gold: [1, 5], w: 10, h: 40, spawn: 'edge', weak: ['fire', 'ice'], touch: 0.4, bits: ['#12281c', '#2c602e', '#6ea442'] },
     scorpion: { name: 'Ossuary Scorpion', areas: ['ossuary', 'oubliette', 'undercroft', 'menagerie'], hp: 28, atk: 11, def: 1, xp: 15, gold: [1, 5], w: 16, h: 20, spawn: 'edge', weak: ['crush', 'ice'], resist: ['slash'], touch: 0.5, bits: ['#381a14', '#844c20', '#d29a48'] },
+    rootmaw: { name: 'The Rootmaw', areas: ['woods'], hp: 104, atk: 9, def: 1, xp: 70, gold: [12, 18], w: 16, h: 32, spawn: 'place', weak: ['fire', 'crush'], armour: true, touch: 0, bits: ['#40152e', '#863535', '#94a426', '#c2cc3a'] },
     centipede: { name: 'Barrow Centipede', areas: ['woods', 'ossuary', 'oubliette', 'undercroft', 'conservatory'], hp: 30, atk: 10, xp: 16, gold: [1, 5], w: 10, h: 14, spawn: 'edge', weak: ['fire', 'slash'], touch: 0.4, reel: 0, bits: ['#361016', '#823222', '#cc7a3c'] },
     bombardier: { name: 'Bombardier Beetle', areas: ['conservatory', 'menagerie', 'oubliette'], hp: 16, atk: 9, xp: 10, gold: [1, 4], w: 11, h: 20, spawn: 'edge', resist: ['fire'], weak: ['ice', 'crush'], touch: 0.5, bits: ICHOR },
     locust: { name: 'Plague Locust', areas: ['conservatory', 'menagerie', 'ramparts'], hp: 3, atk: 5, xp: 2, gold: [0, 1], w: 6, h: 12, fly: true, spawn: 'wave', weak: ['fire', 'wind'], touch: 0.7, bits: ['#4e4c0e', '#aaa224', '#d6cc44'] },
@@ -45,6 +48,7 @@ export default {
   },
 
   init(e, F) {
+    if (e.kind === 'rootmaw') return initRootmaw(e, F);
     e.tm = 0; e.cd = F.irnd(30, 80); e.side = Math.random() < 0.5 ? -1 : 1;
     switch (e.kind) {
       case 'spider': {   // its thread runs up to the vault (or as far as a thread can run)
@@ -67,14 +71,16 @@ export default {
   },
 
   think(e, F) {
+    if (e.kind === 'rootmaw') return thinkRootmaw(e, F);
     if (!F.an(e)) return;
     const p = F.p, st = F.st(e); e.tm++;
-    if (e.kind === 'centipede') this.body(e, F);
     if (e.anim === 'hurt' || e.anim === 'hurtG' || e.anim === 'hurtB' || e.anim === 'hurtC') {
       if (st.fly) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); }
       if (!F.done(e)) return; e.anim = ''; if (e.state === 'roll' || e.state === 'cocoon') F.anim(e, e.state === 'roll' ? 'roll' : 'cocoon'); else if (!(e.kind === 'spider' && !e.hang)) go(e, AFTER[e.kind], F, null); else go(e, 'stalk', F, null);
     }
     this[e.kind](e, F, p, st, p.x - e.x);
+    // Solve from this tick's head position so the bite and its visible jaws agree.
+    if (e.kind === 'centipede') this.body(e, F);
   },
 
   // ---- the vault spider: hangs in the dark of the vault until he walks under it, drops on its thread to his height,
@@ -368,10 +374,11 @@ export default {
     if (k === 'tick' && s === 'latch') return;
     if (k === 'grub' && (s === 'cocoon' || s === 'spin' || s === 'hatch')) { F.anim(e, 'hurtC', true); e.state = 'cocoon'; return; }
     if (k === 'stag' && s === 'clamp') return;
-    if (k === 'centipede') return;
+    if (k === 'centipede' || k === 'rootmaw') return;
     F.anim(e, 'hurt', true);
   },
   die(e, F) {
+    if (e.kind === 'rootmaw') return killRootmaw(e, F);
     const st = F.st(e); e.harmless = true;
     if (e.kind === 'tick') { F.blood(e.x, e.y - 6, 4 + (e.sw || 0) * 6, 0, 1); e.hang = false; }
     if (e.kind === 'centipede') { F.debris(e.x, e.y - 8, 8, st.bits); F.anim(e, 'death', true); return true; }
@@ -381,6 +388,7 @@ export default {
     e.box = null; F.anim(e, 'death', true); return true;
   },
   dieThink(e, F) {
+    if (e.kind === 'rootmaw') return fallRootmaw(e, F);
     if (e.anim === 'fall') {
       e.vy = Math.min(5, (e.vy || 0) + 0.22); e.x += (e.vx || 0) * 0.5; e.vx = (e.vx || 0) * 0.95;
       const f = F.floorAt(e.x, e.y - 4, e.y + e.vy + 2); if (f !== null) { e.y = f; e.ground = true; F.anim(e, 'death', true); F.sfx('thud'); return; }
@@ -391,6 +399,7 @@ export default {
   },
 
   draw(ctx, e, sx, sy, F) {
+    if (e.kind === 'rootmaw') return drawRootmaw(ctx, e, sx, sy, F);
     const k = e.kind;
     if (k === 'spider' && e.top !== undefined && e.hang) {   // the thread, from the vault to its spinnerets
       const x = Math.round(sx), y0 = Math.round(sy - (e.y - e.top)), y1 = Math.round(sy - F.st(e).h + 2);
@@ -400,7 +409,13 @@ export default {
       const S = e.seg, ox = sx - e.x, oy = sy - e.y, moving = e.state !== 'crawl' || Math.abs(F.p.x - e.x) > 30, cut = e.dying ? Math.floor(e.at / 4) : 0;
       for (let i = e.n - 1; i >= cut; i--) {
         const a = S[Math.max(0, i - 1)], b = S[i], dir = i === 0 ? dirIdx(S[0][0] - S[1][0], S[0][1] - S[1][1], 16) : dirIdx(a[0] - b[0], a[1] - b[1], 16);
-        const nm = i === 0 ? HEAD[e.jaw ? 1 : 0][dir] : i === e.n - 1 ? TAIL[dir] : SEG[moving ? ((e.t >> 3) + i) & 1 : i & 1][dir];
+        const gait=moving ? ((e.t+i*3)>>2)&1 : i&1;
+        const ring=i>=e.n-3 ? TAPER : SEG;
+        // The neck curves down faster than the head at ground level.
+        const angle=e.y-b[1]<=9 && (dir===1||dir===2||dir===6||dir===7) ? (dir<4?0:8) : dir;
+        if(!i && e.state==='bite' && e.tm>=4 && e.tm<=6)
+          F.drawFrame(ctx,e,e.tm===5?'cbite_1':'cbite_0',b[0]+ox,b[1]+oy,e.face<0);
+        const nm=!i ? HEAD[e.jaw?1:0][angle] : i===e.n-1 ? TAIL[dir] : ring[gait][dir];
         F.drawFrame(ctx, e, nm, b[0] + ox, b[1] + oy, false);
       }
       return;

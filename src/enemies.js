@@ -396,13 +396,13 @@ function spawnZombie(zone) {
   return false;
 }
 // alive, risen dead and their boxes, for whatever else can hurt them (spells, familiars, things thrown)
-export const foes = () => G.enemies.filter((z) => !z.dead && !z.dying && !z.asleep && z.state !== 'death' && !(z.state === 'rise' && z.at < 24));
+export const foes = () => G.enemies.filter((z) => !z.dead && !z.dying && !z.asleep && !z.untargetable && z.state !== 'death' && !(z.state === 'rise' && z.at < 24));
 export const foeBox = (z) => (z.fam ? fbox(z) : zbox(z, zst(z)));
 afflictHooks(foeBox, (z, d, x, y, o) => smite(z, d, x, y, o));   // src/afflict.js reaches the foes through these
 // a blow that is not the weapon in his hand. o: cls, hits, slow / stun (ticks), push, soft (no hit-stop), heavy, onKill
 // o.aff: the affliction it leaves (src/afflict.js); o.quiet: a tick of an affliction (a number in o.col, no impact)
 export function smite(z, dmg, fromX, y, o = {}) {
-  if (z.dead || z.dying || z.state === 'death') return false;
+  if (z.dead || z.dying || z.untargetable || z.state === 'death') return false;
   const el = o.el, A = { el, hits: o.hits || new Set(), dmg, soft: o.soft, quiet: o.quiet, col: o.col, big: o.big, onHit: o.onHit, echo: o.echo, aff: o.aff, combo: o.combo };
   // a familiar's blow fills a gauge by its own weight (three fifths, a heavy move whole), never by his attack of the moment; it only LAYS an affliction
   const AO = { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo || o.lightAff, hand: o.hand, fam: o.fam, lay: o.fam || o.lay, share: o.fam ? (o.heavy ? 1 : 0.6) : dmg / Math.max(1, atkPower()) };

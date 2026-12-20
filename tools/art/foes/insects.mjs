@@ -1,13 +1,13 @@
+import { bakeRootmaw } from './_rootmaw.mjs';
 import {mothWing,tickShell} from './_seedpods.mjs';
 // The Swarm: what crawls and flies in the castle. The vault spider on its thread, the roller beetle, the pall moth, the
 // spire wasp, the glasshouse mantis, the ossuary scorpion, the barrow centipede, the bombardier beetle, the plague
 // locust, the blood tick, the carrion grub and the blowfly it becomes, the stag beetle.
 // Atlas foe_insects; behaviour in src/foes/insects.js. Painter space: x forward, y down, the floor on y = 0.
-import { C, clamp, lerp, hash, bayer, INK, add, sub, mid, unit, perp, dv, along, vlen, ball, tube, plate, sheetShade, dot, line, smear, veilAt, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
+import { Img, C, clamp, lerp, hash, bayer, INK, add, sub, mid, unit, perp, dv, along, vlen, ball, tube, plate, sheetShade, dot, line, smear, veilAt, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV, GORE } from '../palette.mjs';
 import { model, shape, taper, trace, stamp, despeckle, meet } from './_craft.mjs';
-import { centiLink, centiHead, centiTail, centiWhole, fitBox, LINKBOX } from './_centipede.mjs';
-import { Frame } from '../rig.mjs';
+import { centiWhole } from './_centipede.mjs';
 
 const VOID = C('#0e0814'), BONE = P.silk, RED = GORE.blood;
 // a body frame: c the centre, tilt in degrees (+ the front up). B(x, y): x along the body (forward), y across it (up)
@@ -708,15 +708,63 @@ stag.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the barrow centipede
-// drawn link by link by the game: a head, body links and a tail, each at sixteen headings (no bitmap is turned); the
-// links are painted in _centipede.mjs. The kind's own frames are never drawn in play (they carry its clips' timing):
-// they show the whole animal strung as the game strings it (crawling on two beats of its legs; reared and striking
-// down; flinching; dead on its back), so a sheet or a roster shows a centipede.
+// Roster frames show the full animal. The game assembles the directional links below.
 const centipede = { size: [116, 64, 58, 54], base: { a: 0, jaw: 0 }, draw: (F, p) => centiWhole(F, p) };
 const REARED = [-8, -34];
 centipede.anims = { idle: { loop: true, frames: [[10, {}], [10, { jaw: 1, tick: 8 }]] },
   attack: { loop: false, hit: 2, frames: [[8, { jaw: 1, from: REARED, head: [20, -15], settle: 4 }], [6, { jaw: 1, from: REARED, head: [30, -8], settle: 7, tick: 8 }], [6, { jaw: 0, from: REARED, head: [30, -8], settle: 12 }], [8, { from: REARED, head: [24, -5], settle: 22, tick: 8 }]] },
   hurt: { loop: false, frames: [[3, { jaw: 1, head: [-5, -12], settle: 5 }], [6, { tick: 8 }]] }, death: { loop: false, frames: [[60, { dead: 1 }]] } };
+
+// Each link is inked in the local tangent frame. Keep the light on the
+// dorsal rim when the chain turns up the wall or bends down to bite.
+function centiAxes(L,c,i) {
+  const f=dv(90-i*22.5), n=perp(f), down=n[1]>=0?n:[-n[0],-n[1]];
+  const p=(x,y)=>add(add(c,f,x),down,y);
+  const fill=(col,...points)=>L.poly(points.map(q=>p(...q)),col);
+  const stroke=(col,x,y,u,v)=>line(L,p(x,y),p(u,v),col);
+  return {p,fill,stroke};
+}
+function centiLink(L,c,i,ph,taper=false) {
+  const {p,fill,stroke}=centiAxes(L,c,i), R=P.centi, t=ph?1:-1;
+  const lift=ph?1:0, knee=-2+t, heel=-2+t*2;
+  // Shadow-side foot behind the abdomen. Leave air between the tarsi.
+  stroke(P.spider[2],1,0,2-t,2);
+  const top=taper?-3:-5;
+  fill(R[1],[-4,-2],[-1,top],[3,-2],[3,0],[0,2],[-3,0]);
+  fill(R[3],[-4,top],[1,top+1],[3,-1],[0,-2],[-2,0]);
+  stroke(P.scorp[5],-3,top,0,top+1);stroke(R[4],1,top+1,2,-2);
+  if(!taper)stroke(P.ember[4],0,-1,1,-1);
+  stroke(P.scorp[2],0,0,knee,1);
+  stroke(P.scorp[4],knee,1,heel,3-lift);
+  stroke(P.quill[3],heel,3-lift,heel+1,3-lift);
+}
+function centiHead(L,c,i,jaw) {
+  const {p,fill,stroke}=centiAxes(L,c,i), R=P.slag, tooth=P.quill;
+  // Forked feelers fold back as the forcipules open.
+  for(const side of [-1,1]){
+    const y=-6+side*2;
+    tube(L,[p(0,-2),p(3-jaw,y),p(6-jaw*2,y-1),p(10-jaw*2,y+1)],[2,1,1,1],P.scorp);
+    const d=side*(3+jaw*2);
+    tube(L,[p(1,1),p(5,d*.66),p(8,d),p(9,d-side*2),p(8,d-side*3)],[4,3,2,1.5,1],tooth);
+    stroke(tooth[5],5,d*.66,7,d);
+  }
+  fill(R[1],[-6,-2],[-2,-5],[3,-4],[6,0],[2,4],[-3,3]);
+  fill(R[3],[-7,-6],[-3,-4],[1,-6],[5,-3],[2,-2],[-3,0]);
+  stroke(R[5],-5,-4,-2,-3);stroke(R[6],-2,-4,1,-5);stroke(R[4],1,-5,4,-3);
+  fill(INK,[-3,-2],[5,-2],[3,1],[0,1]);
+  stroke(P.ember[jaw?5:4],0,-1,3,-2);
+  stroke(R[4],-4,0,-2,2);stroke(P.scorp[4],-1,3,3,2);
+  if(jaw)stroke(P.ember[4],4,1,5,0);
+}
+function centiTail(L,c,i) {
+  const {p,fill,stroke}=centiAxes(L,c,i);
+  for(const s of [-1,1]){
+    tube(L,[p(0,0),p(-4,s*2),p(-8,s*3),p(-10,s)],[3,2,1.5,1],P.centi);
+    stroke(P.scorp[5],-8,s*3,-10,s);
+  }
+  fill(P.scorp[3],[-6,-3],[-1,-3],[3,0],[-2,2]);
+  stroke(P.scorp[5],-5,-3,-1,-3);stroke(P.ember[3],-3,-1,-1,0);
+}
 
 export const KINDS = { spider, roller, moth, wasp, mantis, scorpion, centipede, bombardier, locust, tick, grub, blowfly, stag };
 // jump (crouch, rising, falling) and land for the ground kinds: legs splay under the weight, tuck in the air, reach for
@@ -738,13 +786,21 @@ centipede.anims.jump = { loop: false, frames: [[6, { jaw: 0, head: [1, -7], sett
 
 // ------------------------------------------------------------------------------------------------ missiles and links
 function bakeShots(atlas, meta, preview) {
-  // the centipede's links (_centipede.mjs), each held to the box its old drawing filled
-  const link = (name, sz, draw) => { (meta.shots || (meta.shots = {}))[name] = 16; for (let i = 0; i < 16; i++) {
-    const F = new Frame(sz, sz, sz >> 1, sz >> 1); F.part((L, P) => draw(L, i, P)); F.finish({ selout: true }); const n = fitBox(F, LINKBOX[name][i]); if (n > 3) console.warn(`  ${name}_${i}: carried ${n} px to its old box`);
-    atlas.add(`${name}_${i}`, F.img, { ox: F.ox, oy: F.oy }); preview.push({ kind: 'shots', anim: name, img: F.img, ox: F.ox, oy: F.oy, dur: 6 }); } };
-  for (let ph = 0; ph < 2; ph++) link(`cseg${ph}`, 22, (L, i, T) => centiLink(L, T([0, 0]), i, ph));
-  for (let j = 0; j < 2; j++) link(`chead${j}`, 26, (L, i, T) => centiHead(L, T([0, 0]), i, j));
-  link('ctail', 24, (L, i, T) => centiTail(L, T([0, 0]), i));
+  for (let ph = 0; ph < 2; ph++) bakeShot(atlas, meta, preview, `cseg${ph}`, 16, 22, (L, i, T) => centiLink(L, T([0, 0]), i, ph), {selout:false});
+  for (let j = 0; j < 2; j++) bakeShot(atlas, meta, preview, `chead${j}`, 16, 32, (L, i, T) => centiHead(L, T([0, 0]), i, j), {selout:false});
+  bakeShot(atlas, meta, preview, 'ctail', 16, 28, (L, i, T) => centiTail(L, T([0, 0]), i), {selout:false});
+  // Two slimmer rings before the tail and a short, downward bite trail.
+  for(let ph=0;ph<2;ph++){
+    for(let i=0;i<16;i++){
+      const im=new Img(20,20);
+      centiLink(im,[10,10],i,ph,true);
+      atlas.add('ctaper'+ph+'_'+i,im.outline(INK),{ox:10,oy:10});
+    }
+    const im=new Img(30,24);
+    im.poly([[ph?0:8,1],[17,8],[26,18],[16,11]],P.scorp[4]);
+    im.line(11,4,22,11,P.ember[4]).line(22,11,25,15,P.ember[5]);
+    atlas.add('cbite_'+ph,im,{ox:26,oy:18});
+  }
   // the moth's scale: a cloud of grey dust that grows as it drifts, dithered thin at its edge
   bakeShot(atlas, meta, preview, 'scale', 4, 30, (L, i, T) => { const c = T([0, 0]), r = 4 + i * 2.6; L.ellipse(c[0], c[1], r, r * 0.8, (x, y, u, v) => { const d = u * u + v * v; return d < 0.45 - i * 0.08 || veilAt(x, y, 1 - d - i * 0.12) ? P.moth[d < 0.3 ? 5 : 4 - (i >> 1)] : 0; }); }, { outline: false });
   // the wasp's sting dart is the wasp; the bombardier's boiling spray blob, and its scald on the floor
@@ -764,6 +820,7 @@ export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'i_');
   for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
   bakeShots(atlas, meta, preview);
+  bakeRootmaw(atlas);
   bake.preview = preview;
   return { atlas, meta };
 }

@@ -215,17 +215,35 @@ export default family('lycans', 'The Lycans', {
     },
   },
   lycanwhelp: {
-    name: 'Lycan Whelp', areas: ['woods'], hp: 14, atk: 7, def: 0, xp: 7, gold: [1, 3], w: 10, h: 26, spawn: 'edge', touch: 0.5, weak: ['holy', 'fire', 'slash'], reel: 8,
-    // all fours always: it darts in, snaps and skips back out of reach
+    name: 'Lycan Whelp', areas: ['woods'], hp: 14, atk: 7, def: 0, xp: 7, gold: [1, 3], w: 10, h: 26, spawn: 'edge', touch: 0, weak: ['holy', 'fire', 'slash'], reel: 8,
+    // The perch drop has a warning. One committed snap, then a chance to retaliate.
     think(e, F) {
-      if (perched(e, F) || spring(e, F, 3.4, 2.6)) return;
-      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) F.sfx('stab'); if (F.done(e)) { F.face(e); F.jump(e, 2.4, -e.face * 2); go(e, F, 'skip', 'jump'); e.at = 6; e.cd = 50; } return; }
-      if (e.state === 'skip') { if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land'); } return; }
+      if (e.perch) {
+        e.noNav = true;
+        if (e.state === 'watch') {
+          if (!F.done(e) || since(e) < 19) return;
+          e.perch = null; e.noNav = false; e.y += 4; F.jump(e, -0.5, e.face * 0.7);
+          go(e,F,'air'); F.sfx('jump'); return;
+        }
+        F.face(e);
+        if (!F.p.dead && F.dy(e)>40 && F.dy(e)<300 && Math.abs(F.dx(e))<e.perch.range && tok(e,F)) {
+          go(e,F,'watch','crouch'); F.sfx('tick');
+        }
+        return;
+      }
+      if (spring(e, F, 3.4, 2.6)) return;
+      if (e.state === 'attack') {
+        blow(e, F);
+        if (once(e, F) === 0) F.sfx('stab');
+        if (F.done(e)) { go(e,F,'rest','idle'); e.cd = 58; F.releaseToken(e); }
+        return;
+      }
+      if (e.state === 'rest' && since(e) < 25) return;
       if (e.state === 'howl') { done(e, F, 20); return; }
       const dx = Math.abs(F.dx(e));
-      if (e.cd <= 0 && near(e, F, 30, 20)) { F.face(e); return go(e, F, 'attack'); }
-      if (e.cd > 20 && dx < 60) { F.face(e); return; }
-      if (toward(e, F, speedOf(e, F, 2.2), 20)) { if (e.state !== 'move') go(e, F, 'move'); } else if (e.state !== 'idle') go(e, F, 'idle');
+      if (e.cd <= 0 && near(e, F, 30, 20) && tok(e,F)) { F.face(e); return go(e, F, 'attack'); }
+      if (e.cd > 20 && dx < 60) { F.face(e); if (e.state !== 'idle') go(e,F,'idle'); return; }
+      if (toward(e, F, 1.6, 22)) { if (e.state !== 'move') go(e, F, 'move'); } else if (e.state !== 'idle') go(e, F, 'idle');
     },
   },
 });
