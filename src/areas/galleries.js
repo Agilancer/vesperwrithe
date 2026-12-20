@@ -3,6 +3,13 @@
 import { TILE, T } from '../rooms.js';
 
 export const hasGallery = (id) => !!galleries[id];
+// The bays of a grown room's plate set by hand ([kind, centre column, row], as r.plateHand in src/plates.js), known
+// before its stair is planned, so the stair keeps off them.
+export const plateHands = {
+  // keep_97: the achievement (the helm, the shield and the crossed spears in their niche) between the window and the
+  // foot of the hatch stair, in place of the trinkets the bare wall was hung with
+  keep_97: { '0,0': [['window', 8, 23], ['rose', 17, 23]] },
+};
 export function fitGallery(r) {
   const design = galleries[r.id];
   if (!design) return;
@@ -145,6 +152,12 @@ const galleries = {
     stand(r, 'mold', 66);
   },
   oubliette_8r(r) { stand(r, 'mold', 28); },
+
+  // Keep. The window and the achievement set by hand (plateHands above) stand between the west wall and the hatch
+  // stair: the pilaster that framed the old bay stands back against the wall, clear of the window.
+  keep_97(r) {
+    for (const f of r.feats) if (f.k === 'col' && !f.post && f.x === 4 * TILE) f.x = 2 * TILE;
+  },
 
   // Keep. The herald's walk connects the two crown niches.
   keep_9b(r, ledge, prop) {

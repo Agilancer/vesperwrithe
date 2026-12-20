@@ -58,7 +58,7 @@ const ROOM = {
     K.wall('bb_ashlar_rack', 0, 0, 7, 24).wall('bb_ashlar_rack', 138, 0, 159, 24).wall('bb_passage_scraped', 51, 18, 84, 24, 0.6);
     K.prop('large/portcullis_raised', 5, 23, { dim: 0.1 }).prop('bgobj/tollbooth', 29, 23, { dim: 0.15 }).prop('toll_wagon', 18, 21).prop('toll_bar_post', 36, 23).prop('milestone', 10, 23)
       .prop('bgobj/guard_arcade', 60, 23, { dim: 0.3 }).prop('bgobj/guard_arcade', 76, 23, { dim: 0.3 }).prop('arrow_barrel', 58, 23).prop('pike_rack', 70, 23).prop('extras/merlon_caps', 56, 16).prop('extras/merlon_caps', 66, 16).prop('extras/merlon_caps', 76, 16)
-      .prop('bgobj/muster_flagpole', 92, 23, { dim: 0.1 }).prop('large/muster_brazier', 108, 23).prop('sandbag_stack', 117, 21).prop('bgobj/sentry_box', 129, 23, { dim: 0.15 })
+      .prop('bgobj/muster_flagpole', 97, 23, { dim: 0.1 }).prop('large/muster_brazier', 108, 23).prop('sandbag_stack', 117, 21).prop('bgobj/sentry_box', 129, 23, { dim: 0.15 })
       .prop('hand_cart', 40, 23).prop('hay_bale', 64, 23).prop('trough_bucket', 111, 23).prop('extras/wheel_ruts', 24, 23).prop('extras/straw_scatter', 66, 23).prop('lantern_post', 136, 23).prop('lantern_post', 8, 23)
       .prop('extras/merlon_caps', 141.5, 8, { layer: 'back' }).prop('extras/merlon_caps', 152, 8, { layer: 'back' }).prop('cresset_stake', 156, 8).prop('extras/corbel_row', 142.5, 11.5).prop('extras/corbel_row', 153, 11.5).prop('banner_red', 149, 10, { at: 'top' });
     K.ent('sign', 90, 23, { text: 'BARBICAN YARD' }).ent('brazier', 46, 23).ent('brazier', 124, 23);
@@ -141,7 +141,7 @@ const ROOM = {
   // The Postern Passage: the bottom of the sally stair, two flights down the length of it from the cistern's trap. A
   // knife-thrower keeps the far end, under them.
   barbican_9(r, K) {
-    G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'); K.air(1, 2, 38, 22).solid(28, 8, 38, 9).up(18, 17, 10).solid(11, 18, 17, 18).up(6, 22, 5);
+    G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'); K.air(1, 2, 38, 22).solid(28, 8, 38, 9).up(18, 17, 10).solid(11, 18, 18, 18).up(6, 22, 5);   // the flight stands on the end of the ledge it climbs from
     ladder(K, 33, 8);
     back(K, 'bb_slate_rubble', 'par_rain_granite');
     K.prop('straw_heap', 26, 23).prop('barrel', 35, 23).prop('rope_heap', 14, 18).prop('wall_torch', 30, 17).prop('drain_spout', 8, 12).prop('wall_torch', 30, 5);

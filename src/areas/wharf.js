@@ -91,6 +91,7 @@ const ROOM = {
   // with its crane (the Net Lofts' ladder on it), a second dolphin, a last barge and the far quay under
   // the water-gate. A hook-man on the middle barge, one of the sluice's guards on the far quay.
   wharf_6(r, K) {
+    r.stairKeep = [[64, 4, 76, 18]];   // the stair up keeps off the wharf crane
     yard(r, K, 'wh_deck_section', 'wh_fender_quay'); K.air(1, 0, 118, 16).solid(1, 17, 118, 22);
     water(r, K, 19, 61, 17, 22, 20); water(r, K, 71, 97, 17, 22, 20);
     K.plat(22, 34, 18, 'whp_barge_gunwale').plat(36, 40, 16, 'whp_mooring_dolphin').plat(44, 58, 18, 'whp_barge_gunwale'); ladder(K, 64, 17); K.plat(75, 79, 16, 'whp_mooring_dolphin').pole(76.4, 16, 23, RAIL); K.plat(83, 95, 18, 'whp_barge_gunwale');
@@ -121,14 +122,14 @@ const ROOM = {
   // catwalk to the Drowned Row. The culvert's door at its foot.
   wharf_8(r, K) {
     B(K, 'wh_deck_section', 'wh_ceil_truss', 'wh_sluice_frame'); K.air(1, 2, 38, 72).solid(1, 2, 38, 10);
-    K.solid(1, 23, 12, 23).solid(30, 23, 38, 23).plat(13, 29, 23, 'whp_crane_catwalk');                                   // the lofts' floor
-    hung(K, 20, 26, 45, 'whp_chain_sluice_leaf', 24); hung(K, 13, 18, 42, 'whp_chain_pallet', 24); hung(K, 20, 26, 39, 'whp_chain_sluice_leaf', 24); K.plat(1, 12, 36, 'whp_netloft_gallery'); hung(K, 14, 18, 36, 'whp_chain_pallet', 24);   // the pallet is the step of the climb; the gallery is the side trip
-    hung(K, 20, 26, 33, 'whp_chain_pallet', 24); hung(K, 13, 18, 30, 'whp_chain_sluice_leaf', 24); hung(K, 20, 26, 27, 'whp_chain_pallet', 24);   // 27 to the catwalk at 23 is taken off the east floor's edge: see the board below
-    K.plat(27, 29, 25, RUNG);
-    K.solid(1, 48, 12, 48).solid(30, 48, 38, 48).plat(13, 26, 48, 'whp_crane_catwalk').up(5, 72, 25);                     // the quay's floor, and the stair down under its catwalk
+    K.solid(1, 23, 12, 23).solid(30, 23, 38, 23).plat(13, 28, 23, 'whp_crane_catwalk');                                   // the lofts' floor
+    K.plat(1, 12, 36, 'whp_netloft_gallery');   // the gallery is the side trip
+    K.up(15, 47, 5).plat(20, 23, 43).down(18, 38, 5).plat(14, 17, 38).up(15, 37, 15);   // up from the quay's catwalk: two short flights turning on landings, then the long one up under the crane catwalk onto the east floor
+    K.solid(1, 48, 12, 48).solid(30, 48, 38, 48).plat(13, 25, 48, 'whp_crane_catwalk').down(20, 61, 12).plat(16, 19, 61).up(17, 60, 13);   // the quay's floor, and the stair down under its catwalk: two flights and a landing (it was twenty-five steps at a run)
+    r.stairLands = [[16, 19, 61], [20, 23, 43], [14, 17, 38]];
     K.wall('wh_sluice_frame', 0, 0, 39, 74, 0.68);
-    K.prop('sf_quay_pump', 34, 48).hang('sc_block_tackle', 21, 11).hang('sc_hang_lantern', 16, 11).prop('sw_tide_board', 6, 42).prop('sw_ship_lantern', 34, 40).prop('sw_ship_lantern', 6, 18).prop('sw_mooring_ring', 34, 66).prop('sf_herring_barrel', 36, 73).prop('sf_hawser_coil', 33, 23)
-      .prop('extras/ex_rust_ring_run', 28, 10).prop('extras/ex_seep_crack', 16, 60).prop('extras/ex_tar_drips', 30, 56).prop('extras/ex_iron_quay_column', 31, 73).prop('extras/ex_iron_quay_column', 31, 65, { dy: 0 }).prop('extras/ex_iron_quay_column', 31, 57, { dy: 0 });
+    K.prop('sf_quay_pump', 34, 48).hang('sc_block_tackle', 21, 11).hang('sc_hang_lantern', 16, 11).prop('sw_tide_board', 6, 42).prop('sw_ship_lantern', 34, 40).prop('sw_ship_lantern', 6, 18).prop('sw_mooring_ring', 34, 66).prop('sf_herring_barrel', 33, 73).prop('sf_hawser_coil', 33, 23)
+      .prop('extras/ex_rust_ring_run', 28, 10).prop('extras/ex_seep_crack', 16, 60).prop('extras/ex_tar_drips', 30, 56).prop('extras/ex_iron_quay_column', 35, 73).prop('extras/ex_iron_quay_column', 35, 65, { dy: 0 }).prop('extras/ex_iron_quay_column', 35, 57, { dy: 0 });
     K.candles(73, 34); K.candles(48, 3, 36); K.candles(23, 3, 36);
     K.ent('chest', 4, 36, { item: 'gold', id: r.id });
     K.foe('sluiceguard', 20, 73).foe('rimemagus', 9, 36);
