@@ -4,6 +4,7 @@
 import { FG, ENV, HERO, clamp, lerp, hash, Frame, ribbon, dir, add, sub, len, VOID, R, unit, perp, mid, tone, round, flat, seg, dot, ball, haft, f, walk, figure, inE, inPoly, bakeFamily, angles, frames, contact, zoom, dissolve, solve, withAir, keepTones } from './_garrison.mjs';
 import { person, head, STANDF, idleOf, hurtOf, fallOf, drawWith, cyc, syc, sc, cloth } from './_folk.mjs';
 import { Atlas } from '../px.mjs';
+import { dressFormFrame, jackBoxFrame } from './_gallery.mjs';
 
 const GD = ENV.gold, WD = ENV.wood, LN = FG.linen, PO = FG.porcelain, BI = FG.birch, SK = HERO.skin, ST = FG.steel, BR = FG.brass;
 
@@ -293,25 +294,14 @@ def('ballerina', { k: 0.92, coat: PO, sleeve: PO, skin: PO, legs: PO, shins: PO,
 });
 
 // ---- Dress Form: a tailor's mannequin, padded linen on a turned pole and three iron feet. It hops; it topples on you.
-const FORM = FG.apron;
-function dressForm(p, o = {}) {
-  const Fr = new Frame(120, 120, 60, 100), T = (q) => Fr.P(q), lean = ((p.lean || 0) * Math.PI) / 180, up = [Math.sin(lean), -Math.cos(lean)], hy = p.hop || 0, base = [p.dx || 0, -hy];
-  const at = (h) => add(base, up, h);
-  Fr.part((L) => { for (const s of [-1, 0, 1]) { const a = T(at(4)), b = T(add(base, [s * 7 + (s ? 0 : 2), 0])); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), ENV.iron[s ? 2 : 3]); L.rect(R(b[0]) - 1, R(b[1]) - 1, 3, 2, ENV.iron[1]); } });
-  Fr.part((L) => seg(L, T(at(2)), T(at(24)), 2.4, 2.4, flat(WD, 3)));
-  Fr.part((L) => { const c = T(at(36)), nv = [-up[1], up[0]], H = [24, 27, 34, 41, 47, 49], bk = [5, 8, 6, 7, 6, 2], fr = [5, 8, 6, 10, 6, 2];
-    const pts = H.map((h, i) => T(add(at(h), nv, -bk[i]))).concat(H.map((h, i) => T(add(at(h), nv, fr[i]))).reverse());
-    L.poly(pts, (x, y) => { const d = sub([x, y], c); if (Math.abs(d[0] - 2) < 0.6) return FORM[1]; return tone(FORM, 0.6 + d[0] * 0.05 - d[1] * 0.04); }); });
-  Fr.part((L) => { const q = T(at(51)); L.ellipse(q[0], q[1], 2.6, 2.4, (x, y, a, b) => WD[b < -0.2 ? 5 : 3]); const pc = T(at(40)); L.ellipse(pc[0] + 7, pc[1], 2.2, 2.2, () => FG.wine[3]); });
-  Fr.finish(); if (o.dissolve) dissolve(Fr.img, o.dissolve, 7); return Fr;
-}
+// drawn in _gallery.mjs (the fifth pass): dressFormFrame(p, o), p.lean, p.hop, p.dx
 KINDS.dressform = { anims: () => ({
   idle: { loop: true, frames: [f(16, { lean: 0 }), f(16, { lean: 2 })] },
   walk: { loop: true, frames: [f(6, { lean: -4, hop: 0 }), f(4, { lean: 6, hop: 6 }, { adv: 4 }), f(4, { lean: 4, hop: 9 }, { adv: 4 }), f(4, { lean: 0, hop: 5 }, { adv: 4 }), f(6, { lean: -2, hop: 0 }, { ev: 'thump' })] },
   topple: { loop: false, frames: [f(8, { lean: -10 }), f(14, { lean: -16, hop: 2 }), f(3, { lean: 40, hop: 4, dx: 4 }, { hit: [0, -50, 40, 50] }), f(3, { lean: 70, dx: 8 }, { hit: [6, -30, 46, 30], ev: 'thump' }), f(30, { lean: 84, dx: 10 }), f(6, { lean: 40, dx: 6, hop: 3 }), f(8, { lean: 0 })] },
   hurt: { loop: false, frames: [f(3, { lean: -14 }), f(6, { lean: -8, dx: -2 }), f(6, { lean: 4 })] },
   death: { loop: false, frames: [f(4, { lean: -20 }), f(6, { lean: -60, dx: -6 }), f(30, { lean: -86, dx: -10 }, { ev: 'thump' }), ...[0.3, 0.55, 0.8].map((d) => f(5, { lean: -86, dx: -10 }, { o: { dissolve: d } }))] },
-}), draw: (p, o) => dressForm(p, o) };
+}), draw: (p, o) => dressFormFrame(p, o) };
 
 // ---- Puppeteer's Hand: a carved hand the size of a door, hung on its strings; it drums its fingers, swoops, slaps down
 const HD = BI;
@@ -335,26 +325,16 @@ KINDS.puppethand = { anims: () => ({
 
 // ---- Jack-in-the-Box: a painted box as tall as your knee; the crank turns by itself, the lid bangs open, and a grinning
 // jack on a spring shoots up the height of a man. Set in a room ('place'); it never walks.
-function jackBox(p, o = {}) {
-  const Fr = new Frame(90, 130, 45, 110), T = (q) => Fr.P(q), lid = p.lid || 0, ext = p.ext || 0, cr = ((p.crank || 0) * Math.PI) / 2;
-  Fr.part((L) => { const a = T([-11, -22]); L.rect(R(a[0]), R(a[1]), 22, 22, FG.wine[2]); for (let y = 0; y < 22; y++) for (let x = 0; x < 22; x++) { const c = x < 2 || y > 19 ? FG.wine[1] : x > 19 ? FG.wine[3] : (((x + y) >> 2) & 1) ? FG.wine[2] : FG.mustard[3]; L.px(R(a[0]) + x, R(a[1]) + y, c); } });
-  Fr.part((L) => { const h = T([11, -12]), e = add(h, [3 + Math.cos(cr) * 3, Math.sin(cr) * 4]); L.line(R(h[0]), R(h[1]), R(e[0]), R(e[1]), ENV.iron[3]); L.rect(R(e[0]), R(e[1]) - 1, 3, 2, WD[3]); });
-  if (ext > 0) {
-    Fr.part((L) => { const top = -22 - ext; for (let y = -22; y > top + 6; y -= 2) { const q = T([Math.sin(y * 0.5) * 3, y]); L.rect(R(q[0]) - 3, R(q[1]), 7, 1, ST[y % 4 ? 4 : 3]); } });
-    Fr.part((L) => { const c = T([0, -24 - ext]); L.ellipse(c[0], c[1], 6, 6.6, (x, y, a, b) => tone(PO, 0.55 + a * 0.2 - b * 0.3)); L.rect(R(c[0]) + 1, R(c[1]) + 2, 5, 1, FG.wine[1]); L.px(R(c[0]) + 2, R(c[1]) - 1, VOID); L.px(R(c[0]) + 5, R(c[1]) - 1, VOID); L.ellipse(c[0] + 6.4, c[1] + 0.4, 1.4, 1.2, () => FG.wine[3]);
-      for (const [dx, dy, cc] of [[-6, -6, FG.mustard], [0, -8, FG.motley], [6, -6, FG.mustard]]) { L.poly([T([dx * 0.3, -28 - ext]), T([dx * 1.4, -28 - ext + dy]), T([dx * 0.9 + 2, -30 - ext])], () => cc[3]); L.rect(R(c[0] + dx * 1.4) - 1, R(c[1] + dy - 4) - 1, 2, 2, GD[4]); } });
-  }
-  Fr.part((L) => { const ang = (lid * Math.PI) / 180, h = T([-11, -22]), e = add(h, [Math.cos(-ang) * 22, Math.sin(-ang) * 22]); seg(L, h, e, 3, 3, flat(FG.wine, 3)); });
-  Fr.finish(); if (o.dissolve) dissolve(Fr.img, o.dissolve, 4); return Fr;
-}
+// drawn in _gallery.mjs (the fifth pass): jackBoxFrame(p, o), p.lid, p.ext, p.crank, p.slump
 KINDS.jackbox = { anims: () => ({
   idle: { loop: true, frames: [0, 1, 2, 3].map((i) => f(10, { crank: i })) },
   pop: { loop: false, frames: [f(5, { crank: 0, lid: 6 }), f(5, { crank: 2, lid: 4 }), f(4, { crank: 3, lid: 10 }), f(3, { lid: 100, ext: 18 }, { ev: 'boing', hit: [-10, -60, 20, 40] }), f(3, { lid: 120, ext: 34 }, { hit: [-10, -72, 20, 50] }), f(4, { lid: 120, ext: 28 }, { hit: [-10, -64, 20, 44] })] },
   out: { loop: true, frames: [26, 30, 32, 30, 26, 22].map((e) => f(4, { lid: 120, ext: e }, { hit: [-10, -30 - e, 20, 30] })) },
   sink: { loop: false, frames: [f(4, { lid: 120, ext: 14 }), f(4, { lid: 60, ext: 0 }), f(6, { lid: 0 }, { ev: 'bang' })] },
   hurt: { loop: false, frames: [f(3, { lid: 8, crank: 1 }), f(6, { lid: 0, crank: 2 })] },
-  death: { loop: false, frames: [f(4, { lid: 120, ext: 30 }), f(6, { lid: 140, ext: 12 }, { ev: 'boing' }), f(30, { lid: 160, ext: 6 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { lid: 160, ext: 6 }, { o: { dissolve: d } }))] },
-}), draw: (p, o) => jackBox(p, o) };
+  // dying, the spring gives and bends over the front, and the head comes down on the floor, its eyes crossed out
+  death: { loop: false, frames: [f(4, { lid: 120, ext: 30 }), f(6, { lid: 140, ext: 12, slump: 0.5 }, { ev: 'boing' }), f(30, { lid: 160, ext: 6, slump: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { lid: 160, ext: 6, slump: 1 }, { o: { dissolve: d } }))] },
+}), draw: (p, o) => jackBoxFrame(p, o) };
 
 // ------------------------------------------------------------------------------------------------ the air
 // every walker of the household jumps and lands on its own body (tools/art/foes/_garrison.mjs airOf): the dolls tuck high
@@ -380,8 +360,13 @@ const flame = frames(4, (L, c, i) => { const h = [7, 9, 8, 10][i]; L.ellipse(c[0
 const blast = frames(4, (L, c, i) => { for (let j = 0; j < 3; j++) { const r = 4 + j * 5 + i * 2; for (let a = -60; a <= 60; a += 6) { const t = (a * Math.PI) / 180, x = c[0] - 8 + Math.cos(t) * r, y = c[1] + Math.sin(t) * r * 1.2; L.rect(R(x), R(y), 2, 2, j === 0 ? LN[4] : LN[3]); } } }, 48);
 const ring = frames(5, (L, c, i) => { const r = 5 + i * 6; for (let a = 0; a < 360; a += 3) { if (i > 2 && hash(a >> 4, i) < 0.3) continue; const t = (a * Math.PI) / 180; L.rect(R(c[0] + Math.cos(t) * r), R(c[1] + Math.sin(t) * r), 2, 1, i < 2 ? PO[5] : PO[4]); } }, 70);
 
+// the kinds drawn with the craft keep their tones, clusters and glints as painted: the finishing pass (_polish.mjs) and
+// the relief engrave (_relief.mjs) leave them alone
+export const CRAFTED = ['dressform', 'jackbox'];
 export function bake() {
-  return keepTones(bakeFamily('sv', KINDS, new Atlas(1024), { shots: { plate: plateSpin, knife, pin, flame, blast, ring } }));
+  const r = keepTones(bakeFamily('sv', KINDS, new Atlas(1024), { shots: { plate: plateSpin, knife, pin, flame, blast, ring } }));
+  for (const id of CRAFTED) Object.assign(r.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
+  return r;
 }
 if (process.argv[1] && process.argv[1].endsWith('servants.mjs')) {
   const { preview, atlas } = bake(), out = process.env.OUT || '/tmp/claude-0/s/590596291414/scratchpad/foes_garrison/', only = process.argv[2];

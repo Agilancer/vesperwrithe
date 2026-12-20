@@ -1590,3 +1590,34 @@ with its threads bunched at the root, the tips a frame behind; frame 3 relaxed w
 
 Known open items: the cloud jelly dies in the air; the dust devil's attack frames are the old count; foe_constructs is
 2047 px wide (one more column of frames and it must be re-packed).
+
+## The Gallery of Mirrors and the Observatory, set 5 (`_gallery.mjs`, `_stars.mjs`)
+
+The last of the triage's flat furniture and glyph sprites, redrawn on their old rigs with every clip, duration, hit
+frame, box, event and release point as it was.
+
+- **Cheval Glass** (`mirrorFrame`): turned walnut posts on arched feet, a stretcher, urn finials; an oval glass in a
+  gilt bead moulding on pivots, a shell cresting, a woman in the glass (hair down, a dark gown, ember eyes with pupils).
+  The cracks start from a blow over her brow and kindle at `cr: 2` (the tell); the burst leaves the backing and teeth of
+  glass. It walks by rocking foot to foot (`rock`). Dying, the glass flies, the frame falls out flat and the posts go
+  over on their feet (`split` 1..3); nothing leaves the 160 px cell. Its eleven frame names are pinned (`NAMES`).
+- **Chandelier** (`chandelierFrame`): a gilt hub with a face, a baluster stem, a chain into the vault, wrought S-arms
+  with drip pans, crystal drops and candles; it sways on its chain (the flicker phase `k` is quantised to four, so the
+  drop's first frame is a hanging one). Down, the arms are legs with gilt knee collars and scroll toes, stepping in
+  diagonal pairs. Death: rears, legs drawn in with the candles smoking (`fold`), crashed on its back (`split`). Killed
+  hanging or dropping, `AI.chandelier.dieThink` (`src/foes/mimics.js`) holds that second frame while it falls and lands
+  it on the floor. Twenty-three names, pinned.
+- **Dress Form** (`dressFormFrame`): cream muslin modelled over a padded torso (side and princess seams, a waist tape),
+  a tape measure round the neck, a pincushion and pins, a turned neck cap, a walnut pole with a wing screw, three iron
+  cabriole feet. Lying, it rests on whatever of it touches the floor (the cell is 150 px wide so the fall is whole).
+- **Jack-in-the-Box** (`jackBoxFrame`): a box with a harlequin panel, gilt corners, the side in shade and a plinth; the
+  lid hinged at the left, his eyes in the crack while it rattles (the tell); the jack a porcelain clown head (eyes with
+  pupils, a red nose, a toothed grin, a two-horned cap with bells, a pleated ruff) on a coil spring drawn as a helix.
+  Dying (`slump`), the spring bends over the front and the head lies on the floor, eyes crossed out.
+- **Star Wisp** (`wispDraw`): a modelled five-pointed star with a small face and four glint spikes; it shuts its eyes as
+  it draws in (the tell), flashes in a broken ring, darts with a tail of light; it dies breaking into its points.
+- **Comet Head** (`cometDraw`): an ice skull in profile (socket with a lamp eye and pupil, teeth in both jaws, the jaw
+  chattering, three icicles) before a mane of cold fire, a root mass and six tongues lit along their tops; dying, it
+  breaks in four and the pieces fall (both kinds now `finish: { clip: false }` on 56 px tall cells).
+
+`rod()` in `_gallery.mjs` shades any turned or wrought part along a spine as a cylinder at whatever angle it lies.
