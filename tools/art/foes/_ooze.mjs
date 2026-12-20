@@ -108,14 +108,16 @@ export function drawInk(F, p) {
     const pm = air > 0.5 ? null : shape(L, [[pb, 0.8], [pb * 0.92, -1.4], [pb * 0.6, -2.2], [pb * 0.2, -2.8 - rr * 0.6], [pf * 0.25, -2.6], [pf * 0.66, -2.1], [pf * 0.95, -1.2], [pf * 1.02, 0.8]].map(T));
     // the column: thick at the pool, a neck, the hood; its spine bends back for the throw and whips through
     const sp0 = [-1, 0.5 - up], sp1 = [-1 + fl * 1.5 - rr * 0.6, -hgt * 0.38 - up], sp2 = [fl * 4.5 - rr * 2, -hgt * 0.72 - up];
-    const col = sp < 0.9 ? shape(L, taper([[...sp0, 7.2 * (1 - sp * 0.5)], [...sp1, 4.8], [...sp2, 3.4], [hc[0], hc[1] + rh * 0.4, 3.2]]).map(T), false) : null;
+    // on the floor the column stands in its pool; in the air its underside rounds into a drop with a tail of ink
+    const flying = air > 0.5, foot = flying ? [[-1.6, 3.2 - up, 0.5], [-1.2, 1.0 - up, 1.6], [-1, -1.6 - up, 3.4]] : [[...sp0, 7.2 * (1 - sp * 0.5)]];
+    const col = sp < 0.9 ? shape(L, taper([...foot, [...sp1, flying ? 4.0 : 4.8], [...sp2, 3.4], [hc[0], hc[1] + rh * 0.4, 3.2]]).map(T), false) : null;
     // the hood: round in front, its tip swept back and up like a pen's flick; it trails the whip and overshoots after it
     const lag = (p.tip ?? -fl) * 1.8, hood = sp < 0.9 ? shape(L, [[rh, 0], [rh * 0.78, rh * 0.74], [0, rh * 0.95], [-rh * 0.8, rh * 0.55], [-rh * 1.05, -rh * 0.15], [-rh * 1.5 + lag, -rh * 0.95], [-rh * 1.05 + lag * 0.6, -rh * 1.3], [-rh * 0.2, -rh * 1.1], [rh * 0.68, -rh * 0.78]].map(([x, y]) => T([hc[0] + x, hc[1] + y]))) : null;
     const parts = [pm, col, hood].filter(Boolean); if (!parts.length) return;
     const m = union(...parts), floor = Math.round(F.P([0, -0.5])[1]);
     const res = model(L, m, R, { floor: air > 0.5 ? undefined : floor, depth: 0.8, lo: 0, hi: 3, gamma: 1.3, rim: 2, rimW: 1.2, blur: 1 });
     // the gloss: a run of light down the lit side of the column, a cold window on the hood
-    if (col) for (let t = 0.25; t <= 0.8; t += 0.18) { const q = [lerp(sp0[0], sp2[0], t) + (5.6 - t * 3.6) * 0.62, lerp(sp0[1], sp2[1], t) - 0.4], g = R0(T(q)); if (m.a(g[0], g[1]) && m.a(g[0] + 1, g[1])) { L.px(g[0], g[1], R[5]); L.px(g[0], g[1] - 1, R[4]); } }
+    if (col && !flying) for (let t = 0.25; t <= 0.8; t += 0.18) { const q = [lerp(sp0[0], sp2[0], t) + (5.6 - t * 3.6) * 0.62, lerp(sp0[1], sp2[1], t) - 0.4], g = R0(T(q)); if (m.a(g[0], g[1]) && m.a(g[0] + 1, g[1])) { L.px(g[0], g[1], R[5]); L.px(g[0], g[1] - 1, R[4]); } }
     if (hood) stamp(L, ['.ww', 'wr.'], { w: R[5], r: R[4] }, T([hc[0] + rh * 0.3, hc[1] - rh * 0.6]), [1, 1], { only: (x, y) => m.a(x, y) });
     // the eyes: three pale slits across the hood, the middle one taller
     if (hood && sp < 0.6) for (let i = 0; i < 3; i++) { const q = R0(T([hc[0] - 1.6 + i * 2.2, hc[1] + 0.6 - (i === 1 ? 0.8 : 0)])); for (let k = 0; k < (i === 1 ? 3 : 2); k++) if (m.a(q[0], q[1] + k)) L.px(q[0], q[1] + k, PALE[i === 1 ? 3 : 2]); }
@@ -134,7 +136,7 @@ export function drawInk(F, p) {
 const MIRROR = (R, f, x, y, ry) => {   // which band of the room a pixel of chrome reflects (view straight on)
   const n = f.n(x, y), r = 2 * n[2] * n[1] + 0.45 * n[0] * n[0];   // the reflected ray's height: < 0 up into the vault, > 0 down to the floor (seen from a little above, the far wall's line bows down round the sides)
   if (f.d(x, y) < 1.1 && n[0] * L2[0] + n[1] * L2[1] > 0.3) return 5;
-  return r < -0.62 ? 1 : r < -0.28 ? 2 : r < -0.02 ? 4 : r < 0.12 ? 5 : r < 0.5 ? 3 : 2;
+  return r < -0.62 ? 1 : r < -0.28 ? 2 : r < -0.02 ? 4 : r < 0.12 ? 5 : r < 0.3 ? 3 : r < 0.4 ? 4 : r < 0.62 ? 3 : 2;   // the floor's lit edge: one bowed line in the lower half
 };
 export function drawMerc(F, p) {
   const R = P.mercury, T = (q) => F.P(q), floor = Math.round(F.P([0, -0.5])[1]);
@@ -169,42 +171,75 @@ export function drawMerc(F, p) {
 // A squat heap of foul suds, darker than any lamp: its skin crowded with bubbles in clusters, each a little dome lit on
 // its upper front like the heap itself (a bright cap toward the light, its middle a step lighter than the skin, a
 // shadow under it on the back), some of them standing proud of its outline; a ringed vent on its crown out of which it
-// swells a clear bubble on a wide neck and lets it go. Pose: bub (0..1), sq, ph, hoist (in the air: round underneath)
-const SUD5 = ['.hhl.', 'hiill', 'diiih', 'diiih', '.ddd.'], SUD4 = ['.hl.', 'hiil', 'diih', '.dd.'];
+// swells a bubble of its film on a neck and lets it go. Pose: bub (0..1), sq, ph, hoist (in the air: round underneath)
+const SUD5 = ['.hhl.', 'hiill', 'diiih', 'diiih', '.ddd.'], SUD4 = ['.hh.', 'hiih', 'diih', '.dd.'];
 export function drawBubbler(F, p) {
   const R = P.bubble, sq = p.sq || 0, b = p.bub || 0, ph = p.ph || 0, w = 14 + sq * 3, H = 16 - sq * 4, T = (q) => F.P(q), floor = Math.round(F.P([0, -0.5])[1]), air = !!p.hoist;
   const U = (u, v) => [u * w, v * H], vent = U(0.4, -0.98 - b * 0.06);
-  // the bubbles that stand proud of the crown: little domes laid over the outline, riding up with ph
+  // the cells of foam that stand proud of the crown, riding up with ph
   const proud = [[-0.24, -0.9, 3.1], [-0.66, -0.72, 2.6]].map(([u, v, r], i) => [u, v - ((ph * 0.1 + i * 0.3) % 1) * 0.03, r]);
+  const cell = (u, v, r) => Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return T([u * w + Math.cos(a) * r, v * H + Math.sin(a) * r * 0.9]); });
   F.part((L) => {
-    // a heap with a crater raised on its crown toward the front: the vent's lip stands proud of the line of the back
-    const base = air ? [U(0.9, 0.0), U(0.4, 0.08), U(-0.4, 0.08), U(-0.92, 0.0)] : [[w * 1.06, 0.8], [0, 1.4], [-w * 1.08, 0.8]];
-    const pts = [base[0], U(1.0, -0.3), U(0.84, -0.66), U(0.6, -0.86), U(0.56, -1.04 - b * 0.06), U(0.48, -1.08 - b * 0.06), U(0.3, -1.06 - b * 0.06), U(0.22, -0.94), U(-0.1, -0.92), U(-0.5, -0.84), U(-0.86, -0.56), U(-1.04, -0.2), ...base.slice(1).reverse().slice(0, base.length - 1).reverse()];
-    let m = shape(L, (air ? [U(0.9, 0.0), ...pts.slice(1, 12), U(-0.92, 0.0), U(-0.4, 0.08), U(0.4, 0.08)] : pts).map(T));
-    for (const [u, v, r] of proud) m = union(m, shape(L, [[r, 0], [r * 0.72, -r * 0.72], [0, -r], [-r * 0.72, -r * 0.72], [-r, 0], [0, r * 0.8]].map(([x, y]) => T([u * w + x, v * H + y]))));
-    const res = model(L, m, R, { floor: air ? undefined : floor, depth: 0.85, lo: 0, hi: 3, gamma: 1.15, rim: 1, rimW: 1.1, blur: 2, ao: air ? undefined : [H * 0.45, 0.4], contact: air ? 0 : 1 });
-    // the suds on the skin: each a dome lit on its upper front, its middle a step lighter than the skin
-    const pal = { h: R[4], l: R[5], i: R[3], d: R[1] };
-    const spots = [[0.64, -0.46, SUD5], [-0.02, -0.5, SUD4], [-0.5, -0.34, SUD5], [0.3, -0.18, SUD4]];
-    spots.forEach(([u, v, g], i) => stamp(L, g, pal, T(U(u + Math.sin(ph + i * 1.7) * 0.03, v - ((ph * 0.16 + i * 0.37) % 1) * 0.08)), [2, 2], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1.1 }));
-    for (const [u, v, r] of proud) stamp(L, ['.hl', 'hil', 'iih'], pal, T([u * w + r * 0.05, v * H - r * 0.65]), [1, 1], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.6 });
+    // liquid under the foam: a heap that slumps into a skirt on the flags like the slime's, a crater raised on its crown
+    const base = air ? [U(0.9, 0.0), U(0.4, 0.08), U(-0.4, 0.08), U(-0.92, 0.0)] : [[w * 1.16, 0.8], [0, 1.4], [-w * 1.18, 0.8]];
+    const top = [U(1.04, -0.16), U(0.84, -0.66), U(0.6, -0.86), U(0.56, -1.04 - b * 0.06), U(0.48, -1.08 - b * 0.06), U(0.3, -1.06 - b * 0.06), U(0.22, -0.94), U(-0.1, -0.92), U(-0.5, -0.84), U(-0.86, -0.56), U(-1.06, -0.14)];
+    let m = shape(L, (air ? [U(0.9, 0.0), ...top, U(-0.92, 0.0), U(-0.4, 0.08), U(0.4, 0.08)] : [base[0], ...top, base[2], base[1]]).map(T));
+    for (const [u, v, r] of proud) m = union(m, shape(L, cell(u, v, r), false));
+    // the skin: mid blue under the foam, a step lighter only toward the light; the light let through glowing along the foot
+    const glow = (x, y, t, f) => { const upx = floor - y; if (!air && upx <= 1 && f.d >= 0.9) return Math.max(t, 2.4); return t; };
+    const res = model(L, m, R, { floor: air ? undefined : floor, depth: 0.85, lo: 0, hi: 2, gamma: 1.2, rim: 1, rimW: 1.1, blur: 2, ao: air ? undefined : [H * 0.45, 0.35], tone: glow });
+    // the suds on the skin: each a dome lit on its upper front, its middle a step lighter than the skin; only the two
+    // largest catch a white glint, the rest a pale one
+    const big = { h: R[3], l: R[5], i: R[2], d: R[0] }, small = { h: R[3], l: R[4], i: R[2], d: R[0] };
+    const spots = [[0.64, -0.46, SUD5, big], [-0.02, -0.5, SUD4, small], [-0.5, -0.34, SUD5, big], [0.3, -0.18, SUD4, small]];
+    spots.forEach(([u, v, g, pal], i) => stamp(L, g, pal, T(U(u + Math.sin(ph + i * 1.7) * 0.03, v - ((ph * 0.16 + i * 0.37) % 1) * 0.08)), [2, 2], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1.1 }));
+    for (const [u, v, r] of proud) stamp(L, ['.hh', 'hih', 'iih'], small, T([u * w + r * 0.05, v * H - r * 0.65]), [1, 1], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.6 });
     // the vent: a dark throat inside the crater's lit lip
     const vq = R0(T(vent)), open = 1 + Math.round(b * 1.4);
     for (let x = -2; x <= 1; x++) for (let y = 0; y < open; y++) if (m.a(vq[0] + x, vq[1] + y + 1)) L.px(vq[0] + x, vq[1] + y + 1, R[0]);
     for (let x = -2; x <= 1; x++) if (m.a(vq[0] + x, vq[1])) L.px(vq[0] + x, vq[1], R[x >= 0 ? 4 : 3]);
-    // the wet window where the light falls
+    // one wet window on the heap where the light falls
     if (res.peak) stamp(L, ['.ww', 'wh.'], { w: R[5], h: R[4] }, res.peak, [1, 1], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1 });
-    despeckle(L, { keep: (c) => c === R[5] || c === R[0] });
+    despeckle(L, { keep: (c) => c === R[5] || c === R[0] || c === R[4] });
   });
-  // the bubble swelling out of the vent: clear inside, its skin lit on the upper front with a glint, on a wide neck
+  // the bubble swelling out of the vent, painted as the shot it lets go (filmBubble): full grown it is the shot, where
+  // the shot starts (8 px ahead of the feet, 26 up); its neck of film widens from the vent and opens into its skin
   if (b > 0.05) F.part((L) => {
-    const r = 2 + b * 4.4, q = add2(vent, [b * 1.6, -1.2 - r]), c = T(q), v0 = T(vent);
-    for (let y = Math.round(v0[1]); y >= Math.round(c[1] + r * 0.6); y--) { const t = (v0[1] - y) / Math.max(1, v0[1] - (c[1] + r * 0.6)), hw = lerp(2.4, r * 0.55, t), xm = lerp(v0[0], c[0], t); for (let x = Math.round(xm - hw); x <= Math.round(xm + hw); x++) { const edge = x <= Math.round(xm - hw) || x >= Math.round(xm + hw); if (edge) L.px(x, y, R[x > xm ? 4 : 2]); } }
-    L.ellipse(c[0], c[1], r, r, (x, y, u, v) => { const d = u * u + v * v; if (d < (r > 3 ? 0.55 : 0.3)) return 0; const lit = u - v; return R[lit > 0.7 ? 5 : lit > 0 ? 4 : lit > -0.8 ? 3 : 2]; });
-    stamp(L, ['ww', 'w.'], { w: R[5] }, [c[0] + r * 0.25, c[1] - r * 0.7], [0, 0]);
+    const r = 2 + b * 4, q = add2(vent, [b * (BUB_AT[0] - vent[0]), -r - lerp(1.2, -BUB_AT[1] - r + vent[1], b * b)]), c = T(q), v0 = T(add2(vent, [0, 1]));
+    const top = [c[0] - 0.2, c[1] + r * 0.6], mid = [lerp(v0[0], top[0], 0.5), lerp(v0[1], top[1], 0.5)];
+    // a trumpet of film from the vent, running on into the bubble so its skin is open over it
+    const neck = shape(L, taper([[...v0, 1.9], [...mid, lerp(1.9, r * 0.66, 0.3)], [...top, r * 0.66], [c[0] - 0.1, c[1], r * 0.66]], 3), false);
+    filmBubble(L, c, r, r, R, neck);
   });
 }
 const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
+// where the bubbler's shot is let go (src/foes/slimes.js: e.x + 8 forward, e.y - 26)
+const BUB_AT = [8, -26];
+// A bubble of the ooze's film, as it swells out of the vent and as the shot it lets go (slimes.mjs, bubble_0..3): a
+// flat film (R[1]) inside a pale skin a pixel or so thick (R[4] over its crown, R[3] round the rest: the shot flies
+// unmirrored, so the skin is lit the same from either side), so only its outer edge takes the ink; a 2x2 glint inside
+// the skin at the upper right, a pixel of film between them; the light let through gathered in a crescent (R[3]) inside
+// the lower left, a pixel of film between it and the skin. neck: an optional mask of film it stands on, whose sides run
+// on into the skin (the skin is open where the neck comes in)
+export function filmBubble(L, c, rx, ry, R, neck = null) {
+  const inO = (x, y) => { const u = (x + 0.5 - c[0]) / rx, v = (y + 0.5 - c[1]) / ry; return u * u + v * v <= 1; };
+  const N = (x, y) => !!neck && neck.a(x, y), M = (x, y) => inO(x, y) || N(x, y);
+  const inside = (x, y) => N(x, y) && N(x - 1, y) && N(x + 1, y) && N(x, y - 1) && N(x, y + 1);
+  if (neck) for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+    if (!N(x, y) || inO(x, y)) continue;
+    const edge = !M(x - 1, y) || !M(x + 1, y) || !M(x, y - 1) || !M(x, y + 1);
+    L.px(x, y, edge ? R[3] : R[1]);
+  }
+  const big = Math.min(rx, ry) >= 4.5;
+  L.ellipse(c[0], c[1], rx, ry, (x, y, u, v) => {
+    const rho = Math.hypot(u, v), a = Math.atan2(v, u), rr = (rx * ry) / Math.hypot(ry * Math.cos(a), rx * Math.sin(a)), dfe = (1 - rho) * rr;   // px from the edge
+    if (dfe < 1.3 && !inside(x, y)) return v < -0.62 ? R[4] : R[3];
+    if (big && dfe >= 2.7 && dfe < 3.7 && (v - u) / Math.max(rho, 1e-6) > 1) return R[3];   // the crescent, within 45 degrees of the lower left
+    return R[1];
+  });
+  const g = [Math.round(c[0] + Math.max(0.5, Math.min(rx, ry) * 0.17)) - 1, Math.round(c[1] - ry * 0.67) + 1];
+  for (const [dx, dy] of [[0, 0], [1, 0], [1, 1]]) L.px(g[0] + dx, g[1] + dy, R[5]);
+}
 
 // ------------------------------------------------------------------------------------------------ the acid jelly
 // A bell of blue jelly adrift in the damp: thick and dark at its crown, the membrane thinning and brightening toward its
@@ -213,7 +248,7 @@ const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
 // they follow the bell's PREVIOUS shape (flared while it clenches, bunched as it opens), their wave running down them.
 // Over him it clenches and acid beads at the arms' tips; struck dead it falls, the tendrils streaming above it.
 // Pose: pulse (0 open .. 1 clenched), prev (the pulse a frame ago), sway (radians), drip, dead (deflated), fall
-const GONAD = ['.aa.', 'abba', 'a..a'];
+const GONAD = ['.aab', 'aaa.'];
 export function drawJelly(F, p) {
   const R = P.jelly, A = P.acid, pl = p.pulse || 0, pv = p.prev ?? pl, sw = p.sway || 0, dead = p.dead || 0, fall = p.fall || 0, T = (q) => F.P(q);
   const bw = 13 - pl * 4 + dead * 4, bh = 9 + pl * 4 - dead * 5, bc = [0, -30 + pl * 2 + dead * 22], rimY = bh * 0.22;
@@ -227,7 +262,7 @@ export function drawJelly(F, p) {
   });
   // the oral arms: two frilled ribbons of acid from under the crown, lagging the pulse
   const arms = [];
-  for (const side of [-1, 1]) { const base = [bc[0] + side * 2, bc[1] - bh * 0.3], pts = []; for (let j = 0; j <= 5; j++) { const t = j / 5; pts.push([base[0] + side * (1 + t * 1.5) + Math.sin(t * 3 - sw + side) * 1.6 + (0.3 - pv) * side * t * 1.5, base[1] + t * (14 - dead * 5) + pl * t * 2 * (fall ? -1 : 1), 2.2 - t * 1.4]); } arms.push(pts); }
+  for (const side of [-1, 1]) { const base = [bc[0] + side * 2, bc[1] - bh * (fall ? 0.6 : 0.3)], pts = [], dir = fall ? -1 : 1; for (let j = 0; j <= 5; j++) { const t = j / 5; pts.push([base[0] + side * (1 + t * 1.5) + Math.sin(t * 3 - sw + side) * 1.6 + (0.3 - pv) * side * t * 1.5, base[1] + dir * t * (14 - dead * 5) * (fall ? 0.8 : 1) + pl * t * 2 * dir, 2.2 - t * 1.4]); } arms.push(pts); }
   F.part((L) => {
     for (const [si, pts] of arms.entries()) {
       const m = shape(L, taper(pts).map(T), false); model(L, m, A, { lo: 3, hi: 5, depth: 0.6, blur: 0, rim: 1 });
@@ -241,9 +276,8 @@ export function drawJelly(F, p) {
     for (let i = 0; i <= 8; i++) pts.push([-bw + (i / 8) * bw * 2, rimY + (i & 1 ? 3.0 : 0) - Math.abs(i / 4 - 1) * 0.8]);
     const m = shape(L, pts.map(([x, y]) => T([bc[0] + x, bc[1] + y])));
     const res = model(L, m, R, { depth: 0.8, lo: 1, hi: 3, gamma: 1.1, rim: 1, rimW: 1.1, blur: 1, tone: (x, y, t, f) => t + (f.d < 1.6 ? 1.6 : f.d < 3 ? 0.8 : 0) });
-    // what is seen through it: the roots of the arms, then the gonads, dimmed by the jelly over them
-    for (const pts of arms) trace(L, pts.slice(0, 3).map(T), A[2], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1.2 });
-    for (const [gx, gy] of [[-bw * 0.44, -bh * 0.44], [0, -bh * 0.62], [bw * 0.44, -bh * 0.44]]) stamp(L, GONAD, { a: A[4], b: A[5] }, T([bc[0] + gx, bc[1] + gy]), [2, 1], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.8 });
+    // what is seen through it: the gonads
+    for (const [gx, gy] of [[-bw * 0.44, -bh * 0.44], [0, -bh * 0.62], [bw * 0.44, -bh * 0.44]]) stamp(L, GONAD, { a: A[4], b: A[5] }, T([bc[0] + gx, bc[1] + gy]), [2, 1], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.8 });   // the gonads: acid kidneys seen through the crown
     stamp(L, ['.ww', 'wh.'], { w: R[6], h: R[5] }, T([bc[0] + bw * 0.36, bc[1] - bh * 0.78]), [1, 1], { only: (x, y) => m.a(x, y) });
     despeckle(L, { keep: (c) => c === R[6] || c === A[4] || c === A[5] || c === A[2] });
   }, { sep: R[0] });

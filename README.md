@@ -19,18 +19,25 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 |---|---|---|---|
 | Move, crouch | Arrows / WASD | D-pad or left stick | Left thumb stick |
 | Jump (hold for height; down + jump drops through ledges; again in the air with the Raven Step) | Space / K / Z | A / Cross | JUMP |
-| Attack (standing, crouching, in the air) | J / X | X / Square | STRIKE |
+| Weapon 1 | J / X | X / Square / Switch Y | STRIKE |
+| Weapon 2 | U | Y / Triangle / Switch X | ALT |
 | Dodge (a long hop back) | Shift / L / C | B / Circle, or the left trigger | DODGE |
 | Cast the readied spell | I / V / F | right bumper or trigger | CAST |
 | Drink a Vesper Draught (as you fight: never from the book) | Q / R / H | left bumper (L1 / LB / L) | the flask key |
-| Open a chest, trade with the librarian, use a warp stone | Up / E | D-pad up, Y / Triangle | Stick up |
+| Open a chest, trade with the librarian, use a warp stone | Up / E | D-pad or stick up | Stick up |
 | Slide (Slide relic) | Down + dodge | Down + B / Circle | Stick down + DODGE |
-| Grave Dive (in the air: plunge, breaks cracked floors) | Down + attack | Down + X / Square | Stick down + STRIKE |
+| Grave Dive (in the air: plunge, breaks cracked floors) | Down + Weapon 1 | Down + X / Square | Stick down + STRIKE |
 | Wall Kick (in the air, against a wall) | Jump | A / Cross | JUMP |
 | Briar Grapple (in the air, near an iron ring) | Up | D-pad up | Stick up |
 | Spire Leap (standing on solid ground) | Down + jump | Down + A / Cross | Stick down + JUMP |
 | Bat Wing (after the Raven Step: flap; hold to glide) | Jump again | A / Cross | JUMP |
 | Status, arms, castle map | Enter / Tab | Start / Select | MENU |
+
+Choose two different weapons in the first two slots on the **Equipment** page. The second slot starts
+empty. Once both slots are filled, choosing the other equipped weapon swaps the two.
+Ground attacks stop you in place until the swing ends. You can still crouch to strike low and steer in the air. Switching weapons takes
+the full attack animation, even if you dodge or land early. Repeating the same weapon keeps its usual
+combo timing. Weapon bonuses come from the attacking weapon, or Weapon 1 between attacks.
 
 **Controllers** work in desktop and phone browsers over Bluetooth or USB: Xbox, PlayStation (DualShock 4,
 DualSense), Switch Pro, 8BitDo (including the **Micro**; use its Switch `S` or D-input `D` mode, not keyboard
@@ -58,7 +65,7 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
   gaol key and the Soul Lantern.
 * **The librarian** keeps the desk in the library, deep in the Long Library stacks (the hand-made reading
   room is reached from the stacks' deepest quarter, with a rest altar just past its far door). He sells draughts, books of spells, a few rings and quiet
-  things, and buys anything Straker carries but the weapon in his hand; what he is sold stays on his shelf and can
+  things, and buys anything Straker carries except the two equipped weapons. What he buys stays on his shelf and can
   be bought back.
 * **The hero**, Straker ("Lord Straker"): about 64 px tall, a man's build with a small bun, stubble and a slim purple scarf;, some thirty-four animations. Idle, a 16-frame run with a start, turns
   and a skid, jump / apex / fall / pre-land and three landings, crouch, a backdash hop, hurt, flinch, death, and
@@ -116,4 +123,4 @@ tools/bake.mjs, tools/art the art pipeline        tools/shot.mjs  headless playt
 tools/check_castle.mjs    walks every generated room and reports any way in or out that cannot be reached
 ```
 
-Debug: `?play=new` skips the title, `&room=hall`, `&x=<tile>&y=<tile>`, `&weapon=claymore` (gives every weapon). `&abil=slide,raven` grants those relics (`&abil=all` every one); with a generated room id, `&room=chapel_42`.
+Debug: `?play=new` skips the title, `&room=hall`, `&x=<tile>&y=<tile>`, `&weapon=claymore&weapon2=dagger` (equips both), `&all` (gives every item). `&abil=slide,raven` grants those relics (`&abil=all` every one); with a generated room id, `&room=chapel_42`.
