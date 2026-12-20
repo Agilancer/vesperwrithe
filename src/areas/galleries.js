@@ -55,17 +55,6 @@ function furnish(r, k, x, y) {
 
 const galleries = {
 
-  // Observatory. A refractor is set against the east lancet.
-  observatory_7o(r, ledge) {
-    ledge(13, 19, 17);
-    ledge(22, 29, 12);
-    r.decoClear = (x, y, k) => k === 'planets' && x > 21;
-    furnish(r, 'quadrant', 15, 17);
-    furnish(r, 'books', 18, 17);
-    furnish(r, 'refractor', 27, 12);
-    furnish(r, 'armillary', 23, 21);
-  },
-
   // Ramparts. The engine spans the piers between the two hatches.
   ramparts_7z(r, ledge) {
     ledge(27, 33, 19);
