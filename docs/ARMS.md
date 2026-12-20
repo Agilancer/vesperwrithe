@@ -56,7 +56,7 @@ slow costs him a fifth of his speed for a moment, his bleed bursts for the blow 
 **Afflictions meet** (`react()` in `src/afflict.js`): a blow of one on a foe that holds another sets it off, once a foe every
 second and a half and one a blow, its name thrown up over the foe and its own short picture (steam, a ring of fire, a flash
 on each frozen foe, the stone in three slabs, a streamer of flame, a rimmed cloud). Only his own blows and arts set one off:
-a familiar, a kindled kill, an arc and a pool only LAY an affliction. It is sized by the larger of the two blows that met.
+a familiar, a kindled kill, an arc and a pool only LAY an affliction. It is sized by the larger of his blow and the blow the OTHER affliction was laid with.
 Fire and lightning do not shatter the frozen, they meet them; an echo never breaks its own freeze. A foe just thawed or
 just cracked free takes that gauge half as fast for four seconds. The gauge under a foe is rimmed in light when it is far
 enough along to be met. On a lord, who shrugs off the stun, the push and the arc, every fourth blow of shock, gust or
@@ -81,7 +81,7 @@ twenty ticks however many lie under it. One flask of a kind is in the air at a t
 ## Arts (`src/techs.js`)
 
 An echo is a set number (no second crit, weakness or curse), never counts toward a foe's hit-streak escape (nor does any
-soft hit), and follows his weapon thrown or shot as it does in his hand.
+soft hit or any cut of an art: `combo`), and follows his weapon thrown or shot as it does in his hand.
 
 UP + STRIKE spends mana on the weapon's art (19: wave, hurl, flurry, blink, pillar, quake, shards, chain, nova, rain,
 drill, vortex, bloom, souls, muster, volley, split, iai, whirl). The kind decides the pool (`TECH_POOL`), the affliction
@@ -89,7 +89,7 @@ can steer it (`AFF_TECH`). The book says which art a weapon has and its cost. Th
 touch the stick must be pushed near straight up), kept with a buffered swing, and paid for on the blow's frame: a swing a
 hit breaks costs nothing. The arts that run on the floor are not asked for in the air, and one he leaves the floor during does not go out
 (nor cost anything). One Mourning Choir at a time. SKYFALL's blades fall on the six nearest
-foes ahead (again and again on a lone one), ERUPTION starts under the foe in front, CHAIN LIGHTNING comes back once on its
+foes ahead (two on any one foe at the most, the second filling no gauge; the rest fall on in a row beyond), ERUPTION starts under the foe in front, CHAIN LIGHTNING comes back once on its
 first target when there is no other. With two weapons (`equip`, `equip2`) UP with either strike asks for
 the art of the weapon pressed.
 

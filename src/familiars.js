@@ -61,7 +61,7 @@ const puffAt = (x, y, aff) => { for (let i = 0; i < 4; i++) spawnFx('spark', x +
 export const resetFam = () => { G.fam = null; G.famfx = []; };
 
 // what a blow teaches it: by its weight, so a slow heavy blade grows as fast as a quick light one (its rest in ticks over 45)
-const XP = (m) => Math.max(1, Math.round((m.F.cd || 60) / 45));
+const XP = (m) => Math.max(1, (m.F.cd || 60) / 45);
 // its blow: the power of its level and his INT, its affliction, and what it learns from it
 function strike(m, z, o = {}) {
   const F = m.F, dmg = Math.max(1, Math.round((famPow(F.pow || 4, m.lv) + Math.floor(stat('int') * 0.3)) * (o.k || 1)));
@@ -352,12 +352,13 @@ function ghostOf(atlas, name, flip, aff) {
 }
 // the moon's rim on a frame: its pixels that face up and to the light (the left; the right when it is flipped), in the pale of
 // the moon. Drawn over the familiar and its glow, so the darkest blade and the smallest beast are cut out of the wall behind.
+// (only where a part is thick enough to keep its own colour under the rim: a haft or a hair-thin blade is left as it is)
 function rimOf(atlas, name, flip) {
   const key = 'rim|' + atlas + '|' + name + (flip ? 'f' : ''); let g = TINT.get(key); if (g) return g;
   const a = ART.atlases[atlas], f = a && a.frames[name]; if (!f || !a.img) return null;
   const c0 = canvasOf(f.w, f.h), x0 = c0.getContext('2d'); x0.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); const d = x0.getImageData(0, 0, f.w, f.h).data, M = rgb(RAMP('gust')[4]), M2 = rgb(RAMP('gust')[3]);
   const on = (x, y) => x >= 0 && y >= 0 && x < f.w && y < f.h && d[(y * f.w + x) * 4 + 3] > 0, c = canvasOf(f.w, f.h), x2 = c.getContext('2d'), out = x2.createImageData(f.w, f.h), q = out.data;
-  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { if (!on(x, y)) continue; const up = !on(x, y - 1), side = !on(flip ? x + 1 : x - 1, y); if (!up && !side) continue; const col = up && side ? M : up ? M : M2, o = (y * f.w + (flip ? f.w - 1 - x : x)) * 4; q[o] = col[0]; q[o + 1] = col[1]; q[o + 2] = col[2]; q[o + 3] = 255; }
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { if (!on(x, y)) continue; const dxn = flip ? -1 : 1, run = (ax, ay) => { let n = 1; for (let k = 1; k < 4 && on(x + ax * k, y + ay * k); k++) n++; for (let k = 1; k < 4 && on(x - ax * k, y - ay * k); k++) n++; return n; }, thick = Math.min(run(1, 0), run(0, 1)) >= 4, up = thick && !on(x, y - 1), side = thick && !on(x - dxn, y); if (!up && !side) continue; const col = up && side ? M : up ? M : M2, o = (y * f.w + (flip ? f.w - 1 - x : x)) * 4; q[o] = col[0]; q[o + 1] = col[1]; q[o + 2] = col[2]; q[o + 3] = 255; }
   x2.putImageData(out, 0, 0); g = { c, ox: flip ? f.w - f.ox : f.ox, oy: f.oy }; if (TINT.size > 500) TINT.delete(TINT.keys().next().value); TINT.set(key, g); return g;
 }
 const put = (ctx, g, x, y) => { if (g) ctx.drawImage(g.c, Math.round(x) - g.ox, Math.round(y) - g.oy); };

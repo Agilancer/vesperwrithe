@@ -133,7 +133,8 @@ export const meetOf = (a, b) => (a && b ? MEET_OF[[a, b].sort().join('+')] || nu
 const near = (e, x, y, r) => G.enemies.filter((z) => { if (z === e || !alive(z)) return false; const zb = boxOf(z); return Math.hypot(zb[0] + zb[2] / 2 - x, zb[1] + zb[3] / 2 - y) < r; });
 const meet = (x, y, a1, a2, name, top = y - 26, o = {}) => { (G.meets || (G.meets = [])).push({ x, y, a1, a2, name, top, t: 0, life: 18, dir: Math.sign(x - G.player.x) || 1, ...o }); number(x, top - 20, name, RAMP[a1 === 'curse' || a1 === 'void' ? a2 : a1][4], true); G.shake = Math.max(G.shake, 4); G.freeze = Math.max(G.freeze || 0, 3); };
 function react(e, a, aff, p0, b, mx, my) {
-  const p = Math.max(p0, a.laid || 0);   // sized by the larger of the two blows that met
+  let other = 0; for (const [k, v] of Object.entries(a.laidBy || {})) if (k !== aff && v[1] + 300 > G.tick) other = Math.max(other, v[0]);
+  const p = Math.max(p0, other);   // sized by the larger of the two blows that met
   if ((a.metAt || 0) > G.tick || (G.metTick || -99) + 10 > G.tick) return null;   // (one meeting a blow: a swing through three of them sets off the first)
   const cold = a.frozen > 0 || (a.chill || 0) >= 30, grey = a.stoned > 0 || (a.grey || 0) >= 40, dead = isUndead(e);
   const hit = (z, d, col) => hurt(z, Math.max(1, Math.round(d)), mx, my - 30, { soft: true, quiet: true, col, big: true });
@@ -175,7 +176,7 @@ export function afflict(e, aff, pow, o = {}) {
   const a = AF(e), b = boxOf(e), mx = b[0] + b[2] / 2, my = b[1] + b[3] / 2, p = Math.max(1, pow), k = o.light ? 0 : (o.heavy ? 1.5 : 1) * clamp(o.share ?? 1, 0.15, 1.2);
   if (!o.light && !o.chained && !o.lay) { const met = react(e, a, aff, p, b, mx, my);   // only his own blows and arts set a meeting off: a familiar, a kindled kill and an arc only lay
     if (!alive(e)) return; if (met === 'SCALD' || met === 'SUNDER') return; if (met === 'CONDUCT') o = { ...o, chained: true }; if (met === 'IGNITE' && aff === 'poison') return; }
-  if (!o.light) a.laid = Math.max(p, (a.laidAt || 0) + 300 > G.tick ? a.laid || 0 : 0), a.laidAt = G.tick;
+  if (!o.light) { const L = a.laidBy || (a.laidBy = {}); L[aff] = [p, G.tick]; }   // what each affliction was last laid with: a meeting is sized against the OTHER one's blow, never his own crit
   // a lord shrugs off the stun, the push and the arc: every fourth such blow of his own lands half as hard again instead
   if (LORD(e) && !o.light && !o.chained && !o.lay && (aff === 'shock' || aff === 'gust' || aff === 'quake') && (a.beat = (a.beat || 0) + 1) % 4 === 0) { burst(aff, mx, my, 12, 12); hurt(e, Math.max(1, Math.round(p * 0.5)), mx, my - 30, { soft: true, quiet: true, col: RAMP[aff][4], big: true }); if (!alive(e)) return; }
   switch (aff) {

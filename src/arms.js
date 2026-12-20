@@ -255,7 +255,7 @@ export const TECHS = {
   hurl: { name: 'GYRE', mp: 5, k: 1, text: 'Let fly, it wheels out through them and comes home.' },
   flurry: { name: 'THOUSANDFOLD', mp: 8, k: 0.55, text: 'Five cuts in the time of one.' },
   blink: { name: 'SHADOWSTEP', mp: 9, k: 1.3, text: 'He is through them before the blade is seen.' },
-  pillar: { name: 'ERUPTION', mp: 10, k: 0.9, text: 'The floor bursts open in a line ahead of him.' },
+  pillar: { name: 'ERUPTION', mp: 7, k: 0.9, text: 'The floor bursts open in a line ahead of him.' },
   quake: { name: 'GROUNDBREAKER', mp: 8, k: 1, text: 'The blow runs along the floor both ways.' },
   shards: { name: 'SHARD FAN', mp: 7, k: 0.6, text: 'A fan of splinters flies out from the swing.' },
   chain: { name: 'CHAIN LIGHTNING', mp: 9, k: 0.9, text: 'A bolt that leaps from one to the next.' },

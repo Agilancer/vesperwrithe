@@ -590,7 +590,7 @@ export function hitFoe(e, a, p, onDown) {
   if (e.hp <= 0) { kill(e, dir, onDown, b, fluid); return; }
   sfx(a.cls === 'heavy' ? 'squelch' : 'hit');
   if (!st.armour && !e.boss && !(e.hyper > 0) && !e.mv) { e.reel = st.reel ?? 10; e.vx = dir * (a.cls === 'heavy' ? 2.6 : 1.4); }
-  if (!a.soft && !a.echo) streak(e, a, dmg);   // (echoes, a familiar's stabs and an art's cuts never count toward the hit-streak escape: the last of them must not whiff)
+  if (!a.soft && !a.echo && !a.combo) streak(e, a, dmg);   // (echoes, a familiar's stabs and an art's cuts never count toward the hit-streak escape: the last of them must not whiff)
 }
 // Some deaths trigger more blood on later animation frames. Bind the colour
 // to their helpers, never to the room (several deaths can overlap).

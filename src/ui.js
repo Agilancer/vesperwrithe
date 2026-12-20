@@ -227,7 +227,7 @@ const low = (t) => { t = String(t).toLowerCase(); return t.charAt(0).toUpperCase
 function cardFacts(id) {   // [words, colour, set close to the one before]
   const s = G.save; if (!id) return [['Restores ' + DRAUGHT.heal + ' life', PALE], [s.vials + ' carried', MOON]];
   const it = ITEM(id), k = kindOf(id);
-  if (k === 'weapon') { const d = it.atk - WEAPONS[s.equip].atk, o = [['Attack ' + it.atk, PALE]]; if (id !== s.equip && d) o.push([(d > 0 ? '▲' : '▼') + Math.abs(d), d > 0 ? GREEN : RED[5], true]); const sp = specials(it); o.push(['Reach ' + reachWord(it).toLowerCase(), DIM], sp.length ? [low(sp[0].split(' (')[0]), GOLD[3]] : [low(speedWord(it)), DIM]); return o; }   // three facts at most: the card must not outgrow a phone
+  if (k === 'weapon') { const d = it.atk - WEAPONS[s.equip].atk, o = [['Attack ' + (it.oath ? it.atk + edgeOf(id) : it.atk), PALE]]; if (id !== s.equip && d) o.push([(d > 0 ? '▲' : '▼') + Math.abs(d), d > 0 ? GREEN : RED[5], true]); const sp = specials(it); o.push(['Reach ' + reachWord(it).toLowerCase(), DIM], sp.length ? [low(sp[0].split(' (')[0]), GOLD[3]] : [low(speedWord(it)), DIM]); return o; }   // three facts at most: the card must not outgrow a phone
   if (k === 'spell') return [[low(it.el + ' ' + it.kind), PURPLE[4]], ['Mana ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['Power ' + spellPower(it), PALE]])];
   if (k === 'fam') { const lv = famLevel((s.famXp || {})[id]); return [[low(FAM_NOTE[it.kind]), PALE], ...(it.pow ? [['Power ' + famPow(it.pow, lv), DIM]] : []), ...(it.moves ? [['Level ' + lv + ', ' + movesAt(it.moves, lv).length + ' of ' + it.moves.length + ' moves', GOLD[3]]] : [])]; }
   const g = giftWords(it).slice(0, 3).map((w) => [low(w), PALE]); return g.length ? g : [[String(it.text || '').split('. ')[0].replace(/\.$/, ''), DIM]];
@@ -522,7 +522,7 @@ const EL_NOTE = { fire: 'FIRE', ice: 'ICE: IT SLOWS', storm: 'STORM: IT STUNS', 
 function specials(w) {
   const o = []; if (w.aff) o.push(AFFLICT[w.aff].word + (MEETS[w.aff] ? ' (MEETS ' + MEETS[w.aff] + ')' : '')); else if (w.el) o.push(EL_NOTE[w.el] || w.el.toUpperCase());
   if (w.tech) o.push('UP+STRIKE: ' + TECHS[w.tech].name + ' (' + TECHS[w.tech].mp + ' MP)');
-  if (w.oath) o.push('A SWORN BLADE, UNBOUND', 'AS KEEN AS THE DEPTHS HE HAS REACHED: ' + (w.atk + edgeOf('oath_' + w.oath)));
+  if (w.oath) o.push('A SWORN BLADE, UNBOUND', 'KEEN AS THE DEPTHS HE HAS SEEN');
   if (w.echo) o.push('ECHOES ' + (w.echo > 1 ? 'TWICE' : 'ONCE')); if (w.thirst) o.push('THIRST +' + thirstOf(Object.keys(WEAPONS).find((k) => WEAPONS[k] === w))); if (w.souls) o.push('KILLS RISE AS SOULS');
   if (w.brink) o.push('FIERCER AT THE BRINK'); if (w.vigil) o.push('KEENER WHILE HE IS WHOLE'); if (w.age) o.push('GROWS WITH EACH LORD SLAIN +' + ageOf()); if (w.kindle) o.push('ITS KILLS SPREAD IT');
   if (w.crit) o.push('CRIT +' + w.crit + '%'); if (w.drain) o.push('DRAINS ' + w.drain); if (w.slow) o.push('SLOWS'); if (w.stun) o.push('STUNS ' + w.stun + '%'); if (w.knock) o.push('THROWS BACK');
@@ -540,7 +540,7 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
   text(ctx, fit(it.name, pw), px, py, it.rare ? GOLD[5] : GOLD[4]); R(ctx, it.rare ? GOLD[3] : GOLD[1], px, py + 9, pw, 1);
   if (kind === 'weapon') {
     need(packOf(id));   // its pictures are fetched while he reads about it, so the first swing after he takes it up is never an empty hand
-    const T = TYPES[it.type]; words([T ? T.label : it.cls.toUpperCase(), 'ATTACK ' + it.atk], PURPLE[4]);
+    const T = TYPES[it.type]; words([T ? T.label : it.cls.toUpperCase(), 'ATTACK ' + (it.oath ? it.atk + edgeOf(id) : it.atk)], PURPLE[4]);   // (a sworn blade's edge is the live one: it follows the depths he has reached)
     if (worn && id !== worn) { const d = it.atk - WEAPONS[worn].atk, t = (d >= 0 ? '+' : '') + d; text(ctx, t, px + pw, py + 12, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
     words(['REACH ' + reachWord(it), 'SPEED ' + speedWord(it), it.rare ? 'RELIC' : 'DEPTH ' + (it.tier || 0)], DIM);
     const sp = specials(it); if (it.aff && sp.length) words([sp.shift()], AFF_RAMP[it.aff][3]); if (sp.length) words(sp, BLUE[4]);   // (its affliction in the affliction's own colour)
@@ -588,7 +588,7 @@ const groupOf = (it) => (!it ? '' : it.type || (it.parts && (it.parts.shape || i
 // the two words at the right of a row: a weapon's kind and attack; a piece's defence or its best gift
 function rowTag(it) {
   if (!it) return ['', ''];
-  if (it.atk && it.type) return [TYPES[it.type] ? TYPES[it.type].label : '', String(it.atk)];
+  if (it.atk && it.type) return [TYPES[it.type] ? TYPES[it.type].label : '', String(it.oath ? it.atk + edgeOf('oath_' + it.oath) : it.atk)];
   if (it.mp !== undefined) return ['MP', String(it.mp)];
   if (it.pow) return ['LV ' + famLvOf(it) + ' POW', String(famPow(it.pow, famLvOf(it)))];
   if (it.def) return ['DEF', String(it.def)];

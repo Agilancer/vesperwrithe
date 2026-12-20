@@ -123,7 +123,11 @@ export function killed(e, w, p) {
 }
 
 // ---------------------------------------------------------------- the arts
-const hitBox = (box, dmg, o) => { let n = 0; for (const z of foes()) { if (o.hits && o.hits.has(z)) continue; if (!overlap(box, foeBox(z))) continue; if (smite(z, dmg, o.fromX ?? G.player.x, z.y - 30, { cls: o.cls || 'slash', el: elOf(o.aff), aff: o.aff, hits: o.hits, heavy: o.heavy, onKill: o.onKill })) n++; } return n; };
+// an art's blow on everything in a box. `combo`: an art's cuts never count toward a foe's hit-streak escape (the last of a
+// flurry must not whiff), though they keep their hit-stop. o.cap = { n: Map, max }: no more than `max` of one cast's blows
+// land on any one foe, and those after the first only keep its affliction alive (they fill no gauge).
+const hitBox = (box, dmg, o) => { let n = 0; for (const z of foes()) { if (o.hits && o.hits.has(z)) continue; if (!overlap(box, foeBox(z))) continue; const had = o.cap ? o.cap.n.get(z) || 0 : 0; if (o.cap && had >= o.cap.max) continue;
+  if (smite(z, dmg, o.fromX ?? G.player.x, z.y - 30, { cls: o.cls || 'slash', el: elOf(o.aff), aff: o.aff, hits: o.hits, heavy: o.heavy, combo: true, lightAff: had > 0, onKill: o.onKill })) { n++; if (o.cap) o.cap.n.set(z, had + 1); } } return n; };
 // he may loose an art: holding UP, with mana for it, and nothing at hand that UP would answer
 // (the mana goes when the art goes out, on the blow's frame: a swing a hit breaks costs nothing). The arts that run on the
 // floor are not asked for in the air.
@@ -165,7 +169,8 @@ export function loosenTech(p, a, atk) {
       if (!n) arc(p.x + f * 20, y, p.x + f * 120, y + rnd(-10, 10), aff || 'shock', 8); sfx('tick'); break; }
     case 'nova': T().push({ ...base, kind: 'nova', x: p.x, y: p.y - 30, life: 18, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 4); sfx('swingHeavy'); break;
     case 'rain': { const fy = p.y, tg = foes().map((z) => { const b = foeBox(z); return [b[0] + b[2] / 2, (b[0] + b[2] / 2 - p.x) * f, z]; }).filter((q) => q[1] > 8 && q[1] < 240 && Math.abs(q[2].y - p.y) < 90).sort((a, b) => a[1] - b[1]).slice(0, 6);   // the six nearest ahead: the blades fall on them (twice or more on a lone one), or in a row if there is nobody
-      for (let k = 0; k < 6; k++) { const x = tg.length ? tg[k % tg.length][0] + (k >= tg.length ? rnd(-7, 7) : 0) : p.x + f * (36 + k * 22) + rnd(-4, 4); T().push({ ...base, kind: 'blade', x, y: Math.max(G.cam.y - 10, fy - 190), vy: 0, fy, at: k * 4, life: 70, hits: new Set(), onKill }); } sfx('swing'); break; }
+      const cap = { n: new Map(), max: 2 }, slots = [...tg, ...tg].slice(0, 6), last = tg.length ? tg[tg.length - 1][0] : p.x + f * 14;   // two on any one foe at the most; the rest fall on in a row beyond
+      for (let k = 0; k < 6; k++) { const x = k < slots.length ? slots[k][0] + (k >= tg.length ? rnd(-6, 6) : 0) : last + f * 22 * (k - slots.length + 1) + rnd(-4, 4); T().push({ ...base, cap, kind: 'blade', x, y: Math.max(G.cam.y - 10, fy - 190), vy: 0, fy, at: k * 4, life: 70, hits: new Set(), onKill }); } sfx('swing'); break; }
     case 'drill': T().push({ ...base, kind: 'drill', f, life: 20, hits: new Set(), every: 5, onKill }); artInv(p, 22); sfx('dash'); break;
     case 'vortex': T().push({ ...base, kind: 'vortex', x: p.x + f * 30, y: p.y, vx: f * 2.6, life: 84, every: 12, onKill }); sfx('swing'); break;
     case 'bloom': hazard(p.x + f * 60, p.y, aff || 'poison', Math.max(1, dmg), { kind: 'cloud', life: 190, w: 76, every: 20 }); for (let k = 0; k < 14; k++) burst(aff || 'poison', p.x + f * 60 + rnd(-30, 30), p.y - rnd(4, 40), 1, 2); sfx('squelch'); break;

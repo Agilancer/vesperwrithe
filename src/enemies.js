@@ -396,9 +396,9 @@ afflictHooks(foeBox, (z, d, x, y, o) => smite(z, d, x, y, o));   // src/afflict.
 // o.aff: the affliction it leaves (src/afflict.js); o.quiet: a tick of an affliction (a number in o.col, no impact)
 export function smite(z, dmg, fromX, y, o = {}) {
   if (z.dead || z.dying || z.state === 'death') return false;
-  const el = o.el, A = { el, hits: o.hits || new Set(), dmg, soft: o.soft, quiet: o.quiet, col: o.col, big: o.big, onHit: o.onHit, echo: o.echo, aff: o.aff };
+  const el = o.el, A = { el, hits: o.hits || new Set(), dmg, soft: o.soft, quiet: o.quiet, col: o.col, big: o.big, onHit: o.onHit, echo: o.echo, aff: o.aff, combo: o.combo };
   // a familiar's blow fills a gauge by its own weight (three fifths, a heavy move whole), never by his attack of the moment; it only LAYS an affliction
-  const AO = { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo, hand: o.hand, fam: o.fam, lay: o.fam || o.lay, share: o.fam ? (o.heavy ? 1 : 0.6) : dmg / Math.max(1, atkPower()) };
+  const AO = { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo || o.lightAff, hand: o.hand, fam: o.fam, lay: o.fam || o.lay, share: o.fam ? (o.heavy ? 1 : 0.6) : dmg / Math.max(1, atkPower()) };
   if (z.fam) {
     hitFoe(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', ...A, projectile: o.kind === 'ball' }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 }, bossDown);
     if (z.dead || z.dying) { if (o.onKill) o.onKill(z); return true; }
@@ -434,7 +434,7 @@ function hitZombie(z, a, p) {
     if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;
   } else {
     sfx(heavy ? 'squelch' : 'hit');
-    if (!heavy) { z.hs = G.tick - (z.hsT ?? -999) < 45 ? (z.hs || 0) + 1 : 1; z.hsT = G.tick; }   // three quick blows and it will not be held under them
+    if (!heavy && !a.soft && !a.echo && !a.combo) { z.hs = G.tick - (z.hsT ?? -999) < 45 ? (z.hs || 0) + 1 : 1; z.hsT = G.tick; }   // three quick blows and it will not be held under them
     if (z.hs >= 3 && !(z.esc > G.tick) && z.state !== 'rise') { z.hs = 0; z.esc = G.tick + 200; z.hyper = 50; F.releaseToken(z); strikeZ(z, z.kind === 'guard' ? 'slam' : 'lunge'); return; }
     if (z.state !== 'rise' && !(z.hyper > 0)) { setState(z, 'hurt'); z.vx = dir * (heavy ? 2.6 : 1.4); }
   }
