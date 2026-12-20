@@ -37,7 +37,7 @@ const patterns={
  cinder:['Wax crust','Molten spill','Split wick','light',null,fire,
   a=>{a.lob(0,0,'skip');a.lob(72,20,'skip')},
   a=>{a.line(9,3.3,0,'wave');a.aim(-.22,3.8,19)}],
- clock:['Stopped time','Escapement','Counterweight','ranged','tickSet',gold,
+ clock:['Stopped time','Escapement','Counterweight','ranged',null,gold,
   a=>{a.aim(0,4.4,0,'stop');a.aim(.25,3.4,10,'stop')},
   a=>{a.drop(-55,0,5,'return');a.rise(55,22,5,'return')}],
  // The Warden's vow is his vigil: he kneels behind his sword as it is sworn (src/bosses/cloister.js), in his nimbus's gilt.

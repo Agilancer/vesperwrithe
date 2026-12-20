@@ -14,12 +14,13 @@
 // The tower's two great pendulums hang still overhead. At half life the knight winds its spring - the dial's hands race
 // - and the great pendulums let down and begin to swing, their bobs passing low through the floor of the hall: jump
 // them as they come. It is quicker in everything after.
+import { lean } from './openings.js';
 const TELL = { sweep: 18, chop: 26, tick: 9, throw: 10 };
 
-export default {
+export default lean({
   area: 'clock', id: 'clock', name: 'The Pendulum Knight',
-  hp: 230, atk: 16, def: 4, xp: 620, gold: [110, 180], w: 16, h: 118, touch: 0.30, armour: true,
-  weak: ['lightning', 'crush'], resist: ['thrust', 'slash'],
+  hp: 385, atk: 8, def: 4, xp: 620, gold: [110, 180], w: 16, h: 118, touch: 0, armour: true,
+  weak: ['storm', 'crush'], resist: ['thrust', 'slash'],
 
   // ---- the works of the tower: ledges climbing both walls in a stagger, four tiles apart, the middle left open for the
   // great pendulums; the top of the tower is left to their pivots and the wheels of the clock
@@ -95,7 +96,7 @@ export default {
         if (F.done(e)) recover(e, F, 30);
         break;
       }
-      case 'recover': if (--e.hold <= 0) { e.state = 'wait'; e.cd = P2 ? F.irnd(26, 46) : F.irnd(40, 64); } break;
+      case 'recover': if (--e.hold <= 0) { e.state = 'wait'; e.cd = P2 ? F.irnd(12, 24) : F.irnd(18, 32); } break;
     }
   },
 
@@ -140,7 +141,7 @@ export default {
     if (e.dt > 60) for (const q of e.pends) q.L = Math.max(0, q.L - 9);
     if (F.done(e) && e.dt > 120 && e.wheels.every((w) => w.broke)) F.gone(e);
   },
-};
+}, { atk: (e) => /^(sweep|chop|tick|throw|roar)/.test(e.state), hug: 0.09, hugN: 150, dmg: 0.13 });
 
 // ---------------------------------------------------------------- helpers
 function go(e, F, state, anim) { e.state = state; if (anim) F.anim(e, anim, true); }
