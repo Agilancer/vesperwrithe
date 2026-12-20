@@ -18,7 +18,7 @@ const TELL = { sweep: 18, chop: 26, tick: 9, throw: 10 };
 
 export default {
   area: 'clock', id: 'clock', name: 'The Pendulum Knight',
-  hp: 230, atk: 17, def: 4, xp: 620, gold: [110, 180], w: 16, h: 118, touch: 0.35, armour: true,
+  hp: 230, atk: 16, def: 4, xp: 620, gold: [110, 180], w: 16, h: 118, touch: 0.30, armour: true,
   weak: ['lightning', 'crush'], resist: ['thrust', 'slash'],
 
   // ---- the works of the tower: ledges climbing both walls in a stagger, four tiles apart, the middle left open for the
@@ -82,7 +82,7 @@ export default {
       case 'tickSet': F.face(e); if (--e.hold <= 0) { go(e, F, 'tickGo', 'tickGo'); e.hitOnce = false; F.sfx('dash'); } break;
       case 'tickGo': {
         if (e.at > 2 && e.at < 12) { const nx = e.x + e.face * (P2 ? 4 : 3.4); if (!F.wallAt(nx + e.face * 16, e.y, 16, 40) && nx > 40 && nx < F.G.rw - 40) e.x = nx; bobHit(e, F, 15, 1); }
-        if (F.done(e)) { if (--e.beats > 0) { go(e, F, 'tickSet', 'tickSet'); e.hold = Math.round(TELL.tick * k); F.sfx('tick'); } else recover(e, F, P2 ? 20 : 30); }
+        if (F.done(e)) { if (--e.beats > 0) { go(e, F, 'tickSet', 'tickSet'); e.hold = Math.round(TELL.tick * k); F.sfx('tick'); } else recover(e, F, P2 ? 30 : 38); }
         break;
       }
       // the gears: a gear in the free hand drawn back (the tell), then lobbed
@@ -95,7 +95,7 @@ export default {
         if (F.done(e)) recover(e, F, 30);
         break;
       }
-      case 'recover': if (--e.hold <= 0) { e.state = 'wait'; e.cd = P2 ? F.irnd(20, 44) : F.irnd(36, 64); } break;
+      case 'recover': if (--e.hold <= 0) { e.state = 'wait'; e.cd = P2 ? F.irnd(26, 46) : F.irnd(40, 64); } break;
     }
   },
 

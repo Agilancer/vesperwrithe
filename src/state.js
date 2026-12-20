@@ -73,6 +73,7 @@ export function loadSave(i = slot) {
   } catch (e) { return null; }
 }
 export function storeSave() {
+  if (G.practice) return false;   // Individual fight previews never write to a journey.
   const s = G.save, p = G.player; if (!s) return false;
   if (p && !p.dead && s.room === G.roomId) { s.px = Math.round(p.safe[0]); s.py = Math.round(p.safe[1]); }
   s.saved = Date.now();

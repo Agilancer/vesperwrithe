@@ -1,3 +1,4 @@
+import {bench} from './_relics.mjs';
 // The Burnt Chandler, boss of the Cinder Quarter (src/bosses/cinder.js): the chandler who would not leave his shop
 // when the quarter burned, and came out of the fire grown into his own tallow. A hunched giant of melted wax over a
 // charred frame, candles burning in his head and shoulders, wielding the great iron dipping-ladle of the chandlery.
@@ -10,26 +11,64 @@ import { C, clamp, lerp, Img, frame, finish, pillowPoly, pillowShapes, seg, rib,
 
 const WAX = PAL.ARMS.ivory, CHAR = PAL.ARMS.ebony, IRON = ENV.iron, FL = ENV.flame, WOOD = ENV.wood, BRICK = ENV.hall, INK0 = C('#140d1f');
 const EMB = [FL[0], FL[1], FL[2], FL[3]];
-const W = 380, H = 300, OX = 160, OY = 288;
-const L_TH = 60, L_SH = 56, A_UP = 52, A_FO = 48, POLE = 196;
+const W = 540, H = 411, OX = 204, OY = 399;
+const L_TH = 66, L_SH = 62, A_UP = 52, A_FO = 48, POLE = 196;
 
 // ---------------------------------------------------------------- the body
 // hip, lean (deg forward), la: the ladle's angle (deg, 0 = straight out in front, 90 = down, -90 = up), lb: where the
 // near hand grips it, fN / fF feet, head (tilt), jaw, melt (0..1: the tallow sliding off), glow (the bowl's heat)
-const BASE = { hip: [0, -108], lean: 14, la: 70, lb: [40, -80], fN: [-20, 0], fF: [24, 0], liftN: 0, liftF: 0, head: 0, jaw: 0, melt: 0, glow: 0 };
+const BASE = { hip: [0, -108], lean: 14, la: 18, lb: [40, -80], fN: [-20, 0], fF: [24, 0], liftN: 0, liftF: 0, head: 0, jaw: 0, melt: 0, glow: 0 };
 const P = (o) => ({ ...BASE, ...o });
 function skel(p) {
   const hip = [p.hip[0], p.hip[1] - 16], up = dir(180 - p.lean), fwd = [-up[1], up[0]];
   const neck = add(hip, up, 90), head = add(add(neck, up, 20), fwd, 20);
   const shN = add(add(neck, fwd, -26), up, -12), shF = add(add(neck, fwd, 26), up, -10);
-  const u = dir(90 - p.la), g0 = [p.lb[0] + 6, p.lb[1] - 14], g1 = add(g0, u, 34), bowl = add(g0, u, POLE - 40), tail = add(g0, u, -40);
+  // The old resting angle buried the entire bowl below the floor.
+  // Settle onto the lip, then raise it on the back swing.
+  let g0 = [p.lb[0] + 6, p.lb[1] - 14];
+  const limit=Math.asin(Math.min(1,Math.max(0,(-g0[1]-29)/194)))*180/Math.PI;
+  const pitch=p.contactPitch ?? (p.la>90?Math.max(180-limit,p.la):Math.min(limit,p.la));
+  const u = dir(90 - pitch);
+  // Project the entire grip into the intersection of the two reach
+  // circles. Moving only one hand here would stretch the iron shaft.
+  for(let i=0;i<8;i++){
+    g0=ikp(shN,g0,A_UP-1,A_FO).end;
+    const far=ikp(shF,add(g0,u,34),A_UP-1,A_FO).end;
+    g0=add(far,u,-34);
+  }
+  const g1=add(g0,u,34),bowl=add(g0,u,POLE-40),tail=add(g0,u,-40);
   const legN = ikp(add(hip, fwd, -10), [p.fN[0], p.fN[1] - 6 - p.liftN], L_TH, L_SH, -1), legF = ikp(add(hip, fwd, 12), [p.fF[0], p.fF[1] - 6 - p.liftF], L_TH, L_SH, -1);
   const armN = ikp(shN, g0, A_UP, A_FO, 1), armF = ikp(shF, g1, A_UP, A_FO, 1);
   return { hip, up, fwd, neck, head, shN, shF, u, g0, g1, bowl, tail, legN, legF, armN, armF };
 }
 // the charred frame: black, cracked, the cracks glowing
 const cracks = (seed) => (x, y, c) => { const v = Math.sin(x * 0.31 + seed) + Math.sin(y * 0.23 - x * 0.11 + seed * 2); return Math.abs(v) < 0.09 ? FL[2] : Math.abs(v) < 0.2 ? FL[1] : c; };
-function limb(L, a, b, c, w0, w1, w2, far) { const bb = far ? -0.18 : 0; seg(L, a, b, w0, w1, CHAR, bb); seg(L, b, c, w1, w2, CHAR, bb - 0.04); }
+function limb(L, a, b, c, w0, w1, w2, far) { const bb = far ? -0.18 : 0; seg(L, a, b, w0, w1, CHAR, bb); seg(L, b, c, w1, w2, CHAR, bb - 0.04);
+ const t=Math.atan2(c[1]-b[1],c[0]-b[0])-Math.PI/2;
+ const k=bench(L,b,t),w=w1*.39,h=Math.hypot(c[0]-b[0],c[1]-b[1]);
+ k.line(IRON[3],-w,-2,-w+2,h*.55,-w+3,h-6);
+ k.line(FL[2],w-1,3,1,h*.26,4,h*.42,-1,h*.58);
+ for(let i of [4,9,h-9]){
+  k.line(INK0,-w,i-2,0,i+1,w-1,i);
+  k.line(far?IRON[2]:WAX[3],-w,i,0,i+3,w-1,i+2)
+ }
+ if(w0<34)k.jewel(0,1,4,FL);
+ else {
+  k.fill(CHAR[1],-15,-5,-6,-12,6,-11,15,-5,11,6,3,14,-7,11,-13,4);
+  k.fill(CHAR[3],-14,-5,-6,-11,4,-10,-1,0,-9,6);
+  k.line(IRON[3],-14,-4,-6,-10,2,-10);
+  k.line(FL[1],-6,-5,-2,-2,2,-5,-1,4,4,10);
+  k.line(FL[3],-1,0,1,-3)
+ }
+ if(w0>=34){
+  const foot=bench(L,c);
+  foot.fill(INK0,-10,-8,7,-8,10,-2,19,1,21,5,-10,5);
+  foot.fill(CHAR[2],-8,-7,4,-7,9,-1,18,2,18,3,-8,3);
+  foot.line(FL[2],-5,-4,4,-4,8,0,13,1);
+  foot.line(IRON[3],-7,2,-3,0,2,2);
+  foot.line(WAX[3],13,1,17,2)
+ }
+ }
 function core(F, Q, s, p) {
   const far = (fn) => F.part((L) => fn(L), {});
   far((L) => limb(L, Q(s.shF), Q(s.armF.mid), Q(s.armF.end), 26, 21, 18, true));
@@ -48,7 +87,13 @@ function core(F, Q, s, p) {
   }, { sep: INK0 });
   ladle(F, Q, s, p);
   F.part((L) => limb(L, Q(s.shN), Q(s.armN.mid), Q(s.armN.end), 28, 23, 19, false), { sep: INK0 });
-  F.part((L) => { for (const g of [s.g0, s.g1]) { const q = Q(g); pillowShapes(L, [[q[0], q[1], 9, 8]], CHAR, { r: 4, bias: 0.1 }); } }, { sep: INK0 });
+  F.part((L) => { for (const g of [s.g0, s.g1]) { const q = Q(g); pillowShapes(L, [[q[0], q[1], 9, 8]], CHAR, { r: 4, bias: 0.1 });
+    const fingers=bench(L,q,Math.atan2(s.u[1],s.u[0]));
+    for(let j=-2;j<2;j++){
+      fingers.line(INK0,j*4,-6,j*4+2,0,j*4,6);
+      fingers.line(IRON[3],j*4+1,-5,j*4+3,-1)
+    }
+  } }, { sep: INK0 });
 }
 // the ladle: a long iron pole, a deep bowl at its end, the bowl's mouth facing along the pole's side
 function ladle(F, Q, s, p) {
@@ -73,6 +118,13 @@ function waxLayer(p) {
     // drips: from the lower edge of the mass, down the back and over the shoulders, longer as it melts
     const dr = [[s.neck, -50, -14], [s.neck, -42, -32], [s.neck, -30, -40], [s.neck, -16, -36], [s.neck, -6, -24], [s.neck, 22, -18], [s.neck, 32, -14], [s.hip, -46, 26], [s.hip, -34, 16], [s.hip, -20, 20]];
     dr.forEach(([b, a, c], k) => { const q = at(b, a, c), len = 10 + ((k * 7) % 13) + m * 40; rib(L, [q, [q[0], q[1] + len]], [7, 4], WAX, -0.08); pillowShapes(L, [[q[0], q[1] + len, 3, 3]], WAX, { r: 2, bias: 0.05 }); });
+    for(const [base,x,y,n,r] of [[s.neck,-45,4,23,5],[s.neck,-27,12,44,7],[s.neck,-15,-7,24,4],[s.hip,-38,61,31,5],[s.neck,20,-2,15,4]]){
+     const k=bench(L,at(base,x,y)),d=n*(1+.35*m);
+     k.fill(WAX[2],-r,-3,1,1,r,-6,r-1,d-6,r-2,d,0,d+2,-2,d-4,-1,d*.5);
+     k.fill(WAX[3],-r,-3,0,1,r-1,-5,2,d-4,0,d,-2,d-6);
+     k.line(WAX[4],-r,-3,-2,2,-1,d*.5,-2,d-7);
+     k.line(WAX[1],r-1,d-8,r-2,d,0,d+2)
+    }
     // the face: a wax mask sagging off the skull, one eye pulled down
     const h = Q(s.head), hd = (a, b) => { const v = rot([a, b], p.head); return [h[0] + v[0], h[1] + v[1] + drop * 0.6]; };
     pillowPoly(L, [hd(-14, -20), hd(6, -24), hd(18, -12), hd(20, 6), hd(12, 18 + m * 10), hd(-4, 20), hd(-14, 10)], WAX, { r: 8, bias: 0.06 });
@@ -94,17 +146,17 @@ function body(p) {
 }
 
 // ---------------------------------------------------------------- poses
-const IDLE = [0, 1, 2, 3].map((k) => { const t = (k / 4) * Math.PI * 2; return P({ hip: [0, -108 + Math.sin(t) * 2], head: Math.sin(t) * 2, la: 70 + Math.sin(t) * 2, lb: [40, -80 + Math.sin(t) * 2] }); });
+const IDLE = [0, 1, 2, 3].map((k) => { const t = (k / 4) * Math.PI * 2; return P({ hip: [0, -108 + Math.sin(t) * 2], head: Math.sin(t) * 2, la: 18 + Math.sin(t) * 2, lb: [40, -80 + Math.sin(t) * 2] }); });
 function walkPose(i) {
   const st = 40, ph = i / 8, q = (x) => { x = ((x % 1) + 1) % 1; return x < 0.62 ? [lerp(st / 2, -st / 2, x / 0.62), 0] : [lerp(-st / 2, st / 2, (x - 0.62) / 0.38), Math.sin(((x - 0.62) / 0.38) * Math.PI) * 14]; };
   const a = q(ph), b = q(ph + 0.5), bob = Math.abs(Math.sin(ph * Math.PI * 2)) * 4;
-  return P({ hip: [2, -106 + bob], lean: 16, fN: [a[0] - 4, 0], liftN: a[1], fF: [b[0] + 6, 0], liftF: b[1], head: Math.sin(ph * Math.PI * 2) * 3, la: 72, lb: [42 - a[0] * 0.2, -78 + bob] });
+  return P({ hip: [2, -106 + bob], lean: 16, fN: [a[0] - 4, 0], liftN: a[1], fF: [b[0] + 6, 0], liftF: b[1], head: Math.sin(ph * Math.PI * 2) * 3, la: 16, lb: [42 - a[0] * 0.2, -78 + bob] });
 }
 // the fling: the bowl dipped down behind him (it glows), held (the tell), then swung up and over to throw
 const FLING = keyed([
   [6, P({}), 'io'],
-  [12, P({ hip: [-6, -102], lean: 8, la: 140, lb: [-10, -70], glow: 0.4, fN: [-30, 0], fF: [24, 0], head: -4 }), 'out'],     // dipped behind
-  [14, P({ hip: [-8, -100], lean: 6, la: 148, lb: [-14, -66], glow: 1, fN: [-30, 0], fF: [24, 0], head: -6, jaw: 4 }), 'io'],   // held
+  [12, P({ hip: [-6, -102], lean: 8, la: -103, lb: [17, -113], glow: 0.4, fN: [-30, 0], fF: [24, 0], head: -4 }), 'out'],     // dipped behind
+  [14, P({ hip: [-8, -100], lean: 6, la: -125, lb: [14, -121], glow: 1, fN: [-30, 0], fF: [24, 0], head: -6, jaw: 4 }), 'io'],   // held
   [6, P({ hip: [8, -110], lean: 18, la: -60, lb: [44, -120], glow: 0.6, fN: [-30, 0], fF: [30, 0], head: 4, jaw: 6 }), 'in'],    // up and over: away
   [10, P({ hip: [10, -108], lean: 22, la: -20, lb: [52, -110], glow: 0, fN: [-30, 0], fF: [30, 0], head: 6 }), 'out'],
   [12, P({}), 'io'],
@@ -169,7 +221,7 @@ export function pack() {
   put('idle', IDLE, [12, 10, 12, 10], true);
   put('walk', Array.from({ length: 8 }, (_, i) => walkPose(i)), 7, true);
   put('fling', [0, 8, 18, 30, 37, 44, 54].map((t) => FLING.at(t)), [6, 8, 12, 12, 3, 8, 12]);
-  put('smash', [0, 8, 18, 28, 33, 40, 50].map((t) => SMASH.at(t)), [6, 8, 12, 12, 3, 12, 12]);
+  put('smash', [0, 8, 18, 28, 33, 40, 50].map(t => ({ ...SMASH.at(t), contactPitch: t===33 ? 20.7 : t===40 ? 23.8 : undefined })), [6, 8, 12, 12, 3, 12, 12]);
   put('flare', FLARE, [10, 12, 40]);
   put('melt', MELT, [10, 10, 10, 12, 12, 20]);
   put('death', DEATH, [10, 14, 14, 12, 60]);

@@ -59,7 +59,7 @@ export default {
       case 'thrust': {   // low along the floor, out to the claw's full reach
         const t0 = frameStart(F, e, 3);
         if (e.at === t0) { F.sfx('swingHeavy'); F.shake(3); }
-        if (e.at >= t0 && e.at < t0 + 12 && !e.hitOnce) { const c = anchor(e, F, 'claw'), x0 = Math.min(e.x + e.face * 60, c[0] + e.face * 40), x1 = Math.max(e.x + e.face * 60, c[0] + e.face * 40); if (zap(F, x0, e.fl - 70, x1 - x0, 70, Math.round(F.st(e).atk * 1.2), e.x)) e.hitOnce = true; }
+        if (e.at >= t0 && e.at < t0 + 12 && !e.hitOnce) { const c = anchor(e, F, 'thrust'), x0 = Math.min(e.x + e.face * 60, c[0] + e.face * 40), x1 = Math.max(e.x + e.face * 60, c[0] + e.face * 40); if (zap(F, x0, e.fl - 70, x1 - x0, 70, Math.round(F.st(e).atk * 1.2), e.x)) e.hitOnce = true; }
         if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 22 : 38; }
         break;
       }

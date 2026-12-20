@@ -348,7 +348,7 @@ export function anims() {
   const low = pose({ hip: [-8, -48], lean: 36, curl: 12, nod: -8, fn: [16, 0, 0], ff: [-20, 0, 16], sway: 3, sp: SP([-8, -56], -62, 8, 22), spBack: 1, jaw: 1 });
   A.sweepUp = { loop: false, frames: [f(7, pose({ hip: [-2, -62], lean: 24, curl: 20, sp: SP([16, -74], -46, 8, 26), spBack: 1, sway: 1 })), f(8, pose({ hip: [-5, -54], lean: 32, curl: 16, nod: -2, fn: [14, 0, 0], ff: [-16, 0, 8], sp: SP([2, -64], -56, 8, 24), spBack: 1, sway: 2 })), f(9, low)] };
   A.sweepHold = { loop: true, frames: [f(5, low), f(5, { ...low, hip: [-9, -48], sway: 2.4, sp: SP([-9, -56], -63, 8, 22) })] };
-  const w0S = SP([26, -40], 74, 8, 30), w1S = SP([30, -44], 98, 8, 30);
+  const w0S = SP([26, -40], 74, 8, 30), w1S = SP([30, -40], 80, 8, 30);
   const w0 = pose({ hip: [8, -50], lean: 32, curl: 6, nod: 0, fn: [22, 0, -8], ff: [-16, 0, 18], sway: -4, flare: 7, sp: w0S, jaw: 3, smear: [[-104, -16], [-44, -9], [30, -8], [124, -15]], smearSide: 1, smearW: 13 });
   const w1 = pose({ hip: [10, -50], lean: 30, curl: 4, nod: -2, fn: [22, 0, -8], ff: [-16, 0, 18], sway: -6, flare: 10, sp: w1S, jaw: 2, smear: swept(w0S, w1S, 1), smearSide: 1, smearW: 8 });
   A.sweep = { loop: false, extra: { active: [0, 1] }, frames: [f(3, w0), f(4, w1), f(9, pose({ hip: [9, -54], lean: 26, curl: 8, nod: 2, fn: [20, 0, -6], ff: [-14, 0, 14], sway: -3, flare: 3, sp: SP([30, -62], 126, 8, 30), jaw: 1 })),

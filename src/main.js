@@ -324,6 +324,9 @@ function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it
   for (const [k, v] of [['spell', Q.get('spell')], ['fam', Q.get('fam')]]) if (v && ALL_IDS.includes(v)) { grant(v, true); equip(k, v); }
   if (Q.get('abil')) for (const k of Q.get('abil') === 'all' ? Object.keys(ABILITIES) : Q.get('abil').split(',')) if (ABILITIES[k]) G.save.abil[k] = 1;   // relics, for trying the gates
   if (WEAPONS[Q.get('weapon')]) { if (!G.save.weapons.includes(Q.get('weapon'))) G.save.weapons.push(Q.get('weapon')); G.save.equip = Q.get('weapon'); }
+  beginPlay();
+}
+function beginPlay() {
   document.body.classList.remove('title'); document.body.classList.add('playing');
   running = true; started = true; acc = 0; last = performance.now(); requestAnimationFrame(loop);
 }
@@ -344,16 +347,25 @@ async function boot() {
   titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name)); last = performance.now(); requestAnimationFrame(titleLoop);
   window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
   try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
-  const switcher = document.createElement('a');
-  const url = new URL(location.href);
-  if (alternate) url.searchParams.delete('lords');
-  else url.searchParams.set('lords', 'vespers');
-  switcher.href = url.href;
-  switcher.id = 'roster';
-  switcher.textContent = alternate ? 'Vespers bosses · Switch to Original' : 'Original bosses · Switch to Vespers';
-  switcher.title = 'Switch the 31 bosses. The Bull and save progress stay the same.';
-  document.body.append(switcher);
+  // Vespers remains available from a direct ?lords=vespers link.
+  if (alternate) {
+    const switcher = document.createElement('a');
+    const url = new URL(location.href);
+    url.searchParams.delete('lords');
+    switcher.href = url.href;
+    switcher.id = 'roster';
+    switcher.textContent = 'Vespers · Return to Original';
+    document.body.append(switcher);
+  }
   titleScreen.setReady([0, 1, 2].map((i) => loadSave(i)));
+  if (!alternate && Q.has('practice')) {
+    const {prepareFight} = await import('./practice.js');
+    const entry = prepareFight(Q.get('practice'),Q.get('weapon'),Q.get('spell'));
+    if (entry) {
+      unlock(); resize(); goRoom(...entry); beginPlay(); return;
+    }
+    return;
+  }
   if (Q.has('play')) start(+Q.get('slot') || 0, Q.get('play') === 'new', (Q.get('name') || '').toUpperCase());   // ?play=new&name=666 tries a secret
 }
 boot();

@@ -1,4 +1,5 @@
-import {traceStrike,drawTraces,drawWake} from './attack-art.js';
+import {respond,defend,drawResponse,reactionPose} from './bosses/responses.js';
+import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 // Every foe that is not one of the risen dead, and every boss: families of kinds in src/foes/<family>.js (atlas
 // foe_<family>, painted by tools/art/foes/<family>.mjs) and one boss per area in src/bosses/<area>.js (atlas
 // boss_<area>, painted by tools/art/bosses/<area>.mjs). This core spawns them, scales them with depth, takes their
@@ -80,6 +81,13 @@ export const F = {
   // animation: set (restarts only when it changes), the frame index, finished?
   anim: (e, name, restart = false) => { if (e.anim !== name || restart) { e.anim = name; e.at = 0; } },
   an: (e) => { const A = ART.atlases[e.atlas]; return A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][e.anim]; },
+  displayFrame(e) {
+    const clips=ART.atlases[e.atlas]?.kinds?.[e.kind];
+    const pose=clips&&e.counterArt&&reactionPose(e,e.anim,clips,F,activeFoe===e?1:0);
+    if(!pose)return;
+    const track=clips[pose.name];
+    return {track,i:animAt(track,pose.tick)[0],tick:pose.tick}
+  },
   frame: (e) => { const an = F.an(e); return an ? animAt(an, e.at)[0] : 0; },
   done: (e) => { const an = F.an(e); return !an || e.at >= animLen(an); },
   len: (e, name) => { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; return an ? animLen(an) : 30; },
@@ -230,10 +238,17 @@ export const F = {
     e.gx = e.x; e.gy = e.y; L.push({ e, atlas: fr[0], frame: fr[1], x: e.x, y: e.y, flip: e.face < 0, tint, t: 0, life: Math.min(life, 10) }); if (L.length > 32) L.shift();
   },
   trail: (e, ticks = 12, tint = 'ghost') => { e.trail = Math.max(e.trail || 0, ticks); e.trailTint = tint; },
-  drawAnim(ctx, e, sx, sy, name = e.anim, tint) { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; if (!an) return; const [i] = animAt(an, e.at); draw(ctx, e.atlas, an.frames[i], sx, sy, e.face < 0, tint === undefined ? flashOf(e) : tint); },
+  drawAnim(ctx, e, sx, sy, name = e.anim, tint) { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; if (!an) return; const pose = e.counterArt && reactionPose(e,name,A.kinds[e.kind],F);
+    const track = pose ? A.kinds[e.kind][pose.name] : an;
+    const [i] = animAt(track, pose ? pose.tick : e.at);
+    draw(ctx, e.atlas, track.frames[i], sx, sy, e.face < 0, tint === undefined ? flashOf(e) : tint); },
   drawFrame: (ctx, e, name, sx, sy, flip = e.face < 0, tint) => draw(ctx, e.atlas, name, sx, sy, flip, tint === undefined ? flashOf(e) : tint),
 };
-const flashOf = (e) => (e.outline || (e.flash > 3 ? 'hit1' : e.flash ? 'hit2' : null));
+function flashOf(e) {
+  if(e.outline)return e.outline;
+  if(e.boss&&!e.liveCycle&&e.area!=='barbican')return e.flash===6?'hit1':null;
+  return e.flash>3?'hit1':e.flash?'hit2':null;
+}
 // the heavy tell's pulse: on for 3 ticks of every 6 while it lasts
 export const tellOn = (e) => !!(e.tg && e.tg.k === 'heavy' && e.tg.t % 6 < 3);
 
@@ -555,7 +570,7 @@ export function hitFoe(e, a, p, onDown) {
   const dmg = e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   if (a.hits) a.hits.add(e); e.flash = 6;
-  if (fam && fam.hit && fam.hit(e, dmg, a, F) === false) { impact(e.x - dir * 2, hy, 'stab', dir, false); sfx('deny'); return; }   // a guard, a shell, a parry
+  if (e.counterArt && defend(e,a,F) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { impact(e.x - dir * 2, hy, 'stab', dir, false); sfx('deny'); return; }   // a guard, a shell, a parry
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
   number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff', crit);
   impact(e.x - dir * 2, hy, a.cls, dir, a.cls === 'heavy' || crit); if (st.bleeds !== false && !st.bloodless) blood(e.x, hy, a.cls === 'heavy' ? 10 : 5, dir, 1);
@@ -655,6 +670,7 @@ export function updateFoes(onDown) {
     else if (fam.think && !technique(e, st)) {
       activeFoe = e;
       try { fam.think(e, F); } finally { activeFoe = null; }
+      if (e.boss && !e.liveCycle && e.area !== 'barbican') respond(e,F,box(e));
       autoTell(e, st);
     }
     if (!e.dead && !e.dying && !e.tech) choreo(e, st);
@@ -689,6 +705,7 @@ function fall(e, st) {
 function updateShots(p, ab, pb) {
   const S = G.foeShots; if (!S || !S.length) return;
   for (const s of S) {
+    sampleWake(s);
     s.t++; if (s.think) s.think(s, F);
     if (s.home) { const a = Math.atan2(p.y - 30 - s.y, p.x - s.x), v = Math.hypot(s.vx, s.vy); s.vx += Math.cos(a) * s.home; s.vy += Math.sin(a) * s.home; const n = Math.hypot(s.vx, s.vy) || 1; s.vx *= v / n; s.vy *= v / n; }
     if (s.stuck) { if (--s.stuck <= 0) s.dead = true; } else { s.vy += s.g; s.x += s.vx; s.y += s.vy; }
@@ -721,13 +738,14 @@ export function drawFoes(ctx, cx, cy) {
     if (tellOn(e)) { e.outline = 'tellO'; one(-1, 0); one(1, 0); one(0, -1); one(0, 1); e.outline = null; }   // the heavy tell: a crimson rim, the body itself untouched
     one(0, 0);
     drawTraces(ctx,e,cx,cy);
+    if (e.counterArt) drawResponse(ctx,e,cx,cy);
   }
   drawFlames(ctx, cx, cy);   // the fire off the burning kinds, under every tell
   drawTells(ctx, cx, cy);
 }
 export function drawFoeShots(ctx, cx, cy) {
   for (const s of G.foeShots || []) {
-    drawWake(ctx,s,cx,cy);
+    if (!s.token) drawWake(ctx,s,cx,cy);
     if (s.draw) { s.draw(ctx, s, s.x - cx, s.y - cy, F); continue; }
     if (!s.frames || !ART.atlases[s.atlas]) { ctx.fillStyle = s.color || '#ff7a6a'; ctx.fillRect(Math.round(s.x - cx) - 2, Math.round(s.y - cy) - 2, 4, 4); continue; }
     const i = Math.floor(s.t / s.dur) % s.frames.length; draw(ctx, s.atlas, s.frames[i], s.x - cx, s.y - cy, !!s.flip);

@@ -10,7 +10,7 @@ import { ENV as E, BOSSES_4 as B4 } from '../palette.mjs';
 
 const ID = 'ramparts', HIDE = B4.wyvHide, BELLY = B4.wyvBelly, WING = B4.wyvWing, FIRE = E.flame, STONE = E.stone;
 const HORN = [BELLY[1], BELLY[2], BELLY[3], BELLY[4], BELLY[5]], CLAW = E.marble.slice(3), SMOKE = E.cloud;
-const FW = 300, FH = 210, OX = 160, OY = 188;     // a body frame: origin on the ground between the feet (the game's e.y)
+const FW = 404, FH = 210, OX = 264, OY = 188;     // a body frame: origin on the ground between the feet (the game's e.y)
 
 const rot = (v, deg) => { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
 const heading = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
@@ -217,6 +217,8 @@ export function build() {
   const CROUCH = { ...STAND, pitch: 4, lift: -10, legs: 'crouch', neck: [[14, -8], [12, -22], [26, -26]], ha: 24, jaw: 8, tail: [14, -1, 3, 0] };
   P.anim('crouch', [fr(CROUCH, 8)], true, keys);
   P.anim('slam', [fr({ ...CROUCH, lift: -14, pitch: -2, jaw: 30, ha: 10, neck: [[16, -6], [22, -14], [36, -14]] }, 16)], false, keys);
+  P.anim('gale',[0,.3,.7,1].map(g=>fr({...STAND, pitch:14+7*g, ha:16-21*g,
+    jaw:6+28*g, glow:g, neck:[[12,-14],[4,-36-g*4],[20+4*g,-48-g*7]],tail:[26,-2.6,3,2*g]},8)),false,keys);
   P.anim('rear', [fr({ ...STAND, pitch: 34, lift: 6, neck: [[8, -16], [-2, -40], [10, -56]], ha: -42, jaw: 38, tail: [40, -4, 4, 2] }, 8)], true, keys);
   const COIL = { ...STAND, pitch: 8, lift: -4, legs: 'crouch', ha: 30, neck: [[14, -10], [10, -28], [24, -34]], jaw: 10 };
   P.anim('coil', [fr({ ...COIL, tail: [-54, 14, 3, 0] }, 8)], true, keys);
