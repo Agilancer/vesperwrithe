@@ -171,7 +171,7 @@ export function drawMerc(F, p) {
 // A squat heap of foul suds, darker than any lamp: its skin crowded with bubbles in clusters, each a little dome lit on
 // its upper front like the heap itself (a bright cap toward the light, its middle a step lighter than the skin, a
 // shadow under it on the back), some of them standing proud of its outline; a ringed vent on its crown out of which it
-// swells a clear bubble on a wide neck and lets it go. Pose: bub (0..1), sq, ph, hoist (in the air: round underneath)
+// swells a bubble of its film on a neck and lets it go. Pose: bub (0..1), sq, ph, hoist (in the air: round underneath)
 const SUD5 = ['.hhl.', 'hiill', 'diiih', 'diiih', '.ddd.'], SUD4 = ['.hh.', 'hiih', 'diih', '.dd.'];
 export function drawBubbler(F, p) {
   const R = P.bubble, sq = p.sq || 0, b = p.bub || 0, ph = p.ph || 0, w = 14 + sq * 3, H = 16 - sq * 4, T = (q) => F.P(q), floor = Math.round(F.P([0, -0.5])[1]), air = !!p.hoist;
@@ -202,15 +202,44 @@ export function drawBubbler(F, p) {
     if (res.peak) stamp(L, ['.ww', 'wh.'], { w: R[5], h: R[4] }, res.peak, [1, 1], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1 });
     despeckle(L, { keep: (c) => c === R[5] || c === R[0] || c === R[4] });
   });
-  // the bubble swelling out of the vent: clear inside, its skin lit on the upper front with a glint, on a wide neck
+  // the bubble swelling out of the vent (filmBubble): full grown it is the shot's orb, where the shot starts (8 px ahead
+  // of the feet, 26 up); its neck of film widens from the vent and opens into its skin
   if (b > 0.05) F.part((L) => {
-    const r = 2 + b * 4.4, q = add2(vent, [b * 1.6, -1.2 - r]), c = T(q), v0 = T(vent);
-    for (let y = Math.round(v0[1]); y >= Math.round(c[1] + r * 0.6); y--) { const t = (v0[1] - y) / Math.max(1, v0[1] - (c[1] + r * 0.6)), hw = lerp(2.4, r * 0.55, t), xm = lerp(v0[0], c[0], t); for (let x = Math.round(xm - hw); x <= Math.round(xm + hw); x++) { const edge = x <= Math.round(xm - hw) || x >= Math.round(xm + hw); if (edge) L.px(x, y, R[x > xm ? 4 : 2]); } }
-    L.ellipse(c[0], c[1], r, r, (x, y, u, v) => { const d = u * u + v * v; if (d < (r > 3 ? 0.55 : 0.3)) return 0; const lit = u - v; return R[lit > 0.7 ? 5 : lit > 0 ? 4 : lit > -0.8 ? 3 : 2]; });
-    stamp(L, ['ww', 'w.'], { w: R[5] }, [c[0] + r * 0.25, c[1] - r * 0.7], [0, 0]);
+    const r = 2 + b * 4, q = add2(vent, [b * (BUB_AT[0] - vent[0]), -r - lerp(1.2, -BUB_AT[1] - r + vent[1], b * b)]), c = T(q), v0 = T(add2(vent, [0, 1]));
+    const top = [c[0] - 0.2, c[1] + r * 0.6], mid = [lerp(v0[0], top[0], 0.5), lerp(v0[1], top[1], 0.5)];
+    // a trumpet of film from the vent, running on into the bubble so its skin is open over it
+    const neck = shape(L, taper([[...v0, 1.9], [...mid, lerp(1.9, r * 0.66, 0.3)], [...top, r * 0.66], [c[0] - 0.1, c[1], r * 0.66]], 3), false);
+    filmBubble(L, c, r, r, R, neck);
   });
 }
 const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
+// where the bubbler's shot is let go (src/foes/slimes.js: e.x + 8 forward, e.y - 26)
+const BUB_AT = [8, -26];
+// A bubble of the ooze's film, as it swells out of the vent (full grown, the orb of the shot it lets go): a flat film
+// (R[1]) inside a pale skin a pixel or so thick (R[4] over its crown, R[3] round the rest: the shot flies unmirrored, so
+// the skin is lit the same from either side), so only its outer edge takes the ink; a 2x2 glint inside the skin at the
+// upper right, a pixel of film between them; the light let through gathered in a crescent (R[3]) inside the lower left,
+// a pixel of film between it and the skin. neck: an optional mask of film it stands on, whose sides run on into the
+// skin (the skin is open where the neck comes in)
+export function filmBubble(L, c, rx, ry, R, neck = null) {
+  const inO = (x, y) => { const u = (x + 0.5 - c[0]) / rx, v = (y + 0.5 - c[1]) / ry; return u * u + v * v <= 1; };
+  const N = (x, y) => !!neck && neck.a(x, y), M = (x, y) => inO(x, y) || N(x, y);
+  const inside = (x, y) => N(x, y) && N(x - 1, y) && N(x + 1, y) && N(x, y - 1) && N(x, y + 1);
+  if (neck) for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+    if (!N(x, y) || inO(x, y)) continue;
+    const edge = !M(x - 1, y) || !M(x + 1, y) || !M(x, y - 1) || !M(x, y + 1);
+    L.px(x, y, edge ? R[3] : R[1]);
+  }
+  const big = Math.min(rx, ry) >= 4.5;
+  L.ellipse(c[0], c[1], rx, ry, (x, y, u, v) => {
+    const rho = Math.hypot(u, v), a = Math.atan2(v, u), rr = (rx * ry) / Math.hypot(ry * Math.cos(a), rx * Math.sin(a)), dfe = (1 - rho) * rr;   // px from the edge
+    if (dfe < 1.3 && !inside(x, y)) return v < -0.62 ? R[4] : R[3];
+    if (big && dfe >= 2.7 && dfe < 3.7 && (v - u) / Math.max(rho, 1e-6) > 1) return R[3];   // the crescent, within 45 degrees of the lower left
+    return R[1];
+  });
+  const g = [Math.round(c[0] + Math.max(0.5, Math.min(rx, ry) * 0.17)) - 1, Math.round(c[1] - ry * 0.67) + 1];
+  for (const [dx, dy] of [[0, 0], [1, 0], [1, 1]]) L.px(g[0] + dx, g[1] + dy, R[5]);
+}
 
 // ------------------------------------------------------------------------------------------------ the acid jelly
 // A bell of blue jelly adrift in the damp: thick and dark at its crown, the membrane thinning and brightening toward its

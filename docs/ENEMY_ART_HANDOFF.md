@@ -1218,5 +1218,26 @@ check passes against 7d35ba3 and against c005438, where round 1 was merged):
 - Quicksilver: one bowed line of the floor's lit edge in its lower half. Acid Jelly: the gonads are simple acid
   kidneys (no stems), and the oral arms stream up with the tendrils as it falls.
 
+Final round: the animation critic approves; the pixel-art critic approves all but the bubble the ooze swells, answered
+here. That bubble (attack 0-3) is a bubble of film, `filmBubble` in `_ooze.mjs`: a flat film of `bubble[1]` inside a
+pale skin, so only its outer edge takes the ink (it was a ring whose hole the outline pass inked on both sides, a hoop
+on a stick); a 2x2 glint inside the skin at the upper right and a `bubble[3]` crescent inside the lower left, each a
+pixel of film in from the skin; its neck a trumpet of film that widens from the vent and runs on into the bubble, the
+skin open over it. Full grown (attack 3) it is the shot's orb, radius 6, centred where the shot is let go (8 px ahead
+of the feet, 26 up: `BUB_AT`), so at attack 4 the shot takes its place.
+
+Left over from the final round, for the next pass:
+
+- Bubbling Ooze: the foot's glow runs unbroken across the whole skirt, like the lip of a dish. Break it under the suds
+  and fade it at the ends.
+- Chattering Skull, leap 3-4: the skull is drawn up to 6 px ahead of and above its hurt box for 8 ticks. The box lines
+  up with `NIP` (`src/foes/heads.js`), so a short blade at the drawn front can pass through it. A note; no change was
+  asked.
+- Carrion Grub, cocoon: the strands still stack as level dashes. Let them follow the cocoon's curve.
+- Walking Candelabrum, fling 3-4: turned away, the face loses its glints and reads as brows alone.
+- Shambling Cap, walk 2: the crossed legs are drawn off a mirror of frame 0 (the far sole 2 px up, the near sole
+  tapering to a point). The keys are right; the drawing is not.
+- Carrion Grub, death 0: 14 px tall against the live grub's 13. A flatter curl would sit better.
+
 Known open items: the engine's backstep moonwalk (the candelabrum keeping its distance) is runtime, not art. The Skull
 Pillar was triaged in but left for the next set (its pack's shared `bon` tag).
