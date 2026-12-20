@@ -4,6 +4,7 @@ import { lining } from './craft.js';
 // Interiors use the existing wall as mortar and the existing floor as a footing.
 import { stonework } from './stonework.js';
 import { commissions } from './districts.js';
+import { skyTile } from './flags.js';   // the pennants on the far towers wave (src/flags.js)
 const plates = new Map();
 export function prepared(r) {
   const k = r.theme;
@@ -30,7 +31,7 @@ function sameBays(im) {
 }
 const open = r => r.outdoor || (r.par?.length && !r.fog && !r.walls?.length);
 const phase = id => [...id].reduce((v,c) => (v*31 + c.charCodeAt(0)) >>> 0, 0);
-const exposed = r => ['ramparts_7v','ramparts_7y','ramparts_7z','ramparts_88','ramparts_8h'].includes(r.id);
+export const exposed = r => ['ramparts_7v','ramparts_7y','ramparts_7z','ramparts_88','ramparts_8h'].includes(r.id);
 export function skyline(g,r,w,h,cx,cy) {
   if (r.noPlate) return;   // the room editor has taken this room's landmark plate away (src/roomedits.js look.plate)
   const scene=commissions[r.theme]?.[10];
@@ -42,7 +43,7 @@ export function skyline(g,r,w,h,cx,cy) {
       // The road is shorter than the normal camera. Keep the base
         // of the skyline behind its low graveyard even in a tall view.
         const x=Math.round(cx*.18), foot=r.id==='road'?Math.max(h, r.h*16):scene[3];
-      for(let a=-x%1024;a<w;a+=1024)g.drawImage(p.im,0,0,1024,256,a,foot-256-Math.round(cy*.18),1024,256);
+      for(let a=-x%1024;a<w;a+=1024)skyTile(g,p.im,a,foot-256-Math.round(cy*.18));
     }
     return;
   }
@@ -52,12 +53,12 @@ export function skyline(g,r,w,h,cx,cy) {
     if(outside){g.fillStyle='#10132a';g.fillRect(0,0,w,h);g.fillStyle='#111125';g.fillRect(0,y+256,w,h-y-256)}
     if(y>h||y+256<0)return;
     const x=Math.round((r.mapX*640+cx)*.31);
-    for(let a=-((x%1024+1024)%1024);a<w;a+=1024)g.drawImage(p.im,0,0,1024,256,a,y,1024,256);
+    for(let a=-((x%1024+1024)%1024);a<w;a+=1024)skyTile(g,p.im,a,y);
     return;
   }
   if(!open(r))return;
   const x = Math.round(((r.mapX || 0)*640 + cx)*.275), y = h-284+Math.round((r.h*16-h-cy)*.275);
-  for(let a = -((x%1024+1024)%1024); a<w; a+=1024) g.drawImage(p.im,0,0,1024,256,a,y,1024,256);
+  for(let a = -((x%1024+1024)%1024); a<w; a+=1024) skyTile(g,p.im,a,y);
 }
 // The row of the view that the skyline drawn behind an open room stands under (all but an eighth of its width keeps below
 // it), or Infinity where there is none: a designed room hangs its moon over it (src/areakit.js drawKitSky). It follows

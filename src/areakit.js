@@ -17,6 +17,7 @@ import { TILE, T } from './rooms.js';
 import { G } from './state.js';
 import { drawMoon, roofline, moonShows } from './moon.js';
 import { GEN } from './doorkinds.js';
+import { waveProps } from './flags.js';
 
 const LIBS = {}, INK = '#140d1f';
 function libOf(area) {
@@ -65,7 +66,7 @@ export function propLights(props, out) {
   }
 }
 // a piece painted on a strip of the room that starts at sx (1024 px wide)
-export function putProp(c, p, sx) { const [x0, y0] = propAt(p); if (x0 + p.m.w < sx || x0 > sx + 1024) return; if (p.flip) { c.save(); c.translate(x0 - sx + p.m.w, y0); c.scale(-1, 1); c.drawImage(p.im, 0, 0); c.restore(); } else c.drawImage(p.im, x0 - sx, y0); }
+export function putProp(c, p, sx) { const [x0, y0] = propAt(p); if (x0 + p.m.w < sx || x0 > sx + 1024) return; if (p.flip) { c.save(); c.translate(x0 - sx + p.m.w, y0); c.scale(-1, 1); c.drawImage(p.im, 0, 0); c.restore(); } else c.drawImage(p.im, x0 - sx, y0); if (p.wave) p.wave(c, sx); }   // (a flag out of doors: src/flags.js)
 // every piece a room is painted from
 function refsOf(r) {
   const s = r.skin || {}, o = [];
@@ -130,6 +131,7 @@ export function composeKit(r, canvasFor) {
   const fillIm = sk.fill && dimmed(sref('surfaces', sk.fill), area, sk.fillDim || 0), floorIm = sk.floor && pic(sref('surfaces', sk.floor), area), ceilIm = sk.ceil && pic(sref('surfaces', sk.ceil), area);
   const props = kitProps(r);
   propLights(props, out);
+  waveProps(r, props, out);   // out of doors a flag's cloth waves (src/flags.js): its bare picture goes into the layer
   const own = (r.feats || []).filter((f) => f.atlas && ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
   const hasBandFire = r.bands?.some(q => bandFires[plainKey(q.k)]);
