@@ -57,7 +57,10 @@ try {
     L.prepared(r); await new Promise((ok) => setTimeout(ok, 0)); if (!L.prepared(r)) return [];
     const got = new Map();
     for (let sx = 0; sx < r.w * TILE; sx += 1024) {
-      const g = new Proxy({}, { get: (o, k) => (k === 'drawImage' ? (im, a, b, w, h, dx, dy, dw, dh) => { const kind = SRC[a + ',' + b]; if (kind && dw) got.set(kind + (dx + sx) + ',' + dy, { kind, x0: dx + sx, y0: dy, x1: dx + sx + dw, y1: dy + dh }); } : k in o ? o[k] : () => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });
+      // (a standard is judged by what is painted of it, as src/plates.js hangs one: its rod across the top and its cloth,
+      // 64 px of the 96 and 190 down, not the clear margins of its strip)
+      const g = new Proxy({}, { get: (o, k) => (k === 'drawImage' ? (im, a, b, w, h, dx, dy, dw, dh) => { const kind = SRC[a + ',' + b]; if (!kind || !dw) return; const x = dx + sx;
+        got.set(kind + x + ',' + dy, { kind, x0: x, y0: dy, x1: x + dw, y1: dy + dh, ...(kind === 'standard' && dw === 96 ? { parts: [[x + 2, dy + 4, x + 94, dy + 18], [x + 14, dy + 4, x + 82, dy + 194]] } : {}) }); } : k in o ? o[k] : () => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });
       L.furnish(g, r, sx);
     }
     return [...got.values()];
@@ -112,7 +115,7 @@ async function judge(r) {
     if (!m || (p.layer || m.layer) === 'front' || p.layer === 'mid' || p.dim >= 0.25 || !(SHOWK.test(k) || g === 'large') || m.h < 48) continue;   // a piece dimmed into the distance is no showpiece of the wall
     const a = m.anchor || [m.w >> 1, m.h], x0 = Math.round(p.x - (p.flip ? m.w - a[0] : a[0])), y0 = Math.round(p.at === 'top' ? p.y : p.y - a[1]);
     shows.push({ kind: g + '/' + k, x0, y0, x1: x0 + m.w, y1: y0 + m.h }); }
-  for (const p of [...await plateBoxes(r), ...shows]) { const hit = fl.find((f) => { if (!f.open) return false; /* a ramp built solid is masonry: no string, no rail */ for (let x = f.x0; x <= f.x1; x++) { const px0 = x * TILE, px1 = px0 + TILE, ty = rowAt(f, x) * TILE + 8; if (px1 > p.x0 + 4 && px0 < p.x1 - 4 && ty + 16 > p.y0 + 4 && ty - 36 < p.y1 - 4) return true; } return false; }); if (hit) add('show', `${p.kind} at ${p.x0},${p.y0} behind ${name(hit)}`); }
+  for (const p of [...await plateBoxes(r), ...shows]) { const hit = fl.find((f) => { if (!f.open) return false; /* a ramp built solid is masonry: no string, no rail */ for (let x = f.x0; x <= f.x1; x++) { const px0 = x * TILE, px1 = px0 + TILE, ty = rowAt(f, x) * TILE + 8; if ((p.parts || [[p.x0, p.y0, p.x1, p.y1]]).some(([x0, y0, x1, y1]) => px1 > x0 + 4 && px0 < x1 - 4 && ty + 16 > y0 + 4 && ty - 36 < y1 - 4)) return true; } return false; }); if (hit) add('show', `${p.kind} at ${p.x0},${p.y0} behind ${name(hit)}`); }
   // pierce: a ledge (plank and brackets as drawn) in the band of a flight's treads and string; rail: only in the band
   // of its rail (a deck the flight comes up through by its head is a stairwell, counted apart)
   const seen = new Map();
