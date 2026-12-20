@@ -167,12 +167,23 @@ B.stormmagus = { poise: 0.12, free: caster(90, 230, [120, 160]), ev(e, F, v, j) 
   rel(e, F) { const m = e.mark; if (m) m.track = false; e.boltAt = 10; },
   attack(e, F) { if (e.boltAt > 0 && --e.boltAt === 0) fall(e, F, BOLT, { dur: 4, w: 22, hh: 150, lo: 0, hi: 1, shake: 4, k: 1.2 }); if (F.done(e) && !(e.boltAt > 0)) rest(e, F); } };
 // Blinker: gone in a fold of light, and standing behind him with a knife.
+// The way in he stood in as this one was stood in its place (the room's foes are stood as he comes in): a doorway's foot,
+// or a hatch's mouth. Its first blink waits until he is 190 px past it (a hatch's: along, or out of the storey it opens
+// on), so the pocket of a way in stays his; a blinker stood again while he is out in the room has none to wait for.
+function wayIn(F) {
+  const G = F.G, p = F.p, r = G.room; if (!p || !r) return null; const T = F.TILE;
+  for (const d of r.doors || []) { const x = d.x + d.w / 2, y = d.y + d.h; if (Math.abs(p.x - x) < 72 && Math.abs(p.y - y) < 48) return { x, y, door: true }; }
+  for (const l of r.links || []) { if (l.dir !== 'N' && l.dir !== 'S') continue; const x = (l.i * 40 + l.hx + 3) * T, y = l.dir === 'N' ? 0 : G.rh; if (Math.abs(p.x - x) < 72 && Math.abs(p.y - y) < 64) return { x, y, door: false }; }
+  return null;
+}
+const pocketed = (e, F) => { const w = e.inBy; if (!w) return false; const p = F.p, out = Math.abs(p.x - w.x) >= 190 || Math.abs(p.y - w.y) >= (w.door ? 90 : 26 * F.TILE); if (out) e.inBy = null; return !out; };
 B.blinker = {
   poise: 0,
+  init(e, F) { e.inBy = wayIn(F); },
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), r = reach(e, F, 'attack');
     if (e.cd <= 0 && adx < r + 2 && level(e, F, 30)) { F.face(e); play(e, F, 'attack'); e.cd = F.irnd(40, 70); return; }
-    if (e.cd2 <= 0 && (adx > 50 || Math.random() < 0.02)) { play(e, F, 'out', 'out'); e.cd2 = F.irnd(150, 220); return; }
+    if (e.cd2 <= 0 && !pocketed(e, F) && (adx > 50 || Math.random() < 0.02)) { play(e, F, 'out', 'out'); e.cd2 = F.irnd(150, 220); return; }
     close(e, F, r - 2);
   },
   out(e, F) {
