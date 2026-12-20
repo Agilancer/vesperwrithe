@@ -66,17 +66,4 @@ const galleries = {
     furnish(r, 'catapult', 40, 14);
     furnish(r, 'spears', 50, 18);
   },
-
-
-  // Spire. Take the high crossing above the bone pillar or stay on the aisle.
-  spire_9x(r, ledge) {
-    ledge(62, 67, 19);
-    ledge(70, 78, 14);
-    ledge(81, 85, 11);
-    ledge(88, 92, 16);
-    furnish(r, 'kneeler', 66, 19);
-    furnish(r, 'boneThrone', 73, 14);
-    furnish(r, 'urn', 84, 11);
-    furnish(r, 'roses', 90, 16);
-  },
 };
