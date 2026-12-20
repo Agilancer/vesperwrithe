@@ -48,7 +48,7 @@ const SWORN = {
     text: 'The oath was sworn over a forge. It still burns to keep it.' },
   rimeoath: { name: 'Rime Oath', aff: 'frost', arm: { from: 'sword71', parts: { guard: 'winged', pommel: 'wheel', trim: 'gold', gem: 'sapphire' } }, pow: 11, cd: 66, moves: ['lunge', 'fan', 'whirl', 'skyfall', 'slash'],
     text: 'Sworn in a winter siege. What it cuts does not move again until it thaws.' },
-  thunderhead: { name: 'Thunderhead', aff: 'shock', arm: { from: 'sabre49', parts: { metal: 'blued', guard: 'stirrup', gem: 'sapphire', trim: 'silver' } }, pow: 12, cd: 62, moves: ['rend', 'slash', 'lunge', 'fan', 'whirl'],
+  thunderhead: { name: 'Thunder Oath', aff: 'shock', arm: { from: 'sabre49', parts: { metal: 'blued', guard: 'stirrup', gem: 'sapphire', trim: 'silver' } }, pow: 12, cd: 62, moves: ['rend', 'slash', 'lunge', 'fan', 'whirl'],
     text: 'A cavalry sabre that outran its rider and kept on charging.' },
   moonwake: { name: 'Moonwake', aff: 'curse', arm: { from: 'katana36', parts: { tsuba: 'petal', hamon: 'clove', wrap: 'black' } }, pow: 13, cd: 70, moves: ['slash', 'rend', 'fan', 'lunge', 'whirl'],
     text: 'It cuts by the dark of the moon, and a cut from it does not close by day.' },
