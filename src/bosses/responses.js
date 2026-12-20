@@ -75,7 +75,7 @@ const patterns={
  road:['Spade brace','Gravesoil','Passing bell','ground','brace',['#2b1814','#653c22','#b3824a','#9ae8d4'],
   a=>{a.lob(0,0);a.lob(34,9)},
   a=>{a.rise(0,0,3.6);a.rise(45,24,3.6)},1],
- rookeries:['Feather shroud','Downburst','Carrion dive','air','flock',violet,
+ rookeries:['Feather shroud','Downburst','Carrion dive','air',null,violet,
   a=>{a.drop(-48,0,4,'swing');a.drop(48,14,4,'swing')},
   a=>{a.aim(-.1,4.6,0,'coil');a.aim(.15,4.6,17,'coil')}],
  // The Archivist holds the Ledger shut with the quill laid forward over it (lanceEnd: the pull-up after a level charge,
