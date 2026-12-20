@@ -118,9 +118,13 @@ const patterns={
  menagerie:['Mane flare','Serpent fang','Three throats','air','crouch',leaf,
   a=>a.aim(0,4.3,0,'coil'),
   a=>{a.lob(-62,0);a.line(14,4.4,10);a.drop(62,24,4)}],
+ // The Colossus raises both hands before its ribs, the fingers a cage (src/bosses/ossuary.js poses it: it has no clips,
+ // and no tell or opening of its own raises them so). It never raises it while a fist lies where it fell, while it lies
+ // in its heap or while an arm is in pieces. The answer weighs .8 of its blow: 40 at the pit, 19 through the 21 a hero of
+ // that depth wears, an eighth of his life a token.
  ossuary:['Finger cage','Knucklebones','Bone vault','ranged',null,bone,
   a=>{a.lob(-50,0,'skip');a.lob(50,22,'skip')},
-  a=>{a.side(-1,22,4.5,0,'return');a.drop(40,24,4)}],
+  a=>{a.side(-1,22,4.5,0,'return');a.drop(40,24,4)},.8],
  ramparts:['Wing screen','Gale shear','Raking downdraft','air','inhale',jade,
   a=>{a.aim(-.26,4,0,'swing');a.aim(.26,4,9,'swing')},
   a=>{a.drop(-90,0,5);a.drop(0,13,5);a.drop(90,26,5)}],
@@ -231,9 +235,10 @@ export function reactionPose(e,name,clips,F,advance=0){
 }
 const neutral=/^(idle2?|walk2?|hover|drift|run|glide|stand|fly|float|pace|recover|red_idle|vert_idle|sable_idle|sen_idle)$/;
 function canStart(e,F){
+ // The Colossus's anchor is its skull, over the top of a small view: its cage is read at its ribs, so it asks of them
+ if(e.area==='ossuary'){const G=F.G,c=G&&G.cam,ry=e.floor+e.sink-150,on=c?e.cx+60>c.x&&e.cx-60<c.x+G.ww&&ry>c.y+8&&ry<c.y+G.wh-8:F.seen(e,-22);return on&&!F.p.dead&&!e.hide&&!e.hidden&&!e.p2Shake&&abs(F.dx(e))<=318&&e.state==='idle'&&!(e.arms||[]).some(a=>a.gone)}
  if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
  if(e.area==='aqueduct')return e.hy<F.p.y-20&&e.hy>F.p.y-260;
- if(e.area==='ossuary')return e.state==='idle'||e.state==='down';
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st));
  if(e.area==='keep')return !e.endT&&e.st==='fight'&&e.hz.every(h=>h.fall||['walk','idle','hurt'].includes(h.st))||e.ph>0&&neutral.test(e.anim);
  if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
