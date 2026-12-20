@@ -122,7 +122,7 @@ const ROOM = {
     K.foe('bellhead', 56, 14).foe('bellhead', 75, 12).foe('bellhead', 84, 8).foe('bellhead', 106, 14);   // among the hours' frames
     K.foe('clockowl', 50, 9).foe('clockowl', 64, 6).foe('clockowl', 96, 7).foe('clockowl', 114, 10);   // in the cage
     r.calm = [[1, 2, 14, 23], [14, 2, 30, 23], [118, 2, 158, 23]];   // the wayring's door; the motion works' trap; the tower stair's door and the well's trap
-    r.scen = { type: 'toll', title: 'THE HOUR', text: 'THE HOUR HAS NOT STRUCK, AND THE DARK COMES IN UNDER THE CAGE. RING EVERY BELL BEFORE IT TAKES THE TOWER.', note: 'RING THE HOURS', won: 'THE HOUR IS STRUCK', lateTitle: 'THE DARK HAS COME',
+    r.scen = { type: 'toll', title: 'THE HOUR', text: 'THE DARK COMES IN UNDER THE CAGE. RING EVERY BELL BEFORE THE HOUR.', note: 'RING THE HOURS', won: 'THE HOUR IS STRUCK', lateTitle: 'THE DARK HAS COME',
       bells: [bell(46, 23, 'large/lg_striker'), bell(80, 20, 'large/lg_hour'), bell(114, 23, 'large/lg_striker')], time: 1700,
       pool: ['bellhead', 'clockowl', 'clocksoldier'], points: [P(36, 23), P(64, 20), P(96, 20), P(124, 23)], max: 3, every: 130,
       late: [at('bellauto', 52, 23), at('clocksoldier', 108, 23), at('bellhead', 80, 12)] };
@@ -189,26 +189,27 @@ const ROOM = {
     r.plateHand = { '0,0': [] };
   },
   // SET PIECE. The Dial Gallery: the inside of the great dial's wall, the hours seen backwards on the glass in their own
-  // bay; the motion works' trap over the west end, where a flight climbs to a gallery on the dial's rim and turns back
-  // up to it; in the floor the traps down to the regulators' hall and the going train. The first time, the hour strikes
+  // bay; the motion works' trap in the vault west of the dial. Before the dial's pier five steps go up west onto a
+  // half-landing on the rail, and from it one long flight soars on west under the vault to the trap. In the floor the
+  // traps down to the regulators' hall and the going train. The first time, the hour strikes
   // as he comes in and the shutters close behind it: get out across the gallery before the last stroke. A bell warden
   // before the dial, the first if he left the striking train be.
   clock_77(r, K) {
     F(K, 'ck_slick', 'ck_ribs', 'ck_bearing'); K.air(1, 2, 198, 22);
-    K.up(50, 22, 11); deck(r, K, 61, 74, 12, 'ckp_dial'); K.down(62, 2, 10); lip(K, 60, 62, -1);   // up east to the gallery on the dial's rim, back west to the trap
+    K.down(80, 18, 5).plat(77, 79, 18, 'ckp_dial').down(62, 2, 16); lip(K, 60, 62, -1);   // up west from the floor to the half-landing, on up west to the trap
     K.wall('ck_bearing', 0, 0, 199, 24, 0.7).wall('ck_hours', 172, 8, 179, 15, 0.66).band('par_motion', 1, 46, 23, { dim: 0.45 }).band('par_line', 47, 84, 23, { dim: 0.46 }).band('par_line', 116, 198, 23, { dim: 0.46, dx: 300 });
     K.prop('bgobj/ckb_face', 100, 23, { dim: 0.14 }).prop('extras/ex_capital', 87, 23).prop('extras/ex_capital', 113, 23).prop('large/lg_lunar', 130, 23).prop('sf_steps', 142, 23).prop('sw_sun', 26, 13)
       .prop('large/lg_escapement', 36, 23).prop('sf_drawing', 164, 23).prop('extras/ex_cage', 8, 14).prop('extras/ex_cage', 192, 14);
-    K.candles(23, 30, 84, 116, 186);
+    K.candles(23, 30, 72, 116, 186);
     K.foe('bellwarden', 124, 23);   // before the dial, alone: the first
     K.foe('clocksoldier', 8, 23).foe('clockowl', 20, 10).foe('clocksoldier', 30, 23).foe('clockowl', 36, 8);   // the west end, past the motion works' stair
-    K.foe('clocksoldier', 90, 23).foe('clockowl', 96, 9).foe('clocksoldier', 100, 23);   // before the dial
+    K.foe('clocksoldier', 92, 23).foe('clockowl', 96, 9).foe('clocksoldier', 100, 23);   // before the dial
     K.foe('clocksoldier', 176, 23).foe('clockowl', 184, 10).foe('clocksoldier', 192, 23).foe('clockowl', 196, 6);   // past the going train's trap
     r.debut = 'bellwarden';
-    r.calm = [[8, 2, 28, 23], [52, 2, 80, 23], [140, 2, 164, 23]];   // the regulators' trap; under the motion works' trap; the going train's trap
-    r.scen = { type: 'flight', title: 'THE STROKE', text: 'THE HOUR STRIKES, AND THE DIAL\'S SHUTTERS COME DOWN ONE BY ONE. GET ACROSS THE GALLERY BEFORE THE LAST STROKE.', note: 'GET OUT BEFORE THE LAST STROKE', won: 'OUT BEFORE THE STROKE',
+    r.calm = [[8, 2, 28, 23], [52, 2, 88, 23], [140, 2, 164, 23]];   // the regulators' trap; the motion works' trap and its stair; the going train's trap
+    r.scen = { type: 'flight', title: 'THE STROKE', text: 'THE DIAL\'S SHUTTERS ARE COMING DOWN. GET ACROSS BEFORE THE LAST STROKE.', note: 'GET OUT BEFORE THE LAST STROKE', won: 'OUT BEFORE THE STROKE',
       lateTitle: 'THE LAST STROKE', lateNote: 'PUT DOWN WHAT CAME WITH IT',
-      goals: [{ x: P(18, 23)[0], y: 23 * TILE, w: 96 }, { x: P(152, 23)[0], y: 23 * TILE, w: 96 }], time: 1200,   // the traps at either end: from the motion works' trap, some 90 tiles to the far one
+      goals: [{ x: P(62, 2)[0], y: 2 * TILE, w: 96 }, { x: P(152, 23)[0], y: 23 * TILE, w: 96 }], time: 1500,   // the motion works' trap at the stair's head and the going train's: some 90 tiles and the stair between them
       pool: ['clocksoldier', 'clockowl', 'gearspider'], points: [P(44, 23), P(84, 23), P(118, 23), P(138, 23), P(176, 23)], max: 3, every: 110,
       late: [at('clocksoldier', 40, 23), at('clocksoldier', 160, 23)] };
     r.plateHand = { '0,0': [], '1,0': [], '2,0': [], '3,0': [], '4,0': [] };
@@ -232,14 +233,16 @@ const ROOM = {
     r.plateHand = { '0,0': [], '1,0': [], '2,0': [], '3,0': [] };
   },
   // The calm before the lord. The Regulators' Hall: the master regulators against its walls, the dial gallery's trap
-  // over its top deck, the Pendulum Knight's door at its west end. One long stair climbs the hall from the pendulum pit's
-  // door to the deck; the font's door at its foot. Nothing lives here.
+  // over its top deck, the Pendulum Knight's door at its west end. The pendulum pit's door stands on its sill at the east
+  // end, four steps up from the hall floor; from the font's end of the floor one long flight climbs east to a landing on
+  // the east wall, and a short one turns back west over it up to the deck. Nothing lives here.
   clock_72(r, K) {
     F(K, 'ck_blocks', 'ck_ribs', 'ck_case'); K.air(1, 2, 38, 47);
-    K.down(6, 23, 25); deck(r, K, 1, 38, 23, 'ckp_case');   // the hall's stair, west up through the deck
-    K.wall('ck_case', 0, 0, 39, 49, 0.7).wall('ck_reverse', 30, 28, 37, 35, 0.62).band('par_escape', 1, 38, 22, { dim: 0.46 }).band('par_pit', 1, 38, 47, { dim: 0.45 });
-    K.prop('sf_longcase', 10, 23).prop('sf_longcase', 28, 23).prop('sw_clock', 19, 15).prop('sf_case', 32, 48).prop('sf_longcase', 8, 48).prop('extras/ex_skirt', 22, 48);
-    K.candles(23, 14, 24); K.candles(48, 32);
+    K.solid(31, 44, 38, 47).up(27, 47, 4);   // the pit door's sill, and its steps down to the floor
+    K.up(18, 47, 17).plat(35, 38, 31, LIP).down(30, 23, 8); deck(r, K, 1, 38, 23, 'ckp_case');   // up east to the landing on the wall, back west up to the deck
+    K.wall('ck_case', 0, 0, 39, 49, 0.7).wall('ck_reverse', 5, 29, 12, 36, 0.62).band('par_escape', 1, 38, 22, { dim: 0.46 }).band('par_pit', 1, 38, 47, { dim: 0.45 });
+    K.prop('sf_longcase', 10, 23).prop('sf_longcase', 24, 23).prop('sw_clock', 19, 15).prop('sf_case', 33, 44).prop('sf_longcase', 8, 48).prop('extras/ex_skirt', 12, 48);
+    K.candles(23, 15, 28); K.candles(48, 4); K.candles(44, 35);
     r.calm = [[1, 2, 38, 48]];
     r.plateHand = { '0,0': [], '0,1': [] };
   },
@@ -277,9 +280,9 @@ const ROOM = {
     K.foe('gearspider', 72, 20).foe('coil', 79, 20).foe('clocksoldier', 86, 20);   // on the winding floor
     K.foe('coil', 96, 23);
     r.calm = [[1, 2, 14, 23], [104, 2, 118, 23]];   // the pit's door; the weights' pit's
-    r.scen = { type: 'ward', title: 'THE WINDING', text: 'THE TOWER\'S FIENDS COME TO BREAK THE WINDING GEAR. KEEP THEM OFF THE CAPSTAN TILL THE CLOCK IS WOUND.', note: 'KEEP THE CAPSTAN', won: 'THE CLOCK IS WOUND', lost: 'THE CAPSTAN IS BROKEN',
+    r.scen = { type: 'ward', title: 'THE WINDING', text: 'THE FIENDS COME FOR THE WINDING GEAR. KEEP THEM OFF THE CAPSTAN.', note: 'KEEP THE CAPSTAN', won: 'THE CLOCK IS WOUND', lost: 'THE CAPSTAN IS BROKEN',
       keep: { x: P(40, 23)[0], y: 23 * TILE, ref: 'large/lg_capstan', hp: 14, light: 60 },
-      waves: [[at('gearspider', 26, 23), at('clocksoldier', 98, 23)], [at('clocksoldier', 96, 23), at('caseclock', 24, 23), at('gearspider', 100, 23)], [at('clocksoldier', 100, 23), at('gearspider', 28, 23)]] };   // from both ends of the floor, in off the doors; the last the smallest
+      waves: [[at('gearspider', 26, 23), at('clocksoldier', 84, 20)], [at('clocksoldier', 78, 20), at('caseclock', 24, 23), at('gearspider', 86, 20)], [at('clocksoldier', 82, 20), at('gearspider', 28, 23)]] };   // from the west floor and down off the winding floor; the last the smallest
     r.plateHand = { '0,0': [], '1,0': [], '2,0': [] };
   },
   // The Weights' Pit: the great weights come down the height of it, past the gallery where the relic's door is; the
@@ -403,6 +406,7 @@ export function planClock({ relink, join }) {
   relink('clock_6r', 'clock_6s', { hx: 24 });
   relink('clock_6s', 'clock_6t', { hx: 29 });
   relink('clock_6t', 'clock_ct', { fa: 15 });   // the secret's door on its corbel over the first floor
+  relink('clock_72', 'clock_75', { fa: 19 });   // the pendulum pit's door on its sill in the regulators' hall
   relink('clock_6u', 'clock_74', { hx: 19 });
   relink('clock_74', 'clock_77', { hx: 20 });
   relink('clock_6x', 'clock_77', { hx: 30 });
