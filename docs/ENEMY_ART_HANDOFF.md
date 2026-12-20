@@ -1164,3 +1164,93 @@ Reviews: the critics' rounds for this set are run by the lead after this commit 
 Known open items: the Bubbling Ooze still reads partly as stone; the Shambling Cap's face is small under the brim at 1x;
 the Candelabrum's fall leaves its legs at odd angles; the Chattering Skull's jaw is mostly hidden when shut. The Skull
 Pillar was triaged in but left for the next set (its pack's shared `bon` tag).
+
+## The beasts, oozes and haunted things, set 2 · Vault Spider, Rot Carpet, Flying Folio, Eagle Lectern, Longcase Clock, Armoire, Spark Coil, Ribcage Cur, Gazing Ooze, Bloated Head · 20 December 2026
+
+The next ten of the triage in route order (Undercroft, Royal Chapel, Long Library, Laboratory, Ossuary), redrawn on their
+rigs with the same kit (`_craft.mjs`): clips, frame counts, durations, hit frames, boxes, events, missile release points
+and root motion are unchanged. None of the ten turned out already good, so the reserve list (`boneserpent`, `lamprey`,
+`stormeel`, `furnace`, `bombard`, `turret`, `lanternbat`) is untouched and is the next set.
+
+- Vault Spider (`insects.mjs`): two views. On its thread it hangs head down seen from behind, as one sees a spider let
+  down from a vault: a bone-white death's head on the round abdomen faces him, the carapace under it is waisted off
+  with a separation line, its eight ember eyes (a big pair, a dim row) at the bottom edge, two chelicerae with a fang
+  each that spread to bite, the palps, and eight legs in a star, each a femur out to a lit knee and the rest bent on
+  toward its end. The whole body is raised so the fangs stay above the clip row at the lowest drop (the thread still ends
+  inside the abdomen at every height). On the floor it is side on: the abdomen raised behind the waist with the skull on
+  its flank, the knees standing high (femur a third of the leg), the near hind legs passing under the swell of the
+  abdomen, the far legs a step darker. The walk is the alternating tetrapod: each foot planted for two frames and drawn
+  4.4 px further back on the second (the clip's speed 1.1 x 4 ticks), swung in the air on the other two. The ground bite
+  rears and lifts the first two pairs over its head with the fangs bared (the tell); it dies rolled on its back with its
+  legs folded over it like a shut hand.
+- Rot Carpet (`_ooze.mjs`): a lumpy mat of rot with a velvet nap along its back, dark wet rot patches, clumps of pin
+  mould (pale spore heads on hair stalks) standing out along the outside of its curve; it creeps by a ripple run from
+  its tail. The attack is a curling wave: the centre line is a spline through control points blended from lying flat,
+  to risen (the back slope, the crest, the lip pitched forward and hooked back under), to thrown down forward over him;
+  hyphae hang from under the lip, spores burst as it breaks. Dead, it shrivels flat and its spore heads go dark.
+- Gazing Ooze (`_ooze.mjs`): a slumped heap of murky bile (lobed, a sag, a skirt on the flags, kept a step darker than
+  the hero) with the eyes of the dead hanging in it, dimmed by the gel; the great eye has come up through its front, a
+  wet ball in a lid of gel, veined, its iris pushed toward where it aims (the three attack clips aim level, up a little,
+  up steeply), kindling with the gel round it and narrowing its pupil to a slit; the heap kicks back on the release.
+- Flying Folio, Eagle Lectern, Longcase Clock, Armoire (`_furniture.mjs`, imported by `mimics.mjs`): flat work is laid in
+  hard faces (`face()`: one tone per face by which way it looks, raised fields lit on their upper and right edges,
+  sunk mouldings the other way, grain in streaks of three pixels or more); turned and cast work (knops, finials, the
+  orb, the eagle, the bob) is modelled. The folio is blue morocco on boards with a gilt fillet, a lozenge and brass
+  corners, its far board showing a marbled endpaper, the leaves cream with gilt edges, a red marker; spread flat open
+  (the snap's tell) its facing pages show script and an inked eye. The lectern is a cast brass eagle on an orb over a
+  turned column (knop, shaft, collar, urn) and a stepped base on lion's paws, the open book across its wings, a gold
+  hooked beak under a heavy brow. The clock is figured mahogany turned a little toward him (its shadowed side to the
+  left): plinth on bracket feet with a fielded panel, the trunk door glazed over the bob, a hood with brass-capped
+  columns, a swan-neck pediment and finial, the dial in a brass bezel with a moon in the arch and the hands set at ten
+  to two as brows over two red eyes; open, the pendulum comes out as a crescent blade. The armoire has a moulded
+  cornice and a carved cresting, two doors of two fielded panels each, brass escutcheons, a drawer in the plinth, bun
+  feet and its lit side running back; open, the leaves swing out narrowing on a dark of hangers and eyes.
+- Spark Coil (`constructs.mjs`): a Tesla coil that walks: three jointed iron legs with brass knee pins under a riveted
+  drum (a port shows the spark gap's blue), porcelain insulators, copper wound close on its former between brass
+  flanges (a turn of wire a row), and a polished brass toroid with its hole on top. The charge crawls down the coil in
+  arcs (white core, blue glow) and goes to the floor ahead in one bolt; idle, sparks play on the toroid's rim. It walks
+  one leg a frame (back, far, front, then all stand), the planted feet drawn 2.5 px further back each frame (the adv).
+- Ribcage Cur (`bones.mjs`): a hound's skeleton wired as an anatomist would: a canine skull (crest, a deep orbit with
+  the ember in it, the zygomatic arch, the muzzle with its fangs) over a mandible hinged on its own, four cervicals, a
+  spine whose processes stand tall at the withers and lean forward over the loins, five near ribs arched back to the
+  breastbone with the dark between them and four far ribs a step darker, the pelvis's blade, a whip of caudals; forelegs
+  of scapula, humerus, radius, pastern and toes, hind legs of femur, tibia, the hock with its point, metatarsus and toes.
+  It now dies into a heap of its own bones (its ribs, the spine in a row, the long bones, the skull on its side with
+  the ember going out) instead of the shared human heap.
+- Bloated Head (`heads.mjs`): a drowned man's head turned three-quarters to him: grey-green and blotched, the eyes buried
+  in puffed lids under a lit brow, a bulbous nose standing out of the profile, swollen blue lips, a puffed ear, wet
+  strands plastered over the crown and hanging behind, a torn stump with a vertebra, a hanging vein and a drip. The
+  cheeks fill past the jaw (the tell) and burst open on the bile; dying, it swells and bursts.
+
+What this pass learned:
+
+- Frame names. The heads, mimics and bones packs name frames from one counter for the whole pack (`Pack.put`, content
+  de-duplicated), so a repainted kind takes exactly as many names as its old painter did: `NAMES` pins it (mimics:
+  folio 14, armoire 15, caseclock 18, lectern 21; heads: spithead 14; bones: bonehound 23, a new pin with the same
+  guard). The cur's old death reused two frames of the shared bone heap; its own heap needs two names, so its leap and
+  land now settle on its idle drawing (the same pose, so the same frame), which keeps it at 23.
+- A view per job. A spider on its thread reads from behind (the mark, the star of legs) and on the floor side on; the
+  two views never share a frame, so nothing pops within a clip. Keep the hanging body above the clip row at the lowest
+  `cy` its clips use, and the abdomen over the point where the game's thread ends.
+- In side view a big abdomen hides the near hind femurs: draw those legs under it, not over, or they cut across the
+  mark on its flank.
+- Flat furniture wants faces, not domes: `model()` on a door gives a pillow. `face()` in `_furniture.mjs` lays a face in
+  one tone with lit and shadowed edges by neighbour test, which survives the tilt of a hop.
+- `foe_sheets.mjs` reads every kind's `idle` clip; the spider has none (`hang`, `idleG`), so its sheets were made with a
+  copy that falls back to the first clip.
+
+```sh
+node tools/check_enemy_art.mjs c005438 spider mold folio lectern caseclock armoire coil bonehound eyeooze spithead
+```
+
+The check covers 10 kinds, 69 clips, 263 timeline entries and 2082 unchanged frame keys; the six atlases stay under
+2048 px (insects 1023 x 357, slimes 1023 x 294, mimics 1022 x 442, constructs 2046 x 463, bones 2044 x 570, heads 1018 x
+248). `check_enemy_techniques` reports 158 fighters and 474 sequences; `check_foe_nav` on the walking kinds of the set
+(mold, coil, bonehound, eyeooze: the spider hangs from the ceiling and the furniture is skipped as mimics) reports the
+same single failure as the base (mold plat). Live shots in undercroft_q, undercroft_r, stacks_1t, chapel_1b, stacks_24,
+stacks_1z, lab_2l, ossuary_3n and ossuary_3o, and phone-sized ones in undercroft_q and stacks_1t, report no console
+errors.
+
+Reviews: the critics' rounds for this set are run by the lead after this commit. Known open items: the cur's ribcage
+is busy at 1x; the lectern's raised wing in the preach reads as a leaf; the armoire's open leaves are thin; the spider's
+side walk bunches its front legs into a comb.

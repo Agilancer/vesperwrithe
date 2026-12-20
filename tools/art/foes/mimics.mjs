@@ -8,6 +8,7 @@ import os from 'node:os';
 import { Pack, Frame, ribbon, add, clamp, lerp, hash, bayer, INK, ENV, ZOMBIE, HERO, GORE, FD, tone, lit, bar, ball, slab, dot, dissolve, kf, unit, perp, rot, headings, puff, flame, LIGHT } from './_dead.mjs';
 import { shatter, cracks, tongue } from './heads.mjs';
 import { model, shape, taper, stamp, despeckle } from './_craft.mjs';
+import { folio, lectern, clock, armoire } from './_furniture.mjs';
 
 const WD = ENV.wood, IR = ENV.iron, GO = ENV.gold, EB = FD.ebony, PA = FD.parch, PO = FD.porcelain, GZ = FD.gaze, FL = ENV.flame, BR = ENV.bronze, CP = ENV.carpet, GL = ENV.glass, WX = ENV.wax, ST = HERO.steel;
 const R2 = (q, c, deg) => add(c, rot([q[0] - c[0], q[1] - c[1]], deg));
@@ -44,20 +45,7 @@ function chest(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Flying Folio
-// a book flying on its covers: spine below, covers spread in a V, pages fanned between, a bookmark trailing.
-// p.wa (degrees each cover stands off the upright: small = shut), p.R (cover ramp), p.loose (death: pages scattering)
-function folio(p) {
-  const F = new Frame(52, 48, 26, 40), T = (q) => F.P(q), sp = [0, -9], wa = p.wa ?? 50, R = p.R || FD.bookB, D = [-5, -7], L0 = 16;
-  const cover = (L, sgn, far) => { const u = rot([0, -1], sgn * wa), a = T(sp), b = T(add(sp, u, L0)); const pts = [a, b, add(b, D), add(a, D)]; L.poly(pts, (x, y) => R[far ? 1 : (x + y) % 9 === 0 ? 2 : 3]); L.line(rnd(b[0]), rnd(b[1]), rnd(b[0] + D[0]), rnd(b[1] + D[1]), GO[far ? 2 : 4]); };
-  F.part((L) => { const a = T(add(sp, [1, 1])); ribbon(L, [a, add(a, [-3, 5 + (p.wv || 0)]), add(a, [-7, 8 - (p.wv || 0)])], [2, 2, 1.4], () => GZ[2]); });   // the bookmark
-  F.part((L) => cover(L, -1, true), { sep: INK });
-  // the page fan: five leaves, white paper against the dark covers, a shadow line between each
-  F.part((L) => { for (let i = 1; i <= 5; i++) { const a = -wa + (i / 6) * wa * 2, u = rot([0, -1], a), s0 = T(add(sp, [1, 0])), b = T(add(add(sp, [1, 0]), u, L0 - 1)); L.poly([s0, b, add(b, [-4.4, -6.2]), add(s0, [-4.4, -6.2])], () => (i & 1 ? PA[5] : PA[4])); } }, { sep: PA[2] });
-  F.part((L) => cover(L, 1, false), { sep: INK });
-  F.part((L) => { const a = T(sp); bar(L, a, add(a, D), 2.8, R, 2); });
-  done(F); if (p.loose) { shatter(F, ...T([2, -16]), 6, p.loose, p.loose * 1.6, 23); dissolve(F.img, Math.min(0.8, p.loose / 14), 2, 5); }
-  return F;
-}
+// drawn in _furniture.mjs (the second pass): folio(p), p.wa (each board off the upright), p.wv, p.loose
 
 // ------------------------------------------------------------------------------------------------ Haunted Chair
 // a high-backed chair with a red seat, its crest carved with two eyeholes that glow. It walks on its legs; it rears
@@ -92,28 +80,7 @@ function chair(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Armoire
-// a tall black wardrobe on bun feet; its doors open on a dark full of eyes and coat-hangers. p.open (0..1), p.tilt
-// (the waddle, about one foot), p.fall (death: going over), p.split
-function armoire(p) {
-  const F = new Frame(76, 80, 38, 74), T = (q) => F.P(q), tl = p.tilt || 0, piv = [tl > 0 ? -12 : 12, 0], X = (q) => T(R2([q[0], q[1] - (p.lift || 0)], piv, -tl)), W = EB, o = p.open || 0;
-  F.part((L) => {
-    slab(L, [X([12, -54]), X([16, -56]), X([16, -4]), X([12, -2])], W, 1);                                                                   // its side
-    slab(L, [X([-12, -54]), X([12, -54]), X([12, -2]), X([-12, -2])], W, 2, { front: true });
-    L.poly([X([-14, -54]), X([14, -54]), X([16, -58]), X([-12, -60]), X([-16, -58])], () => W[4]); L.poly([X([-6, -60]), X([6, -60]), X([0, -64])], () => W[3]);   // crown
-    for (const x of [-10, 10]) { const f = X([x, -2]); L.ellipse(f[0], f[1] + 1, 2.4, 1.6, () => W[3]); }
-    if (o > 0) {
-      L.poly([X([-10.5, -52]), X([10.5, -52]), X([10.5, -6]), X([-10.5, -6])], () => INK);
-      bar(L, X([-9, -48]), X([9, -48]), 1, IR, 2); for (const x of [-5, 0, 5]) { const h = X([x, -47]); L.line(rnd(h[0]), rnd(h[1]), rnd(h[0] - 3), rnd(h[1] + 3), IR[3]); L.line(rnd(h[0]), rnd(h[1]), rnd(h[0] + 3), rnd(h[1] + 3), IR[3]); }
-      eyes(L, X([-3, -30]), X([3, -30])); eyes(L, X([-6, -18]), X([-2, -18]), o > 0.6 ? 1 : 0);
-    }
-    for (const sd of [-1, 1]) { // the doors: a full panel shut, a narrowing one as each swings to us
-      const hx = sd * 11, w = 10.5 * (1 - o) + 1.4, x0 = hx, x1 = hx - sd * w, a = Math.min(x0, x1), b = Math.max(x0, x1), out = o * 3 * sd;
-      slab(L, [X([a + (sd < 0 ? 0 : out), -52]), X([b + (sd > 0 ? 0 : out), -52]), X([b + (sd > 0 ? 0 : out), -6]), X([a + (sd < 0 ? 0 : out), -6])], W, o > 0.2 ? 3 : 2, { front: true });
-      if (o < 0.5) { slab(L, [X([a + 2, -48]), X([b - 2, -48]), X([b - 2, -32]), X([a + 2, -32])], W, 1); slab(L, [X([a + 2, -26]), X([b - 2, -26]), X([b - 2, -10]), X([a + 2, -10])], W, 1); dot(L, X([hx - sd * (w - 2), -29]), GO[4], 1, 2); }
-    }
-  }, { sep: INK, sepAll: true });
-  done(F); if (p.split) shatter(F, ...X([0, -28]), 6, p.split, p.split * 1.3, 27); return F;
-}
+// drawn in _furniture.mjs (the second pass): armoire(p), p.open, p.tilt, p.lift, p.split
 
 // ------------------------------------------------------------------------------------------------ the Portrait
 // a gilt-framed portrait of a gaunt old lord, hung on the wall well above a man's head; his eyes follow you and his
@@ -195,29 +162,7 @@ function candelabrum(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Longcase Clock
-// a grandfather clock: plinth, trunk with a glass door on its pendulum, a hood with a white dial whose hands scowl.
-// p.door (0..1 open), p.pa (the pendulum's swing, degrees forward of hanging; it comes out when the door is open),
-// p.tilt (the hop), p.lift, p.split
-function clock(p) {
-  const F = new Frame(96, 88, 40, 80), T = (q) => F.P(q), tl = p.tilt || 0, piv = [tl > 0 ? -8 : 8, 0], X = (q) => T(R2([q[0], q[1] - (p.lift || 0)], piv, -tl)), W = WD, pv = [0, -46];
-  const pend = (L) => { const u = rot([0, 1], -(p.pa || 0)), a = X(pv), b = add(a, rot(u, -tl), p.door > 0.5 ? 34 : 22); bar(L, a, b, 1.4, BR, 4); ball(L, b[0], b[1], 4, 4, BR, { lo: 2 }); if (p.door > 0.5) { const n = perp(rot(u, -tl)); L.poly([add(b, n, -5), add(add(b, n, -3), rot(u, -tl), 4), add(add(b, n, 3), rot(u, -tl), 4), add(b, n, 5)], () => ST[3]); } };
-  F.part((L) => {
-    slab(L, [X([-9, -12]), X([9, -12]), X([9, 0]), X([-9, 0])], W, 2, { front: true });
-    slab(L, [X([-6.5, -46]), X([6.5, -46]), X([6.5, -12]), X([-6.5, -12])], W, 3, { front: true });
-    L.poly([X([-4.5, -42]), X([4.5, -42]), X([4.5, -16]), X([-4.5, -16])], () => INK);
-  }, { sep: INK, sepAll: true });
-  F.part(pend);
-  F.part((L) => {
-    if ((p.door || 0) < 0.5) L.poly([X([-4.5, -42]), X([4.5, -42]), X([4.5, -16]), X([-4.5, -16])], (x, y) => ((x + y) % 5 === 0 ? GL[4] : 0));
-    else slab(L, [X([6.5, -42]), X([11, -40]), X([11, -18]), X([6.5, -16])], W, 4);
-    slab(L, [X([-9, -62]), X([9, -62]), X([9, -46]), X([-9, -46])], W, 3, { front: true }); L.poly([X([-10, -62]), X([10, -62]), X([6, -67]), X([0, -69]), X([-6, -67])], () => W[4]);
-    const c = X([0, -54]); L.ellipse(c[0], c[1], 6, 6, (x, y, u, v) => (u * u + v * v > 0.8 ? GO[3] : PO[4]));
-    for (let i = 0; i < 12; i++) { const q = add(c, rot([0, -4.4], i * 30)); if (i % 3 === 0) dot(L, q, INK); }
-    L.line(rnd(c[0] - 3.4), rnd(c[1] - 2.6), rnd(c[0] - 0.6), rnd(c[1] - 1), INK); L.line(rnd(c[0] + 3.4), rnd(c[1] - 2.6), rnd(c[0] + 0.6), rnd(c[1] - 1), INK);   // hands at ten to two: a scowl
-    eyes(L, [c[0] - 2.2, c[1] + 0.6], [c[0] + 2.2, c[1] + 0.6], p.glow ?? 1);
-  }, { sep: INK, sepAll: true });
-  done(F); if (p.split) shatter(F, ...X([0, -36]), 6, p.split, p.split * 1.3, 31); return F;
-}
+// drawn in _furniture.mjs (the second pass): clock(p), p.door, p.pa, p.tilt, p.lift, p.glow, p.split
 
 // ------------------------------------------------------------------------------------------------ Cheval Glass
 // a tall oval mirror swung between two posts; a pale face in the glass. p.cr (cracks, alight), p.empty (the glass
@@ -272,25 +217,7 @@ function rack(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Eagle Lectern
-// a brass eagle on a pillar, the great book open on its back between its wings; it hops on its foot. It throws back
-// its head and spreads its wings and the pages fly; close, it pecks. p.wing (spread), p.head (deg, + back), p.peck,
-// p.tilt, p.lift, p.split
-function lectern(p) {
-  const F = new Frame(72, 80, 36, 72), T = (q) => F.P(q), tl = p.tilt || 0, X = (q) => T(R2([q[0], q[1] - (p.lift || 0)], [0, 0], -tl)), B = BR, wg = p.wing || 0, pk = p.peck || 0;
-  F.part((L) => { // the far wing
-    const s = X([-2, -42]); ribbon(L, [s, X([-8 - wg * 4, -48 - wg * 8]), X([-14 - wg * 6, -46 - wg * 12])], [5, 4, 1.4], (ss) => B[ss > 0 ? 2 : 1]);
-  });
-  F.part((L) => {
-    ribbon(L, [X([-8, 0]), X([0, -3]), X([8, 0])], [2.4, 3.4, 2.4], () => B[3]); bar(L, X([0, -2]), X([0, -34]), 3.4, B, 3); ball(L, ...X([0, -18]), 3, 2.2, B, { lo: 2 });
-    ball(L, ...X([1, -40]), 6, 5, B, { lo: 1 });                                                                                     // the body
-    const nk = X([5, -43]), hd = add(nk, rot([3, -5], -(p.head || 0) + pk * 30), 1); ribbon(L, [X([3, -40]), nk, hd], [4, 3.4, 3], (s, u, x, y, nx, ny) => tone(B, lit(s, nx, ny) * 0.9 + 0.1));
-    ball(L, hd[0], hd[1], 2.8, 2.6, B, { lo: 2 }); const bk = add(hd, rot([4.2, 1.4], -(p.head || 0) + pk * 30), 1); ribbon(L, [add(hd, rot([1.6, 0], -(p.head || 0) + pk * 30), 1), bk], [2.4, 0.6], () => GO[3]); dot(L, add(hd, [0.6, -0.8]), GZ[4]);
-    const bo = X([-3, -47]); L.poly([[bo[0] - 7, bo[1] + 1], [bo[0], bo[1] - 1 - wg], [bo[0] + 7, bo[1] + 2], [bo[0] + 6, bo[1] + 3], [bo[0], bo[1] + 1], [bo[0] - 6, bo[1] + 2]], (x, y) => PA[((x >> 1) + y) % 4 === 0 ? 3 : 4]);   // the book
-    L.rect(rnd(bo[0] - 7), rnd(bo[1] + 2), 14, 1, FD.hood[3]);
-  }, { sep: INK, sepAll: true });
-  F.part((L) => { const s = X([0, -41]); ribbon(L, [s, X([-6 - wg * 3, -44 - wg * 9]), X([-13 - wg * 5, -40 - wg * 14])], [5.4, 4.4, 1.4], (ss, u) => B[ss > 0.3 ? 4 : (u | 0) % 4 === 0 ? 2 : 3]); }, { sep: INK });
-  done(F); if (p.split) shatter(F, ...X([0, -30]), 5, p.split, p.split * 1.3, 39); return F;
-}
+// drawn in _furniture.mjs (the second pass): lectern(p), p.wing, p.head, p.peck, p.tilt, p.lift, p.split
 
 // ------------------------------------------------------------------------------------------------ Chandelier
 // an iron ring of candles; hanging, its arms curl up round its hub; dropped, the arms become legs and it scuttles,
@@ -435,8 +362,8 @@ const KINDS = {
 };
 
 // ------------------------------------------------------------------------------------------------ bake
-export const CRAFTED = ['candelabrum'];
-const NAMES = { candelabrum: 19 };   // the frame names the first painter's candelabrum took
+export const CRAFTED = ['candelabrum', 'folio', 'armoire', 'caseclock', 'lectern'];
+const NAMES = { candelabrum: 19, folio: 14, armoire: 15, caseclock: 18, lectern: 21 };   // the frame names the first painters took
 export function bake(only = null) {
   const pack = new Pack('foe_mimics');
   for (const [id, K] of Object.entries(KINDS)) {

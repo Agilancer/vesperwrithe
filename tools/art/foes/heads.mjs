@@ -163,22 +163,60 @@ function bell(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Bloated Head
-// a drowned man's head swollen to bursting, sick green, the neck a rag; p.puff swells the cheeks, p.gape opens the
-// mouth, p.bob, p.burst (death: in pieces), p.swell (death: the moment before)
+// A drowned man's head, swollen to bursting and floating at the height of a man's: grey-green and marbled with the dark
+// of the veins under the skin, the eyes buried in puffed lids, a broad flat nose, the lips swollen and blue, a few wet
+// strands of hair plastered over the crown, a puffed ear; under it the neck ends in a torn stump, ragged flesh and a
+// vertebra and a hanging vein, dripping. It fills its cheeks (the tell), they swell past the jaw, and the lips burst
+// open on a gob of bile. Dying, it swells past bearing and bursts. Drawn with the craft (_craft.mjs): the head is one
+// outline (cranium, the cheek, the jowl, the chin) that the puff pushes out, modelled in the drowned flesh; the face is
+// laid on it in hand-pixelled stamps. p.puff (the cheeks), p.gape (the mouth), p.bob, p.swell (dying), p.burst
+const FLESH = ZOMBIE.flesh, VEIN = FD.rosy;
 function bloated(p) {
-  const F = new Frame(60, 56, 30, 50), T = (q) => F.P(q), c = [0, -18 + (p.bob || 0)], pf = (p.puff || 0) + (p.swell || 0) * 1.5, R = ZOMBIE.flesh, G = GORE.blood;
-  F.part((L) => { const n = T([-1, c[1] + 9]); for (const [dx, ln, w] of [[-2, 7, 2.4], [0.5, 9, 2], [2.4, 6, 1.6]]) ribbon(L, [add(n, [dx, -1]), add(n, [dx - 0.6, ln * 0.6]), add(n, [dx + 0.4, ln])], [w, w * 0.8, 0.8], (s) => (s > 0.3 ? G[3] : G[1])); });
+  const F = new Frame(60, 56, 30, 50), R = FLESH, G = GORE.blood, pf = (p.puff || 0) * 0.6 + (p.swell || 0) * 0.9, gp = p.gape || 0;
+  const C0 = [0, -19 + (p.bob || 0)], at = (q) => F.P(add(C0, q)), on = (m) => (x, y) => m.a(x, y);
+  // the torn neck: ragged flesh round a vertebra, a vein and a tendon hanging, a drip of blood
   F.part((L) => {
-    ball(L, ...T(c), 10 + pf * 0.6, 9.6 + pf * 0.4, R);
-    ball(L, ...T([c[0] + 5.6 + pf * 0.4, c[1] + 2.4]), 4 + pf, 3.6 + pf * 0.8, R, { lo: 1 });                   // the cheek
-    L.rect(rnd(T([c[0] + 5.4, c[1] - 3.2])[0]), rnd(T([c[0] + 5.4, c[1] - 3.2])[1]), 3, 1, INK);               // the eye, squeezed to a slit
-    dot(L, T([c[0] + 5.2, c[1] - 4.4]), R[1], 4, 1);
-    const m = T([c[0] + 9.6 + pf * 0.6, c[1] + 3]); if (p.gape) { L.ellipse(m[0] - 1, m[1], 2.4, 1.6 + p.gape, () => INK); dot(L, [m[0] - 2, m[1] - 1], FD.bile[4], 2, 1); } else { L.ellipse(m[0], m[1], 1.6, 1.4, () => R[1]); dot(L, [m[0], m[1] - 1], FD.rosy[2]); }
-    dot(L, T([c[0] - 2.6, c[1] + 0.4]), R[1], 2, 3);                                                          // the ear
-    for (const [x0, y0, x1, y1] of [[-6, -6, -3, -4], [-4, 2, -1, 4]]) L.line(rnd(T([c[0] + x0, c[1] + y0])[0]), rnd(T([c[0] + x0, c[1] + y0])[1]), rnd(T([c[0] + x1, c[1] + y1])[0]), rnd(T([c[0] + x1, c[1] + y1])[1]), FD.rosy[1]);   // veins
-    for (const dx of [-4, -1, 2]) { const h = T([c[0] + dx, c[1] - 9.4]); L.line(rnd(h[0]), rnd(h[1]), rnd(h[0] - 3), rnd(h[1] - 2 + (dx & 1)), ZOMBIE.hair[2]); }
+    const st = shape(L, [[-4.6, 7.4], [3.6, 8.2], [4.4, 10.4], [2.6, 12.2], [1, 11.2], [-0.4, 13], [-2, 11.6], [-3.6, 12.6], [-5, 10.4]].map(at));
+    model(L, st, G, { depth: 0.6, lo: 1, hi: 3, blur: 0, amb: 0.3 });
+    stamp(L, ['bb', 'bB'], { b: FD.boneOld[3], B: FD.boneOld[4] }, at([-1.2, 10.4]), [0, 0]);
+    trace(L, [at([1.6, 11.6]), at([2.2, 14]), at([1.6, 16.4])], G[2]);
+    trace(L, [at([-3, 12]), at([-3.4, 14.6])], FLESH[1]);
+    if (!p.burst) stamp(L, ['d', 'D'], { d: G[2], D: G[3] }, at([0.6, 18.2 - (p.bob || 0) * 0.5]), [0, 0]);
+  }, { sep: INK });
+  // the head
+  F.part((L) => {
+    const cheek = 2.2 + pf * 2.2, jowl = 1.6 + pf * 1.4;
+    const pts = [[-10.4, -1], [-9.4, -6.6], [-5.8, -10.4], [0, -11.6], [5.4, -10.2], [8.8, -7], [10, -3.4], [10.8 + cheek * 0.3, -0.6], [10.6 + cheek * 0.8, 2.6], [9 + cheek * 0.9, 5.8 + jowl * 0.4], [5.2 + cheek * 0.3, 8.2 + jowl * 0.5], [0.4, 8.8 + jowl * 0.4], [-5.4, 7.4], [-9, 4]];
+    const m = shape(L, pts.map(at));
+    const res = model(L, m, R, { depth: 0.95, lo: 1, hi: 4, gamma: 1, rim: 1, rimW: 1.1, blur: 2, amb: 0.25 });
+    // the marbling: dark blotches under the skin on the shadowed side and over the crown
+    for (const [x, y, g] of [[-7.4, 1.6, ['bb.', '.bb']], [-5, -6.6, ['.bb', 'bb.']], [-1.6, 4.6, ['bb', 'b.']], [-8.6, -3, ['b', 'b']]]) stamp(L, g, { b: R[2] }, at([x, y]), [0, 0], { only: (x2, y2) => m.a(x2, y2) && res.f.d(x2, y2) > 1.2 });
+    for (const [x, y] of [[-3.4, -8.2], [-8, 4]]) stamp(L, ['vv'], { v: VEIN[1] }, at([x, y]), [0, 0], { only: (x2, y2) => m.a(x2, y2) && res.f.d(x2, y2) > 1.2 });
+    // the ear, puffed, at the back of the jaw
+    const ear = shape(L, [[-3.8, -1.6], [-1.8, -2.8], [-0.8, -0.4], [-1.6, 2.4], [-3.4, 2]].map(at));
+    model(L, ear, R, { depth: 0.7, lo: 1, hi: 4, blur: 0, rim: 1 });
+    stamp(L, ['k', 'k'], { k: R[1] }, at([-2.2, -0.6]), [0, 0], { only: on(ear) });
+    // the face turned three-quarters to him: the brow ridge, the near eye buried in its puffed lids (a dark slit under a
+    // swollen fold lit along its top), the far eye narrower beyond the nose
+    trace(L, [at([3.4, -6.4]), at([8.4, -6.2])], R[4], { only: on(m) });
+    stamp(L, ['.LLL.', 'LLLLL', 'sKKKs', '.sss.'], { L: R[4], s: R[2], K: INK }, at([6.6, -4.6]), [2, 1], { only: on(m) });
+    stamp(L, ['LL.', 'KKs', 'ss.'], { L: R[3], s: R[2], K: INK }, at([1.8, -4.2]), [1, 1], { only: on(m) });
+    // the broad flat nose between them, its nostrils dark
+    const nose = shape(L, [[8.4, -2.8], [10.6 + cheek * 0.3, -2], [11.6 + cheek * 0.3, 0], [10.6 + cheek * 0.3, 1.2], [8.6, 0.8]].map(at));
+    model(L, nose, R, { depth: 0.8, lo: 2, hi: 4, blur: 0, rim: 1, amb: 0.3 });
+    stamp(L, ['kk'], { k: R[1] }, at([9.6 + cheek * 0.3, 0.6]), [0, 0], { only: on(nose) });
+    // the mouth: swollen blue lips pursed shut, or burst open on the bile
+    const mo = at([7.6 + cheek * 0.6, 3.2 + jowl * 0.25]);
+    if (gp > 0.4) { const h = 1 + Math.round(gp); for (let y = 0; y < h + 1; y++) for (let x = -2; x <= 1; x++) if (!(y === 0 && (x === -2 || x === 1))) L.px(rnd(mo[0]) + x, rnd(mo[1]) + y, y === h ? FD.bile[3] : INK); stamp(L, ['vvvv'], { v: VEIN[2] }, [mo[0] - 2, mo[1] - 1], [0, 0]); stamp(L, ['.vv.'], { v: VEIN[1] }, [mo[0] - 2, mo[1] + h + 1], [0, 0]); stamp(L, ['bb'], { b: FD.bile[4] }, [mo[0] - 1, mo[1] + h], [0, 0]); }
+    else stamp(L, ['.vvv', 'vVVV', '.vvv'], { v: VEIN[2], V: VEIN[1] }, mo, [2, 1], { only: on(m) });
+    // the cheeks' sheen, stretched tight as they fill; the crown's wet glint
+    if (pf > 0.2) { stamp(L, ['hh', 'h.'], { h: R[4] }, at([5.6 + cheek * 0.7, 1.4]), [0, 0], { only: on(m) }); stamp(L, ['h', 'h'], { h: R[3] }, at([1.4, 1.6]), [0, 0], { only: on(m) }); }
+    if (res.peak) stamp(L, ['hh.', '.hh'], { h: R[4] }, res.peak, [1, 0], { only: (x, y) => m.a(x, y) && y < at([0, -5])[1] });
+    // the wet strands of hair plastered over the crown and hanging down behind, past the ear
+    for (const h of [[[-1, -11], [-5, -10], [-8.6, -7], [-10.6, -2], [-11, 3], [-10.4, 7.4]], [[2, -10.6], [-2.4, -9.6], [-6.6, -7.2], [-8.4, -3], [-8.6, 1.4]], [[-3, -10.4], [-7.4, -8.6], [-9.8, -5], [-12, 0.6], [-12.4, 5]]]) trace(L, h.map(at), ZOMBIE.hair[2], { only: (x, y) => !(ear.a(x, y)) });
+    despeckle(L, { keep: (c) => c === INK || c === ZOMBIE.hair[2] || c === FD.bile[4] });
   }, { sep: INK, sepAll: true });
-  done(F); if (p.burst) { shatter(F, ...T(c), 7, p.burst, p.burst * 1.2, 11); dissolve(F.img, Math.min(0.85, p.burst / 14), 2, 6); }
+  done(F); if (p.burst) { shatter(F, ...at([0, 0]), 7, p.burst, p.burst * 1.2, 11); dissolve(F.img, Math.min(0.85, p.burst / 14), 2, 6); }
   return F;
 }
 
@@ -500,8 +538,8 @@ const KINDS = {
 };
 
 // ------------------------------------------------------------------------------------------------ bake
-export const CRAFTED = ['chatterskull'];
-const NAMES = { chatterskull: 24 };   // the frame names the first painter's chattering skull took
+export const CRAFTED = ['spithead', 'chatterskull'];
+const NAMES = { spithead: 14, chatterskull: 24 };   // the frame names the first painters took
 export function bake(only = null) {
   const pack = new Pack('foe_heads');
   for (const [id, K] of Object.entries(KINDS)) {
