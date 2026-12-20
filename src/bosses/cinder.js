@@ -13,6 +13,7 @@
 // At half his life he reels and the tallow slides off him into a pool: what goes on is a charred frame with fire in
 // its cracks. He is quicker; he leaves burning drips where he walks; he throws five globs; his Smash sends fire
 // running along the floor both ways (jump it).
+import { lean } from './openings.js';
 import { zap, anchor, frameStart, stepBits, drawBits, burst } from './_phobos.js';
 
 const TT = 16, FIRE = ['#ffc23c', '#f47a18', '#fff3a8'], WAXC = ['#b8a48c', '#e2d6b6', '#7a6260'], SOOT = ['#141018', '#221c28', '#342c3c'], G_ = 0.3;
@@ -22,9 +23,9 @@ const LEDGES = [[8, 12, 4], [67, 71, 4], [14, 24, 8], [55, 65, 8], [33, 37, 4], 
 const HOLD_FRAME = 5, STRIKE_FRAME = 9;
 const CROWN = { anchor: 'wick', rate: 0.5, embers: 0.12, size: 2, cap: 20, at: [[0, -3, 3]] };
 const CHARRED = { anchor: 'skull', rate: 0.9, embers: 0.16, size: 3, cap: 32, at: [[0, -6, 5], [-22, 34, 10], [-34, 62, 10], [-12, 76, 12], [-44, 88, 8]] };
-export default {
+export default lean({
   area: 'cinder', id: 'cinder', name: 'The Burnt Chandler', remains: true,
-  hp: 135, atk: 9, def: 0, xp: 260, gold: [90, 160], w: 40, h: 220, armour: true, touch: 0.3,
+  hp: 800, atk: 7, def: 0, xp: 260, gold: [90, 160], w: 40, h: 220, armour: true, touch: 0,
   weak: ['ice'], resist: ['fire'], immune: [],
   // alight (src/flames.js): the wick in his crown, then the fire in the cracks of what is left; the remains are cold
   flame: (e) => (e.st === 'remains' ? null : e.ph === 2 && e.st !== 'melt' ? CHARRED : CROWN),
@@ -141,7 +142,7 @@ export default {
     if (tm > 64 && tm < 140 && tm % 10 === 0) burst(e.bits, e.x + F.rnd(-60, 60), e.fl - F.rnd(10, 40), 2, FIRE, { sx: 1, sy: 2, g: -0.05 });
     if (tm === 200) { e.st = 'remains'; e.remains = true; }
   },
-};
+}, { hide: 0.06, hug: 0.1, hugN: 150, atk: (e) => !/^(wait|intro|idle|walk|break|tear|melt|stride|doused|rstop|rset|dying|remains|roar)$/.test(e.st || 'idle') });
 
 function setBox(e) {
   if (e.st === 'dying' || e.st === 'remains') { e.box = [e.x - 50 + e.face * 40, e.fl - 50, 110, 50]; return; }
