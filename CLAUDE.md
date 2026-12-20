@@ -122,6 +122,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   onto like a one-way platform (DOWN + jump drops through); a *landing* (switchback flights) is climbed from its foot,
   and the flight he just came down is walked under to the next one. Never stop a flight short of its floor or stand
   a step at its foot.
+- **Arms and familiars** (`docs/ARMS.md`): 1100 weapons built by the grammar in `src/arms.js` (the first forging stays
+  byte-identical; `build2` the second; `upgrade` gives every one an affliction and most an art; `NAMED` the 57 signature
+  arms), twelve afflictions (`src/afflict.js`), nineteen UP+STRIKE arts (`src/techs.js`). Familiars level to 50 and learn
+  their moves as they grow (`src/famkin.js`, `src/familiars.js`); the sworn blades are weapons that fight on their own,
+  drawn at his forty angles (the `famarms` pack). `node tools/check_arms.mjs` must pass; look with
+  `tools/arms_sheets.mjs`, `tools/arts_sheets.mjs` and `tools/fam_sheets.mjs`.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

@@ -2,9 +2,13 @@
 // the grid at the angle it is wanted (never a rotated bitmap): h is the grip (where the fist closes), u runs hilt to
 // tip, n is the back of the blade (the edge, the axe's bit, the hammer's face are on -n). k scales lengths and q
 // thicknesses: 1 and 1 in the hand; the icons shrink k and keep the parts chunky (q) so they still read at 16 px.
-import { clamp, lerp } from './px.mjs';
+import { clamp, lerp, C } from './px.mjs';
 import { ribbon as rb, add, LIGHT, band } from './rig.mjs';
 import { HERO, ENV, ZOMBIE, ARMS } from './palette.mjs';
+import { AFF_RAMP, AFF_GEM } from '../../src/afframps.js';
+// an afflicted weapon is edged in its affliction's ramp and its runes burn in it (set while one weapon is painted)
+export const AFF = Object.fromEntries(Object.entries(AFF_RAMP).map(([k, r]) => [k, r.map(C)]));
+let E = null, CUR = null;
 
 const pick5 = (R, ix) => ix.map((i) => R[i]);
 export const METAL = {
@@ -30,7 +34,7 @@ function plate(L, pts, R, i = 2, edge = null) {
   let cx = 0, cy = 0; for (const p of pts) { cx += p[0]; cy += p[1]; } cx /= pts.length; cy /= pts.length;
   let rad = 0; for (const p of pts) rad = Math.max(rad, Math.hypot(p[0] - cx, p[1] - cy)); rad = rad || 1;
   L.poly(pts, (x, y) => { const v = lit(x + 0.5 - cx, y + 0.5 - cy) / rad; return R[clamp(i + (v > 0.28 ? 1 : v < -0.42 ? -1 : 0), 0, 4)]; });
-  if (edge) for (let k = 0; k + 1 < edge.length; k++) { const a = pts[edge[k]], b = pts[edge[k + 1]]; L.line(a[0] - 0.5, a[1] - 0.5, b[0] - 0.5, b[1] - 0.5, R[4]); }
+  if (edge) for (let k = 0; k + 1 < edge.length; k++) { const a = pts[edge[k]], b = pts[edge[k + 1]]; L.line(a[0] - 0.5, a[1] - 0.5, b[0] - 0.5, b[1] - 0.5, E ? E[3] : R[4]); }
 }
 // a blade: a centre line from `from` to `to` along u, widths by wf(t), the centre pushed along n by cf(t) (px)
 function blade(L, h, u, n, o) {
@@ -38,8 +42,9 @@ function blade(L, h, u, n, o) {
   for (let i = 0; i <= N; i++) { const t = i / N, d = lerp(o.from, o.to, t), rem = o.to - d; pts.push(P(h, u, n, d, o.cf ? o.cf(t) : 0)); const w0 = o.w * (o.wf ? o.wf(t) : 1); ws.push(Math.max(0.6, rem < o.tip ? lerp(o.point ?? 0.8, w0, rem / o.tip) : w0)); }
   rb(L, pts, ws, (s, uu, x, y, nx, ny) => {
     const t = uu / (o.to - o.from);
-    if (o.hamon) { const edge = -s > (o.hamon(t) ?? 0.4); if (edge) return R[4]; return s > 0.55 ? R[2] : R[3]; }
-    if (o.single) { if (s < -0.3) return R[4]; if (o.fuller && s > 0.05 && s < 0.55 && t < o.fuller) return R[1]; return s > 0.6 ? R[2] : R[3]; }
+    if (o.hamon) { const edge = -s > (o.hamon(t) ?? 0.4); if (edge) return E && s < -0.7 ? E[3] : R[4]; return s > 0.55 ? R[2] : R[3]; }
+    if (o.single) { if (s < -0.3) return E && s < -0.66 ? E[3] : R[4]; if (o.fuller && s > 0.05 && s < 0.55 && t < o.fuller) return E && t < o.fuller * 0.8 && Math.floor(uu) % 3 === 0 ? E[2] : R[1]; return s > 0.6 ? R[2] : R[3]; }
+    if (E && Math.abs(s) > 0.72 && t > 0.12) return E[lit(nx, ny) * s > 0 ? 4 : 3];   // the cutting edges in the affliction's light
     if (o.fuller && t < o.fuller) { if (o.twin ? Math.abs(Math.abs(s) - 0.4) < 0.16 : Math.abs(s) < 0.24) return R[1]; }
     if (o.ridge && Math.abs(s) < 0.2) return R[4];
     const l = lit(nx, ny) * s; return l > 0.1 ? R[4] : l < -0.1 ? R[o.dark ?? 2] : R[3];
@@ -116,10 +121,10 @@ function guard(L, kind, h, u, n, at, q, R, gemR) {
   }
   if (gemR) knob(L, G(0, 0), 0.9 * q, gemR, 3);
 }
-const gemOf = (p) => GEM[p.gem] || GEM[{ fire: 'ruby', ice: 'sapphire', storm: 'sapphire', holy: 'pearl', dark: 'jet', blood: 'ruby', wind: 'emerald', earth: 'amber' }[p.el]] || GEM.ruby;
+const gemOf = (p) => GEM[p.gem] || (CUR && CUR.aff && GEM[AFF_GEM[CUR.aff]]) || GEM[{ fire: 'ruby', ice: 'sapphire', storm: 'sapphire', holy: 'pearl', dark: 'jet', blood: 'ruby', wind: 'emerald', earth: 'amber' }[p.el]] || GEM.ruby;
 // runes and inlay along a blade: a dotted line of the trim colour down the middle, or a line, or a stone at the base
 function inlay(L, kind, h, u, n, from, to, R, gemR) {
-  if (kind === 'runes') for (let d = from + 2; d < lerp(from, to, 0.5); d += 2) L.px(...P(h, u, n, d, 0), R[4]);
+  if (kind === 'runes') for (let d = from + 2; d < lerp(from, to, E ? 0.72 : 0.5); d += 2) { L.px(...P(h, u, n, d, 0), E ? E[(d | 0) % 4 < 2 ? 4 : 3] : R[4]); if (E) L.px(...P(h, u, n, d + 1, 0), E[2]); }
   else if (kind === 'line') for (let d = from + 1.5; d < lerp(from, to, 0.6); d += 1) L.px(...P(h, u, n, d, 0), R[3]);
   else if (kind === 'gem') knob(L, P(h, u, n, from + 1.6, 0), 0.9, gemR, 3);
 }
@@ -144,6 +149,27 @@ function sword(L, w, h, u, n, k, q, o = {}) {
 }
 D.sword = (L, w, h, u, n, k, q) => sword(L, w, h, u, n, k, q);
 D.greatsword = (L, w, h, u, n, k, q) => sword(L, w, h, u, n, k, q, { grip: 9, gw: 2.3, gs: 1.3, wave: 1.2 });
+// colossal swords: the great sword's grammar at a giant's width, a longer grip and a heavier guard
+D.colossal = (L, w, h, u, n, k, q) => sword(L, w, h, u, n, k, q, { grip: 11, gw: 2.8, gs: 2.1, wave: 1.6 });
+// a gyre blade: two blades hooked back the same way round a hoop the hand goes through, so it turns like a wheel
+// in the air (never a short sword: its outline is a pinwheel). The guard names how hard the blades hook; the profile, fuller,
+// metal and trim are the sword grammar's own. In the hand the grip is h; in flight the hoop is the centre.
+const CROOK = { winged: 1.5, crescent: 2.7, disc: 1.1, quill: 0.7, up: 2.1, ring: 1.8, cross: 1.3, sguard: 2.4 };
+function gyre(L, w, h, u, n, k, q, len) {
+  const p = w.parts, M = METAL[p.metal] || METAL.steel, T = TRIM(p.trim), Wr = WRAP[p.wrap] || HERO.leather, pr = PROF[p.prof] || PROF.straight, bw = (p.w || 3) * 0.95 * q, crook = CROOK[p.guard] ?? 1.6, r = (p.guard === 'disc' ? 3.8 : 3.2) * q;
+  const fl = { none: 0, long: 0.6, twin: 0.5 }[p.fuller || 'none'] || 0;
+  for (const s of [1, -1]) {
+    const uu = [u[0] * s, u[1] * s], nn = [n[0] * s, n[1] * s], to = (s > 0 ? len : len * 0.74) * k;
+    blade(L, h, uu, nn, { from: r - 0.4 * q, to, w: bw, wf: pr.wf, cf: (t) => -crook * k * t * t * 2.4 + (pr.cf ? pr.cf(t) * q * 0.55 : 0), tip: Math.max(2, (pr.tip || 0.2) * to), point: (pr.point ?? 0.8) * q, R: M, single: true, fuller: fl });
+  }
+  // the hoop, in the trim, and the grip across it where the fingers close
+  const pts = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI * 2; pts.push(P(h, u, n, Math.cos(a) * r, Math.sin(a) * r)); }
+  for (let i = 0; i < 14; i++) rope(L, [pts[i], pts[i + 1]], [1.3 * q, 1.3 * q], T, 2);
+  bar(L, P(h, u, n, 0, -r + 0.6 * q), P(h, u, n, 0, r - 0.6 * q), 1.6 * q, Wr, 2);
+  if (p.guard === 'winged' || p.guard === 'quill') for (const s of [-1, 1]) rope(L, [P(h, u, n, 0, s * r), P(h, u, n, -1.6 * q, s * (r + 2.2 * q))], [1.4 * q, 0.8 * q], T, 3);
+  const gR = gemOf(p); if (gR) knob(L, P(h, u, n, r * 0.7, r * 0.7), 1 * q, gR, 3);
+}
+D.glaive = (L, w, h, u, n, k, q) => gyre(L, w, h, u, n, k, q, 15);
 D.sabre = (L, w, h, u, n, k, q) => {
   const p = w.parts, prof = { sabre: null, falchion: (t) => 1 + t * 0.45, scimitar: (t) => 0.9 + t * 0.35, cutlass: () => 1.2, messer: () => 1.1, yataghan: (t) => 1 - t * 0.2, shashka: () => 0.95, cleaver: (t) => 1.1 + t * 0.6 }[p.prof];
   const curve = p.prof === 'yataghan' ? -p.curve * 0.6 : p.prof === 'scimitar' ? p.curve * 1.4 : p.prof === 'cleaver' ? 1 : p.curve;
@@ -387,7 +413,42 @@ function thrownShape(L, w, c, u, n, s, spin = 0) {
   if (p.kind !== 'knife' && p.kind !== 'axe') { if (p.hub === 'boss') knob(L, c, 1.4 * s, T, 2); else if (p.hub === 'ring') { knob(L, c, 1.5 * s, T, 2); L.px(c[0], c[1], T[0]); } }
 }
 D.throw = (L, w, h, u, n, k, q) => thrownShape(L, w, P(h, u, n, 3.6 * q), u, n, q);
-export const flyFrame = (L, w, c, k) => thrownShape(L, w, c, [1, 0], [0, -1], 1, (k * Math.PI) / 2 / (w.parts.kind === 'crossblade' || w.parts.kind === 'star' ? Math.max(3, w.parts.arms) / 2 : 1));
+// javelins: a light spear, held at the balance
+D.javelin = (L, w, h, u, n, k, q) => D.spear(L, { ...w, reach: 30 }, h, u, n, k, q);
+// flasks: glass rasterised at the angle it is held (u runs base to neck), the liquid in its affliction's ramp
+const GLASS = ENV.glass, STOP = { cork: ARMS.ash, wax: ARMS.crimson, cloth: ARMS.linen, iron: HERO.iron, gold: HERO.gold };
+function flaskShape(L, w, c, u, n, s) {
+  const p = w.parts, Lq = AFF[w.aff] || AFF.burn, T = TRIM(p.trim), S = STOP[p.stopper] || ARMS.ash, nk = p.neck === 'long' ? 2.4 : 1.2;
+  const circ = (a, b, ca, r) => (a - ca) * (a - ca) + b * b <= r * r, ell = (a, b, ra, rb) => (a * a) / (ra * ra) + (b * b) / (rb * rb) <= 1;
+  const body = { round: [(a, b) => circ(a, b, 0, 3.4), 3.2], tall: [(a, b) => ell(a, b, 4.6, 2.5), 4.4], squat: [(a, b) => ell(a, b, 2.7, 4.1), 2.5], gourd: [(a, b) => circ(a, b, -1.3, 2.9) || circ(a, b, 2.3, 1.9), 4],
+    skull: [(a, b) => circ(a, b, 0.4, 3.3) || (a > -3.8 && a < -1.6 && Math.abs(b) < 2.1), 3.4], heart: [(a, b) => ((a - 0.9) ** 2 + (Math.abs(b) - 1.45) ** 2 <= 3.6) || (a <= 1 && a > -3.6 && Math.abs(b) <= (a + 3.6) * 0.72), 2.6],
+    vial: [(a, b) => Math.abs(b) <= 1.4 && a > -4.4 && a < 3.4 && (a > -3.6 || Math.abs(b) <= 0.8), 3.4] }[p.glass];
+  const [inBody, top] = body, lvl = p.glass === 'squat' ? 0.4 : p.glass === 'vial' ? 0.8 : 0.2, R = 9 * s;
+  const loc = (x, y) => { const dx = x + 0.5 - c[0], dy = y + 0.5 - c[1]; return [(dx * u[0] + dy * u[1]) / s, (dx * n[0] + dy * n[1]) / s]; };
+  L.fill(c[0] - R, c[1] - R, c[0] + R, c[1] + R, (x, y) => {
+    const [a, b] = loc(x, y);
+    if (a >= top + nk + 0.6 && a < top + nk + 2 && Math.abs(b) <= (p.stopper === 'cloth' ? 1.6 : 1.1)) return S[a > top + nk + 1.3 ? 3 : 2];                 // the stopper
+    if (a >= top + nk && a < top + nk + 0.6 && Math.abs(b) <= 1.5) return GLASS[3];                                                                      // the lip
+    if (a >= top - 0.4 && a < top + nk && Math.abs(b) <= 0.9) return b * LIGHT[0] > 0 ? GLASS[4] : GLASS[2];                                              // the neck
+    if (!inBody(a, b)) return 0;
+    if (p.glass === 'skull' && ((a - 0.6) ** 2 + (Math.abs(b) - 1.3) ** 2 < 0.7)) return GLASS[0];                                                       // the eyes
+    if (p.cage && (Math.abs(Math.abs(b) - 1.6) < 0.45 || Math.abs(a + 0.4) < 0.4)) return T[(a + b) > 0 ? 3 : 2];                                      // the cage
+    const rim = !inBody(a + 0.9, b) || !inBody(a, b + 0.9) || !inBody(a - 0.9, b) || !inBody(a, b - 0.9), hi = (a - top * 0.35) * 0.5 - b * 0.6 > 0.8 && a > -1;
+    if (a < top * lvl) return rim ? Lq[1] : hi ? Lq[4] : a < top * lvl - 2.2 ? Lq[2] : Lq[3];                                                            // the liquid
+    return rim ? GLASS[3] : hi ? GLASS[5] : GLASS[1];                                                                                                       // the glass above it
+  });
+}
+D.flask = (L, w, h, u, n, k, q) => flaskShape(L, w, P(h, u, n, 3 * q), u, n, q * 1.3);
+// the frames a thrown arm flies in: a gyre blade turning through eight, a javelin at three pitches, a flask tumbling through four
+export const flyCount = (w) => (w.type === 'glaive' ? 8 : w.type === 'javelin' ? 3 : w.parts.kind === 'knife' ? 1 : 4);
+export const flyBox = (w) => (w.type === 'javelin' ? [64, 28, 32, 14] : w.type === 'glaive' ? [48, 48, 24, 24] : [40, 40, 20, 20]);
+export const flyFrame = (L, w, c, k) => { E = w.aff && w.type !== 'flask' ? AFF[w.aff] : null; CUR = w; try { flyOne(L, w, c, k); } finally { E = null; CUR = null; } };
+function flyOne(L, w, c, k) {
+  if (w.type === 'glaive') { const a = (k * Math.PI * 2) / 8, u = [Math.cos(a), Math.sin(a)], n = [u[1], -u[0]]; return gyre(L, w, c, u, n, 1, 1, 13); }
+  if (w.type === 'javelin') { const a = [-0.28, 0, 0.28][k], u = [Math.cos(a), Math.sin(a)], n = [u[1], -u[0]]; return D.spear(L, { ...w, reach: 30 }, add(c, u, -8), u, n, 1, 1); }
+  if (w.type === 'flask') { const a = (k * Math.PI) / 2 + 0.5, u = [Math.cos(a), Math.sin(a)], n = [u[1], -u[0]]; return flaskShape(L, w, c, u, n, 1.3); }
+  return thrownShape(L, w, c, [1, 0], [0, -1], 1, (k * Math.PI) / 2 / (w.parts.kind === 'crossblade' || w.parts.kind === 'star' ? Math.max(3, w.parts.arms) / 2 : 1));
+}
 // pistols: barrel on u, the grip hanging on -n
 D.pistol = (L, w, h, u, n, k, q) => {
   const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.stock] || WOOD.wood, T = TRIM(p.trim), bl = { short: 7.4, long: 10.6, flared: 9 }[p.barrel] * k;
@@ -461,4 +522,27 @@ export function shotShape(L, w, c) {
   for (const o of [-1, 1]) { L.px(c[0] - l + 1, c[1] + o, F[3]); L.px(c[0] - l + 2, c[1] + o, F[2]); }
 }
 export const DRAW = D;
-export const drawArm = (L, w, h, u, n, k = 1, q = 1) => (D[w.type] || D.sword)(L, w, h, u, n, k, q);
+// a signature arm's own mark (w.mark, src/arms.js): one thing no other blade has, set where the outline shows it
+const MARK_FROM = { colossal: 6, greatsword: 5, katana: 3.5 };
+function mark(L, w, h, u, n, k, q) {
+  const M = METAL[w.parts.metal] || METAL.steel, T = TRIM(w.parts.trim), A = E || T, a = (MARK_FROM[w.type] || 3) * k, b = w.reach * k, at = (t) => a + (b - a) * t, bw = (w.parts.w || 3) * q * 0.5, big = w.type === 'colossal' ? 1.6 : w.type === 'greatsword' ? 1.3 : 1, Q = q * big;
+  switch (w.mark) {
+    case 'twin': blade(L, h, u, n, { from: at(0.12), to: at(0.86), w: 1.7 * Q, cf: () => -(bw + 2.6 * Q), tip: 4 * k, point: 0.6, R: M }); bar(L, P(h, u, n, at(0.12)), P(h, u, n, at(0.12), -(bw + 2.6 * Q)), 1.6 * Q, T, 2); break;
+    case 'crest': rope(L, [P(h, u, n, at(0.12), bw), P(h, u, n, at(0.28), bw + 3.4 * Q), P(h, u, n, at(0.42), bw + 2.4 * Q), P(h, u, n, at(0.52), bw)], [1.2 * Q, 2.2 * Q, 1.6 * Q, 0.7], A, 2); break;
+    case 'thorns': for (const t of [0.3, 0.5, 0.7]) rope(L, [P(h, u, n, at(t), bw), P(h, u, n, at(t) + 1.8 * Q, bw + 3.4 * Q)], [1.5 * Q, 0.6], E || M, 3); break;
+    case 'hook': rope(L, [P(h, u, n, at(0.74), -bw), P(h, u, n, at(0.7), -bw - 3.2 * Q), P(h, u, n, at(0.62), -bw - 3.6 * Q)], [1.7 * Q, 1.3 * Q, 0.6], M, 3); break;
+    case 'fork': for (const s of [-1, 1]) rope(L, [P(h, u, n, b - 6 * k, 0), P(h, u, n, b + 1.2 * Q, s * 2.8 * Q)], [1.5 * Q, 0.6], E || M, 3); break;
+    case 'crown': for (const s of [-1, 1]) for (const [o, l] of [[4.2, 3.6], [2.4, 2.4]]) rope(L, [P(h, u, n, a - 0.4 * k, s * o * Q), P(h, u, n, a + l * Q, s * (o + 0.4) * Q)], [1.4 * Q, 0.6], T, 3); break;
+    case 'halo': { const c = at(0.62), r = 4.4 * Q, pts = []; for (let i = 0; i <= 14; i++) { const t = (i / 14) * Math.PI * 2; pts.push(P(h, u, n, c + Math.cos(t) * r * 0.55, Math.sin(t) * r)); } for (let i = 0; i < 14; i++) rope(L, [pts[i], pts[i + 1]], [1.1 * Q, 1.1 * Q], A, 3); break; }
+    case 'wings': for (const s of [-1, 1]) { rope(L, [P(h, u, n, a, s * 2 * Q), P(h, u, n, a - 3 * Q, s * 6.4 * Q), P(h, u, n, a - 7 * Q, s * 7.2 * Q)], [1.8 * Q, 1.5 * Q, 0.6], E || ARMS.ivory, 3); rope(L, [P(h, u, n, a - 1 * Q, s * 3 * Q), P(h, u, n, a - 5 * Q, s * 5 * Q)], [1.2 * Q, 0.6], E || ARMS.ivory, 2); } break;
+    case 'eye': for (const s of [-1, 1]) knob(L, P(h, u, n, at(0.22), s * (bw + 1.4 * Q)), 1.4 * Q, T, 2); knob(L, P(h, u, n, at(0.22), 0), 1.3 * Q, gemOf(w.parts) || T, 3); break;
+    case 'chain': { const c0 = P(h, u, n, -4.6 * k); for (let i = 1; i <= 4; i++) { const c = [c0[0] - u[0] * 0.5 * i, c0[1] + 2.3 * i * Q]; knob(L, c, i === 4 ? 1.5 * Q : 0.9 * Q, i === 4 ? gemOf(w.parts) || T : T, 2); } break; }
+  }
+}
+export const drawArm = (L, w, h, u, n, k = 1, q = 1) => { E = w.aff && w.type !== 'flask' ? AFF[w.aff] : null; CUR = w; try { (D[w.type] || D.sword)(L, w, h, u, n, k, q); if (w.mark) mark(L, w, h, u, n, k, q); } finally { E = null; CUR = null; } };
+// a whip or chain on a hook, for its icon: the lash coiled beside the handle (the lash itself is drawn by the swing)
+export function coil(L, w, h, u, n, k) {
+  const chain = w.type === 'chain', R = chain ? METAL[w.parts.link] || METAL.steel : LASH[w.parts.lash] || HERO.leather, sl = (w.type === 'chain' ? 4 : w.parts.stocklen || 6) * k, c = P(h, u, n, sl + 4.2 * k, -3.4 * k);
+  for (const [r, d] of [[4.6, 0], [3.8, 0.9], [3, 1.8]]) { const pts = []; for (let i = 0; i <= 12; i++) { const t = (i / 12) * Math.PI * 2; pts.push([c[0] + Math.cos(t) * r * k + d * k, c[1] + Math.sin(t) * r * k * 0.8]); } for (let i = 0; i < 12; i++) rope(L, [pts[i], pts[i + 1]], [1.2 * k, 1.2 * k], R, chain && i & 1 ? 3 : 2); }
+  rope(L, [P(h, u, n, sl, 0), add(c, [0, 4 * k], 1)], [1.3 * k, 1.1 * k], R, 2);
+}
