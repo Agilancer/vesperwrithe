@@ -34,7 +34,7 @@ const patterns={
  chapel:['Folded veil','Votive spiral','Antiphon','air','pray',violet,
   a=>{a.aim(-.26,3.6,0,'coil');a.aim(.26,3.6,0,'coil')},
   a=>{a.rise(-46,0,3);a.drop(46,9,3);a.aim(0,3.7,16)},.85],
- cinder:['Wax crust','Molten spill','Split wick','light','flare',fire,
+ cinder:['Wax crust','Molten spill','Split wick','light',null,fire,
   a=>{a.lob(0,0,'skip');a.lob(72,20,'skip')},
   a=>{a.line(9,3.3,0,'wave');a.aim(-.22,3.8,19)}],
  clock:['Stopped time','Escapement','Counterweight','ranged','tickSet',gold,
