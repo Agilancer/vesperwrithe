@@ -9,6 +9,7 @@ import os from 'node:os';
 import { Pack, Frame, ribbon, dir, add, clamp, lerp, hash, INK, ENV, ZOMBIE, HERO, FD, WHITE,
   tone, lit, seg, bar, ball, spr, stamp, dot, sweep, clipFloor, body, gait, kf, unit, perp, rot, headings, puff, LIGHT } from './_dead.mjs';
 import { model, shape, taper, trace, despeckle, stamp as cstamp } from './_craft.mjs';
+import { pillarFrame, wyrmHead, wyrmBone, wyrmFall } from './_ossuary.mjs';
 
 const B = FD.bone, BO = FD.boneOld, BA = FD.boneAsh, M = FD.marrow, FL = ENV.flame, IR = ENV.iron, WD = ENV.wood, RU = ZOMBIE.rust, SO = FD.soul, GD = ENV.gold;
 const dark = (R, k = 1) => R.map((_, i) => R[Math.max(0, i - k)]);
@@ -945,59 +946,44 @@ KINDS.bonehound = {
 };
 
 // ---- Vertebral Wyrm: a serpent's spine that swims through the air, a horned skull at its head. The game strings
-// the vertebrae along the head's path; every piece is drawn at sixteen headings
+// the vertebrae along the head's path; every piece is drawn at sixteen headings (tools/art/foes/_ossuary.mjs)
 const U16 = (i) => [Math.cos((i / 16) * Math.PI * 2), Math.sin((i / 16) * Math.PI * 2)];
-function wyrmHead(u, jaw) {
-  const F = new Frame(48, 48, 24, 24), n = perp(u), up = n[1] <= 0 ? n : [-n[0], -n[1]], c = [24, 24], R = BO, Q = (a, b) => add(add(c, u, a), up, b);
-  F.part((L) => ribbon(L, [Q(-3, 2.6), Q(-8, 5), Q(-11, 4)], [2.6, 2, 1.2], (s) => tone(R, 0.45 + s * 0.15)), { sep: INK });
-  F.part((L) => { const jd = rot(u, (u[0] >= 0 ? 1 : -1) * jaw * 16), h0 = Q(-2, -2); ribbon(L, [h0, add(h0, jd, 9)], [3, 2], (s) => tone(R, 0.45 - s * 0.2)); for (let i = 0; i < 3; i++) dot(L, add(add(h0, jd, 3 + i * 2), up, 1), R[4]); }, { sep: INK });
-  F.part((L) => {
-    ribbon(L, [Q(-5, 0.8), Q(-1, 1.6), Q(4, 0.6), Q(9, -0.4)], [7, 7.4, 4.6, 3.2], (s, uu, x, y, nx, ny) => tone(R, lit(s, nx, ny) * 0.9 + 0.1));
-    const e = Q(0.4, 1.4); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 3, 2, M[1]); dot(L, e, RED[1]); dot(L, Q(7.6, 0.4), M[1]);
-    for (let i = 0; i < 3; i++) dot(L, Q(3 + i * 2, -1.8), R[4]);
-  }, { sep: INK, sepAll: true });
-  F.part((L) => ribbon(L, [Q(-4, 3), Q(-7, 6.5), Q(-10, 6)], [2.4, 1.8, 1], (s) => tone(R, 0.7 - s * 0.2)), { sep: INK });
-  F.finish({ selout: false }); return F;
-}
-function wyrmBone(u, tail = false) {
-  const F = new Frame(28, 28, 14, 14), n = perp(u), up = n[1] <= 0 ? n : [-n[0], -n[1]], c = [14, 14], R = BO, Q = (a, b) => add(add(c, u, a), up, b);
-  if (!tail) F.part((L) => { for (const s of [-1, 1]) ribbon(L, [Q(0, -1), Q(-1.5 + s * 1.5, -4.5), Q(-3 + s * 2, -6)], [1.6, 1.4, 1], () => R[2]); }, { sep: INK });
-  F.part((L) => { if (tail) { ribbon(L, [Q(2, 0), Q(-4, 0), Q(-9, 0.5)], [3.4, 2.4, 1], (s, uu, x, y, nx, ny) => tone(R, lit(s, nx, ny))); return; } bar(L, Q(0, 0), Q(-2, 5.5), 1.8, R, 4); ball(L, ...Q(0, 0), 3, 2.6, R); dot(L, Q(0.6, 0.6), R[5]); }, { sep: INK, sepAll: true });
-  F.finish({ selout: false }); return F;
-}
 KINDS.boneserpent = { name: 'Vertebral Wyrm', custom: true };
 
-// ---- Skull Pillar: three skulls fused one over another on a column of vertebrae, set on a heap of the rest. Each
-// mouth swells with fire and spits it along the floor; it turns its faces to follow him
-function pillar(p) {
-  const F = new Frame(56, 80, 26, 72), T = (q) => F.P(q), R = BA, eye = p.eye || EMBER, turned = p.face === 1;
-  F.part((L) => { for (const [x, y, a] of [[-8, 2, 20], [7, 2, 160], [-3, 3, 100], [4, 5, 60], [-10, 5, 140]]) { const c = T([x, -y]), u = dir(a); boneLimb(L, add(c, u, -5), add(c, u, 5), 2.4, R, 1.4, 1.4); } }, { sep: INK });
-  F.part((L) => { ribbon(L, [T([0, -6]), T([0, -50])], [5, 4], (s, u) => (u % 3 < 1 ? R[1] : tone(R, 0.6 - s * 0.3))); }, { sep: INK, sepAll: true });
-  for (const [y, w] of [[16, 'b'], [31, 'm'], [46, 't']]) {
-    const jaw = (p.jaw && p.jaw[w]) || 0, glow = (p.glow && p.glow[w]) || 0, ey = glow > 1 ? [FL[4], FL[5]] : glow ? [FL[3], FL[4]] : eye;
-    F.part((L) => { const sk = turned ? SKULL.face : SKULL.level, jw = turned ? JAWF : JAW, q = T([turned ? 0 : -2, -y]); stamp(L, spr(jw.g, PAL(R, ey), 'pj' + ey[1]), jw.at, [q[0], q[1] + 1 + jaw]); stamp(L, spr(sk.g, PAL(R, ey), 'p' + ey[1]), sk.at, q); if (glow > 1 && !turned) for (let i = 0; i < jaw; i++) dot(L, [q[0] + 4 + i, q[1] + 1 + i * 0.5], FL[4 - (i & 1)], 2, 1); }, { sep: INK, sepAll: true });
-  }
-  clipFloor(F); F.finish(); for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0); return F;
-}
+// ---- Skull Pillar: three skulls threaded one over another on an iron stake with neck bones between, set in a cairn of
+// the rest (tools/art/foes/_ossuary.mjs). Each mouth swells with fire and spits it along the floor; it turns its faces
+// to follow him. Its 19 frame names: the rest and two chattering jaws, two of the turn, the kindling, four to a spit,
+// the blow that rocks it and the four of its fall.
 KINDS.bonepillar = {
-  name: 'Skull Pillar', kit: {}, draw: (k, p) => pillar(p),
+  name: 'Skull Pillar', kit: {}, draw: (k, p) => pillarFrame(p),
   anims() {
     const A = {};
-    A.idle = { loop: true, frames: [kf(12, {}), kf(8, { jaw: { t: 1 } }), kf(12, { jaw: { b: 1 } }), kf(8, { jaw: { m: 1 } })] };
-    // the faces come round to the front as it turns to the other side
-    A.turn = { frames: [kf(6, { face: 1 }), kf(4, { face: 1, jaw: { m: 1 } })] };
-    // the sockets kindle, the jaw creaks wide and the fire swells in the mouth (the tell), then it spits
-    const spit = (w) => ({ fire: 4, at: [9, w === 't' ? -45 : -30], frames: [kf(6, { glow: { [w]: 1 } }), kf(6, { glow: { [w]: 1 }, jaw: { [w]: 1 } }), kf(6, { glow: { [w]: 2 }, jaw: { [w]: 2 } }), kf(6, { glow: { [w]: 2 }, jaw: { [w]: 3 } }), kf(4, { jaw: { [w]: 3 } }), kf(8, { jaw: { [w]: 1 } }), kf(6, {})] });
+    A.idle = { loop: true, frames: [kf(12, {}), kf(8, { jaw: { t: 1 } }), kf(12, {}), kf(8, { jaw: { m: 1 } })] };
+    // the faces come round to the front as it turns to the other side: the top one leads, the others follow it
+    A.turn = { frames: [kf(6, { view: { t: 'f' } }), kf(4, { view: { t: 'r', m: 'f', b: 'f' }, jaw: { m: 1 } })] };
+    // every socket kindles; the one that will spit tips back, its jaw creaks wide and the fire swells in its mouth (the
+    // tell); it snaps forward and the fire leaves; the jaw shuts over two frames
+    const K = { glow: { t: 1, m: 1, b: 1 } }, back = (w, n) => (w === 't' ? [0, 0, -n] : [0, -n, -n]);
+    const spit = (w) => ({ fire: 4, at: [9, w === 't' ? -45 : -30], frames: [
+      kf(6, K), kf(6, { glow: { [w]: 1 }, jaw: { [w]: 1 }, tip: { [w]: 10 }, fire: { [w]: 1 }, sw: back(w, 1) }),
+      kf(6, { glow: { [w]: 2 }, jaw: { [w]: 2 }, tip: { [w]: 18 }, fire: { [w]: 2 }, sw: back(w, 2) }),
+      kf(6, { glow: { [w]: 2 }, jaw: { [w]: 3 }, tip: { [w]: 26 }, fire: { [w]: 3 }, sw: back(w, 3) }),
+      kf(4, { glow: { [w]: 2 }, jaw: { [w]: 3 }, tip: { [w]: -8 }, gout: w, sw: back(w, -3) }),
+      kf(8, { jaw: { [w]: 1 } }), kf(6, {})] });
     A.spitTop = spit('t'); A.spitMid = spit('m');
-    A.hurt = { frames: [kf(3, { jaw: { t: 2, m: 2, b: 2 }, eye: [FL[3], FL[4]] }), kf(6, { jaw: { t: 1, m: 1, b: 1 } })] };
+    // a blow rocks the stack on its stake, the jaws gape and the sockets flare; then it stands kindled
+    const H0 = { jaw: { t: 2, m: 2, b: 2 }, glow: { t: 2, m: 2, b: 2 }, sw: [-1, 1, -2], tip: { t: 14, m: -8, b: 6 } };
+    A.hurt = { frames: [kf(3, H0), kf(6, K)] };
+    // its fall: rocked, the stake snaps and the skulls come apart, fall, strike the flags and lie with their lights out
+    A.death = { blink: 30, frames: [kf(4, H0), kf(4, { fall: 1 }), kf(5, { fall: 2 }), kf(4, { fall: 3 }), kf(46, { fall: 4 })] };
     return A;
   },
 };
 
 // ------------------------------------------------------------------------------------------------ bake
 // a repainted kind takes as many frame names as its old painter did, so every later kind keeps its own
-export const CRAFTED = ['bonehound'];
-const NAMES = { bonehound: 23 };
+export const CRAFTED = ['bonehound', 'bonepillar', 'boneserpent'];
+const NAMES = { bonehound: 23, bonepillar: 19, boneserpent: 66 };
 export function bake(only = null) {
   const pack = new Pack('foe_bones');
   for (const [id, K] of Object.entries(KINDS)) {
@@ -1010,21 +996,17 @@ export function bake(only = null) {
     for (const [name, an] of Object.entries(A)) { const { frames, ...extra } = an; pack.anim(id, name, frames.map((fr) => ({ dur: fr.dur, F: render(fr), adv: fr.adv })), extra); }
     if (NAMES[id] && !only) { if (pack.n - n0 > NAMES[id]) throw new Error(`${id}: ${pack.n - n0} frames, more than the ${NAMES[id]} names it may take`); pack.n = n0 + NAMES[id]; }
   }
-  // the Skull Pillar's fall: the jaws gape, and it comes down in a heap
-  if (!only || only === 'bonepillar') {
-    const pile = pileOf({ bone: BA, eye: EMBER });
-    pack.anim('bonepillar', 'death', [{ dur: 4, F: pillar({ jaw: { t: 3, m: 3, b: 3 }, glow: { t: 1, m: 1, b: 1 } }) }, { dur: 4, F: pile(0.3) }, { dur: 5, F: pile(0.7) }, { dur: 4, F: pile(1, { jit: 2 }) }, { dur: 46, F: pile(1) }], { blink: 30 });
-  }
-  // the Wyrm: its skull (jaw shut, gaping) and vertebrae at sixteen headings, a tail tip; then its fall to pieces
+  // the Wyrm: its skull (jaw shut, gaping) and lengths of spine at sixteen headings, a tail; then its skull's fall. It
+  // takes the 66 names its old painter took: the rest's second frame is the gaping skull, which leaves two for the fall
   if (!only || only === 'boneserpent') {
-    const ix = [...Array(16).keys()];
-    pack.anim('boneserpent', 'idle', [{ dur: 8, F: wyrmHead([1, 0], 0) }, { dur: 8, F: wyrmHead([1, 0], 1) }], { loop: true });
-    pack.anim('boneserpent', 'head', ix.map((i) => ({ dur: 4, F: wyrmHead(U16(i), 0) })), { angles: 16 });
-    pack.anim('boneserpent', 'bite', ix.map((i) => ({ dur: 4, F: wyrmHead(U16(i), 2) })), { angles: 16 });
+    const ix = [...Array(16).keys()], n0 = pack.n, head = ix.map((i) => wyrmHead(U16(i), 0)), bite = ix.map((i) => wyrmHead(U16(i), 2)), down = [wyrmFall(0), wyrmFall(1)];
+    pack.anim('boneserpent', 'idle', [{ dur: 8, F: head[0] }, { dur: 8, F: bite[0] }], { loop: true });
+    pack.anim('boneserpent', 'head', head.map((F) => ({ dur: 4, F })), { angles: 16 });
+    pack.anim('boneserpent', 'bite', bite.map((F) => ({ dur: 4, F })), { angles: 16 });
     pack.anim('boneserpent', 'vert', ix.map((i) => ({ dur: 4, F: wyrmBone(U16(i)) })), { angles: 16 });
     pack.anim('boneserpent', 'tail', ix.map((i) => ({ dur: 4, F: wyrmBone(U16(i), true) })), { angles: 16 });
-    const pile = pileOf({ bone: BO, eye: RED });
-    pack.anim('boneserpent', 'death', [{ dur: 4, F: wyrmHead([1, 0], 2) }, { dur: 4, F: pile(0.4) }, { dur: 5, F: pile(1) }, { dur: 46, F: pile(1) }], { blink: 30 });
+    pack.anim('boneserpent', 'death', [{ dur: 4, F: bite[0] }, { dur: 4, F: down[0] }, { dur: 5, F: down[1] }, { dur: 46, F: down[1] }], { blink: 30 });
+    if (!only) { if (pack.n - n0 > NAMES.boneserpent) throw new Error(`boneserpent: ${pack.n - n0} frames, more than the ${NAMES.boneserpent} names it may take`); pack.n = n0 + NAMES.boneserpent; }
   }
   // missiles: a femur tumbling end over end (eight baked turns); an arrow at sixteen headings; the pillar's spat
   // fire; the cantor's grave-lights; the giant's floor-shock; a puff of bone dust

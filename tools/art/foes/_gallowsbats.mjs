@@ -13,7 +13,11 @@ const TYPES = {
   vampbat: {arm:[8,12], fingers:[19,17,14], fan:34, web:P.petal, fur:P.wolf, ridge:pink, ear:9, cy:11},
   screecher:{arm:[8,11], fingers:[16,16,13], fan:37, web:P.violet, fur:slate, ridge:D.ghostV, ear:13, cy:11},
   duskbat:{arm:[6,9], fingers:[13,13,11], fan:36, web:P.batSkin, fur:P.moth, ridge:P.grub, ear:7, cy:10},
-  broodmother:{arm:[15,23], fingers:[34,34,28], fan:33, web:red, fur:P.moth, ridge:P.grub, ear:17, cy:22}
+  broodmother:{arm:[15,23], fingers:[34,34,28], fan:33, web:red, fur:P.moth, ridge:P.grub, ear:17, cy:22},
+  // The Ember Bat (set 3 of the beasts, 20 December 2026): soot fur, soot webs that hold a maroon heat in their lit
+  // folds, the arm and finger bones running with fire, and the burning gland slung under it like a lantern.
+  lanternbat:{arm:[7,10], fingers:[15,15,12], fan:35, web:[P.hound[0],P.hound[0],P.hound[1],P.hound[2],P.slag[1],P.slag[2]],
+    fur:[P.hound[0],P.hound[0],P.hound[1],P.hound[2],P.hound[3],P.hound[4],P.hound[5]], ridge:P.slag, ear:6, cy:21}
 };
 const beat = [
   [12,53,6, 1,1,0], [44,76,32, 2,0,1], [30,59,28, 1,-1,2],
@@ -30,7 +34,10 @@ const attack = {
     [3,32,0,0,5,1],[-23,18,-24,-1,3,2],[4,50,-10,0,4,1],[20,49,6,0,4,1]],
   duskbat: [[-9,35,-16,0,0,0],[20,62,10,1,1,0],[39,74,28,2,2,1],[48,79,32,1,2,2],[-6,23,-23,1,3,2]],
   broodmother: [[19,56,7,1,0,0],[46,72,35,2,2,0],[56,80,46,3,3,1],[12,48,26,1,3,2],
-    [-41,0,-24,-2,1,2],[-51,-6,-44,-3,-1,1],[-14,30,-28,-1,0,0]]
+    [-41,0,-24,-2,1,2],[-51,-6,-44,-3,-1,1],[-14,30,-28,-1,0,0]],
+  // it hauls its wings up into a V and hangs there straining while the gland swells (the tell), beats down hard as the
+  // drop lets go, and rides the stroke back up
+  lanternbat: [[26,58,22,0,1,1],[44,72,36,-1,2,2],[54,80,46,-2,3,2],[58,84,50,-2,3,2],[-42,4,-34,3,-1,0],[-12,30,-20,1,0,1]]
 };
 const extra = {
   hurt: [[-49,18,-65,-2,4,0],[-12,46,-35,0,3,0],[12,56,7,1,0,1]],
@@ -139,6 +146,7 @@ const faces={
   vampbat:['..65..65....','.65456543...','35434435432.','24k22322k32.','12keg2kegk3.','234kk4bkk56.','.1356pbb4kk.','..24wkkkw2..'],
   screecher:['....6.5....','..565643...','.45334543..','23kk24kk32.','12egk3egk2.','234k5b4k43.','.135pbp32..','..2wkkkw2..'],
   duskbat:['...55.....','..654543..','.44222332.','12keg2keg.','234k4bp32.','.134pbbk..','..2wkkw2..'],
+  lanternbat:['.4....4..','454..454.','3544543..','24kk3kk42','13eg2egp3','.234bpp2.','..2wkkw..'],
   broodmother:[
     '....66....65.........','...6556..654.5.......','..6544656544543......',
     '.5443445543345432....','343223335323222343...','232kkk23432kkk2332...',
@@ -149,6 +157,7 @@ const jaws={
   vampbat:[['...2wkbkw1','....32221'],['...1wkkkw1','....wkrkw','....2bbr1','.....121'],['...kwkkkwk','....wkkkwk','....wkrkkk','....krrrbw','.....23432']],
   screecher:[['...23332'],['...wkkkw','...2kgg2','....343'],['..1wkkkw1','..1kkggk1','..2kgggg2','...2ggg2','....454']],
   duskbat:[['...232'],['..2wkkw','...1rr2'],['...wkkw','...kkk1','...2rb2','....32']],
+  lanternbat:[['...232'],['..2wkkw','...1ee2'],['...wkkw','...keek','...2eg2','....32']],
   broodmother:[['....1wkrbrkkw1','.....23344332','......14332'],['....1wkkkkkkw1','....1wkrbbkkw1','.....2wrrbrw2','......344432','.......232'],['....1wkkkkkkw1','....1wkkkkkkw1','....1wkkrrkkk1','....1kkrrrbbk1','.....wrrbbbrw','.....2wrrbrw2','......344432','.......232']]
 };
 function head(L,q,k,id,p){
@@ -156,7 +165,7 @@ function head(L,q,k,id,p){
   for(const s of [1,-1])pinna(L,q,s,k,sweep,p);
   const pal={...k.fur,k:INK,w:ivory[3],p:pink[4],b:red[4],r:red[2],
     e:shut?INK:cry?D.soul[3]:fire[3],g:shut?INK:cry?D.soul[5]:fire[5]};
-  if(!p.dive)mask(L,q,big?8:id==='duskbat'?4:5,big?6:id==='duskbat'?3:4,[...faces[id],...jaws[id][gape]],pal);
+  if(!p.dive)mask(L,q,big?8:id==='duskbat'||id==='lanternbat'?4:5,big?6:id==='duskbat'||id==='lanternbat'?3:4,[...faces[id],...jaws[id][gape]],pal);
   if(id==='vampbat'&&p.dive){
     mask(L,q,5,4,['.55..54......','..454654.....','..34455443...','..12223432...','..24kegk4bbk.','...35k45bppb.','....144wkkkw.','.....12wkkkw.','......1kkkr..','......2wrrbw.','.......2332..'],pal);
   }
@@ -164,7 +173,7 @@ function head(L,q,k,id,p){
     mask(L,q,5,4,['.55..4......','..545543....','..3422343...','..13keg43bp.','..234k45pbbk','....233wkkw.','.....12kkk..','......1wrb2.','.......221..'],pal);
   }
   if(hot) {
-    const x=big?5:id==='duskbat'?3:2;
+    const x=big?5:id==='duskbat'||id==='lanternbat'?3:2;
     stroke(L,pal.e,pt(q,x-2,0),pt(q,x+4,0));
     stroke(L,pal.g,pt(q,x,-1),pt(q,x,1));
   }
@@ -277,8 +286,25 @@ function roost(L,q,k,anim,i){
     {...k.fur,k:INK,b:red[3],p:pink[4],e:wake||i===3?fire[5]:INK});
 }
 
+// The Ember Bat's gland: a bead of burning oil in a cage of dark skin, slung from the belly on a short stalk. It
+// swings a beat behind the body, swells white-hot through the tell, and is small and dull when its drop has gone.
+const LAMP={
+  0:['..kk..','.kook.','koyyok','koyYok','.koyk.','..kk..'],
+  1:['..kk..','.koyk.','koyYok','kyYYyk','koyyok','.kook.','..kk..'],
+  2:['..kkk..','.koyyk.','koyYYok','kyYWYyk','kyYYYyk','koyYyok','.koyok.','..kyk..'],
+  3:['..kkk..','.kyyyk.','kyYWYyk','kYWWWYk','kYWWYyk','kyYYyok','.koyyk.','..kyk..','...y...'],
+  spent:['.kk.','k21k','k11k','.kk.']
+};
+function lantern(L,c,anim,i){
+  const atk=anim==='attack', lag=anim==='idle'||anim==='fly'?[0,1,1,0,-1,-1][i%6]:anim==='hurt'?(i?1:-2):anim==='fall'?(i?2:-2):0;
+  const g=atk?[1,2,3,3,'spent','spent'][i]:anim==='hurt'?2:anim==='fall'?1:(i%3===1?1:0), rows=LAMP[g];
+  const top=pt(c,0,8), q=pt(top,lag,2);
+  stroke(L,P.hound[2],top,q);
+  mask(L,q,Math.floor(rows[0].length/2),0,rows,{k:P.hound[1],o:fire[2],y:fire[3],Y:fire[4],W:fire[5],1:P.slag[1],2:P.slag[2]});
+}
+
 function paint(F,{anim,i},k){
-  const id=k.id, big=id==='broodmother',cry=id==='screecher',vamp=id==='vampbat';
+  const id=k.id, big=id==='broodmother',cry=id==='screecher',vamp=id==='vampbat',lamp=id==='lanternbat';
   if(anim==='hang'||(anim==='wake'&&i<3))return F.part((L,T)=>roost(L,T([0,-19]),k,anim,i));
   if(anim==='wake'){
     // Pivot out of the roost under the same soffit. The feet let go first.
@@ -297,7 +323,8 @@ function paint(F,{anim,i},k){
   }
   if(anim==='death'&&!vamp){
     F.part((L,T)=>fallen(L,T([0,0]),k,big,i));
-    const fade=i-(cry?1:2);
+    if(lamp)F.part((L,T)=>{const q=T([9,-3]);mask(L,q,2,2,i?['.kk..','k21k.','k112k','.kkk.']:['.ee..','eg2k.','k21ek','.kk..'],{k:P.hound[1],1:P.slag[1],2:P.slag[2],e:fire[2],g:fire[3]});});
+    const fade=i-(cry||lamp?1:2);
     if(fade>0)for(let y=0;y<F.oy;y++)for(let x=0;x<F.w;x++){
       const dx=x-F.ox, dy=F.oy-y, r=big?2:1;
       if(Math.abs(dx)>r*(21-6*fade)+Math.sin(dy)*2||dy>r*(11-2.6*fade)+Math.cos(dx*.8)*1.5)F.img.px(x,y,0);
@@ -305,8 +332,8 @@ function paint(F,{anim,i},k){
     return;
   }
   const atk=anim==='attack',fall=anim==='fall',reel=anim==='hurt',dead=anim==='death';
-  const dive=anim==='swoop'||(atk&&i>=4&&!cry&&!big),drink=anim==='drink',cloak=atk&&vamp&&i<3;
-  const key=atk?attack[id][i]:dead?extra.death[Math.min(i,2)]:(extra[anim]||(big?heavy:beat))[i];
+  const dive=anim==='swoop'||(atk&&i>=4&&!cry&&!big&&!lamp),drink=anim==='drink',cloak=atk&&vamp&&i<3;
+  const key=atk?attack[id][i]:dead?extra.death[Math.min(i,2)]:(extra[anim]||(big?heavy:beat))[i%((extra[anim]||(big?heavy:beat)).length)];
   const [, , ,bob,sweep,curl]=key;
   const pose={big,cry,dive,cloak,fall,reel,curl,sweep,smash:big&&atk&&i===4,
     shut:fall||reel&&i===0||dead,hot:atk&&(i===2||i===3)&&!big,
@@ -323,6 +350,7 @@ function paint(F,{anim,i},k){
     stroke(L,R[4],pt(c,-14,9),pt(c,-7,8),pt(c,-4,6));
   });
   if(!cloak)F.part(L=>{for(const s of [1,-1])wing(L,c,s,k,key,pose)});
+  if(lamp)F.part(L=>lantern(L,c,anim,i),{sep:INK});
   F.part(L=>trunk(L,c,k,pose),{sep:INK,sepAll:true});
   if(cloak)F.part(L=>wrap(L,c,k,i),{sep:INK});
   F.part(L=>head(L,face,k,id,pose),{sep:INK,sepAll:true});
@@ -379,5 +407,6 @@ export const vampbat=kind('vampbat',{...flight,attack:[6,6,4,4,10,6],drink:[5,5]
 export const screecher=kind('screecher',{...flight,attack:[6,6,6,4,5,5,5,8],hurt:[3,5],fall:[4,4],death:[3,30,5,5,5]});
 export const broodmother=kind('broodmother',{idle:Array(8).fill(6),fly:Array(8).fill(5),attack:[8,10,6,3,4,12,8],
   shed:[4,3,3,3,10,10],hurt:[3,6,5],fall:[5,5],death:[4,5,50,6,6,6]});
+export const lanternbat=kind('lanternbat',{...flight,attack:[6,6,6,4,6,8],hurt:[3,5],fall:[4,4],death:[3,30,5,5,5]});
 export const duskbat=kind('duskbat',{hang:[30,14,30,10],wake:[6,4,4,5,4],...flight,swoop:[4,4],attack:[5,5,4,4,6],hurt:[3,5,4],fall:[4,4],death:[3,4,30,5,5,5]});
 export const swarm=kind('batswarm',{idle:[4,3,4,3],fly:[3,2,3,2],attack:[3,2,3,2],hurt:[4,4],death:[4]});

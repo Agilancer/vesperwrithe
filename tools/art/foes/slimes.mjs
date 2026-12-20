@@ -3,7 +3,7 @@
 // the gazing ooze. Atlas foe_slimes; behaviour in src/foes/slimes.js. Painter space: x forward, y down, the floor on y = 0.
 import { C, clamp, lerp, hash, add, mid, unit, perp, dv, along, ball, tube, plate, line, veilAt, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV, ZOMBIE } from '../palette.mjs';
-import { drawSlime, slimeAnims, drawInk, drawMerc, drawBubbler, drawJelly, drawMold, drawGaze, filmBubble } from './_ooze.mjs';
+import { drawSlime, slimeAnims, drawInk, drawMerc, drawBubbler, drawJelly, drawMold, drawGaze, filmBubble, drawDrip } from './_ooze.mjs';
 
 const VOID = C('#0e0814'), BONE = ZOMBIE.bone, SHINE = P.mercury[6], CAP = P.gill, WET = P.cube[7];
 const fadeOut = (base, n = 3, dur = 5) => Array.from({ length: n }, (_, i) => [dur, { ...base, fade: [0.35, 0.65, 0.88][i] }]);
@@ -92,36 +92,21 @@ bubbler.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the vault drip
-// a lump of ooze stuck to the vault. Its hang frames hang from their foot (the vault, y = 0, everything below it); its
-// fall, splat and crawl frames stand on theirs. Pose: len (the drop drawn out), hang, fall, flat
-function drawDrip(F, p) {
-  const R = P.slime.slice(1), ln = p.len || 0;
-  if (p.hang) {
-    F.part((L, T) => {
-      ball(L, T([0, 3]), 10, 5, R, { bias: -0.05 });
-      if (ln > 0) { tube(L, [T([0, 5]), T([0, 6 + ln * 10])], [7 - ln * 2, 3 + ln * 2], R, { bias: 0.02 }); ball(L, T([0, 8 + ln * 12]), 3 + ln * 2.6, 3.4 + ln * 3, R, { bias: 0.06 }); }
-      glint(L, T([3, 1]), R[6], 2);
-      const e = T([1, 3]); L.rect(Math.round(e[0]) - 2, Math.round(e[1]), 1, 2, R[0]); L.rect(Math.round(e[0]) + 2, Math.round(e[1]), 1, 2, R[0]);
-    });
-    return;
-  }
-  F.part((L, T) => {
-    if (p.fall) { const c = [0, -9]; ball(L, T(c), 6, 8, R, { bias: 0.05 }); tube(L, [T(add(c, [0, -6])), T(add(c, [0, -14]))], [6, 1.4], R, { bias: 0.04 }); glint(L, T(add(c, [2, -4])), R[6], 2); return; }
-    const fl = p.flat || 0, rx = 9 + fl * 6, ry = 7 - fl * 4.4, c = [Math.sin((p.ph || 0)) * 1.4, -ry + 1];
-    goo(L, T, c, rx, ry, R); const e = T(add(c, [rx * 0.4, -ry * 0.2])); if (fl < 0.8) { L.rect(Math.round(e[0]) - 3, Math.round(e[1]), 1, 2, R[0]); L.rect(Math.round(e[0]) + 1, Math.round(e[1]), 1, 2, R[0]); }
-    if (p.spl) for (const s of [-1, 1]) ball(L, T([s * (rx + 3 + p.spl * 3), -1.6]), 2.2, 1.6, R, { bias: 0.1 });
-  });
-}
-const drip = { size: [50, 60, 25, 34], clip: false, base: { len: 0 }, draw: (F, p) => drawDrip(F, p) };
+// a gob of the cellar's gel hanging from the vault. Its hang frames hang from their foot (the vault, y = 0, everything
+// below it); its fall, splat and crawl frames stand on theirs. Drawn in _ooze.mjs (the second pass). Its creep is a drop
+// running: the front pours forward and stops while the back draws in after it (fx, rx: its two edges on the flags).
+const drip = { size: [56, 76, 28, 38], clip: false, base: { len: 0 }, draw: (F, p) => drawDrip(F, p) };
 drip.anims = {
-  hang: { loop: true, frames: [[16, { hang: 1, len: 0 }], [12, { hang: 1, len: 0.15 }]] },
-  stretch: { loop: false, frames: [[6, { hang: 1, len: 0.4 }], [6, { hang: 1, len: 0.7 }], [8, { hang: 1, len: 1 }]] },
-  hurtHang: { loop: false, frames: [[3, { hang: 1, len: 0.3 }], [5, { hang: 1 }]] },
-  deathHang: { loop: false, frames: [[4, { hang: 1, len: 0.6 }], ...fadeOut({ hang: 1, len: 0.6 })] },
+  hang: { loop: true, frames: [[16, { hang: 1, len: 0 }], [12, { hang: 1, len: 0.12, bead: 0.6 }]] },
+  // it draws itself out over him: the bead swells and sinks on a thinning neck, swinging a little (the tell)
+  stretch: { loop: false, frames: [[6, { hang: 1, len: 0.36, sway: -1, eye: 'mean' }], [6, { hang: 1, len: 0.68, sway: 1.4, eye: 'mean' }], [8, { hang: 1, len: 1, sway: -0.6, eye: 'mean', bead: 1 }]] },
+  hurtHang: { loop: false, frames: [[3, { hang: 1, len: 0.34, sway: -3, blink: 1 }], [5, { hang: 1, len: 0.1, sway: 1.4 }]] },
+  deathHang: { loop: false, frames: [[4, { hang: 1, len: 0.62, sway: -2, blink: 1 }], ...fadeOut({ hang: 1, len: 0.62, sway: -2, blink: 1 })] },
   fall: { loop: true, frames: [[6, { fall: 1 }]] },
-  splat: { loop: false, frames: [[3, { flat: 1, spl: 0.3 }], [4, { flat: 0.8, spl: 1 }], [6, { flat: 0.4 }], [6, { flat: 0 }]] },
-  crawl: { loop: true, frames: cycle(4, 7, (t) => ({ ph: t * 6.28, flat: 0.2 + Math.sin(t * 6.28) * 0.15 })), speed: 0.6 },
-  hurt: { loop: false, frames: [[3, { flat: 0.6 }], [5, { flat: 0.1 }]] },
+  // it bursts flat, springs back up too tall, and settles
+  splat: { loop: false, frames: [[3, { flat: 1, spl: 0.3, eye: 'shut' }], [4, { flat: 0.8, spl: 1, eye: 'shut' }], [6, { fx: 7.4, rx: -7.4, h: 14.4, lean: -0.3 }], [6, { flat: 0 }]] },
+  crawl: { loop: true, speed: 0.6, frames: [[7, { fx: 11, rx: -11, h: 10.2, lean: 0.3 }], [7, { fx: 8, rx: -10, h: 12.2, lean: -0.1 }], [7, { fx: 6, rx: -8, h: 13.8, lean: -0.5 }], [7, { fx: 9.5, rx: -8.5, h: 12, lean: 0.7 }]] },
+  hurt: { loop: false, frames: [[3, { flat: 0.6, lean: -1.2, eye: 'shut' }], [5, { flat: 0.1, lean: -0.4 }]] },
   death: { loop: false, frames: [[4, { flat: 1, spl: 0.5 }], [8, { flat: 1.2, spl: 1 }], ...fadeOut({ flat: 1.2 })] },
 };
 for (const k of ['hang', 'stretch', 'hurtHang', 'deathHang']) drip.anims[k].frames.forEach((f) => (f[2] = { clip: false }));
@@ -271,7 +256,7 @@ const leap = (k, crouch, rise, fall, land, settle) => Object.assign(k.anims, {
 leap(mold, { rise: 0.05, ph: 1 }, { rise: 0.45, ph: 2, hoist: 3 }, { rise: 0.3, crash: 0.5, ph: 3, hoist: 1 }, { rise: 0.1, crash: 1 }, { rise: 0.05, ph: 1 });
 leap(tar, { rise: 0, topple: -0.15, ph: 1 }, { rise: 0.6, ph: 2, hoist: 3 }, { rise: 0.4, topple: 0.3, ph: 3, hoist: 1 }, { rise: 0, topple: 0.4, ph: 1 }, { rise: 0.05, topple: 0.1 });
 leap(bubbler, { sq: 0.55 }, { sq: -0.4, ph: 2, hoist: 4 }, { sq: -0.2, ph: 3, hoist: 1 }, { sq: 0.7 }, { sq: 0.15 });
-leap(drip, { flat: 0.7 }, { fall: 1, hoist: 4 }, { fall: 1, hoist: 1 }, { flat: 1, spl: 0.3 }, { flat: 0.4 });
+leap(drip, { flat: 0.7, lean: -0.6, eye: 'mean' }, { fall: 1, wob: 1, hoist: 4 }, { fall: 1, wob: -1, hoist: 1 }, { flat: 1, spl: 0.3, eye: 'shut' }, { flat: 0.4, lean: 0.3 });
 leap(puddle, { up: 0.05, ph: 1 }, { up: 0.5, ph: 2, hoist: 3 }, { up: 0.3, slap: 0.3, ph: 3, hoist: 1 }, { up: 0, ph: 1 }, { up: 0.1 });
 leap(quicksilver, { sq: 0.6, lean: -0.2 }, { sq: -0.4, lean: 0.3, hoist: 4 }, { sq: -0.2, lean: 0.2, hoist: 1 }, { sq: 0.8 }, { sq: 0.2 });
 leap(slag, { heave: -0.4, ph: 1 }, { heave: 0.6, ph: 2, hoist: 2 }, { heave: 0.3, ph: 3, hoist: 1 }, { heave: -0.6, ph: 1 }, { heave: -0.2 });
@@ -304,7 +289,7 @@ function bakeShots(atlas, meta, preview) {
 
 // the kinds drawn with the craft (_ooze.mjs) keep their tones, clusters and glints as painted: the finishing pass
 // (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
-export const CRAFTED = ['slime', 'inkblot', 'quicksilver', 'bubbler', 'acidjelly', 'mold', 'eyeooze'];
+export const CRAFTED = ['slime', 'inkblot', 'quicksilver', 'bubbler', 'acidjelly', 'mold', 'eyeooze', 'drip'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'o_');
   for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });

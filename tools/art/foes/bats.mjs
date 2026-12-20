@@ -1,5 +1,5 @@
 import {harness,flight} from './_recast.mjs';
-import { duskbat, broodmother, vampbat, screecher, swarm } from './_gallowsbats.mjs';
+import { duskbat, broodmother, vampbat, screecher, swarm, lanternbat } from './_gallowsbats.mjs';
 import { raven, siren } from './_nightwings.mjs';
 // The Wing: everything that flies or perches on the castle’s heights. Bats (the dusk bat that roosts in
 // the vault, the belfry flitter, the brood mother, the vampire bat, the screech bat, the ember bat and the bat cloud),
@@ -135,22 +135,8 @@ flitter.anims = {
   death: { loop: false, frames: [[3, { splat: 1, lift: 2 }], [22, { splat: 1 }], [5, { splat: 1, fade: 0.4 }], [5, { splat: 1, fade: 0.75 }]] },
 };
 
-// the Ember Bat: soot-black, wings veined with fire, a burning gland swinging under it like a lantern
-const lanternbat = batKind({
-  size: [100, 88, 50, 62], cy: 18, rx: 5, ry: 5.8, head: 4.2, ear: [6.4, 2.2, 18], hum: 8, fore: 11, fing: [13, 15, 11], gape: 2, armW: 2.2, leg: 3, scallop: 2.6, fan: 30,
-  fur: P.hound, mem: P.slag, skin: P.hound, inner: P.ember, eye: EYE_EMBER, sac: 3.2, memBias: -0.2, veins: P.ember,
-  base: { wing: 90, elb: 20, fold: 0.2, cup: 0, y: 0, mouth: 0, legs: 0.6, eye: 1, ears: 0, tilt: 0, glow: 0.4 },
-});
-lanternbat.draw = (F, p, k) => (p.splat ? drawSplat(F, p, k) : drawBat(F, p, k));
-lanternbat.anims = {
-  idle: { loop: true, frames: flap(null, 6, 5, { amp: 48, p: { glow: 0.4 } }).map((f, i) => [f[0], { ...f[1], glow: [0.3, 0.5, 0.6, 0.4, 0.3, 0.4][i] }]) },
-  fly: { loop: true, frames: flap(null, 6, 3, { amp: 58 }).map((f, i) => [f[0], { ...f[1], glow: [0.3, 0.5, 0.4, 0.3, 0.5, 0.4][i] }]) },
-  // the gland swells and burns white-hot, the bat strains, and a drop of burning oil lets go
-  attack: { loop: false, hit: 4, frames: [[6, { wing: 120, elb: 12, glow: 0.7, legs: 1 }], [6, { wing: 140, elb: 8, glow: 1.1, legs: 1, mouth: 0.4, y: -1 }], [6, { wing: 150, elb: 6, glow: 1.5, legs: 1, mouth: 0.7, y: -2 }], [4, { wing: 154, elb: 6, glow: 1.8, legs: 1, mouth: 1, y: -2, x: 1 }], [6, { wing: 100, elb: 22, glow: 0, legs: 0.4, mouth: 0.6, y: 1 }], [8, { wing: 90, elb: 24, glow: 0.2 }]] },
-  hurt: { loop: false, frames: [[3, { wing: 30, elb: 50, fold: 0.6, mouth: 1, eye: 0, y: 2, glow: 1.2 }], [5, { wing: 110, elb: 16, fold: 0.2, mouth: 0.5, glow: 0.6 }]] },
-  fall: { loop: true, frames: [[4, { wing: 20, elb: 70, fold: 0.8, mouth: 1, eye: 0, legs: 0, glow: 1 }], [4, { wing: 170, elb: -10, fold: 0.7, mouth: 1, eye: 0, legs: 0.5, glow: 0.6 }]] },
-  death: { loop: false, frames: [[3, { splat: 1, lift: 3 }], [30, { splat: 1 }], [5, { splat: 1, fade: 0.3 }], [5, { splat: 1, fade: 0.6 }], [5, { splat: 1, fade: 0.85 }]] },
-};
+// the Ember Bat (soot-black, its wing bones running with fire, a burning gland slung under it like a lantern) is drawn
+// with the other bats of the rebuild in _gallowsbats.mjs
 
 // ------------------------------------------------------------------------------------------------ stone: the gargoyle
 // Crouched on its haunches like the ones on the roofs: horned and snouted, bat wings of stone folded down its back,
