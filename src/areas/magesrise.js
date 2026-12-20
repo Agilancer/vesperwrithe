@@ -158,7 +158,7 @@ const ROOM = {
   // screen (the Ward Tower's head's, dropped from: what lies on it is had from there). The college wakes the first time.
   magesrise_6(r, K) {
     B(K, 'mr_tumbling', 'mr_ceil_coffers', 'mr_voussoir'); K.air(1, 3, 118, 47); trap(r, 42);
-    K.plat(80, 118, 23, 'mrp_interlace_cap');                                       // the gallery under the screen (the tower's head)
+    K.plat(77, 118, 23, 'mrp_interlace_cap');                                       // the gallery under the screen (the tower's head)
     K.up(3, 47, 16).plat(19, 58, 32, 'mrp_reading_balcony'); post(K, 34, 32, 48); post(K, 52, 32, 48);   // the stair up the west wall and the reading gallery
     K.solid(70, 46, 80, 47).up(68, 47, 2, 47).down(81, 46, 2, 47);                  // the lectern's dais
     K.wall('mr_voussoir', 0, 0, 119, 49, 0.62).band('par_glyph_hall', 1, 118, 48, { dim: 0.45 }).band('par_ablaq_hall', 1, 78, 32, { dim: 0.5 }).band('par_lattice_screen', 79, 118, 23, { dim: 0.42 })
@@ -166,7 +166,7 @@ const ROOM = {
     K.prop('large/lg_chained_grimoire', 75, 46, { dim: 0.08 }).prop('sf_tracer_desk', 98, 48).prop('sf_college_bench', 28, 48).prop('sf_college_bench', 62, 48).prop('sf_grimoire_weight', 24, 32).prop('sf_scroll_urn', 38, 32)
       .prop('sf_seal_press', 90, 48).prop('sf_orb_stand', 112, 48).prop('sf_ward_jar', 100, 23).prop('sw_wand_case', 48, 30).prop('sf_ward_jar', 56, 32);
     lamp(r, K, 'sc_orb_lamp', 30, 3); lamp(r, K, 'sc_orb_lamp', 60, 3); lamp(r, K, 'sc_orb_lamp', 100, 3); lamp(r, K, 'sw_ward_lamp', 64, 48);
-    K.ent('chest', 80.5, 23, { item: 'arms', id: r.id }).ent('vessel', 21, 32, { what: 'mana', id: r.id });
+    K.ent('chest', 78, 23, { item: 'arms', id: r.id }).ent('vessel', 21, 32, { what: 'mana', id: r.id });
     K.foe('emberadept', 30, 32).foe('rimemagus', 104, 48).foe('blinker', 90, 48);
     r.scen = { type: 'vigil', title: 'THE COLLEGE WAKES', text: 'THE COLLEGE HAS BARRED ITS HALL AND WOKEN ITS READERS. HOLD THE HALL UNTIL THE BELL.', time: 1500,
       pool: ['blinker', 'emberadept', 'rimemagus', 'risewarden'], points: [P(28, 48), P(62, 48), P(100, 48), P(36, 32), P(54, 32)], max: 3, every: 100, zone: [0, 24, 79, 49] };
@@ -255,15 +255,15 @@ const ROOM = {
   magesrise_a(r, K) {
     sky(r, K, 'mr_crystal_gravel', 'mr_ablaq'); K.air(1, 0, 118, 22); trap(r, 93);
     K.solid(1, 17, 14, 22).down(15, 17, 6, 22);                                        // the terrace by the tower door
-    K.up(61, 22, 9, 22).solid(70, 14, 80, 22).down(81, 14, 9, 22);                     // the stack of ward-blanks, both its faces cut in steps
+    K.up(58, 22, 9, 22).solid(67, 14, 77, 22).down(78, 14, 9, 22);                     // the stack of ward-blanks, both its faces cut in steps
     night(K, 'par_sil_bridges', 'par_sil_banners');
     K.wall('mr_ablaq', 0, 0, 5, 24).wall('mr_bell_wall', 108, 0, 119, 24).band('par_wardwright_court', 21, 56, 23, { dim: 0.5 });
-    K.prop('bgobj/mrb_bell_frame', 36, 23, { dim: 0.35 }).prop('large/lg_mage_bench', 51, 23, { dim: 0.3 }).prop('sf_crystal_sledge', 94, 23).prop('sf_nail_block', 56, 23).prop('sf_glyph_banker', 88, 23).prop('sf_tessera_tray', 22, 23).prop('sf_slate_rack', 103, 23)
-      .prop('sf_plumb_tripod', 47, 23).prop('sf_tuning_forks', 27, 23).prop('sf_cracked_bell', 44, 23).prop('sf_seal_press', 8, 17).prop('sx_pried_inlay', 77, 14).prop('sf_ward_jar', 114, 23).prop('sf_seal_press', 72, 14);
+    K.prop('bgobj/mrb_bell_frame', 36, 23, { dim: 0.35 }).prop('large/lg_mage_bench', 51, 23, { dim: 0.3 }).prop('sf_crystal_sledge', 104, 23).prop('sf_nail_block', 53, 23).prop('sf_glyph_banker', 89, 23).prop('sf_tessera_tray', 22, 23).prop('sf_slate_rack', 103, 23)
+      .prop('sf_plumb_tripod', 47, 23).prop('sf_tuning_forks', 27, 23).prop('sf_cracked_bell', 44, 23).prop('sf_seal_press', 8, 17).prop('sx_pried_inlay', 74, 14).prop('sf_ward_jar', 114, 23).prop('sf_seal_press', 69, 14);
     lamp(r, K, 'large/lg_summoning_brazier', 18, 23); lamp(r, K, 'extras/ex_ward_lamp_bracket', 110, 23);
-    K.ent('sign', 101, 23, { text: 'THE GREAT STAIR IS UNDER THIS FLAP.' }).ent('sign', 12, 17, { text: 'THE WARD TOWER. ITS DOOR OPENS HIGH OVER ITS FOOT.' }).ent('sign', 57, 23, { text: 'OVER THE BLANKS TO THE BELL TOWER.' })
-      .ent('vessel', 75, 14, { what: 'life', id: r.id });
-    K.foe('risewarden', 24, 23).foe('stormmagus', 52, 23).foe('blinker', 40, 23).foe('emberadept', 77, 14);
+    K.ent('sign', 101, 23, { text: 'THE GREAT STAIR IS UNDER THIS FLAP.' }).ent('sign', 12, 17, { text: 'THE WARD TOWER. ITS DOOR OPENS HIGH OVER ITS FOOT.' }).ent('sign', 55, 23, { text: 'OVER THE BLANKS TO THE BELL TOWER.' })
+      .ent('vessel', 72, 14, { what: 'life', id: r.id });
+    K.foe('risewarden', 24, 23).foe('stormmagus', 52, 23).foe('blinker', 40, 23).foe('emberadept', 74, 14);
     r.calm = [[86, 14, 104, 23], [108, 12, 119, 23]];   // over the flap, where he comes up from the Great Stair; the floor under the Bell Tower's door
   },
   // The Bell Tower: the belfry of the Rise, its bells silenced under the Duke's padlocked chains, round the open pit of
@@ -275,7 +275,7 @@ const ROOM = {
     B(K, 'mr_plinth_flags', 'mr_ceil_beam_ends', 'mr_ablaq').platKind(LAND); K.air(1, 2, 38, 85);
     K.up(6, 85, 13).plat(19, 36, 73, 'mrp_reading_balcony').solid(37, 73, 38, 74);   // the ringing floor (86) up onto the great frame's head (73)
     hung(K, 26, 31, 79, 'mrp_chain_cradle', 74);                                       // the ringers' cradle under the frame's head: dropped onto
-    hung(K, 31, 36, 62, 'mrp_chain_cradle', 25);                                       // the tuners' cradle hung in the shaft off the belfry's floor: jumped onto off the flight
+    hung(K, 32, 35, 62, 'mrp_chain_cradle', 25);                                       // the tuners' cradle hung in the shaft off the belfry's floor: jumped onto off the flight
     K.down(13, 52, 21).solid(1, 52, 12, 53);                                           // west across the pit to the gallery (52)
     K.up(3, 51, 29).solid(32, 23, 38, 24);                                             // east across it to the belfry (23)
     K.down(27, 15, 8).solid(1, 15, 26, 16);                                            // west under the bells to the bridge's gallery (15)
@@ -286,7 +286,7 @@ const ROOM = {
     lamp(r, K, 'sw_ward_lamp', 3, 86); lamp(r, K, 'sw_ward_lamp', 36, 73, { flip: true }); lamp(r, K, 'sw_ward_lamp', 4, 52); lamp(r, K, 'extras/ex_orb_lantern', 8, 2);
     K.ent('sign', 16, 86, { text: 'THE BELL TOWER. ITS BELLS ARE THE CHAIN DUKE\'S NOW, AND THEY DO NOT RING.' }).ent('chest', 30.5, 79, { item: 'gold', id: r.id });
     K.foe('blindaugur', 7, 52);   // alone on the west gallery, over the pit
-    K.foe('emberadept', 26, 73).foe('risewarden', 17, 15);   // up the tower: on the frame's head, and under the bells
+    K.foe('emberadept', 26, 73).foe('risewarden', 17, 15);   // up the tower: on the frame's head, and under the bells (the tuners' cradle is too short for any but a caster)
     r.debut = 'blindaugur'; r.calm = [[22, 2, 38, 23], [1, 74, 24, 86]];   // the belfry under the closet's trap; the ringing floor by the yard's door
   },
   // The High Bridge: between the Ward Tower and the Bell Tower under the crown of the Rise, its retaining wall over the
