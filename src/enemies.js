@@ -309,13 +309,21 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 // where; a designed room names each foe's place itself (r.spawns: { kind, x, y, opt }).
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
-  const r = G.room, R = rng(hashStr(G.roomId + ':slots')), S = (G.slots = []);
+  const r = G.room, S = (G.slots = zoneSlots(r));
+  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+ sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
+  for (const s of S) if (s.sp !== 'earth') fillSlot(s);
+}
+// The places the seed stands foes along a room's zones, the same every visit: G.room must be r (its floors are read).
+// The room editor shows them, and turns them into fixed places (r.spawns) when one is moved.
+export function zoneSlots(r) {
+  const R = rng(hashStr(r.id + ':slots')), S = [], RW = r.w * TILE, RH = r.h * TILE;
   const doors = r.doors.map((d) => [d.x + d.w / 2, d.y + d.h]), hatches = (r.links || []).filter((l) => l.dir === 'N' || l.dir === 'S').map((l) => [(l.i * CW + l.hx + 3) * TILE, l.dir]);
   // the safe pocket of every way in: 190 px along the floor from a doorway, and the ground under a vault hatch or about a floor trap
-  const reach = G.rw > 800 ? 190 : 124, nearDoor = (x, y) => doors.some(([dx, dy]) => Math.abs(dx - x) < reach && Math.abs(dy - y) < 90) || hatches.some(([hx, dir]) => Math.abs(hx - x) < (G.rw > 800 ? 120 : 72) && (dir === 'N' ? y < 26 * TILE : y > G.rh - 9 * TILE));
+  const reach = RW > 800 ? 190 : 124, nearDoor = (x, y) => doors.some(([dx, dy]) => Math.abs(dx - x) < reach && Math.abs(dy - y) < 90) || hatches.some(([hx, dir]) => Math.abs(hx - x) < (RW > 800 ? 120 : 72) && (dir === 'N' ? y < 26 * TILE : y > RH - 9 * TILE));
   // A zone's foes stand in knots of two or three with open floor between the knots, never evenly down the room; and there
   // are more of them than the zone's own count (HARD.zones: the owner's, 19 December 2026).
-  const more = /^woods_/.test(G.roomId) || r.theme === 'road' ? HARD.woods : HARD.zones;
+  const more = /^woods_/.test(r.id) || r.theme === 'road' ? HARD.woods : HARD.zones;
   for (const z of r.zones) {
     const w = z.x1 - z.x0, n = Math.max(1, Math.round(Math.min(Math.max(z.max, Math.round(w / 280)), z.max * 3) * more));
     // the knots fall unevenly: each anywhere along the zone that is not on top of another, so one stretch of every floor is quiet
@@ -337,9 +345,7 @@ function makeSlots() {
       }
     }
   }
-  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
- sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
-  for (const s of S) if (s.sp !== 'earth') fillSlot(s);
+  return S;
 }
 // one foe, of the risen dead or of any family, standing at a point. o: what its family reads, and scen (a fight's own)
 export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
