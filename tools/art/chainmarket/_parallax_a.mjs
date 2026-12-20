@@ -2,6 +2,9 @@
 // the shop-house bridge, the counting-house windows, the warehouse gables, the bonded wall.
 import * as P from './_parallax_kit.mjs';
 const { Tx, W, dusk, haze, foot, tone, bldg, dot, archOpen, at, lit, hash, tn, fb, ashlar, wall, belt, doorway, win, crowGable, chimney, parapet, hipRoof, slateBand, quoins, plinth, slab, cornice, lsc, LS, awning, planks, hoist, bale, hatch, iron, ball, beam, post, chain, louvres, bell, clockFace, Dp, St, Sk, Wd, Ir, Gd, Bz, Wx, Cd, Cp, Gr } = P;
+// turn a wrapping strip round by dx px: the same picture, its wrap off the edge of a building (the seam check reads a
+// building's edge at x 0 as a seam)
+const rolled = (f, dx) => () => { const T = f(), W0 = T.w, d = T.d.slice(); for (let y = 0; y < T.h; y++) for (let x = 0; x < W0; x++) T.d[y * W0 + x] = d[y * W0 + (((x - dx) % W0) + W0) % W0]; return T; };
 const S = (H, o, fn) => () => { const T = Tx(H); dusk(T, H, o); fn(T, H); return T; };
 
 // 1: a far arcaded lane: limestone piers every 64 carrying round arches (48 clear, 94 to the crown), a dim lit counter window deep in each bay, a slate roof band with stacks
@@ -87,7 +90,7 @@ export const A = [
   { k: 'par_arcade_lane', title: 'A far arcaded lane of limestone piers with dim lit counter windows', paint: arcadeLane },
   { k: 'par_crow_roofline', title: 'A crow-stepped roofline at dusk with doors, stacks and one lit pane', paint: crowRoofline },
   { k: 'par_guild_row', title: 'A row of guildhall fronts with double doors, brass discs and boards', paint: guildRow },
-  { k: 'par_bell_tower', title: 'The curfew bell tower rising over the hip roofs, one lit stage', paint: bellOverRoofs },
+  { k: 'par_bell_tower', title: 'The curfew bell tower rising over the hip roofs, one lit stage', paint: rolled(bellOverRoofs, 11) },
   { k: 'par_awning_row', title: 'A lane of dyed canvas awnings with scalloped valances over dim windows', paint: awningRow },
   { k: 'par_bridge_houses', title: 'Shop-houses bridging a lane: an arch over the way, lit windows above', paint: bridgeHouses },
   { k: 'par_counting_windows', title: 'Counting-house windows in a row, grilled, every third lit', paint: countingWindows },

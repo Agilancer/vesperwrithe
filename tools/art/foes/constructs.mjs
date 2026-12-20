@@ -4,6 +4,7 @@
 import { FG, ENV, HERO, clamp, lerp, hash, Frame, ribbon, dir, add, sub, len, VOID, R, unit, perp, mid, tone, lit, metal, flat, round, seg, dot, ball, haft, f, walk, figure, inE, inPoly, bakeFamily, angles, frames, contact, zoom, dissolve, withAir, keepTones } from './_garrison.mjs';
 import { person, head, STANDF, idleOf, hurtOf, drawWith, cyc, syc, sc } from './_folk.mjs';
 import { Atlas } from '../px.mjs';
+import { model, shape, taper, stamp, trace, despeckle } from './_craft.mjs';
 
 const BR = FG.brass, CU = FG.copper, CL = FG.clay, IR = ENV.iron, ST = FG.steel, BK = FG.black, EM = FG.ember, FL = ENV.flame, SR = FG.storm, TE = FG.teal, GD = ENV.gold, WD = ENV.wood, BZ = ENV.bronze;
 const rad = (d) => (d * Math.PI) / 180;
@@ -284,20 +285,90 @@ KINDS.clockowl = { draw: machine(90, 80, 45, 50, [
   death: { loop: false, frames: [f(4, { w: 1 }, { ev: 'burst', pt: [0, -16] }), f(40, { w: -0.8, tuck: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { w: -0.8, tuck: 1 }, { o: { dissolve: d } }))] },
 }) };
 
-// ---- Spark Coil: a copper coil on a walking tripod; it gathers charge (the arcs drawn climbing it) and lets it go
-// along the floor
+// ---- Spark Coil: a Tesla coil that walks. Three jointed iron legs under a riveted drum (a port in it shows the spark
+// gap's blue), a stack of porcelain insulators, the coil itself (copper wire wound close on its former between brass
+// flanges) and on top the brass toroid it gathers its charge in. The charge crawls down it in arcs (the tell) and goes
+// to the floor ahead in one bolt. It walks one leg at a time, the planted feet drawn as far back each frame as the drum
+// goes on (adv 2.5). Drawn with the craft (_craft.mjs). Pose: gait (0..3: the walk's frame), charge (0..3 arcs on it),
+// s (the arcs' seed), zap (the bolt), dip (+ sunk on its legs, - stretched), dead (0..1: fallen), jolt (hurt)
 const arcs = (L, a, b, s, Rm) => { let q = a; const n = 6; for (let i = 1; i <= n; i++) { const t = i / n, nx = lerp(a[0], b[0], t) + (i < n ? (hash(i, s) - 0.5) * 8 : 0), ny = lerp(a[1], b[1], t); L.line(R(q[0]), R(q[1]), R(nx), R(ny), Rm[4]); L.line(R(q[0]) + 1, R(q[1]), R(nx) + 1, R(ny), Rm[3]); q = [nx, ny]; } };
-KINDS.coil = { draw: machine(100, 110, 50, 94, [
-  (L, T0, p) => { const T = dipT(T0, p), st = p.step || 0; for (const s of [-1, 0, 1]) { const a = T([s * 4, -18]), e = T([s * 10 + (s === st ? 3 : 0), -(s === st ? 3 : 0)]); bar(L, a, e, s ? 2 : 1.6, IR, s > 0 ? 3 : 2); } },
-  (L, T0, p) => { const T = (q) => T0([q[0], q[1] + (p.dip || 0)]); plate(L, [T([-7, -18]), T([7, -18]), T([5, -24]), T([-5, -24])], IR, 0); for (let i = 0; i < 9; i++) { const y = -26 - i * 3; plate(L, [T([-5, y]), T([5, y]), T([5, y - 2]), T([-5, y - 2])], CU, 0.05); } orb(L, T([0, -56]), 6, 6, CU, 0.1);
-    const c = p.charge || 0; if (c > 0) for (let i = 0; i < c; i++) arcs(L, T([-5 + i * 3, -26 - i * 8]), T([0, -56]), i + (p.s || 0) * 7, SR);
-    if (p.zap) arcs(L, T([4, -56]), T([28, 0]), (p.s || 0) + 3, SR); glow(L, T([0, -56]), 2.2, SR); },
-]), anims: () => ({
+// an arc of current: a jagged run of n kinks from a to b, a white core with a blue glow beside it
+function bolt(L, a, b, seed, n = 7, amp = 3.2) {
+  const pts = [a]; for (let i = 1; i < n; i++) { const t = i / n, d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(d[0], d[1]) || 1, nn = [-d[1] / l, d[0] / l], k = (hash(i, seed, 5) - 0.5) * 2 * amp; pts.push([a[0] + d[0] * t + nn[0] * k, a[1] + d[1] * t + nn[1] * k]); } pts.push(b);
+  for (let i = 0; i + 1 < pts.length; i++) { const p0 = pts[i], p1 = pts[i + 1]; L.line(R(p0[0]) + 1, R(p0[1]), R(p1[0]) + 1, R(p1[1]), SR[2]); L.line(R(p0[0]), R(p0[1]) + 1, R(p1[0]), R(p1[1]) + 1, SR[3]); }
+  for (let i = 0; i + 1 < pts.length; i++) { const p0 = pts[i], p1 = pts[i + 1]; L.line(R(p0[0]), R(p0[1]), R(p1[0]), R(p1[1]), SR[4]); }
+}
+const CLEG = [{ hip: [3.4, -15.4], foot: [11, 0], far: false }, { hip: [-3.4, -15.4], foot: [-11, 0], far: false }, { hip: [0.4, -16], foot: [3, 0], far: true }];
+const CSWING = [2, 0, 1];   // the frame of the walk each leg swings in: the back leg, then the far leg, then the front, then all stand
+function coilFrame(p) {
+  const Fr = new Frame(100, 110, 50, 94), T = (q) => Fr.P(q), dip = p.dip || 0, dead = p.dead || 0, jolt = p.jolt || 0;
+  const top = (q) => T([q[0] + jolt * (q[1] < -30 ? 1 : 0), q[1] + dip + dead * 6]);   // the works ride the legs
+  const lean = dead * 34, X = (q) => { if (!dead) return top(q); const c = [0, -16], a = (lean * Math.PI) / 180, dx = q[0] - c[0], dy = q[1] - c[1]; return top([c[0] + dx * Math.cos(a) - dy * Math.sin(a), c[1] + dx * Math.sin(a) + dy * Math.cos(a)]); };   // fallen: the works keel over forward
+  const legPts = (i) => {
+    const D = CLEG[i], g = p.gait; let foot = [D.foot[0], 0];
+    if (g !== undefined && g !== null) { const m = (g - CSWING[i] + 4) % 4; foot = m === 0 ? [D.foot[0], -3.4] : [D.foot[0] + 3.75 - 2.5 * (m - 1), 0]; }
+    if (dead) foot = [lerp(foot[0], D.foot[0] * 1.5 + (i === 0 ? 4 : 0), dead), i === 0 ? -dead : 0];   // the legs go out from under it as it falls
+    const hip = [D.hip[0] + dead * 3, D.hip[1] + dip + dead * 6], d = Math.hypot(foot[0] - hip[0], foot[1] - hip[1]), l1 = 9.4, l2 = 10.4;
+    const k = clamp((l1 * l1 - l2 * l2 + d * d) / (2 * d), -l1, l1), h = Math.sqrt(Math.max(0, l1 * l1 - k * k)), u = [(foot[0] - hip[0]) / d, (foot[1] - hip[1]) / d];
+    const out = Math.sign(D.foot[0] - 0.1 || 1), n = [u[1] * out * -1, -u[0] * out * -1];
+    let kn = [hip[0] + u[0] * k + n[0] * h, hip[1] + u[1] * k + n[1] * h]; if (kn[1] > hip[1]) kn = [hip[0] + u[0] * k - n[0] * h, hip[1] + u[1] * k - n[1] * h];   // the knee stands up and out
+    return { hip, kn, foot, far: D.far };
+  };
+  const leg = (L, i) => {
+    const { hip, kn, foot, far } = legPts(i), lo = far ? 0 : 1, hi = far ? 2 : 4;
+    const up = shape(L, taper([[...hip, 1.6], [...kn, 1.3]], 2).map(T), false); model(L, up, IR, { depth: 0.6, lo, hi, blur: 0, rim: far ? 0 : 1, amb: 0.3 });
+    const dn = shape(L, taper([[...kn, 1.2], [lerp(kn[0], foot[0], 0.5), lerp(kn[1], foot[1], 0.5), 1], [foot[0], foot[1] - 1.6, 0.8]], 2).map(T), false); model(L, dn, IR, { depth: 0.6, lo, hi, blur: 0, rim: far ? 0 : 1, amb: 0.3 });
+    const shoe = shape(L, [[foot[0] - 2.6, foot[1]], [foot[0] + 2.6, foot[1]], [foot[0] + 1.8, foot[1] - 2], [foot[0] - 1.8, foot[1] - 2]].map(T), false); model(L, shoe, IR, { depth: 0.5, lo, hi: hi - 1, blur: 0 });
+    const kq = T(kn); stamp(L, ['bB', 'bb'], { b: GD[far ? 1 : 2], B: GD[far ? 2 : 4] }, kq, [1, 1]);   // the brass knee pin
+  };
+  Fr.part((L) => leg(L, 2));
+  Fr.part((L) => { leg(L, 1); leg(L, 0); });
+  Fr.part((L) => {
+    // the drum: riveted iron with a brass band and the spark gap's port
+    const dm = shape(L, [[-7, -15], [7, -15], [7.6, -16.4], [7.6, -21.6], [7, -23], [-7, -23], [-7.6, -21.6], [-7.6, -16.4]].map(X), false);
+    const rd = model(L, dm, IR, { depth: 0.7, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.3 });
+    trace(L, [X([-7.4, -19]), X([7.4, -19])], GD[3], { only: (x, y) => dm.a(x, y) });
+    for (const x of [-5, -1, 3, 6.4]) stamp(L, ['h', 'k'], { h: IR[5], k: IR[1] }, X([x, -22]), [0, 0], { only: (x2, y2) => dm.a(x2, y2) });
+    const port = X([2.6, -17.6]); stamp(L, ['.bb.', 'bWsb', '.bb.'], { b: IR[1], s: SR[2], W: (p.charge || p.zap) ? SR[4] : SR[3] }, port, [1, 1], { only: (x, y) => dm.a(x, y) });
+    // the insulators: three porcelain discs, ribbed; keeled over, three solid bands two pixels thick laid along the
+    // stack's own axis (no disc drawn turned, so none breaks into a checker)
+    if (dead) {
+      const a0 = X([0, -23]), a1 = X([0, -29.6]), ax = [a1[0] - a0[0], a1[1] - a0[1]], al = Math.hypot(ax[0], ax[1]), u = [ax[0] / al, ax[1] / al], PO2 = FG.porcelain;
+      for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+        const dx = x + 0.5 - a0[0], dy = y + 0.5 - a0[1], t = dx * u[0] + dy * u[1], sd = -dx * u[1] + dy * u[0]; if (t < 0 || t >= 6.6) continue;
+        const b = Math.floor(t / 2.2), w = b & 1 ? 3.2 : 4.2; if (Math.abs(sd) > w) continue;
+        L.px(x, y, t - b * 2.2 >= 1.7 ? PO2[1] : sd < -w * 0.35 ? PO2[4] : PO2[3]);
+      }
+    } else for (let i = 0; i < 3; i++) { const y = -23 - i * 2.2, w = i & 1 ? 3.2 : 4.2; const dk = shape(L, [[-w, y], [w, y], [w, y - 1.8], [-w, y - 1.8]].map(X), false); model(L, dk, FG.porcelain, { depth: 0.6, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.35 }); }
+    // the coil: copper wound close on its former, a turn of wire every row, between brass flanges
+    const cl = shape(L, [[-4.6, -29.6], [4.6, -29.6], [4.6, -50], [-4.6, -50]].map(X), false);
+    model(L, cl, CU, { depth: 0.9, lo: 1, hi: 5, blur: 0, rim: 1, amb: 0.3, fn: (x, y, st) => (y & 1 ? st - 1 : st) });
+    for (const y of [-29.6, -50]) { const fl = shape(L, [[-5.8, y + 1], [5.8, y + 1], [5.8, y - 1], [-5.8, y - 1]].map(X), false); model(L, fl, BR, { depth: 0.6, lo: 2, hi: 5, blur: 0, rim: 1, amb: 0.3 }); }
+    // the toroid on its neck: a ring of polished brass seen from a little above, the dark of its hole on top
+    const nkm = shape(L, [[-1.2, -51], [1.2, -51], [1.2, -53.6], [-1.2, -53.6]].map(X), false); model(L, nkm, BR, { depth: 0.5, lo: 2, hi: 4, blur: 0 });
+    const tor = shape(L, Array.from({ length: 16 }, (_, i) => X([Math.cos(i * Math.PI / 8) * 8.4, -56 + Math.sin(i * Math.PI / 8) * 3.6])), true);
+    model(L, tor, BR, { depth: 1, lo: 1, hi: 5, blur: 1, rim: 1, amb: 0.3 });
+    const hole = shape(L, Array.from({ length: 12 }, (_, i) => X([Math.cos(i * Math.PI / 6) * 3.2, -56.8 + Math.sin(i * Math.PI / 6) * 1.1])), true);
+    for (let y = 0; y < hole.h; y++) for (let x = 0; x < hole.w; x++) if (hole.a(x, y)) L.px(x, y, BR[hole.a(x, y - 1) ? 1 : 0]);
+    stamp(L, ['hh'], { h: BR[6] }, X([4.6, -58]), [0, 0], { only: (x, y) => tor.a(x, y) && !hole.a(x, y) });
+    despeckle(L, { keep: (c) => c === GD[3] || c === IR[5] || c === SR[4] || c === SR[3] || c === BR[6] });
+  }, { sep: VOID });
+  // the charge: arcs crawling down the coil from the toroid's rim; the bolt to the floor ahead
+  Fr.part((L) => {
+    const c = p.charge || 0, s = p.s || 0;
+    for (let i = 0; i < c; i++) { const a = X([(i & 1 ? -1 : 1) * (6 + i), -56 + (i & 1 ? 1 : 2)]), b = X([(i & 1 ? -1 : 1) * 4.6, -50 + i * 6.4]); bolt(L, a, b, i * 13 + s * 7, 4, 1.6); }
+    if (!c && !p.zap && !dead) { const a = X([7.4, -57.4]), b = X([10 + (s % 2) * 2, -61 + (s % 3)]); bolt(L, a, b, s * 5 + 3, 3, 1); }
+    if (p.zap) { bolt(L, X([7.6, -56]), T([28, 0]), s * 11 + 1, 9, 3.4); bolt(L, X([5, -54.6]), X([12, -46]), s * 17 + 5, 3, 1.4); }
+  });
+  Fr.finish(); return Fr;
+}
+KINDS.coil = { draw: (p, o = {}) => { const Fr = coilFrame(p); if (o.dissolve) dissolve(Fr.img, o.dissolve, 6); return Fr; }, anims: () => ({
   idle: { loop: true, frames: [0, 1, 2].map((i) => f(8, { charge: i === 1 ? 1 : 0, s: i })) },
-  walk: { loop: true, frames: [-1, 0, 1, 0].map((st, i) => f(7, { step: st, s: i }, { adv: 2.5 })) },
-  zap: { loop: false, frames: [f(6, { charge: 1, s: 1 }), f(6, { charge: 2, s: 2 }), f(6, { charge: 3, s: 3 }), f(6, { charge: 3, s: 4 }), f(4, { zap: 1, s: 5 }, { ev: 'zap', pt: [28, 0] }), f(4, { zap: 1, s: 6 }), f(16, { charge: 0 })] },
-  hurt: { loop: false, frames: [f(3, { charge: 1, s: 9 }), f(8, {})] },
-  death: { loop: false, frames: [f(4, { zap: 1, s: 7 }, { ev: 'burst', pt: [0, -50] }), f(6, { charge: 3, s: 8 }), f(30, { step: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { step: 1 }, { o: { dissolve: d } }))] },
+  walk: { loop: true, frames: [0, 1, 2, 3].map((i) => f(7, { gait: i, s: i }, { adv: 2.5 })) },
+  // the charge gathers and crawls down the coil, an arc a beat (the tell, held), then goes to the floor ahead in a bolt
+  zap: { loop: false, frames: [f(6, { charge: 1, s: 1 }), f(6, { charge: 2, s: 2 }), f(6, { charge: 3, s: 3, dip: 1 }), f(6, { charge: 3, s: 4, dip: 1.4 }), f(4, { zap: 1, s: 5, dip: -0.6 }, { ev: 'zap', pt: [28, 0] }), f(4, { zap: 1, s: 6 }), f(16, { charge: 0, dip: 0.6 })] },
+  hurt: { loop: false, frames: [f(3, { charge: 1, s: 9, jolt: -2 }), f(8, { jolt: 1 })] },
+  death: { loop: false, frames: [f(4, { zap: 1, s: 7, jolt: -2 }, { ev: 'burst', pt: [0, -50] }), f(6, { charge: 3, s: 8, dip: 3, dead: 0.45 }), f(30, { dead: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { dead: 1 }, { o: { dissolve: d } }))] },
 }) };
 
 // ------------------------------------------------------------------------------------------------ the air
@@ -316,7 +387,7 @@ const MAIR = {
   bombard: [[{ h: 5, tilt: 30, step: 0 }, { h: 13, tilt: 20, step: 1 }, { h: 12, tilt: 36, step: -1 }], [{ h: 4, tilt: 44 }, { h: 9, tilt: 36 }]],
   pendulum: [[{ dip: 10, sw: -20, t: 1 }, { dip: -2, sw: 30, t: 2, step: 1 }, { dip: 0, sw: -24, t: 3, step: -1 }], [{ dip: 12, sw: 40, t: 4 }, { dip: 3, sw: -14, t: 5 }]],
   sawcart: [[{ sq: 2, r: 0 }, { sq: -2, nose: 4, r: 30 }, { sq: -1, nose: -2, r: 60 }], [{ sq: 3, r: 90 }, { sq: 1, r: 100 }]],
-  coil: [[{ dip: 5, charge: 1, s: 1 }, { dip: -3, charge: 1, s: 3 }, { dip: -1, step: 1, s: 4 }], [{ dip: 6, charge: 2, s: 5 }, { dip: 2, s: 6 }]],
+  coil: [[{ dip: 5, charge: 1, s: 1 }, { dip: -3, charge: 1, s: 3 }, { dip: -1, gait: 2, s: 4 }], [{ dip: 6, charge: 2, s: 5 }, { dip: 2, s: 6 }]],
 };
 for (const [id, [j, l]] of Object.entries(MAIR)) { const an = KINDS[id].anims; KINDS[id] = { ...KINDS[id], anims: () => ({ ...an(), jump: { loop: false, frames: j.map((p, i) => f([6, 8, 8][i], p)) }, land: { loop: false, frames: l.map((p, i) => f([4, 6][i], p)) } }) }; }
 
@@ -325,13 +396,18 @@ const fist = angles(2, (L, c, u) => { const b = add(c, u, -6); for (let i = 0; i
 const coal = frames(4, (L, c, i) => { orb(L, c, 3, 3, BK.slice(1), 0); const q = add(c, [[1, -1], [-1, 0], [0, 1], [1, 1]][i], 1); L.rect(R(q[0]), R(q[1]), 2, 2, EM[5]); }, 14);
 const ball2 = frames(1, (L, c) => { orb(L, c, 4.4, 4.4, BK.slice(1), 0.05); L.rect(R(c[0]) + 1, R(c[1]) - 3, 2, 1, BK[5]); }, 14);
 const bullet = frames(1, (L, c) => { L.rect(c[0] - 3, c[1] - 1, 6, 2, IR[4]); L.rect(c[0] + 1, c[1] - 1, 2, 2, GD[5]); }, 10, { outline: false });
-const bolt = angles(16, (L, c, u) => { const n = perp(u), a = add(c, u, -6), b = add(c, u, 6); ribbon(L, [a, b], [1.4, 1.4], () => WD[4], { flat: true }); L.line(b[0], b[1], b[0] + u[0] * 2, b[1] + u[1] * 2, ST[5]); }, 24);
+const boltShot = angles(16, (L, c, u) => { const n = perp(u), a = add(c, u, -6), b = add(c, u, 6); ribbon(L, [a, b], [1.4, 1.4], () => WD[4], { flat: true }); L.line(b[0], b[1], b[0] + u[0] * 2, b[1] + u[1] * 2, ST[5]); }, 24);
 const steam = frames(5, (L, c, i) => { for (let j = 0; j < 7; j++) { const a = (j / 7) * 6.28 + i * 0.4, r = 6 + i * 4, q = add(c, [Math.cos(a) * r, Math.sin(a) * r * 0.6 - i * 2]); L.ellipse(q[0], q[1], 4 - i * 0.4, 3 - i * 0.3, (x, y, aa, b) => FG.ash[i > 2 ? 3 : 4 + (b < 0 ? 1 : 0)] ?? FG.ash[4]); } }, 70);
 const wave = frames(4, (L, c, i) => { for (let j = 0; j < 2; j++) { const r = 8 + j * 5; for (let a = -70; a <= 70; a += 5) { const t = rad(a), x = c[0] - 6 + Math.cos(t) * r * 0.5, y = c[1] - 10 + Math.sin(t) * r * 1.3; L.rect(R(x) + i, R(y), 2, 2, j ? BZ[5] : BZ[6]); } } }, 50);
 const spark = frames(4, (L, c, i) => { for (let j = 0; j < 3; j++) { const x = c[0] - 6 + j * 5, h = [8, 12, 6, 10][(i + j) % 4]; arcs(L, [x, c[1]], [x + 2, c[1] - h], i * 3 + j, SR); } }, 32, { oy: 30 });
 
+// the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
+// specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
+export const CRAFTED = ['coil'];
 export function bake() {
-  return keepTones(bakeFamily('cn', KINDS, new Atlas(1024), { shots: { fist, coal, ball: ball2, bullet, bolt, steam, wave, spark } }));
+  const r = keepTones(bakeFamily('cn', KINDS, new Atlas(1024), { shots: { fist, coal, ball: ball2, bullet, bolt: boltShot, steam, wave, spark } }));
+  for (const id of CRAFTED) Object.assign(r.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
+  return r;
 }
 if (process.argv[1] && process.argv[1].endsWith('constructs.mjs')) {
   const { preview, atlas } = bake(), out = process.env.OUT || '/tmp/claude-0/s/590596291414/scratchpad/foes_garrison/', only = process.argv[2];

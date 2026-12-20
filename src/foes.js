@@ -82,6 +82,14 @@ export const F = {
   dx: (e) => G.player.x - e.x, dy: (e) => G.player.y - e.y,
   dist: (e) => Math.hypot(G.player.x - e.x, G.player.y - e.y),
   face: (e) => { const d = G.player.x - e.x; if (Math.abs(d) > 2) e.face = Math.sign(d); },
+  // does it know he is there: near and roughly level, or on his screen; forgotten when he is far gone. Every family's
+  // wake test is this one, so a foe called up by a scenario (e.scen) is awake from its first tick and stays so while he lives
+  aware(e) {
+    if (G.player.dead) return (e.aw = false);
+    if (e.scen) return (e.aw = true);
+    const d = F.dist(e); if (e.aw) { if (d > 460) e.aw = false; return e.aw; }
+    if ((d < 240 && Math.abs(F.dy(e)) < 110) || F.seen(e, -24)) e.aw = true; return e.aw;
+  },
   seen: (e, m = 0) => e.x > G.cam.x - m && e.x < G.cam.x + G.ww + m && e.y > G.cam.y - m && e.y - (e.fam ? fst(e).h : 40) < G.cam.y + G.wh + m,
   // animation: set (restarts only when it changes), the frame index, finished?
   anim: (e, name, restart = false) => { if (e.anim !== name || restart) { e.anim = name; e.at = 0; } },
@@ -297,6 +305,9 @@ function frameOf(e) {
   const an = e.fam ? F.an(e) : animOf(e, e.state === 'death' ? e.anim : e.state); if (!an || !an.frames) return null;
   return [e.fam ? e.atlas : e.atlas || G.zatlas || 'zombie', an.frames[animAt(an, e.at)[0]]];
 }
+// the top of the frame a foe is drawn with this tick, world y (a crest or a plume included: frames are cut to what is
+// painted), or null while its pictures are on their way
+export function topOf(e) { const fr = frameOf(e), A = fr && ART.atlases[fr[0]], f = A && A.frames && A.frames[fr[1]]; return f ? e.y - (f.oy ?? f.h) : null; }
 // the start time of frame i of an animation
 function startOf(an, i) { if (typeof an.dur === 'number') return an.dur * i; let t = 0; for (let k = 0; k < i; k++) t += an.dur[k] || 0; return t; }
 // one step along the ground by dx: 0 it moved, 1 a wall (or the room's end), 2 the ground ends (see F.step)
@@ -472,6 +483,7 @@ function choreo(e, st) {
   if (st.fly && !e.boss && !e.hang) airSpace(e, st);
   if (e.mv || st.fly || e.boss) return;
   F.separate(e, 24); standOff(e, st);
+  if (e.raiding) return;   // it is making for what he keeps, not for him: no path to him, no stuck turn toward him
   if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0 && (Math.abs(e.x - (e.px0 ?? 1e9)) < 3 || (Math.abs(F.dy(e)) >= 40 && Math.abs(F.dx(e)) < 100))) pathfind(e, st);   // standing, or milling about under (or over) him
   if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0) e.px0 = e.x;
   // stuck: walking 18 ticks for under a pixel of way
@@ -579,6 +591,7 @@ export function hitFoe(e, a, p, onDown) {
   const dmg = e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   if (a.hits) a.hits.add(e); e.flash = 6;
+  if (e.warded) { if (!a.quiet) { impact(e.x - dir * 2, hy, 'stab', dir, false, fluid); sfx('deny'); number(e.x, b[1] - 8, 'NO', '#8f98b5'); } return; }   // a scenario's warded one: nothing touches him while his stones stand (src/scenario.js)
   if ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { if (!a.quiet) { impact(e.x - dir * 2, hy, 'stab', dir, false, fluid); sfx('deny'); } return; }   // a guard, a shell, a parry
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
   if (a.quiet) { e.flash = Math.min(e.flash, 2); number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown, b, fluid); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
@@ -606,11 +619,13 @@ function deathKit(fluid) {
 }
 function kill(e, dir, onDown, struck, fluid) {
   const st = fst(e), fam = famOf(e); e.hp = 0;
-  if (e.zone) e.zone.alive--; G.save.kills++; gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill();
+  if (e.zone) e.zone.alive--; G.save.kills++; if (!e.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill();
   const g = st.gold, gm = 1 + gift('gold') / 100, y = e.y - Math.min(30, st.h / 2);
-  if (Math.random() < (e.boss ? 1 : 0.7)) for (let i = 0; i < (e.boss ? 8 : irnd(1, 3)); i++) drop('coin', e.x + rnd(-8, 8), y, { v: Math.round(irnd(g[0], g[1]) * gm) });
-  if (Math.random() < 0.06) drop('vial', e.x, y);
-  { const it = loot(e); if (it) drop('weapon', e.x, y, { item: it, vx: 0, vy: -3.2 }); }
+  if (!e.noSpoils) {   // what a scenario keeps sending (src/scenario.js) leaves nothing: no farm
+    if (Math.random() < (e.boss ? 1 : 0.7)) for (let i = 0; i < (e.boss ? 8 : irnd(1, 3)); i++) drop('coin', e.x + rnd(-8, 8), y, { v: Math.round(irnd(g[0], g[1]) * gm) });
+    if (Math.random() < 0.06) drop('vial', e.x, y);
+    { const it = loot(e); if (it) drop('weapon', e.x, y, { item: it, vx: 0, vy: -3.2 }); }
+  }
   if (e.boss && onDown) onDown(e);
   scatter(struck,dir,fluid,e.boss);
   // The detached body is a visual replacement. Still run family death hooks
@@ -622,6 +637,39 @@ function kill(e, dir, onDown, struck, fluid) {
 }
 let drop = () => {};
 export const dropWith = (fn) => { drop = fn; };
+
+// ---------------------------------------------------------------- raiders
+// A scenario's raider (src/scenario.js 'ward'): e.goal = { x, y, w, hit(e), dead }. It makes for the thing he keeps and
+// hacks at it, blow after blow, paying him no mind unless he stands in its way (close, and between it and the thing) or
+// strikes it: then it turns and fights him as its family does, a while after each blow, and goes back to the thing once
+// he is out of its way. So standing by the thing is not enough: he has to meet them, and turn them. Only a walker raids;
+// a thing that flies, or has no blow of its own, fights him as it always does.
+const RAID_HASTE = 1.6, RAID_BLOWS = ['attack', 'chop', 'slash', 'cut', 'cleave', 'hack', 'stab', 'thrust', 'jab', 'poke', 'swing', 'bash', 'lash', 'claw', 'bite', 'swipe', 'maul', 'rake'];
+function unraid(e) { e.raiding = false; e.state = 'idle'; if (animOf(e, 'idle')) { e.anim = keyOf(e, 'idle'); e.at = 0; e.fi = -1; } e.cd = Math.max(e.cd || 0, 12); }
+function raid(e, st) {
+  const g = e.goal, p = G.player;
+  if (!g || g.dead || st.fly || e.boss || !pickAnim(e, RAID_BLOWS) || (!e.raiding && (!e.ground || !FREE_ST.test(e.state || 'idle')))) { if (e.raiding) unraid(e); return false; }
+  if (e.flash > 4) e.calm = G.tick + 200;   // struck: it answers him first
+  const dx = g.x - e.x, at = (g.w || 24) / 2 + Math.min(st.w, 10) + 2, pdx = p.x - e.x;
+  const inWay = !p.dead && Math.abs(p.y - e.y) < 60 && Math.abs(pdx) < (e.raiding ? 40 : 64) && Math.sign(pdx) === Math.sign(dx) && Math.abs(pdx) < Math.abs(dx);   // at the thing already, only a blow turns it
+  if (inWay || (e.calm || 0) > G.tick) { if (e.raiding) unraid(e); return false; }
+  if (!e.raiding) { e.raiding = true; e.rStuck = 0; e.rHit = true; }
+  if (Math.abs(dx) > at) {   // on its way: its walk, at the clip's own pace, hopping what a walker hops
+    e.face = Math.sign(dx) || e.face; e.state = 'walk'; const wa = pickAnim(e, ['walk', 'run', 'move']); if (wa) setAnim(e, wa);
+    e.at += RAID_HASTE - 1;   // it hurries: its walk played faster, so the feet keep their footing at the faster pace
+    const an = animOf(e, wa), r = F.navStep(e, e.face * clamp(((an && an.speed) || 0.9) * RAID_HASTE, 0.6, 2), { mayDrop: true, drop: false });
+    if (r && !e.mv) { if (++e.rStuck > 90) { e.calm = G.tick + 300; unraid(e); } } else e.rStuck = 0;
+    return true;
+  }
+  // at it: a blow, a breath, the next; each one that lands is the thing's (its hit says what it costs)
+  e.face = Math.sign(dx) || e.face; e.state = 'walk';
+  const A = keyOf(e, pickAnim(e, RAID_BLOWS)), an = animOf(e, A), f = an && firstHit(an);
+  if (e.anim !== A) { e.anim = A; e.at = 0; e.fi = -1; e.rHit = false; e.rWait = 0; }
+  else if (e.at >= animLen(an)) { e.at = animLen(an) - 1; if (++e.rWait > 26) { e.at = 0; e.fi = -1; e.rHit = false; e.rWait = 0; } }
+  const i = animAt(an, Math.min(e.at, animLen(an) - 1))[0];
+  if (!e.rHit && (f ? i >= f[0] : e.at >= animLen(an) - 2)) { e.rHit = true; g.hit(e); }
+  return true;
+}
 
 // ---------------------------------------------------------------- every tick
 // Additional close-range responses. The family owns its normal state machine.
@@ -696,6 +744,7 @@ export function updateFoes(onDown) {
     if (e.mv) manoeuvre(e, st);
     else if (e.reel > 0) { e.reel--; if (!wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h))) e.x += e.vx; e.vx *= 0.8; }
     else if (tg && tg.hold && e.tg) { e.at--; e.t--; }   // the windup held: its tell
+    else if (e.goal && raid(e, st)) { /* a scenario's raider at what he keeps (raid, above) */ }
     else if (fam.think && !technique(e, st)) {
       activeFoe = e;
       try { fam.think(e, F); } finally { activeFoe = null; }

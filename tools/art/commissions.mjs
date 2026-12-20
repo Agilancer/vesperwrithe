@@ -7,6 +7,10 @@ import { ENV as E, PHOBOS as P } from './palette.mjs';
 import { commissions } from '../../src/districts.js';
 const {sin,cos,PI,abs,min,max,round:R,floor}=Math;
 const B=E.bronze, I=E.iron, G=E.gold, D=E.deep, W=E.wood;
+// Plates whose pier and bay caps came out brighter than the floor he walks in their districts (each cell's lit top
+// edges of 16 px or more against the walked tops, measured in rendered rooms with the pieces laid whole): their caps'
+// lit rows stand a rung or two lower, so a piece on the wall never outshines the floor.
+const LOWCAPS = new Map([['armoury', 1], ['barracks', 1], ['chainmarket', 1], ['conservatory', 1], ['oubliette', 2]]);   // rungs down
 function plate(key,[stone,tint,horizon,device,sign],panel){
  const C=E[stone]||P[stone], T=E[tint]||P[tint], N=new Img(1024,544);
  const seed=[...key].reduce((a,b)=>a*33+b.charCodeAt(0)>>>0,47), rand=rng(seed),pick=n=>floor(rand()*n);
@@ -76,16 +80,17 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  }
  skyline();
  function pier(x,y,h,w){
+  const low=LOWCAPS.get(key)||0;   // two or more rungs down take the courses' lit lines down one as well
   box(x-w-2,y,2*w+5,h,D[0]);
   for(let i=-w;i<=w;i++){
    const sh=i< -w*.55?1:i>w*.87?2:i>w*.38?4:i<0?2:3;
    for(let j=0;j<h;j++){
     const k=(j+4)%27;
-    px(x+i,y+j,C[k===0?0:k===1?min(sh+1,4):max(1,sh-(hash(i>>2,j>>3,seed)>.86?1:0))])
+    px(x+i,y+j,C[k===0?0:k===1?max(1,min(sh+1,4)-(low>>1)):max(1,sh-(hash(i>>2,j>>3,seed)>.86?1:0))])
    }
   }
   for(let v of [y,y+8,y+h-18,y+h-10]){
-   box(x-w-5,v,w*2+11,8,C[0]);box(x-w-4,v,w*2+9,4,C[3]);box(x-w,v,w+5,1,C[5]);box(x-w-3,v+5,w*2+7,1,C[2])
+   box(x-w-5,v,w*2+11,8,C[0]);box(x-w-4,v,w*2+9,4,C[3-low]);box(x-w,v,w+5,1,C[5-low]);box(x-w-3,v+5,w*2+7,1,C[2])
   }
  }
  function arch(x,y,w,h,glass){

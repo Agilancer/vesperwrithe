@@ -53,7 +53,7 @@ export const coalYard = strip(176, { top: 0.9, bot: 4.0, smoke: [[60, 20, 3]], s
 
 // 6: the slag-heap ridge: a long clinker tip across the strip with a rail track on posts along its flank, a tub on the rails, a shed with a door at the foot
 export const slagRidge = strip(200, { top: 0.9, bot: 4.0, moon: [300, 36, 8], smoke: [[56, 18, 7]] }, { t: 0.42 }, (B, H) => { const yb = H - 2;
-  for (let x = 0; x < W; x++) { const hh = Math.round(60 + 48 * (pn(x, 128, 9) * 0.75 + pn(x, 32, 3) * 0.25)); for (let y = yb - hh; y < yb; y++) { const strata = Math.floor((y + (x >> 5) * 4) / 14) % 3; B.px(x, y, y < yb - hh + 2 ? St[3] : at(Ir, 1.2 + strata * 0.8)); } }
+  for (let x = 0; x < W; x++) { const hh = Math.round(60 + 48 * (pn(x, 128, 9) * 0.75 + pn(x, 32, 3) * 0.25)); for (let y = yb - hh; y < yb; y++) { const strata = Math.floor((y + Math.round(pn(x, 64, 17) * 8)) / 14) % 3; /* the strata's offset wraps with the strip */ B.px(x, y, y < yb - hh + 2 ? St[3] : at(Ir, 1.2 + strata * 0.8)); } }
   const ty = yb - 92; for (let x = 120; x < 420; x += 40) { beam(B, x, ty, x + 5, yb - 30 - Math.round(24 * (1 - Math.abs(Math.sin((x - 120) / 300 * Math.PI)))), { seed: x }); } slab(B, 118, ty - 3, 424, ty + 1, 2.4, Ir); slab(B, 118, ty + 1, 424, ty + 3, 1.2, Wd);
   slab(B, 260, ty - 30, 304, ty - 6, 1.6, Ir); slab(B, 256, ty - 34, 308, ty - 30, 2.6, Ir); wheel(B, 270, ty - 3, 8, { n: 6 }); wheel(B, 294, ty - 3, 8, { n: 6 });
   brick(B, 440, yb - 86, 508, yb, { ref: yb, seed: 12, bw: 16 }); eave(B, 436, 512, yb - 91, 5); K.door(B, 474, yb, { kind: 'iron', w: 40, h: 70 }); ash(B, 0, W, yb + 2, 5, 8); });

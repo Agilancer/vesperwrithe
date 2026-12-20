@@ -6,8 +6,8 @@
 //                                                                bore, a cut groove round it and twelve sight-lines: for laying out ward lines (no lens)
 //  a  sf_ward_broken     broken ward-stone             57 x 33  the stump in its socket with a live glyph, ice-blue crystal teeth grown in the break,
 //                                                                a violet seep; the head lies beside it cracked, its nails cold
-//  a  sf_brass_marker    brass ward-marker             20 x 25  a squat ward-stone in a socket, its top cut on the slant with a brass bearing-plate
-//                                                                let into the slope, a glyph in its face: where a ward line crosses a lane (a wedge)
+//  a  sf_brass_marker    brass ward-marker             20 x 25  a squat round ward-drum in a socket, a brass bearing-plate let into its top, a
+//                                                                glyph in its face: where a ward line crosses a lane (round and low, never a headstone)
 //  a  sf_nail_block      nail-ward blank on bearers    43 x 29  a fresh-cut ward-stone being studded on two oak bearers: brass nails in a
 //                                                                constellation, the finished lines lit, two nails still proud; the nail-maul leant on it
 //  a  sf_interlace_panel interlace screen panel        40 x 44  a loose pierced-stone panel of interlocking rings stood on a skid and wedged: the
@@ -133,16 +133,20 @@ const wardBroken = () => mk(60, 36, (img) => {
 
 // ---------------------------------------------------------------- 4 brass ward-marker
 const brassMarker = () => mk(20, 30, (img) => {
-  // a squat ward-stone with its top cut on the slant, a brass plate let into the slope (the ward line's bearing engraved on it, read
-  // from the lane), a glyph cut in its face: where a ward line crosses a lane. A wedge, not a post with a cap
+  // a squat ward-DRUM in a socket: a short round drum of dressed stone, banded round (the moon on its east), its top face seen a little from above with a brass
+  // bearing-plate let into it (the ward line's bearing engraved on it, read from the lane), a glyph cut in its face: where a ward line crosses a lane. Round and
+  // low, a surveyor's mark: never a slab with a shaped head
   block(img, 1, 26, 18, 4, PL, 2, { hi: 1, seed: 5 });
-  const sh = new Shape(20, 30); sh.poly([[3, 26], [3, 5.5], [17, 11.5], [17, 26]], 1);
-  stoneSh(img, sh, 1, ST, 3, { hi: 1, bevel: false, east: 0.78, west: 0.2 });
-  // the sloped top: lit by the moon it faces, and the brass plate bedded in it (a thin edge seen side-on), its two screw heads
-  for (let x = 3; x < 17; x++) { const y = Math.round(5.5 + (x - 3) * (6 / 14)); img.px(x, y, ST[5]); img.px(x, y + 1, BZ[3]); img.px(x, y + 2, BZ[2]); if (x === 5 || x === 14) img.px(x, y + 1, BZ[4]); }
-  glyph(img, 7, 15, 7, 1, { rows: [0, 1, 2, 3, 4, 5, 6] });
+  const cx = 10, cy = 8.5, rx = 7, ry = 2.5, inTop = (x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
+  turned(img, cx, [[9, 7], [25, 7]], ST, 3, { hi: 0 });
+  // the top face: lit (it faces the moon), a little brighter to the east; its near edge is the drum's arris, the brightest stone
+  for (let y = 6; y < 12; y++) for (let x = 3; x < 17; x++) { if (!inTop(x, y)) continue; const u = (x + 0.5 - cx) / rx;
+    img.px(x, y, !inTop(x, y + 1) ? ST[5] : idx(ST, 4 + (u > 0.3 ? 0.5 : u < -0.5 ? -0.7 : 0))); }
+  // the brass plate bedded flush in the top, its far rim and east side catching the moon
+  for (let y = 7; y < 10; y++) for (let x = 5; x < 15; x++) { const u = (x + 0.5 - cx) / 4.6, v = (y + 0.5 - cy) / 1.4; if (u * u + v * v > 1) continue; img.px(x, y, v < -0.2 || u > 0.45 ? BZ[4] : BZ[3]); }
+  glyph(img, 7, 14, 7, 1, { rows: [0, 1, 2, 3, 4, 5, 6] });
   for (let x = 3; x < 17; x++) img.px(x, 25, DP[1]);
-  streaks(img, 4, 16, 15, 8, 0.4, 2, ST);
+  streaks(img, 4, 16, 12, 8, 0.4, 2, ST);
 });
 
 // ---------------------------------------------------------------- 5 nail-ward blank on bearers

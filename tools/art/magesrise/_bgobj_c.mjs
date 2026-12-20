@@ -19,7 +19,7 @@ export const readingHall = () => mk(380, 360, (T) => { const cx = 190, yb = 359,
   // the front
   K.ablaq(T, x0, ey, x1, yb, { ref: yb, seed: 72 });
   K.stringCourse(T, x0, x1, yb - g - 9, { h: 9, seed: 7 });
-  K.doorway(T, cx, yb, { stoop: 2, seed: 13, relieve: true });
+  K.doorway(T, cx, yb, { stoop: 2, seed: 13, relieve: true, lintel: 'plain', tymp: 'jali' });   // a jali fanlight over a plain lintel
   for (const dx of [-140, -92, 92, 140]) K.lancet(T, cx + dx, yb - 42 - 34, 24, 34, {});
   for (const dx of [-96, 0, 96]) { const sill = yb - g - 14; K.lancet(T, cx + dx, sill - 38, 28, 38, { lit: dx === 96, p: 12 }); K.streaks(T, cx + dx - 14, cx + dx + 14, sill + 3, 12, { seed: 5 + dx, dens: 0.4 }); }
   K.corbels(T, x0, x1, ey + 10, { p: 9, h: 8, R: Mb, b: 2.6 }); for (let x = x0 - 2; x < x1 + 2; x++) for (let j = 0; j < 10; j++) T.px(x, ey + j, at(Mb, 2.6 + (j === 0 ? 1.3 : j === 9 ? -1.2 : 0)));
@@ -29,7 +29,7 @@ export const readingHall = () => mk(380, 360, (T) => { const cx = 190, yb = 359,
 // 12: a blasted tower: a ward-tower whose crown a ward-strike tore away: the break runs low in front and high behind, so the inside face of the far wall shows
 // in the wound (darker, its shading turned), the broken edge fused to a dark glassy lip; scorch rings round the runes nearest the strike, a crack running down
 // from the break, a prism grown in the wound since, the fallen blocks of the crown at its foot
-export const blastedTower = () => mk(240, 330, (T) => { const cx = 110, yb = 315, r = 47; K.blastTower(T, cx, yb, { w: 94, h: 300, seed: 91 });
+export const blastedTower = () => mk(240, 330, (T) => { const cx = 110, yb = 315, r = 47; K.blastTower(T, cx, yb, { w: 94, h: 300, seed: 91, doorO: { relieve: false, lintel: 'cracked' } });
   // the fallen crown: dressed ablaq blocks and a broken ward-stone heaped against the foot
   K.rubble(T, cx, yb, r, [[2, 12, 22, 12, 1], [22, 9, 16, 9, 0], [12, 22, 18, 10, 0], [-24, 10, 20, 10, 1], [-8, 8, 12, 8, 0], [40, 7, 12, 7, 1]]);
   K.wardStone(T, cx + r + 56, yb, 20, 12, { kind: 'blade', seed: 9, b: 2.2, runes: false });

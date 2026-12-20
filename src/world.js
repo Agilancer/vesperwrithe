@@ -13,6 +13,7 @@ import { G, clamp } from './state.js';
 import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed } from './areakit.js';
 import { applyEdits } from './roomedits.js';
 import { leafOf } from './doorkinds.js';
+import { drawMoon, roofline, moonShows } from './moon.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -359,9 +360,13 @@ export function drawSky(ctx, cx, cy) {
   if (G.room.kit || (G.room.gen && G.room.par && G.room.par.length)) return drawKitSky(ctx, cx, cy);   // (a grown room the room editor has given layers behind it: they are its sky)
   if (th === 'road') {
     const lift = (G.rh - G.wh - cy); // how far above the bottom of the room the camera sits
-    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
+    // In a view shorter than the road's own (a phone held flat) the night rides up with the camera's lowest place, so the
+    // bridge's end piers (their caps at 128 on the road) never stand on the moon (its foot at 81 in the night): on the
+    // narrowest phones it rises out of the top of the view.
+    const sy = Math.min(0, G.wh - 277);
+    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, sy);
     // the far layer keeps clear of the moon (streaks above it, a shelf below); the near bank sits behind the castle
-    tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + lift * 0.03);
+    tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + sy + lift * 0.03);
     tileX(ctx, S.clouds, -cx * 0.05 - t * 0.045, 118 + lift * 0.05);
     // The castle rides with the mountains and is anchored to the moon (x 401 in the sky image), not to the screen: its
     // towers stay WEST of the moon from the first step of the road to the gate, so the rim painted on their east
@@ -391,8 +396,11 @@ export function drawSky(ctx, cx, cy) {
     for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
     if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
     G.moonSX = null;
+    // the roofs the moon stands behind: the far country's (the wood's own trees nearer in are seen through, the mists,
+    // clouds and smoke cross it)
+    let roof = Infinity; for (const L of G.room.wsky.L) { const s = S[L.s]; if (s && !L.moon && !L.right && !L.slide && /far$/.test(L.s)) roof = Math.min(roof, Math.round(G.wh - (L.y ?? s.h) + lift * (L.p || 0)) + roofline(s.img)); }
     for (const L of G.room.wsky.L) { const s = S[L.s]; if (!s) continue; const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
-      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); ctx.drawImage(s.img, x - (s.w >> 1), y - (s.h >> 1)); G.moonSX = x; }
+      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; } }
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
       else tileX(ctx, s, -gx * L.p - t * (L.drift || 0) + (L.dx || 0), y); }

@@ -35,7 +35,7 @@
 //   mr_loggia_paving    Loggia pavement (64)          polished onyx-banded slabs (wavy laminae) on a lime bed over a dark course, rubble fill
 //   mr_ward_channel     Iron-grated ward channel      once a bay a channel cut into the walking surface, its grate flush in the crust,
 //                                                     a dim glow under the bars, ward water lying level below with one cool sheen row
-//   mr_crystal_gravel   Crystal-and-slate gravel (64) flat slate flakes lapping each other in dark grit, a few crystal shards lying flat
+//   mr_crystal_gravel   Crystal-and-slate gravel (64) flat slate flakes lapping each other in dark grit, a few crystal shards half sunk
 //  ceilings (D, E)  (the soffit is the last rows; the game shows the bottom 32 rows)
 //   mr_ceil_coffers     Coffered ceiling (64)         dim beads on a beam grid, coffers sunk in two frames, a carved ward ring and rune each
 //   mr_ceil_ribs        Loggia rib vault (64)         the vault in section: slightly pointed cells, voussoir ribs on impost and corbel,

@@ -109,9 +109,9 @@ const chainedCoffer = () => mk(38, 45, (img) => {
   for (const x of [x0, x0 + w - 2]) for (let y = yt + 2; y < yb; y++) { img.px(x, y, IR[x === x0 ? 1 : 3]); img.px(x + 1, y, IR[x === x0 ? 2 : 4]); if ((y - yt) % 5 === 3) img.px(x + 1, y, IR[5]); }
   for (let y = 8; y < 15; y++) for (let x = x0 + 11; x < x0 + 19; x++) { const d = Math.hypot(x + 0.5 - (x0 + 15), y + 0.5 - 11.5); if (d < 3.4) img.px(x, y, d > 2.4 ? PL[(x >= x0 + 15) ? 3 : 1] : PL[2]); }
   for (const [x, y] of [[14, 9], [14, 10], [14, 11], [14, 12], [14, 13], [15, 10], [16, 9], [15, 12], [16, 11]]) img.px(x0 + x, y, DP[1]);
-  // the Duke's chain, its paint gone dull: twice round the body, padlocked where the turns meet on the east
-  chain(img, [[x0 - 1, yt + 5], [x0 + w + 1, yt + 5]], DOC, 3);
-  chain(img, [[x0 - 1, yt + 11], [x0 + w + 1, yt + 11]], DOC, 3, { phase: 1 });
+  // the Duke's chain, its paint gone dull and dark with dirt (brown more than ochre): twice round the body, padlocked where the turns meet on the east
+  chain(img, [[x0 - 1, yt + 5], [x0 + w + 1, yt + 5]], DOC, 2);
+  chain(img, [[x0 - 1, yt + 11], [x0 + w + 1, yt + 11]], DOC, 2, { phase: 1 });
   padlock(img, x0 + w - 4, yt + 6, 6, 6, DOC);
 });
 

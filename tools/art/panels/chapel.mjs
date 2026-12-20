@@ -20,7 +20,8 @@ export default function panel({I,W,B,T,box,px,circle,star,ring,wheel,chain,bar,b
   return ()=>{
     box(320,256,320,288,0);
     for(let x of [400,560]){
-      chain(x,256,147);ring(x,391,16,B[4],3);bell(x,413,x===400?44:60);
+      // the great bell hangs 7 px higher than the small one: its lip clears the floor's back edge
+      const up=x===400?0:7;chain(x,256,147-up);ring(x,391-up,16,B[4],3);bell(x,413-up,x===400?44:60);
     }
   }
 }

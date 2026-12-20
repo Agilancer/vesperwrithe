@@ -1151,10 +1151,11 @@ What this pass learned:
   is drawn.
 
 ```sh
-node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom
+node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom shot:bubble
 ```
 
-The check covers 80 clips, 270 timeline entries and 1425 unchanged frame keys. `check_enemy_techniques` reports 158
+The check covers 80 clips, 274 timeline entries (the four frames of the Bubbling Ooze's shot among them) and 1421
+unchanged frame keys. `check_enemy_techniques` reports 158
 fighters and 474 sequences; `check_foe_nav` on the walking kinds reports the same three failures as the base
 (chatterskull gap and plat, slime plat, quicksilver drop and plat: behaviour, not art); the roster of the five families
 reports 0 bad and no console errors; live shots in undercroft_k, chapel_16, stacks_1s and lab_2c (desktop and phone)
@@ -1195,7 +1196,219 @@ Reviews: round 1 (both critics REVISE, ten must-fixes) was answered in round 2:
   the three slits are the only pale marks.
 - Slime: the heart steps its bands; in flight the stretched drop tips along its arc.
 
-Known open items: the Chattering Skull's leap box ([0, -22, 14, 18], unchanged) reaches about 9 px past the new,
-shorter face; it would fit the bite at about [0, -16, 9, 14] if the owner wants the box moved. The engine's backstep
-moonwalk (the candelabrum keeping its distance) is runtime, not art. The Skull Pillar was triaged in but left for the
-next set (its pack's shared `bon` tag).
+Round 2 (both critics, six must-fixes) was answered in round 3; boxes, events and timing stay as they were (the
+check passes against 7d35ba3 and against c005438, where round 1 was merged):
+
+- Chattering Skull: the leap's box stays [0, -22, 14, 18] and the art fills it: on the two biting frames (3 and 4)
+  the skull is flung 5 px ahead of its own spot (`fwd`), 2 px on the landing frame, back home after; frame 4 sweeps the
+  teeth's arc ahead of the face (`snap`, light, no ink line).
+- Ink Blot: in the air (the hop, the jump's rise and fall) its underside rounds into a drop, 10 px narrowing through 8
+  and 6 to a 3-row tail, and the column's floor gloss is left off.
+- Bubbling Ooze: liquid under foam, no longer snow: the skin a step darker (mid blue under the foam, lighter only
+  toward the light, a glow along the foot), a skirt slumped on the flags like the slime's, round cells for the crown's
+  bumps, white only on the two largest suds and one wet window, the rest of the glints pale.
+- Walking Candelabrum: the knop is a lit egg (its front turned to the light, its back in the brass's shade) and its
+  mask looks forward into the light: brow ridge, nose and near cheek lit, sockets and snarl in the shade tone, every
+  dark feature at least two pixels so the speck pass keeps it. The mask turns with the knop a quarter at a time; fallen,
+  it looks up and only its hollows show. The rolled candles lie apart on the flags.
+- Carrion Grub: dead, it lies on its back curled hard (the middle on the floor, the tail and the head both up and in
+  over it, the head as high as the tail), the belly pale and turned up, the gut on the floor side, the mouth-hooks up
+  and back. The cocoon's windings are strands wound round it, each lit along its upper edge.
+- Shambling Cap: the walk's two contacts are mirrored, 5.4 px apart each (the feet keep their idle offset only when
+  standing), so the gait no longer hitches on frame 2.
+- Quicksilver: one bowed line of the floor's lit edge in its lower half. Acid Jelly: the gonads are simple acid
+  kidneys (no stems), and the oral arms stream up with the tendrils as it falls.
+
+Final round: the animation critic approves; the pixel-art critic approves all but the bubble the ooze swells, answered
+here. That bubble (attack 0-3) is a bubble of film, `filmBubble` in `_ooze.mjs`: a flat film of `bubble[1]` inside a
+pale skin, so only its outer edge takes the ink (it was a ring whose hole the outline pass inked on both sides, a hoop
+on a stick); a 2x2 glint inside the skin at the upper right and a `bubble[3]` crescent inside the lower left, each a
+pixel of film in from the skin; its neck a trumpet of film that widens from the vent and runs on into the bubble, the
+skin open over it. Full grown (attack 3) it is the shot's orb, radius 6, centred where the shot is let go (8 px ahead
+of the feet, 26 up: `BUB_AT`), so at attack 4 the shot takes its place.
+
+The shot it lets go (`bubble_0..3`, four wobbles) is painted by the same `filmBubble`: its old see-through fill came
+out of the outline pass as stripes of ink and film, a dither. Its frames keep their sizes and origins and the shots
+table is as it was; its timing, radius and release are the runtime's (`src/foes/slimes.js`) and unchanged.
+A shot of the `_wild.mjs` packs lives in the atlas's `shots` table, not in a kind's clips, so
+`check_enemy_art.mjs` stops at `foe_slimes/bubble_0` unless it is named: give it `shot:<name>` (here `shot:bubble`)
+and those frames may change, keeping the table, their count, sizes and origins; every other frame stays
+pixel-identical.
+
+Left over from the final round, for the next pass:
+
+- Bubbling Ooze: the foot's glow runs unbroken across the whole skirt, like the lip of a dish. Break it under the suds
+  and fade it at the ends.
+- Chattering Skull, leap 3-4: the skull is drawn up to 6 px ahead of and above its hurt box for 8 ticks. The box lines
+  up with `NIP` (`src/foes/heads.js`), so a short blade at the drawn front can pass through it. A note; no change was
+  asked.
+- Carrion Grub, cocoon: the strands still stack as level dashes. Let them follow the cocoon's curve.
+- Walking Candelabrum, fling 3-4: turned away, the face loses its glints and reads as brows alone.
+- Shambling Cap, walk 2: the crossed legs are drawn off a mirror of frame 0 (the far sole 2 px up, the near sole
+  tapering to a point). The keys are right; the drawing is not.
+- Carrion Grub, death 0: 14 px tall against the live grub's 13. A flatter curl would sit better.
+
+Known open items: the engine's backstep moonwalk (the candelabrum keeping its distance) is runtime, not art. The Skull
+Pillar was triaged in but left for the next set (its pack's shared `bon` tag).
+
+## The beasts, oozes and haunted things, set 2 · Vault Spider, Rot Carpet, Flying Folio, Eagle Lectern, Longcase Clock, Armoire, Spark Coil, Ribcage Cur, Gazing Ooze, Bloated Head · 20 December 2026
+
+The next ten of the triage in route order (Undercroft, Royal Chapel, Long Library, Laboratory, Ossuary), redrawn on their
+rigs with the same kit (`_craft.mjs`): clips, frame counts, durations, hit frames, boxes, events, missile release points
+and root motion are unchanged. None of the ten turned out already good, so the reserve list (`boneserpent`, `lamprey`,
+`stormeel`, `furnace`, `bombard`, `turret`, `lanternbat`) is untouched and is the next set.
+
+- Vault Spider (`insects.mjs`): two views. On its thread it hangs head down seen from behind, as one sees a spider let
+  down from a vault: a bone-white death's head on the round abdomen faces him, the carapace under it is waisted off
+  with a separation line, its eight ember eyes (a big pair, a dim row) at the bottom edge, two chelicerae with a fang
+  each that spread to bite, the palps, and eight legs in a star, each a femur out to a lit knee and the rest bent on
+  toward its end. The whole body is raised so the fangs stay above the clip row at the lowest drop (the thread still ends
+  inside the abdomen at every height). On the floor it is side on: the abdomen raised behind the waist with the skull on
+  its flank, the knees standing high (femur a third of the leg), the near hind legs passing under the swell of the
+  abdomen, the far legs a step darker. The walk is the alternating tetrapod: each foot planted for two frames and drawn
+  4.4 px further back on the second (the clip's speed 1.1 x 4 ticks), swung in the air on the other two. The ground bite
+  rears and lifts the first two pairs over its head with the fangs bared (the tell); it dies rolled on its back with its
+  legs folded over it like a shut hand.
+- Rot Carpet (`_ooze.mjs`): a lumpy mat of rot with a velvet nap along its back, dark wet rot patches, clumps of pin
+  mould (pale spore heads on hair stalks) standing out along the outside of its curve; it creeps by a ripple run from
+  its tail. The attack is a curling wave: the centre line is a spline through control points blended from lying flat,
+  to risen (the back slope, the crest, the lip pitched forward and hooked back under), to thrown down forward over him;
+  hyphae hang from under the lip, spores burst as it breaks. Dead, it shrivels flat and its spore heads go dark.
+- Gazing Ooze (`_ooze.mjs`): a slumped heap of murky bile (lobed, a sag, a skirt on the flags, kept a step darker than
+  the hero) with the eyes of the dead hanging in it, dimmed by the gel; the great eye has come up through the top of its
+  front lobe (where the game lets the bolt go, 12 px ahead and 16 up), a wet ball in a lid of gel, veined, its iris pushed toward where it aims (the three attack clips aim level, up a little,
+  up steeply), kindling with the gel round it and narrowing its pupil to a slit; the heap kicks back on the release.
+- Flying Folio, Eagle Lectern, Longcase Clock, Armoire (`_furniture.mjs`, imported by `mimics.mjs`): flat work is laid in
+  hard faces (`face()`: one tone per face by which way it looks, raised fields lit on their upper and right edges,
+  sunk mouldings the other way, grain in streaks of three pixels or more); turned and cast work (knops, finials, the
+  orb, the eagle, the bob) is modelled. The folio is blue morocco on boards with a gilt fillet, a lozenge and brass
+  corners, its far board showing a marbled endpaper, the leaves cream with gilt edges, a red marker; spread flat open
+  (the snap's tell) its facing pages show script and an inked eye. The lectern is a cast brass eagle on an orb over a
+  turned column (knop, shaft, collar, urn) and a stepped base on lion's paws, the open book across its wings (set over
+  the point the game lets the pages fly from, -2, -52), a gold hooked beak under a heavy brow. The clock is figured mahogany turned a little toward him (its shadowed side to the
+  left): plinth on bracket feet with a fielded panel, the trunk door glazed over the bob, a hood with brass-capped
+  columns, a swan-neck pediment and finial, the dial in a brass bezel with a moon in the arch and the hands set at ten
+  to two as brows over two red eyes; open, the pendulum comes out as a crescent blade. The armoire has a moulded
+  cornice and a carved cresting, two doors of two fielded panels each, brass escutcheons, a drawer in the plinth, bun
+  feet and its lit side running back; its leaves turn on their hinges (foreshortened over the opening, then past square
+  standing out beyond the carcase with their insides toward him, the free edge a little taller) on a dark of hangers
+  and eyes. The eagle's wings are fingered: four primaries at the tip that fan as they spread, coverts and secondaries.
+- Spark Coil (`constructs.mjs`): a Tesla coil that walks: three jointed iron legs with brass knee pins under a riveted
+  drum (a port shows the spark gap's blue), porcelain insulators, copper wound close on its former between brass
+  flanges (a turn of wire a row), and a polished brass toroid with its hole on top. The charge crawls down the coil in
+  arcs (white core, blue glow) and goes to the floor ahead in one bolt; idle, sparks play on the toroid's rim. It walks
+  one leg a frame (back, far, front, then all stand), the planted feet drawn 2.5 px further back each frame (the adv).
+- Ribcage Cur (`bones.mjs`): a hound's skeleton wired as an anatomist would: a canine skull (crest, a deep orbit with
+  the ember in it, the zygomatic arch, the muzzle with its fangs) over a mandible hinged on its own, four cervicals, a
+  spine whose processes stand tall at the withers and lean forward over the loins, five near ribs arched back to the
+  breastbone with the dark between them and four far ribs a step darker, the pelvis's blade, a whip of caudals; forelegs
+  of scapula, humerus, radius, pastern and toes, hind legs of femur, tibia, the hock with its point, metatarsus and toes.
+  It now dies into a heap of its own bones (its ribs, the spine in a row, the long bones, the skull on its side with
+  the ember going out) instead of the shared human heap.
+- Bloated Head (`heads.mjs`): a drowned man's head turned three-quarters to him: grey-green and blotched, the eyes buried
+  in puffed lids under a lit brow, a bulbous nose standing out of the profile, swollen blue lips, a puffed ear, wet
+  strands plastered over the crown and hanging behind, a torn stump with a vertebra, a hanging vein and a drip. The
+  cheeks fill past the jaw (the tell) and burst open on the bile; dying, it swells and bursts.
+
+What this pass learned:
+
+- Frame names. The heads, mimics and bones packs name frames from one counter for the whole pack (`Pack.put`, content
+  de-duplicated), so a repainted kind takes exactly as many names as its old painter did: `NAMES` pins it (mimics:
+  folio 14, armoire 15, caseclock 18, lectern 21; heads: spithead 14; bones: bonehound 23, a new pin with the same
+  guard). The cur's old death reused two frames of the shared bone heap; its own heap needs two names, so its leap and
+  land now settle on its idle drawing (the same pose, so the same frame), which keeps it at 23.
+- A view per job. A spider on its thread reads from behind (the mark, the star of legs) and on the floor side on; the
+  two views never share a frame, so nothing pops within a clip. Keep the hanging body above the clip row at the lowest
+  `cy` its clips use, and the abdomen over the point where the game's thread ends.
+- In side view a big abdomen hides the near hind femurs: draw those legs under it, not over, or they cut across the
+  mark on its flank.
+- Flat furniture wants faces, not domes: `model()` on a door gives a pillow. `face()` in `_furniture.mjs` lays a face in
+  one tone with lit and shadowed edges by neighbour test, which survives the tilt of a hop.
+- Check every missile's release point (`fire` and `at`, an event's `pt`, or the shot's spawn in `src/foes/<family>.js`)
+  against the new drawing: the gazing ooze's eye and the lectern's book had to move to where the game lets the bolt and
+  the pages go.
+- `foe_sheets.mjs` reads every kind's `idle` clip; the spider has none (`hang`, `idleG`), so its sheets were made with a
+  copy that falls back to the first clip.
+
+```sh
+node tools/check_enemy_art.mjs c005438 spider mold folio lectern caseclock armoire coil bonehound eyeooze spithead
+```
+
+The check covers 10 kinds, 69 clips, 263 timeline entries and 2082 unchanged frame keys; the six atlases stay under
+2048 px (insects 1023 x 357, slimes 1024 x 297, mimics 1022 x 436, constructs 2046 x 463, bones 2044 x 570, heads 1018 x
+248). `check_enemy_techniques` reports 158 fighters and 474 sequences; `check_foe_nav` on the walking kinds of the set
+(mold, coil, bonehound, eyeooze: the spider hangs from the ceiling and the furniture is skipped as mimics) reports the
+same single failure as the base (mold plat). Live shots in undercroft_q, undercroft_r, stacks_1t, chapel_1b, stacks_24,
+stacks_1z, lab_2l, ossuary_3n and ossuary_3o, and phone-sized ones in undercroft_q and stacks_1t, report no console
+errors.
+
+Reviews: the critics' rounds for this set are run by the lead after this commit. Known open items: the cur's ribcage
+is busy at 1x; the spider's side walk bunches its front legs into a comb; the rot carpet's raised wave is a step darker
+than its mat (its wet underside), which can read as a separate thing.
+
+Round 1 (both critics, eleven must-fixes) was answered in round 2. No clip changed its frame count, durations, boxes,
+events or release points; where a note asked for an in-between, an existing frame was re-posed:
+
+- Vault Spider: each near leg is its own layer, separated from the body, with a lit top edge, so the legs no longer
+  comb together on the walk. The bite's tell raises the front legs in a V; on the bite the legs sweep back and the fangs
+  lead. Dead, it half-rolls to show its belly, its legs curled thin. The hanging body is shorter, and the hanging frames
+  are not clipped at the origin (`clip: false`), so the thread meets the abdomen.
+- Eagle Lectern: a raised wing is drawn feather by feather (coverts, five primaries, three secondaries); the far wing is
+  behind the book, the near wing over it, and the book shows below both. The brass is a step lighter, and the peck
+  tilts the stand on its foot (+4, -8, -10).
+- Ribcage Cur: a skull that tapers into a muzzle, its eye set back in the orbit, the jaw under it; near ribs only (four,
+  narrowing toward the tail), which quietens the cage at 1x; the tail droops and curls. Walk frames 1 and 3 are re-posed
+  so the feet stay planted.
+- Bloated Head: a face. A brow ridge, two eyes with lids, a nose bridge and a nose about 2 px proud, and blue lips with
+  a dark seam. The head tips into the spit (back, then forward on the release) and its hair, veins and drip trail the
+  motion (`lag`); the cheek and jowl are flat tones, not noise. Death frame 0 is the hurt frame's pose, which keeps
+  the pack's 14 names.
+- Rot Carpet: death spreads the mat flat and wide; the threads stand at every third node and none near the edge; the
+  raised wave is lifted a tone so it reads as the mat itself; no spores are drawn in the air (jump frames), and the
+  slam's recovery settles over two frames.
+- Longcase Clock: small tilts shear the case in bands (no rotated bitmap); the swing rocks it on its foot. The
+  pendulum is kept behind the glass and the door leaf, the dial has hour ticks, the moon is a small pale crescent, and
+  the swing's two striking frames carry a warm smear along the pendulum's arc.
+- Gazing Ooze: in the air its underside rounds into a drop instead of being cut flat (jump frames set `clip: false`);
+  a wet streak runs on its lit shoulder; the charged eye gets a glow ring. The lean before the bolt grows over the wind-up.
+- Armoire: sheared for small tilts, rocked on its foot for the throw; the idle has a peek (one eye pair in the
+  crack); after the throw the hangers are spent (`bare`).
+- Flying Folio: the leaves fan with the beat and the ribbon waves along its length; the gilt edges are each traced in a
+  single tone, so the page block no longer shimmers.
+- Spark Coil: death frame 1 is the in-between (it starts to go over); falling, its legs splay out from under it and the
+  insulators stay three bands along the stack's axis.
+- Shared: `shatter` (tools/art/foes/heads.mjs) takes an optional floor and lifts each wedge so no piece falls through
+  it; the lectern, the clock and the armoire use it. Without a floor its output is unchanged (set 1 is pixel-identical).
+
+The check passes against c005438 (naming set 1's kinds too), against the work branch tip after its merge (set 2's
+kinds alone: every set-1 frame identical) and against 7d35ba3 (both sets and `shot:bubble`). `check_enemy_techniques`
+reports 158 fighters, 474 sequences; `check_foe_nav` the same single failure as the base (mold plat). Live shots in the
+nine rooms above, desktop and phone-sized, report no console errors. Open: the spider's hanging frames still sit about
+44% inside its 18 x 22 body box (the legs spread wider than the box).
+
+Round 2: the animation critic approved the set; the art critic approved nine kinds and sent the spider's floor clips
+back. Answered in round 3, with no count, duration, box, event or release point changed:
+
+- Vault Spider, on the floor (walk, idleG, bite, hurtG, jump, land and the death's first reel): the carapace is a
+  dome 7 px tall before the abdomen, lit along its top, with two orange eyes of 2 px each on its front. The dome is drawn
+  over every leg's root, so the legs come out from under its lower edge; the front pairs rise up and out from its front
+  to knees above the line of the body; the near hind pairs go under the abdomen's flank, which hangs out over their
+  femurs. Nothing crosses the face. Raised in the bite, the first pair's femur leaves the dome under the eyes and the
+  second's its crown behind them, so the head shows in the V. Bite frame 2 lunges further (`cx` 9.4, the fangs 2.4 longer
+  through `reach`): the fang reaches x 19 against the wind-up's raised legs at 19, the palp 21, inside the box. The far
+  legs are 2 px thick where they leave the body. The spider's lone pixels (no same-colour neighbour across an edge) fall
+  from 25.9% to 23.2%; what is left is mostly the outline and shading of the one-pixel shins on the diagonal. The
+  hanging clips and the death roll (frames 1 to 5) are pixel-identical to round 2: on its back it keeps the approved
+  body (`spiderSupine`).
+- Gazing Ooze: a band a step lighter along its lit shoulder and a tone darker into the slumped skirt (idle 0: 136 px of
+  the mustard tone where there were 187); the lean grows about 2.7 px over the wind-up (0.55, 1, 1.45); in the air the
+  drip ends on the feet's line.
+- Bloated Head: a step of shade under each eye's bag; the jowl rounds where it meets the cheek.
+- Longcase Clock: the hands go out from the boss to ten and two over the eyes, the minute hand broad at its root.
+- Eagle Lectern, death: frame 0 rears with the wings half up (full on frame 1); the split's pieces fall on (`settle`)
+  until the floor stops each, so the upper pieces lie low through the hold.
+
+Commands that pass from this branch:
+
+    node tools/check_enemy_art.mjs claude/tender-wozniak-ihg1oh spider mold folio lectern caseclock armoire coil bonehound eyeooze spithead
+    node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom shot:bubble spider mold folio lectern caseclock armoire coil bonehound eyeooze spithead

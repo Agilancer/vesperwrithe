@@ -53,7 +53,13 @@ export const silButts = silTx(160, (S, T, H) => {
 // 30: a wall of sentry boxes: a parapet wall with plain coping blocks, sentry boxes of two sizes with peaked caps at uneven intervals, lamp posts, a flag pole, a stair at the end
 export const silSentryWall = silTx(170, (S, T, H) => {
   S.rect(0, H - 52, W, 52); S.rect(-2, H - 58, W + 4, 6); for (let x = 6; x < W - 10; x += 34 + (x % 3) * 4) S.rect(x, H - 66, 16, 8);
-  for (const [x, w, hh] of [[30, 44, 40], [120, 40, 36], [160, 44, 40], [270, 44, 44], [400, 40, 38], [452, 44, 40]]) { S.rect(x, H - 52 - hh, w, hh); S.poly([[x - 3, H - 52 - hh], [x + w / 2, H - 52 - hh - 16], [x + w + 3, H - 52 - hh]]); S.rect(x + 8, H - 52 - hh + 8, w - 16, hh - 8, 3); }
+  // the sentry boxes along the wall-walk, each its own: girth, height, roof (gabled, a steep pyramid, hipped, a lean-to) and opening
+  for (const [x, w, hh, roof, open] of [[30, 44, 40, 'gable', 'door'], [120, 34, 30, 'hip', 'slit'], [160, 48, 46, 'steep', 'door'], [270, 38, 52, 'gable', 'slit'], [400, 42, 34, 'lean', 'door'], [452, 46, 42, 'steep', 'door']]) { const top = H - 52 - hh; S.rect(x, top, w, hh);
+    if (roof === 'gable') S.poly([[x - 3, top], [x + w / 2, top - 16], [x + w + 3, top]]);
+    else if (roof === 'steep') S.poly([[x - 3, top], [x + w / 2, top - 26], [x + w + 3, top]]);
+    else if (roof === 'hip') S.poly([[x - 3, top], [x + 7, top - 9], [x + w - 7, top - 9], [x + w + 3, top]]);
+    else S.poly([[x - 3, top], [x - 3, top - 12], [x + w + 3, top - 4], [x + w + 3, top]]);
+    if (open === 'door') S.rect(x + 8, top + 8, w - 16, hh - 8, 3); else { S.rect(x + Math.round(w / 2) - 2, top + 8, 4, 12, 3); S.rect(x + 6, top + hh - 22, w - 12, 22, 3); } }
   for (const lx of [88, 346]) { S.rect(lx, H - 124, 3, 72); S.rect(lx, H - 124, 14, 3); S.rect(lx + 10, H - 120, 8, 14); }
   S.rect(228, H - 150, 3, 98); S.rect(231, H - 148, 16, 8, 3); for (let i = 0; i < 5; i++) S.rect(488 + i * 4, H - 52 - 10 * (i + 1), 4, 10 * (i + 1)); }, { base3: Cd[0] });
 
