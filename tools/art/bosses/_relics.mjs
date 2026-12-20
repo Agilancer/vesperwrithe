@@ -195,11 +195,6 @@ const wardrobe={
    let a=-2.9+j*.45;line(gold[2],12*cos(a),12*sin(a),19*cos(a),19*sin(a));jewel(19*cos(a),19*sin(a),2,ivory)
   }
  }},
- cloister:{at:at('guard'),paint({line,jewel,fold},t,c){
-  fold(steel,4,[[0,0],[-7,9],[-9+6*t,17],[-15+10*t,29+c*3]],gold);
-  for(let j of [-1,1])line(gold[3],0,-2,j*7,-5,j*10,-9);
-  jewel(0,0,5,gold)
- }},
  conservatory:{at:at('bl'),paint({fill,line},t,c){
   for(let j=0;j<5;j++){
    const a=j*PI*.4+t*.22,p=(r,u)=>[r*cos(a+u),r*sin(a+u)];
