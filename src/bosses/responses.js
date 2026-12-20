@@ -16,7 +16,7 @@ const leaf=['#193333','#397454','#78ad74','#cfeba0'];
 // A delayed point has a stationary warning as long as its fuse is burning.
 const patterns={
  // The captain closes his visor and sends the teeth of the portcullis down.
- approach:['Visor lock','Portcullis','Overhead breach','front','bash',iron,
+ approach:['Visor lock','Portcullis','Overhead breach','front',null,iron,
   (a)=>{for(let s of [-1,0,1])a.drop(s*58,12*Math.abs(s),5)},
   a=>{a.line(12,4);a.drop(74,13,5)}],
  barracks:['Standard guard','Bayonet file','Crossfire','ground',null,blood,
