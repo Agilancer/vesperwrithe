@@ -1226,6 +1226,14 @@ pixel of film in from the skin; its neck a trumpet of film that widens from the 
 skin open over it. Full grown (attack 3) it is the shot's orb, radius 6, centred where the shot is let go (8 px ahead
 of the feet, 26 up: `BUB_AT`), so at attack 4 the shot takes its place.
 
+The shot it lets go (`bubble_0..3`, four wobbles) is painted by the same `filmBubble`: its old see-through fill came
+out of the outline pass as stripes of ink and film, a dither. Its frames keep their sizes and origins and the shots
+table is as it was; its timing, radius and release are the runtime's (`src/foes/slimes.js`) and unchanged.
+`check_enemy_art.mjs` can allow a kind's clip (`<kind>.<clip>`) but not a shot of the `_wild.mjs` packs, which lives
+in the atlas's `shots` table, so it stops at `foe_slimes/bubble_0` by design; checked instead with a copy that also
+takes `shot:<name>` (those frames may change, keeping the table, their count, sizes and origins; every other frame
+pixel-identical).
+
 Left over from the final round, for the next pass:
 
 - Bubbling Ooze: the foot's glow runs unbroken across the whole skirt, like the lip of a dish. Break it under the suds

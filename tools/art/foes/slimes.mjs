@@ -3,7 +3,7 @@
 // the gazing ooze. Atlas foe_slimes; behaviour in src/foes/slimes.js. Painter space: x forward, y down, the floor on y = 0.
 import { C, clamp, lerp, hash, add, mid, unit, perp, dv, along, ball, tube, plate, line, veilAt, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV, ZOMBIE } from '../palette.mjs';
-import { drawSlime, slimeAnims, drawInk, drawMerc, drawBubbler, drawJelly } from './_ooze.mjs';
+import { drawSlime, slimeAnims, drawInk, drawMerc, drawBubbler, drawJelly, filmBubble } from './_ooze.mjs';
 
 const VOID = C('#0e0814'), BONE = ZOMBIE.bone, SHINE = P.mercury[6], CAP = P.gill, WET = P.cube[7];
 const fadeOut = (base, n = 3, dur = 5) => Array.from({ length: n }, (_, i) => [dur, { ...base, fade: [0.35, 0.65, 0.88][i] }]);
@@ -312,7 +312,8 @@ function bakeShots(atlas, meta, preview) {
   bakeShot(atlas, meta, preview, 'drop', 2, 12, (L, i, T) => { const c = T([0, 0]); tube(L, [add(c, [0, -3 - i]), add(c, [0, 1])], [1, 3.4], P.acid, { bias: 0.2 }); });
   bakeShot(atlas, meta, preview, 'dropsplat', 3, 20, (L, i, T) => { const c = T([0, 3]); for (let j = 0; j < 4; j++) ball(L, add(c, dv(120 + j * 40), 2 + i * 2.6), 1.6 - i * 0.3, 1.4, P.acid, { bias: 0.2 }); });
   // the bubbler's bubble (four wobbles) and its pop
-  bakeShot(atlas, meta, preview, 'bubble', 4, 20, (L, i, T) => { const c = T([0, 0]), rx = 6 + Math.sin(i * 1.57) * 0.8, ry = 6 - Math.sin(i * 1.57) * 0.8; L.ellipse(c[0], c[1], rx, ry, (x, y, u, v) => (u * u + v * v > 0.62 ? P.bubble[3 + ((u + v) < -0.4 ? 1 : 0)] : veilAt(x, y, 0.35) ? P.bubble[1] : 0)); glint(L, [c[0] + 1, c[1] - 4], P.bubble[5], 2); });
+  // (painted as the bubbler swells it: filmBubble in _ooze.mjs)
+  bakeShot(atlas, meta, preview, 'bubble', 4, 20, (L, i, T) => { const rx = 6 + Math.sin(i * 1.57) * 0.8, ry = 6 - Math.sin(i * 1.57) * 0.8; filmBubble(L, T([0, 0]), rx, ry, P.bubble); });
   bakeShot(atlas, meta, preview, 'pop', 3, 24, (L, i, T) => { const c = T([0, 0]); for (let j = 0; j < 6; j++) { const q = add(c, dv(j * 60 + i * 15), 4 + i * 3); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 1 + (i < 2 ? 1 : 0), P.bubble[4 - i]); } }, { outline: false });
   // a molten glob (eight headings), and the fire it leaves where it lands
   bakeShot(atlas, meta, preview, 'glob', 8, 18, (L, i, T) => { const d = dv(90 - i * 45), c = T([0, 0]); tube(L, [add(c, d, -5), add(c, d, 1.6)], [1.4, 5.6], P.slag.slice(2), { bias: 0.2 }); });

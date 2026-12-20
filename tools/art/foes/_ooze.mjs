@@ -202,8 +202,8 @@ export function drawBubbler(F, p) {
     if (res.peak) stamp(L, ['.ww', 'wh.'], { w: R[5], h: R[4] }, res.peak, [1, 1], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1 });
     despeckle(L, { keep: (c) => c === R[5] || c === R[0] || c === R[4] });
   });
-  // the bubble swelling out of the vent (filmBubble): full grown it is the shot's orb, where the shot starts (8 px ahead
-  // of the feet, 26 up); its neck of film widens from the vent and opens into its skin
+  // the bubble swelling out of the vent, painted as the shot it lets go (filmBubble): full grown it is the shot, where
+  // the shot starts (8 px ahead of the feet, 26 up); its neck of film widens from the vent and opens into its skin
   if (b > 0.05) F.part((L) => {
     const r = 2 + b * 4, q = add2(vent, [b * (BUB_AT[0] - vent[0]), -r - lerp(1.2, -BUB_AT[1] - r + vent[1], b * b)]), c = T(q), v0 = T(add2(vent, [0, 1]));
     const top = [c[0] - 0.2, c[1] + r * 0.6], mid = [lerp(v0[0], top[0], 0.5), lerp(v0[1], top[1], 0.5)];
@@ -215,12 +215,12 @@ export function drawBubbler(F, p) {
 const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
 // where the bubbler's shot is let go (src/foes/slimes.js: e.x + 8 forward, e.y - 26)
 const BUB_AT = [8, -26];
-// A bubble of the ooze's film, as it swells out of the vent (full grown, the orb of the shot it lets go): a flat film
-// (R[1]) inside a pale skin a pixel or so thick (R[4] over its crown, R[3] round the rest: the shot flies unmirrored, so
-// the skin is lit the same from either side), so only its outer edge takes the ink; a 2x2 glint inside the skin at the
-// upper right, a pixel of film between them; the light let through gathered in a crescent (R[3]) inside the lower left,
-// a pixel of film between it and the skin. neck: an optional mask of film it stands on, whose sides run on into the
-// skin (the skin is open where the neck comes in)
+// A bubble of the ooze's film, as it swells out of the vent and as the shot it lets go (slimes.mjs, bubble_0..3): a
+// flat film (R[1]) inside a pale skin a pixel or so thick (R[4] over its crown, R[3] round the rest: the shot flies
+// unmirrored, so the skin is lit the same from either side), so only its outer edge takes the ink; a 2x2 glint inside
+// the skin at the upper right, a pixel of film between them; the light let through gathered in a crescent (R[3]) inside
+// the lower left, a pixel of film between it and the skin. neck: an optional mask of film it stands on, whose sides run
+// on into the skin (the skin is open where the neck comes in)
 export function filmBubble(L, c, rx, ry, R, neck = null) {
   const inO = (x, y) => { const u = (x + 0.5 - c[0]) / rx, v = (y + 0.5 - c[1]) / ry; return u * u + v * v <= 1; };
   const N = (x, y) => !!neck && neck.a(x, y), M = (x, y) => inO(x, y) || N(x, y);
