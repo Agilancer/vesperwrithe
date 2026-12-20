@@ -320,7 +320,7 @@ export function drawGaze(F, p) {
   const w = 15 * (1 + mt * 0.45 + br), H = 21 * (1 - mt * 0.55 - br), cx = ln * 3;
   const U = (u, v) => [u * w + cx * Math.max(0, -v), v * H];
   // the great eye's place: high on the front, sinking as it melts
-  const ec = U(0.5 + ln * 0.05, -0.6 + mt * 0.3), er = 5.6 * (1 - mt * 0.35);
+  const ec = U(0.5 + ln * 0.05, -0.74 + mt * 0.4), er = 5.6 * (1 - mt * 0.35);   // high in the front lobe, where the bolt leaves (12, -16 - aim * 3)
   F.part((L) => {
     // a slumped heap: the front lobe that holds the great eye, a sag, a lower lobe behind, a skirt spread on the flags,
     // a drip run down the front

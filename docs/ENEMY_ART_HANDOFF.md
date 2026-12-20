@@ -1189,8 +1189,8 @@ and root motion are unchanged. None of the ten turned out already good, so the r
   to risen (the back slope, the crest, the lip pitched forward and hooked back under), to thrown down forward over him;
   hyphae hang from under the lip, spores burst as it breaks. Dead, it shrivels flat and its spore heads go dark.
 - Gazing Ooze (`_ooze.mjs`): a slumped heap of murky bile (lobed, a sag, a skirt on the flags, kept a step darker than
-  the hero) with the eyes of the dead hanging in it, dimmed by the gel; the great eye has come up through its front, a
-  wet ball in a lid of gel, veined, its iris pushed toward where it aims (the three attack clips aim level, up a little,
+  the hero) with the eyes of the dead hanging in it, dimmed by the gel; the great eye has come up through the top of its
+  front lobe (where the game lets the bolt go, 12 px ahead and 16 up), a wet ball in a lid of gel, veined, its iris pushed toward where it aims (the three attack clips aim level, up a little,
   up steeply), kindling with the gel round it and narrowing its pupil to a slit; the heap kicks back on the release.
 - Flying Folio, Eagle Lectern, Longcase Clock, Armoire (`_furniture.mjs`, imported by `mimics.mjs`): flat work is laid in
   hard faces (`face()`: one tone per face by which way it looks, raised fields lit on their upper and right edges,
@@ -1246,7 +1246,7 @@ node tools/check_enemy_art.mjs c005438 spider mold folio lectern caseclock armoi
 ```
 
 The check covers 10 kinds, 69 clips, 263 timeline entries and 2082 unchanged frame keys; the six atlases stay under
-2048 px (insects 1023 x 357, slimes 1023 x 294, mimics 1022 x 438, constructs 2046 x 463, bones 2044 x 570, heads 1018 x
+2048 px (insects 1023 x 357, slimes 1024 x 297, mimics 1022 x 438, constructs 2046 x 463, bones 2044 x 570, heads 1018 x
 248). `check_enemy_techniques` reports 158 fighters and 474 sequences; `check_foe_nav` on the walking kinds of the set
 (mold, coil, bonehound, eyeooze: the spider hangs from the ceiling and the furniture is skipped as mimics) reports the
 same single failure as the base (mold plat). Live shots in undercroft_q, undercroft_r, stacks_1t, chapel_1b, stacks_24,
