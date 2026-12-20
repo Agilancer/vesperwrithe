@@ -71,11 +71,12 @@ const ROOM = {
     K.hang('sc_halyard', 26, 24);   // a watch colour from the hoarding's sill
     K.ent('chest', 8, 23, { item: 'gold', id: r.id });   // a purse on the hoarding: the wrong turn pays
     K.foe('stormharpy', 56, 14);   // over the terrace, alone: the first
-    K.foe('crossbowman', 30, 23).foe('halberdier', 37, 48);   // along the hoarding; on the walk
+    K.foe('halberdier', 19, 23).foe('bannerknight', 22, 23).foe('crossbowman', 28, 23).foe('halberdier', 31, 23).foe('halberdier', 34, 23).foe('bannerknight', 37, 23);   // along the hoarding
+    K.foe('halberdier', 25, 48).foe('bannerknight', 29, 48).foe('crossbowman', 33, 48).foe('halberdier', 37, 48).foe('javelineer', 40, 48);   // on the walk
     r.debut = 'stormharpy';
     // the air; the gaol door's end of the hoarding; the walk's west end with the trap and the font's door; the terrace's
     // flight and the tower's door
-    r.calm = [[1, 0, 78, 13], [1, 14, 23, 23], [37, 14, 78, 35], [1, 24, 32, 48], [42, 36, 53, 48], [57, 36, 78, 48]];
+    r.calm = [[1, 0, 78, 13], [1, 14, 13, 23], [37, 14, 78, 35], [1, 24, 22, 48], [42, 36, 53, 48], [57, 36, 78, 48]];
   },
   // SET PIECE, the hub. The West Tower: guard stages over its well, a stair in its thickness. The hoarding's door and the
   // guard room's at the top; a flight down east to the first stage's landing and back west over itself, the font's door
@@ -93,8 +94,8 @@ const ROOM = {
       .prop('extras/ex_rift', 20, 60).prop('sf_coil', 34, 98).prop('sx_debris', 18, 98).prop('extras/ex_lamp', 8, 88).prop('extras/ex_lime', 36, 84);
     K.candles(98, 12); K.candles(73, 24); K.candles(48, 16); K.candles(23, 30);
     K.foe('stormharpy', 32, 56).foe('stormharpy', 36, 57);   // in the well under the first stage's landing: met again
-    K.foe('crossbowman', 31, 73).foe('halberdier', 26, 48);   // on the second stage; on the first
-    K.foe('halberdier', 20, 23).foe('halberdier', 20, 98);   // midway along the top stage and the foot
+    K.foe('crossbowman', 31, 73).foe('halberdier', 26, 48).foe('halberdier', 22, 48);   // on the second stage; on the first
+    K.foe('halberdier', 20, 23).foe('bannerknight', 25, 23).foe('halberdier', 20, 98).foe('bannerknight', 24, 98);   // midway along the top stage and the foot
     // the doors' ends of every stage, and the air between: the fill keeps to the first stage's middle, the well and the second stage
     r.calm = [[1, 2, 38, 23], [1, 24, 38, 39], [1, 40, 23, 48], [32, 40, 38, 48], [1, 49, 25, 63], [26, 59, 38, 70], [1, 64, 26, 73], [1, 74, 38, 98]];
   },
@@ -107,38 +108,40 @@ const ROOM = {
     K.wall('rp_batter', 0, 0, 39, 24, 0.7).band('par_curtain', 11, 38, 23, { dim: 0.45 }).band('par_watch', 1, 10, 19, { dim: 0.48 });
     K.prop('large/lg_hatch', 33.5, 23).prop('sw_bell', 26, 14).prop('sf_horn', 20, 23).prop('extras/ex_drip', 14, 7).prop('extras/ex_wind', 30, 6);
     K.candles(23, 16); K.candles(19, 6);
-    K.foe('halberdier', 18, 23).foe('bannerknight', 20, 23);   // between the tower's door and the trap
+    K.foe('halberdier', 16, 23).foe('halberdier', 18, 23).foe('bannerknight', 20, 23);   // between the tower's door and the trap
     r.calm = [[1, 2, 15, 23], [21, 2, 38, 23]];   // the tower's door and its steps; the trap and the casemates' door
   },
   // SET PIECE. The Casemates: the vaulted chambers under the walk, the loops in the outer wall, the pitch store behind
   // the arcade. The doors stand on their sills four rows over the casemate floor; the stair to the inner stair's trap
-  // climbs west over the postern sill, and the bastion's trap falls in over the floor's east half.
+  // climbs west from the floor to a landing on the end wall over the postern, and turns back east over itself to the
+  // trap. The bastion's trap falls in over the floor's east half.
   ramparts_7x(r, K) {
     F(K, 'rp_tar', 'rp_vault'); K.air(1, 2, 78, 22);
-    K.solid(1, 19, 14, 22).solid(66, 19, 78, 22).solid(64, 21, 65, 22);   // the sills; a step to the east one
-    K.down(6, 2, 21); lip(K, 4, 6, -1);   // up west to the inner stair's trap
+    K.solid(1, 19, 7, 22).solid(66, 19, 78, 22).solid(64, 21, 65, 22);   // the sills; a step to the east one
+    K.down(5, 12, 11).plat(1, 4, 12, LIP).up(2, 11, 10); lip(K, 7, 11, 1);   // up west to the landing, back east to the inner stair's trap
     K.wall('rp_batter', 0, 0, 79, 24, 0.7).wall('rp_rain', 15, 2, 65, 22, 0.66).band('par_under', 15, 63, 23, { dim: 0.42 }).band('par_return', 66, 78, 19, { dim: 0.48 });
     K.prop('sw_shutter', 24, 13).prop('sw_shutter', 38, 13).prop('sw_shutter', 54, 13).prop('extras/ex_putlog', 31, 23, { dim: 0.25 }).prop('extras/ex_putlog', 47, 23, { dim: 0.25 })
       .prop('sf_tank', 20, 23).prop('sf_oil', 58, 23).prop('sf_pitch', 61, 23).prop('extras/ex_smoke', 36, 7).prop('sf_bolts', 72, 19);
-    K.candles(23, 27, 42); K.candles(19, 10);
+    K.candles(23, 27, 42); K.candles(19, 3);
     K.foe('bannerknight', 22, 23).foe('halberdier', 26, 23);   // the casemate floor, west of the bastion's trap
-    K.foe('halberdier', 60, 23);   // by the pitch store
-    r.calm = [[1, 2, 17, 23], [29, 2, 78, 23]];   // the postern's sill and the inner stair; the bastion's trap, the pitch store and the barbican's sill
+    K.foe('halberdier', 58, 23).foe('halberdier', 60, 23).foe('bannerknight', 63, 23);   // by the pitch store
+    r.calm = [[1, 2, 17, 23], [29, 2, 57, 23], [67, 2, 78, 23]];   // the postern's sill and the inner stair; the bastion's trap; the barbican's sill
   },
-  // A HALL IN TWO TIERS, open to the sky. The Barbican: the outwork before the gate. From the casemates' door the stair
-  // goes down into its yard; from a pier in the yard the great flight climbs back west the whole height of the outwork, up
-  // the bastion's inner face to its trap. The yard keeps a purse, and on its sill by the west wall the lantern's dark door. A kite rider
-  // over the yard, the first.
+  // A HALL IN TWO TIERS, open to the sky. The Barbican: the outwork before the gate. From the casemates' door the gallery
+  // runs out along the bastion's inner face to the great flight, which climbs the whole height of the outwork from a pier
+  // in the yard to the bastion's trap: up it west to the bastion, or down it to the yard. The yard keeps a purse, and on
+  // its sill by the west wall the lantern's dark door. A kite rider over the yard, the first. Over the flight the paving
+  // is broken where the bastion's walk was breached: a fall from the breach comes down onto the flight.
   ramparts_7y(r, K) {
-    sky(r, K, { floor: 'rp_sod' }); K.air(1, 2, 78, 47); K.air(40, 0, 78, 1);   // the sky over the yard's outer half; the bastion's paving over its inner
-    K.plat(1, 4, 23, 'rpp_walk'); K.down(5, 23, 25);   // the casemates' door, down into the yard
+    sky(r, K, { floor: 'rp_sod' }); K.air(1, 2, 78, 47); K.air(40, 0, 78, 1).air(10, 0, 21, 1);   // the sky over the yard's outer half; the bastion's paving over its inner, broken under the breach
+    K.plat(1, 23, 23, 'rpp_walk');   // the casemates' door and the gallery out to the flight
     K.solid(42, 44, 46, 47).up(38, 47, 4);   // the pier and its steps
     K.down(3, 2, 42); lip(K, 1, 3, -1);   // the great flight, back west to the bastion's trap
     K.plat(1, 3, 44, 'rpp_offset');   // the dark door's sill
     K.wall('rp_rain', 0, 0, 39, 33, 0.62).band('par_return', 1, 78, 48, { dim: 0.4 });   // the bastion's inner face the flight climbs
     K.prop('sf_cart', 54, 48).prop('sf_lanyard', 70, 48).prop('sf_reserve', 16, 48).prop('sx_debris', 34, 48).prop('sx_grass', 62, 48).prop('extras/ex_buttress', 76, 48, { dim: 0.2 })
       .prop('sf_cap', 44, 44);
-    K.hang('sc_halyard', 16, 2);   // a watch colour from the bastion's paving
+    K.hang('sc_halyard', 28, 2);   // a watch colour from the bastion's paving
     K.ent('chest', 60, 48, { item: 'gold', id: r.id });
     K.foe('kiterider', 64, 36);   // over the yard, alone: the first
     K.foe('javelineer', 54, 48).foe('halberdier', 50, 48);   // in the yard, by the pier
@@ -147,17 +150,24 @@ const ROOM = {
   },
   // SET PIECE, open to the sky. The Bastion Top: the springald on its emplacement behind the merlons, the bolts and the
   // drop stones by it; the West Tower's flank with the watch's broken staff; the trap from the barbican's flight comes up
-  // in the middle, the casemates' trap at the west end, the east breach's door at the other. The first time, the fiends
-  // come to break the engine: keep them off the springald.
+  // in the middle, the casemates' trap at the west end, the east breach's door at the other. Between them the walk is
+  // breached: twelve tiles of it are gone into the barbican below, and over the gap the masons' gantry hangs its rings
+  // on their chains. He swings over on the Briar Grapple; a miss drops him onto the barbican's great flight, and up it
+  // he comes again. The first time, the fiends come to break the engine: keep them off the springald (the breach is
+  // shut with the doors while they come).
   ramparts_7z(r, K) {
     sky(r, K, { floor: 'rp_flat', far: 'par_sil_peaks' }); K.air(1, 0, 78, 22);
     K.solid(20, 20, 32, 22);   // the emplacement
-    K.wall('rp_putlogs', 0, 0, 10, 22, 0.66).band('par_scorched', 56, 78, 23, { dim: 0.34 });
-    K.prop('sf_bolts', 36, 23).prop('sf_shot', 16, 23).prop('sf_lanyard', 50, 23).prop('extras/ex_cresset', 8, 15).prop('sx_bolt', 30, 20).prop('sf_spear', 62, 23).prop('extras/ex_rust', 4, 18);
+    K.air(50, 23, 61, 24); r.holes = [[50, 61]];   // the breach, open to the barbican
+    K.plat(47, 64, 2, 'rpp_poles').pole(47, 3, 23, OAK).pole(64, 3, 23, OAK);   // the masons' gantry over it: two standards and a putlog beam
+    for (const x of [52, 56, 60]) r.rings.push({ x: x * TILE + 8, y: 14 * TILE });   // the grapple's rings, hung from the beam
+    K.wall('rp_putlogs', 0, 0, 10, 22, 0.66).band('par_scorched', 62, 78, 23, { dim: 0.34 });
+    K.prop('bgobj/rpb_breach', 56, 23, { dim: 0.3 }).prop('sf_cap', 48, 23).prop('sx_debris', 63, 23).prop('sf_chisel', 66, 23);
+    K.prop('sf_bolts', 36, 23).prop('sf_shot', 17, 23).prop('sf_lanyard', 13, 23).prop('extras/ex_cresset', 8, 15).prop('sx_bolt', 30, 20).prop('sf_spear', 70, 23).prop('extras/ex_rust', 4, 18);
     K.hang('sw_stump', 5.25, 9);
     K.foe('kiterider', 12, 10).foe('kiterider', 18, 6);   // over the tower's flank: met again
-    K.foe('crossbowman', 21, 20).foe('halberdier', 60, 23);   // at the engine; on the east walk
-    r.calm = [[23, 0, 78, 23]];   // the barbican's trap, the walk and the breach's door
+    K.foe('crossbowman', 21, 20).foe('halberdier', 67, 23);   // at the engine; on the east walk
+    r.calm = [[23, 0, 78, 23]];   // the barbican's trap, the walk, the breach and the breach's door
     r.scen = { type: 'ward', title: 'THE ENGINE', text: 'THE FIENDS COME FOR THE SPRINGALD. KEEP THEM OFF THE ENGINE.', note: 'KEEP THE SPRINGALD', won: 'THE ENGINE STANDS', lost: 'THE ENGINE IS BROKEN',
       keep: { x: P(26, 20)[0], y: 20 * TILE, ref: 'large/lg_springald', hp: 14, light: 50 },
       waves: [[at('halberdier', 8, 23), at('kiterider', 44, 10)], [at('javelineer', 48, 23), at('stormharpy', 10, 12), at('halberdier', 6, 23)], [at('kiterider', 14, 10), at('javelineer', 46, 23)]] };   // from the tower's flank and the east walk, within 24 of the engine; the last the smallest
@@ -170,7 +180,7 @@ const ROOM = {
     K.wall('rp_core', 0, 0, 39, 24, 0.7).wall('rp_rain', 1, 2, 22, 22, 0.66).band('par_wound', 1, 24, 23, { dim: 0.42 });
     K.prop('extras/ex_rift', 8, 12).prop('sf_cap', 6, 23).prop('sx_debris', 14, 23).prop('sf_jack', 20, 23).prop('extras/ex_runs', 30, 22).prop('extras/ex_wind', 12, 5);
     K.candles(23, 10);
-    K.foe('halberdier', 19, 23).foe('bannerknight', 22, 23);
+    K.foe('halberdier', 19, 23).foe('halberdier', 21, 23).foe('bannerknight', 22, 23);
     r.calm = [[1, 2, 17, 23], [24, 2, 38, 23]];   // the bastion's door; the flights, the stub and under the trap
   },
   // The East Tower: the guard stage over the breach. From its trap a long flight climbs west to east across the tower to
@@ -183,39 +193,44 @@ const ROOM = {
     K.wall('rp_putlogs', 0, 0, 39, 49, 0.7).wall('rp_glaze', 28, 4, 35, 11, 0.62).band('par_watch', 1, 38, 48, { dim: 0.44 }).band('par_round', 25, 38, 23, { dim: 0.46 });
     K.prop('sf_watch', 32, 23).prop('sw_duty', 36, 15).prop('sf_horn', 7, 48).prop('extras/ex_lamp', 34, 38).prop('sx_ring', 20, 48).prop('extras/ex_oxide', 30, 30);
     K.candles(48, 6); K.candles(23, 28);
-    K.foe('bannerknight', 27, 23).foe('crossbowman', 32, 23).foe('stormharpy', 30, 12);   // on the guard stage; over it
-    r.calm = [[1, 24, 38, 49], [1, 2, 24, 23]];   // the tower's foot, the font's door and the breach's trap; the stone stair to the beacon's trap
+    K.foe('bannerknight', 27, 23).foe('halberdier', 29, 23).foe('crossbowman', 32, 23).foe('javelineer', 37, 23).foe('stormharpy', 30, 12).foe('kiterider', 35, 6);   // on the guard stage; over it
+    r.calm = [[1, 24, 12, 49], [17, 24, 38, 49], [1, 2, 24, 23]];   // the font's door; the breach's trap and the stage; the stone stair to the beacon's trap
   },
   // SET PIECE, its roof open to the sky. The Beacon Tower: the signal fire's cage on the roof, the cold baskets by it.
-  // From the East Tower's trap a long flight climbs the tower to the roof; the winch house's door at the foot. The first
+  // From the East Tower's trap a flight climbs east to a landing on the tower's east wall and turns back west up to the
+  // roof; the winch house's door at the foot. The first
   // time the beacon is cold and the dark comes up the tower: kindle every fire.
   ramparts_85(r, K) {
     sky(r, K, { floor: 'rp_flat', far: 'spire:par_sil_vanes', tones: OAK }); K.air(1, 0, 38, 47);
-    K.up(12, 47, 25); K.plat(1, 33, 23, 'rpp_gutter').plat(37, 38, 23, 'rpp_gutter');   // up to the roof, its well open over the stair's second steps
+    K.up(23, 47, 12).plat(35, 38, 36, LIP).down(25, 23, 13);   // up east to the landing, back west up to the roof
+    K.plat(1, 24, 23, 'rpp_gutter');   // the roof, its well open over the stair
     K.wall('rp_sheet', 0, 24, 39, 49, 0.68).band('par_round', 1, 38, 48, { dim: 0.42 });
-    K.prop('large/lg_watch', 17, 23).prop('sf_basket', 30, 23).prop('sf_sand', 34, 23).prop('sf_beater', 24, 23).prop('sf_oil', 26, 48).prop('sw_watch', 34, 40)
+    K.prop('large/lg_watch', 17, 23).prop('sf_basket', 13, 23).prop('sf_sand', 11, 23).prop('sf_beater', 23, 23).prop('sf_oil', 37, 48).prop('sw_watch', 30, 40)
       .prop('sw_gauge', 8, 40);
-    K.ent('brazier', 8, 23, { kindle: true }).ent('brazier', 28, 23, { kindle: true }).ent('brazier', 31, 48, { kindle: true });
+    K.ent('brazier', 8, 23, { kindle: true }).ent('brazier', 21, 23, { kindle: true }).ent('brazier', 31, 48, { kindle: true });
     K.ent('chest', 4, 23, { item: 'gold', id: r.id });
-    K.foe('halberdier', 28, 48).foe('crossbowman', 26, 23).foe('stormharpy', 20, 12).foe('kiterider', 30, 8);   // at the tower's foot; on the roof and over it
+    K.foe('halberdier', 33, 48).foe('crossbowman', 10, 23).foe('stormharpy', 20, 12).foe('kiterider', 30, 8);   // at the tower's foot; on the roof and over it
     r.calm = [[1, 24, 26, 48]];   // the trap and the winch house's door
     r.scen = { type: 'kindle', title: 'THE BEACON', text: 'THE BEACON IS COLD AND THE DARK COMES UP THE TOWER. KINDLE EVERY FIRE.', note: 'KINDLE THE FIRES', won: 'THE BEACON BURNS',
       pool: ['crossbowman', 'stormharpy', 'halberdier'], max: 3, every: 120 };
   },
   // SET PIECE. The Winch House over the gate: the great windlass on its winding floor between the lead caps, the hoist
   // blocks over the two murder holes in its floor. The beacon tower's door at the east end; the west hole drops him into
-  // the gate passage, the east one is the inner gate's stair up. A dust devil on the winding floor, the first.
+  // the gate passage, the east one is the inner gate's stair up. The portcullis is drawn up into the gatehouse's arch on
+  // the winding floor, its foot two rows over the boards: he slides under it, beside the windlass. A dust devil on the
+  // winding floor, the first.
   ramparts_84(r, K) {
     F(K, 'rp_hatch', 'rp_joist', 'rp_putlogs', OAK); K.air(1, 2, 78, 22);
     K.solid(30, 20, 50, 22);   // the winding floor
+    K.solid(37, 10, 43, 17).prop('barbican:surfaces/bb_portcullis_grid', 40.5, 18, { layer: 'mid' });   // the portcullis in the arch
     K.wall('rp_brattice', 0, 0, 79, 24, 0.7).wall('rp_putlogs', 30, 2, 50, 19, 0.62).band('par_loft', 1, 29, 23, { dim: 0.44 }).band('par_loft', 51, 78, 23, { dim: 0.44, dx: 200 });
     K.prop('bgobj/rpb_winch', 40, 20, { dim: 0.22 }).prop('sf_coil', 34, 20).prop('sf_jack', 47, 20).prop('sw_link', 24, 12).prop('sw_cleat', 56, 13).prop('sf_shot', 8, 23).prop('sf_tank', 62, 23);
     K.hang('sc_hoist', 5, 2).hang('sc_tongs', 71, 2);
     K.candles(23, 22, 58);
-    K.foe('dustdevil', 40, 20);   // on the winding floor, alone: the first
+    K.foe('dustdevil', 46, 20);   // on the winding floor by the portcullis, alone: the first
     K.foe('bannerknight', 22, 23).foe('crossbowman', 12, 23);   // by the west hole
     r.debut = 'dustdevil';
-    r.calm = [[49, 2, 78, 23]];   // the beacon tower's door and the inner gate's hole
+    r.calm = [[49, 2, 78, 23], [37, 2, 43, 9]];   // the beacon tower's door and the inner gate's hole; over the portcullis
   },
   // The Gate Passage: the low vault under the murder holes, the portcullis's grooves in its walls, the gate tower's door
   // at the west end and the inner gate's at the east; the winch house's hole drops him in over the passage.
@@ -235,7 +250,7 @@ const ROOM = {
     K.wall('rp_putlogs', 0, 0, 39, 24, 0.7).band('par_return', 1, 38, 23, { dim: 0.45 });
     K.prop('sf_bills', 6, 23).prop('sw_call', 10, 15).prop('sf_post', 30, 23).prop('extras/ex_end', 22, 6).prop('sf_reserve', 33, 23);
     K.candles(23, 11);
-    K.foe('halberdier', 20, 23).foe('bannerknight', 24, 23);
+    K.foe('halberdier', 20, 23).foe('halberdier', 22, 23).foe('bannerknight', 24, 23);
     r.calm = [[1, 2, 17, 23], [27, 2, 38, 23]];   // the passage's door; the stair's head under the hole
   },
   // The Gate Tower: from the gate passage's door a stone flight climbs west up the gate's masonry to a landing, and the
@@ -250,7 +265,7 @@ const ROOM = {
     K.hang('sc_alarm', 30, 2);
     K.candles(48, 22); K.candles(36, 6);
     K.foe('halberdier', 5, 36).foe('bannerknight', 21, 48).foe('stormharpy', 30, 8);   // on the landing; at the flight's foot; in the void
-    r.calm = [[1, 2, 38, 31], [22, 32, 38, 48]];   // the watch tower's door, the top stage and the void; the passage's door and the trap
+    r.calm = [[1, 2, 13, 31], [22, 32, 38, 48]];   // the watch tower's door and the top stage; the passage's door and the trap
   },
   // The Fallen Inner Stair: the stair between the gate tower and the casemates fell; its sockets and handrail groove
   // remain on the wall and its last landing holds under the gate tower's trap, the bolt store's door at one end and the
@@ -259,10 +274,10 @@ const ROOM = {
     F(K, 'rp_tar', 'rp_rafters', 'rp_core'); K.air(1, 2, 38, 47);
     K.down(5, 23, 25); K.plat(1, 4, 23, 'rpp_stub').plat(8, 38, 23, 'rpp_stub');   // up west from the casemates' trap to the last landing
     K.wall('rp_core', 0, 0, 39, 49, 0.7).wall('rp_stair', 20, 6, 27, 13, 0.6).band('par_return', 1, 38, 48, { dim: 0.42 });
-    K.prop('sf_cap', 30, 48).prop('sx_debris', 22, 48).prop('sf_char', 14, 48).prop('extras/ex_rift', 34, 34).prop('sf_chisel', 26, 23).prop('extras/ex_wind', 12, 30);
+    K.prop('sf_cap', 30, 48).prop('sx_debris', 22, 48).prop('sf_char', 17, 48).prop('extras/ex_rift', 34, 34).prop('sf_chisel', 26, 23).prop('extras/ex_wind', 12, 30);
     K.candles(48, 34); K.candles(23, 14);
-    K.foe('halberdier', 26, 48).foe('javelineer', 34, 48);   // on the stair's foot
-    r.calm = [[1, 2, 38, 23], [1, 24, 27, 48]];   // the landing, its doors and under the gate tower's trap; the casemates' trap
+    K.foe('halberdier', 21, 48).foe('bannerknight', 24, 48).foe('halberdier', 26, 48).foe('halberdier', 31, 48).foe('javelineer', 34, 48).foe('bannerknight', 37, 48);   // round the stair's foot
+    r.calm = [[1, 2, 13, 23], [26, 2, 38, 23], [1, 24, 27, 48]];   // the masons' door; under the gate tower's trap and the bolt store's door; the casemates' trap
   },
   // The Bolt Store: the springald's bolts in their boxes, the bills racked, a burnt engine kept for its iron.
   ramparts_86(r, K) {
@@ -327,7 +342,7 @@ const ROOM = {
     K.wall('rp_brattice', 0, 0, 39, 24, 0.7).band('par_watch', 1, 27, 23, { dim: 0.45 });
     K.prop('sw_duty', 8, 14).prop('sf_watch', 33, 20).prop('sf_bills', 24, 23).prop('sf_helm', 36, 20).prop('extras/ex_lamp', 26, 13);
     K.candles(23, 6);
-    K.foe('halberdier', 34, 20).foe('bannerknight', 37, 20);   // on the bunks
+    K.foe('halberdier', 31, 20).foe('halberdier', 34, 20).foe('bannerknight', 37, 20);   // on the bunks
     r.calm = [[1, 2, 31, 23]];   // the tower's door; under the trap
   },
   // The calm before the lord. The Approach: the scorched stair up onto the inner face of the walk and on up it to the
@@ -398,7 +413,7 @@ export function planRamparts({ relink, join }) {
   cut('ramparts_81', 'ramparts_82'); join('ramparts_82', 69, -10, 'ramparts_89', 68, -10);   // the high walk off the watch tower's top
   cut('ramparts_84', 'ramparts_83'); join('ramparts_84', 70, -9, 'ramparts_83', 70, -8, { hx: 2, drop: true });   // the west murder hole
   relink('ramparts_84', 'ramparts_8a', { hx: 28 });
-  relink('ramparts_7x', 'ramparts_80', { hx: 4 });
+  relink('ramparts_7x', 'ramparts_80', { hx: 7 });
   relink('ramparts_7y', 'ramparts_7z', { hx: 1 });
   relink('ramparts_8e', 'ramparts_88', { hx: 8 });
   relink('ramparts_8c', 'ramparts_8b', { hx: 26 });
