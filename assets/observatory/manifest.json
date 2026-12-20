@@ -1,0 +1,1710 @@
+{
+ "note": "The observatory art library; see docs/OBSERVATORY_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_shutter": {
+    "title": "Open crown — a split dome reveals the winter sky",
+    "w": 512,
+    "h": 232
+   },
+   "par_presses": {
+    "title": "East stores — behind glass, the locked instruments",
+    "w": 512,
+    "h": 192
+   },
+   "par_maps": {
+    "title": "Chart room — a painted atlas over the copying table",
+    "w": 512,
+    "h": 208
+   },
+   "par_transit": {
+    "title": "The noon slit — a polar sight between stone piers",
+    "w": 512,
+    "h": 248
+   },
+   "par_atlases": {
+    "title": "Frozen folios — frost binds the spines into blocks",
+    "w": 512,
+    "h": 160
+   },
+   "par_stair": {
+    "title": "The corkscrew — buried stairs to the shutter level",
+    "w": 512,
+    "h": 240
+   },
+   "par_computers": {
+    "title": "Empty desks — the last calculation lies under snow",
+    "w": 512,
+    "h": 184
+   },
+   "par_grotto": {
+    "title": "The lost room — ribs remain in the ice cave",
+    "w": 512,
+    "h": 216
+   },
+   "par_rings": {
+    "title": "Conjunction hall — model skies in three scales",
+    "w": 512,
+    "h": 256
+   },
+   "par_polish": {
+    "title": "Lens mill — treadles frozen beside the cooling trough",
+    "w": 512,
+    "h": 176
+   },
+   "par_regulators": {
+    "title": "Star time — regulators alongside the master dial",
+    "w": 512,
+    "h": 224
+   },
+   "par_corridor": {
+    "title": "Snow passage — the arcades disappear in drifts",
+    "w": 512,
+    "h": 200
+   },
+   "par_cistern": {
+    "title": "Split cistern — a high tank has flooded the west bays",
+    "w": 512,
+    "h": 200
+   },
+   "par_degree": {
+    "title": "Meridian court — sighting arm across a wall quadrant",
+    "w": 512,
+    "h": 240
+   },
+   "par_sil_dome": {
+    "title": "North cupola — double drum on the ridge",
+    "w": 512,
+    "h": 220
+   },
+   "par_sil_moon": {
+    "title": "Hunter moon — use without obb_opening",
+    "w": 512,
+    "h": 208
+   },
+   "par_sil_tubes": {
+    "title": "Watch platforms — telescopes trained on the comet",
+    "w": 512,
+    "h": 176
+   },
+   "par_sil_teeth": {
+    "title": "Cold wall — icicles on the battlements",
+    "w": 512,
+    "h": 168
+   },
+   "par_sil_castle": {
+    "title": "Across the gulf — Velscour above the frozen saddle",
+    "w": 512,
+    "h": 208
+   },
+   "par_sil_weather": {
+    "title": "Winter vane — frozen pointers above roof caps",
+    "w": 512,
+    "h": 176
+   },
+   "par_sil_comet": {
+    "title": "The visitor — cold dust trailing the nucleus",
+    "w": 512,
+    "h": 176
+   },
+   "par_sil_squall": {
+    "title": "Snow front — clouds piled over the mountain",
+    "w": 512,
+    "h": 176
+   }
+  },
+  "surfaces": {
+   "ob_glaze": {
+    "title": "Winter skin — courses sealed behind blue runnels",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_bear": {
+    "title": "The broken bear — missing plaster cuts through the star lines",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_oak": {
+    "title": "Winter panelling — rime climbs recessed stiles",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_cataract": {
+    "title": "Locked fall — faceted shafts divide the flow",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_arc": {
+    "title": "Brass meridian (one 128 × 128 inset per bay) — a graduated arc bolted into a drum",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_bloom": {
+    "title": "Window frost — spreading plumes on washed blue plaster",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_pack": {
+    "title": "Snow plugs — rubble choked with powder",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_vitrine": {
+    "title": "Frosted instrument presses — brass latches seal the panes",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_slit": {
+    "title": "Polar shutter — ribs flank a star slit",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_papers": {
+    "title": "Ephemerides — curled charts pinned above the computers",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_wedge": {
+    "title": "Ice jacking — wedges follow the broken mortar",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ob_meridian": {
+    "title": "Noonday pavement — flush brass rail with calibration cuts",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ob_powder": {
+    "title": "Blown steps — blue snow scalloped by boots",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ob_bubbles": {
+    "title": "Trapped air — lenses under clear ice",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ob_split_deck": {
+    "title": "Split decking — frost lifts the oak tongues",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ob_slate": {
+    "title": "Hoar on slate — thin cleavage beds",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ob_teeth": {
+    "title": "Rolling way — snow caught in the track grate",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ob_zodiac": {
+    "title": "Zodiac pavement (one 128 × 128 inset per bay) — a fractured enamel arc",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ob_crush": {
+    "title": "Stair crust — compacted layers of blue ice",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ob_slot": {
+    "title": "Shutter crown — gears absent from the open sky",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ob_heavens": {
+    "title": "Painted heavens — hairline cracks in lapis",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ob_ice_oak": {
+    "title": "Timber fringe — thaw stopped at the beam",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "ob_eye": {
+    "title": "Oculus — frosted sectors in lead",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ob_rollers": {
+    "title": "Dome carriage — paired wheels on chilled rails",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "ob_vault": {
+    "title": "Stone shell — ribs sealed in ice",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "obp_cornice": {
+    "title": "Winter cornice — blunt rime behind stepped consoles",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_axis": {
+    "title": "Polar pier — seated on a cast saddle",
+    "h": 27,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_gallery": {
+    "title": "Shutter gallery — iron knees screwed to the wall",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_folio": {
+    "title": "Chart shelf — rolled maps in open cubbies",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_box": {
+    "title": "Press cap — frost over hanging drawers",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_gallery_ice": {
+    "title": "Blue loggia — ice behind pierced stone",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_runner": {
+    "title": "Dome track — rollers captured in steel",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_landing": {
+    "title": "Newel shelf — staggered stair blocks",
+    "h": 22,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_baulk": {
+    "title": "Split joist — oak on deep sockets",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_snow": {
+    "title": "Snow coping — hard crust over masonry",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_rule": {
+    "title": "Transit bench — graduated edge on brass struts",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_shelf": {
+    "title": "Frozen seep — ice shelf rooted in the wall",
+    "h": 15,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_seat": {
+    "title": "Window seat — deep oak corbels under slate",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "obp_sling": {
+    "title": "Observing seat — suspended seat with a foot rail",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "obp_ring": {
+    "title": "Horizon band — globe cradle on iron stays",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "obp_catwalk": {
+    "title": "Eyepiece catwalk — slats held in a channel",
+    "h": 13,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "obp_lift": {
+    "title": "Lens elevator — glazed crates in a sling",
+    "h": 23,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "obp_gantry": {
+    "title": "Lantern girder — cold glass shades in cages",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "obb_equator": {
+    "title": "Great equatorial — opposed weights balance the polar axis",
+    "w": 204,
+    "h": 232,
+    "anchor": [
+     102,
+     232
+    ],
+    "strakers": 3.63
+   },
+   "obb_orrery": {
+    "title": "Stopped worlds — a web of ice links the planets",
+    "w": 276,
+    "h": 206,
+    "anchor": [
+     138,
+     206
+    ],
+    "strakers": 3.22
+   },
+   "obb_opening": {
+    "title": "The slit — moon behind shutters, omit par_sil_moon",
+    "w": 327,
+    "h": 299,
+    "anchor": [
+     163,
+     299
+    ],
+    "strakers": 4.67
+   },
+   "obb_burst": {
+    "title": "Cistern break — water locked to a torn outlet",
+    "w": 206,
+    "h": 268,
+    "anchor": [
+     103,
+     268
+    ],
+    "strakers": 4.19
+   },
+   "obb_armillary": {
+    "title": "Great armillary — three circles on a fluted brass foot",
+    "w": 201,
+    "h": 278,
+    "anchor": [
+     100,
+     278
+    ],
+    "strakers": 4.34
+   },
+   "obb_passage": {
+    "title": "Transit bay — bearings bolted to a slit in the drum",
+    "w": 173,
+    "h": 272,
+    "anchor": [
+     86,
+     272
+    ],
+    "strakers": 4.25
+   },
+   "obb_quadrant": {
+    "title": "Mural quadrant — plumb and alidade on a graduated limb",
+    "w": 228,
+    "h": 223,
+    "anchor": [
+     114,
+     223
+    ],
+    "strakers": 3.48
+   },
+   "obb_sphere": {
+    "title": "Atlas globe — sky blue enamel in a horizon ring",
+    "w": 159,
+    "h": 216,
+    "anchor": [
+     79,
+     216
+    ],
+    "strakers": 3.38
+   },
+   "obb_matins": {
+    "title": "Time bell — rime grips the clapper and yoke",
+    "w": 207,
+    "h": 232,
+    "anchor": [
+     103,
+     232
+    ],
+    "strakers": 3.63
+   },
+   "obb_flight": {
+    "title": "Upper flight — snow seals the landing to the dome",
+    "w": 303,
+    "h": 251,
+    "anchor": [
+     151,
+     251
+    ],
+    "strakers": 3.92
+   },
+   "obb_astronomical": {
+    "title": "Star clock — sun hand and planetary subdials",
+    "w": 224,
+    "h": 256,
+    "anchor": [
+     112,
+     256
+    ],
+    "strakers": 4
+   },
+   "obb_collapse": {
+    "title": "Fallen meridians — torn shell over a crushed drum",
+    "w": 318,
+    "h": 190,
+    "anchor": [
+     159,
+     190
+    ],
+    "strakers": 2.97
+   },
+   "obb_prison": {
+    "title": "The last sight — a tube visible inside split blue ice",
+    "w": 128,
+    "h": 224,
+    "anchor": [
+     64,
+     224
+    ],
+    "strakers": 3.5
+   }
+  },
+  "scenery": {
+   "sf_rolls": {
+    "title": "Chart hamper — sealed rolls jut from the wicker",
+    "w": 30,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     15,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_chair": {
+    "title": "Reader chair — frost on a slatted back",
+    "w": 33,
+    "h": 53,
+    "at": "floor",
+    "anchor": [
+     16,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sf_foot": {
+    "title": "Upholstered footrest — chilled blue wool",
+    "w": 28,
+    "h": 16,
+    "at": "floor",
+    "anchor": [
+     14,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sf_finder": {
+    "title": "Field glass — portable tripod and draw tube",
+    "w": 59,
+    "h": 56,
+    "at": "floor",
+    "anchor": [
+     29,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "sf_earth": {
+    "title": "Pocket planet — latitude hoop on a low foot",
+    "w": 37,
+    "h": 45,
+    "at": "floor",
+    "anchor": [
+     18,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sf_ink": {
+    "title": "Inkstone — snapped pen in a frozen well",
+    "w": 26,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     13,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sf_bank": {
+    "title": "Door drift — powder banked against the jamb",
+    "w": 60,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     30,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "sf_quarry": {
+    "title": "Harvest ice — blocks for the grinding lap",
+    "w": 43,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     21,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sf_butt": {
+    "title": "Winter cask — the head has risen off the staves",
+    "w": 36,
+    "h": 41,
+    "at": "floor",
+    "anchor": [
+     18,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "sf_case": {
+    "title": "Lens case — velvet lined and left open",
+    "w": 38,
+    "h": 28,
+    "at": "floor",
+    "anchor": [
+     19,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sf_noon": {
+    "title": "Pillar dial — travelling hour hand",
+    "w": 34,
+    "h": 67,
+    "at": "floor",
+    "anchor": [
+     17,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "sf_sundial": {
+    "title": "Snow dial — gnomon casts no shadow",
+    "w": 39,
+    "h": 51,
+    "at": "floor",
+    "anchor": [
+     19,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sf_wick": {
+    "title": "Hooded lantern — the wick has gone out",
+    "w": 18,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     9,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_tools": {
+    "title": "Optics bench — hand glass and draw tubes",
+    "w": 64,
+    "h": 57,
+    "at": "floor",
+    "anchor": [
+     32,
+     57
+    ],
+    "strakers": 0.89
+   },
+   "sf_atlas": {
+    "title": "Atlas easel — the pole marked on slate",
+    "w": 46,
+    "h": 64,
+    "at": "floor",
+    "anchor": [
+     23,
+     64
+    ],
+    "strakers": 1
+   },
+   "sf_kettle": {
+    "title": "Travelling kettle — ice seals the spout",
+    "w": 32,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     16,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_pail": {
+    "title": "Ice pail — chips for the lens maker",
+    "w": 26,
+    "h": 29,
+    "at": "floor",
+    "anchor": [
+     13,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sf_ash": {
+    "title": "Ash pan — a dead fire on bowed legs",
+    "w": 36,
+    "h": 33,
+    "at": "floor",
+    "anchor": [
+     18,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sf_urn": {
+    "title": "Split amphora — a blue fissure from the shoulder",
+    "w": 36,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     18,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sf_upset": {
+    "title": "Overturned stool — one rung missing",
+    "w": 26,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     13,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sf_hod": {
+    "title": "Coal hod — its shovel buried under ice",
+    "w": 28,
+    "h": 30,
+    "at": "floor",
+    "anchor": [
+     14,
+     30
+    ],
+    "strakers": 0.47
+   },
+   "sf_lenses": {
+    "title": "Lens crate — glass in straw partitions",
+    "w": 50,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     25,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sf_plumb": {
+    "title": "Plumb standard — bob over a brass shoe",
+    "w": 29,
+    "h": 54,
+    "at": "floor",
+    "anchor": [
+     14,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "sf_wind": {
+    "title": "Anemometer — jammed pair of cups",
+    "w": 41,
+    "h": 77,
+    "at": "floor",
+    "anchor": [
+     20,
+     77
+    ],
+    "strakers": 1.2
+   },
+   "sf_pressure": {
+    "title": "Mercury stand — reservoir below a glass tube",
+    "w": 24,
+    "h": 60,
+    "at": "floor",
+    "anchor": [
+     12,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sf_trunk": {
+    "title": "Expedition trunk — buried straps over split slats",
+    "w": 50,
+    "h": 27,
+    "at": "floor",
+    "anchor": [
+     25,
+     27
+    ],
+    "strakers": 0.42
+   },
+   "sf_coil": {
+    "title": "Hauling rope — frozen into coils",
+    "w": 38,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     19,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sf_needle": {
+    "title": "Ice chimney — a fractured prism",
+    "w": 22,
+    "h": 49,
+    "at": "floor",
+    "anchor": [
+     11,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "sf_split": {
+    "title": "Ruptured locker — frost lifts the broken lid",
+    "w": 45,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     22,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_survey": {
+    "title": "Theodolite — brass standards and sight",
+    "w": 41,
+    "h": 57,
+    "at": "floor",
+    "anchor": [
+     20,
+     57
+    ],
+    "strakers": 0.89
+   },
+   "sf_stove": {
+    "title": "Watch stove — the flue is plugged",
+    "w": 34,
+    "h": 69,
+    "at": "floor",
+    "anchor": [
+     17,
+     69
+    ],
+    "strakers": 1.08
+   },
+   "sf_tongs": {
+    "title": "Glass pincers — upright in a copper rest",
+    "w": 22,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     11,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_sledge": {
+    "title": "Optics sledge — curved runners under tie bars",
+    "w": 59,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     29,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sw_plan": {
+    "title": "Planisphere — a rotating sky above the latitude bar",
+    "w": 49,
+    "h": 57,
+    "at": "wall",
+    "anchor": [
+     24,
+     57
+    ],
+    "strakers": 0.89
+   },
+   "sw_east": {
+    "title": "East dial — two hands over enamel",
+    "w": 40,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     20,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sw_bracket": {
+    "title": "Frost lantern — seized on its elbow",
+    "w": 34,
+    "h": 48,
+    "at": "wall",
+    "anchor": [
+     17,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sw_alcohol": {
+    "title": "Spirit tube — the column has fallen",
+    "w": 11,
+    "h": 48,
+    "at": "wall",
+    "anchor": [
+     5,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "sw_sum": {
+    "title": "Reckoning — a pin through worn sums",
+    "w": 29,
+    "h": 35,
+    "at": "wall",
+    "anchor": [
+     14,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sw_wind": {
+    "title": "Wind rose — pointer on a graduated half circle",
+    "w": 44,
+    "h": 26,
+    "at": "wall",
+    "anchor": [
+     22,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sw_quarter": {
+    "title": "Hanging quadrant — brass limb with plumb thread",
+    "w": 46,
+    "h": 46,
+    "at": "wall",
+    "anchor": [
+     23,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sw_boxes": {
+    "title": "Opticians shelf — round tins in a bracketed tray",
+    "w": 60,
+    "h": 24,
+    "at": "wall",
+    "anchor": [
+     30,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "sw_pull": {
+    "title": "Time cord — seized brass pull",
+    "w": 16,
+    "h": 59,
+    "at": "wall",
+    "anchor": [
+     8,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sw_fern": {
+    "title": "Vent light — frost ferns cross the mullion",
+    "w": 41,
+    "h": 67,
+    "at": "wall",
+    "anchor": [
+     20,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "sw_mantle": {
+    "title": "Survey mantle — stiff folds on a peg",
+    "w": 26,
+    "h": 53,
+    "at": "wall",
+    "anchor": [
+     13,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sw_sight": {
+    "title": "Collimator — resting on two hook plates",
+    "w": 45,
+    "h": 19,
+    "at": "wall",
+    "anchor": [
+     22,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "sw_log": {
+    "title": "Hatch tally — cords count the ascents",
+    "w": 36,
+    "h": 28,
+    "at": "wall",
+    "anchor": [
+     18,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sc_fringe": {
+    "title": "Frozen tie — pendants shorter than a hand",
+    "w": 56,
+    "h": 26,
+    "at": "ceil",
+    "anchor": [
+     28,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sc_hood": {
+    "title": "Snow lantern — on a short chain",
+    "w": 18,
+    "h": 60,
+    "at": "ceil",
+    "anchor": [
+     9,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sc_ecliptic": {
+    "title": "Ecliptic — an open band on a hook",
+    "w": 44,
+    "h": 70,
+    "at": "ceil",
+    "anchor": [
+     22,
+     70
+    ],
+    "strakers": 1.09
+   },
+   "sc_block": {
+    "title": "Lift sheave — a frozen return line",
+    "w": 22,
+    "h": 70,
+    "at": "ceil",
+    "anchor": [
+     11,
+     70
+    ],
+    "strakers": 1.09
+   },
+   "sc_mars": {
+    "title": "Opposition — sphere with polar spindle",
+    "w": 34,
+    "h": 56,
+    "at": "ceil",
+    "anchor": [
+     17,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "sc_shade": {
+    "title": "Shutter shade — folded slats hanging on cords",
+    "w": 43,
+    "h": 39,
+    "at": "ceil",
+    "anchor": [
+     21,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "sc_bell": {
+    "title": "Transit chime — cold bronze on a hanger",
+    "w": 32,
+    "h": 51,
+    "at": "ceil",
+    "anchor": [
+     16,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sx_drift": {
+    "title": "Sill drift — a finger of blue snow",
+    "w": 57,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     28,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_flakes": {
+    "title": "Ice scales — a fan of dull chips",
+    "w": 36,
+    "h": 8,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "sx_lens": {
+    "title": "Dropped lens — glass dulled by ice",
+    "w": 19,
+    "h": 16,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     9,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sx_folio": {
+    "title": "Loose leaves — stuck to the floor",
+    "w": 34,
+    "h": 8,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "sx_cake": {
+    "title": "Broken floe — a single blue wedge",
+    "w": 24,
+    "h": 14,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     12,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "sx_hasp": {
+    "title": "Broken clasp — a strip of brass",
+    "w": 24,
+    "h": 6,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     12,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "sx_thread": {
+    "title": "Dropped plumb — cord lies across the snow",
+    "w": 36,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     11
+    ],
+    "strakers": 0.17
+   }
+  },
+  "large": {
+   "lg_transit": {
+    "title": "Twin pier transit — a brass trunnion locked in ice",
+    "w": 119,
+    "h": 112,
+    "at": "floor",
+    "anchor": [
+     59,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "lg_desk": {
+    "title": "Last calculations — frozen ink beside a dead lamp",
+    "w": 111,
+    "h": 72,
+    "at": "floor",
+    "anchor": [
+     55,
+     72
+    ],
+    "strakers": 1.13
+   },
+   "lg_chair": {
+    "title": "Climbing chair — crank raises the seat on a toothed rail",
+    "w": 66,
+    "h": 94,
+    "at": "floor",
+    "anchor": [
+     33,
+     94
+    ],
+    "strakers": 1.47
+   },
+   "lg_clepsydra": {
+    "title": "Frozen hours — the measuring cup has burst",
+    "w": 74,
+    "h": 101,
+    "at": "floor",
+    "anchor": [
+     37,
+     101
+    ],
+    "strakers": 1.58
+   },
+   "lg_sextant": {
+    "title": "Reading sextant — index mirror and locking screw",
+    "w": 66,
+    "h": 91,
+    "at": "floor",
+    "anchor": [
+     33,
+     91
+    ],
+    "strakers": 1.42
+   },
+   "lg_brazier": {
+    "title": "Last watch — ash and an icebound kettle",
+    "w": 67,
+    "h": 75,
+    "at": "floor",
+    "anchor": [
+     33,
+     75
+    ],
+    "strakers": 1.17
+   },
+   "lg_atlas": {
+    "title": "The navigator — tabletop globe in a braced frame",
+    "w": 63,
+    "h": 77,
+    "at": "floor",
+    "anchor": [
+     31,
+     77
+    ],
+    "strakers": 1.2
+   },
+   "lg_lathe": {
+    "title": "Grinding lap — treadle and crank under a wet wheel",
+    "w": 134,
+    "h": 73,
+    "at": "floor",
+    "anchor": [
+     67,
+     73
+    ],
+    "strakers": 1.14
+   },
+   "lg_regulator": {
+    "title": "Sidereal regulator — stopped behind cracked blue glass",
+    "w": 64,
+    "h": 146,
+    "at": "floor",
+    "anchor": [
+     32,
+     146
+    ],
+    "strakers": 2.28
+   }
+  },
+  "extras": {
+   "ex_fern": {
+    "title": "Rime plume — frost spreading from a joint",
+    "w": 43,
+    "h": 36,
+    "at": "wall",
+    "anchor": [
+     21,
+     36
+    ],
+    "strakers": 0.56
+   },
+   "ex_runs": {
+    "title": "Freeze line — narrow runs below the coping",
+    "w": 21,
+    "h": 31,
+    "at": "wall",
+    "anchor": [
+     10,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "ex_crust": {
+    "title": "Hoar crust — bloom on a stud",
+    "w": 24,
+    "h": 17,
+    "at": "wall",
+    "anchor": [
+     12,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "ex_dust": {
+    "title": "Scattered powder — windblown dust under shutters",
+    "w": 55,
+    "h": 10,
+    "at": "floor",
+    "anchor": [
+     27,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "ex_fault": {
+    "title": "Ice fault — pressure split over a sill",
+    "w": 27,
+    "h": 54,
+    "at": "wall",
+    "anchor": [
+     13,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "ex_beads": {
+    "title": "Condensation — frozen beads on a pane",
+    "w": 25,
+    "h": 21,
+    "at": "wall",
+    "anchor": [
+     12,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "ex_scour": {
+    "title": "Wind scour — snow caught in parallel cuts",
+    "w": 29,
+    "h": 15,
+    "at": "wall",
+    "anchor": [
+     14,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "ex_spill": {
+    "title": "Frozen spill — level rim by the clock",
+    "w": 32,
+    "h": 6,
+    "at": "floor",
+    "anchor": [
+     16,
+     6
+    ],
+    "strakers": 0.09
+   },
+   "ex_flake": {
+    "title": "Missing stars — a flake exposes the plaster",
+    "w": 23,
+    "h": 17,
+    "at": "wall",
+    "anchor": [
+     11,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "ex_thaw": {
+    "title": "Thaw stain — an old leak darkens the stone",
+    "w": 23,
+    "h": 31,
+    "at": "wall",
+    "anchor": [
+     11,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "ex_door": {
+    "title": "Ice portal — clear opening below the frozen crown",
+    "w": 67,
+    "h": 109,
+    "at": "floor",
+    "anchor": [
+     33,
+     109
+    ],
+    "strakers": 1.7
+   },
+   "ex_division": {
+    "title": "Degree rule — brass string with fine divisions",
+    "w": 86,
+    "h": 10,
+    "at": "wall",
+    "anchor": [
+     43,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "ex_hem": {
+    "title": "Rime fringe — a short seam behind the ledge",
+    "w": 56,
+    "h": 17,
+    "at": "wall",
+    "anchor": [
+     28,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "ex_rib": {
+    "title": "Shutter joint — a curved rib ending in a shoe",
+    "w": 41,
+    "h": 49,
+    "at": "ceil",
+    "anchor": [
+     20,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "ex_cove": {
+    "title": "Frozen cornice — snow over stone reeds",
+    "w": 73,
+    "h": 18,
+    "at": "wall",
+    "anchor": [
+     36,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "ex_stop": {
+    "title": "Meridian stop — the rail ends at a flush shoe",
+    "w": 29,
+    "h": 11,
+    "at": "floor",
+    "anchor": [
+     14,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "ex_sheath": {
+    "title": "Winter shaft — glazed fluted pier",
+    "w": 29,
+    "h": 123,
+    "at": "floor",
+    "anchor": [
+     14,
+     123
+    ],
+    "strakers": 1.92
+   },
+   "ex_pier": {
+    "title": "Sight pillar — a telescope bearing on stone",
+    "w": 40,
+    "h": 99,
+    "at": "floor",
+    "anchor": [
+     20,
+     99
+    ],
+    "strakers": 1.55
+   },
+   "ex_iron": {
+    "title": "Equatorial support — iron with divided brass collars",
+    "w": 23,
+    "h": 117,
+    "at": "floor",
+    "anchor": [
+     11,
+     117
+    ],
+    "strakers": 1.83
+   },
+   "ex_splinter": {
+    "title": "Blue pier — joined blades of ice",
+    "w": 41,
+    "h": 112,
+    "at": "floor",
+    "anchor": [
+     20,
+     112
+    ],
+    "strakers": 1.75
+   },
+   "ex_capital": {
+    "title": "Time capital — bell in a frost niche",
+    "w": 41,
+    "h": 123,
+    "at": "floor",
+    "anchor": [
+     20,
+     123
+    ],
+    "strakers": 1.92
+   },
+   "ex_shade": {
+    "title": "Reading light — shielded brass night lamp",
+    "w": 35,
+    "h": 48,
+    "flames": [
+     [
+      26,
+      20
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     17,
+     48
+    ],
+    "strakers": 0.75
+   },
+   "ex_embers": {
+    "title": "Last embers — charcoal in an iron wall cradle",
+    "w": 45,
+    "h": 44,
+    "flames": [
+     [
+      27,
+      8
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     22,
+     44
+    ],
+    "strakers": 0.69
+   }
+  }
+ }
+}
