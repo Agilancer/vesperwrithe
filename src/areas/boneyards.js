@@ -171,7 +171,7 @@ const ROOM = {
   },
   // The Terrace of Mausolea: the rich dead, over the walk. Two tombs walked over by their roofs, a hoist's cradle
   // between them; the Yew Walk's ladder comes up in its floor, the Pyre House stands at its east end and the bell
-  // tower's door at its west. The first time along it, the rows below come up over the wall until the bell.
+  // tower's door at its west. Quiet: the Pyre House beyond it holds the cold.
   boneyards_b(r, K) {
     yard(r, K, 'by_kerb_terrace', 'by_flushwork_panels'); K.air(1, 0, 118, 22);
     K.solid(35, 20, 37, 22).solid(49, 20, 51, 22).solid(16, 20, 19, 22).solid(20, 17, 34, 22).solid(52, 17, 66, 22).solid(67, 20, 70, 22); hung(K, 39, 47, 15, 'byp_chain_coffin_cradle', 4); trap(r, 88);
@@ -184,7 +184,6 @@ const ROOM = {
       .prop('extras/ex_grave_lantern', 8, 23).prop('extras/ex_grave_lantern', 100, 23).prop('sx_clods', 40, 23).prop('sx_spade_cut', 46, 23);
     K.ent('chest', 62, 17, { item: 'gold', id: r.id }).ent('sign', 12, 23, { text: 'THE TERRACE OF MAUSOLEA.' });
     K.foe('bonewitch', 58, 17).foe('skullknight', 76, 23).foe('risen', 42, 23);
-    r.scen = { type: 'vigil', title: 'HOLD THE TERRACE', text: 'THE ROWS BELOW COME UP OVER THE WALL. HOLD THE TERRACE UNTIL THE BELL.', time: 1500, pool: ['risen', 'gravehound', 'boneguard'], points: [P(10, 23), P(27, 17), P(59, 17), P(100, 23)], max: 3, every: 90 };
   },
   // The Pyre House: the Ashwardens' burning floor under its hood. The cold pyre; the grates and lid-hoists on their
   // chains up the stack to the ash gallery, and what is kept on it.
@@ -199,6 +198,8 @@ const ROOM = {
     K.candles(48, 3, 20);
     K.ent('chest', 8, 23, { item: 'gold', id: r.id });
     K.foe('necromancer', 30, 45).foe('pestwarden', 15, 48);   // one of the Charnel Watch keeps the burning floor
+    K.ent('brazier', 11, 48, { kindle: true }).ent('brazier', 35, 45, { kindle: true }).ent('brazier', 13, 23, { kindle: true });   // the Ashwardens' braziers: the floor, the pyre's dais, the ash gallery
+    r.scen = { type: 'kindle', title: 'THE COLD PYRE', text: 'THE ASHWARDENS\' FIRES ARE OUT, AND THE DARK COMES IN. KINDLE EVERY BRAZIER.', note: 'KINDLE THE BRAZIERS', won: 'THE PYRE HOUSE BURNS AGAIN', pool: ['boneguard', 'bonewitch', 'boneguard'], max: 3, every: 110 };
   },
   // The Sexton's Bell Tower: three storeys. Two flights and a landing from the terrace's door to the Warden's; the
   // ringers' ladder on up through their floor to the passing bell and what the ringers keep. Its foot has a trap, down onto Lych Row.

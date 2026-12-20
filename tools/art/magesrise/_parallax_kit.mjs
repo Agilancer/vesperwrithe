@@ -95,15 +95,16 @@ export function roofs(S, H, h0, v = 1, seed = 1, o = {}) { const vr = o.vary ?? 
     if (kd > 0.62) { const cx = x + w / 2, hw = w / 2 + 2; S.poly([[cx - hw, top - 3], [cx, top - 3 - hw * 0.5], [cx + hw, top - 3]], v); }
     else if (kd < 0.18 && w > 56) turretSil(S, x + w - 10, top - 2, 10, 12, 13, v); else if (kd < 0.4) S.rect(x + Math.round(w * 0.3), top - 13, x + Math.round(w * 0.3) + 5, top - 3, v);
     x += w + Math.round(hash(i, 4, seed) * 10); i++; } }
-// the ward-veil: curtains of dim violet light hanging in the sky, each over a stretch [x0, x1) (its ends tapering), made of rays 3..6 px wide with 1..4 px of
-// sky between; each ray hangs from the curtain's sinuous top edge, solid for its first part (a 3 px brighter hem where the ray is strong) and then dithered away
-// as it falls, a step darker below; no line anywhere; painted only on empty sky. folds [[x0, x1, y0, amp, len, seed]]
+// the ward-veil: curtains of dim violet light hanging in the sky, each over a stretch [x0, x1) (its ends tapering), made of rays 2..3 px wide with 1..3 px of
+// sky between; as an aurora burns, each ray rises from the curtain's sinuous lower hem, solid for its first part (a 2 px brighter hem where the ray is strong)
+// and then dithered away as it climbs, a step darker above; no line anywhere; painted only on empty sky. folds [[x0, x1, y0, amp, len, seed]]: the curtain
+// spans y0 .. y0 + len + amp, as it always has
 export function veil(T, folds, H) { for (const [x0, x1, y0, amp, len, sd] of folds) { let x = x0, i = 0;
-    while (x < x1) { const rw = 3 + Math.floor(hash(i, 1, sd) * 4), gap = 1 + Math.floor(hash(i, 2, sd) * 4), str = 0.35 + 0.65 * hash(i, 3, sd);
-      for (let xx = x; xx < Math.min(x + rw, x1); xx++) { const u = (xx - x0) / (x1 - x0), taper = Math.min(1, Math.min(u, 1 - u) * 5), top = Math.round(y0 + amp * Math.sin(u * Math.PI * 2.2 + sd) + amp * 0.4 * Math.sin(u * Math.PI * 7 + sd * 2));
+    while (x < x1) { const rw = 2 + Math.floor(hash(i, 1, sd) * 2), gap = 1 + Math.floor(hash(i, 2, sd) * 3), str = 0.35 + 0.65 * hash(i, 3, sd);
+      for (let xx = x; xx < Math.min(x + rw, x1); xx++) { const u = (xx - x0) / (x1 - x0), taper = Math.min(1, Math.min(u, 1 - u) * 5), hem = Math.round(y0 + len + amp * Math.sin(u * Math.PI * 2.2 + sd) + amp * 0.4 * Math.sin(u * Math.PI * 7 + sd * 2));
         const L = Math.round(len * taper * (0.5 + 0.5 * str)), solid = Math.round(L * 0.35);
-        for (let j = 0; j < L; j++) { const y = top + j; if (y < 0 || y >= H || (T.get(xx, y) >>> 24)) continue; if (j >= solid && bayer(xx, y) >= 1 - (j - solid) / (L - solid)) continue;
-          T.px(xx, y, j < 3 && str > 0.6 && taper > 0.6 ? Gv[2] : j < L * 0.6 ? Gv[1] : Gv[0]); } }
+        for (let j = 0; j < L; j++) { const y = hem - j; if (y < 0 || y >= H || (T.get(xx, y) >>> 24)) continue; if (j >= solid && bayer(xx, y) >= 1 - (j - solid) / (L - solid)) continue;
+          T.px(xx, y, j < 2 && str > 0.6 && taper > 0.6 ? Gv[2] : j < L * 0.6 ? Gv[1] : Gv[0]); } }
       x += rw + gap; i++; } } }
 // THE POINTED DOME as a mask, the same design as K.dome: two arcs struck from either side of the axis, on a drum, an open lantern and a small cone on its point
 export function domeSil(S, cx, yb, R0, o = {}) { const k0 = o.kk ?? 1.3, rho = k0 * R0, off = rho - R0, H = Math.sqrt(rho * rho - off * off), v = o.v ?? 1, dh = o.drum ?? R0 * 0.55;
