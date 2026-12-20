@@ -347,6 +347,8 @@ function line(ctx, c, x0, y0, x1, y1, w = 1) { const n = Math.max(1, Math.round(
 export function drawFam(ctx, cx, cy) {
   const m = G.fam;
   drawFx(ctx, cx, cy, true);
+  // the ward a familiar laid on him stands as a ring turning at his feet while it lasts (it flickers as it runs out)
+  { const w = G.buffs && G.buffs.ward, p = G.player; if (w && w.id === 'fam' && p && !p.dead && !(w.t < 90 && (w.t & 4))) { const R = RAMP('radiance'); band(ctx, R, p.x - cx, p.y - cy - 2, 15, 3, G.tick / 3, false); band(ctx, R, p.x - cx, p.y - cy - 2, 9, 2, -G.tick / 3, (G.tick & 31) < 16); } }
   if (m) {
     if (m.blade) {
       if (need('famarms')) {

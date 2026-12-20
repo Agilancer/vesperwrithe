@@ -60,7 +60,7 @@ A cry stuns briefly within 120 px, and a foe it stunned is deaf to it for four s
 
 - **The creatures** (the 23 old familiars, `KITS`): each has 3 to 5 moves of its own: dive, swoop, peck, cry (stuns, a
   bell's hurts), host (ghosts of its kind), bolt, spread, beam, pool, bite, pounce, spit, web, grasp, hammerfall, mend,
-  bless (mana), ward.
+  bless (mana), ward (while it lasts it stands as a ring turning at his feet, never a dithered light).
 - **The sworn blades** (`SWORN`, 18 weapons that fight on their own: the Oathblade, Ember Oath, Rime Oath, Thunder Oath,
   Cenotaph, Choir Maul, Hollow Gyre ...): a donor weapon's parts with overrides (`armOf`), drawn at the hero's forty
   rasterised angles in the lazy `famarms` pack (`tools/art/packs/famarms.mjs`; preview with
