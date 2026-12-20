@@ -51,7 +51,7 @@ const patterns={
  conservatory:['Briar shell','Thorn graft','Night bloom','ground','unplunge',leaf,
   a=>{a.rise(-27,0,3.7,'coil');a.rise(27,9,3.7,'coil')},
   a=>{a.lob(0,0);a.side(-1,18,3.2,18,'wave')},.7],
- dukesrow:['Gilt parry','Bad penny','Foreclosure','front','purse',gold,
+ dukesrow:['Gilt parry','Bad penny','Foreclosure','front',null,gold,
   a=>a.lob(0,0,'skip'),
   a=>{a.aim(.1,4.6,0,'return');a.drop(-54,12,5)}],
  // The warden bars the gate: the shield planted, the haft laid across its top; a blow from before it is turned, high or
