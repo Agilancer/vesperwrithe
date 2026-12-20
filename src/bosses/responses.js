@@ -28,9 +28,12 @@ const patterns={
  chainmarket:['Chain catch','Returning hook','Gibbet trap','ranged','lash',iron,
   a=>a.aim(0,4.1,0,'return'),
   a=>{a.drop(-66,0,4.3,'swing');a.drop(66,11,4.3,'swing')}],
- chapel:['Folded veil','Votive spiral','Antiphon','air','fanUp',violet,
+ // The Abbess folds her hands at prayer and hangs still behind the veil (pray: the still she waits in before the fight,
+ // and no tell or opening of hers; fanUp, the old pose, is the fan's own tell). The answer weighs .85 of her blow: 35 at
+ // the chapel, 17 through the 18 a hero of that depth wears, a seventh of his life a token.
+ chapel:['Folded veil','Votive spiral','Antiphon','air','pray',violet,
   a=>{a.aim(-.26,3.6,0,'coil');a.aim(.26,3.6,0,'coil')},
-  a=>{a.rise(-46,0,3);a.drop(46,9,3);a.aim(0,3.7,16)}],
+  a=>{a.rise(-46,0,3);a.drop(46,9,3);a.aim(0,3.7,16)},.85],
  cinder:['Wax crust','Molten spill','Split wick','light','flare',fire,
   a=>{a.lob(0,0,'skip');a.lob(72,20,'skip')},
   a=>{a.line(9,3.3,0,'wave');a.aim(-.22,3.8,19)}],
