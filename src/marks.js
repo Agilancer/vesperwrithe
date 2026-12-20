@@ -5,7 +5,7 @@
 // sight of one kind within twelve pixels go up as one with their number. Off screen, a dart stands at the edge of the view,
 // seated on a small ink tab cut like the notice's pointed end (a deep rim, a rule of its kind's colour), and points at it.
 // Its point is held inside the safe margins and its body off the HUD, the minimap (and ten pixels under it), the notice,
-// the banner, the phone's stick and keys (with a thumb's margin), his body, every foe of it in sight and the prompt over his head; it slides along
+// the banner, the phone's pad and keys (with a thumb's margin), his body, every foe of it in sight and the prompt over his head; it slides along
 // its edge to a clear place and keeps the edge's way unless the thing really lies off a corner. On a phone the bottom
 // band is the thumbs': an arrow for something below goes to the side edge over the keys. Darts of one kind on one edge
 // within 48 px go up as one with their number inside the tab; gold is set above red. A thing in sight but under the HUD,
@@ -153,8 +153,7 @@ function frame(safe, o) {
   for (const r of [o.note, o.banner]) if (r) top.push(r);
   const keys = [];
   if (touchActive()) {   // a thumb covers more than the key it presses
-    for (const k of Object.keys(touchUI.btn)) { const b = touchUI.btn[k]; keys.push([b.x - 14, b.y - 14, b.w + 28, b.h + 28]); }
-    const st = touchUI.stick, r = st.r + 14; keys.push([st.restX - r, st.restY - r, r * 2, r * 2]); if (st.on) keys.push([st.x - r, st.y - r, r * 2, r * 2]);
+    for (const b of [touchUI.dpad, ...Object.values(touchUI.btn)]) keys.push([b.x - 14, b.y - 14, b.w + 28, b.h + 28]);
   }
   return { top, keys };
 }

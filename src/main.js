@@ -5,7 +5,7 @@ import { WAVE, flagWork } from './flags.js';
 import { loadArt, ART, draw, veil } from './assets.js';
 import { armScenario, updateScenario, drawScenario } from './scenario.js';
 import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
-import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force } from './input.js';
+import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force, touchUI } from './input.js';
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
@@ -21,7 +21,7 @@ import { text } from './font.js';
 import { AREA } from './castle.js';
 import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
-import { drawHud, tickHud, drawDeath, drawTouch, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
+import { drawHud, tickHud, drawDeath, drawTouch, updateTouchEdit, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
 import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft } from './audio.js';
 import { makeTitle } from './title.js';
 import { applySecret } from './secrets.js';
@@ -158,6 +158,7 @@ function walkThrough() {
 function update() {
   poll(); G.tick++; score();
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
+  if (touchUI.edit) { updateTouchEdit(); return; }   // the touch controls being moved (the book's Controls page): the world waits
   if (G.menu) { updateMenu(); return; }
   if (G.warpSel) { updateWarp(); return; }
   if (G.shop) { updateShop(); return; }
@@ -302,6 +303,7 @@ function render() {
   if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
   post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
+  touchUI.live = false;              // a finger presses the touch controls only while they are drawn (drawTouch)
   if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
@@ -309,7 +311,7 @@ function render() {
 let last = 0, acc = 0, running = false, started = false;
 // Leaving the page (another tab, the home screen, a call, the lock button): write the save at once, let go of every
 // held input and open the book, so nothing is lost and he is not standing among the dead when the player comes back.
-function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && !G.shop && !G.got && !G.cut && G.player && !G.player.dead && running) openMenu(); storeSave(); }
+function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && !G.shop && !G.got && !G.cut && !touchUI.edit && G.player && !G.player.dead && running) openMenu(); storeSave(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else { last = performance.now(); acc = 0; } });
 addEventListener('pagehide', away);
 // on a phone nothing but the game should answer a finger: no page scroll or pull-to-refresh, no pinch, no long-press menu

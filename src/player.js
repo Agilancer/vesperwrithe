@@ -217,7 +217,7 @@ export function updatePlayer() {
     p.atkBuf = BUF;
     p.atkSlot = pressed.attack ? 'weapon' : 'weapon2';
     { const c = p.attackClock; if (c && c.id !== wornIn(p.atkSlot)) p.atkBuf = Math.max(BUF, Math.ceil((animLen(A[c.name]) - c.t) / c.sp) + 2); }   // a press for the OTHER weapon is kept until this swing is over, and follows it at once
-    p.atkUp = !!held.up && (!touchActive() || touchUI.stick.vert);   // an art is asked for on the press (a thumb must push the stick near straight up), and kept with the buffered swing
+    p.atkUp = !!held.up && (!touchActive() || touchUI.dpad.vert);   // an art is asked for on the press (on the touch pad, straight up: not a diagonal), and kept with the buffered swing
   } else if (p.atkBuf > 0) p.atkBuf--;
   const weapon = p.atkBuf > 0 ? wornIn(p.atkSlot) : null;
   for (const [k, a] of [['dashBuf', 'dash'], ['spellBuf', 'spell']]) { if (pressed[a]) p[k] = BUF; else if (p[k] > 0) p[k]--; }   // an early press is kept a moment, so no cancel eats it
