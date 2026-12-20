@@ -1363,6 +1363,11 @@ Lessons for the next person running this loop:
 * The other weapon still waits for the whole of a swing (the owner's two-weapon rule); its press is now kept until then.
 * Fists have no mechanic of their own (the designer suggested a third-jab cross). A weapon out on a Gyre can still be swung.
 * Flying blades all hang at the same place behind his shoulder.
+* From the critics' last round, none blocking: the rings a familiar sends out (bless, ward, cry) are drawn wholly in front
+  of him; Nova's first two frames read as a bullseye at his hip; The Last Watch has the plainest head of the sworn
+  blades; a smite's number can still land on a fresh hit's; a stone dagger holds one ordinary foe about three quarters of
+  the time; thrown knives and stars at their 12-tick cancel match a sword from range; the flail's head does not lag its
+  handle; `tools/check_arms.mjs` has no floor for a head's size against its haft.
 
 **Boss victory, relics and machines (18 December 2026), left open:**
 
