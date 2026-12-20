@@ -58,12 +58,14 @@ mold.anims = {
 // a jellyfish bell adrift on the damp air, its tendrils trailing; it pulses to stay up and, over him, clenches hard
 // and lets fall drops of acid from its tendrils. Pose: pulse (0 open .. 1 clenched), drip, sway, dead (deflated)
 const acidjelly = { size: [60, 70, 30, 56], base: { pulse: 0, sway: 0 }, draw: (F, p) => drawJelly(F, p) };
+const Q4 = Math.PI / 2;   // a quarter of the sway's wave a frame, so the loop closes without a hitch
 acidjelly.anims = {
-  idle: { loop: true, frames: [[8, { pulse: 0, sway: 0 }], [6, { pulse: 0.5, sway: 1 }], [6, { pulse: 1, sway: 2 }], [8, { pulse: 0.4, sway: 3 }]] },
-  attack: { loop: false, hit: 3, frames: [[6, { pulse: 0, drip: 1 }], [6, { pulse: -0.3, drip: 1, sway: 1 }], [4, { pulse: 1.2, drip: 1 }], [4, { pulse: 1.4, sway: 2 }], [10, { pulse: 0.5, sway: 3 }]] },
-  hurt: { loop: false, frames: [[3, { pulse: 1.2, sway: 4 }], [5, { pulse: 0.2 }]] },
-  fall: { loop: true, frames: [[4, { pulse: -0.4, sway: 1, dead: 0.3 }], [4, { pulse: -0.2, sway: 3, dead: 0.35 }]] },
-  death: { loop: false, frames: [[4, { dead: 1, pulse: -0.5 }], [24, { dead: 1.2, pulse: -0.6 }], ...fadeOut({ dead: 1.2, pulse: -0.6 })] },
+  idle: { loop: true, frames: [[8, { pulse: 0, prev: 0.4, sway: 0 }], [6, { pulse: 0.5, prev: 0, sway: Q4 }], [6, { pulse: 1, prev: 0.5, sway: 2 * Q4 }], [8, { pulse: 0.4, prev: 1, sway: 3 * Q4 }]] },
+  // it opens wide (the tell), then clenches hard: the tendrils, a beat behind, flare as it clenches and bunch after
+  attack: { loop: false, hit: 3, frames: [[6, { pulse: 0, prev: 0.4, drip: 1 }], [6, { pulse: -0.3, prev: 0, drip: 1, sway: Q4 }], [4, { pulse: 1.2, prev: -0.3, drip: 1, sway: 2 * Q4 }], [4, { pulse: 1.4, prev: 1.2, sway: 3 * Q4 }], [10, { pulse: 0.5, prev: 1.4, sway: 4 * Q4 }]] },
+  hurt: { loop: false, frames: [[3, { pulse: 1.2, prev: 0.4, sway: Q4 }], [5, { pulse: 0.2, prev: 1.2, sway: 2 * Q4 }]] },
+  fall: { loop: true, frames: [[4, { pulse: -0.4, prev: -0.2, sway: Q4, dead: 0.3, fall: 1 }], [4, { pulse: -0.2, prev: -0.4, sway: 3 * Q4, dead: 0.35, fall: 1 }]] },
+  death: { loop: false, frames: [[4, { dead: 1, pulse: -0.5, prev: -0.4 }], [24, { dead: 1.2, pulse: -0.6, prev: -0.5 }], ...fadeOut({ dead: 1.2, pulse: -0.6, prev: -0.6 })] },
 };
 
 // ------------------------------------------------------------------------------------------------ living tar
@@ -174,9 +176,11 @@ puddle.anims = {
 const quicksilver = { size: [64, 40, 32, 30], base: { lean: 0, sq: 0 }, draw: (F, p) => drawMerc(F, p) };
 quicksilver.anims = {
   idle: { loop: true, frames: [[8, { sq: 0 }], [6, { sq: 0.2 }], [8, { sq: 0 }], [6, { sq: -0.15 }]] },
-  attack: { loop: false, frames: [[6, { sq: 0.4, lean: -0.3 }], [8, { sq: 0.7, lean: -0.5 }], [3, { sq: -0.2, lean: 0.6 }]] },
+  // it gathers itself back, low and heavy (the tell), and launches forward
+  attack: { loop: false, frames: [[6, { sq: 0.4, lean: -0.3, shear: -0.4 }], [8, { sq: 0.7, lean: -0.5, shear: -0.7 }], [3, { sq: -0.2, lean: 0.6, shear: 0.3 }]] },
   rush: { loop: true, frames: [[3, { lean: 1, sq: -0.1 }], [3, { lean: 0.85, sq: 0.1 }]], speed: 3.6 },
-  skid: { loop: false, frames: [[4, { lean: -0.4, sq: 0.6 }], [6, { lean: -0.1, sq: 0.3 }], [6, {}]] },
+  // it stops: the mass piles forward over its foot, rebounds back, and settles
+  skid: { loop: false, frames: [[4, { sq: 0.5, shear: 0.7 }], [6, { sq: 0.2, shear: -0.35 }], [6, {}]] },
   hurt: { loop: false, frames: [[3, { sq: 0.8 }], [5, { sq: -0.2 }]] },
   bead: { loop: true, frames: [[5, { bead: 1, sq: 0 }], [5, { bead: 1, sq: 0.4 }]] },
   death: { loop: false, frames: [[4, { sq: 1 }], [6, { sq: 1.4 }], ...fadeOut({ sq: 1.5 })] },
@@ -249,8 +253,12 @@ gelcube.anims = {
 const inkblot = { size: [76, 60, 38, 50], base: { rear: 0, fling: 0 }, draw: (F, p) => drawInk(F, p) };
 inkblot.anims = {
   idle: { loop: true, frames: [[12, {}], [10, { rear: 0.12 }]] },
-  walk: { loop: true, frames: cycle(4, 7, (t) => ({ rear: Math.abs(Math.sin(t * 6.28)) * 0.2, fling: Math.sin(t * 6.28) * 0.2 })), speed: 0.6 },
-  attack: { loop: false, hit: 3, frames: [[6, { rear: 0.5, fling: -0.4 }], [6, { rear: 0.9, fling: -0.8 }], [6, { rear: 1, fling: -1 }], [3, { rear: 0.7, fling: 1 }], [8, { rear: 0.4, fling: 0.8 }], [6, { rear: 0.1 }]] },
+  // it creeps: the front flows on while the back holds the floor (drawn 4.2 px further back as the body moves), then
+  // the back draws up after it
+  walk: { loop: true, frames: [[7, { rear: 0, back: -13, front: 13 }], [7, { rear: 0.2, fling: 0.2, back: -17, front: 13 }], [7, { rear: 0.1, back: -11, front: 16 }], [7, { rear: 0.2, fling: -0.2, back: -13, front: 15 }]], speed: 0.6 },
+  // it rears, drawing back (the tell), whips through (the ink leaves the hood), the hood's tip trailing the whip and
+  // overshooting after it, and settles
+  attack: { loop: false, hit: 3, frames: [[6, { rear: 0.5, fling: -0.4 }], [6, { rear: 0.9, fling: -0.8 }], [6, { rear: 1, fling: -1, tip: 0.6 }], [3, { rear: 0.7, fling: 1, tip: -1.6, drops: 1 }], [8, { rear: 0.4, fling: 0.8, tip: 1.2 }], [6, { rear: 0.1, tip: -0.3 }]] },
   hop: { loop: true, frames: [[6, { air: 1, rear: 0.4 }]] },
   hurt: { loop: false, frames: [[3, { rear: 0.4, fling: -0.6 }], [5, {}]] },
   death: { loop: false, frames: [[5, { rear: 0.5, spread: 0.3 }], [6, { spread: 0.8 }], [20, { spread: 1 }], ...fadeOut({ spread: 1 })] },
@@ -318,12 +326,12 @@ function bakeShots(atlas, meta, preview) {
   bakeShot(atlas, meta, preview, 'spray', 3, 28, (L, i, T) => { const c = T([0, 6]); for (let j = 0; j < 5; j++) { const q = add(c, dv(130 + j * 25), 3 + i * 4); ball(L, q, 2 - i * 0.4, 1.6, P.bubble.slice(1, 5), { bias: 0.1 }); } });
 }
 
-// the kinds drawn with the craft (_ooze.mjs) keep their tones and clusters as painted: the finishing pass only cleans
-// specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
+// the kinds drawn with the craft (_ooze.mjs) keep their tones, clusters and glints as painted: the finishing pass
+// (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
 export const CRAFTED = ['slime', 'inkblot', 'quicksilver', 'bubbler', 'acidjelly'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'o_');
-  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
+  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
   bakeShots(atlas, meta, preview);
   bake.preview = preview;
   return { atlas, meta };
