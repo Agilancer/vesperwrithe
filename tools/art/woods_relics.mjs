@@ -435,7 +435,7 @@ export function finish(a,area){
  const st=Number(area)||0,later=[];
  for(let it of a.items){
   const {img:im,name:k}=it,{w,h}=im;
-  if(/^(watch|lostWatch|riverWatch|lastWatch|barrowWatch|wayHalo|belfry|cross|reliquary|foxden)$/.test(k))continue;
+  if(/^(watch|lostWatch|riverWatch|lastWatch|barrowWatch|wayHalo|belfry|cross|reliquary|foxden)$/.test(k)||k.includes('~'))continue;   // (a relic's waving parts are as approved too: ./cloth.mjs)
   let sd=[...k].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,st*13+111);
   if(k==='fill'&&area==='woodsc'){
     const wide=new Img(im.w,im.h*3);

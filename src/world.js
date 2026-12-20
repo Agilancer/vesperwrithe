@@ -12,7 +12,7 @@ import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
 import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp } from './areakit.js';
 import { leafOf } from './doorkinds.js';
-import { waveProps, waveDeco, putFeat, drawFlags } from './flags.js';
+import { waveProps, waveDeco, putFeat, drawFlags, settle } from './flags.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -105,7 +105,7 @@ function patternOf(atlas, name) {
 export const themeMeta = (th) => { const a = atlasMeta('tiles_' + th); return (a && a.meta) || a || {}; };
 export function composeRoom(r) {
   while (used.length) pool.push(used.pop());
-  if (r.kit) return composeKit(r, canvasFor);   // a room laid out by hand from its area's library (src/areakit.js)
+  if (r.kit) return settle(composeKit(r, canvasFor));   // a room laid out by hand from its area's library (src/areakit.js; settle: its flags' covers, src/flags.js)
   const W = r.w, H = r.h, pw = W * TILE, ph = H * TILE, at = 'tiles_' + r.theme, A = ART.atlases[at], save = G.save;
   const has = (n) => A && A.frames[n];
   const gate = (b) => b && save && save.abil[b];
@@ -237,7 +237,7 @@ export function composeRoom(r) {
     for (const d of r.doors) doorArch(t, at, r, d, sx);
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
-  return out;
+  return settle(out);   // (what was painted over its waving flags: src/flags.js)
 }
 // a column's own number for picking among a tile's variants (a lip, a bough's middle): an integer hash, so the variants
 // fall in no order the eye can follow; salt keeps two choices at one column apart
