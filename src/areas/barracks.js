@@ -119,6 +119,8 @@ const ROOM = {
     K.candles(23, 3, 76); K.candles(21, 12, 22);
     K.foe('standardbearer', 17, 21);
     K.foe('twinregent', 63, 23);
+    r.scen = { type: 'hunt', title: 'THE COLOURS', text: 'THE IRON WARD RALLY TO THEIR COLOURS. CUT DOWN THE STANDARD-BEARER.', note: 'CUT DOWN THE STANDARD-BEARER', won: 'THE COLOURS ARE DOWN',
+      mark: { kind: 'standardbearer' }, spots: [P(17, 21), P(66, 23)], guard: [{ kind: 'redsword', dx: 56 }, { kind: 'redspear', dx: -56 }], pool: ['redsword', 'redspear', 'redshield'], points: [P(4, 23), P(36, 23), P(44, 20), P(64, 23), P(76, 23)], max: 3, every: 130 };
   },
   // The Curtain Walk: the top of the curfew wall over the barrack roofs. The bastion in the middle of it, walked over,
   // the bell tower's door and ladder on its crown; a masons' scaffold and a crossbow on it; the east turret and what

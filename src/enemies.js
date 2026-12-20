@@ -65,7 +65,7 @@ export function spawnRoom() {
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
     if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); reserve(e.item); }
     if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - 33, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || null; }   // its light on the wall goes out with it
-    if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true });
+    if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true, ent: o });   // (a cold one throws none: a scenario's to kindle)
     G.ents.push(o);
   }
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
@@ -548,7 +548,7 @@ export function drawProps(ctx, cx, cy) {
   for (const e of G.ents) {
     const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
-    else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }
+    else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); if (!e.cold) draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }   // cold: a scenario's, to be kindled (src/scenario.js)
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
     else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
@@ -630,7 +630,7 @@ export function drawDrops(ctx, cx, cy) {
     else if (d.type === 'vial') draw(ctx, 'props', 'vial', x, y);
     else if (d.type === 'weapon') { const bob = d.rest ? Math.round(Math.sin(d.t * 0.08) * 2) - 6 : 0; if (d.rest && (d.t >> 3) % 4 === 0) spawnFx('spark', d.x + rnd(-8, 8), d.y - 10 + rnd(-8, 4)); const [at, fr] = iconOf(d.item); if (at === 'props') draw(ctx, at, fr, x - 8, y + bob); else draw(ctx, at, fr, x - 8, y + bob - 17); } }
 }
-export const liveLights = () => G.lights.filter((l) => !(l.ent && l.ent.broken));
+export const liveLights = () => G.lights.filter((l) => !(l.ent && (l.ent.broken || l.ent.cold || l.ent.out)));
 // The light a candle throws on the masonry round it is baked as a patch of lit pixels per layer (tools/art/env.mjs
 // candlePools); it is laid over the back and tiles layers only while that candle stands.
 export function drawPools(ctx, layer, cx, cy) {

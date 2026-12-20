@@ -20,6 +20,7 @@ import { forSale, toSell, buy, sell, buyPrice, sellPrice, worn as isWorn, MAX_DR
 import { VENDORS } from './vendors.js';
 import { sfx } from './audio.js';
 import { MECH, LOOK, HOW, infoOf, iconFrame, whereFound, allKept, keptBy, isCity } from './relics.js';
+import { drawMarks, markIcon } from './marks.js';
 
 // ---- colours, copied from tools/art/palette.mjs (dark -> light)
 const INK = '#140d1f', NIGHT = '#04030c';
@@ -166,8 +167,13 @@ export function drawHud(ctx) {
   if (s.eq.spell) { const sp = SPELLS[s.eq.spell], ok = s.mp >= sp.mp, bx = x + HUD_W + 2; ctx.drawImage(tinySlot(ok ? 1 : 0), bx, y + 8); const [at, fr] = iconOf(s.eq.spell); iconIn(ctx, at, fr, bx + 1, y + 9, 16, 16); if (!ok) veil(ctx, bx + 1, y + 9, 16, 16, NIGHT, 8); text(ctx, sp.mp, bx + 9, y + 27, ok ? BLUE[4] : FAINT, { align: 0.5 }); }
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
   if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); const v = G.view; /* the world is drawn at its own scale under the HUD */ ctx.drawImage(p, Math.round(v.wx + (G.prompt.x - Math.round(G.cam.x)) * v.k - p.width / 2), Math.round(v.wy + (G.prompt.y - Math.round(G.cam.y) - 41) * v.k) - p.height + ((G.tick >> 4) & 1)); }   // its foot stays 71 world px above the thing, clear of his head
+  // what a scenario asks of him (src/scenario.js), and the marks on what is left to do (src/marks.js), kept off the notice
+  let noteR = null, bannerR = null;
+  if (G.banner && !G.got) { const a = bannerArt(G.banner); bannerR = [Math.round(G.vw / 2 - a.width / 2) - 2, (isCard(G.banner) ? 47 : 42) + safe.t - 2, a.width + 4, a.height + 4]; }
+  else if (G.note) { const a = noteArt(G.note); noteR = [Math.round(G.vw / 2 - a.width / 2) - 2, 38 + safe.t, a.width + 4, a.height + 4]; }
+  if (G.scen && !G.got) drawMarks(ctx, [noteR, bannerR]);
   if (G.banner && !G.got) { const b = G.banner, a = bannerArt(b), bx = Math.round(G.vw / 2 - a.width / 2), by = (isCard(b) ? 47 : 42) + safe.t, k = inOut(b.t, 12, lifeOf(b), 14); wipeDraw(ctx, a, bx, by, k); if (isCard(b) && k >= 1) cardShine(ctx, b, bx, by, a.width); }
-  if (G.note && !G.banner) { const a = noteArt(G.note.text); ctx.drawImage(a, Math.round(G.vw / 2 - a.width / 2), 40 + safe.t); }   // what a scenario asks of him (src/scenario.js)
+  if (G.note && !G.banner) { const a = noteArt(G.note); ctx.drawImage(a, Math.round(G.vw / 2 - a.width / 2), 40 + safe.t); }
   if (G.msg) drawCaption(ctx, G.msg, safe);
 }
 const promptArt = (s) => cached('prompt|' + s, textW(s) + 12, 15, (c, w, h) => { plate(c, 0, 0, w, h, DEEP[1]); text(c, s, 6, 4, GOLD[4], { shadow: null }); });
@@ -203,12 +209,21 @@ function drawCaption(ctx, m, safe) {
   const k = inOut(m.t, 8, MSG_LIFE, 10); wipeDraw(ctx, a, x, y, k);
   if (tail && k >= 1) grid(ctx, clamp(sx - 5, x + 16, x + w - 27), y + h - 2, TAIL, { ...GP, n: DEEP[0] });
 }
-// what a scenario asks of him, and how far along he is: the same slip, at the head of the screen
-function noteArt(s) {
-  const [goal, tally] = s.split(/\s{3,}/), g = sentence(goal), gw = readW(g), tl = tally ? sentence(tally) : '', tw = tally ? readW(tl) + 13 : 0, w = (gw + tw + 44) & ~1, h = 18;
-  return cached('note|' + s, w, h + 2, (c) => {
+// what a scenario asks of him, and how far along he is: the same slip, at the head of the screen. Its goal; after a point
+// its tally (the wave, the seconds left); then what is left to deal with, each count beside the mark the thing wears on
+// screen (src/marks.js: a gold lozenge for things to do, a red barb for foes); and, for what he keeps or hunts, its life
+// as a short bar. n: { text, do, kill, bar: [v, max], barK: 'kill' for a foe's } (a bare string is taken as the text)
+function noteArt(n) {
+  if (typeof n === 'string') n = { text: n };
+  const s = n.text, [goal, tally] = s.split(/\s{3,}/), g = sentence(goal), gw = readW(g), tl = tally ? sentence(tally) : '', tw = tally ? readW(tl) + 13 : 0;
+  const chips = [['do', n.do], ['kill', n.kill]].filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]), cw = chips.reduce((w, [, v]) => w + 13 + 10 + textW(v), 0);
+  const bf = n.bar ? clamp(Math.round((24 * n.bar[0]) / Math.max(1, n.bar[1])), 0, 24) : -1, bw = n.bar ? 13 + 24 : 0, w = (gw + tw + cw + bw + 44) & ~1, h = 18;
+  return cached('note|' + s + '|' + chips.join(',') + '|' + bf + (n.barK || ''), w, h + 2, (c) => {
     c.translate(0, 2); slip(c, w, h); grid(c, (w >> 1) - 2, -2, LOZ, GP); read(c, g, 22, 5, PALE);
-    if (tally) { grid(c, 22 + gw + 5, 7, DOT, GP); read(c, tl, w - 22, 5, GOLD[4], { align: 1 }); }
+    let x = 22 + gw;
+    if (tally) { grid(c, x + 5, 7, DOT, GP); read(c, tl, x + 13, 5, GOLD[4]); x += tw; }
+    for (const [k, v] of chips) { grid(c, x + 5, 7, DOT, GP); x += 13; const ic = markIcon(k); c.drawImage(ic.c, x + 4 - ic.ox, (k === 'do' ? 13 : 11) - ic.oy); text(c, v, x + 10, 5, k === 'do' ? GOLD[4] : RED[5], { shadow: null }); x += 10 + textW(v); }
+    if (n.bar) { const B = n.barK === 'kill' ? RED : GOLD; grid(c, x + 5, 7, DOT, GP); x += 13; R(c, INK, x - 1, 7, 26, 5); R(c, IRON[2], x, 8, 24, 3); if (bf > 0) { R(c, B[3], x, 8, bf, 3); R(c, B[4], x, 8, bf, 1); } }   // a foe's life in red, the life of what he keeps in gold
   });
 }
 // ---- something FOUND: a card with the thing itself on it. Its kind in small capitals over a rule, its name in the

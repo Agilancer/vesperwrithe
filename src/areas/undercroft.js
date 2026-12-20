@@ -82,8 +82,8 @@ const ROOM = {
     K.candles(23, 10, 34, 50, 76, 106);
     K.ent('chest', 95, 15, { item: 'gold', id: r.id });
     K.foe('rat', 34, 23).foe('rat', 60, 20).foe('rat', 74, 23).foe('grub', 100, 23);
-    r.scen = { type: 'ambush', title: 'THE RAT KING', text: 'THE BINS ARE ALIVE. SLAY EVERY RAT, AND THEIR KING.', note: 'SLAY THE RATS',
-      waves: [[at('rat', 30, 23), at('rat', 48, 23), at('rat', 74, 23), at('rat', 90, 23)], [at('rat', 34, 23), at('rat', 100, 23), at('rat', 62, 20)], [at('ratking', 62, 20, { elite: true }), at('rat', 46, 23), at('rat', 76, 23)]] };
+    r.scen = { type: 'nests', title: 'THE RAT KING', text: 'THE RATS BREED IN THE CASKS. BREAK EVERY ONE, AND MEET THEIR KING.', note: 'BREAK THE CASKS', lastTitle: 'THE RAT KING', lastNote: 'SLAY THE RAT KING', won: 'THE CELLAR IS CLEAN',
+      nests: [P(40, 23), P(57, 20), P(88, 23), P(102, 23)], ref: 'scenery/stave_barrel', broke: 'scenery/burst_cask', hp: 4, pool: ['rat'], brood: 2, every: 150, max: 6, last: at('ratking', 62, 20) };
   },
   // The Press Room: the great beam press on its bed, the vice up to the buttery and the grate down to the salt vault.
   undercroft_o(r, K) {

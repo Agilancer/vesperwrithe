@@ -118,7 +118,9 @@ const ROOM = {
       .prop('extras/ex_rooftop_lamp', 31, 20).prop('extras/ex_rooftop_lamp', 104, 12).prop('extras/ex_rooftop_lamp', 152, 12).prop('sc_f_rag_basket', 4, 14).prop('sc_f_crate_stack', 78.5, 20).prop('extras/ex_feather_scatter', 60, 17).prop('sc_f_rubbish_heap', 123, 15).prop('extras/ex_moss_shingle', 134, 12);
     K.ent('chest', 126, 15, { item: 'gold', id: r.id }).ent('chest', 146, 6, { item: 'arms', id: r.id + ':tower' });
     K.foe('bravo', 28, 20).foe('roofrunner', 58, 17).foe('knifeman', 138, 12);
-    r.scen = { type: 'ambush', title: 'THE ROOF KING\'S TOLL', text: 'THEY HAVE CUT THE WAYS BEHIND. PAY THE ROOF KING\'S MEN IN STEEL.', waves: [[at('snatcher', 28, 20), at('roofrunner', 58, 17)], [at('knifeman', 88, 17), at('bravo', 110, 12), at('snatcher', 58, 17)], [at('bruiser', 138, 12, { elite: true }), at('roofrunner', 108, 12)]] };
+    r.scen = { type: 'flight', title: 'THE ROOF RUN', text: 'THE ROOF KING\'S MEN ARE CLOSING THE ROOFS. RUN FOR THE FAR DOOR.', note: 'RUN FOR THE FAR DOOR', won: 'OVER THE ROOFS', lateTitle: 'THEIR BELL HAS GONE', lateNote: 'PAY THE ROOF KING\'S MEN IN STEEL',
+      goals: [{ x: P(155, 12)[0], y: 12 * TILE, w: 64 }, { x: P(4, 14)[0], y: 14 * TILE, w: 64 }], time: 3600, pool: ['snatcher', 'roofrunner', 'knifeman'], points: [P(28, 20), P(58, 17), P(88, 17), P(110, 12), P(136, 12)], max: 3, every: 110,
+      late: [at('bravo', 120, 12), at('knifeman', 60, 17), at('roofrunner', 90, 17)] };
   },
   // Mud Lane: the street under the roofs. A stair tower's two flights up to the rope walks' yard, a cellar flap by it,
   // stoops, a lean-to, the barrow market. A ward burns on the lane's rush lights.

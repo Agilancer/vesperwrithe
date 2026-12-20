@@ -65,6 +65,9 @@ const ROOM = {
       .prop('sf_guard_lantern', 12, 23).prop('sf_guard_lantern', 78, 23).prop('sf_crab_pots', 94, 23).prop('sf_net_horse', 106, 23).prop('sf_hawser_coil', 14, 23).prop('sx_rope_end', 40, 23).prop('sx_shells_stones', 58, 23).prop('extras/ex_tide_line_stain', 68, 23).prop('extras/ex_wet_glint', 48, 23);
     K.ent('sign', 18, 23, { text: 'THE FISH QUAY. THE RIVER HAS HAD THE LOW STREETS SINCE THE SLUICE WAS SHUT.' }).ent('sign', 50, 23, { text: 'UNDER THE QUAY.' }).ent('brazier', 56, 23);
     K.foe('knifeman', 27, 23);
+    r.scen = { type: 'ward', title: 'THE WRECKERS', text: 'THE WRECKERS WANT THE RIVER DARK. KEEP THEM OFF THE TAR BEACON.', note: 'KEEP THE BEACON LIT', won: 'THE BEACON BURNS', lost: 'THE BEACON IS OUT',
+      keep: { x: P(62, 23)[0], y: 23 * TILE, ref: 'extras/ex_tar_barrel_beacon', hp: 14, light: 116, flame: 14, reach: 28 },
+      waves: [[at('knifeman', 96, 23), at('knifeman', 30, 23)], [at('knifeman', 92, 23), at('knifeman', 34, 23), at('knifeman', 100, 23)], [at('bruiser', 94, 23, { elite: true }), at('knifeman', 28, 23)]] };   // from both ends of the quay, the last the smallest
   },
   // The Sluice Stair: quiet. The foot of the Drowned Row's well; the lock's hatch to the Tanners' Steps in its floor,
   // the font west, the silt under the great wheel east.

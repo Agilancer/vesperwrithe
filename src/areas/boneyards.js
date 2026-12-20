@@ -199,6 +199,8 @@ const ROOM = {
     K.candles(48, 3, 20);
     K.ent('chest', 8, 23, { item: 'gold', id: r.id });
     K.foe('necromancer', 30, 45).foe('pestwarden', 15, 48);   // one of the Charnel Watch keeps the burning floor
+    K.ent('brazier', 11, 48, { kindle: true }).ent('brazier', 35, 45, { kindle: true }).ent('brazier', 13, 23, { kindle: true });   // the Ashwardens' braziers: the floor, the pyre's dais, the ash gallery
+    r.scen = { type: 'kindle', title: 'THE COLD PYRE', text: 'THE ASHWARDENS\' FIRES ARE OUT, AND THE DARK COMES IN. KINDLE EVERY BRAZIER.', note: 'KINDLE THE BRAZIERS', won: 'THE PYRE HOUSE BURNS AGAIN', pool: ['boneguard', 'bonewitch', 'boneguard'], max: 3, every: 110 };
   },
   // The Sexton's Bell Tower: three storeys. Two flights and a landing from the terrace's door to the Warden's; the
   // ringers' ladder on up through their floor to the passing bell and what the ringers keep. Its foot has a trap, down onto Lych Row.
