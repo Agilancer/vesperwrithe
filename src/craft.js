@@ -480,6 +480,7 @@ export function supports(g,r,sx){
         continue
       }
       if(!r.gen||w<38||r.longStair&&j===23&&w>192)continue;
+      if(r.kit&&(r.stairLands||[]).some(([a,b,y])=>y===j&&a===u&&b===i))continue;   // a stair's landing: src/stairart.js carries it
       const kind=r.pl?.[u+','+j]||r.skin?.plat||'';
       // The weighing pans, hanging galleries and carved bowls already
       // carry their own loads. Do not nail a bracket through the prop.
@@ -540,7 +541,7 @@ export function supports(g,r,sx){
       let n=0;while(r.at(i+d*n,j-n)===t)n++;
       if(n>=3)flights.push({i,j,d,n,rail:true});
     }
-    else for(const f of r.newFlights||[])flights.push({i:f.x,j:f.y,d:f.d,n:f.n,rail:false});
+    else if(!r.kit)for(const f of r.newFlights||[])flights.push({i:f.x,j:f.y,d:f.d,n:f.n,rail:false});   // a hand-built room's flights are src/stairart.js's
     for(const {i,j,d,n,rail} of flights){
       const x0=d>0?i*16:i*16+15,y0=(j+1)*16,x1=x0+d*n*16;
       if(Math.max(x0,x1)<sx-48||Math.min(x0,x1)>sx+1072)continue;

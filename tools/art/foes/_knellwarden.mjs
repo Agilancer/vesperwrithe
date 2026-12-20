@@ -108,7 +108,7 @@ function horns({ fill,line }) {
   }
 }
 
-const rig = plateRig({
+export const rig = plateRig({
   k:1.46, wide:1.75, chest:1.25, armW:1.32, pauldron:1.34, shN:-3.4, shF:3.6,
   neck:2, helm, trim:B, pauldronTrim:B, M:S, mail:M, wlen:61, weapon:axe,
   stand:{ hip:[0,42], lean:6, fn:[12,0,0], ff:[-12,0,0], anT:[9,45], w:122, both:14 },

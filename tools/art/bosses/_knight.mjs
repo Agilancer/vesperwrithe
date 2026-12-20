@@ -1,3 +1,4 @@
+import {bench,cop,skirt} from './_relics.mjs';
 // A huge man in plate, posed from a skeleton and painted part by part at the angle each pose needs (the Gate Captain
 // and General Varkoth). The look comes from a style: colours, helm, pauldrons, what he carries. Everything is in frame
 // space: facing right, feet on y = 0, the light from the upper front.
@@ -27,6 +28,12 @@ function tube(L, a, b, w0, w1, S, o = {}) {
     const k = Math.min(1, Math.abs(s)), l = lit(nx * s, ny * s, Math.sqrt(1 - k * k * 0.92));
     let c = tone(R, l * 0.82 - 0.04);
     if (l > 0.88 && Math.abs(s) < 0.7) c = R[R.length - 2];
+    const rim = Math.abs(s);
+    if(rim>.72&&rim<.84&&l>.2)c=R[R.length-1];
+    // Fluting cut with the axis of each limb, buckles crossing it.
+    if(!o.dark&&s>-.36&&s<-.19)c=R[1];
+    const end=len(sub(b,a))-u;
+    if(end>7&&end<13)c=end<9?R[0]:end<11?S.gold[2]:R[2];
     for (const t of o.lames || []) if (Math.abs(u - t * len(sub(b, a))) < 1) c = R[1];
     return c;
   });
@@ -71,7 +78,7 @@ export function paintKnight(p, S, o = {}) {
   if (S.lantern && !p.nolamp) Fr.part((L, Q) => { const base = Q(add(B.chest, B.T, -40)), top = add(base, [-34, -120]); seg(L, base, top, 5, 4, ENV.wood, 0); seg(L, top, add(top, [-16, 6]), 4, 4, ENV.wood, 0); if (!p.hl) { lanternPaint(L, add(top, [-16, 10]), p, S, S.lampK); if (S.lampPt) pts.lamp = sub(add(top, [-16, 10 + 12 * (S.lampK || 1)]), [Fr.ox, Fr.oy]); } });
   if (S.standard && !p.nostd) Fr.part((L, Q) => standardPaint(L, Q(add(B.chest, B.T, -44)), B.T, p, S, { lean: -0.75, len: 150 }));
   // ---- far leg, far arm and what it holds
-  Fr.part((L, Q) => { tube(L, Q(B.hipF), Q(B.kneeF), 32, 23, S, { dark: 2 }); tube(L, Q(B.kneeF), Q(B.ankF), 23, 15, S, { dark: 2 }); jc(L, Q(B.kneeF), 9 * J, 8 * J, shadeR(S.plate, 2)); foot(L, Q(B.ankF), Fr.oy + Math.min(0, p.ff[1]), S, { dark: 2, tilt: p.tf || 0 }); });
+  Fr.part((L, Q) => { tube(L, Q(B.hipF), Q(B.kneeF), 32, 23, S, { dark: 2 }); tube(L, Q(B.kneeF), Q(B.ankF), 23, 15, S, { dark: 2 }); jc(L, Q(B.kneeF), 9 * J, 8 * J, shadeR(S.plate, 2)); cop(L,Q(B.kneeF),Q(B.ankF),HERO.iron,gold,J*.88); foot(L, Q(B.ankF), Fr.oy + Math.min(0, p.ff[1]), S, { dark: 2, tilt: p.tf || 0 }); });
   const farArm = (L, Q) => { tube(L, Q(B.shF), Q(B.elbF), 24, 19, S, { dark: 2 }); tube(L, Q(B.elbF), Q(B.handF), 18, 23, S, { dark: 2 }); jc(L, Q(B.elbF), 7 * J, 7 * J, shadeR(S.plate, 2)); jc(L, Q(B.handF), 10 * FK, 9 * FK, shadeR(S.plate, 1)); };
   if (S.shield && p.sc && !p.noshield) {
     Fr.part(farArm, { sep });
@@ -107,7 +114,9 @@ export function paintKnight(p, S, o = {}) {
     cap(L, Q(add(B.chest, B.T, 2)), 19, 10, S.plate, 0.05);
   }, { sep });
   // ---- near leg
-  Fr.part((L, Q) => { tube(L, Q(B.hipN), Q(B.kneeN), 34, 24, S, { lames: [0.3, 0.6] }); tube(L, Q(B.kneeN), Q(B.ankN), 25, 16, S); jc(L, Q(B.kneeN), 10 * J, 9 * J, S.plate, 0.05); foot(L, Q(B.ankN), Fr.oy + Math.min(0, p.fn[1]), S, { tilt: p.tn || 0 }); }, { sep });
+  Fr.part((L, Q) => { tube(L, Q(B.hipN), Q(B.kneeN), 34, 24, S, { lames: [0.3, 0.6] }); tube(L, Q(B.kneeN), Q(B.ankN), 25, 16, S); jc(L, Q(B.kneeN), 10 * J, 9 * J, S.plate, 0.05); cop(L,Q(B.kneeN),Q(B.ankN),S.plate,gold,J);
+    skirt(L,Q(B.hipN),Math.atan2(B.kneeN[1]-B.hipN[1],B.kneeN[0]-B.hipN[0])-Math.PI/2,S.plate,gold);
+    foot(L, Q(B.ankN), Fr.oy + Math.min(0, p.fn[1]), S, { tilt: p.tn || 0 }); }, { sep });
   // ---- a long coat's skirts over both thighs (the Row Warden's), swinging with his stride
   if (S.coat) Fr.part((L, Q) => {
     const h = Q(B.hip), kn = Q(B.kneeN), kf = Q(B.kneeF), sw = p.tab ?? 0, low = Math.max(kn[1], kf[1]) + 14;
@@ -123,12 +132,23 @@ export function paintKnight(p, S, o = {}) {
   const nearArm = (L, Q) => {
     const pa = Q(B.shN);
     tube(L, pa, Q(B.elbN), 26, 20, S); tube(L, Q(B.elbN), Q(B.handN), 19, 25, S, { lames: [0.72] }); jc(L, Q(B.elbN), 8 * J, 8 * J, S.plate, 0.05);
+    cop(L,Q(B.elbN),Q(B.handN),S.plate,gold,J);
     if (S.mantle) return mantlePaint(L, pa, Q(B.neck), S);
     // the pauldron: three lames over the shoulder, gold-edged
     for (let i = 2; i >= 0; i--) { const c = add(pa, [-1 + i * 1.5, -4 + i * 6]); cap(L, c, 23 - i * 3, 15 - i * 2, S.plate, 0.08 - i * 0.06); L.ellipse(c[0], c[1] + 10 - i * 2, 17 - i * 2.5, 2, (x, y) => (y > c[1] + 9 - i * 2 ? gold[1] : 0)); }
+    const shell=bench(L,pa);
+    for(const sign of [-1,1]){
+      shell.line(gold[2],sign*19,3,sign*12,-7,0,-12);
+      shell.line(gold[3],sign*19,4,sign*11,10,0,12);
+      shell.line(S.plate[1],sign*16,4,sign*10,8,0,10);
+      for(let j=0;j<3;j++)shell.line(gold[3],sign*(8+j*3),5-j*2,sign*(9+j*3),6-j*2)
+    }
+    shell.jewel(0,-2,S.shield?8:6,S.helm==='hood'?S.bone:red);
     if (S.pauldronSpike) { const c = add(pa, [-6, -12]); L.poly([c, add(c, [-10, -14]), add(c, [6, -4])], (x, y) => tone(S.plate, 0.55 - (y - c[1]) * 0.02)); }
   };
-  const fist = (L, Q, q) => { jc(L, Q(q), 10 * FK, 9 * FK, S.plate, 0.1); dot2(L, add(Q(q), [1, -3]), S.plate[S.plate.length - 1]); };
+  const fist = (L, Q, q) => { jc(L, Q(q), 10 * FK, 9 * FK, S.plate, 0.1); const hand=bench(L,Q(q),-p.wa*Math.PI/180||0);
+    for(let j=-2;j<2;j++){const v=j*4*FK;hand.line(INK,-6*FK,v,3*FK,v+1,6*FK,v-1);hand.line(S.plate[3],-5*FK,v+1,1*FK,v+2)}
+    dot2(L, add(Q(q), [1, -3]), S.plate[S.plate.length - 1]); };
   // ---- the smear of a stroke, behind the arm and blade: from angle a0 to a1 about the shoulder
   if (p.sm && wp) Fr.part((L, Q) => (S.smearFn || sweepSmear)(L, Q([p.sm[0], p.sm[1]]), p.sm[2], Q(wp.g), p.wa, 20, 9 + (S.blade || 120) + (S.weapon === 'halberd' ? 0 : 4), S.smearR));
   if (wp) {
@@ -270,7 +290,10 @@ function helmPaint(L, Q, B, p, S) {
       A.poly(L, [[-18, -16], [8, -20], [20, -8], [22, 6], [14, 18], [-4, 22], [-20, 16], [-22, 0]], (s, t) => tone(S.coat, lit(t / 20 * 0.8, -s / 20 * 0.5, 0.7) + 0.05));
       A.poly(L, [[-12, 4], [6, 6], [16, 6], [18, 18], [4, 20], [-10, 16]], (s, t) => S.coat[0]);   // the mouth of the hood, forward
       A.poly(L, [[-6, 8], [8, 9], [14, 12], [12, 18], [0, 18], [-6, 14]], (s, t) => tone(B2, 0.35 + t * 0.02 - s * 0.01));
-      for (const [s0, t0] of [[2, 12]]) { const e = A.at(s0, t0); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 3, 2, glow[p.glow ? 4 : 3]); }
+      for (const [s0, t0] of [[2, 12]]) { const e = A.at(s0,t0),orb=bench(L,e);
+        orb.fill(S.bone[0],-5,0,-2,-4,4,-3,5,1,1,4,-4,3);
+        orb.line(S.bone[3],-5,-2,-2,-5,4,-4);
+        orb.line(glow[p.glow?4:3],-1,0,2,0);orb.dot(glow[4],0,-1); }
     } else {
       A.poly(L, [[-14, -10], [6, -14], [14, -8], [16, 4], [12, 14], [-2, 16], [-14, 12]], (s, t) => tone(B2, lit(t / 15 * 0.85, -s / 16 * 0.5, 0.75)));
       A.poly(L, [[-10, 4], [8, 6], [12, 16], [-2, 18], [-10, 14]], (s, t) => (Math.round(t) % 3 === 0 && s > 10 ? B2[1] : tone(B2, 0.45)));

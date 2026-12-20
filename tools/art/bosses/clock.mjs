@@ -1,3 +1,4 @@
+import {clockwork} from './_relics.mjs';
 // The Pendulum Knight, the boss of the Clock Tower (src/bosses/clock.js). Atlas boss_clock.
 // A clockwork knight in blued steel trimmed with brass, a clock's dial for a breastplate (its hands keep the fight's
 // time), a finial on its helm, and for a weapon a pendulum: a long brass rod with a heavy bob honed to an edge at the
@@ -118,6 +119,7 @@ export function drawKnight(pose, o = {}) {
   if (p.gearIn) F.part((L) => gear(L, T(g.aF.hand), 9, 10, 0, BS), sep);
   for (let y = F.oy + 1; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
   if (o.dissolve) { const d = o.dissolve; for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) if (bayer(x >> 1, y >> 1) * 0.6 + hash(x >> 2, y >> 2, 4) * 0.4 < d) F.img.px(x, y, 0); }
+  if(!o.dissolve) clockwork(F,g,p,false);
   F.finish();
   RD = 0;
   F.anchors = { bob: R_(g.bob), fh: R_(g.aF.hand) };

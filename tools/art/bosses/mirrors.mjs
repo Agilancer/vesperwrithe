@@ -27,7 +27,7 @@ function shadow(c) {
   if (c === EYE_W) return SE[1];
   if (c === EYE_P) return SE[0];
   if (c === INK) return SH[0];
-  const v = lum(c); return SH[clamp(Math.round(Math.pow(v, 0.72) * 7.6 + 0.3), 0, 7)];
+  const v = lum(c); return SH[clamp(Math.round(Math.pow(v, 0.58) * 7.8 + 0.54), 0, 7)];
 }
 // the blade of the shadow sabre: dark violet steel with the cold rim along its edge; its smear the same cold light
 function shadowBlade(c) { const v = lum(c); return v > 0.8 ? SH[7] : v > 0.55 ? SH[6] : v > 0.35 ? SH[5] : v > 0.18 ? SH[3] : SH[1]; }
