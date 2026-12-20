@@ -158,15 +158,15 @@ const ROOM = {
   // screen (the Ward Tower's head's, dropped from: what lies on it is had from there). The college wakes the first time.
   magesrise_6(r, K) {
     B(K, 'mr_tumbling', 'mr_ceil_coffers', 'mr_voussoir'); K.air(1, 3, 118, 47); trap(r, 42);
-    K.plat(77, 118, 23, 'mrp_interlace_cap');                                       // the gallery under the screen (the tower's head)
-    K.up(3, 47, 16).plat(19, 58, 32, 'mrp_reading_balcony'); post(K, 34, 32, 48); post(K, 52, 32, 48);   // the stair up the west wall and the reading gallery
+    K.plat(73, 118, 23, 'mrp_interlace_cap');                                       // the gallery under the screen (the tower's head)
+    K.up(3, 47, 16).plat(19, 63, 32, 'mrp_reading_balcony'); post(K, 34, 32, 48); post(K, 52, 32, 48); post(K, 62, 32, 48);   // the stair up the west wall and the reading gallery
     K.solid(70, 46, 80, 47).up(68, 47, 2, 47).down(81, 46, 2, 47);                  // the lectern's dais
     K.wall('mr_voussoir', 0, 0, 119, 49, 0.62).band('par_glyph_hall', 1, 118, 48, { dim: 0.45 }).band('par_ablaq_hall', 1, 78, 32, { dim: 0.5 }).band('par_lattice_screen', 79, 118, 23, { dim: 0.42 })
       .wall('mr_voussoir', 0, 0, 78, 17, 0.62, 1);
     K.prop('large/lg_chained_grimoire', 75, 46, { dim: 0.08 }).prop('sf_tracer_desk', 98, 48).prop('sf_college_bench', 28, 48).prop('sf_college_bench', 62, 48).prop('sf_grimoire_weight', 24, 32).prop('sf_scroll_urn', 38, 32)
       .prop('sf_seal_press', 90, 48).prop('sf_orb_stand', 112, 48).prop('sf_ward_jar', 100, 23).prop('sw_wand_case', 48, 30).prop('sf_ward_jar', 56, 32);
     lamp(r, K, 'sc_orb_lamp', 30, 3); lamp(r, K, 'sc_orb_lamp', 60, 3); lamp(r, K, 'sc_orb_lamp', 100, 3); lamp(r, K, 'sw_ward_lamp', 64, 48);
-    K.ent('chest', 78, 23, { item: 'arms', id: r.id }).ent('vessel', 21, 32, { what: 'mana', id: r.id });
+    K.ent('chest', 74.5, 23, { item: 'arms', id: r.id }).ent('vessel', 21, 32, { what: 'mana', id: r.id });
     K.foe('emberadept', 30, 32).foe('rimemagus', 104, 48).foe('blinker', 90, 48);
     r.scen = { type: 'vigil', title: 'THE COLLEGE WAKES', text: 'THE COLLEGE HAS BARRED ITS HALL AND WOKEN ITS READERS. HOLD THE HALL UNTIL THE BELL.', time: 1500,
       pool: ['blinker', 'emberadept', 'rimemagus', 'risewarden'], points: [P(28, 48), P(62, 48), P(100, 48), P(36, 32), P(54, 32)], max: 3, every: 100, zone: [0, 24, 79, 49] };
