@@ -53,7 +53,7 @@ export function stairKit(r) {
   const plan = (f, rise, lo, hi, ok, o = {}) => {
     const nmin = o.nmin || 6, nmax = o.nmax || 13, forms = o.forms || ['back', 'on'], gaps = o.gaps || [3, 4, 2];
     const ms = o.flights || [2, 3], mmin = Math.min(...ms), mmax = Math.max(...ms);
-    const attempt = (keep, strict, cap) => {
+    const attempt = (keep, strict, cap, meet) => {
       const kept = (x, y) => keep.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
       const mine = (own, x, y, k) => { for (let i = 0; i < own.length; i += 2) if (own[i] === x && Math.abs(own[i + 1] - y) <= k) return true; return false; };
       // a flight of n steps from foot column x on floor row fy, climbing toward d: every step clear, under no roof, kept
@@ -67,7 +67,7 @@ export function stairKit(r) {
           if (cx < lo || cx > hi || !passes(cx, cy) || roofed(cx, cy) || kept(cx, cy)) v = false;
           else if (last && !head && cy - (fy - n) <= 4 && r.at(cx, fy - n) === T.PLAT && (kept(cx, fy - n - 1) || slope(cx, fy - n - 1))) v = false;   // the well cut over its top steps keeps out of a door's swing and from under another flight's foot
           else if (r.at(cx, cy) === T.PLAT && !head) v = false;
-          else { for (let k = -2; k <= 2; k++) if (slope(cx, cy + k) && r.at(cx, cy + k + 1) !== T.SOLID) { v = false; break; } }   // (a ramp built solid is floor)
+          else { for (let k = -2; k <= 2; k++) if (slope(cx, cy + k) && r.at(cx, cy + k + 1) !== T.SOLID && !(meet && last && i >= n - 2 && k === -1 && slope(x + d * (n - 1), fy - n - 1))) { v = false; break; } }   // (a ramp built solid is floor; met: a flight laid by hand comes down onto its head)
           if (v && strict && !head && ((i > 0 && r.at(cx, cy + 1) === T.PLAT) || r.at(cx, cy - 1) === T.PLAT || r.at(cx, cy - 2) === T.PLAT) && !(o.well && last && cy - 2 <= fy - n)) v = false;   // no ledge in its string or its rail (the foot stands on its floor)
         }
         memo.set(key, v); return v;
@@ -115,6 +115,7 @@ export function stairKit(r) {
     };
     let found = attempt(o.keep || [], true, 40000);
     if (!found.length) found = attempt(o.keep || [], false, 12000);
+    if (!found.length) found = attempt(o.keep || [], false, 12000, true);   // last of all: the head met by a flight laid by hand that comes down onto it
     if (!found.length) return null;
     // the room's taste: fewer, longer flights; a landing against a wall (carried by it) over one standing free; its
     // own hand and form; then the caller's own score
@@ -168,7 +169,9 @@ export function stairKit(r) {
       // past the beyond of the next flight's foot, else on a tile more of landing; listed in r.stairPiers [x, y0, y1]
       if (!s.on && !walled) { let drop = 0; for (let y = top; y < H && r.at(e, y) === T.AIR; y++) drop++;
         const px = s.w - 1 > (s.g || 0) ? s.c + s.d * (s.w - 1) : e, sl = (x, y) => r.at(x, y) === T.UP || r.at(x, y) === T.DOWN;
-        const clear = [...Array(4)].every((_, h) => r.at(px, top - 1 - h) === T.AIR) && (px !== e || r.at(e, top) === T.AIR) && ![-1, 0, 1].some((dx) => [...Array(5)].some((_, h) => sl(px + dx, top - 1 - h) || sl(px + dx, top + 1)));
+        const nx = q[k + 1], into = nx && nx.f === top ? nx.x - nx.d : null;   // the tile he steps into the next flight's foot from stays clear
+        const hopUnder = [...Array(7)].some((_, dx) => [1, 2, 3].some((h) => { const x = px + dx - 3, y = top + h; return r.at(x, y) !== T.AIR && r.at(x, y - 1) === T.AIR && r.at(x, y - 2) === T.AIR; }));   // a floor he hops up from close under it: a pier there is in his way
+        const clear = px !== into && !hopUnder && [...Array(4)].every((_, h) => r.at(px, top - 1 - h) === T.AIR) && (px !== e || r.at(e, top) === T.AIR) && ![-1, 0, 1].some((dx) => [...Array(5)].some((_, h) => sl(px + dx, top - 1 - h) || sl(px + dx, top + 1)));
         if (drop >= 4 && clear) { if (px === e) { r.set(e, top, T.PLAT); const L = r.stairLands[r.stairLands.length - 1]; L[0] = Math.min(L[0], e); L[1] = Math.max(L[1], e); }
           for (let y = top - 4; y <= top - 1; y++) r.set(px, y, T.SOLID); (r.stairPiers = r.stairPiers || []).push([px, top - 4, top - 1]); } }
       if (o.post && !walled) { const px = s.c + s.d * Math.min(s.w - 1, s.on ? 1 : 2); let fy = top + 1; while (fy < H && r.at(px, fy) === T.AIR && ![T.UP, T.DOWN].includes(r.at(px - 1, fy)) && ![T.UP, T.DOWN].includes(r.at(px + 1, fy))) fy++; if (fy < H && r.at(px, fy) === T.SOLID && fy - top >= 5 && fy - top <= 13) o.post(px, top, fy); }   // a post only where it stands clear from the landing to the floor
