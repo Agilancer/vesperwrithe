@@ -16,7 +16,7 @@ const DMG = { cleave: 1.15, land: 1.4, bash: 1.0, wave: 0.8, charge: 1.15, bolt:
 const SLOTS = [15, 30, 45, 60, 75, 90, 105];
 const PAVISES = [26, 47, 74, 95];
 
-const blocks = (e) => e.ph === 1 && (e.state === 'idle' || e.state === 'walk' || e.state === 'charge' || e.state === 'chargeIn');
+const blocks = (e) => e.ph === 1 && !(e.openT > 0) && (e.state === 'idle' || e.state === 'walk' || e.state === 'charge' || e.state === 'chargeIn');
 function go(e, F, state, anim = state) { e.state = state; e.st = 0; e.hitDone = false; e.impT = undefined; e.wasStrike = false; F.anim(e, anim, true); }
 // the blade's whole length this frame (the points the painter left on it), as boxes: true if it caught him
 function blade(e, F, dmg) {
@@ -37,9 +37,10 @@ function quake(e, F, x, dir, sp = 4.2) {
   F.sfx('thud');
 }
 
-export default {
+import { lean } from './openings.js';
+export default lean({
   area: 'approach', id: 'approach', name: 'The Gate Captain',
-  hp: 170, atk: 9, def: 2, xp: 520, gold: [40, 80], w: 30, h: 196, armour: true, touch: 0,   // no harm in touching him: he can be passed between his feet and struck from behind
+  hp: 260, atk: 7, def: 2, xp: 520, gold: [40, 80], w: 30, h: 196, armour: true, touch: 0,   // no harm in touching him: he can be passed between his feet and struck from behind
 
   // The gate yard: the curtain wall behind with its wall walk and gallery slots, the gatehouse at the east end (its
   // passage is the east doorway: he goes out through the gate), the road's last bend coming in at the west; two
@@ -193,7 +194,7 @@ export default {
     for (const t of e.teeth) { if (t.warn > 0) F.drawFrame(ctx, e, t.warn > 20 || (t.warn >> 2) & 1 ? 'ap_shadow' : 'ap_shadow2', t.x - cx, t.floor - cy, false, null); F.drawFrame(ctx, e, 'ap_grille', t.x - cx, t.y - cy, false, null); }
     F.drawAnim(ctx, e, sx, sy);
   },
-};
+}, { atk: (e) => /^(cleave2?|bash|chargeIn|charge|call|shatter|leap|air|land)$/.test(e.state), reel: (e) => /^hurt2?$/.test(e.state), hug: 0.11, hugN: 130 });
 
 // ---------------------------------------------------------------- the yard's hazards
 function blockedBy(e, F) { const nx = e.x + e.face * 46; return e.teeth.some((t) => t.down && Math.abs(t.x - nx) < 26); }

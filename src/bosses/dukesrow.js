@@ -21,6 +21,7 @@
 //     the Clash       the blades rung together over his head: two hounds come at once.
 // A boss module: see the contract at the top of src/bosses/index.js.
 import { zap, stepBits, drawBits, burst } from './_phobos.js';
+import { lean } from './openings.js';
 
 const T = 16, AT = 'arena_dukesrow';
 const DMG = { snip: 1.3, cut: 1.25, lunge: 1.15, hound: 0.7, coin: 0.6 };
@@ -53,9 +54,9 @@ function jaw(e, F, dmg) {
   return false;
 }
 
-export default {
+export default lean({
   area: 'dukesrow', id: 'dukesrow', name: 'Duke Ormolu', outdoor: true,   // his garden lies under the night sky
-  hp: 165, atk: 10, def: 1, xp: 430, gold: [90, 160], w: 34, h: 240, armour: true, touch: 0,
+  hp: 260, atk: 8, def: 1, xp: 430, gold: [90, 160], w: 34, h: 240, armour: true, touch: 0,
   weak: ['fire'], resist: ['dark'], immune: [],
 
   // The Ducal Gardens: his mansion across the back under its lead mansard, the garden walls and clipped yews either
@@ -213,7 +214,7 @@ export default {
     drawBits(ctx, e.bits, e, sx, sy);
     for (const h of e.hounds) if (h.st === 'sit' && h.stir) houndMark(ctx, h, e, cx, cy, G);
   },
-};
+}, { atk: (e) => /^(snip|call2?|purse|cross|lunge)$/.test(e.state), reel: (e) => e.state === 'rage', hug: 0.11, hugN: 130 });
 
 // A called hound's tell that no thumb can cover: a gold chevron high over it, out of the touch buttons' corner (in the
 // top half of the view, inside the safe insets), pointing down at it; at the view's edge, pointing out, when it is

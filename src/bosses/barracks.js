@@ -7,6 +7,7 @@
 //   Two (at half his life): he plants the standard behind him and comes on rallied, faster, harder to hurt while it
 //     stands (cut it down: three blows), and leaps to chop; the lanterns sweep faster.
 // A boss module: see the contract at the top of src/bosses/index.js.
+import { lean } from './openings.js';
 const T = 16, AT = 'arena_barracks';
 const DMG = { chop: 1.2, thrust: 1.0, land: 1.3, wave: 0.7, bolt: 0.5 };
 
@@ -29,9 +30,9 @@ function quake(e, F, x, dir, sp = 3.8) {
     draw(ctx, s, sx, sy) { if (s.t % 4 < 2) F.drawFrame(ctx, e, 'vk_crack', sx, sy + 9, s.vx < 0, null); } });
 }
 
-export default {
+export default lean({
   area: 'barracks', id: 'barracks', name: 'General Varkoth',
-  hp: 160, atk: 10, def: 2, xp: 440, gold: [36, 70], w: 30, h: 196, armour: true, touch: 0,
+  hp: 250, atk: 8, def: 2, xp: 440, gold: [36, 70], w: 30, h: 196, armour: true, touch: 0,
 
   // The parade ground: the barracks block across the back, shuttered for the curfew, a lantern tower at each end, drill
   // posts and halberd racks; steps under the wall walk at either end. The watch's lanterns are his (src: think).
@@ -157,7 +158,7 @@ export default {
     F.drawAnim(ctx, e, sx, sy);
     for (const l of e.lamps) F.drawFrame(ctx, e, 'vk_pool', l.x - cx, e.fy - cy, false, null);
   },
-};
+}, { atk: (e) => /^(chop2?|thrust2?|call|rally|leap|air|land)$/.test(e.state), reel: (e) => e.state === 'reel', hug: 0.11, hugN: 130 });
 
 // the watch: the lanterns walk; a man in a pool of their light for a moment raises the alarm, and the watch looses
 function tickWatch(e, F) {

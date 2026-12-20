@@ -13,6 +13,7 @@
 //     skull. Quicker; he leaps across the yard to chop, and the landing throws the earth up both ways (jump it).
 // A boss module: see the contract at the top of src/bosses/index.js.
 import { zap } from './_phobos.js';
+import { lean } from './openings.js';
 
 const T = 16, AT = 'arena_boneyards';
 const DMG = { chop: 1.25, land: 1.3, clod: 0.6, hand: 0.7, wave: 0.7 };
@@ -36,9 +37,9 @@ function upheave(e, F, x, dir) {
     draw(ctx, s, sx, sy) { F.drawFrame(ctx, e, 'rw_clod' + ((s.t >> 2) & 1), sx, sy + 4, s.vx < 0, null); } });
 }
 
-export default {
+export default lean({
   area: 'boneyards', id: 'boneyards', name: 'The Row Warden',
-  hp: 165, atk: 10, def: 1, xp: 420, gold: [60, 110], w: 30, h: 214, armour: true, touch: 0,
+  hp: 600, atk: 8, def: 1, xp: 420, gold: [60, 110], w: 30, h: 214, armour: true, touch: 0,
   weak: ['holy'], resist: ['dark'], immune: [],
 
   // The yard of the rows: the city's bone-grey wall across the back with its yews, the rows of the dead under their
@@ -157,7 +158,7 @@ export default {
     }
     F.drawAnim(ctx, e, sx, sy);
   },
-};
+}, { atk: (e) => /^(chop2?|fling2?|call|leap|air|land)$/.test(e.state), hug: 0.10, hugN: 150 });
 
 // a headstone the spade lands by cracks in two
 function breakNear(e, F, x) { for (const m of e.markers) if (!m.broken && Math.abs(m.x - x) < 46) { m.broken = true; F.sfx('thud'); F.debris(m.x, e.fy - 30, 10, ['#8a8696', '#c4c0cc', '#5c5a6c']); } }

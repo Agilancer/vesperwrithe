@@ -16,13 +16,13 @@ const leaf=['#193333','#397454','#78ad74','#cfeba0'];
 // A delayed point has a stationary warning as long as its fuse is burning.
 const patterns={
  // The captain closes his visor and sends the teeth of the portcullis down.
- approach:['Visor lock','Portcullis','Overhead breach','front','bash',iron,
+ approach:['Visor lock','Portcullis','Overhead breach','front',null,iron,
   (a)=>{for(let s of [-1,0,1])a.drop(s*58,12*Math.abs(s),5)},
   a=>{a.line(12,4);a.drop(74,13,5)}],
- barracks:['Standard guard','Bayonet file','Crossfire','ground','rally',blood,
+ barracks:['Standard guard','Bayonet file','Crossfire','ground',null,blood,
   a=>{a.line(15,4);a.line(52,4,26)},
   a=>{a.side(-1,58,4);a.side(1,18,4,22)}],
- boneyards:['Bone screen','Buried hands','Falling lanterns','heavy','call',bone,
+ boneyards:['Bone screen','Buried hands','Falling lanterns','heavy',null,bone,
   a=>{for(let i=0;i<3;i++)a.rise(i*55,13*i,4.2)},
   a=>{a.lob(-56,0);a.lob(55,13)}],
  chainmarket:['Chain catch','Returning hook','Gibbet trap','ranged',null,iron,
@@ -51,7 +51,7 @@ const patterns={
  conservatory:['Briar shell','Thorn graft','Night bloom','ground','unplunge',leaf,
   a=>{a.rise(-27,0,3.7,'coil');a.rise(27,9,3.7,'coil')},
   a=>{a.lob(0,0);a.side(-1,18,3.2,18,'wave')},.7],
- dukesrow:['Gilt parry','Bad penny','Foreclosure','front','purse',gold,
+ dukesrow:['Gilt parry','Bad penny','Foreclosure','front',null,gold,
   a=>a.lob(0,0,'skip'),
   a=>{a.aim(.1,4.6,0,'return');a.drop(-54,12,5)}],
  // The warden bars the gate: the shield planted, the haft laid across its top; a blow from before it is turned, high or
@@ -66,7 +66,7 @@ const patterns={
  lab:['Glass reflux','Distillation','Discordant third','ranged','recover',leaf,
   a=>{a.lob(-44,0,'skip');a.lob(44,12,'skip')},
   a=>{a.aim(0,3,0,'coil');a.aim(0,4,18,'wave');a.drop(65,23,4)},.8],
- magesrise:['Hex mirror','Seal inversion','Ward lattice','ranged','seal',jade,
+ magesrise:['Hex mirror','Seal inversion','Ward lattice','ranged',null,jade,
   a=>{a.side(-1,32,3.4,0,'stop');a.side(1,32,3.4,8,'stop')},
   a=>{a.rise(0,10,4);a.drop(-71,0,4);a.drop(71,20,4)}],
  // The Sexton stands his spade in the road before his shins and leans on it: a blow on the ground rings off the blade.
