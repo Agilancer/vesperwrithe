@@ -253,11 +253,12 @@ const ROOM = {
     M(K, 'mi_floor_glass_boards', 'mi_ceil_collapsed_laths', 'mi_bay_broken'); K.air(1, 2, 158, 22);
     trap(r, 57, 'mip_niche_ledge');
     K.plat(6, 44, 12, 'mip_balustrade'); rise(K, 55, 23, -1, 11);   // the mezzanine and its flight
-    rise(K, 77, 23, 1, 10).plat(87, 91, 13, LIP).up(91, 12, 11).plat(102, 102, 2, LIP);   // the stair from the trap: on over a half landing
-    K.pole(89.1, 14, 23, POST);
+    // the stair to the lacquer hall's trap: west up to a landing, turning back east over itself to the trap
+    rise(K, 100, 23, -1, 10).plat(87, 90, 13, LIP).up(91, 12, 11).plat(102, 102, 2, LIP);
+    K.pole(87.1, 14, 23, POST);
     K.wall('mi_bay_broken', 0, 0, 159, 24, 0.7).band('par_portrait_backs', 1, 66, 23, { dim: 0.45 }).band('par_broken_gallery', 67, 158, 23, { dim: 0.45 });
     K.prop('bgobj/mib_empty_frame', 120, 23, { dim: 0.25 }).prop('sw_turned_portrait', 20, 6).prop('sw_turned_portrait', 34, 6).prop('sw_crooked_frame', 112, 12).prop('sw_crooked_frame', 140, 11)
-      .prop('sf_frame_stack', 66, 23).prop('sf_sheeted_frames', 134, 23).prop('large/lg_restorer_easel', 148, 23).prop('sf_stepladder', 105, 23).prop('extras/ex_crack_hole', 96, 16)
+      .prop('sf_frame_stack', 66, 23).prop('sf_sheeted_frames', 134, 23).prop('large/lg_restorer_easel', 148, 23).prop('sf_stepladder', 110, 23).prop('extras/ex_crack_hole', 80, 16)
       .prop('sx_lath_fall', 72, 23, { layer: 'front' }).prop('sx_frame_corner', 126, 23, { layer: 'front' }).prop('extras/ex_water_stain', 154, 10);
     K.hang('sc_gas_pendant', 120, 2).hang('sc_empty_rose', 140, 2);
     K.candles(12, 12, 24, 36); K.candles(23, 70, 116, 132, 150);
@@ -313,7 +314,7 @@ const ROOM = {
     K.hang('sc_bowl_lamp', 20, 2);
     K.candles(23, 4, 35);
     K.foe('doll', 20, 23);   // a player's doll on the bench, left dressed for the last night
-    r.debut = 'doll';
+    r.noGarrison = true;   // a closet between the stage and the ballroom: the doll alone
   },
   // THE CALM BEFORE THE LORD. The Ballroom: the long balustraded gallery over the floor from the green room's door to
   // the dread door, the camera's trap over its east end (the rings under it the way back up), and under it the ballroom,

@@ -27,7 +27,7 @@ export const sites = {
   lab_2d: ['molarfly', 488, 314],
   lab_2q: ['eelsurgeon', 264, 1168],
   magesrise_4: ['jackofclubs', 232, 368],
-  menagerie_55: ['charnelape', 1240, 368],
+  menagerie_55: ['charnelape', 1544, 768],
   mirrors_5z: ['mourninglace', 2664, 314],
   observatory_7g: ['gibbetmoon', 696, 314],
   oubliette_8x: ['squidcrown', 488, 314],
